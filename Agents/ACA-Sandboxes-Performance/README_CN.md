@@ -97,11 +97,11 @@ sb.exec("u=$(cut -d' ' -f1 /proc/uptime); b=$(cat /proc/sys/kernel/random/boot_i
 <a id="r2"></a>
 ### 结果 2：内存模式保留进程，恢复用时 0.39 秒
 
-<img src="images/official_docs_lifecycle.png" width="900" alt="官方图 Lifecycle at a glance：沙箱在 Running 和 Stopped 之间切换。Stop 或空闲超时把它从 Running 变为 Stopped，模式为 Memory（保留内存和磁盘）或 Disk（保留磁盘）。Resume、start 或入口端口上的请求把它变回 Running。生命周期策略设定空闲超时和默认停止模式。">
+<img src="images/official_docs_lifecycle.png" width="900" alt="官方图 Lifecycle at a glance。Create 进入 Running。Idle timeout or stop command 把 Running 变为 Stopped，标注 stopping 和 snapshotting。Network traffic or start command 把 Stopped 变回 Running，标注 resuming。Auto-delete policy 把 Stopped 变为 Delete。Running 和 Stopped 在一个标着 Lifecycle policy 的圈里。">
 
-文档怎么描述停止和恢复：[官方生命周期页面](https://sandboxes.azure.com/docs/sandboxes/sandbox/lifecycle)的 "Lifecycle at a glance" 图，整图原样展示。内存模式（Memory）停止保留内存和磁盘；磁盘模式（Disk）停止只保留磁盘。
+文档怎么描述停止和恢复：[官方生命周期页面](https://sandboxes.azure.com/docs/sandboxes/sandbox/lifecycle)的 "Lifecycle at a glance" 图，整图原样展示。页面写着停止时 "snapshots disk and memory (optional)"（保存磁盘，内存可选），"While resuming it returns to running state under a second"（恢复在 1 秒内回到 Running）。SDK 把这两种选择叫作 `Memory`（保留内存和磁盘）和 `Disk`（只保留磁盘）。
 
-<img src="images/official_BRK448_counter_demo.png" width="900" alt="BRK448 演示 00:24:30 的画面：一个名为 The Matrix 的网页上有 25 个格子，每个格子是一个正在计数的沙箱。演讲者停止这些沙箱再启动，计数从停下的地方接着走。">
+<img src="images/official_BRK448_counter_demo.png" width="900" alt="BRK448 演示 00:24:30 的画面：一个名为 The Matrix 的网页上有 25 个格子，每个格子显示一个沙箱当前的计数。演示中演讲者停止这些沙箱再启动。">
 
 微软自己的演示：BRK448 的 00:24:30，25 个沙箱各跑一个计数器；停止再启动后，"they will automatically pick up where you left it off"（它们会自动从停下的地方接着跑）。本次测试照这个思路做，用了一个只把数值保存在内存里的计数器。
 

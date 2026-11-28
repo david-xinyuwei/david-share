@@ -94,11 +94,11 @@ sb.exec("u=$(cut -d' ' -f1 /proc/uptime); b=$(cat /proc/sys/kernel/random/boot_i
 
 ### Result 2: Memory mode keeps the processes, resume in 0.39 s
 
-<img src="images/official_docs_lifecycle.png" width="900" alt="Official figure Lifecycle at a glance: a sandbox moves between Running and Stopped. Stop or idle timeout take it from Running to Stopped, with mode Memory (memory and disk kept) or Disk (disk kept). Resume, start or a request on an ingress port take it back to Running. A lifecycle policy sets idle timeout and the default stop mode.">
+<img src="images/official_docs_lifecycle.png" width="900" alt="Official figure Lifecycle at a glance. Create leads to Running. Idle timeout or stop command takes Running to Stopped, marked stopping and snapshotting. Network traffic or start command takes Stopped back to Running, marked resuming. An auto-delete policy takes Stopped to Delete. Running and Stopped sit inside a ring labelled Lifecycle policy.">
 
-How the documentation describes stop and resume: "Lifecycle at a glance" from the [official lifecycle page](https://sandboxes.azure.com/docs/sandboxes/sandbox/lifecycle), shown whole and unchanged. A stop in Memory mode keeps memory and disk; a stop in Disk mode keeps only the disk.
+How the documentation describes stop and resume: "Lifecycle at a glance" from the [official lifecycle page](https://sandboxes.azure.com/docs/sandboxes/sandbox/lifecycle), shown whole and unchanged. The page says that a stopping sandbox "snapshots disk and memory (optional)" and that "While resuming it returns to running state under a second". The SDK names the two choices `Memory`, which keeps memory and disk, and `Disk`, which keeps only the disk.
 
-<img src="images/official_BRK448_counter_demo.png" width="900" alt="Frame of the BRK448 demo at 00:24:30: a web page titled The Matrix with 25 tiles, each tile a sandbox counting up. The presenter stops the sandboxes and starts them again; the counters continue where they stopped.">
+<img src="images/official_BRK448_counter_demo.png" width="900" alt="Frame of the BRK448 demo at 00:24:30: a web page titled The Matrix with 25 tiles, each showing the running count of one sandbox. In the demo the presenter stops the sandboxes and starts them again.">
 
 Microsoft's own demonstration: in BRK448 at 00:24:30, 25 sandboxes each run a counter; after stop and start "they will automatically pick up where you left it off". This test repeated that idea with a counter that keeps its value only in RAM.
 
