@@ -1,0 +1,7 @@
+# Measurement (scripts/aca_sbx_perf.py, scripts/inregion.py); the SDK needs Python 3.13 or later
+azure-containerapps-sandbox==1.0.0b1
+azure-identity==1.27.0
+aiohttp==3.14.5
+# Tables and charts (scripts/build_results.py)
+matplotlib==3.11.1
+numpy==2.5.2

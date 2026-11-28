@@ -1,0 +1,45 @@
+{
+  "test": "wake",
+  "client": "laptop",
+  "run_tag": "perf1128",
+  "image": "ubuntu",
+  "url_host": "fa9188ce--8080.eastasia.adcproxy.io",
+  "stopped_gap_s": 3.0,
+  "running_request_headers_ms": {
+    "n": 3,
+    "median": 425.9,
+    "min": 387.4,
+    "max": 731.0,
+    "mean": 514.8
+  },
+  "wake_headers_ms": {
+    "n": 10,
+    "median": 809.0,
+    "min": 661.8,
+    "max": 1334.9,
+    "mean": 856.9
+  },
+  "wake_total_ms": {
+    "n": 10,
+    "median": 811.6,
+    "min": 663.6,
+    "max": 1335.5,
+    "mean": 858.2
+  },
+  "wake_ok": 10,
+  "cycles": 10,
+  "state_before_request": [
+    "Stopped",
+    "Stopped",
+    "Stopped",
+    "Stopped",
+    "Stopped",
+    "Stopped",
+    "Stopped",
+    "Stopped",
+    "Stopped",
+    "Stopped"
+  ],
+  "same_server_pid": 10,
+  "same_boot_id": 10
+}

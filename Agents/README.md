@@ -15,6 +15,7 @@ Projects on building, hosting and operating AI agents, and on the models, APIs a
 
 | Project | What it covers |
 |---|---|
+| [ACA-Sandboxes-Performance](ACA-Sandboxes-Performance/) | Azure Container Apps Sandboxes measured from the caller's side in East Asia: new sandbox, Memory and Disk stop and resume, fork from a memory snapshot, a burst of 1,000 in one group and wake on HTTP; includes the measurement scripts, the records and offline tests |
 | [Foundry-Agent-Lifecycle-Build-Deploy-Operate](Foundry-Agent-Lifecycle-Build-Deploy-Operate/) | The agent lifecycle announced at Build 2026: build locally with any framework, deploy as a hosted agent, operate with tracing and evaluation |
 | [Foundry-Hosted-Agent-Toolbox-Demo](Foundry-Hosted-Agent-Toolbox-Demo/) | Hosted agent with Toolbox, Memory and Skills: a recorded walkthrough of building, testing, evaluating, tracing and governing the agent |
 | [Foundry-Long-Running-Agent-Resilience](Foundry-Long-Running-Agent-Resilience/) | Recovering a hosted agent after process loss: 8 of 8 measured interruption-recovery scenarios and the client reattach contract |

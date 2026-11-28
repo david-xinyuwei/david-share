@@ -1,0 +1,76 @@
+{
+ "note": "Facts this repository quotes from Microsoft sources or reads from its own subscription. Read on 2026-11-28; the pages may have changed since.",
+ "claims": {
+  "C1_boot": {
+   "text": "Sandboxes boot from cached images in under a second, and resume from snapshots even faster",
+   "source": "Microsoft Learn, Azure Container Apps sandboxes overview",
+   "url": "https://learn.microsoft.com/en-us/azure/container-apps/sandboxes-overview",
+   "limit_s": 1
+  },
+  "C2_suspend_resume": {
+   "text": "suspended with its full memory and disk state snapshotted, and resumes in under a second",
+   "source": "Tech Community, What's new in Azure Container Apps at Ignite'26 (2026-11-17)",
+   "url": "https://techcommunity.microsoft.com/t5/apps-on-azure-blog/what-s-new-in-azure-container-apps-at-ignite-26/ba-p/4573042",
+   "limit_s": 1
+  },
+  "C3_fork": {
+   "text": "Fork a primed sandbox into many replicas, restoring full memory and disk in under a second",
+   "source": "Azure Container Apps Sandboxes documentation, Building blocks: Snapshots",
+   "url": "https://sandboxes.azure.com/docs/sandboxes",
+   "caveat": "A restore needs a short warm-up.",
+   "caveat_url": "https://sandboxes.azure.com/docs/sandboxes/snapshots",
+   "limit_s": 1
+  },
+  "C4_burst": {
+   "text": "a single sandbox group can burst to thousands of concurrent sandboxes",
+   "source": "Tech Community, What's new in Azure Container Apps at Ignite'26 (2026-11-17)",
+   "url": "https://techcommunity.microsoft.com/t5/apps-on-azure-blog/what-s-new-in-azure-container-apps-at-ignite-26/ba-p/4573042"
+  },
+  "C5_wake": {
+   "text": "It can resume on a start command or automatically on arriving network traffic",
+   "source": "Tech Community, Azure Container Apps Sandboxes, Now Generally Available",
+   "url": "https://techcommunity.microsoft.com/t5/apps-on-azure-blog/azure-container-apps-sandboxes-now-generally-available/ba-p/4559125"
+  },
+  "C6_no_idle_compute": {
+   "text": "Stopped sandboxes incur no compute charges",
+   "source": "Microsoft Learn, Azure Container Apps sandboxes overview",
+   "url": "https://learn.microsoft.com/en-us/azure/container-apps/sandboxes-overview"
+  }
+ },
+ "session_BRK448": {
+  "title": "Run secure agent loops in production with isolated sandboxes at scale (Microsoft Ignite 2026)",
+  "recording": "https://medius.microsoft.com/Embed/video-nc/d8734a1a-bcf5-4871-ab79-ddfed898b641",
+  "daily_sandboxes_million": 2,
+  "daily_sandboxes_at": "00:16:16",
+  "counter_demo_sandboxes": 25,
+  "counter_demo_at": "00:22:52-00:25:11"
+ },
+ "limits": {
+  "url": "https://sandboxes.azure.com/docs/sandboxes/limits",
+  "default_active_cores_per_region_per_subscription": 300,
+  "api_requests_per_minute_per_region_per_subscription": 3000,
+  "api_requests_per_second_equivalent": 50,
+  "sandboxes_per_group": 100000,
+  "our_subscription_sandbox_cores_limit_eastasia": 2000,
+  "our_subscription_quota_read": "Microsoft.App/locations/eastasia/usages, name SandboxCores, 2026-11-28"
+ },
+ "tiers": {
+  "url": "https://learn.microsoft.com/en-us/azure/container-apps/sandboxes-overview",
+  "XS": {"cores": 0.25, "memory_gib": 0.5, "disk_gib": 5},
+  "M": {"cores": 1, "memory_gib": 2, "disk_gib": 20, "default": true}
+ },
+ "price": {
+  "url": "https://azure.microsoft.com/en-us/pricing/details/container-apps/",
+  "rule": "Azure Container Apps Express and Sandboxes follow the same pay-per-second pricing as Consumption Plan",
+  "vcpu_usd_per_second": 0.000024,
+  "memory_usd_per_gib_second": 0.000003,
+  "storage": "snapshot and disk image storage: charged at Premium Blob ZRS rates, marked 'coming soon' in the GA post"
+ },
+ "cost_estimate_of_this_run": {
+  "method": "list price, not read from Cost Management: XS = 0.25 x 0.000024 + 0.5 x 0.000003 = 0.0000075 USD per sandbox-second; the 1,000 burst sandboxes lived about 210 s each (created over 30 s, held 180 s for the portal screenshot, deleted over 29 s)",
+  "burst_1000_usd": 1.58,
+  "whole_run_usd_about": 1.7,
+  "xs_usd_per_sandbox_second": 0.0000075,
+  "burst_sandbox_lifetime_s_about": 210
+ }
+}

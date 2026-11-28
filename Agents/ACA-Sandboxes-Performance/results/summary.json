@@ -1,0 +1,472 @@
+{
+ "units": "keys ending in _ms are milliseconds, _s seconds, _mb megabytes; 'a/b' strings count a of b runs",
+ "boot": {
+  "laptop": {
+   "samples": 10,
+   "create_call": {
+    "n": 10,
+    "median_ms": 877.8,
+    "min_ms": 806.6,
+    "max_ms": 1163.7
+   },
+   "create_call_under_1s": "8/10",
+   "running_seen": {
+    "n": 10,
+    "median_ms": 1017.0,
+    "min_ms": 942.9,
+    "max_ms": 1313.0
+   },
+   "first_command_done": {
+    "n": 10,
+    "median_ms": 1227.8,
+    "min_ms": 1125.4,
+    "max_ms": 1504.1
+   },
+   "first_command_attempts_max": 1,
+   "guest_uptime_at_first_command": {
+    "n": 10,
+    "median_s": 0.83,
+    "min_s": 0.76,
+    "max_s": 1.09
+   },
+   "warm_exec_round_trip": {
+    "n": 30,
+    "median_ms": 163.6,
+    "min_ms": 149.6,
+    "max_ms": 196.1
+   },
+   "running_on_first_get": 10,
+   "distinct_boot_ids": 10,
+   "list_round_trip": {
+    "n": 5,
+    "median_ms": 135.8,
+    "min_ms": 130.1,
+    "max_ms": 188.8
+   },
+   "guest_environment": "kernel=6.12.115-adc.6\nPRETTY_NAME=\"Ubuntu 26.04.1 LTS\"\nnproc=1\nmem_kb=2271424\nshm_fs=tmpfs\nuser=root home=/root\nhas_python3=yes\nhas_curl=yes\nhas_setsid=yes"
+  },
+  "inregion": {
+   "samples": 10,
+   "create_call": {
+    "n": 10,
+    "median_ms": 820.7,
+    "min_ms": 720.3,
+    "max_ms": 1466.9
+   },
+   "create_call_under_1s": "7/10",
+   "running_seen": {
+    "n": 10,
+    "median_ms": 835.7,
+    "min_ms": 742.3,
+    "max_ms": 1482.2
+   },
+   "first_command_done": {
+    "n": 10,
+    "median_ms": 920.6,
+    "min_ms": 807.3,
+    "max_ms": 1557.2
+   },
+   "first_command_attempts_max": 1,
+   "guest_uptime_at_first_command": {
+    "n": 10,
+    "median_s": 0.64,
+    "min_s": 0.55,
+    "max_s": 1.05
+   },
+   "warm_exec_round_trip": {
+    "n": 30,
+    "median_ms": 39.4,
+    "min_ms": 31.8,
+    "max_ms": 81.0
+   },
+   "running_on_first_get": 10,
+   "distinct_boot_ids": 10,
+   "list_round_trip": {
+    "n": 5,
+    "median_ms": 11.0,
+    "min_ms": 9.9,
+    "max_ms": 55.5
+   },
+   "guest_environment": "kernel=6.12.115-adc.6\nPRETTY_NAME=\"Ubuntu 26.04.1 LTS\"\nnproc=1\nmem_kb=2271424\nshm_fs=tmpfs\nuser=root home=/root\nhas_python3=yes\nhas_curl=yes\nhas_setsid=yes"
+  }
+ },
+ "suspend": {
+  "laptop": {
+   "Memory": {
+    "cycles": 10,
+    "stop": {
+     "n": 10,
+     "median_ms": 1747.9,
+     "min_ms": 1621.1,
+     "max_ms": 3215.7
+    },
+    "resume_call": {
+     "n": 10,
+     "median_ms": 433.0,
+     "min_ms": 399.3,
+     "max_ms": 740.4
+    },
+    "resume_to_running": {
+     "n": 10,
+     "median_ms": 580.8,
+     "min_ms": 539.7,
+     "max_ms": 873.5
+    },
+    "resume_to_running_under_1s": "10/10",
+    "resume_to_first_command": {
+     "n": 10,
+     "median_ms": 756.6,
+     "min_ms": 721.2,
+     "max_ms": 1059.2
+    },
+    "same_boot_id": "10/10",
+    "same_process_alive": "10/10",
+    "disk_marker_kept": "10/10",
+    "counter_delta": {
+     "min": 5,
+     "max": 6
+    },
+    "guest_uptime_after": {
+     "n": 10,
+     "median_s": 18.55,
+     "min_s": 6.07,
+     "max_s": 30.99
+    },
+    "cycle_wall": {
+     "n": 10,
+     "median_s": 4.55,
+     "min_s": 4.35,
+     "max_s": 5.94
+    },
+    "uptime_gain_across_cycle": {
+     "n": 10,
+     "median_s": 0.58,
+     "min_s": 0.56,
+     "max_s": 0.93
+    },
+    "stopped_gap_s": 2.0
+   },
+   "Disk": {
+    "cycles": 10,
+    "stop": {
+     "n": 10,
+     "median_ms": 939.8,
+     "min_ms": 921.8,
+     "max_ms": 1116.2
+    },
+    "resume_call": {
+     "n": 10,
+     "median_ms": 811.2,
+     "min_ms": 763.4,
+     "max_ms": 847.7
+    },
+    "resume_to_running": {
+     "n": 10,
+     "median_ms": 965.6,
+     "min_ms": 912.3,
+     "max_ms": 993.8
+    },
+    "resume_to_running_under_1s": "10/10",
+    "resume_to_first_command": {
+     "n": 10,
+     "median_ms": 1162.0,
+     "min_ms": 1092.7,
+     "max_ms": 1188.6
+    },
+    "same_boot_id": "0/10",
+    "same_process_alive": "0/10",
+    "disk_marker_kept": "10/10",
+    "counter_delta": null,
+    "guest_uptime_after": {
+     "n": 10,
+     "median_s": 0.8,
+     "min_s": 0.76,
+     "max_s": 0.84
+    },
+    "cycle_wall": {
+     "n": 10,
+     "median_s": 4.11,
+     "min_s": 4.02,
+     "max_s": 4.27
+    },
+    "uptime_gain_across_cycle": {
+     "n": 10,
+     "median_s": -3.06,
+     "min_s": -5.06,
+     "max_s": -2.99
+    },
+    "stopped_gap_s": 2.0
+   }
+  },
+  "inregion": {
+   "Memory": {
+    "cycles": 10,
+    "stop": {
+     "n": 10,
+     "median_ms": 1444.5,
+     "min_ms": 1384.9,
+     "max_ms": 2463.3
+    },
+    "resume_call": {
+     "n": 10,
+     "median_ms": 352.2,
+     "min_ms": 311.6,
+     "max_ms": 446.1
+    },
+    "resume_to_running": {
+     "n": 10,
+     "median_ms": 387.1,
+     "min_ms": 325.9,
+     "max_ms": 460.1
+    },
+    "resume_to_running_under_1s": "10/10",
+    "resume_to_first_command": {
+     "n": 10,
+     "median_ms": 437.0,
+     "min_ms": 375.2,
+     "max_ms": 538.3
+    },
+    "same_boot_id": "10/10",
+    "same_process_alive": "10/10",
+    "disk_marker_kept": "10/10",
+    "counter_delta": {
+     "min": 2,
+     "max": 3
+    },
+    "guest_uptime_after": {
+     "n": 10,
+     "median_s": 15.43,
+     "min_s": 4.73,
+     "max_s": 25.84
+    },
+    "cycle_wall": {
+     "n": 10,
+     "median_s": 3.95,
+     "min_s": 3.78,
+     "max_s": 4.92
+    },
+    "uptime_gain_across_cycle": {
+     "n": 10,
+     "median_s": 0.27,
+     "min_s": 0.22,
+     "max_s": 0.37
+    },
+    "stopped_gap_s": 2.0
+   },
+   "Disk": {
+    "cycles": 10,
+    "stop": {
+     "n": 10,
+     "median_ms": 782.4,
+     "min_ms": 683.0,
+     "max_ms": 1140.7
+    },
+    "resume_call": {
+     "n": 10,
+     "median_ms": 742.7,
+     "min_ms": 698.3,
+     "max_ms": 818.3
+    },
+    "resume_to_running": {
+     "n": 10,
+     "median_ms": 758.5,
+     "min_ms": 712.2,
+     "max_ms": 833.4
+    },
+    "resume_to_running_under_1s": "10/10",
+    "resume_to_first_command": {
+     "n": 10,
+     "median_ms": 823.2,
+     "min_ms": 772.0,
+     "max_ms": 898.2
+    },
+    "same_boot_id": "0/10",
+    "same_process_alive": "0/10",
+    "disk_marker_kept": "10/10",
+    "counter_delta": null,
+    "guest_uptime_after": {
+     "n": 10,
+     "median_s": 0.55,
+     "min_s": 0.51,
+     "max_s": 0.56
+    },
+    "cycle_wall": {
+     "n": 10,
+     "median_s": 3.62,
+     "min_s": 3.46,
+     "max_s": 4.0
+    },
+    "uptime_gain_across_cycle": {
+     "n": 10,
+     "median_s": -2.66,
+     "min_s": -3.61,
+     "max_s": -2.61
+    },
+    "stopped_gap_s": 2.0
+   }
+  }
+ },
+ "fork": {
+  "laptop": {
+   "snapshot_call_ms": 1110.4,
+   "snapshot_size_mb": 56,
+   "source_state_after_snapshot": "Running",
+   "10": {
+    "fanout_started_after_snapshot_step_s": 0.98,
+    "clones": 10,
+    "clone_create_call": {
+     "n": 10,
+     "median_ms": 3579.3,
+     "min_ms": 3432.6,
+     "max_ms": 3762.7
+    },
+    "clone_create_under_1s": "0/10",
+    "all_first_command_done_s": 4.32,
+    "same_boot_id_as_source": "10/10",
+    "source_process_alive": "10/10"
+   },
+   "25": {
+    "fanout_started_after_snapshot_step_s": 6.4,
+    "clones": 25,
+    "clone_create_call": {
+     "n": 25,
+     "median_ms": 542.6,
+     "min_ms": 406.6,
+     "max_ms": 1540.1
+    },
+    "clone_create_under_1s": "23/25",
+    "all_first_command_done_s": 2.72,
+    "same_boot_id_as_source": "25/25",
+    "source_process_alive": "25/25"
+   }
+  },
+  "inregion": {
+   "snapshot_call_ms": 1463.7,
+   "snapshot_size_mb": 56,
+   "source_state_after_snapshot": "Running",
+   "10": {
+    "fanout_started_after_snapshot_step_s": 0.23,
+    "clones": 10,
+    "clone_create_call": {
+     "n": 10,
+     "median_ms": 619.1,
+     "min_ms": 375.8,
+     "max_ms": 1452.0
+    },
+    "clone_create_under_1s": "6/10",
+    "all_first_command_done_s": 1.56,
+    "same_boot_id_as_source": "10/10",
+    "source_process_alive": "10/10"
+   },
+   "25": {
+    "fanout_started_after_snapshot_step_s": 2.68,
+    "clones": 25,
+    "clone_create_call": {
+     "n": 25,
+     "median_ms": 522.1,
+     "min_ms": 310.1,
+     "max_ms": 1673.2
+    },
+    "clone_create_under_1s": "18/25",
+    "all_first_command_done_s": 2.09,
+    "same_boot_id_as_source": "25/25",
+    "source_process_alive": "25/25"
+   }
+  }
+ },
+ "burst": {
+  "10": {
+   "requested": 10,
+   "running": 10,
+   "failed": 0,
+   "retries_429": 0,
+   "all_running_s": 1.05,
+   "requests_sent_over_s": 0.3,
+   "create_call": {
+    "n": 10,
+    "median_ms": 789.5,
+    "min_ms": 714.2,
+    "max_ms": 971.8
+   },
+   "create_call_under_1s": "10/10",
+   "first100_median_ms": 789.5,
+   "last100_median_ms": 789.5,
+   "list_shows_all_running_s": 1.08,
+   "delete_all_s": 2.0,
+   "exec_check": "10/10 sampled sandboxes ran a command"
+  },
+  "100": {
+   "requested": 100,
+   "running": 100,
+   "failed": 0,
+   "retries_429": 0,
+   "all_running_s": 4.02,
+   "requests_sent_over_s": 2.8,
+   "create_call": {
+    "n": 100,
+    "median_ms": 768.0,
+    "min_ms": 681.4,
+    "max_ms": 1688.1,
+    "p90_ms": 954.1,
+    "p99_ms": 1590.9
+   },
+   "create_call_under_1s": "92/100",
+   "first100_median_ms": 768.0,
+   "last100_median_ms": 768.0,
+   "list_shows_all_running_s": 4.17,
+   "delete_all_s": 3.3,
+   "exec_check": "10/10 sampled sandboxes ran a command"
+  },
+  "1000": {
+   "requested": 1000,
+   "running": 1000,
+   "failed": 0,
+   "retries_429": 0,
+   "all_running_s": 29.68,
+   "requests_sent_over_s": 28.5,
+   "create_call": {
+    "n": 1000,
+    "median_ms": 763.5,
+    "min_ms": 631.3,
+    "max_ms": 1790.0,
+    "p90_ms": 1018.8,
+    "p99_ms": 1543.2
+   },
+   "create_call_under_1s": "889/1000",
+   "first100_median_ms": 774.9,
+   "last100_median_ms": 749.2,
+   "list_shows_all_running_s": 31.07,
+   "delete_all_s": 29.0,
+   "exec_check": "10/10 sampled sandboxes ran a command"
+  },
+  "settings": {
+   "held_for_portal_s": 180.0,
+   "create_rate_per_s": 35.0,
+   "concurrency": 64,
+   "cpu": "250m",
+   "memory": "512Mi",
+   "image": "ubuntu"
+  }
+ },
+ "wake": {
+  "laptop": {
+   "cycles": 10,
+   "http_200": "10/10",
+   "stopped_before_request": "10/10",
+   "wake_request_to_headers": {
+    "n": 10,
+    "median_ms": 809.0,
+    "min_ms": 661.8,
+    "max_ms": 1334.9
+   },
+   "running_request_to_headers": {
+    "n": 3,
+    "median_ms": 425.9,
+    "min_ms": 387.4,
+    "max_ms": 731.0
+   },
+   "same_server_process": "10/10",
+   "same_boot_id": "10/10"
+  }
+ }
+}

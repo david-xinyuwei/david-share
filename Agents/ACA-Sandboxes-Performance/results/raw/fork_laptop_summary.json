@@ -1,0 +1,112 @@
+{
+  "test": "fork",
+  "client": "laptop",
+  "run_tag": "perf1128",
+  "image": "ubuntu",
+  "cpu": "1000m",
+  "memory": "2048Mi",
+  "snapshot_call_ms": 1110.4,
+  "snapshot": {
+    "osType": "Linux",
+    "id": "1f64ea75",
+    "labels": {
+      "name": "perf1128-fork"
+    },
+    "sandboxId": "dc019a49",
+    "createdAtUtc": "2026-11-28T14:56:32.2814508Z",
+    "resources": {
+      "cpu": "1000m",
+      "memory": "2048Mi",
+      "disk": "20480Mi"
+    },
+    "sizeInMB": 56,
+    "lifecycle": {
+      "autoDeletePolicy": {
+        "enabled": true,
+        "deleteIntervalInDays": 30
+      }
+    }
+  },
+  "source_before": {
+    "uptime": 4.85,
+    "boot_id": "1184a31f",
+    "counter": 39,
+    "pid": "16",
+    "pid_state": "alive",
+    "marker": "2026-11-28T14:56:27Z"
+  },
+  "poll_list_interval_s": 0.5,
+  "create_rate_per_s": 35.0,
+  "by_k": {
+    "10": {
+      "requested": 10,
+      "accepted": 10,
+      "accept_ms": {
+        "n": 10,
+        "median": 3698.2,
+        "min": 3686.3,
+        "max": 3870.0,
+        "mean": 3732.6
+      },
+      "running_seen_ms": {
+        "n": 10,
+        "median": 4049.9,
+        "min": 4049.9,
+        "max": 4049.9,
+        "mean": 4049.9
+      },
+      "exec_done_ms": {
+        "n": 10,
+        "median": 4262.7,
+        "min": 4261.6,
+        "max": 4319.1,
+        "mean": 4271.5
+      },
+      "exec_ok": 10,
+      "same_boot_id_as_source": 10,
+      "counter_process_alive": 10,
+      "counter_from_snapshot": {
+        "n": 10,
+        "median": 47.5,
+        "min": 46,
+        "max": 48,
+        "mean": 47.4
+      }
+    },
+    "25": {
+      "requested": 25,
+      "accepted": 25,
+      "accept_ms": {
+        "n": 25,
+        "median": 1093.4,
+        "min": 485.4,
+        "max": 1866.0,
+        "mean": 1009.0
+      },
+      "running_seen_ms": {
+        "n": 25,
+        "median": 2320.2,
+        "min": 2320.2,
+        "max": 2320.2,
+        "mean": 2320.2
+      },
+      "exec_done_ms": {
+        "n": 25,
+        "median": 2553.0,
+        "min": 2522.5,
+        "max": 2720.3,
+        "mean": 2604.0
+      },
+      "exec_ok": 25,
+      "same_boot_id_as_source": 25,
+      "counter_process_alive": 25,
+      "counter_from_snapshot": {
+        "n": 25,
+        "median": 58,
+        "min": 50,
+        "max": 63,
+        "mean": 57.4
+      }
+    }
+  }
+}

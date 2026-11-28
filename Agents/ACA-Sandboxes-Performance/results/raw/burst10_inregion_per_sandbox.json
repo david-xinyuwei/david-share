@@ -1,0 +1,92 @@
+[
+ {
+  "j": 0,
+  "sandbox_id": "37df8daa",
+  "submit_ms": 0.2,
+  "accept_ms": 972.0,
+  "retries": 0,
+  "running_seen_ms": 1078.7,
+  "accept_to_running_ms": 106.7
+ },
+ {
+  "j": 1,
+  "sandbox_id": "dda0aed9",
+  "submit_ms": 29.5,
+  "accept_ms": 790.0,
+  "retries": 0,
+  "running_seen_ms": 1078.7,
+  "accept_to_running_ms": 288.7
+ },
+ {
+  "j": 2,
+  "sandbox_id": "a489d4d6",
+  "submit_ms": 57.7,
+  "accept_ms": 879.4,
+  "retries": 0,
+  "running_seen_ms": 1078.7,
+  "accept_to_running_ms": 199.3
+ },
+ {
+  "j": 3,
+  "sandbox_id": "ca328612",
+  "submit_ms": 86.4,
+  "accept_ms": 835.3,
+  "retries": 0,
+  "running_seen_ms": 1078.7,
+  "accept_to_running_ms": 243.4
+ },
+ {
+  "j": 4,
+  "sandbox_id": "29451117",
+  "submit_ms": 115.0,
+  "accept_ms": 988.1,
+  "retries": 0,
+  "running_seen_ms": 1078.7,
+  "accept_to_running_ms": 90.6
+ },
+ {
+  "j": 5,
+  "sandbox_id": "32c38b62",
+  "submit_ms": 143.6,
+  "accept_ms": 934.4,
+  "retries": 0,
+  "running_seen_ms": 1078.7,
+  "accept_to_running_ms": 144.3
+ },
+ {
+  "j": 6,
+  "sandbox_id": "9c3b20eb",
+  "submit_ms": 172.3,
+  "accept_ms": 886.5,
+  "retries": 0,
+  "running_seen_ms": 1078.7,
+  "accept_to_running_ms": 192.2
+ },
+ {
+  "j": 7,
+  "sandbox_id": "1bfafc64",
+  "submit_ms": 200.8,
+  "accept_ms": 1000.9,
+  "retries": 0,
+  "running_seen_ms": 1078.7,
+  "accept_to_running_ms": 77.8
+ },
+ {
+  "j": 8,
+  "sandbox_id": "729e2a53",
+  "submit_ms": 229.3,
+  "accept_ms": 991.6,
+  "retries": 0,
+  "running_seen_ms": 1078.7,
+  "accept_to_running_ms": 87.1
+ },
+ {
+  "j": 9,
+  "sandbox_id": "c185c20e",
+  "submit_ms": 258.2,
+  "accept_ms": 1046.5,
+  "retries": 0,
+  "running_seen_ms": 1078.7,
+  "accept_to_running_ms": 32.2
+ }
+]

@@ -1,0 +1,54 @@
+{
+  "test": "boot",
+  "client": "laptop",
+  "run_tag": "perf1128",
+  "image": "ubuntu",
+  "cpu": "1000m",
+  "memory": "2048Mi",
+  "poll_interval_s": 0.1,
+  "planned": 10,
+  "completed": 10,
+  "create_call_ms": {
+    "n": 10,
+    "median": 877.8,
+    "min": 806.6,
+    "max": 1163.7,
+    "mean": 921.0
+  },
+  "running_seen_ms": {
+    "n": 10,
+    "median": 1017.0,
+    "min": 942.9,
+    "max": 1313.0,
+    "mean": 1064.1
+  },
+  "first_exec_done_ms": {
+    "n": 10,
+    "median": 1227.8,
+    "min": 1125.4,
+    "max": 1504.1,
+    "mean": 1269.8
+  },
+  "first_exec_attempts": {
+    "n": 10,
+    "median": 1.0,
+    "min": 1,
+    "max": 1,
+    "mean": 1.0
+  },
+  "warm_exec_ms": {
+    "n": 30,
+    "median": 163.6,
+    "min": 149.6,
+    "max": 196.1,
+    "mean": 167.3
+  },
+  "guest_uptime_s_at_first_exec": {
+    "n": 10,
+    "median": 0.8,
+    "min": 0.8,
+    "max": 1.1,
+    "mean": 0.9
+  },
+  "first_exec_ok": 10
+}

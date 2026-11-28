@@ -1,0 +1,250 @@
+{
+  "test": "burst",
+  "client": "inregion",
+  "run_tag": "perf1128",
+  "image": "ubuntu",
+  "cpu": "250m",
+  "memory": "512Mi",
+  "create_rate_per_s": 35.0,
+  "concurrency": 64,
+  "poll_list_interval_s": 1.0,
+  "by_n": {
+    "10": {
+      "n": 10,
+      "started_utc": "2026-11-28T15:12:25.993+00:00",
+      "accepted": 10,
+      "failed": 0,
+      "retries_429": 0,
+      "last_accept_ms": 1046.5,
+      "all_running": true,
+      "all_running_ms": 1078.7,
+      "peak_running": 10,
+      "lists": 1,
+      "running_seen_ms": {
+        "n": 10,
+        "median": 1078.7,
+        "min": 1078.7,
+        "max": 1078.7,
+        "mean": 1078.7
+      },
+      "accept_to_running_ms": {
+        "n": 10,
+        "median": 125.5,
+        "min": 32.2,
+        "max": 288.7,
+        "mean": 146.2
+      },
+      "exec_sample": {
+        "c185c20e": {
+          "ok": true,
+          "attempts": 1,
+          "done_ms": 1243.4
+        },
+        "dda0aed9": {
+          "ok": true,
+          "attempts": 1,
+          "done_ms": 1196.7
+        },
+        "729e2a53": {
+          "ok": true,
+          "attempts": 1,
+          "done_ms": 1202.2
+        },
+        "37df8daa": {
+          "ok": true,
+          "attempts": 1,
+          "done_ms": 1244.1
+        },
+        "32c38b62": {
+          "ok": true,
+          "attempts": 1,
+          "done_ms": 1240.5
+        },
+        "ca328612": {
+          "ok": true,
+          "attempts": 1,
+          "done_ms": 1195.0
+        },
+        "29451117": {
+          "ok": true,
+          "attempts": 1,
+          "done_ms": 1242.3
+        },
+        "a489d4d6": {
+          "ok": true,
+          "attempts": 1,
+          "done_ms": 1249.6
+        },
+        "9c3b20eb": {
+          "ok": true,
+          "attempts": 1,
+          "done_ms": 1198.8
+        },
+        "1bfafc64": {
+          "ok": true,
+          "attempts": 1,
+          "done_ms": 1197.1
+        }
+      },
+      "exec_sample_ok": 10
+    },
+    "100": {
+      "n": 100,
+      "started_utc": "2026-11-28T15:12:31.334+00:00",
+      "accepted": 100,
+      "failed": 0,
+      "retries_429": 0,
+      "last_accept_ms": 4020.8,
+      "all_running": true,
+      "all_running_ms": 4170.9,
+      "peak_running": 100,
+      "lists": 1,
+      "running_seen_ms": {
+        "n": 100,
+        "median": 4170.9,
+        "min": 4170.9,
+        "max": 4170.9,
+        "mean": 4170.9
+      },
+      "accept_to_running_ms": {
+        "n": 100,
+        "median": 1993.8,
+        "min": 150.1,
+        "max": 3386.7,
+        "mean": 1943.6
+      },
+      "exec_sample": {
+        "aed8f9e2": {
+          "ok": true,
+          "attempts": 1,
+          "done_ms": 4256.8
+        },
+        "10928026": {
+          "ok": true,
+          "attempts": 1,
+          "done_ms": 4243.3
+        },
+        "5570d6f9": {
+          "ok": true,
+          "attempts": 1,
+          "done_ms": 4254.4
+        },
+        "1fd11dc7": {
+          "ok": true,
+          "attempts": 1,
+          "done_ms": 4253.3
+        },
+        "55f9aa33": {
+          "ok": true,
+          "attempts": 1,
+          "done_ms": 4256.4
+        },
+        "885db74e": {
+          "ok": true,
+          "attempts": 1,
+          "done_ms": 4266.7
+        },
+        "f9f2a104": {
+          "ok": true,
+          "attempts": 1,
+          "done_ms": 4248.2
+        },
+        "18b48ca1": {
+          "ok": true,
+          "attempts": 1,
+          "done_ms": 4248.3
+        },
+        "275ce221": {
+          "ok": true,
+          "attempts": 1,
+          "done_ms": 4241.5
+        },
+        "13373477": {
+          "ok": true,
+          "attempts": 1,
+          "done_ms": 4240.2
+        }
+      },
+      "exec_sample_ok": 10
+    },
+    "1000": {
+      "n": 1000,
+      "started_utc": "2026-11-28T15:12:40.893+00:00",
+      "accepted": 1000,
+      "failed": 0,
+      "retries_429": 0,
+      "last_accept_ms": 29676.0,
+      "all_running": true,
+      "all_running_ms": 31069.2,
+      "peak_running": 1000,
+      "lists": 1,
+      "running_seen_ms": {
+        "n": 1000,
+        "median": 31069.2,
+        "min": 31069.2,
+        "max": 31069.2,
+        "mean": 31069.2
+      },
+      "accept_to_running_ms": {
+        "n": 1000,
+        "median": 16028.7,
+        "min": 1393.2,
+        "max": 30335.0,
+        "mean": 15976.4
+      },
+      "exec_sample": {
+        "503ac66c": {
+          "ok": true,
+          "attempts": 1,
+          "done_ms": 31152.2
+        },
+        "33367007": {
+          "ok": true,
+          "attempts": 1,
+          "done_ms": 31151.5
+        },
+        "cf456491": {
+          "ok": true,
+          "attempts": 1,
+          "done_ms": 31151.1
+        },
+        "fb74c257": {
+          "ok": true,
+          "attempts": 1,
+          "done_ms": 31151.7
+        },
+        "213710de": {
+          "ok": true,
+          "attempts": 1,
+          "done_ms": 31155.8
+        },
+        "9ee56514": {
+          "ok": true,
+          "attempts": 1,
+          "done_ms": 31151.3
+        },
+        "7d3b1e30": {
+          "ok": true,
+          "attempts": 1,
+          "done_ms": 31172.5
+        },
+        "6b1f071c": {
+          "ok": true,
+          "attempts": 1,
+          "done_ms": 31184.9
+        },
+        "a095b906": {
+          "ok": true,
+          "attempts": 1,
+          "done_ms": 31184.6
+        },
+        "548454dc": {
+          "ok": true,
+          "attempts": 1,
+          "done_ms": 31168.4
+        }
+      },
+      "exec_sample_ok": 10
+    }
+  }
+}

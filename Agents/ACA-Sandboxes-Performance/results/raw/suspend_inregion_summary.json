@@ -1,0 +1,76 @@
+{
+  "test": "suspend",
+  "client": "inregion",
+  "run_tag": "perf1128",
+  "image": "ubuntu",
+  "cpu": "1000m",
+  "memory": "2048Mi",
+  "poll_interval_s": 0.1,
+  "stopped_gap_s": 2.0,
+  "modes": {
+    "Memory": {
+      "cycles": 10,
+      "stopped_seen_ms": {
+        "n": 10,
+        "median": 1444.5,
+        "min": 1384.9,
+        "max": 2463.3,
+        "mean": 1723.3
+      },
+      "running_seen_ms": {
+        "n": 10,
+        "median": 387.1,
+        "min": 325.9,
+        "max": 460.1,
+        "mean": 389.3
+      },
+      "first_exec_done_ms": {
+        "n": 10,
+        "median": 437.0,
+        "min": 375.2,
+        "max": 538.3,
+        "mean": 446.6
+      },
+      "same_boot_id": 10,
+      "same_pid_alive": 10,
+      "marker_kept": 10,
+      "counter_delta": {
+        "n": 10,
+        "median": 2.0,
+        "min": 2,
+        "max": 3,
+        "mean": 2.2
+      }
+    },
+    "Disk": {
+      "cycles": 10,
+      "stopped_seen_ms": {
+        "n": 10,
+        "median": 782.4,
+        "min": 683.0,
+        "max": 1140.7,
+        "mean": 823.1
+      },
+      "running_seen_ms": {
+        "n": 10,
+        "median": 758.5,
+        "min": 712.2,
+        "max": 833.4,
+        "mean": 760.3
+      },
+      "first_exec_done_ms": {
+        "n": 10,
+        "median": 823.2,
+        "min": 772.0,
+        "max": 898.2,
+        "mean": 827.7
+      },
+      "same_boot_id": 0,
+      "same_pid_alive": 0,
+      "marker_kept": 10,
+      "counter_delta": {
+        "n": 0
+      }
+    }
+  }
+}

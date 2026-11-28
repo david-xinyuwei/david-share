@@ -1,0 +1,105 @@
+[
+ {
+  "file": "images/official_docs_anatomy.png",
+  "kind": "official figure, whole",
+  "source": "Azure Container Apps Sandboxes documentation, home page, section 'Anatomy of a sandbox'",
+  "url": "https://sandboxes.azure.com/docs/sandboxes/",
+  "how": "headless Microsoft Edge screenshot of the page's inline SVG at 2x, 2026-11-28",
+  "size": [
+   1556,
+   890
+  ],
+  "sha256": "c16056eed919f8908250c9eef9362a8487b4e4733c59ea676871680de2c37dfe",
+  "source_file_sha256": "c16056eed919f8908250c9eef9362a8487b4e4733c59ea676871680de2c37dfe"
+ },
+ {
+  "file": "images/official_docs_lifecycle.png",
+  "kind": "official figure, whole",
+  "source": "Azure Container Apps Sandboxes documentation, 'Sandbox lifecycle', section 'Lifecycle at a glance'",
+  "url": "https://sandboxes.azure.com/docs/sandboxes/sandbox/lifecycle",
+  "how": "headless Microsoft Edge screenshot of the page's inline SVG at 2x, 2026-11-28",
+  "size": [
+   1492,
+   428
+  ],
+  "sha256": "ccf70f3c0aef259c25bcbc4c8fa37e7403d32845b636d0b8240068878ec3f736",
+  "source_file_sha256": "ccf70f3c0aef259c25bcbc4c8fa37e7403d32845b636d0b8240068878ec3f736"
+ },
+ {
+  "file": "images/official_BRK448_ga_slide.png",
+  "kind": "official session recording, one frame, whole",
+  "source": "Microsoft Ignite 2026 BRK448 'Run secure agent loops in production with isolated sandboxes at scale', recording at 00:03:42",
+  "url": "https://medius.microsoft.com/Embed/video-nc/d8734a1a-bcf5-4871-ab79-ddfed898b641",
+  "how": "ffmpeg, one frame of the public HIGHMP4 recording, 2026-11-28",
+  "size": [
+   1920,
+   1080
+  ],
+  "sha256": "8d0ec9dbbf1336b80986515eac8ee64d5c148f96bd7dde48e24c52a07193f55c",
+  "source_file_sha256": "8d0ec9dbbf1336b80986515eac8ee64d5c148f96bd7dde48e24c52a07193f55c"
+ },
+ {
+  "file": "images/official_BRK448_counter_demo.png",
+  "kind": "official session recording, one frame, whole",
+  "source": "Microsoft Ignite 2026 BRK448, demo 2 at 00:24:30: 25 sandboxes counting, stopped and started again",
+  "url": "https://medius.microsoft.com/Embed/video-nc/d8734a1a-bcf5-4871-ab79-ddfed898b641",
+  "how": "ffmpeg, one frame of the public HIGHMP4 recording, 2026-11-28",
+  "size": [
+   1920,
+   1080
+  ],
+  "sha256": "7920af225585987581cde8b8c22a90b676394a19619127da0182dd345a7dcd9c",
+  "source_file_sha256": "7920af225585987581cde8b8c22a90b676394a19619127da0182dd345a7dcd9c"
+ },
+ {
+  "file": "images/portal_burst_metrics.png",
+  "kind": "our run, Azure Container Apps Sandboxes portal (sandboxes.azure.com), cropped to the page body",
+  "source": "sandbox group overview of the test group, loaded on 2026-11-28 at about 23:16 +08:00 while the 1,000 burst sandboxes were being deleted; Runtime metrics from Azure Monitor, last hour",
+  "url": "https://sandboxes.azure.com/sandbox-groups",
+  "how": "PrintWindow capture of Microsoft Edge, cropped (address bar, bookmarks and account removed)",
+  "size": [
+   1925,
+   1181
+  ],
+  "sha256": "01ca238ef7b6e48e37cacd1d98ca5443ec7fd8058354fd7fb6d997c7be9cf4b1",
+  "source_file_sha256": "bbe88e399f841ec5daf2b1dfc102208f28c1d2283b87d8d0dc46903855974535"
+ },
+ {
+  "file": "images/burst-1000-en.png",
+  "kind": "chart drawn from this repository's records",
+  "how": "python scripts/build_results.py (matplotlib) from results/raw",
+  "sha256": "cad9635163621820a8eae7473062d258c5b968421f2bd2752f7a7cc7ce4c13f5"
+ },
+ {
+  "file": "images/test-topology-en.png",
+  "kind": "original explanatory diagram, not an official Microsoft figure",
+  "how": "HTML rendered by headless Microsoft Edge; the only icon is the product icon of the official documentation",
+  "icon": "https://sandboxes.azure.com/docs/icons/product-sandboxes.svg (unmodified)",
+  "sha256": "17b0ed94af552287b2e61b79a5cadcc582c3011a9f5c70e8cd460940cb5aee8e"
+ },
+ {
+  "file": "images/time-to-ready-en.png",
+  "kind": "chart drawn from this repository's records",
+  "how": "python scripts/build_results.py (matplotlib) from results/raw",
+  "sha256": "b3572eb68b9abfe8236198925f3a394f8b34e03d1c4d82074bfe076cb70c1969"
+ },
+ {
+  "file": "images/burst-1000-zh.png",
+  "kind": "chart drawn from this repository's records",
+  "how": "python scripts/build_results.py (matplotlib) from results/raw",
+  "sha256": "df9e51c7b9a34ad64806ea5c91736c4f9ac32581cd99ae66ee520f4ef6f47bc4"
+ },
+ {
+  "file": "images/test-topology-zh.png",
+  "kind": "original explanatory diagram, not an official Microsoft figure",
+  "how": "HTML rendered by headless Microsoft Edge; the only icon is the product icon of the official documentation",
+  "icon": "https://sandboxes.azure.com/docs/icons/product-sandboxes.svg (unmodified)",
+  "sha256": "d04b759a9c10646bc91d64a5eda5ae9ea5c5cf7ba0235cf304d5fe42fdfad167"
+ },
+ {
+  "file": "images/time-to-ready-zh.png",
+  "kind": "chart drawn from this repository's records",
+  "how": "python scripts/build_results.py (matplotlib) from results/raw",
+  "sha256": "7fc54e7a07934e527f35f0a4e79ce9416ee73c6872f1693fc371d8c029176cf7"
+ }
+]
