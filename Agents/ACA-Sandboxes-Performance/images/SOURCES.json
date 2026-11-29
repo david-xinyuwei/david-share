@@ -68,6 +68,7 @@
   "file": "images/burst-1000-en.png",
   "kind": "chart drawn from this repository's records",
   "how": "python scripts/build_results.py (matplotlib) from results/raw",
+  "why_not_official": "It draws this run's own measurements, which no official figure holds.",
   "sha256": "cad9635163621820a8eae7473062d258c5b968421f2bd2752f7a7cc7ce4c13f5"
  },
  {
@@ -75,18 +76,21 @@
   "kind": "original explanatory diagram, not an official Microsoft figure",
   "how": "HTML rendered by headless Microsoft Edge; the only icon is the product icon of the official documentation",
   "icon": "https://sandboxes.azure.com/docs/icons/product-sandboxes.svg (unmodified)",
+  "why_not_official": "No official figure shows this test's two clients, the group under test and the timing points; the official 'Anatomy of a sandbox' figure, shown in Purpose, shows the service itself.",
   "sha256": "17b0ed94af552287b2e61b79a5cadcc582c3011a9f5c70e8cd460940cb5aee8e"
  },
  {
   "file": "images/time-to-ready-en.png",
   "kind": "chart drawn from this repository's records",
   "how": "python scripts/build_results.py (matplotlib) from results/raw",
+  "why_not_official": "It draws this run's own measurements, which no official figure holds.",
   "sha256": "b3572eb68b9abfe8236198925f3a394f8b34e03d1c4d82074bfe076cb70c1969"
  },
  {
   "file": "images/burst-1000-zh.png",
   "kind": "chart drawn from this repository's records",
   "how": "python scripts/build_results.py (matplotlib) from results/raw",
+  "why_not_official": "It draws this run's own measurements, which no official figure holds.",
   "sha256": "df9e51c7b9a34ad64806ea5c91736c4f9ac32581cd99ae66ee520f4ef6f47bc4"
  },
  {
@@ -94,12 +98,14 @@
   "kind": "original explanatory diagram, not an official Microsoft figure",
   "how": "HTML rendered by headless Microsoft Edge; the only icon is the product icon of the official documentation",
   "icon": "https://sandboxes.azure.com/docs/icons/product-sandboxes.svg (unmodified)",
+  "why_not_official": "No official figure shows this test's two clients, the group under test and the timing points; the official 'Anatomy of a sandbox' figure, shown in Purpose, shows the service itself.",
   "sha256": "d04b759a9c10646bc91d64a5eda5ae9ea5c5cf7ba0235cf304d5fe42fdfad167"
  },
  {
   "file": "images/time-to-ready-zh.png",
   "kind": "chart drawn from this repository's records",
   "how": "python scripts/build_results.py (matplotlib) from results/raw",
+  "why_not_official": "It draws this run's own measurements, which no official figure holds.",
   "sha256": "7fc54e7a07934e527f35f0a4e79ce9416ee73c6872f1693fc371d8c029176cf7"
  }
 ]

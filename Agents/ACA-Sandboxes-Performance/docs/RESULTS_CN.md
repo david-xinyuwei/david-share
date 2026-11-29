@@ -23,6 +23,22 @@
 
 README 里的测试拓扑图 [`images/test-topology-zh.png`](../images/test-topology-zh.png) 画的是同一套布置。
 
+## 脚本调用了什么
+
+[`scripts/aca_sbx_perf.py`](../scripts/aca_sbx_perf.py) 的每项测试都用 `azure-containerapps-sandbox` 1.0.0b1 的 `SandboxGroupClient` 连接该区域的数据面端点；快照复制和突发另外用同一个包里的异步客户端。开始计时前，先调一次 `list_sandboxes()` 取得令牌，再调 5 次测网络距离。调用顺序如下：
+
+| 测试 | 按顺序的 SDK 调用 |
+|---|---|
+| `boot` | 每个沙箱：`create_sandbox(disk, cpu, memory, auto_suspend_seconds=60, labels)`；每 0.1 秒 `get()` 一次直到 Running；`exec()` 执行 guest 状态命令；`exec("true")` 三次；第一个沙箱再多一次 `exec()`，读取操作系统、内核和 CPU；`get()` 和 `get_stats()`；`delete()`；停 2 秒 |
+| `suspend` | 每种模式：`create_sandbox(..., auto_suspend_mode="Memory" 或 "Disk")`；两次 `exec()` 启动内存计数器、写磁盘标记。每个周期：`exec()` 执行 guest 状态命令；`stop()`；`get()` 直到 Stopped；停 2 秒；`resume()`；`get()` 直到 Running；`exec()` 执行 guest 状态命令 |
+| `fork` | 源沙箱 `create_sandbox()`；同上启动计数器；`create_snapshot(name)`；`get()`。每轮复制 10 个和 25 个：每个复制体一次 `create_sandbox(snapshot_id, disk=None, auto_suspend_seconds=120)`，每秒 35 个请求；每 0.5 秒 `list_sandboxes(states=["Running"])` 直到全部复制体都列出；每个复制体 `exec()`；每个复制体 `delete_sandbox()`。最后 `delete()` 源沙箱并 `delete_snapshot()` |
+| `burst` | 每种规模：每个沙箱一次 `create_sandbox(disk, cpu="250m", memory="512Mi", auto_suspend_seconds=60, labels)`，每秒 35 个请求，收到 HTTP 429 就等待后重试，最多 8 次；每 1 秒 `list_sandboxes(labels, states=["Running"])` 直到全部列出；随机抽 10 个 `exec()`；本次运行让 1,000 个保留 180 秒给门户截图（`--hold 180 --hold-min 1000`）；按同样的速度逐个 `delete_sandbox()`；每 5 秒 `list_sandboxes(labels)` 直到一个不剩 |
+| `wake` | `create_sandbox(..., ports=[AddPortRequest(port=8080, auth=PortAuthConfig(anonymous=True), activation_mode="OnDemand")])`；启动计数器；`exec()` 启动 HTTP 服务器；`get()` 读取端口地址；Running 时发三次 HTTP GET。每个周期：一次 HTTP GET；`stop()`；`get()` 直到 Stopped；停 3 秒；`get()`；计时的 HTTP GET；`get()` 直到 Running |
+| `cleanup` | `list_sandboxes()`，逐个 `delete_sandbox()`；`list_snapshots()`，逐个 `delete_snapshot()` |
+
+[`scripts/inregion.py`](../scripts/inregion.py) 在编排沙箱里运行同一个脚本：`start` 用 `create_sandbox()` 创建沙箱，用 `write_file()` 上传脚本，用 `exec("pip install ...")` 安装依赖；`launch` 用 `exec()` 在后台启动一个阶段；`watch` 每 10 秒用 `exec()` 读一次阶段日志；`pull` 用 `read_file()` 取回每个文件，并和沙箱里算出的 SHA-256 比对。
+
+<a id="r1"></a>
 ## 结果 1：新建沙箱
 
 每个客户端依次创建 10 个沙箱，间隔 2 秒，每个测完即删除。
@@ -41,6 +57,7 @@ README 里的测试拓扑图 [`images/test-topology-zh.png`](../images/test-topo
 
 "第一次 `get()` 报告 Running"比创建调用晚一次 `get()` 往返；创建调用本身在沙箱 Running 之后才返回。
 
+<a id="r2"></a>
 ## 结果 2：停止与恢复
 
 每种模式、每个客户端一个沙箱，各循环 10 次：读 guest 状态，`stop()`，查询到 Stopped，等 2 秒，`resume()`，查询到 Running，再读一次 guest 状态。guest 状态是一行 shell 输出：内核运行时长、boot ID、保存在 `/dev/shm` 里的计数器值、计数进程是否还在，以及 home 目录里的标记文件。
@@ -62,6 +79,7 @@ README 里的测试拓扑图 [`images/test-topology-zh.png`](../images/test-topo
 
 数值为中位数（最小–最大）。内存模式下，uptime 随周期逐次增长，因为 guest 每次恢复后都会继续运行；但在一个周期之内，它只增加停止冻结前和恢复后实际运行的那一点时间：区域内一个 3.95 秒的周期里只增加 0.27 秒。按每秒加 10 计算，计数器的增量和它一致。磁盘模式下，每次恢复后 uptime 都从 1 秒以下重新开始，因为 guest 重新开机，所以它在一个周期里的增量没有意义。
 
+<a id="r3"></a>
 ## 结果 3：从内存快照复制
 
 每个客户端一个源沙箱运行计数器；3 秒后 `create_snapshot()` 在源沙箱继续运行的同时做快照。然后同时复制 10 个、删除，再从同一个快照同时复制 25 个。复制由异步客户端发出，每秒 35 个请求，同时最多 64 个未返回请求；每 0.5 秒用一次 list 调用查看哪些已 Running；然后每个复制体执行一次 guest 状态命令。
@@ -85,6 +103,7 @@ README 里的测试拓扑图 [`images/test-topology-zh.png`](../images/test-topo
 
 从快照恢复不接受标签（SDK 1.0.0b1 会拒绝），所以脚本按 ID 跟踪复制体。每个复制体的计数器从快照里的值接着往上数，一直数到被检查的那一刻；越晚检查的复制体读数越大。
 
+<a id="r4"></a>
 ## 结果 4：一个 group 里的突发
 
 从编排沙箱发起：依次创建 10 个、100 个、1,000 个 XS 规格的 `ubuntu` 沙箱，每秒 35 个请求，同时最多 64 个未返回请求，每个设置 `auto_suspend_seconds=60`。创建调用收到 HTTP 429 时会等待后重试；本次一次都没有。全部 Running 后，随机抽 10 个执行 guest 状态命令；然后以同样的速度全部删除。1,000 个沙箱在删除前保留了 180 秒，以便在门户里查看。
@@ -105,6 +124,7 @@ README 里的测试拓扑图 [`images/test-topology-zh.png`](../images/test-topo
 
 P90 和 P99 用最近秩法计算。文档写明的限制是：每个区域每个订阅每分钟 3,000 个 API 请求，每个区域每个订阅默认 300 个活动核，每个 group 100,000 个沙箱（[限制说明](https://sandboxes.azure.com/docs/sandboxes/limits)）；本订阅在东亚的沙箱核上限是 2,000。1,000 个 XS 沙箱用了 250 个核，门户的 Running Cores 图显示的峰值就是这个数。
 
+<a id="r5"></a>
 ## 结果 5：HTTP 请求唤醒
 
 只从笔记本测。一个 M 规格的沙箱发布 8080 端口，激活方式 `OnDemand`，匿名访问；沙箱里的 Python HTTP 服务器返回计数器、自己的进程号、boot ID 和运行时长。循环 10 次：`stop()`，查询到 Stopped，等 3 秒，确认状态，然后发一个带 `Cache-Control: no-cache` 的 HTTP GET。

@@ -22,6 +22,21 @@ This page holds every number of the run with its minimum, maximum and, for 100 o
 
 The setup figure of the README, [`images/test-topology-en.png`](../images/test-topology-en.png), shows the same arrangement.
 
+## What the script calls
+
+Each test of [`scripts/aca_sbx_perf.py`](../scripts/aca_sbx_perf.py) opens one `SandboxGroupClient` of `azure-containerapps-sandbox` 1.0.0b1 for the data-plane endpoint of the region; fork and burst add the asynchronous client of the same package. Before the timing starts, one `list_sandboxes()` call fetches the token and five more measure the network distance. The calls, in order:
+
+| Test | SDK calls, in order |
+|---|---|
+| `boot` | Per sandbox: `create_sandbox(disk, cpu, memory, auto_suspend_seconds=60, labels)`; `get()` every 0.1 s until Running; `exec()` of the guest-state command; `exec("true")` three times; on the first sandbox one more `exec()` that reads the OS, kernel and CPU; `get()` and `get_stats()`; `delete()`; 2 s pause |
+| `suspend` | Per mode: `create_sandbox(..., auto_suspend_mode="Memory" or "Disk")`; two `exec()` calls start the RAM counter and write the disk marker. Per cycle: `exec()` of the guest-state command; `stop()`; `get()` until Stopped; 2 s pause; `resume()`; `get()` until Running; `exec()` of the guest-state command |
+| `fork` | `create_sandbox()` for the source; counter as above; `create_snapshot(name)`; `get()`. Per fan-out of 10 and of 25: `create_sandbox(snapshot_id, disk=None, auto_suspend_seconds=120)` once per clone at 35 requests per second; `list_sandboxes(states=["Running"])` every 0.5 s until every clone is listed; `exec()` on every clone; `delete_sandbox()` per clone. Last: `delete()` of the source and `delete_snapshot()` |
+| `burst` | Per size: `create_sandbox(disk, cpu="250m", memory="512Mi", auto_suspend_seconds=60, labels)` once per sandbox at 35 requests per second, a response of HTTP 429 waited out and retried up to 8 times; `list_sandboxes(labels, states=["Running"])` every 1 s until every sandbox is listed; `exec()` on 10 random sandboxes; in this run the 1,000 were kept 180 s for the portal (`--hold 180 --hold-min 1000`); `delete_sandbox()` per sandbox at the same pace; `list_sandboxes(labels)` every 5 s until none is left |
+| `wake` | `create_sandbox(..., ports=[AddPortRequest(port=8080, auth=PortAuthConfig(anonymous=True), activation_mode="OnDemand")])`; counter; `exec()` starts the HTTP server; `get()` reads the port's address; three HTTP GETs while Running. Per cycle: one HTTP GET; `stop()`; `get()` until Stopped; 3 s pause; `get()`; the timed HTTP GET; `get()` until Running |
+| `cleanup` | `list_sandboxes()` and `delete_sandbox()` per sandbox; `list_snapshots()` and `delete_snapshot()` per snapshot |
+
+[`scripts/inregion.py`](../scripts/inregion.py) runs the same script inside the orchestrator sandbox: `start` creates the sandbox with `create_sandbox()`, uploads the script with `write_file()` and installs the packages with `exec("pip install ...")`; `launch` starts one phase in the background with `exec()`; `watch` reads the phase log with `exec()` every 10 s; `pull` copies every file back with `read_file()` and compares its SHA-256 with the one computed in the sandbox.
+
 ## Result 1: New sandbox
 
 Ten sandboxes per client, created one after the other, 2 s apart, each deleted after its measurement.

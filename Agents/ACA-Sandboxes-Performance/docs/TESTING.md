@@ -10,19 +10,20 @@ Two kinds of checks exist. The offline tests need no Azure access and finish in 
 |---|---|
 | `Helpers` | ID shortening keeps the first 8 hex digits; median, minimum, maximum and nearest-rank P90/P99; the count of values under 1 s |
 | `RecordsAndSummary` | Every test and client has its records; `results/summary.json` and both tables rebuild from `results/raw` byte for byte; the burst of 1,000 has 1,000 distinct sandboxes, no failure and no HTTP 429; Memory mode kept boot ID and process in every cycle, Disk mode in none; every clone carries the source's boot ID and process |
+| `NewRun` | A run built from copies of the published PC records gets its own `summary.json`, tables and charts in its own folder, with neutral client names and "not measured" for the missing in-region client, and the published results do not change; import refuses a file with two warm-up lines, two run tags, a test without its summary file and a second import into the same folder |
 | `Pages` | Both READMEs contain every row of the generated tables; every relative link and picture exists; every picture is in `images/SOURCES.json` with its SHA-256; every quoted Microsoft claim, limit and price has a link; English and Chinese pages have the same sections |
 | `Privacy` | No full GUID, no subscription, tenant or principal ID of the run and no e-mail address in any text file |
 | `Probe` | The guest-state line is parsed correctly; skipped when `azure-containerapps-sandbox` is not installed |
 
 ## Run the offline tests
 
-From the repository folder, with Python 3.11 or later (`build_results.py` imports `matplotlib` only to draw the charts):
+From the repository folder, with Python 3.12 or later; Python 3.11 cannot parse `build_results.py`. `matplotlib` is needed only to draw charts:
 
 ```powershell
 python -m unittest discover -s tests -v
 ```
 
-Expected: `Ran 16 tests` and `OK`; without the Azure SDK, `OK (skipped=1)`.
+Expected: `Ran 22 tests` and `OK`. Without the Azure SDK one test is skipped, `OK (skipped=1)`; without `matplotlib` one more. Checked on 29 November 2026 with Python 3.13.15 and 3.12.10.
 
 ## Rebuild the numbers and charts from the records
 
@@ -35,10 +36,10 @@ Expected: `summary.json, tables_en.md, tables_zh.md, time-to-ready-en.png, burst
 
 ## Check a fresh run
 
-A fresh run writes new records under the `--out` folder of the README steps. `python scripts/build_results.py import --raw <run folder>` copies them into `results/raw` with IDs shortened, and `python scripts/build_results.py` rebuilds the summary, tables and charts from them. The offline tests then check your records instead of this repository's; `test_readme_quotes_the_generated_tables` fails until the README tables carry your numbers, which shows where the page and the records disagree.
+A fresh run writes its records under the `--out` folder of the README steps, `runs/<tag>/raw` and `runs/<tag>/raw_inregion`. `python scripts/build_results.py import --raw runs/<tag>` checks that they come from one finished run and copies them, IDs shortened, into `runs/<tag>/records`; `python scripts/build_results.py build --records runs/<tag>/records --out runs/<tag>/report` writes that run's `summary.json`, `tables_en.md`, `tables_zh.md` and charts into `runs/<tag>/report`. The published records, results and pictures are not touched, so the offline tests keep checking this repository and your report can be compared with `results/tables_en.md` row by row. `build --records` without `--out` is refused for the same reason.
 
 ## What the tests do not cover
 
-- **The calls to Azure.** Creating, stopping, resuming, forking, bursting and waking sandboxes are tested only by running them; the records in `results/raw` are the evidence of the run on 28 November 2026.
+- **The calls to Azure.** Creating, stopping, resuming, forking, bursting and waking sandboxes are tested only by running them; the records in `results/raw` are the evidence of the run on 28 November 2026. The README steps were run again on 29 November 2026; the execution boundary at the top of the README's [Steps](../README.md#steps) says what ran and what did not.
 - **The charts' appearance.** The tests check that each picture exists and matches its ledger entry, not what it shows; the pictures were checked by eye on the rendered page.
 - **`scripts/inregion.py`.** It needs a sandbox group with a managed identity; its result is the in-region records and the file list with SHA-256 that `pull` prints.

@@ -4,13 +4,17 @@
 [![Measured](https://img.shields.io/badge/%E5%AE%9E%E6%B5%8B-2026--11--28%20%C2%B7%20%E4%B8%9C%E4%BA%9A-0078D4)](docs/RESULTS_CN.md#test-setup)
 [![Burst](https://img.shields.io/badge/%E7%AA%81%E5%8F%91-%E4%B8%80%E4%B8%AA%20group%201%2C000%20%E4%B8%AA%E6%B2%99%E7%AE%B1-0078D4)](#r4)
 [![Run it](https://img.shields.io/badge/%E8%BF%90%E8%A1%8C-Python%203.13%20%2B%20Azure%20CLI-0078D4)](#steps)
-[![Offline tests](https://img.shields.io/badge/%E7%A6%BB%E7%BA%BF%E6%B5%8B%E8%AF%95-16%20%E4%B8%AA%20unittest-0078D4)](docs/TESTING_CN.md)
+[![Offline tests](https://img.shields.io/badge/%E7%A6%BB%E7%BA%BF%E6%B5%8B%E8%AF%95-22%20%E4%B8%AA%20unittest-0078D4)](docs/TESTING_CN.md)
 
 作者：魏新宇 · [English](README.md)
 
 ## 目的
 
 一个给每个任务分配独立沙箱的 Agent 平台，用户会在五个地方等待：等新沙箱起来，等停止的沙箱恢复，等一个准备好的沙箱复制出多份，等一大批沙箱同时起来，以及等空闲的沙箱响应请求。Microsoft Ignite 2026 上，微软说 Azure Container Apps Sandboxes 能在 1 秒内启动、带着内存在 1 秒内恢复、从一个准备好的沙箱复制出多份、一个 group 突发到几千个，并且能被网络流量唤醒。
+
+<img src="images/official_docs_anatomy.png" width="900" alt="官方图 Anatomy of a sandbox。Portal、ACA CLI 和 SDK 通过控制面和数据面访问一个 sandbox group。group 里的沙箱处于 Running 或 Stopped，例如带入口端口的 Web 应用、保留内存的 Agent 工作区、多 Agent 扇出、从快照复制出的工具服务器，每个 group 还能有几千个。共享资源：磁盘镜像、带内存和磁盘的沙箱快照、数据卷、密钥、身份。入口代理把一个端口路由到一个沙箱并能按请求唤醒它；出口代理执行每个沙箱的策略。">
+
+sandbox group 是什么：[官方文档](https://sandboxes.azure.com/docs/sandboxes/)里的 "Anatomy of a sandbox" 图，整图原样展示。sandbox group 是一个区域级 Azure 资源，里面放沙箱；每个沙箱处于 Running 或 Stopped；快照保存内存和磁盘；入口代理把某个沙箱的某个端口映射到一个公网主机名，并能在请求到来时唤醒这个沙箱。本次测试把被测沙箱都放在一个 group 里，用 SDK 操作它们。
 
 本次测试在 2026 年 11 月 28 日、东亚区域，用官方 Python SDK 从两个位置测量了这五种操作：北京的一台笔记本，以及区域内的一个沙箱。它回答五个问题：
 
@@ -20,15 +24,15 @@
 4. 一个 group 能同时起多少个沙箱？总用时由什么决定？
 5. 一个 HTTP 请求能唤醒已停止的沙箱吗？多久得到响应？
 
-答案在[实现效果](#results)；每项测量的最小值、最大值和方法在 [`docs/RESULTS_CN.md`](docs/RESULTS_CN.md)。想在自己的订阅里测，按[操作步骤](#steps)做。
+答案在[实现效果](#results)；Ignite 2026 的每条说法和对应的实测结果，在[Ignite 2026 官方说法与实测对照](#claims)里逐条并排。每项测量的最小值、最大值和方法在 [`docs/RESULTS_CN.md`](docs/RESULTS_CN.md)。想在自己的订阅里测，按[操作步骤](#steps)做。
 
-<img src="images/official_BRK448_ga_slide.png" width="900" alt="Ignite 2026 BRK448 会话的微软幻灯片，标题 Azure Container Apps Sandboxes, Generally Available。三栏：Secure microVMs, hardware-isolated, networking, identity；Short-lived and long running agentic workloads with context preserved；Run ultrafast bursty executions with no idle compute cost。">
+本仓库提供什么、各部分由谁提供：
 
-微软发布的内容：Ignite 2026 会话 BRK448《Run secure agent loops in production with isolated sandboxes at scale》录像 00:03:42 处的画面（[录像](https://medius.microsoft.com/Embed/video-nc/d8734a1a-bcf5-4871-ab79-ddfed898b641)），整页原样展示。本次测试要核实的两条说法都在这页上：工作负载 "with context preserved"（保留上下文，对应结果 2 和 3），以及 "ultrafast bursty executions with no idle compute cost"（极快的突发执行、空闲不收计算费，对应结果 1、4 和 5）。
-
-<img src="images/official_docs_anatomy.png" width="900" alt="官方图 Anatomy of a sandbox。Portal、ACA CLI 和 SDK 通过控制面和数据面访问一个 sandbox group。group 里的沙箱处于 Running 或 Stopped，例如带入口端口的 Web 应用、保留内存的 Agent 工作区、多 Agent 扇出、从快照复制出的工具服务器，每个 group 还能有几千个。共享资源：磁盘镜像、带内存和磁盘的沙箱快照、数据卷、密钥、身份。入口代理把一个端口路由到一个沙箱并能按请求唤醒它；出口代理执行每个沙箱的策略。">
-
-sandbox group 是什么：[官方文档](https://sandboxes.azure.com/docs/sandboxes/)里的 "Anatomy of a sandbox" 图，整图原样展示。sandbox group 是一个区域级 Azure 资源，里面放沙箱；每个沙箱处于 Running 或 Stopped；快照保存内存和磁盘；入口代理把某个沙箱的某个端口映射到一个公网主机名，并能在请求到来时唤醒这个沙箱。本次测试把被测沙箱都放在一个 group 里，用 SDK 操作它们。
+| 部分 | 由谁提供 | 内容 |
+|---|---|---|
+| 沙箱服务 | 微软 | sandbox group、沙箱、快照、端口，以及带调用限制的数据面 API。Ignite 2026 上宣布正式发布（GA）；Python SDK `azure-containerapps-sandbox` 1.0.0b1 仍是预览版 |
+| 测量脚本和数据 | 本仓库 | [`scripts/aca_sbx_perf.py`](scripts/aca_sbx_perf.py) 跑五项测试，每一步写一行 JSON；[`scripts/inregion.py`](scripts/inregion.py) 在区域内的一个沙箱里跑同样的测试；[`scripts/build_results.py`](scripts/build_results.py) 把记录变成数字、表格和图。另有 2026 年 11 月 28 日这次运行的记录和 22 个离线测试 |
+| 在你的订阅里跑一次 | 你 | 订阅和区域、一个含两个 sandbox group 的资源组、`Container Apps SandboxGroup Data Owner` 角色、突发所需的核心配额，以及测完后删除剩下的资源 |
 
 用这些数字之前要知道三件事：
 
@@ -50,6 +54,18 @@ sandbox group 是什么：[官方文档](https://sandboxes.azure.com/docs/sandbo
 <img src="images/test-topology-zh.png" width="900" alt="测试拓扑。客户端 1 是北京的笔记本，Python 3.13、SDK 1.0.0b1，用 Azure CLI 登录，一次 list 调用 136 毫秒，通过 HTTPS 调用东亚的 ACA Sandboxes 数据面 management.eastasia.azuredevcompute.io，API 版本 2026-09-01-preview。客户端 2 是放在单独 sandbox group 里的编排沙箱，镜像 python-3.14，1 核 2 GiB，用系统分配托管标识，该标识在被测 group 上有 SandboxGroup Data Owner；一次 list 调用 11 毫秒。数据面在被测 group 里创建、停止、恢复沙箱：M 规格沙箱用公共镜像 ubuntu，做新建、停止/恢复、快照复制和唤醒；XS 规格沙箱做 10、100、1,000 个的突发，创建请求每秒 35 个。唤醒测试从笔记本经 HTTPS 访问入口代理的 8080 端口，激活方式 OnDemand。计时用客户端进程里的 time.perf_counter，从调用发出前到调用返回、第一次 get 报告 Running、第一条 exec 返回或 HTTP 响应头到达。">
 
 测试怎么跑的：同一个脚本 [`scripts/aca_sbx_perf.py`](scripts/aca_sbx_perf.py) 在笔记本上跑一遍，再在同区域的一个编排沙箱里跑一遍（即 [Azure-Samples/azure-container-apps-sandboxes](https://github.com/Azure-Samples/azure-container-apps-sandboxes/tree/main/python/samples/04-swarms) 的 "sandbox inception" 模式）。两者调用同一个 group、同一个数据面端点，只有网络距离不同。突发只从区域内测，唤醒只从笔记本测。此图为原创说明图，不是微软官方图。
+
+每个时间怎么计：所有计时都用客户端进程里的 `time.perf_counter()`；`get()` 每 0.1 秒轮询一次，所以状态变化的时刻误差在一次轮询以内。
+
+| 测量 | 开始计时 | 停止计时 | [`scripts/aca_sbx_perf.py`](scripts/aca_sbx_perf.py) 里的代码 |
+|---|---|---|---|
+| 新建：创建调用 | 调用 `create_sandbox()` 之前 | 调用返回 | `t_boot` |
+| 新建：第一条命令 | 调用 `create_sandbox()` 之前 | 第一次 `exec()` 返回 | `t_boot` |
+| 停止 | 调用 `stop()` 之前 | 第一次报告 Stopped 的 `get()` | `t_suspend` |
+| 恢复 | 调用 `resume()` 之前 | 第一次报告 Running 的 `get()`，或第一次 `exec()` 返回 | `t_suspend` |
+| 快照复制和突发：每个沙箱的创建调用 | 这个沙箱的 `create_sandbox()` 发出之前 | 这次调用返回 | `_create_many` |
+| 快照复制：全部执行完命令；突发：全部 Running | 第一个创建请求发出之前 | 最后一次 `exec()` 返回；最后一个创建调用返回 | `_fork`、`_burst` |
+| 唤醒 | 发出 HTTP GET 之前 | 响应头到达 | `t_wake` 里的 `http_get` |
 
 <img src="images/time-to-ready-zh.png" width="900" alt="点图，横轴 0 到 4 秒，每行一项测量，橙点是北京的客户端，蓝点是东亚区域内客户端，黑色竖线是中位数，虚线在 1 秒。中位数：新建创建调用 0.88 和 0.82；新建到第一条命令 1.23 和 0.92；内存模式恢复到 Running 0.58 和 0.39；内存模式恢复到第一条命令 0.76 和 0.44；磁盘模式恢复到 Running 0.97 和 0.76；快照复制 10 个，北京 3.58、区域内 0.62；快照复制 25 个 0.54 和 0.52；突发 1,000 个，每个创建调用 0.76（区域内）；HTTP 唤醒 0.81（北京）。">
 
@@ -94,6 +110,8 @@ sb.exec("u=$(cut -d' ' -f1 /proc/uptime); b=$(cat /proc/sys/kernel/random/boot_i
 
 **说明什么。** 创建调用在沙箱跑起来之后才返回，客户端不需要再写轮询等它。从区域内发起，0.92 秒后沙箱就执行完第一条命令；和笔记本的差距主要是网络，一次 `exec` 往返从北京要 163.6 毫秒，区域内 39.4 毫秒。每个沙箱的 boot ID 都不同，第一条命令执行时内核已运行 0.64 秒：每次创建调用都启动了一个新的 guest。微软说的"1 秒以内"对两个位置的创建调用中位数都成立；区域内 10 次中有 3 次超过 1 秒，最慢 1.47 秒。
 
+**记录。** [`results/raw/boot_laptop.jsonl`](results/raw/boot_laptop.jsonl) 和 [`boot_inregion.jsonl`](results/raw/boot_inregion.jsonl)，每个沙箱一行 `sample`；每个值的范围见 [`docs/RESULTS_CN.md`](docs/RESULTS_CN.md#r1)。
+
 <a id="r2"></a>
 ### 结果 2：内存模式保留进程，恢复用时 0.39 秒
 
@@ -124,6 +142,8 @@ sb.exec("u=$(cut -d' ' -f1 /proc/uptime); b=$(cat /proc/sys/kernel/random/boot_i
 
 **说明什么。** 内存模式把整个 guest 冻结再恢复：同一个内核（boot ID 不变）、同一个进程号、计数器停在原处。一个周期在区域内经过 3.95 秒墙钟时间（北京 4.55 秒，均为中位数），而运行时每秒加 10 的计数器只增加了 2 到 6，guest 自己的时钟只走了 0.27 秒（0.58 秒）：沙箱停止期间进程没有运行。区域内恢复用时 0.39 秒，20 次恢复全部在微软说的"1 秒以内"。内存模式的停止更慢，1.44 秒对 0.78 秒，因为要写内存快照。磁盘模式同样在 1 秒内恢复，但 guest 会重新开机（恢复后 `/proc/uptime` 为 0.55 秒）：Agent 的文件还在，进程要重新启动。
 
+**记录。** [`results/raw/suspend_laptop.jsonl`](results/raw/suspend_laptop.jsonl) 和 [`suspend_inregion.jsonl`](results/raw/suspend_inregion.jsonl)，每次停止和恢复一行 `cycle`；详见 [`docs/RESULTS_CN.md`](docs/RESULTS_CN.md#r2)。
+
 <a id="r3"></a>
 ### 结果 3：从内存快照复制 25 个，每个 0.52 秒，都带着源进程
 
@@ -146,7 +166,9 @@ await ac.create_sandbox(snapshot_id=snap_id, disk=None, auto_suspend_seconds=120
 | boot ID 与源沙箱相同 | 10/10 | 10/10 | 25/25 | 25/25 |
 | 复制体里源沙箱的计数进程在运行 | 10/10 | 10/10 | 25/25 | 25/25 |
 
-**说明什么。** 每个复制体都是运行中的源沙箱的一份拷贝：boot ID 相同，计数进程活着，并从它在源沙箱里的值接着往上数。快照前源计数器读数为 39（北京这轮）和 36（东亚这轮）；复制体第一次读到的是 39 到 63，而不是从 1 重新开始。25 个复制体的创建调用中位数 0.52 秒，从第一个请求起 2.09 秒全部执行完一条命令。从笔记本的第一次复制在快照步骤后 0.98 秒开始，每个复制体用了 3.43 到 3.76 秒；6.4 秒后从同一个快照复制的 25 个只用了 0.54 秒。区域内那次复制在自己的快照后 0.23 秒就开始了，更早，却只用了 0.62 秒，所以"紧跟在快照之后"本身并不会造成这个延迟。文档写着 "A restore needs a short warm-up"（恢复需要一段短暂的预热）；这个延迟只出现了一次，本次测试判断不了它的来源。
+**说明什么。** 每个复制体都是运行中的源沙箱的一份拷贝：boot ID 相同，计数进程活着，并从它在源沙箱里的值接着往上数。快照前源计数器读数为 39（北京这轮）和 36（东亚这轮）；复制体第一次读到的是 39 到 63，而不是从 1 重新开始。25 个复制体的创建调用中位数 0.52 秒，从第一个请求起 2.09 秒全部执行完一条命令。从笔记本的第一次复制在快照步骤后 0.98 秒开始，每个复制体用了 3.43 到 3.76 秒；6.4 秒后从同一个快照复制的 25 个只用了 0.54 秒。区域内那次复制在自己的快照后 0.23 秒就开始了，更早，却只用了 0.62 秒，所以"紧跟在快照之后"本身并不会造成这个延迟。文档写着 "A restore needs a short warm-up"（恢复需要一段短暂的预热）；这个延迟只出现了一次，本次测试判断不了它的来源。11 月 29 日按操作步骤重走时，新快照之后的第一次复制又比第二次慢得多，而且这次两个客户端都是如此，所以做完新快照后的第一次恢复要预留时间；重走的记录不在本仓库里。
+
+**记录。** [`results/raw/fork_laptop.jsonl`](results/raw/fork_laptop.jsonl) 和 [`fork_inregion.jsonl`](results/raw/fork_inregion.jsonl)，`fork10_result` 和 `fork25_result` 两行里每个复制体一条；详见 [`docs/RESULTS_CN.md`](docs/RESULTS_CN.md#r3)。
 
 <a id="r4"></a>
 ### 结果 4：一个 group 里 1,000 个沙箱，29.68 秒，总用时由发请求速度决定
@@ -174,6 +196,8 @@ await ac.create_sandbox(snapshot_id=snap_id, disk=None, auto_suspend_seconds=120
 
 **说明什么。** 这个 group 接下了 1,000 个沙箱，没有失败，也没有被限流，每个沙箱的创建调用从头到尾都是 0.76 秒左右：前 100 个调用的中位数 774.9 毫秒，最后 100 个 749.2 毫秒。29.68 秒的总用时就是以每秒 35 个的速度发完 1,000 个请求的 28.5 秒，再加一个创建调用；group 变满时服务没有变慢。更快的发送速度受每秒 50 个请求的 API 限制，本次测试没有去试这个上限。这次突发用了 250 个核；每个区域每个订阅默认配额是 300 个核，所以更大的 XS 突发、或 1,000 个更大规格的沙箱，要先申请提高配额（本订阅是 2,000）。
 
+**记录。** [`results/raw/burst1000_inregion_per_sandbox.json`](results/raw/burst1000_inregion_per_sandbox.json)，每个沙箱一条，含请求和返回时间；以及 [`burst_inregion.jsonl`](results/raw/burst_inregion.jsonl)；详见 [`docs/RESULTS_CN.md`](docs/RESULTS_CN.md#r4)。
+
 <a id="r5"></a>
 ### 结果 5：HTTP 请求唤醒已停止的沙箱，0.81 秒
 
@@ -199,11 +223,13 @@ sb = c.create_sandbox(disk="ubuntu", cpu="1000m", memory="2048Mi", auto_suspend_
 
 **说明什么。** 已停止的沙箱不需要先调用启动：第一个 HTTP 请求就会唤醒它，由停止前的那个服务器进程在 0.81 秒后响应；同一台笔记本向运行中的沙箱发同样的请求是 425.9 毫秒。测试的 10 个周期里这个端口是公开且不需要认证的；服务器只返回计数器、进程号、boot ID 和运行时长，测试结束后沙箱已删除。真实服务请使用[端口文档](https://sandboxes.azure.com/docs/sandboxes/sandbox/ports)里介绍的 Microsoft Entra ID 认证。
 
+**记录。** [`results/raw/wake_laptop.jsonl`](results/raw/wake_laptop.jsonl)，每次停止和 HTTP 请求一行 `cycle`；详见 [`docs/RESULTS_CN.md`](docs/RESULTS_CN.md#r5)。
+
 ### 本次测试没有覆盖什么
 
 - **沙箱内部的负载：** CPU、磁盘和网络吞吐，更大的规格，自定义磁盘镜像和数据卷。
 - **其他调用方式和位置：** 门户和 `aca` CLI 作为调用方、其他区域、加入 VNet 的 group、私有终结点、出口策略。
-- **时间：** 只测了一个晚上；没有持续几小时的负载，也没有换一天重测。每种规模的突发只跑了一次。
+- **时间：** 只测了一个晚上；没有持续几小时的负载。每种规模的突发只跑了一次。11 月 29 日按操作步骤重走了一遍，只验证步骤走得通，不算第二次测量；除了结果 3 里提到的观察，它的数字不发布。
 - **费用：** $1.7 是按目录价的估算；写本文时 Cost Management 里还看不到这次运行。
 - **一个没有深入调查的现象：** 从快照复制出的沙箱报告的自动挂起时间是 300 秒，而请求的是 120 秒（[`docs/RESULTS_CN.md`](docs/RESULTS_CN.md#other-observations)）。
 
@@ -220,16 +246,37 @@ sb = c.create_sandbox(disk="ubuntu", cpu="1000m", memory="2048Mi", auto_suspend_
 |---|---|
 | [`scripts/aca_sbx_perf.py`](scripts/aca_sbx_perf.py) | 测量脚本：`images`、`boot`、`suspend`、`fork`、`burst`、`wake`、`cleanup`；每一步写一行 JSON |
 | [`scripts/inregion.py`](scripts/inregion.py) | 在区域内的编排沙箱里运行同一个测量，再把记录取回 |
-| [`scripts/build_results.py`](scripts/build_results.py) | 导入一次运行的记录，生成 `results/summary.json`、表格和图 |
+| [`scripts/build_results.py`](scripts/build_results.py) | 用已发布的记录生成 `results/summary.json`、表格和图；也能检查一次新运行的记录，并为它单独生成报告 |
 | [`results/raw/`](results/raw/) | 本次运行的记录，沙箱 ID 和 boot ID 截为前 8 位十六进制 |
 | [`results/summary.json`](results/summary.json)、[`results/tables_zh.md`](results/tables_zh.md) | 本页的全部数字 |
 | [`results/official_facts.json`](results/official_facts.json) | 本页引用的微软说法、限制和价格，附链接 |
-| [`tests/test_offline.py`](tests/test_offline.py) | 离线测试：解析、统计，以及记录和页面是否一致 |
+| [`tests/test_offline.py`](tests/test_offline.py) | 离线测试：解析、统计，记录和页面是否一致；新运行单独生成报告，两次运行的记录会被拒绝 |
+
+<a id="claims"></a>
+## Ignite 2026 官方说法与实测对照
+
+<img src="images/official_BRK448_ga_slide.png" width="900" alt="Ignite 2026 BRK448 会话的微软幻灯片，标题 Azure Container Apps Sandboxes, Generally Available。三栏：Secure microVMs, hardware-isolated, networking, identity；Short-lived and long running agentic workloads with context preserved；Run ultrafast bursty executions with no idle compute cost。">
+
+微软发布的内容：Ignite 2026 会话 BRK448《Run secure agent loops in production with isolated sandboxes at scale》录像 00:03:42 处的画面（[录像](https://medius.microsoft.com/Embed/video-nc/d8734a1a-bcf5-4871-ab79-ddfed898b641)），整页原样展示。本次测试要核实的两条说法都在这页上：工作负载 "with context preserved"（保留上下文，对应结果 2 和 3），以及 "ultrafast bursty executions with no idle compute cost"（极快的突发执行、空闲不收计算费，对应结果 1、4 和 5）。下表把每条书面说法和本次实测并排放在一起。
+
+| 官方说法（出处） | 本次实测 | 本次是否成立 |
+|---|---|---|
+| "Sandboxes boot from cached images in under a second"（从缓存镜像启动不到 1 秒；[Learn：沙箱概述](https://learn.microsoft.com/en-us/azure/container-apps/sandboxes-overview)） | 创建调用返回时沙箱已在 Running：区域内 0.82 秒、北京 0.88 秒（中位数）；10 次中分别有 7 次和 8 次在 1 秒内，最慢 1.47 秒（[结果 1](#r1)） | 中位数成立，不是每次都成立 |
+| "and resume from snapshots even faster"（从快照恢复更快；同一页面） | 区域内内存模式恢复到 Running 用时 0.39 秒，新建是 0.82 秒（[结果 2](#r2)） | 成立 |
+| "suspended with its full memory and disk state snapshotted, and resumes in under a second"（挂起时保存完整的内存和磁盘状态，恢复不到 1 秒；[Tech Community，2026 年 11 月 17 日](https://techcommunity.microsoft.com/t5/apps-on-azure-blog/what-s-new-in-azure-container-apps-at-ignite-26/ba-p/4573042)） | 内存模式：每个客户端的 10 次恢复都在 1 秒内（10/10），boot ID 和进程也 10/10 不变（[结果 2](#r2)） | 内存模式成立；磁盘模式保留文件，但 guest 会重新开机 |
+| "Fork a primed sandbox into many replicas, restoring full memory and disk in under a second"（把准备好的沙箱复制成多份，不到 1 秒恢复完整的内存和磁盘；[Sandboxes 文档](https://sandboxes.azure.com/docs/sandboxes)） | 25 个复制体，每个创建调用 0.52 秒（中位数），18/25 在 1 秒内；25/25 都跑着源沙箱的进程（[结果 3](#r3)） | 中位数成立；从北京的第一次复制每个用了 3.58 秒。[快照页面](https://sandboxes.azure.com/docs/sandboxes/snapshots)写着 "A restore needs a short warm-up"（恢复需要短暂预热），本次测试判断不了是不是这个原因 |
+| "a single sandbox group can burst to thousands of concurrent sandboxes"（一个 sandbox group 能突发到几千个并发沙箱；[Tech Community，2026 年 11 月 17 日](https://techcommunity.microsoft.com/t5/apps-on-azure-blog/what-s-new-in-azure-container-apps-at-ignite-26/ba-p/4573042)） | 1,000 个沙箱 29.68 秒全部 Running，0 失败，0 次 HTTP 429（[结果 4](#r4)） | 1,000 个成立；更多没有测 |
+| "It can resume on a start command or automatically on arriving network traffic"（收到启动命令或网络流量时自动恢复；[GA 公告](https://techcommunity.microsoft.com/t5/apps-on-azure-blog/azure-container-apps-sandboxes-now-generally-available/ba-p/4559125)） | 10 次 HTTP 请求都唤醒了已停止的沙箱，由停止前的同一个服务器进程在 0.81 秒后响应（中位数；10/10；[结果 5](#r5)） | 成立 |
+| "Stopped sandboxes incur no compute charges"（已停止的沙箱不收计算费；[Learn：沙箱概述](https://learn.microsoft.com/en-us/azure/container-apps/sandboxes-overview)） | 没有测：写本文时 Cost Management 里还看不到这次运行 | 未测 |
+
+这些说法、出处和读取日期都记在 [`results/official_facts.json`](results/official_facts.json)。
 
 <a id="steps"></a>
 ## 操作步骤
 
 在自己的订阅里测量。每一步写明在哪里运行、应该看到什么。
+
+**执行边界：** 2026 年 11 月 29 日，用 run tag `replay1129` 把这些步骤重新走了一遍：在北京的一台 Windows 11 笔记本上运行，用的是 11 月 28 日建好的资源组和 sandbox group。按原文执行、结束时与“预期”一致的有：步骤 1 的安装，步骤 2 的 `az account set` 和配额查询，步骤 3 全部，步骤 4 的 `inregion.py` 命令，步骤 5，以及步骤 6 的两次清理。有三处不同：`pip install -r requirements.txt` 停在公司的包镜像上，因为镜像里没有 `azure-containerapps-sandbox` 1.0.0b1，于是按[如果某一步停住](#stuck)里的办法从本地文件夹安装；突发加了 `--extra "--sizes 10 100"`，只跑到 100 个沙箱；代码用的是本目录的副本，步骤 1 的 `git clone` 和 `sparse-checkout` 另外从 GitHub 执行过。没有重跑的有：`az login`（沿用已有登录）、`az group create`、步骤 2 和 4 里的 `aca sandboxgroup` 命令（group 和角色已经存在），以及 `az group delete`（资源组保留）。这次重走只验证步骤走得通，数字不发布。
 
 | 顺序 | 在哪里 | 做什么 | 命令或脚本 |
 |---|---|---|---|
@@ -237,10 +284,12 @@ sb = c.create_sandbox(disk="ubuntu", cpu="1000m", memory="2048Mi", auto_suspend_
 | 2 | 你的电脑 | 登录，创建资源组和 sandbox group | `az login`、`az group create`、`aca sandboxgroup create` |
 | 3 | 你的电脑 | 从电脑测量：新建、停止与恢复、快照复制、唤醒 | `python scripts/aca_sbx_perf.py boot` 等 |
 | 4 | 你的电脑和区域内 | 可选：从区域内测量，包括突发 | `aca sandboxgroup identity assign`、`aca sandboxgroup role create`、`python scripts/inregion.py` |
-| 5 | 你的电脑 | 用自己的记录生成表格和图 | `python scripts/build_results.py import`，然后 `build` |
+| 5 | 你的电脑 | 为自己这次运行单独生成表格和图 | `python scripts/build_results.py import`，然后 `build --records ... --out ...` |
 | 6 | 你的电脑 | 删除测试创建的资源 | `python scripts/aca_sbx_perf.py cleanup`、`az group delete` |
 
 命令按 Windows 上的 PowerShell 7 写（本次就是在这里运行的）；bash 里用 `S=...` 设变量、用 `$S` 引用。
+
+**前提条件。** Git 2.25 或更高版本（用于 `sparse-checkout`）、Python 3.13 或更高版本、[Azure CLI](https://learn.microsoft.com/zh-cn/cli/azure/install-azure-cli)，以及按 [CLI 快速入门](https://sandboxes.azure.com/docs/sandboxes/quickstart/setup-cli)安装的 `aca` CLI；本次用的是 `aca` 1.0.0-preview.5。还需要一个 Azure 订阅，并且你有权在其中创建资源组和 sandbox group、在其上分配角色：所有者（Owner），或者参与者（Contributor）加上用户访问管理员（User Access Administrator）或基于角色的访问控制管理员（Role Based Access Control Administrator）。`aca sandboxgroup create` 会把新 group 上的 `Container Apps SandboxGroup Data Owner` 授予当前登录的用户，步骤 4 的 `role create` 把它授予编排沙箱的托管标识；两者都是角色分配。每个区域每个订阅默认 300 个沙箱核心的配额够跑全部步骤；1,000 个 XS 沙箱的突发用其中 250 个。你的电脑要能通过 HTTPS 访问数据面 `management.<region>.azuredevcompute.io`，唤醒测试还要访问 `<sandbox-id>--8080.<region>.adcproxy.io`。按目录价，全部步骤约 $1.7，其中 $1.58 是 1,000 个的突发（[费用](docs/RESULTS_CN.md#cost)）。
 
 ### 1. 获取代码并安装
 
@@ -254,7 +303,7 @@ python -m venv .venv
 pip install -r requirements.txt
 ```
 
-按 [CLI 快速入门](https://sandboxes.azure.com/docs/sandboxes/quickstart/setup-cli)安装 `aca` CLI，并安装 [Azure CLI](https://learn.microsoft.com/zh-cn/cli/azure/install-azure-cli)。预期：`python -c "import azure.containerapps.sandbox"` 没有输出，`aca --version` 打印版本号。
+按 [CLI 快速入门](https://sandboxes.azure.com/docs/sandboxes/quickstart/setup-cli)安装 `aca` CLI，并安装 [Azure CLI](https://learn.microsoft.com/zh-cn/cli/azure/install-azure-cli)。预期：`python -c "import azure.containerapps.sandbox"` 没有输出，`aca --version` 打印版本号。如果包镜像里没有 `azure-containerapps-sandbox` 1.0.0b1，`pip` 会停在 `No matching distribution found`，处理办法见[如果某一步停住](#stuck)。
 
 ### 2. 登录并创建 group
 
@@ -299,14 +348,14 @@ python scripts/inregion.py pull --dest runs\perf1\raw_inregion @B
 
 预期：`start` 打印编排沙箱的 ID、`pip install ... exit=0` 和 `IDENTITY_ENDPOINT`；每次 `watch` 以 `PHASE_DONE <phase> exit=0` 结束；`pull` 列出每个文件及其 SHA-256。突发会创建 10 个、100 个、1,000 个 XS 沙箱，再全部删除。
 
-### 5. 生成表格和图
+### 5. 为这次运行生成表格和图
 
 ```powershell
 python scripts/build_results.py import --raw runs\perf1
-python scripts/build_results.py
+python scripts/build_results.py build --records runs\perf1\records --out runs\perf1\report
 ```
 
-预期：先出现 `imported <n> files into ...results\raw`，然后是 `summary.json, tables_en.md, tables_zh.md, time-to-ready-en.png, ...`。导入会用你的记录替换本仓库 `results/raw` 里的记录。
+预期：先出现 `imported <n> files of run perf1 into runs\perf1\records`，然后是 `summary.json, tables_en.md, tables_zh.md, time-to-ready-en.png, ... -> runs\perf1\report`。报告按本页的版式放你自己的数字：把 `runs\perf1\report\tables_zh.md` 和 [`results/tables_zh.md`](results/tables_zh.md) 对照着看。本仓库自己的记录和结果保持不变。如果一个文件夹里不是恰好一次跑完的运行，导入会拒绝：例如同一项测试两次写进同一个 `--out`，文件里出现两行 warm-up；出现两个 run tag；或某项测试缺少它的 summary 文件。每次运行都用新的 `--run-tag` 和 `--out`。没有区域内记录时，区域内那一列显示“未测”，也不生成突发图。
 
 ### 6. 清理
 
@@ -318,9 +367,11 @@ az group delete --name $G
 
 预期：每次清理都以一行 `cleanup/done` 结束，统计它删除的沙箱和快照数量；如果测试已经自己删干净了，就是 0 和 0。已停止的沙箱和空的 group 不产生计算费用；删除资源组会一并删除 group。
 
+<a id="stuck"></a>
 ### 如果某一步停住
 
-- **`ModuleNotFoundError: azure.containerapps.sandbox` 或找不到匹配版本：** SDK 需要 Python 3.13 或更高版本，`1.0.0b1` 要从 PyPI 安装；较旧的内部镜像可能只有 `0.1.0b4`。
+- **`ModuleNotFoundError: azure.containerapps.sandbox` 或 `No matching distribution found for azure-containerapps-sandbox==1.0.0b1`：** SDK 需要 Python 3.13 或更高版本，`1.0.0b1` 要从 PyPI 安装；较旧的内部镜像可能只有 `0.1.0b4`。只能访问内部镜像时，先在能访问 PyPI 的机器上运行 `pip download azure-containerapps-sandbox==1.0.0b1 --no-deps --index-url https://pypi.org/simple -d wheels`，把 `wheels` 文件夹拷过来，再运行 `pip install --find-links wheels -r requirements.txt`。
+- **`build_results.py import` 报 `records rejected: ...`：** 文件夹里不止一次运行，或有测试没跑完，提示里会写出文件名。把每次运行的记录分开放，或者用新的 `--run-tag` 和 `--out` 重新跑这项测试。
 - **数据面返回 `AuthorizationFailed` 或 403：** 登录的用户或编排沙箱的托管标识需要被测 group 上的 `Container Apps SandboxGroup Data Owner`。角色分配可能要一分钟才生效。
 - **突发时出现 HTTP 429：** 脚本会退避重试并记录重试次数；如果订阅里还有别的工作在分享每分钟 3,000 个请求的额度，就调低 `--rate`。
 - **编排沙箱在某个阶段中途停了：** 沙箱只把收到的调用算作活动；`inregion.py watch` 每隔几秒发一次 `exec`，让它保持运行。一直运行 `watch` 直到出现 `PHASE_DONE`。

@@ -9,7 +9,9 @@ import hashlib
 import importlib.util
 import json
 import re
+import shutil
 import sys
+import tempfile
 import unittest
 from pathlib import Path
 
@@ -88,6 +90,80 @@ class RecordsAndSummary(unittest.TestCase):
             for k in ("10", "25"):
                 self.assertEqual(fork[client][k]["source_process_alive"], f"{k}/{k}")
                 self.assertEqual(fork[client][k]["same_boot_id_as_source"], f"{k}/{k}")
+
+
+class NewRun(unittest.TestCase):
+    """A reader's own run, here made of copies of the published PC records: it gets its own report, and records of
+    more than one run are refused before they can mix."""
+
+    def make_run(self, root: Path, tests=("boot", "suspend", "fork", "wake")) -> Path:
+        raw = root / "perf1" / "raw"
+        raw.mkdir(parents=True)
+        for test in tests:
+            for suffix in (".jsonl", "_summary.json"):
+                shutil.copy(REPO / "results" / "raw" / f"{test}_laptop{suffix}", raw / f"{test}_laptop{suffix}")
+        return root / "perf1"
+
+    def import_and_build(self, run: Path, charts: bool) -> Path:
+        self.assertEqual(br.main(["import", "--raw", str(run)]), 0)
+        out = run / "report"
+        self.assertEqual(br.main(["build", "--records", str(run / "records"), "--out", str(out)]
+                                 + ([] if charts else ["--no-charts"])), 0)
+        return out
+
+    def test_a_pc_only_run_gets_its_own_report(self):
+        published = {p: read(p) for p in ("results/summary.json", "results/tables_en.md")}
+        with tempfile.TemporaryDirectory() as tmp:
+            out = self.import_and_build(self.make_run(Path(tmp)), charts=False)
+            s = json.loads((out / "summary.json").read_text(encoding="utf-8"))
+            self.assertEqual((set(s["boot"]), s["burst"]), ({"laptop"}, {}))
+            table = (out / "tables_en.md").read_text(encoding="utf-8")
+            self.assertIn("| Client on your PC | Client in the region (a sandbox) | Runs (PC + region) |", table)
+            self.assertIn("| 10 + 0 |", table)
+            self.assertNotIn("Beijing", table)
+        self.assertEqual({p: read(p) for p in published}, published)
+
+    @unittest.skipUnless(importlib.util.find_spec("matplotlib"), "matplotlib not installed")
+    def test_charts_of_a_pc_only_run(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            out = self.import_and_build(self.make_run(Path(tmp)), charts=True)
+            self.assertEqual(sorted(p.name for p in out.glob("*.png")), ["time-to-ready-en.png", "time-to-ready-zh.png"])
+
+    def test_two_runs_in_one_file_are_refused(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            run = self.make_run(Path(tmp), tests=("boot",))
+            f = run / "raw" / "boot_laptop.jsonl"
+            f.write_text(f.read_text(encoding="utf-8") * 2, encoding="utf-8", newline="\n")
+            with self.assertRaises(SystemExit) as e:
+                br.main(["import", "--raw", str(run)])
+            self.assertIn("2 warm-up lines", str(e.exception))
+            self.assertFalse((run / "records").exists())
+
+    def test_two_run_tags_are_refused(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            run = self.make_run(Path(tmp), tests=("boot", "suspend"))
+            f = run / "raw" / "suspend_laptop_summary.json"
+            f.write_text(f.read_text(encoding="utf-8").replace('"run_tag": "perf1128"', '"run_tag": "other"'),
+                         encoding="utf-8", newline="\n")
+            with self.assertRaises(SystemExit) as e:
+                br.main(["import", "--raw", str(run)])
+            self.assertIn("run tags other, perf1128", str(e.exception))
+
+    def test_an_unfinished_test_is_refused(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            run = self.make_run(Path(tmp), tests=("boot",))
+            (run / "raw" / "boot_laptop_summary.json").unlink()
+            with self.assertRaises(SystemExit) as e:
+                br.main(["import", "--raw", str(run)])
+            self.assertIn("the test did not finish", str(e.exception))
+
+    def test_a_second_import_into_the_same_folder_is_refused(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            run = self.make_run(Path(tmp), tests=("boot",))
+            self.assertEqual(br.main(["import", "--raw", str(run)]), 0)
+            with self.assertRaises(SystemExit) as e:
+                br.main(["import", "--raw", str(run)])
+            self.assertIn("already holds records", str(e.exception))
 
 
 class Pages(unittest.TestCase):

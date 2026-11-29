@@ -4,13 +4,17 @@
 [![Measured](https://img.shields.io/badge/measured-28%20Nov%202026%20%C2%B7%20East%20Asia-0078D4)](docs/RESULTS.md#test-setup)
 [![Burst](https://img.shields.io/badge/burst-1%2C000%20sandboxes%20in%20one%20group-0078D4)](#result-4-1000-sandboxes-in-one-group-in-2968-s-set-by-the-request-pace)
 [![Run it](https://img.shields.io/badge/run%20it-Python%203.13%20%2B%20Azure%20CLI-0078D4)](#steps)
-[![Offline tests](https://img.shields.io/badge/offline%20tests-16%20unittest-0078D4)](docs/TESTING.md)
+[![Offline tests](https://img.shields.io/badge/offline%20tests-22%20unittest-0078D4)](docs/TESTING.md)
 
 Author: Xinyu Wei · [中文](README_CN.md)
 
 ## Purpose
 
 An agent platform that gives every task its own sandbox makes its users wait in five places: for a new sandbox, for a stopped one to come back, for clones of a prepared one, for many sandboxes at once, and for an idle sandbox to answer a request. At Microsoft Ignite 2026, Microsoft said that Azure Container Apps Sandboxes boot in under a second, resume with their memory in under a second, fork a primed sandbox, burst to thousands per group and wake on network traffic.
+
+<img src="images/official_docs_anatomy.png" width="900" alt="Official figure Anatomy of a sandbox. Portal, ACA CLI and SDKs reach a sandbox group through the control plane and the data plane. The group holds sandboxes that are Running or Stopped, for example a web app with an ingress port, an agent workspace with memory persisted, a multi-agent fan-out and a tool server forked from a snapshot, and thousands more per group. Shared resources: disk images, sandbox snapshots with memory and disk, data volumes, secrets, identity. An ingress proxy routes a port to one sandbox and wakes it on request; an egress proxy applies per-sandbox policies.">
+
+What a sandbox group is: the "Anatomy of a sandbox" figure of the [official documentation](https://sandboxes.azure.com/docs/sandboxes/), shown whole and unchanged. A sandbox group is a regional Azure resource that holds the sandboxes; each sandbox is Running or Stopped; a snapshot keeps memory and disk; the ingress proxy routes one port of one sandbox to a public hostname and can wake that sandbox on request. This test used one group for the sandboxes under test and drove them through the SDK.
 
 This test measured those five operations on 28 November 2026 in the East Asia region with the official Python SDK, from two places: a laptop in Beijing and a sandbox inside the region. It answers five questions:
 
@@ -20,15 +24,15 @@ This test measured those five operations on 28 November 2026 in the East Asia re
 4. How many sandboxes can one group start at once, and what sets the time that takes?
 5. Does an HTTP request wake a stopped sandbox, and how long until it answers?
 
-The answers are under [Results](#results); every measurement with its minimum, maximum and method is in [`docs/RESULTS.md`](docs/RESULTS.md). To measure your own subscription, follow the [Steps](#steps).
+The answers are under [Results](#results), and each statement of Ignite 2026 stands next to its measurement in [Ignite 2026 Statements and What We Measured](#ignite-2026-statements-and-what-we-measured). Every measurement with its minimum, maximum and method is in [`docs/RESULTS.md`](docs/RESULTS.md). To measure your own subscription, follow the [Steps](#steps).
 
-<img src="images/official_BRK448_ga_slide.png" width="900" alt="Microsoft slide from the Ignite 2026 session BRK448, titled Azure Container Apps Sandboxes, Generally Available. Three columns: Secure microVMs, hardware-isolated, networking, identity; Short-lived and long running agentic workloads with context preserved; Run ultrafast bursty executions with no idle compute cost.">
+What this repository gives you, and who provides what:
 
-What Microsoft announced: the frame at 00:03:42 of the Ignite 2026 session BRK448, "Run secure agent loops in production with isolated sandboxes at scale" ([recording](https://medius.microsoft.com/Embed/video-nc/d8734a1a-bcf5-4871-ab79-ddfed898b641)), shown whole and unchanged. The two claims this test checks are on it: workloads "with context preserved" (results 2 and 3) and "ultrafast bursty executions with no idle compute cost" (results 1, 4 and 5).
-
-<img src="images/official_docs_anatomy.png" width="900" alt="Official figure Anatomy of a sandbox. Portal, ACA CLI and SDKs reach a sandbox group through the control plane and the data plane. The group holds sandboxes that are Running or Stopped, for example a web app with an ingress port, an agent workspace with memory persisted, a multi-agent fan-out and a tool server forked from a snapshot, and thousands more per group. Shared resources: disk images, sandbox snapshots with memory and disk, data volumes, secrets, identity. An ingress proxy routes a port to one sandbox and wakes it on request; an egress proxy applies per-sandbox policies.">
-
-What a sandbox group is: the "Anatomy of a sandbox" figure of the [official documentation](https://sandboxes.azure.com/docs/sandboxes/), shown whole and unchanged. A sandbox group is a regional Azure resource that holds the sandboxes; each sandbox is Running or Stopped; a snapshot keeps memory and disk; the ingress proxy routes one port of one sandbox to a public hostname and can wake that sandbox on request. This test used one group for the sandboxes under test and drove them through the SDK.
+| Part | Provided by | What it is |
+|---|---|---|
+| The sandbox service | Microsoft | Sandbox groups, sandboxes, snapshots, ports and the data-plane API with its limits. Generally available since Ignite 2026; the Python SDK `azure-containerapps-sandbox` 1.0.0b1 is still a preview |
+| The measurement | This repository | [`scripts/aca_sbx_perf.py`](scripts/aca_sbx_perf.py) runs the five tests and writes one JSON line per step; [`scripts/inregion.py`](scripts/inregion.py) runs them from a sandbox in the region; [`scripts/build_results.py`](scripts/build_results.py) turns the records into numbers, tables and charts. Also the records of 28 November 2026 and 22 offline tests |
+| A run in your subscription | You | A subscription and region, a resource group with two sandbox groups, the role `Container Apps SandboxGroup Data Owner`, core quota for the burst, and deleting what the run leaves |
 
 Three things to know before you use a number:
 
@@ -49,6 +53,18 @@ Five results, medians from the client in East Asia unless a result says otherwis
 <img src="images/test-topology-en.png" width="900" alt="Test setup. Client 1, a laptop in Beijing with Python 3.13 and SDK 1.0.0b1 signed in with Azure CLI, one list call 136 ms, sends SDK calls over HTTPS to the ACA Sandboxes data plane in East Asia, management.eastasia.azuredevcompute.io, API version 2026-09-01-preview. Client 2, an orchestrator sandbox in its own sandbox group with image python-3.14, 1 core and 2 GiB, uses its system-assigned managed identity, which holds SandboxGroup Data Owner on the test group; one list call 11 ms. The data plane creates, stops and resumes sandboxes in the sandbox group under test: tier M sandboxes from the public image ubuntu for new sandbox, stop and resume, fork and wake; tier XS sandboxes for the burst of 10, 100 and 1,000, paced at 35 create requests per second. The wake test goes from the laptop over HTTPS to the ingress proxy, port 8080, activation OnDemand. Clock: time.perf_counter in the client process, from just before the call to the call's return, the first get that reports Running, the first exec or the HTTP response headers.">
 
 How the test ran: the same script, [`scripts/aca_sbx_perf.py`](scripts/aca_sbx_perf.py), ran on the laptop and inside an orchestrator sandbox in the same region (the "sandbox inception" pattern of [Azure-Samples/azure-container-apps-sandboxes](https://github.com/Azure-Samples/azure-container-apps-sandboxes/tree/main/python/samples/04-swarms)). Both called the same sandbox group through the same data-plane endpoint; only the network distance differs. The burst ran only from inside the region, the wake test only from the laptop. An original explanatory diagram, not an official Microsoft figure.
+
+How each clock is timed: every clock is `time.perf_counter()` in the client process, and `get()` was polled every 0.1 s, so a state change is known to within one poll.
+
+| Measurement | Clock starts | Clock stops | Code in [`scripts/aca_sbx_perf.py`](scripts/aca_sbx_perf.py) |
+|---|---|---|---|
+| New sandbox: create call | just before `create_sandbox()` | the call returns | `t_boot` |
+| New sandbox: first command | just before `create_sandbox()` | the first `exec()` returns | `t_boot` |
+| Stop | just before `stop()` | the first `get()` that reports Stopped | `t_suspend` |
+| Resume | just before `resume()` | the first `get()` that reports Running, or the first `exec()` returns | `t_suspend` |
+| Fork and burst: create call per sandbox | just before that sandbox's `create_sandbox()` | that call returns | `_create_many` |
+| Fork: all clones ran a command; burst: all Running | just before the first create request | the last `exec()` returns; the last create call returns | `_fork`, `_burst` |
+| Wake | just before the HTTP GET | the response headers arrive | `http_get` in `t_wake` |
 
 <img src="images/time-to-ready-en.png" width="900" alt="Dot chart, seconds from 0 to 4, one row per measurement, orange dots for the client in Beijing and blue dots for the client in East Asia, a black bar at each median and a dashed line at 1 second. Medians: new sandbox create call 0.88 and 0.82; create to first command 1.23 and 0.92; Memory-mode resume to Running 0.58 and 0.39; Memory-mode resume to first command 0.76 and 0.44; Disk-mode resume to Running 0.97 and 0.76; fork 10 clones 3.58 from Beijing and 0.62 in East Asia; fork 25 clones 0.54 and 0.52; burst of 1,000, create call each, 0.76 in East Asia; wake on HTTP 0.81 from Beijing.">
 
@@ -92,6 +108,8 @@ sb.exec("u=$(cut -d' ' -f1 /proc/uptime); b=$(cat /proc/sys/kernel/random/boot_i
 
 **What it means.** The create call returns once the sandbox runs: no client needs a polling loop to wait for it. From inside the region a sandbox runs its first command 0.92 s after the request; most of the difference to the laptop is the network, since one `exec` round trip costs 163.6 ms from Beijing and 39.4 ms in the region. Every sandbox had its own boot ID, and its kernel had been up for 0.64 s when the first command ran: each create call booted a new guest. Microsoft's "under a second" holds for the median of the create call from both places; 3 of 10 in-region calls took longer, the slowest 1.47 s.
 
+**Records.** [`results/raw/boot_laptop.jsonl`](results/raw/boot_laptop.jsonl) and [`boot_inregion.jsonl`](results/raw/boot_inregion.jsonl), one `sample` line per sandbox; every value with its range in [`docs/RESULTS.md`](docs/RESULTS.md#result-1-new-sandbox).
+
 ### Result 2: Memory mode keeps the processes, resume in 0.39 s
 
 <img src="images/official_docs_lifecycle.png" width="900" alt="Official figure Lifecycle at a glance. Create leads to Running. Idle timeout or stop command takes Running to Stopped, marked stopping and snapshotting. Network traffic or start command takes Stopped back to Running, marked resuming. An auto-delete policy takes Stopped to Delete. Running and Stopped sit inside a ring labelled Lifecycle policy.">
@@ -121,6 +139,8 @@ Microsoft's own demonstration: in BRK448 at 00:24:30, 25 sandboxes each run a co
 
 **What it means.** Memory mode freezes the whole guest and resumes it: the same kernel (boot ID), the same process ID, the counter where it stopped. A cycle took 3.95 s of wall time in the region (4.55 s from Beijing, medians), yet the counter, which adds 10 per second while it runs, gained only 2 to 6, and the guest's own clock moved 0.27 s (0.58 s): the process did not run while the sandbox was stopped. Resume took 0.39 s from inside the region, under Microsoft's "under a second" in all 20 resumes. The stop takes longer in Memory mode, 1.44 s against 0.78 s, because it writes the memory snapshot. Disk mode also resumes within 1 s, but the guest boots again (`/proc/uptime` 0.55 s after resume): an agent keeps its files but must restart its processes.
 
+**Records.** [`results/raw/suspend_laptop.jsonl`](results/raw/suspend_laptop.jsonl) and [`suspend_inregion.jsonl`](results/raw/suspend_inregion.jsonl), one `cycle` line per stop and resume; [`docs/RESULTS.md`](docs/RESULTS.md#result-2-stop-and-resume).
+
 ### Result 3: 25 clones of a memory snapshot, 0.52 s each, with the source process running
 
 **Question.** How fast do sandboxes start from a memory snapshot, and do they carry the snapshot's processes?
@@ -142,7 +162,9 @@ await ac.create_sandbox(snapshot_id=snap_id, disk=None, auto_suspend_seconds=120
 | Same boot ID as the source | 10/10 | 10/10 | 25/25 | 25/25 |
 | Source's counter process running in the clone | 10/10 | 10/10 | 25/25 | 25/25 |
 
-**What it means.** Every clone is a copy of the running source: the same boot ID, the counter process alive and counting on from the value it had in the source. The source counter read 39 (Beijing run) and 36 (East Asia run) just before the snapshot; the clones read 39 to 63 when first checked, not a count restarted from 1. Twenty-five clones came up with a median create call of 0.52 s, all of them running a command 2.09 s after the first request. The first fan-out from the laptop, started 0.98 s after the snapshot step, took 3.43 to 3.76 s per clone; the 25 clones from the same snapshot, started 6.4 s after it, took 0.54 s. The in-region fan-out started even sooner after its own snapshot, 0.23 s, and took 0.62 s, so starting right after a snapshot does not by itself cause the delay. The documentation notes that "A restore needs a short warm-up"; the delay happened once, and this run cannot say where it came from.
+**What it means.** Every clone is a copy of the running source: the same boot ID, the counter process alive and counting on from the value it had in the source. The source counter read 39 (Beijing run) and 36 (East Asia run) just before the snapshot; the clones read 39 to 63 when first checked, not a count restarted from 1. Twenty-five clones came up with a median create call of 0.52 s, all of them running a command 2.09 s after the first request. The first fan-out from the laptop, started 0.98 s after the snapshot step, took 3.43 to 3.76 s per clone; the 25 clones from the same snapshot, started 6.4 s after it, took 0.54 s. The in-region fan-out started even sooner after its own snapshot, 0.23 s, and took 0.62 s, so starting right after a snapshot does not by itself cause the delay. The documentation notes that "A restore needs a short warm-up"; the delay happened once, and this run cannot say where it came from. When the steps were replayed on 29 November, the first fan-out after the new snapshot was again much slower than the second, this time from both clients, so plan for a slow first restore after a new snapshot; the replay's records are not part of this repository.
+
+**Records.** [`results/raw/fork_laptop.jsonl`](results/raw/fork_laptop.jsonl) and [`fork_inregion.jsonl`](results/raw/fork_inregion.jsonl), one row per clone in the lines `fork10_result` and `fork25_result`; [`docs/RESULTS.md`](docs/RESULTS.md#result-3-fork-from-a-memory-snapshot).
 
 ### Result 4: 1,000 sandboxes in one group in 29.68 s, set by the request pace
 
@@ -169,6 +191,8 @@ The product's view of the same burst: the group's overview page in the [Azure Co
 
 **What it means.** The group took 1,000 sandboxes without a failure or a throttled request, and the per-sandbox create call stayed at 0.76 s from the first to the last: the median of the first 100 calls was 774.9 ms, of the last 100 749.2 ms. The 29.68 s total is the time it took to send 1,000 requests at 35 per second, 28.5 s, plus one create call; the service did not slow down as the group filled. A faster pace is bounded by the API limit of 50 requests per second, which this test did not try to reach. The burst needed 250 cores; the default quota is 300 cores per region and subscription, so a larger burst of XS sandboxes, or 1,000 of a bigger tier, needs a quota increase first (this subscription had 2,000).
 
+**Records.** [`results/raw/burst1000_inregion_per_sandbox.json`](results/raw/burst1000_inregion_per_sandbox.json), one entry per sandbox with its request and return time, and [`burst_inregion.jsonl`](results/raw/burst_inregion.jsonl); [`docs/RESULTS.md`](docs/RESULTS.md#result-4-burst-in-one-group).
+
 ### Result 5: An HTTP request wakes a stopped sandbox in 0.81 s
 
 **Question.** Does an HTTP request wake a stopped sandbox, and how long until it answers?
@@ -193,11 +217,13 @@ sb = c.create_sandbox(disk="ubuntu", cpu="1000m", memory="2048Mi", auto_suspend_
 
 **What it means.** A stopped sandbox needs no start call: the first HTTP request wakes it, and the server process that ran before the stop answers after 0.81 s, against 425.9 ms for the same request to the running sandbox from the same laptop. The port was public without authentication for the 10 cycles of the test; the server returned only the counter, process ID, boot ID and uptime, and the sandbox was deleted afterwards. For a real service, use the port's Microsoft Entra ID authentication described in the [ports documentation](https://sandboxes.azure.com/docs/sandboxes/sandbox/ports).
 
+**Records.** [`results/raw/wake_laptop.jsonl`](results/raw/wake_laptop.jsonl), one `cycle` line per stop and HTTP request; [`docs/RESULTS.md`](docs/RESULTS.md#result-5-wake-on-an-http-request).
+
 ### What the test does not cover
 
 - **Work inside the sandbox:** CPU, disk and network throughput, larger tiers, custom disk images and volumes.
 - **Other paths and places:** the portal and `aca` CLI as callers, other regions, a VNet-joined group, private endpoints, egress policies.
-- **Time:** one evening; no load held for hours, no repeat on another day. The burst ran once per size.
+- **Time:** one evening; no load held for hours. The burst ran once per size. The replay of the steps on 29 November checked the path and is not a second measurement; apart from the observation under Result 3, its numbers are not published.
 - **Cost:** the $1.7 is an estimate from list prices; Cost Management had not reported the run when this was written.
 - **An observation this run did not investigate:** clones made from a snapshot reported an auto-suspend time of 300 s although 120 s was requested ([`docs/RESULTS.md`](docs/RESULTS.md#other-observations)).
 
@@ -214,15 +240,35 @@ sb = c.create_sandbox(disk="ubuntu", cpu="1000m", memory="2048Mi", auto_suspend_
 |---|---|
 | [`scripts/aca_sbx_perf.py`](scripts/aca_sbx_perf.py) | The measurement: `images`, `boot`, `suspend`, `fork`, `burst`, `wake`, `cleanup`; one JSON line per step |
 | [`scripts/inregion.py`](scripts/inregion.py) | Runs the same measurement inside an orchestrator sandbox in the region and copies the records back |
-| [`scripts/build_results.py`](scripts/build_results.py) | Imports a run's records and builds `results/summary.json`, the tables and the charts |
+| [`scripts/build_results.py`](scripts/build_results.py) | Builds `results/summary.json`, the tables and the charts from the published records; checks a new run's records and builds that run's own report |
 | [`results/raw/`](results/raw/) | The records of this run, sandbox and boot IDs shortened to 8 hex digits |
 | [`results/summary.json`](results/summary.json), [`results/tables_en.md`](results/tables_en.md) | Every number on this page |
 | [`results/official_facts.json`](results/official_facts.json) | Microsoft's claims, limits and prices that this page quotes, with links |
-| [`tests/test_offline.py`](tests/test_offline.py) | Offline tests: parsing, statistics, records and pages agree |
+| [`tests/test_offline.py`](tests/test_offline.py) | Offline tests: parsing, statistics, records and pages agree; a new run gets its own report and records of two runs are refused |
+
+## Ignite 2026 Statements and What We Measured
+
+<img src="images/official_BRK448_ga_slide.png" width="900" alt="Microsoft slide from the Ignite 2026 session BRK448, titled Azure Container Apps Sandboxes, Generally Available. Three columns: Secure microVMs, hardware-isolated, networking, identity; Short-lived and long running agentic workloads with context preserved; Run ultrafast bursty executions with no idle compute cost.">
+
+What Microsoft announced: the frame at 00:03:42 of the Ignite 2026 session BRK448, "Run secure agent loops in production with isolated sandboxes at scale" ([recording](https://medius.microsoft.com/Embed/video-nc/d8734a1a-bcf5-4871-ab79-ddfed898b641)), shown whole and unchanged. The two claims this test checks are on it: workloads "with context preserved" (results 2 and 3) and "ultrafast bursty executions with no idle compute cost" (results 1, 4 and 5). The table puts each written statement next to what this run measured.
+
+| Statement (source) | Measured in this run | Holds here? |
+|---|---|---|
+| "Sandboxes boot from cached images in under a second" ([Learn: sandboxes overview](https://learn.microsoft.com/en-us/azure/container-apps/sandboxes-overview)) | The create call returned with the sandbox Running after 0.82 s in the region and 0.88 s from Beijing (medians); 7/10 and 8/10 calls within 1 s, the slowest 1.47 s ([Result 1](#result-1-a-new-sandbox-is-running-when-the-create-call-returns-082-s)) | Yes for the median, not for every call |
+| "and resume from snapshots even faster" (same page) | Resume in Memory mode reached Running after 0.39 s in the region, against 0.82 s for a new sandbox ([Result 2](#result-2-memory-mode-keeps-the-processes-resume-in-039-s)) | Yes |
+| "suspended with its full memory and disk state snapshotted, and resumes in under a second" ([Tech Community, 17 November 2026](https://techcommunity.microsoft.com/t5/apps-on-azure-blog/what-s-new-in-azure-container-apps-at-ignite-26/ba-p/4573042)) | Memory mode: 10/10 resumes within 1 s from each client, with the same boot ID and the same process in 10/10 ([Result 2](#result-2-memory-mode-keeps-the-processes-resume-in-039-s)) | Yes in Memory mode; Disk mode keeps the files but restarts the guest |
+| "Fork a primed sandbox into many replicas, restoring full memory and disk in under a second" ([Sandboxes documentation](https://sandboxes.azure.com/docs/sandboxes)) | 25 clones at 0.52 s per create call (median), 18/25 within 1 s; the source's process ran in 25/25 ([Result 3](#result-3-25-clones-of-a-memory-snapshot-052-s-each-with-the-source-process-running)) | Yes for the median; the first fan-out from Beijing took 3.58 s per clone. The [snapshots page](https://sandboxes.azure.com/docs/sandboxes/snapshots) notes "A restore needs a short warm-up"; this run cannot say whether that was the cause |
+| "a single sandbox group can burst to thousands of concurrent sandboxes" ([Tech Community, 17 November 2026](https://techcommunity.microsoft.com/t5/apps-on-azure-blog/what-s-new-in-azure-container-apps-at-ignite-26/ba-p/4573042)) | 1,000 sandboxes all Running after 29.68 s, 0 failed, 0 HTTP 429 ([Result 4](#result-4-1000-sandboxes-in-one-group-in-2968-s-set-by-the-request-pace)) | Yes for 1,000; more was not tried |
+| "It can resume on a start command or automatically on arriving network traffic" ([GA announcement](https://techcommunity.microsoft.com/t5/apps-on-azure-blog/azure-container-apps-sandboxes-now-generally-available/ba-p/4559125)) | 10/10 HTTP requests to a stopped sandbox were answered, after 0.81 s (median), by the server process that ran before the stop ([Result 5](#result-5-an-http-request-wakes-a-stopped-sandbox-in-081-s)) | Yes |
+| "Stopped sandboxes incur no compute charges" ([Learn: sandboxes overview](https://learn.microsoft.com/en-us/azure/container-apps/sandboxes-overview)) | Not measured: Cost Management had not reported the run when this was written | Not tested |
+
+The statements, their sources and the day they were read are kept in [`results/official_facts.json`](results/official_facts.json).
 
 ## Steps
 
 Measure your own subscription. Each step names where it runs and what you should see.
+
+**Execution boundary:** on 29 November 2026 the steps were run again with the run tag `replay1129`, from a Windows 11 laptop in Beijing, against the resource group and sandbox groups of 28 November. What ran as written and ended as its Expected line says: the installation of step 1, `az account set` and the quota query of step 2, all of step 3, the `inregion.py` commands of step 4, step 5 and both cleanups of step 6. Three differences: `pip install -r requirements.txt` stopped at the company's package mirror, which lacks `azure-containerapps-sandbox` 1.0.0b1, and the wheel was installed from a local folder as described under [If a step stops](#if-a-step-stops); the burst ran with `--extra "--sizes 10 100"`, so it stopped at 100 sandboxes; the code was a copy of this folder, and the `git clone` and `sparse-checkout` of step 1 were run from GitHub separately. Not run again: `az login` (an existing sign-in was used), `az group create`, the `aca sandboxgroup` commands of steps 2 and 4 (the groups and the role existed) and `az group delete` (the resource group is kept). The replay checked that the path works; its numbers are not published.
 
 | Order | Where | What | Command or script |
 |---|---|---|---|
@@ -230,10 +276,12 @@ Measure your own subscription. Each step names where it runs and what you should
 | 2 | Your PC | Sign in, create a resource group and a sandbox group | `az login`, `az group create`, `aca sandboxgroup create` |
 | 3 | Your PC | Measure from your PC: new sandbox, stop and resume, fork, wake | `python scripts/aca_sbx_perf.py boot` and the others |
 | 4 | Your PC and the region | Optional: measure from inside the region, including the burst | `aca sandboxgroup identity assign`, `aca sandboxgroup role create`, `python scripts/inregion.py` |
-| 5 | Your PC | Build the tables and charts from your records | `python scripts/build_results.py import`, then `build` |
+| 5 | Your PC | Build your run's own tables and charts | `python scripts/build_results.py import`, then `build --records ... --out ...` |
 | 6 | Your PC | Delete what the test created | `python scripts/aca_sbx_perf.py cleanup`, `az group delete` |
 
 The commands are for PowerShell 7 on Windows, where they were run; in bash, set the variables with `S=...` and use `$S`.
+
+**Prerequisites.** Git 2.25 or later (for `sparse-checkout`), Python 3.13 or later, the [Azure CLI](https://learn.microsoft.com/en-us/cli/azure/install-azure-cli) and the `aca` CLI from the [CLI quickstart](https://sandboxes.azure.com/docs/sandboxes/quickstart/setup-cli); this run used `aca` 1.0.0-preview.5. An Azure subscription in which you may create a resource group and sandbox groups and assign roles on them: Owner, or Contributor together with User Access Administrator or Role Based Access Control Administrator. `aca sandboxgroup create` gives the signed-in user `Container Apps SandboxGroup Data Owner` on the new group, and `role create` in step 4 gives it to the orchestrator's managed identity; both are role assignments. The default quota of 300 sandbox cores per region and subscription covers every step; the burst of 1,000 XS sandboxes uses 250 of them. Your PC reaches the data plane `management.<region>.azuredevcompute.io` and, for the wake test, `<sandbox-id>--8080.<region>.adcproxy.io` over HTTPS. All steps together cost about $1.7 at list price, $1.58 of it for the burst of 1,000 ([cost](docs/RESULTS.md#cost)).
 
 ### 1. Get the code and install
 
@@ -247,7 +295,7 @@ python -m venv .venv
 pip install -r requirements.txt
 ```
 
-Install the `aca` CLI as the [CLI quickstart](https://sandboxes.azure.com/docs/sandboxes/quickstart/setup-cli) shows, and the [Azure CLI](https://learn.microsoft.com/en-us/cli/azure/install-azure-cli). Expected: `python -c "import azure.containerapps.sandbox"` prints nothing and `aca --version` prints a version.
+Install the `aca` CLI as the [CLI quickstart](https://sandboxes.azure.com/docs/sandboxes/quickstart/setup-cli) shows, and the [Azure CLI](https://learn.microsoft.com/en-us/cli/azure/install-azure-cli). Expected: `python -c "import azure.containerapps.sandbox"` prints nothing and `aca --version` prints a version. A package mirror without `azure-containerapps-sandbox` 1.0.0b1 stops `pip` with `No matching distribution found`; see [If a step stops](#if-a-step-stops).
 
 ### 2. Sign in and create the groups
 
@@ -292,14 +340,14 @@ python scripts/inregion.py pull --dest runs\perf1\raw_inregion @B
 
 Expected: `start` prints the orchestrator's ID, `pip install ... exit=0` and `IDENTITY_ENDPOINT`; each `watch` ends with `PHASE_DONE <phase> exit=0`; `pull` lists every file with its SHA-256. The burst creates 10, 100 and 1,000 XS sandboxes and deletes them again.
 
-### 5. Build the tables and charts
+### 5. Build the tables and charts of your run
 
 ```powershell
 python scripts/build_results.py import --raw runs\perf1
-python scripts/build_results.py
+python scripts/build_results.py build --records runs\perf1\records --out runs\perf1\report
 ```
 
-Expected: `imported <n> files into ...results\raw`, then `summary.json, tables_en.md, tables_zh.md, time-to-ready-en.png, ...`. The import replaces this repository's records in `results/raw` with yours.
+Expected: `imported <n> files of run perf1 into runs\perf1\records`, then `summary.json, tables_en.md, tables_zh.md, time-to-ready-en.png, ... -> runs\perf1\report`. The report holds your numbers in the layout of this page: compare `runs\perf1\report\tables_en.md` with [`results/tables_en.md`](results/tables_en.md). The repository's own records and results stay as they are. Import refuses a folder that does not hold exactly one finished run, such as a file with two warm-up lines after a test was run twice into the same `--out`, two run tags, or a test without its summary file; give every run its own `--run-tag` and `--out`. Without the in-region records, the in-region column reads "not measured" and the burst chart is left out.
 
 ### 6. Clean up
 
@@ -313,7 +361,8 @@ Expected: each cleanup ends with a `cleanup/done` line that counts the sandboxes
 
 ### If a step stops
 
-- **`ModuleNotFoundError: azure.containerapps.sandbox` or no matching version:** the SDK needs Python 3.13 or later, and `1.0.0b1` must come from PyPI; an older internal mirror may only have `0.1.0b4`.
+- **`ModuleNotFoundError: azure.containerapps.sandbox` or `No matching distribution found for azure-containerapps-sandbox==1.0.0b1`:** the SDK needs Python 3.13 or later, and `1.0.0b1` must come from PyPI; an older internal mirror may only have `0.1.0b4`. Where only the mirror is reachable, fetch the wheel on a machine that reaches PyPI with `pip download azure-containerapps-sandbox==1.0.0b1 --no-deps --index-url https://pypi.org/simple -d wheels`, copy the `wheels` folder over and run `pip install --find-links wheels -r requirements.txt`.
+- **`records rejected: ...` from `build_results.py import`:** the folder holds more than one run or an unfinished test, and the message names the file. Move the records of each run into their own folder, or run the test again with a new `--run-tag` and `--out`.
 - **`AuthorizationFailed` or 403 from the data plane:** the signed-in user, or the orchestrator's managed identity, needs `Container Apps SandboxGroup Data Owner` on the test group. Role assignments can take a minute to apply.
 - **HTTP 429 in the burst:** the scripts retry with a back-off and count the retries; lower `--rate` if other work shares the subscription's 3,000 requests per minute.
 - **The orchestrator stops in the middle of a phase:** a sandbox counts only incoming calls as activity; `inregion.py watch` sends an `exec` every few seconds to keep it running. Run `watch` until `PHASE_DONE`.
