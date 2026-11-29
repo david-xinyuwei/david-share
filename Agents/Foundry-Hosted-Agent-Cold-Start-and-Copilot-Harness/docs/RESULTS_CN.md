@@ -8,7 +8,7 @@
 
 | 项目 | 取值 |
 |---|---|
-| 日期 | 2026 年 11 月 28 日，13:56 到 15:25 UTC |
+| 日期 | 2026 年 11 月 28 日，13:56 到 15:25 UTC；连接探测在 15:50 到 15:56 UTC |
 | Foundry 项目 | 瑞典中部的一个项目，系统分配的托管标识，模型部署 `gpt-5.5`（Global Standard） |
 | 客户端 | 在中国、经公网访问的 Windows 11 电脑；Python 3.13.15，azure-ai-projects 2.11.0，azure-identity 1.27.0 |
 | hosted agent | 5 个版本，每个 1 vCPU、2 GiB、空闲超时 120 秒，代码部署、远程构建、Python 3.13、Responses 协议 2.0.0，azure-ai-agentserver-core 2.3.0 和 azure-ai-agentserver-responses 2.4.0 |
@@ -17,11 +17,11 @@
 | Copilot harness 智能体 | `deal-desk-harness`：带 Microsoft Copilot harness 的 prompt agent，`gpt-5.5`，指令改编自 BRK240 的 `src/deal-desk/instructions.md`，skills `pricing-policy` 和 `counterproposal`，OpenAPI 工具 `deal_economics` 指向 `deal-economics-on`，harness 工具中 shell 和文件读写开，网页和子智能体关 |
 | 记录的请求 | 463 个：hosted agent 315 个，harness 34 轮，读回存储的延迟值 106 次，读会话状态 8 次；另有 3 次在 Foundry 门户 Playground 里的运行，以及连接探测的 24 次智能体列表 GET 和 5 个裸套接字（[客户端连接](#客户端连接)） |
 
-选瑞典中部，是因为该订阅里这个区域同时提供 hosted agent 和 Copilot harness 预览。所有请求逐个发送，一个结束才发下一个，没有并行。
+选瑞典中部，是因为该订阅里这个区域同时提供 hosted agent 和 Copilot harness 预览。每个脚本内的请求逐个发送，一个结束才发下一个；但有两次，harness 的一个步骤和 hosted agent 的冷启动测量同时在跑，见[同时进行的测量](#同时进行的测量)。
 
 ## 方法
 
-**hosted 新会话的冷启动。** 每一轮里，依次对每个智能体（轮与轮之间交替顺序）发一个不带 `agent_session_id` 的请求，这会开一个新会话、一个新沙箱；接着在这个会话里再发两个请求。会话的冷启动 = 第一个请求收到第一个事件的时间，减去两个热请求收到第一个事件时间的平均值。客户端从发出请求开始计时，令牌在计时之前取好。脚本一次运行的所有请求走同一个 HTTPS 连接；需要新建连接的请求不计入统计（[客户端连接](#客户端连接)）。第一个事件是响应的 `created` 事件，在智能体的处理函数调用模型之前发出，所以不含模型时间；Deal Economics 到最后一个事件的时间单独列出。探针智能体 20 轮，提示词 `ping`；Deal Economics 8 轮，提示词 `Model Northwind's ask.`。
+**hosted 新会话的冷启动。** 每一轮里，依次对每个智能体（轮与轮之间交替顺序）发一个不带 `agent_session_id` 的请求，这会开一个新会话、一个新沙箱；接着在这个会话里再发两个请求。会话的冷启动 = 第一个请求收到第一个事件的时间，减去两个热请求收到第一个事件时间的平均值。客户端从发出请求开始计时，令牌在计时之前取好。脚本一次运行的所有请求走同一个 HTTPS 连接；需要新建连接的请求不计入统计（[客户端连接](#客户端连接)）。第一个事件是响应的 `created` 事件，在智能体的处理函数调用模型之前发出，所以不含模型时间；Deal Economics 到最后一个事件的时间单独列出。探针智能体 20 轮，提示词 `ping`；Deal Economics 8 轮，提示词 `Model Northwind's ask.`。中位数和 P90 按会话计算。P90 在排好序的值之间线性插值，所以只有 7 或 8 个会话时，它落在最慢的两个会话之间；按最近秩（nearest-rank）法则就是最慢的那个。
 
 **服务端分段。** 另跑一组（探针智能体 10 轮、Deal Economics 5 轮、每个探针版本 2 次恢复），每个请求都带 `x-ms-debug-latency-enabled: true`，记录 [Debug a hosted agent](https://learn.microsoft.com/en-us/azure/foundry/agents/how-to/debug-hosted-agent#diagnose-invocation-latency) 里说明的 `x-ms-debug-latency-*` 响应头。之后按响应 ID 用 GET 把每个响应再取一次，把存储的值和原始响应头比对。
 
@@ -62,6 +62,25 @@
 | 15:12:15–15:24:25 | harness 的 `procs`、`procs_check` | 8 轮 | 后台进程 2 次都还在运行 |
 | 15:10–15:15 | 门户 Playground 运行和截图 | 3 次 | README 里的截图 |
 | 15:50–15:56 | 从同一台电脑做连接探测 | 24 次 GET、5 个套接字 | GET 全部 `200`；见[客户端连接](#客户端连接) |
+
+## 同时进行的测量
+
+每个脚本内的请求逐个发送，但有两次，harness 的一个步骤和 hosted agent 的冷启动测量同时在跑：
+
+| 时间（UTC） | harness 步骤 | 同时在跑的 hosted 测量 | 包含重叠请求的结果 |
+|---|---|---|---|
+| 14:02:30–14:03:58 | 创建：两个 skills、项目连接、角色分配和智能体（管理面调用，不在 `results/rows/` 里） | 探针智能体冷启动：20 轮中的第 9 到 18 轮，以及快照关第 8 轮的第一个请求 | 结果 1，探针智能体 |
+| 14:04:31–14:05:00 | `coldwarm`：5 个新对话，每个 2 轮 | Deal Economics 冷启动：两个版本的第 1 轮，以及快照开第 2 轮的第一个请求 | 结果 1，Deal Economics；结果 5，新对话第一轮和后续轮次 |
+
+三次门户 Playground 运行（15:10 到 15:15）在 harness `persist` 和 `procs` 的各轮之间进行，请求时间没有记录。
+
+从已发布的数值看：
+
+- **Deal Economics，快照关。** 重叠的会话是第 1 轮（5.72 秒）。它是这一轮测量的第一个会话，同时新建了客户端连接，本来就不计入统计。
+- **Deal Economics，快照开。** 第 1、2 轮分别是 0.74 秒和 0.76 秒，在另外 6 个会话的范围内（0.44 到 1.44 秒）。8 个值分成快慢两组，中位数 1.08 秒是第 4 个（0.84 秒）和第 5 个（1.32 秒）的平均值，会随单个会话变化：去掉第 1、2 轮，中位数就是 1.32 秒和 1.34 秒的平均值。
+- **harness 后续轮次。** `coldwarm` 的 5 个第二轮全部重叠（中位数 0.62 秒）；场景对话里没有重叠的 3 个后续轮次是 0.60、0.63 和 0.64 秒。
+- **harness 新对话第一轮。** `coldwarm` 的 5 个第一轮重叠（中位数 2.49 秒）；全部 12 个第一轮的中位数是 2.69 秒。
+- **探针智能体。** 创建 harness 的调用不在逐请求记录里，数据里看不出它们是否拖慢了这些会话；这些会话和其他会话一样计入统计。
 
 ## 每个会话的冷启动
 
@@ -173,7 +192,7 @@ Northwind 这一轮先以 `background: true` 调用 `askDealEconomics`，再调�
 
 ## 没有覆盖的范围
 
-- **负载和并发。** 每次只发一个请求，没有测大量新会话同时启动时的冷启动。
+- **负载和并发。** 每个脚本一次只发一个请求，两次重叠见[同时进行的测量](#同时进行的测量)；没有测大量新会话同时启动时的冷启动。
 - **其他区域、规格和镜像。** 只测了瑞典中部、1 vCPU 和 2 GiB、两个小型 Python 智能体。启动更重的智能体（大模型常驻内存、包很多）收益可能更大，也可能更小。
 - **微软的基准测试方法。** BRK240 给出了 P90，没有说怎么测；我们的是开快照时 20 个会话（探针智能体）和 8 个会话（Deal Economics）上的客户端相减值。
 - **120 秒以外的空闲超时**，以及 hosted agent 空闲超过约 6 分钟的情况。harness 最长检查到空闲 25 分钟。

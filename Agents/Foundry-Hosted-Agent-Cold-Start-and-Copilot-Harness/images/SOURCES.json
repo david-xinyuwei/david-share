@@ -152,7 +152,7 @@
   {
    "file": "test-topology-en.png",
    "what": "original chart or diagram of this repository; numbers from results/summary.json; icons: Microsoft Azure architecture icons V25",
-   "sha256": "93c2268a9eb461d2ec943b3aedfac9780f3af535afb22399ebe68de58d98eb35"
+   "sha256": "7bca247641ed2fe2e26ae19d93fb846708dc4116d5dfee976554236678818e20"
   },
   {
    "file": "cold-start-zh.png",
@@ -172,7 +172,7 @@
   {
    "file": "test-topology-zh.png",
    "what": "original chart or diagram of this repository; numbers from results/summary.json; icons: Microsoft Azure architecture icons V25",
-   "sha256": "dc3cd22b7fd4112959290777492afe3ea3f9b438e25bf1154bc199cfb2a298ab"
+   "sha256": "8e58edcb4e43fe54a2f5a9cce09e5f3d582fd3323e6154c9563dc4526c8c32b6"
   }
  ]
 }

@@ -8,7 +8,7 @@ This page holds what the [README](../README.md) leaves out: where and how the te
 
 | Item | Value |
 |---|---|
-| Date | 28 November 2026, 13:56 to 15:25 UTC |
+| Date | 28 November 2026, 13:56 to 15:25 UTC, and the connection probe at 15:50 to 15:56 UTC |
 | Foundry project | one project in Sweden Central, system-assigned managed identity, model deployment `gpt-5.5` (Global Standard) |
 | Client | Windows 11 PC in China, over the public internet; Python 3.13.15, azure-ai-projects 2.11.0, azure-identity 1.27.0 |
 | Hosted agents | 5 versions, each 1 vCPU, 2 GiB, idle timeout 120 s, code deployment with remote build, Python 3.13, Responses protocol 2.0.0, azure-ai-agentserver-core 2.3.0 and azure-ai-agentserver-responses 2.4.0 |
@@ -17,11 +17,11 @@ This page holds what the [README](../README.md) leaves out: where and how the te
 | Copilot harness agent | `deal-desk-harness`: prompt agent with the Microsoft Copilot harness, `gpt-5.5`, instructions adapted from BRK240's `src/deal-desk/instructions.md`, skills `pricing-policy` and `counterproposal`, the OpenAPI tool `deal_economics` pointing at `deal-economics-on`, harness tools shell and file read/write on, web and subagents off |
 | Requests recorded | 463: 315 to hosted agents, 34 harness turns, 106 reads of stored latency values, 8 session status reads; plus 3 runs in the Foundry portal Playground, and the connection probe's 24 GETs of the agent list and 5 bare sockets ([The client's connection](#the-clients-connection)) |
 
-Sweden Central was chosen because both hosted agents and the Copilot harness preview were available there in this subscription. Every request was sent alone, one after another; no request ran in parallel with another.
+Sweden Central was chosen because both hosted agents and the Copilot harness preview were available there in this subscription. Each script sent its requests one at a time. Twice, a harness step ran while a hosted cold-start run was going on; [Runs that overlapped](#runs-that-overlapped) lists both and the results they touch.
 
 ## Method
 
-**Cold start of a new hosted session.** Each round sent, to each agent in turn (the order alternated between rounds), one request without `agent_session_id`, which opens a new session in a new sandbox, then two requests in that session. Cold start of the session = time to the first server-sent event of the first request minus the mean of the two warm requests' times to their first event. The client measured from sending the request; the token was fetched before the timed part. All requests of one script run went over one HTTPS connection; requests that had to open a new one are left out of the statistics ([The client's connection](#the-clients-connection)). The first event is the response's `created` event, sent before the agent's handler calls a model, so model time is not in it; for Deal Economics the time to the last event is reported separately. Probe agent: 20 rounds, prompt `ping`. Deal Economics: 8 rounds, prompt `Model Northwind's ask.`.
+**Cold start of a new hosted session.** Each round sent, to each agent in turn (the order alternated between rounds), one request without `agent_session_id`, which opens a new session in a new sandbox, then two requests in that session. Cold start of the session = time to the first server-sent event of the first request minus the mean of the two warm requests' times to their first event. The client measured from sending the request; the token was fetched before the timed part. All requests of one script run went over one HTTPS connection; requests that had to open a new one are left out of the statistics ([The client's connection](#the-clients-connection)). The first event is the response's `created` event, sent before the agent's handler calls a model, so model time is not in it; for Deal Economics the time to the last event is reported separately. Probe agent: 20 rounds, prompt `ping`. Deal Economics: 8 rounds, prompt `Model Northwind's ask.`. Medians and P90 are taken over sessions. P90 is interpolated linearly between the ranked values, so with 7 or 8 sessions it lies between the two slowest; the nearest-rank method would give the slowest.
 
 **The service's split.** A second set of rounds (probe agent 10, Deal Economics 5, two resumes per probe version) sent `x-ms-debug-latency-enabled: true` with every request and recorded the `x-ms-debug-latency-*` response headers documented in [Debug a hosted agent](https://learn.microsoft.com/en-us/azure/foundry/agents/how-to/debug-hosted-agent#diagnose-invocation-latency). Afterwards each response was fetched again with a GET by its ID; the stored headers were compared with the original ones.
 
@@ -62,6 +62,25 @@ The first check of `procs` used `ps`, which the sandbox does not have; its answe
 | 15:12:15 to 15:24:25 | harness `procs`, `procs_check` | 8 | background process alive 2 of 2 |
 | 15:10 to 15:15 | portal Playground runs and screenshots | 3 | the screenshots in the README |
 | 15:50 to 15:56 | connection probe from the same PC | 24 GETs, 5 sockets | all GETs `200`; [The client's connection](#the-clients-connection) |
+
+## Runs that overlapped
+
+Each script sent its requests one at a time, but twice a harness step ran while a hosted cold-start run was going on:
+
+| Time (UTC) | Harness step | Hosted run going on at the same time | Results that contain the overlapped requests |
+|---|---|---|---|
+| 14:02:30 to 14:03:58 | setup: two skills, the project connection, the role assignment and the agent (management calls, not in `results/rows/`) | probe agent cold start: rounds 9 to 18 of 20, and the first request of round 8 without a snapshot | result 1, probe agent |
+| 14:04:31 to 14:05:00 | `coldwarm`: 5 new conversations, 2 turns each | Deal Economics cold start: round 1 of both versions, and the first request of round 2 with a snapshot | result 1, Deal Economics; result 5, first turns and follow-up turns |
+
+The three portal Playground runs (15:10 to 15:15) went between the harness `persist` and `procs` turns; their request times were not recorded.
+
+What the published values show:
+
+- **Deal Economics without a snapshot.** The overlapped session, round 1 (5.72 s), was the first of its run and also opened the client's connection, so it is already left out of the statistics.
+- **Deal Economics with a snapshot.** Rounds 1 and 2 measured 0.74 s and 0.76 s, inside the range of the other six (0.44 s to 1.44 s). The eight values form two groups, and the median of 1.08 s is the mean of the fourth (0.84 s) and the fifth (1.32 s), so single sessions move it: without rounds 1 and 2 it would be the mean of 1.32 s and 1.34 s.
+- **Harness follow-up turns.** All five `coldwarm` second turns overlapped (median 0.62 s); the three follow-up turns of the scenario conversation, which did not, took 0.60 s, 0.63 s and 0.64 s.
+- **Harness first turns.** The five `coldwarm` first turns overlapped (median 2.49 s); the median of all twelve first turns is 2.69 s.
+- **Probe agent.** The setup calls are not in the rows, so the data cannot show whether they slowed these sessions; the sessions are counted like all others.
 
 ## Cold start of every session
 
@@ -173,7 +192,7 @@ What this shows:
 
 ## What the test does not cover
 
-- **Load and concurrency.** One request at a time. Cold start under many simultaneous new sessions was not measured.
+- **Load and concurrency.** Each script sent one request at a time; the two overlaps are listed in [Runs that overlapped](#runs-that-overlapped). Cold start under many simultaneous new sessions was not measured.
 - **Other regions, sizes and images.** Only Sweden Central, 1 vCPU and 2 GiB, and two small Python agents. An agent with a larger startup (big models in memory, many packages) may gain more or less.
 - **Microsoft's benchmark method.** BRK240 states its P90 but not how it was measured; ours is a client-side difference over 20 sessions (probe agent) and 8 sessions (Deal Economics) with a snapshot.
 - **Idle timeouts other than 120 s**, and sessions idle longer than about 6 minutes for hosted agents. The harness was checked after up to 25 minutes idle.
