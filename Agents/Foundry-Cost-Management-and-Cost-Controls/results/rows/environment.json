@@ -1,0 +1,11 @@
+{
+ "foundry_resource_created_utc": "2026-11-23T01:05:58.9754486Z",
+ "region": "swedencentral",
+ "kind": "AIServices",
+ "sku": "S0",
+ "client": {
+  "os": "Windows 11",
+  "python": "3.13.15",
+  "azure_cli": "2.93.0"
+ }
+}

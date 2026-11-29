@@ -1,0 +1,270 @@
+[
+ {
+  "file": "images/official_BRK247_slide48.png",
+  "kind": "official session recording, one frame, slide box",
+  "source": "Microsoft Ignite 2026 BRK247 'Token economics: Get more from your production AI budget', recording at 00:45:35, slide 48 'See it. Fix it. Keep it in bounds.'",
+  "url": "https://medius.microsoft.com/Embed/video-nc/67297ad2-a05f-44b5-96dd-3c742107e1e0",
+  "page": "00:45:35",
+  "license": "© Microsoft. The slide box of one frame of the public recording of Ignite 2026 BRK247, taken with ffmpeg from the HIGHMP4 file and cropped to the slide; nothing else changed.",
+  "size": [
+   1319,
+   742
+  ],
+  "sha256": "4135e44143ea7f1fb5993553c58e8f2b0090e83f730b22f4e3aa951d1b93061a",
+  "source_file_sha256": "4135e44143ea7f1fb5993553c58e8f2b0090e83f730b22f4e3aa951d1b93061a"
+ },
+ {
+  "file": "images/official_learn_cost-finops-overview.png",
+  "kind": "official figure, whole",
+  "source": "Microsoft Learn, 'Plan and manage costs for Microsoft Foundry' (concepts/manage-costs), figure cost-finops-overview.png",
+  "url": "https://learn.microsoft.com/en-us/azure/foundry/media/manage-costs/cost-finops-overview.png",
+  "page": "https://learn.microsoft.com/en-us/azure/foundry/concepts/manage-costs",
+  "license": "© Microsoft. Figure of a public Microsoft Learn page, the published image file unchanged.",
+  "size": [
+   1784,
+   760
+  ],
+  "sha256": "ba66b9dd093847fee4f3df84cb3af659ef3ec660ebf977a684e2d0c86f29abbc",
+  "source_file_sha256": "ba66b9dd093847fee4f3df84cb3af659ef3ec660ebf977a684e2d0c86f29abbc"
+ },
+ {
+  "file": "images/official_learn_cost-control-request-flow.png",
+  "kind": "official figure, whole",
+  "source": "Microsoft Learn, 'Cost controls in Microsoft Foundry (preview)' (concepts/cost-controls), figure cost-control-request-flow.png",
+  "url": "https://learn.microsoft.com/en-us/azure/foundry/media/cost-controls/cost-control-request-flow.png",
+  "page": "https://learn.microsoft.com/en-us/azure/foundry/concepts/cost-controls",
+  "license": "© Microsoft. Figure of a public Microsoft Learn page, the published image file unchanged.",
+  "size": [
+   1784,
+   692
+  ],
+  "sha256": "f9ee19965fdc46a9ece3668aac4b481bbe82e6f5d6639d1e2d8b71b17a71e530",
+  "source_file_sha256": "f9ee19965fdc46a9ece3668aac4b481bbe82e6f5d6639d1e2d8b71b17a71e530"
+ },
+ {
+  "file": "images/official_THR979_page21.png",
+  "kind": "official repository deck, one page, whole",
+  "source": "Microsoft Ignite 2026 THR979 'Follow the Tokens: Finding the Real Cost of Your Foundry AI Models', presentation PDF page 21 'The Token Cost Formula', repository commit 039a26448b",
+  "url": "https://github.com/microsoft/ignite26-THR979-follow-the-tokens-finding-the-real-cost-of-your-foundry-ai-models/blob/039a26448b/presentation/THR979-Follow%20the%20Tokens.pdf",
+  "page": "page 21",
+  "license": "THR979 public repository, LICENSE-DOCS = CC BY-SA 4.0 (the deck footer also reads © Microsoft Corporation); the PDF page rendered whole with PyMuPDF at 2.083x, unchanged.",
+  "size": [
+   2000,
+   1125
+  ],
+  "sha256": "de7f2934a59aa2dd6caba623bceda30b37740faf21a4037471970575856a76ed",
+  "source_file_sha256": "de7f2934a59aa2dd6caba623bceda30b37740faf21a4037471970575856a76ed"
+ },
+ {
+  "file": "images/ui_cost_overview.png",
+  "kind": "our run, screenshot, cropped, identifiers covered",
+  "source": "Foundry portal, Manage > Cost > Overview, last 7 days, 2026-11-28 23:26 UTC+8",
+  "url": null,
+  "how": "Microsoft Edge capture (portal) or console window capture by the author, cropped; each OCR line showing the Foundry resource, project, subscription, user or a local path is covered by a grey box",
+  "covered_lines": 3,
+  "size": [
+   1988,
+   1140
+  ],
+  "sha256": "d8e8e1d5f44e4016991afdee44ef5f5199339104fc480bcef8bf1df5fe2052a7",
+  "source_file_sha256": "e9e303781d5d898659af29e10181c3219ca98d9362e1e4cd9f75ebf6c7ce458a",
+  "crop": [
+   452,
+   360,
+   2440,
+   1500
+  ]
+ },
+ {
+  "file": "images/ui_create_budget.png",
+  "kind": "our run, screenshot, cropped",
+  "source": "Foundry portal, Create cost control, Set the budget: Spending, 0.05 USD, Daily, 23:30 UTC+8",
+  "url": null,
+  "how": "Microsoft Edge capture (portal) or console window capture by the author, cropped; each OCR line showing the Foundry resource, project, subscription, user or a local path is covered by a grey box",
+  "covered_lines": 0,
+  "size": [
+   1860,
+   1150
+  ],
+  "sha256": "d05ce2faff65e9ef908b582a88e821a9dccd9ecf1557d7fec44dc78177b62083",
+  "source_file_sha256": "d05ce2faff65e9ef908b582a88e821a9dccd9ecf1557d7fec44dc78177b62083",
+  "crop": [
+   560,
+   290,
+   2420,
+   1440
+  ]
+ },
+ {
+  "file": "images/ui_create_thresholds.png",
+  "kind": "our run, screenshot, cropped",
+  "source": "Foundry portal, Create cost control, Threshold actions (alert 80 %, block 100 %) and Usage data, 23:33",
+  "url": null,
+  "how": "Microsoft Edge capture (portal) or console window capture by the author, cropped; each OCR line showing the Foundry resource, project, subscription, user or a local path is covered by a grey box",
+  "covered_lines": 0,
+  "size": [
+   1860,
+   1150
+  ],
+  "sha256": "6e6519f9ec352d4bbd7bf5168ae6693af90073130ff1baec1914d2e7568ab1c1",
+  "source_file_sha256": "6e6519f9ec352d4bbd7bf5168ae6693af90073130ff1baec1914d2e7568ab1c1",
+  "crop": [
+   560,
+   290,
+   2420,
+   1440
+  ]
+ },
+ {
+  "file": "images/ui_create_504.png",
+  "kind": "our run, screenshot, cropped",
+  "source": "Foundry portal, first Create: 'Couldn't configure Application Insights, Request failed with status code 504', 23:39",
+  "url": null,
+  "how": "Microsoft Edge capture (portal) or console window capture by the author, cropped; each OCR line showing the Foundry resource, project, subscription, user or a local path is covered by a grey box",
+  "covered_lines": 0,
+  "size": [
+   1860,
+   1150
+  ],
+  "sha256": "2f9a8fdf39ac1cab57263801303a054d58082dfda5f7c6aa42b5ba486de4c207",
+  "source_file_sha256": "2f9a8fdf39ac1cab57263801303a054d58082dfda5f7c6aa42b5ba486de4c207",
+  "crop": [
+   560,
+   290,
+   2420,
+   1440
+  ]
+ },
+ {
+  "file": "images/ui_created_details.png",
+  "kind": "our run, screenshot, cropped, identifiers covered",
+  "source": "Foundry portal, the cost control list and details pane after the second Create, 23:40",
+  "url": null,
+  "how": "Microsoft Edge capture (portal) or console window capture by the author, cropped; each OCR line showing the Foundry resource, project, subscription, user or a local path is covered by a grey box",
+  "covered_lines": 8,
+  "size": [
+   2000,
+   1071
+  ],
+  "sha256": "5619513915ab760839390190457d3ef0ed9f4fe29f4d02cfb8b4327e736e462c",
+  "source_file_sha256": "3db69e26a7d7533a6afc12b306719a2d47004258271e5e67a7d195e2deb75d43",
+  "crop": [
+   440,
+   400,
+   2440,
+   1471
+  ]
+ },
+ {
+  "file": "images/ui_list_after_block.png",
+  "kind": "our run, screenshot, cropped, identifiers covered",
+  "source": "Foundry portal, cost control list 5 minutes after the block, 23:52",
+  "url": null,
+  "how": "Microsoft Edge capture (portal) or console window capture by the author, cropped; each OCR line showing the Foundry resource, project, subscription, user or a local path is covered by a grey box",
+  "covered_lines": 8,
+  "size": [
+   1988,
+   520
+  ],
+  "sha256": "84cfd7858cac0af394810c0719507722dd1fe1ac4930487298c500e28b7a9830",
+  "source_file_sha256": "5cfea4ce041939e0a659eb5c9d535a2db431cd771e193b5719d9b08bd3a1c286",
+  "crop": [
+   452,
+   380,
+   2440,
+   900
+  ]
+ },
+ {
+  "file": "images/ui_list_reload.png",
+  "kind": "our run, screenshot, cropped, identifiers covered",
+  "source": "Foundry portal, cost control list loaded again 43 minutes after the run-3b block, 2026-11-29 13:55 UTC+8",
+  "url": null,
+  "how": "Microsoft Edge capture (portal) or console window capture by the author, cropped; each OCR line showing the Foundry resource, project, subscription, user or a local path is covered by a grey box",
+  "covered_lines": 8,
+  "size": [
+   1988,
+   520
+  ],
+  "sha256": "d81d1f393eb06ff110702184e60924419db5c69ff1657ed0365715faa621967a",
+  "source_file_sha256": "16e97193f8cb0e1aaa6ca676809a4d75d02b5debc22a98767ef0a51b4cf91345",
+  "crop": [
+   452,
+   380,
+   2440,
+   900
+  ]
+ },
+ {
+  "file": "images/ui_after_portal_edit.png",
+  "kind": "our run, screenshot, cropped, identifiers covered",
+  "source": "Foundry portal, after the budget was changed to 0.06 USD, 2026-11-29 00:08 UTC+8",
+  "url": null,
+  "how": "Microsoft Edge capture (portal) or console window capture by the author, cropped; each OCR line showing the Foundry resource, project, subscription, user or a local path is covered by a grey box",
+  "covered_lines": 8,
+  "size": [
+   2000,
+   1071
+  ],
+  "sha256": "919ea0ebfab5b9b5c75fe2fb4f2b4f2258170226686d83c1da1823864e6c9eb0",
+  "source_file_sha256": "5790bcb291ecd0d8c43960bdb1f188c2768689693ec997668e2f705bae9492a0",
+  "crop": [
+   440,
+   400,
+   2440,
+   1471
+  ]
+ },
+ {
+  "file": "images/console_run1_block.png",
+  "kind": "our run, screenshot, cropped",
+  "source": "console of the run-1 script at the block, 2026-11-28 23:48 UTC+8",
+  "url": null,
+  "how": "Microsoft Edge capture (portal) or console window capture by the author, cropped; each OCR line showing the Foundry resource, project, subscription, user or a local path is covered by a grey box",
+  "covered_lines": 0,
+  "size": [
+   2474,
+   1520
+  ],
+  "sha256": "5b417c214e482106fcb5cdb91bc42bbf8cfc5006fbb248d1e5118e3ccc16e4c8",
+  "source_file_sha256": "5b417c214e482106fcb5cdb91bc42bbf8cfc5006fbb248d1e5118e3ccc16e4c8",
+  "crop": null
+ },
+ {
+  "file": "images/console_run2_alerts.png",
+  "kind": "our run, screenshot, cropped, identifiers covered",
+  "source": "console of the run-2 script with the alert events read from the queue, 2026-11-29 00:12 UTC+8",
+  "url": null,
+  "how": "Microsoft Edge capture (portal) or console window capture by the author, cropped; each OCR line showing the Foundry resource, project, subscription, user or a local path is covered by a grey box",
+  "covered_lines": 1,
+  "size": [
+   2474,
+   1520
+  ],
+  "sha256": "9751b92cec09c2cbdb9b69361e4e8b45b7fa9882be370fd8640952805e13687a",
+  "source_file_sha256": "7f37bcfea30b146904f4a5b3ea8e483e825613d1502f90738f283afbbe13ae93",
+  "crop": null
+ },
+ {
+  "file": "images/test-topology-en.png",
+  "kind": "original explanatory diagram",
+  "source": "drawn by the author for this repository from results/summary.json; icons from the Microsoft Azure architecture icons V25, unmodified",
+  "url": "https://learn.microsoft.com/azure/architecture/icons/",
+  "size": [
+   1770,
+   1026
+  ],
+  "sha256": "05364e1b8748db001044cd3a8932560bc7a0a26988d6b05748f9a177bcc68bf9"
+ },
+ {
+  "file": "images/test-topology-zh.png",
+  "kind": "original explanatory diagram",
+  "source": "drawn by the author for this repository from results/summary.json; icons from the Microsoft Azure architecture icons V25, unmodified",
+  "url": "https://learn.microsoft.com/azure/architecture/icons/",
+  "size": [
+   1770,
+   1026
+  ],
+  "sha256": "a1f8d45f512be5a638ecb45f953a497ad77dfc81320570388c98583d433bd754"
+ }
+]

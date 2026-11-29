@@ -1,0 +1,27 @@
+{
+ "time": "2026-11-29T05:14:56+00:00",
+ "resource_group": "<check-resource-group>",
+ "location": "swedencentral",
+ "log_analytics": "/subscriptions/<subscription-id>/resourceGroups/<check-resource-group>/providers/Microsoft.OperationalInsights/workspaces/log-fcc-check-1129",
+ "app_insights": "/subscriptions/<subscription-id>/resourceGroups/<check-resource-group>/providers/Microsoft.Insights/components/appi-fcc-check-1129",
+ "topic": "/subscriptions/<subscription-id>/resourceGroups/<check-resource-group>/providers/Microsoft.EventGrid/topics/egt-fcc-check-1129",
+ "service_bus": "/subscriptions/<subscription-id>/resourceGroups/<check-resource-group>/providers/Microsoft.ServiceBus/namespaces/<check-service-bus-namespace>",
+ "queue": "/subscriptions/<subscription-id>/resourceGroups/<check-resource-group>/providers/Microsoft.ServiceBus/namespaces/<check-service-bus-namespace>/queues/costcontrol-alerts",
+ "event_subscription": "/subscriptions/<subscription-id>/resourceGroups/<check-resource-group>/providers/Microsoft.EventGrid/topics/egt-fcc-check-1129/eventSubscriptions/costcontrol-to-queue",
+ "topic_settings": {
+  "inputSchema": "CloudEventSchemaV1_0",
+  "disableLocalAuth": false
+ },
+ "event_subscription_state": "Succeeded",
+ "check": {
+  "published_utc": "2026-11-29T05:17:22+00:00",
+  "status": 200,
+  "received_utc": "2026-11-29T05:17:32+00:00",
+  "result": "PASS"
+ },
+ "namespace_after_setup": {
+  "disableLocalAuth": true,
+  "sku": "Basic",
+  "state": "Succeeded"
+ }
+}

@@ -1,0 +1,46 @@
+{
+ "metric": "cacheReadInputTokens",
+ "day_utc": "2026-11-24",
+ "per_deployment": {
+  "auto": {
+   "cacheReadInputTokens": 0,
+   "InputTokens": 23,
+   "OutputTokens": 436
+  },
+  "finops-cc-test": {
+   "cacheReadInputTokens": 0,
+   "InputTokens": 2942,
+   "OutputTokens": 1114
+  },
+  "gpt-4.1-mini": {
+   "cacheReadInputTokens": 0,
+   "InputTokens": 497599,
+   "OutputTokens": 43139
+  },
+  "gpt-4o-mini": {
+   "cacheReadInputTokens": 0,
+   "InputTokens": 230917,
+   "OutputTokens": 16383
+  },
+  "gpt-5.5": {
+   "cacheReadInputTokens": 0,
+   "InputTokens": 48471,
+   "OutputTokens": 6761
+  },
+  "gpt-5.6-sol": {
+   "cacheReadInputTokens": 0,
+   "InputTokens": 77411,
+   "OutputTokens": 28856
+  },
+  "gpt-6.1-terra": {
+   "cacheReadInputTokens": 0,
+   "InputTokens": 223,
+   "OutputTokens": 1343
+  },
+  "model-router-2": {
+   "cacheReadInputTokens": 28,
+   "InputTokens": 3380,
+   "OutputTokens": 45635
+  }
+ }
+}

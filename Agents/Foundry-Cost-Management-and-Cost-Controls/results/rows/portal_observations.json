@@ -1,0 +1,59 @@
+{
+ "note": "values as the Foundry portal displayed them in the screenshots named here, read by the author; capture times from the capture log of the run",
+ "cost_overview": {
+  "image": "images/ui_cost_overview.png",
+  "captured_utc": "2026-11-28T15:26:58+00:00",
+  "range_shown": "2026/11/21 - 2026/11/28",
+  "estimated_cost_last_7_days_usd": 2.69,
+  "agent_cost_usd": 0.03,
+  "agent_cost_pct": 1.53,
+  "direct_model_cost_usd": 2.15,
+  "direct_model_cost_pct": 98.47,
+  "highest_spend_assets_usd": {
+   "gpt-5.6-sol": 0.92,
+   "gpt-5.5": 0.37,
+   "gpt-4.1-mini": 0.19
+  }
+ },
+ "first_create": {
+  "image": "images/ui_create_504.png",
+  "captured_utc": "2026-11-28T15:39:11+00:00",
+  "message": "Couldn't configure Application Insights. Request failed with status code 504"
+ },
+ "after_block": [
+  {
+   "after_run": "run1",
+   "image": "images/ui_list_after_block.png",
+   "captured_utc": "2026-11-28T15:52:26+00:00",
+   "no_reload_since_utc": "2026-11-28T15:40:28+00:00",
+   "closest_to_limit": "~0% · <$0.01 of $0.05"
+  },
+  {
+   "after_run": "run1",
+   "captured_utc": "2026-11-28T15:52:35+00:00",
+   "details_pane": "opened anew",
+   "details_usage_this_day": "No usage yet this day"
+  },
+  {
+   "after_run": "run3b",
+   "image": "images/ui_list_reload.png",
+   "captured_utc": "2026-11-29T05:55:13+00:00",
+   "page_loaded_utc": "2026-11-29T05:55:13+00:00",
+   "closest_to_limit": "~0% · <$0.01 of $0.07",
+   "state": "On track",
+   "page_summary": "Usage and state loaded for 2 cost controls: 0 limit reached, 0 near threshold, 0 scheduled, 1 expired, 0 usage unknown.",
+   "probe_after": {
+    "utc": "2026-11-29T05:55:55+00:00",
+    "status": 429,
+    "elapsed_s": 1.57,
+    "budget": {
+     "x-ms-budget-state": "degraded",
+     "x-ms-budget-cause": "budget_exceeded",
+     "x-ms-available-pre-call-budget": "0",
+     "x-ms-budget-window-reset": "2026-11-30T00:00:00.0000000+00:00"
+    }
+   }
+  }
+ ],
+ "not_used": "the 16:05:33 UTC screenshot of the list is byte-identical to the 15:52:26 one and the page had not been reloaded in between, so it is not evidence of a later reading"
+}

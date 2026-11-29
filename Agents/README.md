@@ -60,6 +60,7 @@ For the Voice Live building blocks (speech recognition, models and voices), see 
 
 | Project | What it covers |
 |---|---|
+| [Foundry-Cost-Management-and-Cost-Controls](Foundry-Cost-Management-and-Cost-Controls/) | Microsoft Foundry cost management measured in Sweden Central: the Cost page against the bill, the THR979 estimate against the bill, and cost controls (preview) that alert and block at a daily budget; includes the scripts, the records and offline tests |
 | [Foundry-Model-Training-and-Inference](Foundry-Model-Training-and-Inference/) | Qwen3.8-27B LoRA on Microsoft Foundry: train the adapter with Managed Training or Programmed Training and serve it on Managed compute; includes Bicep and Python deployment scripts, a base-versus-adapter comparison and offline tests |
 | [Model-And-Router-Benchmark](Model-And-Router-Benchmark/) | Three candidate models and Model Router measured for a latency-sensitive assistant across reasoning effort, API path and deployment capacity |
 | [Claude-Foundry-LiteLLM-Performance](Claude-Foundry-LiteLLM-Performance/) | Claude Opus, Sonnet and Haiku 5.5 on Microsoft Foundry: thinking, effort, prompt caching, latency and coding accuracy |

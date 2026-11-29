@@ -1,0 +1,18 @@
+{
+ "repository": "microsoft/ignite26-THR979-follow-the-tokens-finding-the-real-cost-of-your-foundry-ai-models",
+ "commit": "039a26448b",
+ "script": "src/powershell/get-prices.ps1",
+ "stray_lines": [
+  32
+ ],
+ "as_published": {
+  "error": "ParserError",
+  "line": 34,
+  "column": 31
+ },
+ "fixed_records": {
+  "gpt 4.1 mini": 14,
+  "5.5": 30
+ },
+ "region": "swedencentral"
+}

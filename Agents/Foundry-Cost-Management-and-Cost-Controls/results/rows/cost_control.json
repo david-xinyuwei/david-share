@@ -1,0 +1,159 @@
+{
+ "created_in_portal": {
+  "id": "<foundry-resource-id>/costControls/finops-ui-usd-1128",
+  "type": "Microsoft.CognitiveServices/accounts/costControls",
+  "name": "finops-ui-usd-1128",
+  "properties": {
+   "provider": "Microsoft.CognitiveServices",
+   "category": "Cost",
+   "amount": 0.05,
+   "timeGrain": "Daily",
+   "timePeriod": {
+    "startDate": "2026-11-27T16:00:00Z",
+    "endDate": "2026-11-29T16:00:00Z"
+   },
+   "filter": {
+    "additionalInfo": {
+     "name": "deployment",
+     "operator": "In",
+     "values": [
+      "finops-cc-test"
+     ]
+    }
+   },
+   "notifications": {
+    "Actual_GreaterThanOrEqualTo_80_Percent": {
+     "eventGridConnectionId": "<foundry-resource-id>/connections/egt-finops-1128-connection-1fbqpj",
+     "thresholdType": "Percentage",
+     "threshold": 80,
+     "enabled": true,
+     "operator": "GreaterThanOrEqualTo"
+    }
+   },
+   "providerProperties": {
+    "actions": {
+     "Block_GreaterThanOrEqualTo_100_Percent": {
+      "type": "Block",
+      "thresholdType": "Percentage",
+      "threshold": 100,
+      "operator": "GreaterThanOrEqualTo"
+     }
+    }
+   }
+  },
+  "systemData": {
+   "createdBy": "<user>",
+   "createdByType": "User",
+   "createdAt": "2026-11-28T15:39:54.2028233Z",
+   "lastModifiedBy": "<user>",
+   "lastModifiedByType": "User",
+   "lastModifiedAt": "2026-11-28T15:39:54.2028233Z"
+  },
+  "etag": "\"cbbc8c43-c5cd-4c4d-8696-06ba671359f4.additional-info\""
+ },
+ "after_portal_edit": {
+  "id": "<foundry-resource-id>/costControls/finops-ui-usd-1128",
+  "type": "Microsoft.CognitiveServices/accounts/costControls",
+  "name": "finops-ui-usd-1128",
+  "properties": {
+   "provider": "Microsoft.CognitiveServices",
+   "category": "Cost",
+   "amount": 0.06,
+   "timeGrain": "Daily",
+   "timePeriod": {
+    "startDate": "2026-11-27T16:00:00Z",
+    "endDate": "2026-11-29T16:00:00Z"
+   },
+   "filter": {
+    "additionalInfo": {
+     "name": "deployment",
+     "operator": "In",
+     "values": [
+      "finops-cc-test"
+     ]
+    }
+   },
+   "notifications": {
+    "Actual_GreaterThanOrEqualTo_80_Percent": {
+     "eventGridConnectionId": "<foundry-resource-id>/connections/egt-finops-1128-connection-1fbqpj",
+     "thresholdType": "Percentage",
+     "threshold": 80,
+     "enabled": true,
+     "operator": "GreaterThanOrEqualTo"
+    }
+   },
+   "providerProperties": {
+    "actions": {
+     "Block_GreaterThanOrEqualTo_100_Percent": {
+      "type": "Block",
+      "thresholdType": "Percentage",
+      "threshold": 100,
+      "operator": "GreaterThanOrEqualTo"
+     }
+    }
+   }
+  },
+  "systemData": {
+   "createdBy": "<user>",
+   "createdByType": "User",
+   "createdAt": "2026-11-28T15:39:54.2028233Z",
+   "lastModifiedBy": "<user>",
+   "lastModifiedByType": "User",
+   "lastModifiedAt": "2026-11-28T16:08:18.2613466Z"
+  },
+  "etag": "\"e744d041-8b97-46ee-804f-afce6969013f.additional-info\""
+ },
+ "after_rest_patch": {
+  "id": "<foundry-resource-id>/costControls/finops-ui-usd-1128",
+  "type": "Microsoft.CognitiveServices/accounts/costControls",
+  "name": "finops-ui-usd-1128",
+  "properties": {
+   "provider": "Microsoft.CognitiveServices",
+   "category": "Cost",
+   "amount": 0.07,
+   "timeGrain": "Daily",
+   "timePeriod": {
+    "startDate": "2026-11-27T16:00:00Z",
+    "endDate": "2026-11-29T16:00:00Z"
+   },
+   "filter": {
+    "additionalInfo": {
+     "name": "deployment",
+     "operator": "In",
+     "values": [
+      "finops-cc-test"
+     ]
+    }
+   },
+   "notifications": {
+    "Actual_GreaterThanOrEqualTo_80_Percent": {
+     "eventGridConnectionId": "<foundry-resource-id>/connections/egt-finops-1128-connection-1fbqpj",
+     "thresholdType": "Percentage",
+     "threshold": 80,
+     "enabled": true,
+     "operator": "GreaterThanOrEqualTo"
+    }
+   },
+   "providerProperties": {
+    "actions": {
+     "Block_GreaterThanOrEqualTo_100_Percent": {
+      "type": "Block",
+      "thresholdType": "Percentage",
+      "threshold": 100,
+      "operator": "GreaterThanOrEqualTo"
+     }
+    }
+   }
+  },
+  "systemData": {
+   "createdBy": "<user>",
+   "createdByType": "User",
+   "createdAt": "2026-11-28T15:39:54.2028233Z",
+   "lastModifiedBy": "<user>",
+   "lastModifiedByType": "User",
+   "lastModifiedAt": "2026-11-29T05:10:10.9117781Z"
+  },
+  "etag": "\"7b3717c7-e424-43fd-b534-9e791c237033.additional-info\""
+ },
+ "other_cost_control_on_the_resource": "finops-test-block: Tokens 3000 per day on the same deployment, 2026-11-24 to 2026-11-26, ended before these runs"
+}

@@ -1,0 +1,634 @@
+{
+ "runs": {
+  "run1": {
+   "budget_usd": 0.05,
+   "requests": 45,
+   "requests_covered": 44,
+   "first_request_sent_utc": "2026-11-28T15:42:39+00:00",
+   "first_pre_call_budget_usd": 0.05,
+   "admitted_before_block": 40,
+   "block_request": 41,
+   "block_sent_utc": "2026-11-28T15:47:44+00:00",
+   "block_status": 429,
+   "block_error_code": "budget_exceeded",
+   "block_error": {
+    "message": "Budget exceeded for cost control.",
+    "type": "too_many_requests",
+    "param": null,
+    "code": "budget_exceeded"
+   },
+   "block_retry_after_s": 30,
+   "block_window_reset": "2026-11-29T00:00:00.0000000+00:00",
+   "block_state": "degraded",
+   "last_two_admitted_pre_call_budget_usd": [
+    0.0020556,
+    0.0020556
+   ],
+   "repeated_pre_call_values": 9,
+   "states_while_admitted": [
+    "normal"
+   ],
+   "after_block_statuses": [
+    429,
+    429,
+    429
+   ],
+   "after_block_causes": [
+    "budget_exceeded"
+   ],
+   "after_block_elapsed_s": [
+    1.67,
+    1.42,
+    1.31
+   ],
+   "uncovered": [
+    {
+     "deployment": "gpt-4.1-mini",
+     "status": 200,
+     "has_budget_headers": false
+    }
+   ],
+   "burn_request_tokens": {
+    "input": 39,
+    "output_max": 800
+   },
+   "final_consumed_usd": 0.0505356,
+   "overshoot_usd": 0.0005356,
+   "overshoot_pct": 1.07,
+   "alerts": 9,
+   "admitted_at_or_over_threshold": 9,
+   "first_alert_consumed_usd": 0.0401708,
+   "first_alert_consumed_pct": 80.3,
+   "alert_threshold_usd": 0.04,
+   "alert_types": [
+    "costControl.alert"
+   ],
+   "alert_subjects": [
+    "Cost control warning"
+   ],
+   "alert_cost_basis": [
+    "estimate"
+   ],
+   "alert_fields": [
+    "action",
+    "cachedTokens",
+    "callCost",
+    "costBasis",
+    "deploymentName",
+    "deploymentType",
+    "endDate",
+    "inputTokens",
+    "limit",
+    "model",
+    "outputTokens",
+    "reasoningTokens",
+    "region",
+    "remaining",
+    "severity",
+    "startDate",
+    "threshold",
+    "totalConsumed",
+    "unit",
+    "windowEnd"
+   ],
+   "alert_queue_delay_s_max": 4294.7,
+   "est_model_spend_usd": 0.050558,
+   "appinsights": {
+    "audit_events": 40,
+    "block_events": 1,
+    "block_utc": "2026-11-28T15:47:44.7635298Z",
+    "block_total_consumed_usd": 0.0505356,
+    "cost_basis": [
+     "estimate"
+    ]
+   }
+  },
+  "run2": {
+   "budget_usd": 0.06,
+   "requests": 11,
+   "requests_covered": 11,
+   "first_request_sent_utc": "2026-11-28T16:09:06+00:00",
+   "first_pre_call_budget_usd": 0.0094644,
+   "admitted_before_block": 10,
+   "block_request": 11,
+   "block_sent_utc": "2026-11-28T16:10:18+00:00",
+   "block_status": 429,
+   "block_error_code": "budget_exceeded",
+   "block_error": {
+    "message": "Budget exceeded for cost control.",
+    "type": "too_many_requests",
+    "param": null,
+    "code": "budget_exceeded"
+   },
+   "block_retry_after_s": 30,
+   "block_window_reset": "2026-11-29T00:00:00.0000000+00:00",
+   "block_state": "degraded",
+   "last_two_admitted_pre_call_budget_usd": [
+    0.000428,
+    0.000428
+   ],
+   "repeated_pre_call_values": 3,
+   "states_while_admitted": [
+    "normal"
+   ],
+   "after_block_statuses": [],
+   "after_block_causes": [],
+   "after_block_elapsed_s": [],
+   "uncovered": [],
+   "burn_request_tokens": {
+    "input": 39,
+    "output_max": 800
+   },
+   "final_consumed_usd": 0.0621392,
+   "overshoot_usd": 0.0021392,
+   "overshoot_pct": 3.57,
+   "alerts": 10,
+   "admitted_at_or_over_threshold": 10,
+   "first_alert_consumed_usd": 0.0505428,
+   "first_alert_consumed_pct": 84.2,
+   "alert_threshold_usd": 0.048,
+   "alert_types": [
+    "costControl.alert"
+   ],
+   "alert_subjects": [
+    "Cost control warning"
+   ],
+   "alert_cost_basis": [
+    "estimate"
+   ],
+   "alert_fields": [
+    "action",
+    "cachedTokens",
+    "callCost",
+    "costBasis",
+    "deploymentName",
+    "deploymentType",
+    "endDate",
+    "inputTokens",
+    "limit",
+    "model",
+    "outputTokens",
+    "reasoningTokens",
+    "region",
+    "remaining",
+    "severity",
+    "startDate",
+    "threshold",
+    "totalConsumed",
+    "unit",
+    "windowEnd"
+   ],
+   "alert_queue_delay_s_max": 0.8,
+   "est_model_spend_usd": 0.011607
+  },
+  "run3": {
+   "budget_usd": 0.06,
+   "requests": 53,
+   "requests_covered": 52,
+   "first_request_sent_utc": "2026-11-29T04:59:26+00:00",
+   "first_pre_call_budget_usd": 0.06,
+   "admitted_before_block": 48,
+   "block_request": 49,
+   "block_sent_utc": "2026-11-29T05:06:09+00:00",
+   "block_status": 429,
+   "block_error_code": "budget_exceeded",
+   "block_error": null,
+   "block_retry_after_s": 30,
+   "block_window_reset": "2026-11-30T00:00:00.0000000+00:00",
+   "block_state": "degraded",
+   "last_two_admitted_pre_call_budget_usd": [
+    0.0018156,
+    0.0018156
+   ],
+   "repeated_pre_call_values": 7,
+   "states_while_admitted": [
+    "normal"
+   ],
+   "after_block_statuses": [
+    429,
+    429,
+    429
+   ],
+   "after_block_causes": [
+    "budget_exceeded"
+   ],
+   "after_block_elapsed_s": [
+    3.3,
+    1.94,
+    1.9
+   ],
+   "uncovered": [
+    {
+     "deployment": "gpt-4.1-mini",
+     "status": 200,
+     "has_budget_headers": false
+    }
+   ],
+   "burn_request_tokens": {
+    "input": 39,
+    "output_max": 800
+   },
+   "final_consumed_usd": 0.0607756,
+   "overshoot_usd": 0.0007756,
+   "overshoot_pct": 1.29,
+   "alerts": 10,
+   "admitted_at_or_over_threshold": 10,
+   "first_alert_consumed_usd": 0.0491664,
+   "first_alert_consumed_pct": 81.9,
+   "alert_threshold_usd": 0.048,
+   "alert_types": [
+    "costControl.alert"
+   ],
+   "alert_subjects": [
+    "Cost control warning"
+   ],
+   "alert_cost_basis": [
+    "estimate"
+   ],
+   "alert_fields": [
+    "action",
+    "cachedTokens",
+    "callCost",
+    "costBasis",
+    "deploymentName",
+    "deploymentType",
+    "endDate",
+    "inputTokens",
+    "limit",
+    "model",
+    "outputTokens",
+    "reasoningTokens",
+    "region",
+    "remaining",
+    "severity",
+    "startDate",
+    "threshold",
+    "totalConsumed",
+    "unit",
+    "windowEnd"
+   ],
+   "alert_queue_delay_s_max": 0.1,
+   "est_model_spend_usd": 0.060797
+  },
+  "run3b": {
+   "budget_usd": 0.07,
+   "requests": 15,
+   "requests_covered": 14,
+   "first_request_sent_utc": "2026-11-29T05:10:28+00:00",
+   "first_pre_call_budget_usd": 0.0092244,
+   "admitted_before_block": 9,
+   "block_request": 11,
+   "block_sent_utc": "2026-11-29T05:11:52+00:00",
+   "block_status": 429,
+   "block_error_code": "budget_exceeded",
+   "block_error": null,
+   "block_retry_after_s": 30,
+   "block_window_reset": "2026-11-30T00:00:00.0000000+00:00",
+   "block_state": "degraded",
+   "last_two_admitted_pre_call_budget_usd": [
+    0.0027392,
+    0.0002008
+   ],
+   "repeated_pre_call_values": 1,
+   "states_while_admitted": [
+    "normal"
+   ],
+   "after_block_statuses": [
+    429,
+    429,
+    429
+   ],
+   "after_block_causes": [
+    "budget_exceeded"
+   ],
+   "after_block_elapsed_s": [
+    1.96,
+    1.51,
+    1.58
+   ],
+   "uncovered": [
+    {
+     "deployment": "gpt-4.1-mini",
+     "status": 200,
+     "has_budget_headers": false
+    }
+   ],
+   "burn_request_tokens": {
+    "input": 39,
+    "output_max": 800
+   },
+   "final_consumed_usd": 0.0710948,
+   "overshoot_usd": 0.0010948,
+   "overshoot_pct": 1.56,
+   "alerts": 9,
+   "admitted_at_or_over_threshold": 9,
+   "first_alert_consumed_usd": 0.0607828,
+   "first_alert_consumed_pct": 86.8,
+   "alert_threshold_usd": 0.056,
+   "alert_types": [
+    "costControl.alert"
+   ],
+   "alert_subjects": [
+    "Cost control warning"
+   ],
+   "alert_cost_basis": [
+    "estimate"
+   ],
+   "alert_fields": [
+    "action",
+    "cachedTokens",
+    "callCost",
+    "costBasis",
+    "deploymentName",
+    "deploymentType",
+    "endDate",
+    "inputTokens",
+    "limit",
+    "model",
+    "outputTokens",
+    "reasoningTokens",
+    "region",
+    "remaining",
+    "severity",
+    "startDate",
+    "threshold",
+    "totalConsumed",
+    "unit",
+    "windowEnd"
+   ],
+   "alert_queue_delay_s_max": 0.1,
+   "est_model_spend_usd": 0.010329
+  }
+ },
+ "totals": {
+  "requests": 124,
+  "alert_events": 38,
+  "runs": [
+   "run1",
+   "run2",
+   "run3",
+   "run3b"
+  ],
+  "cost_control_count_usd_2026_11_28": 0.0621392,
+  "cost_control_count_usd_2026_11_29": 0.0710948,
+  "model_spend_usd": 0.133234
+ },
+ "bill": {
+  "2026-11-24": {
+   "gpt-4.1-mini": {
+    "requests": 536,
+    "input_tokens": 497599,
+    "output_tokens": 43139,
+    "bill_usd": 0.1863852,
+    "thr979_estimate_usd": 0.268062,
+    "estimate_over_bill_pct": 43.8,
+    "bill_input_tokens": 225343,
+    "bill_cached_tokens": 272256,
+    "bill_output_tokens": 43139,
+    "retail_usd": {
+     "input": 0.0004,
+     "output": 0.0016,
+     "cached input": 0.0001
+    },
+    "retail_unit": [
+     "1K"
+    ],
+    "cached_share_pct": 54.7,
+    "cached_price_ratio": 0.25
+   },
+   "gpt-5.5": {
+    "requests": 24,
+    "input_tokens": 48471,
+    "output_tokens": 6761,
+    "bill_usd": 0.372609,
+    "thr979_estimate_usd": 0.445185,
+    "estimate_over_bill_pct": 19.5,
+    "bill_input_tokens": 32343,
+    "bill_cached_tokens": 16128,
+    "bill_output_tokens": 6761,
+    "retail_usd": {
+     "cached input": 0.5,
+     "input": 5.0,
+     "output": 30.0
+    },
+    "retail_unit": [
+     "1M"
+    ],
+    "cached_share_pct": 33.3,
+    "cached_price_ratio": 0.1
+   }
+  },
+  "2026-11-28": {
+   "finops-cc-test": {
+    "requests": 55,
+    "input_tokens": 1900,
+    "output_tokens": 38362,
+    "bill_usd": 0.0621392,
+    "thr979_estimate_usd": 0.0621392,
+    "estimate_over_bill_pct": 0.0,
+    "bill_input_tokens": 1900,
+    "bill_cached_tokens": 0,
+    "bill_output_tokens": 38362,
+    "retail_usd": {
+     "input": 0.0004,
+     "output": 0.0016
+    },
+    "retail_unit": [
+     "1K"
+    ],
+    "cached_share_pct": 0.0,
+    "cost_control_count_usd": 0.0621392,
+    "requests_sent_runs_1_2": 55
+   }
+  }
+ },
+ "environment": {
+  "region": "swedencentral",
+  "model": "gpt-4.1-mini",
+  "model_version": "2025-04-14",
+  "deployment_type": "GlobalStandard",
+  "covered_deployment": "finops-cc-test",
+  "uncovered_deployment": "gpt-4.1-mini",
+  "cost_control": "finops-ui-usd-1128",
+  "cost_control_api_version": "2026-11-15-preview",
+  "category": "Cost",
+  "time_grain": "Daily",
+  "start_date": "2026-11-27T16:00:00Z",
+  "end_date": "2026-11-29T16:00:00Z",
+  "alert_threshold_pct": 80,
+  "block_threshold_pct": 100,
+  "per_request_cost_usd": 0.0012956,
+  "foundry_resource_created_utc": "2026-11-23T01:05:58.9754486Z",
+  "kind": "AIServices",
+  "sku": "S0",
+  "client": {
+   "os": "Windows 11",
+   "python": "3.13.15",
+   "azure_cli": "2.93.0"
+  }
+ },
+ "timing": {
+  "created_utc": "2026-11-28T15:39:54.2028233Z",
+  "first_request_sent_utc": "2026-11-28T15:42:39+00:00",
+  "first_request_has_headers": true,
+  "seconds_from_create_to_first_request": 165,
+  "create_to_first_request_min_s": [
+   2,
+   45
+  ],
+  "portal_edit": {
+   "modified_utc": "2026-11-28T16:08:18.2613466Z",
+   "from": 0.05,
+   "to": 0.06,
+   "first_request_sent_utc": "2026-11-28T16:09:06+00:00",
+   "first_request_status": 200,
+   "first_request_pre_call_budget_usd": 0.0094644,
+   "seconds_to_first_admitted": 48
+  },
+  "rest_patch": {
+   "modified_utc": "2026-11-29T05:10:10.9117781Z",
+   "from": 0.06,
+   "to": 0.07,
+   "seconds_to_last_blocked": [
+    17
+   ],
+   "seconds_to_first_admitted": 28,
+   "first_admitted_pre_call_budget_usd": 0.0092244
+  },
+  "end_date": "2026-11-29T16:00:00Z",
+  "window_reset_header_run3": "2026-11-30T00:00:00.0000000+00:00",
+  "learn_says_window_reset": "when the budget resets, or when the cost control ends if that comes first"
+ },
+ "alert_delivery": {
+  "run1_matched_events": 9,
+  "run1_failed_delivery_attempts": 10,
+  "run1_failure_dimensions": [
+   "Unauthorized",
+   "User"
+  ],
+  "run1_events_in_queue_after_run": 0,
+  "fix_completed_utc": "2026-11-28T15:51:54+00:00",
+  "namespace_disableLocalAuth": true,
+  "run1_late_events": 9,
+  "run1_raised_utc": [
+   "2026-11-28T15:46:44Z",
+   "2026-11-28T15:47:44Z"
+  ],
+  "run1_enqueued_utc": [
+   "2026-11-28T16:58:05+00:00",
+   "2026-11-28T16:59:09+00:00"
+  ],
+  "run1_minutes_raised_to_enqueued": 71.3,
+  "run1_minutes_fix_to_enqueued": 66.2
+ },
+ "portal": {
+  "cost_overview": {
+   "image": "images/ui_cost_overview.png",
+   "captured_utc": "2026-11-28T15:26:58+00:00",
+   "range_shown": "2026/11/21 - 2026/11/28",
+   "estimated_cost_last_7_days_usd": 2.69,
+   "agent_cost_usd": 0.03,
+   "agent_cost_pct": 1.53,
+   "direct_model_cost_usd": 2.15,
+   "direct_model_cost_pct": 98.47,
+   "highest_spend_assets_usd": {
+    "gpt-5.6-sol": 0.92,
+    "gpt-5.5": 0.37,
+    "gpt-4.1-mini": 0.19
+   }
+  },
+  "agent_plus_direct_usd": 2.18,
+  "total_minus_parts_usd": 0.51,
+  "first_create": {
+   "image": "images/ui_create_504.png",
+   "captured_utc": "2026-11-28T15:39:11+00:00",
+   "message": "Couldn't configure Application Insights. Request failed with status code 504"
+  },
+  "seconds_first_to_second_create": 43,
+  "after_block": [
+   {
+    "after_run": "run1",
+    "image": "images/ui_list_after_block.png",
+    "captured_utc": "2026-11-28T15:52:26+00:00",
+    "no_reload_since_utc": "2026-11-28T15:40:28+00:00",
+    "closest_to_limit": "~0% · <$0.01 of $0.05",
+    "minutes_after_block": 4.7
+   },
+   {
+    "after_run": "run1",
+    "captured_utc": "2026-11-28T15:52:35+00:00",
+    "details_pane": "opened anew",
+    "details_usage_this_day": "No usage yet this day",
+    "minutes_after_block": 4.8
+   },
+   {
+    "after_run": "run3b",
+    "image": "images/ui_list_reload.png",
+    "captured_utc": "2026-11-29T05:55:13+00:00",
+    "page_loaded_utc": "2026-11-29T05:55:13+00:00",
+    "closest_to_limit": "~0% · <$0.01 of $0.07",
+    "state": "On track",
+    "page_summary": "Usage and state loaded for 2 cost controls: 0 limit reached, 0 near threshold, 0 scheduled, 1 expired, 0 usage unknown.",
+    "probe_after": {
+     "utc": "2026-11-29T05:55:55+00:00",
+     "status": 429,
+     "elapsed_s": 1.57,
+     "budget": {
+      "x-ms-budget-state": "degraded",
+      "x-ms-budget-cause": "budget_exceeded",
+      "x-ms-available-pre-call-budget": "0",
+      "x-ms-budget-window-reset": "2026-11-30T00:00:00.0000000+00:00"
+     }
+    },
+    "minutes_after_block": 43.4,
+    "probe_seconds_after_load": 42
+   }
+  ]
+ },
+ "bill_by_tags_2026_11_20_to_27": {
+  "project": {
+   "None": 1.14520284,
+   "<project>": 1.549109332
+  },
+  "project_total_usd": 2.694,
+  "agent": {
+   "customer-eval-order-4a82bc4c114d": 6.675e-05,
+   "contoso-air-rebooking": 0.0333222,
+   "None": 2.660923222
+  }
+ },
+ "cache_metric_2026_11_24": {
+  "auto": 0,
+  "finops-cc-test": 0,
+  "gpt-4.1-mini": 0,
+  "gpt-4o-mini": 0,
+  "gpt-5.5": 0,
+  "gpt-5.6-sol": 0,
+  "gpt-6.1-terra": 0,
+  "model-router-2": 28
+ },
+ "thr979_get_prices": {
+  "repository": "microsoft/ignite26-THR979-follow-the-tokens-finding-the-real-cost-of-your-foundry-ai-models",
+  "commit": "039a26448b",
+  "script": "src/powershell/get-prices.ps1",
+  "stray_lines": [
+   32
+  ],
+  "as_published": {
+   "error": "ParserError",
+   "line": 34,
+   "column": 31
+  },
+  "fixed_records": {
+   "gpt 4.1 mini": 14,
+   "5.5": 30
+  },
+  "region": "swedencentral"
+ },
+ "setup_check": {
+  "result": "PASS",
+  "seconds_to_queue": 10,
+  "namespace_disableLocalAuth": true,
+  "event_subscription_state": "Succeeded"
+ }
+}

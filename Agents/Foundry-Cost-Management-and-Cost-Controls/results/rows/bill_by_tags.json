@@ -1,0 +1,58 @@
+{
+ "window_utc": [
+  "2026-11-20",
+  "2026-11-27"
+ ],
+ "scope": "<foundry-resource>",
+ "project": {
+  "status": 200,
+  "rows": [
+   [
+    1.14520284,
+    "project",
+    null,
+    "USD"
+   ],
+   [
+    1.549109332,
+    "project",
+    "<project>",
+    "USD"
+   ]
+  ]
+ },
+ "agent.name": {
+  "status": 200,
+  "rows": [
+   [
+    6.675e-05,
+    "agent.name",
+    "customer-eval-order-4a82bc4c114d",
+    "USD"
+   ],
+   [
+    0.0333222,
+    "agent.name",
+    "contoso-air-rebooking",
+    "USD"
+   ],
+   [
+    2.660923222,
+    "agent.name",
+    null,
+    "USD"
+   ]
+  ]
+ },
+ "agent.version": {
+  "status": 200,
+  "rows": [
+   [
+    2.694312172,
+    "agent.version",
+    null,
+    "USD"
+   ]
+  ]
+ }
+}

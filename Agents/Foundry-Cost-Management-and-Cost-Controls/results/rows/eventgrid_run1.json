@@ -1,0 +1,50 @@
+{
+ "topic_metrics_utc_per_minute": {
+  "PublishSuccessCount": [
+   [
+    "15:48",
+    6
+   ]
+  ],
+  "PublishFailCount": [],
+  "MatchedEventCount": [
+   [
+    "15:47",
+    3
+   ],
+   [
+    "15:48",
+    6
+   ]
+  ],
+  "UnmatchedEventCount": [],
+  "DeliverySuccessCount": [],
+  "DeliveryAttemptFailCount": [
+   [
+    "15:47",
+    2
+   ],
+   [
+    "15:48",
+    8
+   ]
+  ],
+  "DroppedEventCount": [],
+  "DeadLetteredCount": []
+ },
+ "metrics_window_utc": "2026-11-28T15:09:31Z/2026-11-28T15:49:31Z",
+ "delivery_failure_dimensions": [
+  "Unauthorized",
+  "User"
+ ],
+ "run1_queue_read_events": 0,
+ "fix": {
+  "identity_utc": "2026-11-28T15:50:38+00:00",
+  "role_utc": "2026-11-28T15:50:43+00:00",
+  "subscription_with_identity_utc": "2026-11-28T15:51:54+00:00",
+  "role": "Azure Service Bus Data Sender",
+  "delivery": "deliveryWithResourceIdentity (SystemAssigned)"
+ },
+ "namespace_disableLocalAuth": true,
+ "source": "Azure Monitor metrics of the topic (PT1M), fail metric split by error; deps.log of the fix"
+}

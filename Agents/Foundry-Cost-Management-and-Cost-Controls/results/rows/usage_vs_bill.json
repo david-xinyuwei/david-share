@@ -1,0 +1,177 @@
+[
+ {
+  "day": "2026-11-24",
+  "deployment": "gpt-4.1-mini",
+  "model": {
+   "name": "gpt-4.1-mini",
+   "version": "2025-04-14"
+  },
+  "sku": "GlobalStandard",
+  "region": "swedencentral",
+  "metrics": {
+   "ModelRequests": 536,
+   "InputTokens": 497599,
+   "OutputTokens": 43139
+  },
+  "bill_meters": [
+   {
+    "meter": "gpt 4.1 mini Inp glbl Tokens",
+    "kind": "input",
+    "bill_usd": 0.0901372,
+    "bill_quantity": 225.343,
+    "tokens": 225343,
+    "price": {
+     "meter": "gpt 4.1 mini Inp glbl Tokens",
+     "retail_usd": 0.0004,
+     "unit": "1K",
+     "usd_per_token": 4.0000000000000003e-07,
+     "sku": "gpt 4.1 mini Inp glbl"
+    }
+   },
+   {
+    "meter": "gpt 4.1 mini Outp glbl Tokens",
+    "kind": "output",
+    "bill_usd": 0.0690224,
+    "bill_quantity": 43.139,
+    "tokens": 43139,
+    "price": {
+     "meter": "gpt 4.1 mini Outp glbl Tokens",
+     "retail_usd": 0.0016,
+     "unit": "1K",
+     "usd_per_token": 1.6000000000000001e-06,
+     "sku": "gpt 4.1 mini Outp glbl"
+    }
+   },
+   {
+    "meter": "gpt 4.1 mini cached Inp glbl Tokens",
+    "kind": "cached input",
+    "bill_usd": 0.0272256,
+    "bill_quantity": 272.256,
+    "tokens": 272256,
+    "price": {
+     "meter": "gpt 4.1 mini cached Inp glbl Tokens",
+     "retail_usd": 0.0001,
+     "unit": "1K",
+     "usd_per_token": 1.0000000000000001e-07,
+     "sku": "gpt 4.1 mini cached Inp glbl"
+    }
+   }
+  ],
+  "bill_usd": 0.1863852,
+  "thr979_estimate_usd": 0.268062,
+  "estimate_over_bill_pct": 43.8,
+  "time": "2026-11-29T04:57:44+00:00"
+ },
+ {
+  "day": "2026-11-24",
+  "deployment": "gpt-5.5",
+  "model": {
+   "name": "gpt-5.5",
+   "version": "2026-04-24"
+  },
+  "sku": "GlobalStandard",
+  "region": "swedencentral",
+  "metrics": {
+   "ModelRequests": 24,
+   "InputTokens": 48471,
+   "OutputTokens": 6761
+  },
+  "bill_meters": [
+   {
+    "meter": "5.5 ShortCo cd inp Gl 1M Tokens",
+    "kind": "cached input",
+    "bill_usd": 0.008064,
+    "bill_quantity": 0.016128,
+    "tokens": 16128,
+    "price": {
+     "meter": "5.5 ShortCo cd inp Gl 1M Tokens",
+     "retail_usd": 0.5,
+     "unit": "1M",
+     "usd_per_token": 5e-07,
+     "sku": "5.5 ShortCo cd inp Gl"
+    }
+   },
+   {
+    "meter": "5.5 ShortCo inp Gl 1M Tokens",
+    "kind": "input",
+    "bill_usd": 0.161715,
+    "bill_quantity": 0.032343,
+    "tokens": 32343,
+    "price": {
+     "meter": "5.5 ShortCo inp Gl 1M Tokens",
+     "retail_usd": 5.0,
+     "unit": "1M",
+     "usd_per_token": 5e-06,
+     "sku": "5.5 ShortCo inp Gl"
+    }
+   },
+   {
+    "meter": "5.5 ShortCo opt Gl 1M Tokens",
+    "kind": "output",
+    "bill_usd": 0.20283,
+    "bill_quantity": 0.006761,
+    "tokens": 6761,
+    "price": {
+     "meter": "5.5 ShortCo opt Gl 1M Tokens",
+     "retail_usd": 30.0,
+     "unit": "1M",
+     "usd_per_token": 3e-05,
+     "sku": "5.5 ShortCo opt Gl"
+    }
+   }
+  ],
+  "bill_usd": 0.372609,
+  "thr979_estimate_usd": 0.445185,
+  "estimate_over_bill_pct": 19.5,
+  "time": "2026-11-29T04:59:01+00:00"
+ },
+ {
+  "day": "2026-11-28",
+  "deployment": "finops-cc-test",
+  "model": {
+   "name": "gpt-4.1-mini",
+   "version": "2025-04-14"
+  },
+  "sku": "GlobalStandard",
+  "region": "swedencentral",
+  "metrics": {
+   "ModelRequests": 55,
+   "InputTokens": 1900,
+   "OutputTokens": 38362
+  },
+  "bill_meters": [
+   {
+    "meter": "gpt 4.1 mini Inp glbl Tokens",
+    "kind": "input",
+    "bill_usd": 0.00076,
+    "bill_quantity": 1.9,
+    "tokens": 1900,
+    "price": {
+     "meter": "gpt 4.1 mini Inp glbl Tokens",
+     "retail_usd": 0.0004,
+     "unit": "1K",
+     "usd_per_token": 4.0000000000000003e-07,
+     "sku": "gpt 4.1 mini Inp glbl"
+    }
+   },
+   {
+    "meter": "gpt 4.1 mini Outp glbl Tokens",
+    "kind": "output",
+    "bill_usd": 0.0613792,
+    "bill_quantity": 38.362,
+    "tokens": 38362,
+    "price": {
+     "meter": "gpt 4.1 mini Outp glbl Tokens",
+     "retail_usd": 0.0016,
+     "unit": "1K",
+     "usd_per_token": 1.6000000000000001e-06,
+     "sku": "gpt 4.1 mini Outp glbl"
+    }
+   }
+  ],
+  "bill_usd": 0.0621392,
+  "thr979_estimate_usd": 0.0621392,
+  "estimate_over_bill_pct": 0.0,
+  "time": "2026-11-29T04:56:55+00:00"
+ }
+]

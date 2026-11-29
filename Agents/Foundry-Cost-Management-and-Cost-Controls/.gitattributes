@@ -1,0 +1,4 @@
+* text=auto eol=lf
+*.json !filter !diff !merge text eol=lf
+*.jsonl !filter !diff !merge text eol=lf
+*.png binary
