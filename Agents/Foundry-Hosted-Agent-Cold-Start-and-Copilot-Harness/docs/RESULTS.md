@@ -17,7 +17,7 @@ This page holds what the [README](../README.md) leaves out: where and how the te
 | Copilot harness agent | `deal-desk-harness`: prompt agent with the Microsoft Copilot harness, `gpt-5.5`, instructions adapted from BRK240's `src/deal-desk/instructions.md`, skills `pricing-policy` and `counterproposal`, the OpenAPI tool `deal_economics` pointing at `deal-economics-on`, harness tools shell and file read/write on, web and subagents off |
 | Requests recorded | 463: 315 to hosted agents, 34 harness turns, 106 reads of stored latency values, 8 session status reads; plus 3 runs in the Foundry portal Playground, and the connection probe's 24 GETs of the agent list and 5 bare sockets ([The client's connection](#the-clients-connection)) |
 
-Sweden Central was chosen because both hosted agents and the Copilot harness preview were available there in this subscription. Each script sent its requests one at a time. Twice, a harness step ran while a hosted cold-start run was going on; [Runs that overlapped](#runs-that-overlapped) lists both and the results they touch.
+Sweden Central was chosen because both hosted agents and the Copilot harness preview were available there in this subscription. Each script sent its requests one at a time, but runs were interleaved; [Runs that overlapped](#runs-that-overlapped) lists the two times that requests of two runs were in flight together, and the runs that went into another run's idle wait.
 
 ## Method
 
@@ -65,14 +65,12 @@ The first check of `procs` used `ps`, which the sandbox does not have; its answe
 
 ## Runs that overlapped
 
-Each script sent its requests one at a time, but twice a harness step ran while a hosted cold-start run was going on:
+Each script sent its requests one at a time, but runs were interleaved: a run was often started while another run waited for its sessions to go idle. Twice, requests of two runs were in flight at the same time:
 
 | Time (UTC) | Harness step | Hosted run going on at the same time | Results that contain the overlapped requests |
 |---|---|---|---|
-| 14:02:30 to 14:03:58 | setup: two skills, the project connection, the role assignment and the agent (management calls, not in `results/rows/`) | probe agent cold start: rounds 9 to 18 of 20, and the first request of round 8 without a snapshot | result 1, probe agent |
+| 14:02:30 to 14:03:58 | setup: two skills, the project connection, the role assignment and the agent (management calls, not in `results/rows/`) | probe agent cold start (20 rounds): rounds 8 to 18 without a snapshot, 9 to 18 with one | result 1, probe agent |
 | 14:04:31 to 14:05:00 | `coldwarm`: 5 new conversations, 2 turns each | Deal Economics cold start: round 1 of both versions, and the first request of round 2 with a snapshot | result 1, Deal Economics; result 5, first turns and follow-up turns |
-
-The three portal Playground runs (15:10 to 15:15) went between the harness `persist` and `procs` turns; their request times were not recorded.
 
 What the published values show:
 
@@ -80,7 +78,20 @@ What the published values show:
 - **Deal Economics with a snapshot.** Rounds 1 and 2 measured 0.74 s and 0.76 s, inside the range of the other six (0.44 s to 1.44 s). The eight values form two groups, and the median of 1.08 s is the mean of the fourth (0.84 s) and the fifth (1.32 s), so single sessions move it: without rounds 1 and 2 it would be the mean of 1.32 s and 1.34 s.
 - **Harness follow-up turns.** All five `coldwarm` second turns overlapped (median 0.62 s); the three follow-up turns of the scenario conversation, which did not, took 0.60 s, 0.63 s and 0.64 s.
 - **Harness first turns.** The five `coldwarm` first turns overlapped (median 2.49 s); the median of all twelve first turns is 2.69 s.
-- **Probe agent.** The setup calls are not in the rows, so the data cannot show whether they slowed these sessions; the sessions are counted like all others.
+- **Probe agent.** The setup window holds 11 of the 19 sessions without a snapshot and 10 of the 20 with one. Without a snapshot the seven slowest sessions (2.52 s to 2.93 s) are all among them; with a snapshot the two that set the P90 (1.48 s and 1.49 s) are, and the slowest (2.36 s) is not. Both P90 values of the probe agent, including the 1.48 s compared with Microsoft's 1.3 s, therefore rest on sessions measured during the setup. The setup calls are not in the rows, so whether they slowed these sessions cannot be shown; the sessions are counted like all others.
+
+The other interleaved runs sent their requests while another run waited for idle, to other agents or other conversations; the waiting sessions themselves received no request:
+
+| Idle wait (UTC) | Waiting run | Requests sent during the wait |
+|---|---|---|
+| 14:09:42 to 14:14:45 | hosted resume after idle (result 4) | harness `scenario`: 4 turns, one of which called `deal-economics-on` |
+| 14:11:02 to 14:31:08 | harness scenario conversation, before `resume1` (result 5) | the end of the hosted resume run; the service's split runs |
+| 14:26:53 to 14:31:53 | hosted resume with latency headers (result 2) | harness `resume1`: 1 turn |
+| 14:31:17 to 14:56:24 | harness scenario conversation, before `resume2` (result 5) | the end of the service's split runs; the stored values read back |
+| 15:00:17 to 15:10:17 | harness `persist` (result 5) | the portal run on `ha-echo-on` |
+| 15:12:38 to 15:19:38 | harness `procs` (result 5) | the portal run on `deal-desk-harness`, in a new conversation |
+
+The portal run on `ha-echo-off` (15:11) went between the `persist` and `procs` runs; the times of the portal runs are those of their screenshots. Whether this activity elsewhere in the project changed the resume times cannot be told from these rows.
 
 ## Cold start of every session
 
@@ -192,7 +203,7 @@ What this shows:
 
 ## What the test does not cover
 
-- **Load and concurrency.** Each script sent one request at a time; the two overlaps are listed in [Runs that overlapped](#runs-that-overlapped). Cold start under many simultaneous new sessions was not measured.
+- **Load and concurrency.** Each script sent one request at a time; the overlaps between runs are listed in [Runs that overlapped](#runs-that-overlapped). Cold start under many simultaneous new sessions was not measured.
 - **Other regions, sizes and images.** Only Sweden Central, 1 vCPU and 2 GiB, and two small Python agents. An agent with a larger startup (big models in memory, many packages) may gain more or less.
 - **Microsoft's benchmark method.** BRK240 states its P90 but not how it was measured; ours is a client-side difference over 20 sessions (probe agent) and 8 sessions (Deal Economics) with a snapshot.
 - **Idle timeouts other than 120 s**, and sessions idle longer than about 6 minutes for hosted agents. The harness was checked after up to 25 minutes idle.
