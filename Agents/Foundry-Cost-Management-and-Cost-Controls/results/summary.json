@@ -519,6 +519,10 @@
    "2026-11-28T16:59:09+00:00"
   ],
   "run1_minutes_raised_to_enqueued": 71.3,
+  "run1_minutes_raised_to_enqueued_per_event": [
+   71.3,
+   71.6
+  ],
   "run1_minutes_fix_to_enqueued": 66.2
  },
  "portal": {

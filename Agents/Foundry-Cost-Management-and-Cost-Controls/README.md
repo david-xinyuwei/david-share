@@ -138,7 +138,7 @@ Run 2 as our script printed it: after the block it read the queue and found ten 
 
 | Run | Alert threshold | Alert events | Admitted requests at or past the threshold | First alert at | From raised to in the queue |
 |---|---|---|---|---|---|
-| 1 | $0.04 | 9 | 9 | 80.3 % | 71.3 minutes (delivery failed first, see below) |
+| 1 | $0.04 | 9 | 9 | 80.3 % | 71.3 to 71.6 minutes (delivery failed first, see below) |
 | 2 | $0.048 | 10 | 10 | 84.2 % | at most 0.8 s |
 | 3 | $0.048 | 10 | 10 | 81.9 % | at most 0.1 s |
 | 3b | $0.056 | 9 | 9 | 86.8 % | at most 0.1 s |
@@ -159,7 +159,7 @@ One event of run 2 as Event Grid delivered it (the `source`, `id` and `tracepare
 What to look at:
 
 - **One event per request, not one per threshold.** Every admitted request whose usage reached the threshold sent its own event, as Learn says; a notification flow has to keep only the first event per threshold and period. The event does not name the cost control.
-- **Run 1's alerts failed, then arrived 71 minutes later.** After run 1 the queue was empty. The topic's metrics showed 9 matched events and 10 failed delivery attempts with the error `Unauthorized`: a subscription policy had turned off local (key) authentication on the Service Bus namespace, and the event subscription delivered with keys. At 15:51:54 UTC we switched it to deliver with the topic's system-assigned managed identity, which holds the role Azure Service Bus Data Sender on the namespace. Run 2's events arrived within a second. Run 1's 9 events were in the queue at 16:58:05 to 16:59:09 UTC, 66.2 minutes after the fix and 71.3 minutes after they were raised: Event Grid had kept retrying them.
+- **Run 1's alerts failed, then arrived 71 minutes later.** After run 1 the queue was empty. The topic's metrics showed 9 matched events and 10 failed delivery attempts with the error `Unauthorized`: a subscription policy had turned off local (key) authentication on the Service Bus namespace, and the event subscription delivered with keys. At 15:51:54 UTC we switched it to deliver with the topic's system-assigned managed identity, which holds the role Azure Service Bus Data Sender on the namespace. Run 2's events arrived within a second. Run 1's 9 events were in the queue at 16:58:05 to 16:59:09 UTC, the first 66.2 minutes after the fix, each 71.3 to 71.6 minutes after it was raised: Event Grid had kept retrying them.
 - **[`scripts/setup_alert_path.py`](scripts/setup_alert_path.py) builds the identity delivery from the start.** Run in a new resource group on 29 November, it created the topic, the queue and the role assignments; the new namespace again came up with local authentication off, and its test event was in the queue 10 s after it was published.
 
 ### Result 5: budget changes took effect in under a minute, and the budget restarts at 00:00 UTC

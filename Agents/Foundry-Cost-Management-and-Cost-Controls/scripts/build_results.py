@@ -263,6 +263,7 @@ def main():
         late = [x for x in alerts if x["run"] == "run1"]
         fix_at, metrics = eg["fix"]["subscription_with_identity_utc"], eg["topic_metrics_utc_per_minute"]
         first_enq, first_raised = min(x["enqueued_utc"] for x in late), min(x["event_time"] for x in late)
+        waits = [(t(x["enqueued_utc"]) - t(x["event_time"])).total_seconds() / 60 for x in late]
         summary["alert_delivery"] = {
             "run1_matched_events": sum(v for _, v in metrics["MatchedEventCount"]),
             "run1_failed_delivery_attempts": sum(v for _, v in metrics["DeliveryAttemptFailCount"]),
@@ -272,6 +273,7 @@ def main():
             "run1_raised_utc": [first_raised[:19] + "Z", max(x["event_time"] for x in late)[:19] + "Z"],
             "run1_enqueued_utc": [first_enq, max(x["enqueued_utc"] for x in late)],
             "run1_minutes_raised_to_enqueued": round((t(first_enq) - t(first_raised)).total_seconds() / 60, 1),
+            "run1_minutes_raised_to_enqueued_per_event": [round(min(waits), 1), round(max(waits), 1)],
             "run1_minutes_fix_to_enqueued": round((t(first_enq) - t(fix_at)).total_seconds() / 60, 1)}
     portal = opt(rows, "portal_observations.json")
     if portal:

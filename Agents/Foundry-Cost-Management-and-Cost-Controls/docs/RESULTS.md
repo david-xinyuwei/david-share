@@ -79,7 +79,7 @@ The last three admitted requests before each block, and the block:
 
 ## Alert events
 
-All 38 events that Event Grid delivered to the queue, in the order they were raised. Run 1's events reached the queue 71.3 minutes late (next section); the others within a second.
+All 38 events that Event Grid delivered to the queue, in the order they were raised. Run 1's events reached the queue 71.3 to 71.6 minutes late (next section); the others within a second.
 
 <!-- table:alerts -->
 | Run | Raised (UTC) | In the queue (UTC) | Usage counted | Budget | Left | This request |
@@ -133,7 +133,7 @@ All 38 events that Event Grid delivered to the queue, in the order they were rai
 | after run 1 | 0 events in the queue | the run's read of the queue |
 | 15:50:38 to 15:51:54 | the topic got a system-assigned identity, the identity got Azure Service Bus Data Sender on the namespace, the event subscription was switched to `deliveryWithResourceIdentity` | same file, `fix` |
 | 16:09:09 to 16:10:18 | run 2's 10 events arrived within a second each | the events' `enqueued_utc` |
-| 16:58:05 to 16:59:09 | run 1's 9 events arrived, 66.2 minutes after the fix | the events' `enqueued_utc`, read on 29 November |
+| 16:58:05 to 16:59:09 | run 1's 9 events arrived, the first 66.2 minutes after the fix | the events' `enqueued_utc`, read on 29 November |
 
 The namespace's `disableLocalAuth` was `true`, set by a policy of the subscription; the event subscription had delivered with the namespace's keys. A Service Bus namespace created on 29 November by `setup_alert_path.py` in a new resource group also came up with `disableLocalAuth` `true`, and its test event arrived in the queue 10 s after it was published.
 
