@@ -142,7 +142,7 @@ P90 和 P99 用最近秩法计算。文档写明的限制是：每个区域每�
 <a id="cost"></a>
 ## 费用
 
-整次运行按目录价估算约 $1.7；写本文时 Cost Management 里还看不到这次运行。[价格页面](https://azure.microsoft.com/zh-cn/pricing/details/container-apps/)写明 "Azure Container Apps Express and Sandboxes follow the same pay-per-second pricing as Consumption Plan"（与消耗计划一样按秒计费）：每 vCPU 秒 $0.000024，每 GiB 秒 $0.000003。因此一个 XS 沙箱每秒 $0.0000075。突发的 1,000 个沙箱每个运行约 210 秒（创建 30 秒、为门户保留 180 秒、删除 29 秒），约 $1.58；其他测试的 M 规格沙箱和编排沙箱只运行了几分钟，只增加几美分。快照存储将按 Premium Blob ZRS 价格收费，GA 公告里标注为 "coming soon"（即将推出）。已停止的沙箱和空的 group 不产生计算费用。
+整次运行按目录价估算约 $1.7；写本文时 Cost Management 里还看不到这次运行。[价格页面](https://azure.microsoft.com/zh-cn/pricing/details/container-apps/)写明 "Azure Container Apps Express and Sandboxes follow the same pay-per-second pricing as Consumption Plan"（与消耗计划一样按秒计费）：每 vCPU 秒 $0.000024，每 GiB 秒 $0.000003。因此一个 XS 沙箱每秒 $0.0000075。突发的 1,000 个沙箱每个运行约 210 秒（创建 30 秒、为门户保留 180 秒、删除 29 秒），约 $1.58；其他测试的 M 规格沙箱和编排沙箱只运行了几分钟，只增加几美分。README 的步骤不为门户保留这 1,000 个沙箱：按同样的估算，每个只运行约 59 秒，突发约 $0.44，全部步骤约 $0.6。快照存储将按 Premium Blob ZRS 价格收费，GA 公告里标注为 "coming soon"（即将推出）。已停止的沙箱和空的 group 不产生计算费用。
 
 <a id="other-observations"></a>
 ## 其他观察

@@ -47,7 +47,7 @@ sandbox group 是什么：[官方文档](https://sandboxes.azure.com/docs/sandbo
 
 1. [创建调用返回时新沙箱已在 Running，用时 0.82 秒](#r1)。第一条命令在发起后 0.92 秒完成；10 次中有 7 次创建调用在 1 秒内返回。从北京：0.88 秒、1.23 秒、10 次中 8 次。
 2. [内存模式停止会保留进程，恢复用时 0.39 秒](#r2)。两个客户端各 10 次恢复后都是同一个 boot ID、同一个正在运行的进程，且全部在 1 秒内。磁盘模式恢复用时 0.76 秒，但 guest 会重新开机：文件还在，进程没了。
-3. [从一个内存快照复制 25 个沙箱，每个创建调用 0.52 秒](#r3)，每个复制体里都跑着源沙箱的进程。从北京的第一次复制每个用了 3.58 秒，只出现一次；区域内没有出现。
+3. [从一个内存快照复制 25 个沙箱，每个创建调用 0.52 秒](#r3)，每个复制体里都跑着源沙箱的进程。11 月 28 日从北京的第一次复制每个用了 3.58 秒，区域内那次没有出现这个延迟；11 月 29 日重新走一遍步骤时，新快照后的第一次复制在两个客户端上都比第二次慢得多。
 4. [一个 group 里的 1,000 个沙箱在第一个请求发出后 29.68 秒全部 Running](#r4)，0 失败、0 次 HTTP 429。每个创建调用 0.76 秒；总用时由本测试选择的发请求速度决定：每秒 35 个，低于每分钟 3,000 个的限制。
 5. [HTTP 请求发给已停止的沙箱，0.81 秒后得到响应](#r5)（从北京），10 次都是 HTTP 200，响应来自停止前的同一个服务器进程。
 
@@ -121,7 +121,7 @@ sb.exec("u=$(cut -d' ' -f1 /proc/uptime); b=$(cat /proc/sys/kernel/random/boot_i
 
 <img src="images/official_BRK448_counter_demo.png" width="900" alt="BRK448 演示 00:24:30 的画面：一个名为 The Matrix 的网页上有 25 个格子，每个格子显示一个沙箱当前的计数。演示中演讲者停止这些沙箱再启动。">
 
-微软自己的演示：BRK448 的 00:24:30，25 个沙箱各跑一个计数器；停止再启动后，"they will automatically pick up where you left it off"（它们会自动从停下的地方接着跑）。本次测试照这个思路做，用了一个只把数值保存在内存里的计数器。
+微软自己的演示：Ignite 2026 会话 BRK448（[会话页面](https://ignite.microsoft.com/en-US/sessions/BRK448)，录像 00:24:30）里，25 个沙箱各跑一个计数器；停止再启动后，"they will automatically pick up where you left it off"（它们会自动从停下的地方接着跑）。本次测试照这个思路做，用了一个只把数值保存在内存里的计数器。
 
 **问题。** 停止后再恢复，沙箱里正在跑的进程还在吗？恢复要多久？
 
@@ -166,7 +166,7 @@ await ac.create_sandbox(snapshot_id=snap_id, disk=None, auto_suspend_seconds=120
 | boot ID 与源沙箱相同 | 10/10 | 10/10 | 25/25 | 25/25 |
 | 复制体里源沙箱的计数进程在运行 | 10/10 | 10/10 | 25/25 | 25/25 |
 
-**说明什么。** 每个复制体都是运行中的源沙箱的一份拷贝：boot ID 相同，计数进程活着，并从它在源沙箱里的值接着往上数。快照前源计数器读数为 39（北京这轮）和 36（东亚这轮）；复制体第一次读到的是 39 到 63，而不是从 1 重新开始。25 个复制体的创建调用中位数 0.52 秒，从第一个请求起 2.09 秒全部执行完一条命令。从笔记本的第一次复制在快照步骤后 0.98 秒开始，每个复制体用了 3.43 到 3.76 秒；6.4 秒后从同一个快照复制的 25 个只用了 0.54 秒。区域内那次复制在自己的快照后 0.23 秒就开始了，更早，却只用了 0.62 秒，所以"紧跟在快照之后"本身并不会造成这个延迟。文档写着 "A restore needs a short warm-up"（恢复需要一段短暂的预热）；这个延迟只出现了一次，本次测试判断不了它的来源。11 月 29 日按操作步骤重走时，新快照之后的第一次复制又比第二次慢得多，而且这次两个客户端都是如此，所以做完新快照后的第一次恢复要预留时间；重走的记录不在本仓库里。
+**说明什么。** 每个复制体都是运行中的源沙箱的一份拷贝：boot ID 相同，计数进程活着，并从它在源沙箱里的值接着往上数。快照前源计数器读数为 39（北京这轮）和 36（东亚这轮）；复制体第一次读到的是 39 到 63，而不是从 1 重新开始。25 个复制体的创建调用中位数 0.52 秒，从第一个请求起 2.09 秒全部执行完一条命令。从笔记本的第一次复制在快照步骤后 0.98 秒开始，每个复制体用了 3.43 到 3.76 秒；6.4 秒后从同一个快照复制的 25 个只用了 0.54 秒。区域内那次复制在自己的快照后 0.23 秒就开始了，更早，却只用了 0.62 秒，所以"紧跟在快照之后"本身并不会造成这个延迟。文档写着 "A restore needs a short warm-up"（恢复需要一段短暂的预热）；11 月 28 日这个延迟只出现了一次，本次测试判断不了它的来源。11 月 29 日按操作步骤重走时，新快照之后的第一次复制又比第二次慢得多，而且这次两个客户端都是如此，所以做完新快照后的第一次恢复要预留时间；重走的记录不在本仓库里。
 
 **记录。** [`results/raw/fork_laptop.jsonl`](results/raw/fork_laptop.jsonl) 和 [`fork_inregion.jsonl`](results/raw/fork_inregion.jsonl)，`fork10_result` 和 `fork25_result` 两行里每个复制体一条；详见 [`docs/RESULTS_CN.md`](docs/RESULTS_CN.md#r3)。
 
@@ -229,7 +229,7 @@ sb = c.create_sandbox(disk="ubuntu", cpu="1000m", memory="2048Mi", auto_suspend_
 
 - **沙箱内部的负载：** CPU、磁盘和网络吞吐，更大的规格，自定义磁盘镜像和数据卷。
 - **其他调用方式和位置：** 门户和 `aca` CLI 作为调用方、其他区域、加入 VNet 的 group、私有终结点、出口策略。
-- **时间：** 只测了一个晚上；没有持续几小时的负载。每种规模的突发只跑了一次。11 月 29 日按操作步骤重走了一遍，只验证步骤走得通，不算第二次测量；除了结果 3 里提到的观察，它的数字不发布。
+- **时间：** 只测了一个晚上；没有持续几小时的负载。每种规模的突发只跑了一次。11 月 29 日按操作步骤重走了一遍，只验证步骤走得通，不算第二次测量；除了结果 3 里提到的观察和操作步骤里的用时，它的数字不发布。
 - **费用：** $1.7 是按目录价的估算；写本文时 Cost Management 里还看不到这次运行。
 - **一个没有深入调查的现象：** 从快照复制出的沙箱报告的自动挂起时间是 300 秒，而请求的是 120 秒（[`docs/RESULTS_CN.md`](docs/RESULTS_CN.md#other-observations)）。
 
@@ -251,13 +251,15 @@ sb = c.create_sandbox(disk="ubuntu", cpu="1000m", memory="2048Mi", auto_suspend_
 | [`results/summary.json`](results/summary.json)、[`results/tables_zh.md`](results/tables_zh.md) | 本页的全部数字 |
 | [`results/official_facts.json`](results/official_facts.json) | 本页引用的微软说法、限制和价格，附链接 |
 | [`tests/test_offline.py`](tests/test_offline.py) | 离线测试：解析、统计，记录和页面是否一致；新运行单独生成报告，两次运行的记录会被拒绝 |
+| [`requirements.txt`](requirements.txt) | 固定版本的 Python 包：测量用的 SDK、Azure Identity 和 aiohttp，作图用的 matplotlib 和 NumPy |
+| [`NOTICE.md`](NOTICE.md) | 数据、四张微软图片、门户截图和引文的来源，以及按什么条件展示 |
 
 <a id="claims"></a>
 ## Ignite 2026 官方说法与实测对照
 
 <img src="images/official_BRK448_ga_slide.png" width="900" alt="Ignite 2026 BRK448 会话的微软幻灯片，标题 Azure Container Apps Sandboxes, Generally Available。三栏：Secure microVMs, hardware-isolated, networking, identity；Short-lived and long running agentic workloads with context preserved；Run ultrafast bursty executions with no idle compute cost。">
 
-微软发布的内容：Ignite 2026 会话 BRK448《Run secure agent loops in production with isolated sandboxes at scale》录像 00:03:42 处的画面（[录像](https://medius.microsoft.com/Embed/video-nc/d8734a1a-bcf5-4871-ab79-ddfed898b641)），整页原样展示。本次测试要核实的两条说法都在这页上：工作负载 "with context preserved"（保留上下文，对应结果 2 和 3），以及 "ultrafast bursty executions with no idle compute cost"（极快的突发执行、空闲不收计算费，对应结果 1、4 和 5）。下表把每条书面说法和本次实测并排放在一起。
+微软发布的内容：Ignite 2026 会话 BRK448《Run secure agent loops in production with isolated sandboxes at scale》公开幻灯片的第 8 页，即录像 00:03:42 处的画面，整页原样展示（[会话页面](https://ignite.microsoft.com/en-US/sessions/BRK448)，可下载录像和幻灯片；[录像](https://medius.microsoft.com/Embed/video-nc/d8734a1a-bcf5-4871-ab79-ddfed898b641)）。本次测试要核实的两条说法都在这页上：工作负载 "with context preserved"（保留上下文，对应结果 2 和 3），以及 "ultrafast bursty executions with no idle compute cost"（极快的突发执行、空闲不收计算费，对应结果 1、4 和 5）。下表把每条书面说法和本次实测并排放在一起。
 
 | 官方说法（出处） | 本次实测 | 本次是否成立 |
 |---|---|---|
@@ -276,20 +278,20 @@ sb = c.create_sandbox(disk="ubuntu", cpu="1000m", memory="2048Mi", auto_suspend_
 
 在自己的订阅里测量。每一步写明在哪里运行、应该看到什么。
 
-**执行边界：** 2026 年 11 月 29 日，用 run tag `replay1129` 把这些步骤重新走了一遍：在北京的一台 Windows 11 笔记本上运行，用的是 11 月 28 日建好的资源组和 sandbox group。按原文执行、结束时与“预期”一致的有：步骤 1 的安装，步骤 2 的 `az account set` 和配额查询，步骤 3 全部，步骤 4 的 `inregion.py` 命令，步骤 5，以及步骤 6 的两次清理。有三处不同：`pip install -r requirements.txt` 停在公司的包镜像上，因为镜像里没有 `azure-containerapps-sandbox` 1.0.0b1，于是按[如果某一步停住](#stuck)里的办法从本地文件夹安装；突发加了 `--extra "--sizes 10 100"`，只跑到 100 个沙箱；代码用的是本目录的副本，步骤 1 的 `git clone` 和 `sparse-checkout` 另外从 GitHub 执行过。没有重跑的有：`az login`（沿用已有登录）、`az group create`、步骤 2 和 4 里的 `aca sandboxgroup` 命令（group 和角色已经存在），以及 `az group delete`（资源组保留）。这次重走只验证步骤走得通，数字不发布。
+**执行边界：** 2026 年 11 月 29 日，用 run tag `replay1129` 把这些步骤重新走了一遍：在北京的一台 Windows 11 笔记本上运行，用的是 11 月 28 日建好的资源组和 sandbox group。按原文执行、结束时与“预期”一致的有：步骤 1 的 `python -m venv`、`Activate.ps1` 和两条检查命令，步骤 2 的 `az account set` 和配额查询，步骤 3 全部，步骤 4 的 `inregion.py` 命令，步骤 5，以及步骤 6 的两次清理。有三处不同：`pip install -r requirements.txt` 停在公司的包镜像上，因为镜像里没有 `azure-containerapps-sandbox` 1.0.0b1，而这台笔记本上的 `pip` 又连不上 PyPI，于是按[如果某一步停住](#stuck)里的办法从本地文件夹安装；突发加了 `--extra "--sizes 10 100"`，只跑到 100 个沙箱；代码用的是本目录的副本，步骤 1 的 `git clone` 和 `sparse-checkout` 另外从 GitHub 执行过。没有重跑的有：Azure CLI 和 `aca` CLI 的安装（两者事先已装好）、`az login`（沿用已有登录）、`az group create`、步骤 2 和 4 里的 `aca sandboxgroup` 命令（group 和角色已经存在），以及 `az group delete`（资源组保留）。这次重走验证了步骤走得通，下表的用时也来自它；它的测量数字不发布。
 
-| 顺序 | 在哪里 | 做什么 | 命令或脚本 |
-|---|---|---|---|
-| 1 | 你的电脑 | 获取代码，安装 Python 3.13 或更高版本、SDK 和 `aca` CLI | `git sparse-checkout`、`pip install -r requirements.txt` |
-| 2 | 你的电脑 | 登录，创建资源组和 sandbox group | `az login`、`az group create`、`aca sandboxgroup create` |
-| 3 | 你的电脑 | 从电脑测量：新建、停止与恢复、快照复制、唤醒 | `python scripts/aca_sbx_perf.py boot` 等 |
-| 4 | 你的电脑和区域内 | 可选：从区域内测量，包括突发 | `aca sandboxgroup identity assign`、`aca sandboxgroup role create`、`python scripts/inregion.py` |
-| 5 | 你的电脑 | 为自己这次运行单独生成表格和图 | `python scripts/build_results.py import`，然后 `build --records ... --out ...` |
-| 6 | 你的电脑 | 删除测试创建的资源 | `python scripts/aca_sbx_perf.py cleanup`、`az group delete` |
+| 顺序 | 在哪里 | 做什么 | 命令或脚本 | 大约用时 |
+|---|---|---|---|---|
+| 1 | 你的电脑 | 获取代码，安装 Python 3.13 或更高版本、SDK 和 `aca` CLI | `git sparse-checkout`、`pip install -r requirements.txt` | 约 1 分钟，另加 pip 下载 |
+| 2 | 你的电脑 | 登录，创建资源组和 sandbox group | `az login`、`az group create`、`aca sandboxgroup create` | 登录后不到半分钟 |
+| 3 | 你的电脑 | 从电脑测量：新建、停止与恢复、快照复制、唤醒 | `python scripts/aca_sbx_perf.py boot` 等 | 6 到 7 分钟 |
+| 4 | 你的电脑和区域内 | 可选：从区域内测量，包括突发 | `aca sandboxgroup identity assign`、`aca sandboxgroup role create`、`python scripts/inregion.py` | 约 9 分钟 |
+| 5 | 你的电脑 | 为自己这次运行单独生成表格和图 | `python scripts/build_results.py import`，然后 `build --records ... --out ...` | 不到半分钟 |
+| 6 | 你的电脑 | 删除测试创建的资源 | `python scripts/aca_sbx_perf.py cleanup`、`az group delete` | 约 3 分钟，另加删除资源组 |
 
-命令按 Windows 上的 PowerShell 7 写（本次就是在这里运行的）；bash 里用 `S=...` 设变量、用 `$S` 引用。
+用时取自 11 月 29 日的重走；步骤 2 和 1,000 个的突发取自 11 月 28 日的运行，突发不含当时为门户保留的 180 秒。登录、从 PyPI 下载包和 `az group delete` 没有计时。命令按 Windows 上的 PowerShell 7 写，也只在这里运行过；bash 和其他系统里，变量、数组、循环、虚拟环境和路径都要换成各自的写法。
 
-**前提条件。** Git 2.25 或更高版本（用于 `sparse-checkout`）、Python 3.13 或更高版本、[Azure CLI](https://learn.microsoft.com/zh-cn/cli/azure/install-azure-cli)，以及按 [CLI 快速入门](https://sandboxes.azure.com/docs/sandboxes/quickstart/setup-cli)安装的 `aca` CLI；本次用的是 `aca` 1.0.0-preview.5。还需要一个 Azure 订阅，并且你有权在其中创建资源组和 sandbox group、在其上分配角色：所有者（Owner），或者参与者（Contributor）加上用户访问管理员（User Access Administrator）或基于角色的访问控制管理员（Role Based Access Control Administrator）。`aca sandboxgroup create` 会把新 group 上的 `Container Apps SandboxGroup Data Owner` 授予当前登录的用户，步骤 4 的 `role create` 把它授予编排沙箱的托管标识；两者都是角色分配。每个区域每个订阅默认 300 个沙箱核心的配额够跑全部步骤；1,000 个 XS 沙箱的突发用其中 250 个。你的电脑要能通过 HTTPS 访问数据面 `management.<region>.azuredevcompute.io`，唤醒测试还要访问 `<sandbox-id>--8080.<region>.adcproxy.io`。按目录价，全部步骤约 $1.7，其中 $1.58 是 1,000 个的突发（[费用](docs/RESULTS_CN.md#cost)）。
+**前提条件。** Git 2.25 或更高版本（用于 `sparse-checkout`）、Python 3.13 或更高版本、[Azure CLI](https://learn.microsoft.com/zh-cn/cli/azure/install-azure-cli)，以及按 [CLI 快速入门](https://sandboxes.azure.com/docs/sandboxes/quickstart/setup-cli)安装的 `aca` CLI。用 `git --version`、`python --version`、`az version` 和 `aca --version` 检查；两次运行用的都是 `aca` 1.0.0-preview.5，11 月 29 日重走时用的是 Git 2.56.1、Python 3.13.15 和 Azure CLI 2.93.0。还需要一个 Azure 订阅，并且你有权在其中创建资源组和 sandbox group、在其上分配角色：所有者（Owner），或者参与者（Contributor）加上用户访问管理员（User Access Administrator）或基于角色的访问控制管理员（Role Based Access Control Administrator）。`aca sandboxgroup create` 会把新 group 上的 `Container Apps SandboxGroup Data Owner` 授予当前登录的用户，步骤 4 的 `role create` 把它授予编排沙箱的托管标识；两者都是角色分配。每个区域每个订阅默认 300 个沙箱核心的配额够跑全部步骤；1,000 个 XS 沙箱的突发用其中 250 个。你的电脑要能通过 HTTPS 访问数据面 `management.<region>.azuredevcompute.io`，唤醒测试还要访问 `<sandbox-id>--8080.<region>.adcproxy.io`。按目录价，本次运行约 $1.7，其中 $1.58 是 1,000 个的突发，这 1,000 个沙箱为了门户截图多保留了 180 秒。下面的步骤不做这一保留；按同样的估算，突发约 $0.44，全部步骤约 $0.6（[费用](docs/RESULTS_CN.md#cost)）。
 
 ### 1. 获取代码并安装
 
@@ -327,7 +329,7 @@ python scripts/aca_sbx_perf.py fork --ks 10 25 --poll-list 0.5 @A
 python scripts/aca_sbx_perf.py wake -n 10 --gap 3 @A
 ```
 
-每项测试每一步打印一行，最后输出 `summary -> runs\perf1\raw\<test>_laptop_summary.json`。四项合计约 6 分钟，并会删除自己创建的所有沙箱和快照。`wake` 测试运行期间会把沙箱的 8080 端口不带认证地公开；那里的服务器只返回计数器、进程号、boot ID 和运行时长。
+每项测试每一步打印一行，最后输出 `summary -> runs\perf1\raw\<test>_laptop_summary.json`。四项合计 6 到 7 分钟，并会删除自己创建的所有沙箱和快照。`wake` 测试运行期间会把沙箱的 8080 端口不带认证地公开；那里的服务器只返回计数器、进程号、boot ID 和运行时长。
 
 ### 4. 可选：从区域内测量
 
@@ -336,7 +338,8 @@ python scripts/aca_sbx_perf.py wake -n 10 --gap 3 @A
 ```powershell
 aca sandboxgroup create --name "$GROUP-orch" --location $R -s $S -g $G
 aca sandboxgroup identity assign --group "$GROUP-orch" --system-assigned -s $S -g $G --region $R
-aca sandboxgroup role create --group $GROUP --role "Container Apps SandboxGroup Data Owner" --principal-id <上一步打印的-principal-id> -s $S -g $G --region $R
+$P = "<上一条命令打印的 Principal ID>"
+aca sandboxgroup role create --group $GROUP --role "Container Apps SandboxGroup Data Owner" --principal-id $P -s $S -g $G --region $R
 $B = @("--subscription", $S, "--resource-group", $G, "--group", $GROUP, "--orch-group", "$GROUP-orch", "--region", $R, "--run-tag", "perf1")
 python scripts/inregion.py start @B
 foreach ($ph in "boot", "suspend", "fork", "burst") {
@@ -346,7 +349,7 @@ foreach ($ph in "boot", "suspend", "fork", "burst") {
 python scripts/inregion.py pull --dest runs\perf1\raw_inregion @B
 ```
 
-预期：`start` 打印编排沙箱的 ID、`pip install ... exit=0` 和 `IDENTITY_ENDPOINT`；每次 `watch` 以 `PHASE_DONE <phase> exit=0` 结束；`pull` 列出每个文件及其 SHA-256。突发会创建 10 个、100 个、1,000 个 XS 沙箱，再全部删除。
+预期：`identity assign` 打印 `Principal ID: <id>`，把它填进 `$P`；`role create` 打印 `Assigned role: Container Apps SandboxGroup Data Owner`；`start` 打印编排沙箱的 ID、`pip install ... exit=0` 和 `IDENTITY_ENDPOINT`；每次 `watch` 以 `PHASE_DONE <phase> exit=0` 结束；`pull` 列出每个文件及其 SHA-256。突发会创建 10 个、100 个、1,000 个 XS 沙箱，再全部删除。
 
 ### 5. 为这次运行生成表格和图
 

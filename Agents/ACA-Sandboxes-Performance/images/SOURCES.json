@@ -28,8 +28,10 @@
  {
   "file": "images/official_BRK448_ga_slide.png",
   "kind": "official session recording, one frame, whole",
-  "source": "Microsoft Ignite 2026 BRK448 'Run secure agent loops in production with isolated sandboxes at scale', recording at 00:03:42",
+  "source": "Microsoft Ignite 2026 BRK448 'Run secure agent loops in production with isolated sandboxes at scale', slide 8 of the public deck, as shown in the recording at 00:03:42",
   "url": "https://medius.microsoft.com/Embed/video-nc/d8734a1a-bcf5-4871-ab79-ddfed898b641",
+  "session_page": "https://ignite.microsoft.com/en-US/sessions/BRK448",
+  "deck_slide": 8,
   "how": "ffmpeg, one frame of the public HIGHMP4 recording, 2026-11-28",
   "size": [
    1920,
@@ -43,6 +45,7 @@
   "kind": "official session recording, one frame, whole",
   "source": "Microsoft Ignite 2026 BRK448, demo 2 at 00:24:30: 25 sandboxes counting, stopped and started again",
   "url": "https://medius.microsoft.com/Embed/video-nc/d8734a1a-bcf5-4871-ab79-ddfed898b641",
+  "session_page": "https://ignite.microsoft.com/en-US/sessions/BRK448",
   "how": "ffmpeg, one frame of the public HIGHMP4 recording, 2026-11-28",
   "size": [
    1920,

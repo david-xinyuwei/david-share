@@ -43,7 +43,11 @@
   "daily_sandboxes_million": 2,
   "daily_sandboxes_at": "00:16:16",
   "counter_demo_sandboxes": 25,
-  "counter_demo_at": "00:22:52-00:25:11"
+  "counter_demo_at": "00:22:52-00:25:11",
+  "session_page": "https://ignite.microsoft.com/en-US/sessions/BRK448",
+  "slides": "public deck BRK448.pptx from the Download Slides link of the session page, 43 slides, read on 2026-11-29",
+  "ga_slide_number": 8,
+  "ga_slide_in_recording_at": "00:03:42"
  },
  "limits": {
   "url": "https://sandboxes.azure.com/docs/sandboxes/limits",
@@ -71,6 +75,13 @@
   "burst_1000_usd": 1.58,
   "whole_run_usd_about": 1.7,
   "xs_usd_per_sandbox_second": 0.0000075,
-  "burst_sandbox_lifetime_s_about": 210
+  "burst_sandbox_lifetime_s_about": 210,
+  "held_for_portal_s": 180
+ },
+ "cost_estimate_of_the_steps": {
+  "method": "same list price as cost_estimate_of_this_run; the README's steps do not keep the 1,000 burst sandboxes for the portal, so each lives about 59 s (created over 30 s, deleted over 29 s); the other tests and the orchestrator add about 0.12 USD, as in this run",
+  "burst_1000_usd_about": 0.44,
+  "burst_sandbox_lifetime_s_about": 59,
+  "all_steps_usd_about": 0.6
  }
 }
