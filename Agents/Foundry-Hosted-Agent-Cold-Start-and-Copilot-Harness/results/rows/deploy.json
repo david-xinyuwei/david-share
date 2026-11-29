@@ -1,0 +1,67 @@
+{
+  "ha-echo-off": {
+    "version": "1",
+    "snapshot": false,
+    "cpu": "1",
+    "memory": "2Gi",
+    "idle_timeout_s": 120,
+    "create_call_utc": "2026-11-28T13:56:50.327+00:00",
+    "active_seen_utc": "2026-11-28T13:58:46.258+00:00",
+    "ready_s": 115.9,
+    "final_status": "active",
+    "code_sha256": "49a4629921cb8e913d401147fec013712ece1bfcb949cc3f40bfe1e1b61ec86c",
+    "code_files": 2
+  },
+  "ha-echo-on": {
+    "version": "1",
+    "snapshot": true,
+    "cpu": "1",
+    "memory": "2Gi",
+    "idle_timeout_s": 120,
+    "create_call_utc": "2026-11-28T13:57:25.377+00:00",
+    "active_seen_utc": "2026-11-28T13:58:46.589+00:00",
+    "ready_s": 81.2,
+    "final_status": "active",
+    "code_sha256": "49a4629921cb8e913d401147fec013712ece1bfcb949cc3f40bfe1e1b61ec86c",
+    "code_files": 2
+  },
+  "ha-echo-badhook": {
+    "version": "1",
+    "snapshot": true,
+    "cpu": "1",
+    "memory": "2Gi",
+    "idle_timeout_s": 120,
+    "create_call_utc": "2026-11-28T13:57:31.125+00:00",
+    "active_seen_utc": "2026-11-28T13:58:53.275+00:00",
+    "ready_s": 82.2,
+    "final_status": "active",
+    "code_sha256": "49a4629921cb8e913d401147fec013712ece1bfcb949cc3f40bfe1e1b61ec86c",
+    "code_files": 2
+  },
+  "deal-economics-off": {
+    "version": "1",
+    "snapshot": false,
+    "cpu": "1",
+    "memory": "2Gi",
+    "idle_timeout_s": 120,
+    "create_call_utc": "2026-11-28T13:57:35.779+00:00",
+    "active_seen_utc": "2026-11-28T13:59:10.019+00:00",
+    "ready_s": 94.2,
+    "final_status": "active",
+    "code_sha256": "2bf1228f375d46032a09838087d2ad7c8677f2a189ff5e1355a9fcbbf6b6c82c",
+    "code_files": 14
+  },
+  "deal-economics-on": {
+    "version": "1",
+    "snapshot": true,
+    "cpu": "1",
+    "memory": "2Gi",
+    "idle_timeout_s": 120,
+    "create_call_utc": "2026-11-28T13:57:40.942+00:00",
+    "active_seen_utc": "2026-11-28T13:59:26.430+00:00",
+    "ready_s": 105.5,
+    "final_status": "active",
+    "code_sha256": "2bf1228f375d46032a09838087d2ad7c8677f2a189ff5e1355a9fcbbf6b6c82c",
+    "code_files": 14
+  }
+}

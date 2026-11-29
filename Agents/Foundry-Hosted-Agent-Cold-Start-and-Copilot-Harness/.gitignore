@@ -1,0 +1,7 @@
+__pycache__/
+*.pyc
+# written by scripts/get_brk240.ps1 from Microsoft's repository
+.brk240/
+agents/deal_economics/
+# your own runs
+out/

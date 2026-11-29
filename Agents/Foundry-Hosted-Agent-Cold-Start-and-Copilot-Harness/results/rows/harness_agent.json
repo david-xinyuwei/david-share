@@ -1,0 +1,60 @@
+{
+  "agent": "deal-desk-harness",
+  "version": "1",
+  "kind": "prompt",
+  "model": "gpt-5.5",
+  "harness": {
+    "type": "microsoft_copilot_preview"
+  },
+  "skills": [
+    {
+      "name": "counterproposal",
+      "version": "1"
+    },
+    {
+      "name": "pricing-policy",
+      "version": "1"
+    }
+  ],
+  "tools": [
+    {
+      "type": "openapi",
+      "name": "deal_economics",
+      "auth": "project_connection",
+      "operations": [
+        "askDealEconomics",
+        "getDealEconomicsResult"
+      ]
+    },
+    {
+      "type": "microsoft_copilot_toolset_preview",
+      "default_config": {
+        "enabled": false
+      },
+      "configs": [
+        {
+          "name": "shell",
+          "enabled": true
+        },
+        {
+          "name": "filesystem_read",
+          "enabled": true
+        },
+        {
+          "name": "filesystem_write",
+          "enabled": true
+        },
+        {
+          "name": "web",
+          "enabled": false
+        },
+        {
+          "name": "subagents",
+          "enabled": false
+        }
+      ]
+    }
+  ],
+  "create_to_active_s": 28.91,
+  "final_status": "active"
+}

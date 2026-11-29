@@ -1,0 +1,14 @@
+[
+  {"agent": "ha-echo-off", "src": "agents/echo_state", "entry": "main.py", "snapshot": false, "cpu": "1", "memory": "2Gi", "idle_timeout_s": 120,
+   "env": {"PYTHONNOUSERSITE": "1"}, "description": "Probe agent, memory snapshot off"},
+  {"agent": "ha-echo-on", "src": "agents/echo_state", "entry": "main.py", "snapshot": true, "cpu": "1", "memory": "2Gi", "idle_timeout_s": 120,
+   "env": {"PYTHONNOUSERSITE": "1"}, "description": "Probe agent, memory snapshot on"},
+  {"agent": "ha-echo-badhook", "src": "agents/echo_state", "entry": "main.py", "snapshot": true, "cpu": "1", "memory": "2Gi", "idle_timeout_s": 120,
+   "env": {"PYTHONNOUSERSITE": "1", "FAIL_AFTER_RESTORE": "1"}, "description": "Probe agent whose after-restore hook fails"},
+  {"agent": "deal-economics-off", "src": "agents/deal_economics", "entry": "agent.py", "snapshot": false, "cpu": "1", "memory": "2Gi", "idle_timeout_s": 120,
+   "env": {"PYTHONNOUSERSITE": "1", "AZURE_AI_MODEL_DEPLOYMENT_NAME": "${MODEL_DEPLOYMENT}", "FOUNDRY_PROJECT_ENDPOINT": "${FOUNDRY_PROJECT_ENDPOINT}"},
+   "description": "BRK240 Deal Economics (commit 6e62b97), memory snapshot off"},
+  {"agent": "deal-economics-on", "src": "agents/deal_economics", "entry": "agent.py", "snapshot": true, "cpu": "1", "memory": "2Gi", "idle_timeout_s": 120,
+   "env": {"PYTHONNOUSERSITE": "1", "AZURE_AI_MODEL_DEPLOYMENT_NAME": "${MODEL_DEPLOYMENT}", "FOUNDRY_PROJECT_ENDPOINT": "${FOUNDRY_PROJECT_ENDPOINT}"},
+   "description": "BRK240 Deal Economics (commit 6e62b97), memory snapshot on"}
+]

@@ -25,6 +25,7 @@ Each folder is a self-contained project with its own README. Many recent project
 
 | Last updated | Project | Area |
 |---|---|---|
+| 2026-11-29 | [Foundry Hosted Agents and the Copilot Harness: Cold Start, Memory Snapshots and Resume, Measured](./Agents/Foundry-Hosted-Agent-Cold-Start-and-Copilot-Harness/) | AI Agents |
 | 2026-11-29 | [Azure Container Apps Sandboxes: Boot, Resume, Fork, Burst and Wake, Measured from the Caller's Side](./Agents/ACA-Sandboxes-Performance/) | AI Agents |
 | 2026-11-28 | [Work IQ MCP: What retrieve, fetch and fetch_blob Return, and Where Each One Stops](./Agents/Work-IQ-MCP-Raw-Data-Limits/) | AI Agents |
 | 2026-11-23 | [Qwen3.8-27B LoRA on Microsoft Foundry: Train the Adapter with Managed Training or Programmed Training, Serve It on Managed Compute](./Agents/Foundry-Model-Training-and-Inference/) | AI Agents |

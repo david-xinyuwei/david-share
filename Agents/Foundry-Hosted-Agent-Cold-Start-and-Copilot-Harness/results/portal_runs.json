@@ -1,0 +1,55 @@
+[
+  {
+    "agent": "ha-echo-on",
+    "sent": "ping",
+    "capture_utc": "2026-11-28T15:10:02+00:00",
+    "reply": {
+      "startup_nonce": "243b91cfdb0ed559",
+      "restores": 1,
+      "home": "/root",
+      "proc_uptime_s": 3,
+      "file_token": null,
+      "memory_token": null
+    }
+  },
+  {
+    "agent": "ha-echo-off",
+    "sent": "ping",
+    "capture_utc": "2026-11-28T15:11:07+00:00",
+    "reply": {
+      "startup_nonce": "d9121cccf26900d1",
+      "restores": 0,
+      "home": "/home/session",
+      "proc_uptime_s": 2.62,
+      "file_token": null,
+      "memory_token": null
+    }
+  },
+  {
+    "agent": "deal-desk-harness",
+    "capture_utc": "2026-11-28T15:14:19+00:00",
+    "sent": "Model Northwind's ask (DEAL-NW-001) with the Deal Economics agent: give the ask's gross margin against the floor, the required approver and the recommended counter.",
+    "shown_under_answer": {
+      "model": "gpt-5.5",
+      "duration_s": 25,
+      "tokens": 95565,
+      "steps": [
+        "skill",
+        "function",
+        "message",
+        "openapi_call",
+        "openapi_call_output",
+        "view"
+      ]
+    },
+    "answer_figures": {
+      "ask_gm_pct": 26.4,
+      "below_floor_pts": 5.6,
+      "floor_pct": 32.0,
+      "counter_gm_pct": 33.1,
+      "value_retained_pct": 85.1,
+      "ask_approver": "Morgan, CFO",
+      "counter_approver": "Dana, VP Finance"
+    }
+  }
+]

@@ -1,0 +1,178 @@
+{
+ "screenshots": [
+  {
+   "file": "ui_agents_list.png",
+   "what": "Build > Agents: the five hosted agents and the Copilot harness agent of the test, all Running; the Harness column of deal-desk-harness says Microsoft Copilot",
+   "captured_utc": "2026-11-28T15:05:11+00:00",
+   "original_sha256": "e588325dfa8bd271ee58dfcd9fae3f64c1ba7bc9cf9f9b68fef8be788ab452a0",
+   "crop_box_px": [
+    440,
+    120,
+    2460,
+    968
+   ],
+   "covered": "nothing (the project header is cut off)",
+   "boxes": 0,
+   "sha256": "8be93992f7d1b9db74413be3b2953e2aa8009dc2a5641c729dc89161d9d21ea8",
+   "size_px": [
+    2020,
+    848
+   ]
+  },
+  {
+   "file": "ui_hosted_snapshot_on_playground.png",
+   "what": "Playground of ha-echo-on (snapshot on): a new session opened from the portal answers with startup_nonce 243b91cfdb0ed559, the value every API session of this version reported, restores 1 and home /root",
+   "captured_utc": "2026-11-28T15:10:02+00:00",
+   "original_sha256": "a2a15fcce581eb811ee919b15a14c8539b1b55517bb076571b99d0cffeaad7f2",
+   "crop_box_px": [
+    430,
+    100,
+    2486,
+    1446
+   ],
+   "covered": "the session ID",
+   "boxes": 1,
+   "sha256": "3d87de03444c3a2ad18072ba25d545b160db758e846aa94fd5bf2b6585daf312",
+   "size_px": [
+    2056,
+    1346
+   ]
+  },
+  {
+   "file": "ui_hosted_snapshot_off_playground.png",
+   "what": "Playground of ha-echo-off (snapshot off): a new value of startup_nonce, restores 0, home /home/session, process uptime 2.62 s",
+   "captured_utc": "2026-11-28T15:11:07+00:00",
+   "original_sha256": "3534d2acc8f987edcc25e512b6fa0ee8f93280c293edd618041f70257abf0828",
+   "crop_box_px": [
+    430,
+    100,
+    2486,
+    1446
+   ],
+   "covered": "the session ID",
+   "boxes": 1,
+   "sha256": "22f82425a4145c32caca6e215bf3131f92272eeeb821272bbcaa2f28a4967e1d",
+   "size_px": [
+    2056,
+    1346
+   ]
+  },
+  {
+   "file": "ui_harness_tools_skills.png",
+   "what": "deal-desk-harness: the OpenAPI tool deal_economics, the built-in Harness tools and the skills counterproposal and pricing-policy",
+   "captured_utc": "2026-11-28T15:12:56+00:00",
+   "original_sha256": "99961bbdf9e6f0a7d3759c5555afd21c000c0f91c13de781b65595fd6bf3d703",
+   "crop_box_px": [
+    430,
+    100,
+    2486,
+    940
+   ],
+   "covered": "nothing",
+   "boxes": 0,
+   "sha256": "6993ad57747ab344fdd3aa5cfb77b0300336bc80e13ae79a19408714fb08df6a",
+   "size_px": [
+    2056,
+    840
+   ]
+  },
+  {
+   "file": "ui_harness_playground_reply.png",
+   "what": "Playground of deal-desk-harness: the Northwind question answered with 26.4% GM, CFO approval and a 33.1% GM counter; the run took 25 s and 95,565 tokens; its steps include skill, openapi_call and view",
+   "captured_utc": "2026-11-28T15:14:19+00:00",
+   "original_sha256": "f0545f65266338c9e5ce7a5a1928d7daf9c7d8bb4c9a70bfc3eb21103550a11c",
+   "crop_box_px": [
+    430,
+    100,
+    2486,
+    1180
+   ],
+   "covered": "nothing",
+   "boxes": 0,
+   "sha256": "6e284e97eefafabddf545a97eba21a3e802a343ee0ba7bfdada4ac47aceb25bc",
+   "size_px": [
+    2056,
+    1080
+   ]
+  },
+  {
+   "file": "ui_harness_trace.png",
+   "what": "The portal's record of that run: Completed, 25 s, the tool steps in order (skill, function, message, skill, function, openapi_call, openapi_call_output, view ...) and the input and output",
+   "captured_utc": "2026-11-28T15:14:41+00:00",
+   "original_sha256": "0b009d61a1d28c6bd83edb82db1289274617c6ccf3aaefbca04455989b2f95bd",
+   "crop_box_px": [
+    50,
+    38,
+    2436,
+    1408
+   ],
+   "covered": "the conversation ID and the response ID",
+   "boxes": 4,
+   "sha256": "e7df9caa1d1d5c45fb5ac594710f21c06a9907d84e3d3f3f6ce29fc49e2184b9",
+   "size_px": [
+    2386,
+    1370
+   ]
+  }
+ ],
+ "official": [
+  {
+   "file": "official_BRK243_slide8.png",
+   "what": "Slide 8 of Ignite 2026 BRK243, 'Prompt agents or hosted agents', exported whole and unchanged (1920 px) from the deck that the session page offers for download",
+   "session_page": "https://ignite.microsoft.com/en-US/sessions/BRK243",
+   "deck_url": "https://medius.microsoft.com/video/asset/PPT/8ed62341-3a6a-4d9d-af8d-ffecad34b07f",
+   "deck_sha256": "52f7eabe281c4eea294b4855fd4f5beef4d51180d1127be4432df4775c7201aa",
+   "sha256": "1e10f002946199c380828b656180d603a9f09f58d82004d6e22d6a44bab273c7"
+  },
+  {
+   "file": "official_BRK240_recording_23m44s.png",
+   "what": "Frame at 23:44 of the public recording of Ignite 2026 BRK240, unchanged: the slide 'Hosted agents announcements' while the speaker says the P90 cold start with memory snapshots is 1.3 seconds",
+   "session_page": "https://ignite.microsoft.com/en-US/sessions/BRK240",
+   "recording_url": "https://medius.microsoft.com/Embed/video-nc/350e7c06-2901-4dbc-9559-2dd70e8999c1",
+   "captions_url": "https://medius.microsoft.com/video/asset/Caption/350e7c06-2901-4dbc-9559-2dd70e8999c1",
+   "sha256": "05e1f06d1380a7106118723c4533a8ceb782400f951180e5673fbea9ff89e710"
+  }
+ ],
+ "figures": [
+  {
+   "file": "cold-start-en.png",
+   "what": "original chart or diagram of this repository; numbers from results/summary.json; icons: Microsoft Azure architecture icons V25",
+   "sha256": "b518e32ae470f1d66c6b4cb2b72762412e583b1e0bcba8cc08e5518b2be7630d"
+  },
+  {
+   "file": "harness-idle-en.png",
+   "what": "original chart or diagram of this repository; numbers from results/summary.json; icons: Microsoft Azure architecture icons V25",
+   "sha256": "2b2b3be11b010b0f64d48e2c714481130fa077f327d272f9fb47a9d4aaaab12e"
+  },
+  {
+   "file": "latency-breakdown-en.png",
+   "what": "original chart or diagram of this repository; numbers from results/summary.json; icons: Microsoft Azure architecture icons V25",
+   "sha256": "297ca86a26d11eef6dcb2d3658bda2dfe69a72fe6a2407582f1508a18afe5efe"
+  },
+  {
+   "file": "test-topology-en.png",
+   "what": "original chart or diagram of this repository; numbers from results/summary.json; icons: Microsoft Azure architecture icons V25",
+   "sha256": "93c2268a9eb461d2ec943b3aedfac9780f3af535afb22399ebe68de58d98eb35"
+  },
+  {
+   "file": "cold-start-zh.png",
+   "what": "original chart or diagram of this repository; numbers from results/summary.json; icons: Microsoft Azure architecture icons V25",
+   "sha256": "fffeea725776b0d170b206dcd60524ae36149dacd2f96ce7ff4f9b27bd9d3f09"
+  },
+  {
+   "file": "harness-idle-zh.png",
+   "what": "original chart or diagram of this repository; numbers from results/summary.json; icons: Microsoft Azure architecture icons V25",
+   "sha256": "9aca43e76384d76244891126597bee60ec40903008c353489886c168e8428a74"
+  },
+  {
+   "file": "latency-breakdown-zh.png",
+   "what": "original chart or diagram of this repository; numbers from results/summary.json; icons: Microsoft Azure architecture icons V25",
+   "sha256": "afd9a5c7ab3bcbb35b6468350a427830bb4226075e940cbf14fa242b92bebd1f"
+  },
+  {
+   "file": "test-topology-zh.png",
+   "what": "original chart or diagram of this repository; numbers from results/summary.json; icons: Microsoft Azure architecture icons V25",
+   "sha256": "dc3cd22b7fd4112959290777492afe3ea3f9b438e25bf1154bc199cfb2a298ab"
+  }
+ ]
+}

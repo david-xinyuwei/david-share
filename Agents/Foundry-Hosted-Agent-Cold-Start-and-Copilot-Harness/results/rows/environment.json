@@ -1,0 +1,16 @@
+{
+  "run": {
+    "date_utc": "2026-11-28",
+    "region": "swedencentral",
+    "client": "Windows 11 PC in China, over the public internet",
+    "client_os": "Windows 11",
+    "python": "3.13.15",
+    "sdk": "2.11.0",
+    "azure_identity": "1.27.0",
+    "hosted_cpu": "1",
+    "hosted_memory": "2Gi",
+    "idle_timeout_s": 120,
+    "hosted_runtime": "python_3_13, remote_build, responses protocol 2.0.0",
+    "agentserver_packages": "azure-ai-agentserver-core 2.3.0, azure-ai-agentserver-responses 2.4.0"
+  }
+}
