@@ -79,9 +79,9 @@
   "held_for_portal_s": 180
  },
  "cost_estimate_of_the_steps": {
-  "method": "same list price as cost_estimate_of_this_run; the README's steps do not keep the 1,000 burst sandboxes for the portal, so each lives about 59 s (created over 30 s, deleted over 29 s); the other tests and the orchestrator add about 0.12 USD, as in this run",
-  "burst_1000_usd_about": 0.44,
-  "burst_sandbox_lifetime_s_about": 59,
-  "all_steps_usd_about": 0.6
+  "method": "same list price as cost_estimate_of_this_run, whose 210 s per sandbox is an average: half of the 30 s creation window, 180 s held for the portal and half of the 29 s deletion window; the README's steps do not hold the sandboxes, so one lives about 30 s on average; the other tests and the orchestrator add about 0.12 USD, the rest of this run's 1.7 USD estimate",
+  "burst_1000_usd_about": 0.23,
+  "burst_sandbox_lifetime_s_about": 30,
+  "all_steps_usd_about": 0.35
  }
 }
