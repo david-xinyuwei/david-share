@@ -25,6 +25,7 @@ Each folder is a self-contained project with its own README. Many recent project
 
 | Last updated | Project | Area |
 |---|---|---|
+| 2026-11-30 | [Foundry Copilot Harness Calls a LangGraph Agent over A2A: Deploy, Connect, Check](./Agents/Foundry-Copilot-Harness-LangGraph-A2A/) | AI Agents |
 | 2026-11-29 | [Microsoft Foundry Cost Management: the Cost Page, the Bill and Cost Controls (Preview), Measured](./Agents/Foundry-Cost-Management-and-Cost-Controls/) | AI Agents |
 | 2026-11-29 | [Foundry Hosted Agents and the Copilot Harness: Cold Start, Memory Snapshots and Resume, Measured](./Agents/Foundry-Hosted-Agent-Cold-Start-and-Copilot-Harness/) | AI Agents |
 | 2026-11-29 | [Azure Container Apps Sandboxes: Boot, Resume, Fork, Burst and Wake, Measured from the Caller's Side](./Agents/ACA-Sandboxes-Performance/) | AI Agents |

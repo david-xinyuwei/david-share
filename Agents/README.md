@@ -15,6 +15,7 @@ Projects on building, hosting and operating AI agents, and on the models, APIs a
 
 | Project | What it covers |
 |---|---|
+| [Foundry-Copilot-Harness-LangGraph-A2A](Foundry-Copilot-Harness-LangGraph-A2A/) | A Microsoft Foundry prompt agent on the Copilot harness calls an existing LangGraph agent over A2A 1.0: Bicep and one script per step deploy the harness agent, the RemoteA2A connection and the LangGraph agent on Azure Container Apps, check one real turn end to end and remove everything; includes the portal trace of a turn and offline tests |
 | [Foundry-Hosted-Agent-Cold-Start-and-Copilot-Harness](Foundry-Hosted-Agent-Cold-Start-and-Copilot-Harness/) | Microsoft Foundry hosted agents and the Copilot harness measured in Sweden Central: cold start with and without memory snapshots, where the start time goes, what a session keeps after idle, and a harness agent calling a hosted agent; includes the measurement scripts, the records and offline tests |
 | [ACA-Sandboxes-Performance](ACA-Sandboxes-Performance/) | Azure Container Apps Sandboxes measured from the caller's side in East Asia: new sandbox, Memory and Disk stop and resume, fork from a memory snapshot, a burst of 1,000 in one group and wake on HTTP; includes the measurement scripts, the records and offline tests |
 | [Foundry-Agent-Lifecycle-Build-Deploy-Operate](Foundry-Agent-Lifecycle-Build-Deploy-Operate/) | The agent lifecycle announced at Build 2026: build locally with any framework, deploy as a hosted agent, operate with tracing and evaluation |

@@ -1,0 +1,101 @@
+{
+ "official": [
+  {
+   "file": "official_techcommunity_a2a_architecture2.png",
+   "owner": "Microsoft (Microsoft Foundry Blog, Tech Community)",
+   "title": "A2A Endpoints and A2A Tool in Microsoft Foundry agents",
+   "figure": "Architecture 2: Foundry agent calls another agent using the A2A Tool",
+   "post": "https://techcommunity.microsoft.com/blog/azure-ai-foundry-blog/a2a-endpoints-and-a2a-tool-in-microsoft-foundry-agents/4557115",
+   "image_url": "https://techcommunity.microsoft.com/t5/s/gxcuf89792/images/bS00NTU3MTE1LVM2ZVhFWA?revision=14",
+   "downloaded": "2026-11-30",
+   "changed": "nothing",
+   "sha256": "105e1fe67c075df1e95d1dc3211788c6cae76306fe259be07df2ee356f77b5b0",
+   "size_px": [
+    1656,
+    764
+   ]
+  }
+ ],
+ "screenshots": [
+  {
+   "file": "ui_harness_agent_tools.png",
+   "what": "Build > Agents > fx-harness, version 1: the Tools area; the harness's built-in tools and the A2A tool fxdesk-a2a (Agent2agent (A2A)) are boxed in red",
+   "captured": "2026-11-30T15:23:24+08:00",
+   "page": "Microsoft Foundry portal (ai.azure.com)",
+   "original_sha256": "10b75091dd95c7e9ad8195b75026c3099d46fddbda481ec26b5774bc26411ed0",
+   "crop_box_px": [
+    543,
+    149,
+    1792,
+    1230
+   ],
+   "red_boxes": 2,
+   "covered": "nothing",
+   "sha256": "63416b44e638409496542dabc63494435ff526ef5c39ec9eefaa9e2db6f66d91",
+   "size_px": [
+    1249,
+    1081
+   ]
+  },
+  {
+   "file": "ui_playground_answer.png",
+   "what": "Playground of fx-harness: the answer to the MDF question with the CSV rows and the rate date; the footer chips (gpt-5.5, 14s, 48240t, managed_tools, apply_patch, shell_call) are boxed in red",
+   "captured": "2026-11-30T15:47:41+08:00",
+   "page": "Microsoft Foundry portal (ai.azure.com)",
+   "original_sha256": "1c035e26bd9491ae733a6e6e385a7bb8532b11dc4643f10b1cdd7a0b2a8e93ea",
+   "crop_box_px": [
+    1841,
+    532,
+    3742,
+    1428
+   ],
+   "red_boxes": 1,
+   "covered": "nothing",
+   "sha256": "5a61cedadf8b4dcb04514a5bffd3542a8af472ab9eed8f099652c678b5e920de",
+   "size_px": [
+    1901,
+    896
+   ]
+  },
+  {
+   "file": "ui_trace_spans.png",
+   "what": "Traces of the same turn, Trajectories view: the A2A span execute_tool managed_tools-fxdesk-a2a___SendMessage (2.47 s) is boxed in red between the first gpt-5.5 call and apply_patch",
+   "captured": "2026-11-30T15:50:51+08:00",
+   "page": "Microsoft Foundry portal (ai.azure.com)",
+   "original_sha256": "d2c08e12f175233f8a8b825194f578bdec1c8ab4e2764e13065923a6a5f81bff",
+   "crop_box_px": [
+    307,
+    248,
+    2435,
+    1515
+   ],
+   "red_boxes": 1,
+   "covered": "nothing",
+   "sha256": "4870d410cffdf144fab4028ca765e95d88db887a109deb64b5bbba283e85c4ed",
+   "size_px": [
+    2128,
+    1267
+   ]
+  },
+  {
+   "file": "ui_trace_a2a_input.png",
+   "what": "The A2A span opened: its name and duration, and the Input the harness sent to FX Desk (its own rates-only question, in Chinese), boxed in red",
+   "captured": "2026-11-30T15:50:51+08:00",
+   "page": "Microsoft Foundry portal (ai.azure.com)",
+   "original_sha256": "d2c08e12f175233f8a8b825194f578bdec1c8ab4e2764e13065923a6a5f81bff",
+   "crop_box_px": [
+    2440,
+    339,
+    3529,
+    1250
+   ],
+   "red_boxes": 2,
+   "covered": "nothing",
+   "sha256": "0e721713ca67e9e9eb5f1423467706a03982f383f0b0ba170420507c80eae31d",
+   "size_px": [
+    1089,
+    911
+   ]
+  }
+ ]
+}

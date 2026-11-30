@@ -1,0 +1,175 @@
+{
+  "about": "Values quoted under Results in README.md and README_CN.md, and where each comes from.",
+  "portal_turn": {
+    "source": "Microsoft Foundry portal: Playground of fx-harness and the Traces dialog of the same turn (images/ui_*.png)",
+    "question_zh": "我们给 Northwind 的市场发展基金（MDF）是 1,200,000 欧元。请通过 FX Desk 查最新的欧洲央行参考汇率，把这笔钱换算成美元和人民币；然后在工作区写一个 mdf_fx.csv，列为 currency,rate,amount,rate_date，再用 shell 打印这个文件的内容；最后告诉我汇率日期和来源。",
+    "amount_eur": 1200000,
+    "rows": [
+      {
+        "currency": "USD",
+        "rate": 1.0957,
+        "amount": 1314840.0,
+        "rate_date": "2026-11-27"
+      },
+      {
+        "currency": "CNY",
+        "rate": 7.2912,
+        "amount": 8749440.0,
+        "rate_date": "2026-11-27"
+      }
+    ],
+    "footer_duration_s": 14,
+    "footer_tokens": 48240,
+    "trace": {
+      "spans": 16,
+      "model_calls": 4,
+      "tool_calls": 4,
+      "root_s": 17.84,
+      "tokens_k": 48.2,
+      "steps": [
+        {
+          "name": "session.provisioning",
+          "duration_ms": 140
+        },
+        {
+          "name": "chat gpt-5.5",
+          "duration_s": 5.46
+        },
+        {
+          "name": "execute_tool managed_tools-fxdesk-a2a___SendMessage",
+          "duration_s": 2.47
+        },
+        {
+          "name": "chat gpt-5.5",
+          "duration_s": 3.17
+        },
+        {
+          "name": "apply_patch",
+          "duration_ms": 13
+        },
+        {
+          "name": "chat gpt-5.5",
+          "duration_s": 1.93
+        },
+        {
+          "name": "bash",
+          "duration_ms": 50
+        },
+        {
+          "name": "chat gpt-5.5",
+          "duration_s": 2.62
+        },
+        {
+          "name": "task_complete",
+          "duration_ms": 7
+        }
+      ],
+      "model_calls_total_s": 13.18,
+      "a2a_span_s": 2.47,
+      "a2a_outside_langgraph_ms": 256,
+      "output_context_id": "a32fb044-…",
+      "output_context_id_equals_langgraph_log": true
+    },
+    "langgraph_log": {
+      "a2a_version": "1.0",
+      "user_agent": "",
+      "context_id": "a32fb044-…",
+      "query": "请使用最新的欧洲央行每日参考汇率，将 EUR 1,200,000 换算成 USD 和 CNY。请返回每个币种的汇率、换算金额、汇率日期和来源。",
+      "tool_calls": [
+        {
+          "name": "get_reference_rates",
+          "args": {
+            "base": "EUR",
+            "quotes": [
+              "USD",
+              "CNY"
+            ]
+          }
+        },
+        {
+          "name": "convert_amount",
+          "args": {
+            "amount": 1200000,
+            "base": "EUR",
+            "quotes": [
+              "USD",
+              "CNY"
+            ]
+          }
+        }
+      ],
+      "answer": "根据2026-11-27的欧洲央行每日参考汇率（来源：European Central Bank）：\nEUR兑USD汇率为1.0957，1200000 EUR可兑换1314840.00 USD；\nEUR兑CNY汇率为7.2912，1200000 EUR可兑换8749440.00 CNY。",
+      "elapsed_ms": 2214
+    },
+    "langgraph_log_traceparent_present": true,
+    "agent_card_gets_before_call": 3
+  },
+  "verify_turn": {
+    "source": "infra/verify.ps1 against a fresh deployment of infra/up.ps1 (receipt verify-<time>.json); question: tools/harness.py QUESTION",
+    "started": "2026-11-30T19:18:04.9591029+08:00",
+    "checks_passed": 10,
+    "checks_total": 10,
+    "a2a_direct_send_message_s": 6.9,
+    "harness_turn_total_s": 15.9,
+    "harness_model": "gpt-5.5",
+    "a2a_calls": 1,
+    "input_tokens": 60355,
+    "cached_input_tokens": 54272,
+    "output_tokens": 675,
+    "reasoning_tokens": 239,
+    "total_tokens": 61030,
+    "a2a_call_item": {
+      "type": "mcp_call",
+      "server_label": "managed_tools",
+      "name": "fxdesk-a2a___SendMessage",
+      "status": "completed",
+      "arguments": "{\"message\":{\"parts\":[{\"kind\":\"text\",\"text\":\"Our market development fund (MDF) for Northwind is EUR 1,200,000. Get the latest ECB reference rates and convert the amount into USD and CNY. Please return the EUR/USD and EUR/CNY reference rates, converted USD and CNY amounts, the rate date, and the source.\"}]}}",
+      "output": "[{\"text\":\"The latest ECB reference rates on 2026-11-27 are EUR/USD 1.0957 and EUR/CNY 7.2912.  \\nConverted amounts for EUR 1,200,000 are USD 1,314,840.00 and CNY 8,749,440.00.  \\nSource: European Central Bank reference rates.\",\"type\":\"text\"}]"
+    },
+    "langgraph_log": {
+      "a2a_version": "1.0",
+      "user_agent": "",
+      "context_id": "25fd4f1a-…",
+      "query": "Our market development fund (MDF) for Northwind is EUR 1,200,000. Get the latest ECB reference rates and convert the amount into USD and CNY. Please return the EUR/USD and EUR/CNY reference rates, converted USD and CNY amounts, the rate date, and the source.",
+      "tool_calls": [
+        {
+          "name": "get_reference_rates",
+          "args": {
+            "base": "EUR",
+            "quotes": [
+              "USD",
+              "CNY"
+            ]
+          }
+        },
+        {
+          "name": "convert_amount",
+          "args": {
+            "amount": 1200000,
+            "base": "EUR",
+            "quotes": [
+              "USD",
+              "CNY"
+            ]
+          }
+        }
+      ],
+      "answer": "The latest ECB reference rates on 2026-11-27 are EUR/USD 1.0957 and EUR/CNY 7.2912.  \nConverted amounts for EUR 1,200,000 are USD 1,314,840.00 and CNY 8,749,440.00.  \nSource: European Central Bank reference rates.",
+      "elapsed_ms": 2762
+    },
+    "rows": [
+      {
+        "currency": "USD",
+        "rate": "1.0957",
+        "amount": "1314840.00",
+        "rate_date": "2026-11-27"
+      },
+      {
+        "currency": "CNY",
+        "rate": "7.2912",
+        "amount": "8749440.00",
+        "rate_date": "2026-11-27"
+      }
+    ]
+  }
+}
