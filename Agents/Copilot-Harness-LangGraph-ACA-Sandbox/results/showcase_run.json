@@ -1,0 +1,271 @@
+{
+  "about": "Values quoted in README.md and README_CN.md and where each comes from: one deployment made by infra/up.ps1 and checked by infra/verify.ps1, plus the checks made by hand that docs/TESTING.md lists.",
+  "environment": {
+    "date": "2026-12-01",
+    "region": "swedencentral",
+    "controller": {
+      "os": "Windows 11",
+      "powershell": "7.7.0",
+      "azure_cli": "2.93.0",
+      "bicep_cli": "0.49.2",
+      "python": "3.13.15",
+      "git": "2.56.1"
+    },
+    "sandbox": {
+      "cpu": "1000m",
+      "memory": "2048Mi",
+      "disk_image": "ubuntu",
+      "platform": "Linux-6.12.115-adc.6-x86_64-with-glibc2.43",
+      "python": "3.14.4",
+      "auto_suspend_seconds": 3600
+    },
+    "microsoft_copilot_sdk": "2.0.1",
+    "harness_model": "gpt-5.5",
+    "agent_model": "gpt-4.1-mini"
+  },
+  "offline_tests": 23,
+  "checks": {
+    "source": "receipts verify-<time>.json of infra/verify.ps1 and infra/verify.ps1 -Full",
+    "quick": 14,
+    "full": 23,
+    "full_only": 9,
+    "names": [
+      "sandbox is running",
+      "no port of the sandbox is open",
+      "egress policy: default Deny, only the model endpoint and the listed hosts allowed",
+      "a host that is not on the list is refused from inside the sandbox",
+      "the rates API answers from inside the sandbox",
+      "the model endpoint is reachable from inside and refuses a call without a token",
+      "turn completed without an error",
+      "harness called FX Desk through the in-process tool",
+      "FX Desk answered with a rate date",
+      "the LangGraph graph ran its own rate tool",
+      "file written in the workspace with USD and CNY rows",
+      "every rate, amount and date in the file comes from FX Desk's answer",
+      "file printed with the shell",
+      "answer states the rate date and the source",
+      "the harness's own rules refuse the request and the command does not run",
+      "with the harness approving every request, the agent's shell command ran",
+      "the sandbox answered that request with HTTP 403",
+      "the egress decision log lists the request as denied",
+      "turn 1 finished and called FX Desk",
+      "sandbox stopped and resumed between the two turns",
+      "turn 2 was served by the same process",
+      "turn 2 called no tool",
+      "turn 2 repeats the USD amount and the rate date of turn 1"
+    ]
+  },
+  "question": "Our market development fund (MDF) for Northwind is EUR 1,200,000. Get the latest ECB reference rates from FX Desk and convert the amount into USD and CNY. Then write mdf_fx.csv in the workspace with the columns currency,rate,amount,rate_date, print the file with the shell, and tell me the rate date and the source.",
+  "amount_eur": 1200000,
+  "turn": {
+    "source": "record of the default-question turn of infra/verify.ps1 -Full (records.run in verify-checks-<time>.json)",
+    "seconds": 11.49,
+    "model_calls": 4,
+    "model_seconds": 8.81,
+    "model_call_ms": [
+      2627,
+      2858,
+      2194,
+      1133
+    ],
+    "input_tokens": 43710,
+    "cache_read_tokens": 31232,
+    "output_tokens": 363,
+    "tool_calls": [
+      {
+        "name": "ask_fx_desk",
+        "seconds": 2.54
+      },
+      {
+        "name": "apply_patch",
+        "seconds": 0.01
+      },
+      {
+        "name": "bash",
+        "seconds": 0.03
+      }
+    ],
+    "fx_tool_seconds": 2.54,
+    "langgraph_ms": 2530,
+    "hop_ms": 10,
+    "system_tokens": 5013,
+    "tool_definition_tokens": 6418,
+    "token_seconds": 0.06,
+    "session_created_seconds": 0.15,
+    "permission_requests": [
+      {
+        "kind": "customtool",
+        "decision": "approve"
+      },
+      {
+        "kind": "write",
+        "decision": "approve"
+      }
+    ],
+    "file": [
+      "currency,rate,amount,rate_date",
+      "USD,1.0894,1307280.00,2026-11-30",
+      "CNY,7.2472,8696640.00,2026-11-30"
+    ],
+    "usd_rate": 1.0894,
+    "usd_amount": 1307280.0,
+    "cny_rate": 7.2472,
+    "cny_amount": 8696640.0,
+    "rate_date": "2026-11-30",
+    "langgraph_log": [
+      "tool get_reference_rates base=EUR quotes=['USD', 'CNY'] date=2026-11-30 -> {'CNY': 7.2472, 'USD': 1.0894}",
+      "tool get_reference_rates base=EUR quotes=['USD', 'CNY'] date=2026-11-30 -> {'CNY': 7.2472, 'USD': 1.0894}",
+      "tool convert_amount amount=1200000.0 EUR -> {'CNY': 8696640.0, 'USD': 1307280.0}"
+    ]
+  },
+  "first_call": {
+    "source": "record of step 7 of infra/up.ps1 (run_once.py hello)",
+    "seconds": 1.43,
+    "model_calls": 1,
+    "input_tokens": 10574,
+    "token_seconds": 0.77
+  },
+  "egress": {
+    "source": "records.egress_policy and records.status_codes in verify-checks-<time>.json",
+    "default_action": "Deny",
+    "allowed_hosts": [
+      "<Foundry resource>.openai.azure.com",
+      "api.frankfurter.dev"
+    ],
+    "traffic_inspection": "Full",
+    "enforcement_mode": "Enforced",
+    "status_codes": {
+      "https://example.com": 403,
+      "https://api.frankfurter.dev/v1/latest?base=EUR&symbols=USD": 200,
+      "the model endpoint without a token": 401
+    },
+    "open_ports": 0
+  },
+  "blocked_request": {
+    "source": "records.refused_by_harness and records.blocked in verify-checks-<time>.json",
+    "command": "curl -sS -o /dev/null -w %{http_code} --max-time 20 https://example.com",
+    "first_layer": {
+      "permission_handler": "workspace-only",
+      "requests": [
+        {
+          "kind": "url",
+          "decision": "reject"
+        }
+      ],
+      "tool_calls_that_ran": 0,
+      "seconds": 3.0
+    },
+    "second_layer": {
+      "permission_handler": "approve-all",
+      "requests": [
+        {
+          "kind": "url",
+          "decision": "approve"
+        },
+        {
+          "kind": "shell",
+          "decision": "approve"
+        }
+      ],
+      "shell_calls_that_ran": 1,
+      "status_code_printed": 403,
+      "new_denied_hosts": [
+        "example.com"
+      ],
+      "seconds": 4.18
+    },
+    "runtime_shell_isolation": {
+      "control": "PROCESS",
+      "enforcement_point": "SHELL",
+      "kind": "ENFORCEMENT_STATE",
+      "outcome": "INACTIVE",
+      "platform": "LINUX",
+      "backend": "UNSUPPORTED"
+    }
+  },
+  "conversation": {
+    "source": "records.conversation in verify-checks-<time>.json",
+    "turn1_seconds": 5.12,
+    "stop_seconds": 7.77,
+    "resume_seconds": 1.17,
+    "turn2_seconds": 1.71,
+    "same_process": true,
+    "turns_served": [
+      1,
+      2
+    ],
+    "turn2_tool_calls": 0,
+    "clock_gap_seconds": 8.2
+  },
+  "up": {
+    "source": "receipt up-<time>.json, sandbox.json and the console output of infra/up.ps1",
+    "minutes": 6.4,
+    "steps": [
+      {
+        "step": "1/7 preflight",
+        "seconds": 84.3
+      },
+      {
+        "step": "2/7 Python environment for tools/",
+        "seconds": 107.6
+      },
+      {
+        "step": "3/7 resource group <resource group>",
+        "seconds": 18.1
+      },
+      {
+        "step": "4/7 Azure resources (infra/main.bicep)",
+        "seconds": 86.7
+      },
+      {
+        "step": "5/7 sandbox",
+        "seconds": 60.7
+      },
+      {
+        "step": "6/7 egress policy",
+        "seconds": 7.8
+      },
+      {
+        "step": "7/7 first model call from inside the sandbox with the managed identity (gpt-5.5)",
+        "seconds": 16.7
+      }
+    ],
+    "create_to_running_seconds": 5.37,
+    "install_seconds": {
+      "pip": 5,
+      "packages": 18,
+      "runtime": 9
+    },
+    "install_seconds_total": 32
+  },
+  "verify": {
+    "source": "startedAt and finishedAt of the two receipts",
+    "quick_seconds": 26,
+    "full_seconds": 86
+  },
+  "rerun": {
+    "source": "receipts of infra/up.ps1 run twice more on the same deployment: with one more host in -AllowHost, then with the default host",
+    "minutes": [
+      7.9,
+      4.7
+    ],
+    "minutes_min": 4.7,
+    "minutes_max": 7.9
+  },
+  "comparison": {
+    "a2a": {
+      "source": "results/showcase_run.json of the companion repository Foundry-Copilot-Harness-LangGraph-A2A (portal_turn)",
+      "span_seconds": 2.47,
+      "agent_ms": 2214,
+      "hop_ms": 256
+    }
+  },
+  "observations": {
+    "source": "docs/TESTING.md, section Checked by hand, outside the scripts",
+    "stop_resume_cycles": 18,
+    "stop_resume_kept": 17,
+    "stop_resume_older_state": 1,
+    "idle_seconds_set": 60,
+    "idle_resume_ask_seconds": 9.02
+  }
+}

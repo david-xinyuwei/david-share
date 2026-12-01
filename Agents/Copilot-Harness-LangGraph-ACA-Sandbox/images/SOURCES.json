@@ -1,0 +1,47 @@
+{
+ "official": [
+  {
+   "file": "official_ignite_brk277_isolated_container.png",
+   "owner": "Microsoft (Microsoft Ignite 2026, session BRK277)",
+   "title": "Hack the harness: Copilot SDK agents from prototype to production",
+   "figure": "Slide 13: Isolated container: a sandbox for every session",
+   "session": "https://ignite.microsoft.com/en-US/sessions/BRK277",
+   "deck": "https://medius.microsoft.com/video/asset/PPT/6a20d667-bc1c-4d81-812a-6cd1df0a4fb3",
+   "deck_sha256": "c1f7f3f1ef0e9e8ec32e62cfdae5f2dd4bef912f29115a243febeb3d2a038854",
+   "downloaded": "2026-12-01",
+   "how": "slide 13 of the deck exported as a PNG",
+   "changed": "nothing",
+   "sha256": "0135f359f440cc341de317796c4c5bb60847dd74b2916ae93e335e894dc01191",
+   "size_px": [
+    1920,
+    1080
+   ]
+  }
+ ],
+ "original_diagrams": [
+  {
+   "file": "architecture-en.png",
+   "what": "what infra/up.ps1 creates and the seven steps of a turn, English labels",
+   "author": "Xinyu Wei",
+   "kind": "original explanatory diagram of this repository, not an official Microsoft figure",
+   "icons": "Microsoft Azure architecture icons and Microsoft Entra architecture icons",
+   "sha256": "3129c41d5d1e19cbd79246d07eca86585761cf85329d2ae8c66e1bb08afdbf1e",
+   "size_px": [
+    1770,
+    1074
+   ]
+  },
+  {
+   "file": "architecture-zh.png",
+   "what": "the same diagram with Chinese labels",
+   "author": "Xinyu Wei",
+   "kind": "original explanatory diagram of this repository, not an official Microsoft figure",
+   "icons": "Microsoft Azure architecture icons and Microsoft Entra architecture icons",
+   "sha256": "57d27aaa41ba6d26fc208049b116bcede337831daa0b5c7bb2e8236cd3c48a05",
+   "size_px": [
+    1770,
+    1074
+   ]
+  }
+ ]
+}

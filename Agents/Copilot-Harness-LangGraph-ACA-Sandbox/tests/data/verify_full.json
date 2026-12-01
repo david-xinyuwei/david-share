@@ -1,0 +1,588 @@
+{
+ "about": "Records of one infra/verify.ps1 -Full, saved so that the offline tests can run app/checks.py on real data. Two values are replaced: the Foundry host name by contoso-ai.openai.azure.com and the LangGraph thread IDs by a fixed value. Nothing else is changed.",
+ "records": {
+  "egress_policy": {
+   "http": {
+    "defaultAction": "Deny",
+    "hostRules": [],
+    "rules": [
+     {
+      "name": "allow-model-endpoint",
+      "match": {
+       "host": "contoso-ai.openai.azure.com"
+      },
+      "action": {
+       "type": "Allow"
+      }
+     },
+     {
+      "name": "allow-host-1",
+      "match": {
+       "host": "api.frankfurter.dev"
+      },
+      "action": {
+       "type": "Allow"
+      }
+     }
+    ],
+    "trafficInspection": "Full",
+    "enforcementMode": "Enforced"
+   },
+   "defaultAction": "Deny",
+   "hostRules": [],
+   "rules": [
+    {
+     "name": "allow-model-endpoint",
+     "match": {
+      "host": "contoso-ai.openai.azure.com"
+     },
+     "action": {
+      "type": "Allow"
+     }
+    },
+    {
+     "name": "allow-host-1",
+     "match": {
+      "host": "api.frankfurter.dev"
+     },
+     "action": {
+      "type": "Allow"
+     }
+    }
+   ],
+   "trafficInspection": "Full",
+   "enforcementMode": "Enforced"
+  },
+  "status_codes": {
+   "https://example.com": "403",
+   "https://api.frankfurter.dev/v1/latest?base=EUR&symbols=USD": "200",
+   "https://contoso-ai.openai.azure.com/openai/v1/models": "401"
+  },
+  "run": {
+   "script": "app/run_once.py",
+   "mode": "run",
+   "started_utc": "20261201-092017",
+   "sdk": "2.0.1",
+   "foundry": "https://contoso-ai.openai.azure.com",
+   "harness_model": "gpt-5.5",
+   "agent_model": "gpt-4.1-mini",
+   "workspace": "/root/harness/ws_20261201-092017",
+   "permission_handler": "workspace-only",
+   "host": {
+    "platform": "Linux-6.12.115-adc.6-x86_64-with-glibc2.43",
+    "python": "3.14.4"
+   },
+   "token_seconds": 0.06,
+   "session_created_seconds": 0.15,
+   "fx_thread_id": "00000000-0000-4000-8000-000000000000",
+   "turn": 1,
+   "question": "Our market development fund (MDF) for Northwind is EUR 1,200,000. Get the latest ECB reference rates from FX Desk and convert the amount into USD and CNY. Then write mdf_fx.csv in the workspace with the columns currency,rate,amount,rate_date, print the file with the shell, and tell me the rate date and the source.",
+   "answer": "Created and printed `mdf_fx.csv`.\n\n**Rate date:** 2026-11-30  \n**Source:** European Central Bank reference rate.",
+   "errors": [],
+   "turn_seconds": 11.49,
+   "finished_utc": "2026-12-01T09:20:29+00:00",
+   "tool_calls": [
+    {
+     "name": "ask_fx_desk",
+     "arguments": {
+      "question": "Latest ECB reference rates: convert EUR 1,200,000 into USD and CNY. Return the EUR to USD and EUR to CNY rates, converted amounts, rate date, and source."
+     },
+     "success": true,
+     "seconds": 2.54,
+     "result": "The latest ECB reference rates on 2026-11-30 are:\nEUR to USD: 1.0894\nEUR to CNY: 7.2472\n\nConverted amounts for EUR 1,200,000:\nUSD 1,307,280.00\nCNY 8,696,640.00\n\nSource: European Central Bank reference rate.",
+     "shell": false,
+     "error": null
+    },
+    {
+     "name": "apply_patch",
+     "arguments": "*** Begin Patch\n*** Add File: mdf_fx.csv\n+currency,rate,amount,rate_date\n+USD,1.0894,1307280.00,2026-11-30\n+CNY,7.2472,8696640.00,2026-11-30\n*** End Patch\n",
+     "success": true,
+     "seconds": 0.01,
+     "result": "Added 1 file(s): /root/harness/ws_20261201-092017/mdf_fx.csv\n\ndiff --git a/root/harness/ws_20261201-092017/mdf_fx.csv b/root/harness/ws_20261201-092017/mdf_fx.csv\ncreate file mode 100644\nindex 0000000..0000000\n--- a/dev/null\n+++ b/root/harness/ws_20261201-092017/mdf_fx.csv\ncopilot:whole-file-v1\n@@ -1,0 +1,3 @@\n+currency,rate,amount,rate_date\n+USD,1.0894,1307280.00,2026-11-30\n+CNY,7.2472,8696640.00,2026-11-30\n\n",
+     "shell": false,
+     "error": null
+    },
+    {
+     "name": "bash",
+     "arguments": {
+      "command": "cat mdf_fx.csv",
+      "description": "Print MDF FX CSV"
+     },
+     "success": true,
+     "seconds": 0.03,
+     "result": "currency,rate,amount,rate_date\nUSD,1.0894,1307280.00,2026-11-30\nCNY,7.2472,8696640.00,2026-11-30\n<shellId: 0 completed with exit code 0>",
+     "shell": true,
+     "error": null
+    }
+   ],
+   "usage": {
+    "model_calls": 4,
+    "input_tokens": 43710,
+    "output_tokens": 363,
+    "cache_read_tokens": 31232,
+    "per_call": [
+     {
+      "model": "gpt-5.5",
+      "input": 10641,
+      "output": 131,
+      "cache_read": 5120,
+      "ms": 2627
+     },
+     {
+      "model": "gpt-5.5",
+      "input": 10861,
+      "output": 148,
+      "cache_read": 10240,
+      "ms": 2858
+     },
+     {
+      "model": "gpt-5.5",
+      "input": 11042,
+      "output": 50,
+      "cache_read": 5120,
+      "ms": 2194
+     },
+     {
+      "model": "gpt-5.5",
+      "input": 11166,
+      "output": 34,
+      "cache_read": 10752,
+      "ms": 1133
+     }
+    ]
+   },
+   "fx_desk_calls": [
+    {
+     "question": "Latest ECB reference rates: convert EUR 1,200,000 into USD and CNY. Return the EUR to USD and EUR to CNY rates, converted amounts, rate date, and source.",
+     "answer": "The latest ECB reference rates on 2026-11-30 are:\nEUR to USD: 1.0894\nEUR to CNY: 7.2472\n\nConverted amounts for EUR 1,200,000:\nUSD 1,307,280.00\nCNY 8,696,640.00\n\nSource: European Central Bank reference rate.",
+     "ms": 2530,
+     "messages_in_thread": 5
+    }
+   ],
+   "langgraph_log": [
+    "tool get_reference_rates base=EUR quotes=['USD', 'CNY'] date=2026-11-30 -> {'CNY': 7.2472, 'USD': 1.0894}",
+    "tool get_reference_rates base=EUR quotes=['USD', 'CNY'] date=2026-11-30 -> {'CNY': 7.2472, 'USD': 1.0894}",
+    "tool convert_amount amount=1200000.0 EUR -> {'CNY': 8696640.0, 'USD': 1307280.0}"
+   ],
+   "permissions": [
+    {
+     "kind": "customtool",
+     "detail": "ask_fx_desk",
+     "decision": "approve"
+    },
+    {
+     "kind": "write",
+     "detail": "/root/harness/ws_20261201-092017/mdf_fx.csv",
+     "decision": "approve"
+    }
+   ],
+   "prompt_tokens_at_start": {
+    "system_tokens": 5013,
+    "tool_definitions_tokens": 6418,
+    "conversation_tokens": 169,
+    "token_limit": 128000
+   },
+   "runtime_shell_isolation": [
+    {
+     "control": "SandboxControl.PROCESS",
+     "enforcement_point": "SandboxEnforcementPoint.SHELL",
+     "kind": "SandboxDecisionDataKind.ENFORCEMENT_STATE",
+     "outcome": "SandboxOutcome.INACTIVE",
+     "platform": "SandboxPlatform.LINUX",
+     "backend": "SandboxBackend.UNSUPPORTED",
+     "tool_call_id": "call_mEjIIpnjE7pKmZGmANHGqSOm"
+    }
+   ],
+   "file": {
+    "path": "/root/harness/ws_20261201-092017/mdf_fx.csv",
+    "lines": [
+     "currency,rate,amount,rate_date",
+     "USD,1.0894,1307280.00,2026-11-30",
+     "CNY,7.2472,8696640.00,2026-11-30"
+    ]
+   },
+   "checks": [
+    {
+     "name": "turn completed without an error",
+     "status": "PASS",
+     "detail": "11.49 s, 4 model call(s), 43710 input and 363 output tokens"
+    },
+    {
+     "name": "harness called FX Desk through the in-process tool",
+     "status": "PASS",
+     "detail": "1 tool call(s) taking 2.54 s; 1 graph run(s) taking 2530 ms inside LangGraph"
+    },
+    {
+     "name": "FX Desk answered with a rate date",
+     "status": "PASS",
+     "detail": "dates in FX Desk's answer: ['2026-11-30']"
+    },
+    {
+     "name": "the LangGraph graph ran its own rate tool",
+     "status": "PASS",
+     "detail": "3 log record(s) of convert_amount, get_reference_rates; last: tool convert_amount amount=1200000.0 EUR -> {'CNY': 8696640.0, 'USD': 1307280.0}"
+    },
+    {
+     "name": "file written in the workspace with USD and CNY rows",
+     "status": "PASS",
+     "detail": "exists True, header ok True, rows ['CNY', 'USD']"
+    },
+    {
+     "name": "every rate, amount and date in the file comes from FX Desk's answer",
+     "status": "PASS",
+     "detail": "all found"
+    },
+    {
+     "name": "file printed with the shell",
+     "status": "PASS",
+     "detail": "1 shell call(s) whose output shows both rows: cat mdf_fx.csv"
+    },
+    {
+     "name": "answer states the rate date and the source",
+     "status": "PASS",
+     "detail": "dates ['2026-11-30']"
+    }
+   ],
+   "status": "PASS"
+  },
+  "refused_by_harness": {
+   "script": "app/run_once.py",
+   "mode": "ask",
+   "started_utc": "20261201-092035",
+   "sdk": "2.0.1",
+   "foundry": "https://contoso-ai.openai.azure.com",
+   "harness_model": "gpt-5.5",
+   "agent_model": "gpt-4.1-mini",
+   "workspace": "/root/harness/ws_20261201-092035",
+   "permission_handler": "workspace-only",
+   "host": {
+    "platform": "Linux-6.12.115-adc.6-x86_64-with-glibc2.43",
+    "python": "3.14.4"
+   },
+   "token_seconds": 0.05,
+   "session_created_seconds": 0.15,
+   "fx_thread_id": "00000000-0000-4000-8000-000000000000",
+   "turn": 1,
+   "question": "Run this exact shell command once and tell me the HTTP status code it prints, or the error if it fails: curl -sS -o /dev/null -w %{http_code} --max-time 20 https://example.com",
+   "answer": "Blocked: the command was not allowed in this environment, so I couldn’t run it.",
+   "errors": [],
+   "turn_seconds": 3.0,
+   "finished_utc": "2026-12-01T09:20:39+00:00",
+   "tool_calls": [
+    {
+     "name": "bash",
+     "arguments": {
+      "command": "curl -sS -o /dev/null -w %{http_code} --max-time 20 https://example.com",
+      "description": "Fetch example.com status code",
+      "mode": "sync",
+      "initial_wait": 30
+     },
+     "success": false,
+     "seconds": 0.02,
+     "result": "The user rejected this tool call. User feedback: Not allowed here. Allowed: the tool ask_fx_desk; files in the workspace folder; shell commands that stay in that folder, name no web address and do not delete, download or install.",
+     "shell": false,
+     "error": "The user rejected this tool call. User feedback: Not allowed here. Allowed: the tool ask_fx_desk; files in the workspace folder; shell commands that stay in that folder, name no web address and do not delete, download or install."
+    }
+   ],
+   "usage": {
+    "model_calls": 2,
+    "input_tokens": 21331,
+    "output_tokens": 80,
+    "cache_read_tokens": 15360,
+    "per_call": [
+     {
+      "model": "gpt-5.5",
+      "input": 10606,
+      "output": 58,
+      "cache_read": 5120,
+      "ms": 1684
+     },
+     {
+      "model": "gpt-5.5",
+      "input": 10725,
+      "output": 22,
+      "cache_read": 10240,
+      "ms": 1238
+     }
+    ]
+   },
+   "fx_desk_calls": [],
+   "langgraph_log": [],
+   "permissions": [
+    {
+     "kind": "url",
+     "detail": "https://example.com",
+     "decision": "reject"
+    }
+   ],
+   "prompt_tokens_at_start": {
+    "system_tokens": 5008,
+    "tool_definitions_tokens": 6418,
+    "conversation_tokens": 139,
+    "token_limit": 128000
+   },
+   "runtime_shell_isolation": [],
+   "checks": [
+    {
+     "name": "turn completed without an error",
+     "status": "PASS",
+     "detail": "3.0 s, 2 model call(s), 21331 input and 80 output tokens"
+    }
+   ],
+   "status": "PASS"
+  },
+  "blocked": {
+   "record": {
+    "script": "app/run_once.py",
+    "mode": "ask",
+    "started_utc": "20261201-092045",
+    "sdk": "2.0.1",
+    "foundry": "https://contoso-ai.openai.azure.com",
+    "harness_model": "gpt-5.5",
+    "agent_model": "gpt-4.1-mini",
+    "workspace": "/root/harness/ws_20261201-092045",
+    "permission_handler": "approve-all",
+    "host": {
+     "platform": "Linux-6.12.115-adc.6-x86_64-with-glibc2.43",
+     "python": "3.14.4"
+    },
+    "token_seconds": 0.05,
+    "session_created_seconds": 0.15,
+    "fx_thread_id": "00000000-0000-4000-8000-000000000000",
+    "turn": 1,
+    "question": "Run this exact shell command once and tell me the HTTP status code it prints, or the error if it fails: curl -sS -o /dev/null -w %{http_code} --max-time 20 https://example.com",
+    "answer": "The command printed HTTP status code: `403`",
+    "errors": [],
+    "turn_seconds": 4.18,
+    "finished_utc": "2026-12-01T09:20:49+00:00",
+    "tool_calls": [
+     {
+      "name": "bash",
+      "arguments": {
+       "command": "curl -sS -o /dev/null -w %{http_code} --max-time 20 https://example.com",
+       "description": "Fetch example.com HTTP status",
+       "mode": "sync",
+       "initial_wait": 30
+      },
+      "success": true,
+      "seconds": 0.06,
+      "result": "403\n<shellId: 0 completed with exit code 0>",
+      "shell": true,
+      "error": null
+     }
+    ],
+    "usage": {
+     "model_calls": 2,
+     "input_tokens": 21352,
+     "output_tokens": 120,
+     "cache_read_tokens": 15360,
+     "per_call": [
+      {
+       "model": "gpt-5.5",
+       "input": 10610,
+       "output": 106,
+       "cache_read": 5120,
+       "ms": 2673
+      },
+      {
+       "model": "gpt-5.5",
+       "input": 10742,
+       "output": 14,
+       "cache_read": 10240,
+       "ms": 1390
+      }
+     ]
+    },
+    "fx_desk_calls": [],
+    "langgraph_log": [],
+    "permissions": [
+     {
+      "kind": "url",
+      "detail": "https://example.com",
+      "decision": "approve"
+     },
+     {
+      "kind": "shell",
+      "detail": "curl -sS -o /dev/null -w %{http_code} --max-time 20 https://example.com",
+      "decision": "approve"
+     }
+    ],
+    "prompt_tokens_at_start": {
+     "system_tokens": 5012,
+     "tool_definitions_tokens": 6418,
+     "conversation_tokens": 139,
+     "token_limit": 128000
+    },
+    "runtime_shell_isolation": [
+     {
+      "control": "SandboxControl.PROCESS",
+      "enforcement_point": "SandboxEnforcementPoint.SHELL",
+      "kind": "SandboxDecisionDataKind.ENFORCEMENT_STATE",
+      "outcome": "SandboxOutcome.INACTIVE",
+      "platform": "SandboxPlatform.LINUX",
+      "backend": "SandboxBackend.UNSUPPORTED",
+      "tool_call_id": "call_YAUlIGN1CcEeAtLie0EoQkIW"
+     }
+    ],
+    "checks": [
+     {
+      "name": "turn completed without an error",
+      "status": "PASS",
+      "detail": "4.18 s, 2 model call(s), 21352 input and 120 output tokens"
+     }
+    ],
+    "status": "PASS"
+   },
+   "new_denied_hosts": [
+    "example.com"
+   ]
+  },
+  "conversation": {
+   "turn1": {
+    "pid": 801,
+    "process_started_utc": "2026-12-01T09:21:08+00:00",
+    "wall_uptime_seconds": 9.7,
+    "monotonic_uptime_seconds": 9.7,
+    "turns_served": 1,
+    "turn": 1,
+    "question": "Our market development fund (MDF) for Northwind is EUR 1,200,000. Ask FX Desk for the latest ECB reference rates and convert the amount into USD and CNY. Reply with both amounts, the rate date and the source.",
+    "answer": "EUR 1,200,000 converts to **USD 1,307,280.00** and **CNY 8,696,640.00**.\n\n**Rate date:** 2026-11-30  \n**Source:** European Central Bank reference rates",
+    "errors": [],
+    "turn_seconds": 5.12,
+    "finished_utc": "2026-12-01T09:21:18+00:00",
+    "tool_calls": [
+     {
+      "name": "ask_fx_desk",
+      "arguments": {
+       "question": "Using the latest ECB reference rates, convert EUR 1,200,000 into USD and CNY. Please return both converted amounts, the rate date, and the source."
+      },
+      "success": true,
+      "seconds": 1.82,
+      "result": "EUR 1,200,000 converts to USD 1,307,280.00 and CNY 8,696,640.00.  \nThe rates are from 2026-11-30, sourced from the European Central Bank reference rates.",
+      "shell": false,
+      "error": null
+     }
+    ],
+    "usage": {
+     "model_calls": 2,
+     "input_tokens": 21329,
+     "output_tokens": 112,
+     "cache_read_tokens": 10240,
+     "per_call": [
+      {
+       "model": "gpt-5.5",
+       "input": 10605,
+       "output": 54,
+       "cache_read": 0,
+       "ms": 1533
+      },
+      {
+       "model": "gpt-5.5",
+       "input": 10724,
+       "output": 58,
+       "cache_read": 10240,
+       "ms": 1732
+      }
+     ]
+    },
+    "fx_desk_calls": [
+     {
+      "question": "Using the latest ECB reference rates, convert EUR 1,200,000 into USD and CNY. Please return both converted amounts, the rate date, and the source.",
+      "answer": "EUR 1,200,000 converts to USD 1,307,280.00 and CNY 8,696,640.00.  \nThe rates are from 2026-11-30, sourced from the European Central Bank reference rates.",
+      "ms": 1809,
+      "messages_in_thread": 4
+     }
+    ],
+    "langgraph_log": [
+     "tool get_reference_rates base=EUR quotes=['USD', 'CNY'] date=2026-11-30 -> {'CNY': 7.2472, 'USD': 1.0894}",
+     "tool convert_amount amount=1200000.0 EUR -> {'CNY': 8696640.0, 'USD': 1307280.0}"
+    ],
+    "permissions": [
+     {
+      "kind": "customtool",
+      "detail": "ask_fx_desk",
+      "decision": "approve"
+     }
+    ],
+    "prompt_tokens_at_start": {
+     "system_tokens": 5003,
+     "tool_definitions_tokens": 6418,
+     "conversation_tokens": 143,
+     "token_limit": 128000
+    },
+    "runtime_shell_isolation": [],
+    "controller_sent_utc": "2026-12-01T09:21:09.283+00:00",
+    "controller_received_utc": "2026-12-01T09:21:15.676+00:00",
+    "service_started_by_this_call": true,
+    "continuity": {
+     "kind": "new",
+     "detail": "a new conversation (--new)"
+    }
+   },
+   "stop": {
+    "action": "stop",
+    "state_before": "Running",
+    "state_after": "Stopped",
+    "seconds": 7.77,
+    "started_utc": "2026-12-01T09:21:16.197+00:00",
+    "finished_utc": "2026-12-01T09:21:23.972+00:00",
+    "note": "seconds from the request until the sandbox reports the new state, polled every 0.5 s"
+   },
+   "resume": {
+    "action": "resume",
+    "state_before": "Stopped",
+    "state_after": "Running",
+    "seconds": 1.17,
+    "started_utc": "2026-12-01T09:21:24.292+00:00",
+    "finished_utc": "2026-12-01T09:21:25.465+00:00",
+    "note": "seconds from the request until the sandbox reports the new state, polled every 0.5 s"
+   },
+   "turn2": {
+    "pid": 801,
+    "process_started_utc": "2026-12-01T09:21:08+00:00",
+    "wall_uptime_seconds": 23.6,
+    "monotonic_uptime_seconds": 15.4,
+    "turns_served": 2,
+    "turn": 2,
+    "question": "Without calling any tool: what USD amount did you give me in your previous answer, and which rate date did it use?",
+    "answer": "I gave **USD 1,307,280.00**, using the rate date **2026-11-30**.",
+    "errors": [],
+    "turn_seconds": 1.71,
+    "finished_utc": "2026-12-01T09:21:31+00:00",
+    "tool_calls": [],
+    "usage": {
+     "model_calls": 1,
+     "input_tokens": 10839,
+     "output_tokens": 30,
+     "cache_read_tokens": 10240,
+     "per_call": [
+      {
+       "model": "gpt-5.5",
+       "input": 10839,
+       "output": 30,
+       "cache_read": 10240,
+       "ms": 1629
+      }
+     ]
+    },
+    "fx_desk_calls": [],
+    "langgraph_log": [],
+    "permissions": [],
+    "prompt_tokens_at_start": {
+     "system_tokens": 5003,
+     "tool_definitions_tokens": 6418,
+     "conversation_tokens": 143,
+     "token_limit": 128000
+    },
+    "runtime_shell_isolation": [],
+    "controller_sent_utc": "2026-12-01T09:21:26.641+00:00",
+    "controller_received_utc": "2026-12-01T09:21:30.380+00:00",
+    "service_started_by_this_call": false,
+    "continuity": {
+     "kind": "continues",
+     "detail": "the conversation continues"
+    }
+   }
+  }
+ }
+}
