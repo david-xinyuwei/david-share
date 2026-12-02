@@ -1,8 +1,9 @@
 #Requires -Version 7.3
 <#
 .SYNOPSIS
-  The second way: let Microsoft Foundry host the Microsoft Copilot harness. Create a Foundry resource with a project and
-  the two models, create the harness agent in the project, and set up the LangGraph agent on this machine, which calls it.
+  The Foundry-hosted variant: let Microsoft Foundry host the Microsoft Copilot harness. Create a Foundry resource with a
+  project and the two models, create the harness agent in the project, and set up the LangGraph agent on this machine,
+  which calls it.
 
 .DESCRIPTION
   1. Preflight: Azure CLI and Bicep, the signed-in account, the resource provider, the region on Microsoft's list of

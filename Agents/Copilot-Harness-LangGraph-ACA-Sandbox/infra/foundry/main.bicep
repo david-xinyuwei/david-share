@@ -1,4 +1,4 @@
-// Every Azure resource of the second way, where Microsoft Foundry hosts the harness: a Foundry resource with a project
+// Every Azure resource of the variant in which Microsoft Foundry hosts the harness: a Foundry resource with a project
 // and the two model deployments, and your role on it. infra/foundry/up.ps1 deploys this file, then creates the harness
 // agent in the project. There is no sandbox group: Foundry runs the harness's sandbox.
 

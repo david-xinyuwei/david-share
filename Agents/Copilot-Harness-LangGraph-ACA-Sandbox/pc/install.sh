@@ -12,7 +12,7 @@
 # Receipt: <state>/install-<time>.json.
 #
 #   ./pc/install.sh                        Qwen3-8B, port 8080, state folder ~/.copilot-harness-pc
-#   ./pc/install.sh --model qwen3-4b       another model of pc/models.json
+#   ./pc/install.sh --model <key>          a model you added to pc/models.json
 # Options: --model, --port, --state, --threads (default: all cores), --context (tokens per server slot, default 32768),
 #          --python (default python3)
 set -euo pipefail

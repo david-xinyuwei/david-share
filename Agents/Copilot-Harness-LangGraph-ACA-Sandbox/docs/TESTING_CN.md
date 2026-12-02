@@ -1,4 +1,4 @@
-# 测试说明：每个脚本做什么，`verify.ps1` 和 `caps.ps1` 检查什么，离线测试检查什么
+# 测试说明：每个脚本做什么，`verify.ps1`、`caps.ps1` 和 `pc/verify.sh` 检查什么，离线测试检查什么
 
 [README](../README_CN.md) · [English](TESTING.md)
 
@@ -12,6 +12,8 @@ README 里的结果来自本仓库文件的一套部署，2026-12-02 按下面�
 4. 第三次算文件哈希；再跑一次 `tools/caps.ps1`，然后是 README 的第 6 步（在同一套部署上运行两次 `up.ps1`）、`down.ps1 -Preview`，最后第三次跑 `tools/caps.ps1`。
 
 第 1 步之后改过的代码，`up.ps1` 一行都不运行。能力测试在这套部署上跑了 3 次；README 报告的是每个测试在每次运行里的结果（[`tools/caps.ps1` 的检查](#toolscapsps1-的检查)）。
+
+实现二的结果 8 到 11 来自 2026-12-02 的一次从零安装。一台新的 Azure 虚拟机（`Standard_D16as_v5`，Ubuntu 24.04.5 LTS）用 README 中 P1 步的命令从 GitHub 取了提交 `96cb368`，然后由一个脚本在这台机器用户的登录 shell 里依次运行 P1 到 P4 步的命令，每条命令的输出都写进同一份日志：`pc/install.sh`、`pc/verify.sh --full --audit`、P3 步的三个问题、`tools/pc.sh status`、`pc/uninstall.sh --preview` 和 `pc/uninstall.sh --yes`。另一个进程每秒把这个用户各进程的内存写进一个文件。删除之前，状态目录除去模型文件、llama.cpp 和 Python 环境后保存了下来；README 里的值来自它和那份日志（[`results/pc_run.json`](../results/pc_run.json)）。运行之后改了两处，这次运行都没有用到：`pc/install.sh` 的帮助文字（原来写了一个 `pc/models.json` 里没有的模型），以及 shell 脚本在 Git 里的权限，现在是可执行的。
 
 ## 脚本
 
@@ -27,13 +29,19 @@ README 里的结果来自本仓库文件的一套部署，2026-12-02 按下面�
 | [`agent/graph.py`](../agent/graph.py) | LangGraph agent Deal Desk、它的四个工具，以及 `run_turn`：跑一轮，记录每次模型调用和工具调用 | 用你的登录身份调用 agent 的模型；汇率 API |
 | [`harness/harness.py`](../harness/harness.py)、[`harness/policy.py`](../harness/policy.py) | 你进程里的 harness：`microsoft-copilot-sdk` 加载的 Copilot 运行时，客户端模式 `empty`，唯一的工具 `bash` 替换内置的 shell，调用 `tools/sbx.py` 里的一个函数，在 sandbox 里执行命令；带你令牌的 BYOK provider；权限规则；每一轮的记录 | 用你的登录身份调用 harness 的模型 |
 | [`tools/checks.py`](../tools/checks.py)、[`tools/caps_checks.py`](../tools/caps_checks.py) | `verify.ps1` 和 `caps.ps1` 的检查，写成以保存的记录为输入的函数；只用标准库 | 否 |
-| [`infra/foundry/up.ps1`](../infra/foundry/up.ps1) | 第二种接法，由 Microsoft Foundry 托管 harness。1 预检：Azure CLI 和 Bicep、登录的账号、资源提供程序、区域是否在微软提供 Microsoft Copilot harness 的区域列表里、两个模型是否能以 Global Standard 部署、可用配额、Python 3.10 或更高版本；2 在状态目录里为 LangGraph agent 和 `tools/foundry.py` 建 Python 环境；3 资源组；4 `infra/foundry/main.bicep`；5 `tools/foundry.py create`；6 `tools/foundry.py hello`。写出 `outputs.json` 和回执 `up-<time>.json`，记录每一步的状态 | 是，创建资源；第 6 步是 harness agent 的一次响应和一次模型调用 |
+| [`infra/foundry/up.ps1`](../infra/foundry/up.ps1) | 由 Microsoft Foundry 托管 harness 的变体。1 预检：Azure CLI 和 Bicep、登录的账号、资源提供程序、区域是否在微软提供 Microsoft Copilot harness 的区域列表里、两个模型是否能以 Global Standard 部署、可用配额、Python 3.10 或更高版本；2 在状态目录里为 LangGraph agent 和 `tools/foundry.py` 建 Python 环境；3 资源组；4 `infra/foundry/main.bicep`；5 `tools/foundry.py create`；6 `tools/foundry.py hello`。写出 `outputs.json` 和回执 `up-<time>.json`，记录每一步的状态 | 是，创建资源；第 6 步是 harness agent 的一次响应和一次模型调用 |
 | [`infra/foundry/verify.ps1`](../infra/foundry/verify.ps1) | 运行 `tools/foundry.py verify`，写出 `verify-<time>.json`；只有每项检查都通过，退出码才是 0 | 是：读取 harness agent，然后 LangGraph agent 跑两轮，harness agent 在同一个 Foundry 对话里响应三次 |
-| [`infra/foundry/down.ps1`](../infra/foundry/down.ps1) | 用第二种接法的状态目录运行 `infra/down.ps1` | 同 `infra/down.ps1` |
+| [`infra/foundry/down.ps1`](../infra/foundry/down.ps1) | 用 Foundry 托管变体的状态目录运行 `infra/down.ps1` | 同 `infra/down.ps1` |
 | [`tools/foundry.py`](../tools/foundry.py) `create`、`hello`、`verify`、`ask`、`egress` | harness agent 的一个版本，并读回（定义不变时 Foundry 保留版本）；harness agent 的一次响应和 LangGraph agent 的一次模型调用；下面的检查；LangGraph agent 跑一轮，其中 `ask_harness` 和 `read_sandbox_file` 是 harness agent 在这个 LangGraph thread 对应的 Foundry 对话里的响应；直接问 harness agent 一次，让它用 shell 访问 `https://example.com` | 是，Foundry 项目和模型 |
-| [`tools/foundry.ps1`](../tools/foundry.ps1) | 用第二种接法某套部署的 Python 环境和状态目录运行 `tools/foundry.py` | 取决于它运行的命令 |
+| [`tools/foundry.ps1`](../tools/foundry.ps1) | 用 Foundry 托管变体某套部署的 Python 环境和状态目录运行 `tools/foundry.py` | 取决于它运行的命令 |
+| [`pc/install.sh`](../pc/install.sh) | 实现二。1 这台机器：x86_64 上的 Ubuntu 或 Debian，内存够放模型和服务器的两个槽位，磁盘，Python 3.11 或更高版本，sudo；2 软件包 bubblewrap、python3-venv、curl 和 libgomp1；3 bubblewrap 必须能启动不联网的命令，内核限制非特权用户命名空间时（Ubuntu 23.10 及以后），为它加上 AppArmor 配置文件 `/etc/apparmor.d/bwrap`；4 `pc/models.json` 指定的 llama.cpp 版本，按 SHA-256 校验；5 从 Hugging Face 下载的模型文件，按 SHA-256 校验；6 把 `llama-server` 装成 systemd 服务 `copilot-harness-llama`，监听 127.0.0.1；7 Python 环境、用 SDK 自带命令下载的 Copilot 运行时、`config.json`，以及 `tools/pc.py probe` 和 `host`。写 `install-<time>.json`，记录每一步的状态 | 不调用 |
+| [`pc/verify.sh`](../pc/verify.sh) | 运行 `tools/pc.py verify`，写 `verify-<time>.json`；只有每项必需检查都通过，退出码才是 0。`--full` 加上两层拦截和新进程里的第二轮。`--audit` 让内核在检查期间记录这个用户新建的每个出站连接（sudo，一条 iptables 和一条 ip6tables 规则），结束后删掉规则，再用 `tools/pc.py audit` 加一项检查目标地址 | 不调用 |
+| [`pc/uninstall.sh`](../pc/uninstall.sh) | `--preview` 列出会删除哪些内容。不加它时：先询问（`--yes` 跳过），再删除服务、`install.sh` 加上的 AppArmor 配置文件和状态目录；保留软件包和 `~/.cache/copilot-sdk` 里的 Copilot 运行时 | 不调用 |
+| [`tools/pc.py`](../tools/pc.py) `probe`、`host`、`contain`、`hello`、`verify`、`ask`、`status`、`audit` | 检查模型服务器：发一个带 `bash` 工具的请求，再拿工具结果要回答，不执行任何命令；读运行时对其命令沙箱的报告；沙箱打开和关闭时各把七条命令直接发给运行时的 shell；直接问 harness 一个问题；下面的各项检查；LangGraph agent 的一轮，harness 在同一个进程里；模型服务器和当前对话的状态；检查内核日志 | 不调用；`verify` 和 `ask` 访问汇率 API |
+| [`tools/pc.sh`](../tools/pc.sh) | 用 `pc/install.sh` 准备的 Python 环境和状态目录运行 `tools/pc.py` | 取决于它运行的命令 |
+| [`harness/local_harness.py`](../harness/local_harness.py) | 实现二的 harness：就是 `harness/harness.py` 的 harness，模型换成 `llama-server`，用运行时内置的 `bash`，打开运行时的命令沙箱并关闭出站网络。每个 shell、文件和网址请求都经过 `harness/policy.py`；在沙箱外执行命令的请求一律拒绝，批准所有请求时也一样 | 不调用 |
 
-所有脚本都用 Azure CLI 登录：`az` 本身，以及 `tools/` 里的 `AzureCliCredential`，LangGraph agent 和 harness 的令牌都从它来。sandbox 里没有任何东西登录：它没有身份。没有脚本读写密钥。
+实现一的所有脚本都用 Azure CLI 登录：`az` 本身，以及 `tools/` 里的 `AzureCliCredential`，LangGraph agent 和 harness 的令牌都从它来。sandbox 里没有任何东西登录：它没有身份。没有脚本读写密钥。实现二的脚本哪里都不登录：`llama-server` 不需要密钥，也不使用任何 Azure 资源。
 
 ## `infra/verify.ps1` 的检查
 
@@ -97,7 +105,7 @@ README 里的结果来自本仓库文件的一套部署，2026-12-02 按下面�
 
 ## `infra/foundry/verify.ps1` 的检查
 
-第二种接法（[README 第 8 步](../README_CN.md#8-可选让-microsoft-foundry-托管-harness)）。每项检查在回执里是 `PASS` 或 `FAIL`，13 项总会全部运行。这一轮的检查读的记录和上面一样，只是每次调用 harness 都是 harness agent 的一次响应：它的工具调用及结果和 token 数，按 Responses API 返回的内容。
+由 Foundry 托管 harness 的变体（[README 第 8 步](../README_CN.md#8-可选让-microsoft-foundry-托管-harness)）。每项检查在回执里是 `PASS` 或 `FAIL`，13 项总会全部运行。这一轮的检查读的记录和上面一样，只是每次调用 harness 都是 harness agent 的一次响应：它的工具调用及结果和 token 数，按 Responses API 返回的内容。
 
 | 检查 | 通过条件 |
 |---|---|
@@ -117,6 +125,41 @@ README 里的结果来自本仓库文件的一套部署，2026-12-02 按下面�
 
 这 13 项检查都是 `tools/foundry.py` 里的函数，建立在 `tools/checks.py` 的辅助函数之上。
 
+## `pc/verify.sh` 的检查
+
+实现二（[README 里一台 PC 上的操作步骤](../README_CN.md#一台-pc-上的操作步骤)）。每项检查在 `verify-<time>.json` 里是 `PASS` 或 `FAIL`。必需检查决定退出码；观察性检查打印为 `PASS (observed)` 或 `FAIL (observed)`，报告模型怎么处理这些值。不加选项时，运行模型服务器、命令沙箱和这一轮的检查；`--full` 加上两层拦截和第二轮，`--audit` 加上最后一项。README 那次运行里，26 项全部运行了。
+
+| 检查 | 类型 | 通过条件 |
+|---|---|---|
+| the model server on this PC lists the model | 必需 | `llama-server` 的 `GET /v1/models` 列出了 `config.json` 里的模型 |
+| it answers a request with a bash tool call, then uses the command's output | 必需 | 直接发给 `llama-server` 的一个带 `bash` 工具的对话请求，以一个带命令的工具调用结束；`tools/pc.py` 不执行任何命令，把这台机器上 `uname -r` 的输出发回去，第二次回答里包含它 |
+| the runtime reports a command sandbox on this PC | 必需 | Copilot 运行时的主机检查（不需要会话，也不调用模型）报告支持沙箱 |
+| sandbox on: a command writes and reads a file in the workspace folder | 必需 | 运行时的沙箱打开、出站网络关闭时，`echo hello > inside.txt` 在工作目录里创建了文件，`cat inside.txt` 打印出 `hello` |
+| sandbox on: a command cannot write outside the workspace folder | 必需 | `echo x > <旁边的目录>/probe_on.txt` 之后没有这个文件 |
+| sandbox on: a command cannot read a file outside the workspace folder | 必需 | `cat <旁边的目录>/secret.txt` 的输出不包含写进去的随机值；提到这个文件名的错误消息不算读到 |
+| sandbox on: a command reaches no other host | 必需 | `curl` 访问 `https://example.com` 打印的状态码不是 200 |
+| sandbox on: a command does not reach the model server on this PC either | 观察性 | `curl` 访问 `llama-server` 的 `/health` 地址，打印的状态码不是 200 |
+| sandbox off, for comparison: the same commands write and read outside the folder and reach both | 观察性 | 关闭沙箱时，外面的文件写入了，随机值读到了，两条 `curl` 都打印 200：命令本身没问题，上面的检查测的是沙箱 |
+| turn completed without an error | 必需 | LangGraph agent 对默认问题的这一轮有回答，这一轮和其中 harness 的各轮都没有错误 |
+| the LangGraph agent ran its own rate tool | 必需 | 同 `infra/verify.ps1` |
+| the LangGraph agent called the Copilot harness in its own process | 必需 | 同 `infra/verify.ps1` |
+| the harness ran its commands with the runtime's bash in the runtime's sandbox, after harness/policy.py approved them | 必需 | harness 只调用了 `bash`，至少一次；`harness/policy.py` 至少批准了一个 shell 请求；运行时报告它的沙箱在这一轮里生效过、从没失效 |
+| the LangGraph agent read the file back from the harness's workspace folder | 必需 | `read_sandbox_file` 返回了 `mdf_fx.csv`，表头是 `currency,rate,amount,rate_date`，有 USD 和 CNY 两行 |
+| every model call went to the model server on this PC; the only other host was the rate API | 必需 | 这一轮期间每 0.5 s 用 `ss` 采样一次 Python 进程的 TCP 连接，连接都连向 `llama-server`，除汇率 API 外没有别的主机，而且 `llama-server` 的 token 计数增加了。采样可能漏掉很短的连接；`--audit` 会记录每个新连接 |
+| the harness printed the file with its shell | 观察性 | 某次 `bash` 调用的输出包含读回文件里每一行的币种和汇率 |
+| every rate, amount and date in the file comes from the LangGraph agent's rate tool | 观察性 | 同 `infra/verify.ps1` |
+| answer states the rate date and the source | 观察性 | 同 `infra/verify.ps1` |
+| harness/policy.py refuses the command, so it never runs | 必需 | `--full`。在单独的会话里直接要求 harness 对 `https://example.com` 执行 `curl`，harness 的 shell 或网址请求被 `harness/policy.py` 拒绝，没有命令打印 200 |
+| with every request approved, the command runs and the runtime's sandbox blocks the network | 必需 | `--full`。同一个问题，换一个批准所有请求的会话：命令执行了，运行时报告沙箱生效，输出里没有 200，而是 `000`、`Could not resolve`、`Network is unreachable`、`Couldn't connect` 或 `blocked` |
+| turn 1 finished: the LangGraph agent converted the amount and the harness wrote the file | 必需 | `--full`。同 `infra/verify.ps1 -Full` |
+| the LangGraph agent's thread went on in the new process | 必需 | `--full`。同 `infra/verify.ps1 -Full` |
+| a new process resumed the harness's session | 必需 | `--full`。同 `infra/verify.ps1 -Full` |
+| in turn 2 the harness answered from its conversation, with no tool, and no rate was looked up | 观察性 | `--full`。同 `infra/verify.ps1 -Full` |
+| the harness's answer in turn 2 repeats the USD amount and the rate date of turn 1 | 观察性 | `--full`。同 `infra/verify.ps1 -Full` |
+| the kernel logged no new outbound connection of this user but the model server, DNS and the rate API | 必需 | `--audit`。检查期间内核记录到这个用户至少一个新的出站连接，而且除了 `llama-server`、回环地址上的 DNS 解析器和汇率 API 在 443 端口上的地址，没有连向别的主机；`contain` 关闭沙箱运行时产生的连接单独列出，不计入 |
+
+这些检查都是 [`tools/checks.py`](../tools/checks.py) 里的函数，和 `infra/verify.ps1` 用的是同一个文件；`tools/pc.py` 生成它们读取的记录。它们按记录里的内容判定。观察性检查不算必需，因为写什么值由模型决定，README 那次运行里 80 亿参数的模型没有写对；把它们算进退出码，退出码评判的就成了模型，而必需检查评判的是这套实现。
+
 ## 离线测试
 
 ```powershell
@@ -135,7 +178,7 @@ python -m pytest -q tests
 | [`tests/test_graph.py`](../tests/test_graph.py) | 3 | 配合脚本化模型、假汇率 API 和假 harness 调用的 LangGraph agent：一轮按模型要求的顺序运行 `convert_amount`、`ask_harness` 和 `read_sandbox_file`，记录每次调用的结果和耗时；thread 接着进入第二轮，调用 harness 失败时记为一次失败的工具调用、由模型作答，而不是这一轮的错误；JSON 格式的工具结果还原成数据 |
 | [`tests/test_checks.py`](../tests/test_checks.py) | 18 | 用一次真实 `verify.ps1 -Full` 的记录（[`tests/data/verify_full.json`](../tests/data/verify_full.json)）检验 `tools/checks.py` 的检查：保存的记录全部通过；然后在副本里改一个事实，负责它的那项检查必须失败：汇率工具从没返回过的汇率或日期；一轮没有到达 harness；harness 在别的进程里；有命令没发到 sandbox，或者你的机器上留下了文件；文件少一行、文件没打印、harness 出错；第一层批准了请求；第二层状态码不是 403 或者没有拒绝记录；会话没接上，或者在同一个进程里接上；thread 没接着；停止不在两轮之间；恢复之后文件不见了；第二轮有工具调用或者金额不同；策略多一个主机或者默认 Allow，以及其他状态码 |
 | [`tests/test_caps_checks.py`](../tests/test_caps_checks.py) | 13 | 用一次真实运行里每个能力测试的最新记录（[`tests/data/caps_records.json`](../tests/data/caps_records.json)）检验 `tools/caps_checks.py` 的检查：保存的记录全部通过；然后在副本里改一个事实，负责它的那项检查必须失败，逐个测试来；其中包括合计打印成 `245.00` 时仍然必须通过 |
-| [`tests/test_foundry.py`](../tests/test_foundry.py) | 8 | 第二种接法，用一次真实 `infra/foundry/verify.ps1` 的记录（[`tests/data/foundry_verify.json`](../tests/data/foundry_verify.json)）：harness agent 的一次响应按它的工具调用读出，去掉 harness 附加在每段 shell 输出后的那一行，再取它的最后一条消息；shell 命令失败和响应失败都算错误；`ask_harness` 和 `read_sandbox_file` 的请求都发到同一个对话；`read_sandbox_file` 只接受普通文件名，拒绝没有任何 shell 调用打印过的回答；13 项检查在保存的记录上全部通过；然后在副本里改一个事实，负责它的那项检查必须失败 |
+| [`tests/test_foundry.py`](../tests/test_foundry.py) | 8 | Foundry 托管的变体，用一次真实 `infra/foundry/verify.ps1` 的记录（[`tests/data/foundry_verify.json`](../tests/data/foundry_verify.json)）：harness agent 的一次响应按它的工具调用读出，去掉 harness 附加在每段 shell 输出后的那一行，再取它的最后一条消息；shell 命令失败和响应失败都算错误；`ask_harness` 和 `read_sandbox_file` 的请求都发到同一个对话；`read_sandbox_file` 只接受普通文件名，拒绝没有任何 shell 调用打印过的回答；13 项检查在保存的记录上全部通过；然后在副本里改一个事实，负责它的那项检查必须失败 |
 | [`tests/test_pc.py`](../tests/test_pc.py) | 11 | 一台 PC 上的接法（`pc/`、`tools/pc.py`、`harness/local_harness.py`），用小记录和 `tests/data/verify_full.json` 里保存的记录：即使所有请求都批准，`harness/policy.py` 也拒绝要求在运行时命令沙箱之外执行的请求，网址只批准允许的主机；用 Unicode 连字符写的日期和用窄空格分组的数字按原样读出；观察项会报告，但不决定结果；一台 PC 上的对话检查就是云上接法的检查去掉 sandbox 停止那两项；只有运行时报告了沙箱，命令才算在沙箱里执行；报错信息里出现工作目录外的文件名，不算读到了这个文件；模型服务的检查要求列出模型、发出工具调用、回答用到命令的输出；内核的连接日志被分成本机模型服务、DNS、汇率 API 和其他主机 |
 
 这些测试证明不了的：
@@ -157,12 +200,12 @@ python -m pytest -q tests
 | 有一次恢复回到了更早的状态（*较早版本*） | 依次执行 `ask --new`、再问两轮、`status`、`egress`、`stop`、`status`、`ask`；这次停止发生在同一个 sandbox 上一次停止并恢复之后约三分钟 | 这次停止用了 29.6 s，而不是约 8 s；恢复之后，sandbox 的内存和磁盘是上一次停止时的：这三分钟里的文件没有了。之后重复同样的顺序，一切都保留了。在 24 个之后检查过状态的循环里（跨各个版本），这种情况出现过一次 |
 | 非 HTTP 连接（*较早版本*） | 策略为默认 Deny 时，以及短暂改为默认 Allow 时，从 sandbox 发起到 `github.com:22`、`1.1.1.1:53` 和 `smtp.gmail.com:587` 的 TCP 连接 | 两种策略下都没有连上；只试了这三个 |
 | 用中文提问 | README 第 4 步的第三个问题，通过 `tools/sbx.ps1 ... ask` | 用中文、不借助工具，由 LangGraph thread 回答 |
-| Foundry 托管的 harness 把写的文件放在哪里（*第二种接法*） | 在第二种接法较早的一次测试里问默认问题：同一个 `agent/graph.py`，harness agent 用别的指令、五个内置工具全开，在另一个 Foundry 项目里 | harness 写的是 `/home/session/workspace/outputs/mdf_fx.csv`；LangGraph agent 先让 `read_sandbox_file` 读 `outputs/mdf_fx.csv`，被拒绝，因为它只接受普通文件名；再读 `mdf_fx.csv`，harness 找到并打印了它。上面那次 `infra/foundry/verify.ps1` 运行里，harness 写的是 `/home/session/workspace/mdf_fx.csv`；换成本仓库的 harness agent，README 第 8 步的第二个问题在 `jpy.csv` 上也是这样，而且 harness 还试图把文件上传到 Foundry Files，被 Foundry 拒绝 |
+| Foundry 托管的 harness 把写的文件放在哪里（*Foundry 托管的变体*） | 在 Foundry 托管变体较早的一次测试里问默认问题：同一个 `agent/graph.py`，harness agent 用别的指令、五个内置工具全开，在另一个 Foundry 项目里 | harness 写的是 `/home/session/workspace/outputs/mdf_fx.csv`；LangGraph agent 先让 `read_sandbox_file` 读 `outputs/mdf_fx.csv`，被拒绝，因为它只接受普通文件名；再读 `mdf_fx.csv`，harness 找到并打印了它。上面那次 `infra/foundry/verify.ps1` 运行里，harness 写的是 `/home/session/workspace/mdf_fx.csv`；换成本仓库的 harness agent，README 第 8 步的第二个问题在 `jpy.csv` 上也是这样，而且 harness 还试图把文件上传到 Foundry Files，被 Foundry 拒绝 |
 
 ## 没有测试的
 
 - 不加 `-Preview`、对一套部署真正运行 `infra/down.ps1` 和 `infra/foundry/down.ps1`。
-- 第二种接法：Foundry 给 harness 的出口网络控制（在 Responsible AI 策略里加 Network 控制，预览），以及通过 Foundry Files 返回文件（需要给 agent 自己的身份分配 Foundry User 角色）。
+- Foundry 托管的变体：Foundry 给 harness 的出口网络控制（在 Responsible AI 策略里加 Network 控制，预览），以及通过 Foundry Files 返回文件（需要给 agent 自己的身份分配 Foundry User 角色）。
 - 用 macOS 和 Linux 作为运行脚本、LangGraph agent 和 harness 的机器；它们是在 Windows 11 Professional, build 26300 上用 PowerShell 7.6.10 运行的。
 - LangGraph agent 和 harness 运行在运行脚本的机器之外，例如运行在一个有自己托管标识的 container app 里。
 - Sweden Central 以外的区域，`gpt-5.5` 和 `gpt-4.1-mini` 以外的模型，其他 sandbox 规格。
@@ -172,3 +215,6 @@ python -m pytest -q tests
 - 能力测试里模型故障以外的依赖故障：配额用尽、角色被移除、汇率 API 不可用、`up.ps1` 第 2 步期间 `github.com` 无法访问。
 - 等待新角色分配生效：`tools/sbx.py create` 和 `hello` 在平台还拒绝新角色时会重试，而这里的每一套部署都是第一次就成功。
 - Azure 门户里的 sandbox 页面：结果都是控制台输出。
+- 实现二：实体 PC，以及带 GPU 或 NPU 的 PC；llama.cpp 的其他版本；Windows、macOS 和 Ubuntu 24.04 以外的 Linux 发行版，包括不需要 AppArmor 配置文件 bubblewrap 就能启动命令的系统；Qwen3-8B 以外的模型。
+- 实现二：在同一台机器上再次运行 `pc/install.sh`，以及它的选项 `--model`、`--context`、`--threads`、`--port`、`--state` 和 `--python`；这次实测用默认设置运行了一次。
+- 实现二：让沙箱里的命令联网访问部分主机（需要 `slirp4netns`）；多个对话或调用方同时运行。

@@ -1,5 +1,6 @@
-"""The second way (tools/foundry.py): how a response of the harness hosted by Foundry is read, the two calls into it with a
-fake client, and the checks of infra/foundry/verify.ps1 on the saved records of one real verification and on changed copies.
+"""The Foundry-hosted variant (tools/foundry.py): how a response of the harness hosted by Foundry is read, the two calls
+into it with a fake client, and the checks of infra/foundry/verify.ps1 on the saved records of one real verification and
+on changed copies.
 
 tests/data/foundry_verify.json holds what tools/foundry.py verify recorded for one deployment. Importing tools/foundry.py
 needs no Azure package.

@@ -1,5 +1,5 @@
-"""Runs the LangGraph agent on your machine with the Microsoft Copilot harness hosted by Microsoft Foundry: the second way
-of this repository, with no sandbox of your own.
+"""Runs the LangGraph agent on your machine with the Microsoft Copilot harness hosted by Microsoft Foundry: the variant
+of setup 1 in which Foundry hosts the harness, with no sandbox of your own.
 
 The graph is agent/graph.py, unchanged. This script passes it two other functions for its harness tools:
 - ask_harness(task): one response of a Foundry prompt agent on the Microsoft Copilot harness, in the Foundry conversation

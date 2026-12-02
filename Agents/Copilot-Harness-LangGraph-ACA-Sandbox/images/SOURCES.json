@@ -62,7 +62,7 @@
   },
   {
    "file": "architecture-foundry-en.png",
-   "what": "the second way, the harness hosted by Microsoft Foundry: what infra/foundry/up.ps1 creates and the seven steps of a turn, English labels",
+   "what": "the variant in which Microsoft Foundry hosts the harness: what infra/foundry/up.ps1 creates and the seven steps of a turn, English labels",
    "author": "Xinyu Wei",
    "kind": "original explanatory diagram of this repository, not an official Microsoft figure",
    "icons": "Microsoft Azure architecture icons and Microsoft Entra architecture icons",
@@ -82,6 +82,30 @@
    "size_px": [
     1770,
     1209
+   ]
+  },
+  {
+   "file": "architecture-pc-en.png",
+   "what": "setup 2 on one PC: what pc/install.sh sets up and the eight steps of a turn and of the installation, English labels",
+   "author": "Xinyu Wei",
+   "kind": "original explanatory diagram of this repository, not an official Microsoft figure",
+   "icons": "Microsoft Azure architecture icons",
+   "sha256": "255f67f5133a2bbf0c711eb8e466644f37cb7624e6500ebb1f0767bd0af566d8",
+   "size_px": [
+    1770,
+    1245
+   ]
+  },
+  {
+   "file": "architecture-pc-zh.png",
+   "what": "the same diagram with Chinese labels",
+   "author": "Xinyu Wei",
+   "kind": "original explanatory diagram of this repository, not an official Microsoft figure",
+   "icons": "Microsoft Azure architecture icons",
+   "sha256": "597c13dc4817e1bce96b20a406084081cb24fa42682bb7cf906d5b1cebaae07c",
+   "size_px": [
+    1770,
+    1245
    ]
   }
  ]

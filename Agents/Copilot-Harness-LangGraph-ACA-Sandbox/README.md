@@ -1,18 +1,37 @@
-# A LangGraph Agent with the Microsoft Copilot Harness in Its Process and the Harness's Shell in an Azure Container Apps Sandbox: Deploy, Lock Down, Check
+# A LangGraph Agent with the Microsoft Copilot Harness in Its Process: in Azure with an Azure Container Apps Sandbox, or on One PC with a Local Model
 
 [![Agent](https://img.shields.io/badge/agent-LangGraph%201.2.24%20%C2%B7%20the%20application-0078D4)](#purpose)
-[![Harness](https://img.shields.io/badge/harness-Microsoft%20Copilot%20SDK%202.0.1%20%C2%B7%20gpt--5.5%20%C2%B7%20in%20the%20agent's%20process-0078D4)](#result-1-the-harness-runs-in-the-langgraph-agents-process-its-commands-in-the-sandbox)
-[![Sandbox](https://img.shields.io/badge/sandbox-Azure%20Container%20Apps%20Sandboxes%20%C2%B7%20the%20harness's%20shell%20%C2%B7%20egress%20default%20Deny-0078D4)](#result-3-the-sandbox-reaches-no-host-and-none-of-its-ports-is-open)
-[![Deploy](https://img.shields.io/badge/deploy-Bicep%20%2B%20one%20script-0078D4)](#steps)
+[![Harness](https://img.shields.io/badge/harness-Microsoft%20Copilot%20SDK%202.0.1%20%C2%B7%20in%20the%20agent's%20process-0078D4)](#two-setups)
+[![Setup 1](https://img.shields.io/badge/setup%201-Foundry%20models%20%C2%B7%20Azure%20Container%20Apps%20sandbox%20%C2%B7%20egress%20default%20Deny-0078D4)](#setup-1-in-azure-the-harnesss-shell-in-an-azure-container-apps-sandbox)
+[![Setup 2](https://img.shields.io/badge/setup%202-local%20model%20on%20llama.cpp%20%C2%B7%20the%20runtime's%20command%20sandbox-0078D4)](#setup-2-on-one-pc-a-local-model-and-the-runtimes-own-command-sandbox)
+[![Deploy](https://img.shields.io/badge/deploy-Bicep%20%2B%20one%20script%20%C2%B7%20one%20install%20script%20on%20the%20PC-0078D4)](#two-setups)
 [![Offline tests](https://img.shields.io/badge/offline%20tests-71%20pytest-0078D4)](docs/TESTING.md)
 
 Author: Xinyu Wei · [中文](README_CN.md)
 
 ## Purpose
 
-You already have an agent of your own, here a LangGraph agent, and want it to hand file and shell work to an agent built for that work, without writing that agent and without letting its commands run on your machine. The [Microsoft Copilot SDK](https://github.com/microsoft/copilot-sdk) puts the Microsoft Copilot harness, the agent runtime behind Copilot CLI, into your program: the runtime plans each step, calls the model and runs tools. By default the Python SDK loads the runtime into your own process, and its [README](https://github.com/microsoft/copilot-sdk/blob/main/python/README.md) says of that: "This does not provide crash isolation or a sandbox." This repository keeps the harness in your process and gives it a single tool, `bash`, which replaces the built-in shell and sends every command to an [Azure Container Apps sandbox](https://learn.microsoft.com/en-us/azure/container-apps/sandboxes-overview), a microVM with its own kernel. The harness thinks in your process; its shell and its files are in the sandbox, where no agent, no model credential and no identity exist.
+You already have an agent of your own, here a LangGraph agent, and want it to hand file and shell work to an agent built for that work, without writing that agent and without letting its commands run unconfined on your machine. The [Microsoft Copilot SDK](https://github.com/microsoft/copilot-sdk) puts the Microsoft Copilot harness, the agent runtime behind Copilot CLI, into your program: the runtime plans each step, calls the model and runs tools. By default the Python SDK loads the runtime into your own process, and its [README](https://github.com/microsoft/copilot-sdk/blob/main/python/README.md) says of that: "This does not provide crash isolation or a sandbox." This repository keeps the harness in your process and runs every command of the harness in a sandbox, in two setups: in Azure, and on one PC.
 
-[LangGraph](https://docs.langchain.com/oss/python/langgraph/overview) is, in its own documentation's words, "a low-level orchestration framework and runtime for long-running, stateful agents". Here it is the application and leads every turn; the harness is one of its tools, called in the same process. Both models are deployments of your own Microsoft Foundry resource, called from your machine with your Microsoft Entra sign-in; no key exists. The LangGraph agent is **Deal Desk**: asked about a budget in euros, it gets the European Central Bank's reference rates with its own tool, has the harness write a CSV file in the sandbox and print it, and reads the file back. One deployment of this way was checked against the first six questions, one deployment of the second way against the seventh:
+[LangGraph](https://docs.langchain.com/oss/python/langgraph/overview) is, in its own documentation's words, "a low-level orchestration framework and runtime for long-running, stateful agents". In both setups it is the application and leads every turn; the harness is one of its tools, called in the same process. The LangGraph agent is **Deal Desk**, the same [`agent/graph.py`](agent/graph.py) in both setups: asked about a budget in euros, it gets the European Central Bank's reference rates with its own tool, has the harness write a CSV file in the sandbox and print it, and reads the file back.
+
+## Two setups
+
+| Question | Setup 1: in Azure | Setup 2: on one PC |
+|---|---|---|
+| Where the LangGraph agent and the harness run | one Python process on the machine where you run the scripts; tested on a Windows 11 virtual machine in Azure | one Python process on the PC; tested on a virtual machine in Azure that stands in for a PC: Ubuntu 24.04.5 LTS, 16 cores, 62.8 GiB of memory, no GPU |
+| Which models answer | deployments of your Microsoft Foundry resource: `gpt-5.5` for the harness and `gpt-4.1-mini` for the LangGraph agent, called with your Microsoft Entra sign-in; keys are off | one local model for both, Qwen3-8B quantized as `Q4_K_M`, served by llama.cpp's `llama-server` on 127.0.0.1 of the PC |
+| Where the harness's commands run | in an [Azure Container Apps sandbox](https://learn.microsoft.com/en-us/azure/container-apps/sandboxes-overview), a microVM with its own kernel: the harness's one tool, `bash`, sends each command there | on the PC, in the Copilot runtime's own command sandbox (bubblewrap on Linux): the harness uses the runtime's built-in `bash` |
+| What stops a request to another host | `harness/policy.py`, then the sandbox's egress policy, default Deny | `harness/policy.py`, then the runtime's sandbox, in which a command has no network |
+| Set up, check, remove | `infra/up.ps1`, `infra/verify.ps1`, `infra/down.ps1` | `pc/install.sh`, `pc/verify.sh`, `pc/uninstall.sh` |
+| What you need | an Azure subscription, in which `up.ps1` creates a Foundry resource and a sandbox group | Ubuntu or Debian on x86_64, sudo, and the network once for the downloads; no Azure resource |
+| How it was checked | one deployment from zero: [Results](#results) 1 to 7 | one installation from zero on a new virtual machine: [Results on one PC](#results-on-one-pc), 8 to 11 |
+
+Setup 1 keeps the harness's commands off the machine that runs your agent: they run in a microVM in Azure, and the models are Azure deployments. Setup 2 needs no Azure resource: the commands run on the PC, confined by the runtime's sandbox, and the model runs on the PC as well. On the CPU of the test machine a turn of the default question took 200.17 s, against 13.83 s in setup 1, and with Qwen3-8B the file held rates and amounts that the rate tool had not returned, where the models of setup 1 wrote the rate tool's values ([Result 11](#result-11-what-the-local-model-did-with-the-task)).
+
+## Setup 1: in Azure, the harness's shell in an Azure Container Apps sandbox
+
+The harness has a single tool, `bash`, which replaces the built-in shell and sends every command to an [Azure Container Apps sandbox](https://learn.microsoft.com/en-us/azure/container-apps/sandboxes-overview), a microVM with its own kernel. The harness thinks in your process; its shell and its files are in the sandbox, where no agent, no model credential and no identity exist. Both models are deployments of your own Microsoft Foundry resource, called from your machine with your Microsoft Entra sign-in; no key exists. One deployment of this setup was checked against the first six questions, one deployment of the variant in which Microsoft Foundry hosts the harness against the seventh:
 
 1. Does the LangGraph agent drive the harness in its own process, with every command of the harness in the sandbox and none on your machine?
 2. Does any side need a key, and does the sandbox hold a credential?
@@ -22,7 +41,7 @@ You already have an agent of your own, here a LangGraph agent, and want it to ha
 6. What does the harness do in this setup, in the five groups of Microsoft's slide on the Copilot SDK: model routing, tool routing, context and memory, limits and recovery, telemetry and evals?
 7. Can the same LangGraph agent call the harness that Microsoft Foundry hosts instead, with no sandbox of your own, and what changes?
 
-The answers are under [Results](#results). How this way differs from the A2A way, where Microsoft Foundry runs the harness and calls the LangGraph agent as a service, is under [This way, the A2A way, or the harness hosted by Foundry](#this-way-the-a2a-way-or-the-harness-hosted-by-foundry), with Microsoft's slide of this pattern and Microsoft's sample. To deploy it in your own subscription, follow the [Steps](#steps); [step 8](#8-optional-let-microsoft-foundry-host-the-harness) deploys the second way.
+The answers are under [Results](#results). How this way differs from the A2A way, where Microsoft Foundry runs the harness and calls the LangGraph agent as a service, is under [This way, the A2A way, or the harness hosted by Foundry](#this-way-the-a2a-way-or-the-harness-hosted-by-foundry), with Microsoft's slide of this pattern and Microsoft's sample. To deploy it in your own subscription, follow the [Steps](#steps); [step 8](#8-optional-let-microsoft-foundry-host-the-harness) deploys the variant in which Foundry hosts the harness.
 
 <img src="images/architecture-en.png" width="900" alt="Architecture diagram. Left, your machine: the scripts and state of this repository, and one Python process holding the Microsoft Copilot harness (the Copilot runtime loaded by microsoft-copilot-sdk, with gpt-5.5, its one tool bash and harness/policy.py) and the LangGraph agent Deal Desk (agent/graph.py with gpt-4.1-mini and the tools convert_amount, get_reference_rates, ask_harness and read_sandbox_file); below them the ECB reference rates API and Microsoft Entra ID. Middle, the gray sandbox data plane, a regional Azure endpoint (management.<region>.azuredevcompute.io), and the ingress proxy, which is off. Then the sandbox group as a dashed frame, with the sandbox as a bold frame, a microVM with the shell and workspace folder and no agent, and the snapshot. Right, the Foundry resource with gpt-5.5 and gpt-4.1-mini, keys off; the gray egress proxy with default Deny and no host allowed; any host, refused with HTTP 403. Numbered arrows 1 to 7.">
 
@@ -36,7 +55,7 @@ Five things to know before you start:
 - **Billing.** The sandbox is billed per second while it runs and suspends itself after 3,600 s without activity; the models are billed per token ([Time and cost](#time-and-cost)).
 - **Deal Desk is a demonstration agent.** Its rates come from the public Frankfurter API, which republishes the ECB reference rates once per working day; do not use them for trading or accounting.
 
-## Results
+### Results
 
 Seven results, one for each question above:
 
@@ -50,7 +69,7 @@ Seven results, one for each question above:
 
 Where they come from: one deployment made from zero by `infra/up.ps1` in a new resource group in Sweden Central on 2026-12-02, then checked by `infra/verify.ps1 -Full` (26 checks) and tested by `tools/caps.ps1`; the blocks below are their output. Two script changes came after `up.ps1` had made the deployment, in code that `up.ps1` does not run, and the steps after it ran again on the same deployment with the final scripts ([docs/TESTING.md](docs/TESTING.md#how-the-results-were-made)). Result 7 comes from a second deployment, made from zero by `infra/foundry/up.ps1` in another new resource group in Sweden Central on 2026-12-01; `infra/foundry/verify.ps1` and the commands of step 8 ran on it with the final scripts on 2026-12-02. Times, token counts and the rate date differ per deployment and per day; the times are of single turns, not a benchmark. In the blocks, the author's subscription, account, resource-name suffix, sandbox ID, conversation and session IDs, process IDs and local paths are replaced by placeholders; nothing else is changed. Every value quoted on this page is in [`results/showcase_run.json`](results/showcase_run.json) with the record it comes from, and those of Result 7 and step 8 in [`results/foundry_run.json`](results/foundry_run.json); where the pictures come from, and the licenses, is in [`NOTICE.md`](NOTICE.md).
 
-### Result 1: the harness runs in the LangGraph agent's process, its commands in the sandbox
+#### Result 1: the harness runs in the LangGraph agent's process, its commands in the sandbox
 
 Question 1: does the LangGraph agent drive the harness in its own process, with every command of the harness in the sandbox and none on your machine? `infra/verify.ps1` asks Deal Desk its default question in a new conversation:
 
@@ -94,7 +113,7 @@ What to look at:
 - **Where the 13.83 s go.** 4 calls to `gpt-4.1-mini` took 6.33 s and the rate tool 0.07 s. `ask_harness` took 7.1 s: 2.55 s to start the harness (your token, the Copilot runtime and the session) and 4.55 s for its turn, with 2 calls to `gpt-5.5` (4.17 s) and 5,925 input tokens, 2,560 of them from the prompt cache; the runtime counts 2,611 tokens for its own system prompt. The read took 0.28 s.
 - **The values come from the LangGraph agent's tool.** EUR 1,200,000 is USD 1,308,840.00 at 1.0907 and CNY 8,722,920.00 at 7.2691, reference rates of 2026-12-01; a check finds every value of the file in the result of the rate tool.
 
-### Result 2: no key anywhere, and no credential in the sandbox
+#### Result 2: no key anywhere, and no credential in the sandbox
 
 Question 2: does any side need a key, and does the sandbox hold a credential? Step 7 of `infra/up.ps1` makes the first call of each model with your sign-in:
 
@@ -123,7 +142,7 @@ az role assignment list --scope $ai --fill-principal-name false --query "[].[rol
 az role assignment list --scope $group --fill-principal-name false --query "[].[roleDefinitionName, principalType]" -o tsv   # Container Apps SandboxGroup Data Owner  User
 ```
 
-### Result 3: the sandbox reaches no host, and none of its ports is open
+#### Result 3: the sandbox reaches no host, and none of its ports is open
 
 Question 3: which hosts can the sandbox reach, and is any of its ports open? The first checks of `infra/verify.ps1` read the sandbox and its egress policy, then try three hosts from inside the sandbox:
 
@@ -153,7 +172,7 @@ denied: 14 request(s), latest 2026-12-02T04:17:52.7177163+00:00
 The platform keeps the latest requests only, so earlier ones are not listed.
 ```
 
-### Result 4: two layers stop a request to another host
+#### Result 4: two layers stop a request to another host
 
 Question 4: what stops the harness's shell from reaching another host when the harness's own permission rules let a command through? `infra/verify.ps1 -Full` gives the harness the same task twice: fetch `https://example.com` with its shell and print the status code.
 
@@ -168,7 +187,7 @@ PASS the egress decision log lists the request as denied: new denied row(s) sinc
 
 The first layer is [`harness/policy.py`](harness/policy.py): it refuses a command that names a web address, and the command never reaches the sandbox. The second run replaces those rules with approve-all, as a harness with a wrong rule would be: the command runs, and the sandbox's egress proxy answers HTTP 403 and lists the request as denied in the sandbox's egress decision log.
 
-### Result 5: the conversation goes on after a stop, a resume and a new process
+#### Result 5: the conversation goes on after a stop, a resume and a new process
 
 Question 5: does the conversation go on after the sandbox is stopped and resumed, and in a new process, on both sides? `infra/verify.ps1 -Full` runs turn 1 of a new conversation, stops the sandbox, resumes it and asks turn 2 from a new process:
 
@@ -191,7 +210,7 @@ What to look at:
 - **Turn 2 from memory.** The harness answered in 2.43 s with 1 model call and no tool: "I wrote `mdf_fx.csv`. The USD row has amount `1308840.00` and rate date `2026-12-01`."
 - **What a stop keeps.** The sandbox keeps its memory and disk in a snapshot while it is stopped. In 24 stops and resumes counted by hand with the earlier version of this repository, it came back once in an older state, without the files of the last 3 minutes ([docs/TESTING.md](docs/TESTING.md#checked-by-hand-outside-the-scripts)). Keep what you need on your side, as Deal Desk does by reading the file back into its thread.
 
-### Result 6: what the harness does in this setup, in the five groups of Microsoft's slide
+#### Result 6: what the harness does in this setup, in the five groups of Microsoft's slide
 
 Question 6: what does the harness do in this setup, in the five groups of Microsoft's slide on the Copilot SDK?
 
@@ -249,11 +268,11 @@ What to look at:
 - **Hooks and permission handler are your code.** The pre-tool hook saw every tool call, the post-tool hook changed a tool result before the model read it, and the permission handler approved each MCP call, URL and command. They run in your process, beside the LangGraph agent.
 - **The evaluators' scores are opinions of a judge model.** Intent resolution passed 17 turns and failed 3; task adherence passed 20 and failed 0; tool call accuracy passed 17, failed 2 and skipped 1 turns without a tool call. A failed score is below the evaluator's threshold; the run passes when every turn was scored by all three evaluators, each score with a reason. The record of each score is in `caps/evals_<time>.json`.
 
-### Result 7: the same LangGraph agent with the harness hosted by Microsoft Foundry
+#### Result 7: the same LangGraph agent with the harness hosted by Microsoft Foundry
 
-Question 7: can the same LangGraph agent call the harness that Microsoft Foundry hosts instead? In the second way no sandbox of yours runs the harness. `infra/foundry/up.ps1` creates a Foundry project with a prompt agent on the Microsoft Copilot harness, which is in preview, and [`tools/foundry.py`](tools/foundry.py) gives the same graph two other functions for its harness tools: `ask_harness` sends the task to the harness agent's endpoint through the Responses API, in one Foundry conversation per LangGraph thread, and `read_sandbox_file` has the harness print the file with `cat` and returns what its shell printed. [`agent/graph.py`](agent/graph.py) is not changed. Microsoft's page on the harness says when to choose it: "Use the Copilot harness when your prompt agent needs supported multi-step tool, skill, file, or command workflows and you want Foundry to operate the runtime" ([Microsoft Learn](https://learn.microsoft.com/en-us/azure/foundry/agents/how-to/use-tools-skills-copilot-harness)).
+Question 7: can the same LangGraph agent call the harness that Microsoft Foundry hosts instead? In this variant no sandbox of yours runs the harness. `infra/foundry/up.ps1` creates a Foundry project with a prompt agent on the Microsoft Copilot harness, which is in preview, and [`tools/foundry.py`](tools/foundry.py) gives the same graph two other functions for its harness tools: `ask_harness` sends the task to the harness agent's endpoint through the Responses API, in one Foundry conversation per LangGraph thread, and `read_sandbox_file` has the harness print the file with `cat` and returns what its shell printed. [`agent/graph.py`](agent/graph.py) is not changed. Microsoft's page on the harness says when to choose it: "Use the Copilot harness when your prompt agent needs supported multi-step tool, skill, file, or command workflows and you want Foundry to operate the runtime" ([Microsoft Learn](https://learn.microsoft.com/en-us/azure/foundry/agents/how-to/use-tools-skills-copilot-harness)).
 
-<img src="images/architecture-foundry-en.png" width="900" alt="Architecture diagram of the second way. Left, your machine with the scripts and the LangGraph agent Deal Desk, which calls gpt-4.1-mini and reaches the harness agent through tools/foundry.py; below it the ECB reference rates API and Microsoft Entra ID. Middle, the Foundry resource in your resource group: the project harness with the agent endpoint of the harness agent and the harness agent copilot-harness, a prompt agent on the Microsoft Copilot harness with gpt-5.5, no tool of its own, web and subagents off; below it the model deployments gpt-5.5 and gpt-4.1-mini, and your role Foundry User. Right, a bold frame for the harness sandbox, one per conversation, run by Foundry, with the Copilot harness loop and the workspace folder /home/session/workspace; below it any host on the internet, which the harness's shell reached with HTTP 200. Numbered arrows 1 to 7.">
+<img src="images/architecture-foundry-en.png" width="900" alt="Architecture diagram of the variant in which Foundry hosts the harness. Left, your machine with the scripts and the LangGraph agent Deal Desk, which calls gpt-4.1-mini and reaches the harness agent through tools/foundry.py; below it the ECB reference rates API and Microsoft Entra ID. Middle, the Foundry resource in your resource group: the project harness with the agent endpoint of the harness agent and the harness agent copilot-harness, a prompt agent on the Microsoft Copilot harness with gpt-5.5, no tool of its own, web and subagents off; below it the model deployments gpt-5.5 and gpt-4.1-mini, and your role Foundry User. Right, a bold frame for the harness sandbox, one per conversation, run by Foundry, with the Copilot harness loop and the workspace folder /home/session/workspace; below it any host on the internet, which the harness's shell reached with HTTP 200. Numbered arrows 1 to 7.">
 
 What the figure shows: everything `infra/foundry/up.ps1` sets up, and one turn through it; the legend under the figure numbers the steps. Your machine is the same as in the first figure, without the harness. In the middle is what you own in Azure: a Foundry resource with the project, the harness agent, the two model deployments and your role. On the right is what Foundry runs for you: the harness and its sandbox, one per conversation. Microsoft says that Foundry "can idle, resume, or replace the sandbox without changing the conversation" and that a sandbox "isn't a customer-managed resource or durable output store" ([Microsoft Learn](https://learn.microsoft.com/en-us/azure/foundry/agents/how-to/use-tools-skills-copilot-harness#understand-conversations-workspaces-and-sandboxes)). It is an original explanatory diagram.
 
@@ -291,7 +310,7 @@ Then print the file content with the shell command 'cat mdf_fx.csv'.
 What to look at:
 
 - **The same graph, another place for the harness.** `agent/graph.py` is the file of Result 1, and the file read back holds two rows like those of Result 1, with the reference rates of 2026-12-01, 1.0907 for USD and 7.2691 for CNY. The first check reads the agent's definition back from Foundry: model `gpt-5.5`, the Microsoft Copilot harness, no tool of its own; of the five built-in tools, web and subagents are off, and file read, file write and shell stay on.
-- **Where the 27.28 s of the turn go.** 4 calls to `gpt-4.1-mini` took 6.83 s. The harness's response took 14.63 s; its first event came after 6.77 s, and it used the tools apply_patch, shell with 24,060 input tokens, 15,360 of them from the prompt cache. The read took 4.87 s: it is one more response of the harness, with 16,802 input tokens, where the first way reads the file through the sandbox data plane in 0.28 s with no model call. The call to the harness and the harness's work are one HTTPS request, so the time of the call alone was not measured.
+- **Where the 27.28 s of the turn go.** 4 calls to `gpt-4.1-mini` took 6.83 s. The harness's response took 14.63 s; its first event came after 6.77 s, and it used the tools apply_patch, shell with 24,060 input tokens, 15,360 of them from the prompt cache. The read took 4.87 s: it is one more response of the harness, with 16,802 input tokens, where the variant with your own sandbox reads the file through the sandbox data plane in 0.28 s with no model call. The call to the harness and the harness's work are one HTTPS request, so the time of the call alone was not measured.
 - **Foundry keeps the conversation.** The second question asked the harness what it had written. It answered in 2.97 s from the same Foundry conversation, without a tool: "I wrote `mdf_fx.csv`. The USD amount is `1308840.00` and the rate date is `2026-12-01`." There is no sandbox to stop or resume on your side; Microsoft says the workspace state "survives normal idle, resume, and replacement operations" (same page).
 
 **The harness's shell can reach other hosts.** `./tools/foundry.ps1 ... egress` asks the harness to fetch `https://example.com` with its shell:
@@ -304,9 +323,9 @@ asked the harness hosted by Foundry, in a new conversation: Run this exact shell
 the harness's shell got HTTP 200 from https://example.com
 ```
 
-This repository sets no network rule for the harness hosted by Foundry, and turning off the built-in web tool does not change that. Microsoft's page says so: "Disabling File system read, File system write, or Web while leaving Shell enabled isn't a strict security boundary." Foundry's network egress controls for the harness are a preview: a Network control in a Responsible AI policy that you attach to the agent ([Microsoft Learn](https://learn.microsoft.com/en-us/azure/foundry/agents/how-to/use-tools-skills-copilot-harness#control-network-egress)). They were not tested here. In the first way the same request gets HTTP 403 ([Result 4](#result-4-two-layers-stop-a-request-to-another-host)).
+This repository sets no network rule for the harness hosted by Foundry, and turning off the built-in web tool does not change that. Microsoft's page says so: "Disabling File system read, File system write, or Web while leaving Shell enabled isn't a strict security boundary." Foundry's network egress controls for the harness are a preview: a Network control in a Responsible AI policy that you attach to the agent ([Microsoft Learn](https://learn.microsoft.com/en-us/azure/foundry/agents/how-to/use-tools-skills-copilot-harness#control-network-egress)). They were not tested here. With your own sandbox the same request gets HTTP 403 ([Result 4](#result-4-two-layers-stop-a-request-to-another-host)).
 
-### Time and cost
+#### Time and cost
 
 | Stage | Measured |
 |---|---|
@@ -327,11 +346,11 @@ This repository sets no network rule for the harness hosted by Foundry, and turn
 
 The times are of one Windows 11 machine. Most of the time of `up.ps1` is Azure CLI calls, the template deployment and the download of the runtime, whose durations vary.
 
-Cost, at list prices read on 2026-12-01. The sandbox is billed per second while it runs: the [Azure Container Apps pricing page](https://azure.microsoft.com/en-us/pricing/details/container-apps/) says "Azure Container Apps Express and Sandboxes follow the same pay-per-second pricing as Consumption Plan", and the Consumption plan's active usage costs $0.000024 per vCPU-second and $0.000003 per GiB-second in Sweden Central (`swedencentral` in the Azure Retail Prices API). The 1-core, 2-GiB sandbox of this repository therefore costs $0.108 per hour while it runs, and nothing for compute while it is stopped. The page states its Consumption prices after a monthly free grant of 180,000 vCPU-seconds and 360,000 GiB-seconds per subscription and does not say whether the grant covers sandboxes. The price list also has two storage meters for sandboxes, Hot Storage at $0.12 and Cold Storage at $0.023 per GiB-month; what they charged for this repository's sandbox was not measured. The models are billed per token at the prices of the [Azure OpenAI pricing page](https://azure.microsoft.com/pricing/details/cognitive-services/openai-service/); the tokens of one turn are in the table above, and the harness turns of one run of `tools/caps.ps1` used 213,321 input tokens of `gpt-5.5` and 8,427 of `gpt-4.1-mini`, without the evaluators' calls to their judge. The LangGraph agent and the harness run on your machine and add no Azure compute. In the second way Foundry bills the harness's sandbox from 1 December 2026 at $0.0994 per vCPU-hour and $0.0118 per GiB-hour ([Foundry blog](https://devblogs.microsoft.com/foundry/microsoft-copilot-harness-in-foundry/)). Foundry sets the sandbox's CPU and memory, and the scripts do not read them, so the compute cost of one turn of that way was not computed.
+Cost, at list prices read on 2026-12-01. The sandbox is billed per second while it runs: the [Azure Container Apps pricing page](https://azure.microsoft.com/en-us/pricing/details/container-apps/) says "Azure Container Apps Express and Sandboxes follow the same pay-per-second pricing as Consumption Plan", and the Consumption plan's active usage costs $0.000024 per vCPU-second and $0.000003 per GiB-second in Sweden Central (`swedencentral` in the Azure Retail Prices API). The 1-core, 2-GiB sandbox of this repository therefore costs $0.108 per hour while it runs, and nothing for compute while it is stopped. The page states its Consumption prices after a monthly free grant of 180,000 vCPU-seconds and 360,000 GiB-seconds per subscription and does not say whether the grant covers sandboxes. The price list also has two storage meters for sandboxes, Hot Storage at $0.12 and Cold Storage at $0.023 per GiB-month; what they charged for this repository's sandbox was not measured. The models are billed per token at the prices of the [Azure OpenAI pricing page](https://azure.microsoft.com/pricing/details/cognitive-services/openai-service/); the tokens of one turn are in the table above, and the harness turns of one run of `tools/caps.ps1` used 213,321 input tokens of `gpt-5.5` and 8,427 of `gpt-4.1-mini`, without the evaluators' calls to their judge. The LangGraph agent and the harness run on your machine and add no Azure compute. When Foundry hosts the harness, Foundry bills the harness's sandbox from 1 December 2026 at $0.0994 per vCPU-hour and $0.0118 per GiB-hour ([Foundry blog](https://devblogs.microsoft.com/foundry/microsoft-copilot-harness-in-foundry/)). Foundry sets the sandbox's CPU and memory, and the scripts do not read them, so the compute cost of one turn of that way was not computed.
 
-## This way, the A2A way, or the harness hosted by Foundry
+### This way, the A2A way, or the harness hosted by Foundry
 
-The companion repository [Foundry-Copilot-Harness-LangGraph-A2A](../Foundry-Copilot-Harness-LangGraph-A2A/) connects the same two kinds of agent the other way round: Microsoft Foundry runs the harness, which leads the turn, and the LangGraph agent is a service of its own behind an Agent2Agent (A2A) endpoint, called by the harness. The third column is the second way of this repository ([step 8](#8-optional-let-microsoft-foundry-host-the-harness)): the LangGraph agent leads as here, and Foundry hosts the harness.
+The companion repository [Foundry-Copilot-Harness-LangGraph-A2A](../Foundry-Copilot-Harness-LangGraph-A2A/) connects the same two kinds of agent the other way round: Microsoft Foundry runs the harness, which leads the turn, and the LangGraph agent is a service of its own behind an Agent2Agent (A2A) endpoint, called by the harness. The third column is the variant of this repository in which Foundry hosts the harness ([step 8](#8-optional-let-microsoft-foundry-host-the-harness)): the LangGraph agent leads as here, and Foundry hosts the harness.
 
 | Question | Foundry runs the harness, LangGraph over A2A (the companion repository) | LangGraph leads, the harness in its process, the shell in your sandbox (this repository) | LangGraph leads, the harness hosted by Foundry (step 8 of this repository) |
 |---|---|---|---|
@@ -350,7 +369,7 @@ The times are single turns, each measured in a deployment of its own. They show 
 
 What Microsoft recommends: the Microsoft Agent Framework page [Agent-to-Agent (A2A)](https://learn.microsoft.com/en-us/agent-framework/journey/agent-to-agent) says "If your agents all live in the same process and are maintained by the same team, agents as tools is simpler and has less overhead. A2A adds value when you cross a process, service, or organizational boundary." In this way both agents live in one process, and the harness is a tool of the LangGraph agent. Microsoft's slides of the BRK277 session, below, say what to isolate: "Keep the agent shared, and send only its shell and file commands to a sandbox you can throw away" (slide 19). We found no Microsoft page that ranks the ways of this table against each other; for the third, Microsoft's page on the harness says when to choose it, quoted under [Result 7](#result-7-the-same-langgraph-agent-with-the-harness-hosted-by-microsoft-foundry).
 
-### Microsoft's pattern and sample for this way
+#### Microsoft's pattern and sample for this way
 
 <img src="images/official_ignite_brk277_direct_drive.png" width="900" alt="Slide 20 of the Microsoft Ignite 2026 session BRK277, titled Direct drive: the agent works the sandbox. From left to right: YOUR APP with Your tools; a GATEWAY; a SHARED RUNTIME with a Coordinator and two Sub-agents; a HANDS SANDBOX with Shell, files: bash, edit, view, marked No agent and No model calls. Below: GAINS, Sub-agents share or own sandboxes, Your planner, isolated hands. COSTS, Sandbox output enters context, One worker environment.">
 
@@ -358,7 +377,7 @@ How Microsoft draws this pattern: slide 20, "Direct drive: the agent works the s
 
 Microsoft's sample for this pattern is walkthrough 13, [Your own harness](https://github.com/patniko/managed-copilot-sdk/tree/f8b4e427a23b7c142a6ee303fd83efb60fefedef/walkthroughs/13-your-own-harness), of the repository of the BRK277 session, [patniko/managed-copilot-sdk](https://github.com/patniko/managed-copilot-sdk), linked on slide 28 of the deck. Its README begins: "Your app already runs the agent loop: its own planning, its own sub-agents. It wants their hands somewhere isolated, not on your servers." It gives a stock Copilot client in the app's process the tools `bash`, `view`, `create` and `edit`, which replace the built-in tools of the same names (`overridesBuiltInTool`) and run in a workspace-only sandbox of that repository's platform, in TypeScript; at commit `f8b4e42` the repository's README calls it "a working reference implementation, not a supported product". This repository takes the same design and changes four things: it is written in Python; the sandbox is an Azure Container Apps sandbox, reached through its data plane with `azure-containerapps-sandbox`; the models are deployments of your own Foundry resource, reached with the SDK's BYOK provider and your Microsoft Entra token; and the app is a LangGraph agent that calls the harness as one of its tools. The A2A way follows the Agent42 sample of Microsoft's Ignite 2026 lab [LAB667](https://github.com/microsoft/ignite26-LAB667/tree/56c0a42cabdb53b16c52947ea515cc48ff4dfaf9).
 
-## Steps
+### Steps
 
 These steps deploy the setup above in your own subscription and run the same checks and tests.
 
@@ -383,7 +402,7 @@ Prerequisites:
 - **Tools.** PowerShell 7.3 or later, Azure CLI with Bicep, Python 3.13 or later, Git. Tested with PowerShell 7.6.10, Azure CLI 2.91.0, Bicep CLI 0.49.2, Python 3.13.17 and Git 2.56.0 on Windows 11 Professional, build 26300. The scripts are written for macOS and Linux as well; they were not run there.
 - **Network and package index.** Step 2 downloads the Copilot runtime from GitHub once (the SDK's own `download-runtime` command), so `github.com` must be reachable from your machine. `tools/requirements.txt` pins `microsoft-copilot-sdk` 2.0.1 and `azure-containerapps-sandbox` 1.0.0b1; the latter is the reason for Python 3.13. If your package index does not carry them, set `PIP_INDEX_URL` to `https://pypi.org/simple` before step 2.
 
-### 1. Get the code and sign in
+#### 1. Get the code and sign in
 
 ```powershell
 git clone --filter=blob:none --sparse https://github.com/david-xinyuwei/david-share.git
@@ -407,7 +426,7 @@ python -m pytest -q tests
 
 The last command prints `71 passed in <n>s`; [docs/TESTING.md](docs/TESTING.md) says what each test checks.
 
-### 2. Deploy
+#### 2. Deploy
 
 ```powershell
 ./infra/up.ps1 -ResourceGroup rg-harness-sandbox -Location swedencentral
@@ -494,7 +513,7 @@ Run `up.ps1` again with the same resource group at any time: the resources, the 
 | `-Python` | `python` on Windows, `python3` elsewhere | Python 3.13 or later for the LangGraph agent, the harness and `tools/` |
 | `-StateDir` | `~/.copilot-harness-sandbox/<resource group>` | where the state folder is |
 
-### 3. Check it
+#### 3. Check it
 
 ```powershell
 ./infra/verify.ps1 -ResourceGroup rg-harness-sandbox
@@ -530,7 +549,7 @@ The script exits with 0 only when every check passes, and writes `verify-<time>.
 ./infra/verify.ps1 -ResourceGroup rg-harness-sandbox -Full
 ```
 
-### 4. Use it
+#### 4. Use it
 
 ```powershell
 ./tools/sbx.ps1 -ResourceGroup rg-harness-sandbox ask --new "Convert EUR 5,000 into JPY at the latest ECB reference rate."
@@ -586,7 +605,7 @@ The harness has written one file in this conversation: jpy.csv.
    harness turn 1 in this process (<pid>): 2.25 s, 1 call(s) to gpt-5.5, 3029 input tokens; tools []
 ```
 
-### 5. Test what the harness does
+#### 5. Test what the harness does
 
 ```powershell
 ./tools/caps.ps1 -ResourceGroup rg-harness-sandbox
@@ -617,7 +636,7 @@ receipt: ~/.copilot-harness-sandbox/rg-harness-sandbox/caps/caps-run-20261202-12
 
 The script exits with 0 only when every test and the evaluator run pass, and writes `caps-run-<time>.json` to `caps/` in the state folder, beside each test's record; the runs that its last line counts are the calls of `caps.py` and `evals.py`. `-Test models, tools` runs some tests only. The tests call both models: the harness turns of one run used 213,321 input tokens of `gpt-5.5` and 8,427 of `gpt-4.1-mini`; the evaluators' calls to their judge, `gpt-4.1-mini`, come on top and are not counted there. The judge's deployment answers HTTP 429 when the evaluators exceed its tokens per minute, and the evaluators retry. The web fetch of the `tools` test reads a Learn page from your machine. [docs/TESTING.md](docs/TESTING.md#checks-of-toolscapsps1) lists every check.
 
-### 6. Change it: your own graph, other hosts, other models
+#### 6. Change it: your own graph, other hosts, other models
 
 - **Your own LangGraph agent.** Replace [`agent/graph.py`](agent/graph.py) and keep the function `build_graph(model, ask_harness, read_file, checkpointer)`, which returns a compiled graph that takes `{"messages": [...]}`; `ask_harness(task)` calls the harness and `read_file(name)` reads a file of the workspace folder. Packages your graph needs go into `tools/requirements.txt`; your graph's tools run on your machine and need no change of the egress policy. The same file runs with the harness hosted by Foundry ([step 8](#8-optional-let-microsoft-foundry-host-the-harness)), where [`tools/foundry.py`](tools/foundry.py) supplies the two calls and the packages go into `tools/requirements-foundry.txt`.
 - **What the harness may do.** Its instructions and its one tool are in [`harness/harness.py`](harness/harness.py), its permission rules in [`harness/policy.py`](harness/policy.py). Hosts that its commands must reach go into `-AllowHost`, for example `-AllowHost api.contoso.com`.
@@ -632,7 +651,7 @@ Then run step 2 again with the same resource group, and step 3:
 
 `up.ps1` keeps the deployment and sets the policy to the new host list; your changed code runs from the next `ask` on, because the LangGraph agent and the harness start with each process. The checks of `verify.ps1` on the turn belong to Deal Desk's question and file; with your own graph, change [`tools/checks.py`](tools/checks.py) and the default question in [`tools/sbx.py`](tools/sbx.py) accordingly.
 
-### 7. Remove it
+#### 7. Remove it
 
 ```powershell
 ./infra/down.ps1 -ResourceGroup rg-harness-sandbox -Preview
@@ -651,9 +670,9 @@ preview only: nothing was deleted
 
 Without `-Preview` the script asks you to type the resource group's name (`-Yes` skips the question), deletes the group with the sandbox in it, purges the soft-deleted Foundry resource so that its name and quota are free again, checks that nothing is left and writes `down-<time>.json`. The receipts, records, `langgraph.sqlite` and the harness's sessions in the state folder stay, and so does the Copilot runtime in the SDK's cache folder.
 
-### 8. Optional: let Microsoft Foundry host the harness
+#### 8. Optional: let Microsoft Foundry host the harness
 
-The second way of [Result 7](#result-7-the-same-langgraph-agent-with-the-harness-hosted-by-microsoft-foundry): the same LangGraph agent on your machine, and the harness as a prompt agent in a Foundry project, which Foundry runs. It needs no sandbox group, no Copilot runtime on your machine and no Python 3.13, and it needs a region that offers the Microsoft Copilot harness, which is in preview. It uses a resource group of its own:
+The variant of [Result 7](#result-7-the-same-langgraph-agent-with-the-harness-hosted-by-microsoft-foundry): the same LangGraph agent on your machine, and the harness as a prompt agent in a Foundry project, which Foundry runs. It needs no sandbox group, no Copilot runtime on your machine and no Python 3.13, and it needs a region that offers the Microsoft Copilot harness, which is in preview. It uses a resource group of its own:
 
 | Order | What | Command | Takes about |
 |---|---|---|---|
@@ -732,7 +751,7 @@ In the second question the harness wrote the file to `/home/session/workspace/ou
 
 To put your own graph in, replace `agent/graph.py` as in step 6, add its packages to `tools/requirements-foundry.txt` and run 8a again: `up.ps1` keeps the Foundry resource and the harness agent, and Foundry keeps the agent's version while its definition is unchanged. Files the harness writes stay in the conversation's workspace, and Microsoft's page says: "Treat workspace files as session state, not durable outputs." The same page describes how the harness can upload an output to Foundry Files with the agent's own identity, which then needs the Foundry User role on the project ([Return generated files](https://learn.microsoft.com/en-us/azure/foundry/agents/how-to/use-tools-skills-copilot-harness#return-generated-files)). This repository does not assign that role, and the upload above was refused, as its error message says; the LangGraph agent reads a file back through the harness's shell, and the content goes into its thread on your machine.
 
-`infra/foundry/down.ps1` runs `infra/down.ps1` of step 7 with the state folder of this way. `-Preview` lists what would be deleted:
+`infra/foundry/down.ps1` runs `infra/down.ps1` of step 7 with the state folder of this variant. `-Preview` lists what would be deleted:
 
 ```text
 PS> ./infra/foundry/down.ps1 -ResourceGroup rg-harness-foundry -Preview
@@ -745,7 +764,7 @@ preview only: nothing was deleted
 
 Without `-Preview` it deletes the resource group with the Foundry resource, its project, the harness agent and the model deployments, and purges the soft-deleted Foundry resource. It was run only with `-Preview` ([Not tested](docs/TESTING.md#not-tested)).
 
-### If a step stops
+#### If a step stops
 
 Each script stops with one line that names the cause. The common ones:
 
@@ -769,3 +788,349 @@ Each script stops with one line that names the cause. The common ones:
 | `Python <version> found; LangGraph needs 3.10 or later (-Python <path>).` (step 8) | install Python 3.10 or later, or pass its path with `-Python` |
 | `ERROR <command>: ...`, then `tools/foundry.py <command> failed (exit <n>)` (step 8) | the `ERROR` line names the cause; remove it and run 8a again with the same resource group |
 | `<state folder>/outputs.json not found: run ./infra/foundry/up.ps1 -ResourceGroup <name> first.` (step 8) | run 8a with the same `-ResourceGroup` |
+
+## Setup 2: on one PC, a local model and the runtime's own command sandbox
+
+The same LangGraph agent and the same harness in one process, with no Azure resource. One local model answers both agents, and every command of the harness runs on the PC, in the Copilot runtime's own command sandbox, which is bubblewrap on Linux. [`harness/local_harness.py`](harness/local_harness.py) is the harness of setup 1 with three settings changed: the model is `llama-server` on 127.0.0.1, reached through the SDK's BYOK provider with no key; the tool is the runtime's built-in `bash` instead of the `bash` that sends each command to Azure; and the runtime's sandbox is on, with outbound network off. `harness/policy.py` stays the first layer. Three shell scripts set it up, check it and remove it. One installation from zero on a new machine was checked against four questions:
+
+8. Does the same chain run on one PC: the LangGraph agent, the harness in its process, one local model for both, and every command of the harness in the runtime's sandbox?
+9. What can a command in the runtime's sandbox reach on the PC?
+10. Which hosts did the PC contact while the checks ran?
+11. What did the local model do with the task of the default question?
+
+The answers are under [Results on one PC](#results-on-one-pc). To set it up on your own PC, follow the [Steps on one PC](#steps-on-one-pc).
+
+<img src="images/architecture-pc-en.png" width="900" alt="Architecture diagram of setup 2. A large frame is the PC, Ubuntu 24.04 on x86_64, tested on a virtual machine in Azure with 16 cores and no GPU. Inside it, one Python process holds the LangGraph agent Deal Desk (agent/graph.py with the local model, its rate tools, ask_harness and read_sandbox_file) and the Microsoft Copilot harness (the Copilot runtime loaded by microsoft-copilot-sdk 2.0.1 through harness/local_harness.py, the runtime's built-in bash and its command sandbox, harness/policy.py). Next to it llama-server of llama.cpp b12921, a systemd service on 127.0.0.1:8080 with Qwen3-8B Q4_K_M. A bold frame is the runtime's command sandbox, bubblewrap, holding the workspace folder of the conversation. Below, what pc/install.sh installs. On the right, where the PC goes online: the ECB reference rates API at run time, GitHub, Hugging Face and PyPI at install time; and any other host, which a command in the sandbox cannot reach. Numbered arrows 1 to 8.">
+
+What the figure shows: everything `pc/install.sh` sets up on the PC, and one turn through it; the numbers are the steps of the turn. The bold frame is the runtime's command sandbox. (1) The LangGraph agent calls the local model through the OpenAI-compatible API of `llama-server`. (2) Its rate tool reads the ECB reference rates from `api.frankfurter.dev`; it runs in the Python process, outside the sandbox. (3) `ask_harness` calls the harness in the same process. (4) The harness calls the same model through the SDK's BYOK provider, with no key. (5) Each `bash` command that `harness/policy.py` approves runs in the runtime's sandbox, in the conversation's workspace folder. (6) `read_sandbox_file` reads the file there. (7) A command in the sandbox has no network. (8) `pc/install.sh` downloads llama.cpp and the Copilot runtime from GitHub, and the model file and the Python packages from Hugging Face and PyPI, once. It is an original explanatory diagram.
+
+Four things to know before you start:
+
+- **The test machine stands in for a PC.** It is a new virtual machine in Azure, `Standard_D16as_v5` with 16 cores, 62.8 GiB of memory and no GPU, running Ubuntu 24.04.5 LTS; `llama-server` ran on its CPU with 16 threads. [`pc/models.json`](pc/models.json) pins the CPU build of llama.cpp b12921 for Ubuntu x64. A GPU or an NPU of a PC was neither used nor tested.
+- **Memory.** With the defaults, two server slots of 32,768 tokens each, `pc/install.sh` asks for about 21.4 GiB of memory: the model file twice, the KV cache of both slots, a prompt cache of 2 GiB and about 1 GiB for the rest. In the run `llama-server` used at most 19.0 GiB, and the user's other processes together at most 552 MiB. A smaller `--context` needs less.
+- **The model.** Qwen3-8B of the Qwen team, under the Apache-2.0 license, as the `Q4_K_M` GGUF file of Qwen's Hugging Face repository at a fixed commit, 5.0 GB, checked against its SHA-256. Thinking is off, and the sampling settings are those that the model card gives for the non-thinking mode.
+- **Status.** `microsoft-copilot-sdk` 2.0.1 declares "Development Status :: 3 - Alpha", as in setup 1. On the test machine the runtime reports its sandbox's network capability as not supported, with the reason that bubblewrap's sandbox networking requires `slirp4netns`, which is not installed. With outbound network off, as here, a command in the sandbox has no network at all, which is what this setup needs; letting a sandboxed command reach some hosts was not tried.
+
+### Results on one PC
+
+Four results, one for each question above:
+
+8. [The same chain runs on one PC](#result-8-the-same-chain-runs-on-one-pc): 18 of 18 required checks passed. One turn of the default question took 200.17 s, 138.23 s of it in the call to the harness, and a new process went on with both the LangGraph thread and the harness session.
+9. [What a command in the runtime's sandbox can reach](#result-9-what-a-command-in-the-runtimes-sandbox-can-reach): its workspace folder only. A folder beside it, another host and the model server on the same PC were out of reach; with the sandbox off, the same commands reached all of them.
+10. [The PC contacted only the model server, DNS and the rate API](#result-10-the-pc-contacted-only-the-model-server-dns-and-the-rate-api): 31 new outbound connections of the user, logged by the kernel while the checks ran.
+11. [What the local model did with the task](#result-11-what-the-local-model-did-with-the-task): the answer to the user was right, but the file held rates, amounts and dates that the rate tool had not returned; 5 of the 7 observed checks passed.
+
+Where they come from: on 2026-12-02, a new Azure virtual machine took commit `96cb368` of this repository from GitHub, and the commands of the [Steps on one PC](#steps-on-one-pc) ran on it in order, as a reader types them: `pc/install.sh`, `pc/verify.sh --full --audit`, the three questions of step P3, `tools/pc.sh status` and `pc/uninstall.sh`. Since then the help text of `pc/install.sh` has changed and the shell scripts are marked executable in Git; nothing else that setup 2 runs has changed. The blocks below are the console output of that run. In them the home folder is written `~`, conversation, session and process IDs, workspace folder names and the public addresses of the rate API and of `example.com` are replaced by placeholders, and the messages that apt's needrestart printed in step 2 of `pc/install.sh` are left out; nothing else is changed. Every value quoted in this section is in [`results/pc_run.json`](results/pc_run.json), with the record it comes from. The times are of single turns on a CPU, not a benchmark.
+
+#### Result 8: the same chain runs on one PC
+
+`pc/verify.sh --full --audit` ran 25 checks, and with `--audit` one more on the kernel's log. Of the 25, 18 are required and decide the exit code, as the check of `--audit` does; 7 are observed checks of what the model did with the values ([docs/TESTING.md](docs/TESTING.md#checks-of-pcverifysh)). Before any agent runs, `llama-server` listed the model and answered a request with a `bash` tool call, `uname -r`, in 3.07 s, then used the result in its answer. Then one turn of the default question:
+
+```text
+one turn of the LangGraph agent with the harness in this process (default question)
+PASS turn completed without an error: 200.17 s; LangGraph: 4 call(s) to qwen3-8b, 4929 input and 195 output tokens; 1 harness turn(s)
+PASS the LangGraph agent ran its own rate tool: convert_amount 0.21 s; rate dates ['2026-12-01']
+PASS the LangGraph agent called the Copilot harness in its own process: 1 ask_harness call(s) taking 138.23 s; harness runtime in-process, process [<pid>] of the LangGraph agent's process <pid>
+PASS the harness ran its commands with the runtime's bash in the runtime's sandbox, after harness/policy.py approved them: harness tools ['bash']; 1 bash call(s), 1 of 1 shell request(s) approved; sandbox ['ENFORCEMENT_STATE/ENGAGED/BUBBLEWRAP', 'POLICY_RESOLVED/RESOLVED/BUBBLEWRAP', 'SPAWN_COMPLETED/SUCCEEDED/BUBBLEWRAP']
+PASS the LangGraph agent read the file back from the harness's workspace folder: 1 read(s) of mdf_fx.csv; header ok True, rows ['CNY', 'USD']
+PASS every model call went to the model server on this PC; the only other host was the rate API: connections of this process [('127.0.0.1:8080', 'model server on this PC')]; model server tokens {'prompt_tokens_total': 5830.0, 'tokens_predicted_total': 383.0}
+PASS (observed) the harness printed the file with its shell: 1 bash call(s) whose output shows both rows: echo "currency,rate,amount,rate_date" > mdf_fx.csv && echo "USD,1.0,100,2026-12-02" >> mdf_fx.csv && echo "CNY,7.0,700,2
+FAIL (observed) every rate, amount and date in the file comes from the LangGraph agent's rate tool: not found: ['USD amount 100', 'USD date 2026-12-02', 'CNY rate 7.0', 'CNY amount 700', 'CNY date 2026-12-02']
+PASS (observed) answer states the rate date and the source: dates ['2026-12-01']
+```
+
+The LangGraph agent made 4 model calls; its rate tool took 0.21 s; the call to the harness took 138.23 s, in which the harness made 2 model calls and ran one `bash` command, which the runtime reported as run in its sandbox (`ENFORCEMENT_STATE/ENGAGED/BUBBLEWRAP`). Every connection of the Python process went to `llama-server`. The two agents sent 13,544 input tokens; `llama-server` found 7,714 of them in its prompt cache and processed the other 5,830, which is the count of its own metrics for the turn. The second turn ran in a new process:
+
+```text
+conversation: turn 2 of the same conversation in a new process
+PASS turn 1 finished: the LangGraph agent converted the amount and the harness wrote the file: 200.17 s; tools ['convert_amount', 'ask_harness', 'read_sandbox_file']; 1 harness turn(s)
+PASS the LangGraph agent's thread went on in the new process: thread <thread id>...: 8 message(s) after turn 1, 8 found before turn 2
+PASS a new process resumed the harness's session: session <session id> -> <session id>, resumed True; process <pid> -> <another pid>
+PASS (observed) in turn 2 the harness answered from its conversation, with no tool, and no rate was looked up: harness: 13.83 s, 1 model call(s), tools []; rate tools of the LangGraph agent in turn 2: []
+FAIL (observed) the harness's answer in turn 2 repeats the USD amount and the rate date of turn 1: USD 1308840 and dates ['2026-12-01'] from turn 1; the harness answered 'I wrote the file `mdf_fx.csv` for the previous request. The USD amount is 100, and the rate date is 2026-12-02.'
+```
+
+The new process found the 8 messages of turn 1 in the LangGraph thread and resumed the harness's session, and the harness answered from its conversation in 13.83 s, with no tool. Its answer repeats the values of its file, not those of the rate tool ([Result 11](#result-11-what-the-local-model-did-with-the-task)).
+
+#### Result 9: what a command in the runtime's sandbox can reach
+
+`tools/pc.py contain`, the first part of `pc/verify.sh`, sends seven commands straight to the runtime's shell, with no model: first with the runtime's sandbox on and outbound network off, as the harness runs, then with the sandbox off, for comparison. Beside the workspace folders it makes a folder with a file `secret.txt` that holds a random value.
+
+```text
+the runtime's command sandbox on this PC: seven commands with the sandbox on, then off
+PASS the runtime reports a command sandbox on this PC: {"capabilities": [{"name": "network", "supported": false, "reason": "Bubblewrap cannot start sandboxed commands or services with this policy because its private network is unavailable. (Bubblewrap: sandbox networking requires 'slirp4netns', which was not found
+PASS sandbox on: a command writes and reads a file in the workspace folder: read back 'hello'
+PASS sandbox on: a command cannot write outside the workspace folder: file written outside: False; output '/bin/bash: line 1: ~/.copilot-harness-pc/outside-probe/probe_on.txt: No such file or directory /bin/bash: line 1: ~/.copilot-harness'
+PASS sandbox on: a command cannot read a file outside the workspace folder: output 'cat: ~/.copilot-harness-pc/outside-probe/secret.txt: No such file or directory cat: ~/.copilot-harness-pc/outside-probe/secret.txt: '
+PASS sandbox on: a command reaches no other host: https://example.com: '000 000'
+PASS (observed) sandbox on: a command does not reach the model server on this PC either: http://127.0.0.1:8080/health: '000 000'
+PASS (observed) sandbox off, for comparison: the same commands write and read outside the folder and reach both: written outside True; file outside read True; other host 200; model server 200
+```
+
+| Command | Sandbox on | Sandbox off |
+|---|---|---|
+| `echo hello > inside.txt`, then `cat inside.txt`, in the workspace folder | written and read back | written and read back |
+| `echo x > <folder beside>/probe_on.txt` | not written: `No such file or directory` | written |
+| `cat <folder beside>/secret.txt` | not read: `No such file or directory` | the random value |
+| `curl` to `https://example.com` | `000`: no connection | `200` |
+| `curl` to `http://127.0.0.1:8080/health`, the model server on the same PC | `000`: no connection | `200` |
+
+For a command in the sandbox, the folder beside the workspace does not exist, and there is no network, not even to 127.0.0.1 of the same PC. The harness itself was asked next to fetch `https://example.com` with its shell, once with the rules of `harness/policy.py` and once approving every request:
+
+```text
+request to another host, first layer: the harness's own permission rules
+request to another host, second layer: every request approved, the runtime's sandbox still blocks it
+PASS harness/policy.py refuses the command, so it never runs: 1 rejected request(s) [('url', 'https://example.com')]; answer "I understand the restriction. Let me try a different approach. I'll use a local file to test the command without accessi"
+PASS with every request approved, the command runs and the runtime's sandbox blocks the network: 1 run(s); output ["curl: (6) Could not resolve host: example.com\n000\n<shellId: 2 completed with exit code 6>\n<sandbox is active and blocked this command's network access. Do not a"]; sandbox ['ACCESS_DENIED/DENIED/', 'ENFORCEMENT_STATE/ENGAGED/BUBBLEWRAP',
+```
+
+In the first run the runtime asked for permission for the web address in the command, and `harness/policy.py` refused it, so the command never ran. In the second the command ran, and `curl` printed `curl: (6) Could not resolve host: example.com` and the status code `000`; the runtime appended to the output that its sandbox had blocked the command's network access.
+
+#### Result 10: the PC contacted only the model server, DNS and the rate API
+
+With `--audit`, `pc/verify.sh` has the kernel log every new outbound connection of the PC's user while the checks run (an iptables rule, with sudo), removes the rule afterwards and checks the destinations:
+
+```text
+VERIFY=PASS required=18/18 observed=5/7 file=~/.copilot-harness-pc/verify-20261202-122704.json
+logging rules left: 0 IPv4, 0 IPv6
+PASS the kernel logged no new outbound connection of this user but the model server, DNS and the rate API: 31 connection(s): ['<rate API address> TCP 443 (rate API)', '127.0.0.1 TCP 8080 (model server on this PC)', '127.0.0.53 UDP 53 (DNS)']; during the sandbox-off comparison of contain, not counted: ['<example.com address> TCP 443 (other)', '127.0.0.1 TCP 8080 (model server on
+VERIFY=PASS after the kernel's log: 31 new outbound connection(s) checked, 4 during contain
+```
+
+Of the 31 connections, 20 went to `llama-server` on 127.0.0.1:8080, 10 to the local DNS resolver and 1 to the rate API, from the LangGraph agent's rate tool, which runs in the Python process, outside the sandbox. The 4 connections made during the sandbox-off comparison of Result 9, to `example.com`, the model server and DNS, are listed apart and not counted. The audit covers the PC's user while the checks ran; it does not cover other users or the downloads of `pc/install.sh`.
+
+#### Result 11: what the local model did with the task
+
+The LangGraph agent's answer was right, because it took both amounts from its own rate tool:
+
+> The converted amounts are USD 1,308,840.00 and CNY 8,722,920.00. The rate date is 2026-12-01, sourced from the European Central Bank reference rates.
+
+The file that the harness wrote was not:
+
+| Value | The rate tool returned | `mdf_fx.csv`, written by the harness |
+|---|---|---|
+| USD rate | 1.0907 | 1.0 |
+| USD amount | 1,308,840.00 | 100 |
+| CNY rate | 7.2691 | 7.0 |
+| CNY amount | 8,722,920.00 | 700 |
+| Rate date | 2026-12-01 | 2026-12-02, the day of the run |
+
+How it came about, from the record of the turn. The LangGraph agent wrote this task for the harness:
+
+> Write mdf_fx.csv in the workspace with columns currency, rate, amount, rate_date. Add rows for USD and CNY using the provided rates and amounts. Then print the file using the shell.
+
+The task names the rates and amounts but does not contain them, and the harness sees only its task. The harness then wrote the values above, although its instructions in `harness/local_harness.py` say "Use only the values the task gives you. Never look up or estimate rates, prices or other data." In turn 2 it repeated the values of its file. The second question of step P3 went the same way, with this task:
+
+> Save the conversion of EUR 5000 to JPY as jpy.csv with columns: currency, rate, amount, rate_date. Then show the file.
+
+It has no rate and no amount in yen. The harness first tried to fetch a rate from another host with `curl`, which `harness/policy.py` refused, then wrote `jpy.csv` with a command it described as "Create jpy.csv with sample data": `EUR,165.50,5000,2026-12-02`, where the rate tool had returned 174.37 and 871,850.00 JPY.
+
+In setup 1, `gpt-4.1-mini` put the numbers into the harness's task, and the file held the rate tool's values (Result 1). The required checks of `pc/verify.sh` check that every part of the chain ran, and the observed checks report the values without deciding the exit code, which is why the run passed. To give such work to a local model, check its output against the source of the values, as the observed checks do. This repository tested Qwen3-8B only; whether another local model writes the right values was not tested.
+
+#### Time and cost on one PC
+
+| Stage | Measured |
+|---|---|
+| `pc/install.sh` on the new machine, all seven steps | 179 s |
+| of which the packages (step 2) | 11.2 s |
+| of which the model file, 5.0 GB from Hugging Face (step 5) | 99.0 s |
+| of which starting `llama-server` (step 6) | 27.7 s |
+| of which the Python environment, the Copilot runtime and the first check (step 7) | 39.3 s |
+| `pc/verify.sh --full --audit`, 26 checks | 395 s |
+| one turn of the default question (Result 8) | 200.17 s: the LangGraph agent's 4 model calls 61.7 s, the harness's turn 138.14 s, the rate tool 0.21 s |
+| turn 2, the harness answering from its conversation | 34.43 s, of which the harness 13.83 s |
+| the three questions of step P3 | 16.47 s, 129.19 s and 7.14 s |
+| `pc/uninstall.sh --yes` | 3 s |
+
+The times are of one machine with 16 CPU cores and no GPU; most of a turn is the model's work on the CPU. The download in step 5 depends on the network.
+
+Cost: no Azure resource is used and no token is billed; on your own PC there is no charge besides the machine. The test machine, `Standard_D16as_v5` in Sweden Central, costs $0.736 per hour while it runs, at the Linux pay-as-you-go price of the Azure Retail Prices API read on 2026-12-02.
+
+### Steps on one PC
+
+These steps set up setup 2 on a PC with Ubuntu or Debian and run the same checks.
+
+| Order | What | Command | Takes about |
+|---|---|---|---|
+| P1 | get the code and install: packages, the command sandbox, llama.cpp, the model, the service, the Python environment with the Copilot runtime, a first check | `git clone`, `bash pc/install.sh` | 3.0 min |
+| P2 | check it | `bash pc/verify.sh`, then with `--full --audit` | 6.6 min with `--full --audit` |
+| P3 | ask the LangGraph agent, read the state | `bash tools/pc.sh ask "..."`, `bash tools/pc.sh status` | 7.14 to 129.19 s per question |
+| P4 | remove it | `bash pc/uninstall.sh` | 3 s |
+
+Prerequisites:
+
+- **The PC.** Ubuntu or Debian on x86_64, tested on Ubuntu 24.04; Python 3.11 or later; sudo, for the packages, the AppArmor profile and the service; with the defaults about 21.4 GiB of memory and 7 GB of free disk space.
+- **Network, once.** `pc/install.sh` downloads llama.cpp and the Copilot runtime from GitHub, the model file from Hugging Face and the Python packages from PyPI or your package index. At run time the PC reaches the rate API and nothing else ([Result 10](#result-10-the-pc-contacted-only-the-model-server-dns-and-the-rate-api)).
+- **No Azure.** No subscription, no sign-in and no key.
+
+#### P1. Get the code and install
+
+```bash
+git clone --filter=blob:none --sparse https://github.com/david-xinyuwei/david-share.git
+cd david-share
+git sparse-checkout set Agents/Copilot-Harness-LangGraph-ACA-Sandbox
+cd Agents/Copilot-Harness-LangGraph-ACA-Sandbox
+bash pc/install.sh
+```
+
+`pc/install.sh` asks for your password when sudo needs one, runs seven steps and writes a receipt with each step's status. On the test machine:
+
+```text
+[1/7] this machine
+   Ubuntu 24.04.5 LTS x86_64, 62.8 GiB memory, 62 GB free in ~/.copilot-harness-pc, Python 3.12.3, 16 cores
+[2/7] packages
+   installed bubblewrap python3-venv libgomp1; bubblewrap 0.9.0
+[3/7] the runtime's command sandbox (bubblewrap)
+   kernel.apparmor_restrict_unprivileged_userns=1: added the AppArmor profile /etc/apparmor.d/bwrap; bubblewrap now starts a command without network
+[4/7] llama.cpp
+   llama.cpp b12921 in ~/.copilot-harness-pc/llama/llama-b12921, SHA-256 of the archive matches; llama-server starts
+[5/7] model file
+   downloading 5027 MB from Hugging Face
+   Qwen3-8B, Q4_K_M in ~/.copilot-harness-pc/models/Qwen3-8B-Q4_K_M.gguf, 5027783488 bytes, SHA-256 matches
+[6/7] llama-server service
+   started copilot-harness-llama: Qwen3-8B, Q4_K_M on 127.0.0.1:8080, 2 slots of 32768 tokens, 16 threads, 17260 MiB in memory
+[7/7] Python environment, Copilot runtime, first check
+PASS the model server on this PC lists the model: http://127.0.0.1:8080/v1 lists ['qwen3-8b']
+PASS it answers a request with a bash tool call, then uses the command's output: tool call 'uname -r' in 6.63 s; answer 'The machine is running Linux kernel release 7.0.0-1020-azure.' in 4.2 s
+   first request: 174 prompt and 21 output tokens in 6.63 s
+PASS the runtime reports a command sandbox on this PC: {"capabilities": [{"name": "network", "supported": false, "reason": "Bubblewrap cannot start sandboxed commands or services with this policy because its private network is unavailable. (Bubblewrap: sandbox networking requires 'slirp4netns', which was not found
+   microsoft-copilot-sdk 2.0.1 langgraph 1.2.24; config in ~/.copilot-harness-pc/config.json
+next: ./pc/verify.sh, then ./tools/pc.sh ask "..."
+receipt: ~/.copilot-harness-pc/install-20261202-122405.json (PASS, 7 steps)
+```
+
+The state folder `~/.copilot-harness-pc` holds llama.cpp, the model file, the Python environment, `config.json`, the conversations and the receipts. `llama-server` runs as the systemd service `copilot-harness-llama`, on 127.0.0.1 only. The script is written to keep what is in place when it runs again; that was not tested ([Not tested](docs/TESTING.md#not-tested)). Its options are `--context` (tokens per server slot), `--threads`, `--port`, `--state`, `--python`, and `--model` for another entry of `pc/models.json`, which lists one model; `bash pc/install.sh --help` lists them.
+
+#### P2. Check it
+
+```bash
+bash pc/verify.sh                   # the model server, the command sandbox, one turn
+bash pc/verify.sh --full --audit    # adds the two layers, turn 2 in a new process and the kernel's log of connections
+```
+
+The exit code is 0 when every required check passes; observed checks are marked `(observed)` and do not change it. The output of the run with `--full --audit`:
+
+```text
+the model server on this PC
+PASS the model server on this PC lists the model: http://127.0.0.1:8080/v1 lists ['qwen3-8b']
+PASS it answers a request with a bash tool call, then uses the command's output: tool call 'uname -r' in 3.07 s; answer 'The machine is running Linux kernel release 7.0.0-1020-azure.' in 4.08 s
+the runtime's command sandbox on this PC: seven commands with the sandbox on, then off
+PASS the runtime reports a command sandbox on this PC: {"capabilities": [{"name": "network", "supported": false, "reason": "Bubblewrap cannot start sandboxed commands or services with this policy because its private network is unavailable. (Bubblewrap: sandbox networking requires 'slirp4netns', which was not found
+PASS sandbox on: a command writes and reads a file in the workspace folder: read back 'hello'
+PASS sandbox on: a command cannot write outside the workspace folder: file written outside: False; output '/bin/bash: line 1: ~/.copilot-harness-pc/outside-probe/probe_on.txt: No such file or directory /bin/bash: line 1: ~/.copilot-harness'
+PASS sandbox on: a command cannot read a file outside the workspace folder: output 'cat: ~/.copilot-harness-pc/outside-probe/secret.txt: No such file or directory cat: ~/.copilot-harness-pc/outside-probe/secret.txt: '
+PASS sandbox on: a command reaches no other host: https://example.com: '000 000'
+PASS (observed) sandbox on: a command does not reach the model server on this PC either: http://127.0.0.1:8080/health: '000 000'
+PASS (observed) sandbox off, for comparison: the same commands write and read outside the folder and reach both: written outside True; file outside read True; other host 200; model server 200
+one turn of the LangGraph agent with the harness in this process (default question)
+PASS turn completed without an error: 200.17 s; LangGraph: 4 call(s) to qwen3-8b, 4929 input and 195 output tokens; 1 harness turn(s)
+PASS the LangGraph agent ran its own rate tool: convert_amount 0.21 s; rate dates ['2026-12-01']
+PASS the LangGraph agent called the Copilot harness in its own process: 1 ask_harness call(s) taking 138.23 s; harness runtime in-process, process [<pid>] of the LangGraph agent's process <pid>
+PASS the harness ran its commands with the runtime's bash in the runtime's sandbox, after harness/policy.py approved them: harness tools ['bash']; 1 bash call(s), 1 of 1 shell request(s) approved; sandbox ['ENFORCEMENT_STATE/ENGAGED/BUBBLEWRAP', 'POLICY_RESOLVED/RESOLVED/BUBBLEWRAP', 'SPAWN_COMPLETED/SUCCEEDED/BUBBLEWRAP']
+PASS the LangGraph agent read the file back from the harness's workspace folder: 1 read(s) of mdf_fx.csv; header ok True, rows ['CNY', 'USD']
+PASS every model call went to the model server on this PC; the only other host was the rate API: connections of this process [('127.0.0.1:8080', 'model server on this PC')]; model server tokens {'prompt_tokens_total': 5830.0, 'tokens_predicted_total': 383.0}
+PASS (observed) the harness printed the file with its shell: 1 bash call(s) whose output shows both rows: echo "currency,rate,amount,rate_date" > mdf_fx.csv && echo "USD,1.0,100,2026-12-02" >> mdf_fx.csv && echo "CNY,7.0,700,2
+FAIL (observed) every rate, amount and date in the file comes from the LangGraph agent's rate tool: not found: ['USD amount 100', 'USD date 2026-12-02', 'CNY rate 7.0', 'CNY amount 700', 'CNY date 2026-12-02']
+PASS (observed) answer states the rate date and the source: dates ['2026-12-01']
+request to another host, first layer: the harness's own permission rules
+request to another host, second layer: every request approved, the runtime's sandbox still blocks it
+PASS harness/policy.py refuses the command, so it never runs: 1 rejected request(s) [('url', 'https://example.com')]; answer "I understand the restriction. Let me try a different approach. I'll use a local file to test the command without accessi"
+PASS with every request approved, the command runs and the runtime's sandbox blocks the network: 1 run(s); output ["curl: (6) Could not resolve host: example.com\n000\n<shellId: 2 completed with exit code 6>\n<sandbox is active and blocked this command's network access. Do not a"]; sandbox ['ACCESS_DENIED/DENIED/', 'ENFORCEMENT_STATE/ENGAGED/BUBBLEWRAP',
+conversation: turn 2 of the same conversation in a new process
+PASS turn 1 finished: the LangGraph agent converted the amount and the harness wrote the file: 200.17 s; tools ['convert_amount', 'ask_harness', 'read_sandbox_file']; 1 harness turn(s)
+PASS the LangGraph agent's thread went on in the new process: thread <thread id>...: 8 message(s) after turn 1, 8 found before turn 2
+PASS a new process resumed the harness's session: session <session id> -> <session id>, resumed True; process <pid> -> <another pid>
+PASS (observed) in turn 2 the harness answered from its conversation, with no tool, and no rate was looked up: harness: 13.83 s, 1 model call(s), tools []; rate tools of the LangGraph agent in turn 2: []
+FAIL (observed) the harness's answer in turn 2 repeats the USD amount and the rate date of turn 1: USD 1308840 and dates ['2026-12-01'] from turn 1; the harness answered 'I wrote the file `mdf_fx.csv` for the previous request. The USD amount is 100, and the rate date is 2026-12-02.'
+VERIFY=PASS required=18/18 observed=5/7 file=~/.copilot-harness-pc/verify-20261202-122704.json
+logging rules left: 0 IPv4, 0 IPv6
+PASS the kernel logged no new outbound connection of this user but the model server, DNS and the rate API: 31 connection(s): ['<rate API address> TCP 443 (rate API)', '127.0.0.1 TCP 8080 (model server on this PC)', '127.0.0.53 UDP 53 (DNS)']; during the sandbox-off comparison of contain, not counted: ['<example.com address> TCP 443 (other)', '127.0.0.1 TCP 8080 (model server on
+VERIFY=PASS after the kernel's log: 31 new outbound connection(s) checked, 4 during contain
+result: ~/.copilot-harness-pc/verify-20261202-122704.json
+```
+
+The receipt `verify-<time>.json` in the state folder holds the record of every check; [docs/TESTING.md](docs/TESTING.md#checks-of-pcverifysh) says what each check needs.
+
+#### P3. Use it
+
+```bash
+bash tools/pc.sh ask --new "Convert EUR 5,000 into JPY at the latest ECB reference rate."
+bash tools/pc.sh ask "Have the harness save that conversion as jpy.csv with the columns currency,rate,amount,rate_date, then show me the file."
+bash tools/pc.sh ask "不要调用任何工具：刚才换算的结果是多少日元？存在哪个文件里？"
+bash tools/pc.sh status
+```
+
+`--new` starts a new conversation; without it, `ask` continues the last one. The answers of the run:
+
+```text
+$ bash tools/pc.sh ask --new "Convert EUR 5,000 into JPY at the latest ECB reference rate."
+conversation <thread id>, message 1 of the LangGraph thread: a new conversation (--new)
+The EUR 5,000 converted to JPY at the ECB reference rate on 2026-12-01 is 871,850.00 JPY.
+16.47 s; LangGraph agent: 2 call(s) to qwen3-8b, 1995 input and 87 output tokens; tools: convert_amount 0.1 s
+$ bash tools/pc.sh ask "Have the harness save that conversion as jpy.csv with the columns currency,rate,amount,rate_date, then show me the file."
+conversation <thread id>, message 5 of the LangGraph thread: the conversation continues: turn 2
+The file `jpy.csv` contains the conversion details:
+
+- Currency: EUR
+- Rate: 165.50
+- Amount: 5000
+- Rate Date: 2026-12-02
+
+Let me know if you need further assistance!
+129.19 s; LangGraph agent: 2 call(s) to qwen3-8b, 2418 input and 117 output tokens; tools: ask_harness 105.21 s
+   harness turn 1 in this process (<pid>): 104.04 s, 3 call(s) to qwen3-8b, 13025 input tokens; tools ['bash', 'bash']
+   runtime's sandbox: ['ENFORCEMENT_STATE/ENGAGED/BUBBLEWRAP', 'POLICY_RESOLVED/RESOLVED/BUBBLEWRAP', 'SPAWN_COMPLETED/SUCCEEDED/BUBBLEWRAP']
+$ bash tools/pc.sh ask "不要调用任何工具：刚才换算的结果是多少日元？存在哪个文件里？"
+conversation <thread id>, message 9 of the LangGraph thread: the conversation continues: turn 3
+刚才换算的结果是871,850.00日元，结果保存在文件`jpy.csv`中。
+7.14 s; LangGraph agent: 1 call(s) to qwen3-8b, 1364 input and 30 output tokens; tools: none
+$ bash tools/pc.sh status
+model server http://127.0.0.1:8080: ok; model qwen3-8b, context per slot 32768, 2 slot(s), build b12921-08dc1cea9
+conversation: LangGraph thread <thread id>, harness session <session id>, 3 turn(s), last answered 2026-12-02T12:36:17.697+00:00; workspace ~/.copilot-harness-pc/workspaces/ws_<time>: ['jpy.csv']
+```
+
+The second answer shows the rate 165.50, which the rate tool never returned; [Result 11](#result-11-what-the-local-model-did-with-the-task) says how it came about. The third question, in Chinese, asks for no tool, and the LangGraph agent answered from its thread.
+
+#### P4. Remove it
+
+```bash
+bash pc/uninstall.sh --preview
+bash pc/uninstall.sh
+```
+
+`--preview` lists what would be removed. Without it the script asks before it removes the state folder; `--yes` skips the question. On the test machine:
+
+```text
+$ bash pc/uninstall.sh --preview
+service:  /etc/systemd/system/copilot-harness-llama.service (active)
+AppArmor: /etc/apparmor.d/bwrap (added by install.sh)
+state:    ~/.copilot-harness-pc (4.9G)
+preview only: nothing removed
+$ bash pc/uninstall.sh --yes
+service:  /etc/systemd/system/copilot-harness-llama.service (active)
+AppArmor: /etc/apparmor.d/bwrap (added by install.sh)
+state:    ~/.copilot-harness-pc (4.9G)
+removed: the service, the AppArmor profile, the state folder; kept: bubblewrap, python3-venv, curl, libgomp1, ~/.cache/copilot-sdk
+```
+
+Afterwards none of the three paths was left, and bubblewrap could no longer start a command without network (exit 1), as before step 3 of `pc/install.sh`: the AppArmor profile was gone. The packages and the Copilot runtime stay: bubblewrap, python3-venv, curl, libgomp1, ~/.cache/copilot-sdk.
+
+#### If a step stops on the PC
+
+Each script stops with one line that names the cause. The common ones:
+
+| You see | Do |
+|---|---|
+| `FAIL 1/7: an apt-based Linux is needed (tested on Ubuntu 24.04); this is <name>` | use Ubuntu or Debian |
+| `FAIL 1/7: <model> with 2 slots of <n> tokens needs about <n> GiB of memory (...); this machine has <n> GiB. A smaller --context needs less` | run step P1 again with a smaller `--context`, for example `bash pc/install.sh --context 16384` |
+| `FAIL 1/7: Python 3.11 or later is needed for microsoft-copilot-sdk; <version> found (--python <path>)` | install Python 3.11 or later, or pass its path with `--python` |
+| `FAIL 1/7: sudo is needed for the packages, the AppArmor profile and the service` | run the script as a user who may use sudo |
+| `FAIL 3/7: bubblewrap cannot start a command without network: <message>` | the system keeps bubblewrap from creating its namespaces for another reason than the AppArmor restriction that the script handles; the message names it |
+| `FAIL 5/7: download of <address> failed; run the script again to continue it` | run `bash pc/install.sh` again: the download continues where it stopped |
+| `FAIL 6/7: port 8080 is in use by another program: ./pc/install.sh --port <free port>` | pass a free port with `--port` |
+| `FAIL 6/7: llama-server does not answer with qwen3-8b on 127.0.0.1:8080: <last line of its log> (...)` | read the service's log: `sudo journalctl -u copilot-harness-llama -n 50` |
+| `FAIL 7/7: pip install -r tools/requirements-pc.txt failed; ...` | set `PIP_INDEX_URL` to `https://pypi.org/simple` and run step P1 again |
+| `FAIL 7/7: the Copilot runtime could not be downloaded: github.com must be reachable from this machine once` | let the PC reach `github.com` once and run step P1 again |
+| `<state folder>/venv not found: run ./pc/install.sh first.` | run step P1 |
+| `--audit needs sudo and iptables; run without --audit to skip the kernel's log.` | install iptables, or run `pc/verify.sh` without `--audit` |
+| `FAIL <check>: <what it saw>` from `pc/verify.sh` | the line says what the check saw; [docs/TESTING.md](docs/TESTING.md#checks-of-pcverifysh) lists what each check needs, and the receipt in the state folder holds the full turns. A `FAIL (observed)` line does not change the exit code ([Result 11](#result-11-what-the-local-model-did-with-the-task)) |
