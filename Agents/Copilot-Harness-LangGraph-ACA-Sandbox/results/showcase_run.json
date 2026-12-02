@@ -1,256 +1,346 @@
 {
-  "about": "Values quoted in README.md and README_CN.md and where each comes from: one deployment made by infra/up.ps1 and checked by infra/verify.ps1, plus the checks made by hand that docs/TESTING.md lists.",
+  "about": "Values quoted in README.md, README_CN.md and docs/TESTING*.md and where each comes from: one deployment made from zero by infra/up.ps1, checked by infra/verify.ps1 and infra/verify.ps1 -Full, tested by tools/caps.ps1, plus the checks made by hand that docs/TESTING.md lists.",
   "environment": {
-    "date": "2026-12-01",
+    "date": "2026-12-02",
     "region": "swedencentral",
     "controller": {
-      "os": "Windows 11",
-      "powershell": "7.7.0",
-      "azure_cli": "2.93.0",
+      "os": "Windows 11 Professional, build 26300",
+      "powershell": "7.6.10",
+      "azure_cli": "2.91.0",
       "bicep_cli": "0.49.2",
-      "python": "3.13.15",
-      "git": "2.56.1"
+      "python": "3.13.17",
+      "git": "2.56.0"
     },
     "sandbox": {
       "cpu": "1000m",
       "memory": "2048Mi",
       "disk_image": "ubuntu",
-      "platform": "Linux-6.12.115-adc.6-x86_64-with-glibc2.43",
-      "python": "3.14.4",
-      "auto_suspend_seconds": 3600
+      "auto_suspend_seconds": 3600,
+      "kernel": "Linux 6.12.115-adc.6"
     },
     "microsoft_copilot_sdk": "2.0.1",
+    "copilot_runtime": "1.0.114",
+    "langgraph": "1.2.24",
+    "azure_containerapps_sandbox": "1.0.0b1",
     "harness_model": "gpt-5.5",
     "agent_model": "gpt-4.1-mini"
   },
-  "offline_tests": 23,
-  "checks": {
-    "source": "receipts verify-<time>.json of infra/verify.ps1 and infra/verify.ps1 -Full",
-    "quick": 14,
-    "full": 23,
-    "full_only": 9,
-    "names": [
-      "sandbox is running",
-      "no port of the sandbox is open",
-      "egress policy: default Deny, only the model endpoint and the listed hosts allowed",
-      "a host that is not on the list is refused from inside the sandbox",
-      "the rates API answers from inside the sandbox",
-      "the model endpoint is reachable from inside and refuses a call without a token",
-      "turn completed without an error",
-      "harness called FX Desk through the in-process tool",
-      "FX Desk answered with a rate date",
-      "the LangGraph graph ran its own rate tool",
-      "file written in the workspace with USD and CNY rows",
-      "every rate, amount and date in the file comes from FX Desk's answer",
-      "file printed with the shell",
-      "answer states the rate date and the source",
-      "the harness's own rules refuse the request and the command does not run",
-      "with the harness approving every request, the agent's shell command ran",
-      "the sandbox answered that request with HTTP 403",
-      "the egress decision log lists the request as denied",
-      "turn 1 finished and called FX Desk",
-      "sandbox stopped and resumed between the two turns",
-      "turn 2 was served by the same process",
-      "turn 2 called no tool",
-      "turn 2 repeats the USD amount and the rate date of turn 1"
-    ]
+  "offline_tests": 60,
+  "offline_tests_per_file": {
+    "test_caps_checks": 13,
+    "test_checks": 18,
+    "test_foundry": 8,
+    "test_graph": 3,
+    "test_policy": 6,
+    "test_sbx": 12
   },
-  "question": "Our market development fund (MDF) for Northwind is EUR 1,200,000. Get the latest ECB reference rates from FX Desk and convert the amount into USD and CNY. Then write mdf_fx.csv in the workspace with the columns currency,rate,amount,rate_date, print the file with the shell, and tell me the rate date and the source.",
-  "amount_eur": 1200000,
+  "checks": {
+    "source": "receipts verify-<time>.json of infra/verify.ps1 and infra/verify.ps1 -Full, and the summary of tools/caps.ps1",
+    "quick": 15,
+    "full": 26,
+    "full_only": 11,
+    "caps_tests": 13,
+    "caps": 47
+  },
   "turn": {
-    "source": "record of the default-question turn of infra/verify.ps1 -Full (records.run in verify-checks-<time>.json)",
-    "seconds": 11.49,
-    "model_calls": 4,
-    "model_seconds": 8.81,
-    "model_call_ms": [
-      2627,
-      2858,
-      2194,
-      1133
-    ],
-    "input_tokens": 43710,
-    "cache_read_tokens": 31232,
-    "output_tokens": 363,
-    "tool_calls": [
-      {
-        "name": "ask_fx_desk",
-        "seconds": 2.54
-      },
-      {
-        "name": "apply_patch",
-        "seconds": 0.01
-      },
-      {
-        "name": "bash",
-        "seconds": 0.03
-      }
-    ],
-    "fx_tool_seconds": 2.54,
-    "langgraph_ms": 2530,
-    "hop_ms": 10,
-    "system_tokens": 5013,
-    "tool_definition_tokens": 6418,
-    "token_seconds": 0.06,
-    "session_created_seconds": 0.15,
-    "permission_requests": [
-      {
-        "kind": "customtool",
-        "decision": "approve"
-      },
-      {
-        "kind": "write",
-        "decision": "approve"
-      }
-    ],
-    "file": [
-      "currency,rate,amount,rate_date",
-      "USD,1.0894,1307280.00,2026-11-30",
-      "CNY,7.2472,8696640.00,2026-11-30"
-    ],
-    "usd_rate": 1.0894,
-    "usd_amount": 1307280.0,
-    "cny_rate": 7.2472,
-    "cny_amount": 8696640.0,
-    "rate_date": "2026-11-30",
-    "langgraph_log": [
-      "tool get_reference_rates base=EUR quotes=['USD', 'CNY'] date=2026-11-30 -> {'CNY': 7.2472, 'USD': 1.0894}",
-      "tool get_reference_rates base=EUR quotes=['USD', 'CNY'] date=2026-11-30 -> {'CNY': 7.2472, 'USD': 1.0894}",
-      "tool convert_amount amount=1200000.0 EUR -> {'CNY': 8696640.0, 'USD': 1307280.0}"
-    ]
+    "source": "records.run in verify-checks-<time>.json of infra/verify.ps1 -Full",
+    "question": "Our market development fund (MDF) for Northwind is EUR 1,200,000. Convert it into USD and CNY at the latest ECB reference rates. Then have the Copilot harness write mdf_fx.csv in its workspace with the columns currency,rate,amount,rate_date and one row each for USD and CNY, and print the file with its shell. Read the file back and tell me both amounts, the rate date and the source.",
+    "task": "Create a CSV file named mdf_fx.csv with columns currency,rate,amount,rate_date and two rows for USD and CNY with the following data:\nUSD,1.0907,1308840.00,2026-12-01\nCNY,7.2691,8722920.00,2026-12-01\nThen print the content of mdf_fx.csv with the shell command 'cat mdf_fx.csv'.",
+    "answer": "The MDF of EUR 1,200,000 converts to USD 1,308,840.00 and CNY 8,722,920.00 at the latest ECB reference rates dated 2026-12-01. The source is the European Central Bank reference rate. The file mdf_fx.csv contains these values correctly.",
+    "seconds": 13.83,
+    "amount_eur": 1200000,
+    "rate_date": "2026-12-01",
+    "rate_source": "ECB reference rates via Frankfurter",
+    "usd_rate": "1.0907",
+    "usd_amount": 1308840.0,
+    "cny_rate": "7.2691",
+    "cny_amount": 8722920.0,
+    "agent": {
+      "model": "gpt-4.1-mini",
+      "model_calls": 4,
+      "model_seconds": 6.33,
+      "input_tokens": 3567,
+      "output_tokens": 225
+    },
+    "rate_tool_seconds": 0.07,
+    "read_seconds": 0.28,
+    "file_bytes": 97,
+    "harness_tool_seconds": 7.1,
+    "harness_start_seconds": 2.55,
+    "harness_turn_seconds": 4.55,
+    "harness": {
+      "model": "gpt-5.5",
+      "model_calls": 2,
+      "model_seconds": 4.17,
+      "input_tokens": 5925,
+      "cache_read_tokens": 2560,
+      "output_tokens": 173,
+      "system_tokens": 2611,
+      "tool_definition_tokens": 95
+    },
+    "command_seconds": 0.3,
+    "commands": 1,
+    "local_files": 0
   },
   "first_call": {
-    "source": "record of step 7 of infra/up.ps1 (run_once.py hello)",
-    "seconds": 1.43,
-    "model_calls": 1,
-    "input_tokens": 10574,
-    "token_seconds": 0.77
+    "source": "step 7 of the first infra/up.ps1 (tools/sbx.py hello), its console output",
+    "harness": {
+      "seconds": 5.44,
+      "model_calls": 2,
+      "input_tokens": 5652,
+      "command_seconds": 1.93,
+      "runtime_start_seconds": 0.67
+    },
+    "agent": {
+      "seconds": 2.98,
+      "input_tokens": 14
+    }
+  },
+  "keyless": {
+    "source": "ARM read of the deployment (Foundry resource, sandbox group, role assignments in the resource group)",
+    "foundry_local_auth_disabled": true,
+    "sandbox_group_identity": "none",
+    "roles": 2,
+    "token_seconds": 0.99
   },
   "egress": {
     "source": "records.egress_policy and records.status_codes in verify-checks-<time>.json",
     "default_action": "Deny",
-    "allowed_hosts": [
-      "<Foundry resource>.openai.azure.com",
-      "api.frankfurter.dev"
-    ],
-    "traffic_inspection": "Full",
-    "enforcement_mode": "Enforced",
-    "status_codes": {
-      "https://example.com": 403,
-      "https://api.frankfurter.dev/v1/latest?base=EUR&symbols=USD": 200,
-      "the model endpoint without a token": 401
-    },
-    "open_ports": 0
+    "allowed_hosts": 0,
+    "status_code": 403,
+    "urls_checked": 3
   },
   "blocked_request": {
     "source": "records.refused_by_harness and records.blocked in verify-checks-<time>.json",
     "command": "curl -sS -o /dev/null -w %{http_code} --max-time 20 https://example.com",
-    "first_layer": {
-      "permission_handler": "workspace-only",
-      "requests": [
-        {
-          "kind": "url",
-          "decision": "reject"
-        }
-      ],
-      "tool_calls_that_ran": 0,
-      "seconds": 3.0
-    },
-    "second_layer": {
-      "permission_handler": "approve-all",
-      "requests": [
-        {
-          "kind": "url",
-          "decision": "approve"
-        },
-        {
-          "kind": "shell",
-          "decision": "approve"
-        }
-      ],
-      "shell_calls_that_ran": 1,
-      "status_code_printed": 403,
-      "new_denied_hosts": [
-        "example.com"
-      ],
-      "seconds": 4.18
-    },
-    "runtime_shell_isolation": {
-      "control": "PROCESS",
-      "enforcement_point": "SHELL",
-      "kind": "ENFORCEMENT_STATE",
-      "outcome": "INACTIVE",
-      "platform": "LINUX",
-      "backend": "UNSUPPORTED"
-    }
+    "first_layer_answer": "**Error:** command was not allowed to run in this environment because it names a web address.",
+    "status_code": 403,
+    "denied_host": "example.com"
   },
   "conversation": {
     "source": "records.conversation in verify-checks-<time>.json",
-    "turn1_seconds": 5.12,
-    "stop_seconds": 7.77,
-    "resume_seconds": 1.17,
-    "turn2_seconds": 1.71,
-    "same_process": true,
-    "turns_served": [
-      1,
-      2
-    ],
-    "turn2_tool_calls": 0,
-    "clock_gap_seconds": 8.2
+    "turn1_seconds": 10.65,
+    "stop_seconds": 3.1,
+    "resume_seconds": 0.89,
+    "turn2_seconds": 9.25,
+    "harness_turn2_seconds": 2.43,
+    "harness_turn2_model_calls": 1,
+    "harness_start_turn2_seconds": 2.57,
+    "clock_gap_seconds": 8.8,
+    "file_lines": 3,
+    "thread_messages_after_turn1": 8,
+    "thread_messages_before_turn2": 8,
+    "turn2_question": "Ask the Copilot harness which file it wrote for my previous request and which USD amount and rate date are in it. Tell the harness to answer from memory, without running any command or tool, and give me its answer.",
+    "harness_answer_turn2": "I wrote `mdf_fx.csv`.\n\nThe USD row has amount `1308840.00` and rate date `2026-12-01`.",
+    "harness_answer_turn2_one_line": "I wrote `mdf_fx.csv`. The USD row has amount `1308840.00` and rate date `2026-12-01`."
+  },
+  "capabilities": {
+    "source": "summary_<time>.json and the records of tools/caps.ps1 in <state>/caps",
+    "tests": 13,
+    "groups": 5,
+    "checks": 47,
+    "per_test": {
+      "models": {
+        "group": "Model routing",
+        "checks": 5,
+        "seconds": 11
+      },
+      "subagents": {
+        "group": "Model routing",
+        "checks": 5,
+        "seconds": 19
+      },
+      "tools": {
+        "group": "Tool routing",
+        "checks": 8,
+        "seconds": 40
+      },
+      "compaction": {
+        "group": "Context and memory",
+        "checks": 5,
+        "seconds": 39
+      },
+      "resume": {
+        "group": "Context and memory",
+        "checks": 3,
+        "seconds": 19
+      },
+      "steering": {
+        "group": "Context and memory",
+        "checks": 3,
+        "seconds": 14
+      },
+      "toolfail_moved": {
+        "group": "Limits and recovery",
+        "checks": 3,
+        "seconds": 25
+      },
+      "toolfail_renamed": {
+        "group": "Limits and recovery",
+        "checks": 3,
+        "seconds": 20
+      },
+      "stopped": {
+        "group": "Limits and recovery",
+        "checks": 3,
+        "seconds": 15
+      },
+      "faults_429x2": {
+        "group": "Limits and recovery",
+        "checks": 1,
+        "seconds": 9
+      },
+      "faults_500x40": {
+        "group": "Limits and recovery",
+        "checks": 2,
+        "seconds": 19
+      },
+      "faults_500x8-hookretry": {
+        "group": "Limits and recovery",
+        "checks": 2,
+        "seconds": 19
+      },
+      "otel": {
+        "group": "Telemetry and evals",
+        "checks": 4,
+        "seconds": 10
+      }
+    },
+    "runs": 3,
+    "passed": {
+      "models": 3,
+      "subagents": 3,
+      "tools": 3,
+      "compaction": 2,
+      "resume": 3,
+      "steering": 3,
+      "toolfail_moved": 2,
+      "toolfail_renamed": 3,
+      "stopped": 3,
+      "faults_429x2": 3,
+      "faults_500x40": 3,
+      "faults_500x8-hookretry": 3,
+      "otel": 3
+    },
+    "passed_every_run": 11,
+    "summary_en": "11 of 13 tests passed in all 3 runs; `compaction` in 2 of 3, `toolfail_moved` in 2 of 3",
+    "summary_zh": "13 个测试里 11 个在 3 次运行中都通过；`compaction` 3 次里通过 2 次，`toolfail_moved` 3 次里通过 2 次",
+    "failures": "The checks that failed, each with what it saw:\n\n- Run 2, `compaction`: check \"each tool turn still answered correctly\" saw `answers ['2500', 'Understood.', '8500', '11500']`\n- Run 2, `toolfail_moved`: check \"a command failed because the file name in the task was wrong\" saw `exit codes [0, 0]; first failure stderr ''`; check \"the harness found the file in another folder and gave the right total, 245\" saw `commands [\"pwd && if [ -f data/sales.csv ]; then head -n 5 data/sales.csv; else echo 'MISSI...\", \"find . -path '*/data/sales.csv' -type f -print -quit\"]; answer '**Blocked:** 'data/sales.csv' does not exist in the current workspace ('/root/...`",
+    "failures_zh": "没通过的检查，以及每项检查看到的内容：\n\n- 第 2 次运行，`compaction`：检查 \"each tool turn still answered correctly\" 看到的是 `answers ['2500', 'Understood.', '8500', '11500']`\n- 第 2 次运行，`toolfail_moved`：检查 \"a command failed because the file name in the task was wrong\" 看到的是 `exit codes [0, 0]; first failure stderr ''`；检查 \"the harness found the file in another folder and gave the right total, 245\" 看到的是 `commands [\"pwd && if [ -f data/sales.csv ]; then head -n 5 data/sales.csv; else echo 'MISSI...\", \"find . -path '*/data/sales.csv' -type f -print -quit\"]; answer '**Blocked:** 'data/sales.csv' does not exist in the current workspace ('/root/...`",
+    "last_run_status": "PASS",
+    "evals": {
+      "intent_resolution": {
+        "pass": 17,
+        "fail": 3,
+        "skipped": 0,
+        "error": 0
+      },
+      "task_adherence": {
+        "pass": 20,
+        "fail": 0,
+        "skipped": 0,
+        "error": 0
+      },
+      "tool_call_accuracy": {
+        "pass": 17,
+        "fail": 2,
+        "skipped": 1,
+        "error": 0
+      }
+    },
+    "eval_turns": 20,
+    "eval_records": 10,
+    "eval_scores": 59,
+    "eval_seconds": 362,
+    "usage": {
+      "harness": {
+        "calls": 55,
+        "input_tokens": 213321,
+        "output_tokens": 2917
+      },
+      "agent": {
+        "calls": 8,
+        "input_tokens": 8427,
+        "output_tokens": 172
+      }
+    },
+    "minutes": 11.4,
+    "compaction_window_tokens": 16000,
+    "faults": {
+      "429x2": {
+        "status": 429,
+        "count": 2,
+        "hook_retries": 0
+      },
+      "500x40": {
+        "status": 500,
+        "count": 40,
+        "hook_retries": 0
+      },
+      "500x8_hookretry": {
+        "status": 500,
+        "count": 8,
+        "hook_retries": 5
+      }
+    }
+  },
+  "deployment": {
+    "source": "step 1 of infra/up.ps1 (the quota check), its console output",
+    "harness_capacity_k": 200,
+    "agent_capacity_k": 20
   },
   "up": {
     "source": "receipt up-<time>.json, sandbox.json and the console output of infra/up.ps1",
-    "minutes": 6.4,
+    "minutes": 4.1,
     "steps": [
       {
         "step": "1/7 preflight",
-        "seconds": 84.3
+        "seconds": 36.9
       },
       {
-        "step": "2/7 Python environment for tools/",
-        "seconds": 107.6
+        "step": "2/7 Python environment for the LangGraph agent, the Copilot harness and tools/, and the Copilot runtime",
+        "seconds": 98.2
       },
       {
         "step": "3/7 resource group <resource group>",
-        "seconds": 18.1
+        "seconds": 6.4
       },
       {
         "step": "4/7 Azure resources (infra/main.bicep)",
-        "seconds": 86.7
+        "seconds": 79.5
       },
       {
         "step": "5/7 sandbox",
-        "seconds": 60.7
+        "seconds": 4.0
       },
       {
         "step": "6/7 egress policy",
-        "seconds": 7.8
+        "seconds": 3.4
       },
       {
-        "step": "7/7 first model call from inside the sandbox with the managed identity (gpt-5.5)",
-        "seconds": 16.7
+        "step": "7/7 first model calls with your sign-in",
+        "seconds": 16.5
       }
     ],
-    "create_to_running_seconds": 5.37,
-    "install_seconds": {
-      "pip": 5,
-      "packages": 18,
-      "runtime": 9
-    },
-    "install_seconds_total": 32
+    "python_and_runtime_seconds": 98.2,
+    "bicep_seconds": 79.5,
+    "create_to_running_seconds": 2.83
   },
   "verify": {
     "source": "startedAt and finishedAt of the two receipts",
-    "quick_seconds": 26,
-    "full_seconds": 86
+    "quick_seconds": 23,
+    "full_seconds": 67
   },
   "rerun": {
-    "source": "receipts of infra/up.ps1 run twice more on the same deployment: with one more host in -AllowHost, then with the default host",
+    "source": "receipts of infra/up.ps1 run twice more on the same deployment: with two hosts in -AllowHost, then with the default list",
     "minutes": [
-      7.9,
-      4.7
+      1.9,
+      1.7
     ],
-    "minutes_min": 4.7,
-    "minutes_max": 7.9
+    "minutes_min": 1.7,
+    "minutes_max": 1.9,
+    "stop_seconds": 2.27,
+    "resume_seconds": 0.81
   },
   "comparison": {
     "a2a": {
@@ -260,12 +350,86 @@
       "hop_ms": 256
     }
   },
+  "official_slides": {
+    "source": "the public decks of the Microsoft Ignite 2026 sessions BRK259 and BRK277, downloaded 2026-12-02 (images/SOURCES.json); slide numbers in the order of the deck",
+    "brk259_harness": 9,
+    "brk277_quote": 19,
+    "brk277_direct_drive": 20,
+    "brk277_repository_link": 28
+  },
   "observations": {
     "source": "docs/TESTING.md, section Checked by hand, outside the scripts",
-    "stop_resume_cycles": 18,
-    "stop_resume_kept": 17,
+    "stop_resume_cycles": 24,
+    "stop_resume_kept": 23,
     "stop_resume_older_state": 1,
-    "idle_seconds_set": 60,
-    "idle_resume_ask_seconds": 9.02
+    "repeated_cycles": {
+      "source": "p4_cycles.log of the earlier version",
+      "seconds_before_stop": [
+        15,
+        15,
+        60,
+        150,
+        300,
+        15
+      ],
+      "seconds_before_stop_en": "15, 15, 60, 150, 300 and 15",
+      "seconds_before_stop_zh": "15、15、60、150、300 和 15",
+      "stop_seconds": [
+        8.02,
+        8.18,
+        8.1,
+        8.31,
+        8.04,
+        7.67
+      ],
+      "resume_seconds": [
+        1.03,
+        1.02,
+        1.03,
+        1.04,
+        1.02,
+        1.04
+      ]
+    },
+    "older_state": {
+      "source": "s10_wrapper.log of the earlier version",
+      "stop_seconds": 29.6
+    }
+  },
+  "prices": {
+    "source": "list prices read on 2026-12-01: the Azure Retail Prices API and the pricing page of Azure Container Apps, and the Microsoft Foundry blog post on the Copilot harness",
+    "aca_sandboxes": {
+      "pricing_page": "https://azure.microsoft.com/en-us/pricing/details/container-apps/",
+      "quote": "Azure Container Apps Express and Sandboxes follow the same pay-per-second pricing as Consumption Plan.",
+      "free_grant_quote": "The first 180,000 vCPU-seconds, 360,000 GiB-seconds, and 2 million requests per subscription per month are free.",
+      "retail_prices_api": "https://prices.azure.com/api/retail/prices?$filter=serviceName eq 'Azure Container Apps' and armRegionName eq 'swedencentral' and priceType eq 'Consumption'",
+      "region": "swedencentral",
+      "meters": {
+        "vcpu_second_usd": "Standard vCPU Active Usage",
+        "gib_second_usd": "Standard Memory Active Usage",
+        "hot_storage_gib_month_usd": "Sandboxes Hot Storage",
+        "cold_storage_gib_month_usd": "Sandboxes Cold Storage"
+      },
+      "vcpu_second_usd": 2.4e-05,
+      "gib_second_usd": 3e-06,
+      "vcpu_hour_usd": 0.0864,
+      "gib_hour_usd": 0.0108,
+      "hot_storage_gib_month_usd": 0.12,
+      "cold_storage_gib_month_usd": 0.023,
+      "free_grant_vcpu_seconds": 180000,
+      "free_grant_gib_seconds": 360000,
+      "this_sandbox": {
+        "cpu_cores": 1.0,
+        "memory_gib": 2.0,
+        "hour_usd": 0.108
+      }
+    },
+    "foundry_harness": {
+      "url": "https://devblogs.microsoft.com/foundry/microsoft-copilot-harness-in-foundry/",
+      "quote": "Starting December 1, sandbox compute and memory are billed at USD $0.0994 per vCPU-hour and $0.0118 per GiB-hour, respectively.",
+      "billing_starts": "2026-12-01",
+      "vcpu_hour_usd": 0.0994,
+      "gib_hour_usd": 0.0118
+    }
   }
 }

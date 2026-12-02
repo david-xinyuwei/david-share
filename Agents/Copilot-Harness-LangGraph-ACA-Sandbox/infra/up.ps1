@@ -1,24 +1,30 @@
 #Requires -Version 7.3
 <#
 .SYNOPSIS
-  Create every Azure resource of the sample, put the Microsoft Copilot harness and the LangGraph agent into one Azure
-  Container Apps sandbox, and lock the sandbox's egress.
+  Create every Azure resource of the sample and an Azure Container Apps sandbox with locked egress, and set up the
+  LangGraph agent with the Microsoft Copilot harness in its process on this machine; the harness's shell commands run
+  in the sandbox.
 
 .DESCRIPTION
   1. Preflight: Azure CLI and Bicep, the signed-in account, resource providers, sandbox groups offered in the region,
      both models offered there and free quota for them, Python 3.13 or later.
-  2. Python environment for tools/ in the state folder (before anything is created in Azure).
+  2. Python environment for the LangGraph agent, the Copilot harness and tools/ in the state folder, and the Copilot
+     runtime that the Copilot SDK pins (downloaded once from GitHub Releases and checked against its published
+     checksum). This step creates nothing in Azure.
   3. Resource group.
-  4. infra/main.bicep: Foundry resource with the two model deployments, sandbox group with a managed identity, the
-     role of that identity on the Foundry resource, and your data-plane role on the sandbox group.
-  5. Sandbox: create it, upload app/, install the packages and the Copilot runtime (egress is still open here).
-  6. Egress policy: default Deny; only the model endpoint and the hosts of -AllowHost are allowed.
-  7. First model call from inside the sandbox with the managed identity.
+  4. infra/main.bicep: Foundry resource with the two model deployments, sandbox group, and your two roles: Foundry User
+     on the Foundry resource (both agents call their models with your sign-in) and the data-plane role on the sandbox
+     group.
+  5. Sandbox: create it. Nothing is installed in it.
+  6. Egress policy: default Deny; only the hosts of -AllowHost are allowed (none by default).
+  7. First model calls with your sign-in: one turn of the harness in this process with one command in the sandbox,
+     and one call of the LangGraph agent's model.
 
   Local state goes to -StateDir (default ~/.copilot-harness-sandbox/<resource group>), never into the repository:
-  outputs.json, sandbox.json, a receipt of each run, logs and the Python environment for tools/.
-  Run it again with the same resource group after you change app/: the sandbox is kept, changed files are uploaded,
-  packages are installed again only when app/requirements.txt changed, and the egress policy is set again.
+  outputs.json, sandbox.json, a receipt of each run, the LangGraph agent's conversations (langgraph.sqlite), the
+  harness's sessions (copilot/), records of the turns and the Python environment. Run it again with the same resource
+  group to check the deployment or after you changed a parameter: the sandbox is kept and the egress policy is set
+  again. agent/ and harness/ run on this machine, so a change to them needs no new deployment.
 
 .EXAMPLE
   ./infra/up.ps1 -ResourceGroup rg-harness-sandbox -Location swedencentral
@@ -35,7 +41,7 @@ param(
   [string]$AgentModel = 'gpt-4.1-mini',
   [string]$AgentModelVersion = '2025-04-14',
   [ValidateRange(1, 10000)][int]$AgentCapacity = 20,
-  [string[]]$AllowHost = @('api.frankfurter.dev'),
+  [string[]]$AllowHost = @(),
   [string]$SandboxCpu = '1000m',
   [string]$SandboxMemory = '2048Mi',
   [ValidateRange(1, 2147483647)][int]$AutoSuspendSeconds = 3600,
@@ -98,7 +104,7 @@ function Get-FreeQuota($Usage, [string]$Name) {
 function Invoke-Sbx([string]$Command) {
   # Write-Host keeps the lines on the screen and in a transcript or a redirected log; they are not the step's result.
   & $vpy (Join-Path $root 'tools/sbx.py') $Command --state $StateDir | ForEach-Object { Write-Host $_ }
-  if ($LASTEXITCODE -ne 0) { throw "tools/sbx.py $Command failed (exit $LASTEXITCODE); logs in $(Join-Path $StateDir 'logs')" }
+  if ($LASTEXITCODE -ne 0) { throw "tools/sbx.py $Command failed (exit $LASTEXITCODE); records in $(Join-Path $StateDir 'records')" }
 }
 
 $status = 'FAIL'
@@ -163,7 +169,7 @@ try {
   }
 
   # 2 ------------------------------------------------------------------------------------------------ tools environment
-  Step '2/7 Python environment for tools/' {
+  Step '2/7 Python environment for the LangGraph agent, the Copilot harness and tools/, and the Copilot runtime' {
     if (-not (Test-Path -LiteralPath $vpy)) {
       Write-Host '   creating it (first run only)'
       & $Python -m venv $venv | ForEach-Object { Write-Host $_ }
@@ -171,9 +177,12 @@ try {
     }
     & $vpy -m pip install --quiet --disable-pip-version-check -r (Join-Path $root 'tools/requirements.txt') | ForEach-Object { Write-Host $_ }
     if ($LASTEXITCODE -ne 0) {
-      throw 'pip install -r tools/requirements.txt failed. If pip reports "No matching distribution found", your package index lacks azure-containerapps-sandbox 1.0.0b1: set PIP_INDEX_URL to https://pypi.org/simple and run again.'
+      throw 'pip install -r tools/requirements.txt failed. If pip reports "No matching distribution found", your package index lacks azure-containerapps-sandbox 1.0.0b1 or microsoft-copilot-sdk 2.0.1: set PIP_INDEX_URL to https://pypi.org/simple and run again.'
     }
     Write-Host "   $venv"
+    # the SDK's own command (python -m copilot download-runtime --in-process); kept when the pinned version is cached
+    & $vpy (Join-Path $root 'harness/harness.py') download-runtime --in-process | ForEach-Object { Write-Host "   $_" }
+    if ($LASTEXITCODE -ne 0) { throw 'The Copilot runtime could not be downloaded: github.com must be reachable from this machine once (Copilot SDK runtime release).' }
   }
 
   # 3 ------------------------------------------------------------------------------------------------ resource group
@@ -187,7 +196,8 @@ try {
   }
 
   # 4 ------------------------------------------------------------------------------------------------ Azure resources
-  $base = Step '4/7 Azure resources (infra/main.bicep): Foundry resource and models, sandbox group with a managed identity, roles' {
+  $base = Step '4/7 Azure resources (infra/main.bicep): Foundry resource and models, sandbox group, your roles' {
+    # roles of the template: you on the Foundry resource and on the sandbox group's data plane
     $values = [ordered]@{
       location = $Location; namePrefix = $NamePrefix
       harnessModel = $HarnessModel; harnessModelVersion = $HarnessModelVersion; harnessCapacity = $HarnessCapacity
@@ -209,26 +219,24 @@ try {
   $outputs = [ordered]@{
     subscriptionId = $receipt.subscriptionId; tenantId = $plan.TenantId; resourceGroup = $ResourceGroup; location = $Location
     aiName = $base.aiName; foundryEndpoint = $base.foundryEndpoint; harnessModel = $base.harnessModel; agentModel = $base.agentModel
-    sandboxGroup = $base.sandboxGroup; sandboxGroupPrincipalId = $base.sandboxGroupPrincipalId
+    sandboxGroup = $base.sandboxGroup
     allowHosts = @($AllowHost); disk = 'ubuntu'; cpu = $SandboxCpu; memory = $SandboxMemory; autoSuspendSeconds = $AutoSuspendSeconds
     python = $vpy
   }
   [IO.File]::WriteAllText((Join-Path $StateDir 'outputs.json'), ($outputs | ConvertTo-Json -Depth 5), $utf8)
 
   # 5 ------------------------------------------------------------------------------------------------ sandbox
-  Step '5/7 sandbox: create it, upload app/, install the packages and the Copilot runtime' {
+  Step '5/7 sandbox: create it (nothing is installed in it)' {
     Invoke-Sbx 'create'
-    Invoke-Sbx 'push'
-    Invoke-Sbx 'install'
   }
 
   # 6 ------------------------------------------------------------------------------------------------ egress
-  Step "6/7 egress policy: default Deny; allowed are the model endpoint and $($AllowHost -join ', ')" {
+  Step "6/7 egress policy: default Deny; allowed: $(if ($AllowHost.Count) { $AllowHost -join ', ' } else { 'no host' })" {
     Invoke-Sbx 'lock'
   }
 
-  # 7 ------------------------------------------------------------------------------------------------ first model call
-  Step "7/7 first model call from inside the sandbox with the managed identity ($($outputs.harnessModel))" {
+  # 7 ------------------------------------------------------------------------------------------------ first model calls
+  Step "7/7 first model calls with your sign-in: the harness here ($($outputs.harnessModel)) with one command in the sandbox, the LangGraph agent ($($outputs.agentModel))" {
     Invoke-Sbx 'hello'
   }
 
@@ -238,10 +246,11 @@ try {
   $status = 'PASS'
 
   Write-Host ''
-  Write-Host 'The harness and the LangGraph agent are installed in one sandbox, and its egress is locked' -ForegroundColor Green
-  Write-Host "  Sandbox   $($sandbox.sandboxId) in group $($outputs.sandboxGroup) ($Location)"
-  Write-Host "  Models    $($outputs.foundryEndpoint): $($outputs.harnessModel) for the harness, $($outputs.agentModel) for the LangGraph agent"
-  Write-Host "  Egress    default Deny; allowed: $((@(([uri]$outputs.foundryEndpoint).Host) + $AllowHost) -join ', ')"
+  Write-Host 'The LangGraph agent and the Copilot harness run here; the harness''s commands run in the sandbox with egress locked' -ForegroundColor Green
+  Write-Host "  Agent     agent/graph.py on this machine, with $($outputs.agentModel) and your sign-in; conversations in $(Join-Path $StateDir 'langgraph.sqlite')"
+  Write-Host "  Harness   harness/harness.py in the agent's process, with $($outputs.harnessModel) and your sign-in; sessions in $(Join-Path $StateDir 'copilot')"
+  Write-Host "  Sandbox   $($sandbox.sandboxId) in group $($outputs.sandboxGroup) ($Location): runs the harness's shell commands"
+  Write-Host "  Egress    default Deny; allowed: $(if ($AllowHost.Count) { $AllowHost -join ', ' } else { 'no host' })"
   Write-Host "  Check     ./infra/verify.ps1 -ResourceGroup $ResourceGroup"
   Write-Host "  Ask       ./tools/sbx.ps1 -ResourceGroup $ResourceGroup ask `"Convert EUR 5,000 into JPY at the latest ECB reference rate.`""
   Write-Host "  Remove    ./infra/down.ps1 -ResourceGroup $ResourceGroup"

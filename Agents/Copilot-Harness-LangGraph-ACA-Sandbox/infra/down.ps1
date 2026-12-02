@@ -4,7 +4,8 @@
   Delete everything infra/up.ps1 created: the resource group, then the soft-deleted Foundry resource.
 
 .DESCRIPTION
-  The sandbox and its group are deleted with the resource group, and the conversation in the sandbox ends with it.
+  The sandbox and its group are deleted with the resource group, with the files the harness wrote in the sandbox.
+  The conversations stay on this machine in the state folder (langgraph.sqlite, copilot/) until you delete it.
   A deleted Foundry (Azure AI Services) resource stays soft-deleted for 48 hours and keeps its name and the quota of
   its model deployments. This script purges it after the resource group is gone and checks that nothing is left.
   The receipts and logs in the state folder stay; sandbox.json is removed.

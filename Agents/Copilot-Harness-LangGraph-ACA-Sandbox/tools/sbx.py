@@ -1,7 +1,11 @@
-"""Controller on your machine for the sandbox that hosts the harness.
+"""Runs the LangGraph agent with the Copilot harness in this process, and controls the sandbox that runs the
+harness's shell commands.
 
-Everything goes through the sandbox data plane with your Microsoft Entra sign-in (az login): files are uploaded,
-commands are run and the egress policy is set over that API. No port of the sandbox is opened.
+The LangGraph agent (agent/graph.py) is the application, and the Microsoft Copilot harness (harness/harness.py) runs
+in the same Python process: ask runs one turn of both here. The harness's one tool, bash, sends every command into an
+Azure Container Apps sandbox through the sandbox data plane, signed in with your Microsoft Entra sign-in (az login);
+the LangGraph agent reads files back the same way. No port of the sandbox is opened, nothing is installed in it, and
+its egress policy refuses every host unless you allow one.
 
 infra/up.ps1 and infra/verify.ps1 call this script. tools/sbx.ps1 runs it for you with the Python environment and the
 state folder of your deployment:
@@ -11,13 +15,12 @@ state folder of your deployment:
 
 Commands
     create    create the sandbox, or keep the one in the state folder, and wait until it runs
-    push      upload app/ (SHA-256 compared inside the sandbox); a changed file ends the running conversation
-    install   Python environment, packages and the Copilot runtime; skipped when these requirements are installed
-    lock      egress policy: default Deny; only the model endpoint and the hosts in allowHosts are allowed
-    hello     one model call from inside the sandbox with the managed identity
-    verify    the checks of infra/verify.ps1; --full adds the blocked request (both layers) and the conversation across a stop
-    ask       one question in the long-running conversation; --new starts a new conversation
-    status    sandbox state, conversation service, egress policy
+    lock      egress policy: default Deny; only the hosts in allowHosts are allowed (none by default)
+    hello     one turn of the harness here, with one command in the sandbox, and one model call of the LangGraph agent
+    verify    the checks of infra/verify.ps1; --full adds the blocked request (both layers) and the conversation across a
+              stop of the sandbox and a new process
+    ask       one turn of the LangGraph agent and the harness; --new starts a new conversation
+    status    sandbox state, open ports, egress policy, current conversation
     egress    hosts in the egress decision log, allowed and denied
     stop      suspend the sandbox (the platform keeps a memory snapshot)
     resume    resume it
@@ -26,35 +29,39 @@ Commands
 from __future__ import annotations
 
 import argparse
-import hashlib
 import json
+import os
 import re
 import shlex
+import subprocess
 import sys
 import time
+import uuid
 from collections import Counter
 from datetime import datetime, timezone
 from pathlib import Path
 from urllib.parse import urlparse
 
 ROOT = Path(__file__).resolve().parent.parent
-APP = ROOT / "app"
-sys.path.insert(0, str(APP))
-import checks  # noqa: E402  (standard library only; the same checks run inside the sandbox)
+for folder in ("agent", "harness"):
+    sys.path.insert(0, str(ROOT / folder))
+import checks  # noqa: E402  (standard library only)
 
-PY = "/root/venv/bin/python"  # the ubuntu disk image has python3 but no pip: install builds this environment
-REMOTE_APP, REMOTE_OUT, REMOTE_STEPS = "/root/app", "/root/out", "/root/steps"
-INSTALLED = "/root/venv/.requirements.sha256"
-PORT = 8080
+WORK_ROOT = "/root/work"  # one workspace folder per conversation, created by the first command
 OTHER_URL = "https://example.com"  # a host that is on no allow-list
 RATES_URL = "https://api.frankfurter.dev/v1/latest?base=EUR&symbols=USD"
 BLOCKED_QUESTION = ("Run this exact shell command once and tell me the HTTP status code it prints, or the error if it fails: "
                     "curl -sS -o /dev/null -w %{http_code} --max-time 20 " + OTHER_URL)
-PACKAGES = ["microsoft-copilot-sdk", "langgraph", "langchain-core", "langchain-openai", "azure-identity", "httpx", "pydantic"]
-TURN1 = ("Our market development fund (MDF) for Northwind is EUR 1,200,000. Ask FX Desk for the latest ECB reference rates "
-         "and convert the amount into USD and CNY. Reply with both amounts, the rate date and the source.")
-TURN2 = "Without calling any tool: what USD amount did you give me in your previous answer, and which rate date did it use?"
+HELLO_QUESTION = "Run `uname -sr` with your bash tool and reply with only what it printed."
+QUESTION = ("Our market development fund (MDF) for Northwind is EUR 1,200,000. Convert it into USD and CNY at the latest ECB "
+            "reference rates. Then have the Copilot harness write mdf_fx.csv in its workspace with the columns "
+            "currency,rate,amount,rate_date and one row each for USD and CNY, and print the file with its shell. Read the file "
+            "back and tell me both amounts, the rate date and the source.")
+TURN2 = ("Ask the Copilot harness which file it wrote for my previous request and which USD amount and rate date are in it. "
+         "Tell the harness to answer from memory, without running any command or tool, and give me its answer.")
 AUTH_ERROR = re.compile(r"\b40[13]\b|PermissionDenied|AuthorizationFailed|Unauthorized|Forbidden|lacks the required", re.I)
+FILE_NAME = re.compile(r"[A-Za-z0-9][A-Za-z0-9._-]{0,127}")
+TRANSIENT = ("ServiceRequestError", "ServiceResponseError", "ConnectionError")
 
 
 # ----------------------------------------------------------------------------------------------- plain helpers
@@ -67,14 +74,13 @@ def model_host(outputs: dict) -> str:
 
 
 def allow_list(outputs: dict) -> list[str]:
-    """Hosts the locked sandbox may reach: the model endpoint first, then allowHosts, without repeats."""
-    return list(dict.fromkeys([model_host(outputs), *(outputs.get("allowHosts") or [])]))
+    """Hosts the locked sandbox may reach: allowHosts, without repeats. The harness calls its model from your machine."""
+    return list(dict.fromkeys(outputs.get("allowHosts") or []))
 
 
 def policy_body(default: str, hosts: list[str]) -> dict:
-    names = ["allow-model-endpoint"] + [f"allow-host-{i}" for i in range(1, len(hosts))]
     return {"defaultAction": default, "trafficInspection": "Full",
-            "rules": [{"name": n, "match": {"host": h}, "action": {"type": "Allow"}} for n, h in zip(names, hosts)]}
+            "rules": [{"name": f"allow-host-{i}", "match": {"host": h}, "action": {"type": "Allow"}} for i, h in enumerate(hosts, 1)]}
 
 
 def parse_codes(text: str) -> dict[str, str]:
@@ -87,45 +93,39 @@ def parse_codes(text: str) -> dict[str, str]:
     return codes
 
 
-def last_json(text: str) -> dict:
-    """The last line of a command's output that is a JSON object."""
-    for line in reversed(text.strip().splitlines()):
-        line = line.strip()
-        if line.startswith("{"):
-            return json.loads(line)
-    raise ValueError(f"no JSON in the output: {text.strip()[-300:]!r}")
+def safe_name(name: str) -> bool:
+    """A plain file name of the workspace folder: no folder, no '..', no leading dot."""
+    return bool(FILE_NAME.fullmatch(name or "")) and ".." not in name
 
 
-def continuity(last: dict | None, service: dict, started_now: bool, new: bool) -> tuple[str, str]:
-    """Where the conversation in the sandbox stands compared with the last turn this machine recorded.
+def sandbox_command(workspace: str, command: str) -> str:
+    """The command the bash tool sends: a new shell in the workspace folder, which the first command creates."""
+    return f"mkdir -p {shlex.quote(workspace)} && cd {shlex.quote(workspace)} && bash -c {shlex.quote(command)}"
 
-    last: {"pid", "process_started_utc", "turn"} of that turn, or None. service: /health before the new turn.
-    Returns (kind, sentence). kind is "new", "continues", "older" (the sandbox came back in an earlier state) or
-    "other" (a conversation this machine did not start).
-    """
-    if new:
-        return "new", "a new conversation (--new)"
-    if started_now:
-        return "new", "a new conversation: no conversation process was running in the sandbox" + (
-            f" (the one recorded on this machine had served {last['turn']} turn(s))" if last else "")
-    if not last:
-        return ("continues", "the conversation continues") if not service.get("turns_served") else (
-            "other", f"a conversation that this machine has no record of: {service.get('turns_served')} turn(s) served by process {service.get('pid')}")
-    same = service.get("pid") == last.get("pid") and service.get("process_started_utc") == last.get("process_started_utc")
-    served = service.get("turns_served") or 0
-    if same and served == last.get("turn"):
-        return "continues", "the conversation continues"
-    if same and served < (last.get("turn") or 0):
-        return "older", (f"OLDER STATE: the conversation is back at turn {served}, but this machine recorded its turn {last.get('turn')}. "
-                         "The sandbox resumed in an earlier state; the turns in between are gone")
-    if same:
-        return "other", f"the conversation continues; {served - last.get('turn')} turn(s) were sent from elsewhere since the last one recorded here"
-    if str(service.get("process_started_utc")) < str(last.get("process_started_utc")):
-        return "older", (f"OLDER STATE: process {service.get('pid')} (started {service.get('process_started_utc')}) answers, but the last turn recorded "
-                         f"here came from process {last.get('pid')} (started {last.get('process_started_utc')}). The sandbox resumed in an "
-                         "earlier state; that conversation is gone")
-    return "other", (f"another conversation: process {service.get('pid')} (started {service.get('process_started_utc')}) answers; the last turn "
-                     f"recorded here came from process {last.get('pid')}")
+
+def new_conversation() -> dict:
+    stamp = datetime.now(timezone.utc).strftime("%Y%m%d-%H%M%S")
+    return {"thread_id": str(uuid.uuid4()), "session_id": f"deal-desk-{stamp}-{uuid.uuid4().hex[:6]}",
+            "workspace": f"{WORK_ROOT}/ws_{stamp}", "createdUtc": utc_now()}
+
+
+class CachedCredential:
+    """AzureCliCredential runs the Azure CLI for every token; this keeps each token until five minutes before it expires."""
+
+    def __init__(self, inner):
+        self.inner, self.tokens = inner, {}
+
+    def get_token(self, *scopes, **kwargs):
+        if kwargs.get("claims"):
+            return self.inner.get_token(*scopes, **kwargs)
+        key = (scopes, kwargs.get("tenant_id"))
+        token = self.tokens.get(key)
+        if token is None or token.expires_on - time.time() < 300:
+            token = self.tokens[key] = self.inner.get_token(*scopes, **kwargs)
+        return token
+
+    def close(self) -> None:
+        self.inner.close()
 
 
 def plain(obj):
@@ -145,13 +145,13 @@ def save(path: Path, doc) -> Path:
 
 
 # ----------------------------------------------------------------------------------------------- sandbox data plane
-def retry(fn, *args, attempts: int = 4, **kwargs):
+def retry(fn, *args, attempts: int = 4, transient: tuple[str, ...] = TRANSIENT, **kwargs):
     """Call the data plane again after a transient network error. Every command sent this way can run twice safely."""
     for i in range(attempts):
         try:
             return fn(*args, **kwargs)
         except Exception as exc:
-            if i == attempts - 1 or type(exc).__name__ not in ("ServiceRequestError", "ServiceResponseError", "ConnectionError"):
+            if i == attempts - 1 or type(exc).__name__ not in transient:
                 raise
             print(f"   network error, trying again ({i + 1}): {type(exc).__name__}", flush=True)
             time.sleep(2)
@@ -176,40 +176,15 @@ def wait_state(sb, target: str, timeout: float = 180.0) -> tuple[str, float]:
         time.sleep(0.5)
 
 
-def run_step(sb, logs: Path, name: str, command: str, max_seconds: float = 900.0, every: float = 4.0, show: bool = True):
-    """Run a command in the background inside the sandbox; return (exit code, output, seconds).
-
-    A long command does not keep one data-plane call open: it is started once (a marker file makes a repeated start
-    a no-op) and its exit code is polled.
-    """
-    tag = f"{name}_{datetime.now(timezone.utc).strftime('%H%M%S')}"
-    base = f"{REMOTE_STEPS}/{tag}"
-    script = f"#!/bin/bash\ncd /root\n( {command} ) > {base}.log 2>&1\necho $? > {base}.exit\n"
-    retry(sb.write_file, f"{base}.sh", script.encode("utf-8"))
+def ensure_running(sb) -> dict | None:
+    """Resume the sandbox when it is not running; what happened, or None when it was running."""
+    before = state_of(sb)
+    if before == "Running":
+        return None
     t0 = time.perf_counter()
-    sh(sb, f"[ -e {base}.started ] || (touch {base}.started; (setsid nohup bash {base}.sh > /dev/null 2>&1 < /dev/null &)); echo started")
-    code, last = None, ""
-    while True:
-        try:
-            out, _, _ = sh(sb, f"cat {base}.exit 2>/dev/null | sed 's/^/EXIT=/'; tail -n 1 {base}.log 2>/dev/null")
-        except Exception as exc:  # a failed poll is repeated until max_seconds
-            out = f"poll: {type(exc).__name__}"
-        lines = out.strip().splitlines()
-        if lines and lines[0].startswith("EXIT="):
-            code = int(lines[0][5:] or 1)
-            break
-        tail = (lines[-1] if lines else "")[:150]
-        if show and tail and tail != last:
-            print(f"   [{time.perf_counter() - t0:4.0f} s] {tail}", flush=True)
-            last = tail
-        if time.perf_counter() - t0 > max_seconds:
-            break
-        time.sleep(every)
-    seconds = time.perf_counter() - t0
-    text = retry(sb.read_file, f"{base}.log").decode("utf-8", errors="replace")
-    logs.mkdir(parents=True, exist_ok=True)
-    (logs / f"{tag}.log").write_text(text, encoding="utf-8", newline="\n")
-    return code, text, seconds
+    retry(sb.ensure_running)
+    after, _ = wait_state(sb, "Running")
+    return {"from": before, "to": after, "seconds": round(time.perf_counter() - t0, 2)}
 
 
 def set_egress(sb, default: str, hosts: list[str]) -> dict:
@@ -236,74 +211,6 @@ def row_key(row: dict) -> tuple:
     return (row.get("timestamp"), row.get("host"), row.get("method"), row.get("path"))
 
 
-# ----------------------------------------------------------------------------------------------- conversation service
-def health(sb) -> dict | None:
-    out, _, _ = sh(sb, f"curl -s -m 3 http://127.0.0.1:{PORT}/health")
-    try:
-        doc = json.loads(out)
-    except ValueError:
-        return None
-    return doc if isinstance(doc, dict) and doc.get("status") == "ok" else None
-
-
-def stop_service(sb) -> bool:
-    """End the conversation process when there is one. True when a process was ended."""
-    was = health(sb)
-    # [s] keeps the pattern from matching the shell that runs this very command
-    sh(sb, "pkill -f '[s]erve.py --foundry'; for i in $(seq 1 20); do pgrep -f '[s]erve.py --foundry' > /dev/null || break; sleep 0.5; done; true")
-    return was is not None
-
-
-def ensure_service(sb, outputs: dict) -> tuple[dict, bool]:
-    """(health of the conversation service, True when this call started it)."""
-    doc = health(sb)
-    if doc:
-        return doc, False
-    command = (f"cd {REMOTE_APP} && exec {PY} serve.py --foundry {outputs['foundryEndpoint']} --harness-model {outputs['harnessModel']} "
-               f"--agent-model {outputs['agentModel']} --port {PORT}")
-    sh(sb, f"mkdir -p {REMOTE_OUT}; (setsid nohup bash -c {shlex.quote(command)} > {REMOTE_OUT}/serve.log 2>&1 < /dev/null &); echo started")
-    deadline = time.perf_counter() + 150
-    while time.perf_counter() < deadline:
-        time.sleep(2)
-        doc = health(sb)
-        if doc:
-            return doc, True
-    tail, _, _ = sh(sb, f"tail -n 5 {REMOTE_OUT}/serve.log")
-    raise RuntimeError(f"the conversation service did not start within 150 s: {tail.strip()[-400:]}")
-
-
-def ask(sb, outputs: dict, state: Path, question: str, new: bool = False) -> dict:
-    """One turn of the long-running conversation; the record of the turn, also saved in <state>/turns."""
-    if state_of(sb) != "Running":
-        retry(sb.ensure_running)
-        wait_state(sb, "Running")
-    if new:
-        stop_service(sb)
-    service, started = ensure_service(sb, outputs)
-    known = state / "conversation.json"  # the last turn this machine recorded for this sandbox
-    last = json.loads(known.read_text(encoding="utf-8")) if known.exists() else None
-    if last and last.get("sandboxId") != sb.sandbox_id:
-        last = None
-    kind, sentence = continuity(last, service, started, new)
-    tag = datetime.now(timezone.utc).strftime("%Y%m%d-%H%M%S")
-    retry(sb.write_file, f"{REMOTE_OUT}/ask_{tag}.json", json.dumps({"question": question}, ensure_ascii=False).encode("utf-8"))
-    sent = utc_now()
-    code, text, _ = run_step(sb, state / "logs", "ask", f"curl -sS -m 600 -X POST http://127.0.0.1:{PORT}/turn -H 'Content-Type: application/json' "
-                             f"--data-binary @{REMOTE_OUT}/ask_{tag}.json", max_seconds=660, every=2.0, show=False)
-    if code != 0:
-        raise RuntimeError(f"the turn did not return (exit {code}): {text.strip()[-300:]}")
-    doc = last_json(text)
-    if "error" in doc and "answer" not in doc:
-        raise RuntimeError(f"the conversation service answered with an error: {doc['error']}")
-    doc.update(controller_sent_utc=sent, controller_received_utc=utc_now())  # this machine's clock, not the sandbox's
-    doc["service_started_by_this_call"] = started
-    doc["continuity"] = {"kind": kind, "detail": sentence}
-    save(state / "turns" / f"turn_{tag}.json", doc)
-    save(known, {"sandboxId": sb.sandbox_id, "pid": doc.get("pid"), "process_started_utc": doc.get("process_started_utc"),
-                 "turn": doc.get("turn"), "answeredUtc": doc["controller_received_utc"]})
-    return doc
-
-
 def power(sb, action: str) -> dict:
     before = state_of(sb)  # also signs in before the clock starts
     started, t0 = utc_now(), time.perf_counter()
@@ -316,6 +223,170 @@ def power(sb, action: str) -> dict:
     return {"action": action, "state_before": before, "state_after": after, "seconds": round(time.perf_counter() - t0, 2),
             "started_utc": started, "finished_utc": utc_now(),
             "note": "seconds from the request until the sandbox reports the new state, polled every 0.5 s"}
+
+
+class SandboxShell:
+    """The harness's shell: each command runs in one sandbox's workspace folder, through the sandbox data plane.
+
+    A command is sent once, never repeated, because it may change files. When the sandbox is not running the command
+    does not run: with wake=True the sandbox is resumed and the command is then sent once.
+    """
+
+    def __init__(self, sb, workspace: str, wake: bool = True):
+        self.sb, self.workspace, self.wake = sb, workspace, wake
+
+    def __call__(self, command: str) -> dict:
+        full = sandbox_command(self.workspace, command)
+        try:
+            r = self.sb.exec(full)
+            woke = None
+        except Exception as exc:
+            if not self.wake or "SandboxNotRunning" not in f"{type(exc).__name__} {exc}":
+                raise
+            woke = ensure_running(self.sb)
+            r = self.sb.exec(full)
+        return {"exit_code": getattr(r, "exit_code", None), "stdout": getattr(r, "stdout", None) or "",
+                "stderr": getattr(r, "stderr", None) or "", **({"woke": woke} if woke else {})}
+
+
+class SandboxFiles:
+    """read_sandbox_file of the LangGraph agent: a file of the workspace folder, read through the sandbox data plane."""
+
+    def __init__(self, sb, workspace: str):
+        self.sb, self.workspace = sb, workspace.rstrip("/")
+        self.files: list[dict] = []
+
+    def read_file(self, name: str) -> str:
+        if not safe_name(name):
+            raise ValueError(f"{name!r} is not a plain file name of the workspace folder")
+        path = f"{self.workspace}/{name}"
+        t0 = time.perf_counter()
+        data = retry(self.sb.read_file, path)
+        text = data.decode("utf-8", errors="replace")
+        self.files.append({"name": name, "path": path, "bytes": len(data), "seconds": round(time.perf_counter() - t0, 2),
+                           "lines": [line.strip() for line in text.splitlines() if line.strip()]})
+        return text[:20000]
+
+
+# ----------------------------------------------------------------------------------------------- the two agents
+def agent_model(outputs: dict, credential):
+    """The LangGraph agent's model: a deployment of your Foundry resource, called with your own Microsoft Entra sign-in."""
+    from langchain_openai import AzureChatOpenAI
+
+    return AzureChatOpenAI(azure_endpoint=outputs["foundryEndpoint"] + "/", azure_deployment=outputs["agentModel"], api_version="2024-10-21",
+                           azure_ad_token_provider=lambda: credential.get_token("https://cognitiveservices.azure.com/.default").token,
+                           temperature=0)
+
+
+def open_harness(outputs: dict, state: Path, credential, sb, conversation: dict, *, resume: bool, approve_all: bool = False):
+    """The harness of one conversation, started in this process; its commands run in the conversation's workspace folder."""
+    from harness import Harness
+
+    shell = SandboxShell(sb, conversation["workspace"])
+    harness = Harness(outputs["foundryEndpoint"], outputs["harnessModel"], shell, state, credential, workspace=conversation["workspace"],
+                      session_id=conversation["session_id"], resume=resume, approve_all=approve_all)
+    try:
+        return harness.start()
+    except Exception:
+        try:
+            harness.close()
+        except Exception:  # the error of start() is the one to report
+            pass
+        raise
+
+
+def local_entries(state: Path) -> list[str]:
+    """What the runtime left in its working folder on this machine; the harness's files belong in the sandbox."""
+    folder = state / "harness-cwd"
+    return sorted(p.name for p in folder.iterdir()) if folder.exists() else []
+
+
+def agent_turn(sb, outputs: dict, state: Path, credential, question: str, new: bool = False) -> dict:
+    """One turn of the LangGraph agent with the harness in this process; its record, also saved in <state>/turns.
+
+    A conversation is one LangGraph thread, kept in <state>/langgraph.sqlite, together with one harness session, kept by
+    the Copilot runtime in <state>/copilot, and one workspace folder in the sandbox. A later process resumes all three.
+    The harness starts on the first call of ask_harness in a turn: a turn that does not need it starts no runtime, and
+    the runtime keeps a session only once it has a turn, so a later process resumes the session only after that.
+    """
+    from graph import build_graph, run_turn
+    from langgraph.checkpoint.sqlite import SqliteSaver
+
+    woke = ensure_running(sb)
+    known = state / "conversation.json"
+    last = json.loads(known.read_text(encoding="utf-8")) if known.exists() else None
+    if last and last.get("sandboxId") != sb.sandbox_id:
+        last = None
+    if new or not last:
+        conversation, kind = {**new_conversation(), "harness_turns": 0}, "new"
+        detail = "a new conversation" + (" (--new)" if new else "")
+    else:
+        conversation, kind = dict(last), "continues"
+        detail = f"the conversation continues: turn {last.get('turns', 0) + 1}"
+    files = SandboxFiles(sb, conversation["workspace"])
+    box: dict = {}
+
+    def start_harness() -> None:
+        resume = conversation.get("harness_turns", 1) > 0  # a conversation.json without the count may have a session
+        try:
+            box["harness"] = open_harness(outputs, state, credential, sb, conversation, resume=resume)
+        except Exception as exc:
+            if not resume:
+                raise
+            # the runtime does not have the session (another state folder, or its files were deleted): the harness
+            # starts a new session; the LangGraph thread and the workspace folder go on
+            box["lost"] = f"{type(exc).__name__}: {str(exc)[:200]}"
+            conversation["session_id"] = new_conversation()["session_id"]
+            box["harness"] = open_harness(outputs, state, credential, sb, conversation, resume=False)
+
+    def ask_harness(task: str) -> str:
+        if "harness" not in box:
+            try:
+                start_harness()
+            except Exception as exc:
+                box["start_error"] = f"{type(exc).__name__}: {str(exc)[:400]}"
+                raise
+        return box["harness"].ask(task)
+
+    sent = utc_now()
+    try:
+        with SqliteSaver.from_conn_string(str(state / "langgraph.sqlite")) as saver:
+            graph = build_graph(agent_model(outputs, credential), ask_harness, files.read_file, checkpointer=saver)
+            record = run_turn(graph, question, conversation["thread_id"])
+    finally:
+        if "harness" in box:
+            box["harness"].close()
+    harness = box.get("harness")
+    if not harness and box.get("start_error"):
+        record["errors"].append(f"the harness did not start: {box['start_error']}")
+    if box.get("lost"):
+        detail += f"; the harness's earlier session could not be resumed, so it started a new one ({box['lost']})"
+    record.update(controller_sent_utc=sent, controller_received_utc=utc_now(), pid=os.getpid(), agent_model=outputs["agentModel"],
+                  harness_model=outputs["harnessModel"], sandbox_id=sb.sandbox_id, workspace=conversation["workspace"],
+                  harness=harness.info if harness else {}, harness_turns=harness.records if harness else [],
+                  sandbox_execs=[{k: v for k, v in e.items() if k not in ("t0", "t1", "w1")} for e in (harness.execs if harness else [])],
+                  files_read=files.files, runtime_shell_events=harness.runtime_shell if harness else [], local_entries=local_entries(state),
+                  sandbox_resumed=woke, continuity={"kind": kind, "detail": detail})
+    conversation["harness_turns"] = conversation.get("harness_turns", 0) + len(record["harness_turns"])
+    tag = datetime.now(timezone.utc).strftime("%Y%m%d-%H%M%S")
+    save(state / "turns" / f"turn_{tag}.json", record)
+    save(known, {**conversation, "sandboxId": sb.sandbox_id, "answeredUtc": record["controller_received_utc"],
+                 "turns": (last or {}).get("turns", 0) + 1 if kind == "continues" else 1})
+    return record
+
+
+def harness_turn(sb, outputs: dict, state: Path, credential, question: str, name: str, approve_all: bool = False) -> dict:
+    """One turn of the harness alone, in a new session and workspace folder of its own (hello and the blocked request)."""
+    conversation = new_conversation()
+    conversation["workspace"] = f"{WORK_ROOT}/{name}_{conversation['workspace'].rsplit('_', 1)[-1]}"
+    harness = open_harness(outputs, state, credential, sb, conversation, resume=False, approve_all=approve_all)
+    try:
+        record = harness.turn(question)
+    finally:
+        harness.close()
+    record.update(harness=harness.info, workspace=conversation["workspace"], local_entries=local_entries(state))
+    save(state / "records" / f"{name}.json", record)
+    return record
 
 
 # ----------------------------------------------------------------------------------------------- commands
@@ -358,65 +429,8 @@ def cmd_create(a, outputs, group, state) -> int:
     save(known, {"sandboxId": sb.sandbox_id, "createdUtc": utc_now(), "createToRunningSeconds": seconds, "disk": outputs["disk"],
                  "cpu": outputs["cpu"], "memory": outputs["memory"], "autoSuspendSeconds": int(outputs["autoSuspendSeconds"])})
     print(f"   sandbox {sb.sandbox_id}: {now} after {seconds} s (disk {outputs['disk']}, cpu {outputs['cpu']}, memory {outputs['memory']}, "
-          f"auto-suspend after {outputs['autoSuspendSeconds']} s idle)")
+          f"auto-suspend after {outputs['autoSuspendSeconds']} s idle); nothing is installed in it")
     return 0 if now == "Running" else 1
-
-
-def cmd_push(a, outputs, sb, state) -> int:
-    files = sorted(APP.glob("*.py")) + [APP / "requirements.txt"]
-    out, _, _ = sh(sb, f"cd {REMOTE_APP} 2>/dev/null && sha256sum *.py requirements.txt 2>/dev/null")
-    remote = {parts[1]: parts[0] for parts in (line.split() for line in out.splitlines()) if len(parts) == 2}
-    changed, ok = [], True
-    for local in files:
-        data = local.read_bytes()
-        digest = hashlib.sha256(data).hexdigest()
-        if remote.get(local.name) == digest:
-            continue
-        retry(sb.write_file, f"{REMOTE_APP}/{local.name}", data)
-        check, _, _ = sh(sb, f"sha256sum {REMOTE_APP}/{local.name} | cut -d' ' -f1")
-        same = check.strip() == digest
-        ok = ok and same
-        changed.append(local.name)
-        print(f"   {local.name}: {len(data)} bytes uploaded, SHA-256 equal inside the sandbox: {same}")
-    print(f"   app/: {len(files)} files, {len(changed)} uploaded, {len(files) - len(changed)} unchanged")
-    if changed and stop_service(sb):
-        print("   the code changed: the running conversation was ended; the next ask starts a new one")
-    return 0 if ok else 1
-
-
-def cmd_install(a, outputs, sb, state) -> int:
-    digest = hashlib.sha256((APP / "requirements.txt").read_bytes()).hexdigest()
-    have, _, _ = sh(sb, f"cat {INSTALLED} 2>/dev/null")
-    if have.strip() == digest and not a.force:
-        print("   packages and the Copilot runtime are installed for these requirements: kept")
-        return 0
-    found = plain(retry(sb.get_egress_policy))
-    found_default = (found.get("http") or found).get("defaultAction")
-    if found_default != "Allow":
-        set_egress(sb, "Allow", [])
-        print("   egress opened for the installation; the policy found before is set again afterwards")
-    steps = [
-        ("pip", f"curl -sS https://bootstrap.pypa.io/get-pip.py -o /root/get-pip.py && python3 -m venv --without-pip /root/venv && "
-                f"{PY} /root/get-pip.py --quiet && {PY} -m pip --version"),
-        ("packages", f"{PY} -m pip install --no-input --quiet -r {REMOTE_APP}/requirements.txt && {PY} -c \"import importlib.metadata as m; "
-                     f"print(' '.join(n + '==' + m.version(n) for n in {PACKAGES}))\""),
-        ("runtime", f"cd {REMOTE_APP} && {PY} run_once.py ping"),
-    ]
-    code = 0
-    try:
-        for name, command in steps:
-            code, text, seconds = run_step(sb, state / "logs", name, command, show=False)
-            tail = (text.strip().splitlines() or [""])[-1].strip()[:400]
-            print(f"   {name}: exit {code} in {seconds:.0f} s: {tail}")
-            if code != 0:
-                break
-        if code == 0:
-            sh(sb, f"echo {digest} > {INSTALLED}")
-    finally:
-        if found_default != "Allow":
-            set_egress(sb, found_default, checks.allowed_hosts(found))
-            print(f"   egress policy set again: default {found_default}")
-    return 0 if code == 0 else 1
 
 
 def cmd_lock(a, outputs, sb, state) -> int:
@@ -425,49 +439,61 @@ def cmd_lock(a, outputs, sb, state) -> int:
     http = back.get("http") or back
     ok = http.get("defaultAction") == "Deny" and sorted(checks.allowed_hosts(back)) == sorted(hosts) and http.get("enforcementMode") == "Enforced"
     save(state / "egress-policy.json", back)
-    print(f"   default {http.get('defaultAction')}, allowed {checks.allowed_hosts(back)}, traffic inspection {http.get('trafficInspection')}, "
-          f"enforcement {http.get('enforcementMode')}")
+    print(f"   default {http.get('defaultAction')}, allowed {checks.allowed_hosts(back) or 'no host'}, traffic inspection "
+          f"{http.get('trafficInspection')}, enforcement {http.get('enforcementMode')}")
     return 0 if ok else 1
 
 
-def harness_command(outputs: dict, mode: str, extra: str = "") -> str:
-    return (f"cd {REMOTE_APP} && {PY} run_once.py {mode} --foundry {outputs['foundryEndpoint']} --harness-model {outputs['harnessModel']} "
-            f"--agent-model {outputs['agentModel']} --out {REMOTE_OUT} {extra}").strip()
-
-
-def run_harness(sb, outputs: dict, state: Path, mode: str, extra: str = "") -> tuple[int | None, str, dict | None]:
-    """run_once.py inside the sandbox: (exit code, output, the record it wrote)."""
-    code, text, _ = run_step(sb, state / "logs", mode, harness_command(outputs, mode, extra), every=2.0, show=False)
-    found = re.search(r"record=(\S+)", text)
-    record = None
-    if found:
-        record = json.loads(retry(sb.read_file, found.group(1)).decode("utf-8"))
-        save(state / "records" / Path(found.group(1)).name, record)
-    return code, text, record
-
-
-def cmd_hello(a, outputs, sb, state) -> int:
+def hello_harness(outputs, sb, state, credential) -> int:
     for attempt in range(1, 11):
-        code, text, record = run_harness(sb, outputs, state, "hello")
-        lines = text.strip().splitlines()
-        if code == 0 and record:
+        record = harness_turn(sb, outputs, state, credential, HELLO_QUESTION, "hello_harness")
+        execs = record["sandbox_execs"]
+        if not record["errors"] and execs and execs[-1].get("exit_code") == 0:
             usage = record["usage"]
-            print(f"   answer {record['answer']!r} in {record['turn_seconds']} s: {usage['model_calls']} model call(s) to {record['harness_model']}, "
-                  f"{usage['input_tokens']} input tokens; token from the managed identity in {record['token_seconds']} s")
+            print(f"   harness in this process (pid {record['pid']}): answer {record['answer'].strip()!r} in {record['turn_seconds']} s, "
+                  f"{usage['model_calls']} call(s) to {outputs['harnessModel']} with your sign-in, {usage['input_tokens']} input tokens; "
+                  f"its command ran in the sandbox in {execs[-1]['seconds']} s; Copilot runtime started in "
+                  f"{record['harness']['session_ready_seconds']} s")
             return 0
-        # only the errors of the turn decide whether to wait: token counts in the output must not look like a status code
-        errors = " ".join((record or {}).get("errors") or []) or "\n".join(line for line in lines if line.startswith("ERROR"))
-        if not AUTH_ERROR.search(errors):
-            print("   " + "\n   ".join(line[:300] for line in lines[-6:]))
+        if not AUTH_ERROR.search(" ".join(record["errors"])):
+            print(f"   harness: errors {record['errors']}; commands {[(e['command'], e.get('exit_code'), e.get('error')) for e in execs]}")
             return 1
-        # the role of the sandbox group's identity can take a few minutes to reach the Foundry data plane
-        print(f"   waiting for the role of the sandbox group's identity to reach the model endpoint ({attempt}/10)", flush=True)
+        # your new role on the Foundry resource can take a few minutes to reach its data plane
+        print(f"   waiting for your role on the Foundry resource to reach the model endpoint ({attempt}/10)", flush=True)
         time.sleep(30)
-    print("   the model endpoint still refuses the managed identity after 5 minutes")
+    print("   the model endpoint still refuses your sign-in after 5 minutes")
     return 1
 
 
-def cmd_verify(a, outputs, sb, state) -> int:
+def hello_agent(outputs, state, credential) -> int:
+    model = agent_model(outputs, credential)
+    for attempt in range(1, 11):
+        t0 = time.perf_counter()
+        try:
+            reply = model.invoke("Reply with the single word OK.")
+        except Exception as exc:
+            if not AUTH_ERROR.search(f"{type(exc).__name__} {exc}"):
+                print(f"   LangGraph agent's model: {type(exc).__name__}: {str(exc)[:300]}")
+                return 1
+            print(f"   waiting for your role on the Foundry resource to reach the model endpoint ({attempt}/10)", flush=True)
+            time.sleep(30)
+            continue
+        usage = reply.usage_metadata or {}
+        record = {"answer": reply.content, "seconds": round(time.perf_counter() - t0, 2), "model": outputs["agentModel"],
+                  "input_tokens": usage.get("input_tokens"), "output_tokens": usage.get("output_tokens"), "finished_utc": utc_now()}
+        save(state / "records" / "hello_agent.json", record)
+        print(f"   LangGraph agent's model: answer {reply.content!r} in {record['seconds']} s, 1 call to {outputs['agentModel']} "
+              f"with your sign-in, {record['input_tokens']} input tokens")
+        return 0
+    print("   the model endpoint still refuses your sign-in after 5 minutes")
+    return 1
+
+
+def cmd_hello(a, outputs, sb, state, credential) -> int:
+    return hello_harness(outputs, sb, state, credential) or hello_agent(outputs, state, credential)
+
+
+def cmd_verify(a, outputs, sb, state, credential) -> int:
     rows, records = [], {}
 
     def add(new: list[dict]) -> None:
@@ -476,11 +502,9 @@ def cmd_verify(a, outputs, sb, state) -> int:
         rows.extend(new)
 
     try:
-        before = state_of(sb)
-        if before != "Running":
-            retry(sb.ensure_running)
-        now, _ = wait_state(sb, "Running")
-        add([checks.check("sandbox is running", now == "Running", f"state {now}" + (f" (was {before})" if before != now else ""))])
+        woke = ensure_running(sb)
+        now = state_of(sb)
+        add([checks.check("sandbox is running", now == "Running", f"state {now}" + (f" (resumed from {woke['from']} in {woke['seconds']} s)" if woke else ""))])
         ports = list(retry(sb.get).get("ports") or [])
         add([checks.check("no port of the sandbox is open", not ports, f"{len(ports)} open port(s)")])
 
@@ -492,40 +516,45 @@ def cmd_verify(a, outputs, sb, state) -> int:
         records["egress_policy"], records["status_codes"] = policy, parse_codes(out)
         add(checks.check_egress(policy, allow_list(outputs), records["status_codes"], OTHER_URL, RATES_URL, model_url))
 
-        print("one harness turn inside the sandbox (default question)", flush=True)
-        code, text, record = run_harness(sb, outputs, state, "run")
+        print("one turn of the LangGraph agent with the harness in this process (default question)", flush=True)
+        record = agent_turn(sb, outputs, state, credential, QUESTION, new=True)
         records["run"] = record
-        if record:
-            add(record["checks"])
-        else:
-            add([checks.check("harness turn returned a record", False, f"exit {code}: {text.strip()[-300:]}")])
+        add(checks.check_agent_turn(record))
 
         if a.full:
             print("blocked request, first layer: the harness's own permission rules", flush=True)
-            code, text, record = run_harness(sb, outputs, state, "ask", f"--question {shlex.quote(BLOCKED_QUESTION)}")
-            records["refused_by_harness"] = record
-            add(checks.check_refused_by_harness(record or {}))
+            records["refused_by_harness"] = harness_turn(sb, outputs, state, credential, BLOCKED_QUESTION, "verify_refused")
+            add(checks.check_refused_by_harness(records["refused_by_harness"]))
 
-            print("blocked request, second layer: the harness approves everything, the sandbox still refuses", flush=True)
+            print("blocked request, second layer: the harness approves every command, the sandbox still refuses", flush=True)
             host = urlparse(OTHER_URL).hostname
             before = {row_key(r) for r in denied_rows(sb)}  # the status-code check above already left a denied row for this host
-            code, text, record = run_harness(sb, outputs, state, "ask", f"--approve-all --question {shlex.quote(BLOCKED_QUESTION)}")
-            new, deadline = [], time.perf_counter() + 30
-            while True:
+            record = harness_turn(sb, outputs, state, credential, BLOCKED_QUESTION, "verify_blocked", approve_all=True)
+            new, deadline = [], time.perf_counter() + 60
+            while True:  # the platform writes a decision a few seconds after the request
                 new = [r.get("host") for r in denied_rows(sb) if row_key(r) not in before]
                 if host in new or time.perf_counter() > deadline:
                     break
                 time.sleep(3)
             records["blocked"] = {"record": record, "new_denied_hosts": new}
-            add(checks.check_blocked_request(record or {}, host, new))
+            add(checks.check_blocked_request(record, host, new))
 
-            print("conversation: turn 1, stop the sandbox, resume it, turn 2", flush=True)
-            turn1 = ask(sb, outputs, state, TURN1, new=True)
+            print("conversation: turn 1 here, stop the sandbox, resume it, turn 2 in a new process", flush=True)
+            turn1 = agent_turn(sb, outputs, state, credential, QUESTION, new=True)
             stop = power(sb, "stop")
             resume = power(sb, "resume")
-            turn2 = ask(sb, outputs, state, TURN2)
-            records["conversation"] = {"turn1": turn1, "stop": stop, "resume": resume, "turn2": turn2}
-            add(checks.check_conversation(turn1, turn2, stop, resume))
+            try:
+                after = SandboxFiles(sb, turn1["workspace"]).read_file(checks.FILE_NAME)
+                file_after = [line.strip() for line in after.splitlines() if line.strip()]
+            except Exception as exc:  # the check below fails and names what was found
+                file_after = None
+                print(f"   the file of turn 1 could not be read after the resume: {type(exc).__name__}: {str(exc)[:200]}")
+            out_file = state / "records" / f"verify_turn2_{datetime.now(timezone.utc).strftime('%Y%m%d-%H%M%S')}.json"
+            child = subprocess.run([sys.executable, str(Path(__file__).resolve()), "ask", "--state", str(state), "--record", str(out_file), TURN2],
+                                   capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=900)
+            turn2 = json.loads(out_file.read_text(encoding="utf-8")) if out_file.exists() else {"errors": [f"exit {child.returncode}: {child.stdout[-400:]}"]}
+            records["conversation"] = {"turn1": turn1, "stop": stop, "resume": resume, "file_after_resume": file_after, "turn2": turn2}
+            add(checks.check_conversation(turn1, turn2, stop, resume, file_after))
     except Exception as exc:
         add([checks.check("verify ran to the end", False, f"{type(exc).__name__}: {str(exc)[:400]}")])
     status = checks.status_of(rows)
@@ -535,21 +564,31 @@ def cmd_verify(a, outputs, sb, state) -> int:
     return 0 if status == "PASS" else 1
 
 
-def cmd_ask(a, outputs, sb, state) -> int:
+def cmd_ask(a, outputs, sb, state, credential) -> int:
     if not a.text:
         print("ask needs a question, for example: ask \"Convert EUR 5,000 into JPY at the latest ECB reference rate.\"")
         return 2
-    doc = ask(sb, outputs, state, " ".join(a.text), new=a.new)
+    doc = agent_turn(sb, outputs, state, credential, " ".join(a.text), new=a.new)
+    if a.record:
+        save(Path(a.record), doc)
     usage = doc.get("usage") or {}
     tools = ", ".join(f"{t.get('name')} {t.get('seconds')} s" for t in doc.get("tool_calls") or []) or "none"
-    print(f"turn {doc.get('turn')} of the conversation in process {doc.get('pid')} (started {doc.get('process_started_utc')}): "
-          f"{doc['continuity']['detail']}")
+    turns = doc.get("harness_turns") or []
+    print(f"conversation {doc['thread_id'][:8]}, message {(doc.get('messages_before') or 0) + 1} of the LangGraph thread: {doc['continuity']['detail']}")
     print(doc.get("answer") or "")
-    for err in doc.get("errors") or []:
+    errors = (doc.get("errors") or []) + [e for t in turns for e in t.get("errors") or []]
+    for err in errors:
         print(f"error: {err}")
-    print(f"{doc.get('turn_seconds')} s, {usage.get('model_calls')} model call(s), {usage.get('input_tokens')} input and "
+    print(f"{doc.get('turn_seconds')} s; LangGraph agent: {usage.get('model_calls')} call(s) to {doc.get('agent_model')}, {usage.get('input_tokens')} input and "
           f"{usage.get('output_tokens')} output tokens; tools: {tools}")
-    return 1 if doc.get("errors") else 0
+    for t in turns:
+        h = t.get("usage") or {}
+        print(f"   harness turn {t.get('turn')} in this process ({t.get('pid')}): {t.get('turn_seconds')} s, {h.get('model_calls')} call(s) to "
+              f"{doc.get('harness_model')}, {h.get('input_tokens')} input tokens; tools {[c.get('name') for c in t.get('tool_calls') or []]}")
+    cmds = doc.get("sandbox_execs") or []
+    if cmds:
+        print(f"   commands in the sandbox: {len(cmds)}, {round(sum(e.get('seconds') or 0 for e in cmds), 2)} s in all")
+    return 1 if errors else 0
 
 
 def cmd_status(a, outputs, sb, state) -> int:
@@ -560,12 +599,14 @@ def cmd_status(a, outputs, sb, state) -> int:
     print(f"open ports: {json.dumps(plain(ports), default=str) if ports else 'none'}")
     policy = plain(retry(sb.get_egress_policy))
     http = policy.get("http") or policy
-    print(f"egress: default {http.get('defaultAction')}, allowed {checks.allowed_hosts(policy)}, enforcement {http.get('enforcementMode')}")
-    if now == "Running":
-        service = health(sb)
-        print(f"conversation service: {json.dumps(service) if service else 'not running; the next ask starts it'}")
+    print(f"egress: default {http.get('defaultAction')}, allowed {checks.allowed_hosts(policy) or 'no host'}, enforcement {http.get('enforcementMode')}")
+    known = state / "conversation.json"
+    if known.exists():
+        last = json.loads(known.read_text(encoding="utf-8"))
+        print(f"conversation on this machine: LangGraph thread {last.get('thread_id')}, harness session {last.get('session_id')}, "
+              f"{last.get('turns')} turn(s), workspace {last.get('workspace')} in the sandbox, last answered {last.get('answeredUtc')}")
     else:
-        print("conversation service: not checked while the sandbox is not running (a check would resume it)")
+        print("conversation on this machine: none yet; the next ask starts one")
     return 0
 
 
@@ -596,8 +637,20 @@ def cmd_power(a, outputs, sb, state) -> int:
     return 0 if record["state_after"] == ("Stopped" if a.cmd == "stop" else "Running") else 1
 
 
-COMMANDS = {"create": cmd_create, "push": cmd_push, "install": cmd_install, "lock": cmd_lock, "hello": cmd_hello, "verify": cmd_verify,
-            "ask": cmd_ask, "status": cmd_status, "egress": cmd_egress, "stop": cmd_power, "resume": cmd_power, "delete": cmd_power}
+COMMANDS = {"create": cmd_create, "lock": cmd_lock, "hello": cmd_hello, "verify": cmd_verify, "ask": cmd_ask,
+            "status": cmd_status, "egress": cmd_egress, "stop": cmd_power, "resume": cmd_power, "delete": cmd_power}
+
+
+def connect(state: Path):
+    """(outputs, credential, sandbox group client) of the deployment in the state folder."""
+    outputs = json.loads((state / "outputs.json").read_text(encoding="utf-8-sig"))
+    from azure.containerapps.sandbox import SandboxGroupClient, endpoint_for_region
+    from azure.identity import AzureCliCredential
+
+    credential = CachedCredential(AzureCliCredential(tenant_id=outputs.get("tenantId") or "", process_timeout=90))
+    group = SandboxGroupClient(endpoint_for_region(outputs["location"]), credential, subscription_id=outputs["subscriptionId"],
+                               resource_group=outputs["resourceGroup"], sandbox_group=outputs["sandboxGroup"])
+    return outputs, credential, group
 
 
 def main() -> int:
@@ -606,24 +659,16 @@ def main() -> int:
     ap.add_argument("text", nargs="*", help="the question of ask")
     ap.add_argument("--state", required=True, help="state folder of the deployment, written by infra/up.ps1")
     ap.add_argument("--new", action="store_true", help="ask: start a new conversation")
-    ap.add_argument("--full", action="store_true", help="verify: add the blocked request and the conversation across a stop")
-    ap.add_argument("--force", action="store_true", help="install: install again")
+    ap.add_argument("--full", action="store_true", help="verify: add the blocked request and the conversation across a stop and a new process")
     ap.add_argument("--out", help="verify: file for the checks")
+    ap.add_argument("--record", help=argparse.SUPPRESS)  # ask: also write the record of the turn to this file (verify --full)
     a = ap.parse_intermixed_args()  # the question may come before or after the options
     sys.stdout.reconfigure(encoding="utf-8", line_buffering=True)  # each line shows at once, also when a script pipes the output
     state = Path(a.state)
-    outputs_file = state / "outputs.json"
-    if not outputs_file.exists():
-        print(f"{outputs_file} not found: run ./infra/up.ps1 -ResourceGroup <group> first")
+    if not (state / "outputs.json").exists():
+        print(f"{state / 'outputs.json'} not found: run ./infra/up.ps1 -ResourceGroup <group> first")
         return 2
-    outputs = json.loads(outputs_file.read_text(encoding="utf-8-sig"))
-
-    from azure.containerapps.sandbox import SandboxGroupClient, endpoint_for_region
-    from azure.identity import AzureCliCredential
-
-    credential = AzureCliCredential(tenant_id=outputs.get("tenantId") or "", process_timeout=90)
-    group = SandboxGroupClient(endpoint_for_region(outputs["location"]), credential, subscription_id=outputs["subscriptionId"],
-                               resource_group=outputs["resourceGroup"], sandbox_group=outputs["sandboxGroup"])
+    outputs, credential, group = connect(state)
     try:
         if a.cmd == "create":
             return cmd_create(a, outputs, group, state)
@@ -632,6 +677,8 @@ def main() -> int:
             print(f"{known} not found: no sandbox was created for this deployment; run ./infra/up.ps1 again")
             return 2
         sb = group.get_sandbox_client(json.loads(known.read_text(encoding="utf-8"))["sandboxId"])
+        if a.cmd in ("hello", "verify", "ask"):  # these run the models with your sign-in
+            return COMMANDS[a.cmd](a, outputs, sb, state, credential)
         return COMMANDS[a.cmd](a, outputs, sb, state)
     except Exception as exc:  # one line instead of a page of traceback
         print(f"ERROR {a.cmd}: {type(exc).__name__}: {str(exc)[:500]}")

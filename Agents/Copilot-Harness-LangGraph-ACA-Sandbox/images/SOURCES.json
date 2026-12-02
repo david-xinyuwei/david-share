@@ -1,17 +1,34 @@
 {
  "official": [
   {
-   "file": "official_ignite_brk277_isolated_container.png",
+   "file": "official_ignite_brk259_copilot_sdk_azure_containers.png",
+   "owner": "Microsoft (Microsoft Ignite 2026, session BRK259)",
+   "title": "See how the Microsoft Copilot harness powers Copilot Studio",
+   "figure": "Slide 9: Microsoft Copilot SDK + Azure containers",
+   "session": "https://ignite.microsoft.com/en-US/sessions/BRK259",
+   "deck": "https://medius.microsoft.com/video/asset/PPT/57bd65b7-dce0-4d9d-9d20-70a3b284e9bd",
+   "deck_sha256": "b0085a1287a0da61d6aa76b813c955d91095736039048291676aca86b6b8f79a",
+   "downloaded": "2026-12-02",
+   "how": "slide 9 of the deck exported as a PNG by PowerPoint",
+   "changed": "nothing",
+   "sha256": "f54e3eccc4487f7c12160293ed88275a3f38e8abdd5be4b4bb7880447d8320e6",
+   "size_px": [
+    1920,
+    1080
+   ]
+  },
+  {
+   "file": "official_ignite_brk277_direct_drive.png",
    "owner": "Microsoft (Microsoft Ignite 2026, session BRK277)",
    "title": "Hack the harness: Copilot SDK agents from prototype to production",
-   "figure": "Slide 13: Isolated container: a sandbox for every session",
+   "figure": "Slide 20: Direct drive: the agent works the sandbox",
    "session": "https://ignite.microsoft.com/en-US/sessions/BRK277",
    "deck": "https://medius.microsoft.com/video/asset/PPT/6a20d667-bc1c-4d81-812a-6cd1df0a4fb3",
    "deck_sha256": "c1f7f3f1ef0e9e8ec32e62cfdae5f2dd4bef912f29115a243febeb3d2a038854",
-   "downloaded": "2026-12-01",
-   "how": "slide 13 of the deck exported as a PNG",
+   "downloaded": "2026-12-02",
+   "how": "slide 20 of the deck exported as a PNG by PowerPoint",
    "changed": "nothing",
-   "sha256": "0135f359f440cc341de317796c4c5bb60847dd74b2916ae93e335e894dc01191",
+   "sha256": "e229583781af5cd933d83cae832ab57e6d0d7b4feaa5be65a4d78646fa8411b0",
    "size_px": [
     1920,
     1080
@@ -25,10 +42,10 @@
    "author": "Xinyu Wei",
    "kind": "original explanatory diagram of this repository, not an official Microsoft figure",
    "icons": "Microsoft Azure architecture icons and Microsoft Entra architecture icons",
-   "sha256": "3129c41d5d1e19cbd79246d07eca86585761cf85329d2ae8c66e1bb08afdbf1e",
+   "sha256": "8c5c4512258dbab0be4728a8eb7df3e954c1a5e2db4625068ed4d0e4866c7b3a",
    "size_px": [
     1770,
-    1074
+    1293
    ]
   },
   {
@@ -37,10 +54,34 @@
    "author": "Xinyu Wei",
    "kind": "original explanatory diagram of this repository, not an official Microsoft figure",
    "icons": "Microsoft Azure architecture icons and Microsoft Entra architecture icons",
-   "sha256": "57d27aaa41ba6d26fc208049b116bcede337831daa0b5c7bb2e8236cd3c48a05",
+   "sha256": "9a6cbc18d56ae0441589161b7ada0346bb9bc630fe5e3174e9cd229fcaa8e991",
    "size_px": [
     1770,
-    1074
+    1293
+   ]
+  },
+  {
+   "file": "architecture-foundry-en.png",
+   "what": "the second way, the harness hosted by Microsoft Foundry: what infra/foundry/up.ps1 creates and the seven steps of a turn, English labels",
+   "author": "Xinyu Wei",
+   "kind": "original explanatory diagram of this repository, not an official Microsoft figure",
+   "icons": "Microsoft Azure architecture icons and Microsoft Entra architecture icons",
+   "sha256": "48448038faec36d637b342cc2f1ce5be832592ae67b3c4cebae0be5e146330b8",
+   "size_px": [
+    1770,
+    1209
+   ]
+  },
+  {
+   "file": "architecture-foundry-zh.png",
+   "what": "the same diagram with Chinese labels",
+   "author": "Xinyu Wei",
+   "kind": "original explanatory diagram of this repository, not an official Microsoft figure",
+   "icons": "Microsoft Azure architecture icons and Microsoft Entra architecture icons",
+   "sha256": "3c8d3d43d50bc53a6a1bcfbdd6237cadba1ba632aa59e10b2ac1fa6aa67690db",
+   "size_px": [
+    1770,
+    1209
    ]
   }
  ]

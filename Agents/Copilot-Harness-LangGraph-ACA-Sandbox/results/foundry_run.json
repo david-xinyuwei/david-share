@@ -1,0 +1,83 @@
+{
+  "about": "Values that README.md and README_CN.md quote for Result 7 and step 8: one deployment of infra/foundry/up.ps1 in a new resource group in Sweden Central on 2026-12-01, checked by infra/foundry/verify.ps1 on 2026-12-02, and the commands of step 8 on the same day. Times, token counts and the rate date differ per deployment and per day; the times are of single runs, not a benchmark.",
+  "environment": {
+    "date": "2026-12-01",
+    "location": "swedencentral",
+    "harness_model": "gpt-5.5",
+    "agent_model": "gpt-4.1-mini",
+    "python": "3.12",
+    "azure_ai_projects": "2.11.0",
+    "harness_agent_version": "1"
+  },
+  "up": {
+    "minutes": 4.4,
+    "preflight_seconds": 36.7,
+    "python_env_seconds": 84.5,
+    "bicep_seconds": 73.4,
+    "agent_seconds": 48.0,
+    "first_calls_seconds": 13.9,
+    "rerun_minutes_min": 1.7,
+    "rerun_minutes_max": 2.2,
+    "rerun_agent_version": "1"
+  },
+  "hello": {
+    "harness_seconds": 3.26,
+    "harness_input_tokens": 7744,
+    "agent_seconds": 3.57,
+    "agent_input_tokens": 14
+  },
+  "verify": {
+    "checks": 13,
+    "seconds": 51.5,
+    "date": "2026-12-02"
+  },
+  "step8": {
+    "source": "the turn record of the second question of step 8 (turns/turn_<time>.json)",
+    "file_path": "/home/session/workspace/outputs/jpy.csv",
+    "harness_tools": "shell, apply_patch, view, upload_file_from_workspace_to_foundry_project",
+    "upload_error": "Foundry Files access denied. Assign the required file write actions to the agent identity.",
+    "upload_error_end": "",
+    "failed_read": "outputs/jpy.csv",
+    "read": "jpy.csv"
+  },
+  "turn": {
+    "seconds": 27.28,
+    "rate_tool_seconds": 0.92,
+    "agent": {
+      "model_calls": 4,
+      "input_tokens": 3572,
+      "output_tokens": 220,
+      "model_seconds": 6.83
+    },
+    "harness_tool_seconds": 14.63,
+    "harness_seconds": 14.63,
+    "harness_first_event_seconds": 6.77,
+    "harness_input_tokens": 24060,
+    "harness_cached_tokens": 15360,
+    "harness_output_tokens": 334,
+    "harness_tools": "apply_patch, shell",
+    "read_tool_seconds": 4.87,
+    "read_seconds": 4.87,
+    "read_input_tokens": 16802,
+    "read_cached_tokens": 15872,
+    "read_command": "cat /home/session/workspace/mdf_fx.csv",
+    "task": "Create a CSV file named mdf_fx.csv with columns currency,rate,amount,rate_date and two rows for USD and CNY with the following data:\nUSD,1.0907,1308840.00,2026-12-01\nCNY,7.2691,8722920.00,2026-12-01\nThen print the file content with the shell command 'cat mdf_fx.csv'.",
+    "usd_rate": 1.0907,
+    "usd_amount": 1308840.0,
+    "cny_rate": 7.2691,
+    "cny_amount": 8722920.0,
+    "rate_date": "2026-12-01"
+  },
+  "turn2": {
+    "seconds": 5.77,
+    "harness_seconds": 2.97,
+    "harness_input_tokens": 8490,
+    "harness_cached_tokens": 8192,
+    "answer": "I wrote `mdf_fx.csv`. The USD amount is `1308840.00` and the rate date is `2026-12-01`.",
+    "answer_end": ""
+  },
+  "egress": {
+    "status_code": 200,
+    "url": "https://example.com"
+  }
+}

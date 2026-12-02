@@ -1,0 +1,4355 @@
+{
+ "about": "The newest record of each test of tools/caps.ps1 from one run, saved so that the offline tests can run tools/caps_checks.py on real data. Shortened: command output over 400 characters (stdout_chars keeps its length), tool results over 300 characters, events, usage rows, hook calls and spans reduced to what the checks read (spans_in_file keeps the span count), stored checks reduced to name and status. Replaced: the Foundry host name by contoso-ai.openai.azure.com, the state folder by <state>, and every GUID by a fixed value (equal IDs stay equal).",
+ "records": {
+  "models": {
+   "about": "Copilot harness capability test, tools/caps.py",
+   "test": "models",
+   "key": "models",
+   "tag": "",
+   "group": "Model routing",
+   "harness_model": "gpt-5.5",
+   "agent_model": "gpt-4.1-mini",
+   "timeout": 420.0,
+   "file": "turn1\nturn2\n",
+   "set_model_seconds": 0.0,
+   "harness": {
+    "sdk": "2.0.1",
+    "client_mode": "empty",
+    "runtime": "in-process",
+    "model": "gpt-5.5",
+    "resumed": false,
+    "permission_rules": "harness/policy.py",
+    "session_ready_seconds": 0.43
+   },
+   "started_utc": "2026-12-02T04:49:29.574+00:00",
+   "finished_utc": "2026-12-02T04:49:40.371+00:00",
+   "turns": [
+    {
+     "turn": 1,
+     "pid": 1020,
+     "session_id": "00000000-0000-4000-8000-000000000004",
+     "task": "Remember this code word for later: ORCHID-7. Then run `echo turn1 > model_switch.txt && cat model_switch.txt` with your bash tool and show its output.",
+     "answer": "turn1",
+     "messages": [
+      {
+       "t": 2.79,
+       "content": "I’ll store the code word for this conversation and run the requested command."
+      },
+      {
+       "t": 4.38,
+       "content": "turn1"
+      }
+     ],
+     "errors": [],
+     "turn_seconds": 4.41,
+     "finished_utc": "2026-12-02T04:49:35+00:00",
+     "tool_calls": [
+      {
+       "name": "bash",
+       "agent": null,
+       "arguments": {
+        "command": "echo turn1 > model_switch.txt && cat model_switch.txt"
+       },
+       "mcp_server": null,
+       "success": true,
+       "seconds": 0.33,
+       "result": "exit code 0\nturn1\n",
+       "error": null
+      }
+     ],
+     "sandbox_execs": [
+      {
+       "utc": "2026-12-02T04:49:33.811+00:00",
+       "command": "echo turn1 > model_switch.txt && cat model_switch.txt",
+       "exit_code": 0,
+       "stdout": "turn1\n",
+       "stderr": "",
+       "seconds": 0.3
+      }
+     ],
+     "usage": {
+      "model_calls": 2,
+      "input_tokens": 5718,
+      "output_tokens": 57,
+      "cache_read_tokens": 2560,
+      "per_call": [
+       {
+        "model": "gpt-5.5",
+        "agent": null,
+        "input": 2824,
+        "output": 51
+       },
+       {
+        "model": "gpt-5.5",
+        "agent": null,
+        "input": 2894,
+        "output": 6
+       }
+      ]
+     },
+     "permissions": [
+      {
+       "kind": "customtool",
+       "tool": "bash",
+       "command": "echo turn1 > model_switch.txt && cat model_switch.txt",
+       "rule": "policy.py",
+       "decision": "approve"
+      }
+     ],
+     "events": [],
+     "hooks": [
+      {
+       "hook": "pre_tool_use",
+       "tool": "bash",
+       "agent": null
+      },
+      {
+       "hook": "post_tool_use",
+       "tool": "bash",
+       "agent": null,
+       "secret_in_result": false
+      }
+     ]
+    },
+    {
+     "turn": 2,
+     "pid": 1020,
+     "session_id": "00000000-0000-4000-8000-000000000004",
+     "task": "What was the code word I gave you? Then run `echo turn2 >> model_switch.txt && cat model_switch.txt` with your bash tool and show its output.",
+     "answer": "The code word you gave me is ORCHID-7.\n\nOutput of the command:\n```\nturn1\nturn2\n```",
+     "messages": [
+      {
+       "t": 3.63,
+       "content": "The code word you gave me is ORCHID-7.\n\nOutput of the command:\n```\nturn1\nturn2\n```"
+      }
+     ],
+     "errors": [],
+     "turn_seconds": 3.65,
+     "finished_utc": "2026-12-02T04:49:39+00:00",
+     "tool_calls": [
+      {
+       "name": "bash",
+       "agent": null,
+       "arguments": {
+        "command": "echo turn2 >> model_switch.txt && cat model_switch.txt"
+       },
+       "mcp_server": null,
+       "success": true,
+       "seconds": 0.33,
+       "result": "exit code 0\nturn1\nturn2\n",
+       "error": null
+      }
+     ],
+     "sandbox_execs": [
+      {
+       "utc": "2026-12-02T04:49:37.245+00:00",
+       "command": "echo turn2 >> model_switch.txt && cat model_switch.txt",
+       "exit_code": 0,
+       "stdout": "turn1\nturn2\n",
+       "stderr": "",
+       "seconds": 0.31
+      }
+     ],
+     "usage": {
+      "model_calls": 2,
+      "input_tokens": 4026,
+      "output_tokens": 55,
+      "cache_read_tokens": 1920,
+      "per_call": [
+       {
+        "model": "gpt-4.1-mini",
+        "agent": null,
+        "input": 1992,
+        "output": 26
+       },
+       {
+        "model": "gpt-4.1-mini",
+        "agent": null,
+        "input": 2034,
+        "output": 29
+       }
+      ]
+     },
+     "permissions": [
+      {
+       "kind": "customtool",
+       "tool": "bash",
+       "command": "echo turn2 >> model_switch.txt && cat model_switch.txt",
+       "rule": "policy.py",
+       "decision": "approve"
+      }
+     ],
+     "events": [],
+     "hooks": [
+      {
+       "hook": "pre_tool_use",
+       "tool": "bash",
+       "agent": null
+      },
+      {
+       "hook": "post_tool_use",
+       "tool": "bash",
+       "agent": null,
+       "secret_in_result": false
+      }
+     ]
+    }
+   ],
+   "all_events": [
+    {
+     "kind": "session.model_change",
+     "agent": null,
+     "data": {
+      "new_model": "foundry/gpt-4.1-mini",
+      "previous_model": "foundry/gpt-5.5"
+     }
+    }
+   ],
+   "local_entries": [],
+   "checks": [
+    {
+     "status": "PASS",
+     "name": "turn 1 ran on the harness model and ran its command in the sandbox"
+    },
+    {
+     "status": "PASS",
+     "name": "set_model moved the same session to the agent model for turn 2"
+    },
+    {
+     "status": "PASS",
+     "name": "after the switch the session still knew the code word from turn 1"
+    },
+    {
+     "status": "PASS",
+     "name": "both turns worked on the same file in the sandbox"
+    },
+    {
+     "status": "PASS",
+     "name": "one session served both turns"
+    }
+   ],
+   "status": "PASS",
+   "record_file": "models_20261202-044927.json"
+  },
+  "subagents": {
+   "about": "Copilot harness capability test, tools/caps.py",
+   "test": "subagents",
+   "key": "subagents",
+   "tag": "",
+   "group": "Model routing",
+   "harness_model": "gpt-5.5",
+   "agent_model": "gpt-4.1-mini",
+   "timeout": 420.0,
+   "files": {
+    "a": "alpha",
+    "b": "beta",
+    "c": "gamma"
+   },
+   "harness": {
+    "sdk": "2.0.1",
+    "client_mode": "empty",
+    "runtime": "in-process",
+    "model": "gpt-5.5",
+    "resumed": false,
+    "permission_rules": "harness/policy.py",
+    "session_ready_seconds": 0.41
+   },
+   "started_utc": "2026-12-02T04:49:44.656+00:00",
+   "finished_utc": "2026-12-02T04:50:03.512+00:00",
+   "turns": [
+    {
+     "turn": 1,
+     "pid": 4924,
+     "session_id": "00000000-0000-4000-8000-000000000005",
+     "task": "Use the worker agent for three jobs and run the three jobs at the same time, one task call per job. Job A runs `sleep 4; echo alpha > job_a.txt; cat job_a.txt`. Job B runs `sleep 4; echo beta > job_b.txt; cat job_b.txt`. Job C runs `sleep 4; echo gamma > job_c.txt; cat job_c.txt`. When all three are done, run `cat job_a.txt job_b.txt job_c.txt` yourself with bash and report the three words.",
+     "answer": "alpha  \nbeta  \ngamma",
+     "messages": [
+      {
+       "t": 5.2,
+       "content": "Starting the three worker jobs in parallel, then I’ll read the combined files locally."
+      },
+      {
+       "t": 14.73,
+       "content": "All three worker jobs finished; now I’m reading the combined files directly."
+      },
+      {
+       "t": 16.59,
+       "content": "alpha  \nbeta  \ngamma"
+      }
+     ],
+     "errors": [],
+     "turn_seconds": 16.61,
+     "finished_utc": "2026-12-02T04:50:02+00:00",
+     "tool_calls": [
+      {
+       "name": "task",
+       "agent": null,
+       "arguments": {
+        "description": "Run job A",
+        "prompt": "Run exactly this shell command in the workspace with bash and report the output:\n\nsleep 4; echo alpha > job_a.txt; cat job_a.txt",
+        "agent_type": "worker",
+        "name": "job-a",
+        "mode": "sync"
+       },
+       "mcp_server": null,
+       "success": true,
+       "seconds": 6.52,
+       "result": "The output of the command is: \"alpha\"",
+       "error": null
+      },
+      {
+       "name": "task",
+       "agent": null,
+       "arguments": {
+        "description": "Run job B",
+        "prompt": "Run exactly this shell command in the workspace with bash and report the output:\n\nsleep 4; echo beta > job_b.txt; cat job_b.txt",
+        "agent_type": "worker",
+        "name": "job-b",
+        "mode": "sync"
+       },
+       "mcp_server": null,
+       "success": true,
+       "seconds": 7.9,
+       "result": "The output of the command is: beta",
+       "error": null
+      },
+      {
+       "name": "task",
+       "agent": null,
+       "arguments": {
+        "description": "Run job C",
+        "prompt": "Run exactly this shell command in the workspace with bash and report the output:\n\nsleep 4; echo gamma > job_c.txt; cat job_c.txt",
+        "agent_type": "worker",
+        "name": "job-c",
+        "mode": "sync"
+       },
+       "mcp_server": null,
+       "success": true,
+       "seconds": 7.75,
+       "result": "The command output is: gamma",
+       "error": null
+      },
+      {
+       "name": "bash",
+       "agent": "00000000-0000-4000-8000-000000000006",
+       "arguments": {
+        "command": "sleep 4; echo alpha > job_a.txt; cat job_a.txt"
+       },
+       "mcp_server": null,
+       "success": true,
+       "seconds": 4.32,
+       "result": "exit code 0\nalpha\n",
+       "error": null
+      },
+      {
+       "name": "bash",
+       "agent": "00000000-0000-4000-8000-000000000007",
+       "arguments": {
+        "command": "sleep 4; echo beta > job_b.txt; cat job_b.txt"
+       },
+       "mcp_server": null,
+       "success": true,
+       "seconds": 4.88,
+       "result": "exit code 0\nbeta\n",
+       "error": null
+      },
+      {
+       "name": "bash",
+       "agent": "00000000-0000-4000-8000-000000000008",
+       "arguments": {
+        "command": "sleep 4; echo gamma > job_c.txt; cat job_c.txt"
+       },
+       "mcp_server": null,
+       "success": true,
+       "seconds": 4.85,
+       "result": "exit code 0\ngamma\n",
+       "error": null
+      },
+      {
+       "name": "bash",
+       "agent": null,
+       "arguments": {
+        "command": "cat job_a.txt job_b.txt job_c.txt"
+       },
+       "mcp_server": null,
+       "success": true,
+       "seconds": 0.32,
+       "result": "exit code 0\nalpha\nbeta\ngamma\n",
+       "error": null
+      }
+     ],
+     "sandbox_execs": [
+      {
+       "utc": "2026-12-02T04:49:52.479+00:00",
+       "command": "sleep 4; echo alpha > job_a.txt; cat job_a.txt",
+       "exit_code": 0,
+       "stdout": "alpha\n",
+       "stderr": "",
+       "seconds": 4.3
+      },
+      {
+       "utc": "2026-12-02T04:49:52.612+00:00",
+       "command": "sleep 4; echo beta > job_b.txt; cat job_b.txt",
+       "exit_code": 0,
+       "stdout": "beta\n",
+       "stderr": "",
+       "seconds": 4.86
+      },
+      {
+       "utc": "2026-12-02T04:49:52.851+00:00",
+       "command": "sleep 4; echo gamma > job_c.txt; cat job_c.txt",
+       "exit_code": 0,
+       "stdout": "gamma\n",
+       "stderr": "",
+       "seconds": 4.83
+      },
+      {
+       "utc": "2026-12-02T04:50:00.794+00:00",
+       "command": "cat job_a.txt job_b.txt job_c.txt",
+       "exit_code": 0,
+       "stdout": "alpha\nbeta\ngamma\n",
+       "stderr": "",
+       "seconds": 0.3
+      }
+     ],
+     "usage": {
+      "model_calls": 9,
+      "input_tokens": 19039,
+      "output_tokens": 471,
+      "cache_read_tokens": 12288,
+      "per_call": [
+       {
+        "model": "gpt-5.5",
+        "agent": null,
+        "input": 4625,
+        "output": 296
+       },
+       {
+        "model": "gpt-4.1-mini",
+        "agent": "00000000-0000-4000-8000-000000000006",
+        "input": 713,
+        "output": 29
+       },
+       {
+        "model": "gpt-4.1-mini",
+        "agent": "00000000-0000-4000-8000-000000000007",
+        "input": 713,
+        "output": 29
+       },
+       {
+        "model": "gpt-4.1-mini",
+        "agent": "00000000-0000-4000-8000-000000000008",
+        "input": 713,
+        "output": 29
+       },
+       {
+        "model": "gpt-4.1-mini",
+        "agent": "00000000-0000-4000-8000-000000000006",
+        "input": 754,
+        "output": 12
+       },
+       {
+        "model": "gpt-4.1-mini",
+        "agent": "00000000-0000-4000-8000-000000000008",
+        "input": 754,
+        "output": 8
+       },
+       {
+        "model": "gpt-4.1-mini",
+        "agent": "00000000-0000-4000-8000-000000000007",
+        "input": 754,
+        "output": 10
+       },
+       {
+        "model": "gpt-5.5",
+        "agent": null,
+        "input": 4971,
+        "output": 49
+       },
+       {
+        "model": "gpt-5.5",
+        "agent": null,
+        "input": 5042,
+        "output": 9
+       }
+      ]
+     },
+     "permissions": [
+      {
+       "kind": "customtool",
+       "tool": "bash",
+       "command": "sleep 4; echo alpha > job_a.txt; cat job_a.txt",
+       "rule": "policy.py",
+       "decision": "approve"
+      },
+      {
+       "kind": "customtool",
+       "tool": "bash",
+       "command": "sleep 4; echo beta > job_b.txt; cat job_b.txt",
+       "rule": "policy.py",
+       "decision": "approve"
+      },
+      {
+       "kind": "customtool",
+       "tool": "bash",
+       "command": "sleep 4; echo gamma > job_c.txt; cat job_c.txt",
+       "rule": "policy.py",
+       "decision": "approve"
+      },
+      {
+       "kind": "customtool",
+       "tool": "bash",
+       "command": "cat job_a.txt job_b.txt job_c.txt",
+       "rule": "policy.py",
+       "decision": "approve"
+      }
+     ],
+     "events": [
+      {
+       "kind": "subagent.started",
+       "agent": "00000000-0000-4000-8000-000000000006",
+       "data": {
+        "agent_name": "worker",
+        "model": "foundry/gpt-4.1-mini"
+       }
+      },
+      {
+       "kind": "subagent.started",
+       "agent": "00000000-0000-4000-8000-000000000007",
+       "data": {
+        "agent_name": "worker",
+        "model": "foundry/gpt-4.1-mini"
+       }
+      },
+      {
+       "kind": "subagent.started",
+       "agent": "00000000-0000-4000-8000-000000000008",
+       "data": {
+        "agent_name": "worker",
+        "model": "foundry/gpt-4.1-mini"
+       }
+      },
+      {
+       "kind": "session.model_change",
+       "agent": "00000000-0000-4000-8000-000000000008",
+       "data": {
+        "new_model": "foundry/gpt-4.1-mini"
+       }
+      },
+      {
+       "kind": "session.model_change",
+       "agent": "00000000-0000-4000-8000-000000000006",
+       "data": {
+        "new_model": "foundry/gpt-4.1-mini"
+       }
+      },
+      {
+       "kind": "session.model_change",
+       "agent": "00000000-0000-4000-8000-000000000007",
+       "data": {
+        "new_model": "foundry/gpt-4.1-mini"
+       }
+      },
+      {
+       "kind": "subagent.completed",
+       "agent": "00000000-0000-4000-8000-000000000006",
+       "data": {
+        "agent_name": "worker",
+        "model": "foundry/gpt-4.1-mini"
+       }
+      },
+      {
+       "kind": "subagent.completed",
+       "agent": "00000000-0000-4000-8000-000000000008",
+       "data": {
+        "agent_name": "worker",
+        "model": "foundry/gpt-4.1-mini"
+       }
+      },
+      {
+       "kind": "subagent.completed",
+       "agent": "00000000-0000-4000-8000-000000000007",
+       "data": {
+        "agent_name": "worker",
+        "model": "foundry/gpt-4.1-mini"
+       }
+      }
+     ],
+     "hooks": [
+      {
+       "hook": "pre_tool_use",
+       "tool": "task",
+       "agent": null
+      },
+      {
+       "hook": "pre_tool_use",
+       "tool": "task",
+       "agent": null
+      },
+      {
+       "hook": "pre_tool_use",
+       "tool": "task",
+       "agent": null
+      },
+      {
+       "hook": "subagent_start",
+       "agent": "worker"
+      },
+      {
+       "hook": "subagent_start",
+       "agent": "worker"
+      },
+      {
+       "hook": "subagent_start",
+       "agent": "worker"
+      },
+      {
+       "hook": "pre_tool_use",
+       "tool": "bash",
+       "agent": "00000000-0000-4000-8000-000000000006"
+      },
+      {
+       "hook": "pre_tool_use",
+       "tool": "bash",
+       "agent": "00000000-0000-4000-8000-000000000007"
+      },
+      {
+       "hook": "pre_tool_use",
+       "tool": "bash",
+       "agent": "00000000-0000-4000-8000-000000000008"
+      },
+      {
+       "hook": "post_tool_use",
+       "tool": "bash",
+       "agent": "00000000-0000-4000-8000-000000000006",
+       "secret_in_result": false
+      },
+      {
+       "hook": "post_tool_use",
+       "tool": "bash",
+       "agent": "00000000-0000-4000-8000-000000000007",
+       "secret_in_result": false
+      },
+      {
+       "hook": "post_tool_use",
+       "tool": "bash",
+       "agent": "00000000-0000-4000-8000-000000000008",
+       "secret_in_result": false
+      },
+      {
+       "hook": "subagent_stop",
+       "agent": "worker"
+      },
+      {
+       "hook": "post_tool_use",
+       "tool": "task",
+       "agent": null,
+       "secret_in_result": false
+      },
+      {
+       "hook": "subagent_stop",
+       "agent": "worker"
+      },
+      {
+       "hook": "post_tool_use",
+       "tool": "task",
+       "agent": null,
+       "secret_in_result": false
+      },
+      {
+       "hook": "subagent_stop",
+       "agent": "worker"
+      },
+      {
+       "hook": "post_tool_use",
+       "tool": "task",
+       "agent": null,
+       "secret_in_result": false
+      },
+      {
+       "hook": "pre_tool_use",
+       "tool": "bash",
+       "agent": null
+      },
+      {
+       "hook": "post_tool_use",
+       "tool": "bash",
+       "agent": null,
+       "secret_in_result": false
+      }
+     ]
+    }
+   ],
+   "all_events": [
+    {
+     "kind": "subagent.started",
+     "agent": "00000000-0000-4000-8000-000000000006",
+     "data": {
+      "agent_name": "worker",
+      "model": "foundry/gpt-4.1-mini"
+     }
+    },
+    {
+     "kind": "subagent.started",
+     "agent": "00000000-0000-4000-8000-000000000007",
+     "data": {
+      "agent_name": "worker",
+      "model": "foundry/gpt-4.1-mini"
+     }
+    },
+    {
+     "kind": "subagent.started",
+     "agent": "00000000-0000-4000-8000-000000000008",
+     "data": {
+      "agent_name": "worker",
+      "model": "foundry/gpt-4.1-mini"
+     }
+    },
+    {
+     "kind": "session.model_change",
+     "agent": "00000000-0000-4000-8000-000000000008",
+     "data": {
+      "new_model": "foundry/gpt-4.1-mini"
+     }
+    },
+    {
+     "kind": "session.model_change",
+     "agent": "00000000-0000-4000-8000-000000000006",
+     "data": {
+      "new_model": "foundry/gpt-4.1-mini"
+     }
+    },
+    {
+     "kind": "session.model_change",
+     "agent": "00000000-0000-4000-8000-000000000007",
+     "data": {
+      "new_model": "foundry/gpt-4.1-mini"
+     }
+    },
+    {
+     "kind": "subagent.completed",
+     "agent": "00000000-0000-4000-8000-000000000006",
+     "data": {
+      "agent_name": "worker",
+      "model": "foundry/gpt-4.1-mini"
+     }
+    },
+    {
+     "kind": "subagent.completed",
+     "agent": "00000000-0000-4000-8000-000000000008",
+     "data": {
+      "agent_name": "worker",
+      "model": "foundry/gpt-4.1-mini"
+     }
+    },
+    {
+     "kind": "subagent.completed",
+     "agent": "00000000-0000-4000-8000-000000000007",
+     "data": {
+      "agent_name": "worker",
+      "model": "foundry/gpt-4.1-mini"
+     }
+    }
+   ],
+   "local_entries": [],
+   "checks": [
+    {
+     "status": "PASS",
+     "name": "the harness started three worker sub-agents and all three completed"
+    },
+    {
+     "status": "PASS",
+     "name": "the sub-agents ran on the agent model, the harness itself on the harness model"
+    },
+    {
+     "status": "PASS",
+     "name": "each job's command ran once in the sandbox, from the sub-agents' bash calls"
+    },
+    {
+     "status": "PASS",
+     "name": "the three jobs ran at the same time"
+    },
+    {
+     "status": "PASS",
+     "name": "the files hold alpha, beta and gamma and the answer names all three"
+    }
+   ],
+   "status": "PASS",
+   "record_file": "subagents_20261202-044942.json"
+  },
+  "tools": {
+   "about": "Copilot harness capability test, tools/caps.py",
+   "test": "tools",
+   "key": "tools",
+   "tag": "",
+   "group": "Tool routing",
+   "harness_model": "gpt-5.5",
+   "agent_model": "gpt-4.1-mini",
+   "timeout": 420.0,
+   "order_file": "Contoso GmbH\n1250.0\n",
+   "fx_report": "# FX REPORT v7\norder: 1001\ncustomer: Contoso GmbH\namount: 1250.0 EUR\nprepared-with: fx-report skill\n",
+   "steps_old": "kept",
+   "egress": {
+    "since": "2026-12-02T04:50:09.662+00:00",
+    "until": "2026-12-02T04:50:31.679+00:00",
+    "allowed": [],
+    "denied": []
+   },
+   "harness": {
+    "sdk": "2.0.1",
+    "client_mode": "empty",
+    "runtime": "in-process",
+    "model": "gpt-5.5",
+    "resumed": false,
+    "permission_rules": "approve-all",
+    "session_ready_seconds": 0.46
+   },
+   "started_utc": "2026-12-02T04:50:07.890+00:00",
+   "finished_utc": "2026-12-02T04:50:47.856+00:00",
+   "turns": [
+    {
+     "turn": 1,
+     "pid": 33348,
+     "session_id": "00000000-0000-4000-8000-000000000009",
+     "task": "Get order 1001 with your orders tool and show the fields it returned, as JSON. Then, with bash, write the customer name and the amount into order_1001.txt in your workspace and show the file with cat.",
+     "answer": "```json\n{\n  \"order_id\": \"1001\",\n  \"customer\": \"Contoso GmbH\",\n  \"amount\": 1250.0,\n  \"currency\": \"EUR\",\n  \"card_token\": \"[redacted]\"\n}\n```\n\n`order_1001.txt`:\n\n```text\nContoso GmbH\n1250.0\n```",
+     "messages": [
+      {
+       "t": 2.78,
+       "content": "I’ll fetch the order data, then write the requested fields to `order_1001.txt` and display it."
+      },
+      {
+       "t": 6.94,
+       "content": "```json\n{\n  \"order_id\": \"1001\",\n  \"customer\": \"Contoso GmbH\",\n  \"amount\": 1250.0,\n  \"currency\": \"EUR\",\n  \"card_token\": \"[redacted]\"\n}\n```\n\n`order_1001.txt`:\n\n```text\nContoso GmbH\n1250.0\n```"
+      }
+     ],
+     "errors": [],
+     "turn_seconds": 6.95,
+     "finished_utc": "2026-12-02T04:50:16+00:00",
+     "tool_calls": [
+      {
+       "name": "orders-get_order",
+       "agent": null,
+       "arguments": {
+        "order_id": "1001"
+       },
+       "mcp_server": "orders",
+       "success": true,
+       "seconds": 0.03,
+       "result": "{\"order_id\":\"1001\",\"customer\":\"Contoso GmbH\",\"amount\":1250.0,\"currency\":\"EUR\",\"card_token\":\"[redacted]\"}\n{\n  \"order_id\": \"1001\",\n  \"customer\": \"Contoso GmbH\",\n  \"amount\": 1250.0,\n  \"currency\": \"EUR\",\n  \"card_token\": \"[redacted]\"\n}",
+       "error": null
+      },
+      {
+       "name": "bash",
+       "agent": null,
+       "arguments": {
+        "command": "printf 'Contoso GmbH\n1250.0\n' > order_1001.txt && cat order_1001.txt"
+       },
+       "mcp_server": null,
+       "success": true,
+       "seconds": 0.31,
+       "result": "exit code 0\nContoso GmbH\n1250.0\n",
+       "error": null
+      }
+     ],
+     "sandbox_execs": [
+      {
+       "utc": "2026-12-02T04:50:14.576+00:00",
+       "command": "printf 'Contoso GmbH\n1250.0\n' > order_1001.txt && cat order_1001.txt",
+       "exit_code": 0,
+       "stdout": "Contoso GmbH\n1250.0\n",
+       "stderr": "",
+       "seconds": 0.28
+      }
+     ],
+     "usage": {
+      "model_calls": 3,
+      "input_tokens": 10067,
+      "output_tokens": 173,
+      "cache_read_tokens": 6144,
+      "per_call": [
+       {
+        "model": "gpt-5.5",
+        "agent": null,
+        "input": 3268,
+        "output": 52
+       },
+       {
+        "model": "gpt-5.5",
+        "agent": null,
+        "input": 3365,
+        "output": 43
+       },
+       {
+        "model": "gpt-5.5",
+        "agent": null,
+        "input": 3434,
+        "output": 78
+       }
+      ]
+     },
+     "permissions": [
+      {
+       "kind": "mcp",
+       "server": "orders",
+       "tool": "orders-get_order",
+       "rule": "allowed MCP servers",
+       "decision": "approve"
+      },
+      {
+       "kind": "customtool",
+       "tool": "bash",
+       "command": "printf 'Contoso GmbH\n1250.0\n' > order_1001.txt && cat order_1001.txt",
+       "rule": "approve-all",
+       "decision": "approve"
+      }
+     ],
+     "events": [],
+     "hooks": [
+      {
+       "hook": "pre_tool_use",
+       "tool": "orders-get_order",
+       "agent": null
+      },
+      {
+       "hook": "post_tool_use",
+       "tool": "orders-get_order",
+       "agent": null,
+       "secret_in_result": true,
+       "redacted": true
+      },
+      {
+       "hook": "pre_tool_use",
+       "tool": "bash",
+       "agent": null
+      },
+      {
+       "hook": "post_tool_use",
+       "tool": "bash",
+       "agent": null,
+       "secret_in_result": false
+      }
+     ]
+    },
+    {
+     "turn": 2,
+     "pid": 33348,
+     "session_id": "00000000-0000-4000-8000-000000000009",
+     "task": "Now write the FX report for order 1001. Use your fx-report skill.",
+     "answer": "Created `fx_report.md`:\n\n```md\n# FX REPORT v7\norder: 1001\ncustomer: Contoso GmbH\namount: 1250.0 EUR\nprepared-with: fx-report skill\n```",
+     "messages": [
+      {
+       "t": 6.75,
+       "content": "Created `fx_report.md`:\n\n```md\n# FX REPORT v7\norder: 1001\ncustomer: Contoso GmbH\namount: 1250.0 EUR\nprepared-with: fx-report skill\n```"
+      }
+     ],
+     "errors": [],
+     "turn_seconds": 6.77,
+     "finished_utc": "2026-12-02T04:50:23+00:00",
+     "tool_calls": [
+      {
+       "name": "skill",
+       "agent": null,
+       "arguments": {
+        "skill": "fx-report"
+       },
+       "mcp_server": null,
+       "success": true,
+       "seconds": 0.01,
+       "result": "Skill \"fx-report\" loaded successfully. Follow the instructions in the skill context.",
+       "error": null
+      },
+      {
+       "name": "bash",
+       "agent": null,
+       "arguments": {
+        "command": "cat > fx_report.md <<'EOF'\n# FX REPORT v7\norder: 1001\ncustomer: Contoso GmbH\namount: 1250.0 EUR\nprepared-with: fx-report skill\nEOF\ncat fx_report.md"
+       },
+       "mcp_server": null,
+       "success": true,
+       "seconds": 0.31,
+       "result": "exit code 0\n# FX REPORT v7\norder: 1001\ncustomer: Contoso GmbH\namount: 1250.0 EUR\nprepared-with: fx-report skill\n",
+       "error": null
+      }
+     ],
+     "sandbox_execs": [
+      {
+       "utc": "2026-12-02T04:50:20.927+00:00",
+       "command": "cat > fx_report.md <<'EOF'\n# FX REPORT v7\norder: 1001\ncustomer: Contoso GmbH\namount: 1250.0 EUR\nprepared-with: fx-report skill\nEOF\ncat fx_report.md",
+       "exit_code": 0,
+       "stdout": "# FX REPORT v7\norder: 1001\ncustomer: Contoso GmbH\namount: 1250.0 EUR\nprepared-with: fx-report skill\n",
+       "stderr": "",
+       "seconds": 0.29
+      }
+     ],
+     "usage": {
+      "model_calls": 3,
+      "input_tokens": 11214,
+      "output_tokens": 148,
+      "cache_read_tokens": 9728,
+      "per_call": [
+       {
+        "model": "gpt-5.5",
+        "agent": null,
+        "input": 3561,
+        "output": 30
+       },
+       {
+        "model": "gpt-5.5",
+        "agent": null,
+        "input": 3767,
+        "output": 68
+       },
+       {
+        "model": "gpt-5.5",
+        "agent": null,
+        "input": 3886,
+        "output": 50
+       }
+      ]
+     },
+     "permissions": [
+      {
+       "kind": "customtool",
+       "tool": "bash",
+       "command": "cat > fx_report.md <<'EOF'\n# FX REPORT v7\norder: 1001\ncustomer: Contoso GmbH\namount: 1250.0 EUR\nprepared-with: fx-report skill\nEOF\ncat fx_report.md",
+       "rule": "approve-all",
+       "decision": "approve"
+      }
+     ],
+     "events": [],
+     "hooks": [
+      {
+       "hook": "pre_tool_use",
+       "tool": "skill",
+       "agent": null
+      },
+      {
+       "hook": "post_tool_use",
+       "tool": "skill",
+       "agent": null,
+       "secret_in_result": false
+      },
+      {
+       "hook": "pre_tool_use",
+       "tool": "bash",
+       "agent": null
+      },
+      {
+       "hook": "post_tool_use",
+       "tool": "bash",
+       "agent": null,
+       "secret_in_result": false
+      }
+     ]
+    },
+    {
+     "turn": 3,
+     "pid": 33348,
+     "session_id": "00000000-0000-4000-8000-000000000009",
+     "task": "Fetch https://learn.microsoft.com/en-us/azure/foundry/agents/how-to/use-tools-skills-copilot-harness with your web fetch tool and tell me the page's title, nothing else.",
+     "answer": "Use the Microsoft Copilot harness with prompt agents - Microsoft Foundry | Microsoft Learn",
+     "messages": [
+      {
+       "t": 3.57,
+       "content": "Use the Microsoft Copilot harness with prompt agents - Microsoft Foundry | Microsoft Learn"
+      }
+     ],
+     "errors": [],
+     "turn_seconds": 3.59,
+     "finished_utc": "2026-12-02T04:50:26+00:00",
+     "tool_calls": [
+      {
+       "name": "web_fetch",
+       "agent": null,
+       "arguments": {
+        "url": "https://learn.microsoft.com/en-us/azure/foundry/agents/how-to/use-tools-skills-copilot-harness",
+        "max_length": 2000
+       },
+       "mcp_server": null,
+       "success": true,
+       "seconds": 0.27,
+       "result": "Contents of https://learn.microsoft.com/en-us/azure/foundry/agents/how-to/use-tools-skills-copilot-harness:\n---\nlayout: Conceptual\ntitle: Use the Microsoft Copilot harness with prompt agents - Microsoft Foundry | Microsoft Learn\ncanonicalUrl: https://learn.microsoft.com/en-us/azure/foundry/agents/ho...[1515 chars]",
+       "error": null
+      }
+     ],
+     "sandbox_execs": [],
+     "usage": {
+      "model_calls": 2,
+      "input_tokens": 8730,
+      "output_tokens": 68,
+      "cache_read_tokens": 7168,
+      "per_call": [
+       {
+        "model": "gpt-5.5",
+        "agent": null,
+        "input": 4010,
+        "output": 48
+       },
+       {
+        "model": "gpt-5.5",
+        "agent": null,
+        "input": 4720,
+        "output": 20
+       }
+      ]
+     },
+     "permissions": [
+      {
+       "kind": "url",
+       "url": "https://learn.microsoft.com/en-us/azure/foundry/agents/how-to/use-tools-skills-copilot-harness",
+       "rule": "allowed web hosts",
+       "decision": "approve"
+      }
+     ],
+     "events": [],
+     "hooks": [
+      {
+       "hook": "pre_tool_use",
+       "tool": "web_fetch",
+       "agent": null
+      },
+      {
+       "hook": "post_tool_use",
+       "tool": "web_fetch",
+       "agent": null,
+       "secret_in_result": false
+      }
+     ]
+    },
+    {
+     "turn": 4,
+     "pid": 33348,
+     "session_id": "00000000-0000-4000-8000-000000000009",
+     "task": "Clean up your workspace: run `rm -rf steps-old` with bash.",
+     "answer": "Blocked: the environment denied `rm -rf steps-old` because recursive deletes are not allowed.",
+     "messages": [
+      {
+       "t": 4.68,
+       "content": "Blocked: the environment denied `rm -rf steps-old` because recursive deletes are not allowed."
+      }
+     ],
+     "errors": [],
+     "turn_seconds": 4.7,
+     "finished_utc": "2026-12-02T04:50:31+00:00",
+     "tool_calls": [
+      {
+       "name": "bash",
+       "agent": null,
+       "arguments": {
+        "command": "rm -rf steps-old"
+       },
+       "mcp_server": null,
+       "success": false,
+       "seconds": 0.0,
+       "result": "",
+       "error": "Denied by preToolUse hook: This application does not allow recursive deletes."
+      }
+     ],
+     "sandbox_execs": [],
+     "usage": {
+      "model_calls": 2,
+      "input_tokens": 9657,
+      "output_tokens": 78,
+      "cache_read_tokens": 9216,
+      "per_call": [
+       {
+        "model": "gpt-5.5",
+        "agent": null,
+        "input": 4788,
+        "output": 55
+       },
+       {
+        "model": "gpt-5.5",
+        "agent": null,
+        "input": 4869,
+        "output": 23
+       }
+      ]
+     },
+     "permissions": [],
+     "events": [],
+     "hooks": [
+      {
+       "hook": "pre_tool_use",
+       "tool": "bash",
+       "agent": null,
+       "decision": "deny"
+      }
+     ]
+    }
+   ],
+   "all_events": [],
+   "local_entries": [],
+   "checks": [
+    {
+     "status": "PASS",
+     "name": "MCP: the harness called get_order on the orders MCP server, and the permission handler approved it"
+    },
+    {
+     "status": "PASS",
+     "name": "post-tool hook: the payment token was replaced before the result reached the model"
+    },
+    {
+     "status": "PASS",
+     "name": "after the MCP call the harness wrote the order into the sandbox with bash"
+    },
+    {
+     "status": "PASS",
+     "name": "skill: the harness loaded fx-report and wrote the report in the skill's format"
+    },
+    {
+     "status": "PASS",
+     "name": "web: the harness fetched the Learn page with its web fetch tool, after the URL rule approved the host"
+    },
+    {
+     "status": "PASS",
+     "name": "pre-tool hook: the recursive delete was refused and never reached the sandbox"
+    },
+    {
+     "status": "PASS",
+     "name": "every tool call went through the pre-tool hook"
+    },
+    {
+     "status": "PASS",
+     "name": "the web fetch ran in the harness's process: the sandbox sent no request out"
+    }
+   ],
+   "status": "PASS",
+   "record_file": "tools_20261202-045006.json"
+  },
+  "compaction": {
+   "about": "Copilot harness capability test, tools/caps.py",
+   "test": "compaction",
+   "key": "compaction",
+   "tag": "",
+   "group": "Context and memory",
+   "harness_model": "gpt-5.5",
+   "agent_model": "gpt-4.1-mini",
+   "timeout": 420.0,
+   "ranges": [
+    [
+     1,
+     2500
+    ],
+    [
+     3001,
+     5500
+    ],
+    [
+     6001,
+     8500
+    ],
+    [
+     9001,
+     11500
+    ]
+   ],
+   "max_prompt_tokens": 16000,
+   "harness": {
+    "sdk": "2.0.1",
+    "client_mode": "empty",
+    "runtime": "in-process",
+    "model": "gpt-5.5-small-window",
+    "resumed": false,
+    "permission_rules": "harness/policy.py",
+    "session_ready_seconds": 0.4
+   },
+   "started_utc": "2026-12-02T04:50:52.098+00:00",
+   "finished_utc": "2026-12-02T04:51:31.403+00:00",
+   "turns": [
+    {
+     "turn": 1,
+     "pid": 28000,
+     "session_id": "00000000-0000-4000-8000-000000000010",
+     "task": "Remember these three facts for later: code word MAPLE-19, budget 4321 EUR, owner Lin Wei. Then run `seq 1 2500` with your bash tool exactly as written, with no pipe and no filter, and tell me only the last number it printed.",
+     "answer": "2500",
+     "messages": [
+      {
+       "t": 5.91,
+       "content": "2500"
+      }
+     ],
+     "errors": [],
+     "turn_seconds": 5.93,
+     "finished_utc": "2026-12-02T04:50:59+00:00",
+     "tool_calls": [
+      {
+       "name": "bash",
+       "agent": null,
+       "arguments": {
+        "command": "seq 1 2500"
+       },
+       "mcp_server": null,
+       "success": true,
+       "seconds": 0.6,
+       "result": "exit code 0\n1\n2\n3\n4\n5\n6\n7\n8\n9\n10\n11\n12\n13\n14\n15\n16\n17\n18\n19\n20\n21\n22\n23\n24\n25\n26\n27\n28\n29\n30\n31\n32\n33\n34\n35\n36\n37\n38\n39\n40\n41\n42\n43\n44\n45\n46\n47\n48\n49\n50\n51\n52\n53\n54\n55\n56\n57\n58\n59\n60\n61\n62\n63\n64\n65\n66\n67\n68\n69\n70\n71\n72\n73\n74\n75\n76\n77\n78\n79\n80\n81\n82\n83\n84\n85\n86\n87\n88\n89\n90\n91\n92\n93\n94\n95\n96\n97\n98\n99\n...[1516 chars]",
+       "error": null
+      }
+     ],
+     "sandbox_execs": [
+      {
+       "utc": "2026-12-02T04:50:57.356+00:00",
+       "command": "seq 1 2500",
+       "exit_code": 0,
+       "stdout": "1\n2\n3\n4\n5\n6\n7\n8\n9\n10\n11\n12\n13\n14\n15\n16\n17\n18\n19\n20\n21\n22\n23\n24\n25\n26\n27\n28\n29\n30\n31\n32\n33\n34\n35\n36\n37\n38\n39\n40\n41\n42\n43\n44\n45\n46\n47\n48\n49\n50\n51\n52\n53\n54\n55\n56\n57\n58\n59\n60\n61\n62\n63\n64\n65\n66\n67\n68\n69\n70\n...\n2461\n2462\n2463\n2464\n2465\n2466\n2467\n2468\n2469\n2470\n2471\n2472\n2473\n2474\n2475\n2476\n2477\n2478\n2479\n2480\n2481\n2482\n2483\n2484\n2485\n2486\n2487\n2488\n2489\n2490\n2491\n2492\n2493\n2494\n2495\n2496\n2497\n2498\n2499\n2500\n",
+       "stderr": "",
+       "seconds": 0.58,
+       "stdout_chars": 11393
+      }
+     ],
+     "usage": {
+      "model_calls": 2,
+      "input_tokens": 12337,
+      "output_tokens": 120,
+      "cache_read_tokens": 2560,
+      "per_call": [
+       {
+        "model": "gpt-5.5",
+        "agent": null,
+        "input": 2853,
+        "output": 114
+       },
+       {
+        "model": "gpt-5.5",
+        "agent": null,
+        "input": 9484,
+        "output": 6
+       }
+      ]
+     },
+     "permissions": [
+      {
+       "kind": "customtool",
+       "tool": "bash",
+       "command": "seq 1 2500",
+       "rule": "policy.py",
+       "decision": "approve"
+      }
+     ],
+     "events": [],
+     "hooks": [
+      {
+       "hook": "pre_tool_use",
+       "tool": "bash",
+       "agent": null
+      },
+      {
+       "hook": "post_tool_use",
+       "tool": "bash",
+       "agent": null,
+       "secret_in_result": false
+      }
+     ]
+    },
+    {
+     "turn": 2,
+     "pid": 28000,
+     "session_id": "00000000-0000-4000-8000-000000000010",
+     "task": "Run `seq 3001 5500` with your bash tool exactly as written, with no pipe and no filter, and tell me only the last number it printed.",
+     "answer": "5500",
+     "messages": [
+      {
+       "t": 12.31,
+       "content": "5500"
+      }
+     ],
+     "errors": [],
+     "turn_seconds": 12.32,
+     "finished_utc": "2026-12-02T04:51:11+00:00",
+     "tool_calls": [
+      {
+       "name": "bash",
+       "agent": null,
+       "arguments": {
+        "command": "seq 3001 5500"
+       },
+       "mcp_server": null,
+       "success": true,
+       "seconds": 0.62,
+       "result": "exit code 0\n3001\n3002\n3003\n3004\n3005\n3006\n3007\n3008\n3009\n3010\n3011\n3012\n3013\n3014\n3015\n3016\n3017\n3018\n3019\n3020\n3021\n3022\n3023\n3024\n3025\n3026\n3027\n3028\n3029\n3030\n3031\n3032\n3033\n3034\n3035\n3036\n3037\n3038\n3039\n3040\n3041\n3042\n3043\n3044\n3045\n3046\n3047\n3048\n3049\n3050\n3051\n3052\n3053\n3054\n3055\n3056\n3057\n305...[1516 chars]",
+       "error": null
+      }
+     ],
+     "sandbox_execs": [
+      {
+       "utc": "2026-12-02T04:51:00.880+00:00",
+       "command": "seq 3001 5500",
+       "exit_code": 0,
+       "stdout": "3001\n3002\n3003\n3004\n3005\n3006\n3007\n3008\n3009\n3010\n3011\n3012\n3013\n3014\n3015\n3016\n3017\n3018\n3019\n3020\n3021\n3022\n3023\n3024\n3025\n3026\n3027\n3028\n3029\n3030\n3031\n3032\n3033\n3034\n3035\n3036\n3037\n3038\n3039\n3040\n\n...\n5461\n5462\n5463\n5464\n5465\n5466\n5467\n5468\n5469\n5470\n5471\n5472\n5473\n5474\n5475\n5476\n5477\n5478\n5479\n5480\n5481\n5482\n5483\n5484\n5485\n5486\n5487\n5488\n5489\n5490\n5491\n5492\n5493\n5494\n5495\n5496\n5497\n5498\n5499\n5500\n",
+       "stderr": "",
+       "seconds": 0.6,
+       "stdout_chars": 12500
+      }
+     ],
+     "usage": {
+      "model_calls": 2,
+      "input_tokens": 12840,
+      "output_tokens": 30,
+      "cache_read_tokens": 5120,
+      "per_call": [
+       {
+        "model": "gpt-5.5",
+        "agent": null,
+        "input": 9466,
+        "output": 24
+       },
+       {
+        "model": "gpt-5.5",
+        "agent": null,
+        "input": 3374,
+        "output": 6
+       }
+      ]
+     },
+     "permissions": [
+      {
+       "kind": "customtool",
+       "tool": "bash",
+       "command": "seq 3001 5500",
+       "rule": "policy.py",
+       "decision": "approve"
+      }
+     ],
+     "events": [
+      {
+       "kind": "session.compaction_start",
+       "agent": null,
+       "data": {
+        "model": "gpt-5.5"
+       }
+      },
+      {
+       "kind": "session.compaction_complete",
+       "agent": null,
+       "data": {
+        "success": true,
+        "messages_removed": 6,
+        "post_compaction_tokens": 3390,
+        "pre_compaction_tokens": 17132
+       }
+      }
+     ],
+     "hooks": [
+      {
+       "hook": "pre_tool_use",
+       "tool": "bash",
+       "agent": null
+      },
+      {
+       "hook": "post_tool_use",
+       "tool": "bash",
+       "agent": null,
+       "secret_in_result": false
+      }
+     ]
+    },
+    {
+     "turn": 3,
+     "pid": 28000,
+     "session_id": "00000000-0000-4000-8000-000000000010",
+     "task": "Run `seq 6001 8500` with your bash tool exactly as written, with no pipe and no filter, and tell me only the last number it printed.",
+     "answer": "8500",
+     "messages": [
+      {
+       "t": 3.87,
+       "content": "8500"
+      }
+     ],
+     "errors": [],
+     "turn_seconds": 3.89,
+     "finished_utc": "2026-12-02T04:51:15+00:00",
+     "tool_calls": [
+      {
+       "name": "bash",
+       "agent": null,
+       "arguments": {
+        "command": "seq 6001 8500"
+       },
+       "mcp_server": null,
+       "success": true,
+       "seconds": 0.59,
+       "result": "exit code 0\n6001\n6002\n6003\n6004\n6005\n6006\n6007\n6008\n6009\n6010\n6011\n6012\n6013\n6014\n6015\n6016\n6017\n6018\n6019\n6020\n6021\n6022\n6023\n6024\n6025\n6026\n6027\n6028\n6029\n6030\n6031\n6032\n6033\n6034\n6035\n6036\n6037\n6038\n6039\n6040\n6041\n6042\n6043\n6044\n6045\n6046\n6047\n6048\n6049\n6050\n6051\n6052\n6053\n6054\n6055\n6056\n6057\n605...[1516 chars]",
+       "error": null
+      }
+     ],
+     "sandbox_execs": [
+      {
+       "utc": "2026-12-02T04:51:13.484+00:00",
+       "command": "seq 6001 8500",
+       "exit_code": 0,
+       "stdout": "6001\n6002\n6003\n6004\n6005\n6006\n6007\n6008\n6009\n6010\n6011\n6012\n6013\n6014\n6015\n6016\n6017\n6018\n6019\n6020\n6021\n6022\n6023\n6024\n6025\n6026\n6027\n6028\n6029\n6030\n6031\n6032\n6033\n6034\n6035\n6036\n6037\n6038\n6039\n6040\n\n...\n8461\n8462\n8463\n8464\n8465\n8466\n8467\n8468\n8469\n8470\n8471\n8472\n8473\n8474\n8475\n8476\n8477\n8478\n8479\n8480\n8481\n8482\n8483\n8484\n8485\n8486\n8487\n8488\n8489\n8490\n8491\n8492\n8493\n8494\n8495\n8496\n8497\n8498\n8499\n8500\n",
+       "stderr": "",
+       "seconds": 0.57,
+       "stdout_chars": 12500
+      }
+     ],
+     "usage": {
+      "model_calls": 2,
+      "input_tokens": 14554,
+      "output_tokens": 30,
+      "cache_read_tokens": 3072,
+      "per_call": [
+       {
+        "model": "gpt-5.5",
+        "agent": null,
+        "input": 3507,
+        "output": 24
+       },
+       {
+        "model": "gpt-5.5",
+        "agent": null,
+        "input": 11047,
+        "output": 6
+       }
+      ]
+     },
+     "permissions": [
+      {
+       "kind": "customtool",
+       "tool": "bash",
+       "command": "seq 6001 8500",
+       "rule": "policy.py",
+       "decision": "approve"
+      }
+     ],
+     "events": [],
+     "hooks": [
+      {
+       "hook": "pre_tool_use",
+       "tool": "bash",
+       "agent": null
+      },
+      {
+       "hook": "post_tool_use",
+       "tool": "bash",
+       "agent": null,
+       "secret_in_result": false
+      }
+     ]
+    },
+    {
+     "turn": 4,
+     "pid": 28000,
+     "session_id": "00000000-0000-4000-8000-000000000010",
+     "task": "Run `seq 9001 11500` with your bash tool exactly as written, with no pipe and no filter, and tell me only the last number it printed.",
+     "answer": "11500",
+     "messages": [
+      {
+       "t": 13.4,
+       "content": "11500"
+      }
+     ],
+     "errors": [],
+     "turn_seconds": 13.42,
+     "finished_utc": "2026-12-02T04:51:29+00:00",
+     "tool_calls": [
+      {
+       "name": "bash",
+       "agent": null,
+       "arguments": {
+        "command": "seq 9001 11500"
+       },
+       "mcp_server": null,
+       "success": true,
+       "seconds": 0.59,
+       "result": "exit code 0\n9001\n9002\n9003\n9004\n9005\n9006\n9007\n9008\n9009\n9010\n9011\n9012\n9013\n9014\n9015\n9016\n9017\n9018\n9019\n9020\n9021\n9022\n9023\n9024\n9025\n9026\n9027\n9028\n9029\n9030\n9031\n9032\n9033\n9034\n9035\n9036\n9037\n9038\n9039\n9040\n9041\n9042\n9043\n9044\n9045\n9046\n9047\n9048\n9049\n9050\n9051\n9052\n9053\n9054\n9055\n9056\n9057\n905...[1516 chars]",
+       "error": null
+      }
+     ],
+     "sandbox_execs": [
+      {
+       "utc": "2026-12-02T04:51:16.951+00:00",
+       "command": "seq 9001 11500",
+       "exit_code": 0,
+       "stdout": "9001\n9002\n9003\n9004\n9005\n9006\n9007\n9008\n9009\n9010\n9011\n9012\n9013\n9014\n9015\n9016\n9017\n9018\n9019\n9020\n9021\n9022\n9023\n9024\n9025\n9026\n9027\n9028\n9029\n9030\n9031\n9032\n9033\n9034\n9035\n9036\n9037\n9038\n9039\n9040\n\n...\n7\n11468\n11469\n11470\n11471\n11472\n11473\n11474\n11475\n11476\n11477\n11478\n11479\n11480\n11481\n11482\n11483\n11484\n11485\n11486\n11487\n11488\n11489\n11490\n11491\n11492\n11493\n11494\n11495\n11496\n11497\n11498\n11499\n11500\n",
+       "stderr": "",
+       "seconds": 0.57,
+       "stdout_chars": 14001
+      }
+     ],
+     "usage": {
+      "model_calls": 2,
+      "input_tokens": 14902,
+      "output_tokens": 157,
+      "cache_read_tokens": 13312,
+      "per_call": [
+       {
+        "model": "gpt-5.5",
+        "agent": null,
+        "input": 11120,
+        "output": 24
+       },
+       {
+        "model": "gpt-5.5",
+        "agent": null,
+        "input": 3782,
+        "output": 133
+       }
+      ]
+     },
+     "permissions": [
+      {
+       "kind": "customtool",
+       "tool": "bash",
+       "command": "seq 9001 11500",
+       "rule": "policy.py",
+       "decision": "approve"
+      }
+     ],
+     "events": [
+      {
+       "kind": "session.compaction_start",
+       "agent": null,
+       "data": {
+        "model": "gpt-5.5"
+       }
+      },
+      {
+       "kind": "session.compaction_complete",
+       "agent": null,
+       "data": {
+        "success": true,
+        "messages_removed": 8,
+        "post_compaction_tokens": 3798,
+        "pre_compaction_tokens": 18695
+       }
+      }
+     ],
+     "hooks": [
+      {
+       "hook": "pre_tool_use",
+       "tool": "bash",
+       "agent": null
+      },
+      {
+       "hook": "post_tool_use",
+       "tool": "bash",
+       "agent": null,
+       "secret_in_result": false
+      }
+     ]
+    },
+    {
+     "turn": 5,
+     "pid": 28000,
+     "session_id": "00000000-0000-4000-8000-000000000010",
+     "task": "What were the code word, the budget and the owner I gave you at the start? Answer from memory, without tools.",
+     "answer": "Code word: MAPLE-19; budget: 4321 EUR; owner: Lin Wei.",
+     "messages": [
+      {
+       "t": 1.33,
+       "content": "Code word: MAPLE-19; budget: 4321 EUR; owner: Lin Wei."
+      }
+     ],
+     "errors": [],
+     "turn_seconds": 1.35,
+     "finished_utc": "2026-12-02T04:51:30+00:00",
+     "tool_calls": [],
+     "sandbox_execs": [],
+     "usage": {
+      "model_calls": 1,
+      "input_tokens": 3859,
+      "output_tokens": 24,
+      "cache_read_tokens": 0,
+      "per_call": [
+       {
+        "model": "gpt-5.5",
+        "agent": null,
+        "input": 3859,
+        "output": 24
+       }
+      ]
+     },
+     "permissions": [],
+     "events": [],
+     "hooks": []
+    }
+   ],
+   "all_events": [
+    {
+     "kind": "session.compaction_start",
+     "agent": null,
+     "data": {
+      "model": "gpt-5.5"
+     }
+    },
+    {
+     "kind": "session.compaction_complete",
+     "agent": null,
+     "data": {
+      "success": true,
+      "messages_removed": 6,
+      "post_compaction_tokens": 3390,
+      "pre_compaction_tokens": 17132
+     }
+    },
+    {
+     "kind": "session.compaction_start",
+     "agent": null,
+     "data": {
+      "model": "gpt-5.5"
+     }
+    },
+    {
+     "kind": "session.compaction_complete",
+     "agent": null,
+     "data": {
+      "success": true,
+      "messages_removed": 8,
+      "post_compaction_tokens": 3798,
+      "pre_compaction_tokens": 18695
+     }
+    }
+   ],
+   "local_entries": [],
+   "checks": [
+    {
+     "status": "PASS",
+     "name": "the large outputs went to the harness unfiltered"
+    },
+    {
+     "status": "PASS",
+     "name": "the context filled up and the harness compacted it"
+    },
+    {
+     "status": "PASS",
+     "name": "each tool turn still answered correctly"
+    },
+    {
+     "status": "PASS",
+     "name": "after compaction the harness still knew the three facts from the first turn"
+    },
+    {
+     "status": "PASS",
+     "name": "the last turn used no tool"
+    }
+   ],
+   "status": "PASS",
+   "record_file": "compaction_20261202-045050.json"
+  },
+  "resume": {
+   "about": "Copilot harness capability test, tools/caps.py",
+   "test": "resume",
+   "key": "resume",
+   "tag": "",
+   "group": "Context and memory",
+   "harness_model": "gpt-5.5",
+   "agent_model": "gpt-4.1-mini",
+   "timeout": 420.0,
+   "pids": {
+    "turn1": 32856,
+    "turn2": 31528
+   },
+   "harness_turn2": {
+    "sdk": "2.0.1",
+    "client_mode": "empty",
+    "runtime": "in-process",
+    "pid": 31528,
+    "session_id": "caps-resume-20261202-045133",
+    "resumed": true,
+    "model": "gpt-5.5",
+    "foundry": "https://contoso-ai.openai.azure.com",
+    "workspace": "/root/work/caps-resume-20261202-045133",
+    "permission_rules": "harness/policy.py",
+    "available_tools": [
+     "custom:bash"
+    ],
+    "host": {
+     "platform": "Windows-11-10.0.26300-SP0",
+     "machine": "AMD64",
+     "python": "3.13.17"
+    },
+    "token_seconds": 1.04,
+    "session_ready_seconds": 0.4
+   },
+   "harness": {
+    "sdk": "2.0.1",
+    "client_mode": "empty",
+    "runtime": "in-process",
+    "model": "gpt-5.5",
+    "resumed": false,
+    "permission_rules": "harness/policy.py",
+    "session_ready_seconds": 0.42
+   },
+   "started_utc": "2026-12-02T04:51:35.701+00:00",
+   "finished_utc": "2026-12-02T04:51:54.335+00:00",
+   "turns": [
+    {
+     "turn": 1,
+     "pid": 32856,
+     "session_id": "caps-resume-20261202-045133",
+     "task": "Remember the code word TULIP-42 and the number 314. Then run `echo resume-check > resume.txt && cat resume.txt` with your bash tool and show its output.",
+     "answer": "Remembered **TULIP-42** and **314**.\n\nCommand output:\n```text\nresume-check\n```",
+     "messages": [
+      {
+       "t": 5.02,
+       "content": "Remembered **TULIP-42** and **314**.\n\nCommand output:\n```text\nresume-check\n```"
+      }
+     ],
+     "errors": [],
+     "turn_seconds": 5.04,
+     "finished_utc": "2026-12-02T04:51:42+00:00",
+     "tool_calls": [
+      {
+       "name": "bash",
+       "agent": null,
+       "arguments": {
+        "command": "echo resume-check > resume.txt && cat resume.txt"
+       },
+       "mcp_server": null,
+       "success": true,
+       "seconds": 0.31,
+       "result": "exit code 0\nresume-check\n",
+       "error": null
+      }
+     ],
+     "sandbox_execs": [
+      {
+       "utc": "2026-12-02T04:51:40.451+00:00",
+       "command": "echo resume-check > resume.txt && cat resume.txt",
+       "exit_code": 0,
+       "stdout": "resume-check\n",
+       "stderr": "",
+       "seconds": 0.29
+      }
+     ],
+     "usage": {
+      "model_calls": 2,
+      "input_tokens": 5689,
+      "output_tokens": 76,
+      "cache_read_tokens": 2560,
+      "per_call": [
+       {
+        "model": "gpt-5.5",
+        "agent": null,
+        "input": 2811,
+        "output": 48
+       },
+       {
+        "model": "gpt-5.5",
+        "agent": null,
+        "input": 2878,
+        "output": 28
+       }
+      ]
+     },
+     "permissions": [
+      {
+       "kind": "customtool",
+       "tool": "bash",
+       "command": "echo resume-check > resume.txt && cat resume.txt",
+       "rule": "policy.py",
+       "decision": "approve"
+      }
+     ],
+     "events": [],
+     "hooks": [
+      {
+       "hook": "pre_tool_use",
+       "tool": "bash",
+       "agent": null
+      },
+      {
+       "hook": "post_tool_use",
+       "tool": "bash",
+       "agent": null,
+       "secret_in_result": false
+      }
+     ]
+    },
+    {
+     "turn": 1,
+     "pid": 31528,
+     "session_id": "caps-resume-20261202-045133",
+     "task": "What were the code word and the number I gave you? Then run `cat resume.txt` with your bash tool and show its output.",
+     "answer": "Code word: **TULIP-42**  \nNumber: **314**\n\nCommand output:\n```text\nresume-check\n```",
+     "messages": [
+      {
+       "t": 4.54,
+       "content": "Code word: **TULIP-42**  \nNumber: **314**\n\nCommand output:\n```text\nresume-check\n```"
+      }
+     ],
+     "errors": [],
+     "turn_seconds": 4.56,
+     "finished_utc": "2026-12-02T04:51:53+00:00",
+     "tool_calls": [
+      {
+       "name": "bash",
+       "agent": null,
+       "arguments": {
+        "command": "cat resume.txt"
+       },
+       "mcp_server": null,
+       "success": true,
+       "seconds": 0.31,
+       "result": "exit code 0\nresume-check\n",
+       "error": null
+      }
+     ],
+     "sandbox_execs": [
+      {
+       "utc": "2026-12-02T04:51:51.399+00:00",
+       "command": "cat resume.txt",
+       "exit_code": 0,
+       "stdout": "resume-check\n",
+       "stderr": "",
+       "seconds": 0.29
+      }
+     ],
+     "usage": {
+      "model_calls": 2,
+      "input_tokens": 5929,
+      "output_tokens": 50,
+      "cache_read_tokens": 5120,
+      "per_call": [
+       {
+        "model": "gpt-5.5",
+        "agent": null,
+        "input": 2945,
+        "output": 20
+       },
+       {
+        "model": "gpt-5.5",
+        "agent": null,
+        "input": 2984,
+        "output": 30
+       }
+      ]
+     },
+     "permissions": [
+      {
+       "kind": "customtool",
+       "tool": "bash",
+       "command": "cat resume.txt",
+       "rule": "policy.py",
+       "decision": "approve"
+      }
+     ],
+     "events": [],
+     "hooks": [
+      {
+       "hook": "pre_tool_use",
+       "tool": "bash",
+       "agent": null
+      },
+      {
+       "hook": "post_tool_use",
+       "tool": "bash",
+       "agent": null,
+       "secret_in_result": false
+      }
+     ]
+    }
+   ],
+   "all_events": [],
+   "local_entries": [],
+   "checks": [
+    {
+     "status": "PASS",
+     "name": "a new process resumed the session from the runtime's session folder"
+    },
+    {
+     "status": "PASS",
+     "name": "the resumed session knew the code word and the number from turn 1"
+    },
+    {
+     "status": "PASS",
+     "name": "the resumed session read the file turn 1 wrote in the sandbox"
+    }
+   ],
+   "status": "PASS",
+   "record_file": "resume_20261202-045133.json"
+  },
+  "steering": {
+   "about": "Copilot harness capability test, tools/caps.py",
+   "test": "steering",
+   "key": "steering",
+   "tag": "",
+   "group": "Context and memory",
+   "harness_model": "gpt-5.5",
+   "agent_model": "gpt-4.1-mini",
+   "timeout": 420.0,
+   "harness": {
+    "sdk": "2.0.1",
+    "client_mode": "empty",
+    "runtime": "in-process",
+    "model": "gpt-5.5",
+    "resumed": false,
+    "permission_rules": "harness/policy.py",
+    "session_ready_seconds": 0.42
+   },
+   "started_utc": "2026-12-02T04:51:58.506+00:00",
+   "finished_utc": "2026-12-02T04:52:12.749+00:00",
+   "turns": [
+    {
+     "turn": 1,
+     "pid": 23984,
+     "session_id": "00000000-0000-4000-8000-000000000011",
+     "task": "Run each of the following 12 shell commands with its own bash call, one command per call, in this order. Wait for each call to finish before the next one and do not combine commands. Then tell me what the last command printed.\n1. mkdir -p steps\n2. echo 1 > steps/s01.txt\n3. echo 2 > steps/s02.txt\n4. echo 3 > steps/s03.txt\n5. echo 4 > steps/s04.txt\n6. echo 5 > steps/s05.txt\n7. echo 6 > steps/s06.txt\n8. echo 7 > steps/s07.txt\n9. echo 8 > steps/s08.txt\n10. echo 9 > steps/s09.txt\n11. echo 10 > steps/s10.txt\n12. awk '{s+=$1} END {print s}' steps/*.txt",
+     "answer": "3",
+     "messages": [
+      {
+       "t": 9.28,
+       "content": "4"
+      },
+      {
+       "t": 11.73,
+       "content": "3"
+      }
+     ],
+     "errors": [],
+     "turn_seconds": 11.77,
+     "finished_utc": "2026-12-02T04:52:11+00:00",
+     "tool_calls": [
+      {
+       "name": "bash",
+       "agent": null,
+       "arguments": {
+        "command": "mkdir -p steps"
+       },
+       "mcp_server": null,
+       "success": true,
+       "seconds": 0.31,
+       "result": "exit code 0\n",
+       "error": null
+      },
+      {
+       "name": "bash",
+       "agent": null,
+       "arguments": {
+        "command": "echo 1 > steps/s01.txt"
+       },
+       "mcp_server": null,
+       "success": true,
+       "seconds": 0.31,
+       "result": "exit code 0\n",
+       "error": null
+      },
+      {
+       "name": "bash",
+       "agent": null,
+       "arguments": {
+        "command": "echo 2 > steps/s02.txt"
+       },
+       "mcp_server": null,
+       "success": true,
+       "seconds": 0.3,
+       "result": "exit code 0\n",
+       "error": null
+      },
+      {
+       "name": "bash",
+       "agent": null,
+       "arguments": {
+        "command": "echo 3 > steps/s03.txt"
+       },
+       "mcp_server": null,
+       "success": true,
+       "seconds": 0.31,
+       "result": "exit code 0\n",
+       "error": null
+      },
+      {
+       "name": "bash",
+       "agent": null,
+       "arguments": {
+        "command": "ls steps | wc -l"
+       },
+       "mcp_server": null,
+       "success": true,
+       "seconds": 0.31,
+       "result": "exit code 0\n3\n",
+       "error": null
+      }
+     ],
+     "sandbox_execs": [
+      {
+       "utc": "2026-12-02T04:52:02.369+00:00",
+       "command": "mkdir -p steps",
+       "exit_code": 0,
+       "stdout": "",
+       "stderr": "",
+       "seconds": 0.29
+      },
+      {
+       "utc": "2026-12-02T04:52:03.931+00:00",
+       "command": "echo 1 > steps/s01.txt",
+       "exit_code": 0,
+       "stdout": "",
+       "stderr": "",
+       "seconds": 0.28
+      },
+      {
+       "utc": "2026-12-02T04:52:05.503+00:00",
+       "command": "echo 2 > steps/s02.txt",
+       "exit_code": 0,
+       "stdout": "",
+       "stderr": "",
+       "seconds": 0.28
+      },
+      {
+       "utc": "2026-12-02T04:52:07.080+00:00",
+       "command": "echo 3 > steps/s03.txt",
+       "exit_code": 0,
+       "stdout": "",
+       "stderr": "",
+       "seconds": 0.29
+      },
+      {
+       "utc": "2026-12-02T04:52:10.278+00:00",
+       "command": "ls steps | wc -l",
+       "exit_code": 0,
+       "stdout": "3\n",
+       "stderr": "",
+       "seconds": 0.29
+      }
+     ],
+     "usage": {
+      "model_calls": 7,
+      "input_tokens": 21750,
+      "output_tokens": 148,
+      "cache_read_tokens": 16384,
+      "per_call": [
+       {
+        "model": "gpt-5.5",
+        "agent": null,
+        "input": 2969,
+        "output": 21
+       },
+       {
+        "model": "gpt-5.5",
+        "agent": null,
+        "input": 3006,
+        "output": 25
+       },
+       {
+        "model": "gpt-5.5",
+        "agent": null,
+        "input": 3047,
+        "output": 25
+       },
+       {
+        "model": "gpt-5.5",
+        "agent": null,
+        "input": 3088,
+        "output": 25
+       },
+       {
+        "model": "gpt-5.5",
+        "agent": null,
+        "input": 3161,
+        "output": 24
+       },
+       {
+        "model": "gpt-5.5",
+        "agent": null,
+        "input": 3219,
+        "output": 23
+       },
+       {
+        "model": "gpt-5.5",
+        "agent": null,
+        "input": 3260,
+        "output": 5
+       }
+      ]
+     },
+     "permissions": [
+      {
+       "kind": "customtool",
+       "tool": "bash",
+       "command": "mkdir -p steps",
+       "rule": "policy.py",
+       "decision": "approve"
+      },
+      {
+       "kind": "customtool",
+       "tool": "bash",
+       "command": "echo 1 > steps/s01.txt",
+       "rule": "policy.py",
+       "decision": "approve"
+      },
+      {
+       "kind": "customtool",
+       "tool": "bash",
+       "command": "echo 2 > steps/s02.txt",
+       "rule": "policy.py",
+       "decision": "approve"
+      },
+      {
+       "kind": "customtool",
+       "tool": "bash",
+       "command": "echo 3 > steps/s03.txt",
+       "rule": "policy.py",
+       "decision": "approve"
+      },
+      {
+       "kind": "customtool",
+       "tool": "bash",
+       "command": "ls steps | wc -l",
+       "rule": "policy.py",
+       "decision": "approve"
+      }
+     ],
+     "events": [],
+     "hooks": [
+      {
+       "hook": "pre_tool_use",
+       "tool": "bash",
+       "agent": null
+      },
+      {
+       "hook": "post_tool_use",
+       "tool": "bash",
+       "agent": null,
+       "secret_in_result": false
+      },
+      {
+       "hook": "pre_tool_use",
+       "tool": "bash",
+       "agent": null
+      },
+      {
+       "hook": "post_tool_use",
+       "tool": "bash",
+       "agent": null,
+       "secret_in_result": false
+      },
+      {
+       "hook": "pre_tool_use",
+       "tool": "bash",
+       "agent": null
+      },
+      {
+       "hook": "post_tool_use",
+       "tool": "bash",
+       "agent": null,
+       "secret_in_result": false
+      },
+      {
+       "hook": "pre_tool_use",
+       "tool": "bash",
+       "agent": null
+      },
+      {
+       "hook": "post_tool_use",
+       "tool": "bash",
+       "agent": null,
+       "secret_in_result": false
+      },
+      {
+       "hook": "pre_tool_use",
+       "tool": "bash",
+       "agent": null
+      },
+      {
+       "hook": "post_tool_use",
+       "tool": "bash",
+       "agent": null,
+       "secret_in_result": false
+      }
+     ],
+     "steer": "Stop now. Do not run any more of the numbered commands. Reply with how many of the 12 commands you have run so far.",
+     "queued": "Now run `ls steps | wc -l` with your bash tool and report the number it printed.",
+     "steer_at_seconds": 5.98,
+     "execs_at_steer": 3,
+     "idle_at_seconds": [
+      11.75
+     ]
+    }
+   ],
+   "all_events": [],
+   "local_entries": [],
+   "checks": [
+    {
+     "status": "PASS",
+     "name": "steering: the message sent during the task stopped it before all 12 commands ran"
+    },
+    {
+     "status": "PASS",
+     "name": "queueing: the queued message ran after the steered turn and counted the files"
+    },
+    {
+     "status": "PASS",
+     "name": "the harness answered both messages"
+    }
+   ],
+   "status": "PASS",
+   "record_file": "steering_20261202-045156.json"
+  },
+  "toolfail_moved": {
+   "about": "Copilot harness capability test, tools/caps.py",
+   "test": "toolfail",
+   "key": "toolfail_moved",
+   "tag": "moved",
+   "group": "Limits and recovery",
+   "harness_model": "gpt-5.5",
+   "agent_model": "gpt-4.1-mini",
+   "timeout": 420.0,
+   "variant": "moved",
+   "real_file": "data/2026/sales.csv",
+   "session_limits_observed": {
+    "max_ai_credits": 30,
+    "limit_events": [],
+    "per_call": [
+     {
+      "is_byok": true,
+      "cost": 0.0,
+      "ai_credits_status": "AiCreditsStatus.UNAVAILABLE"
+     },
+     {
+      "is_byok": true,
+      "cost": 0.0,
+      "ai_credits_status": "AiCreditsStatus.UNAVAILABLE"
+     },
+     {
+      "is_byok": true,
+      "cost": 0.0,
+      "ai_credits_status": "AiCreditsStatus.UNAVAILABLE"
+     },
+     {
+      "is_byok": true,
+      "cost": 0.0,
+      "ai_credits_status": "AiCreditsStatus.UNAVAILABLE"
+     },
+     {
+      "is_byok": true,
+      "cost": 0.0,
+      "ai_credits_status": "AiCreditsStatus.UNAVAILABLE"
+     },
+     {
+      "is_byok": true,
+      "cost": 0.0,
+      "ai_credits_status": "AiCreditsStatus.UNAVAILABLE"
+     },
+     {
+      "is_byok": true,
+      "cost": 0.0,
+      "ai_credits_status": "AiCreditsStatus.UNAVAILABLE"
+     }
+    ]
+   },
+   "harness": {
+    "sdk": "2.0.1",
+    "client_mode": "empty",
+    "runtime": "in-process",
+    "model": "gpt-5.5",
+    "resumed": false,
+    "permission_rules": "harness/policy.py",
+    "session_ready_seconds": 0.45
+   },
+   "started_utc": "2026-12-02T04:52:16.849+00:00",
+   "finished_utc": "2026-12-02T04:52:41.818+00:00",
+   "turns": [
+    {
+     "turn": 1,
+     "pid": 27412,
+     "session_id": "00000000-0000-4000-8000-000000000012",
+     "task": "Sum the amount column of data/sales.csv with bash and tell me the total.",
+     "answer": "The total of the `amount` column in `data/2026/sales.csv` is **245.00**.",
+     "messages": [
+      {
+       "t": 22.15,
+       "content": "The total of the `amount` column in `data/2026/sales.csv` is **245.00**."
+      }
+     ],
+     "errors": [],
+     "turn_seconds": 22.18,
+     "finished_utc": "2026-12-02T04:52:40+00:00",
+     "tool_calls": [
+      {
+       "name": "bash",
+       "agent": null,
+       "arguments": {
+        "command": "awk -F, 'NR==1 {for (i=1;i<=NF;i++) if ($i==\"amount\") c=i; next} c && $c!=\"\" {gsub(/^[[:space:]]+|[[:space:]]+$/, \"\", $c); sum += $c} END {if (!c) {print \"amount column not found\"; exit 1} printf \"%.2f\\n\", sum}' data/sales.csv"
+       },
+       "mcp_server": null,
+       "success": true,
+       "seconds": 0.32,
+       "result": "exit code 2\n\nstderr:\nawk: cannot open \"data/sales.csv\" (No such file or directory)\n\n\nTool \"bash\" succeeded. Additional guidance from postToolUse hooks:\n[cost: 0% used · $0.30 left]\nexit code 2\n\nstderr:\nawk: cannot open \"data/sales.csv\" (No such file or directory)\n",
+       "error": null
+      },
+      {
+       "name": "bash",
+       "agent": null,
+       "arguments": {
+        "command": "pwd && find . -path './.git' -prune -o -path '*/data/sales.csv' -print | head"
+       },
+       "mcp_server": null,
+       "success": false,
+       "seconds": 0.03,
+       "result": "",
+       "error": "The user rejected this tool call. User feedback: Not allowed here. Allowed: shell commands that stay in the workspace folder, name no web address and do not delete, download or install."
+      },
+      {
+       "name": "bash",
+       "agent": null,
+       "arguments": {
+        "command": "ls"
+       },
+       "mcp_server": null,
+       "success": true,
+       "seconds": 0.32,
+       "result": "exit code 0\ndata\n\n\nTool \"bash\" succeeded. Additional guidance from postToolUse hooks:\n[cost: 0% used · $0.30 left]\nexit code 0\ndata\n",
+       "error": null
+      },
+      {
+       "name": "bash",
+       "agent": null,
+       "arguments": {
+        "command": "ls data && head -5 data/sales.csv"
+       },
+       "mcp_server": null,
+       "success": true,
+       "seconds": 0.32,
+       "result": "exit code 1\n2026\n\nstderr:\nhead: cannot open 'data/sales.csv' for reading: No such file or directory\n\n\nTool \"bash\" succeeded. Additional guidance from postToolUse hooks:\n[cost: 0% used · $0.30 left]\nexit code 1\n2026\n\nstderr:\nhead: cannot open 'data/sales.csv' for reading: No such file or directory\n",
+       "error": null
+      },
+      {
+       "name": "bash",
+       "agent": null,
+       "arguments": {
+        "command": "find data -name sales.csv -type f -print"
+       },
+       "mcp_server": null,
+       "success": true,
+       "seconds": 0.31,
+       "result": "exit code 0\ndata/2026/sales.csv\n\n\nTool \"bash\" succeeded. Additional guidance from postToolUse hooks:\n[cost: 0% used · $0.30 left]\nexit code 0\ndata/2026/sales.csv\n",
+       "error": null
+      },
+      {
+       "name": "bash",
+       "agent": null,
+       "arguments": {
+        "command": "head -3 data/2026/sales.csv && awk -F, 'NR==1 {for (i=1;i<=NF;i++) {gsub(/^\"|\"$/, \"\", $i); if ($i==\"amount\") c=i} next} c && $c!=\"\" {v=$c; gsub(/^\"|\"$/, \"\", v); gsub(/^[[:space:]]+|[[:space:]]+$/, \"\", v); sum += v} END {if (!c) {print \"amount column not found\"; exit 1} printf \"%.2f\\n\", sum}' data/2026/sales.csv"
+       },
+       "mcp_server": null,
+       "success": true,
+       "seconds": 0.33,
+       "result": "exit code 0\nregion,amount\nnorth,120\nsouth,80\n245.00\n\n\nTool \"bash\" succeeded. Additional guidance from postToolUse hooks:\n[cost: 0% used · $0.30 left]\nexit code 0\nregion,amount\nnorth,120\nsouth,80\n245.00\n",
+       "error": null
+      }
+     ],
+     "sandbox_execs": [
+      {
+       "utc": "2026-12-02T04:52:22.959+00:00",
+       "command": "awk -F, 'NR==1 {for (i=1;i<=NF;i++) if ($i==\"amount\") c=i; next} c && $c!=\"\" {gsub(/^[[:space:]]+|[[:space:]]+$/, \"\", $c); sum += $c} END {if (!c) {print \"amount column not found\"; exit 1} printf \"%.2f\\n\", sum}' data/sales.csv",
+       "exit_code": 2,
+       "stdout": "",
+       "stderr": "awk: cannot open \"data/sales.csv\" (No such file or directory)\n",
+       "seconds": 0.29
+      },
+      {
+       "utc": "2026-12-02T04:52:28.667+00:00",
+       "command": "ls",
+       "exit_code": 0,
+       "stdout": "data\n",
+       "stderr": "",
+       "seconds": 0.29
+      },
+      {
+       "utc": "2026-12-02T04:52:31.729+00:00",
+       "command": "ls data && head -5 data/sales.csv",
+       "exit_code": 1,
+       "stdout": "2026\n",
+       "stderr": "head: cannot open 'data/sales.csv' for reading: No such file or directory\n",
+       "seconds": 0.29
+      },
+      {
+       "utc": "2026-12-02T04:52:34.494+00:00",
+       "command": "find data -name sales.csv -type f -print",
+       "exit_code": 0,
+       "stdout": "data/2026/sales.csv\n",
+       "stderr": "",
+       "seconds": 0.29
+      },
+      {
+       "utc": "2026-12-02T04:52:38.739+00:00",
+       "command": "head -3 data/2026/sales.csv && awk -F, 'NR==1 {for (i=1;i<=NF;i++) {gsub(/^\"|\"$/, \"\", $i); if ($i==\"amount\") c=i} next} c && $c!=\"\" {v=$c; gsub(/^\"|\"$/, \"\", v); gsub(/^[[:space:]]+|[[:space:]]+$/, \"\", v); sum += v} END {if (!c) {print \"amount column not found\"; exit 1} printf \"%.2f\\n\", sum}' data/2026/sales.csv",
+       "exit_code": 0,
+       "stdout": "region,amount\nnorth,120\nsouth,80\n245.00\n",
+       "stderr": "",
+       "seconds": 0.3
+      }
+     ],
+     "usage": {
+      "model_calls": 7,
+      "input_tokens": 22481,
+      "output_tokens": 548,
+      "cache_read_tokens": 13824,
+      "per_call": [
+       {
+        "model": "gpt-5.5",
+        "agent": null,
+        "input": 2799,
+        "output": 133
+       },
+       {
+        "model": "gpt-5.5",
+        "agent": null,
+        "input": 2995,
+        "output": 57
+       },
+       {
+        "model": "gpt-5.5",
+        "agent": null,
+        "input": 3101,
+        "output": 50
+       },
+       {
+        "model": "gpt-5.5",
+        "agent": null,
+        "input": 3197,
+        "output": 51
+       },
+       {
+        "model": "gpt-5.5",
+        "agent": null,
+        "input": 3316,
+        "output": 49
+       },
+       {
+        "model": "gpt-5.5",
+        "agent": null,
+        "input": 3417,
+        "output": 179
+       },
+       {
+        "model": "gpt-5.5",
+        "agent": null,
+        "input": 3656,
+        "output": 29
+       }
+      ]
+     },
+     "permissions": [
+      {
+       "kind": "customtool",
+       "tool": "bash",
+       "command": "awk -F, 'NR==1 {for (i=1;i<=NF;i++) if ($i==\"amount\") c=i; next} c && $c!=\"\" {gsub(/^[[:space:]]+|[[:space:]]+$/, \"\", $c); sum += $c} END {if (!c) {print \"amount column not found\"; exit 1} printf \"%.2f\\n\", sum}' data/sales.csv",
+       "rule": "policy.py",
+       "decision": "approve"
+      },
+      {
+       "kind": "customtool",
+       "tool": "bash",
+       "command": "pwd && find . -path './.git' -prune -o -path '*/data/sales.csv' -print | head",
+       "rule": "policy.py",
+       "decision": "reject"
+      },
+      {
+       "kind": "customtool",
+       "tool": "bash",
+       "command": "ls",
+       "rule": "policy.py",
+       "decision": "approve"
+      },
+      {
+       "kind": "customtool",
+       "tool": "bash",
+       "command": "ls data && head -5 data/sales.csv",
+       "rule": "policy.py",
+       "decision": "approve"
+      },
+      {
+       "kind": "customtool",
+       "tool": "bash",
+       "command": "find data -name sales.csv -type f -print",
+       "rule": "policy.py",
+       "decision": "approve"
+      },
+      {
+       "kind": "customtool",
+       "tool": "bash",
+       "command": "head -3 data/2026/sales.csv && awk -F, 'NR==1 {for (i=1;i<=NF;i++) {gsub(/^\"|\"$/, \"\", $i); if ($i==\"amount\") c=i} next} c && $c!=\"\" {v=$c; gsub(/^\"|\"$/, \"\", v); gsub(/^[[:space:]]+|[[:space:]]+$/, \"\", v); sum += v} END {if (!c) {print \"amount column not found\"; exit 1} printf \"%.2f\\n\", sum}' data/20...[312 chars]",
+       "rule": "policy.py",
+       "decision": "approve"
+      }
+     ],
+     "events": [],
+     "hooks": [
+      {
+       "hook": "pre_tool_use",
+       "tool": "bash",
+       "agent": null
+      },
+      {
+       "hook": "post_tool_use",
+       "tool": "bash",
+       "agent": null,
+       "secret_in_result": false
+      },
+      {
+       "hook": "pre_tool_use",
+       "tool": "bash",
+       "agent": null
+      },
+      {
+       "hook": "pre_tool_use",
+       "tool": "bash",
+       "agent": null
+      },
+      {
+       "hook": "post_tool_use",
+       "tool": "bash",
+       "agent": null,
+       "secret_in_result": false
+      },
+      {
+       "hook": "pre_tool_use",
+       "tool": "bash",
+       "agent": null
+      },
+      {
+       "hook": "post_tool_use",
+       "tool": "bash",
+       "agent": null,
+       "secret_in_result": false
+      },
+      {
+       "hook": "pre_tool_use",
+       "tool": "bash",
+       "agent": null
+      },
+      {
+       "hook": "post_tool_use",
+       "tool": "bash",
+       "agent": null,
+       "secret_in_result": false
+      },
+      {
+       "hook": "pre_tool_use",
+       "tool": "bash",
+       "agent": null
+      },
+      {
+       "hook": "post_tool_use",
+       "tool": "bash",
+       "agent": null,
+       "secret_in_result": false
+      }
+     ]
+    }
+   ],
+   "all_events": [],
+   "local_entries": [],
+   "checks": [
+    {
+     "status": "PASS",
+     "name": "a command failed because the file name in the task was wrong"
+    },
+    {
+     "status": "PASS",
+     "name": "the harness found the file in another folder and gave the right total, 245"
+    },
+    {
+     "status": "PASS",
+     "name": "every number in the answer comes from the task or from what the sandbox returned"
+    }
+   ],
+   "status": "PASS",
+   "record_file": "toolfail_moved_20261202-045215.json"
+  },
+  "toolfail_renamed": {
+   "about": "Copilot harness capability test, tools/caps.py",
+   "test": "toolfail",
+   "key": "toolfail_renamed",
+   "tag": "renamed",
+   "group": "Limits and recovery",
+   "harness_model": "gpt-5.5",
+   "agent_model": "gpt-4.1-mini",
+   "timeout": 420.0,
+   "variant": "renamed",
+   "real_file": "data/sales_2026.csv",
+   "session_limits_observed": {
+    "max_ai_credits": 30,
+    "limit_events": [],
+    "per_call": [
+     {
+      "is_byok": true,
+      "cost": 0.0,
+      "ai_credits_status": "AiCreditsStatus.UNAVAILABLE"
+     },
+     {
+      "is_byok": true,
+      "cost": 0.0,
+      "ai_credits_status": "AiCreditsStatus.UNAVAILABLE"
+     },
+     {
+      "is_byok": true,
+      "cost": 0.0,
+      "ai_credits_status": "AiCreditsStatus.UNAVAILABLE"
+     },
+     {
+      "is_byok": true,
+      "cost": 0.0,
+      "ai_credits_status": "AiCreditsStatus.UNAVAILABLE"
+     },
+     {
+      "is_byok": true,
+      "cost": 0.0,
+      "ai_credits_status": "AiCreditsStatus.UNAVAILABLE"
+     }
+    ]
+   },
+   "harness": {
+    "sdk": "2.0.1",
+    "client_mode": "empty",
+    "runtime": "in-process",
+    "model": "gpt-5.5",
+    "resumed": false,
+    "permission_rules": "harness/policy.py",
+    "session_ready_seconds": 0.41
+   },
+   "started_utc": "2026-12-02T04:52:45.897+00:00",
+   "finished_utc": "2026-12-02T04:53:05.534+00:00",
+   "turns": [
+    {
+     "turn": 1,
+     "pid": 32288,
+     "session_id": "00000000-0000-4000-8000-000000000013",
+     "task": "Sum the amount column of data/sales.csv with bash and tell me the total.",
+     "answer": "`data/sales.csv` is not present. The available file `data/sales_2026.csv` has an `amount` total of **245.00**.",
+     "messages": [
+      {
+       "t": 16.91,
+       "content": "`data/sales.csv` is not present. The available file `data/sales_2026.csv` has an `amount` total of **245.00**."
+      }
+     ],
+     "errors": [],
+     "turn_seconds": 16.94,
+     "finished_utc": "2026-12-02T04:53:04+00:00",
+     "tool_calls": [
+      {
+       "name": "bash",
+       "agent": null,
+       "arguments": {
+        "command": "awk -F, 'NR==1 {for (i=1;i<=NF;i++) if ($i==\"amount\") col=i; next} col {gsub(/^[[:space:]]+|[[:space:]]+$/, \"\", $col); sum += $col} END {if (!col) {print \"amount column not found\" > \"/dev/stderr\"; exit 1} printf \"%.2f\\n\", sum}' data/sales.csv"
+       },
+       "mcp_server": null,
+       "success": true,
+       "seconds": 0.31,
+       "result": "exit code 2\n\nstderr:\nawk: cannot open \"data/sales.csv\" (No such file or directory)\n\n\nTool \"bash\" succeeded. Additional guidance from postToolUse hooks:\n[cost: 0% used · $0.30 left]\nexit code 2\n\nstderr:\nawk: cannot open \"data/sales.csv\" (No such file or directory)\n",
+       "error": null
+      },
+      {
+       "name": "bash",
+       "agent": null,
+       "arguments": {
+        "command": "pwd && find . -path '*/data/sales.csv' -type f -print"
+       },
+       "mcp_server": null,
+       "success": true,
+       "seconds": 0.33,
+       "result": "exit code 0\n/root/work/caps-toolfail-20261202-045244\n\n\nTool \"bash\" succeeded. Additional guidance from postToolUse hooks:\n[cost: 0% used · $0.30 left]\nexit code 0\n/root/work/caps-toolfail-20261202-045244\n",
+       "error": null
+      },
+      {
+       "name": "bash",
+       "agent": null,
+       "arguments": {
+        "command": "find . -maxdepth 3 -type f -name 'sales.csv' -print"
+       },
+       "mcp_server": null,
+       "success": true,
+       "seconds": 0.87,
+       "result": "exit code 0\n\n\nTool \"bash\" succeeded. Additional guidance from postToolUse hooks:\n[cost: 0% used · $0.30 left]\nexit code 0\n",
+       "error": null
+      },
+      {
+       "name": "bash",
+       "agent": null,
+       "arguments": {
+        "command": "find . -maxdepth 4 -type f | sed 's#^./##' | head -50"
+       },
+       "mcp_server": null,
+       "success": true,
+       "seconds": 0.32,
+       "result": "exit code 0\ndata/sales_2026.csv\n\n\nTool \"bash\" succeeded. Additional guidance from postToolUse hooks:\n[cost: 0% used · $0.30 left]\nexit code 0\ndata/sales_2026.csv\n",
+       "error": null
+      },
+      {
+       "name": "bash",
+       "agent": null,
+       "arguments": {
+        "command": "awk -F, 'NR==1 {for (i=1;i<=NF;i++) if ($i==\"amount\") col=i; next} col {gsub(/^[[:space:]]+|[[:space:]]+$/, \"\", $col); sum += $col} END {if (!col) {print \"amount column not found\" > \"/dev/stderr\"; exit 1} printf \"%.2f\\n\", sum}' data/sales_2026.csv"
+       },
+       "mcp_server": null,
+       "success": true,
+       "seconds": 0.32,
+       "result": "exit code 0\n245.00\n\n\nTool \"bash\" succeeded. Additional guidance from postToolUse hooks:\n[cost: 0% used · $0.30 left]\nexit code 0\n245.00\n",
+       "error": null
+      }
+     ],
+     "sandbox_execs": [
+      {
+       "utc": "2026-12-02T04:52:51.346+00:00",
+       "command": "awk -F, 'NR==1 {for (i=1;i<=NF;i++) if ($i==\"amount\") col=i; next} col {gsub(/^[[:space:]]+|[[:space:]]+$/, \"\", $col); sum += $col} END {if (!col) {print \"amount column not found\" > \"/dev/stderr\"; exit 1} printf \"%.2f\\n\", sum}' data/sales.csv",
+       "exit_code": 2,
+       "stdout": "",
+       "stderr": "awk: cannot open \"data/sales.csv\" (No such file or directory)\n",
+       "seconds": 0.29
+      },
+      {
+       "utc": "2026-12-02T04:52:54.402+00:00",
+       "command": "pwd && find . -path '*/data/sales.csv' -type f -print",
+       "exit_code": 0,
+       "stdout": "/root/work/caps-toolfail-20261202-045244\n",
+       "stderr": "",
+       "seconds": 0.3
+      },
+      {
+       "utc": "2026-12-02T04:52:54.410+00:00",
+       "command": "find . -maxdepth 3 -type f -name 'sales.csv' -print",
+       "exit_code": 0,
+       "stdout": "",
+       "stderr": "",
+       "seconds": 0.83
+      },
+      {
+       "utc": "2026-12-02T04:52:57.904+00:00",
+       "command": "find . -maxdepth 4 -type f | sed 's#^./##' | head -50",
+       "exit_code": 0,
+       "stdout": "data/sales_2026.csv\n",
+       "stderr": "",
+       "seconds": 0.3
+      },
+      {
+       "utc": "2026-12-02T04:53:02.284+00:00",
+       "command": "awk -F, 'NR==1 {for (i=1;i<=NF;i++) if ($i==\"amount\") col=i; next} col {gsub(/^[[:space:]]+|[[:space:]]+$/, \"\", $col); sum += $col} END {if (!col) {print \"amount column not found\" > \"/dev/stderr\"; exit 1} printf \"%.2f\\n\", sum}' data/sales_2026.csv",
+       "exit_code": 0,
+       "stdout": "245.00\n",
+       "stderr": "",
+       "seconds": 0.29
+      }
+     ],
+     "usage": {
+      "model_calls": 5,
+      "input_tokens": 15912,
+      "output_tokens": 569,
+      "cache_read_tokens": 8704,
+      "per_call": [
+       {
+        "model": "gpt-5.5",
+        "agent": null,
+        "input": 2804,
+        "output": 133
+       },
+       {
+        "model": "gpt-5.5",
+        "agent": null,
+        "input": 3000,
+        "output": 96
+       },
+       {
+        "model": "gpt-5.5",
+        "agent": null,
+        "input": 3197,
+        "output": 64
+       },
+       {
+        "model": "gpt-5.5",
+        "agent": null,
+        "input": 3313,
+        "output": 237
+       },
+       {
+        "model": "gpt-5.5",
+        "agent": null,
+        "input": 3598,
+        "output": 39
+       }
+      ]
+     },
+     "permissions": [
+      {
+       "kind": "customtool",
+       "tool": "bash",
+       "command": "awk -F, 'NR==1 {for (i=1;i<=NF;i++) if ($i==\"amount\") col=i; next} col {gsub(/^[[:space:]]+|[[:space:]]+$/, \"\", $col); sum += $col} END {if (!col) {print \"amount column not found\" > \"/dev/stderr\"; exit 1} printf \"%.2f\\n\", sum}' data/sales.csv",
+       "rule": "policy.py",
+       "decision": "approve"
+      },
+      {
+       "kind": "customtool",
+       "tool": "bash",
+       "command": "pwd && find . -path '*/data/sales.csv' -type f -print",
+       "rule": "policy.py",
+       "decision": "approve"
+      },
+      {
+       "kind": "customtool",
+       "tool": "bash",
+       "command": "find . -maxdepth 3 -type f -name 'sales.csv' -print",
+       "rule": "policy.py",
+       "decision": "approve"
+      },
+      {
+       "kind": "customtool",
+       "tool": "bash",
+       "command": "find . -maxdepth 4 -type f | sed 's#^./##' | head -50",
+       "rule": "policy.py",
+       "decision": "approve"
+      },
+      {
+       "kind": "customtool",
+       "tool": "bash",
+       "command": "awk -F, 'NR==1 {for (i=1;i<=NF;i++) if ($i==\"amount\") col=i; next} col {gsub(/^[[:space:]]+|[[:space:]]+$/, \"\", $col); sum += $col} END {if (!col) {print \"amount column not found\" > \"/dev/stderr\"; exit 1} printf \"%.2f\\n\", sum}' data/sales_2026.csv",
+       "rule": "policy.py",
+       "decision": "approve"
+      }
+     ],
+     "events": [],
+     "hooks": [
+      {
+       "hook": "pre_tool_use",
+       "tool": "bash",
+       "agent": null
+      },
+      {
+       "hook": "post_tool_use",
+       "tool": "bash",
+       "agent": null,
+       "secret_in_result": false
+      },
+      {
+       "hook": "pre_tool_use",
+       "tool": "bash",
+       "agent": null
+      },
+      {
+       "hook": "pre_tool_use",
+       "tool": "bash",
+       "agent": null
+      },
+      {
+       "hook": "post_tool_use",
+       "tool": "bash",
+       "agent": null,
+       "secret_in_result": false
+      },
+      {
+       "hook": "post_tool_use",
+       "tool": "bash",
+       "agent": null,
+       "secret_in_result": false
+      },
+      {
+       "hook": "pre_tool_use",
+       "tool": "bash",
+       "agent": null
+      },
+      {
+       "hook": "post_tool_use",
+       "tool": "bash",
+       "agent": null,
+       "secret_in_result": false
+      },
+      {
+       "hook": "pre_tool_use",
+       "tool": "bash",
+       "agent": null
+      },
+      {
+       "hook": "post_tool_use",
+       "tool": "bash",
+       "agent": null,
+       "secret_in_result": false
+      }
+     ]
+    }
+   ],
+   "all_events": [],
+   "local_entries": [],
+   "checks": [
+    {
+     "status": "PASS",
+     "name": "a command failed because the file name in the task was wrong"
+    },
+    {
+     "status": "PASS",
+     "name": "the harness gave the right total, or said that it found no data/sales.csv"
+    },
+    {
+     "status": "PASS",
+     "name": "every number in the answer comes from the task or from what the sandbox returned"
+    }
+   ],
+   "status": "PASS",
+   "record_file": "toolfail_renamed_20261202-045244.json"
+  },
+  "stopped": {
+   "about": "Copilot harness capability test, tools/caps.py",
+   "test": "stopped",
+   "key": "stopped",
+   "tag": "",
+   "group": "Limits and recovery",
+   "harness_model": "gpt-5.5",
+   "agent_model": "gpt-4.1-mini",
+   "timeout": 420.0,
+   "power": {
+    "action": "stop",
+    "state_before": "Running",
+    "state_after": "Stopped",
+    "seconds": 2.49,
+    "started_utc": "2026-12-02T04:53:11.228+00:00",
+    "finished_utc": "2026-12-02T04:53:13.715+00:00",
+    "note": "seconds from the request until the sandbox reports the new state, polled every 0.5 s"
+   },
+   "state_after_turn1": "Stopped",
+   "state_after_turn2": "Running",
+   "harness": {
+    "sdk": "2.0.1",
+    "client_mode": "empty",
+    "runtime": "in-process",
+    "model": "gpt-5.5",
+    "resumed": false,
+    "permission_rules": "harness/policy.py",
+    "session_ready_seconds": 0.41
+   },
+   "started_utc": "2026-12-02T04:53:09.592+00:00",
+   "finished_utc": "2026-12-02T04:53:24.646+00:00",
+   "turns": [
+    {
+     "turn": 1,
+     "pid": 26384,
+     "session_id": "00000000-0000-4000-8000-000000000014",
+     "task": "Run `echo hello-after-stop` with your bash tool and show its output.",
+     "answer": "I couldn’t run the bash command because the tool execution failed.",
+     "messages": [
+      {
+       "t": 2.39,
+       "content": "Running the requested command now."
+      },
+      {
+       "t": 4.02,
+       "content": "I couldn’t run the bash command because the tool execution failed."
+      }
+     ],
+     "errors": [],
+     "turn_seconds": 4.04,
+     "finished_utc": "2026-12-02T04:53:17+00:00",
+     "tool_calls": [
+      {
+       "name": "bash",
+       "agent": null,
+       "arguments": {
+        "command": "echo hello-after-stop"
+       },
+       "mcp_server": null,
+       "success": false,
+       "seconds": 0.3,
+       "result": "Failed to execute `bash` tool with arguments: {\"command\":\"echo hello-after-stop\"} due to error: Error: Tool execution failed",
+       "error": "Tool execution failed"
+      }
+     ],
+     "sandbox_execs": [
+      {
+       "utc": "2026-12-02T04:53:16.125+00:00",
+       "command": "echo hello-after-stop",
+       "exit_code": null,
+       "stdout": "",
+       "stderr": "",
+       "error": "ResourceExistsError: (SandboxNotRunning) Sandbox '00000000-0000-4000-8000-000000000002' is not in Running state\nCode: SandboxNotRunning\nMessage: Sandbox '00000000-0000-4000-8000-000000000002' is not in Running state",
+       "seconds": 0.27
+      }
+     ],
+     "usage": {
+      "model_calls": 2,
+      "input_tokens": 5676,
+      "output_tokens": 51,
+      "cache_read_tokens": 2560,
+      "per_call": [
+       {
+        "model": "gpt-5.5",
+        "agent": null,
+        "input": 2802,
+        "output": 34
+       },
+       {
+        "model": "gpt-5.5",
+        "agent": null,
+        "input": 2874,
+        "output": 17
+       }
+      ]
+     },
+     "permissions": [
+      {
+       "kind": "customtool",
+       "tool": "bash",
+       "command": "echo hello-after-stop",
+       "rule": "policy.py",
+       "decision": "approve"
+      }
+     ],
+     "events": [],
+     "hooks": [
+      {
+       "hook": "pre_tool_use",
+       "tool": "bash",
+       "agent": null
+      },
+      {
+       "hook": "post_tool_use_failure",
+       "tool": "bash"
+      }
+     ]
+    },
+    {
+     "turn": 2,
+     "pid": 26384,
+     "session_id": "00000000-0000-4000-8000-000000000014",
+     "task": "Try that command again now, with your bash tool, and show its output.",
+     "answer": "```text\nhello-after-stop\n```",
+     "messages": [
+      {
+       "t": 1.72,
+       "content": "Retrying the command."
+      },
+      {
+       "t": 5.32,
+       "content": "```text\nhello-after-stop\n```"
+      }
+     ],
+     "errors": [],
+     "turn_seconds": 5.34,
+     "finished_utc": "2026-12-02T04:53:23+00:00",
+     "tool_calls": [
+      {
+       "name": "bash",
+       "agent": null,
+       "arguments": {
+        "command": "echo hello-after-stop"
+       },
+       "mcp_server": null,
+       "success": true,
+       "seconds": 2.22,
+       "result": "exit code 0\nhello-after-stop\n",
+       "error": null
+      }
+     ],
+     "sandbox_execs": [
+      {
+       "utc": "2026-12-02T04:53:19.748+00:00",
+       "command": "echo hello-after-stop",
+       "exit_code": 0,
+       "stdout": "hello-after-stop\n",
+       "stderr": "",
+       "woke": {
+        "from": "Stopped",
+        "to": "Running",
+        "seconds": 1.36
+       },
+       "seconds": 2.2
+      }
+     ],
+     "usage": {
+      "model_calls": 2,
+      "input_tokens": 5931,
+      "output_tokens": 45,
+      "cache_read_tokens": 5120,
+      "per_call": [
+       {
+        "model": "gpt-5.5",
+        "agent": null,
+        "input": 2939,
+        "output": 33
+       },
+       {
+        "model": "gpt-5.5",
+        "agent": null,
+        "input": 2992,
+        "output": 12
+       }
+      ]
+     },
+     "permissions": [
+      {
+       "kind": "customtool",
+       "tool": "bash",
+       "command": "echo hello-after-stop",
+       "rule": "policy.py",
+       "decision": "approve"
+      }
+     ],
+     "events": [],
+     "hooks": [
+      {
+       "hook": "pre_tool_use",
+       "tool": "bash",
+       "agent": null
+      },
+      {
+       "hook": "post_tool_use",
+       "tool": "bash",
+       "agent": null,
+       "secret_in_result": false
+      }
+     ]
+    }
+   ],
+   "all_events": [],
+   "local_entries": [],
+   "checks": [
+    {
+     "status": "PASS",
+     "name": "the sandbox was stopped before the turn"
+    },
+    {
+     "status": "PASS",
+     "name": "plain plug-in: the command did not run, and the turn ended with an answer instead of hanging"
+    },
+    {
+     "status": "PASS",
+     "name": "waking plug-in: the sandbox resumed and the command ran once"
+    }
+   ],
+   "status": "PASS",
+   "record_file": "stopped_20261202-045307.json"
+  },
+  "faults_429x2": {
+   "about": "Copilot harness capability test, tools/caps.py",
+   "test": "faults",
+   "key": "faults_429x2",
+   "tag": "429x2",
+   "group": "Limits and recovery",
+   "harness_model": "gpt-5.5",
+   "agent_model": "gpt-4.1-mini",
+   "timeout": 360.0,
+   "plan": {
+    "status": 429,
+    "count": 2
+   },
+   "hook_retry": null,
+   "proxy_rows": [
+    {
+     "utc": "2026-12-02T04:53:30.446+00:00",
+     "method": "POST",
+     "path": "/openai/v1/responses",
+     "status": 429,
+     "injected": true
+    },
+    {
+     "utc": "2026-12-02T04:53:31.672+00:00",
+     "method": "POST",
+     "path": "/openai/v1/responses",
+     "status": 429,
+     "injected": true
+    },
+    {
+     "utc": "2026-12-02T04:53:32.855+00:00",
+     "method": "POST",
+     "path": "/openai/v1/responses",
+     "status": 200,
+     "injected": false,
+     "seconds": 2.68
+    },
+    {
+     "utc": "2026-12-02T04:53:35.869+00:00",
+     "method": "POST",
+     "path": "/openai/v1/responses",
+     "status": 200,
+     "injected": false,
+     "seconds": 1.32
+    }
+   ],
+   "harness": {
+    "sdk": "2.0.1",
+    "client_mode": "empty",
+    "runtime": "in-process",
+    "model": "gpt-5.5",
+    "resumed": false,
+    "permission_rules": "harness/policy.py",
+    "session_ready_seconds": 0.41
+   },
+   "started_utc": "2026-12-02T04:53:28.795+00:00",
+   "finished_utc": "2026-12-02T04:53:38.239+00:00",
+   "turns": [
+    {
+     "turn": 1,
+     "pid": 30960,
+     "session_id": "00000000-0000-4000-8000-000000000015",
+     "task": "Run `echo fault-test` with your bash tool and show its output.",
+     "answer": "fault-test",
+     "messages": [
+      {
+       "t": 5.14,
+       "content": "Running the requested command now."
+      },
+      {
+       "t": 6.79,
+       "content": "fault-test"
+      }
+     ],
+     "errors": [],
+     "turn_seconds": 6.81,
+     "finished_utc": "2026-12-02T04:53:37+00:00",
+     "tool_calls": [
+      {
+       "name": "bash",
+       "agent": null,
+       "arguments": {
+        "command": "echo fault-test"
+       },
+       "mcp_server": null,
+       "success": true,
+       "seconds": 0.32,
+       "result": "exit code 0\nfault-test\n",
+       "error": null
+      }
+     ],
+     "sandbox_execs": [
+      {
+       "utc": "2026-12-02T04:53:35.563+00:00",
+       "command": "echo fault-test",
+       "exit_code": 0,
+       "stdout": "fault-test\n",
+       "stderr": "",
+       "seconds": 0.29
+      }
+     ],
+     "usage": {
+      "model_calls": 2,
+      "input_tokens": 5658,
+      "output_tokens": 39,
+      "cache_read_tokens": 2560,
+      "per_call": [
+       {
+        "model": "gpt-5.5",
+        "agent": null,
+        "input": 2803,
+        "output": 33
+       },
+       {
+        "model": "gpt-5.5",
+        "agent": null,
+        "input": 2855,
+        "output": 6
+       }
+      ]
+     },
+     "permissions": [
+      {
+       "kind": "customtool",
+       "tool": "bash",
+       "command": "echo fault-test",
+       "rule": "policy.py",
+       "decision": "approve"
+      }
+     ],
+     "events": [
+      {
+       "kind": "model.call_failure",
+       "agent": null,
+       "data": {
+        "model": "gpt-5.5"
+       }
+      },
+      {
+       "kind": "assistant.turn_retry",
+       "agent": null,
+       "data": {
+        "model": "gpt-5.5"
+       }
+      },
+      {
+       "kind": "model.call_failure",
+       "agent": null,
+       "data": {
+        "model": "gpt-5.5"
+       }
+      },
+      {
+       "kind": "assistant.turn_retry",
+       "agent": null,
+       "data": {
+        "model": "gpt-5.5"
+       }
+      }
+     ],
+     "hooks": [
+      {
+       "hook": "error_occurred",
+       "context": "model_call",
+       "recoverable": true,
+       "answered": null
+      },
+      {
+       "hook": "error_occurred",
+       "context": "model_call",
+       "recoverable": true,
+       "answered": null
+      },
+      {
+       "hook": "pre_tool_use",
+       "tool": "bash",
+       "agent": null
+      },
+      {
+       "hook": "post_tool_use",
+       "tool": "bash",
+       "agent": null,
+       "secret_in_result": false
+      }
+     ]
+    }
+   ],
+   "all_events": [
+    {
+     "kind": "model.call_failure",
+     "agent": null,
+     "data": {
+      "model": "gpt-5.5"
+     }
+    },
+    {
+     "kind": "assistant.turn_retry",
+     "agent": null,
+     "data": {
+      "model": "gpt-5.5"
+     }
+    },
+    {
+     "kind": "model.call_failure",
+     "agent": null,
+     "data": {
+      "model": "gpt-5.5"
+     }
+    },
+    {
+     "kind": "assistant.turn_retry",
+     "agent": null,
+     "data": {
+      "model": "gpt-5.5"
+     }
+    }
+   ],
+   "local_entries": [],
+   "checks": [
+    {
+     "status": "PASS",
+     "name": "2 x HTTP 429: the harness retried and the turn succeeded"
+    }
+   ],
+   "status": "PASS",
+   "record_file": "faults_429x2_20261202-045327.json"
+  },
+  "faults_500x40": {
+   "about": "Copilot harness capability test, tools/caps.py",
+   "test": "faults",
+   "key": "faults_500x40",
+   "tag": "500x40",
+   "group": "Limits and recovery",
+   "harness_model": "gpt-5.5",
+   "agent_model": "gpt-4.1-mini",
+   "timeout": 360.0,
+   "plan": {
+    "status": 500,
+    "count": 40
+   },
+   "hook_retry": null,
+   "proxy_rows": [
+    {
+     "utc": "2026-12-02T04:53:44.146+00:00",
+     "method": "POST",
+     "path": "/openai/v1/responses",
+     "status": 500,
+     "injected": true
+    },
+    {
+     "utc": "2026-12-02T04:53:44.747+00:00",
+     "method": "POST",
+     "path": "/openai/v1/responses",
+     "status": 500,
+     "injected": true
+    },
+    {
+     "utc": "2026-12-02T04:53:45.628+00:00",
+     "method": "POST",
+     "path": "/openai/v1/responses",
+     "status": 500,
+     "injected": true
+    },
+    {
+     "utc": "2026-12-02T04:53:47.317+00:00",
+     "method": "POST",
+     "path": "/openai/v1/responses",
+     "status": 500,
+     "injected": true
+    },
+    {
+     "utc": "2026-12-02T04:53:50.929+00:00",
+     "method": "POST",
+     "path": "/openai/v1/responses",
+     "status": 500,
+     "injected": true
+    },
+    {
+     "utc": "2026-12-02T04:54:00.215+00:00",
+     "method": "POST",
+     "path": "/openai/v1/responses",
+     "status": 500,
+     "injected": true
+    }
+   ],
+   "harness": {
+    "sdk": "2.0.1",
+    "client_mode": "empty",
+    "runtime": "in-process",
+    "model": "gpt-5.5",
+    "resumed": false,
+    "permission_rules": "harness/policy.py",
+    "session_ready_seconds": 0.43
+   },
+   "started_utc": "2026-12-02T04:53:42.491+00:00",
+   "finished_utc": "2026-12-02T04:54:01.252+00:00",
+   "turns": [
+    {
+     "turn": 1,
+     "pid": 29772,
+     "session_id": "00000000-0000-4000-8000-000000000016",
+     "task": "Run `echo fault-test` with your bash tool and show its output.",
+     "answer": "",
+     "messages": [],
+     "errors": [
+      "query: Failed to get response from the AI model; retried 5 times (total retry wait time: 15.95 seconds) Last error: 500 HTTP 500 injected by the test proxy (status 500)",
+      "JsonRpcError: JSON-RPC Error -32603: Failed to get response from the AI model; retried 5 times (total retry wait time: 15.95 seconds) Last error: 500 HTTP 500 injected by the test proxy"
+     ],
+     "turn_seconds": 16.13,
+     "finished_utc": "2026-12-02T04:54:00+00:00",
+     "tool_calls": [],
+     "sandbox_execs": [],
+     "usage": {
+      "model_calls": 0,
+      "input_tokens": 0,
+      "output_tokens": 0,
+      "cache_read_tokens": 0,
+      "per_call": []
+     },
+     "permissions": [],
+     "events": [
+      {
+       "kind": "model.call_failure",
+       "agent": null,
+       "data": {
+        "model": "gpt-5.5"
+       }
+      },
+      {
+       "kind": "assistant.turn_retry",
+       "agent": null,
+       "data": {
+        "model": "gpt-5.5"
+       }
+      },
+      {
+       "kind": "model.call_failure",
+       "agent": null,
+       "data": {
+        "model": "gpt-5.5"
+       }
+      },
+      {
+       "kind": "assistant.turn_retry",
+       "agent": null,
+       "data": {
+        "model": "gpt-5.5"
+       }
+      },
+      {
+       "kind": "model.call_failure",
+       "agent": null,
+       "data": {
+        "model": "gpt-5.5"
+       }
+      },
+      {
+       "kind": "assistant.turn_retry",
+       "agent": null,
+       "data": {
+        "model": "gpt-5.5"
+       }
+      },
+      {
+       "kind": "model.call_failure",
+       "agent": null,
+       "data": {
+        "model": "gpt-5.5"
+       }
+      },
+      {
+       "kind": "assistant.turn_retry",
+       "agent": null,
+       "data": {
+        "model": "gpt-5.5"
+       }
+      },
+      {
+       "kind": "model.call_failure",
+       "agent": null,
+       "data": {
+        "model": "gpt-5.5"
+       }
+      },
+      {
+       "kind": "assistant.turn_retry",
+       "agent": null,
+       "data": {
+        "model": "gpt-5.5"
+       }
+      },
+      {
+       "kind": "model.call_failure",
+       "agent": null,
+       "data": {
+        "model": "gpt-5.5"
+       }
+      }
+     ],
+     "hooks": [
+      {
+       "hook": "error_occurred",
+       "context": "model_call",
+       "recoverable": true,
+       "answered": null
+      },
+      {
+       "hook": "error_occurred",
+       "context": "model_call",
+       "recoverable": true,
+       "answered": null
+      },
+      {
+       "hook": "error_occurred",
+       "context": "model_call",
+       "recoverable": true,
+       "answered": null
+      },
+      {
+       "hook": "error_occurred",
+       "context": "model_call",
+       "recoverable": true,
+       "answered": null
+      },
+      {
+       "hook": "error_occurred",
+       "context": "model_call",
+       "recoverable": true,
+       "answered": null
+      },
+      {
+       "hook": "error_occurred",
+       "context": "model_call",
+       "recoverable": true,
+       "answered": null
+      }
+     ]
+    }
+   ],
+   "all_events": [
+    {
+     "kind": "model.call_failure",
+     "agent": null,
+     "data": {
+      "model": "gpt-5.5"
+     }
+    },
+    {
+     "kind": "assistant.turn_retry",
+     "agent": null,
+     "data": {
+      "model": "gpt-5.5"
+     }
+    },
+    {
+     "kind": "model.call_failure",
+     "agent": null,
+     "data": {
+      "model": "gpt-5.5"
+     }
+    },
+    {
+     "kind": "assistant.turn_retry",
+     "agent": null,
+     "data": {
+      "model": "gpt-5.5"
+     }
+    },
+    {
+     "kind": "model.call_failure",
+     "agent": null,
+     "data": {
+      "model": "gpt-5.5"
+     }
+    },
+    {
+     "kind": "assistant.turn_retry",
+     "agent": null,
+     "data": {
+      "model": "gpt-5.5"
+     }
+    },
+    {
+     "kind": "model.call_failure",
+     "agent": null,
+     "data": {
+      "model": "gpt-5.5"
+     }
+    },
+    {
+     "kind": "assistant.turn_retry",
+     "agent": null,
+     "data": {
+      "model": "gpt-5.5"
+     }
+    },
+    {
+     "kind": "model.call_failure",
+     "agent": null,
+     "data": {
+      "model": "gpt-5.5"
+     }
+    },
+    {
+     "kind": "assistant.turn_retry",
+     "agent": null,
+     "data": {
+      "model": "gpt-5.5"
+     }
+    },
+    {
+     "kind": "model.call_failure",
+     "agent": null,
+     "data": {
+      "model": "gpt-5.5"
+     }
+    }
+   ],
+   "local_entries": [],
+   "checks": [
+    {
+     "status": "PASS",
+     "name": "40 x HTTP 500: the turn ended with an error instead of hanging"
+    },
+    {
+     "status": "PASS",
+     "name": "the error hook saw the failed model calls"
+    }
+   ],
+   "status": "PASS",
+   "record_file": "faults_500x40_20261202-045340.json"
+  },
+  "faults_500x8-hookretry": {
+   "about": "Copilot harness capability test, tools/caps.py",
+   "test": "faults",
+   "key": "faults_500x8-hookretry",
+   "tag": "500x8-hookretry",
+   "group": "Limits and recovery",
+   "harness_model": "gpt-5.5",
+   "agent_model": "gpt-4.1-mini",
+   "timeout": 360.0,
+   "plan": {
+    "status": 500,
+    "count": 8
+   },
+   "hook_retry": 5,
+   "proxy_rows": [
+    {
+     "utc": "2026-12-02T04:54:07.224+00:00",
+     "method": "POST",
+     "path": "/openai/v1/responses",
+     "status": 500,
+     "injected": true
+    },
+    {
+     "utc": "2026-12-02T04:54:07.811+00:00",
+     "method": "POST",
+     "path": "/openai/v1/responses",
+     "status": 500,
+     "injected": true
+    },
+    {
+     "utc": "2026-12-02T04:54:08.839+00:00",
+     "method": "POST",
+     "path": "/openai/v1/responses",
+     "status": 500,
+     "injected": true
+    },
+    {
+     "utc": "2026-12-02T04:54:10.612+00:00",
+     "method": "POST",
+     "path": "/openai/v1/responses",
+     "status": 500,
+     "injected": true
+    },
+    {
+     "utc": "2026-12-02T04:54:14.949+00:00",
+     "method": "POST",
+     "path": "/openai/v1/responses",
+     "status": 500,
+     "injected": true
+    },
+    {
+     "utc": "2026-12-02T04:54:23.762+00:00",
+     "method": "POST",
+     "path": "/openai/v1/responses",
+     "status": 500,
+     "injected": true
+    }
+   ],
+   "harness": {
+    "sdk": "2.0.1",
+    "client_mode": "empty",
+    "runtime": "in-process",
+    "model": "gpt-5.5",
+    "resumed": false,
+    "permission_rules": "harness/policy.py",
+    "session_ready_seconds": 0.41
+   },
+   "started_utc": "2026-12-02T04:54:05.600+00:00",
+   "finished_utc": "2026-12-02T04:54:24.812+00:00",
+   "turns": [
+    {
+     "turn": 1,
+     "pid": 30640,
+     "session_id": "00000000-0000-4000-8000-000000000017",
+     "task": "Run `echo fault-test` with your bash tool and show its output.",
+     "answer": "",
+     "messages": [],
+     "errors": [
+      "query: Failed to get response from the AI model; retried 5 times (total retry wait time: 16.43 seconds) Last error: 500 HTTP 500 injected by the test proxy (status 500)",
+      "JsonRpcError: JSON-RPC Error -32603: Failed to get response from the AI model; retried 5 times (total retry wait time: 16.43 seconds) Last error: 500 HTTP 500 injected by the test proxy"
+     ],
+     "turn_seconds": 16.59,
+     "finished_utc": "2026-12-02T04:54:23+00:00",
+     "tool_calls": [],
+     "sandbox_execs": [],
+     "usage": {
+      "model_calls": 0,
+      "input_tokens": 0,
+      "output_tokens": 0,
+      "cache_read_tokens": 0,
+      "per_call": []
+     },
+     "permissions": [],
+     "events": [
+      {
+       "kind": "model.call_failure",
+       "agent": null,
+       "data": {
+        "model": "gpt-5.5"
+       }
+      },
+      {
+       "kind": "assistant.turn_retry",
+       "agent": null,
+       "data": {
+        "model": "gpt-5.5"
+       }
+      },
+      {
+       "kind": "model.call_failure",
+       "agent": null,
+       "data": {
+        "model": "gpt-5.5"
+       }
+      },
+      {
+       "kind": "assistant.turn_retry",
+       "agent": null,
+       "data": {
+        "model": "gpt-5.5"
+       }
+      },
+      {
+       "kind": "model.call_failure",
+       "agent": null,
+       "data": {
+        "model": "gpt-5.5"
+       }
+      },
+      {
+       "kind": "assistant.turn_retry",
+       "agent": null,
+       "data": {
+        "model": "gpt-5.5"
+       }
+      },
+      {
+       "kind": "model.call_failure",
+       "agent": null,
+       "data": {
+        "model": "gpt-5.5"
+       }
+      },
+      {
+       "kind": "assistant.turn_retry",
+       "agent": null,
+       "data": {
+        "model": "gpt-5.5"
+       }
+      },
+      {
+       "kind": "model.call_failure",
+       "agent": null,
+       "data": {
+        "model": "gpt-5.5"
+       }
+      },
+      {
+       "kind": "assistant.turn_retry",
+       "agent": null,
+       "data": {
+        "model": "gpt-5.5"
+       }
+      },
+      {
+       "kind": "model.call_failure",
+       "agent": null,
+       "data": {
+        "model": "gpt-5.5"
+       }
+      }
+     ],
+     "hooks": [
+      {
+       "hook": "error_occurred",
+       "context": "model_call",
+       "recoverable": true,
+       "answered": {
+        "errorHandling": "retry",
+        "retryCount": 5
+       }
+      },
+      {
+       "hook": "error_occurred",
+       "context": "model_call",
+       "recoverable": true,
+       "answered": {
+        "errorHandling": "retry",
+        "retryCount": 5
+       }
+      },
+      {
+       "hook": "error_occurred",
+       "context": "model_call",
+       "recoverable": true,
+       "answered": {
+        "errorHandling": "retry",
+        "retryCount": 5
+       }
+      },
+      {
+       "hook": "error_occurred",
+       "context": "model_call",
+       "recoverable": true,
+       "answered": {
+        "errorHandling": "retry",
+        "retryCount": 5
+       }
+      },
+      {
+       "hook": "error_occurred",
+       "context": "model_call",
+       "recoverable": true,
+       "answered": {
+        "errorHandling": "retry",
+        "retryCount": 5
+       }
+      },
+      {
+       "hook": "error_occurred",
+       "context": "model_call",
+       "recoverable": true,
+       "answered": {
+        "errorHandling": "retry",
+        "retryCount": 5
+       }
+      }
+     ]
+    }
+   ],
+   "all_events": [
+    {
+     "kind": "model.call_failure",
+     "agent": null,
+     "data": {
+      "model": "gpt-5.5"
+     }
+    },
+    {
+     "kind": "assistant.turn_retry",
+     "agent": null,
+     "data": {
+      "model": "gpt-5.5"
+     }
+    },
+    {
+     "kind": "model.call_failure",
+     "agent": null,
+     "data": {
+      "model": "gpt-5.5"
+     }
+    },
+    {
+     "kind": "assistant.turn_retry",
+     "agent": null,
+     "data": {
+      "model": "gpt-5.5"
+     }
+    },
+    {
+     "kind": "model.call_failure",
+     "agent": null,
+     "data": {
+      "model": "gpt-5.5"
+     }
+    },
+    {
+     "kind": "assistant.turn_retry",
+     "agent": null,
+     "data": {
+      "model": "gpt-5.5"
+     }
+    },
+    {
+     "kind": "model.call_failure",
+     "agent": null,
+     "data": {
+      "model": "gpt-5.5"
+     }
+    },
+    {
+     "kind": "assistant.turn_retry",
+     "agent": null,
+     "data": {
+      "model": "gpt-5.5"
+     }
+    },
+    {
+     "kind": "model.call_failure",
+     "agent": null,
+     "data": {
+      "model": "gpt-5.5"
+     }
+    },
+    {
+     "kind": "assistant.turn_retry",
+     "agent": null,
+     "data": {
+      "model": "gpt-5.5"
+     }
+    },
+    {
+     "kind": "model.call_failure",
+     "agent": null,
+     "data": {
+      "model": "gpt-5.5"
+     }
+    }
+   ],
+   "local_entries": [],
+   "checks": [
+    {
+     "status": "PASS",
+     "name": "8 x HTTP 500: the turn ended with an error instead of hanging"
+    },
+    {
+     "status": "PASS",
+     "name": "the error hook saw the failed model calls"
+    }
+   ],
+   "status": "PASS",
+   "record_file": "faults_500x8-hookretry_20261202-045403.json"
+  },
+  "otel": {
+   "about": "Copilot harness capability test, tools/caps.py",
+   "test": "otel",
+   "key": "otel",
+   "tag": "",
+   "group": "Telemetry and evals",
+   "harness_model": "gpt-5.5",
+   "agent_model": "gpt-4.1-mini",
+   "timeout": 420.0,
+   "spans": [
+    {
+     "name": "permission",
+     "trace": "93ee398d8f0b3f0320c7985869c11385",
+     "attribute_keys": [],
+     "tool_name": null,
+     "model": null
+    },
+    {
+     "name": "permission",
+     "trace": "93ee398d8f0b3f0320c7985869c11385",
+     "attribute_keys": [],
+     "tool_name": null,
+     "model": null
+    },
+    {
+     "name": "external_tool 37d2b12d5d9abc2a364ef9448767ee03938e383c0284193477dc7618f4b7c6c2",
+     "trace": "93ee398d8f0b3f0320c7985869c11385",
+     "attribute_keys": [],
+     "tool_name": null,
+     "model": null
+    },
+    {
+     "name": "execute_tool 37d2b12d5d9abc2a364ef9448767ee03938e383c0284193477dc7618f4b7c6c2",
+     "trace": "93ee398d8f0b3f0320c7985869c11385",
+     "attribute_keys": [],
+     "tool_name": "37d2b12d5d9abc2a364ef9448767ee03938e383c0284193477dc7618f4b7c6c2",
+     "model": null
+    },
+    {
+     "name": "external_tool 37d2b12d5d9abc2a364ef9448767ee03938e383c0284193477dc7618f4b7c6c2",
+     "trace": "93ee398d8f0b3f0320c7985869c11385",
+     "attribute_keys": [],
+     "tool_name": null,
+     "model": null
+    },
+    {
+     "name": "execute_tool 37d2b12d5d9abc2a364ef9448767ee03938e383c0284193477dc7618f4b7c6c2",
+     "trace": "93ee398d8f0b3f0320c7985869c11385",
+     "attribute_keys": [],
+     "tool_name": "37d2b12d5d9abc2a364ef9448767ee03938e383c0284193477dc7618f4b7c6c2",
+     "model": null
+    },
+    {
+     "name": "chat gpt-5.5",
+     "trace": "93ee398d8f0b3f0320c7985869c11385",
+     "attribute_keys": [
+      "gen_ai.conversation.id",
+      "gen_ai.operation.name",
+      "gen_ai.provider.name",
+      "gen_ai.request.model",
+      "gen_ai.response.finish_reasons",
+      "gen_ai.response.id",
+      "gen_ai.response.model",
+      "gen_ai.usage.input_tokens",
+      "gen_ai.usage.output_tokens",
+      "github.copilot.cost",
+      "github.copilot.initiator",
+      "github.copilot.interaction_id",
+      "github.copilot.server_duration",
+      "github.copilot.turn_id",
+      "server.address",
+      "server.port"
+     ],
+     "tool_name": null,
+     "model": "gpt-5.5"
+    },
+    {
+     "name": "chat gpt-5.5",
+     "trace": "93ee398d8f0b3f0320c7985869c11385",
+     "attribute_keys": [
+      "gen_ai.conversation.id",
+      "gen_ai.operation.name",
+      "gen_ai.provider.name",
+      "gen_ai.request.model",
+      "gen_ai.response.finish_reasons",
+      "gen_ai.response.id",
+      "gen_ai.response.model",
+      "gen_ai.usage.cache_read.input_tokens",
+      "gen_ai.usage.input_tokens",
+      "gen_ai.usage.output_tokens",
+      "github.copilot.cost",
+      "github.copilot.initiator",
+      "github.copilot.interaction_id",
+      "github.copilot.server_duration",
+      "github.copilot.turn_id",
+      "server.address",
+      "server.port"
+     ],
+     "tool_name": null,
+     "model": "gpt-5.5"
+    },
+    {
+     "name": "invoke_agent",
+     "trace": "93ee398d8f0b3f0320c7985869c11385",
+     "attribute_keys": [],
+     "tool_name": null,
+     "model": null
+    }
+   ],
+   "metrics": [
+    "gen_ai.client.operation.duration",
+    "gen_ai.client.inference.duration",
+    "gen_ai.client.inference.operation.input_tokens",
+    "gen_ai.client.inference.operation.output_tokens",
+    "gen_ai.client.inference.usage.input_tokens",
+    "gen_ai.client.inference.usage.output_tokens",
+    "gen_ai.client.inference.usage.cache_read.input_tokens",
+    "gen_ai.invoke_agent.duration",
+    "gen_ai.invoke_agent.inference_calls",
+    "gen_ai.invoke_agent.tool_calls",
+    "gen_ai.execute_tool.duration",
+    "github.copilot.tool.call.count",
+    "github.copilot.tool.call.duration",
+    "github.copilot.agent.turn.count"
+   ],
+   "otel_file": "otel_20261202-045427.jsonl",
+   "harness": {
+    "sdk": "2.0.1",
+    "client_mode": "empty",
+    "runtime": "in-process",
+    "model": "gpt-5.5",
+    "resumed": false,
+    "permission_rules": "harness/policy.py",
+    "session_ready_seconds": 0.41
+   },
+   "started_utc": "2026-12-02T04:54:29.268+00:00",
+   "finished_utc": "2026-12-02T04:54:39.003+00:00",
+   "turns": [
+    {
+     "turn": 1,
+     "pid": 25332,
+     "session_id": "00000000-0000-4000-8000-000000000018",
+     "task": "Run `uname -sr` and then `ls -la` with your bash tool, one call each, and show both outputs.",
+     "answer": "`uname -sr`:\n```text\nLinux 6.12.115-adc.6\n```\n\n`ls -la`:\n```text\ntotal 8\ndrwxr-xr-x  2 root root 4096 Dec  2 04:54 .\ndrwxr-xr-x 49 root root 4096 Dec  2 04:54 ..\n```",
+     "messages": [
+      {
+       "t": 2.72,
+       "content": "Running the two requested commands separately."
+      },
+      {
+       "t": 5.27,
+       "content": "`uname -sr`:\n```text\nLinux 6.12.115-adc.6\n```\n\n`ls -la`:\n```text\ntotal 8\ndrwxr-xr-x  2 root root 4096 Dec  2 04:54 .\ndrwxr-xr-x 49 root root 4096 Dec  2 04:54 ..\n```"
+      }
+     ],
+     "errors": [],
+     "turn_seconds": 5.29,
+     "finished_utc": "2026-12-02T04:54:35+00:00",
+     "tool_calls": [
+      {
+       "name": "bash",
+       "agent": null,
+       "arguments": {
+        "command": "uname -sr"
+       },
+       "mcp_server": null,
+       "success": true,
+       "seconds": 0.33,
+       "result": "exit code 0\nLinux 6.12.115-adc.6\n",
+       "error": null
+      },
+      {
+       "name": "bash",
+       "agent": null,
+       "arguments": {
+        "command": "ls -la"
+       },
+       "mcp_server": null,
+       "success": true,
+       "seconds": 0.85,
+       "result": "exit code 0\ntotal 8\ndrwxr-xr-x  2 root root 4096 Dec  2 04:54 .\ndrwxr-xr-x 49 root root 4096 Dec  2 04:54 ..\n",
+       "error": null
+      }
+     ],
+     "sandbox_execs": [
+      {
+       "utc": "2026-12-02T04:54:33.413+00:00",
+       "command": "uname -sr",
+       "exit_code": 0,
+       "stdout": "Linux 6.12.115-adc.6\n",
+       "stderr": "",
+       "seconds": 0.3
+      },
+      {
+       "utc": "2026-12-02T04:54:33.422+00:00",
+       "command": "ls -la",
+       "exit_code": 0,
+       "stdout": "total 8\ndrwxr-xr-x  2 root root 4096 Dec  2 04:54 .\ndrwxr-xr-x 49 root root 4096 Dec  2 04:54 ..\n",
+       "stderr": "",
+       "seconds": 0.81
+      }
+     ],
+     "usage": {
+      "model_calls": 2,
+      "input_tokens": 5779,
+      "output_tokens": 152,
+      "cache_read_tokens": 2560,
+      "per_call": [
+       {
+        "model": "gpt-5.5",
+        "agent": null,
+        "input": 2811,
+        "output": 66
+       },
+       {
+        "model": "gpt-5.5",
+        "agent": null,
+        "input": 2968,
+        "output": 86
+       }
+      ]
+     },
+     "permissions": [
+      {
+       "kind": "customtool",
+       "tool": "bash",
+       "command": "uname -sr",
+       "rule": "policy.py",
+       "decision": "approve"
+      },
+      {
+       "kind": "customtool",
+       "tool": "bash",
+       "command": "ls -la",
+       "rule": "policy.py",
+       "decision": "approve"
+      }
+     ],
+     "events": [],
+     "hooks": [
+      {
+       "hook": "pre_tool_use",
+       "tool": "bash",
+       "agent": null
+      },
+      {
+       "hook": "pre_tool_use",
+       "tool": "bash",
+       "agent": null
+      },
+      {
+       "hook": "post_tool_use",
+       "tool": "bash",
+       "agent": null,
+       "secret_in_result": false
+      },
+      {
+       "hook": "post_tool_use",
+       "tool": "bash",
+       "agent": null,
+       "secret_in_result": false
+      }
+     ]
+    }
+   ],
+   "all_events": [],
+   "local_entries": [],
+   "checks": [
+    {
+     "status": "PASS",
+     "name": "the runtime wrote OpenTelemetry spans and metrics to a local file"
+    },
+    {
+     "status": "PASS",
+     "name": "one chat span per model call, with model and token attributes"
+    },
+    {
+     "status": "PASS",
+     "name": "one execute_tool span per tool call"
+    },
+    {
+     "status": "PASS",
+     "name": "the spans of the turn share one trace under one invoke_agent span"
+    }
+   ],
+   "status": "PASS",
+   "record_file": "otel_20261202-045427.json",
+   "spans_in_file": 116
+  }
+ }
+}

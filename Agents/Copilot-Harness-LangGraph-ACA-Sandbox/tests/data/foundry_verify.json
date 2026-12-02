@@ -1,0 +1,612 @@
+{
+ "about": "Records of one infra/foundry/verify.ps1 (see NOTICE.md): the conversation, response and thread IDs are replaced by fixed values, and each raw response keeps only the fields that tools/foundry.py reads.",
+ "status": "PASS",
+ "checks": [
+  {
+   "name": "the harness agent runs on the Microsoft Copilot harness with no tool of its own, built-in web and subagents off",
+   "status": "PASS",
+   "detail": "model gpt-5.5, harness microsoft_copilot_preview, other tools [], built-in tools off ['subagents', 'web']"
+  },
+  {
+   "name": "turn completed without an error",
+   "status": "PASS",
+   "detail": "21.51 s; LangGraph: 4 call(s) to gpt-4.1-mini, 3576 input and 224 output tokens; 1 harness response(s) for ask_harness, 1 for read_sandbox_file"
+  },
+  {
+   "name": "the LangGraph agent ran its own rate tool on your machine",
+   "status": "PASS",
+   "detail": "convert_amount 0.32 s; rate dates ['2026-11-30']"
+  },
+  {
+   "name": "the LangGraph agent called the Copilot harness hosted by Foundry",
+   "status": "PASS",
+   "detail": "1 ask_harness call(s) taking 9.42 s; responses of the harness agent copilot-harness taking 9.42 s (32,063 input tokens to gpt-5.5)"
+  },
+  {
+   "name": "the LangGraph agent read the file back through the harness's shell",
+   "status": "PASS",
+   "detail": "1 read(s) of mdf_fx.csv; header ok True, rows ['CNY', 'USD']; the harness ran 'cat /home/session/workspace/mdf_fx.csv'"
+  },
+  {
+   "name": "the harness printed the file with its shell",
+   "status": "PASS",
+   "detail": "1 shell call(s) whose output shows both rows: cat /home/session/workspace/mdf_fx.csv"
+  },
+  {
+   "name": "every rate, amount and date in the file comes from the LangGraph agent's rate tool",
+   "status": "PASS",
+   "detail": "all found"
+  },
+  {
+   "name": "answer states the rate date and the source",
+   "status": "PASS",
+   "detail": "dates ['2026-11-30']"
+  },
+  {
+   "name": "turn 2 completed without an error",
+   "status": "PASS",
+   "detail": "5.02 s; tools ['ask_harness']"
+  },
+  {
+   "name": "the LangGraph agent's thread went on, on your machine",
+   "status": "PASS",
+   "detail": "8 message(s) after turn 1, 8 found before turn 2"
+  },
+  {
+   "name": "one Foundry conversation served every harness response of both turns",
+   "status": "PASS",
+   "detail": "3 response(s) in 1 conversation(s)"
+  },
+  {
+   "name": "in turn 2 the harness answered from its conversation, with no tool, and no rate was looked up",
+   "status": "PASS",
+   "detail": "harness: 1.75 s, output ['message']; rate tools of the LangGraph agent in turn 2: []"
+  },
+  {
+   "name": "the harness's answer in turn 2 repeats the USD amount and the rate date of turn 1",
+   "status": "PASS",
+   "detail": "USD 1307280 and dates ['2026-11-30'] from turn 1; the harness answered 'I wrote `/home/session/workspace/mdf_fx.csv`.\\n\\nUSD amount: `1307280.00`  \\nUSD rate date: `2026-11-30`'"
+  }
+ ],
+ "records": {
+  "agent": {
+   "version": "1",
+   "definition": {
+    "kind": "prompt",
+    "harness": {
+     "type": "microsoft_copilot_preview"
+    },
+    "model": "gpt-5.5",
+    "instructions": "You work for an orchestrating agent that sends you tasks.\n- Do the file and shell work in your workspace as the task says, and show what you wrote.\n- Use only the values the task gives you: never look up or estimate rates, prices or other data.\nAnswer in the language of the task.",
+    "tools": [
+     {
+      "type": "microsoft_copilot_toolset_preview",
+      "configs": [
+       {
+        "name": "web",
+        "enabled": false
+       },
+       {
+        "name": "subagents",
+        "enabled": false
+       }
+      ]
+     }
+    ]
+   }
+  },
+  "turn1": {
+   "question": "Our market development fund (MDF) for Northwind is EUR 1,200,000. Convert it into USD and CNY at the latest ECB reference rates. Then have the Copilot harness write mdf_fx.csv in its workspace with the columns currency,rate,amount,rate_date and one row each for USD and CNY, and print the file with its shell. Read the file back and tell me both amounts, the rate date and the source.",
+   "answer": "The MDF amounts converted from EUR 1,200,000 are USD 1,307,280.00 and CNY 8,696,640.00. The exchange rates date is 2026-11-30 from the European Central Bank reference rates. The file mdf_fx.csv contains these values.",
+   "errors": [],
+   "turn_seconds": 21.51,
+   "thread_id": "00000000-0000-4000-8000-000000000001",
+   "messages_before": 0,
+   "messages_after": 8,
+   "usage": {
+    "model_calls": 4,
+    "input_tokens": 3576,
+    "output_tokens": 224,
+    "cache_read_tokens": 0,
+    "per_call": [
+     {
+      "ms": 2613,
+      "input_tokens": 689,
+      "output_tokens": 28,
+      "cache_read_tokens": 0
+     },
+     {
+      "ms": 1466,
+      "input_tokens": 809,
+      "output_tokens": 112,
+      "cache_read_tokens": 0
+     },
+     {
+      "ms": 2041,
+      "input_tokens": 1000,
+      "output_tokens": 19,
+      "cache_read_tokens": 0
+     },
+     {
+      "ms": 1420,
+      "input_tokens": 1078,
+      "output_tokens": 65,
+      "cache_read_tokens": 0
+     }
+    ]
+   },
+   "tool_calls": [
+    {
+     "name": "convert_amount",
+     "arguments": {
+      "amount": 1200000,
+      "base": "EUR",
+      "quotes": [
+       "USD",
+       "CNY"
+      ]
+     },
+     "seconds": 0.32,
+     "success": true,
+     "result": {
+      "base": "EUR",
+      "date": "2026-11-30",
+      "rates": {
+       "CNY": 7.2472,
+       "USD": 1.0894
+      },
+      "source": "ECB reference rates via Frankfurter",
+      "amount": 1200000.0,
+      "converted": {
+       "CNY": 8696640.0,
+       "USD": 1307280.0
+      }
+     }
+    },
+    {
+     "name": "ask_harness",
+     "arguments": {
+      "task": "Create a CSV file named mdf_fx.csv with columns currency,rate,amount,rate_date and two rows for USD and CNY. Use these values:\nUSD, rate 1.0894, amount 1307280.00, rate_date 2026-11-30\nCNY, rate 7.2472, amount 8696640.00, rate_date 2026-11-30\nThen print the file content with a shell command."
+     },
+     "seconds": 9.42,
+     "success": true,
+     "result": "Created `/home/session/workspace/mdf_fx.csv` and printed its content:\n\n```csv\ncurrency,rate,amount,rate_date\nUSD,1.0894,1307280.00,2026-11-30\nCNY,7.2472,8696640.00,2026-11-30\n```"
+    },
+    {
+     "name": "read_sandbox_file",
+     "arguments": {
+      "name": "mdf_fx.csv"
+     },
+     "seconds": 4.19,
+     "success": true,
+     "result": "currency,rate,amount,rate_date\nUSD,1.0894,1307280.00,2026-11-30\nCNY,7.2472,8696640.00,2026-11-30"
+    }
+   ],
+   "controller_sent_utc": "2026-12-01T14:33:58.109+00:00",
+   "controller_received_utc": "2026-12-01T14:34:20.017+00:00",
+   "agent_model": "gpt-4.1-mini",
+   "harness_model": "gpt-5.5",
+   "harness_agent": "copilot-harness",
+   "conversation": "conv_1",
+   "continuity": "a new conversation (--new)",
+   "harness_turns": [
+    {
+     "conversation": "conv_1",
+     "response_id": "resp_1",
+     "status": "completed",
+     "errors": [],
+     "agent_reference": {
+      "type": "agent_reference",
+      "name": "copilot-harness",
+      "version": "1"
+     },
+     "model": "gpt-5.5",
+     "turn_seconds": 9.42,
+     "first_event_seconds": 2.53,
+     "usage": {
+      "input_tokens": 32063,
+      "output_tokens": 306,
+      "cached_tokens": 26624,
+      "reasoning_tokens": 45
+     },
+     "items": [
+      "message",
+      "shell_call",
+      "shell_call_output",
+      "function_call",
+      "function_call_output",
+      "shell_call",
+      "shell_call_output",
+      "message"
+     ],
+     "tool_calls": [
+      {
+       "name": "shell",
+       "shell": true,
+       "arguments": {
+        "command": "pwd && ls"
+       },
+       "result": "/home/session/workspace\ndata\noutputs",
+       "stderr": "",
+       "exit_codes": [
+        0
+       ],
+       "success": true
+      },
+      {
+       "name": "apply_patch",
+       "type": "function_call",
+       "shell": false,
+       "status": "completed"
+      },
+      {
+       "name": "shell",
+       "shell": true,
+       "arguments": {
+        "command": "cat /home/session/workspace/mdf_fx.csv"
+       },
+       "result": "currency,rate,amount,rate_date\nUSD,1.0894,1307280.00,2026-11-30\nCNY,7.2472,8696640.00,2026-11-30",
+       "stderr": "",
+       "exit_codes": [
+        0
+       ],
+       "success": true
+      }
+     ],
+     "answer": "Created `/home/session/workspace/mdf_fx.csv` and printed its content:\n\n```csv\ncurrency,rate,amount,rate_date\nUSD,1.0894,1307280.00,2026-11-30\nCNY,7.2472,8696640.00,2026-11-30\n```",
+     "sent_utc": "2026-12-01T14:34:02.926+00:00",
+     "received_utc": "2026-12-01T14:34:12.348+00:00",
+     "task": "Create a CSV file named mdf_fx.csv with columns currency,rate,amount,rate_date and two rows for USD and CNY. Use these values:\nUSD, rate 1.0894, amount 1307280.00, rate_date 2026-11-30\nCNY, rate 7.2472, amount 8696640.00, rate_date 2026-11-30\nThen print the file content with a shell command.",
+     "response": {
+      "status": "completed",
+      "model": "gpt-5.5",
+      "agent_reference": {
+       "type": "agent_reference",
+       "name": "copilot-harness",
+       "version": "1"
+      },
+      "error": null,
+      "usage": {
+       "input_tokens": 32063,
+       "input_tokens_details": {
+        "cache_write_tokens": null,
+        "cached_tokens": 26624,
+        "cache_write_tokens_details": null
+       },
+       "output_tokens": 306,
+       "output_tokens_details": {
+        "reasoning_tokens": 45
+       },
+       "total_tokens": 32369
+      },
+      "output": [
+       {
+        "content": [
+         {
+          "type": "output_text",
+          "text": "I’ll create the CSV in the current workspace and print it back with a shell command."
+         }
+        ],
+        "role": "assistant",
+        "status": "completed",
+        "type": "message"
+       },
+       {
+        "action": {
+         "commands": [
+          "pwd && ls"
+         ]
+        },
+        "call_id": "call_WWySPR0keEqTmf368L4zbW4e",
+        "status": "completed",
+        "type": "shell_call"
+       },
+       {
+        "call_id": "call_WWySPR0keEqTmf368L4zbW4e",
+        "output": [
+         {
+          "outcome": {
+           "exit_code": 0,
+           "type": "exit"
+          },
+          "stderr": "",
+          "stdout": "/home/session/workspace\ndata\noutputs\n<shellId: 0 completed with exit code 0>",
+          "created_by": null
+         }
+        ],
+        "status": "completed",
+        "type": "shell_call_output"
+       },
+       {
+        "call_id": "custom_call_owhBhkVZt2Z8815c7coWyiHU",
+        "name": "apply_patch",
+        "type": "function_call",
+        "status": "completed"
+       },
+       {
+        "output": "Added 1 file(s): /home/session/workspace/mdf_fx.csv",
+        "status": "completed",
+        "type": "function_call_output",
+        "call_id": "custom_call_owhBhkVZt2Z8815c7coWyiHU",
+        "name": null
+       },
+       {
+        "action": {
+         "commands": [
+          "cat /home/session/workspace/mdf_fx.csv"
+         ]
+        },
+        "call_id": "call_STYZds1ftC5wFwgSphxFv5PT",
+        "status": "completed",
+        "type": "shell_call"
+       },
+       {
+        "call_id": "call_STYZds1ftC5wFwgSphxFv5PT",
+        "output": [
+         {
+          "outcome": {
+           "exit_code": 0,
+           "type": "exit"
+          },
+          "stderr": "",
+          "stdout": "currency,rate,amount,rate_date\nUSD,1.0894,1307280.00,2026-11-30\nCNY,7.2472,8696640.00,2026-11-30\n<shellId: 1 completed with exit code 0>",
+          "created_by": null
+         }
+        ],
+        "status": "completed",
+        "type": "shell_call_output"
+       },
+       {
+        "content": [
+         {
+          "type": "output_text",
+          "text": "Created `/home/session/workspace/mdf_fx.csv` and printed its content:\n\n```csv\ncurrency,rate,amount,rate_date\nUSD,1.0894,1307280.00,2026-11-30\nCNY,7.2472,8696640.00,2026-11-30\n```"
+         }
+        ],
+        "role": "assistant",
+        "status": "completed",
+        "type": "message"
+       }
+      ]
+     }
+    }
+   ],
+   "harness_reads": [
+    {
+     "conversation": "conv_1",
+     "response_id": "resp_2",
+     "status": "completed",
+     "errors": [],
+     "agent_reference": {
+      "type": "agent_reference",
+      "name": "copilot-harness",
+      "version": "1"
+     },
+     "model": "gpt-5.5",
+     "turn_seconds": 4.19,
+     "first_event_seconds": 0.61,
+     "usage": {
+      "input_tokens": 16864,
+      "output_tokens": 39,
+      "cached_tokens": 15872,
+      "reasoning_tokens": 0
+     },
+     "items": [
+      "shell_call",
+      "shell_call_output",
+      "message"
+     ],
+     "tool_calls": [
+      {
+       "name": "shell",
+       "shell": true,
+       "arguments": {
+        "command": "cat /home/session/workspace/mdf_fx.csv"
+       },
+       "result": "currency,rate,amount,rate_date\nUSD,1.0894,1307280.00,2026-11-30\nCNY,7.2472,8696640.00,2026-11-30",
+       "stderr": "",
+       "exit_codes": [
+        0
+       ],
+       "success": true
+      }
+     ],
+     "answer": "DONE",
+     "sent_utc": "2026-12-01T14:34:14.393+00:00",
+     "received_utc": "2026-12-01T14:34:18.580+00:00",
+     "task": "Print the file mdf_fx.csv that you wrote in your workspace: run exactly one shell command, cat with the file's full path, and nothing else. Then reply with the single word DONE.",
+     "response": {
+      "status": "completed",
+      "model": "gpt-5.5",
+      "agent_reference": {
+       "type": "agent_reference",
+       "name": "copilot-harness",
+       "version": "1"
+      },
+      "error": null,
+      "usage": {
+       "input_tokens": 16864,
+       "input_tokens_details": {
+        "cache_write_tokens": null,
+        "cached_tokens": 15872,
+        "cache_write_tokens_details": null
+       },
+       "output_tokens": 39,
+       "output_tokens_details": {
+        "reasoning_tokens": 0
+       },
+       "total_tokens": 16903
+      },
+      "output": [
+       {
+        "action": {
+         "commands": [
+          "cat /home/session/workspace/mdf_fx.csv"
+         ]
+        },
+        "call_id": "call_Yjgbys3fUMDcKz9wfAB6eE20",
+        "status": "completed",
+        "type": "shell_call"
+       },
+       {
+        "call_id": "call_Yjgbys3fUMDcKz9wfAB6eE20",
+        "output": [
+         {
+          "outcome": {
+           "exit_code": 0,
+           "type": "exit"
+          },
+          "stderr": "",
+          "stdout": "currency,rate,amount,rate_date\nUSD,1.0894,1307280.00,2026-11-30\nCNY,7.2472,8696640.00,2026-11-30\n<shellId: 2 completed with exit code 0>",
+          "created_by": null
+         }
+        ],
+        "status": "completed",
+        "type": "shell_call_output"
+       },
+       {
+        "content": [
+         {
+          "type": "output_text",
+          "text": "DONE"
+         }
+        ],
+        "role": "assistant",
+        "status": "completed",
+        "type": "message"
+       }
+      ]
+     }
+    }
+   ],
+   "files_read": [
+    {
+     "name": "mdf_fx.csv",
+     "command": "cat /home/session/workspace/mdf_fx.csv",
+     "bytes": 96,
+     "lines": [
+      "currency,rate,amount,rate_date",
+      "USD,1.0894,1307280.00,2026-11-30",
+      "CNY,7.2472,8696640.00,2026-11-30"
+     ],
+     "response_id": "resp_2"
+    }
+   ]
+  },
+  "turn2": {
+   "question": "Ask the Copilot harness which file it wrote for my previous request and which USD amount and rate date are in it. Tell the harness to answer from memory, without running any command or tool, and give me its answer.",
+   "answer": "The Copilot harness wrote the file mdf_fx.csv. The USD amount in it is 1,307,280.00 and the rate date is 2026-11-30.",
+   "errors": [],
+   "turn_seconds": 5.02,
+   "thread_id": "00000000-0000-4000-8000-000000000001",
+   "messages_before": 8,
+   "messages_after": 12,
+   "usage": {
+    "model_calls": 2,
+    "input_tokens": 2478,
+    "output_tokens": 84,
+    "cache_read_tokens": 2048,
+    "per_call": [
+     {
+      "ms": 1998,
+      "input_tokens": 1195,
+      "output_tokens": 44,
+      "cache_read_tokens": 1024
+     },
+     {
+      "ms": 1256,
+      "input_tokens": 1283,
+      "output_tokens": 40,
+      "cache_read_tokens": 1024
+     }
+    ]
+   },
+   "tool_calls": [
+    {
+     "name": "ask_harness",
+     "arguments": {
+      "task": "From memory, without running any command or tool, tell me which file you wrote for the previous request and the USD amount and rate date in it."
+     },
+     "seconds": 1.75,
+     "success": true,
+     "result": "I wrote `/home/session/workspace/mdf_fx.csv`.\n\nUSD amount: `1307280.00`  \nUSD rate date: `2026-11-30`"
+    }
+   ],
+   "controller_sent_utc": "2026-12-01T14:34:20.028+00:00",
+   "controller_received_utc": "2026-12-01T14:34:25.066+00:00",
+   "agent_model": "gpt-4.1-mini",
+   "harness_model": "gpt-5.5",
+   "harness_agent": "copilot-harness",
+   "conversation": "conv_1",
+   "continuity": "the conversation continues",
+   "harness_turns": [
+    {
+     "conversation": "conv_1",
+     "response_id": "resp_3",
+     "status": "completed",
+     "errors": [],
+     "agent_reference": {
+      "type": "agent_reference",
+      "name": "copilot-harness",
+      "version": "1"
+     },
+     "model": "gpt-5.5",
+     "turn_seconds": 1.75,
+     "first_event_seconds": 0.62,
+     "usage": {
+      "input_tokens": 8553,
+      "output_tokens": 39,
+      "cached_tokens": 8192,
+      "reasoning_tokens": 0
+     },
+     "items": [
+      "message"
+     ],
+     "tool_calls": [],
+     "answer": "I wrote `/home/session/workspace/mdf_fx.csv`.\n\nUSD amount: `1307280.00`  \nUSD rate date: `2026-11-30`",
+     "sent_utc": "2026-12-01T14:34:22.044+00:00",
+     "received_utc": "2026-12-01T14:34:23.793+00:00",
+     "task": "From memory, without running any command or tool, tell me which file you wrote for the previous request and the USD amount and rate date in it.",
+     "response": {
+      "status": "completed",
+      "model": "gpt-5.5",
+      "agent_reference": {
+       "type": "agent_reference",
+       "name": "copilot-harness",
+       "version": "1"
+      },
+      "error": null,
+      "usage": {
+       "input_tokens": 8553,
+       "input_tokens_details": {
+        "cache_write_tokens": null,
+        "cached_tokens": 8192,
+        "cache_write_tokens_details": null
+       },
+       "output_tokens": 39,
+       "output_tokens_details": {
+        "reasoning_tokens": 0
+       },
+       "total_tokens": 8592
+      },
+      "output": [
+       {
+        "content": [
+         {
+          "type": "output_text",
+          "text": "I wrote `/home/session/workspace/mdf_fx.csv`.\n\nUSD amount: `1307280.00`  \nUSD rate date: `2026-11-30`"
+         }
+        ],
+        "role": "assistant",
+        "status": "completed",
+        "type": "message"
+       }
+      ]
+     }
+    }
+   ],
+   "harness_reads": [],
+   "files_read": []
+  }
+ }
+}

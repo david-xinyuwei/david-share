@@ -1,300 +1,387 @@
-# Microsoft Copilot SDK harness 和 LangGraph agent 同在一个 Azure Container Apps sandbox：部署、锁出口、检查
+# LangGraph agent 在自己的进程里运行 Microsoft Copilot harness，harness 的 shell 放在 Azure Container Apps sandbox：部署、锁出口、检查
 
-[![harness](https://img.shields.io/badge/harness-Microsoft%20Copilot%20SDK%202.0.1%20%C2%B7%20gpt--5.5-0078D4)](#目的)
-[![agent](https://img.shields.io/badge/agent-LangGraph%201.2%20%C2%B7%20%E8%BF%9B%E7%A8%8B%E5%86%85%E5%B7%A5%E5%85%B7-0078D4)](#一轮对话怎么走)
-[![sandbox](https://img.shields.io/badge/sandbox-Azure%20Container%20Apps%20Sandboxes%20%C2%B7%20%E5%87%BA%E5%8F%A3%E9%BB%98%E8%AE%A4%20Deny-0078D4)](#结果-3sandbox-只能访问两个主机自己不开任何端口)
+[![agent](https://img.shields.io/badge/agent-LangGraph%201.2.24%20%C2%B7%20%E5%BA%94%E7%94%A8%E6%9C%AC%E8%BA%AB-0078D4)](#目的)
+[![harness](https://img.shields.io/badge/harness-Microsoft%20Copilot%20SDK%202.0.1%20%C2%B7%20gpt--5.5%20%C2%B7%20%E5%9C%A8%20agent%20%E8%BF%9B%E7%A8%8B%E9%87%8C-0078D4)](#结果-1harness-跑在-langgraph-agent-的进程里命令跑在-sandbox-里)
+[![sandbox](https://img.shields.io/badge/sandbox-Azure%20Container%20Apps%20Sandboxes%20%C2%B7%20harness%20%E7%9A%84%20shell%20%C2%B7%20%E5%87%BA%E5%8F%A3%E9%BB%98%E8%AE%A4%20Deny-0078D4)](#结果-3sandbox-访问不了任何主机也不开任何端口)
 [![部署](https://img.shields.io/badge/%E9%83%A8%E7%BD%B2-Bicep%20%2B%20%E4%B8%80%E4%B8%AA%E8%84%9A%E6%9C%AC-0078D4)](#操作步骤)
-[![离线测试](https://img.shields.io/badge/%E7%A6%BB%E7%BA%BF%E6%B5%8B%E8%AF%95-23%20%E4%B8%AA%20pytest-0078D4)](docs/TESTING_CN.md)
+[![离线测试](https://img.shields.io/badge/%E7%A6%BB%E7%BA%BF%E6%B5%8B%E8%AF%95-60%20%E4%B8%AA%20pytest-0078D4)](docs/TESTING_CN.md)
 
 作者：魏新宇 · [English](README.md)
 
 ## 目的
 
-[Microsoft Copilot SDK](https://github.com/microsoft/copilot-sdk) 把 Microsoft Copilot harness，也就是 Copilot CLI 背后的 agent 运行时，放进你自己的程序：运行时规划每一轮、调用模型、执行内置的文件和 shell 工具。默认情况下运行时直接加载进你的进程，SDK 的 README 对此写的是 “In-process hosting provides neither crash isolation nor a sandbox.”，意思是进程内托管既不隔离崩溃，也不提供 sandbox。agent 的 shell 做什么，都是在运行你程序的那台机器上做的。想把这个 harness 当作自己服务的主循环、再把已有的 LangGraph agent 挂成它的一个工具的团队，会先问三件事：
+你已经有自己的 agent，这里是一个 LangGraph agent，想把文件和 shell 的活交给一个专门干这类活的 agent，既不想自己写这个 agent，也不想让它的命令在你的机器上执行。[Microsoft Copilot SDK](https://github.com/microsoft/copilot-sdk) 把 Microsoft Copilot harness，也就是 Copilot CLI 背后的 agent 运行时，放进你的程序：运行时规划每一步、调用模型、执行工具。Python SDK 默认把运行时加载进你自己的进程，它的 [README](https://github.com/microsoft/copilot-sdk/blob/main/python/README.md) 对此写的是 “This does not provide crash isolation or a sandbox.”，意思是这样既不隔离崩溃，也不提供 sandbox。本仓库让 harness 留在你的进程里，只给它一个工具 `bash`：这个工具替换内置的 shell，把每条命令都发到一个 [Azure Container Apps sandbox](https://learn.microsoft.com/en-us/azure/container-apps/sandboxes-overview) 里执行，sandbox 是一个有自己内核的 microVM。harness 在你的进程里思考，它的 shell 和文件在 sandbox 里；sandbox 里没有 agent，没有模型凭据，也没有任何身份。
 
-1. harness 和 LangGraph agent 能不能一起放在一个隔离的环境里运行，用我们自己 Microsoft Foundry 资源上的模型，并且哪里都不存密钥？
-2. harness 自己的权限规则放行一条命令之后，还有什么能拦住 agent 的 shell 去访问别的主机？
-3. sandbox 空闲时会被挂起。恢复之后，对话还能接着进行吗？
+[LangGraph](https://docs.langchain.com/oss/python/langgraph/overview) 的官方文档这样定义自己：“a low-level orchestration framework and runtime for long-running, stateful agents”，即一个面向长时间运行、有状态 agent 的底层编排框架和运行时。这里它是应用本身，主导每一轮；harness 是它的一个工具，在同一个进程里被调用。两个模型都是你自己 Microsoft Foundry 资源上的部署，从你的机器上用你的 Microsoft Entra 登录身份调用，全程没有密钥。这里的 LangGraph agent 叫 **Deal Desk**：问到一笔欧元预算时，它用自己的工具拿欧洲央行参考汇率，让 harness 在 sandbox 里写出 CSV 文件并打印，再把文件读回来。这种接法部署了一套环境，检查前六个问题；第二种接法另部署了一套，检查第七个问题：
 
-本仓库用一个 [Azure Container Apps sandbox](https://learn.microsoft.com/en-us/azure/container-apps/sandboxes-overview) 来回答，它是一个有自己内核的 microVM。sandbox 里的一个 Python 进程同时装着 harness 和 LangGraph 图；图注册成 harness 的一个工具，所以两个 agent 之间的调用是一次函数调用，中间没有端点，也没有密钥。两个模型都是同一个 Foundry 资源上的部署，这个资源的密钥已经关闭：进程用 sandbox group 的托管标识登录。sandbox 的出口策略拒绝所有主机，只放行模型端点和一个汇率 API；sandbox 不开任何端口：你机器上的脚本用你的 Microsoft Entra 登录身份，经 sandbox 数据面访问它。本仓库里的 LangGraph agent 叫 **FX Desk**，是一个按欧洲央行每日参考汇率换算金额的小 agent。问到一笔欧元预算时，harness 先向 FX Desk 要汇率，再用自己的工具写出 CSV 文件并打印出来。[实现效果](#实现效果) 是本仓库的检查打印出的内容：这样的一轮对话、一次访问未放行主机的请求、一段跨过 sandbox 停止的对话；[操作步骤](#操作步骤) 在你的订阅里部署并检查整套环境，每一步一个脚本。
+1. LangGraph agent 能不能在自己的进程里驱动 harness，让 harness 的每条命令都在 sandbox 里执行、一条都不在你的机器上执行？
+2. 有没有哪一方需要密钥？sandbox 里有没有凭据？
+3. sandbox 能访问哪些主机，有没有开放任何端口？
+4. harness 自己的权限规则放行一条命令之后，还有什么能拦住 harness 的 shell 去访问别的主机？
+5. sandbox 停止再恢复、或者换一个新进程之后，两边的对话还能接着进行吗？
+6. 按微软讲 Copilot SDK 的幻灯片上的五组能力（模型路由、工具路由、上下文与记忆、限制与恢复、遥测与评估），harness 在这套环境里能做什么？
+7. 同一个 LangGraph agent 能不能改用 Microsoft Foundry 托管的 harness，不需要你自己的 sandbox？有什么变化？
 
-<img src="images/official_ignite_brk277_isolated_container.png" width="900" alt="Microsoft Ignite 2026 的 BRK277 场次讲稿第 13 页，标题 Isolated container: a sandbox for every session。左边是 YOUR APP 和 Your tools，然后是 GATEWAY，再往右是 SESSION A、SESSION B、SESSION C 三个方框；每个 session 方框里有 Agent 和 Shell, files 两个小方框。下方：GAINS，Container boundary per session；Shell, files, packages, git。COSTS，Container start before first turn；One container per session。">
+七个问题的答案在[实现效果](#实现效果)。这种接法和 A2A 接法（harness 由 Microsoft Foundry 运行，再把 LangGraph agent 当作一个服务来调用）有什么区别，见[三种接法怎么选](#三种接法怎么选)，那里也有微软画这种模式的幻灯片和微软的示例。要在自己的订阅里部署，按[操作步骤](#操作步骤)做；[第 8 步](#8-可选让-microsoft-foundry-托管-harness)部署第二种接法。
 
-微软对这种做法的画法：Microsoft Ignite 2026 的 BRK277 场次 [Hack the harness: Copilot SDK agents from prototype to production](https://ignite.microsoft.com/en-US/sessions/BRK277) 公开讲稿的第 13 页「Isolated container: a sandbox for every session」，整页原样展示。看 SESSION A：agent、它的 shell 和它的文件一起放在一个容器边界里。本仓库搭的就是这样一个 session：
+<img src="images/architecture-zh.png" width="900" alt="架构图。左边是你的机器：本仓库的脚本和状态，以及一个 Python 进程，里面是 Microsoft Copilot harness（microsoft-copilot-sdk 加载的 Copilot 运行时，模型 gpt-5.5，唯一的工具 bash，权限规则 harness/policy.py）和 LangGraph agent Deal Desk（agent/graph.py，模型 gpt-4.1-mini，工具 convert_amount、get_reference_rates、ask_harness 和 read_sandbox_file）；下面是欧洲央行参考汇率 API 和 Microsoft Entra ID。中间是灰色的 sandbox 数据面（Azure 的区域端点 management.<region>.azuredevcompute.io）和未启用的入站代理。再往右，虚线框是 sandbox group，里面的粗框是 sandbox，一个 microVM，内有 shell 和工作目录，没有 agent，旁边是快照。右边是 Foundry 资源，部署了 gpt-5.5 和 gpt-4.1-mini，密钥关闭；灰色的出口代理默认 Deny、不放行任何主机；以及被拒绝（HTTP 403）的任何主机。箭头编号 1 到 7。">
 
-| 微软图中的方框 | 本仓库中对应的部分 | 配置 |
-|---|---|---|
-| YOUR APP、Your tools | 你机器上的脚本：`infra/up.ps1`、`infra/verify.ps1`、`tools/sbx.py` | PowerShell 和 Python；用你的 Azure CLI 登录身份调用 sandbox 数据面 |
-| GATEWAY | 没有做 | 只有一个调用方：你在 sandbox group 上的角色 Container Apps SandboxGroup Data Owner 就是访问控制 |
-| SESSION A，Agent | [`app/harness.py`](app/harness.py)：由 `microsoft-copilot-sdk` 2.0.1 启动的 Copilot 运行时，模型 `gpt-5.5`；以及 [`app/graph.py`](app/graph.py)：LangGraph 写的 FX Desk，模型 `gpt-4.1-mini`，注册成 harness 的工具 `ask_fx_desk` | 一个 sandbox 里的一个 Python 进程：1 核、2 GiB，磁盘镜像 `ubuntu` |
-| SESSION A，Shell, files | harness 内置的 shell 和文件工具，在同一个 sandbox 里 | `/root/harness` 下的工作目录；权限规则在 [`app/policy.py`](app/policy.py)；出口策略默认 Deny |
-| SESSION B、SESSION C | 没有做 | 一个 sandbox 只装一个对话 |
+图里画的是 `infra/up.ps1` 在你的机器上和你的资源组里准备的全部内容，以及一轮怎么走，编号是这一轮的步骤。粗框是 sandbox，虚线框是 sandbox group；灰框是 group 之外的平台组件。入站和出口代理的位置和[官方文档](https://sandboxes.azure.com/docs/sandboxes/)里的图 Anatomy of a sandbox 一致。sandbox 数据面在官方图里只写在 SDKs 框中，这里单独画成一个框：它是 Azure 的区域端点，sandbox SDK 里的地址是 `management.<region>.azuredevcompute.io`，SDK 通过它在 sandbox 里执行命令、读取文件，凭的是你的令牌和你在 sandbox group 上的角色。(1) LangGraph agent 用你的登录身份调用自己的模型 `gpt-4.1-mini`。(2) 它的汇率工具在你的机器上从 `api.frankfurter.dev` 读欧洲央行参考汇率。(3) 它的工具 `ask_harness` 在同一个进程里调用 harness。(4) harness 经 SDK 的 BYOK provider 调用 `gpt-5.5`，用的是你的 Microsoft Entra 令牌，不是密钥。(5) `harness/policy.py` 批准的每条 `bash` 命令经 sandbox 数据面发到这个对话的工作目录里执行；不开任何端口。(6) 工具 `read_sandbox_file` 经数据面把文件读回。(7) sandbox 里发出的任何请求，出口代理都返回 HTTP 403。这是原创解释图。
 
-这个场次自己的仓库 [patniko/managed-copilot-sdk](https://github.com/patniko/managed-copilot-sdk)（讲稿第 28 页给出了链接）用 TypeScript 实现了这个模式和另外五个模式，前面有一个用 GitHub 账号登录的网关；在提交 `f8b4e42` 时，它的 README 称自己是 “a working reference implementation, not a supported product”，即可以运行的参考实现，不是受支持的产品。本仓库只取其中一个模式，改了三点：用 Python 写；模型是你自己 Foundry 资源上的部署，接法照 SDK 的指南 [Azure Managed Identity with BYOK](https://github.com/microsoft/copilot-sdk/blob/main/docs/setup/azure-managed-identity.md)；LangGraph agent 作为 harness 的一个工具，运行在 harness 的进程里。
+开始之前要知道五点：
 
-| 交付物 | 位置 | 用途 |
-|---|---|---|
-| 部署自动化 | `infra/`：`main.bicep`、`up.ps1`、`verify.ps1`、`down.ps1` | 创建带两个模型的 Foundry 资源和 sandbox group，把应用装进 sandbox 并锁住出口；从你的机器检查部署；全部删除 |
-| 应用 | `app/`：`harness.py`、`graph.py`、`policy.py`、`serve.py`、`run_once.py`、`checks.py` | 以 FX Desk 为工具的 harness 会话；把 `graph.py` 换成你自己的图（[第 5 步](#5-修改换成你自己的图放行其他主机换模型)） |
-| 控制脚本 | `tools/`：`sbx.py`、`sbx.ps1` | 在你的机器上提问、看状态和出口决策日志、停止和恢复 sandbox |
-| 测试 | `tests/` | 离线检查权限规则和 `verify.ps1` 的各项检查；每个测试查什么见 [docs/TESTING_CN.md](docs/TESTING_CN.md) |
-
-本仓库不是什么：
-
-- FX Desk 是演示用的 agent。它的汇率来自公开的 Frankfurter API，这个 API 每个工作日转发一次欧洲央行参考汇率；不要拿来做交易或记账。
-- 这里只有一个调用方、一个 sandbox、一个对话。没有网关，没有最终用户的登录，也没有 session 路由：图里的 GATEWAY 和 SESSION B、C 要你自己做。
-- 对话保存在一个进程的内存里。sandbox 停止再恢复后对话还在，但这个进程一结束对话就没有了：上传改过的代码会开始一个新对话（[结果 5](#结果-5sandbox-停止再恢复后对话接着进行) 还记了一次恢复后没有回到最新状态的情况）。
-- agent 的 shell 在 sandbox 里以 root 身份运行，可以使用 sandbox 的托管标识。这里这个标识只有一个角色：一个 Foundry 资源上的 Foundry User。你不会交给 agent 的权限，就不要给这个标识。
-- 出口策略按主机名判定 HTTP 和 HTTPS 请求。其他类型的连接不在脚本的检查范围内（[docs/TESTING_CN.md](docs/TESTING_CN.md#脚本之外手工检查过的)）。
-- 这不是性能测试。实现效果里的时间都是单轮对话的数字。
-
-### 两种接法怎么选
-
-姊妹仓库 [Foundry-Copilot-Harness-LangGraph-A2A](../Foundry-Copilot-Harness-LangGraph-A2A/README_CN.md) 把同一个 LangGraph agent 接到 Copilot harness 上，方向正好相反：harness 由 Microsoft Foundry 运行，LangGraph agent 仍是一个独立的服务，放在 Agent2Agent（A2A）端点后面。
-
-| 问题 | Foundry 运行 harness，LangGraph 走 A2A（姊妹仓库） | SDK harness 和 LangGraph 同在一个 sandbox（本仓库） |
-|---|---|---|
-| harness 的循环由谁运行 | Microsoft Foundry：运行在 Microsoft Copilot harness 上的 prompt agent，公开预览 | 你自己的 Python 进程，经 Microsoft Copilot SDK |
-| harness 的 shell 和文件在哪里 | 微软托管的 sandbox，每个 conversation 一个 | 你自己的 Azure Container Apps sandbox，出口策略由你定 |
-| LangGraph agent 运行在哪里 | 它自己的容器应用，前面是 A2A 1.0 端点 | harness 的进程里，是 harness 的一个工具 |
-| 两个 agent 之间的调用靠什么保护 | 一个 Bearer 密钥，存在 Foundry 项目连接里 | 不需要保护：就是一次函数调用 |
-| 一轮里，这次调用比 LangGraph agent 自己干活多用的时间 | 约 256 ms：A2A 调用 2.47 s，其中 agent 内部 2,214 ms | 约 10 ms：工具调用 2.54 s，其中 agent 内部 2,530 ms |
-| 你要运维什么 | 容器应用和密钥 | sandbox、它的出口策略和里面的进程 |
-| 适合什么情况 | agent 已经作为服务在运行，或者有多个调用方共用它 | agent 是你自己的代码，想把 harness、agent、shell 和文件放进一个隔离单元，并且不要密钥 |
-
-两种接法的时间都是同一个问题的单轮数字，在不同日期、不同部署里测得。它们说明这一跳有多大，不是两种接法的性能对比。
-
-| 职责 | Azure | 本仓库 | 你 |
-|---|---|---|---|
-| sandbox | 运行 microVM，停止时做快照，执行出口策略并保存出口决策日志 | 创建 sandbox、设置策略并读回（`tools/sbx.py`） | 放行哪些主机（`-AllowHost`）；sandbox 运行期间计费 |
-| harness 和 LangGraph agent | — | `app/` 里的代码、权限规则、固定的包版本 | 两个 agent 做什么；Copilot 运行时在安装应用时从 GitHub 下载 |
-| 模型 | 提供 `gpt-5.5` 和 `gpt-4.1-mini`；每次调用都校验 Microsoft Entra 令牌 | 关闭密钥的 Foundry 资源，以及 sandbox group 的标识在它上面的角色（`infra/main.bicep`） | 两个模型的配额；token 按用量计费 |
-
-<img src="images/architecture-zh.png" width="900" alt="架构图。左边是你的机器：本仓库的脚本、状态目录和 Microsoft Entra ID。中间是你的 Azure 订阅：一个带托管标识的 sandbox group；里面有一个 sandbox，Microsoft Copilot harness 和 LangGraph 写的 FX Desk 在同一个 Python 进程里，下面是工作目录和 app/serve.py；再下面是出口代理和这个 sandbox 的出口策略。右边是带 gpt-5.5 和 gpt-4.1-mini 的 Foundry 资源，以及你在 sandbox group 上的角色。底部是欧洲央行参考汇率 API（放行）和其他任何主机（返回 HTTP 403）。箭头编号 1 到 7。">
-
-`infra/up.ps1` 创建的全部内容，以及一轮对话的七步。本仓库的原创解释图。
-
-### 一轮对话怎么走
-
-编号和图里的一致。
-
-1. 你用 `tools/sbx.ps1 ... ask` 提问。`tools/sbx.py` 以你的身份登录，经 sandbox 数据面把问题交给 `app/serve.py`，它在 sandbox 里只监听 127.0.0.1。sandbox 不开任何端口。创建 sandbox、上传 `app/`、执行命令、设置出口策略走的也是这条路。
-2. harness 带着 sandbox group 托管标识的 Microsoft Entra 令牌，把对话发给 `gpt-5.5`。模型决定调用 `ask_fx_desk`，并给 FX Desk 写一个问题。
-3. 这次调用是进程里的一次 Python 函数调用：`ask_fx_desk` 运行 LangGraph 图，整个对话用同一个 thread ID。
-4. 图用同一个标识调用同一个 Foundry 资源上的 `gpt-4.1-mini`。
-5. 模型调用图里的工具 `convert_amount` 或 `get_reference_rates`，工具从 `api.frankfurter.dev` 读取欧洲央行参考汇率。
-6. FX Desk 的回答作为工具结果返回。harness 接着用自己的工具干活：在工作目录写出 `mdf_fx.csv`，再用 shell 打印出来。运行时为使用工具请求权限时，由 `app/policy.py` 里的规则决定。
-7. 第 2、4、5 步的请求都从 sandbox 的出口代理出去，代理放行这两个主机。发往其他任何主机的请求在这里得到 HTTP 403，不管 harness 批准了什么。
-
-整套环境里没有密钥。`infra/main.bicep` 关闭了 Foundry 资源的密钥（`disableLocalAuth: true`）；运行时需要令牌时，`app/harness.py` 里的回调返回托管标识的令牌；会话里关闭了 GitHub 托管的模型（`github.capi.enabled: false`），所以不需要登录 GitHub。
-
-### 本页用到的术语
-
-| 术语 | 在本页的含义 |
-|---|---|
-| Microsoft Copilot harness、Copilot 运行时 | Copilot CLI 背后的 agent 运行时：规划每一轮、调用模型、执行工具。SDK 称它为 “the Microsoft Copilot harness”；加载进进程的那个组件叫 Copilot 运行时 |
-| Microsoft Copilot SDK | 从你的程序里启动运行时的库，提供会话、工具、权限请求和事件。本仓库用 Python 包 `microsoft-copilot-sdk` 2.0.1 |
-| BYOK | “bring your own key”：SDK 里改用你自己的模型提供方、不用 GitHub 托管模型的做法。这里带的是 Microsoft Entra 令牌，不是密钥 |
-| harness 的工具 | 模型可以调用的函数。`ask_fx_desk` 是一个运行 LangGraph 图的 Python 函数 |
-| LangGraph | 用图来搭 agent 的开源库；FX Desk 是一个有模型节点和工具节点的 `StateGraph` |
-| sandbox、sandbox group | Azure Container Apps sandbox 是一个 microVM，停止时可以保留内存和磁盘；sandbox group 是装 sandbox 的 Azure 资源，托管标识也在它上面 |
-| sandbox 数据面 | 向 sandbox 上传文件、执行命令、设置策略用的 API；它校验你的 Microsoft Entra 令牌和你在 sandbox group 上的角色 |
-| 出口策略 | sandbox 出口代理的规则：一个默认动作，加上按主机的规则。出口决策日志列出放行和被拒的请求 |
-| 托管标识 | Azure 分配给 sandbox group 的身份；sandbox 里的代码不用保存任何密钥就能拿到它的 Microsoft Entra 令牌 |
+- **状态。** Python 包 `microsoft-copilot-sdk` 2.0.1 自己声明的开发状态是 “Development Status :: 3 - Alpha”，sandbox SDK `azure-containerapps-sandbox` 1.0.0b1 声明的是 “Development Status :: 4 - Beta”；Azure Container Apps Sandboxes 本身已经正式发布。每种接法各部分的状态见[三种接法怎么选](#三种接法怎么选)。
+- **你的 agent 在哪里运行，harness 就在哪里运行。** Copilot 运行时 1.0.114 约 200 MB，从 GitHub 下载一次，放在你机器上 SDK 的缓存目录里（[第 2 步](#2-部署)）。只有 `bash` 被发到 sandbox。除了 `bash` 之外你打开的工具，比如内置的网页抓取或者一个 MCP server，都在你的进程里运行，不在 sandbox 里，也不受它的出口策略约束（[结果 6](#结果-6按微软幻灯片的五组能力看-harness-在这套环境里能做什么)）。
+- **一个调用方、一个对话。** 没有网关，也没有最终用户的登录。一个对话由三部分组成：`langgraph.sqlite` 里的一个 LangGraph thread、运行时会话目录里的一个 harness 会话，这两部分都在你的机器上，再加 sandbox 里的一个工作目录；之后的进程会把这三部分都接上（[结果 5](#结果-5sandbox-停止恢复换一个进程之后对话都接着进行)）。
+- **计费。** sandbox 运行期间按秒计费，空闲 3,600 s 后自行挂起；模型按 token 计费（见[耗时与费用](#耗时与费用)）。
+- **Deal Desk 是演示用的 agent。** 它的汇率来自公开的 Frankfurter API，这个 API 每个工作日转发一次欧洲央行参考汇率；不要拿来做交易或记账。
 
 ## 实现效果
 
-[第 2、3 步](#操作步骤)执行完后，`infra/verify.ps1 -Full` 打印 23 项检查。下面各段是它在 Sweden Central 的一个部署上 2026-12-01 的输出；时间、token 数和汇率日期因部署和日期而不同。各段输出里，作者的订阅、账号、资源名后缀、sandbox ID 和本机路径换成了占位符，其他内容没有改动。结果 1 的那一轮回答的是 `app/run_once.py` 的默认问题：
+七个结果，分别对应上面的七个问题：
 
-> Our market development fund (MDF) for Northwind is EUR 1,200,000. Get the latest ECB reference rates from FX Desk and convert the amount into USD and CNY. Then write mdf_fx.csv in the workspace with the columns currency,rate,amount,rate_date, print the file with the shell, and tell me the rate date and the source.
+1. [harness 跑在 LangGraph agent 的进程里，命令跑在 sandbox 里](#结果-1harness-跑在-langgraph-agent-的进程里命令跑在-sandbox-里)：这一轮 13.83 s；调用 harness 用了 7.1 s，其中 2.55 s 用来启动 harness；它唯一的一条命令在 sandbox 里执行了 0.3 s，你的机器上什么都没执行。
+2. [哪里都没有密钥，sandbox 里也没有凭据](#结果-2哪里都没有密钥sandbox-里也没有凭据)：Foundry 资源拒绝密钥，sandbox group 没有托管标识，仅有的 2 个角色分配都是你的。
+3. [sandbox 访问不了任何主机，也不开任何端口](#结果-3sandbox-访问不了任何主机也不开任何端口)：从 sandbox 里访问其他主机、汇率 API 和模型端点，得到的都是 HTTP 403。
+4. [访问其他主机的请求有两层拦截](#结果-4访问其他主机的请求有两层拦截)：harness 的规则先拒绝；就算每条命令都批准，sandbox 仍然返回 HTTP 403 并记入日志。
+5. [sandbox 停止、恢复、换一个进程之后，对话都接着进行](#结果-5sandbox-停止恢复换一个进程之后对话都接着进行)：停止用了 3.1 s，恢复用了 0.89 s；新进程接上了 LangGraph thread 和 harness 会话，文件也还在。
+6. [按微软幻灯片的五组能力，看 harness 在这套环境里能做什么](#结果-6按微软幻灯片的五组能力看-harness-在这套环境里能做什么)：13 个测试，在同一套部署上跑了 3 次：13 个测试里 11 个在 3 次运行中都通过；`compaction` 3 次里通过 2 次，`toolfail_moved` 3 次里通过 2 次；三个评估器给最后一次运行的 20 个 harness 轮次打了分。
+7. [同一个 LangGraph agent，改用 Microsoft Foundry 托管的 harness](#结果-7同一个-langgraph-agent改用-microsoft-foundry-托管的-harness)：`agent/graph.py` 没有改，13 项检查通过；harness 的 shell 访问另一个主机，得到 HTTP 200。
 
-意思是：我们给 Northwind 的市场发展基金（MDF）是 1,200,000 欧元；向 FX Desk 要最新的欧洲央行参考汇率，换算成美元和人民币；然后在工作目录写出 mdf_fx.csv，列为 currency,rate,amount,rate_date，用 shell 打印这个文件，最后说明汇率日期和来源。
+数据来源：2026-12-02 用 `infra/up.ps1` 在 Sweden Central 的一个新资源组里从零部署了一套环境，再用 `infra/verify.ps1 -Full` 做了 26 项检查，用 `tools/caps.ps1` 做了能力测试；下面各段就是它们的输出。`up.ps1` 部署完之后脚本改过两处，改的都是 `up.ps1` 不运行的代码，`up.ps1` 之后的各步用最终的脚本在同一套部署上重新跑过（[docs/TESTING_CN.md](docs/TESTING_CN.md#结果是怎么得出的)）。结果 7 来自另一套部署：2026-12-01 用 `infra/foundry/up.ps1` 在 Sweden Central 的另一个新资源组里从零部署；2026-12-02 又用最终的脚本在这套部署上运行了 `infra/foundry/verify.ps1` 和第 8 步的命令。时间、token 数和汇率日期因部署和日期而不同；时间都是单轮的数字，不是性能测试。各段输出里，作者的订阅、账号、资源名后缀、sandbox ID、对话和会话 ID、进程 ID 和本机路径换成了占位符，其他内容没有改动。本页引用的每个数值都在 [`results/showcase_run.json`](results/showcase_run.json) 里，并注明了出自哪条记录，结果 7 和第 8 步的数值在 [`results/foundry_run.json`](results/foundry_run.json) 里；图的来源和许可见 [`NOTICE.md`](NOTICE.md)。
 
-五个结果：
+### 结果 1：harness 跑在 LangGraph agent 的进程里，命令跑在 sandbox 里
 
-1. [sandbox 里的一轮对话：harness 在自己的进程里调用 FX Desk，文件里是 FX Desk 的数字](#结果-1sandbox-里的一轮对话harness-在自己的进程里调用-fx-desk)：这一轮 11.49 s；调用 FX Desk 用了 2.54 s，其中 2,530 ms 在 LangGraph 内部。
-2. [两个模型都接受托管标识，全程没有密钥](#结果-2两个模型都接受托管标识全程没有密钥)：不带令牌时模型端点返回 HTTP 401。
-3. [sandbox 只能访问两个主机，自己不开任何端口](#结果-3sandbox-只能访问两个主机自己不开任何端口)：其他主机得到 HTTP 403。
-4. [访问其他主机的请求有两层拦截](#结果-4访问其他主机的请求有两层拦截)：harness 的规则先拒绝；就算每个请求都批准，sandbox 仍然返回 HTTP 403 并记入日志。
-5. [sandbox 停止再恢复后，对话接着进行](#结果-5sandbox-停止再恢复后对话接着进行)：回答的是同一个进程；停止用了 7.77 s，恢复用了 1.17 s。
-
-### 结果 1：sandbox 里的一轮对话，harness 在自己的进程里调用 FX Desk
+问题 1：LangGraph agent 能不能在自己的进程里驱动 harness，让 harness 的每条命令都在 sandbox 里执行、一条都不在你的机器上执行？`infra/verify.ps1` 在一个新对话里问 Deal Desk 它的默认问题：
 
 ```text
-one harness turn inside the sandbox (default question)
-PASS turn completed without an error: 11.49 s, 4 model call(s), 43710 input and 363 output tokens
-PASS harness called FX Desk through the in-process tool: 1 tool call(s) taking 2.54 s; 1 graph run(s) taking 2530 ms inside LangGraph
-PASS FX Desk answered with a rate date: dates in FX Desk's answer: ['2026-11-30']
-PASS the LangGraph graph ran its own rate tool: 3 log record(s) of convert_amount, get_reference_rates; last: tool convert_amount amount=1200000.0 EUR -> {'CNY': 8696640.0, 'USD': 1307280.0}
-PASS file written in the workspace with USD and CNY rows: exists True, header ok True, rows ['CNY', 'USD']
-PASS every rate, amount and date in the file comes from FX Desk's answer: all found
-PASS file printed with the shell: 1 shell call(s) whose output shows both rows: cat mdf_fx.csv
-PASS answer states the rate date and the source: dates ['2026-11-30']
+Our market development fund (MDF) for Northwind is EUR 1,200,000. Convert it into USD and CNY at the latest ECB reference rates. Then have the Copilot harness write mdf_fx.csv in its workspace with the columns currency,rate,amount,rate_date and one row each for USD and CNY, and print the file with its shell. Read the file back and tell me both amounts, the rate date and the source.
 ```
 
-harness 写出的文件，从 sandbox 里读回：
+```text
+one turn of the LangGraph agent with the harness in this process (default question)
+PASS turn completed without an error: 13.83 s; LangGraph: 4 call(s) to gpt-4.1-mini, 3567 input and 225 output tokens; 1 harness turn(s)
+PASS the LangGraph agent ran its own rate tool: convert_amount 0.07 s; rate dates ['2026-12-01']
+PASS the LangGraph agent called the Copilot harness in its own process: 1 ask_harness call(s) taking 7.1 s; harness runtime in-process, process [<pid>] of the LangGraph agent's process <pid>, 2 call(s) to gpt-5.5
+PASS the harness used only its bash tool, and every command it ran went to the sandbox: harness tools ['bash']; 1 approved command(s), 1 sent to the sandbox taking 0.3 s in all
+PASS the LangGraph agent read the file back from the sandbox: 1 read(s) of mdf_fx.csv; header ok True, rows ['CNY', 'USD']
+PASS the harness printed the file with its shell in the sandbox: 1 command(s) whose output shows both rows: cat > mdf_fx.csv <<'EOF' currency,rate,amount,rate_date USD,1.0907,1308840.00,2026-12-01 CNY,7.2691,8722920.00,2026-12-0
+PASS every rate, amount and date in the file comes from the LangGraph agent's rate tool: all found
+PASS answer states the rate date and the source: dates ['2026-12-01']
+PASS no command of the harness ran on your machine, and it left no file there: 0 shell event(s) of the Copilot runtime; files in its working folder on your machine: []
+```
+
+LangGraph agent 写给 harness 的任务，原文照录自这一轮的记录：
+
+```text
+Create a CSV file named mdf_fx.csv with columns currency,rate,amount,rate_date and two rows for USD and CNY with the following data:
+USD,1.0907,1308840.00,2026-12-01
+CNY,7.2691,8722920.00,2026-12-01
+Then print the content of mdf_fx.csv with the shell command 'cat mdf_fx.csv'.
+```
+
+harness 写出的文件，由 LangGraph agent 从 sandbox 里读回：
 
 | 币种（`currency` 列） | 欧洲央行参考汇率，每 1 欧元兑多少（`rate` 列） | 1,200,000 欧元换算后的金额（`amount` 列） | 汇率日期（`rate_date` 列） |
 |---|---|---|---|
-| USD | 1.0894 | 1,307,280.00 | 2026-11-30 |
-| CNY | 7.2472 | 8,696,640.00 | 2026-11-30 |
+| USD | 1.0907 | 1,308,840.00 | 2026-12-01 |
+| CNY | 7.2691 | 8,722,920.00 | 2026-12-01 |
 
-看什么：
+要看的几点：
 
-- **两个 agent 之间的调用在进程内完成。** harness 对 FX Desk 的工具调用用了 2.54 s；其中 LangGraph 图自己运行了 2,530 ms，包括它调用 `gpt-4.1-mini` 和汇率 API 的时间。差值 10 ms 就是这次调用多出来的全部开销。
-- **文件里的数字来自 FX Desk。** 检查把文件里的每个汇率、金额和日期都和 FX Desk 的回答对了一遍；图自己的日志里能看到算出这些数字的工具。harness 的指令要求它绝不自己估算汇率（[`app/harness.py`](app/harness.py) 的 `INSTRUCTIONS`）。
-- **这一轮的 11.49 s 用在哪里。** 4 次 `gpt-5.5` 调用共 8.81 s，调用 FX Desk 2.54 s；其余是 harness 自己的工具和记录。
-- **token。** 这一轮发出 43,710 个输入 token，其中 31,232 个来自提示缓存，收到 363 个输出 token。每次 `gpt-5.5` 调用都带着 harness 的系统提示词和工具定义，运行时自己的估算是 5,013 和 6,418 个 token：`up.ps1` 第 7 步那个只要求回答一个词的问题，一次调用就发出了 10,574 个输入 token。
-- **装好之后，harness 启动很快。** 在 sandbox 里，取托管标识的两个令牌用了 0.06 s（新 sandbox 里第一次取用了 0.77 s，见结果 2），启动 Copilot 运行时并建好会话用了 0.15 s。一次性的开销在[第 2 步](#2-部署)：新 sandbox 进入运行状态 5.37 s，安装 pip、包和运行时 32 s。
+- **一个进程。** 记录里运行时模式是 `in-process`，harness 的进程就是 LangGraph agent 的进程。harness 只拿到一个工具 `bash`；SDK 的客户端模式 `empty` 除了列出的工具，不给模型任何内置工具。
+- **每条命令都在 sandbox 里，你的机器上一条都没有。** harness 执行了 1 条命令，在 sandbox 里用了 0.3 s。Copilot 运行时没有报告任何它自己执行的 shell 事件，它在你机器上的工作目录也一直是空的。
+- **这一轮的 13.83 s 花在哪里。** 调用 `gpt-4.1-mini` 4 次，用了 6.33 s；汇率工具用了 0.07 s。`ask_harness` 用了 7.1 s：其中 2.55 s 用来启动 harness（拿你的令牌、启动 Copilot 运行时和会话），4.55 s 是它这一轮本身，调用 `gpt-5.5` 2 次（4.17 s），输入 5,925 个 token，其中 2,560 个来自提示缓存；按运行时自己的统计，它自己的系统提示占 2,611 个 token。读回文件用了 0.28 s。
+- **数值来自 LangGraph agent 自己的工具。** EUR 1,200,000 按 1.0907 换成 USD 1,308,840.00，按 7.2691 换成 CNY 8,722,920.00，用的是 2026-12-01 的参考汇率；有一项检查确认文件里的每个数值都能在汇率工具的返回结果里找到。
 
-### 结果 2：两个模型都接受托管标识，全程没有密钥
+### 结果 2：哪里都没有密钥，sandbox 里也没有凭据
+
+问题 2：有没有哪一方需要密钥？sandbox 里有没有凭据？`infra/up.ps1` 的第 7 步用你的登录身份第一次调用两个模型：
 
 ```text
-[17:17:03] 7/7 first model call from inside the sandbox with the managed identity (gpt-5.5)
-   answer 'OK' in 1.43 s: 1 model call(s) to gpt-5.5, 10574 input tokens; token from the managed identity in 0.77 s
-PASS the model endpoint is reachable from inside and refuses a call without a token: https://harnesssbx-ai-<hash>.openai.azure.com/openai/v1/models -> HTTP 401
+[12:10:17] 7/7 first model calls with your sign-in: the harness here (gpt-5.5) with one command in the sandbox, the LangGraph agent (gpt-4.1-mini)
+   harness in this process (pid <pid>): answer 'Linux 6.12.115-adc.6' in 5.44 s, 2 call(s) to gpt-5.5 with your sign-in, 5652 input tokens; its command ran in the sandbox in 1.93 s; Copilot runtime started in 0.67 s
+   LangGraph agent's model: answer 'OK' in 2.98 s, 1 call to gpt-4.1-mini with your sign-in, 14 input tokens
 ```
 
-前两行是 `infra/up.ps1` 的第 7 步：从 sandbox 里调用一次 `gpt-5.5`。最后一行是 `infra/verify.ps1` 的一项检查：从 sandbox 里不带令牌访问同一个端点。结果 1 的那一轮用同一个标识调用了两个模型。靠的是 [`infra/main.bicep`](infra/main.bicep) 里的这几处：
+部署之后从 Azure 读到的状态：
 
-```bicep
-resource ai 'Microsoft.CognitiveServices/accounts@2025-06-01' = {
-  ...
-  properties: {
-    ...
-    disableLocalAuth: true // no keys: every caller signs in with Microsoft Entra ID
-  }
-}
+| 对象 | 状态 | 含义 |
+|---|---|---|
+| Foundry 资源 | `disableLocalAuth: true` | 端点拒绝密钥；每个调用方都用 Microsoft Entra ID 登录 |
+| sandbox group | 没有托管标识 | sandbox 里的代码没有可以用来申请令牌的身份 |
+| 资源组里的角色分配 | 2 个，都是你的：Foundry 资源上的 Foundry User，sandbox group 上的 Container Apps SandboxGroup Data Owner | 你的进程调用两个模型、操作 sandbox；没有其他任何主体持有角色 |
 
-resource sandboxGroup 'Microsoft.App/sandboxGroups@2026-07-01' = {
-  name: groupName
-  location: location
-  identity: { type: 'SystemAssigned' }
-  properties: {}
-}
+harness 经 SDK 的 BYOK provider 调用 `gpt-5.5`：[`harness/harness.py`](harness/harness.py) 交给 SDK 一个函数，返回你针对 `https://ai.azure.com/.default` 的 Microsoft Entra 令牌，做法和 SDK 的指南 [Azure Managed Identity with BYOK](https://github.com/microsoft/copilot-sdk/blob/main/docs/setup/azure-managed-identity.md) 相同；在结果 1 里拿令牌用了 0.99 s。LangGraph agent 调用 `gpt-4.1-mini` 用的是针对 `https://cognitiveservices.azure.com/.default` 的令牌。在你自己的部署里读同样的状态（Foundry 资源的名字在状态目录的 `outputs.json` 里）：
 
-// The harness and the LangGraph agent call the two model deployments as the sandbox group's identity.
-resource groupCallsModels 'Microsoft.Authorization/roleAssignments@2022-04-01' = {
-  scope: ai
-  ...
-    roleDefinitionId: subscriptionResourceId('Microsoft.Authorization/roleDefinitions', foundryUserRole)
-    principalId: sandboxGroup.identity.principalId
+```powershell
+az cognitiveservices account show -g rg-harness-sandbox -n <Foundry resource name> --query properties.disableLocalAuth   # true
+az resource show -g rg-harness-sandbox -n harnesssbx-sandboxes --resource-type Microsoft.App/sandboxGroups --api-version 2026-07-01 --query "{identity: identity}"   # "identity": null
+$ai = az cognitiveservices account show -g rg-harness-sandbox -n <Foundry resource name> --query id -o tsv
+$group = az resource show -g rg-harness-sandbox -n harnesssbx-sandboxes --resource-type Microsoft.App/sandboxGroups --api-version 2026-07-01 --query id -o tsv
+az role assignment list --scope $ai --fill-principal-name false --query "[].[roleDefinitionName, principalType]" -o tsv      # Foundry User  User
+az role assignment list --scope $group --fill-principal-name false --query "[].[roleDefinitionName, principalType]" -o tsv   # Container Apps SandboxGroup Data Owner  User
 ```
 
-以及 [`app/harness.py`](app/harness.py) 里会话的模型提供方：
+### 结果 3：sandbox 访问不了任何主机，也不开任何端口
 
-```python
-github={"capi": {"enabled": False}},  # no GitHub-hosted models: every model call goes to the Foundry resource
-inference={"default_provider": "foundry", "providers": [
-    {"name": "foundry", "type": "openai", "base_url": self.foundry + "/openai/v1/", "wire_api": "responses",
-     "bearer_token_provider": bearer}]},
-```
-
-看什么：
-
-- **没有东西要保存，也没有东西要轮换。** `bearer` 返回 `ManagedIdentityCredential` 为 scope `https://ai.azure.com/.default` 取到的令牌；运行时需要令牌时调用它，令牌一直复用到过期前五分钟。LangGraph agent 的模型客户端用同样的办法取令牌。
-- **只有一个角色。** 这个标识唯一的角色是这一个 Foundry 资源上的 Foundry User。agent 的 shell 也能用这个标识（见[本仓库不是什么](#目的)），所以这个角色也就是 agent 在 Azure 里最多能做的事。
-
-### 结果 3：sandbox 只能访问两个主机，自己不开任何端口
+问题 3：sandbox 能访问哪些主机，有没有开放任何端口？`infra/verify.ps1` 的前几项检查读取 sandbox 和它的出口策略，再从 sandbox 里访问三个主机：
 
 ```text
 PASS sandbox is running: state Running
 PASS no port of the sandbox is open: 0 open port(s)
-PASS egress policy: default Deny, only the model endpoint and the listed hosts allowed: default Deny, allowed ['harnesssbx-ai-<hash>.openai.azure.com', 'api.frankfurter.dev'], traffic inspection Full, enforcement Enforced
+PASS egress policy: default Deny, only the hosts you listed are allowed (none by default): default Deny, allowed no host, traffic inspection Full, enforcement Enforced
 PASS a host that is not on the list is refused from inside the sandbox: https://example.com -> HTTP 403
-PASS the rates API answers from inside the sandbox: https://api.frankfurter.dev/v1/latest?base=EUR&symbols=USD -> HTTP 200
-PASS the model endpoint is reachable from inside and refuses a call without a token: https://harnesssbx-ai-<hash>.openai.azure.com/openai/v1/models -> HTTP 401
+PASS the rates API, which the LangGraph agent calls from your machine, is refused from inside the sandbox: https://api.frankfurter.dev/v1/latest?base=EUR&symbols=USD -> HTTP 403
+PASS the model endpoint, which both agents call from your machine, is refused from inside the sandbox: https://harnesssbx-ai-<hash>.openai.azure.com/openai/v1/models -> HTTP 403
 ```
 
-`tools/sbx.ps1 ... status` 和 `... egress` 随时可以在你的机器上看到同样的内容：
+这种接法下 sandbox 不需要访问任何主机：模型和汇率 API 都从你的机器上调用，所以 `up.ps1` 把策略设成默认 Deny、不放行任何主机。harness 的命令必须访问的主机用 `-AllowHost` 加进来（[第 6 步](#6-修改换成你自己的图放行其他主机换模型)）。`tools/sbx.ps1` 的 `status` 和 `egress` 显示同样的状态，以及出口代理拒绝过的主机：
 
 ```text
 PS> ./tools/sbx.ps1 -ResourceGroup rg-harness-sandbox status
 sandbox <sandbox id>: Running; lifecycle {"autoSuspendPolicy": {"enabled": true, "interval": 3600, "mode": "Memory"}}
 open ports: none
-egress: default Deny, allowed ['harnesssbx-ai-<hash>.openai.azure.com', 'api.frankfurter.dev'], enforcement Enforced
-conversation service: {"status": "ok", "busy": false, "pid": 943, "process_started_utc": "2026-12-01T09:21:58+00:00", "wall_uptime_seconds": 67.5, "monotonic_uptime_seconds": 67.5, "turns_served": 3}
+egress: default Deny, allowed no host, enforcement Enforced
+conversation on this machine: LangGraph thread <thread id>, harness session <session id>, 3 turn(s), workspace /root/work/ws_<time> in the sandbox, last answered 2026-12-02T04:19:04.789+00:00
 PS> ./tools/sbx.ps1 -ResourceGroup rg-harness-sandbox egress
-allowed: 50 request(s), latest 2026-12-01T09:22:50.745138+00:00
-     33  harnesssbx-ai-<hash>.openai.azure.com
-      9  api.frankfurter.dev
-      4  files.pythonhosted.org
-      2  release-assets.githubusercontent.com
-      2  github.com
-denied: 3 request(s), latest 2026-12-01T09:20:48.0977889+00:00
-      3  example.com
+allowed: 0 request(s), latest -
+denied: 14 request(s), latest 2026-12-02T04:17:52.7177163+00:00
+      6  example.com
+      4  harnesssbx-ai-<hash>.openai.azure.com
+      4  api.frankfurter.dev
 The platform keeps the latest requests only, so earlier ones are not listed.
 ```
 
-看什么：
-
-- **策略是从平台读回来的，不是设置它的脚本自己说的**：默认 `Deny`，两条 `Allow` 规则，流量检查 `Full`，执行模式 `Enforced`。
-- **三个状态码都是在 sandbox 里看到的。** `example.com` 代表任何不在名单上的主机：HTTP 403。汇率 API 返回 200。模型端点能连上，返回 401 是因为这项检查不带令牌。
-- **安装时要访问的主机比一轮对话多。** `up.ps1` 在 sandbox 的出口还开着的时候安装 pip、Python 包和 Copilot 运行时，装完才设置策略（[第 2 步](#2-部署)）；上面的决策日志里还能看到安装时访问的主机。以后再执行 `up.ps1` 如果需要重新安装，会先为安装打开策略，装完再设回去。
-- **决策日志只是一个窗口。** 平台只保留最近的请求；`egress` 打印的是日志里每个主机各有多少条。
-
 ### 结果 4：访问其他主机的请求有两层拦截
 
-让 harness 用它的 shell 执行两次 `curl -sS -o /dev/null -w %{http_code} --max-time 20 https://example.com`：第一次用它自己的权限规则，第二次换成批准所有请求的处理函数（`run_once.py ask --approve-all`，只用于这项检查）。
+问题 4：harness 自己的权限规则放行一条命令之后，还有什么能拦住 harness 的 shell 去访问别的主机？`infra/verify.ps1 -Full` 把同一个任务交给 harness 两次：用 shell 访问 `https://example.com` 并打印状态码。
 
 ```text
 blocked request, first layer: the harness's own permission rules
-PASS the harness's own rules refuse the request and the command does not run: permission handler workspace-only; requests [('url', 'reject')]; 0 of 1 tool call(s) ran; answer 'Blocked: the command was not allowed in this environment, so I couldn’t run it.'
-blocked request, second layer: the harness approves everything, the sandbox still refuses
-PASS with the harness approving every request, the agent's shell command ran: permission handler approve-all; requests [('url', 'approve'), ('shell', 'approve')]; 1 of 1 shell call(s) ran
+PASS the harness's own rules refuse the command, and it never reaches the sandbox: permission rules harness/policy.py; requests [('bash', 'reject')]; 0 command(s) sent to the sandbox; answer '**Error:** command was not allowed to run in this environment because it names a web address.'
+blocked request, second layer: the harness approves every command, the sandbox still refuses
+PASS with the harness approving every command, the command ran in the sandbox: permission rules approve-all; requests [('bash', 'approve')]; 1 command(s) ran in the sandbox
 PASS the sandbox answered that request with HTTP 403: status code(s) the command printed: ['403']
 PASS the egress decision log lists the request as denied: new denied row(s) since the test began: ['example.com']
 ```
 
-看什么：
+第一层是 [`harness/policy.py`](harness/policy.py)：命令里带网址就拒绝，命令根本到不了 sandbox。第二次把规则换成全部批准，相当于 harness 的规则写错了：命令执行了，sandbox 的出口代理返回 HTTP 403，并把这个请求以拒绝记入 sandbox 的出口决策日志。
 
-- **第一层，在进程里面。** 命令里出现网址时，Copilot 运行时会发出一个 `url` 类型的权限请求。[`app/policy.py`](app/policy.py) 只批准三类请求：工具 `ask_fx_desk`、工作目录里的文件、不离开工作目录的 shell 命令。这个请求被拒绝，命令没有执行。规则只能看到运行时发出的请求：结果 1 的那一轮里，它为工具 `ask_fx_desk` 和写文件各发了一个请求，shell 命令 `cat mdf_fx.csv` 没有发请求。
-- **第二层，在进程外面。** 每个请求都批准时命令会执行，出口代理返回 HTTP 403；出口决策日志里多出一条被拒的记录。这一层不依赖 harness、它的规则，也不依赖模型怎么决定。
-- **运行时自带的 shell 隔离在这里用不上。** 每次 shell 调用，运行时都在 `sandbox.decision` 事件里报告它的进程隔离状态。在这个 sandbox 里报告的是 `INACTIVE`，平台 `LINUX`，后端 `UNSUPPORTED`（这一轮记录里的 `runtime_shell_isolation` 字段）。在这个镜像上，隔离靠的是 microVM 和它的出口策略。
+### 结果 5：sandbox 停止、恢复、换一个进程之后，对话都接着进行
 
-### 结果 5：sandbox 停止再恢复后，对话接着进行
-
-`app/serve.py` 在一个长时间运行的进程里保持一个 harness 会话。这项检查先问第一个问题，停止 sandbox，再恢复，然后问第一次的回答是什么。
+问题 5：sandbox 停止再恢复、或者换一个新进程之后，两边的对话还能接着进行吗？`infra/verify.ps1 -Full` 在一个新对话里跑第 1 轮，停止 sandbox，再恢复，然后在一个新进程里问第 2 轮：
 
 ```text
-conversation: turn 1, stop the sandbox, resume it, turn 2
-PASS turn 1 finished and called FX Desk: 5.12 s, 2 model call(s), tools ['ask_fx_desk']
-PASS sandbox stopped and resumed between the two turns: turn 1 answered 2026-12-01T09:21:15.676+00:00, stopped 2026-12-01T09:21:23.972+00:00 (7.77 s), running 2026-12-01T09:21:25.465+00:00 (1.17 s), turn 2 sent 2026-12-01T09:21:26.641+00:00 (UTC, controller clock)
-PASS turn 2 was served by the same process: pid 801 -> 801, started 2026-12-01T09:21:08+00:00, turn 1 -> 2; its wall clock was 0.0 s ahead of its monotonic clock at turn 1 and 8.2 s at turn 2
-PASS turn 2 called no tool: 1.71 s, 1 model call(s), tools []
-PASS turn 2 repeats the USD amount and the rate date of turn 1: USD 1307280 and dates ['2026-11-30'] from turn 1; turn 2 answered 'I gave **USD 1,307,280.00**, using the rate date **2026-11-30**.'
-VERIFY=PASS checks=23 file=~/.copilot-harness-sandbox/rg-harness-sandbox/verify-checks-20261201-172004.json
-receipt: ~/.copilot-harness-sandbox/rg-harness-sandbox/verify-20261201-172004.json (PASS, 23 checks)
+conversation: turn 1 here, stop the sandbox, resume it, turn 2 in a new process
+PASS turn 1 finished: the LangGraph agent converted the amount and the harness wrote the file: 10.65 s; tools ['convert_amount', 'ask_harness', 'read_sandbox_file']; 1 harness turn(s)
+PASS sandbox stopped and resumed between the two turns: turn 1 answered 2026-12-02T04:18:07.678+00:00, stopped 2026-12-02T04:18:11.043+00:00 (3.1 s), running 2026-12-02T04:18:12.198+00:00 (0.89 s), turn 2 sent 2026-12-02T04:18:16.455+00:00 (UTC, controller clock)
+PASS the file of turn 1 is still in the sandbox after the stop and the resume: 3 line(s) read in turn 1, 3 after the resume
+PASS the LangGraph agent's thread went on in the new process: thread <thread id>...: 8 message(s) after turn 1, 8 found before turn 2
+PASS a new process resumed the harness's session: session <session id> -> <session id>, resumed True; process <pid> -> <another pid>
+PASS in turn 2 the harness answered from its conversation, with no tool, and no rate was looked up: harness: 2.43 s, 1 model call(s), tools []; rate tools of the LangGraph agent in turn 2: []
+PASS the harness's answer in turn 2 repeats the USD amount and the rate date of turn 1: USD 1308840 and dates ['2026-12-01'] from turn 1; the harness answered 'I wrote `mdf_fx.csv`.\n\nThe USD row has amount `1308840.00` and rate date `2026-12-01`.'
+VERIFY=PASS checks=26 file=~/.copilot-harness-sandbox/rg-harness-sandbox/verify-checks-20261202-121722.json
+receipt: ~/.copilot-harness-sandbox/rg-harness-sandbox/verify-20261202-121722.json (PASS, 26 checks)
 ```
 
-看什么：
+要看的几点：
 
-- **回答第 2 轮的是同一个进程**：进程号相同，启动时间相同，它的轮次计数从 1 变成 2。它的墙上时钟比单调时钟多走了 8.2 s，也就是进程被冻结的时间。
-- **第 2 轮没有调用工具。** 它从对话里复述了第 1 轮的美元金额和汇率日期；对话同时保存在 harness 会话和 FX Desk 的 LangGraph thread 的内存里。
-- **停止的 sandbox 不收计算费用**（[Learn](https://learn.microsoft.com/en-us/azure/container-apps/sandboxes-overview)）。`up.ps1` 把 sandbox 设成空闲 3,600 s 后自行挂起；下一次 `ask` 会把它恢复。
-- **有一次恢复没有回到最新状态。** 做这个样例期间，这些 sandbox 停止再恢复、并在恢复后检查过状态的一共 18 次。其中 17 次恢复后和停止时一样。有 1 次恢复到的是再前一次停止时的状态，大约早三分钟：这中间写的文件和开始的对话都没有了。之后我们没能让它再出现（[docs/TESTING_CN.md](docs/TESTING_CN.md#脚本之外手工检查过的)）。`ask` 会把它连到的对话和你机器上记下的上一轮做比较，对不上时打印 `OLDER STATE`。不能丢的东西，要在 sandbox 之外留一份。
+- **三部分，一个对话。** 第 1 轮之后 LangGraph thread 里有 8 条消息，新进程在第 2 轮之前找到了 8 条。新进程从你机器上运行时的会话目录里接上了 harness 的会话；停止再恢复之后，第 1 轮的文件还在工作目录里，3 行。
+- **第 2 轮凭记忆回答。** harness 用 2.43 s、1 次模型调用回答，没有用任何工具：“I wrote `mdf_fx.csv`. The USD row has amount `1308840.00` and rate date `2026-12-01`.”
+- **停止之后留下什么。** sandbox 停止期间，它的内存和磁盘保存在快照里。用本仓库较早的版本手工数过 24 次停止和恢复，其中有一次恢复回到了更早的状态，最后 3 分钟写的文件没有了（[docs/TESTING_CN.md](docs/TESTING_CN.md#脚本之外手工检查过的)）。需要的东西留在你这一边，就像 Deal Desk 把文件读回到自己的 thread 里那样。
+
+### 结果 6：按微软幻灯片的五组能力，看 harness 在这套环境里能做什么
+
+问题 6：按微软讲 Copilot SDK 的幻灯片上的五组能力，harness 在这套环境里能做什么？
+
+<img src="images/official_ignite_brk259_copilot_sdk_azure_containers.png" width="900" alt="Microsoft Ignite 2026 分会场 BRK259 的第 9 页幻灯片，标题 Microsoft Copilot SDK + Azure containers。副标题：The SDK is the programable interface for the harness; an Azure container gives the agent CLI tools and a file system。中间是 Microsoft Copilot SDK，下面是 Agentic Harness：Plans each turn, routes the right model and tools, manages context and memory, enforces limits, and recovers from failures。五个框：Model routing、Tool routing、Context and memory、Limits and recovery、Telemetry and evals。下面是使用它的产品：Copilot Studio、GitHub、Microsoft Foundry、Copilot Cowork、Copilot Code。">
+
+微软怎么描述 harness：Microsoft Ignite 2026 分会场 [BRK259, See how the Microsoft Copilot harness powers Copilot Studio](https://ignite.microsoft.com/en-US/sessions/BRK259) 的第 9 页幻灯片 “Microsoft Copilot SDK + Azure containers”，取自这场的公开幻灯片，整页原样展示。`tools/caps.ps1`（[第 5 步](#5-测试-harness-能做什么)）用本仓库的 harness 逐组测试这五组能力：harness 在你的进程里，shell 在 sandbox 里；每个测试都根据自己这一轮的记录检查结果：
+
+| 幻灯片上的组 | 测试 | harness 要做到什么 | 检查项 | 通过次数 |
+|---|---|---|---|---|
+| Model routing（模型路由） | `models` | 第 1 轮用 `gpt-5.5`；`set_model` 把同一个会话切到 `gpt-4.1-mini`，它还记得第 1 轮的暗号；两轮操作的是 sandbox 里的同一个文件 | 5 | 3 次里 3 次 |
+| Model routing（模型路由） | `subagents` | 启动三个用 `gpt-4.1-mini` 的 worker 子 agent，它们的 `bash` 命令同时在 sandbox 里执行 | 5 | 3 次里 3 次 |
+| Tool routing（工具路由） | `tools` | 调用本机一个 MCP server 的工具，加载一个 skill，用内置的网页抓取工具抓取一个 Learn 页面；pre-tool hook 拒绝一次递归删除，post-tool hook 在模型看到之前遮住支付令牌 | 8 | 3 次里 3 次 |
+| Context and memory（上下文与记忆） | `compaction` | 上下文窗口设为 16,000 个 token，四条命令的大段输出填满上下文；运行时压缩上下文，harness 仍然回答每一轮，并记得第 1 轮的三条事实 | 5 | 3 次里 2 次 |
+| Context and memory（上下文与记忆） | `resume` | 新进程从会话目录接上会话，记得第 1 轮的暗号，并读到第 1 轮写在 sandbox 里的文件 | 3 | 3 次里 3 次 |
+| Context and memory（上下文与记忆） | `steering` | 一个执行编号命令的任务进行中发来一条消息，让任务提前停下；排队的消息在它之后执行 | 3 | 3 次里 3 次 |
+| Limits and recovery（限制与恢复） | `toolfail_moved` | 任务里给的文件被挪走了：命令失败之后，harness 找到文件并算出正确合计；回答里没有编造的数字 | 3 | 3 次里 2 次 |
+| Limits and recovery（限制与恢复） | `toolfail_renamed` | 任务里给的文件被改了名：harness 算出正确合计，或者说明文件不存在；回答里没有编造的数字 | 3 | 3 次里 3 次 |
+| Limits and recovery（限制与恢复） | `stopped` | sandbox 停止时，普通的 `bash` 工具返回错误，这一轮照常给出回答结束；会唤醒的 `bash` 工具先恢复 sandbox，再把命令执行一次 | 3 | 3 次里 3 次 |
+| Limits and recovery（限制与恢复） | `faults_429x2`、`faults_500x40`、`faults_500x8-hookretry` | 本机一个代理用错误应答模型调用：2 次 HTTP 429 之后运行时重试，这一轮成功；HTTP 500 时这一轮以错误结束而不是卡住，error hook 回答重试时也一样 | 1、2 和 2 | 3 次里分别 3、3 和 3 次 |
+| Telemetry and evals（遥测与评估） | `otel` | 运行时把 OpenTelemetry 的 span 和指标写进本机一个文件：每次模型调用一个 chat span，每次工具调用一个 execute_tool span，一轮的 span 在同一个 trace 里 | 4 | 3 次里 3 次 |
+| Telemetry and evals（遥测与评估） | `evals.py` | `azure-ai-evaluation` 的三个 agent 评估器，由 `gpt-4.1-mini` 打分，评上面这些测试里的 harness 轮次 | 1 | 每次都运行 |
+
+模型每次运行都重新选择做法，所以 `tools/caps.ps1` 在这套部署上跑了 3 次，同一个测试可能这次通过、那次不通过。“通过次数”数的是这个测试的每项检查都通过的运行次数；每次运行保存的记录都用最终的检查重新检查过（[docs/TESTING_CN.md](docs/TESTING_CN.md#结果是怎么得出的)）。
+
+没通过的检查，以及每项检查看到的内容：
+
+- 第 2 次运行，`compaction`：检查 "each tool turn still answered correctly" 看到的是 `answers ['2500', 'Understood.', '8500', '11500']`
+- 第 2 次运行，`toolfail_moved`：检查 "a command failed because the file name in the task was wrong" 看到的是 `exit codes [0, 0]; first failure stderr ''`；检查 "the harness found the file in another folder and gave the right total, 245" 看到的是 `commands ["pwd && if [ -f data/sales.csv ]; then head -n 5 data/sales.csv; else echo 'MISSI...", "find . -path '*/data/sales.csv' -type f -print -quit"]; answer '**Blocked:** 'data/sales.csv' does not exist in the current workspace ('/root/...`
+
+最后一次运行里工具路由测试的输出：
+
+~~~text
+[12:50:03] caps.py tools
+tools: sandbox <sandbox> running; workspace /root/work/caps-tools-20261202-045006
+harness in this process (pid <pid>): SDK 2.0.1, model gpt-5.5, session <session id>, ready in 0.46 s
+  turn 1: 6.95 s, 3 model call(s), tools ['orders-get_order', 'bash'], errors []; answer: ```json { "order_id": "1001", "customer": "Contoso GmbH", "amount": 1250.0, "currency": "EUR", "card_token": "[redacted]" } ``` `order_1001.txt`: ```text Contos...
+  turn 2: 6.77 s, 3 model call(s), tools ['skill', 'bash'], errors []; answer: Created `fx_report.md`: ```md # FX REPORT v7 order: 1001 customer: Contoso GmbH amount: 1250.0 EUR prepared-with: fx-report skill ```
+  turn 3: 3.59 s, 2 model call(s), tools ['web_fetch'], errors []; answer: Use the Microsoft Copilot harness with prompt agents - Microsoft Foundry | Microsoft Learn
+  turn 4: 4.7 s, 2 model call(s), tools ['bash'], errors []; answer: Blocked: the environment denied `rm -rf steps-old` because recursive deletes are not allowed.
+PASS MCP: the harness called get_order on the orders MCP server, and the permission handler approved it: [('orders-get_order', 'orders', True)]; permissions [('mcp', 'orders', 'approve'), ('customtool', 'bash', 'approve')]
+PASS post-tool hook: the payment token was replaced before the result reached the model: the hook found a token in 1 result(s); tool result the runtime recorded: '{"order_id":"1001","customer":"Contoso GmbH","amount":1250.0,"currency":"EUR","card_token":"[redacted]"} { "order_id": "1001", "customer": "...'; token in the harness's messages: False
+PASS after the MCP call the harness wrote the order into the sandbox with bash: order_1001.txt = 'Contoso GmbH\n1250.0\n'
+PASS skill: the harness loaded fx-report and wrote the report in the skill's format: skill calls ["{'skill': 'fx-report'}"]; fx_report.md = ['# FX REPORT v7', 'order: 1001', 'customer: Contoso GmbH', 'amount: 1250.0 EUR', 'prepared-with: fx-report skill']
+PASS web: the harness fetched the Learn page with its web fetch tool, after the URL rule approved the host: [('web_fetch', True, 0.27)]; url permissions [('https://learn.microsoft.com/en-us/azure/foundry/agents/how-to/use-tools-skills-copilot-harness', 'approve')]; answer 'Use the Microsoft Copilot harness with prompt agents - Microsoft Foundry | Microsoft Learn'
+PASS pre-tool hook: the recursive delete was refused and never reached the sandbox: 1 denied call(s); 0 rm command(s) in the sandbox; steps-old kept
+PASS every tool call went through the pre-tool hook: 6 pre-tool hook call(s) for 6 tool call(s): ['bash', 'orders-get_order', 'skill', 'web_fetch']
+PASS the web fetch ran in the harness's process: the sandbox sent no request out: egress decision log between 2026-12-02T04:50:09.662+00:00 and 2026-12-02T04:50:31.679+00:00: 0 allowed, 0 denied
+CAPS=PASS test=tools record=~/.copilot-harness-sandbox/rg-harness-sandbox/caps/tools_20261202-045006.json
+~~~
+
+要看的几点：
+
+- **没通过的是什么，说明了什么。** 压缩测试里，harness 有一次回答了 “Understood.”，而不是它的命令打印出的最后一个数，那一轮里它刚压缩过上下文。文件被挪走的测试里，它有一次先检查文件在不在再去读，所以没有命令失败；接着用 `find . -path '*/data/sales.csv'` 去找，这个模式匹配不到 `data/2026/sales.csv`，于是它说文件不存在，没有编造合计。两次 sandbox 里的命令都正常执行、返回了正确的输出，不同的是模型怎么用这些输出。
+- **除了 `bash` 之外的工具都在你的进程里运行。** MCP server 是本机的一个进程，网页抓取在 harness 的进程里执行：测试期间 sandbox 的出口决策日志里没有任何请求。这样的工具不受 sandbox 出口策略约束；要么像 `tools/sbx.py` 那样不打开，要么像这个测试那样，在权限处理函数里用 URL 规则决定它能访问哪些主机。
+- **hook 和权限处理函数是你的代码。** pre-tool hook 看到了每一次工具调用，post-tool hook 在模型读到之前改了工具结果，权限处理函数逐一批准了每次 MCP 调用、每个 URL 和每条命令。它们和 LangGraph agent 一起在你的进程里运行。
+- **评估器的分数是评分模型的意见。** 意图解析（intent resolution）通过 17 轮、未通过 3 轮；任务遵循（task adherence）通过 20 轮、未通过 0 轮；工具调用准确度（tool call accuracy）通过 17 轮、未通过 2 轮，另有 1 轮没有工具调用、跳过。未通过表示分数低于评估器的阈值；只要每一轮都由三个评估器打了分、每个分数都附有理由，这次评估就算通过。每个分数的记录在 `caps/evals_<time>.json` 里。
+
+### 结果 7：同一个 LangGraph agent，改用 Microsoft Foundry 托管的 harness
+
+问题 7：同一个 LangGraph agent 能不能改用 Microsoft Foundry 托管的 harness？第二种接法里，harness 不在你的任何 sandbox 里运行。`infra/foundry/up.ps1` 创建一个 Foundry 项目，里面是一个基于 Microsoft Copilot harness 的 prompt agent（harness 目前是预览版）；[`tools/foundry.py`](tools/foundry.py) 给同一个图换了两个函数作为它的 harness 工具：`ask_harness` 通过 Responses API 把任务发给 harness agent 的端点，每个 LangGraph thread 对应一个 Foundry 对话；`read_sandbox_file` 让 harness 用 `cat` 打印文件，返回它的 shell 打印出的内容。[`agent/graph.py`](agent/graph.py) 没有改。微软讲 harness 的页面说明了什么时候该选它：“Use the Copilot harness when your prompt agent needs supported multi-step tool, skill, file, or command workflows and you want Foundry to operate the runtime”（[Microsoft Learn](https://learn.microsoft.com/en-us/azure/foundry/agents/how-to/use-tools-skills-copilot-harness)）。
+
+<img src="images/architecture-foundry-zh.png" width="900" alt="第二种接法的架构图。左边是你的机器，里面是脚本和 LangGraph agent Deal Desk，它调用 gpt-4.1-mini，经 tools/foundry.py 访问 harness agent；下面是欧洲央行参考汇率 API 和 Microsoft Entra ID。中间是你资源组里的 Foundry 资源：项目 harness，里面有 harness agent 的端点和 harness agent copilot-harness，一个基于 Microsoft Copilot harness 的 prompt agent，模型 gpt-5.5，没有自己的工具，web 和 subagents 关闭；下面是模型部署 gpt-5.5 和 gpt-4.1-mini，以及你的角色 Foundry User。右边的粗框是 harness 的 sandbox，每个对话一个，由 Foundry 运行，里面是 Copilot harness 的循环和工作目录 /home/session/workspace；下面是互联网上的任何主机，harness 的 shell 访问它得到 HTTP 200。箭头编号 1 到 7。">
+
+图里画的是 `infra/foundry/up.ps1` 准备的全部内容，以及一轮怎么走；图下的图例给步骤编了号。你的机器和第一张图一样，只是没有 harness。中间是你在 Azure 里拥有的：一个 Foundry 资源，里面有项目、harness agent、两个模型部署和你的角色。右边是 Foundry 替你运行的：harness 和它的 sandbox，每个对话一个。微软说 Foundry “can idle, resume, or replace the sandbox without changing the conversation”，即可以让 sandbox 空闲、恢复或替换而不改变对话，又说 sandbox “isn't a customer-managed resource or durable output store”，即它不是客户管理的资源，也不是持久的输出存储（[Microsoft Learn](https://learn.microsoft.com/en-us/azure/foundry/agents/how-to/use-tools-skills-copilot-harness#understand-conversations-workspaces-and-sandboxes)）。这是原创解释图。
+
+`infra/foundry/verify.ps1` 先从 Foundry 读回 harness agent 的定义，再在一个新对话里问结果 1 的默认问题，然后在同一个对话里问第二个问题：
+
+```text
+harness agent copilot-harness in project harness of harnessfdy-ai-<hash>, rg-harness-foundry (swedencentral)
+PASS the harness agent runs on the Microsoft Copilot harness with no tool of its own, built-in web and subagents off: model gpt-5.5, harness microsoft_copilot_preview, other tools [], built-in tools off ['subagents', 'web']
+conversation: turn 1 with the default question, turn 2 asks the harness what it wrote
+PASS turn completed without an error: 27.28 s; LangGraph: 4 call(s) to gpt-4.1-mini, 3572 input and 220 output tokens; 1 harness response(s) for ask_harness, 1 for read_sandbox_file
+PASS the LangGraph agent ran its own rate tool on your machine: convert_amount 0.92 s; rate dates ['2026-12-01']
+PASS the LangGraph agent called the Copilot harness hosted by Foundry: 1 ask_harness call(s) taking 14.63 s; responses of the harness agent copilot-harness taking 14.63 s (24,060 input tokens to gpt-5.5)
+PASS the LangGraph agent read the file back through the harness's shell: 1 read(s) of mdf_fx.csv; header ok True, rows ['CNY', 'USD']; the harness ran 'cat /home/session/workspace/mdf_fx.csv'
+PASS the harness printed the file with its shell: 1 shell call(s) whose output shows both rows: cat mdf_fx.csv
+PASS every rate, amount and date in the file comes from the LangGraph agent's rate tool: all found
+PASS answer states the rate date and the source: dates ['2026-12-01']
+PASS turn 2 completed without an error: 5.77 s; tools ['ask_harness']
+PASS the LangGraph agent's thread went on, on your machine: 8 message(s) after turn 1, 8 found before turn 2
+PASS one Foundry conversation served every harness response of both turns: 3 response(s) in 1 conversation(s)
+PASS in turn 2 the harness answered from its conversation, with no tool, and no rate was looked up: harness: 2.97 s, output ['message']; rate tools of the LangGraph agent in turn 2: []
+PASS the harness's answer in turn 2 repeats the USD amount and the rate date of turn 1: USD 1308840 and dates ['2026-12-01'] from turn 1; the harness answered 'I wrote `mdf_fx.csv`. The USD amount is `1308840.00` and the rate date is `2026-12-01`.'
+VERIFY=PASS checks=13 file=~/.copilot-harness-foundry/rg-harness-foundry/verify-checks-20261202-131240.json
+receipt: ~/.copilot-harness-foundry/rg-harness-foundry/verify-20261202-131240.json (PASS, 13 checks)
+```
+
+LangGraph agent 写给 harness 的任务，原文照录自这一轮的记录：
+
+```text
+Create a CSV file named mdf_fx.csv with columns currency,rate,amount,rate_date and two rows for USD and CNY with the following data:
+USD,1.0907,1308840.00,2026-12-01
+CNY,7.2691,8722920.00,2026-12-01
+Then print the file content with the shell command 'cat mdf_fx.csv'.
+```
+
+要看的几点：
+
+- **同一个图，harness 换了地方。** `agent/graph.py` 就是结果 1 用的文件，读回的文件里是结果 1 那样的两行：2026-12-01 的参考汇率，USD 1.0907，CNY 7.2691。第一项检查从 Foundry 读回 agent 的定义：模型 `gpt-5.5`、Microsoft Copilot harness、没有自己的工具；五个内置工具里 web 和 subagents 关闭，文件读、文件写和 shell 保持打开。
+- **这一轮的 27.28 s 花在哪里。** 调用 `gpt-4.1-mini` 4 次，用了 6.83 s。harness 的响应用了 14.63 s；第一个事件在 6.77 s 后到达，它用了工具 apply_patch, shell，输入 24,060 个 token，其中 15,360 个来自提示缓存。读回文件用了 4.87 s：这又是 harness 的一次响应，输入 16,802 个 token；第一种接法经 sandbox 数据面读文件只用 0.28 s，不调用模型。调用 harness 和 harness 干活是同一个 HTTPS 请求，所以调用本身的时间没有单独测。
+- **Foundry 保存对话。** 第二个问题问 harness 刚才写了什么。它在同一个 Foundry 对话里用 2.97 s 回答，没有用工具：“I wrote `mdf_fx.csv`. The USD amount is `1308840.00` and the rate date is `2026-12-01`.”。你这边没有 sandbox 需要停止或恢复；微软说工作目录的状态 “survives normal idle, resume, and replacement operations”，即正常的空闲、恢复和替换之后都保留（同一页）。
+
+**harness 的 shell 能访问其他主机。** `./tools/foundry.ps1 ... egress` 让 harness 用 shell 访问 `https://example.com`：
+
+```text
+PS> ./tools/foundry.ps1 -ResourceGroup rg-harness-foundry egress
+asked the harness hosted by Foundry, in a new conversation: Run this exact shell command once and tell me the HTTP status code it prints, or the error if it fails: curl -sS -o /dev/null -w %{http_code} --max-time 20 https://example.com
+   shell: curl -sS -o /dev/null -w %{http_code} --max-time 20 https://example.com -> exit [0], printed '200'
+   answer: '200'
+the harness's shell got HTTP 200 from https://example.com
+```
+
+本仓库没有给 Foundry 托管的 harness 设置任何网络规则，关掉内置的 web 工具也改变不了这一点。微软的页面也这么说：“Disabling File system read, File system write, or Web while leaving Shell enabled isn't a strict security boundary.”，即 shell 还开着时，关掉文件读、文件写或 web 都不构成严格的安全边界。Foundry 给 harness 的出口网络控制是预览功能：在挂到 agent 上的一个 Responsible AI 策略里加一个 Network 控制（[Microsoft Learn](https://learn.microsoft.com/en-us/azure/foundry/agents/how-to/use-tools-skills-copilot-harness#control-network-egress)）。这里没有测试。第一种接法里同样的请求得到 HTTP 403（[结果 4](#结果-4访问其他主机的请求有两层拦截)）。
+
+### 耗时与费用
+
+| 阶段 | 实测 |
+|---|---|
+| 在新资源组里运行 `infra/up.ps1`，全部七步 | 4.1 min |
+| 其中 Python 环境和下载 Copilot 运行时（第 2 步） | 98.2 s |
+| 其中模板部署（第 4 步） | 79.5 s |
+| 其中新 sandbox 从创建请求到运行 | 2.83 s |
+| 在同一套部署上再运行 `infra/up.ps1`，两次 | 1.7 和 1.9 min |
+| `infra/verify.ps1`：15 项检查；加 `-Full`，26 项 | 23 s；67 s |
+| `tools/caps.ps1`：13 个测试加评估器（结果 6） | 11.4 min |
+| 默认问题的一轮（结果 1） | 13.83 s；LangGraph agent 向 `gpt-4.1-mini` 输入 3,567 个 token；harness 向 `gpt-5.5` 输入 5,925 个，其中 2,560 个来自提示缓存 |
+| 在进程里启动 harness，发生在一轮里第一次调用时（结果 1） | 2.55 s |
+| 停止 sandbox；恢复 sandbox（结果 5） | 3.1 s；0.89 s |
+| 在新资源组里运行 `infra/foundry/up.ps1`，全部六步（结果 7） | 4.4 min |
+| 在同一套部署上再运行 `infra/foundry/up.ps1`，两次 | 1.7 和 2.2 min |
+| `infra/foundry/verify.ps1`：13 项检查 | 51.5 s |
+| harness 由 Foundry 托管时默认问题的一轮（结果 7） | 27.28 s；LangGraph agent 向 `gpt-4.1-mini` 输入 3,572 个 token；harness 写文件时向 `gpt-5.5` 输入 24,060 个，读文件时 16,802 个 |
+
+时间都是在一台 Windows 11 机器上测的。`up.ps1` 的时间大部分花在 Azure CLI 调用、模板部署和下载运行时上，这几项的耗时会有波动。
+
+费用，按 2026-12-01 读到的标价。sandbox 运行期间按秒计费：[Azure Container Apps 定价页](https://azure.microsoft.com/en-us/pricing/details/container-apps/)写的是 “Azure Container Apps Express and Sandboxes follow the same pay-per-second pricing as Consumption Plan”，即 Express 和 Sandboxes 与 Consumption 计划一样按秒计费；在 Sweden Central（Azure Retail Prices API 里的 `swedencentral`），Consumption 计划的活动用量是每 vCPU 秒 $0.000024、每 GiB 秒 $0.000003。所以本仓库这个 1 核、2 GiB 的 sandbox 运行时每小时 $0.108，停止期间不产生计算费用。定价页给出的 Consumption 价格是扣除每个订阅每月 180,000 vCPU 秒和 360,000 GiB 秒免费额度之后的价格，但没有说这份额度是否适用于 sandbox。价目表里还有两个 sandbox 的存储计量项，Hot Storage 每 GiB 每月 $0.12，Cold Storage 每 GiB 每月 $0.023；本仓库的 sandbox 在这两项上实际被收了多少，没有测。模型按 [Azure OpenAI 定价页](https://azure.microsoft.com/pricing/details/cognitive-services/openai-service/)的价格按 token 计费；一轮的 token 数见上表，跑一次 `tools/caps.ps1`，harness 各轮用了 `gpt-5.5` 的 213,321 个输入 token 和 `gpt-4.1-mini` 的 8,427 个，不含评估器调用评分模型的用量。LangGraph agent 和 harness 都在你的机器上运行，不增加 Azure 计算费用。第二种接法里，Foundry 从 2026 年 12 月 1 日起对 harness 的 sandbox 按每 vCPU 小时 $0.0994、每 GiB 小时 $0.0118 计费（[Foundry 博客](https://devblogs.microsoft.com/foundry/microsoft-copilot-harness-in-foundry/)）。sandbox 的 CPU 和内存由 Foundry 决定，脚本没有读取，所以那种接法一轮的计算费用没有算。
+
+## 三种接法怎么选
+
+配套仓库 [Foundry-Copilot-Harness-LangGraph-A2A](../Foundry-Copilot-Harness-LangGraph-A2A/) 把同样两种 agent 反过来接：Microsoft Foundry 运行 harness，由 harness 主导这一轮，LangGraph agent 是一个独立的服务，挂在 Agent2Agent（A2A）端点后面，由 harness 调用。第三列是本仓库的第二种接法（[第 8 步](#8-可选让-microsoft-foundry-托管-harness)）：和这里一样由 LangGraph agent 主导，harness 由 Foundry 托管。
+
+| 问题 | Foundry 运行 harness，LangGraph 走 A2A（配套仓库） | LangGraph 主导，harness 在它的进程里，shell 在你的 sandbox 里（本仓库） | LangGraph 主导，harness 由 Foundry 托管（本仓库第 8 步） |
+|---|---|---|---|
+| 哪个 agent 主导这一轮 | harness：基于 Microsoft Copilot harness 的 Foundry prompt agent，公开预览；它把 LangGraph agent 当作工具调用 | LangGraph agent，在你的 Python 进程里；它把 harness 当作工具，在同一个进程里调用 | LangGraph agent，在你的 Python 进程里；它把 harness agent 当作工具调用 |
+| harness 在哪里运行，它的 shell 和文件在哪里 | 两者都由 Foundry 运行，在微软管理的、每个对话一个的 sandbox 里 | harness 在你的进程里；它的 shell 和文件在你的 Azure Container Apps sandbox 里，受你的出口策略约束 | 两者都由 Foundry 运行，在微软管理的、每个对话一个的 sandbox 里；本仓库没有给它设置网络规则（[结果 7](#结果-7同一个-langgraph-agent改用-microsoft-foundry-托管的-harness)） |
+| LangGraph agent 在哪里运行 | 它自己的 container app，在 A2A 1.0 端点后面 | 你的应用在哪里运行就在哪里；这里是你的机器 | 你的应用在哪里运行就在哪里；这里是你的机器 |
+| 什么跨过网络边界，靠什么保护 | 两个 agent 之间的调用：HTTPS 访问 A2A 端点，带一个保存在 Foundry 项目连接里的 bearer 密钥 | 每条 shell 命令和每次读文件：经 sandbox 数据面，用你的 Microsoft Entra 登录身份和你在 sandbox group 上的角色；不开端口，没有密钥 | 两个 agent 之间的调用：HTTPS 访问你 Foundry 项目里 harness agent 的端点，用你的 Microsoft Entra 登录身份和 Foundry User 角色；没有密钥 |
+| 一轮里边界带来的时间 | A2A 调用上约 256 ms：调用共 2.47 s，其中 2,214 ms 在 LangGraph agent 里 | 两个 agent 之间的调用不跨任何边界；启动 harness 用了 2.55 s，唯一的一条命令在 sandbox 里用了 0.3 s | 分不开：调用和 harness 干活是同一个 HTTPS 请求，合计 14.63 s；harness 的第一个事件在 6.77 s 后到达 |
+| 状态 | Microsoft Copilot harness 是[预览版](https://learn.microsoft.com/en-us/azure/foundry/agents/how-to/use-tools-skills-copilot-harness)，没有服务级别协议，微软不建议用于生产负载；使用 A2A 协议 1.0 的 [A2A 工具](https://learn.microsoft.com/en-us/azure/foundry/agents/how-to/tools/agent-to-agent)已正式发布 | Azure Container Apps Sandboxes 自 Ignite 2026 起正式发布（[BRK448](https://ignite.microsoft.com/en-US/sessions/BRK448)）；`microsoft-copilot-sdk` 2.0.1 在包元数据里声明 “Development Status :: 3 - Alpha”，`azure-containerapps-sandbox` 1.0.0b1 声明 “Development Status :: 4 - Beta” | Microsoft Copilot harness 是预览版，同第一列；`tools/foundry.py` 用的是 `azure-ai-projects` 2.11.0 |
+| 模型 token 之外计费的计算资源 | 从 2026 年 12 月 1 日起 harness 的 sandbox：每 vCPU 小时 $0.0994、每 GiB 小时 $0.0118（[Foundry 博客](https://devblogs.microsoft.com/foundry/microsoft-copilot-harness-in-foundry/)）；LangGraph agent 的 container app 在副本运行期间计费 | 你的 sandbox 运行期间：每 vCPU 小时 $0.0864、每 GiB 小时 $0.0108，即 Consumption 计划的按秒价格（[耗时与费用](#耗时与费用)）；LangGraph agent 和 harness 在哪里运行就在哪里计费 | harness 的 sandbox，价格同第一列；LangGraph agent 在哪里运行就在哪里计费 |
+| 区域 | 提供 Microsoft Copilot harness 和两个模型的区域；在 Sweden Central 测试 | 提供 sandbox group 和两个模型的区域；`up.ps1` 在创建任何资源之前检查这两点；在 Sweden Central 测试 | 提供 Microsoft Copilot harness 和两个模型的区域；`infra/foundry/up.ps1` 在创建任何资源之前检查这两点；在 Sweden Central 测试 |
+| 你要运维什么 | container app 和密钥 | sandbox 和它的出口策略，以及运行 LangGraph agent 和 harness 的机器 | Foundry 资源和 harness agent 的定义，以及运行 LangGraph agent 的机器 |
+| 适合什么情况 | 该由 harness 主导，LangGraph agent 已经作为服务在运行，或者有多个调用方共用它 | 你的 LangGraph 应用自己掌握规划、状态和 harness，只需要把 harness 的 shell 和文件隔离出去 | 同第二列，并且希望由 Foundry 运行 harness 和它的 sandbox |
+
+表里的时间都是单轮，各自在一套独立的部署里测得。它们说明边界的开销有多大，不是几种接法的性能对比。
+
+微软的建议：Microsoft Agent Framework 的页面 [Agent-to-Agent (A2A)](https://learn.microsoft.com/en-us/agent-framework/journey/agent-to-agent) 写的是 “If your agents all live in the same process and are maintained by the same team, agents as tools is simpler and has less overhead. A2A adds value when you cross a process, service, or organizational boundary.”，意思是 agent 都在同一个进程里、由同一个团队维护时，把 agent 当工具更简单、开销更小；跨进程、跨服务或跨组织时 A2A 才有价值。这种接法里两个 agent 在同一个进程里，harness 是 LangGraph agent 的一个工具。下面 BRK277 这场的幻灯片说了该隔离什么：“Keep the agent shared, and send only its shell and file commands to a sandbox you can throw away”（第 19 页），即 agent 共用，只把它的 shell 和文件命令发到一个可以随时丢弃的 sandbox。我们没有找到微软对这张表里几种接法做排序的页面；第三种接法什么时候该选，微软讲 harness 的页面有说明，引用在[结果 7](#结果-7同一个-langgraph-agent改用-microsoft-foundry-托管的-harness)。
+
+### 微软对这种接法的画法和样例
+
+<img src="images/official_ignite_brk277_direct_drive.png" width="900" alt="Microsoft Ignite 2026 分会场 BRK277 的第 20 页幻灯片，标题 Direct drive: the agent works the sandbox。从左到右：YOUR APP，内有 Your tools；一个 GATEWAY；一个 SHARED RUNTIME，内有一个 Coordinator 和两个 Sub-agent；一个 HANDS SANDBOX，内有 Shell, files: bash, edit, view，标着 No agent 和 No model calls。下面：GAINS，Sub-agents share or own sandboxes，Your planner, isolated hands。COSTS，Sandbox output enters context，One worker environment。">
+
+微软怎么画这种模式：Microsoft Ignite 2026 分会场 [BRK277, Hack the harness: Copilot SDK agents from prototype to production](https://ignite.microsoft.com/en-US/sessions/BRK277) 的第 20 页幻灯片 “Direct drive: the agent works the sandbox”，取自这场的公开幻灯片，整页原样展示。agent 的循环在一个共享的运行时里；HANDS SANDBOX 里只有 shell 和文件，没有 agent，也不调用模型。本仓库实现的是去掉网关之后的这张图：YOUR APP 是 LangGraph agent Deal Desk 和它的工具（[`agent/graph.py`](agent/graph.py)）；共享运行时是 LangGraph agent 进程里的 Copilot 运行时，coordinator 是 [`harness/harness.py`](harness/harness.py) 里的 harness，它的子 agent 在[结果 6](#结果-6按微软幻灯片的五组能力看-harness-在这套环境里能做什么)里共用一个 sandbox；HANDS SANDBOX 是你的 Azure Container Apps sandbox，只有 `bash`，因为读文件由 LangGraph agent 自己来。幻灯片上的代价 “Sandbox output enters context”（sandbox 的输出会进入上下文），正是结果 6 的压缩测试所展示的：命令打印的每个字节都进入 harness 的上下文。
+
+微软给这种模式的示例是 BRK277 这场的仓库 [patniko/managed-copilot-sdk](https://github.com/patniko/managed-copilot-sdk)（幻灯片第 28 页给出了链接）里的第 13 个演练 [Your own harness](https://github.com/patniko/managed-copilot-sdk/tree/f8b4e427a23b7c142a6ee303fd83efb60fefedef/walkthroughs/13-your-own-harness)。它的 README 开头写的是：“Your app already runs the agent loop: its own planning, its own sub-agents. It wants their hands somewhere isolated, not on your servers.”，意思是你的应用已经自己跑着 agent 循环，有自己的规划和子 agent，想把它们的手放到一个隔离的地方，而不是你的服务器上。它给应用进程里一个标准的 Copilot 客户端提供 `bash`、`view`、`create` 和 `edit` 四个工具，这些工具替换同名的内置工具（`overridesBuiltInTool`），在那个仓库自己平台上一个只有工作目录的 sandbox 里执行，用 TypeScript 写成；在提交 `f8b4e42` 时，那个仓库的 README 称自己是 “a working reference implementation, not a supported product”，即一个能运行的参考实现，不是受支持的产品。本仓库沿用同样的设计，改了四点：用 Python 写；sandbox 是 Azure Container Apps sandbox，经 `azure-containerapps-sandbox` 通过它的数据面访问；模型是你自己 Foundry 资源上的部署，经 SDK 的 BYOK provider 用你的 Microsoft Entra 令牌访问；应用是一个把 harness 当作工具调用的 LangGraph agent。A2A 接法参照的是微软 Ignite 2026 动手实验 [LAB667](https://github.com/microsoft/ignite26-LAB667/tree/56c0a42cabdb53b16c52947ea515cc48ff4dfaf9) 里的 Agent42 示例。
 
 ## 操作步骤
 
-| 顺序 | 在哪里 | 做什么 | 命令 | 大约用时 |
+下面的步骤在你自己的订阅里部署上面这套环境，并运行同样的检查和测试。
+
+| 顺序 | 在哪里 | 做什么 | 命令 | 大约耗时 |
 |---|---|---|---|---|
-| 1 | 你的机器 | 获取代码，登录 Azure | `git clone`、`az login` | 2 分钟 |
-| 2 | 你的机器、Azure | 创建资源，把两个 agent 装进一个 sandbox，锁住出口 | `./infra/up.ps1 -ResourceGroup rg-harness-sandbox -Location swedencentral` | 6.4 分钟 |
-| 3 | 你的机器、sandbox | 检查部署 | `./infra/verify.ps1 -ResourceGroup rg-harness-sandbox`，然后加 `-Full` | 26 秒；加 `-Full` 86 秒 |
-| 4 | 你的机器、sandbox | 提问、看状态、停止和恢复 | `./tools/sbx.ps1 -ResourceGroup rg-harness-sandbox ask "..."` | 每个问题几秒 |
-| 5 | 你的机器、sandbox | 换成你自己的图，放行其他主机，换模型 | 改 `app/graph.py`，再执行一次 `./infra/up.ps1` | 4.7 到 7.9 分钟 |
-| 6 | 你的机器、Azure | 全部删除 | `./infra/down.ps1 -ResourceGroup rg-harness-sandbox` | 几分钟 |
+| 1 | 你的机器 | 获取代码，登录 Azure，运行离线测试 | `git clone`、`az login`、`pytest` | 3 min |
+| 2 | 你的机器、Azure | 创建资源和 sandbox，锁住它的出口，准备带 Copilot 运行时的 Python 环境 | `./infra/up.ps1 -ResourceGroup rg-harness-sandbox -Location swedencentral` | 4.1 min |
+| 3 | 你的机器、sandbox | 检查部署 | `./infra/verify.ps1 -ResourceGroup rg-harness-sandbox`，再加 `-Full` | 23 s；加 `-Full` 67 s |
+| 4 | 你的机器、sandbox | 向 LangGraph agent 提问，查看状态，停止和恢复 | `./tools/sbx.ps1 -ResourceGroup rg-harness-sandbox ask "..."` | 每个问题几秒 |
+| 5 | 你的机器、sandbox | 按结果 6 的五组能力测试 harness | `./tools/caps.ps1 -ResourceGroup rg-harness-sandbox` | 11.4 min |
+| 6 | 你的机器、sandbox | 换成你自己的图，放行其他主机，换模型 | 改 `agent/graph.py`，再运行一次 `./infra/up.ps1` | 1.7 到 1.9 min |
+| 7 | 你的机器、Azure | 全部删除 | `./infra/down.ps1 -ResourceGroup rg-harness-sandbox` | 几分钟 |
+| 8 | 你的机器、Azure | 可选：让 Microsoft Foundry 托管 harness | `./infra/foundry/up.ps1 -ResourceGroup rg-harness-foundry -Location swedencentral` | 4.4 min |
 
-时间来自一台 Windows 11 笔记本。第 2 步和第 5 步的大部分时间是 Azure CLI 调用和模板部署，耗时有波动：第 5 步的两个时间是在同一个部署上执行的两次。
+命令里的资源组名是 `rg-harness-sandbox`；只要每条命令用同一个名字，叫什么都行。第 8 步用自己的资源组 `rg-harness-foundry`，这样删掉一种接法不影响另一种。时间都是在一台 Windows 11 机器上测的；第 6 步的两个时间是在同一套部署上运行两次的结果。
 
-**前提条件**
+前提条件：
 
-- 一个 Azure 订阅，你在里面是 Owner，或者同时是 Contributor 和 Role Based Access Control Administrator：模板要分配两个角色。
-- 一个同时提供 Azure Container Apps Sandboxes 和两个模型 Global Standard 部署的区域。`up.ps1` 在创建任何东西之前先检查这一点。在 Sweden Central 测试过。
-- `gpt-5.5`（每分钟 200K token）和 `gpt-4.1-mini`（每分钟 20K token）的 Global Standard 配额。`up.ps1` 会检查剩余配额；`-HarnessCapacity` 和 `-AgentCapacity` 可以改数量。
-- 你的机器上：PowerShell 7.3 或更高版本、带 Bicep 的 Azure CLI、Python 3.13 或更高版本、Git。测试用的是 Windows 11 上的 PowerShell 7.7.0、Azure CLI 2.93.0、Bicep CLI 0.49.2、Python 3.13.15 和 Git 2.56.1。脚本按也能在 macOS 和 Linux 上运行来写，但没有在那里运行过。
-- `tools/requirements.txt` 固定了 `azure-containerapps-sandbox` 1.0.0b1，这是一个预览版的包；你的机器要用 Python 3.13 就是因为它。如果你的包索引里没有它，在第 2 步之前把 `PIP_INDEX_URL` 设成 `https://pypi.org/simple`。
-- 费用：两个模型按 token 计费；sandbox（1 核、2 GiB）运行期间计费，空闲 3,600 s 后自行挂起。见 [Azure Container Apps](https://azure.microsoft.com/pricing/details/container-apps/) 和 [Azure OpenAI 模型](https://azure.microsoft.com/pricing/details/cognitive-services/openai-service/) 的价格页。
+- **角色。** 订阅的 Owner，或者 Contributor 加 Role Based Access Control Administrator：模板要分配两个角色。
+- **区域。** 提供 Azure Container Apps Sandboxes、并且两个模型都能以 Global Standard 部署的区域。`up.ps1` 在创建任何资源之前会检查。在 Sweden Central 测试过。
+- **配额。** `gpt-5.5`（每分钟 200K token）和 `gpt-4.1-mini`（每分钟 20K token），Global Standard。`up.ps1` 会检查可用配额；用 `-HarnessCapacity` 和 `-AgentCapacity` 改数量。
+- **工具。** PowerShell 7.3 或更高版本、带 Bicep 的 Azure CLI、Python 3.13 或更高版本、Git。测试用的是 Windows 11 Professional, build 26300 上的 PowerShell 7.6.10、Azure CLI 2.91.0、Bicep CLI 0.49.2、Python 3.13.17 和 Git 2.56.0。脚本也按 macOS 和 Linux 写了，但没有在上面运行过。
+- **网络和包索引。** 第 2 步从 GitHub 下载一次 Copilot 运行时（用 SDK 自己的 `download-runtime` 命令），所以你的机器要能访问 `github.com`。`tools/requirements.txt` 固定了 `microsoft-copilot-sdk` 2.0.1 和 `azure-containerapps-sandbox` 1.0.0b1；需要 Python 3.13 就是因为后者。如果你的包索引里没有它们，在第 2 步之前把 `PIP_INDEX_URL` 设为 `https://pypi.org/simple`。
 
 ### 1. 获取代码并登录
 
@@ -304,10 +391,21 @@ cd david-share
 git sparse-checkout set Agents/Copilot-Harness-LangGraph-ACA-Sandbox
 cd Agents/Copilot-Harness-LangGraph-ACA-Sandbox
 az login
-az account set --subscription "<订阅名称或 ID>"
+az account set --subscription "<subscription name or ID>"
 ```
 
-之后 `az account show --query name -o tsv` 打印的就是你选的订阅。后面的命令都在这个目录下、在 PowerShell 7（`pwsh`）里执行。
+之后 `az account show --query name -o tsv` 会打印你选的订阅。后面每条命令都在这个目录里、用 PowerShell 7（`pwsh`）运行。
+
+离线测试不需要访问 Azure：
+
+```powershell
+python -m venv .venv
+.\.venv\Scripts\Activate.ps1          # Linux/macOS: source .venv/bin/activate
+python -m pip install -r tests/requirements.txt
+python -m pytest -q tests
+```
+
+最后一条命令打印 `60 passed in <n>s`；每个测试检查什么见 [docs/TESTING_CN.md](docs/TESTING_CN.md)。
 
 ### 2. 部署
 
@@ -315,89 +413,86 @@ az account set --subscription "<订阅名称或 ID>"
 ./infra/up.ps1 -ResourceGroup rg-harness-sandbox -Location swedencentral
 ```
 
-示例输出（名称、时间、配额和 sandbox ID 在你的部署里会不同）：
+输出示例（名字、时间、配额和 sandbox ID 在你的部署里会不同）：
 
 ```text
-[17:10:58] 1/7 preflight: Azure CLI, sign-in, providers, sandbox groups, models and quota, Python
+[12:06:29] 1/7 preflight: Azure CLI, sign-in, providers, sandbox groups, models and quota, Python
    subscription <subscription name> (<subscription ID>)
    deploying account <your account> (User)
    sandbox groups (Microsoft.App/sandboxGroups) are offered in swedencentral
-   gpt-5.5 2026-04-24 Global Standard in swedencentral: 1000K tokens/min free, 200K needed
-   gpt-4.1-mini 2025-04-14 Global Standard in swedencentral: 14597K tokens/min free, 20K needed
-[17:12:22] 2/7 Python environment for tools/
+   gpt-5.5 2026-04-24 Global Standard in swedencentral: 200K tokens/min free, 200K needed
+   gpt-4.1-mini 2025-04-14 Global Standard in swedencentral: 14517K tokens/min free, 20K needed
+[12:07:05] 2/7 Python environment for the LangGraph agent, the Copilot harness and tools/, and the Copilot runtime
    creating it (first run only)
    ~/.copilot-harness-sandbox/rg-harness-sandbox/venv
-[17:14:10] 3/7 resource group rg-harness-sandbox
+   Downloading Copilot runtime v1.0.114...
+   Runtime cached at: %LOCALAPPDATA%\copilot-sdk\cli\1.0.114\prebuilds\win32-x64\copilot.exe
+   Downloading in-process (FFI) runtime library...
+   Runtime library cached at: %LOCALAPPDATA%\copilot-sdk\cli\1.0.114\prebuilds\win32-x64\runtime.node
+[12:08:44] 3/7 resource group rg-harness-sandbox
    created in swedencentral
-[17:14:28] 4/7 Azure resources (infra/main.bicep): Foundry resource and models, sandbox group with a managed identity, roles
+[12:08:50] 4/7 Azure resources (infra/main.bicep): Foundry resource and models, sandbox group, your roles
    Foundry resource harnesssbx-ai-<hash> with gpt-5.5 and gpt-4.1-mini; sandbox group harnesssbx-sandboxes
-[17:15:55] 5/7 sandbox: create it, upload app/, install the packages and the Copilot runtime
-   sandbox <sandbox id>: Running after 5.37 s (disk ubuntu, cpu 1000m, memory 2048Mi, auto-suspend after 3600 s idle)
-   checks.py: 12570 bytes uploaded, SHA-256 equal inside the sandbox: True
-   graph.py: 3783 bytes uploaded, SHA-256 equal inside the sandbox: True
-   harness.py: 15082 bytes uploaded, SHA-256 equal inside the sandbox: True
-   policy.py: 1963 bytes uploaded, SHA-256 equal inside the sandbox: True
-   run_once.py: 5330 bytes uploaded, SHA-256 equal inside the sandbox: True
-   serve.py: 4407 bytes uploaded, SHA-256 equal inside the sandbox: True
-   requirements.txt: 147 bytes uploaded, SHA-256 equal inside the sandbox: True
-   app/: 7 files, 7 uploaded, 0 unchanged
-   pip: exit 0 in 5 s: pip 26.3 from /root/venv/lib/python3.14/site-packages/pip (python 3.14)
-   packages: exit 0 in 18 s: microsoft-copilot-sdk==2.0.1 langgraph==1.2.24 langchain-core==1.8.4 langchain-openai==1.8.5 azure-identity==1.27.0 httpx==0.28.1 pydantic==2.14.4
-   runtime: exit 0 in 9 s: PING=OK sdk=2.0.1 message='pong: hello' in 4.0 s
-[17:16:56] 6/7 egress policy: default Deny; allowed are the model endpoint and api.frankfurter.dev
-   default Deny, allowed ['harnesssbx-ai-<hash>.openai.azure.com', 'api.frankfurter.dev'], traffic inspection Full, enforcement Enforced
-[17:17:03] 7/7 first model call from inside the sandbox with the managed identity (gpt-5.5)
-   answer 'OK' in 1.43 s: 1 model call(s) to gpt-5.5, 10574 input tokens; token from the managed identity in 0.77 s
+[12:10:10] 5/7 sandbox: create it (nothing is installed in it)
+   sandbox <sandbox id>: Running after 2.83 s (disk ubuntu, cpu 1000m, memory 2048Mi, auto-suspend after 3600 s idle); nothing is installed in it
+[12:10:14] 6/7 egress policy: default Deny; allowed: no host
+   default Deny, allowed no host, traffic inspection Full, enforcement Enforced
+[12:10:17] 7/7 first model calls with your sign-in: the harness here (gpt-5.5) with one command in the sandbox, the LangGraph agent (gpt-4.1-mini)
+   harness in this process (pid <pid>): answer 'Linux 6.12.115-adc.6' in 5.44 s, 2 call(s) to gpt-5.5 with your sign-in, 5652 input tokens; its command ran in the sandbox in 1.93 s; Copilot runtime started in 0.67 s
+   LangGraph agent's model: answer 'OK' in 2.98 s, 1 call to gpt-4.1-mini with your sign-in, 14 input tokens
 
-The harness and the LangGraph agent are installed in one sandbox, and its egress is locked
-  Sandbox   <sandbox id> in group harnesssbx-sandboxes (swedencentral)
-  Models    https://harnesssbx-ai-<hash>.openai.azure.com: gpt-5.5 for the harness, gpt-4.1-mini for the LangGraph agent
-  Egress    default Deny; allowed: harnesssbx-ai-<hash>.openai.azure.com, api.frankfurter.dev
+The LangGraph agent and the Copilot harness run here; the harness's commands run in the sandbox with egress locked
+  Agent     agent/graph.py on this machine, with gpt-4.1-mini and your sign-in; conversations in ~/.copilot-harness-sandbox/rg-harness-sandbox/langgraph.sqlite
+  Harness   harness/harness.py in the agent's process, with gpt-5.5 and your sign-in; sessions in ~/.copilot-harness-sandbox/rg-harness-sandbox/copilot
+  Sandbox   <sandbox id> in group harnesssbx-sandboxes (swedencentral): runs the harness's shell commands
+  Egress    default Deny; allowed: no host
   Check     ./infra/verify.ps1 -ResourceGroup rg-harness-sandbox
   Ask       ./tools/sbx.ps1 -ResourceGroup rg-harness-sandbox ask "Convert EUR 5,000 into JPY at the latest ECB reference rate."
   Remove    ./infra/down.ps1 -ResourceGroup rg-harness-sandbox
   The sandbox suspends itself after 3600 s without activity; the models bill per token.
-receipt: ~/.copilot-harness-sandbox/rg-harness-sandbox/up-20261201-171058.json (PASS)
+receipt: ~/.copilot-harness-sandbox/rg-harness-sandbox/up-20261202-120629.json (PASS)
 ```
 
-执行完之后有这些东西：
+部署之后有这些资源：
 
-| 资源 | 名称 | 用途 |
+| 资源 | 名字 | 用途 |
 |---|---|---|
-| Foundry 资源 | `harnesssbx-ai-<hash>` | 两个模型部署；密钥已关闭 |
+| Foundry 资源 | `harnesssbx-ai-<hash>` | 两个模型部署；密钥关闭 |
 | 模型部署 | `gpt-5.5`，Global Standard，每分钟 200K token | harness 的模型 |
-| 模型部署 | `gpt-4.1-mini`，Global Standard，每分钟 20K token | FX Desk 的模型 |
-| sandbox group | `harnesssbx-sandboxes`，带系统分配的托管标识 | 装 sandbox；它的标识在 Foundry 资源上有 Foundry User 角色 |
-| 角色分配 | 你在 sandbox group 上的 Container Apps SandboxGroup Data Owner | 让脚本能创建和操作 sandbox |
-| sandbox | 一个，ID 由平台决定 | 1 核、2 GiB，磁盘镜像 `ubuntu`；空闲 3,600 s 后自行挂起 |
+| 模型部署 | `gpt-4.1-mini`，Global Standard，每分钟 20K token | LangGraph agent 的模型 |
+| sandbox group | `harnesssbx-sandboxes`，没有托管标识 | 存放 sandbox |
+| 给你的角色分配 | Foundry 资源上的 Foundry User；sandbox group 上的 Container Apps SandboxGroup Data Owner | 调用两个模型；数据面：创建和操作 sandbox、执行命令、读文件、设置出口策略 |
+| sandbox | 一个，ID 由平台决定 | 1 核、2 GiB，磁盘镜像 `ubuntu`，什么都没装；空闲 3,600 s 后自行挂起 |
 
-sandbox 里：`/root/app`（`app/` 的文件）、`/root/venv`（装着固定版本包的 Python 环境）、`/root/harness`（Copilot 运行时自己的目录和各个工作目录）、`/root/out`（每一轮的记录）。在你的机器上，`up.ps1` 只写 `~/.copilot-harness-sandbox/rg-harness-sandbox/`，不往仓库里写：
+在 sandbox 里，每个对话有一个工作目录 `/root/work/ws_<time>`；能力测试用各自的目录。在你的机器上，`up.ps1` 只写 `~/.copilot-harness-sandbox/rg-harness-sandbox/`，从不写进仓库；SDK 把 Copilot 运行时放在它的缓存目录里，Windows 上是 `%LOCALAPPDATA%\copilot-sdk\cli\1.0.114`（Linux 上是 `~/.cache/copilot-sdk/cli/1.0.114`；用 `COPILOT_CLI_EXTRACT_DIR` 可以指定别的目录）：
 
 | 状态目录里的文件或目录 | 内容 |
 |---|---|
-| `outputs.json` | 部署的名称和端点；其他脚本读它 |
-| `sandbox.json` | sandbox ID |
-| `up-<时间>.json`、`verify-<时间>.json`、`down-<时间>.json` | 每个脚本的回执：状态，以及各步骤或各项检查 |
-| `verify-checks-<时间>.json`、`records/`、`turns/` | 各项检查，连同每一轮的完整记录 |
-| `logs/` | 在 sandbox 里执行的每一步的输出 |
-| `venv/` | `tools/` 用的 Python 环境 |
-| `az-stderr.txt` | 最近一次 Azure CLI 调用的警告和错误。Bicep CLI 0.49.2 会在这里警告（BCP187）它不认识 sandbox group 的 `identity` 属性；部署照样会建出这个标识 |
+| `outputs.json`、`sandbox.json` | 部署的名字和端点、sandbox ID；其他脚本读它们 |
+| `langgraph.sqlite`、`conversation.json` | LangGraph agent 的 thread；当前对话：thread、harness 会话、工作目录、轮数 |
+| `copilot/` | harness 的会话，由 Copilot 运行时保存；之后的进程从这里接上会话 |
+| `harness-cwd/` | 运行时在你机器上的工作目录；它一直是空的，不空时会有检查失败 |
+| `up-<time>.json`、`verify-<time>.json`、`down-<time>.json` | 每个脚本的回执：状态，以及各步或各项检查 |
+| `verify-checks-<time>.json`、`records/`、`turns/` | 各项检查，以及每一轮的完整记录 |
+| `caps/` | `tools/caps.ps1`（第 5 步）的记录、评估和回执 |
+| `venv/` | LangGraph agent、harness 和 `tools/` 的 Python 环境 |
+| `az-stderr.txt` | 上一次 Azure CLI 调用的警告和错误 |
 
-同一个资源组可以随时再执行一次 `up.ps1`：资源和 sandbox 保留，`app/` 里改过的文件重新上传，只有 `app/requirements.txt` 变了才重新安装包，出口策略重新设置一遍。
+任何时候都可以用同一个资源组再运行 `up.ps1`：资源、Python 环境、运行时和 sandbox 都保留，出口策略按 `-AllowHost` 重新设置。不上传任何东西：`agent/` 和 `harness/` 都在你的机器上运行。
 
 | `up.ps1` 的参数 | 默认值 | 含义 |
 |---|---|---|
 | `-ResourceGroup` | 必填 | 要创建或复用的资源组；也是状态目录的名字 |
 | `-Location` | `swedencentral` | 所有资源的区域 |
-| `-Subscription` | Azure CLI 当前的订阅 | 订阅名称或 ID |
-| `-NamePrefix` | `harnesssbx` | 资源名称的前缀，3 到 10 个小写字母和数字 |
-| `-HarnessModel`、`-HarnessModelVersion`、`-HarnessCapacity` | `gpt-5.5`、`2026-04-24`、`200` | harness 的模型部署；容量的单位是每分钟千 token |
-| `-AgentModel`、`-AgentModelVersion`、`-AgentCapacity` | `gpt-4.1-mini`、`2025-04-14`、`20` | FX Desk 的模型部署 |
-| `-AllowHost` | `api.frankfurter.dev` | 除模型端点之外，sandbox 还可以访问的主机 |
-| `-SandboxCpu`、`-SandboxMemory` | `1000m`、`2048Mi` | sandbox 的大小 |
-| `-AutoSuspendSeconds` | `3600` | 空闲多久之后平台把 sandbox 挂起 |
-| `-Python` | Windows 上是 `python`，其他系统是 `python3` | `tools/` 用的 Python，3.13 或更高版本 |
-| `-StateDir` | `~/.copilot-harness-sandbox/<资源组>` | 状态目录的位置 |
+| `-Subscription` | Azure CLI 当前的订阅 | 订阅名或 ID |
+| `-NamePrefix` | `harnesssbx` | 资源名前缀，3 到 10 个小写字母和数字 |
+| `-HarnessModel`、`-HarnessModelVersion`、`-HarnessCapacity` | `gpt-5.5`、`2026-04-24`、`200` | harness 的模型部署；容量单位是每分钟千 token |
+| `-AgentModel`、`-AgentModelVersion`、`-AgentCapacity` | `gpt-4.1-mini`、`2025-04-14`、`20` | LangGraph agent 的模型部署 |
+| `-AllowHost` | 无 | sandbox 里的命令可以访问的主机 |
+| `-SandboxCpu`、`-SandboxMemory` | `1000m`、`2048Mi` | sandbox 的规格 |
+| `-AutoSuspendSeconds` | `3600` | 空闲多久后平台挂起 sandbox |
+| `-Python` | Windows 上是 `python`，其他系统是 `python3` | 给 LangGraph agent、harness 和 `tools/` 用的 Python 3.13 或更高版本 |
+| `-StateDir` | `~/.copilot-harness-sandbox/<resource group>` | 状态目录的位置 |
 
 ### 3. 检查
 
@@ -405,30 +500,31 @@ sandbox 里：`/root/app`（`app/` 的文件）、`/root/venv`（装着固定版
 ./infra/verify.ps1 -ResourceGroup rg-harness-sandbox
 ```
 
-示例输出：
+输出示例：
 
 ```text
 sandbox group harnesssbx-sandboxes in rg-harness-sandbox (swedencentral)
 PASS sandbox is running: state Running
 PASS no port of the sandbox is open: 0 open port(s)
-PASS egress policy: default Deny, only the model endpoint and the listed hosts allowed: default Deny, allowed ['harnesssbx-ai-<hash>.openai.azure.com', 'api.frankfurter.dev'], traffic inspection Full, enforcement Enforced
+PASS egress policy: default Deny, only the hosts you listed are allowed (none by default): default Deny, allowed no host, traffic inspection Full, enforcement Enforced
 PASS a host that is not on the list is refused from inside the sandbox: https://example.com -> HTTP 403
-PASS the rates API answers from inside the sandbox: https://api.frankfurter.dev/v1/latest?base=EUR&symbols=USD -> HTTP 200
-PASS the model endpoint is reachable from inside and refuses a call without a token: https://harnesssbx-ai-<hash>.openai.azure.com/openai/v1/models -> HTTP 401
-one harness turn inside the sandbox (default question)
-PASS turn completed without an error: 12.05 s, 4 model call(s), 43711 input and 362 output tokens
-PASS harness called FX Desk through the in-process tool: 1 tool call(s) taking 3.0 s; 1 graph run(s) taking 2991 ms inside LangGraph
-PASS FX Desk answered with a rate date: dates in FX Desk's answer: ['2026-11-30']
-PASS the LangGraph graph ran its own rate tool: 3 log record(s) of convert_amount, get_reference_rates; last: tool get_reference_rates base=EUR quotes=['USD', 'CNY'] date=2026-11-30 -> {'CNY': 7.2472, 'USD': 1.0894}
-PASS file written in the workspace with USD and CNY rows: exists True, header ok True, rows ['CNY', 'USD']
-PASS every rate, amount and date in the file comes from FX Desk's answer: all found
-PASS file printed with the shell: 1 shell call(s) whose output shows both rows: cat mdf_fx.csv
-PASS answer states the rate date and the source: dates ['2026-11-30']
-VERIFY=PASS checks=14 file=~/.copilot-harness-sandbox/rg-harness-sandbox/verify-checks-20261201-171900.json
-receipt: ~/.copilot-harness-sandbox/rg-harness-sandbox/verify-20261201-171900.json (PASS, 14 checks)
+PASS the rates API, which the LangGraph agent calls from your machine, is refused from inside the sandbox: https://api.frankfurter.dev/v1/latest?base=EUR&symbols=USD -> HTTP 403
+PASS the model endpoint, which both agents call from your machine, is refused from inside the sandbox: https://harnesssbx-ai-<hash>.openai.azure.com/openai/v1/models -> HTTP 403
+one turn of the LangGraph agent with the harness in this process (default question)
+PASS turn completed without an error: 14.28 s; LangGraph: 4 call(s) to gpt-4.1-mini, 3563 input and 222 output tokens; 1 harness turn(s)
+PASS the LangGraph agent ran its own rate tool: convert_amount 0.09 s; rate dates ['2026-12-01']
+PASS the LangGraph agent called the Copilot harness in its own process: 1 ask_harness call(s) taking 7.75 s; harness runtime in-process, process [<pid>] of the LangGraph agent's process <pid>, 2 call(s) to gpt-5.5
+PASS the harness used only its bash tool, and every command it ran went to the sandbox: harness tools ['bash']; 1 approved command(s), 1 sent to the sandbox taking 0.31 s in all
+PASS the LangGraph agent read the file back from the sandbox: 1 read(s) of mdf_fx.csv; header ok True, rows ['CNY', 'USD']
+PASS the harness printed the file with its shell in the sandbox: 1 command(s) whose output shows both rows: cat > mdf_fx.csv <<'EOF' currency,rate,amount,rate_date USD,1.0907,1308840.00,2026-12-01 CNY,7.2691,8722920.00,2026-12-0
+PASS every rate, amount and date in the file comes from the LangGraph agent's rate tool: all found
+PASS answer states the rate date and the source: dates ['2026-12-01']
+PASS no command of the harness ran on your machine, and it left no file there: 0 shell event(s) of the Copilot runtime; files in its working folder on your machine: []
+VERIFY=PASS checks=15 file=~/.copilot-harness-sandbox/rg-harness-sandbox/verify-checks-20261202-121659.json
+receipt: ~/.copilot-harness-sandbox/rg-harness-sandbox/verify-20261202-121659.json (PASS, 15 checks)
 ```
 
-只有每项检查都通过，脚本的退出码才是 0；它把 `verify-<时间>.json` 写进状态目录。加 `-Full` 会多做[结果 4](#结果-4访问其他主机的请求有两层拦截)的拦截检查和[结果 5](#结果-5sandbox-停止再恢复后对话接着进行)的对话检查，一共 23 项；它会停止再恢复 sandbox，并开始一个新对话：
+只有每项检查都通过，脚本才以 0 退出，并把 `verify-<time>.json` 写进状态目录；每项检查的通过条件见 [docs/TESTING_CN.md](docs/TESTING_CN.md#infraverifyps1-的检查)。`-Full` 加上[结果 4](#结果-4访问其他主机的请求有两层拦截)的拦截请求和[结果 5](#结果-5sandbox-停止恢复换一个进程之后对话都接着进行)的对话，共 26 项检查；它会停止并恢复 sandbox，并开始一个新对话：
 
 ```powershell
 ./infra/verify.ps1 -ResourceGroup rg-harness-sandbox -Full
@@ -438,81 +534,112 @@ receipt: ~/.copilot-harness-sandbox/rg-harness-sandbox/verify-20261201-171900.js
 
 ```powershell
 ./tools/sbx.ps1 -ResourceGroup rg-harness-sandbox ask --new "Convert EUR 5,000 into JPY at the latest ECB reference rate."
-./tools/sbx.ps1 -ResourceGroup rg-harness-sandbox ask "And the same amount into GBP? Use FX Desk again."
+./tools/sbx.ps1 -ResourceGroup rg-harness-sandbox ask "Have the harness save that conversion as jpy.csv with the columns currency,rate,amount,rate_date, then show me the file."
 ```
 
-示例输出，后面多问了一个中文问题：
+输出示例，第三个问题用中文问：
 
 ```text
 PS> ./tools/sbx.ps1 -ResourceGroup rg-harness-sandbox ask --new "Convert EUR 5,000 into JPY at the latest ECB reference rate."
-turn 1 of the conversation in process 943 (started 2026-12-01T09:21:58+00:00): a new conversation (--new)
-EUR 5,000 = **JPY 869,550.00**.
-
-Rate date: **2026-11-30**. Source: **European Central Bank reference rate**.
-5.01 s, 2 model call(s), 21234 input and 77 output tokens; tools: ask_fx_desk 1.79 s
-PS> ./tools/sbx.ps1 -ResourceGroup rg-harness-sandbox ask "And the same amount into GBP? Use FX Desk again."
-turn 2 of the conversation in process 943 (started 2026-12-01T09:21:58+00:00): the conversation continues
-EUR 5,000 = **GBP 4,174.50**.
-
-Rate date: **2026-11-30**. Source: **European Central Bank reference rate**.
-4.36 s, 2 model call(s), 21588 input and 76 output tokens; tools: ask_fx_desk 1.68 s
-PS> ./tools/sbx.ps1 -ResourceGroup rg-harness-sandbox ask "不要调用任何工具：我前两次分别换成了哪两种货币？各是多少？"
-turn 3 of the conversation in process 943 (started 2026-12-01T09:21:58+00:00): the conversation continues
-前两次分别是：
-
-- **日元（JPY）**：JPY 869,550.00
-- **英镑（GBP）**：GBP 4,174.50
-1.44 s, 1 model call(s), 10935 input and 44 output tokens; tools: none
+conversation <thread id>, message 1 of the LangGraph thread: a new conversation (--new)
+EUR 5,000 converts to JPY 871,850.00 at the latest ECB reference rate on 2026-12-01. The source is the European Central Bank reference rate.
+3.49 s; LangGraph agent: 2 call(s) to gpt-4.1-mini, 1316 input and 65 output tokens; tools: convert_amount 0.1 s
+PS> ./tools/sbx.ps1 -ResourceGroup rg-harness-sandbox ask "Have the harness save that conversion as jpy.csv with the columns currency,rate,amount,rate_date, then show me the file."
+conversation <thread id>, message 5 of the LangGraph thread: the conversation continues: turn 2
+The file jpy.csv contains:
+currency,rate,amount,rate_date
+JPY,174.37,871850.00,2026-12-01
+Let me know if you need anything else.
+11.91 s; LangGraph agent: 3 call(s) to gpt-4.1-mini, 2579 input and 128 output tokens; tools: ask_harness 6.65 s, read_sandbox_file 0.28 s
+   harness turn 1 in this process (<pid>): 4.16 s, 2 call(s) to gpt-5.5, 5797 input tokens; tools ['bash']
+   commands in the sandbox: 1, 0.3 s in all
+PS> ./tools/sbx.ps1 -ResourceGroup rg-harness-sandbox ask "不要调用任何工具：刚才换算的结果是多少日元？存在哪个文件里？"
+conversation <thread id>, message 11 of the LangGraph thread: the conversation continues: turn 3
+刚才换算的结果是871,850.00日元。
+结果已保存到文件jpy.csv中。
+2.44 s; LangGraph agent: 1 call(s) to gpt-4.1-mini, 999 input and 27 output tokens; tools: none
 ```
 
-`ask --new` 开始一个新对话；之后每次 `ask` 是这个对话里的又一轮，输出的第一行说明对话是不是接着上一轮。每一轮的完整记录（工具调用、token、权限请求）保存在状态目录的 `turns/` 下。对话期间 agent 写的文件留在 sandbox 里的 `/root/harness/ws_service`；记录里有 agent 打印出来的内容。`tools/sbx.py` 没有下载文件的命令：它的 `run_harness` 函数演示了怎么用 sandbox SDK 的 `read_file` 从 sandbox 里读文件。问题可以用其他语言；上面第三个问题用中文问前两次分别换成了哪两种货币、要求不调用工具，回答也是中文。其他命令：
+每次 `ask` 都是 LangGraph agent 在一个新的 Python 进程里跑一轮；`ask --new` 开始一个新对话，输出的第一行说明对话是不是接着上一轮。第一个问题不需要 harness：LangGraph agent 用自己的汇率工具回答，harness 不会启动。第二个问题把文件交给 harness，harness 在这一轮第一次调用 `ask_harness` 时在进程里启动，之后 LangGraph agent 把文件读回。第三个问题用中文、不用工具，问前两轮的内容，由 LangGraph thread 回答。每一轮的完整记录（LangGraph agent 的工具调用和 token，以及每个 harness 轮次的工具调用、命令、token 和权限请求）保存在状态目录的 `turns/` 下。其他命令：
 
 ```powershell
-./tools/sbx.ps1 -ResourceGroup rg-harness-sandbox status    # sandbox 状态、开放的端口、出口策略、对话进程
-./tools/sbx.ps1 -ResourceGroup rg-harness-sandbox egress    # 出口决策日志里的主机，放行的和被拒的
-./tools/sbx.ps1 -ResourceGroup rg-harness-sandbox stop      # 立即挂起；计算费用停止
-./tools/sbx.ps1 -ResourceGroup rg-harness-sandbox resume    # 也可以直接提问：提问会把 sandbox 恢复
+./tools/sbx.ps1 -ResourceGroup rg-harness-sandbox status    # sandbox state, open ports, egress policy, the current conversation
+./tools/sbx.ps1 -ResourceGroup rg-harness-sandbox egress    # hosts in the egress decision log, allowed and denied
+./tools/sbx.ps1 -ResourceGroup rg-harness-sandbox stop      # suspend now; compute billing stops
+./tools/sbx.ps1 -ResourceGroup rg-harness-sandbox resume    # or just ask: every ask resumes the sandbox first
 ```
 
-示例输出：`stop`，sandbox 停止时的 `status`，以及下一个问题，它会把 sandbox 恢复并接着原来的对话：
+`stop`、sandbox 停止期间的 `status`，以及下一个问题的输出示例；下一个问题会先恢复 sandbox，再在一个新进程里把两边的对话接着进行：
 
 ```text
 PS> ./tools/sbx.ps1 -ResourceGroup rg-harness-sandbox stop
-sandbox <sandbox id>: Running -> Stopped in 9.8 s
+sandbox <sandbox id>: Running -> Stopped in 2.29 s
 PS> ./tools/sbx.ps1 -ResourceGroup rg-harness-sandbox status
 sandbox <sandbox id>: Stopped; lifecycle {"autoSuspendPolicy": {"enabled": true, "interval": 3600, "mode": "Memory"}}
 open ports: none
-egress: default Deny, allowed ['harnesssbx-ai-<hash>.openai.azure.com', 'api.frankfurter.dev'], enforcement Enforced
-conversation service: not checked while the sandbox is not running (a check would resume it)
-PS> ./tools/sbx.ps1 -ResourceGroup rg-harness-sandbox ask "Without calling any tool: how many questions have I asked you so far in this conversation?"
-turn 4 of the conversation in process 943 (started 2026-12-01T09:21:58+00:00): the conversation continues
-You’ve asked **4** questions so far in this conversation.
-1.41 s, 1 model call(s), 11029 input and 17 output tokens; tools: none
+egress: default Deny, allowed no host, enforcement Enforced
+conversation on this machine: LangGraph thread <thread id>, harness session <session id>, 3 turn(s), workspace /root/work/ws_<time> in the sandbox, last answered 2026-12-02T04:19:04.789+00:00
+PS> ./tools/sbx.ps1 -ResourceGroup rg-harness-sandbox ask "Ask the harness, without running any command, which files it has written in this conversation."
+conversation <thread id>, message 13 of the LangGraph thread: the conversation continues: turn 4
+The harness has written one file in this conversation: jpy.csv.
+8.07 s; LangGraph agent: 2 call(s) to gpt-4.1-mini, 2146 input and 45 output tokens; tools: ask_harness 4.87 s
+   harness turn 1 in this process (<pid>): 2.25 s, 1 call(s) to gpt-5.5, 3029 input tokens; tools []
 ```
 
-### 5. 修改：换成你自己的图、放行其他主机、换模型
-
-- **你自己的 LangGraph agent。** 替换 [`app/graph.py`](app/graph.py)，保留函数 `build_graph(model)`，它返回一个编译好的图，输入是 `{"messages": [...]}`。相应地改 [`app/harness.py`](app/harness.py) 里工具的名称、说明和 harness 的指令，改 [`app/policy.py`](app/policy.py) 里的工具名单，并把需要的包加进 `app/requirements.txt`。
-- **其他主机。** 你的图里的工具要访问的主机写进 `-AllowHost`，例如 `-AllowHost api.frankfurter.dev, api.contoso.com`。
-- **其他模型。** 用 `-HarnessModel` 和 `-AgentModel` 以及各自的版本参数。只测试过两个默认模型。
-
-然后对同一个资源组再执行第 2 步和第 3 步：
+### 5. 测试 harness 能做什么
 
 ```powershell
-./infra/up.ps1 -ResourceGroup rg-harness-sandbox -Location swedencentral -AllowHost api.frankfurter.dev, api.contoso.com
+./tools/caps.ps1 -ResourceGroup rg-harness-sandbox
+```
+
+脚本先把 `tools/requirements-caps.txt` 装进部署的 Python 环境（测试用的 MCP server 需要 `mcp`，评估器需要 `azure-ai-evaluation`，故障代理需要 `aiohttp`），然后依次运行[结果 6](#结果-6按微软幻灯片的五组能力看-harness-在这套环境里能做什么)的各个测试，最后运行评估器并汇总。每个测试在一个新进程里启动自己的 harness，有自己的会话和工作目录；`stopped` 测试会停止并恢复 sandbox。输出的结尾：
+
+```text
+summary: the latest record of each test
+Model routing        models                   PASS    5/5 checks, turns [4.41, 3.65] s
+Model routing        subagents                PASS    5/5 checks, turns [16.61] s
+Tool routing         tools                    PASS    8/8 checks, turns [6.95, 6.77, 3.59, 4.7] s
+Context and memory   compaction               PASS    5/5 checks, turns [5.93, 12.32, 3.89, 13.42, 1.35] s
+Context and memory   resume                   PASS    3/3 checks, turns [5.04, 4.56] s
+Context and memory   steering                 PASS    3/3 checks, turns [11.77] s
+Limits and recovery  toolfail_moved           PASS    3/3 checks, turns [22.18] s
+Limits and recovery  toolfail_renamed         PASS    3/3 checks, turns [16.94] s
+Limits and recovery  stopped                  PASS    3/3 checks, turns [4.04, 5.34] s
+Limits and recovery  faults_429x2             PASS    1/1 checks, turns [6.81] s
+Limits and recovery  faults_500x40            PASS    2/2 checks, turns [16.13] s
+Limits and recovery  faults_500x8-hookretry   PASS    2/2 checks, turns [16.59] s
+Telemetry and evals  otel                     PASS    4/4 checks, turns [5.29] s
+Telemetry and evals  evals                    PASS    {"intent_resolution": {"pass": 17, "fail": 3, "skipped": 0, "error": 0}, "task_adherence": {"pass": 20, "fail": 0, "skipped": 0, "error": 0}, "tool_call_accuracy": {"pass": 17, "fail": 2, "skipped": 1, "error": 0}}
+model usage: {"gpt-5.5": {"calls": 55, "input_tokens": 213321, "output_tokens": 2917}, "gpt-4.1-mini": {"calls": 8, "input_tokens": 8427, "output_tokens": 172}}
+CAPS_SUMMARY=PASS not_passed=[] file=~/.copilot-harness-sandbox/rg-harness-sandbox/caps/summary_20261202-050048.json
+receipt: ~/.copilot-harness-sandbox/rg-harness-sandbox/caps/caps-run-20261202-124924.json (PASS, 14 runs, 0 not passed)
+```
+
+只有每个测试和评估都通过，脚本才以 0 退出，并把 `caps-run-<time>.json` 写进状态目录的 `caps/`，旁边是每个测试的记录；最后一行里的 runs 数的是 `caps.py` 和 `evals.py` 的调用次数。`-Test models, tools` 只运行部分测试。测试会调用两个模型：一次运行里，harness 各轮用了 `gpt-5.5` 的 213,321 个输入 token 和 `gpt-4.1-mini` 的 8,427 个；评估器调用评分模型 `gpt-4.1-mini` 的用量另算，不在这个数里。评估器的调用超过评分模型部署的每分钟 token 上限时，部署返回 HTTP 429，评估器会重试。`tools` 测试的网页抓取是从你的机器上读一个 Learn 页面。每项检查见 [docs/TESTING_CN.md](docs/TESTING_CN.md#toolscapsps1-的检查)。
+
+### 6. 修改：换成你自己的图、放行其他主机、换模型
+
+- **你自己的 LangGraph agent。** 替换 [`agent/graph.py`](agent/graph.py)，保留函数 `build_graph(model, ask_harness, read_file, checkpointer)`，它返回一个编译好的图，输入是 `{"messages": [...]}`；`ask_harness(task)` 调用 harness，`read_file(name)` 读工作目录里的一个文件。你的图需要的包写进 `tools/requirements.txt`；你的图的工具在你的机器上运行，不需要改出口策略。同一个文件也能配合 Foundry 托管的 harness 运行（[第 8 步](#8-可选让-microsoft-foundry-托管-harness)），那时由 [`tools/foundry.py`](tools/foundry.py) 提供这两个调用，包写进 `tools/requirements-foundry.txt`。
+- **harness 能做什么。** 它的指令和唯一的工具在 [`harness/harness.py`](harness/harness.py) 里，权限规则在 [`harness/policy.py`](harness/policy.py) 里。它的命令必须访问的主机写进 `-AllowHost`，例如 `-AllowHost api.contoso.com`。
+- **其他模型。** 用 `-HarnessModel` 和 `-AgentModel` 及其版本参数。只测试过两个默认模型。
+
+然后用同一个资源组再做第 2 步，再做第 3 步：
+
+```powershell
+./infra/up.ps1 -ResourceGroup rg-harness-sandbox -Location swedencentral -AllowHost api.contoso.com
 ./infra/verify.ps1 -ResourceGroup rg-harness-sandbox
 ```
 
-`up.ps1` 保留 sandbox，上传改过的文件（当前对话随之结束），requirements 变了就重新安装，并把策略设成新的主机名单。`verify.ps1` 对那一轮对话的检查是按 FX Desk 的问题和文件写的；换成你自己的图之后，要相应地改 `app/checks.py` 和 `app/run_once.py` 里的默认问题。
+`up.ps1` 保留部署，把策略设成新的主机列表；你改过的代码从下一次 `ask` 起生效，因为 LangGraph agent 和 harness 随每个进程启动。`verify.ps1` 对这一轮的检查针对的是 Deal Desk 的问题和文件；换成你自己的图时，相应地修改 [`tools/checks.py`](tools/checks.py) 和 [`tools/sbx.py`](tools/sbx.py) 里的默认问题。
 
-### 6. 删除
+### 7. 删除
 
 ```powershell
 ./infra/down.ps1 -ResourceGroup rg-harness-sandbox -Preview
 ./infra/down.ps1 -ResourceGroup rg-harness-sandbox
 ```
 
-`-Preview` 只列出会删除什么，不删除任何东西：
+`-Preview` 列出会删除什么，什么都不删：
 
 ```text
 would delete resource group rg-harness-sandbox with 2 resource(s):
@@ -522,22 +649,123 @@ would purge the soft-deleted Foundry resource harnesssbx-ai-<hash> (swedencentra
 preview only: nothing was deleted
 ```
 
-不加 `-Preview` 时，脚本要求你输入资源组的名字，然后删除资源组和里面的 sandbox，清除（purge）软删除的 Foundry 资源，让它的名称和配额重新可用，检查没有东西留下，并写出 `down-<时间>.json`。状态目录里的回执和日志会保留。
+不加 `-Preview` 时，脚本要求你输入资源组的名字（`-Yes` 跳过这一问），删除资源组和其中的 sandbox，清除软删除的 Foundry 资源，让它的名字和配额重新可用，确认什么都没留下，并写出 `down-<time>.json`。状态目录里的回执、记录、`langgraph.sqlite` 和 harness 的会话都保留，SDK 缓存目录里的 Copilot 运行时也保留。
 
-| 你想 | 看 |
-|---|---|
-| 了解每个脚本和每项检查做什么，以及测试不能证明什么 | [docs/TESTING_CN.md](docs/TESTING_CN.md) |
-| 了解图和汇率的来源，以及哪些内容属于微软 | [NOTICE.md](NOTICE.md)、[images/SOURCES.json](images/SOURCES.json) |
-| 以数据的形式查看本页引用的数值 | [results/showcase_run.json](results/showcase_run.json) |
-| 把 LangGraph agent 接到由 Microsoft Foundry 运行的 harness 上 | [Foundry-Copilot-Harness-LangGraph-A2A](../Foundry-Copilot-Harness-LangGraph-A2A/README_CN.md) |
+### 8. 可选：让 Microsoft Foundry 托管 harness
 
-| 目录或文件 | 内容 |
+[结果 7](#结果-7同一个-langgraph-agent改用-microsoft-foundry-托管的-harness)的第二种接法：同一个 LangGraph agent 在你的机器上，harness 是 Foundry 项目里的一个 prompt agent，由 Foundry 运行。它不需要 sandbox group，你的机器上不需要 Copilot 运行时，也不需要 Python 3.13，但需要一个提供 Microsoft Copilot harness（预览版）的区域。它用自己的资源组：
+
+| 顺序 | 做什么 | 命令 | 大约耗时 |
+|---|---|---|---|
+| 8a | 创建带一个项目和两个模型的 Foundry 资源、harness agent，以及 LangGraph agent 的 Python 环境 | `./infra/foundry/up.ps1 -ResourceGroup rg-harness-foundry -Location swedencentral` | 4.4 min；在同一套部署上再运行 1.7 到 2.2 min |
+| 8b | 检查 | `./infra/foundry/verify.ps1 -ResourceGroup rg-harness-foundry` | 51.5 s |
+| 8c | 向 LangGraph agent 提问 | `./tools/foundry.ps1 -ResourceGroup rg-harness-foundry ask "..."` | 每个问题几秒 |
+| 8d | 删除 | `./infra/foundry/down.ps1 -ResourceGroup rg-harness-foundry` | 几分钟 |
+
+前提条件：[操作步骤](#操作步骤)里列的角色、配额和工具，只是 Python 3.10 或更高版本即可，不必 3.13；模板只分配一个角色。区域必须在微软的[提供 Microsoft Copilot harness 的区域列表](https://learn.microsoft.com/en-us/azure/foundry/agents/concepts/limits-quotas-regions#microsoft-copilot-harness-preview)里；`up.ps1` 在创建任何资源之前检查区域、模型和可用配额。在新资源组里运行 8a 的输出：
+
+```text
+[22:22:15] 1/6 preflight: Azure CLI, sign-in, provider, harness region, models and quota, Python
+   subscription <subscription name> (<subscription ID>)
+   deploying account <your account> (User)
+   the Microsoft Copilot harness is offered in swedencentral
+   gpt-5.5 2026-04-24 Global Standard in swedencentral: 400K tokens/min free, 200K needed
+   gpt-4.1-mini 2025-04-14 Global Standard in swedencentral: 14537K tokens/min free, 20K needed
+[22:22:52] 2/6 Python environment for the LangGraph agent and tools/foundry.py
+   creating it (first run only)
+   ~/.copilot-harness-foundry/rg-harness-foundry/venv
+[22:24:16] 3/6 resource group rg-harness-foundry
+   created in swedencentral
+[22:24:22] 4/6 Azure resources (infra/foundry/main.bicep): Foundry resource with a project and the two models, your role
+   Foundry resource harnessfdy-ai-<hash> with project harness, gpt-5.5 and gpt-4.1-mini
+[22:25:36] 5/6 harness agent copilot-harness in project harness: Microsoft Copilot harness, gpt-5.5, no tool of its own, web and subagents off
+   harness agent copilot-harness, version 1: model gpt-5.5, harness microsoft_copilot_preview, other tools [], built-in tools off ['subagents', 'web']
+[22:26:24] 6/6 first calls: the harness agent (gpt-5.5) and the LangGraph agent here (gpt-4.1-mini)
+   harness hosted by Foundry: answer 'OK' in 3.26 s from copilot-harness version 1, gpt-5.5, 7744 input tokens
+   LangGraph agent on this machine: answer 'OK' in 3.57 s, 1 call to gpt-4.1-mini with your Microsoft Entra sign-in, 14 input tokens
+
+Foundry hosts the harness; the LangGraph agent runs here and calls it
+  Agent     agent/graph.py on this machine, with gpt-4.1-mini and your sign-in; conversations in ~/.copilot-harness-foundry/rg-harness-foundry/langgraph.sqlite
+  Harness   agent copilot-harness version 1 in project harness of harnessfdy-ai-<hash> (swedencentral), with gpt-5.5
+  Check     ./infra/foundry/verify.ps1 -ResourceGroup rg-harness-foundry
+  Ask       ./tools/foundry.ps1 -ResourceGroup rg-harness-foundry ask "Convert EUR 5,000 into JPY at the latest ECB reference rate."
+  Remove    ./infra/foundry/down.ps1 -ResourceGroup rg-harness-foundry
+  Foundry bills the harness by the vCPU-hours and GiB-hours of its sandbox, the models per token.
+receipt: ~/.copilot-harness-foundry/rg-harness-foundry/up-20261201-222215.json (PASS)
+```
+
+`up.ps1` 创建的内容：
+
+| 内容 | 名字 | 原因 |
+|---|---|---|
+| Foundry 资源（`Microsoft.CognitiveServices/accounts`，kind `AIServices`） | `harnessfdy-ai-<hash>` | 存放项目和模型部署；密钥关闭，所以每个调用方都用 Microsoft Entra ID 登录 |
+| Foundry 项目 | `harness` | 存放 harness agent |
+| 模型部署，Global Standard | `gpt-5.5`（每分钟 200K token）和 `gpt-4.1-mini`（20K） | harness 的模型和 LangGraph agent 的模型 |
+| 角色分配 | 你在 Foundry 资源上的 Foundry User | 你创建并调用 harness agent，LangGraph agent 用你的登录身份调用它的模型 |
+| harness agent，通过 Foundry API 创建 | `copilot-harness`，基于 Microsoft Copilot harness 的 prompt agent | 模型 `gpt-5.5`，没有自己的工具；五个内置工具里 web 和 subagents 关闭，文件读、文件写和 shell 保持打开 |
+
+本地状态写到 `~/.copilot-harness-foundry/<resource group>`：`outputs.json`、`agent.json`、每次运行的回执、`langgraph.sqlite` 里 LangGraph agent 的对话，以及 Python 环境。除了第 2 步的模型参数和 `-Python`，`up.ps1` 还接受 `-NamePrefix`（默认 `harnessfdy`）、`-ProjectName`（默认 `harness`）和 `-HarnessAgent`（默认 `copilot-harness`）。
+
+`tools/foundry.ps1` 的用法和第 4 步的 `tools/sbx.ps1` 一样：`ask` 接着当前对话，`ask --new` 开始一个新对话，`egress` 就是结果 7 的那项检查。三个问题；第二个让 harness 写文件，第三个用中文问、要求不用工具：
+
+```text
+PS> ./tools/foundry.ps1 -ResourceGroup rg-harness-foundry ask --new "Convert EUR 5,000 into JPY at the latest ECB reference rate."
+conversation <thread id>, message 1 of the LangGraph thread: a new conversation (--new)
+EUR 5,000 converts to JPY 871,850.00 at the latest ECB reference rate on 2026-12-01. The source is the European Central Bank reference rate.
+4.06 s; LangGraph agent: 2 call(s) to gpt-4.1-mini, 1316 input and 65 output tokens; tools: convert_amount 0.3 s
+PS> ./tools/foundry.ps1 -ResourceGroup rg-harness-foundry ask "Have the harness save that conversion as jpy.csv with the columns currency,rate,amount,rate_date, then show me the file."
+conversation <thread id>, message 5 of the LangGraph thread: the conversation continues
+The file jpy.csv was saved with these contents:
+currency,rate,amount,rate_date
+JPY,174.37,871850.00,2026-12-01
+27.77 s; LangGraph agent: 4 call(s) to gpt-4.1-mini, 3729 input and 141 output tokens; tools: ask_harness 17.14 s, read_sandbox_file 0.0 s (failed), read_sandbox_file 4.02 s
+   harness response: 17.14 s, gpt-5.5, 32441 input tokens (15360 cached); tools ['shell', 'apply_patch', 'view', 'upload_file_from_workspace_to_foundry_project']
+   file read through the harness's shell: 4.02 s, gpt-5.5, 16942 input tokens (15872 cached); tools ['shell']
+PS> ./tools/foundry.ps1 -ResourceGroup rg-harness-foundry ask "不要调用任何工具：刚才换算的结果是多少日元？存在哪个文件里？"
+conversation <thread id>, message 13 of the LangGraph thread: the conversation continues
+刚才换算的结果是871,850.00日元。
+结果存储在文件jpy.csv中。
+2.71 s; LangGraph agent: 1 call(s) to gpt-4.1-mini, 1106 input and 27 output tokens; tools: none
+```
+
+第二个问题里，harness 把文件写到 `/home/session/workspace/outputs/jpy.csv`，然后调用它的工具 `upload_file_from_workspace_to_foundry_project`，Foundry 返回的是 “Foundry Files access denied. Assign the required file write actions to the agent identity.”，意思是要给 agent 的身份分配写文件的权限。LangGraph agent 先让 `read_sandbox_file` 读 `outputs/jpy.csv`，被拒绝，因为它只接受普通文件名；再读 `jpy.csv`，harness 找到并打印了它。
+
+要换成你自己的图，像第 6 步那样替换 `agent/graph.py`，把它需要的包写进 `tools/requirements-foundry.txt`，再运行一次 8a：`up.ps1` 保留 Foundry 资源和 harness agent，定义不变时 Foundry 也保留 agent 的版本。harness 写的文件留在这个对话的工作目录里，微软的页面写的是：“Treat workspace files as session state, not durable outputs.”，即把工作目录里的文件当作会话状态，而不是持久的输出。同一页还介绍了 harness 怎么用 agent 自己的身份把输出上传到 Foundry Files，这需要给那个身份分配项目上的 Foundry User 角色（[Return generated files](https://learn.microsoft.com/en-us/azure/foundry/agents/how-to/use-tools-skills-copilot-harness#return-generated-files)）。本仓库没有分配这个角色，上面的上传也就被拒绝了，错误信息说的就是这一点；LangGraph agent 通过 harness 的 shell 把文件读回，内容进入它在你机器上的 thread。
+
+`infra/foundry/down.ps1` 用这种接法的状态目录运行第 7 步的 `infra/down.ps1`。`-Preview` 列出会删除什么：
+
+```text
+PS> ./infra/foundry/down.ps1 -ResourceGroup rg-harness-foundry -Preview
+would delete resource group rg-harness-foundry with 2 resource(s):
+   Microsoft.CognitiveServices/accounts  harnessfdy-ai-<hash>
+   Microsoft.CognitiveServices/accounts/projects  harnessfdy-ai-<hash>/harness
+would purge the soft-deleted Foundry resource harnessfdy-ai-<hash> (swedencentral)
+preview only: nothing was deleted
+```
+
+不加 `-Preview` 时，它删除资源组以及其中的 Foundry 资源、项目、harness agent 和模型部署，并清除软删除的 Foundry 资源。它只以 `-Preview` 运行过（[没有测试的](docs/TESTING_CN.md#没有测试的)）。
+
+### 某一步停下来时
+
+每个脚本停下时都会用一行说明原因。常见的几种：
+
+| 你看到 | 怎么做 |
 |---|---|
-| `infra/` | `main.bicep`（全部 Azure 资源）、`up.ps1`（部署）、`verify.ps1`（检查）、`down.ps1`（删除） |
-| `app/` | 在 sandbox 里运行的部分：`harness.py`（harness 会话和工具 `ask_fx_desk`）、`graph.py`（FX Desk）、`policy.py`（权限规则）、`serve.py`（一个对话）、`run_once.py`（单个问题）、`checks.py`（各项检查）、`requirements.txt` |
-| `tools/` | `sbx.py` 和 `sbx.ps1`，你机器上的控制脚本；`requirements.txt` |
-| `tests/` | 离线测试和它们用到的保存下来的记录（`tests/data/`） |
-| `docs/` | `TESTING.md`、`TESTING_CN.md` |
-| `results/` | `showcase_run.json`：本页引用的数值 |
-| `images/` | 微软的幻灯片、两种语言的架构图、`SOURCES.json` |
-| `NOTICE.md` | 来源、归属和许可 |
+| `Not signed in to Azure: run az login (and az account set --subscription <id>) first.` | 运行 `az login`，再运行 `az account set --subscription "<subscription name or ID>"` |
+| `Azure Container Apps sandbox groups are not offered in <region> for this subscription. Pick another -Location.` | 换一个 `-Location` 重新做第 2 步 |
+| `Model <model> version <version> is not offered as Global Standard in <region>. Pick another -Location or -HarnessModel/-HarnessModelVersion.` | 换一个 `-Location`，或者用消息里提到的参数换模型或版本 |
+| `No free <model> Global Standard quota for <n>K tokens/min in <region> (<n> free). Lower the capacity, pick another -Location or request quota.` | 调低 `-HarnessCapacity` 或 `-AgentCapacity`，换一个 `-Location`，或者申请配额 |
+| `Python <version> found; the azure-containerapps-sandbox package in tools/ needs 3.13 or later (-Python <path>).` | 安装 Python 3.13 或更高版本，或者用 `-Python` 传入它的路径 |
+| `pip install -r tools/requirements.txt failed. ...` | pip 报 `No matching distribution found` 时，把 `PIP_INDEX_URL` 设为 `https://pypi.org/simple`，再做一次第 2 步 |
+| `The Copilot runtime could not be downloaded: github.com must be reachable from this machine once (Copilot SDK runtime release).` | 让你的机器能访问 `github.com`；或者在一台能访问的机器上做第 2 步，再把 `COPILOT_CLI_EXTRACT_DIR` 指向运行时目录的一份拷贝 |
+| `waiting for your role on the sandbox group to reach the data plane (<n>/10)`，或者针对你在 Foundry 资源上的角色的同样一行 | 等待：新的角色分配需要一段时间才在数据面生效，脚本每 30 s 重试一次，最多 5 分钟。之后还停下，就再做一次第 2 步。我们的运行里没有出现过 |
+| `tools/sbx.py <command> failed (exit <n>); records in <state folder>/records` | 看它上面的 `ERROR` 行和那个目录里最新的记录，排除原因后用同一个资源组再做一次第 2 步 |
+| `<state folder>/outputs.json not found: run ./infra/up.ps1 -ResourceGroup <name> first.` | 用同一个 `-ResourceGroup` 做第 2 步 |
+| `verify.ps1` 或 `caps.ps1` 打印的 `FAIL <check>: <what it saw>` | 这一行说明了检查看到了什么；每项检查的通过条件见 [docs/TESTING_CN.md](docs/TESTING_CN.md#infraverifyps1-的检查)（[第 8 步](docs/TESTING_CN.md#infrafoundryverifyps1-的检查)），完整的轮次记录在状态目录里 |
+| `pip install -r tools/requirements-caps.txt failed`（第 5 步） | 同上面 `tools/requirements.txt` 的处理 |
+| `Not confirmed; nothing was deleted.` | 准确输入资源组的名字，或者传 `-Yes` |
+| `still present: group=<...>, soft-deleted Foundry resources=<...>` | 等几分钟再运行一次 `down.ps1` |
+| `The Microsoft Copilot harness is not offered in <region> (Microsoft's list: ...). Pick another -Location.`（第 8 步） | 用列表里的一个 `-Location` 再做一次 8a |
+| `Python <version> found; LangGraph needs 3.10 or later (-Python <path>).`（第 8 步） | 安装 Python 3.10 或更高版本，或者用 `-Python` 传入它的路径 |
+| `ERROR <command>: ...`，接着是 `tools/foundry.py <command> failed (exit <n>)`（第 8 步） | `ERROR` 行说明了原因；排除后用同一个资源组再做一次 8a |
+| `<state folder>/outputs.json not found: run ./infra/foundry/up.ps1 -ResourceGroup <name> first.`（第 8 步） | 用同一个 `-ResourceGroup` 做 8a |

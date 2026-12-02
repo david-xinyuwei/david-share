@@ -1,4 +1,4 @@
-"""What the harness's permission rules approve (app/policy.py)."""
+"""What the harness's permission rules approve (harness/policy.py)."""
 import policy
 
 
@@ -6,9 +6,10 @@ def shell(command, cwd, paths=(), urls=()):
     return {"kind": "shell", "command": command, "cwd": str(cwd), "paths": [str(p) for p in paths], "urls": list(urls)}
 
 
-def test_only_the_listed_custom_tool(tmp_path):
-    assert policy.allowed({"kind": "customtool", "tool": "ask_fx_desk"}, tmp_path)
-    assert not policy.allowed({"kind": "customtool", "tool": "send_mail"}, tmp_path)
+def test_no_custom_tool(tmp_path):
+    # the LangGraph agent owns the tools; the harness gets the values in the task
+    for name in ("convert_amount", "read_sandbox_file", "send_mail"):
+        assert not policy.allowed({"kind": "customtool", "tool": name}, tmp_path), name
 
 
 def test_files_only_inside_the_workspace(tmp_path):
@@ -48,6 +49,21 @@ def test_shell_commands_that_are_refused(tmp_path):
     ]
     for request in refused:
         assert not policy.allowed(request, ws), request["command"]
+
+
+def test_a_bash_command_of_the_harness_as_the_rules_read_it():
+    # harness.py turns each command of its bash tool into this request; the command runs in the workspace folder in the sandbox
+    ws = "/root/work/ws_20261202-030405"
+    request = policy.shell_request("cat mdf_fx.csv", ws)
+    assert request == {"kind": "shell", "command": "cat mdf_fx.csv", "cwd": ws, "paths": [], "urls": []}
+    assert policy.allowed(request, ws)
+    assert policy.allowed(policy.shell_request("cat > mdf_fx.csv <<'EOF'\ncurrency,rate,amount,rate_date\nUSD,1.0894,1307280.00,2026-11-30\nEOF\n"
+                                               "cat mdf_fx.csv", ws), ws)
+    named = policy.shell_request("wget -q -O - http://example.com/rates.json", ws)
+    assert named["urls"] == ["http://example.com/rates.json"] and not policy.allowed(named, ws)
+    assert not policy.allowed(policy.shell_request("python3 -c 'print(1)' https://example.com", ws), ws)  # a web address alone is enough
+    for command in ("curl -sS -o /dev/null -w %{http_code} --max-time 20 https://example.com", "rm -rf steps-old", "cat ../ws_2/mdf_fx.csv", "", "   "):
+        assert not policy.allowed(policy.shell_request(command, ws), ws), command
 
 
 def test_every_other_kind_is_refused(tmp_path):

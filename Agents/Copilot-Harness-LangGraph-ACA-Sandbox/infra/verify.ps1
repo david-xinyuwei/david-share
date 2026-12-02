@@ -4,19 +4,22 @@
   Check a deployment of infra/up.ps1 from the caller's side and write a receipt.
 
 .DESCRIPTION
-  Through the sandbox data plane, with your Azure CLI sign-in (tools/sbx.py verify):
+  With your Azure CLI sign-in (tools/sbx.py verify):
     1. the sandbox runs and none of its ports is open;
-    2. the egress policy the platform holds is default Deny with only the model endpoint and the -AllowHost hosts;
-       from inside, another host gets HTTP 403, the rates API HTTP 200, the model endpoint HTTP 401 without a token;
-    3. one harness turn inside the sandbox: the harness calls the LangGraph agent in the same process, writes the
-       file and prints it; every rate, amount and date in the file appears in the LangGraph agent's answer.
+    2. the egress policy the platform holds is default Deny with only the -AllowHost hosts (none by default); from
+       inside, another host, the rates API and the model endpoint get HTTP 403;
+    3. one turn of the LangGraph agent with the harness in its process: the agent gets the rates with its own tool,
+       the harness writes the file and prints it with bash, every command runs in the sandbox, and the agent reads
+       the file back through the sandbox data plane; every rate, amount and date in the file appears in what the
+       rate tool returned, and no command of the harness ran on this machine.
   With -Full, two longer checks:
-    4. the harness is told to fetch another host. With its own permission rules it refuses the request and the
-       command does not run. With every permission request approved, the command runs, the sandbox answers HTTP 403
-       and the egress decision log lists the request as denied;
-    5. one conversation of two turns with the sandbox stopped and resumed in between: the second turn is served by
-       the same process and repeats the first turn's amount without calling a tool. This check ends the running
-       conversation and starts a new one.
+    4. the harness is told to fetch another host. With its own permission rules it refuses the command and nothing
+       is sent to the sandbox. With every command approved, the command runs in the sandbox, the sandbox answers
+       HTTP 403 and the egress decision log lists the request as denied;
+    5. one conversation of two turns: turn 1 in this process, then the sandbox is stopped and resumed and turn 2 runs
+       in a new process. The file of turn 1 is still in the sandbox, the LangGraph agent's thread goes on, the new
+       process resumes the harness's session, and the harness answers what it wrote in turn 1 without a tool. This
+       check starts a new conversation.
   The receipt goes to <StateDir>/verify-<time>.json; the exit code is 0 only when every check passes.
 
 .EXAMPLE

@@ -25,7 +25,7 @@ Each folder is a self-contained project with its own README. Many recent project
 
 | Last updated | Project | Area |
 |---|---|---|
-| 2026-12-01 | [Microsoft Copilot SDK Harness and a LangGraph Agent in One Azure Container Apps Sandbox: Deploy, Lock Down, Check](./Agents/Copilot-Harness-LangGraph-ACA-Sandbox/) | AI Agents |
+| 2026-12-02 | [A LangGraph Agent with the Microsoft Copilot Harness in Its Process and the Harness's Shell in an Azure Container Apps Sandbox: Deploy, Lock Down, Check](./Agents/Copilot-Harness-LangGraph-ACA-Sandbox/) | AI Agents |
 | 2026-11-30 | [Foundry Copilot Harness Calls a LangGraph Agent over A2A: Deploy, Connect, Check](./Agents/Foundry-Copilot-Harness-LangGraph-A2A/) | AI Agents |
 | 2026-11-29 | [Microsoft Foundry Cost Management: the Cost Page, the Bill and Cost Controls (Preview), Measured](./Agents/Foundry-Cost-Management-and-Cost-Controls/) | AI Agents |
 | 2026-11-29 | [Foundry Hosted Agents and the Copilot Harness: Cold Start, Memory Snapshots and Resume, Measured](./Agents/Foundry-Hosted-Agent-Cold-Start-and-Copilot-Harness/) | AI Agents |
