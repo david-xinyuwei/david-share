@@ -1,0 +1,24 @@
+{
+  "llama.cpp": {
+    "build": "b12921",
+    "asset": "llama-b12921-bin-ubuntu-x64.tar.gz",
+    "url": "https://github.com/ggml-org/llama.cpp/releases/download/b12921/llama-b12921-bin-ubuntu-x64.tar.gz",
+    "sha256": "f88c2001fa3ed6bd1cb8f230291f73b42e454ab6139423dbda069cef287a3763",
+    "folder": "llama-b12921",
+    "source": "GitHub release b12921 of ggml-org/llama.cpp, CPU build for Ubuntu x64; digest from the release's asset list"
+  },
+  "models": {
+    "qwen3-8b": {
+      "name": "Qwen3-8B, Q4_K_M",
+      "file": "Qwen3-8B-Q4_K_M.gguf",
+      "bytes": 5027783488,
+      "sha256": "d98cdcbd03e17ce47681435b5150e34c1417f50b5c0019dd560e4882c5745785",
+      "url": "https://huggingface.co/Qwen/Qwen3-8B-GGUF/resolve/7c41481f57cb95916b40956ab2f0b139b296d974/Qwen3-8B-Q4_K_M.gguf",
+      "license": "Apache-2.0",
+      "kvBytesPerToken": 147456,
+      "kvSource": "Qwen/Qwen3-8B config.json: 36 layers x 8 key-value heads x head_dim 128, keys and values in 16-bit",
+      "server": ["--jinja", "--reasoning", "off", "--temp", "0.7", "--top-p", "0.8", "--top-k", "20", "--min-p", "0", "--presence-penalty", "1.5"],
+      "sampling": "Qwen3 model card, non-thinking mode: temperature 0.7, top_p 0.8, top_k 20, min_p 0, presence_penalty 1.5"
+    }
+  }
+}

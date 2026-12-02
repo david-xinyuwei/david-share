@@ -4,7 +4,7 @@
 [![harness](https://img.shields.io/badge/harness-Microsoft%20Copilot%20SDK%202.0.1%20%C2%B7%20gpt--5.5%20%C2%B7%20%E5%9C%A8%20agent%20%E8%BF%9B%E7%A8%8B%E9%87%8C-0078D4)](#结果-1harness-跑在-langgraph-agent-的进程里命令跑在-sandbox-里)
 [![sandbox](https://img.shields.io/badge/sandbox-Azure%20Container%20Apps%20Sandboxes%20%C2%B7%20harness%20%E7%9A%84%20shell%20%C2%B7%20%E5%87%BA%E5%8F%A3%E9%BB%98%E8%AE%A4%20Deny-0078D4)](#结果-3sandbox-访问不了任何主机也不开任何端口)
 [![部署](https://img.shields.io/badge/%E9%83%A8%E7%BD%B2-Bicep%20%2B%20%E4%B8%80%E4%B8%AA%E8%84%9A%E6%9C%AC-0078D4)](#操作步骤)
-[![离线测试](https://img.shields.io/badge/%E7%A6%BB%E7%BA%BF%E6%B5%8B%E8%AF%95-60%20%E4%B8%AA%20pytest-0078D4)](docs/TESTING_CN.md)
+[![离线测试](https://img.shields.io/badge/%E7%A6%BB%E7%BA%BF%E6%B5%8B%E8%AF%95-71%20%E4%B8%AA%20pytest-0078D4)](docs/TESTING_CN.md)
 
 作者：魏新宇 · [English](README.md)
 
@@ -405,7 +405,7 @@ python -m pip install -r tests/requirements.txt
 python -m pytest -q tests
 ```
 
-最后一条命令打印 `60 passed in <n>s`；每个测试检查什么见 [docs/TESTING_CN.md](docs/TESTING_CN.md)。
+最后一条命令打印 `71 passed in <n>s`；每个测试检查什么见 [docs/TESTING_CN.md](docs/TESTING_CN.md)。
 
 ### 2. 部署
 

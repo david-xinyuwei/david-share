@@ -4,7 +4,7 @@
 [![Harness](https://img.shields.io/badge/harness-Microsoft%20Copilot%20SDK%202.0.1%20%C2%B7%20gpt--5.5%20%C2%B7%20in%20the%20agent's%20process-0078D4)](#result-1-the-harness-runs-in-the-langgraph-agents-process-its-commands-in-the-sandbox)
 [![Sandbox](https://img.shields.io/badge/sandbox-Azure%20Container%20Apps%20Sandboxes%20%C2%B7%20the%20harness's%20shell%20%C2%B7%20egress%20default%20Deny-0078D4)](#result-3-the-sandbox-reaches-no-host-and-none-of-its-ports-is-open)
 [![Deploy](https://img.shields.io/badge/deploy-Bicep%20%2B%20one%20script-0078D4)](#steps)
-[![Offline tests](https://img.shields.io/badge/offline%20tests-60%20pytest-0078D4)](docs/TESTING.md)
+[![Offline tests](https://img.shields.io/badge/offline%20tests-71%20pytest-0078D4)](docs/TESTING.md)
 
 Author: Xinyu Wei · [中文](README_CN.md)
 
@@ -405,7 +405,7 @@ python -m pip install -r tests/requirements.txt
 python -m pytest -q tests
 ```
 
-The last command prints `60 passed in <n>s`; [docs/TESTING.md](docs/TESTING.md) says what each test checks.
+The last command prints `71 passed in <n>s`; [docs/TESTING.md](docs/TESTING.md) says what each test checks.
 
 ### 2. Deploy
 

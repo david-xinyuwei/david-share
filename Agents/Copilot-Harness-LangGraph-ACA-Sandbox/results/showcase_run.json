@@ -25,12 +25,13 @@
     "harness_model": "gpt-5.5",
     "agent_model": "gpt-4.1-mini"
   },
-  "offline_tests": 60,
+  "offline_tests": 71,
   "offline_tests_per_file": {
     "test_caps_checks": 13,
     "test_checks": 18,
     "test_foundry": 8,
     "test_graph": 3,
+    "test_pc": 11,
     "test_policy": 6,
     "test_sbx": 12
   },

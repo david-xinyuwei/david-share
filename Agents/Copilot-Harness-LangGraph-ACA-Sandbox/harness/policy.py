@@ -6,12 +6,17 @@ permission request of the SDK into the dictionary these rules read.
 The harness has one tool, bash, and every command it runs goes to the sandbox. These rules are the first of two
 layers: they run in the harness's process, on your machine, and decide each command before it is sent. The sandbox's
 egress policy is the second layer and does not depend on them.
+
+On one PC (harness/local_harness.py) the harness uses the runtime's built-in bash, which raises shell, file write, file
+read and web address requests; decide_pc() applies the same rules to them. The runtime's own command sandbox is the
+second layer there.
 """
 from __future__ import annotations
 
 import os
 import re
 from pathlib import Path
+from urllib.parse import urlparse
 
 # Tools of the harness besides bash that may run: none. The LangGraph agent owns the other tools; the harness gets values in the task.
 TOOLS: tuple[str, ...] = ()
@@ -54,3 +59,21 @@ def allowed(request: dict, workspace: Path | str) -> bool:
         return (bool(command.strip()) and not RISKY.search(command) and not request.get("urls")
                 and (cwd is None or inside(cwd, workspace)) and all(inside(p, workspace) for p in absolute))
     return False
+
+
+def decide_pc(request: dict, workspace: Path | str, *, approve_all: bool = False, url_hosts: tuple[str, ...] = ()) -> tuple[bool, str]:
+    """(approve, rule) for a request of the runtime's built-in bash on one PC (harness/local_harness.py).
+
+    request["kind"] is "shell", "write", "read" or "url"; request["sandbox_bypass"] is True when the runtime asks to run
+    the command outside its sandbox, which is refused whatever else is approved. The runtime raises a "url" request for a
+    command that names a web address, before the shell request. approve_all stands for a harness with a wrong rule: it
+    approves the rest, so the sandbox is the layer that is left.
+    """
+    if request.get("sandbox_bypass"):
+        return False, "refused: the request asked to run outside the sandbox"
+    if request.get("kind") == "url":
+        host = urlparse(request.get("url") or "").hostname or ""
+        return approve_all or host in url_hosts, "approve-all" if approve_all else "allowed web hosts"
+    if approve_all and request.get("kind") in ("shell", "write", "read"):
+        return True, "approve-all"
+    return allowed(request, workspace), "policy.py"

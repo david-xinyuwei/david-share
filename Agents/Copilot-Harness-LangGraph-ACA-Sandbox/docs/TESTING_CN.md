@@ -126,7 +126,7 @@ python -m pip install -r tests/requirements.txt
 python -m pytest -q tests
 ```
 
-预期结果：`60 passed`。不联网、不登录、不需要任何 Azure 包和 Copilot SDK：测试导入 `harness/policy.py`、`tools/checks.py`、`tools/caps_checks.py`、配合假 sandbox 和假 harness 的 `tools/sbx.py` 函数、配合脚本化模型的 `agent/graph.py`，以及配合假 Responses API 的 `tools/foundry.py`。
+预期结果：`71 passed`。不联网、不登录、不需要任何 Azure 包和 Copilot SDK：测试导入 `harness/policy.py`、`tools/checks.py`、`tools/caps_checks.py`、配合假 sandbox 和假 harness 的 `tools/sbx.py` 函数、配合脚本化模型的 `agent/graph.py`、配合假 Responses API 的 `tools/foundry.py`，以及 `tools/pc.py` 里读取内核连接日志的函数。
 
 | 测试文件 | 测试数 | 检查内容 |
 |---|---|---|
@@ -136,6 +136,7 @@ python -m pytest -q tests
 | [`tests/test_checks.py`](../tests/test_checks.py) | 18 | 用一次真实 `verify.ps1 -Full` 的记录（[`tests/data/verify_full.json`](../tests/data/verify_full.json)）检验 `tools/checks.py` 的检查：保存的记录全部通过；然后在副本里改一个事实，负责它的那项检查必须失败：汇率工具从没返回过的汇率或日期；一轮没有到达 harness；harness 在别的进程里；有命令没发到 sandbox，或者你的机器上留下了文件；文件少一行、文件没打印、harness 出错；第一层批准了请求；第二层状态码不是 403 或者没有拒绝记录；会话没接上，或者在同一个进程里接上；thread 没接着；停止不在两轮之间；恢复之后文件不见了；第二轮有工具调用或者金额不同；策略多一个主机或者默认 Allow，以及其他状态码 |
 | [`tests/test_caps_checks.py`](../tests/test_caps_checks.py) | 13 | 用一次真实运行里每个能力测试的最新记录（[`tests/data/caps_records.json`](../tests/data/caps_records.json)）检验 `tools/caps_checks.py` 的检查：保存的记录全部通过；然后在副本里改一个事实，负责它的那项检查必须失败，逐个测试来；其中包括合计打印成 `245.00` 时仍然必须通过 |
 | [`tests/test_foundry.py`](../tests/test_foundry.py) | 8 | 第二种接法，用一次真实 `infra/foundry/verify.ps1` 的记录（[`tests/data/foundry_verify.json`](../tests/data/foundry_verify.json)）：harness agent 的一次响应按它的工具调用读出，去掉 harness 附加在每段 shell 输出后的那一行，再取它的最后一条消息；shell 命令失败和响应失败都算错误；`ask_harness` 和 `read_sandbox_file` 的请求都发到同一个对话；`read_sandbox_file` 只接受普通文件名，拒绝没有任何 shell 调用打印过的回答；13 项检查在保存的记录上全部通过；然后在副本里改一个事实，负责它的那项检查必须失败 |
+| [`tests/test_pc.py`](../tests/test_pc.py) | 11 | 一台 PC 上的接法（`pc/`、`tools/pc.py`、`harness/local_harness.py`），用小记录和 `tests/data/verify_full.json` 里保存的记录：即使所有请求都批准，`harness/policy.py` 也拒绝要求在运行时命令沙箱之外执行的请求，网址只批准允许的主机；用 Unicode 连字符写的日期和用窄空格分组的数字按原样读出；观察项会报告，但不决定结果；一台 PC 上的对话检查就是云上接法的检查去掉 sandbox 停止那两项；只有运行时报告了沙箱，命令才算在沙箱里执行；报错信息里出现工作目录外的文件名，不算读到了这个文件；模型服务的检查要求列出模型、发出工具调用、回答用到命令的输出；内核的连接日志被分成本机模型服务、DNS、汇率 API 和其他主机 |
 
 这些测试证明不了的：
 
