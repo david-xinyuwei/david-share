@@ -1,0 +1,96 @@
+{
+  "tables": [
+    {
+      "$table": "OTelResources",
+      "Rows": "8",
+      "TableName": "PrimaryResult"
+    },
+    {
+      "$table": "OTelSpans",
+      "Rows": "93",
+      "TableName": "PrimaryResult"
+    },
+    {
+      "$table": "OTelLogs",
+      "Rows": "13",
+      "TableName": "PrimaryResult"
+    }
+  ],
+  "span_names": [
+    {
+      "Kind": "Client",
+      "Name": "HTTP POST",
+      "Spans": "16",
+      "TableName": "PrimaryResult"
+    },
+    {
+      "Kind": "Internal",
+      "Name": "response transfer",
+      "Spans": "13",
+      "TableName": "PrimaryResult"
+    },
+    {
+      "Kind": "Internal",
+      "Name": "inbound",
+      "Spans": "13",
+      "TableName": "PrimaryResult"
+    },
+    {
+      "Kind": "Internal",
+      "Name": "backend",
+      "Spans": "12",
+      "TableName": "PrimaryResult"
+    },
+    {
+      "Kind": "Internal",
+      "Name": "outbound",
+      "Spans": "12",
+      "TableName": "PrimaryResult"
+    },
+    {
+      "Kind": "Client",
+      "Name": "chat gpt-5.4-mini",
+      "Spans": "11",
+      "TableName": "PrimaryResult"
+    },
+    {
+      "Kind": "Server",
+      "Name": "POST /default/models/*",
+      "Spans": "11",
+      "TableName": "PrimaryResult"
+    },
+    {
+      "Kind": "Internal",
+      "Name": "on-error",
+      "Spans": "1",
+      "TableName": "PrimaryResult"
+    },
+    {
+      "Kind": "Server",
+      "Name": "POST /default/models",
+      "Spans": "1",
+      "TableName": "PrimaryResult"
+    },
+    {
+      "Kind": "Server",
+      "Name": "POST /default/toolservers/learn/mcp",
+      "Spans": "1",
+      "TableName": "PrimaryResult"
+    },
+    {
+      "Kind": "Client",
+      "Name": "tools/call microsoft_docs_fetch",
+      "Spans": "1",
+      "TableName": "PrimaryResult"
+    },
+    {
+      "Kind": "Server",
+      "Name": "tools/call microsoft_docs_fetch",
+      "Spans": "1",
+      "TableName": "PrimaryResult"
+    }
+  ],
+  "attr_keys": null,
+  "server_span": null,
+  "starter": null
+}

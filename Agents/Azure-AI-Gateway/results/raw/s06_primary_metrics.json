@@ -1,0 +1,183 @@
+{
+  "cost": 14,
+  "interval": "PT1M",
+  "namespace": "Microsoft.CognitiveServices/accounts",
+  "resourceregion": "swedencentral",
+  "timespan": "2026-11-30T03:48:38Z/2026-11-30T04:03:38Z",
+  "value": [
+    {
+      "displayDescription": "Number of calls made to the Azure OpenAI API over a period of time. Applies to PTU, PTU-Managed and Pay-as-you-go deployments. To breakdown API requests, you can add a filter or apply splitting by the following dimensions: ModelDeploymentName, ModelName, ModelVersion, StatusCode (successful, clienterrors, server errors), IsSpillover for spillover information, ServiceTier, StreamType (Streaming vs non-streaming requests) and operation.",
+      "errorCode": "Success",
+      "id": "/subscriptions/<subscription-id>/resourceGroups/<resource-group>/providers/Microsoft.CognitiveServices/accounts/<foundry-account>/providers/Microsoft.Insights/metrics/AzureOpenAIRequests",
+      "name": {
+        "localizedValue": "Azure OpenAI Requests",
+        "value": "AzureOpenAIRequests"
+      },
+      "resourceGroup": "<resource-group>",
+      "timeseries": [
+        {
+          "data": [
+            {
+              "timeStamp": "2026-11-30T03:48:00Z",
+              "total": 0.0
+            },
+            {
+              "timeStamp": "2026-11-30T03:49:00Z",
+              "total": 0.0
+            },
+            {
+              "timeStamp": "2026-11-30T03:50:00Z",
+              "total": 0.0
+            },
+            {
+              "timeStamp": "2026-11-30T03:51:00Z",
+              "total": 0.0
+            },
+            {
+              "timeStamp": "2026-11-30T03:52:00Z",
+              "total": 0.0
+            },
+            {
+              "timeStamp": "2026-11-30T03:53:00Z",
+              "total": 0.0
+            },
+            {
+              "timeStamp": "2026-11-30T03:54:00Z",
+              "total": 0.0
+            },
+            {
+              "timeStamp": "2026-11-30T03:55:00Z",
+              "total": 0.0
+            },
+            {
+              "timeStamp": "2026-11-30T03:56:00Z",
+              "total": 0.0
+            },
+            {
+              "timeStamp": "2026-11-30T03:57:00Z",
+              "total": 0.0
+            },
+            {
+              "timeStamp": "2026-11-30T03:58:00Z",
+              "total": 6.0
+            },
+            {
+              "timeStamp": "2026-11-30T03:59:00Z",
+              "total": 1.0
+            },
+            {
+              "timeStamp": "2026-11-30T04:00:00Z",
+              "total": 1.0
+            },
+            {
+              "timeStamp": "2026-11-30T04:01:00Z",
+              "total": 0.0
+            },
+            {
+              "timeStamp": "2026-11-30T04:02:00Z",
+              "total": 1.0
+            }
+          ],
+          "metadatavalues": [
+            {
+              "name": {
+                "localizedValue": "modeldeploymentname",
+                "value": "modeldeploymentname"
+              },
+              "value": "gpt-5.4-mini-tiny"
+            },
+            {
+              "name": {
+                "localizedValue": "statuscode",
+                "value": "statuscode"
+              },
+              "value": "429"
+            }
+          ]
+        },
+        {
+          "data": [
+            {
+              "timeStamp": "2026-11-30T03:48:00Z",
+              "total": 0.0
+            },
+            {
+              "timeStamp": "2026-11-30T03:49:00Z",
+              "total": 0.0
+            },
+            {
+              "timeStamp": "2026-11-30T03:50:00Z",
+              "total": 0.0
+            },
+            {
+              "timeStamp": "2026-11-30T03:51:00Z",
+              "total": 0.0
+            },
+            {
+              "timeStamp": "2026-11-30T03:52:00Z",
+              "total": 0.0
+            },
+            {
+              "timeStamp": "2026-11-30T03:53:00Z",
+              "total": 0.0
+            },
+            {
+              "timeStamp": "2026-11-30T03:54:00Z",
+              "total": 0.0
+            },
+            {
+              "timeStamp": "2026-11-30T03:55:00Z",
+              "total": 0.0
+            },
+            {
+              "timeStamp": "2026-11-30T03:56:00Z",
+              "total": 0.0
+            },
+            {
+              "timeStamp": "2026-11-30T03:57:00Z",
+              "total": 0.0
+            },
+            {
+              "timeStamp": "2026-11-30T03:58:00Z",
+              "total": 2.0
+            },
+            {
+              "timeStamp": "2026-11-30T03:59:00Z",
+              "total": 1.0
+            },
+            {
+              "timeStamp": "2026-11-30T04:00:00Z",
+              "total": 1.0
+            },
+            {
+              "timeStamp": "2026-11-30T04:01:00Z",
+              "total": 0.0
+            },
+            {
+              "timeStamp": "2026-11-30T04:02:00Z",
+              "total": 2.0
+            }
+          ],
+          "metadatavalues": [
+            {
+              "name": {
+                "localizedValue": "modeldeploymentname",
+                "value": "modeldeploymentname"
+              },
+              "value": "gpt-5.4-mini-tiny"
+            },
+            {
+              "name": {
+                "localizedValue": "statuscode",
+                "value": "statuscode"
+              },
+              "value": "200"
+            }
+          ]
+        }
+      ],
+      "type": "Microsoft.Insights/metrics",
+      "unit": "Count"
+    }
+  ]
+}

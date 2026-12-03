@@ -1,0 +1,135 @@
+{
+  "status": 200,
+  "seconds": 3.04,
+  "headers": {
+    "x-ratelimit-renewalperiod-tokens": "60",
+    "x-ratelimit-limit-tokens": "50000",
+    "x-ratelimit-key": "gpt-5.4-mini",
+    "x-ratelimit-limit-requests": "50",
+    "x-ms-region": "Sweden Central",
+    "x-ratelimit-abusepenalty-active": "False",
+    "x-ms-served-model": "gpt-5.4-mini-2026-03-17",
+    "x-ms-client-request-id": "Not-Set",
+    "apim-request-id": "c977783b-0882-4507-b0e8-7cb0b2ee4e0e",
+    "x-ratelimit-reset-requests": "1",
+    "x-ratelimit-remaining-requests": "49",
+    "x-ms-rai-invoked": "true",
+    "x-ratelimit-remaining-tokens": "49966",
+    "x-ratelimit-reset-tokens": "0",
+    "x-ratelimit-renewalperiod-requests": "60",
+    "x-ms-is-spilled-over": "false"
+  },
+  "body": {
+    "choices": [
+      {
+        "content_filter_results": {
+          "hate": {
+            "filtered": false,
+            "severity": "safe"
+          },
+          "protected_material_code": {
+            "detected": false,
+            "filtered": false
+          },
+          "protected_material_text": {
+            "detected": false,
+            "filtered": false
+          },
+          "self_harm": {
+            "filtered": false,
+            "severity": "safe"
+          },
+          "sexual": {
+            "filtered": false,
+            "severity": "safe"
+          },
+          "violence": {
+            "filtered": false,
+            "severity": "safe"
+          }
+        },
+        "finish_reason": "stop",
+        "index": 0,
+        "logprobs": null,
+        "message": {
+          "annotations": [],
+          "content": "At the castle gate, two medieval armies drew up in grim formation, their banners snapping in the wind as the sound of drums and shouted orders echoed against the stone walls. Knights, men-at-arms, and archers held their positions in tense silence, each side waiting for the first movement that would decide the day. The gate itself stood like a mute witness between them, the narrow pass before it heavy with dread, resolve, and the weight of what was to come.",
+          "refusal": null,
+          "role": "assistant"
+        }
+      }
+    ],
+    "created": 1796011631,
+    "id": "chatcmpl-EpmxTgK1t8TD3ulUBj1XklM4ML5lm",
+    "model": "gpt-5.4-mini-2026-03-17",
+    "object": "chat.completion",
+    "prompt_filter_results": [
+      {
+        "prompt_index": 0,
+        "content_filter_results": {
+          "hate": {
+            "filtered": false,
+            "severity": "safe"
+          },
+          "jailbreak": {
+            "detected": false,
+            "filtered": false
+          },
+          "self_harm": {
+            "filtered": false,
+            "severity": "safe"
+          },
+          "sexual": {
+            "filtered": false,
+            "severity": "safe"
+          },
+          "violence": {
+            "filtered": false,
+            "severity": "safe"
+          }
+        }
+      }
+    ],
+    "routing": {
+      "serving_pipereplica": "d20261107084209-f0456bf4-default-r2-dp0-default"
+    },
+    "service_tier": "default",
+    "system_fingerprint": null,
+    "usage": {
+      "completion_tokens": 98,
+      "completion_tokens_details": {
+        "accepted_prediction_tokens": 0,
+        "audio_tokens": 0,
+        "reasoning_tokens": 0,
+        "rejected_prediction_tokens": 0
+      },
+      "latency_checkpoint": {
+        "engine_tbt_ms": 6,
+        "engine_ttft_ms": 28,
+        "engine_ttlt_ms": 586,
+        "pre_inference_ms": 348,
+        "service_tbt_ms": 6,
+        "service_ttft_ms": 843,
+        "service_ttlt_ms": 1406,
+        "user_visible_ttft_ms": 495
+      },
+      "prompt_tokens": 34,
+      "prompt_tokens_details": {
+        "audio_tokens": 0,
+        "cached_tokens": 0
+      },
+      "total_tokens": 132
+    }
+  },
+  "request": {
+    "messages": [
+      {
+        "content": "For a historical novel, write three non-graphic sentences that describe, at a high level, two medieval armies meeting at a castle gate.",
+        "role": "user"
+      }
+    ],
+    "max_completion_tokens": 200,
+    "reasoning_effort": "none",
+    "model": "gpt-5.4-mini"
+  }
+}

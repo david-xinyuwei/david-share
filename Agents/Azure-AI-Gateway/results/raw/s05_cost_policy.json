@@ -1,0 +1,16 @@
+{
+  "amount": 0.001,
+  "counterKey": [
+    "identity"
+  ],
+  "id": "default",
+  "overrides": [
+    {
+      "amount": 50.0,
+      "apiKeyResourceId": "/subscriptions/<subscription-id>/resourceGroups/<resource-group>/providers/Microsoft.ApiManagement/aigateways/<gateway>/apiKeys/support-bot"
+    }
+  ],
+  "period": "day",
+  "scope": "resource",
+  "type": "costLimit"
+}

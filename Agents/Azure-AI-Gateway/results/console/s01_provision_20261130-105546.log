@@ -1,0 +1,94 @@
+[2026-11-30 10:55:46 +08:00] Stage 1: lab 01 + lab 02
+
+PS> az account show --query "{name:name, id:id}" -o table
+
+PS> az group create -n <resource-group> -l swedencentral --tags purpose=aigateway-test
+🚀 Gateway <gateway> already exists (created 10:51 by this run's first attempt; the create call was interrupted, ARM finished it)
+
+PS> az aigateway show -g <resource-group> -n <gateway> --query "{name:name, location:location, sku:sku.name, state:properties.provisioningState, host:properties.frontend.defaultHostname}" -o table
+  saved raw\s01_gateway.json
+
+PS> az cognitiveservices account create -g <resource-group> -n <foundry-account> -l swedencentral --kind AIServices --sku S0 --custom-domain <foundry-account> --yes
+✨ Foundry account <foundry-account> is ready (175.7 s)
+
+PS> az cognitiveservices account deployment create -g <resource-group> -n <foundry-account> --deployment-name gpt-5.4-mini --model-name gpt-5.4-mini --model-version 2026-03-17 --model-format OpenAI --sku-name GlobalStandard --sku-capacity 50
+  (12.1 s)
+
+PS> az cognitiveservices account deployment create -g <resource-group> -n <foundry-account> --deployment-name gpt-6-sol --model-name gpt-6-sol --model-version 2026-09-22 --model-format OpenAI --sku-name GlobalStandard --sku-capacity 50
+  (8.4 s)
+ERROR: The command failed with an unexpected error. Here is the traceback:
+ERROR: HTTPSConnectionPool(host='management.azure.com', port=443): Max retries exceeded with url: /subscriptions/<subscription-id>/resourceGroups/<resource-group>/providers/Microsoft.ApiManagement/aigateways/<gateway>?api-version=2026-11-01 (Caused by ConnectTimeoutError(<HTTPSConnection(host='management.azure.com', port=443) at 0x1ff6ae98e10>, 'Connection to management.azure.com timed out. (connect timeout=None)'))
+Traceback (most recent call last):
+  File "D:\a\_work\1\s\build_scripts\windows\artifacts\cli\Lib\site-packages\urllib3/connection.py", line 204, in _new_conn
+  File "D:\a\_work\1\s\build_scripts\windows\artifacts\cli\Lib\site-packages\urllib3/util/connection.py", line 85, in create_connection
+  File "D:\a\_work\1\s\build_scripts\windows\artifacts\cli\Lib\site-packages\urllib3/util/connection.py", line 73, in create_connection
+TimeoutError: [WinError 10060] 由于连接方在一段时间后没有正确答复或连接的主机没有反应，连接尝试失败。
+
+The above exception was the direct cause of the following exception:
+
+Traceback (most recent call last):
+  File "D:\a\_work\1\s\build_scripts\windows\artifacts\cli\Lib\site-packages\urllib3/connectionpool.py", line 788, in urlopen
+  File "D:\a\_work\1\s\build_scripts\windows\artifacts\cli\Lib\site-packages\urllib3/connectionpool.py", line 488, in _make_request
+  File "D:\a\_work\1\s\build_scripts\windows\artifacts\cli\Lib\site-packages\urllib3/connectionpool.py", line 464, in _make_request
+  File "D:\a\_work\1\s\build_scripts\windows\artifacts\cli\Lib\site-packages\urllib3/connectionpool.py", line 1106, in _validate_conn
+  File "D:\a\_work\1\s\build_scripts\windows\artifacts\cli\Lib\site-packages\urllib3/connection.py", line 759, in connect
+  File "D:\a\_work\1\s\build_scripts\windows\artifacts\cli\Lib\site-packages\urllib3/connection.py", line 213, in _new_conn
+urllib3.exceptions.ConnectTimeoutError: (<HTTPSConnection(host='management.azure.com', port=443) at 0x1ff6ae98e10>, 'Connection to management.azure.com timed out. (connect timeout=None)')
+
+The above exception was the direct cause of the following exception:
+
+Traceback (most recent call last):
+  File "D:\a\_work\1\s\build_scripts\windows\artifacts\cli\Lib\site-packages\requests/adapters.py", line 645, in send
+  File "D:\a\_work\1\s\build_scripts\windows\artifacts\cli\Lib\site-packages\urllib3/connectionpool.py", line 842, in urlopen
+  File "D:\a\_work\1\s\build_scripts\windows\artifacts\cli\Lib\site-packages\urllib3/util/retry.py", line 543, in increment
+urllib3.exceptions.MaxRetryError: HTTPSConnectionPool(host='management.azure.com', port=443): Max retries exceeded with url: /subscriptions/<subscription-id>/resourceGroups/<resource-group>/providers/Microsoft.ApiManagement/aigateways/<gateway>?api-version=2026-11-01 (Caused by ConnectTimeoutError(<HTTPSConnection(host='management.azure.com', port=443) at 0x1ff6ae98e10>, 'Connection to management.azure.com timed out. (connect timeout=None)'))
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "D:\a\_work\1\s\build_scripts\windows\artifacts\cli\Lib\site-packages\knack/cli.py", line 233, in invoke
+  File "D:\a\_work\1\s\build_scripts\windows\artifacts\cli\Lib\site-packages\azure/cli/core/commands/__init__.py", line 677, in execute
+  File "D:\a\_work\1\s\build_scripts\windows\artifacts\cli\Lib\site-packages\azure/cli/core/commands/__init__.py", line 820, in _run_jobs_serially
+  File "D:\a\_work\1\s\build_scripts\windows\artifacts\cli\Lib\site-packages\azure/cli/core/commands/__init__.py", line 789, in _run_job
+  File "D:\a\_work\1\s\build_scripts\windows\artifacts\cli\Lib\site-packages\azure/cli/core/aaz/_command.py", line 154, in __call__
+  File "<azure-config-dir>\cliextensions\aigateway\azext_aigateway\_rp.py", line 2139, in route_command
+    return _route_command(
+        command,
+    ...<5 lines>...
+        configured_sub=configured_sub,
+    )
+  File "<azure-config-dir>\cliextensions\aigateway\azext_aigateway\_rp.py", line 2389, in _route_command
+    resource = client.get()
+  File "<azure-config-dir>\cliextensions\aigateway\azext_aigateway\_rp.py", line 381, in get
+    return self.request("GET", operation_id="AIGateway_Get").json()
+           ~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<azure-config-dir>\cliextensions\aigateway\azext_aigateway\_rp.py", line 361, in request
+    return send_raw_request(
+        self.cli_ctx, method, url,
+        body=json.dumps(body) if body is not None else None,
+        headers=[f"{name}={value}" for name, value in headers.items()] if headers else None,
+    )
+  File "D:\a\_work\1\s\build_scripts\windows\artifacts\cli\Lib\site-packages\azure/cli/core/util.py", line 1091, in send_raw_request
+  File "D:\a\_work\1\s\build_scripts\windows\artifacts\cli\Lib\site-packages\requests/sessions.py", line 706, in send
+  File "D:\a\_work\1\s\build_scripts\windows\artifacts\cli\Lib\site-packages\requests/adapters.py", line 666, in send
+requests.exceptions.ConnectTimeout: HTTPSConnectionPool(host='management.azure.com', port=443): Max retries exceeded with url: /subscriptions/<subscription-id>/resourceGroups/<resource-group>/providers/Microsoft.ApiManagement/aigateways/<gateway>?api-version=2026-11-01 (Caused by ConnectTimeoutError(<HTTPSConnection(host='management.azure.com', port=443) at 0x1ff6ae98e10>, 'Connection to management.azure.com timed out. (connect timeout=None)'))
+To check existing issues, please visit: https://github.com/Azure/azure-cli/issues
+🆔 Gateway:
+🌐 Runtime URL: https://<gateway-host>
+🌐 Foundry endpoint: https://<foundry-account>.cognitiveservices.azure.com/
+
+PS> az role assignment create --assignee-object-id $PRINCIPAL_ID --assignee-principal-type ServicePrincipal --role "53ca6127-db72-4b80-b1b0-d745d6d5456d" --scope $FOUNDRY_ID
+🔐 The gateway's identity has the Foundry User role on <foundry-account>
+
+PS> az aigateway model-provider create -g <resource-group> --gateway-name <gateway> -n foundry-models --kind Foundry --display-name "Foundry models" --foundry "{endpoint:'<foundry endpoint>',resourceIds:[<foundry id>],authentication:{kind:ManagedIdentity,...}}"
+
+PS> az aigateway model create -g <resource-group> --gateway-name <gateway> --provider-name foundry-models -n gpt-5.4-mini --api-format OpenAIChatCompletions --supported-endpoints /openai/v1/chat/completions /openai/v1/responses --deployment-config "{resourceId:<foundry id>/deployments/gpt-5.4-mini,modelName:gpt-5.4-mini,modelVersion:2026-03-17}"
+
+PS> az aigateway model create -g <resource-group> --gateway-name <gateway> --provider-name foundry-models -n gpt-6-sol --api-format OpenAIChatCompletions --supported-endpoints /openai/v1/chat/completions /openai/v1/responses --deployment-config "{resourceId:<foundry id>/deployments/gpt-6-sol,modelName:gpt-6-sol,modelVersion:2026-09-22}"
+
+PS> az aigateway model-alias set -g <resource-group> --gateway-name <gateway> -n gpt-5.4-mini --backend-model resource-id="<models>/gpt-5.4-mini"
+ERROR: Each alias target must be a model ARM ID under the selected gateway's default workspace (/subscriptions/<subscription-id>/resourceGroups/<resource-group>/providers/Microsoft.ApiManagement/aigateways/<gateway>/workspaces/default/modelProviders/{provider}/models/{model}) or a <provider>/<model> shorthand. No request was sent.
+**********************
+PowerShell 记录结束
+结束时间: 20261130110115
+**********************

@@ -1,0 +1,18 @@
+{
+  "status": 401,
+  "seconds": 1.48,
+  "headers": {},
+  "body": {
+    "statusCode": 401,
+    "message": "Unauthorized. Missing or invalid Entra ID token, or missing Data.All scope."
+  },
+  "request": {
+    "messages": [
+      {
+        "content": "ping",
+        "role": "user"
+      }
+    ],
+    "model": "gpt-5.4-mini"
+  }
+}

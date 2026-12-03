@@ -1,0 +1,48 @@
+{
+  "id": "/subscriptions/<subscription-id>/resourceGroups/<resource-group>/providers/Microsoft.ApiManagement/aigateways/<gateway>/workspaces/default/aliases/chat-failover",
+  "name": "chat-failover",
+  "properties": {
+    "aliasName": "chat-failover",
+    "backendModels": [
+      {
+        "priority": 0,
+        "resourceId": "/subscriptions/<subscription-id>/resourceGroups/<resource-group>/providers/Microsoft.ApiManagement/aigateways/<gateway>/workspaces/default/modelProviders/foundry-models/models/gpt-5.4-mini-tiny",
+        "weight": 1
+      },
+      {
+        "priority": 1,
+        "resourceId": "/subscriptions/<subscription-id>/resourceGroups/<resource-group>/providers/Microsoft.ApiManagement/aigateways/<gateway>/workspaces/default/modelProviders/foundry-models/models/gpt-6-sol",
+        "weight": 1
+      }
+    ],
+    "description": "Prefers the tiny deployment",
+    "failures": [
+      {
+        "excludeFor": "PT30S",
+        "when": "@cel(response != null && response.status_code == 429)"
+      }
+    ],
+    "gatewayEndpoints": [
+      {
+        "api": "v1/chat/completions",
+        "baseUrl": "https://<gateway-host>/default/models/openai/v1",
+        "url": "https://<gateway-host>/default/models/openai/v1/chat/completions"
+      },
+      {
+        "api": "v1/responses",
+        "baseUrl": "https://<gateway-host>/default/models/openai/v1",
+        "url": "https://<gateway-host>/default/models/openai/v1/responses"
+      }
+    ],
+    "maxRetryAttempts": 3,
+    "provisioningState": "Succeeded",
+    "selectionOrder": [
+      "priority"
+    ],
+    "supportedEndpoints": [
+      "/openai/v1/chat/completions",
+      "/openai/v1/responses"
+    ]
+  },
+  "type": "Microsoft.ApiManagement/aigateways/workspaces/aliases"
+}

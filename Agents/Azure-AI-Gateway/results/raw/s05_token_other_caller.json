@@ -1,0 +1,135 @@
+{
+  "status": 200,
+  "seconds": 3.15,
+  "headers": {
+    "x-ratelimit-renewalperiod-tokens": "60",
+    "x-ratelimit-limit-tokens": "50000",
+    "x-ratelimit-key": "gpt-5.4-mini",
+    "x-ratelimit-limit-requests": "50",
+    "x-ms-region": "Sweden Central",
+    "x-ratelimit-abusepenalty-active": "False",
+    "x-ms-served-model": "gpt-5.4-mini-2026-03-17",
+    "x-ms-client-request-id": "Not-Set",
+    "apim-request-id": "fc8b877d-f352-4450-8a9e-f83ebb757bf0",
+    "x-ratelimit-reset-requests": "1",
+    "x-ratelimit-remaining-requests": "49",
+    "x-ms-rai-invoked": "true",
+    "x-ratelimit-remaining-tokens": "49977",
+    "x-ratelimit-reset-tokens": "0",
+    "x-ratelimit-renewalperiod-requests": "60",
+    "x-ms-is-spilled-over": "false"
+  },
+  "body": {
+    "choices": [
+      {
+        "content_filter_results": {
+          "hate": {
+            "filtered": false,
+            "severity": "safe"
+          },
+          "protected_material_code": {
+            "detected": false,
+            "filtered": false
+          },
+          "protected_material_text": {
+            "detected": false,
+            "filtered": false
+          },
+          "self_harm": {
+            "filtered": false,
+            "severity": "safe"
+          },
+          "sexual": {
+            "filtered": false,
+            "severity": "safe"
+          },
+          "violence": {
+            "filtered": false,
+            "severity": "safe"
+          }
+        },
+        "finish_reason": "stop",
+        "index": 0,
+        "logprobs": null,
+        "message": {
+          "annotations": [],
+          "content": "We’re excited to share a new update for our AI gateway, designed to give teams better control over how models and tools are accessed, monitored, and governed. This release introduces centralized policy enforcement across your AI stack, making it easier to define which models can be used, which tools can be called, and under what conditions.\n\nWith improved routing and access controls, you can now direct requests to the right model based on cost, latency, or capability, while maintaining consistent guardrails across every interaction. New observability features provide deeper insights into usage, performance, and potential policy violations, helping teams troubleshoot faster and make informed decisions.\n\nWe’ve also strengthened security with audit logs, fine-grained permissions, and support for enterprise compliance workflows. Whether you’re deploying internal assistants or production AI apps, this update helps you scale with confidence, reduce risk, and keep governance aligned with business needs.",
+          "refusal": null,
+          "role": "assistant"
+        }
+      }
+    ],
+    "created": 1796010585,
+    "id": "chatcmpl-EpmgbS1myv5qkLzcNKnvoxxqA3YTA",
+    "model": "gpt-5.4-mini-2026-03-17",
+    "object": "chat.completion",
+    "prompt_filter_results": [
+      {
+        "prompt_index": 0,
+        "content_filter_results": {
+          "hate": {
+            "filtered": false,
+            "severity": "safe"
+          },
+          "jailbreak": {
+            "detected": false,
+            "filtered": false
+          },
+          "self_harm": {
+            "filtered": false,
+            "severity": "safe"
+          },
+          "sexual": {
+            "filtered": false,
+            "severity": "safe"
+          },
+          "violence": {
+            "filtered": false,
+            "severity": "safe"
+          }
+        }
+      }
+    ],
+    "routing": {
+      "serving_pipereplica": "d20261107084209-f0456bf4-default-r0-dp0-default"
+    },
+    "service_tier": "default",
+    "system_fingerprint": null,
+    "usage": {
+      "completion_tokens": 179,
+      "completion_tokens_details": {
+        "accepted_prediction_tokens": 0,
+        "audio_tokens": 0,
+        "reasoning_tokens": 0,
+        "rejected_prediction_tokens": 0
+      },
+      "latency_checkpoint": {
+        "engine_tbt_ms": 5,
+        "engine_ttft_ms": 28,
+        "engine_ttlt_ms": 942,
+        "pre_inference_ms": 174,
+        "service_tbt_ms": 5,
+        "service_ttft_ms": 777,
+        "service_ttlt_ms": 1666,
+        "user_visible_ttft_ms": 602
+      },
+      "prompt_tokens": 23,
+      "prompt_tokens_details": {
+        "audio_tokens": 0,
+        "cached_tokens": 0
+      },
+      "total_tokens": 202
+    }
+  },
+  "request": {
+    "messages": [
+      {
+        "content": "Write a 150-word product update about an AI gateway that governs models and tools.",
+        "role": "user"
+      }
+    ],
+    "max_completion_tokens": 250,
+    "reasoning_effort": "none",
+    "model": "gpt-5.4-mini"
+  }
+}

@@ -1,0 +1,135 @@
+[2026-11-30 12:18:23 +08:00] Stage 8: labs 04 and 05, MCP server learn
+🔑 Key app-first-call: in AI_GATEWAY_API_KEY (32 characters, not shown)
+WARNING: No MCP servers found. Run 'az aigateway mcp create' with --endpoints to add one.
+
+PS> az aigateway mcp create -g <resource-group> --gateway-name <gateway> -n learn --display-name "Microsoft Learn" --description "Search and fetch official Microsoft documentation and code samples." --endpoints '@endpoints.json'
+Waiting 30 s
+
+PS> ./infra/list-tools.ps1 -Server learn -Tool learn_microsoft_docs_search -Query "How do I add a token limit in AI Gateway?"      # official helper of lab 04
+MCP endpoint: https://<gateway-host>/default/toolservers/learn/mcp
+Server: Azure AI Gateway  protocol: 2025-03-26
+
+Tool                               Description
+----                               -----------
+learn_microsoft_docs_search        Search official Microsoft/Azure documentatio…
+learn_microsoft_code_sample_search Search for code snippets and examples in off…
+learn_microsoft_docs_fetch         Fetch and convert a Microsoft Learn document…
+3 tools published
+
+Calling learn_microsoft_docs_search with query: How do I add a token limit in AI Gateway?
+{"results":[{"title":"AI gateway in Azure API Management","content":"# AI gateway in Azure API Management\n## Scalability and performance\nOne of the main resources in generative AI services is *tokens*. Microsoft Foundry and other providers assign quotas for your model deployments as tokens per minute (TPM). You distribute these tokens across your model consumers, such as different applications, developer teams, or departments within the company.\nIf you have a single app connecting to an AI service backend, you can manage token consumption with a TPM limit that you set directly on the model 
+...
+
+
+PS> az aigateway mcp source add -g <resource-group> --gateway-name <gateway> -n learn --namespace docs --kind mcp --required false --mcp '@mcp.json'   # the same Learn server again, optional
+
+PS> ./infra/list-tools.ps1 -Server learn      # tools of both backends, kept apart by namespace
+MCP endpoint: https://<gateway-host>/default/toolservers/learn/mcp
+Server: Azure AI Gateway  protocol: 2025-03-26
+
+Tool                               Description
+----                               -----------
+learn_microsoft_docs_search        Search official Microsoft/Azure documentatio…
+learn_microsoft_code_sample_search Search for code snippets and examples in off…
+learn_microsoft_docs_fetch         Fetch and convert a Microsoft Learn document…
+docs_microsoft_docs_search         Search official Microsoft/Azure documentatio…
+docs_microsoft_code_sample_search  Search for code snippets and examples in off…
+docs_microsoft_docs_fetch          Fetch and convert a Microsoft Learn document…
+6 tools published
+
+
+PS> az aigateway mcp update -g <resource-group> --gateway-name <gateway> -n learn --versions 2025-06-18 --query properties.versions
+
+PS> POST https://<gateway-host>/default/toolservers/learn/mcp   initialize, protocolVersion 2025-03-26
+HTTP 200  {"jsonrpc":"2.0","id":1,"result":{"protocolVersion":"2025-06-18","capabilities":{"tools":{"listChanged":true}},"serverInfo":{"name":"Azure AI Gateway","version":"1.0.0"}}}
+
+PS> POST https://<gateway-host>/default/toolservers/learn/mcp   tools/list with MCP-Protocol-Version 2026-07-28 (not in the list): expect 400
+HTTP 400  { "statusCode": 400, "message": "Unsupported MCP-Protocol-Version" }
+
+PS> az aigateway mcp update -g <resource-group> --gateway-name <gateway> -n learn --allow-list "*_search" --block-list "*code_sample*"
+
+PS> ./infra/list-tools.ps1 -Server learn -Tool learn_microsoft_docs_search -Query "What is AI Gateway?"      # official helper of lab 05
+MCP endpoint: https://<gateway-host>/default/toolservers/learn/mcp
+Server: Azure AI Gateway  protocol: 2025-06-18
+
+Tool                               Description
+----                               -----------
+docs_microsoft_code_sample_search  Search for code snippets and examples in off…
+docs_microsoft_docs_search         Search official Microsoft/Azure documentatio…
+learn_microsoft_code_sample_search Search for code snippets and examples in off…
+learn_microsoft_docs_search        Search official Microsoft/Azure documentatio…
+4 tools published
+
+Calling learn_microsoft_docs_search with query: What is AI Gateway?
+{"results":[{"title":"What is AI Gateway?","content":"# What is AI Gateway?\nAI Gateway is a managed gateway for AI traffic, including requests to AI models and Model Context Protocol (MCP) servers. It gives organizations a shared point of control for how applications and agents connect to AI services, consume resources, and access tools.\nAs AI adoption grows, teams connect to models and tools operated by different providers. Managing each connection independently can duplicate credential handling and consumption controls while making usage harder to understand. AI Gateway brings those connec
+...
+
+
+PS> ./infra/list-tools.ps1 -Server learn -Tool learn_microsoft_code_sample_search -Query "Python MCP client"      # listed but blocked
+MCP endpoint: https://<gateway-host>/default/toolservers/learn/mcp
+Server: Azure AI Gateway  protocol: 2025-06-18
+
+Tool                               Description
+----                               -----------
+docs_microsoft_code_sample_search  Search for code snippets and examples in off…
+docs_microsoft_docs_search         Search official Microsoft/Azure documentatio…
+learn_microsoft_code_sample_search Search for code snippets and examples in off…
+learn_microsoft_docs_search        Search official Microsoft/Azure documentatio…
+4 tools published
+
+Calling learn_microsoft_code_sample_search with query: Python MCP client
+PS>TerminatingError(): "The tool call failed: {"jsonrpc":"2.0","id":3,"result":{"isError":true,"content":[{"type":"text","text":"Tool 'learn_microsoft_code_sample_search' is blocked by the gateway. Do not retry this tool."}],"_meta":{"com.microsoft.azure.ai.gateway/denial":{"code":"ToolNotAvailable","correlationId":"804fce43-990c-4a67-9eb7-8ddb9efbd532"}}}}"
+>> TerminatingError(): "The tool call failed: {"jsonrpc":"2.0","id":3,"result":{"isError":true,"content":[{"type":"text","text":"Tool 'learn_microsoft_code_sample_search' is blocked by the gateway. Do not retry this tool."}],"_meta":{"com.microsoft.azure.ai.gateway/denial":{"code":"ToolNotAvailable","correlationId":"804fce43-990c-4a67-9eb7-8ddb9efbd532"}}}}"
+❌ The tool call failed: {"jsonrpc":"2.0","id":3,"result":{"isError":true,"content":[{"type":"text","text":"Tool 'learn_microsoft_code_sample_search' is blocked by the gateway. Do not retry this tool."}],"_meta":{"com.microsoft.azure.ai.gateway/denial":{"code":"ToolNotAvailable","correlationId":"804fce43-990c-4a67-9eb7-8ddb9efbd532"}}}}
+
+PS> az rest --method patch --url .../toolServers/learn --body '{"properties":{"accessState":"blocked"}}'
+
+PS> ./infra/list-tools.ps1 -Server learn      # expect initialize to fail with AccessBlockedByGateway
+MCP endpoint: https://<gateway-host>/default/toolservers/learn/mcp
+PS>TerminatingError(): "initialize returned an error: {"jsonrpc":"2.0","id":1,"error":{"code":-32000,"message":"Access to MCP server 'learn' is blocked.","data":{"code":"AccessBlockedByGateway","target":"learn","correlationId":"44d343ec-cd88-40d0-a07c-78fee8292399"}}}"
+>> TerminatingError(): "initialize returned an error: {"jsonrpc":"2.0","id":1,"error":{"code":-32000,"message":"Access to MCP server 'learn' is blocked.","data":{"code":"AccessBlockedByGateway","target":"learn","correlationId":"44d343ec-cd88-40d0-a07c-78fee8292399"}}}"
+❌ initialize returned an error: {"jsonrpc":"2.0","id":1,"error":{"code":-32000,"message":"Access to MCP server 'learn' is blocked.","data":{"code":"AccessBlockedByGateway","target":"learn","correlationId":"44d343ec-cd88-40d0-a07c-78fee8292399"}}}
+
+PS> az rest --method patch --url .../toolServers/learn --body '{"properties":{"accessState":"active"}}'
+
+PS> ./infra/list-tools.ps1 -Server learn      # connects again
+MCP endpoint: https://<gateway-host>/default/toolservers/learn/mcp
+Server: Azure AI Gateway  protocol: 2025-06-18
+
+Tool                               Description
+----                               -----------
+docs_microsoft_code_sample_search  Search for code snippets and examples in off…
+docs_microsoft_docs_search         Search official Microsoft/Azure documentatio…
+learn_microsoft_code_sample_search Search for code snippets and examples in off…
+learn_microsoft_docs_search        Search official Microsoft/Azure documentatio…
+4 tools published
+
+
+PS> az aigateway mcp update -g <resource-group> --gateway-name <gateway> -n learn --policies '@policies.json'   # requestRateLimit: 5 calls per 30 s per caller identity
+
+PS> ./infra/trigger-request-rate.ps1 -Server learn -Requests 8      # official helper of lab 05: expect 429 after 5 calls in 30 s
+MCP endpoint: https://<gateway-host>/default/toolservers/learn/mcp
+
+Request Method                    Status Retry-After
+------- ------                    ------ -----------
+      1 initialize                   200 -
+      2 notifications/initialized    202 -
+      3 tools/list                   200 -
+      4 tools/list                   200 -
+      5 tools/list                   200 -
+      6 tools/list                   200 -
+      7 tools/list                   200 -
+      8 tools/list                   200 -
+      9 tools/list                   429 5
+     10 tools/list                   429 4
+Last response body:
+{ "statusCode": 429, "message": "Rate limit is exceeded. Try again in 4 seconds." }
+
+  saved raw\s08_mcp_server.json
+
+PS> Clean up (configuration only): remove the rate limit, clear the allow and block lists; the server stays
+[2026-11-30 12:25:11 +08:00] STAGE8=DONE
+**********************
+PowerShell 记录结束
+结束时间: 20261130122511
+**********************

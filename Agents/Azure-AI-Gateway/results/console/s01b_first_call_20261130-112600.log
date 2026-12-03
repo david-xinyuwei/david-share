@@ -1,0 +1,37 @@
+[2026-11-30 11:26:00 +08:00] Stage 1b: lab 02 aliases, key, first call
+🆔 Gateway: /subscriptions/<subscription-id>/resourceGroups/<resource-group>/providers/Microsoft.ApiManagement/aigateways/<gateway>
+🌐 Runtime URL: https://<gateway-host>
+
+PS> az aigateway model-alias set -g <resource-group> --gateway-name <gateway> -n gpt-5.4-mini --backend-model resource-id="$MODELS/gpt-5.4-mini"
+
+PS> az aigateway model-alias set -g <resource-group> --gateway-name <gateway> -n gpt-6-sol --backend-model resource-id="$MODELS/gpt-6-sol"
+
+PS> az aigateway api-key create -g <resource-group> --gateway-name <gateway> -n app-first-call --query "{name:name, state:properties.state}"
+🔑 Key app-first-call: in AI_GATEWAY_API_KEY (32 characters, not shown)
+
+PS> az aigateway model list -g <resource-group> --gateway-name <gateway> --query "[].{name:name, provider:properties.providerKind}" -o table
+
+PS> az aigateway model-alias list -g <resource-group> --gateway-name <gateway> --query "[].{alias:properties.aliasName}" -o table
+
+PS> Invoke-WebRequest POST $AI_GATEWAY_URL/default/models/openai/v1/chat/completions  model=gpt-5.4-mini  'Write a one-sentence status update.'  (Authorization: Bearer <key>)
+HTTP 200  10.09 s  model: gpt-5.4-mini-2026-03-17  x-ms-served-model: gpt-5.4-mini-2026-03-17
+🤖 Here’s a concise one-sentence status update: **Progress is on track, with current tasks moving forward as planned and no major blockers at this time.**
+  saved raw\s01b_first_call_chat.json
+
+PS> Invoke-RestMethod POST $AI_GATEWAY_URL/default/models/openai/v1/responses  model=gpt-5.4-mini  input='Summarize what an AI gateway does in one sentence.'
+model: gpt-5.4-mini
+🤖 An AI gateway acts as a control layer that routes, secures, monitors, and manages requests between applications and AI models or providers.
+  saved raw\s01b_first_call_responses.json
+
+PS> Invoke-WebRequest POST $AI_GATEWAY_URL/default/models/openai/v1/chat/completions  model=gpt-5.4-mini  'ping'  (no Authorization header)
+🚦 Without a key: HTTP 401
+  saved raw\s01b_no_key.json
+
+PS> Invoke-WebRequest POST ... model=gpt-6-sol  'Say hi in five words.'
+HTTP 200  3.69 s  model: gpt-6-sol-2026-09-22
+  saved raw\s01b_sol_call.json
+[2026-11-30 11:28:03 +08:00] STAGE1B=PASS
+**********************
+PowerShell 记录结束
+结束时间: 20261130112803
+**********************

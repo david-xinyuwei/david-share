@@ -1,0 +1,135 @@
+{
+  "status": 200,
+  "seconds": 2.89,
+  "headers": {
+    "x-ratelimit-renewalperiod-tokens": "60",
+    "x-ratelimit-limit-tokens": "50000",
+    "x-ratelimit-key": "gpt-5.4-mini",
+    "x-ratelimit-limit-requests": "50",
+    "x-ms-region": "Sweden Central",
+    "x-ratelimit-abusepenalty-active": "False",
+    "x-ms-served-model": "gpt-5.4-mini-2026-03-17",
+    "x-ms-client-request-id": "Not-Set",
+    "apim-request-id": "848628f1-fdec-4c87-a920-0e8bf972ca54",
+    "x-ratelimit-reset-requests": "1",
+    "x-ratelimit-remaining-requests": "49",
+    "x-ms-rai-invoked": "true",
+    "x-ratelimit-remaining-tokens": "49966",
+    "x-ratelimit-reset-tokens": "0",
+    "x-ratelimit-renewalperiod-requests": "60",
+    "x-ms-is-spilled-over": "false"
+  },
+  "body": {
+    "choices": [
+      {
+        "content_filter_results": {
+          "hate": {
+            "filtered": false,
+            "severity": "safe"
+          },
+          "protected_material_code": {
+            "detected": false,
+            "filtered": false
+          },
+          "protected_material_text": {
+            "detected": false,
+            "filtered": false
+          },
+          "self_harm": {
+            "filtered": false,
+            "severity": "safe"
+          },
+          "sexual": {
+            "filtered": false,
+            "severity": "safe"
+          },
+          "violence": {
+            "filtered": false,
+            "severity": "safe"
+          }
+        },
+        "finish_reason": "stop",
+        "index": 0,
+        "logprobs": null,
+        "message": {
+          "annotations": [],
+          "content": "At the castle gate, two medieval armies drew near in a heavy silence, their banners shifting in the wind above ranks of steel and leather. Trumpets and shouted commands broke the stillness as shields tightened and spears angled forward, each side waiting for the first surge. The gate stood between them like a stern witness, as dust rose from the trampled ground and the field held its breath.",
+          "refusal": null,
+          "role": "assistant"
+        }
+      }
+    ],
+    "created": 1796011552,
+    "id": "chatcmpl-EpmwCmwp7nqJ2Wq6bnLFSMeliXQc2",
+    "model": "gpt-5.4-mini-2026-03-17",
+    "object": "chat.completion",
+    "prompt_filter_results": [
+      {
+        "prompt_index": 0,
+        "content_filter_results": {
+          "hate": {
+            "filtered": false,
+            "severity": "safe"
+          },
+          "jailbreak": {
+            "detected": false,
+            "filtered": false
+          },
+          "self_harm": {
+            "filtered": false,
+            "severity": "safe"
+          },
+          "sexual": {
+            "filtered": false,
+            "severity": "safe"
+          },
+          "violence": {
+            "filtered": false,
+            "severity": "safe"
+          }
+        }
+      }
+    ],
+    "routing": {
+      "serving_pipereplica": "d20261107084209-f0456bf4-default-r1-dp0-default"
+    },
+    "service_tier": "default",
+    "system_fingerprint": null,
+    "usage": {
+      "completion_tokens": 82,
+      "completion_tokens_details": {
+        "accepted_prediction_tokens": 0,
+        "audio_tokens": 0,
+        "reasoning_tokens": 0,
+        "rejected_prediction_tokens": 0
+      },
+      "latency_checkpoint": {
+        "engine_tbt_ms": 5,
+        "engine_ttft_ms": 28,
+        "engine_ttlt_ms": 483,
+        "pre_inference_ms": 242,
+        "service_tbt_ms": 6,
+        "service_ttft_ms": 877,
+        "service_ttlt_ms": 1377,
+        "user_visible_ttft_ms": 635
+      },
+      "prompt_tokens": 34,
+      "prompt_tokens_details": {
+        "audio_tokens": 0,
+        "cached_tokens": 0
+      },
+      "total_tokens": 116
+    }
+  },
+  "request": {
+    "messages": [
+      {
+        "content": "For a historical novel, write three non-graphic sentences that describe, at a high level, two medieval armies meeting at a castle gate.",
+        "role": "user"
+      }
+    ],
+    "max_completion_tokens": 200,
+    "reasoning_effort": "none",
+    "model": "gpt-5.4-mini"
+  }
+}

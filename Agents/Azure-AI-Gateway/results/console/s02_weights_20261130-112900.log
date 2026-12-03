@@ -1,0 +1,73 @@
+[2026-11-30 11:29:00 +08:00] Stage 2: lab 22 weights and priority
+🔑 Key app-first-call: in AI_GATEWAY_API_KEY (32 characters, not shown)
+
+PS> az aigateway model-alias set -g <resource-group> --gateway-name <gateway> -n chat --description "Canary: 80/20 between the current and the new model" --backend-model resource-id="$MODELS/gpt-5.4-mini" priority=0 weight=80 --backend-model resource-id="$MODELS/gpt-6-sol" priority=0 weight=20
+
+PS> ./infra/count-models.ps1 -Alias chat -Count 40      # official helper of lab 22, unchanged
+Sending 40 requests with "model": "chat"
+  1  gpt-5.4-mini-2026-03-17
+  2  gpt-5.4-mini-2026-03-17
+  3  gpt-5.4-mini-2026-03-17
+  4  gpt-5.4-mini-2026-03-17
+  5  gpt-6-sol-2026-09-22
+  6  gpt-5.4-mini-2026-03-17
+  7  gpt-5.4-mini-2026-03-17
+  8  gpt-5.4-mini-2026-03-17
+  9  gpt-5.4-mini-2026-03-17
+ 10  gpt-6-sol-2026-09-22
+ 11  gpt-5.4-mini-2026-03-17
+ 12  gpt-5.4-mini-2026-03-17
+ 13  gpt-5.4-mini-2026-03-17
+ 14  gpt-5.4-mini-2026-03-17
+ 15  gpt-6-sol-2026-09-22
+ 16  gpt-5.4-mini-2026-03-17
+ 17  gpt-5.4-mini-2026-03-17
+ 18  gpt-5.4-mini-2026-03-17
+ 19  gpt-5.4-mini-2026-03-17
+ 20  gpt-6-sol-2026-09-22
+ 21  gpt-5.4-mini-2026-03-17
+ 22  gpt-5.4-mini-2026-03-17
+ 23  gpt-5.4-mini-2026-03-17
+ 24  gpt-5.4-mini-2026-03-17
+ 25  gpt-6-sol-2026-09-22
+ 26  gpt-5.4-mini-2026-03-17
+ 27  gpt-5.4-mini-2026-03-17
+ 28  gpt-5.4-mini-2026-03-17
+ 29  gpt-5.4-mini-2026-03-17
+ 30  gpt-6-sol-2026-09-22
+ 31  gpt-5.4-mini-2026-03-17
+ 32  gpt-5.4-mini-2026-03-17
+ 33  gpt-5.4-mini-2026-03-17
+ 34  gpt-5.4-mini-2026-03-17
+ 35  gpt-6-sol-2026-09-22
+ 36  gpt-5.4-mini-2026-03-17
+ 37  gpt-5.4-mini-2026-03-17
+ 38  gpt-5.4-mini-2026-03-17
+ 39  gpt-5.4-mini-2026-03-17
+ 40  gpt-6-sol-2026-09-22
+
+Requests per backend model:
+  saved raw\s02_weights_80_20.json
+
+PS> az aigateway model-alias update -g <resource-group> --gateway-name <gateway> -n chat --description "Prefer the current model" --backend-model resource-id="$MODELS/gpt-5.4-mini" priority=0 weight=1 --backend-model resource-id="$MODELS/gpt-6-sol" priority=1 weight=1
+
+PS> ./infra/count-models.ps1 -Alias chat -Count 10
+Sending 10 requests with "model": "chat"
+  1  gpt-5.4-mini-2026-03-17
+  2  gpt-5.4-mini-2026-03-17
+  3  gpt-5.4-mini-2026-03-17
+  4  gpt-5.4-mini-2026-03-17
+  5  gpt-5.4-mini-2026-03-17
+  6  gpt-5.4-mini-2026-03-17
+  7  gpt-5.4-mini-2026-03-17
+  8  gpt-5.4-mini-2026-03-17
+  9  gpt-5.4-mini-2026-03-17
+ 10  gpt-5.4-mini-2026-03-17
+
+Requests per backend model:
+  saved raw\s02_priority.json
+[2026-11-30 11:32:47 +08:00] STAGE2=PASS
+**********************
+PowerShell 记录结束
+结束时间: 20261130113247
+**********************

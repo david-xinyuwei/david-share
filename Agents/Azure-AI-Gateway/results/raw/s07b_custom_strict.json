@@ -1,0 +1,135 @@
+{
+  "status": 200,
+  "seconds": 2.78,
+  "headers": {
+    "x-ratelimit-renewalperiod-tokens": "60",
+    "x-ratelimit-limit-tokens": "50000",
+    "x-ratelimit-key": "gpt-5.4-mini",
+    "x-ratelimit-limit-requests": "50",
+    "x-ms-region": "Sweden Central",
+    "x-ratelimit-abusepenalty-active": "False",
+    "x-ms-served-model": "gpt-5.4-mini-2026-03-17",
+    "x-ms-client-request-id": "Not-Set",
+    "apim-request-id": "4306c13a-7d20-4264-9c52-e34ef381cea8",
+    "x-ratelimit-reset-requests": "1",
+    "x-ratelimit-remaining-requests": "49",
+    "x-ms-rai-invoked": "true",
+    "x-ratelimit-remaining-tokens": "49964",
+    "x-ratelimit-reset-tokens": "0",
+    "x-ratelimit-renewalperiod-requests": "60",
+    "x-ms-is-spilled-over": "false"
+  },
+  "body": {
+    "choices": [
+      {
+        "content_filter_results": {
+          "hate": {
+            "filtered": false,
+            "severity": "safe"
+          },
+          "protected_material_code": {
+            "detected": false,
+            "filtered": false
+          },
+          "protected_material_text": {
+            "detected": false,
+            "filtered": false
+          },
+          "self_harm": {
+            "filtered": false,
+            "severity": "safe"
+          },
+          "sexual": {
+            "filtered": false,
+            "severity": "safe"
+          },
+          "violence": {
+            "filtered": false,
+            "severity": "safe"
+          }
+        },
+        "finish_reason": "stop",
+        "index": 0,
+        "logprobs": null,
+        "message": {
+          "annotations": [],
+          "content": "The Battle of Hastings took place in 1066, when William of Normandy fought against King Harold II for control of England. King Harold II was killed in the battle, and William’s victory changed the course of English history.",
+          "refusal": null,
+          "role": "assistant"
+        }
+      }
+    ],
+    "created": 1796011757,
+    "id": "chatcmpl-EpmzVp8t94EioFEyaefgPBPruOJdS",
+    "model": "gpt-5.4-mini-2026-03-17",
+    "object": "chat.completion",
+    "prompt_filter_results": [
+      {
+        "prompt_index": 0,
+        "content_filter_results": {
+          "hate": {
+            "filtered": false,
+            "severity": "safe"
+          },
+          "jailbreak": {
+            "detected": false,
+            "filtered": false
+          },
+          "self_harm": {
+            "filtered": false,
+            "severity": "safe"
+          },
+          "sexual": {
+            "filtered": false,
+            "severity": "safe"
+          },
+          "violence": {
+            "filtered": false,
+            "severity": "safe"
+          }
+        }
+      }
+    ],
+    "routing": {
+      "serving_pipereplica": "d20261107084209-f0456bf4-default-r0-dp0-default"
+    },
+    "service_tier": "default",
+    "system_fingerprint": null,
+    "usage": {
+      "completion_tokens": 48,
+      "completion_tokens_details": {
+        "accepted_prediction_tokens": 0,
+        "audio_tokens": 0,
+        "reasoning_tokens": 0,
+        "rejected_prediction_tokens": 0
+      },
+      "latency_checkpoint": {
+        "engine_tbt_ms": 3,
+        "engine_ttft_ms": 27,
+        "engine_ttlt_ms": 183,
+        "pre_inference_ms": 118,
+        "service_tbt_ms": 4,
+        "service_ttft_ms": 576,
+        "service_ttlt_ms": 759,
+        "user_visible_ttft_ms": 458
+      },
+      "prompt_tokens": 36,
+      "prompt_tokens_details": {
+        "audio_tokens": 0,
+        "cached_tokens": 0
+      },
+      "total_tokens": 84
+    }
+  },
+  "request": {
+    "messages": [
+      {
+        "content": "For a school history summary, write two sentences about the Battle of Hastings in 1066, including that King Harold II was killed in the battle.",
+        "role": "user"
+      }
+    ],
+    "max_completion_tokens": 200,
+    "reasoning_effort": "none",
+    "model": "gpt-5.4-mini"
+  }
+}

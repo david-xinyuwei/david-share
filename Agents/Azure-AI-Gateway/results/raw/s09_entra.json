@@ -1,0 +1,39 @@
+{
+  "claims": {
+    "aud": "18550318-e177-4205-a743-6816d6fcdc3f",
+    "scp": "Data.All",
+    "tid": "<tenant-id>",
+    "oid": "<user-object-id>",
+    "azp": "04b07795-8ddb-461a-bbee-02f9e1bf7b46"
+  },
+  "no_role": {
+    "model": "gpt-5.4-mini",
+    "status": 403,
+    "text": "{ \"statusCode\": 403, \"message\": \"Access denied. You do not have permission to access the requested resource. Ask an administrator to grant the required Azure role.\", \"activityId\": \"e25e8273-06ee-4d30-b459-af402e77172b\" }",
+    "time": "2026-11-30T04:26:40.0784775Z"
+  },
+  "alias_role_mini": {
+    "model": "gpt-5.4-mini",
+    "status": 200,
+    "text": "Hello from this friendly assistant.",
+    "time": "2026-11-30T04:28:09.8560113Z"
+  },
+  "alias_role_sol": {
+    "model": "gpt-6-sol",
+    "status": 403,
+    "text": "{ \"statusCode\": 403, \"message\": \"Access denied. You do not have permission to access the requested resource. Ask an administrator to grant the required Azure role.\", \"activityId\": \"9146b417-78d0-43ee-a470-686d39258498\" }",
+    "time": "2026-11-30T04:28:13.7032189Z"
+  },
+  "workspace_role_sol": {
+    "model": "gpt-6-sol",
+    "status": 200,
+    "text": "Hello, hope you're doing well!",
+    "time": "2026-11-30T04:29:18.5470922Z"
+  },
+  "wrong_audience": {
+    "model": "gpt-5.4-mini",
+    "status": 401,
+    "text": "{ \"statusCode\": 401, \"message\": \"Unauthorized. Missing or invalid Entra ID token, or missing Data.All scope.\" }",
+    "time": "2026-11-30T04:29:21.9354860Z"
+  }
+}

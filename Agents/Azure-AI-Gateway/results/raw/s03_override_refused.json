@@ -1,0 +1,4 @@
+{
+  "content": "{\"error\":{\"code\":\"request_override_not_allowed\",\"message\":\"The Alias does not permit every supplied auto_model_selection field.\",\"param\":\"auto_model_selection\",\"type\":\"invalid_request_error\"}}",
+  "status": 403
+}

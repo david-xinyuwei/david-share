@@ -1,0 +1,162 @@
+{
+  "simple": {
+    "status": 503,
+    "seconds": 31.24,
+    "headers": {},
+    "body": {
+      "error": "App port is not ready"
+    },
+    "request": {
+      "model": "auto",
+      "max_completion_tokens": 1000,
+      "messages": [
+        {
+          "content": "Is 17 a prime number? Answer yes or no.",
+          "role": "user"
+        }
+      ]
+    }
+  },
+  "hard": {
+    "status": 200,
+    "seconds": 12.07,
+    "headers": {
+      "apim-request-id": "0872369f-3a89-4bbd-be55-d10c3f343a56",
+      "x-ratelimit-reset-requests": "1",
+      "x-ms-model-router-mode": "balanced",
+      "x-ratelimit-limit-tokens": "50000",
+      "x-ratelimit-renewalperiod-requests": "60",
+      "x-ratelimit-reset-tokens": "0",
+      "x-ratelimit-limit-requests": "50",
+      "x-ratelimit-renewalperiod-tokens": "60",
+      "x-ratelimit-remaining-tokens": "49964",
+      "x-ms-rai-invoked": "true",
+      "x-ms-model-router-request-id": "08369012-8665-4cc5-a403-ac6fe4515ce8",
+      "x-ratelimit-key": "gpt-6-sol",
+      "x-ms-is-spilled-over": "false",
+      "x-ratelimit-abusepenalty-active": "False",
+      "x-ratelimit-remaining-requests": "49",
+      "x-ms-model-router-model": "gpt-6-sol@2026-09-22",
+      "x-ms-served-model": "gpt-6-sol-2026-09-22",
+      "x-ms-client-request-id": "Not-Set",
+      "x-ms-region": "Sweden Central"
+    },
+    "body": {
+      "choices": [
+        {
+          "content_filter_results": {
+            "hate": {
+              "filtered": false,
+              "severity": "safe"
+            },
+            "protected_material_code": {
+              "detected": false,
+              "filtered": false
+            },
+            "protected_material_text": {
+              "detected": false,
+              "filtered": false
+            },
+            "self_harm": {
+              "filtered": false,
+              "severity": "safe"
+            },
+            "sexual": {
+              "filtered": false,
+              "severity": "safe"
+            },
+            "violence": {
+              "filtered": false,
+              "severity": "safe"
+            }
+          },
+          "finish_reason": "stop",
+          "index": 0,
+          "logprobs": null,
+          "message": {
+            "annotations": [],
+            "content": "Suppose \\(\\sqrt2=a/b\\) for integers \\(a,b\\) with \\(b\\ne0\\), where the fraction is in lowest terms. Squaring gives\n\\[\na^2=2b^2.\n\\]\nThus \\(a^2\\) is even, so \\(a\\) is even. Write \\(a=2k\\). Then\n\\[\n4k^2=2b^2 \\quad\\Rightarrow\\quad b^2=2k^2,\n\\]\nso \\(b\\) is even too. This contradicts the assumption that \\(a/b\\) is in lowest terms. Hence \\(\\sqrt2\\) is irrational.\n\nThe same argument works for any prime \\(p\\). If \\(\\sqrt p=a/b\\) in lowest terms, then \\(a^2=pb^2\\). Since \\(p\\) divides \\(a^2\\) and \\(p\\) is prime, \\(p\\) divides \\(a\\). Writing \\(a=pk\\) gives\n\\[\np^2k^2=pb^2 \\quad\\Rightarrow\\quad b^2=pk^2.\n\\]\nThus \\(p\\) divides \\(b\\) as well, contradicting that \\(a/b\\) is in lowest terms. Therefore \\(\\sqrt p\\) is irrational for every prime \\(p\\).",
+            "refusal": null,
+            "role": "assistant"
+          }
+        }
+      ],
+      "created": 1796017149,
+      "id": "chatcmpl-EpoOTkI4bPx8ilVd7MjR7ULjLTXQZ",
+      "model": "gpt-6-sol-2026-09-22",
+      "object": "chat.completion",
+      "prompt_filter_results": [
+        {
+          "prompt_index": 0,
+          "content_filter_results": {
+            "hate": {
+              "filtered": false,
+              "severity": "safe"
+            },
+            "indirect_attack": {
+              "detected": false,
+              "filtered": false
+            },
+            "jailbreak": {
+              "detected": false,
+              "filtered": false
+            },
+            "self_harm": {
+              "filtered": false,
+              "severity": "safe"
+            },
+            "sexual": {
+              "filtered": false,
+              "severity": "safe"
+            },
+            "violence": {
+              "filtered": false,
+              "severity": "safe"
+            }
+          }
+        }
+      ],
+      "routing": {
+        "serving_pipereplica": "d20261112181818-35dae235-prefill-r5-dp0-prefill"
+      },
+      "service_tier": "default",
+      "system_fingerprint": null,
+      "usage": {
+        "completion_tokens": 359,
+        "completion_tokens_details": {
+          "accepted_prediction_tokens": 0,
+          "audio_tokens": 0,
+          "reasoning_tokens": 64,
+          "rejected_prediction_tokens": 0
+        },
+        "latency_checkpoint": {
+          "engine_tbt_ms": 6,
+          "engine_ttft_ms": 145,
+          "engine_ttlt_ms": 2152,
+          "pre_inference_ms": 109,
+          "service_tbt_ms": 6,
+          "service_ttft_ms": 886,
+          "service_ttlt_ms": 2886,
+          "user_visible_ttft_ms": 777
+        },
+        "prompt_tokens": 36,
+        "prompt_tokens_details": {
+          "audio_tokens": 0,
+          "cache_write_tokens": 0,
+          "cached_tokens": 0
+        },
+        "total_tokens": 395
+      }
+    },
+    "request": {
+      "model": "auto",
+      "max_completion_tokens": 1000,
+      "messages": [
+        {
+          "content": "Prove that the square root of 2 is irrational, then generalize the proof to show that the square root of any prime number is irrational.",
+          "role": "user"
+        }
+      ]
+    }
+  }
+}

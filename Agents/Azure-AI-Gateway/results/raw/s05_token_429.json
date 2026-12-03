@@ -1,0 +1,22 @@
+{
+  "status": 429,
+  "seconds": 0.97,
+  "headers": {
+    "Retry-After": "7"
+  },
+  "body": {
+    "statusCode": 429,
+    "message": "Token limit is exceeded. Try again in 7 seconds."
+  },
+  "request": {
+    "messages": [
+      {
+        "content": "Write a 150-word product update about an AI gateway that governs models and tools.",
+        "role": "user"
+      }
+    ],
+    "max_completion_tokens": 250,
+    "reasoning_effort": "none",
+    "model": "gpt-5.4-mini"
+  }
+}

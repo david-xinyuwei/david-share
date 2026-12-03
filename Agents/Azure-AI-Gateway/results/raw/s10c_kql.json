@@ -1,0 +1,236 @@
+{
+  "starter": [
+    {
+      "Calls": "10",
+      "Model": "gpt-5.4-mini",
+      "Status": "200",
+      "TableName": "PrimaryResult"
+    },
+    {
+      "Calls": "1",
+      "Model": "gpt-5.4-mini",
+      "Status": "400",
+      "TableName": "PrimaryResult"
+    }
+  ],
+  "by_route": [
+    {
+      "Route": "/default/models/*",
+      "Spans": "10",
+      "Status": "200",
+      "TableName": "PrimaryResult"
+    },
+    {
+      "Route": "/default/models",
+      "Spans": "1",
+      "Status": "404",
+      "TableName": "PrimaryResult"
+    },
+    {
+      "Route": "",
+      "Spans": "1",
+      "Status": "None",
+      "TableName": "PrimaryResult"
+    },
+    {
+      "Route": "/default/models/*",
+      "Spans": "1",
+      "Status": "400",
+      "TableName": "PrimaryResult"
+    },
+    {
+      "Route": "/default/toolservers/learn/mcp",
+      "Spans": "1",
+      "Status": "200",
+      "TableName": "PrimaryResult"
+    }
+  ],
+  "attr_keys": [
+    {
+      "Key": "url.scheme",
+      "TableName": "PrimaryResult",
+      "n": "13"
+    },
+    {
+      "Key": "server.address",
+      "TableName": "PrimaryResult",
+      "n": "13"
+    },
+    {
+      "Key": "http.route",
+      "TableName": "PrimaryResult",
+      "n": "13"
+    },
+    {
+      "Key": "server.port",
+      "TableName": "PrimaryResult",
+      "n": "13"
+    },
+    {
+      "Key": "http.request.method",
+      "TableName": "PrimaryResult",
+      "n": "13"
+    },
+    {
+      "Key": "http.response.status_code",
+      "TableName": "PrimaryResult",
+      "n": "13"
+    },
+    {
+      "Key": "gen_ai.request.model",
+      "TableName": "PrimaryResult",
+      "n": "12"
+    },
+    {
+      "Key": "gen_ai.operation.name",
+      "TableName": "PrimaryResult",
+      "n": "12"
+    },
+    {
+      "Key": "azure.ai_gateway.routing.selection_order",
+      "TableName": "PrimaryResult",
+      "n": "11"
+    },
+    {
+      "Key": "azure.ai_gateway.routing.affinity.kind",
+      "TableName": "PrimaryResult",
+      "n": "11"
+    },
+    {
+      "Key": "mcp.method.name",
+      "TableName": "PrimaryResult",
+      "n": "1"
+    },
+    {
+      "Key": "mcp.protocol.version",
+      "TableName": "PrimaryResult",
+      "n": "1"
+    },
+    {
+      "Key": "gen_ai.tool.name",
+      "TableName": "PrimaryResult",
+      "n": "1"
+    },
+    {
+      "Key": "azure.ai_gateway.mcp.version.source",
+      "TableName": "PrimaryResult",
+      "n": "1"
+    },
+    {
+      "Key": "error.type",
+      "TableName": "PrimaryResult",
+      "n": "1"
+    },
+    {
+      "Key": "jsonrpc.request.id",
+      "TableName": "PrimaryResult",
+      "n": "1"
+    },
+    {
+      "Key": "network.protocol.name",
+      "TableName": "PrimaryResult",
+      "n": "1"
+    },
+    {
+      "Key": "network.protocol.version",
+      "TableName": "PrimaryResult",
+      "n": "1"
+    },
+    {
+      "Key": "network.transport",
+      "TableName": "PrimaryResult",
+      "n": "1"
+    },
+    {
+      "Key": "azure.ai_gateway.mcp.tool_server.name",
+      "TableName": "PrimaryResult",
+      "n": "1"
+    }
+  ],
+  "client_ai": null,
+  "failed": [
+    {
+      "Kind": "Internal",
+      "Name": "inbound",
+      "Status": "",
+      "StatusCode": "Error",
+      "StatusMessage": "",
+      "TableName": "PrimaryResult",
+      "TimeGenerated": "2026-11-30T04:46:08.3488576Z"
+    },
+    {
+      "Kind": "Server",
+      "Name": "POST /default/models",
+      "Status": "404",
+      "StatusCode": "",
+      "StatusMessage": "",
+      "TableName": "PrimaryResult",
+      "TimeGenerated": "2026-11-30T04:46:08.3488298Z"
+    },
+    {
+      "Kind": "Client",
+      "Name": "HTTP POST",
+      "Status": "400",
+      "StatusCode": "Error",
+      "StatusMessage": "",
+      "TableName": "PrimaryResult",
+      "TimeGenerated": "2026-11-30T04:46:09.4080804Z"
+    },
+    {
+      "Kind": "Client",
+      "Name": "chat gpt-5.4-mini",
+      "Status": "",
+      "StatusCode": "Error",
+      "StatusMessage": "",
+      "TableName": "PrimaryResult",
+      "TimeGenerated": "2026-11-30T04:46:09.4080368Z"
+    },
+    {
+      "Kind": "Server",
+      "Name": "POST /default/models/*",
+      "Status": "400",
+      "StatusCode": "",
+      "StatusMessage": "",
+      "TableName": "PrimaryResult",
+      "TimeGenerated": "2026-11-30T04:46:09.4067224Z"
+    },
+    {
+      "Kind": "Client",
+      "Name": "tools/call microsoft_docs_fetch",
+      "Status": "",
+      "StatusCode": "Error",
+      "StatusMessage": "",
+      "TableName": "PrimaryResult",
+      "TimeGenerated": "2026-11-30T04:46:11.0110934Z"
+    },
+    {
+      "Kind": "Server",
+      "Name": "tools/call microsoft_docs_fetch",
+      "Status": "",
+      "StatusCode": "Error",
+      "StatusMessage": "",
+      "TableName": "PrimaryResult",
+      "TimeGenerated": "2026-11-30T04:46:10.5050296Z"
+    }
+  ],
+  "logs": [
+    {
+      "Attributes": "{\"http.response.status_code\":200,\"http.request.method\":\"POST\",\"url.full\":\"https://<gateway-host>/default/models/openai/v1/chat/completions\",\"azure.ai_gateway.backend.url.full\":\"https://<foundry-account>.cognitiveservices.azure.com/openai/v1/chat/completions\",\"cloud.region\":\"swedencentral\",\"gen_ai.operation.name\":\"chat\",\"cloud.provider\":\"azure\",\"cloud.platform\":\"azure_api_management\",\"azure.ai_gateway.api_key_id\":\"app-first-call\",\"gen_ai.request.model\":\"gpt-5.4-mini\",\"gen_ai.response.model\":\"gpt-5.4-mini-2026-03-17\",\"gen_ai.response.id\":\"chatcmpl-EpnYkLtlRzAken19F2AHRJIzMmvdG\",\"azure.ai_gateway.client.usage\":\"{\\\"completion_tokens\\\":70,\\\"completion_tokens_details\\\":{\\\"accepted_prediction_tokens\\\":0,\\\"audio_tokens\\\":0,\\\"reasoning_tokens\\\":0,\\\"rejected_prediction_tokens\\\":0},\\\"latency_checkpoint\\\":{\\\"engine_tbt_ms\\\":4,\\\"engine_ttft_ms\\\":27,\\\"engine_ttlt_ms\\\":339,\\\"pre_inference_ms\\\":137,\\\"service_tbt_ms\\\":5,\\\"service_ttft_ms\\\":591,\\\"service_ttlt_ms\\\":962,\\\"user_visible_ttft_ms\\\":455},\\\"prompt_tokens\\\":19,\\\"prompt_tokens_details\\\":{\\\"audio_tokens\\\":0,\\\"cached_tokens\\\":0},\\\"total_tokens\\\":89}\",\"azure.ai_gateway.client.usage.completion_tokens\":70,\"azure.ai_gateway.client.usage.completion_tokens_details.accepted_prediction_tokens\":0,\"azure.ai_gateway.client.usage.completion_tokens_details.audio_tokens\":0,\"azure.ai_gateway.client.usage.completion_tokens_details.reasoning_tokens\":0,\"azure.ai_gateway.client.usage.completion_tokens_details.rejected_prediction_tokens\":0,\"azure.ai_gateway.client.usage.prompt_tokens\":19,\"azure.ai_gateway.client.usage.prompt_tokens_details.audio_tokens\":0,\"azure.ai_gateway.client.usage.prompt_tokens_details.cached_tokens\":0,\"azure.ai_gateway.client.usage.total_tokens\":89,\"azure.ai_gateway.routing.selection_order\":\"priority\",\"azure.ai_gateway.routing.priority\":0,\"azure.ai_gateway.routing.weight\":1,\"azure.ai_gateway.routing.backend\":\"foundry-models/gpt-5.4-mini\",\"azure.ai_gateway.routing.backend_url\":\"https://<foundry-account>.cognitiveservices.azure.com/openai/v1/chat/completions\",\"azure.ai_gateway.routing.attempt\":1,\"azure.ai_gateway.routing.circuit.state\":\"closed\",\"azure.ai_gateway.routing.affinity.kind\":\"none\",\"azure.ai_gateway.client.token.cost\":0.00032925,\"azure.ai_gateway.currency\":\"USD\"}",
+      "Body": "",
+      "TableName": "PrimaryResult",
+      "TimeGenerated": "2026-11-30T04:45:43.9531604Z"
+    },
+    {
+      "Attributes": "{\"http.response.status_code\":200,\"http.request.method\":\"POST\",\"url.full\":\"https://<gateway-host>/default/models/openai/v1/chat/completions\",\"azure.ai_gateway.backend.url.full\":\"https://<foundry-account>.cognitiveservices.azure.com/openai/v1/chat/completions\",\"cloud.region\":\"swedencentral\",\"gen_ai.operation.name\":\"chat\",\"cloud.provider\":\"azure\",\"cloud.platform\":\"azure_api_management\",\"azure.ai_gateway.api_key_id\":\"app-first-call\",\"gen_ai.request.model\":\"gpt-5.4-mini\",\"gen_ai.response.model\":\"gpt-5.4-mini-2026-03-17\",\"gen_ai.response.id\":\"chatcmpl-EpnYocenOzfyBEXLT8FVxn3CmOnFq\",\"azure.ai_gateway.client.usage\":\"{\\\"completion_tokens\\\":35,\\\"completion_tokens_details\\\":{\\\"accepted_prediction_tokens\\\":0,\\\"audio_tokens\\\":0,\\\"reasoning_tokens\\\":0,\\\"rejected_prediction_tokens\\\":0},\\\"latency_checkpoint\\\":{\\\"engine_tbt_ms\\\":5,\\\"engine_ttft_ms\\\":28,\\\"engine_ttlt_ms\\\":220,\\\"pre_inference_ms\\\":158,\\\"service_tbt_ms\\\":6,\\\"service_ttft_ms\\\":637,\\\"service_ttlt_ms\\\":847,\\\"user_visible_ttft_ms\\\":479},\\\"prompt_tokens\\\":18,\\\"prompt_tokens_details\\\":{\\\"audio_tokens\\\":0,\\\"cached_tokens\\\":0},\\\"total_tokens\\\":53}\",\"azure.ai_gateway.client.usage.completion_tokens\":35,\"azure.ai_gateway.client.usage.completion_tokens_details.accepted_prediction_tokens\":0,\"azure.ai_gateway.client.usage.completion_tokens_details.audio_tokens\":0,\"azure.ai_gateway.client.usage.completion_tokens_details.reasoning_tokens\":0,\"azure.ai_gateway.client.usage.completion_tokens_details.rejected_prediction_tokens\":0,\"azure.ai_gateway.client.usage.prompt_tokens\":18,\"azure.ai_gateway.client.usage.prompt_tokens_details.audio_tokens\":0,\"azure.ai_gateway.client.usage.prompt_tokens_details.cached_tokens\":0,\"azure.ai_gateway.client.usage.total_tokens\":53,\"azure.ai_gateway.routing.selection_order\":\"priority\",\"azure.ai_gateway.routing.priority\":0,\"azure.ai_gateway.routing.weight\":1,\"azure.ai_gateway.routing.backend\":\"foundry-models/gpt-5.4-mini\",\"azure.ai_gateway.routing.backend_url\":\"https://<foundry-account>.cognitiveservices.azure.com/openai/v1/chat/completions\",\"azure.ai_gateway.routing.attempt\":1,\"azure.ai_gateway.routing.circuit.state\":\"closed\",\"azure.ai_gateway.routing.affinity.kind\":\"none\",\"azure.ai_gateway.client.token.cost\":0.000171,\"azure.ai_gateway.currency\":\"USD\"}",
+      "Body": "",
+      "TableName": "PrimaryResult",
+      "TimeGenerated": "2026-11-30T04:45:47.0487628Z"
+    },
+    {
+      "Attributes": "{\"http.response.status_code\":200,\"http.request.method\":\"POST\",\"url.full\":\"https://<gateway-host>/default/models/openai/v1/chat/completions\",\"azure.ai_gateway.backend.url.full\":\"https://<foundry-account>.cognitiveservices.azure.com/openai/v1/chat/completions\",\"cloud.region\":\"swedencentral\",\"gen_ai.operation.name\":\"chat\",\"cloud.provider\":\"azure\",\"cloud.platform\":\"azure_api_management\",\"azure.ai_gateway.api_key_id\":\"app-first-call\",\"gen_ai.request.model\":\"gpt-5.4-mini\",\"gen_ai.response.model\":\"gpt-5.4-mini-2026-03-17\",\"gen_ai.response.id\":\"chatcmpl-EpnYuRzCEGGWvWSOFay7w5wQ2JwZ5\",\"azure.ai_gateway.client.usage\":\"{\\\"completion_tokens\\\":19,\\\"completion_tokens_details\\\":{\\\"accepted_prediction_tokens\\\":0,\\\"audio_tokens\\\":0,\\\"reasoning_tokens\\\":0,\\\"rejected_prediction_tokens\\\":0},\\\"latency_checkpoint\\\":{\\\"engine_tbt_ms\\\":6,\\\"engine_ttft_ms\\\":28,\\\"engine_ttlt_ms\\\":144,\\\"pre_inference_ms\\\":146,\\\"service_tbt_ms\\\":9,\\\"service_ttft_ms\\\":607,\\\"service_ttlt_ms\\\":784,\\\"user_visible_ttft_ms\\\":461},\\\"prompt_tokens\\\":14,\\\"prompt_tokens_details\\\":{\\\"audio_tokens\\\":0,\\\"cached_tokens\\\":0},\\\"total_tokens\\\":33}\",\"azure.ai_gateway.client.usage.completion_tokens\":19,\"azure.ai_gateway.client.usage.completion_tokens_details.accepted_prediction_tokens\":0,\"azure.ai_gateway.client.usage.completion_tokens_details.audio_tokens\":0,\"azure.ai_gateway.client.usage.completion_tokens_details.reasoning_tokens\":0,\"azure.ai_gateway.client.usage.completion_tokens_details.rejected_prediction_tokens\":0,\"azure.ai_gateway.client.usage.prompt_tokens\":14,\"azure.ai_gateway.client.usage.prompt_tokens_details.audio_tokens\":0,\"azure.ai_gateway.client.usage.prompt_tokens_details.cached_tokens\":0,\"azure.ai_gateway.client.usage.total_tokens\":33,\"azure.ai_gateway.routing.selection_order\":\"priority\",\"azure.ai_gateway.routing.priority\":0,\"azure.ai_gateway.routing.weight\":1,\"azure.ai_gateway.routing.backend\":\"foundry-models/gpt-5.4-mini\",\"azure.ai_gateway.routing.backend_url\":\"https://<foundry-account>.cognitiveservices.azure.com/openai/v1/chat/completions\",\"azure.ai_gateway.routing.attempt\":1,\"azure.ai_gateway.routing.circuit.state\":\"closed\",\"azure.ai_gateway.routing.affinity.kind\":\"none\",\"azure.ai_gateway.client.token.cost\":0.000096,\"azure.ai_gateway.currency\":\"USD\"}",
+      "Body": "",
+      "TableName": "PrimaryResult",
+      "TimeGenerated": "2026-11-30T04:45:53.579728Z"
+    }
+  ]
+}

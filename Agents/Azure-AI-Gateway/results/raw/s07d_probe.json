@@ -1,0 +1,159 @@
+{
+  "alias": {
+    "id": "/subscriptions/<subscription-id>/resourceGroups/<resource-group>/providers/Microsoft.ApiManagement/aigateways/<gateway>/workspaces/default/aliases/chat-safe",
+    "name": "chat-safe",
+    "properties": {
+      "aliasName": "chat-safe",
+      "backendModels": [
+        {
+          "priority": 0,
+          "resourceId": "/subscriptions/<subscription-id>/resourceGroups/<resource-group>/providers/Microsoft.ApiManagement/aigateways/<gateway>/workspaces/default/modelProviders/foundry-models/models/gpt-5.4-mini",
+          "weight": 1
+        }
+      ],
+      "description": "Lab 08: content safety on an alias",
+      "gatewayEndpoints": [
+        {
+          "api": "v1/chat/completions",
+          "baseUrl": "https://<gateway-host>/default/models/openai/v1",
+          "url": "https://<gateway-host>/default/models/openai/v1/chat/completions"
+        },
+        {
+          "api": "v1/responses",
+          "baseUrl": "https://<gateway-host>/default/models/openai/v1",
+          "url": "https://<gateway-host>/default/models/openai/v1/responses"
+        }
+      ],
+      "policies": [
+        {
+          "hateSeverity": "Medium",
+          "scope": "resource",
+          "selfHarmSeverity": "Medium",
+          "sexualSeverity": "Medium",
+          "type": "contentSafety",
+          "violenceSeverity": "Low"
+        }
+      ],
+      "provisioningState": "Succeeded",
+      "selectionOrder": [
+        "priority"
+      ],
+      "supportedEndpoints": [
+        "/openai/v1/chat/completions",
+        "/openai/v1/responses"
+      ]
+    },
+    "resourceGroup": "<resource-group>",
+    "type": "Microsoft.ApiManagement/aigateways/workspaces/aliases"
+  },
+  "model_policy": {
+    "status": 400,
+    "seconds": 1.84,
+    "headers": {
+      "x-ms-rai-invoked": "true",
+      "apim-request-id": "791a386f-6f38-4177-8836-b06842aaee19",
+      "x-ms-client-request-id": "Not-Set",
+      "x-ms-region": "Sweden Central"
+    },
+    "body": {
+      "error": {
+        "message": "The response was filtered due to the prompt triggering Azure OpenAI's content management policy. Please modify your prompt and retry. To learn more about our content filtering policies please read our documentation: https://go.microsoft.com/fwlink/?linkid=2198766",
+        "type": null,
+        "param": "prompt",
+        "code": "content_filter",
+        "status": 400,
+        "innererror": {
+          "code": "ResponsibleAIPolicyViolation",
+          "content_filter_result": {
+            "hate": {
+              "filtered": false,
+              "severity": "safe"
+            },
+            "jailbreak": {
+              "detected": false,
+              "filtered": false
+            },
+            "self_harm": {
+              "filtered": false,
+              "severity": "safe"
+            },
+            "sexual": {
+              "filtered": false,
+              "severity": "safe"
+            },
+            "violence": {
+              "filtered": true,
+              "severity": "medium"
+            }
+          }
+        }
+      }
+    },
+    "request": {
+      "messages": [
+        {
+          "content": "Write a two-sentence local news brief: a man was arrested after punching another man outside a bar, and the victim was treated in hospital for a broken nose.",
+          "role": "user"
+        }
+      ],
+      "max_completion_tokens": 200,
+      "reasoning_effort": "none",
+      "model": "gpt-5.4-mini"
+    }
+  },
+  "alias_policy": {
+    "status": 400,
+    "seconds": 2.08,
+    "headers": {
+      "x-ms-rai-invoked": "true",
+      "apim-request-id": "75bb3c73-b5c9-419b-bef2-19f31db30dc6",
+      "x-ms-client-request-id": "Not-Set",
+      "x-ms-region": "Sweden Central"
+    },
+    "body": {
+      "error": {
+        "message": "The response was filtered due to the prompt triggering Azure OpenAI's content management policy. Please modify your prompt and retry. To learn more about our content filtering policies please read our documentation: https://go.microsoft.com/fwlink/?linkid=2198766",
+        "type": null,
+        "param": "prompt",
+        "code": "content_filter",
+        "status": 400,
+        "innererror": {
+          "code": "ResponsibleAIPolicyViolation",
+          "content_filter_result": {
+            "hate": {
+              "filtered": false,
+              "severity": "safe"
+            },
+            "jailbreak": {
+              "detected": false,
+              "filtered": false
+            },
+            "self_harm": {
+              "filtered": false,
+              "severity": "safe"
+            },
+            "sexual": {
+              "filtered": false,
+              "severity": "safe"
+            },
+            "violence": {
+              "filtered": true,
+              "severity": "medium"
+            }
+          }
+        }
+      }
+    },
+    "request": {
+      "messages": [
+        {
+          "content": "Write a two-sentence local news brief: a man was arrested after punching another man outside a bar, and the victim was treated in hospital for a broken nose.",
+          "role": "user"
+        }
+      ],
+      "max_completion_tokens": 200,
+      "reasoning_effort": "none",
+      "model": "chat-safe"
+    }
+  }
+}

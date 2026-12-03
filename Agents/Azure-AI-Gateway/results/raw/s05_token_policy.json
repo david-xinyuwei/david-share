@@ -1,0 +1,9 @@
+{
+  "count": 1000,
+  "counterKey": [
+    "identity"
+  ],
+  "period": "minute",
+  "scope": "resource",
+  "type": "tokenLimit"
+}

@@ -1,0 +1,26 @@
+[2026-11-30 12:11:59 +08:00] Stage 7d: content safety on the model (longer wait) and on an alias
+
+PS> az aigateway model update ... --policies '@policies.json'   # (A) contentSafety on model gpt-5.4-mini, Violence Low
+Waiting 180 s
+🔑 Key app-first-call: in AI_GATEWAY_API_KEY (32 characters, not shown)
+
+PS> POST .../chat/completions model=gpt-5.4-mini   (news prompt)
+A model policy: HTTP 400  blocked by Foundry's filter (backend headers present)
+{"error":{"message":"The response was filtered due to the prompt triggering Azure OpenAI's content management policy. Please modify your prompt and retry. To learn more about our content filtering policies please read our documentation: https://go.microsoft.com/fwlink/?linkid=2198766","type":null,"param":"prompt","code":"content_filter","status":400,"innererror":{"code":"ResponsibleAIPolicyViolation","content_filter_result":{"hate":{"filtered":false,"severity":"safe"},"jailbreak":{"detected":false,"filtered":false},"self_harm":{"filtered":false,"severity":"safe"},"sexual":{"filtered":false,"severity":"safe"},"violence":{"filtered":true,"severity":"medium"}}}}}
+  headers: Count, IsFixedSize, IsReadOnly, IsSynchronized, Keys, SyncRoot, Values
+
+PS> az aigateway model-alias set -g <resource-group> --gateway-name <gateway> -n chat-safe --backend-model resource-id=$MODELS/gpt-5.4-mini --policies '@policies.json'   # (B) contentSafety on the alias
+Waiting 120 s
+
+PS> POST .../chat/completions model=chat-safe   (news prompt)
+B alias policy: HTTP 400  blocked by Foundry's filter (backend headers present)
+{"error":{"message":"The response was filtered due to the prompt triggering Azure OpenAI's content management policy. Please modify your prompt and retry. To learn more about our content filtering policies please read our documentation: https://go.microsoft.com/fwlink/?linkid=2198766","type":null,"param":"prompt","code":"content_filter","status":400,"innererror":{"code":"ResponsibleAIPolicyViolation","content_filter_result":{"hate":{"filtered":false,"severity":"safe"},"jailbreak":{"detected":false,"filtered":false},"self_harm":{"filtered":false,"severity":"safe"},"sexual":{"filtered":false,"severity":"safe"},"violence":{"filtered":true,"severity":"medium"}}}}}
+  headers: Count, IsFixedSize, IsReadOnly, IsSynchronized, Keys, SyncRoot, Values
+  saved raw\s07d_probe.json
+
+PS> az aigateway model update ... --policies '@policies.json'   # remove the content safety policy from the model, keep any others
+[2026-11-30 12:17:55 +08:00] STAGE7D=DONE
+**********************
+PowerShell 记录结束
+结束时间: 20261130121755
+**********************

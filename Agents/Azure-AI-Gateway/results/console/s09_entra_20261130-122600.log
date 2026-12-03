@@ -1,0 +1,50 @@
+[2026-11-30 12:26:00 +08:00] Stage 9: lab 11 Entra ID, keyless calls
+🔑 AI_GATEWAY_API_KEY is removed, so every call in this stage is keyless
+
+PS> az account get-access-token --scope https://ai.gateway.azure.com/Data.All
+Token claims: aud=18550318-e177-4205-a743-6816d6fcdc3f  scp=Data.All  (tid, oid kept in raw)
+
+PS> az role assignment list --all --assignee <me> (AI Gateway roles on this gateway)
+
+PS> POST https://<gateway-host>/default/models/openai/v1/chat/completions   model=gpt-5.4-mini, Authorization: Bearer <Entra token>, no runtime role yet
+HTTP 403  { "statusCode": 403, "message": "Access denied. You do not have permission to access the requested resource. Ask an administrator to grant the required Azure role.", "activityId": "e25e8273-06ee-4d30-b459-af402e77172b" }
+
+PS> ./infra/assign-roles.ps1 -Role models -Scope "alias:gpt-5.4-mini"      # official helper of lab 11
+Role:      AI Gateway Models User (a6b68e3d-a1f0-4c60-8678-237c050cf4ea)
+Principal: <user-object-id> (User)
+Scope:     /subscriptions/<subscription-id>/resourceGroups/<resource-group>/providers/Microsoft.ApiManagement/aigateways/<gateway>/workspaces/default/aliases/gpt-5.4-mini
+Role assignments can take several minutes to apply. Until then, calls return 403.
+Role                    PrincipalType    Scope
+----------------------  ---------------  ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+AI Gateway Models User  User             /subscriptions/<subscription-id>/resourceGroups/<resource-group>/providers/Microsoft.ApiManagement/aigateways/<gateway>/workspaces/default/aliases/gpt-5.4-mini
+Polling gpt-5.4-mini every 30 s until 200 (role assignments can take several minutes)
+  +  3 s  gpt-5.4-mini: HTTP 403
+  + 65 s  gpt-5.4-mini: HTTP 200
+HTTP 200  Hello from this friendly assistant.
+
+PS> POST https://<gateway-host>/default/models/openai/v1/chat/completions   model=gpt-6-sol, the role covers only alias gpt-5.4-mini
+HTTP 403  { "statusCode": 403, "message": "Access denied. You do not have permission to access the requested resource. Ask an administrator to grant the required Azure role.", "activityId": "9146b417-78d0-43ee-a470-686d39258498" }
+
+PS> ./infra/assign-roles.ps1 -Role models      # all assets, the default workspace
+Role:      AI Gateway Models User (a6b68e3d-a1f0-4c60-8678-237c050cf4ea)
+Principal: <user-object-id> (User)
+Scope:     /subscriptions/<subscription-id>/resourceGroups/<resource-group>/providers/Microsoft.ApiManagement/aigateways/<gateway>/workspaces/default
+Role assignments can take several minutes to apply. Until then, calls return 403.
+Role                    PrincipalType    Scope
+----------------------  ---------------  ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+AI Gateway Models User  User             /subscriptions/<subscription-id>/resourceGroups/<resource-group>/providers/Microsoft.ApiManagement/aigateways/<gateway>/workspaces/default
+Polling gpt-6-sol every 30 s until 200
+  +  3 s  gpt-6-sol: HTTP 403
+  + 39 s  gpt-6-sol: HTTP 200
+HTTP 200  Hello, hope you're doing well!
+
+PS> az account get-access-token --resource https://management.azure.com   # a token for the wrong audience
+HTTP 401  { "statusCode": 401, "message": "Unauthorized. Missing or invalid Entra ID token, or missing Data.All scope." }
+
+PS> az role definition list --query "[?starts_with(roleName, 'AI Gateway')].{Role:roleName, Id:name}" -o table
+  saved raw\s09_entra.json
+[2026-11-30 12:29:36 +08:00] STAGE9=DONE
+**********************
+PowerShell 记录结束
+结束时间: 20261130122936
+**********************

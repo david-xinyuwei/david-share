@@ -1,0 +1,77 @@
+[2026-11-30 13:17:23 +08:00] Stage 10b: KQL over the gateway spans
+
+PS> az monitor log-analytics query -w <workspace> --analytics-query 'search * | where TimeGenerated > ago(3h) | summarize Rows = count() by $table'
+
+$table        Rows TableName
+------        ---- ---------
+OTelResources 8    PrimaryResult
+OTelSpans     93   PrimaryResult
+OTelLogs      13   PrimaryResult
+
+PS> az monitor log-analytics query -w <workspace> --analytics-query 'OTelSpans | where TimeGenerated > ago(3h) | summarize Spans = count() by Name, Kind | order by Spans desc'
+
+Kind     Name                                Spans TableName
+----     ----                                ----- ---------
+Client   HTTP POST                           16    PrimaryResult
+Internal response transfer                   13    PrimaryResult
+Internal inbound                             13    PrimaryResult
+Internal backend                             12    PrimaryResult
+Internal outbound                            12    PrimaryResult
+Client   chat gpt-5.4-mini                   11    PrimaryResult
+Server   POST /default/models/*              11    PrimaryResult
+Internal on-error                            1     PrimaryResult
+Server   POST /default/models                1     PrimaryResult
+Server   POST /default/toolservers/learn/mcp 1     PrimaryResult
+Client   tools/call microsoft_docs_fetch     1     PrimaryResult
+Server   tools/call microsoft_docs_fetch     1     PrimaryResult
+
+PS> az monitor log-analytics query -w <workspace> --analytics-query 'OTelSpans | where TimeGenerated > ago(3h) | where Kind =~ "Server" | take 50 | mv-expand k = bag_keys(Attributes) | summarize n = count() by tostring(k) | order by n desc'
+ERROR: (BadArgumentError) The request had some invalid properties
+Code: BadArgumentError
+Message: The request had some invalid properties
+Inner error: {
+    "code": "SemanticError",
+    "message": "A semantic error occurred.",
+    "innererror": {
+        "code": "SEM0100",
+        "message": "'where' operator: Failed to resolve column or scalar expression named 'Server'"
+    }
+}
+
+
+PS> az monitor log-analytics query -w <workspace> --analytics-query 'OTelSpans | where TimeGenerated > ago(3h) | where Kind =~ "Server" | take 1 | project Name, Attributes'
+ERROR: (BadArgumentError) The request had some invalid properties
+Code: BadArgumentError
+Message: The request had some invalid properties
+Inner error: {
+    "code": "SemanticError",
+    "message": "A semantic error occurred.",
+    "innererror": {
+        "code": "SEM0100",
+        "message": "'where' operator: Failed to resolve column or scalar expression named 'Server'"
+    }
+}
+
+
+PS> az monitor log-analytics query -w <workspace> --analytics-query 'OTelSpans | where TimeGenerated > ago(3h) | where Kind =~ "Server" and tostring(Attributes["http.route"]) contains "/models/" | summarize Calls = count() by Model = tostring(Attributes["gen_ai.request.model"]), Status = toint(Attributes["http.response.status_code"])'
+ERROR: (BadArgumentError) The request had some invalid properties
+Code: BadArgumentError
+Message: The request had some invalid properties
+Inner error: {
+    "code": "SyntaxError",
+    "message": "A recognition error occurred in the query.",
+    "innererror": {
+        "code": "SYN0002",
+        "message": "Query could not be parsed at '/' on line [1,111]",
+        "line": 1,
+        "pos": 111,
+        "token": "/"
+    }
+}
+
+  saved raw\s10b_kql.json
+[2026-11-30 13:18:14 +08:00] STAGE10B=DONE
+**********************
+PowerShell 记录结束
+结束时间: 20261130131814
+**********************

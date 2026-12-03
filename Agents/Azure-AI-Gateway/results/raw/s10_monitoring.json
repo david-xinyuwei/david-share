@@ -1,0 +1,14 @@
+{
+  "by_route": null,
+  "sample_span": {
+    "Attributes": "{\"azure.ai_gateway.phase\":\"inbound\"}",
+    "Kind": "Internal",
+    "Name": "inbound",
+    "TableName": "PrimaryResult"
+  },
+  "traffic_start": "2026-11-30T04:45:20.2848107Z",
+  "component": "<gateway>-insights",
+  "by_model": null,
+  "dcr": "managed-<gateway>-insights-dcr",
+  "workspace": "<gateway>-logs"
+}

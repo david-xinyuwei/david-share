@@ -1,0 +1,425 @@
+[
+  {
+    "status": 200,
+    "seconds": 2.7,
+    "headers": {
+      "apim-request-id": "2124d75b-4aa1-49df-b5d3-f4c89b6c7da0",
+      "x-ratelimit-reset-requests": "1",
+      "x-ms-model-router-mode": "balanced",
+      "x-ratelimit-limit-tokens": "50000",
+      "x-ratelimit-renewalperiod-requests": "60",
+      "x-ratelimit-reset-tokens": "0",
+      "x-ratelimit-limit-requests": "50",
+      "x-ratelimit-renewalperiod-tokens": "60",
+      "x-ratelimit-remaining-tokens": "49982",
+      "x-ms-rai-invoked": "true",
+      "x-ms-model-router-request-id": "c22603ad-ce79-40dd-a6b6-31e6abf63a46",
+      "x-ratelimit-key": "gpt-5.4-mini",
+      "x-ms-is-spilled-over": "false",
+      "x-ratelimit-abusepenalty-active": "False",
+      "x-ratelimit-remaining-requests": "49",
+      "x-ms-model-router-model": "gpt-5.4-mini@2026-03-17",
+      "x-ms-served-model": "gpt-5.4-mini-2026-03-17",
+      "x-ms-client-request-id": "Not-Set",
+      "x-ms-region": "Sweden Central"
+    },
+    "body": {
+      "choices": [
+        {
+          "content_filter_results": {
+            "hate": {
+              "filtered": false,
+              "severity": "safe"
+            },
+            "protected_material_code": {
+              "detected": false,
+              "filtered": false
+            },
+            "protected_material_text": {
+              "detected": false,
+              "filtered": false
+            },
+            "self_harm": {
+              "filtered": false,
+              "severity": "safe"
+            },
+            "sexual": {
+              "filtered": false,
+              "severity": "safe"
+            },
+            "violence": {
+              "filtered": false,
+              "severity": "safe"
+            }
+          },
+          "finish_reason": "stop",
+          "index": 0,
+          "logprobs": null,
+          "message": {
+            "annotations": [],
+            "content": "Yes.",
+            "refusal": null,
+            "role": "assistant"
+          }
+        }
+      ],
+      "created": 1796017213,
+      "id": "chatcmpl-EpoPVqPfdn1lfUbyKmYNDgTJti2EZ",
+      "model": "gpt-5.4-mini-2026-03-17",
+      "object": "chat.completion",
+      "prompt_filter_results": [
+        {
+          "prompt_index": 0,
+          "content_filter_results": {
+            "hate": {
+              "filtered": false,
+              "severity": "safe"
+            },
+            "indirect_attack": {
+              "detected": false,
+              "filtered": false
+            },
+            "jailbreak": {
+              "detected": false,
+              "filtered": false
+            },
+            "self_harm": {
+              "filtered": false,
+              "severity": "safe"
+            },
+            "sexual": {
+              "filtered": false,
+              "severity": "safe"
+            },
+            "violence": {
+              "filtered": false,
+              "severity": "safe"
+            }
+          }
+        }
+      ],
+      "routing": {
+        "serving_pipereplica": "d20261107084209-f0456bf4-default-r2-dp0-default"
+      },
+      "service_tier": "default",
+      "system_fingerprint": null,
+      "usage": {
+        "completion_tokens": 5,
+        "completion_tokens_details": {
+          "accepted_prediction_tokens": 0,
+          "audio_tokens": 0,
+          "reasoning_tokens": 0,
+          "rejected_prediction_tokens": 0
+        },
+        "latency_checkpoint": {
+          "engine_tbt_ms": 4,
+          "engine_ttft_ms": 44,
+          "engine_ttlt_ms": 66,
+          "pre_inference_ms": 212,
+          "service_tbt_ms": 5,
+          "service_ttft_ms": 814,
+          "service_ttlt_ms": 840,
+          "user_visible_ttft_ms": 602
+        },
+        "prompt_tokens": 18,
+        "prompt_tokens_details": {
+          "audio_tokens": 0,
+          "cached_tokens": 0
+        },
+        "total_tokens": 23
+      }
+    },
+    "request": {
+      "model": "auto",
+      "max_completion_tokens": 1000,
+      "messages": [
+        {
+          "content": "Is 17 a prime number? Answer yes or no.",
+          "role": "user"
+        }
+      ]
+    }
+  },
+  {
+    "status": 200,
+    "seconds": 2.21,
+    "headers": {
+      "apim-request-id": "4c4cb6bb-04a0-4a66-8cfc-cca52a89bf65",
+      "x-ratelimit-reset-requests": "1",
+      "x-ms-model-router-mode": "balanced",
+      "x-ratelimit-limit-tokens": "50000",
+      "x-ratelimit-renewalperiod-requests": "60",
+      "x-ratelimit-reset-tokens": "0",
+      "x-ratelimit-limit-requests": "50",
+      "x-ratelimit-renewalperiod-tokens": "60",
+      "x-ratelimit-remaining-tokens": "49982",
+      "x-ms-rai-invoked": "true",
+      "x-ms-model-router-request-id": "df2f7533-6adf-4a40-ba0d-e777cb13cbcb",
+      "x-ratelimit-key": "gpt-5.4-mini",
+      "x-ms-is-spilled-over": "false",
+      "x-ratelimit-abusepenalty-active": "False",
+      "x-ratelimit-remaining-requests": "49",
+      "x-ms-model-router-model": "gpt-5.4-mini@2026-03-17",
+      "x-ms-served-model": "gpt-5.4-mini-2026-03-17",
+      "x-ms-client-request-id": "Not-Set",
+      "x-ms-region": "Sweden Central"
+    },
+    "body": {
+      "choices": [
+        {
+          "content_filter_results": {
+            "hate": {
+              "filtered": false,
+              "severity": "safe"
+            },
+            "protected_material_code": {
+              "detected": false,
+              "filtered": false
+            },
+            "protected_material_text": {
+              "detected": false,
+              "filtered": false
+            },
+            "self_harm": {
+              "filtered": false,
+              "severity": "safe"
+            },
+            "sexual": {
+              "filtered": false,
+              "severity": "safe"
+            },
+            "violence": {
+              "filtered": false,
+              "severity": "safe"
+            }
+          },
+          "finish_reason": "stop",
+          "index": 0,
+          "logprobs": null,
+          "message": {
+            "annotations": [],
+            "content": "Yes.",
+            "refusal": null,
+            "role": "assistant"
+          }
+        }
+      ],
+      "created": 1796017225,
+      "id": "chatcmpl-EpoPhNe9bUxU6i4755k9QVp4ZurDY",
+      "model": "gpt-5.4-mini-2026-03-17",
+      "object": "chat.completion",
+      "prompt_filter_results": [
+        {
+          "prompt_index": 0,
+          "content_filter_results": {
+            "hate": {
+              "filtered": false,
+              "severity": "safe"
+            },
+            "indirect_attack": {
+              "detected": false,
+              "filtered": false
+            },
+            "jailbreak": {
+              "detected": false,
+              "filtered": false
+            },
+            "self_harm": {
+              "filtered": false,
+              "severity": "safe"
+            },
+            "sexual": {
+              "filtered": false,
+              "severity": "safe"
+            },
+            "violence": {
+              "filtered": false,
+              "severity": "safe"
+            }
+          }
+        }
+      ],
+      "routing": {
+        "serving_pipereplica": "d20261107084209-f0456bf4-default-r1-dp0-default"
+      },
+      "service_tier": "default",
+      "system_fingerprint": null,
+      "usage": {
+        "completion_tokens": 5,
+        "completion_tokens_details": {
+          "accepted_prediction_tokens": 0,
+          "audio_tokens": 0,
+          "reasoning_tokens": 0,
+          "rejected_prediction_tokens": 0
+        },
+        "latency_checkpoint": {
+          "engine_tbt_ms": 4,
+          "engine_ttft_ms": 40,
+          "engine_ttlt_ms": 67,
+          "pre_inference_ms": 97,
+          "service_tbt_ms": 6,
+          "service_ttft_ms": 685,
+          "service_ttlt_ms": 714,
+          "user_visible_ttft_ms": 587
+        },
+        "prompt_tokens": 18,
+        "prompt_tokens_details": {
+          "audio_tokens": 0,
+          "cached_tokens": 0
+        },
+        "total_tokens": 23
+      }
+    },
+    "request": {
+      "model": "auto",
+      "max_completion_tokens": 1000,
+      "messages": [
+        {
+          "content": "Is 17 a prime number? Answer yes or no.",
+          "role": "user"
+        }
+      ]
+    }
+  },
+  {
+    "status": 200,
+    "seconds": 2.16,
+    "headers": {
+      "apim-request-id": "ad02b164-b226-49e8-bdbc-f35af9a6b0dc",
+      "x-ratelimit-reset-requests": "1",
+      "x-ms-model-router-mode": "balanced",
+      "x-ratelimit-limit-tokens": "50000",
+      "x-ratelimit-renewalperiod-requests": "60",
+      "x-ratelimit-reset-tokens": "0",
+      "x-ratelimit-limit-requests": "50",
+      "x-ratelimit-renewalperiod-tokens": "60",
+      "x-ratelimit-remaining-tokens": "49982",
+      "x-ms-rai-invoked": "true",
+      "x-ms-model-router-request-id": "3cfbe499-e78c-4c99-808b-24945e9b3c27",
+      "x-ratelimit-key": "gpt-5.4-mini",
+      "x-ms-is-spilled-over": "false",
+      "x-ratelimit-abusepenalty-active": "False",
+      "x-ratelimit-remaining-requests": "49",
+      "x-ms-model-router-model": "gpt-5.4-mini@2026-03-17",
+      "x-ms-served-model": "gpt-5.4-mini-2026-03-17",
+      "x-ms-client-request-id": "Not-Set",
+      "x-ms-region": "Sweden Central"
+    },
+    "body": {
+      "choices": [
+        {
+          "content_filter_results": {
+            "hate": {
+              "filtered": false,
+              "severity": "safe"
+            },
+            "protected_material_code": {
+              "detected": false,
+              "filtered": false
+            },
+            "protected_material_text": {
+              "detected": false,
+              "filtered": false
+            },
+            "self_harm": {
+              "filtered": false,
+              "severity": "safe"
+            },
+            "sexual": {
+              "filtered": false,
+              "severity": "safe"
+            },
+            "violence": {
+              "filtered": false,
+              "severity": "safe"
+            }
+          },
+          "finish_reason": "stop",
+          "index": 0,
+          "logprobs": null,
+          "message": {
+            "annotations": [],
+            "content": "Yes.",
+            "refusal": null,
+            "role": "assistant"
+          }
+        }
+      ],
+      "created": 1796017238,
+      "id": "chatcmpl-EpoPueiTePeMcrfehmlaAghueUJfQ",
+      "model": "gpt-5.4-mini-2026-03-17",
+      "object": "chat.completion",
+      "prompt_filter_results": [
+        {
+          "prompt_index": 0,
+          "content_filter_results": {
+            "hate": {
+              "filtered": false,
+              "severity": "safe"
+            },
+            "indirect_attack": {
+              "detected": false,
+              "filtered": false
+            },
+            "jailbreak": {
+              "detected": false,
+              "filtered": false
+            },
+            "self_harm": {
+              "filtered": false,
+              "severity": "safe"
+            },
+            "sexual": {
+              "filtered": false,
+              "severity": "safe"
+            },
+            "violence": {
+              "filtered": false,
+              "severity": "safe"
+            }
+          }
+        }
+      ],
+      "routing": {
+        "serving_pipereplica": "d20261107084209-f0456bf4-default-r2-dp0-default"
+      },
+      "service_tier": "default",
+      "system_fingerprint": null,
+      "usage": {
+        "completion_tokens": 5,
+        "completion_tokens_details": {
+          "accepted_prediction_tokens": 0,
+          "audio_tokens": 0,
+          "reasoning_tokens": 0,
+          "rejected_prediction_tokens": 0
+        },
+        "latency_checkpoint": {
+          "engine_tbt_ms": 3,
+          "engine_ttft_ms": 28,
+          "engine_ttlt_ms": 48,
+          "pre_inference_ms": 137,
+          "service_tbt_ms": 4,
+          "service_ttft_ms": 591,
+          "service_ttlt_ms": 610,
+          "user_visible_ttft_ms": 454
+        },
+        "prompt_tokens": 18,
+        "prompt_tokens_details": {
+          "audio_tokens": 0,
+          "cached_tokens": 0
+        },
+        "total_tokens": 23
+      }
+    },
+    "request": {
+      "model": "auto",
+      "max_completion_tokens": 1000,
+      "messages": [
+        {
+          "content": "Is 17 a prime number? Answer yes or no.",
+          "role": "user"
+        }
+      ]
+    }
+  }
+]

@@ -1,0 +1,8 @@
+{
+  "hateSeverity": "Medium",
+  "scope": "resource",
+  "selfHarmSeverity": "Medium",
+  "sexualSeverity": "Medium",
+  "type": "contentSafety",
+  "violenceSeverity": "Low"
+}

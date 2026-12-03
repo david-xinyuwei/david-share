@@ -1,0 +1,83 @@
+[2026-11-30 13:18:17 +08:00] Stage 10c: lab 13 starter KQL with single-quoted strings
+
+PS> az monitor log-analytics query -w <workspace> --analytics-query "OTelSpans | where TimeGenerated > ago(3h) | where Kind =~ 'Server' and tostring(Attributes['http.route']) contains '/models/' | summarize Calls = count() by Model = tostring(Attributes['gen_ai.request.model']), Status = toint(Attributes['http.response.status_code'])"
+
+Calls Model        Status
+----- -----        ------
+10    gpt-5.4-mini 200
+1     gpt-5.4-mini 400
+
+PS> az monitor log-analytics query -w <workspace> --analytics-query "OTelSpans | where TimeGenerated > ago(3h) | where Kind =~ 'Server' | summarize Spans = count() by Route = tostring(Attributes['http.route']), Status = toint(Attributes['http.response.status_code']) | order by Spans desc"
+
+Route                          Spans Status
+-----                          ----- ------
+/default/models/*              10    200
+/default/models                1     404
+                               1     None
+/default/models/*              1     400
+/default/toolservers/learn/mcp 1     200
+
+PS> az monitor log-analytics query -w <workspace> --analytics-query "OTelSpans | where TimeGenerated > ago(3h) | where Kind =~ 'Server' | take 50 | mv-expand k = bag_keys(Attributes) | summarize n = count() by Key = tostring(k) | order by n desc"
+
+Key                                      n
+---                                      -
+url.scheme                               13
+server.address                           13
+http.route                               13
+server.port                              13
+http.request.method                      13
+http.response.status_code                13
+gen_ai.request.model                     12
+gen_ai.operation.name                    12
+azure.ai_gateway.routing.selection_order 11
+azure.ai_gateway.routing.affinity.kind   11
+mcp.method.name                          1
+mcp.protocol.version                     1
+gen_ai.tool.name                         1
+azure.ai_gateway.mcp.version.source      1
+error.type                               1
+jsonrpc.request.id                       1
+network.protocol.name                    1
+network.protocol.version                 1
+network.transport                        1
+azure.ai_gateway.mcp.tool_server.name    1
+
+PS> az monitor log-analytics query -w <workspace> --analytics-query "OTelSpans | where TimeGenerated > ago(3h) | where Name startswith 'chat ' | project TimeGenerated, Name, Model = tostring(Attributes['gen_ai.response.model']), InTok = toint(Attributes['gen_ai.usage.input_tokens']), OutTok = toint(Attributes['gen_ai.usage.output_tokens']), DurationMs = Duration | order by TimeGenerated asc | take 12"
+ERROR: (BadArgumentError) The request had some invalid properties
+Code: BadArgumentError
+Message: The request had some invalid properties
+Inner error: {
+    "code": "SemanticError",
+    "message": "A semantic error occurred.",
+    "innererror": {
+        "code": "SEM0100",
+        "message": "'project' operator: Failed to resolve scalar expression named 'Duration'"
+    }
+}
+
+
+PS> az monitor log-analytics query -w <workspace> --analytics-query "OTelSpans | where TimeGenerated > ago(3h) | where Kind =~ 'Server' and toint(Attributes['http.response.status_code']) >= 400 or StatusCode =~ 'Error' | project TimeGenerated, Name, Kind, Status = tostring(Attributes['http.response.status_code']), StatusCode, StatusMessage | take 10"
+
+Kind     Name                            Status StatusCode StatusMessage TimeGenerated
+----     ----                            ------ ---------- ------------- -------------
+Internal inbound                                Error                    2026/11/30 4:46:08
+Server   POST /default/models            404                             2026/11/30 4:46:08
+Client   HTTP POST                       400    Error                    2026/11/30 4:46:09
+Client   chat gpt-5.4-mini                      Error                    2026/11/30 4:46:09
+Server   POST /default/models/*          400                             2026/11/30 4:46:09
+Client   tools/call microsoft_docs_fetch        Error                    2026/11/30 4:46:11
+Server   tools/call microsoft_docs_fetch        Error                    2026/11/30 4:46:10
+
+PS> az monitor log-analytics query -w <workspace> --analytics-query "OTelLogs | where TimeGenerated > ago(3h) | take 3 | project TimeGenerated, Body, Attributes"
+
+Attributes
+----------                                                                                                                                                                                                                                                          
+{"http.response.status_code":200,"http.request.method":"POST","url.full":"https://<gateway-host>/default/models/openai/v1/chat/completions","azure.ai_gateway.backend.url.full":"https://<foundry-account>.cognitives…
+{"http.response.status_code":200,"http.request.method":"POST","url.full":"https://<gateway-host>/default/models/openai/v1/chat/completions","azure.ai_gateway.backend.url.full":"https://<foundry-account>.cognitives…
+{"http.response.status_code":200,"http.request.method":"POST","url.full":"https://<gateway-host>/default/models/openai/v1/chat/completions","azure.ai_gateway.backend.url.full":"https://<foundry-account>.cognitives…
+  saved raw\s10c_kql.json
+[2026-11-30 13:19:20 +08:00] STAGE10C=DONE
+**********************
+PowerShell 记录结束
+结束时间: 20261130131920
+**********************

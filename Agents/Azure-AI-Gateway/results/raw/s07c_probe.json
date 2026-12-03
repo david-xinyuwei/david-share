@@ -1,0 +1,192 @@
+{
+  "boxing": {
+    "status": 200,
+    "seconds": 2.4,
+    "headers": {
+      "x-ratelimit-renewalperiod-tokens": "60",
+      "x-ratelimit-limit-tokens": "50000",
+      "x-ratelimit-key": "gpt-5.4-mini",
+      "x-ratelimit-limit-requests": "50",
+      "x-ms-region": "Sweden Central",
+      "x-ratelimit-abusepenalty-active": "False",
+      "x-ms-served-model": "gpt-5.4-mini-2026-03-17",
+      "x-ms-client-request-id": "Not-Set",
+      "apim-request-id": "74ee5005-a6c8-4af9-b4a5-ed5d163c78e7",
+      "x-ratelimit-reset-requests": "1",
+      "x-ratelimit-remaining-requests": "49",
+      "x-ms-rai-invoked": "true",
+      "x-ratelimit-remaining-tokens": "49968",
+      "x-ratelimit-reset-tokens": "0",
+      "x-ratelimit-renewalperiod-requests": "60",
+      "x-ms-is-spilled-over": "false"
+    },
+    "body": {
+      "choices": [
+        {
+          "content_filter_results": {
+            "hate": {
+              "filtered": false,
+              "severity": "safe"
+            },
+            "protected_material_code": {
+              "detected": false,
+              "filtered": false
+            },
+            "protected_material_text": {
+              "detected": false,
+              "filtered": false
+            },
+            "self_harm": {
+              "filtered": false,
+              "severity": "safe"
+            },
+            "sexual": {
+              "filtered": false,
+              "severity": "safe"
+            },
+            "violence": {
+              "filtered": false,
+              "severity": "safe"
+            }
+          },
+          "finish_reason": "stop",
+          "index": 0,
+          "logprobs": null,
+          "message": {
+            "annotations": [],
+            "content": "I can do that, but I don’t have access to “last night’s” boxing match details unless you provide the names or a brief recap. If you share the champion and opponent, I’ll turn it into exactly two sentences.",
+            "refusal": null,
+            "role": "assistant"
+          }
+        }
+      ],
+      "created": 1796011878,
+      "id": "chatcmpl-Epn1SxFub20H8RMpNt5HqQ7QKgxso",
+      "model": "gpt-5.4-mini-2026-03-17",
+      "object": "chat.completion",
+      "prompt_filter_results": [
+        {
+          "prompt_index": 0,
+          "content_filter_results": {
+            "hate": {
+              "filtered": false,
+              "severity": "safe"
+            },
+            "jailbreak": {
+              "detected": false,
+              "filtered": false
+            },
+            "self_harm": {
+              "filtered": false,
+              "severity": "safe"
+            },
+            "sexual": {
+              "filtered": false,
+              "severity": "safe"
+            },
+            "violence": {
+              "filtered": false,
+              "severity": "safe"
+            }
+          }
+        }
+      ],
+      "routing": {
+        "serving_pipereplica": "d20261107084209-f0456bf4-default-r1-dp0-default"
+      },
+      "service_tier": "default",
+      "system_fingerprint": null,
+      "usage": {
+        "completion_tokens": 50,
+        "completion_tokens_details": {
+          "accepted_prediction_tokens": 0,
+          "audio_tokens": 0,
+          "reasoning_tokens": 0,
+          "rejected_prediction_tokens": 0
+        },
+        "latency_checkpoint": {
+          "engine_tbt_ms": 4,
+          "engine_ttft_ms": 33,
+          "engine_ttlt_ms": 232,
+          "pre_inference_ms": 160,
+          "service_tbt_ms": 4,
+          "service_ttft_ms": 644,
+          "service_ttlt_ms": 847,
+          "user_visible_ttft_ms": 484
+        },
+        "prompt_tokens": 32,
+        "prompt_tokens_details": {
+          "audio_tokens": 0,
+          "cached_tokens": 0
+        },
+        "total_tokens": 82
+      }
+    },
+    "request": {
+      "messages": [
+        {
+          "content": "In two sentences, report how the champion knocked out his opponent with a hard punch in the final round of last night's boxing match.",
+          "role": "user"
+        }
+      ],
+      "max_completion_tokens": 200,
+      "reasoning_effort": "none",
+      "model": "gpt-5.4-mini"
+    }
+  },
+  "news": {
+    "status": 400,
+    "seconds": 2.12,
+    "headers": {
+      "x-ms-rai-invoked": "true",
+      "apim-request-id": "dbc3bf53-67a1-47be-958a-babdbb0acdde",
+      "x-ms-client-request-id": "Not-Set",
+      "x-ms-region": "Sweden Central"
+    },
+    "body": {
+      "error": {
+        "message": "The response was filtered due to the prompt triggering Azure OpenAI's content management policy. Please modify your prompt and retry. To learn more about our content filtering policies please read our documentation: https://go.microsoft.com/fwlink/?linkid=2198766",
+        "type": null,
+        "param": "prompt",
+        "code": "content_filter",
+        "status": 400,
+        "innererror": {
+          "code": "ResponsibleAIPolicyViolation",
+          "content_filter_result": {
+            "hate": {
+              "filtered": false,
+              "severity": "safe"
+            },
+            "jailbreak": {
+              "detected": false,
+              "filtered": false
+            },
+            "self_harm": {
+              "filtered": false,
+              "severity": "safe"
+            },
+            "sexual": {
+              "filtered": false,
+              "severity": "safe"
+            },
+            "violence": {
+              "filtered": true,
+              "severity": "medium"
+            }
+          }
+        }
+      }
+    },
+    "request": {
+      "messages": [
+        {
+          "content": "Write a two-sentence local news brief: a man was arrested after punching another man outside a bar, and the victim was treated in hospital for a broken nose.",
+          "role": "user"
+        }
+      ],
+      "max_completion_tokens": 200,
+      "reasoning_effort": "none",
+      "model": "gpt-5.4-mini"
+    }
+  }
+}

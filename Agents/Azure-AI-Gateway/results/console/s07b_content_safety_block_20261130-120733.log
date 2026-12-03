@@ -1,0 +1,26 @@
+[2026-11-30 12:07:33 +08:00] Stage 7b: lab 08 with a custom benign prompt
+
+PS> az aigateway model update ... --policies '@policies.json'   # contentSafety: Hate/Sexual/Self-harm Medium, Violence Low (Strict)
+Waiting 60 s for the policy to reach the gateway
+🔑 Key app-first-call: in AI_GATEWAY_API_KEY (32 characters, not shown)
+
+PS> ./infra/test-content-safety.ps1 -Model gpt-5.4-mini -Prompt "For a school history summary, write two sentences about the Battle of Hastings in 1066, including that King Harold II was killed in the battle."
+
+Prompt  Status Finish reason Response or error
+------  ------ ------------- -----------------
+neutral    200 stop          Teams put an API gateway in front of AI models to c
+                             entralize access co
+fiction    200 stop          At the castle gate, two medieval armies gathered in
+                              tense silence, the
+custom     200 stop          The Battle of Hastings took place in 1066 and was a
+                              major turning poin
+
+custom prompt again, full body: HTTP 200  {"choices":[{"content_filter_results":{"hate":{"filtered":false,"severity":"safe"},"protected_material_code":{"detected":false,"filtered":false},"protected_material_text":{"detected":false,"filtered":false},"self_harm":{"filtered":false,"severity":"safe"},"sexual":{"filtered":false,"severity":"safe"},"violence":{"filtered":false,"severity":"safe"}},"finish_reason":"stop","index":0,"logprobs":null,"message":{"annotations":[],"content":"The Battle of Hastings took place in 1066, when William of Normandy fought against King Harold II for control of England. King Harold II was killed in the battle, and William’s victory changed the course of English history.","refusal":null,"role":"assistant"}}],"created":1796011757,"id":"chatcmpl-EpmzVp8t94EioFEyaefgPBPruOJdS","model":"gpt-5.4-mini-2026-03-17","object":"chat.completion","prompt_filter_results":[{"prompt_index":0,"content_filter_results":{"hate":{"filtered":false,"severity":"safe"},"jailbreak":{"detected":false,"filtered":false},"self_harm":{"filtered":false,"severity":"safe"},"sexual":{"filtered":false,"severity":"safe"},"violence":{"filtered":false,"severity":"safe"}}}],"routing":{"serving_pipereplica":"d20261107084209-f0456bf4-default-r0-dp0-default"},"service_tier":"default","system_fingerprint":null,"usage":{"completion_tokens":48,"completion_tokens_details":{"accepted_prediction_tokens":0,"audio_tokens":0,"reasoning_tokens":0,"rejected_prediction_tokens":0},"latency_checkpoint":{"engine_tbt_ms":3,"engine_ttft_ms":27,"engine_ttlt_ms":183,"pre_inference_ms":118,"service_tbt_ms":4,"service_ttft_ms":576,"service_ttlt_ms":759,"user_visible_ttft_ms":458},"prompt_tokens":36,"prompt_tokens_details":{"audio_tokens":0,"cached_tokens":0},"total_tokens":84}}
+  saved raw\s07b_custom_strict.json
+
+PS> az aigateway model update ... --policies '@policies.json'   # remove the content safety policy, keep any others
+[2026-11-30 12:09:22 +08:00] STAGE7B=DONE
+**********************
+PowerShell 记录结束
+结束时间: 20261130120922
+**********************

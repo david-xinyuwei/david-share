@@ -1,0 +1,48 @@
+{
+  "id": "/subscriptions/<subscription-id>/resourceGroups/<resource-group>/providers/Microsoft.ApiManagement/aigateways/<gateway>/workspaces/default/aliases/auto",
+  "name": "auto",
+  "properties": {
+    "aliasName": "auto",
+    "autoModelSelection": {
+      "allowedRequestOverrides": [],
+      "objective": "Balanced"
+    },
+    "backendModels": [
+      {
+        "priority": 0,
+        "resourceId": "/subscriptions/<subscription-id>/resourceGroups/<resource-group>/providers/Microsoft.ApiManagement/aigateways/<gateway>/workspaces/default/modelProviders/foundry-models/models/gpt-5.4-mini",
+        "selectorModelName": "gpt-5.4-mini",
+        "weight": 1
+      },
+      {
+        "priority": 0,
+        "resourceId": "/subscriptions/<subscription-id>/resourceGroups/<resource-group>/providers/Microsoft.ApiManagement/aigateways/<gateway>/workspaces/default/modelProviders/foundry-models/models/gpt-6-sol",
+        "selectorModelName": "gpt-6-sol",
+        "weight": 1
+      }
+    ],
+    "description": "Model Router picks gpt-5.4-mini or gpt-6-sol for each prompt",
+    "gatewayEndpoints": [
+      {
+        "api": "v1/chat/completions",
+        "baseUrl": "https://<gateway-host>/default/models/openai/v1",
+        "url": "https://<gateway-host>/default/models/openai/v1/chat/completions"
+      },
+      {
+        "api": "v1/responses",
+        "baseUrl": "https://<gateway-host>/default/models/openai/v1",
+        "url": "https://<gateway-host>/default/models/openai/v1/responses"
+      }
+    ],
+    "provisioningState": "Succeeded",
+    "selectionOrder": [
+      "priority",
+      "autoModelSelection"
+    ],
+    "supportedEndpoints": [
+      "/openai/v1/chat/completions",
+      "/openai/v1/responses"
+    ]
+  },
+  "type": "Microsoft.ApiManagement/aigateways/workspaces/aliases"
+}

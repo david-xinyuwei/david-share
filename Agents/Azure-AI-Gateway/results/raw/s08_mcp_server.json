@@ -1,0 +1,66 @@
+{
+  "id": "/subscriptions/<subscription-id>/resourceGroups/<resource-group>/providers/Microsoft.ApiManagement/aigateways/<gateway>/workspaces/default/toolServers/learn",
+  "name": "learn",
+  "properties": {
+    "accessState": "active",
+    "allowList": [
+      "*_search"
+    ],
+    "blockList": [
+      "*code_sample*"
+    ],
+    "description": "Search and fetch official Microsoft documentation and code samples.",
+    "displayName": "Microsoft Learn",
+    "endpoints": [
+      {
+        "id": "5519571f89e740938f0b4009f75c483c",
+        "kind": "mcp",
+        "mcp": {
+          "endpoint": {
+            "url": "https://learn.microsoft.com/api/mcp"
+          },
+          "transport": "streamableHttp"
+        },
+        "mode": "failClosed",
+        "namespace": "learn"
+      },
+      {
+        "id": "8bdd9e28f2474a6581f47bb6dbb2bb1a",
+        "kind": "mcp",
+        "mcp": {
+          "endpoint": {
+            "url": "https://learn.microsoft.com/api/mcp"
+          },
+          "transport": "streamableHttp"
+        },
+        "mode": "failOpen",
+        "namespace": "docs"
+      }
+    ],
+    "gatewayEndpoints": [
+      {
+        "api": "mcp",
+        "baseUrl": "https://<gateway-host>/default/toolservers/learn",
+        "url": "https://<gateway-host>/default/toolservers/learn/mcp"
+      }
+    ],
+    "policies": [
+      {
+        "count": 5,
+        "counterKey": [
+          "identity"
+        ],
+        "period": "PT30S",
+        "scope": "resource",
+        "type": "requestRateLimit"
+      }
+    ],
+    "provisioningState": "Succeeded",
+    "toolServerType": "mcp",
+    "versions": [
+      "2025-06-18"
+    ]
+  },
+  "resourceGroup": "<resource-group>",
+  "type": "Microsoft.ApiManagement/aigateways/workspaces/toolServers"
+}

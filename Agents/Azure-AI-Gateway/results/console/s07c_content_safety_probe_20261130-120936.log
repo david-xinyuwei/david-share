@@ -1,0 +1,19 @@
+[2026-11-30 12:09:36 +08:00] Stage 7c: content safety probe
+
+PS> az aigateway model update ... --policies '@policies.json'   # contentSafety: Hate/Sexual/Self-harm Medium, Violence Low (Strict)
+Waiting 60 s for the policy to reach the gateway
+🔑 Key app-first-call: in AI_GATEWAY_API_KEY (32 characters, not shown)
+
+PS> POST $AI_GATEWAY_URL/default/models/openai/v1/chat/completions   model=gpt-5.4-mini   prompt: boxing
+HTTP 200   Foundry filter, violence: prompt safe, answer safe
+
+PS> POST $AI_GATEWAY_URL/default/models/openai/v1/chat/completions   model=gpt-5.4-mini   prompt: news
+HTTP 400  {"error":{"message":"The response was filtered due to the prompt triggering Azure OpenAI's content management policy. Please modify your prompt and retry. To learn more about our content filtering policies please read our documentation: https://go.microsoft.com/fwlink/?linkid=2198766","type":null,"param":"prompt","code":"content_filter","status":400,"innererror":{"code":"ResponsibleAIPolicyViolation","content_filter_result":{"hate":{"filtered":false,"severity":"safe"},"jailbreak":{"detected":false,"filtered":false},"self_harm":{"filtered":false,"severity":"safe"},"sexual":{"filtered":false,"severity":"safe"},"violence":{"filtered":true,"severity":"medium"}}}}}
+  saved raw\s07c_probe.json
+
+PS> az aigateway model update ... --policies '@policies.json'   # remove the content safety policy, keep any others
+[2026-11-30 12:11:24 +08:00] STAGE7C=DONE
+**********************
+PowerShell 记录结束
+结束时间: 20261130121124
+**********************

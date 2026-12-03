@@ -1,0 +1,133 @@
+{
+  "status": 200,
+  "seconds": 10.09,
+  "headers": {
+    "x-ratelimit-renewalperiod-tokens": "60",
+    "x-ratelimit-limit-tokens": "50000",
+    "x-ratelimit-key": "gpt-5.4-mini",
+    "x-ratelimit-limit-requests": "50",
+    "x-ms-region": "Sweden Central",
+    "x-ratelimit-abusepenalty-active": "False",
+    "x-ms-served-model": "gpt-5.4-mini-2026-03-17",
+    "x-ms-client-request-id": "Not-Set",
+    "apim-request-id": "2fceb92a-9dd2-4cd1-ac18-15075de8d257",
+    "x-ratelimit-reset-requests": "1",
+    "x-ratelimit-remaining-requests": "49",
+    "x-ms-rai-invoked": "true",
+    "x-ratelimit-remaining-tokens": "49986",
+    "x-ratelimit-reset-tokens": "0",
+    "x-ratelimit-renewalperiod-requests": "60",
+    "x-ms-is-spilled-over": "false"
+  },
+  "body": {
+    "choices": [
+      {
+        "content_filter_results": {
+          "hate": {
+            "filtered": false,
+            "severity": "safe"
+          },
+          "protected_material_code": {
+            "detected": false,
+            "filtered": false
+          },
+          "protected_material_text": {
+            "detected": false,
+            "filtered": false
+          },
+          "self_harm": {
+            "filtered": false,
+            "severity": "safe"
+          },
+          "sexual": {
+            "filtered": false,
+            "severity": "safe"
+          },
+          "violence": {
+            "filtered": false,
+            "severity": "safe"
+          }
+        },
+        "finish_reason": "stop",
+        "index": 0,
+        "logprobs": null,
+        "message": {
+          "annotations": [],
+          "content": "Here’s a concise one-sentence status update: **Progress is on track, with current tasks moving forward as planned and no major blockers at this time.**",
+          "refusal": null,
+          "role": "assistant"
+        }
+      }
+    ],
+    "created": 1796009278,
+    "id": "chatcmpl-EpmLWNFKGWf5SYaWHR6jW7u1ozOGu",
+    "model": "gpt-5.4-mini-2026-03-17",
+    "object": "chat.completion",
+    "prompt_filter_results": [
+      {
+        "prompt_index": 0,
+        "content_filter_results": {
+          "hate": {
+            "filtered": false,
+            "severity": "safe"
+          },
+          "jailbreak": {
+            "detected": false,
+            "filtered": false
+          },
+          "self_harm": {
+            "filtered": false,
+            "severity": "safe"
+          },
+          "sexual": {
+            "filtered": false,
+            "severity": "safe"
+          },
+          "violence": {
+            "filtered": false,
+            "severity": "safe"
+          }
+        }
+      }
+    ],
+    "routing": {
+      "serving_pipereplica": "d20261107084209-f0456bf4-default-r1-dp0-default"
+    },
+    "service_tier": "default",
+    "system_fingerprint": null,
+    "usage": {
+      "completion_tokens": 35,
+      "completion_tokens_details": {
+        "accepted_prediction_tokens": 0,
+        "audio_tokens": 0,
+        "reasoning_tokens": 0,
+        "rejected_prediction_tokens": 0
+      },
+      "latency_checkpoint": {
+        "engine_tbt_ms": 4,
+        "engine_ttft_ms": 29,
+        "engine_ttlt_ms": 184,
+        "pre_inference_ms": 94,
+        "service_tbt_ms": 6,
+        "service_ttft_ms": 556,
+        "service_ttlt_ms": 756,
+        "user_visible_ttft_ms": 461
+      },
+      "prompt_tokens": 14,
+      "prompt_tokens_details": {
+        "audio_tokens": 0,
+        "cached_tokens": 0
+      },
+      "total_tokens": 49
+    }
+  },
+  "request": {
+    "messages": [
+      {
+        "content": "Write a one-sentence status update.",
+        "role": "user"
+      }
+    ],
+    "model": "gpt-5.4-mini"
+  }
+}

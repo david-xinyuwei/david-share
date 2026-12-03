@@ -1,0 +1,40 @@
+[2026-11-30 13:26:39 +08:00] Stage 11: lab 32 Foundry project connection
+🤖 gpt-5.4-mini routes to foundry-models/models/gpt-5.4-mini
+🌐 Project endpoint: https://<gateway>-apps.services.ai.azure.com/api/projects/app-team
+🤖 Model in Foundry: <gateway>-model-gateway/gpt-5.4-mini
+
+PS> az cognitiveservices account create -g <resource-group> -n <gateway>-apps -l swedencentral --kind AIServices --sku S0 --custom-domain <gateway>-apps --allow-project-management --assign-identity --yes
+
+PS> az cognitiveservices account project create -g <resource-group> -n <gateway>-apps --project-name app-team -l swedencentral
+🆔 Project identity: <project-principal-id>
+
+PS> az role assignment create (me) --role Foundry User --scope <app Foundry resource>
+
+PS> az role assignment create (project identity) --role "AI Gateway Models User" --scope <gateway>/workspaces/default
+🤖 gpt-5.4-mini runs gpt-5.4-mini version 2026-03-17
+
+PS> az rest -m put --body '@connection.json' -u https://management.azure.com<app Foundry>/projects/app-team/connections/<gateway>-model-gateway?api-version=2025-06-01   # category ApiManagement, authType ProjectManagedIdentity, audience https://azure-api.net/aigateway
+Waiting 90 s for the project role on the gateway to apply
+
+PS> POST https://<gateway>-apps.services.ai.azure.com/api/projects/app-team/openai/v1/responses   model=<gateway>-model-gateway/gpt-5.4-mini
+HTTP 200 (+21 s): An AI gateway routes, secures, and manages requests between applications and AI models or services.
+
+PS> POST https://<gateway>-apps.services.ai.azure.com/api/projects/app-team/openai/v1/chat/completions   model=<gateway>-model-gateway/gpt-5.4-mini
+HTTP 404  [123,10,32,32,34,101,114,114,111,114,34,58,32,123,10,32,32,32,32,34,116,121,112,101,34,58,32,34,105,110,118,97,108,105,100,95,114,101,113,117,101,115,116,95,101,114,114,111,114,34,44,10,32,32,32,32,34,99,111,100,101,34,58,32,34,68,101,112,108,111,121,109,101,110,116,78,111,116,70,111,117,110,100,34,44,10,32,32,32,32,34,109,101,115,115,97,103,101,34,58,32,34,84,104,101,32,65,80,73,32,100,101,112,10…
+
+PS> az aigateway model policy set-token-limit --ids <model gpt-5.4-mini> --token-limit 300 --token-period minute --token-counter-key Identity
+⏳ Waiting 60 seconds for a fresh token window
+
+PS> four Responses calls through the project, "Write a short paragraph about token limits."
+✅ #1: 200  tokens 93
+✅ #2: 200  tokens 91
+🚦 #3: 429, retry after 14 s   rate_limit_exceeded: Rate limit exceeded. Model could not be accessed - Received 429 status code from model. ModelGateway response: {'statusCode': 429, 'message': 'Token limit is exceeded. Try again in 14 seconds.'}
+🚦 #4: 429, retry after 7 s   rate_limit_exceeded: Rate limit exceeded. Model could not be accessed - Received 429 status code from model. ModelGateway response: {'statusCode': 429, 'message': 'Token limit is exceeded. Try again in 7 seconds.'}
+
+PS> az aigateway model policy remove --ids <model gpt-5.4-mini> --remove-token-limit true
+  saved raw\s11_foundry_connection.json
+[2026-11-30 13:33:00 +08:00] STAGE11=DONE
+**********************
+PowerShell 记录结束
+结束时间: 20261130133300
+**********************

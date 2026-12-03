@@ -1,0 +1,94 @@
+[2026-11-30 12:30:00 +08:00] Stage 10: lab 13 monitoring
+ERROR: (ResourceNotFound) The Resource 'Microsoft.OperationalInsights/workspaces/<gateway>-logs' under resource group '<resource-group>' was not found. For more details please go to https://aka.ms/ARMResourceNotFoundFix
+Code: ResourceNotFound
+Message: The Resource 'Microsoft.OperationalInsights/workspaces/<gateway>-logs' under resource group '<resource-group>' was not found. For more details please go to https://aka.ms/ARMResourceNotFoundFix
+
+PS> az monitor log-analytics workspace create -g <resource-group> -n <gateway>-logs -l swedencentral --query customerId -o tsv
+WARNING: Preview version of extension is disabled by default for extension installation, enabled for modules without stable versions.
+WARNING: Please run 'az config set extension.dynamic_install_allow_preview=true or false' to config it specifically.
+WARNING: Run 'az config set extension.use_dynamic_install=yes_without_prompt' to allow installing extensions without prompt.
+WARNING: Extension 'application-insights' has a later preview version to install, add `--allow-preview True` to try preview version.
+WARNING:  Please use `az feature register --name AIWorkspacePreview --namespace microsoft.insights` to register the feature
+ERROR: (ResourceNotFound) The Resource 'Microsoft.Insights/components/<gateway>-insights' under resource group '<resource-group>' was not found. For more details please go to https://aka.ms/ARMResourceNotFoundFix
+Code: ResourceNotFound
+Message: The Resource 'Microsoft.Insights/components/<gateway>-insights' under resource group '<resource-group>' was not found. For more details please go to https://aka.ms/ARMResourceNotFoundFix
+
+PS> az resource update -g <resource-group> -n <gateway>-insights --resource-type Microsoft.Insights/components --api-version 2020-02-02 --set properties.AzureMonitorWorkspaceIngestionMode=Enabled
+ERROR: (ResourceNotFound) The Resource 'Microsoft.Insights/components/<gateway>-insights' under resource group '<resource-group>' was not found. For more details please go to https://aka.ms/ARMResourceNotFoundFix
+Code: ResourceNotFound
+Message: The Resource 'Microsoft.Insights/components/<gateway>-insights' under resource group '<resource-group>' was not found. For more details please go to https://aka.ms/ARMResourceNotFoundFix
+ERROR: argument --ids: expected at least one argument
+
+Examples from command's help:
+az resource show --ids /subscriptions/0b1f6471-1bf0-4dda-aec3-111111111111/resourceGroups/MyResourceGroup/providers/Microsoft.Web/sites/MyWebapp
+Show a web app using a resource identifier.
+
+az resource show --ids /subscriptions/0b1f6471-1bf0-4dda-aec3-111111111111/resourceGroups/MyResourceGroup/providers/Microsoft.Network/virtualNetworks/MyVnet/subnets/MySubnet
+Show a subnet using a resource identifier.
+
+az resource show -g MyResourceGroup -n MyVm --resource-type "Microsoft.Compute/virtualMachines"
+Show a virtual machine resource named 'MyVm'.
+
+https://aka.ms/cli_ref
+Read more about the command in reference docs
+⏳ Waiting for the OTLP endpoints
+ERROR: argument --ids: expected at least one argument
+
+Examples from command's help:
+az resource show --ids /subscriptions/0b1f6471-1bf0-4dda-aec3-111111111111/resourceGroups/MyResourceGroup/providers/Microsoft.Web/sites/MyWebapp
+Show a web app using a resource identifier.
+
+az resource show --ids /subscriptions/0b1f6471-1bf0-4dda-aec3-111111111111/resourceGroups/MyResourceGroup/providers/Microsoft.Network/virtualNetworks/MyVnet/subnets/MySubnet
+Show a subnet using a resource identifier.
+
+az resource show -g MyResourceGroup -n MyVm --resource-type "Microsoft.Compute/virtualMachines"
+Show a virtual machine resource named 'MyVm'.
+
+https://aka.ms/cli_ref
+Read more about the command in reference docs
+⏳ Waiting for the OTLP endpoints
+ERROR: argument --ids: expected at least one argument
+
+Examples from command's help:
+az resource show --ids /subscriptions/0b1f6471-1bf0-4dda-aec3-111111111111/resourceGroups/MyResourceGroup/providers/Microsoft.Web/sites/MyWebapp
+Show a web app using a resource identifier.
+
+az resource show --ids /subscriptions/0b1f6471-1bf0-4dda-aec3-111111111111/resourceGroups/MyResourceGroup/providers/Microsoft.Network/virtualNetworks/MyVnet/subnets/MySubnet
+Show a subnet using a resource identifier.
+
+az resource show -g MyResourceGroup -n MyVm --resource-type "Microsoft.Compute/virtualMachines"
+Show a virtual machine resource named 'MyVm'.
+
+https://aka.ms/cli_ref
+Read more about the command in reference docs
+⏳ Waiting for the OTLP endpoints
+ERROR: argument --ids: expected at least one argument
+
+Examples from command's help:
+az resource show --ids /subscriptions/0b1f6471-1bf0-4dda-aec3-111111111111/resourceGroups/MyResourceGroup/providers/Microsoft.Web/sites/MyWebapp
+Show a web app using a resource identifier.
+
+az resource show --ids /subscriptions/0b1f6471-1bf0-4dda-aec3-111111111111/resourceGroups/MyResourceGroup/providers/Microsoft.Network/virtualNetworks/MyVnet/subnets/MySubnet
+Show a subnet using a resource identifier.
+
+az resource show -g MyResourceGroup -n MyVm --resource-type "Microsoft.Compute/virtualMachines"
+Show a virtual machine resource named 'MyVm'.
+
+https://aka.ms/cli_ref
+Read more about the command in reference docs
+⏳ Waiting for the OTLP endpoints
+ERROR: argument --ids: expected at least one argument
+
+Examples from command's help:
+az resource show --ids /subscriptions/0b1f6471-1bf0-4dda-aec3-111111111111/resourceGroups/MyResourceGroup/providers/Microsoft.Web/sites/MyWebapp
+Show a web app using a resource identifier.
+
+az resource show --ids /subscriptions/0b1f6471-1bf0-4dda-aec3-111111111111/resourceGroups/MyResourceGroup/providers/Microsoft.Network/virtualNetworks/MyVnet/subnets/MySubnet
+Show a subnet using a resource identifier.
+
+az resource show -g MyResourceGroup -n MyVm --resource-type "Microsoft.Compute/virtualMachines"
+Show a virtual machine resource named 'MyVm'.
+
+https://aka.ms/cli_ref
+Read more about the command in reference docs
+⏳ Waiting for the OTLP endpoints

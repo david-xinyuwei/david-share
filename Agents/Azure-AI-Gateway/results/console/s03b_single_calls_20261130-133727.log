@@ -1,0 +1,26 @@
+[2026-11-30 13:37:27 +08:00] Stage 3b: alias auto, one simple and one hard prompt, Balanced
+🔑 Key app-first-call: in AI_GATEWAY_API_KEY (32 characters, not shown)
+
+PS> az rest --method patch --url $WS/aliases/auto?api-version=2026-11-01 --body '{"properties":{"autoModelSelection":{"objective":"Balanced","allowedRequestOverrides":["model","objective"]}}}'
+{
+  "allowedRequestOverrides": [
+    "model",
+    "objective"
+  ],
+  "objective": "Balanced"
+}
+
+PS> POST $AI_GATEWAY_URL/default/models/openai/v1/chat/completions  model=auto  'Is 17 a prime number? Answer yes or no.'
+HTTP 503  31.24 s  model:
+
+PS> POST $AI_GATEWAY_URL/default/models/openai/v1/chat/completions  model=auto  'Prove that the square root of 2 is irrational, then generalize the proof to show that the square root of any prime number is irrational.'
+HTTP 200  12.07 s  model: gpt-6-sol-2026-09-22
+  x-ms-served-model: gpt-6-sol-2026-09-22
+  x-ms-model-router-model: gpt-6-sol@2026-09-22
+  x-ms-model-router-mode: balanced
+  saved raw\s03b_single_calls.json
+[2026-11-30 13:39:09 +08:00] STAGE3B=DONE
+**********************
+PowerShell 记录结束
+结束时间: 20261130133909
+**********************

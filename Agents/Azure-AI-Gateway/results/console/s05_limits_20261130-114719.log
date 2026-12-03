@@ -1,0 +1,84 @@
+[2026-11-30 11:47:19 +08:00] Stage 5: lab 06 token limit, lab 07 cost budget
+
+PS> az aigateway api-key create -g <resource-group> --gateway-name <gateway> -n app-dev
+
+PS> az aigateway api-key create -g <resource-group> --gateway-name <gateway> -n support-bot
+
+PS> az aigateway model policy set-token-limit -g <resource-group> --gateway-name <gateway> --provider-name foundry-models -n gpt-5.4-mini --token-limit 1000 --token-period minute --token-counter-key Identity
+
+PS> az aigateway model policy list -g <resource-group> --gateway-name <gateway> --provider-name foundry-models -n gpt-5.4-mini -o json
+  saved raw\s05_token_policy.json
+Waiting 60 s for the policy to reach the gateway
+🔑 Key app-dev: in AI_GATEWAY_API_KEY (32 characters, not shown)
+
+PS> ./infra/trigger-token-limit.ps1 -Model gpt-5.4-mini -Requests 8      # official helper of lab 06, unchanged, key app-dev
+
+Request Status Retry-After Tokens used Backend tokens left
+------- ------ ----------- ----------- -------------------
+      1    200 -                   203 49977
+      2    200 -                   188 49977
+      3    200 -                   202 49977
+      4    200 -                   201 49977
+      5    200 -                   202 49977
+      6    200 -                   208 49977
+      7    200 -                   211 49977
+      8    429 8                     - -
+
+PS> One more request with the app-dev key: show the 429 body and its Retry-After
+HTTP 429  Retry-After: 7
+{"statusCode":429,"message":"Token limit is exceeded. Try again in 7 seconds."}
+  saved raw\s05_token_429.json
+🔑 Key app-first-call: in AI_GATEWAY_API_KEY (32 characters, not shown)
+
+PS> Same request with another caller's key (app-first-call): it has its own counter
+HTTP 200  tokens: 202
+  saved raw\s05_token_other_caller.json
+
+PS> az aigateway model policy remove -g <resource-group> --gateway-name <gateway> --provider-name foundry-models -n gpt-5.4-mini --remove-token-limit true
+
+PS> az aigateway model policy set-cost-limit -g <resource-group> --gateway-name <gateway> --provider-name foundry-models -n gpt-5.4-mini --amount 0.001 --period day --counter-key identity
+
+PS> az aigateway model policy set-cost-limit ... --overrides "[{apiKeyResourceId:$GATEWAY_ID/apiKeys/support-bot,amount:50}]"
+  saved raw\s05_cost_policy.json
+Waiting 60 s for the budget to reach the gateway
+🔑 Key app-dev: in AI_GATEWAY_API_KEY (32 characters, not shown)
+
+PS> ./infra/trigger-cost-limit.ps1 -Model gpt-5.4-mini -Requests 10      # official helper of lab 07, unchanged, key app-dev (budget $0.001 per day)
+
+Request Status Error code Tokens used Budget headers
+------- ------ ---------- ----------- --------------
+      1    200 -                  194 x-ratelimit-remaining-requests=49; x-ratelimit-remaining-tokens=49976; x-cost-per-day-consumed=0.000783000
+      2    200 -                  190 x-ratelimit-remaining-requests=49; x-ratelimit-remaining-tokens=49976; x-cost-per-day-consumed=0.000765000
+      3    403 -                    - x-cost-per-day-retry-after=72519; x-cost-per-day-consumed=0.000000000
+      4    403 -                    - x-cost-per-day-retry-after=72518; x-cost-per-day-consumed=0.000000000
+      5    403 -                    - x-cost-per-day-retry-after=72517; x-cost-per-day-consumed=0.000000000
+      6    403 -                    - x-cost-per-day-retry-after=72516; x-cost-per-day-consumed=0.000000000
+      7    403 -                    - x-cost-per-day-retry-after=72515; x-cost-per-day-consumed=0.000000000
+      8    403 -                    - x-cost-per-day-retry-after=72514; x-cost-per-day-consumed=0.000000000
+      9    403 -                    - x-cost-per-day-retry-after=72513; x-cost-per-day-consumed=0.000000000
+     10    403 -                    - x-cost-per-day-retry-after=72512; x-cost-per-day-consumed=0.000000000
+One more with app-dev: HTTP 403  {"statusCode":403,"message":"LLM cost quota is exceeded. Try again in 20 hours, 8 minutes, and 31 seconds."}
+  saved raw\s05_cost_403.json
+🔑 support-bot key: in AI_GATEWAY_API_KEY (32 characters, not shown)
+
+PS> ./infra/trigger-cost-limit.ps1 -Model gpt-5.4-mini -Requests 10      # key support-bot, override $50 per day
+
+Request Status Error code Tokens used Budget headers
+------- ------ ---------- ----------- --------------
+      1    200 -                  205 x-ratelimit-remaining-requests=49; x-ratelimit-remaining-tokens=49976; x-cost-per-day-consumed=0.000832500
+      2    200 -                  196 x-ratelimit-remaining-requests=49; x-ratelimit-remaining-tokens=49976; x-cost-per-day-consumed=0.000792000
+      3    200 -                  205 x-ratelimit-remaining-requests=49; x-ratelimit-remaining-tokens=49976; x-cost-per-day-consumed=0.000832500
+      4    200 -                  197 x-ratelimit-remaining-requests=49; x-ratelimit-remaining-tokens=49976; x-cost-per-day-consumed=0.000796500
+      5    200 -                  197 x-ratelimit-remaining-requests=49; x-ratelimit-remaining-tokens=49976; x-cost-per-day-consumed=0.000796500
+      6    200 -                  206 x-ratelimit-remaining-requests=49; x-ratelimit-remaining-tokens=49976; x-cost-per-day-consumed=0.000837000
+      7    200 -                  197 x-ratelimit-remaining-requests=49; x-ratelimit-remaining-tokens=49976; x-cost-per-day-consumed=0.000796500
+      8    200 -                  190 x-ratelimit-remaining-requests=49; x-ratelimit-remaining-tokens=49976; x-cost-per-day-consumed=0.000765000
+      9    200 -                  192 x-ratelimit-remaining-requests=49; x-ratelimit-remaining-tokens=49976; x-cost-per-day-consumed=0.000774000
+     10    200 -                  209 x-ratelimit-remaining-requests=49; x-ratelimit-remaining-tokens=49976; x-cost-per-day-consumed=0.000850500
+
+PS> az aigateway model policy remove -g <resource-group> --gateway-name <gateway> --provider-name foundry-models -n gpt-5.4-mini --remove-cost-limit true
+[2026-11-30 11:52:04 +08:00] STAGE5=DONE
+**********************
+PowerShell 记录结束
+结束时间: 20261130115204
+**********************

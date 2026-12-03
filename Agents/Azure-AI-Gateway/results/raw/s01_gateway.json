@@ -1,0 +1,32 @@
+{
+  "etag": "AAAAAAABig0=",
+  "id": "/subscriptions/<subscription-id>/resourceGroups/<resource-group>/providers/Microsoft.ApiManagement/aigateways/<gateway>",
+  "identity": {
+    "principalId": "<gateway-principal-id>",
+    "tenantId": "<tenant-id>",
+    "type": "SystemAssigned"
+  },
+  "location": "swedencentral",
+  "name": "<gateway>",
+  "properties": {
+    "frontend": {
+      "defaultHostname": "<gateway-host>"
+    },
+    "provisioningState": "Succeeded",
+    "publicNetworkAccess": "Enabled"
+  },
+  "resourceGroup": "<resource-group>",
+  "sku": {
+    "name": "Standard"
+  },
+  "systemData": {
+    "createdAt": "2026-11-30T02:51:51.8770231Z",
+    "createdBy": "<user>",
+    "createdByType": "User",
+    "lastModifiedAt": "2026-11-30T02:51:51.8770231Z",
+    "lastModifiedBy": "<user>",
+    "lastModifiedByType": "User"
+  },
+  "tags": {},
+  "type": "Microsoft.ApiManagement/aigateways"
+}

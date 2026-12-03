@@ -1,0 +1,145 @@
+[
+ {
+  "file": "images/official_BRK425_slide08_ga.png",
+  "kind": "official session deck, one slide, whole",
+  "source": "Microsoft Ignite 2026 BRK425 'Secure and manage AI workloads at enterprise scale with AI Gateway', public deck, slide 8 'Azure AI Gateway is now generally available'",
+  "url": "https://medius.microsoft.com/video/asset/PPT/6dbddd61-a1db-476e-9922-811719e837aa",
+  "page": "slide 8",
+  "license": "© Microsoft. One slide of the public deck of Ignite 2026 BRK425 (slideDeck link of the session page, sensitivity label General), rendered whole at 1920 px wide by PowerPoint; nothing changed.",
+  "size": [
+   1920,
+   1080
+  ],
+  "sha256": "4beb4ec2c9653da713779d76cdef1769e00d0db843fcaa20470352b63bdb9ab4"
+ },
+ {
+  "file": "images/official_BRK425_slide12_entra.png",
+  "kind": "official session deck, one slide, whole",
+  "source": "Microsoft Ignite 2026 BRK425 'Secure and manage AI workloads at enterprise scale with AI Gateway', public deck, slide 12 'Secure AI workloads with Microsoft Entra'",
+  "url": "https://medius.microsoft.com/video/asset/PPT/6dbddd61-a1db-476e-9922-811719e837aa",
+  "page": "slide 12",
+  "license": "© Microsoft. One slide of the public deck of Ignite 2026 BRK425 (slideDeck link of the session page, sensitivity label General), rendered whole at 1920 px wide by PowerPoint; nothing changed.",
+  "size": [
+   1920,
+   1080
+  ],
+  "sha256": "e6562cf4c84941e18682f9bb0d74c5f1223835a233dbc15aaaff750648da2b84"
+ },
+ {
+  "file": "images/official_BRK425_slide16_routing.png",
+  "kind": "official session deck, one slide, whole",
+  "source": "Microsoft Ignite 2026 BRK425 'Secure and manage AI workloads at enterprise scale with AI Gateway', public deck, slide 16 'Model routing capabilities'",
+  "url": "https://medius.microsoft.com/video/asset/PPT/6dbddd61-a1db-476e-9922-811719e837aa",
+  "page": "slide 16",
+  "license": "© Microsoft. One slide of the public deck of Ignite 2026 BRK425 (slideDeck link of the session page, sensitivity label General), rendered whole at 1920 px wide by PowerPoint; nothing changed.",
+  "size": [
+   1920,
+   1080
+  ],
+  "sha256": "6df29f0df81567c4c9f2e3a77813c8d0b0601b13d34cd93fc514b52e0e15899f"
+ },
+ {
+  "file": "images/official_BRK425_slide19_policies.png",
+  "kind": "official session deck, one slide, whole",
+  "source": "Microsoft Ignite 2026 BRK425 'Secure and manage AI workloads at enterprise scale with AI Gateway', public deck, slide 19 'Policies: Consumption, safety, and custom governance'",
+  "url": "https://medius.microsoft.com/video/asset/PPT/6dbddd61-a1db-476e-9922-811719e837aa",
+  "page": "slide 19",
+  "license": "© Microsoft. One slide of the public deck of Ignite 2026 BRK425 (slideDeck link of the session page, sensitivity label General), rendered whole at 1920 px wide by PowerPoint; nothing changed.",
+  "size": [
+   1920,
+   1080
+  ],
+  "sha256": "5925bd060babe2218848003755e74ced8e61ee9e0f7f3ceb59a62515787ad965"
+ },
+ {
+  "file": "images/official_BRK425_slide23_mcp.png",
+  "kind": "official session deck, one slide, whole",
+  "source": "Microsoft Ignite 2026 BRK425 'Secure and manage AI workloads at enterprise scale with AI Gateway', public deck, slide 23 'MCP: Govern agent access to enterprise tools'",
+  "url": "https://medius.microsoft.com/video/asset/PPT/6dbddd61-a1db-476e-9922-811719e837aa",
+  "page": "slide 23",
+  "license": "© Microsoft. One slide of the public deck of Ignite 2026 BRK425 (slideDeck link of the session page, sensitivity label General), rendered whole at 1920 px wide by PowerPoint; nothing changed.",
+  "size": [
+   1920,
+   1080
+  ],
+  "sha256": "d360895f32a9fd261198ecb4e294b0dcc590a7b3dbe566a15c1c30f5f7598508"
+ },
+ {
+  "file": "images/official_BRK425_slide29_otel.png",
+  "kind": "official session deck, one slide, whole",
+  "source": "Microsoft Ignite 2026 BRK425 'Secure and manage AI workloads at enterprise scale with AI Gateway', public deck, slide 29 'Observe with OpenTelemetry logs, metrics, and traces'",
+  "url": "https://medius.microsoft.com/video/asset/PPT/6dbddd61-a1db-476e-9922-811719e837aa",
+  "page": "slide 29",
+  "license": "© Microsoft. One slide of the public deck of Ignite 2026 BRK425 (slideDeck link of the session page, sensitivity label General), rendered whole at 1920 px wide by PowerPoint; nothing changed.",
+  "size": [
+   1920,
+   1080
+  ],
+  "sha256": "2eee445ce6e792ec6c2c4f098a2be5da54944c050647db84d97d588c9f3f7a14"
+ },
+ {
+  "file": "images/official_learn_model-router-ai-gateway.png",
+  "kind": "official figure, whole",
+  "source": "Microsoft Learn, 'Use model router with AI Gateway', figure of 'How automatic model selection works'",
+  "url": "https://learn.microsoft.com/en-us/azure/foundry/openai/media/model-router/model-router-ai-gateway.png",
+  "page": "https://learn.microsoft.com/en-us/azure/foundry/openai/how-to/model-router-ai-gateway",
+  "license": "© Microsoft. Figure of a public Microsoft Learn page, the published image file unchanged.",
+  "size": [
+   1784,
+   692
+  ],
+  "sha256": "91a4ac155ca2ea46d7f126511ba9abc51fc62a48c11e6705c729ae3c07d1d3aa"
+ },
+ {
+  "file": "images/ui_create_alias_choose_model.png",
+  "kind": "our run, product screenshot, cropped",
+  "source": "Azure AI Gateway portal, Create alias, step 2 'Auto model selection (preview)': Choose a model based on the prompt, objective Balanced; captured 2026-11-25 on another gateway of the same test subscription",
+  "url": "https://ai.gateway.azure.com/",
+  "page": "Create alias, step 2",
+  "license": "Our run: a capture by the author of the Azure AI Gateway portal (ai.gateway.azure.com), cropped from the full window; no identifier is visible; nothing else changed.",
+  "size": [
+   1255,
+   740
+  ],
+  "sha256": "e1025222e956ce5ddfd5f99c22619134a28d636abc5463796972afabd675b301"
+ },
+ {
+  "file": "images/ui_trace_hard_prompt.png",
+  "kind": "our run, product screenshot, cropped",
+  "source": "Azure AI Gateway portal, trace of one request to the alias auto with a hard prompt: inbound, routing selection, model-router.rank, backend chat gpt-6-sol; captured 2026-11-26 on another gateway of the same test subscription",
+  "url": "https://ai.gateway.azure.com/",
+  "page": "Traces, one request",
+  "license": "Our run: a capture by the author of the Azure AI Gateway portal (ai.gateway.azure.com), cropped from the full window; no identifier is visible; nothing else changed.",
+  "size": [
+   1820,
+   770
+  ],
+  "sha256": "3c0b4d5a0165ee4edde18870988b7fe44563058966527ba1e5d888ed78da8e07"
+ },
+ {
+  "file": "images/test-setup-en.png",
+  "kind": "original diagram",
+  "source": "This repository: test setup of the 30 November 2026 run (English)",
+  "url": null,
+  "page": null,
+  "license": "Original explanatory diagram by the author; icons: Microsoft Azure architecture icons V25 and Microsoft Entra architecture icons, unmodified.",
+  "size": [
+   1770,
+   1110
+  ],
+  "sha256": "0baae4f8dbeb9d986aabf0c40ab9e1564aeef61fb47c2bbd163a86940437cd75"
+ },
+ {
+  "file": "images/test-setup-zh.png",
+  "kind": "original diagram",
+  "source": "This repository: test setup of the 30 November 2026 run (Chinese)",
+  "url": null,
+  "page": null,
+  "license": "Original explanatory diagram by the author; icons: Microsoft Azure architecture icons V25 and Microsoft Entra architecture icons, unmodified.",
+  "size": [
+   1770,
+   1110
+  ],
+  "sha256": "662981fb774328cf4596332f74272b7bfc39634df10806234bd9c02b3c8c1a65"
+ }
+]

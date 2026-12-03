@@ -1,0 +1,7 @@
+[2026-11-30 10:51:30 +08:00] Stage 1: lab 01 + lab 02
+
+PS> az account show --query "{name:name, id:id}" -o table
+
+PS> az group create -n <resource-group> -l swedencentral --tags purpose=aigateway-test
+
+PS> az aigateway create -g <resource-group> -n <gateway> --location swedencentral --system-assigned true -o none

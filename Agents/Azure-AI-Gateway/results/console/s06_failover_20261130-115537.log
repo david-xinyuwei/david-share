@@ -1,0 +1,113 @@
+[2026-11-30 11:55:37 +08:00] Stage 6: lab 29 model failover
+
+PS> az cognitiveservices account deployment create -g <resource-group> -n <foundry-account> --deployment-name gpt-5.4-mini-tiny --model-name gpt-5.4-mini --model-version 2026-03-17 --model-format OpenAI --sku-name GlobalStandard --sku-capacity 1
+
+PS> az aigateway model create -g <resource-group> --gateway-name <gateway> --provider-name foundry-models -n gpt-5.4-mini-tiny --display-name gpt-5.4-mini-tiny --api-format OpenAIChatCompletions --supported-endpoints /openai/v1/chat/completions /openai/v1/responses --deployment-config "{resourceId:$FOUNDRY_ID/deployments/gpt-5.4-mini-tiny,modelName:gpt-5.4-mini-tiny,modelVersion:2026-03-17}"
+
+PS> az aigateway model-alias set -g <resource-group> --gateway-name <gateway> -n chat-failover --backend-model resource-id=$MODELS/gpt-5.4-mini-tiny priority=0 weight=1 --backend-model resource-id=$MODELS/gpt-6-sol priority=1 weight=1
+  saved raw\s06_alias_no_failover.json
+Waiting 30 s for the alias to reach the gateway
+🔑 Key app-first-call: in AI_GATEWAY_API_KEY (32 characters, not shown)
+
+PS> ./infra/burst.ps1 -Alias chat-failover -Count 20 -PauseSeconds 1      # official helper of lab 29, without failure rules
+Sending 20 requests with "model": "chat-failover"
+#    Time   Status  Served by                  Retry-After
+1    2s     200     gpt-5.4-mini-2026-03-17    -
+2    6s     200     gpt-5.4-mini-2026-03-17    -
+3    8s     429     -                          30
+4    11s    429     -                          30
+5    13s    429     -                          30
+6    16s    200     gpt-6-sol-2026-09-22       -
+7    20s    200     gpt-6-sol-2026-09-22       -
+8    23s    200     gpt-6-sol-2026-09-22       -
+9    27s    200     gpt-6-sol-2026-09-22       -
+10   30s    200     gpt-6-sol-2026-09-22       -
+11   33s    200     gpt-6-sol-2026-09-22       -
+12   37s    200     gpt-6-sol-2026-09-22       -
+13   41s    200     gpt-6-sol-2026-09-22       -
+14   44s    200     gpt-6-sol-2026-09-22       -
+15   47s    429     -                          30
+16   49s    429     -                          30
+17   51s    429     -                          30
+18   54s    200     gpt-6-sol-2026-09-22       -
+19   57s    200     gpt-6-sol-2026-09-22       -
+20   60s    200     gpt-6-sol-2026-09-22       -
+
+Outcomes:
+
+Count Name
+----- ----
+   12 200 gpt-6-sol-2026-09-22
+    6 429
+    2 200 gpt-5.4-mini-2026-03-17
+
+PS> az rest --method patch --url $WS/aliases/chat-failover?api-version=2026-11-01 --body '@failover.json'   # maxRetryAttempts 3, failures: when response.status_code == 429, excludeFor PT30S
+  saved raw\s06_alias_failover.json
+Waiting 30 s for the rule to reach the gateway
+
+PS> ./infra/burst.ps1 -Alias chat-failover -Count 20 -PauseSeconds 1      # same burst, with the failure rule
+Sending 20 requests with "model": "chat-failover"
+#    Time   Status  Served by                  Retry-After
+1    2s     200     gpt-5.4-mini-2026-03-17    -
+2    6s     200     gpt-6-sol-2026-09-22       -
+3    9s     200     gpt-6-sol-2026-09-22       -
+4    13s    200     gpt-6-sol-2026-09-22       -
+5    16s    200     gpt-6-sol-2026-09-22       -
+6    19s    200     gpt-6-sol-2026-09-22       -
+7    23s    200     gpt-6-sol-2026-09-22       -
+8    26s    200     gpt-6-sol-2026-09-22       -
+9    30s    200     gpt-6-sol-2026-09-22       -
+10   33s    200     gpt-6-sol-2026-09-22       -
+11   36s    200     gpt-5.4-mini-2026-03-17    -
+12   40s    200     gpt-6-sol-2026-09-22       -
+13   43s    200     gpt-6-sol-2026-09-22       -
+14   47s    200     gpt-6-sol-2026-09-22       -
+15   50s    200     gpt-6-sol-2026-09-22       -
+16   54s    200     gpt-6-sol-2026-09-22       -
+17   57s    200     gpt-6-sol-2026-09-22       -
+18   60s    200     gpt-6-sol-2026-09-22       -
+19   64s    200     gpt-6-sol-2026-09-22       -
+20   68s    200     gpt-6-sol-2026-09-22       -
+
+Outcomes:
+
+Count Name
+----- ----
+   18 200 gpt-6-sol-2026-09-22
+    2 200 gpt-5.4-mini-2026-03-17
+Waiting 90 s: the primary is excluded for 30 s after each 429, and its 1-minute window resets
+
+PS> ./infra/burst.ps1 -Alias chat-failover -Count 6 -PauseSeconds 1      # check that the primary comes back
+Sending 6 requests with "model": "chat-failover"
+#    Time   Status  Served by                  Retry-After
+1    2s     200     gpt-5.4-mini-2026-03-17    -
+2    5s     200     gpt-5.4-mini-2026-03-17    -
+3    9s     200     gpt-6-sol-2026-09-22       -
+4    13s    200     gpt-6-sol-2026-09-22       -
+5    16s    200     gpt-6-sol-2026-09-22       -
+6    19s    200     gpt-6-sol-2026-09-22       -
+
+Outcomes:
+
+Count Name
+----- ----
+    4 200 gpt-6-sol-2026-09-22
+    2 200 gpt-5.4-mini-2026-03-17
+
+PS> az monitor metrics list --resource $FOUNDRY_ID --metric AzureOpenAIRequests --filter "ModelDeploymentName eq 'gpt-5.4-mini-tiny' and StatusCode eq '*'" --interval PT1M --aggregation Total --offset 15m
+Waiting 120 s for the metrics to arrive
+Requests to gpt-5.4-mini-tiny per minute (UTC), by status code:
+03:58  status 200  2
+03:58  status 429  6
+03:59  status 200  1
+03:59  status 429  1
+04:00  status 200  1
+04:00  status 429  1
+04:02  status 200  2
+04:02  status 429  1
+  saved raw\s06_primary_metrics.json
+[2026-11-30 12:03:40 +08:00] STAGE6=DONE
+**********************
+PowerShell 记录结束
+结束时间: 20261130120340
+**********************

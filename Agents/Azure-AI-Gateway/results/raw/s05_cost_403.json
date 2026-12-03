@@ -1,0 +1,20 @@
+{
+  "status": 403,
+  "seconds": 0.94,
+  "headers": {},
+  "body": {
+    "statusCode": 403,
+    "message": "LLM cost quota is exceeded. Try again in 20 hours, 8 minutes, and 31 seconds."
+  },
+  "request": {
+    "messages": [
+      {
+        "content": "Write a 150-word note to a finance team explaining why per-app AI budgets help.",
+        "role": "user"
+      }
+    ],
+    "max_completion_tokens": 250,
+    "reasoning_effort": "none",
+    "model": "gpt-5.4-mini"
+  }
+}
