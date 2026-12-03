@@ -2,7 +2,7 @@
 
 [![实测](https://img.shields.io/badge/%E5%AE%9E%E6%B5%8B-2026%E5%B9%B411%E6%9C%8830%E6%97%A5%20%C2%B7%20Sweden%20Central-0078D4)](docs/RESULTS_CN.md#测试环境)
 [![方法](https://img.shields.io/badge/%E6%96%B9%E6%B3%95-%E5%AE%98%E6%96%B9%20labs%20Azure%2Faigateway%20feac191-0078D4)](https://github.com/Azure/aigateway/tree/feac191bd69d7a2fa4fdba5c233f3a1d1c40fc65/labs)
-[![测试](https://img.shields.io/badge/%E6%B5%8B%E8%AF%95-11%20%E9%A1%B9%20%C2%B7%2010%20%E9%A1%B9%E4%B8%8E%E6%96%87%E6%A1%A3%E4%B8%80%E8%87%B4%20%C2%B7%201%20%E9%A1%B9%E5%B0%9A%E6%9C%AA%E7%94%9F%E6%95%88-0078D4)](#实现效果)
+[![测试](https://img.shields.io/badge/%E6%B5%8B%E8%AF%95-11%20%E9%A1%B9%20%C2%B7%2010%20%E9%A1%B9%E4%B8%8E%E6%96%87%E6%A1%A3%E4%B8%80%E8%87%B4%20%C2%B7%201%20%E9%A1%B9%E5%B0%9A%E6%9C%AA%E7%94%9F%E6%95%88-0078D4)](docs/RESULTS_CN.md#每项测试及其结果)
 [![运行](https://img.shields.io/badge/%E8%BF%90%E8%A1%8C-PowerShell%207%20%2B%20Azure%20CLI-0078D4)](#操作步骤)
 [![离线测试](https://img.shields.io/badge/%E7%A6%BB%E7%BA%BF%E6%B5%8B%E8%AF%95-12%20%E4%B8%AA%20unittest-0078D4)](docs/TESTING_CN.md)
 
@@ -13,11 +13,15 @@
 微软在 Ignite 2026 上宣布 Azure AI Gateway 正式发布（GA）。它是一个由 Azure 托管的网关，放在 AI 模型和 MCP 工具前面，负责身份与访问、预算与配额、路由与故障转移、策略、MCP 联合（federation）、内容防护、用量统计和私有网络（BRK425 场次）。网关里按提示词自动选模型的功能目前是预览版，由 Microsoft Foundry 的 model router 提供。团队要把模型和工具流量放到网关后面，得先弄清楚这些功能哪些现在能用、在边界情况下表现如何：
 
 1. 网关能不能放在关闭了密钥的 Foundry 部署前面，同时让调用方继续使用 OpenAI API？（[结果 1](#结果-1网关在-foundry-前面提供-openai-api没有密钥的调用被拒绝)）
-2. 别名（alias）能不能按配置的权重和优先级分流？网关能不能为每个提示词选模型？（[结果 2 和 3](#结果-2别名按-80-和-20-的权重把-40-个请求分成-32-和-8)）
-3. token 限额、费用预算和故障转移规则是不是按调用方生效？调用方收到的是什么？（[结果 4 和 5](#结果-4token-限额和费用预算只拦住超额的调用方不影响别人)）
-4. 网关的内容安全策略会不会拦截提示词？（[结果 6](#结果-6内容安全策略保存了但没有拦截)）
-5. 网关能不能联合多个 MCP 工具服务器、过滤工具并限制调用频率？（[结果 7](#结果-7一个-mcp-端点联合两个后端过滤工具并限制调用频率)）
-6. 调用方和 Foundry 项目能不能用 Microsoft Entra ID 代替密钥？能不能用 OpenTelemetry 看清每次调用发生了什么？（[结果 8 到 10](#结果-8在一个别名上授予-microsoft-entra-角色只开放这个别名)）
+2. 别名（alias）能不能按配置的权重和优先级分流？（[结果 2](#结果-2别名按-80-和-20-的权重把-40-个请求分成-32-和-8)）
+3. 网关能不能为每个提示词选模型（预览版）？选的是哪个？（[结果 3](#结果-3网关的模型选择把所有难题都交给了较大的模型)）
+4. token 限额和费用预算是不是按调用方生效？被拒的调用方收到的是什么？（[结果 4](#结果-4token-限额和费用预算只拦住超额的调用方不影响别人)）
+5. 后端超出速率限制时，故障转移规则会不会把调用转给另一个后端？（[结果 5](#结果-5故障转移规则把-6-个失败的调用变成-0-个)）
+6. 网关的内容安全策略会不会拦截提示词？（[结果 6](#结果-6内容安全策略保存了但没有拦截)）
+7. 网关能不能联合多个 MCP 工具服务器、过滤工具并限制调用频率？（[结果 7](#结果-7一个-mcp-端点联合两个后端过滤工具并限制调用频率)）
+8. 调用方能不能用 Microsoft Entra ID 代替密钥，并按别名授权？（[结果 8](#结果-8在一个别名上授予-microsoft-entra-角色只开放这个别名)）
+9. 用 OpenTelemetry 能不能看清每次调用发生了什么？（[结果 9](#结果-9opentelemetry-把每次调用的模型路由和状态写进-log-analytics)）
+10. Foundry 项目能不能用自己的身份调用网关别名？（[结果 10](#结果-10foundry-项目用自己的身份调用网关别名)）
 
 本测试用微软自己的材料回答这些问题：[`Azure/aigateway`](https://github.com/Azure/aigateway/tree/feac191bd69d7a2fa4fdba5c233f3a1d1c40fc65/labs) 在提交 `feac191`（2026 年 11 月 18 日）中的 13 个 lab。我们在 2026 年 11 月 30 日于瑞典中部（Sweden Central）的一个订阅里把它们从头到尾跑了一遍：共 11 项测试，其中 10 项的表现和 lab 的描述一致；内容安全策略什么都没有拦，lab 08 也写明网关目前还不执行这项策略。不经网关、直接调用 model router 的测试在配套仓库 [Foundry-Model-Router](https://github.com/david-xinyuwei/david-share/tree/master/Agents/Foundry-Model-Router) 里。答案见[实现效果](#实现效果)；Ignite 的说法与我们实测的对照见 [Ignite 2026 的说法与我们的实测](#ignite-2026-的说法与我们的实测)；每项测试的输入和输出见 [`docs/RESULTS_CN.md`](docs/RESULTS_CN.md)。要在自己的订阅里跑同样的测试，按[操作步骤](#操作步骤)做。
 
@@ -32,29 +36,13 @@
 依据这里的数字下结论之前，先了解四件事：
 
 - **正式发布还是预览版。** Microsoft Learn 的 [Use model router with AI Gateway](https://learn.microsoft.com/en-us/azure/foundry/openai/how-to/model-router-ai-gateway) 列出了各功能的状态：AI Gateway 已正式发布；网关里的自动选模型是预览版。
-- **一次运行，一次一个请求。** 每个数字都是 2026 年 11 月 30 日的一次观测，从东亚的一台电脑经互联网发到瑞典中部。计时从发出请求到收完整个回答，包含这段网络传输时间。这些数字描述的是这次运行，不是基准测试。
+- **一次运行，一次一个请求。** 每个数字都是 2026 年 11 月 30 日的一次观测，从东亚的一台电脑经互联网发到瑞典中部。计时从发出请求到收完整个回答，包含这段网络传输时间。这些数字是单次观测，不是基准测试。
 - **占位符。** `results/` 里的订阅、租户、用户、资源组、网关和 Foundry 资源名都换成了 `<gateway>` 这类占位符；请求 ID 和关联 ID 保留。记录里没有任何密钥或令牌。
 - **我们对 lab 的改动。** lab 部署的是别的模型版本；我们全程使用 `gpt-5.4-mini`（2026-03-17）和 `gpt-6-sol`（2026-09-22），每个 lab 走 PowerShell 路线，lab 自带的辅助脚本原样运行。每处改动都列在 [`docs/RESULTS_CN.md`](docs/RESULTS_CN.md#方法)。
 
 ## 实现效果
 
-全部测试，按阶段脚本的顺序编号：
-
-| 测试 | 来源 | 检查什么 | 结果 |
-|---|---|---|---|
-| 1 | lab 01、02 | 网关放在 Foundry 前面，首次调用 | 与文档一致：10.09 s 返回 HTTP 200，没有密钥返回 HTTP 401 |
-| 2 | lab 22 | 别名的权重和优先级 | 与文档一致：权重 80/20 时 40 个请求分成 32 和 8；按优先级时 10 个全给第一个模型 |
-| 3 | lab 28 | 网关里的模型选择（预览版） | 与文档一致：5 道难题全部交给 `gpt-6-sol` |
-| 4 | lab 06 | 按调用方的 token 限额 | 与文档一致：第 8 个请求收到 HTTP 429 |
-| 5 | lab 07 | 按调用方的费用预算 | 与文档一致：第 3 个请求收到 HTTP 403 |
-| 6 | lab 29 | 故障转移规则 | 与文档一致：20 个请求 0 个失败 |
-| 7 | lab 08 | 内容安全策略 | 尚未生效：网关什么都没拦 |
-| 8 | lab 04、05 | MCP 联合与工具控制 | 与文档一致 |
-| 9 | lab 11 | Microsoft Entra ID，按别名授予角色 | 与文档一致 |
-| 10 | lab 13 | OpenTelemetry | 修正查询里的引号后与文档一致 |
-| 11 | lab 32 | Foundry 项目连接 | 与文档一致，只有 Responses API 调通 |
-
-10 项结果：
+按阶段脚本的顺序，10 项结果：
 
 1. [网关在 Foundry 前面提供 OpenAI API，没有密钥的调用被拒绝](#结果-1网关在-foundry-前面提供-openai-api没有密钥的调用被拒绝)：10.09 s 返回 HTTP 200；没有密钥返回 HTTP 401。
 2. [别名按 80 和 20 的权重把 40 个请求分成 32 和 8](#结果-2别名按-80-和-20-的权重把-40-个请求分成-32-和-8)：每 5 个请求中的第 5 个交给第二个模型；按优先级时 10 个全给第一个。
@@ -66,6 +54,8 @@
 8. [在一个别名上授予 Microsoft Entra 角色，只开放这个别名](#结果-8在一个别名上授予-microsoft-entra-角色只开放这个别名)：65 s 后返回 HTTP 200，另一个别名仍是 HTTP 403。
 9. [OpenTelemetry 把每次调用的模型、路由和状态写进 Log Analytics](#结果-9opentelemetry-把每次调用的模型路由和状态写进-log-analytics)：93 个 span，13 行日志。
 10. [Foundry 项目用自己的身份调用网关别名](#结果-10foundry-项目用自己的身份调用网关别名)：Responses API 可以，Chat Completions 不行。
+
+数据来源：2026 年 11 月 30 日在瑞典中部（Sweden Central）一个订阅里的一次运行，用的是 `Azure/aigateway` 在提交 `feac191` 中的 13 个 lab：共 11 项测试，其中 10 项的表现和 lab 的描述一致；结果 4 合并了 token 限额和费用预算两项测试。同一天，我们用发布的版本把其中三个阶段又跑了一遍，[操作步骤](#操作步骤)的执行边界里列出了它们。[`docs/RESULTS_CN.md`](docs/RESULTS_CN.md#每项测试及其结果) 逐项列出每项测试对应的 lab 和结果，还有测试环境、每个阶段的用时和运行中出过的问题。控制台日志和保存的响应在 [`results/`](results/)，各项结果的数字在 [`results/summary.json`](results/summary.json)；[`docs/TESTING_CN.md`](docs/TESTING_CN.md) 说明每个脚本和离线测试做什么；图片的来源见 [`NOTICE.md`](NOTICE.md) 和 [`images/SOURCES.json`](images/SOURCES.json)。
 
 ### 结果 1：网关在 Foundry 前面提供 OpenAI API，没有密钥的调用被拒绝
 
@@ -113,7 +103,7 @@ PS> az aigateway model-alias update -g <resource-group> --gateway-name <gateway>
 
 要点：
 
-- **分流比例分毫不差。** 40 个里 32 个，正好 80 %。`gpt-6-sol` 回答的是第 5、10、15、20、25、30、35、40 个请求，也就是每 5 个请求中的第 5 个。这次运行里，分流按固定的轮转进行，不是随机抽取；当天稍后的一次重放里，`gpt-6-sol` 也出现在同样的位置。lab 和 Learn 都没有说明网关怎样分配权重，所以不要依赖这个顺序。
+- **分流比例分毫不差。** 40 个里 32 个，正好 80 %。`gpt-6-sol` 回答的是第 5、10、15、20、25、30、35、40 个请求，也就是每 5 个请求中的第 5 个。11 月 30 日的运行里，分流按固定的轮转进行，不是随机抽取；当天稍后的一次重放里，`gpt-6-sol` 也出现在同样的位置。lab 和 Learn 都没有说明网关怎样分配权重，所以不要依赖这个顺序。
 - **只要首选模型能回答，请求就严格按优先级分配。** 优先级为 1 的模型在 10 个请求里一个都没拿到。
 
 <img src="images/official_BRK425_slide16_routing.png" width="760" alt="微软幻灯片，标题为 Model routing capabilities，列出 Aliases、Model selection（预览版，由 Microsoft Foundry model router 驱动）、Priority and weights、Session affinity、Conditional inclusion 和 Failover。">
@@ -357,7 +347,7 @@ Last response body:
 秒数从角色分配时算起。要点：
 
 - **在一个别名上授予角色，只开放这个别名**，所以可以只给每个应用它需要的模型。
-- **这次运行里，新的角色分配分别在 65 s 和 39 s 内生效**；在此之前调用方收到 HTTP 403。
+- **11 月 30 日，新的角色分配分别在 65 s 和 39 s 内生效**；在此之前调用方收到 HTTP 403。
 - **受众（audience）不对的令牌**收到 HTTP 401，消息和没有密钥时一样：`Unauthorized. Missing or invalid Entra ID token, or missing Data.All scope.`
 
 <img src="images/official_BRK425_slide12_entra.png" width="760" alt="微软幻灯片，标题为 Secure AI workloads with Microsoft Entra。">
@@ -431,31 +421,39 @@ PS> four Responses calls through the project, "Write a short paragraph about tok
 - **Chat Completions 不行**：HTTP 404 `DeploymentNotFound`。lab 32 把这个连接设为向上游转发时使用网关的 Responses API。
 - **网关的 token 限额作用到了项目。** 限额设为每分钟 300 个 token、按身份计数时，第 1、2 个调用得到回答，第 3、4 个收到 HTTP 429 和 `Retry-After`，并被 Foundry 包装成 `rate_limit_exceeded`。lab 32 展示的也是这个模式。两个得到回答的调用报告的用量共 184 个 token，低于 300，所以网关为它们计入的 token 多于项目返回的用量（我们的推断）。
 
+### 耗时与费用
+
+| 阶段 | 2026 年 11 月 30 日运行中的实测值 |
+|---|---|
+| 创建 Foundry 资源 | 175.7 秒 |
+| 两个模型部署 | 分别为 12.1 秒和 8.4 秒 |
+| 经网关的第一次调用 | 10.09 秒 |
+| 新授予的 Microsoft Entra 角色生效 | 一个别名上的角色 65 秒，网关工作区上的角色 39 秒 |
+| 第 3 到 12 步的脚本 | 每一步 3.6 到 28.6 分钟，[操作步骤](#操作步骤)的表格里逐步列出 |
+
+每个阶段的开始和结束时间见 [`docs/RESULTS_CN.md`](docs/RESULTS_CN.md#每个阶段用了多长时间)。
+
+费用：Azure Cost Management 对运行所用的资源组，2026 年 11 月 30 日（UTC）计费 0.17 美元。这个资源组里还有配套仓库 [Foundry-Model-Router](https://github.com/david-xinyuwei/david-share/tree/master/Agents/Foundry-Model-Router) 的测试，所以这笔费用包括两项测试，以及当天重跑的三个阶段：
+
+| 账单项目，2026 年 11 月 30 日（UTC） | 测试 | 美元 |
+|---|---|---|
+| `gpt-6-sol` 的 token | AI Gateway | 0.1159 |
+| `gpt-5.4-mini` 的 token | AI Gateway | 0.0319 |
+| `gpt-5.4-nano` 和 `gpt-6-luna` 的 token，model router 路由费 | model router | 0.0138 |
+| Microsoft Defender for AI Services：我们订阅开启的安全方案，步骤不会开启它 | 两项都有 | 0.0020 |
+| Log Analytics 接入网关的 OpenTelemetry 数据 | AI Gateway | 0.0020 |
+| Azure AI Gateway | AI Gateway | 账单里没有这一项 |
+| 合计 | 两项都有 | 0.1658 |
+
+运行结束后，我们没有删除资源。12 月 1 日账单上没有任何模型调用，但 UTC 01:12 到 01:29 之间，有 19,376 个请求发到网关的公网地址，其中 19,119 个是 GET，全部返回 HTTP 404。[结果 9](#结果-9opentelemetry-把每次调用的模型路由和状态写进-log-analytics) 配置的 OpenTelemetry 导出器为每个请求写了 5 个 span：当天 97,659 个 span 里有 96,880 个来自这些请求，在 Log Analytics 里占 45.8 MB。当天的日志接入计费 0.14 美元，和整次运行的费用相差不多。用完后请删除资源组（第 14 步）。按天、按计量项的全部费用和 span 计数见 [`results/cost.json`](results/cost.json)。
+
 ### 本测试没有覆盖的内容
 
 - 私有网络（lab 18）、Agent 365 工具限制（lab 19 和 20）、其他模型提供方（lab 03）、编程 agent 插件（lab 17、24 和 25）、agent hooks（lab 30）、用 Microsoft Entra ID 代表用户调用（on-behalf-of，lab 33），以及 lab 11 的控制平面部分。
 - 网关里的会话亲和与条件纳入、IP 过滤、工具威胁防护和 MCP 后端认证。
 - 直接调用 model router：它的 API、Auto，以及路由请求优先交给自己的部署，测试都在配套仓库 [Foundry-Model-Router](https://github.com/david-xinyuwei/david-share/tree/master/Agents/Foundry-Model-Router) 里。
 - 并发压力：每个请求都是从一台电脑单独发出的。请求并行时，在第一次拒绝之前可能有更多请求越过限额。
-- 11 月 30 日这次运行没有门户截图：本页的两张门户截图来自我们较早在同一订阅另一个网关上的运行。
-
-### 详细内容在哪里
-
-| 想看 | 去读 |
-|---|---|
-| 测试环境、我们对每个 lab 的改动、每项测试的输入和输出、运行中出过的问题 | [`docs/RESULTS_CN.md`](docs/RESULTS_CN.md) |
-| 每个脚本做什么、离线测试检查什么、不能证明什么 | [`docs/TESTING_CN.md`](docs/TESTING_CN.md) |
-| 本页每个数字对应的数据 | [`results/summary.json`](results/summary.json)，由 [`results/console/`](results/console/) 和 [`results/raw/`](results/raw/) 生成 |
-| 图片从哪里来 | [`images/SOURCES.json`](images/SOURCES.json)、[`NOTICE.md`](NOTICE.md) |
-
-| 目录或文件 | 内容 |
-|---|---|
-| `scripts/` | 操作步骤里的各阶段脚本、`remove.ps1`，以及把一次运行汇总成数字的 `build_results.py` |
-| `results/` | `console/`：每个阶段一份日志；`raw/`：保存的响应和资源记录；`summary.json`：本页的数字；`portal_observations.json`：从两张门户截图上读出的数值 |
-| `tests/` | 不需要登录的离线测试 |
-| `docs/` | 结果页和测试页，英文和中文各一份 |
-| `images/` | 微软的幻灯片和配图、我们的两张门户截图和测试环境图 |
-| `NOTICE.md` | 图片和引文的来源，以及替换了哪些内容 |
+- 11 月 30 日的运行没有门户截图：本页的两张门户截图来自我们较早在同一订阅另一个网关上的运行。
 
 ## Ignite 2026 的说法与我们的实测
 
@@ -478,10 +476,10 @@ PS> four Responses calls through the project, "Write a short paragraph about tok
 
 这些步骤在你自己的订阅里跑同样的测试。它们会创建一个资源组，里面有一个网关、两个 Foundry 资源及其部署、一个 Log Analytics 工作区、一个 Application Insights 资源，以及组内的角色分配；最后一步删除这个资源组。
 
-| 顺序 | 在哪里 | 做什么 | 命令 | 我们的用时 |
+| 顺序 | 在哪里 | 做什么 | 命令 | 大约用时 |
 |---|---|---|---|---|
-| 1 | 你的电脑 | 获取本仓库和官方 labs，跑离线测试 | `git clone`、`python -m unittest` | 没有计时 |
-| 2 | 你的电脑 | 登录、安装 `aigateway` 扩展、设置变量、检查配额 | `az login`、`python scripts/preflight.py` | 没有计时 |
+| 1 | 你的电脑 | 获取本仓库和官方 labs，跑离线测试 | `git clone`、`python -m unittest` | 没有测 |
+| 2 | 你的电脑 | 登录、安装 `aigateway` 扩展、设置变量、检查配额 | `az login`、`python scripts/preflight.py` | 没有测 |
 | 3 | Azure | 网关、Foundry 资源、两个部署、首次调用 | `scripts/s01_provision.ps1`、`scripts/s01b_first_call.ps1` | 7.5 分钟，不含创建网关 |
 | 4 | 网关 | 权重和优先级 | `scripts/s02_weights.ps1` | 3.8 分钟 |
 | 5 | 网关 | 模型选择（预览版） | `scripts/s03_auto.ps1`、`s03b_single_calls.ps1`、`s03c_retry_simple.ps1` | 7.1 分钟 |
@@ -493,7 +491,7 @@ PS> four Responses calls through the project, "Write a short paragraph about tok
 | 11 | 网关、Azure Monitor | OpenTelemetry | `scripts/s10_monitoring.ps1`、`s10b_kql.ps1`、`s10c_kql.ps1` | 28.6 分钟，其中 20 分钟花在引号问题上，脚本里已经没有这个问题 |
 | 12 | Foundry | Foundry 项目连接 | `scripts/s11_foundry_connection.ps1` | 6.3 分钟 |
 | 13 | 你的电脑 | 把你的运行结果汇总成数字 | `python scripts/build_results.py --run out --out out/summary.json` | 几秒 |
-| 14 | Azure | 删除所有资源 | `scripts/remove.ps1 -Delete` | 我们没有运行 |
+| 14 | Azure | 删除所有资源 | `scripts/remove.ps1 -Delete` | 没有测：我们没有运行 |
 
 前提条件：
 
@@ -501,7 +499,7 @@ PS> four Responses calls through the project, "Write a short paragraph about tok
 - **权限。** 脚本会创建角色分配（给网关身份的 Foundry User、给你和项目的 AI Gateway Models User、Monitoring Metrics Publisher），需要资源组上的 Owner 或 User Access Administrator 角色。我们以订阅 Owner 的身份运行。
 - **工具。** PowerShell 7、带 `aigateway` 扩展的 Azure CLI、Python 3.10 或更高版本（只用标准库）和 Git。测试环境：Windows 11，PowerShell 7.7.0，Azure CLI 2.93.0，`aigateway` 扩展 1.0.0b34，Python 3.13.15。
 - **官方 labs**，提交 `feac191`，因为各阶段脚本要调用 lab 的辅助脚本。第 1 步会获取它们。
-- **费用。** 模型调用按部署的价格、按 token 计费；网关有自己的费用（Learn 指向 [Azure API Management 定价页](https://azure.microsoft.com/pricing/details/api-management/)里的 AI Gateway 部分）；Application Insights 和 Log Analytics 按接入的 GB 计费。步骤里没有预留容量类的资源。本页没有给出我们这次运行的费用。
+- **费用。** 模型调用按部署的价格、按 token 计费；网关有自己的费用（Learn 指向 [Azure API Management 定价页](https://azure.microsoft.com/pricing/details/api-management/)里的 AI Gateway 部分）；Application Insights 和 Log Analytics 按接入的 GB 计费。步骤里没有预留容量类的资源。实测那次运行的费用见[耗时与费用](#耗时与费用)。
 
 执行边界。结果来自 2026 年 11 月 30 日实际运行的脚本。为了发布本仓库，脚本改成从环境变量读取名称和目录，其中四个脚本做了修正（[清单](docs/RESULTS_CN.md#发布的脚本和实际运行时的差别)）。同一天，我们用发布的版本对仍然存在的那批资源又跑了一遍：
 
@@ -672,7 +670,7 @@ BUILD_RESULTS=WRITTEN out\summary.json (<n> chars)
 | 你看到的 | 含义 | 怎么办 |
 |---|---|---|
 | `Set the environment variable <NAME> (README, step 2)` | 缺少第 2 步的某个变量 | 设置后重跑这一步 |
-| `s01_provision.ps1` 里出现 Python traceback（报错堆栈），带有连接 `management.azure.com` 超时的 `ConnectTimeout` | 管理调用期间网络断了；我们的运行里这发生在部署之后、设置别名的那一步 | 运行 `s01b_first_call.ps1`，它会重新设置别名，密钥不存在时也会创建；如果停在更早的地方，重跑 `s01_provision.ps1` |
+| `s01_provision.ps1` 里出现 Python traceback（报错堆栈），带有连接 `management.azure.com` 超时的 `ConnectTimeout` | 管理调用期间网络断了；11 月 30 日这发生在部署之后、设置别名的那一步 | 运行 `s01b_first_call.ps1`，它会重新设置别名，密钥不存在时也会创建；如果停在更早的地方，重跑 `s01_provision.ps1` |
 | HTTP 503 `{"error":"App port is not ready"}` | 别名刚刚改过 | 等一分钟再发 |
-| 刚授予角色就收到 HTTP 403 | 角色还没生效 | 脚本每 30 s 轮询一次；我们的运行里最长用了 65 s |
+| 刚授予角色就收到 HTTP 403 | 角色还没生效 | 脚本每 30 s 轮询一次；11 月 30 日最长用了 65 s |
 | KQL 查询返回 `SYN0002` 或 `SEM0100` | 在 Windows 上，查询里的双引号被 `az.cmd` 去掉了 | 查询内部改用单引号，和脚本里的做法一样 |

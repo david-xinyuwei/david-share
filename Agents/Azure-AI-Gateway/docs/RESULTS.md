@@ -2,7 +2,25 @@
 
 [README](../README.md) · [Testing](TESTING.md) · [中文](RESULTS_CN.md)
 
-This page holds what the README summarizes: where the test ran, what we changed in Microsoft's labs, how long each stage took, what went wrong during the run, and the parts of each test that the README leaves out. Every number comes from [`results/summary.json`](../results/summary.json), which [`scripts/build_results.py`](../scripts/build_results.py) builds from the console logs in [`results/console/`](../results/console/) and the saved responses in [`results/raw/`](../results/raw/).
+This page holds what the README summarizes: every test and its outcome, where the test ran, what we changed in Microsoft's labs, how long each stage took, what went wrong during the run, and the parts of each test that the README leaves out. Every number comes from [`results/summary.json`](../results/summary.json), which [`scripts/build_results.py`](../scripts/build_results.py) builds from the console logs in [`results/console/`](../results/console/) and the saved responses in [`results/raw/`](../results/raw/).
+
+## Every test and its outcome
+
+Every test, numbered in the order of the stage scripts, with the number of the README result that reports it:
+
+| Test | Source | What we checked | Outcome | README result |
+|---|---|---|---|---|
+| 1 | labs 01, 02 | gateway in front of Foundry, first calls | as documented: HTTP 200 in 10.09 s, HTTP 401 without a key | 1 |
+| 2 | lab 22 | alias weights and priority | as documented: 32 and 8 of 40 at 80/20; 10 of 10 by priority | 2 |
+| 3 | lab 28 | model selection in the gateway (preview) | as documented: all 5 hard prompts to `gpt-6-sol` | 3 |
+| 4 | lab 06 | token limit per caller | as documented: the 8th request got HTTP 429 | 4 |
+| 5 | lab 07 | cost budget per caller | as documented: the 3rd request got HTTP 403 | 4 |
+| 6 | lab 29 | failover rule | as documented: 0 of 20 requests failed | 5 |
+| 7 | lab 08 | content safety policy | not enforced yet: the gateway blocked nothing | 6 |
+| 8 | labs 04, 05 | MCP federation and tool controls | as documented | 7 |
+| 9 | lab 11 | Microsoft Entra ID, role per alias | as documented | 8 |
+| 10 | lab 13 | OpenTelemetry | as documented, after a quoting fix in the query | 9 |
+| 11 | lab 32 | Foundry project connection | as documented, Responses API only | 10 |
 
 ## Test setup
 

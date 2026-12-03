@@ -2,7 +2,25 @@
 
 [README](../README_CN.md) · [测试](TESTING_CN.md) · [English](RESULTS.md)
 
-本页放的是 README 概括掉的内容：测试在哪里跑、我们对微软的 lab 改了什么、每个阶段用了多长时间、运行中出过哪些问题，以及每项测试在 README 里没有展开的部分。所有数字都来自 [`results/summary.json`](../results/summary.json)，它由 [`scripts/build_results.py`](../scripts/build_results.py) 根据 [`results/console/`](../results/console/) 里的控制台日志和 [`results/raw/`](../results/raw/) 里保存的响应生成。
+本页放的是 README 概括掉的内容：每项测试及其结果、测试在哪里跑、我们对微软的 lab 改了什么、每个阶段用了多长时间、运行中出过哪些问题，以及每项测试在 README 里没有展开的部分。所有数字都来自 [`results/summary.json`](../results/summary.json)，它由 [`scripts/build_results.py`](../scripts/build_results.py) 根据 [`results/console/`](../results/console/) 里的控制台日志和 [`results/raw/`](../results/raw/) 里保存的响应生成。
+
+## 每项测试及其结果
+
+全部测试，按阶段脚本的顺序编号，最后一列是 README 里报告它的结果编号：
+
+| 测试 | 来源 | 检查什么 | 结果 | README 结果编号 |
+|---|---|---|---|---|
+| 1 | lab 01、02 | 网关放在 Foundry 前面，首次调用 | 与文档一致：10.09 s 返回 HTTP 200，没有密钥返回 HTTP 401 | 1 |
+| 2 | lab 22 | 别名的权重和优先级 | 与文档一致：权重 80/20 时 40 个请求分成 32 和 8；按优先级时 10 个全给第一个模型 | 2 |
+| 3 | lab 28 | 网关里的模型选择（预览版） | 与文档一致：5 道难题全部交给 `gpt-6-sol` | 3 |
+| 4 | lab 06 | 按调用方的 token 限额 | 与文档一致：第 8 个请求收到 HTTP 429 | 4 |
+| 5 | lab 07 | 按调用方的费用预算 | 与文档一致：第 3 个请求收到 HTTP 403 | 4 |
+| 6 | lab 29 | 故障转移规则 | 与文档一致：20 个请求 0 个失败 | 5 |
+| 7 | lab 08 | 内容安全策略 | 尚未生效：网关什么都没拦 | 6 |
+| 8 | lab 04、05 | MCP 联合与工具控制 | 与文档一致 | 7 |
+| 9 | lab 11 | Microsoft Entra ID，按别名授予角色 | 与文档一致 | 8 |
+| 10 | lab 13 | OpenTelemetry | 修正查询里的引号后与文档一致 | 9 |
+| 11 | lab 32 | Foundry 项目连接 | 与文档一致，只有 Responses API 调通 | 10 |
 
 ## 测试环境
 

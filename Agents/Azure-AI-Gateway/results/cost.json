@@ -1,0 +1,266 @@
+{
+ "what": "Cost of the resource group of the run of 30 November 2026, which held the AI Gateway test and the model router test, from Azure Cost Management, and the Log Analytics data behind the log ingestion charge of 1 December 2026.",
+ "cost_management": {
+  "api": "Microsoft.CostManagement/query, api-version 2023-11-01",
+  "scope": "the resource group of the run, <resource-group>",
+  "type": "ActualCost",
+  "granularity": "Daily",
+  "grouping": [
+   "Meter",
+   "ResourceType"
+  ],
+  "period_utc": {
+   "from": "2026-11-30",
+   "to": "2026-12-03"
+  },
+  "read_utc": "2026-12-03T08:28Z",
+  "currency": "USD",
+  "rows": [
+   {
+    "date": "2026-11-30",
+    "meter": "5.4 mini Inp Gl 1M Tokens",
+    "product": "Azure OpenAI GPT5 - 5.4 mini Inp Gl - SE Central",
+    "resource_type": "microsoft.cognitiveservices/accounts",
+    "quantity": 0.002925,
+    "cost_usd": 0.00219375
+   },
+   {
+    "date": "2026-11-30",
+    "meter": "5.4 mini Opt Gl 1M Tokens",
+    "product": "Azure OpenAI GPT5 - 5.4 mini Opt Gl - SE Central",
+    "resource_type": "microsoft.cognitiveservices/accounts",
+    "quantity": 0.006612,
+    "cost_usd": 0.029754
+   },
+   {
+    "date": "2026-11-30",
+    "meter": "5.4 nano Inp Gl 1M Tokens",
+    "product": "Azure OpenAI GPT5 - 5.4 nano Inp Gl - SE Central",
+    "resource_type": "microsoft.cognitiveservices/accounts",
+    "quantity": 0.001033,
+    "cost_usd": 0.0002066
+   },
+   {
+    "date": "2026-11-30",
+    "meter": "5.4 nano Opt Gl 1M Tokens",
+    "product": "Azure OpenAI GPT5 - 5.4 nano Opt Gl - SE Central",
+    "resource_type": "microsoft.cognitiveservices/accounts",
+    "quantity": 0.010186,
+    "cost_usd": 0.0127325
+   },
+   {
+    "date": "2026-11-30",
+    "meter": "6-luna ShortCo Inp Std Gl 1M Tokens",
+    "product": "Azure OpenAI GPT6 - 6-luna ShortCo Inp Std Gl - SE Central",
+    "resource_type": "microsoft.cognitiveservices/accounts",
+    "quantity": 7.2e-05,
+    "cost_usd": 7.2e-06
+   },
+   {
+    "date": "2026-11-30",
+    "meter": "6-luna ShortCo Opt Std Gl 1M Tokens",
+    "product": "Azure OpenAI GPT6 - 6-luna ShortCo Opt Std Gl - SE Central",
+    "resource_type": "microsoft.cognitiveservices/accounts",
+    "quantity": 0.001172,
+    "cost_usd": 0.000586
+   },
+   {
+    "date": "2026-11-30",
+    "meter": "6-sol ShortCo Inp Std Gl 1M Tokens",
+    "product": "Azure OpenAI GPT6 - 6-sol ShortCo Inp Std Gl - SE Central",
+    "resource_type": "microsoft.cognitiveservices/accounts",
+    "quantity": 0.00169,
+    "cost_usd": 0.00338
+   },
+   {
+    "date": "2026-11-30",
+    "meter": "6-sol ShortCo Opt Std Gl 1M Tokens",
+    "product": "Azure OpenAI GPT6 - 6-sol ShortCo Opt Std Gl - SE Central",
+    "resource_type": "microsoft.cognitiveservices/accounts",
+    "quantity": 0.011255,
+    "cost_usd": 0.11255
+   },
+   {
+    "date": "2026-11-30",
+    "meter": "Analytics Logs Data Ingestion",
+    "product": "Log Analytics - Analytics Logs - SE Central",
+    "resource_type": "microsoft.operationalinsights/workspaces",
+    "quantity": 0.000679931,
+    "cost_usd": 0.0020329937
+   },
+   {
+    "date": "2026-11-30",
+    "meter": "Model Routers GL 1M Tokens",
+    "product": "Model Tools - Model Routers GL - SE Central",
+    "resource_type": "microsoft.cognitiveservices/accounts",
+    "quantity": 0.002079,
+    "cost_usd": 0.00029106
+   },
+   {
+    "date": "2026-11-30",
+    "meter": "Standard Tokens",
+    "product": "Microsoft Defender for AI Services - Standard",
+    "resource_type": "microsoft.cognitiveservices/accounts",
+    "quantity": 2.534,
+    "cost_usd": 0.0020272
+   },
+   {
+    "date": "2026-12-01",
+    "meter": "Analytics Logs Data Ingestion",
+    "product": "Log Analytics - Analytics Logs - SE Central",
+    "resource_type": "microsoft.operationalinsights/workspaces",
+    "quantity": 0.046133094,
+    "cost_usd": 0.1379379511
+   },
+   {
+    "date": "2026-12-02",
+    "meter": "Analytics Logs Data Ingestion",
+    "product": "Log Analytics - Analytics Logs - SE Central",
+    "resource_type": "microsoft.operationalinsights/workspaces",
+    "quantity": 0.000258411,
+    "cost_usd": 0.0007726489
+   }
+  ],
+  "by_day_usd": {
+   "2026-11-30": 0.1657613037,
+   "2026-12-01": 0.1379379511,
+   "2026-12-02": 0.0007726489
+  },
+  "rows_for_the_gateway_resource": 0,
+  "rows_for_the_replay_resource_group_of_3_december": 0
+ },
+ "run_day_by_item": {
+  "date": "2026-11-30",
+  "basis": "Every call of the model router test on this resource was answered by gpt-5.4-nano, except Auto with the hard prompt, answered by gpt-6-luna (Foundry-Model-Router results/summary.json); the AI Gateway test called gpt-5.4-mini and gpt-6-sol only; Learn lists no model router fee for model selection in AI Gateway during the preview; the Log Analytics workspace received only the gateway's OpenTelemetry data. The Standard Tokens meter is Microsoft Defender for AI Services.",
+  "items": [
+   {
+    "item": "gpt-6-sol",
+    "test": "AI Gateway",
+    "meters": [
+     "6-sol ShortCo Inp Std Gl 1M Tokens",
+     "6-sol ShortCo Opt Std Gl 1M Tokens"
+    ],
+    "cost_usd": 0.11593
+   },
+   {
+    "item": "gpt-5.4-mini",
+    "test": "AI Gateway",
+    "meters": [
+     "5.4 mini Inp Gl 1M Tokens",
+     "5.4 mini Opt Gl 1M Tokens"
+    ],
+    "cost_usd": 0.03194775
+   },
+   {
+    "item": "model-router-test",
+    "test": "model router",
+    "meters": [
+     "5.4 nano Inp Gl 1M Tokens",
+     "5.4 nano Opt Gl 1M Tokens",
+     "6-luna ShortCo Inp Std Gl 1M Tokens",
+     "6-luna ShortCo Opt Std Gl 1M Tokens",
+     "Model Routers GL 1M Tokens"
+    ],
+    "cost_usd": 0.01382336
+   },
+   {
+    "item": "defender",
+    "test": "both",
+    "meters": [
+     "Standard Tokens"
+    ],
+    "cost_usd": 0.0020272
+   },
+   {
+    "item": "log-analytics",
+    "test": "AI Gateway",
+    "meters": [
+     "Analytics Logs Data Ingestion"
+    ],
+    "cost_usd": 0.0020329937
+   }
+  ],
+  "total_usd": 0.1657613037
+ },
+ "log_analytics": {
+  "query": "Usage | where TimeGenerated >= datetime(2026-11-30) | summarize MB = round(sum(Quantity), 3) by day, DataType",
+  "ingested_mb_by_day": {
+   "2026-11-30": {
+    "OTelSpans": 0.412,
+    "OTelLogs": 0.221,
+    "OTelResources": 0.047,
+    "OTelEvents": 0
+   },
+   "2026-12-01": {
+    "OTelSpans": 45.834,
+    "OTelResources": 0.297,
+    "OTelLogs": 0.002,
+    "OTelEvents": 0
+   },
+   "2026-12-02": {
+    "OTelSpans": 0.251,
+    "OTelResources": 0.007
+   }
+  },
+  "otelspans_2026_12_01": {
+   "spans_per_hour_utc": {
+    "2026-12-01 00:00": 5,
+    "2026-12-01 01:00": 96880,
+    "2026-12-01 02:00": 5,
+    "2026-12-01 03:00": 60,
+    "2026-12-01 06:00": 10,
+    "2026-12-01 08:00": 10,
+    "2026-12-01 12:00": 5,
+    "2026-12-01 13:00": 80,
+    "2026-12-01 14:00": 80,
+    "2026-12-01 15:00": 40,
+    "2026-12-01 16:00": 80,
+    "2026-12-01 17:00": 40,
+    "2026-12-01 18:00": 80,
+    "2026-12-01 19:00": 84,
+    "2026-12-01 20:00": 80,
+    "2026-12-01 21:00": 80,
+    "2026-12-01 22:00": 40
+   },
+   "spans": 97659,
+   "server_spans": 19532,
+   "server_spans_with_404": 19531
+  },
+  "requests_2026_12_01_burst": {
+   "window_utc": [
+    "01:12:16",
+    "01:29:50"
+   ],
+   "requests": 19376,
+   "status_code": 404,
+   "by_method": {
+    "GET": 19119,
+    "_OTHER": 33,
+    "OPTIONS": 32,
+    "HEAD": 32,
+    "PATCH": 32,
+    "TRACE": 32,
+    "POST": 32,
+    "DELETE": 32,
+    "PUT": 32
+   },
+   "spans": 96880,
+   "spans_per_request": 5,
+   "span_names": [
+    "HTTP DELETE",
+    "HTTP GET",
+    "HTTP HEAD",
+    "HTTP OPTIONS",
+    "HTTP PATCH",
+    "HTTP POST",
+    "HTTP PUT",
+    "HTTP TRACE",
+    "HTTP _OTHER",
+    "backend",
+    "inbound",
+    "on-error",
+    "response transfer"
+   ]
+  }
+ }
+}

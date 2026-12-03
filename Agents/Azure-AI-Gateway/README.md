@@ -2,7 +2,7 @@
 
 [![Measured](https://img.shields.io/badge/measured-30%20Nov%202026%20%C2%B7%20Sweden%20Central-0078D4)](docs/RESULTS.md#test-setup)
 [![Method](https://img.shields.io/badge/method-official%20labs%20Azure%2Faigateway%20feac191-0078D4)](https://github.com/Azure/aigateway/tree/feac191bd69d7a2fa4fdba5c233f3a1d1c40fc65/labs)
-[![Tests](https://img.shields.io/badge/tests-11%20%C2%B7%2010%20as%20documented%20%C2%B7%201%20not%20enforced%20yet-0078D4)](#results)
+[![Tests](https://img.shields.io/badge/tests-11%20%C2%B7%2010%20as%20documented%20%C2%B7%201%20not%20enforced%20yet-0078D4)](docs/RESULTS.md#every-test-and-its-outcome)
 [![Run it](https://img.shields.io/badge/run%20it-PowerShell%207%20%2B%20Azure%20CLI-0078D4)](#steps)
 [![Offline tests](https://img.shields.io/badge/offline%20tests-12%20unittest-0078D4)](docs/TESTING.md)
 
@@ -13,11 +13,15 @@ Author: Xinyu Wei · [中文](README_CN.md)
 At Ignite 2026 Microsoft announced Azure AI Gateway as generally available: an Azure-managed gateway in front of AI models and MCP tools that handles identity and access, budgets and quotas, routing and failover, policies, MCP federation, content guardrails, usage tracking and private networking (session BRK425). Choosing a model for each prompt inside the gateway is a preview feature powered by Microsoft Foundry model router. A team that wants to put its model and tool traffic behind the gateway needs to know which of these work today and how they behave at the edges:
 
 1. Can the gateway sit in front of Foundry deployments whose keys are turned off, with callers keeping the OpenAI API? ([result 1](#result-1-the-gateway-put-an-openai-api-in-front-of-foundry-and-refused-calls-without-a-key))
-2. Do aliases split traffic by weight and priority as configured, and does the gateway choose a model for each prompt? ([results 2 and 3](#result-2-aliases-split-40-requests-32-to-8-at-weights-80-and-20))
-3. Do token limits, cost budgets and failover rules act per caller, and what does the caller receive? ([results 4 and 5](#result-4-token-limits-and-cost-budgets-stopped-one-caller-and-left-the-others-alone))
-4. Does the gateway's content safety policy block prompts? ([result 6](#result-6-the-content-safety-policy-was-saved-but-did-not-block))
-5. Can the gateway federate MCP tools, filter them and limit how often callers use them? ([result 7](#result-7-one-mcp-endpoint-federated-two-backends-filtered-tools-and-limited-calls))
-6. Can callers and Foundry projects use Microsoft Entra ID instead of keys, and does OpenTelemetry show what happened? ([results 8 to 10](#result-8-a-microsoft-entra-role-on-one-alias-opened-that-alias-only))
+2. Do aliases split traffic by weight and priority as configured? ([result 2](#result-2-aliases-split-40-requests-32-to-8-at-weights-80-and-20))
+3. Does the gateway choose a model for each prompt (preview), and which one does it choose? ([result 3](#result-3-model-selection-in-the-gateway-sent-every-hard-prompt-to-the-larger-model))
+4. Do token limits and cost budgets act per caller, and what does a refused caller receive? ([result 4](#result-4-token-limits-and-cost-budgets-stopped-one-caller-and-left-the-others-alone))
+5. When a backend is over its rate limit, does a failover rule send the calls on to another backend? ([result 5](#result-5-a-failover-rule-turned-six-failed-calls-into-none))
+6. Does the gateway's content safety policy block prompts? ([result 6](#result-6-the-content-safety-policy-was-saved-but-did-not-block))
+7. Can the gateway federate MCP tools, filter them and limit how often callers use them? ([result 7](#result-7-one-mcp-endpoint-federated-two-backends-filtered-tools-and-limited-calls))
+8. Can callers use Microsoft Entra ID instead of keys, with access granted per alias? ([result 8](#result-8-a-microsoft-entra-role-on-one-alias-opened-that-alias-only))
+9. Does OpenTelemetry show what happened to each call? ([result 9](#result-9-opentelemetry-put-each-calls-model-route-and-status-in-log-analytics))
+10. Can a Foundry project call a gateway alias with its own identity? ([result 10](#result-10-a-foundry-project-called-a-gateway-alias-with-its-own-identity))
 
 This test answers them with Microsoft's own material: 13 labs of [`Azure/aigateway`](https://github.com/Azure/aigateway/tree/feac191bd69d7a2fa4fdba5c233f3a1d1c40fc65/labs) at commit `feac191` (18 November 2026). We ran them end to end on 30 November 2026 in one subscription in Sweden Central: 11 tests, of which 10 behaved as the labs describe; the content safety policy blocked nothing, and lab 08 states that the gateway does not enforce it yet. Calling model router directly, without a gateway, is tested in the companion repository [Foundry-Model-Router](https://github.com/david-xinyuwei/david-share/tree/master/Agents/Foundry-Model-Router). The answers are under [Results](#results); the Ignite statements set against our measurements are under [Ignite 2026 statements and what we measured](#ignite-2026-statements-and-what-we-measured); every test with its input and output is in [`docs/RESULTS.md`](docs/RESULTS.md). To run the same tests in your own subscription, follow the [Steps](#steps).
 
@@ -32,29 +36,13 @@ What the figure shows: where each request went and where we took our readings. R
 Four things to know before you rely on a number:
 
 - **Generally available or preview.** Microsoft Learn's [Use model router with AI Gateway](https://learn.microsoft.com/en-us/azure/foundry/openai/how-to/model-router-ai-gateway) lists the status: AI Gateway is generally available; automatic model selection in the gateway is in preview.
-- **One run, one request at a time.** Every number is one observation from 30 November 2026, sent from one PC in East Asia over the internet to Sweden Central. Seconds run from sending a request to receiving its full answer and include that network path. They describe this run, not a benchmark.
+- **One run, one request at a time.** Every number is one observation from 30 November 2026, sent from one PC in East Asia over the internet to Sweden Central. Seconds run from sending a request to receiving its full answer and include that network path. They are single observations, not a benchmark.
 - **Placeholders.** In `results/`, the subscription, tenant, user, resource group, gateway and Foundry resource names are replaced by placeholders such as `<gateway>`. Request and correlation IDs are kept. The records hold no key or token.
 - **What we changed in the labs.** The labs deploy other model versions; we used `gpt-5.4-mini` (2026-03-17) and `gpt-6-sol` (2026-09-22) throughout, and ran each lab's PowerShell track with its helper scripts unchanged. Each change is listed in [`docs/RESULTS.md`](docs/RESULTS.md#method).
 
 ## Results
 
-Every test, numbered in the order of the stage scripts:
-
-| Test | Source | What we checked | Outcome |
-|---|---|---|---|
-| 1 | labs 01, 02 | gateway in front of Foundry, first calls | as documented: HTTP 200 in 10.09 s, HTTP 401 without a key |
-| 2 | lab 22 | alias weights and priority | as documented: 32 and 8 of 40 at 80/20; 10 of 10 by priority |
-| 3 | lab 28 | model selection in the gateway (preview) | as documented: all 5 hard prompts to `gpt-6-sol` |
-| 4 | lab 06 | token limit per caller | as documented: the 8th request got HTTP 429 |
-| 5 | lab 07 | cost budget per caller | as documented: the 3rd request got HTTP 403 |
-| 6 | lab 29 | failover rule | as documented: 0 of 20 requests failed |
-| 7 | lab 08 | content safety policy | not enforced yet: the gateway blocked nothing |
-| 8 | labs 04, 05 | MCP federation and tool controls | as documented |
-| 9 | lab 11 | Microsoft Entra ID, role per alias | as documented |
-| 10 | lab 13 | OpenTelemetry | as documented, after a quoting fix in the query |
-| 11 | lab 32 | Foundry project connection | as documented, Responses API only |
-
-Ten results:
+Ten results, in the order of the stage scripts:
 
 1. [The gateway put an OpenAI API in front of Foundry and refused calls without a key](#result-1-the-gateway-put-an-openai-api-in-front-of-foundry-and-refused-calls-without-a-key): HTTP 200 in 10.09 s; HTTP 401 without a key.
 2. [Aliases split 40 requests 32 to 8 at weights 80 and 20](#result-2-aliases-split-40-requests-32-to-8-at-weights-80-and-20): every fifth request went to the second model; priority kept 10 of 10 on the first.
@@ -66,6 +54,8 @@ Ten results:
 8. [A Microsoft Entra role on one alias opened that alias only](#result-8-a-microsoft-entra-role-on-one-alias-opened-that-alias-only): HTTP 200 after 65 s, the other alias still HTTP 403.
 9. [OpenTelemetry put each call's model, route and status in Log Analytics](#result-9-opentelemetry-put-each-calls-model-route-and-status-in-log-analytics): 93 spans and 13 log rows.
 10. [A Foundry project called a gateway alias with its own identity](#result-10-a-foundry-project-called-a-gateway-alias-with-its-own-identity): Responses API yes, Chat Completions no.
+
+Where they come from: one run on 30 November 2026 in one subscription in Sweden Central, with 13 labs of `Azure/aigateway` at commit `feac191`: 11 tests, of which 10 behaved as the labs describe; result 4 joins the token limit test and the cost budget test. The same day we ran the published versions of three stages again; the execution boundary under [Steps](#steps) lists them. [`docs/RESULTS.md`](docs/RESULTS.md#every-test-and-its-outcome) lists each test with its lab and outcome, together with the setup, how long each stage took and what went wrong during the run. The console logs and saved responses are in [`results/`](results/), and [`results/summary.json`](results/summary.json) holds the numbers of the results; [`docs/TESTING.md`](docs/TESTING.md) says what each script and offline test does; [`NOTICE.md`](NOTICE.md) and [`images/SOURCES.json`](images/SOURCES.json) say where the pictures come from.
 
 ### Result 1: the gateway put an OpenAI API in front of Foundry and refused calls without a key
 
@@ -113,7 +103,7 @@ PS> az aigateway model-alias update -g <resource-group> --gateway-name <gateway>
 
 What to look at:
 
-- **The split was exact.** 32 of 40 is 80 %. `gpt-6-sol` answered requests 5, 10, 15, 20, 25, 30, 35 and 40: every fifth request. In this run the split followed a fixed rotation rather than a random draw, and a replay later the same day put `gpt-6-sol` at the same positions. Neither the lab nor Learn says how the gateway spreads the weights, so do not build on the order.
+- **The split was exact.** 32 of 40 is 80 %. `gpt-6-sol` answered requests 5, 10, 15, 20, 25, 30, 35 and 40: every fifth request. On 30 November the split followed a fixed rotation rather than a random draw, and a replay later the same day put `gpt-6-sol` at the same positions. Neither the lab nor Learn says how the gateway spreads the weights, so do not build on the order.
 - **Priority is strict while the preferred model answers.** The model at priority 1 got none of the 10 requests.
 
 <img src="images/official_BRK425_slide16_routing.png" width="760" alt="Microsoft slide titled Model routing capabilities, listing Aliases, Model selection (Preview, powered by Microsoft Foundry model router), Priority and weights, Session affinity, Conditional inclusion and Failover.">
@@ -357,7 +347,7 @@ What we did (lab 11, the runtime part): removed the gateway key, took a Microsof
 Seconds count from the role assignment. What to look at:
 
 - **A role on one alias opens that alias only**, so you can give each app the models it needs and nothing else.
-- **New role assignments took effect within 65 s and 39 s** in this run; until then the caller gets HTTP 403.
+- **New role assignments took effect within 65 s and 39 s** on 30 November; until then the caller gets HTTP 403.
 - **A token for the wrong audience** gets HTTP 401 with the same message as a missing key: `Unauthorized. Missing or invalid Entra ID token, or missing Data.All scope.`
 
 <img src="images/official_BRK425_slide12_entra.png" width="760" alt="Microsoft slide titled Secure AI workloads with Microsoft Entra.">
@@ -431,6 +421,32 @@ What to look at:
 - **Chat Completions does not**: HTTP 404 `DeploymentNotFound`. Lab 32 sets the connection to use the gateway's Responses API for upstream requests.
 - **The gateway's token limit reaches the project.** At 300 tokens a minute counted per identity, calls 1 and 2 were answered and 3 and 4 got HTTP 429 with `Retry-After`, wrapped by Foundry in `rate_limit_exceeded`. Lab 32 shows the same pattern. The two answered calls reported 184 tokens of usage, below 300, so the gateway counted more tokens for them than the usage the project returned (our inference).
 
+### Time and cost
+
+| Stage | Measured in the run of 30 November 2026 |
+|---|---|
+| Creating the Foundry resource | 175.7 seconds |
+| Each of the two model deployments | 12.1 and 8.4 seconds |
+| The first call through the gateway | 10.09 seconds |
+| A new Microsoft Entra role taking effect | 65 seconds for a role on one alias, 39 seconds for a role on the gateway's workspace |
+| The scripts of steps 3 to 12 | 3.6 to 28.6 minutes per step; the [Steps](#steps) table lists each |
+
+Each stage's start and end are in [`docs/RESULTS.md`](docs/RESULTS.md#how-long-each-stage-took).
+
+Cost: Azure Cost Management billed 0.17 USD for 30 November 2026 (UTC) on the resource group of the run. The group also held the test of the companion repository [Foundry-Model-Router](https://github.com/david-xinyuwei/david-share/tree/master/Agents/Foundry-Model-Router), so the bill covers both tests and the same-day rerun of three stages:
+
+| Item on the bill, 30 November 2026 (UTC) | Test | USD |
+|---|---|---|
+| `gpt-6-sol` tokens | AI Gateway | 0.1159 |
+| `gpt-5.4-mini` tokens | AI Gateway | 0.0319 |
+| `gpt-5.4-nano` and `gpt-6-luna` tokens, model router routing fee | model router | 0.0138 |
+| Microsoft Defender for AI Services, a security plan of our subscription that the steps do not turn on | both | 0.0020 |
+| Log Analytics ingestion of the gateway's OpenTelemetry data | AI Gateway | 0.0020 |
+| Azure AI Gateway | AI Gateway | no charge on the bill |
+| Total | both | 0.1658 |
+
+We left the resources in place after the run. On 1 December, a day with no model calls on the bill, 19,376 requests reached the gateway's public address between 01:12 and 01:29 UTC, 19,119 of them GET, and every one was answered with HTTP 404. The OpenTelemetry exporter of [result 9](#result-9-opentelemetry-put-each-calls-model-route-and-status-in-log-analytics) wrote 5 spans for each: 96,880 of the day's 97,659 spans, 45.8 MB in Log Analytics. That day's log ingestion was billed 0.14 USD, close to the cost of the run. Delete the resource group when you are done (step 14). Every meter by day, and the span counts, are in [`results/cost.json`](results/cost.json).
+
 ### What the test does not cover
 
 - Private networking (lab 18), Agent 365 tool restrictions (labs 19 and 20), other model providers (lab 03), coding-agent plugins (labs 17, 24 and 25), agent hooks (lab 30), on-behalf-of calls with Microsoft Entra ID (lab 33) and the control-plane part of lab 11.
@@ -439,27 +455,9 @@ What to look at:
 - Load: every request was sent alone from one PC. With requests in parallel, more of them can pass a limit before the first refusal.
 - Portal screenshots of the 30 November run: the two screenshots on this page come from our earlier run on another gateway of the same subscription.
 
-### Where to read more
-
-| You want to | Read |
-|---|---|
-| the setup, what we changed in each lab, every test with its input and output, and what went wrong during the run | [`docs/RESULTS.md`](docs/RESULTS.md) |
-| what each script does, what the offline tests check and what they do not prove | [`docs/TESTING.md`](docs/TESTING.md) |
-| every number on this page as data | [`results/summary.json`](results/summary.json), built from [`results/console/`](results/console/) and [`results/raw/`](results/raw/) |
-| where the pictures come from | [`images/SOURCES.json`](images/SOURCES.json), [`NOTICE.md`](NOTICE.md) |
-
-| Directory or file | What it holds |
-|---|---|
-| `scripts/` | the stage scripts of the Steps, `remove.ps1`, and `build_results.py`, which turns a run into numbers |
-| `results/` | `console/`: one log per stage; `raw/`: the saved responses and resource records; `summary.json`: the numbers of this page; `portal_observations.json`: the values read off the two portal screenshots |
-| `tests/` | offline tests that need no sign-in |
-| `docs/` | the results and testing pages, in English and Chinese |
-| `images/` | Microsoft's slides and figure, our two portal screenshots and the setup figure |
-| `NOTICE.md` | where the pictures and quotations come from and what was replaced |
-
 ## Ignite 2026 statements and what we measured
 
-| Statement | Source | What we measured | Holds in our run? |
+| Statement | Source | What we measured | Holds in the test? |
 |---|---|---|---|
 | Azure AI Gateway is generally available | BRK425 slide 8; Learn | one Standard gateway, created in Sweden Central and used in every test | yes |
 | Routing and failover: aliases, priority and weights, failover | BRK425 slide 16 | 32 and 8 of 40 at weights 80/20; 10 of 10 by priority; 0 failed requests with a failure rule ([results 2](#result-2-aliases-split-40-requests-32-to-8-at-weights-80-and-20), [5](#result-5-a-failover-rule-turned-six-failed-calls-into-none)) | yes |
@@ -478,10 +476,10 @@ What to look at:
 
 These steps run the same tests in your own subscription. They create one resource group with a gateway, two Foundry resources, their deployments, a Log Analytics workspace and an Application Insights resource, and role assignments inside that group; the last step deletes the group.
 
-| Order | Where | What | Command | Our run took |
+| Order | Where | What | Command | Takes about |
 |---|---|---|---|---|
-| 1 | your PC | get this repository and the official labs, run the offline tests | `git clone`, `python -m unittest` | not timed |
-| 2 | your PC | sign in, install the `aigateway` extension, set the variables, check quota | `az login`, `python scripts/preflight.py` | not timed |
+| 1 | your PC | get this repository and the official labs, run the offline tests | `git clone`, `python -m unittest` | not measured |
+| 2 | your PC | sign in, install the `aigateway` extension, set the variables, check quota | `az login`, `python scripts/preflight.py` | not measured |
 | 3 | Azure | gateway, Foundry resource, two deployments, first calls | `scripts/s01_provision.ps1`, `scripts/s01b_first_call.ps1` | 7.5 minutes, without creating the gateway |
 | 4 | gateway | weights and priority | `scripts/s02_weights.ps1` | 3.8 minutes |
 | 5 | gateway | model selection (preview) | `scripts/s03_auto.ps1`, `s03b_single_calls.ps1`, `s03c_retry_simple.ps1` | 7.1 minutes |
@@ -493,7 +491,7 @@ These steps run the same tests in your own subscription. They create one resourc
 | 11 | gateway, Azure Monitor | OpenTelemetry | `scripts/s10_monitoring.ps1`, `s10b_kql.ps1`, `s10c_kql.ps1` | 28.6 minutes, 20 of them the quoting failure that the script no longer has |
 | 12 | Foundry | Foundry project connection | `scripts/s11_foundry_connection.ps1` | 6.3 minutes |
 | 13 | your PC | turn your run into numbers | `python scripts/build_results.py --run out --out out/summary.json` | seconds |
-| 14 | Azure | remove everything | `scripts/remove.ps1 -Delete` | not run by us |
+| 14 | Azure | remove everything | `scripts/remove.ps1 -Delete` | not measured: we did not run it |
 
 Prerequisites:
 
@@ -501,12 +499,12 @@ Prerequisites:
 - **Rights.** The scripts create role assignments (Foundry User for the gateway's identity, AI Gateway Models User for you and for the project, Monitoring Metrics Publisher), which needs Owner or User Access Administrator on the resource group. We ran as an Owner of the subscription.
 - **Tools.** PowerShell 7, the Azure CLI with the `aigateway` extension, Python 3.10 or later (standard library only) and Git. Tested on Windows 11 with PowerShell 7.7.0, Azure CLI 2.93.0, `aigateway` extension 1.0.0b34 and Python 3.13.15.
 - **The official labs** at commit `feac191`, because the stage scripts call the labs' helper scripts. Step 1 gets them.
-- **Cost.** Model calls are billed per token at the deployments' prices; the gateway has its own charges (Learn points to the AI Gateway section of the [Azure API Management pricing page](https://azure.microsoft.com/pricing/details/api-management/)); Application Insights and Log Analytics bill per ingested GB. Nothing in the steps is a reserved-capacity resource. This page does not report what our run cost.
+- **Cost.** Model calls are billed per token at the deployments' prices; the gateway has its own charges (Learn points to the AI Gateway section of the [Azure API Management pricing page](https://azure.microsoft.com/pricing/details/api-management/)); Application Insights and Log Analytics bill per ingested GB. Nothing in the steps is a reserved-capacity resource. What the measured run cost is under [Time and cost](#time-and-cost).
 
 Execution boundary. The results come from the scripts as they ran on 30 November 2026. For this repository the scripts read names and folders from environment variables, and four of them were corrected ([list](docs/RESULTS.md#what-the-published-scripts-change-against-the-run)). The same day we ran the published versions again against the resources of the run, which still existed:
 
-- **Ran as published**: `s01b_first_call.ps1` (step 3); `s02_weights.ps1` (step 4); `s04d_metrics.py` (step 6, over the model router test's window); `s10_monitoring.ps1`, `s10b_kql.ps1` and `s10c_kql.ps1` (step 11); `remove.ps1` without `-Delete` (step 14). The stage scripts ended with their PASS or DONE lines, `s04d_metrics.py` and `remove.ps1` with exit code 0, and the replay chose the same models and the same split as our run. `preflight.py` (step 2) ran again on 3 December 2026, after its quota list was cut to this repository's two models, and ended with `PREFLIGHT=DONE`. `build_results.py` (step 13) ran on the replay's own folder, where it stopped with `BUILD_RESULTS=FAIL no s05_limits_*.log with STAGE5=PASS/DONE`, a stage the replay did not run, and on a copy of our run with the replay's logs laid over it, where it parsed the replayed stages.
-- **Corrected during the replay, then run again**: `s10c_kql.ps1` failed on one query, because it named a column that `OTelSpans` does not have; `s10b_kql.ps1` failed on three queries, because of the double quotes of [result 9](#result-9-opentelemetry-put-each-calls-model-route-and-status-in-log-analytics). Both query scripts had failed the same way in our run, on queries whose results these pages do not use.
+- **Ran as published**: `s01b_first_call.ps1` (step 3); `s02_weights.ps1` (step 4); `s04d_metrics.py` (step 6, over the model router test's window); `s10_monitoring.ps1`, `s10b_kql.ps1` and `s10c_kql.ps1` (step 11); `remove.ps1` without `-Delete` (step 14). The stage scripts ended with their PASS or DONE lines, `s04d_metrics.py` and `remove.ps1` with exit code 0, and the replay chose the same models and the same split as the original run. `preflight.py` (step 2) ran again on 3 December 2026, after its quota list was cut to this repository's two models, and ended with `PREFLIGHT=DONE`. `build_results.py` (step 13) ran on the replay's own folder, where it stopped with `BUILD_RESULTS=FAIL no s05_limits_*.log with STAGE5=PASS/DONE`, a stage the replay did not run, and on a copy of the original run with the replay's logs laid over it, where it parsed the replayed stages.
+- **Corrected during the replay, then run again**: `s10c_kql.ps1` failed on one query, because it named a column that `OTelSpans` does not have; `s10b_kql.ps1` failed on three queries, because of the double quotes of [result 9](#result-9-opentelemetry-put-each-calls-model-route-and-status-in-log-analytics). Both query scripts had failed the same way in the original run, on queries whose results these pages do not use.
 - **Not run again**: step 1 (this repository is cloned after publication), the extension installer of step 2, `s01_provision.ps1` (it creates the resources), steps 5, 7 to 10 and 12, and the delete mode of `remove.ps1`. The replay's values are not in `results/`.
 
 ### 1. Get the code and the official labs, run the offline tests
@@ -672,7 +670,7 @@ It ends with `REMOVE=PASS` when the group is gone and no soft-deleted Foundry re
 | What you see | What it means | What to do |
 |---|---|---|
 | `Set the environment variable <NAME> (README, step 2)` | a variable of step 2 is missing | set it and run the step again |
-| a Python traceback with `ConnectTimeout` to `management.azure.com` in `s01_provision.ps1` | the network dropped during a management call; in our run this happened after the deployments, at the alias step | run `s01b_first_call.ps1`, which sets the aliases again and creates the key if it is missing; if the stop came earlier, run `s01_provision.ps1` again |
+| a Python traceback with `ConnectTimeout` to `management.azure.com` in `s01_provision.ps1` | the network dropped during a management call; on 30 November this happened after the deployments, at the alias step | run `s01b_first_call.ps1`, which sets the aliases again and creates the key if it is missing; if the stop came earlier, run `s01_provision.ps1` again |
 | HTTP 503 `{"error":"App port is not ready"}` | the alias was changed a moment ago | wait a minute and send again |
-| HTTP 403 right after a role assignment | the role is not in effect yet | the scripts poll every 30 s; in our run it took up to 65 s |
+| HTTP 403 right after a role assignment | the role is not in effect yet | the scripts poll every 30 s; on 30 November it took up to 65 s |
 | a KQL query returns `SYN0002` or `SEM0100` | double quotes in the query were dropped by `az.cmd` on Windows | use single quotes inside the query, as the scripts do |
