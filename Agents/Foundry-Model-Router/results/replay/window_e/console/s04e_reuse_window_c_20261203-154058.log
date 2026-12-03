@@ -1,0 +1,15 @@
+[2026-12-03 15:40:58 +08:00] Stage 4e: same 10 prompts through router-practice, window C
+
+PS> foreach prompt in labs/28-auto-model-selection/infra/prompts.json: POST https://<foundry-account>.services.ai.azure.com/openai/v1/chat/completions model=router-practice
+07:41:01  HTTP 200   1.81 s  simple model: gpt-5.4-nano-2026-03-17  mode: balanced  affinity: initialize
+07:41:03  HTTP 200   1.46 s  simple model: gpt-5.4-nano-2026-03-17  mode: balanced  affinity: initialize
+07:41:04  HTTP 200   1.47 s  simple model: gpt-5.4-nano-2026-03-17  mode: balanced  affinity: initialize
+07:41:06  HTTP 200   1.69 s  simple model: gpt-5.4-nano-2026-03-17  mode: balanced  affinity: initialize
+07:41:08  HTTP 200   1.71 s  simple model: gpt-5.4-nano-2026-03-17  mode: balanced  affinity: initialize
+07:41:15  HTTP 200   7.44 s  hard   model: gpt-5.4-nano-2026-03-17  mode: balanced  affinity: initialize
+07:41:24  HTTP 200   8.52 s  hard   model: gpt-5.4-nano-2026-03-17  mode: balanced  affinity: initialize
+07:41:31  HTTP 200   7.44 s  hard   model: gpt-5.4-nano-2026-03-17  mode: balanced  affinity: initialize
+07:41:38  HTTP 200   7.00 s  hard   model: gpt-5.4-nano-2026-03-17  mode: balanced  affinity: initialize
+07:41:46  HTTP 200   7.55 s  hard   model: gpt-5.4-nano-2026-03-17  mode: balanced  affinity: initialize
+  saved raw\s04e_reuse_window_c.json
+[2026-12-03 15:41:46 +08:00] STAGE4E=DONE window 2026-12-03T07:40:58Z .. 2026-12-03T07:41:46Z

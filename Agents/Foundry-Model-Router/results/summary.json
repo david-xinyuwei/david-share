@@ -1,0 +1,275 @@
+{
+ "source": "console/*.log and raw/*.json of one run, parsed by scripts/build_results.py",
+ "tests": [
+  {
+   "test": 1,
+   "source": "Learn, model router",
+   "labs": []
+  },
+  {
+   "test": 2,
+   "source": "Learn, model router",
+   "labs": []
+  },
+  {
+   "test": 3,
+   "source": "Learn, model router",
+   "labs": []
+  },
+  {
+   "test": 4,
+   "source": "Learn, model router",
+   "labs": []
+  }
+ ],
+ "stages": [
+  {
+   "stage": "s04_router_setup",
+   "log": "s04_router_setup_20261130-113934.log",
+   "start_utc": "2026-11-30T03:39:34Z",
+   "end_utc": "2026-11-30T03:40:01Z",
+   "minutes": 0.5
+  },
+  {
+   "stage": "s04_router_calls",
+   "log": "s04_router_calls_20261130-114124.log",
+   "start_utc": "2026-11-30T03:41:24Z",
+   "end_utc": "2026-11-30T03:42:35Z",
+   "minutes": 1.2
+  },
+  {
+   "stage": "s04c_reuse",
+   "log": "s04c_reuse_20261130-114315.log",
+   "start_utc": "2026-11-30T03:43:15Z",
+   "end_utc": "2026-11-30T03:46:25Z",
+   "minutes": 3.2
+  },
+  {
+   "stage": "s04e_reuse_window_c",
+   "log": "s04e_reuse_window_c_20261130-115419.log",
+   "start_utc": "2026-11-30T03:54:19Z",
+   "end_utc": "2026-11-30T03:55:04Z",
+   "minutes": 0.8
+  },
+  {
+   "stage": "s04f_messages",
+   "log": "s04f_messages_20261130-132913.log",
+   "start_utc": "2026-11-30T05:29:13Z",
+   "end_utc": "2026-11-30T05:29:43Z",
+   "minutes": 0.5
+  }
+ ],
+ "steps": {
+  "4": {
+   "stages": [
+    "s04_router_setup",
+    "s04_router_calls"
+   ],
+   "minutes": 1.7,
+   "wall_minutes": 3.0
+  },
+  "5": {
+   "stages": [
+    "s04c_reuse",
+    "s04e_reuse_window_c"
+   ],
+   "minutes": 4.0,
+   "wall_minutes": 11.8
+  },
+  "6": {
+   "stages": [
+    "s04f_messages"
+   ],
+   "minutes": 0.5
+  }
+ },
+ "router_direct": {
+  "log": "s04_router_calls_20261130-114124.log",
+  "deployment": {
+   "model": "model-router",
+   "version": "2025-11-18",
+   "mode": "balanced",
+   "subset": [
+    "gpt-5.4-mini",
+    "gpt-6-sol",
+    "gpt-5.4-nano"
+   ],
+   "capacity": 10
+  },
+  "responses_simple": {
+   "status": 200,
+   "seconds": 2.75,
+   "model": "gpt-5.4-nano",
+   "path": "/openai/v1/responses",
+   "latency_ms": 25,
+   "affinity": "initialize"
+  },
+  "responses_hard": {
+   "status": 200,
+   "seconds": 6.03,
+   "model": "gpt-5.4-nano",
+   "path": "/openai/v1/responses",
+   "latency_ms": 29,
+   "affinity": "initialize"
+  },
+  "turn_1": {
+   "status": 200,
+   "seconds": 1.73,
+   "model": "gpt-5.4-nano",
+   "path": "/openai/v1/responses",
+   "latency_ms": 34,
+   "affinity": "initialize"
+  },
+  "turn_2": {
+   "status": 200,
+   "seconds": 1.86,
+   "model": "gpt-5.4-nano",
+   "path": "/openai/v1/responses",
+   "latency_ms": 29,
+   "affinity": "retain"
+  },
+  "tool_call": {
+   "status": 200,
+   "seconds": 1.88,
+   "model": "gpt-5.4-nano",
+   "path": "/openai/v1/responses",
+   "latency_ms": 25,
+   "affinity": "initialize",
+   "function": "get_weather",
+   "arguments": {
+    "city": "Stockholm"
+   }
+  },
+  "chat_completions": {
+   "status": 200,
+   "seconds": 1.86,
+   "model": "gpt-5.4-nano-2026-03-17",
+   "path": "/openai/v1/chat/completions",
+   "latency_ms": 27,
+   "affinity": "initialize"
+  },
+  "prompts": {
+   "requests": 10,
+   "served": {
+    "gpt-5.4-nano-2026-03-17": 10
+   },
+   "seconds_min": 1.43,
+   "seconds_max": 7.16,
+   "latency_ms_min": 23,
+   "latency_ms_max": 30
+  },
+  "auto_simple": {
+   "status": 200,
+   "seconds": 3.22,
+   "model": "gpt-5.4-nano",
+   "path": "/openai/v1/responses",
+   "latency_ms": 26,
+   "affinity": "initialize"
+  },
+  "auto_hard": {
+   "status": 200,
+   "seconds": 6.72,
+   "model": "gpt-6-luna",
+   "path": "/openai/v1/responses",
+   "latency_ms": 26,
+   "affinity": "initialize"
+  },
+  "latency_ms_all_calls": {
+   "min": 23,
+   "max": 34
+  },
+  "calls_total": 18,
+  "router_practice_requests": 16,
+  "auto_requests": 2,
+  "window": {
+   "start": "2026-11-30T03:41:24Z",
+   "end": "2026-11-30T03:42:35Z"
+  }
+ },
+ "own_deployments_first": {
+  "deploy_command_utc": "2026-11-30T03:43:15Z",
+  "minutes_after_deploy_command": {
+   "B": 2.2,
+   "C": 11.1
+  },
+  "A_before_own_deployment": {
+   "window": {
+    "start": "2026-11-30T03:41:24Z",
+    "end": "2026-11-30T03:42:35Z"
+   },
+   "sent": 16,
+   "counted": {
+    "router-practice": 17,
+    "gpt-5.4-nano": 0
+   }
+  },
+  "B_two_minutes_after": {
+   "window": {
+    "start": "2026-11-30T03:45:26Z",
+    "end": "2026-11-30T03:46:25Z"
+   },
+   "sent": 12,
+   "counted": {
+    "router-practice": 9,
+    "gpt-5.4-nano": 6
+   },
+   "served": {
+    "gpt-5.4-nano-2026-03-17": 12
+   },
+   "modes": {
+    "balanced": 10,
+    "quality": 2
+   }
+  },
+  "C_eleven_minutes_after": {
+   "window": {
+    "start": "2026-11-30T03:54:19Z",
+    "end": "2026-11-30T03:55:04Z"
+   },
+   "sent": 10,
+   "counted": {
+    "router-practice": 0,
+    "gpt-5.4-nano": 20
+   },
+   "served": {
+    "gpt-5.4-nano-2026-03-17": 10
+   }
+  },
+  "wait_after_deploy_seconds": 120
+ },
+ "messages_api_claude": {
+  "log": "s04f_messages_20261130-132913.log",
+  "deployments_listed": 13,
+  "auto_simple": {
+   "status": 200,
+   "seconds": 4.22,
+   "model": "claude-opus-5-5",
+   "input_tokens": 26,
+   "output_tokens": 5,
+   "mode": "balanced",
+   "latency_ms": 2,
+   "region": "East US 2"
+  },
+  "auto_hard": {
+   "status": 200,
+   "seconds": 9.56,
+   "model": "claude-opus-5-5",
+   "input_tokens": 47,
+   "output_tokens": 1024,
+   "mode": "balanced",
+   "latency_ms": 2,
+   "region": "East US 2"
+  },
+  "direct_opus_5_5_fast": {
+   "status": 200,
+   "seconds": 1.14,
+   "model": "claude-opus-5-5",
+   "input_tokens": 26,
+   "output_tokens": 5,
+   "mode": null,
+   "latency_ms": null,
+   "region": "East US 2"
+  },
+  "claude_in_test_subscription": "This subscription is internal or sandbox. Only $0.00 products or test products can be purchased. Please select a different subscription to purchase paid, non-test offers Marketplace purchases are disabled for this subscription '<subscription-id>' due to policy restrictions. To proceed, contact your tenant administrator and ask them to enable the Marketplace purchase policy Details: UnsupportedForInternalSubscription: This subscription is internal or sandbox. Only $0.00 products or test products can be purchased. Please select a different subscription to purchase paid, non-test offers; EAFreeOnlyWithPaidProduct: Marketplace purchases are disabled for this subscription '<subscription-id>' due to policy restrictions. To proceed, contact your tenant administrator and ask them to enable the Marketplace purchase policy"
+ }
+}

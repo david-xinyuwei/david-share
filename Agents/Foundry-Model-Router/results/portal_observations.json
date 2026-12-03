@@ -1,0 +1,29 @@
+{
+ "note": "Values read off our two portal screenshots (images/ui_*.png), typed by the author; not produced by a script.",
+ "ui_create_alias_choose_model": {
+  "captured": "2026-11-25",
+  "option": "Choose a model based on the prompt",
+  "objective": "Balanced",
+  "objectives_offered": [
+   "Balanced",
+   "Quality",
+   "Cost"
+  ],
+  "notice": "Model selection has no additional charge during preview. Backend model usage charges still apply. At general availability of the feature, Microsoft Foundry model router charges will apply."
+ },
+ "ui_trace_hard_prompt": {
+  "captured": "2026-11-26",
+  "alias": "auto",
+  "route": "POST /default/models/*",
+  "spans_ms": {
+   "inbound": 37,
+   "routing selection": 33,
+   "model-router.rank": 31
+  },
+  "spans_s": {
+   "backend": 5.71,
+   "chat gpt-6-sol": 5.7,
+   "HTTP POST /openai/v1/chat/completions": 5.7
+  }
+ }
+}

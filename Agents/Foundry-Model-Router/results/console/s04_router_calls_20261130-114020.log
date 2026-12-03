@@ -1,0 +1,33 @@
+[2026-11-30 11:40:20 +08:00] Stage 4b: model router calls
+ERROR: (BadRequest) Failed to list key. disableLocalAuth is set to be true
+Code: BadRequest
+Message: Failed to list key. disableLocalAuth is set to be true
+🔑 FOUNDRY_API_KEY: in an environment variable (0 characters, not shown)
+🌐 Resource endpoint: https://<foundry-account>.services.ai.azure.com
+
+PS> POST https://<foundry-account>.services.ai.azure.com/openai/v1/responses  model=router-practice  input='Is 17 a prime number? Answer yes or no.'  (Foundry-Features: ModelRouterControls=V1Preview)
+
+PS> POST https://<foundry-account>.services.ai.azure.com/openai/v1/responses  model=router-practice  input='Prove that the square root of 2 is irrational, then generalize the proof to show that the square root of any prime number is irrational.'  (Foundry-Features: ModelRouterControls=V1Preview)
+
+PS> POST https://<foundry-account>.services.ai.azure.com/openai/v1/responses  model=router-practice  input='Suggest a name for a hiking app.'
+
+PS> POST https://<foundry-account>.services.ai.azure.com/openai/v1/responses  model=router-practice  previous_response_id=<turn 1 id>  input='Now write a one-line tagline for it.'
+🤖
+
+PS> POST https://<foundry-account>.services.ai.azure.com/openai/v1/responses  model=router-practice  tools=[get_weather]  input='What is the weather in Stockholm right now?'
+
+PS> POST https://<foundry-account>.services.ai.azure.com/openai/v1/chat/completions  model=router-practice  'What is 12 times 12?'
+
+PS> POST https://<foundry-account>.services.ai.azure.com/openai/v1/responses  model=auto  input='Is 17 a prime number? Answer yes or no.'
+
+PS> POST https://<foundry-account>.services.ai.azure.com/openai/v1/responses  model=auto  input='Prove that the square root of 2 is irrational, then generalize the proof to show that the square root of any prime number is irrational.'
+
+PS> foreach prompt in labs/28-auto-model-selection/infra/prompts.json: POST /openai/v1/chat/completions model=router-practice max_completion_tokens=1000
+  saved raw\s04_router_calls.json
+
+Models that answered:
+[2026-11-30 11:40:43 +08:00] STAGE4B=DONE window 2026-11-30T03:40:20Z .. 2026-11-30T03:40:43Z
+**********************
+PowerShell 记录结束
+结束时间: 20261130114043
+**********************

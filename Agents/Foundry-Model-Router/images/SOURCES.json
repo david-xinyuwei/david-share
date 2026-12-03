@@ -1,0 +1,93 @@
+[
+ {
+  "file": "images/official_blog_model-router-whats-new.png",
+  "kind": "official figure, whole",
+  "source": "Microsoft Foundry Blog, 'Model router in Foundry Models' (18 November 2026), first figure 'What's new in model router'",
+  "url": "https://techcommunity.microsoft.com/t5/s/gxcuf89792/images/bS00NTczNTQzLWV0emFBYg?image-dimensions=3568x1331&revision=25",
+  "page": "https://techcommunity.microsoft.com/t5/microsoft-foundry-blog/model-router-in-foundry-models-start-in-one-line-route/ba-p/4573543",
+  "license": "© Microsoft. Figure of a public Microsoft Tech Community blog post, the published image file (3568 x 1331) unchanged.",
+  "size": [
+   3568,
+   1331
+  ],
+  "sha256": "c5fdc4a9e57b699d6f30c8c37c48f242330f789db1342a11634394b79791c51f"
+ },
+ {
+  "file": "images/official_learn_model-router-request-flow.png",
+  "kind": "official figure, whole",
+  "source": "Microsoft Learn, 'How model router works in Microsoft Foundry', figure of how a request is routed",
+  "url": "https://learn.microsoft.com/en-us/azure/foundry/openai/media/model-router/model-router-request-flow.png",
+  "page": "https://learn.microsoft.com/en-us/azure/foundry/openai/concepts/model-router-how-it-works",
+  "license": "© Microsoft. Figure of a public Microsoft Learn page, the published image file unchanged.",
+  "size": [
+   1784,
+   692
+  ],
+  "sha256": "1eb68749db39e7145e8d9e3c73f98dbe9d0dacbf0a645a4059410cc8f02b76b5"
+ },
+ {
+  "file": "images/official_learn_model-router-ai-gateway.png",
+  "kind": "official figure, whole",
+  "source": "Microsoft Learn, 'Use model router with AI Gateway', figure of 'How automatic model selection works'",
+  "url": "https://learn.microsoft.com/en-us/azure/foundry/openai/media/model-router/model-router-ai-gateway.png",
+  "page": "https://learn.microsoft.com/en-us/azure/foundry/openai/how-to/model-router-ai-gateway",
+  "license": "© Microsoft. Figure of a public Microsoft Learn page, the published image file unchanged.",
+  "size": [
+   1784,
+   692
+  ],
+  "sha256": "91a4ac155ca2ea46d7f126511ba9abc51fc62a48c11e6705c729ae3c07d1d3aa"
+ },
+ {
+  "file": "images/ui_create_alias_choose_model.png",
+  "kind": "our run, product screenshot, cropped",
+  "source": "Azure AI Gateway portal, Create alias, step 2 'Auto model selection (preview)': Choose a model based on the prompt, objective Balanced; captured 2026-11-25 on another gateway of the same test subscription",
+  "url": "https://ai.gateway.azure.com/",
+  "page": "Create alias, step 2",
+  "license": "Our run: a capture by the author of the Azure AI Gateway portal (ai.gateway.azure.com), cropped from the full window; no identifier is visible; nothing else changed.",
+  "size": [
+   1255,
+   740
+  ],
+  "sha256": "e1025222e956ce5ddfd5f99c22619134a28d636abc5463796972afabd675b301"
+ },
+ {
+  "file": "images/ui_trace_hard_prompt.png",
+  "kind": "our run, product screenshot, cropped",
+  "source": "Azure AI Gateway portal, trace of one request to the alias auto with a hard prompt: inbound, routing selection, model-router.rank, backend chat gpt-6-sol; captured 2026-11-26 on another gateway of the same test subscription",
+  "url": "https://ai.gateway.azure.com/",
+  "page": "Traces, one request",
+  "license": "Our run: a capture by the author of the Azure AI Gateway portal (ai.gateway.azure.com), cropped from the full window; no identifier is visible; nothing else changed.",
+  "size": [
+   1820,
+   770
+  ],
+  "sha256": "3c0b4d5a0165ee4edde18870988b7fe44563058966527ba1e5d888ed78da8e07"
+ },
+ {
+  "file": "images/test-setup-en.png",
+  "kind": "original diagram",
+  "source": "This repository: test setup of the 30 November 2026 run (English)",
+  "url": null,
+  "page": null,
+  "license": "Original explanatory diagram by the author; icons: Microsoft Azure architecture icons V25 and Microsoft Entra architecture icons, unmodified.",
+  "size": [
+   1770,
+   1074
+  ],
+  "sha256": "3ea35f9a665afd02f13d99bdf4a675b73cbf0429d7a6a2b5f2193c0267290c85"
+ },
+ {
+  "file": "images/test-setup-zh.png",
+  "kind": "original diagram",
+  "source": "This repository: test setup of the 30 November 2026 run (Chinese)",
+  "url": null,
+  "page": null,
+  "license": "Original explanatory diagram by the author; icons: Microsoft Azure architecture icons V25 and Microsoft Entra architecture icons, unmodified.",
+  "size": [
+   1770,
+   1074
+  ],
+  "sha256": "13c8f1126763d8d8b309a7d977d5bc1f66db4b16f816daae3727889bc82a68ad"
+ }
+]

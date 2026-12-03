@@ -1,0 +1,276 @@
+[
+  {
+    "label": "auto simple",
+    "model_requested": "auto",
+    "status": 200,
+    "seconds": 4.22,
+    "model": "claude-opus-5-5",
+    "usage": {
+      "input_tokens": 26,
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 0,
+      "cache_creation": {
+        "ephemeral_5m_input_tokens": 0,
+        "ephemeral_1h_input_tokens": 0
+      },
+      "output_tokens": 5,
+      "output_tokens_details": {
+        "thinking_tokens": 0
+      },
+      "service_tier": "standard",
+      "inference_geo": "global",
+      "speed": "standard"
+    },
+    "routing": {
+      "mode": "balanced",
+      "session_affinity": {
+        "strategy": "adaptive",
+        "source": "derived_fingerprint",
+        "decision": "initialize"
+      },
+      "routing_trace": [
+        {
+          "latency_ms": 2,
+          "attempts": [
+            {
+              "model": "claude-opus-5-5",
+              "result": {
+                "status": 200
+              }
+            }
+          ]
+        }
+      ]
+    },
+    "headers": {
+      "x-ms-region": "East US 2"
+    },
+    "response": {
+      "model": "claude-opus-5-5",
+      "id": "msg_011ChYZYqtd6Z6diwMu7qWBa",
+      "type": "message",
+      "role": "assistant",
+      "content": [
+        {
+          "type": "text",
+          "text": "Yes"
+        }
+      ],
+      "container": null,
+      "stop_reason": "end_turn",
+      "stop_sequence": null,
+      "stop_details": null,
+      "usage": {
+        "input_tokens": 26,
+        "cache_creation_input_tokens": 0,
+        "cache_read_input_tokens": 0,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 0,
+          "ephemeral_1h_input_tokens": 0
+        },
+        "output_tokens": 5,
+        "output_tokens_details": {
+          "thinking_tokens": 0
+        },
+        "service_tier": "standard",
+        "inference_geo": "global",
+        "speed": "standard"
+      },
+      "diagnostics": null,
+      "model_selection_details": {
+        "model_router_details": {
+          "mode": "balanced",
+          "session_affinity": {
+            "strategy": "adaptive",
+            "source": "derived_fingerprint",
+            "decision": "initialize"
+          },
+          "routing_trace": [
+            {
+              "latency_ms": 2,
+              "attempts": [
+                {
+                  "model": "claude-opus-5-5",
+                  "result": {
+                    "status": 200
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      }
+    },
+    "time": "2026-11-30T05:29:33.1450249Z"
+  },
+  {
+    "label": "auto hard",
+    "model_requested": "auto",
+    "status": 200,
+    "seconds": 9.56,
+    "model": "claude-opus-5-5",
+    "usage": {
+      "input_tokens": 47,
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 0,
+      "cache_creation": {
+        "ephemeral_5m_input_tokens": 0,
+        "ephemeral_1h_input_tokens": 0
+      },
+      "output_tokens": 1024,
+      "output_tokens_details": {
+        "thinking_tokens": 282
+      },
+      "service_tier": "standard",
+      "inference_geo": "global",
+      "speed": "standard"
+    },
+    "routing": {
+      "mode": "balanced",
+      "session_affinity": {
+        "strategy": "adaptive",
+        "source": "derived_fingerprint",
+        "decision": "initialize"
+      },
+      "routing_trace": [
+        {
+          "latency_ms": 2,
+          "attempts": [
+            {
+              "model": "claude-opus-5-5",
+              "result": {
+                "status": 200
+              }
+            }
+          ]
+        }
+      ]
+    },
+    "headers": {
+      "x-ms-region": "East US 2"
+    },
+    "response": {
+      "model": "claude-opus-5-5",
+      "id": "msg_011ChYZYysqdXgL7G5sdXmR2",
+      "type": "message",
+      "role": "assistant",
+      "content": [
+        {
+          "type": "thinking",
+          "thinking": "",
+          "signature": "CAQSnwkKEAgUGAI4AUIIdGhpbmtpbmcSDMd2+Je71jywEaWiwBoMkJy9ASMljrI0vHCqIjBAHeH6H2mGyeCn25tIsbZVIgiibHruJVPN2LoZxcFsHnLX4b2Q4vBN4ThWlwrZgfUqvAgOBR0LyUlryyvSWGYkm4pQIAkeHr6RrSDBZOJUyC6oHg0piR9wGAxEew2DR7lSX89nXP4p+R4Hbnjpj6JMuw/qZWJ8qsvLqO8wZcNsz9TxnaUhfF9S7kIIt5IdRSisKslnj9SWpW/s67xDT+EZ88lbu6I6QpwN0q5ic2bePPNmFTevRRwSSrb7KIt6pCjlHkfLCRH5ju5RZJ4Bd8JcdI9BNZU/HAG4dZKBHxWn6HDh5iYNeBdI5sHMfqCRJH/rqKfIHncSWB7/xR9uB8uJiNReoOiY4ePydXF55lAwhA+5+FsYtco1hwRBImNVYyZH2zSxOAXZ5WaLJh+pCe3HvO3k21Vk8tUAHqk0cExpNGNDLJ1D0bIWgPz+0INpB0+vRtWEMUGZgQp0ZZ4JakVvlAu8ShrTQ5Mk9wKeDIhxDgVV2q7zKyLnOtblEEf8ZBMiRHa09Ju75HEJ8qPQar5AdBNxFujAa/Q+Au+prk+ZXezCJfbN/0cBAC8ox8abYz7VyEqgPAIbwXX5ryMTUFoFtH/slTdXaSaSEJ8LUgKUcSUTzYdM7NPdG6lHnnndV7WrQ659m5tsUFyvAc/jj97YqjzDDgpXozqv4Cx9czF23xhHmyOBqaLU9qwFsSP9hHYpww9gE8Z3AbQveKvknP4jay4CU00pXQb9n2M5A67c4lC0eCQuT6+695DOJY2b/EcXIK8ZDUt+r1lVwnrc+dMXP/bL7ypeXofx2BBh3nQlK47YclGes/voDbBVo5pEtxS8MJcvd7nbBro30p07+VmBbmn1+hylOHRmtdGc4IIjCz20L6PxrMopyFfYrJYfv9IYSJxYLAIZQWp+mXYHZ2jmo51f51jI/tzjXVhBgB88CMBv2lMjepJYd4uuoDjRVpFko3YWRsmqAY9ltOuQHjVWBT0K5H7yI+8sIdj4nCh9BJYSx9KAac1ov7JzgUSCekUR9S4EMLg3uKy1T3FxVVSaB1AQE1KEkvvm36Q2dBa1G2U5v1djxprrMTQhM8H6kCpjNi2gdGdMI0tloJFy4lJceJlUGz7GPcz6Y36mYoKtKLxZ0bfeXPFvWyRRLB+GfQb5Chpv29l+GKRtEt+SY9GnGdhXMg0JTcAhaBYSf15OyIeNY9/3cloZ/ZljlY7j3SzEwcxRGova0HA2MVM/ynzLVkpD1J6S2N3rMwyPam3PaNnn5HOgBW0j//5DmlvmJdj11t3A0GJdrM8uyJwzh2cpfk36aOwDjQ5E621Gz/I4rBhJ6uzWFUpUWpuonpncu9HNAqocboDi8X+FqBFcvuFuBmxIZ3F3+iyESc0SqLAi/vV5VT5sDVXlIiRYxk6ZPpH94INnO1ZHL4nHjgqeEXAZPuY1DlnwSUzkNOQ+v/KG6yI2rZNrIxB1W5eLDQReQ0cX3LU8A0EvKUCESOcaEK5noUhrU2jHSdTDEpjW2nd/GAE="
+        },
+        {
+          "type": "text",
+          "text": "# Part 1: √2 is irrational\n\n**Claim.** There are no integers $a, b$ with $b \\neq 0$ such that $\\left(\\tfrac{a}{b}\\right)^2 = 2$.\n\n**Lemma.** If $a^2$ is even, then $a$ is even.\n\n*Proof.* We prove the contrapositive. If $a$ is odd, write $a = 2m+1$. Then $a^2 = 4m^2 + 4m + 1 = 2(2m^2+2m) + 1$, which is odd. $\\blacksquare$\n\n**Proof of the claim.** Suppose, for contradiction, that $\\sqrt{2} = \\frac{a}{b}$ for integers $a, b$ with $b \\neq 0$. Since $\\sqrt 2 > 0$, we may take $a, b > 0$. Cancel common factors so that the fraction is in lowest terms, meaning $\\gcd(a,b) = 1$.\n\n1. Squaring gives $2 = \\frac{a^2}{b^2}$, so $a^2 = 2b^2$.\n2. Therefore $a^2$ is even, so by the lemma $a$ is even. Write $a = 2k$.\n3. Substituting gives $4k^2 = 2b^2$, so $b^2 = 2k^2$.\n4. Therefore $b^2$ is even, so $b$ is even.\n\nNow both $a$ and $b$ are divisible by 2, which contradicts $\\gcd(a,b)=1$. Hence $\\sqrt{2}$ is irrational. $\\blacksquare$\n\n---\n\n# Part 2: √p is irrational for every prime p\n\nThe only fact about 2 used above was the lemma \"if $2 \\mid a^2$ then $2 \\mid a$.\" For a general prime, this is supplied by Euclid's lemma.\n\n**Euclid's Lemma.** If $p$ is prime and $p \\mid xy$, then $p \\mid x$ or $p \\mid y$.\n\n*Proof.* Suppose $p \\mid xy$ and $p \\nmid x$. The only positive divisors of $p$ are $1$ and $p$, and $p \\nmid x$, so $\\gcd(p, x) = 1$. By Bézout's identity there are integers"
+        }
+      ],
+      "container": null,
+      "stop_reason": "max_tokens",
+      "stop_sequence": null,
+      "stop_details": null,
+      "usage": {
+        "input_tokens": 47,
+        "cache_creation_input_tokens": 0,
+        "cache_read_input_tokens": 0,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 0,
+          "ephemeral_1h_input_tokens": 0
+        },
+        "output_tokens": 1024,
+        "output_tokens_details": {
+          "thinking_tokens": 282
+        },
+        "service_tier": "standard",
+        "inference_geo": "global",
+        "speed": "standard"
+      },
+      "diagnostics": null,
+      "model_selection_details": {
+        "model_router_details": {
+          "mode": "balanced",
+          "session_affinity": {
+            "strategy": "adaptive",
+            "source": "derived_fingerprint",
+            "decision": "initialize"
+          },
+          "routing_trace": [
+            {
+              "latency_ms": 2,
+              "attempts": [
+                {
+                  "model": "claude-opus-5-5",
+                  "result": {
+                    "status": 200
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      }
+    },
+    "time": "2026-11-30T05:29:42.7347037Z"
+  },
+  {
+    "label": "direct opus-5-5-fast",
+    "model_requested": "claude-opus-5-5-fast",
+    "status": 200,
+    "seconds": 1.14,
+    "model": "claude-opus-5-5",
+    "usage": {
+      "input_tokens": 26,
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 0,
+      "cache_creation": {
+        "ephemeral_5m_input_tokens": 0,
+        "ephemeral_1h_input_tokens": 0
+      },
+      "output_tokens": 5,
+      "output_tokens_details": {
+        "thinking_tokens": 0
+      },
+      "service_tier": "standard",
+      "inference_geo": "global",
+      "speed": "fast"
+    },
+    "routing": null,
+    "headers": {
+      "x-ms-region": "East US 2"
+    },
+    "response": {
+      "model": "claude-opus-5-5",
+      "id": "msg_011ChYZZfU5XdGtwojFhx4r1",
+      "type": "message",
+      "role": "assistant",
+      "content": [
+        {
+          "type": "text",
+          "text": "Yes"
+        }
+      ],
+      "container": null,
+      "stop_reason": "end_turn",
+      "stop_sequence": null,
+      "stop_details": null,
+      "usage": {
+        "input_tokens": 26,
+        "cache_creation_input_tokens": 0,
+        "cache_read_input_tokens": 0,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 0,
+          "ephemeral_1h_input_tokens": 0
+        },
+        "output_tokens": 5,
+        "output_tokens_details": {
+          "thinking_tokens": 0
+        },
+        "service_tier": "standard",
+        "inference_geo": "global",
+        "speed": "fast"
+      },
+      "diagnostics": null
+    },
+    "time": "2026-11-30T05:29:43.8999973Z"
+  }
+]

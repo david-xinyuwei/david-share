@@ -1,0 +1,116 @@
+{
+ "start": "2026-11-30T03:40:00Z",
+ "end": "2026-11-30T03:48:00Z",
+ "rows": [
+  {
+   "split": "ModelDeploymentName",
+   "modeldeploymentname": "router-practice",
+   "minute": "2026-11-30T03:42:00Z",
+   "requests": 8.0
+  },
+  {
+   "split": "ModelDeploymentName",
+   "modeldeploymentname": "router-practice",
+   "minute": "2026-11-30T03:43:00Z",
+   "requests": 9.0
+  },
+  {
+   "split": "ModelDeploymentName",
+   "modeldeploymentname": "router-practice",
+   "minute": "2026-11-30T03:46:00Z",
+   "requests": 7.0
+  },
+  {
+   "split": "ModelDeploymentName",
+   "modeldeploymentname": "router-practice",
+   "minute": "2026-11-30T03:47:00Z",
+   "requests": 2.0
+  },
+  {
+   "split": "ModelDeploymentName",
+   "modeldeploymentname": "gpt-5.4-nano",
+   "minute": "2026-11-30T03:46:00Z",
+   "requests": 2.0
+  },
+  {
+   "split": "ModelDeploymentName",
+   "modeldeploymentname": "gpt-5.4-nano",
+   "minute": "2026-11-30T03:47:00Z",
+   "requests": 4.0
+  },
+  {
+   "split": "ModelDeploymentName",
+   "modeldeploymentname": "auto",
+   "minute": "2026-11-30T03:42:00Z",
+   "requests": 2.0
+  },
+  {
+   "split": "ModelName",
+   "modelname": "gpt-5.4-nano",
+   "minute": "2026-11-30T03:42:00Z",
+   "requests": 8.0
+  },
+  {
+   "split": "ModelName",
+   "modelname": "gpt-5.4-nano",
+   "minute": "2026-11-30T03:43:00Z",
+   "requests": 9.0
+  },
+  {
+   "split": "ModelName",
+   "modelname": "gpt-5.4-nano",
+   "minute": "2026-11-30T03:46:00Z",
+   "requests": 9.0
+  },
+  {
+   "split": "ModelName",
+   "modelname": "gpt-5.4-nano",
+   "minute": "2026-11-30T03:47:00Z",
+   "requests": 6.0
+  },
+  {
+   "split": "ModelName",
+   "modelname": "model-router",
+   "minute": "2026-11-30T03:42:00Z",
+   "requests": 1.0
+  },
+  {
+   "split": "ModelName",
+   "modelname": "gpt-6-luna",
+   "minute": "2026-11-30T03:42:00Z",
+   "requests": 1.0
+  }
+ ],
+ "totals": [
+  {
+   "split": "ModelDeploymentName",
+   "name": "router-practice",
+   "requests": 26.0
+  },
+  {
+   "split": "ModelDeploymentName",
+   "name": "gpt-5.4-nano",
+   "requests": 6.0
+  },
+  {
+   "split": "ModelDeploymentName",
+   "name": "auto",
+   "requests": 2.0
+  },
+  {
+   "split": "ModelName",
+   "name": "gpt-5.4-nano",
+   "requests": 32.0
+  },
+  {
+   "split": "ModelName",
+   "name": "model-router",
+   "requests": 1.0
+  },
+  {
+   "split": "ModelName",
+   "name": "gpt-6-luna",
+   "requests": 1.0
+  }
+ ]
+}

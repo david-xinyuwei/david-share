@@ -1,0 +1,30 @@
+{
+ "start": "2026-12-03T07:38:00Z",
+ "end": "2026-12-03T07:45:00Z",
+ "rows": [
+  {
+   "split": "ModelDeploymentName",
+   "modeldeploymentname": "router-practice",
+   "minute": "2026-12-03T07:41:00Z",
+   "requests": 10.0
+  },
+  {
+   "split": "ModelName",
+   "modelname": "gpt-5.4-nano",
+   "minute": "2026-12-03T07:41:00Z",
+   "requests": 10.0
+  }
+ ],
+ "totals": [
+  {
+   "split": "ModelDeploymentName",
+   "name": "router-practice",
+   "requests": 10.0
+  },
+  {
+   "split": "ModelName",
+   "name": "gpt-5.4-nano",
+   "requests": 10.0
+  }
+ ]
+}

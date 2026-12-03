@@ -1,0 +1,40 @@
+[2026-11-30 13:29:13 +08:00] Stage 4f: Messages API through model router Auto
+
+PS> az account show --query "{name:name, user:user.name}" -o table
+
+
+PS> az cognitiveservices account deployment list (Anthropic deployments on <claude-foundry-account>)
+claude-opus-5-5-fast         claude-opus-5-5-fast   v2  GlobalStandard 63
+claude-opus-5-5              claude-opus-5-5        v2  GlobalStandard 157
+claude-opus-5-5-fast-dz      claude-opus-5-5-fast   v2  DataZoneStandard 21
+claude-opus-5-5-dz           claude-opus-5-5        v2  DataZoneStandard 52
+claude-opus-5                claude-opus-5          v2  GlobalStandard 40
+claude-opus-5-dz             claude-opus-5          v2  DataZoneStandard 40
+claude-sonnet-5              claude-sonnet-5        v2  GlobalStandard 80
+claude-sonnet-5-dz           claude-sonnet-5        v2  DataZoneStandard 80
+claude-haiku-4-5             claude-haiku-4-5       v2  GlobalStandard 80
+claude-sonnet-5-5-dz         claude-sonnet-5-5      v2  DataZoneStandard 80
+claude-opus-5-5-anthropic    claude-opus-5-5        v1  GlobalStandard 157
+claude-sonnet-5-5            claude-sonnet-5-5      v2  GlobalStandard 80
+claude-haiku-5-5             claude-haiku-5-5       v2  GlobalStandard 80
+🔑 Entra token for https://ai.azure.com: in a variable (2790 characters, not shown)
+
+PS> POST https://<claude-foundry-account>.services.ai.azure.com/anthropic/v1/messages  model=auto  max_tokens=1024  'Is 17 a prime number? Answer yes or no.…'
+HTTP 200  4.22 s  model: claude-opus-5-5  usage in/out: 26/5
+routing: mode balanced  attempts claude-opus-5-5=200  latency_ms 2
+🤖 Yes
+
+PS> POST https://<claude-foundry-account>.services.ai.azure.com/anthropic/v1/messages  model=auto  max_tokens=1024  'Prove that the square root of 2 is irrational, then generali…'
+HTTP 200  9.56 s  model: claude-opus-5-5  usage in/out: 47/1024
+routing: mode balanced  attempts claude-opus-5-5=200  latency_ms 2
+🤖 # Part 1: √2 is irrational **Claim.** There are no integers $a, b$ with $b \neq 0$ such that $\left(\tfrac{a}{b}\right)^2 = 2$. **Lemma.** If $a^2$ is even, then $a$ is even. *Proof.* We prove the contrapositive. If $a$
+
+PS> POST https://<claude-foundry-account>.services.ai.azure.com/anthropic/v1/messages  model=claude-opus-5-5-fast  max_tokens=1024  'Is 17 a prime number? Answer yes or no.…'
+HTTP 200  1.14 s  model: claude-opus-5-5  usage in/out: 26/5
+🤖 Yes
+  saved raw\s04f_messages.json
+[2026-11-30 13:29:43 +08:00] STAGE4F=DONE
+**********************
+PowerShell 记录结束
+结束时间: 20261130132943
+**********************

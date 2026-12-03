@@ -62,6 +62,7 @@ For the Voice Live building blocks (speech recognition, models and voices), see 
 
 | Project | What it covers |
 |---|---|
+| [Foundry-Model-Router](Foundry-Model-Router/) | Microsoft Foundry model router (Ignite 2026) measured against Microsoft Learn: the Responses API with turns and tools, Auto without a deployment, routed requests moving onto your own deployment, and the Messages API with Claude; one script per step, the raw responses and offline tests |
 | [Azure-AI-Gateway](Azure-AI-Gateway/) | Azure AI Gateway (Ignite 2026) measured with 13 of Microsoft's official labs: alias weights and priority, model selection per prompt (preview), token limits and cost budgets per caller, failover, content safety, MCP federation and tool controls, Microsoft Entra roles per alias, OpenTelemetry and a Foundry project connection; one script per step, the raw responses and offline tests |
 | [Foundry-Cost-Management-and-Cost-Controls](Foundry-Cost-Management-and-Cost-Controls/) | Microsoft Foundry cost management measured in Sweden Central: the Cost page against the bill, the THR979 estimate against the bill, and cost controls (preview) that alert and block at a daily budget; includes the scripts, the records and offline tests |
 | [Foundry-Model-Training-and-Inference](Foundry-Model-Training-and-Inference/) | Qwen3.8-27B LoRA on Microsoft Foundry: train the adapter with Managed Training or Programmed Training and serve it on Managed compute; includes Bicep and Python deployment scripts, a base-versus-adapter comparison and offline tests |

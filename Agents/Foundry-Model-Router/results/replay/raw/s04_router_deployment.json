@@ -1,0 +1,69 @@
+{
+  "etag": "\"1132a385-db84-4968-9b8c-7f9b4c47b094\"",
+  "id": "/subscriptions/<subscription-id>/resourceGroups/<resource-group>/providers/Microsoft.CognitiveServices/accounts/<foundry-account>/deployments/router-practice",
+  "name": "router-practice",
+  "properties": {
+    "capabilities": {
+      "agentsV2": "true",
+      "area": "EUR",
+      "chatCompletion": "true",
+      "responses": "true",
+      "router": "true"
+    },
+    "currentCapacity": 10,
+    "deploymentState": "Running",
+    "model": {
+      "format": "OpenAI",
+      "name": "model-router",
+      "version": "2025-11-18"
+    },
+    "provisioningState": "Succeeded",
+    "raiPolicyName": "Microsoft.DefaultV2",
+    "rateLimits": [
+      {
+        "count": 10,
+        "key": "request",
+        "renewalPeriod": 60
+      },
+      {
+        "count": 10000,
+        "key": "token",
+        "renewalPeriod": 60
+      }
+    ],
+    "routing": {
+      "mode": "balanced",
+      "models": [
+        {
+          "format": "OpenAI",
+          "name": "gpt-5.4-mini",
+          "version": "2026-03-17"
+        },
+        {
+          "format": "OpenAI",
+          "name": "gpt-6-sol",
+          "version": "2026-09-22"
+        },
+        {
+          "format": "OpenAI",
+          "name": "gpt-5.4-nano",
+          "version": "2026-03-17"
+        }
+      ]
+    },
+    "versionUpgradeOption": "OnceNewDefaultVersionAvailable"
+  },
+  "sku": {
+    "capacity": 10,
+    "name": "GlobalStandard"
+  },
+  "systemData": {
+    "createdAt": "2026-12-03T07:21:28.0729506Z",
+    "createdBy": "<user>",
+    "createdByType": "User",
+    "lastModifiedAt": "2026-12-03T07:21:28.0729506Z",
+    "lastModifiedBy": "<user>",
+    "lastModifiedByType": "User"
+  },
+  "type": "Microsoft.CognitiveServices/accounts/deployments"
+}

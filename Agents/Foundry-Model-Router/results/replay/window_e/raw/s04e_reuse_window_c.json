@@ -1,0 +1,128 @@
+{
+  "window": {
+    "start": "2026-12-03T07:40:58Z",
+    "end": "2026-12-03T07:41:46Z"
+  },
+  "calls": [
+    {
+      "kind": "simple",
+      "status": 200,
+      "seconds": 1.81,
+      "model": "gpt-5.4-nano-2026-03-17",
+      "mode": "balanced",
+      "affinity": "initialize",
+      "routing_ms": [
+        25
+      ],
+      "time": "2026-12-03T07:41:01.8522504Z"
+    },
+    {
+      "kind": "simple",
+      "status": 200,
+      "seconds": 1.46,
+      "model": "gpt-5.4-nano-2026-03-17",
+      "mode": "balanced",
+      "affinity": "initialize",
+      "routing_ms": [
+        23
+      ],
+      "time": "2026-12-03T07:41:03.3230571Z"
+    },
+    {
+      "kind": "simple",
+      "status": 200,
+      "seconds": 1.47,
+      "model": "gpt-5.4-nano-2026-03-17",
+      "mode": "balanced",
+      "affinity": "initialize",
+      "routing_ms": [
+        24
+      ],
+      "time": "2026-12-03T07:41:04.7912125Z"
+    },
+    {
+      "kind": "simple",
+      "status": 200,
+      "seconds": 1.69,
+      "model": "gpt-5.4-nano-2026-03-17",
+      "mode": "balanced",
+      "affinity": "initialize",
+      "routing_ms": [
+        25
+      ],
+      "time": "2026-12-03T07:41:06.4837230Z"
+    },
+    {
+      "kind": "simple",
+      "status": 200,
+      "seconds": 1.71,
+      "model": "gpt-5.4-nano-2026-03-17",
+      "mode": "balanced",
+      "affinity": "initialize",
+      "routing_ms": [
+        26
+      ],
+      "time": "2026-12-03T07:41:08.1951392Z"
+    },
+    {
+      "kind": "hard",
+      "status": 200,
+      "seconds": 7.44,
+      "model": "gpt-5.4-nano-2026-03-17",
+      "mode": "balanced",
+      "affinity": "initialize",
+      "routing_ms": [
+        27
+      ],
+      "time": "2026-12-03T07:41:15.6375304Z"
+    },
+    {
+      "kind": "hard",
+      "status": 200,
+      "seconds": 8.52,
+      "model": "gpt-5.4-nano-2026-03-17",
+      "mode": "balanced",
+      "affinity": "initialize",
+      "routing_ms": [
+        25
+      ],
+      "time": "2026-12-03T07:41:24.1566914Z"
+    },
+    {
+      "kind": "hard",
+      "status": 200,
+      "seconds": 7.44,
+      "model": "gpt-5.4-nano-2026-03-17",
+      "mode": "balanced",
+      "affinity": "initialize",
+      "routing_ms": [
+        24
+      ],
+      "time": "2026-12-03T07:41:31.6005590Z"
+    },
+    {
+      "kind": "hard",
+      "status": 200,
+      "seconds": 7.0,
+      "model": "gpt-5.4-nano-2026-03-17",
+      "mode": "balanced",
+      "affinity": "initialize",
+      "routing_ms": [
+        27
+      ],
+      "time": "2026-12-03T07:41:38.6002947Z"
+    },
+    {
+      "kind": "hard",
+      "status": 200,
+      "seconds": 7.55,
+      "model": "gpt-5.4-nano-2026-03-17",
+      "mode": "balanced",
+      "affinity": "initialize",
+      "routing_ms": [
+        29
+      ],
+      "time": "2026-12-03T07:41:46.1480779Z"
+    }
+  ]
+}

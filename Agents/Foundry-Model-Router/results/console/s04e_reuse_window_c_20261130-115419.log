@@ -1,0 +1,19 @@
+[2026-11-30 11:54:19 +08:00] Stage 4e: same 10 prompts through router-practice, window C
+
+PS> foreach prompt in labs/28-auto-model-selection/infra/prompts.json: POST https://<foundry-account>.services.ai.azure.com/openai/v1/chat/completions model=router-practice
+03:54:22  HTTP 200   1.89 s  simple model: gpt-5.4-nano-2026-03-17  mode: balanced  affinity: initialize
+03:54:24  HTTP 200   1.95 s  simple model: gpt-5.4-nano-2026-03-17  mode: balanced  affinity: initialize
+03:54:26  HTTP 200   1.52 s  simple model: gpt-5.4-nano-2026-03-17  mode: balanced  affinity: initialize
+03:54:27  HTTP 200   1.57 s  simple model: gpt-5.4-nano-2026-03-17  mode: balanced  affinity: initialize
+03:54:29  HTTP 200   1.66 s  simple model: gpt-5.4-nano-2026-03-17  mode: balanced  affinity: initialize
+03:54:35  HTTP 200   5.54 s  hard   model: gpt-5.4-nano-2026-03-17  mode: balanced  affinity: initialize
+03:54:42  HTTP 200   7.50 s  hard   model: gpt-5.4-nano-2026-03-17  mode: balanced  affinity: initialize
+03:54:50  HTTP 200   7.67 s  hard   model: gpt-5.4-nano-2026-03-17  mode: balanced  affinity: initialize
+03:54:57  HTTP 200   7.04 s  hard   model: gpt-5.4-nano-2026-03-17  mode: balanced  affinity: initialize
+03:55:04  HTTP 200   7.11 s  hard   model: gpt-5.4-nano-2026-03-17  mode: balanced  affinity: initialize
+  saved raw\s04e_reuse_window_c.json
+[2026-11-30 11:55:04 +08:00] STAGE4E=DONE window 2026-11-30T03:54:19Z .. 2026-11-30T03:55:04Z
+**********************
+PowerShell 记录结束
+结束时间: 20261130115504
+**********************

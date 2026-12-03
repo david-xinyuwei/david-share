@@ -1,0 +1,12 @@
+[2026-11-30 11:39:34 +08:00] Stage 4a: Claude deployments and model router deployment
+
+PS> az rest --method put --url "https://management.azure.com$FOUNDRY_ID/deployments/router-practice?api-version=2025-10-01-preview" --body '@router.json'
+router-practice: Succeeded  (6.6 s)
+  saved raw\s04_router_deployment.json
+
+PS> az cognitiveservices account deployment list -g <resource-group> -n <foundry-account> -o table
+[2026-11-30 11:40:01 +08:00] STAGE4A=DONE
+**********************
+PowerShell 记录结束
+结束时间: 20261130114001
+**********************

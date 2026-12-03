@@ -1,0 +1,27 @@
+[2026-12-03 15:20:09 +08:00] Stage 0: Foundry resource, two deployments, Foundry User role for you
+
+PS> az account show --query "{name:name, id:id}" -o table
+
+
+PS> az group create -n <resource-group> -l swedencentral --tags purpose=model-router-test
+
+
+PS> az cognitiveservices account create -g <resource-group> -n <foundry-account> -l swedencentral --kind AIServices --sku S0 --custom-domain <foundry-account> --yes
+
+✨ Foundry account <foundry-account> is ready (43.1 s)
+
+PS> az cognitiveservices account deployment create -g <resource-group> -n <foundry-account> --deployment-name gpt-5.4-mini --model-name gpt-5.4-mini --model-version 2026-03-17 --model-format OpenAI --sku-name GlobalStandard --sku-capacity 50
+
+  (8.1 s)
+
+PS> az cognitiveservices account deployment create -g <resource-group> -n <foundry-account> --deployment-name gpt-6-sol --model-name gpt-6-sol --model-version 2026-09-22 --model-format OpenAI --sku-name GlobalStandard --sku-capacity 50
+
+  (4.4 s)
+
+PS> az cognitiveservices account show --query "{endpoint:properties.endpoint, localAuthDisabled:properties.disableLocalAuth}" -o table
+
+
+PS> az role assignment create --assignee-object-id <you> --assignee-principal-type User --role "53ca6127-db72-4b80-b1b0-d745d6d5456d" --scope $FOUNDRY_ID
+
+🔐 You have the Foundry User role on <foundry-account>; it can take a few minutes to apply
+[2026-12-03 15:21:22 +08:00] STAGE0=PASS

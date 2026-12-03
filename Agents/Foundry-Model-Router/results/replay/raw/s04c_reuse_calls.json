@@ -1,0 +1,500 @@
+{
+  "window": {
+    "start": "2026-12-03T07:24:52Z",
+    "end": "2026-12-03T07:25:56Z"
+  },
+  "calls": [
+    {
+      "label": "set simple",
+      "status": 200,
+      "seconds": 1.64,
+      "model": "gpt-5.4-nano-2026-03-17",
+      "mode": "balanced",
+      "attempts": [
+        {
+          "model": "gpt-5.4-nano",
+          "result": {
+            "status": 200
+          }
+        }
+      ],
+      "usage": {
+        "completion_tokens": 4,
+        "completion_tokens_details": {
+          "accepted_prediction_tokens": 0,
+          "audio_tokens": 0,
+          "reasoning_tokens": 0,
+          "rejected_prediction_tokens": 0
+        },
+        "latency_checkpoint": {
+          "engine_tbt_ms": 5,
+          "engine_ttft_ms": 28,
+          "engine_ttlt_ms": 55,
+          "pre_inference_ms": 120,
+          "service_tbt_ms": 4,
+          "service_ttft_ms": 345,
+          "service_ttlt_ms": 362,
+          "user_visible_ttft_ms": 225
+        },
+        "prompt_tokens": 18,
+        "prompt_tokens_details": {
+          "audio_tokens": 0,
+          "cached_tokens": 0
+        },
+        "total_tokens": 22
+      },
+      "time": "2026-12-03T15:24:55.5586150+08:00"
+    },
+    {
+      "label": "set simple",
+      "status": 200,
+      "seconds": 1.66,
+      "model": "gpt-5.4-nano-2026-03-17",
+      "mode": "balanced",
+      "attempts": [
+        {
+          "model": "gpt-5.4-nano",
+          "result": {
+            "status": 200
+          }
+        }
+      ],
+      "usage": {
+        "completion_tokens": 19,
+        "completion_tokens_details": {
+          "accepted_prediction_tokens": 0,
+          "audio_tokens": 0,
+          "reasoning_tokens": 0,
+          "rejected_prediction_tokens": 0
+        },
+        "latency_checkpoint": {
+          "engine_tbt_ms": 8,
+          "engine_ttft_ms": 22,
+          "engine_ttlt_ms": 182,
+          "pre_inference_ms": 135,
+          "service_tbt_ms": 8,
+          "service_ttft_ms": 247,
+          "service_ttlt_ms": 401,
+          "user_visible_ttft_ms": 112
+        },
+        "prompt_tokens": 16,
+        "prompt_tokens_details": {
+          "audio_tokens": 0,
+          "cached_tokens": 0
+        },
+        "total_tokens": 35
+      },
+      "time": "2026-12-03T15:24:57.2290197+08:00"
+    },
+    {
+      "label": "set simple",
+      "status": 200,
+      "seconds": 1.41,
+      "model": "gpt-5.4-nano-2026-03-17",
+      "mode": "balanced",
+      "attempts": [
+        {
+          "model": "gpt-5.4-nano",
+          "result": {
+            "status": 200
+          }
+        }
+      ],
+      "usage": {
+        "completion_tokens": 12,
+        "completion_tokens_details": {
+          "accepted_prediction_tokens": 0,
+          "audio_tokens": 0,
+          "reasoning_tokens": 0,
+          "rejected_prediction_tokens": 0
+        },
+        "latency_checkpoint": {
+          "engine_tbt_ms": 6,
+          "engine_ttft_ms": 34,
+          "engine_ttlt_ms": 109,
+          "pre_inference_ms": 65,
+          "service_tbt_ms": 6,
+          "service_ttft_ms": 184,
+          "service_ttlt_ms": 251,
+          "user_visible_ttft_ms": 119
+        },
+        "prompt_tokens": 14,
+        "prompt_tokens_details": {
+          "audio_tokens": 0,
+          "cached_tokens": 0
+        },
+        "total_tokens": 26
+      },
+      "time": "2026-12-03T15:24:58.6408643+08:00"
+    },
+    {
+      "label": "set simple",
+      "status": 200,
+      "seconds": 1.54,
+      "model": "gpt-5.4-nano-2026-03-17",
+      "mode": "balanced",
+      "attempts": [
+        {
+          "model": "gpt-5.4-nano",
+          "result": {
+            "status": 200
+          }
+        }
+      ],
+      "usage": {
+        "completion_tokens": 13,
+        "completion_tokens_details": {
+          "accepted_prediction_tokens": 0,
+          "audio_tokens": 0,
+          "reasoning_tokens": 0,
+          "rejected_prediction_tokens": 0
+        },
+        "latency_checkpoint": {
+          "engine_tbt_ms": 6,
+          "engine_ttft_ms": 21,
+          "engine_ttlt_ms": 101,
+          "pre_inference_ms": 82,
+          "service_tbt_ms": 6,
+          "service_ttft_ms": 208,
+          "service_ttlt_ms": 284,
+          "user_visible_ttft_ms": 126
+        },
+        "prompt_tokens": 12,
+        "prompt_tokens_details": {
+          "audio_tokens": 0,
+          "cached_tokens": 0
+        },
+        "total_tokens": 25
+      },
+      "time": "2026-12-03T15:25:00.1856398+08:00"
+    },
+    {
+      "label": "set simple",
+      "status": 200,
+      "seconds": 1.78,
+      "model": "gpt-5.4-nano-2026-03-17",
+      "mode": "balanced",
+      "attempts": [
+        {
+          "model": "gpt-5.4-nano",
+          "result": {
+            "status": 200
+          }
+        }
+      ],
+      "usage": {
+        "completion_tokens": 15,
+        "completion_tokens_details": {
+          "accepted_prediction_tokens": 0,
+          "audio_tokens": 0,
+          "reasoning_tokens": 0,
+          "rejected_prediction_tokens": 0
+        },
+        "latency_checkpoint": {
+          "engine_tbt_ms": 8,
+          "engine_ttft_ms": 23,
+          "engine_ttlt_ms": 145,
+          "pre_inference_ms": 114,
+          "service_tbt_ms": 8,
+          "service_ttft_ms": 216,
+          "service_ttlt_ms": 332,
+          "user_visible_ttft_ms": 102
+        },
+        "prompt_tokens": 14,
+        "prompt_tokens_details": {
+          "audio_tokens": 0,
+          "cached_tokens": 0
+        },
+        "total_tokens": 29
+      },
+      "time": "2026-12-03T15:25:01.9694086+08:00"
+    },
+    {
+      "label": "set hard",
+      "status": 200,
+      "seconds": 7.6,
+      "model": "gpt-5.4-nano-2026-03-17",
+      "mode": "balanced",
+      "attempts": [
+        {
+          "model": "gpt-5.4-nano",
+          "result": {
+            "status": 200
+          }
+        }
+      ],
+      "usage": {
+        "completion_tokens": 846,
+        "completion_tokens_details": {
+          "accepted_prediction_tokens": 0,
+          "audio_tokens": 0,
+          "reasoning_tokens": 222,
+          "rejected_prediction_tokens": 0
+        },
+        "latency_checkpoint": {
+          "engine_tbt_ms": 7,
+          "engine_ttft_ms": 25,
+          "engine_ttlt_ms": 6240,
+          "pre_inference_ms": 91,
+          "service_tbt_ms": 7,
+          "service_ttft_ms": 204,
+          "service_ttlt_ms": 6417,
+          "user_visible_ttft_ms": 112
+        },
+        "prompt_tokens": 36,
+        "prompt_tokens_details": {
+          "audio_tokens": 0,
+          "cached_tokens": 0
+        },
+        "total_tokens": 882
+      },
+      "time": "2026-12-03T15:25:09.5695657+08:00"
+    },
+    {
+      "label": "set hard",
+      "status": 200,
+      "seconds": 8.58,
+      "model": "gpt-5.4-nano-2026-03-17",
+      "mode": "balanced",
+      "attempts": [
+        {
+          "model": "gpt-5.4-nano",
+          "result": {
+            "status": 200
+          }
+        }
+      ],
+      "usage": {
+        "completion_tokens": 1000,
+        "completion_tokens_details": {
+          "accepted_prediction_tokens": 0,
+          "audio_tokens": 0,
+          "reasoning_tokens": 1000,
+          "rejected_prediction_tokens": 0
+        },
+        "latency_checkpoint": {
+          "engine_tbt_ms": 7,
+          "engine_ttft_ms": 26,
+          "engine_ttlt_ms": 7070,
+          "pre_inference_ms": 148,
+          "service_tbt_ms": 7,
+          "service_ttft_ms": 371,
+          "service_ttlt_ms": 7410,
+          "user_visible_ttft_ms": 223
+        },
+        "prompt_tokens": 86,
+        "prompt_tokens_details": {
+          "audio_tokens": 0,
+          "cached_tokens": 0
+        },
+        "total_tokens": 1086
+      },
+      "time": "2026-12-03T15:25:18.1474532+08:00"
+    },
+    {
+      "label": "set hard",
+      "status": 200,
+      "seconds": 8.03,
+      "model": "gpt-5.4-nano-2026-03-17",
+      "mode": "balanced",
+      "attempts": [
+        {
+          "model": "gpt-5.4-nano",
+          "result": {
+            "status": 200
+          }
+        }
+      ],
+      "usage": {
+        "completion_tokens": 1000,
+        "completion_tokens_details": {
+          "accepted_prediction_tokens": 0,
+          "audio_tokens": 0,
+          "reasoning_tokens": 1000,
+          "rejected_prediction_tokens": 0
+        },
+        "latency_checkpoint": {
+          "engine_tbt_ms": 7,
+          "engine_ttft_ms": 24,
+          "engine_ttlt_ms": 6805,
+          "pre_inference_ms": 98,
+          "service_tbt_ms": 7,
+          "service_ttft_ms": 210,
+          "service_ttlt_ms": 6986,
+          "user_visible_ttft_ms": 113
+        },
+        "prompt_tokens": 86,
+        "prompt_tokens_details": {
+          "audio_tokens": 0,
+          "cached_tokens": 0
+        },
+        "total_tokens": 1086
+      },
+      "time": "2026-12-03T15:25:26.1769143+08:00"
+    },
+    {
+      "label": "set hard",
+      "status": 200,
+      "seconds": 7.86,
+      "model": "gpt-5.4-nano-2026-03-17",
+      "mode": "balanced",
+      "attempts": [
+        {
+          "model": "gpt-5.4-nano",
+          "result": {
+            "status": 200
+          }
+        }
+      ],
+      "usage": {
+        "completion_tokens": 1000,
+        "completion_tokens_details": {
+          "accepted_prediction_tokens": 0,
+          "audio_tokens": 0,
+          "reasoning_tokens": 1000,
+          "rejected_prediction_tokens": 0
+        },
+        "latency_checkpoint": {
+          "engine_tbt_ms": 6,
+          "engine_ttft_ms": 20,
+          "engine_ttlt_ms": 6434,
+          "pre_inference_ms": 223,
+          "service_tbt_ms": 6,
+          "service_ttft_ms": 368,
+          "service_ttlt_ms": 6776,
+          "user_visible_ttft_ms": 145
+        },
+        "prompt_tokens": 54,
+        "prompt_tokens_details": {
+          "audio_tokens": 0,
+          "cached_tokens": 0
+        },
+        "total_tokens": 1054
+      },
+      "time": "2026-12-03T15:25:34.0352068+08:00"
+    },
+    {
+      "label": "set hard",
+      "status": 200,
+      "seconds": 7.48,
+      "model": "gpt-5.4-nano-2026-03-17",
+      "mode": "balanced",
+      "attempts": [
+        {
+          "model": "gpt-5.4-nano",
+          "result": {
+            "status": 200
+          }
+        }
+      ],
+      "usage": {
+        "completion_tokens": 1000,
+        "completion_tokens_details": {
+          "accepted_prediction_tokens": 0,
+          "audio_tokens": 0,
+          "reasoning_tokens": 1000,
+          "rejected_prediction_tokens": 0
+        },
+        "latency_checkpoint": {
+          "engine_tbt_ms": 6,
+          "engine_ttft_ms": 22,
+          "engine_ttlt_ms": 6187,
+          "pre_inference_ms": 109,
+          "service_tbt_ms": 6,
+          "service_ttft_ms": 229,
+          "service_ttlt_ms": 6389,
+          "user_visible_ttft_ms": 120
+        },
+        "prompt_tokens": 40,
+        "prompt_tokens_details": {
+          "audio_tokens": 0,
+          "cached_tokens": 0
+        },
+        "total_tokens": 1040
+      },
+      "time": "2026-12-03T15:25:41.5146778+08:00"
+    },
+    {
+      "label": "quality hard",
+      "status": 200,
+      "seconds": 7.26,
+      "model": "gpt-5.4-nano-2026-03-17",
+      "mode": "quality",
+      "attempts": [
+        {
+          "model": "gpt-5.4-nano",
+          "result": {
+            "status": 200
+          }
+        }
+      ],
+      "usage": {
+        "completion_tokens": 996,
+        "completion_tokens_details": {
+          "accepted_prediction_tokens": 0,
+          "audio_tokens": 0,
+          "reasoning_tokens": 165,
+          "rejected_prediction_tokens": 0
+        },
+        "latency_checkpoint": {
+          "engine_tbt_ms": 6,
+          "engine_ttft_ms": 23,
+          "engine_ttlt_ms": 5888,
+          "pre_inference_ms": 87,
+          "service_tbt_ms": 6,
+          "service_ttft_ms": 197,
+          "service_ttlt_ms": 6056,
+          "user_visible_ttft_ms": 110
+        },
+        "prompt_tokens": 36,
+        "prompt_tokens_details": {
+          "audio_tokens": 0,
+          "cached_tokens": 0
+        },
+        "total_tokens": 1032
+      },
+      "time": "2026-12-03T15:25:48.7894266+08:00"
+    },
+    {
+      "label": "quality hard",
+      "status": 200,
+      "seconds": 7.46,
+      "model": "gpt-5.4-nano-2026-03-17",
+      "mode": "quality",
+      "attempts": [
+        {
+          "model": "gpt-5.4-nano",
+          "result": {
+            "status": 200
+          }
+        }
+      ],
+      "usage": {
+        "completion_tokens": 1000,
+        "completion_tokens_details": {
+          "accepted_prediction_tokens": 0,
+          "audio_tokens": 0,
+          "reasoning_tokens": 1000,
+          "rejected_prediction_tokens": 0
+        },
+        "latency_checkpoint": {
+          "engine_tbt_ms": 6,
+          "engine_ttft_ms": 22,
+          "engine_ttlt_ms": 5926,
+          "pre_inference_ms": 117,
+          "service_tbt_ms": 6,
+          "service_ttft_ms": 284,
+          "service_ttlt_ms": 6161,
+          "user_visible_ttft_ms": 167
+        },
+        "prompt_tokens": 86,
+        "prompt_tokens_details": {
+          "audio_tokens": 0,
+          "cached_tokens": 0
+        },
+        "total_tokens": 1086
+      },
+      "time": "2026-12-03T15:25:56.2552338+08:00"
+    }
+  ]
+}

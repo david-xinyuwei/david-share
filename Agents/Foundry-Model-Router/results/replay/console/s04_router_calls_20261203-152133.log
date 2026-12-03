@@ -1,0 +1,52 @@
+[2026-12-03 15:21:33 +08:00] Stage 4b: model router calls
+🔑 Entra token for https://ai.azure.com: in a variable (2262 characters, not shown)
+🌐 Resource endpoint: https://<foundry-account>.services.ai.azure.com
+
+PS> POST https://<foundry-account>.services.ai.azure.com/openai/v1/responses  model=router-practice  input='Is 17 a prime number? Answer yes or no.'  (Foundry-Features: ModelRouterControls=V1Preview)
+HTTP 200  2.09 s  model: gpt-5.4-nano
+mode: balanced  attempts: gpt-5.4-nano=200  latency_ms: 28
+
+PS> POST https://<foundry-account>.services.ai.azure.com/openai/v1/responses  model=router-practice  input='Prove that the square root of 2 is irrational, then generalize the proof to show that the square root of any prime number is irrational.'  (Foundry-Features: ModelRouterControls=V1Preview)
+HTTP 200  6.64 s  model: gpt-5.4-nano
+mode: balanced  attempts: gpt-5.4-nano=200  latency_ms: 28
+
+PS> POST https://<foundry-account>.services.ai.azure.com/openai/v1/responses  model=router-practice  input='Suggest a name for a hiking app.'
+HTTP 200  1.73 s  model: gpt-5.4-nano
+
+PS> POST https://<foundry-account>.services.ai.azure.com/openai/v1/responses  model=router-practice  previous_response_id=<turn 1 id>  input='Now write a one-line tagline for it.'
+HTTP 200  2.03 s  model: gpt-5.4-nano
+🤖 **Find your next adventure, one trail at a time.**
+
+PS> POST https://<foundry-account>.services.ai.azure.com/openai/v1/responses  model=router-practice  tools=[get_weather]  input='What is the weather in Stockholm right now?'
+HTTP 200  2.78 s  model: gpt-5.4-nano
+function_call: get_weather({"city":"Stockholm"})
+
+PS> POST https://<foundry-account>.services.ai.azure.com/openai/v1/chat/completions  model=router-practice  'What is 12 times 12?'
+HTTP 200  1.58 s  model: gpt-5.4-nano-2026-03-17
+
+PS> POST https://<foundry-account>.services.ai.azure.com/openai/v1/responses  model=auto  input='Is 17 a prime number? Answer yes or no.'
+HTTP 200  3.00 s  model: gpt-5.4-nano
+mode: balanced  attempts: gpt-5.4-nano=200
+
+PS> POST https://<foundry-account>.services.ai.azure.com/openai/v1/responses  model=auto  input='Prove that the square root of 2 is irrational, then generalize the proof to show that the square root of any prime number is irrational.'
+HTTP 200  6.92 s  model: gpt-6-luna
+mode: balanced  attempts: gpt-6-luna=200
+
+PS> foreach prompt in labs/28-auto-model-selection/infra/prompts.json: POST /openai/v1/chat/completions model=router-practice max_completion_tokens=1000
+HTTP 200  1.48 s  model: gpt-5.4-nano-2026-03-17
+HTTP 200  1.39 s  model: gpt-5.4-nano-2026-03-17
+HTTP 200  1.49 s  model: gpt-5.4-nano-2026-03-17
+HTTP 200  1.63 s  model: gpt-5.4-nano-2026-03-17
+HTTP 200  1.52 s  model: gpt-5.4-nano-2026-03-17
+HTTP 200  6.03 s  model: gpt-5.4-nano-2026-03-17
+HTTP 200  7.33 s  model: gpt-5.4-nano-2026-03-17
+HTTP 200  7.52 s  model: gpt-5.4-nano-2026-03-17
+HTTP 200  7.41 s  model: gpt-5.4-nano-2026-03-17
+HTTP 200  7.09 s  model: gpt-5.4-nano-2026-03-17
+  saved raw\s04_router_calls.json
+
+Models that answered:
+ 11  gpt-5.4-nano-2026-03-17
+  6  gpt-5.4-nano
+  1  gpt-6-luna
+[2026-12-03 15:22:44 +08:00] STAGE4B=DONE window 2026-12-03T07:21:33Z .. 2026-12-03T07:22:44Z

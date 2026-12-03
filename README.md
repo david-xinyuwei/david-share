@@ -25,6 +25,7 @@ Each folder is a self-contained project with its own README. Many recent project
 
 | Last updated | Project | Area |
 |---|---|---|
+| 2026-12-03 | [Microsoft Foundry Model Router (Ignite 2026): Responses API, Auto, Your Own Deployments and the Messages API, Measured](./Agents/Foundry-Model-Router/) | AI Agents |
 | 2026-12-03 | [Azure AI Gateway (Ignite 2026): Routing, Limits, Failover, MCP Tools and Identity, Measured](./Agents/Azure-AI-Gateway/) | AI Agents |
 | 2026-12-02 | [A LangGraph Agent with the Microsoft Copilot Harness in Its Process: in Azure with an Azure Container Apps Sandbox, or on One PC with a Local Model](./Agents/Copilot-Harness-LangGraph-ACA-Sandbox/) | AI Agents |
 | 2026-11-30 | [Foundry Copilot Harness Calls a LangGraph Agent over A2A: Deploy, Connect, Check](./Agents/Foundry-Copilot-Harness-LangGraph-A2A/) | AI Agents |

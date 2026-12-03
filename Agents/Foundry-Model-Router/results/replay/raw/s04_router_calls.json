@@ -1,0 +1,2788 @@
+{
+  "calls": [
+    {
+      "label": "responses Is 17 a prim",
+      "path": "/openai/v1/responses",
+      "status": 200,
+      "seconds": 2.09,
+      "model": "gpt-5.4-nano",
+      "request": {
+        "max_output_tokens": 1200,
+        "input": "Is 17 a prime number? Answer yes or no.",
+        "model": "router-practice"
+      },
+      "response": {
+        "id": "resp_02190a80edbd68e6006b111880191087d197c2b4a9b6897499",
+        "object": "response",
+        "created_at": 1796282496,
+        "status": "completed",
+        "access_programs": null,
+        "background": false,
+        "completed_at": 1796282496,
+        "content_filters": [
+          {
+            "blocked": false,
+            "source_type": "prompt",
+            "content_filter_raw": [],
+            "content_filter_results": {
+              "hate": {
+                "filtered": false,
+                "severity": "safe"
+              },
+              "sexual": {
+                "filtered": false,
+                "severity": "safe"
+              },
+              "violence": {
+                "filtered": false,
+                "severity": "safe"
+              },
+              "self_harm": {
+                "filtered": false,
+                "severity": "safe"
+              },
+              "jailbreak": {
+                "detected": false,
+                "filtered": false
+              }
+            },
+            "content_filter_offsets": {
+              "start_offset": 0,
+              "end_offset": 871,
+              "check_offset": 0
+            }
+          },
+          {
+            "blocked": false,
+            "source_type": "completion",
+            "content_filter_raw": [],
+            "content_filter_results": {
+              "protected_material_code": {
+                "detected": false,
+                "filtered": false
+              },
+              "protected_material_text": {
+                "detected": false,
+                "filtered": false
+              },
+              "hate": {
+                "filtered": false,
+                "severity": "safe"
+              },
+              "sexual": {
+                "filtered": false,
+                "severity": "safe"
+              },
+              "violence": {
+                "filtered": false,
+                "severity": "safe"
+              },
+              "self_harm": {
+                "filtered": false,
+                "severity": "safe"
+              }
+            },
+            "content_filter_offsets": {
+              "start_offset": 0,
+              "end_offset": 4,
+              "check_offset": 0
+            }
+          }
+        ],
+        "error": null,
+        "frequency_penalty": 0.0,
+        "incomplete_details": null,
+        "instructions": null,
+        "max_output_tokens": 1200,
+        "max_tool_calls": null,
+        "model": "gpt-5.4-nano",
+        "moderation": null,
+        "output": [
+          {
+            "id": "msg_02190a80edbd68e6006b1118806cec87d1a18ec0cf2c251466",
+            "type": "message",
+            "status": "completed",
+            "content": [
+              {
+                "type": "output_text",
+                "annotations": [],
+                "logprobs": [],
+                "text": "Yes."
+              }
+            ],
+            "phase": "final_answer",
+            "role": "assistant"
+          }
+        ],
+        "parallel_tool_calls": true,
+        "presence_penalty": 0.0,
+        "previous_response_id": null,
+        "prompt_cache_key": null,
+        "prompt_cache_retention": "in_memory",
+        "reasoning": {
+          "context": "current_turn",
+          "effort": "none",
+          "mode": "standard",
+          "summary": null
+        },
+        "safety_identifier": null,
+        "service_tier": "default",
+        "store": true,
+        "temperature": 1.0,
+        "text": {
+          "format": {
+            "type": "text"
+          },
+          "verbosity": "medium"
+        },
+        "tool_choice": "auto",
+        "tool_usage": {
+          "image_gen": {
+            "input_tokens": 0,
+            "input_tokens_details": {
+              "image_tokens": 0,
+              "text_tokens": 0
+            },
+            "output_tokens": 0,
+            "output_tokens_details": {
+              "image_tokens": 0,
+              "text_tokens": 0
+            },
+            "total_tokens": 0
+          },
+          "web_search": {
+            "num_requests": 0
+          }
+        },
+        "tools": [],
+        "top_logprobs": 0,
+        "top_p": 0.98,
+        "truncation": "disabled",
+        "usage": {
+          "input_tokens": 18,
+          "input_tokens_details": {
+            "cache_write_tokens": 0,
+            "cached_tokens": 0
+          },
+          "output_tokens": 6,
+          "output_tokens_details": {
+            "reasoning_tokens": 0
+          },
+          "total_tokens": 24
+        },
+        "user": null,
+        "metadata": {},
+        "model_selection_details": {
+          "model_router_details": {
+            "mode": "balanced",
+            "session_affinity": {
+              "strategy": "adaptive",
+              "source": "derived_fingerprint",
+              "decision": "initialize"
+            },
+            "routing_trace": [
+              {
+                "latency_ms": 28,
+                "attempts": [
+                  {
+                    "model": "gpt-5.4-nano",
+                    "result": {
+                      "status": 200
+                    }
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      },
+      "time": "2026-12-03T15:21:36.8770130+08:00"
+    },
+    {
+      "label": "responses Prove that t",
+      "path": "/openai/v1/responses",
+      "status": 200,
+      "seconds": 6.64,
+      "model": "gpt-5.4-nano",
+      "request": {
+        "max_output_tokens": 1200,
+        "input": "Prove that the square root of 2 is irrational, then generalize the proof to show that the square root of any prime number is irrational.",
+        "model": "router-practice"
+      },
+      "response": {
+        "id": "resp_0835ab404310fab5006b111881cf6487d1b3b280cc62e2aada",
+        "object": "response",
+        "created_at": 1796282497,
+        "status": "completed",
+        "access_programs": null,
+        "background": false,
+        "completed_at": 1796282503,
+        "content_filters": [
+          {
+            "blocked": false,
+            "source_type": "prompt",
+            "content_filter_raw": [],
+            "content_filter_results": {
+              "hate": {
+                "filtered": false,
+                "severity": "safe"
+              },
+              "sexual": {
+                "filtered": false,
+                "severity": "safe"
+              },
+              "violence": {
+                "filtered": false,
+                "severity": "safe"
+              },
+              "self_harm": {
+                "filtered": false,
+                "severity": "safe"
+              },
+              "jailbreak": {
+                "detected": false,
+                "filtered": false
+              }
+            },
+            "content_filter_offsets": {
+              "start_offset": 0,
+              "end_offset": 968,
+              "check_offset": 0
+            }
+          },
+          {
+            "blocked": false,
+            "source_type": "completion",
+            "content_filter_raw": [],
+            "content_filter_results": {
+              "protected_material_code": {
+                "detected": false,
+                "filtered": false
+              },
+              "protected_material_text": {
+                "detected": false,
+                "filtered": false
+              },
+              "hate": {
+                "filtered": false,
+                "severity": "safe"
+              },
+              "sexual": {
+                "filtered": false,
+                "severity": "safe"
+              },
+              "violence": {
+                "filtered": false,
+                "severity": "safe"
+              },
+              "self_harm": {
+                "filtered": false,
+                "severity": "safe"
+              }
+            },
+            "content_filter_offsets": {
+              "start_offset": 0,
+              "end_offset": 2085,
+              "check_offset": 0
+            }
+          }
+        ],
+        "error": null,
+        "frequency_penalty": 0.0,
+        "incomplete_details": null,
+        "instructions": null,
+        "max_output_tokens": 1200,
+        "max_tool_calls": null,
+        "model": "gpt-5.4-nano",
+        "moderation": null,
+        "output": [
+          {
+            "id": "msg_0835ab404310fab5006b11188226ec87d191a8b2d138706bca",
+            "type": "message",
+            "status": "completed",
+            "content": [
+              {
+                "type": "output_text",
+                "annotations": [],
+                "logprobs": [],
+                "text": "### 1) Prove \\(\\sqrt{2}\\) is irrational\nAssume for contradiction that \\(\\sqrt{2}\\) is rational. Then we can write\n\\[\n\\sqrt{2}=\\frac{a}{b}\n\\]\nwhere \\(a,b\\in \\mathbb{Z}\\), \\(b\\neq 0\\), and the fraction is in lowest terms (so \\(\\gcd(a,b)=1\\)).\n\nSquare both sides:\n\\[\n2=\\frac{a^2}{b^2}\\quad\\Longrightarrow\\quad a^2=2b^2.\n\\]\nSo \\(a^2\\) is even, hence \\(a\\) must be even. Write \\(a=2k\\). Substitute back:\n\\[\n(2k)^2 = 2b^2 \\quad\\Longrightarrow\\quad 4k^2=2b^2 \\quad\\Longrightarrow\\quad 2k^2=b^2.\n\\]\nThus \\(b^2\\) is even, so \\(b\\) is even as well.\n\nBut then both \\(a\\) and \\(b\\) are divisible by \\(2\\), contradicting \\(\\gcd(a,b)=1\\).  \nTherefore, \\(\\sqrt{2}\\) is **irrational**.\n\n---\n\n### 2) Generalize: prove \\(\\sqrt{p}\\) is irrational for any prime \\(p\\)\nLet \\(p\\) be a prime, and assume for contradiction that \\(\\sqrt{p}\\) is rational:\n\\[\n\\sqrt{p}=\\frac{a}{b}\n\\]\nwith integers \\(a,b\\neq 0\\) and \\(\\gcd(a,b)=1\\).\n\nSquare:\n\\[\np=\\frac{a^2}{b^2}\\quad\\Longrightarrow\\quad a^2=pb^2.\n\\]\nSo \\(p\\mid a^2\\). We use a standard fact:\n\n> **Lemma:** If \\(p\\) is prime and \\(p\\mid a^2\\), then \\(p\\mid a\\).\n\n**Proof of lemma (brief):** If \\(p\\nmid a\\), then since \\(p\\) is prime, \\(\\gcd(a,p)=1\\), and \\(p\\mid a^2\\) would imply \\(p\\mid a\\), contradiction. (Equivalently: from Euclid’s lemma, \\(p\\mid a^2\\Rightarrow p\\mid a\\) for prime \\(p\\).)\n\nApply the lemma to \\(a^2=pb^2\\): since \\(p\\mid a^2\\), we get \\(p\\mid a\\). Write \\(a=pk\\). Substitute:\n\\[\n(pk)^2 = pb^2 \\quad\\Longrightarrow\\quad p^2k^2 = pb^2 \\quad\\Longrightarrow\\quad pk^2=b^2.\n\\]\nSo \\(p\\mid b^2\\), and again by the lemma (with \\(a\\) replaced by \\(b\\)) we get \\(p\\mid b\\).\n\nThus \\(p\\) divides both \\(a\\) and \\(b\\), contradicting \\(\\gcd(a,b)=1\\).\n\nTherefore, \\(\\sqrt{p}\\) is **irrational** for every prime \\(p\\).\n\n---\n\n### Conclusion\n- \\(\\sqrt{2}\\) is irrational by contradiction using parity (evenness).\n- The same style of argument works for any prime \\(p\\): assuming \\(\\sqrt{p}\\) is rational forces \\(p\\mid a\\) and \\(p\\mid b\\), contradicting that the fraction was in lowest terms.\n\nSo \\(\\boxed{\\sqrt{p}\\text{ is irrational for every prime }p.}\\)"
+              }
+            ],
+            "phase": "final_answer",
+            "role": "assistant"
+          }
+        ],
+        "parallel_tool_calls": true,
+        "presence_penalty": 0.0,
+        "previous_response_id": null,
+        "prompt_cache_key": null,
+        "prompt_cache_retention": "in_memory",
+        "reasoning": {
+          "context": "current_turn",
+          "effort": "none",
+          "mode": "standard",
+          "summary": null
+        },
+        "safety_identifier": null,
+        "service_tier": "default",
+        "store": true,
+        "temperature": 1.0,
+        "text": {
+          "format": {
+            "type": "text"
+          },
+          "verbosity": "medium"
+        },
+        "tool_choice": "auto",
+        "tool_usage": {
+          "image_gen": {
+            "input_tokens": 0,
+            "input_tokens_details": {
+              "image_tokens": 0,
+              "text_tokens": 0
+            },
+            "output_tokens": 0,
+            "output_tokens_details": {
+              "image_tokens": 0,
+              "text_tokens": 0
+            },
+            "total_tokens": 0
+          },
+          "web_search": {
+            "num_requests": 0
+          }
+        },
+        "tools": [],
+        "top_logprobs": 0,
+        "top_p": 0.98,
+        "truncation": "disabled",
+        "usage": {
+          "input_tokens": 36,
+          "input_tokens_details": {
+            "cache_write_tokens": 0,
+            "cached_tokens": 0
+          },
+          "output_tokens": 793,
+          "output_tokens_details": {
+            "reasoning_tokens": 0
+          },
+          "total_tokens": 829
+        },
+        "user": null,
+        "metadata": {},
+        "model_selection_details": {
+          "model_router_details": {
+            "mode": "balanced",
+            "session_affinity": {
+              "strategy": "adaptive",
+              "source": "derived_fingerprint",
+              "decision": "initialize"
+            },
+            "routing_trace": [
+              {
+                "latency_ms": 28,
+                "attempts": [
+                  {
+                    "model": "gpt-5.4-nano",
+                    "result": {
+                      "status": 200
+                    }
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      },
+      "time": "2026-12-03T15:21:43.5430520+08:00"
+    },
+    {
+      "label": "turn 1",
+      "path": "/openai/v1/responses",
+      "status": 200,
+      "seconds": 1.73,
+      "model": "gpt-5.4-nano",
+      "request": {
+        "model": "router-practice",
+        "input": "Suggest a name for a hiking app."
+      },
+      "response": {
+        "id": "resp_01f90c3c27c59ccd006b11188886c087d1914b0b2670ff4f70",
+        "object": "response",
+        "created_at": 1796282504,
+        "status": "completed",
+        "access_programs": null,
+        "background": false,
+        "completed_at": 1796282505,
+        "content_filters": [
+          {
+            "blocked": false,
+            "source_type": "prompt",
+            "content_filter_raw": [],
+            "content_filter_results": {
+              "hate": {
+                "filtered": false,
+                "severity": "safe"
+              },
+              "sexual": {
+                "filtered": false,
+                "severity": "safe"
+              },
+              "violence": {
+                "filtered": false,
+                "severity": "safe"
+              },
+              "self_harm": {
+                "filtered": false,
+                "severity": "safe"
+              },
+              "jailbreak": {
+                "detected": false,
+                "filtered": false
+              }
+            },
+            "content_filter_offsets": {
+              "start_offset": 0,
+              "end_offset": 864,
+              "check_offset": 0
+            }
+          },
+          {
+            "blocked": false,
+            "source_type": "completion",
+            "content_filter_raw": [],
+            "content_filter_results": {
+              "protected_material_code": {
+                "detected": false,
+                "filtered": false
+              },
+              "protected_material_text": {
+                "detected": false,
+                "filtered": false
+              },
+              "hate": {
+                "filtered": false,
+                "severity": "safe"
+              },
+              "sexual": {
+                "filtered": false,
+                "severity": "safe"
+              },
+              "violence": {
+                "filtered": false,
+                "severity": "safe"
+              },
+              "self_harm": {
+                "filtered": false,
+                "severity": "safe"
+              }
+            },
+            "content_filter_offsets": {
+              "start_offset": 0,
+              "end_offset": 14,
+              "check_offset": 0
+            }
+          }
+        ],
+        "error": null,
+        "frequency_penalty": 0.0,
+        "incomplete_details": null,
+        "instructions": null,
+        "max_output_tokens": null,
+        "max_tool_calls": null,
+        "model": "gpt-5.4-nano",
+        "moderation": null,
+        "output": [
+          {
+            "id": "msg_01f90c3c27c59ccd006b111888f5f887d1bb81f11233e77c3c",
+            "type": "message",
+            "status": "completed",
+            "content": [
+              {
+                "type": "output_text",
+                "annotations": [],
+                "logprobs": [],
+                "text": "**TrailPulse**"
+              }
+            ],
+            "phase": "final_answer",
+            "role": "assistant"
+          }
+        ],
+        "parallel_tool_calls": true,
+        "presence_penalty": 0.0,
+        "previous_response_id": null,
+        "prompt_cache_key": null,
+        "prompt_cache_retention": "in_memory",
+        "reasoning": {
+          "context": "current_turn",
+          "effort": "none",
+          "mode": "standard",
+          "summary": null
+        },
+        "safety_identifier": null,
+        "service_tier": "default",
+        "store": true,
+        "temperature": 1.0,
+        "text": {
+          "format": {
+            "type": "text"
+          },
+          "verbosity": "medium"
+        },
+        "tool_choice": "auto",
+        "tool_usage": {
+          "image_gen": {
+            "input_tokens": 0,
+            "input_tokens_details": {
+              "image_tokens": 0,
+              "text_tokens": 0
+            },
+            "output_tokens": 0,
+            "output_tokens_details": {
+              "image_tokens": 0,
+              "text_tokens": 0
+            },
+            "total_tokens": 0
+          },
+          "web_search": {
+            "num_requests": 0
+          }
+        },
+        "tools": [],
+        "top_logprobs": 0,
+        "top_p": 0.98,
+        "truncation": "disabled",
+        "usage": {
+          "input_tokens": 14,
+          "input_tokens_details": {
+            "cache_write_tokens": 0,
+            "cached_tokens": 0
+          },
+          "output_tokens": 8,
+          "output_tokens_details": {
+            "reasoning_tokens": 0
+          },
+          "total_tokens": 22
+        },
+        "user": null,
+        "metadata": {},
+        "model_selection_details": {
+          "model_router_details": {
+            "mode": "balanced",
+            "session_affinity": {
+              "strategy": "adaptive",
+              "source": "derived_fingerprint",
+              "decision": "initialize"
+            },
+            "routing_trace": [
+              {
+                "latency_ms": 26,
+                "attempts": [
+                  {
+                    "model": "gpt-5.4-nano",
+                    "result": {
+                      "status": 200
+                    }
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      },
+      "time": "2026-12-03T15:21:45.2830485+08:00"
+    },
+    {
+      "label": "turn 2",
+      "path": "/openai/v1/responses",
+      "status": 200,
+      "seconds": 2.03,
+      "model": "gpt-5.4-nano",
+      "request": {
+        "previous_response_id": "resp_01f90c3c27c59ccd006b11188886c087d1914b0b2670ff4f70",
+        "input": "Now write a one-line tagline for it.",
+        "model": "router-practice"
+      },
+      "response": {
+        "id": "resp_01f90c3c27c59ccd006b11188a98e487d188036ce3cd530865",
+        "object": "response",
+        "created_at": 1796282506,
+        "status": "completed",
+        "access_programs": null,
+        "background": false,
+        "completed_at": 1796282507,
+        "content_filters": [
+          {
+            "blocked": false,
+            "source_type": "prompt",
+            "content_filter_raw": [],
+            "content_filter_results": {
+              "hate": {
+                "filtered": false,
+                "severity": "safe"
+              },
+              "sexual": {
+                "filtered": false,
+                "severity": "safe"
+              },
+              "violence": {
+                "filtered": false,
+                "severity": "safe"
+              },
+              "self_harm": {
+                "filtered": false,
+                "severity": "safe"
+              },
+              "jailbreak": {
+                "detected": false,
+                "filtered": false
+              }
+            },
+            "content_filter_offsets": {
+              "start_offset": 0,
+              "end_offset": 985,
+              "check_offset": 0
+            }
+          },
+          {
+            "blocked": false,
+            "source_type": "completion",
+            "content_filter_raw": [],
+            "content_filter_results": {
+              "protected_material_code": {
+                "detected": false,
+                "filtered": false
+              },
+              "protected_material_text": {
+                "detected": false,
+                "filtered": false
+              },
+              "hate": {
+                "filtered": false,
+                "severity": "safe"
+              },
+              "sexual": {
+                "filtered": false,
+                "severity": "safe"
+              },
+              "violence": {
+                "filtered": false,
+                "severity": "safe"
+              },
+              "self_harm": {
+                "filtered": false,
+                "severity": "safe"
+              }
+            },
+            "content_filter_offsets": {
+              "start_offset": 0,
+              "end_offset": 50,
+              "check_offset": 0
+            }
+          }
+        ],
+        "error": null,
+        "frequency_penalty": 0.0,
+        "incomplete_details": null,
+        "instructions": null,
+        "max_output_tokens": null,
+        "max_tool_calls": null,
+        "model": "gpt-5.4-nano",
+        "moderation": null,
+        "output": [
+          {
+            "id": "msg_01f90c3c27c59ccd006b11188afb3c87d19b252e354abd4f3c",
+            "type": "message",
+            "status": "completed",
+            "content": [
+              {
+                "type": "output_text",
+                "annotations": [],
+                "logprobs": [],
+                "text": "**Find your next adventure, one trail at a time.**"
+              }
+            ],
+            "phase": "final_answer",
+            "role": "assistant"
+          }
+        ],
+        "parallel_tool_calls": true,
+        "presence_penalty": 0.0,
+        "previous_response_id": "resp_01f90c3c27c59ccd006b11188886c087d1914b0b2670ff4f70",
+        "prompt_cache_key": null,
+        "prompt_cache_retention": "in_memory",
+        "reasoning": {
+          "context": "current_turn",
+          "effort": "none",
+          "mode": "standard",
+          "summary": null
+        },
+        "safety_identifier": null,
+        "service_tier": "default",
+        "store": true,
+        "temperature": 1.0,
+        "text": {
+          "format": {
+            "type": "text"
+          },
+          "verbosity": "medium"
+        },
+        "tool_choice": "auto",
+        "tool_usage": {
+          "image_gen": {
+            "input_tokens": 0,
+            "input_tokens_details": {
+              "image_tokens": 0,
+              "text_tokens": 0
+            },
+            "output_tokens": 0,
+            "output_tokens_details": {
+              "image_tokens": 0,
+              "text_tokens": 0
+            },
+            "total_tokens": 0
+          },
+          "web_search": {
+            "num_requests": 0
+          }
+        },
+        "tools": [],
+        "top_logprobs": 0,
+        "top_p": 0.98,
+        "truncation": "disabled",
+        "usage": {
+          "input_tokens": 37,
+          "input_tokens_details": {
+            "cache_write_tokens": 0,
+            "cached_tokens": 0
+          },
+          "output_tokens": 17,
+          "output_tokens_details": {
+            "reasoning_tokens": 0
+          },
+          "total_tokens": 54
+        },
+        "user": null,
+        "metadata": {},
+        "model_selection_details": {
+          "model_router_details": {
+            "mode": "balanced",
+            "session_affinity": {
+              "strategy": "adaptive",
+              "source": "derived_fingerprint",
+              "decision": "retain"
+            },
+            "routing_trace": [
+              {
+                "latency_ms": 28,
+                "attempts": [
+                  {
+                    "model": "gpt-5.4-nano",
+                    "result": {
+                      "status": 200
+                    }
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      },
+      "time": "2026-12-03T15:21:47.3209029+08:00"
+    },
+    {
+      "label": "tool call",
+      "path": "/openai/v1/responses",
+      "status": 200,
+      "seconds": 2.78,
+      "model": "gpt-5.4-nano",
+      "request": {
+        "tools": [
+          {
+            "name": "get_weather",
+            "parameters": {
+              "required": [
+                "city"
+              ],
+              "properties": {
+                "city": {
+                  "type": "string"
+                }
+              },
+              "type": "object"
+            },
+            "description": "Get the current weather for a city.",
+            "type": "function"
+          }
+        ],
+        "input": "What is the weather in Stockholm right now?",
+        "model": "router-practice"
+      },
+      "response": {
+        "id": "resp_0f02a24f20f50bdb006b11188c38f887d194bcb725e321392d",
+        "object": "response",
+        "created_at": 1796282508,
+        "status": "completed",
+        "access_programs": null,
+        "background": false,
+        "completed_at": 1796282509,
+        "content_filters": [
+          {
+            "blocked": false,
+            "source_type": "prompt",
+            "content_filter_raw": [],
+            "content_filter_results": {
+              "hate": {
+                "filtered": false,
+                "severity": "safe"
+              },
+              "sexual": {
+                "filtered": false,
+                "severity": "safe"
+              },
+              "violence": {
+                "filtered": false,
+                "severity": "safe"
+              },
+              "self_harm": {
+                "filtered": false,
+                "severity": "safe"
+              },
+              "jailbreak": {
+                "detected": false,
+                "filtered": false
+              }
+            },
+            "content_filter_offsets": {
+              "start_offset": 0,
+              "end_offset": 76,
+              "check_offset": 0
+            }
+          },
+          {
+            "blocked": false,
+            "source_type": "completion",
+            "content_filter_raw": [],
+            "content_filter_results": {
+              "protected_material_code": {
+                "detected": false,
+                "filtered": false
+              },
+              "protected_material_text": {
+                "detected": false,
+                "filtered": false
+              },
+              "hate": {
+                "filtered": false,
+                "severity": "safe"
+              },
+              "sexual": {
+                "filtered": false,
+                "severity": "safe"
+              },
+              "violence": {
+                "filtered": false,
+                "severity": "safe"
+              },
+              "self_harm": {
+                "filtered": false,
+                "severity": "safe"
+              }
+            },
+            "content_filter_offsets": {
+              "start_offset": 0,
+              "end_offset": 20,
+              "check_offset": 0
+            }
+          }
+        ],
+        "error": null,
+        "frequency_penalty": 0.0,
+        "incomplete_details": null,
+        "instructions": null,
+        "max_output_tokens": null,
+        "max_tool_calls": null,
+        "model": "gpt-5.4-nano",
+        "moderation": null,
+        "output": [
+          {
+            "id": "fc_0f02a24f20f50bdb006b11188d87a887d19524f6c7e0231996",
+            "type": "function_call",
+            "status": "completed",
+            "arguments": "{\"city\":\"Stockholm\"}",
+            "call_id": "call_YjhUV2XM98HCsoSTm17Qzerk",
+            "name": "get_weather"
+          }
+        ],
+        "parallel_tool_calls": true,
+        "presence_penalty": 0.0,
+        "previous_response_id": null,
+        "prompt_cache_key": null,
+        "prompt_cache_retention": "in_memory",
+        "reasoning": {
+          "context": "current_turn",
+          "effort": "none",
+          "mode": "standard",
+          "summary": null
+        },
+        "safety_identifier": null,
+        "service_tier": "default",
+        "store": true,
+        "temperature": 1.0,
+        "text": {
+          "format": {
+            "type": "text"
+          },
+          "verbosity": "medium"
+        },
+        "tool_choice": "auto",
+        "tool_usage": {
+          "image_gen": {
+            "input_tokens": 0,
+            "input_tokens_details": {
+              "image_tokens": 0,
+              "text_tokens": 0
+            },
+            "output_tokens": 0,
+            "output_tokens_details": {
+              "image_tokens": 0,
+              "text_tokens": 0
+            },
+            "total_tokens": 0
+          },
+          "web_search": {
+            "num_requests": 0
+          }
+        },
+        "tools": [
+          {
+            "type": "function",
+            "description": "Get the current weather for a city.",
+            "name": "get_weather",
+            "output_schema": null,
+            "parameters": {
+              "required": [
+                "city"
+              ],
+              "properties": {
+                "city": {
+                  "type": "string"
+                }
+              },
+              "type": "object",
+              "additionalProperties": false
+            },
+            "strict": true
+          }
+        ],
+        "top_logprobs": 0,
+        "top_p": 0.98,
+        "truncation": "disabled",
+        "usage": {
+          "input_tokens": 53,
+          "input_tokens_details": {
+            "cache_write_tokens": 0,
+            "cached_tokens": 0
+          },
+          "output_tokens": 19,
+          "output_tokens_details": {
+            "reasoning_tokens": 0
+          },
+          "total_tokens": 72
+        },
+        "user": null,
+        "metadata": {},
+        "model_selection_details": {
+          "model_router_details": {
+            "mode": "balanced",
+            "session_affinity": {
+              "strategy": "adaptive",
+              "source": "derived_fingerprint",
+              "decision": "initialize"
+            },
+            "routing_trace": [
+              {
+                "latency_ms": 26,
+                "attempts": [
+                  {
+                    "model": "gpt-5.4-nano",
+                    "result": {
+                      "status": 200
+                    }
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      },
+      "time": "2026-12-03T15:21:50.1143687+08:00"
+    },
+    {
+      "label": "chat",
+      "path": "/openai/v1/chat/completions",
+      "status": 200,
+      "seconds": 1.58,
+      "model": "gpt-5.4-nano-2026-03-17",
+      "request": {
+        "model": "router-practice",
+        "messages": [
+          {
+            "content": "What is 12 times 12?",
+            "role": "user"
+          }
+        ]
+      },
+      "response": {
+        "choices": [
+          {
+            "content_filter_results": {
+              "hate": {
+                "filtered": false,
+                "severity": "safe"
+              },
+              "protected_material_code": {
+                "detected": false,
+                "filtered": false
+              },
+              "protected_material_text": {
+                "detected": false,
+                "filtered": false
+              },
+              "self_harm": {
+                "filtered": false,
+                "severity": "safe"
+              },
+              "sexual": {
+                "filtered": false,
+                "severity": "safe"
+              },
+              "violence": {
+                "filtered": false,
+                "severity": "safe"
+              }
+            },
+            "finish_reason": "stop",
+            "index": 0,
+            "logprobs": null,
+            "message": {
+              "annotations": [],
+              "content": "12 times 12 is **144**.",
+              "refusal": null,
+              "role": "assistant"
+            }
+          }
+        ],
+        "created": 1796282511,
+        "id": "chatcmpl-EqvQVjcBdoci2R2CpKYjWdlKltAof",
+        "model": "gpt-5.4-nano-2026-03-17",
+        "object": "chat.completion",
+        "prompt_filter_results": [
+          {
+            "prompt_index": 0,
+            "content_filter_results": {
+              "hate": {
+                "filtered": false,
+                "severity": "safe"
+              },
+              "jailbreak": {
+                "detected": false,
+                "filtered": false
+              },
+              "self_harm": {
+                "filtered": false,
+                "severity": "safe"
+              },
+              "sexual": {
+                "filtered": false,
+                "severity": "safe"
+              },
+              "violence": {
+                "filtered": false,
+                "severity": "safe"
+              }
+            }
+          }
+        ],
+        "routing": {
+          "serving_pipereplica": "d20261105091710-eb410a5c-default-r1-dp0-default"
+        },
+        "service_tier": "default",
+        "system_fingerprint": null,
+        "usage": {
+          "completion_tokens": 12,
+          "completion_tokens_details": {
+            "accepted_prediction_tokens": 0,
+            "audio_tokens": 0,
+            "reasoning_tokens": 0,
+            "rejected_prediction_tokens": 0
+          },
+          "latency_checkpoint": {
+            "engine_tbt_ms": 6,
+            "engine_ttft_ms": 21,
+            "engine_ttlt_ms": 96,
+            "pre_inference_ms": 47,
+            "service_tbt_ms": 6,
+            "service_ttft_ms": 121,
+            "service_ttlt_ms": 192,
+            "user_visible_ttft_ms": 74
+          },
+          "prompt_tokens": 14,
+          "prompt_tokens_details": {
+            "audio_tokens": 0,
+            "cached_tokens": 0
+          },
+          "total_tokens": 26
+        },
+        "model_selection_details": {
+          "model_router_details": {
+            "mode": "balanced",
+            "session_affinity": {
+              "strategy": "adaptive",
+              "source": "derived_fingerprint",
+              "decision": "initialize"
+            },
+            "routing_trace": [
+              {
+                "latency_ms": 37,
+                "attempts": [
+                  {
+                    "model": "gpt-5.4-nano",
+                    "result": {
+                      "status": 200
+                    }
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      },
+      "time": "2026-12-03T15:21:51.7015042+08:00"
+    },
+    {
+      "label": "auto Is 17 a prim",
+      "path": "/openai/v1/responses",
+      "status": 200,
+      "seconds": 3.0,
+      "model": "gpt-5.4-nano",
+      "request": {
+        "max_output_tokens": 1200,
+        "input": "Is 17 a prime number? Answer yes or no.",
+        "model": "auto"
+      },
+      "response": {
+        "id": "resp_078444af757b5d09006b111891d2bc8195ba9c9f0a4bc01910",
+        "object": "response",
+        "created_at": 1796282513,
+        "status": "completed",
+        "access_programs": null,
+        "background": false,
+        "completed_at": 1796282514,
+        "content_filters": [
+          {
+            "blocked": false,
+            "source_type": "prompt",
+            "content_filter_raw": [],
+            "content_filter_results": {},
+            "content_filter_offsets": {
+              "start_offset": 0,
+              "end_offset": 871,
+              "check_offset": 0
+            }
+          }
+        ],
+        "error": null,
+        "frequency_penalty": 0.0,
+        "incomplete_details": null,
+        "instructions": null,
+        "max_output_tokens": 1200,
+        "max_tool_calls": null,
+        "model": "gpt-5.4-nano",
+        "moderation": null,
+        "output": [
+          {
+            "id": "msg_078444af757b5d09006b1118922d108195b673aef1347cdfb1",
+            "type": "message",
+            "status": "completed",
+            "content": [
+              {
+                "type": "output_text",
+                "annotations": [],
+                "logprobs": [],
+                "text": "Yes."
+              }
+            ],
+            "phase": "final_answer",
+            "role": "assistant"
+          }
+        ],
+        "parallel_tool_calls": true,
+        "presence_penalty": 0.0,
+        "previous_response_id": null,
+        "prompt_cache_key": null,
+        "prompt_cache_retention": "in_memory",
+        "reasoning": {
+          "context": "current_turn",
+          "effort": "none",
+          "mode": "standard",
+          "summary": null
+        },
+        "safety_identifier": null,
+        "service_tier": "default",
+        "store": true,
+        "temperature": 1.0,
+        "text": {
+          "format": {
+            "type": "text"
+          },
+          "verbosity": "medium"
+        },
+        "tool_choice": "auto",
+        "tool_usage": {
+          "image_gen": {
+            "input_tokens": 0,
+            "input_tokens_details": {
+              "image_tokens": 0,
+              "text_tokens": 0
+            },
+            "output_tokens": 0,
+            "output_tokens_details": {
+              "image_tokens": 0,
+              "text_tokens": 0
+            },
+            "total_tokens": 0
+          },
+          "web_search": {
+            "num_requests": 0
+          }
+        },
+        "tools": [],
+        "top_logprobs": 0,
+        "top_p": 0.98,
+        "truncation": "disabled",
+        "usage": {
+          "input_tokens": 18,
+          "input_tokens_details": {
+            "cache_write_tokens": 0,
+            "cached_tokens": 0
+          },
+          "output_tokens": 6,
+          "output_tokens_details": {
+            "reasoning_tokens": 0
+          },
+          "total_tokens": 24
+        },
+        "user": null,
+        "metadata": {},
+        "model_selection_details": {
+          "model_router_details": {
+            "mode": "balanced",
+            "session_affinity": {
+              "strategy": "adaptive",
+              "source": "derived_fingerprint",
+              "decision": "initialize"
+            },
+            "routing_trace": [
+              {
+                "latency_ms": 25,
+                "attempts": [
+                  {
+                    "model": "gpt-5.4-nano",
+                    "result": {
+                      "status": 200
+                    }
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      },
+      "time": "2026-12-03T15:21:54.7052120+08:00"
+    },
+    {
+      "label": "auto Prove that t",
+      "path": "/openai/v1/responses",
+      "status": 200,
+      "seconds": 6.92,
+      "model": "gpt-6-luna",
+      "request": {
+        "max_output_tokens": 1200,
+        "input": "Prove that the square root of 2 is irrational, then generalize the proof to show that the square root of any prime number is irrational.",
+        "model": "auto"
+      },
+      "response": {
+        "id": "resp_06a8d4c75ac8e71e006b1118939a908196a12f7c0dbadbfc1c",
+        "object": "response",
+        "created_at": 1796282515,
+        "status": "completed",
+        "access_programs": null,
+        "background": false,
+        "completed_at": 1796282521,
+        "content_filters": [
+          {
+            "blocked": false,
+            "source_type": "prompt",
+            "content_filter_raw": [],
+            "content_filter_results": {},
+            "content_filter_offsets": {
+              "start_offset": 0,
+              "end_offset": 914,
+              "check_offset": 0
+            }
+          }
+        ],
+        "error": null,
+        "frequency_penalty": 0.0,
+        "incomplete_details": null,
+        "instructions": null,
+        "max_output_tokens": 1200,
+        "max_tool_calls": null,
+        "model": "gpt-6-luna",
+        "moderation": null,
+        "output": [
+          {
+            "id": "rs_06a8d4c75ac8e71e006b1118940c4c8196a0bcf4dd51607471",
+            "type": "reasoning",
+            "content": [],
+            "encrypted_content": "gAAAAABrERiZfUOoviqvNq8lqOjbPB2lQd51FebNfA2IAeXCBi3TqdRHdKe0jtEDka5flcOxtRK0ZAGTDnw0uwZWIYGtg2nIMtJ_nZJILrEWCyMPmqnjJ3eFvkHycoV1at5VmX7mmrnE7L-_I-ERIkAkZV0KJXO9CT86VcF97rVK_ZFRPwIbgzxXQfet2p4QO3qFOnGgn6UMwAtIlFeC04hWob-nlthZtyNahZcdzFekg0jpwssC_HW2ReR6LXgpFGRi1JorBk4HWBYdd5kTxG9BcCjzqt18E2K7Eno9S9Ya4PAxix2_QKmQZJBGmDn2A8uwVk0r-cKMPgTj_h3pSVsgdOn5qQdbzhVP8DGrsaICUZwqP-Kh33bwYiSNeY3BY8t2Kh-iZMxhJGtzEAHu-FgYa0kuRecCwa4n5pu3gzz1t8g0ik5x84oWFHa2SR2AxqqI654RgFeTp_IUnA54XY5CKDDEQCzlVVVyEEhx3HGjyXx50d92dtK7hR1iMujIogAZH3Q8BZWMIBGsoYDA_2tZVDvl0tdszRAPH-wxXlLLFb0pqr8JPiF7Rnyhpxi4vxNyeG7vPiB-KDWy3BJlUiPppdGGXqQUoLEaay1BhJ7ZO--Ws1xwR2jHcmsuU6il8a0SBH_ByNhbTKFvQJ6CUoN8ebbSH5TgBCF1CVJyOeYHvf6Y7l8Fqe1jQ1htMmldjwDzPoN3qArXTGQBAEB2EVPP1gAkngyHsYKtin_iec9-nBV9Cy_qyoFiJoLGXSPHHLu8sIRgTkpRxZy5ItFm_XgYKfT8xF-v4AolquUK632UwMClrvBmZbajh4IZrxJGfUiUjRDKRKl-bH1YHGOEg9ItM5ODGPbo77t0udI9KH6u7oOnsyL-jeGZpzQ4xPWzJCr6qjB7ZJzk_nsYY9L6PGZdCgUw0WkCm-JSrALWrJUkwZlvvyrZP0y3tgZhTA5Y3-mTtdkxO1qji7iB5qJ1l6POlM9YOFAyf_EAdWa9VE9r0RPD_Ru8QkZAbWGeeWGpYa_fbD9FdwhVOiloWvYllxPsaXkgWaIFBwoIzuZaSwANB4Y4ij2dzhotKGe-E7kwFa3EGviExLnXYnES5kqSdVW2rNHRU670ruQ_U-0STn31scQxKdJEUkjabA1nnsuJnUuSaDlByXGQwco37V4RsuWI8ybfj6yCr_1C2qqzYh2DJZ7yB6ZbH_wuTjUWCEBbhDuLlspXcuCVHIsgORhpEoyf0NTtQhRil2TZGEpOcPHRvnEHiSFM6TIeYafeQtgb3WuNCWObBZ4kd5-8c85HLgR-_a3RrUeQzcBTxbSf0cy3PvlDFi1hbA8hHbqb9EfBTHsh9VW4tWHS85-ZxTYHl5-cauj8czx4WIIzVU_PVLlSIrKbu7iOca95VnsKNylOJNF4yg7p8rl_V742L-zHXRE_bWaDlk_30xwjx4VcGh91jq3ntzJlaOeLF3SqFSPaI0lmrNY3IYwKDzhBdOA-SXqXtwZq8r91EBnFBSlvUcoajLoIpZ3SnYpMR3l1r-iqGvPnhAH27MRdQyM7q_hxaPo7r8-G4w56y4Qfk3iUVU-svqDmbO6MMW5ueKAHMINGd0Lj_PGeria6sm77f3aGV8zjdszfHDCEGCJ-fyuUc4yTLaakpEyx1W5Swobbeesh0AZhwEyH4DnysD5KzcFrNBA8gzedmVwNK7Bx0fPvtWvLLZTEQ98BNX3HmuyNQcOz5I1f1CCOGIcG26bhdcMVQ9ed3-AoUYs050Nm-634N2PXRydJWiy66Edzhu4bHfWCyvb9TlEK3Lgr6_D48VzqyqnMTImpHnwpWpj021K3nYb4xAujyMXtTSaNj0FTX0RoSnIhobP6hwURu0yHFQ0jZ-Uj2_aU4iAptoSz3sYFaxdIH1iAWWtDXyKNphiVmyqzrRC9FuGSBoMf9rRYy-N0IeJ1hBS-CbPH6XYyfUNfMLODFCnT-tGBgnUqDirEpiRKB51XLwYaWrrkv0iq0UzyEokYIk1-5-zdZKHsbq0UNVcbQ-B7dBMw-GO6F2V7XSrwQrxq1dmCEDGDLFolG4jaKaN4aGtnslytPFc85xV6qWd-YyUGOLl2CILybBNIU32RNxNURGvvIrsmFEaDmgD9dyRizvSYspJPso9McTQNE0v2b5b9ecWPM03l1n3GNjy1zfZuamCRYvPLEV6rZVZaA0Gz_UPrRuRfog4Ny1_AJRHYzd5ctRlVS0BlMuT1JXOkb0m3vKtgpGdMEbgi2uv3Dgt1p4alQV42W6vyVD5w3ZUCCuX0ilhkPLVvuX4iOg9XRk4H8_zRPwNasfuUPCRQJNDoEz3or35uFAWjSMkKZB9wxSueKDSfeeieNuz_C21FKh4ZVhlEC4m74zjMCUtfiUf1zrAMqziBC6YwFLBmQu0kB2b3EPmacQirmPUJU9wwjK-hxBM3XaMLqy1aU6b6PlWm8UcyNqH9wys8p_Iydt9EIvMUGxRQfw_dKOAPXLTQ4KL4XfVCNbW9foCjxCfWCy55lzIie4U_CJFsjU47L4J28H7cb9pDz1aMa3kYto64-1wSB87jY-06bZ3vJbqhxaPOf2u_nRzJJO7A6vLf9iAeviBXZJpjxWKPOYoWBEVxX5uhEsDXz01-yXOCvBykAQFn_TnbjpWBohmy_Y28soOfZ94yYhxEuNcA8GGZK9cakBO656Bgvoa-P7_WfMwkrmwwdPuZ9v27UZNOPiiYsfUww2zJiGmSPvHncHiEqR1yMPNOEmOseAUBy4p5WuCAkFqoPdlRUKqISZBTIrznRUKvasG3hwCqTbpb1Yx7idlX_Q1TTzKwuc4Tdj5tUrWJnl1fEwrmuQxvB9CKSGjFs6ErxObTv-8vk_z2VcER5KmKoH5HZ2uBzq5NHvypgD2FMpIono2VphisBa3LUKS9aP5zfaqPRmb_Lp8=",
+            "summary": []
+          },
+          {
+            "id": "msg_06a8d4c75ac8e71e006b111896148c8196b421d21558137b03",
+            "type": "message",
+            "status": "completed",
+            "content": [
+              {
+                "type": "output_text",
+                "annotations": [],
+                "logprobs": [],
+                "text": "Suppose \\(\\sqrt{2}\\) were rational. Then we could write\n\\[\n\\sqrt{2}=\\frac{a}{b}\n\\]\nfor integers \\(a,b\\) with \\(b\\ne 0\\) and no common factor. Squaring gives\n\\[\na^2=2b^2.\n\\]\nThus \\(a^2\\) is even, so \\(a\\) is even. Write \\(a=2k\\). Substituting,\n\\[\n4k^2=2b^2,\\qquad\\text{so}\\qquad b^2=2k^2.\n\\]\nHence \\(b\\) is even too, contradicting that \\(a\\) and \\(b\\) have no common factor. Therefore \\(\\sqrt{2}\\) is irrational.\n\nNow let \\(p\\) be any prime, and suppose \\(\\sqrt p=a/b\\) in lowest terms. Then\n\\[\na^2=pb^2.\n\\]\nSince the prime \\(p\\) divides \\(a^2\\), it must divide \\(a\\). Write \\(a=pk\\). Substitution gives\n\\[\np^2k^2=pb^2,\\qquad\\text{so}\\qquad b^2=pk^2.\n\\]\nThus \\(p\\) also divides \\(b\\), contradicting that \\(a/b\\) is in lowest terms. Hence \\(\\sqrt p\\) is irrational for every prime \\(p\\)."
+              }
+            ],
+            "phase": "final_answer",
+            "role": "assistant"
+          }
+        ],
+        "parallel_tool_calls": true,
+        "presence_penalty": 0.0,
+        "previous_response_id": null,
+        "prompt_cache_key": null,
+        "prompt_cache_retention": "24h",
+        "reasoning": {
+          "context": "all_turns",
+          "effort": "medium",
+          "mode": "standard",
+          "summary": null
+        },
+        "safety_identifier": null,
+        "service_tier": "default",
+        "store": true,
+        "temperature": 1.0,
+        "text": {
+          "format": {
+            "type": "text"
+          },
+          "verbosity": "medium"
+        },
+        "tool_choice": "auto",
+        "tool_usage": {
+          "image_gen": {
+            "input_tokens": 0,
+            "input_tokens_details": {
+              "image_tokens": 0,
+              "text_tokens": 0
+            },
+            "output_tokens": 0,
+            "output_tokens_details": {
+              "image_tokens": 0,
+              "text_tokens": 0
+            },
+            "total_tokens": 0
+          },
+          "web_search": {
+            "num_requests": 0
+          }
+        },
+        "tools": [],
+        "top_logprobs": 0,
+        "top_p": 0.98,
+        "truncation": "disabled",
+        "usage": {
+          "input_tokens": 36,
+          "input_tokens_details": {
+            "cache_write_tokens": 0,
+            "cached_tokens": 0
+          },
+          "output_tokens": 447,
+          "output_tokens_details": {
+            "reasoning_tokens": 129
+          },
+          "total_tokens": 483
+        },
+        "user": null,
+        "metadata": {},
+        "model_selection_details": {
+          "model_router_details": {
+            "mode": "balanced",
+            "session_affinity": {
+              "strategy": "adaptive",
+              "source": "derived_fingerprint",
+              "decision": "initialize"
+            },
+            "routing_trace": [
+              {
+                "latency_ms": 27,
+                "attempts": [
+                  {
+                    "model": "gpt-6-luna",
+                    "result": {
+                      "status": 200
+                    }
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      },
+      "time": "2026-12-03T15:22:01.6363910+08:00"
+    },
+    {
+      "label": "set simple",
+      "path": "/openai/v1/chat/completions",
+      "status": 200,
+      "seconds": 1.48,
+      "model": "gpt-5.4-nano-2026-03-17",
+      "request": {
+        "max_completion_tokens": 1000,
+        "messages": [
+          {
+            "content": "Is 17 a prime number? Answer yes or no.",
+            "role": "user"
+          }
+        ],
+        "model": "router-practice"
+      },
+      "response": {
+        "choices": [
+          {
+            "content_filter_results": {
+              "hate": {
+                "filtered": false,
+                "severity": "safe"
+              },
+              "protected_material_code": {
+                "detected": false,
+                "filtered": false
+              },
+              "protected_material_text": {
+                "detected": false,
+                "filtered": false
+              },
+              "self_harm": {
+                "filtered": false,
+                "severity": "safe"
+              },
+              "sexual": {
+                "filtered": false,
+                "severity": "safe"
+              },
+              "violence": {
+                "filtered": false,
+                "severity": "safe"
+              }
+            },
+            "finish_reason": "stop",
+            "index": 0,
+            "logprobs": null,
+            "message": {
+              "annotations": [],
+              "content": "Yes.",
+              "refusal": null,
+              "role": "assistant"
+            }
+          }
+        ],
+        "created": 1796282522,
+        "id": "chatcmpl-EqvQgQLX7da1NQAenJtXjVoGN7FaM",
+        "model": "gpt-5.4-nano-2026-03-17",
+        "object": "chat.completion",
+        "prompt_filter_results": [
+          {
+            "prompt_index": 0,
+            "content_filter_results": {
+              "hate": {
+                "filtered": false,
+                "severity": "safe"
+              },
+              "jailbreak": {
+                "detected": false,
+                "filtered": false
+              },
+              "self_harm": {
+                "filtered": false,
+                "severity": "safe"
+              },
+              "sexual": {
+                "filtered": false,
+                "severity": "safe"
+              },
+              "violence": {
+                "filtered": false,
+                "severity": "safe"
+              }
+            }
+          }
+        ],
+        "routing": {
+          "serving_pipereplica": "d20261105091710-eb410a5c-default-r1-dp0-default"
+        },
+        "service_tier": "default",
+        "system_fingerprint": null,
+        "usage": {
+          "completion_tokens": 5,
+          "completion_tokens_details": {
+            "accepted_prediction_tokens": 0,
+            "audio_tokens": 0,
+            "reasoning_tokens": 0,
+            "rejected_prediction_tokens": 0
+          },
+          "latency_checkpoint": {
+            "engine_tbt_ms": 6,
+            "engine_ttft_ms": 24,
+            "engine_ttlt_ms": 57,
+            "pre_inference_ms": 64,
+            "service_tbt_ms": 6,
+            "service_ttft_ms": 182,
+            "service_ttlt_ms": 212,
+            "user_visible_ttft_ms": 118
+          },
+          "prompt_tokens": 18,
+          "prompt_tokens_details": {
+            "audio_tokens": 0,
+            "cached_tokens": 0
+          },
+          "total_tokens": 23
+        },
+        "model_selection_details": {
+          "model_router_details": {
+            "mode": "balanced",
+            "session_affinity": {
+              "strategy": "adaptive",
+              "source": "derived_fingerprint",
+              "decision": "retain"
+            },
+            "routing_trace": [
+              {
+                "latency_ms": 30,
+                "attempts": [
+                  {
+                    "model": "gpt-5.4-nano",
+                    "result": {
+                      "status": 200
+                    }
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      },
+      "time": "2026-12-03T15:22:03.1386708+08:00"
+    },
+    {
+      "label": "set simple",
+      "path": "/openai/v1/chat/completions",
+      "status": 200,
+      "seconds": 1.39,
+      "model": "gpt-5.4-nano-2026-03-17",
+      "request": {
+        "max_completion_tokens": 1000,
+        "messages": [
+          {
+            "content": "Translate 'thank you very much' into French.",
+            "role": "user"
+          }
+        ],
+        "model": "router-practice"
+      },
+      "response": {
+        "choices": [
+          {
+            "content_filter_results": {
+              "hate": {
+                "filtered": false,
+                "severity": "safe"
+              },
+              "protected_material_code": {
+                "detected": false,
+                "filtered": false
+              },
+              "protected_material_text": {
+                "detected": false,
+                "filtered": false
+              },
+              "self_harm": {
+                "filtered": false,
+                "severity": "safe"
+              },
+              "sexual": {
+                "filtered": false,
+                "severity": "safe"
+              },
+              "violence": {
+                "filtered": false,
+                "severity": "safe"
+              }
+            },
+            "finish_reason": "stop",
+            "index": 0,
+            "logprobs": null,
+            "message": {
+              "annotations": [],
+              "content": "“Merci beaucoup.”",
+              "refusal": null,
+              "role": "assistant"
+            }
+          }
+        ],
+        "created": 1796282524,
+        "id": "chatcmpl-EqvQi11IK55LV5ZhBeiBaqniKkUMx",
+        "model": "gpt-5.4-nano-2026-03-17",
+        "object": "chat.completion",
+        "prompt_filter_results": [
+          {
+            "prompt_index": 0,
+            "content_filter_results": {
+              "hate": {
+                "filtered": false,
+                "severity": "safe"
+              },
+              "jailbreak": {
+                "detected": false,
+                "filtered": false
+              },
+              "self_harm": {
+                "filtered": false,
+                "severity": "safe"
+              },
+              "sexual": {
+                "filtered": false,
+                "severity": "safe"
+              },
+              "violence": {
+                "filtered": false,
+                "severity": "safe"
+              }
+            }
+          }
+        ],
+        "routing": {
+          "serving_pipereplica": "d20261105091710-eb410a5c-default-r2-dp0-default"
+        },
+        "service_tier": "default",
+        "system_fingerprint": null,
+        "usage": {
+          "completion_tokens": 7,
+          "completion_tokens_details": {
+            "accepted_prediction_tokens": 0,
+            "audio_tokens": 0,
+            "reasoning_tokens": 0,
+            "rejected_prediction_tokens": 0
+          },
+          "latency_checkpoint": {
+            "engine_tbt_ms": 5,
+            "engine_ttft_ms": 21,
+            "engine_ttlt_ms": 59,
+            "pre_inference_ms": 74,
+            "service_tbt_ms": 5,
+            "service_ttft_ms": 153,
+            "service_ttlt_ms": 187,
+            "user_visible_ttft_ms": 78
+          },
+          "prompt_tokens": 16,
+          "prompt_tokens_details": {
+            "audio_tokens": 0,
+            "cached_tokens": 0
+          },
+          "total_tokens": 23
+        },
+        "model_selection_details": {
+          "model_router_details": {
+            "mode": "balanced",
+            "session_affinity": {
+              "strategy": "adaptive",
+              "source": "derived_fingerprint",
+              "decision": "initialize"
+            },
+            "routing_trace": [
+              {
+                "latency_ms": 27,
+                "attempts": [
+                  {
+                    "model": "gpt-5.4-nano",
+                    "result": {
+                      "status": 200
+                    }
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      },
+      "time": "2026-12-03T15:22:04.5307479+08:00"
+    },
+    {
+      "label": "set simple",
+      "path": "/openai/v1/chat/completions",
+      "status": 200,
+      "seconds": 1.49,
+      "model": "gpt-5.4-nano-2026-03-17",
+      "request": {
+        "max_completion_tokens": 1000,
+        "messages": [
+          {
+            "content": "What is 12 times 12?",
+            "role": "user"
+          }
+        ],
+        "model": "router-practice"
+      },
+      "response": {
+        "choices": [
+          {
+            "content_filter_results": {
+              "hate": {
+                "filtered": false,
+                "severity": "safe"
+              },
+              "protected_material_code": {
+                "detected": false,
+                "filtered": false
+              },
+              "protected_material_text": {
+                "detected": false,
+                "filtered": false
+              },
+              "self_harm": {
+                "filtered": false,
+                "severity": "safe"
+              },
+              "sexual": {
+                "filtered": false,
+                "severity": "safe"
+              },
+              "violence": {
+                "filtered": false,
+                "severity": "safe"
+              }
+            },
+            "finish_reason": "stop",
+            "index": 0,
+            "logprobs": null,
+            "message": {
+              "annotations": [],
+              "content": "12 × 12 = **144**.",
+              "refusal": null,
+              "role": "assistant"
+            }
+          }
+        ],
+        "created": 1796282525,
+        "id": "chatcmpl-EqvQj2fPhncd0zoiwvJMb5Ll3owk3",
+        "model": "gpt-5.4-nano-2026-03-17",
+        "object": "chat.completion",
+        "prompt_filter_results": [
+          {
+            "prompt_index": 0,
+            "content_filter_results": {
+              "hate": {
+                "filtered": false,
+                "severity": "safe"
+              },
+              "jailbreak": {
+                "detected": false,
+                "filtered": false
+              },
+              "self_harm": {
+                "filtered": false,
+                "severity": "safe"
+              },
+              "sexual": {
+                "filtered": false,
+                "severity": "safe"
+              },
+              "violence": {
+                "filtered": false,
+                "severity": "safe"
+              }
+            }
+          }
+        ],
+        "routing": {
+          "serving_pipereplica": "d20261105091710-eb410a5c-default-r0-dp0-default"
+        },
+        "service_tier": "default",
+        "system_fingerprint": null,
+        "usage": {
+          "completion_tokens": 12,
+          "completion_tokens_details": {
+            "accepted_prediction_tokens": 0,
+            "audio_tokens": 0,
+            "reasoning_tokens": 0,
+            "rejected_prediction_tokens": 0
+          },
+          "latency_checkpoint": {
+            "engine_tbt_ms": 7,
+            "engine_ttft_ms": 25,
+            "engine_ttlt_ms": 111,
+            "pre_inference_ms": 43,
+            "service_tbt_ms": 6,
+            "service_ttft_ms": 154,
+            "service_ttlt_ms": 225,
+            "user_visible_ttft_ms": 111
+          },
+          "prompt_tokens": 14,
+          "prompt_tokens_details": {
+            "audio_tokens": 0,
+            "cached_tokens": 0
+          },
+          "total_tokens": 26
+        },
+        "model_selection_details": {
+          "model_router_details": {
+            "mode": "balanced",
+            "session_affinity": {
+              "strategy": "adaptive",
+              "source": "derived_fingerprint",
+              "decision": "retain"
+            },
+            "routing_trace": [
+              {
+                "latency_ms": 24,
+                "attempts": [
+                  {
+                    "model": "gpt-5.4-nano",
+                    "result": {
+                      "status": 200
+                    }
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      },
+      "time": "2026-12-03T15:22:06.0218784+08:00"
+    },
+    {
+      "label": "set simple",
+      "path": "/openai/v1/chat/completions",
+      "status": 200,
+      "seconds": 1.63,
+      "model": "gpt-5.4-nano-2026-03-17",
+      "request": {
+        "max_completion_tokens": 1000,
+        "messages": [
+          {
+            "content": "What does HTTP stand for?",
+            "role": "user"
+          }
+        ],
+        "model": "router-practice"
+      },
+      "response": {
+        "choices": [
+          {
+            "content_filter_results": {
+              "hate": {
+                "filtered": false,
+                "severity": "safe"
+              },
+              "protected_material_code": {
+                "detected": false,
+                "filtered": false
+              },
+              "protected_material_text": {
+                "detected": false,
+                "filtered": false
+              },
+              "self_harm": {
+                "filtered": false,
+                "severity": "safe"
+              },
+              "sexual": {
+                "filtered": false,
+                "severity": "safe"
+              },
+              "violence": {
+                "filtered": false,
+                "severity": "safe"
+              }
+            },
+            "finish_reason": "stop",
+            "index": 0,
+            "logprobs": null,
+            "message": {
+              "annotations": [],
+              "content": "HTTP stands for **Hypertext Transfer Protocol**.",
+              "refusal": null,
+              "role": "assistant"
+            }
+          }
+        ],
+        "created": 1796282526,
+        "id": "chatcmpl-EqvQkKitjpWJ4IKmLxt0awgsrlJCw",
+        "model": "gpt-5.4-nano-2026-03-17",
+        "object": "chat.completion",
+        "prompt_filter_results": [
+          {
+            "prompt_index": 0,
+            "content_filter_results": {
+              "hate": {
+                "filtered": false,
+                "severity": "safe"
+              },
+              "jailbreak": {
+                "detected": false,
+                "filtered": false
+              },
+              "self_harm": {
+                "filtered": false,
+                "severity": "safe"
+              },
+              "sexual": {
+                "filtered": false,
+                "severity": "safe"
+              },
+              "violence": {
+                "filtered": false,
+                "severity": "safe"
+              }
+            }
+          }
+        ],
+        "routing": {
+          "serving_pipereplica": "d20261105091710-eb410a5c-default-r0-dp0-default"
+        },
+        "service_tier": "default",
+        "system_fingerprint": null,
+        "usage": {
+          "completion_tokens": 13,
+          "completion_tokens_details": {
+            "accepted_prediction_tokens": 0,
+            "audio_tokens": 0,
+            "reasoning_tokens": 0,
+            "rejected_prediction_tokens": 0
+          },
+          "latency_checkpoint": {
+            "engine_tbt_ms": 6,
+            "engine_ttft_ms": 24,
+            "engine_ttlt_ms": 109,
+            "pre_inference_ms": 87,
+            "service_tbt_ms": 6,
+            "service_ttft_ms": 186,
+            "service_ttlt_ms": 266,
+            "user_visible_ttft_ms": 99
+          },
+          "prompt_tokens": 12,
+          "prompt_tokens_details": {
+            "audio_tokens": 0,
+            "cached_tokens": 0
+          },
+          "total_tokens": 25
+        },
+        "model_selection_details": {
+          "model_router_details": {
+            "mode": "balanced",
+            "session_affinity": {
+              "strategy": "adaptive",
+              "source": "derived_fingerprint",
+              "decision": "initialize"
+            },
+            "routing_trace": [
+              {
+                "latency_ms": 28,
+                "attempts": [
+                  {
+                    "model": "gpt-5.4-nano",
+                    "result": {
+                      "status": 200
+                    }
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      },
+      "time": "2026-12-03T15:22:07.6574773+08:00"
+    },
+    {
+      "label": "set simple",
+      "path": "/openai/v1/chat/completions",
+      "status": 200,
+      "seconds": 1.52,
+      "model": "gpt-5.4-nano-2026-03-17",
+      "request": {
+        "max_completion_tokens": 1000,
+        "messages": [
+          {
+            "content": "Which planet is closest to the sun?",
+            "role": "user"
+          }
+        ],
+        "model": "router-practice"
+      },
+      "response": {
+        "choices": [
+          {
+            "content_filter_results": {
+              "hate": {
+                "filtered": false,
+                "severity": "safe"
+              },
+              "protected_material_code": {
+                "detected": false,
+                "filtered": false
+              },
+              "protected_material_text": {
+                "detected": false,
+                "filtered": false
+              },
+              "self_harm": {
+                "filtered": false,
+                "severity": "safe"
+              },
+              "sexual": {
+                "filtered": false,
+                "severity": "safe"
+              },
+              "violence": {
+                "filtered": false,
+                "severity": "safe"
+              }
+            },
+            "finish_reason": "stop",
+            "index": 0,
+            "logprobs": null,
+            "message": {
+              "annotations": [],
+              "content": "The planet closest to the Sun is **Mercury**.",
+              "refusal": null,
+              "role": "assistant"
+            }
+          }
+        ],
+        "created": 1796282528,
+        "id": "chatcmpl-EqvQmXldKPgVIaP5orzZkITKoqzXv",
+        "model": "gpt-5.4-nano-2026-03-17",
+        "object": "chat.completion",
+        "prompt_filter_results": [
+          {
+            "prompt_index": 0,
+            "content_filter_results": {
+              "hate": {
+                "filtered": false,
+                "severity": "safe"
+              },
+              "jailbreak": {
+                "detected": false,
+                "filtered": false
+              },
+              "self_harm": {
+                "filtered": false,
+                "severity": "safe"
+              },
+              "sexual": {
+                "filtered": false,
+                "severity": "safe"
+              },
+              "violence": {
+                "filtered": false,
+                "severity": "safe"
+              }
+            }
+          }
+        ],
+        "routing": {
+          "serving_pipereplica": "d20261105091710-eb410a5c-default-r0-dp0-default"
+        },
+        "service_tier": "default",
+        "system_fingerprint": null,
+        "usage": {
+          "completion_tokens": 15,
+          "completion_tokens_details": {
+            "accepted_prediction_tokens": 0,
+            "audio_tokens": 0,
+            "reasoning_tokens": 0,
+            "rejected_prediction_tokens": 0
+          },
+          "latency_checkpoint": {
+            "engine_tbt_ms": 6,
+            "engine_ttft_ms": 23,
+            "engine_ttlt_ms": 115,
+            "pre_inference_ms": 123,
+            "service_tbt_ms": 6,
+            "service_ttft_ms": 255,
+            "service_ttlt_ms": 349,
+            "user_visible_ttft_ms": 133
+          },
+          "prompt_tokens": 14,
+          "prompt_tokens_details": {
+            "audio_tokens": 0,
+            "cached_tokens": 0
+          },
+          "total_tokens": 29
+        },
+        "model_selection_details": {
+          "model_router_details": {
+            "mode": "balanced",
+            "session_affinity": {
+              "strategy": "adaptive",
+              "source": "derived_fingerprint",
+              "decision": "initialize"
+            },
+            "routing_trace": [
+              {
+                "latency_ms": 23,
+                "attempts": [
+                  {
+                    "model": "gpt-5.4-nano",
+                    "result": {
+                      "status": 200
+                    }
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      },
+      "time": "2026-12-03T15:22:09.1820841+08:00"
+    },
+    {
+      "label": "set hard",
+      "path": "/openai/v1/chat/completions",
+      "status": 200,
+      "seconds": 6.03,
+      "model": "gpt-5.4-nano-2026-03-17",
+      "request": {
+        "max_completion_tokens": 1000,
+        "messages": [
+          {
+            "content": "Prove that the square root of 2 is irrational, then generalize the proof to show that the square root of any prime number is irrational.",
+            "role": "user"
+          }
+        ],
+        "model": "router-practice"
+      },
+      "response": {
+        "choices": [
+          {
+            "content_filter_results": {
+              "hate": {
+                "filtered": false,
+                "severity": "safe"
+              },
+              "protected_material_code": {
+                "detected": false,
+                "filtered": false
+              },
+              "protected_material_text": {
+                "detected": false,
+                "filtered": false
+              },
+              "self_harm": {
+                "filtered": false,
+                "severity": "safe"
+              },
+              "sexual": {
+                "filtered": false,
+                "severity": "safe"
+              },
+              "violence": {
+                "filtered": false,
+                "severity": "safe"
+              }
+            },
+            "finish_reason": "stop",
+            "index": 0,
+            "logprobs": null,
+            "message": {
+              "annotations": [],
+              "content": "### 1) Proof that \\(\\sqrt{2}\\) is irrational\n\nAssume for contradiction that \\(\\sqrt{2}\\) is rational. Then there exist integers \\(a,b\\) with \\(b\\neq 0\\) such that\n\\[\n\\sqrt{2}=\\frac{a}{b},\n\\]\nand the fraction is in lowest terms, i.e. \\(\\gcd(a,b)=1\\).\n\nSquaring both sides gives\n\\[\n2=\\frac{a^2}{b^2}\\quad \\Rightarrow\\quad a^2=2b^2.\n\\]\nSo \\(2\\mid a^2\\). Since \\(2\\) is prime, this implies \\(2\\mid a\\) (because if a prime divides a square, it must divide the base). Write \\(a=2k\\). Substitute back:\n\\[\na^2=(2k)^2=4k^2=2b^2 \\quad\\Rightarrow\\quad 2k^2=b^2.\n\\]\nThus \\(2\\mid b^2\\), hence \\(2\\mid b\\).\n\nSo both \\(a\\) and \\(b\\) are even, which means \\(\\gcd(a,b)\\ge 2\\), contradicting \\(\\gcd(a,b)=1\\).\n\nTherefore, \\(\\sqrt{2}\\) is **irrational**.\n\n---\n\n### 2) Generalization: \\(\\sqrt{p}\\) is irrational for any prime \\(p\\)\n\nLet \\(p\\) be a prime. Assume for contradiction that\n\\[\n\\sqrt{p}=\\frac{a}{b}\n\\]\nfor integers \\(a,b\\) with \\(\\gcd(a,b)=1\\) and \\(b\\neq 0\\). Squaring:\n\\[\np=\\frac{a^2}{b^2}\\quad \\Rightarrow\\quad a^2=pb^2.\n\\]\nSo \\(p\\mid a^2\\). Since \\(p\\) is prime, we use the fact:\n\n> If \\(p\\) is prime and \\(p\\mid a^2\\), then \\(p\\mid a\\).\n\nThus write \\(a=pk\\). Substitute:\n\\[\na^2=(pk)^2=p^2k^2=pb^2 \\quad\\Rightarrow\\quad p k^2=b^2.\n\\]\nSo \\(p\\mid b^2\\). Again (prime case), this implies \\(p\\mid b\\).\n\nHence \\(p\\mid a\\) and \\(p\\mid b\\), contradicting \\(\\gcd(a,b)=1\\).\n\nTherefore, \\(\\sqrt{p}\\) is **irrational** for every prime \\(p\\).\n\n---\n\n**Conclusion:** \\(\\sqrt{2}\\) is irrational, and more generally \\(\\sqrt{p}\\) is irrational for any prime number \\(p\\).",
+              "refusal": null,
+              "role": "assistant"
+            }
+          }
+        ],
+        "created": 1796282530,
+        "id": "chatcmpl-EqvQoyEk1YMI0wqVKTgV7inVxljx3",
+        "model": "gpt-5.4-nano-2026-03-17",
+        "object": "chat.completion",
+        "prompt_filter_results": [
+          {
+            "prompt_index": 0,
+            "content_filter_results": {
+              "hate": {
+                "filtered": false,
+                "severity": "safe"
+              },
+              "jailbreak": {
+                "detected": false,
+                "filtered": false
+              },
+              "self_harm": {
+                "filtered": false,
+                "severity": "safe"
+              },
+              "sexual": {
+                "filtered": false,
+                "severity": "safe"
+              },
+              "violence": {
+                "filtered": false,
+                "severity": "safe"
+              }
+            }
+          }
+        ],
+        "routing": {
+          "serving_pipereplica": "d20261105091710-eb410a5c-default-r0-dp0-default"
+        },
+        "service_tier": "default",
+        "system_fingerprint": null,
+        "usage": {
+          "completion_tokens": 765,
+          "completion_tokens_details": {
+            "accepted_prediction_tokens": 0,
+            "audio_tokens": 0,
+            "reasoning_tokens": 150,
+            "rejected_prediction_tokens": 0
+          },
+          "latency_checkpoint": {
+            "engine_tbt_ms": 6,
+            "engine_ttft_ms": 22,
+            "engine_ttlt_ms": 4479,
+            "pre_inference_ms": 125,
+            "service_tbt_ms": 6,
+            "service_ttft_ms": 244,
+            "service_ttlt_ms": 4697,
+            "user_visible_ttft_ms": 119
+          },
+          "prompt_tokens": 36,
+          "prompt_tokens_details": {
+            "audio_tokens": 0,
+            "cached_tokens": 0
+          },
+          "total_tokens": 801
+        },
+        "model_selection_details": {
+          "model_router_details": {
+            "mode": "balanced",
+            "session_affinity": {
+              "strategy": "adaptive",
+              "source": "derived_fingerprint",
+              "decision": "retain"
+            },
+            "routing_trace": [
+              {
+                "latency_ms": 31,
+                "attempts": [
+                  {
+                    "model": "gpt-5.4-nano",
+                    "result": {
+                      "status": 200
+                    }
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      },
+      "time": "2026-12-03T15:22:15.2131379+08:00"
+    },
+    {
+      "label": "set hard",
+      "path": "/openai/v1/chat/completions",
+      "status": 200,
+      "seconds": 7.33,
+      "model": "gpt-5.4-nano-2026-03-17",
+      "request": {
+        "max_completion_tokens": 1000,
+        "messages": [
+          {
+            "content": "A train leaves at 09:40 and travels 315 km at 84 km/h, then waits 12 minutes and travels 96 km at 64 km/h. A second train leaves the same station at 10:05 at 96 km/h on the same track with no stops. Does the second train overtake the first, and if so where and when? Show the reasoning.",
+            "role": "user"
+          }
+        ],
+        "model": "router-practice"
+      },
+      "response": {
+        "choices": [
+          {
+            "content_filter_results": {},
+            "finish_reason": "length",
+            "index": 0,
+            "logprobs": null,
+            "message": {
+              "annotations": [],
+              "content": "",
+              "refusal": null,
+              "role": "assistant"
+            }
+          }
+        ],
+        "created": 1796282536,
+        "id": "chatcmpl-EqvQur8uGmRBk7YHNkYY8aP6lIOe7",
+        "model": "gpt-5.4-nano-2026-03-17",
+        "object": "chat.completion",
+        "prompt_filter_results": [
+          {
+            "prompt_index": 0,
+            "content_filter_results": {
+              "hate": {
+                "filtered": false,
+                "severity": "safe"
+              },
+              "jailbreak": {
+                "detected": false,
+                "filtered": false
+              },
+              "self_harm": {
+                "filtered": false,
+                "severity": "safe"
+              },
+              "sexual": {
+                "filtered": false,
+                "severity": "safe"
+              },
+              "violence": {
+                "filtered": false,
+                "severity": "safe"
+              }
+            }
+          }
+        ],
+        "routing": {
+          "serving_pipereplica": "d20261105091710-eb410a5c-default-r2-dp0-default"
+        },
+        "service_tier": "default",
+        "system_fingerprint": null,
+        "usage": {
+          "completion_tokens": 1000,
+          "completion_tokens_details": {
+            "accepted_prediction_tokens": 0,
+            "audio_tokens": 0,
+            "reasoning_tokens": 1000,
+            "rejected_prediction_tokens": 0
+          },
+          "latency_checkpoint": {
+            "engine_tbt_ms": 6,
+            "engine_ttft_ms": 19,
+            "engine_ttlt_ms": 6110,
+            "pre_inference_ms": 113,
+            "service_tbt_ms": 6,
+            "service_ttft_ms": 215,
+            "service_ttlt_ms": 6302,
+            "user_visible_ttft_ms": 102
+          },
+          "prompt_tokens": 86,
+          "prompt_tokens_details": {
+            "audio_tokens": 0,
+            "cached_tokens": 0
+          },
+          "total_tokens": 1086
+        },
+        "model_selection_details": {
+          "model_router_details": {
+            "mode": "balanced",
+            "session_affinity": {
+              "strategy": "adaptive",
+              "source": "derived_fingerprint",
+              "decision": "initialize"
+            },
+            "routing_trace": [
+              {
+                "latency_ms": 27,
+                "attempts": [
+                  {
+                    "model": "gpt-5.4-nano",
+                    "result": {
+                      "status": 200
+                    }
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      },
+      "time": "2026-12-03T15:22:22.5489979+08:00"
+    },
+    {
+      "label": "set hard",
+      "path": "/openai/v1/chat/completions",
+      "status": 200,
+      "seconds": 7.52,
+      "model": "gpt-5.4-nano-2026-03-17",
+      "request": {
+        "max_completion_tokens": 1000,
+        "messages": [
+          {
+            "content": "Let f be a continuous function on [0,1] with f(0)=f(1). Prove that for every positive integer n there exist x in [0,1-1/n] with f(x)=f(x+1/n), and show by an explicit construction that the statement fails for every h in (0,1) that is not of the form 1/n.",
+            "role": "user"
+          }
+        ],
+        "model": "router-practice"
+      },
+      "response": {
+        "choices": [
+          {
+            "content_filter_results": {},
+            "finish_reason": "length",
+            "index": 0,
+            "logprobs": null,
+            "message": {
+              "annotations": [],
+              "content": "",
+              "refusal": null,
+              "role": "assistant"
+            }
+          }
+        ],
+        "created": 1796282543,
+        "id": "chatcmpl-EqvR18ej5RK95b89cO2dFm60BOcxH",
+        "model": "gpt-5.4-nano-2026-03-17",
+        "object": "chat.completion",
+        "prompt_filter_results": [
+          {
+            "prompt_index": 0,
+            "content_filter_results": {
+              "hate": {
+                "filtered": false,
+                "severity": "safe"
+              },
+              "jailbreak": {
+                "detected": false,
+                "filtered": false
+              },
+              "self_harm": {
+                "filtered": false,
+                "severity": "safe"
+              },
+              "sexual": {
+                "filtered": false,
+                "severity": "safe"
+              },
+              "violence": {
+                "filtered": false,
+                "severity": "safe"
+              }
+            }
+          }
+        ],
+        "routing": {
+          "serving_pipereplica": "d20261105091710-eb410a5c-default-r2-dp0-default"
+        },
+        "service_tier": "default",
+        "system_fingerprint": null,
+        "usage": {
+          "completion_tokens": 1000,
+          "completion_tokens_details": {
+            "accepted_prediction_tokens": 0,
+            "audio_tokens": 0,
+            "reasoning_tokens": 1000,
+            "rejected_prediction_tokens": 0
+          },
+          "latency_checkpoint": {
+            "engine_tbt_ms": 6,
+            "engine_ttft_ms": 18,
+            "engine_ttlt_ms": 5998,
+            "pre_inference_ms": 75,
+            "service_tbt_ms": 6,
+            "service_ttft_ms": 179,
+            "service_ttlt_ms": 6153,
+            "user_visible_ttft_ms": 104
+          },
+          "prompt_tokens": 86,
+          "prompt_tokens_details": {
+            "audio_tokens": 0,
+            "cached_tokens": 0
+          },
+          "total_tokens": 1086
+        },
+        "model_selection_details": {
+          "model_router_details": {
+            "mode": "balanced",
+            "session_affinity": {
+              "strategy": "adaptive",
+              "source": "derived_fingerprint",
+              "decision": "initialize"
+            },
+            "routing_trace": [
+              {
+                "latency_ms": 27,
+                "attempts": [
+                  {
+                    "model": "gpt-5.4-nano",
+                    "result": {
+                      "status": 200
+                    }
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      },
+      "time": "2026-12-03T15:22:30.0703416+08:00"
+    },
+    {
+      "label": "set hard",
+      "path": "/openai/v1/chat/completions",
+      "status": 200,
+      "seconds": 7.41,
+      "model": "gpt-5.4-nano-2026-03-17",
+      "request": {
+        "max_completion_tokens": 1000,
+        "messages": [
+          {
+            "content": "Design a sharded rate limiter for 50 million API keys across three regions with a 1-second sliding window. Compare token bucket, sliding log, and GCRA, pick one, and explain the consistency trade-offs under a region partition.",
+            "role": "user"
+          }
+        ],
+        "model": "router-practice"
+      },
+      "response": {
+        "choices": [
+          {
+            "content_filter_results": {},
+            "finish_reason": "length",
+            "index": 0,
+            "logprobs": null,
+            "message": {
+              "annotations": [],
+              "content": "",
+              "refusal": null,
+              "role": "assistant"
+            }
+          }
+        ],
+        "created": 1796282550,
+        "id": "chatcmpl-EqvR8EaQavlSSDhRYmzitOk5hfi5e",
+        "model": "gpt-5.4-nano-2026-03-17",
+        "object": "chat.completion",
+        "prompt_filter_results": [
+          {
+            "prompt_index": 0,
+            "content_filter_results": {
+              "hate": {
+                "filtered": false,
+                "severity": "safe"
+              },
+              "jailbreak": {
+                "detected": false,
+                "filtered": false
+              },
+              "self_harm": {
+                "filtered": false,
+                "severity": "safe"
+              },
+              "sexual": {
+                "filtered": false,
+                "severity": "safe"
+              },
+              "violence": {
+                "filtered": false,
+                "severity": "safe"
+              }
+            }
+          }
+        ],
+        "routing": {
+          "serving_pipereplica": "d20261105091710-eb410a5c-default-r0-dp0-default"
+        },
+        "service_tier": "default",
+        "system_fingerprint": null,
+        "usage": {
+          "completion_tokens": 1000,
+          "completion_tokens_details": {
+            "accepted_prediction_tokens": 0,
+            "audio_tokens": 0,
+            "reasoning_tokens": 1000,
+            "rejected_prediction_tokens": 0
+          },
+          "latency_checkpoint": {
+            "engine_tbt_ms": 6,
+            "engine_ttft_ms": 22,
+            "engine_ttlt_ms": 5933,
+            "pre_inference_ms": 96,
+            "service_tbt_ms": 6,
+            "service_ttft_ms": 229,
+            "service_ttlt_ms": 6144,
+            "user_visible_ttft_ms": 133
+          },
+          "prompt_tokens": 54,
+          "prompt_tokens_details": {
+            "audio_tokens": 0,
+            "cached_tokens": 0
+          },
+          "total_tokens": 1054
+        },
+        "model_selection_details": {
+          "model_router_details": {
+            "mode": "balanced",
+            "session_affinity": {
+              "strategy": "adaptive",
+              "source": "derived_fingerprint",
+              "decision": "initialize"
+            },
+            "routing_trace": [
+              {
+                "latency_ms": 29,
+                "attempts": [
+                  {
+                    "model": "gpt-5.4-nano",
+                    "result": {
+                      "status": 200
+                    }
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      },
+      "time": "2026-12-03T15:22:37.4783798+08:00"
+    },
+    {
+      "label": "set hard",
+      "path": "/openai/v1/chat/completions",
+      "status": 200,
+      "seconds": 7.09,
+      "model": "gpt-5.4-nano-2026-03-17",
+      "request": {
+        "max_completion_tokens": 1000,
+        "messages": [
+          {
+            "content": "Find all integer solutions of x^2 - 7y^2 = 1 with 0 < x < 10000 and prove that your list is complete.",
+            "role": "user"
+          }
+        ],
+        "model": "router-practice"
+      },
+      "response": {
+        "choices": [
+          {
+            "content_filter_results": {},
+            "finish_reason": "length",
+            "index": 0,
+            "logprobs": null,
+            "message": {
+              "annotations": [],
+              "content": "",
+              "refusal": null,
+              "role": "assistant"
+            }
+          }
+        ],
+        "created": 1796282558,
+        "id": "chatcmpl-EqvRGUfyF6cOLutv2dmCJHYCLvqK0",
+        "model": "gpt-5.4-nano-2026-03-17",
+        "object": "chat.completion",
+        "prompt_filter_results": [
+          {
+            "prompt_index": 0,
+            "content_filter_results": {
+              "hate": {
+                "filtered": false,
+                "severity": "safe"
+              },
+              "jailbreak": {
+                "detected": false,
+                "filtered": false
+              },
+              "self_harm": {
+                "filtered": false,
+                "severity": "safe"
+              },
+              "sexual": {
+                "filtered": false,
+                "severity": "safe"
+              },
+              "violence": {
+                "filtered": false,
+                "severity": "safe"
+              }
+            }
+          }
+        ],
+        "routing": {
+          "serving_pipereplica": "d20261105091710-eb410a5c-default-r1-dp0-default"
+        },
+        "service_tier": "default",
+        "system_fingerprint": null,
+        "usage": {
+          "completion_tokens": 1000,
+          "completion_tokens_details": {
+            "accepted_prediction_tokens": 0,
+            "audio_tokens": 0,
+            "reasoning_tokens": 1000,
+            "rejected_prediction_tokens": 0
+          },
+          "latency_checkpoint": {
+            "engine_tbt_ms": 6,
+            "engine_ttft_ms": 22,
+            "engine_ttlt_ms": 5955,
+            "pre_inference_ms": 75,
+            "service_tbt_ms": 6,
+            "service_ttft_ms": 157,
+            "service_ttlt_ms": 6086,
+            "user_visible_ttft_ms": 82
+          },
+          "prompt_tokens": 40,
+          "prompt_tokens_details": {
+            "audio_tokens": 0,
+            "cached_tokens": 0
+          },
+          "total_tokens": 1040
+        },
+        "model_selection_details": {
+          "model_router_details": {
+            "mode": "balanced",
+            "session_affinity": {
+              "strategy": "adaptive",
+              "source": "derived_fingerprint",
+              "decision": "initialize"
+            },
+            "routing_trace": [
+              {
+                "latency_ms": 26,
+                "attempts": [
+                  {
+                    "model": "gpt-5.4-nano",
+                    "result": {
+                      "status": 200
+                    }
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      },
+      "time": "2026-12-03T15:22:44.5745420+08:00"
+    }
+  ],
+  "window": {
+    "end": "2026-12-03T07:22:44Z",
+    "start": "2026-12-03T07:21:33Z"
+  }
+}

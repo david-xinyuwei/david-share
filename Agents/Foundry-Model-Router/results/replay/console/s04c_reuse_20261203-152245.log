@@ -1,0 +1,26 @@
+[2026-12-03 15:22:45 +08:00] Stage 4c: deploy gpt-5.4-nano, then route the same prompts again
+
+PS> az cognitiveservices account deployment create -g <resource-group> -n <foundry-account> --deployment-name gpt-5.4-nano --model-name gpt-5.4-nano --model-version 2026-03-17 --model-format OpenAI --sku-name GlobalStandard --sku-capacity 50
+
+Waiting 120 s so that model router sees the new deployment
+
+PS> foreach prompt in labs/28-auto-model-selection/infra/prompts.json: POST https://<foundry-account>.services.ai.azure.com/openai/v1/chat/completions model=router-practice   (same 10 prompts as stage 4b)
+HTTP 200  1.64 s  model: gpt-5.4-nano-2026-03-17  mode: balanced
+HTTP 200  1.66 s  model: gpt-5.4-nano-2026-03-17  mode: balanced
+HTTP 200  1.41 s  model: gpt-5.4-nano-2026-03-17  mode: balanced
+HTTP 200  1.54 s  model: gpt-5.4-nano-2026-03-17  mode: balanced
+HTTP 200  1.78 s  model: gpt-5.4-nano-2026-03-17  mode: balanced
+HTTP 200  7.60 s  model: gpt-5.4-nano-2026-03-17  mode: balanced
+HTTP 200  8.58 s  model: gpt-5.4-nano-2026-03-17  mode: balanced
+HTTP 200  8.03 s  model: gpt-5.4-nano-2026-03-17  mode: balanced
+HTTP 200  7.86 s  model: gpt-5.4-nano-2026-03-17  mode: balanced
+HTTP 200  7.48 s  model: gpt-5.4-nano-2026-03-17  mode: balanced
+
+PS> POST https://<foundry-account>.services.ai.azure.com/openai/v1/chat/completions model=router-practice routing_config={mode:quality}   (two hard prompts)
+HTTP 200  7.26 s  model: gpt-5.4-nano-2026-03-17  mode: quality
+HTTP 200  7.46 s  model: gpt-5.4-nano-2026-03-17  mode: quality
+  saved raw\s04c_reuse_calls.json
+
+Models that answered:
+ 12  gpt-5.4-nano-2026-03-17
+[2026-12-03 15:25:56 +08:00] STAGE4C=DONE window 2026-12-03T07:24:52Z .. 2026-12-03T07:25:56Z

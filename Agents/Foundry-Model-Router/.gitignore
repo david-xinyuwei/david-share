@@ -1,0 +1,5 @@
+out/
+__pycache__/
+*.pyc
+# results/console/*.log are the run's evidence; the repository root ignores *.log
+!*.log
