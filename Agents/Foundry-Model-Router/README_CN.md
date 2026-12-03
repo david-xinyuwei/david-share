@@ -2,7 +2,7 @@
 
 [![实测](https://img.shields.io/badge/%E5%AE%9E%E6%B5%8B-2026%E5%B9%B411%E6%9C%8830%E6%97%A5%20%C2%B7%20Sweden%20Central-0078D4)](docs/RESULTS_CN.md#测试环境)
 [![方法](https://img.shields.io/badge/%E6%96%B9%E6%B3%95-Microsoft%20Learn%20%E7%9A%84%20model%20router%20%E9%A1%B5%E9%9D%A2-0078D4)](https://learn.microsoft.com/en-us/azure/foundry/openai/concepts/model-router)
-[![测试](https://img.shields.io/badge/%E6%B5%8B%E8%AF%95-4%20%E9%A1%B9%20%C2%B7%204%20%E9%A1%B9%E4%B8%8E%E6%96%87%E6%A1%A3%E4%B8%80%E8%87%B4%20%C2%B7%201%20%E9%A1%B9%2012%E6%9C%883%E6%97%A5%E6%9C%AA%E5%A4%8D%E7%8E%B0-0078D4)](#实现效果)
+[![测试](https://img.shields.io/badge/%E6%B5%8B%E8%AF%95-4%20%E9%A1%B9%20%C2%B7%204%20%E9%A1%B9%E4%B8%8E%E6%96%87%E6%A1%A3%E4%B8%80%E8%87%B4%20%C2%B7%201%20%E9%A1%B9%2012%E6%9C%883%E6%97%A5%E6%9C%AA%E5%A4%8D%E7%8E%B0-0078D4)](docs/RESULTS_CN.md#每项测试及其结果)
 [![运行](https://img.shields.io/badge/%E8%BF%90%E8%A1%8C-PowerShell%207%20%2B%20Azure%20CLI-0078D4)](#操作步骤)
 [![离线测试](https://img.shields.io/badge/%E7%A6%BB%E7%BA%BF%E6%B5%8B%E8%AF%95-15%20%E4%B8%AA%20unittest-0078D4)](docs/TESTING_CN.md)
 
@@ -30,29 +30,20 @@ Microsoft Foundry 的 model router 为每个提示词从一个模型池里选一
 依据这里的数字下结论之前，先了解四件事：
 
 - **正式发布还是预览版。** model router 版本 `2025-11-18` 已正式发布。Microsoft Learn 的 [What's new in model router](https://learn.microsoft.com/en-us/azure/foundry/foundry-models/whats-new-model-router) 把 Auto、Messages API、按请求的控制项、Responses API 的会话亲和、路由请求优先交给自己的部署，以及 AI Gateway 里的自动选模型标为预览版；原生的 Responses API 支持没有标预览。上面那张博客配图则在 Responses 和 Messages 两个 API 上共用一个 Preview 标记。
-- **一次运行，一次一个请求。** 每个数字都是 2026 年 11 月 30 日的一次观测，从东亚的一台电脑经互联网发到瑞典中部。计时从发出请求到收完整个回答，包含这段网络传输时间。这些数字描述的是这次运行，不是基准测试。
+- **一次运行，一次一个请求。** 每个数字都是 2026 年 11 月 30 日的一次观测，从东亚的一台电脑经互联网发到瑞典中部。计时从发出请求到收完整个回答，包含这段网络传输时间。这些数字是单次观测，不是基准测试。
 - **占位符。** `results/` 里的订阅、租户、用户、资源组和 Foundry 资源名都换成了 `<foundry-account>` 这类占位符；请求 ID 保留。记录里没有任何密钥或令牌。
 - **提示词。** 大多数请求用的是微软 AI Gateway 实验 lab 28 的 10 道题，5 道简单、5 道难；两轮对话和工具调用是我们自己的。相对 Learn 示例的改动列在 [`docs/RESULTS_CN.md`](docs/RESULTS_CN.md#方法)。
 
 ## 实现效果
 
-全部测试，按阶段脚本的顺序编号：
-
-| 测试 | 来源 | 检查什么 | 结果 |
-|---|---|---|---|
-| 1 | Learn，model router | 直接调用 model router：Responses API、多轮、工具、Chat Completions | 与文档一致 |
-| 2 | Learn，model router | Auto（预览版） | 与文档一致：回答的是我们没有部署的模型 |
-| 3 | Learn，model router | 优先使用自己的部署（预览版） | 11 月 30 日与文档一致：部署命令发出 11.1 分钟后，10 个请求没有一个用 router 容量；12 月 3 日没有复现 |
-| 4 | Learn，model router | 用 Messages API 调 Claude（预览版） | 与文档一致，在第二个订阅上测 |
-
-经 AI Gateway 使用 model router 的测试在配套仓库里实测，见 [Azure-AI-Gateway 的结果 3](https://github.com/david-xinyuwei/david-share/blob/master/Agents/Azure-AI-Gateway/README_CN.md#结果-3网关的模型选择把所有难题都交给了较大的模型)；下面的结果 4 是它的概括。
-
-4 项结果：
+按阶段脚本的顺序，4 项结果：
 
 1. [直接调用 model router，多轮和工具都能用，Auto 不需要部署](#结果-1直接调用-model-router多轮和工具都能用auto-不需要部署)：每次调用的排序（ranking）用时 23 到 34 ms。
 2. [11 月 30 日路由请求转到了我们自己的部署上，12 月 3 日没有](#结果-211-月-30-日路由请求转到了我们自己的部署上12-月-3-日没有)：11 月 30 日计入统计的 20 次全部记在我们的部署上，router 容量上为 0；12 月 3 日无论在新资源还是在 11 月 30 日的资源上，每个请求都计在 `router-practice` 上。
 3. [Messages API 能路由 Claude 模型](#结果-3messages-api-能路由-claude-模型)：两个提示词 Auto 都选了 `claude-opus-5-5`。
 4. [通过 AI Gateway 时，model router 只负责排序，回答的是我们自己的部署](#结果-4通过-ai-gateway-时model-router-只负责排序回答的是我们自己的部署)：所有难题都交给了 `gpt-6-sol`；门户 trace 里排序用了 31 ms。
+
+数据来源：结果 1 到 3 来自直接调用 model router 的 4 项测试，2026 年 11 月 30 日在瑞典中部（Sweden Central）的一个订阅里运行，用的是 lab 28 的 10 道题：测试 1 和 2 合成结果 1；测试 4 用 Messages API，在另一个有 Claude 部署的订阅上运行。结果 4 概括的是配套仓库里的一项测试，即 [Azure-AI-Gateway 的结果 3](https://github.com/david-xinyuwei/david-share/blob/master/Agents/Azure-AI-Gateway/README_CN.md#结果-3网关的模型选择把所有难题都交给了较大的模型)，它的脚本和原始响应都在那里。12 月 3 日用发布的脚本重放，复现了结果 1，没有复现结果 2；[`docs/RESULTS_CN.md`](docs/RESULTS_CN.md#12-月-3-日的重放) 逐个窗口列出了重放结果，日志和原始文件在 [`results/replay/`](results/replay/)。[`docs/RESULTS_CN.md`](docs/RESULTS_CN.md#每项测试及其结果) 还列出了每项测试的结果、测试环境、每个阶段的用时和运行中出过的问题。11 月 30 日运行的控制台日志和保存的响应在 [`results/`](results/)，各项结果的数字在 [`results/summary.json`](results/summary.json)；[`docs/TESTING_CN.md`](docs/TESTING_CN.md) 说明每个脚本和离线测试做什么；图片的来源见 [`NOTICE.md`](NOTICE.md) 和 [`images/SOURCES.json`](images/SOURCES.json)。
 
 ### 结果 1：直接调用 model router，多轮和工具都能用，Auto 不需要部署
 
@@ -122,7 +113,7 @@ HTTP 200  6.72 s  model: gpt-6-luna
 - **被计了两次（我们的推断）。** 窗口 C 的 10 个请求在我们的部署上计成 20；窗口 B 也能用这个解释对上：假设 9 个由 router 容量回答、各在 `router-practice` 名下计一次，3 个由我们的部署回答、各计两次。也就是说，我们的部署回答的请求看起来被计了两次，两次都记在我们的部署名下。窗口 A 的 16 个请求计成 17，多出的一个我们无法解释。
 - **一个请求计几次可能取决于 API（同样是推断）。** 窗口 B 和 C 只发了 Chat Completions 请求。当天稍后，在我们的部署已经存在时，我们把窗口 A 的调用（其中有 Responses API 请求）又发了一遍：发给 `router-practice` 的 16 个请求，我们部署上的计数少于这批请求数的两倍，`router-practice` 上又出现了一次无法解释的计数。这个指标适合用来看是哪个部署回答了请求，不适合用来数请求。
 
-**12 月 3 日的重放没有复现这一点。** 我们在同一订阅的一个新资源组里，从零开始把发布的脚本又跑了一遍，等待时间相同（[`results/replay/`](results/replay/)）；之后把 10 个提示词再发了两次，一次发到这个资源上（窗口 D），一次发到我们 11 月 30 日那次运行的资源上（窗口 E），那里的 `gpt-5.4-nano` 在 11 月 30 日计下了窗口 C 的全部请求。窗口 B 到 E 的每个响应都写着 `gpt-5.4-nano-2026-03-17`，和我们那次运行一样，但 Azure Monitor 把每个路由请求都计在 `router-practice` 上：
+**12 月 3 日的重放没有复现这一点。** 我们在同一订阅的一个新资源组里，从零开始把发布的脚本又跑了一遍，等待时间相同（[`results/replay/`](results/replay/)）；之后把 10 个提示词再发了两次，一次发到这个资源上（窗口 D），一次发到我们 11 月 30 日那次运行的资源上（窗口 E），那里的 `gpt-5.4-nano` 在 11 月 30 日计下了窗口 C 的全部请求。窗口 B 到 E 的每个响应都写着 `gpt-5.4-nano-2026-03-17`，和 11 月 30 日一样，但 Azure Monitor 把每个路由请求都计在 `router-practice` 上：
 
 | 窗口（UTC，12 月 3 日） | 时间点 | 发给 `router-practice` 的请求 | 计在 `router-practice` 上 | 计在我们的 `gpt-5.4-nano` 上 |
 |---|---|---|---|---|
@@ -202,32 +193,38 @@ Learn 对两种用法的比较（截至 2026 年 11 月 17 日，引自[该页�
 | 工具和参数 | 丢掉选中模型不支持的可选参数 | 选中的模型不支持某个参数时返回错误 |
 | 计费 | 每 100 万输入 token 收一笔路由费，加上选中模型的用量 | AI Gateway 自己的费用，加上后端的用量；预览期间不收 model router 的费用 |
 
+### 耗时与费用
+
+| 阶段 | 2026 年 11 月 30 日运行中的实测值 |
+|---|---|
+| model router 部署和窗口 A 的调用（第 4 步） | 1.7 分钟 |
+| 优先用自己的部署（第 5 步） | 脚本共 4.0 分钟，前后跨 11.8 分钟，因为窗口 C 要在部署大约 10 分钟后才发 |
+| 自己的部署接手路由请求 | 11 月 30 日，部署命令发出 11.1 分钟后的窗口 C 全部计在它上面，2.2 分钟后的窗口 B 只有一部分（[结果 2](#结果-211-月-30-日路由请求转到了我们自己的部署上12-月-3-日没有)）；12 月 3 日，没有一个窗口计在它上面 |
+| 排序，每次调用 | 23 到 34 ms |
+| Messages API 调用（第 6 步） | 0.5 分钟 |
+
+每个阶段的开始和结束时间见 [`docs/RESULTS_CN.md`](docs/RESULTS_CN.md#每个阶段用了多长时间)。
+
+费用：Azure Cost Management 对运行所用的资源组，2026 年 11 月 30 日（UTC）计费 0.17 美元。这个资源组里还有配套仓库 [Azure-AI-Gateway](https://github.com/david-xinyuwei/david-share/tree/master/Agents/Azure-AI-Gateway) 的测试；本测试那一行是 0.0138 美元：
+
+| 账单项目，2026 年 11 月 30 日（UTC） | 测试 | 美元 |
+|---|---|---|
+| `gpt-6-sol` 的 token | AI Gateway | 0.1159 |
+| `gpt-5.4-mini` 的 token | AI Gateway | 0.0319 |
+| `gpt-5.4-nano` 和 `gpt-6-luna` 的 token，model router 路由费 | model router | 0.0138 |
+| Microsoft Defender for AI Services：我们订阅开启的安全方案，步骤不会开启它 | 两项都有 | 0.0020 |
+| Log Analytics 接入网关的 OpenTelemetry 数据 | AI Gateway | 0.0020 |
+| Azure AI Gateway | AI Gateway | 账单里没有这一项 |
+| 合计 | 两项都有 | 0.1658 |
+
+不在这份账单里的：[结果 3](#结果-3messages-api-能路由-claude-模型) 的 Messages API 调用，计在第二个订阅上；12 月 3 日的重放，我们 12 月 3 日查询时 Cost Management 里还没有它的记录。按天、按计量项的全部费用见 [`results/cost.json`](results/cost.json)。
+
 ### 本测试没有覆盖的内容
 
 - 由预配吞吐量（PTU）部署承接路由请求、除要求 Quality 以外的按请求控制项、超过一次后续轮次的会话亲和，以及路由子集里的 Claude 模型：测试订阅部署不了 Claude。
 - 逐个新模型、Foundry 门户里 model router 的 Monitor 选项卡和评估，以及 model router 配合 agent 与编程工具使用。
 - 并发压力：每个请求都是从一台电脑单独发出的。
-- 11 月 30 日这次运行没有门户截图：本页的两张门户截图来自我们较早在同一订阅一个网关上的运行。
-
-### 详细内容在哪里
-
-| 想看 | 去读 |
-|---|---|
-| 测试环境、我们相对 Learn 示例的改动、每项测试的输入和输出、运行中出过的问题 | [`docs/RESULTS_CN.md`](docs/RESULTS_CN.md) |
-| 每个脚本做什么、离线测试检查什么、不能证明什么 | [`docs/TESTING_CN.md`](docs/TESTING_CN.md) |
-| 本页每个数字对应的数据 | [`results/summary.json`](results/summary.json)，由 [`results/console/`](results/console/) 和 [`results/raw/`](results/raw/) 生成 |
-| 12 月 3 日的重放，逐个窗口 | [`docs/RESULTS_CN.md`](docs/RESULTS_CN.md#12-月-3-日的重放)、[`results/replay/`](results/replay/) |
-| 图片从哪里来 | [`images/SOURCES.json`](images/SOURCES.json)、[`NOTICE.md`](NOTICE.md) |
-| 通过 AI Gateway 使用 model router，以及相应的脚本和原始响应 | [Azure-AI-Gateway](https://github.com/david-xinyuwei/david-share/tree/master/Agents/Azure-AI-Gateway) |
-
-| 目录或文件 | 内容 |
-|---|---|
-| `scripts/` | 操作步骤里的各阶段脚本、`remove.ps1`，以及把一次运行汇总成数字的 `build_results.py` |
-| `results/` | `console/`：每个阶段一份日志；`raw/`：保存的响应和资源记录；`summary.json`：本页的数字；`portal_observations.json`：从两张门户截图上读出的数值；`replay/`：12 月 3 日的重放，带它自己的 `summary.json` |
-| `tests/` | 不需要登录的离线测试 |
-| `docs/` | 结果页和测试页，英文和中文各一份 |
-| `images/` | 微软的博客配图和两张 Learn 配图、我们的两张门户截图和测试环境图 |
-| `NOTICE.md` | 图片和引文的来源，以及替换了哪些内容 |
+- 11 月 30 日的运行没有门户截图：本页的两张门户截图来自我们较早在同一订阅一个网关上的运行。
 
 ## Ignite 2026 的说法与我们的实测
 
@@ -246,16 +243,16 @@ Learn 对两种用法的比较（截至 2026 年 11 月 17 日，引自[该页�
 
 这些步骤在你自己的订阅里跑同样的测试。它们会创建一个资源组，里面有一个 Foundry 资源及其部署，以及给你的一个角色分配；最后一步删除这个资源组。第 6 步调用你已有的一个 Foundry 资源。要通过 AI Gateway 使用 model router，按 [Azure-AI-Gateway](https://github.com/david-xinyuwei/david-share/tree/master/Agents/Azure-AI-Gateway) 的第 1 到 5 步做。
 
-| 顺序 | 在哪里 | 做什么 | 命令 | 我们的用时 |
+| 顺序 | 在哪里 | 做什么 | 命令 | 大约用时 |
 |---|---|---|---|---|
-| 1 | 你的电脑 | 获取本仓库和官方 labs 的提示词，跑离线测试 | `git clone`、`python -m unittest` | 没有计时 |
-| 2 | 你的电脑 | 登录、设置变量、检查配额 | `az login`、`python scripts/preflight.py` | 没有计时 |
-| 3 | Azure | Foundry 资源、两个部署、给你的 Foundry User 角色 | `scripts/s00_foundry.ps1` | 这里没有计时：我们的运行在 AI Gateway 测试的第一阶段创建了它们 |
+| 1 | 你的电脑 | 获取本仓库和官方 labs 的提示词，跑离线测试 | `git clone`、`python -m unittest` | 没有测 |
+| 2 | 你的电脑 | 登录、设置变量、检查配额 | `az login`、`python scripts/preflight.py` | 没有测 |
+| 3 | Azure | Foundry 资源、两个部署、给你的 Foundry User 角色 | `scripts/s00_foundry.ps1` | 没有测：11 月 30 日由 AI Gateway 测试的第一阶段创建 |
 | 4 | Foundry | model router 部署；Responses API、多轮、工具、Chat Completions、Auto | `scripts/s04_router_setup.ps1`、`s04_router_calls.ps1` | 1.7 分钟 |
 | 5 | Foundry、Azure Monitor | 优先用自己的部署 | `scripts/s04c_reuse.ps1`、`s04e_reuse_window_c.ps1`、`s04d_metrics.py` | 脚本共 4.0 分钟，前后跨 11.8 分钟 |
 | 6 | Foundry，可选 | 用 Messages API 调 Claude | `scripts/s04f_messages.ps1` | 0.5 分钟 |
 | 7 | 你的电脑 | 把你的运行结果汇总成数字 | `python scripts/build_results.py --run out --out out/summary.json` | 几秒 |
-| 8 | Azure | 删除所有资源 | `scripts/remove.ps1 -Delete` | 我们没有运行 |
+| 8 | Azure | 删除所有资源 | `scripts/remove.ps1 -Delete` | 没有测：我们没有运行 |
 
 前提条件：
 
@@ -264,7 +261,7 @@ Learn 对两种用法的比较（截至 2026 年 11 月 17 日，引自[该页�
 - **工具。** PowerShell 7、Azure CLI、Python 3.10 或更高版本（只用标准库）和 Git。测试环境：Windows 11，PowerShell 7.7.0，Azure CLI 2.93.0，Python 3.13.15；下面那次重放用的是 PowerShell 7.6.10、Azure CLI 2.91.0 和 Python 3.12.10。
 - **官方 AI Gateway labs 的提示词**，提交 `feac191`：脚本从你的克隆里读取 lab 28 的 `prompts.json`。第 1 步会获取它。
 - **只有第 6 步需要**：一个带 Claude 部署的 Foundry 资源，所在订阅能购买 Marketplace 产品，并且你有用 Microsoft Entra ID 调用它的角色。
-- **费用。** 模型调用按部署的价格、按 token 计费，model router 还按每 100 万个输入 token 收路由费（见[结果 4](#结果-4通过-ai-gateway-时model-router-只负责排序回答的是我们自己的部署)里 Learn 的表格）。步骤里没有预配（provisioned）类的部署。本页没有给出我们这次运行的费用。
+- **费用。** 模型调用按部署的价格、按 token 计费，model router 还按每 100 万个输入 token 收路由费（见[结果 4](#结果-4通过-ai-gateway-时model-router-只负责排序回答的是我们自己的部署)里 Learn 的表格）。步骤里没有预配（provisioned）类的部署。实测那次运行的费用见[耗时与费用](#耗时与费用)。
 
 执行边界。结果来自 2026 年 11 月 30 日实际运行的脚本。为了发布本仓库，脚本改成从环境变量读取名称和目录，`common.ps1` 只保留 model router 各阶段用到的部分，`s00_foundry.ps1` 和 `remove.ps1` 是新加的（[清单](docs/RESULTS_CN.md#发布的脚本和实际运行时的差别)）。2026 年 12 月 3 日，我们在同一订阅的一个新资源组里，从零开始把发布的脚本跑了一遍：
 
@@ -321,7 +318,7 @@ python scripts/preflight.py
 [<time>] STAGE0=PASS
 ```
 
-每个阶段脚本都把控制台日志写到 `out/console/`，把要保留的响应写到 `out/raw/`，最后一行是 `STAGE<n>=PASS` 或 `STAGE<n>=DONE`。阶段编号沿用我们那次运行，那次运行里第 4 阶段是 model router 部分。
+每个阶段脚本都把控制台日志写到 `out/console/`，把要保留的响应写到 `out/raw/`，最后一行是 `STAGE<n>=PASS` 或 `STAGE<n>=DONE`。阶段编号沿用 11 月 30 日的运行，那次运行里第 4 阶段是 model router 部分。
 
 ### 4. 部署 model router 并调用
 
@@ -383,5 +380,5 @@ BUILD_RESULTS=WRITTEN out\summary.json (<n> chars)
 | `Set the environment variable <NAME> (README, step 2)` | 缺少第 2 步的某个变量 | 设置后重跑这一步 |
 | 刚做完第 3 步，Foundry 资源返回 HTTP 401 或 403 | 你的 Foundry User 角色还没生效 | `s04_router_calls.ps1` 每 20 s 重试一次；如果它放弃了，等几分钟再跑一次 |
 | `Failed to list key. disableLocalAuth is set to be true` | Foundry 资源关闭了本地密钥 | 正常现象：脚本用 Entra 令牌调用它 |
-| `s04_router_setup.ps1 -Claude` 停下：部署 Claude 需要填组织、行业和国家，或者 router 部署拒绝了没有部署的 Claude 模型 | 我们的运行里是 Claude 部署先失败了 | 先把 Claude 模型部署成功，再把它们加进路由子集；或者不带 `-Claude` 运行 |
+| `s04_router_setup.ps1 -Claude` 停下：部署 Claude 需要填组织、行业和国家，或者 router 部署拒绝了没有部署的 Claude 模型 | 11 月 30 日是 Claude 部署先失败了 | 先把 Claude 模型部署成功，再把它们加进路由子集；或者不带 `-Claude` 运行 |
 | 部署 Claude 时出现 Marketplace 错误 `This subscription is internal or sandbox` | 这个订阅不能购买 Marketplace 产品 | 去掉 `-Claude` 并跳过第 6 步，或者换一个订阅 |

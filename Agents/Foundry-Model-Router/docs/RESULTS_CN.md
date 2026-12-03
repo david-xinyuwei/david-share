@@ -2,7 +2,20 @@
 
 [README](../README_CN.md) · [测试](TESTING_CN.md) · [English](RESULTS.md)
 
-本页放的是 README 概括掉的内容：测试在哪里跑、我们相对 Microsoft Learn 的示例改了什么、每个阶段用了多长时间、运行中出过哪些问题，以及每项测试在 README 里没有展开的部分。所有数字都来自 [`results/summary.json`](../results/summary.json)，它由 [`scripts/build_results.py`](../scripts/build_results.py) 根据 [`results/console/`](../results/console/) 里的控制台日志和 [`results/raw/`](../results/raw/) 里保存的响应生成。
+本页放的是 README 概括掉的内容：每项测试及其结果、测试在哪里跑、我们相对 Microsoft Learn 的示例改了什么、每个阶段用了多长时间、运行中出过哪些问题，以及每项测试在 README 里没有展开的部分。所有数字都来自 [`results/summary.json`](../results/summary.json)，它由 [`scripts/build_results.py`](../scripts/build_results.py) 根据 [`results/console/`](../results/console/) 里的控制台日志和 [`results/raw/`](../results/raw/) 里保存的响应生成。
+
+## 每项测试及其结果
+
+全部测试，按阶段脚本的顺序编号，最后一列是 README 里报告它的结果编号：
+
+| 测试 | 来源 | 检查什么 | 结果 | README 结果编号 |
+|---|---|---|---|---|
+| 1 | Learn，model router | 直接调用 model router：Responses API、多轮、工具、Chat Completions | 与文档一致 | 1 |
+| 2 | Learn，model router | Auto（预览版） | 与文档一致：回答的是我们没有部署的模型 | 1 |
+| 3 | Learn，model router | 优先使用自己的部署（预览版） | 11 月 30 日与文档一致：部署命令发出 11.1 分钟后，10 个请求没有一个用 router 容量；12 月 3 日没有复现 | 2 |
+| 4 | Learn，model router | 用 Messages API 调 Claude（预览版） | 与文档一致，在第二个订阅上测 | 3 |
+
+README 的结果 4，即经 AI Gateway 使用 model router，是配套仓库里的一项测试：[Azure-AI-Gateway 的结果 3](https://github.com/david-xinyuwei/david-share/blob/master/Agents/Azure-AI-Gateway/README_CN.md#结果-3网关的模型选择把所有难题都交给了较大的模型)。
 
 ## 测试环境
 

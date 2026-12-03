@@ -2,7 +2,7 @@
 
 [![Measured](https://img.shields.io/badge/measured-30%20Nov%202026%20%C2%B7%20Sweden%20Central-0078D4)](docs/RESULTS.md#test-setup)
 [![Method](https://img.shields.io/badge/method-Microsoft%20Learn%20model%20router%20pages-0078D4)](https://learn.microsoft.com/en-us/azure/foundry/openai/concepts/model-router)
-[![Tests](https://img.shields.io/badge/tests-4%20%C2%B7%204%20as%20documented%20%C2%B7%201%20not%20reproduced%20on%203%20Dec-0078D4)](#results)
+[![Tests](https://img.shields.io/badge/tests-4%20%C2%B7%204%20as%20documented%20%C2%B7%201%20not%20reproduced%20on%203%20Dec-0078D4)](docs/RESULTS.md#every-test-and-its-outcome)
 [![Run it](https://img.shields.io/badge/run%20it-PowerShell%207%20%2B%20Azure%20CLI-0078D4)](#steps)
 [![Offline tests](https://img.shields.io/badge/offline%20tests-15%20unittest-0078D4)](docs/TESTING.md)
 
@@ -30,29 +30,20 @@ What the figure shows: where each request went and where we took our readings. T
 Four things to know before you rely on a number:
 
 - **Generally available or preview.** Model router version `2025-11-18` is generally available. Microsoft Learn's [What's new in model router](https://learn.microsoft.com/en-us/azure/foundry/foundry-models/whats-new-model-router) marks Auto, the Messages API, per-request controls, session affinity for the Responses API, serving routed requests from your own deployments and automatic model selection in AI Gateway as preview, and lists native Responses API support without a preview label; the blog figure above puts one Preview badge on the Responses and Messages APIs together.
-- **One run, one request at a time.** Every number is one observation from 30 November 2026, sent from one PC in East Asia over the internet to Sweden Central. Seconds run from sending a request to receiving its full answer and include that network path. They describe this run, not a benchmark.
+- **One run, one request at a time.** Every number is one observation from 30 November 2026, sent from one PC in East Asia over the internet to Sweden Central. Seconds run from sending a request to receiving its full answer and include that network path. They are single observations, not a benchmark.
 - **Placeholders.** In `results/`, the subscription, tenant, user, resource group and Foundry resource names are replaced by placeholders such as `<foundry-account>`. Request IDs are kept. The records hold no key or token.
 - **The prompts.** Most requests use the 10 prompts of lab 28 of Microsoft's AI Gateway labs, 5 simple and 5 hard; the two-turn conversation and the tool call are ours. What we changed against Learn's examples is listed in [`docs/RESULTS.md`](docs/RESULTS.md#method).
 
 ## Results
 
-Every test, numbered in the order of the stage scripts:
-
-| Test | Source | What we checked | Outcome |
-|---|---|---|---|
-| 1 | Learn, model router | model router called directly: Responses API, turns, tools, Chat Completions | as documented |
-| 2 | Learn, model router | Auto (preview) | as documented: a model we had not deployed answered |
-| 3 | Learn, model router | your own deployments first (preview) | as documented on 30 November: 0 of 10 requests on router capacity after 11.1 minutes; not reproduced on 3 December |
-| 4 | Learn, model router | Messages API with Claude (preview) | as documented, on a second subscription |
-
-Model router through AI Gateway is measured in the companion repository, as [Azure-AI-Gateway, result 3](https://github.com/david-xinyuwei/david-share/blob/master/Agents/Azure-AI-Gateway/README.md#result-3-model-selection-in-the-gateway-sent-every-hard-prompt-to-the-larger-model); result 4 below summarizes it.
-
-Four results:
+Four results, in the order of the stage scripts:
 
 1. [Model router called directly handled turns and tools, and Auto needed no deployment](#result-1-model-router-called-directly-handled-turns-and-tools-and-auto-needed-no-deployment): ranking took 23 to 34 ms per call.
 2. [Routed requests moved onto our own deployment on 30 November, not on 3 December](#result-2-routed-requests-moved-onto-our-own-deployment-on-30-november-not-on-3-december): on 30 November 20 of 20 counted requests on our deployment, 0 on router capacity; on 3 December every request was counted on `router-practice`, on a new resource and on the resource of 30 November.
 3. [The Messages API routed Claude models](#result-3-the-messages-api-routed-claude-models): Auto picked `claude-opus-5-5` for both prompts.
 4. [Through AI Gateway, model router only ranks and our deployment answers](#result-4-through-ai-gateway-model-router-only-ranks-and-our-deployment-answers): every hard prompt went to `gpt-6-sol`; ranking took 31 ms in the portal's trace.
+
+Where they come from: results 1 to 3 come from four tests of model router called directly, run on 30 November 2026 in one subscription in Sweden Central with the 10 prompts of lab 28: tests 1 and 2 make result 1, and test 4, the Messages API, ran on a second subscription that had Claude deployments. Result 4 summarizes a test of the companion repository, [Azure-AI-Gateway, result 3](https://github.com/david-xinyuwei/david-share/blob/master/Agents/Azure-AI-Gateway/README.md#result-3-model-selection-in-the-gateway-sent-every-hard-prompt-to-the-larger-model), which holds its scripts and raw responses. On 3 December a replay of the published scripts reproduced result 1 but not result 2; [`docs/RESULTS.md`](docs/RESULTS.md#the-replay-of-3-december) shows it window by window, and its logs and raw files are in [`results/replay/`](results/replay/). [`docs/RESULTS.md`](docs/RESULTS.md#every-test-and-its-outcome) also lists each test with its outcome, the setup, how long each stage took and what went wrong during the run. The console logs and saved responses of the run of 30 November are in [`results/`](results/), and [`results/summary.json`](results/summary.json) holds the numbers of the results; [`docs/TESTING.md`](docs/TESTING.md) says what each script and offline test does; [`NOTICE.md`](NOTICE.md) and [`images/SOURCES.json`](images/SOURCES.json) say where the pictures come from.
 
 ### Result 1: model router called directly handled turns and tools, and Auto needed no deployment
 
@@ -122,7 +113,7 @@ What to look at:
 - **Counted twice (our inference).** The 10 requests of window C appear as 20 on our deployment, and window B fits 9 requests on router capacity, counted once each under `router-practice`, plus 3 on our deployment, counted twice each. So a request that our deployment served seems to be counted twice, both times under our deployment's name. Window A counted 17 for 16 requests; we have no explanation for the extra one.
 - **The count per request may depend on the API (also our inference).** Windows B and C sent Chat Completions requests only. Later the same day we sent window A's calls again, Responses API requests among them, with our deployment in place: our deployment counted fewer than twice the 16 requests to `router-practice`, and `router-practice` again showed one count we cannot explain. Use the metric to see which deployment served the requests, not to count them.
 
-**The replay of 3 December did not reproduce this.** We ran the published scripts again from scratch, in a new resource group of the same subscription and with the same waits ([`results/replay/`](results/replay/)), then sent the 10 prompts once more on that resource (window D) and on the resource of our 30 November run (window E), whose `gpt-5.4-nano` had counted all of window C on 30 November. Every response of windows B to E named `gpt-5.4-nano-2026-03-17`, as in our run, but Azure Monitor counted every routed request on `router-practice`:
+**The replay of 3 December did not reproduce this.** We ran the published scripts again from scratch, in a new resource group of the same subscription and with the same waits ([`results/replay/`](results/replay/)), then sent the 10 prompts once more on that resource (window D) and on the resource of our 30 November run (window E), whose `gpt-5.4-nano` had counted all of window C on 30 November. Every response of windows B to E named `gpt-5.4-nano-2026-03-17`, as on 30 November, but Azure Monitor counted every routed request on `router-practice`:
 
 | Window (UTC, 3 December) | When | Requests sent to `router-practice` | Counted on `router-practice` | Counted on our `gpt-5.4-nano` |
 |---|---|---|---|---|
@@ -202,6 +193,32 @@ Learn compares the two ways of using model router (as of 17 November 2026; quote
 | Tools and parameters | drops optional parameters that the selected model does not support | a parameter that the chosen model does not support returns an error |
 | Billing | a routing fee for each 1 million input tokens, plus the selected model's usage | AI Gateway's own charges, plus your backends' usage; no model router fee during the preview |
 
+### Time and cost
+
+| Stage | Measured in the run of 30 November 2026 |
+|---|---|
+| The model router deployment and the calls of window A (step 4) | 1.7 minutes |
+| Your own deployments first (step 5) | 4.0 minutes of scripts over 11.8 minutes, because window C is sent about 10 minutes after the deployment |
+| Your deployment taking over the routed requests | on 30 November, window C, 11.1 minutes after the deployment command, was counted on it in full, and window B, after 2.2 minutes, in part ([result 2](#result-2-routed-requests-moved-onto-our-own-deployment-on-30-november-not-on-3-december)); on 3 December, no window was |
+| Ranking, per call | 23 to 34 ms |
+| The Messages API calls (step 6) | 0.5 minutes |
+
+Each stage's start and end are in [`docs/RESULTS.md`](docs/RESULTS.md#how-long-each-stage-took).
+
+Cost: Azure Cost Management billed 0.17 USD for 30 November 2026 (UTC) on the resource group of the run. The group also held the test of the companion repository [Azure-AI-Gateway](https://github.com/david-xinyuwei/david-share/tree/master/Agents/Azure-AI-Gateway); the row of this test is 0.0138 USD:
+
+| Item on the bill, 30 November 2026 (UTC) | Test | USD |
+|---|---|---|
+| `gpt-6-sol` tokens | AI Gateway | 0.1159 |
+| `gpt-5.4-mini` tokens | AI Gateway | 0.0319 |
+| `gpt-5.4-nano` and `gpt-6-luna` tokens, model router routing fee | model router | 0.0138 |
+| Microsoft Defender for AI Services, a security plan of our subscription that the steps do not turn on | both | 0.0020 |
+| Log Analytics ingestion of the gateway's OpenTelemetry data | AI Gateway | 0.0020 |
+| Azure AI Gateway | AI Gateway | no charge on the bill |
+| Total | both | 0.1658 |
+
+Not on this bill: the Messages API calls of [result 3](#result-3-the-messages-api-routed-claude-models), billed on the second subscription, and the replay of 3 December, which had no rows in Cost Management when we read it on 3 December. Every meter by day is in [`results/cost.json`](results/cost.json).
+
 ### What the test does not cover
 
 - Provisioned throughput (PTU) deployments serving routed requests, per-request controls other than asking for Quality, session affinity over more than one second turn, and Claude models inside a routing subset: the test subscription could not deploy Claude.
@@ -209,29 +226,9 @@ Learn compares the two ways of using model router (as of 17 November 2026; quote
 - Load: every request was sent alone from one PC.
 - Portal screenshots of the 30 November run: the two screenshots on this page come from our earlier run on a gateway of the same subscription.
 
-### Where to read more
-
-| You want to | Read |
-|---|---|
-| the setup, what we changed against Learn's examples, every test with its input and output, and what went wrong during the run | [`docs/RESULTS.md`](docs/RESULTS.md) |
-| what each script does, what the offline tests check and what they do not prove | [`docs/TESTING.md`](docs/TESTING.md) |
-| every number on this page as data | [`results/summary.json`](results/summary.json), built from [`results/console/`](results/console/) and [`results/raw/`](results/raw/) |
-| the replay of 3 December, window by window | [`docs/RESULTS.md`](docs/RESULTS.md#the-replay-of-3-december), [`results/replay/`](results/replay/) |
-| where the pictures come from | [`images/SOURCES.json`](images/SOURCES.json), [`NOTICE.md`](NOTICE.md) |
-| model router through AI Gateway, with its scripts and raw responses | [Azure-AI-Gateway](https://github.com/david-xinyuwei/david-share/tree/master/Agents/Azure-AI-Gateway) |
-
-| Directory or file | What it holds |
-|---|---|
-| `scripts/` | the stage scripts of the Steps, `remove.ps1`, and `build_results.py`, which turns a run into numbers |
-| `results/` | `console/`: one log per stage; `raw/`: the saved responses and resource records; `summary.json`: the numbers of this page; `portal_observations.json`: the values read off the two portal screenshots; `replay/`: the replay of 3 December, with its own `summary.json` |
-| `tests/` | offline tests that need no sign-in |
-| `docs/` | the results and testing pages, in English and Chinese |
-| `images/` | Microsoft's blog figure and two Learn figures, our two portal screenshots and the setup figure |
-| `NOTICE.md` | where the pictures and quotations come from and what was replaced |
-
 ## Ignite 2026 statements and what we measured
 
-| Statement | Source | What we measured | Holds in our run? |
+| Statement | Source | What we measured | Holds in the test? |
 |---|---|---|---|
 | Auto (preview): set `"model": "auto"`, nothing to deploy | Foundry Blog figure; Learn | `auto` answered on our resource without any deployment for it; for the hard prompt with `gpt-6-luna`, which we had not deployed ([result 1](#result-1-model-router-called-directly-handled-turns-and-tools-and-auto-needed-no-deployment)) | yes |
 | Native Responses API support, with multi-turn and tools | Learn | a second turn with `previous_response_id` and a function call through `router-practice` ([result 1](#result-1-model-router-called-directly-handled-turns-and-tools-and-auto-needed-no-deployment)) | yes |
@@ -246,16 +243,16 @@ Learn compares the two ways of using model router (as of 17 November 2026; quote
 
 These steps run the same tests in your own subscription. They create one resource group with a Foundry resource, its deployments and a role assignment for you; the last step deletes the group. Step 6 calls a Foundry resource that you already have. To use model router through AI Gateway, follow steps 1 to 5 of [Azure-AI-Gateway](https://github.com/david-xinyuwei/david-share/tree/master/Agents/Azure-AI-Gateway).
 
-| Order | Where | What | Command | Our run took |
+| Order | Where | What | Command | Takes about |
 |---|---|---|---|---|
-| 1 | your PC | get this repository and the prompts of the official labs, run the offline tests | `git clone`, `python -m unittest` | not timed |
-| 2 | your PC | sign in, set the variables, check quota | `az login`, `python scripts/preflight.py` | not timed |
-| 3 | Azure | Foundry resource, two deployments, Foundry User role for you | `scripts/s00_foundry.ps1` | not timed here: our run created them in the AI Gateway test's first stage |
+| 1 | your PC | get this repository and the prompts of the official labs, run the offline tests | `git clone`, `python -m unittest` | not measured |
+| 2 | your PC | sign in, set the variables, check quota | `az login`, `python scripts/preflight.py` | not measured |
+| 3 | Azure | Foundry resource, two deployments, Foundry User role for you | `scripts/s00_foundry.ps1` | not measured: on 30 November the AI Gateway test's first stage created them |
 | 4 | Foundry | model router deployment; Responses API, turns, a tool, Chat Completions, Auto | `scripts/s04_router_setup.ps1`, `s04_router_calls.ps1` | 1.7 minutes |
 | 5 | Foundry, Azure Monitor | your own deployments first | `scripts/s04c_reuse.ps1`, `s04e_reuse_window_c.ps1`, `s04d_metrics.py` | 4.0 minutes of scripts over 11.8 minutes |
 | 6 | Foundry, optional | Messages API with Claude | `scripts/s04f_messages.ps1` | 0.5 minutes |
 | 7 | your PC | turn your run into numbers | `python scripts/build_results.py --run out --out out/summary.json` | seconds |
-| 8 | Azure | remove everything | `scripts/remove.ps1 -Delete` | not run by us |
+| 8 | Azure | remove everything | `scripts/remove.ps1 -Delete` | not measured: we did not run it |
 
 Prerequisites:
 
@@ -264,7 +261,7 @@ Prerequisites:
 - **Tools.** PowerShell 7, the Azure CLI, Python 3.10 or later (standard library only) and Git. Tested on Windows 11 with PowerShell 7.7.0, Azure CLI 2.93.0 and Python 3.13.15; the replay below used PowerShell 7.6.10, Azure CLI 2.91.0 and Python 3.12.10.
 - **The prompts of the official AI Gateway labs** at commit `feac191`: the scripts read lab 28's `prompts.json` from your clone. Step 1 gets it.
 - **Step 6 only**: a Foundry resource with Claude deployments, in a subscription that can buy Marketplace offers, and a role that lets you call it with Microsoft Entra ID.
-- **Cost.** Model calls are billed per token at the deployments' prices, and model router adds a routing fee for each 1 million input tokens (Learn's table in [result 4](#result-4-through-ai-gateway-model-router-only-ranks-and-our-deployment-answers)). Nothing in the steps is a provisioned deployment. This page does not report what our run cost.
+- **Cost.** Model calls are billed per token at the deployments' prices, and model router adds a routing fee for each 1 million input tokens (Learn's table in [result 4](#result-4-through-ai-gateway-model-router-only-ranks-and-our-deployment-answers)). Nothing in the steps is a provisioned deployment. What the measured run cost is under [Time and cost](#time-and-cost).
 
 Execution boundary. The results come from the scripts as they ran on 30 November 2026. For this repository the scripts read names and folders from environment variables, `common.ps1` keeps only what the model router stages use, and `s00_foundry.ps1` and `remove.ps1` are new ([list](docs/RESULTS.md#what-the-published-scripts-change-against-the-run)). On 3 December 2026 we ran the published scripts from scratch in a new resource group of the same subscription:
 
@@ -321,7 +318,7 @@ It creates the resource group and the Foundry resource with the deployments `gpt
 [<time>] STAGE0=PASS
 ```
 
-Every stage script writes its console log to `out/console/` and the responses it keeps to `out/raw/`, and ends with a line `STAGE<n>=PASS` or `STAGE<n>=DONE`. The stage numbers follow our run, in which stage 4 was the model router part.
+Every stage script writes its console log to `out/console/` and the responses it keeps to `out/raw/`, and ends with a line `STAGE<n>=PASS` or `STAGE<n>=DONE`. The stage numbers follow the run of 30 November, in which stage 4 was the model router part.
 
 ### 4. Deploy model router and call it
 
@@ -383,5 +380,5 @@ It ends with `REMOVE=PASS` when the group is gone and no soft-deleted Foundry re
 | `Set the environment variable <NAME> (README, step 2)` | a variable of step 2 is missing | set it and run the step again |
 | HTTP 401 or 403 from the Foundry resource right after step 3 | your Foundry User role is not in effect yet | `s04_router_calls.ps1` retries every 20 s; if it gives up, wait a few minutes and run it again |
 | `Failed to list key. disableLocalAuth is set to be true` | the Foundry resource has local keys off | expected: the scripts call it with an Entra token |
-| `s04_router_setup.ps1 -Claude` stops: the Claude deployments need organization, industry and country, or the router deployment refuses Claude models that have no deployment | in our run the Claude deployments failed first | deploy the Claude models successfully before adding them to the subset, or run without `-Claude` |
+| `s04_router_setup.ps1 -Claude` stops: the Claude deployments need organization, industry and country, or the router deployment refuses Claude models that have no deployment | on 30 November the Claude deployments failed first | deploy the Claude models successfully before adding them to the subset, or run without `-Claude` |
 | Marketplace error `This subscription is internal or sandbox` when deploying Claude | the subscription cannot buy Marketplace offers | skip `-Claude` and step 6, or use another subscription |

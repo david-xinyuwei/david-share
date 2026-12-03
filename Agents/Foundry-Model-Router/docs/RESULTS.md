@@ -2,7 +2,20 @@
 
 [README](../README.md) · [Testing](TESTING.md) · [中文](RESULTS_CN.md)
 
-This page holds what the README summarizes: where the test ran, what we changed against Microsoft Learn's examples, how long each stage took, what went wrong during the run, and the parts of each test that the README leaves out. Every number comes from [`results/summary.json`](../results/summary.json), which [`scripts/build_results.py`](../scripts/build_results.py) builds from the console logs in [`results/console/`](../results/console/) and the saved responses in [`results/raw/`](../results/raw/).
+This page holds what the README summarizes: every test and its outcome, where the test ran, what we changed against Microsoft Learn's examples, how long each stage took, what went wrong during the run, and the parts of each test that the README leaves out. Every number comes from [`results/summary.json`](../results/summary.json), which [`scripts/build_results.py`](../scripts/build_results.py) builds from the console logs in [`results/console/`](../results/console/) and the saved responses in [`results/raw/`](../results/raw/).
+
+## Every test and its outcome
+
+Every test, numbered in the order of the stage scripts, with the number of the README result that reports it:
+
+| Test | Source | What we checked | Outcome | README result |
+|---|---|---|---|---|
+| 1 | Learn, model router | model router called directly: Responses API, turns, tools, Chat Completions | as documented | 1 |
+| 2 | Learn, model router | Auto (preview) | as documented: a model we had not deployed answered | 1 |
+| 3 | Learn, model router | your own deployments first (preview) | as documented on 30 November: 0 of 10 requests on router capacity after 11.1 minutes; not reproduced on 3 December | 2 |
+| 4 | Learn, model router | Messages API with Claude (preview) | as documented, on a second subscription | 3 |
+
+README result 4, model router through AI Gateway, is a test of the companion repository: [Azure-AI-Gateway, result 3](https://github.com/david-xinyuwei/david-share/blob/master/Agents/Azure-AI-Gateway/README.md#result-3-model-selection-in-the-gateway-sent-every-hard-prompt-to-the-larger-model).
 
 ## Test setup
 
