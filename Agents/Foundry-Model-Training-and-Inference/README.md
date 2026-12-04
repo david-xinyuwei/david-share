@@ -4,18 +4,19 @@
 [![Training](https://img.shields.io/badge/training-Managed%20Training%20%2B%20Programmed%20Training%20%C2%B7%20SFT-0078D4)](#managed-training-and-programmed-training)
 [![Serving](https://img.shields.io/badge/serving-Managed%20compute%20%C2%B7%20LoRA%20adapters%20(preview)-0078D4)](#results)
 [![Deploy](https://img.shields.io/badge/deploy-Bicep%20%2B%20Python-0078D4)](#steps)
-[![Offline tests](https://img.shields.io/badge/offline%20tests-30%20unittest-0078D4)](docs/TESTING.md)
+[![Offline tests](https://img.shields.io/badge/offline%20tests-43%20unittest-0078D4)](docs/TESTING.md)
 
 Author: Xinyu Wei · [中文](README_CN.md)
 
 ## Purpose
 
-A team that wants an open-weight model to answer in its own format usually has to find GPUs twice: once to fine-tune the model and once to serve the result. This test checks whether Microsoft Foundry takes over both for **Qwen3.8-27B** (preview): train a LoRA adapter with **Managed Training** or **Programmed Training** (preview), then serve it on **Managed compute** and call it. Both training approaches were run on the same data to answer four questions:
+A team that wants an open-weight model to answer in its own format usually has to find GPUs twice: once to fine-tune the model and once to serve the result. This test checks whether Microsoft Foundry takes over both for **Qwen3.8-27B** (preview): train a LoRA adapter with **Managed Training** or **Programmed Training** (preview), then serve it on **Managed compute** and call it. Both training approaches were run on the same data to answer four questions; a later test of the model's deployment templates answers a fifth:
 
 1. Does Qwen3.8-27B deploy on Managed compute? On how many GPUs, and how soon can it answer?
 2. Does each training approach produce an adapter, and does the training work?
 3. Do the adapters attach to the same GPUs and answer under their own names?
 4. What does an adapter change in the model's answers?
+5. Can speculative decoding, such as multi-token prediction (MTP), be switched on for a Managed compute deployment, and how fast is a deployment with it?
 
 The answers are under [Results](#results). How the two training approaches differ, with the models each supports, training prices and regions, the Managed compute platform both deploy to (regions, Data Zone, prices and discounts) and the adapters that can be deployed, is under [Managed Training and Programmed Training](#managed-training-and-programmed-training). To reproduce the test in your own subscription, follow the [Steps](#steps).
 
@@ -27,14 +28,15 @@ Three things to know before you start: fine-tuning Qwen3.8-27B and [LoRA adapter
 
 ## Results
 
-Four results, in the order of the work:
+Five results, in the order of the work:
 
 1. [Qwen3.8-27B deploys on Managed compute](#result-1-qwen38-27b-deploys-on-managed-compute): one instance with 2 × H100 80 GB, `Succeeded` 21 minutes after the request.
 2. [Both training approaches produce an adapter, and the loss falls](#result-2-both-training-approaches-produce-an-adapter-and-the-loss-falls): the validation loss goes from 0.91 to 0.52 with Managed Training and from 0.91 to 0.41 with Programmed Training.
 3. [The adapters deploy on the same GPUs](#result-3-the-adapters-deploy-on-the-same-gpus): 64 seconds per adapter deployment in the first test and 78 in the second, with no GPU added.
 4. [The adapter changes how the model answers, not how often it is right](#result-4-the-adapter-changes-how-the-model-answers-not-how-often-it-is-right): shorter answers in the format of the training data; the difference in correct answers is within noise.
+5. [Speculative decoding (MTP) comes with the deployment template](#result-5-speculative-decoding-mtp-comes-with-the-deployment-template): a request cannot switch it on. Of three single-GPU templates, the H200 template with MTP streamed 139 tokens per second, 2.8 times the H100 template without it, and the A100 template with MTP matched the H100 template at half the price.
 
-Where they come from: two tests in East US 2 on 22 and 23 November 2026, each in its own Foundry account, both on the GSM8K sample data of this repository. Adapter A was trained with Managed Training in the first test, adapter B with Programmed Training in the second. Test setup, method, full tables and limits: [`docs/RESULTS.md`](docs/RESULTS.md). On 24 November 2026 the [Steps](#steps) below were then run end to end in a new resource group, with both trainings again and both adapters on one target deployment; its numbers are under [The Steps run end to end](docs/RESULTS.md#the-steps-run-end-to-end), and the portal screenshots on this page come from it.
+Where they come from: results 1 to 4 come from two tests in East US 2 on 22 and 23 November 2026, each in its own Foundry account, both on the GSM8K sample data of this repository. Adapter A was trained with Managed Training in the first test, adapter B with Programmed Training in the second. Test setup, method, full tables and limits: [`docs/RESULTS.md`](docs/RESULTS.md). On 24 November 2026 the seven numbered [Steps](#steps) below were then run end to end in a new resource group, with both trainings again and both adapters on one target deployment; its numbers are under [The Steps run end to end](docs/RESULTS.md#the-steps-run-end-to-end), and the portal screenshots on this page come from it. Result 5 comes from two runs of `infra/compare_templates.py` in East US 2, on 3 and 4 December 2026; method and every figure are under [Deployment templates and speculative decoding](docs/RESULTS.md#deployment-templates-and-speculative-decoding).
 
 ### Result 1: Qwen3.8-27B deploys on Managed compute
 
@@ -147,6 +149,46 @@ What the numbers mean:
 
 Limits: one adapter per approach, one seed, 50 rows, one request per row, base model first and not interleaved. Adapters A and B were measured on different target deployments in different accounts; at `temperature` 0 the base model's own answers differed between the two tests on 8 of 50 rows. The end-to-end run trained both again and measured them on one target deployment: 149.7 completion tokens per answer with Managed Training and 117.1 with Programmed Training, against 310.8 and 311.3 for the base model, whose two passes there differed on 13 of 50 rows. Method, scoring and full tables: [`docs/RESULTS.md`](docs/RESULTS.md).
 
+### Result 5: speculative decoding (MTP) comes with the deployment template
+
+With speculative decoding the inference server proposes several tokens in one step and the model checks them, so a step can yield more than one token. Multi-token prediction (MTP) is the variant in which the model itself predicts the extra tokens, so no separate draft model is deployed ([vLLM documentation, MTP](https://docs.vllm.ai/en/latest/features/speculative_decoding/mtp/)). The number of tokens proposed per step is the draft-token count in the tables below.
+
+On Managed compute you cannot switch it on in a request or on a deployment. A deployment template pins how the model is served: the runtime, the GPU type and count, the context length and the runtime's tuning. The Learn overview says: "Choosing a template is the only knob you turn for how a model runs" ([Managed compute in Microsoft Foundry](https://learn.microsoft.com/en-us/azure/foundry/concepts/managed-compute-overview#deployment-template)). Accordingly, the request that creates a deployment names the model, a deployment template, the accelerator type and the upgrade option ([Deploy open-source models with managed compute](https://learn.microsoft.com/en-us/azure/foundry/how-to/deploy-models-managed)). On 4 December 2026 the Learn pages on Managed compute did not mention speculative decoding. The template's record in the model catalog does, as one of its server settings: you get it by choosing a template that sets it. `python infra/compare_templates.py templates` lists the templates of a model with this setting. For Qwen3.8-27B, model version 7, on 4 December 2026:
+
+| Deployment template: the part of its name after `qwen--qwen3-8-27b--` | GPUs per instance | Context length, tokens | Runtime image | Serves LoRA adapters | Speculative decoding set by the template |
+|---|---|---|---|---|---|
+| `256k-nvidia-a100` | 1 × A100 80 GB | 262,144 | `hf-vllm-v0-33-0-nvidia` | no | MTP, 1 draft token |
+| `256k-nvidia-2xa100` | 2 × A100 80 GB | 262,144 | `hf-vllm-v0-33-0-nvidia` | no | MTP, 2 draft tokens |
+| `256k-nvidia-h200` | 1 × H200 141 GB | 262,144 | `hf-vllm-v0-33-0-nvidia` | no | MTP, 2 draft tokens |
+| `256k-nvidia-h100` | 1 × H100 80 GB | 262,144 | `hf-vllm-v0-33-0-nvidia` | no | none |
+| `256k-nvidia-2xh100` | 2 × H100 80 GB | 262,144 | `hf-vllm-v0-33-0-nvidia` | no | none |
+| `lora-256k-nvidia-2xh100`, the template of this repository's target deployment | 2 × H100 80 GB | 262,144 | `hf-vllm-v0-29-0-nvidia` | yes | none |
+| `256k-amd-mi300x`, `64k-amd-mi300x`, `256k-amd-2xmi300x`, `64k-amd-2xmi300x` | 1 or 2 × MI300X 192 GB | 65,536 or 262,144 | `hf-vllm-v0-32-0-amd` | no | none |
+
+What the list shows:
+
+- **3 of the 10 templates set speculative decoding**, each with MTP: both A100 templates and the single-H200 template. The two H100 templates and the four MI300X templates do not.
+- **The LoRA template does not set it.** A target deployment that serves adapters, as in results 1 to 4, runs without speculative decoding: with the templates published for this model on 4 December 2026, you choose between adapters and MTP.
+- **The rest of the catalog looks the same.** A read of all 449 deployment templates in the catalog on 3 December 2026, belonging to 154 models, found the setting in 49 templates of 22 models, and in none of the 4 LoRA templates.
+
+`python infra/compare_templates.py run` then created one deployment for each of the three single-GPU templates, measured it from the caller's side and deleted it: 3 prompts × 3 streamed requests one at a time, then 2 rounds of 8 requests at once, every request with up to 600 tokens at `temperature` 0. It ran twice in East US 2: run 1 on 3 December 2026 with the first revision of the script, run 2 on 4 December 2026 with the script as published here.
+
+| Deployment template, one instance; speculative decoding | Global list price, USD per hour | One request at a time: tokens per second, median of 9 requests; run 1 · run 2 | 8 requests at once: tokens per second per request, median; run 1 · run 2 | Cost with 8 streams at list price, USD per million output tokens; run 1 · run 2 |
+|---|---|---|---|---|
+| `256k-nvidia-a100`: 1 × A100 80 GB; MTP, 1 draft token | 3.95 | 49.4 · 49.7 | 42.6 · 41.2 | 3.22 · 3.33 |
+| `256k-nvidia-h100`: 1 × H100 80 GB; none | 7.91 | 49.1 · 49.2 | 46.7 · 46.8 | 5.88 · 5.87 |
+| `256k-nvidia-h200`: 1 × H200 141 GB; MTP, 2 draft tokens | 9.10 | 139.1 · 139.0 | 118.7 · 121.9 | 2.66 · 2.59 |
+
+What to look at:
+
+- **The H200 template with MTP is the fastest, and the cheapest per token.** One request at a time it streamed 139 tokens per second in both runs, 2.8 times the H100 template without speculative decoding, at 1.15 times the hourly price. A whole 600-token answer, from sending the request to the end of the stream, took 6.0 seconds against 13.1 seconds, 2.2 times as fast: the first token takes longer on the H200 template. With 8 streams, a million output tokens cost 2.66 and 2.59 USD at list price, against 5.88 and 5.87 on the H100 template.
+- **The A100 template with MTP keeps pace with the H100 template without it, at half the price**: 49.4 and 49.7 tokens per second against 49.1 and 49.2, for 3.95 instead of 7.91 USD per hour.
+- **With MTP the speed depends on the prompt.** On the H200 template the Chinese prompt streamed 126.8 and 125.6 tokens per second in the two runs and the English code prompt 143.6 and 143.4; on the H100 template all three prompts stayed between 49.0 and 49.2. A proposed token only counts when the model confirms it, and how often that happens depends on the text. The runs did not read the acceptance rate, so measure with your own prompts.
+- **The two runs agree.** The medians for one request at a time differ by at most 0.6%, those for 8 requests at once by at most 3.3%.
+- **The two templates with MTP were less even than the H100 template.** In run 1 one request on the A100 template streamed at 24.1 tokens per second, half the rate of the others, and 1 of its 16 concurrent requests returned HTTP 500. In run 2 every request was answered, but one on the A100 template waited 17.2 seconds for its first token. Over both runs, 4 of the 99 answered requests on the two MTP templates waited more than 3 seconds for the first token; none of the 50 on the H100 template waited more than 1 second. The causes were not examined.
+
+Limits: this compares templates, not MTP alone. No two templates of the model differ only in speculative decoding; the three measured ones also differ in the GPU and in other server settings, listed in [`docs/RESULTS.md`](docs/RESULTS.md#deployment-templates-and-speculative-decoding). One test client, three prompts, 9 and 16 requests per deployment, at most 8 streams; the text of the answers was not compared between templates. The target deployment of results 1 to 4 is not part of this comparison: it uses the LoRA template on 2 × H100 with model version 3 and an older runtime image, so the 72.5 tokens per second of its base model is not a like-for-like figure.
+
 ### Time and cost
 
 | Stage | Measured in the first test |
@@ -171,6 +213,8 @@ The second test, with the Programmed Training adapter, differed in one stage tha
 | Requests sent to the deployment while it existed | 127: 102 answered with HTTP 200, and 25 with HTTP 404 before the first success |
 
 In the end-to-end run the target deployment reached `Succeeded` 22 minutes after the request, and its first call, 68 seconds later, was answered at once; the two adapter deployments took 68 and 338 seconds, and `down.py` removed all three deployments in 5.5 minutes. At list price the whole run cost 7.21 to 13.83 USD: both trainings, and the target deployment for 21.5 minutes from `Succeeded` to the deletion request or 46.6 minutes from the creation request until it was gone. Timing and cost of every step: [The Steps run end to end](docs/RESULTS.md#the-steps-run-end-to-end).
+
+The template comparison of result 5 took 26.2 minutes in run 1 and 26.1 in run 2, from the first accepted create request until the last deployment was gone. Across the six deployments, reaching `Succeeded` took 14.0 to 19.8 minutes, the measurement 1.3 to 3.1 minutes and the deletion 1.4 to 5.2 minutes. At list price a run cost 0.75 and 0.76 USD counted from `Succeeded` to the deletion request of each deployment, or 8.56 and 7.91 USD counted from each accepted create request until the deployment was gone; the bill was not read.
 
 Cost: one hour of serving plus one Managed Training job comes to 16.46 USD at list price; training list prices are under [Training price and regions](#training-price-and-regions) and serving prices under [Serving on Managed compute](#serving-on-managed-compute). `up.py` reads the current list price before it creates anything and prints it.
 
@@ -245,8 +289,9 @@ Adapters from either approach are served on Managed compute. Managed compute bec
 | Deployment scope | Global (SKU `GlobalManagedCompute`), with the broadest GPU capacity, or Data Zone (SKU `DataZoneManagedCompute`), which keeps traffic within a US or EU data-residency boundary; the region of the Foundry account decides which of the two. Code, SDKs and the deployment workflow are the same for both scopes; only the SKU name differs |
 | Regions | the Managed compute pages on Learn list no regions. In the public price list the Global prices of the 4 GPU types appear in 39 Azure regions, the same in each, and the 11 training regions of the table above are among them. Deploying a LoRA adapter also needs a LoRA-enabled deployment template of the base model in that region |
 | GPUs and Global list price per GPU-hour | A100 80 GB 3.95, H100 80 GB 7.91, H200 141 GB 9.10, MI300X 192 GB 7.91 |
-| Data Zone price | the pricing page lists Global only, and the price list has no per-GPU Data Zone price |
+| Data Zone price | on 24 November 2026 the pricing page listed Global only, and the price list had no per-GPU Data Zone price. Read again on 3 December 2026, the price list has Data Zone prices per GPU-hour, effective 1 December 2026: in 9 regions in the United States A100 80 GB 4.345, H100 80 GB 8.701, H200 141 GB 10.01, MI300X 192 GB 8.701; in 20 other regions 4.74, 9.492, 10.92 and 9.492 |
 | How it is billed | GPUs per instance × instances × hours running × price per GPU-hour; the deployment template sets 1, 2, 4 or 8 GPUs per instance. The charge runs while the deployment exists, with or without requests; adapter deployments are not priced separately, and requests are not priced per token |
+| Speculative decoding | set by the deployment template and fixed when the deployment is created; the create request has no field for it. For Qwen3.8-27B the A100 and H200 templates set MTP; the H100, MI300X and LoRA templates do not (model catalog, read 4 December 2026). Measured in [result 5](#result-5-speculative-decoding-mtp-comes-with-the-deployment-template) |
 | Quota | counted per subscription, GPU type and deployment scope (Global, or Data Zone US or EU), in GPUs; separate from virtual machine quota, which cannot be used for it |
 | Azure Reservations and Azure savings plans | none at present. Every Managed compute price in the price list is a pay-as-you-go hourly price; there is no reservation and no savings plan price. The billing overview on Learn names Azure Reservations for Provisioned throughput only |
 | Discounts of an enterprise agreement, such as the Azure Consumption Discount (ACD) | public documentation does not say whether they apply; confirm with your Microsoft account team |
@@ -279,6 +324,7 @@ These steps reproduce the test above in your own subscription.
 | 4 | your machine | deploy the target and the adapter; the GPU charge starts | `python infra/up.py --resource-group <name> --deploy`; after 3B, add `--adapter-model <model name>=gsm8k-pt` | 25 to 35 minutes |
 | 5 | your machine | check it | `python infra/verify.py --resource-group <name>` | 1 minute, or 5 minutes with `--full` |
 | 6 | your machine | call it | `python examples/chat.py <chat URL> <deployment> "<question>"` | seconds |
+| Optional | your machine | compare the model's deployment templates, with and without speculative decoding; a second GPU charge while it runs | `python infra/compare_templates.py templates`, then `python infra/compare_templates.py run --resource-group <name>` | 1 minute to list; about 26 minutes to measure |
 | 7 | your machine | remove it; the GPU charge stops | `python infra/down.py --resource-group <name>` | 5 minutes |
 
 In every command, replace `<name>` with the name of your resource group. `<cookbook python>` is the Python of the environment that option B of step 3 installs.
@@ -290,6 +336,7 @@ Prerequisites:
 - **Region.** A region where [Global Managed Training lists Qwen3.8-27B](https://learn.microsoft.com/en-us/azure/foundry/fine-tuning/overview): Australia East, East US, East US 2, Korea Central, North Central US, Sweden Central, Switzerland North, UAE North, UK South or West US 3. The deployment was tested in East US 2 only.
 - **Tools.** Python and the Azure CLI. Apart from option B of step 3, no Python package is installed. Tested with Python 3.13.15, Azure CLI 2.93.0 and Bicep CLI 0.49.2 (the Azure CLI installs Bicep on first use) on Windows 11. Linux and macOS were not tested.
 - **Only for option B of step 3 (Programmed Training).** An [access approval](https://aka.ms/foundry-interactive-training-signup) for your subscription: request it through the preview sign-up form and wait for it before you start a session. A second Python environment that holds the [Programmed Training cookbook](https://github.com/microsoft-foundry/fine-tuning/tree/0b8bcfe9519ed382a5bc202f0f1b2ce65c22a2c9/programmed_training); the cookbook asks for Python 3.11 or newer, Git, and access to PyPI and Hugging Face. Tested with Python 3.13.15, as Owner of the subscription with the Foundry User and Azure AI Developer roles on the account. Whether Foundry User alone is enough to start a session was not tested.
+- **Only for the optional template comparison.** Global managed compute quota for 1 `A100_80GB`, 1 `H100_80GB` and 1 `H200_141GB`, on top of the 2 `H100_80GB` of a target deployment that exists at the same time. The three deployments cost 20.96 USD per hour together at list price while they exist, about 26 minutes in the two runs behind result 5.
 
 ### 1. Get the code and sign in
 
@@ -307,7 +354,7 @@ python -m unittest discover -s tests
 The last command runs the offline tests. It needs no Azure access and ends with:
 
 ```text
-Ran 30 tests in <n>s
+Ran 43 tests in <n>s
 
 OK
 ```
@@ -543,6 +590,88 @@ Content-Type: application/json
 - An application signs in with its own identity. Give that identity Foundry User on the account by running step 2 again with `--principal-id <object ID> --principal-type ServicePrincipal`.
 - To serve an adapter trained on your own data, repeat step 3 with your files and another display name, then run step 4 again. The file format is described in [Customize a model with fine-tuning](https://learn.microsoft.com/en-us/azure/foundry/openai/how-to/fine-tuning).
 
+### Optional: compare the model's deployment templates
+
+This step is not needed to train or to serve an adapter. It repeats [result 5](#result-5-speculative-decoding-mtp-comes-with-the-deployment-template) in your subscription and needs only the account of step 2, so do it before `down.py --all`. First list the templates; this reads the model catalog and costs nothing:
+
+```powershell
+python infra/compare_templates.py templates
+```
+
+```text
+qwen--qwen3-8-27b--256k-nvidia-a100: 1 x A100_80GB; context 262144 tokens; runtime image hf-vllm-v0-33-0-nvidia; serves LoRA adapters no; speculative decoding mtp, 1 draft token
+qwen--qwen3-8-27b--256k-nvidia-2xa100: 2 x A100_80GB; context 262144 tokens; runtime image hf-vllm-v0-33-0-nvidia; serves LoRA adapters no; speculative decoding mtp, 2 draft tokens
+qwen--qwen3-8-27b--256k-nvidia-h200: 1 x H200_141GB; context 262144 tokens; runtime image hf-vllm-v0-33-0-nvidia; serves LoRA adapters no; speculative decoding mtp, 2 draft tokens
+qwen--qwen3-8-27b--256k-nvidia-h100: 1 x H100_80GB; context 262144 tokens; runtime image hf-vllm-v0-33-0-nvidia; serves LoRA adapters no; speculative decoding none
+qwen--qwen3-8-27b--256k-nvidia-2xh100: 2 x H100_80GB; context 262144 tokens; runtime image hf-vllm-v0-33-0-nvidia; serves LoRA adapters no; speculative decoding none
+qwen--qwen3-8-27b--256k-amd-mi300x: 1 x MI300_192GB; context 262144 tokens; runtime image hf-vllm-v0-32-0-amd; serves LoRA adapters no; speculative decoding none
+qwen--qwen3-8-27b--64k-amd-mi300x: 1 x MI300_192GB; context 65536 tokens; runtime image hf-vllm-v0-32-0-amd; serves LoRA adapters no; speculative decoding none
+qwen--qwen3-8-27b--256k-amd-2xmi300x: 2 x MI300_192GB; context 262144 tokens; runtime image hf-vllm-v0-32-0-amd; serves LoRA adapters no; speculative decoding none
+qwen--qwen3-8-27b--64k-amd-2xmi300x: 2 x MI300_192GB; context 65536 tokens; runtime image hf-vllm-v0-32-0-amd; serves LoRA adapters no; speculative decoding none
+qwen--qwen3-8-27b--lora-256k-nvidia-2xh100: 2 x H100_80GB; context 262144 tokens; runtime image hf-vllm-v0-29-0-nvidia; serves LoRA adapters yes; speculative decoding none
+
+10 deployment templates of qwen--qwen3.8-27b version 7; 3 of them set speculative decoding.
+```
+
+`--model <name>` lists another model of the catalog registry `azure-huggingface`. Then let the script check what a comparison would create; it creates nothing:
+
+```powershell
+python infra/compare_templates.py run --resource-group <name> --dry-run
+```
+
+```text
+<time> [PASS] Sign-in and Foundry account: subscription <your subscription>; account ftlora-<hash> in eastus2; endpoint https://ftlora-<hash>.services.ai.azure.com
+<time> [PASS] Templates read from the model catalog: qwen--qwen3-8-27b--256k-nvidia-a100: 1 x A100_80GB, speculative decoding mtp, 1 draft token; qwen--qwen3-8-27b--256k-nvidia-h100: 1 x H100_80GB, speculative decoding none; qwen--qwen3-8-27b--256k-nvidia-h200: 1 x H200_141GB, speculative decoding mtp, 2 draft tokens
+<time> [PASS] Quota and list price: A100_80GB: <used> used of <limit> GPUs, 1 needed, 3.95 USD per GPU-hour; H100_80GB: <used> used of <limit> GPUs, 1 needed, 7.91 USD per GPU-hour; H200_141GB: <used> used of <limit> GPUs, 1 needed, 9.1 USD per GPU-hour
+<time> [PASS] Deployment names are free: cmp-256k-nvidia-a100, cmp-256k-nvidia-h100, cmp-256k-nvidia-h200
+<time> [PASS] Dry run: would create 3 deployments of qwen--qwen3.8-27b/versions/<version>: cmp-256k-nvidia-a100, cmp-256k-nvidia-h100, cmp-256k-nvidia-h200; 20.96 USD per hour together at list price while they exist; nothing was created
+
+RESULT: PASS   receipt: <home>/.foundry-lora/<name>/compare-receipt.json
+```
+
+The comparison itself is billed per GPU-hour from the moment each deployment is created. The script deletes each deployment right after its own measurement, and `--max-minutes` (60 by default) after the start it deletes whatever is left:
+
+```powershell
+python infra/compare_templates.py run --resource-group <name>
+```
+
+```text
+<time> creating 3 deployments of qwen--qwen3.8-27b/versions/<version>: 20.96 USD per hour together at list price while they exist. Each is deleted right after its own measurement; 60 minutes from now every deployment that is left is deleted.
+<time> cmp-256k-nvidia-a100: create request accepted (HTTP 201); 1 x A100_80GB, 3.95 USD per hour at list price
+[...]
+<time> cmp-256k-nvidia-a100: Succeeded (<n> min)
+<time> cmp-256k-nvidia-a100: first HTTP 200 <n> s after Succeeded; measuring
+[...]
+<time> cmp-256k-nvidia-a100: measured
+<time> managed compute deployment cmp-256k-nvidia-a100: deletion accepted (HTTP <code>)
+<time> managed compute deployment cmp-256k-nvidia-a100: gone (<n> s)
+[...]
+<time> [PASS] Measured: 3 of 3 deployments: cmp-256k-nvidia-a100, cmp-256k-nvidia-h100, cmp-256k-nvidia-h200; results in compare-<time>/results.json
+<time> [PASS] Comparison deployments deleted: still present: none
+<time> cmp-256k-nvidia-a100: 1 x A100_80GB; speculative decoding mtp, 1 draft token; 3.95 USD per hour; Succeeded after <n> min; one request at a time <n> tokens per second (median of 9; <n> to <n>); by prompt <n> / <n> / <n>; first token after <n> s; 8 at once <n> tokens per second per request (<n> of 16 answered); <n> USD per million output tokens with 8 streams
+<time> cmp-256k-nvidia-h100: 1 x H100_80GB; speculative decoding none; 7.91 USD per hour; Succeeded after <n> min; one request at a time <n> tokens per second (median of 9; <n> to <n>); by prompt <n> / <n> / <n>; first token after <n> s; 8 at once <n> tokens per second per request (<n> of 16 answered); <n> USD per million output tokens with 8 streams
+<time> cmp-256k-nvidia-h200: 1 x H200_141GB; speculative decoding mtp, 2 draft tokens; 9.1 USD per hour; Succeeded after <n> min; one request at a time <n> tokens per second (median of 9; <n> to <n>); by prompt <n> / <n> / <n>; first token after <n> s; 8 at once <n> tokens per second per request (<n> of 16 answered); <n> USD per million output tokens with 8 streams
+
+RESULT: PASS   receipt: <home>/.foundry-lora/<name>/compare-receipt.json
+```
+
+The three result lines are the comparison: compare them with the table under [result 5](#result-5-speculative-decoding-mtp-comes-with-the-deployment-template). `results.json` holds the same figures and `requests.jsonl`, next to it, one line per request. The exit code is 0 only when every deployment was measured and none is left. `--template <name>`, once per template, compares other templates of the model.
+
+If the run is interrupted, or ends with anything other than `RESULT: PASS`, delete what it left:
+
+```powershell
+python infra/compare_templates.py stop --resource-group <name>
+```
+
+```text
+<time> comparison deployments on account ftlora-<hash>: none
+<time> [PASS] Comparison deployments deleted: deleted 0; still present: none
+
+RESULT: PASS   receipt: <home>/.foundry-lora/<name>/compare-stop-receipt.json
+```
+
+`stop` deletes only deployments whose names start with `cmp-`; the target deployment and the adapters stay.
+
 ### 7. Remove it
 
 ```powershell
@@ -600,3 +729,9 @@ Each script stops with one line that names the cause and the action. The common 
 | `Two adapters would get the deployment name` | give one of them another label: `--adapter-model <model name>=<label>` |
 | `There is no registered adapter to deploy yet, so no GPU was started` | finish step 3, then run step 4 again |
 | `is Succeeded but its route answers HTTP` | run step 7, wait an hour, run step 4 again |
+| `Global managed compute quota for <GPU> has <n> free GPUs; the comparison needs <n>` | the optional template comparison needs one GPU of each type: request quota for that type, or name templates you have quota for with `--template` |
+| `Deployment template <name> is not a template of` | run `python infra/compare_templates.py templates` and pass a name from its list to `--template` |
+| `was not found in the catalog registry` | check the name given to `--model`: the registry uses names such as `qwen--qwen3.8-27b` |
+| `A deployment named <name> already exists on account` | an earlier template comparison left it, and it may be billed: run `python infra/compare_templates.py stop --resource-group <name>`, then start the comparison again |
+| `not Succeeded in time` | that deployment was deleted without a measurement; run the comparison again, with a larger `--max-minutes` if the hard stop was near |
+| `A comparison deployment may still exist and be billed` | run `python infra/compare_templates.py stop --resource-group <name>` and check that it ends with `RESULT: PASS` |

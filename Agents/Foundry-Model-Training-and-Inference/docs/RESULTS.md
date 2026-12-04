@@ -2,7 +2,7 @@
 
 [中文](RESULTS_CN.md) · back to the [README](../README.md)
 
-This page holds the setup, the method, the full tables and the limits behind the four results under [Results](../README.md#results) in the README. How each number was taken, and the commands that repeat the checks, are in [TESTING.md](TESTING.md).
+This page holds the setup, the method, the full tables and the limits behind the five results under [Results](../README.md#results) in the README. How each number was taken, and the commands that repeat the checks, are in [TESTING.md](TESTING.md).
 
 ## Test setup
 
@@ -11,6 +11,7 @@ Two tests in East US 2, each in its own Foundry account with its own target depl
 - **First test, 22 and 23 November 2026: adapter A, Managed Training.** A supervised fine-tuning job with the default training settings and seed 42, submitted in the portal; its adapter is adapter A. The same data and settings were also submitted through the API; that job is timed under [Time and cost](../README.md#time-and-cost), and its adapter was not deployed. A second adapter, trained with the same settings on `Text-Bug-Detection`, another sample set of [`microsoft-foundry/fine-tuning`](https://github.com/microsoft-foundry/fine-tuning), was deployed on the same target deployment and was not compared. The comparison and the speed test below are those of adapter A.
 - **Second test, 23 November 2026: adapter B, Programmed Training.** A training loop on the test client, in another account whose subscription has Programmed Training access.
 - **End-to-end run, 24 November 2026: the Steps of the README.** Both trainings again, in a new resource group and a new account in East US 2, with both adapters on one target deployment; see [The Steps run end to end](#the-steps-run-end-to-end).
+- **Template comparison, 3 and 4 December 2026: result 5.** Two runs of `infra/compare_templates.py` in the Foundry account of the first test, with three single-GPU deployment templates of model version 7 and no adapter; see [Deployment templates and speculative decoding](#deployment-templates-and-speculative-decoding).
 
 ## Adapter A: Managed Training, first test
 
@@ -138,3 +139,86 @@ What the numbers mean:
 **Cost at list price: 7.21 to 13.83 USD.** Training: 0.64 USD for option A (213,000 billed tokens) and about 0.90 USD for option B (219,652 training tokens). The target deployment at 15.82 USD per hour: 5.67 USD for the 21.5 minutes from `Succeeded` to the deletion request, or 12.29 USD for the 46.6 minutes from the creation request until it was gone. Whether the time before `Succeeded` is billed, and the bill itself, were not checked.
 
 Limits: one run, one seed, 50 rows, one request per row; in each pass the base model went first, not interleaved; the answers were not read by hand; `up.py --train-api` and the cookbook installation commands were not part of the run.
+
+## Deployment templates and speculative decoding
+
+**Question.** Can speculative decoding, such as multi-token prediction (MTP), be switched on for a Managed compute deployment, and how fast is a deployment with it?
+
+**Where the setting is.** A Managed compute deployment is created from a model and a deployment template. Learn's overview lists what a template pins (the serving runtime, the accelerator family and count, the context length and runtime-specific tuning) and says: "Choosing a template is the only knob you turn for how a model runs" ([Managed compute in Microsoft Foundry](https://learn.microsoft.com/en-us/azure/foundry/concepts/managed-compute-overview#deployment-template)). The Learn pages on Managed compute read on 4 December 2026 do not mention speculative decoding. The template's record in the `azure-huggingface` registry of the model catalog does, in two places. For the A100 template of Qwen3.8-27B, read on 3 December 2026, the description has the row "Speculative decoding: Multi-token prediction with up to 1 draft token per step", and the server's environment variable `AZ_VLLM_SPECULATIVE_CONFIG` holds `{"method":"mtp","num_speculative_tokens":1}`. The H100 template has neither. The request that creates a deployment, as documented in [Deploy open-source models with managed compute](https://learn.microsoft.com/en-us/azure/foundry/how-to/deploy-models-managed), has the properties `model`, `deploymentTemplate`, `acceleratorType` and `versionUpgradeOption`, and none for speculative decoding. `infra/compare_templates.py templates` prints the setting of every template of a model; the list for Qwen3.8-27B is under [result 5](../README.md#result-5-speculative-decoding-mtp-comes-with-the-deployment-template) in the README.
+
+**Method.** `infra/compare_templates.py run` created one deployment for each of the three single-GPU templates of Qwen3.8-27B, model version 7, on Global managed compute in East US 2. Each got this request, with its own template and accelerator type (shown here over several lines):
+
+```http
+PUT https://management.azure.com/subscriptions/<subscription>/resourceGroups/<name>
+    /providers/Microsoft.CognitiveServices/accounts/<account>
+    /managedComputeDeployments/cmp-256k-nvidia-a100?api-version=2026-11-01
+
+{
+  "sku": {"name": "GlobalManagedCompute", "capacity": 1},
+  "properties": {
+    "model": "azureml://registries/azure-huggingface/models/qwen--qwen3.8-27b/versions/7",
+    "deploymentTemplate": "azureml://registries/azure-huggingface/deploymenttemplates/qwen--qwen3-8-27b--256k-nvidia-a100/labels/latest",
+    "acceleratorType": "A100_80GB",
+    "versionUpgradeOption": "NoAutoUpgrade"
+  }
+}
+```
+
+The test client was a Windows virtual machine in Azure, Japan East, with Python 3.13 and a Microsoft Entra token from the Azure CLI. It called the account endpoint (`POST https://<account>.services.ai.azure.com/openai/v1/chat/completions`) with `model` set to the deployment's name. Every request was streamed, with `temperature` 0, `max_tokens` 600 and reasoning left at its default. Per deployment: 1 warm-up request, which is not counted; each of three prompts 3 times, one request at a time; then 2 rounds of 8 requests at once with the first prompt. The prompts, each sent as the only user message:
+
+| Prompt | Text | Prompt tokens |
+|---|---|---|
+| Chinese explanation, the speed prompt of `verify.py --full` | 请用中文写一段约 300 字的说明：企业在 Azure 上用 Managed Compute 部署开源模型时，怎样根据业务量选择 GPU 型号和实例数。 | 89 |
+| English explanation | Explain in about 300 words how a company picks the GPU type and the number of instances when it serves an open-source model on Managed Compute. | 84 |
+| English code | Write a Python function that parses an ISO 8601 date-time string into a datetime object without third-party libraries. Include type hints, a docstring and five unit tests. | 89 |
+
+Tokens per second is (completion tokens − 1) ÷ (end of the stream − time of the first token), as in `verify.py`; completion tokens include reasoning tokens. The cost per million output tokens is the list price per hour ÷ (8 streams × the median tokens per second per request × 3,600 seconds) × 1,000,000: the cost per token of a deployment whose 8 streams are busy all the time.
+
+Run 1, on 3 December 2026, used the first revision of the script; run 2, on 4 December 2026, used the script as published. In both, the three deployments were created together and each was measured as soon as it answered, so two measurements could overlap on the test client: in run 1 the H200 measurement ran for 78 seconds inside the H100 measurement, and in run 2 the last 28 seconds of the H200 measurement overlapped the start of the A100 measurement. Each deployment has its own instance and GPU; what overlapping measurements share is the test client and its network path. The H100 template's medians differ by 0.2% between run 1, where its measurement overlapped another, and run 2, where it did not.
+
+Speed, per deployment:
+
+| Run | Deployment template; speculative decoding | One request at a time: tokens per second, median of 9 (lowest to highest) | By prompt, tokens per second: Chinese explanation · English explanation · English code | 8 requests at once: tokens per second per request, median (requests answered) | USD per million output tokens with 8 streams, at list price |
+|---|---|---|---|---|---|
+| Run&nbsp;1 | `256k-nvidia-a100`; MTP, 1 draft token | 49.4 (24.1 to 50.5) | 47.4 · 49.4 · 50.5 | 42.6 (15 of 16) | 3.22 |
+| Run&nbsp;1 | `256k-nvidia-h100`; none | 49.1 (49.0 to 49.1) | 49.0 · 49.1 · 49.1 | 46.7 (16 of 16) | 5.88 |
+| Run&nbsp;1 | `256k-nvidia-h200`; MTP, 2 draft tokens | 139.1 (126.7 to 144.1) | 126.8 · 139.1 · 143.6 | 118.7 (16 of 16) | 2.66 |
+| Run&nbsp;2 | `256k-nvidia-a100`; MTP, 1 draft token | 49.7 (47.6 to 50.8) | 47.7 · 49.7 · 50.7 | 41.2 (16 of 16) | 3.33 |
+| Run&nbsp;2 | `256k-nvidia-h100`; none | 49.2 (49.2 to 49.2) | 49.2 · 49.2 · 49.2 | 46.8 (16 of 16) | 5.87 |
+| Run&nbsp;2 | `256k-nvidia-h200`; MTP, 2 draft tokens | 139.0 (124.1 to 146.0) | 125.6 · 139.0 · 143.4 | 121.9 (16 of 16) | 2.59 |
+
+Waiting times of the same deployments:
+
+| Run | Deployment template; speculative decoding | Minutes from the accepted create request to `Succeeded` | Seconds from `Succeeded` to the first HTTP 200 | Seconds to the first token, median of the 9 single requests | Longest wait for the first token among all answered requests, seconds | Seconds for a 600-token answer, from sending the request to the end of the stream, median of the 9 single requests |
+|---|---|---|---|---|---|---|
+| Run&nbsp;1 | `256k-nvidia-a100`; MTP, 1 draft token | 16.7 | 1.3 | 0.93 | 6.94 | 13.1 |
+| Run&nbsp;1 | `256k-nvidia-h100`; none | 19.8 | 1.0 | 0.91 | 0.97 | 13.1 |
+| Run&nbsp;1 | `256k-nvidia-h200`; MTP, 2 draft tokens | 19.4 | 1.9 | 1.67 | 3.66 | 6.0 |
+| Run&nbsp;2 | `256k-nvidia-a100`; MTP, 1 draft token | 16.1 | 1.3 | 1.21 | 17.21 | 13.2 |
+| Run&nbsp;2 | `256k-nvidia-h100`; none | 19.1 | 1.0 | 0.89 | 0.99 | 13.1 |
+| Run&nbsp;2 | `256k-nvidia-h200`; MTP, 2 draft tokens | 14.0 | 2.5 | 1.67 | 5.08 | 6.0 |
+
+What the numbers mean:
+
+- **The H200 template with MTP is 2.8 times as fast as the H100 template without speculative decoding.** One request at a time: 139.1 and 139.0 tokens per second against 49.1 and 49.2. With 8 requests at once: 118.7 and 121.9 per request against 46.7 and 46.8, 2.5 and 2.6 times. A whole 600-token answer, from sending the request to the end of the stream, took 6.0 seconds in both runs (median of the 9 single requests), against 13.1 seconds on the H100 template and 13.1 and 13.2 seconds on the A100 template. That is 2.2 times as fast as the H100 template, less than the ratio of the streaming rates, because the first token takes longer. Its hourly list price is 1.15 times as high, so with 8 streams its cost per million output tokens is 55% and 56% lower.
+- **The A100 template with MTP reaches the H100 template's speed.** 49.4 and 49.7 tokens per second against 49.1 and 49.2, at half the hourly price; with 8 streams its cost per million output tokens is 45% and 43% lower. How fast an A100 would be without MTP was not measured: the model has no such template.
+- **Without speculative decoding the speed does not depend on the prompt; with MTP it does.** All 18 single requests on the H100 template, in both runs, streamed between 49.0 and 49.2 tokens per second. On the H200 template the three prompts gave 126.8, 139.1 and 143.6 in run 1 and 125.6, 139.0 and 143.4 in run 2. A proposed token only counts when the model confirms it; the runs did not read the acceptance rate.
+- **8 streams did not saturate a GPU.** With 8 requests at once, each request still got 83% to 95% of the rate of a single request. The cost column assumes 8 busy streams: for one stream it is 22.2, 44.7 and 18.2 USD per million output tokens on the A100, H100 and H200 templates in run 1, and an idle deployment costs the same per hour.
+- **The two runs agree.** The medians for one request at a time differ by at most 0.6% between the runs, those for 8 requests at once by at most 3.3%.
+- **The first token takes longer on the H200 template**: a median of 1.67 seconds in both runs, against medians of 0.89 to 1.21 seconds on the other two. The time includes the path from Japan East to the endpoint; the cause of the difference was not examined.
+- **Reaching `Succeeded` took 14.0 to 19.8 minutes**, and the first HTTP 200 came 1.0 to 2.5 seconds later. The Learn how-to linked above gives 10 to 15 minutes as typical for provisioning and says to look into a deployment that is still `Creating` after 20 minutes.
+
+What did not go smoothly:
+
+- **One slow request and one HTTP 500, both on the A100 template in run 1.** The second request of the English explanation streamed at 24.1 tokens per second and took twice as long as the other eight. In the second round of 8 at once, one request returned HTTP 500 with `Failed to serve inference request`; the other 15 were answered. Run 2 showed neither.
+- **Long waits for the first token on the two templates with MTP.** Of the 99 answered requests on the A100 and H200 templates in the two runs, 4 waited more than 3 seconds for the first token: 3.7 and 6.9 seconds in run 1, both in a round of 8 at once, and 5.1 and 17.2 seconds in run 2, both single requests. The 17.2 seconds belong to the first measured request on the A100 template; the warm-up request before it, which is not counted, had waited 6.9 seconds. Once the first token had arrived, the two single requests streamed at the usual rate, so neither the tokens-per-second figures nor the medians of the time to the first token show these waits. On the H100 template all 50 answered requests got their first token after 0.77 to 0.99 seconds. The cause was not examined.
+- **The same prompt does not always give the same text at `temperature` 0.** All 54 single requests ran to the 600-token limit, 51 of them with reasoning only. Of the 95 answered requests of the rounds of 8 at once, 20 finished on their own after 405 to 451 tokens, on all three templates. That is why the table reports the rate per request and not the tokens of a whole round.
+
+| Run | Minutes from the first accepted create request until the last deployment was gone | Cost at list price from `Succeeded` to the deletion request of each deployment, USD | Cost at list price from the accepted create request until each deployment was gone, USD |
+|---|---|---|---|
+| Run&nbsp;1 | 26.2 | 0.75 | 8.56 |
+| Run&nbsp;2 | 26.1 | 0.76 | 7.91 |
+
+Each deployment was deleted right after its own measurement: the measurement took 1.3 to 3.1 minutes and the deletion 1.4 to 5.2 minutes. After each run, a read-back outside the script listed no Managed compute deployment on the account. The bill was not read, so which of the two amounts it is closer to is not known.
+
+Limits: this compares deployment templates, not speculative decoding alone. Besides the GPU and the speculative-decoding setting, the three template records, read on 3 December 2026, differ in four server settings: the H100 template sets `AZ_VLLM_ENABLE_CHUNKED_PREFILL` and `AZ_VLLM_ENABLE_PREFIX_CACHING` to `true` and `AZ_VLLM_MAX_NUM_SEQS` to 256; the A100 template sets `AZ_VLLM_GPU_MEMORY_UTILIZATION` to 0.95; the H200 template sets none of the four. Runtime image, context length and the limit of 256 concurrent requests per instance are the same in all three. One test client in another region, one instance per template, three short prompts, 9 and 16 requests per deployment, at most 8 streams, two runs on consecutive days. The text of the answers was not compared between templates, and almost all measured tokens are reasoning tokens. The two-GPU templates, the MI300X templates, Data Zone and other models were not measured.

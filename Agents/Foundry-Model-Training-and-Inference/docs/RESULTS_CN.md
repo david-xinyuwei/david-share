@@ -2,7 +2,7 @@
 
 [English](RESULTS.md) · 返回 [README](../README_CN.md)
 
-本页给出 README [实现效果](../README_CN.md#实现效果)里四个结果背后的测试环境、方法、完整表格和局限。每个数字是怎么取的、重做这些检查的命令，见 [TESTING_CN.md](TESTING_CN.md)。
+本页给出 README [实现效果](../README_CN.md#实现效果)里五个结果背后的测试环境、方法、完整表格和局限。每个数字是怎么取的、重做这些检查的命令，见 [TESTING_CN.md](TESTING_CN.md)。
 
 ## 测试环境
 
@@ -11,6 +11,7 @@
 - **第一次测试，2026 年 11 月 22、23 日：适配器 A，Managed Training。** 在门户提交的一个监督微调任务，默认训练设置，种子 42，训练出的就是适配器 A。同样的数据和设置还通过 API 提交过一次，它的用时见[耗时与费用](../README_CN.md#耗时与费用)，它的适配器没有部署。另一个适配器用同样的设置训练，数据是 [`microsoft-foundry/fine-tuning`](https://github.com/microsoft-foundry/fine-tuning) 里的另一套示例 `Text-Bug-Detection`，和适配器 A 部署在同一个目标部署上，没有参与对比。下面的对比和测速针对的都是适配器 A。
 - **第二次测试，2026 年 11 月 23 日：适配器 B，Programmed Training。** 训练循环在测试客户端上运行，所在的另一个账户的订阅已获得 Programmed Training 的访问权限。
 - **端到端运行，2026 年 11 月 24 日：README 的操作步骤。** 在 East US 2 的一个新资源组和新账户里，把两种训练各重新做一次，两个适配器挂在同一个目标部署上；见[按操作步骤完整运行一遍](#按操作步骤完整运行一遍)。
+- **模板对比，2026 年 12 月 3 日和 4 日：结果 5。** `infra/compare_templates.py` 的两次运行，用的是第一次测试的那个 Foundry 账户，模型版本 7 的三个单 GPU 部署模板，不带适配器；见[部署模板与推测解码](#部署模板与推测解码)。
 
 ## 适配器 A：用 Managed Training 训练（第一次测试）
 
@@ -138,3 +139,86 @@
 **按目录价的费用：7.21 到 13.83 美元。** 训练：选项 A 0.64 美元（计费 213,000 个 token），选项 B 约 0.90 美元（219,652 个训练 token）。目标部署每小时 15.82 美元：从 `Succeeded` 到发出删除请求的 21.5 分钟是 5.67 美元；从发出创建请求到删除完成的 46.6 分钟是 12.29 美元。`Succeeded` 之前的时间是否计费、账单本身，都没有核对。
 
 局限：只跑了一次、一个种子、50 行、每行只请求一次；每一遍都先测基础模型，没有交替；回答没有人工阅读；`up.py --train-api` 和 cookbook 安装命令不在这次运行里。
+
+## 部署模板与推测解码
+
+**要回答的问题。** 在 Managed compute 部署上能不能打开推测解码，比如多 token 预测（MTP）？打开之后有多快？
+
+**这项设置在哪里。** 一个 Managed compute 部署由一个模型和一个部署模板创建出来。Learn 的概述页列出了模板定死的内容（推理运行时、加速器的型号和数量、上下文长度、运行时的调优），并且写道：“Choosing a template is the only knob you turn for how a model runs”（见 [Managed compute in Microsoft Foundry](https://learn.microsoft.com/en-us/azure/foundry/concepts/managed-compute-overview#deployment-template)）。2026 年 12 月 4 日读到的 Learn 上讲 Managed compute 的页面，都没有提到推测解码。模型目录 `azure-huggingface` 注册表里的模板记录有，而且有两处。以 2026 年 12 月 3 日读到的 Qwen3.8-27B 的 A100 模板为例：说明里有一行 “Speculative decoding: Multi-token prediction with up to 1 draft token per step”；给推理服务的环境变量 `AZ_VLLM_SPECULATIVE_CONFIG` 的值是 `{"method":"mtp","num_speculative_tokens":1}`。H100 模板这两处都没有。按 [Deploy open-source models with managed compute](https://learn.microsoft.com/en-us/azure/foundry/how-to/deploy-models-managed) 的说明，创建部署的请求有 `model`、`deploymentTemplate`、`acceleratorType` 和 `versionUpgradeOption` 这几个属性，没有哪一个管推测解码。`infra/compare_templates.py templates` 会打印一个模型每个模板的这项设置；Qwen3.8-27B 的列表在 README 的[结果 5](../README_CN.md#结果-5推测解码mtp由部署模板决定) 里。
+
+**方法。** `infra/compare_templates.py run` 给 Qwen3.8-27B 模型版本 7 的三个单 GPU 模板各建了一个部署，Global managed compute，East US 2。每个部署发的都是下面这个请求，只是模板和加速器类型各用各的（这里分成几行显示）：
+
+```http
+PUT https://management.azure.com/subscriptions/<subscription>/resourceGroups/<name>
+    /providers/Microsoft.CognitiveServices/accounts/<account>
+    /managedComputeDeployments/cmp-256k-nvidia-a100?api-version=2026-11-01
+
+{
+  "sku": {"name": "GlobalManagedCompute", "capacity": 1},
+  "properties": {
+    "model": "azureml://registries/azure-huggingface/models/qwen--qwen3.8-27b/versions/7",
+    "deploymentTemplate": "azureml://registries/azure-huggingface/deploymenttemplates/qwen--qwen3-8-27b--256k-nvidia-a100/labels/latest",
+    "acceleratorType": "A100_80GB",
+    "versionUpgradeOption": "NoAutoUpgrade"
+  }
+}
+```
+
+测试客户端是 Azure 里 Japan East 的一台 Windows 虚拟机，Python 3.13，用 Azure CLI 取 Microsoft Entra token。它调用账户端点（`POST https://<account>.services.ai.azure.com/openai/v1/chat/completions`），`model` 填部署名。每个请求都是流式的，`temperature` 为 0，`max_tokens` 为 600，思考（reasoning）保持默认。每个部署：先发 1 个预热请求，不计入结果；三条提示词各发 3 次，一次一个请求；再用第一条提示词同时发 8 个请求，共 2 轮。三条提示词如下，每条都是请求里唯一的一条用户消息：
+
+| 提示词 | 原文 | 输入 token 数 |
+|---|---|---|
+| 中文说明，也就是 `verify.py --full` 测速用的那一条 | 请用中文写一段约 300 字的说明：企业在 Azure 上用 Managed Compute 部署开源模型时，怎样根据业务量选择 GPU 型号和实例数。 | 89 |
+| 英文说明 | Explain in about 300 words how a company picks the GPU type and the number of instances when it serves an open-source model on Managed Compute. | 84 |
+| 英文代码 | Write a Python function that parses an ISO 8601 date-time string into a datetime object without third-party libraries. Include type hints, a docstring and five unit tests. | 89 |
+
+每秒 token 数的算法和 `verify.py` 一样：（completion tokens − 1）÷（流结束的时刻 − 第一个 token 到达的时刻）；completion tokens 包含思考 token。每百万输出 token 的费用 = 每小时目录价 ÷（8 路 × 每个请求每秒 token 数的中位数 × 3,600 秒）× 1,000,000，也就是一个部署的 8 路一直不空闲时，每个 token 摊到的费用。
+
+第 1 次运行在 2026 年 12 月 3 日，用的是脚本的第一版；第 2 次在 2026 年 12 月 4 日，用的是发布出来的脚本。两次都是三个部署一起创建，哪个先能回答就先测哪个，所以两个部署的测量在测试客户端上可能重叠：第 1 次里，H200 的测量有 78 秒落在 H100 的测量期间；第 2 次里，H200 测量的最后 28 秒和 A100 测量的开头重叠。每个部署有自己的实例和 GPU，重叠的测量共用的只是测试客户端和它的网络路径。H100 模板在第 1 次里和别的测量重叠过，在第 2 次里没有，两次的中位数只差 0.2%。
+
+每个部署的速度：
+
+| 哪次运行 | 部署模板；推测解码 | 一次一个请求：每秒 token 数，9 个请求的中位数（最低到最高） | 按提示词分，每秒 token 数：中文说明 · 英文说明 · 英文代码 | 8 个请求同时发：每个请求每秒 token 数，中位数（得到回答的请求数） | 8 路并发时按目录价，美元/百万输出 token |
+|---|---|---|---|---|---|
+| 第&nbsp;1&nbsp;次 | `256k-nvidia-a100`；MTP，1 个草稿 token | 49.4（24.1 到 50.5） | 47.4 · 49.4 · 50.5 | 42.6（16 个中的 15 个） | 3.22 |
+| 第&nbsp;1&nbsp;次 | `256k-nvidia-h100`；没有 | 49.1（49.0 到 49.1） | 49.0 · 49.1 · 49.1 | 46.7（16 个中的 16 个） | 5.88 |
+| 第&nbsp;1&nbsp;次 | `256k-nvidia-h200`；MTP，2 个草稿 token | 139.1（126.7 到 144.1） | 126.8 · 139.1 · 143.6 | 118.7（16 个中的 16 个） | 2.66 |
+| 第&nbsp;2&nbsp;次 | `256k-nvidia-a100`；MTP，1 个草稿 token | 49.7（47.6 到 50.8） | 47.7 · 49.7 · 50.7 | 41.2（16 个中的 16 个） | 3.33 |
+| 第&nbsp;2&nbsp;次 | `256k-nvidia-h100`；没有 | 49.2（49.2 到 49.2） | 49.2 · 49.2 · 49.2 | 46.8（16 个中的 16 个） | 5.87 |
+| 第&nbsp;2&nbsp;次 | `256k-nvidia-h200`；MTP，2 个草稿 token | 139.0（124.1 到 146.0） | 125.6 · 139.0 · 143.4 | 121.9（16 个中的 16 个） | 2.59 |
+
+同一批部署的等待时间：
+
+| 哪次运行 | 部署模板；推测解码 | 从创建请求被接受到 `Succeeded`，分钟 | 从 `Succeeded` 到第一次 HTTP 200，秒 | 到第一个 token 的秒数，9 个单独请求的中位数 | 所有得到回答的请求里，等第一个 token 最久的一次，秒 | 一个 600 token 的回答从发出请求到流结束的秒数，9 个单独请求的中位数 |
+|---|---|---|---|---|---|---|
+| 第&nbsp;1&nbsp;次 | `256k-nvidia-a100`；MTP，1 个草稿 token | 16.7 | 1.3 | 0.93 | 6.94 | 13.1 |
+| 第&nbsp;1&nbsp;次 | `256k-nvidia-h100`；没有 | 19.8 | 1.0 | 0.91 | 0.97 | 13.1 |
+| 第&nbsp;1&nbsp;次 | `256k-nvidia-h200`；MTP，2 个草稿 token | 19.4 | 1.9 | 1.67 | 3.66 | 6.0 |
+| 第&nbsp;2&nbsp;次 | `256k-nvidia-a100`；MTP，1 个草稿 token | 16.1 | 1.3 | 1.21 | 17.21 | 13.2 |
+| 第&nbsp;2&nbsp;次 | `256k-nvidia-h100`；没有 | 19.1 | 1.0 | 0.89 | 0.99 | 13.1 |
+| 第&nbsp;2&nbsp;次 | `256k-nvidia-h200`；MTP，2 个草稿 token | 14.0 | 2.5 | 1.67 | 5.08 | 6.0 |
+
+怎么看这些数字：
+
+- **带 MTP 的 H200 模板，速度是不带推测解码的 H100 模板的 2.8 倍。** 一次一个请求：每秒 139.1 和 139.0 个 token，对 49.1 和 49.2 个。同时发 8 个请求：每个请求每秒 118.7 和 121.9 个，对 46.7 和 46.8 个，是 2.5 和 2.6 倍。一个 600 token 的完整回答，从发出请求到流结束，两次运行都是 6.0 秒（9 个单独请求的中位数），H100 模板是 13.1 秒，A100 模板是 13.1 和 13.2 秒。也就是比 H100 模板快到 2.2 倍，比流式速度的倍数小，因为第一个 token 来得更晚。它每小时的目录价是 H100 模板的 1.15 倍，所以 8 路并发时每百万输出 token 的费用低 55% 和 56%。
+- **带 MTP 的 A100 模板达到了 H100 模板的速度。** 每秒 49.4 和 49.7 个 token，对 49.1 和 49.2 个，每小时价格只有一半；8 路并发时每百万输出 token 的费用低 45% 和 43%。A100 不带 MTP 有多快没有测：这个模型没有这样的模板。
+- **不带推测解码，速度和提示词无关；带 MTP 就有关。** H100 模板上两次运行的 18 个单独请求，全部在每秒 49.0 到 49.2 个 token 之间。H200 模板上，三条提示词在第 1 次是 126.8、139.1 和 143.6，第 2 次是 125.6、139.0 和 143.4。提出的 token 要被模型确认才算数；这两次运行没有读取接受率。
+- **8 路并发没有把一块 GPU 用满。** 同时发 8 个请求时，每个请求仍有单独请求时 83% 到 95% 的速度。费用那一列按 8 路都不空闲算：只有 1 路时，第 1 次运行里 A100、H100、H200 模板分别是每百万输出 token 22.2、44.7 和 18.2 美元；部署空闲时，每小时的费用也一样。
+- **两次运行的结果一致。** 一次一个请求的中位数，两次最多相差 0.6%；同时发 8 个请求的中位数，最多相差 3.3%。
+- **H200 模板的第一个 token 来得更晚**：两次的中位数都是 1.67 秒，另外两个模板的中位数是 0.89 到 1.21 秒。这个时间包含从 Japan East 到端点的路径；差别的原因没有查。
+- **到 `Succeeded` 用了 14.0 到 19.8 分钟**，之后 1.0 到 2.5 秒就得到了第一个 HTTP 200。上面链接的 Learn 文档说，预配通常需要 10 到 15 分钟；过了 20 分钟还是 `Creating`，就该去查原因。
+
+不顺利的地方：
+
+- **一个慢请求和一个 HTTP 500，都出在第 1 次运行的 A100 模板上。** 英文说明的第二个请求每秒只有 24.1 个 token，用时是其他八个请求的两倍。同时发 8 个请求的第二轮里，有一个请求返回 HTTP 500，内容是 `Failed to serve inference request`；其余 15 个得到了回答。第 2 次运行里这两种情况都没有出现。
+- **带 MTP 的两个模板上，有请求等第一个 token 等了很久。** 两次运行里，A100 和 H200 模板上得到回答的 99 个请求中，有 4 个等第一个 token 超过 3 秒：第 1 次运行是 3.7 秒和 6.9 秒，都出在同时发 8 个请求的轮次里；第 2 次运行是 5.1 秒和 17.2 秒，都是单独请求。17.2 秒的那个是 A100 模板上第一个计入结果的请求；它前面那个不计入结果的预热请求，等了 6.9 秒。第一个 token 到了之后，这两个单独请求的流式速度和平时一样，所以每秒 token 数和首 token 时间的中位数都看不出这些等待。H100 模板上得到回答的 50 个请求，第一个 token 都在 0.77 到 0.99 秒之间到达。原因没有查。
+- **`temperature` 为 0 时，同一条提示词得到的文本也不总是一样。** 54 个单独请求全部写到了 600 个 token 的上限，其中 51 个只有思考内容。同时发 8 个请求的各轮里，得到回答的 95 个请求中有 20 个在 405 到 451 个 token 时自己结束了，三个模板上都有。所以表里给的是每个请求的速度，不是一整轮的 token 数。
+
+| 哪次运行 | 从第一个创建请求被接受到最后一个部署删完，分钟 | 按目录价，每个部署从 `Succeeded` 到发出删除请求的费用合计，美元 | 按目录价，每个部署从创建请求被接受到删完的费用合计，美元 |
+|---|---|---|---|
+| 第&nbsp;1&nbsp;次 | 26.2 | 0.75 | 8.56 |
+| 第&nbsp;2&nbsp;次 | 26.1 | 0.76 | 7.91 |
+
+每个部署各自测完就删除：测量用了 1.3 到 3.1 分钟，删除用了 1.4 到 5.2 分钟。每次运行结束后，在脚本之外又读了一次，账户上没有列出任何 Managed compute 部署。账单没有核对，所以不知道实际扣费更接近这两个数里的哪一个。
+
+局限：这是部署模板之间的对比，不是单独对比推测解码。除了 GPU 和推测解码的设置，2026 年 12 月 3 日读到的这三个模板记录还有四项服务端设置不同：H100 模板把 `AZ_VLLM_ENABLE_CHUNKED_PREFILL` 和 `AZ_VLLM_ENABLE_PREFIX_CACHING` 设为 `true`，把 `AZ_VLLM_MAX_NUM_SEQS` 设为 256；A100 模板把 `AZ_VLLM_GPU_MEMORY_UTILIZATION` 设为 0.95；H200 模板这四项都没有设。运行时镜像、上下文长度、每个实例 256 个并发请求的上限，三个模板相同。测试客户端只有一个，而且在另一个区域；每个模板一个实例；三条短提示词；每个部署 9 个加 16 个请求；最多 8 路并发；两次运行在相邻的两天。没有比较不同模板回答的文本，测到的 token 几乎都是思考 token。双 GPU 模板、MI300X 模板、Data Zone 和其他模型都没有测。

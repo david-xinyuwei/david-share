@@ -5,9 +5,11 @@
 They cover the decisions the scripts make from service responses: which training jobs have a deployable adapter,
 which project models named with --adapter-model are deployed, how adapter deployments are named, how the saved
 checkpoint and the metrics of a Programmed Training session are read, how held-out answers are scored, how a
-run is recorded, and how a list that continues on further pages is read. They do not call Azure; `infra/verify.py`
-is the check of a real deployment.
+run is recorded, how a list that continues on further pages is read, what a deployment template fixes, how the
+figures of a template comparison are computed, and when the comparison stops before it creates anything. They do
+not call Azure; `infra/verify.py` is the check of a real deployment.
 """
+import argparse
 import json
 import sys
 import tempfile
@@ -17,6 +19,7 @@ from unittest import mock
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "infra"))
 
+import compare_templates as ct  # noqa: E402
 import foundry as f  # noqa: E402
 import verify  # noqa: E402
 
@@ -206,6 +209,144 @@ class Endpoints(unittest.TestCase):
         pages = {first: {"value": [], "nextLink": second}, second: {"value": [{"name": "ftlora-x"}]}}
         with mock.patch.object(f, "http", side_effect=lambda method, url, **kw: (200, {}, pages[url])):
             self.assertEqual(f.list_all(first), (200, [{"name": "ftlora-x"}]))
+
+
+def template(name, accelerator="A100_80GB", gpus=1, speculative=None, lora=False, image="hf-vllm-v0-33-0-nvidia"):
+    """A deployment-template record with the fields compare_templates.py reads."""
+    env, rows = {"AZ_VLLM_MAX_MODEL_LEN": "262144"}, "| **Best for** | Long-context chat |\n"
+    if speculative:
+        env["AZ_VLLM_SPECULATIVE_CONFIG"] = json.dumps(speculative)
+        rows += "| **Speculative decoding** | Multi-token prediction with up to 1 draft token per step |\n"
+    return {"name": name, "version": "20", "environmentVariables": env, "lora": {"enabled": lora},
+            "environmentId": f"azureml://registries/azure-huggingface/environments/{image}/versions/1",
+            "acceleratorMaps": [{"acceleratorType": accelerator, "numberOfAcceleratorsPerModelInstance": gpus}],
+            "description": "**vLLM on one GPU**\n\n| | |\n|---|---|\n" + rows}
+
+
+def request(rate, prompt="zh_explain", http=200, first=1.0):
+    return {"http": http, "prompt": prompt, "tokensPerSecond": rate if http == 200 else None,
+            "firstTokenSeconds": first if http == 200 else None}
+
+
+class Templates(unittest.TestCase):
+    def test_speculative_decoding_is_read_from_the_template(self):
+        facts = ct.template_facts(template("m--256k-nvidia-a100", speculative={"method": "mtp", "num_speculative_tokens": 1}))
+        self.assertEqual(facts["speculative"], {"method": "mtp", "num_speculative_tokens": 1})
+        self.assertEqual((facts["gpusPerInstance"], facts["accelerator"], facts["contextTokens"]), (1, "A100_80GB", 262144))
+        self.assertEqual(facts["runtimeImage"], "hf-vllm-v0-33-0-nvidia")
+        self.assertEqual(facts["speculativeCardRow"], "Multi-token prediction with up to 1 draft token per step")
+        self.assertFalse(facts["lora"])
+
+    def test_template_without_the_setting_has_none(self):
+        facts = ct.template_facts(template("m--lora-256k-nvidia-2xh100", "H100_80GB", 2, lora=True, image="hf-vllm-v0-29-0-nvidia"))
+        self.assertIsNone(facts["speculative"])
+        self.assertIsNone(facts["speculativeCardRow"])
+        self.assertTrue(facts["lora"])
+        self.assertEqual(ct.speculative_text(facts["speculative"]), "none")
+
+    def test_setting_is_printed_as_method_and_draft_tokens(self):
+        self.assertEqual(ct.speculative_text({"method": "mtp", "num_speculative_tokens": 1}), "mtp, 1 draft token")
+        self.assertEqual(ct.speculative_text({"method": "mtp", "num_speculative_tokens": 2}), "mtp, 2 draft tokens")
+        self.assertEqual(ct.speculative_text({"method": "dspark"}), "dspark")
+
+    def test_templates_of_a_model_come_from_its_version_record(self):
+        ref = "azureml://registries/azure-huggingface/deploymenttemplates/{}/{}"
+        record = {"properties": {"allowedDeploymentTemplates": [{"assetId": ref.format("m--256k-nvidia-h100", "labels/latest")},
+                                                                {"assetId": ref.format("m--256k-nvidia-a100", "labels/latest")}],
+                                 "defaultDeploymentTemplate": {"assetId": ref.format("m--256k-nvidia-a100", "versions/20")}}}
+        self.assertEqual(ct.template_names(record), ["m--256k-nvidia-a100", "m--256k-nvidia-h100"])
+        self.assertEqual(ct.template_names({"properties": {}}), [])
+
+    def test_deployment_is_named_after_the_last_part_of_the_template(self):
+        self.assertEqual(ct.deployment_name("qwen--qwen3-8-27b--256k-nvidia-a100"), "cmp-256k-nvidia-a100")
+        self.assertEqual(ct.deployment_name("m--64k_amd.mi300x"), "cmp-64k-amd-mi300x")
+        self.assertLessEqual(len(ct.deployment_name("m--" + "x" * 90)), 64)
+
+
+class Comparison(unittest.TestCase):
+    def test_summary_takes_medians_and_leaves_failed_requests_out(self):
+        single = [request(47.4), request(47.5), request(47.4), request(49.4, "en_explain"), request(24.1, "en_explain"),
+                  request(49.3, "en_explain"), request(50.4, "en_code", first=3.0), request(50.5, "en_code"), request(0, "en_code", http=500)]
+        rounds = [[request(42.5)] * 8, [request(43.5)] * 7 + [request(0, http=500)]]
+        s = ct.summarize(single, rounds, 3.95)
+        self.assertEqual((s["singleAnswered"], s["atOnceAnswered"], s["streamsAtOnce"]), ("8/9", "15/16", 8))
+        self.assertEqual((s["tokensPerSecondMedian"], s["tokensPerSecondMin"], s["tokensPerSecondMax"]), (48.4, 24.1, 50.5))
+        self.assertEqual(s["tokensPerSecondByPrompt"], {"zh_explain": 47.4, "en_explain": 49.3, "en_code": 50.5})
+        self.assertEqual(s["firstTokenSecondsMedian"], 1.0)
+        self.assertEqual(s["atOnceTokensPerSecondPerRequest"], 42.5)
+
+    def test_cost_is_the_hourly_price_over_the_tokens_of_all_streams_in_an_hour(self):
+        # 7.20 USD per hour; 8 streams x 50 tokens per second x 3600 s = 1.44 million tokens per hour
+        s = ct.summarize([request(50.0)], [[request(50.0)] * 8], 7.2)
+        self.assertEqual(s["usdPerMillionOutputTokens"], 5.0)
+
+    def test_no_cost_without_a_price_or_without_an_answer(self):
+        self.assertIsNone(ct.summarize([request(50.0)], [[request(50.0)] * 8], None)["usdPerMillionOutputTokens"])
+        s = ct.summarize([request(0, http=404)], [[request(0, http=404)] * 8], 7.2)
+        self.assertEqual((s["tokensPerSecondMedian"], s["atOnceTokensPerSecondPerRequest"], s["usdPerMillionOutputTokens"]),
+                         (None, None, None))
+
+    def plan(self, quota, name_status):
+        args = argparse.Namespace(model="m", model_version=None, template=["m--256k-nvidia-a100", "m--256k-nvidia-h100"])
+        sol = f.Solution("sub", "rg", "acct", "proj", "eastus2", "https://acct.example.invalid/api/projects/proj/")
+        records = {"m--256k-nvidia-a100": template("m--256k-nvidia-a100", speculative={"method": "mtp", "num_speculative_tokens": 1}),
+                   "m--256k-nvidia-h100": template("m--256k-nvidia-h100", "H100_80GB")}
+        with tempfile.TemporaryDirectory() as tmp, \
+                mock.patch.object(ct, "registry", return_value=("models", "assets")), \
+                mock.patch.object(ct, "model_record", return_value=("7", {})), \
+                mock.patch.object(ct, "template_names", return_value=sorted(records)), \
+                mock.patch.object(ct, "template_record", side_effect=lambda url, name: records[name]), \
+                mock.patch.object(f, "quota", side_effect=lambda sub, location, accelerator: quota[accelerator]), \
+                mock.patch.object(f, "list_price", return_value=3.95), \
+                mock.patch.object(f, "token", return_value="t"), \
+                mock.patch.object(f, "http", return_value=(name_status, {}, {"properties": {"provisioningState": "Succeeded"}})):
+            return ct.plan(args, sol, f.Receipt(Path(tmp) / "r.json"))
+
+    def test_plan_names_one_deployment_per_template_with_its_price(self):
+        model_id, units = self.plan({"A100_80GB": (1, 8), "H100_80GB": (0, 8)}, 404)
+        self.assertEqual(model_id, "azureml://registries/azure-huggingface/models/m/versions/7")
+        self.assertEqual([(u["deployment"], u["usdPerHour"], ct.speculative_text(u["speculative"])) for u in units],
+                         [("cmp-256k-nvidia-a100", 3.95, "mtp, 1 draft token"), ("cmp-256k-nvidia-h100", 3.95, "none")])
+
+    def test_run_stops_before_creating_when_the_quota_is_short(self):
+        with self.assertRaisesRegex(f.Stop, "H100_80GB has 0 free GPUs; the comparison needs 1"):
+            self.plan({"A100_80GB": (1, 8), "H100_80GB": (8, 8)}, 404)
+
+    def test_run_stops_when_a_deployment_of_that_name_exists(self):
+        with self.assertRaisesRegex(f.Stop, "cmp-256k-nvidia-a100 already exists on account acct"):
+            self.plan({"A100_80GB": (1, 8), "H100_80GB": (0, 8)}, 200)
+
+    def stop(self, existing, undeletable=()):
+        args = argparse.Namespace(subscription=None, resource_group="rg", account_name=None)
+        sol = f.Solution("sub", "rg", "acct", "proj", "eastus2", "https://acct.example.invalid/api/projects/proj/")
+        deleted = []
+
+        def delete(url, label):
+            name = label.split()[-1]
+            if name in undeletable:
+                return False
+            deleted.append(name)
+            existing.remove(name)
+            return True
+
+        with tempfile.TemporaryDirectory() as tmp, \
+                mock.patch.object(f, "use_subscription", return_value={"id": "sub", "name": "s"}), \
+                mock.patch.object(f, "state_dir", return_value=Path(tmp)), \
+                mock.patch.object(ct, "account_of", return_value=sol), \
+                mock.patch.object(ct.down, "names", side_effect=lambda url: [{"name": n} for n in existing]), \
+                mock.patch.object(ct.down, "delete_and_wait", side_effect=delete), \
+                mock.patch.object(f, "list_all", side_effect=lambda url: (200, [{"name": n} for n in existing])):
+            code = ct.cmd_stop(args)
+            receipt = json.loads((Path(tmp) / "compare-stop-receipt.json").read_text(encoding="utf-8"))
+        return code, deleted, existing, receipt["status"]
+
+    def test_stop_deletes_the_comparison_deployments_and_nothing_else(self):
+        self.assertEqual(self.stop(["cmp-256k-nvidia-a100", "qwen38-lora", "cmp-256k-nvidia-h200"]),
+                         (0, ["cmp-256k-nvidia-a100", "cmp-256k-nvidia-h200"], ["qwen38-lora"], "PASS"))
+
+    def test_stop_fails_while_a_comparison_deployment_is_left(self):
+        self.assertEqual(self.stop(["cmp-256k-nvidia-a100", "qwen38-lora"], undeletable={"cmp-256k-nvidia-a100"}),
+                         (1, [], ["cmp-256k-nvidia-a100", "qwen38-lora"], "FAIL"))
 
 
 if __name__ == "__main__":

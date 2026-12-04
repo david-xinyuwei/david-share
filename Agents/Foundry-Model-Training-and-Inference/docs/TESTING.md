@@ -8,7 +8,7 @@ This page says what each check of the repository proves, how answers are scored,
 
 | Check | Command | Needs | Proves | Does not prove |
 |---|---|---|---|---|
-| Offline tests | `python -m unittest discover -s tests -v` | Python only | the scripts' own decisions: which training jobs have a deployable adapter, which models named with `--adapter-model` are deployed, how adapter deployments are named, how a session's saved checkpoint and metrics are read, how answers are scored, when a receipt is PASS | that Azure accepts the requests |
+| Offline tests | `python -m unittest discover -s tests -v` | Python only | the scripts' own decisions: which training jobs have a deployable adapter, which models named with `--adapter-model` are deployed, how adapter deployments are named, how a session's saved checkpoint and metrics are read, how answers are scored, when a receipt is PASS, what a deployment template sets, how the figures of a template comparison are computed, when the comparison stops before it creates anything and what its `stop` command deletes | that Azure accepts the requests |
 | Local preparation for Programmed Training | `<cookbook python> training/programmed_training_sft.py --resource-group <name> --prepare` | the cookbook's Python environment; no Azure sign-in, about 3 minutes | both sample files have their pinned SHA-256; every row renders within 2,048 tokens and has answer tokens to train on; the plan for the session: 28 batches of 16 rows per epoch, 56 optimizer steps; the list price | that a session starts in your subscription; anything about the trained adapter |
 | Deployment check | `python infra/verify.py --resource-group <name>` | a deployment (the GPUs are billed while it exists) | through the public endpoint: the target and the adapter deployments are `Succeeded`, the base model answers, each adapter answers and is served by a different model than the base, an unknown name is rejected | that an adapter improves anything |
 | Full comparison | `python infra/verify.py --resource-group <name> --full` | the same deployment; 100 comparison calls and 6 streamed calls on top of the deployment check, about 5 minutes | on the 50 validation rows the adapter gives different answers than the base model; answer lengths; streaming speed | accuracy, see [How answers are scored](#how-answers-are-scored) |
@@ -19,7 +19,7 @@ This page says what each check of the repository proves, how answers are scored,
 python -m unittest discover -s tests -v
 ```
 
-The 30 tests call no service. They feed the scripts the shapes of real service responses (job objects, project models) and check the decisions.
+The 43 tests call no service. They feed the scripts the shapes of real service responses (job objects, project models, deployment-template records, request records) and check the decisions.
 
 | Test class | Tests | What it asserts |
 |---|---|---|
@@ -30,6 +30,8 @@ The 30 tests call no service. They feed the scripts the shapes of real service r
 | `Scoring` | 5 | the reference format of the sample data is read; the `####` marker wins over later numbers; without a marker the last number is used; an answer without a number is not correct; a right answer followed by another number is scored wrong (the known limit described below) |
 | `Receipts` | 2 | a receipt is PASS only when every step passed; an empty receipt is not a PASS |
 | `Endpoints` | 4 | the chat route is on the account endpoint; the Azure Resource Manager URLs carry the API versions the requests were tested with; the adapter's ID is read from the job's Managed compute option; a list is read past an empty first page to the page that its `nextLink` names |
+| `Templates` | 5 | the speculative-decoding setting, the GPUs per instance, the context length, the runtime image and the LoRA flag are read from a template record; a template without the setting is reported as none; the setting is printed as its method and its number of draft tokens; the templates of a model come from its version record; a comparison deployment is named after the last part of its template, within 64 characters |
+| `Comparison` | 8 | the summary takes medians and leaves failed requests out; the cost per million output tokens is the hourly price over the tokens that all streams produce in an hour; without a price or without an answer there is no cost; the plan names one deployment per template with its price; `run` stops before it creates anything when the quota is short, and when a deployment of that name exists; `stop` deletes the comparison deployments and nothing else; `stop` fails while a comparison deployment is left |
 
 ## Programmed Training script
 
@@ -74,6 +76,28 @@ How the script relates to the session reported in the README:
 
 No check fails on the number of correct answers. The automatic score is printed and saved, and every answer is written to `verify-rows-<time>.jsonl` in the state directory so that the rows can be read.
 
+## Template comparison script
+
+`infra/compare_templates.py` has three commands. `templates` reads the model catalog and costs nothing. `run` is billed per GPU-hour: it creates one deployment per deployment template, measures each through the account endpoint and deletes it right after its own measurement. `stop` deletes the comparison deployments that an interrupted run left behind.
+
+| Step of `run` | What it does | Passes when |
+|---|---|---|
+| Sign-in and Foundry account | finds the account that `up.py` created in the resource group, or the one named with `--account-name`, and its project endpoint | they exist |
+| Templates read from the model catalog | reads the model's version record and the record of each template to compare | every template is a template of that model version |
+| Quota and list price | reads the Global managed compute quota and the list price of each GPU type | the free quota covers the GPUs of the templates |
+| Deployment names are free | reads, on the account, each deployment name it will use | none of them exists |
+| Dry run, with `--dry-run` only | prints the deployments it would create and their hourly list price; the run ends here | always; nothing is created |
+| Measured | per deployment: the create request, the wait for `Succeeded`, the wait for the first HTTP 200, 1 warm-up request, 9 requests one at a time (3 prompts × 3 runs), 2 rounds of 8 requests at once, the deletion | every deployment was measured |
+| Comparison deployments deleted | deletes whatever is left of the run and lists the account's deployments | none of the run's deployments is listed |
+
+No step fails on a speed. Three limits end a deployment without a measurement, and it is deleted: it is not `Succeeded` 40 minutes after its create request, it does not answer within 12 minutes of `Succeeded`, or the hard stop is less than 8 minutes away. The hard stop comes `--max-minutes` after the start, 60 by default: every deployment that is left then is deleted.
+
+How the script relates to the two runs reported in the README:
+
+- **Run of 4 December 2026: the published script.** The file in this repository is the file that ran, byte for byte: the run's folder holds a copy, and both have the same SHA-256. The run named the test account with `--account-name`, because `up.py` had not created it, and set `--max-minutes 36`.
+- **Run of 3 December 2026: the first revision.** It sent the same prompts with the same request settings and computed tokens per second with the same formula, but it had fixed names and its own file layout, and it is not part of this repository. Its request records were summarized again with `summarize()` of the published script; the figures on the pages are that result.
+- **`stop`.** In both runs the run itself deleted every deployment. `stop` has therefore only run against an account without comparison deployments, where it deleted nothing and ended with `RESULT: PASS`; two offline tests cover what it deletes.
+
 ## How answers are scored
 
 Every reference answer of the sample data ends with `#### <number>!!!`. The automatic score takes the number after `####` when the answer has the marker, otherwise the last number in the answer, and compares it with the reference number.
@@ -117,6 +141,15 @@ The test topology of each test is shown in [RESULTS.md](RESULTS.md): under [adap
 | Second test: first call after `Succeeded` | a process on the test client sent one chat call about every 30 seconds, the first one 6 seconds after the first read that showed `Succeeded`. 25 calls returned HTTP 404 `The specified endpoint does not exist` (17 on `/openai/v1/chat/completions`, 8 on two other routes tried along the way); the call at 553 seconds returned HTTP 200 |
 | Second test: scoring of the base model | the automatic score marked 11 answers wrong. 8 of them were identical in text to answers read in the first test and kept that reading; the other 3 were read: 2 were cut off at the 800-token limit, 1 gives another number than the reference |
 | End-to-end run | the scripts' own output, saved per step: the start and exit time of each command, the `Succeeded (<n> min)`, `Succeeded (<n> s)` and `gone (<n> s)` lines and the `verify.py --full` lines; the answer counts come from the rows that `verify.py --full` saved. The portal job's numbers come from its job object, events and result file, the session's from its metrics file |
+| Result 5: deployment templates and their settings | `compare_templates.py templates` reads them from the `azure-huggingface` registry of the model catalog with an Azure Resource Manager token of the signed-in user: the registry's discovery record, the model's version record, which names its templates, and each template's record. The setting shown is the template's environment variable `AZ_VLLM_SPECULATIVE_CONFIG`. Learn describes what a template pins and where the portal shows a template's ID, not these records; whether the portal shows the setting was not checked |
+| Result 5: what Learn says about speculative decoding | four pages read on 4 December 2026, each last updated on 17 November 2026: the Managed compute overview, the how-to for deploying, the page on production workloads and the adapter deployment overview. None contains "speculative", "MTP" or "multi-token" |
+| Result 5: templates in the whole catalog | counted on 3 December 2026 by a script that is not part of this repository. It read the same records for the latest version of all 154 models of the registry: 449 templates, 49 of them with the setting, in 22 models; none of the 4 templates that serve LoRA adapters has it |
+| Result 5: time to `Succeeded` and to the first HTTP 200 | from the accepted create request to the first read that showed `Succeeded`, with one read every 20 seconds; then one short chat call, repeated every 15 seconds until it returns HTTP 200, timed from that read to the answer |
+| Result 5: tokens per second and time to the first token | per streamed request, as in the two rows above on the first token and on tokens per second. One request at a time: the median of the 9 requests, and per prompt the median of its 3 requests. 8 at once: the median over the answered requests of the 2 rounds, 16 when all are answered. All 54 single requests of the two runs ended at the 600-token limit, 51 of them with reasoning tokens only |
+| Result 5: cost per million output tokens | list price per hour ÷ (8 × the median tokens per second per request with 8 at once × 3,600) × 1,000,000. It assumes 8 busy streams at all times and counts reasoning tokens as output |
+| Result 5: list prices and the cost of a run | the Azure Retail Prices API, meters `Mngd A100_80GB Gl`, `Mngd H100_80GB Gl` and `Mngd H200_141GB Gl`, in USD per GPU-hour. The cost of a run is each deployment's time × its price, counted once from `Succeeded` to the delete request and once from the accepted create request to the read that no longer found the deployment. The bill was not read |
+| Result 5: difference between the two runs | per template, the difference between the two runs' medians as a percentage of run 1's median |
+| Data Zone prices | the Azure Retail Prices API on 3 December 2026: the meters `Mngd A100_80GB Dz`, `Mngd H100_80GB Dz`, `Mngd H200_141GB Dz` and `Mngd MI300_192GB Dz`, each with one price in 9 regions of the United States and a higher one in 20 other regions, effective 1 December 2026. Whether a Data Zone deployment can be created in each of those regions was not tested |
 
 The speed test in the README used this prompt, in Chinese: "请用中文写一段约 300 字的说明：企业在 Azure 上用 Managed Compute 部署开源模型时，怎样根据业务量选择 GPU 型号和实例数。" `verify.py --full` sends the same prompt.
 
@@ -129,6 +162,9 @@ The speed test in the README used this prompt, in Chinese: "请用中文写一�
 - **A Programmed Training session in the list of training jobs.** In the end-to-end run the session appeared in the project's list of training jobs as `session_<id>` with status `succeeded`, and its Managed compute option named the final checkpoint. Run offline on that saved list, the selection of `up.py` picks the checkpoint without `--adapter-model` as `qwen38-lora-<the last 8 characters of the session ID>`, and with the option only under its label.
 - **A slower adapter deployment.** Adapter deployments reached `Succeeded` in 64 seconds (first test, 2 adapters), 78 seconds (second test) and 68 seconds (first adapter of the end-to-end run). The second adapter of the end-to-end run took 338 seconds. The cause is not known.
 - **Base-model version of a target.** An adapter deployment request for an adapter trained on model version 3 was accepted on a target that ran version 7. That target never answered model calls, so the effect of such a pairing is unknown. `up.py` creates the target on the version the adapter names and sets `NoAutoUpgrade`.
+- **An HTTP 500 and a slow request on one template.** In the template comparison of 3 December 2026, the A100 template returned HTTP 500 `Failed to serve inference request` to 1 of 16 concurrent requests, and one of its 9 single requests streamed at 24.1 tokens per second, half the rate of the other eight. The comparison of 4 December 2026 showed neither. The cause is not known.
+- **Long waits for the first token on templates with MTP.** In the two template comparisons, 4 of the 99 answered requests on the A100 and H200 templates waited 3.7 to 17.2 seconds for the first token; the 50 on the H100 template waited at most 0.99 seconds. The cause is not known. The requests are listed under [Deployment templates and speculative decoding](RESULTS.md#deployment-templates-and-speculative-decoding).
+- **A quota reading that counts a GPU no deployment uses.** Before both template comparisons, the quota reading for `A100_80GB` on Global managed compute showed 1 GPU in use. A listing of every Foundry account of the subscription, taken on 3 December 2026 before the first comparison, found no Managed compute deployment. The cause is not known. The scripts take the free quota as the limit minus this reading.
 
 ## What has not been tested
 
@@ -142,3 +178,9 @@ The speed test in the README used this prompt, in Chinese: "请用中文写一�
 - The cookbook installation commands of step 3 as the README gives them. They are the commands of the cookbook's quickstart; the cookbook environment of the test client existed before and was not rebuilt from them.
 - The cookbook's own deployment route for a Programmed Training checkpoint (`scripts/deploy_to_foundry.py`, target `Fireworks`).
 - Managed Training settings other than the defaults, including batch size 16; Programmed Training settings other than those in the table above; data other than the two sample sets.
+- Speculative decoding on its own. No two templates of the model differ only in that setting, and the create request has no property for it, so the comparison is between templates.
+- The two-GPU templates and the MI300X templates of the model, and the comparison of any other model's templates. For another model only `compare_templates.py templates --model` ran.
+- `compare_templates.py stop` with a deployment to delete, the hard stop after `--max-minutes`, and the three time limits that end a deployment without a measurement: no run reached them.
+- More than 8 concurrent streams, more than 1 instance and answers longer than 600 tokens on the compared templates; whether the answers have the same text with and without speculative decoding.
+- Data Zone deployments.
+- A test client in the region of the account: the template comparison ran from Japan East against an account in East US 2.

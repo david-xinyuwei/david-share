@@ -4,20 +4,21 @@
 [![训练](https://img.shields.io/badge/%E8%AE%AD%E7%BB%83-Managed%20Training%20%2B%20Programmed%20Training%20%C2%B7%20SFT-0078D4)](#managed-training-和-programmed-training)
 [![推理](https://img.shields.io/badge/%E6%8E%A8%E7%90%86-Managed%20compute%20%C2%B7%20LoRA%20%E9%80%82%E9%85%8D%E5%99%A8%EF%BC%88%E9%A2%84%E8%A7%88%EF%BC%89-0078D4)](#实现效果)
 [![部署](https://img.shields.io/badge/%E9%83%A8%E7%BD%B2-Bicep%20%2B%20Python-0078D4)](#操作步骤)
-[![离线测试](https://img.shields.io/badge/%E7%A6%BB%E7%BA%BF%E6%B5%8B%E8%AF%95-30%20%E9%A1%B9%20unittest-0078D4)](docs/TESTING_CN.md)
+[![离线测试](https://img.shields.io/badge/%E7%A6%BB%E7%BA%BF%E6%B5%8B%E8%AF%95-43%20%E9%A1%B9%20unittest-0078D4)](docs/TESTING_CN.md)
 
 作者：魏新宇 · [English](README.md)
 
 ## 目的
 
-想让开放权重的模型按自己的格式作答，团队通常要准备两次 GPU：一次用来微调，一次用来部署。这次测试要验证，对 **Qwen3.8-27B**（预览），Microsoft Foundry 能不能把这两件事都接过去：用 **Managed Training**（托管训练）或 **Programmed Training**（预览）训练出 LoRA 适配器，再部署到 **Managed compute**（托管计算）上调用。两种训练方式用同一份数据各跑了一遍，要回答四个问题：
+想让开放权重的模型按自己的格式作答，团队通常要准备两次 GPU：一次用来微调，一次用来部署。这次测试要验证，对 **Qwen3.8-27B**（预览），Microsoft Foundry 能不能把这两件事都接过去：用 **Managed Training**（托管训练）或 **Programmed Training**（预览）训练出 LoRA 适配器，再部署到 **Managed compute**（托管计算）上调用。两种训练方式用同一份数据各跑了一遍，要回答四个问题；后来又测了这个模型的几个部署模板，回答第五个：
 
 1. Qwen3.8-27B 能不能部署到 Managed compute？要几块 GPU，多久能用？
 2. 两种训练方式能不能训练出适配器？训练有没有效果？
 3. 适配器能不能挂到同一组 GPU 上，用自己的名称调用？
 4. 适配器改变了模型回答的什么？
+5. Managed compute 上的部署能不能打开推测解码（speculative decoding），比如多 token 预测（MTP）？打开之后有多快？
 
-四个问题的答案在[实现效果](#实现效果)。两种训练方式的区别，包括各自支持的模型、训练的价格和区域、两者都部署到的 Managed compute（区域、Data Zone、价格和折扣），以及能部署哪些适配器，在 [Managed Training 和 Programmed Training](#managed-training-和-programmed-training)。要在自己的订阅里复现，按[操作步骤](#操作步骤)做。
+五个问题的答案在[实现效果](#实现效果)。两种训练方式的区别，包括各自支持的模型、训练的价格和区域、两者都部署到的 Managed compute（区域、Data Zone、价格和折扣），以及能部署哪些适配器，在 [Managed Training 和 Programmed Training](#managed-training-和-programmed-training)。要在自己的订阅里复现，按[操作步骤](#操作步骤)做。
 
 <img src="images/architecture-zh.png" width="900" alt="架构图，从左到右的流程，编号是操作步骤的序号。2 你的数据：由你提供 JSONL 格式的对话样例，例如 GSM8K 示例，由 infra/up.py 上传到 Microsoft Foundry。3 训练，两种方式任选其一：A，Managed Training，你在 Foundry 门户提交一个任务，由 Foundry 运行整个任务；B，Programmed Training（预览），由 Python 循环 programmed_training_sft.py 发出每一步。训练用的 GPU 由 Microsoft 提供，按训练 token 计费。两种方式的产出都是列在项目里的 LoRA 适配器。4 用 infra/up.py --deploy 部署到 Managed compute：目标部署在一个实例的 2 块 H100 80 GB GPU 上运行基础模型 Qwen3.8-27B，适配器部署挂在同一组 GPU 上，最多 8 个，不增加 GPU；目标部署存在期间按 GPU 小时计费，目录价每小时 15.82 美元。6 你的应用把请求发到同一个端点，model 字段选择基础模型或适配器；examples/chat.py 是一个最小的客户端。7 infra/down.py 先删适配器部署，再删目标部署，GPU 计费随即停止。">
 
@@ -27,14 +28,15 @@
 
 ## 实现效果
 
-按工作的先后顺序，四个结果：
+按工作的先后顺序，五个结果：
 
 1. [Qwen3.8-27B 部署到 Managed compute](#结果-1qwen38-27b-部署到-managed-compute)：一个实例、2 × H100 80 GB，请求发出 21 分钟后 `Succeeded`。
 2. [两种训练方式都训练出了适配器，损失在下降](#结果-2两种训练方式都训练出了适配器损失在下降)：验证损失用 Managed Training 从 0.91 降到 0.52，用 Programmed Training 从 0.91 降到 0.41。
 3. [适配器部署在同一组 GPU 上](#结果-3适配器部署在同一组-gpu-上)：每个适配器部署第一次测试用了 64 秒，第二次 78 秒，不增加 GPU。
 4. [适配器改变的是回答方式，不是答对率](#结果-4适配器改变的是回答方式不是答对率)：回答变短，换成训练数据的格式；答对行数的差别在随机波动范围内。
+5. [推测解码（MTP）由部署模板决定](#结果-5推测解码mtp由部署模板决定)：请求里没有开关。三个单 GPU 模板里，带 MTP 的 H200 模板每秒流式生成 139 个 token，是不带推测解码的 H100 模板的 2.8 倍；带 MTP 的 A100 模板和 H100 模板一样快，价格只有一半。
 
-数据来源：2026 年 11 月 22、23 日在 East US 2 做的两次测试，各用一个 Foundry 账户，都用本仓库的 GSM8K 示例数据。适配器 A 是第一次测试里用 Managed Training 训练的，适配器 B 是第二次测试里用 Programmed Training 训练的。测试环境、方法、完整表格和局限见 [`docs/RESULTS_CN.md`](docs/RESULTS_CN.md)。2026 年 11 月 24 日，又在一个新资源组里把下面的[操作步骤](#操作步骤)从头到尾执行了一遍，两种训练各重新做一次，两个适配器挂在同一个目标部署上；各项数字见[按操作步骤完整运行一遍](docs/RESULTS_CN.md#按操作步骤完整运行一遍)，本页的门户截图也来自那次端到端运行。
+数据来源：结果 1 到 4 来自 2026 年 11 月 22、23 日在 East US 2 做的两次测试，各用一个 Foundry 账户，都用本仓库的 GSM8K 示例数据。适配器 A 是第一次测试里用 Managed Training 训练的，适配器 B 是第二次测试里用 Programmed Training 训练的。测试环境、方法、完整表格和局限见 [`docs/RESULTS_CN.md`](docs/RESULTS_CN.md)。2026 年 11 月 24 日，又在一个新资源组里把下面[操作步骤](#操作步骤)里编号的七步从头到尾执行了一遍，两种训练各重新做一次，两个适配器挂在同一个目标部署上；各项数字见[按操作步骤完整运行一遍](docs/RESULTS_CN.md#按操作步骤完整运行一遍)，本页的门户截图也来自那次端到端运行。结果 5 来自 `infra/compare_templates.py` 在 East US 2 的两次运行，分别在 2026 年 12 月 3 日和 4 日；方法和全部数字见[部署模板与推测解码](docs/RESULTS_CN.md#部署模板与推测解码)。
 
 ### 结果 1：Qwen3.8-27B 部署到 Managed compute
 
@@ -147,6 +149,46 @@ In 2 hours, they completed 162*2=<<162*2=324>>324 math questions.
 
 局限：每种方式一个适配器、一个种子、50 行、每行只请求一次；先测基础模型，没有交替。适配器 A 和 B 在不同账户的不同目标部署上测；`temperature` 为 0 时，基础模型自己的回答在两次测试之间也有 8 行不同（共 50 行）。端到端运行时两种方式各重新训练了一个适配器，放在同一个目标部署上测：Managed Training 的适配器平均每个回答 149.7 个 completion tokens，Programmed Training 的 117.1 个，基础模型 310.8 和 311.3 个；基础模型这两遍的回答也有 13 行不同（共 50 行）。方法、判分和完整表格见 [`docs/RESULTS_CN.md`](docs/RESULTS_CN.md)。
 
+### 结果 5：推测解码（MTP）由部署模板决定
+
+推测解码（speculative decoding）是让推理服务一步提出几个 token，再由模型逐个确认，所以一步可能产出不止一个 token。多 token 预测（MTP）是其中一种：多出来的 token 由模型自己预测，不用另外部署草稿模型（见 [vLLM 文档的 MTP 一节](https://docs.vllm.ai/en/latest/features/speculative_decoding/mtp/)）。每一步提出几个 token，就是下面表里的“草稿 token”数。
+
+在 Managed compute 上，这个功能既不能在请求里打开，也不能在部署上打开。模型怎么运行由部署模板定死：运行时、GPU 的型号和数量、上下文长度，以及运行时的调优。Learn 的概述页写的是：“Choosing a template is the only knob you turn for how a model runs”，意思是模型怎么运行只有选模板这一个旋钮（见 [Managed compute in Microsoft Foundry](https://learn.microsoft.com/en-us/azure/foundry/concepts/managed-compute-overview#deployment-template)）。相应地，创建部署的请求指定的是模型、部署模板、加速器类型和升级选项（见 [Deploy open-source models with managed compute](https://learn.microsoft.com/en-us/azure/foundry/how-to/deploy-models-managed)）。2026 年 12 月 4 日，Learn 上讲 Managed compute 的页面都没有提到推测解码。它写在模型目录里的模板记录中，是服务端设置里的一项：想用它，就选一个设置了它的模板。`python infra/compare_templates.py templates` 会列出一个模型的全部模板和这项设置。Qwen3.8-27B 模型版本 7 在 2026 年 12 月 4 日的结果：
+
+| 部署模板：名称里 `qwen--qwen3-8-27b--` 之后的部分 | 每个实例的 GPU | 上下文长度，token | 运行时镜像 | 能否挂 LoRA 适配器 | 模板里设置的推测解码 |
+|---|---|---|---|---|---|
+| `256k-nvidia-a100` | 1 × A100 80 GB | 262,144 | `hf-vllm-v0-33-0-nvidia` | 否 | MTP，1 个草稿 token |
+| `256k-nvidia-2xa100` | 2 × A100 80 GB | 262,144 | `hf-vllm-v0-33-0-nvidia` | 否 | MTP，2 个草稿 token |
+| `256k-nvidia-h200` | 1 × H200 141 GB | 262,144 | `hf-vllm-v0-33-0-nvidia` | 否 | MTP，2 个草稿 token |
+| `256k-nvidia-h100` | 1 × H100 80 GB | 262,144 | `hf-vllm-v0-33-0-nvidia` | 否 | 没有 |
+| `256k-nvidia-2xh100` | 2 × H100 80 GB | 262,144 | `hf-vllm-v0-33-0-nvidia` | 否 | 没有 |
+| `lora-256k-nvidia-2xh100`，本仓库目标部署用的模板 | 2 × H100 80 GB | 262,144 | `hf-vllm-v0-29-0-nvidia` | 是 | 没有 |
+| `256k-amd-mi300x`、`64k-amd-mi300x`、`256k-amd-2xmi300x`、`64k-amd-2xmi300x` | 1 或 2 × MI300X 192 GB | 65,536 或 262,144 | `hf-vllm-v0-32-0-amd` | 否 | 没有 |
+
+从这张表能看出：
+
+- **10 个模板里有 3 个设置了推测解码**，用的都是 MTP：两个 A100 模板和单卡 H200 模板。两个 H100 模板和四个 MI300X 模板没有。
+- **LoRA 模板没有设置。** 像结果 1 到 4 那样挂适配器的目标部署，运行时不带推测解码：按这个模型 2026 年 12 月 4 日发布的模板，适配器和 MTP 只能二选一。
+- **整个目录的情况一样。** 2026 年 12 月 3 日把目录里全部 449 个部署模板读了一遍，它们属于 154 个模型：其中 22 个模型的 49 个模板有这项设置，4 个 LoRA 模板都没有。
+
+随后用 `python infra/compare_templates.py run` 给三个单 GPU 模板各建一个部署，从调用方测完就删：3 条提示词各发 3 个流式请求，一次发一个；再同时发 8 个请求，共 2 轮；每个请求最多 600 个 token，`temperature` 为 0。在 East US 2 一共运行了两次：第 1 次在 2026 年 12 月 3 日，用的是脚本的第一版；第 2 次在 2026 年 12 月 4 日，用的是本仓库发布的脚本。
+
+| 部署模板，一个实例；推测解码 | Global 目录价，美元/小时 | 一次一个请求：每秒 token 数，9 个请求的中位数；第 1 次 · 第 2 次 | 8 个请求同时发：每个请求每秒 token 数，中位数；第 1 次 · 第 2 次 | 8 路并发时按目录价的成本，美元/百万输出 token；第 1 次 · 第 2 次 |
+|---|---|---|---|---|
+| `256k-nvidia-a100`：1 × A100 80 GB；MTP，1 个草稿 token | 3.95 | 49.4 · 49.7 | 42.6 · 41.2 | 3.22 · 3.33 |
+| `256k-nvidia-h100`：1 × H100 80 GB；没有 | 7.91 | 49.1 · 49.2 | 46.7 · 46.8 | 5.88 · 5.87 |
+| `256k-nvidia-h200`：1 × H200 141 GB；MTP，2 个草稿 token | 9.10 | 139.1 · 139.0 | 118.7 · 121.9 | 2.66 · 2.59 |
+
+怎么看：
+
+- **带 MTP 的 H200 模板最快，按 token 算也最便宜。** 一次一个请求时，两次运行都是每秒流式生成 139 个 token，是不带推测解码的 H100 模板的 2.8 倍，每小时价格是它的 1.15 倍。一个 600 token 的完整回答，从发出请求到流结束，用了 6.0 秒，H100 模板是 13.1 秒，快到 2.2 倍：H200 模板的第一个 token 来得更晚。8 路并发时，每百万输出 token 按目录价是 2.66 和 2.59 美元，H100 模板是 5.88 和 5.87 美元。
+- **带 MTP 的 A100 模板和不带的 H100 模板一样快，价格只有一半**：每秒 49.4 和 49.7 个 token，对 49.1 和 49.2 个；每小时 3.95 美元，对 7.91 美元。
+- **用了 MTP，速度随提示词变化。** 在 H200 模板上，两次运行里中文提示词每秒 126.8 和 125.6 个 token，英文代码提示词每秒 143.6 和 143.4 个；在 H100 模板上，三条提示词都在 49.0 到 49.2 之间。提出的 token 要被模型确认才算数，确认的比例和文本有关。这两次运行没有读取接受率，所以请用自己的提示词测。
+- **两次运行的结果一致。** 一次一个请求的中位数最多相差 0.6%，同时发 8 个请求的中位数最多相差 3.3%。
+- **带 MTP 的两个模板不如 H100 模板平稳。** 第 1 次运行里，A100 模板有一个请求每秒只有 24.1 个 token，是其他请求的一半，同时发的 16 个请求里有 1 个返回 HTTP 500。第 2 次运行的请求全部得到了回答，但 A100 模板上有一个请求等了 17.2 秒才收到第一个 token。两次运行合计，两个 MTP 模板上得到回答的 99 个请求里，有 4 个等第一个 token 超过 3 秒；H100 模板的 50 个请求没有一个超过 1 秒。原因都没有查。
+
+局限：这是模板之间的对比，不是单独对比 MTP。这个模型没有哪两个模板只差推测解码这一项；被测的三个模板，GPU 不同，服务端的其他设置也有不同，见 [`docs/RESULTS_CN.md`](docs/RESULTS_CN.md#部署模板与推测解码)。只有一个测试客户端、三条提示词，每个部署 9 个加 16 个请求，最多 8 路并发；没有比较不同模板回答的文本。结果 1 到 4 的目标部署不在这次对比里：它用的是 LoRA 模板，2 × H100，模型版本 3，运行时镜像也更旧，所以它的基础模型每秒 72.5 个 token 这个数不能和这里直接比。
+
 ### 耗时与费用
 
 | 阶段 | 第一次测试的实测值 |
@@ -171,6 +213,8 @@ In 2 hours, they completed 162*2=<<162*2=324>>324 math questions.
 | 部署存在期间收到的请求 | 127 个：102 个返回 HTTP 200，25 个在第一次成功之前返回 HTTP 404 |
 
 端到端运行时，目标部署在请求发出 22 分钟后变为 `Succeeded`，68 秒后的第一次调用直接得到了回答；两个适配器部署分别用了 68 秒和 338 秒，`down.py` 删除全部三个部署用了 5.5 分钟。按目录价，整次运行的费用是 7.21 到 13.83 美元：两次训练，加上目标部署的时长，从 `Succeeded` 到发出删除请求是 21.5 分钟，从发出创建请求到删除完成是 46.6 分钟。每一步的用时和费用见[按操作步骤完整运行一遍](docs/RESULTS_CN.md#按操作步骤完整运行一遍)。
+
+结果 5 的模板对比，从第一个创建请求被接受到最后一个部署删完，第 1 次用了 26.2 分钟，第 2 次用了 26.1 分钟。六个部署里，到 `Succeeded` 用了 14.0 到 19.8 分钟，测量用了 1.3 到 3.1 分钟，删除用了 1.4 到 5.2 分钟。按目录价，一次运行的费用是 0.75 和 0.76 美元（每个部署从 `Succeeded` 算到发出删除请求），或者 8.56 和 7.91 美元（每个部署从创建请求被接受算到删完）；没有核对账单。
 
 费用：部署一小时加一次 Managed Training 训练，按目录价共 16.46 美元；训练的目录价见[训练的价格和区域](#训练的价格和区域)，部署的见[部署到 Managed compute](#部署到-managed-compute)。`up.py` 在创建任何资源之前，会读取当前目录价并打印出来。
 
@@ -245,8 +289,9 @@ Managed compute 这一行的 150 个模型，都来自 Foundry 模型目录的 H
 | 部署范围 | Global（SKU `GlobalManagedCompute`），GPU 容量最大；或 Data Zone（SKU `DataZoneManagedCompute`），流量留在 US 或 EU 的数据驻留边界内，具体是哪一个由 Foundry 账户所在区域决定。两种范围的代码、SDK 和部署流程都一样，只有 SKU 名称不同 |
 | 区域 | Learn 的 Managed compute 页面没有列区域。公开价格表里，4 种 GPU 的 Global 价格出现在 39 个 Azure 区域，各区域价格相同；上表里训练支持的 11 个区域都在其中。部署 LoRA 适配器还要求该区域有这个基础模型支持 LoRA 的部署模板 |
 | GPU 和 Global 目录价，每块 GPU 每小时 | A100 80 GB 3.95，H100 80 GB 7.91，H200 141 GB 9.10，MI300X 192 GB 7.91 |
-| Data Zone 的价格 | 价格页只列了 Global；价格表里也没有按 GPU 计的 Data Zone 价格 |
+| Data Zone 的价格 | 2026 年 11 月 24 日，价格页只列了 Global，价格表里也没有按 GPU 计的 Data Zone 价格。2026 年 12 月 3 日再读，价格表里已经有 Data Zone 的每 GPU 小时价格，2026 年 12 月 1 日起生效：美国的 9 个区域是 A100 80 GB 4.345、H100 80 GB 8.701、H200 141 GB 10.01、MI300X 192 GB 8.701；另外 20 个区域是 4.74、9.492、10.92 和 9.492 |
 | 怎么计费 | 每个实例的 GPU 数 × 实例数 × 运行小时数 × 每 GPU 小时单价，每个实例用 1、2、4 或 8 块 GPU，由部署模板决定。部署存在就计费，没有请求也一样；适配器部署不单独计价，请求也不按 token 计价 |
+| 推测解码 | 由部署模板设置，创建部署时就定了；创建请求里没有对应的字段。Qwen3.8-27B 的 A100 和 H200 模板设置了 MTP，H100、MI300X 和 LoRA 模板没有（模型目录，2026 年 12 月 4 日读取）。实测见[结果 5](#结果-5推测解码mtp由部署模板决定) |
 | 配额 | 按订阅、GPU 型号和部署范围（Global，或 Data Zone 的 US、EU）分别计，单位是 GPU 块数；和虚拟机配额分开，虚拟机配额不能挪用 |
 | 预留（Azure Reservations）和节省计划（Azure savings plan） | 目前没有。价格表里 Managed compute 的价格都是按小时的即用即付价，没有预留价，也没有节省计划价；Learn 的计费说明只为 Provisioned throughput 写了 Azure Reservations |
 | Azure Consumption Discount（ACD）等企业协议折扣 | 公开文档没有写是否适用，请向你的 Microsoft 客户团队确认 |
@@ -279,6 +324,7 @@ Managed compute 这一行的 150 个模型，都来自 Foundry 模型目录的 H
 | 4 | 你的电脑 | 部署目标和适配器；开始按 GPU 计费 | `python infra/up.py --resource-group <name> --deploy`；做过 3B 的，加上 `--adapter-model <model name>=gsm8k-pt` | 25 到 35 分钟 |
 | 5 | 你的电脑 | 检查 | `python infra/verify.py --resource-group <name>` | 1 分钟；加 `--full` 约 5 分钟 |
 | 6 | 你的电脑 | 调用 | `python examples/chat.py <chat URL> <deployment> "<question>"` | 几秒 |
+| 可选 | 你的电脑 | 对比这个模型的几个部署模板，带和不带推测解码；运行期间另有一笔 GPU 计费 | `python infra/compare_templates.py templates`，再运行 `python infra/compare_templates.py run --resource-group <name>` | 列出模板 1 分钟；测量约 26 分钟 |
 | 7 | 你的电脑 | 删除；GPU 计费停止 | `python infra/down.py --resource-group <name>` | 5 分钟 |
 
 所有命令里的 `<name>` 都换成你的资源组名称。`<cookbook python>` 指第 3 步选项 B 安装的那个环境里的 Python。
@@ -290,6 +336,7 @@ Managed compute 这一行的 150 个模型，都来自 Foundry 模型目录的 H
 - **区域。** 选一个 [Global Managed Training 支持 Qwen3.8-27B](https://learn.microsoft.com/en-us/azure/foundry/fine-tuning/overview) 的区域：Australia East、East US、East US 2、Korea Central、North Central US、Sweden Central、Switzerland North、UAE North、UK South 或 West US 3。本仓库只在 East US 2 测试过部署。
 - **工具。** Python 和 Azure CLI。除了第 3 步的选项 B，不需要安装任何 Python 包。测试环境是 Windows 11 上的 Python 3.13.15、Azure CLI 2.93.0 和 Bicep CLI 0.49.2（Azure CLI 首次使用时会自动安装 Bicep）。Linux 和 macOS 没有测试。
 - **只有第 3 步的选项 B（Programmed Training）需要。** 订阅要有[访问权限](https://aka.ms/foundry-interactive-training-signup)：通过预览申请表提交，获批之后才能开会话。另外要有第二个 Python 环境，里面装着 [Programmed Training cookbook](https://github.com/microsoft-foundry/fine-tuning/tree/0b8bcfe9519ed382a5bc202f0f1b2ce65c22a2c9/programmed_training)；cookbook 要求 Python 3.11 或更新版本、Git，并且能访问 PyPI 和 Hugging Face。测试时用的是 Python 3.13.15，身份是订阅 Owner，在账户上有 Foundry User 和 Azure AI Developer 两个角色。只有 Foundry User 能不能开会话，没有测试。
+- **只有可选的模板对比需要。** Global managed compute 配额：`A100_80GB`、`H100_80GB`、`H200_141GB` 各 1 块；如果同时还有目标部署，它另外占 2 块 `H100_80GB`。三个部署存在期间，按目录价合计每小时 20.96 美元；结果 5 的两次运行里，这段时间约 26 分钟。
 
 ### 1. 获取代码并登录
 
@@ -307,7 +354,7 @@ python -m unittest discover -s tests
 最后一条命令运行离线测试，不需要访问 Azure，结尾是：
 
 ```text
-Ran 30 tests in <n>s
+Ran 43 tests in <n>s
 
 OK
 ```
@@ -543,6 +590,88 @@ Content-Type: application/json
 - 应用要用它自己的身份登录。重新运行第 2 步并加上 `--principal-id <对象 ID> --principal-type ServicePrincipal`，就能给这个身份分配账户上的 Foundry User。
 - 想部署用自己数据训练的适配器，用你的文件和另一个显示名重做第 3 步，再运行一次第 4 步。文件格式见 [Customize a model with fine-tuning](https://learn.microsoft.com/en-us/azure/foundry/openai/how-to/fine-tuning)。
 
+### 可选：对比这个模型的部署模板
+
+训练和部署适配器都不需要这一步。它在你的订阅里重做[结果 5](#结果-5推测解码mtp由部署模板决定)，只需要第 2 步建好的账户，所以要在 `down.py --all` 之前做。先列出模板；这一步只读模型目录，不花钱：
+
+```powershell
+python infra/compare_templates.py templates
+```
+
+```text
+qwen--qwen3-8-27b--256k-nvidia-a100: 1 x A100_80GB; context 262144 tokens; runtime image hf-vllm-v0-33-0-nvidia; serves LoRA adapters no; speculative decoding mtp, 1 draft token
+qwen--qwen3-8-27b--256k-nvidia-2xa100: 2 x A100_80GB; context 262144 tokens; runtime image hf-vllm-v0-33-0-nvidia; serves LoRA adapters no; speculative decoding mtp, 2 draft tokens
+qwen--qwen3-8-27b--256k-nvidia-h200: 1 x H200_141GB; context 262144 tokens; runtime image hf-vllm-v0-33-0-nvidia; serves LoRA adapters no; speculative decoding mtp, 2 draft tokens
+qwen--qwen3-8-27b--256k-nvidia-h100: 1 x H100_80GB; context 262144 tokens; runtime image hf-vllm-v0-33-0-nvidia; serves LoRA adapters no; speculative decoding none
+qwen--qwen3-8-27b--256k-nvidia-2xh100: 2 x H100_80GB; context 262144 tokens; runtime image hf-vllm-v0-33-0-nvidia; serves LoRA adapters no; speculative decoding none
+qwen--qwen3-8-27b--256k-amd-mi300x: 1 x MI300_192GB; context 262144 tokens; runtime image hf-vllm-v0-32-0-amd; serves LoRA adapters no; speculative decoding none
+qwen--qwen3-8-27b--64k-amd-mi300x: 1 x MI300_192GB; context 65536 tokens; runtime image hf-vllm-v0-32-0-amd; serves LoRA adapters no; speculative decoding none
+qwen--qwen3-8-27b--256k-amd-2xmi300x: 2 x MI300_192GB; context 262144 tokens; runtime image hf-vllm-v0-32-0-amd; serves LoRA adapters no; speculative decoding none
+qwen--qwen3-8-27b--64k-amd-2xmi300x: 2 x MI300_192GB; context 65536 tokens; runtime image hf-vllm-v0-32-0-amd; serves LoRA adapters no; speculative decoding none
+qwen--qwen3-8-27b--lora-256k-nvidia-2xh100: 2 x H100_80GB; context 262144 tokens; runtime image hf-vllm-v0-29-0-nvidia; serves LoRA adapters yes; speculative decoding none
+
+10 deployment templates of qwen--qwen3.8-27b version 7; 3 of them set speculative decoding.
+```
+
+加 `--model <name>` 可以列出目录注册表 `azure-huggingface` 里的其他模型。再让脚本检查一次对比会创建什么；这一步不创建任何资源：
+
+```powershell
+python infra/compare_templates.py run --resource-group <name> --dry-run
+```
+
+```text
+<time> [PASS] Sign-in and Foundry account: subscription <your subscription>; account ftlora-<hash> in eastus2; endpoint https://ftlora-<hash>.services.ai.azure.com
+<time> [PASS] Templates read from the model catalog: qwen--qwen3-8-27b--256k-nvidia-a100: 1 x A100_80GB, speculative decoding mtp, 1 draft token; qwen--qwen3-8-27b--256k-nvidia-h100: 1 x H100_80GB, speculative decoding none; qwen--qwen3-8-27b--256k-nvidia-h200: 1 x H200_141GB, speculative decoding mtp, 2 draft tokens
+<time> [PASS] Quota and list price: A100_80GB: <used> used of <limit> GPUs, 1 needed, 3.95 USD per GPU-hour; H100_80GB: <used> used of <limit> GPUs, 1 needed, 7.91 USD per GPU-hour; H200_141GB: <used> used of <limit> GPUs, 1 needed, 9.1 USD per GPU-hour
+<time> [PASS] Deployment names are free: cmp-256k-nvidia-a100, cmp-256k-nvidia-h100, cmp-256k-nvidia-h200
+<time> [PASS] Dry run: would create 3 deployments of qwen--qwen3.8-27b/versions/<version>: cmp-256k-nvidia-a100, cmp-256k-nvidia-h100, cmp-256k-nvidia-h200; 20.96 USD per hour together at list price while they exist; nothing was created
+
+RESULT: PASS   receipt: <home>/.foundry-lora/<name>/compare-receipt.json
+```
+
+对比本身从每个部署创建起就按 GPU 小时计费。每个部署各自测完，脚本立刻删除；开始之后过了 `--max-minutes`（默认 60）分钟，还剩下的部署全部删除：
+
+```powershell
+python infra/compare_templates.py run --resource-group <name>
+```
+
+```text
+<time> creating 3 deployments of qwen--qwen3.8-27b/versions/<version>: 20.96 USD per hour together at list price while they exist. Each is deleted right after its own measurement; 60 minutes from now every deployment that is left is deleted.
+<time> cmp-256k-nvidia-a100: create request accepted (HTTP 201); 1 x A100_80GB, 3.95 USD per hour at list price
+[...]
+<time> cmp-256k-nvidia-a100: Succeeded (<n> min)
+<time> cmp-256k-nvidia-a100: first HTTP 200 <n> s after Succeeded; measuring
+[...]
+<time> cmp-256k-nvidia-a100: measured
+<time> managed compute deployment cmp-256k-nvidia-a100: deletion accepted (HTTP <code>)
+<time> managed compute deployment cmp-256k-nvidia-a100: gone (<n> s)
+[...]
+<time> [PASS] Measured: 3 of 3 deployments: cmp-256k-nvidia-a100, cmp-256k-nvidia-h100, cmp-256k-nvidia-h200; results in compare-<time>/results.json
+<time> [PASS] Comparison deployments deleted: still present: none
+<time> cmp-256k-nvidia-a100: 1 x A100_80GB; speculative decoding mtp, 1 draft token; 3.95 USD per hour; Succeeded after <n> min; one request at a time <n> tokens per second (median of 9; <n> to <n>); by prompt <n> / <n> / <n>; first token after <n> s; 8 at once <n> tokens per second per request (<n> of 16 answered); <n> USD per million output tokens with 8 streams
+<time> cmp-256k-nvidia-h100: 1 x H100_80GB; speculative decoding none; 7.91 USD per hour; Succeeded after <n> min; one request at a time <n> tokens per second (median of 9; <n> to <n>); by prompt <n> / <n> / <n>; first token after <n> s; 8 at once <n> tokens per second per request (<n> of 16 answered); <n> USD per million output tokens with 8 streams
+<time> cmp-256k-nvidia-h200: 1 x H200_141GB; speculative decoding mtp, 2 draft tokens; 9.1 USD per hour; Succeeded after <n> min; one request at a time <n> tokens per second (median of 9; <n> to <n>); by prompt <n> / <n> / <n>; first token after <n> s; 8 at once <n> tokens per second per request (<n> of 16 answered); <n> USD per million output tokens with 8 streams
+
+RESULT: PASS   receipt: <home>/.foundry-lora/<name>/compare-receipt.json
+```
+
+最后三行就是对比结果，可以和[结果 5](#结果-5推测解码mtp由部署模板决定)的表对照。`results.json` 里是同样的数字，旁边的 `requests.jsonl` 每个请求一行。只有每个部署都测完、而且一个都没剩下时，退出码才是 0。要对比这个模型的其他模板，用 `--template <name>`，每个模板写一次。
+
+如果运行被中断，或者最后不是 `RESULT: PASS`，把它留下的部署删掉：
+
+```powershell
+python infra/compare_templates.py stop --resource-group <name>
+```
+
+```text
+<time> comparison deployments on account ftlora-<hash>: none
+<time> [PASS] Comparison deployments deleted: deleted 0; still present: none
+
+RESULT: PASS   receipt: <home>/.foundry-lora/<name>/compare-stop-receipt.json
+```
+
+`stop` 只删除名称以 `cmp-` 开头的部署，目标部署和适配器不受影响。
+
 ### 7. 删除
 
 ```powershell
@@ -600,3 +729,9 @@ RESULT: PASS   receipt: <home>/.foundry-lora/<name>/down-receipt.json
 | `Two adapters would get the deployment name` | 给其中一个换个标签：`--adapter-model <model name>=<label>` |
 | `There is no registered adapter to deploy yet, so no GPU was started` | 先完成第 3 步，再运行第 4 步 |
 | `is Succeeded but its route answers HTTP` | 运行第 7 步，等一小时，再运行第 4 步 |
+| `Global managed compute quota for <GPU> has <n> free GPUs; the comparison needs <n>` | 可选的模板对比每种 GPU 各要一块：为这种 GPU 申请配额，或者用 `--template` 只指定你有配额的模板 |
+| `Deployment template <name> is not a template of` | 运行 `python infra/compare_templates.py templates`，从它列出的名称里选一个传给 `--template` |
+| `was not found in the catalog registry` | 检查传给 `--model` 的名称：注册表里的名称形如 `qwen--qwen3.8-27b` |
+| `A deployment named <name> already exists on account` | 这是上一次模板对比留下的部署，可能还在计费：先运行 `python infra/compare_templates.py stop --resource-group <name>`，再重新开始对比 |
+| `not Succeeded in time` | 这个部署没有测就被删除了；重新运行对比，如果当时已经接近强制停止的时间，把 `--max-minutes` 调大 |
+| `A comparison deployment may still exist and be billed` | 运行 `python infra/compare_templates.py stop --resource-group <name>`，确认它以 `RESULT: PASS` 结束 |
