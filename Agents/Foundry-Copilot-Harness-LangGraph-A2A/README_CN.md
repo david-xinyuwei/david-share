@@ -4,17 +4,19 @@
 [![A2A](https://img.shields.io/badge/A2A-1.0%20JSON--RPC%20%C2%B7%20Bearer%20key-0078D4)](#一次调用怎么走)
 [![agent](https://img.shields.io/badge/agent-LangGraph%201.2%20%E8%B7%91%E5%9C%A8%20Azure%20Container%20Apps-0078D4)](#目的)
 [![部署](https://img.shields.io/badge/%E9%83%A8%E7%BD%B2-Bicep%20%2B%20%E4%B8%80%E4%B8%AA%E8%84%9A%E6%9C%AC-0078D4)](#操作步骤)
-[![离线测试](https://img.shields.io/badge/%E7%A6%BB%E7%BA%BF%E6%B5%8B%E8%AF%95-14%20%E4%B8%AA%20pytest-0078D4)](docs/TESTING_CN.md)
+[![离线测试](https://img.shields.io/badge/%E7%A6%BB%E7%BA%BF%E6%B5%8B%E8%AF%95-16%20%E9%A1%B9%20unittest%20%C2%B7%2014%20%E9%A1%B9%20pytest-0078D4)](docs/TESTING_CN.md)
 
 作者：魏新宇 · [English](README.md)
 
 ## 目的
 
-很多团队手里已经有用 LangGraph 等开源框架写好的 agent。Microsoft Foundry 的 prompt agent 现在可以跑在 Microsoft Copilot harness 上（公开预览，Ignite 2026 上做了介绍）：agent 的循环由微软来跑，agent 在微软托管的沙箱里有 shell、文件和 skill 可用。想让主 agent 用上这个 harness 的团队，会先问三件事：
+很多团队手里已经有用 LangGraph 等开源框架写好的 agent。Microsoft Foundry 的 prompt agent 现在可以跑在 Microsoft Copilot harness 上（公开预览，Ignite 2026 上做了介绍）：agent 的循环由微软来跑，agent 在微软托管的沙箱里有 shell、文件和 skill 可用。想让主 agent 用上这个 harness 的团队，会先问五个问题：
 
-1. Copilot harness agent 能不能调用我们已有的 agent，而不用把它搬进 Foundry？
-2. 两边各要加什么，调用本身怎么保护？
-3. 怎么确认 harness 真的调用了我们的 agent，并且用上了它返回的结果？
+1. Copilot harness agent 能不能不把外部 LangGraph agent 搬进 Foundry 就直接调用它？A2A 连接怎么挂上去、怎么保护？
+2. 一轮对话既要查汇率又要写工作区文件时，harness 会不会向 FX Desk 要汇率，再把写文件和打印交给自己的内置工具？
+3. 整轮对话里，A2A 调用占多少时间，和 harness 自己的模型调用以及 FX Desk 的图运行相比如何？
+4. harness 经 A2A 发给外部 agent 的到底是什么话？
+5. 怎么从两边核对，确认 harness 真的调用了 FX Desk，并且用上了它返回的结果？
 
 能，走 Agent2Agent（A2A）协议。LangGraph agent 的代码不动，外面加一个 A2A 1.0 端点；Foundry 项目里建一个 RemoteA2A 连接，保存这个端点的地址和 key；harness agent 加上 A2A 工具。本仓库里的 LangGraph agent 叫 **FX Desk**，是一个按欧洲央行每日参考汇率换算金额的小 agent。问到一笔欧元预算时，harness agent 先向 FX Desk 要汇率，再用自己的工具写出 CSV 文件并打印出来。[实现效果](#实现效果) 是 Foundry 门户里这样的一轮对话；[操作步骤](#操作步骤) 在你的订阅里部署并验证整套环境，每一步一个脚本。
 
@@ -39,8 +41,9 @@
 | harness agent 工具 | `tools/harness.py` | 创建 harness agent，经 agent endpoint 向它提问，再拿 A2A 调用和容器日志核对它的回答 |
 | 测试 | `tests/` | 离线检查 A2A 服务端和回答核对逻辑；每个测试查什么见 [docs/TESTING_CN.md](docs/TESTING_CN.md) |
 
-本仓库不是什么：
+开始之前要知道四点：
 
+- 本仓库的部署与截图记录于 2026-11-30，区域为 Sweden Central（Azure CLI 2.93.0、PowerShell 7.7.0、Python 3.13、a2a-sdk 1.3.1、langgraph 1.2.24）：截至该日，Microsoft Copilot harness 和 `RemoteA2A` 连接 API（`2025-04-01-preview`）均处于预览阶段。容器应用保持 1 个副本运行并计费，模型 token 与 harness 沙箱按用量计费。
 - FX Desk 是演示用的 agent。它的汇率来自公开的 Frankfurter API，这个 API 每个工作日转发一次欧洲央行参考汇率；不要拿来做交易或记账。
 - A2A 端点只靠一个固定的 key 保护，key 存在 Foundry 连接和容器应用的 secret 里。没有按用户区分的身份：拿到 key 的人都能调用 FX Desk。
 - 这不是性能测试。实现效果里的时间都是单轮对话的数字，用来看一轮的时间花在哪里，不代表负载下的表现。
@@ -84,11 +87,13 @@
 
 五个结果：
 
-1. [harness agent 的工具列表里有 A2A 连接](#结果-1harness-agent-的工具列表里有-a2a-连接)。
+1. [harness agent 的工具列表里有 A2A 连接](#结果-1harness-agent-的工具列表里有-a2a-连接)：版本 1，带 1 个 A2A 工具（`fxdesk-a2a`，A2A 1.0）。
 2. [答案用的是 FX Desk 的汇率，写文件和打印用的是 harness 自己的工具](#结果-2答案用的是-fx-desk-的汇率写文件和打印用的是-harness-自己的工具)：USD 汇率 1.0957、金额 1,314,840.00，CNY 汇率 7.2912、金额 8,749,440.00，汇率日期 2026-11-27。
 3. [A2A 调用只是这一轮里的一步](#结果-3a2a-调用只是这一轮里的一步)：整轮 17.84 s，A2A 占 2.47 s，其中 FX Desk 自己用了 2,214 ms。
-4. [harness 会自己改写发给 FX Desk 的话](#结果-4harness-会自己改写发给-fx-desk-的话)，而不是把问题原样转过去。
-5. [两边记下的是同一次调用](#结果-5两边记下的是同一次调用)：Foundry 的 trace 和 FX Desk 的日志里是同一个 `contextId`。
+4. [harness 会自己改写发给 FX Desk 的话](#结果-4harness-会自己改写发给-fx-desk-的话)，而不是把问题原样转过去（只发 1 次查汇率的 `SendMessage`，写文件和 shell 留给自己）。
+5. [两边记下的是同一次调用](#结果-5两边记下的是同一次调用)：Foundry 的 trace 和 FX Desk 的日志里是同一个 `contextId`（门户那轮 2,214 ms，`verify.ps1` 那轮 2,762 ms）。
+
+数据来源：门户截图和 trace 数值来自 2026-11-30 在 Sweden Central 的 Microsoft Foundry 门户对 `fx-harness` 做的一轮 Playground 对话（截图时间 15:23 至 15:50 UTC+8）；JSON 里的 `mcp_call` 项、token 用量（输入 60,355、缓存 54,272、输出 675）和检查输出，来自 2026-11-30 19:18 UTC+8 对 `infra/up.ps1` 新部署执行的一次 `infra/verify.ps1` 运行。页面引用的每个数值及出处记录在 [`results/showcase_run.json`](results/showcase_run.json)，图片出处与裁剪框见 [`images/SOURCES.json`](images/SOURCES.json)，代码归属与许可见 [`NOTICE.md`](NOTICE.md)，脚本与离线测试覆盖范围见 [`docs/TESTING_CN.md`](docs/TESTING_CN.md)。
 
 ### 结果 1：harness agent 的工具列表里有 A2A 连接
 
@@ -191,9 +196,9 @@ trace 里 A2A span 的 **Output** 是 FX Desk 返回的 A2A 消息，`contextId`
 
 ## 操作步骤
 
-| 顺序 | 在哪里 | 做什么 | 命令 | 大约耗时 |
+| 顺序 | 在哪里 | 做什么 | 命令 | 大约用时 |
 |---|---|---|---|---|
-| 1 | 你的电脑 | 获取代码，登录 Azure | `git clone ...`、`az login` | — |
+| 1 | 你的电脑 | 获取代码、运行离线测试、登录 Azure | `git clone ...`、`python -m unittest discover -s tests -v`、`az login` | — |
 | 2 | 你的电脑 → Azure | 创建全部资源，构建并运行 FX Desk，创建 harness agent | `./infra/up.ps1 -ResourceGroup <名称> -Location <区域>` | 13 分钟 |
 | 3 | 你的电脑 | 检查 A2A 端点，并跑一轮 harness | `./infra/verify.ps1 -ResourceGroup <名称>` | 1 分钟 |
 | 4 | Foundry 门户或你的电脑 | 向 harness agent 问你自己的问题 | Playground，或 `tools/harness.py ask` | — |
@@ -215,11 +220,20 @@ git clone --filter=blob:none --sparse https://github.com/david-xinyuwei/david-sh
 cd david-share
 git sparse-checkout set Agents/Foundry-Copilot-Harness-LangGraph-A2A
 cd Agents/Foundry-Copilot-Harness-LangGraph-A2A
+python -m unittest discover -s tests -v
 az login
-az account set --subscription <订阅名称或 ID>
+az account set --subscription <subscription name or id>
 ```
 
-预期结果：`az account show -o table` 显示的是你要部署到的订阅。
+预期结果：离线测试不需要访问 Azure 或安装额外包，结尾是：
+
+```text
+Ran 16 tests in <n>s
+
+OK
+```
+
+完整的 `pytest` 套件（包含 `tests/test_server.py` 里的 Starlette、a2a-sdk 和 LangGraph 接线测试）见 [`docs/TESTING_CN.md`](docs/TESTING_CN.md)。登录后，`az account show -o table` 显示的是你要部署到的订阅。
 
 ### 2. 部署
 
@@ -339,12 +353,12 @@ receipt: ~/.foundry-harness-a2a/rg-harness-a2a/verify-20261130-191804.json (PASS
 ### 4. 使用
 
 1. 在 [Foundry 门户](https://ai.azure.com)打开项目 `harness-a2a`，进入 **Build > Agents > fx-harness > Playground**，问一个需要汇率的问题。回答下方的 **Traces** 按钮打开它的 trace，和[结果 3](#结果-3a2a-调用只是这一轮里的一步)一样。
-2. 也可以用脚本经 agent endpoint 提问：
+2. 也可以用脚本经 agent endpoint 提问（问题也可以直接用中文写）：
 
    ```powershell
    $o = Get-Content ~/.foundry-harness-a2a/rg-harness-a2a/outputs.json | ConvertFrom-Json
    & $o.python tools/harness.py ask --endpoint $o.projectEndpoint --agent $o.agentName --out answer.json `
-     --question "按最新的欧洲央行参考汇率，75,000 英镑合多少欧元和日元？"
+     --question "What is GBP 75,000 in EUR and JPY at the latest ECB reference rate?"
    ```
 
 3. 每次调用在 FX Desk 一侧的情况都在它的日志里：`az containerapp logs show -n harnessa2a-fxdesk -g rg-harness-a2a --type console --tail 50`，每次 A2A 调用对应一条 `a2a_call` 记录。
@@ -367,17 +381,19 @@ receipt: ~/.foundry-harness-a2a/rg-harness-a2a/verify-20261130-191804.json (PASS
 4. 告诉 harness 何时调用它：`tools/harness.py` 里的 `INSTRUCTIONS`。`verify.ps1` 问的是 FX Desk 的问题；把同一文件里的 `QUESTION` 和 `check_response()` 改成适合你的 agent 的版本。
 5. 用同一个资源组再跑一次 `./infra/up.ps1`。它按 `agent/` 的文件生成新标签构建镜像，更新容器应用，并创建 harness agent 的新版本。
 
-| 你想要 | 去看 |
-|---|---|
-| 了解每个脚本和测试查什么、不查什么 | [docs/TESTING_CN.md](docs/TESTING_CN.md) |
-| 核对图片来源和许可 | [NOTICE.md](NOTICE.md)、[images/SOURCES.json](images/SOURCES.json) |
+### 某一步停下来时
 
-| 目录 | 内容 |
+每个脚本停下来时都会打印一行原因，并把回执写进 `~/.foundry-harness-a2a/<资源组>/`。`infra/up.ps1`、`infra/verify.ps1`、`infra/down.ps1` 和 `tools/harness.py` 常见的报错：
+
+| 你看到 | 怎么办 |
 |---|---|
-| `agent/` | FX Desk：`graph.py`（LangGraph 图及其两个工具）、`server.py`（A2A 端点）、`Dockerfile`、`requirements.txt` |
-| `infra/` | 部署：`main.bicep`（全部 Azure 资源）、`up.ps1`（创建和安装）、`verify.ps1`（从外部检查）、`down.ps1`（删除） |
-| `tools/` | `harness.py`：创建、提问、核对 harness agent；`requirements.txt` |
-| `tests/` | 离线测试及其数据 |
-| `images/` | 微软的图、门户截图和 `SOURCES.json` |
-| `results/` | `showcase_run.json`：实现效果里引用的数值及各自来源 |
-| `docs/` | 测试说明，中英文各一份 |
+| `Azure CLI not found` | 安装 Azure CLI，重新打开终端后再跑同一条命令 |
+| `Not signed in to Azure: run az login (and az account set --subscription <id>) first.` | 先运行 `az login` 和 `az account set --subscription <subscription name or id>`，再重跑 `up.ps1` |
+| `Model <name> version <version> is not offered as Global Standard in <location>` | 换一个同时提供两个模型和 Microsoft Copilot harness 的 `-Location`，或用 `-HarnessModel`/`-HarnessModelVersion`、`-AgentModel`/`-AgentModelVersion` 指定该区域提供的版本 |
+| `No free <name> Global Standard quota for <n>K tokens/min in <location>` | 调低 `-HarnessCapacity` 或 `-AgentCapacity`，换一个 `-Location`，或在订阅里申请配额 |
+| `Python not found as 'python'` 或 `Python <ver> found; tools/ needs 3.10 or later` | 安装 Python 3.10 及以上版本，或用 `-Python <path>` 指定路径 |
+| `/.well-known/agent-card.json did not answer within 5 minutes` | 用 `az containerapp logs show -n harnessa2a-fxdesk -g <resource group> --type console --tail 50` 查容器启动日志；修复后用同一个 `-ResourceGroup` 重跑 `up.ps1` |
+| `tools/harness.py create still got 403 after 5 minutes` | 第 3 步分配的 **Azure AI User** 角色还没同步到 Foundry 数据面，或当前账号没有角色分配权限；等几分钟后用同一个 `-ResourceGroup` 重跑 `up.ps1`，或确认自己在 Foundry 资源上有 **Azure AI User** 角色 |
+| `outputs.json not found: run ./infra/up.ps1 -ResourceGroup <name> first.` | 先用同一个 `-ResourceGroup`（若改过 `-StateDir` 传相同路径）跑完 `./infra/up.ps1`，再跑 `verify.ps1` |
+| `FAIL  the container logged the same A2A call` 或 `az containerapp logs show failed` | 确认 Azure CLI 已登录，等 30 秒让容器控制台日志刷新后再跑一次 `./infra/verify.ps1`，或直接用 `az containerapp logs show` 查 `a2a_call` 记录 |
+| `Not confirmed; nothing was deleted.` 或 `still present: group=..., soft-deleted Foundry resources=...` | 按提示完整输入资源组名（或加 `-Yes`）；若仍有软删除状态的 Foundry 资源残留，等几分钟后重跑 `./infra/down.ps1 -ResourceGroup <name>` |

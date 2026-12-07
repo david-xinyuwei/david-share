@@ -7,7 +7,15 @@ import sys
 from decimal import Decimal
 from pathlib import Path
 
-import pytest
+try:
+    import pytest
+except ImportError:  # allow unittest discovery without pytest installed
+    class _PytestStub:
+        @staticmethod
+        def fixture(fn):
+            return fn
+
+    pytest = _PytestStub()
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "tools"))

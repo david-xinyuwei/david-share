@@ -17,6 +17,7 @@ At Ignite 2026 Microsoft presented cost management in Microsoft Foundry in three
 3. Does a cost control block the requests it covers once the budget is used up, how far past the budget does usage go, and what does the caller receive?
 4. Do the alerts arrive, how many, and what do they contain?
 5. How fast do a new cost control, a raised budget and the daily reset take effect?
+6. Does the Foundry portal's cost control list reflect the spend and blocked state once the budget is used up?
 
 This test answers them with measurements made on 28 and 29 November 2026 on one Foundry resource in Sweden Central: four runs against one cost control on one `gpt-4.1-mini` deployment, with a daily spending budget of $0.05, then $0.06 and $0.07, 124 recorded requests and 38 alert events, and the bill of the same deployment the next day. The answers are under [Results](#results). The setup, the method, every run and what was not tested are in [`docs/RESULTS.md`](docs/RESULTS.md). To repeat the test in your own subscription, follow the [Steps](#steps).
 
@@ -46,11 +47,13 @@ Six results:
 5. [Budget changes took effect in under a minute, and the budget restarts at 00:00 UTC](#result-5-budget-changes-took-effect-in-under-a-minute-and-the-budget-restarts-at-0000-utc): 48 s after a portal edit, 28 s after a REST API edit.
 6. [The portal showed the cost control On track while it was blocking](#result-6-the-portal-showed-the-cost-control-on-track-while-it-was-blocking): about 0 % used on a page loaded 43.4 minutes after the block.
 
+Where they come from: measurements made on 28 and 29 November 2026 on one Foundry resource in Sweden Central, built from the raw rows in [`results/rows/`](results/rows/) into [`results/summary.json`](results/summary.json) by the standard-library scripts under `scripts/`. Setup, method, every run, every alert event and the bill queries are in [`docs/RESULTS.md`](docs/RESULTS.md); what each script does and what the offline tests under `tests/` check are in [`docs/TESTING.md`](docs/TESTING.md); picture provenance and licences for `images/` are in [`images/SOURCES.json`](images/SOURCES.json) and [`NOTICE.md`](NOTICE.md).
+
 ### Result 1: the Cost page shows spend by project, agent and model, and its total is the bill
 
 <img src="images/ui_cost_overview.png" width="900" alt="Foundry portal, Manage, Cost, Overview, last 7 days from 2026/11/21 to 2026/11/28. Estimated cost, last 7 days: about 2.69 dollars. Spend breakdown: agent cost 0.03 dollars, 1.53 percent; direct model cost 2.15 dollars, 98.47 percent. Cost controls: 1 expired control. Spend over time chart. Highest spend assets: gpt-5.6-sol 0.92 dollars, gpt-5.5 0.37 dollars, gpt-4.1-mini 0.19 dollars. Grey boxes cover the resource name.">
 
-Our run: **Manage › Cost › Overview** in the Foundry portal on 28 November 2026 at 23:26 UTC+8, last 7 days. Grey boxes cover the resource name. The page states that its data comes from Azure Cost Management and may be up to 24 hours behind.
+Measured on 28 November 2026 at 23:26 UTC+8: **Manage › Cost › Overview** in the Foundry portal, last 7 days. Grey boxes cover the resource name. The page states that its data comes from Azure Cost Management and may be up to 24 hours behind.
 
 | Spend | Foundry portal, Cost page | Azure Cost Management, same resource, 20 to 27 November (UTC) |
 |---|---|---|
@@ -195,23 +198,6 @@ One more portal detail: the first **Create** failed with "Couldn't configure App
 - Negotiated prices. The subscription pays retail prices; with a discount the cost control's estimate and the bill can differ (Learn).
 - What happens when the cost control reaches its end date, and alerts at more than one threshold.
 
-### Where to read more
-
-| You want to | Read |
-|---|---|
-| the setup, the method, every run, every alert event and the bill queries | [`docs/RESULTS.md`](docs/RESULTS.md) |
-| what each script does, what the offline tests check and what they do not prove | [`docs/TESTING.md`](docs/TESTING.md) |
-| every number on this page as data | [`results/summary.json`](results/summary.json), one row per request and per alert in [`results/rows/`](results/rows/) |
-| where the pictures come from | [`images/SOURCES.json`](images/SOURCES.json), [`NOTICE.md`](NOTICE.md) |
-
-| Directory | What it holds |
-|---|---|
-| `scripts/` | the scripts of the Steps; Python standard library only |
-| `results/` | `rows/`: the recorded requests, alert events, cost control definitions and bill queries; `summary.json`: the numbers of this page |
-| `tests/` | offline tests that need no sign-in |
-| `docs/` | the results and testing pages, in English and Chinese |
-| `images/` | the official pictures, our screenshots and the setup figure |
-
 ## Steps
 
 These steps repeat the test in your own subscription. They create an Event Grid topic, a Service Bus namespace, Application Insights with a Log Analytics workspace, two role assignments and one cost control, and the last step removes them. Your Foundry resource and its deployments are not changed.
@@ -228,7 +214,7 @@ These steps repeat the test in your own subscription. They create an Event Grid 
 | 8 | your PC | turn your rows into numbers | `python scripts/build_results.py --rows out` | seconds |
 | 9 | Azure | remove what the steps created | `python scripts/remove_test_resources.py --delete` | 3 minutes |
 
-Prerequisites:
+### Prerequisites
 
 - **A Foundry resource with a deployment that cost controls support.** Learn's [What's supported in this preview](https://learn.microsoft.com/en-us/azure/foundry/concepts/cost-controls) lists GPT and OpenAI o-series deployments. This test used `gpt-4.1-mini` (2025-04-14), Global Standard, in Sweden Central. A second deployment is optional; step 5 then sends it one request as the control.
 - **Rights.** Creating a cost control on the resource needs Foundry Account Owner or Foundry Owner (Owner and Contributor also work), and connecting it to the topic needs EventGrid Contributor on the topic ([Prerequisites](https://learn.microsoft.com/en-us/azure/foundry/how-to/create-cost-controls#prerequisites)). Step 3 creates two role assignments, which needs Owner or User Access Administrator on its resource group. This test ran as an Owner of the subscription.
@@ -324,7 +310,7 @@ python scripts/cost_control.py show
 python scripts/burn_budget.py --label run1
 ```
 
-The script probes every 30 s until the responses carry the cost control's headers, then sends requests until one is blocked, three more after the block and one to `UNCOVERED_DEPLOYMENT`, and finally reads the queue. Excerpt of our run 3 (times and amounts vary):
+The script probes every 30 s until the responses carry the cost control's headers, then sends requests until one is blocked, three more after the block and one to `UNCOVERED_DEPLOYMENT`, and finally reads the queue. Excerpt of run 3 on 29 November 2026 (times and amounts vary):
 
 ```text
 A. Probe every 30 s until responses carry the budget headers

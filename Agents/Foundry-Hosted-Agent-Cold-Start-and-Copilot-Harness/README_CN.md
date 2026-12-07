@@ -14,8 +14,10 @@ Ignite 2026 上，微软为跑在 Microsoft Foundry 里的智能体发布了两�
 
 1. 一个 hosted agent 的新会话要多久才能开始干活？开不开内存快照差多少？和微软说的“P90 1.3 秒”对得上吗？
 2. 这段时间花在哪里？
-3. 会话空闲一段时间后再回来，它还留着什么：文件、进程内存？
-4. Copilot harness 智能体的第一轮、后续轮次、空闲之后分别有多快？它能调用 hosted agent 吗？
+3. 内存快照是在什么时候拍的？多个会话共享同一个准备好的进程吗？
+4. hosted agent 会话空闲一段时间后再回来，它还留着什么：文件、进程内存？
+5. Copilot harness 对话的第一轮、后续轮次和空闲之后表现如何？
+6. Copilot harness 智能体能调用 hosted agent 吗？微软的 BRK240 样例照抄能直接跑通吗？
 
 本仓库用 2026 年 11 月 28 日在瑞典中部（Sweden Central）一个 Foundry 项目里的实测回答这些问题：5 个 hosted agent（一个小的探针智能体和微软 BRK240 样例里的 Deal Economics 智能体，各有开、关内存快照两个版本，另加一个“恢复后钩子”故意失败的探针版本），以及 1 个用同一样例搭建的 Copilot harness 智能体。答案在[实现效果](#实现效果)；测试环境、方法、每一次运行和没有覆盖的范围在 [`docs/RESULTS_CN.md`](docs/RESULTS_CN.md)；想在自己的项目里重做一遍，按[操作步骤](#操作步骤)。
 
@@ -31,12 +33,12 @@ Ignite 2026 上，微软为跑在 Microsoft Foundry 里的智能体发布了两�
 
 图中可以看到：每个请求发往哪里、在哪里计时。客户端计时是调用方看到的时间；服务端计时来自微软在 [Debug a hosted agent](https://learn.microsoft.com/en-us/azure/foundry/agents/how-to/debug-hosted-agent#diagnose-invocation-latency) 里说明的 `x-ms-debug-latency-*` 响应头，把一次启动拆成平台处理、微型虚拟机准备、容器就绪和智能体自身响应四段。这是本仓库的原创解释图。
 
-用这些数字之前，先知道四件事：
+开始之前要知道四件事：
 
 - **一个项目、一个区域、一天、一台客户端。** 每个 hosted agent 都是 1 vCPU、2 GiB，空闲超时 120 秒。每个脚本内的请求逐个发送，但不同脚本的运行相互穿插，有两次两个运行的请求同时在途（见[同时进行的测量](docs/RESULTS_CN.md#同时进行的测量)）。冷启动按“同一会话内相减”计算，连接已建好时 PC 到瑞典中部的网络时间相互抵消；但没有测负载、其他区域和更大的镜像。
 - **新建连接的请求不计入。** 脚本把一轮测量的请求都放在同一个 HTTPS 连接上发送。每轮的第一个请求，以及客户端停顿 300 秒以上后的第一个请求，还要新建连接：客户端等到响应头的时间比服务端自己的计时多出 1.8 到 4.5 秒，其他请求只多 0.32 秒（中位数）。这 13 个请求不计入本页的延迟统计，列在[客户端连接](docs/RESULTS_CN.md#客户端连接)。从同一台 PC 另行测量：新连接上的 GET 要 2.30 秒，已建连接上 0.40 秒；客户端停顿 180 秒后原来的连接已经不在（停顿 120 秒时还在）。调用间隔比这更长的调用方，每次都要在下面的启动时间之外再付这笔时间；这是我们的解读，只测了这一台 PC。
 - **两个功能都处于公共预览**（见上面 BRK240 和 BRK243 的幻灯片）。Microsoft Learn 的 [Enable memory snapshots for hosted agents](https://learn.microsoft.com/en-us/azure/foundry/agents/how-to/use-hosted-agent-memory-snapshots) 页面带预览声明，Copilot harness 是 prompt agent 的一个预览选项。
-- **这是时延和行为测试，不是成本测试。** 本次共记录 463 个请求（hosted agent 315 个、harness 34 轮、读回存储的延迟值 106 次、读会话状态 8 次），另有 3 次门户运行；模型 token 和活动会话都会计费，本次花了多少没有统计。
+- **这是时延和行为测试，不是成本测试。** 2026 年 11 月 28 日的实测共记录 463 个请求（hosted agent 315 个、harness 34 轮、读回存储的延迟值 106 次、读会话状态 8 次），另有 3 次门户运行；模型 token 和活动会话都会计费，2026 年 11 月 28 日这次运行花了多少没有统计。
 
 ## 实现效果
 
@@ -48,6 +50,8 @@ Ignite 2026 上，微软为跑在 Microsoft Foundry 里的智能体发布了两�
 4. [hosted 会话空闲后会重启进程；开了快照，文件也会丢](#结果-4hosted-会话空闲后会重启进程开了快照文件也会丢)：不开快照时 `$HOME` 里的文件 4 次都在，开快照 0 次；进程内存两种都是 0 次。恢复后钩子失败会返回 `session_restore_failed`。
 5. [Copilot harness 的对话空闲时被暂停，回来时接着跑](#结果-5copilot-harness-的对话空闲时被暂停回来时接着跑)：9 次空闲恢复全部接着原来的沙箱运行（文件 5 次都在，后台进程 2 次都还在跑）；客户端连接已建好时，空闲后第一个事件中位数 1.90 秒（4 轮）。
 6. [harness 智能体能调用 hosted agent，但要改微软样例的一处](#结果-6harness-智能体能调用-hosted-agent但要改微软样例的一处)：OpenAPI 工具必须走项目连接；样例里的内联托管标识认证会被拒绝。
+
+数据来源：2026 年 11 月 28 日在瑞典中部（Sweden Central）一个 Microsoft Foundry 项目里记录的实测数据（463 个 API 请求和 3 次门户运行）。完整环境、方法和逐轮明细见 [`docs/RESULTS_CN.md`](docs/RESULTS_CN.md)，脚本与离线检查见 [`docs/TESTING_CN.md`](docs/TESTING_CN.md)，原始数据见 [`results/summary.json`](results/summary.json)、[`results/rows/`](results/rows/) 和 [`results/portal_runs.json`](results/portal_runs.json)。
 
 ### 结果 1：内存快照把新会话的冷启动压到 1 秒左右
 
@@ -176,7 +180,7 @@ harness 智能体的每一轮都按 Learn 的要求，带着对话（conversatio
 
 以下步骤在你自己的 Foundry 项目里重做本测试。它们会创建 5 个 hosted agent、1 个 harness 智能体、2 个 skills、1 个项目连接和 1 个角色分配，最后一步把它们删掉。
 
-| 顺序 | 在哪里 | 做什么 | 命令 | 大约耗时 |
+| 顺序 | 在哪里 | 做什么 | 命令 | 大约用时 |
 |---|---|---|---|---|
 | 1 | 你的电脑 | 获取代码，跑离线测试 | `git clone`、`python -m unittest` | 2 分钟 |
 | 2 | 你的电脑 | 登录，设置四个变量 | `az login` | 2 分钟 |
@@ -221,11 +225,11 @@ OK
 ### 2. 登录并设置变量
 
 ```powershell
-az login --tenant <你的租户 ID>
-az account set --subscription <你的订阅 ID>
+az login --tenant <your tenant ID>
+az account set --subscription <your subscription ID>
 
 $env:FOUNDRY_PROJECT_ENDPOINT = "https://<account>.services.ai.azure.com/api/projects/<project>"
-$env:AZURE_RESOURCE_GROUP     = "<Foundry 账户所在的资源组>"
+$env:AZURE_RESOURCE_GROUP     = "<resource group of the Foundry account>"
 $env:MODEL_DEPLOYMENT         = "gpt-5.5"     # 你项目里的部署名
 $env:HARNESS_MODEL            = "gpt-5.5"
 ```
@@ -290,7 +294,7 @@ python scripts/connection_probe.py out/rows
 
 ```powershell
 python scripts/harness_connection.py out/harness
-$env:HARNESS_CONNECTION_ID = "<上一条命令打印的 CONNECTION_ID 那一行>"
+$env:HARNESS_CONNECTION_ID = "<the CONNECTION_ID line printed by the previous command>"  # 上一条命令打印的 CONNECTION_ID
 python scripts/harness_setup.py .brk240 out/harness
 python scripts/harness_measure.py coldwarm out/rows 5
 python scripts/harness_measure.py scenario out/rows
@@ -316,7 +320,7 @@ CONNECTION_ID=/subscriptions/<sub>/resourceGroups/<rg>/providers/Microsoft.Cogni
 ### 7. 把逐请求记录汇总成数字
 
 ```powershell
-python scripts/record_environment.py out/rows <region> "<你的电脑在哪里>"
+python scripts/record_environment.py out/rows <region> "<where your PC is>"  # 填写你的电脑所在位置
 Copy-Item out/deploy/deploy.json out/rows/
 Copy-Item out/harness/harness_agent.json out/rows/
 python scripts/analyze.py out/rows out/summary.json
@@ -334,7 +338,7 @@ python scripts/remove_test_resources.py --delete   # 删除
 
 本测试结束后运行过列出模式，10 项全部找到（6 个智能体、2 个 skills、项目连接和角色分配）。删除模式没有运行：本次测试的资源保留着。
 
-### 如果某一步停住
+### 某一步停下来时
 
 | 看到 | 处理 |
 |---|---|

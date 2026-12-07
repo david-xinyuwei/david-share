@@ -28,6 +28,24 @@ All scripts sign in with the Azure CLI: `az` itself, and `AzureCliCredential` in
 
 ## Offline tests
 
+### Standard-library suite (no extra packages)
+
+```powershell
+python -m unittest discover -s tests -v
+```
+
+Expected: `Ran 16 tests in <n>s` and `OK`. No network, no sign-in, no third-party packages.
+
+`tests/test_offline.py` runs three test classes:
+
+| Test class | Tests | Checks |
+|---|---|---|
+| `TestHarnessChecks` | 9 | the checks of `tools/harness.py` on the recorded `verify.ps1` response and container log ([`tests/data/`](../tests/data)): all six checks pass, `mcp_call` extraction, tampered rate fails one check, missing or failed A2A call fails, mismatched log record fails, log check skipped without records, thousands separators and Chinese-adjacent dates, shell fallback when the answer omits the CSV table |
+| `TestEvidenceParity` | 4 | arithmetic parity in `results/showcase_run.json` (converted EUR amounts, 4 `gpt-5.5` calls summing to 13.18 s, 256 ms outside LangGraph, 60,355 + 675 = 61,030 tokens); every quoted number present in both `README.md` and `README_CN.md`; every file in `images/SOURCES.json` exists and matches its SHA-256; `tests/data/container_log.txt` matches the `verify_turn` record |
+| `TestCodeAndTemplateStructure` | 3 | AST checks on `agent/server.py` (`BearerKeyMiddleware`, `LangGraphExecutor`, `build_agent_card`, `build_app`, `PUBLIC_PATHS`) and `agent/graph.py` (`get_reference_rates`, `convert_amount`, `build_model`, `build_graph`), plus `infra/main.bicep` (`disableLocalAuth: true`, `RemoteA2A`, `CustomKeys`, port 8080, built-in role IDs) |
+
+### Full pytest suite (including the A2A server wiring)
+
 ```powershell
 python -m venv .venv
 .\.venv\Scripts\Activate.ps1          # Linux/macOS: source .venv/bin/activate
@@ -35,7 +53,7 @@ python -m pip install -r agent/requirements.txt pytest
 python -m pytest -q tests
 ```
 
-Expected: `14 passed`. No network, no sign-in.
+Expected: `30 passed` (`14` pytest tests below plus the `16` unittest tests above; without `agent/requirements.txt`, `tests/test_server.py` skips cleanly). No network, no sign-in.
 
 | Test file | Tests | Checks |
 |---|---|---|

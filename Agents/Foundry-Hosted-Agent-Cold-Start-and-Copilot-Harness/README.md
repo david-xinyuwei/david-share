@@ -14,8 +14,10 @@ At Ignite 2026 Microsoft announced two things for agents that run in Microsoft F
 
 1. How long does a new hosted-agent session take to start, with and without a memory snapshot, and does it match the "P90 1.3 seconds" that Microsoft quoted?
 2. Where does that time go?
-3. What does a session keep when it comes back after sitting idle: its files, its process memory?
-4. How does a Copilot harness agent behave on its first turn, on later turns and after sitting idle, and can it call a hosted agent?
+3. When is the memory snapshot taken, and do sessions share the same prepared process?
+4. What does a hosted-agent session keep when it comes back after sitting idle: its files, its process memory?
+5. How does a Copilot harness conversation behave on its first turn, on later turns and after sitting idle?
+6. Can a Copilot harness agent call a hosted agent, and does Microsoft's BRK240 sample work as written?
 
 This test answers them with measurements made on 28 November 2026 in one Foundry project in Sweden Central: five hosted agents (a small probe agent and the Deal Economics agent of Microsoft's BRK240 sample, each with and without a memory snapshot, and one probe agent whose restore hook fails on purpose) and one Copilot harness agent built from the same sample. The answers are under [Results](#results). The setup, the method, every run and what was not tested are in [`docs/RESULTS.md`](docs/RESULTS.md). To repeat the test in your own project, follow the [Steps](#steps).
 
@@ -36,7 +38,7 @@ Four things to know before you rely on a number:
 - **One project, one region, one day, one client.** Every hosted agent had 1 vCPU, 2 GiB and an idle timeout of 120 s. Each script sent its requests one at a time, but runs were interleaved, and twice requests of two runs were in flight together ([Runs that overlapped](docs/RESULTS.md#runs-that-overlapped)). Cold start is computed as a difference within each session, so the network between the PC and Sweden Central cancels out on an open connection, but load, other regions and larger images were not tested.
 - **A request that opened a new connection is left out.** The scripts send the requests of a run over one HTTPS connection. The first request of each run, and the first after the client had paused for 300 s or more, also had to open a new connection: the client's time to the response headers exceeded the service's own count by 1.8 s to 4.5 s, against 0.32 s (median) for the other requests. These 13 requests are kept out of the latency statistics on this page and listed in [The client's connection](docs/RESULTS.md#the-clients-connection). Measured separately from the same PC, a GET on a new connection took 2.30 s against 0.40 s on an open one, and the open connection was gone after a pause of 180 s (still there after 120 s). A caller that calls an agent less often than that would pay this on every call, on top of the start times below; this reading is ours, from this PC only.
 - **Both features are in public preview** (the BRK240 slide above and the BRK243 slide). Microsoft Learn's page [Enable memory snapshots for hosted agents](https://learn.microsoft.com/en-us/azure/foundry/agents/how-to/use-hosted-agent-memory-snapshots) carries the preview notice, and the Copilot harness is a preview option of prompt agents.
-- **This is a timing and behaviour test, not a cost test.** The run made 463 recorded requests (315 to hosted agents, 34 harness turns, 106 reads of stored latency values, 8 session status reads) and three portal runs; model tokens and active sessions are billed, and what this run cost was not measured.
+- **This is a timing and behaviour test, not a cost test.** The 28 November 2026 run made 463 recorded requests (315 to hosted agents, 34 harness turns, 106 reads of stored latency values, 8 session status reads) and three portal runs; model tokens and active sessions are billed, and what the 28 November 2026 run cost was not measured.
 
 ## Results
 
@@ -48,6 +50,8 @@ Six results:
 4. [After idle, a hosted session restarts; with a snapshot it also loses its files](#result-4-after-idle-a-hosted-session-restarts-with-a-snapshot-it-also-loses-its-files): without a snapshot a file in `$HOME` survived 4 of 4 times, with a snapshot 0 of 4; process memory 0 of 4 either way. A failing restore hook returns `session_restore_failed`.
 5. [A Copilot harness conversation is paused when idle and resumes where it left off](#result-5-a-copilot-harness-conversation-is-paused-when-idle-and-resumes-where-it-left-off): 9 of 9 resumes kept the sandbox running from where it stopped (files 5 of 5, a background process 2 of 2); on an open connection the first event after idle took 1.90 s (median of 4 turns).
 6. [The harness agent calls the hosted agent, after one change to Microsoft's sample](#result-6-the-harness-agent-calls-the-hosted-agent-after-one-change-to-microsofts-sample): the OpenAPI tool needs a project connection; the sample's inline managed-identity auth is rejected.
+
+Where they come from: measurements recorded on 28 November 2026 in one Microsoft Foundry project in Sweden Central (463 API requests and 3 portal runs). See [`docs/RESULTS.md`](docs/RESULTS.md) for the setup, method and every run, [`docs/TESTING.md`](docs/TESTING.md) for the scripts and offline checks, and [`results/summary.json`](results/summary.json), [`results/rows/`](results/rows/) and [`results/portal_runs.json`](results/portal_runs.json) for the raw data.
 
 ### Result 1: a memory snapshot cuts the cold start of a new session to about one second
 

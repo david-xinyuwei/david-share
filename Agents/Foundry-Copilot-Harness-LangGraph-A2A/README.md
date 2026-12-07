@@ -4,17 +4,19 @@
 [![A2A](https://img.shields.io/badge/A2A-1.0%20JSON--RPC%20%C2%B7%20bearer%20key-0078D4)](#how-a-call-moves)
 [![Agent](https://img.shields.io/badge/agent-LangGraph%201.2%20on%20Azure%20Container%20Apps-0078D4)](#purpose)
 [![Deploy](https://img.shields.io/badge/deploy-Bicep%20%2B%20one%20script-0078D4)](#steps)
-[![Offline tests](https://img.shields.io/badge/offline%20tests-14%20pytest-0078D4)](docs/TESTING.md)
+[![Offline tests](https://img.shields.io/badge/offline%20tests-16%20unittest%20%C2%B7%2014%20pytest-0078D4)](docs/TESTING.md)
 
 Author: Xinyu Wei · [中文](README_CN.md)
 
 ## Purpose
 
-Many teams already run agents written with open-source frameworks such as LangGraph. Microsoft Foundry's prompt agents can now run on the Microsoft Copilot harness, in public preview and presented at Ignite 2026: Microsoft runs the agent loop, and the agent gets a shell, files and skills in a sandbox that Microsoft manages. A team that wants this harness for its main agent first asks:
+Many teams already run agents written with open-source frameworks such as LangGraph. Microsoft Foundry's prompt agents can now run on the Microsoft Copilot harness, in public preview and presented at Ignite 2026: Microsoft runs the agent loop, and the agent gets a shell, files and skills in a sandbox that Microsoft manages. A team that wants this harness for its main agent asks five questions:
 
-1. Can a Copilot harness agent call an agent we already have, without moving that agent into Foundry?
-2. What has to be added on each side, and how is the call protected?
-3. How do we check that the harness really called our agent and used what it returned?
+1. Can a Copilot harness agent call an external LangGraph agent without moving it into Foundry, and how is the A2A connection attached and protected?
+2. When a turn needs both exchange rates and workspace files, does the harness get the rates from FX Desk and use its own file and shell tools for the rest?
+3. How much of a turn's time does the A2A call take compared with the harness's own model calls and FX Desk's graph run?
+4. What message does the harness actually send to the external agent over A2A?
+5. How can you verify from both sides that the harness really called FX Desk and used what it returned?
 
 It can, through the Agent2Agent (A2A) protocol. The LangGraph agent keeps its code and gets an A2A 1.0 endpoint; the Foundry project gets a RemoteA2A connection that holds the endpoint's address and key; the harness agent gets the A2A tool. Here the LangGraph agent is **FX Desk**, a small currency agent that converts amounts at the European Central Bank's daily reference rates. Asked about a budget in euros, the harness agent gets the rates from FX Desk, then writes a CSV file and prints it with its own tools. [Results](#results) shows such a turn in the Foundry portal; [Steps](#steps) deploys and checks the whole setup in your subscription, one script per step.
 
@@ -39,8 +41,9 @@ The server follows the Agent42 sample of Microsoft's Ignite 2026 lab [LAB667](ht
 | Harness agent tool | `tools/harness.py` | create the harness agent, ask it a question through the agent endpoint, check its answer against the A2A call and the container's log |
 | Tests | `tests/` | check the A2A server and the answer checks offline; [docs/TESTING.md](docs/TESTING.md) says what each test checks |
 
-What this repository is not:
+Four things to know before you start:
 
+- Recorded on 2026-11-30 in Sweden Central (Azure CLI 2.93.0, PowerShell 7.7.0, Python 3.13, a2a-sdk 1.3.1, langgraph 1.2.24): as of that date, the Microsoft Copilot harness and the `RemoteA2A` connection API (`2025-04-01-preview`) are preview features. The container app bills while its 1 replica runs; model tokens and the harness sandbox bill as used.
 - FX Desk is a demonstration agent. Its rates come from the public Frankfurter API, which republishes the ECB reference rates once per working day; do not use them for trading or accounting.
 - The A2A endpoint is protected by one static key, stored in the Foundry connection and in the container app's secrets. There is no per-user identity: whoever holds the key can call FX Desk.
 - It is not a performance test. The times under Results are of single turns; they show where the time of a turn goes, not what to expect under load.
@@ -84,11 +87,13 @@ Once [steps 2 and 3](#steps) have run, the harness agent in your Foundry project
 
 Five results:
 
-1. [The harness agent lists the A2A connection among its tools](#result-1-the-harness-agent-lists-the-a2a-connection-among-its-tools).
+1. [The harness agent lists the A2A connection among its tools](#result-1-the-harness-agent-lists-the-a2a-connection-among-its-tools): version 1 with 1 A2A tool (`fxdesk-a2a`, A2A 1.0).
 2. [The answer is built on FX Desk's rates; the file and the shell are the harness's own tools](#result-2-the-answer-is-built-on-fx-desks-rates-the-file-and-the-shell-are-the-harnesss-own-tools): USD 1.0957 and 1,314,840.00, CNY 7.2912 and 8,749,440.00, rate date 2026-11-27.
 3. [The A2A call is one step of the turn](#result-3-the-a2a-call-is-one-step-of-the-turn): 2.47 s of 17.84 s, of which FX Desk itself took 2,214 ms.
-4. [The harness writes its own message for FX Desk](#result-4-the-harness-writes-its-own-message-for-fx-desk) instead of passing the question on.
-5. [Both sides record the same call](#result-5-both-sides-record-the-same-call): one `contextId` in Foundry's trace and in FX Desk's log.
+4. [The harness writes its own message for FX Desk](#result-4-the-harness-writes-its-own-message-for-fx-desk) instead of passing the question on (1 rates-only `SendMessage` call; the harness keeps the file and shell steps).
+5. [Both sides record the same call](#result-5-both-sides-record-the-same-call): one `contextId` in Foundry's trace and in FX Desk's log (2,214 ms in the portal turn; 2,762 ms in the `verify.ps1` turn).
+
+Where they come from: the screenshots and trace numbers come from one Playground turn of `fx-harness` in the Microsoft Foundry portal on 2026-11-30 (Sweden Central, captured between 15:23 and 15:50 UTC+8); the JSON `mcp_call` item, token usage (60,355 input, 54,272 cached, 675 output) and check output come from a fresh `infra/verify.ps1` run on 2026-11-30 at 19:18 UTC+8 against a new deployment of `infra/up.ps1`. Every quoted value and its source is recorded in [`results/showcase_run.json`](results/showcase_run.json); image provenance and crop boxes are in [`images/SOURCES.json`](images/SOURCES.json); code attribution and licenses are in [`NOTICE.md`](NOTICE.md); script and offline test coverage is in [`docs/TESTING.md`](docs/TESTING.md).
 
 ### Result 1: the harness agent lists the A2A connection among its tools
 
@@ -193,7 +198,7 @@ What to look at:
 
 | Order | Where | What | Command | Takes about |
 |---|---|---|---|---|
-| 1 | Your machine | Get the code, sign in to Azure | `git clone ...`, `az login` | — |
+| 1 | Your machine | Get the code, run the offline tests, sign in to Azure | `git clone ...`, `python -m unittest discover -s tests -v`, `az login` | — |
 | 2 | Your machine → Azure | Create every resource, build and run FX Desk, create the harness agent | `./infra/up.ps1 -ResourceGroup <name> -Location <region>` | 13 min |
 | 3 | Your machine | Check the A2A endpoint and one harness turn | `./infra/verify.ps1 -ResourceGroup <name>` | 1 min |
 | 4 | Foundry portal, or your machine | Ask the harness agent your own questions | Playground, or `tools/harness.py ask` | — |
@@ -215,11 +220,20 @@ git clone --filter=blob:none --sparse https://github.com/david-xinyuwei/david-sh
 cd david-share
 git sparse-checkout set Agents/Foundry-Copilot-Harness-LangGraph-A2A
 cd Agents/Foundry-Copilot-Harness-LangGraph-A2A
+python -m unittest discover -s tests -v
 az login
 az account set --subscription <subscription name or id>
 ```
 
-Expected: `az account show -o table` shows the subscription you want to deploy into.
+Expected: the offline test command needs no Azure access or extra packages and ends with:
+
+```text
+Ran 16 tests in <n>s
+
+OK
+```
+
+For the full `pytest` suite (including the Starlette, a2a-sdk and LangGraph wiring tests in `tests/test_server.py`), see [`docs/TESTING.md`](docs/TESTING.md). After signing in, `az account show -o table` shows the subscription you want to deploy into.
 
 ### 2. Deploy
 
@@ -367,17 +381,19 @@ It asks you to type the resource group's name (`-Yes` skips the question), delet
 4. Tell the harness when to call it: `INSTRUCTIONS` in `tools/harness.py`. `verify.ps1` asks FX Desk's question; change `QUESTION` and `check_response()` in the same file to fit your agent.
 5. Run `./infra/up.ps1` again with the same resource group. It builds an image with a new tag from the files of `agent/`, updates the container app and creates a new version of the harness agent.
 
-| You want to | Read |
-|---|---|
-| know what each script and test checks, and what it does not | [docs/TESTING.md](docs/TESTING.md) |
-| check where the pictures come from and the licenses | [NOTICE.md](NOTICE.md), [images/SOURCES.json](images/SOURCES.json) |
+### If a step stops
 
-| Directory | What it holds |
+Each script stops with one message stating the cause and writes a receipt in `~/.foundry-harness-a2a/<resource group>/`. Common failures from `infra/up.ps1`, `infra/verify.ps1`, `infra/down.ps1` and `tools/harness.py`:
+
+| You see | Do |
 |---|---|
-| `agent/` | FX Desk: `graph.py` (the LangGraph graph and its two tools), `server.py` (the A2A endpoint), `Dockerfile`, `requirements.txt` |
-| `infra/` | the deployment: `main.bicep` (every Azure resource), `up.ps1` (create and install), `verify.ps1` (check from outside), `down.ps1` (remove) |
-| `tools/` | `harness.py`: create, ask and check the harness agent; `requirements.txt` |
-| `tests/` | the offline tests and their data |
-| `images/` | Microsoft's figure, the portal screenshots and `SOURCES.json` |
-| `results/` | `showcase_run.json`: the values quoted under Results, with where each comes from |
-| `docs/` | the test guide, English and Chinese |
+| `Azure CLI not found` | install Azure CLI, open a new terminal and run the same command again |
+| `Not signed in to Azure: run az login (and az account set --subscription <id>) first.` | run `az login` and `az account set --subscription <subscription name or id>`, then run `up.ps1` again |
+| `Model <name> version <version> is not offered as Global Standard in <location>` | choose a `-Location` that offers both models and the Microsoft Copilot harness, or pass `-HarnessModel`/`-HarnessModelVersion` or `-AgentModel`/`-AgentModelVersion` |
+| `No free <name> Global Standard quota for <n>K tokens/min in <location>` | lower `-HarnessCapacity` or `-AgentCapacity`, pick another `-Location`, or request quota in the subscription |
+| `Python not found as 'python'` or `Python <ver> found; tools/ needs 3.10 or later` | install Python 3.10 or later, or pass `-Python <path>` |
+| `/.well-known/agent-card.json did not answer within 5 minutes` | inspect container startup logs with `az containerapp logs show -n harnessa2a-fxdesk -g <resource group> --type console --tail 50`, fix the issue, and run `up.ps1` again with the same `-ResourceGroup` |
+| `tools/harness.py create still got 403 after 5 minutes` | the **Azure AI User** role assigned in step 3 has not reached the Foundry data plane yet, or your account lacks role assignment rights; wait a few minutes and run `up.ps1` again with the same `-ResourceGroup`, or verify **Azure AI User** on the Foundry resource |
+| `outputs.json not found: run ./infra/up.ps1 -ResourceGroup <name> first.` | run `./infra/up.ps1` to completion with the same `-ResourceGroup` (and the same `-StateDir` if customized) before running `verify.ps1` |
+| `FAIL  the container logged the same A2A call` or `az containerapp logs show failed` | verify Azure CLI sign-in and wait 30 seconds for container console logs to flush, then run `./infra/verify.ps1` again or inspect `a2a_call` records with `az containerapp logs show` |
+| `Not confirmed; nothing was deleted.` or `still present: group=..., soft-deleted Foundry resources=...` | type the exact resource group name when prompted (or pass `-Yes`); if soft-deleted Foundry resources remain, wait a few minutes and run `./infra/down.ps1 -ResourceGroup <name>` again |

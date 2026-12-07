@@ -17,6 +17,7 @@ Ignite 2026 上，微软把 Microsoft Foundry 的成本管理讲成三件事：�
 3. 预算用完后，cost control 会不会拦它管的请求？用量会超出预算多少？调用方收到什么？
 4. 告警能不能收到，收到几条，里面有什么？
 5. 新建 cost control、调高预算、每日重置，各要多久生效？
+6. 预算用完并开始拦截之后，Foundry 门户的 cost control 列表能不能反映实际用量和拦截状态？
 
 本测试用 2026 年 11 月 28 日、29 日在瑞典中部一个 Foundry 资源上的实测回答这些问题：同一个 cost control 管一个 `gpt-4.1-mini` 部署，每日金额预算先后为 0.05、0.06、0.07 美元，跑了四轮，共记录 124 个请求、38 条告警事件，并在第二天读了同一部署的账单。答案在[实现效果](#实现效果)；测试环境、方法、每一轮的明细和没测到的内容在 [`docs/RESULTS_CN.md`](docs/RESULTS_CN.md)；想在自己的订阅里重做，按[操作步骤](#操作步骤)走。
 
@@ -28,7 +29,7 @@ Ignite 2026 上，微软把 Microsoft Foundry 的成本管理讲成三件事：�
 
 图中可以看到：每个请求和每条告警走到哪里，我们在哪里读数。cost control 挂在 Foundry 资源上，只管一个部署 `finops-cc-test`；发往第二个部署 `gpt-4.1-mini` 的请求作为对照。这是本仓库的原创解释图。
 
-用这些数字之前，先知道四件事：
+开始之前要知道四点：
 
 - **cost control 是公共预览版。** Microsoft Learn 的 [Create and manage cost controls](https://learn.microsoft.com/en-us/azure/foundry/how-to/create-cost-controls) 页面带预览声明，行为可能会变。
 - **一个资源、一个模型、一次一个请求。** 所有请求都发给瑞典中部的同一个 `gpt-4.1-mini` Global Standard 部署，上一个回答回来后才发下一个。测的是 Foundry 资源上带部署筛选的金额预算；token 预算、项目级 cost control、按 agent 分预算、agent、流式和并发请求都没测。并发时，拦截之前可能有更多请求越线，具体多少没测。
@@ -46,11 +47,13 @@ Ignite 2026 上，微软把 Microsoft Foundry 的成本管理讲成三件事：�
 5. [改预算一分钟内生效，预算在 UTC 零点重置](#结果-5改预算一分钟内生效预算在-utc-零点重置)：门户修改后 48 秒、REST API 修改后 28 秒。
 6. [门户在拦截期间仍显示 On track](#结果-6门户在拦截期间仍显示-on-track)：拦截 43.4 分钟后重新加载的页面上，用量仍约为 0%。
 
+数据来源：2026 年 11 月 28 日和 29 日在瑞典中部一个 Foundry 资源上的实测，由 `scripts/` 下的 Python 标准库脚本从 [`results/rows/`](results/rows/) 中的原始记录汇总到 [`results/summary.json`](results/summary.json)。测试环境、方法、每一轮、每条告警事件和账单查询见 [`docs/RESULTS_CN.md`](docs/RESULTS_CN.md)；每个脚本的作用以及 `tests/` 下的离线测试检查什么见 [`docs/TESTING_CN.md`](docs/TESTING_CN.md)；`images/` 中图片的出处与许可见 [`images/SOURCES.json`](images/SOURCES.json) 和 [`NOTICE.md`](NOTICE.md)。
+
 ### 结果 1：Cost 页能按项目、agent、模型看花费，总数就是账单
 
 <img src="images/ui_cost_overview.png" width="900" alt="Foundry 门户 Manage、Cost、Overview，近 7 天，2026/11/21 至 2026/11/28。估算成本约 2.69 美元。花费构成：agent 成本 0.03 美元，占 1.53%；直接模型成本 2.15 美元，占 98.47%。Cost controls：1 个已过期。花费随时间的折线图。花费最高的资产：gpt-5.6-sol 0.92 美元，gpt-5.5 0.37 美元，gpt-4.1-mini 0.19 美元。灰框遮住了资源名。">
 
-本次实测：Foundry 门户 **Manage › Cost › Overview**，2026 年 11 月 28 日 23:26（UTC+8），近 7 天。灰框遮住了资源名。页面注明数据来自 Azure Cost Management，最多可能晚 24 小时。
+2026 年 11 月 28 日 23:26（UTC+8）实测：Foundry 门户 **Manage › Cost › Overview**，近 7 天。灰框遮住了资源名。页面注明数据来自 Azure Cost Management，最多可能晚 24 小时。
 
 | 花费 | Foundry 门户 Cost 页 | Azure Cost Management，同一资源，11 月 20 日至 27 日（UTC） |
 |---|---|---|
@@ -195,23 +198,6 @@ retry-after: 30
 - 协议价。这个订阅按零售价付费；有折扣时，cost control 的估算和账单可能不一致（Learn）。
 - cost control 到达结束日期时会怎样，以及多个告警阈值。
 
-### 详细内容在哪里
-
-| 想看 | 去读 |
-|---|---|
-| 测试环境、方法、每一轮、每条告警事件和账单查询 | [`docs/RESULTS_CN.md`](docs/RESULTS_CN.md) |
-| 每个脚本做什么，离线测试查什么、证明不了什么 | [`docs/TESTING_CN.md`](docs/TESTING_CN.md) |
-| 本页每个数字的数据来源 | [`results/summary.json`](results/summary.json)，每个请求、每条告警一行，在 [`results/rows/`](results/rows/) |
-| 图片出处 | [`images/SOURCES.json`](images/SOURCES.json)，[`NOTICE.md`](NOTICE.md) |
-
-| 目录 | 内容 |
-|---|---|
-| `scripts/` | 操作步骤用到的脚本，只用 Python 标准库 |
-| `results/` | `rows/`：记录下来的请求、告警事件、cost control 定义和账单查询；`summary.json`：本页的数字 |
-| `tests/` | 不用登录的离线测试 |
-| `docs/` | 结果页和测试页，中英文各一份 |
-| `images/` | 官方图片、我们的截图和测试拓扑图 |
-
 ## 操作步骤
 
 按这些步骤可以在你自己的订阅里重做本测试。它们会创建一个 Event Grid 主题、一个 Service Bus 命名空间、带 Log Analytics 工作区的 Application Insights、两个角色分配和一个 cost control，最后一步删除它们。你的 Foundry 资源和部署不会被改动。
@@ -228,7 +214,7 @@ retry-after: 30
 | 8 | 你的 PC | 把记录汇总成数字 | `python scripts/build_results.py --rows out` | 几秒 |
 | 9 | Azure | 删除这些步骤创建的东西 | `python scripts/remove_test_resources.py --delete` | 3 分钟 |
 
-前提条件：
+### 前提条件
 
 - **一个 Foundry 资源，带一个 cost control 支持的部署。** Learn 的 [What's supported in this preview](https://learn.microsoft.com/en-us/azure/foundry/concepts/cost-controls) 列出了 GPT 和 OpenAI o 系列部署。本测试用的是瑞典中部的 `gpt-4.1-mini`（2025-04-14），Global Standard。第二个部署可选，第 5 步会给它发一个请求作对照。
 - **权限。** 在资源上建 cost control 需要 Foundry Account Owner 或 Foundry Owner（Owner、Contributor 也可以），把它连到主题需要主题上的 EventGrid Contributor（[Prerequisites](https://learn.microsoft.com/en-us/azure/foundry/how-to/create-cost-controls#prerequisites)）。第 3 步会建两个角色分配，需要该资源组上的 Owner 或 User Access Administrator。本测试以订阅 Owner 身份运行。
@@ -256,19 +242,19 @@ OK
 ### 2. 登录并设置变量
 
 ```powershell
-az login --tenant <你的租户 ID>
-az account set --subscription <你的订阅 ID>
+az login --tenant <your tenant ID>
+az account set --subscription <your subscription ID>
 
-$env:AZURE_SUBSCRIPTION_ID = "<你的订阅 ID>"
-$env:AZURE_RESOURCE_GROUP  = "<Foundry 资源所在的资源组>"
-$env:FOUNDRY_RESOURCE      = "<Foundry 资源名>"
-$env:COVERED_DEPLOYMENT    = "<cost control 要管的部署>"
-$env:UNCOVERED_DEPLOYMENT  = "<另一个部署，可选>"
-$env:COST_CONTROL          = "<第 4 步要起的 cost control 名字>"
-$env:EVENTGRID_TOPIC       = "<新建的 Event Grid 主题名>"
-$env:SERVICEBUS_NAMESPACE  = "<新建的 Service Bus 命名空间名，全局唯一>"
-$env:APPINSIGHTS           = "<新建的 Application Insights 名>"
-$env:LOG_ANALYTICS         = "<新建的 Log Analytics 工作区名>"
+$env:AZURE_SUBSCRIPTION_ID = "<your subscription ID>"
+$env:AZURE_RESOURCE_GROUP  = "<resource group of the Foundry resource>"
+$env:FOUNDRY_RESOURCE      = "<name of the Foundry resource>"
+$env:COVERED_DEPLOYMENT    = "<deployment the cost control will cover>"
+$env:UNCOVERED_DEPLOYMENT  = "<another deployment, optional>"
+$env:COST_CONTROL          = "<name you will give the cost control in step 4>"
+$env:EVENTGRID_TOPIC       = "<name of a new Event Grid topic>"
+$env:SERVICEBUS_NAMESPACE  = "<globally unique name of a new Service Bus namespace>"
+$env:APPINSIGHTS           = "<name of a new Application Insights resource>"
+$env:LOG_ANALYTICS         = "<name of a new Log Analytics workspace>"
 ```
 
 可选变量：`ALERT_RESOURCE_GROUP` 把告警链路放到另一个资源组（默认与 Foundry 资源相同），`ALERT_LOCATION` 放到另一个区域（默认与 Foundry 资源相同），`SERVICEBUS_QUEUE`（默认 `costcontrol-alerts`），`EVENT_SUBSCRIPTION`（默认 `costcontrol-to-queue`），`OUT_DIR`（默认 `out`）。Linux 或 macOS 上用 `export NAME=value`。脚本的令牌来自 Azure CLI，不从环境变量读任何密钥。
@@ -324,7 +310,7 @@ python scripts/cost_control.py show
 python scripts/burn_budget.py --label run1
 ```
 
-脚本每 30 秒发一个探测请求，直到响应带上 cost control 的响应头；然后连续发请求直到被拦，拦截后再发三个，再给 `UNCOVERED_DEPLOYMENT` 发一个，最后读队列。下面是我们第 3 轮输出的节选（时间和金额每次不同）：
+脚本每 30 秒发一个探测请求，直到响应带上 cost control 的响应头；然后连续发请求直到被拦，拦截后再发三个，再给 `UNCOVERED_DEPLOYMENT` 发一个，最后读队列。下面是 2026 年 11 月 29 日第 3 轮输出的节选（时间和金额每次不同）：
 
 ```text
 A. Probe every 30 s until responses carry the budget headers
@@ -367,7 +353,7 @@ A. Probe every 10 s until requests are admitted again
 ### 7. 第二天：比较 THR979 的估算和账单
 
 ```powershell
-python scripts/usage_vs_bill.py --day <第 5 步的 UTC 日期，例如 2026-11-28>
+python scripts/usage_vs_bill.py --day <UTC day of step 5, for example 2026-11-28>
 ```
 
 ```text
@@ -405,7 +391,7 @@ python scripts/remove_test_resources.py --delete   # 删除
 
 删除模式会删掉 cost control、事件订阅、主题、两个角色分配、命名空间、Application Insights 和工作区；加 `--connections` 还会删掉门户在 Foundry 资源上建的两个连接，资源上的其他 cost control 也在用它们。列出模式在本测试之后运行过，找到了这些资源；删除模式没有运行，因为本次发布的测试资源保留着。
 
-### 如果某一步停住
+### 某一步停下来时
 
 | 看到什么 | 意思 | 怎么办 |
 |---|---|---|

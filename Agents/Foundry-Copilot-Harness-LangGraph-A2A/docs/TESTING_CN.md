@@ -28,6 +28,24 @@
 
 ## 离线测试
 
+### 标准库测试套件（无需额外安装包）
+
+```powershell
+python -m unittest discover -s tests -v
+```
+
+预期结果：`Ran 16 tests in <n>s`、`OK`。不联网，不需要登录，不需要第三方包。
+
+`tests/test_offline.py` 运行三个测试类：
+
+| 测试类 | 测试数 | 检查内容 |
+|---|---|---|
+| `TestHarnessChecks` | 9 | 用 `verify.ps1` 保存的响应和容器日志（[`tests/data/`](../tests/data)）验证 `tools/harness.py` 的核对逻辑：六项检查全过、`mcp_call` 提取、篡改汇率恰好失败一项、无 A2A 调用或调用失败时失败、不匹配日志失败、无日志跳过日志项、千分位和中文紧邻日期解析、回答省略 CSV 表时回退到 shell 输出 |
+| `TestEvidenceParity` | 4 | 核对 `results/showcase_run.json` 中的算术一致性（欧元换算、4 次 `gpt-5.5` 合计 13.18 s、LangGraph 之外 256 ms、60,355 + 675 = 61,030 token）；核对引用数值同时出现在 `README.md` 和 `README_CN.md`；核对 `images/SOURCES.json` 所列全部图片存在且 SHA-256 一致；核对 `tests/data/container_log.txt` 与 `verify_turn` 一致 |
+| `TestCodeAndTemplateStructure` | 3 | 用 AST 检查 `agent/server.py`（`BearerKeyMiddleware`、`LangGraphExecutor`、`build_agent_card`、`build_app`、`PUBLIC_PATHS`）与 `agent/graph.py`（`get_reference_rates`、`convert_amount`、`build_model`、`build_graph`），并核对 `infra/main.bicep`（`disableLocalAuth: true`、`RemoteA2A`、`CustomKeys`、8080 端口、内置角色 ID） |
+
+### 完整 pytest 套件（含 A2A 服务端接线）
+
 ```powershell
 python -m venv .venv
 .\.venv\Scripts\Activate.ps1          # Linux/macOS: source .venv/bin/activate
@@ -35,7 +53,7 @@ python -m pip install -r agent/requirements.txt pytest
 python -m pytest -q tests
 ```
 
-预期结果：`14 passed`。不联网，不需要登录。
+预期结果：`30 passed`（下方 14 项 pytest 测试加上述 16 项 unittest 测试；未安装 `agent/requirements.txt` 时，`tests/test_server.py` 会自动跳过）。不联网，不需要登录。
 
 | 测试文件 | 测试数 | 检查内容 |
 |---|---|---|
