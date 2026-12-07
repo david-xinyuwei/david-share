@@ -413,8 +413,8 @@ azd deploy
 | Repository | 描述 |
 |:-----------|:-----|
 | [Foundry-Agent-Post-Training-Deep-Dive](https://github.com/david-xinyuwei/david-share/tree/master/Deep-Learning/AI-Foundry-Custom-Code-Training/Foundry-Agent-Post-Training-Deep-Dive) | Foundry agent post-training 深度解析：distillation, SFT, RFT, Low-Level Training API (BRK231/BRK232) |
-| [Foundry-Hosted-Agent-Toolbox-Demo](https://github.com/david-xinyuwei/david-share/tree/master/Agents/Foundry-Hosted-Agent-Toolbox-Demo) | Foundry Hosted Agents + Toolbox 集成实战 Demo |
-| [Foundry-Long-Running-Agent-Resilience](https://github.com/david-xinyuwei/david-share/tree/master/Agents/Foundry-Long-Running-Agent-Resilience) | Long-running proof pattern 的 documentation-only Private Preview 笔记；不包含 Preview 实现 |
+| [Foundry-Hosted-Agent-Toolbox-Demo](https://github.com/david-xinyuwei/david-share/tree/master/Agents/Foundry-Agent-Lifecycle-Build-Deploy-Operate/Foundry-Hosted-Agent-Toolbox-Demo) | Foundry Hosted Agents + Toolbox 集成实战 Demo |
+| [Foundry-Long-Running-Agent-Resilience](https://github.com/david-xinyuwei/david-share/tree/master/Agents/Foundry-Agent-Lifecycle-Build-Deploy-Operate/Foundry-Long-Running-Agent-Resilience) | Long-running proof pattern 的 documentation-only Private Preview 笔记；不包含 Preview 实现 |
 | [Azure-Agent-Skills-In-Action](https://github.com/david-xinyuwei/david-share/tree/master/Agents/Azure-Agent-Skills-In-Action) | 61 个 Azure Agent Skills 端到端验证 |
 
 ## 并入本目录的早期内容
@@ -422,3 +422,6 @@ azd deploy
 下面这些目录在 2026-12-07 之前是独立项目，各自保留原来的 README 和文件；其中的日期、版本和结果以原文为准。
 
 - [Foundry-Agent-ModelOps-Governance/](Foundry-Agent-ModelOps-Governance/)：Foundry Agent ModelOps：Operational Plane Map
+- [`Foundry-Hosted-Agent-Toolbox-Demo/`](Foundry-Hosted-Agent-Toolbox-Demo/)：Microsoft Foundry Hosted Agent + Toolbox + Memory + Skills Demo
+- [`Foundry-Long-Running-Agent-Resilience/`](Foundry-Long-Running-Agent-Resilience/)：Microsoft Foundry Hosted Agent 进程丢失后如何恢复
+- [`Foundry-Agent-Service-Image-Size-Limit/`](Foundry-Agent-Service-Image-Size-Limit/)：Foundry Agent Service — Inline Base64 图片大小限制

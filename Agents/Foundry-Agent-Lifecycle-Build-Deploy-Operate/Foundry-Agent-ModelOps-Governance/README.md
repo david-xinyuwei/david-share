@@ -249,8 +249,8 @@ Not necessarily. It remains useful for existing deployments and performance test
 | [Managed-Compute-Private-Endpoint](../../../Deep-Learning/Managed-Compute-Private-Endpoint/) | Verifies that an open model on Foundry Managed Compute can be reached only through a Private Endpoint (with public network access disabled, outside calls get 403 while the VNet keeps 200). |
 | [AI-Foundry-Model-Performance](https://github.com/david-xinyuwei/david-share/tree/b74defc3d0d576fa6a51c5ed3f79ea9338c91191/Deep-Learning/AI-Foundry-Model-Performance) | Shows the older AML managed online endpoint performance-testing path. |
 | [AI-Foundry-Agent-VNET-Deployment](../../AI-Foundry-Agent-VNET-Deployment/) | Complements the governance story with network hardening patterns. |
-| [Foundry-Hosted-Agent-Toolbox-Demo](../../Foundry-Hosted-Agent-Toolbox-Demo/) | Shows hosted-agent operational patterns that can consume the unified endpoint story. |
-| [Foundry-Long-Running-Agent-Resilience](../../Foundry-Long-Running-Agent-Resilience/) | Documentation-only Private Preview notes on Responses/Invocations workload proof patterns. |
+| [Foundry-Hosted-Agent-Toolbox-Demo](../Foundry-Hosted-Agent-Toolbox-Demo/) | Shows hosted-agent operational patterns that can consume the unified endpoint story. |
+| [Foundry-Long-Running-Agent-Resilience](../Foundry-Long-Running-Agent-Resilience/) | Documentation-only Private Preview notes on Responses/Invocations workload proof patterns. |
 
 ---
 

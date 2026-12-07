@@ -1184,7 +1184,7 @@ Cover the text, image, audio/video, structured outputs and tool calls actually r
 | T2 | [MI300X run in this repository](VALIDATION.md#mi300x-run): loaded and generated on Azure `Standard_ND96isr_MI300X_v5` with the `rocm/vllm` image on 2026-11-02; evidence directory and decisive log lines in the validation page |
 | T3 | [MXFP4 low-precision path in this repository](VALIDATION.md#run-3): the MXFP4 emulation path on 1 node × 8 MI300X with the `vllm-muse-ray:0.33.0` image on 2026-11-02 (Inkling and Nemotron passed, Muse rejected by the model code); public projection in [data/mi300x-mxfp4/](data/mi300x-mxfp4/) |
 
-Related background: [NVFP4](../NVFP4/), [quantization methods](../Quantization-Methods-Comparison-and-Practice/), and [memory estimation](../LLM-Memory-Estimation/). Their historical results are not acceptance evidence for these three models.
+Related background: [NVFP4](../Quantization-Methods-Comparison-and-Practice/NVFP4/), [quantization methods](../Quantization-Methods-Comparison-and-Practice/), and [memory estimation](../Azure-GPU-Selection-and-Capacity-Planning/LLM-Memory-Estimation/). Their historical results are not acceptance evidence for these three models.
 
 [M1]: https://huggingface.co/meta-models/Muse-Spark-Open-816B-A42B
 [M2]: https://huggingface.co/meta-models/Muse-Spark-Open-816B-A42B-NVFP4

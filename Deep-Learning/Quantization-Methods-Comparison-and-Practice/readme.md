@@ -596,3 +596,4 @@ AWQ inference:
 Until 7 December 2026 these folders were separate projects. Each keeps its own README and files; dates, versions and results are those of the original work.
 
 - [Ultra-Low-Bit-Quantization-Experiments/](Ultra-Low-Bit-Quantization-Experiments/): 1-bit BitNet, 2-bit VPTQ and quantization-threshold experiments
+- [`NVFP4/`](NVFP4/): NVFP4 on NVIDIA Blackwell: analysis and engineering practice

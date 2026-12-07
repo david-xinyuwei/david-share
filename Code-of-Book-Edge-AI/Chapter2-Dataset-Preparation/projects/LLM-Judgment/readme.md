@@ -1,4 +1,4 @@
-> 本目录是 [`Agents/LLM-Judgment`](https://github.com/david-xinyuwei/david-share/tree/master/Agents/LLM-Judgment) 的随书快照（2026-09），供《边缘侧AI小模型训练、优化与部署》读者离线查阅；图片仍指向原目录，最新内容以原目录为准。
+> 本目录是 [`Agents/LLM-Judgment`](https://github.com/david-xinyuwei/david-share/tree/master/DL-Algorithm-Insights/Correctness-Training-And-Evaluation/LLM-Judgment) 的随书快照（2026-09），供《边缘侧AI小模型训练、优化与部署》读者离线查阅；图片仍指向原目录，最新内容以原目录为准。
 
 # Using LLMs as Judges: Evaluating Large Language Models with Large Language Models
 

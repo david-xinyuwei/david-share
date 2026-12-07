@@ -26,9 +26,9 @@
 
 | 目录 | 对应章节 | 内容 | 原始位置 |
 |---|---|---|---|
-| [`projects/Phi3-vision-Inference-on-Edge/`](projects/Phi3-vision-Inference-on-Edge/) | §7.1.1 | 护照 OCR 多 VLM 推理对比脚本 | [`Multimodal-Models/Phi3-vision-Inference-on-Edge`](https://github.com/david-xinyuwei/david-share/tree/master/Multimodal-Models/Phi3-vision-Inference-on-Edge) |
+| [`projects/Phi3-vision-Inference-on-Edge/`](projects/Phi3-vision-Inference-on-Edge/) | §7.1.1 | 护照 OCR 多 VLM 推理对比脚本 | [`Multimodal-Models/Phi3-vision-Inference-on-Edge`](https://github.com/david-xinyuwei/david-share/tree/master/Multimodal-Models/Phi3-vision-Fine-tuning/Phi3-vision-Inference-on-Edge) |
 | [`projects/Phi3-vision-Fine-tuning/`](projects/Phi3-vision-Fine-tuning/) | §7.1.2 | Phi-3-Vision Burberry 商品识别微调 | [`Multimodal-Models/Phi3-vision-Fine-tuning`](https://github.com/david-xinyuwei/david-share/tree/master/Multimodal-Models/Phi3-vision-Fine-tuning) |
-| [`projects/BiomedParse-Fine-Tuning/`](projects/BiomedParse-Fine-Tuning/) | §7.3 | BiomedParse 2D/3D 微调与可视化脚本 | [`Multimodal-Models/BiomedParse-Fine-Tuning`](https://github.com/david-xinyuwei/david-share/tree/master/Multimodal-Models/BiomedParse-Fine-Tuning) |
+| [`projects/BiomedParse-Fine-Tuning/`](projects/BiomedParse-Fine-Tuning/) | §7.3 | BiomedParse 2D/3D 微调与可视化脚本 | [`Multimodal-Models/BiomedParse-Fine-Tuning`](https://github.com/david-xinyuwei/david-share/tree/master/Multimodal-Models/MedImageParse/BiomedParse-Fine-Tuning) |
 
 ## 环境
 

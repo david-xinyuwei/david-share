@@ -8,7 +8,7 @@
 |------|-------|
 | **How we tested it** | Wired App Insights AppTraces + AppEvents to monitor our hosted agent end-to-end (frontend → FastAPI → Foundry) using **OpenTelemetry GenAI traces**, then wrote 7 KQL queries to surface the data — fulfilling the skill's "trace, monitor, evaluate Foundry hosted agents end-to-end" mandate. |
 | **Prompt key constraint** | "OpenTelemetry GenAI traces in App Insights; eval-trace correlation via operation_Id (W3C trace_id); batch evals + regression detection; surface via KQL queries (NOT Azure portal clicks)." |
-| **Deliverable** | Three coordinated artifacts: (1) browser-side OTel GenAI tracking in [`skill-demos/applicationinsights-web-ts/appInsights.ts`](../applicationinsights-web-ts/appInsights.ts); (2) backend `/api/agent-logs` endpoint in [`Foundry-Hosted-Agent-Toolbox-Demo/app/server.py`](https://github.com/david-xinyuwei/david-share/blob/master/Agents/Foundry-Hosted-Agent-Toolbox-Demo/app/server.py); (3) 7 production KQL queries in [`skill-demos/kql/agent-monitoring.kql`](../kql/agent-monitoring.kql). |
+| **Deliverable** | Three coordinated artifacts: (1) browser-side OTel GenAI tracking in [`skill-demos/applicationinsights-web-ts/appInsights.ts`](../applicationinsights-web-ts/appInsights.ts); (2) backend `/api/agent-logs` endpoint in [`Foundry-Hosted-Agent-Toolbox-Demo/app/server.py`](https://github.com/david-xinyuwei/david-share/blob/master/Agents/Foundry-Agent-Lifecycle-Build-Deploy-Operate/Foundry-Hosted-Agent-Toolbox-Demo/app/server.py); (3) 7 production KQL queries in [`skill-demos/kql/agent-monitoring.kql`](../kql/agent-monitoring.kql). |
 
 ## Reproducible prompt
 

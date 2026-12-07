@@ -2223,3 +2223,5 @@ NVIDIA 那边这个角色是**分散的**：
 下面这些目录在 2026-12-07 之前是独立项目，各自保留原来的 README 和文件；其中的日期、版本和结果以原文为准。
 
 - [`Tile-Layout-MLIR-Lowering/`](Tile-Layout-MLIR-Lowering/)：Python 写的 GPU Kernel，怎么一路变成机器码？Tile、Layout、MLIR、NVVM 与 ROCDL 一次讲透
+- [`GPU-3D-Rendering-and-Reconstruction/`](GPU-3D-Rendering-and-Reconstruction/)：GPU 架构深潜：从 3D 渲染到 AI 推理 — 一个推理工程师的 GPU 全景指南
+- [`NVIDIA-Groq-LPU-Architecture/`](NVIDIA-Groq-LPU-Architecture/)：NVIDIA Groq LPU — 架构深度解析：从 TSP 到 Vera Rubin 平台

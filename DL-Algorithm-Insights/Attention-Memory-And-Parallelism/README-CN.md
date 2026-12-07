@@ -3140,3 +3140,5 @@ Dense 模型主要看 TP/PP；MoE 模型还要看 experts 是否应该用 EP 分
 下面这些目录在 2026-12-07 之前是独立项目，各自保留原来的 README 和文件；其中的日期、版本和结果以原文为准。
 
 - [KV-Cache-5D-Layout/](KV-Cache-5D-Layout/)：5D KV Cache：精度、分页和显存布局不是一回事
+- [`Long-Context-Efficient-Attention/`](Long-Context-Efficient-Attention/)：长上下文高效注意力：DeepSeek-V4 的 CSA + HCA
+- [`Gated-DeltaNet-Linear-Attention/`](Gated-DeltaNet-Linear-Attention/)：Gated DeltaNet：从 Softmax 注意力到基于 Delta Rule 的 Linear Attention（线性注意力）

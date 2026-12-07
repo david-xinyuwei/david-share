@@ -6,7 +6,7 @@
 
 [中文版](README-CN.md) | English
 
-[Companion: Long-Context-Efficient-Attention](https://github.com/david-xinyuwei/david-share/tree/master/DL-Algorithm-Insights/Long-Context-Efficient-Attention) | [Related: LoRA-Merge-Quality-Impact](https://github.com/david-xinyuwei/david-share/tree/master/DL-Algorithm-Insights/LoRA-Merge-Quality-Impact)
+[Companion: Long-Context-Efficient-Attention](https://github.com/david-xinyuwei/david-share/tree/master/DL-Algorithm-Insights/Attention-Memory-And-Parallelism/Long-Context-Efficient-Attention) | [Related: LoRA-Merge-Quality-Impact](https://github.com/david-xinyuwei/david-share/tree/master/DL-Algorithm-Insights/Diffusion-Models/LoRA-Merge-Quality-Impact)
 
 > A deep dive into On-Policy Distillation (OPD) — the post-training method DeepSeek-V4 uses to consolidate 10+ domain-specialist models into a single unified model, replacing the traditional mixed-RL stage entirely.
 
@@ -744,7 +744,7 @@ This is better than averaging because it isolates "what the fine-tuning changed"
 
 OPD sidesteps the issue by working in output space directly. Whatever the parameters end up being, the student is rewarded for producing distributions that match the teachers'.
 
-> 🔗 We have a separate Repo, [LoRA-Merge-Quality-Impact](https://github.com/david-xinyuwei/david-share/tree/master/DL-Algorithm-Insights/LoRA-Merge-Quality-Impact), that quantifies how parameter-space merging degrades quality. OPD is the alternative path that bypasses this problem.
+> 🔗 We have a separate Repo, [LoRA-Merge-Quality-Impact](https://github.com/david-xinyuwei/david-share/tree/master/DL-Algorithm-Insights/Diffusion-Models/LoRA-Merge-Quality-Impact), that quantifies how parameter-space merging degrades quality. OPD is the alternative path that bypasses this problem.
 
 ### vs Mixed RL (the V3.2 approach that V4 abandoned)
 
@@ -1341,7 +1341,7 @@ DeepSeek-V4 is a coordinated set of innovations. OPD plays a specific role withi
 
 | Innovation | Purpose | Covered In |
 |-----------|---------|------------|
-| Long-context efficient attention (CSA + HCA) | Make 1M-token context computationally feasible | [Long-Context-Efficient-Attention](https://github.com/david-xinyuwei/david-share/tree/master/DL-Algorithm-Insights/Long-Context-Efficient-Attention) |
+| Long-context efficient attention (CSA + HCA) | Make 1M-token context computationally feasible | [Long-Context-Efficient-Attention](https://github.com/david-xinyuwei/david-share/tree/master/DL-Algorithm-Insights/Attention-Memory-And-Parallelism/Long-Context-Efficient-Attention) |
 | Manifold-Constrained Hyper-Connections (mHC) | Strengthen residual connections in deep models | V4 Tech Report Section 2.2 |
 | Muon Optimizer | Faster convergence and training stability | V4 Tech Report Section 2.4 |
 | FP4 Quantization-Aware Training | Reduce memory traffic for both training and inference | V4 Tech Report Section 3.4 |
@@ -1911,9 +1911,9 @@ SFT v2 training script: [`data/sft_v2_train_script.py`](data/sft_v2_train_script
 - Shao, Z. et al. (2026). *On-Policy Distillation of Language Models: Learning from Self-Generated Mistakes*. arXiv:2604.13016 (thunlp/OPD — academic OPD implementation used in our experiment)
 - Yadav, P. et al. (2023). *TIES-Merging: Resolving Interference When Merging Models*. arXiv:2306.01708 (task arithmetic with sign election)
 - Yu, L. et al. (2024). *Language Models are Super Mario: Absorbing Abilities from Homologous Models via DARE*. arXiv:2311.03099
-- Companion article: [Long-Context-Efficient-Attention](https://github.com/david-xinyuwei/david-share/tree/master/DL-Algorithm-Insights/Long-Context-Efficient-Attention) (V4's CSA+HCA attention mechanism)
+- Companion article: [Long-Context-Efficient-Attention](https://github.com/david-xinyuwei/david-share/tree/master/DL-Algorithm-Insights/Attention-Memory-And-Parallelism/Long-Context-Efficient-Attention) (V4's CSA+HCA attention mechanism)
 - Prerequisite: [KV-Cache-Deep-Dive](https://github.com/david-xinyuwei/david-share/tree/master/Deep-Learning/KV-Cache-Deep-Dive) (Transformer fundamentals, KV Cache, MoE architecture diagram)
-- Related article: [LoRA-Merge-Quality-Impact](https://github.com/david-xinyuwei/david-share/tree/master/DL-Algorithm-Insights/LoRA-Merge-Quality-Impact) (quantifies parameter-space merging degradation)
+- Related article: [LoRA-Merge-Quality-Impact](https://github.com/david-xinyuwei/david-share/tree/master/DL-Algorithm-Insights/Diffusion-Models/LoRA-Merge-Quality-Impact) (quantifies parameter-space merging degradation)
 
 ---
 
@@ -1925,6 +1925,6 @@ SFT v2 training script: [`data/sft_v2_train_script.py`](data/sft_v2_train_script
 | Date | 2026-05 |
 | Status | **Theoretical deep-dive + partial H100 experiment** (see Appendix) |
 | Source | DeepSeek-V4 Technical Report (Section 5.1, 5.2) |
-| Companion | [Long-Context-Efficient-Attention](https://github.com/david-xinyuwei/david-share/tree/master/DL-Algorithm-Insights/Long-Context-Efficient-Attention) (V4 Series) |
+| Companion | [Long-Context-Efficient-Attention](https://github.com/david-xinyuwei/david-share/tree/master/DL-Algorithm-Insights/Attention-Memory-And-Parallelism/Long-Context-Efficient-Attention) (V4 Series) |
 
 *This article is part of the [DL-Algorithm-Insights](https://github.com/david-xinyuwei/david-share/tree/master/DL-Algorithm-Insights) series — explaining deep learning algorithms with paper-grounded analysis and (where applicable) real GPU experiments.*

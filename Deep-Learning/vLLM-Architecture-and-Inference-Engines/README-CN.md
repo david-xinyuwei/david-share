@@ -1616,3 +1616,7 @@ export VLLM_USE_V1=1
 
 - [SGLang-vs-LLM/](SGLang-vs-LLM/)：深入理解 SGLang 与 vLLM：LLM 推理引擎技术对比解析
 - [`Qwen-Reranker/`](Qwen-Reranker/)：在 Azure NC H100 上运行 Qwen3-Reranker-0.6B —— vLLM 断言与稳定性优化
+- [`Disaggregated-LLM-Inference/`](Disaggregated-LLM-Inference/)：LLM 推理分离架构：六层技术栈、生态全景与功能验证
+- [`Qwen3-Inference-Benchmark/`](Qwen3-Inference-Benchmark/)：Qwen3 Inference Benchmark（推理基准测试）(Azure H100)
+- [`OAI-OSS-on-Azure/`](OAI-OSS-on-Azure/)：Azure 上的 OpenAI OSS 模型
+- [`Fara-7B-Azure-Demo/`](Fara-7B-Azure-Demo/)：Fara-7B Azure H100 验证与 Streamlit Demo

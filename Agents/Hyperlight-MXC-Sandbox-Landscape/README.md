@@ -347,6 +347,12 @@ Prerequisites: Windows 11 24H2+, Node.js >= 18, Hyper-V/WHP for hyperlight.
 
 | Repo | Relationship |
 |------|------|
-| [AIPC-Hybrid-Agent-Framework-Evaluation](https://github.com/david-xinyuwei/david-share/tree/master/Agents/AIPC-Hybrid-Agent-Framework-Evaluation) | Upper-layer framework comparison — Sandbox tab calls Hyperlight from this repo |
+| [AIPC-Hybrid-Agent-Framework-Evaluation](https://github.com/david-xinyuwei/david-share/tree/master/Agents/Hyperlight-MXC-Sandbox-Landscape/AIPC-Hybrid-Agent-Framework-Evaluation) | Upper-layer framework comparison — Sandbox tab calls Hyperlight from this repo |
 | [Foundry-Agent-Lifecycle-Build-Deploy-Operate](https://github.com/david-xinyuwei/david-share/tree/master/Agents/Foundry-Agent-Lifecycle-Build-Deploy-Operate) | Build 2026 BRK241 — Foundry Agent lifecycle |
 | [Foundry-Agent-Post-Training-Deep-Dive](https://github.com/david-xinyuwei/david-share/tree/master/Deep-Learning/AI-Foundry-Custom-Code-Training/Foundry-Agent-Post-Training-Deep-Dive) | Build 2026 BRK232 — Foundry post-training |
+
+## Earlier material merged into this folder
+
+Until 7 December 2026 these folders were separate projects. Each keeps its own README and files; dates, versions and results are those of the original work.
+
+- [`AIPC-Hybrid-Agent-Framework-Evaluation/`](AIPC-Hybrid-Agent-Framework-Evaluation/): Two paths to Windows-native local agent execution on an AI PC: an Agent Framework loop versus MXC with a runtime backend

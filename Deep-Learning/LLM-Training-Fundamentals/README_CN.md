@@ -18,6 +18,7 @@
 6. 预训练、继续预训练和指令预训练有什么区别？见 [Pre-Training-Methods-Explained](Pre-Training-Methods-Explained/)。
 7. 用 Megatron-DeepSpeed 或 Hugging Face Nanotron 怎么搭一次 GPT-2 预训练？见 [Pretraining-Frameworks-Megatron-Nanotron](Pretraining-Frameworks-Megatron-Nanotron/)。
 8. 怎么从网页归档（WARC 文件）里筛出预训练数据集？见 [Make-High-Quality-Dataset-From-WARC](Make-High-Quality-Dataset-From-WARC/)。
+9. 多节点分布式训练如何用 Azure CycleCloud 搭配 Slurm 调度，适用于哪些场景？见 [Azure-CycleCloud-for-AI-Training](Azure-CycleCloud-for-AI-Training/)。
 
 每一章在 2026-12-07 之前都是独立项目，移到这里时文件没有改。章节里的库版本、模型和数字以写作当时为准，复用命令前请先核对最新文档。
 

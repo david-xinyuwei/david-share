@@ -8,7 +8,7 @@
 
 ## Purpose
 
-Six smaller speech projects, one chapter each:
+Seven speech projects, one chapter each:
 
 1. How do you fine-tune Whisper speech-to-text for a domain vocabulary such as medicine? See [STT-SFT](STT-SFT/).
 2. How do you train a wake-word detector that does not fire on similar-sounding words? See [voice-wake-word](voice-wake-word/), which uses hard negative mining.
@@ -16,6 +16,7 @@ Six smaller speech projects, one chapter each:
 4. How do you find and mask Chinese personal data in speech transcripts with Microsoft Presidio and Azure AI Language? See [Chinese-PII-With-Azure-Speech-Service](Chinese-PII-With-Azure-Speech-Service/).
 5. Which Azure speech path transcribes far-field English meetings with the fewest errors, and how fast does it stream? [Meeting-Transcription-AMI-English](Meeting-Transcription-AMI-English/) measures six paths on four AMI meeting clips: word error rate and streaming latency.
 6. Which speech recognition, model and voice components can Azure Voice Live use, and which exact API value does each take in JSON? See [Azure-Voice-Live](Azure-Voice-Live/).
+7. How do you validate an open-weight ASR route (Qwen3-ASR) end to end on Azure GPU VMs — FLEURS CER baseline, long-audio chunking, fine-tuning strategy, and vLLM/SGLang/TensorRT-LLM serving? See [Qwen3-ASR-Training-Inference-Validation-on-Azure](Qwen3-ASR-Training-Inference-Validation-on-Azure/).
 
 Each chapter was a standalone project until 7 December 2026 and was moved here with its files unchanged. Models, library versions and results in a chapter are those of the date it was written.
 

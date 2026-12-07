@@ -413,8 +413,8 @@ See the [field-ops-agent README](https://github.com/microsoft/Build26-BRK241-fro
 | Repository | Description |
 |:-----------|:------------|
 | [Foundry-Agent-Post-Training-Deep-Dive](https://github.com/david-xinyuwei/david-share/tree/master/Deep-Learning/AI-Foundry-Custom-Code-Training/Foundry-Agent-Post-Training-Deep-Dive) | Deep dive into Foundry agent post-training: distillation, SFT, RFT, and Low-Level Training API (BRK231/BRK232) |
-| [Foundry-Hosted-Agent-Toolbox-Demo](https://github.com/david-xinyuwei/david-share/tree/master/Agents/Foundry-Hosted-Agent-Toolbox-Demo) | Hands-on demo of Foundry Hosted Agents with Toolbox integration |
-| [Foundry-Long-Running-Agent-Resilience](https://github.com/david-xinyuwei/david-share/tree/master/Agents/Foundry-Long-Running-Agent-Resilience) | Documentation-only Private Preview notes on long-running proof patterns; no preview implementation |
+| [Foundry-Hosted-Agent-Toolbox-Demo](https://github.com/david-xinyuwei/david-share/tree/master/Agents/Foundry-Agent-Lifecycle-Build-Deploy-Operate/Foundry-Hosted-Agent-Toolbox-Demo) | Hands-on demo of Foundry Hosted Agents with Toolbox integration |
+| [Foundry-Long-Running-Agent-Resilience](https://github.com/david-xinyuwei/david-share/tree/master/Agents/Foundry-Agent-Lifecycle-Build-Deploy-Operate/Foundry-Long-Running-Agent-Resilience) | Documentation-only Private Preview notes on long-running proof patterns; no preview implementation |
 | [Azure-Agent-Skills-In-Action](https://github.com/david-xinyuwei/david-share/tree/master/Agents/Azure-Agent-Skills-In-Action) | 61 Azure Agent Skills validated end-to-end |
 
 ## Earlier material merged into this folder
@@ -422,3 +422,6 @@ See the [field-ops-agent README](https://github.com/microsoft/Build26-BRK241-fro
 Until 7 December 2026 these folders were separate projects. Each keeps its own README and files; dates, versions and results are those of the original work.
 
 - [Foundry-Agent-ModelOps-Governance/](Foundry-Agent-ModelOps-Governance/): One operational plane for the models behind agents: improve, deploy, call, monitor and attribute cost
+- [`Foundry-Hosted-Agent-Toolbox-Demo/`](Foundry-Hosted-Agent-Toolbox-Demo/): Hosted agent with Toolbox, Memory and Skills: a recorded walkthrough of building, testing, evaluating, tracing and governing the agent
+- [`Foundry-Long-Running-Agent-Resilience/`](Foundry-Long-Running-Agent-Resilience/): Recovering a hosted agent after process loss: 8 of 8 measured interruption-recovery scenarios and the client reattach contract
+- [`Foundry-Agent-Service-Image-Size-Limit/`](Foundry-Agent-Service-Image-Size-Limit/): Inline base64 image limit on the Foundry Agent Service project endpoint, compared with the Azure OpenAI endpoint

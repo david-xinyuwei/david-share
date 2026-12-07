@@ -249,8 +249,8 @@ Governance-plane conclusion: unified_context_specialized_operations
 | [Managed-Compute-Private-Endpoint](../../../Deep-Learning/Managed-Compute-Private-Endpoint/) | 验证 Foundry Managed Compute 上的开源模型可以只通过 Private Endpoint 访问（关闭公网访问后外部调用返回 403，VNet 内仍为 200）。 |
 | [AI-Foundry-Model-Performance](https://github.com/david-xinyuwei/david-share/tree/b74defc3d0d576fa6a51c5ed3f79ea9338c91191/Deep-Learning/AI-Foundry-Model-Performance) | 展示旧 AML managed online endpoint performance-testing path。 |
 | [AI-Foundry-Agent-VNET-Deployment](../../AI-Foundry-Agent-VNET-Deployment/) | 用网络加固模式补充治理叙事。 |
-| [Foundry-Hosted-Agent-Toolbox-Demo](../../Foundry-Hosted-Agent-Toolbox-Demo/) | 展示 hosted-agent operational pattern，可消费统一 endpoint 叙事。 |
-| [Foundry-Long-Running-Agent-Resilience](../../Foundry-Long-Running-Agent-Resilience/) | 补充 Responses/Invocations workload proof pattern 的 documentation-only Private Preview 笔记。 |
+| [Foundry-Hosted-Agent-Toolbox-Demo](../Foundry-Hosted-Agent-Toolbox-Demo/) | 展示 hosted-agent operational pattern，可消费统一 endpoint 叙事。 |
+| [Foundry-Long-Running-Agent-Resilience](../Foundry-Long-Running-Agent-Resilience/) | 补充 Responses/Invocations workload proof pattern 的 documentation-only Private Preview 笔记。 |
 
 ---
 

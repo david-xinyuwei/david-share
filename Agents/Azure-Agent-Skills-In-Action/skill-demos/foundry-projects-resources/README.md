@@ -8,7 +8,7 @@
 |------|-------|
 | **How we tested it** | Provisioned the Foundry project + AI Services account that hosts our `hosted-agent-toolbox-demo` agent, configured project connections (managed identity), and verified via the MCP `foundry` tool from our 63-tool run. |
 | **Prompt key constraint** | "Use `azd up` with infra/main.bicep; AI Services account in same RG; project_endpoint format `https://<resource>.services.ai.azure.com/api/projects/<project>`; managed identity for connections (NOT keys)." |
-| **Deliverable** | Real provisioned resources: AI Services `toolbox-demo-ais` + Foundry project + project connection (managed identity). Bicep templates in [`Foundry-Hosted-Agent-Toolbox-Demo/infra/`](https://github.com/david-xinyuwei/david-share/tree/master/Agents/Foundry-Hosted-Agent-Toolbox-Demo/infra). MCP verification: `subscription_list` + `group_resource_list` returned the live resources (see `evaluation/results/full_value_evaluation.json`). |
+| **Deliverable** | Real provisioned resources: AI Services `toolbox-demo-ais` + Foundry project + project connection (managed identity). Bicep templates in [`Foundry-Hosted-Agent-Toolbox-Demo/infra/`](https://github.com/david-xinyuwei/david-share/tree/master/Agents/Foundry-Agent-Lifecycle-Build-Deploy-Operate/Foundry-Hosted-Agent-Toolbox-Demo/infra). MCP verification: `subscription_list` + `group_resource_list` returned the live resources (see `evaluation/results/full_value_evaluation.json`). |
 
 ## Reproducible prompt
 

@@ -2016,3 +2016,5 @@ The normalized-body hashes correspond to the deterministic Chinese source bodies
 Until 7 December 2026 these folders were separate projects. Each keeps its own README and files; dates, versions and results are those of the original work.
 
 - [`Tile-Layout-MLIR-Lowering/`](Tile-Layout-MLIR-Lowering/): How a GPU kernel written in Python becomes machine code: tile, layout, MLIR, NVVM and ROCDL (in Chinese)
+- [`GPU-3D-Rendering-and-Reconstruction/`](GPU-3D-Rendering-and-Reconstruction/): GPU architecture from 3D rendering to AI inference, for inference engineers
+- [`NVIDIA-Groq-LPU-Architecture/`](NVIDIA-Groq-LPU-Architecture/): NVIDIA Groq LPU architecture, from TSP to the Vera Rubin platform

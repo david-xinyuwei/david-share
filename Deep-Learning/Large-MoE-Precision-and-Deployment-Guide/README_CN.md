@@ -1253,7 +1253,7 @@ BF16 是对照基线，并不保证答案正确；NVFP4 是候选格式，不是
 | T2 | [本项目 MI300X 实测](VALIDATION_CN.md#mi300x-实测)：2026-11-02 在 Azure `Standard_ND96isr_MI300X_v5` 上用 `rocm/vllm` 镜像加载并生成；证据目录与关键日志行见验证说明 |
 | T3 | [本项目 MXFP4 低精度路径](VALIDATION_CN.md#第-3-轮)：2026-11-02 在 1 节点 8 × MI300X 上用 `vllm-muse-ray:0.33.0` 镜像的 MXFP4 模拟路径（Inkling、Nemotron 通过，Muse 被模型代码拒绝）；公开投影在 [data/mi300x-mxfp4/](data/mi300x-mxfp4/) |
 
-进一步阅读：[NVFP4](../NVFP4/)、[量化方法对比](../Quantization-Methods-Comparison-and-Practice/)、[大模型显存估算](../LLM-Memory-Estimation/)。这些目录解释通用方法或其他模型的历史结果，不能替代本文三款模型的验收。
+进一步阅读：[NVFP4](../Quantization-Methods-Comparison-and-Practice/NVFP4/)、[量化方法对比](../Quantization-Methods-Comparison-and-Practice/)、[大模型显存估算](../Azure-GPU-Selection-and-Capacity-Planning/LLM-Memory-Estimation/)。这些目录解释通用方法或其他模型的历史结果，不能替代本文三款模型的验收。
 
 [M1]: https://huggingface.co/meta-models/Muse-Spark-Open-816B-A42B
 [M2]: https://huggingface.co/meta-models/Muse-Spark-Open-816B-A42B-NVFP4

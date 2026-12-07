@@ -1,4 +1,4 @@
-> 本目录是 [`Multimodal-Models/BiomedParse-Fine-Tuning`](https://github.com/david-xinyuwei/david-share/tree/master/Multimodal-Models/BiomedParse-Fine-Tuning) 的随书快照（2026-09），供《边缘侧AI小模型训练、优化与部署》读者离线查阅；图片仍指向原目录，最新内容以原目录为准。
+> 本目录是 [`Multimodal-Models/BiomedParse-Fine-Tuning`](https://github.com/david-xinyuwei/david-share/tree/master/Multimodal-Models/MedImageParse/BiomedParse-Fine-Tuning) 的随书快照（2026-09），供《边缘侧AI小模型训练、优化与部署》读者离线查阅；图片仍指向原目录，最新内容以原目录为准。
 
 # BiomedParse Fine-Tuning Guide
 
@@ -55,7 +55,7 @@ Before diving into fine-tuning, it's helpful to understand where **BiomedParse**
 
 ### 2D CT Organ Segmentation
 
-![2D Comparison](https://github.com/david-xinyuwei/david-share/blob/master/Multimodal-Models/BiomedParse-Fine-Tuning/images/biomedparse_2d_comparison.png)
+![2D Comparison](https://github.com/david-xinyuwei/david-share/blob/master/Multimodal-Models/MedImageParse/BiomedParse-Fine-Tuning/images/biomedparse_2d_comparison.png)
 
 *GT=Green, Before=Orange, After=Cyan. The "Before" model provides a baseline segmentation (Dice ~42%), while the "After" model significantly improves segmentation accuracy (Dice ~91%).*
 
@@ -71,7 +71,7 @@ Before diving into fine-tuning, it's helpful to understand where **BiomedParse**
 
 ### 3D Adrenal Gland Segmentation
 
-![3D Comparison](https://github.com/david-xinyuwei/david-share/blob/master/Multimodal-Models/BiomedParse-Fine-Tuning/images/biomedparse_3d_comparison.png)
+![3D Comparison](https://github.com/david-xinyuwei/david-share/blob/master/Multimodal-Models/MedImageParse/BiomedParse-Fine-Tuning/images/biomedparse_3d_comparison.png)
 
 *Green=Correct, Red=False Positive, Orange=Missed region*
 

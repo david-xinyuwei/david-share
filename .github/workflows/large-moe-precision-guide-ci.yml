@@ -37,9 +37,9 @@ jobs:
           # "Related background" directories, so they are part of the sparse checkout (4.4 MB, no LFS).
           sparse-checkout: |
             Deep-Learning/Large-MoE-Precision-and-Deployment-Guide
-            Deep-Learning/NVFP4
+            Deep-Learning/Quantization-Methods-Comparison-and-Practice/NVFP4
             Deep-Learning/Quantization-Methods-Comparison-and-Practice
-            Deep-Learning/LLM-Memory-Estimation
+            Deep-Learning/Azure-GPU-Selection-and-Capacity-Planning/LLM-Memory-Estimation
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
         with:
           node-version: "22"

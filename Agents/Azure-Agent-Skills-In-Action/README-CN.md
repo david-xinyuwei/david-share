@@ -1257,7 +1257,7 @@ GitHub 中的 slide 预览已前移到 README 顶部：[执行摘要 PPT 预览]
 | # | Skill | 怎么试（一句话） | 提示词关键约束 | 产出物 + 路径 |
 |---|-------|------------------|----------------|---------------|
 | 1 | **cloud-solution-architect** | 用 7 步 WAF 审查工作流设计了一套生产级 RAG Agent 系统 | "走完所有 7 步；把设计模式映射到 WAF 5 维；输出 ADR" | 含 11 个技术选型、10 个设计模式、3 条 ADR 的架构文档 → [`skill-demos/cloud-solution-architect/architecture-design.md`](skill-demos/cloud-solution-architect/architecture-design.md) |
-| 2 | **copilot-sdk** | 构建了带 Responses 协议的多 agent FastAPI 演示应用 | "用 Responses 协议；每个 agent 不同 tool 子集；输出解析链 `output[]→message→content[]→output_text`" | 完整 FastAPI server + 前端 → [`Foundry-Hosted-Agent-Toolbox-Demo/`](https://github.com/david-xinyuwei/david-share/tree/master/Agents/Foundry-Hosted-Agent-Toolbox-Demo)；证据 → [`skill-demos/copilot-sdk/`](skill-demos/copilot-sdk/) |
+| 2 | **copilot-sdk** | 构建了带 Responses 协议的多 agent FastAPI 演示应用 | "用 Responses 协议；每个 agent 不同 tool 子集；输出解析链 `output[]→message→content[]→output_text`" | 完整 FastAPI server + 前端 → [`Foundry-Hosted-Agent-Toolbox-Demo/`](https://github.com/david-xinyuwei/david-share/tree/master/Agents/Foundry-Agent-Lifecycle-Build-Deploy-Operate/Foundry-Hosted-Agent-Toolbox-Demo)；证据 → [`skill-demos/copilot-sdk/`](skill-demos/copilot-sdk/) |
 | 3 | **frontend-design-review** | 用 5 维度质量框架审查了 Foundry Demo 的 726 行 `index.html` | "5 维度：Design System / Accessibility / Performance / Responsive / Aesthetics；每维评分；Top 3 可执行修复" | 评分报告（5.7/10），含 6 个 ARIA 缺陷、3 处响应式失败 → [`skill-demos/frontend-design-review/review-report.md`](skill-demos/frontend-design-review/review-report.md) |
 | 4 | **github-issue-creator** | 把 6 行原始评测错误日志转为 3 个结构化 issue | "输出模板必须含：Summary / Environment / Reproduction Steps / Expected / Actual / Error Details / Impact / Context；严重度匹配实际影响" | 3 个标准 GitHub issue → [`skill-demos/github-issue-creator/generated-issues.md`](skill-demos/github-issue-creator/generated-issues.md) |
 | 5 | **mcp-builder** | 构建 Python FastMCP server 暴露 63 工具实跑数据 | "FastMCP；统一 `eval_*` 前缀；`readOnlyHint: True`；用 `python -m py_compile` 验证" | 5 工具 MCP server（`eval_summary`、`eval_tool_result` 等） → [`skill-demos/mcp-builder/evaluation_mcp_server.py`](skill-demos/mcp-builder/evaluation_mcp_server.py) |
@@ -1663,7 +1663,7 @@ python images/generate_diagrams.py
 | 仓库 | 相关 Skills |
 |-----|------------|
 | [Azure-MCP-Solution](https://github.com/david-xinyuwei/david-share/tree/b74defc3d0d576fa6a51c5ed3f79ea9338c91191/Agents/Azure-MCP-Solution) | Azure MCP Server 配置和使用模式 |
-| [Foundry-Hosted-Agent-Toolbox-Demo](../Foundry-Hosted-Agent-Toolbox-Demo/) | `microsoft-foundry` hosted agents + toolboxes |
+| [Foundry-Hosted-Agent-Toolbox-Demo](../Foundry-Agent-Lifecycle-Build-Deploy-Operate/Foundry-Hosted-Agent-Toolbox-Demo/) | `microsoft-foundry` hosted agents + toolboxes |
 | [AI-Foundry-Agent-VNET-Deployment](../AI-Foundry-Agent-VNET-Deployment/) | Foundry Agent 私有网络部署 |
 | [Foundry-IQ](../Foundry-IQ/) | Foundry IQ 知识库 |
 | [AOAI-APIM-Gateway-LoadBalancing](https://github.com/david-xinyuwei/david-share/tree/b74defc3d0d576fa6a51c5ed3f79ea9338c91191/Agents/AOAI-APIM-Gateway-LoadBalancing) | `azure-aigateway` APIM AI 网关场景 |

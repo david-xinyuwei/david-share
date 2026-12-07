@@ -1941,3 +1941,10 @@ KV cache 的容量直接决定两件事：
 | #12 `12_scaling_pitfalls_article.md` | `3dfcf06afb8fde2f44477a8bdd008b19c4ede6ee2c0037f95450daef32367b65` | `09c34e91f64557201a2db576e5896f31122399d5a2b6f6b9fe2da2df10c3f722` | 4 |
 
 > 账本中的正文 SHA 对应“移除重复发布脚手架、抽取原图并提升标题层级”后的确定性正文。生成器会从本篇反向提取每个来源区间并逐字节比较；任一缺行、错序或缺图都会失败。
+
+## 并入本目录的早期内容
+
+下面这些目录在 2026-12-07 之前是独立项目，各自保留原来的 README 和文件；其中的日期、版本和结果以原文为准。
+
+- [`Benchmark-Contamination-Detection/`](Benchmark-Contamination-Detection/)：Benchmark 污染检测：如何判断 LLM 是否见过测试数据
+- [`LLM-Judgment/`](LLM-Judgment/)：用 LLM 做评判：用大语言模型评估大语言模型

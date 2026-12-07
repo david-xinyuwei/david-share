@@ -2586,3 +2586,5 @@ The normalized-body hashes identify the deterministic source text after removal 
 Until 7 December 2026 these folders were separate projects. Each keeps its own README and files; dates, versions and results are those of the original work.
 
 - [KV-Cache-5D-Layout/](KV-Cache-5D-Layout/): Why precision, paging and physical memory layout are three different things, and what "5D" actually rearranges
+- [`Long-Context-Efficient-Attention/`](Long-Context-Efficient-Attention/): Long-context efficient attention: CSA + HCA from DeepSeek-V4
+- [`Gated-DeltaNet-Linear-Attention/`](Gated-DeltaNet-Linear-Attention/): Gated DeltaNet: from softmax attention to linear attention with the delta rule

@@ -8,7 +8,7 @@
 |------|-------|
 | **How we tested it** | Designed a multi-agent workflow leveraging our existing 3-agent pattern in `Foundry-Hosted-Agent-Toolbox-Demo` (default agent / math-only / rag-only), modeling the **Connected Agents** pattern the skill describes. |
 | **Prompt key constraint** | "Use Connected Agents pattern (NOT manual orchestration); declarative handoff via tool calls; one specialist agent per skill subset; route based on intent classification." |
-| **Deliverable** | Multi-agent persona registry in [`app/server.py`](https://github.com/david-xinyuwei/david-share/blob/master/Agents/Foundry-Hosted-Agent-Toolbox-Demo/app/server.py) (`AGENTS` dict with default/math-only/rag-only) and the per-agent tool-subset constraint enforced via system prompt prefix. |
+| **Deliverable** | Multi-agent persona registry in [`app/server.py`](https://github.com/david-xinyuwei/david-share/blob/master/Agents/Foundry-Agent-Lifecycle-Build-Deploy-Operate/Foundry-Hosted-Agent-Toolbox-Demo/app/server.py) (`AGENTS` dict with default/math-only/rag-only) and the per-agent tool-subset constraint enforced via system prompt prefix. |
 
 ## Reproducible prompt
 

@@ -1616,3 +1616,7 @@ Until 7 December 2026 these folders were separate projects. Each keeps its own R
 
 - [SGLang-vs-LLM/](SGLang-vs-LLM/): SGLang and vLLM inference engines compared
 - [`Qwen-Reranker/`](Qwen-Reranker/): Qwen3-Reranker-0.6B on Azure NC H100: vLLM assertion and stability fixes
+- [`Disaggregated-LLM-Inference/`](Disaggregated-LLM-Inference/): Prefill/decode disaggregation: the six-layer stack, the major implementations, and a functional validation with SGLang and NVIDIA Dynamo on H100
+- [`Qwen3-Inference-Benchmark/`](Qwen3-Inference-Benchmark/): Qwen3 and Qwen3.5 inference benchmark on Azure H100
+- [`OAI-OSS-on-Azure/`](OAI-OSS-on-Azure/): OpenAI open-weight models on Azure
+- [`Fara-7B-Azure-Demo/`](Fara-7B-Azure-Demo/): Fara-7B on Azure H100 with a Streamlit demo

@@ -1,4 +1,4 @@
-> 本目录是 [`Multimodal-Models/BiomedParse-Fine-Tuning`](https://github.com/david-xinyuwei/david-share/tree/master/Multimodal-Models/BiomedParse-Fine-Tuning) 的随书快照（2026-09），供《边缘侧AI小模型训练、优化与部署》读者离线查阅；图片仍指向原目录，最新内容以原目录为准。
+> 本目录是 [`Multimodal-Models/BiomedParse-Fine-Tuning`](https://github.com/david-xinyuwei/david-share/tree/master/Multimodal-Models/MedImageParse/BiomedParse-Fine-Tuning) 的随书快照（2026-09），供《边缘侧AI小模型训练、优化与部署》读者离线查阅；图片仍指向原目录，最新内容以原目录为准。
 
 # BiomedParse 微调指南
 
@@ -56,7 +56,7 @@
 
 ### 2D CT 器官分割
 
-![2D Comparison](https://github.com/david-xinyuwei/david-share/blob/master/Multimodal-Models/BiomedParse-Fine-Tuning/images/biomedparse_2d_comparison.png)
+![2D Comparison](https://github.com/david-xinyuwei/david-share/blob/master/Multimodal-Models/MedImageParse/BiomedParse-Fine-Tuning/images/biomedparse_2d_comparison.png)
 
 *GT=绿色，微调前=橙色，微调后=青色。"微调前"模型提供了基准分割能力（Dice ~42%），而"微调后"模型显著提升了分割精度（Dice ~91%）。*
 
@@ -72,7 +72,7 @@
 
 ### 3D 肾上腺分割
 
-![3D Comparison](https://github.com/david-xinyuwei/david-share/blob/master/Multimodal-Models/BiomedParse-Fine-Tuning/images/biomedparse_3d_comparison.png)
+![3D Comparison](https://github.com/david-xinyuwei/david-share/blob/master/Multimodal-Models/MedImageParse/BiomedParse-Fine-Tuning/images/biomedparse_3d_comparison.png)
 
 *绿色=正确，红色=假阳性，橙色=漏检区域*
 

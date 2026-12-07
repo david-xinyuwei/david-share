@@ -103,7 +103,7 @@ async def image_gen(prompt: str, agent_id: str):
 
 ## Source code
 
-Full implementation: [`Foundry-Hosted-Agent-Toolbox-Demo/app/`](https://github.com/david-xinyuwei/david-share/tree/master/Agents/Foundry-Hosted-Agent-Toolbox-Demo/app)
+Full implementation: [`Foundry-Hosted-Agent-Toolbox-Demo/app/`](https://github.com/david-xinyuwei/david-share/tree/master/Agents/Foundry-Agent-Lifecycle-Build-Deploy-Operate/Foundry-Hosted-Agent-Toolbox-Demo/app)
 
 **Verdict**: The `copilot-sdk` skill's patterns for session management, custom tools,
 streaming, and Responses protocol directly match our implementation. The skill would

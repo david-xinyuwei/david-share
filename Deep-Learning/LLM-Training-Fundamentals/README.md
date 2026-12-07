@@ -18,6 +18,7 @@ Whether a training run fits in GPU memory and finishes on time depends on a few 
 6. How do pre-training, continued pre-training and instruction pre-training differ? See [Pre-Training-Methods-Explained](Pre-Training-Methods-Explained/).
 7. How is a GPT-2 pre-training run set up with Megatron-DeepSpeed or with Hugging Face Nanotron? See [Pretraining-Frameworks-Megatron-Nanotron](Pretraining-Frameworks-Megatron-Nanotron/).
 8. How is a pre-training dataset filtered out of web archives (WARC files)? See [Make-High-Quality-Dataset-From-WARC](Make-High-Quality-Dataset-From-WARC/).
+9. How does Azure CycleCloud integrate with Slurm for multi-node distributed AI training, and when does it fit? See [Azure-CycleCloud-for-AI-Training](Azure-CycleCloud-for-AI-Training/).
 
 Each chapter was a standalone project until 7 December 2026 and was moved here with its files unchanged. Library versions, models and numbers in a chapter are those of the date it was written; check current documentation before reusing a command.
 

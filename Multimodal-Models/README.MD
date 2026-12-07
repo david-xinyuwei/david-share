@@ -32,14 +32,12 @@ For voice agents built on Voice Live, see [AI Agents: voice agents](../Agents/RE
 |---|---|
 | [Florence-2](Florence-2/) | Florence-2 vision foundation model: evaluation and usage |
 | [Phi3-vision-Fine-tuning](Phi3-vision-Fine-tuning/) | Fine-tuning Phi-3.5-Vision on custom datasets |
-| [Phi3-vision-Inference-on-Edge](Phi3-vision-Inference-on-Edge/) | Phi-3 Vision inference on edge devices |
 | [Blueprint-Region-Detector](Blueprint-Region-Detector/) | Entity detection on architectural floor plans of different styles with SAM 2.1 and an auto-tuned connected-components branch |
 
 ## Medical imaging
 
 | Project | What it covers |
 |---|---|
-| [BiomedParse-Fine-Tuning](BiomedParse-Fine-Tuning/) | Fine-tuning BiomedParse for medical image segmentation |
 | [MedImageParse](MedImageParse/) | Medical image segmentation agent driven by natural-language prompts |
 
 ## Removed or merged
@@ -58,7 +56,7 @@ On 7 December 2026 these folders were removed so that each topic has one maintai
 | Image_super_Resolution | Image super-resolution with Real-ESRGAN at 2x, 4x and 8x | Removed; [last version](https://github.com/david-xinyuwei/david-share/tree/b74defc3d0d576fa6a51c5ed3f79ea9338c91191/Multimodal-Models/Image_super_Resolution) |
 | Muse-WHAM | Microsoft Muse / WHAM world model for games | Removed; [last version](https://github.com/david-xinyuwei/david-share/tree/b74defc3d0d576fa6a51c5ed3f79ea9338c91191/Multimodal-Models/Muse-WHAM) |
 | OmniParser | OmniParser for screen parsing and UI understanding | Removed; [last version](https://github.com/david-xinyuwei/david-share/tree/b74defc3d0d576fa6a51c5ed3f79ea9338c91191/Multimodal-Models/OmniParser) |
-| Phi-3.5-Vision-and-Pixtral-vLLM | Phi-3.5 Vision and Pixtral on vLLM | Removed; [last version](https://github.com/david-xinyuwei/david-share/tree/b74defc3d0d576fa6a51c5ed3f79ea9338c91191/Multimodal-Models/Phi-3.5-Vision-and-Pixtral-vLLM); see [Phi3-vision-Inference-on-Edge](Phi3-vision-Inference-on-Edge/) |
+| Phi-3.5-Vision-and-Pixtral-vLLM | Phi-3.5 Vision and Pixtral on vLLM | Removed; [last version](https://github.com/david-xinyuwei/david-share/tree/b74defc3d0d576fa6a51c5ed3f79ea9338c91191/Multimodal-Models/Phi-3.5-Vision-and-Pixtral-vLLM); see [Phi3-vision-Inference-on-Edge](Phi3-vision-Fine-tuning/Phi3-vision-Inference-on-Edge/) |
 | SDXL-LoRA-Test | SDXL LoRA training and testing | Removed; [last version](https://github.com/david-xinyuwei/david-share/tree/b74defc3d0d576fa6a51c5ed3f79ea9338c91191/Multimodal-Models/SDXL-LoRA-Test) |
 | Training-VIT-Run-Qianwen-VL | Training a ViT and running Qwen-VL | Removed; [last version](https://github.com/david-xinyuwei/david-share/tree/b74defc3d0d576fa6a51c5ed3f79ea9338c91191/Multimodal-Models/Training-VIT-Run-Qianwen-VL) |
 | Flux | FLUX.1 image generation verification with the dev version | Merged into [Content-Safety-with-Flux-Image-Generation](Content-Safety-with-Flux-Image-Generation/) as [Flux/](Content-Safety-with-Flux-Image-Generation/Flux/) |
@@ -72,3 +70,5 @@ On 7 December 2026 these folders were removed so that each topic has one maintai
 | Meeting-Transcription-AMI-English | Six Azure speech paths on four far-field AMI meeting clips: word error rate, streaming latency, the clips and human transcripts (CC BY 4.0) | Merged into [Speech-Models-on-Azure](Speech-Models-on-Azure/) as [Meeting-Transcription-AMI-English/](Speech-Models-on-Azure/Meeting-Transcription-AMI-English/) |
 | Image-Generation-US-Region-Benchmark | The same comparison on US-region deployments: 9 configurations, 17 prompts, 2 rounds, 306 images | Merged into [MAI-Image-2-vs-GPT-Image-Benchmark](MAI-Image-2-vs-GPT-Image-Benchmark/) as [Image-Generation-US-Region-Benchmark/](MAI-Image-2-vs-GPT-Image-Benchmark/Image-Generation-US-Region-Benchmark/) |
 | GPT-Image-2-Token-Bucket-Benchmark | GPT-Image-2 on Azure OpenAI: how the quality and size settings drive token usage, latency and image quality | Merged into [MAI-Image-2-vs-GPT-Image-Benchmark](MAI-Image-2-vs-GPT-Image-Benchmark/) as [GPT-Image-2-Token-Bucket-Benchmark/](MAI-Image-2-vs-GPT-Image-Benchmark/GPT-Image-2-Token-Bucket-Benchmark/) |
+| Phi3-vision-Inference-on-Edge | Phi-3 Vision inference on edge devices | Merged into [Phi3-vision-Fine-tuning](Phi3-vision-Fine-tuning/) as [Phi3-vision-Inference-on-Edge/](Phi3-vision-Fine-tuning/Phi3-vision-Inference-on-Edge/) |
+| BiomedParse-Fine-Tuning | Fine-tuning BiomedParse for medical image segmentation | Merged into [MedImageParse](MedImageParse/) as [BiomedParse-Fine-Tuning/](MedImageParse/BiomedParse-Fine-Tuning/) |

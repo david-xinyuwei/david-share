@@ -620,3 +620,4 @@ image_path_or_url = "/root/5.jpg"
 
 - [SFT-Phi-4-mm/](SFT-Phi-4-mm/)：对 Phi-4 multimodal 的音频编码器和视觉编码器做监督微调
 - [Use-Unsloth-to-fine-tune-VLM/](Use-Unsloth-to-fine-tune-VLM/)：用 Unsloth 微调视觉语言模型
+- [`Phi3-vision-Inference-on-Edge/`](Phi3-vision-Inference-on-Edge/)：Phi3-Vision 边缘端推理

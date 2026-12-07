@@ -1,5 +1,9 @@
-# NVFP4 Analysis and Engineering Practice
+# 已迁移：NVFP4
 
-> **中文版请阅读 [readme-Chinese-Version.md](readme-Chinese-Version.md)。** 本文件只保留跳转，避免中英文两份内容不一致。
+<!-- moved-to: ../Quantization-Methods-Comparison-and-Practice/NVFP4/ -->
 
-> **作者**: 魏新宇 (Xinyu Wei) — Microsoft AI Lead Senior System Engineer
+本项目现在是 [Quantization-Methods-Comparison-and-Practice](../Quantization-Methods-Comparison-and-Practice/) 的一章，文件和它自己的 README 都没有改。
+
+**前往 [NVFP4](../Quantization-Methods-Comparison-and-Practice/NVFP4/)**
+
+保留本页是为了让已有链接继续可用。

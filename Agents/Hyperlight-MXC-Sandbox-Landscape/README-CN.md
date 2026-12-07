@@ -347,6 +347,12 @@ npm init -y && npm install @microsoft/mxc-sdk
 
 | Repo | 关系 |
 |------|------|
-| [AIPC-Hybrid-Agent-Framework-Evaluation](https://github.com/david-xinyuwei/david-share/tree/master/Agents/AIPC-Hybrid-Agent-Framework-Evaluation) | 上层框架对比 — Sandbox tab 调用本 Repo 的 Hyperlight |
+| [AIPC-Hybrid-Agent-Framework-Evaluation](https://github.com/david-xinyuwei/david-share/tree/master/Agents/Hyperlight-MXC-Sandbox-Landscape/AIPC-Hybrid-Agent-Framework-Evaluation) | 上层框架对比 — Sandbox tab 调用本 Repo 的 Hyperlight |
 | [Foundry-Agent-Lifecycle-Build-Deploy-Operate](https://github.com/david-xinyuwei/david-share/tree/master/Agents/Foundry-Agent-Lifecycle-Build-Deploy-Operate) | Build 2026 BRK241 — Foundry Agent lifecycle |
 | [Foundry-Agent-Post-Training-Deep-Dive](https://github.com/david-xinyuwei/david-share/tree/master/Deep-Learning/AI-Foundry-Custom-Code-Training/Foundry-Agent-Post-Training-Deep-Dive) | Build 2026 BRK232 — Foundry post-training |
+
+## 并入本目录的早期内容
+
+下面这些目录在 2026-12-07 之前是独立项目，各自保留原来的 README 和文件；其中的日期、版本和结果以原文为准。
+
+- [`AIPC-Hybrid-Agent-Framework-Evaluation/`](AIPC-Hybrid-Agent-Framework-Evaluation/)：AIPC Edge Agent Execution：通往 Windows-Native Local Runtime 的两条路径

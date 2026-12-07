@@ -620,3 +620,4 @@ Until 7 December 2026 these folders were separate projects. Each keeps its own R
 
 - [SFT-Phi-4-mm/](SFT-Phi-4-mm/): Supervised fine-tuning of the Phi-4 multimodal audio and vision encoders
 - [Use-Unsloth-to-fine-tune-VLM/](Use-Unsloth-to-fine-tune-VLM/): Fine-tuning vision-language models with Unsloth
+- [`Phi3-vision-Inference-on-Edge/`](Phi3-vision-Inference-on-Edge/): Phi-3 Vision inference on edge devices

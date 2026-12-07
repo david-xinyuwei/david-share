@@ -596,3 +596,9 @@ AWQ 推理：
 2026 年 12 月 7 日之前，这些文件夹是各自独立的项目。每个文件夹都保留自己的 README 和文件；其中的日期、版本和结果都来自原始工作。
 
 - [Ultra-Low-Bit-Quantization-Experiments/](Ultra-Low-Bit-Quantization-Experiments/)：1-bit BitNet、2-bit VPTQ 以及量化阈值实验
+
+## 并入本目录的早期内容
+
+下面这些目录在 2026-12-07 之前是独立项目，各自保留原来的 README 和文件；其中的日期、版本和结果以原文为准。
+
+- [`NVFP4/`](NVFP4/)：NVFP4 Analysis and Engineering Practice

@@ -738,7 +738,7 @@ KV @ 32K = 0.19 GiB  (−94% vs Qwen3)
 
 > **Key insight**: "Reducing the number of attention layers" (Hybrid strategy) is more effective than "compressing per-layer storage" (MLA strategy).
 
-> **🔗 Beyond these 4 architectures: A third dimension exists.** DeepSeek-V4 (2026) introduces **CSA + HCA** — sequence-length compression that compresses every m tokens into 1 KV entry plus sparse top-k selection. This is a third orthogonal dimension on top of the two covered here. See [Long-Context-Efficient-Attention](https://github.com/david-xinyuwei/david-share/tree/master/DL-Algorithm-Insights/Long-Context-Efficient-Attention) for the full deep-dive.
+> **🔗 Beyond these 4 architectures: A third dimension exists.** DeepSeek-V4 (2026) introduces **CSA + HCA** — sequence-length compression that compresses every m tokens into 1 KV entry plus sparse top-k selection. This is a third orthogonal dimension on top of the two covered here. See [Long-Context-Efficient-Attention](https://github.com/david-xinyuwei/david-share/tree/master/DL-Algorithm-Insights/Attention-Memory-And-Parallelism/Long-Context-Efficient-Attention) for the full deep-dive.
 
 ---
 
@@ -1163,3 +1163,4 @@ Until 7 December 2026 these folders were separate projects. Each keeps its own R
 
 - [KV-Cache-Quantization/](KV-Cache-Quantization/): KV cache quantization with FP8 and INT8
 - [Network-Attached-KV-Cache/](Network-Attached-KV-Cache/): Scaling inference on consumer GPUs with a network-attached KV cache
+- [`TurboQuant-Sub4bit-KV-Cache-Quantization/`](TurboQuant-Sub4bit-KV-Cache-Quantization/): TurboQuant: KV cache at 3.5 bits per channel with near-zero accuracy loss

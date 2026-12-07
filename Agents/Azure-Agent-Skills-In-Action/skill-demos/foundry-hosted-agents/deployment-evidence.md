@@ -86,7 +86,7 @@ Auth: Bearer token (Entra ID / ai.azure.com scope)
 
 ## Source code
 
-Full implementation: [`Foundry-Hosted-Agent-Toolbox-Demo/`](https://github.com/david-xinyuwei/david-share/tree/master/Agents/Foundry-Hosted-Agent-Toolbox-Demo)
+Full implementation: [`Foundry-Hosted-Agent-Toolbox-Demo/`](https://github.com/david-xinyuwei/david-share/tree/master/Agents/Foundry-Agent-Lifecycle-Build-Deploy-Operate/Foundry-Hosted-Agent-Toolbox-Demo)
 
 **Verdict**: The `foundry-hosted-agents` skill's guidance on containerized agents, Responses protocol,
 Toolbox MCP, and `azd` deployment directly maps to the implementation in our demo repo.

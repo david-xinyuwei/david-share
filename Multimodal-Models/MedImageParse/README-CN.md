@@ -369,4 +369,10 @@ MIT 许可证 - 详见 [LICENSE](./LICENSE)
 
 ## 🔗 相关项目
 
-- **[BiomedParse 微调指南](../BiomedParse-Fine-Tuning/)** - 如果预训练模型的精度达不到要求，可以按这份指南，用你自己的医学影像数据微调 BiomedParse。指南包含 2D/3D 训练脚本，以及 Dice 最高提升 +81% 的实验结果。
+- **[BiomedParse 微调指南](BiomedParse-Fine-Tuning/)** - 如果预训练模型的精度达不到要求，可以按这份指南，用你自己的医学影像数据微调 BiomedParse。指南包含 2D/3D 训练脚本，以及 Dice 最高提升 +81% 的实验结果。
+
+## 并入本目录的早期内容
+
+下面这些目录在 2026-12-07 之前是独立项目，各自保留原来的 README 和文件；其中的日期、版本和结果以原文为准。
+
+- [`BiomedParse-Fine-Tuning/`](BiomedParse-Fine-Tuning/)：BiomedParse 微调指南

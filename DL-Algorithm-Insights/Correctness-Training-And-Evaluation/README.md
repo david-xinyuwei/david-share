@@ -1580,3 +1580,10 @@ Conclusions may be conservative; the measurement basis must be precise.
 | #12 `12_scaling_pitfalls_article.md` | `3dfcf06afb8fde2f44477a8bdd008b19c4ede6ee2c0037f95450daef32367b65` | `09c34e91f64557201a2db576e5896f31122399d5a2b6f6b9fe2da2df10c3f722` | 4 |
 
 The normalized hashes identify the byte-preserved Chinese source bodies recorded by `FULL_MERGE_LEDGER.md` (not published in this repository); they are provenance identifiers, not hashes of this independently authored English prose. The ledger records the excluded publication scaffolding and the SHA-256 of every extracted image.
+
+## Earlier material merged into this folder
+
+Until 7 December 2026 these folders were separate projects. Each keeps its own README and files; dates, versions and results are those of the original work.
+
+- [`Benchmark-Contamination-Detection/`](Benchmark-Contamination-Detection/): How to tell whether an LLM has already seen the test set
+- [`LLM-Judgment/`](LLM-Judgment/): Using LLMs as judges to evaluate other LLMs
