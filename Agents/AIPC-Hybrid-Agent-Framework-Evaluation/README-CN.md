@@ -613,4 +613,3 @@ powershell -File mxc\scripts\Invoke-MXCDemo.ps1
 ## Related Repos
 
 - [Hyperlight & MXC Sandbox Landscape](../Hyperlight-MXC-Sandbox-Landscape/)
-- [Microsoft Agent Framework Demos](../Microsoft-Agent-Framework/)

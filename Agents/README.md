@@ -26,7 +26,6 @@ Projects on building, hosting and operating AI agents, and on the models, APIs a
 | [AI-Foundry-Agent-VNET-Deployment](AI-Foundry-Agent-VNET-Deployment/) | Foundry Agent Service with a bring-your-own VNET: deployment scripts, verification tools and the scope of network isolation |
 | [Foundry-Agent-Service-Image-Size-Limit](Foundry-Agent-Service-Image-Size-Limit/) | Inline base64 image limit on the Foundry Agent Service project endpoint, compared with the Azure OpenAI endpoint |
 | [Azure-Agent-Skills-In-Action](Azure-Agent-Skills-In-Action/) | Evidence-first review of the Agent Skills ecosystem, using Azure as the live test bed |
-| [Deep-Research-Usage](Deep-Research-Usage/) | Azure Deep Research setup with service principal authentication and multi-turn conversations |
 | [Hyperlight-MXC-Sandbox-Landscape](Hyperlight-MXC-Sandbox-Landscape/) | Hyperlight and MXC, the Windows agent trust platform from Build 2026, with Windows smoke-test results |
 | [AIPC-Hybrid-Agent-Framework-Evaluation](AIPC-Hybrid-Agent-Framework-Evaluation/) | Two paths to Windows-native local agent execution on an AI PC: an Agent Framework loop versus MXC with a runtime backend |
 
@@ -37,14 +36,12 @@ Projects on building, hosting and operating AI agents, and on the models, APIs a
 | [Thermal-3D-Modeling-Studio](Thermal-3D-Modeling-Studio/) | Azure OpenAI GPT-6 Astra writes a three.js concept model or a CadQuery script, and OpenCascade turns the script into a STEP solid; includes scripted Azure deployment and tests |
 | [Meeting-Agent](Meeting-Agent/) | Provider-neutral meeting pipeline with Azure OpenAI structured analysis, traceable artifacts and human-controlled New Outlook drafts |
 | [M365-Morning-Sweep](M365-Morning-Sweep/) | Executive-assistant agent: Microsoft Graph and Azure OpenAI briefings of M365 email, calendar and chat with a live dashboard |
-| [Microsoft-Agent-Framework](Microsoft-Agent-Framework/) | Microsoft Agent Framework workflows: a human-in-the-loop pipeline and MagenticBuilder orchestration |
 | [NemoClaw-on-Azure](NemoClaw-on-Azure/) | NemoClaw on an Azure Linux VM: deployment guide, Azure OpenAI integration and security features |
 
 ## Voice agents
 
 | Project | What it covers |
 |---|---|
-| [Voice-Live-Agent](Voice-Live-Agent/) | Chinese-language desktop voice agent on the Voice Live API; its tools run on the user's PC, and three connection modes can be compared side by side |
 | [Voice-Live-API-AIPC](Voice-Live-API-AIPC/) | Windows AI PC voice agent: the Voice Live API plus 24 local tools for conversation, camera perception, desktop control, information lookup and allowlisted email |
 | [StackChan-Azure-Voice-Assistant](StackChan-Azure-Voice-Assistant/) | Azure backend that turns the StackChan ESP32-S3 desktop robot, on stock firmware, into a voice assistant (demo only) |
 
@@ -86,7 +83,7 @@ On 7 December 2026 these folders were removed so that each topic has one maintai
 | Content-Safety-with-Flux-Image-Generation | Moved notice for Content-Safety-with-Flux-Image-Generation | Moved notice removed; the content is in [Content-Safety-with-Flux-Image-Generation](../Multimodal-Models/Content-Safety-with-Flux-Image-Generation/) |
 | Dify-With-AI-Search | Dify with Azure AI Search | Removed; [last version](https://github.com/david-xinyuwei/david-share/tree/b74defc3d0d576fa6a51c5ed3f79ea9338c91191/Agents/Dify-With-AI-Search); see [Foundry-IQ](Foundry-IQ/) |
 | Foundry-Local | Foundry Local installation and verification on Windows with Open WebUI | Removed; [last version](https://github.com/david-xinyuwei/david-share/tree/b74defc3d0d576fa6a51c5ed3f79ea9338c91191/Agents/Foundry-Local); see [AIPC-Hybrid-Agent-Framework-Evaluation](AIPC-Hybrid-Agent-Framework-Evaluation/) |
-| Magentic-One | Multi-agent tests with Magentic-One | Removed; [last version](https://github.com/david-xinyuwei/david-share/tree/b74defc3d0d576fa6a51c5ed3f79ea9338c91191/Agents/Magentic-One); see [Microsoft-Agent-Framework](Microsoft-Agent-Framework/) |
+| Magentic-One | Multi-agent tests with Magentic-One | Removed; [last version](https://github.com/david-xinyuwei/david-share/tree/b74defc3d0d576fa6a51c5ed3f79ea9338c91191/Agents/Magentic-One) |
 | OLM-benchmark-evaluation | Online LLM benchmark evaluation inspired by optimum-benchmark | Removed; [last version](https://github.com/david-xinyuwei/david-share/tree/b74defc3d0d576fa6a51c5ed3f79ea9338c91191/Agents/OLM-benchmark-evaluation) |
 | Perplexity-test | Perplexity measurement for evaluating LLMs | Removed; [last version](https://github.com/david-xinyuwei/david-share/tree/b74defc3d0d576fa6a51c5ed3f79ea9338c91191/Agents/Perplexity-test) |
 | Phi-RAG | RAG with Phi-2/Phi-3, LlamaIndex and ChromaDB | Removed; [last version](https://github.com/david-xinyuwei/david-share/tree/b74defc3d0d576fa6a51c5ed3f79ea9338c91191/Agents/Phi-RAG); see [Foundry-IQ](Foundry-IQ/) |
@@ -107,3 +104,6 @@ On 7 December 2026 these folders were removed so that each topic has one maintai
 | Fireworks-GLM51-Prompt-Cache-on-Azure | Which prompt and request settings raise the Fireworks GLM-5.1 prompt-cache hit rate, by how much, and the evidence behind it | Merged into [Fireworks-on-Azure-Foundry](Fireworks-on-Azure-Foundry/) as [Fireworks-GLM51-Prompt-Cache-on-Azure/](Fireworks-on-Azure-Foundry/Fireworks-GLM51-Prompt-Cache-on-Azure/) |
 | Foundry-Agent-ModelOps-Governance | One operational plane for the models behind agents: improve, deploy, call, monitor and attribute cost | Merged into [Foundry-Agent-Lifecycle-Build-Deploy-Operate](Foundry-Agent-Lifecycle-Build-Deploy-Operate/) as [Foundry-Agent-ModelOps-Governance/](Foundry-Agent-Lifecycle-Build-Deploy-Operate/Foundry-Agent-ModelOps-Governance/) |
 | Pi-Agent-OpenClaw-Architecture | Architecture of Pi, a minimalist coding agent, and OpenClaw, the personal assistant built on it | Merged into [NemoClaw-on-Azure](NemoClaw-on-Azure/) as [Pi-Agent-OpenClaw-Architecture/](NemoClaw-on-Azure/Pi-Agent-OpenClaw-Architecture/) |
+| Voice-Live-Agent | Chinese-language desktop voice agent on the Voice Live API; its tools run on the user's PC, and three connection modes can be compared side by side | Removed: an earlier version of [Voice-Live-API-AIPC](Voice-Live-API-AIPC/), which holds 37 of its 40 files under the same paths; [last version](https://github.com/david-xinyuwei/david-share/tree/2daee2fbd4901d4f45f436f42bb2d133be5caa60/Agents/Voice-Live-Agent) |
+| Microsoft-Agent-Framework | Microsoft Agent Framework workflows: a human-in-the-loop pipeline and MagenticBuilder orchestration | Removed: its samples import eight names that agent-framework-core 1.26.0 no longer has, and its requirements.txt lists standard-library modules; [last version](https://github.com/david-xinyuwei/david-share/tree/2daee2fbd4901d4f45f436f42bb2d133be5caa60/Agents/Microsoft-Agent-Framework) |
+| Deep-Research-Usage | Azure Deep Research setup with service principal authentication and multi-turn conversations | Removed: its script needs the classic agents API that azure-ai-projects 2.x removed and DeepResearchTool, which azure-ai-agents 1.1.0 lacks; [last version](https://github.com/david-xinyuwei/david-share/tree/2daee2fbd4901d4f45f436f42bb2d133be5caa60/Agents/Deep-Research-Usage) |

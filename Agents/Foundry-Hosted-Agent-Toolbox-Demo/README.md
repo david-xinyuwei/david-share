@@ -991,7 +991,6 @@ These repos in [`david-share`](https://github.com/davidsky-msft/david-share) cov
 
 | Repo | What it covers |
 | --- | --- |
-| [`Microsoft-Agent-Framework`](../Microsoft-Agent-Framework/) | Agent Framework workflow patterns: human-in-the-loop pipelines and `MagenticBuilder` orchestration. |
 | [`Azure-MCP-Solution`](https://github.com/david-xinyuwei/david-share/tree/b74defc3d0d576fa6a51c5ed3f79ea9338c91191/Agents/Azure-MCP-Solution) | Building and operating MCP servers on Azure that a Toolbox can consume. |
 | [`A2A-Demo`](https://github.com/david-xinyuwei/david-share/tree/b74defc3d0d576fa6a51c5ed3f79ea9338c91191/Agents/A2A-Demo) | Agent-to-agent delegation patterns; pairs with Toolbox's `A2A` tool type. |
 | [`Magentic-One`](https://github.com/david-xinyuwei/david-share/tree/b74defc3d0d576fa6a51c5ed3f79ea9338c91191/Agents/Magentic-One) | Multi-agent orchestration above the single-agent shape demonstrated here. |

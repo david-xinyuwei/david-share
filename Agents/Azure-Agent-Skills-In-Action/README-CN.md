@@ -1666,7 +1666,6 @@ python images/generate_diagrams.py
 | [Foundry-Hosted-Agent-Toolbox-Demo](../Foundry-Hosted-Agent-Toolbox-Demo/) | `microsoft-foundry` hosted agents + toolboxes |
 | [AI-Foundry-Agent-VNET-Deployment](../AI-Foundry-Agent-VNET-Deployment/) | Foundry Agent 私有网络部署 |
 | [Foundry-IQ](../Foundry-IQ/) | Foundry IQ 知识库 |
-| [Microsoft-Agent-Framework](../Microsoft-Agent-Framework/) | Microsoft Agent Framework 模式 |
 | [AOAI-APIM-Gateway-LoadBalancing](https://github.com/david-xinyuwei/david-share/tree/b74defc3d0d576fa6a51c5ed3f79ea9338c91191/Agents/AOAI-APIM-Gateway-LoadBalancing) | `azure-aigateway` APIM AI 网关场景 |
 
 *Running on Azure*
