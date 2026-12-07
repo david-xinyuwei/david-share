@@ -11,7 +11,7 @@
 
 **TurboQuant compresses the KV Cache to 3.5 bits per channel with zero accuracy loss — a 4.5× reduction from FP16 — while providing information-theoretic optimality guarantees.** This article explains how it works, why it works, and how it is being deployed in production inference engines.
 
-> This article builds upon [KV Cache Deep Dive](https://github.com/david-xinyuwei/david-share/tree/master/Deep-Learning/KV-Cache-Deep-Dive) (L0-L5) and [KV Cache Quantization](https://github.com/david-xinyuwei/david-share/tree/master/Deep-Learning/KV-Cache-Quantization) (FP8/INT8 methods). If you haven't read those, start there — this article picks up where L4 left off.
+> This article builds upon [KV Cache Deep Dive](https://github.com/david-xinyuwei/david-share/tree/master/Deep-Learning/KV-Cache-Deep-Dive) (L0-L5) and [KV Cache Quantization](https://github.com/david-xinyuwei/david-share/tree/master/Deep-Learning/KV-Cache-Deep-Dive/KV-Cache-Quantization) (FP8/INT8 methods). If you haven't read those, start there — this article picks up where L4 left off.
 
 ---
 
@@ -91,7 +91,7 @@ For Llama-3.1-8B in FP16 at 128K context, batch=1:
 
 With batch=8, this becomes **68.7 GB** — far exceeding the model weights (~16 GB in FP16). The KV Cache, not the model, is the bottleneck.
 
-In [KV Cache Quantization](https://github.com/david-xinyuwei/david-share/tree/master/Deep-Learning/KV-Cache-Quantization), we explored FP8 and INT8 KV Cache quantization, which halves the memory. But halving is often not enough — we need **4-6×** compression while preserving accuracy.
+In [KV Cache Quantization](https://github.com/david-xinyuwei/david-share/tree/master/Deep-Learning/KV-Cache-Deep-Dive/KV-Cache-Quantization), we explored FP8 and INT8 KV Cache quantization, which halves the memory. But halving is often not enough — we need **4-6×** compression while preserving accuracy.
 
 This is exactly what TurboQuant achieves.
 
@@ -502,10 +502,10 @@ graph LR
 | Repo | What It Covers | Link |
 |------|---------------|------|
 | **KV Cache Deep Dive** | L0-L5: What KV Cache is, how to calculate its size, GQA/MLA/Hybrid architectures, production sizing | [Link](https://github.com/david-xinyuwei/david-share/tree/master/Deep-Learning/KV-Cache-Deep-Dive) |
-| **KV Cache Quantization** | FP8 and INT8 KV Cache quantization with HuggingFace Transformers | [Link](https://github.com/david-xinyuwei/david-share/tree/master/Deep-Learning/KV-Cache-Quantization) |
+| **KV Cache Quantization** | FP8 and INT8 KV Cache quantization with HuggingFace Transformers | [Link](https://github.com/david-xinyuwei/david-share/tree/master/Deep-Learning/KV-Cache-Deep-Dive/KV-Cache-Quantization) |
 | **TurboQuant (this article)** | Sub-4-bit vector quantization with theoretical guarantees | You are here |
 | **Long-Context Efficient Attention** | GatedDeltaNet, hybrid attention, linear attention alternatives | [Link](https://github.com/david-xinyuwei/david-share/tree/master/DL-Algorithm-Insights/Long-Context-Efficient-Attention) |
-| **Network-Attached KV Cache** | Disaggregated KV Cache across nodes | [Link](https://github.com/david-xinyuwei/david-share/tree/master/Deep-Learning/Network-Attached-KV-Cache) |
+| **Network-Attached KV Cache** | Disaggregated KV Cache across nodes | [Link](https://github.com/david-xinyuwei/david-share/tree/master/Deep-Learning/KV-Cache-Deep-Dive/Network-Attached-KV-Cache) |
 
 ---
 

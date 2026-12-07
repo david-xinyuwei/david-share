@@ -611,3 +611,10 @@ Do more complex test:
 **Reference Link:**
 
 *https://wandb.ai/byyoung3/mlnews3/reports/How-to-fine-tune-Phi-3-vision-on-a-custom-dataset--Vmlldzo4MTEzMTg3*
+
+## Earlier material merged into this folder
+
+Until 7 December 2026 these folders were separate projects. Each keeps its own README and files; dates, versions and results are those of the original work.
+
+- [SFT-Phi-4-mm/](SFT-Phi-4-mm/): Supervised fine-tuning of the Phi-4 multimodal audio and vision encoders
+- [Use-Unsloth-to-fine-tune-VLM/](Use-Unsloth-to-fine-tune-VLM/): Fine-tuning vision-language models with Unsloth

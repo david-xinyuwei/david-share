@@ -605,3 +605,9 @@ nvidia-smi dmon -s u -d 1
 
 # Should show >90% utilization during training
 ```
+
+## Earlier material merged into this folder
+
+Until 7 December 2026 these folders were separate projects. Each keeps its own README and files; dates, versions and results are those of the original work.
+
+- [VAD-Training/](VAD-Training/): VAD: vectorized scene representation for autonomous-driving perception

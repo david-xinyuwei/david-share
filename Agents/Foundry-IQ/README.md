@@ -518,3 +518,9 @@ MIT
 ---
 
 *Author: Xinyu Wei (Microsoft AI Lead Senior System Engineer) | Verified: 2025-12-09*
+
+## Earlier material merged into this folder
+
+Until 7 December 2026 these folders were separate projects. Each keeps its own README and files; dates, versions and results are those of the original work.
+
+- [5-ways-chunking/](5-ways-chunking/): Five chunking methods for RAG: principles and code

@@ -995,7 +995,7 @@ These repos in [`david-share`](https://github.com/davidsky-msft/david-share) cov
 | [`Azure-MCP-Solution`](https://github.com/david-xinyuwei/david-share/tree/b74defc3d0d576fa6a51c5ed3f79ea9338c91191/Agents/Azure-MCP-Solution) | Building and operating MCP servers on Azure that a Toolbox can consume. |
 | [`A2A-Demo`](https://github.com/david-xinyuwei/david-share/tree/b74defc3d0d576fa6a51c5ed3f79ea9338c91191/Agents/A2A-Demo) | Agent-to-agent delegation patterns; pairs with Toolbox's `A2A` tool type. |
 | [`Magentic-One`](https://github.com/david-xinyuwei/david-share/tree/b74defc3d0d576fa6a51c5ed3f79ea9338c91191/Agents/Magentic-One) | Multi-agent orchestration above the single-agent shape demonstrated here. |
-| [`AI-Agent-Private-Endpoint`](../AI-Agent-Private-Endpoint/) | Private link / VNet patterns when your hosted agent must reach private resources. |
+| [`AI-Agent-Private-Endpoint`](../AI-Foundry-Agent-VNET-Deployment/AI-Agent-Private-Endpoint/) | Private link / VNet patterns when your hosted agent must reach private resources. |
 | [`AI-Foundry-Agent-VNET-Deployment`](../AI-Foundry-Agent-VNET-Deployment/) | Network-isolated Foundry agent deployment recipes. |
 | [`Foundry-IQ`](../Foundry-IQ/) | Foundry knowledge-grounding patterns to combine with Toolbox `azure_ai_search` and `file_search`. |
 | [`Foundry-Long-Running-Agent-Resilience`](../Foundry-Long-Running-Agent-Resilience/) | Documentation-only Private Preview notes on long-running Responses/Invocations proof patterns. |

@@ -410,3 +410,9 @@ Official Terraform templates are available:
 - [Agent Service limits, quotas, and regional support](https://learn.microsoft.com/en-us/azure/foundry/agents/concepts/limits-quotas-regions)
 - [Foundry RBAC documentation](https://learn.microsoft.com/en-us/azure/foundry/concepts/rbac-foundry)
 - [Private endpoint documentation](https://learn.microsoft.com/en-us/azure/private-link/)
+
+## Earlier material merged into this folder
+
+Until 7 December 2026 these folders were separate projects. Each keeps its own README and files; dates, versions and results are those of the original work.
+
+- [AI-Agent-Private-Endpoint/](AI-Agent-Private-Endpoint/): Step-by-step network hardening of a Foundry project with private endpoints

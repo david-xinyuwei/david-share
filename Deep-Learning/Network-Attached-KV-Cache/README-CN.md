@@ -1,5 +1,9 @@
-# Scaling LLM Inference on Consumer GPUs with Network-Attached KV Cache
+# 已迁移：Network-Attached-KV-Cache
 
-> **中文版暂缺。** 本项目目前只有英文版，请阅读[英文版 README](readme.md)。
+<!-- moved-to: ../KV-Cache-Deep-Dive/Network-Attached-KV-Cache/ -->
 
-> **作者**: 魏新宇 (Xinyu Wei) — Microsoft AI Lead Senior System Engineer
+本项目现在是 [KV-Cache-Deep-Dive](../KV-Cache-Deep-Dive/) 的一章，文件和它自己的 README 都没有改。
+
+**前往 [Network-Attached-KV-Cache](../KV-Cache-Deep-Dive/Network-Attached-KV-Cache/)**
+
+保留本页是为了让已有链接继续可用。

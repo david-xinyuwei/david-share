@@ -1,4 +1,4 @@
-> 本目录是 [`Deep-Learning/4-Steps-of-AOAI-E2E-Fine-Tuning-best-practice`](https://github.com/david-xinyuwei/david-share/tree/master/Deep-Learning/4-Steps-of-AOAI-E2E-Fine-Tuning-best-practice) 的随书快照（2026-09），供《边缘侧AI小模型训练、优化与部署》读者离线查阅；图片仍指向原目录，最新内容以原目录为准。
+> 本目录是 [`Deep-Learning/4-Steps-of-AOAI-E2E-Fine-Tuning-best-practice`](https://github.com/david-xinyuwei/david-share/tree/master/Deep-Learning/LLM-Fine-Tuning-and-Alignment/4-Steps-of-AOAI-E2E-Fine-Tuning-best-practice) 的随书快照（2026-09），供《边缘侧AI小模型训练、优化与部署》读者离线查阅；图片仍指向原目录，最新内容以原目录为准。
 
 # 4 Steps of AOAI E2E Fine-Tuning best practice
 
@@ -436,7 +436,7 @@ Based on the above analysis, the consistency between the second model and the tr
 
 4o SFT，229,000 tokens，batchzize=12，41 minutes：
 
-![images](https://github.com/xinyuwei-david/david-share/blob/master/Deep-Learning/4-Steps-of-AOAI-E2E-Fine-Tuning-best-practice/images/1.png)
+![images](https://github.com/xinyuwei-david/david-share/blob/master/Deep-Learning/LLM-Fine-Tuning-and-Alignment/4-Steps-of-AOAI-E2E-Fine-Tuning-best-practice/images/1.png)
 
 #### Summary
 

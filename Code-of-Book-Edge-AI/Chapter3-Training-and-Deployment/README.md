@@ -36,9 +36,9 @@ Snapshots of the david-share projects that the chapter cites or that the listing
 
 | Folder | Section | Content | Original location |
 |---|---|---|---|
-| [`projects/SmolLM-Full-Fine-Tuning/`](projects/SmolLM-Full-Fine-Tuning/) | §3.1.2 | 书中引用：本小节完整代码 | [`Deep-Learning/SmolLM-Full-Fine-Tuning`](https://github.com/david-xinyuwei/david-share/tree/master/Deep-Learning/SmolLM-Full-Fine-Tuning) |
+| [`projects/SmolLM-Full-Fine-Tuning/`](projects/SmolLM-Full-Fine-Tuning/) | §3.1.2 | 书中引用：本小节完整代码 | [`Deep-Learning/SmolLM-Full-Fine-Tuning`](https://github.com/david-xinyuwei/david-share/tree/master/Deep-Learning/LLM-Fine-Tuning-and-Alignment/SmolLM-Full-Fine-Tuning) |
 | [`projects/LLM-RL-Training-and-Reasoning/`](projects/LLM-RL-Training-and-Reasoning/) | §3.2.2 | SFT + GRPO 训练 Phi-4 推理能力的完整代码与训练日志（书中 SLM-DeepSeek-R1 链接的现行目录） | [`Deep-Learning/LLM-RL-Training-and-Reasoning`](https://github.com/david-xinyuwei/david-share/tree/master/Deep-Learning/LLM-RL-Training-and-Reasoning) |
-| [`projects/Multi-LoRA-adapter/`](projects/Multi-LoRA-adapter/) | §3.4 | vLLM 多 LoRA 适配器完整示例 | [`Deep-Learning/Multi-LoRA-adapter`](https://github.com/david-xinyuwei/david-share/tree/master/Deep-Learning/Multi-LoRA-adapter) |
+| [`projects/Multi-LoRA-adapter/`](projects/Multi-LoRA-adapter/) | §3.4 | vLLM 多 LoRA 适配器完整示例 | [`Deep-Learning/Multi-LoRA-adapter`](https://github.com/david-xinyuwei/david-share/tree/master/Deep-Learning/LLM-Fine-Tuning-and-Alignment/Multi-LoRA-adapter) |
 | [`projects/AIPC-Agent-Training/`](projects/AIPC-Agent-Training/) | §3.6 | 训练飞轮 SFT → GRPO → DPO 全部脚本与数据样例（书中引用） | [`Deep-Learning/AIPC-Agent-Training`](https://github.com/david-xinyuwei/david-share/tree/master/Deep-Learning/AIPC-Agent-Training) |
 
 ## Environment

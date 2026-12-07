@@ -11,7 +11,7 @@
 
 **TurboQuant 将 KV Cache 压缩到每通道 3.5 bits，精度零损失 —— 相比 FP16 压缩 4.5 倍 —— 同时提供信息论最优性保证。** 本文讲清楚它的原理、为什么有效、以及在生产推理引擎中的落地情况。
 
-> 本文建立在 [KV Cache Deep Dive](https://github.com/david-xinyuwei/david-share/tree/master/Deep-Learning/KV-Cache-Deep-Dive)（L0-L5）和 [KV Cache Quantization](https://github.com/david-xinyuwei/david-share/tree/master/Deep-Learning/KV-Cache-Quantization)（FP8/INT8 方法）的基础上。如果没读过，建议先从那两篇开始——本文从 L4 的终点继续往下。
+> 本文建立在 [KV Cache Deep Dive](https://github.com/david-xinyuwei/david-share/tree/master/Deep-Learning/KV-Cache-Deep-Dive)（L0-L5）和 [KV Cache Quantization](https://github.com/david-xinyuwei/david-share/tree/master/Deep-Learning/KV-Cache-Deep-Dive/KV-Cache-Quantization)（FP8/INT8 方法）的基础上。如果没读过，建议先从那两篇开始——本文从 L4 的终点继续往下。
 
 ---
 
@@ -91,7 +91,7 @@ KV Cache Size = 2 × n_layers × n_kv_heads × d_head × seq_len × batch_size �
 
 batch=8 时变成 **68.7 GB** —— 模型权重才 16 GB，KV Cache 比模型大了 4 倍多。显存瓶颈不是模型，是 KV Cache。
 
-在 [KV Cache Quantization](https://github.com/david-xinyuwei/david-share/tree/master/Deep-Learning/KV-Cache-Quantization) 中，我们探索了 FP8 和 INT8 KV Cache 量化，可以省一半显存。但一半往往不够——我们需要 **4-6 倍**压缩，同时不损失精度。
+在 [KV Cache Quantization](https://github.com/david-xinyuwei/david-share/tree/master/Deep-Learning/KV-Cache-Deep-Dive/KV-Cache-Quantization) 中，我们探索了 FP8 和 INT8 KV Cache 量化，可以省一半显存。但一半往往不够——我们需要 **4-6 倍**压缩，同时不损失精度。
 
 TurboQuant 正好做到了这一点。
 
@@ -502,10 +502,10 @@ graph LR
 | Repo | 覆盖内容 | 链接 |
 |------|---------|------|
 | **KV Cache Deep Dive** | L0-L5：KV Cache 是什么、大小怎么算、GQA/MLA/Hybrid 架构、生产选型 | [Link](https://github.com/david-xinyuwei/david-share/tree/master/Deep-Learning/KV-Cache-Deep-Dive) |
-| **KV Cache Quantization** | FP8 和 INT8 KV Cache 量化（HuggingFace Transformers） | [Link](https://github.com/david-xinyuwei/david-share/tree/master/Deep-Learning/KV-Cache-Quantization) |
+| **KV Cache Quantization** | FP8 和 INT8 KV Cache 量化（HuggingFace Transformers） | [Link](https://github.com/david-xinyuwei/david-share/tree/master/Deep-Learning/KV-Cache-Deep-Dive/KV-Cache-Quantization) |
 | **TurboQuant（本文）** | Sub-4-bit 向量量化，有理论保证 | 你在这里 |
 | **Long-Context Efficient Attention** | GatedDeltaNet、hybrid attention、线性注意力替代方案 | [Link](https://github.com/david-xinyuwei/david-share/tree/master/DL-Algorithm-Insights/Long-Context-Efficient-Attention) |
-| **Network-Attached KV Cache** | 跨节点的 KV Cache 拆分 | [Link](https://github.com/david-xinyuwei/david-share/tree/master/Deep-Learning/Network-Attached-KV-Cache) |
+| **Network-Attached KV Cache** | 跨节点的 KV Cache 拆分 | [Link](https://github.com/david-xinyuwei/david-share/tree/master/Deep-Learning/KV-Cache-Deep-Dive/Network-Attached-KV-Cache) |
 
 ---
 

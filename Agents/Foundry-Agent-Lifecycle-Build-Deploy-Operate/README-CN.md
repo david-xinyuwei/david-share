@@ -417,3 +417,9 @@ azd deploy
 | [Foundry-Long-Running-Agent-Resilience](https://github.com/david-xinyuwei/david-share/tree/master/Agents/Foundry-Long-Running-Agent-Resilience) | Long-running proof pattern 的 documentation-only Private Preview 笔记；不包含 Preview 实现 |
 | [Azure-Agent-Skills-In-Action](https://github.com/david-xinyuwei/david-share/tree/master/Agents/Azure-Agent-Skills-In-Action) | 61 个 Azure Agent Skills 端到端验证 |
 | [Microsoft-Agent-Framework](https://github.com/david-xinyuwei/david-share/tree/master/Agents/Microsoft-Agent-Framework) | Microsoft Agent Framework 分析与示例 |
+
+## 并入本目录的早期内容
+
+下面这些目录在 2026-12-07 之前是独立项目，各自保留原来的 README 和文件；其中的日期、版本和结果以原文为准。
+
+- [Foundry-Agent-ModelOps-Governance/](Foundry-Agent-ModelOps-Governance/)：Foundry Agent ModelOps：Operational Plane Map

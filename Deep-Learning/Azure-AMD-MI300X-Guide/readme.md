@@ -1521,3 +1521,9 @@ The `rocm/vllm:rocm6.3.1_instinct_vllm0.8.3_20250410` image supports Qwen3 with 
 - [V710 VLLM Inference](https://github.com/dasilvajm/V710-VLLM-inference)
 - [AMD LoRA Fine-Tuning Qwen2-VL](https://github.com/ROCm/gpuaidev/blob/main/docs/notebooks/fine_tune/fine_tuning_lora_qwen2vl.ipynb)
 - [AMD Megatron-LM ROCm Fork](https://github.com/ROCm/Megatron-LM/blob/rocm_dev/)
+
+## Earlier material merged into this folder
+
+Until 7 December 2026 these folders were separate projects. Each keeps its own README and files; dates, versions and results are those of the original work.
+
+- [MI300X-vs-H200-Inference-Benchmark/](MI300X-vs-H200-Inference-Benchmark/): MI300X vs H200 for dense and MoE model inference

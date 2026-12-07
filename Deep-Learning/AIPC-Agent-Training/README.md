@@ -585,3 +585,9 @@ This finding is critical for anyone applying GRPO to small (<8B) models.
 ---
 
 *Author: Xinyu Wei (Microsoft AI Lead Senior System Engineer) | Verified: 2026-01-02*
+
+## Earlier material merged into this folder
+
+Until 7 December 2026 these folders were separate projects. Each keeps its own README and files; dates, versions and results are those of the original work.
+
+- [Agent-Lighting/](Agent-Lighting/): Agent Lightning: end-to-end training of reasoning agents

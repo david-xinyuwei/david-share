@@ -37,7 +37,7 @@
 
 | 目录 | 对应章节 | 内容 | 原始位置 |
 |---|---|---|---|
-| [`projects/4-Steps-of-AOAI-E2E-Fine-Tuning-best-practice/`](projects/4-Steps-of-AOAI-E2E-Fine-Tuning-best-practice/) | §2.3 | Persona 合成指令数据集的完整流程 | [`Deep-Learning/4-Steps-of-AOAI-E2E-Fine-Tuning-best-practice`](https://github.com/david-xinyuwei/david-share/tree/master/Deep-Learning/4-Steps-of-AOAI-E2E-Fine-Tuning-best-practice) |
+| [`projects/4-Steps-of-AOAI-E2E-Fine-Tuning-best-practice/`](projects/4-Steps-of-AOAI-E2E-Fine-Tuning-best-practice/) | §2.3 | Persona 合成指令数据集的完整流程 | [`Deep-Learning/4-Steps-of-AOAI-E2E-Fine-Tuning-best-practice`](https://github.com/david-xinyuwei/david-share/tree/master/Deep-Learning/LLM-Fine-Tuning-and-Alignment/4-Steps-of-AOAI-E2E-Fine-Tuning-best-practice) |
 | [`projects/LLM-Judgment/`](projects/LLM-Judgment/) | §2.5 | 用 LLM 评审成对回答、构造偏好数据 | [`Agents/LLM-Judgment`](https://github.com/david-xinyuwei/david-share/tree/master/Agents/LLM-Judgment) |
 
 ## 环境

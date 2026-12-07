@@ -3792,3 +3792,18 @@ In conjunction with the above DPO training process, below is a detailed explanat
 - **Continuous monitoring and adjustment:**
   - **Regular evaluation:** Use a validation set to assess model performance and prevent overfitting.
   - **Dynamic adjustment:** Adjust training strategies in a timely manner based on metrics in the training logs to optimize the model.
+
+## Earlier material merged into this folder
+
+Until 7 December 2026 these folders were separate projects. Each keeps its own README and files; dates, versions and results are those of the original work.
+
+- [4-Steps-of-AOAI-E2E-Fine-Tuning-best-practice/](4-Steps-of-AOAI-E2E-Fine-Tuning-best-practice/): Azure OpenAI end-to-end fine-tuning in four steps
+- [DenseMixer-Better-MoE-Fine-Tuning/](DenseMixer-Better-MoE-Fine-Tuning/): DenseMixer for MoE fine-tuning
+- [EXAONE-Multi-LoRA-on-Azure/](EXAONE-Multi-LoRA-on-Azure/): vLLM multi-LoRA serving for EXAONE on Azure
+- [Fine-Tuning-Sentence-Embeddings/](Fine-Tuning-Sentence-Embeddings/): Fine-tuning a sentence-embedding model for domain-specific RAG
+- [Fine-Tuning-Tools-Axolotl-LLaMA-Factory/](Fine-Tuning-Tools-Axolotl-LLaMA-Factory/): Axolotl and LLaMA-Factory fine-tuning tool guides
+- [GGUF-LoRA/](GGUF-LoRA/): GGUF LoRA adapters for CPU inference
+- [Knowledge-Distillation/](Knowledge-Distillation/): Knowledge distillation techniques
+- [Multi-LoRA-adapter/](Multi-LoRA-adapter/): Multi-LoRA adapters in vLLM: switching, performance and chat templates
+- [SmolLM-Full-Fine-Tuning/](SmolLM-Full-Fine-Tuning/): Full fine-tuning of SmolLM
+- [Unsloth-Full-SFT/](Unsloth-Full-SFT/): Full fine-tuning with Unsloth, from adapters to full SFT

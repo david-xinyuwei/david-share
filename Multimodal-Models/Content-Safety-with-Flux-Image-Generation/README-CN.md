@@ -288,3 +288,10 @@ if blocklist_matches:
 ---
 
 *作者：魏新宇 (Xinyu Wei) | 日期：2026-02-02*
+
+## 并入本目录的早期内容
+
+下面这些目录在 2026-12-07 之前是独立项目，各自保留原来的 README 和文件；其中的日期、版本和结果以原文为准。
+
+- [AI-Content-Safety/](AI-Content-Safety/)：Azure AI Content Safety for text, image and video moderation
+- [Flux/](Flux/)：Flux.1 Solution Test

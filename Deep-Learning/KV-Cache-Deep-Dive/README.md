@@ -1156,3 +1156,10 @@ Architecture: gqa
 | **Date** | 2026-04 |
 | **Primary Sources** | Benjamin Marie (Kaitchup), HuggingFace model configs |
 | **Verified With** | Python calculation + HuggingFace config.json API |
+
+## Earlier material merged into this folder
+
+Until 7 December 2026 these folders were separate projects. Each keeps its own README and files; dates, versions and results are those of the original work.
+
+- [KV-Cache-Quantization/](KV-Cache-Quantization/): KV cache quantization with FP8 and INT8
+- [Network-Attached-KV-Cache/](Network-Attached-KV-Cache/): Scaling inference on consumer GPUs with a network-attached KV cache

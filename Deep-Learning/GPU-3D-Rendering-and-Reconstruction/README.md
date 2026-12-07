@@ -800,7 +800,7 @@ The following two screenshots are from the NVIDIA GTC 2026 Keynote demo, showing
 
 **AI**: KV Cache stores previously computed Key/Value tensors; generating the next token only requires computing the new Q against cached K/V for Attention.
 
-**Author's benchmark**: Qwen3.5-122B MoE model's KV Cache with FP8 quantization reduces VRAM by approximately 50%. Source: [Qwen3.5-122B-Azure-vs-AWS-Benchmark](https://github.com/david-xinyuwei/david-share/tree/master/Deep-Learning/Qwen3.5-122B-Azure-vs-AWS-Benchmark)
+**Author's benchmark**: Qwen3.5-122B MoE model's KV Cache with FP8 quantization reduces VRAM by approximately 50%. Source: [Qwen3.5-122B-Azure-vs-AWS-Benchmark](https://github.com/david-xinyuwei/david-share/tree/master/Deep-Learning/Qwen3-Inference-Benchmark/Qwen3.5-122B-Azure-vs-AWS-Benchmark)
 
 **Common principle**: **Cache intermediate results, trading space for time.** Both frame buffers and KV Cache face the design decision of "what to cache and when to evict."
 
@@ -878,7 +878,7 @@ Jensen Huang summarized this closed loop in one sentence at GTC 2026:
 | EAGLE3 | H100 | Not published in this repository |
 | LoRA-Merge-Quality | H100 | [link](https://github.com/david-xinyuwei/david-share/tree/master/DL-Algorithm-Insights/LoRA-Merge-Quality-Impact) |
 | Diffusion-Distillation | H100 | [link](https://github.com/david-xinyuwei/david-share/tree/master/DL-Algorithm-Insights/Diffusion-Distillation) |
-| Qwen3.5-122B | H100 | [link](https://github.com/david-xinyuwei/david-share/tree/master/Deep-Learning/Qwen3.5-122B-Azure-vs-AWS-Benchmark) |
+| Qwen3.5-122B | H100 | [link](https://github.com/david-xinyuwei/david-share/tree/master/Deep-Learning/Qwen3-Inference-Benchmark/Qwen3.5-122B-Azure-vs-AWS-Benchmark) |
 
 **Reproduce experiments**:
 

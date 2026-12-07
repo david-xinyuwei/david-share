@@ -361,3 +361,9 @@ Hello! I'm your AI assistant running inside a secure NemoClaw sandbox.
 
 *Author: Xinyu Wei (魏新宇) — Microsoft AI Lead Senior System Engineer*
 *Date: April 2026*
+
+## Earlier material merged into this folder
+
+Until 7 December 2026 these folders were separate projects. Each keeps its own README and files; dates, versions and results are those of the original work.
+
+- [Pi-Agent-OpenClaw-Architecture/](Pi-Agent-OpenClaw-Architecture/): Architecture of Pi, a minimalist coding agent, and OpenClaw, the personal assistant built on it

@@ -23,9 +23,7 @@ Projects on building, hosting and operating AI agents, and on the models, APIs a
 | [Foundry-Hosted-Agent-Toolbox-Demo](Foundry-Hosted-Agent-Toolbox-Demo/) | Hosted agent with Toolbox, Memory and Skills: a recorded walkthrough of building, testing, evaluating, tracing and governing the agent |
 | [Foundry-Long-Running-Agent-Resilience](Foundry-Long-Running-Agent-Resilience/) | Recovering a hosted agent after process loss: 8 of 8 measured interruption-recovery scenarios and the client reattach contract |
 | [Azure-Agent-Sandbox-Hosting](Azure-Agent-Sandbox-Hosting/) | Five ways to host an agent sandbox on Azure: ACA Sandboxes, Foundry hosted agent, AKS + agent-sandbox, BYO-AKS and E2B on an Azure VM |
-| [Foundry-Agent-ModelOps-Governance](Foundry-Agent-ModelOps-Governance/) | One operational plane for the models behind agents: improve, deploy, call, monitor and attribute cost |
 | [AI-Foundry-Agent-VNET-Deployment](AI-Foundry-Agent-VNET-Deployment/) | Foundry Agent Service with a bring-your-own VNET: deployment scripts, verification tools and the scope of network isolation |
-| [AI-Agent-Private-Endpoint](AI-Agent-Private-Endpoint/) | Step-by-step network hardening of a Foundry project with private endpoints |
 | [Foundry-Agent-Service-Image-Size-Limit](Foundry-Agent-Service-Image-Size-Limit/) | Inline base64 image limit on the Foundry Agent Service project endpoint, compared with the Azure OpenAI endpoint |
 | [Azure-Agent-Skills-In-Action](Azure-Agent-Skills-In-Action/) | Evidence-first review of the Agent Skills ecosystem, using Azure as the live test bed |
 | [Deep-Research-Usage](Deep-Research-Usage/) | Azure Deep Research setup with service principal authentication and multi-turn conversations |
@@ -40,7 +38,6 @@ Projects on building, hosting and operating AI agents, and on the models, APIs a
 | [Meeting-Agent](Meeting-Agent/) | Provider-neutral meeting pipeline with Azure OpenAI structured analysis, traceable artifacts and human-controlled New Outlook drafts |
 | [M365-Morning-Sweep](M365-Morning-Sweep/) | Executive-assistant agent: Microsoft Graph and Azure OpenAI briefings of M365 email, calendar and chat with a live dashboard |
 | [Microsoft-Agent-Framework](Microsoft-Agent-Framework/) | Microsoft Agent Framework workflows: a human-in-the-loop pipeline and MagenticBuilder orchestration |
-| [Pi-Agent-OpenClaw-Architecture](Pi-Agent-OpenClaw-Architecture/) | Architecture of Pi, a minimalist coding agent, and OpenClaw, the personal assistant built on it |
 | [NemoClaw-on-Azure](NemoClaw-on-Azure/) | NemoClaw on an Azure Linux VM: deployment guide, Azure OpenAI integration and security features |
 
 ## Voice agents
@@ -64,13 +61,8 @@ For the Voice Live building blocks (speech recognition, models and voices), see 
 | [Model-And-Router-Benchmark](Model-And-Router-Benchmark/) | Three candidate models and Model Router measured for a latency-sensitive assistant across reasoning effort, API path and deployment capacity |
 | [Claude-Foundry-LiteLLM-Performance](Claude-Foundry-LiteLLM-Performance/) | Claude Opus, Sonnet and Haiku 5.5 on Microsoft Foundry: thinking, effort, prompt caching, latency and coding accuracy |
 | [AOAI-Model-Migration-Benchmark](AOAI-Model-Migration-Benchmark/) | Migrating a low-latency assistant from gpt-4o-mini to newer model families: benchmark and PTU traffic management |
-| [gpt4o-to-gpt51-migration](gpt4o-to-gpt51-migration/) | Raw results of an earlier GPT-4o vs GPT-5.1 comparison: 7 scenarios, 5 runs each (January 2026) |
-| [AOAI-Priority-Processing-Benchmark](AOAI-Priority-Processing-Benchmark/) | Standard vs Priority Processing pay-as-you-go: measured token generation speed |
-| [AOAI-GPT5-ResponseAPI](AOAI-GPT5-ResponseAPI/) | Azure OpenAI GPT-5 Responses API with chain-of-thought reuse and cost analysis |
-| [AOAI-APIM-Gateway-LoadBalancing](AOAI-APIM-Gateway-LoadBalancing/) | Multi-region Azure OpenAI load balancing with the APIM AI Gateway: priority and weight routing, circuit breaker, backend pool |
 | [Azure-Context-Cache-E2E-Validation](Azure-Context-Cache-E2E-Validation/) | Fail-closed validation of the Azure Context Cache quickstart with real cached-token evidence |
 | [Fireworks-on-Azure-Foundry](Fireworks-on-Azure-Foundry/) | Open-weight models on Microsoft Foundry through Fireworks: catalog deployments, bring-your-own-weights upload and benchmarks against Azure-native serving |
-| [Fireworks-GLM51-Prompt-Cache-on-Azure](Fireworks-GLM51-Prompt-Cache-on-Azure/) | Which prompt and request settings raise the Fireworks GLM-5.1 prompt-cache hit rate, by how much, and the evidence behind it |
 
 ## Retrieval, evaluation and safety
 
@@ -78,9 +70,7 @@ For the Voice Live building blocks (speech recognition, models and voices), see 
 |---|---|
 | [Work-IQ-MCP-Raw-Data-Limits](Work-IQ-MCP-Raw-Data-Limits/) | Work IQ MCP read tools measured in a Microsoft 365 tenant: what `retrieve`, `fetch` and `fetch_blob` return, where each one stops, and how that compares with the limits on Microsoft Learn; includes the measurement scripts, the dataset and offline tests |
 | [Foundry-IQ](Foundry-IQ/) | Foundry IQ knowledge retrieval with Azure AI Search for agentic RAG |
-| [5-ways-chunking](5-ways-chunking/) | Five chunking methods for RAG: principles and code |
 | [LLM-Judgment](LLM-Judgment/) | Using LLMs as judges to evaluate other LLMs |
-| [AI-Content-Safety](AI-Content-Safety/) | Azure AI Content Safety for text, image and video moderation |
 
 ## Removed or merged
 
@@ -107,3 +97,13 @@ On 7 December 2026 these folders were removed so that each topic has one maintai
 | Use-GPT4-as-Translator | GPT-4 translation quality comparison | Removed; [last version](https://github.com/david-xinyuwei/david-share/tree/b74defc3d0d576fa6a51c5ed3f79ea9338c91191/Agents/Use-GPT4-as-Translator) |
 | Web-Agent | NLWeb conversational endpoints backed by Azure AI Search | Removed; [last version](https://github.com/david-xinyuwei/david-share/tree/b74defc3d0d576fa6a51c5ed3f79ea9338c91191/Agents/Web-Agent) |
 | graphrag | Microsoft GraphRAG configuration and validation | Removed; [last version](https://github.com/david-xinyuwei/david-share/tree/b74defc3d0d576fa6a51c5ed3f79ea9338c91191/Agents/graphrag); see [Foundry-IQ](Foundry-IQ/) |
+| AOAI-APIM-Gateway-LoadBalancing | Multi-region Azure OpenAI load balancing with the APIM AI Gateway: priority and weight routing, circuit breaker, backend pool | Removed; [last version](https://github.com/david-xinyuwei/david-share/tree/b74defc3d0d576fa6a51c5ed3f79ea9338c91191/Agents/AOAI-APIM-Gateway-LoadBalancing); see [Azure-AI-Gateway](Azure-AI-Gateway/) |
+| AOAI-GPT5-ResponseAPI | Azure OpenAI GPT-5 Responses API with chain-of-thought reuse and cost analysis | Removed; [last version](https://github.com/david-xinyuwei/david-share/tree/b74defc3d0d576fa6a51c5ed3f79ea9338c91191/Agents/AOAI-GPT5-ResponseAPI); see [Foundry-Model-Router](Foundry-Model-Router/) |
+| 5-ways-chunking | Five chunking methods for RAG: principles and code | Merged into [Foundry-IQ](Foundry-IQ/) as [5-ways-chunking/](Foundry-IQ/5-ways-chunking/) |
+| AI-Agent-Private-Endpoint | Step-by-step network hardening of a Foundry project with private endpoints | Merged into [AI-Foundry-Agent-VNET-Deployment](AI-Foundry-Agent-VNET-Deployment/) as [AI-Agent-Private-Endpoint/](AI-Foundry-Agent-VNET-Deployment/AI-Agent-Private-Endpoint/) |
+| AI-Content-Safety | Azure AI Content Safety for text, image and video moderation | Merged into [Content-Safety-with-Flux-Image-Generation](../Multimodal-Models/Content-Safety-with-Flux-Image-Generation/) as [AI-Content-Safety/](../Multimodal-Models/Content-Safety-with-Flux-Image-Generation/AI-Content-Safety/) |
+| AOAI-Priority-Processing-Benchmark | Standard vs Priority Processing pay-as-you-go: measured token generation speed | Merged into [AOAI-Model-Migration-Benchmark](AOAI-Model-Migration-Benchmark/) as [AOAI-Priority-Processing-Benchmark/](AOAI-Model-Migration-Benchmark/AOAI-Priority-Processing-Benchmark/) |
+| gpt4o-to-gpt51-migration | Raw results of an earlier GPT-4o vs GPT-5.1 comparison: 7 scenarios, 5 runs each (January 2026) | Merged into [AOAI-Model-Migration-Benchmark](AOAI-Model-Migration-Benchmark/) as [gpt4o-to-gpt51-migration/](AOAI-Model-Migration-Benchmark/gpt4o-to-gpt51-migration/) |
+| Fireworks-GLM51-Prompt-Cache-on-Azure | Which prompt and request settings raise the Fireworks GLM-5.1 prompt-cache hit rate, by how much, and the evidence behind it | Merged into [Fireworks-on-Azure-Foundry](Fireworks-on-Azure-Foundry/) as [Fireworks-GLM51-Prompt-Cache-on-Azure/](Fireworks-on-Azure-Foundry/Fireworks-GLM51-Prompt-Cache-on-Azure/) |
+| Foundry-Agent-ModelOps-Governance | One operational plane for the models behind agents: improve, deploy, call, monitor and attribute cost | Merged into [Foundry-Agent-Lifecycle-Build-Deploy-Operate](Foundry-Agent-Lifecycle-Build-Deploy-Operate/) as [Foundry-Agent-ModelOps-Governance/](Foundry-Agent-Lifecycle-Build-Deploy-Operate/Foundry-Agent-ModelOps-Governance/) |
+| Pi-Agent-OpenClaw-Architecture | Architecture of Pi, a minimalist coding agent, and OpenClaw, the personal assistant built on it | Merged into [NemoClaw-on-Azure](NemoClaw-on-Azure/) as [Pi-Agent-OpenClaw-Architecture/](NemoClaw-on-Azure/Pi-Agent-OpenClaw-Architecture/) |

@@ -278,3 +278,10 @@ if blocklist_matches:
 ---
 
 *Author: Xinyu Wei | Date: 2026-02-02*
+
+## Earlier material merged into this folder
+
+Until 7 December 2026 these folders were separate projects. Each keeps its own README and files; dates, versions and results are those of the original work.
+
+- [AI-Content-Safety/](AI-Content-Safety/): Azure AI Content Safety for text, image and video moderation
+- [Flux/](Flux/): FLUX.1 image generation verification with the dev version

@@ -683,3 +683,9 @@ python3 scripts/bench_235b.py
 ## 许可证
 
 MIT License
+
+## 并入本目录的早期内容
+
+下面这些目录在 2026-12-07 之前是独立项目，各自保留原来的 README 和文件；其中的日期、版本和结果以原文为准。
+
+- [Qwen3.5-122B-Azure-vs-AWS-Benchmark/](Qwen3.5-122B-Azure-vs-AWS-Benchmark/)：Qwen3.5-122B-A10B-FP8 on 2× H100 NVL with SGLang: reproduction guide and Azure results

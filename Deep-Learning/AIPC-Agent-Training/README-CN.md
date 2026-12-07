@@ -464,3 +464,9 @@ GRPO 在偏好学习之前建立**质量基线**：
 ---
 
 *作者: 魏新宇 (Microsoft AI Lead Senior System Engineer) | 验证日期: 2026-01-02*
+
+## 并入本目录的早期内容
+
+下面这些目录在 2026-12-07 之前是独立项目，各自保留原来的 README 和文件；其中的日期、版本和结果以原文为准。
+
+- [Agent-Lighting/](Agent-Lighting/)：Agent Lightning端到端实践:深度推理训练验证

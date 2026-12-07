@@ -630,10 +630,10 @@ pip install --pre -r src/requirements.txt
 
 | Repo | 关系 |
 |:----|:----|
-| [4-Steps-of-AOAI-E2E-Fine-Tuning](https://github.com/david-xinyuwei/david-share/tree/master/Deep-Learning/4-Steps-of-AOAI-E2E-Fine-Tuning-best-practice) | 基础：Azure OpenAI 上的 E2E fine-tuning（SFT 基本功）。本文扩展到 **Agent 场景的 RL post-training** |
+| [4-Steps-of-AOAI-E2E-Fine-Tuning](https://github.com/david-xinyuwei/david-share/tree/master/Deep-Learning/LLM-Fine-Tuning-and-Alignment/4-Steps-of-AOAI-E2E-Fine-Tuning-best-practice) | 基础：Azure OpenAI 上的 E2E fine-tuning（SFT 基本功）。本文扩展到 **Agent 场景的 RL post-training** |
 | [AI-Foundry-Model-Performance](https://github.com/david-xinyuwei/david-share/tree/b74defc3d0d576fa6a51c5ed3f79ea9338c91191/Deep-Learning/AI-Foundry-Model-Performance) | 互补：模型 Benchmark，为"选哪个模型做 fine-tune"提供决策依据 |
-| [BF16-FP16-RL](https://github.com/david-xinyuwei/david-share/tree/master/Deep-Learning/BF16-FP16-RL) | 背景：RL 训练中的精度格式，与 GRPO GPU 效率相关 |
-| [Budget-Forcing-Inference](https://github.com/david-xinyuwei/david-share/tree/master/Deep-Learning/Budget-Forcing-Inference) | 相关：推理时的 token 预算控制——fine-tuning 之后的下一步优化 |
+| [BF16-FP16-RL](https://github.com/david-xinyuwei/david-share/tree/master/Deep-Learning/LLM-RL-Training-and-Reasoning/BF16-FP16-RL) | 背景：RL 训练中的精度格式，与 GRPO GPU 效率相关 |
+| [Budget-Forcing-Inference](https://github.com/david-xinyuwei/david-share/tree/master/Deep-Learning/LLM-RL-Training-and-Reasoning/Budget-Forcing-Inference) | 相关：推理时的 token 预算控制——fine-tuning 之后的下一步优化 |
 
 ---
 

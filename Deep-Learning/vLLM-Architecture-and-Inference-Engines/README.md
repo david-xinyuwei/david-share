@@ -1609,3 +1609,9 @@ export VLLM_USE_V1=1
 ###  
 
 ### **总结**  vLLM V1 通过重构架构、优化性能和扩展功能，显著提升了大型语言模型的推理效率。对于开发者和用户来说，这意味着更快的响应和更好的体验。
+
+## Earlier material merged into this folder
+
+Until 7 December 2026 these folders were separate projects. Each keeps its own README and files; dates, versions and results are those of the original work.
+
+- [SGLang-vs-LLM/](SGLang-vs-LLM/): SGLang and vLLM inference engines compared

@@ -31,7 +31,7 @@ Inside each chapter folder:
 
 | Where | Printed link | Current folder |
 |---|---|---|
-| §3.1.2 | `Deep-Learning/SmolLM-Full-Fine-Tuning` | [`Deep-Learning/SmolLM-Full-Fine-Tuning`](https://github.com/david-xinyuwei/david-share/tree/master/Deep-Learning/SmolLM-Full-Fine-Tuning) (copy under `Chapter3-Training-and-Deployment/projects/`) |
+| §3.1.2 | `Deep-Learning/SmolLM-Full-Fine-Tuning` | [`Deep-Learning/SmolLM-Full-Fine-Tuning`](https://github.com/david-xinyuwei/david-share/tree/master/Deep-Learning/LLM-Fine-Tuning-and-Alignment/SmolLM-Full-Fine-Tuning) (copy under `Chapter3-Training-and-Deployment/projects/`) |
 | §3.2.2 | `Deep-Learning/SLM-DeepSeek-R1` | [`Deep-Learning/LLM-RL-Training-and-Reasoning`](https://github.com/david-xinyuwei/david-share/tree/master/Deep-Learning/LLM-RL-Training-and-Reasoning) (copy under `Chapter3-Training-and-Deployment/projects/`) |
 | §3.6.3 | `davidwei-ai/AIPC-Agent-Training` | [`Deep-Learning/AIPC-Agent-Training`](https://github.com/david-xinyuwei/david-share/tree/master/Deep-Learning/AIPC-Agent-Training) (copy under `Chapter3-Training-and-Deployment/projects/`) |
 

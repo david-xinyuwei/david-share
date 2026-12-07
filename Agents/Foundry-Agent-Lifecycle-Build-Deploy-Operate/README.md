@@ -417,3 +417,9 @@ See the [field-ops-agent README](https://github.com/microsoft/Build26-BRK241-fro
 | [Foundry-Long-Running-Agent-Resilience](https://github.com/david-xinyuwei/david-share/tree/master/Agents/Foundry-Long-Running-Agent-Resilience) | Documentation-only Private Preview notes on long-running proof patterns; no preview implementation |
 | [Azure-Agent-Skills-In-Action](https://github.com/david-xinyuwei/david-share/tree/master/Agents/Azure-Agent-Skills-In-Action) | 61 Azure Agent Skills validated end-to-end |
 | [Microsoft-Agent-Framework](https://github.com/david-xinyuwei/david-share/tree/master/Agents/Microsoft-Agent-Framework) | Microsoft Agent Framework analysis and examples |
+
+## Earlier material merged into this folder
+
+Until 7 December 2026 these folders were separate projects. Each keeps its own README and files; dates, versions and results are those of the original work.
+
+- [Foundry-Agent-ModelOps-Governance/](Foundry-Agent-ModelOps-Governance/): One operational plane for the models behind agents: improve, deploy, call, monitor and attribute cost

@@ -3831,3 +3831,18 @@ loss = -log( 2.718 / 3.086 ) = -log(0.880) ≈ 0.127
 - **持续监控与调整：**
   - **定期评估：** 使用验证集评估模型性能，防止过拟合。
   - **动态调整：** 根据训练日志中的指标，适时调整训练策略以优化模型。
+
+## 并入本目录的早期内容
+
+下面这些目录在 2026-12-07 之前是独立项目，各自保留原来的 README 和文件；其中的日期、版本和结果以原文为准。
+
+- [4-Steps-of-AOAI-E2E-Fine-Tuning-best-practice/](4-Steps-of-AOAI-E2E-Fine-Tuning-best-practice/)：Azure OpenAI end-to-end fine-tuning in four steps
+- [DenseMixer-Better-MoE-Fine-Tuning/](DenseMixer-Better-MoE-Fine-Tuning/)：DenseMixer: Better MoE Fine-Tuning
+- [EXAONE-Multi-LoRA-on-Azure/](EXAONE-Multi-LoRA-on-Azure/)：vLLM Multi-LoRA Serving：EXAONE（LG Electronics）在 Azure 上的部署验证
+- [Fine-Tuning-Sentence-Embeddings/](Fine-Tuning-Sentence-Embeddings/)：Fine-tuning a sentence-embedding model for domain-specific RAG
+- [Fine-Tuning-Tools-Axolotl-LLaMA-Factory/](Fine-Tuning-Tools-Axolotl-LLaMA-Factory/)：Fine-Tuning Tools: Axolotl & LLaMA-Factory
+- [GGUF-LoRA/](GGUF-LoRA/)：GGUF LoRA adapters for CPU inference
+- [Knowledge-Distillation/](Knowledge-Distillation/)：Knowledge distillation techniques
+- [Multi-LoRA-adapter/](Multi-LoRA-adapter/)：Multi-LoRA adapters in vLLM: switching, performance and chat templates
+- [SmolLM-Full-Fine-Tuning/](SmolLM-Full-Fine-Tuning/)：Full fine-tuning of SmolLM
+- [Unsloth-Full-SFT/](Unsloth-Full-SFT/)：Unsloth的全微调：从Adapter到Full Fine-tuning

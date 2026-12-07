@@ -1359,7 +1359,7 @@ Results:
 
 For a comprehensive benchmark study of Priority Processing (Standard vs Priority PAYGO), including multi-dimensional performance analysis, concurrent load testing, and cost-benefit guidance, see the standalone repo:
 
-👉 **[AOAI-Priority-Processing-Benchmark](../AOAI-Priority-Processing-Benchmark/)**
+👉 **[AOAI-Priority-Processing-Benchmark](AOAI-Priority-Processing-Benchmark/)**
 
 Key findings (216 records, IQR denoised): **TPS +30~43%** for outputs ≥50 tokens, **E2E -16~30%**, **TTFT P50 -6%, σ ±81→±34ms**. No benefit for ≤30 token outputs.
 
@@ -1581,3 +1581,10 @@ gpt-5-mini and gpt-5-nano do not support `web_search_preview` with `reasoning_ef
 WebIQ counterpart: S5 moves retrieval outside the model tool loop, so it is not blocked by the `web_search_preview` + `reasoning_effort` compatibility issue. Use Section 3.4 E2E numbers for final judgment, because AOAI generation latency still applies after WebIQ retrieval.
 
 ---
+
+## Earlier material merged into this folder
+
+Until 7 December 2026 these folders were separate projects. Each keeps its own README and files; dates, versions and results are those of the original work.
+
+- [AOAI-Priority-Processing-Benchmark/](AOAI-Priority-Processing-Benchmark/): Standard vs Priority Processing pay-as-you-go: measured token generation speed
+- [gpt4o-to-gpt51-migration/](gpt4o-to-gpt51-migration/): Raw results of an earlier GPT-4o vs GPT-5.1 comparison: 7 scenarios, 5 runs each (January 2026)

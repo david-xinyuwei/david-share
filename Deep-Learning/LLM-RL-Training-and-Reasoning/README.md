@@ -4780,3 +4780,10 @@ Step 1: Prepare JSONL data
 Step 2: Define Grader (JSON config)
 Step 3: Submit training job (Azure Portal / API)
 ```
+
+## Earlier material merged into this folder
+
+Until 7 December 2026 these folders were separate projects. Each keeps its own README and files; dates, versions and results are those of the original work.
+
+- [BF16-FP16-RL/](BF16-FP16-RL/): BF16 vs FP16 for reinforcement learning
+- [Budget-Forcing-Inference/](Budget-Forcing-Inference/): Budget forcing for thinking models

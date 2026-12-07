@@ -738,3 +738,9 @@ Each benchmark JSON contains the following structure:
 - **GLM-5 outputs almost exclusively thinking tokens** (C≈0, R=512 in most runs). This means GLM-5's `content TPS` metric is unreliable (N=2). Only `all tokens TPS` (82.4 tok/s) is meaningful.
 - **Fireworks DeepSeek V3.2 outputs thinking tokens (R≠0), but Azure Native DeepSeek does not (R=0)**. This behavioral difference suggests different inference configurations between the two engines.
 - **api-version compatibility**: Fireworks models require `2024-10-21`. Using `2025-06-01` returns HTTP 404. This is not documented in official Microsoft Learn docs.
+
+## Earlier material merged into this folder
+
+Until 7 December 2026 these folders were separate projects. Each keeps its own README and files; dates, versions and results are those of the original work.
+
+- [Fireworks-GLM51-Prompt-Cache-on-Azure/](Fireworks-GLM51-Prompt-Cache-on-Azure/): Which prompt and request settings raise the Fireworks GLM-5.1 prompt-cache hit rate, by how much, and the evidence behind it

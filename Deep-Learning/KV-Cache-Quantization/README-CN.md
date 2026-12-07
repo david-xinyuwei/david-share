@@ -1,5 +1,9 @@
-# KV-Cache-Quantization
+# 已迁移：KV-Cache-Quantization
 
-> **中文版暂缺。** 本项目目前只有英文版，请阅读[英文版 README](README.MD)。
+<!-- moved-to: ../KV-Cache-Deep-Dive/KV-Cache-Quantization/ -->
 
-> **作者**: 魏新宇 (Xinyu Wei) — Microsoft AI Lead Senior System Engineer
+本项目现在是 [KV-Cache-Deep-Dive](../KV-Cache-Deep-Dive/) 的一章，文件和它自己的 README 都没有改。
+
+**前往 [KV-Cache-Quantization](../KV-Cache-Deep-Dive/KV-Cache-Quantization/)**
+
+保留本页是为了让已有链接继续可用。

@@ -747,3 +747,9 @@ az cognitiveservices account deployment list \
 - **GLM-5 几乎全部输出 thinking tokens**（C≈0, R=512）。因此 GLM-5 的 `content TPS` 指标不可靠（N=2），只有 `all tokens TPS`（82.4 tok/s）有参考价值。
 - **Fireworks DeepSeek V3.2 输出 thinking tokens（R≠0），但 Azure Native 版不输出（R=0）**。这说明两个引擎的推理配置不同。
 - **api-version 兼容性**：Fireworks 模型必须使用 `2024-10-21`，使用 `2025-06-01` 返回 HTTP 404。此问题未在微软官方 Learn 文档中记录。
+
+## 并入本目录的早期内容
+
+下面这些目录在 2026-12-07 之前是独立项目，各自保留原来的 README 和文件；其中的日期、版本和结果以原文为准。
+
+- [Fireworks-GLM51-Prompt-Cache-on-Azure/](Fireworks-GLM51-Prompt-Cache-on-Azure/)：Azure 上的 Fireworks GLM-5.1 Prompt Cache 调参指南

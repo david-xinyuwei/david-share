@@ -797,7 +797,7 @@ DLSS（Deep Learning Super Sampling，深度学习超级采样）— 名字直�
 
 **AI**: KV Cache 缓存已计算的 Key/Value 张量，生成下一 token 只需计算新 Q 与缓存的 K/V 做 Attention。
 
-**作者实测**: Qwen3.5-122B MoE 模型的 KV Cache 在 FP8 量化下减少约 50% VRAM。来源：[Qwen3.5-122B-Azure-vs-AWS-Benchmark](https://github.com/david-xinyuwei/david-share/tree/master/Deep-Learning/Qwen3.5-122B-Azure-vs-AWS-Benchmark)
+**作者实测**: Qwen3.5-122B MoE 模型的 KV Cache 在 FP8 量化下减少约 50% VRAM。来源：[Qwen3.5-122B-Azure-vs-AWS-Benchmark](https://github.com/david-xinyuwei/david-share/tree/master/Deep-Learning/Qwen3-Inference-Benchmark/Qwen3.5-122B-Azure-vs-AWS-Benchmark)
 
 **共同原理**: **缓存中间结果，用空间换时间。** 帧缓冲和 KV Cache 都面临"缓存什么、何时淘汰"的设计决策。
 
@@ -875,7 +875,7 @@ Jensen Huang 在 GTC 2026 用一句话总结了这个闭环：
 | EAGLE3 | H100 | 未在本仓库发布 |
 | LoRA-Merge-Quality | H100 | [链接](https://github.com/david-xinyuwei/david-share/tree/master/DL-Algorithm-Insights/LoRA-Merge-Quality-Impact) |
 | Diffusion-Distillation | H100 | [链接](https://github.com/david-xinyuwei/david-share/tree/master/DL-Algorithm-Insights/Diffusion-Distillation) |
-| Qwen3.5-122B | H100 | [链接](https://github.com/david-xinyuwei/david-share/tree/master/Deep-Learning/Qwen3.5-122B-Azure-vs-AWS-Benchmark) |
+| Qwen3.5-122B | H100 | [链接](https://github.com/david-xinyuwei/david-share/tree/master/Deep-Learning/Qwen3-Inference-Benchmark/Qwen3.5-122B-Azure-vs-AWS-Benchmark) |
 
 **复现实验**：
 

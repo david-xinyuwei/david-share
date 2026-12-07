@@ -947,3 +947,9 @@ Qwen-Virtual-TryOn-Inference-Benchmark/
 ## License
 
 MIT License - see [LICENSE](LICENSE) for details.
+
+## Earlier material merged into this folder
+
+Until 7 December 2026 these folders were separate projects. Each keeps its own README and files; dates, versions and results are those of the original work.
+
+- [torch-compile-tryon/](torch-compile-tryon/): torch.compile acceleration for a virtual try-on model

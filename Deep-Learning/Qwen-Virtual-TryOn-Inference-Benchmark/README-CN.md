@@ -955,3 +955,9 @@ Qwen-Virtual-TryOn-Inference-Benchmark/
 ## 许可证
 
 MIT License - 详见 [LICENSE](LICENSE)。
+
+## 并入本目录的早期内容
+
+下面这些目录在 2026-12-07 之前是独立项目，各自保留原来的 README 和文件；其中的日期、版本和结果以原文为准。
+
+- [torch-compile-tryon/](torch-compile-tryon/)：torch.compile 加速虚拟试穿推理

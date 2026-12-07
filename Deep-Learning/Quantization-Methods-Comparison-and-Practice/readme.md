@@ -588,3 +588,9 @@ tokenizer.save_pretrained(quant_path)
 AWQ inference:
 
 ![images](https://github.com/xinyuwei-david/david-share/blob/master/Deep-Learning/Quantization-Methods-Comparison-and-Practice/images/dataset_quant_awq_inference.png)
+
+## Earlier material merged into this folder
+
+Until 7 December 2026 these folders were separate projects. Each keeps its own README and files; dates, versions and results are those of the original work.
+
+- [Ultra-Low-Bit-Quantization-Experiments/](Ultra-Low-Bit-Quantization-Experiments/): 1-bit BitNet, 2-bit VPTQ and quantization-threshold experiments

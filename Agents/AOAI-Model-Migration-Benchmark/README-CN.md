@@ -1358,7 +1358,7 @@ KQL: AzureDiagnostics | where Category == 'RequestResponse'
 
 Priority Processing 的完整多维度基准测试（性能分析、并发负载测试、成本收益指南）请参见独立 Repo：
 
-👉 **[AOAI-Priority-Processing-Benchmark](../AOAI-Priority-Processing-Benchmark/)**
+👉 **[AOAI-Priority-Processing-Benchmark](AOAI-Priority-Processing-Benchmark/)**
 
 核心发现（216 条记录，IQR 去噪）：输出 ≥50 Token 时 **TPS +30~43%**、**E2E -16~30%**、**TTFT P50 -6%，σ ±81→±34ms**。≤30 Token 短输出无收益。
 
@@ -1579,3 +1579,10 @@ gpt-5-mini 和 gpt-5-nano 不支持 `web_search_preview` + `reasoning_effort="mi
 WebIQ 对照：S5 将 retrieval 移出模型 tool loop，因此不受 `web_search_preview` + `reasoning_effort` 兼容性问题阻断。最终仍应以 Section 3.4 的 E2E 数据判断，因为 WebIQ retrieval 之后仍有 AOAI 生成延迟。
 
 ---
+
+## 并入本目录的早期内容
+
+下面这些目录在 2026-12-07 之前是独立项目，各自保留原来的 README 和文件；其中的日期、版本和结果以原文为准。
+
+- [AOAI-Priority-Processing-Benchmark/](AOAI-Priority-Processing-Benchmark/)：Azure OpenAI Priority Processing：Standard vs Priority PAYGO 基准测试
+- [gpt4o-to-gpt51-migration/](gpt4o-to-gpt51-migration/)：Raw results of an earlier GPT-4o vs GPT-5.1 comparison: 7 scenarios, 5 runs each (January 2026)
