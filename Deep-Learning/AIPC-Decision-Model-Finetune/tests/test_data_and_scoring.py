@@ -817,7 +817,9 @@ class BilingualDocumentationTests(unittest.TestCase):
 
     def test_single_question_default_is_distinct_from_historical_results(self):
         for filename, wording in (("README_CN.md", "每次请求只回答一道题"),
-                      ("README.md", "Each request answers exactly one question")):
+                      ("README.md", "Each request answers exactly one question"),
+                      ("docs/RESULTS_CN.md", "每次请求只回答一道题"),
+                      ("docs/RESULTS.md", "Each request answers exactly one question")):
             self.assertIn(wording, (ROOT / filename).read_text(encoding="utf-8"))
         for filename in ("操作步骤全本.md", "Operations-Guide.md"):
             text = (ROOT / "文档" / filename).read_text(encoding="utf-8")
@@ -834,9 +836,9 @@ class BilingualDocumentationTests(unittest.TestCase):
         self.assertEqual(config["args"]["init_from"], "jaredpalmer/kev-0.8b@v1.0")
         self.assertEqual((config["args"]["lora"], config["args"]["full_ft"]), (16, 0))
         for filename, next_heading, required in (
-                ("README_CN.md", "#### 核心代码示例", ("基座：冻结，不更新", "LoRA adapter：继续训练", "决策头：继续训练",
+                ("docs/RESULTS_CN.md", "#### 核心代码示例", ("基座：冻结，不更新", "LoRA adapter：继续训练", "决策头：继续训练",
                                                      "不叠加第二套业务 adapter", "不是独立的全量基座权重包", "不需要再单独加载 Qwen 基座或 adapter")),
-                ("README.md", "#### Core Code:", ("backbone: frozen, not updated", "LoRA adapter: continued training",
+                ("docs/RESULTS.md", "#### Core Code:", ("backbone: frozen, not updated", "LoRA adapter: continued training",
                                                  "decision head: continued training", "does not stack a second business adapter",
                                                  "not a standalone full-backbone weight package", "no separate Qwen base or adapter needs to be loaded"))):
             with self.subTest(document=filename):
@@ -848,7 +850,7 @@ class BilingualDocumentationTests(unittest.TestCase):
                     self.assertIn(value, section)
 
     def test_readme_core_examples_match_the_delivered_c_recipe(self):
-        text = (ROOT / "README_CN.md").read_text(encoding="utf-8")
+        text = (ROOT / "docs/RESULTS_CN.md").read_text(encoding="utf-8")
         examples = [token.content for token in self.parser.parse(text)
                     if token.type == "fence" and token.info == "bash"]
         self.assertEqual(len(examples), 3)
@@ -867,7 +869,7 @@ class BilingualDocumentationTests(unittest.TestCase):
         self.assertIn('"$LLAMA/build/bin/llama-quantize"', quantization)
         self.assertIn('"$OUT/$NAME-Q8_0.gguf.part" Q8_0', quantization)
         self.assertIn("NAME=Contoso-Kev-0.8B-FTcf-R2C", quantization)
-        self.assertLess(text.index('src="images/training.png"'), text.index("#### 核心代码示例"))
+        self.assertLess(text.index('src="../images/training.png"'), text.index("#### 核心代码示例"))
         self.assertLess(text.index("#### 核心代码示例"), text.index("### 日常推理"))
         git_bash = Path("C:/Program Files/Git/bin/bash.exe")
         bash = str(git_bash) if git_bash.is_file() else shutil.which("bash")
@@ -936,15 +938,19 @@ class BilingualDocumentationTests(unittest.TestCase):
             self.assertEqual(len(source_code), count)
             self.assertEqual(source_code, target_code)
             self.assertNotRegex(text, r"<!-- SOURCE:(TABLE|FENCE):\d+ -->\s*<!-- /SOURCE:")
+        archived = self.parser.parse((ROOT / "docs/RESULTS.md").read_text(encoding="utf-8"))
+        self.assertEqual([archived[index + 1].content for index, token in enumerate(archived)
+                          if token.type == "heading_open" and token.tag == "h2"],
+                         ["Purpose", "Results at a Glance", "Architecture", "Results", "Steps", "Repository Deliverables"])
         english = self.parser.parse((ROOT / "README.md").read_text(encoding="utf-8"))
         self.assertEqual([english[index + 1].content for index, token in enumerate(english)
                           if token.type == "heading_open" and token.tag == "h2"],
-                         ["Purpose", "Results at a Glance", "Architecture", "Results", "Steps", "Repository Deliverables"])
+                         ["Purpose", "Results", "Model Choice and Composition", "Steps"])
 
     def test_overview_matches_saved_results_and_precedes_architecture(self):
         from render_diagrams import validate_overview
 
-        chinese = (ROOT / "README_CN.md").read_text(encoding="utf-8")
+        chinese = (ROOT / "docs/RESULTS_CN.md").read_text(encoding="utf-8")
         validate_overview(chinese)
         self.assertLess(chinese.index("## 成果一览"), chinese.index("## 架构"))
         self.assertLessEqual(len(chinese.splitlines()), 400)
@@ -955,7 +961,7 @@ class BilingualDocumentationTests(unittest.TestCase):
             validate_overview(chinese.replace("44.7%", "44.8%"))
 
     def test_device_tables_exclude_gpu_only_reference_rows(self):
-        chinese = (ROOT / "README_CN.md").read_text(encoding="utf-8")
+        chinese = (ROOT / "docs/RESULTS_CN.md").read_text(encoding="utf-8")
         tables = self.tables(self.parser.parse(chinese))
         for table, expected_rows in zip(tables[1:2], (4,)):
             self.assertEqual(len(table) - 1, expected_rows)

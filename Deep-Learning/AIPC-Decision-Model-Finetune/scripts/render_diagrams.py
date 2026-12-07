@@ -17,7 +17,7 @@ from PIL import Image, ImageDraw, ImageFont
 
 ROOT = Path(__file__).resolve().parents[1]
 DOCUMENT_PAIRS = (
-    ("README_CN.md", "README.md", 6, 5),
+    ("docs/RESULTS_CN.md", "docs/RESULTS.md", 6, 5),
     ("文档/核心技术_微调与端侧运行.md", "文档/Core-Technology.md", 4, 2),
     ("文档/评测与端侧结果全集.md", "文档/Evaluation-Results.md", 38, 7),
     ("文档/操作步骤全本.md", "文档/Operations-Guide.md", 8, 20),
@@ -963,7 +963,7 @@ def overview_for_readme():
             if name in ("ACCURACY", "INFERENCE", "CAPACITY")}
 
 
-def long_input_note(language="zh"):
+def long_input_note(language="zh", prefix=""):
     values = json.loads((ROOT / "验证结果/端侧引擎_x64长输入真题_20261101-224312/summary/long_numbers.json").read_text(encoding="utf-8"))
     records = values["scored"] + values["rejected"]
     correct, questions = values["long_acc_frac"].split("/")
@@ -971,12 +971,12 @@ def long_input_note(language="zh"):
         return (f"- **边界必须一起看。** 数据是模拟的；{records} 条长历史工单中，{values['rejected']} 条超窗口被拒；"
                 f"其余 {values['scored']} 条的 {questions} 道题仅答对 {correct} 道（{values['long_acc']}，不含被拒请求）。"
                 "这组长输入只在 x86-64 测过，不能用上面的短输入成绩替代。"
-                "[长输入原题与结果](文档/评测与端侧结果全集.md#long-real)")
+                f"[长输入原题与结果]({prefix}文档/评测与端侧结果全集.md#long-real)")
     return (f"- **Keep the limits with the headline.** Data is simulated. Of {records} long-history records, "
             f"{values['rejected']} exceed the context window and are rejected. On the remaining {values['scored']} records, "
             f"C answers {correct}/{questions} questions correctly ({values['long_acc']}, excluding rejected requests). "
             "This test ran only on x86-64, and short-input accuracy cannot substitute for it. "
-            "[Long-input cases and results](文档/Evaluation-Results.md#long-real)")
+            f"[Long-input cases and results]({prefix}文档/Evaluation-Results.md#long-real)")
 
 
 def validate_overview(text):
@@ -985,7 +985,8 @@ def validate_overview(text):
         matches = expression.findall(text)
         if matches != [expected]:
             raise ValueError(f"README overview differs from its saved source: {name}")
-    if long_input_note() not in text:
+    decoded = unquote(text)
+    if long_input_note() not in decoded and long_input_note(prefix="../") not in decoded:
         raise ValueError("README long-input denominator differs from its saved source")
 
 
