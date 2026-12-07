@@ -1742,6 +1742,14 @@ def render_assets(runs, text_studies, edits, grounding, billing, language):
          "All raw evidence: images, attempts, response metadata and the source snapshot that ran"),
         ("`prompts.csv`", "11 题主提示词文件（Git LFS）", "The eleven-prompt input file (Git LFS)"),
         ("`requirements.txt`", "执行脚本实际 import 的包与版本", "The packages and versions the runners actually import"),
+        ("[`Image-Generation-US-Region-Benchmark/`](Image-Generation-US-Region-Benchmark/)",
+         "2026-12-07 并入的早期项目：同一组对比在美国区域部署上的实测，9 种配置、17 题、2 轮、306 张图；文件和 README 未改",
+         "Earlier project merged on 7 December 2026: the same comparison on US-region deployments, 9 configurations, "
+         "17 prompts, 2 rounds, 306 images; its files and README are unchanged"),
+        ("[`GPT-Image-2-Token-Bucket-Benchmark/`](GPT-Image-2-Token-Bucket-Benchmark/)",
+         "2026-12-07 并入的早期项目：GPT-Image-2 的 quality 与 size 如何决定 token 用量、延迟和图像质量；文件和 README 未改",
+         "Earlier project merged on 7 December 2026: how GPT-Image-2's quality and size settings drive token usage, "
+         "latency and image quality; its files and README are unchanged"),
     ]
     return "\n\n".join([f"## {'仓库资产与证据' if zh else 'Assets and Evidence'}",
                         table(["路径", "职责"] if zh else ["Path", "Responsibility"],

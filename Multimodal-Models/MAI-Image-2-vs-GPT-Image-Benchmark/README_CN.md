@@ -1612,6 +1612,8 @@ python scripts/summarize_edit_hat_swap.py data/edit-hat-swap-gpt25-20260921 --ch
 | `data/` | 全部原始证据：图片、逐次请求、响应元数据与执行时源码快照 |
 | `prompts.csv` | 11 题主提示词文件（Git LFS） |
 | `requirements.txt` | 执行脚本实际 import 的包与版本 |
+| [`Image-Generation-US-Region-Benchmark/`](Image-Generation-US-Region-Benchmark/) | 2026-12-07 并入的早期项目：同一组对比在美国区域部署上的实测，9 种配置、17 题、2 轮、306 张图；文件和 README 未改 |
+| [`GPT-Image-2-Token-Bucket-Benchmark/`](GPT-Image-2-Token-Bucket-Benchmark/) | 2026-12-07 并入的早期项目：GPT-Image-2 的 quality 与 size 如何决定 token 用量、延迟和图像质量；文件和 README 未改 |
 
 **证据目录**
 
@@ -1629,10 +1631,3 @@ python scripts/summarize_edit_hat_swap.py data/edit-hat-swap-gpt25-20260921 --ch
 | [data/billing-20260920](data/billing-20260920) | Cost Management 原始响应 |
 | [data/mai-image-2.6-20260907](data/mai-image-2.6-20260907) | 只作证据，不进任何表格 |
 | [data/edit-hat-swap-20260908](data/edit-hat-swap-20260908) | 只作证据，不进任何表格 |
-
-## 并入本目录的早期内容
-
-下面这些目录在 2026-12-07 之前是独立项目，各自保留原来的 README 和文件；其中的日期、版本和结果以原文为准。
-
-- [`Image-Generation-US-Region-Benchmark/`](Image-Generation-US-Region-Benchmark/)：The same comparison on US-region deployments: 9 configurations, 17 prompts, 2 rounds, 306 images
-- [`GPT-Image-2-Token-Bucket-Benchmark/`](GPT-Image-2-Token-Bucket-Benchmark/)：GPT-Image-2 实测：Token 消耗、延迟与质量分析 — Azure OpenAI

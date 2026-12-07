@@ -1612,6 +1612,8 @@ This report compares MAI-Image-2.6, GPT-Image-2 (low, medium, high) and GPT-Imag
 | `data/` | All raw evidence: images, attempts, response metadata and the source snapshot that ran |
 | `prompts.csv` | The eleven-prompt input file (Git LFS) |
 | `requirements.txt` | The packages and versions the runners actually import |
+| [`Image-Generation-US-Region-Benchmark/`](Image-Generation-US-Region-Benchmark/) | Earlier project merged on 7 December 2026: the same comparison on US-region deployments, 9 configurations, 17 prompts, 2 rounds, 306 images; its files and README are unchanged |
+| [`GPT-Image-2-Token-Bucket-Benchmark/`](GPT-Image-2-Token-Bucket-Benchmark/) | Earlier project merged on 7 December 2026: how GPT-Image-2's quality and size settings drive token usage, latency and image quality; its files and README are unchanged |
 
 **Evidence directories**
 
@@ -1629,10 +1631,3 @@ This report compares MAI-Image-2.6, GPT-Image-2 (low, medium, high) and GPT-Imag
 | [data/billing-20260920](data/billing-20260920) | raw Cost Management response |
 | [data/mai-image-2.6-20260907](data/mai-image-2.6-20260907) | evidence only, feeds no table |
 | [data/edit-hat-swap-20260908](data/edit-hat-swap-20260908) | evidence only, feeds no table |
-
-## Earlier material merged into this folder
-
-Until 7 December 2026 these folders were separate projects. Each keeps its own README and files; dates, versions and results are those of the original work.
-
-- [`Image-Generation-US-Region-Benchmark/`](Image-Generation-US-Region-Benchmark/): The same comparison on US-region deployments: 9 configurations, 17 prompts, 2 rounds, 306 images
-- [`GPT-Image-2-Token-Bucket-Benchmark/`](GPT-Image-2-Token-Bucket-Benchmark/): GPT-Image-2 on Azure OpenAI: how the quality and size settings drive token usage, latency and image quality
