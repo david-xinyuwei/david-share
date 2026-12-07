@@ -10,32 +10,39 @@
 
 [中文](README-CN.md) | [Source](https://github.com/david-xinyuwei/david-share/tree/master/Agents/Azure-Context-Cache-E2E-Validation) | [Official source](https://github.com/Azure/AzureContextCache)
 
-Evaluate explicit context caching for Azure OpenAI applications that repeatedly send the same long instructions, tool definitions, examples, or reference content.
+## Purpose
 
-**If you read one paragraph, read this one.** Context Cache is a **governance and ownership** feature, not a faster cache. It gives you a named Azure resource in your own subscription, region, and RBAC boundary, with a lifetime you declare. This repository verified all of that against a real Azure control plane. A completed linked-first observation found no cache hit after `43.83` idle hours. A stronger paired-prefix comparison then isolated the two cache keys: both arms warmed independently (`0 -> 2304` cached tokens), and both returned `cached_tokens=0` after `26.012` idle hours. Incremental retention from the linked Context Cache arm was **not observed in this environment**. No incremental hit-rate, cost, or latency benefit is claimed.
+Azure OpenAI applications that repeatedly send the same long system instructions, tool definitions, examples, or reference material already get implicit model-default prompt caching. Azure Context Cache (Private Preview) adds a named, RBAC-scoped Azure resource with a customer-declared lifetime (`timeToLive`). **If you read one paragraph, read this one.** Context Cache is a **governance and ownership** feature, not a faster cache. It gives you a named Azure resource in your own subscription, region, and RBAC boundary, with a lifetime you declare. This repository verified all of that against a real Azure control plane, then tested cross-day reuse, deployment isolation, latency, and observability on `gpt-5.4` (`2026-03-05-contextcache`) in `centralus` between `2026-08-18` and `2026-08-24` to answer five questions:
 
-## Decision Summary
+1. Do the named `Microsoft.Storage/contextCaches` resource, the `contextCacheContainerId` deployment binding, and the pinned official Responses API Quickstart work end to end?
+2. Beyond the documented 24-hour extended-retention ceiling of default prompt caching, does a bound Context Cache container yield a cross-day cache hit?
+3. Do separate deployments in one Azure OpenAI account form a prefix cache isolation boundary?
+4. Is a Context Cache-bound deployment faster than default prompt caching on cache hits?
+5. Can an operator inspect the container resource, read container-level metrics in Azure Monitor, or list cached prefixes inside the container?
 
-| Customer question | Current answer |
-|---|---|
-| What is the defensible reason to adopt this? | Governance: a named, auditable, RBAC-scoped cache resource in your subscription and region, with a lifetime you declare. Verified here by ARM reads |
-| Does it cache better than the free default prompt caching? | **Not observed in this environment.** The linked-first observation cold-missed after `43.83` idle hours, and the cache-key-isolated paired-prefix comparison returned `cached_tokens=0` on both arms after `26.012` idle hours. See [Cross-Day Reuse: Completed Observation and Paired-Prefix Follow-Up](#cross-day-reuse-completed-observation-and-paired-prefix-follow-up) |
-| Is it faster than default prompt caching? | **No supportable claim.** Hit-vs-hit latency differed by `170 ms`, smaller than either arm's own standard deviation, and the sign flipped between phases |
-| Is separate-deployment isolation safe to assume? | **No.** Prefix cache state was observed being reused bidirectionally between two deployments in the same Azure OpenAI account |
-| What should the customer do next? | Adopt for governance if governance is the requirement. If cross-day reuse is the requirement, do not assume it from the declared TTL; reproduce the paired-prefix test with the customer's workload before committing |
+The measured answers are under [Results](#results). The decision summary, workload fit, business-value model, storage topology, RAG composition pattern, evidence boundaries, security rules, and references are under [Customer Architecture, Value, and Boundaries](#customer-architecture-value-and-boundaries). To run the offline checks or reproduce the live E2E and paired-prefix probe in your own subscription, follow [Steps](#steps). Detailed methodology and offline test coverage live in [`docs/METHOD.md`](docs/METHOD.md) and [`docs/TESTING.md`](docs/TESTING.md).
 
-## Workload Fit
+![Azure Context Cache customer application architecture](images/customer-architecture.svg)
 
-| Decision | Workload pattern | Evaluation guidance |
-|---|---|---|
-| **GO** | Long system/developer instructions, stable tool catalogs, few-shot examples, or shared policies | Place reusable content first and changing task data last |
-| **GO** | Customer support, code/compliance review, document-heavy assistants, and controlled agent workflows | Proceed when rules, tools, or reference material repeat across requests |
-| **CONDITIONAL** | Append-only conversations with a stable early history | Validate that the early prefix remains byte-identical |
-| **LOW PRIORITY** | Short prompts or requests whose first section changes frequently | Reusable prefix overlap is limited |
-| **LOW PRIORITY** | One-off requests or highly personalized content at the beginning of every prompt | Cache reuse is unlikely |
-| **CONDITIONAL** | A business case requiring an exact savings or throughput commitment | Build a separate customer-data benchmark and current pricing model |
+What the figure shows: the customer application puts stable instructions, tool schemas, examples, and shared references in the stable prefix and appends changing task data as the dynamic suffix. The application still calls only the Azure OpenAI Responses API and never uploads the prompt to Blob Storage. The linked Azure OpenAI deployment consults `default-container` under `Microsoft.Storage/contextCaches` through `contextCacheContainerId`, populates on miss, reuses on hit, and returns `cached_tokens` telemetry. This is an original explanatory diagram created for this repository from the pinned official Quickstart contract.
 
-## Context Cache-Specific Validation
+Four things to know before you start: all live observations were captured between `2026-08-18` and `2026-08-24` in `centralus` against the **Private Preview** (`gpt-5.4` / `2026-03-05-contextcache`, `Azure/AzureContextCache` commit `7d1029a5e8b59b1805e70992c85ffe6798d2f47a`) and reflect service behavior as of those dates with no SLA or production-readiness guarantee; both default prompt caching and Context Cache were active during the single-run baseline, so single-run `cached_tokens` do not prove incremental Context Cache value; incremental retention from the linked Context Cache arm was **not observed in this environment**, and no incremental hit-rate, cost, or latency benefit is claimed; and live runs create billable Azure resources in a new resource group without automatic cleanup.
+
+## Results
+
+Five results, in the order of the work:
+
+1. [Named cache resource and deployment binding verified on ARM](#result-1-named-cache-resource-and-deployment-binding-verified-on-arm): `Microsoft.Storage/contextCaches/<name-prefix>-cache` and `default-container` reported `Succeeded` (`timeToLive = 7` days), all three `contextCacheContainerId` values matched, and the `2026-08-18` baseline completed `6/6` Responses API calls (`5/5` warm hits at `2304` cached tokens).
+2. [Cross-day incremental retention not observed beyond 24 hours](#result-2-cross-day-incremental-retention-not-observed-beyond-24-hours): the `2026-08-23` bound-first test returned `cached_tokens=0` after `43.83` idle hours, and the `2026-08-23/24` cache-key-isolated paired-prefix test returned `cached_tokens=0` on both arms (`input_tokens=2512`) after `26.012` idle hours.
+3. [Prefix cache state crosses deployment boundaries in both directions](#result-3-prefix-cache-state-crosses-deployment-boundaries-in-both-directions): on `2026-08-23`, an unbound control deployment called `3.185` seconds after the bound arm's cold miss returned `2304` cached tokens (`1678 ms` versus `3182 ms`), matching an earlier reverse observation (`3.759` seconds).
+4. [No latency advantage over default prompt caching](#result-4-no-latency-advantage-over-default-prompt-caching): hit-vs-hit latency (`n = 11` per arm) averaged `1877.8 ms` (sd `365.3 ms`) bound versus `2047.9 ms` (sd `766.8 ms`) unbound — a `170 ms` gap smaller than either standard deviation whose sign flipped across phases; hits beat misses overall (`1962.9 ms` versus `3368.5 ms`, `41.7%` faster).
+5. [ARM shows container metadata, metrics had a rollout gap, entries cannot be listed](#result-5-arm-shows-container-metadata-metrics-had-a-rollout-gap-entries-cannot-be-listed): ARM reads `provisioningState`, `modelName`, `timeToLive`, and binding; Azure Monitor documented `6` container metrics on `2026-08-21`, but `centralus` returned `BadRequest` / `ResourceTypeNotSupported` on `2026-08-23`; no public API lists cached prefixes.
+
+Where they come from: every number above comes from live runs in `centralus` between `2026-08-18` and `2026-08-24` using `gpt-5.4` (`2026-03-05-contextcache`) and the pinned official Quickstart (`7d1029a5e8b59b1805e70992c85ffe6798d2f47a`) on Windows (`LOCAL_WINDOWS`, CPython `3.11.9 AMD64`). Full experimental controls and predeclared verdict matrices are in [`docs/METHOD.md`](docs/METHOD.md), offline test definitions are in [`docs/TESTING.md`](docs/TESTING.md), and sanitized machine-readable records are in [`evidence/README.md`](evidence/README.md), [`evidence/verified-run-summary.json`](evidence/verified-run-summary.json), [`evidence/paired-prefix-follow-up.json`](evidence/paired-prefix-follow-up.json), and [`evidence/validation-history.json`](evidence/validation-history.json).
+
+### Result 1: Named cache resource and deployment binding verified on ARM
+
+#### Context Cache-Specific Validation
 
 | Validation target | Method | Result | What it establishes |
 |---|---|---|---|
@@ -47,15 +54,66 @@ Evaluate explicit context caching for Azure OpenAI applications that repeatedly 
 | Deployment cache isolation | Compare arms within one Azure OpenAI account | **Not present** — reuse observed in both directions | Separate deployments in one account are not a cache isolation boundary |
 | Incremental hit rate / cost / latency benefit | Controlled comparison against model-default prompt caching | **Not established** | No supportable claim in either direction |
 
-This E2E used an Azure subscription approved for the Private Preview and pinned the official Quickstart to commit `7d1029a5e8b59b1805e70992c85ffe6798d2f47a`. The single-run generic cache telemetry remains in the [public evidence notes](evidence/README.md) for audit only; it is not evidence of incremental Context Cache value.
+The `2026-08-18` E2E used an Azure subscription approved for the Private Preview and pinned the official Quickstart to commit `7d1029a5e8b59b1805e70992c85ffe6798d2f47a`. The single-run generic cache telemetry remains in the [public evidence notes](evidence/README.md) for audit only; it is not evidence of incremental Context Cache value.
 
-## Cross-Day Reuse: Completed Observation and Paired-Prefix Follow-Up
+#### Test Information, Procedure, and Evidence
+
+| Item | Verified value |
+|---|---|
+| Observation date | `2026-08-18` |
+| Execution plane | `LOCAL_WINDOWS` |
+| Azure region | `centralus` |
+| Official source | `Azure/AzureContextCache` at commit `7d1029a5e8b59b1805e70992c85ffe6798d2f47a` |
+| Runtime | CPython `3.11.9 AMD64`; orchestration through PowerShell 7 and Azure CLI user authentication |
+| Deployment | `gpt-5.4`, model version `2026-03-05-contextcache`, Responses API `preview` |
+| Cache contract | Model-specific Context Cache container, 7-day TTL, explicit `contextCacheContainerId` binding |
+| Request pattern | 1 warm-up request followed by 5 parallel requests |
+
+This table describes the sanitized validation environment, not a supported-region or production-sizing recommendation.
+
+#### Sanitized Test Log
+
+The following human-readable excerpt is rendered from [`evidence/verified-run-summary.json`](evidence/verified-run-summary.json). It is **not** the private raw stdout/stderr; cloud identifiers, endpoints, identities, and deployment records remain excluded.
+
+```text
+[run] observed_at=2026-08-18 upstream_commit=7d1029a5e8b59b1805e70992c85ffe6798d2f47a
+[environment] execution_plane=LOCAL_WINDOWS region=centralus python="3.11.9 AMD64"
+[deployment] model=gpt-5.4 model_version=2026-03-05-contextcache api_version=preview cache_ttl_days=7
+[call 1] latency_ms=5820 input_tokens=2607 cached_tokens=0    output_tokens=200
+[call 2] latency_ms=3791 input_tokens=2571 cached_tokens=2304 output_tokens=126
+[call 3] latency_ms=3751 input_tokens=2681 cached_tokens=2304 output_tokens=200
+[call 4] latency_ms=3671 input_tokens=2675 cached_tokens=2304 output_tokens=200
+[call 5] latency_ms=3215 input_tokens=2570 cached_tokens=2304 output_tokens=133
+[call 6] latency_ms=3784 input_tokens=2540 cached_tokens=2304 output_tokens=200
+[summary] successful_calls=6 warm_hits=5/5 warm_cached_tokens=2304 verdict=PASS
+```
+
+These latency values are retained for auditability only. One run cannot establish a latency distribution or a production performance claim.
+
+#### Test Results
+
+The checked-in [`validation-history.json`](evidence/validation-history.json) preserves both complete and rejected runs:
+
+| Date | Execution path | Completed calls | Transport errors | Cache result | Verdict |
+|---|---|---:|---:|---:|---|
+| `2026-08-18` | `official-baseline` | 6 | 0 | 5/5 warm hits | **PASS** |
+| `2026-08-19` | `public-wrapper-reference` | 6 | 0 | 4/5 warm hits | **PASS** |
+| `2026-08-19` | `hardened-wrapper-probe-1` | 3 | 3 | Not scored | **REJECTED — INCOMPLETE** |
+| `2026-08-19` | `hardened-wrapper-probe-2` | 2 | 4 | Not scored | **REJECTED — INCOMPLETE** |
+| `2026-08-23` | `cross-day-attribution` | 2 | 0 | Bound arm `cached_tokens=0` after `43.83` h idle | **COMPLETE — HYPOTHESIS FALSIFIED** |
+| `2026-08-23/24` | `paired-prefix-follow-up` | 6 | 0 | Warm: both `0 -> 2304`; Verify after `26.012` h: both `0` | **COMPLETE — INCREMENTAL RETENTION NOT OBSERVED** |
+
+Rejected runs stay in the evidence set. They are neither deleted nor converted into passes. Transport errors occur before a call completes, so no cache score is derived from them.
+
+The cross-day attribution row is a completed run whose result contradicted the hypothesis it was designed to test. It is reported as-is. The paired-prefix row is also complete: its verdict was selected from the matrix frozen before Verify, not chosen after seeing the result. A negative result is evidence and is not removed or converted into a pass.
+
+### Result 2: Cross-day incremental retention not observed beyond 24 hours
 
 This is the one question a customer cannot answer from documentation alone, so this repository tested it directly.
 
-**Current evidence status (`2026-08-24`).** The `43.83`-hour linked-first run below is a completed historical observation and remains published unchanged. It is not the final matched two-arm comparison because both deployments used the same content-keyed prefix. The stronger follow-up assigns each arm an equal-length but distinct marker before the original stable prompt. Its warm phase passed on both arms (`linked: 0 -> 2304`, `control: 0 -> 2304`, `input_tokens=2513` throughout). After `26.012` idle hours, the one-call-per-arm verification returned `cached_tokens=0` on both arms with identical `input_tokens=2512`. The predeclared matrix maps this result to **incremental retention not observed**. See [`paired-prefix-follow-up.json`](evidence/paired-prefix-follow-up.json).
+**Current evidence status (`2026-08-24`).** The `43.83`-hour linked-first run on `2026-08-23` is a completed historical observation and remains published unchanged. It is not the final matched two-arm comparison because both deployments used the same content-keyed prefix. The stronger `2026-08-23/24` follow-up assigns each arm an equal-length but distinct marker before the original stable prompt. Its warm phase passed on both arms (`linked: 0 -> 2304`, `control: 0 -> 2304`, `input_tokens=2513` throughout). After `26.012` idle hours, the one-call-per-arm verification returned `cached_tokens=0` on both arms with identical `input_tokens=2512`. The predeclared matrix maps that outcome to **incremental retention not observed**. See [`paired-prefix-follow-up.json`](evidence/paired-prefix-follow-up.json).
 
-**Paired-prefix result.**
+**Paired-prefix result (`2026-08-24`).**
 
 | Arm | `cached_tokens` | Latency | `input_tokens` | Reading |
 |---|---:|---:|---:|---|
@@ -66,9 +124,9 @@ Both calls returned `HTTP 200`. Because the two arms used distinct leading marke
 
 **The hypothesis.** Model-default prompt caching is documented to clear within 5–10 minutes of inactivity, always within one hour for in-memory retention, and to top out at a **maximum of 24 hours** with extended retention. The Context Cache container declares `timeToLive = 7` days. If the container genuinely backs a longer reuse window, then after more than 24 idle hours a bound deployment should still hit while an unbound one cannot.
 
-**Why it is hard to test honestly.** A cache test contaminates itself. Whichever arm is called first processes the prefix and can warm shared state for the second. An earlier phase of this work called the unbound arm first, which removed one contamination but destroyed attribution: the unbound arm's own cold miss warmed the prefix, so a later hit on the bound arm proved nothing.
+**Why it is hard to test honestly.** A cache test contaminates itself. Whichever arm is called first processes the prefix and can warm shared state for the second. An earlier phase called the unbound arm first, which removed one contamination but destroyed attribution: the unbound arm's own cold miss warmed the prefix, so a later hit on the bound arm proved nothing.
 
-**The completed order-controlled design.** Call the **bound** deployment first, as the very first request after a long idle window, and gate the run on machine-checked preconditions.
+**The completed order-controlled design (`2026-08-23`).** Call the **bound** deployment first, as the very first request after a long idle window, and gate execution on machine-checked preconditions.
 
 | Precondition | Verified value |
 |---|---|
@@ -81,25 +139,25 @@ Both calls returned `HTTP 200`. Because the two arms used distinct leading marke
 
 The sealing script fails closed: if any precondition is unmet it refuses to run rather than produce a misleading pass.
 
-**The result.**
+**Limits of the cross-day findings.** Nothing is established about the service's internal storage mechanism, and nothing generalizes beyond this account, region, model, prefix, interval, and Preview build. The paired-prefix result strengthens the negative finding for this environment; it is not a product-wide guarantee or defect report. Full method, gates, integrity checks, and raw rows: [`docs/METHOD.md`](docs/METHOD.md#cross-day-attribution-test).
+
+### Result 3: Prefix cache state crosses deployment boundaries in both directions
+
+**The `2026-08-23` cross-day observation.**
 
 | Order | Arm | `cached_tokens` | Latency | Reading |
 |---:|---|---:|---:|---|
 | 1st | **bound** to the container | **`0`** | `3182 ms` | Cold start. The 7-day container lifetime did not serve this request |
 | 2nd, `+3.2` s | **unbound** control | **`2304`** | `1678 ms` | Hit, warmed by the bound arm's cold processing moments earlier |
 
-Both calls returned `HTTP 200` with identical `input_tokens=2467` and the same prefix SHA-256.
+Both calls returned `HTTP 200` with identical `input_tokens=2467` and the same prefix SHA-256; the measured gap between the two calls was `3.185` seconds (`+3.2` s rounded).
 
-**What this establishes.** Two findings, both attributable:
+**What this establishes.** Two attributable findings:
 
-1. **The declared 7-day container lifetime did not produce a cross-day cache hit in this environment.** The binding is a verified control-plane fact, but it did not translate into a data-plane cache read after 43.83 idle hours. This falsifies the reuse-window hypothesis for this environment; it is not a defect report, and a Private Preview may change.
-2. **Prefix cache state crosses deployment boundaries within one account, in both directions.** The unbound deployment read `2304` cached tokens from a prefix that only the bound deployment had processed. Combined with the reverse observation in an earlier phase, this means **separate deployments in one Azure OpenAI account must not be assumed to form a cache isolation boundary** — a security- and design-relevant fact that needs no baseline comparison to be valid.
+1. **The declared 7-day container lifetime did not produce a cross-day cache hit in this environment.** The binding is a verified control-plane fact, but it did not translate into a data-plane cache read after `43.83` idle hours. This falsifies the reuse-window hypothesis for this environment; it is not a defect report, and a Private Preview may change.
+2. **Prefix cache state crosses deployment boundaries within one account, in both directions.** The unbound deployment read `2304` cached tokens from a prefix that only the bound deployment had processed. Combined with an earlier phase where a brand-new unbound deployment hit `3.759` seconds after the bound deployment cold-started the same prefix and alternating phases showed symmetric hits, **separate deployments in one Azure OpenAI account must not be assumed to form a cache isolation boundary** — a security- and design-relevant fact that needs no baseline comparison to be valid.
 
-**What this does not establish.** Nothing about the service's internal storage mechanism, and nothing generalizable beyond this account, region, model, prefix, interval, and Preview build. One completed run in one environment is a bounded observation. The paired-prefix result strengthens the negative finding for this environment; it is not a product-wide guarantee or defect report.
-
-Full method, gates, integrity checks, and raw rows: [`docs/METHOD.md`](docs/METHOD.md#cross-day-attribution-test).
-
-## Is It Faster Than Default Prompt Caching?
+### Result 4: No latency advantage over default prompt caching
 
 No — and the data says so clearly enough that the claim should not be made.
 
@@ -114,105 +172,11 @@ The `170 ms` gap is **smaller than either arm's own standard deviation**, and it
 
 There is also an architectural reason not to expect one. Official documentation describes extended prompt-cache retention as offloading key/value tensors to **GPU-local storage**, whereas the Context Cache container is a resource under the **`Microsoft.Storage`** provider. A storage tier further from the accelerator would not be expected to return faster.
 
-**What the data does support:** a hit beats a miss. Across all phases, misses averaged `3368.5 ms` and hits `1962.9 ms` — hits were `1405.6 ms` (`41.7%`) faster. The speed benefit comes from **turning a miss into a hit**, not from one cache being intrinsically quicker. Any latency argument must therefore be anchored to a specific moment when one path would miss and the other would hit, and this repository did not find such a moment in the cross-day test.
+**What the data does support:** a hit beats a miss. Across all phases, misses averaged `3368.5 ms` and hits `1962.9 ms` — hits were `1405.6 ms` (`41.7%`) faster. The speed benefit comes from **turning a miss into a hit**, not from one cache being intrinsically quicker. Any latency argument must therefore be anchored to a specific moment when one path would miss and the other would hit, and these tests did not find such a moment in the cross-day comparison.
 
-## Customer Problem and Business Value
+### Result 5: ARM shows container metadata, metrics had a rollout gap, entries cannot be listed
 
-A long, stable prompt prefix can reduce repeated tokenization and prefill through caching, but that processing reuse is **not unique to Context Cache**. Model-default prompt caching can also return `cached_tokens` and affect latency, input-token cost, and capacity.
-
-The customer decision is therefore not merely whether a cache can hit. It is whether the cache must become an explicit resource that the customer can own, bind, inspect, and govern in their subscription.
-
-| Context Cache-specific capability | What it adds over default prompt caching | How the customer should validate it |
-|---|---|---|
-| Named Azure resource | A cache account and container exist in the customer's subscription and region | Read back the `Microsoft.Storage/contextCaches` resource and RBAC boundary |
-| Explicit deployment binding | The deployment points to a selected container through `contextCacheContainerId` | Compare the deployment property with the container resource ID |
-| Customer-declared lifetime | The container exposes configurable `timeToLive` | Read back the TTL and test across customer request intervals |
-| Auditable lifecycle operations | The resource can be inspected, re-targeted, rotated, or unlinked | Verify ARM resource and binding-state changes |
-
-Latency, hit rate, and cost become Context Cache value only after a controlled comparison against model-default prompt caching.
-
-## What the Benefit Actually Is
-
-### What Prompt Caching Saves
-
-The application still sends the full prefix on every call. Prompt caching can avoid repeated *processing* of that prefix: the pinned official source states that the provider stores the tokenized, pre-attended representation of a stable prefix and reuses it on later requests that begin with the same content.
-
-That is a generic prompt-caching mechanism, not an incremental Context Cache benefit established by this repository. The official guidance is that the longer and more stable the prefix, the larger the saving. A workload whose reusable prefix is short, or whose leading bytes change per request, has little to gain regardless of how the cache is configured.
-
-### Why Not Simply Rely on the Default Prompt Cache?
-
-The [general Azure OpenAI prompt-caching guidance](https://learn.microsoft.com/azure/ai-foundry/openai/how-to/prompt-caching) confirms that supported models cache by default, so the first honest customer question is what a named Context Cache resource adds. The pinned official source answers it in one sentence:
-
-> Unlike implicit (best-effort) caching that some endpoints do opportunistically, explicit caching is contractual: you create a named cache container, you tell the deployment to use it, and your application controls the lifetime.
-
-| Dimension | Default prompt caching (implicit) | Azure Context Cache (explicit) |
-|---|---|---|
-| Nature | Best-effort and opportunistic | Contractual: a named resource the customer deploys and binds |
-| Eligibility floor | A minimum of 1,024 tokens, and the leading 1,024 tokens must be identical | The same prefix-matching contract, expressed through the linked container |
-| Lifetime control | A service-managed retention policy selected per request | A container `timeToLive` the customer sets on a resource they own |
-| Residency and isolation | Service-managed; prompt caches are not shared between Azure subscriptions | Cache account and container live in the customer's subscription, region, and RBAC boundary |
-| Governance surface | Not an inspectable resource | An ARM resource that can be audited, re-targeted, rotated, or unlinked |
-| Client change required | None | None; only `properties.contextCacheContainerId` on the deployment |
-
-Read that table as an **ownership-and-control argument, not a hit-rate argument**. Every row describes who declares and who can inspect the cache, not how well it caches. For prefixes that repeat continuously, the default cache already serves the request. The differentiated value of Context Cache appears when residency, lifetime declaration, and lifecycle must be an owned, inspectable, governable property of the customer's own subscription instead of an opportunistic service behavior.
-
-One row deserves an explicit caution. **A declared lifetime is a configuration property, not a measured guarantee of reuse.** Published default-cache retention behavior is the reference point: in-memory retention is typically cleared within 5 to 10 minutes of inactivity and always released within one hour of last use, while extended retention raises the ceiling to a maximum of 24 hours on the model families that support it. The container's `timeToLive` of 7 days is a longer *declared* window — but this repository's [completed cross-day observation](#cross-day-reuse-completed-observation-and-paired-prefix-follow-up) called the bound deployment first after `43.83` idle hours and got `cached_tokens=0`. The stronger isolated-prefix verification is still pending. So do not read "7 days" as "reuse for 7 days". Read it as "the lifetime you declared on a resource you own", and verify reuse separately in your own environment if reuse across days is what you are buying.
-
-### How Long Can the Container Lifetime Be?
-
-Three separate facts are easy to collapse into one, so this repository keeps them apart:
-
-| Statement | Status | Basis |
-|---|---|---|
-| The pinned Quickstart ships a container lifetime of `7` days | **Verified** | `timeToLive` is declared in the template `variables` block, and the deployed container returned the same value |
-| The value is meant to be customized | **Verified** | The official customization guidance directs customers to that same variables block to change TTL, and the template declares no allowed-value list and no maximum |
-| Some specific number of days is the maximum the resource provider accepts | **Unverified** | The pinned repository, the ARM template, and the Bicep module publish no upper bound, and this validation did not probe one |
-
-So `7` days is a **default, not a ceiling**. Any customer discussion that needs a longer retention window should confirm the accepted range with the product team or establish it with an explicit deployment test, and should not quote `7` days as a product limit.
-
-### How to Calculate Incremental Context Cache Value in Your Own Environment
-
-This repository has one completed negative cross-day observation and one stronger paired-prefix follow-up in progress: see [Cross-Day Reuse: Completed Observation and Paired-Prefix Follow-Up](#cross-day-reuse-completed-observation-and-paired-prefix-follow-up). The procedure below is not a template for confirming a benefit — it is the method to test the hypothesis with your own prefix, model, region, and interval. If your measurement disagrees with ours, your measurement governs your decision.
-
-Do not count the `cached_tokens` observed in any single run directly as Context Cache value. Under matched model, version, prompt, call order, and interval conditions, measure a model-default prompt-caching arm and a Context Cache arm, then compare their actual costs:
-
-```text
-default-cache monthly cost = default_uncached_tokens × input_rate
-                           + default_cached_tokens   × cache_read_rate
-
-Context Cache monthly cost = context_uncached_tokens × input_rate
-                           + context_cached_tokens   × cache_read_rate
-
-incremental Context Cache savings = default-cache monthly cost
-                                  - Context Cache monthly cost
-```
-
-Only a positive result establishes incremental cost value. Apply current pricing for the target model, region, and deployment type. Standard and Provisioned deployment types discount cache reads differently, so the conversion is not a single constant.
-
-| Variable | Why it decides the benefit | How to measure it before committing |
-|---|---|---|
-| Stable prefix length | Below the eligibility floor there is nothing to reuse, and the official guidance ties a larger saving to a longer stable prefix | Tokenize the real system prompt, tool catalog, guardrails, and fixed reference content |
-| Prefix byte stability | A single character change in the leading tokens produces a miss | Diff the assembled prefix across a real production traffic sample, including serialization and ordering |
-| Request interval versus cache lifetime | Decides whether the prefix is still resident when the next matching request arrives | Histogram inter-arrival time **per prefix family**, not the global request rate |
-| Matched comparison conditions | Decide whether the difference can be attributed to Context Cache | Hold model, version, base prompt, suffix, token count, concurrency, and intervals constant; vary only binding and the equal-length cohort marker |
-| Cache-key isolation | A shared prefix lets the first arm warm the second and silently destroys attribution | Give each arm a distinct marker before the original prompt content. Only fall back to bound-first ordering when the cache key cannot be isolated |
-| Verified idle window before the test | Without it, a hit may come from the default cache rather than the container | Confirm zero account traffic with Azure Monitor `AzureOpenAIRequests`, and require idle time above the documented 24 h ceiling |
-
-Combining those variables gives the practical decision grid:
-
-| Your traffic pattern | What default prompt caching already gives you, for free | Should you add Context Cache for caching reasons? |
-|---|---|---|
-| Matching prefix arriving continuously, seconds to a few minutes apart | Already served by in-memory retention | **No.** You would pay for a resource that adds no measured caching benefit. Adopt only if you need governance |
-| Matching prefix with gaps up to one hour | In-memory retention is released after 5–10 minutes of inactivity; set `prompt_cache_retention="24h"` to extend | **No.** One request parameter covers this, at no extra cost and with no extra resource |
-| Matching prefix with gaps between one and 24 hours | Extended retention covers this window on supported model families | **No.** Still a single request parameter |
-| Matching prefix reused daily, weekly, or in scheduled bursts (beyond 24 hours) | Documented to be beyond the extended-retention ceiling | **Measure it yourself first.** Neither the linked-first observation nor the completed isolated-prefix comparison saw the container fill this gap in this environment |
-| You must name the cache resource, pin its region, scope its RBAC, declare its lifetime, or delete it on demand | Not available: the default cache is not an inspectable resource | **Yes.** This is the verified differentiator and it does not depend on any hit-rate claim |
-
-Read this grid as a **selection guide, not a benefit ladder**. Four of the five rows say "no" for caching reasons. That is the honest reading of the measurements, and it is what makes the fifth row credible. A prefix that never reaches the eligibility floor is a prompt-layout problem first, and is covered under **Workload Fit** below.
-
-## Can I Inspect What Is in the Container?
-
-There are three different questions, with three different answers.
+There are three different inspection questions, with three different answers.
 
 | Question | Answer |
 |---|---|
@@ -244,13 +208,125 @@ az monitor metrics list `
   --aggregation Average
 ```
 
-**Private Preview rollout finding:** the documentation exists, but this validated `centralus` environment did not expose the namespace on `2026-08-23`. Azure CLI and a direct Azure Monitor `2023-10-01` REST call both returned `BadRequest: ... is not a supported platform metric namespace`; Diagnostic Settings returned `ResourceTypeNotSupported`. This is a bounded rollout/registration gap, not evidence that the documented metrics do not exist product-wide.
+**Private Preview rollout finding (`2026-08-23`):** the documentation exists, but the validated `centralus` environment did not expose the namespace on `2026-08-23`. Azure CLI and a direct Azure Monitor `2023-10-01` REST call both returned `BadRequest: ... is not a supported platform metric namespace`; Diagnostic Settings returned `ResourceTypeNotSupported`. This is a bounded rollout/registration gap, not evidence that the documented metrics do not exist product-wide.
 
 The official [Azure Context Cache repository](https://github.com/Azure/AzureContextCache) currently configures the container and observes each response's `cached_tokens`; it does not contain a cache-entry browser or a script that lists internal prefixes. OpenAI's official [Prompt Caching 101](https://github.com/openai/openai-cookbook/blob/main/examples/Prompt_Caching101.ipynb) uses the same request-level observation model: `cached_tokens > 0` proves a cache hit, but does not expose a cache entry as a first-class object.
 
-## Customer Architecture
+## Customer Architecture, Value, and Boundaries
 
-![Azure Context Cache customer application architecture](images/customer-architecture.svg)
+### Decision Summary
+
+| Customer question | Current answer |
+|---|---|
+| What is the defensible reason to adopt this? | Governance: a named, auditable, RBAC-scoped cache resource in your subscription and region, with a lifetime you declare. Verified here by ARM reads |
+| Does it cache better than the free default prompt caching? | **Not observed in this environment.** The `2026-08-23` linked-first observation cold-missed after `43.83` idle hours, and the `2026-08-23/24` cache-key-isolated paired-prefix comparison returned `cached_tokens=0` on both arms after `26.012` idle hours. See [Result 2](#result-2-cross-day-incremental-retention-not-observed-beyond-24-hours) |
+| Is it faster than default prompt caching? | **No supportable claim.** Hit-vs-hit latency differed by `170 ms`, smaller than either arm's own standard deviation, and the sign flipped between phases |
+| Is separate-deployment isolation safe to assume? | **No.** Prefix cache state was observed being reused bidirectionally between two deployments in the same Azure OpenAI account |
+| What should the customer do next? | Adopt for governance if governance is the requirement. If cross-day reuse is the requirement, do not assume it from the declared TTL; reproduce the paired-prefix test with the customer's workload before committing |
+
+### Workload Fit
+
+| Decision | Workload pattern | Evaluation guidance |
+|---|---|---|
+| **GO** | Long system/developer instructions, stable tool catalogs, few-shot examples, or shared policies | Place reusable content first and changing task data last |
+| **GO** | Customer support, code/compliance review, document-heavy assistants, and controlled agent workflows | Proceed when rules, tools, or reference material repeat across requests |
+| **CONDITIONAL** | Append-only conversations with a stable early history | Validate that the early prefix remains byte-identical |
+| **LOW PRIORITY** | Short prompts or requests whose first section changes frequently | Reusable prefix overlap is limited |
+| **LOW PRIORITY** | One-off requests or highly personalized content at the beginning of every prompt | Cache reuse is unlikely |
+| **CONDITIONAL** | A business case requiring an exact savings or throughput commitment | Build a separate customer-data benchmark and current pricing model |
+
+### Customer Problem and Business Value
+
+A long, stable prompt prefix can reduce repeated tokenization and prefill through caching, but that processing reuse is **not unique to Context Cache**. Model-default prompt caching can also return `cached_tokens` and affect latency, input-token cost, and capacity.
+
+The customer decision is therefore not merely whether a cache can hit. It is whether the cache must become an explicit resource that the customer can own, bind, inspect, and govern in their subscription.
+
+| Context Cache-specific capability | What it adds over default prompt caching | How the customer should validate it |
+|---|---|---|
+| Named Azure resource | A cache account and container exist in the customer's subscription and region | Read back the `Microsoft.Storage/contextCaches` resource and RBAC boundary |
+| Explicit deployment binding | The deployment points to a selected container through `contextCacheContainerId` | Compare the deployment property with the container resource ID |
+| Customer-declared lifetime | The container exposes configurable `timeToLive` | Read back the TTL and test across customer request intervals |
+| Auditable lifecycle operations | The resource can be inspected, re-targeted, rotated, or unlinked | Verify ARM resource and binding-state changes |
+
+Latency, hit rate, and cost become Context Cache value only after a controlled comparison against model-default prompt caching.
+
+### What the Benefit Actually Is
+
+#### What Prompt Caching Saves
+
+The application still sends the full prefix on every call. Prompt caching can avoid repeated *processing* of that prefix: the pinned official source states that the provider stores the tokenized, pre-attended representation of a stable prefix and reuses it on later requests that begin with the same content.
+
+That is a generic prompt-caching mechanism, not an incremental Context Cache benefit established by this repository. The official guidance is that the longer and more stable the prefix, the larger the saving. A workload whose reusable prefix is short, or whose leading bytes change per request, has little to gain regardless of how the cache is configured.
+
+#### Why Not Simply Rely on the Default Prompt Cache?
+
+The [general Azure OpenAI prompt-caching guidance](https://learn.microsoft.com/azure/ai-foundry/openai/how-to/prompt-caching) confirms that supported models cache by default, so the first honest customer question is what a named Context Cache resource adds. The pinned official source answers it in one sentence:
+
+> Unlike implicit (best-effort) caching that some endpoints do opportunistically, explicit caching is contractual: you create a named cache container, you tell the deployment to use it, and your application controls the lifetime.
+
+| Dimension | Default prompt caching (implicit) | Azure Context Cache (explicit) |
+|---|---|---|
+| Nature | Best-effort and opportunistic | Contractual: a named resource the customer deploys and binds |
+| Eligibility floor | A minimum of 1,024 tokens, and the leading 1,024 tokens must be identical | The same prefix-matching contract, expressed through the linked container |
+| Lifetime control | A service-managed retention policy selected per request | A container `timeToLive` the customer sets on a resource they own |
+| Residency and isolation | Service-managed; prompt caches are not shared between Azure subscriptions | Cache account and container live in the customer's subscription, region, and RBAC boundary |
+| Governance surface | Not an inspectable resource | An ARM resource that can be audited, re-targeted, rotated, or unlinked |
+| Client change required | None | None; only `properties.contextCacheContainerId` on the deployment |
+
+Read that table as an **ownership-and-control argument, not a hit-rate argument**. Every row describes who declares and who can inspect the cache, not how well it caches. For prefixes that repeat continuously, the default cache already serves the request. The differentiated value of Context Cache appears when residency, lifetime declaration, and lifecycle must be an owned, inspectable, governable property of the customer's own subscription instead of an opportunistic service behavior.
+
+One row deserves an explicit caution. **A declared lifetime is a configuration property, not a measured guarantee of reuse.** Published default-cache retention behavior is the reference point: in-memory retention is typically cleared within 5 to 10 minutes of inactivity and always released within one hour of last use, while extended retention raises the ceiling to a maximum of 24 hours on the model families that support it. The container's `timeToLive` of 7 days is a longer *declared* window — but the `2026-08-23` bound-first observation under [Result 2](#result-2-cross-day-incremental-retention-not-observed-beyond-24-hours) called the bound deployment first after `43.83` idle hours and got `cached_tokens=0`, and the stronger `2026-08-23/24` paired-prefix comparison got `cached_tokens=0` on both arms after `26.012` idle hours. So do not read "7 days" as "reuse for 7 days". Read it as "the lifetime you declared on a resource you own", and verify reuse separately in your own environment if reuse across days is what you are buying.
+
+#### How Long Can the Container Lifetime Be?
+
+Three separate facts are easy to collapse into one, so this repository keeps them apart:
+
+| Statement | Status | Basis |
+|---|---|---|
+| The pinned Quickstart ships a container lifetime of `7` days | **Verified** | `timeToLive` is declared in the template `variables` block, and the deployed container returned the same value |
+| The value is meant to be customized | **Verified** | The official customization guidance directs customers to that same variables block to change TTL, and the template declares no allowed-value list and no maximum |
+| Some specific number of days is the maximum the resource provider accepts | **Unverified** | The pinned repository, the ARM template, and the Bicep module publish no upper bound, and this validation did not probe one |
+
+So `7` days is a **default, not a ceiling**. Any customer discussion that needs a longer retention window should confirm the accepted range with the product team or establish it with an explicit deployment test, and should not quote `7` days as a product limit.
+
+#### How to Calculate Incremental Context Cache Value in Your Own Environment
+
+This repository records two completed negative cross-day observations, the second using cache-key-isolated paired prefixes: see [Result 2](#result-2-cross-day-incremental-retention-not-observed-beyond-24-hours). The procedure below is not a template for confirming a benefit — it is the method to test the hypothesis with your own prefix, model, region, and interval. If your measurement disagrees with these `2026-08-23/24` observations, your measurement governs your decision.
+
+Do not count the `cached_tokens` observed in any single run directly as Context Cache value. Under matched model, version, prompt, call order, and interval conditions, measure a model-default prompt-caching arm and a Context Cache arm, then compare their actual costs:
+
+```text
+default_monthly_cost = default_uncached_tokens * input_rate + default_cached_tokens * cache_read_rate
+context_monthly_cost = context_uncached_tokens * input_rate + context_cached_tokens * cache_read_rate
+incremental_savings  = default_monthly_cost - context_monthly_cost
+```
+
+Only a positive result establishes incremental cost value. Apply current pricing for the target model, region, and deployment type. Standard and Provisioned deployment types discount cache reads differently, so the conversion is not a single constant.
+
+| Variable | Why it decides the benefit | How to measure it before committing |
+|---|---|---|
+| Stable prefix length | Below the eligibility floor there is nothing to reuse, and the official guidance ties a larger saving to a longer stable prefix | Tokenize the real system prompt, tool catalog, guardrails, and fixed reference content |
+| Prefix byte stability | A single character change in the leading tokens produces a miss | Diff the assembled prefix across a real production traffic sample, including serialization and ordering |
+| Request interval versus cache lifetime | Decides whether the prefix is still resident when the next matching request arrives | Histogram inter-arrival time **per prefix family**, not the global request rate |
+| Matched comparison conditions | Decide whether the difference can be attributed to Context Cache | Hold model, version, base prompt, suffix, token count, concurrency, and intervals constant; vary only binding and the equal-length cohort marker |
+| Cache-key isolation | A shared prefix lets the first arm warm the second and silently destroys attribution | Give each arm a distinct marker before the original prompt content. Only fall back to bound-first ordering when the cache key cannot be isolated |
+| Verified idle window before the test | Without it, a hit may come from the default cache rather than the container | Confirm zero account traffic with Azure Monitor `AzureOpenAIRequests`, and require idle time above the documented 24 h ceiling |
+
+Combining those variables gives the practical decision grid:
+
+| Your traffic pattern | What default prompt caching already gives you, for free | Should you add Context Cache for caching reasons? |
+|---|---|---|
+| Matching prefix arriving continuously, seconds to a few minutes apart | Already served by in-memory retention | **No.** You would pay for a resource that adds no measured caching benefit. Adopt only if you need governance |
+| Matching prefix with gaps up to one hour | In-memory retention is released after 5–10 minutes of inactivity; set `prompt_cache_retention="24h"` to extend | **No.** One request parameter covers this, at no extra cost and with no extra resource |
+| Matching prefix with gaps between one and 24 hours | Extended retention covers this window on supported model families | **No.** Still a single request parameter |
+| Matching prefix reused daily, weekly, or in scheduled bursts (beyond 24 hours) | Documented to be beyond the extended-retention ceiling | **Measure it yourself first.** Neither the `2026-08-23` linked-first observation nor the completed `2026-08-24` isolated-prefix comparison saw the container fill this gap in this environment |
+| You must name the cache resource, pin its region, scope its RBAC, declare its lifetime, or delete it on demand | Not available: the default cache is not an inspectable resource | **Yes.** This is the verified differentiator and it does not depend on any hit-rate claim |
+
+Read this grid as a **selection guide, not a benefit ladder**. Four of the five rows say "no" for caching reasons. That is the honest reading of the measurements, and it is what makes the fifth row credible. A prefix that never reaches the eligibility floor is a prompt-layout problem first, and is covered under [Workload Fit](#workload-fit).
+
+### Customer Architecture
+
+The architecture diagram in [Purpose](#purpose) shows the four-step request flow:
 
 1. The customer application places reusable instructions, tools, examples, and shared references in a stable prefix.
 2. Per-request user tasks and case data are appended as the dynamic suffix.
@@ -259,61 +335,9 @@ The official [Azure Context Cache repository](https://github.com/Azure/AzureCont
 
 The Context Cache container is an Azure resource in the customer subscription. The pinned Private Preview Quickstart configures the cache account, model-specific container, TTL, and `contextCacheContainerId` binding.
 
-## Customer Evaluation Path
+### Where the Data Starts and Where the Cache Lives
 
-### Prerequisites
-
-- PowerShell 7 (`pwsh`) on Windows, Git, Azure CLI, and 64-bit CPython 3.11 on AMD64 Windows
-- An Azure subscription approved for the Azure Context Cache Private Preview
-- `OpenAI.ContextCacheAllowed` already in `Registered` state
-- An isolated `AZURE_CONFIG_DIR` authenticated with the tenant-approved user flow
-- Permission to deploy resources and assign `Cognitive Services OpenAI User`
-- Available model quota in `centralus` or `swedencentral`, the regions documented by the pinned official README
-
-The live run creates billable Azure resources and sends model requests. Choose a new resource group and unique name prefix. Inspect the generated evidence before deciding whether to clean up.
-
-### Run the Official E2E
-
-```powershell
-$env:AZURE_CONFIG_DIR = "$HOME\.azure-context-cache-validation"
-$subscriptionId = "YOUR-SUBSCRIPTION-ID"
-
-az account set --subscription $subscriptionId
-az account show --query '{name:name,id:id,tenantId:tenantId,user:user.name}' -o json
-
-pwsh -NoProfile -File .\scripts\run_official_e2e.ps1 `
-  -SubscriptionId $subscriptionId `
-  -ResourceGroup "rg-context-cache-validation" `
-  -Location "centralus" `
-  -NamePrefix "ccvalidate" `
-  -Runs 6
-```
-
-Use `-WhatIf` first. It performs time-bounded, read-only Azure preflight without cloning source, deploying resources, or sending model requests.
-
-A live run requires a new resource group. The runner creates a private evidence directory outside the source tree but does not clean up Azure resources automatically. For restricted networks, `-ExistingUpstreamDirectory` may point to a local checkout at the pinned commit. See [Method and lineage](docs/METHOD.md) for provenance controls.
-
-### Validate Locally
-
-```powershell
-python -m unittest discover -s tests -v
-python scripts\demo_code_validator.py
-python scripts\audit_public_content.py
-python scripts\validate_repo.py
-```
-
-These checks require no Azure access. The upstream source lock can also be checked against an existing checkout at the pinned commit:
-
-```powershell
-python scripts\verify_upstream.py `
-  --upstream-dir "PATH-TO-AzureContextCache" `
-  --lock .\UPSTREAM_LOCK.json `
-  --output "EMPTY-PRIVATE-OUTPUT-DIRECTORY"
-```
-
-## Where the Data Starts and Where the Cache Lives
-
-### Resource Topology in the Validated Path
+#### Resource Topology in the Validated Path
 
 The `Microsoft.Storage` namespace here does **not** mean a normal Azure Storage account or Blob container. The pinned Private Preview creates a dedicated `Microsoft.Storage/contextCaches` resource and a model-specific child container. The application never uploads the prompt to Blob Storage and never calls the cache resource directly.
 
@@ -332,11 +356,11 @@ The inspectable ARM resource ID is:
 /subscriptions/<subscription-id>/resourceGroups/<resource-group>/providers/Microsoft.Storage/contextCaches/<name-prefix>-cache/contextCacheContainers/default-container
 ```
 
-With the README example `-NamePrefix ccvalidate`, the cache is `ccvalidate-cache/default-container`, while the linked Azure OpenAI deployment is `ccvalidate-aoai/context-cache-deployment`. The actual validation subscription, resource group, and prefix are intentionally redacted from the public repository; the run was verified in a new private resource group in `centralus`.
+With the README example `-NamePrefix ccvalidate`, the cache is `ccvalidate-cache/default-container`, while the linked Azure OpenAI deployment is `ccvalidate-aoai/context-cache-deployment`. The actual validation subscription, resource group, and prefix are intentionally redacted from the public repository; the `2026-08-18` baseline was verified in a new private resource group in `centralus`.
 
 The official source describes the cached value as the tokenized, pre-attended representation of the stable prefix. It is not exposed as a customer-addressable file, Blob URL, or Blob object. The resource ID above is the public control-plane boundary; the service's physical storage layout is not exposed by this validation.
 
-### End-to-End Data Flow
+#### End-to-End Data Flow
 
 | Step | Where | What happens | What is observable |
 |---:|---|---|---|
@@ -347,9 +371,9 @@ The official source describes the cached value as the tokenized, pre-attended re
 | 5 | Later-request observation | The byte-identical prefix is sent again with different PR diffs | Calls 2–6 each reported `cached_tokens = 2304`; because default prompt caching was also enabled, these hits cannot be attributed to the named container |
 | 6 | Azure OpenAI → application | The model response and usage telemetry are returned normally | `usage.input_tokens_details.cached_tokens`, output tokens, latency, and status |
 
-The pinned sample uses two different retention controls: the Context Cache container has `timeToLive = 7` days, while each gpt-5.4 request sets `prompt_cache_retention = "24h"`. Both are present in the official sample, but they are not the same setting. This repository verifies their configured values; it does not infer the service's internal tiering from them.
+The pinned sample uses two different retention controls: the Context Cache container has `timeToLive = 7` days, while each `gpt-5.4` request sets `prompt_cache_retention = "24h"`. Both are present in the official sample, but they are not the same setting. This repository verifies their configured values; it does not infer the service's internal tiering from them.
 
-### How the Application Calls It
+#### How the Application Calls It
 
 The following is the essential call path used by the pinned official demo. The cache account and container do not appear in the request because the Azure OpenAI deployment is already linked to them.
 
@@ -404,39 +428,7 @@ print(result["usage"]["input_tokens_details"]["cached_tokens"])
 
 For production applications, the same rule applies: put long reusable instructions, tools, policies, examples, or reference material first; append the current user turn or case data last; and monitor `cached_tokens` in every response.
 
-### Find the Resources in Your Environment
-
-Use the same resource group and `-NamePrefix` supplied to the runner. These commands reveal the logical storage resource and prove the deployment binding without exposing secrets:
-
-```powershell
-$subscriptionId = "YOUR-SUBSCRIPTION-ID"
-$resourceGroup = "YOUR-RESOURCE-GROUP"
-$namePrefix = "YOUR-NAME-PREFIX"
-
-az resource list --subscription $subscriptionId --resource-group $resourceGroup `
-  --query "[?contains(type, 'contextCaches') || type=='Microsoft.CognitiveServices/accounts/deployments'].{name:name,type:type,location:location}" `
-  -o table
-
-$containerId = az resource show --subscription $subscriptionId `
-  --resource-group $resourceGroup `
-  --resource-type "Microsoft.Storage/contextCaches/contextCacheContainers" `
-  --name "${namePrefix}-cache/default-container" `
-  --api-version "2026-01-01-preview" --query id -o tsv
-
-az resource show --subscription $subscriptionId `
-  --resource-group $resourceGroup `
-  --resource-type "Microsoft.CognitiveServices/accounts/deployments" `
-  --name "${namePrefix}-aoai/context-cache-deployment" `
-  --api-version "2026-03-15-preview" `
-  --query "{deployment:name,model:properties.model,contextCacheContainerId:properties.contextCacheContainerId}" `
-  -o json
-
-Write-Output "Expected container: $containerId"
-```
-
-The returned `properties.contextCacheContainerId` must exactly equal `$containerId`. In Azure Portal, the same resources appear in the validation resource group under the Azure OpenAI account and the `Microsoft.Storage/contextCaches` resource type; there is no ordinary Blob container to browse.
-
-## Does This Require RAG?
+### Does This Require RAG?
 
 **No.** Azure Context Cache and RAG solve different problems:
 
@@ -447,7 +439,7 @@ The returned `properties.contextCacheContainerId` must exactly equal `$container
 
 Context Cache does not replace document ingestion, chunking, embeddings, vector/hybrid search, relevance ranking, citations, freshness, or document-level authorization. It is not a vector database and it does not retrieve semantically similar content.
 
-### How It Complements a Customer RAG Application
+#### How It Complements a Customer RAG Application
 
 ```mermaid
 flowchart LR
@@ -482,33 +474,154 @@ This means RAG can make the business case stronger when the application has a la
 
 > **Validation status:** the published live E2E validates the official non-RAG Code Reviewer workload. The RAG composition above is this repository's derived pattern, grounded in Microsoft RAG guidance and the official Context Cache prefix contract; it is not an official combined-product reference architecture and has not been benchmarked with a customer search index here.
 
-## Test Information, Procedure, and Evidence
+### Evidence Boundary, Security, and Product Limits
 
-### Test Information
+#### What This Validation Does Not Attribute
 
-| Item | Verified value |
-|---|---|
-| Observation date | `2026-08-18` |
-| Execution plane | `LOCAL_WINDOWS` |
-| Azure region | `centralus` |
-| Official source | `Azure/AzureContextCache` at commit `7d1029a5e8b59b1805e70992c85ffe6798d2f47a` |
-| Runtime | CPython `3.11.9 AMD64`; orchestration through PowerShell 7 and Azure CLI user authentication |
-| Deployment | `gpt-5.4`, model version `2026-03-05-contextcache`, Responses API `preview` |
-| Cache contract | Model-specific Context Cache container, 7-day TTL, explicit `contextCacheContainerId` binding |
-| Request pattern | 1 warm-up request followed by 5 parallel requests |
+The `2026-08-18` baseline proves that a deployment bound to `properties.contextCacheContainerId` completes Responses API calls end to end and that the data plane reports nonzero `cached_tokens` on repeated prefixes. It does **not** attribute those cached tokens to Context Cache: the same requests also enabled the model's default prompt caching, so the two mechanisms cannot be separated from that single run alone.
 
-This table describes the sanitized validation environment, not a supported-region or production-sizing recommendation.
+The `2026-08-23` cross-day observation returned a negative result: after a sealed `43.83`-hour idle window the bound deployment cold-missed. The stronger `2026-08-23/24` paired-prefix comparison then completed its isolated Verify stage: after `26.012` idle hours, both the linked and control arms returned `cached_tokens=0`. This repository therefore did not observe incremental retention and does not claim an incremental hit rate, cost saving, or latency advantage over default prompt caching.
 
-### Test Procedure
+The defensible differentiators remain explicit lifetime declaration, residency, ownership, and governance, all verified through ARM reads. Separate deployments in one Azure OpenAI account must not be assumed to form a cache isolation boundary; reuse was observed crossing that boundary in both directions. See [Attribution Boundary and Comparison Design](docs/METHOD.md#attribution-boundary-and-comparison-design).
+
+The method has three independent proof layers:
+
+| Layer | Authority | Proof |
+|---|---|---|
+| Source identity | Official Azure Git repository | Pinned commit and verified executable inputs |
+| Azure control plane | Azure Resource Manager | Provider/feature preflight plus deployment, AOAI model, cache-container ID, provider, and TTL binding |
+| Azure data plane | Official Responses API demo | Six parsed call rows, cached token counts, and fail-closed thresholds |
+
+See [Method and lineage](docs/METHOD.md), [Testing](docs/TESTING.md), [public evidence boundary](evidence/README.md), [sanitized run summary](evidence/verified-run-summary.json), [paired-prefix follow-up](evidence/paired-prefix-follow-up.json), and [validation history](evidence/validation-history.json). Public evidence omits cloud identifiers and private raw logs.
+
+#### Security and Operations
+
+- Never put credentials, Azure CLI caches, endpoints, resource IDs, or raw live logs in this repository. The scanner also rejects symlinks, reparse points, unsupported public file formats, and common token/SAS/connection-string forms.
+- Keep each project in a dedicated `AZURE_CONFIG_DIR`; the runner refuses the shared implicit default and any workspace inside the public source tree.
+- The runner uses Azure CLI user authentication only for local validation. Long-running services should use an appropriate managed identity or service principal.
+- The runner requires a new resource group and intentionally does not clean up. Review the upstream `scripts/cleanup.ps1`, the generated `run-contract.json`, private `manifest.json`, and the target resource group before any deletion.
+- Deletion is a separate, explicit operation. Do not run cleanup against an existing Azure OpenAI account unless its ownership is understood.
+
+See [SECURITY.md](SECURITY.md) for reporting and operational guidance.
+
+#### Product and Evidence Limits
+
+- This is a Private Preview validation harness, not an availability or production-readiness guarantee.
+- The upstream API version, model version, regions, quota requirements, and onboarding flow can change.
+- A single run cannot establish latency distributions, concurrency guarantees, or savings.
+- Cache hits may vary between runs. The default gate requires at least three of five warm calls to hit, and the threshold cannot be zero; adjust only with an explicit acceptance contract.
+- The harness currently targets the upstream Windows PowerShell Quickstart.
+- The live dependency lock is intentionally limited to the verified Windows AMD64 CPython 3.11 runtime.
+- Upstream does not publish a license file at the pinned commit. No upstream source is checked into this subtree; the runner creates a temporary private execution copy from verified Git blobs.
+
+#### References
+
+- [Azure/AzureContextCache](https://github.com/Azure/AzureContextCache)
+- [Pinned upstream commit](https://github.com/Azure/AzureContextCache/commit/7d1029a5e8b59b1805e70992c85ffe6798d2f47a)
+- [Azure OpenAI prompt caching](https://learn.microsoft.com/azure/ai-foundry/openai/how-to/prompt-caching)
+- [Context Cache container metrics in Azure Monitor](https://learn.microsoft.com/azure/azure-monitor/reference/supported-metrics/microsoft-storage-contextcaches-contextcachecontainers-metrics)
+- [OpenAI Prompt Caching](https://developers.openai.com/api/docs/guides/prompt-caching)
+- [OpenAI Prompt Caching 101](https://github.com/openai/openai-cookbook/blob/main/examples/Prompt_Caching101.ipynb)
+- [Microsoft RAG architecture guide](https://learn.microsoft.com/azure/architecture/ai-ml/guide/rag/rag-solution-design-and-evaluation-guide)
+- [Azure AI Search for RAG](https://learn.microsoft.com/azure/search/retrieval-augmented-generation-overview)
+- [Azure CLI configuration isolation](https://learn.microsoft.com/cli/azure/azure-cli-configuration)
+- [ATTRIBUTION.md](ATTRIBUTION.md)
+
+## Steps
+
+These steps run the offline checks locally and, when you have Private Preview access, reproduce the official E2E and the isolated paired-prefix comparison in your own subscription.
+
+| Order | Where | What | Command | Takes about |
+|---|---|---|---|---|
+| 1 | your machine | get the code and run all offline gates | `git sparse-checkout`, `python -m unittest discover -s tests -v`, `validate_repo.py` | seconds |
+| 2 | your machine | verify a local `Azure/AzureContextCache` checkout against the 25-file Git blob lock | `python scripts\verify_upstream.py --upstream-dir ... --lock .\UPSTREAM_LOCK.json` | seconds |
+| 3 | your machine + Azure (`centralus` or `swedencentral`) | run read-only preflight (`-WhatIf`), then deploy and run the pinned official Quickstart | `pwsh -NoProfile -File .\scripts\run_official_e2e.ps1 ...` | not recorded (30 min default timeout) |
+| 4 | your machine + Azure | read back the ARM container and deployment binding | `az resource list` / `az resource show` | seconds |
+| 5 | your machine + Azure (optional) | run the cache-key-isolated Warm and post-24-hour Verify comparison | `python .\scripts\paired_prefix_probe.py ... --phase WARM` then `--phase VERIFY` | at least 26 hours idle between phases |
+
+Prerequisites:
+
+- **Tools (offline checks).** Python 3.11 or 3.13; no external packages are needed for the offline checks. On Windows with 64-bit CPython 3.11 AMD64 and PowerShell 7 (`pwsh`), the 12 PowerShell behavior tests in `tests/test_runner_behavior.py` also execute; on other runtimes they are skipped.
+- **Tools (live E2E).** PowerShell 7 (`pwsh`) on Windows, Git, Azure CLI, and 64-bit CPython 3.11 on AMD64 Windows (required by `scripts/run_official_e2e.ps1` and `requirements-live-win-py311.lock`).
+- **Subscription and preview access.** An Azure subscription approved for the Azure Context Cache Private Preview with `OpenAI.ContextCacheAllowed` already in `Registered` state, plus `Microsoft.Resources`, `Microsoft.Storage`, and `Microsoft.CognitiveServices` registered.
+- **Isolated authentication and permissions.** An isolated `AZURE_CONFIG_DIR` outside this repository authenticated with the tenant-approved user flow, permission to deploy resources and assign `Cognitive Services OpenAI User`, and available `gpt-5.4` (`2026-03-05-contextcache`) quota in `centralus` or `swedencentral`.
+- **Billing and cleanup.** A live run creates billable Azure resources in a new resource group and intentionally does not clean up automatically. Inspect the generated evidence before deciding whether to delete resources.
+
+### 1. Get the code and run the offline tests
+
+```powershell
+git clone --filter=blob:none --sparse https://github.com/david-xinyuwei/david-share.git
+cd david-share
+git sparse-checkout set Agents/Azure-Context-Cache-E2E-Validation
+cd Agents/Azure-Context-Cache-E2E-Validation
+
+python -m compileall -q scripts tests
+python -m unittest discover -s tests -v
+python scripts\demo_code_validator.py
+python scripts\audit_public_content.py --extra ..\..\Agents\README.md --extra ..\..\.gitattributes
+python scripts\validate_repo.py
+```
+
+These checks require no Azure access. Expected output (on runtimes other than Windows CPython 3.11 AMD64, 12 PowerShell behavior tests are skipped):
+
+```text
+Ran 58 tests in <n>s
+
+OK
+DEMO_CODE_GATE=PASS
+PUBLIC_BOUNDARY=PASS
+REPO_GATE=PASS
+```
+
+Details of each test class and what offline checks do and do not prove are in [`docs/TESTING.md`](docs/TESTING.md).
+
+### 2. Verify the pinned upstream source
+
+Against a local checkout of `Azure/AzureContextCache` at commit `7d1029a5e8b59b1805e70992c85ffe6798d2f47a`:
+
+```powershell
+python scripts\verify_upstream.py `
+  --upstream-dir "PATH-TO-AzureContextCache" `
+  --lock .\UPSTREAM_LOCK.json `
+  --output "EMPTY-PRIVATE-OUTPUT-DIRECTORY"
+```
+
+Expected output:
+
+```text
+UPSTREAM_LOCK_PASS commit=7d1029a5e8b59b1805e70992c85ffe6798d2f47a files=25 output=<EMPTY-PRIVATE-OUTPUT-DIRECTORY>
+```
+
+### 3. Run the read-only preflight and official E2E
+
+```powershell
+$env:AZURE_CONFIG_DIR = "$HOME\.azure-context-cache-validation"
+$subscriptionId = "YOUR-SUBSCRIPTION-ID"
+
+az account set --subscription $subscriptionId
+az account show --query '{name:name,id:id,tenantId:tenantId,user:user.name}' -o json
+
+pwsh -NoProfile -File .\scripts\run_official_e2e.ps1 `
+  -SubscriptionId $subscriptionId `
+  -ResourceGroup "rg-context-cache-validation" `
+  -Location "centralus" `
+  -NamePrefix "ccvalidate" `
+  -Runs 6 `
+  -WhatIf
+```
+
+Run with `-WhatIf` first. It performs time-bounded, read-only Azure preflight without cloning source, deploying resources, or sending model requests. Remove `-WhatIf` only when you are ready to deploy into a new resource group. The runner creates a private evidence directory outside the source tree and leaves cleanup to a separate explicit step. For restricted networks, `-ExistingUpstreamDirectory` may point to a local checkout at the pinned commit.
+
+The six-stage test procedure executed by the harness:
 
 1. **Verify the official source.** `scripts/verify_upstream.py` resolves the pinned Git object, verifies the SHA-256 of all 25 executable inputs, and materializes only those verified bytes outside the public source tree.
 2. **Run the read-only Azure preflight.** `scripts/run_official_e2e.ps1 -WhatIf` checks the active subscription, a live ARM read, required resource providers, the gated feature, runtime architecture, and target-region prerequisites without deploying resources or sending model requests.
 3. **Deploy the official Quickstart.** The live runner installs the exact hashed Windows AMD64 CPython 3.11 dependencies and invokes the byte-identical official `scripts/quickstart.ps1` with `-SkipPython` in a private run directory.
 4. **Exercise the data plane.** The official demo sends one warm-up request and five parallel Responses API requests with a shared stable prefix.
-5. **Validate independently.** `scripts/parse_demo_output.py` parses all six call rows and rejects missing rows, transport errors, zero thresholds, zero latency, or insufficient warm hits. `scripts/validate_arm_summary.py` separately verifies deployment success, model identity, cache-container ID, provider, TTL, and deployment binding.
+5. **Validate independently.** `scripts/parse_demo_output.py` parses all six call rows (`VALIDATION_PASS runs=6 warm_hits=5/5` on a full warm run) and rejects missing rows, transport errors, zero thresholds, zero latency, or insufficient warm hits. `scripts/validate_arm_summary.py` separately prints `ARM_BINDING_PASS` after verifying deployment success, model identity, cache-container ID, provider, TTL, and deployment binding.
 6. **Run offline regression gates.** The unit suite, authenticity validator, public-content audit, repository gate, dependency check, PowerShell parse check, CI matrix, and CodeQL run against the published commit.
 
-### Test Scripts
+#### Test Scripts
 
 | Script or suite | Role in the test | Fail-closed behavior |
 |---|---|---|
@@ -521,93 +634,78 @@ This table describes the sanitized validation environment, not a supported-regio
 | [`scripts/audit_public_content.py`](scripts/audit_public_content.py) | Scans the public subtree for secrets, concrete cloud identifiers, unsafe links, reparse points, and unsupported formats | Any public-boundary finding fails the release gate |
 | [`scripts/validate_repo.py`](scripts/validate_repo.py) and [`tests/`](tests/) | Recomputes evidence arithmetic/hashes and tests parser, ARM, source-lock, orchestration, and public-boundary branches | Any invariant or regression failure returns a nonzero exit code |
 
-### Sanitized Test Log
+### 4. Find the resources and run the paired-prefix comparison (optional)
 
-The following human-readable excerpt is rendered from [`evidence/verified-run-summary.json`](evidence/verified-run-summary.json). It is **not** the private raw stdout/stderr; cloud identifiers, endpoints, identities, and deployment records remain excluded.
+Use the same resource group and `-NamePrefix` supplied to the runner to read back the logical cache resource and verify deployment binding without exposing secrets:
 
-```text
-[run] observed_at=2026-08-18 upstream_commit=7d1029a5e8b59b1805e70992c85ffe6798d2f47a
-[environment] execution_plane=LOCAL_WINDOWS region=centralus python="3.11.9 AMD64"
-[deployment] model=gpt-5.4 model_version=2026-03-05-contextcache api_version=preview cache_ttl_days=7
-[call 1] latency_ms=5820 input_tokens=2607 cached_tokens=0    output_tokens=200
-[call 2] latency_ms=3791 input_tokens=2571 cached_tokens=2304 output_tokens=126
-[call 3] latency_ms=3751 input_tokens=2681 cached_tokens=2304 output_tokens=200
-[call 4] latency_ms=3671 input_tokens=2675 cached_tokens=2304 output_tokens=200
-[call 5] latency_ms=3215 input_tokens=2570 cached_tokens=2304 output_tokens=133
-[call 6] latency_ms=3784 input_tokens=2540 cached_tokens=2304 output_tokens=200
-[summary] successful_calls=6 warm_hits=5/5 warm_cached_tokens=2304 verdict=PASS
+```powershell
+$subscriptionId = "YOUR-SUBSCRIPTION-ID"
+$resourceGroup = "YOUR-RESOURCE-GROUP"
+$namePrefix = "YOUR-NAME-PREFIX"
+
+az resource list --subscription $subscriptionId --resource-group $resourceGroup `
+  --query "[?contains(type, 'contextCaches') || type=='Microsoft.CognitiveServices/accounts/deployments'].{name:name,type:type,location:location}" `
+  -o table
+
+$containerId = az resource show --subscription $subscriptionId `
+  --resource-group $resourceGroup `
+  --resource-type "Microsoft.Storage/contextCaches/contextCacheContainers" `
+  --name "${namePrefix}-cache/default-container" `
+  --api-version "2026-01-01-preview" --query id -o tsv
+
+az resource show --subscription $subscriptionId `
+  --resource-group $resourceGroup `
+  --resource-type "Microsoft.CognitiveServices/accounts/deployments" `
+  --name "${namePrefix}-aoai/context-cache-deployment" `
+  --api-version "2026-03-15-preview" `
+  --query "{deployment:name,model:properties.model,contextCacheContainerId:properties.contextCacheContainerId}" `
+  -o json
+
+Write-Output "Expected container: $containerId"
 ```
 
-These latency values are retained for auditability only. One run cannot establish a latency distribution or a production performance claim.
+The returned `properties.contextCacheContainerId` must equal `$containerId`. In Azure Portal, the same resources appear in the validation resource group under the Azure OpenAI account and `Microsoft.Storage/contextCaches`; there is no ordinary Blob container to browse.
 
-### Test Results
+To test cross-day retention with isolated cache keys against a linked deployment and an unbound control deployment in the same account, run `scripts/paired_prefix_probe.py` (full contract and verdict matrix in [`docs/METHOD.md`](docs/METHOD.md#paired-prefix-follow-up-completed)):
 
-The checked-in [`validation-history.json`](evidence/validation-history.json) preserves both complete and rejected runs:
+```powershell
+$env:AZURE_CONFIG_DIR = "$HOME\.azure-context-cache-validation"
 
-| Date | Execution path | Completed calls | Transport errors | Cache result | Verdict |
-|---|---|---:|---:|---:|---|
-| `2026-08-18` | `official-baseline` | 6 | 0 | 5/5 warm hits | **PASS** |
-| `2026-08-19` | `public-wrapper-reference` | 6 | 0 | 4/5 warm hits | **PASS** |
-| `2026-08-19` | `hardened-wrapper-probe-1` | 3 | 3 | Not scored | **REJECTED — INCOMPLETE** |
-| `2026-08-19` | `hardened-wrapper-probe-2` | 2 | 4 | Not scored | **REJECTED — INCOMPLETE** |
-| `2026-08-23` | `cross-day-attribution` | 2 | 0 | Bound arm `cached_tokens=0` after `43.83` h idle | **COMPLETE — HYPOTHESIS FALSIFIED** |
-| `2026-08-23/24` | `paired-prefix-follow-up` | 6 | 0 | Warm: both `0 -> 2304`; Verify after `26.012` h: both `0` | **COMPLETE — INCREMENTAL RETENTION NOT OBSERVED** |
+$common = @(
+    '--endpoint', 'https://YOUR-AOAI-ACCOUNT.openai.azure.com',
+    '--subscription-id', 'YOUR-SUBSCRIPTION-ID',
+    '--resource-group', 'YOUR-RESOURCE-GROUP',
+    '--account-name', 'YOUR-AOAI-ACCOUNT',
+    '--linked-deployment', 'YOUR-LINKED-DEPLOYMENT',
+    '--control-deployment', 'YOUR-CONTROL-DEPLOYMENT',
+    '--expected-container-id', '/subscriptions/YOUR-SUBSCRIPTION-ID/resourceGroups/YOUR-RESOURCE-GROUP/providers/Microsoft.Storage/contextCaches/YOUR-CACHE/contextCacheContainers/YOUR-CONTAINER',
+    '--prefix-file', 'PATH-TO-STABLE-PREFIX',
+    '--run-id', 'customer-eval-001',
+    '--output', 'PATH-TO-PRIVATE-RESULTS.jsonl'
+)
 
-Rejected runs stay in the evidence set. They are neither deleted nor converted into passes. Transport errors occur before a call completes, so no cache score is derived from them.
+python .\scripts\paired_prefix_probe.py @common --phase WARM
+# Wait at least 26 hours without reusing either isolated prefix.
+python .\scripts\paired_prefix_probe.py @common --phase VERIFY
+```
 
-The cross-day attribution row is a completed run whose result contradicted the hypothesis it was designed to test. It is reported as-is. The paired-prefix row is also complete: its verdict was selected from the matrix frozen before Verify, not chosen after seeing the result. A negative result is evidence and is not removed or converted into a pass.
+`--phase WARM` ends with `WARM_GATE=PASS` only when both arms independently show `cached_tokens: 0 -> >0` with matching `input_tokens`.
 
-## Evidence Boundary and Validation Method
+### If a step stops
 
-### What This Validation Does Not Attribute
+Each script stops with a message that names the failed precondition or invariant:
 
-The live run proves that a deployment bound to `properties.contextCacheContainerId` completes Responses API calls end to end and that the data plane reports nonzero `cached_tokens` on repeated prefixes. It does **not** attribute those cached tokens to Context Cache: the same requests also enabled the model's default prompt caching, so the two mechanisms cannot be separated from that run alone.
-
-The completed cross-day observation returned a negative result: after a sealed `43.83`-hour idle window the bound deployment cold-missed. The stronger paired-prefix comparison then completed its isolated Verify stage: after `26.012` idle hours, both the linked and control arms returned `cached_tokens=0`. This repository therefore did not observe incremental retention and does not claim an incremental hit rate, cost saving, or latency advantage over default prompt caching.
-
-The defensible differentiators remain explicit lifetime declaration, residency, ownership, and governance, all verified through ARM reads. Separate deployments in one Azure OpenAI account must not be assumed to form a cache isolation boundary; reuse was observed crossing that boundary in both directions. See [Attribution Boundary and Comparison Design](docs/METHOD.md#attribution-boundary-and-comparison-design).
-
-The method has three independent proof layers:
-
-| Layer | Authority | Proof |
-|---|---|---|
-| Source identity | Official Azure Git repository | Pinned commit and verified executable inputs |
-| Azure control plane | Azure Resource Manager | Provider/feature preflight plus deployment, AOAI model, cache-container ID, provider, and TTL binding |
-| Azure data plane | Official Responses API demo | Six parsed call rows, cached token counts, and fail-closed thresholds |
-
-See [Method and lineage](docs/METHOD.md), [public evidence boundary](evidence/README.md), [sanitized run summary](evidence/verified-run-summary.json), [paired-prefix follow-up](evidence/paired-prefix-follow-up.json), and [validation history](evidence/validation-history.json). Public evidence omits cloud identifiers and private raw logs.
-
-## Security and Operations
-
-- Never put credentials, Azure CLI caches, endpoints, resource IDs, or raw live logs in this repository. The scanner also rejects symlinks, reparse points, unsupported public file formats, and common token/SAS/connection-string forms.
-- Keep each project in a dedicated `AZURE_CONFIG_DIR`; the runner refuses the shared implicit default and any workspace inside the public source tree.
-- The runner uses Azure CLI user authentication only for local validation. Long-running services should use an appropriate managed identity or service principal.
-- The runner requires a new resource group and intentionally does not clean up. Review the upstream `scripts/cleanup.ps1`, the generated `run-contract.json`, private `manifest.json`, and the target resource group before any deletion.
-- Deletion is a separate, explicit operation. Do not run cleanup against an existing Azure OpenAI account unless its ownership is understood.
-
-See [SECURITY.md](SECURITY.md) for reporting and operational guidance.
-
-## Product and Evidence Limits
-
-- This is a Private Preview validation harness, not an availability or production-readiness guarantee.
-- The upstream API version, model version, regions, quota requirements, and onboarding flow can change.
-- A single run cannot establish latency distributions, concurrency guarantees, or savings.
-- Cache hits may vary between runs. The default gate requires at least three of five warm calls to hit, and the threshold cannot be zero; adjust only with an explicit acceptance contract.
-- The harness currently targets the upstream Windows PowerShell Quickstart.
-- The live dependency lock is intentionally limited to the verified Windows AMD64 CPython 3.11 runtime.
-- Upstream does not publish a license file at the pinned commit. No upstream source is checked into this subtree; the runner creates a temporary private execution copy from verified Git blobs.
-
-## References
-
-- [Azure/AzureContextCache](https://github.com/Azure/AzureContextCache)
-- [Pinned upstream commit](https://github.com/Azure/AzureContextCache/commit/7d1029a5e8b59b1805e70992c85ffe6798d2f47a)
-- [Azure OpenAI prompt caching](https://learn.microsoft.com/azure/ai-foundry/openai/how-to/prompt-caching)
-- [Context Cache container metrics in Azure Monitor](https://learn.microsoft.com/azure/azure-monitor/reference/supported-metrics/microsoft-storage-contextcaches-contextcachecontainers-metrics)
-- [OpenAI Prompt Caching](https://developers.openai.com/api/docs/guides/prompt-caching)
-- [OpenAI Prompt Caching 101](https://github.com/openai/openai-cookbook/blob/main/examples/Prompt_Caching101.ipynb)
-- [Microsoft RAG architecture guide](https://learn.microsoft.com/azure/architecture/ai-ml/guide/rag/rag-solution-design-and-evaluation-guide)
-- [Azure AI Search for RAG](https://learn.microsoft.com/azure/search/retrieval-augmented-generation-overview)
-- [Azure CLI configuration isolation](https://learn.microsoft.com/cli/azure/azure-cli-configuration)
-- [ATTRIBUTION.md](ATTRIBUTION.md)
+| You see | Do |
+|---|---|
+| `The pinned official Quickstart currently requires PowerShell 7 on Windows.` | Run `scripts/run_official_e2e.ps1` with `pwsh` on Windows |
+| `The live runner requires 64-bit CPython 3.11 on AMD64 Windows.` | Pass `-PythonExecutable <path-to-py311-amd64>` matching `requirements-live-win-py311.lock` |
+| `Set an isolated AZURE_CONFIG_DIR before running this validation.` or `AZURE_CONFIG_DIR must not use the default shared Azure CLI profile.` | Point `$env:AZURE_CONFIG_DIR` to a dedicated directory outside both `$HOME\.azure` and this repository, then sign in with `az login` |
+| `Another validation run is already using this AZURE_CONFIG_DIR.` | Wait for the other run to finish, or use a separate `AZURE_CONFIG_DIR` |
+| `OpenAI.ContextCacheAllowed is not Registered. Complete preview onboarding first.` | Complete Azure Context Cache Private Preview registration on the subscription and confirm `Registered` before retrying |
+| `The resource group already exists. Use a new unique resource group for each validation run.` | Choose a new `-ResourceGroup` name so an existing deployment is never overwritten |
+| `upstream HEAD does not match the pinned commit` or `upstream hash mismatch:` | Check out `Azure/AzureContextCache` at commit `7d1029a5e8b59b1805e70992c85ffe6798d2f47a`, or omit `-ExistingUpstreamDirectory` to let the runner fetch clean blobs |
+| `the transcript contains an HTTP or transport error` or `warm cache hit ratio ... is below ...` | Inspect the captured private stdout/stderr logs in the run directory; the parser rejects incomplete or uncached runs rather than scoring them |
+| `VERIFY is not due until <timestamp>` or `output must be outside the public source tree` | Wait until at least 26 hours after WARM completion before running `--phase VERIFY`, and write `--output` outside `Agents/Azure-Context-Cache-E2E-Validation` |
+| `BadRequest: ... is not a supported platform metric namespace` | The `Microsoft.Storage/contextCaches/contextCacheContainers` Azure Monitor namespace is not yet rolled out in that region/environment; verify ARM binding and per-response `cached_tokens` instead |
 
 Maintainer: Xinyu Wei

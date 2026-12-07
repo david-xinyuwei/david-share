@@ -512,6 +512,20 @@ def purpose(d, chinese, language, historical=False):
     intro = tr(chinese,
                f"**What this measures.** How Claude Opus 5.5, Sonnet 5.5 and Haiku 5.5 perform as deployed in Microsoft Foundry with the [Hosted on Azure]({HOSTING_DOC}) option: model version {version}, an Anthropic-operated service running on Azure infrastructure, in GlobalStandard deployments. For each coding request we measure how long the first visible text and the full answer take, whether the code passes the problem's own unit tests, and what the request costs at list price. The request settings in the table below change all of these, and some combinations are rejected with HTTP 400; a successful HTTP response shows none of this.",
                f"**测什么。** 测 Claude Opus 5.5、Sonnet 5.5 和 Haiku 5.5 以 [Hosted on Azure]({HOSTING_DOC}) 方式部署在 Microsoft Foundry 上时的表现：模型版本 {version}，即 Anthropic 运营、运行在 Azure 基础设施上的服务，部署类型为 GlobalStandard。对每个编码请求，我们测首个可见文字和完整回答各要等多久、写出的代码能否通过题目自带的单元测试、按标价花多少钱。下表中的请求设置会同时改变这几项，有些组合还会直接返回 HTTP 400；只看请求成功看不出这些。")
+    questions = "\n".join(tr(chinese, [
+        "1. What thinking modes, effort levels and prompt-caching settings do Claude Opus 5.5, Sonnet 5.5 and Haiku 5.5 accept on Microsoft Foundry?",
+        "2. Through LiteLLM on Azure Container Apps in East US 2 with 1-hour top-level prompt caching, what first-text latency, full-answer latency, output rate, cache-read share and cost were observed across all 26 accepted configurations?",
+        "3. On the 12 selected SWE-bench Lite problems (624 measured answers), how many answers resolved the official tests, and how did coding accuracy and caching behave in the 2026-10-26 direct-VM matrix?",
+        "4. Does LiteLLM forward the model, thinking mode, effort, streaming, `max_tokens` and cache markers unchanged to Foundry?",
+    ], [
+        "1. Microsoft Foundry 上的 Claude Opus 5.5、Sonnet 5.5 和 Haiku 5.5 接受哪些思考模式、推理档位和提示缓存设置？",
+        "2. 在 East US 2 经 Azure Container Apps 上的 LiteLLM 并开启 1 小时顶层提示缓存时，全部 26 种被接受配置的首字延迟、完整耗时、输出速率、缓存读取占比与费用各是多少？",
+        "3. 在 12 道选定的 SWE-bench Lite 题目（624 份正式答案）上，有多少份通过官方测试？2026-10-26 直连 VM 编码矩阵与缓存测试表现如何？",
+        "4. LiteLLM 网关是否将模型、思考模式、推理档位、流式开关、`max_tokens` 与缓存标记原样透传到 Foundry？",
+    ]))
+    pointers = tr(chinese,
+                  "The answers are under [Results](#results) (full per-cell tables and historical records in [docs/results.md](docs/results.md)). To run the offline checks or reproduce the East US 2 ACA matrix, follow the [Steps](#steps) (offline replay, SWE-bench grading and gateway setup in [docs/TESTING.md](docs/TESTING.md)).",
+                  "结论与实测数据见[实现效果](#实现效果)（完整逐格表格与历史记录在 [docs/results_CN.md](docs/results_CN.md)）。运行离线检查或复现 East US 2 ACA 矩阵见[操作步骤](#操作步骤)（离线复算、SWE-bench 评分与网关部署在 [docs/TESTING_CN.md](docs/TESTING_CN.md)）。")
     methods = tr(chinese,
                  f"**Current test method.** Linux VM client → LiteLLM on Azure Container Apps → Foundry, with the client, gateway and Foundry resource in {region}. The client uses the gateway key; LiteLLM uses its managed identity to call Foundry. Prompt caching is enabled with top-level `cache_control`. Each model has one request in flight, so this measures individual requests, not load.\n\n"
                  "**Historical gateway check (2026-10-24).** A Windows client sent a five-turn conversation through LiteLLM on Azure Container Apps in Japan East to the same deployments; LiteLLM used its own managed identity and was set not to drop parameters or retry. Those times include Japan-to-US network latency and are not results from the current East US 2 run. See [the results page](docs/results.md#gateway-test-2026-10-24).",
@@ -522,8 +536,21 @@ def purpose(d, chinese, language, historical=False):
                     "当前开启缓存的测试路径：Linux VM 客户端经 East US 2 的 Azure Container Apps 上的 LiteLLM 调用三个 Microsoft Foundry Claude 部署。提示缓存在 Foundry 侧；客户端记录时间和原生 usage。")
               + '" />')
     caption = tr(chinese,
-                  "The figure shows the East US 2 gateway path, not the historical direct-VM result path. The [runner](gateway-cache/aca_cache_matrix.py) uses the [12-problem manifest](data/gateway-cache-problems.json): 26 accepted mode/effort cells, two identical requests per problem/cell, plus 26 warm-ups (650 requests collected). Top-level `cache_control` is `ephemeral`, TTL `1h`; request 1 writes and request 2 is checked for native cache reads. These are repeated requests, not conversation turns or a cache-disabled comparison. The complete performance table reports each request number separately, with code-test outcomes for all measured answers. Historical results retain their dates and paths. Original explanatory diagram with unmodified [Azure icons](images/icon-sources.json).",
-                  "图中展示美东二网关路径，不是历史 VM 直连结果的路径。[运行器](gateway-cache/aca_cache_matrix.py)使用[12 道题清单](data/gateway-cache-problems.json)：26 个被接受的模式／档位组合，每题每格原样发送两次，另有 26 个预热请求，已收齐 650 次。请求顶层 `cache_control` 为 `ephemeral`，有效期 `1h`；第1次写入，第2次检查原生缓存读取。这是重复请求，不是连续对话轮次，也不是关闭缓存的对照。完整性能表按请求次序分别列数，并保留全部正式答案的代码测试结果。历史结果保留原日期与调用路径。原创说明图，使用未修改的 [Azure 图标](images/icon-sources.json)。")
+                  "What the figure shows: the East US 2 gateway path, not the historical direct-VM result path. The [runner](gateway-cache/aca_cache_matrix.py) uses the [12-problem manifest](data/gateway-cache-problems.json): 26 accepted mode/effort cells, two identical requests per problem/cell, plus 26 warm-ups (650 requests collected). Top-level `cache_control` is `ephemeral`, TTL `1h`; request 1 writes and request 2 is checked for native cache reads. These are repeated requests, not conversation turns or a cache-disabled comparison. The complete performance table reports each request number separately, with code-test outcomes for all measured answers. Historical results retain their dates and paths. Original explanatory diagram with unmodified [Azure icons](images/icon-sources.json).",
+                  "图中展示：美东二网关路径，不是历史 VM 直连结果的路径。[运行器](gateway-cache/aca_cache_matrix.py)使用[12 道题清单](data/gateway-cache-problems.json)：26 个被接受的模式／档位组合，每题每格原样发送两次，另有 26 个预热请求，已收齐 650 次。请求顶层 `cache_control` 为 `ephemeral`，有效期 `1h`；第1次写入，第2次检查原生缓存读取。这是重复请求，不是连续对话轮次，也不是关闭缓存的对照。完整性能表按请求次序分别列数，并保留全部正式答案的代码测试结果。历史结果保留原日期与调用路径。原创说明图，使用未修改的 [Azure 图标](images/icon-sources.json)。")
+    before_you_start = "\n".join(tr(chinese, [
+        "Four things to know before you start:",
+        f"- **Dates and model version.** The East US 2 ACA cache matrix (650 requests) ran from 2026-10-26 to 2026-10-27 and SWE-bench grading ran on 2026-10-27; the direct-VM parameter probe, coding matrix and cache test ran on 2026-10-26; the Japan East gateway forwarding check ran on 2026-10-24. All deployments were Foundry model version {version} (Hosted on Azure, GlobalStandard).",
+        "- **Not covered:** tool use, where `between_tools` and progress updates matter; `display: \"summarized\"`; US Data Zone deployments; and the separate `claude-opus-5-5-fast` model in the Foundry catalog. This repository does not establish production capacity, quota limits or the resolution of any earlier incident: every run here was paced under the deployments' per-minute limits with one request in flight per model.",
+        "- **Outbound-audit boundary.** The 2026-10-26 to 2026-10-27 ACA batch did not retain per-request gateway outbound logs; the separate 2026-10-24 50-request audit cannot fill that gap.",
+        "- **List-price estimates.** All costs use recorded list prices and API `usage`, exclude infrastructure, and were not reconciled with an Azure invoice.",
+    ], [
+        "开始之前要知道 4 点：",
+        f"- **测试日期与模型版本。** East US 2 ACA 缓存矩阵（650 次请求）在 2026-10-26 至 2026-10-27 运行，SWE-bench 评分在 2026-10-27 完成；直连 VM 参数探测、编码矩阵与缓存测试在 2026-10-26 运行；Japan East 网关透传检查在 2026-10-24 运行。全部部署均为 Foundry 模型版本 {version}（Hosted on Azure，GlobalStandard）。",
+        "- **未覆盖：** 工具调用（`between_tools` 和进度更新只在使用工具时才起作用）、`display: \"summarized\"`、US Data Zone 部署，以及 Foundry 模型目录里单独的 `claude-opus-5-5-fast` 模型。本仓库不证明生产容量、配额上限或任何历史故障已解决：这里的每次运行都把节奏控制在部署的每分钟限额之下，每个模型同时只有一个请求。",
+        "- **出站审计边界。** 2026-10-26 至 2026-10-27 的 ACA 批次未保留网关逐请求出站日志；2026-10-24 的 50 请求独立审计不能补齐这一缺口。",
+        "- **标价估算。** 所有费用均按记录日期的标价与 API `usage` 计算，不含基础设施费用，未与 Azure 账单核对。",
+    ]))
     settings_lead = tr(chinese,
                        "**Historical request settings.** What each setting does, from Claude's documentation, and what the retained direct-VM runs sent. Accepted values come from that historical probe; these observations do not describe the current ACA run:",
                        "**历史请求设置。** 每个设置的作用（依据 Claude 官方文档），以及保留的旧 VM 直连批次发送了什么；各部署接受哪些取值来自历史参数探测。这些观测不是当前 ACA 测试的结果：")
@@ -542,9 +569,9 @@ def purpose(d, chinese, language, historical=False):
     if historical:
         return "\n\n".join([settings_lead, settings_table(d, chinese), support_tables(d, chinese, language),
                             not_covered, per_model, decision_table(d, chinese), scope, sources])
-    return "\n\n".join([intro, snapshot_link, methods, figure, caption,
+    return "\n\n".join([intro, questions, pointers, snapshot_link, methods, figure, caption, before_you_start,
                         '<a id="historical-settings"></a>', settings_lead, settings_table(d, chinese),
-                        support_tables(d, chinese, language), not_covered, per_model,
+                        support_tables(d, chinese, language), per_model,
                         decision_table(d, chinese), scope, sources])
 
 
@@ -559,7 +586,7 @@ def glossary(chinese):
         ("Full answer", "Seconds to the end of the stream, completed requests only"),
         ("Completed", "HTTP 200, `message_stop` received, `stop_reason` `end_turn` and non-empty text"),
         ("Pass", "The files in the answer, written over the exercise's solution files, make its own unit tests exit 0 in an offline container (Aider's first-attempt rule)"),
-        ("By-problem 95% interval", "2.5th to 97.5th percentile over 5,000 resamples of the 18 problems (seed 20261026). The three answers to one problem are not independent, so the problem is the unit"),
+        ("By-problem 95% interval", "2.5% to 97.5% quantiles over 5,000 resamples of the 18 problems (seed 20261026). The three answers to one problem are not independent, so the problem is the unit"),
         ("Cost", "List price × the token counts in the API's `usage`, cache writes and reads included"),
     ], [
         ("格", "一个模型 × 思考模式 × 推理档位的组合。每格把 18 道题各答 3 次，共 54 个回答"),
@@ -889,8 +916,8 @@ def environment_block(chinese, prefix, detailed):
     os_cn = client["os"].replace("Ubuntu 24.04, kernel ", "Ubuntu 24.04，内核 ")
     if not detailed:
         return tr(chinese,
-            f"**Environment of this run.** Client: Azure VM `Standard_D4s_v5` in East US 2 running {client['os']}, Python {client['python']}, httpx {client['httpx']}; the same VM that ran the direct coding matrix, holding only the gateway key. Gateway: LiteLLM 1.106.2 built from [`deploy/Dockerfile`](deploy/Dockerfile), image digest `{digest}`, one replica with 2 vCPU and 4 GiB on Azure Container Apps in East US 2, [`config.yaml`](deploy/config.yaml) with `drop_params: false` and zero retries. Target: the three Foundry deployments above, model version 2, GlobalStandard; responses reported `inference_geo: global`. The client VM was stopped and restarted once by the operator between {run['started_utc']} and {run['completed_utc']}. In-run gateway telemetry and the gateway's own request log were not captured. [Full record]({source}); the results page tabulates it.",
-            f"**本批次的运行环境。** 客户端：East US 2 的 Azure VM `Standard_D4s_v5`，{os_cn}，Python {client['python']}，httpx {client['httpx']}；与直连编码矩阵同一台 VM，只持有网关入口密钥。网关：LiteLLM 1.106.2，由 [`deploy/Dockerfile`](deploy/Dockerfile) 构建，镜像 digest `{digest}`，East US 2 的 Azure Container Apps 上 1 个副本（2 vCPU、4 GiB），[`config.yaml`](deploy/config.yaml) 设 `drop_params: false`、零重试。目标：上述三个 Foundry 部署，模型版本 2，GlobalStandard；响应报告 `inference_geo: global`。{run['started_utc']} 到 {run['completed_utc']} 之间操作者停止并重启过一次客户端 VM。未采集网关运行中的遥测和网关自己的请求日志。[完整记录]({source})；结果页有分项表格。")
+            f"**Environment of the 2026-10-26–27 run.** Client: Azure VM `Standard_D4s_v5` in East US 2 running {client['os']}, Python {client['python']}, httpx {client['httpx']}; the same VM that ran the direct coding matrix, holding only the gateway key. Gateway: LiteLLM 1.106.2 built from [`deploy/Dockerfile`](deploy/Dockerfile), image digest `{digest}`, one replica with 2 vCPU and 4 GiB on Azure Container Apps in East US 2, [`config.yaml`](deploy/config.yaml) with `drop_params: false` and zero retries. Target: the three Foundry deployments above, model version 2, GlobalStandard; responses reported `inference_geo: global`. The client VM was stopped and restarted once by the operator between {run['started_utc']} and {run['completed_utc']}. In-run gateway telemetry and the gateway's own request log were not captured. [Full record]({source}); the results page tabulates it.",
+            f"**2026-10-26 至 10-27 批次的运行环境。** 客户端：East US 2 的 Azure VM `Standard_D4s_v5`，{os_cn}，Python {client['python']}，httpx {client['httpx']}；与直连编码矩阵同一台 VM，只持有网关入口密钥。网关：LiteLLM 1.106.2，由 [`deploy/Dockerfile`](deploy/Dockerfile) 构建，镜像 digest `{digest}`，East US 2 的 Azure Container Apps 上 1 个副本（2 vCPU、4 GiB），[`config.yaml`](deploy/config.yaml) 设 `drop_params: false`、零重试。目标：上述三个 Foundry 部署，模型版本 2，GlobalStandard；响应报告 `inference_geo: global`。{run['started_utc']} 到 {run['completed_utc']} 之间操作者停止并重启过一次客户端 VM。未采集网关运行中的遥测和网关自己的请求日志。[完整记录]({source})；结果页有分项表格。")
     rows = tr(chinese, [
         ("Client", client["compute"], f"{client['os']}; Python {client['python']}, httpx {client['httpx']}, azure-identity {client['azure_identity']}; runs [`aca_cache_matrix.py`]({prefix}gateway-cache/aca_cache_matrix.py), which imports the measured `claude_api.py` and `bench.py` unchanged; holds only the gateway key"),
         ("Gateway", gateway["service"], f"LiteLLM 1.106.2 built from [`deploy/Dockerfile`]({prefix}deploy/Dockerfile) on the digest-pinned official base; built image digest `{digest}`; {gateway['revision']}; [`config.yaml`]({prefix}deploy/config.yaml) with `drop_params: false` and zero retries; HTTPS-only ingress with a /32 allow-list"),
@@ -910,8 +937,8 @@ def environment_block(chinese, prefix, detailed):
     lines += [f"| {a} | {b} | {c} |" for a, b, c in rows]
     return "\n\n".join([
         tr(chinese,
-           f"**Environment of this run.** Read from the operator's management-plane readbacks and the client VM's records after the run; identifiers that would name the subscription, resource group, hosts or addresses are omitted. [Full record]({source}).",
-           f"**本批次的运行环境。** 取自运行后操作者的管理面读回和客户端 VM 自己的记录；会暴露订阅、资源组、主机或地址的标识已省略。[完整记录]({source})。"),
+           f"**Environment of the 2026-10-26–27 run.** Read from the operator's management-plane readbacks and the client VM's records after the run; identifiers that would name the subscription, resource group, hosts or addresses are omitted. [Full record]({source}).",
+           f"**2026-10-26 至 10-27 批次的运行环境。** 取自运行后操作者的管理面读回和客户端 VM 自己的记录；会暴露订阅、资源组、主机或地址的标识已省略。[完整记录]({source})。"),
         "\n".join(lines),
         tr(chinese,
            f"Not captured: in-run CPU, memory or replica-restart telemetry on the gateway, packet captures, and the gateway's own request log for this batch, which is the outbound-audit gap stated below. The digest identifies the operator's built image; rebuilding [`deploy/Dockerfile`]({prefix}deploy/Dockerfile) yields a different digest from the same pinned base.",
@@ -1005,10 +1032,11 @@ def gateway_snapshot(chinese, detailed=False):
     prefix = "../" if detailed else ""
     source = prefix + "evidence/gateway-cache-20261026"
     suffix = "_CN" if chinese else ""
-    heading = "##" if detailed else "###"
-    parts = [f'{heading} ' + tr(chinese, "ACA gateway: performance results", "ACA 网关：性能测试结果")]
     if detailed:
-        parts.insert(0, '<a id="aca-gateway-snapshot"></a>')
+        parts = ['<a id="aca-gateway-snapshot"></a>',
+                 "## " + tr(chinese, "ACA gateway: performance results", "ACA 网关：性能测试结果")]
+    else:
+        parts = ["### " + tr(chinese, "Result 2: ACA gateway performance results", "结果 2：ACA 网关性能测试结果")]
     parts.append(tr(chinese,
         f"**Complete collection, not universal success.** All {coverage['observed_requests']}/{coverage['planned_requests']} requests are retained: {coverage['observed_warmups']} warm-ups and {coverage['observed_measured']} measured answers. The run reached `{facts['status']}` at `{facts['run_updated_utc']}`. Failures and truncations remain in the counts. [Collection verification]({source}/collection-status.json).",
         f"**请求已收齐，不等于全部通过。** 已保留 {coverage['observed_requests']}/{coverage['planned_requests']} 次请求：{coverage['observed_warmups']} 次预热、{coverage['observed_measured']} 份正式答案。运行在 `{facts['run_updated_utc']}` 达到 `{facts['status']}`；失败和截断仍保留在统计中。[采集验收]({source}/collection-status.json)。"))
@@ -1050,7 +1078,7 @@ def gateway_snapshot(chinese, detailed=False):
         truncated = sum(item["statuses"].get("max_tokens", 0) for item in cells)
         summary = facts["by_model"].get(deployment, {})
         table.append(f"| {NAME[model]} | {facts['final_requests'].get(deployment, 0)}/{facts['planned'][deployment]} | {completed} | {truncated} | {summary.get('completed_pairs', 0)} | {summary.get('groups', 0)} |")
-    parts.append(tr(chinese, "### Completion and cache evidence", "### 完成情况与缓存证据"))
+    parts.append(("### " if detailed else "#### ") + tr(chinese, "Completion and cache evidence", "完成情况与缓存证据"))
     if detailed:
         parts.append("\n".join(table))
     parts.append(tr(chinese,
@@ -1078,7 +1106,10 @@ def gateway_snapshot(chinese, detailed=False):
         parts.append(tr(chinese,
             f"**Evidence boundary.** Per-request outbound audit is not retained for the current batch. Earlier gateway traces cannot replace it. Parameter evidence and the separate audit are in [Results](docs/results{suffix}.md#aca-gateway-snapshot).",
             f"**证据边界。** 当前批次未保留逐请求出站审计，不能用早期网关日志补齐；参数证据和独立审计见[结果页](docs/results{suffix}.md#aca-gateway-snapshot)。"))
-    parts.append(tr(chinese, "### Code correctness after performance", "### 性能之后：代码正确率"))
+    if detailed:
+        parts.append(tr(chinese, "### Code correctness after performance", "### 性能之后：代码正确率"))
+    else:
+        parts.append(tr(chinese, "### Result 3: Code correctness after performance", "### 结果 3：性能之后：代码正确率"))
     parts.append(tr(chinese,
         f"**Method.** The same {score['denominator']} measured answers, excluding only warm-ups, were graded with the official SWE-bench harness {score_manifest['official_source']['installed_version']} at commit `{score_manifest['official_source']['commit']}`. The official `extract_diff` function extracted predictions; no answer repair or new model call was used. Each cell/repeat has a separate run ID. All {score_check['gold_controls']} selected gold controls passed. [Frozen inputs, native reports and verifier]({score_source}/verification.json).",
         f"**方法。** 对同一批 {score['denominator']} 份正式答案评分，只排除预热。使用官方 SWE-bench {score_manifest['official_source']['installed_version']}，固定提交 `{score_manifest['official_source']['commit']}`；由官方 `extract_diff` 提取补丁，没有替模型修答案，也没有新增模型调用。每个配置／重复次数使用独立 run ID；所选 {score_check['gold_controls']} 道金标准全部通过。[冻结输入、官方报告与验算]({score_source}/verification.json)。"))
@@ -1098,8 +1129,8 @@ def gateway_snapshot(chinese, detailed=False):
         f"**Ambiguity retained.** {len(score_check['official_ambiguous_flags'])} official `no_tests_collected` flags remain unresolved. Each associated log first collected 92 top-level tests, includes nested zero-collection output, and shows `NameError: cached_eval`; none was silently removed or relabeled. [Six source-linked reviews]({score_source}/ambiguous-review.json). The [environment inventory]({score_source}/environment.json) was captured after evaluation, not as in-run telemetry.",
         f"**保留疑义。** {len(score_check['official_ambiguous_flags'])} 条官方 `no_tests_collected` 模糊标记仍保留为未解决。对应日志先收集了 92 项顶层测试，包含嵌套的零收集输出，并出现 `NameError: cached_eval`；没有暗中删除或改判。[六条来源复核]({score_source}/ambiguous-review.json)。[环境清单]({score_source}/environment.json)是在评分后采集，不冒充运行时遥测。"))
     parts.append(tr(chinese,
-        f"**Evidence and replay.** [Facts]({source}/interim-facts.json), [export hashes and redactions]({source}/_export_manifest.json), [Opus]({source}/responses_opus.jsonl), [Sonnet]({source}/responses_sonnet.jsonl), [Haiku]({source}/responses_haiku.jsonl). The metrics-only projection omits prompt/answer bodies, thinking signatures, private endpoints and other headers; it is not a correctness-scoring dataset. Replay instructions are in [Testing]({'testing' if detailed else 'docs/testing'}{suffix}.md#aca-snapshot-replay).",
-        f"**证据与复算。** [统计结果]({source}/interim-facts.json)、[导出哈希与脱敏范围]({source}/_export_manifest.json)、[Opus 记录]({source}/responses_opus.jsonl)、[Sonnet 记录]({source}/responses_sonnet.jsonl)、[Haiku 记录]({source}/responses_haiku.jsonl)。指标投影省略提示与回答正文、思考签名、私有端点和其他响应头，不能用于代码正确率评分。复算命令见[测试页]({'testing' if detailed else 'docs/testing'}{suffix}.md#aca-snapshot-replay)。"))
+        f"**Evidence and replay.** [Facts]({source}/interim-facts.json), [export hashes and redactions]({source}/_export_manifest.json), [Opus]({source}/responses_opus.jsonl), [Sonnet]({source}/responses_sonnet.jsonl), [Haiku]({source}/responses_haiku.jsonl). The metrics-only projection omits prompt/answer bodies, thinking signatures, private endpoints and other headers; it is not a correctness-scoring dataset. Replay instructions are in [Testing]({'TESTING' if detailed else 'docs/TESTING'}{suffix}.md#aca-snapshot-replay).",
+        f"**证据与复算。** [统计结果]({source}/interim-facts.json)、[导出哈希与脱敏范围]({source}/_export_manifest.json)、[Opus 记录]({source}/responses_opus.jsonl)、[Sonnet 记录]({source}/responses_sonnet.jsonl)、[Haiku 记录]({source}/responses_haiku.jsonl)。指标投影省略提示与回答正文、思考签名、私有端点和其他响应头，不能用于代码正确率评分。复算命令见[测试页]({'TESTING' if detailed else 'docs/TESTING'}{suffix}.md#aca-snapshot-replay)。"))
     return "\n\n".join(parts)
 
 
@@ -1164,7 +1195,48 @@ python -B gateway-cache/swebench_score.py collect --out "$SCORE"
 
 
 def results(d, gateway, chinese):
+    suffix = "_CN" if chinese else ""
+    m = matrix_numbers(d)
+    k = cache_numbers(d)
+    ha = thinking(d, "haiku")
+    accepted = sum(status == 200 for row in support_matrix_rows(d) for status in row["efforts"].values())
+    auto_share = span(k["auto_share"][0], k["auto_share"][1], lambda v: pct(v, 0)) + "%"
+    low_s, high_s = sorted(abs(v) for v in k["auto_saving"])
+    auto_saving = span(low_s, high_s, lambda v: pct(v, 0)) + "%"
+    facts = read_json(ROOT / "evidence/gateway-cache-20261026/interim-facts.json")
+    coverage = facts["coverage"]
+    score = read_json(ROOT / "evidence/gateway-score-20261027/score-summary.json")
+    warm_read = pct(facts["by_model"]["claude-opus-5-5"]["warm"]["read_share"], 2)
+    summary_list = "\n".join(tr(chinese, [
+        "Four results, in the order of the questions:",
+        "",
+        f"1. [Accepted parameters and cache controls](#result-1-accepted-parameters-and-cache-controls): {accepted} of 54 `adaptive`/`between_tools`/`disabled` × effort cells returned HTTP 200 on 2026-10-26 (`enabled` with `budget_tokens` and non-default sampling returned HTTP 400); automatic `cache_control` read {auto_share} on turns 2–4 and cut cost {auto_saving}.",
+        f"2. [ACA gateway performance results](#result-2-aca-gateway-performance-results): {coverage['observed_requests']}/{coverage['planned_requests']} requests retained in East US 2 on 2026-10-26–27 ({facts['groups_complete']} completed pairs, {facts['cache_hit_pairs']} cache-hit pairs reading {warm_read}% on request 2), total list-price cost {usd(facts['cost_usd'])}.",
+        f"3. [Code correctness after performance](#result-3-code-correctness-after-performance): {score['resolved']}/{score['denominator']} ({100 * score['resolved'] / score['denominator']:.2f}%) measured SWE-bench Lite answers resolved official tests on 2026-10-27; in the 2026-10-26 direct-VM coding matrix, {count(m['completed'])}/{count(m['measured'])} measured answers completed (Opus 54/54 in every cell, Haiku {pct(ha['difference'], sign=True)} points with `adaptive`).",
+        f"4. [LiteLLM gateway forwarding check (2026-10-24)](#result-4-litellm-gateway-forwarding-check-2026-10-24): {gateway['requests']}/50 requests completed across 10 five-turn configurations ({usd(gateway['costUsd'])} list-price cost), with every forwarded field verified unchanged in outbound provider traces.",
+    ], [
+        "按问题的先后顺序，4 个结果：",
+        "",
+        f"1. [接受的参数与提示缓存控制](#结果-1接受的参数与提示缓存控制)：2026-10-26 参数探测中，`adaptive`/`between_tools`/`disabled` 与档位共 54 格有 {accepted} 格返回 HTTP 200（`enabled` 加 `budget_tokens` 及非默认采样参数返回 HTTP 400）；自动 `cache_control` 在第 2–4 轮读取 {auto_share}，费用降低 {auto_saving}。",
+        f"2. [ACA 网关性能测试结果](#结果-2aca-网关性能测试结果)：2026-10-26 至 10-27 在 East US 2 保留 {coverage['observed_requests']}/{coverage['planned_requests']} 次请求（{facts['groups_complete']} 组完整配对，{facts['cache_hit_pairs']} 组缓存命中配对，第 2 次输入读取占比 {warm_read}%），总标价费用 {usd(facts['cost_usd'])}。",
+        f"3. [性能之后：代码正确率](#结果-3性能之后代码正确率)：2026-10-27 对 {score['denominator']} 份 SWE-bench Lite 正式答案官方评分解决 {score['resolved']}/{score['denominator']}（{100 * score['resolved'] / score['denominator']:.2f}%）；2026-10-26 直连 VM 编码矩阵完成 {count(m['completed'])}/{count(m['measured'])} 份正式请求（Opus 每格 54/54，Haiku 开启 `adaptive` 高 {pct(ha['difference'], sign=True)} 个百分点）。",
+        f"4. [LiteLLM 网关透传检查（2026-10-24）](#结果-4litellm-网关透传检查2026-10-24)：10 种五轮配置 {gateway['requests']}/50 请求全部完成（标价费用 {usd(gateway['costUsd'])}），出站 provider trace 确认全部透传字段原样到达 Foundry。",
+    ]))
+    where_from = tr(chinese,
+        f"Where they come from: the East US 2 ACA cache matrix ({coverage['observed_requests']} requests, 2026-10-26 to 2026-10-27) is recorded in [`evidence/gateway-cache-20261026/`](evidence/gateway-cache-20261026/); official SWE-bench Lite grading ({score['denominator']} answers, 2026-10-27) is in [`evidence/gateway-score-20261027/`](evidence/gateway-score-20261027/); the 2026-10-26 direct-VM parameter probe ({d['runs']['probe']['requests']} requests), coding matrix ({count(m['requests'])} requests) and prompt-cache test ({count(k['requests'])} requests) are in [`evidence/coding-matrix-20261026/`](evidence/coding-matrix-20261026/) with public-vs-measured diffs in [provenance.json](evidence/coding-matrix-20261026/provenance.json); the 2026-10-24 Japan East gateway audit (50 requests) is in [`evidence/requests.json`](evidence/requests.json) and [`evidence/summary.json`](evidence/summary.json). Full per-cell tables, probe messages and per-turn cache breakdowns are in [docs/results.md](docs/results.md); offline checks, replay and grading commands are in [docs/TESTING.md](docs/TESTING.md).",
+        f"数据来源：East US 2 ACA 缓存矩阵（{coverage['observed_requests']} 次请求，2026-10-26 至 2026-10-27）记录在 [`evidence/gateway-cache-20261026/`](evidence/gateway-cache-20261026/)；官方 SWE-bench Lite 评分（{score['denominator']} 份答案，2026-10-27）在 [`evidence/gateway-score-20261027/`](evidence/gateway-score-20261027/)；2026-10-26 直连 VM 参数探测（{d['runs']['probe']['requests']} 次）、编码矩阵（{count(m['requests'])} 次）与提示缓存测试（{count(k['requests'])} 次）在 [`evidence/coding-matrix-20261026/`](evidence/coding-matrix-20261026/)，公开脚本相对实测脚本的差异记录在 [provenance.json](evidence/coding-matrix-20261026/provenance.json)；2026-10-24 Japan East 网关审计（50 次）在 [`evidence/requests.json`](evidence/requests.json) 和 [`evidence/summary.json`](evidence/summary.json)。完整逐格表格、探测报错原文与每轮缓存明细见 [docs/results_CN.md](docs/results_CN.md)；离线检查、复算与评分命令见 [docs/TESTING_CN.md](docs/TESTING_CN.md)。")
+    result1 = "\n\n".join([
+        tr(chinese, "### Result 1: Accepted parameters and cache controls", "### 结果 1：接受的参数与提示缓存控制"),
+        tr(chinese,
+           f"On 2026-10-26 the direct-VM parameter probe sent {d['runs']['probe']['requests']} requests ({d['runs']['probe']['http'][200]} × HTTP 200, {d['runs']['probe']['http'][400]} × HTTP 400; list-price cost {usd(d['runs']['probe']['cost'])}). All three models accepted `adaptive` across all five effort levels plus omitted effort; Sonnet 5.5 also accepted `between_tools` at `low`/`medium`/`high`/omitted, Haiku 5.5 accepted `disabled` at `low`/`medium`/`high`/omitted, and Opus 5.5 rejected every thinking-off mode. `thinking.type: \"enabled\"` with `budget_tokens` and all non-default sampling parameters returned HTTP 400. See Table 1 and Table 2 above and [the verbatim HTTP 400 messages](docs/results.md#parameter-probe-2026-10-26). In the 2026-10-26 direct-VM cache test ({count(k['requests'])} requests, all HTTP 200), omitting `cache_control` produced 0 cache reads and 0 writes across all {count(m['requests'])} matrix requests and 24 cache-baseline requests; top-level automatic `cache_control` read {auto_share} on turns 2–4 and cut conversation cost {auto_saving}.",
+           f"2026-10-26 的直连 VM 参数探测共发 {d['runs']['probe']['requests']} 次请求（{d['runs']['probe']['http'][200]} 次 HTTP 200、{d['runs']['probe']['http'][400]} 次 HTTP 400，标价费用 {usd(d['runs']['probe']['cost'])}）。三个模型均在全部 5 个档位及不传档位下接受 `adaptive`；Sonnet 5.5 另在 `low`/`medium`/`high`/不传档位下接受 `between_tools`，Haiku 5.5 在同等档位接受 `disabled`，Opus 5.5 拒绝所有关闭思考的模式。`thinking.type: \"enabled\"` 加 `budget_tokens` 以及所有非默认采样参数均返回 HTTP 400。详见上方表 1、表 2 及[探测报错原文](docs/results_CN.md#参数探测)。在 2026-10-26 直连 VM 缓存测试（{count(k['requests'])} 次请求，全部 HTTP 200）中，不传 `cache_control` 时全部 {count(m['requests'])} 次矩阵请求和 24 次缓存基线请求读写均为 0；顶层自动 `cache_control` 在第 2–4 轮读取 {auto_share}，对话费用降低 {auto_saving}。"),
+    ])
+    result4_heading = tr(chinese, "### Result 4: LiteLLM gateway forwarding check (2026-10-24)",
+                         "### 结果 4：LiteLLM 网关透传检查（2026-10-24）")
     parts = [
+        summary_list,
+        where_from,
+        result1,
         gateway_snapshot(chinese),
         tr(chinese,
            "**Historical results only.** The following direct-VM measurements belong to the retired method. In particular, the 21-cell coding matrix omitted `cache_control` and does not meet the current ACA cache-enabled protocol. The Japan East gateway check is separately dated. None of these numbers is a result from the current East US 2 ACA run.",
@@ -1174,7 +1246,8 @@ def results(d, gateway, chinese):
         request_block(d, chinese),
         tr(chinese, "**How each number is measured, and the scripts.**", "**每个指标怎么测、用哪个脚本。**"), timing_table(chinese),
         caution(d, chinese), grids(d, chinese), stands_out(d, chinese), caching(d, chinese),
-        gateway_summary(gateway, chinese), runs_table(d, gateway, chinese), limits(d, chinese), navigation(chinese),
+        result4_heading,
+        gateway_summary(gateway, chinese), runs_table(d, gateway, chinese), limits(d, chinese),
         directories(chinese),
     ]
     return "\n\n".join(parts)
@@ -1188,25 +1261,52 @@ def gateway_steps(chinese):
     first_problem = manifest["problems"][0]["id"]
     return "\n\n".join([
         tr(chinese,
-            "| Order | Execution location | Action and completion check |\n|---|---|---|\n"
-            f"| 1 | Azure configuration workstation | Prepare Foundry and ACA LiteLLM; verify the active image and identities in [gateway setup](docs/testing{suffix}.md#gateway-setup) |\n"
-            "| 2 | Linux measurement client | Install dependencies and rebuild the hash-checked input |\n"
-            "| 3 | Same Linux client | Supply the HTTPS gateway origin and private key |\n"
-            "| 4 | Same Linux client | Run one cache pair and check native write/read evidence |\n"
-            "| 5 | Same Linux client | Run all frozen configurations into a new directory |\n"
-            "| 6 | Same Linux client | Analyze that directory, retaining failures and missing requests |",
-            "| 顺序 | 执行位置 | 操作与完成观察 |\n|---|---|---|\n"
-            f"| 1 | Azure 配置工作机 | 准备 Foundry 和 ACA LiteLLM，按[网关部署](docs/testing{suffix}.md#gateway-setup)核对活动镜像与身份 |\n"
-            "| 2 | Linux 测量客户端 | 安装依赖并重建通过哈希校验的输入 |\n"
-            "| 3 | 同一 Linux 客户端 | 配置 HTTPS 网关地址，私下输入入口密钥 |\n"
-            "| 4 | 同一 Linux 客户端 | 运行一组缓存对照，检查原生写入与读取 |\n"
-            "| 5 | 同一 Linux 客户端 | 在新目录运行全部固定配置 |\n"
-            "| 6 | 同一 Linux 客户端 | 分析该目录，保留失败与缺失请求 |"),
+            "| Order | Where | What | Command | Takes about |\n|---|---|---|---|---|\n"
+            "| 1 | Local workstation (Windows or Linux) | Clone this folder and run all offline checks and 63 unit tests | `git clone --sparse`, `python -B -m unittest discover -s tests -v` | about 20 seconds |\n"
+            f"| 2 | Azure configuration workstation | Prepare Foundry and ACA LiteLLM if you do not have a gateway yet | See [gateway setup](docs/TESTING{suffix}.md#gateway-setup) steps 1–4 | not recorded |\n"
+            "| 3 | Linux measurement client | Install dependencies and rebuild the hash-checked 12-problem input | `python -B gateway-cache/build_swebench_problems.py --manifest data/gateway-cache-problems.json --out \"$WORK/problems.json\"` | not recorded |\n"
+            "| 4 | Same Linux client | Supply the HTTPS gateway origin and private key | `export GATEWAY_URL=...`, `read -r -s -p ... CLAUDE_GATEWAY_KEY` | not recorded |\n"
+            "| 5 | Same Linux client | Run one cache pair (2 measured repeats) and verify native write/read evidence | `python -u gateway-cache/aca_cache_matrix.py --only-cells ... --repeats 2` | not recorded |\n"
+            "| 6 | Same Linux client | Run all 26 frozen configurations (650 requests) into a new directory and analyze | `python -u gateway-cache/aca_cache_matrix.py ...`, `python -B gateway-cache/analyze_cache_matrix.py --check` | not recorded (2026-10-26–27 run spanned 9.5 h wall time with VM stop/start) |",
+            "| 顺序 | 在哪里 | 做什么 | 命令 | 大约用时 |\n|---|---|---|---|---|\n"
+            "| 1 | 本机（Windows 或 Linux） | 稀疏检出本目录并运行全部离线检查和 63 个单元测试 | `git clone --sparse`、`python -B -m unittest discover -s tests -v` | 约 20 秒 |\n"
+            f"| 2 | Azure 配置工作机 | 若尚未部署网关，先准备 Foundry 和 ACA LiteLLM | 按[网关部署](docs/TESTING{suffix}.md#gateway-setup)第 1–4 步 | 未记录 |\n"
+            "| 3 | Linux 测量客户端 | 安装依赖并重建通过哈希校验的 12 道题输入 | `python -B gateway-cache/build_swebench_problems.py --manifest data/gateway-cache-problems.json --out \"$WORK/problems.json\"` | 未记录 |\n"
+            "| 4 | 同一 Linux 客户端 | 配置 HTTPS 网关地址，私下输入入口密钥 | `export GATEWAY_URL=...`、`read -r -s -p ... CLAUDE_GATEWAY_KEY` | 未记录 |\n"
+            "| 5 | 同一 Linux 客户端 | 运行一组缓存对照（2 次正式重复），检查原生写入与读取 | `python -u gateway-cache/aca_cache_matrix.py --only-cells ... --repeats 2` | 未记录 |\n"
+            "| 6 | 同一 Linux 客户端 | 在新目录运行全部 26 项固定配置（650 次请求）并分析 | `python -u gateway-cache/aca_cache_matrix.py ...`、`python -B gateway-cache/analyze_cache_matrix.py --check` | 未记录（2026-10-26 至 10-27 跨越 9.5 小时，含 VM 停机重启） |"),
         tr(chinese,
-            f"**Prerequisites and scope.** Use Bash on a Linux client with Python 3.12 or 3.13 and an existing ACA gateway. To reproduce the measured placement, use East US 2 for the client, gateway and Foundry resource; GlobalStandard still does not promise an inference region. Without a gateway, complete steps 1-4 of [gateway setup](docs/testing{suffix}.md#gateway-setup), then return here. Allow the measurement client's actual egress /32 in ingress restrictions; a separate configuration workstation needs its own allowed /32. The gateway uses managed identity for Foundry; the client uses only the gateway key. Model calls and infrastructure incur charges. These reorganized public command blocks have not been run on a fresh cloud environment in this update.",
-            f"**前提与范围。** 在已有 Linux 客户端使用 Bash、Python 3.12 或 3.13，并准备好 ACA 网关。复现本次位置条件时，客户端、网关和 Foundry 资源均使用 East US 2；GlobalStandard 仍不承诺推理区域。还没有网关时，先完成[网关部署](docs/testing{suffix}.md#gateway-setup)第 1-4 步，再回到这里。Ingress 必须放行实际测量客户端的出口 /32；配置工作机不同时，单独放行它的 /32。调用 Foundry 的是网关托管身份，客户端只使用入口密钥。模型调用和基础设施会计费；本轮未在全新云环境执行这些重组后的公开命令。"),
-        tr(chinese, "**1. Prepare the client and frozen input.** Start in the parent of your checkout. Reuse an existing compatible Python environment; the conditional creates one only when no environment is active and no local one exists.",
-           "**1. 准备客户端和固定输入。** 从仓库工作副本的父目录开始。已有兼容 Python 环境就复用；下面仅在未激活环境且本地环境不存在时创建环境。"),
+            f"**Prerequisites and scope.** Use Bash on a Linux client with Python 3.12 or 3.13 and an existing ACA gateway; on Windows, clone with `-c core.longpaths=true` so the long SWE-bench report paths under `evidence/gateway-score-20261027/logs/` check out cleanly. To reproduce the measured placement, use East US 2 for the client, gateway and Foundry resource; GlobalStandard still does not promise an inference region. Without a gateway, complete steps 1-4 of [gateway setup](docs/TESTING{suffix}.md#gateway-setup), then return here. Allow the measurement client's actual egress /32 in ingress restrictions; a separate configuration workstation needs its own allowed /32. The gateway uses managed identity for Foundry; the client uses only the gateway key. Model calls and infrastructure incur charges. These reorganized public command blocks have not been run on a fresh cloud environment in this update.",
+            f"**前提与范围。** 实测采集需在已有 Linux 客户端使用 Bash、Python 3.12 或 3.13，并准备好 ACA 网关；在 Windows 上克隆须加 `-c core.longpaths=true`，避免 `evidence/gateway-score-20261027/logs/` 下的长路径检出不完整。复现本次位置条件时，客户端、网关和 Foundry 资源均使用 East US 2；GlobalStandard 仍不承诺推理区域。还没有网关时，先完成[网关部署](docs/TESTING{suffix}.md#gateway-setup)第 1-4 步，再回到这里。Ingress 必须放行实际测量客户端的出口 /32；配置工作机不同时，单独放行它的 /32。调用 Foundry 的是网关托管身份，客户端只使用入口密钥。模型调用和基础设施会计费；本轮未在全新云环境执行这些重组后的公开命令。"),
+        tr(chinese, "### 1. Get the code and run the offline tests", "### 1. 获取代码并运行离线测试"),
+        tr(chinese, "These commands need no Azure sign-in or model key and run the same offline checks as CI:",
+           "以下命令不需要 Azure 登录或模型密钥，执行与 CI 相同的离线检查："),
+        r'''```bash
+git clone -c core.longpaths=true --filter=blob:none --sparse --depth=1 https://github.com/david-xinyuwei/david-share.git
+cd david-share
+git sparse-checkout set Agents/Claude-Foundry-LiteLLM-Performance
+cd Agents/Claude-Foundry-LiteLLM-Performance
+python -m pip install -r coding-matrix/requirements.txt
+python -B coding-matrix/analyze.py --run-dir evidence/coding-matrix-20261026/matrix --check
+python -B coding-matrix/cache_analyze.py --run-dir evidence/coding-matrix-20261026/cache --check
+python -B scripts/analyze.py --check
+python -B scripts/render_docs.py --check
+python -B -m unittest discover -s tests -v
+```''',
+        tr(chinese, "Expected output (each `--check` exits 0 with `PASS` and the 63 unit tests end with `OK`):",
+           "预期输出（每条 `--check` 以 0 退出并输出 `PASS`，63 个单元测试以 `OK` 结束）："),
+        r'''```text
+{"status": "PASS", "run": "matrix", "requests_total": 1155, "cells": 21}
+{"status": "PASS", "run": "cache", "requests_sent": 264}
+{"status": "PASS", "requests": 50, "configurations": 10, "costUsd": 0.78989513}
+{"status": "PASS", "artifacts": 14, "mode": "check"}
+Ran 63 tests in <n>s
+
+OK
+```''',
+        tr(chinese, "### 2. Prepare the Linux client and frozen input", "### 2. 准备 Linux 客户端和固定输入"),
+        tr(chinese, "Start in the parent of your checkout on the Linux measurement client. Reuse an existing compatible Python environment; the conditional creates one only when no environment is active and no local one exists.",
+           "在 Linux 测量客户端仓库工作副本的父目录开始。已有兼容 Python 环境就复用；下面仅在未激活环境且本地环境不存在时创建环境。"),
         r'''```bash
 set -euo pipefail
 test -d david-share || git clone --depth 1 --filter=blob:none https://github.com/david-xinyuwei/david-share.git
@@ -1225,8 +1325,9 @@ python -B gateway-cache/build_swebench_problems.py \
         tr(chinese,
             f"Expect PASS, revision `{manifest['source']['revision']}` and {len(manifest['problems'])} problems. The builder checks the parquet, problem order, source commits and prompt hashes before writing the prepared JSON. A mismatch stops the run; do not substitute a newer dataset. The downloaded data and later responses stay under ignored `private/`.",
             f"预期 PASS、版本 `{manifest['source']['revision']}` 和 {len(manifest['problems'])} 道题。构建器在写出 JSON 前检查 parquet、题目顺序、源码提交及提示哈希。不一致就停止，不改用更新的数据集。下载数据及后续响应都保存在已忽略的 `private/` 下。"),
-        tr(chinese, "**2. Configure the gateway, not the Foundry endpoint.** Get the HTTPS origin from Container Apps Ingress, without `/v1/messages` or `/anthropic`. Enter the key yourself; never put it in a command, screenshot or Git.",
-           "**2. 配置网关，不填 Foundry 直连端点。** 从 Container Apps 的 Ingress 获取 HTTPS 源地址，不带 `/v1/messages` 或 `/anthropic`。密钥由使用者私下输入，不写进命令、截图或 Git。"),
+        tr(chinese, "### 3. Configure the gateway, not the Foundry endpoint", "### 3. 配置网关，不填 Foundry 直连端点"),
+        tr(chinese, "Get the HTTPS origin from Container Apps Ingress, without `/v1/messages` or `/anthropic`. Enter the key yourself; never put it in a command, screenshot or Git.",
+           "从 Container Apps 的 Ingress 获取 HTTPS 源地址，不带 `/v1/messages` 或 `/anthropic`。密钥由使用者私下输入，不写进命令、截图或 Git。"),
         r'''```bash
 export GATEWAY_URL="https://<your-container-app-fqdn>"
 read -r -s -p 'Gateway key (private): ' CLAUDE_GATEWAY_KEY
@@ -1237,9 +1338,10 @@ export CLAUDE_GATEWAY_BUDGET_ROOT="$WORK"
         tr(chinese,
             "Aliases are `opus55-standard`, `sonnet55-standard` and `haiku55-standard` in `deploy/config.yaml`; the existing gateway adapter maps the runner's model names to them. No direct-Foundry fallback is used. Configure matching aliases before continuing.",
             "`deploy/config.yaml` 中的别名为 `opus55-standard`、`sonnet55-standard`、`haiku55-standard`，现有网关适配器将运行器模型名映射到这些别名；不会兜底直连 Foundry。别名不一致时先修正配置。"),
+        tr(chinese, "### 4. Verify one cache pair first", "### 4. 先验证一组缓存对照"),
         tr(chinese,
-            "**3. Verify one cache pair first.** This diagnostic plans one warm-up plus two measured requests. Its seed is separate from the full run, so it does not prewarm the full run's group prefix. Approve its model spend before executing.",
-            "**3. 先验证一组缓存对照。** 此诊断计划一次预热及两次正式请求。它使用独立种子，不给后续全矩阵的组前缀预热。执行前确认本步骤的模型费用。"),
+            "This diagnostic plans one warm-up plus two measured requests. Its seed is separate from the full run, so it does not prewarm the full run's group prefix. Approve its model spend before executing.",
+            "此诊断计划一次预热及两次正式请求。它使用独立种子，不给后续全矩阵的组前缀预热。执行前确认本步骤的模型费用。"),
         "```bash\n" + f'''GATE="$WORK/gate"
 python -u gateway-cache/aca_cache_matrix.py --run-dir "$GATE" \\
   --source coding-matrix --gateway-url "$GATEWAY_URL" --problems "$WORK/problems.json" \\
@@ -1252,9 +1354,10 @@ python -c 'import json,sys; record=json.load(open(sys.argv[1], encoding="utf-8")
         tr(chinese,
             "Expect CACHE_PAIR_VERIFIED, two completed measured answers and native cache read after write. HTTP 200 alone is not enough. For 401/403 check the gateway key, ingress and gateway identity; for 400 inspect the actual parameter error; for 429 inspect the returned limit and pacing; for missing reads inspect the prefix, elapsed gap and route. A TCP check below 50 ms is only this runner's heuristic, not proof of location. Keep failures and their request identifiers.",
             "预期 CACHE_PAIR_VERIFIED、两份完整正式回答，以及先写后读的原生缓存证据。HTTP 200 不够。401/403 检查入口密钥、Ingress 和网关身份；400 看实际参数错误；429 看返回的限流维度与发送节奏；没有读取时检查前缀、间隔和路由。运行器的 TCP 低于 50 毫秒检查只是启发式条件，不证明地域。失败和请求标识都要保留。"),
+        tr(chinese, "### 5. Run and analyze the full matrix", "### 5. 运行并分析全矩阵"),
         tr(chinese,
-            "**4. Run and analyze the full matrix.** Use the same shell and a new directory. The frozen probe fixes 26 configurations, 12 problems and two measured repeats, plus warm-ups: 650 planned requests. A new seed changes ordering and group identifiers while preserving the protocol and problem texts; results need not equal the published run. The example's USD 85 stop threshold is not a guaranteed cost cap because calls can be in flight. The adapter also stops at USD 95 accounted under WORK, reserving USD 5 of its USD 100 guard; check current prices before choosing budgets.",
-            "**4. 运行并分析全矩阵。** 仍在同一终端，新建运行目录。冻结的探测清单固定 26 种配置、12 道题、两次正式重复及预热，共 650 个计划请求。新种子改变顺序和组标识，协议与题目正文不变；不要求数字等于已发布结果。示例的 85 美元是停止阈值，不是严格费用上限，因为可能有在途请求。适配器另对 WORK 下已计费用设置 95 美元停止阈值、预留 5 美元，合计 100 美元保护；选择预算前须查当前价格。"),
+            "Use the same shell and a new directory. The frozen probe fixes 26 configurations, 12 problems and two measured repeats, plus warm-ups: 650 planned requests. A new seed changes ordering and group identifiers while preserving the protocol and problem texts; results need not equal the published run. The example's USD 85 stop threshold is not a guaranteed cost cap because calls can be in flight. The adapter also stops at USD 95 accounted under WORK, reserving USD 5 of its USD 100 guard; check current prices before choosing budgets.",
+            "仍在同一终端，新建运行目录。冻结的探测清单固定 26 种配置、12 道题、两次正式重复及预热，共 650 个计划请求。新种子改变顺序和组标识，协议与题目正文不变；不要求数字等于已发布结果。示例的 85 美元是停止阈值，不是严格费用上限，因为可能有在途请求。适配器另对 WORK 下已计费用设置 95 美元停止阈值、预留 5 美元，合计 100 美元保护；选择预算前须查当前价格。"),
         r'''```bash
 RUN="$WORK/matrix"
 printf 'RUN_DIRECTORY=%s\n' "$RUN"
@@ -1267,11 +1370,33 @@ python -B gateway-cache/analyze_cache_matrix.py --run-dir "$RUN" --out "$RUN/fac
 unset CLAUDE_GATEWAY_KEY
 ```''',
         tr(chinese,
-            f"The analyzer reads this RUN, not the published fixture. Expect `facts match`; separately check `coverage.collection_complete`, all 26 cells, transport errors, truncations and native cache pairs in facts.json. BUDGET_STOP or missing requests is not completion. The foreground process can be interrupted with Ctrl+C; this does not stop cloud resources. Use the printed directory in another terminal for `tail -F <run-directory>/progress.log`, or read its run.json for a snapshot. Keep the same inputs, seed and run directory when resuming; first re-enter the private key. [New-answer grading and separate outbound audit](docs/testing{suffix}.md#fresh-aca-analysis) are separate stages, not covered by `facts match`.",
-            f"分析器读取本次 RUN，不读取已发布快照。预期 `facts match`；还须检查 facts.json 的 `coverage.collection_complete`、全部 26 格、传输错误、截断和原生缓存配对。BUDGET_STOP 或缺请求不算完成。前台进程可用 Ctrl+C 中断，这不会停止云资源。另开终端，用已输出目录运行 `tail -F <run-directory>/progress.log` 持续查看，或读取该目录的 run.json 看快照。续跑必须保留输入、种子和原运行目录，并先重新私下输入密钥。[新答案评分与独立出站审计](docs/testing{suffix}.md#fresh-aca-analysis)是另外的阶段，不由 `facts match` 覆盖。"),
+            f"The analyzer reads `\"$RUN\"`, not the published fixture. Expect `facts match`; separately check `coverage.collection_complete`, all 26 cells, transport errors, truncations and native cache pairs in facts.json. BUDGET_STOP or missing requests is not completion. The foreground process can be interrupted with Ctrl+C; this does not stop cloud resources. Use the printed directory in another terminal for `tail -F <run-directory>/progress.log`, or read its run.json for a snapshot. Keep the same inputs, seed and run directory when resuming; first re-enter the private key. [New-answer grading and separate outbound audit](docs/TESTING{suffix}.md#fresh-aca-analysis) are separate stages, not covered by `facts match`.",
+            f"分析器读取 `\"$RUN\"`，不读取已发布快照。预期 `facts match`；还须检查 facts.json 的 `coverage.collection_complete`、全部 26 格、传输错误、截断和原生缓存配对。BUDGET_STOP 或缺请求不算完成。前台进程可用 Ctrl+C 中断，这不会停止云资源。另开终端，用已输出目录运行 `tail -F <run-directory>/progress.log` 持续查看，或读取该目录的 run.json 看快照。续跑必须保留输入、种子和原运行目录，并先重新私下输入密钥。[新答案评分与独立出站审计](docs/TESTING{suffix}.md#fresh-aca-analysis)是另外的阶段，不由 `facts match` 覆盖。"),
         tr(chinese,
-            f"**Only inspecting saved results?** Use [offline replay](docs/testing{suffix}.md#aca-snapshot-replay); it needs no Azure credentials or model calls. Deployment, input reconstruction, fresh collection and offline replay have distinct acceptance checks.",
-            f"**只想核对已有结果？** 使用[离线复算](docs/testing{suffix}.md#aca-snapshot-replay)，无需 Azure 凭据或模型调用。部署、重建输入、新采集和离线复算的验收分别记录。"),
+            f"**Only inspecting saved results?** Use [offline replay](docs/TESTING{suffix}.md#aca-snapshot-replay); it needs no Azure credentials or model calls. Deployment, input reconstruction, fresh collection and offline replay have distinct acceptance checks.",
+            f"**只想核对已有结果？** 使用[离线复算](docs/TESTING{suffix}.md#aca-snapshot-replay)，无需 Azure 凭据或模型调用。部署、重建输入、新采集和离线复算的验收分别记录。"),
+        tr(chinese, "### If a step stops", "### 某一步停下来时"),
+        tr(chinese,
+            "| You see | Do |\n|---|---|\n"
+            "| `CLAUDE_GATEWAY_KEY is required` | Export `CLAUDE_GATEWAY_KEY` in the same shell via `read -r -s` (step 3) before starting the runner |\n"
+            "| `TCP connect median <n> ms >= 50 ms: not a same-region path` | Run the client from a VM in the same Azure region as the gateway (East US 2 in the 2026-10-26–27 run) |\n"
+            "| `Downloaded parquet differs from the frozen manifest` or `Selected problems, order or prompt hashes differ from the frozen manifest` | Stop and check the dataset revision against `data/gateway-cache-problems.json`; do not silently substitute a different dataset |\n"
+            "| `Unexpected model in gateway benchmark` | Use the three configured deployment names (`claude-opus-5-5`, `claude-sonnet-5-5`, `claude-haiku-5-5`) mapped in `gateway-cache/gateway_entry.py` and `deploy/config.yaml` |\n"
+            "| `BUDGET_LIMIT` or `status: BUDGET_STOP` in `run.json` | Inspect accounted spend under `$WORK` and `run.json`; raise `--budget-usd` only after approving additional spend, and resume in the same `$RUN` directory with the same seed |\n"
+            "| `<out> does not match the run records` | Re-run `analyze_cache_matrix.py` without `--check` for your own `$RUN`, or inspect why saved `interim-facts.json` differs from the JSONL records |\n"
+            "| `Duplicate final task_id in snapshot` | Inspect `responses_*.jsonl` in `$RUN` for duplicate final rows before re-running analysis |\n"
+            "| `Rendered output drift: <name>` | Run `python -B scripts/render_docs.py` to regenerate rendered pages from `scripts/render_docs.py` and `scripts/render_coding.py`, then re-run `--check` |\n"
+            "| `check-public` fails on Windows with missing files under `evidence/gateway-score-20261027/logs/` | Clone again with `git clone -c core.longpaths=true` or enable `git config --global core.longpaths true` before checkout |",
+            "| 看到的报错 | 怎么处理 |\n|---|---|\n"
+            "| `CLAUDE_GATEWAY_KEY is required` | 在同一终端按第 3 步用 `read -r -s` 导出 `CLAUDE_GATEWAY_KEY` 后再启动运行器 |\n"
+            "| `TCP connect median <n> ms >= 50 ms: not a same-region path` | 从与网关相同 Azure 区域的 VM 运行客户端（2026-10-26 至 10-27 批次在 East US 2） |\n"
+            "| `Downloaded parquet differs from the frozen manifest` 或 `Selected problems, order or prompt hashes differ from the frozen manifest` | 停止并对照 `data/gateway-cache-problems.json` 核对数据集版本，不要静默改用其他数据集 |\n"
+            "| `Unexpected model in gateway benchmark` | 使用 `gateway-cache/gateway_entry.py` 与 `deploy/config.yaml` 中映射的三个部署名（`claude-opus-5-5`、`claude-sonnet-5-5`、`claude-haiku-5-5`） |\n"
+            "| `BUDGET_LIMIT` 或 `run.json` 中的 `status: BUDGET_STOP` | 检查 `$WORK` 下已计费用与 `run.json`；确认追加预算后再调高 `--budget-usd`，并在原 `$RUN` 目录用同一 seed 续跑 |\n"
+            "| `<out> does not match the run records` | 对自己的 `$RUN` 不带 `--check` 重新运行 `analyze_cache_matrix.py`，或排查已保存的 `interim-facts.json` 与 JSONL 记录不一致的原因 |\n"
+            "| `Duplicate final task_id in snapshot` | 检查 `$RUN` 下 `responses_*.jsonl` 中的重复终态行后再重新分析 |\n"
+            "| `Rendered output drift: <name>` | 运行 `python -B scripts/render_docs.py` 按 `scripts/render_docs.py` 与 `scripts/render_coding.py` 重新渲染，再复跑 `--check` |\n"
+            "| Windows 上 `check-public` 报 `evidence/gateway-score-20261027/logs/` 缺文件 | 用 `git clone -c core.longpaths=true` 重新克隆，或先设置 `git config --global core.longpaths true` 再检出 |"),
     ])
 
 
@@ -1288,8 +1413,8 @@ def steps(d, chinese, historical=False):
               "**Current test entry.** New tests use the [ACA cache runner](gateway-cache/aca_cache_matrix.py) and its [launcher](gateway-cache/run.sh), with the [12-problem manifest](data/gateway-cache-problems.json). Requests go from the VM client through the gateway, with `cache_control` enabled; do not use the old direct-VM client for the current test.",
               "**当前测试入口。** 新测试使用 [ACA 缓存运行器](gateway-cache/aca_cache_matrix.py)及其[启动脚本](gateway-cache/run.sh)，输入为 [12 道题清单](data/gateway-cache-problems.json)。VM 客户端通过网关发送请求，并开启 `cache_control`；当前测试不使用旧直连客户端。"),
           tr(chinese,
-              f"**Retired direct-VM procedure: reference only.** The commands below document how the historical evidence was produced. They are not the current deployment or test instructions and must not be used for a new run under the ACA protocol. Historical procedures and offline evidence checks remain in [docs/testing.md](docs/testing{suffix}.md).",
-              f"**已取缔的 VM 直连流程，仅供历史参考。** 以下命令记录旧证据的产生方式，不是当前部署或测试步骤，不能用于按 ACA 协议开展的新测试。历史流程和离线证据检查保留在 [docs/testing_CN.md](docs/testing{suffix}.md)。"),
+              f"**Retired direct-VM procedure: reference only.** The commands below document how the historical evidence was produced. They are not the current deployment or test instructions and must not be used for a new run under the ACA protocol. Historical procedures and offline evidence checks remain in [docs/TESTING.md](docs/TESTING{suffix}.md).",
+              f"**已取缔的 VM 直连流程，仅供历史参考。** 以下命令记录旧证据的产生方式，不是当前部署或测试步骤，不能用于按 ACA 协议开展的新测试。历史流程和离线证据检查保留在 [docs/TESTING_CN.md](docs/TESTING{suffix}.md)。"),
         tr(chinese,
            f"**Execution boundary:** the 2026-10-26 results came from these scripts, on a VM created with the commands of step 3 under our own resource names. The repository was assembled afterwards. Step 4 was then run once from the same VM with the published `claude_api.py`, `pricing.py` and `call_once.py`: completed, HTTP {result['http_status']}, first visible text after {secs(result['first_text_s'])} s ([record](evidence/coding-matrix-20261026/readme-step4.json)). Steps 1 to 3 have not been re-run in a fresh subscription.",
            f"**执行边界：** 2026-10-26 的结果由这些脚本产生，所用 VM 由第 3 步的命令（换成我们自己的资源名）创建。仓库是事后整理的。整理后在同一台 VM 上用公开的 `claude_api.py`、`pricing.py` 和 `call_once.py` 运行了一次第 4 步：完成，HTTP {result['http_status']}，首个可见文字在 {secs(result['first_text_s'])} 秒后出现（[记录](evidence/coding-matrix-20261026/readme-step4.json)）。第 1 到 3 步还没有在全新订阅中重跑。"),
@@ -1365,8 +1490,8 @@ export FOUNDRY_ANTHROPIC_BASE="https://<foundry-resource>.services.ai.azure.com/
            f"Success: the answer, then a line such as `{sample}`, and exit code 0. HTTP 401 or 403: the role has not applied yet or was assigned on another resource; wait and retry. HTTP 400: the model does not accept that thinking mode or effort (see the first table). HTTP 404: the deployment name or the endpoint is wrong.",
            f"成功时先输出回答，再输出一行类似 `{sample}` 的结果，退出码 0。HTTP 401 或 403：角色还没生效，或者分配到了别的资源上，稍等后重试。HTTP 400：模型不接受这个思考模式或推理档位（见第一张表）。HTTP 404：部署名或端点写错了。"),
         tr(chinese,
-           f"**Done.** The three deployments answer a client in their own region with the parameters used here. To repeat the measurements, follow [docs/testing.md](docs/testing{suffix}.md).",
-           f"**完成。** 三个部署已能用这里的参数回答同区域客户端的请求。要重做测量，按 [docs/testing_CN.md](docs/testing{suffix}.md) 操作。"),
+           f"**Done.** The three deployments answer a client in their own region with the parameters used here. To repeat the measurements, follow [docs/TESTING.md](docs/TESTING{suffix}.md).",
+           f"**完成。** 三个部署已能用这里的参数回答同区域客户端的请求。要重做测量，按 [docs/TESTING_CN.md](docs/TESTING{suffix}.md) 操作。"),
         tr(chinese,
            "**Remove resources only after the owner approves; this is not part of deployment.** Each block removes one thing; run only the one you need.",
            "**只有在资源所有者同意后才删除资源；这不是部署步骤。** 每个代码块只删除一样东西，只运行需要的那一个。"),
@@ -1525,11 +1650,11 @@ def results_page(d, chinese):
     out.append(tr(chinese,
                   f"**Input.** Every request carried the same system prompt, adapted from Aider's whole-file edit format, and one user message per problem built as in Aider's benchmark: the exercise's stub files, its instructions and Aider's closing instruction. The model does not see the tests. The system prompt, verbatim ({len(problems['system_prompt'])} characters):",
                   f"**输入。** 每个请求都带同一个系统提示（改编自 Aider 的整文件编辑格式），以及按 Aider 评测方式为每道题生成的一条用户消息：待补全的文件、题目说明和 Aider 的收尾要求。模型看不到测试。系统提示原文（{len(problems['system_prompt'])} 个字符）："))
-    out.append("````text\n" + problems["system_prompt"].rstrip("\n") + "\n````")
+    out.append("~~~~text\n" + problems["system_prompt"].rstrip("\n") + "\n~~~~")
     out.append(tr(chinese,
                   f"The shortest of the 18 user messages, `{shortest['id']}`, verbatim ({count(shortest['user_message_chars'])} characters):",
                   f"18 条用户消息中最短的一条，`{shortest['id']}`，原文（{count(shortest['user_message_chars'])} 个字符）："))
-    out.append("````text\n" + shortest["user_message"].rstrip("\n") + "\n````")
+    out.append("~~~~text\n" + shortest["user_message"].rstrip("\n") + "\n~~~~")
     out.append(tr(chinese,
                   "All 18 messages and their SHA-256 are in [problems.json](../evidence/coding-matrix-20261026/matrix/problems.json). The 18 problems, three per language:",
                   "18 条消息原文及其 SHA-256 在 [problems.json](../evidence/coding-matrix-20261026/matrix/problems.json)。18 道题，每种语言 3 道："))
@@ -1699,7 +1824,7 @@ def cache_section(d, chinese):
     out.append(tr(chinese,
                   f"**Input.** The system prompt has two blocks: `Conversation <nonce>. ` followed by the instructions below, then `Repository files:` followed by three httpx 0.28.1 source files ({', '.join('`' + f + '`' for f in ctx['repo_files'])}; {count(ctx['context_chars']['repo'])} characters). The nonce makes every conversation start cold; a *second conversation* reuses the nonce of the one before it. A larger context of five files ({count(ctx['context_chars']['large'])} characters) was used only for cold and warm pairs. The instructions, verbatim:",
                   f"**输入。** 系统提示分两块：先是 `Conversation <nonce>. ` 加下面的说明，然后是 `Repository files:` 加三个 httpx 0.28.1 源文件（{'、'.join('`' + f + '`' for f in ctx['repo_files'])}；{count(ctx['context_chars']['repo'])} 个字符）。nonce 让每段对话都从冷缓存开始；*新对话* 复用前一段对话的 nonce。五个文件的更大上下文（{count(ctx['context_chars']['large'])} 个字符）只用于冷热对照。说明原文："))
-    out.append("````text\n" + ctx["instructions"] + "\n````")
+    out.append("~~~~text\n" + ctx["instructions"] + "\n~~~~")
     out.append(tr(chinese, "The four questions, verbatim, in order:", "四个问题原文，按顺序："))
     out.append(questions)
     out.append(tr(chinese,
@@ -1785,6 +1910,29 @@ python -B -m unittest discover -s tests -v
             "- **`scripts/render_docs.py --check`** 如果 README、结果页、复测页或图与按证据重新生成的结果不同就失败。",
             "- **测试** 还会检查导出清单的哈希、题目清单与实测提示是否一致、评分器的文件提取、流解析器在本地测试服务器下的行为（完整、截断、HTTP 429 和 `max_tokens` 的流）、篡改运行记录后检查会失败、没有公开私有名称或地址，以及装有 PowerShell 7 时的网关采集器。本地服务器只测试解析逻辑，不是关于 Foundry 的证据。",
         ])),
+        tr(chinese,
+           "### Offline unit tests (63 tests)\n\n"
+           "| Test class | File | Tests | What it asserts |\n|---|---|---:|---|\n"
+           "| `EvidenceTests` | `tests/test_coding_matrix.py` | 19 | Recomputes 2026-10-26 matrix and cache facts, rejects tampered records, checks export manifests and provenance SHA-256, checks prompt hashes, parameter/cache SVGs, topology SVG, homepage environment/scope boundaries and matched-effort thinking comparisons |\n"
+           "| `GatewayCacheAnalysisTests` | `tests/test_coding_matrix.py` | 10 | Verifies frozen 12-problem manifest, per-request output-rate formula, 624-answer official SWE-bench check-public parity, 26-cell ACA snapshot recomputation and tables, partial snapshot handling, duplicate task rejection, retried 429 accounting, expired cache exclusion and public projection redaction |\n"
+           "| `AnalysisTests` | `tests/test_coding_matrix.py` | 1 | Verifies deterministic by-problem bootstrap intervals and matched thinking-on vs thinking-off differences |\n"
+           "| `JudgeExtractionTests` | `tests/test_coding_matrix.py` | 5 | Verifies whole-file code block extraction for named paths, basenames, unnamed single-file blocks, no-code responses and unclosed fences |\n"
+           "| `StreamParserTests` | `tests/test_coding_matrix.py` | 4 | Exercises `claude_api.stream_message` against a local HTTP test server for complete, truncated, `max_tokens` and HTTP 429 streams |\n"
+           "| `EvidenceTests` | `tests/test_evidence.py` | 13 | Validates 2026-10-24 gateway evidence (50 requests, $0.78989513), rejects missing turns/altered denominators/changed questions/mode mismatches/bad timing order, checks generated page parity, README structure, bilingual code blocks, links/images, inputs-before-tables and public-identity/signature boundaries |\n"
+           "| `RunAuditTests` | `tests/test_evidence.py` | 8 | Audits raw gateway runs against provider traces (JSON and console JSONL), rejects missing/wrong/conflicting traces, missing turns, duplicate requests, truncated streams and `--check` writes |\n"
+           "| `RunnerTests` | `tests/test_evidence.py` | 3 | Exercises `scripts/invoke_case.ps1`, `scripts/check_gateway.ps1` and `scripts/run_matrix.ps1` with PowerShell 7 against local HTTP stubs and paths containing spaces/brackets |\n\n"
+           "**What the offline tests do not test:** live Foundry or ACA gateway calls, real inference latency or throughput, fresh Azure deployment of `deploy/Dockerfile`, or re-running Docker SWE-bench evaluations.",
+           "### 离线单元测试（63 项）\n\n"
+           "| 测试类 | 文件 | 用例数 | 断言内容 |\n|---|---|---:|---|\n"
+           "| `EvidenceTests` | `tests/test_coding_matrix.py` | 19 | 复算 2026-10-26 编码矩阵与缓存汇总、拒绝被篡改记录、校验导出清单与来源 SHA-256、核对题目哈希、参数／缓存／拓扑 SVG、首页环境与范围声明以及同档位思考对比 |\n"
+           "| `GatewayCacheAnalysisTests` | `tests/test_coding_matrix.py` | 10 | 核对冻结 12 题清单、逐请求输出速率公式、624 份官方 SWE-bench 公开复算、26 格 ACA 快照复算与性能表、不完整快照、重复 task 拒绝、429 重试计数、过期缓存排除与公开脱敏投影 |\n"
+           "| `AnalysisTests` | `tests/test_coding_matrix.py` | 1 | 验证按题目自助重抽 95% 区间及开启／关闭思考差值的确定性 |\n"
+           "| `JudgeExtractionTests` | `tests/test_coding_matrix.py` | 5 | 验证整文件代码块提取（带路径、仅文件名、单文件匿名块、无代码回答、未闭合围栏） |\n"
+           "| `StreamParserTests` | `tests/test_coding_matrix.py` | 4 | 用本地 HTTP 测试服务器测试 `claude_api.stream_message` 对完整流、截断流、`max_tokens` 流与 HTTP 429 的处理 |\n"
+           "| `EvidenceTests` | `tests/test_evidence.py` | 13 | 校验 2026-10-24 网关证据（50 请求、$0.78989513）、拒绝缺轮次／分母被改／问题被改／模式不匹配／时间乱序、核对生成页面一致性、README 结构、双语代码块、链接／图片、输入先于结果表以及隐私与签名边界 |\n"
+           "| `RunAuditTests` | `tests/test_evidence.py` | 8 | 将原始网关运行与 provider trace（JSON 与控制台 JSONL）对齐审计，拒绝缺失／错误／冲突 trace、缺轮次、重复请求、截断流以及 `--check` 写入文件 |\n"
+           "| `RunnerTests` | `tests/test_evidence.py` | 3 | 在安装 PowerShell 7 时用本地 HTTP 桩和含空格／方括号路径测试 `scripts/invoke_case.ps1`、`scripts/check_gateway.ps1` 与 `scripts/run_matrix.ps1` |\n\n"
+           "**离线测试未覆盖：** 在线调用 Foundry 或 ACA 网关、真实推理延迟与吞吐、`deploy/Dockerfile` 在新订阅中的端到端部署，以及重新在 Docker 中运行 SWE-bench 评测。"),
         tr(chinese,
            "CI runs the same on Ubuntu and Windows with Python 3.12 and 3.13 ([workflow](https://github.com/david-xinyuwei/david-share/blob/master/.github/workflows/claude-foundry-performance-ci.yml)).",
            "CI 在 Ubuntu 和 Windows 上用 Python 3.12 和 3.13 运行同样的检查（[workflow](https://github.com/david-xinyuwei/david-share/blob/master/.github/workflows/claude-foundry-performance-ci.yml)）。"),

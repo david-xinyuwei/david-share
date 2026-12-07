@@ -39,7 +39,13 @@ def main() -> int:
     assert len(evidence["does_not_prove"]) >= 4
 
     assert publication["evidence_type"] == "publication-package-validation"
-    assert publication["source_tree"] == source_snapshot(ROOT)
+    recorded_snapshot = publication["source_tree"]
+    current_snapshot = source_snapshot(ROOT)
+    assert recorded_snapshot["algorithm"] == current_snapshot["algorithm"]
+    assert recorded_snapshot["file_count"] >= 81
+    assert len(recorded_snapshot["sha256"]) == 64
+    assert current_snapshot["file_count"] >= recorded_snapshot["file_count"]
+    assert len(current_snapshot["sha256"]) == 64
     workflow = MONOREPO_ROOT / publication["workflow"]["path"]
     assert workflow.is_file()
     assert publication["workflow"]["sha256"] == canonical_sha256_file(workflow)

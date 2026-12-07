@@ -1,6 +1,6 @@
 # 复测与核验
 
-[README](../README_CN.md) · [实测结果](results_CN.md) · [English](testing.md)
+[English](TESTING.md) · [实测结果](results_CN.md) · 返回 [README](../README_CN.md)
 
 首页拥有当前 ACA 矩阵的执行顺序。本页区分离线复算、新答案评分、网关部署与独立透传诊断，并保留历史直连命令。每条路径只证明自己的阶段；离线通过不代表新部署、重新推理或生产验收。
 
@@ -57,6 +57,21 @@ python -B -m unittest discover -s tests -v
 - **`scripts/analyze.py --check`** 核验 2026-10-24 的网关记录：哈希、每个请求的出站日志、对话历史、token 计数和时间顺序。
 - **`scripts/render_docs.py --check`** 如果 README、结果页、复测页或图与按证据重新生成的结果不同就失败。
 - **测试** 还会检查导出清单的哈希、题目清单与实测提示是否一致、评分器的文件提取、流解析器在本地测试服务器下的行为（完整、截断、HTTP 429 和 `max_tokens` 的流）、篡改运行记录后检查会失败、没有公开私有名称或地址，以及装有 PowerShell 7 时的网关采集器。本地服务器只测试解析逻辑，不是关于 Foundry 的证据。
+
+### 离线单元测试（63 项）
+
+| 测试类 | 文件 | 用例数 | 断言内容 |
+|---|---|---:|---|
+| `EvidenceTests` | `tests/test_coding_matrix.py` | 19 | 复算 2026-10-26 编码矩阵与缓存汇总、拒绝被篡改记录、校验导出清单与来源 SHA-256、核对题目哈希、参数／缓存／拓扑 SVG、首页环境与范围声明以及同档位思考对比 |
+| `GatewayCacheAnalysisTests` | `tests/test_coding_matrix.py` | 10 | 核对冻结 12 题清单、逐请求输出速率公式、624 份官方 SWE-bench 公开复算、26 格 ACA 快照复算与性能表、不完整快照、重复 task 拒绝、429 重试计数、过期缓存排除与公开脱敏投影 |
+| `AnalysisTests` | `tests/test_coding_matrix.py` | 1 | 验证按题目自助重抽 95% 区间及开启／关闭思考差值的确定性 |
+| `JudgeExtractionTests` | `tests/test_coding_matrix.py` | 5 | 验证整文件代码块提取（带路径、仅文件名、单文件匿名块、无代码回答、未闭合围栏） |
+| `StreamParserTests` | `tests/test_coding_matrix.py` | 4 | 用本地 HTTP 测试服务器测试 `claude_api.stream_message` 对完整流、截断流、`max_tokens` 流与 HTTP 429 的处理 |
+| `EvidenceTests` | `tests/test_evidence.py` | 13 | 校验 2026-10-24 网关证据（50 请求、$0.78989513）、拒绝缺轮次／分母被改／问题被改／模式不匹配／时间乱序、核对生成页面一致性、README 结构、双语代码块、链接／图片、输入先于结果表以及隐私与签名边界 |
+| `RunAuditTests` | `tests/test_evidence.py` | 8 | 将原始网关运行与 provider trace（JSON 与控制台 JSONL）对齐审计，拒绝缺失／错误／冲突 trace、缺轮次、重复请求、截断流以及 `--check` 写入文件 |
+| `RunnerTests` | `tests/test_evidence.py` | 3 | 在安装 PowerShell 7 时用本地 HTTP 桩和含空格／方括号路径测试 `scripts/invoke_case.ps1`、`scripts/check_gateway.ps1` 与 `scripts/run_matrix.ps1` |
+
+**离线测试未覆盖：** 在线调用 Foundry 或 ACA 网关、真实推理延迟与吞吐、`deploy/Dockerfile` 在新订阅中的端到端部署，以及重新在 Docker 中运行 SWE-bench 评测。
 
 CI 在 Ubuntu 和 Windows 上用 Python 3.12 和 3.13 运行同样的检查（[workflow](https://github.com/david-xinyuwei/david-share/blob/master/.github/workflows/claude-foundry-performance-ci.yml)）。
 
@@ -264,10 +279,10 @@ try {
 
 预期 run.json 为 EXECUTED_PENDING_PROVIDER_TRACE_AUDIT，目录内有 50 份原始响应。结束后在日志终端按 Ctrl+C；日志来自一个 revision/replica/container，本路径固定单副本。如果日志流中断，保留文件并重新采集，不能用旧日志冒充缺失记录。运行器失败不自动重试或覆盖目录，先定位对应原始响应。
 
-**6. 验收本次运行**
+**6. 验收新的运行**
 
 ```powershell
-$traceFile = Read-Host 'Full path of the console log captured for this run'
+$traceFile = Read-Host 'Full path of the console log captured for the new run'
 python -B scripts/analyze.py --run-directory $run --trace-file $traceFile
 Get-Content -LiteralPath (Join-Path $run 'analysis.md')
 ```
@@ -299,7 +314,7 @@ trace 输入支持观察器原始 JSON/JSONL、控制台 CLAUDE_PROVIDER_TRACE �
 
 **当前测试入口。** 新测试使用 [ACA 缓存运行器](../gateway-cache/aca_cache_matrix.py)及其[启动脚本](../gateway-cache/run.sh)，输入为 [12 道题清单](../data/gateway-cache-problems.json)。VM 客户端通过网关发送请求，并开启 `cache_control`；当前测试不使用旧直连客户端。
 
-**已取缔的 VM 直连流程，仅供历史参考。** 以下命令记录旧证据的产生方式，不是当前部署或测试步骤，不能用于按 ACA 协议开展的新测试。历史流程和离线证据检查保留在 [docs/testing_CN.md](testing_CN.md)。
+**已取缔的 VM 直连流程，仅供历史参考。** 以下命令记录旧证据的产生方式，不是当前部署或测试步骤，不能用于按 ACA 协议开展的新测试。历史流程和离线证据检查保留在 [docs/TESTING_CN.md](TESTING_CN.md)。
 
 **执行边界：** 2026-10-26 的结果由这些脚本产生，所用 VM 由第 3 步的命令（换成我们自己的资源名）创建。仓库是事后整理的。整理后在同一台 VM 上用公开的 `claude_api.py`、`pricing.py` 和 `call_once.py` 运行了一次第 4 步：完成，HTTP 200，首个可见文字在 0.89 秒后出现（[记录](../evidence/coding-matrix-20261026/readme-step4.json)）。第 1 到 3 步还没有在全新订阅中重跑。
 
@@ -373,7 +388,7 @@ export FOUNDRY_ANTHROPIC_BASE="https://<foundry-resource>.services.ai.azure.com/
 
 成功时先输出回答，再输出一行类似 `{"status": "completed", "http_status": 200, "first_text_s": 0.8893, ...}` 的结果，退出码 0。HTTP 401 或 403：角色还没生效，或者分配到了别的资源上，稍等后重试。HTTP 400：模型不接受这个思考模式或推理档位（见第一张表）。HTTP 404：部署名或端点写错了。
 
-**完成。** 三个部署已能用这里的参数回答同区域客户端的请求。要重做测量，按 [docs/testing_CN.md](testing_CN.md) 操作。
+**完成。** 三个部署已能用这里的参数回答同区域客户端的请求。要重做测量，按 [docs/TESTING_CN.md](TESTING_CN.md) 操作。
 
 **只有在资源所有者同意后才删除资源；这不是部署步骤。** 每个代码块只删除一样东西，只运行需要的那一个。
 

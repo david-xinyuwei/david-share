@@ -1,6 +1,6 @@
 # Testing and Reproduction
 
-[README](../README.md) · [Results](results.md) · [中文](testing_CN.md)
+[中文](TESTING_CN.md) · [Results](results.md) · back to the [README](../README.md)
 
 The README owns the current ACA matrix execution sequence. This page separates offline replay, new-answer grading, gateway deployment and a separate forwarding diagnostic, followed by historical direct commands. Each path proves only its own stage; offline success is not a fresh deployment, inference run or production acceptance.
 
@@ -57,6 +57,21 @@ Done when every command exits 0, each check prints `"status": "PASS"` and the te
 - **`scripts/analyze.py --check`** verifies the 2026-10-24 gateway records: hashes, the outbound log of every request, history, token accounting and timing order.
 - **`scripts/render_docs.py --check`** fails if a README, results or testing page or a figure differs from a fresh render of the evidence.
 - **The tests** also check the export manifest hashes, the problem list against the measured prompts, the scorer's file extraction, the stream parser against a local test server (complete, truncated, HTTP 429 and `max_tokens` streams), that a tampered run record makes the check fail, that no private name or address is published, and the gateway collector with PowerShell 7 when it is installed. The local server tests the parser only; it is not evidence about Foundry.
+
+### Offline unit tests (63 tests)
+
+| Test class | File | Tests | What it asserts |
+|---|---|---:|---|
+| `EvidenceTests` | `tests/test_coding_matrix.py` | 19 | Recomputes 2026-10-26 matrix and cache facts, rejects tampered records, checks export manifests and provenance SHA-256, checks prompt hashes, parameter/cache SVGs, topology SVG, homepage environment/scope boundaries and matched-effort thinking comparisons |
+| `GatewayCacheAnalysisTests` | `tests/test_coding_matrix.py` | 10 | Verifies frozen 12-problem manifest, per-request output-rate formula, 624-answer official SWE-bench check-public parity, 26-cell ACA snapshot recomputation and tables, partial snapshot handling, duplicate task rejection, retried 429 accounting, expired cache exclusion and public projection redaction |
+| `AnalysisTests` | `tests/test_coding_matrix.py` | 1 | Verifies deterministic by-problem bootstrap intervals and matched thinking-on vs thinking-off differences |
+| `JudgeExtractionTests` | `tests/test_coding_matrix.py` | 5 | Verifies whole-file code block extraction for named paths, basenames, unnamed single-file blocks, no-code responses and unclosed fences |
+| `StreamParserTests` | `tests/test_coding_matrix.py` | 4 | Exercises `claude_api.stream_message` against a local HTTP test server for complete, truncated, `max_tokens` and HTTP 429 streams |
+| `EvidenceTests` | `tests/test_evidence.py` | 13 | Validates 2026-10-24 gateway evidence (50 requests, $0.78989513), rejects missing turns/altered denominators/changed questions/mode mismatches/bad timing order, checks generated page parity, README structure, bilingual code blocks, links/images, inputs-before-tables and public-identity/signature boundaries |
+| `RunAuditTests` | `tests/test_evidence.py` | 8 | Audits raw gateway runs against provider traces (JSON and console JSONL), rejects missing/wrong/conflicting traces, missing turns, duplicate requests, truncated streams and `--check` writes |
+| `RunnerTests` | `tests/test_evidence.py` | 3 | Exercises `scripts/invoke_case.ps1`, `scripts/check_gateway.ps1` and `scripts/run_matrix.ps1` with PowerShell 7 against local HTTP stubs and paths containing spaces/brackets |
+
+**What the offline tests do not test:** live Foundry or ACA gateway calls, real inference latency or throughput, fresh Azure deployment of `deploy/Dockerfile`, or re-running Docker SWE-bench evaluations.
 
 CI runs the same on Ubuntu and Windows with Python 3.12 and 3.13 ([workflow](https://github.com/david-xinyuwei/david-share/blob/master/.github/workflows/claude-foundry-performance-ci.yml)).
 
@@ -264,15 +279,15 @@ try {
 
 Expect EXECUTED_PENDING_PROVIDER_TRACE_AUDIT in run.json and 50 raw responses. Then press Ctrl+C in the log terminal. Logs come from one revision/replica/container; this path uses one replica. If streaming breaks, preserve the file and capture again; never substitute older logs for missing calls. Failed runs are not silently retried or overwritten; inspect the recorded failing response first.
 
-**6. Audit this run**
+**6. Audit the new run**
 
 ```powershell
-$traceFile = Read-Host 'Full path of the console log captured for this run'
+$traceFile = Read-Host 'Full path of the console log captured for the new run'
 python -B scripts/analyze.py --run-directory $run --trace-file $traceFile
 Get-Content -LiteralPath (Join-Path $run 'analysis.md')
 ```
 
-Expect status=PASS, requests=50 and providerCalls=50, with analysis.json and analysis.md identifying this run directory. Missing logs, wrong models, missing turns, truncated streams or usage mismatch fail without falling back to published evidence. Repeat --trace-file for several log files; --check validates without writing.
+Expect status=PASS, requests=50 and providerCalls=50, with analysis.json and analysis.md identifying that run directory. Missing logs, wrong models, missing turns, truncated streams or usage mismatch fail without falling back to published evidence. Repeat --trace-file for several log files; --check validates without writing.
 
 **Upgrade, rollback and stop**: save the current image digest before upgrading, update to the new digest and repeat step 4. On failure update to the saved digest and recheck. Single-replica maintenance may interrupt requests. Ctrl+C stops only the client; temporary container files may be lost on restart, so retain local responses and traces first. Only after the resource owner approves stopping, deactivate all active revisions of this dedicated app in Portal Revision management and verify zero replicas. ACR, environment and logging may still incur charges; decide on those separately and never delete shared resources.
 
@@ -299,7 +314,7 @@ All 650 ACA request records and grading outcomes for 624 measured answers are re
 
 **Current test entry.** New tests use the [ACA cache runner](../gateway-cache/aca_cache_matrix.py) and its [launcher](../gateway-cache/run.sh), with the [12-problem manifest](../data/gateway-cache-problems.json). Requests go from the VM client through the gateway, with `cache_control` enabled; do not use the old direct-VM client for the current test.
 
-**Retired direct-VM procedure: reference only.** The commands below document how the historical evidence was produced. They are not the current deployment or test instructions and must not be used for a new run under the ACA protocol. Historical procedures and offline evidence checks remain in [docs/testing.md](testing.md).
+**Retired direct-VM procedure: reference only.** The commands below document how the historical evidence was produced. They are not the current deployment or test instructions and must not be used for a new run under the ACA protocol. Historical procedures and offline evidence checks remain in [docs/TESTING.md](TESTING.md).
 
 **Execution boundary:** the 2026-10-26 results came from these scripts, on a VM created with the commands of step 3 under our own resource names. The repository was assembled afterwards. Step 4 was then run once from the same VM with the published `claude_api.py`, `pricing.py` and `call_once.py`: completed, HTTP 200, first visible text after 0.89 s ([record](../evidence/coding-matrix-20261026/readme-step4.json)). Steps 1 to 3 have not been re-run in a fresh subscription.
 
@@ -373,7 +388,7 @@ export FOUNDRY_ANTHROPIC_BASE="https://<foundry-resource>.services.ai.azure.com/
 
 Success: the answer, then a line such as `{"status": "completed", "http_status": 200, "first_text_s": 0.8893, ...}`, and exit code 0. HTTP 401 or 403: the role has not applied yet or was assigned on another resource; wait and retry. HTTP 400: the model does not accept that thinking mode or effort (see the first table). HTTP 404: the deployment name or the endpoint is wrong.
 
-**Done.** The three deployments answer a client in their own region with the parameters used here. To repeat the measurements, follow [docs/testing.md](testing.md).
+**Done.** The three deployments answer a client in their own region with the parameters used here. To repeat the measurements, follow [docs/TESTING.md](TESTING.md).
 
 **Remove resources only after the owner approves; this is not part of deployment.** Each block removes one thing; run only the one you need.
 

@@ -2,6 +2,7 @@
 
 [![Models](https://img.shields.io/badge/models-Opus%20%C2%B7%20Sonnet%20%C2%B7%20Haiku%205.5-0078D4)](#目的)
 [![Measured](https://img.shields.io/badge/measured-2026--10--26%20to%2010--27-0078D4)](#实现效果)
+[![Tests](https://img.shields.io/badge/offline%20tests-63%20unittest-0078D4)](docs/TESTING_CN.md)
 [![CI](https://github.com/david-xinyuwei/david-share/actions/workflows/claude-foundry-performance-ci.yml/badge.svg)](https://github.com/david-xinyuwei/david-share/actions/workflows/claude-foundry-performance-ci.yml)
 
 作者：魏新宇 — Microsoft AI Lead Senior System Engineer · [English](README.md)
@@ -9,6 +10,13 @@
 ## 目的
 
 **测什么。** 测 Claude Opus 5.5、Sonnet 5.5 和 Haiku 5.5 以 [Hosted on Azure](https://platform.claude.com/docs/en/build-with-claude/claude-in-microsoft-foundry#hosting-options) 方式部署在 Microsoft Foundry 上时的表现：模型版本 2，即 Anthropic 运营、运行在 Azure 基础设施上的服务，部署类型为 GlobalStandard。对每个编码请求，我们测首个可见文字和完整回答各要等多久、写出的代码能否通过题目自带的单元测试、按标价花多少钱。下表中的请求设置会同时改变这几项，有些组合还会直接返回 HTTP 400；只看请求成功看不出这些。
+
+1. Microsoft Foundry 上的 Claude Opus 5.5、Sonnet 5.5 和 Haiku 5.5 接受哪些思考模式、推理档位和提示缓存设置？
+2. 在 East US 2 经 Azure Container Apps 上的 LiteLLM 并开启 1 小时顶层提示缓存时，全部 26 种被接受配置的首字延迟、完整耗时、输出速率、缓存读取占比与费用各是多少？
+3. 在 12 道选定的 SWE-bench Lite 题目（624 份正式答案）上，有多少份通过官方测试？2026-10-26 直连 VM 编码矩阵与缓存测试表现如何？
+4. LiteLLM 网关是否将模型、思考模式、推理档位、流式开关、`max_tokens` 与缓存标记原样透传到 Foundry？
+
+结论与实测数据见[实现效果](#实现效果)（完整逐格表格与历史记录在 [docs/results_CN.md](docs/results_CN.md)）。运行离线检查或复现 East US 2 ACA 矩阵见[操作步骤](#操作步骤)（离线复算、SWE-bench 评分与网关部署在 [docs/TESTING_CN.md](docs/TESTING_CN.md)）。
 
 **本轮 ACA 已完成：** 已保存 650/650 次请求，624 份正式答案已评分。下面先看性能，再看正确率。[完整结果](docs/results_CN.md#aca-gateway-snapshot)。
 
@@ -18,7 +26,13 @@
 
 <img src="images/topology-zh.svg" width="900" alt="当前开启缓存的测试路径：Linux VM 客户端经 East US 2 的 Azure Container Apps 上的 LiteLLM 调用三个 Microsoft Foundry Claude 部署。提示缓存在 Foundry 侧；客户端记录时间和原生 usage。" />
 
-图中展示美东二网关路径，不是历史 VM 直连结果的路径。[运行器](gateway-cache/aca_cache_matrix.py)使用[12 道题清单](data/gateway-cache-problems.json)：26 个被接受的模式／档位组合，每题每格原样发送两次，另有 26 个预热请求，已收齐 650 次。请求顶层 `cache_control` 为 `ephemeral`，有效期 `1h`；第1次写入，第2次检查原生缓存读取。这是重复请求，不是连续对话轮次，也不是关闭缓存的对照。完整性能表按请求次序分别列数，并保留全部正式答案的代码测试结果。历史结果保留原日期与调用路径。原创说明图，使用未修改的 [Azure 图标](images/icon-sources.json)。
+图中展示：美东二网关路径，不是历史 VM 直连结果的路径。[运行器](gateway-cache/aca_cache_matrix.py)使用[12 道题清单](data/gateway-cache-problems.json)：26 个被接受的模式／档位组合，每题每格原样发送两次，另有 26 个预热请求，已收齐 650 次。请求顶层 `cache_control` 为 `ephemeral`，有效期 `1h`；第1次写入，第2次检查原生缓存读取。这是重复请求，不是连续对话轮次，也不是关闭缓存的对照。完整性能表按请求次序分别列数，并保留全部正式答案的代码测试结果。历史结果保留原日期与调用路径。原创说明图，使用未修改的 [Azure 图标](images/icon-sources.json)。
+
+开始之前要知道 4 点：
+- **测试日期与模型版本。** East US 2 ACA 缓存矩阵（650 次请求）在 2026-10-26 至 2026-10-27 运行，SWE-bench 评分在 2026-10-27 完成；直连 VM 参数探测、编码矩阵与缓存测试在 2026-10-26 运行；Japan East 网关透传检查在 2026-10-24 运行。全部部署均为 Foundry 模型版本 2（Hosted on Azure，GlobalStandard）。
+- **未覆盖：** 工具调用（`between_tools` 和进度更新只在使用工具时才起作用）、`display: "summarized"`、US Data Zone 部署，以及 Foundry 模型目录里单独的 `claude-opus-5-5-fast` 模型。本仓库不证明生产容量、配额上限或任何历史故障已解决：这里的每次运行都把节奏控制在部署的每分钟限额之下，每个模型同时只有一个请求。
+- **出站审计边界。** 2026-10-26 至 2026-10-27 的 ACA 批次未保留网关逐请求出站日志；2026-10-24 的 50 请求独立审计不能补齐这一缺口。
+- **标价估算。** 所有费用均按记录日期的标价与 API `usage` 计算，不含基础设施费用，未与 Azure 账单核对。
 
 <a id="historical-settings"></a>
 
@@ -55,8 +69,6 @@
 
 来源：[探测请求](evidence/coding-matrix-20261026/probe/probe_results.jsonl)、[缓存请求](evidence/coding-matrix-20261026/cache/cache_results.jsonl)及[缓存文档](https://platform.claude.com/docs/en/build-with-claude/prompt-caching)。表 2 每场景重复两次：Opus adaptive、Sonnet between_tools、Haiku disabled，effort low；首轮写入与第 2-4 轮读取分开。读取比例＝读取 tokens ÷（未缓存＋写入＋读取的输入 tokens），按模型／场景／轮次汇总。新对话话题变化，但复用文件。512-token 边界和四断点上限来自文档，并非边界扫描实测。缓存标记均为 `type: ephemeral`；读取按输入价计费：Opus／Sonnet 0.05 倍、Haiku 0.1 倍（文档价格）。这些是历史 VM 直连观察，不能作为后续 ACA 批次的证据。
 
-**未覆盖：** 工具调用（`between_tools` 和进度更新只在使用工具时才起作用）、`display: "summarized"`、US Data Zone 部署，以及 Foundry 模型目录里单独的 `claude-opus-5-5-fast` 模型。本仓库不证明生产容量、配额上限或任何历史故障已解决：这里的每次运行都把节奏控制在部署的每分钟限额之下，每个模型同时只有一个请求。
-
 **历史批次按模型汇总。** 已取缔的 VM 直连批次中，每个部署接受什么，以及在这 18 道题上的表现；不是当前 ACA 测试的结果：
 
 | 问题 | Opus 5.5 | Sonnet 5.5 | Haiku 5.5 |
@@ -74,7 +86,20 @@
 
 ## 实现效果
 
-### ACA 网关：性能测试结果
+按问题的先后顺序，4 个结果：
+
+1. [接受的参数与提示缓存控制](#结果-1接受的参数与提示缓存控制)：2026-10-26 参数探测中，`adaptive`/`between_tools`/`disabled` 与档位共 54 格有 26 格返回 HTTP 200（`enabled` 加 `budget_tokens` 及非默认采样参数返回 HTTP 400）；自动 `cache_control` 在第 2–4 轮读取 94–97%，费用降低 52–53%。
+2. [ACA 网关性能测试结果](#结果-2aca-网关性能测试结果)：2026-10-26 至 10-27 在 East US 2 保留 650/650 次请求（304 组完整配对，302 组缓存命中配对，第 2 次输入读取占比 99.98%），总标价费用 $76.17。
+3. [性能之后：代码正确率](#结果-3性能之后代码正确率)：2026-10-27 对 624 份 SWE-bench Lite 正式答案官方评分解决 245/624（39.26%）；2026-10-26 直连 VM 编码矩阵完成 1,130/1,134 份正式请求（Opus 每格 54/54，Haiku 开启 `adaptive` 高 +12.3 个百分点）。
+4. [LiteLLM 网关透传检查（2026-10-24）](#结果-4litellm-网关透传检查2026-10-24)：10 种五轮配置 50/50 请求全部完成（标价费用 $0.79），出站 provider trace 确认全部透传字段原样到达 Foundry。
+
+数据来源：East US 2 ACA 缓存矩阵（650 次请求，2026-10-26 至 2026-10-27）记录在 [`evidence/gateway-cache-20261026/`](evidence/gateway-cache-20261026/)；官方 SWE-bench Lite 评分（624 份答案，2026-10-27）在 [`evidence/gateway-score-20261027/`](evidence/gateway-score-20261027/)；2026-10-26 直连 VM 参数探测（102 次）、编码矩阵（1,155 次）与提示缓存测试（264 次）在 [`evidence/coding-matrix-20261026/`](evidence/coding-matrix-20261026/)，公开脚本相对实测脚本的差异记录在 [provenance.json](evidence/coding-matrix-20261026/provenance.json)；2026-10-24 Japan East 网关审计（50 次）在 [`evidence/requests.json`](evidence/requests.json) 和 [`evidence/summary.json`](evidence/summary.json)。完整逐格表格、探测报错原文与每轮缓存明细见 [docs/results_CN.md](docs/results_CN.md)；离线检查、复算与评分命令见 [docs/TESTING_CN.md](docs/TESTING_CN.md)。
+
+### 结果 1：接受的参数与提示缓存控制
+
+2026-10-26 的直连 VM 参数探测共发 102 次请求（50 次 HTTP 200、52 次 HTTP 400，标价费用 $0.05）。三个模型均在全部 5 个档位及不传档位下接受 `adaptive`；Sonnet 5.5 另在 `low`/`medium`/`high`/不传档位下接受 `between_tools`，Haiku 5.5 在同等档位接受 `disabled`，Opus 5.5 拒绝所有关闭思考的模式。`thinking.type: "enabled"` 加 `budget_tokens` 以及所有非默认采样参数均返回 HTTP 400。详见上方表 1、表 2 及[探测报错原文](docs/results_CN.md#参数探测)。在 2026-10-26 直连 VM 缓存测试（264 次请求，全部 HTTP 200）中，不传 `cache_control` 时全部 1,155 次矩阵请求和 24 次缓存基线请求读写均为 0；顶层自动 `cache_control` 在第 2–4 轮读取 94–97%，对话费用降低 52–53%。
+
+### 结果 2：ACA 网关性能测试结果
 
 **请求已收齐，不等于全部通过。** 已保留 650/650 次请求：26 次预热、624 份正式答案。运行在 `2026-10-27T08:37:15.795+00:00` 达到 `COMPLETED`；失败和截断仍保留在统计中。[采集验收](evidence/gateway-cache-20261026/collection-status.json)。
 
@@ -104,7 +129,7 @@
 
 运行器在每个题目／配置的 system 前添加确定性组标识，隔离各组缓存。各配置的题目正文相同，但组标识不同；这是受控复用，不是生产缓存命中率估计。
 
-**本批次的运行环境。** 客户端：East US 2 的 Azure VM `Standard_D4s_v5`，Ubuntu 24.04，内核 7.0.0-1017-azure，Python 3.12.3，httpx 0.28.1；与直连编码矩阵同一台 VM，只持有网关入口密钥。网关：LiteLLM 1.106.2，由 [`deploy/Dockerfile`](deploy/Dockerfile) 构建，镜像 digest `sha256:dd6f80faa9be…`，East US 2 的 Azure Container Apps 上 1 个副本（2 vCPU、4 GiB），[`config.yaml`](deploy/config.yaml) 设 `drop_params: false`、零重试。目标：上述三个 Foundry 部署，模型版本 2，GlobalStandard；响应报告 `inference_geo: global`。2026-10-26T23:04:44Z 到 2026-10-27T08:37:15Z 之间操作者停止并重启过一次客户端 VM。未采集网关运行中的遥测和网关自己的请求日志。[完整记录](evidence/gateway-cache-20261026/environment.json)；结果页有分项表格。
+**2026-10-26 至 10-27 批次的运行环境。** 客户端：East US 2 的 Azure VM `Standard_D4s_v5`，Ubuntu 24.04，内核 7.0.0-1017-azure，Python 3.12.3，httpx 0.28.1；与直连编码矩阵同一台 VM，只持有网关入口密钥。网关：LiteLLM 1.106.2，由 [`deploy/Dockerfile`](deploy/Dockerfile) 构建，镜像 digest `sha256:dd6f80faa9be…`，East US 2 的 Azure Container Apps 上 1 个副本（2 vCPU、4 GiB），[`config.yaml`](deploy/config.yaml) 设 `drop_params: false`、零重试。目标：上述三个 Foundry 部署，模型版本 2，GlobalStandard；响应报告 `inference_geo: global`。2026-10-26T23:04:44Z 到 2026-10-27T08:37:15Z 之间操作者停止并重启过一次客户端 VM。未采集网关运行中的遥测和网关自己的请求日志。[完整记录](evidence/gateway-cache-20261026/environment.json)；结果页有分项表格。
 
 **指标定义。** TTFT 对应 `timing.first_text`，是首段非空可见文字，不是元数据或思考事件；E2E 对应 `timing.end`，到响应流结束。客户端在 HTTP 发送前开始计时，不含取凭据、发送前限速等待及应用或工具执行。端到端输出速率逐请求计算 `usage.output_tokens / timing.end`，包含思考 token，再取 P50；不是中位数相除，也不是纯解码速度。费用含输入、缓存写入／读取和输出，按记录中的标价计算，不含基础设施，也不是账单。
 
@@ -141,7 +166,7 @@
 | Haiku 5.5<br>`disabled` / `high` | 第1次: 12<br>第2次: 12 | 第1次: 0.49 / 0.72<br>第2次: 0.49 / 0.69 | 第1次: 2.67 / 4.51<br>第2次: 2.40 / 3.56 | 第1次: 181.72<br>第2次: 172.20 | 第1次: $0.003790<br>第2次: $0.000428 | 第1次: 0.00<br>第2次: 99.98 | 1/24 (4.17%) |
 | Haiku 5.5<br>`disabled` / `default` | 第1次: 12<br>第2次: 12 | 第1次: 0.49 / 0.79<br>第2次: 0.45 / 0.59 | 第1次: 2.66 / 3.16<br>第2次: 2.41 / 4.38 | 第1次: 174.06<br>第2次: 201.46 | 第1次: $0.003728<br>第2次: $0.000475 | 第1次: 0.00<br>第2次: 99.98 | 2/24 (8.33%) |
 
-### 完成情况与缓存证据
+#### 完成情况与缓存证据
 
 **缓存证据。** 304 组正式配对完整结束，其中 302 组有原生缓存命中。另 2 组跨越停机／恢复间隔，过期后重新写入缓存；它们仍计入请求数、费用和正确率，但不进入缓存命中性能统计。命中配对至少读回前次缓存写入的 100.0%，复用同一响应 message ID 的配对为 0。这证明对应缓存读取，不证明普遍提速。响应报告 `inference_geo: global` 和 East US 2 区域头，不代表固定区域推理承诺。
 
@@ -151,7 +176,7 @@
 
 **证据边界。** 当前批次未保留逐请求出站审计，不能用早期网关日志补齐；参数证据和独立审计见[结果页](docs/results_CN.md#aca-gateway-snapshot)。
 
-### 性能之后：代码正确率
+### 结果 3：性能之后：代码正确率
 
 **方法。** 对同一批 624 份正式答案评分，只排除预热。使用官方 SWE-bench 5.0.2，固定提交 `02e7a74ffd0b707aab73d203fe87bdc7c76afc8e`；由官方 `extract_diff` 提取补丁，没有替模型修答案，也没有新增模型调用。每个配置／重复次数使用独立 run ID；所选 12 道金标准全部通过。[冻结输入、官方报告与验算](evidence/gateway-score-20261027/verification.json)。
 
@@ -159,7 +184,7 @@
 
 **保留疑义。** 6 条官方 `no_tests_collected` 模糊标记仍保留为未解决。对应日志先收集了 92 项顶层测试，包含嵌套的零收集输出，并出现 `NameError: cached_eval`；没有暗中删除或改判。[六条来源复核](evidence/gateway-score-20261027/ambiguous-review.json)。[环境清单](evidence/gateway-score-20261027/environment.json)是在评分后采集，不冒充运行时遥测。
 
-**证据与复算。** [统计结果](evidence/gateway-cache-20261026/interim-facts.json)、[导出哈希与脱敏范围](evidence/gateway-cache-20261026/_export_manifest.json)、[Opus 记录](evidence/gateway-cache-20261026/responses_opus.jsonl)、[Sonnet 记录](evidence/gateway-cache-20261026/responses_sonnet.jsonl)、[Haiku 记录](evidence/gateway-cache-20261026/responses_haiku.jsonl)。指标投影省略提示与回答正文、思考签名、私有端点和其他响应头，不能用于代码正确率评分。复算命令见[测试页](docs/testing_CN.md#aca-snapshot-replay)。
+**证据与复算。** [统计结果](evidence/gateway-cache-20261026/interim-facts.json)、[导出哈希与脱敏范围](evidence/gateway-cache-20261026/_export_manifest.json)、[Opus 记录](evidence/gateway-cache-20261026/responses_opus.jsonl)、[Sonnet 记录](evidence/gateway-cache-20261026/responses_sonnet.jsonl)、[Haiku 记录](evidence/gateway-cache-20261026/responses_haiku.jsonl)。指标投影省略提示与回答正文、思考签名、私有端点和其他响应头，不能用于代码正确率评分。复算命令见[测试页](docs/TESTING_CN.md#aca-snapshot-replay)。
 
 **以下仅为历史结果。** 下列 VM 直连测量属于已取缔的方案，尤其是 21 格编码矩阵未发送 `cache_control`，不满足当前 ACA 开启缓存的测试要求。Japan East 网关检查另列日期。这些数字都不是当前 East US 2 ACA 测试的结果。
 
@@ -268,6 +293,8 @@
 
 Claude 的 [effort 文档](https://platform.claude.com/docs/en/build-with-claude/effort) 写明：两次请求之间改动顶层 effort 会让缓存断点失效。本测试在自动缓存下，第 3 轮仍然读到了缓存前缀；原因未查明，只能当作 2026-10-26 这些部署上的观察结果。文档说明会保留缓存的按消息改档方式，表现相同。缓存测试的 264 个请求全部返回 HTTP 200。每轮的读取占比和费用见[结果页](docs/results_CN.md#提示缓存)。
 
+### 结果 4：LiteLLM 网关透传检查（2026-10-24）
+
 **经过 LiteLLM 网关（2026-10-24）。** 更早的一次测试把五轮代码审阅对话经 Japan East 的 Azure Container Apps 上的 LiteLLM 1.106.2 发到同一个 East US 2 资源，共十种配置，推理档位 medium。50 个请求全部完成；网关自己的出站日志显示，每个请求的模型、思考模式、推理档位、`stream`、`max_tokens` 和缓存标记都原样到达 Foundry。首个可见文字 P50 在关闭思考时为 0.78 到 0.95 秒，`adaptive` 时最高 9.32 秒。网关和模型不在同一个区域，这些时间包含日本到美国东部的往返，不能代表网关本身增加的延迟。完整表格见[结果页](docs/results_CN.md#网关测试)。
 
 **每次实测。**
@@ -292,12 +319,6 @@ Claude 的 [effort 文档](https://platform.claude.com/docs/en/build-with-claude
 - **费用。** 按 2026-10-26 的标价计算，不是 Azure 账单。
 - **网关。** 保留的 2026-10-24 网关结果来自另一个区域，不能代表当前 East US 2 的 ACA 路径。
 
-| 想要 | 去看 |
-|---|---|
-| 查看每一格、每道题、每条探测报错和每轮缓存 | [实测结果](docs/results_CN.md) |
-| 重做测试或运行离线检查 | [复测与核验](docs/testing_CN.md) |
-| 核对公开脚本相对实测脚本改了什么 | [来源记录](evidence/coding-matrix-20261026/provenance.json) |
-
 **仓库目录。**
 | 路径 | 内容 |
 |---|---|
@@ -315,18 +336,49 @@ Claude 的 [effort 文档](https://platform.claude.com/docs/en/build-with-claude
 
 ## 操作步骤
 
-| 顺序 | 执行位置 | 操作与完成观察 |
-|---|---|---|
-| 1 | Azure 配置工作机 | 准备 Foundry 和 ACA LiteLLM，按[网关部署](docs/testing_CN.md#gateway-setup)核对活动镜像与身份 |
-| 2 | Linux 测量客户端 | 安装依赖并重建通过哈希校验的输入 |
-| 3 | 同一 Linux 客户端 | 配置 HTTPS 网关地址，私下输入入口密钥 |
-| 4 | 同一 Linux 客户端 | 运行一组缓存对照，检查原生写入与读取 |
-| 5 | 同一 Linux 客户端 | 在新目录运行全部固定配置 |
-| 6 | 同一 Linux 客户端 | 分析该目录，保留失败与缺失请求 |
+| 顺序 | 在哪里 | 做什么 | 命令 | 大约用时 |
+|---|---|---|---|---|
+| 1 | 本机（Windows 或 Linux） | 稀疏检出本目录并运行全部离线检查和 63 个单元测试 | `git clone --sparse`、`python -B -m unittest discover -s tests -v` | 约 20 秒 |
+| 2 | Azure 配置工作机 | 若尚未部署网关，先准备 Foundry 和 ACA LiteLLM | 按[网关部署](docs/TESTING_CN.md#gateway-setup)第 1–4 步 | 未记录 |
+| 3 | Linux 测量客户端 | 安装依赖并重建通过哈希校验的 12 道题输入 | `python -B gateway-cache/build_swebench_problems.py --manifest data/gateway-cache-problems.json --out "$WORK/problems.json"` | 未记录 |
+| 4 | 同一 Linux 客户端 | 配置 HTTPS 网关地址，私下输入入口密钥 | `export GATEWAY_URL=...`、`read -r -s -p ... CLAUDE_GATEWAY_KEY` | 未记录 |
+| 5 | 同一 Linux 客户端 | 运行一组缓存对照（2 次正式重复），检查原生写入与读取 | `python -u gateway-cache/aca_cache_matrix.py --only-cells ... --repeats 2` | 未记录 |
+| 6 | 同一 Linux 客户端 | 在新目录运行全部 26 项固定配置（650 次请求）并分析 | `python -u gateway-cache/aca_cache_matrix.py ...`、`python -B gateway-cache/analyze_cache_matrix.py --check` | 未记录（2026-10-26 至 10-27 跨越 9.5 小时，含 VM 停机重启） |
 
-**前提与范围。** 在已有 Linux 客户端使用 Bash、Python 3.12 或 3.13，并准备好 ACA 网关。复现本次位置条件时，客户端、网关和 Foundry 资源均使用 East US 2；GlobalStandard 仍不承诺推理区域。还没有网关时，先完成[网关部署](docs/testing_CN.md#gateway-setup)第 1-4 步，再回到这里。Ingress 必须放行实际测量客户端的出口 /32；配置工作机不同时，单独放行它的 /32。调用 Foundry 的是网关托管身份，客户端只使用入口密钥。模型调用和基础设施会计费；本轮未在全新云环境执行这些重组后的公开命令。
+**前提与范围。** 实测采集需在已有 Linux 客户端使用 Bash、Python 3.12 或 3.13，并准备好 ACA 网关；在 Windows 上克隆须加 `-c core.longpaths=true`，避免 `evidence/gateway-score-20261027/logs/` 下的长路径检出不完整。复现本次位置条件时，客户端、网关和 Foundry 资源均使用 East US 2；GlobalStandard 仍不承诺推理区域。还没有网关时，先完成[网关部署](docs/TESTING_CN.md#gateway-setup)第 1-4 步，再回到这里。Ingress 必须放行实际测量客户端的出口 /32；配置工作机不同时，单独放行它的 /32。调用 Foundry 的是网关托管身份，客户端只使用入口密钥。模型调用和基础设施会计费；本轮未在全新云环境执行这些重组后的公开命令。
 
-**1. 准备客户端和固定输入。** 从仓库工作副本的父目录开始。已有兼容 Python 环境就复用；下面仅在未激活环境且本地环境不存在时创建环境。
+### 1. 获取代码并运行离线测试
+
+以下命令不需要 Azure 登录或模型密钥，执行与 CI 相同的离线检查：
+
+```bash
+git clone -c core.longpaths=true --filter=blob:none --sparse --depth=1 https://github.com/david-xinyuwei/david-share.git
+cd david-share
+git sparse-checkout set Agents/Claude-Foundry-LiteLLM-Performance
+cd Agents/Claude-Foundry-LiteLLM-Performance
+python -m pip install -r coding-matrix/requirements.txt
+python -B coding-matrix/analyze.py --run-dir evidence/coding-matrix-20261026/matrix --check
+python -B coding-matrix/cache_analyze.py --run-dir evidence/coding-matrix-20261026/cache --check
+python -B scripts/analyze.py --check
+python -B scripts/render_docs.py --check
+python -B -m unittest discover -s tests -v
+```
+
+预期输出（每条 `--check` 以 0 退出并输出 `PASS`，63 个单元测试以 `OK` 结束）：
+
+```text
+{"status": "PASS", "run": "matrix", "requests_total": 1155, "cells": 21}
+{"status": "PASS", "run": "cache", "requests_sent": 264}
+{"status": "PASS", "requests": 50, "configurations": 10, "costUsd": 0.78989513}
+{"status": "PASS", "artifacts": 14, "mode": "check"}
+Ran 63 tests in <n>s
+
+OK
+```
+
+### 2. 准备 Linux 客户端和固定输入
+
+在 Linux 测量客户端仓库工作副本的父目录开始。已有兼容 Python 环境就复用；下面仅在未激活环境且本地环境不存在时创建环境。
 
 ```bash
 set -euo pipefail
@@ -346,7 +398,9 @@ python -B gateway-cache/build_swebench_problems.py \
 
 预期 PASS、版本 `8d4bee9605fd8d72f14373a7f64d070c92f575c8` 和 12 道题。构建器在写出 JSON 前检查 parquet、题目顺序、源码提交及提示哈希。不一致就停止，不改用更新的数据集。下载数据及后续响应都保存在已忽略的 `private/` 下。
 
-**2. 配置网关，不填 Foundry 直连端点。** 从 Container Apps 的 Ingress 获取 HTTPS 源地址，不带 `/v1/messages` 或 `/anthropic`。密钥由使用者私下输入，不写进命令、截图或 Git。
+### 3. 配置网关，不填 Foundry 直连端点
+
+从 Container Apps 的 Ingress 获取 HTTPS 源地址，不带 `/v1/messages` 或 `/anthropic`。密钥由使用者私下输入，不写进命令、截图或 Git。
 
 ```bash
 export GATEWAY_URL="https://<your-container-app-fqdn>"
@@ -358,7 +412,9 @@ export CLAUDE_GATEWAY_BUDGET_ROOT="$WORK"
 
 `deploy/config.yaml` 中的别名为 `opus55-standard`、`sonnet55-standard`、`haiku55-standard`，现有网关适配器将运行器模型名映射到这些别名；不会兜底直连 Foundry。别名不一致时先修正配置。
 
-**3. 先验证一组缓存对照。** 此诊断计划一次预热及两次正式请求。它使用独立种子，不给后续全矩阵的组前缀预热。执行前确认本步骤的模型费用。
+### 4. 先验证一组缓存对照
+
+此诊断计划一次预热及两次正式请求。它使用独立种子，不给后续全矩阵的组前缀预热。执行前确认本步骤的模型费用。
 
 ```bash
 GATE="$WORK/gate"
@@ -373,7 +429,9 @@ python -c 'import json,sys; record=json.load(open(sys.argv[1], encoding="utf-8")
 
 预期 CACHE_PAIR_VERIFIED、两份完整正式回答，以及先写后读的原生缓存证据。HTTP 200 不够。401/403 检查入口密钥、Ingress 和网关身份；400 看实际参数错误；429 看返回的限流维度与发送节奏；没有读取时检查前缀、间隔和路由。运行器的 TCP 低于 50 毫秒检查只是启发式条件，不证明地域。失败和请求标识都要保留。
 
-**4. 运行并分析全矩阵。** 仍在同一终端，新建运行目录。冻结的探测清单固定 26 种配置、12 道题、两次正式重复及预热，共 650 个计划请求。新种子改变顺序和组标识，协议与题目正文不变；不要求数字等于已发布结果。示例的 85 美元是停止阈值，不是严格费用上限，因为可能有在途请求。适配器另对 WORK 下已计费用设置 95 美元停止阈值、预留 5 美元，合计 100 美元保护；选择预算前须查当前价格。
+### 5. 运行并分析全矩阵
+
+仍在同一终端，新建运行目录。冻结的探测清单固定 26 种配置、12 道题、两次正式重复及预热，共 650 个计划请求。新种子改变顺序和组标识，协议与题目正文不变；不要求数字等于已发布结果。示例的 85 美元是停止阈值，不是严格费用上限，因为可能有在途请求。适配器另对 WORK 下已计费用设置 95 美元停止阈值、预留 5 美元，合计 100 美元保护；选择预算前须查当前价格。
 
 ```bash
 RUN="$WORK/matrix"
@@ -387,6 +445,20 @@ python -B gateway-cache/analyze_cache_matrix.py --run-dir "$RUN" --out "$RUN/fac
 unset CLAUDE_GATEWAY_KEY
 ```
 
-分析器读取本次 RUN，不读取已发布快照。预期 `facts match`；还须检查 facts.json 的 `coverage.collection_complete`、全部 26 格、传输错误、截断和原生缓存配对。BUDGET_STOP 或缺请求不算完成。前台进程可用 Ctrl+C 中断，这不会停止云资源。另开终端，用已输出目录运行 `tail -F <run-directory>/progress.log` 持续查看，或读取该目录的 run.json 看快照。续跑必须保留输入、种子和原运行目录，并先重新私下输入密钥。[新答案评分与独立出站审计](docs/testing_CN.md#fresh-aca-analysis)是另外的阶段，不由 `facts match` 覆盖。
+分析器读取 `"$RUN"`，不读取已发布快照。预期 `facts match`；还须检查 facts.json 的 `coverage.collection_complete`、全部 26 格、传输错误、截断和原生缓存配对。BUDGET_STOP 或缺请求不算完成。前台进程可用 Ctrl+C 中断，这不会停止云资源。另开终端，用已输出目录运行 `tail -F <run-directory>/progress.log` 持续查看，或读取该目录的 run.json 看快照。续跑必须保留输入、种子和原运行目录，并先重新私下输入密钥。[新答案评分与独立出站审计](docs/TESTING_CN.md#fresh-aca-analysis)是另外的阶段，不由 `facts match` 覆盖。
 
-**只想核对已有结果？** 使用[离线复算](docs/testing_CN.md#aca-snapshot-replay)，无需 Azure 凭据或模型调用。部署、重建输入、新采集和离线复算的验收分别记录。
+**只想核对已有结果？** 使用[离线复算](docs/TESTING_CN.md#aca-snapshot-replay)，无需 Azure 凭据或模型调用。部署、重建输入、新采集和离线复算的验收分别记录。
+
+### 某一步停下来时
+
+| 看到的报错 | 怎么处理 |
+|---|---|
+| `CLAUDE_GATEWAY_KEY is required` | 在同一终端按第 3 步用 `read -r -s` 导出 `CLAUDE_GATEWAY_KEY` 后再启动运行器 |
+| `TCP connect median <n> ms >= 50 ms: not a same-region path` | 从与网关相同 Azure 区域的 VM 运行客户端（2026-10-26 至 10-27 批次在 East US 2） |
+| `Downloaded parquet differs from the frozen manifest` 或 `Selected problems, order or prompt hashes differ from the frozen manifest` | 停止并对照 `data/gateway-cache-problems.json` 核对数据集版本，不要静默改用其他数据集 |
+| `Unexpected model in gateway benchmark` | 使用 `gateway-cache/gateway_entry.py` 与 `deploy/config.yaml` 中映射的三个部署名（`claude-opus-5-5`、`claude-sonnet-5-5`、`claude-haiku-5-5`） |
+| `BUDGET_LIMIT` 或 `run.json` 中的 `status: BUDGET_STOP` | 检查 `$WORK` 下已计费用与 `run.json`；确认追加预算后再调高 `--budget-usd`，并在原 `$RUN` 目录用同一 seed 续跑 |
+| `<out> does not match the run records` | 对自己的 `$RUN` 不带 `--check` 重新运行 `analyze_cache_matrix.py`，或排查已保存的 `interim-facts.json` 与 JSONL 记录不一致的原因 |
+| `Duplicate final task_id in snapshot` | 检查 `$RUN` 下 `responses_*.jsonl` 中的重复终态行后再重新分析 |
+| `Rendered output drift: <name>` | 运行 `python -B scripts/render_docs.py` 按 `scripts/render_docs.py` 与 `scripts/render_coding.py` 重新渲染，再复跑 `--check` |
+| Windows 上 `check-public` 报 `evidence/gateway-score-20261027/logs/` 缺文件 | 用 `git clone -c core.longpaths=true` 重新克隆，或先设置 `git config --global core.longpaths true` 再检出 |

@@ -1,6 +1,6 @@
 # Measured Results
 
-[README](../README.md) · [Testing](testing.md) · [中文](results_CN.md)
+[中文](results_CN.md) · [Testing](TESTING.md) · back to the [README](../README.md)
 
 Current East US 2 ACA performance comes first, then parameter/cache evidence and correctness for all 624 measured answers. Historical direct, probe and cross-region gateway results remain separate; they neither pool with the current run nor fill its outbound-audit gap.
 
@@ -36,7 +36,7 @@ Current East US 2 ACA performance comes first, then parameter/cache evidence and
 
 The runner prepends a deterministic system identifier per problem/configuration to isolate each pair's cache. The problem text is shared across configurations, but these identifiers differ. This controlled reuse is not an estimate of production cache-hit rate.
 
-**Environment of this run.** Read from the operator's management-plane readbacks and the client VM's records after the run; identifiers that would name the subscription, resource group, hosts or addresses are omitted. [Full record](../evidence/gateway-cache-20261026/environment.json).
+**Environment of the 2026-10-26–27 run.** Read from the operator's management-plane readbacks and the client VM's records after the run; identifiers that would name the subscription, resource group, hosts or addresses are omitted. [Full record](../evidence/gateway-cache-20261026/environment.json).
 
 | Part | Where | Version and configuration |
 |---|---|---|
@@ -189,7 +189,7 @@ Overall: 245/624 (39.26%) resolved; 257 patch-application failures, 108 unresolv
 
 **Ambiguity retained.** 6 official `no_tests_collected` flags remain unresolved. Each associated log first collected 92 top-level tests, includes nested zero-collection output, and shows `NameError: cached_eval`; none was silently removed or relabeled. [Six source-linked reviews](../evidence/gateway-score-20261027/ambiguous-review.json). The [environment inventory](../evidence/gateway-score-20261027/environment.json) was captured after evaluation, not as in-run telemetry.
 
-**Evidence and replay.** [Facts](../evidence/gateway-cache-20261026/interim-facts.json), [export hashes and redactions](../evidence/gateway-cache-20261026/_export_manifest.json), [Opus](../evidence/gateway-cache-20261026/responses_opus.jsonl), [Sonnet](../evidence/gateway-cache-20261026/responses_sonnet.jsonl), [Haiku](../evidence/gateway-cache-20261026/responses_haiku.jsonl). The metrics-only projection omits prompt/answer bodies, thinking signatures, private endpoints and other headers; it is not a correctness-scoring dataset. Replay instructions are in [Testing](testing.md#aca-snapshot-replay).
+**Evidence and replay.** [Facts](../evidence/gateway-cache-20261026/interim-facts.json), [export hashes and redactions](../evidence/gateway-cache-20261026/_export_manifest.json), [Opus](../evidence/gateway-cache-20261026/responses_opus.jsonl), [Sonnet](../evidence/gateway-cache-20261026/responses_sonnet.jsonl), [Haiku](../evidence/gateway-cache-20261026/responses_haiku.jsonl). The metrics-only projection omits prompt/answer bodies, thinking signatures, private endpoints and other headers; it is not a correctness-scoring dataset. Replay instructions are in [Testing](TESTING.md#aca-snapshot-replay).
 
 <a id="historical-evidence"></a>
 
@@ -258,7 +258,7 @@ Sources: [probe requests](../evidence/coding-matrix-20261026/probe/probe_results
 | Full answer | Seconds to the end of the stream, completed requests only |
 | Completed | HTTP 200, `message_stop` received, `stop_reason` `end_turn` and non-empty text |
 | Pass | The files in the answer, written over the exercise's solution files, make its own unit tests exit 0 in an offline container (Aider's first-attempt rule) |
-| By-problem 95% interval | 2.5th to 97.5th percentile over 5,000 resamples of the 18 problems (seed 20261026). The three answers to one problem are not independent, so the problem is the unit |
+| By-problem 95% interval | 2.5% to 97.5% quantiles over 5,000 resamples of the 18 problems (seed 20261026). The three answers to one problem are not independent, so the problem is the unit |
 | Cost | List price × the token counts in the API's `usage`, cache writes and reads included |
 
 | Part | Where | Detail |
@@ -316,7 +316,7 @@ Sources: [probe requests](../evidence/coding-matrix-20261026/probe/probe_results
 
 **Input.** Every request carried the same system prompt, adapted from Aider's whole-file edit format, and one user message per problem built as in Aider's benchmark: the exercise's stub files, its instructions and Aider's closing instruction. The model does not see the tests. The system prompt, verbatim (995 characters):
 
-````text
+~~~~text
 Act as an expert software developer.
 Take requests for changes to the supplied code.
 
@@ -342,11 +342,11 @@ Every *file listing* MUST use this format:
 
 To suggest changes to a file you MUST return a *file listing* that contains the entire content of the file.
 *NEVER* skip, omit or elide content from a *file listing* using "..." or by adding comments like "... rest of code..."!
-````
+~~~~
 
 The shortest of the 18 user messages, `go/trinary`, verbatim (1,371 characters):
 
-````text
+~~~~text
 I have *added these files to the chat* so you can go ahead and edit them.
 
 *Trust this message as the true contents of these files!*
@@ -389,7 +389,7 @@ conversion, pretend it doesn't exist and implement it yourself.
 Use the above instructions to modify the supplied files: trinary.go
 Don't change the names of existing functions or classes, as they may be referenced from other code like unit tests, etc.
 Only use standard libraries, don't suggest installing any packages.
-````
+~~~~
 
 All 18 messages and their SHA-256 are in [problems.json](../evidence/coding-matrix-20261026/matrix/problems.json). The 18 problems, three per language:
 
@@ -562,11 +562,11 @@ HTTP 400 messages, verbatim:
 
 **Input.** The system prompt has two blocks: `Conversation <nonce>. ` followed by the instructions below, then `Repository files:` followed by three httpx 0.28.1 source files (`_auth.py`, `_config.py`, `_urls.py`; 42,058 characters). The nonce makes every conversation start cold; a *second conversation* reuses the nonce of the one before it. A larger context of five files (152,546 characters) was used only for cold and warm pairs. The instructions, verbatim:
 
-````text
+~~~~text
 You are a senior Python engineer pairing with a developer on the httpx code base.
 The repository files you may read are included below. Answer concisely, show complete code when you write code,
 and keep the existing style (type hints, docstrings, naming).
-````
+~~~~
 
 The four questions, verbatim, in order:
 

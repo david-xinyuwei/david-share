@@ -210,13 +210,13 @@ class EvidenceTests(unittest.TestCase):
         for chinese in (False, True):
             for detailed in (False, True):
                 markup = render_coding.gateway_snapshot(chinese, detailed=detailed)
-                self.assertIn("本批次的运行环境" if chinese else "Environment of this run", markup)
+                self.assertIn("2026-10-26 至 10-27 批次的运行环境" if chinese else "Environment of the 2026-10-26–27 run", markup)
                 os_text = env["client"]["os"].replace("Ubuntu 24.04, kernel ", "Ubuntu 24.04，内核 ") if chinese else env["client"]["os"]
                 for value in ("Standard_D4s_v5", os_text, env["client"]["python"], env["client"]["httpx"],
                               "LiteLLM 1.106.2", env["gateway"]["image_digest"][:19], env["run"]["started_utc"],
                               env["run"]["completed_utc"], "evidence/gateway-cache-20261026/environment.json"):
                     self.assertIn(value, markup, value)
-                self.assertLess(markup.index("Environment of this run" if not chinese else "本批次的运行环境"),
+                self.assertLess(markup.index("Environment of the 2026-10-26–27 run" if not chinese else "2026-10-26 至 10-27 批次的运行环境"),
                                 markup.index("TTFT P50 / P95"))
                 environment_tables = [line for line in markup.splitlines() if line.startswith("| ") and "Standard_D4s_v5" in line]
                 self.assertEqual(len(environment_tables), 1 if detailed else 0)
@@ -234,7 +234,7 @@ class EvidenceTests(unittest.TestCase):
         for filename in ("README.md", "README_CN.md"):
             text = (ROOT / filename).read_text(encoding="utf-8")
             self.assertIn("[`NOTICE.md`](NOTICE.md)", text)
-            self.assertLess(text.index("| You want to |" if filename == "README.md" else "| 想要 |"), text.index("NOTICE.md"))
+            self.assertLess(text.index("Where they come from:" if filename == "README.md" else "数据来源："), text.index("NOTICE.md"))
 
     def test_testing_page_states_the_windows_long_path_prerequisite(self):
         for chinese in (False, True):

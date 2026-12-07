@@ -1,5 +1,7 @@
 # 方法与证据链
 
+[English](METHOD.md) · 返回 [README（中文）](../README-CN.md) · [English README](../README.md)
+
 ## 权威来源
 
 产品能力以 `Azure/AzureContextCache` 的官方实现为准。本项目调用 commit

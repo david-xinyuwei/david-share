@@ -1,5 +1,7 @@
 # Microsoft Graph Mail Setup
 
+[中文](GRAPH-MAIL-SETUP_CN.md) · back to the [README](../README.md)
+
 The application can send real email through Microsoft Graph after an explicit request and a separate later confirmation of the exact action. Recipient allowlisting is mandatory.
 
 ## App registration

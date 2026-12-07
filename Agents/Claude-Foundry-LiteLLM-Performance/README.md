@@ -2,6 +2,7 @@
 
 [![Models](https://img.shields.io/badge/models-Opus%20%C2%B7%20Sonnet%20%C2%B7%20Haiku%205.5-0078D4)](#purpose)
 [![Measured](https://img.shields.io/badge/measured-2026--10--26%20to%2010--27-0078D4)](#results)
+[![Tests](https://img.shields.io/badge/offline%20tests-63%20unittest-0078D4)](docs/TESTING.md)
 [![CI](https://github.com/david-xinyuwei/david-share/actions/workflows/claude-foundry-performance-ci.yml/badge.svg)](https://github.com/david-xinyuwei/david-share/actions/workflows/claude-foundry-performance-ci.yml)
 
 Author: Xinyu Wei — Microsoft AI Lead Senior System Engineer · [中文](README_CN.md)
@@ -9,6 +10,13 @@ Author: Xinyu Wei — Microsoft AI Lead Senior System Engineer · [中文](READM
 ## Purpose
 
 **What this measures.** How Claude Opus 5.5, Sonnet 5.5 and Haiku 5.5 perform as deployed in Microsoft Foundry with the [Hosted on Azure](https://platform.claude.com/docs/en/build-with-claude/claude-in-microsoft-foundry#hosting-options) option: model version 2, an Anthropic-operated service running on Azure infrastructure, in GlobalStandard deployments. For each coding request we measure how long the first visible text and the full answer take, whether the code passes the problem's own unit tests, and what the request costs at list price. The request settings in the table below change all of these, and some combinations are rejected with HTTP 400; a successful HTTP response shows none of this.
+
+1. What thinking modes, effort levels and prompt-caching settings do Claude Opus 5.5, Sonnet 5.5 and Haiku 5.5 accept on Microsoft Foundry?
+2. Through LiteLLM on Azure Container Apps in East US 2 with 1-hour top-level prompt caching, what first-text latency, full-answer latency, output rate, cache-read share and cost were observed across all 26 accepted configurations?
+3. On the 12 selected SWE-bench Lite problems (624 measured answers), how many answers resolved the official tests, and how did coding accuracy and caching behave in the 2026-10-26 direct-VM matrix?
+4. Does LiteLLM forward the model, thinking mode, effort, streaming, `max_tokens` and cache markers unchanged to Foundry?
+
+The answers are under [Results](#results) (full per-cell tables and historical records in [docs/results.md](docs/results.md)). To run the offline checks or reproduce the East US 2 ACA matrix, follow the [Steps](#steps) (offline replay, SWE-bench grading and gateway setup in [docs/TESTING.md](docs/TESTING.md)).
 
 **Completed ACA run:** 650/650 requests retained, 624 measured answers graded. Performance comes first below, followed by correctness. [Full results](docs/results.md#aca-gateway-snapshot).
 
@@ -18,7 +26,13 @@ Author: Xinyu Wei — Microsoft AI Lead Senior System Engineer · [中文](READM
 
 <img src="images/topology-en.svg" width="900" alt="Current cache-enabled test path: a Linux VM client sends streaming requests through LiteLLM on Azure Container Apps in East US 2 to the three Microsoft Foundry Claude deployments. Prompt caching is at Foundry; the client records timing and native usage." />
 
-The figure shows the East US 2 gateway path, not the historical direct-VM result path. The [runner](gateway-cache/aca_cache_matrix.py) uses the [12-problem manifest](data/gateway-cache-problems.json): 26 accepted mode/effort cells, two identical requests per problem/cell, plus 26 warm-ups (650 requests collected). Top-level `cache_control` is `ephemeral`, TTL `1h`; request 1 writes and request 2 is checked for native cache reads. These are repeated requests, not conversation turns or a cache-disabled comparison. The complete performance table reports each request number separately, with code-test outcomes for all measured answers. Historical results retain their dates and paths. Original explanatory diagram with unmodified [Azure icons](images/icon-sources.json).
+What the figure shows: the East US 2 gateway path, not the historical direct-VM result path. The [runner](gateway-cache/aca_cache_matrix.py) uses the [12-problem manifest](data/gateway-cache-problems.json): 26 accepted mode/effort cells, two identical requests per problem/cell, plus 26 warm-ups (650 requests collected). Top-level `cache_control` is `ephemeral`, TTL `1h`; request 1 writes and request 2 is checked for native cache reads. These are repeated requests, not conversation turns or a cache-disabled comparison. The complete performance table reports each request number separately, with code-test outcomes for all measured answers. Historical results retain their dates and paths. Original explanatory diagram with unmodified [Azure icons](images/icon-sources.json).
+
+Four things to know before you start:
+- **Dates and model version.** The East US 2 ACA cache matrix (650 requests) ran from 2026-10-26 to 2026-10-27 and SWE-bench grading ran on 2026-10-27; the direct-VM parameter probe, coding matrix and cache test ran on 2026-10-26; the Japan East gateway forwarding check ran on 2026-10-24. All deployments were Foundry model version 2 (Hosted on Azure, GlobalStandard).
+- **Not covered:** tool use, where `between_tools` and progress updates matter; `display: "summarized"`; US Data Zone deployments; and the separate `claude-opus-5-5-fast` model in the Foundry catalog. This repository does not establish production capacity, quota limits or the resolution of any earlier incident: every run here was paced under the deployments' per-minute limits with one request in flight per model.
+- **Outbound-audit boundary.** The 2026-10-26 to 2026-10-27 ACA batch did not retain per-request gateway outbound logs; the separate 2026-10-24 50-request audit cannot fill that gap.
+- **List-price estimates.** All costs use recorded list prices and API `usage`, exclude infrastructure, and were not reconciled with an Azure invoice.
 
 <a id="historical-settings"></a>
 
@@ -55,8 +69,6 @@ Historical cache scope: all five accepted model/mode rows read cache at effort l
 
 Sources: [probe requests](evidence/coding-matrix-20261026/probe/probe_results.jsonl), [cache requests](evidence/coding-matrix-20261026/cache/cache_results.jsonl) and [prompt-caching documentation](https://platform.claude.com/docs/en/build-with-claude/prompt-caching). Table 2 uses two repetitions per scenario: Opus adaptive, Sonnet between_tools, Haiku disabled, effort low; first writes are separate from turns 2-4. Read share is read tokens / (uncached + written + read input tokens), aggregated within each model/scenario/turn. New conversations reuse the files but change the question. The 512-token boundary and four-breakpoint limit are documented, not boundary-sweep measurements. All cache markers use `type: ephemeral`; reads cost 0.05x base input on Opus/Sonnet and 0.1x on Haiku (documented prices). These are historical direct-VM observations, not evidence for the later ACA run.
 
-**Not covered:** tool use, where `between_tools` and progress updates matter; `display: "summarized"`; US Data Zone deployments; and the separate `claude-opus-5-5-fast` model in the Foundry catalog. This repository does not establish production capacity, quota limits or the resolution of any earlier incident: every run here was paced under the deployments' per-minute limits with one request in flight per model.
-
 **Historical per-model summary.** What each deployment accepted and how it did on the 18 problems in the retired direct-VM batch; not current ACA results:
 
 | Question | Opus 5.5 | Sonnet 5.5 | Haiku 5.5 |
@@ -74,7 +86,20 @@ Sources: [probe requests](evidence/coding-matrix-20261026/probe/probe_results.js
 
 ## Results
 
-### ACA gateway: performance results
+Four results, in the order of the questions:
+
+1. [Accepted parameters and cache controls](#result-1-accepted-parameters-and-cache-controls): 26 of 54 `adaptive`/`between_tools`/`disabled` × effort cells returned HTTP 200 on 2026-10-26 (`enabled` with `budget_tokens` and non-default sampling returned HTTP 400); automatic `cache_control` read 94–97% on turns 2–4 and cut cost 52–53%.
+2. [ACA gateway performance results](#result-2-aca-gateway-performance-results): 650/650 requests retained in East US 2 on 2026-10-26–27 (304 completed pairs, 302 cache-hit pairs reading 99.98% on request 2), total list-price cost $76.17.
+3. [Code correctness after performance](#result-3-code-correctness-after-performance): 245/624 (39.26%) measured SWE-bench Lite answers resolved official tests on 2026-10-27; in the 2026-10-26 direct-VM coding matrix, 1,130/1,134 measured answers completed (Opus 54/54 in every cell, Haiku +12.3 points with `adaptive`).
+4. [LiteLLM gateway forwarding check (2026-10-24)](#result-4-litellm-gateway-forwarding-check-2026-10-24): 50/50 requests completed across 10 five-turn configurations ($0.79 list-price cost), with every forwarded field verified unchanged in outbound provider traces.
+
+Where they come from: the East US 2 ACA cache matrix (650 requests, 2026-10-26 to 2026-10-27) is recorded in [`evidence/gateway-cache-20261026/`](evidence/gateway-cache-20261026/); official SWE-bench Lite grading (624 answers, 2026-10-27) is in [`evidence/gateway-score-20261027/`](evidence/gateway-score-20261027/); the 2026-10-26 direct-VM parameter probe (102 requests), coding matrix (1,155 requests) and prompt-cache test (264 requests) are in [`evidence/coding-matrix-20261026/`](evidence/coding-matrix-20261026/) with public-vs-measured diffs in [provenance.json](evidence/coding-matrix-20261026/provenance.json); the 2026-10-24 Japan East gateway audit (50 requests) is in [`evidence/requests.json`](evidence/requests.json) and [`evidence/summary.json`](evidence/summary.json). Full per-cell tables, probe messages and per-turn cache breakdowns are in [docs/results.md](docs/results.md); offline checks, replay and grading commands are in [docs/TESTING.md](docs/TESTING.md).
+
+### Result 1: Accepted parameters and cache controls
+
+On 2026-10-26 the direct-VM parameter probe sent 102 requests (50 × HTTP 200, 52 × HTTP 400; list-price cost $0.05). All three models accepted `adaptive` across all five effort levels plus omitted effort; Sonnet 5.5 also accepted `between_tools` at `low`/`medium`/`high`/omitted, Haiku 5.5 accepted `disabled` at `low`/`medium`/`high`/omitted, and Opus 5.5 rejected every thinking-off mode. `thinking.type: "enabled"` with `budget_tokens` and all non-default sampling parameters returned HTTP 400. See Table 1 and Table 2 above and [the verbatim HTTP 400 messages](docs/results.md#parameter-probe-2026-10-26). In the 2026-10-26 direct-VM cache test (264 requests, all HTTP 200), omitting `cache_control` produced 0 cache reads and 0 writes across all 1,155 matrix requests and 24 cache-baseline requests; top-level automatic `cache_control` read 94–97% on turns 2–4 and cut conversation cost 52–53%.
+
+### Result 2: ACA gateway performance results
 
 **Complete collection, not universal success.** All 650/650 requests are retained: 26 warm-ups and 624 measured answers. The run reached `COMPLETED` at `2026-10-27T08:37:15.795+00:00`. Failures and truncations remain in the counts. [Collection verification](evidence/gateway-cache-20261026/collection-status.json).
 
@@ -104,7 +129,7 @@ Sources: [probe requests](evidence/coding-matrix-20261026/probe/probe_results.js
 
 The runner prepends a deterministic system identifier per problem/configuration to isolate each pair's cache. The problem text is shared across configurations, but these identifiers differ. This controlled reuse is not an estimate of production cache-hit rate.
 
-**Environment of this run.** Client: Azure VM `Standard_D4s_v5` in East US 2 running Ubuntu 24.04, kernel 7.0.0-1017-azure, Python 3.12.3, httpx 0.28.1; the same VM that ran the direct coding matrix, holding only the gateway key. Gateway: LiteLLM 1.106.2 built from [`deploy/Dockerfile`](deploy/Dockerfile), image digest `sha256:dd6f80faa9be…`, one replica with 2 vCPU and 4 GiB on Azure Container Apps in East US 2, [`config.yaml`](deploy/config.yaml) with `drop_params: false` and zero retries. Target: the three Foundry deployments above, model version 2, GlobalStandard; responses reported `inference_geo: global`. The client VM was stopped and restarted once by the operator between 2026-10-26T23:04:44Z and 2026-10-27T08:37:15Z. In-run gateway telemetry and the gateway's own request log were not captured. [Full record](evidence/gateway-cache-20261026/environment.json); the results page tabulates it.
+**Environment of the 2026-10-26–27 run.** Client: Azure VM `Standard_D4s_v5` in East US 2 running Ubuntu 24.04, kernel 7.0.0-1017-azure, Python 3.12.3, httpx 0.28.1; the same VM that ran the direct coding matrix, holding only the gateway key. Gateway: LiteLLM 1.106.2 built from [`deploy/Dockerfile`](deploy/Dockerfile), image digest `sha256:dd6f80faa9be…`, one replica with 2 vCPU and 4 GiB on Azure Container Apps in East US 2, [`config.yaml`](deploy/config.yaml) with `drop_params: false` and zero retries. Target: the three Foundry deployments above, model version 2, GlobalStandard; responses reported `inference_geo: global`. The client VM was stopped and restarted once by the operator between 2026-10-26T23:04:44Z and 2026-10-27T08:37:15Z. In-run gateway telemetry and the gateway's own request log were not captured. [Full record](evidence/gateway-cache-20261026/environment.json); the results page tabulates it.
 
 **Metric definitions.** TTFT is `timing.first_text`, the first non-empty visible text, not metadata or thinking. E2E is `timing.end`, through the end of the response stream. The client clock starts immediately before HTTP; credential acquisition, pacing and application/tool work are excluded. End-to-end output rate is `usage.output_tokens / timing.end` for each request, including thinking tokens; its P50 is not a ratio of medians or isolated decode speed. Costs include input, cache writes/reads and output at the recorded list prices, not infrastructure or an invoice.
 
@@ -141,7 +166,7 @@ The runner prepends a deterministic system identifier per problem/configuration 
 | Haiku 5.5<br>`disabled` / `high` | Request 1: 12<br>Request 2: 12 | Request 1: 0.49 / 0.72<br>Request 2: 0.49 / 0.69 | Request 1: 2.67 / 4.51<br>Request 2: 2.40 / 3.56 | Request 1: 181.72<br>Request 2: 172.20 | Request 1: $0.003790<br>Request 2: $0.000428 | Request 1: 0.00<br>Request 2: 99.98 | 1/24 (4.17%) |
 | Haiku 5.5<br>`disabled` / `default` | Request 1: 12<br>Request 2: 12 | Request 1: 0.49 / 0.79<br>Request 2: 0.45 / 0.59 | Request 1: 2.66 / 3.16<br>Request 2: 2.41 / 4.38 | Request 1: 174.06<br>Request 2: 201.46 | Request 1: $0.003728<br>Request 2: $0.000475 | Request 1: 0.00<br>Request 2: 99.98 | 2/24 (8.33%) |
 
-### Completion and cache evidence
+#### Completion and cache evidence
 
 **Cache evidence.** 304 measured pairs completed; 302 show native cache hits. The other 2 crossed the shutdown/restart interval and rewrote expired entries. They remain in request, cost and correctness counts but not cache-hit performance statistics. Hit pairs read at least 100.0% of the preceding cache write; 0 reused a response message ID. This proves those cache reads, not a general speedup. Responses report `inference_geo: global` and an East US 2 region header; that is not a regional-inference guarantee.
 
@@ -151,7 +176,7 @@ The runner prepends a deterministic system identifier per problem/configuration 
 
 **Evidence boundary.** Per-request outbound audit is not retained for the current batch. Earlier gateway traces cannot replace it. Parameter evidence and the separate audit are in [Results](docs/results.md#aca-gateway-snapshot).
 
-### Code correctness after performance
+### Result 3: Code correctness after performance
 
 **Method.** The same 624 measured answers, excluding only warm-ups, were graded with the official SWE-bench harness 5.0.2 at commit `02e7a74ffd0b707aab73d203fe87bdc7c76afc8e`. The official `extract_diff` function extracted predictions; no answer repair or new model call was used. Each cell/repeat has a separate run ID. All 12 selected gold controls passed. [Frozen inputs, native reports and verifier](evidence/gateway-score-20261027/verification.json).
 
@@ -159,7 +184,7 @@ Overall: 245/624 (39.26%) resolved; 257 patch-application failures, 108 unresolv
 
 **Ambiguity retained.** 6 official `no_tests_collected` flags remain unresolved. Each associated log first collected 92 top-level tests, includes nested zero-collection output, and shows `NameError: cached_eval`; none was silently removed or relabeled. [Six source-linked reviews](evidence/gateway-score-20261027/ambiguous-review.json). The [environment inventory](evidence/gateway-score-20261027/environment.json) was captured after evaluation, not as in-run telemetry.
 
-**Evidence and replay.** [Facts](evidence/gateway-cache-20261026/interim-facts.json), [export hashes and redactions](evidence/gateway-cache-20261026/_export_manifest.json), [Opus](evidence/gateway-cache-20261026/responses_opus.jsonl), [Sonnet](evidence/gateway-cache-20261026/responses_sonnet.jsonl), [Haiku](evidence/gateway-cache-20261026/responses_haiku.jsonl). The metrics-only projection omits prompt/answer bodies, thinking signatures, private endpoints and other headers; it is not a correctness-scoring dataset. Replay instructions are in [Testing](docs/testing.md#aca-snapshot-replay).
+**Evidence and replay.** [Facts](evidence/gateway-cache-20261026/interim-facts.json), [export hashes and redactions](evidence/gateway-cache-20261026/_export_manifest.json), [Opus](evidence/gateway-cache-20261026/responses_opus.jsonl), [Sonnet](evidence/gateway-cache-20261026/responses_sonnet.jsonl), [Haiku](evidence/gateway-cache-20261026/responses_haiku.jsonl). The metrics-only projection omits prompt/answer bodies, thinking signatures, private endpoints and other headers; it is not a correctness-scoring dataset. Replay instructions are in [Testing](docs/TESTING.md#aca-snapshot-replay).
 
 **Historical results only.** The following direct-VM measurements belong to the retired method. In particular, the 21-cell coding matrix omitted `cache_control` and does not meet the current ACA cache-enabled protocol. The Japan East gateway check is separately dated. None of these numbers is a result from the current East US 2 ACA run.
 
@@ -174,7 +199,7 @@ Words used in the results:
 | Full answer | Seconds to the end of the stream, completed requests only |
 | Completed | HTTP 200, `message_stop` received, `stop_reason` `end_turn` and non-empty text |
 | Pass | The files in the answer, written over the exercise's solution files, make its own unit tests exit 0 in an offline container (Aider's first-attempt rule) |
-| By-problem 95% interval | 2.5th to 97.5th percentile over 5,000 resamples of the 18 problems (seed 20261026). The three answers to one problem are not independent, so the problem is the unit |
+| By-problem 95% interval | 2.5% to 97.5% quantiles over 5,000 resamples of the 18 problems (seed 20261026). The three answers to one problem are not independent, so the problem is the unit |
 | Cost | List price × the token counts in the API's `usage`, cache writes and reads included |
 
 **Where each part ran.**
@@ -268,6 +293,8 @@ What stands out:
 
 Claude's [effort page](https://platform.claude.com/docs/en/build-with-claude/effort) says that changing the top-level effort between requests invalidates cache breakpoints. In this test, with automatic caching, turn 3 still read the cached prefix; we did not find out why, so treat it as an observation on these deployments on 2026-10-26. The per-message form, which the docs say keeps the cache, behaved the same. All 264 cache requests returned HTTP 200. Per-turn read shares and costs are on [the results page](docs/results.md#prompt-caching-2026-10-26).
 
+### Result 4: LiteLLM gateway forwarding check (2026-10-24)
+
 **Through a LiteLLM gateway (2026-10-24).** An earlier test sent a five-turn source-review conversation through LiteLLM 1.106.2 on Azure Container Apps in Japan East to the same East US 2 resource, in ten configurations at effort medium. All 50 requests completed, and the gateway's outbound log showed the model, thinking mode, effort, `stream`, `max_tokens` and cache markers of every request reaching Foundry unchanged. First visible text P50 was 0.78 to 0.95 s with thinking off and up to 9.32 s with `adaptive`. The gateway and the models were in different regions, so these times include a round trip between Japan and the eastern United States and do not measure the gateway's own overhead. Its full tables are on [the results page](docs/results.md#gateway-test-2026-10-24).
 
 **Measured runs.**
@@ -292,12 +319,6 @@ The 2026-10-26 runs cost $67.85 at list prices. Their records are in [`evidence/
 - **Cost.** List prices on 2026-10-26, not an Azure invoice.
 - **Gateway.** The retained 2026-10-24 gateway results used another region and do not characterize the current East US 2 ACA path.
 
-| You want to | Read |
-|---|---|
-| See every cell, problem, probe message and cache turn | [Results](docs/results.md) |
-| Repeat the tests or run the offline checks | [Testing](docs/testing.md) |
-| Check what each public script changed from the measured one | [Provenance](evidence/coding-matrix-20261026/provenance.json) |
-
 **Repository layout.**
 | Path | What it holds |
 |---|---|
@@ -315,18 +336,49 @@ The 2026-10-26 runs cost $67.85 at list prices. Their records are in [`evidence/
 
 ## Steps
 
-| Order | Execution location | Action and completion check |
-|---|---|---|
-| 1 | Azure configuration workstation | Prepare Foundry and ACA LiteLLM; verify the active image and identities in [gateway setup](docs/testing.md#gateway-setup) |
-| 2 | Linux measurement client | Install dependencies and rebuild the hash-checked input |
-| 3 | Same Linux client | Supply the HTTPS gateway origin and private key |
-| 4 | Same Linux client | Run one cache pair and check native write/read evidence |
-| 5 | Same Linux client | Run all frozen configurations into a new directory |
-| 6 | Same Linux client | Analyze that directory, retaining failures and missing requests |
+| Order | Where | What | Command | Takes about |
+|---|---|---|---|---|
+| 1 | Local workstation (Windows or Linux) | Clone this folder and run all offline checks and 63 unit tests | `git clone --sparse`, `python -B -m unittest discover -s tests -v` | about 20 seconds |
+| 2 | Azure configuration workstation | Prepare Foundry and ACA LiteLLM if you do not have a gateway yet | See [gateway setup](docs/TESTING.md#gateway-setup) steps 1–4 | not recorded |
+| 3 | Linux measurement client | Install dependencies and rebuild the hash-checked 12-problem input | `python -B gateway-cache/build_swebench_problems.py --manifest data/gateway-cache-problems.json --out "$WORK/problems.json"` | not recorded |
+| 4 | Same Linux client | Supply the HTTPS gateway origin and private key | `export GATEWAY_URL=...`, `read -r -s -p ... CLAUDE_GATEWAY_KEY` | not recorded |
+| 5 | Same Linux client | Run one cache pair (2 measured repeats) and verify native write/read evidence | `python -u gateway-cache/aca_cache_matrix.py --only-cells ... --repeats 2` | not recorded |
+| 6 | Same Linux client | Run all 26 frozen configurations (650 requests) into a new directory and analyze | `python -u gateway-cache/aca_cache_matrix.py ...`, `python -B gateway-cache/analyze_cache_matrix.py --check` | not recorded (2026-10-26–27 run spanned 9.5 h wall time with VM stop/start) |
 
-**Prerequisites and scope.** Use Bash on a Linux client with Python 3.12 or 3.13 and an existing ACA gateway. To reproduce the measured placement, use East US 2 for the client, gateway and Foundry resource; GlobalStandard still does not promise an inference region. Without a gateway, complete steps 1-4 of [gateway setup](docs/testing.md#gateway-setup), then return here. Allow the measurement client's actual egress /32 in ingress restrictions; a separate configuration workstation needs its own allowed /32. The gateway uses managed identity for Foundry; the client uses only the gateway key. Model calls and infrastructure incur charges. These reorganized public command blocks have not been run on a fresh cloud environment in this update.
+**Prerequisites and scope.** Use Bash on a Linux client with Python 3.12 or 3.13 and an existing ACA gateway; on Windows, clone with `-c core.longpaths=true` so the long SWE-bench report paths under `evidence/gateway-score-20261027/logs/` check out cleanly. To reproduce the measured placement, use East US 2 for the client, gateway and Foundry resource; GlobalStandard still does not promise an inference region. Without a gateway, complete steps 1-4 of [gateway setup](docs/TESTING.md#gateway-setup), then return here. Allow the measurement client's actual egress /32 in ingress restrictions; a separate configuration workstation needs its own allowed /32. The gateway uses managed identity for Foundry; the client uses only the gateway key. Model calls and infrastructure incur charges. These reorganized public command blocks have not been run on a fresh cloud environment in this update.
 
-**1. Prepare the client and frozen input.** Start in the parent of your checkout. Reuse an existing compatible Python environment; the conditional creates one only when no environment is active and no local one exists.
+### 1. Get the code and run the offline tests
+
+These commands need no Azure sign-in or model key and run the same offline checks as CI:
+
+```bash
+git clone -c core.longpaths=true --filter=blob:none --sparse --depth=1 https://github.com/david-xinyuwei/david-share.git
+cd david-share
+git sparse-checkout set Agents/Claude-Foundry-LiteLLM-Performance
+cd Agents/Claude-Foundry-LiteLLM-Performance
+python -m pip install -r coding-matrix/requirements.txt
+python -B coding-matrix/analyze.py --run-dir evidence/coding-matrix-20261026/matrix --check
+python -B coding-matrix/cache_analyze.py --run-dir evidence/coding-matrix-20261026/cache --check
+python -B scripts/analyze.py --check
+python -B scripts/render_docs.py --check
+python -B -m unittest discover -s tests -v
+```
+
+Expected output (each `--check` exits 0 with `PASS` and the 63 unit tests end with `OK`):
+
+```text
+{"status": "PASS", "run": "matrix", "requests_total": 1155, "cells": 21}
+{"status": "PASS", "run": "cache", "requests_sent": 264}
+{"status": "PASS", "requests": 50, "configurations": 10, "costUsd": 0.78989513}
+{"status": "PASS", "artifacts": 14, "mode": "check"}
+Ran 63 tests in <n>s
+
+OK
+```
+
+### 2. Prepare the Linux client and frozen input
+
+Start in the parent of your checkout on the Linux measurement client. Reuse an existing compatible Python environment; the conditional creates one only when no environment is active and no local one exists.
 
 ```bash
 set -euo pipefail
@@ -346,7 +398,9 @@ python -B gateway-cache/build_swebench_problems.py \
 
 Expect PASS, revision `8d4bee9605fd8d72f14373a7f64d070c92f575c8` and 12 problems. The builder checks the parquet, problem order, source commits and prompt hashes before writing the prepared JSON. A mismatch stops the run; do not substitute a newer dataset. The downloaded data and later responses stay under ignored `private/`.
 
-**2. Configure the gateway, not the Foundry endpoint.** Get the HTTPS origin from Container Apps Ingress, without `/v1/messages` or `/anthropic`. Enter the key yourself; never put it in a command, screenshot or Git.
+### 3. Configure the gateway, not the Foundry endpoint
+
+Get the HTTPS origin from Container Apps Ingress, without `/v1/messages` or `/anthropic`. Enter the key yourself; never put it in a command, screenshot or Git.
 
 ```bash
 export GATEWAY_URL="https://<your-container-app-fqdn>"
@@ -358,7 +412,9 @@ export CLAUDE_GATEWAY_BUDGET_ROOT="$WORK"
 
 Aliases are `opus55-standard`, `sonnet55-standard` and `haiku55-standard` in `deploy/config.yaml`; the existing gateway adapter maps the runner's model names to them. No direct-Foundry fallback is used. Configure matching aliases before continuing.
 
-**3. Verify one cache pair first.** This diagnostic plans one warm-up plus two measured requests. Its seed is separate from the full run, so it does not prewarm the full run's group prefix. Approve its model spend before executing.
+### 4. Verify one cache pair first
+
+This diagnostic plans one warm-up plus two measured requests. Its seed is separate from the full run, so it does not prewarm the full run's group prefix. Approve its model spend before executing.
 
 ```bash
 GATE="$WORK/gate"
@@ -373,7 +429,9 @@ python -c 'import json,sys; record=json.load(open(sys.argv[1], encoding="utf-8")
 
 Expect CACHE_PAIR_VERIFIED, two completed measured answers and native cache read after write. HTTP 200 alone is not enough. For 401/403 check the gateway key, ingress and gateway identity; for 400 inspect the actual parameter error; for 429 inspect the returned limit and pacing; for missing reads inspect the prefix, elapsed gap and route. A TCP check below 50 ms is only this runner's heuristic, not proof of location. Keep failures and their request identifiers.
 
-**4. Run and analyze the full matrix.** Use the same shell and a new directory. The frozen probe fixes 26 configurations, 12 problems and two measured repeats, plus warm-ups: 650 planned requests. A new seed changes ordering and group identifiers while preserving the protocol and problem texts; results need not equal the published run. The example's USD 85 stop threshold is not a guaranteed cost cap because calls can be in flight. The adapter also stops at USD 95 accounted under WORK, reserving USD 5 of its USD 100 guard; check current prices before choosing budgets.
+### 5. Run and analyze the full matrix
+
+Use the same shell and a new directory. The frozen probe fixes 26 configurations, 12 problems and two measured repeats, plus warm-ups: 650 planned requests. A new seed changes ordering and group identifiers while preserving the protocol and problem texts; results need not equal the published run. The example's USD 85 stop threshold is not a guaranteed cost cap because calls can be in flight. The adapter also stops at USD 95 accounted under WORK, reserving USD 5 of its USD 100 guard; check current prices before choosing budgets.
 
 ```bash
 RUN="$WORK/matrix"
@@ -387,6 +445,20 @@ python -B gateway-cache/analyze_cache_matrix.py --run-dir "$RUN" --out "$RUN/fac
 unset CLAUDE_GATEWAY_KEY
 ```
 
-The analyzer reads this RUN, not the published fixture. Expect `facts match`; separately check `coverage.collection_complete`, all 26 cells, transport errors, truncations and native cache pairs in facts.json. BUDGET_STOP or missing requests is not completion. The foreground process can be interrupted with Ctrl+C; this does not stop cloud resources. Use the printed directory in another terminal for `tail -F <run-directory>/progress.log`, or read its run.json for a snapshot. Keep the same inputs, seed and run directory when resuming; first re-enter the private key. [New-answer grading and separate outbound audit](docs/testing.md#fresh-aca-analysis) are separate stages, not covered by `facts match`.
+The analyzer reads `"$RUN"`, not the published fixture. Expect `facts match`; separately check `coverage.collection_complete`, all 26 cells, transport errors, truncations and native cache pairs in facts.json. BUDGET_STOP or missing requests is not completion. The foreground process can be interrupted with Ctrl+C; this does not stop cloud resources. Use the printed directory in another terminal for `tail -F <run-directory>/progress.log`, or read its run.json for a snapshot. Keep the same inputs, seed and run directory when resuming; first re-enter the private key. [New-answer grading and separate outbound audit](docs/TESTING.md#fresh-aca-analysis) are separate stages, not covered by `facts match`.
 
-**Only inspecting saved results?** Use [offline replay](docs/testing.md#aca-snapshot-replay); it needs no Azure credentials or model calls. Deployment, input reconstruction, fresh collection and offline replay have distinct acceptance checks.
+**Only inspecting saved results?** Use [offline replay](docs/TESTING.md#aca-snapshot-replay); it needs no Azure credentials or model calls. Deployment, input reconstruction, fresh collection and offline replay have distinct acceptance checks.
+
+### If a step stops
+
+| You see | Do |
+|---|---|
+| `CLAUDE_GATEWAY_KEY is required` | Export `CLAUDE_GATEWAY_KEY` in the same shell via `read -r -s` (step 3) before starting the runner |
+| `TCP connect median <n> ms >= 50 ms: not a same-region path` | Run the client from a VM in the same Azure region as the gateway (East US 2 in the 2026-10-26–27 run) |
+| `Downloaded parquet differs from the frozen manifest` or `Selected problems, order or prompt hashes differ from the frozen manifest` | Stop and check the dataset revision against `data/gateway-cache-problems.json`; do not silently substitute a different dataset |
+| `Unexpected model in gateway benchmark` | Use the three configured deployment names (`claude-opus-5-5`, `claude-sonnet-5-5`, `claude-haiku-5-5`) mapped in `gateway-cache/gateway_entry.py` and `deploy/config.yaml` |
+| `BUDGET_LIMIT` or `status: BUDGET_STOP` in `run.json` | Inspect accounted spend under `$WORK` and `run.json`; raise `--budget-usd` only after approving additional spend, and resume in the same `$RUN` directory with the same seed |
+| `<out> does not match the run records` | Re-run `analyze_cache_matrix.py` without `--check` for your own `$RUN`, or inspect why saved `interim-facts.json` differs from the JSONL records |
+| `Duplicate final task_id in snapshot` | Inspect `responses_*.jsonl` in `$RUN` for duplicate final rows before re-running analysis |
+| `Rendered output drift: <name>` | Run `python -B scripts/render_docs.py` to regenerate rendered pages from `scripts/render_docs.py` and `scripts/render_coding.py`, then re-run `--check` |
+| `check-public` fails on Windows with missing files under `evidence/gateway-score-20261027/logs/` | Clone again with `git clone -c core.longpaths=true` or enable `git config --global core.longpaths true` before checkout |

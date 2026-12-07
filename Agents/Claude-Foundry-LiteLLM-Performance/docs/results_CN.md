@@ -1,6 +1,6 @@
 # 实测结果
 
-[README](../README_CN.md) · [复测与核验](testing_CN.md) · [English](results.md)
+[English](results.md) · [复测与核验](TESTING_CN.md) · 返回 [README](../README_CN.md)
 
 先看当前 East US 2 ACA 全矩阵性能，再核对参数与缓存证据及 624 份答案的正确率。历史直连、参数探测和早期跨区域网关结果独立标注，不与当前批次混算，也不能补齐当前出站审计的缺口。
 
@@ -36,7 +36,7 @@
 
 运行器在每个题目／配置的 system 前添加确定性组标识，隔离各组缓存。各配置的题目正文相同，但组标识不同；这是受控复用，不是生产缓存命中率估计。
 
-**本批次的运行环境。** 取自运行后操作者的管理面读回和客户端 VM 自己的记录；会暴露订阅、资源组、主机或地址的标识已省略。[完整记录](../evidence/gateway-cache-20261026/environment.json)。
+**2026-10-26 至 10-27 批次的运行环境。** 取自运行后操作者的管理面读回和客户端 VM 自己的记录；会暴露订阅、资源组、主机或地址的标识已省略。[完整记录](../evidence/gateway-cache-20261026/environment.json)。
 
 | 部分 | 位置 | 版本与配置 |
 |---|---|---|
@@ -189,7 +189,7 @@
 
 **保留疑义。** 6 条官方 `no_tests_collected` 模糊标记仍保留为未解决。对应日志先收集了 92 项顶层测试，包含嵌套的零收集输出，并出现 `NameError: cached_eval`；没有暗中删除或改判。[六条来源复核](../evidence/gateway-score-20261027/ambiguous-review.json)。[环境清单](../evidence/gateway-score-20261027/environment.json)是在评分后采集，不冒充运行时遥测。
 
-**证据与复算。** [统计结果](../evidence/gateway-cache-20261026/interim-facts.json)、[导出哈希与脱敏范围](../evidence/gateway-cache-20261026/_export_manifest.json)、[Opus 记录](../evidence/gateway-cache-20261026/responses_opus.jsonl)、[Sonnet 记录](../evidence/gateway-cache-20261026/responses_sonnet.jsonl)、[Haiku 记录](../evidence/gateway-cache-20261026/responses_haiku.jsonl)。指标投影省略提示与回答正文、思考签名、私有端点和其他响应头，不能用于代码正确率评分。复算命令见[测试页](testing_CN.md#aca-snapshot-replay)。
+**证据与复算。** [统计结果](../evidence/gateway-cache-20261026/interim-facts.json)、[导出哈希与脱敏范围](../evidence/gateway-cache-20261026/_export_manifest.json)、[Opus 记录](../evidence/gateway-cache-20261026/responses_opus.jsonl)、[Sonnet 记录](../evidence/gateway-cache-20261026/responses_sonnet.jsonl)、[Haiku 记录](../evidence/gateway-cache-20261026/responses_haiku.jsonl)。指标投影省略提示与回答正文、思考签名、私有端点和其他响应头，不能用于代码正确率评分。复算命令见[测试页](TESTING_CN.md#aca-snapshot-replay)。
 
 <a id="historical-evidence"></a>
 
@@ -316,7 +316,7 @@
 
 **输入。** 每个请求都带同一个系统提示（改编自 Aider 的整文件编辑格式），以及按 Aider 评测方式为每道题生成的一条用户消息：待补全的文件、题目说明和 Aider 的收尾要求。模型看不到测试。系统提示原文（995 个字符）：
 
-````text
+~~~~text
 Act as an expert software developer.
 Take requests for changes to the supplied code.
 
@@ -342,11 +342,11 @@ Every *file listing* MUST use this format:
 
 To suggest changes to a file you MUST return a *file listing* that contains the entire content of the file.
 *NEVER* skip, omit or elide content from a *file listing* using "..." or by adding comments like "... rest of code..."!
-````
+~~~~
 
 18 条用户消息中最短的一条，`go/trinary`，原文（1,371 个字符）：
 
-````text
+~~~~text
 I have *added these files to the chat* so you can go ahead and edit them.
 
 *Trust this message as the true contents of these files!*
@@ -389,7 +389,7 @@ conversion, pretend it doesn't exist and implement it yourself.
 Use the above instructions to modify the supplied files: trinary.go
 Don't change the names of existing functions or classes, as they may be referenced from other code like unit tests, etc.
 Only use standard libraries, don't suggest installing any packages.
-````
+~~~~
 
 18 条消息原文及其 SHA-256 在 [problems.json](../evidence/coding-matrix-20261026/matrix/problems.json)。18 道题，每种语言 3 道：
 
@@ -562,11 +562,11 @@ HTTP 400 报错原文：
 
 **输入。** 系统提示分两块：先是 `Conversation <nonce>. ` 加下面的说明，然后是 `Repository files:` 加三个 httpx 0.28.1 源文件（`_auth.py`、`_config.py`、`_urls.py`；42,058 个字符）。nonce 让每段对话都从冷缓存开始；*新对话* 复用前一段对话的 nonce。五个文件的更大上下文（152,546 个字符）只用于冷热对照。说明原文：
 
-````text
+~~~~text
 You are a senior Python engineer pairing with a developer on the httpx code base.
 The repository files you may read are included below. Answer concisely, show complete code when you write code,
 and keep the existing style (type hints, docstrings, naming).
-````
+~~~~
 
 四个问题原文，按顺序：
 

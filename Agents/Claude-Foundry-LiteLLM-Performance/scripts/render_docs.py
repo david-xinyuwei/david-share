@@ -199,14 +199,14 @@ try {
 ```''',
         ("预期 run.json 为 EXECUTED_PENDING_PROVIDER_TRACE_AUDIT，目录内有 50 份原始响应。结束后在日志终端按 Ctrl+C；日志来自一个 revision/replica/container，本路径固定单副本。如果日志流中断，保留文件并重新采集，不能用旧日志冒充缺失记录。运行器失败不自动重试或覆盖目录，先定位对应原始响应。"
          if chinese else "Expect EXECUTED_PENDING_PROVIDER_TRACE_AUDIT in run.json and 50 raw responses. Then press Ctrl+C in the log terminal. Logs come from one revision/replica/container; this path uses one replica. If streaming breaks, preserve the file and capture again; never substitute older logs for missing calls. Failed runs are not silently retried or overwritten; inspect the recorded failing response first."),
-        heading(6, "Audit this run", "验收本次运行"),
+        heading(6, "Audit the new run", "验收新的运行"),
         r'''```powershell
-$traceFile = Read-Host 'Full path of the console log captured for this run'
+$traceFile = Read-Host 'Full path of the console log captured for the new run'
 python -B scripts/analyze.py --run-directory $run --trace-file $traceFile
 Get-Content -LiteralPath (Join-Path $run 'analysis.md')
 ```''',
         ("预期 status=PASS、requests=50、providerCalls=50，analysis.json 与 analysis.md 的 run 对应本次目录。缺日志、错误模型、缺轮次、断流或 usage 不符会失败，不回退到仓库旧证据。多份日志可重复传 --trace-file；--check 只验算不写文件。"
-         if chinese else "Expect status=PASS, requests=50 and providerCalls=50, with analysis.json and analysis.md identifying this run directory. Missing logs, wrong models, missing turns, truncated streams or usage mismatch fail without falling back to published evidence. Repeat --trace-file for several log files; --check validates without writing."),
+         if chinese else "Expect status=PASS, requests=50 and providerCalls=50, with analysis.json and analysis.md identifying that run directory. Missing logs, wrong models, missing turns, truncated streams or usage mismatch fail without falling back to published evidence. Repeat --trace-file for several log files; --check validates without writing."),
         ("**升级、回滚与停用**：升级前读取并保存当前镜像 digest，更新为新 digest 后重复第 4 步；失败时用已保存的旧 digest 执行同一 update 命令并再次检查。单副本维护可能中断请求。Ctrl+C 仅停止客户端；容器临时文件可能在重启时丢失，先保留本地原始响应和 trace。只有资源所有者确认停止后，才在 Portal 的 Revision management 停用该专用应用所有 active revision，并核对副本为 0；ACR、环境和日志仍可能计费，按各自资源另行决定，不删除共享资源。"
          if chinese else "**Upgrade, rollback and stop**: save the current image digest before upgrading, update to the new digest and repeat step 4. On failure update to the saved digest and recheck. Single-replica maintenance may interrupt requests. Ctrl+C stops only the client; temporary container files may be lost on restart, so retain local responses and traces first. Only after the resource owner approves stopping, deactivate all active revisions of this dedicated app in Portal Revision management and verify zero replicas. ACR, environment and logging may still incur charges; decide on those separately and never delete shared resources."),
     ]
@@ -403,6 +403,7 @@ def pages(result):
         badges = "\n".join([
             f"[![Models](https://img.shields.io/badge/models-Opus%20%C2%B7%20Sonnet%20%C2%B7%20Haiku%205.5-0078D4)]({anchors[0]})",
             f"[![Measured](https://img.shields.io/badge/measured-2026--10--26%20to%2010--27-0078D4)]({anchors[1]})",
+            f"[![Tests](https://img.shields.io/badge/offline%20tests-63%20unittest-0078D4)](docs/TESTING{suffix}.md)",
             "[![CI](https://github.com/david-xinyuwei/david-share/actions/workflows/claude-foundry-performance-ci.yml/badge.svg)](https://github.com/david-xinyuwei/david-share/actions/workflows/claude-foundry-performance-ci.yml)",
         ])
         output[readme_name] = "\n\n".join([
@@ -411,7 +412,8 @@ def pages(result):
             f"## {headings[1]}", render_coding.results(d, result, chinese),
             f"## {headings[2]}", render_coding.steps(d, chinese),
         ])
-        nav_results = f"[README](../{readme_name}) · [{'复测与核验' if chinese else 'Testing'}](testing{suffix}.md) · [{'English' if chinese else '中文'}](results{'' if chinese else '_CN'}.md)"
+        nav_results = (f"[English](results.md) · [复测与核验](TESTING_CN.md) · 返回 [README](../{readme_name})"
+                       if chinese else f"[中文](results_CN.md) · [Testing](TESTING.md) · back to the [README](../{readme_name})")
         intro_results = ("先看当前 East US 2 ACA 全矩阵性能，再核对参数与缓存证据及 624 份答案的正确率。历史直连、参数探测和早期跨区域网关结果独立标注，不与当前批次混算，也不能补齐当前出站审计的缺口。"
              if chinese else "Current East US 2 ACA performance comes first, then parameter/cache evidence and correctness for all 624 measured answers. Historical direct, probe and cross-region gateway results remain separate; they neither pool with the current run nor fill its outbound-audit gap.")
         historical_overview = "\n\n".join([
@@ -432,10 +434,11 @@ def pages(result):
             historical_overview,
             render_coding.results_page(d, chinese), gateway_results(result, chinese),
         ])
-        nav_testing = f"[README](../{readme_name}) · [{'实测结果' if chinese else 'Results'}](results{suffix}.md) · [{'English' if chinese else '中文'}](testing{'' if chinese else '_CN'}.md)"
+        nav_testing = (f"[English](TESTING.md) · [实测结果](results_CN.md) · 返回 [README](../{readme_name})"
+                       if chinese else f"[中文](TESTING_CN.md) · [Results](results.md) · back to the [README](../{readme_name})")
         intro_testing = ("首页拥有当前 ACA 矩阵的执行顺序。本页区分离线复算、新答案评分、网关部署与独立透传诊断，并保留历史直连命令。每条路径只证明自己的阶段；离线通过不代表新部署、重新推理或生产验收。"
                          if chinese else "The README owns the current ACA matrix execution sequence. This page separates offline replay, new-answer grading, gateway deployment and a separate forwarding diagnostic, followed by historical direct commands. Each path proves only its own stage; offline success is not a fresh deployment, inference run or production acceptance.")
-        output[f"docs/testing{suffix}.md"] = "\n\n".join([
+        output[f"docs/TESTING{suffix}.md"] = "\n\n".join([
             f"# {'复测与核验' if chinese else 'Testing and Reproduction'}", nav_testing, intro_testing,
             render_coding.gateway_snapshot_replay(chinese),
             render_coding.testing_offline(chinese), render_coding.fresh_aca_analysis(chinese),

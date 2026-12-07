@@ -78,7 +78,7 @@ class EvidenceTests(unittest.TestCase):
             self.assertEqual(re.findall(r"^## (.+)$", text, re.MULTILINE), expected)
             self.assertNotIn("<details", text)
             badges = re.findall(r"^\[!\[(\w+)\]", text, re.MULTILINE)
-            self.assertEqual(badges, ["Models", "Measured", "CI"])
+            self.assertEqual(badges, ["Models", "Measured", "Tests", "CI"])
             self.assertIn("actions/workflows/claude-foundry-performance-ci.yml/badge.svg", text)
             self.assertIn("\n" + author + "\n", text)
             language = "zh" if filename == "README_CN.md" else "en"
@@ -93,14 +93,14 @@ class EvidenceTests(unittest.TestCase):
                 self.assertNotIn(retired, text)
 
     def test_bilingual_commands_and_complete_result_tables(self):
-        for page, fences in (("README{}.md", ("bash",)), ("docs/testing{}.md", ("bash", "powershell"))):
+        for page, fences in (("README{}.md", ("bash",)), ("docs/TESTING{}.md", ("bash", "powershell"))):
             english = (ROOT / page.format("")).read_text(encoding="utf-8")
             chinese = (ROOT / page.format("_CN")).read_text(encoding="utf-8")
             for fence in fences:
                 blocks = re.findall(rf"```{fence}\n(.*?)\n```", english, re.DOTALL)
                 self.assertTrue(blocks, page)
                 self.assertEqual(blocks, re.findall(rf"```{fence}\n(.*?)\n```", chinese, re.DOTALL), page)
-        testing = (ROOT / "docs/testing.md").read_text(encoding="utf-8")
+        testing = (ROOT / "docs/TESTING.md").read_text(encoding="utf-8")
         for command in ("./scripts/run_matrix.ps1", "./scripts/check_gateway.ps1",
                         "--run-directory $run --trace-file $traceFile", "EXECUTED_PENDING_PROVIDER_TRACE_AUDIT"):
             self.assertIn(command, testing)

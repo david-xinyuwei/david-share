@@ -1,5 +1,7 @@
 # Method and Lineage
 
+[中文](METHOD_CN.md) · back to the [README](../README.md)
+
 ## Authority
 
 The product-producing source is `Azure/AzureContextCache`. This repository invokes the
