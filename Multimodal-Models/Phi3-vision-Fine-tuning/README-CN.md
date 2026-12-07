@@ -1,623 +1,228 @@
-# Phi-3.5-vision 微调
+# Phi-3.5-Vision、Phi-4-multimodal 与 Qwen2-VL：Azure GPU 微调与边缘推理
 
-[![Area: Multimodal Models](https://img.shields.io/badge/Area-Multimodal%20Models-0078D4)](../README.MD) ![Type: Article](https://img.shields.io/badge/Type-Article-6E7781) ![Language: English · 中文](https://img.shields.io/badge/Language-English%20%C2%B7%20%E4%B8%AD%E6%96%87-8250DF) [![License: MIT](https://img.shields.io/badge/License-MIT-yellow)](../../LICENSE)
+[![Models](https://img.shields.io/badge/models-Phi--3.5--Vision%20%C2%B7%20Phi--4--multimodal%20%C2%B7%20Qwen2--VL-0078D4)](#目的)
+[![Hardware](https://img.shields.io/badge/hardware-Azure%20NC40ads__H100__v5%20%C2%B7%20A100-0078D4)](#操作步骤)
+[![Recorded](https://img.shields.io/badge/recorded-2024--06%20to%202026--01-0078D4)](#实现效果)
+[![Book](https://img.shields.io/badge/book-Edge--Side%20AI%20%C2%A77.1-0078D4)](#目的)
+[![Offline tests](https://img.shields.io/badge/offline%20tests-14%20unittest-0078D4)](docs/TESTING_CN.md)
 
-> **作者**: 魏新宇 (Xinyu Wei) — Microsoft AI Lead Senior System Engineer
+作者：魏新宇 · [English](README.MD)
 
-[English](README.MD) | **中文**
+## 目的
 
+把小型视觉语言模型和多模态模型适配到具体业务（电商商品质检、语音翻译、文档问答或护照 OCR），通常要同时解决两个问题：在有限显存内完成微调，以及在边缘端权衡推理速度、显存和准确率。本主题目录汇集了四项基于 Azure GPU 的实测工作，涵盖《Edge-Side AI: Training, Optimizing and Deploying Small Models》（2026）第 7 章 `§7.1.1` 与 `§7.1.2` 引用的配套项目（见 [Code-of-Book-Edge-AI/Chapter7-Vision-Language-Models/](../../Code-of-Book-Edge-AI/Chapter7-Vision-Language-Models/)）。三个原有独立目录——[SFT-Phi-4-mm/](SFT-Phi-4-mm/)、[Use-Unsloth-to-fine-tune-VLM/](Use-Unsloth-to-fine-tune-VLM/) 和 [Phi3-vision-Inference-on-Edge/](Phi3-vision-Inference-on-Edge/)——于 2026 年 12 月 7 日并入本目录，原有文件保持不变。全部工作围绕四个问题展开：
 
-## 概述
+1. 在 Azure `NC40ads_H100_v5` 上用 Burberry 商品数据对 `microsoft/Phi-3.5-vision-instruct` 做全量微调后，模型能否在电商截图中提取品牌、商品描述和指定尺码价格，解决基座模型答错的问题？完整指南见 [docs/EXPLANATION_CN.md](docs/EXPLANATION_CN.md)。
+2. 在单卡 H100 NVL 上分别对 `microsoft/Phi-4-multimodal-instruct` 的音频编码器（CoVoST-2 上训练 `speech` LoRA）和视觉编码器（PMC-VQA 上训练 `vision` LoRA 与 `image_embed`）做监督微调，训练耗时、显存和指标如何？见 [SFT-Phi-4-mm/](SFT-Phi-4-mm/)。
+3. 使用 Unsloth 4-bit LoRA 并限制图像分辨率后，在 `HuggingFaceM4/DocumentVQA` 上微调 `unsloth/Qwen2-VL-7B-Instruct` 200 步如何控制长图像 token 序列带来的显存开销？见 [Use-Unsloth-to-fine-tune-VLM/](Use-Unsloth-to-fine-tune-VLM/)。
+4. 在边缘端用 Hugging Face Transformers（FP16 与 BitsAndBytes INT4）、vLLM 和 ONNX Runtime 运行 `Phi-3-vision-128k-instruct` 的延迟与显存如何取舍，且在 13 字段美国护照 OCR 对比中哪款 VLM 准确率最高？见 [Phi3-vision-Inference-on-Edge/](Phi3-vision-Inference-on-Edge/)。
 
-本次测试用 Burberry 的数据对 Phi3.5-Vision 做全面微调，目标是让微调后的模型能根据商品图片预测品牌、描述、品类和价格信息。
+答案见[实现效果](#实现效果)。如需检出本目录、运行 [docs/TESTING_CN.md](docs/TESTING_CN.md) 记录的 14 项离线测试，或在 Azure GPU VM 上复现任一章节流程，请按[操作步骤](#操作步骤)执行。原 Phi-3.5-Vision 全套数据准备、训练和推理代码保留在 [docs/EXPLANATION_CN.md](docs/EXPLANATION_CN.md)。
 
- 代码运行在 Azure NC H100 GPU VM 上。
-![图片](https://github.com/xinyuwei-david/david-share/blob/master/Multimodal-Models/Phi3-vision-Fine-tuning/images/4.png)
+<img src="images/4.png" width="900" alt="2024 年 10 月 8 日在 Azure NC40ads_H100_v5 上采集的 nvidia-smi 终端截图：NVIDIA H100 NVL 显存占用 56,241 MiB / 95,830 MiB，GPU 利用率 54%，功耗 112 W，温度 41 C，驱动 550.54.15，CUDA 12.4。">
 
+图示内容：2024 年 10 月 8 日在 Azure `NC40ads_H100_v5` 上微调 Phi-3.5-Vision 时的 `nvidia-smi` 实时截图，单卡 NVIDIA H100 NVL 占用 56,241 MiB / 95,830 MiB 显存（驱动 550.54.15，CUDA 12.4）。作者实测截图，来自 [docs/EXPLANATION_CN.md](docs/EXPLANATION_CN.md)。
 
-## 在 Azure 上运行
+开始之前要知道 4 点：
 
-本项目的全部实验都在 **Azure GPU VM** 上完成。
+- **实验时间与当时的状态：**四项实测跨度为 2024 年 6 月至 2026 年 1 月（`Phi-3-Vision` 边缘推理为 2024 年 6 月 24 日至 28 日；`Phi-3.5-Vision` 微调为 2024 年 10 月 8 日；Unsloth `Qwen2-VL-7B` 微调为 2024 年 11 月 19 日；`Phi-4-multimodal` 微调为 2025 年 3 月 2 日；多 VLM 护照 OCR 对比更新于 2026 年 1 月）。关于 vLLM `v0.5.0.post1` 对 Phi-3-V 处于预览阶段、vLLM FP8 仍在开发、`nvidia-ammo` 弃用并更名为 `nvidia-modelopt` 以及 ONNX Runtime 依赖 CUDA 11 的说明，均反映 2024 年 6 月当时的状态。
+- **书稿引用路径与子目录保持原样：**根目录 `README.MD`（保留大写 `.MD`）、`README-CN.md` 及三个并入子章节保持原文件名与原内容，确保《Edge-Side AI》（`§7.1.1`、`§7.1.2`）中的引用路径持续可用。
+- **离线测试与 GPU 运行边界：**`tests/test_offline.py` 中的 14 项 `unittest` 仅依赖 Python 3.10+ 标准库。执行模型训练或推理需要 Azure GPU VM（如 [NC40ads_H100_v5](https://learn.microsoft.com/en-us/azure/virtual-machines/nc-h100-v5-series) 或 A100 80 GB 虚拟机）以及 Hugging Face 模型与数据下载。
+- **已记录的缺失项：**Phi-4-multimodal 章节日志未贴出微调前 BLEU 以及 PMC-VQA 训练前后的准确率数值；Phi-3.5-Vision 与 Unsloth 章节的训练代码嵌在 Markdown 正文中，未单独拆为 `.py` 文件。
 
-| 配置项 | 详情 |
-|---|---|
-| **Azure VM** | [NC40ads_H100_v5](https://learn.microsoft.com/en-us/azure/virtual-machines/nc-h100-v5-series) |
-| **GPU** | NVIDIA H100 NVL 94GB |
+## 实现效果
 
+按工作的先后顺序，4 个结果：
 
-## SFT 之前基础模型的能力
+1. [在 Azure NC40ads_H100_v5 上用 Burberry 数据微调 Phi-3.5-Vision 学会了商品信息提取](#结果-1在-azure-nc40ads_h100_v5-上用-burberry-数据微调-phi-35-vision-学会了商品信息提取)：在单卡 94GB NVIDIA H100 NVL 上全量微调 `microsoft/Phi-3.5-vision-instruct`（训练集占比 0.9，最大长度 512，梯度累积 64，每 150 步评估一次）后，对跨品牌 Nike 电商页面推理能准确返回尺码 `6.5` 的价格 `$115.00` 及型号 `DD1503-101`，而微调前两代基座模型均答错。
+2. [Phi-4-multimodal 在单卡 H100 上分别完成了音频与视觉编码器 SFT](#结果-2phi-4-multimodal-在单卡-h100-上分别完成了音频与视觉编码器-sft)：音频 SFT 在 50000 条 CoVoST-2 训练样本（200 条评估样本）上运行 1170 步，耗时 4835.1682 s（31.023 samples/s），训练损失 0.44810804087891537，微调后 BLEU 达到 5.03 并获得英语语音译斯洛文尼亚语能力；视觉 SFT 在 8000 条 PMC-VQA 样本（500 条评估样本，最大长度 8192）上于 epoch 1.56 至 1.7 间记录步损失 0.0669 至 0.144。
+3. [Unsloth 4-bit LoRA 在受限显存下完成 Qwen2-VL-7B-Instruct 的 DocumentVQA 微调](#结果-3unsloth-4-bit-lora-在受限显存下完成-qwen2-vl-7b-instruct-的-documentvqa-微调)：将输入图像最长边限制在 768 像素（避免 2667x1786 大图生成约 2000 个图像 token，相比之下 200x300 图像约 235 个 token）并启用 4-bit LoRA（`r = 16`，`max_seq_length = 1024`），在 1000 条 DocumentVQA 样本上训练 200 步生成 `outputs/checkpoint-200/`，并在 10 条验证文档上完成推理验证。
+4. [边缘推理在延迟与显存间权衡，Qwen2-VL-7B FP16 在 13 字段护照 OCR 达到 100%](#结果-4边缘推理在延迟与显存间权衡qwen2-vl-7b-fp16-在-13-字段护照-ocr-达到-100)：2024 年 6 月 Phi-3-Vision 美国护照 OCR 测试中，H100 上 vLLM FP16 耗时 2.96 s（约 22 GB 显存），快于 Hugging Face FP16（8.5 s）和精度偏低的 ONNX（约 4 s，约 11 GB），A100 上 INT4 将显存从约 12 GB 降到 6 GB（17 s 对比 13 s）；2026 年 1 月 A100 80GB 五模型对比中，仅 `Qwen2-VL-7B` FP16 达到 13/13（100%，32.94 s，15.49 GB），而 `Qwen2-VL-7B-AWQ`（1.27 s，6.49 GB）、`Qwen2-VL-2B`（6.36 s）、`Phi-4-multimodal`（11.34 s）与 `Phi-3-Vision`（约 8 s）均为 11/13（85%）。
 
-给 Phi-3-v 基础模型输入图片和文本问题“1.what is the price in 6.5? 2.What is the good?”，它给出的答案是错的。
+数据来源：结果 1 来自 2024 年 10 月 8 日在 Azure `NC40ads_H100_v5` 上的实测记录，归档于 [docs/EXPLANATION_CN.md](docs/EXPLANATION_CN.md) 及 `images/` 截图。结果 2 来自 2025 年 3 月 2 日在 `NC40ads_H100_v5` 上的训练日志与截图，见 [SFT-Phi-4-mm/](SFT-Phi-4-mm/)。结果 3 来自 2024 年 11 月 19 日 Unsloth `2024.11.7` 实测，见 [Use-Unsloth-to-fine-tune-VLM/](Use-Unsloth-to-fine-tune-VLM/)。结果 4 来自 2024 年 6 月 24 日至 28 日的 Notebook（[Phi3-vision-Inference-on-Edge/Phi3-vision-Inference-on-Edge.ipynb](Phi3-vision-Inference-on-Edge/Phi3-vision-Inference-on-Edge.ipynb)）、[Phi3-vision-Inference-on-Edge/1phi3v.py](Phi3-vision-Inference-on-Edge/1phi3v.py) 以及 2026 年 1 月 A100 80 GB 护照 OCR 对比脚本，见 [Phi3-vision-Inference-on-Edge/](Phi3-vision-Inference-on-Edge/)。离线一致性检查见 [docs/TESTING_CN.md](docs/TESTING_CN.md)。
 
-![图片](https://github.com/xinyuwei-david/david-share/blob/master/Multimodal-Models/Phi3-vision-Fine-tuning/images/7.png)
+### 结果 1：在 Azure NC40ads_H100_v5 上用 Burberry 数据微调 Phi-3.5-Vision 学会了商品信息提取
 
+在 2024 年 10 月 8 日的实测（[docs/EXPLANATION_CN.md](docs/EXPLANATION_CN.md)）中，微调前 `Phi-3-v` 与 `Phi-3.5-v` 基座模型面对问题 `"1.what is the price in 6.5? 2.What is the good?"` 均给出错误答案（`images/7.png`、`images/8.png`）。使用 `DBQ/Burberry.Product.prices.United.States` 在一台 Azure `NC40ads_H100_v5`（NVIDIA H100 NVL 94GB）上对 `microsoft/Phi-3.5-vision-instruct` 全量微调 1 个 epoch：
 
+| 项目 | 参数配置或实测数值 | 来源 |
+|---|---|---|
+| 数据划分与超参 | 训练集占比 `0.9` / 验证集 `0.1`，`max_length = 512`，`batch_size = 1`，`accumulation_steps = 64`，`lr = 5e-5`，`eval_interval = 150` | [docs/EXPLANATION_CN.md](docs/EXPLANATION_CN.md) |
+| 训练汇总（1 epoch） | `1,773` 步（约 25 分钟），GPU 显存 `56,241 MiB / 95,830 MiB`，验证损失 `0.6929`（从第 150 步约 1.25 下降），平均训练损失 `0.96023`，末步批次损失 `0.56241` | `images/4.png`、`images/6.png`、`images/9.png`、`images/12.png` |
+| 保存产物 | `/root/phi35v-saved_models/best_model`，并从 `microsoft/Phi-3-vision-128k-instruct` 补齐 3 个处理器文件 | [docs/EXPLANATION_CN.md](docs/EXPLANATION_CN.md) |
 
-给 Phi-3.5-v 基础模型输入图片和文本问题“1.what is the price in 6.5? 2.What is the good?”，它给出的答案也是错的。
+<img src="images/6.png" width="900" alt="Epoch 0 第 1773 步结束时的终端输出与 Weights and Biases 汇总：Batch Loss 0.56241，Average Training Loss 0.96023，Validation Loss 0.6929，Validation Price Error Average 1473.49593。">
 
-![图片](https://github.com/xinyuwei-david/david-share/blob/master/Multimodal-Models/Phi3-vision-Fine-tuning/images/8.png)
+图示内容：第 1,773 步（Epoch 0 结束）终端日志及 Weights & Biases 汇总，记录验证损失 `0.6929` 与平均训练损失 `0.96023`。作者实测截图，来自 [docs/EXPLANATION_CN.md](docs/EXPLANATION_CN.md)。
 
+<img src="images/9.png" width="900" alt="Weights and Biases 仪表板上的四条曲线（0 至 1773 步）：Average Training Loss 从约 1.71 降至 0.96，Batch Loss 从约 2.0 降至 0.6，Validation Loss 从约 1.25 降至 0.69，Validation Price Error Average 在 1470 附近波动。">
 
+图示内容：`davidwei-phi35-v` 在 1,773 步中的 Weights & Biases 训练与验证损失曲线。作者实测截图，来自 [docs/EXPLANATION_CN.md](docs/EXPLANATION_CN.md)。
 
-## 数据准备
+将微调后的模型用于跨品牌 Nike 电商页面截图（`images/7.jpg`，提示词 `1.what is the price in 6.5? 2.What is the good?`），推理输出如下：
 
-```
-import os
-import pandas as pd
-from datasets import load_dataset
-import requests
-from PIL import Image
-from io import BytesIO
-
-
-# Function to download an image from a URL and save it locally
-def download_image(image_url, save_path):
-    try:
-        response = requests.get(image_url)
-        response.raise_for_status()  # Check if the request was successful
-        image = Image.open(BytesIO(response.content))
-        image.save(save_path)
-        return True
-    except Exception as e:
-        print(f"Failed to download {image_url}: {e}")
-        return False
-
-
-# Download the dataset from Hugging Face
-dataset = load_dataset('DBQ/Burberry.Product.prices.United.States')
-
-
-# Convert the Hugging Face dataset to a Pandas DataFrame
-df = dataset['train'].to_pandas()
-
-
-# Create directories to save the dataset and images
-dataset_dir = './data/burberry_dataset'
-images_dir = os.path.join(dataset_dir, 'images')
-os.makedirs(images_dir, exist_ok=True)
-
-
-# Filter out rows where image download fails
-filtered_rows = []
-for idx, row in df.iterrows():
-    image_url = row['imageurl']
-    image_name = f"{row['product_code']}.jpg"
-    image_path = os.path.join(images_dir, image_name)
-    if download_image(image_url, image_path):
-        row['local_image_path'] = image_path
-        filtered_rows.append(row)
-
-
-# Create a new DataFrame with the filtered rows
-filtered_df = pd.DataFrame(filtered_rows)
-
-
-# Save the updated dataset to disk
-dataset_path = os.path.join(dataset_dir, 'burberry_dataset.csv')
-filtered_df.to_csv(dataset_path, index=False)
-
-
-print(f"Dataset and images saved to {dataset_dir}")
-
+```text
+Predicted Text: 1. The price for size 6.5 is $115.00. 2. The good is Nike Dunk Low DD1503-101 Women's White Black Leather Sneaker Shoes Size 9 PRO43.
 ```
 
+范围与边界：只输入不含电商页面信息的单张鞋图时，模型只能识别品牌和外观特征，无法识别价格；`Validation Price Error (Average)` 停留在 `1,473.50` 附近，因为脚本里的 `extract_price_from_predictions` 仅截取预测文本最后一个空白分词转浮点。
 
+### 结果 2：Phi-4-multimodal 在单卡 H100 上分别完成了音频与视觉编码器 SFT
 
- ##  训练代码
+2025 年 3 月 2 日，[SFT-Phi-4-mm/](SFT-Phi-4-mm/) 在 Azure `NC40ads_H100_v5`（NVIDIA H100 NVL 94GB，`torch==2.6.0`、`transformers==4.48.2`、`flash_attn==2.7.4.post1`、`peft==0.13.2`）上用两套脚本分别微调 `microsoft/Phi-4-multimodal-instruct`：
 
-```
-import os
-import torch
-from torch.utils.data import Dataset, DataLoader, random_split
-from transformers import AutoModelForCausalLM, AutoProcessor
-from torchvision import transforms
-from PIL import Image
-import torch.optim as optim
-import pandas as pd
-import random
-import wandb
-import torch.nn.functional as F
-import numpy as np
-from torchvision.transforms.functional import resize, to_pil_image
+| 模态任务 | 数据集与规模 | 适配器与训练设置 | 已记录训练指标 | 微调后结果 |
+|---|---|---|---|---|
+| 音频编码器（`3.py`） | `facebook/covost2`（源语料 Mozilla Common Voice Corpus 4，`en_zh-CN`、`en_id`、`en_sl`），`50000` 训练 / `200` 评估 | `speech` LoRA，`batch_size = 128`，`batch_size_per_gpu = 32`，`3` epochs，`lr = 4.0e-5` | `1170` 步耗时 `4835.1682` s（`1:20:35`），`31.023` samples/s，`0.242` steps/s，`train_loss = 0.44810804087891537` | `BLEU = 5.03`（`5.033743737529671`，`hyp_len = 218`，`ref_len = 239`）；新增英语语音译斯洛文尼亚语能力，配套三标签页 Gradio 界面 |
+| 视觉编码器（`10.py`） | `xmcmic/PMC-VQA`，`8000` 训练 / `500` 评估，`max_length = 8192`，`dynamic_hd = 36` | `vision` LoRA + 解冻 `image_embed`（删除 `audio_embed` 与 `speech` LoRA），`batch_size = 16`，`batch_size_per_gpu = 1`，`3` epochs | epoch `1.56` 至 `1.7` 步损失 `0.0669` 至 `0.144` | 通过 Gradio 图像多选标签页验证（`SFT-Phi-4-mm/images/4.png`） |
 
+[SFT-Phi-4-mm/](SFT-Phi-4-mm/) 记录的音频 SFT 日志片段：
 
-
-
-torch.manual_seed(3)
-
-
-# Initialize Weights & Biases
-run = wandb.init(project="davidwei-phi35-v")
-
-
-
-
-# Custom Dataset for Burberry Product Prices and Images
-class BurberryProductDataset(Dataset):
-    def __init__(self, dataframe, tokenizer, max_length, image_size):
-        self.dataframe = dataframe
-        self.tokenizer = tokenizer
-        self.tokenizer.padding_side = 'left'
-        self.max_length = max_length
-        
-    def __len__(self):
-        return len(self.dataframe)
-
-
-    def __getitem__(self, idx):
-        row = self.dataframe.iloc[idx]
-        text = f"<|user|>\n<|image_1|>What is shown in this image?<|end|><|assistant|>\nProduct: {row['title']}, Category: {row['category3_code']}, Full Price: {row['full_price']}<|end|>"
-        image_path = row['local_image_path']
-        
-        # Tokenize text
-        encodings = self.tokenizer(text, truncation=True, padding='max_length', max_length=self.max_length)
-        
-        try:
-            # Load and transform image
-            image = Image.open(image_path).convert("RGB")
-            image = self.image_transform_function(image)
-        except (FileNotFoundError, IOError):
-            # Skip the sample if the image is not found
-            return None
-        
-        encodings['pixel_values'] = image
-        encodings['price'] = row['full_price']
-        
-        return {key: torch.tensor(val) for key, val in encodings.items()}
-
-
-    def image_transform_function(self, image):
-        image = np.array(image)
-        return image
-
-
-
-
-
-
-# Load dataset from disk
-dataset_path = './data/burberry_dataset/burberry_dataset.csv'
-df = pd.read_csv(dataset_path)
-
-
-# Initialize processor and tokenizer
-model_id = "microsoft/Phi-3.5-vision-instruct"
-processor = AutoProcessor.from_pretrained(model_id, trust_remote_code=True)
-tokenizer = processor.tokenizer
-
-
-# Split dataset into training and validation sets
-train_size = int(0.9 * len(df))
-val_size = len(df) - train_size
-train_indices, val_indices = random_split(range(len(df)), [train_size, val_size])
-train_indices = train_indices.indices
-val_indices = val_indices.indices
-train_df = df.iloc[train_indices]
-val_df = df.iloc[val_indices]
-
-
-# Create dataset and dataloader
-train_dataset = BurberryProductDataset(train_df, tokenizer, max_length=512, image_size=128)
-val_dataset = BurberryProductDataset(val_df, tokenizer, max_length=512, image_size=128)
-train_loader = DataLoader(train_dataset, batch_size=1, shuffle=True)
-val_loader = DataLoader(val_dataset, batch_size=1, shuffle=False)
-
-
-
-
-# Initialize model
-model = AutoModelForCausalLM.from_pretrained(model_id, device_map="cuda", trust_remote_code=True, torch_dtype="auto")
-device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
-model.to(device)
-
-
-# Optimizer
-optimizer = optim.AdamW(model.parameters(), lr=5e-5)
-# Training loop
-num_epochs = 1
-eval_interval = 150  # Evaluate every 'eval_interval' steps
-loss_scaling_factor = 1000.0  # Variable to scale the loss by a certain amount
-save_dir = '/root/phi35v-saved_models'
-step = 0
-accumulation_steps = 64  # Accumulate gradients over this many steps
-
-
-if not os.path.exists(save_dir):
-    os.makedirs(save_dir)
-
-
-best_val_loss = float('inf')
-best_model_path = None
-
-
-# Select 10 images from the validation set for logging
-num_log_samples = 10
-log_indices = random.sample(range(len(val_dataset)), num_log_samples)
-
-
-
-
-
-
-def extract_price_from_predictions(predictions, tokenizer):
-    # Assuming the price is at the end of the text and separated by a space
-    predicted_text = tokenizer.decode(predictions[0], skip_special_tokens=True)
-    try:
-        predicted_price = float(predicted_text.split()[-1].replace(',', ''))
-    except ValueError:
-        predicted_price = 0.0
-    return predicted_price
-
-
-
-
-
-
-
-
-def evaluate(model, val_loader, device, tokenizer, step, log_indices, max_samples=None, ):
-    model.eval()
-    total_loss = 0
-    total_price_error = 0
-    log_images = []
-    log_gt_texts = []
-    log_pred_texts = []
-    table = wandb.Table(columns=["Image", "Ground Truth Text", "Predicted Text"])
-
-
-    with torch.no_grad():
-        for i, batch in enumerate(val_loader):
-            if max_samples and i >= max_samples:
-                break
-
-
-            if batch is None:  # Skip if the batch is None
-                continue
-
-
-            input_ids = batch['input_ids'].to(device)
-            attention_mask = batch['attention_mask'].to(device)
-            pixel_values = batch['pixel_values'].to(device)
-            labels = input_ids.clone().detach()
-            actual_price = batch['price'].item()
-
-
-            outputs = model(
-                input_ids=input_ids, 
-                attention_mask=attention_mask, 
-                pixel_values=pixel_values, 
-                labels=labels
-            )
-            loss = outputs.loss
-            total_loss += loss.item()
-
-
-            # Calculate price error
-            predictions = torch.argmax(outputs.logits, dim=-1)
-            predicted_price = extract_price_from_predictions(predictions, tokenizer)
-            price_error = abs(predicted_price - actual_price)
-            total_price_error += price_error
-
-
-            # Log images, ground truth texts, and predicted texts
-            if i in log_indices:
-                log_images.append(pixel_values.cpu().squeeze().numpy())
-                log_gt_texts.append(tokenizer.decode(labels[0], skip_special_tokens=True))
-                log_pred_texts.append(tokenizer.decode(predictions[0], skip_special_tokens=True))
-
-
-                # Convert image to PIL format
-                pil_img = to_pil_image(resize(torch.from_numpy(log_images[-1]).permute(2, 0, 1), (336, 336))).convert("RGB")
-                
-                # Add data to the table
-                table.add_data(wandb.Image(pil_img), log_gt_texts[-1], log_pred_texts[-1])
-
-
-                # Log the table incrementally
-    
-    wandb.log({"Evaluation Results step {}".format(step): table, "Step": step})
-
-
-    avg_loss = total_loss / (i + 1)  # i+1 to account for the loop index
-    avg_price_error = total_price_error / (i + 1)
-    model.train()
-
-
-    return avg_loss, avg_price_error
-
-
-
-
-model.train()
-for epoch in range(num_epochs):  # Number of epochs
-    total_train_loss = 0
-    total_train_price_error = 0
-    batch_count = 0
-
-
-    for batch in train_loader:
-        step += 1
-
-
-        if batch is None:  # Skip if the batch is None
-            continue
-
-
-        input_ids = batch['input_ids'].to(device)
-        attention_mask = batch['attention_mask'].to(device)
-        pixel_values = batch['pixel_values'].to(device)
-        labels = input_ids.clone().detach()
-        actual_price = batch['price'].float().to(device)
-
-
-        outputs = model(
-            input_ids=input_ids, 
-            attention_mask=attention_mask, 
-            pixel_values=pixel_values, 
-            labels=labels
-        )
-        loss = outputs.loss
-        total_loss = loss
-        predictions = torch.argmax(outputs.logits, dim=-1)            
-        predicted_price = extract_price_from_predictions(predictions, tokenizer)
-
-
-        
-        total_loss.backward()
-
-
-        if (step % accumulation_steps) == 0:
-            for param in model.parameters():
-                if param.grad is not None:
-                    param.grad /= accumulation_steps
-            optimizer.step()
-            optimizer.zero_grad()
-
-
-        total_train_loss += total_loss.item()
-        total_train_price_error += abs(predicted_price - actual_price.item())
-        batch_count += 1
-
-
-        # Log batch loss to wandb
-        wandb.log({"Batch Loss": total_loss.item(), "Step": step})
-
-
-        print(f"Epoch: {epoch}, Step: {step}, Batch Loss: {total_loss.item()}")
-
-
-        if step % eval_interval == 0:
-            val_loss, val_price_error = evaluate(model, val_loader, device, tokenizer=tokenizer, log_indices=log_indices, step=step )
-            wandb.log({
-                "Validation Loss": val_loss,
-                "Validation Price Error (Average)": val_price_error,
-                "Step": step
-            })
-            print(f"Step: {step}, Validation Loss: {val_loss}, Validation Price Error (Normalized): {val_price_error}")
-
-
-            # Save the best model
-            if val_loss < best_val_loss:
-                best_val_loss = val_loss
-                best_model_path = os.path.join(save_dir, f"best_model")
-                model.save_pretrained(best_model_path, safe_serialization=False)
-                tokenizer.save_pretrained(best_model_path)
-
-
-
-
-
-
-            avg_train_loss = total_train_loss / batch_count
-            avg_train_price_error = total_train_price_error / batch_count
-            wandb.log({
-                "Epoch": epoch,
-                "Average Training Loss": avg_train_loss,
-                "Average Training Price Error": avg_train_price_error
-            })
-            
-    print(f"Epoch: {epoch}, Average Training Loss: {avg_train_loss}, Average Training Price Error: {avg_train_price_error}")
-
-
-    if best_model_path:
-        run.log_model(
-            path=best_model_path,
-            name="phi35-v-burberry",
-            aliases=["best"],
-        )
-
-
-
-
-    wandb.finish()
-
+```text
+{'train_runtime': 4835.1682, 'train_samples_per_second': 31.023, 'train_steps_per_second': 0.242, 'train_loss': 0.44810804087891537, 'epoch': 2.99}
+100%|...| 1170/1170 [1:20:35<00:00,  4.13s/it]
+BLEU = 5.03 7.3/5.6/5.6/4.2 (BP = 0.908 ratio = 0.912 hyp_len = 218 ref_len = 239)
+BLEU Score after finetuning: 5.033743737529671
 ```
 
-获取相关文件：
+<img src="SFT-Phi-4-mm/images/3.png" width="900" alt="2025 年 3 月 2 日 Phi-4-multimodal 微调期间的 nvidia-smi 截图：NVIDIA H100 NVL 显存占用 52,550 MiB / 95,830 MiB，GPU 利用率 99%，功耗 292 W，温度 47 C，驱动 550.127.05，CUDA 12.4。">
 
+图示内容：2025 年 3 月 2 日 Phi-4-multimodal SFT 运行时的 H100 NVL 资源占用（`52,550 MiB / 95,830 MiB` 显存，99% GPU 利用率，292 W）。作者实测截图，来自 [SFT-Phi-4-mm/](SFT-Phi-4-mm/)。
+
+范围与边界：章节日志摘录未保留微调前 BLEU 以及 PMC-VQA 训练前后的准确率数字；两套脚本以代码块形式记录在 `SFT-Phi-4-mm/readme.md` 中，未单独提交为 `.py` 文件。
+
+### 结果 3：Unsloth 4-bit LoRA 在受限显存下完成 Qwen2-VL-7B-Instruct 的 DocumentVQA 微调
+
+2024 年 11 月 19 日，[Use-Unsloth-to-fine-tune-VLM/](Use-Unsloth-to-fine-tune-VLM/) 使用 Unsloth `2024.11.7`（PyTorch `2.5.1+cu124`）在 `HuggingFaceM4/DocumentVQA`（`train[:1000]`）上微调 `unsloth/Qwen2-VL-7B-Instruct`，应对 VLM 长图像 token 序列带来的显存压力：
+
+| 因素或结果 | 已记录数值 | 来源 |
+|---|---|---|
+| 视觉编码器参数与图像 token | 视觉编码器仅增加约 `670` million 参数（`7.62` B 增至 `8.29` B），显存瓶颈来自图像 token 序列长度：`200x300` 像素约 `235` 个 token，而 `2667x1786` 像素接近 `2000` 个 token；12 GB 显存 GPU 建议把最长边限制在 `768` 像素 | [Use-Unsloth-to-fine-tune-VLM/](Use-Unsloth-to-fine-tune-VLM/) |
+| Unsloth 4-bit LoRA 配置 | `load_in_4bit = True`，`use_gradient_checkpointing = "unsloth"`，对视觉、语言、注意力与 MLP 模块施加 LoRA（`r = 16`，`lora_alpha = 16`），`per_device_train_batch_size = 8`，`gradient_accumulation_steps = 16`，`max_steps = 200`，`max_seq_length = 1024`，`optim = "paged_adamw_8bit"` | [Use-Unsloth-to-fine-tune-VLM/](Use-Unsloth-to-fine-tune-VLM/) |
+| 200 步训练与显存实测 | 可训练参数 `51,521,536`，`200` 步耗时 `1:11:02`（25/26 epochs），训练损失从第 25 步 `0.728500` 降至第 200 步 `0.038300`，GPU 显存 `14,500 MiB / 95,830 MiB`（利用率 `99%`）；推理时将 `outputs/checkpoint-200/` 挂载到 `Qwen/Qwen2-VL-7B-Instruct` 并在 `validation[:10]` 上验证 | `Use-Unsloth-to-fine-tune-VLM/images/4.png`、`images/5.png` |
+
+<img src="Use-Unsloth-to-fine-tune-VLM/images/4.png" width="900" alt="Unsloth 2024.11.7 在 1,000 条样本上训练 Qwen2-VL-7B-Instruct 共 200 步（耗时 1 小时 11 分 02 秒）的 Jupyter 输出：可训练参数 51,521,536，训练损失从第 25 步 0.728500 降至第 200 步 0.038300。">
+
+图示内容：1,000 条 DocumentVQA 样本上 200 步 Unsloth 训练进度与损失表（第 25 步 `0.728500` 降至第 200 步 `0.038300`）。作者实测截图，来自 [Use-Unsloth-to-fine-tune-VLM/](Use-Unsloth-to-fine-tune-VLM/)。
+
+<img src="Use-Unsloth-to-fine-tune-VLM/images/5.png" width="900" alt="2024 年 11 月 19 日 Unsloth 训练期间的 nvidia-smi 终端截图：NVIDIA H100 NVL 显存占用 14,500 MiB / 95,830 MiB，GPU 利用率 99%，功耗 311 W，温度 60 C，驱动 550.90.07，CUDA 12.4。">
+
+图示内容：2024 年 11 月 19 日 Unsloth 训练期间的 `nvidia-smi` 状态，GPU 利用率 99% 时显存占用保持在 `14,500 MiB`。作者实测截图，来自 [Use-Unsloth-to-fine-tune-VLM/](Use-Unsloth-to-fine-tune-VLM/)。
+
+范围与边界：Unsloth 免费版仅支持单 GPU 训练；章节正文仅展示了 `validation[:10]` 第 0 条文档（`"What is name of university?"`）的推理结果，未列出全部 10 条验证样本的汇总准确率。
+
+### 结果 4：边缘推理在延迟与显存间权衡，Qwen2-VL-7B FP16 在 13 字段护照 OCR 达到 100%
+
+[Phi3-vision-Inference-on-Edge/](Phi3-vision-Inference-on-Edge/) 记录了两阶段实测：2024 年 6 月 `microsoft/Phi-3-vision-128k-instruct` 的多推理后端对比（美国护照 `usa-passport.jpg`、中国身份证 `1.png` 以及耗时 `4.555504083633423` s 的交通图 `car.jpg`），以及 2026 年 1 月在 NVIDIA A100 80 GB 上针对美国护照 13 个字段的五模型对比（每模型以 `do_sample=False` / `temperature=0` 确定性运行 3 次，真值 Surname 为 `GUPTA`、Given Names 为 `RAHUL RAM`）。
+
+2024 年 6 月 `Phi-3-vision-128k-instruct` 推理框架对比（美国护照 OCR）：
+
+| 推理后端与精度 | 硬件 | 耗时 | GPU 显存 | 实测质量 |
+|---|---|---:|---:|---|
+| Hugging Face Transformers，BitsAndBytes INT4 | Azure NC A100 | 约 17 s | 6 GB | 英文 OCR 精度不降，但推理变慢 |
+| Hugging Face Transformers，FP16 | Azure NC A100 | 约 13 s | 约 12 GB | 英文 OCR 准确；中文身份证姓名与住址识别不准 |
+| Hugging Face Transformers，FP16 | NVIDIA H100 NVL | 8.5 s | 约 vLLM 的 1/3 | 识别准确；不预分配大块 KV cache |
+| vLLM `v0.5.0.post1`，FP16（源码编译） | NVIDIA H100 NVL | 2.96 s | 约 22 GB（权重 `7.7732 GB`） | H100 上速度最快；预分配 KV cache 推高显存 |
+| ONNX Runtime GenAI（`1phi3v.py -m cuda-fp16`） | NVIDIA H100 NVL | 约 4 s | 约 11 GB | 扫描字段不全，准确率低于 HF 和 vLLM |
+
+2026 年 1 月 NVIDIA A100 80 GB 五模型美国护照 OCR 对比（13 个字段，每模型确定性运行 3 次）：
+
+| 模型 | 参数量 | 量化 | 显存 | 耗时 | 准确率 | Surname 输出 |
+|---|---|---|---:|---:|---:|---|
+| `Qwen2-VL-7B` FP16 | 7B | 无 | 15.49 GB | 32.94 s | 13/13（100%） | `GUPTA`（唯一 100%） |
+| `Qwen2-VL-7B-AWQ`（vLLM） | 7B | 4-bit | 6.49 GB（少 58%） | 1.27 s（快 26x） | 11/13（85%） | `USAGUPTA`（混入 MRZ 国家码） |
+| `Qwen2-VL-2B` | 2B | 无 | 约 5 GB | 6.36 s | 11/13（85%） | `RAM`（姓名混淆） |
+| `Phi-4-multimodal` | 5.6B | 无 | 约 12 GB | 11.34 s | 11/13（85%） | `USAGUPTA`（MRZ 解析错误） |
+| `Phi-3-Vision` | 4.2B | 无 | 约 8 GB | 约 8 s | 11/13（85%） | `GUPTA`（格式问题） |
+
+范围与边界：2026 年 1 月基准测试基于单张美国护照样本（`images/usa-passport.jpg`）；每个模型 3 次运行输出完全一致，说明 `P<USAGUPTA...` 国家码拼接属于系统性错误，而非采样波动。
+
+## 操作步骤
+
+先检出本目录运行 14 项离线测试，再按需进入对应章节在 GPU 虚拟机上复现训练或推理流程。
+
+| 顺序 | 在哪里 | 做什么 | 命令 | 大约用时 |
+|---|---|---|---|---|
+| 1 | 本机 | 稀疏检出本目录并运行 14 项离线测试 | `git sparse-checkout set Multimodal-Models/Phi3-vision-Fine-tuning` 后运行 `python -m unittest discover -s tests -v` | 数秒 |
+| 2 | Azure H100 VM（可选） | 运行 Phi-3.5-Vision Burberry 微调并补齐处理器文件 | 按 [docs/EXPLANATION_CN.md](docs/EXPLANATION_CN.md) 执行数据准备、训练与 `wget` 命令 | 约 25 分钟（1 epoch，W&B 记录） |
+| 3 | Azure H100 VM（可选） | 运行 Phi-4-multimodal 音频或视觉编码器 SFT | `python 3.py --common_voice_dir ./ --lang en_sl` 或 `python 10.py --num_train_epochs 3 --output_dir "./sft-vqa"` | 1 小时 20 分 35 秒（音频）；未记录（视觉） |
+| 4 | 单卡 Linux GPU VM（可选） | 运行 Unsloth 4-bit LoRA VLM 微调 | 运行 [Use-Unsloth-to-fine-tune-VLM/](Use-Unsloth-to-fine-tune-VLM/) 中的训练代码单元 | 1 小时 11 分 02 秒（H100 上 200 步） |
+| 5 | Azure A100 或 H100 VM（可选） | 运行护照 OCR 多模型对比脚本或 ONNX 边缘推理 | `python scripts/test_qwen2vl_7b.py images/usa-passport.jpg` 或 `python3 1phi3v.py -m cuda-fp16` | 单次 1.27 s 至 32.94 s |
+
+前置条件：
+
+- **离线测试（步骤 1）。**仅需 Git 与 Python 3.10+ 标准库，不需要 GPU、Azure 账号、网络访问或模型下载。
+- **GPU 硬件（步骤 2–5）。**步骤 2 与步骤 3 在 Azure [NC40ads_H100_v5](https://learn.microsoft.com/en-us/azure/virtual-machines/nc-h100-v5-series)（NVIDIA H100 NVL 94 GB）上完成；步骤 4 单卡实测显存约 14.5 GB（Unsloth 免费版仅支持单卡）；步骤 5 脚本分别面向 8 GB+（`Qwen2-VL-2B`）、16 GB+（`Phi-4-multimodal`）或 A100 80 GB / H100 GPU。
+- **Python 依赖与外部数据。**步骤 2 需要 `torch`、`transformers`、`datasets`、`torchvision`、`pandas`、`Pillow`、`wandb`（项目 `davidwei-phi35-v`）。步骤 3 固定 `flash_attn==2.7.4.post1`、`torch==2.6.0`、`transformers==4.48.2`、`accelerate==1.3.0`、`soundfile==0.13.1`、`pillow==11.1.0`、`scipy==1.15.2`、`torchvision==0.21.0`、`backoff==2.2.1`、`peft==0.13.2`，且 CoVoST-2 需要本地解压 Mozilla Common Voice Corpus 4 音频。步骤 4 需要 `unsloth`、`trl`、`datasets`、`peft`。步骤 5 依赖见 `Phi3-vision-Inference-on-Edge/requirements.txt`（`transformers`、`torch`、`accelerate`、`qwen-vl-utils`、`pillow`、`vllm`、`onnxruntime_genai`）。
+
+### 1. 获取代码并运行离线测试
+
+```powershell
+git clone --filter=blob:none --sparse https://github.com/david-xinyuwei/david-share.git
+cd david-share
+git sparse-checkout set Multimodal-Models/Phi3-vision-Fine-tuning
+cd Multimodal-Models/Phi3-vision-Fine-tuning
+
+python -m unittest discover -s tests -v
 ```
+
+最后一条命令不需要 GPU 或网络访问，结束时输出：
+
+```text
+Ran 14 tests in <n>s
+
+OK
+```
+
+### 2. 运行各章节训练或推理流程
+
+在 GPU 虚拟机上执行 [docs/EXPLANATION_CN.md](docs/EXPLANATION_CN.md) 或各子章节记录的命令：
+
+```bash
+# 保存 /root/phi35v-saved_models/best_model 后补齐 Phi-3.5-Vision 处理器文件
 cd /root/phi35v-saved_models/best_model
 wget https://huggingface.co/microsoft/Phi-3-vision-128k-instruct/resolve/main/preprocessor_config.json
 wget https://huggingface.co/microsoft/Phi-3-vision-128k-instruct/resolve/main/processing_phi3_v.py
 wget https://huggingface.co/microsoft/Phi-3-vision-128k-instruct/resolve/main/image_processing_phi3_v.py
 
+# Phi-4-multimodal 音频与视觉 SFT（将 SFT-Phi-4-mm/ 中代码保存为 3.py / 10.py 后执行）
+python 3.py --common_voice_dir ./ --lang en_zh-CN --output_dir ./english2chinese
+python 3.py --common_voice_dir ./ --lang en_sl
+python 10.py --num_train_epochs 3 --output_dir "./sft-vqa"
+
+# 护照 OCR 多模型对比脚本（在 Phi3-vision-Inference-on-Edge/ 目录内执行）
+python scripts/test_qwen2vl_7b.py images/usa-passport.jpg
+python scripts/test_qwen2vl_7b_awq.py images/usa-passport.jpg
+python scripts/test_qwen2vl_2b.py images/usa-passport.jpg
+python scripts/test_phi4mm.py images/usa-passport.jpg
+
+# ONNX Runtime GenAI 边缘推理（在 Phi3-vision-Inference-on-Edge/ 目录内执行）
+python3 1phi3v.py -m cuda-fp16
 ```
 
+四个护照 OCR 脚本（[test_qwen2vl_7b.py](Phi3-vision-Inference-on-Edge/scripts/test_qwen2vl_7b.py)、[test_qwen2vl_7b_awq.py](Phi3-vision-Inference-on-Edge/scripts/test_qwen2vl_7b_awq.py)、[test_qwen2vl_2b.py](Phi3-vision-Inference-on-Edge/scripts/test_qwen2vl_2b.py)、[test_phi4mm.py](Phi3-vision-Inference-on-Edge/scripts/test_phi4mm.py)）会输出 3 次确定性运行结果与汇总统计；[1phi3v.py](Phi3-vision-Inference-on-Edge/1phi3v.py) 会交互提示输入图片路径与提示词：
 
-
-## 推理代码
-
-```
-import os  
-import torch  
-from transformers import AutoModelForCausalLM, AutoProcessor  
-from PIL import Image  
-import requests  
-from io import BytesIO  
-import base64  
-from pathlib import Path  
-from IPython.display import display, Image as IPythonImage, HTML  
-  
-# 定义模型存储的本地目录  
-artifact_dir = '/root/phi35v-saved_models/best_model'  # 请将此路径替换为您实际的模型目录  
-  
-# 加载模型和处理器  
-try:  
-    model = AutoModelForCausalLM.from_pretrained(  
-        artifact_dir,  
-        torch_dtype=torch.float16,  
-        attn_implementation="flash_attention_2",  
-        trust_remote_code=True  
-    )  
-    processor = AutoProcessor.from_pretrained(artifact_dir, trust_remote_code=True)  
-except Exception as e:  
-    print(f"Error loading model or processor: {e}")  
-    raise  
-  
-# 确保模型在正确的设备上  
-device = 'cuda' if torch.cuda.is_available() else 'cpu'  
-model.to(device)  
-  
-# 将图像转换为 data URL 的函数  
-EXT_TO_MIMETYPE = {  
-    '.jpg': 'image/jpeg',  
-    '.jpeg': 'image/jpeg',  
-    '.png': 'image/png',  
-    '.svg': 'image/svg+xml'  
-}  
-  
-def image_to_data_url(image: Image.Image, ext: str) -> str:  
-    ext = ext.lower()  
-    if ext not in EXT_TO_MIMETYPE:  
-        ext = '.jpg'  # 如果未知扩展名，默认使用 .jpg  
-    mimetype = EXT_TO_MIMETYPE[ext]  
-    buffered = BytesIO()  
-    image_format = 'JPEG' if ext in ['.jpg', '.jpeg'] else ext.replace('.', '').upper()  
-    image.save(buffered, format=image_format)  
-    encoded_string = base64.b64encode(buffered.getvalue()).decode('utf-8')  
-    data_url = f"data:{mimetype};base64,{encoded_string}"  
-    return data_url  
-  
-# 对单张图像进行推理的函数  
-def run_inference(image_path_or_url: str) -> dict:  
-    try:  
-        prompt = "<|user|>\n<|image_1|>1.what is the price in 8? 2.What is the good?<|end|><|assistant|>\n"  
-  
-        # 检查输入是 URL 还是本地文件路径  
-        if image_path_or_url.startswith("http://") or image_path_or_url.startswith("https://"):  
-            # 从 URL 加载图像  
-            image = Image.open(requests.get(image_path_or_url, stream=True).raw).convert('RGB')  
-            ext = Path(image_path_or_url).suffix  
-        else:  
-            # 从本地文件路径加载图像  
-            image = Image.open(image_path_or_url).convert('RGB')  
-            ext = Path(image_path_or_url).suffix  
-  
-        # 将图像转换为 data URL  
-        data_url = image_to_data_url(image, ext)  
-        inputs = processor(prompt, images=[image], return_tensors="pt").to(device)  
-        generation_args = {  
-            "max_new_tokens": 500,  
-            "do_sample": False  
-        }  
-        generate_ids = model.generate(**inputs, eos_token_id=processor.tokenizer.eos_token_id, **generation_args)  
-        # 去除输入的 tokens  
-        generate_ids = generate_ids[:, inputs['input_ids'].shape[1]:]  
-        response_text = processor.batch_decode(generate_ids, skip_special_tokens=True, clean_up_tokenization_spaces=False)[0]  
-        return {  
-            "predicted_text": response_text,  
-            "image_data_url": data_url  
-        }  
-    except Exception as e:  
-        print(f"Error during inference: {e}")  
-        raise  
-  
-# 示例使用  
-# 对于本地图像  
-image_path_or_url = "/home/david/5.jpg"  
-# 或者，对于 URL 图像  
-# image_path_or_url = "https://example.com/image.jpg"  
-  
-try:  
-    result = run_inference(image_path_or_url)  
-    print("Predicted Text:", result['predicted_text'])  
-  
-    # 使用结果中的 data URL 显示图像  
-    display(HTML(f'<img src="{result["image_data_url"]}" alt="Image" />'))  
-  
-    # 或者，根据图像路径类型显示图像  
-    if image_path_or_url.startswith("http://") or image_path_or_url.startswith("https://"):  
-        # 对于 URL  
-        response = requests.get(image_path_or_url)  
-        image_data = response.content  
-        display(IPythonImage(data=image_data))  
-    else:  
-        # 对于本地文件路径  
-        display(IPythonImage(filename=image_path_or_url))  
-  
-except Exception as e:  
-    print(f"Error running inference: {e}")  
+```text
+Loading model...
+Image Path (leave empty if no image): /root/usa-passport.jpg
+Loading image...
+Prompt: ...
+Processing image and prompt...
+Generating response...
+Inference Time: <n> seconds
 ```
 
+### 某一步停下来时
 
+| 看到的现象 | 处理方法 |
+|---|---|
+| 加载 `/root/phi35v-saved_models/best_model` 时报错 `Error loading model or processor:` | 从 `microsoft/Phi-3-vision-128k-instruct` 下载 `preprocessor_config.json`、`processing_phi3_v.py` 和 `image_processing_phi3_v.py` 放到模型保存目录 |
+| Burberry 数据准备阶段输出 `Failed to download <image_url>:` | 源商品链接失效时的正常处理，脚本会自动跳过失败行并继续生成 `burberry_dataset.csv` |
+| `SFT-Phi-4-mm` 触发 `AssertionError: Batch size must be divisible by the number of GPUs` | 将 `--batch_size` 设为 `num_gpus * --batch_size_per_gpu` 的整数倍 |
+| `facebook/covost2` 找不到音频文件 | 本地下载并解压 Mozilla Common Voice Corpus 4 语料，通过 `--common_voice_dir` 传入目录路径 |
+| Unsloth 训练 OOM 或多卡运行报错 | 将 `max_size_img` 限制为 `768`，保留 `remove_unused_columns = False`、`dataset_text_field = ""`、`dataset_kwargs = {"skip_prepare_dataset": True}` 与 `UnslothVisionDataCollator`；免费版 Unsloth 仅支持单 GPU |
+| `1phi3v.py` 抛出 `FileNotFoundError: Image file not found:` | 在 `Image Path` 提示处输入存在的本地图片路径（例如 `images/usa-passport.jpg`） |
+| 出现 `UserWarning: nvidia-ammo package is now deprecated and renamed as nvidia-modelopt` | 2024 年 6 月 vLLM FP8 量化路径的已知提示，改用 `nvidia-modelopt` |
+| AWQ 或 `Phi-4-multimodal` 护照 OCR 返回 `USAGUPTA` 而非 `GUPTA` | 改用 `Qwen2-VL-7B` FP16（100% 准确率），或在后处理中调用 [Phi3-vision-Inference-on-Edge/](Phi3-vision-Inference-on-Edge/) 中的 `fix_mrz_country_code` |
+| 微调后的模型能识别鞋类品牌但识别不出价格 | 传入包含价格信息的电商页面截图，而非纯商品单图 |
 
-## 训练步骤
-
-原始训练数据地址：
-
-https://huggingface.co/datasets/DBQ/Burberry.Product.prices.United.States
-
-
-用代码处理完原始训练数据后，Azure GPU VM 本地会生成一个 CSV 文件和一个存放商品图片的目录：
-![图片](images/1.png)
-CSV 文件内容预览如下：
-![图片](images/2.png)
-
-images 目录中的一张示例图片：
-![图片](images/3.png)
-
-训练结果：
-![图片](images/5.png)
-![图片](images/6.png)
-
-也可以在 wandb 上查看训练报告：
-
-![图片](https://github.com/xinyuwei-david/david-share/blob/master/Multimodal-Models/Phi3-vision-Fine-tuning/images/9.png)
-
-![图片](https://github.com/xinyuwei-david/david-share/blob/master/Multimodal-Models/Phi3-vision-Fine-tuning/images/10.png)
-
-![图片](https://github.com/xinyuwei-david/david-share/blob/master/Multimodal-Models/Phi3-vision-Fine-tuning/images/12.png)
-
-## 推理验证
-
-训练数据全部是 Burberry 的商品，所以模型对 Burberry 商品的预测非常准确，这里不再展开。我用一张 Nike 鞋的图片做了预测：如果只提供鞋的图片，模型能正确识别品牌和特征，但识别不出价格；如果提供电商图片信息，模型就能准确描述这件商品。
-
-***prompt = "<|user|>\n<|image_1|>1.what is the price in 6.5? 2.What is the good?<|end|><|assistant|>\n"***
-
-image_path_or_url = "/root/5.jpg"  
-
-![图片](images/7.jpg)
-
-推理结果：
-
-***Predicted Text: 1. The price for size 6.5 is $115.00. 2. The good is Nike Dunk Low DD1503-101 Women's White Black Leather Sneaker Shoes Size 9 PRO43.***
-
-可以看到，我在 prompt 里专门问了尺码 6.5 的商品价格，模型的回答相当准确。这个场景特别适合电商质检人员在边缘端做推理检测。
-
-再做一个更复杂的测试：
-
-***Prompt: 1.what are the prices in 6.5， 7.5， 8? 2.What is the good?<|end|><|assistant|>\n"***  
-
-![图片](https://github.com/xinyuwei-david/david-share/blob/master/Multimodal-Models/Phi3-vision-Fine-tuning/images/13.png)
-
-**参考链接：**
-
-*https://wandb.ai/byyoung3/mlnews3/reports/How-to-fine-tune-Phi-3-vision-on-a-custom-dataset--Vmlldzo4MTEzMTg3*
-
-## 并入本目录的早期内容
-
-下面这些目录在 2026 年 12 月 7 日之前是独立项目，各自保留原来的 README 和文件；其中的日期、版本和结果都以原始工作为准。
-
-- [SFT-Phi-4-mm/](SFT-Phi-4-mm/)：对 Phi-4 multimodal 的音频编码器和视觉编码器做监督微调
-- [Use-Unsloth-to-fine-tune-VLM/](Use-Unsloth-to-fine-tune-VLM/)：用 Unsloth 微调视觉语言模型
-- [`Phi3-vision-Inference-on-Edge/`](Phi3-vision-Inference-on-Edge/)：Phi3-Vision 边缘端推理
