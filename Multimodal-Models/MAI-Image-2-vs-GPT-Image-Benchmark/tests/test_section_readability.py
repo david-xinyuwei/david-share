@@ -14,24 +14,24 @@ EDIT_ARCHIVE = ROOT / "data" / "edit-hat-swap-gpt25-20260921"
 
 SECTIONS = {
     "README.md": {
-        "grounding": "## Web Grounding Test",
+        "grounding": "### Web Grounding Test",
         "edit": "### Test 12: Headwear Swap (Image Edit)",
         "asked": "What we asked the model",
         "controlled": "Controlled variable",
-        "highlights": "## What the Measurements Show",
-        "comparison": "## Side-by-Side Image Comparison",
-        "metrics_body": "## Same-Session Run:",
-        "text": "## Chinese and English Text Rendering",
+        "highlights": "## Results",
+        "comparison": "### Side-by-Side Image Comparison",
+        "metrics_body": "### Same-Session Run:",
+        "text": "### Chinese and English Text Rendering",
     },
     "README_CN.md": {
-        "grounding": "## 联网信息补充测试",
+        "grounding": "### 联网信息补充测试",
         "edit": "### Test 12: 换帽子（图像编辑）",
         "asked": "我们向模型提出的问题",
         "controlled": "受控变量",
-        "highlights": "## 本仓库实测说明了什么",
-        "comparison": "## 并排图片对比",
-        "metrics_body": "## 同会话运行：",
-        "text": "## 中英文文字渲染",
+        "highlights": "## 实现效果",
+        "comparison": "### 并排图片对比",
+        "metrics_body": "### 同会话运行：",
+        "text": "### 中英文文字渲染",
     },
 }
 
@@ -101,7 +101,7 @@ class SectionReadabilityTests(unittest.TestCase):
             text = self.documents[name]
             self.assertIn(labels["highlights"], text)
             self.assertLess(text.index(labels["highlights"]), text.index(labels["comparison"]))
-            opening = section_text(text, labels["highlights"])
+            opening = text[text.index(labels["highlights"]):text.index(labels["comparison"])]
             self.assertIn("web_grounding", opening)
             edit_marker = ("第 12 题" if name.endswith("CN.md") else "Scenario 12")
             self.assertIn(edit_marker, opening, f"{name}: edit capability not stated")

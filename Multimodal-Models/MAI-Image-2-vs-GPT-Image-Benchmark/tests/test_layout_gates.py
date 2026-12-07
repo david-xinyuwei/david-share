@@ -22,12 +22,12 @@ RETIRED_PATHS = ("images", "assets", "scripts/benchmark_5way.py",
 RETIRED_MENTIONS = ("images/gpt-image-1.5", "images/mai-image-2", "assets/official-microsoft-ai",
                     "scripts/benchmark_5way.py", "data/5way_", "gpt-image-1.5", "mai-image-2e")
 REQUIRED_SECTIONS = {
-    "README.md": ["## Start Here", "## Which Model and Which Tier", "## What This Repository Delivers",
-                  "## Architecture and Test Topology", "## Reproduction", "## Tests and Offline Checks",
-                  "## Limits and Boundaries", "## Assets and Evidence"],
-    "README_CN.md": ["## 从哪里开始", "## 选哪个模型和哪个档位", "## 本仓库交付什么",
-                     "## 架构与测试拓扑", "## 客户复现", "## 测试与离线核验",
-                     "## 结论边界", "## 仓库资产与证据"],
+    "README.md": ["## Purpose", "### Start Here", "### Which Model and Which Tier", "### What This Repository Delivers",
+                  "## Results", "### Architecture and Test Topology", "### Limits and Boundaries",
+                  "## Steps", "### If a step stops", "### Tests and Offline Checks", "### Assets and Evidence"],
+    "README_CN.md": ["## 目的", "### 从哪里开始", "### 选哪个模型和哪个档位", "### 本仓库交付什么",
+                     "## 实现效果", "### 架构与测试拓扑", "### 结论边界",
+                     "## 操作步骤", "### 某一步停下来时", "### 测试与离线核验", "### 仓库资产与证据"],
 }
 
 
@@ -64,8 +64,10 @@ class LayoutGateTests(unittest.TestCase):
     def test_architecture_and_topology_are_two_separate_diagrams(self):
         for name in DOCUMENTS:
             text = (ROOT / name).read_text("utf-8")
-            start = text.index("## Architecture and Test Topology" if name == "README.md" else "## 架构与测试拓扑")
-            section = text[start:text.index("\n## ", start + 10)]
+            start = text.index("### Architecture and Test Topology" if name == "README.md" else "### 架构与测试拓扑")
+            remainder = text[start + 10:]
+            end = re.search(r"(?m)^#{2,3} ", remainder)
+            section = text[start:start + 10 + end.start()] if end else text[start:]
             self.assertEqual(section.count("```mermaid"), 2, f"{name}: call path and measured topology must be separate")
 
     def test_reproduction_installs_from_the_pinned_requirements(self):

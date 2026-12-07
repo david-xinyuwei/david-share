@@ -148,33 +148,28 @@ def headings(text: str) -> list[tuple[int, str]]:
 
 EXPECTED_H2 = {
     "README.md": [
-        "Executive Summary",
-        "1. Background",
-        "2. Methodology",
-        "3. Results",
-        "4. Cost Analysis",
-        "5. Configuration",
-        "6. Reproducing",
-        "7. Evidence and boundaries",
-        "Repository layout",
+        "Purpose",
+        "Results",
+        "Method and boundaries",
+        "Steps",
     ],
     "README-CN.md": [
-        "执行摘要",
-        "1. 背景",
-        "2. 方法",
-        "3. 结果",
-        "4. 成本分析",
-        "5. 配置",
-        "6. 复现",
-        "7. 证据与边界",
-        "仓库结构",
+        "目的",
+        "实现效果",
+        "方法与边界",
+        "操作步骤",
     ],
 }
-REQUIRED_ANCHORS = (
-    "executive-summary", "background", "methodology", "results",
-    "cost-analysis", "configuration", "reproducing", "evidence",
-)
-NAV_ANCHORS = ("executive-summary", "methodology", "results", "reproducing")
+READER_MARKERS = {
+    "README.md": (
+        "# ", "[![CI]", "> Author:", "[中文](README-CN.md)", "\n---\n",
+        "(#results)", "(#steps)",
+    ),
+    "README-CN.md": (
+        "# ", "[![CI]", "> 作者：", "[English](README.md)", "\n---\n",
+        "(#实现效果)", "(#操作步骤)",
+    ),
+}
 REQUIRED_TOKENS = ("max_retries=0", "Responses API", "0.367")
 
 
@@ -182,32 +177,17 @@ def validate_reader_contract(root: Path = ROOT) -> None:
     for name, expected in EXPECTED_H2.items():
         text = (root / name).read_text(encoding="utf-8")
         first_screen = text.split("\n---\n", 1)[0]
+        require(len(first_screen.splitlines()) <= 15,
+                f"{name}: opening must fit in the first 15 lines")
         require(first_screen.count("[![") == 5,
                 f"{name}: the first screen needs exactly 5 fact badges")
-        order = (
-            text.find("# "), text.find("[![CI]"), text.find("0.367"),
-            text.find("> Author:"), text.find("[English]"),
-            text.find("#executive-summary"), text.find("\n---\n"),
-        )
+        order = tuple(text.find(marker) for marker in READER_MARKERS[name])
         require(all(p >= 0 for p in order),
-                f"{name}: a required first-screen element is missing")
+                f"{name}: a required first-screen or navigation element is missing")
         require(list(order) == sorted(order), f"{name}: first-screen order drift")
         actual = [title for level, title in headings(text) if level == 2]
         require(actual == expected,
                 f"{name}: reader path drift\n  expected {expected}\n  actual   {actual}")
-        for anchor in REQUIRED_ANCHORS:
-            require(f'<a id="{anchor}"></a>' in text,
-                    f"{name}: section anchor missing: {anchor}")
-        for anchor in NAV_ANCHORS:
-            require(f"(#{anchor})" in text,
-                    f"{name}: navigation entry missing: {anchor}")
-        navigation = next(
-            (line for line in text.splitlines() if line.startswith("[") and " · " in line),
-            "",
-        )
-        entries = [part for part in navigation.split(" · ") if part.strip()]
-        require(4 <= len(entries) <= 5,
-                f"{name}: the navigation line must carry 4 to 5 entries, found {len(entries)}")
         for token in REQUIRED_TOKENS:
             require(token in text, f"{name}: required contract token missing: {token}")
 
@@ -242,7 +222,8 @@ def normalized_links(text: str) -> Counter[str]:
     targets = []
     for raw in LINK.findall(text):
         target = raw.strip().split(maxsplit=1)[0].strip("<>")
-        targets.append(target.replace("README-CN.md", "README.md").split("#", 1)[0])
+        normalized = target.replace("README-CN.md", "README.md").replace("_CN.md", ".md")
+        targets.append(normalized.split("#", 1)[0])
     return Counter(targets)
 
 
@@ -265,7 +246,10 @@ def validate_bilingual(root: Path = ROOT) -> None:
 
 def validate_links(root: Path = ROOT) -> None:
     broken: list[str] = []
-    for readme in root.rglob("README*.md"):
+    pages = list(root.rglob("README*.md"))
+    if (root / "docs").is_dir():
+        pages.extend((root / "docs").glob("*.md"))
+    for readme in pages:
         text = readme.read_text(encoding="utf-8")
         for raw in LINK.findall(text):
             target = raw.strip().split(maxsplit=1)[0].strip("<>")

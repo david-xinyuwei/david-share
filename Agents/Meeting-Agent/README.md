@@ -11,15 +11,27 @@ One Meeting Agent product, implemented two ways: classic application-owned promp
 
 [Chinese](README-CN.md) | **English** | [Source](https://github.com/david-xinyuwei/david-share/tree/master/Agents/Meeting-Agent)
 
-## Demo Video
+## Purpose
 
-https://github.com/user-attachments/assets/023f22f0-31f2-4039-85f0-e22712770ff2
+An application-owned Meeting Agent typically holds the entire AI runtime: it builds the system prompt, loads local `SKILL.md` files, calls Azure OpenAI directly with an API key, parses structured responses, and generates follow-up artifacts. This repository implements the same Meeting Agent product two ways—a Classic local GPT-5.4 Responses API path at the root and a Microsoft Foundry Managed Prompt Agent path under `managed-agent/`—to answer five questions:
 
-[Download the repository copy](https://github.com/david-xinyuwei/david-share/raw/refs/heads/master/Agents/Meeting-Agent/media/meeting-agent-demo-1.6x.mp4?download=1)
+1. Can a Microsoft Foundry Managed Prompt Agent (`Kimi-K2.7-Code` with the managed GHCP harness and Toolbox v7) replace application-owned orchestration and API-key handling without losing any Meeting Agent artifact or workflow capability?
+2. What do the Microsoft Foundry Portal views and built-in Hand Sandbox expose for the deployed Prompt Agent, Toolbox Skills, and runtime instance?
+3. Does the Classic local browser workspace with the GPT-5.4 Responses API complete end-to-end streaming generation and produce distinct artifacts for materially different meetings?
+4. Are the committed deterministic `test-fixture` sample runs traceable from source JSONL events to every generated artifact via recomputed SHA-256 digests?
+5. Does the Windows New Outlook draft handoff stop strictly at an editable unsent draft (`X-Unsent: 1`) with zero automatic mail transmission across the codebase?
 
-*The full video remains `2392x1500` at `1.6x` speed and preserves all 3,860 frames; measured quality is SSIM `0.99966` and PSNR `56.17 dB`. [View the validation evidence](evidence/meeting-agent-demo-video.json).*
+The verified answers are under [Results](#results), and the commands to check the repository and run the local workflow are under [Steps](#steps). Automated offline test and audit coverage is documented in [docs/TESTING.md](docs/TESTING.md); Managed Agent deployment and Portal evidence live in [managed-agent/docs/KIMI-MANAGED-DEPLOYMENT.md](managed-agent/docs/KIMI-MANAGED-DEPLOYMENT.md), [managed-agent/docs/MANAGED-IMPLEMENTATION.md](managed-agent/docs/MANAGED-IMPLEMENTATION.md), [managed-agent/FEATURE-PARITY.md](managed-agent/FEATURE-PARITY.md), and [managed-agent/docs/FOUNDRY-PORTAL-EVIDENCE.md](managed-agent/docs/FOUNDRY-PORTAL-EVIDENCE.md).
 
-## Start Here: Why Two Implementations?
+![Meeting Agent architecture](images/meeting-agent-architecture.svg)
+
+*Full-size vector architecture: Windows browser workspace, loopback BFF, local Python artifact backend, GPT-5.4 Responses API, local session files, and human-controlled New Outlook handoff. [Open the SVG directly](images/meeting-agent-architecture.svg).*
+
+What the figure shows: the author's original system diagram tracing the Classic local path from the Windows browser workspace through the loopback BFF and Python artifact backend to the Azure OpenAI GPT-5.4 Responses API, local session files, and human-controlled New Outlook draft handoff.
+
+Four things to know before you start: (1) Classic live AOAI, differential, and demo video runs were validated on 2026-07-16 on Windows 11 with Python 3.12 and `gpt-5.4` (`2026-03-05`), while the Managed Agent (`true-meeting-managed-agent` v6, `Kimi-K2.7-Code` `2026-06-12`) and Portal Hand Sandbox were validated on 2026-07-28 and 2026-07-29 in West US 2; (2) the Foundry Prompt Agent, GHCP harness, Toolbox v7, and Hand Sandbox were tested under West US 2 private preview as of 2026-07-29 and carry no production SLA; (3) the Classic path uses GPT-5.4 with key authentication (`disableLocalAuth=false`) while the Managed path uses Kimi with Entra ID, so this is an operating-model comparison and not production certification or a model-quality benchmark; (4) the repository creates editable unsent drafts only and does not transmit mail, and committed `test-fixture` samples are regression assets rather than an AI-quality substitute.
+
+### Start Here: Why Two Implementations?
 
 The original implementation proved the workflow, but the application owns almost the entire AI runtime: it constructs the system prompt, loads `SKILL.md`, selects the model, calls Azure OpenAI directly, parses the response, and carries the API key. The Managed implementation keeps the deterministic meeting and artifact code while moving the model loop, Agent identity, instructions, and Skill lifecycle into Microsoft Foundry.
 
@@ -45,7 +57,7 @@ The classic path is **prompt-style local orchestration**, not a deployed Foundry
 
 Microsoft Learn defines Foundry Agent Service as a managed platform for building, deploying, and scaling AI agents, with Prompt agents as declarative agents that Foundry runs and Hosted agents as customer code that Foundry hosts. This repository's Managed path is a **Prompt agent**; the local UI and Python artifact backend are its deterministic client application, not a Hosted Agent. See the [official-product mapping](managed-agent/docs/MANAGED-IMPLEMENTATION.md#microsoft-official-definition-and-this-implementation).
 
-### What the Managed Agent is in this codebase
+#### What the Managed Agent is in this codebase
 
 The Managed Agent is not a second UI and not merely an AI endpoint. It is the deployed Foundry Agent selected by `agent_reference.name` and `agent_reference.version`. Its behavior is assembled from four concrete assets:
 
@@ -58,7 +70,7 @@ The local application still owns what should remain deterministic: event validat
 
 Current source fully separates the presentation domain: `presentation-story` owns the six-slide writing method, `DeckPlan` is the strict exchange contract, Deck/Style YAML owns mapping and visual tokens, and the PPTX template owns geometry. The current West US 2 runtime is `true-meeting-managed-agent` v6 with `Kimi-K2.7-Code`, Toolbox v7, and three public Meeting Skills.
 
-### What this repository must prove
+#### What this repository must prove
 
 | Claim | Repository proof |
 |---|---|
@@ -71,64 +83,7 @@ Current source fully separates the presentation domain: `presentation-story` own
 
 Implementation details and parity evidence are linked from this root page; `managed-agent/` is a source directory, not a separate product or repository.
 
-### Measured result: Portal-deployed Managed Agent v6 with Kimi
-
-The validated Agent was created in the Foundry Portal by selecting the GitHub Copilot managed harness and the existing Kimi deployment. The repository now records the equivalent CLI source and exports the immutable live Agent/Toolbox contract into ignored `.azure/managed-runtime.json` before the local UI starts. The Classic path remains on GPT-5.4; this is a workflow and operating-model comparison, not a model-quality benchmark.
-
-| Verification | Measured result |
-|---|---|
-| Deployed runtime | `true-meeting-managed-agent` version `6`, `status=active`, `harness=ghcp`, model `Kimi-K2.7-Code` version `2026-06-12`, Responses protocol, Entra authentication |
-| Model deployment | `MoonshotAI`, `GlobalStandard`, validated capacity `50`; this is one working configuration, not a universal sizing recommendation |
-| Toolbox and identity | `my-toolbox` v7 exposes `incident-triage`, `meeting-package`, `mind-map-story`, and `presentation-story`; the public Meeting source represents the latter three, and Toolbox access uses `AgenticIdentityToken` |
-| Agent identity | The browser and direct Responses paths pin `true-meeting-managed-agent` version `6` and reject another Agent reference |
-| Browser workflow | One structured Meeting JSON run produced grounded Analysis, a nonblank mind map, an editable six-slide PPTX, and an unsent EML with two attachments; Playwright desktop `1/1` |
-| Sandbox | One built-in Hand call executed a random runtime probe; the observed instance shape is not a fixed SKU or SLA |
-| Historical evidence | GPT-5.4 v9 presentation-package and two-input records remain historical evidence; they are not relabeled as the current Kimi runtime |
-
-This proves functional parity at the contract and workflow level. It does **not** claim identical prose, model-quality parity, or that Preview behavior is a permanent production SLA.
-
-[Kimi Portal and CLI deployment](managed-agent/docs/KIMI-MANAGED-DEPLOYMENT.md) · [Managed implementation details](managed-agent/docs/MANAGED-IMPLEMENTATION.md) · [Feature parity](managed-agent/FEATURE-PARITY.md) · [Kimi v6 evidence](managed-agent/evidence/managed-live-westus2/kimi-v6-runtime-validation.json)
-
-### Foundry Portal evidence: Agent, Toolbox, Skills, and Hand
-
-The local browser workspace is the user-facing application; Microsoft Foundry is the cloud control and authoring surface. A separate West US 2 private-preview validation deployment made the managed Prompt Agent, Toolbox/Skill resources, and built-in Hand/Sandbox behavior visible in the Portal. Private project and Agent identifiers, endpoint host values, tenant, subscription, account, and identity values are removed from the public images; generic capability labels remain visible.
-
-<div align="center">
-<img src="managed-agent/images/foundry-portal/agent-list.png" width="960" alt="Sanitized Foundry Agents list showing Running prompt Agent with GitHub Copilot harness">
-</div>
-
-*The Agents list shows the cloud resource as `Running`, type `prompt`, with the GitHub Copilot harness. This is the cloud Agent, not the local React application.*
-
-<div align="center">
-<img src="managed-agent/images/foundry-portal/toolbox-skills.png" width="500" alt="Sanitized Foundry Toolbox showing Web Search and meeting Skills">
-</div>
-
-*Toolbox is the versioned MCP surface for tools and Skill resources. The meeting, mind-map, and presentation Skills own separate semantic responsibilities; Toolbox is not the Hand Sandbox.*
-
-<div align="center">
-<img src="managed-agent/images/foundry-portal/hand-sandbox-capacity.png" width="960" alt="Foundry Portal Hand Sandbox filesystem CPU and memory observation">
-</div>
-
-*One built-in Hand run observed a 19 GB root filesystem, two visible CPU cores, and 4 GB memory. This is a single-session observation—not an immutable Sandbox profile, quota, or SLA. The Agent definition does not expose CPU, memory, image, or language-runtime fields.*
-
-[Open the complete seven-image Portal walkthrough](managed-agent/docs/FOUNDRY-PORTAL-EVIDENCE.md), including all three Skill views, the version-drift caveat, and the customer-auditable runtime-contract gap.
-
-## Classic Prompt-Based Path
-
-The customer path is a local browser workspace, not a Python command line. A transcript, structured meeting JSON, or visual adapter becomes strict meeting events; a local Python backend calls GPT-5.4 with Responses API structured output and medium reasoning, generates traceable artifacts, and lets the Windows UI open an EML draft in New Outlook for human review.
-
-Generation uses a finite NDJSON response stream. The UI displays real `response.output_text.delta` content first, then unlocks the structured analysis, Mermaid map, PowerPoint, and EML only when each corresponding backend stage has actually completed. No timer, typewriter simulation, fixed progress percentage, or synthetic stream event is used.
-
-| Outcome | Delivered behavior | Verification |
-|---|---|---|
-| Browser experience | Transcript TXT, normalized ASR JSONL, or Meeting JSON input; card-layout mind-map preview; rich-text copy; matching PNG and Mermaid source downloads | Playwright desktop/mobile E2E |
-| Local runtime | Loopback Python artifact backend with strict Pydantic validation | `tests/test_hosted_api.py` |
-| Meeting analysis | GPT-5.4 Responses API, structured output, reasoning `medium`, `store=False` | `tests/test_azure_analyzer.py`, runtime HTTP log |
-| Session artifacts | JSON, SVG, PNG, editable PPTX, HTML/plain EML under managed `$HOME` | `tests/test_hosted_pipeline.py` |
-| Outlook handoff | `X-Unsent: 1` draft opened through `olk.exe` | `evidence/outlook-draft-probe.json` |
-| Send safety | No SMTP, Graph `sendMail`, Outlook `.Send`, or UI Send activation across Python/Node/UI/scripts | `scripts/audit_no_send.py` |
-
-## What Is Real vs What Is Adapter-Owned
+### What Is Real vs What Is Adapter-Owned
 
 | Capability | What this repository does | Evidence | Boundary |
 |---|---|---|---|
@@ -147,19 +102,7 @@ The committed sample artifacts are static `test-fixture` evidence for determinis
 
 [Live runtime differential evidence](evidence/aoai-runtime-differential.json) records two materially different real Responses API inputs. Their source, title, analysis, card PNG, PPTX, and EML hashes all differ; response IDs are verified locally and redacted from the public record.
 
-## Architecture
-
-![Meeting Agent architecture](images/meeting-agent-architecture.svg)
-
-*Full-size vector architecture: Windows browser workspace, loopback BFF, local Python artifact backend, GPT-5.4 Responses API, local session files, and human-controlled New Outlook handoff. [Open the SVG directly](images/meeting-agent-architecture.svg).*
-
-### Browser workspace
-
-![Meeting Agent browser workspace](images/meeting-agent-ui.png)
-
-*Sanitized 1440 px Playwright capture from the live local AOAI path. Tenant, subscription, resource, endpoint, token, and session identifiers are not rendered or published.*
-
-### Processing invariants
+### Processing Invariants
 
 1. `event_id` is idempotent. Reusing it with different content fails closed.
 2. Events sort by `sequence`, then `timestamp`, then `event_id`.
@@ -173,7 +116,7 @@ The committed sample artifacts are static `test-fixture` evidence for determinis
 10. Runtime artifacts stay under the ignored local session directory; the BFF rejects path traversal.
 11. Browser code never receives an Azure access token; only the loopback BFF acquires one.
 
-## Event Contract
+### Event Contract
 
 Each line is one JSON object. Unknown fields are rejected.
 
@@ -203,7 +146,94 @@ Example:
 
 See [examples/product-planning.jsonl](examples/product-planning.jsonl) and [examples/operations-review.jsonl](examples/operations-review.jsonl) for complete streams.
 
-## Evidence Showcase
+## Results
+
+Five results, in the order of the work:
+
+1. [Managed Agent v6 with Kimi completes the browser workflow](#result-1-managed-agent-v6-with-kimi-completes-the-browser-workflow): `true-meeting-managed-agent` version 6 (`Kimi-K2.7-Code`, capacity 50, `my-toolbox` v7, Entra authentication) passed `1/1` desktop browser E2E with a 6-slide editable PPTX (93,230 bytes) and a 2-attachment unsent EML (295,356 bytes); the `2392x1500` `1.6x` demo video preserves all 3,860 frames (SSIM `0.99966`, PSNR `56.17 dB`).
+2. [Foundry Portal exposes the Prompt Agent, Toolbox Skills, and Hand Sandbox](#result-2-foundry-portal-exposes-the-prompt-agent-toolbox-skills-and-hand-sandbox): 7 sanitized West US 2 Portal views document the `Running` Prompt Agent, 3 public Meeting Skills under `my-toolbox` v7, and one Hand Sandbox probe observing a 19 GB root filesystem, 2 visible CPU cores, and 4 GB memory.
+3. [Classic GPT-5.4 Responses API completes streaming generation and differential runs](#result-3-classic-gpt-54-responses-api-completes-streaming-generation-and-differential-runs): on 2026-07-16, the 56-event `examples/meeting-record-stargate.json` fixture returned HTTP 200 with 0 console errors and 0 failed requests across 1440 px desktop and 390 px mobile viewports, producing a `1280x720` six-card mind map, 6-slide PPTX, and 2-attachment unsent EML; a 2-input differential run produced distinct SHA-256 hashes across all 4 artifact types.
+4. [Committed sample runs produce traceable distinct SHA-256 hashes](#result-4-committed-sample-runs-produce-traceable-distinct-sha-256-hashes): both committed `test-fixture` runs (`product-planning` and `operations-review`, 6 events each) match recomputed 64-character source and artifact SHA-256 digests across 7 verified files per run.
+5. [Human-controlled Outlook handoff stops at an unsent draft](#result-5-human-controlled-outlook-handoff-stops-at-an-unsent-draft): the sanitized Windows probe records `X-Unsent: 1`, 0 recipients, 2 attachments, a `+1` New Outlook window delta, a `1721x940` sanitized screenshot, and `automatic_send: false`, verified alongside 63 offline pytest cases and the static no-send audit.
+
+Where they come from: the Classic local UI live run, the 2-input differential run, and the demo video quality validation were recorded on 2026-07-16 on Windows 11 with Python 3.12 in [evidence/aoai-live-validation.json](evidence/aoai-live-validation.json), [evidence/aoai-runtime-differential.json](evidence/aoai-runtime-differential.json), and [evidence/meeting-agent-demo-video.json](evidence/meeting-agent-demo-video.json). The Managed Agent Kimi v6 validation ran on 2026-07-28 in West US 2 ([managed-agent/evidence/managed-live-westus2/kimi-v6-runtime-validation.json](managed-agent/evidence/managed-live-westus2/kimi-v6-runtime-validation.json)), the Foundry Portal Hand Sandbox observation ran on 2026-07-29 ([managed-agent/evidence/managed-live-westus2/sandbox-runtime-observation.json](managed-agent/evidence/managed-live-westus2/sandbox-runtime-observation.json)), and the Windows New Outlook draft probe is recorded in [evidence/outlook-draft-probe.json](evidence/outlook-draft-probe.json). Full offline test and static audit details are in [docs/TESTING.md](docs/TESTING.md).
+
+### Result 1: Managed Agent v6 with Kimi completes the browser workflow
+
+#### Demo Video
+
+https://github.com/user-attachments/assets/023f22f0-31f2-4039-85f0-e22712770ff2
+
+[Download the repository copy](https://github.com/david-xinyuwei/david-share/raw/refs/heads/master/Agents/Meeting-Agent/media/meeting-agent-demo-1.6x.mp4?download=1)
+
+*The full video remains `2392x1500` at `1.6x` speed and preserves all 3,860 frames; measured quality is SSIM `0.99966` and PSNR `56.17 dB`. [View the validation evidence](evidence/meeting-agent-demo-video.json).*
+
+#### Measured result: Portal-deployed Managed Agent v6 with Kimi
+
+The validated Agent was created in the Foundry Portal by selecting the GitHub Copilot managed harness and the existing Kimi deployment. The repository now records the equivalent CLI source and exports the immutable live Agent/Toolbox contract into ignored `.azure/managed-runtime.json` before the local UI starts. The Classic path remains on GPT-5.4; this is a workflow and operating-model comparison, not a model-quality benchmark.
+
+| Verification | Measured result |
+|---|---|
+| Deployed runtime | `true-meeting-managed-agent` version `6`, `status=active`, `harness=ghcp`, model `Kimi-K2.7-Code` version `2026-06-12`, Responses protocol, Entra authentication |
+| Model deployment | `MoonshotAI`, `GlobalStandard`, validated capacity `50`; this is one working configuration, not a universal sizing recommendation |
+| Toolbox and identity | `my-toolbox` v7 exposes `incident-triage`, `meeting-package`, `mind-map-story`, and `presentation-story`; the public Meeting source represents the latter three, and Toolbox access uses `AgenticIdentityToken` |
+| Agent identity | The browser and direct Responses paths pin `true-meeting-managed-agent` version `6` and reject another Agent reference |
+| Browser workflow | One structured Meeting JSON run produced grounded Analysis, a nonblank mind map, an editable six-slide PPTX, and an unsent EML with two attachments; Playwright desktop `1/1` |
+| Sandbox | One built-in Hand call executed a random runtime probe; the observed instance shape is not a fixed SKU or SLA |
+| Historical evidence | GPT-5.4 v9 presentation-package and two-input records remain historical evidence; they are not relabeled as the current Kimi runtime |
+
+This proves functional parity at the contract and workflow level. It does **not** claim identical prose, model-quality parity, or that Preview behavior is a permanent production SLA.
+
+[Kimi Portal and CLI deployment](managed-agent/docs/KIMI-MANAGED-DEPLOYMENT.md) · [Managed implementation details](managed-agent/docs/MANAGED-IMPLEMENTATION.md) · [Feature parity](managed-agent/FEATURE-PARITY.md) · [Kimi v6 evidence](managed-agent/evidence/managed-live-westus2/kimi-v6-runtime-validation.json)
+
+### Result 2: Foundry Portal exposes the Prompt Agent, Toolbox Skills, and Hand Sandbox
+
+The local browser workspace is the user-facing application; Microsoft Foundry is the cloud control and authoring surface. A separate West US 2 private-preview validation deployment made the managed Prompt Agent, Toolbox/Skill resources, and built-in Hand/Sandbox behavior visible in the Portal. Private project and Agent identifiers, endpoint host values, tenant, subscription, account, and identity values are removed from the public images; generic capability labels remain visible.
+
+<div align="center">
+<img src="managed-agent/images/foundry-portal/agent-list.png" width="960" alt="Sanitized Foundry Agents list showing Running prompt Agent with GitHub Copilot harness">
+</div>
+
+*The Agents list shows the cloud resource as `Running`, type `prompt`, with the GitHub Copilot harness. This is the cloud Agent, not the local React application.*
+
+<div align="center">
+<img src="managed-agent/images/foundry-portal/toolbox-skills.png" width="500" alt="Sanitized Foundry Toolbox showing Web Search and meeting Skills">
+</div>
+
+*Toolbox is the versioned MCP surface for tools and Skill resources. The meeting, mind-map, and presentation Skills own separate semantic responsibilities; Toolbox is not the Hand Sandbox.*
+
+<div align="center">
+<img src="managed-agent/images/foundry-portal/hand-sandbox-capacity.png" width="960" alt="Foundry Portal Hand Sandbox filesystem CPU and memory observation">
+</div>
+
+*One built-in Hand run observed a 19 GB root filesystem, two visible CPU cores, and 4 GB memory. This is a single-session observation—not an immutable Sandbox profile, quota, or SLA. The Agent definition does not expose CPU, memory, image, or language-runtime fields.*
+
+[Open the complete seven-image Portal walkthrough](managed-agent/docs/FOUNDRY-PORTAL-EVIDENCE.md), including all three Skill views, the version-drift caveat, and the customer-auditable runtime-contract gap.
+
+### Result 3: Classic GPT-5.4 Responses API completes streaming generation and differential runs
+
+The customer path is a local browser workspace, not a Python command line. A transcript, structured meeting JSON, or visual adapter becomes strict meeting events; a local Python backend calls GPT-5.4 with Responses API structured output and medium reasoning, generates traceable artifacts, and lets the Windows UI open an EML draft in New Outlook for human review.
+
+Generation uses a finite NDJSON response stream. The UI displays real `response.output_text.delta` content first, then unlocks the structured analysis, Mermaid map, PowerPoint, and EML only when each corresponding backend stage has actually completed. No timer, typewriter simulation, fixed progress percentage, or synthetic stream event is used.
+
+| Outcome | Delivered behavior | Verification |
+|---|---|---|
+| Browser experience | Transcript TXT, normalized ASR JSONL, or Meeting JSON input; card-layout mind-map preview; rich-text copy; matching PNG and Mermaid source downloads | Playwright desktop/mobile E2E |
+| Local runtime | Loopback Python artifact backend with strict Pydantic validation | `tests/test_hosted_api.py` |
+| Meeting analysis | GPT-5.4 Responses API, structured output, reasoning `medium`, `store=False` | `tests/test_azure_analyzer.py`, runtime HTTP log |
+| Session artifacts | JSON, SVG, PNG, editable PPTX, HTML/plain EML under managed `$HOME` | `tests/test_hosted_pipeline.py` |
+| Outlook handoff | `X-Unsent: 1` draft opened through `olk.exe` | `evidence/outlook-draft-probe.json` |
+| Send safety | No SMTP, Graph `sendMail`, Outlook `.Send`, or UI Send activation across Python/Node/UI/scripts | `scripts/audit_no_send.py` |
+
+#### Browser workspace
+
+![Meeting Agent browser workspace](images/meeting-agent-ui.png)
+
+*Sanitized 1440 px Playwright capture from the live local AOAI path. Tenant, subscription, resource, endpoint, token, and session identifiers are not rendered or published.*
+
+Live validation on 2026-07-16 ran `examples/meeting-record-stargate.json` (56 events) against `gpt-5.4` (`2026-03-05`, HTTP 200, `store=False`, reasoning `medium`): the browser reported 0 console errors and 0 failed requests at both 1440 px desktop and 390 px mobile viewports (`horizontal_overflow=false`), rendered a `1280x720` six-card mind-map PNG (68,442 bytes), a 6-slide PPTX (100,907 bytes), and an unsent EML (326,327 bytes, 2 attachments). See [evidence/aoai-live-validation.json](evidence/aoai-live-validation.json) and [evidence/aoai-runtime-differential.json](evidence/aoai-runtime-differential.json).
+
+### Result 4: Committed sample runs produce traceable distinct SHA-256 hashes
 
 The two committed runs differ in source content, analysis output, mind map, presentation, and EML hashes. CI recalculates every digest from disk and checks each source stream against its evidence manifest.
 
@@ -212,11 +242,11 @@ The two committed runs differ in source content, analysis output, mind map, pres
 | `product-planning` | 6 | `413799e9783ac40a5a4e225a553bef94f33fd4c5990607add57e50547f91486b` | `988d06fa2c29be218c8945ddb23734ce07752e5e5428b5e80506194f30fd4864` | Distinct planning summary |
 | `operations-review` | 6 | `88d71ad49cd875e2eb958c884e1ce2eb76a208576047df923decda79e7e109fb` | `22e4e3c9a679d3d3e3a7fbca64a16166ef4e4e546c5d2d35f2413cea9675dd13` | Distinct incident summary |
 
-### Product planning sample
+#### Product planning sample
 
 ![Product planning mind map](evidence/sample-runs/product-planning/mind-map.png)
 
-### Operations review sample
+#### Operations review sample
 
 ![Operations review mind map](evidence/sample-runs/operations-review/mind-map.png)
 
@@ -232,7 +262,51 @@ Each run contains:
 | `meeting-follow-up.eml` | Unsent MIME draft with the inline card map plus PNG and PPTX attachments |
 | `evidence.json` | Source and artifact size/hash manifest |
 
-## Quick Start
+### Result 5: Human-controlled Outlook handoff stops at an unsent draft
+
+#### Human-controlled Outlook handoff
+
+On Windows, the customer path is the **Open Outlook draft** button in the browser workspace. The loopback BFF reads the EML from the current local session, writes it atomically to a local temporary directory, and starts `olk.exe` with that file. The BFF exposes no send endpoint.
+
+Start the complete local application with:
+
+```powershell
+.\scripts\start-ui-key.ps1 `
+  -Endpoint "https://<your-resource>.openai.azure.com/" `
+  -Deployment "gpt-5.4"
+```
+
+Run this command in Windows PowerShell, not WSL. The launcher verifies Node.js, Python, the HTTPS endpoint, and `olk.exe` before enabling the Outlook button.
+
+The standalone CLI remains Azure-only. CI verifies EML drafting through static test fixtures rather than exposing an alternative local analyzer. The supported UI path writes or downloads the EML first, validates its contract, and launches `olk.exe <absolute-eml-path>`. The compose window remains editable. The repository never clicks Send and never calls a send API.
+
+![Sanitized New Outlook draft probe](images/outlook-draft-handoff-sanitized.png)
+
+*Sanitized documentation derivative of the real New Outlook probe. The account identifier is redacted, the former internal working title is normalized to the public project name, recipient fields remain empty, and the private original is not published.*
+
+The sanitized Windows probe records:
+
+| Check | Observed value |
+|---|---:|
+| `X-Unsent` | `1` |
+| Recipient count | `0` |
+| Attachment count | `2` |
+| New Outlook window delta | `+1` |
+| Automatic send | `false` |
+
+See [evidence/outlook-draft-probe.json](evidence/outlook-draft-probe.json). The record identifies the private probe artifacts and the published sanitized screenshot independently; private files and user-specific window data remain unpublished.
+
+## Steps
+
+Follow these steps to verify the repository offline, run the 63 pytest checks and 6 audit scripts, and launch the Windows key-authenticated workflow.
+
+| Order | Where | What | Command | Takes about |
+|---|---|---|---|---|
+| 1 | your machine | get the code, install dev dependencies, run 63 offline pytest checks and 6 audit scripts | `git clone`, `pip install -r requirements-dev.txt`, `pytest`, `python scripts/audit_no_send.py` | not recorded |
+| 2 | Azure portal | copy the Azure OpenAI endpoint, deployment name (`gpt-5.4`), and API key | Resource Management > Keys and Endpoint | not recorded |
+| 3 | Windows PowerShell | start the local Python backend (`18089`) and loopback UI (`http://127.0.0.1:4173`) with hidden key input | `.\scripts\start-ui-key.ps1 -Endpoint "https://<your-resource>.openai.azure.com/" -Deployment "gpt-5.4"` | not recorded |
+| 4 | browser and New Outlook | upload `examples/meeting-record-stargate.json`, generate the package, open the unsent EML draft | Generate meeting package -> Open Outlook draft | not recorded |
+| Optional | Foundry portal or CLI | deploy and validate the Kimi Managed Agent v6 path under `managed-agent/` | see [Kimi Portal and CLI deployment](managed-agent/docs/KIMI-MANAGED-DEPLOYMENT.md) | not recorded |
 
 ### Prerequisites
 
@@ -242,7 +316,94 @@ Each run contains:
 
 The local demo uses the GA AOAI Responses API. Confirm model availability, quota, identity policy, and data residency before treating it as a production deployment standard.
 
-### AIPC customer end-to-end runbook (Key authentication)
+### 1. Get the code and run the offline tests
+
+Clone only `Agents/Meeting-Agent`, install development dependencies in an isolated virtual environment, and run the 63 offline pytest cases together with all 6 repository audit and evidence scripts. These commands need no Azure subscription, network API calls, or New Outlook:
+
+```bash
+git clone --filter=blob:none --sparse https://github.com/david-xinyuwei/david-share.git
+cd david-share
+git sparse-checkout set Agents/Meeting-Agent
+cd Agents/Meeting-Agent
+python -m pip install -r requirements-dev.txt
+python -m pip install -e .
+python scripts/audit_no_send.py
+python scripts/audit_public_content.py
+python scripts/validate_evidence.py
+python scripts/validate_sample_runs.py
+python scripts/validate_readmes.py
+python scripts/pre_delivery_check.py
+pytest
+```
+
+Expected summary output (every audit script exits `0`, and `pytest` passes all 63 tests; full matrix in [docs/TESTING.md](docs/TESTING.md)):
+
+```text
+PASS: no automatic mail transmission path found.
+PASS: sanitized Outlook and live AOAI evidence are internally consistent.
+PASS: 2 committed sample runs are traceable and distinct.
+PASS: all 12 public pre-delivery structure checks passed.
+63 passed
+```
+
+#### Deterministic test fixtures
+
+```bash
+git clone https://github.com/david-xinyuwei/david-share.git
+cd david-share/Agents/Meeting-Agent
+python3 -m venv .venv
+source .venv/bin/activate
+python -m pip install -r requirements-dev.txt
+python -m pip install -e .
+python -m pytest \
+  tests/test_artifacts.py \
+  tests/test_hosted_pipeline.py \
+  tests/test_draft.py
+```
+
+After installation, `meeting-agent` and `python -m meeting_agent.cli` are equivalent.
+
+#### Windows test commands
+
+```powershell
+py -3.12 -m venv .venv
+.\.venv\Scripts\python.exe -m pip install -r requirements-dev.txt
+.\.venv\Scripts\python.exe -m pip install -e .
+.\.venv\Scripts\python.exe -m pytest `
+  tests\test_artifacts.py `
+  tests\test_hosted_pipeline.py `
+  tests\test_draft.py
+```
+
+#### Example Output
+
+Validation output:
+
+```json
+{"session_id":"product-planning","event_count":6,"content_sha256":"413799e9783ac40a5a4e225a553bef94f33fd4c5990607add57e50547f91486b"}
+```
+
+Evidence excerpt:
+
+```json
+{
+  "analyzer": "test-fixture",
+  "source": {
+    "session_id": "product-planning",
+    "event_count": 6,
+    "content_sha256": "413799e9783ac40a5a4e225a553bef94f33fd4c5990607add57e50547f91486b"
+  },
+  "eml": {
+    "x_unsent": "1",
+    "recipient_count": 0,
+    "attachment_count": 2
+  },
+  "automatic_send": false,
+  "next_state": "DRAFT_READY_MANUAL_SEND_REQUIRED"
+}
+```
+
+### 2. AIPC customer end-to-end runbook (Key authentication)
 
 This is the supported AIPC path for the complete browser → Azure OpenAI → artifacts → New Outlook workflow. It does not require Azure account sign-in or Azure command-line tools. Run every command in native Windows PowerShell, not WSL.
 
@@ -297,64 +458,7 @@ Paste **KEY 1** or **KEY 2** at that prompt and press Enter. No characters appea
 
 Press `Ctrl+C` in the launcher terminal to stop the UI and backend. Use the same `start-ui-key.ps1` command for later sessions. The key is passed only to the Python backend process, removed before the Node BFF starts, and is never written to `.env`, command-line arguments, logs, browser responses, generated artifacts, Git, or the customer ZIP. If Azure returns `403 AuthenticationTypeDisabled`, the resource administrator must enable local authentication in accordance with organizational policy.
 
-### Deterministic test fixtures
-
-```bash
-git clone https://github.com/david-xinyuwei/david-share.git
-cd david-share/Agents/Meeting-Agent
-python3 -m venv .venv
-source .venv/bin/activate
-python -m pip install -r requirements-dev.txt
-python -m pip install -e .
-python -m pytest \
-  tests/test_artifacts.py \
-  tests/test_hosted_pipeline.py \
-  tests/test_draft.py
-```
-
-After installation, `meeting-agent` and `python -m meeting_agent.cli` are equivalent.
-
-### Windows test commands
-
-```powershell
-py -3.12 -m venv .venv
-.\.venv\Scripts\python.exe -m pip install -r requirements-dev.txt
-.\.venv\Scripts\python.exe -m pip install -e .
-.\.venv\Scripts\python.exe -m pytest `
-  tests\test_artifacts.py `
-  tests\test_hosted_pipeline.py `
-  tests\test_draft.py
-```
-
-### Example Output
-
-Validation output:
-
-```json
-{"session_id":"product-planning","event_count":6,"content_sha256":"413799e9783ac40a5a4e225a553bef94f33fd4c5990607add57e50547f91486b"}
-```
-
-Evidence excerpt:
-
-```json
-{
-  "analyzer": "test-fixture",
-  "source": {
-    "session_id": "product-planning",
-    "event_count": 6,
-    "content_sha256": "413799e9783ac40a5a4e225a553bef94f33fd4c5990607add57e50547f91486b"
-  },
-  "eml": {
-    "x_unsent": "1",
-    "recipient_count": 0,
-    "attachment_count": 2
-  },
-  "automatic_send": false,
-  "next_state": "DRAFT_READY_MANUAL_SEND_REQUIRED"
-}
-```
-
-## Classic GPT-5.4 Key-Authenticated Responses Analyzer
+### 3. Classic GPT-5.4 Key-Authenticated Responses Analyzer
 
 The local Azure OpenAI analyzer is the primary runtime:
 
@@ -392,39 +496,7 @@ Official references:
 - [Azure OpenAI Responses API](https://learn.microsoft.com/azure/ai-foundry/openai/how-to/responses)
 - [Structured Outputs parsing helpers](https://github.com/openai/openai-python/blob/main/helpers.md)
 
-## Human-Controlled Outlook Handoff
-
-On Windows, the customer path is the **Open Outlook draft** button in the browser workspace. The loopback BFF reads the EML from the current local session, writes it atomically to a local temporary directory, and starts `olk.exe` with that file. The BFF exposes no send endpoint.
-
-Start the complete local application with:
-
-```powershell
-.\scripts\start-ui-key.ps1 `
-  -Endpoint "https://<your-resource>.openai.azure.com/" `
-  -Deployment "gpt-5.4"
-```
-
-Run this command in Windows PowerShell, not WSL. The launcher verifies Node.js, Python, the HTTPS endpoint, and `olk.exe` before enabling the Outlook button.
-
-The standalone CLI remains Azure-only. CI verifies EML drafting through static test fixtures rather than exposing an alternative local analyzer. The supported UI path writes or downloads the EML first, validates its contract, and launches `olk.exe <absolute-eml-path>`. The compose window remains editable. The repository never clicks Send and never calls a send API.
-
-![Sanitized New Outlook draft probe](images/outlook-draft-handoff-sanitized.png)
-
-*Sanitized documentation derivative of the real New Outlook probe. The account identifier is redacted, the former internal working title is normalized to the public project name, recipient fields remain empty, and the private original is not published.*
-
-The sanitized Windows probe records:
-
-| Check | Observed value |
-|---|---:|
-| `X-Unsent` | `1` |
-| Recipient count | `0` |
-| Attachment count | `2` |
-| New Outlook window delta | `+1` |
-| Automatic send | `false` |
-
-See [evidence/outlook-draft-probe.json](evidence/outlook-draft-probe.json). The record identifies the private probe artifacts and the published sanitized screenshot independently; private files and user-specific window data remain unpublished.
-
-## CLI Reference
+### 4. CLI Reference
 
 ```text
 meeting-agent validate-events --events <meeting.jsonl>
@@ -439,7 +511,7 @@ meeting-agent build \
 `--recipient` can pre-address the draft but does not send it. The committed evidence intentionally uses zero recipients.
 Specify `--recipient` more than once to pre-address multiple reviewers. Each value must be one valid address. A build holds an exclusive `.meeting-agent.lock` for its output directory; concurrent builds must use different output directories or wait for the active build to finish. The input JSONL must be immutable and complete before `build` starts.
 
-## Evidence Format
+### 5. Evidence Format
 
 Each build writes `evidence.json` with:
 
@@ -455,7 +527,7 @@ Each build writes `evidence.json` with:
 
 Use `scripts/validate_sample_runs.py` to verify the committed examples. For a new run, compare each file with its entry in `artifacts` and confirm the EML safety fields before opening the draft.
 
-## Testing and Quality Gates
+### 6. Testing and Quality Gates
 
 ```bash
 python scripts/audit_no_send.py
@@ -492,7 +564,7 @@ CI runs the Python gates on Ubuntu and Windows with Python 3.11, 3.12, and 3.13.
 | Safety | Static failure gate for automatic transmission APIs and Send activation |
 | Evidence | Source hashes, file sizes, artifact hashes, EML state, cross-run distinction |
 
-## Security and Privacy
+### 7. Security and Privacy
 
 - Input is meeting content. Apply organizational data classification and retention policy before calling any cloud analyzer.
 - The Azure request sets `store=False`; Azure service and deployment policies still apply.
@@ -504,11 +576,11 @@ CI runs the Python gates on Ubuntu and Windows with Python 3.11, 3.12, and 3.13.
 - The public evidence is synthetic or sanitized and contains no customer endpoint, tenant, subscription, email address, or private path.
 - `SECURITY.md` defines responsible vulnerability reporting.
 
-## Schema Versioning
+### 8. Schema Versioning
 
 `schema_version` currently versions `evidence.json`, with version `1` introduced in package version `0.1.0`. Additive evidence fields may be introduced without incrementing it; removing a field, changing its meaning, or changing an enum value requires a new schema version and migration notes. No automatic migration tool is currently provided. The strict `MeetingEvent` input model rejects unknown fields, so adapter owners should pin a compatible package version and update deliberately.
 
-## Extending the Pipeline
+### 9. Extending the Pipeline
 
 Implement adapters outside the core package and emit the documented JSONL contract. For Microsoft Embedded Speech, map each SDK recognition result (`text`, offset, duration, speaker ID, confidence, and final/partial state when available) into one event; the SDK does not create a TXT file by default. This keeps capture libraries, device protocols, and vendor SDKs out of the analysis and artifact layers.
 
@@ -535,23 +607,23 @@ analysis = CustomAnalyzer().analyze(session)
 generate_artifacts(analysis, Path("artifacts/custom"))
 ```
 
-## Project Structure
+### 10. Project Structure
 
 ```text
-main.py                                    Local strict invocation backend entry point
-src/meeting_agent/skills/                  Runtime meeting-package prompt skill
-src/meeting_agent/templates/               Editable six-slide PPTX template
-src/meeting_agent/                         Core schemas, local handler, session logic, analyzers, artifacts, EML handoff, CLI
-ui/                                        React workspace and key-isolated loopback BFF
-examples/                                  JSONL streams plus a structured meeting-record JSON
-images/                                    Full-size architecture and sanitized Outlook evidence
-tests/                                     Schema, Hosted protocol, cross-input, artifact, draft, and CLI tests
-scripts/                                   Key launcher plus no-send and evidence validation gates
-evidence/                                  Sanitized Outlook probe and committed sample-run manifests/artifacts
-../../.github/workflows/meeting-agent-ci.yml  Monorepo-scoped cross-platform CI
+main.py                                    # Local strict invocation backend entry point
+src/meeting_agent/skills/                  # Runtime meeting-package prompt skill
+src/meeting_agent/templates/               # Editable six-slide PPTX template
+src/meeting_agent/                         # Core schemas, local handler, session logic, analyzers, artifacts, EML handoff, CLI
+ui/                                        # React workspace and key-isolated loopback BFF
+examples/                                  # JSONL streams plus a structured meeting-record JSON
+images/                                    # Full-size architecture and sanitized Outlook evidence
+tests/                                     # Schema, Hosted protocol, cross-input, artifact, draft, and CLI tests
+scripts/                                   # Key launcher plus no-send and evidence validation gates
+evidence/                                  # Sanitized Outlook probe and committed sample-run manifests/artifacts
+../../.github/workflows/meeting-agent-ci.yml  # Monorepo-scoped cross-platform CI
 ```
 
-## Limitations
+### 11. Limitations
 
 - This repository does not capture microphone audio or screen pixels.
 - Visual frames are textual summaries or references supplied by an external adapter.
@@ -564,12 +636,15 @@ evidence/                                  Sanitized Outlook probe and committed
 - Generated summaries and action items require human review before external use.
 - The code creates a draft only; delivery, mailbox policy, signatures, and Send remain with Outlook and the user.
 
-## Troubleshooting
+### If a step stops
 
-| Symptom | Check |
+| You see | Do |
 |---|---|
 | `at least one transcript.final event is required` | Emit a final transcript segment before building |
 | `AZURE_OPENAI_ENDPOINT ... required` | Start through `start-ui-key.ps1` and provide the HTTPS endpoint and deployment |
+| `AZURE_OPENAI_API_KEY is required` or `Azure OpenAI API key cannot be empty.` | Enter a non-empty API key at the hidden prompt of `start-ui-key.ps1` (or set it in ephemeral shell memory for CLI use) |
+| `reused with new content` | Give each distinct meeting event a unique `event_id`; identical duplicates are ignored, conflicting content fails closed |
+| `output directory is already in use` | Wait for the active build holding `.meeting-agent.lock` to finish, or pass a separate `--output-dir` |
 | Azure `401` | Re-enter the current Azure OpenAI API key through the hidden prompt |
 | Azure `403 AuthenticationTypeDisabled` | Ask the resource administrator to set `disableLocalAuth=false` |
 | Azure `404` | Verify the deployment name and Responses API availability |
@@ -577,10 +652,10 @@ evidence/                                  Sanitized Outlook probe and committed
 | Outlook button is disabled | Run the loopback UI on Windows; non-Windows hosts can still download the EML |
 | Draft opens without expected data | Inspect `evidence.json`, then run `validate_sample_runs.py` for committed samples |
 
-## Contributing
+### Contributing
 
 See [CONTRIBUTING.md](CONTRIBUTING.md). Changes that add automatic message transmission or weaken evidence validation will fail CI.
 
-## License
+### License
 
 Licensed under the [MIT License](LICENSE).

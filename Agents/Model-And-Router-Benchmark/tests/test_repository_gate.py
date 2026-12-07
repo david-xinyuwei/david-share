@@ -128,9 +128,9 @@ class ReaderAndBilingualContract(unittest.TestCase):
         self.addCleanup(temporary.cleanup)
         path = root / "README.md"
         text = (path.read_text(encoding="utf-8")
-                .replace("## 3. Results", "## TEMP")
-                .replace("## 4. Cost Analysis", "## 3. Results")
-                .replace("## TEMP", "## 4. Cost Analysis"))
+                .replace("## Results", "## TEMP")
+                .replace("## Method and boundaries", "## Results")
+                .replace("## TEMP", "## Method and boundaries"))
         path.write_text(text, encoding="utf-8")
         with self.assertRaisesRegex(gate.GateError, "reader path drift"):
             gate.validate_reader_contract(root)

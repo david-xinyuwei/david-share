@@ -36,8 +36,8 @@ class GroundingPublicationTests(unittest.TestCase):
         expected = {self.archive_prefix + sample["image"] for sample in self.selected}
         self.assertEqual(len(expected), 8)
         for filename, heading, previous in (
-                ("README.md", "## Web Grounding Test", "## Side-by-Side Image Comparison"),
-                ("README_CN.md", "## 联网信息补充测试", "## 并排图片对比")):
+                ("README.md", "### Web Grounding Test", "### Side-by-Side Image Comparison"),
+                ("README_CN.md", "### 联网信息补充测试", "### 并排图片对比")):
             text = (ROOT / filename).read_text("utf-8")
             self.assertEqual(text.count(heading), 1)
             self.assertLess(text.index(previous), text.index(heading))

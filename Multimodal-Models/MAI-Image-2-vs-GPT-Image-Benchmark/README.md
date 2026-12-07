@@ -1,28 +1,39 @@
 # MAI-Image-2.6 vs GPT-Image-2 / 2.5: All Quality Tiers
 
-[![Models](https://img.shields.io/badge/Models-MAI--Image--2.6%20vs%20GPT--Image--2%20%2F%202.5-0067b8)](https://learn.microsoft.com/en-us/azure/foundry/foundry-models/how-to/use-foundry-models-mai-image) [![Samples](https://img.shields.io/badge/Samples-946%20measured-2e7d32)](data) ![Resolution](https://img.shields.io/badge/Resolution-1024%C3%971024-455a64) ![MAI version](https://img.shields.io/badge/MAI%20version-2026--07--31-6a1b9a) ![Data through](https://img.shields.io/badge/Data%20through-2026--09--21-37474f) [![Status](https://img.shields.io/badge/Status-Preview%20%C2%B7%20no%20SLA-b26500)](https://azure.microsoft.com/support/legal/preview-supplemental-terms/) [![Tests](https://img.shields.io/badge/Tests-95%20offline-00695c)](tests)
-
-A measured comparison of MAI-Image-2.6 against GPT-Image-2 and GPT-Image-2.5. The spine is the same-session run of 2026-09-20 from one client, one account and one region (Sweden Central), in which MAI and 2.5 flare medium and high were called alternately over 11 text-to-image scenarios in two rounds; the three GPT-Image-2 tiers come from the 2026-09-07 session, and the remaining 2.5 tiers, image editing, Chinese/English text rendering, invoice cost and web grounding each have their own section and evidence directory. Image judgements are unblinded difference descriptions and produce no quality score or preference verdict.
+[![Models](https://img.shields.io/badge/Models-MAI--Image--2.6%20vs%20GPT--Image--2%20%2F%202.5-0067b8)](https://learn.microsoft.com/en-us/azure/foundry/foundry-models/how-to/use-foundry-models-mai-image) [![Samples](https://img.shields.io/badge/Samples-946%20measured-2e7d32)](data) ![Resolution](https://img.shields.io/badge/Resolution-1024%C3%971024-455a64) ![MAI version](https://img.shields.io/badge/MAI%20version-2026--07--31-6a1b9a) ![Data through](https://img.shields.io/badge/Data%20through-2026--09--21-37474f) [![Status](https://img.shields.io/badge/Status-Preview%20%C2%B7%20no%20SLA-b26500)](https://azure.microsoft.com/support/legal/preview-supplemental-terms/) [![Tests](https://img.shields.io/badge/Tests-95%20offline-00695c)](docs/TESTING.md)
 
 > **Author**: Xinyu Wei (魏新宇) — Microsoft AI Lead Senior System Engineer
 
 [English](README.md) | [中文](README_CN.md)
 
-[Start here](#start-here) · [Which model and tier](#which-model-and-which-tier) · [Side-by-side images](#side-by-side-image-comparison) · [Image edit](#test-12-headwear-swap-image-edit) · [Latency and requests](#performance-and-reliability) · [Cost](#actual-cost-per-image-from-this-accounts-invoice) · [Text rendering](#chinese-and-english-text-rendering) · [Architecture and test topology](#architecture-and-test-topology) · [Reproduction](#reproduction) · [Limits](#limits-and-boundaries)
+## Purpose
 
----
+A measured comparison of MAI-Image-2.6 against GPT-Image-2 and GPT-Image-2.5. The spine is the same-session run of 2026-09-20 from one client, one account and one region (Sweden Central), in which MAI and 2.5 flare medium and high were called alternately over 11 text-to-image scenarios in two rounds; the three GPT-Image-2 tiers come from the 2026-09-07 session, and the remaining 2.5 tiers, image editing, Chinese/English text rendering, invoice cost and web grounding each have their own section and evidence directory. Image judgements are unblinded difference descriptions and produce no quality score or preference verdict.
 
-## Start Here
+1. In the same-session comparison of 2026-09-20, how do MAI-Image-2.6 and GPT-Image-2.5 compare on latency and image-return rate, and how much do two deployments of the same 2.5 model differ?
+2. From this account's Azure Cost Management invoice, what is the actual cost per 1,000 images for MAI-Image-2.6 and each GPT-Image-2 / 2.5 quality tier?
+3. Against the previous generation, GPT-Image-2 (2026-09-07 session), how do MAI-Image-2.6 latency, output tokens and cost compare across low, medium and high?
+4. On Chinese and English text rendering, including the hard set with long strings and simplified-vs-traditional traps, where do character and exact-segment gaps appear?
+5. In a single-change image edit (headwear swap on one real photograph), what measurable differences appear between MAI-Image-2.6 and GPT-Image-2 / 2.5?
+6. What happens to product-text factual accuracy, first-attempt success rate and request latency when MAI-Image-2.6 enables `web_grounding=true`?
+7. On US-region deployments (East US for MAI, East US 2 for GPT; 9 configurations, 17 prompts, 2 rounds), do billing tokens and latency ordering match the Sweden Central sessions?
+8. How do GPT-Image-2's `quality` and `size` parameters determine output tokens and latency across square, portrait and landscape outputs?
+
+See [Results](#results) for the measured answers, side-by-side images and tables, [Steps](#steps) to verify or rerun each benchmark, and [docs/TESTING.md](docs/TESTING.md) for the offline test suite and scoring rules. Two earlier projects merged into this folder on 2026-12-07 remain intact under [Image-Generation-US-Region-Benchmark/](Image-Generation-US-Region-Benchmark/) and [GPT-Image-2-Token-Bucket-Benchmark/](GPT-Image-2-Token-Bucket-Benchmark/).
+
+Four things to know before you start: (1) all root measurements were taken between 2026-09-07 and 2026-09-21 (US-region merged chapter pricing verified on 2026-09-26); (2) MAI-Image-2.6 (model version 2026-07-31) is in preview with no SLA, and its Foundry documentation lists Languages as `en`, so the Chinese text results are observed behaviour outside declared support; (3) GPT-Image-2.5 has no published price page as of 2026-09-21, so cost figures come from Azure Cost Management actuals on the test account; (4) image quality has no numeric score — the side-by-side images are the evidence for the reader to judge. Two deployments of the same 2.5 model (flare and sunburst, one account, one region, identical returned token constants) differ by 1.49-3.04x in measured P50 here (max: 73.47 s versus 223.51 s). A cross-model ratio therefore holds for the deployments measured, not as a model-level speed ranking.
+
+### Start Here
 
 | Goal | Entry | Prerequisite |
 | --- | --- | --- |
 | Read the finding: which model and tier fits me | [Which Model and Which Tier](#which-model-and-which-tier) | No environment needed |
 | Judge image quality yourself | [Side-by-Side Image Comparison](#side-by-side-image-comparison) | This report assigns no quality score |
-| Run it against your own deployments | [Reproduction](#reproduction) | Needs your own deployments and keys; consumes Azure usage |
+| Run it against your own deployments | [Steps](#steps) | Needs your own deployments and keys; consumes Azure usage |
 | Check the published evidence without calling a model | [Tests and Offline Checks](#tests-and-offline-checks) | Python and Git LFS only |
 | Open the raw measurement records | [data/mai-vs-gpt25-20260920](data/mai-vs-gpt25-20260920) | Images, attempts, response metadata |
 
-## Which Model and Which Tier
+### Which Model and Which Tier
 
 This table answers "which one" only from measurements in this repository. Image quality is deliberately absent: this report assigns no quality score, so judge it from the side-by-side images yourself.
 
@@ -39,23 +50,7 @@ The two routes have different prerequisites: MAI-Image-2.6 is in preview with no
 
 **Reading the speed row**: Two deployments of the same 2.5 model (flare and sunburst, one account, one region, identical returned token constants) differ by 1.49-3.04x in measured P50 here (max: 73.47 s versus 223.51 s). A cross-model ratio therefore holds for the deployments measured, not as a model-level speed ranking.
 
-## What the Measurements Show
-
-All 6 items rest on the measurements in this repository; MAI-Image-2.6 is in preview with no SLA. Image quality has no numeric score: the side-by-side images are the evidence and the reader's judgement is the conclusion.
-
-1. **In one session, MAI is level with 2.5 high on speed and slower than 2.5 medium; the ratio holds for the deployments measured.** 66/66 samples returned images; P50: MAI 31.61 s, 2.5 medium 22.24 s (MAI 1.42x slower), 2.5 high 32.11 s (level). The three were called alternately by one client, with no region or date difference. 2.5 low, in its own session on 2026-09-17, had a P50 of 21.85 s, faster than MAI but not the same session. Two deployments of the same 2.5 model (flare and sunburst, one account, one region, identical returned token constants) differ by 1.49-3.04x in measured P50 here (max: 73.47 s versus 223.51 s). A cross-model ratio therefore holds for the deployments measured, not as a model-level speed ranking.
-
-2. **On this account's invoice, MAI costs $38.91 per 1,000 images: 6.6x 2.5 low ($5.88), 3.0x 2.5 medium ($13.17) and 26% less than 2.5 high ($52.68).** Rates come from Azure Cost Management actuals, not a price page; 2.5 has no published price. "Expensive" only holds once the comparison tier is named; what each tier's images look like is in the side-by-side tables.
-
-3. **Against the previous generation, GPT-Image-2 (2026-09-07 session): MAI is faster than its medium and high tiers and slower than low.** P50: MAI 38.03 s; GPT-Image-2 low 31.19 s (MAI 1.22x slower), medium 64.64 s (MAI 1.70x faster), high 171.26 s (MAI 4.50x faster). GPT-Image-2 was deployed in East US 2 on a separate account, so the latency gap includes a region difference and is not attributable to the models alone. Cost per 1,000 images: MAI $38.91, 26% less than GPT-Image-2 medium ($52.68) and 82% less than high ($210.72).
-
-4. **Hard-set text rendering: MAI scores 100% in both languages, including the simplified-vs-traditional trap.** 6 scenes × 2 languages × 2 rounds, read back by a calibrated vision judge: GPT-Image-2.5 Flare auto missed 1 (H3 zh r2); GPT-Image-2.5 Flare max missed 1 (H4 en r2); GPT-Image-2.5 Flare xhigh missed 1 (H4 en r2). The documentation lists MAI's Languages as `en`; the Chinese result is an observation outside that declared scope.
-
-5. **Image edit: all three models add the graduation cap, and all 14 outputs keep every preservation item.** The measurable differences are resolution and title glyphs: MAI returns 1360×768 (the endpoint's 1,048,576-pixel ceiling), matching the input in colour and framing and reading as a head-only repaint, but softening the Latin strokes and distorting the four Chinese characters; the GPT runs (GPT-Image-2 1672×941, GPT-Image-2.5 1674×940) return a higher resolution and regenerate the whole frame, keeping composition and identity but re-rendering texture and colour, and 2.5 medium misspells the title ADVISORS as ASVISORS in both rounds. Per-image checklists in Scenario 12.
-
-6. **`web_grounding=true` adds current web information at generation time.** The model retrieves current information from Bing Search as extra context, which moved the product text facts in two subjects from wrong to matching the official announcement; the cost is a lower first-attempt success rate and clearly higher latency. This is a MAI-only parameter with no GPT counterpart.
-
-## What This Repository Delivers
+### What This Repository Delivers
 
 | Responsibility | Content |
 | --- | --- |
@@ -64,7 +59,22 @@ All 6 items rest on the measurements in this repository; MAI-Image-2.6 is in pre
 | You supply | Your own MAI and GPT deployments, keys and quota, plus a vision-capable deployment for text scoring |
 | This repository does not promise | A quality score or a winner, a production SLA or tail-latency guarantee, the same numbers under your region and quota, or any capability not listed here |
 
-## Side-by-Side Image Comparison
+## Results
+
+8 measured results, all resting on the archived records in this repository; MAI-Image-2.6 is in preview with no SLA. Image quality has no numeric score: the side-by-side images are the evidence and the reader's judgement is the conclusion.
+
+1. [**Same-session speed: MAI-Image-2.6 vs GPT-Image-2.5**](#same-session-run-mai-image-26-vs-gpt-image-25): MAI is level with 2.5 high on speed and slower than 2.5 medium; the ratio holds for the deployments measured. 66/66 samples returned images; P50: MAI 31.61 s, 2.5 medium 22.24 s (MAI 1.42x slower), 2.5 high 32.11 s (level). The three were called alternately by one client, with no region or date difference. 2.5 low, in its own session on 2026-09-17, had a P50 of 21.85 s, faster than MAI but not the same session. Two deployments of the same 2.5 model (flare and sunburst, one account, one region, identical returned token constants) differ by 1.49-3.04x in measured P50 here (max: 73.47 s versus 223.51 s). A cross-model ratio therefore holds for the deployments measured, not as a model-level speed ranking.
+2. [**Actual invoice cost per 1,000 images**](#actual-cost-per-image-from-this-accounts-invoice): MAI costs $38.91 per 1,000 images — 6.6x 2.5 low ($5.88), 3.0x 2.5 medium ($13.17) and 26% less than 2.5 high ($52.68). Rates come from Azure Cost Management actuals, not a price page; 2.5 has no published price. "Expensive" only holds once the comparison tier is named; what each tier's images look like is in the side-by-side tables.
+3. [**Previous generation, GPT-Image-2 (2026-09-07 session)**](#gpt-image-2-session-mai-image-26-vs-gpt-image-2): MAI is faster than its medium and high tiers and slower than low. P50: MAI 38.03 s; GPT-Image-2 low 31.19 s (MAI 1.22x slower), medium 64.64 s (MAI 1.70x faster), high 171.26 s (MAI 4.50x faster). GPT-Image-2 was deployed in East US 2 on a separate account, so the latency gap includes a region difference and is not attributable to the models alone. Cost per 1,000 images: MAI $38.91, 26% less than GPT-Image-2 medium ($52.68) and 82% less than high ($210.72).
+4. [**Hard-set text rendering**](#chinese-and-english-text-rendering-hard-set): MAI scores 100% in both languages, including the simplified-vs-traditional trap. 6 scenes × 2 languages × 2 rounds, read back by a calibrated vision judge: GPT-Image-2.5 Flare auto missed 1 (H3 zh r2); GPT-Image-2.5 Flare max missed 1 (H4 en r2); GPT-Image-2.5 Flare xhigh missed 1 (H4 en r2). The documentation lists MAI's Languages as `en`; the Chinese result is an observation outside that declared scope.
+5. [**Image edit (Scenario 12)**](#test-12-headwear-swap-image-edit): all three models add the graduation cap, and all 14 outputs keep every preservation item (5/5). The measurable differences are resolution and title glyphs: MAI returns 1360×768 (1.04 MP, the endpoint's 1,048,576-pixel ceiling), matching the input in colour and framing and reading as a head-only repaint, but softening the Latin strokes and distorting the four Chinese characters; the GPT runs (GPT-Image-2 1672×941, GPT-Image-2.5 1674×940, about 1.57 MP) return a higher resolution and regenerate the whole frame, keeping composition and identity but re-rendering texture and colour, and 2.5 medium misspells the title ADVISORS as ASVISORS in both rounds. Per-image checklists in Scenario 12.
+6. [**Web grounding (`web_grounding=true`)**](#web-grounding-test): the model retrieves current information from Bing Search as extra context, moving the product text facts in two subjects from wrong to matching the official announcement at the cost of lower first-attempt success and higher latency. The supplement holds 12 formal samples; across the 8 displayed images, first-attempt success moved from 4/4 (off) to 1/4 (on) with 3 HTTP 408 responses. This is a MAI-only parameter with no GPT counterpart.
+7. [**Merged chapter: US-region deployments**](#merged-chapter-us-region-deployments): East US (MAI) and East US 2 (GPT), 9 configurations × 17 prompts × 2 rounds = 306 formal images ($13.82 model spend); billing tokens match Sweden Central across every configuration, with P50 latencies of MAI 30.02 s, GPT-Image-2.5 Flare low 20.55 s, 2.5 Flare high 35.26 s and GPT-Image-2 high 150.64 s, while latency ordering differs from earlier runs.
+8. [**Merged chapter: GPT-Image-2 token buckets**](#merged-chapter-gpt-image-2-token-buckets): `gpt-image-2` (`v2026-04-21`) across 3 sizes × 3 qualities (9 combinations) confirms output tokens depend strictly on `(size, quality)` and not prompt content; at 1024x1024, low / medium / high return 208 / 805 / 3,171 tokens (19.6 s / 59.7 s / 187.9 s), and 1024x1536 high returns 5,574 tokens.
+
+Where they come from: the root sessions ran between 2026-09-07 and 2026-09-21 from one Windows workstation against deployments in Sweden Central (and East US 2 for the GPT-Image-2 session). All raw images, attempt logs, judge transcriptions and Cost Management responses live under [data/](data/): [data/mai-vs-gpt25-20260920](data/mai-vs-gpt25-20260920), [data/gpt25-paired-20260917](data/gpt25-paired-20260917), [data/gpt25-tiers-20260918](data/gpt25-tiers-20260918), [data/paired-all-quality-20260907](data/paired-all-quality-20260907), [data/text-rendering-20260918](data/text-rendering-20260918), [data/text-hard-20260919](data/text-hard-20260919), [data/edit-hat-swap-20260909-auto](data/edit-hat-swap-20260909-auto), [data/edit-hat-swap-gpt25-20260921](data/edit-hat-swap-gpt25-20260921), [data/lenovo-web-grounding-20260908](data/lenovo-web-grounding-20260908), [data/billing-20260920](data/billing-20260920), [data/mai-image-2.6-20260907](data/mai-image-2.6-20260907), [data/edit-hat-swap-20260908](data/edit-hat-swap-20260908); offline checks and scoring rules are documented in [docs/TESTING.md](docs/TESTING.md). Both merged chapters keep their own original files and READMEs intact: [Image-Generation-US-Region-Benchmark/](Image-Generation-US-Region-Benchmark/) and [GPT-Image-2-Token-Bucket-Benchmark/](GPT-Image-2-Token-Bucket-Benchmark/).
+
+### Side-by-Side Image Comparison
 
 Scenarios 1-11 are text-to-image, two rounds each. In every round the first row is MAI-Image-2.6, GPT-Image-2.5 Flare medium, GPT-Image-2.5 Flare high, called alternately in one session on 2026-09-20; the second row is the remaining GPT-Image-2.5 Flare tiers, measured on 2026-09-17 and 2026-09-18 with the same client and prompt file, dated in the header. Sunburst is a second deployment of the same model; its images stay in the evidence directory and its numbers are in the tier table below; the third row is the GPT-Image-2 session of 2026-09-07, in which one client interleaved MAI with GPT-Image-2 low, medium and high, but GPT-Image-2 was deployed in East US 2 on a separate account, so its latency gap includes a region difference (each header names its region). Each row is one session, so MAI-Image-2.6 appears once in two of them: those are two independent measurements, not the same image shown twice, and latency is directly comparable only within a row. Click an image for the original 1024x1024 PNG. Scenario 12 is an image edit of one real photograph.
 
@@ -88,7 +98,7 @@ Scenarios 1-11 are text-to-image, two rounds each. In every round the first row 
 | ![GPT-Image-2.5 Flare low, prompt 1, round 1](data/gpt25-paired-20260917/gpt-image-2.5-flare-low/r1/01_test.png) | ![GPT-Image-2.5 Flare xhigh, prompt 1, round 1](data/gpt25-tiers-20260918/gpt-image-2.5-flare-xhigh/r1/01_test.png) | ![GPT-Image-2.5 Flare max, prompt 1, round 1](data/gpt25-tiers-20260918/gpt-image-2.5-flare-max/r1/01_test.png) | ![GPT-Image-2.5 Flare auto, prompt 1, round 1](data/gpt25-tiers-20260918/gpt-image-2.5-flare-auto/r1/01_test.png) |
 | 21.93 s<br>1631 KiB | 43.22 s<br>1697 KiB | 66.83 s<br>1683 KiB | 19.37 s<br>1658 KiB |
 
-*GPT-Image-2 session, 2026-09-07: this run carries its own MAI baseline, which is why MAI appears a second time here — a separate measurement. GPT-Image-2 ran in East US 2 on another account, so its latency gap includes a region difference.*
+*GPT-Image-2 session, 2026-09-07: the 2026-09-07 session carries its own MAI baseline, which is why MAI appears a second time here — a separate measurement. GPT-Image-2 ran in East US 2 on another account, so its latency gap includes a region difference.*
 
 | MAI-Image-2.6<br>(2026-09-07, Sweden Central) | GPT-Image-2 low<br>(2026-09-07, East US 2) | GPT-Image-2 medium<br>(2026-09-07, East US 2) | GPT-Image-2 high<br>(2026-09-07, East US 2) |
 | --- | --- | --- | --- |
@@ -111,7 +121,7 @@ Scenarios 1-11 are text-to-image, two rounds each. In every round the first row 
 | ![GPT-Image-2.5 Flare low, prompt 1, round 2](data/gpt25-paired-20260917/gpt-image-2.5-flare-low/r2/01_test.png) | ![GPT-Image-2.5 Flare xhigh, prompt 1, round 2](data/gpt25-tiers-20260918/gpt-image-2.5-flare-xhigh/r2/01_test.png) | ![GPT-Image-2.5 Flare max, prompt 1, round 2](data/gpt25-tiers-20260918/gpt-image-2.5-flare-max/r2/01_test.png) | ![GPT-Image-2.5 Flare auto, prompt 1, round 2](data/gpt25-tiers-20260918/gpt-image-2.5-flare-auto/r2/01_test.png) |
 | 17.66 s<br>1546 KiB | 40.05 s<br>1753 KiB | 73.42 s<br>1631 KiB | 21.75 s<br>1695 KiB |
 
-*GPT-Image-2 session, 2026-09-07: this run carries its own MAI baseline, which is why MAI appears a second time here — a separate measurement. GPT-Image-2 ran in East US 2 on another account, so its latency gap includes a region difference.*
+*GPT-Image-2 session, 2026-09-07: the 2026-09-07 session carries its own MAI baseline, which is why MAI appears a second time here — a separate measurement. GPT-Image-2 ran in East US 2 on another account, so its latency gap includes a region difference.*
 
 | MAI-Image-2.6<br>(2026-09-07, Sweden Central) | GPT-Image-2 low<br>(2026-09-07, East US 2) | GPT-Image-2 medium<br>(2026-09-07, East US 2) | GPT-Image-2 high<br>(2026-09-07, East US 2) |
 | --- | --- | --- | --- |
@@ -138,7 +148,7 @@ Scenarios 1-11 are text-to-image, two rounds each. In every round the first row 
 | ![GPT-Image-2.5 Flare low, prompt 2, round 1](data/gpt25-paired-20260917/gpt-image-2.5-flare-low/r1/02_test.png) | ![GPT-Image-2.5 Flare xhigh, prompt 2, round 1](data/gpt25-tiers-20260918/gpt-image-2.5-flare-xhigh/r1/02_test.png) | ![GPT-Image-2.5 Flare max, prompt 2, round 1](data/gpt25-tiers-20260918/gpt-image-2.5-flare-max/r1/02_test.png) | ![GPT-Image-2.5 Flare auto, prompt 2, round 1](data/gpt25-tiers-20260918/gpt-image-2.5-flare-auto/r1/02_test.png) |
 | 20.45 s<br>1429 KiB | 36.59 s<br>1542 KiB | 73.53 s<br>1509 KiB | 20.00 s<br>1424 KiB |
 
-*GPT-Image-2 session, 2026-09-07: this run carries its own MAI baseline, which is why MAI appears a second time here — a separate measurement. GPT-Image-2 ran in East US 2 on another account, so its latency gap includes a region difference.*
+*GPT-Image-2 session, 2026-09-07: the 2026-09-07 session carries its own MAI baseline, which is why MAI appears a second time here — a separate measurement. GPT-Image-2 ran in East US 2 on another account, so its latency gap includes a region difference.*
 
 | MAI-Image-2.6<br>(2026-09-07, Sweden Central) | GPT-Image-2 low<br>(2026-09-07, East US 2) | GPT-Image-2 medium<br>(2026-09-07, East US 2) | GPT-Image-2 high<br>(2026-09-07, East US 2) |
 | --- | --- | --- | --- |
@@ -161,7 +171,7 @@ Scenarios 1-11 are text-to-image, two rounds each. In every round the first row 
 | ![GPT-Image-2.5 Flare low, prompt 2, round 2](data/gpt25-paired-20260917/gpt-image-2.5-flare-low/r2/02_test.png) | ![GPT-Image-2.5 Flare xhigh, prompt 2, round 2](data/gpt25-tiers-20260918/gpt-image-2.5-flare-xhigh/r2/02_test.png) | ![GPT-Image-2.5 Flare max, prompt 2, round 2](data/gpt25-tiers-20260918/gpt-image-2.5-flare-max/r2/02_test.png) | ![GPT-Image-2.5 Flare auto, prompt 2, round 2](data/gpt25-tiers-20260918/gpt-image-2.5-flare-auto/r2/02_test.png) |
 | 22.78 s<br>1401 KiB | 46.70 s<br>1535 KiB | 73.52 s<br>1330 KiB | 21.22 s<br>1515 KiB |
 
-*GPT-Image-2 session, 2026-09-07: this run carries its own MAI baseline, which is why MAI appears a second time here — a separate measurement. GPT-Image-2 ran in East US 2 on another account, so its latency gap includes a region difference.*
+*GPT-Image-2 session, 2026-09-07: the 2026-09-07 session carries its own MAI baseline, which is why MAI appears a second time here — a separate measurement. GPT-Image-2 ran in East US 2 on another account, so its latency gap includes a region difference.*
 
 | MAI-Image-2.6<br>(2026-09-07, Sweden Central) | GPT-Image-2 low<br>(2026-09-07, East US 2) | GPT-Image-2 medium<br>(2026-09-07, East US 2) | GPT-Image-2 high<br>(2026-09-07, East US 2) |
 | --- | --- | --- | --- |
@@ -188,7 +198,7 @@ Scenarios 1-11 are text-to-image, two rounds each. In every round the first row 
 | ![GPT-Image-2.5 Flare low, prompt 3, round 1](data/gpt25-paired-20260917/gpt-image-2.5-flare-low/r1/03_test.png) | ![GPT-Image-2.5 Flare xhigh, prompt 3, round 1](data/gpt25-tiers-20260918/gpt-image-2.5-flare-xhigh/r1/03_test.png) | ![GPT-Image-2.5 Flare max, prompt 3, round 1](data/gpt25-tiers-20260918/gpt-image-2.5-flare-max/r1/03_test.png) | ![GPT-Image-2.5 Flare auto, prompt 3, round 1](data/gpt25-tiers-20260918/gpt-image-2.5-flare-auto/r1/03_test.png) |
 | 48.27 s<br>1596 KiB | 40.06 s<br>1517 KiB | 68.61 s<br>1402 KiB | 20.84 s<br>1498 KiB |
 
-*GPT-Image-2 session, 2026-09-07: this run carries its own MAI baseline, which is why MAI appears a second time here — a separate measurement. GPT-Image-2 ran in East US 2 on another account, so its latency gap includes a region difference.*
+*GPT-Image-2 session, 2026-09-07: the 2026-09-07 session carries its own MAI baseline, which is why MAI appears a second time here — a separate measurement. GPT-Image-2 ran in East US 2 on another account, so its latency gap includes a region difference.*
 
 | MAI-Image-2.6<br>(2026-09-07, Sweden Central) | GPT-Image-2 low<br>(2026-09-07, East US 2) | GPT-Image-2 medium<br>(2026-09-07, East US 2) | GPT-Image-2 high<br>(2026-09-07, East US 2) |
 | --- | --- | --- | --- |
@@ -211,7 +221,7 @@ Scenarios 1-11 are text-to-image, two rounds each. In every round the first row 
 | ![GPT-Image-2.5 Flare low, prompt 3, round 2](data/gpt25-paired-20260917/gpt-image-2.5-flare-low/r2/03_test.png) | ![GPT-Image-2.5 Flare xhigh, prompt 3, round 2](data/gpt25-tiers-20260918/gpt-image-2.5-flare-xhigh/r2/03_test.png) | ![GPT-Image-2.5 Flare max, prompt 3, round 2](data/gpt25-tiers-20260918/gpt-image-2.5-flare-max/r2/03_test.png) | ![GPT-Image-2.5 Flare auto, prompt 3, round 2](data/gpt25-tiers-20260918/gpt-image-2.5-flare-auto/r2/03_test.png) |
 | 20.04 s<br>1576 KiB | 45.34 s<br>1466 KiB | 77.89 s<br>1465 KiB | 22.10 s<br>1460 KiB |
 
-*GPT-Image-2 session, 2026-09-07: this run carries its own MAI baseline, which is why MAI appears a second time here — a separate measurement. GPT-Image-2 ran in East US 2 on another account, so its latency gap includes a region difference.*
+*GPT-Image-2 session, 2026-09-07: the 2026-09-07 session carries its own MAI baseline, which is why MAI appears a second time here — a separate measurement. GPT-Image-2 ran in East US 2 on another account, so its latency gap includes a region difference.*
 
 | MAI-Image-2.6<br>(2026-09-07, Sweden Central) | GPT-Image-2 low<br>(2026-09-07, East US 2) | GPT-Image-2 medium<br>(2026-09-07, East US 2) | GPT-Image-2 high<br>(2026-09-07, East US 2) |
 | --- | --- | --- | --- |
@@ -238,7 +248,7 @@ Scenarios 1-11 are text-to-image, two rounds each. In every round the first row 
 | ![GPT-Image-2.5 Flare low, prompt 4, round 1](data/gpt25-paired-20260917/gpt-image-2.5-flare-low/r1/04_test.png) | ![GPT-Image-2.5 Flare xhigh, prompt 4, round 1](data/gpt25-tiers-20260918/gpt-image-2.5-flare-xhigh/r1/04_test.png) | ![GPT-Image-2.5 Flare max, prompt 4, round 1](data/gpt25-tiers-20260918/gpt-image-2.5-flare-max/r1/04_test.png) | ![GPT-Image-2.5 Flare auto, prompt 4, round 1](data/gpt25-tiers-20260918/gpt-image-2.5-flare-auto/r1/04_test.png) |
 | 22.31 s<br>1536 KiB | 36.94 s<br>1379 KiB | 63.49 s<br>1308 KiB | 19.95 s<br>1524 KiB |
 
-*GPT-Image-2 session, 2026-09-07: this run carries its own MAI baseline, which is why MAI appears a second time here — a separate measurement. GPT-Image-2 ran in East US 2 on another account, so its latency gap includes a region difference.*
+*GPT-Image-2 session, 2026-09-07: the 2026-09-07 session carries its own MAI baseline, which is why MAI appears a second time here — a separate measurement. GPT-Image-2 ran in East US 2 on another account, so its latency gap includes a region difference.*
 
 | MAI-Image-2.6<br>(2026-09-07, Sweden Central) | GPT-Image-2 low<br>(2026-09-07, East US 2) | GPT-Image-2 medium<br>(2026-09-07, East US 2) | GPT-Image-2 high<br>(2026-09-07, East US 2) |
 | --- | --- | --- | --- |
@@ -261,7 +271,7 @@ Scenarios 1-11 are text-to-image, two rounds each. In every round the first row 
 | ![GPT-Image-2.5 Flare low, prompt 4, round 2](data/gpt25-paired-20260917/gpt-image-2.5-flare-low/r2/04_test.png) | ![GPT-Image-2.5 Flare xhigh, prompt 4, round 2](data/gpt25-tiers-20260918/gpt-image-2.5-flare-xhigh/r2/04_test.png) | ![GPT-Image-2.5 Flare max, prompt 4, round 2](data/gpt25-tiers-20260918/gpt-image-2.5-flare-max/r2/04_test.png) | ![GPT-Image-2.5 Flare auto, prompt 4, round 2](data/gpt25-tiers-20260918/gpt-image-2.5-flare-auto/r2/04_test.png) |
 | 18.24 s<br>1381 KiB | 44.01 s<br>1449 KiB | 65.18 s<br>1409 KiB | 26.41 s<br>1333 KiB |
 
-*GPT-Image-2 session, 2026-09-07: this run carries its own MAI baseline, which is why MAI appears a second time here — a separate measurement. GPT-Image-2 ran in East US 2 on another account, so its latency gap includes a region difference.*
+*GPT-Image-2 session, 2026-09-07: the 2026-09-07 session carries its own MAI baseline, which is why MAI appears a second time here — a separate measurement. GPT-Image-2 ran in East US 2 on another account, so its latency gap includes a region difference.*
 
 | MAI-Image-2.6<br>(2026-09-07, Sweden Central) | GPT-Image-2 low<br>(2026-09-07, East US 2) | GPT-Image-2 medium<br>(2026-09-07, East US 2) | GPT-Image-2 high<br>(2026-09-07, East US 2) |
 | --- | --- | --- | --- |
@@ -288,7 +298,7 @@ Scenarios 1-11 are text-to-image, two rounds each. In every round the first row 
 | ![GPT-Image-2.5 Flare low, prompt 5, round 1](data/gpt25-paired-20260917/gpt-image-2.5-flare-low/r1/05_test.png) | ![GPT-Image-2.5 Flare xhigh, prompt 5, round 1](data/gpt25-tiers-20260918/gpt-image-2.5-flare-xhigh/r1/05_test.png) | ![GPT-Image-2.5 Flare max, prompt 5, round 1](data/gpt25-tiers-20260918/gpt-image-2.5-flare-max/r1/05_test.png) | ![GPT-Image-2.5 Flare auto, prompt 5, round 1](data/gpt25-tiers-20260918/gpt-image-2.5-flare-auto/r1/05_test.png) |
 | 22.87 s<br>1484 KiB | 60.20 s<br>1597 KiB | 68.71 s<br>1512 KiB | 24.54 s<br>1545 KiB |
 
-*GPT-Image-2 session, 2026-09-07: this run carries its own MAI baseline, which is why MAI appears a second time here — a separate measurement. GPT-Image-2 ran in East US 2 on another account, so its latency gap includes a region difference.*
+*GPT-Image-2 session, 2026-09-07: the 2026-09-07 session carries its own MAI baseline, which is why MAI appears a second time here — a separate measurement. GPT-Image-2 ran in East US 2 on another account, so its latency gap includes a region difference.*
 
 | MAI-Image-2.6<br>(2026-09-07, Sweden Central) | GPT-Image-2 low<br>(2026-09-07, East US 2) | GPT-Image-2 medium<br>(2026-09-07, East US 2) | GPT-Image-2 high<br>(2026-09-07, East US 2) |
 | --- | --- | --- | --- |
@@ -311,7 +321,7 @@ Scenarios 1-11 are text-to-image, two rounds each. In every round the first row 
 | ![GPT-Image-2.5 Flare low, prompt 5, round 2](data/gpt25-paired-20260917/gpt-image-2.5-flare-low/r2/05_test.png) | ![GPT-Image-2.5 Flare xhigh, prompt 5, round 2](data/gpt25-tiers-20260918/gpt-image-2.5-flare-xhigh/r2/05_test.png) | ![GPT-Image-2.5 Flare max, prompt 5, round 2](data/gpt25-tiers-20260918/gpt-image-2.5-flare-max/r2/05_test.png) | ![GPT-Image-2.5 Flare auto, prompt 5, round 2](data/gpt25-tiers-20260918/gpt-image-2.5-flare-auto/r2/05_test.png) |
 | 26.37 s<br>1693 KiB | 43.51 s<br>1622 KiB | 70.75 s<br>1544 KiB | 23.13 s<br>1656 KiB |
 
-*GPT-Image-2 session, 2026-09-07: this run carries its own MAI baseline, which is why MAI appears a second time here — a separate measurement. GPT-Image-2 ran in East US 2 on another account, so its latency gap includes a region difference.*
+*GPT-Image-2 session, 2026-09-07: the 2026-09-07 session carries its own MAI baseline, which is why MAI appears a second time here — a separate measurement. GPT-Image-2 ran in East US 2 on another account, so its latency gap includes a region difference.*
 
 | MAI-Image-2.6<br>(2026-09-07, Sweden Central) | GPT-Image-2 low<br>(2026-09-07, East US 2) | GPT-Image-2 medium<br>(2026-09-07, East US 2) | GPT-Image-2 high<br>(2026-09-07, East US 2) |
 | --- | --- | --- | --- |
@@ -338,7 +348,7 @@ Scenarios 1-11 are text-to-image, two rounds each. In every round the first row 
 | ![GPT-Image-2.5 Flare low, prompt 6, round 1](data/gpt25-paired-20260917/gpt-image-2.5-flare-low/r1/06_test.png) | ![GPT-Image-2.5 Flare xhigh, prompt 6, round 1](data/gpt25-tiers-20260918/gpt-image-2.5-flare-xhigh/r1/06_test.png) | ![GPT-Image-2.5 Flare max, prompt 6, round 1](data/gpt25-tiers-20260918/gpt-image-2.5-flare-max/r1/06_test.png) | ![GPT-Image-2.5 Flare auto, prompt 6, round 1](data/gpt25-tiers-20260918/gpt-image-2.5-flare-auto/r1/06_test.png) |
 | 20.62 s<br>2095 KiB | 42.70 s<br>2127 KiB | 71.24 s<br>2091 KiB | 22.84 s<br>2127 KiB |
 
-*GPT-Image-2 session, 2026-09-07: this run carries its own MAI baseline, which is why MAI appears a second time here — a separate measurement. GPT-Image-2 ran in East US 2 on another account, so its latency gap includes a region difference.*
+*GPT-Image-2 session, 2026-09-07: the 2026-09-07 session carries its own MAI baseline, which is why MAI appears a second time here — a separate measurement. GPT-Image-2 ran in East US 2 on another account, so its latency gap includes a region difference.*
 
 | MAI-Image-2.6<br>(2026-09-07, Sweden Central) | GPT-Image-2 low<br>(2026-09-07, East US 2) | GPT-Image-2 medium<br>(2026-09-07, East US 2) | GPT-Image-2 high<br>(2026-09-07, East US 2) |
 | --- | --- | --- | --- |
@@ -361,7 +371,7 @@ Scenarios 1-11 are text-to-image, two rounds each. In every round the first row 
 | ![GPT-Image-2.5 Flare low, prompt 6, round 2](data/gpt25-paired-20260917/gpt-image-2.5-flare-low/r2/06_test.png) | ![GPT-Image-2.5 Flare xhigh, prompt 6, round 2](data/gpt25-tiers-20260918/gpt-image-2.5-flare-xhigh/r2/06_test.png) | ![GPT-Image-2.5 Flare max, prompt 6, round 2](data/gpt25-tiers-20260918/gpt-image-2.5-flare-max/r2/06_test.png) | ![GPT-Image-2.5 Flare auto, prompt 6, round 2](data/gpt25-tiers-20260918/gpt-image-2.5-flare-auto/r2/06_test.png) |
 | 24.02 s<br>2151 KiB | 43.28 s<br>2147 KiB | 74.58 s<br>2131 KiB | 25.91 s<br>2156 KiB |
 
-*GPT-Image-2 session, 2026-09-07: this run carries its own MAI baseline, which is why MAI appears a second time here — a separate measurement. GPT-Image-2 ran in East US 2 on another account, so its latency gap includes a region difference.*
+*GPT-Image-2 session, 2026-09-07: the 2026-09-07 session carries its own MAI baseline, which is why MAI appears a second time here — a separate measurement. GPT-Image-2 ran in East US 2 on another account, so its latency gap includes a region difference.*
 
 | MAI-Image-2.6<br>(2026-09-07, Sweden Central) | GPT-Image-2 low<br>(2026-09-07, East US 2) | GPT-Image-2 medium<br>(2026-09-07, East US 2) | GPT-Image-2 high<br>(2026-09-07, East US 2) |
 | --- | --- | --- | --- |
@@ -388,7 +398,7 @@ Scenarios 1-11 are text-to-image, two rounds each. In every round the first row 
 | ![GPT-Image-2.5 Flare low, prompt 7, round 1](data/gpt25-paired-20260917/gpt-image-2.5-flare-low/r1/07_test.png) | ![GPT-Image-2.5 Flare xhigh, prompt 7, round 1](data/gpt25-tiers-20260918/gpt-image-2.5-flare-xhigh/r1/07_test.png) | ![GPT-Image-2.5 Flare max, prompt 7, round 1](data/gpt25-tiers-20260918/gpt-image-2.5-flare-max/r1/07_test.png) | ![GPT-Image-2.5 Flare auto, prompt 7, round 1](data/gpt25-tiers-20260918/gpt-image-2.5-flare-auto/r1/07_test.png) |
 | 24.69 s<br>1587 KiB | 47.53 s<br>1555 KiB | 76.86 s<br>1472 KiB | 29.02 s<br>1534 KiB |
 
-*GPT-Image-2 session, 2026-09-07: this run carries its own MAI baseline, which is why MAI appears a second time here — a separate measurement. GPT-Image-2 ran in East US 2 on another account, so its latency gap includes a region difference.*
+*GPT-Image-2 session, 2026-09-07: the 2026-09-07 session carries its own MAI baseline, which is why MAI appears a second time here — a separate measurement. GPT-Image-2 ran in East US 2 on another account, so its latency gap includes a region difference.*
 
 | MAI-Image-2.6<br>(2026-09-07, Sweden Central) | GPT-Image-2 low<br>(2026-09-07, East US 2) | GPT-Image-2 medium<br>(2026-09-07, East US 2) | GPT-Image-2 high<br>(2026-09-07, East US 2) |
 | --- | --- | --- | --- |
@@ -411,7 +421,7 @@ Scenarios 1-11 are text-to-image, two rounds each. In every round the first row 
 | ![GPT-Image-2.5 Flare low, prompt 7, round 2](data/gpt25-paired-20260917/gpt-image-2.5-flare-low/r2/07_test.png) | ![GPT-Image-2.5 Flare xhigh, prompt 7, round 2](data/gpt25-tiers-20260918/gpt-image-2.5-flare-xhigh/r2/07_test.png) | ![GPT-Image-2.5 Flare max, prompt 7, round 2](data/gpt25-tiers-20260918/gpt-image-2.5-flare-max/r2/07_test.png) | ![GPT-Image-2.5 Flare auto, prompt 7, round 2](data/gpt25-tiers-20260918/gpt-image-2.5-flare-auto/r2/07_test.png) |
 | 23.76 s<br>1542 KiB | 57.35 s<br>1521 KiB | 79.60 s<br>1472 KiB | 30.29 s<br>1533 KiB |
 
-*GPT-Image-2 session, 2026-09-07: this run carries its own MAI baseline, which is why MAI appears a second time here — a separate measurement. GPT-Image-2 ran in East US 2 on another account, so its latency gap includes a region difference.*
+*GPT-Image-2 session, 2026-09-07: the 2026-09-07 session carries its own MAI baseline, which is why MAI appears a second time here — a separate measurement. GPT-Image-2 ran in East US 2 on another account, so its latency gap includes a region difference.*
 
 | MAI-Image-2.6<br>(2026-09-07, Sweden Central) | GPT-Image-2 low<br>(2026-09-07, East US 2) | GPT-Image-2 medium<br>(2026-09-07, East US 2) | GPT-Image-2 high<br>(2026-09-07, East US 2) |
 | --- | --- | --- | --- |
@@ -438,7 +448,7 @@ Scenarios 1-11 are text-to-image, two rounds each. In every round the first row 
 | ![GPT-Image-2.5 Flare low, prompt 8, round 1](data/gpt25-paired-20260917/gpt-image-2.5-flare-low/r1/08_test.png) | ![GPT-Image-2.5 Flare xhigh, prompt 8, round 1](data/gpt25-tiers-20260918/gpt-image-2.5-flare-xhigh/r1/08_test.png) | ![GPT-Image-2.5 Flare max, prompt 8, round 1](data/gpt25-tiers-20260918/gpt-image-2.5-flare-max/r1/08_test.png) | ![GPT-Image-2.5 Flare auto, prompt 8, round 1](data/gpt25-tiers-20260918/gpt-image-2.5-flare-auto/r1/08_test.png) |
 | 21.65 s<br>2262 KiB | 41.24 s<br>2254 KiB | 79.96 s<br>2206 KiB | 24.28 s<br>2230 KiB |
 
-*GPT-Image-2 session, 2026-09-07: this run carries its own MAI baseline, which is why MAI appears a second time here — a separate measurement. GPT-Image-2 ran in East US 2 on another account, so its latency gap includes a region difference.*
+*GPT-Image-2 session, 2026-09-07: the 2026-09-07 session carries its own MAI baseline, which is why MAI appears a second time here — a separate measurement. GPT-Image-2 ran in East US 2 on another account, so its latency gap includes a region difference.*
 
 | MAI-Image-2.6<br>(2026-09-07, Sweden Central) | GPT-Image-2 low<br>(2026-09-07, East US 2) | GPT-Image-2 medium<br>(2026-09-07, East US 2) | GPT-Image-2 high<br>(2026-09-07, East US 2) |
 | --- | --- | --- | --- |
@@ -461,7 +471,7 @@ Scenarios 1-11 are text-to-image, two rounds each. In every round the first row 
 | ![GPT-Image-2.5 Flare low, prompt 8, round 2](data/gpt25-paired-20260917/gpt-image-2.5-flare-low/r2/08_test.png) | ![GPT-Image-2.5 Flare xhigh, prompt 8, round 2](data/gpt25-tiers-20260918/gpt-image-2.5-flare-xhigh/r2/08_test.png) | ![GPT-Image-2.5 Flare max, prompt 8, round 2](data/gpt25-tiers-20260918/gpt-image-2.5-flare-max/r2/08_test.png) | ![GPT-Image-2.5 Flare auto, prompt 8, round 2](data/gpt25-tiers-20260918/gpt-image-2.5-flare-auto/r2/08_test.png) |
 | 25.37 s<br>2217 KiB | 44.08 s<br>2187 KiB | 75.92 s<br>2162 KiB | 40.38 s<br>2322 KiB |
 
-*GPT-Image-2 session, 2026-09-07: this run carries its own MAI baseline, which is why MAI appears a second time here — a separate measurement. GPT-Image-2 ran in East US 2 on another account, so its latency gap includes a region difference.*
+*GPT-Image-2 session, 2026-09-07: the 2026-09-07 session carries its own MAI baseline, which is why MAI appears a second time here — a separate measurement. GPT-Image-2 ran in East US 2 on another account, so its latency gap includes a region difference.*
 
 | MAI-Image-2.6<br>(2026-09-07, Sweden Central) | GPT-Image-2 low<br>(2026-09-07, East US 2) | GPT-Image-2 medium<br>(2026-09-07, East US 2) | GPT-Image-2 high<br>(2026-09-07, East US 2) |
 | --- | --- | --- | --- |
@@ -488,7 +498,7 @@ Scenarios 1-11 are text-to-image, two rounds each. In every round the first row 
 | ![GPT-Image-2.5 Flare low, prompt 9, round 1](data/gpt25-paired-20260917/gpt-image-2.5-flare-low/r1/09_test.png) | ![GPT-Image-2.5 Flare xhigh, prompt 9, round 1](data/gpt25-tiers-20260918/gpt-image-2.5-flare-xhigh/r1/09_test.png) | ![GPT-Image-2.5 Flare max, prompt 9, round 1](data/gpt25-tiers-20260918/gpt-image-2.5-flare-max/r1/09_test.png) | ![GPT-Image-2.5 Flare auto, prompt 9, round 1](data/gpt25-tiers-20260918/gpt-image-2.5-flare-auto/r1/09_test.png) |
 | 21.77 s<br>1581 KiB | 47.98 s<br>1734 KiB | 72.54 s<br>1575 KiB | 22.40 s<br>1769 KiB |
 
-*GPT-Image-2 session, 2026-09-07: this run carries its own MAI baseline, which is why MAI appears a second time here — a separate measurement. GPT-Image-2 ran in East US 2 on another account, so its latency gap includes a region difference.*
+*GPT-Image-2 session, 2026-09-07: the 2026-09-07 session carries its own MAI baseline, which is why MAI appears a second time here — a separate measurement. GPT-Image-2 ran in East US 2 on another account, so its latency gap includes a region difference.*
 
 | MAI-Image-2.6<br>(2026-09-07, Sweden Central) | GPT-Image-2 low<br>(2026-09-07, East US 2) | GPT-Image-2 medium<br>(2026-09-07, East US 2) | GPT-Image-2 high<br>(2026-09-07, East US 2) |
 | --- | --- | --- | --- |
@@ -511,7 +521,7 @@ Scenarios 1-11 are text-to-image, two rounds each. In every round the first row 
 | ![GPT-Image-2.5 Flare low, prompt 9, round 2](data/gpt25-paired-20260917/gpt-image-2.5-flare-low/r2/09_test.png) | ![GPT-Image-2.5 Flare xhigh, prompt 9, round 2](data/gpt25-tiers-20260918/gpt-image-2.5-flare-xhigh/r2/09_test.png) | ![GPT-Image-2.5 Flare max, prompt 9, round 2](data/gpt25-tiers-20260918/gpt-image-2.5-flare-max/r2/09_test.png) | ![GPT-Image-2.5 Flare auto, prompt 9, round 2](data/gpt25-tiers-20260918/gpt-image-2.5-flare-auto/r2/09_test.png) |
 | 16.93 s<br>1761 KiB | 41.72 s<br>1502 KiB | 77.44 s<br>1597 KiB | 27.98 s<br>1696 KiB |
 
-*GPT-Image-2 session, 2026-09-07: this run carries its own MAI baseline, which is why MAI appears a second time here — a separate measurement. GPT-Image-2 ran in East US 2 on another account, so its latency gap includes a region difference.*
+*GPT-Image-2 session, 2026-09-07: the 2026-09-07 session carries its own MAI baseline, which is why MAI appears a second time here — a separate measurement. GPT-Image-2 ran in East US 2 on another account, so its latency gap includes a region difference.*
 
 | MAI-Image-2.6<br>(2026-09-07, Sweden Central) | GPT-Image-2 low<br>(2026-09-07, East US 2) | GPT-Image-2 medium<br>(2026-09-07, East US 2) | GPT-Image-2 high<br>(2026-09-07, East US 2) |
 | --- | --- | --- | --- |
@@ -538,7 +548,7 @@ Scenarios 1-11 are text-to-image, two rounds each. In every round the first row 
 | ![GPT-Image-2.5 Flare low, prompt 10, round 1](data/gpt25-paired-20260917/gpt-image-2.5-flare-low/r1/10_test.png) | ![GPT-Image-2.5 Flare xhigh, prompt 10, round 1](data/gpt25-tiers-20260918/gpt-image-2.5-flare-xhigh/r1/10_test.png) | ![GPT-Image-2.5 Flare max, prompt 10, round 1](data/gpt25-tiers-20260918/gpt-image-2.5-flare-max/r1/10_test.png) | ![GPT-Image-2.5 Flare auto, prompt 10, round 1](data/gpt25-tiers-20260918/gpt-image-2.5-flare-auto/r1/10_test.png) |
 | 19.46 s<br>1587 KiB | 43.69 s<br>1392 KiB | 62.97 s<br>1371 KiB | 19.49 s<br>1563 KiB |
 
-*GPT-Image-2 session, 2026-09-07: this run carries its own MAI baseline, which is why MAI appears a second time here — a separate measurement. GPT-Image-2 ran in East US 2 on another account, so its latency gap includes a region difference.*
+*GPT-Image-2 session, 2026-09-07: the 2026-09-07 session carries its own MAI baseline, which is why MAI appears a second time here — a separate measurement. GPT-Image-2 ran in East US 2 on another account, so its latency gap includes a region difference.*
 
 | MAI-Image-2.6<br>(2026-09-07, Sweden Central) | GPT-Image-2 low<br>(2026-09-07, East US 2) | GPT-Image-2 medium<br>(2026-09-07, East US 2) | GPT-Image-2 high<br>(2026-09-07, East US 2) |
 | --- | --- | --- | --- |
@@ -561,7 +571,7 @@ Scenarios 1-11 are text-to-image, two rounds each. In every round the first row 
 | ![GPT-Image-2.5 Flare low, prompt 10, round 2](data/gpt25-paired-20260917/gpt-image-2.5-flare-low/r2/10_test.png) | ![GPT-Image-2.5 Flare xhigh, prompt 10, round 2](data/gpt25-tiers-20260918/gpt-image-2.5-flare-xhigh/r2/10_test.png) | ![GPT-Image-2.5 Flare max, prompt 10, round 2](data/gpt25-tiers-20260918/gpt-image-2.5-flare-max/r2/10_test.png) | ![GPT-Image-2.5 Flare auto, prompt 10, round 2](data/gpt25-tiers-20260918/gpt-image-2.5-flare-auto/r2/10_test.png) |
 | 24.01 s<br>1482 KiB | 46.16 s<br>1388 KiB | 74.30 s<br>1403 KiB | 21.49 s<br>1496 KiB |
 
-*GPT-Image-2 session, 2026-09-07: this run carries its own MAI baseline, which is why MAI appears a second time here — a separate measurement. GPT-Image-2 ran in East US 2 on another account, so its latency gap includes a region difference.*
+*GPT-Image-2 session, 2026-09-07: the 2026-09-07 session carries its own MAI baseline, which is why MAI appears a second time here — a separate measurement. GPT-Image-2 ran in East US 2 on another account, so its latency gap includes a region difference.*
 
 | MAI-Image-2.6<br>(2026-09-07, Sweden Central) | GPT-Image-2 low<br>(2026-09-07, East US 2) | GPT-Image-2 medium<br>(2026-09-07, East US 2) | GPT-Image-2 high<br>(2026-09-07, East US 2) |
 | --- | --- | --- | --- |
@@ -588,7 +598,7 @@ Scenarios 1-11 are text-to-image, two rounds each. In every round the first row 
 | ![GPT-Image-2.5 Flare low, prompt 11, round 1](data/gpt25-paired-20260917/gpt-image-2.5-flare-low/r1/11_test.png) | ![GPT-Image-2.5 Flare xhigh, prompt 11, round 1](data/gpt25-tiers-20260918/gpt-image-2.5-flare-xhigh/r1/11_test.png) | ![GPT-Image-2.5 Flare max, prompt 11, round 1](data/gpt25-tiers-20260918/gpt-image-2.5-flare-max/r1/11_test.png) | ![GPT-Image-2.5 Flare auto, prompt 11, round 1](data/gpt25-tiers-20260918/gpt-image-2.5-flare-auto/r1/11_test.png) |
 | 20.30 s<br>1682 KiB | 43.26 s<br>1467 KiB | 76.03 s<br>1433 KiB | 20.47 s<br>1629 KiB |
 
-*GPT-Image-2 session, 2026-09-07: this run carries its own MAI baseline, which is why MAI appears a second time here — a separate measurement. GPT-Image-2 ran in East US 2 on another account, so its latency gap includes a region difference.*
+*GPT-Image-2 session, 2026-09-07: the 2026-09-07 session carries its own MAI baseline, which is why MAI appears a second time here — a separate measurement. GPT-Image-2 ran in East US 2 on another account, so its latency gap includes a region difference.*
 
 | MAI-Image-2.6<br>(2026-09-07, Sweden Central) | GPT-Image-2 low<br>(2026-09-07, East US 2) | GPT-Image-2 medium<br>(2026-09-07, East US 2) | GPT-Image-2 high<br>(2026-09-07, East US 2) |
 | --- | --- | --- | --- |
@@ -611,7 +621,7 @@ Scenarios 1-11 are text-to-image, two rounds each. In every round the first row 
 | ![GPT-Image-2.5 Flare low, prompt 11, round 2](data/gpt25-paired-20260917/gpt-image-2.5-flare-low/r2/11_test.png) | ![GPT-Image-2.5 Flare xhigh, prompt 11, round 2](data/gpt25-tiers-20260918/gpt-image-2.5-flare-xhigh/r2/11_test.png) | ![GPT-Image-2.5 Flare max, prompt 11, round 2](data/gpt25-tiers-20260918/gpt-image-2.5-flare-max/r2/11_test.png) | ![GPT-Image-2.5 Flare auto, prompt 11, round 2](data/gpt25-tiers-20260918/gpt-image-2.5-flare-auto/r2/11_test.png) |
 | 17.81 s<br>1624 KiB | 39.73 s<br>1556 KiB | 65.76 s<br>1538 KiB | 20.74 s<br>1601 KiB |
 
-*GPT-Image-2 session, 2026-09-07: this run carries its own MAI baseline, which is why MAI appears a second time here — a separate measurement. GPT-Image-2 ran in East US 2 on another account, so its latency gap includes a region difference.*
+*GPT-Image-2 session, 2026-09-07: the 2026-09-07 session carries its own MAI baseline, which is why MAI appears a second time here — a separate measurement. GPT-Image-2 ran in East US 2 on another account, so its latency gap includes a region difference.*
 
 | MAI-Image-2.6<br>(2026-09-07, Sweden Central) | GPT-Image-2 low<br>(2026-09-07, East US 2) | GPT-Image-2 medium<br>(2026-09-07, East US 2) | GPT-Image-2 high<br>(2026-09-07, East US 2) |
 | --- | --- | --- | --- |
@@ -640,7 +650,7 @@ MAI uses `/mai/v1/images/edits` and GPT uses `/openai/deployments/gpt-image-2/im
 
 **Protocol correction**
 
-The first run passed `size=1024x1024` to the three GPT tiers, forcing the 16:9 input into a square. MAI's edit endpoint has no size parameter and was never under that constraint, so this was a one-sided constraint and the two baselines were not comparable. Those outputs reflect a parameter this test filled in wrongly rather than model behaviour; their 0/5, 1/5, 0/5, 0/5, 0/5, 0/5 preservation counts across six calls are superseded in full and are kept out of the model comparison. This run sets GPT to `size=auto`, matching MAI's service-chosen sizing, which is the only symmetric contract. The original run remains archived as the record of that parameter mistake. Superseded run: [data/edit-hat-swap-20260908](data/edit-hat-swap-20260908). The MAI images in this run were not new calls: they are that run's `edit-hat-swap-20260908/01_mai-image-2.6.png`, `edit-hat-swap-20260908/r2/04_mai-image-2.6.png` (requested 2026-09-08). MAI's edit endpoint has no size parameter, so its calls were unaffected by the mistake and were not repeated; their latency is not the same session as the GPT tiers in the same round.
+The first run passed `size=1024x1024` to the three GPT tiers, forcing the 16:9 input into a square. MAI's edit endpoint has no size parameter and was never under that constraint, so this was a one-sided constraint and the two baselines were not comparable. Those outputs reflect a parameter this test filled in wrongly rather than model behaviour; their 0/5, 1/5, 0/5, 0/5, 0/5, 0/5 preservation counts across six calls are superseded in full and are kept out of the model comparison. The 2026-09-09 session sets GPT to `size=auto`, matching MAI's service-chosen sizing, which is the only symmetric contract. The original run remains archived as the record of that parameter mistake. Superseded run: [data/edit-hat-swap-20260908](data/edit-hat-swap-20260908). The MAI images in the 2026-09-09 edit session were not new calls: they are that run's `edit-hat-swap-20260908/01_mai-image-2.6.png`, `edit-hat-swap-20260908/r2/04_mai-image-2.6.png` (requested 2026-09-08). MAI's edit endpoint has no size parameter, so its calls were unaffected by the mistake and were not repeated; their latency is not the same session as the GPT tiers in the same round.
 
 **Round 1:**
 
@@ -760,13 +770,13 @@ Each run has 2 rounds with one call per configuration per round; two rounds show
 
 [Request records GPT-Image-2 round 1](data/edit-hat-swap-20260909-auto/edit-results.json) | [Per-image checklist GPT-Image-2 round 1](data/edit-hat-swap-20260909-auto/edit-review.json) | [Request records GPT-Image-2 round 2](data/edit-hat-swap-20260909-auto/r2/edit-results.json) | [Per-image checklist GPT-Image-2 round 2](data/edit-hat-swap-20260909-auto/r2/edit-review.json) | [Request records GPT-Image-2.5 round 1](data/edit-hat-swap-gpt25-20260921/edit-results.json) | [Per-image checklist GPT-Image-2.5 round 1](data/edit-hat-swap-gpt25-20260921/edit-review.json) | [Request records GPT-Image-2.5 round 2](data/edit-hat-swap-gpt25-20260921/r2/edit-results.json) | [Per-image checklist GPT-Image-2.5 round 2](data/edit-hat-swap-gpt25-20260921/r2/edit-review.json) | [Title-corner contact sheet GPT-Image-2.5](data/edit-hat-swap-gpt25-20260921/review-compact.png) | [Public reproduction runner](scripts/run_edit_hat_swap.py)
 
-## Same-Session Run: MAI-Image-2.6 vs GPT-Image-2.5
+### Same-Session Run: MAI-Image-2.6 vs GPT-Image-2.5
 
 [Side-by-side images](#side-by-side-image-comparison) | [Measurements](data/mai-vs-gpt25-20260920/5way_v2_results.json) | [Metrics](data/mai-vs-gpt25-20260920/summary.json) | [Attempts](data/mai-vs-gpt25-20260920/attempts.jsonl)
 
-**This run returned images for 66/66 formal samples; 0 returned no image; the 3 warmups are excluded from the denominator.** The three configurations were called alternately by one client in one region, so latency differences are directly comparable; image quality has no numeric score, see the side-by-side images.
+**The 2026-09-20 session returned images for 66/66 formal samples; 0 returned no image; the 3 warmups are excluded from the denominator.** The three configurations were called alternately by one client in one region, so latency differences are directly comparable; image quality has no numeric score, see the side-by-side images.
 
-### Test Contract
+#### Test Contract
 
 | Configuration | Model version | Quality field | Dimensions | Resource region | Formal samples | Measured on |
 | --- | --- | --- | --- | --- | --- | --- |
@@ -788,7 +798,7 @@ flowchart LR
     evidence --> summary["Offline validation and report"]
 ```
 
-### Performance and Reliability
+#### Performance and Reliability
 
 | Metric | MAI-Image-2.6 | GPT-Image-2.5 Flare medium | GPT-Image-2.5 Flare high |
 | --- | --- | --- | --- |
@@ -806,11 +816,11 @@ flowchart LR
 
 Request latency measures `requests.post` through receipt of the complete HTTP response, for successful image-producing attempts only, before JSON/base64 processing and file writes. Logical duration includes failed attempts, retry waits and response processing across all planned samples. Failures are not averaged as zero-second responses or removed from the success-rate denominator. P95 is descriptive linear interpolation over at most 22 observations per group, not a production tail guarantee. Token counts come from returned usage; neither output tokens nor PNG size establishes image quality on its own.
 
-### Exceptions and Waiting
+#### Exceptions and Waiting
 
 No unsuccessful attempts were recorded.
 
-### Every Scenario, Both Rounds
+#### Every Scenario, Both Rounds
 
 Seconds; failed cells remain tied to their original requests and are not replaced by another round.
 
@@ -839,7 +849,7 @@ Seconds; failed cells remain tied to their original requests and are not replace
 | 11 / R1 | 28.70 | 44.42 | 29.81 |
 | 11 / R2 | 30.08 | 21.21 | 33.07 |
 
-### Measured API Settings
+#### Measured API Settings
 
 | API item | MAI-Image-2.6 | GPT-Image-2.5 |
 | --- | --- | --- |
@@ -849,182 +859,13 @@ Seconds; failed cells remain tied to their original requests and are not replace
 | Output | `data[0].b64_json`, PNG | `data[0].b64_json`, PNG |
 | Usage | `usage.num_input_text_tokens`, `usage.num_output_tokens` | `usage.input_tokens_details`, `usage.output_tokens_details` |
 
-## Reproduction
-
-Every data directory maps to one step below: step 4 makes no model calls, the rest consume Azure usage. All runners, summarizers and the judge live in `scripts/`; reproduction uses the same code that produced this report.
-
-### 1. Clone and install dependencies
-
-JSON and CSV in this repository are stored with Git LFS; fetch them before validating anything. The tree carries about 1.8 GB of evidence images, so a blobless clone is faster if you only need this project. `requirements.txt` pins the two packages the runners import.
-
-```powershell
-git clone --filter=blob:none https://github.com/david-xinyuwei/david-share.git
-cd david-share/Multimodal-Models/MAI-Image-2-vs-GPT-Image-Benchmark
-git lfs pull --include "Multimodal-Models/MAI-Image-2-vs-GPT-Image-Benchmark/**"
-python -m pip install -r requirements.txt
-```
-
-### 2. Configure your deployments
-
-One MAI-Image-2.6 deployment and the GPT-Image-2.5 deployments you want to measure, on accounts you control. Verify the underlying model versions; deployment names alone are not model identity. Supply `AZURE_API_KEY` (MAI) and `AZURE_OPENAI_API_KEY` (GPT) through your own secret management, never source control. The metadata variables must state your verified deployments; the values below describe ours.
-
-```powershell
-$env:MAI_ENDPOINT = 'https://<your-mai-resource>.services.ai.azure.com'
-$env:GPT_ENDPOINT = 'https://<your-openai-resource>.openai.azure.com'
-$env:MAI_MODEL_VERSION = '2026-07-31'
-$env:GPT_MODEL_VERSIONS = '{"gpt-image-2": "2026-04-21", "gpt-image-2.5-flare": "2026-09-08", "gpt-image-2.5-sunburst": "2026-09-08"}'
-$env:MAI_DEPLOYMENT_REGION = 'swedencentral'
-$env:GPT_DEPLOYMENT_REGION = 'swedencentral'
-$env:MAI_DEPLOYMENT_SKU = 'GlobalStandard'
-$env:GPT_DEPLOYMENT_SKU = 'GlobalStandard'
-$env:MAI_RATE_LIMIT_RPM = '2.0'
-$env:GPT_RATE_LIMIT_RPM = '2.0'
-$env:BENCHMARK_CLIENT_LOCATION = 'Describe your actual client location'
-python scripts/benchmark_5way_v2.py --mai-model MAI-Image-2.6 --gpt-model gpt-image-2.5-flare:medium,high --dry-run
-```
-
-### 3. Rerun the same-session comparison
-
-The primary run: MAI and 2.5 flare medium and high interleaved on the eleven prompts. `--gpt-model` accepts `deployment:tier,tier`. The first command runs one warmup per configuration; the second continues the same output directory through the formal matrix. Existing results are never overwritten and recorded samples are not rerun. Save the script and CSV into the run before starting and keep them unchanged during execution.
-
-```powershell
-python scripts/summarize_paired_run.py data/mai-vs-gpt25-20260920
-$run = 'runs/mai-vs-gpt25-new-run'
-New-Item -ItemType Directory -Path "$run/source" -ErrorAction Stop
-Copy-Item -LiteralPath scripts/benchmark_5way_v2.py -Destination "$run/source/benchmark_5way_v2.py"
-Copy-Item -LiteralPath prompts.csv -Destination "$run/source/prompts.csv"
-python -u scripts/benchmark_5way_v2.py --mai-model MAI-Image-2.6 --gpt-model gpt-image-2.5-flare:medium,high --output $run --warmup-only
-python -u scripts/benchmark_5way_v2.py --mai-model MAI-Image-2.6 --gpt-model gpt-image-2.5-flare:medium,high --output $run --resume
-python scripts/summarize_paired_run.py $run
-```
-
-### 4. Verify published evidence without model calls
-
-Recomputes every archive from its raw records and confirms both READMEs match; regressions cover request contracts, failure denominators, image ownership, the scoring rule, the invoice derivation and report coverage. HTTP mocks exist only in offline tests.
-
-```powershell
-python scripts/render_paired_report.py data/mai-vs-gpt25-20260920 --check
-python -m unittest discover -s tests -v
-```
-
-### 5. Rerun the web-grounding comparison
-
-Needs only the MAI deployment. The first command verifies the archive; the second checks parameters offline; the third reruns all three subjects into a new directory.
-
-```powershell
-python scripts/summarize_web_grounding.py data/lenovo-web-grounding-20260908 --require-complete --check
-python data/lenovo-web-grounding-20260908/source/benchmark_5way_v2.py --mai-model MAI-Image-2.6 --mai-web-grounding both --prompts-csv data/lenovo-web-grounding-20260908/source/prompts.csv --output runs/web-grounding-reproduction --dry-run
-python data/lenovo-web-grounding-20260908/source/benchmark_5way_v2.py --mai-model MAI-Image-2.6 --mai-web-grounding both --prompts-csv data/lenovo-web-grounding-20260908/source/prompts.csv --output runs/web-grounding-reproduction
-```
-
-### 6. Rerun the headwear-swap edit against GPT-Image-2
-
-Set `GPT_DEPLOYMENT` to the deployment under test (`gpt-image-2` here) and name its tiers with `--gpt-quality`. The first command verifies the published outputs; the second is a credential-free dry run; the next two perform the live rounds; the last checks order, `size=auto` and hashes. The per-image checklist is a manual review under the published method, not generated automatically.
-
-```powershell
-python scripts/summarize_edit_hat_swap.py data/edit-hat-swap-20260909-auto --check
-$env:GPT_DEPLOYMENT = 'gpt-image-2'
-$out = 'runs/edit-hat-swap-gpt-image-2-reproduction'
-python scripts/run_edit_hat_swap.py --input data/edit-hat-swap-20260909-auto/input.jpg --output $out --round 1 --gpt-size auto --gpt-quality low --gpt-quality medium --gpt-quality high --dry-run
-python scripts/run_edit_hat_swap.py --input data/edit-hat-swap-20260909-auto/input.jpg --output $out --round 1 --gpt-size auto --gpt-quality low --gpt-quality medium --gpt-quality high
-python scripts/run_edit_hat_swap.py --input data/edit-hat-swap-20260909-auto/input.jpg --output $out --round 2 --gpt-size auto --gpt-quality low --gpt-quality medium --gpt-quality high
-python scripts/run_edit_hat_swap.py --output $out --check
-```
-
-### 7. Rerun the headwear-swap edit against GPT-Image-2.5
-
-Set `GPT_DEPLOYMENT` to the deployment under test (`gpt-image-2.5-flare` here) and name its tiers with `--gpt-quality`. The first command verifies the published outputs; the second is a credential-free dry run; the next two perform the live rounds; the last checks order, `size=auto` and hashes. The per-image checklist is a manual review under the published method, not generated automatically.
-
-```powershell
-python scripts/summarize_edit_hat_swap.py data/edit-hat-swap-gpt25-20260921 --check
-$env:GPT_DEPLOYMENT = 'gpt-image-2.5-flare'
-$out = 'runs/edit-hat-swap-gpt-image-2.5-flare-reproduction'
-python scripts/run_edit_hat_swap.py --input data/edit-hat-swap-gpt25-20260921/input.jpg --output $out --round 1 --gpt-size auto --gpt-quality medium --gpt-quality high --dry-run
-python scripts/run_edit_hat_swap.py --input data/edit-hat-swap-gpt25-20260921/input.jpg --output $out --round 1 --gpt-size auto --gpt-quality medium --gpt-quality high
-python scripts/run_edit_hat_swap.py --input data/edit-hat-swap-gpt25-20260921/input.jpg --output $out --round 2 --gpt-size auto --gpt-quality medium --gpt-quality high
-python scripts/run_edit_hat_swap.py --output $out --check
-```
-
-### 8. Rerun the GPT-Image-2 session
-
-`--gpt-quality all` expands to the three tiers gpt-image-2 accepts. Point `GPT_ENDPOINT` and `GPT_DEPLOYMENT` at your gpt-image-2 deployment; if it is in a different region from MAI, say so in the report, as this run does.
-
-```powershell
-python scripts/summarize_paired_run.py data/paired-all-quality-20260907
-$run = 'runs/gpt2-paired-new-run'
-New-Item -ItemType Directory -Path "$run/source" -ErrorAction Stop
-Copy-Item -LiteralPath scripts/benchmark_5way_v2.py -Destination "$run/source/benchmark_5way_v2.py"
-Copy-Item -LiteralPath prompts.csv -Destination "$run/source/prompts.csv"
-python -u scripts/benchmark_5way_v2.py --mai-model MAI-Image-2.6 --gpt-model gpt-image-2 --gpt-quality all --output $run --warmup-only
-python -u scripts/benchmark_5way_v2.py --mai-model MAI-Image-2.6 --gpt-model gpt-image-2 --gpt-quality all --output $run --resume
-```
-
-### 9. Rerun GPT-Image-2.5 low/medium/high on both deployments
-
-`--gpt-model` may be repeated; `--gpt-quality all` expands to low, medium and high. The client starts at most 2 requests per 60 seconds per deployment to match the 2 RPM quota; raise `RATE_PACING` if yours is higher.
-
-```powershell
-python scripts/summarize_paired_run.py data/gpt25-paired-20260917
-$run = 'runs/gpt25-paired-new-run'
-New-Item -ItemType Directory -Path "$run/source" -ErrorAction Stop
-Copy-Item -LiteralPath scripts/benchmark_5way_v2.py -Destination "$run/source/benchmark_5way_v2.py"
-Copy-Item -LiteralPath prompts.csv -Destination "$run/source/prompts.csv"
-python -u scripts/benchmark_5way_v2.py --gpt-model gpt-image-2.5-flare --gpt-model gpt-image-2.5-sunburst --gpt-quality all --output $run --warmup-only
-python -u scripts/benchmark_5way_v2.py --gpt-model gpt-image-2.5-flare --gpt-model gpt-image-2.5-sunburst --gpt-quality all --output $run --resume
-```
-
-### 10. Rerun xhigh/max/auto
-
-Only gpt-image-2.5-* accepts these tiers. A single max request measured 229 s, so the runner's request timeout is 900 s. `auto` lets the service choose per request; the tier it used is recorded per attempt as `service_quality`.
-
-```powershell
-python scripts/summarize_paired_run.py data/gpt25-tiers-20260918
-$run = 'runs/gpt25-tiers-new-run'
-New-Item -ItemType Directory -Path "$run/source" -ErrorAction Stop
-Copy-Item -LiteralPath scripts/benchmark_5way_v2.py -Destination "$run/source/benchmark_5way_v2.py"
-Copy-Item -LiteralPath prompts.csv -Destination "$run/source/prompts.csv"
-python -u scripts/benchmark_5way_v2.py --gpt-model gpt-image-2.5-flare --gpt-model gpt-image-2.5-sunburst --gpt-quality xhigh --gpt-quality max --gpt-quality auto --output $run --warmup-only
-python -u scripts/benchmark_5way_v2.py --gpt-model gpt-image-2.5-flare --gpt-model gpt-image-2.5-sunburst --gpt-quality xhigh --gpt-quality max --gpt-quality auto --output $run --resume
-```
-
-### 11. Rerun text rendering and score it
-
-Text rendering uses its own prompt file (`--prompts-csv`); the runner reads only the first column. Each deployment has its own quota, so shards run per deployment and are merged at scoring with repeated `--run`; the scorer refuses shards whose frozen prompt file differs. Scoring needs a vision-capable chat deployment via `JUDGE_ENDPOINT`, `JUDGE_DEPLOYMENT` and `AZURE_OPENAI_API_KEY`; calibrate it first, or its errors will be attributed to the image models. `--check` recomputes every score from saved transcriptions with no model calls.
-
-```powershell
-python scripts/score_text_rendering.py --check data/text-rendering-20260918/text-scoring.json
-python scripts/score_text_rendering.py --check data/text-hard-20260919/text-scoring.json
-python scripts/calibrate_text_judge.py --check data/text-rendering-20260918/judge-calibration/calibration.json
-python scripts/calibrate_text_judge.py --check data/text-hard-20260919/judge-calibration/calibration.json
-$env:JUDGE_ENDPOINT = 'https://<openai-resource>.openai.azure.com'
-$env:JUDGE_DEPLOYMENT = '<vision-capable-chat-deployment>'
-python scripts/calibrate_text_judge.py --prompts data/text-rendering-20260918/prompts-text-rendering.csv --out runs/judge-calibration
-$run = 'runs/text-new-run-mai'
-New-Item -ItemType Directory -Path "$run/source" -ErrorAction Stop
-Copy-Item -LiteralPath scripts/benchmark_5way_v2.py -Destination "$run/source/benchmark_5way_v2.py"
-Copy-Item -LiteralPath data/text-rendering-20260918/prompts-text-rendering.csv -Destination "$run/source/prompts-text-rendering.csv"
-python -u scripts/benchmark_5way_v2.py --mai-model MAI-Image-2.6 --prompts-csv "$run/source/prompts-text-rendering.csv" --output $run
-python scripts/score_text_rendering.py --run $run --prompts data/text-rendering-20260918/prompts-text-rendering.csv --out runs/text-new-run-scored
-```
-
-### 12. Recompute cost per image from your own invoice
-
-The first command recomputes `effective-prices.json` from the archived Cost Management response, offline. The second issues the same query against your own account (needs `az login`; the query is free) and writes a new archive; re-rendering then reads your invoice instead of ours.
-
-```powershell
-python scripts/effective_prices.py data/billing-20260920 --check
-python scripts/effective_prices.py data/billing-<date> --query --subscription <id> --resource-group <rg> --account <cognitive-services-account>
-```
-
-Scripts: [benchmark_5way_v2.py](scripts/benchmark_5way_v2.py) · [run_edit_hat_swap.py](scripts/run_edit_hat_swap.py) · [summarize_paired_run.py](scripts/summarize_paired_run.py) · [summarize_mai_run.py](scripts/summarize_mai_run.py) · [summarize_edit_hat_swap.py](scripts/summarize_edit_hat_swap.py) · [summarize_web_grounding.py](scripts/summarize_web_grounding.py) · [score_text_rendering.py](scripts/score_text_rendering.py) · [calibrate_text_judge.py](scripts/calibrate_text_judge.py) · [effective_prices.py](scripts/effective_prices.py) · [render_paired_report.py](scripts/render_paired_report.py) · [tests](tests).
-
 Evidence directory: [data/mai-vs-gpt25-20260920](data/mai-vs-gpt25-20260920). Original images, measurement records, attempts, response metadata and the source snapshot that ran; prompt SHA-256: `be3d628c66a1e4d535d06bcc84246a04aad11f35a48f3133d451fe86283782ce`.
 
-## GPT-Image-2 Session: MAI-Image-2.6 vs GPT-Image-2
+### GPT-Image-2 Session: MAI-Image-2.6 vs GPT-Image-2
 
 **Question**: GPT-Image-2 is the previous generation and the only GPT image model with a published price. Against its three tiers, what are MAI's latency and token counts?
 
-**Controlled**: one client, the same eleven prompts, 1024x1024, two rounds, four configurations interleaved in fixed order, completed in one session on 2026-09-07. **Not controlled**: MAI is deployed in Sweden Central and GPT-Image-2 in East US 2 on another account, so the latency gap contains region and transport effects that cannot be separated from this run's data. The 2.5 same-session run above does not have this problem (one account, one region).
+**Controlled**: one client, the same eleven prompts, 1024x1024, two rounds, four configurations interleaved in fixed order, completed in one session on 2026-09-07. **Not controlled**: MAI is deployed in Sweden Central and GPT-Image-2 in East US 2 on another account, so the latency gap contains region and transport effects that cannot be separated from the 2026-09-07 session's data. The 2.5 same-session run above does not have this problem (one account, one region).
 
 | Configuration | Region | Successful / planned | Output tokens | Mean latency (s) | P50 (s) | Descriptive P95 (s) | USD / 1,000 images |
 | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -1037,7 +878,7 @@ Evidence directory: [data/mai-vs-gpt25-20260920](data/mai-vs-gpt25-20260920). Or
 
 Evidence directory: [data/paired-all-quality-20260907](data/paired-all-quality-20260907). Prompt SHA-256: `be3d628c66a1e4d535d06bcc84246a04aad11f35a48f3133d451fe86283782ce`.
 
-## The Six GPT-Image-2.5 Quality Tiers
+### The Six GPT-Image-2.5 Quality Tiers
 
 `gpt-image-2.5-flare` and `gpt-image-2.5-sunburst` accept six quality tiers. low, medium and high come from the 2026-09-17 run and xhigh, max and auto from the 2026-09-18 run, both using the same client, prompt file and deployments in swedencentral. When a tier is requested explicitly its output-token count is constant and identical across the two deployments; `auto` behaves differently, as noted below the table. Neither run is the same session as the previous section, so compare latencies across sections together with their dates.
 
@@ -1056,15 +897,17 @@ Evidence directory: [data/paired-all-quality-20260907](data/paired-all-quality-2
 | GPT-Image-2.5 Sunburst max | 22 / 22 | 7024 | 223.41 | 223.51 | 229.90 | 1,671 |
 | GPT-Image-2.5 Sunburst auto | 22 / 22 | 196–781 (low x12, medium x10 [439/781]) | 37.28 | 33.74 | 52.61 | 1,675 |
 
-`auto` is not a fixed tier. The service chooses per request and echoes the tier it used; the `auto` rows list, in parentheses, the tiers the service reported and how often, taken from the response field. Moreover, when `auto` reports a tier, the returned output-token count is not necessarily the fixed value that tier returns when requested explicitly: this run produced 781, while every explicitly requested tier returned one constant across all 22 of its samples. `auto` is therefore not equivalent to selecting that tier, and its cost cannot be derived from the tier it reports. Their latency and token figures therefore describe the service's selection behaviour, not one quality level.
+`auto` is not a fixed tier. The service chooses per request and echoes the tier it used; the `auto` rows list, in parentheses, the tiers the service reported and how often, taken from the response field. Moreover, when `auto` reports a tier, the returned output-token count is not necessarily the fixed value that tier returns when requested explicitly: the 2026-09-18 session produced 781, while every explicitly requested tier returned one constant across all 22 of its samples. `auto` is therefore not equivalent to selecting that tier, and its cost cannot be derived from the tier it reports. Their latency and token figures therefore describe the service's selection behaviour, not one quality level.
 
 Evidence directories: [data/gpt25-paired-20260917](data/gpt25-paired-20260917), [data/gpt25-tiers-20260918](data/gpt25-tiers-20260918).
 
-## Actual Cost per Image, from This Account's Invoice
+### Actual Cost per Image, from This Account's Invoice
 
 **Question**: is MAI-Image-2.6 expensive? The answer depends on which model and which quality tier it is compared against, and the tiers differ by 36x in billed compute.
 
 **Source**: an Azure Cost Management ActualCost query against the account that ran every test in this repository (Sweden Central), period 2026-09-04..2026-09-20, field `PreTaxCost`. Each model's output-image tokens are metered separately; dividing cost by billed tokens gives the effective rate. On the same invoice gpt-image-2 bills at exactly its published $30 per 1M tokens, which confirms the reading; GPT-Image-2.5 has no published price yet, so the invoice is the only official figure.
+
+#### Billed Token Rates
 
 | Model | Billed USD per 1M output-image tokens |
 | --- | --- |
@@ -1072,6 +915,8 @@ Evidence directories: [data/gpt25-paired-20260917](data/gpt25-paired-20260917), 
 | gpt-image-2.5-flare | $30.00 |
 | gpt-image-2.5-sunburst | $30.00 |
 | MAI-Image-2.6 | $38.00 |
+
+#### Cost per 1,000 Images
 
 | Configuration | Tokens / image | USD / 1,000 images | vs MAI |
 | --- | --- | --- | --- |
@@ -1093,7 +938,7 @@ Evidence directories: [data/gpt25-paired-20260917](data/gpt25-paired-20260917), 
 
 Evidence: [data/billing-20260920](data/billing-20260920) (raw Cost Management response; `scripts/effective_prices.py --check` recomputes it offline).
 
-## Chinese and English Text Rendering
+### Chinese and English Text Rendering
 
 **Question**: for the same scene, with only the language of the required text changed, how much does the share of correctly rendered characters differ?
 
@@ -1124,7 +969,7 @@ Denominators are fixed per round: 79 English characters and 34 Chinese character
 | GPT-Image-2.5 Sunburst max | 158/158 = 100% | 14/14 = 100% | 68/68 = 100% | 14/14 = 100% |
 | MAI-Image-2.6 | 158/158 = 100% | 14/14 = 100% | 68/68 = 100% | 14/14 = 100% |
 
-**Actual outputs**
+#### Actual outputs
 
 One table per scene: the columns are the configurations shown here (MAI-Image-2.6, GPT-Image-2 high, GPT-Image-2.5 Flare high, GPT-Image-2.5 Flare max; sunburst images are in the evidence directory), rows are the English and Chinese versions, with both rounds' character scores and what the judge read under each image. Round 1 is shown by default; when only round 2 missed, round 2 is shown and marked (r2). Click an image for the original.
 
@@ -1183,7 +1028,7 @@ One table per scene: the columns are the configurations shown here (MAI-Image-2.
 
 Evidence directory: [data/text-rendering-20260918](data/text-rendering-20260918) (per-group contact sheets in `review/`). Prompt SHA-256: `51585dcf118fec7b6164eea9fc1115cfd44718035f82c4e9a2252fb45ee4d3a4`.
 
-## Chinese and English Text Rendering: Hard Set
+### Chinese and English Text Rendering: Hard Set
 
 **Question**: the short targets in the previous section scored near 100% for every model and had no discriminating power. With scenes built around known Chinese failure modes (long strings, simplified-vs-traditional traps, digits mixed with script, vertical layout, multi-line, handwriting) and every tier of both 2.5 deployments measured, where do gaps appear?
 
@@ -1225,7 +1070,7 @@ Denominators are fixed per round: 131 English characters and 43 Chinese characte
 | GPT-Image-2.5 Sunburst xhigh | 262/262 = 100% | 14/14 = 100% | 86/86 = 100% | 14/14 = 100% |
 | MAI-Image-2.6 | 262/262 = 100% | 14/14 = 100% | 86/86 = 100% | 14/14 = 100% |
 
-**Actual outputs**
+#### Actual outputs
 
 One table per scene: the columns are the configurations shown here (MAI-Image-2.6, GPT-Image-2 low, GPT-Image-2 medium, GPT-Image-2 high, GPT-Image-2.5 Flare low, GPT-Image-2.5 Flare medium, GPT-Image-2.5 Flare high, GPT-Image-2.5 Flare xhigh, GPT-Image-2.5 Flare max, GPT-Image-2.5 Flare auto; sunburst images are in the evidence directory), rows are the English and Chinese versions, with both rounds' character scores and what the judge read under each image. Round 1 is shown by default; when only round 2 missed, round 2 is shown and marked (r2). Click an image for the original.
 
@@ -1291,7 +1136,7 @@ One table per scene: the columns are the configurations shown here (MAI-Image-2.
 
 Evidence directory: [data/text-hard-20260919](data/text-hard-20260919) (per-group contact sheets in `review/`). Prompt SHA-256: `ccc4d655f4df2c664f261bb5d42277d7ecfb1f351cf0bf23c7a74bd77790d48b`.
 
-## Web Grounding Test
+### Web Grounding Test
 
 This section tests a MAI-only parameter: identical prompts are sent to MAI-Image-2.6 with `web_grounding=false/true` to compare text factual accuracy and latency. Public product announcements supply the test subjects; this is not a customer project or adoption case. GPT-Image-2.5 has no equivalent parameter, so there is no GPT column here.
 
@@ -1313,14 +1158,14 @@ The only thing that changes is the `web_grounding` switch. Prompt, dimensions, m
 
 The complete supplement contains 12 formal samples and 2 excluded warmups. Two subjects were selected after observing improved text facts; all off/on results from both rounds are shown, 8 original images and 4 samples per setting. The table covers only these examples, not an overall improvement rate.
 
-**Text-fact findings**
+#### Text-fact findings
 
 | Test subject | Grounding off | Grounding on |
 | --- | --- | --- |
 | New-product colours and sizes | Both rounds used unofficial colour names and incorrect screen options | Both matched all seven official colour names and the 14/15-inch options |
 | Product specifications and usage modes | Screen size and computing platform were wrong; Canvas mode was missing | Both matched 16 inches, NVIDIA RTX Spark, five mode names and the pen-input surfaces |
 
-**Latency and request outcomes**
+#### Latency and request outcomes
 
 | Metric | Grounding off | Grounding on |
 | --- | --- | --- |
@@ -1362,9 +1207,21 @@ Both settings used 1024x1024, `auto_aspect_ratio=false`, model version 2026-07-3
 
 Result SHA-256: `669617dd5d59d0748a0fc398d98ec4c59cb4b26cc9655138edf9b6c9622f3c1b`. Official references: [IdeaPad Vibe](https://news.lenovo.com/pressroom/press-releases/colorful-ideapad-vibe-series-all-in-one-ai-pcs/) | [Yoga](https://news.lenovo.com/pressroom/press-releases/yoga-portfolio-new-ai-pcs-and-tablets/) | [MAI API](https://learn.microsoft.com/en-us/azure/foundry/foundry-models/how-to/use-foundry-models-mai-image#request-parameters)
 
-## Architecture and Test Topology
+### Merged Chapter: US-Region Deployments
 
-**Call and evidence path**
+Merged on 2026-12-07 with its original folder [Image-Generation-US-Region-Benchmark/](Image-Generation-US-Region-Benchmark/), data and README unchanged. One interleaved session measured 9 configurations across East US (MAI-Image-2.6) and East US 2 (GPT-Image-2, GPT-Image-2.5 Flare and Sunburst) over 17 prompts and 2 rounds = 306 formal images ($13.82 model spend, plus $0.38 for 9 warm-up images).
+
+Key findings: billing output tokens match the Sweden Central archives across every fixed tier and echoed `auto` tier. Median (P50) latencies are MAI-Image-2.6 30.02 s, GPT-Image-2.5 Flare low 20.55 s, 2.5 Flare high 35.26 s and GPT-Image-2 high 150.64 s; the fastest-to-slowest ordering differs from the earlier Sweden Central sessions. Full tables live in [Image-Generation-US-Region-Benchmark/README.md](Image-Generation-US-Region-Benchmark/README.md).
+
+### Merged Chapter: GPT-Image-2 Token Buckets
+
+Merged on 2026-12-07 with its original folder [GPT-Image-2-Token-Bucket-Benchmark/](GPT-Image-2-Token-Bucket-Benchmark/), data and bilingual READMEs unchanged. It benchmarks `gpt-image-2` (`v2026-04-21`, East US 2, GlobalStandard, capacity=9) across 3 sizes (1024x1024, 1024x1536, 1536x1024) × 3 quality tiers (low, medium, high) = 9 combinations.
+
+Key findings: output token count is strictly deterministic from `(size, quality)` and independent of prompt content. At 1024x1024, low / medium / high return 208 / 805 / 3,171 tokens (latency 19.6 s / 59.7 s / 187.9 s); 1024x1536 returns 365 / 1,415 / 5,574 tokens and 1536x1024 returns 358 / 1,401 / 5,546 tokens. Full matrices live in [GPT-Image-2-Token-Bucket-Benchmark/README.md](GPT-Image-2-Token-Bucket-Benchmark/README.md).
+
+### Architecture and Test Topology
+
+#### Call and evidence path
 
 ```mermaid
 flowchart LR
@@ -1383,7 +1240,7 @@ flowchart LR
 
 How to read it: only the runner calls a model; every step after it is offline. The summarizer binds each image by hash and fails on a mismatch; the report is generated one-way from the archive and is never hand-edited; the tests read the rendered README files rather than the generator's internal functions.
 
-**The arrangement that was actually measured**
+#### The arrangement that was actually measured
 
 ```mermaid
 flowchart TB
@@ -1406,9 +1263,28 @@ flowchart TB
 
 The measurement point is the client: latency runs from before `requests.post` to receipt of the complete HTTP response, so it includes the network round trip and is not server-side inference time. The solid edges are one account in one region, so their latencies are directly comparable; the dashed edge crosses account and region, so its gap contains region and transport effects. Concurrency is 1, so this report establishes nothing about concurrent capacity or tail latency. Text rendering, image editing and web grounding use the same client and the same deployments, changing only the endpoint and the prompt file.
 
-## Reproduction
+### Limits and Boundaries
 
-Every data directory maps to one step below: step 4 makes no model calls, the rest consume Azure usage. All runners, summarizers and the judge live in `scripts/`; reproduction uses the same code that produced this report.
+This report compares MAI-Image-2.6, GPT-Image-2 (low, medium, high) and GPT-Image-2.5 (the flare and sunburst deployments at low, medium, high, xhigh, max, auto). The latency and side-by-side spine comes from one session; the remaining 2.5 tiers come from sessions on two other dates and carry their dates in the headers. GPT-Image-2 low, medium and high come from the separate 2026-09-07 session, deployed in East US 2 on another account, so their latency gap includes a region difference and is not attributable to the models alone. MAI sends no quality parameter and is not labeled as equivalent to any GPT tier. The eleven scenarios carry no per-image prose review; image quality is for the reader to judge from the side-by-side images, and exact-text accuracy covers only the scenes and characters listed in the two text-rendering sections. Not covered: 2K, multiple reference images, concurrency capacity or other authentication modes. These archives are evidence only and feed no table: [data/mai-image-2.6-20260907](data/mai-image-2.6-20260907), [data/edit-hat-swap-20260908](data/edit-hat-swap-20260908).
+
+**Latency spread between two deployments of one model**: Two deployments of the same 2.5 model (flare and sunburst, one account, one region, identical returned token constants) differ by 1.49-3.04x in measured P50 here (max: 73.47 s versus 223.51 s). A cross-model ratio therefore holds for the deployments measured, not as a model-level speed ranking.
+
+## Steps
+
+Every data directory maps to one step below: offline tests and `--check` commands make no model calls, while live runs consume Azure usage. All runners, summarizers and the judge live in `scripts/`; reproduction uses the same code that produced this report.
+
+| Order | Where | What | Command | Takes about |
+| --- | --- | --- | --- | --- |
+| 1 | Local shell | Clone, pull LFS data and install dependencies | `python -m pip install -r requirements.txt` | not recorded |
+| 2 | Local shell | Run the full offline test suite | `python -m pytest tests -q` | about 6 s |
+| 3 | Local shell | Verify READMEs match archived evidence | `python scripts/render_paired_report.py --check` | about 3 s |
+| 4 | Local shell | Configure deployments and run dry-run check | `python scripts/benchmark_5way_v2.py --mai-model MAI-Image-2.6 --gpt-model gpt-image-2.5-flare:medium,high --dry-run` | under 10 s |
+| 5 | Local + Azure | Rerun same-session comparison (66 samples) | `python -u scripts/benchmark_5way_v2.py --mai-model MAI-Image-2.6 --gpt-model gpt-image-2.5-flare:medium,high --output $run --resume` | about 39 min |
+| 6 | Local + Azure | Rerun MAI web-grounding comparison (12 samples) | `python data/lenovo-web-grounding-20260908/source/benchmark_5way_v2.py --mai-model MAI-Image-2.6 --mai-web-grounding both ...` | about 21 min |
+| 7 | Local + Azure | Rerun headwear-swap edits (2 rounds each) | `python scripts/run_edit_hat_swap.py --input ... --output $out --round 1 --gpt-size auto ...` | about 3–7 min |
+| 8 | Local + Azure | Rerun GPT-Image-2 and remaining 2.5 tier matrices | `python -u scripts/benchmark_5way_v2.py --gpt-model gpt-image-2 --gpt-quality all --output $run --resume` | about 145–232 min |
+| 9 | Local + Azure | Rerun text rendering, calibrate judge and score | `python scripts/score_text_rendering.py --run $run --prompts ... --out ...` | not recorded |
+| 10 | Local + Azure CLI | Recompute or query account ActualCost rates | `python scripts/effective_prices.py data/billing-20260920 --check` | not recorded |
 
 ### 1. Clone and install dependencies
 
@@ -1423,7 +1299,7 @@ python -m pip install -r requirements.txt
 
 ### 2. Configure your deployments
 
-One MAI-Image-2.6 deployment and the GPT-Image-2.5 deployments you want to measure, on accounts you control. Verify the underlying model versions; deployment names alone are not model identity. Supply `AZURE_API_KEY` (MAI) and `AZURE_OPENAI_API_KEY` (GPT) through your own secret management, never source control. The metadata variables must state your verified deployments; the values below describe ours.
+One MAI-Image-2.6 deployment and the GPT-Image-2.5 deployments you want to measure, on accounts you control. Verify the underlying model versions; deployment names alone are not model identity. Supply `AZURE_API_KEY` (MAI) and `AZURE_OPENAI_API_KEY` (GPT) through your own secret management, never source control. The metadata variables must state your verified deployments; the values below describe the 2026-09 sessions.
 
 ```powershell
 $env:MAI_ENDPOINT = 'https://<your-mai-resource>.services.ai.azure.com'
@@ -1460,6 +1336,8 @@ python scripts/summarize_paired_run.py $run
 Recomputes every archive from its raw records and confirms both READMEs match; regressions cover request contracts, failure denominators, image ownership, the scoring rule, the invoice derivation and report coverage. HTTP mocks exist only in offline tests.
 
 ```powershell
+python -m pytest tests -q
+python scripts/render_paired_report.py --check
 python scripts/render_paired_report.py data/mai-vs-gpt25-20260920 --check
 python -m unittest discover -s tests -v
 ```
@@ -1504,7 +1382,7 @@ python scripts/run_edit_hat_swap.py --output $out --check
 
 ### 8. Rerun the GPT-Image-2 session
 
-`--gpt-quality all` expands to the three tiers gpt-image-2 accepts. Point `GPT_ENDPOINT` and `GPT_DEPLOYMENT` at your gpt-image-2 deployment; if it is in a different region from MAI, say so in the report, as this run does.
+`--gpt-quality all` expands to the three tiers gpt-image-2 accepts. Point `GPT_ENDPOINT` and `GPT_DEPLOYMENT` at your gpt-image-2 deployment; if it is in a different region from MAI, say so in the report, as the 2026-09-07 session does.
 
 ```powershell
 python scripts/summarize_paired_run.py data/paired-all-quality-20260907
@@ -1566,18 +1444,31 @@ python scripts/score_text_rendering.py --run $run --prompts data/text-rendering-
 
 ### 12. Recompute cost per image from your own invoice
 
-The first command recomputes `effective-prices.json` from the archived Cost Management response, offline. The second issues the same query against your own account (needs `az login`; the query is free) and writes a new archive; re-rendering then reads your invoice instead of ours.
+The first command recomputes `effective-prices.json` from the archived Cost Management response, offline. The second issues the same query against your own account (needs `az login`; the query is free) and writes a new archive; re-rendering then reads your invoice instead of the archived 2026-09-20 bill.
 
 ```powershell
 python scripts/effective_prices.py data/billing-20260920 --check
 python scripts/effective_prices.py data/billing-<date> --query --subscription <id> --resource-group <rg> --account <cognitive-services-account>
 ```
 
+### If a step stops
+
+| You see | Do |
+| --- | --- |
+| `Report differs from current evidence: ...` | Do not hand-edit `README.md` or `README_CN.md`; update `scripts/render_paired_report.py` or archives and run `python scripts/render_paired_report.py`. |
+| `No model version for deployment ... Set ..._MODEL_VERSIONS` | Verify the underlying model version in Azure Portal or Azure CLI, then export `MAI_MODEL_VERSION` and `GPT_MODEL_VERSIONS` JSON in the current shell. |
+| `set these environment variables before a live run: ...` | Export the listed endpoint and key variables (`MAI_ENDPOINT`, `GPT_ENDPOINT`, `AZURE_API_KEY`, `AZURE_OPENAI_API_KEY`) and retry. |
+| `output already exists; choose a new --output: ...` | Runners never overwrite recorded outputs; pass a fresh `--output` directory or pass `--resume` to `benchmark_5way_v2.py`. |
+| `Set JUDGE_ENDPOINT, JUDGE_DEPLOYMENT and AZURE_OPENAI_API_KEY before scoring.` | Configure a vision-capable Azure OpenAI chat deployment and calibrate it with `scripts/calibrate_text_judge.py` before scoring. |
+| `Shards did not run the same prompt file` / `Scoring prompt file differs` | Verify every shard passed to `--run` used the identical frozen `prompts-*.csv` and matching SHA-256. |
+| `az CLI not found on PATH` | Install Azure CLI and run `az login` before `effective_prices.py --query`, or run `--check` offline against the archived JSON. |
+| `Image bytes differ from the recorded hash` / `Not a PNG` | Run `git lfs pull` for the target archive so real bytes replace Git LFS pointer stubs, then rerun the check. |
+
 Scripts: [benchmark_5way_v2.py](scripts/benchmark_5way_v2.py) · [run_edit_hat_swap.py](scripts/run_edit_hat_swap.py) · [summarize_paired_run.py](scripts/summarize_paired_run.py) · [summarize_mai_run.py](scripts/summarize_mai_run.py) · [summarize_edit_hat_swap.py](scripts/summarize_edit_hat_swap.py) · [summarize_web_grounding.py](scripts/summarize_web_grounding.py) · [score_text_rendering.py](scripts/score_text_rendering.py) · [calibrate_text_judge.py](scripts/calibrate_text_judge.py) · [effective_prices.py](scripts/effective_prices.py) · [render_paired_report.py](scripts/render_paired_report.py) · [tests](tests).
 
-## Tests and Offline Checks
+### Tests and Offline Checks
 
-All 95 tests and every `--check` above call no model, need no credentials and require no network: Python and a worktree after `git lfs pull` are enough. `--check` is read-only and fails with a non-zero exit code on any hash mismatch, missing configuration, or difference between a fresh render and the committed files.
+All 95 tests and every `--check` above call no model, need no credentials and require no network: Python and a worktree after `git lfs pull` are enough. `--check` is read-only and fails with a non-zero exit code on any hash mismatch, missing configuration, or difference between a fresh render and the committed files. Full test-class breakdown and scoring rules: [docs/TESTING.md](docs/TESTING.md).
 
 ```powershell
 python -m pytest tests -q
@@ -1586,6 +1477,8 @@ python scripts/effective_prices.py data/billing-20260920 --check
 python scripts/score_text_rendering.py --check data/text-rendering-20260918/text-scoring.json
 python scripts/summarize_edit_hat_swap.py data/edit-hat-swap-gpt25-20260921 --check
 ```
+
+#### Test coverage
 
 | What is tested | Where | Scope and acceptance |
 | --- | --- | --- |
@@ -1597,16 +1490,11 @@ python scripts/summarize_edit_hat_swap.py data/edit-hat-swap-gpt25-20260921 --ch
 
 Not covered: the tests say nothing about whether an image looks good or whether the numbers reproduce in your region, and they do not replace a human read-through. They establish one thing: the published report matches the archived evidence and the layout contract still holds.
 
-## Limits and Boundaries
-
-This report compares MAI-Image-2.6, GPT-Image-2 (low, medium, high) and GPT-Image-2.5 (the flare and sunburst deployments at low, medium, high, xhigh, max, auto). The latency and side-by-side spine comes from one session; the remaining 2.5 tiers come from sessions on two other dates and carry their dates in the headers. GPT-Image-2 low, medium and high come from the separate 2026-09-07 session, deployed in East US 2 on another account, so their latency gap includes a region difference and is not attributable to the models alone. MAI sends no quality parameter and is not labeled as equivalent to any GPT tier. The eleven scenarios carry no per-image prose review; image quality is for the reader to judge from the side-by-side images, and exact-text accuracy covers only the scenes and characters listed in the two text-rendering sections. Not covered: 2K, multiple reference images, concurrency capacity or other authentication modes. These archives are evidence only and feed no table: [data/mai-image-2.6-20260907](data/mai-image-2.6-20260907), [data/edit-hat-swap-20260908](data/edit-hat-swap-20260908).
-
-**Latency spread between two deployments of one model**: Two deployments of the same 2.5 model (flare and sunburst, one account, one region, identical returned token constants) differ by 1.49-3.04x in measured P50 here (max: 73.47 s versus 223.51 s). A cross-model ratio therefore holds for the deployments measured, not as a model-level speed ranking.
-
-## Assets and Evidence
+### Assets and Evidence
 
 | Path | Responsibility |
 | --- | --- |
+| `docs/` | Offline test suite and scoring guide (`docs/TESTING.md`, `docs/TESTING_CN.md`) |
 | `scripts/` | Runners, summarizers, the text judge, the price recomputation and the report renderer |
 | `tests/` | Offline tests that read the archives and the rendered READMEs |
 | `data/` | All raw evidence: images, attempts, response metadata and the source snapshot that ran |
@@ -1615,19 +1503,4 @@ This report compares MAI-Image-2.6, GPT-Image-2 (low, medium, high) and GPT-Imag
 | [`Image-Generation-US-Region-Benchmark/`](Image-Generation-US-Region-Benchmark/) | Earlier project merged on 7 December 2026: the same comparison on US-region deployments, 9 configurations, 17 prompts, 2 rounds, 306 images; its files and README are unchanged |
 | [`GPT-Image-2-Token-Bucket-Benchmark/`](GPT-Image-2-Token-Bucket-Benchmark/) | Earlier project merged on 7 December 2026: how GPT-Image-2's quality and size settings drive token usage, latency and image quality; its files and README are unchanged |
 
-**Evidence directories**
-
-| Directory | Contents |
-| --- | --- |
-| [data/mai-vs-gpt25-20260920](data/mai-vs-gpt25-20260920) | 66 formal samples |
-| [data/gpt25-paired-20260917](data/gpt25-paired-20260917) | 132 formal samples |
-| [data/gpt25-tiers-20260918](data/gpt25-tiers-20260918) | 132 formal samples |
-| [data/paired-all-quality-20260907](data/paired-all-quality-20260907) | 88 formal samples |
-| [data/text-rendering-20260918](data/text-rendering-20260918) | 120 scored images |
-| [data/text-hard-20260919](data/text-hard-20260919) | 382 scored images |
-| [data/edit-hat-swap-20260909-auto](data/edit-hat-swap-20260909-auto) | image edit · GPT-Image-2 |
-| [data/edit-hat-swap-gpt25-20260921](data/edit-hat-swap-gpt25-20260921) | image edit · GPT-Image-2.5 |
-| [data/lenovo-web-grounding-20260908](data/lenovo-web-grounding-20260908) | web_grounding on/off comparison |
-| [data/billing-20260920](data/billing-20260920) | raw Cost Management response |
-| [data/mai-image-2.6-20260907](data/mai-image-2.6-20260907) | evidence only, feeds no table |
-| [data/edit-hat-swap-20260908](data/edit-hat-swap-20260908) | evidence only, feeds no table |
+**Archived evidence directories**: [data/mai-vs-gpt25-20260920](data/mai-vs-gpt25-20260920) (66 formal samples); [data/gpt25-paired-20260917](data/gpt25-paired-20260917) (132 formal samples); [data/gpt25-tiers-20260918](data/gpt25-tiers-20260918) (132 formal samples); [data/paired-all-quality-20260907](data/paired-all-quality-20260907) (88 formal samples); [data/text-rendering-20260918](data/text-rendering-20260918) (120 scored images); [data/text-hard-20260919](data/text-hard-20260919) (382 scored images); [data/edit-hat-swap-20260909-auto](data/edit-hat-swap-20260909-auto) (image edit · GPT-Image-2); [data/edit-hat-swap-gpt25-20260921](data/edit-hat-swap-gpt25-20260921) (image edit · GPT-Image-2.5); [data/lenovo-web-grounding-20260908](data/lenovo-web-grounding-20260908) (web_grounding on/off comparison); [data/billing-20260920](data/billing-20260920) (raw Cost Management response); [data/mai-image-2.6-20260907](data/mai-image-2.6-20260907) (evidence only, feeds no table); [data/edit-hat-swap-20260908](data/edit-hat-swap-20260908) (evidence only, feeds no table).

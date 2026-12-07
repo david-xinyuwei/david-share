@@ -94,8 +94,8 @@ class PublicEditRunnerTests(unittest.TestCase):
                 runner.check_output(root)
 
     def test_readmes_expose_a_complete_edit_how_to(self):
-        for filename, heading in (("README.md", "## Reproduction"),
-                                  ("README_CN.md", "## 客户复现")):
+        for filename, heading in (("README.md", "## Steps"),
+                                  ("README_CN.md", "## 操作步骤")):
             text = (ROOT / filename).read_text("utf-8")
             self.assertIn(heading, text, filename)
             self.assertIn("scripts/run_edit_hat_swap.py", text, filename)
@@ -128,9 +128,9 @@ class PublicEditRunnerTests(unittest.TestCase):
                              for p in (ROOT / "tests").glob("test_*.py"))
         for filename in ("README.md", "README_CN.md"):
             text = (ROOT / filename).read_text("utf-8")
-            # Reproduction is a top-level section reached by its own heading slug, so the navigation
+            # Steps is a top-level section reached by its own heading slug, so the navigation
             # link works in any Markdown renderer instead of relying on GitHub's user-content rewrite.
-            anchor = "#客户复现" if filename.endswith("_CN.md") else "#reproduction"
+            anchor = "#操作步骤" if filename.endswith("_CN.md") else "#steps"
             self.assertIn(f"]({anchor})", text, filename)
             self.assertNotIn('<a id="reproduction-how-to"></a>', text, filename)
             self.assertIn(f"Tests-{expected_count}%20offline", text, filename)

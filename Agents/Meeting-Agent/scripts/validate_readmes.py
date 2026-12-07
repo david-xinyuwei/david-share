@@ -9,6 +9,10 @@ from PIL import Image, ImageStat
 
 ROOT = Path(__file__).resolve().parents[1]
 README_PATHS = (ROOT / "README.md", ROOT / "README-CN.md")
+EXPECTED_H2_TITLES = (
+    ["Purpose", "Results", "Steps"],
+    ["目的", "实现效果", "操作步骤"],
+)
 EXPECTED_IMAGES = [
     "images/meeting-agent-architecture.svg",
     "images/meeting-agent-ui.png",
@@ -57,6 +61,18 @@ def evidence_rows(text: str) -> dict[str, tuple[int, str, str]]:
     }
 
 
+def h2_titles(text: str) -> list[str]:
+    titles: list[str] = []
+    in_fence = False
+    for line in text.splitlines():
+        if line.startswith("```"):
+            in_fence = not in_fence
+            continue
+        if not in_fence and line.startswith("## ") and not line.startswith("### "):
+            titles.append(line[3:].strip())
+    return titles
+
+
 def main() -> int:
     texts = [path.read_text(encoding="utf-8") for path in README_PATHS]
     user_attachment = (
@@ -77,6 +93,10 @@ def main() -> int:
 
     assert len(lines[0]) == len(lines[1])
     assert headings[0] == headings[1]
+    assert h2_titles(texts[0]) == EXPECTED_H2_TITLES[0]
+    assert h2_titles(texts[1]) == EXPECTED_H2_TITLES[1]
+    assert (ROOT / "docs" / "TESTING.md").is_file()
+    assert (ROOT / "docs" / "TESTING_CN.md").is_file()
     assert fence_languages[0] == fence_languages[1]
     assert table_shapes[0] == table_shapes[1]
     assert images[0] == images[1]

@@ -77,9 +77,9 @@ class EditHatSwapEvidenceTests(unittest.TestCase):
     def test_reports_render_test_12_after_test_11_with_both_rounds(self):
         for filename, heading, previous, following in (
                 ("README.md", "### Test 12: Headwear Swap (Image Edit)", "### Test 11:",
-                 "## Same-Session Run:"),
+                 "### Same-Session Run:"),
                 ("README_CN.md", "### Test 12: 换帽子（图像编辑）", "### Test 11:",
-                 "## 同会话运行：")):
+                 "### 同会话运行：")):
             text = (ROOT / filename).read_text("utf-8")
             self.assertEqual(text.count(heading), 1, filename)
             self.assertLess(text.index(previous), text.index(heading), filename)

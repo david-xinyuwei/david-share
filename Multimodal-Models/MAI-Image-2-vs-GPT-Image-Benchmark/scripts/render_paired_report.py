@@ -283,7 +283,7 @@ def other_tier_cells(primary, supplement, tier, prompt_record):
 
 def render_side_by_side(primary, supplement, tier, gpt2, titles, language):
     chinese = language == "zh"
-    heading = "## 并排图片对比" if chinese else "## Side-by-Side Image Comparison"
+    heading = "### 并排图片对比" if chinese else "### Side-by-Side Image Comparison"
     shown = label_for({"provider": "gpt", "model": SHOWN_GPT_MODEL, "quality": ""}).strip()
     other_dates = "、".join(run["date"] for run in (supplement, tier) if run) if chinese else \
         " and ".join(run["date"] for run in (supplement, tier) if run)
@@ -319,7 +319,7 @@ def render_side_by_side(primary, supplement, tier, gpt2, titles, language):
     gpt2_note = (f"*GPT-Image-2 会话 {gpt2['date']}：这一轮自带一份 MAI 基线，这就是 MAI 在本题出现第二次的原因——独立的另一次测量。"
                  f"GPT-Image-2 在 {gpt2_region}、另一个账户，耗时差含区域因素。*"
                  if chinese else
-                 f"*GPT-Image-2 session, {gpt2['date']}: this run carries its own MAI baseline, which is why MAI appears a second time here — a separate "
+                 f"*GPT-Image-2 session, {gpt2['date']}: the {gpt2['date']} session carries its own MAI baseline, which is why MAI appears a second time here — a separate "
                  f"measurement. GPT-Image-2 ran in {gpt2_region} on another account, so its latency gap includes a region difference.*") if gpt2 else ""
     sections = [heading, description]
     for prompt_record in primary["summary"]["per_prompt"]:
@@ -360,6 +360,7 @@ def render_masthead(primary, author_line, language, data_through, test_count, sa
                 if item.get("provider") == "mai" and item.get("model_version")}
     mai_version = sorted(versions)[0] if versions else "2026-07-31"
     models_badge = "MAI--Image--2.6%20vs%20GPT--Image--2%20%2F%202.5" if has_gpt2 else "MAI--Image--2.6%20vs%20GPT--Image--2.5"
+    testing_doc = "docs/TESTING_CN.md" if chinese else "docs/TESTING.md"
     badges = [
         ("Models", models_badge, "0067b8",
          "https://learn.microsoft.com/en-us/azure/foundry/foundry-models/how-to/use-foundry-models-mai-image"),
@@ -369,12 +370,19 @@ def render_masthead(primary, author_line, language, data_through, test_count, sa
         ("Data through", data_through.replace("-", "--"), "37474f", None),
         ("Status", "Preview%20%C2%B7%20no%20SLA", "b26500",
          "https://azure.microsoft.com/support/legal/preview-supplemental-terms/"),
-        ("Tests", f"{test_count}%20offline", "00695c", "tests"),
+        ("Tests", f"{test_count}%20offline", "00695c", testing_doc),
     ]
     rendered = []
     for label, value, colour, link in badges:
         image = f"https://img.shields.io/badge/{label.replace(' ', '%20')}-{value}-{colour}"
         rendered.append(f"[![{label}]({image})]({link})" if link else f"![{label}]({image})")
+    return "\n\n".join([" ".join(rendered), f"> {author_line.lstrip('> ')}",
+                        "[English](README.md) | [中文](README_CN.md)"])
+
+
+def render_purpose(primary, supplement, tier, gpt2, billing, hard_study, edits, grounding, language, spread=""):
+    chinese = language == "zh"
+    testing_doc = "docs/TESTING_CN.md" if chinese else "docs/TESTING.md"
     scope = (
         f"MAI-Image-2.6 对 GPT-Image-2 与 GPT-Image-2.5 的实测对比。主线是 {primary['date']} 的同会话运行——同一客户端、同一账户、同一区域（{region_label(primary['region'])}），"
         "MAI 与 2.5 flare 的 medium、high 在 11 个文生图场景上交错调用两轮；GPT-Image-2 三档来自 2026-09-07 的会话，2.5 其余档位、图像编辑、"
@@ -385,20 +393,71 @@ def render_masthead(primary, author_line, language, data_through, test_count, sa
         "alternately over 11 text-to-image scenarios in two rounds; the three GPT-Image-2 tiers come from the 2026-09-07 session, and the remaining "
         "2.5 tiers, image editing, Chinese/English text rendering, invoice cost and web grounding each have their own section and evidence "
         "directory. Image judgements are unblinded difference descriptions and produce no quality score or preference verdict.")
-    nav = " · ".join([
-        f"[{'从哪里开始' if chinese else 'Start here'}](#{'从哪里开始' if chinese else 'start-here'})",
-        f"[{'选哪个模型和档位' if chinese else 'Which model and tier'}](#{'选哪个模型和哪个档位' if chinese else 'which-model-and-which-tier'})",
-        f"[{'逐题图片' if chinese else 'Side-by-side images'}](#{'并排图片对比' if chinese else 'side-by-side-image-comparison'})",
-        f"[{'图像编辑' if chinese else 'Image edit'}](#{'test-12-换帽子图像编辑' if chinese else 'test-12-headwear-swap-image-edit'})",
-        f"[{'耗时与请求' if chinese else 'Latency and requests'}](#{'耗时与请求成功情况' if chinese else 'performance-and-reliability'})",
-        f"[{'成本' if chinese else 'Cost'}](#{'每张图的实际成本来自本账户账单' if chinese else 'actual-cost-per-image-from-this-accounts-invoice'})",
-        f"[{'文字渲染' if chinese else 'Text rendering'}](#{'中英文文字渲染' if chinese else 'chinese-and-english-text-rendering'})",
-        f"[{'架构与测试拓扑' if chinese else 'Architecture and test topology'}](#{'架构与测试拓扑' if chinese else 'architecture-and-test-topology'})",
-        f"[{'客户复现' if chinese else 'Reproduction'}](#{'客户复现' if chinese else 'reproduction'})",
-        f"[{'结论边界' if chinese else 'Limits'}](#{'结论边界' if chinese else 'limits-and-boundaries'})",
-    ])
-    return "\n\n".join([" ".join(rendered), scope, f"> {author_line.lstrip('> ')}",
-                        "[English](README.md) | [中文](README_CN.md)", nav, "---"])
+    questions = []
+    p50 = p50_by_group(primary)
+    if None not in (p50.get("mai-image-2.6"), p50.get(f"{SHOWN_GPT_MODEL}-medium"), p50.get(f"{SHOWN_GPT_MODEL}-high")):
+        questions.append(
+            f"在 {primary['date']} 的同会话对比中，MAI-Image-2.6 与 GPT-Image-2.5 各档的耗时与出图成功率如何，同一 2.5 模型的两个部署相差多少？"
+            if chinese else
+            f"In the same-session comparison of {primary['date']}, how do MAI-Image-2.6 and GPT-Image-2.5 compare on latency and image-return rate, "
+            "and how much do two deployments of the same 2.5 model differ?")
+    if billing:
+        questions.append(
+            "按本账户的 Azure Cost Management 实际账单计算，MAI-Image-2.6 与 GPT-Image-2 / 2.5 各质量档位每千张图的实际成本是多少？"
+            if chinese else
+            "From this account's Azure Cost Management invoice, what is the actual cost per 1,000 images for MAI-Image-2.6 and each GPT-Image-2 / 2.5 quality tier?")
+    if gpt2:
+        questions.append(
+            f"对比上一代 GPT-Image-2（{gpt2['date']} 会话）的 low、medium、high 三档，MAI-Image-2.6 的耗时、输出 token 和成本表现如何？"
+            if chinese else
+            f"Against the previous generation, GPT-Image-2 ({gpt2['date']} session), how do MAI-Image-2.6 latency, output tokens and cost compare across low, medium and high?")
+    if hard_study:
+        questions.append(
+            "在中英文文字渲染（含长句、简繁体陷阱与多行排版的难题集）上，各模型与档位的字符准确率和整段正确率差距出在哪里？"
+            if chinese else
+            "On Chinese and English text rendering, including the hard set with long strings and simplified-vs-traditional traps, where do character and exact-segment gaps appear?")
+    if edits:
+        questions.append(
+            "在同一张真实照片的单处换帽图像编辑中，MAI-Image-2.6 与 GPT-Image-2 / 2.5 在分辨率、画面保真与标题字形上有哪些可测差异？"
+            if chinese else
+            "In a single-change image edit (headwear swap on one real photograph), what measurable differences appear between MAI-Image-2.6 and GPT-Image-2 / 2.5?")
+    if grounding:
+        questions.append(
+            "开启 MAI-Image-2.6 独有的 `web_grounding=true` 后，新品文字事实准确率、首试成功率与请求耗时如何变化？"
+            if chinese else
+            "What happens to product-text factual accuracy, first-attempt success rate and request latency when MAI-Image-2.6 enables `web_grounding=true`?")
+    if gpt2:
+        questions.append(
+            "在美国区域部署（East US 的 MAI 与 East US 2 的 GPT；9 种配置、17 题、2 轮）上，计费 token 与延迟排序是否与 Sweden Central 一致？"
+            if chinese else
+            "On US-region deployments (East US for MAI, East US 2 for GPT; 9 configurations, 17 prompts, 2 rounds), do billing tokens and latency ordering match the Sweden Central sessions?")
+        questions.append(
+            "GPT-Image-2 的 `quality` 与 `size` 参数如何决定方形、竖版与横版输出的输出 token 数与延迟？"
+            if chinese else
+            "How do GPT-Image-2's `quality` and `size` parameters determine output tokens and latency across square, portrait and landscape outputs?")
+    merged_cn = ("2026-12-07 并入本目录的两个早期专题保留原样：[Image-Generation-US-Region-Benchmark/](Image-Generation-US-Region-Benchmark/) 与 [GPT-Image-2-Token-Bucket-Benchmark/](GPT-Image-2-Token-Bucket-Benchmark/)。"
+                 if gpt2 else "")
+    merged_en = (" Two earlier projects merged into this folder on 2026-12-07 remain intact under [Image-Generation-US-Region-Benchmark/](Image-Generation-US-Region-Benchmark/) and [GPT-Image-2-Token-Bucket-Benchmark/](GPT-Image-2-Token-Bucket-Benchmark/)."
+                 if gpt2 else "")
+    pointer = (
+        f"实测结论、并排原图与指标表见[实现效果](#实现效果)，复现与离线核验命令见[操作步骤](#操作步骤)，全部离线测试与评分口径见 [{testing_doc}]({testing_doc})。{merged_cn}"
+        if chinese else
+        f"See [Results](#results) for the measured answers, side-by-side images and tables, [Steps](#steps) to verify or rerun each benchmark, and [{testing_doc}]({testing_doc}) for the offline test suite and scoring rules.{merged_en}")
+    spread_note_cn = f" {spread}" if spread else ""
+    spread_note_en = f" {spread}" if spread else ""
+    know = (
+        f"开始之前要知道 4 点：（1）本目录全部实测完成于 2026-09-07 至 2026-09-21（美国区域并入专题核价截至 2026-09-26）；"
+        "（2）MAI-Image-2.6（模型版本 2026-07-31）处于 Preview、无 SLA，Foundry 文档将 Languages 标为 `en`，中文结果是声明范围之外的观察；"
+        "（3）截至 2026-09-21，GPT-Image-2.5 尚无公开定价页，成本数字取自测试账户的 Azure Cost Management 实际账单；"
+        f"（4）画质没有数值评分，并排原图即证据，由读者直接判断。{spread_note_cn}"
+        if chinese else
+        f"Four things to know before you start: (1) all root measurements were taken between 2026-09-07 and 2026-09-21 (US-region merged chapter pricing verified on 2026-09-26); "
+        "(2) MAI-Image-2.6 (model version 2026-07-31) is in preview with no SLA, and its Foundry documentation lists Languages as `en`, so the Chinese text results are observed behaviour outside declared support; "
+        "(3) GPT-Image-2.5 has no published price page as of 2026-09-21, so cost figures come from Azure Cost Management actuals on the test account; "
+        f"(4) image quality has no numeric score — the side-by-side images are the evidence for the reader to judge.{spread_note_en}")
+    heading = "## 目的" if chinese else "## Purpose"
+    q_lines = "\n".join(f"{idx}. {q}" for idx, q in enumerate(questions, 1))
+    return "\n\n".join([heading, scope, q_lines, pointer, know])
 
 
 def deployment_spread(supplement, tier):
@@ -460,8 +519,9 @@ def text_misses(study):
     return {group: sorted(items) for group, items in sorted(misses.items())}
 
 
-def render_highlights(primary, supplement, gpt2, billing, hard_study, edits, has_grounding, language, spread=""):
+def render_highlights(primary, supplement, tier, gpt2, billing, hard_study, edits, grounding, text_studies, language, spread=""):
     chinese = language == "zh"
+    testing_doc = "docs/TESTING_CN.md" if chinese else "docs/TESTING.md"
     p50 = p50_by_group(primary)
     mai, med, high = p50.get("mai-image-2.6"), p50.get(f"{SHOWN_GPT_MODEL}-medium"), p50.get(f"{SHOWN_GPT_MODEL}-high")
     low = p50_by_group(supplement).get(f"{SHOWN_GPT_MODEL}-low") if supplement else None
@@ -471,12 +531,12 @@ def render_highlights(primary, supplement, gpt2, billing, hard_study, edits, has
         low_cn = f" 2.5 low 在 {supplement['date']} 自己的会话里 P50 {low:.2f} s，快于 MAI，但不是同一时段。" if low else ""
         low_en = f" 2.5 low, in its own session on {supplement['date']}, had a P50 of {low:.2f} s, faster than MAI but not the same session." if low else ""
         items.append(
-            (f"**同一会话里，MAI 的出图速度与 2.5 high 持平、慢于 2.5 medium；但这个倍数只对本次测的部署成立。** {returned}/{planned} 个样本返回图片；"
-             f"P50：MAI {mai:.2f} s，2.5 medium {med:.2f} s（{relation(mai / med, True)}），2.5 high {high:.2f} s（{relation(mai / high, True)}）。"
+            (f"[**同会话速度：MAI-Image-2.6 对 GPT-Image-2.5**](#同会话运行mai-image-26-对-gpt-image-25)：MAI 出图速度与 2.5 high 持平、慢于 2.5 medium；但倍数只对本次测的部署成立。"
+             f" {returned}/{planned} 个样本返回图片；P50：MAI {mai:.2f} s，2.5 medium {med:.2f} s（{relation(mai / med, True)}），2.5 high {high:.2f} s（{relation(mai / high, True)}）。"
              f"三组由同一客户端交错调用，没有区域或日期差。{low_cn}{(' ' + spread) if spread else ''}"
              if chinese else
-             f"**In one session, MAI is level with 2.5 high on speed and slower than 2.5 medium; the ratio holds for the deployments measured.** "
-             f"{returned}/{planned} samples returned images; P50: MAI {mai:.2f} s, 2.5 medium {med:.2f} s ({relation(mai / med, False)}), "
+             f"[**Same-session speed: MAI-Image-2.6 vs GPT-Image-2.5**](#same-session-run-mai-image-26-vs-gpt-image-25): MAI is level with 2.5 high on speed and slower than 2.5 medium; the ratio holds for the deployments measured."
+             f" {returned}/{planned} samples returned images; P50: MAI {mai:.2f} s, 2.5 medium {med:.2f} s ({relation(mai / med, False)}), "
              f"2.5 high {high:.2f} s ({relation(mai / high, False)}). The three were called alternately by one client, "
              f"with no region or date difference.{low_en}{(' ' + spread) if spread else ''}"))
     if billing:
@@ -484,13 +544,13 @@ def render_highlights(primary, supplement, gpt2, billing, hard_study, edits, has
         mai_cost, low_cost, med_cost, high_cost = (per["MAI-Image-2.6"], per["gpt-image-2.5 low"], per["gpt-image-2.5 medium"],
                                                     per["gpt-image-2.5 high"])
         items.append(
-            (f"**按本账户账单，MAI 每千张 ${mai_cost:.2f}：是 2.5 low（${low_cost:.2f}）的 {mai_cost / low_cost:.1f} 倍、"
-             f"2.5 medium（${med_cost:.2f}）的 {mai_cost / med_cost:.1f} 倍，比 2.5 high（${high_cost:.2f}）便宜 {1 - mai_cost / high_cost:.0%}。** "
+            (f"[**按本账户账单的每千张成本**](#每张图的实际成本来自本账户账单)：MAI 每千张 ${mai_cost:.2f}，是 2.5 low（${low_cost:.2f}）的 {mai_cost / low_cost:.1f} 倍、"
+             f"2.5 medium（${med_cost:.2f}）的 {mai_cost / med_cost:.1f} 倍，比 2.5 high（${high_cost:.2f}）便宜 {1 - mai_cost / high_cost:.0%}。"
              "单价来自 Azure Cost Management 的实际计费，不是定价页；2.5 尚无公布价。「贵」只有先说清对比档位才成立；各档的画面差异在并排图里。"
              if chinese else
-             f"**On this account's invoice, MAI costs ${mai_cost:.2f} per 1,000 images: {mai_cost / low_cost:.1f}x 2.5 low (${low_cost:.2f}), "
-             f"{mai_cost / med_cost:.1f}x 2.5 medium (${med_cost:.2f}) and {1 - mai_cost / high_cost:.0%} less than 2.5 high (${high_cost:.2f}).** "
-             "Rates come from Azure Cost Management actuals, not a price page; 2.5 has no published price. \"Expensive\" only holds once "
+             f"[**Actual invoice cost per 1,000 images**](#actual-cost-per-image-from-this-accounts-invoice): MAI costs ${mai_cost:.2f} per 1,000 images — {mai_cost / low_cost:.1f}x 2.5 low (${low_cost:.2f}), "
+             f"{mai_cost / med_cost:.1f}x 2.5 medium (${med_cost:.2f}) and {1 - mai_cost / high_cost:.0%} less than 2.5 high (${high_cost:.2f})."
+             " Rates come from Azure Cost Management actuals, not a price page; 2.5 has no published price. \"Expensive\" only holds once "
              "the comparison tier is named; what each tier's images look like is in the side-by-side tables."))
     if gpt2:
         g = p50_by_group(gpt2)
@@ -504,12 +564,12 @@ def render_highlights(primary, supplement, gpt2, billing, hard_study, edits, has
             cost_en = f" Cost per 1,000 images: MAI ${mai_cost:.2f}, {1 - mai_cost / g2m:.0%} less than GPT-Image-2 medium (${g2m:.2f}) and {1 - mai_cost / g2h:.0%} less than high (${g2h:.2f})."
         if None not in (mai2, low2, med2, high2):
             items.append(
-                (f"**对上一代 GPT-Image-2（{gpt2['date']} 会话）：MAI 快于其 medium 与 high，慢于 low。** P50：MAI {mai2:.2f} s，"
-                 f"GPT-Image-2 low {low2:.2f} s（{relation(mai2 / low2, True)}）、medium {med2:.2f} s（{relation(mai2 / med2, True)}）、high {high2:.2f} s（{relation(mai2 / high2, True)}）。"
+                (f"[**对上一代 GPT-Image-2（{gpt2['date']} 会话）**](#gpt-image-2-会话mai-image-26-对-gpt-image-2)：MAI 快于其 medium 与 high，慢于 low。"
+                 f" P50：MAI {mai2:.2f} s，GPT-Image-2 low {low2:.2f} s（{relation(mai2 / low2, True)}）、medium {med2:.2f} s（{relation(mai2 / med2, True)}）、high {high2:.2f} s（{relation(mai2 / high2, True)}）。"
                  f"GPT-Image-2 部署在 {region}、另一个账户，耗时差里含区域因素，不能全归为模型。{cost_cn}"
                  if chinese else
-                 f"**Against the previous generation, GPT-Image-2 ({gpt2['date']} session): MAI is faster than its medium and high tiers and slower than low.** "
-                 f"P50: MAI {mai2:.2f} s; GPT-Image-2 low {low2:.2f} s ({relation(mai2 / low2, False)}), medium {med2:.2f} s ({relation(mai2 / med2, False)}), "
+                 f"[**Previous generation, GPT-Image-2 ({gpt2['date']} session)**](#gpt-image-2-session-mai-image-26-vs-gpt-image-2): MAI is faster than its medium and high tiers and slower than low."
+                 f" P50: MAI {mai2:.2f} s; GPT-Image-2 low {low2:.2f} s ({relation(mai2 / low2, False)}), medium {med2:.2f} s ({relation(mai2 / med2, False)}), "
                  f"high {high2:.2f} s ({relation(mai2 / high2, False)}). GPT-Image-2 was deployed in {region} on a separate account, so the latency gap includes a "
                  f"region difference and is not attributable to the models alone.{cost_en}"))
     if hard_study:
@@ -520,11 +580,11 @@ def render_highlights(primary, supplement, gpt2, billing, hard_study, edits, has
         miss_text_cn = "；".join(f"{group_label(g)} 漏 {len(v)} 处（{'、'.join(v)}）" for g, v in gpt_miss.items()) or "GPT-Image-2 三档与 flare 六档全部满分"
         miss_text_en = "; ".join(f"{group_label(g)} missed {len(v)} ({', '.join(v)})" for g, v in gpt_miss.items()) or "every GPT-Image-2 and flare tier scored 100%"
         items.append(
-            (f"**难题集文字渲染：MAI 中英文{'都 100%' if mai_ok else '未全对'}，含简繁体陷阱。** 6 个场景 × 2 语言 × 2 轮，"
-             f"由校准过的视觉判读器读回：{miss_text_cn}。官方文档把 MAI 的 Languages 标为 `en`，中文结果是声明范围之外的观察。"
+            (f"[**难题集文字渲染**](#中英文文字渲染难题集)：MAI 中英文{'都 100%' if mai_ok else '未全对'}，含简繁体陷阱。"
+             f" 6 个场景 × 2 语言 × 2 轮，由校准过的视觉判读器读回：{miss_text_cn}。官方文档把 MAI 的 Languages 标为 `en`，中文结果是声明范围之外的观察。"
              if chinese else
-             f"**Hard-set text rendering: MAI scores {'100% in both languages' if mai_ok else 'below 100%'}, including the "
-             f"simplified-vs-traditional trap.** 6 scenes × 2 languages × 2 rounds, read back by a calibrated vision judge: "
+             f"[**Hard-set text rendering**](#chinese-and-english-text-rendering-hard-set): MAI scores {'100% in both languages' if mai_ok else 'below 100%'}, including the "
+             f"simplified-vs-traditional trap. 6 scenes × 2 languages × 2 rounds, read back by a calibrated vision judge: "
              f"{miss_text_en}. The documentation lists MAI's Languages as `en`; the Chinese result is an observation outside "
              "that declared scope."))
     if edits:
@@ -538,33 +598,122 @@ def render_highlights(primary, supplement, gpt2, billing, hard_study, edits, has
         mai = next((o for o in all_outputs if o["group"] == "mai-image-2.6"), None)
         mai_size = f"{mai['width']}×{mai['height']}" if mai else ""
         kept_cn = f"{len(all_outputs)} 张输出全部保住 5/5 保持项" if all_kept else "并非每张输出都保住全部保持项"
-        kept_en = (f"all {len(all_outputs)} outputs keep every preservation item" if all_kept
+        kept_en = (f"all {len(all_outputs)} outputs keep every preservation item (5/5)" if all_kept
                    else "not every output keeps every preservation item")
         items.append(
-            (f"**图像编辑：三个模型都换上了博士帽，{kept_cn}。** 可测的差别在分辨率与标题字形：MAI 输出 {mai_size}（端点 1,048,576 像素上限），"
-             f"色彩与取景几乎等同原图，像只重绘了头部，但拉丁字母笔画变软、四个汉字变形；GPT 侧（{'、'.join(sizes)}）分辨率更高，"
+            (f"[**图像编辑（第 12 题）**](#test-12-换帽子图像编辑)：三个模型都换上了博士帽，{kept_cn}。"
+             f" 可测的差别在分辨率与标题字形：MAI 输出 {mai_size}（1.04 MP，端点 1,048,576 像素上限），"
+             f"色彩与取景几乎等同原图，像只重绘了头部，但拉丁字母笔画变软、四个汉字变形；GPT 侧（{'、'.join(sizes)}，约 1.57 MP）分辨率更高，"
              "整幅重生成，构图与身份保持但纹理与色彩重绘，2.5 medium 两轮都把标题 ADVISORS 拼成 ASVISORS。逐图清单见第 12 题。"
              if chinese else
-             f"**Image edit: all three models add the graduation cap, and {kept_en}.** The measurable differences are resolution and title glyphs: MAI returns "
-             f"{mai_size} (the endpoint's 1,048,576-pixel ceiling), matching the input in colour and framing and reading as a head-only repaint, but softening "
-             f"the Latin strokes and distorting the four Chinese characters; the GPT runs ({', '.join(sizes)}) return a higher resolution and regenerate the "
-             "whole frame, keeping composition and identity but re-rendering texture and colour, and 2.5 medium misspells the title ADVISORS as ASVISORS in "
-             "both rounds. Per-image checklists in Scenario 12."))
-    if has_grounding:
+             f"[**Image edit (Scenario 12)**](#test-12-headwear-swap-image-edit): all three models add the graduation cap, and {kept_en}."
+             f" The measurable differences are resolution and title glyphs: MAI returns {mai_size} (1.04 MP, the endpoint's 1,048,576-pixel ceiling), "
+             f"matching the input in colour and framing and reading as a head-only repaint, but softening the Latin strokes and distorting the four Chinese "
+             f"characters; the GPT runs ({', '.join(sizes)}, about 1.57 MP) return a higher resolution and regenerate the whole frame, keeping composition and "
+             "identity but re-rendering texture and colour, and 2.5 medium misspells the title ADVISORS as ASVISORS in both rounds. Per-image checklists in Scenario 12."))
+    if grounding:
+        planned_g = grounding.get("planned_samples", 12)
+        if grounding.get("samples"):
+            sel = [s for s in grounding["samples"] if s["prompt_idx"] in (1, 2)]
+            off_rows = [s for s in sel if s["web_grounding"] is False]
+            on_rows = [s for s in sel if s["web_grounding"] is True]
+            sel_ids = {(s["group"], s["round"], s["prompt_idx"]) for s in sel}
+            on_408 = sum(1 for a in grounding.get("unsuccessful_attempts", [])
+                         if (a["group"], a["round"], a["prompt_idx"]) in sel_ids and a.get("http_status") == 408)
+            detail_cn = (f"完整补测 {planned_g} 个正式样本；选例 {len(sel)} 张图中，关闭联网首试成功 {sum(s['first_attempt_ok'] for s in off_rows)}/{len(off_rows)}、"
+                         f"开启联网首试成功 {sum(s['first_attempt_ok'] for s in on_rows)}/{len(on_rows)} 且出现 {on_408} 次 HTTP 408。")
+            detail_en = (f"The supplement holds {planned_g} formal samples; across the {len(sel)} displayed images, first-attempt success moved from "
+                         f"{sum(s['first_attempt_ok'] for s in off_rows)}/{len(off_rows)} (off) to {sum(s['first_attempt_ok'] for s in on_rows)}/{len(on_rows)} (on) "
+                         f"with {on_408} HTTP 408 responses.")
+        else:
+            detail_cn = f"完整补测 {planned_g} 个正式样本。"
+            detail_en = f"The supplement holds {planned_g} formal samples."
         items.append(
-            ("**`web_grounding=true` 可以在生成时补充联网信息。** 开启后模型从 Bing Search 检索当前信息作为额外上下文，"
-             "实测让两个题目的产品文字事实从错误变为与官方发布一致；代价是首试成功率下降、耗时明显上升。这是 MAI 独有参数，无 GPT 对照。"
+            (f"[**联网信息补充（`web_grounding=true`）**](#联网信息补充测试)：开启后模型从 Bing Search 检索当前信息作为额外上下文，"
+             f"实测让两个题目的产品文字事实从错误变为与官方发布一致；代价是首试成功率下降、耗时明显上升。{detail_cn}这是 MAI 独有参数，无 GPT 对照。"
              if chinese else
-             "**`web_grounding=true` adds current web information at generation time.** The model retrieves current "
-             "information from Bing Search as extra context, which moved the product text facts in two subjects from "
-             "wrong to matching the official announcement; the cost is a lower first-attempt success rate and clearly "
-             "higher latency. This is a MAI-only parameter with no GPT counterpart."))
-    heading = "## 本仓库实测说明了什么" if chinese else "## What the Measurements Show"
-    scope = (f"以下 {len(items)} 条都只依据本仓库的实测记录；MAI-Image-2.6 处于 Preview，无 SLA。画质没有数值分数：并排图是证据，读者的判断是结论。"
+             f"[**Web grounding (`web_grounding=true`)**](#web-grounding-test): the model retrieves current information from Bing Search as extra context, "
+             f"moving the product text facts in two subjects from wrong to matching the official announcement at the cost of lower first-attempt success and "
+             f"higher latency. {detail_en} This is a MAI-only parameter with no GPT counterpart."))
+    if gpt2:
+        items.append(
+            ("[**并入专题：美国区域部署对比**](#并入专题美国区域部署对比)：East US（MAI）与 East US 2（GPT）单会话 9 种配置 × 17 题 × 2 轮共 306 张正式图（模型费用 $13.82），"
+             "各配置计费 token 与 Sweden Central 完全一致；P50 耗时：MAI 30.02 s、GPT-Image-2.5 Flare low 20.55 s、2.5 Flare high 35.26 s、GPT-Image-2 high 150.64 s，但快慢排序与早期运行不同。"
              if chinese else
-             f"All {len(items)} items rest on the measurements in this repository; MAI-Image-2.6 is in preview with no SLA. "
+             "[**Merged chapter: US-region deployments**](#merged-chapter-us-region-deployments): East US (MAI) and East US 2 (GPT), 9 configurations × 17 prompts × 2 rounds = 306 formal images ($13.82 model spend); "
+             "billing tokens match Sweden Central across every configuration, with P50 latencies of MAI 30.02 s, GPT-Image-2.5 Flare low 20.55 s, 2.5 Flare high 35.26 s and GPT-Image-2 high 150.64 s, while latency ordering differs from earlier runs."))
+        items.append(
+            ("[**并入专题：GPT-Image-2 Token 分桶分析**](#并入专题gpt-image-2-token-分桶分析)：`gpt-image-2`（`v2026-04-21`）3 种尺寸 × 3 个质量共 9 组实测表明输出 token 仅由 `(size, quality)` 决定，与提示词无关；"
+             "1024x1024 下 low / medium / high 固定返回 208 / 805 / 3,171 token（耗时 19.6 s / 59.7 s / 187.9 s），1024x1536 high 为 5,574 token。"
+             if chinese else
+             "[**Merged chapter: GPT-Image-2 token buckets**](#merged-chapter-gpt-image-2-token-buckets): `gpt-image-2` (`v2026-04-21`) across 3 sizes × 3 qualities (9 combinations) confirms output tokens depend strictly on `(size, quality)` and not prompt content; "
+             "at 1024x1024, low / medium / high return 208 / 805 / 3,171 tokens (19.6 s / 59.7 s / 187.9 s), and 1024x1536 high returns 5,574 tokens."))
+    root = Path(__file__).resolve().parents[1]
+    archives = []
+    for run in (primary, supplement, tier, gpt2):
+        if run:
+            archives.append(f"[{run['archive']}]({run['archive']})")
+    for study in text_studies:
+        if study:
+            archives.append(f"[{study['archive']}]({study['archive']})")
+    for edit, _ in edits:
+        archives.append(f"[{edit['archive']}]({edit['archive']})")
+    if grounding:
+        archives.append(f"[{GROUNDING_ARCHIVE}]({GROUNDING_ARCHIVE})")
+    if billing:
+        archives.append(f"[{billing['archive']}]({billing['archive']})")
+    for retired in RETIRED_ARCHIVES:
+        if (root / retired).is_dir():
+            archives.append(f"[{retired}]({retired})")
+    archive_links = "、".join(archives) if chinese else ", ".join(archives)
+    merged_src_cn = ("两个并入专题各自保留完整原始文件与 README：[Image-Generation-US-Region-Benchmark/](Image-Generation-US-Region-Benchmark/) 与 [GPT-Image-2-Token-Bucket-Benchmark/](GPT-Image-2-Token-Bucket-Benchmark/)。"
+                     if gpt2 else "")
+    merged_src_en = (" Both merged chapters keep their own original files and READMEs intact: [Image-Generation-US-Region-Benchmark/](Image-Generation-US-Region-Benchmark/) and [GPT-Image-2-Token-Bucket-Benchmark/](GPT-Image-2-Token-Bucket-Benchmark/)."
+                     if gpt2 else "")
+    where_from = (
+        f"数据来源：主线及分项测试于 2026-09-07 至 2026-09-21 在同一台 Windows 工作站上运行，部署位于 Sweden Central（GPT-Image-2 会话位于 East US 2）。"
+        f"所有原始图片、请求记录、判读转录与账单响应均归档在 [data/](data/) 下：{archive_links}；离线测试与评分口径见 [{testing_doc}]({testing_doc})。{merged_src_cn}"
+        if chinese else
+        f"Where they come from: the root sessions ran between 2026-09-07 and 2026-09-21 from one Windows workstation against deployments in Sweden Central (and East US 2 for the GPT-Image-2 session). "
+        f"All raw images, attempt logs, judge transcriptions and Cost Management responses live under [data/](data/): {archive_links}; offline checks and scoring rules are documented in [{testing_doc}]({testing_doc}).{merged_src_en}")
+    heading = "## 实现效果" if chinese else "## Results"
+    scope = (f"按测试主题排列的 {len(items)} 个实测结果，全部只依据本仓库归档记录；MAI-Image-2.6 处于 Preview，无 SLA。画质没有数值分数：并排图是证据，读者的判断是结论。"
+             if chinese else
+             f"{len(items)} measured results, all resting on the archived records in this repository; MAI-Image-2.6 is in preview with no SLA. "
              "Image quality has no numeric score: the side-by-side images are the evidence and the reader's judgement is the conclusion.")
-    return "\n\n".join([heading, scope] + [f"{index}. {text}" for index, text in enumerate(items, 1)])
+    list_block = "\n".join(f"{index}. {text}" for index, text in enumerate(items, 1))
+    return "\n\n".join([heading, scope, list_block, where_from])
+
+
+def render_merged_chapters(language):
+    chinese = language == "zh"
+    us_section = "\n\n".join([
+        "### 并入专题：美国区域部署对比" if chinese else "### Merged Chapter: US-Region Deployments",
+        ("该专题于 2026-12-07 并入本目录，保留原始目录 [Image-Generation-US-Region-Benchmark/](Image-Generation-US-Region-Benchmark/) 及其全部数据与文档不变。"
+         "它在单次交错会话中覆盖 East US（MAI-Image-2.6）与 East US 2（GPT-Image-2、GPT-Image-2.5 Flare 与 Sunburst）共 9 种配置 × 17 道提示词 × 2 轮 = 306 张正式图（模型费用 $13.82，另有 9 张预热图 $0.38）。"
+         if chinese else
+         "Merged on 2026-12-07 with its original folder [Image-Generation-US-Region-Benchmark/](Image-Generation-US-Region-Benchmark/), data and README unchanged. "
+         "One interleaved session measured 9 configurations across East US (MAI-Image-2.6) and East US 2 (GPT-Image-2, GPT-Image-2.5 Flare and Sunburst) over 17 prompts and 2 rounds = 306 formal images ($13.82 model spend, plus $0.38 for 9 warm-up images)."),
+        ("核心实测：所有固定档位及 `auto` 回显档位的计费输出 token 数与 Sweden Central 归档完全一致。P50 耗时分别为 MAI-Image-2.6 30.02 s、GPT-Image-2.5 Flare low 20.55 s、2.5 Flare high 35.26 s、GPT-Image-2 high 150.64 s；"
+         "配置间的延迟快慢排序与早期 Sweden Central 运行并不完全一致。完整表格与对比见 [Image-Generation-US-Region-Benchmark/README.md](Image-Generation-US-Region-Benchmark/README.md)。"
+         if chinese else
+         "Key findings: billing output tokens match the Sweden Central archives across every fixed tier and echoed `auto` tier. Median (P50) latencies are MAI-Image-2.6 30.02 s, GPT-Image-2.5 Flare low 20.55 s, 2.5 Flare high 35.26 s and GPT-Image-2 high 150.64 s; "
+         "the fastest-to-slowest ordering differs from the earlier Sweden Central sessions. Full tables live in [Image-Generation-US-Region-Benchmark/README.md](Image-Generation-US-Region-Benchmark/README.md)."),
+    ])
+    bucket_section = "\n\n".join([
+        "### 并入专题：GPT-Image-2 Token 分桶分析" if chinese else "### Merged Chapter: GPT-Image-2 Token Buckets",
+        ("该专题于 2026-12-07 并入本目录，保留原始目录 [GPT-Image-2-Token-Bucket-Benchmark/](GPT-Image-2-Token-Bucket-Benchmark/) 及其数据与中英文 README 不变。"
+         "实验使用 East US 2 的 `gpt-image-2`（`v2026-04-21`，GlobalStandard，capacity=9）测试 3 种尺寸（1024x1024、1024x1536、1536x1024）× 3 个质量档（low、medium、high）共 9 组。"
+         if chinese else
+         "Merged on 2026-12-07 with its original folder [GPT-Image-2-Token-Bucket-Benchmark/](GPT-Image-2-Token-Bucket-Benchmark/), data and bilingual READMEs unchanged. "
+         "It benchmarks `gpt-image-2` (`v2026-04-21`, East US 2, GlobalStandard, capacity=9) across 3 sizes (1024x1024, 1024x1536, 1536x1024) × 3 quality tiers (low, medium, high) = 9 combinations."),
+        ("核心实测：输出 token 数完全由 `(size, quality)` 决定，与提示词长度和内容无关。1024x1024 下 low / medium / high 固定返回 208 / 805 / 3,171 token（延迟 19.6 s / 59.7 s / 187.9 s）；"
+         "1024x1536 为 365 / 1,415 / 5,574 token，1536x1024 为 358 / 1,401 / 5,546 token。完整矩阵见 [GPT-Image-2-Token-Bucket-Benchmark/README-CN.md](GPT-Image-2-Token-Bucket-Benchmark/README-CN.md)。"
+         if chinese else
+         "Key findings: output token count is strictly deterministic from `(size, quality)` and independent of prompt content. At 1024x1024, low / medium / high return 208 / 805 / 3,171 tokens (latency 19.6 s / 59.7 s / 187.9 s); "
+         "1024x1536 returns 365 / 1,415 / 5,574 tokens and 1536x1024 returns 358 / 1,401 / 5,546 tokens. Full matrices live in [GPT-Image-2-Token-Bucket-Benchmark/README.md](GPT-Image-2-Token-Bucket-Benchmark/README.md)."),
+    ])
+    return "\n\n".join([us_section, bucket_section])
 
 
 # --------------------------------------------------------------------------------------------------
@@ -640,6 +789,8 @@ def render_edit_scenario(edits, language):
         correction = ""
         if edit.get("supersedes"):
             reason = edit["supersedes"]["reason"][language]
+            if not chinese:
+                reason = re.sub(r"\bThis run\b", f"The {date} session", reason)
             superseded_archive = edit["supersedes"].get("archive")
             if superseded_archive:
                 reason += (f" 被作废的运行：[{superseded_archive}]({superseded_archive})。" if chinese else
@@ -651,7 +802,7 @@ def render_edit_scenario(edits, language):
                 reason += ((f" 本轮的 MAI 图不是重新调用的：它们就是那次运行的 {files}（请求于 {'、'.join(dates)}）。"
                             "MAI 的编辑接口没有尺寸参数，它的调用不受这个参数错误影响，所以没有重跑；它的耗时与同轮 GPT 三档不是同一时段。")
                            if chinese else
-                           (f" The MAI images in this run were not new calls: they are that run's {files} (requested {', '.join(dates)}). MAI's edit endpoint has "
+                           (f" The MAI images in the {date} edit session were not new calls: they are that run's {files} (requested {', '.join(dates)}). MAI's edit endpoint has "
                             "no size parameter, so its calls were unaffected by the mistake and were not repeated; their latency is not the same session as the "
                             "GPT tiers in the same round."))
             correction = f"**{'协议更正' if chinese else 'Protocol correction'}**\n\n{reason}"
@@ -683,6 +834,8 @@ def render_edit_scenario(edits, language):
         reading = edit.get("summary_observation", {}).get(language)
         if not reading:
             raise ValueError(f"{archive_path}: the edit review must carry a bilingual summary observation")
+        if chinese:
+            reading = reading.replace("约 157 万像素", "约 1.57 MP，即 157 万像素").replace("104 万像素", "1.04 MP，即 104 万像素")
         sub_heading = (f"#### MAI-Image-2.6 对 {generation}（{date}）" if chinese else f"#### MAI-Image-2.6 vs {generation} ({date})")
         blocks.extend([sub_heading, f"**{'受控变量' if chinese else 'Controlled variables'}**", controlled])
         if correction:
@@ -823,13 +976,13 @@ def render_overview(primary, supplement, tier, gpt2, billing, edits, text_studie
     spread = spread_sentence(deployment_spread(supplement, tier), language)
     if spread:
         limits += ("\n\n" + ("**同一模型不同部署的耗时差**：" if chinese else "**Latency spread between two deployments of one model**: ") + spread)
-    body = f"""## {heading('Same-Session Run: MAI-Image-2.6 vs GPT-Image-2.5', '同会话运行：MAI-Image-2.6 对 GPT-Image-2.5')}
+    body = f"""### {heading('Same-Session Run: MAI-Image-2.6 vs GPT-Image-2.5', '同会话运行：MAI-Image-2.6 对 GPT-Image-2.5')}
 
 [{'逐题图片' if chinese else 'Side-by-side images'}](#{'并排图片对比' if chinese else 'side-by-side-image-comparison'}) | [{'测量记录' if chinese else 'Measurements'}]({primary['archive']}/5way_v2_results.json) | [{'指标' if chinese else 'Metrics'}]({primary['archive']}/summary.json) | [{'请求记录' if chinese else 'Attempts'}]({primary['archive']}/attempts.jsonl)
 
-**{'本轮' if chinese else 'This run returned images for'} {summary['successful_samples']}/{summary['formal_samples']} {'个正式样本返回图片' if chinese else 'formal samples'}{'，' if chinese else '; '}{summary['failed_samples']} {'个未返回；另有' if chinese else 'returned no image; the'} {summary['warmup_samples']} {'次预热不计入分母。' if chinese else 'warmups are excluded from the denominator.'}** {'三组由同一客户端在同一区域交错调用，耗时差可以直接比较；画质没有数值分数，见并排图。' if chinese else 'The three configurations were called alternately by one client in one region, so latency differences are directly comparable; image quality has no numeric score, see the side-by-side images.'}
+**{'本轮' if chinese else f'The {primary["date"]} session returned images for'} {summary['successful_samples']}/{summary['formal_samples']} {'个正式样本返回图片' if chinese else 'formal samples'}{'，' if chinese else '; '}{summary['failed_samples']} {'个未返回；另有' if chinese else 'returned no image; the'} {summary['warmup_samples']} {'次预热不计入分母。' if chinese else 'warmups are excluded from the denominator.'}** {'三组由同一客户端在同一区域交错调用，耗时差可以直接比较；画质没有数值分数，见并排图。' if chinese else 'The three configurations were called alternately by one client in one region, so latency differences are directly comparable; image quality has no numeric score, see the side-by-side images.'}
 
-### {heading('Test Contract', '测试口径')}
+#### {heading('Test Contract', '测试口径')}
 
 {contract}
 
@@ -847,27 +1000,25 @@ flowchart LR
     evidence --> summary["Offline validation and report"]
 ```
 
-### {heading('Performance and Reliability', '耗时与请求成功情况')}
+#### {heading('Performance and Reliability', '耗时与请求成功情况')}
 
 {metrics_table(primary, language)}
 
 {timing}
 
-### {heading('Exceptions and Waiting', '异常与等待')}
+#### {heading('Exceptions and Waiting', '异常与等待')}
 
 {exception_section(primary, language)}
 
-### {heading('Every Scenario, Both Rounds', '逐场景两轮耗时')}
+#### {heading('Every Scenario, Both Rounds', '逐场景两轮耗时')}
 
 {'单位为秒；失败格对应原始请求记录，不用其他轮次替换。' if chinese else 'Seconds; failed cells remain tied to their original requests and are not replaced by another round.'}
 
 {prompt_latency_table(primary, language)}
 
-### {heading('Measured API Settings', '本轮实际接口设置')}
+#### {heading('Measured API Settings', '本轮实际接口设置')}
 
 {api}
-
-{reproduction_section(primary, supplement, tier, gpt2, edits, grounding, text_studies, billing, language)}
 
 {'证据目录' if chinese else 'Evidence directory'}: [{primary['archive']}]({primary['archive']}). {'含原始图片、测量记录、逐次请求、响应元数据和执行时的源码副本；' if chinese else 'Original images, measurement records, attempts, response metadata and the source snapshot that ran; '}{'提示词 SHA-256' if chinese else 'prompt SHA-256'}: `{summary['prompts_sha256']}`.
 """
@@ -884,8 +1035,8 @@ def render_gpt2_section(gpt2, billing, language):
     summary = gpt2["summary"]
     gpt_region = region_label(next((r for g, r in gpt2["group_regions"].items() if g != "mai-image-2.6"), None))
     mai_region = region_label(gpt2["group_regions"].get("mai-image-2.6"))
-    heading = ("## GPT-Image-2 会话：MAI-Image-2.6 对 GPT-Image-2" if chinese else
-               "## GPT-Image-2 Session: MAI-Image-2.6 vs GPT-Image-2")
+    heading = ("### GPT-Image-2 会话：MAI-Image-2.6 对 GPT-Image-2" if chinese else
+               "### GPT-Image-2 Session: MAI-Image-2.6 vs GPT-Image-2")
     question = ("**问题**：GPT-Image-2 是上一代，也是目前唯一有公布价格的 GPT 图像模型。MAI 对它的三个档位，出图速度和 token 各是多少。"
                 if chinese else
                 "**Question**: GPT-Image-2 is the previous generation and the only GPT image model with a published price. Against its three tiers, "
@@ -896,7 +1047,7 @@ def render_gpt2_section(gpt2, billing, language):
                   if chinese else
                   f"**Controlled**: one client, the same eleven prompts, 1024x1024, two rounds, four configurations interleaved in fixed order, completed "
                   f"in one session on {gpt2['date']}. **Not controlled**: MAI is deployed in {mai_region} and GPT-Image-2 in {gpt_region} on another "
-                  "account, so the latency gap contains region and transport effects that cannot be separated from this run's data. The 2.5 same-session "
+                  f"account, so the latency gap contains region and transport effects that cannot be separated from the {gpt2['date']} session's data. The 2.5 same-session "
                   "run above does not have this problem (one account, one region).")
     rows = []
     for label, group in zip(gpt2["labels"], summary["groups"]):
@@ -960,7 +1111,7 @@ def render_tier_section(supplement, tier, language):
                if chinese else
                ["Configuration", "Successful / planned", "Returned output tokens", "Mean latency (s)",
                 "P50 (s)", "Descriptive P95 (s)", "Mean PNG (KiB)"])
-    heading = "## GPT-Image-2.5 的六个质量档位" if chinese else "## The Six GPT-Image-2.5 Quality Tiers"
+    heading = "### GPT-Image-2.5 的六个质量档位" if chinese else "### The Six GPT-Image-2.5 Quality Tiers"
     intro = (f"`gpt-image-2.5-flare` 和 `gpt-image-2.5-sunburst` 接受六个质量档位。low、medium、high 来自 {supplement['date']} 的运行，"
              f"xhigh、max、auto 来自 {tier['date']} 的运行，两次使用同一客户端、同一提示词文件和同一部署，区域 {supplement['region']}。"
              "显式指定某一档时，输出 token 是固定值，两个部署完全一致；`auto` 不是这样，见表下说明。这两次与上一节不是同一会话，跨节比耗时要连带日期。"
@@ -985,7 +1136,7 @@ def render_tier_section(supplement, tier, language):
         divergence_cn = (f"另外，`auto` 自报为某一档时，返回的 output token 不一定等于显式请求该档时的固定值：本轮出现了 {listed} 这样的值，"
                          "而显式请求同一档位在 22/22 个样本上都返回同一个固定值。也就是说 `auto` 并不等同于替你选了某个档位，它的开销无法由自报档位推算。")
         divergence_en = (f" Moreover, when `auto` reports a tier, the returned output-token count is not necessarily the fixed value that "
-                         f"tier returns when requested explicitly: this run produced {', '.join(str(token) for token in extra)}, while every "
+                         f"tier returns when requested explicitly: the {tier['date']} session produced {', '.join(str(token) for token in extra)}, while every "
                          "explicitly requested tier returned one constant across all 22 of its samples. `auto` is therefore not equivalent to "
                          "selecting that tier, and its cost cannot be derived from the tier it reports.")
     auto_note = ("`auto` 不是一个固定档位。服务按请求自行选择，并在响应里回显它实际使用的档位。上表的 `auto` 行在括号中列出服务自报的档位及次数，取自响应字段。"
@@ -1009,7 +1160,7 @@ def render_cost_section(billing, language):
     per_image = billing["usd_per_1000_images"]
     tokens = billing["tokens_per_1024_image"]
     mai_cost = per_image["MAI-Image-2.6"]
-    heading = "## 每张图的实际成本（来自本账户账单）" if chinese else "## Actual Cost per Image, from This Account's Invoice"
+    heading = "### 每张图的实际成本（来自本账户账单）" if chinese else "### Actual Cost per Image, from This Account's Invoice"
     question = ("**问题**：MAI-Image-2.6 到底贵不贵。答案取决于跟哪个模型的哪个质量档位比，而档位之间的算力相差 36 倍。"
                 if chinese else
                 "**Question**: is MAI-Image-2.6 expensive? The answer depends on which model and which quality tier it is compared against, "
@@ -1073,7 +1224,9 @@ def render_cost_section(billing, language):
     evidence = (f"证据：[{billing['archive']}]({billing['archive']})（原始 Cost Management 响应；`scripts/effective_prices.py --check` 可离线重算）。"
                 if chinese else
                 f"Evidence: [{billing['archive']}]({billing['archive']}) (raw Cost Management response; `scripts/effective_prices.py --check` recomputes it offline).")
-    return "\n\n".join([heading, question, source, price_table, cost_table, reading, *alignment, boundary, evidence])
+    rate_heading = "#### 实际计费单价" if chinese else "#### Billed Token Rates"
+    cost_heading = "#### 每千张图片成本" if chinese else "#### Cost per 1,000 Images"
+    return "\n\n".join([heading, question, source, rate_heading, price_table, cost_heading, cost_table, reading, *alignment, boundary, evidence])
 
 
 # --------------------------------------------------------------------------------------------------
@@ -1135,7 +1288,7 @@ def render_text_images(study, language):
              f"One table per scene: the columns are the configurations shown here ({shown}; sunburst images are in the evidence directory), "
              "rows are the English and Chinese versions, with both rounds' character scores and what "
              "the judge read under each image. Round 1 is shown by default; when only round 2 missed, round 2 is shown and marked (r2). Click an image for the original.")
-    return "\n\n".join([f"**{'实际输出' if chinese else 'Actual outputs'}**", intro, *blocks])
+    return "\n\n".join([f"#### {'实际输出' if chinese else 'Actual outputs'}", intro, *blocks])
 
 
 def render_text_section(study, language):
@@ -1151,7 +1304,7 @@ def render_text_section(study, language):
     first_pair = scenes[0]["pair_id"]
     kept_groups = sorted(study["summary"])
     if hard:
-        heading = ("## 中英文文字渲染：难题集" if chinese else "## Chinese and English Text Rendering: Hard Set")
+        heading = ("### 中英文文字渲染：难题集" if chinese else "### Chinese and English Text Rendering: Hard Set")
         question = ("**问题**：上一节的短词每个模型都接近满分，没有区分度。换成专门针对中文难点的题目——长句、简繁体陷阱、数字混排、竖排、多行、手写——"
                     "且 2.5 两个部署的每个档位都测，差距会在哪里出现。"
                     if chinese else
@@ -1159,7 +1312,7 @@ def render_text_section(study, language):
                     "With scenes built around known Chinese failure modes (long strings, simplified-vs-traditional traps, digits mixed with script, "
                     "vertical layout, multi-line, handwriting) and every tier of both 2.5 deployments measured, where do gaps appear?")
     else:
-        heading = "## 中英文文字渲染" if chinese else "## Chinese and English Text Rendering"
+        heading = "### 中英文文字渲染" if chinese else "### Chinese and English Text Rendering"
         question = ("**问题**：同一个场景，只把要写的文字从英文换成中文，模型把字写对的比例差多少。"
                     if chinese else
                     "**Question**: for the same scene, with only the language of the required text changed, how much does the share of "
@@ -1337,12 +1490,12 @@ def render_grounding_section(summary, archive_path, language):
              "Both subjects ask the model to put real product information into a poster. Subject 1 asks for every officially announced colour name and the "
              "screen-size options; subject 2 asks for the product name, screen size, computing platform, the officially named convertible modes and which "
              "surfaces accept pen input. The prompts only instruct the model to follow the official announcement; no correct answer is supplied in the prompt.")
-    sections = [f"## {'联网信息补充测试' if chinese else 'Web Grounding Test'}", intro,
+    sections = [f"### {'联网信息补充测试' if chinese else 'Web Grounding Test'}", intro,
                 f"**{'我们向模型提出的问题' if chinese else 'What we asked the model'}**", asked, *prompt_block,
                 f"**{'受控变量' if chinese else 'Controlled variable'}**", controlled, scope,
-                f"**{'文字事实核对结果' if chinese else 'Text-fact findings'}**",
+                f"#### {'文字事实核对结果' if chinese else 'Text-fact findings'}",
                 table(["测试项", "关闭联网", "开启联网"] if chinese else ["Test subject", "Grounding off", "Grounding on"], findings),
-                f"**{'耗时与请求情况' if chinese else 'Latency and request outcomes'}**", table(headers, metrics), boundaries]
+                f"#### {'耗时与请求情况' if chinese else 'Latency and request outcomes'}", table(headers, metrics), boundaries]
     for prompt_index, subject in zip((1, 2), subject_labels):
         for round_number in (1, 2):
             rows = [next(s for s in selected if s["prompt_idx"] == prompt_index and s["round"] == round_number and s["web_grounding"] is enabled)
@@ -1384,9 +1537,9 @@ def reproduction_section(primary, supplement, tier, gpt2, edits, grounding, text
     step(2, "Configure your deployments", "配置自己的部署",
          "One MAI-Image-2.6 deployment and the GPT-Image-2.5 deployments you want to measure, on accounts you control. Verify the underlying model "
          "versions; deployment names alone are not model identity. Supply `AZURE_API_KEY` (MAI) and `AZURE_OPENAI_API_KEY` (GPT) through your own "
-         "secret management, never source control. The metadata variables must state your verified deployments; the values below describe ours.",
+         "secret management, never source control. The metadata variables must state your verified deployments; the values below describe the 2026-09 sessions.",
          "需要一个 MAI-Image-2.6 部署和要测的 GPT-Image-2.5 部署，都在您自己的账户下。部署身份由您查询确认，不能仅凭 deployment 名称判断底层模型。"
-         "`AZURE_API_KEY`（MAI）和 `AZURE_OPENAI_API_KEY`（GPT）通过您自己的秘密管理机制提供，不进源码和 Git。元数据变量必须填您查到的实际值；下面是本次实测的值。",
+         "`AZURE_API_KEY`（MAI）和 `AZURE_OPENAI_API_KEY`（GPT）通过您自己的秘密管理机制提供，不进源码和 Git。元数据变量必须填您查到的实际值；下面是 2026-09 实测的值。",
          "$env:MAI_ENDPOINT = 'https://<your-mai-resource>.services.ai.azure.com'\n$env:GPT_ENDPOINT = 'https://<your-openai-resource>.openai.azure.com'\n"
          "$env:MAI_MODEL_VERSION = '2026-07-31'\n$env:GPT_MODEL_VERSIONS = '{\"gpt-image-2\": \"2026-04-21\", \"gpt-image-2.5-flare\": \"2026-09-08\", \"gpt-image-2.5-sunburst\": \"2026-09-08\"}'\n"
          f"$env:MAI_DEPLOYMENT_REGION = '{primary['region']}'\n$env:GPT_DEPLOYMENT_REGION = '{primary['region']}'\n$env:MAI_DEPLOYMENT_SKU = 'GlobalStandard'\n"
@@ -1408,7 +1561,7 @@ def reproduction_section(primary, supplement, tier, gpt2, edits, grounding, text
          "Recomputes every archive from its raw records and confirms both READMEs match; regressions cover request contracts, failure denominators, "
          "image ownership, the scoring rule, the invoice derivation and report coverage. HTTP mocks exist only in offline tests.",
          "从原始记录重算每个归档并确认两份 README 与之一致；回归覆盖请求契约、失败分母、图片归属、评分规则、账单反算和报告覆盖。模拟 HTTP 只用于离线单元测试。",
-         f"python scripts/render_paired_report.py {primary['archive']} --check\npython -m unittest discover -s tests -v")
+         f"python -m pytest tests -q\npython scripts/render_paired_report.py --check\npython scripts/render_paired_report.py {primary['archive']} --check\npython -m unittest discover -s tests -v")
     number = 5
     if grounding:
         step(number, "Rerun the web-grounding comparison", "重跑联网信息补充测试",
@@ -1435,10 +1588,11 @@ def reproduction_section(primary, supplement, tier, gpt2, edits, grounding, text
                  "python scripts/run_edit_hat_swap.py --output $out --check")
             number += 1
     if gpt2:
+        gpt2_date = gpt2.get("date", "2026-09-07")
         step(number, "Rerun the GPT-Image-2 session", "重跑 GPT-Image-2 会话",
-             "`--gpt-quality all` expands to the three tiers gpt-image-2 accepts. Point `GPT_ENDPOINT` and `GPT_DEPLOYMENT` at your gpt-image-2 deployment; if it "
-             "is in a different region from MAI, say so in the report, as this run does.",
-             "`--gpt-quality all` 展开为 gpt-image-2 接受的三档。把 `GPT_ENDPOINT`、`GPT_DEPLOYMENT` 指向您的 gpt-image-2 部署；若它与 MAI 不同区域，需在报告里声明，本轮就是这样做的。",
+             f"`--gpt-quality all` expands to the three tiers gpt-image-2 accepts. Point `GPT_ENDPOINT` and `GPT_DEPLOYMENT` at your gpt-image-2 deployment; if it "
+             f"is in a different region from MAI, say so in the report, as the {gpt2_date} session does.",
+             f"`--gpt-quality all` 展开为 gpt-image-2 接受的三档。把 `GPT_ENDPOINT`、`GPT_DEPLOYMENT` 指向您的 gpt-image-2 部署；若它与 MAI 不同区域，需在报告里声明，{gpt2_date} 会话就是这样做的。",
              f"python scripts/summarize_paired_run.py {gpt2['archive']}\n$run = 'runs/gpt2-paired-new-run'\nNew-Item -ItemType Directory -Path \"$run/source\" -ErrorAction Stop\n"
              "Copy-Item -LiteralPath scripts/benchmark_5way_v2.py -Destination \"$run/source/benchmark_5way_v2.py\"\nCopy-Item -LiteralPath prompts.csv -Destination \"$run/source/prompts.csv\"\n"
              "python -u scripts/benchmark_5way_v2.py --mai-model MAI-Image-2.6 --gpt-model gpt-image-2 --gpt-quality all --output $run --warmup-only\n"
@@ -1487,20 +1641,73 @@ def reproduction_section(primary, supplement, tier, gpt2, edits, grounding, text
     if billing:
         step(number, "Recompute cost per image from your own invoice", "从自己的账单重算每张图成本",
              "The first command recomputes `effective-prices.json` from the archived Cost Management response, offline. The second issues the same query against your "
-             "own account (needs `az login`; the query is free) and writes a new archive; re-rendering then reads your invoice instead of ours.",
-             "第一条从已归档的 Cost Management 响应离线重算 `effective-prices.json`；第二条对您自己的账户发同样的查询（需 `az login`，查询不计费）写入新归档，之后重新渲染就读您的账单。",
+             "own account (needs `az login`; the query is free) and writes a new archive; re-rendering then reads your invoice instead of the archived 2026-09-20 bill.",
+             "第一条从已归档的 Cost Management 响应离线重算 `effective-prices.json`；第二条对您自己的账户发同样的查询（需 `az login`，查询不计费）写入新归档，之后重新渲染就读您的账单而不是 2026-09-20 归档账单。",
              f"python scripts/effective_prices.py {billing['archive']} --check\n"
              "python scripts/effective_prices.py data/billing-<date> --query --subscription <id> --resource-group <rg> --account <cognitive-services-account>")
-    intro = ("每个数据目录都对应下面的一步：第 4 步不调用模型，其余会消耗 Azure 用量。所有执行脚本、汇总器和判读器都在 `scripts/`，复现用的就是产出本报告的同一套代码。"
+    intro = ("每个数据目录都对应下面的一步：离线测试与 `--check` 不调用模型，其余步骤会消耗 Azure 用量。所有执行脚本、汇总器和判读器都在 `scripts/`，复现用的就是产出本报告的同一套代码。"
              if zh else
-             "Every data directory maps to one step below: step 4 makes no model calls, the rest consume Azure usage. All runners, summarizers and the judge live in "
+             "Every data directory maps to one step below: offline tests and `--check` commands make no model calls, while live runs consume Azure usage. All runners, summarizers and the judge live in "
              "`scripts/`; reproduction uses the same code that produced this report.")
+    plan_headers = ["顺序", "在哪里", "做什么", "命令", "大约用时"] if zh else ["Order", "Where", "What", "Command", "Takes about"]
+    plan_rows = [
+        ["1", "本地终端" if zh else "Local shell", "克隆、拉取 LFS 并安装依赖" if zh else "Clone, pull LFS data and install dependencies",
+         "`python -m pip install -r requirements.txt`", "未记录" if zh else "not recorded"],
+        ["2", "本地终端" if zh else "Local shell", "运行全部离线单元测试" if zh else "Run the full offline test suite",
+         "`python -m pytest tests -q`", "约 6 秒" if zh else "about 6 s"],
+        ["3", "本地终端" if zh else "Local shell", "核验 README 与归档证据一致" if zh else "Verify READMEs match archived evidence",
+         "`python scripts/render_paired_report.py --check`", "约 3 秒" if zh else "about 3 s"],
+        ["4", "本地终端" if zh else "Local shell", "配置部署并无凭据 dry-run 检查" if zh else "Configure deployments and run dry-run check",
+         "`python scripts/benchmark_5way_v2.py --mai-model MAI-Image-2.6 --gpt-model gpt-image-2.5-flare:medium,high --dry-run`", "约 10 秒内" if zh else "under 10 s"],
+        ["5", "本地 + Azure" if zh else "Local + Azure", "重跑主线同会话对比（66 样本）" if zh else "Rerun same-session comparison (66 samples)",
+         "`python -u scripts/benchmark_5way_v2.py --mai-model MAI-Image-2.6 --gpt-model gpt-image-2.5-flare:medium,high --output $run --resume`", "约 39 分钟" if zh else "about 39 min"],
+        ["6", "本地 + Azure" if zh else "Local + Azure", "重跑 MAI 联网信息补充对比（12 样本）" if zh else "Rerun MAI web-grounding comparison (12 samples)",
+         "`python data/lenovo-web-grounding-20260908/source/benchmark_5way_v2.py --mai-model MAI-Image-2.6 --mai-web-grounding both ...`", "约 21 分钟" if zh else "about 21 min"],
+        ["7", "本地 + Azure" if zh else "Local + Azure", "重跑换帽图像编辑（每代 2 轮）" if zh else "Rerun headwear-swap edits (2 rounds each)",
+         "`python scripts/run_edit_hat_swap.py --input ... --output $out --round 1 --gpt-size auto ...`", "约 3–7 分钟" if zh else "about 3–7 min"],
+        ["8", "本地 + Azure" if zh else "Local + Azure", "重跑 GPT-Image-2 及 2.5 其余档位矩阵" if zh else "Rerun GPT-Image-2 and remaining 2.5 tier matrices",
+         "`python -u scripts/benchmark_5way_v2.py --gpt-model gpt-image-2 --gpt-quality all --output $run --resume`", "约 145–232 分钟" if zh else "about 145–232 min"],
+        ["9", "本地 + Azure" if zh else "Local + Azure", "重跑文字渲染并用视觉模型判读与校准" if zh else "Rerun text rendering, calibrate judge and score",
+         "`python scripts/score_text_rendering.py --run $run --prompts ... --out ...`", "未记录" if zh else "not recorded"],
+        ["10", "本地 + Azure CLI" if zh else "Local + Azure CLI", "离线重算或查询账户实际账单单价" if zh else "Recompute or query account ActualCost rates",
+         "`python scripts/effective_prices.py data/billing-20260920 --check`", "未记录" if zh else "not recorded"],
+    ]
+    plan_table = table(plan_headers, plan_rows)
+    stops_heading = "### 某一步停下来时" if zh else "### If a step stops"
+    stops_headers = ["看到报错", "怎么处理"] if zh else ["You see", "Do"]
+    stops_rows = [
+        ["`Report differs from current evidence: ...`",
+         "不要手改 `README.md` / `README_CN.md`；修改 `scripts/render_paired_report.py` 或归档后运行 `python scripts/render_paired_report.py` 重新生成。" if zh else
+         "Do not hand-edit `README.md` or `README_CN.md`; update `scripts/render_paired_report.py` or archives and run `python scripts/render_paired_report.py`."],
+        ["`No model version for deployment ... Set ..._MODEL_VERSIONS`",
+         "先在 Azure Portal 或 Azure CLI 核实底层模型版本，再在当前 shell 设置 `MAI_MODEL_VERSION` 与 `GPT_MODEL_VERSIONS` JSON。" if zh else
+         "Verify the underlying model version in Azure Portal or Azure CLI, then export `MAI_MODEL_VERSION` and `GPT_MODEL_VERSIONS` JSON in the current shell."],
+        ["`set these environment variables before a live run: ...`",
+         "按报错列出的名称补齐 `MAI_ENDPOINT`、`GPT_ENDPOINT`、`AZURE_API_KEY`、`AZURE_OPENAI_API_KEY` 后重试。" if zh else
+         "Export the listed endpoint and key variables (`MAI_ENDPOINT`, `GPT_ENDPOINT`, `AZURE_API_KEY`, `AZURE_OPENAI_API_KEY`) and retry."],
+        ["`output already exists; choose a new --output: ...`",
+         "执行脚本不会覆盖已有结果；指定新的 `--output` 目录，或在 `benchmark_5way_v2.py` 中加 `--resume` 继续未完成的矩阵。" if zh else
+         "Runners never overwrite recorded outputs; pass a fresh `--output` directory or pass `--resume` to `benchmark_5way_v2.py`."],
+        ["`Set JUDGE_ENDPOINT, JUDGE_DEPLOYMENT and AZURE_OPENAI_API_KEY before scoring.`",
+         "配置支持图像输入的 Azure OpenAI chat 部署，并先运行 `scripts/calibrate_text_judge.py` 校准，再运行判读。" if zh else
+         "Configure a vision-capable Azure OpenAI chat deployment and calibrate it with `scripts/calibrate_text_judge.py` before scoring."],
+        ["`Shards did not run the same prompt file` / `Scoring prompt file differs`",
+         "确认传入 `--run` 的所有分片使用的是同一份冻结的 `prompts-*.csv`，并核对 SHA-256。" if zh else
+         "Verify every shard passed to `--run` used the identical frozen `prompts-*.csv` and matching SHA-256."],
+        ["`az CLI not found on PATH`",
+         "先安装 Azure CLI 并执行 `az login` 再运行 `effective_prices.py --query`；若只需离线核验请改用 `--check`。" if zh else
+         "Install Azure CLI and run `az login` before `effective_prices.py --query`, or run `--check` offline against the archived JSON."],
+        ["`Image bytes differ from the recorded hash` / `Not a PNG`",
+         "先运行 `git lfs pull` 拉取所需归档文件，确认本地不是 Git LFS 指针文本后再复验。" if zh else
+         "Run `git lfs pull` for the target archive so real bytes replace Git LFS pointer stubs, then rerun the check."],
+    ]
+    stops_block = "\n\n".join([stops_heading, table(stops_headers, stops_rows)])
     tools = (f"{'脚本' if zh else 'Scripts'}: [benchmark_5way_v2.py](scripts/benchmark_5way_v2.py) · [run_edit_hat_swap.py](scripts/run_edit_hat_swap.py) · "
              "[summarize_paired_run.py](scripts/summarize_paired_run.py) · [summarize_mai_run.py](scripts/summarize_mai_run.py) · "
              "[summarize_edit_hat_swap.py](scripts/summarize_edit_hat_swap.py) · [summarize_web_grounding.py](scripts/summarize_web_grounding.py) · "
              "[score_text_rendering.py](scripts/score_text_rendering.py) · [calibrate_text_judge.py](scripts/calibrate_text_judge.py) · "
              "[effective_prices.py](scripts/effective_prices.py) · [render_paired_report.py](scripts/render_paired_report.py) · [tests](tests).")
-    return "\n\n".join([f"## {'客户复现' if zh else 'Reproduction'}", intro, *steps, tools])
+    return "\n\n".join([f"## {'操作步骤' if zh else 'Steps'}", intro, plan_table, *steps, stops_block, tools])
 
 
 # --------------------------------------------------------------------------------------------------
@@ -1517,7 +1724,7 @@ def render_start_here(primary, language):
          f"[{'并排图片对比' if zh else 'Side-by-Side Image Comparison'}](#{'并排图片对比' if zh else 'side-by-side-image-comparison'})",
          "本报告不给画质评分", "This report assigns no quality score"),
         ("在自己的部署上重跑", "Run it against your own deployments",
-         f"[{'客户复现' if zh else 'Reproduction'}](#{'客户复现' if zh else 'reproduction'})",
+         f"[{'操作步骤' if zh else 'Steps'}](#{'操作步骤' if zh else 'steps'})",
          "需自备部署与密钥，会产生 Azure 用量", "Needs your own deployments and keys; consumes Azure usage"),
         ("不调用模型，只核已发布证据", "Check the published evidence without calling a model",
          f"[{'测试与离线核验' if zh else 'Tests and Offline Checks'}](#{'测试与离线核验' if zh else 'tests-and-offline-checks'})",
@@ -1527,7 +1734,7 @@ def render_start_here(primary, language):
     ]
     body = table(["目标", "入口", "前置"] if zh else ["Goal", "Entry", "Prerequisite"],
                  [[z if zh else e, link, pz if zh else pe] for z, e, link, pz, pe in rows])
-    return "\n\n".join([f"## {'从哪里开始' if zh else 'Start Here'}", body])
+    return "\n\n".join([f"### {'从哪里开始' if zh else 'Start Here'}", body])
 
 
 def render_decision(primary, supplement, tier, billing, edits, text_studies, language):
@@ -1577,7 +1784,7 @@ def render_decision(primary, supplement, tier, billing, edits, text_studies, lan
               if zh else
               "The two routes have different prerequisites: MAI-Image-2.6 is in preview with no SLA and its documented Languages field is `en`; "
               "GPT-Image-2.5 has no published price, so the rates here come from this account's own invoice. Both need your own deployment and quota.")
-    parts = [f"## {'选哪个模型和哪个档位' if zh else 'Which Model and Which Tier'}", lead,
+    parts = [f"### {'选哪个模型和哪个档位' if zh else 'Which Model and Which Tier'}", lead,
              table(["客户目标", "选哪个", "实测依据"] if zh else ["If your goal is", "Pick", "Measured basis"],
                    [[z if zh else e, pick, bz if zh else be] for z, e, pick, bz, be in rows]),
              prereq]
@@ -1607,7 +1814,7 @@ def render_deliverables(runs, language):
          "A quality score or a winner, a production SLA or tail-latency guarantee, the same numbers under your region and quota, or any capability "
          "not listed here"),
     ]
-    return "\n\n".join([f"## {'本仓库交付什么' if zh else 'What This Repository Delivers'}",
+    return "\n\n".join([f"### {'本仓库交付什么' if zh else 'What This Repository Delivers'}",
                         table(["责任方", "内容"] if zh else ["Responsibility", "Content"],
                               [[z if zh else e, cz if zh else ce] for z, e, cz, ce in rows])])
 
@@ -1664,13 +1871,14 @@ flowchart TB
             "comparable; the dashed edge crosses account and region, so its gap contains region and transport effects. Concurrency is 1, so this report "
             "establishes nothing about concurrent capacity or tail latency. Text rendering, image editing and web grounding use the same client and the "
             "same deployments, changing only the endpoint and the prompt file.")
-    return "\n\n".join([f"## {'架构与测试拓扑' if zh else 'Architecture and Test Topology'}",
-                        f"**{'调用与证据路径' if zh else 'Call and evidence path'}**", architecture, arch_note,
-                        f"**{'实际测量拓扑' if zh else 'The arrangement that was actually measured'}**", topology, topo])
+    return "\n\n".join([f"### {'架构与测试拓扑' if zh else 'Architecture and Test Topology'}",
+                        f"#### {'调用与证据路径' if zh else 'Call and evidence path'}", architecture, arch_note,
+                        f"#### {'实际测量拓扑' if zh else 'The arrangement that was actually measured'}", topology, topo])
 
 
 def render_tests_doc(test_count, billing, text_studies, edits, language):
     zh = language == "zh"
+    testing_doc = "docs/TESTING_CN.md" if zh else "docs/TESTING.md"
     easy = next((s for s in text_studies if s and s.get("kind") == "easy"), None)
     rows = [
         ("渲染后的 README 符合版式契约", "The rendered README honours the layout contract",
@@ -1699,25 +1907,26 @@ def render_tests_doc(test_count, billing, text_studies, edits, language):
                + (f"python scripts/score_text_rendering.py --check {easy['archive']}/text-scoring.json\n" if easy else "")
                + (f"python scripts/summarize_edit_hat_swap.py {edits[-1][0]['archive']} --check" if edits else ""))
     prereq = (f"全部 {test_count} 个测试和上面所有 `--check` 都不调用模型、不需要凭据、不联网，只需 Python 和已 `git lfs pull` 的工作区。"
-              "`--check` 只读不写：任何 hash 不匹配、配置缺失，或重新渲染的结果与已提交文件不同，都以非零退出码失败。"
+              f"`--check` 只读不写：任何 hash 不匹配、配置缺失，或重新渲染的结果与已提交文件不同，都以非零退出码失败。详细测试清单与评分口径见 [{testing_doc}]({testing_doc})。"
               if zh else
               f"All {test_count} tests and every `--check` above call no model, need no credentials and require no network: Python and a worktree "
               "after `git lfs pull` are enough. `--check` is read-only and fails with a non-zero exit code on any hash mismatch, missing configuration, "
-              "or difference between a fresh render and the committed files.")
+              f"or difference between a fresh render and the committed files. Full test-class breakdown and scoring rules: [{testing_doc}]({testing_doc}).")
     untested = ("未覆盖：测试不证明图好不好看，不证明数字在您的区域会重现，也不替代人读。它们只证明一件事——发布的报告与归档证据一致，且版式契约未被破坏。"
                 if zh else
                 "Not covered: the tests say nothing about whether an image looks good or whether the numbers reproduce in your region, and they do not "
                 "replace a human read-through. They establish one thing: the published report matches the archived evidence and the layout contract "
                 "still holds.")
-    return "\n\n".join([f"## {'测试与离线核验' if zh else 'Tests and Offline Checks'}", prereq,
+    return "\n\n".join([f"### {'测试与离线核验' if zh else 'Tests and Offline Checks'}", prereq,
                         f"```powershell\n{command.strip()}\n```",
+                        f"#### {'测试覆盖范围' if zh else 'Test coverage'}",
                         table(["测什么", "在哪里", "范围与验收"] if zh else ["What is tested", "Where", "Scope and acceptance"],
                               [[z if zh else e, where, sz if zh else se] for z, e, where, sz, se in rows]),
                         untested])
 
 
 def render_limits(limits, language):
-    return "\n\n".join([f"## {'结论边界' if language == 'zh' else 'Limits and Boundaries'}", limits])
+    return "\n\n".join([f"### {'结论边界' if language == 'zh' else 'Limits and Boundaries'}", limits])
 
 
 def render_assets(runs, text_studies, edits, grounding, billing, language):
@@ -1735,6 +1944,8 @@ def render_assets(runs, text_studies, edits, grounding, billing, language):
     archives += [(a, "只作证据，不进任何表格" if zh else "evidence only, feeds no table")
                  for a in RETIRED_ARCHIVES if (root / a).is_dir()]
     tree = [
+        ("`docs/`", "离线测试与评分口径说明（`docs/TESTING.md`、`docs/TESTING_CN.md`）",
+         "Offline test suite and scoring guide (`docs/TESTING.md`, `docs/TESTING_CN.md`)"),
         ("`scripts/`", "执行器、汇总器、文字判读器、价格重算与报告渲染器",
          "Runners, summarizers, the text judge, the price recomputation and the report renderer"),
         ("`tests/`", "离线测试，读归档与渲染后的 README", "Offline tests that read the archives and the rendered READMEs"),
@@ -1751,12 +1962,16 @@ def render_assets(runs, text_studies, edits, grounding, billing, language):
          "Earlier project merged on 7 December 2026: how GPT-Image-2's quality and size settings drive token usage, "
          "latency and image quality; its files and README are unchanged"),
     ]
-    return "\n\n".join([f"## {'仓库资产与证据' if zh else 'Assets and Evidence'}",
+    archive_inline = ("；".join(f"[{path}]({path})（{note}）" for path, note in archives)
+                      if zh else
+                      "; ".join(f"[{path}]({path}) ({note})" for path, note in archives))
+    archive_note = (f"**{'证据归档清单' if zh else 'Archived evidence directories'}**：{archive_inline}。"
+                    if zh else
+                    f"**Archived evidence directories**: {archive_inline}.")
+    return "\n\n".join([f"### {'仓库资产与证据' if zh else 'Assets and Evidence'}",
                         table(["路径", "职责"] if zh else ["Path", "Responsibility"],
                               [[path, cz if zh else ce] for path, cz, ce in tree]),
-                        f"**{'证据目录' if zh else 'Evidence directories'}**",
-                        table(["目录", "内容"] if zh else ["Directory", "Contents"],
-                              [[f"[{path}]({path})", note] for path, note in archives])])
+                        archive_note])
 
 
 # --------------------------------------------------------------------------------------------------
@@ -1786,14 +2001,15 @@ def update_document(text, primary, supplement, tier, gpt2, edits, grounding, tex
         ends.extend(r["measured_at_utc"][1] or r["measured_at_utc"][0] for r in edit["rounds"])
     data_through = max(ends)[:10]
     hard_study = next((s for s in text_studies if s and s.get("kind") == "hard"), None)
+    spread = spread_sentence(deployment_spread(supplement, tier), language)
     sections = [title,
                 render_masthead(primary, author.group(), language, data_through, test_count,
                                 total_samples((primary, supplement, tier, gpt2), text_studies, edits, grounding), bool(gpt2)),
+                render_purpose(primary, supplement, tier, gpt2, billing, hard_study, edits, grounding, language, spread),
                 render_start_here(primary, language),
                 render_decision(primary, supplement, tier, billing, edits, text_studies, language),
-                render_highlights(primary, supplement, gpt2, billing, hard_study, edits, bool(grounding), language,
-                                  spread_sentence(deployment_spread(supplement, tier), language)),
                 render_deliverables((primary, supplement, tier, gpt2), language),
+                render_highlights(primary, supplement, tier, gpt2, billing, hard_study, edits, grounding, text_studies, language, spread),
                 *render_side_by_side(primary, supplement, tier, gpt2, titles, language)]
     if edits:
         sections.append(render_edit_scenario(edits, language))
@@ -1810,10 +2026,12 @@ def update_document(text, primary, supplement, tier, gpt2, edits, grounding, tex
             sections.append(render_text_section(study, language))
     if grounding:
         sections.append(render_grounding_section(grounding, GROUNDING_ARCHIVE, language))
+    if gpt2:
+        sections.append(render_merged_chapters(language))
     sections.append(render_architecture(primary, gpt2, language))
+    sections.append(render_limits(limits, language))
     sections.append(reproduction_section(primary, supplement, tier, gpt2, edits, grounding, text_studies, billing, language))
     sections.append(render_tests_doc(test_count, billing, text_studies, edits, language))
-    sections.append(render_limits(limits, language))
     sections.append(render_assets((primary, supplement, tier, gpt2), text_studies, edits, grounding, billing, language))
     return "\n\n".join(sections) + "\n"
 

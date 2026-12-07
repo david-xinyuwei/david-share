@@ -3,8 +3,14 @@
 [![CI](https://github.com/david-xinyuwei/david-share/actions/workflows/model-and-router-benchmark-ci.yml/badge.svg)](https://github.com/david-xinyuwei/david-share/actions/workflows/model-and-router-benchmark-ci.yml)
 [![Python](https://img.shields.io/badge/Python-3.10%2B-3776ab)](requirements.txt)
 [![Direct matrix](https://img.shields.io/badge/direct_matrix-11_arms-b11f4b)](scenario-model-benchmark/README-CN.md)
-[![Region](https://img.shields.io/badge/client%2Fresource-same_region-16a34a)](#methodology)
+[![Region](https://img.shields.io/badge/client%2Fresource-same_region-16a34a)](#方法与边界)
 [![License](https://img.shields.io/badge/license-MIT-5c5c5c)](../../LICENSE)
+
+> 作者：**魏新宇 (Xinyu Wei)** — Microsoft AI Lead Senior System Engineer · [English](README.md)
+
+---
+
+## 目的
 
 为延迟敏感的助手选模型，不是查排行榜：结论取决于提示词、reasoning effort、API 路径
 和部署容量。本项目在全部受支持的 `reasoning_effort` 上实测三个候选模型，用三种
@@ -14,20 +20,59 @@ Model Router 模式对比各自的直连基线，再补上试点通常要到生�
 **0.367 s 到 15.47 s** 之间，每 1,000 个请求的成本从 0.094 到 4.564 USD——时延相差
 42×、成本相差 49×，差距来自配置而不是模型名字。
 
-> Author: **Xinyu Wei (魏新宇)** — Microsoft AI Lead Senior System Engineer
+本基准测试回答 5 个问题：
 
-[English](README.md) | [中文](README-CN.md)
+1. 在 GPT-4o mini、GPT-5 mini 与 GPT-5.6 Luna 全部受支持的 `reasoning_effort` 上（以及 2026-09-26 的 GPT-6 Luna 与 2026-10-03 的 GPT-6.1 Sol 后续实测），6 个助手场景的 TTFT、E2E 时延、成本与盲评质量分别是多少？
+2. 在 47 条提示词上，Model Router 的 `cost`、`balanced` 与 `quality` 模式何时选择 GPT-5.6 Sol 而不是 GPT-5.6 Luna，相同条件下 Router 本身会增加多少端到端时延？
+3. 为什么 Chat Completions 直连回答会整段一次到达，切换到 Responses API 以及在 4、8、16 并发下表现有何变化？
+4. 一段 4 轮会话成本多少，Model Router 会不会在会话中途换模型，客户端必须怎样处理 PAYGO 限流？
+5. 每个请求如何计价（包括 GPT-5.6 缓存写入），这组证据支持怎样的配置与模型生命周期约束？
 
-[执行摘要](#executive-summary) · [方法](#methodology) · [结果](#results) · [复现](#reproducing) · [Model Router 官方指南](https://learn.microsoft.com/azure/ai-foundry/openai/how-to/model-router)
+实测结论见[实现效果](#实现效果)，实验控制与边界见[方法与边界](#方法与边界)，离线测试说明见 [docs/TESTING_CN.md](docs/TESTING_CN.md)，复现步骤见[操作步骤](#操作步骤)（另见 [Model Router 官方指南](https://learn.microsoft.com/azure/ai-foundry/openai/how-to/model-router)）。
 
----
+开始之前要知道 5 点：
 
-<a id="executive-summary"></a>
-## 执行摘要
+- **日期与环境**：主测试运行于 2026-09-09 至 2026-09-11，配对路由开销测于 2026-09-15，后续补充测于 2026-09-26（GPT-6 Luna）与 2026-10-03（GPT-6.1 Sol）；全部调用从 Sweden Central 同区域 Linux VM（`Standard_D4s_v5`，2026-10-03 为 `Standard_D2s_v5`）发起，使用 Python 3.12.3、`openai==3.10.0` 与 `azure-identity==1.25.3`。
+- **截至 2026-09-11 的模型生命周期（Models API）**：GPT-5 mini `2025-08-07` 计划于 2027-02-09 退役，GPT-4o mini `2024-07-18` 已对新客户弃用（2027-04-14 退役），GPT-5.6 系列可用至 2028-01-11，`model-router` 仅支持 `chatCompletion`。
+- **仅在同一批次内对比**：同一个 GPT-5.6 Luna 部署在 2026-09-26 比 2026-09-09 快 23–28%，因此只能在同一时段内比较各实验组。
+- **合成且无工具范围**：全部提示词为英文合成数据、不带联网搜索也不挂工具；公开副本撤回了 2 条提示词（PA01、PA03）与 1 段依赖会话的正文，但保留全部数值测量与哈希。
+- **离线复现零费用**：`python -m unittest discover -s tests -v` 与 `python scripts/validate_repo.py` 不调用模型、不创建 Azure 资源；发起新的在线实测会在你自己的订阅中产生 PAYGO 费用。
+
+### 背景与输入
+
+被测负载是一款跨设备消费级助手，有六类面向用户的任务：Next Move、Write For Me、
+Catch Me Up、Pay Attention、Live Interaction 和 Creator Zone。它们对延迟敏感、以
+非推理文本任务为主，所以本研究优化的是首 Token 时延和每轮成本，而不是跑分。
+
+| 输入 | 取值 | 来源 |
+|---|---|---|
+| 候选模型 | GPT-4o mini、GPT-5 mini、GPT-5.6 Luna | [`config/models.json`](scenario-model-benchmark/config/models.json) |
+| Router 部署 | `model-router`，模式 `cost` / `balanced` / `quality` | [`model-router-validation`](model-router-validation/README-CN.md) |
+| 标价 | 每 1M 输入 / 缓存 / 输出 Token | [`config/pricing.json`](scenario-model-benchmark/config/pricing.json) |
+| 模型生命周期 | 通过 Models API 查询的退役日期 | [`model_lifecycle_swedencentral.json`](production-readiness/outputs/model_lifecycle_swedencentral.json) |
+
+生命周期和时延同样重要：查询当天，GPT-5 mini `2025-08-07` 计划于 2027-02-09 退役，
+GPT-4o mini `2024-07-18` 已对新客户弃用，而 GPT-5.6 系列可用至 2028-01-11。
+
+## 实现效果
+
+按工作的先后顺序，5 个结果：
+
+1. [直连模型矩阵（11 组）与后续实测](#结果-1直连模型矩阵11-组与后续实测)：TTFT 中位数从 0.367 s（GPT-4o mini，每 1,000 次请求 0.094 USD）到 15.472 s（GPT-5 mini high，每 1,000 次 4.564 USD），GPT-5.6 Luna none 为 1.074 s、盲评 4.92；2026-09-26 实测中 GPT-6 Luna none 为 544 ms 对 743 ms 且成本低 65%。
+2. [Model Router 选择行为与配对延迟开销](#结果-2model-router-选择行为与配对延迟开销)：47 条提示词共 1,410 个测量请求中，`cost` 路由到 Sol 占 0.0%、`balanced` 占 4.3%（6 / 141）、`quality` 占 48.9%（69 / 141）；在 135 组 GlobalStandard Luna 配对中，Router 使 E2E 中位数增加 324 ms（Router 自报决策时间 20 ms）。
+3. [API 路径整段到达与持续并发](#结果-3api-路径整段到达与持续并发)：直连基线从 Chat Completions 切换到 Responses API 后，<50 ms 整段到达从 497 / 564 降至 32 / 564；在 4、8、16 持续并发下，3 个直连候选完成了全部请求，而容量 300 的 Router 在 16 并发时出现 237 次限流错误。
+4. [多轮会话与识别流内错误的限流回退](#结果-4多轮会话与识别流内错误的限流回退)：4 轮会话成本为 4 个首轮的 0.90–1.14× 且缓存命中 0 次，`quality` 模式在 18 个会话中有 18 个中途切换模型；面对限流主部署时，仅按状态码重试成功率仅 2.7%，识别流内错误的 reactive 回退达到 100%（P50 开销 411 ms）。
+5. [成本分析与受支持的配置](#结果-5成本分析与受支持的配置)：按公开标价计算，单轮成本为每 1,000 次请求 0.094 至 4.564 USD（每 1,000 个四轮会话 0.44 至 11.43 USD），证据支持 Responses API 流式、最低 reasoning effort、`cost` 或 `balanced` 路由以及识别流内错误的回退。
+
+数据来源：2026-09-09 至 2026-10-03 在 Sweden Central 同区域 Linux VM 面向 Azure OpenAI 部署采集的 4 项研究（[scenario-model-benchmark](scenario-model-benchmark/README-CN.md)、[model-router-validation](model-router-validation/README-CN.md)、[throughput-recalibration](throughput-recalibration/README-CN.md)、[production-readiness](production-readiness/README-CN.md)），并在 [live-benchmark-console](live-benchmark-console/README-CN.md) 中回放、在 [evidence/](evidence/README.md) 中留存审计证据，离线验证契约见 [docs/TESTING_CN.md](docs/TESTING_CN.md)。
+
+### 结果 1：直连模型矩阵（11 组）与后续实测
 
 > **2026-09-26 更新：GPT-6 Luna。** 在同一台 VM、同一资源、同一批提示词上，把所有组合连同 GPT-6 Luna 在同一时段重测了一遍。85 组背靠背交错配对中，GPT-6 Luna `none` 首 Token P50 为 **544 ms**，GPT-5.6 Luna `none` 为 **743 ms**（比值 95% CI 0.69–0.78），每请求成本低 **65%**；两个跨厂商盲评评委判定质量持平。它取代 GPT-5.6 Luna `none` 成为默认低延迟档位。下方表格是 2026-09-09 的原始结果：同一个 GPT-5.6 Luna 部署在 2026-09-26 快了 23–28%，因此只能在同一时段内比较各组合。→ [同批报告（英文）](scenario-model-benchmark/outputs/gpt6-luna-20260926/README.md)
 
 > **2026-10-03 更新：GPT-6.1 Sol。** 同一批 17 条提示词在 GPT-6.1 Sol 的 `low`、`medium`、`high` 上重跑，并与 GPT-6 Luna 在 `low` 上做了 85 组交错配对：GPT-6.1 Sol 首 Token P50 为 **1271 ms**，GPT-6 Luna 为 **775 ms**（比值 95% CI 1.27–2.30），按标价每请求成本高约 21×（每 1,000 次 USD 2.37 对 0.11），而盲评评委给两者的分数都在 4.8 到 5.0 之间——在短的助手回合上它买不到任何东西。它在精确答案任务上值回价钱：要求从 24 张发票中找出恰好对账的 9 张，GPT-6.1 Sol `high` 在 40,000 token 输出上限下解出 2/3，上限放宽到 100,000 后解出 3/3，且从未给出错误答案。→ [后续报告（英文）](scenario-model-benchmark/outputs/gpt61-sol-20261003/README.md)
+
+#### 11 组核心汇总
 
 **没有单一赢家。请按产品面，用绝对质量底线、TTFT 预算和真实请求量来选——在这批任务
 上，"提高 reasoning effort"并没有换来更好的回答。**
@@ -49,74 +94,9 @@ Model Router 模式对比各自的直连基线，再补上试点通常要到生�
 > 每个实验组 51 个测量请求（17 条提示词 × 3 次迭代，另丢弃 1 次预热），11 个实验组
 > 共 561 个测量请求。TTFT 与 E2E 为客户端观测中位数；Token 与成本为每请求均值，按
 > 公开标价计算。质量为盲评模型在 5 个维度上的评分（187 次评估）。上表已列出全部已测
-> 实验组；推理 Token 与逐场景明细见 [3.1 直连模型矩阵](#results)。
+> 实验组；推理 Token 与逐场景明细见[含推理 Token 的直连模型矩阵](#含推理-token-的直连模型矩阵)。
 
-**本证据支持的配置**
-
-| 配置项 | 取值 | 理由 |
-|---|---|---|
-| API 路径 | Responses API + 流式 | Chat Completions 有 497/564 条回答整段一次到达，导致 TTFT 与逐 Token 速率无法测量 |
-| Reasoning effort | 各模型支持的最低值 | 在 GPT-5 mini 上，`high` 的成本高 7.6×、TTFT 高 27×，本样本中质量并未提升 |
-| Router 模式 | 用 `cost` 或 `balanced`，不用 `quality` | `quality` 把 48.9% 的请求转给了 GPT-5.6 Sol，并在 18 个会话中有 18 个中途换了模型 |
-| 限流处理 | 识别流内错误的回退，而不是看状态码重试 | 所有拒绝都发生在 HTTP 200 的流内部；只看状态码的重试从未触发 |
-| 客户端位置 | 与部署同区域 | 跨区域调用会把网络耗时混进来，被误读成模型时延 |
-
-<a id="background"></a>
-## 1. 背景
-
-被测负载是一款跨设备消费级助手，有六类面向用户的任务：Next Move、Write For Me、
-Catch Me Up、Pay Attention、Live Interaction 和 Creator Zone。它们对延迟敏感、以
-非推理文本任务为主，所以本研究优化的是首 Token 时延和每轮成本，而不是跑分。
-
-| 输入 | 取值 | 来源 |
-|---|---|---|
-| 候选模型 | GPT-4o mini、GPT-5 mini、GPT-5.6 Luna | [`config/models.json`](scenario-model-benchmark/config/models.json) |
-| Router 部署 | `model-router`，模式 `cost` / `balanced` / `quality` | [`model-router-validation`](model-router-validation/README-CN.md) |
-| 标价 | 每 1M 输入 / 缓存 / 输出 Token | [`config/pricing.json`](scenario-model-benchmark/config/pricing.json) |
-| 模型生命周期 | 通过 Models API 查询的退役日期 | [`model_lifecycle_swedencentral.json`](production-readiness/outputs/model_lifecycle_swedencentral.json) |
-
-生命周期和时延同样重要：查询当天，GPT-5 mini `2025-08-07` 计划于 2027-02-09 退役，
-GPT-4o mini `2024-07-18` 已对新客户弃用，而 GPT-5.6 系列可用至 2028-01-11。
-
-<a id="methodology"></a>
-## 2. 方法
-
-| 控制项 | 实现方式 | **不能**证明什么 |
-|---|---|---|
-| 仅测原生能力 | 所有对比组均不带联网搜索、不挂工具 | 不涉及搜索或工具质量 |
-| 同区域 | 基准 VM 与 Azure AI 资源在同一区域；导出时从 IMDS 重新读取 VM 位置 | Global 与 DataZone 服务不会公开物理 GPU 区域 |
-| 提示词一致 | 每个矩阵单元使用相同的 17 条合成提示词 | 不代表客户生产流量或多语言质量 |
-| 流式计时 | 首个非空文本增量记 TTFT，流结束记 E2E | 不是服务端计算、Prefill 或 GPU Decode 时间 |
-| 失败记账 | `max_retries=0`；没有带回 usage 的流按失败处理 | 不代表已测窗口之外的可用性 |
-| 成本 | 实测 usage × 公开标价，按实际服务模型计算 | 不是 Azure 账单；不含 Router 费、VM 和评审模型 |
-
-各研究的样本量、SDK 版本与矩阵见各自的 README。Harness 每个研究一份，与实时控制台
-调用的是同一份代码，因此回放出的图和现场测出的图含义相同。
-
-**为什么 API 路径属于方法的一部分。** 在 Chat Completions 上，564 条测量回答中有 497
-条的首尾文本块间隔不足 50 ms。这样测出的 TTFT 反映的是交付，不是生成。用同样的提示词
-改走 Responses API 后，该比例降到 564 条中的 32 条，逐 Token 速率才变得可测。因此本
-仓库的每条时延结论都标明了 API 路径。
-
-### 2.1 测试集
-
-两套提示词，都已提交在本仓库中，也都是合成的：由作者按六类任务编写，不是从客户流量
-中抽样。
-
-| 提示词集 | 文件 | 条数 | 构成 | 使用它的研究 |
-|---|---|---:|---|---|
-| 助手场景 | [`assistant_scenarios.jsonl`](scenario-model-benchmark/datasets/assistant_scenarios.jsonl) | 17 | Next Move 3、Write For Me 4、Catch Me Up 3、Pay Attention 3、Live Interaction 2、Creator Zone 2；每条自带 80 到 900 Token 的回答预算 | 直连矩阵：11 个实验组 × 17 条 × 3 次迭代 = 561 个测量请求 |
-| Router Task B | [`router_taskb.jsonl`](model-router-validation/datasets/router_taskb.jsonl) | 47 | 上述 17 条助手提示词，加 30 条受控提示词（每个难度档 10 条），合计 40 个任务类目 | Router 研究：10 个实验组 × 47 条 × 3 次迭代 = 1,410 个测量请求 |
-
-每条提示词在每个实验组上由盲评模型评一次：直连矩阵 11 × 17 = 187 次，Router 研究
-10 × 47 = 470 次。难度档由作者在运行前标注，只是标签，不是路由阈值。公开副本撤回了
-2 条助手提示词（PA01、PA03）的原文，因为其中出现了客户团队名称；它们的测量数据原样
-保留，撤回集合由仓库门禁强制校验。
-
-<a id="results"></a>
-## 3. 结果
-
-### 3.1 直连模型矩阵
+#### 含推理 Token 的直连模型矩阵
 
 覆盖两个推理候选支持的每一档 reasoning effort，外加非推理基线：11 个实验组 × 6 个
 场景、66 个单元格全部填满，每组 51 个测量请求、合计 561 个，0 个 API 错误、0 条被
@@ -142,7 +122,28 @@ effort 上升，4 档从 4.55 升到 4.79——这 0.24 分的提升，代价是
 27× 的 TTFT。逐场景拆解与盲评细节见
 [场景研究](scenario-model-benchmark/README-CN.md)。
 
-### 3.2 Model Router 的选择行为
+#### 要求范围已完整覆盖
+
+| 要求的直连模型 | 已测 effort | 覆盖位置 |
+|---|---|---|
+| GPT-4o mini | 不发送 reasoning 参数 | 直连矩阵 |
+| GPT-5 mini | `minimal`、`low`、`medium`、`high` | 直连矩阵 |
+| GPT-5.6 Luna | `none`、`low`、`medium`、`high`、`xhigh`、`max` | 直连矩阵 |
+
+这正是要求的 3 个直连候选模型。它们的 11 个实验组穷尽了各自支持的 effort 档，并覆盖
+6 个场景：66/66 个单元格，每组 51 个测量请求，共 561 个测量请求。直连模型测试要求
+已经完整覆盖。
+
+GPT-5.6 Sol **不是**第 4 个要求的直连候选模型。它只在 Router 研究中作为 Router 的
+高能力选项以及匹配的直连基线出现；不发送 effort 和 `low` 的观测回答的是 Router
+选择问题，而不是 Sol 的 effort 扫描问题。
+
+模型注册表从较早的迁移基准继承了未使用的候选条目。出现在注册表里不会扩大本研究范围，
+也不代表该模型已经测量。
+[部署核验记录](scenario-model-benchmark/outputs/deployment_verification.json)
+才是 3 个要求的直连部署的权威记录。
+
+### 结果 2：Model Router 选择行为与配对延迟开销
 
 **建了什么。** 在同一资源上建了 3 个 Model Router 部署，每种路由模式一个——`cost`、
 `balanced`、`quality`——均为 `model-router 2025-11-18`、GlobalStandard、容量 300，后面
@@ -151,7 +152,7 @@ effort 上升，4 档从 4.55 升到 4.79——这 0.24 分的提升，代价是
 每个请求都发给 Router，从不直接发给模型；实际作答的模型从响应里的
 `model_selection_details.model_router_details` 读出，逐请求记录。
 
-**发了什么。** [2.1 测试集](#methodology)中的 47 条提示词，每条对每个 Router 测 3 次、
+**发了什么。** [测试集](#测试集)中的 47 条提示词，每条对每个 Router 测 3 次、
 另加 1 次预热，不发送 `reasoning_effort` 与发送 `low` 各跑一遍。加上 4 个 Sol、Luna
 直连基线，共 10 个实验组、1,410 个测量请求、470 条盲评回答。所有实验组都走
 Chat Completions——Router 只开放这一个 API 面。
@@ -296,44 +297,30 @@ Router 本身如有费用，不在这些数字里。
 归类，而非已公开的规则。它们不是生产环境的路由概率，也不是对内部路由规则的还原。
 配对开销来自一对部署、一个区域、一个晚上、并发 1。
 
-### 3.3 会话、持续负载与限流
+### 结果 3：API 路径整段到达与持续并发
+
+- 直连基线从 Chat Completions 切换到 Responses API 后，`<50 ms` 整段到达比例从
+  497/564 降至 32/564，逐 Token 生成速率变得可测
+  （[throughput-recalibration](throughput-recalibration/README-CN.md)）。
+- 在持续补充请求的负载下，3 个直连候选在 4、8、16 并发时都完成了全部请求；容量为
+  300 的 Router 部署在 16 并发时出现 237 次流内限流失败。**决定上限的是容量，不是
+  模型。** 完整逐级数据见 [production-readiness](production-readiness/README-CN.md)。
+
+### 结果 4：多轮会话与识别流内错误的限流回退
 
 - 一个 4 轮会话的成本是 4 个首轮的 0.90–1.14×。提示缓存没有起作用：没有任何请求
   重发过足够长的前缀。
 - `quality` 模式在 18 个会话中有 18 个中途换了服务模型，`balanced` 为 18 个中 0 个。
   因此同一段对话内的语气和每轮成本都会变化。
-- 在持续补充请求的负载下，三个直连候选在 4、8、16 并发时都完成了全部请求；容量为
-  300 的 Router 部署在 16 并发时出现 237 次流内限流失败。**决定上限的是容量，不是
-  模型。**
 - 回退实验中观测到的每一次限流拒绝，都发生在 **HTTP 200 之后的流内部**。只按请求时
   状态码重试的客户端从未触发，结果与完全不回退一致（成功率 2.7%）。能识别流内错误的
   reactive 客户端达到 100%，代价是被挽救的请求 TTFT P50 增加 411 ms。
 
 逐级数据、明细表和回退客户端见[生产就绪研究](production-readiness/README-CN.md)。
 
-### 3.4 要求范围已完整覆盖
+### 结果 5：成本分析与受支持的配置
 
-| 要求的直连模型 | 已测 effort | 覆盖位置 |
-|---|---|---|
-| GPT-4o mini | 不发送 reasoning 参数 | 直连矩阵 |
-| GPT-5 mini | `minimal`、`low`、`medium`、`high` | 直连矩阵 |
-| GPT-5.6 Luna | `none`、`low`、`medium`、`high`、`xhigh`、`max` | 直连矩阵 |
-
-这正是要求的 3 个直连候选模型。它们的 11 个实验组穷尽了各自支持的 effort 档，并覆盖
-6 个场景：66/66 个单元格，每组 51 个测量请求，共 561 个测量请求。直连模型测试要求
-已经完整覆盖。
-
-GPT-5.6 Sol **不是**第 4 个要求的直连候选模型。它只在 Router 研究中作为 Router 的
-高能力选项以及匹配的直连基线出现；不发送 effort 和 `low` 的观测回答的是 Router
-选择问题，而不是 Sol 的 effort 扫描问题。
-
-模型注册表从较早的迁移基准继承了未使用的候选条目。出现在注册表里不会扩大本研究范围，
-也不代表该模型已经测量。
-[部署核验记录](scenario-model-benchmark/outputs/deployment_verification.json)
-才是 3 个要求的直连部署的权威记录。
-
-<a id="cost-analysis"></a>
-## 4. 成本分析
+#### 成本分析
 
 成本按每个请求的实测 usage，乘以**实际服务该请求的模型**的公开标价计算，再折算到每
 1,000 个请求。它不含 DataZone 溢价、Router 费用、评审模型、基准 VM 和探测流量，因此
@@ -363,59 +350,58 @@ Luna 作答的请求（2 个直连、6 个经 Router）携带 1,031 到 1,329 �
 0.048（1.128）、`quality` 0.049（11.433）。若在 GPT-5.6 模型上用长系统提示词做生产估算，
 缓存写入价确实适用，应当加上。
 
-<a id="configuration"></a>
-## 5. 配置
+#### 本证据支持的配置
 
-本证据支持的配置已列在[执行摘要](#executive-summary)。其中两条最容易做错：
+| 配置项 | 取值 | 理由 |
+|---|---|---|
+| API 路径 | Responses API + 流式 | Chat Completions 有 497/564 条回答整段一次到达，导致 TTFT 与逐 Token 速率无法测量 |
+| Reasoning effort | 各模型支持的最低值 | 在 GPT-5 mini 上，`high` 的成本高 7.6×、TTFT 高 27×，本样本中质量并未提升 |
+| Router 模式 | 用 `cost` 或 `balanced`，不用 `quality` | `quality` 把 48.9% 的请求转给了 GPT-5.6 Sol，并在 18 个会话中有 18 个中途换了模型 |
+| 限流处理 | 识别流内错误的回退，而不是看状态码重试 | 所有拒绝都发生在 HTTP 200 的流内部；只看状态码的重试从未触发 |
+| 客户端位置 | 与部署同区域 | 跨区域调用会把网络耗时混进来，被误读成模型时延 |
+
+[本证据支持的配置](#本证据支持的配置)中，有两条最容易做错：
 
 1. **在这批任务上，reasoning effort 不是质量旋钮。** 每个模型接受的全部 effort 取值
    都实测过。调高它会增加 Token、时延和成本；盲评并没有把结果区分开。
 2. **限流回退必须看流内部。** 按 HTTP 429 重试的参考策略在这里从未触发，因为服务先
    返回 200，随后在流内部失败。可用的客户端会在尚未输出任何内容时就切换后端。
 
-<a id="reproducing"></a>
-## 6. 复现
+## 方法与边界
 
-离线路径会从留存证据重建每一个已发布数字，且不调用任何模型。
+| 控制项 | 实现方式 | **不能**证明什么 |
+|---|---|---|
+| 仅测原生能力 | 所有对比组均不带联网搜索、不挂工具 | 不涉及搜索或工具质量 |
+| 同区域 | 基准 VM 与 Azure AI 资源在同一区域；导出时从 IMDS 重新读取 VM 位置 | Global 与 DataZone 服务不会公开物理 GPU 区域 |
+| 提示词一致 | 每个矩阵单元使用相同的 17 条合成提示词 | 不代表客户生产流量或多语言质量 |
+| 流式计时 | 首个非空文本增量记 TTFT，流结束记 E2E | 不是服务端计算、Prefill 或 GPU Decode 时间 |
+| 失败记账 | `max_retries=0`；没有带回 usage 的流按失败处理 | 不代表已测窗口之外的可用性 |
+| 成本 | 实测 usage × 公开标价，按实际服务模型计算 | 不是 Azure 账单；不含 Router 费、VM 和评审模型 |
 
-### Linux
+各研究的样本量、SDK 版本与矩阵见各自的 README。Harness 每个研究一份，与实时控制台
+调用的是同一份代码，因此回放出的图和现场测出的图含义相同。
 
-```bash
-git lfs version
-git clone --filter=blob:none --sparse https://github.com/david-xinyuwei/david-share.git
-git -C david-share sparse-checkout set Agents/Model-And-Router-Benchmark .github/workflows
-git -C david-share lfs pull --include="Agents/Model-And-Router-Benchmark/**"
-cd david-share/Agents/Model-And-Router-Benchmark
-python3 -m venv .venv
-source .venv/bin/activate
-python -m pip install --no-input -r requirements.txt
-python scripts/validate_repo.py
-```
+**为什么 API 路径属于方法的一部分。** 在 Chat Completions 上，564 条测量回答中有 497
+条的首尾文本块间隔不足 50 ms。这样测出的 TTFT 反映的是交付，不是生成。用同样的提示词
+改走 Responses API 后，该比例降到 564 条中的 32 条，逐 Token 速率才变得可测。因此本
+仓库的每条时延结论都标明了 API 路径。
 
-### Windows PowerShell
+### 测试集
 
-```powershell
-git lfs version
-git clone --filter=blob:none --sparse https://github.com/david-xinyuwei/david-share.git
-git -C david-share sparse-checkout set Agents/Model-And-Router-Benchmark .github/workflows
-git -C david-share lfs pull --include="Agents/Model-And-Router-Benchmark/**"
-Set-Location david-share\Agents\Model-And-Router-Benchmark
-python -m venv .venv
-.\.venv\Scripts\python.exe -m pip install --no-input -r requirements.txt
-.\.venv\Scripts\python.exe scripts\validate_repo.py
-```
+两套提示词，都已提交在本仓库中，也都是合成的：由作者按六类任务编写，不是从客户流量
+中抽样。
 
-**验收条件**：最后一行输出
-`PASS: 15/15 repository rules and all executable gates`。该命令不会创建任何云资源；
-删除 `.venv` 即可清理。
+| 提示词集 | 文件 | 条数 | 构成 | 使用它的研究 |
+|---|---|---:|---|---|
+| 助手场景 | [`assistant_scenarios.jsonl`](scenario-model-benchmark/datasets/assistant_scenarios.jsonl) | 17 | Next Move 3、Write For Me 4、Catch Me Up 3、Pay Attention 3、Live Interaction 2、Creator Zone 2；每条自带 80 到 900 Token 的回答预算 | 直连矩阵：11 个实验组 × 17 条 × 3 次迭代 = 561 个测量请求 |
+| Router Task B | [`router_taskb.jsonl`](model-router-validation/datasets/router_taskb.jsonl) | 47 | 上述 17 条助手提示词，加 30 条受控提示词（每个难度档 10 条），合计 40 个任务类目 | Router 研究：10 个实验组 × 47 条 × 3 次迭代 = 1,410 个测量请求 |
 
-**发起新的实测**会产生费用，并且需要你自己的 Azure 部署。各研究的 README 里都带了各自
-的在线运行命令。请把基准 VM 放在与部署相同的区域，否则测到的是你的网络。实时控制台的
-说明见 [`live-benchmark-console`](live-benchmark-console/README-CN.md)；它只绑定回环
-地址，并要求在其前方配置认证与反向代理。本仓库不发布任何托管实例、Endpoint 或凭据。
+每条提示词在每个实验组上由盲评模型评一次：直连矩阵 11 × 17 = 187 次，Router 研究
+10 × 47 = 470 次。难度档由作者在运行前标注，只是标签，不是路由阈值。公开副本撤回了
+2 条助手提示词（PA01、PA03）的原文，因为其中出现了客户团队名称；它们的测量数据原样
+保留，撤回集合由仓库门禁强制校验。
 
-<a id="evidence"></a>
-## 7. 证据与边界
+### 证据与边界
 
 | 路径 | 内容 |
 |---|---|
@@ -430,14 +416,15 @@ python -m venv .venv
 **本证据未覆盖的范围。** 提示词是合成数据，不是客户生产流量。质量由盲评模型给出且
 接近量表上限，不等同于人工判断。未测量的还包括：超过 16 的并发、超过 90 s 的窗口，
 以及大容量部署的限流出现点。有三个注册表模型从未部署，GPT-5.6 Sol 也没有做 effort
-扫描；该边界见 3.4 节。两个提示词单元和一段依赖式会话含有标识信息，已从公开版
+扫描；该边界见[要求范围已完整覆盖](#要求范围已完整覆盖)。两个提示词单元和一段依赖式会话含有标识信息，已从公开版
 撤下正文；它们的数值字段、评分与回答哈希均未改动，因此各项聚合仍然覆盖它们。每项研究
 都在自己的 `outputs/public_redaction.json` 中记录了该变换。
 
-## 仓库结构
+### 仓库结构
 
 ```text
 Model-And-Router-Benchmark/
+├── docs/
 ├── scenario-model-benchmark/
 ├── model-router-validation/
 ├── throughput-recalibration/
@@ -447,3 +434,80 @@ Model-And-Router-Benchmark/
 ├── tests/
 └── evidence/
 ```
+
+## 操作步骤
+
+离线路径会从留存证据重建每一个已发布数字，且不调用任何模型。
+
+| 顺序 | 在哪里 | 做什么 | 命令 | 大约用时 |
+|---:|---|---|---|---|
+| 1 | 本地工作站 | 稀疏克隆本项目并拉取 Git LFS 证据 | `git clone --filter=blob:none --sparse https://github.com/david-xinyuwei/david-share.git` 与 `git -C david-share lfs pull --include="Agents/Model-And-Router-Benchmark/**"` | 未记录 |
+| 2 | 项目根目录 | 创建 `.venv` 并安装固定依赖（`openai==3.10.0`、`azure-identity==1.25.3`） | `python -m pip install --no-input -r requirements.txt` | 未记录 |
+| 3 | 项目根目录 | 运行根目录 18 项离线单元测试 | `python -m unittest discover -s tests -v` | 未记录 |
+| 4 | 项目根目录 | 运行覆盖全部 5 个组件与 289 项测试的失败关闭仓库门禁 | `python scripts/validate_repo.py` | 未记录 |
+
+**前置条件（离线检查）**：安装 `git-lfs` 的 Git、Python 3.10+（实测版本 Python 3.12.3）、`openai==3.10.0` 与 `azure-identity==1.25.3`；无需 Azure 订阅，不调用模型。
+**前置条件（可选付费在线实测）**：你自己的 Azure OpenAI 部署、与部署同区域的 Linux VM，以及具备 `Cognitive Services OpenAI User` 角色的 Entra ID 身份。
+
+### 1. 获取代码并运行离线检查
+
+#### Linux
+
+```bash
+git lfs version
+git clone --filter=blob:none --sparse https://github.com/david-xinyuwei/david-share.git
+git -C david-share sparse-checkout set Agents/Model-And-Router-Benchmark .github/workflows
+git -C david-share lfs pull --include="Agents/Model-And-Router-Benchmark/**"
+cd david-share/Agents/Model-And-Router-Benchmark
+python3 -m venv .venv
+source .venv/bin/activate
+python -m pip install --no-input -r requirements.txt
+python -m unittest discover -s tests -v
+python scripts/validate_repo.py
+```
+
+#### Windows PowerShell
+
+```powershell
+git lfs version
+git clone --filter=blob:none --sparse https://github.com/david-xinyuwei/david-share.git
+git -C david-share sparse-checkout set Agents/Model-And-Router-Benchmark .github/workflows
+git -C david-share lfs pull --include="Agents/Model-And-Router-Benchmark/**"
+Set-Location david-share\Agents\Model-And-Router-Benchmark
+python -m venv .venv
+.\.venv\Scripts\python.exe -m pip install --no-input -r requirements.txt
+.\.venv\Scripts\python.exe -m unittest discover -s tests -v
+.\.venv\Scripts\python.exe scripts\validate_repo.py
+```
+
+两条命令结尾的预期输出：
+
+```text
+Ran 18 tests in <elapsed>s
+
+OK
+...
+PASS: 15/15 repository rules and all executable gates
+```
+
+**验收条件**：`unittest` 以 `OK` 结束，且 `validate_repo.py` 最后一行输出
+`PASS: 15/15 repository rules and all executable gates`（各套件检查内容见 [docs/TESTING_CN.md](docs/TESTING_CN.md)）。该命令不会创建任何云资源；
+删除 `.venv` 即可清理。
+
+### 2. 可选的付费在线实测与实时控制台
+
+**发起新的实测**会产生费用，并且需要你自己的 Azure 部署。各研究的 README 里都带了各自
+的在线运行命令。请把基准 VM 放在与部署相同的区域，否则测到的是你的网络。实时控制台的
+说明见 [`live-benchmark-console`](live-benchmark-console/README-CN.md)；它只绑定回环
+地址，并要求在其前方配置认证与反向代理。本仓库不发布任何托管实例、Endpoint 或凭据。
+
+### 某一步停下来时
+
+| 现象 | 处理 |
+|---|---|
+| `cannot expand a Git LFS pointer; run 'git lfs pull' for this project` | 在仓库根目录执行 `git lfs install --local` 与 `git lfs pull --include="Agents/Model-And-Router-Benchmark/**"`，再重新运行 `python scripts/validate_repo.py`。 |
+| `optimized Python disables validation semantics` | 运行 Python 时不要带 `-O` 或 `-OO`，并取消 `PYTHONOPTIMIZE` 环境变量。 |
+| `public boundary violations:` | 移除报错指出的私有标识、已部署主机名、真实端点主机或密码表行后，重新运行门禁。 |
+| `reader path drift` 或 `bilingual numeric-fact drift` 或 `bilingual link-target drift` | 保持 `README.md` 与 `README-CN.md` 的 H2 顺序、表格形状、围栏代码块、数字和归一化链接一致，再重新运行 `python -m unittest discover -s tests -v`。 |
+| `The 'openai' package is not installed. Run: pip install -r requirements.txt` | 激活 `.venv` 后执行 `python -m pip install --no-input -r requirements.txt` 安装固定版本依赖。 |
+| `Missing AZURE_OPENAI_ENDPOINT.` | 仅在可选付费在线实测时需要：复制 `.env.example`，将 `AZURE_OPENAI_ENDPOINT` 设为你的资源端点，并通过 Entra ID 认证。 |

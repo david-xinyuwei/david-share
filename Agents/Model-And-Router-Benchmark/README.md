@@ -3,8 +3,14 @@
 [![CI](https://github.com/david-xinyuwei/david-share/actions/workflows/model-and-router-benchmark-ci.yml/badge.svg)](https://github.com/david-xinyuwei/david-share/actions/workflows/model-and-router-benchmark-ci.yml)
 [![Python](https://img.shields.io/badge/Python-3.10%2B-3776ab)](requirements.txt)
 [![Direct matrix](https://img.shields.io/badge/direct_matrix-11_arms-b11f4b)](scenario-model-benchmark/README.md)
-[![Region](https://img.shields.io/badge/client%2Fresource-same_region-16a34a)](#methodology)
+[![Region](https://img.shields.io/badge/client%2Fresource-same_region-16a34a)](#method-and-boundaries)
 [![License](https://img.shields.io/badge/license-MIT-5c5c5c)](../../LICENSE)
+
+> Author: **Xinyu Wei (魏新宇)** — Microsoft AI Lead Senior System Engineer · [中文](README-CN.md)
+
+---
+
+## Purpose
 
 Choosing a model for a latency-sensitive assistant is not a leaderboard lookup: the
 answer depends on the prompts, the reasoning effort, the API path and the deployment
@@ -18,20 +24,61 @@ the median first token arrived between **0.367 s and 15.47 s** and cost ranged f
 0.094 to 4.564 USD per 1,000 requests — a 42× latency and 49× cost spread driven by
 configuration rather than by model name.
 
-> Author: **Xinyu Wei (魏新宇)** — Microsoft AI Lead Senior System Engineer
+The benchmark answers 5 questions:
 
-[English](README.md) | [中文](README-CN.md)
+1. Across GPT-4o mini, GPT-5 mini and GPT-5.6 Luna at every supported `reasoning_effort` (plus the 2026-09-26 GPT-6 Luna and 2026-10-03 GPT-6.1 Sol follow-ups), what are TTFT, E2E latency, cost and blind-judge quality on 6 assistant scenarios?
+2. When do Model Router `cost`, `balanced` and `quality` modes choose GPT-5.6 Sol over GPT-5.6 Luna on 47 prompts, and how much end-to-end latency does the router add under identical conditions?
+3. Why did Chat Completions direct answers arrive in bursts, and what changes on the Responses API and under 4, 8 and 16 in-flight requests?
+4. What does a 4-turn conversation cost, does Model Router change model mid-conversation, and how must a client handle PAYGO rate limits?
+5. How is every request priced (including GPT-5.6 cache writes), and what configuration and model-lifecycle constraints does this evidence support?
 
-[Executive summary](#executive-summary) · [Methodology](#methodology) · [Results](#results) · [Reproduce](#reproducing) · [Model Router guide](https://learn.microsoft.com/azure/ai-foundry/openai/how-to/model-router)
+Measured findings are under [Results](#results), controls and limits are under [Method and boundaries](#method-and-boundaries), the offline test contract is in [docs/TESTING.md](docs/TESTING.md), and reproduction commands are under [Steps](#steps) (see also the [Model Router guide](https://learn.microsoft.com/azure/ai-foundry/openai/how-to/model-router)).
 
----
+5 things to know before you start:
 
-<a id="executive-summary"></a>
-## Executive Summary
+- **Dates and environment:** primary runs executed from 2026-09-09 to 2026-09-11, paired router overhead on 2026-09-15, and follow-ups on 2026-09-26 (GPT-6 Luna) and 2026-10-03 (GPT-6.1 Sol); all calls ran from a Sweden Central Linux VM (`Standard_D4s_v5`, and `Standard_D2s_v5` on 2026-10-03) using Python 3.12.3, `openai==3.10.0` and `azure-identity==1.25.3`.
+- **Model lifecycle as of 2026-09-11 (Models API):** GPT-5 mini `2025-08-07` is scheduled to retire on 2027-02-09, GPT-4o mini `2024-07-18` is deprecated for new customers (retires 2027-04-14), GPT-5.6 models run to 2028-01-11, and `model-router` exposes `chatCompletion` only.
+- **Same-session comparisons only:** the same GPT-5.6 Luna deployment ran 23–28% faster on 2026-09-26 than on 2026-09-09, so compare arms only within one measurement session.
+- **Synthetic, tool-less scope:** all prompts are synthetic English with no web search and no tools; 2 prompts (PA01, PA03) and 1 dependent session text are withheld in the public copy while all numeric measurements and hashes remain intact.
+- **Zero-cost offline reproduction:** `python -m unittest discover -s tests -v` and `python scripts/validate_repo.py` make no model calls and create no Azure resources; running new live measurements incurs PAYGO charges in your own subscription.
+
+### Background and inputs
+
+The workload is a cross-device consumer assistant with six user-facing task families:
+Next Move, Write For Me, Catch Me Up, Pay Attention, Live Interaction and Creator Zone.
+They are latency-sensitive and mostly non-reasoning text tasks, which is why the study
+optimises for time-to-first-token and cost per turn rather than for benchmark scores.
+
+| Input | Value | Source |
+|---|---|---|
+| Candidate models | GPT-4o mini, GPT-5 mini, GPT-5.6 Luna | [`config/models.json`](scenario-model-benchmark/config/models.json) |
+| Router deployment | `model-router`, modes `cost` / `balanced` / `quality` | [`model-router-validation`](model-router-validation/README.md) |
+| List prices | Per 1M input / cached / output tokens | [`config/pricing.json`](scenario-model-benchmark/config/pricing.json) |
+| Model lifecycle | Retirement dates queried from the Models API | [`model_lifecycle_swedencentral.json`](production-readiness/outputs/model_lifecycle_swedencentral.json) |
+
+Lifecycle matters as much as latency: on the day of the query, GPT-5 mini `2025-08-07`
+was scheduled to retire on 2027-02-09 and GPT-4o mini `2024-07-18` was already
+deprecated for new customers, while the GPT-5.6 family ran to 2028-01-11.
+
+## Results
+
+5 results, in the order of the work:
+
+1. [Direct model matrix (11 arms) and follow-ups](#result-1-direct-model-matrix-11-arms-and-follow-ups): median TTFT ran from 0.367 s (GPT-4o mini, 0.094 USD per 1,000 requests) to 15.472 s (GPT-5 mini high, 4.564 USD per 1,000), while GPT-5.6 Luna none reached 1.074 s TTFT and 4.92 judge score; on 2026-09-26 GPT-6 Luna none hit 544 ms vs 743 ms and cost 65% less.
+2. [Model Router selection and paired latency overhead](#result-2-model-router-selection-and-paired-latency-overhead): over 1,410 measured requests on 47 prompts, `cost` routed 0.0% to Sol, `balanced` 4.3% (6 / 141) and `quality` 48.9% (69 / 141); across 135 GlobalStandard Luna pairs, the router added 324 ms median E2E latency (20 ms self-reported decision time).
+3. [API-path bursts and sustained concurrency](#result-3-api-path-bursts-and-sustained-concurrency): moving direct baselines from Chat Completions to the Responses API cut <50 ms bursts from 497 / 564 to 32 / 564; under sustained concurrency at 4, 8 and 16 in flight, all 3 direct candidates finished every request while the router at capacity 300 returned 237 rate-limit errors at 16 in flight.
+4. [Multi-turn sessions and stream-aware rate-limit fallback](#result-4-multi-turn-sessions-and-stream-aware-rate-limit-fallback): 4-turn sessions cost 0.90–1.14× 4 first turns with 0 cached tokens, and `quality` mode switched models inside 18 of 18 conversations; against a throttled primary, status-code-only retry stayed at 2.7% success while stream-aware reactive fallback reached 100% (411 ms P50 overhead).
+5. [Cost analysis and supported configuration](#result-5-cost-analysis-and-supported-configuration): list-price cost spans 0.094 to 4.564 USD per 1,000 single-turn requests (0.44 to 11.43 USD per 1,000 four-turn sessions), and the evidence supports Responses API streaming, lowest reasoning effort, `cost` or `balanced` routing, and stream-aware fallback.
+
+Where they come from: measurements run between 2026-09-09 and 2026-10-03 on a Sweden Central Linux VM against same-region Azure OpenAI deployments across the 4 study folders ([scenario-model-benchmark](scenario-model-benchmark/README.md), [model-router-validation](model-router-validation/README.md), [throughput-recalibration](throughput-recalibration/README.md), [production-readiness](production-readiness/README.md)), replayed in [live-benchmark-console](live-benchmark-console/README.md), audited under [evidence/](evidence/README.md) and covered by the offline checks in [docs/TESTING.md](docs/TESTING.md).
+
+### Result 1: Direct model matrix (11 arms) and follow-ups
 
 > **Update 2026-09-26 — GPT-6 Luna.** Every arm was re-measured together with GPT-6 Luna in one session on the same VM, prompts and resource. In 85 interleaved back-to-back pairs, GPT-6 Luna `none` reached the first token in **544 ms vs 743 ms** for GPT-5.6 Luna `none` (P50; 95% CI of the ratio 0.69–0.78) and cost **65% less** per request; two cross-vendor blind judges found quality on par. It replaces GPT-5.6 Luna `none` as the default low-latency tier. The tables below are the original 2026-09-09 run: the same GPT-5.6 Luna deployment measured 23–28% faster on 2026-09-26, so compare arms only within one session. → [Same-session report](scenario-model-benchmark/outputs/gpt6-luna-20260926/README.md)
 
 > **Update 2026-10-03 — GPT-6.1 Sol.** The same 17 prompts on GPT-6.1 Sol at `low`, `medium` and `high`, plus 85 interleaved pairs against GPT-6 Luna at `low`: GPT-6.1 Sol reached the first token in **1271 ms vs 775 ms** (P50; 95% CI of the ratio 1.27–2.30) and cost about 21× more per request at list price (USD 2.37 vs 0.11 per 1,000), while the blind judge scored both between 4.8 and 5.0 — on short assistant turns it buys nothing. It earns its price on exact-answer work: asked for the 9 invoices out of 24 that reconcile to a payment, GPT-6.1 Sol `high` solved 2/3 under a 40,000-token output cap and 3/3 with the cap raised to 100,000, and never returned a wrong answer. → [Follow-up report](scenario-model-benchmark/outputs/gpt61-sol-20261003/README.md)
+
+#### Headline summary across 11 arms
 
 **No single model wins. Pick per surface against an absolute quality bar, a TTFT
 budget and real request volume — "higher reasoning effort" did not buy better
@@ -55,80 +102,9 @@ answers on these tasks.**
 > measured requests over 11 arms. TTFT and E2E are client-observed medians; tokens and
 > cost are per-request means at published list prices. Quality is a blind LLM judge over
 > 5 dimensions (187 evaluations). Every measured arm is listed above; reasoning-token
-> and per-scenario detail is in [3.1 Direct model matrix](#results).
+> and per-scenario detail is in [Direct model matrix with reasoning tokens](#direct-model-matrix-with-reasoning-tokens).
 
-**Configuration this evidence supports**
-
-| Setting | Value | Why |
-|---|---|---|
-| API path | Responses API with streaming | Chat Completions delivered 497/564 answers as a single burst, which makes TTFT and per-token pace unmeasurable |
-| Reasoning effort | Lowest supported value per model | `high` cost 7.6× more and 27× the TTFT on GPT-5 mini for no quality gain in this sample |
-| Router mode | `cost` or `balanced`, not `quality` | `quality` routed 48.9% of requests to GPT-5.6 Sol and changed model inside 18 of 18 conversations |
-| Rate-limit handling | Stream-aware fallback, not status-code retry | Every rejection arrived inside an HTTP 200 stream; a status-code-only retry never fired |
-| Client placement | Same region as the deployment | Cross-region calls add network time that is then misread as model latency |
-
-<a id="background"></a>
-## 1. Background
-
-The workload is a cross-device consumer assistant with six user-facing task families:
-Next Move, Write For Me, Catch Me Up, Pay Attention, Live Interaction and Creator Zone.
-They are latency-sensitive and mostly non-reasoning text tasks, which is why the study
-optimises for time-to-first-token and cost per turn rather than for benchmark scores.
-
-| Input | Value | Source |
-|---|---|---|
-| Candidate models | GPT-4o mini, GPT-5 mini, GPT-5.6 Luna | [`config/models.json`](scenario-model-benchmark/config/models.json) |
-| Router deployment | `model-router`, modes `cost` / `balanced` / `quality` | [`model-router-validation`](model-router-validation/README.md) |
-| List prices | Per 1M input / cached / output tokens | [`config/pricing.json`](scenario-model-benchmark/config/pricing.json) |
-| Model lifecycle | Retirement dates queried from the Models API | [`model_lifecycle_swedencentral.json`](production-readiness/outputs/model_lifecycle_swedencentral.json) |
-
-Lifecycle matters as much as latency: on the day of the query, GPT-5 mini `2025-08-07`
-was scheduled to retire on 2027-02-09 and GPT-4o mini `2024-07-18` was already
-deprecated for new customers, while the GPT-5.6 family ran to 2028-01-11.
-
-<a id="methodology"></a>
-## 2. Methodology
-
-| Control | Implementation | What it does **not** prove |
-|---|---|---|
-| Native capability only | No web search and no tools on any compared arm | Nothing about search or tool quality |
-| Same region | Benchmark VM and Azure AI resource in one region; VM location re-read from IMDS at export time | Global and DataZone serving do not expose the physical GPU region |
-| Identical prompts | The same 17 synthetic prompts in every matrix cell | Customer production traffic or multilingual quality |
-| Streaming timing | TTFT at the first non-empty text delta, E2E at stream completion | Server compute, prefill or GPU decode time |
-| Failure accounting | `max_retries=0`; a stream without usage fails closed | Availability outside the measured windows |
-| Cost | Measured usage × published list price, by the model actually served | An Azure invoice; router fees, VM and judge are excluded |
-
-Sample sizes, SDK versions and the per-study matrices are in each study README. The
-harness is one file per study and is the same code the live console calls, so a replayed
-chart and a freshly measured chart mean the same thing.
-
-**Why the API path is part of the method.** On Chat Completions, 497 of 564 measured
-answers arrived with their first and last text chunk less than 50 ms apart. A TTFT
-measured that way is delivery, not generation. Re-running the identical prompts on the
-Responses API reduced that to 32 of 564 and made per-token pace measurable. Every
-latency conclusion in this repository therefore states its API path.
-
-### 2.1 Test set
-
-Two prompt sets, both committed in this repository and both synthetic: written by the
-author for the six task families, not sampled from customer traffic.
-
-| Set | File | Prompts | Composition | Used by |
-|---|---|---:|---|---|
-| Assistant scenarios | [`assistant_scenarios.jsonl`](scenario-model-benchmark/datasets/assistant_scenarios.jsonl) | 17 | Next Move 3, Write For Me 4, Catch Me Up 3, Pay Attention 3, Live Interaction 2, Creator Zone 2; each prompt carries its own answer budget of 80 to 900 tokens | Direct matrix: 11 arms × 17 prompts × 3 iterations = 561 measured requests |
-| Router Task B | [`router_taskb.jsonl`](model-router-validation/datasets/router_taskb.jsonl) | 47 | The 17 assistant prompts plus 30 controlled prompts, 10 per difficulty tier, 40 task categories in total | Router study: 10 arms × 47 prompts × 3 iterations = 1,410 measured requests |
-
-Every prompt is scored once per arm by a blind LLM judge: 11 × 17 = 187 evaluations in
-the direct matrix and 10 × 47 = 470 in the router study. Difficulty tiers were assigned by
-the author before the run; they are labels, not a routing threshold. The public copy
-withholds the text of 2 assistant prompts (PA01, PA03) because it named the customer team;
-their measurements are retained unchanged and the withheld set is enforced by the
-repository gate.
-
-<a id="results"></a>
-## 3. Results
-
-### 3.1 Direct model matrix
+#### Direct model matrix with reasoning tokens
 
 Every reasoning effort both reasoning candidates accept, plus the non-reasoning
 baseline: 11 arms × 6 scenarios, 66 filled cells, 51 measured requests per arm, 561 in
@@ -154,7 +130,30 @@ On GPT-5 mini the judge does rise with effort, 4.55 to 4.79 over 4 steps — a 0
 gain bought with 7.6× the cost and 27× the TTFT. Per-scenario breakdown and blind-judge
 detail are in [the scenario study](scenario-model-benchmark/README.md).
 
-### 3.2 Model Router selection
+#### Required scope is complete
+
+| Required direct model | Efforts measured | Coverage |
+|---|---|---|
+| GPT-4o mini | reasoning parameter not sent | direct matrix |
+| GPT-5 mini | `minimal`, `low`, `medium`, `high` | direct matrix |
+| GPT-5.6 Luna | `none`, `low`, `medium`, `high`, `xhigh`, `max` | direct matrix |
+
+These are exactly the 3 requested direct-model candidates. Their 11 arms cover all
+supported effort settings across 6 scenarios: 66/66 cells, 51 measured requests per arm
+and 561 measured requests in total. The direct-model test requirement is complete.
+
+GPT-5.6 Sol is **not** the 4th requested direct-model candidate. It appears only in the
+Router study as the Router's high-capability option and as a matching direct baseline;
+the observations with effort not sent and `low` answer the Router-selection question,
+not a Sol effort-sweep question.
+
+The model registry inherited unused candidate entries from the earlier migration
+benchmark. Registry presence does not expand this study's scope and does not mean a model
+was measured. The
+[deployment verification](scenario-model-benchmark/outputs/deployment_verification.json)
+is the authoritative record of the 3 required direct deployments.
+
+### Result 2: Model Router selection and paired latency overhead
 
 **What was built.** 3 Model Router deployments on the same resource, one per routing
 mode — `cost`, `balanced` and `quality` — each `model-router 2025-11-18`, GlobalStandard,
@@ -164,7 +163,7 @@ Every request was sent to the router, never to a model directly; the model that 
 answered was read from `model_selection_details.model_router_details` in the response and
 recorded per request.
 
-**What was sent.** The 47 prompts of [2.1 Test set](#methodology), each 3 measured times
+**What was sent.** The 47 prompts of [Test sets](#test-sets), each 3 measured times
 plus 1 warm-up per router, once with no `reasoning_effort` and once with `low`. With the 4
 direct Sol and Luna baselines that makes 10 arms, 1,410 measured requests and 470
 blind-judged answers. All arms used Chat Completions, the only API surface the router
@@ -319,15 +318,22 @@ this author's grouping of the 40 categories rather than a published rule. They a
 production routing probability and not a reconstruction of the internal routing rule.
 The paired overhead is one deployment pair, one region, one evening, at concurrency 1.
 
-### 3.3 Sessions, sustained load and the rate limit
+### Result 3: API-path bursts and sustained concurrency
+
+- Switching direct baselines from Chat Completions to the Responses API reduced `<50 ms`
+  burst deliveries from 497/564 to 32/564 and made per-token decode speed measurable
+  ([throughput-recalibration](throughput-recalibration/README.md)).
+- Under continuously refilled load the 3 direct candidates completed every request
+  at 4, 8 and 16 in flight. The router deployment at capacity 300 returned 237 in-stream
+  rate-limit failures at 16 in flight. **Capacity, not the model, set the ceiling.**
+  Full tables are in [production-readiness](production-readiness/README.md).
+
+### Result 4: Multi-turn sessions and stream-aware rate-limit fallback
 
 - A 4-turn conversation cost 0.90–1.14× the cost of 4 first turns. Prompt caching
   contributed nothing: no request re-sent a prefix long enough to qualify.
 - `quality` mode changed the served model inside 18 of 18 conversations; `balanced`
   inside 0 of 18. Tone and per-turn cost therefore move within one conversation.
-- Under continuously refilled load the three direct candidates completed every request
-  at 4, 8 and 16 in flight. The router deployment at capacity 300 returned 237 in-stream
-  rate-limit failures at 16 in flight. **Capacity, not the model, set the ceiling.**
 - Every rate-limit rejection observed in the fallback experiment arrived **after an
   HTTP 200, inside the stream**. A client that only retried on request-time status
   never fired and matched the no-fallback result (2.7% success). A stream-aware
@@ -336,31 +342,9 @@ The paired overhead is one deployment pair, one region, one evening, at concurre
 Details, per-level tables and the fallback client are in
 [the production-readiness study](production-readiness/README.md).
 
-### 3.4 Required scope is complete
+### Result 5: Cost analysis and supported configuration
 
-| Required direct model | Efforts measured | Coverage |
-|---|---|---|
-| GPT-4o mini | reasoning parameter not sent | direct matrix |
-| GPT-5 mini | `minimal`, `low`, `medium`, `high` | direct matrix |
-| GPT-5.6 Luna | `none`, `low`, `medium`, `high`, `xhigh`, `max` | direct matrix |
-
-These are exactly the 3 requested direct-model candidates. Their 11 arms cover all
-supported effort settings across 6 scenarios: 66/66 cells, 51 measured requests per arm
-and 561 measured requests in total. The direct-model test requirement is complete.
-
-GPT-5.6 Sol is **not** the 4th requested direct-model candidate. It appears only in the
-Router study as the Router's high-capability option and as a matching direct baseline;
-the observations with effort not sent and `low` answer the Router-selection question,
-not a Sol effort-sweep question.
-
-The model registry inherited unused candidate entries from the earlier migration
-benchmark. Registry presence does not expand this study's scope and does not mean a model
-was measured. The
-[deployment verification](scenario-model-benchmark/outputs/deployment_verification.json)
-is the authoritative record of the 3 required direct deployments.
-
-<a id="cost-analysis"></a>
-## 4. Cost Analysis
+#### Cost analysis
 
 Cost is computed per request from measured usage and the published list price of the
 model that actually served the request, then reported per 1,000 requests. It excludes
@@ -395,11 +379,17 @@ per 1,000 sessions on Luna `none` (0.910 reported), 0.048 on `balanced` (1.128) 
 on `quality` (11.433). For a production estimate with a long system prompt on a GPT-5.6
 model, the cache-write price does apply and should be added.
 
-<a id="configuration"></a>
-## 5. Configuration
+#### Supported configuration
 
-The settings the evidence supports are listed in the
-[Executive Summary](#executive-summary). Two of them are easy to get wrong:
+| Setting | Value | Why |
+|---|---|---|
+| API path | Responses API with streaming | Chat Completions delivered 497/564 answers as a single burst, which makes TTFT and per-token pace unmeasurable |
+| Reasoning effort | Lowest supported value per model | `high` cost 7.6× more and 27× the TTFT on GPT-5 mini for no quality gain in this sample |
+| Router mode | `cost` or `balanced`, not `quality` | `quality` routed 48.9% of requests to GPT-5.6 Sol and changed model inside 18 of 18 conversations |
+| Rate-limit handling | Stream-aware fallback, not status-code retry | Every rejection arrived inside an HTTP 200 stream; a status-code-only retry never fired |
+| Client placement | Same region as the deployment | Cross-region calls add network time that is then misread as model latency |
+
+Two of the settings in [Supported configuration](#supported-configuration) are easy to get wrong:
 
 1. **Reasoning effort is not a quality dial on these tasks.** Every effort value that a
    model accepts was measured. Raising it increased tokens, latency and cost; the blind
@@ -409,52 +399,45 @@ The settings the evidence supports are listed in the
    inside the stream. The working client switches backend on an error seen before any
    content is delivered.
 
-<a id="reproducing"></a>
-## 6. Reproducing
+## Method and boundaries
 
-The offline path rebuilds every published number from the retained evidence and makes
-no model call.
+| Control | Implementation | What it does **not** prove |
+|---|---|---|
+| Native capability only | No web search and no tools on any compared arm | Nothing about search or tool quality |
+| Same region | Benchmark VM and Azure AI resource in one region; VM location re-read from IMDS at export time | Global and DataZone serving do not expose the physical GPU region |
+| Identical prompts | The same 17 synthetic prompts in every matrix cell | Customer production traffic or multilingual quality |
+| Streaming timing | TTFT at the first non-empty text delta, E2E at stream completion | Server compute, prefill or GPU decode time |
+| Failure accounting | `max_retries=0`; a stream without usage fails closed | Availability outside the measured windows |
+| Cost | Measured usage × published list price, by the model actually served | An Azure invoice; router fees, VM and judge are excluded |
 
-### Linux
+Sample sizes, SDK versions and the per-study matrices are in each study README. The
+harness is one file per study and is the same code the live console calls, so a replayed
+chart and a freshly measured chart mean the same thing.
 
-```bash
-git lfs version
-git clone --filter=blob:none --sparse https://github.com/david-xinyuwei/david-share.git
-git -C david-share sparse-checkout set Agents/Model-And-Router-Benchmark .github/workflows
-git -C david-share lfs pull --include="Agents/Model-And-Router-Benchmark/**"
-cd david-share/Agents/Model-And-Router-Benchmark
-python3 -m venv .venv
-source .venv/bin/activate
-python -m pip install --no-input -r requirements.txt
-python scripts/validate_repo.py
-```
+**Why the API path is part of the method.** On Chat Completions, 497 of 564 measured
+answers arrived with their first and last text chunk less than 50 ms apart. A TTFT
+measured that way is delivery, not generation. Re-running the identical prompts on the
+Responses API reduced that to 32 of 564 and made per-token pace measurable. Every
+latency conclusion in this repository therefore states its API path.
 
-### Windows PowerShell
+### Test sets
 
-```powershell
-git lfs version
-git clone --filter=blob:none --sparse https://github.com/david-xinyuwei/david-share.git
-git -C david-share sparse-checkout set Agents/Model-And-Router-Benchmark .github/workflows
-git -C david-share lfs pull --include="Agents/Model-And-Router-Benchmark/**"
-Set-Location david-share\Agents\Model-And-Router-Benchmark
-python -m venv .venv
-.\.venv\Scripts\python.exe -m pip install --no-input -r requirements.txt
-.\.venv\Scripts\python.exe scripts\validate_repo.py
-```
+Two prompt sets, both committed in this repository and both synthetic: written by the
+author for the six task families, not sampled from customer traffic.
 
-**Done when** the last line reads
-`PASS: 15/15 repository rules and all executable gates`. The command creates no cloud
-resource; delete `.venv` to clean up.
+| Set | File | Prompts | Composition | Used by |
+|---|---|---:|---|---|
+| Assistant scenarios | [`assistant_scenarios.jsonl`](scenario-model-benchmark/datasets/assistant_scenarios.jsonl) | 17 | Next Move 3, Write For Me 4, Catch Me Up 3, Pay Attention 3, Live Interaction 2, Creator Zone 2; each prompt carries its own answer budget of 80 to 900 tokens | Direct matrix: 11 arms × 17 prompts × 3 iterations = 561 measured requests |
+| Router Task B | [`router_taskb.jsonl`](model-router-validation/datasets/router_taskb.jsonl) | 47 | The 17 assistant prompts plus 30 controlled prompts, 10 per difficulty tier, 40 task categories in total | Router study: 10 arms × 47 prompts × 3 iterations = 1,410 measured requests |
 
-**Running new measurements** costs money and needs your own Azure deployments. Each
-study README carries its own live command. Put the benchmark VM in the same region as
-the deployment, or the numbers will describe your network. The live console is
-documented in [`live-benchmark-console`](live-benchmark-console/README.md); it binds to
-loopback and expects authentication and a reverse proxy in front of it. This repository
-publishes no hosted instance, endpoint or credential.
+Every prompt is scored once per arm by a blind LLM judge: 11 × 17 = 187 evaluations in
+the direct matrix and 10 × 47 = 470 in the router study. Difficulty tiers were assigned by
+the author before the run; they are labels, not a routing threshold. The public copy
+withholds the text of 2 assistant prompts (PA01, PA03) because it named the customer team;
+their measurements are retained unchanged and the withheld set is enforced by the
+repository gate.
 
-<a id="evidence"></a>
-## 7. Evidence and boundaries
+### Evidence and boundaries
 
 | Path | What it holds |
 |---|---|
@@ -470,16 +453,17 @@ publishes no hosted instance, endpoint or credential.
 production traffic. Quality is a blind model judge near the top of its scale, not a
 human verdict. Concurrency beyond 16, windows beyond 90 s, and the rate-limit onset of
 the large-capacity deployments were not measured. Three registry models were never
-deployed and GPT-5.6 Sol was never swept across efforts; section 3.4 states that
-boundary. Two prompt cells and one dependent
+deployed and GPT-5.6 Sol was never swept across efforts; [Required scope is complete](#required-scope-is-complete)
+states that boundary. Two prompt cells and one dependent
 session carried identifiers and are withheld from this public copy; their numeric
 fields, scores and response hashes are unchanged, so every aggregate still covers them.
 Each study records the transformation in its `outputs/public_redaction.json`.
 
-## Repository layout
+### Repository layout
 
 ```text
 Model-And-Router-Benchmark/
+├── docs/
 ├── scenario-model-benchmark/
 ├── model-router-validation/
 ├── throughput-recalibration/
@@ -489,3 +473,83 @@ Model-And-Router-Benchmark/
 ├── tests/
 └── evidence/
 ```
+
+## Steps
+
+The offline path rebuilds every published number from the retained evidence and makes
+no model call.
+
+| Order | Where | What | Command | Takes about |
+|---:|---|---|---|---|
+| 1 | Local workstation | Sparse-clone this project and pull Git LFS evidence | `git clone --filter=blob:none --sparse https://github.com/david-xinyuwei/david-share.git` and `git -C david-share lfs pull --include="Agents/Model-And-Router-Benchmark/**"` | not recorded |
+| 2 | Project root | Create `.venv` and install pinned packages (`openai==3.10.0`, `azure-identity==1.25.3`) | `python -m pip install --no-input -r requirements.txt` | not recorded |
+| 3 | Project root | Run the 18 root offline unit tests | `python -m unittest discover -s tests -v` | not recorded |
+| 4 | Project root | Run the fail-closed repository gate across all 5 components and 289 tests | `python scripts/validate_repo.py` | not recorded |
+
+**Prerequisites (offline):** Git with `git-lfs`, Python 3.10+ (tested on Python 3.12.3), `openai==3.10.0` and `azure-identity==1.25.3`; no Azure subscription or model call is required.
+**Prerequisites (optional paid live runs):** your own Azure OpenAI deployments, a Linux VM in the same region as the deployments, and an Entra ID identity with the `Cognitive Services OpenAI User` role.
+
+### 1. Get the code and run the offline checks
+
+#### Linux
+
+```bash
+git lfs version
+git clone --filter=blob:none --sparse https://github.com/david-xinyuwei/david-share.git
+git -C david-share sparse-checkout set Agents/Model-And-Router-Benchmark .github/workflows
+git -C david-share lfs pull --include="Agents/Model-And-Router-Benchmark/**"
+cd david-share/Agents/Model-And-Router-Benchmark
+python3 -m venv .venv
+source .venv/bin/activate
+python -m pip install --no-input -r requirements.txt
+python -m unittest discover -s tests -v
+python scripts/validate_repo.py
+```
+
+#### Windows PowerShell
+
+```powershell
+git lfs version
+git clone --filter=blob:none --sparse https://github.com/david-xinyuwei/david-share.git
+git -C david-share sparse-checkout set Agents/Model-And-Router-Benchmark .github/workflows
+git -C david-share lfs pull --include="Agents/Model-And-Router-Benchmark/**"
+Set-Location david-share\Agents\Model-And-Router-Benchmark
+python -m venv .venv
+.\.venv\Scripts\python.exe -m pip install --no-input -r requirements.txt
+.\.venv\Scripts\python.exe -m unittest discover -s tests -v
+.\.venv\Scripts\python.exe scripts\validate_repo.py
+```
+
+Expected output at the end of both commands:
+
+```text
+Ran 18 tests in <elapsed>s
+
+OK
+...
+PASS: 15/15 repository rules and all executable gates
+```
+
+**Done when** `unittest` ends with `OK` and the last line of `validate_repo.py` reads
+`PASS: 15/15 repository rules and all executable gates` (see [docs/TESTING.md](docs/TESTING.md) for what each suite checks). The command creates no cloud
+resource; delete `.venv` to clean up.
+
+### 2. Optional paid live runs and live console
+
+**Running new measurements** costs money and needs your own Azure deployments. Each
+study README carries its own live command. Put the benchmark VM in the same region as
+the deployment, or the numbers will describe your network. The live console is
+documented in [`live-benchmark-console`](live-benchmark-console/README.md); it binds to
+loopback and expects authentication and a reverse proxy in front of it. This repository
+publishes no hosted instance, endpoint or credential.
+
+### If a step stops
+
+| You see | Do |
+|---|---|
+| `cannot expand a Git LFS pointer; run 'git lfs pull' for this project` | Run `git lfs install --local` and `git lfs pull --include="Agents/Model-And-Router-Benchmark/**"` from the repository root, then re-run `python scripts/validate_repo.py`. |
+| `optimized Python disables validation semantics` | Run Python without `-O` or `-OO` and unset `PYTHONOPTIMIZE`. |
+| `public boundary violations:` | Remove the flagged private identifier, deployed hostname, live endpoint host or password table row before re-running the gate. |
+| `reader path drift` or `bilingual numeric-fact drift` or `bilingual link-target drift` | Keep `README.md` and `README-CN.md` aligned on H2 order, tables, fenced code blocks, numeric tokens and normalized links, then re-run `python -m unittest discover -s tests -v`. |
+| `The 'openai' package is not installed. Run: pip install -r requirements.txt` | Activate `.venv` and install pinned dependencies with `python -m pip install --no-input -r requirements.txt`. |
+| `Missing AZURE_OPENAI_ENDPOINT.` | Required only for optional paid live runs: copy `.env.example`, set `AZURE_OPENAI_ENDPOINT` to your resource endpoint and authenticate via Entra ID. |
