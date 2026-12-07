@@ -1,5 +1,7 @@
 # Method and evidence lineage
 
+[中文](method-and-lineage_CN.md) · back to the [README](../README.md)
+
 This repo is an engineering companion to the producer's sample, not a replacement training
 method. The definition of Custom Code Training and the authoritative job path belong to
 [`microsoft-foundry/custom-code-training`](https://github.com/microsoft-foundry/custom-code-training).

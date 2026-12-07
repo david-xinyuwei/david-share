@@ -50,9 +50,15 @@ REQUIRED_PATHS = [
     "evidence/ui-evidence.json",
     "evidence/rule-results.json",
     "evidence/translator-back-translation.json",
+    "evidence/translator-source/README.md",
+    "evidence/translator-source/README-CN.md",
     "images/product-ui/deploy-dialog-managed-compute.png",
     "docs/reproduction.md",
+    "docs/reproduction_CN.md",
     "docs/exemplar-alignment.md",
+    "docs/exemplar-alignment_CN.md",
+    "docs/TESTING.md",
+    "docs/TESTING_CN.md",
 ]
 FORBIDDEN_PATTERNS = [
     ("concrete UUID", re.compile(r"\b[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}\b", re.I)),
@@ -111,50 +117,34 @@ BILINGUAL_FACTS = (
     ("validation and operator tools", "验证工具和运维入口"),
 )
 READER_FLOW_HEADINGS_EN = (
-    "## Start here",
-    "## Responsibility boundary",
-    "## What this repository proves",
-    "## Measured run",
-    "## Product evidence",
-    "## Executable assets",
-    "## How the validation works",
-    "## Quick start",
-    "## Tests",
-    "## Compatibility notes",
-    "## Repository map",
-    "## Evidence",
-    "## Official sources",
+    "## Purpose",
+    "## Results",
+    "## Architecture, boundary, and production access",
+    "## Steps",
 )
 READER_FLOW_HEADINGS_CN = (
-    "## 从这里开始",
-    "## 平台与客户各负责什么",
-    "## 本仓库证明了什么",
-    "## 五阶段实测",
-    "## 产品界面与流量路径",
-    "## 可执行资产",
-    "## 验证原理",
-    "## 复现步骤",
-    "## 测试",
-    "## 兼容性说明",
-    "## 目录说明",
-    "## 证据",
-    "## 官方资料",
+    "## 目的",
+    "## 实现效果",
+    "## 架构、职责边界与生产接入",
+    "## 操作步骤",
 )
 START_HERE_TOKENS_EN = (
-    "| Goal | Go to |",
     "Python 3.11+",
     "use only the Python standard library",
-    "[Quick start](#quick-start)",
-    "[Tests](#tests)",
-    "[Recommended production access configuration](#recommended-production-access-configuration)",
+    "[Results](#results)",
+    "[Steps](#steps)",
+    "](docs/TESTING.md)",
+    "### Recommended production access configuration",
+    "### If a step stops",
 )
 START_HERE_TOKENS_CN = (
-    "| 目标 | 入口 |",
     "Python 3.11+",
     "只使用 Python 标准库",
-    "[复现步骤](#复现步骤)",
-    "[测试](#测试)",
-    "[生产环境建议配置](#生产环境建议配置)",
+    "[实现效果](#实现效果)",
+    "[操作步骤](#操作步骤)",
+    "](docs/TESTING_CN.md)",
+    "### 生产环境建议配置",
+    "### 某一步停下来时",
 )
 RETIRED_CN_PROSE = (
     "这个 Repo",
@@ -313,14 +303,14 @@ def chinese_quality_results(text: str) -> dict[str, bool]:
 
 
 def run_readme_mutation_checks(readme: str, readme_cn: str) -> dict[str, bool]:
-    moved_start = readme.replace("## Start here", "## Start-here-moved", 1)
-    missing_tests = readme.replace("## Tests", "## Test-details-removed", 1)
+    moved_start = readme.replace("## Purpose", "## Purpose-moved", 1)
+    missing_steps = readme.replace("## Steps", "## Steps-removed", 1)
     stiff_chinese = f"{readme_cn}\n\n这个 Repo\n"
-    chinese_heading_drift = readme_cn.replace("## 从这里开始", "## 开始位置已漂移", 1)
+    chinese_heading_drift = readme_cn.replace("## 目的", "## 目的位置已漂移", 1)
     command_drift = f"{readme_cn}\n\n```bash\necho drift\n```\n"
     return {
         "moved-start-here-rejected": not all(reader_flow_results(moved_start).values()),
-        "missing-tests-rejected": not all(reader_flow_results(missing_tests).values()),
+        "missing-tests-rejected": not all(reader_flow_results(missing_steps).values()),
         "stiff-chinese-rejected": not all(chinese_quality_results(stiff_chinese).values()),
         "chinese-heading-drift-rejected": not all(
             chinese_quality_results(chinese_heading_drift).values()
@@ -858,9 +848,10 @@ def build_rule_results() -> dict[str, object]:
                 ),
                 make_check(
                     "tests-have-offline-contract",
-                    "## Tests" in readme
+                    "](docs/TESTING.md)" in readme
                     and "No Azure credentials, GPU, or live endpoint are required"
                     in readme
+                    and "python -m unittest discover -s tests -v" in readme
                     and "python scripts/validate_repo.py" in readme,
                     True,
                 ),

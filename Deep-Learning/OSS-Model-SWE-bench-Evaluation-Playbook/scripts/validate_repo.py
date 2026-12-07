@@ -10,6 +10,8 @@ from pathlib import Path
 REQUIRED = {
     "README.md",
     "README-CN.md",
+    "docs/TESTING.md",
+    "docs/TESTING_CN.md",
     "requirements.txt",
     "requirements-lock.txt",
     "configs/oss-model.yaml",
@@ -108,7 +110,7 @@ def bilingual_tokens(text: str) -> dict[str, collections.Counter]:
         "external URLs": collections.Counter(
             url.rstrip(".,;:")
             for url in re.findall(
-                r"https?://[A-Za-z0-9._~:/?#\[\]@!$&'()*+,;=%-]+", text
+                r"https?://[A-Za-z0-9._~:/?#@!$&'*+,;=%-]+", text
             )
         ),
         "numeric tokens": collections.Counter(
@@ -124,7 +126,7 @@ def bilingual_tokens(text: str) -> dict[str, collections.Counter]:
 
 
 def local_links(path: Path):
-    text = path.read_text()
+    text = path.read_text(encoding="utf-8")
     for target in re.findall(r"\[[^]]+\]\(([^)]+)\)", text):
         clean = target.split("#", 1)[0]
         if not clean or re.match(r"^[a-z]+://", clean):
@@ -149,13 +151,13 @@ def main() -> None:
     if missing:
         raise SystemExit(f"Missing required files: {missing}")
 
-    readme = (root / "README.md").read_text()
-    readme_cn = (root / "README-CN.md").read_text()
-    if re.search(r"\]\(docs/", readme + readme_cn):
-        raise SystemExit("Customer-facing content must stay in the bilingual README files")
+    readme = (root / "README.md").read_text(encoding="utf-8")
+    readme_cn = (root / "README-CN.md").read_text(encoding="utf-8")
     allowed_markdown = {
         (root / "README.md").resolve(),
         (root / "README-CN.md").resolve(),
+        (root / "docs" / "TESTING.md").resolve(),
+        (root / "docs" / "TESTING_CN.md").resolve(),
     }
     extra_markdown = sorted(
         str(path.relative_to(root))

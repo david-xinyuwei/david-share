@@ -260,8 +260,8 @@ class ReportIntegrityTests(unittest.TestCase):
                     (self.topic / filename).write_text(original, encoding="utf-8")
 
     def test_required_reader_sections_cannot_be_removed(self):
-        for filename, headings in (("README.md", ("## What This Repository Delivers", "## Tools and Evidence", "## Tests and Offline Replay", "## Compatibility and Limits")),
-                                   ("README_CN.md", ("## 这个 Repo 交付什么", "## 工具与证据", "## 测试与离线复算", "## 兼容性与边界"))):
+        for filename, headings in (("README.md", ("### What This Repository Delivers", "### Tools and Evidence", "### Tests and Offline Replay", "### Compatibility and Limits")),
+                                   ("README_CN.md", ("### 这个 Repo 交付什么", "### 工具与证据", "### 测试与离线复算", "### 兼容性与边界"))):
             for heading in headings:
                 with self.subTest(filename=filename, heading=heading):
                     original = self.rewrite_readme(lambda text: text.replace(heading + "\n", heading + " (removed)\n", 1), filename)
@@ -298,8 +298,8 @@ class ReportIntegrityTests(unittest.TestCase):
                 validate_report.verify_local_links(self.root)
             self.readme.write_text(original, encoding="utf-8")
         with self.subTest(case="broken anchor"):
-            original = self.rewrite_readme(lambda text: text.replace("(#quick-start)", "(#quick-start-zh)", 1))
-            with self.assertRaisesRegex(ValueError, "BROKEN_PAGE_ANCHOR:quick-start-zh"):
+            original = self.rewrite_readme(lambda text: text.replace("(#steps)", "(#steps-zh)", 1))
+            with self.assertRaisesRegex(ValueError, "BROKEN_PAGE_ANCHOR:steps-zh"):
                 validate_report.verify_local_links(self.root)
             self.readme.write_text(original, encoding="utf-8")
 
@@ -333,9 +333,11 @@ class ReportIntegrityTests(unittest.TestCase):
 
     def how_to_run_blocks(self, filename):
         text = (self.topic / filename).read_text(encoding="utf-8")
-        heading = "快速上手" if filename == "README_CN.md" else "Quick Start"
+        heading = "操作步骤" if filename == "README_CN.md" else "Steps"
         self.assertEqual(text.count(f"\n## {heading}\n"), 1)
         section = text.split(f"\n## {heading}\n", 1)[1].split("\n## ", 1)[0]
+        serving = "推理服务与请求" if filename == "README_CN.md" else "Inference Serving and Requests"
+        section = section.split(f"\n### {serving}\n", 1)[1]
         adaptation = "复现再适配" if filename == "README_CN.md" else "Reproducing the Adaptation"
         section = section.split(f"\n### {adaptation}\n", 1)[0]
         blocks = re.findall(r"```bash\n(.*?)\n```", section, re.S)
@@ -449,7 +451,7 @@ class ReaderLayoutTests(unittest.TestCase):
                        if line.strip().startswith("search("))
         for filename, chinese in validate_report.READMES.items():
             text = (TOPIC / filename).read_text(encoding="utf-8")
-            section = text.split("## " + validate_report.reader_titles(chinese)[3] + "\n", 1)[1]
+            section = text.split("## " + validate_report.reader_titles(chinese)[1] + "\n", 1)[1]
             self.assertIn(example, section.split("\n|", 1)[0])
 
     def test_generated_blocks_are_idempotent_and_preserve_code_and_images(self):
@@ -496,7 +498,7 @@ class ReaderLayoutTests(unittest.TestCase):
 
     def test_reader_order_cannot_regress(self):
         text = (TOPIC / "README.md").read_text(encoding="utf-8")
-        text = text.replace("## Quick Start", "## Undocumented Workflow", 1)
+        text = text.replace("## Steps", "## Undocumented Workflow", 1)
         with self.assertRaisesRegex(ValueError, "READER_SECTION_ORDER"):
             validate_report.verify_reader_workflows(text, False)
 

@@ -1,5 +1,7 @@
 # Compatibility guide for the tested NC96ads A100 topology
 
+[中文](troubleshooting_CN.md) · back to the [README](../README.md)
+
 This guide records the image, dependency, memory and interconnect choices used to run the
 VERL sample on one managed NC96ads A100 v4 node. The observations are specific to the dated
 stack below; other Foundry GPU families and newer curated images should be validated against

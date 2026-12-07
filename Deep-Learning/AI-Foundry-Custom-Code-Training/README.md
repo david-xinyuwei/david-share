@@ -1,27 +1,33 @@
 # Microsoft AI Foundry Custom Code Training: Hello World, SFT, and GRPO
 
-[![Foundry Preview](https://img.shields.io/badge/Microsoft%20Foundry-Preview-0067b8)](https://learn.microsoft.com/azure/ai-foundry/what-is-azure-ai-foundry)
+[![Foundry Preview](https://img.shields.io/badge/Microsoft%20Foundry-Preview-0067b8)](#purpose)
 [![CI](https://github.com/david-xinyuwei/david-share/actions/workflows/ai-foundry-custom-code-training-ci.yml/badge.svg)](https://github.com/david-xinyuwei/david-share/actions/workflows/ai-foundry-custom-code-training-ci.yml)
-[![verl](https://img.shields.io/badge/verl-0.7.1-blue)](https://github.com/volcengine/verl)
-[![GPU](https://img.shields.io/badge/GPU-4%C3%97A100%2080GB%20PCIe-green)](https://learn.microsoft.com/azure/virtual-machines/nca100v4-series)
-[![License](https://img.shields.io/badge/license-MIT-lightgrey)](LICENSE)
+[![verl](https://img.shields.io/badge/verl-0.7.1-blue)](#results)
+[![GPU](https://img.shields.io/badge/GPU-4%C3%97A100%2080GB%20PCIe-green)](#result-2-one-nc96ads-a100-node-needs-96-dedicated-vcpus-under-azure-ml-quota)
+[![Offline tests](https://img.shields.io/badge/offline%20tests-8%20unittest%20%2B%2090%20pytest-0078D4)](docs/TESTING.md)
 
-Custom Code Training is the Foundry path for code-driven training beyond managed
-fine-tuning defaults: you bring the training script, dataset and container image, while the
-platform provides managed GPU compute, job orchestration, observability and versioned model
-outputs. This repo validates that product path in three stages: Hello World, LoRA SFT on
-`Qwen/Qwen3-14B`, and a completed VERL GRPO run — 14 optimizer steps in 5 h 41 m on one
-4×A100 node — then documents the compute plan, compatibility choices and measured runtime.
+Author: Xinyu Wei (魏新宇) · [中文](README-CN.md)
 
-> Author: Xinyu Wei (魏新宇) — Microsoft AI Lead Senior System Engineer
+## Purpose
 
-[English](README.md) | [中文](README-CN.md)
+Custom Code Training is the Microsoft Foundry path for code-driven training beyond managed fine-tuning defaults: you bring the training script, dataset and container image, while the platform provides managed GPU compute, job orchestration, Ray distribution, observability and versioned model outputs. This repository validates that product path on 11–12 August 2026 in three stages — `hello-world`, LoRA SFT on `Qwen/Qwen3-14B`, and a completed 14-step VERL GRPO job on one 4×A100 80GB PCIe node — and also incorporates the Build 2026 agent post-training chapter merged on 7 December 2026 ([`Foundry-Agent-Post-Training-Deep-Dive/`](Foundry-Agent-Post-Training-Deep-Dive/)). Together they answer six questions:
 
-[Completed SDK paths](#three-sdk-demos-completed-end-to-end) · [GPU / VM / quota](#gpu-vm-and-quota-planning) · [Quick start](#quick-start) · [Evidence](#evidence) · [Product source (access required)](https://github.com/microsoft-foundry/custom-code-training)
+1. What does Microsoft Foundry Custom Code Training provide across the portal workbench, job contract and three SDK paths (`hello-world`, `quickstart-sft`, `rft-with-verl`)?
+2. Which full-node GPU SKUs and Azure Machine Learning VM-family quotas are required before running on Foundry Compute?
+3. Can `Qwen/Qwen3-14B` complete all 14 GRPO optimizer steps with live vLLM rollouts on a single 4×A100 80GB PCIe node, and what are the per-step timings and validation scores?
+4. Which container image, package pins, source patches and runtime overrides resolve the nine pre-loop compatibility failures on this PCIe A100 topology?
+5. Do the offline preflight, isolated run snapshot and test suite enforce fail-closed reproducibility without Azure credentials?
+6. How does Microsoft Build 2026 organize Foundry agent post-training across distillation/SFT, RFT and the Low-Level Training API in the merged chapter?
 
----
+The measured answers are under [Results](#results), the single-node memory and interconnect design is under [Architecture, memory budget and interconnect](#architecture-memory-budget-and-interconnect), and the runnable workflow is under [Steps](#steps). Supporting detail pages cover [method and lineage](docs/method-and-lineage.md), [reproduction commands](docs/reproduction.md), [compatibility troubleshooting](docs/troubleshooting.md), [automated testing](docs/TESTING.md), the merged [Build 2026 agent post-training deep dive](Foundry-Agent-Post-Training-Deep-Dive/), the access-controlled [product source repository](https://github.com/microsoft-foundry/custom-code-training), and the [MIT license](LICENSE).
 
-## What the platform gives you, and what you bring
+<img src="images/portal-code-workbench-overview.png" width="900" alt="Microsoft Foundry portal Train Code workbench page on the Workbenches tab showing persistent workbenches, Templates and Compute clusters tabs, and the New workbench button.">
+
+What the figure shows: the author's portal screenshot of **Train → Code workbench** in Microsoft Foundry, where persistent workbenches, reusable templates (`Quickstart`, `VERL`, `SLIME`) and managed compute clusters sit in one place. The Workbenches tab is the starting point for developing and running custom training code.
+
+Four things to know before you start: Microsoft Foundry Custom Code Training is in Preview as of August 2026; the measured `Qwen/Qwen3-14B` run from 11–12 August 2026 in `polandcentral` is one validated 4×A100 PCIe deployment, not a cross-SKU benchmark or convergence proof; running `plan`, `validate` or `submit` requires authorized GitHub access to the preview sample repository `microsoft-foundry/custom-code-training` at commit `018d095f508280efce9e79c4b19fc941d7361b30`; and the merged chapter [`Foundry-Agent-Post-Training-Deep-Dive/`](Foundry-Agent-Post-Training-Deep-Dive/) keeps its original Build 2026 dates, slides and reported numbers separate from the August 2026 single-node test.
+
+### What the platform gives you and what you bring
 
 | Platform provides | You bring |
 |---|---|
@@ -31,10 +37,9 @@ outputs. This repo validates that product path in three stages: Hello World, LoR
 | Inputs mounted read-only, outputs collected and versioned | Model weights, registered as a Foundry dataset |
 | Code, logs, metrics and models browsable per job in the portal | Anything your framework needs that the image does not ship |
 
-The trade is explicit: you keep full control of the training loop, and you own every
-dependency inside the image. Most of the work in this repo is on the second half.
+The trade is explicit: you keep full control of the training loop, and you own every dependency inside the image. Most of the work in this repository is on the second half.
 
-## What this repo validates
+### What this repo validates
 
 | Product capability | What was validated | Evidence |
 |---|---|---|
@@ -44,62 +49,56 @@ dependency inside the image. Most of the work in this repo is on the second half
 | Measured observability | Four validation passes and roughly 80 metrics for each of 14 optimizer steps | [`evidence/`](evidence/) and the generated tables below |
 | Reproducible engineering controls | Pinned SDKs, schema validation, fail-closed config, patch tests and CI on Python 3.11/3.12 | [`scripts/`](scripts/), [`tests/`](tests/) and the CI badge above |
 
-The measured configuration is one validated deployment, not a cross-SKU performance study.
-Metric trends are reported without treating a single short run as a quality or convergence
-claim. File hashes, runtime differences and evidence lineage remain available in
-[`docs/method-and-lineage.md`](docs/method-and-lineage.md) for readers who need audit detail.
+## Results
 
-### Code workbench at a glance
+Six results, in the order of the work:
 
-<div align="center"><img src="images/portal-code-workbench-overview.png" width="960"/></div>
+1. [Three SDK demos and the Foundry workbench contract](#result-1-three-sdk-demos-and-the-foundry-workbench-contract): `hello-world` completed in 7m 38s, `quickstart-sft` in 2h 09m 52s, and `rft-with-verl` in 5h 41m on one 4×A100 80GB node, registering `retail-sft-lora-c78047` and `model_output_dfead6`.
+2. [One NC96ads A100 node needs 96 dedicated vCPUs under Azure ML quota](#result-2-one-nc96ads-a100-node-needs-96-dedicated-vcpus-under-azure-ml-quota): live preflight in `polandcentral` read `100` limit / `96` used for `standardNCADSA100v4Family` and `200` / `96` for `TotalDedicatedCores`, capping the project at 1 node (0 additional nodes).
+3. [Qwen3-14B completes 14 GRPO steps in 5 h 41 m with stable step cost](#result-3-qwen3-14b-completes-14-grpo-steps-in-5-h-41-m-with-stable-step-cost): steps 1–13 averaged 1399.53 s with 3.34% spread (~148 K tokens per step, 2.27% max rank imbalance), step 14 took 1575.99 s with the final validation pass, and validation accuracy stayed between `0.05242` and `0.05726`.
+4. [Four compatibility image layers, two patches and six overrides resolve nine pre-loop failures](#result-4-four-compatibility-image-layers-two-patches-and-six-overrides-resolve-nine-pre-loop-failures): keeping `acft-rft-training:15` (CUDA 12.8 on driver `570.195.03`), pinning `verl 0.7.1` and `accelerate 1.14.0`, applying 2 source patches and setting 6 verified overrides (`0.6` vLLM fraction, `4096` MB weight bucket) reached the optimizer loop.
+5. [Offline preflight, isolated run snapshot and tests verify the job contract](#result-5-offline-preflight-isolated-run-snapshot-and-tests-verify-the-job-contract): `preflight.py` validates 12 upstream file hashes and `270` train / `62` validation records with zero cloud calls; 8 `unittest` checks, 90 `pytest` checks and `validate_repo.py` pass offline.
+6. [Build 2026 agent post-training deep dive covers the three-layer Foundry stack](#result-6-build-2026-agent-post-training-deep-dive-covers-the-three-layer-foundry-stack): the merged BRK231 and BRK232 chapter documents distillation/SFT, RFT and the Low-Level Training API, reporting `Qwen3-32B` at `86.9%` `retail_quality` (~$0.50/M tokens) versus `GPT-5.4` at `65%` ($15/M tokens) and ~$419 demo compute cost.
 
-The **Train → Code workbench** surface brings persistent workbenches, reusable templates
-and managed compute clusters into one place. The Workbenches tab is the starting point for
-developing and running custom training code.
+Where they come from: results 1 to 5 come from live Microsoft Foundry Custom Code Training runs on 11–12 August 2026 in `polandcentral` using upstream commit `018d095f508280efce9e79c4b19fc941d7361b30`, recorded verbatim in [`evidence/sdk-demo-runs.jsonl`](evidence/sdk-demo-runs.jsonl), [`evidence/compute-quota.jsonl`](evidence/compute-quota.jsonl), [`evidence/training-metrics.jsonl`](evidence/training-metrics.jsonl), [`evidence/validation-baseline.json`](evidence/validation-baseline.json), [`evidence/image-build.json`](evidence/image-build.json), [`evidence/input-manifest.jsonl`](evidence/input-manifest.jsonl) and [`evidence/run-manifest.json`](evidence/run-manifest.json), with audit lineage in [`docs/method-and-lineage.md`](docs/method-and-lineage.md) and test coverage in [`docs/TESTING.md`](docs/TESTING.md). Result 6 summarizes the merged chapter [`Foundry-Agent-Post-Training-Deep-Dive/`](Foundry-Agent-Post-Training-Deep-Dive/) based on Microsoft Build 2026 sessions BRK231 and BRK232.
 
-<div align="center"><img src="images/portal-code-workbench-templates.png" width="960"/></div>
+### Result 1: Three SDK demos and the Foundry workbench contract
 
-The Templates tab exposes three first-class paths: **Quickstart**, **VERL** and **SLIME**.
-They establish the product context before the entry modes and job details shown below.
+The same Foundry project and managed A100 compute validated three progressively deeper product paths on 11–12 August 2026. Each row reached the terminal `Complete` state; these are three different workflows, not three repetitions of one benchmark.
 
-### Two ways in
+| SDK demo | Product path validated | Actual run | Output / evidence |
+|---|---|---|---|
+| `hello-world` | Compute provisioning, queueing, node registration and command execution | `sdk-hello-world-a5b1` — **Complete**, 7m 38s | No dataset required; [structured run evidence](evidence/sdk-demo-runs.jsonl) |
+| `quickstart-sft` | Dataset upload and mount, LoRA SFT on `Qwen/Qwen3-14B`, versioned output collection | `sft-lora-862f` — **Complete**, 2h 09m 52s | `retail-sft-lora-c78047` adapter; [model list](images/portal-models-deploy.png) and [run evidence](evidence/sdk-demo-runs.jsonl) |
+| `rft-with-verl` | Custom image, Ray, FSDP2, vLLM rollout, GRPO updates and four validation passes | `verl-rft-dpactor-f3e1` — **Complete**, 5h 41m, 14/14 steps | `model_output_dfead6`, checkpoints, [run evidence](evidence/sdk-demo-runs.jsonl) and [per-step metrics](evidence/training-metrics.jsonl) |
 
-<div align="center"><img src="images/portal-start-training-entry-points.png" width="440"/></div>
+#### Code workbench templates and entry points
 
-**Experiment and train on compute** creates a persistent workbench you attach to — the path
-for iterating on code. **Submit training from the browser** opens VS Code for the Web
-against a job definition, for simple runs. Everything below uses the first.
+<div align="center"><img src="images/portal-code-workbench-templates.png" width="900" alt="Microsoft Foundry portal Code workbench Templates tab showing Quickstart, VERL and SLIME custom training templates."/></div>
 
-### Templates, including the one this repo follows
+The Templates tab exposes three first-class paths: **Quickstart**, **VERL** and **SLIME**. They establish the product context before the entry modes and job details shown below.
 
-<div align="center"><img src="images/portal-new-workbench-templates.png" width="720"/></div>
+<div align="center"><img src="images/portal-start-training-entry-points.png" width="440" alt="Microsoft Foundry portal Start training menu offering Experiment and train on compute and Submit training from the browser."/></div>
 
-The workbench creation dialog exposes the same Quickstart, VERL and SLIME paths. This repo
-takes the **VERL** template. The SLIME notebook targets a multi-node topology and is outside
-this single-node validation scope.
+**Experiment and train on compute** creates a persistent workbench you attach to — the path for iterating on code. **Submit training from the browser** opens VS Code for the Web against a job definition, for simple runs. Everything below uses the first.
 
-### Idle shutdown is part of the product
+<div align="center"><img src="images/portal-new-workbench-templates.png" width="720" alt="Foundry New workbench creation dialog listing Quickstart, VERL and SLIME template choices."/></div>
 
-<div align="center"><img src="images/portal-new-workbench-idle-shutdown.png" width="720"/></div>
+The workbench creation dialog exposes the same Quickstart, VERL and SLIME paths. The August 2026 validation takes the **VERL** template. The SLIME notebook targets a multi-node topology and is outside this single-node scope.
 
-A GPU workbench that stays up costs the same whether or not you are typing, so the create
-dialog carries an idle-shutdown timer, defaulted to one hour. Worth setting deliberately
-rather than accepting.
+<div align="center"><img src="images/portal-new-workbench-idle-shutdown.png" width="720" alt="Foundry New workbench dialog showing the idle shutdown timer configuration defaulting to one hour."/></div>
 
-### The managed compute cluster
+A GPU workbench that stays up costs the same whether or not you are typing, so the create dialog carries an idle-shutdown timer, defaulted to one hour. Set it deliberately rather than leaving the default.
 
-<div align="center"><img src="images/portal-managed-compute-cluster.png" width="960"/></div>
+#### Managed compute cluster and job contract
 
-One A100 cluster, `Complete`, showing **0/4 GPUs available** because the job below is
-holding all four. Cluster state and job state are separate: a healthy cluster does not mean
-a running job.
+<div align="center"><img src="images/portal-managed-compute-cluster.png" width="900" alt="Foundry portal managed compute cluster list showing one NC96ads A100 cluster in Complete state with 0 of 4 GPUs available while a job is running."/></div>
 
-### The job contract
+One A100 cluster, `Complete`, showing **0/4 GPUs available** because the job below is holding all four. Cluster state and job state are separate: a healthy cluster does not mean a running job.
 
-<div align="center"><img src="images/portal-job-command-and-tags.png" width="960"/></div>
+<div align="center"><img src="images/portal-job-command-and-tags.png" width="900" alt="Foundry training job command and tags view displaying the verl_rft_startup.sh invocation with inputs and outputs mount placeholders."/></div>
 
-This is the part worth reading closely. The command is an ordinary shell line, and the
-platform binds your registered assets into it:
+The command is an ordinary shell line, and the platform binds your registered assets into it:
 
 ```bash
 bash "${{inputs.code_dataset}}/verl_rft_startup.sh" \
@@ -110,103 +109,39 @@ bash "${{inputs.code_dataset}}/verl_rft_startup.sh" \
   --output-intermediate-folder "${{outputs.intermediate_folder}}"
 ```
 
-`${{inputs.*}}` and `${{outputs.*}}` resolve to mount paths at run time. Your script never
-hard-codes a storage account — it receives directories. Environment variables and tags are
-set alongside, which is where framework-level configuration such as
-`VERL_EXTRA_OVERRIDES` is injected.
+`${{inputs.*}}` and `${{outputs.*}}` resolve to mount paths at run time. Your script never hard-codes a storage account — it receives directories. Environment variables and tags are set alongside, which is where framework-level configuration such as `VERL_EXTRA_OVERRIDES` is injected.
 
-<div align="center"><img src="images/portal-job-details.png" width="960"/></div>
+<div align="center"><img src="images/portal-job-details.png" width="900" alt="Foundry training job Details tab for the completed 5h 41m VERL GRPO run showing Complete status, Singularity.NC96ad_A100_v4-n1 instance type, Distribution type Ray, and ReadOnlyMount inputs."/></div>
 
-The Details tab is the reproducibility record: job ID, status and wall-clock duration,
-compute target, container image (redacted here), instance type
-`Singularity.NC96ad_A100_v4-n1`, shared memory size, and **Distribution type: Ray** — the
-platform starts the Ray cluster, your code just uses it. Inputs appear as
-`URI folder / ReadOnlyMount`. This is the completed run: `Complete`, **5h 41m**.
+The Details tab is the reproducibility record: job ID, status and wall-clock duration, compute target, container image (redacted here), instance type `Singularity.NC96ad_A100_v4-n1`, shared memory size, and **Distribution type: Ray** — the platform starts the Ray cluster, your code uses it. Inputs appear as `URI folder / ReadOnlyMount`. This is the completed 12 August 2026 run: `Complete`, **5h 41m**.
 
-### Outputs and the settings that made it run
+#### Outputs, environment overrides, code browser and job history
 
-<div align="center"><img src="images/portal-job-outputs-and-env.png" width="900"/></div>
+<div align="center"><img src="images/portal-job-outputs-and-env.png" width="900" alt="Foundry job Details lower panel displaying registered outputs and recorded environment variables including NCCL_P2P_DISABLE, NCCL_SHM_DISABLE, ROLLOUT_GPU_MEMORY_UTILIZATION and VERL_EXTRA_OVERRIDES."/></div>
 
-Below the inputs, the same tab lists what the job produced and every environment variable it
-ran with. The six values in [`configs/verified-overrides.json`](configs/verified-overrides.json)
-are visible here as the platform recorded them — `NCCL_P2P_DISABLE=1`, `NCCL_SHM_DISABLE=1`,
-`ROLLOUT_GPU_MEMORY_UTILIZATION=0.6`, `N_GPUS_PER_NODE=4`, `N_NODES=1` and
-`VERL_EXTRA_OVERRIDES`. Each of them is explained, with the failure it prevents, further down.
+Below the inputs, the same tab lists what the job produced and every environment variable it ran with. The six values in [`configs/verified-overrides.json`](configs/verified-overrides.json) appear as recorded by the platform — `NCCL_P2P_DISABLE=1`, `NCCL_SHM_DISABLE=1`, `ROLLOUT_GPU_MEMORY_UTILIZATION=0.6`, `N_GPUS_PER_NODE=4`, `N_NODES=1` and `VERL_EXTRA_OVERRIDES`.
 
-### Your code, mounted and browsable
+<div align="center"><img src="images/portal-job-code.png" width="900" alt="Foundry job Code tab listing the mounted startup script, trainer, dataset adapter, reward function and tool definitions."/></div>
 
-<div align="center"><img src="images/portal-job-code.png" width="900"/></div>
+The Code tab shows what the job ran, file by file — the startup script, the trainer, the dataset adapter, the reward function and the tool definitions — making the runtime payload inspectable during validation and troubleshooting.
 
-The Code tab shows exactly what the job ran, file by file — the startup script, the trainer,
-the dataset adapter, the reward function and the tool definitions. For a long-running job,
-this makes the runtime payload directly inspectable during validation and troubleshooting.
+<div align="center"><img src="images/portal-training-job-list.png" width="900" alt="Foundry training job history table showing prior short compatibility probe runs alongside completed training runs."/></div>
 
-### Job history
+Status, duration and compute target per attempt. The short `Complete` rows are compatibility probes run before the full 14-step job; their image, memory and interconnect findings are collected in [`docs/troubleshooting.md`](docs/troubleshooting.md).
 
-<div align="center"><img src="images/portal-training-job-list.png" width="900"/></div>
+#### Versioned model outputs
 
-Status, duration and compute target per attempt. The short `Complete` rows are compatibility
-probes used before the full run; their image, memory and interconnect learnings are collected
-in [`docs/troubleshooting.md`](docs/troubleshooting.md).
+<div align="center"><img src="images/portal-job-model-output.png" width="900" alt="Foundry job outputs pane listing versioned assets model_output_dfead6 as Custom model and intermediate_folder_dfead6 for checkpoints."/></div>
 
-### What the run leaves behind
+The outputs declared in the command come back as versioned assets rather than raw storage files. `model_output_dfead6` is typed `Custom model`; `intermediate_folder_dfead6` holds the checkpoints.
 
-<div align="center"><img src="images/portal-job-model-output.png" width="900"/></div>
+<div align="center"><img src="images/portal-models-deploy.png" width="900" alt="Foundry Deployments Models inventory listing model_output_dfead6 selected with the Deploy action alongside the earlier SFT adapter retail-sft-lora-c78047."/></div>
 
-The outputs your command declared come back as versioned assets, not as files you have to
-go find in a storage account. `model_output_dfead6` is typed `Custom model`;
-`intermediate_folder_dfead6` holds the checkpoints.
+They then appear under **Deployments → Models**, alongside the LoRA adapter from the earlier SFT run. In the screenshot, the **Deploy** action belongs to the selected full model output `model_output_dfead6`; the SFT adapter is shown as a registered training artifact, not as a validated deployment target. Deleting the compute cluster does not touch these assets — they live in project storage, so the GPU cluster can be released as soon as the job finishes.
 
-<div align="center"><img src="images/portal-models-deploy.png" width="960"/></div>
+### Result 2: One NC96ads A100 node needs 96 dedicated vCPUs under Azure ML quota
 
-They then appear under **Deployments → Models**, alongside the LoRA adapter from the earlier
-SFT run. In the screenshot, the **Deploy** action belongs to the selected full model output
-`model_output_dfead6`; the SFT adapter is shown as a registered training artifact, not as a
-validated deployment target. The custom training output therefore lands in the same model
-inventory used by the rest of Foundry. Deleting the compute cluster does not touch these —
-they live in the project's storage, which is what made it safe to release the GPU as soon
-as the run finished.
-
-### The repository is executable, not just a write-up
-
-| Path | Contract |
-|---|---|
-| [`configs/`](configs/) | JSON Schema, fail-closed example config and the six measured runtime overrides |
-| [`scripts/preflight.py`](scripts/preflight.py) | Offline schema/hash gate plus a complete `code/` and `data/` upload-tree inventory; no Azure import or side effects |
-| [`scripts/submit_job.py`](scripts/submit_job.py) | Runs cloud actions from an isolated run snapshot and records every dataset transition before SDK `validate` or billable `submit` |
-| [`scripts/job_status.py`](scripts/job_status.py) | One read-only job query; never opens a blocking log stream |
-| [`docker/Dockerfile`](docker/Dockerfile) | Consolidated CUDA-compatible image recipe with build-time compatibility gates |
-| [`patches/`](patches/) | Two idempotent, fail-closed source transforms plus read-back verification |
-| [`evidence/`](evidence/) | Raw structured metrics, validation passes, input/log hashes and image-build differential |
-| [`tests/`](tests/) | Patch, contract, JSONL, snapshot isolation, partial-upload recovery, credential, SKU, image-tag and Hydra refusal tests |
-
-CI runs the public repository's test matrix on Python 3.11 and 3.12, verifies the SDK pins,
-compiles every Python source, runs the deterministic repository gate, and checks the
-consolidated Dockerfile without submitting a job. The producer sample is access-controlled,
-so its 270/62 dataset contract and frozen hashes are verified locally after an authorized
-checkout rather than fetched by this public workflow.
-
----
-
-## Three SDK demos, completed end to end
-
-The same Foundry project and managed A100 compute were used to validate three progressively
-deeper product paths. Each row reached the terminal `Complete` state; these are three
-different workflows, not three repetitions of one benchmark.
-
-| SDK demo | Product path validated | Actual run | Output / evidence |
-|---|---|---|---|
-| `hello-world` | Compute provisioning, queueing, node registration and command execution | `sdk-hello-world-a5b1` — **Complete**, 7m 38s | No dataset required; [structured run evidence](evidence/sdk-demo-runs.jsonl) |
-| `quickstart-sft` | Dataset upload and mount, LoRA SFT on `Qwen/Qwen3-14B`, versioned output collection | `sft-lora-862f` — **Complete**, 2h 09m 52s | `retail-sft-lora-c78047` adapter; [model list](images/portal-models-deploy.png) and [run evidence](evidence/sdk-demo-runs.jsonl) |
-| `rft-with-verl` | Custom image, Ray, FSDP2, vLLM rollout, GRPO updates and four validation passes | `verl-rft-dpactor-f3e1` — **Complete**, 5h 41m, 14/14 steps | `model_output_dfead6`, checkpoints, [run evidence](evidence/sdk-demo-runs.jsonl) and [per-step metrics](evidence/training-metrics.jsonl) |
-
-### GPU, VM and quota planning
-
-Custom Code Training jobs run on **Foundry Compute**, a managed child resource under the
-Foundry account. You create a GPU pool by choosing an Azure VM SKU; the job then references
-that compute and uses the matching Singularity `instance_type`. It is not a bring-your-own
-IaaS VM, and the training samples accept **full-node SKUs**, not sub-node sizes such as
-`D4_v3` or `NC24ad_A100`.
+Custom Code Training jobs run on **Foundry Compute**, a managed child resource under the Foundry account. You create a GPU pool by choosing an Azure VM SKU; the job then references that compute and uses the matching Singularity `instance_type`. It is not a bring-your-own IaaS VM, and the training samples accept **full-node SKUs**, not sub-node sizes such as `D4_v3` or `NC24ad_A100`.
 
 | Workload | Documented compute requirement | Validated in this repo |
 |---|---|---|
@@ -215,9 +150,7 @@ IaaS VM, and the training samples accept **full-node SKUs**, not sub-node sizes 
 | VERL GRPO | Single-node **A100/H100 or larger** | Qwen3-14B on 4 × A100 80GB; 14/14 steps |
 | SLIME GRPO | Multi-node **A100 or larger**; the notebook defaults to 4 nodes × 8 GPUs | Outside the single-node validation scope |
 
-The checked-in job mappings cover full-node A100, H100 and H200 families. A mapping means
-that Foundry can bind the compute SKU to a job `instance_type`; it does **not** prove that a
-particular model, image and sequence length fit on that SKU.
+The checked-in job mappings cover full-node A100, H100 and H200 families. A mapping means that Foundry can bind the compute SKU to a job `instance_type`; it does **not** prove that a particular model, image and sequence length fit on that SKU.
 
 | GPU family | Compute cluster SKU examples | Job `instance_type` examples | Evidence status |
 |---|---|---|---|
@@ -225,19 +158,12 @@ particular model, image and sequence length fit on that SKU.
 | H100 | `STANDARD_ND96IS_H100_V5`, `STANDARD_ND96ISR_H100_V5`, `STANDARD_ND96ISRF_H100_V5` | `Singularity.ND96_H100_v5`, `Singularity.ND96r_H100_v5` | Mapped by the samples; not tested here |
 | H200 | `STANDARD_ND96IS_H200_V5`, `STANDARD_ND96ISR_H200_V5`, `STANDARD_ND96ISRF_H200_V5` | `Singularity.ND96_H200_v5`, `Singularity.ND96r_H200_v5` | Mapped by the samples; not tested here |
 
-Quota comes from **Azure Machine Learning VM-family quota**, not model/token quota and not
-the ordinary Microsoft.Compute core quota. It is scoped per subscription and region under
-`Microsoft.MachineLearningServices/locations/<region>`. Two limits must both have room:
+Quota comes from **Azure Machine Learning VM-family quota**, not model/token quota and not the ordinary Microsoft.Compute core quota. It is scoped per subscription and region under `Microsoft.MachineLearningServices/locations/<region>`. Two limits must both have room:
 
 1. the target VM-family dedicated-vCPU quota, for example `standardNCADSA100v4Family`;
 2. `TotalDedicatedCores`, the total dedicated-vCPU quota for the region.
 
-For `node_count` nodes, both limits need at least
-`node_count × vCPUs_per_full_node` available.
-The completed run used one NC96ads node, so it required 96 vCPUs. The live preflight read
-`100 limit / 96 used` for the family and `200 / 96` regionally; the family quota therefore
-limited the project to one node. The sanitized observation is in
-[`evidence/compute-quota.jsonl`](evidence/compute-quota.jsonl).
+For `node_count` nodes, both limits need at least `node_count × vCPUs_per_full_node` available. The completed 11–12 August 2026 validation used one NC96ads node, so it required 96 vCPUs. The live preflight in `polandcentral` read `100 limit / 96 used` (4 remaining) for the family and `200 / 96` (104 remaining) regionally; the family quota therefore limited the project to one node (0 additional nodes). The sanitized observation is in [`evidence/compute-quota.jsonl`](evidence/compute-quota.jsonl).
 
 ```bash
 az extension add --name quota --yes
@@ -251,25 +177,13 @@ az quota show --scope "$SCOPE" --resource-name TotalDedicatedCores
 az quota usage show --scope "$SCOPE" --resource-name TotalDedicatedCores
 ```
 
-Request an increase from **Azure portal → Usage + quotas**, filtering to the target region
-and VM family. If automatic approval is unavailable, open **Service and subscription limits
-(quotas) → Machine Learning Service: Virtual Machine Quota**. Quota itself does not incur
-GPU charges and is not a capacity guarantee; backend capacity is checked when compute is
-created. See [Microsoft Learn: manage Azure Machine Learning quotas](https://learn.microsoft.com/azure/machine-learning/how-to-manage-quotas).
+Request an increase from **Azure portal → Usage + quotas**, filtering to the target region and VM family. If automatic approval is unavailable, open **Service and subscription limits (quotas) → Machine Learning Service: Virtual Machine Quota**. Quota itself does not incur GPU charges and is not a capacity guarantee; backend capacity is checked when compute is created. See [Microsoft Learn: manage Azure Machine Learning quotas](https://learn.microsoft.com/azure/machine-learning/how-to-manage-quotas).
 
----
+### Result 3: Qwen3-14B completes 14 GRPO steps in 5 h 41 m with stable step cost
 
-## Deep dive: the VERL run
+RL post-training does not always require a multi-node cluster. On 12 August 2026, GRPO on `Qwen/Qwen3-14B` completed all 14 planned steps on one 4×A100 80GB PCIe node with a live vLLM rollout engine once the 80 GB memory budget and PCIe NCCL transport were configured explicitly.
 
-RL post-training is usually described as if it needs a cluster. It does not. GRPO on
-`Qwen/Qwen3-14B` fits on a single node with 4× A100 80GB, including a live vLLM rollout
-engine, provided two things are sized correctly: **how 80 GB is divided between the
-training actor and the inference engine**, and **which NCCL transport is actually available
-between the cards**.
-
-Both are covered below with measured numbers.
-
-| | |
+| Dimension | Tested value |
 |---|---|
 | **Task** | Retail customer-service agent, tool-calling, graded by a custom reward function |
 | **Model** | `Qwen/Qwen3-14B` — vocab 151936, hidden 5120, intermediate 17408 |
@@ -279,17 +193,131 @@ Both are covered below with measured numbers.
 | **Hardware** | 4× A100 80GB **PCIe**, no NVLink, driver `570.195.03`, CUDA 12.8 |
 | **Sequence** | 2048 prompt + 2048 response, up to 8 assistant turns per episode |
 
----
+#### Run stages and validation baseline
 
-## Architecture
+Measured stages from the 12 August 2026 live job, in order:
 
-Four roles share the same four GPUs. The actor trains, vLLM generates, the grader scores,
-and the reference policy anchors the KL term. After each optimizer step the updated actor
-weights are pushed into the running vLLM engine.
+| Stage | Observed |
+|---|---|
+| Model load and FSDP2 wrap | full state dict broadcast across 4 ranks |
+| vLLM engine start | CUDA graphs captured, `70/70` |
+| Agent-loop servers | 4 rollout servers registered |
+| Validation pass | grader scored the eval set — `acc/mean@1 = 0.05565`, minimum 2 turns per episode |
+| Rollout generation | 12m10s for the first training batch (128 prompts × 3 samples) |
+| Weight sync | bucketed broadcast, actor to vLLM |
+| Optimizer step | GRPO update against the LoRA adapters |
+
+That first validation is the **untrained policy's baseline** on the grader, captured before any optimizer step. The eval set ran again every 5 steps, and once more at the end:
+
+| Validation pass | `val-core/retail_grader/acc/mean@1` |
+|---|---|
+| before training | 0.05565 |
+| after step 5 | 0.05242 |
+| after step 10 | 0.05565 |
+| after step 14 (final) | 0.05726 |
+
+**This is not evidence of learning, and not evidence of harm.** The series goes down, back to baseline, then up; the whole range spans 0.005 on a grader whose baseline is near the floor, and step 10 lands on the baseline value exactly. One job of 14 steps cannot separate that from noise. All four passes are in [`evidence/validation-baseline.json`](evidence/validation-baseline.json); drawing a direction from them requires repeat runs and many more steps.
+
+#### Steady-state training metrics across all 14 steps
+
+The 12 August 2026 job completed all 14 planned steps. The table is generated from [`evidence/training-metrics.jsonl`](evidence/training-metrics.jsonl) by [`tools/make_steps_table.py`](tools/make_steps_table.py) rather than transcribed, so it stays synced to the source log. `s/step` is verl's own `perf/time_per_step`:
+
+| Step | s/step | `global_seqlen/mean` | rank imbalance | `actor/entropy` | `critic/score/mean` | `actor/kl_loss` | `actor/grad_norm` |
+|---|---|---|---|---|---|---|---|
+| 1 | 1381.62 | 147 628 | 1 885 | 5.6864 | 0.0577 | 0.0326 | 0.0313 |
+| 2 | 1391.57 | 147 906 | 2 845 | 5.7761 | 0.0551 | 0.0669 | 0.0688 |
+| 3 | 1411.82 | 148 133 | 837 | 5.7379 | 0.0566 | 0.0596 | 0.0412 |
+| 4 | 1413.00 | 148 756 | 3 099 | 5.7788 | 0.0563 | 0.0534 | 0.0111 |
+| 5 | 1403.31 | 149 836 | 3 397 | 6.1491 | 0.0552 | 0.0501 | 0.0261 |
+| 6 | 1378.17 | 148 397 | 1 985 | 5.8183 | 0.0573 | 0.0748 | 0.0526 |
+| 7 | 1380.81 | 148 623 | 600 | 5.7896 | 0.0557 | 0.0789 | 0.0291 |
+| 8 | 1379.47 | 148 284 | 2 521 | 5.9270 | 0.0573 | 0.0888 | 0.0252 |
+| 9 | 1424.94 | 148 536 | 1 582 | 5.9374 | 0.0564 | 0.1043 | 0.0371 |
+| 10 | 1409.09 | 147 899 | 839 | 5.8163 | 0.0568 | 0.1378 | 0.0349 |
+| 11 | 1400.95 | 149 339 | 2 547 | 6.1412 | 0.0573 | 0.1193 | 0.0228 |
+| 12 | 1420.04 | 148 335 | 2 395 | 5.8874 | 0.0551 | 0.1616 | 0.0518 |
+| 13 | 1399.12 | 147 989 | 2 168 | 5.9197 | 0.0557 | 0.1804 | 0.0239 |
+| 14 | 1575.99 | 149 131 | 3 130 | 6.1207 | 0.0569 | 0.2023 | 0.0554 |
+
+**Cost is stable and predictable.** Steps 1–13 average 1399.53 s — about 23 minutes per step — with a 3.34% spread between fastest and slowest, ~148 K tokens per step, and rank-to-rank sequence-length imbalance peaking at 2.27%. Step 14 costs 1575.99 s because it also runs the final validation pass; that single step is the only outlier in the sequence. End to end the training loop took **5 h 29 m 38 s**, inside a job whose total wall time was **5 h 41 m** — the difference is image pull, Ray startup, model load and artifact upload.
+
+**Utilisation is low, and that is the design.** `perf/mfu/actor` sits between 6.08% and 6.37%. Most of each step is rollout generation, not the optimizer pass: the actor waits while vLLM samples 128 prompts × 3. Reading 6% MFU as inefficiency misreads what an RL step does.
+
+**Nothing converged, and 14 steps is far too few to expect convergence.** `critic/score/mean` stays inside 0.0551–0.0577 across all 14 steps with no trend. `actor/kl_loss` climbs monotonically from 0.033 to 0.202 — the policy moving steadily away from the reference, expected, and still small against `kl_coef=0.01`. Entropy oscillates between 5.69 and 6.15 rather than collapsing: the policy is still exploring.
+
+### Result 4: Four compatibility image layers, two patches and six overrides resolve nine pre-loop failures
+
+Getting the VERL job onto the first optimizer step separated into two parts: registering the three Foundry assets on a driver-compatible base image, and configuring the container runtime for the PCIe A100 memory and interconnect envelope.
+
+**On Foundry** — register three assets and point the VERL template at them:
+
+| Asset | What it is | Appears in the command as |
+|---|---|---|
+| Model | Qwen3-14B weights, registered as a Foundry dataset | `${{inputs.model}}` |
+| Code | The folder shown in the Code tab above, containing `verl_rft_startup.sh` | `${{inputs.code_dataset}}` |
+| Data | Training and validation JSONL | `${{inputs.train_data}}` |
+
+The NC96ads node driver `570.195.03` caps at CUDA 12.8. Among five tested `acft-rft-training` tags, `:15` (`torch 2.10.0+cu128`, `vllm 0.19.1`, `transformers 5.8.1`) is the one whose CUDA matches; four incremental compatibility layers (`verl==0.7.1`, `accelerate==1.14.0`, FSDP2 set guard, out-of-place `dp_actor` temperature scaling) were validated in [`evidence/image-build.json`](evidence/image-build.json), and every pre-loop attempt is logged in [`evidence/run-timeline.md`](evidence/run-timeline.md) and [`docs/troubleshooting.md`](docs/troubleshooting.md).
+
+**In the container** — the verified keys already exist, so they are plain overrides with no Hydra `+` prefix:
+
+```
+actor_rollout_ref.rollout.gpu_memory_utilization=0.6
+actor_rollout_ref.rollout.checkpoint_engine.update_weights_bucket_megabytes=4096
+actor_rollout_ref.actor.entropy_from_logits_with_chunking=True
+```
+
+`entropy_from_logits_with_chunking` is critical on a wide-vocabulary model: without it the entropy term materialises as one `[tokens, 151936]` allocation (4.37 GiB) even when `entropy_coeff=0`. On `transformers 5.8.1` and PCIe hardware, two idempotent, fail-closed source patches are also required:
+
+```bash
+python patches/01-fsdp2-set-guard/verify.py        # inspect first; writes nothing
+python patches/01-fsdp2-set-guard/apply.py
+python patches/02-dp-actor-out-of-place/apply.py
+```
+
+### Result 5: Offline preflight, isolated run snapshot and tests verify the job contract
+
+The repository is executable, not just a write-up. Every cloud action runs from an isolated run snapshot and records dataset transitions before touching Azure:
+
+| Path | Contract |
+|---|---|
+| [`configs/`](configs/) | JSON Schema, fail-closed example config and the six measured runtime overrides |
+| [`scripts/preflight.py`](scripts/preflight.py) | Offline schema/hash gate plus a complete `code/` and `data/` upload-tree inventory; no Azure import or side effects |
+| [`scripts/submit_job.py`](scripts/submit_job.py) | Runs cloud actions from an isolated run snapshot and records every dataset transition before SDK `validate` or billable `submit` |
+| [`scripts/job_status.py`](scripts/job_status.py) | One read-only job query; never opens a blocking log stream |
+| [`docker/Dockerfile`](docker/Dockerfile) | Consolidated CUDA-compatible image recipe with build-time compatibility gates |
+| [`patches/`](patches/) | Two idempotent, fail-closed source transforms plus read-back verification |
+| [`evidence/`](evidence/) | Raw structured metrics, validation passes, input/log hashes and image-build differential |
+| [`tests/`](tests/) | Patch, contract, JSONL, snapshot isolation, partial-upload recovery, credential, SKU, image-tag and Hydra refusal tests |
+
+Offline checks require no GPU, CUDA or Azure credential: `tests/test_offline.py` runs 8 standard-library `unittest` checks covering contract validation, snapshot isolation, patch idempotency and README-to-evidence parity; `pytest tests -q` runs 98 checks total (90 existing refusal/fake-SDK tests plus the 8 `unittest` checks, with 1 OS-dependent symlink test skipped when unprivileged symlinks are unavailable); and `scripts/validate_repo.py` verifies all 23 required files, 12 pinned upstream hashes (`270` train / `62` validation records), bilingual structure parity and all 14 step rows. CI runs on Python 3.11 and 3.12 without submitting a job. Full test details: [`docs/TESTING.md`](docs/TESTING.md).
+
+### Result 6: Build 2026 agent post-training deep dive covers the three-layer Foundry stack
+
+On 7 December 2026, the separate Build 2026 study was merged as [`Foundry-Agent-Post-Training-Deep-Dive/`](Foundry-Agent-Post-Training-Deep-Dive/) with its original README pair and slide captures kept untouched. Based on Microsoft Build 2026 sessions BRK231 and BRK232, it breaks down why agents consume 20–30× more tokens per turn than single-turn chat, how fine-tuning achieves >10× cost efficiency, and how Foundry organizes customization into three layers: Layer 1 (distillation and Managed SFT), Layer 2 (Reinforcement Fine-Tuning with verifiable graders, runnable either managed or code-first via Ray/SLIME) and Layer 3 (the Foundry Low-Level Training API with `sample()`, `forward_backward()` and `sync_weights()` on Foundry-managed GPUs). In the reported BRK232 retail-return benchmark, `Qwen3-32B` trained with the Low-Level Training API reached **86.9%** `retail_quality` (+28.8 pp over its 58.1% base) at ~$0.50/M tokens versus `GPT-5.4` at 65% ($15/M tokens), with an on-stage demo Managed Compute bill of ~$419 ($256.28 H100 + $163.13 A100). Those Build 2026 figures come from the official session materials and BRK232 repository rather than the 11–12 August 2026 single-node NC96ads test above.
+
+### Evidence files
+
+| File | Contents |
+|---|---|
+| [`evidence/training-metrics.jsonl`](evidence/training-metrics.jsonl) | ~80 metrics per step, verbatim |
+| [`evidence/validation-baseline.json`](evidence/validation-baseline.json) | Grader score from each validation pass |
+| [`evidence/run-manifest.json`](evidence/run-manifest.json) | Source-log SHA-256, record count, which steps were captured |
+| [`evidence/image-build.json`](evidence/image-build.json) | Base/package versions, compatibility probe before/after, four layer digests |
+| [`evidence/sdk-demo-runs.jsonl`](evidence/sdk-demo-runs.jsonl) | Terminal state, duration, topology and outputs for Hello World, SFT and VERL GRPO |
+| [`evidence/input-manifest.jsonl`](evidence/input-manifest.jsonl) | Bytes and SHA-256 for all 12 files in the uploaded sample tree; 270/62 dataset counts |
+| [`evidence/compute-quota.jsonl`](evidence/compute-quota.jsonl) | Sanitized family/regional quota observation and node-capacity arithmetic |
+| [`evidence/run-timeline.md`](evidence/run-timeline.md) | Per compatibility attempt: what changed and which runtime stage was reached |
+
+The steady-state table and four validation numbers are generated from those files. Earlier compatibility attempts that ended before the optimizer loop emitted no metric rows; their diagnostic signatures are retained in [`docs/troubleshooting.md`](docs/troubleshooting.md). Environment identifiers are redacted; no numeric value is altered.
+
+## Architecture, memory budget and interconnect
+
+Four roles share the same four GPUs. The actor trains, vLLM generates, the grader scores, and the reference policy anchors the KL term. After each optimizer step the updated actor weights are pushed into the running vLLM engine.
 
 ```mermaid
 flowchart TB
-    subgraph node["one node · 4 × A100 80GB PCIe"]
+    subgraph node["one node · 4 x A100 80GB PCIe"]
         direction LR
         subgraph train["training side · FSDP2"]
             ACT["actor<br/>Qwen3-14B + LoRA"]
@@ -312,16 +340,11 @@ flowchart TB
     style node fill:#fafafa,stroke:#bbb
 ```
 
-The two arrows that dominate engineering effort are the **weight sync** — actor to vLLM,
-which moves a 3.11 GB embedding tensor — and the **KL log-prob pass**, which materialises
-a `[tokens, 151936]` logits tensor. Both are addressed in the configuration below.
+The two arrows that dominate engineering effort are the **weight sync** — actor to vLLM, which moves a 3.11 GB embedding tensor — and the **KL log-prob pass**, which materialises a `[tokens, 151936]` logits tensor.
 
----
+### The memory budget
 
-## The memory budget
-
-This is the number that decides feasibility. On an 80 GB card with tensor parallel = 1,
-vLLM loads a **full copy** of the 14B model on every GPU:
+On an 80 GB card with tensor parallel = 1, vLLM loads a **full copy** of the 14B model on every GPU:
 
 | Consumer | Size | Source |
 |---|---|---|
@@ -330,30 +353,17 @@ vLLM loads a **full copy** of the 14B model on every GPU:
 | FSDP actor process | **26.7–27.8 GB** | **measured** — `perf/max_memory_reserved_gb`, 14 steps |
 | Free headroom | ~4 GB | remainder; absorbs the transient logits tensor |
 
-Only the actor row is instrumented. The vLLM and KV-cache rows follow from the configured
-fraction and the model size, and are shown to make the split legible rather than to claim
-per-component telemetry.
+Only the actor row is instrumented. The vLLM and KV-cache rows follow from the configured fraction and model size, and are marked derived rather than per-component telemetry.
 
-Two consequences worth internalising before sizing a run:
+Two sizing limits apply on this hardware:
 
-**The fraction is not a free knob.** Lowering it starves the KV cache — at `0.4` the engine
-reports needing 6.25 GiB and finding 1.96 GiB. Raising it starves the actor, whose log-prob
-pass needs a 4.37 GiB transient at this vocabulary size. The working value here is `0.6`,
-and the window is narrow.
+**The fraction is not a free knob.** Lowering it starves the KV cache — at `0.4` the engine reports needing 6.25 GiB and finding 1.96 GiB. Raising it starves the actor, whose log-prob pass needs a 4.37 GiB transient at vocab 151936. The working value here is `0.6`, and the window is narrow.
 
-**Wide vocabularies cost more than parameter count suggests.** At vocab 151936 the
-embedding tensor alone is `151936 × 5120 × 4 B ≈ 3.11 GB` in fp32, which exceeds the default
-2048 MB weight-transfer bucket; the entropy term over the same vocabulary is what consumes
-the 4.37 GiB transient. Neither scales with the "14B" in the model name.
+**Wide vocabularies cost more than parameter count suggests.** At vocab 151936 the embedding tensor alone is `151936 × 5120 × 4 B ≈ 3.11 GB` in fp32, exceeding the default 2048 MB weight-transfer bucket; the entropy term over the same vocabulary creates the 4.37 GiB transient.
 
----
+### Interconnect: what is actually available
 
-## Interconnect: what is actually available
-
-On PCIe A100s under a hypervisor, `cudaDeviceEnablePeerAccess` fails with CUDA error 217.
-Both of NCCL's fast intra-node transports call it — the peer-to-peer path and, less
-obviously, the shared-memory path in `shm.cc`. Collectives fall back to the socket
-transport.
+On PCIe A100s under a hypervisor, `cudaDeviceEnablePeerAccess` fails with CUDA error 217. Both of NCCL's fast intra-node transports call it — peer-to-peer and the shared-memory transport in `shm.cc:590`. Collectives fall back to the socket transport:
 
 ```bash
 export NCCL_P2P_DISABLE=1
@@ -361,92 +371,29 @@ export NCCL_SHM_DISABLE=1
 export NCCL_DEBUG=INFO      # prints the transport actually selected
 ```
 
-This is a capacity-planning fact rather than a workaround: on this class of node,
-collective bandwidth is TCP-bound. It is also part of why single-node GRPO is viable here —
-the dominant traffic is a periodic weight sync, not a per-step gradient all-reduce across
-many ranks.
+On this class of node, collective bandwidth is TCP-bound. Single-node GRPO stays viable because the dominant communication is periodic weight sync rather than per-step multi-node gradient all-reduce.
 
----
+## Steps
 
-## What a run does
+These steps reproduce the offline checks locally and, with authorized access to the preview sample and Azure quota, validate and submit the VERL GRPO job.
 
-Measured stages from a live run, in order:
+| Order | Where | What | Command | Takes about |
+|---|---|---|---|---|
+| 1 | your machine | get the code, install pinned packages, run offline `unittest`, `pytest` and repo gate | `git clone`, `pip install -r requirements-dev.txt`, `python -m unittest discover -s tests`, `python -m pytest tests -q`, `python scripts/validate_repo.py` | under 1 minute |
+| 2 | your machine | fetch the pinned preview sample commit and create a local config | `git fetch --depth 1 origin 018d095f508280efce9e79c4b19fc941d7361b30`, `cp configs/foundry-job.example.json configs/foundry-job.local.json` | not recorded |
+| 3 | your machine | run offline preflight and render the job plan (`sideEffects: []`) | `python scripts/preflight.py ...`, `python scripts/submit_job.py --action plan ...` | not recorded |
+| 4 | Azure ACR and Foundry | build the CUDA 12.8 compatibility image, upload datasets and run SDK `validate` | `az acr build ...`, `python scripts/submit_job.py --action validate ...` | not recorded |
+| 5 | Foundry Compute (billable GPU) | submit the job and query status non-blockingly | `python scripts/submit_job.py --action submit ...`, `python scripts/job_status.py ...` | 5h 41m for 14-step VERL GRPO (7m 38s Hello World; 2h 09m 52s SFT) |
+| 6 | your machine | parse the captured console log and regenerate the step table | `python tools/extract_training_evidence.py ...`, `python tools/make_steps_table.py ...` | not recorded |
 
-| Stage | Observed |
-|---|---|
-| Model load and FSDP2 wrap | full state dict broadcast across 4 ranks |
-| vLLM engine start | CUDA graphs captured, `70/70` |
-| Agent-loop servers | 4 rollout servers registered |
-| Validation pass | grader scored the eval set — `acc/mean@1 = 0.05565`, minimum 2 turns per episode |
-| Rollout generation | 12m10s for the first training batch (128 prompts × 3 samples) |
-| Weight sync | bucketed broadcast, actor to vLLM |
-| Optimizer step | GRPO update against the LoRA adapters |
+Prerequisites:
 
-That first validation is the **untrained policy's baseline** on the grader, captured before
-any optimizer step. The eval set runs again every 5 steps, and once more at the end:
+- **Source access.** An authorized GitHub identity with access to `microsoft-foundry/custom-code-training` is required for steps 2–5. Public tests and evidence in step 1 work without it.
+- **Quota and compute.** Azure Machine Learning dedicated vCPU quota (`standardNCADSA100v4Family` and `TotalDedicatedCores`) with at least 96 vCPUs free per `Standard_NC96ads_A100_v4` node, plus a provisioned Foundry Compute cluster (`provisioningState=Succeeded`).
+- **Identity and RBAC.** A user-assigned managed identity (`uamiId`) and project identity with `AcrPull` on the target registry and write access through `storageConnectionName`.
+- **Tools.** Python 3.11 or 3.12 (CI matrix), Git with Git LFS, Azure CLI with the `quota` extension for quota checks, and `requirements-dev.txt` (`azure-ai-projects==2.3.0a20260525001`, `azure-identity==1.26.0b2`, `pytest==9.1.1`).
 
-| Validation pass | `val-core/retail_grader/acc/mean@1` |
-|---|---|
-| before training | 0.05565 |
-| after step 5 | 0.05242 |
-| after step 10 | 0.05565 |
-| after step 14 (final) | 0.05726 |
-
-**This is not evidence of learning, and not evidence of harm.** The series goes down, back
-to baseline, then up; the whole range spans 0.005 on a grader whose baseline is already near
-the floor, and step 10 lands on the baseline value exactly. One run of 14 steps cannot
-separate that from noise. All four passes are in
-[`evidence/validation-baseline.json`](evidence/validation-baseline.json); drawing a direction
-from them would need repeat runs and many more steps than this.
-
-### Steady-state training
-
-The run completed all 14 planned steps. The table is generated from
-[`evidence/training-metrics.jsonl`](evidence/training-metrics.jsonl) by
-[`tools/make_steps_table.py`](tools/make_steps_table.py) — it is not transcribed, so it
-cannot drift from the source. `s/step` is verl's own `perf/time_per_step`:
-
-| Step | s/step | `global_seqlen/mean` | rank imbalance | `actor/entropy` | `critic/score/mean` | `actor/kl_loss` | `actor/grad_norm` |
-|---|---|---|---|---|---|---|---|
-| 1 | 1381.62 | 147 628 | 1 885 | 5.6864 | 0.0577 | 0.0326 | 0.0313 |
-| 2 | 1391.57 | 147 906 | 2 845 | 5.7761 | 0.0551 | 0.0669 | 0.0688 |
-| 3 | 1411.82 | 148 133 | 837 | 5.7379 | 0.0566 | 0.0596 | 0.0412 |
-| 4 | 1413.00 | 148 756 | 3 099 | 5.7788 | 0.0563 | 0.0534 | 0.0111 |
-| 5 | 1403.31 | 149 836 | 3 397 | 6.1491 | 0.0552 | 0.0501 | 0.0261 |
-| 6 | 1378.17 | 148 397 | 1 985 | 5.8183 | 0.0573 | 0.0748 | 0.0526 |
-| 7 | 1380.81 | 148 623 | 600 | 5.7896 | 0.0557 | 0.0789 | 0.0291 |
-| 8 | 1379.47 | 148 284 | 2 521 | 5.9270 | 0.0573 | 0.0888 | 0.0252 |
-| 9 | 1424.94 | 148 536 | 1 582 | 5.9374 | 0.0564 | 0.1043 | 0.0371 |
-| 10 | 1409.09 | 147 899 | 839 | 5.8163 | 0.0568 | 0.1378 | 0.0349 |
-| 11 | 1400.95 | 149 339 | 2 547 | 6.1412 | 0.0573 | 0.1193 | 0.0228 |
-| 12 | 1420.04 | 148 335 | 2 395 | 5.8874 | 0.0551 | 0.1616 | 0.0518 |
-| 13 | 1399.12 | 147 989 | 2 168 | 5.9197 | 0.0557 | 0.1804 | 0.0239 |
-| 14 | 1575.99 | 149 131 | 3 130 | 6.1207 | 0.0569 | 0.2023 | 0.0554 |
-
-**Cost is stable and predictable.** Steps 1–13 average 1399.53 s — about 23 minutes per step
-— with a 3.34% spread between fastest and slowest, ~148 K tokens per step, and rank-to-rank
-sequence-length imbalance peaking at 2.27%. The balancer is doing its job. Step 14 costs
-1575.99 s because it also runs the final validation pass; that single step is the only
-outlier in the run. End to end the training loop took **5 h 29 m 38 s**, inside a job whose
-total wall time was **5 h 41 m** — the difference is image pull, Ray startup, model load and
-artifact upload.
-
-**Utilisation is low, and that is the design.** `perf/mfu/actor` sits between 6.08% and
-6.37%. Most of each step is rollout generation, not the optimizer pass: the actor waits
-while vLLM samples 128 prompts × 3. Reading 6% MFU as inefficiency misreads what an RL
-step is.
-
-**Nothing converged, and 14 steps is far too few to expect it to.** `critic/score/mean`
-stays inside 0.0551–0.0577 across all 14 steps with no trend. `actor/kl_loss` climbs
-monotonically from 0.033 to 0.202 — the policy moving steadily away from the reference,
-expected, and still small against `kl_coef=0.01`. Entropy oscillates between 5.69 and 6.15
-rather than falling: the policy is still exploring. A monotonic entropy collapse this early
-usually means the KL constraint is too loose or the learning rate too high; that is not what
-this run shows.
-
----
-
-## Quick start
+### 1. Get the code and run the offline tests
 
 ```bash
 git lfs version
@@ -457,15 +404,24 @@ cd david-share/Deep-Learning/AI-Foundry-Custom-Code-Training
 python -m venv .venv
 source .venv/bin/activate            # Windows PowerShell: .venv\Scripts\Activate.ps1
 python -m pip install --no-input -r requirements-dev.txt
+python -m unittest discover -s tests
+python -m pytest tests -q
+python scripts/validate_repo.py
 ```
 
-The training adapter consumes source and datasets from the product preview repository; they
-are not redistributed here. **An authorized GitHub identity with access to
-`microsoft-foundry/custom-code-training` is therefore a prerequisite** for the commands
-below. A `404` while cloning or fetching means that source access has not been granted; do
-not replace the measured payload with an unrelated public implementation.
+The last three commands need no GPU, CUDA or Azure credential and end with:
 
-After access is confirmed, get the sample used by the measured run and make a local config:
+```text
+Ran 8 tests in <n>s
+
+OK
+98 passed, 1 skipped
+REPO_GATE=PASS
+```
+
+### 2. Fetch the pinned upstream sample and create a local config
+
+The training adapter consumes source and datasets from the access-controlled preview repository; they are not redistributed here. A `404` while fetching means source access has not been granted; stop rather than substituting an unrelated implementation.
 
 ```bash
 git init upstream-custom-code-training
@@ -475,15 +431,11 @@ git -C upstream-custom-code-training checkout --detach FETCH_HEAD
 cp configs/foundry-job.example.json configs/foundry-job.local.json
 ```
 
-The measured lineage is fixed to commit `018d095f508280efce9e79c4b19fc941d7361b30`.
-If the preview repository has advanced or no longer exposes that object, use an authorized
-checkout and compare the 12 file hashes in
-[`docs/method-and-lineage.md`](docs/method-and-lineage.md) before treating a new run as the
-same lineage. Without source access, the public tests and published evidence remain usable,
-but `plan`, `validate` and `submit` cannot reconstruct the training payload.
+The measured lineage is fixed to commit `018d095f508280efce9e79c4b19fc941d7361b30`. If the preview repository no longer exposes that object, compare the 12 file hashes in [`docs/method-and-lineage.md`](docs/method-and-lineage.md) before treating a new run as the same lineage.
 
-Replace every `<...>` in the local config. Before authentication or any cloud call, run the
-offline gate:
+### 3. Run offline preflight and job plan
+
+Replace every `<...>` in `configs/foundry-job.local.json`, then run the offline gate before authenticating or making any cloud call:
 
 ```bash
 python scripts/preflight.py \
@@ -498,96 +450,42 @@ python scripts/submit_job.py --action plan \
     --sample-dir upstream-custom-code-training/code-samples/sdk/training/rft-with-verl
 ```
 
-Done-when is `PREFLIGHT_PASS`, 270 train and 62 validation records, 12 input hashes and a
-rendered Ray `CommandJob`. The two commands above have `sideEffects: []`. The next gates are
-deliberately separate:
+Expected output fields (`sideEffects: []`):
+
+```text
+"status": "PREFLIGHT_PASS"
+"sideEffects": []
+train records: 270, validation records: 62, input hashes: 12
+```
+
+### 4. Build the image, validate and submit
+
+Build the consolidated CUDA 12.8 image in Azure Container Registry, then run `validate` and `submit` as separate gates:
 
 ```bash
-# Uploads versioned code/data assets, calls validate().try_raise(), does not create a job.
-python scripts/submit_job.py --action validate <the same --config/--overrides/--sample-dir args>
+# Build the CUDA 12.8 compatibility image from repository root.
+az acr build --registry <your-registry-name> --image verl-rft:cu128-verified --file docker/Dockerfile .
 
-# Requests GPU execution. Run only after checking quota, capacity and idle-shutdown policy.
-python scripts/submit_job.py --action submit <the same --config/--overrides/--sample-dir args>
+# Upload versioned code/data assets and run validate().try_raise(); does not create a job.
+python scripts/submit_job.py --action validate <same --config/--overrides/--sample-dir args>
+
+# Request GPU execution. Check quota, capacity and idle-shutdown policy first.
+python scripts/submit_job.py --action submit <same --config/--overrides/--sample-dir args>
 ```
 
-For either cloud action, the adapter first copies the config, overrides, expected manifest
-and complete `code/` / `data/` trees into one isolated run snapshot. The second preflight
-and both uploads read only that snapshot. The evidence file is written before the first
-cloud call and after every dataset transition (`PENDING` → `UPLOADING` → `UPLOADED`). If an
-upload, SDK validation or submission fails, it lists every potentially created dataset
-name/version for operator inspection; an uncertain submit also records the job name before
-the RPC, so the operator can query it before retrying. Dataset versions are retained by
-default because automatic deletion could remove an asset already referenced by another job.
-`--tenant-id` is accepted only with `--credential azure-cli`; `DefaultAzureCredential`
-remains available for managed identity, workload identity and service-principal environments.
+For either cloud action, the adapter first copies the config, overrides, expected manifest and complete `code/` and `data/` trees into one isolated run snapshot. The second preflight and both uploads read only that snapshot. The evidence file is written before the first cloud call and after every dataset transition (`PENDING` → `UPLOADING` → `UPLOADED`). On failure it records every potentially created dataset version (and, on uncertain submit timeouts, the requested job name before RPC) so the operator inspects before retrying; automatic deletion is disabled to avoid removing assets referenced by another job. `--tenant-id` is accepted only with `--credential azure-cli`; `DefaultAzureCredential` remains available for managed identity, workload identity and service-principal environments. Complete build, RBAC and recovery instructions are in [`docs/reproduction.md`](docs/reproduction.md).
 
-[`docs/reproduction.md`](docs/reproduction.md) contains the complete commands, image build,
-identity/RBAC requirements, monitor step and evidence extraction.
+### 5. Monitor the job and extract metrics
 
-Reproducing the run itself is two separate problems: standing the job up on Foundry, and
-getting the container to survive to the first optimizer step.
-
-**On Foundry** — register three assets and point the VERL template at them:
-
-| Asset | What it is | Appears in the command as |
-|---|---|---|
-| Model | Qwen3-14B weights, registered as a Foundry dataset | `${{inputs.model}}` |
-| Code | The folder shown in the Code tab above, containing `verl_rft_startup.sh` | `${{inputs.code_dataset}}` |
-| Data | Training and validation JSONL | `${{inputs.train_data}}` |
-
-Then set the container image to one whose CUDA build matches the node driver. On this node
-the driver caps at CUDA 12.8, and the tag that satisfies it is **not** the template default
-— the measured tag matrix is in [`docs/troubleshooting.md`](docs/troubleshooting.md).
-
-**In the container** — configuration that works on this hardware. These keys already exist,
-so they are plain overrides with no Hydra `+` prefix:
-
-```
-actor_rollout_ref.rollout.gpu_memory_utilization=0.6
-actor_rollout_ref.rollout.checkpoint_engine.update_weights_bucket_megabytes=4096
-actor_rollout_ref.actor.entropy_from_logits_with_chunking=True
-```
-
-`entropy_from_logits_with_chunking` is the least obvious of the three and the most
-important on a wide-vocabulary model: without it the entropy term is materialised as one
-`[tokens, 151936]` allocation.
-
-On current `transformers` and on PCIe hardware, two source-level fixes are also needed.
-Both are idempotent and refuse to run if the code does not look as expected:
+Query status with a single read-only call rather than a blocking stream, then extract structured metrics once the console log is saved:
 
 ```bash
-python patches/01-fsdp2-set-guard/verify.py        # inspect first; writes nothing
-python patches/01-fsdp2-set-guard/apply.py
-python patches/02-dp-actor-out-of-place/apply.py
+python scripts/job_status.py --config configs/foundry-job.local.json --job-name <job-name>
+python tools/extract_training_evidence.py --log <captured-console-log> --out run-output/metrics
+python tools/make_steps_table.py --metrics run-output/metrics/training-metrics.jsonl
 ```
 
-### Tests
-
-The patch and job-contract tests run without a GPU, CUDA or Azure credential:
-
-```bash
-python -m pip install --no-input -r requirements-dev.txt
-python -m pytest tests/ -q
-python scripts/validate_repo.py
-```
-
-The suite covers indentation preservation, idempotency, valid Python output, dataset schema,
-snapshot isolation, partial-upload evidence, credential constraints, mount/output shape,
-resource mapping and every refusal path: placeholders, unknown config keys, `:latest`,
-unsupported SKUs, missing payload files, absent NCCL SHM disablement and a Hydra `+` prefix
-that would otherwise create a legal but unused key.
-
----
-
-## Compatibility notes
-
-Compatibility notes for the tested image, dependency stack, memory budget and PCIe
-interconnect are collected in [`docs/troubleshooting.md`](docs/troubleshooting.md).
-
-Per-attempt runtimes and what changed between them:
-[`evidence/run-timeline.md`](evidence/run-timeline.md).
-
-## Tools
+### Tools and compatibility notes
 
 | Tool | What it does |
 |---|---|
@@ -596,31 +494,21 @@ Per-attempt runtimes and what changed between them:
 | [`tools/inspect_config_path.ps1`](tools/inspect_config_path.ps1) | Reconstructs a key's real dotted path from a runtime config dump |
 | [`tools/scan_job_log.ps1`](tools/scan_job_log.ps1) | Filters multi-MB job logs; collapses repeated spam so the first exception is visible |
 
-The two PowerShell tools read UTF-16LE, because PowerShell 5.1's `*>` redirection writes
-UTF-16 and ordinary grep tooling silently reports zero matches on those files.
+The two PowerShell tools read UTF-16LE because PowerShell 5.1 `*>` redirection writes UTF-16, where ordinary grep tooling silently reports zero matches. Compatibility notes for the tested stack are in [`docs/troubleshooting.md`](docs/troubleshooting.md) and per-attempt runtimes are in [`evidence/run-timeline.md`](evidence/run-timeline.md).
 
-## Evidence
+### If a step stops
 
-| File | Contents |
+| You see | Do |
 |---|---|
-| [`evidence/training-metrics.jsonl`](evidence/training-metrics.jsonl) | ~80 metrics per step, verbatim |
-| [`evidence/validation-baseline.json`](evidence/validation-baseline.json) | Grader score from each validation pass |
-| [`evidence/run-manifest.json`](evidence/run-manifest.json) | Source-log SHA-256, record count, which steps were captured |
-| [`evidence/image-build.json`](evidence/image-build.json) | Base/package versions, compatibility probe before/after, four layer digests |
-| [`evidence/sdk-demo-runs.jsonl`](evidence/sdk-demo-runs.jsonl) | Terminal state, duration, topology and outputs for Hello World, SFT and VERL GRPO |
-| [`evidence/input-manifest.jsonl`](evidence/input-manifest.jsonl) | Bytes and SHA-256 for all 12 files in the uploaded sample tree; 270/62 dataset counts |
-| [`evidence/compute-quota.jsonl`](evidence/compute-quota.jsonl) | Sanitized family/regional quota observation and node-capacity arithmetic |
-| [`evidence/run-timeline.md`](evidence/run-timeline.md) | Per compatibility attempt: what changed and which runtime stage was reached |
-
-The steady-state table and four validation numbers are generated from those files. Earlier
-compatibility attempts that ended before the optimizer loop emitted no metric rows; their
-diagnostic signatures are retained in [`docs/troubleshooting.md`](docs/troubleshooting.md).
-The vLLM and KV-cache figures in the memory table are derived, as marked.
-
-Environment identifiers are redacted; no numeric value is altered.
-
-## Earlier material merged into this folder
-
-Until 7 December 2026 these folders were separate projects. Each keeps its own README and files; dates, versions and results are those of the original work.
-
-- [`Foundry-Agent-Post-Training-Deep-Dive/`](Foundry-Agent-Post-Training-Deep-Dive/): Agent post-training on Foundry as announced at Build 2026: distillation, SFT, reinforcement fine-tuning and the low-level training API
+| GitHub `404` when fetching `microsoft-foundry/custom-code-training` | Confirm your GitHub identity has preview access; do not substitute an unrelated sample |
+| `PREFLIGHT_FAIL: placeholder remains at ...` | Replace every `<...>` value in `configs/foundry-job.local.json` |
+| `PREFLIGHT_FAIL: environmentImage must not use the mutable :latest tag` | Pin `environmentImage` by an explicit tag or `@sha256:<64-hex>` digest |
+| `PREFLIGHT_FAIL: verified Hydra overrides target existing keys and must not start with '+'` | Remove the `+` prefix and use `actor_rollout_ref.rollout.checkpoint_engine.update_weights_bucket_megabytes=4096` |
+| `PREFLIGHT_FAIL: input drift from measured lineage` or `complete upload tree drift` | Verify the upstream checkout is at commit `018d095f508280efce9e79c4b19fc941d7361b30` and has no extra files under `code/` or `data/` |
+| `SUBMIT_FAIL: --tenant-id requires --credential azure-cli` | Pass `--credential azure-cli` when specifying `--tenant-id`, or omit `--tenant-id` with `DefaultAzureCredential` |
+| `SUBMIT_FAIL: Foundry SDK is not installed` | Activate `.venv` and run `python -m pip install --no-input -r requirements-dev.txt` |
+| Submit timeout or failure after dataset upload | Inspect `recovery.potentiallyCreatedJobs` with `scripts/job_status.py` and `recovery.potentiallyCreatedDatasetVersions` before retrying |
+| `CUDA driver too old (found version 12080)` | Use the `acft-rft-training:15` CUDA 12.8 base image pinned in `docker/Dockerfile` |
+| `Parameter.__new__() got an unexpected keyword argument '_is_hf_initialized'` or `'set' object is not subscriptable` | Build with `accelerate==1.14.0` (`--no-deps`) and apply `patches/01-fsdp2-set-guard/apply.py` |
+| `Cuda failure 217 'peer access is not supported'` | Set both `NCCL_P2P_DISABLE=1` and `NCCL_SHM_DISABLE=1` with `NCCL_DEBUG=INFO` |
+| `KV cache is needed, but only ... available`, `too large for the 2048 MB bucket`, `OutOfMemoryError` in `entropy_from_logits`, or `SqueezeBackward1 ... modified inplace` | Apply all six overrides in `configs/verified-overrides.json` and `patches/02-dp-actor-out-of-place/apply.py`; see [`docs/troubleshooting.md`](docs/troubleshooting.md) |

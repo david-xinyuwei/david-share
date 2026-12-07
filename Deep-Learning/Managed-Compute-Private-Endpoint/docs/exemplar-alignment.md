@@ -1,5 +1,7 @@
 # Level 5 exemplar alignment
 
+[中文](exemplar-alignment_CN.md) · back to the [README](../README.md)
+
 The user-selected reference is the public
 [`Meeting-Agent@f1c72653`](https://github.com/david-xinyuwei/david-share/tree/f1c72653c900dba73cc272ed006dc26add75203f/Agents/Meeting-Agent)
 repository. The portable contract is one product question, explicit proof

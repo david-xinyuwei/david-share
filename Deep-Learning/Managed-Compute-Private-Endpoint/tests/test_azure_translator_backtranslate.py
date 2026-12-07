@@ -81,6 +81,29 @@ echo 不应翻译
         document = json.loads(evidence_path.read_text(encoding="utf-8"))
         self.assertEqual(TRANSLATOR.validate_document(document), [])
 
+    def test_baseline_snapshot_rejects_current_readme_numeric_drift(self) -> None:
+        evidence_path = TRANSLATOR.DEFAULT_OUTPUT
+        if not evidence_path.is_file():
+            self.skipTest("Live Azure Translator evidence has not been generated")
+        document = json.loads(evidence_path.read_text(encoding="utf-8"))
+        with tempfile.TemporaryDirectory() as directory:
+            en_path = pathlib.Path(directory) / "README.md"
+            cn_path = pathlib.Path(directory) / "README-CN.md"
+            en_path.write_text("Status 200 and 403.\n", encoding="utf-8")
+            cn_path.write_text("状态 200 与 404。\n", encoding="utf-8")
+            old_src, old_en = TRANSLATOR.DEFAULT_SOURCE, TRANSLATOR.DEFAULT_ENGLISH
+            try:
+                TRANSLATOR.DEFAULT_SOURCE = cn_path
+                TRANSLATOR.DEFAULT_ENGLISH = en_path
+                errors = TRANSLATOR.validate_document(document, cn_path, en_path)
+            finally:
+                TRANSLATOR.DEFAULT_SOURCE = old_src
+                TRANSLATOR.DEFAULT_ENGLISH = old_en
+        self.assertTrue(
+            any("numeric drift is nonzero" in error for error in errors),
+            errors,
+        )
+
 
 if __name__ == "__main__":
     unittest.main()

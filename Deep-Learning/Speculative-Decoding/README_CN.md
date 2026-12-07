@@ -1,47 +1,57 @@
-# 部署 OSS 模型时的推测解码选型：MTP、DFlash 2 与 draft model 再适配
+# Qwen3.8-27B 在 vLLM 0.28.0 上的推测解码实测：MTP7、DFlash 2-7 与 draft model 再适配
 
 [![vLLM](https://img.shields.io/badge/vLLM-0.28.0-0078D4.svg)](https://github.com/vllm-project/vllm/releases/tag/v0.28.0)
 [![GPU](https://img.shields.io/badge/GPU-H100%20NVL-76B900.svg?logo=nvidia&logoColor=white)](#测试方法)
 [![Precision](https://img.shields.io/badge/Precision-BF16-008080.svg)](#测试方法)
 [![Test scope](https://img.shields.io/badge/Scope-64%20tasks%20repeated-D97706.svg)](#测试覆盖与未执行项)
+[![Offline tests](https://img.shields.io/badge/offline%20tests-14%20unittest-0078D4)](docs/TESTING_CN.md)
 [![Evidence CI](https://github.com/david-xinyuwei/david-share/actions/workflows/speculative-decoding-ci.yml/badge.svg?branch=master)](https://github.com/david-xinyuwei/david-share/actions/workflows/speculative-decoding-ci.yml)
 
-部署开源模型时，要不要开推测解码、开哪一种，最终落在三个问题上：
+作者：魏新宇（Xinyu Wei） · [English](README.md) | [中文](README_CN.md)
 
-- **怎么选。** 目标 checkpoint 自带 MTP 权重，还是上游另有配套的 DFlash 2 draft model？两条路线的前置条件不同。
-- **差多少。** 同一批题目、同一套请求参数下，吞吐、延迟和答案得分各自变化多少，代价是什么。
-- **微调之后怎么办。** 目标模型做过业务微调后，发布版 draft model 还能不能用，要不要继续训练 draft model 和 selector。
+单张 H100 NVL 上的推理对比（2026-09-06）与 DFlash 2 draft model 和 selector 继续训练（2026-09-09 至 2026-09-14），全部结果可离线复算。
 
-本仓库在一张 H100 NVL 上把这三个问题跑成可离线复算的实测：推理对比、目标模型微调、draft model 与 selector 继续训练、checkpoint 重载、留出集评估和 vLLM 服务验证。
+## 目的
 
-> 作者：魏新宇（Xinyu Wei） — Microsoft AI Lead Senior System Engineer
+部署 **Qwen3.8-27B** 这类开源权重模型时，是否开启推测解码，以及在业务微调后沿用还是重训 draft model，需要吞吐、延迟、答案得分与微调后实测共同支撑。以下实验在单张 NVIDIA H100 NVL、vLLM 0.28.0、BF16 精度下回答 4 个问题：
 
-[English](README.md) | [中文](README_CN.md)
+1. 在 Qwen3.8-27B 上，原生 MTP7 与 DFlash 2-7 各自的前提条件是什么？相对不开推测，输出吞吐、客户端延迟以及代码/数学答案得分变化多少？
+2. 更高的输出 token 吞吐是否总能带来更快的正确答案交付？
+3. 对 Qwen3.8-27B 做 LoRA 微调后，发布版 DFlash 2 draft model 能否继续沿用？继续训练 draft model 和 selector 在什么情况下提高命中率与服务吞吐？
+4. 当继续训练有效时，服务吞吐收益在重复运行、不同提示块以及并发 16 下能否保持？greedy 推测解码的输出是否与自回归逐字一致？
 
-[如何选择](#如何选择mtp-还是-dflash-2) · [实测对比](#实测对比mtp-与-dflash-2) · [微调之后](#微调之后如何调整-draft-model) · [快速上手](#快速上手) · [测试](#测试与离线复算)
+实测结论见[实现效果](#实现效果)，本地离线复算及在自有 GPU 上复现推理或再适配见[操作步骤](#操作步骤)。架构图、固定参数、兼容性边界与文件清单见[架构与边界](#架构与边界)，离线测试明细见 [docs/TESTING_CN.md](docs/TESTING_CN.md)。
 
-推理对比：2026-09-06，`qwen38-quality-20260906`；draft model 再适配：2026-09-09 至 2026-09-10，设置 B 的服务吞吐于 2026-09-13 复测、2026-09-14 按提示块与并发档扩测。
+开始之前要知道 5 点：
 
-**结论边界：** 这些是单张 H100 NVL 上的工程实测，不是普遍的质量或生产保证。selector 的训练目标由作者实现，并非官方训练配方；训练从发布版 draft model 权重开始，**不代表已完成从零训练**。推理全量题集阶段未执行，再适配实验未对答案质量评分。设置 B 的服务吞吐在同一 40 条提示上复测了 4 次，极差表示计时抖动，不表示提示集抽样方差；另在 5 个不重叠的 40 条提示块上各测一次，再训相对发布版的增益均值为 +6%～+9%、逐块 +2%～+14%，5 块 × 4 档并发共 20 格全为正；引用时不应单取偏高的 block 0。并发最高测到 16，发布版 draft model 的加速从并发 1 的 1.81× 衰减到并受 16 的 1.36×。thinking 模式下的再适配收益未验证：一次尝试因客户端未取回任何文本而无效。在 vLLM 0.28.0 bf16 上，greedy 推测解码的输出与 greedy 自回归不是逐字相同的：每 40 条中 20～24 条相同（五块），且差异可硬确定性复现。发布方模型卡写的“greedy output matches the target model exactly”在本引擎上未观察到；是算法还是引擎数值路径造成，未隔离。
+1. **测试日期与硬件。** 推理对比（`qwen38-quality-20260906`）执行于 2026-09-06；draft model 再适配执行于 2026-09-09 至 2026-09-10，设置 B 的服务吞吐于 2026-09-13 复测（Round 5）、2026-09-14 按提示块与并发最高 16 扩测（Round 6）；6 段推理启动命令于 2026-09-15 逐字复现。全部实测均在单张 H100 NVL（95,830 MiB 显存）上完成，引擎与核心依赖为 vLLM 0.28.0、torch 2.13.0、transformers 5.17.0。
+2. **继续训练，非从零训练。** selector 的训练目标由作者实现，并非官方训练配方。draft model 训练从 `incoai/Qwen3.8-27B-DFlash2` 出发，**不代表已完成从零训练**。
+3. **未执行与未评分范围。** 推理计划中的阶段 F（全量 164 道 HumanEval+ 与 500 道 MATH-500，12 组、3,984 份响应）未执行；再适配实验未对医疗回答质量评分。
+4. **提示块范围与未验证的 thinking 模式。** 设置 B 在 5 个不重叠的 40 条提示块上，再训相对发布版的吞吐增益均值为 +6%～+9%（逐块 +2.1%～+13.6%），5 块 × 4 档并发共 20 格全为正；对外引用应给均值与范围，不单引偏高的 block 0。并发最高测到 16，发布版 draft model 的加速比从并发 1 的 1.81× 衰减到并发 16 的 1.36×。thinking 模式下的再适配收益未验证：一次尝试因客户端未取回任何文本（`CLIENT_RETRIEVED_NO_TEXT`）而无效。
+5. **vLLM 0.28.0 BF16 下的 greedy 逐字一致率差距。** greedy 推测解码与 greedy 自回归输出在 5 个块中每 40 条仅 20–24 条逐字一致，且差异可确定性复现。发布方模型卡声称“greedy output matches the target model exactly”，本引擎实测未观察到该现象；原因是算法还是引擎数值路径尚未隔离。
 
----
+## 实现效果
 
-## 从这里开始
+按工作的先后顺序，4 个结果：
 
-| 你想了解什么 | 入口 |
-|---|---|
-| 在 MTP 和 DFlash 2 之间做选择 | [如何选择：MTP 还是 DFlash 2](#如何选择mtp-还是-dflash-2) |
-| 了解交付内容与责任边界 | [这个 Repo 交付什么](#这个-repo-交付什么) |
-| 核对吞吐、延迟与答案得分的原始数据 | [实测对比：MTP 与 DFlash 2](#实测对比mtp-与-dflash-2) |
-| 理解 draft model 与 selector 怎样训练、loss 怎样计算 | [损失函数与 selector](#损失函数与-selector) |
-| 判断再适配有没有收益 | [留出集与服务验证](#留出集与服务验证) |
-| 在自己的 GPU 上启动推理或再适配 | [快速上手](#快速上手)、[复现再适配](#复现再适配) |
-| 不使用 GPU，核对日志、源码和已保存结果 | [训练日志与代码](#训练日志与代码)、[测试与离线复算](#测试与离线复算) |
-| 判断兼容性、从零训练成本和历史故障边界 | [兼容性与边界](#兼容性与边界) |
+1. [MTP7 与 DFlash 2-7 的吞吐、延迟和得分](#结果-1mtp7-与-dflash-2-7-的吞吐延迟和得分)：并发 1、4、8 下，DFlash 2-7 输出吞吐达 150.51 / 451.74 / 741.07 tok/s（相对基线 2.82× / 2.38× / 2.58×），MTP7 为 113.34 / 382.85 / 565.24 tok/s（2.12× / 2.01× / 1.96×）；客户端 TPOT 从 18.567–20.845 ms 降至 8.011–10.041 ms（MTP7）和 5.875–7.892 ms（DFlash 2-7）；32 道代码与 32 道数学题在 9 组配对中双向波动。
+2. [更高的 token 吞吐不保证更快交付正确答案](#结果-2更高的-token-吞吐不保证更快交付正确答案)：并发 4、seed 20260908 时，DFlash 2-7 整组耗时 484.07 秒慢于 MTP7 的 450.87 秒且有 3 份代码截断，正常结束且答对的交付速度比值（DFlash/MTP）为代码 0.8713、数学 0.9635。
+3. [微调后再适配的效果取决于设置，而非训练 loss](#结果-3微调后再适配的效果取决于设置而非训练-loss)：英文注意力 LoRA（设置 A，193 条成对提示）三个种子训练 loss 均下降，但首位命中率停留在 0.840–0.848（发布版 0.857），并发 1 的 vLLM 吞吐未提升（158.0 对 162.2 tok/s）；中文全模块 LoRA（设置 B，200 条成对提示）首位命中率从 0.677 升至 0.707，联合前缀接受长度从 2.85 升至 3.08，并发 1 的 vLLM 吞吐从 97.1 升至 106.0 tok/s。
+4. [设置 B 的收益在复测、5 个提示块和最高 16 并发下保持为正](#结果-4设置-b-的收益在复测5-个提示块和最高-16-并发下保持为正)：2026-09-13 四次复测在并发 1、4、8 下相对发布版平均增益为 +9.1% / +7.8% / +8.5% 且极差不重叠；2026-09-14 切分 5 个不重叠 40 条提示块测并发 1、4、8、16，20 格全为正，五块均值 +7.7% / +8.1% / +6.1% / +9.2%、单块最低 +2.1%，同时并发 1 下 greedy 推测与自回归逐字一致数为每块 20–24/40。
 
-## 如何选择：MTP 还是 DFlash 2
+数据来源：结果 1 和结果 2 来自 2026-09-06 单张 H100 NVL 上的推理对比（`qwen38-quality-20260906`），原始记录见 [groups.json](experiments/20260906-qwen38/data/groups.json)、[summary.json](experiments/20260906-qwen38/data/summary.json)、[run.json](experiments/20260906-qwen38/evidence/run.json) 与 [request-examples.json](experiments/20260906-qwen38/evidence/request-examples.json)。结果 3 和结果 4 来自 2026-09-09 至 2026-09-14 同一张 H100 NVL 上的 draft model 再适配实验（Round 3–6），原始记录见 [experiments/20260909-drafter-adaptation/data/summary.json](experiments/20260909-drafter-adaptation/data/summary.json)、[results/](experiments/20260909-drafter-adaptation/results/)、[logs/](experiments/20260909-drafter-adaptation/logs/) 与 [provenance.json](experiments/20260909-drafter-adaptation/evidence/provenance.json)。全部离线检查与重算规则见 [docs/TESTING_CN.md](docs/TESTING_CN.md)。
 
-### 1. 先判断哪条路线可用
+### 结果 1：MTP7 与 DFlash 2-7 的吞吐、延迟和得分
+
+这项实验比较：固定目标、题目与请求参数后，更换起草方式是否提高服务性能，答案得分是否变化。输入为 32 道 HumanEval+ 和 32 道 MATH-500 题，不是自由聊天压测。
+
+实际请求 `HumanEval/69` 的示例原文摘录：
+
+> `search([4, 1, 2, 2, 3, 1]) == 2`
+
+数学请求 `MATH-500/100` 的开头为 “A hexagon is inscribed in a circle:”。两份[完整请求](experiments/20260906-qwen38/evidence/request-examples.json)保留原题、图形描述、采样参数和哈希。正式比较只切换基线、MTP7、DFlash 2-7；输出预算和评分方法不随路线改变。
+
+#### 判断哪条路线可用
 
 | 你的情况 | 可选路线 | 前置条件 |
 |---|---|---|
@@ -50,9 +60,9 @@
 | 两者都有 | 两条都测 | 用自己的业务负载各跑一遍，同时看吞吐和答案质量 |
 | 两者都没有 | 先不开推测解码 | 训练新 draft model 是独立项目，成本见[从零训练需要什么](#从零训练需要什么) |
 
-打开服务参数不会凭空生成缺失的 MTP 权重。DFlash 2 的 draft model 只能配它对应的目标模型；换目标模型必须重新核对架构、tokenizer、隐藏维度和输出头。三条路线的完整启动命令见[快速上手](#快速上手)。
+打开服务参数不会凭空生成缺失的 MTP 权重。DFlash 2 的 draft model 只能配它对应的目标模型；换目标模型必须重新核对架构、tokenizer、隐藏维度和输出头。三条路线的完整启动命令见[操作步骤](#操作步骤)。
 
-### 2. 两条路线的实测差异
+#### 两条路线的实测差异
 
 <!-- BEGIN DECISION_TABLE -->
 | 对比项 | MTP7 | DFlash 2-7 |
@@ -68,51 +78,11 @@
 
 **速度可以直接读，准确率不能。** 九组配对里 DFlash 2 的吞吐全部高于 MTP7，这一项方向一致。答案得分两个方向都出现过，没有观察到系统性下降；但每类只有 32 道不同题目、重复三次，样本量不足以证明“准确率不劣于”。把得分差异当噪声，或当成质量退化，目前都缺少证据。
 
-**token 更快不等于正确答案更快交付。** 并发 4 的一次运行里，DFlash 2 输出 token 更快，做完同一组题反而更慢，正常结束且答对的答案交付速率也低于 MTP7。这个例外的完整数据见[实测对比](#实测对比mtp-与-dflash-2)。
+**token 更快不等于正确答案更快交付。** 并发 4 的一次运行里，DFlash 2 输出 token 更快，做完同一组题反而更慢，正常结束且答对的答案交付速率也低于 MTP7。这个例外的完整数据见[结果 2](#结果-2更高的-token-吞吐不保证更快交付正确答案)。
 
 实际选型时，把 DFlash 2 当作“吞吐候选”：先在自己的业务题目上复测答案质量，再决定是否上线，不要直接引用本仓库的得分作为验收结论。
 
-### 3. 目标模型微调之后，draft model 怎么调整
-
-draft model 是跟着目标模型的隐藏特征训练出来的。目标一旦微调，它的预测分布就可能偏移。本仓库实测了两种微调设置：
-
-| 你的微调方式 | 建议动作 | 实测依据 |
-|---|---|---|
-| 任何微调之后 | **先测发布版 draft model，不要默认重训** | 设置 A 的三个种子继续训练后 loss 都下降，成对命中率没有改善 |
-| 轻量 LoRA（仅注意力投影、低 rank） | 大概率可直接沿用发布版 | 设置 A：rank 16、仅注意力、1 个 epoch，再训练未测到收益 |
-| 重度 LoRA（全部投影模块、高 rank、换语言） | 值得做一次再适配 | 设置 B：rank 128、7 个投影模块、中文语料，再训练后首位命中率与服务吞吐都提高；服务吞吐在 5 个独立提示块 × 并发 1/4/8/16 上均高于发布版，增益均值 +6%～+9%、逐块 +2%～+14% |
-| 无论哪种 | 用自己的留出集和答案质量标准验收 | 本实验只测命中率和吞吐，未对答案质量评分 |
-
-**这两组不是干净的强度对照。** 设置 A 是英文注意力 LoRA，设置 B 是中文全模块 LoRA，语言和参数同时不同。上表可作为选型起点，但不能证明“微调越重就越需要再适配”。
-
-**不要用 loss 下降当验收。** 设置 A 的 loss 确实下降了，命中率和服务吞吐都没有改善。完整训练流程、损失函数和逐项数字见[微调之后：如何调整 draft model](#微调之后如何调整-draft-model)。
-
-## 这个 Repo 交付什么
-
-| 目标 | 仓库提供什么 | 对你的帮助 |
-|---|---|---|
-| 启动三条推理路线 | 固定权重版本、完整启动命令和相同请求样例 | 不必从零拼装 MTP、DFlash 与客户端参数 |
-| 判断哪条路线值得验证 | 同一批题目的吞吐、延迟、答对数和截断记录 | 同时比较速度与答案质量，识别“token 更快、正确答案反而交付更慢”的情况 |
-| 再适配 draft model | 目标 LoRA、自生成语料、draft model 训练、checkpoint 重载与服务导出 | 对比保留发布版 draft model 与再训练 draft model，不默认必须重训 |
-| 训练 selector | `selector_loss()`、`--train-selector`、训练历史和执行代码 | 理解候选重排目标及其梯度边界，不把联合训练效果归给单一组件 |
-| 复用训练方法 | 固定切分、冻结目标、同文本成对比较、两类 loss 日志与服务侧复测 | 不用 loss 下降或命中率替代最终答案质量验收 |
-| 核对选型依据 | 逐组数据、评分接入源码、分析程序和测试 | 能检查报告数字从何而来，再为自己的业务设计验收 |
-
-这里提供的是部署参考和测试依据，不是经过生产验收的托管服务。完整 27 组实验的准备与调度尚未提供独立运行入口，边界见[复现范围](#复现范围)。
-
-MTP、DFlash 算法及发布版权重属于上游工作；本仓库贡献的是训练与测量实现、受控对照和可追溯证据。客户需提供兼容硬件、自己的业务数据和答案质量标准。训练产出的权重不随仓库分发，代码与 loss history 可直接检查。
-
-## 实测对比：MTP 与 DFlash 2
-
-这项实验比较：固定目标、题目与请求参数后，更换起草方式是否提高服务性能，答案得分是否变化。输入为 32 道 HumanEval+ 和 32 道 MATH-500 题，不是自由聊天压测。
-
-实际请求 `HumanEval/69` 的示例原文摘录：
-
-> `search([4, 1, 2, 2, 3, 1]) == 2`
-
-数学请求 `MATH-500/100` 的开头为 “A hexagon is inscribed in a circle:”。两份[完整请求](experiments/20260906-qwen38/evidence/request-examples.json)保留原题、图形描述、采样参数和哈希。正式比较只切换基线、MTP7、DFlash 2-7；输出预算和评分方法不随路线改变。
-
-### 本次实测说明了什么
+#### 2026-09-06 实测说明了什么
 
 固定同一批 32 道代码题和 32 道数学题，三档并发各使用三个随机种子。DFlash 2 对 MTP7 的代码答对数高 2 组、低 2 组、持平 5 组；数学高 6 组、低 2 组、持平 1 组。基线在并发 1 的三次代码测试为 29、31、30；它说明重复运行存在波动，但不能把另一组的差异直接归因为采样噪声。
 
@@ -125,46 +95,7 @@ MTP、DFlash 算法及发布版权重属于上游工作；本仓库贡献的是�
 
 吞吐优势不能替代客户负载上的准确率、延迟和异常率验收。
 
-### 测试方法
-
-三条路线固定目标模型、数值精度、题目、输出预算和采样设置，只切换推测解码配置。参数来自当时保存的[配置](experiments/20260906-qwen38/evidence/configuration.json)，实际加载检查记录在[运行证据](experiments/20260906-qwen38/evidence/run.json)的 `activation` 中。
-
-客户端、推理服务与评分程序的关系见[架构与测试环境](#架构与测试环境)。本次客户端与服务端同机，计时包含请求派发与流式响应接收，不把模型启动或离线评分时间算作推理性能。
-
-| 项目 | 本次设置 |
-|---|---|
-| 硬件 | 单张 H100 NVL，张量并行度为 1 |
-| 目标模型 | Qwen3.8-27B，BF16 |
-| MTP | 目标模型文件自带的多 token 预测权重，未另行训练或转换 |
-| DFlash 2 | incoai 发布的 Qwen3.8-27B-DFlash2，BF16 |
-| 推理引擎 | vLLM 0.28.0，实际加载 Model Runner V2 |
-| 候选数量 | 基线为 0；MTP7 和 DFlash 2-7 均为 7 |
-| 输出预算 | 每题最多 16,384 个 token，包含思考过程 |
-| 思考设置 | 开启并保留思考过程（thinking），`reasoning_effort="xhigh"` |
-| 采样 | temperature 为 1.0，top_p 为 0.95，top_k 为 20 |
-| 配对方式 | 并发 1、4、8；随机种子为 20260906、20260907、20260908 |
-
-每类 32 个题目 ID 按预先固定的 SHA-256 排序规则选取，不参考回答和分数。三条路线使用相同的逐题随机种子，但这不代表每一步随机抽样完全对齐。代码题由 EvalPlus 官方工具评分，数学题由 Math-Verify 官方工具评分。
-
-#### 固定版本、完整参数与请求样例
-
-以下链接固定到实际使用的版本，不指向模型仓库当前最新版：
-
-| 对象 | 版本记录 |
-|---|---|
-| 目标模型 | [Qwen3.8-27B 固定版本权重](https://huggingface.co/Qwen/Qwen3.8-27B/tree/1d4bf0f2ff6012fd82039f2fa52739d0dd7c60c0) |
-| DFlash 2 | [Qwen3.8-27B-DFlash2 固定版本权重](https://huggingface.co/incoai/Qwen3.8-27B-DFlash2/tree/dedf8df68adfb1afeaf7b7480c0a0243108177b4)，架构为 `DFlash2DraftModel` |
-| vLLM | [0.28.0 固定源码](https://github.com/vllm-project/vllm/tree/2cf0a6915ce544dc493a0990f2ea38d81601128a) |
-| EvalPlus | [固定源码](https://github.com/evalplus/evalplus/tree/26d6d00bb1fd0fa37f39c99d5290da67891d1c5e)，使用官方 sanitize/evaluate CLI |
-| Math-Verify | [固定源码](https://github.com/huggingface/Math-Verify/tree/ba3d3aaff23b3f4cac7a14672b4f6e293d97c98b)，使用官方 `evaluate_model_outputs.py` |
-
-其余参数为 `min_p=0.0`、`presence_penalty=0.0`、`repetition_penalty=1.0`。模板同时设置 `enable_thinking=true` 和 `preserve_thinking=true`；调度上限为 `max_model_len=32768`、`max_num_seqs=16`、`max_num_batched_tokens=16384`。
-
-客户端按固定顺序发送请求：一个请求完成后再补发下一个，保持指定并发数。相同客户端并发不代表 GPU 每批处理的请求数和序列长度相同。记录中的路线标识分别为 `baseline`、`mtp7`、`dflash2_7`；配置中的基础随机种子为 20260906。
-
-[请求样例](experiments/20260906-qwen38/evidence/request-examples.json)保存了第一组基线运行中 `HumanEval/69` 和 `MATH-500/100` 的提示词、完整参数及哈希。`raw_correct` 记录评分器判对数，`normal_correct` 还要求 `finish_reason=stop`；二者在本次 S 阶段恰好一致。离线分析使用已保存的评分，不重新判分。
-
-### 吞吐与答案质量
+#### 吞吐与答案质量
 
 使用 32 道 HumanEval+ 代码题和 32 道 MATH-500 数学题，三条路线在并发 1、4、8 下各跑三次，共 27 组。每组都是同一批题，**每类 32 题重复三次，不是 96 道独立题**。
 
@@ -228,7 +159,7 @@ MTP、DFlash 算法及发布版权重属于上游工作；本仓库贡献的是�
 
 *作者实测，运行编号 `qwen38-quality-20260906`。柱形是上表三个种子的平均答对数，误差线为最小与最大种子。图由[绘图脚本](tools/make_readme_figures.py)从[数值汇总](experiments/20260906-qwen38/data/summary.json)生成；虚线 32 表示全对。基线自身在不同并发档之间也有 1–2 题的波动，这就是解读任何路线间差异时的噪声下限。*
 
-#### 为什么还要看正确答案的交付速度
+### 结果 2：更高的 token 吞吐不保证更快交付正确答案
 
 <!-- BEGIN COUNTEREXAMPLE -->
 并发 4 的第三次运行（seed 20260908）出现了一个例外：**DFlash 2 输出 token 更快，但做完同一组题反而更慢。** 下表只统计正常结束且答对的回答，耗时取自这一次运行，不是三次运行的中位数。
@@ -307,11 +238,20 @@ F 阶段计划让三条路线在并发 1 和 8 下，分别完成全部 164 道 
 
 这里只累加各测量组从请求派发到响应结束的耗时，不含模型下载、服务启动、预热和评分，显示到小数点后两位；精确值保留在[运行证据](experiments/20260906-qwen38/evidence/run.json)中。测试已完成不表示每份答案都正确。
 
-## 微调之后：如何调整 draft model
+### 结果 3：微调后再适配的效果取决于设置，而非训练 loss
 
-部署团队真正会问的是：**目标模型微调之后，发布版 DFlash 2 draft model 还能用吗？再训练 draft model 和 selector 有没有收益？** 本实验在同一张 H100 NVL 上比较英文注意力 LoRA（设置 A）与中文全模块 LoRA（设置 B）。两种设置的语言和参数都不同，不是只改变微调强度的对照。
+部署团队真正会问的是：**目标模型微调之后，发布版 DFlash 2 draft model 还能用吗？再训练 draft model 和 selector 有没有收益？** draft model 是跟着目标模型的隐藏特征训练出来的，目标一旦微调，预测分布就可能偏移。本实验在同一张 H100 NVL 上比较英文注意力 LoRA（设置 A）与中文全模块 LoRA（设置 B）。
 
-### 数据与训练流程
+| 你的微调方式 | 建议动作 | 实测依据 |
+|---|---|---|
+| 任何微调之后 | **先测发布版 draft model，不要默认重训** | 设置 A 的三个种子继续训练后 loss 都下降，成对命中率没有改善 |
+| 轻量 LoRA（仅注意力投影、低 rank） | 大概率可直接沿用发布版 | 设置 A：rank 16、仅注意力、1 个 epoch，再训练未测到收益 |
+| 重度 LoRA（全部投影模块、高 rank、换语言） | 值得做一次再适配 | 设置 B：rank 128、7 个投影模块、中文语料，再训练后首位命中率与服务吞吐都提高；服务吞吐在 5 个独立提示块 × 并发 1/4/8/16 上均高于发布版，增益均值 +6%～+9%、逐块 +2%～+14% |
+| 无论哪种 | 用自己的留出集和答案质量标准验收 | 本实验只测命中率和吞吐，未对答案质量评分 |
+
+**这两组不是干净的强度对照。** 设置 A 是英文注意力 LoRA，设置 B 是中文全模块 LoRA，语言和参数同时不同。上表可作为选型起点，但不能证明“微调越重就越需要再适配”。**不要用 loss 下降当验收。** 设置 A 的 loss 下降了，命中率和服务吞吐都没有改善。
+
+#### 数据与训练流程
 
 两种设置都从 [medical-o1-reasoning-SFT](https://huggingface.co/datasets/FreedomIntelligence/medical-o1-reasoning-SFT) 固定切分 2,000 条目标微调问题和 200 条留出提示。英文留出集首条问题的原文开头为：
 
@@ -486,7 +426,7 @@ HF 与 vLLM 的接受长度还存在跨引擎差距。两者未在相同批处�
 
 输入和切分清单发布在 [inputs/](experiments/20260909-drafter-adaptation/inputs/) 并与运行哈希核对。数据集 revision 未固定，重新下载须先通过哈希检查。Round 3 的目标文本每次重新生成，只记录边际命中率，因此不报告成对区间。权重未分发，哈希保留在 [provenance.json](experiments/20260909-drafter-adaptation/evidence/provenance.json)。
 
-### 可复用的训练做法
+#### 可复用的训练做法
 
 1. **先测发布版 draft model。** 英文三个种子的 loss 都下降，但成对命中未改善；唯一做过服务对比的 seed 20260908 未见吞吐收益。不能因为 loss 变小就替换线上 draft model。
 2. **让训练与服务使用同一个目标。** 自生成语料、隐藏特征、embedding 和输出头都来自带同一 Adapter 的目标，不把基座特征与微调目标混用。
@@ -494,7 +434,56 @@ HF 与 vLLM 的接受长度还存在跨引擎差距。两者未在相同批处�
 4. **保存、重载后再评估。** 保留 checkpoint 重载检查，再做同文本留出比较和三条 vLLM 路线验证。
 5. **失败也进入证据。** 筛查 FAIL、HF 反向结果、短文本排除和未评分项都保留。当前实验联合训练骨干与 selector，不能把全部收益单独归因于 selector。
 
-## 架构与测试环境
+### 结果 4：设置 B 的收益在复测、5 个提示块和最高 16 并发下保持为正
+
+针对设置 B 的两轮后续测量检验了 Round 4 服务增益在重启会话、换提示样本和提高并发后是否保持（完整表格与逐块图见上文[留出集与服务验证](#留出集与服务验证)）：
+
+- **跨会话重复运行（Round 5，2026-09-13）：** 同一批 40 条中文提示在两次 server 启动（A 轮与 B 轮顺序反转）、每格 4 次观测下，再训相对发布版的平均吞吐增益为 +9.1%（并发 1）、+7.8%（并发 4）和 +8.5%（并发 8），各档并发极差均不重叠。并发 1 下发布版与再训 draft model 输出 40/40 逐字一致，不开推测与发布版推测解码 21/40 一致。
+- **不重叠提示块与最高 16 并发（Round 6，2026-09-14）：** 将 200 条中文留出提示切分为 5 个 40 条提示块（b0–b4）并测试并发 1、4、8、16，全部 20 格增益均为正，五块均值分别为 +7.7% / +8.1% / +6.1% / +9.2%，单块最低 +2.1%。相对自回归的五块均值加速比，发布版从并发 1 的 1.81× 衰减到并发 16 的 1.36×，再训版从 1.96× 变为 1.49×。并发 1 下 greedy 推测与自回归逐字一致数为每块 21/24/20/21/21（每块 40 条，即 20–24/40），发布版与再训在每块均为 40/40。
+- **未验证的 thinking 模式：** 同日对 block 0 尝试 `enable_thinking=true`、`max_tokens=2048` 时，客户端返回空 `content` 且 `reasoning_content` 为 0 字符（`CLIENT_RETRIEVED_NO_TEXT`），文件保留在 [results/round6/vllm/](experiments/20260909-drafter-adaptation/results/round6/vllm/)，不支撑任何 thinking 模式结论。
+
+## 架构与边界
+
+### 测试方法
+
+三条路线固定目标模型、数值精度、题目、输出预算和采样设置，只切换推测解码配置。参数来自当时保存的[配置](experiments/20260906-qwen38/evidence/configuration.json)，实际加载检查记录在[运行证据](experiments/20260906-qwen38/evidence/run.json)的 `activation` 中。
+
+客户端、推理服务与评分程序的关系见[架构与测试环境](#架构与测试环境)。本次客户端与服务端同机，计时包含请求派发与流式响应接收，不把模型启动或离线评分时间算作推理性能。
+
+| 项目 | 2026-09-06 运行设置 |
+|---|---|
+| 硬件 | 单张 H100 NVL，张量并行度为 1 |
+| 目标模型 | Qwen3.8-27B，BF16 |
+| MTP | 目标模型文件自带的多 token 预测权重，未另行训练或转换 |
+| DFlash 2 | incoai 发布的 Qwen3.8-27B-DFlash2，BF16 |
+| 推理引擎 | vLLM 0.28.0，实际加载 Model Runner V2 |
+| 候选数量 | 基线为 0；MTP7 和 DFlash 2-7 均为 7 |
+| 输出预算 | 每题最多 16,384 个 token，包含思考过程 |
+| 思考设置 | 开启并保留思考过程（thinking），`reasoning_effort="xhigh"` |
+| 采样 | temperature 为 1.0，top_p 为 0.95，top_k 为 20 |
+| 配对方式 | 并发 1、4、8；随机种子为 20260906、20260907、20260908 |
+
+每类 32 个题目 ID 按预先固定的 SHA-256 排序规则选取，不参考回答和分数。三条路线使用相同的逐题随机种子，但这不代表每一步随机抽样完全对齐。代码题由 EvalPlus 官方工具评分，数学题由 Math-Verify 官方工具评分。
+
+#### 固定版本、完整参数与请求样例
+
+以下链接固定到实际使用的版本，不指向模型仓库当前最新版：
+
+| 对象 | 版本记录 |
+|---|---|
+| 目标模型 | [Qwen3.8-27B 固定版本权重](https://huggingface.co/Qwen/Qwen3.8-27B/tree/1d4bf0f2ff6012fd82039f2fa52739d0dd7c60c0) |
+| DFlash 2 | [Qwen3.8-27B-DFlash2 固定版本权重](https://huggingface.co/incoai/Qwen3.8-27B-DFlash2/tree/dedf8df68adfb1afeaf7b7480c0a0243108177b4)，架构为 `DFlash2DraftModel` |
+| vLLM | [0.28.0 固定源码](https://github.com/vllm-project/vllm/tree/2cf0a6915ce544dc493a0990f2ea38d81601128a) |
+| EvalPlus | [固定源码](https://github.com/evalplus/evalplus/tree/26d6d00bb1fd0fa37f39c99d5290da67891d1c5e)，使用官方 sanitize/evaluate CLI |
+| Math-Verify | [固定源码](https://github.com/huggingface/Math-Verify/tree/ba3d3aaff23b3f4cac7a14672b4f6e293d97c98b)，使用官方 `evaluate_model_outputs.py` |
+
+其余参数为 `min_p=0.0`、`presence_penalty=0.0`、`repetition_penalty=1.0`。模板同时设置 `enable_thinking=true` 和 `preserve_thinking=true`；调度上限为 `max_model_len=32768`、`max_num_seqs=16`、`max_num_batched_tokens=16384`。
+
+客户端按固定顺序发送请求：一个请求完成后再补发下一个，保持指定并发数。相同客户端并发不代表 GPU 每批处理的请求数和序列长度相同。记录中的路线标识分别为 `baseline`、`mtp7`、`dflash2_7`；配置中的基础随机种子为 20260906。
+
+[请求样例](experiments/20260906-qwen38/evidence/request-examples.json)保存了第一组基线运行中 `HumanEval/69` 和 `MATH-500/100` 的提示词、完整参数及哈希。`raw_correct` 记录评分器判对数，`normal_correct` 还要求 `finish_reason=stop`；二者在 2026-09-06 的 S 阶段恰好一致。离线分析使用已保存的评分，不重新判分。
+
+### 架构与测试环境
 
 客户端与推理服务运行在同一台机器上，通过回环地址通信。服务端每次只启动基线、MTP 或 DFlash 中的一种模式；切换模式不改变客户端 API。客户端记录请求耗时，评分程序检查生成的完整答案。
 
@@ -508,11 +497,204 @@ draft model 再适配走另一条训练路径，同样在单张 GPU 上按阶段
 
 *原创训练流程图，依据 [目标训练](experiments/20260909-drafter-adaptation/source/round4/finetune_target.py)、[语料生成](experiments/20260909-drafter-adaptation/source/round4/generate_responses.py)、[draft model 训练](experiments/20260909-drafter-adaptation/source/round4/train_drafter.py)和 [成对测量](experiments/20260909-drafter-adaptation/source/round4/analyze_predictability.py)。[图源](experiments/20260909-drafter-adaptation/images/training-flow.json)由同一绘图程序渲染。训练、保存重载和效果验证是三个独立检查点，流程图本身不是运行证明。*
 
-## 快速上手
+### 这个 Repo 交付什么
+
+| 目标 | 仓库提供什么 | 对你的帮助 |
+|---|---|---|
+| 启动三条推理路线 | 固定权重版本、完整启动命令和相同请求样例 | 不必从零拼装 MTP、DFlash 与客户端参数 |
+| 判断哪条路线值得验证 | 同一批题目的吞吐、延迟、答对数和截断记录 | 同时比较速度与答案质量，识别“token 更快、正确答案反而交付更慢”的情况 |
+| 再适配 draft model | 目标 LoRA、自生成语料、draft model 训练、checkpoint 重载与服务导出 | 对比保留发布版 draft model 与再训练 draft model，不默认必须重训 |
+| 训练 selector | `selector_loss()`、`--train-selector`、训练历史和执行代码 | 理解候选重排目标及其梯度边界，不把联合训练效果归给单一组件 |
+| 复用训练方法 | 固定切分、冻结目标、同文本成对比较、两类 loss 日志与服务侧复测 | 不用 loss 下降或命中率替代最终答案质量验收 |
+| 核对选型依据 | 逐组数据、评分接入源码、分析程序和测试 | 能检查报告数字从何而来，再为自己的业务设计验收 |
+
+这里提供的是部署参考和测试依据，不是经过生产验收的托管服务。完整 27 组实验的准备与调度尚未提供独立运行入口，边界见[复现范围](#复现范围)。
+
+MTP、DFlash 算法及发布版权重属于上游工作；本仓库贡献的是训练与测量实现、受控对照和可追溯证据。客户需提供兼容硬件、自己的业务数据和答案质量标准。训练产出的权重不随仓库分发，代码与 loss history 可直接检查。
+
+### 兼容性与边界
+
+**目标模型微调后，draft model 一定要重训吗？不一定。** 本次使用的 `incoai/Qwen3.8-27B-DFlash2` 是为 `Qwen/Qwen3.8-27B` 发布的。换目标模型前，需要核对架构、tokenizer、隐藏特征和输出头是否兼容，再用实际负载验证。同属一个模型系列不能证明兼容；做过微调也不能直接证明不兼容。
+
+原生 MTP 也需要模型架构、MTP 权重和推理引擎共同支持。打开一个服务参数，不等于能为模型生成原本缺失的 MTP 权重。
+
+**DFlash 论文的标题是 DFlash: Block Diffusion for Flash Speculative Decoding。** 它用轻量块扩散模型并行预测多个 token，并读取目标模型的隐藏特征作为条件。微调 draft model 时，老师是实际要部署的目标模型，包括它的 Adapter；学生从已有 draft model 权重开始。问题来自目标业务，老师负责生成回答。训练时老师不动，只更新 draft model。这是对现有 draft model 的继续训练，不是从零训练。
+
+下面概括 [DFlash 论文第 4.2 节和附录 A.1](https://arxiv.org/html/2602.06036v2#S4.SS2) 的方法，不表示本仓库复现了 DFlash 2 的完整训练配方。
+
+- **训练回答**：论文使用约 80 万条 Nemotron Post-Training V2 和 CodeAlpaca 样本，以目标模型生成的回答训练。这是该实验的规模，不是所有再适配任务的最低要求。
+- **条件信息**：从目标模型第 2 层到倒数第 3 层之间均匀取 5 层的隐藏状态，拼接后投影一次，注入每个 draft model 层的 key 和 value。
+- **分块方式**：从回答中随机采样锚点 token 作为块首，块内其余位置打 mask，并行预测。
+- **损失**：交叉熵按块内位置 `k` 加权 `exp(-(k-1)/gamma)`，因为块内靠前的错误会让后面全部作废。
+- **共享参数**：目标模型及其 token embedding、语言模型头保持冻结，训练更新的是 draft model。
+
+微调可能改变目标模型的特征和 token 预测，但具体改动取决于训练配方；Adapter 不一定更新 embedding 或输出头的权重。因此需要做对照，不能直接推断“官方 draft model 一定失配”或“再适配一定有提升”。
+
+**三个结果要分开看。** 命中率看“猜得像不像目标模型”；答案质量看“最终回答是否完成任务”；吞吐和延迟看“实际服务是否更快”。训练 loss 下降或命中率上升，不能替代答案评分和服务性能测试。推测解码保持输出分布的理论保证，以正确实现验证和采样为前提，不能代替对具体引擎、精度和缓存路径的验收。
+
+论文给出了一个再适配案例：[第 5.4 节表 4](https://arxiv.org/html/2602.06036v2#S5.SS4) 使用 1,600 条 LongAlign-10K 样本，对 Qwen3.5-27B 的 DFlash draft model 训练 3 个 epoch。在 HotpotQA、16K 上下文下，接受长度从 3.61 变为 6.05。这是作者的长上下文实验，不是本仓库的 Qwen3.8-27B 微调目标实验，也不是通用的时长或成本承诺。
+
+| 情形 | 采用前要验证什么 |
+|---|---|
+| 已有为目标模型发布的 draft model | 在相同负载、并发和答案质量标准下，对比不开推测解码与使用官方 draft model |
+| 目标已微调，已有兼容的官方 draft model | 先测官方 draft model。需要再适配时，两份 draft model 必须对着同一个冻结目标比较；新权重保存并重载后再评测 |
+| 没有兼容的 draft model 权重 | 把新建 draft model 作为独立任务；现有权重的微调结果不能证明从零训练能力 |
+
+本仓库分别保留推理对比和 draft model 再适配证据。继续训练已经在本次目标和数据设置下执行并评估，但不是跨模型通用配方；离线测试只核对已保存记录，不授予新环境训练或答案质量的通过结论。
+
+#### MTP 和 DFlash 差在哪里
+
+推测解码先由 draft model 提出候选，再由目标模型验证。目标模型仍决定哪些 token 能进入输出。
+
+| 比较项 | MTP7（2026-09-06 运行） | DFlash 2-7（2026-09-06 运行） |
+|---|---|---|
+| 起草所用权重 | Qwen3.8 模型文件自带的 MTP 权重 | 与目标模型配套的 DFlash 2 权重 |
+| 候选怎样生成 | 在测试的 vLLM 路径中逐步起草 | 通过块扩散（block diffusion）并行生成一组候选 |
+| 每轮候选数量 | 7 个 token | 7 个 token |
+| 谁做最终验证 | 同一个 Qwen3.8 目标模型 | 同一个 Qwen3.8 目标模型 |
+
+这里的“7”是候选数量，不是网络层数。一次前向计算也不表示网络只有一层；它仍会经过 draft model 的各层。MTP 权重是否单独发布，随具体模型而异，不能把 2026-09-06 的打包方式当成 MTP 的统一定义。
+
+推测解码的收益取决于两件事：每轮起草与验证花了多久，以及这一轮实际推进了多少个 token。候选越多，不一定越快；接受率也不是答案准确率。采样算法的分布保证，还需要正确的引擎实现，不能替代部署后的质量测试。
+
+机制资料见 [DFlash 论文](https://arxiv.org/abs/2602.06036)和 [vLLM 固定版本源码](https://github.com/vllm-project/vllm/tree/2cf0a6915ce544dc493a0990f2ea38d81601128a)；2026-09-06 参数见[实验配置](experiments/20260906-qwen38/evidence/configuration.json)。
+
+#### 结论适用到哪里
+
+- 可以说明本次固定配置、固定子集中的性能和得分，不能证明统计显著性、分布等价或正式非劣效。
+- 吞吐、客户端延迟、正确答案交付速度是不同指标，不能互相替代，也不能据此推断 GPU kernel 的独立性能。
+
+#### 从零训练需要什么
+
+本仓库**没有**从零训练过 DFlash draft model，上面所有结果都从发布版权重出发。唯一一次随机初始化运行是 CPU 上的玩具配置（隐藏维度 128，词表 512），脚本为 [`stage0_gradient_canary.py`](experiments/20260909-drafter-adaptation/source/round4/stage0_gradient_canary.py)：30 步，loss 6.24 → 3.88，来自作者的单次运行，日志未存档。它只说明梯度能到达 draft model 层、目标特征融合投影和归一化层，而冻结的目标模型没有梯度；不说明真实规模的 draft model 能收敛，也不是从零训练能力的证据。
+
+论文配方（[第 5 节与附录 A.1](https://arxiv.org/html/2602.06036v2#A1.SS1)）：约 80 万条来自 Nemotron Post-Training V2 和 CodeAlpaca 的提示，回答由目标模型重新生成；6 个 epoch，AdamW 学习率 6e-4，余弦调度、4% 预热，序列最长 3,072 token，每条序列 512 个锚点通过一个稀疏注意力掩码一次联合训练。论文的消融实验用 10 万条样本达到全量加速的约四分之三（Qwen3-4B 在 MATH-500 上 4.71× 对 6.09×）。论文写明用 H200，但没有给出 GPU 数量和训练小时数。
+
+本仓库的代码距离这套配方还差什么，按成本排序：
+
+1. `dflash` 0.1.0 用 `torch.empty` 构造 `GroupedDynamicCausalConv.base_kernel`。从配置而不是 checkpoint 构建时，第一次前向就是 NaN。CPU 玩具测试把它初始化为恒等抽头；这个修法没有在真实规模上验证过。
+2. `train_drafter.py` 每条序列取 8 个锚点、逐块前向。论文每条序列 512 个锚点、一次稀疏注意力前向，等于每次目标前向多出约 64 倍的 draft model 监督。用现在的循环做论文规模，要几千 GPU 小时。
+3. DFlash 2 selector 的训练目标是作者自行构造的，只从发布版权重出发跑过。从零试点应当选论文的 DFlash 结构（不带选择器），z-lab 公开了该结构的参考权重可以对照。
+4. `generate_responses.py` 用 Hugging Face `generate`、batch 8，在 27B 目标上约每秒 70 个输出 token。论文规模的数据需要服务引擎生成。
+5. 只支持单卡，没有数据并行训练。
+
+下面是量级估算，从实测的每步 0.61 秒和上文 vLLM 吞吐外推，并假设第 1–5 项先做完：
+
+| 运行 | 目标模型 | 数据 | GPU | 时间 |
+|---|---|---|---|---|
+| 最小可辩护的从零试点 | Qwen3-8B，对照 z-lab 公开的 DFlash 权重 | 10 万条提示，自生成回答，6 个 epoch | 1–2 张 H100 级 | 生成半天到一天，单卡训练两到四天 |
+| 论文规模 | Qwen3-8B | 80 万条，6 个 epoch | 约 8 张 | 三到四天 |
+| 论文规模 | Qwen3.8-27B | 80 万条，6 个 epoch | 至少 8 张、每张显存大于 94 GiB（论文用 H200） | 4 卡生成约 1.5 天，训练约一周；一张 94 GiB 卡在序列长度 1,024 时峰值已到 86 GiB |
+
+这些是估算，不是测量。今天能站住的说法是：再适配路径已实测；训练目标已实现，并证明能提高成对命中率；真实规模的从零训练尚未演示。
+
+### 工具与证据
+
+| 路径 | 内容 |
+|---|---|
+| [`docs/`](docs/) | 离线验证说明（[TESTING.md](docs/TESTING.md) 与 [TESTING_CN.md](docs/TESTING_CN.md)） |
+| [`tests/`](tests/) | 顶层标准库离线测试套件（[test_offline.py](tests/test_offline.py)），核对纯函数、数据哈希、README 结果一致性及两个实验的验收门禁 |
+| [`experiments/20260906-qwen38/`](experiments/20260906-qwen38/) | 2026-09-06 推理对比实验：逐组记录、数值汇总、证据、执行源码快照、分析程序、验收程序、测试和测试流程图 |
+| [`experiments/20260909-drafter-adaptation/`](experiments/20260909-drafter-adaptation/) | draft model 再适配实验：两种漂移边界的逐请求结果、执行脚本快照、来源哈希、分析程序、验收程序和测试 |
+| [`images/`](images/) | 两份 README 使用的结果图：双语吞吐图、答案正确数、微调后吞吐、微调后对齐、再训增益五组图及其[哈希记录](images/result-figures.json) |
+| [`tools/make_readme_figures.py`](tools/make_readme_figures.py) | 从两份已发布汇总重新生成上述全部图（`--results-only`、`--adaptation-only`），需要中文字体和[固定版本的 Matplotlib](experiments/20260906-qwen38/requirements-figures.txt) |
+| [`LICENSE`](LICENSE) | 本目录适用的许可证 |
+
+#### 证据与代码
+
+| 入口 | 可核对的内容 |
+|---|---|
+| [执行程序](experiments/20260906-qwen38/source/campaign_runner.py) | 2026-09-06 实验使用的组派发、计时和实验控制代码 |
+| [评分接入](experiments/20260906-qwen38/source/scoring.py)、[流式计时](experiments/20260906-qwen38/source/stream_metrics.py) | 官方评分与回答如何绑定，token 如何核对，延迟如何计算 |
+| [配置](experiments/20260906-qwen38/evidence/configuration.json)、[请求样例](experiments/20260906-qwen38/evidence/request-examples.json) | 固定参数及两份带哈希的实际请求 |
+| [实验记录](experiments/20260906-qwen38/evidence/run.json) | 测试覆盖、加载检查、测量耗时及来源成员哈希 |
+| [逐组记录](experiments/20260906-qwen38/data/groups.json)、[数值汇总](experiments/20260906-qwen38/data/summary.json) | 题目 ID、已存评分、计时、计数和配对结果 |
+| [分析程序](experiments/20260906-qwen38/analyze_results.py)、[验收程序](experiments/20260906-qwen38/validate_report.py)、[测试](experiments/20260906-qwen38/test_report.py) | 重新汇总数字，检查本文表格、链接、徽章和证据是否一致 |
+| [再适配结果](experiments/20260909-drafter-adaptation/results/)、[汇总](experiments/20260909-drafter-adaptation/data/summary.json)、[来源清单](experiments/20260909-drafter-adaptation/evidence/provenance.json)、[脚本](experiments/20260909-drafter-adaptation/source/) | 两种边界下逐请求的命中率、接受长度和 vLLM 记录；权重、数据和日志哈希；实际执行的训练与测量脚本 |
+
+这些源码是实际执行版本的归档，不是从零部署 GPU 的完整安装包。**完整原始回答和 SSE 流仍在作者的私有归档中，没有在此重新分发。** 公开文件不含基础设施定位信息或凭据；归档及成员哈希说明来源，但不能独立证明运行行为。
+
+#### 官方资料
+
+- [经典推测解码方法](https://proceedings.mlr.press/v202/leviathan23a.html)
+- [DFlash 论文](https://arxiv.org/abs/2602.06036)与[项目代码](https://github.com/z-lab/dflash)
+- [vLLM 0.28.0](https://github.com/vllm-project/vllm/releases/tag/v0.28.0)
+- [EvalPlus](https://github.com/evalplus/evalplus)与 [MATH-500 来源](https://github.com/openai/prm800k#math-splits)
+
+## 操作步骤
+
+以下步骤在任意机器上离线核对全部已发布数字，并在 H100 NVL 上复现三条推理路线或 draft model 再适配。
+
+| 顺序 | 在哪里 | 做什么 | 命令 | 大约用时 |
+|---|---|---|---|---|
+| 1 | 本机 | 稀疏检出代码并运行顶层离线测试 | `git clone --filter=blob:none --sparse ...`、`python -m unittest discover -s tests -v` | 未记录 |
+| 2 | 本机 | 运行两个实验的验收程序、拒绝路径测试与独立重算 | `validate_report.py`、`unittest discover`、`analyze_results.py --groups` | 未记录 |
+| 3 | H100 NVL 主机 | 创建 Python 3.12 推理虚拟环境并下载固定版本权重（约 59.4 GB） | `pip install vllm==0.28.0 torch==2.13.0 transformers==5.17.0`、`hf download` | 未记录 |
+| 4 | H100 NVL 服务端终端 | 一次启动一条 vLLM 路线（基线、MTP7 或 DFlash 2-7） | `python -I -B -m vllm.entrypoints.openai.api_server "${COMMON[@]}" ...` | 96 秒至 135 秒至 `/v1/models` 就绪（2026-09-15 复现） |
+| 5 | H100 NVL 客户端终端 | 发送已记录的 `request-examples.json` 流式请求 | `curl --fail-with-body ... http://127.0.0.1:18080/v1/chat/completions` | 未记录（每条路线 1 条请求） |
+| 6 | H100 NVL 主机 | 微调目标 LoRA、生成语料、训练 draft model 与 selector、重载并评估 | `finetune_target.py`、`generate_responses.py`、`train_drafter.py`、`analyze_predictability.py` | draft 训练每步 0.61 秒（2,320–2,398 步）；全程总耗时未记录 |
+| 7 | H100 NVL 主机 | 导出 vLLM draft 权重与合并后目标模型、逐条服务并测吞吐 | `export_drafter_for_vllm.py`、`vllm.entrypoints.openai.api_server`、`vllm_client_bench.py` | 未记录 |
+
+前置条件：
+
+- **离线复算（步骤 1–2）：** Python 3.10 及以上版本标准库，不需要 GPU、网络、凭据或第三方依赖。
+- **推理服务（步骤 3–5）：** Linux x86_64、Bash、Python 3.12、支持 CUDA 13 的 NVIDIA 驱动、单张 H100 NVL（95 GB 级；实测显存 95,830 MiB），以及容纳 55.56 GB 目标 checkpoint 与 3.85 GB draft model checkpoint 的磁盘空间。
+- **draft model 再适配（步骤 6–7）：** 同级 H100 NVL GPU（float32 主权重峰值显存约 86 GiB，80 GB GPU 未验证），以及容纳基座模型、draft model、训练 checkpoint 与额外约 56 GB 合并目标模型的磁盘空间。
+
+### 1. 获取代码并运行离线测试
+
+```bash
+git clone --filter=blob:none --sparse https://github.com/david-xinyuwei/david-share.git
+cd david-share
+git sparse-checkout set Deep-Learning/Speculative-Decoding
+cd Deep-Learning/Speculative-Decoding
+
+python -m unittest discover -s tests -v
+```
+
+离线测试不需要 GPU 或网络，运行结束后输出：
+
+```text
+Ran 14 tests in <n>s
+
+OK
+```
+
+各测试类的断言说明见 [docs/TESTING_CN.md](docs/TESTING_CN.md)，测试源码见 [tests/test_offline.py](tests/test_offline.py)。
+
+### 测试与离线复算
+
+下面的检查全部在本地离线运行，只读已保存的记录和本文，不会启动服务、发请求或重新评分。
+
+| 检查项 | 命令 | 通过条件 |
+|---|---|---|
+| 报告与证据一致性 | `validate_report.py` | 输出 `REPORT_GATE=PASS`，每条规则各一行 `RULE ... PASS`，退出码 0 |
+| 漂移与拒绝测试 | `unittest discover` | 全部测试通过；每个注入的缺陷（改表格数值、改请求、改图片字节、改归档源码、伪造验收记录、删徽章、折叠必需章节、新增嵌套 Markdown）都被对应错误拦住 |
+| 独立重算汇总 | `analyze_results.py --groups` | 重新生成的 `summary.json` 与已发布版本相同 |
+| 再适配汇总与表格 | `experiments/20260909-drafter-adaptation/validate_report.py` | 从逐请求记录重算全部再适配数字，成对 bootstrap 只允许在逐字相同的目标文本上运行，扫描私有标识，输出 `ADAPTATION_GATE=PASS` |
+
+前置条件：Python 3.10+ 标准库，在 `Deep-Learning/Speculative-Decoding` 目录执行。不需要 GPU、网络、凭据或额外依赖。专用 CI 在 Windows 和 Linux 的 Python 3.10、3.12 上执行这些检查。
+
+这些测试不覆盖：新的推理、官方重新评分、GPU kernel 行为，以及需要 Matplotlib 和中文字体、因而手动执行的绘图脚本。
+
+```bash
+python experiments/20260906-qwen38/validate_report.py
+python -m unittest discover -s experiments/20260906-qwen38 -p "test_*.py"
+python experiments/20260909-drafter-adaptation/validate_report.py
+python -m unittest discover -s experiments/20260909-drafter-adaptation -p "test_*.py"
+```
+
+验收应输出 `REPORT_GATE=PASS` 和 `ADAPTATION_GATE=PASS`，测试全部通过，每条命令的退出码都为 0。它们检查本文表格、已保存的评分和文件哈希是否一致。
+
+要从逐组数据独立核对汇总数字，可执行：
+
+```bash
+python experiments/20260906-qwen38/analyze_results.py --groups experiments/20260906-qwen38/data/groups.json --output experiments/20260906-qwen38/regenerated
+```
+
+输出目录中的 `summary.json` 可与[已发布汇总](experiments/20260906-qwen38/data/summary.json)对照。程序只读取已保存的评分、计数和计时，不执行生成的答案。
 
 ### 推理服务与请求
-
-<a id="how-to-run"></a>
 
 #### 1. 先分清目标模型和 draft model 权重
 
@@ -907,141 +1089,17 @@ curl --fail http://127.0.0.1:18080/v1/models
 
 原仓库的离线验收只验证已发布证据，不会为这次新运行判分。更换硬件、依赖或数据后须重建自己的评测记录；成对 bootstrap 也不能保证结果跨环境不变。
 
-## 测试与离线复算
+### 某一步停下来时
 
-下面的检查全部在本地离线运行，只读已保存的记录和本文，不会启动服务、发请求或重新评分。
-
-| 检查项 | 命令 | 通过条件 |
-|---|---|---|
-| 报告与证据一致性 | `validate_report.py` | 输出 `REPORT_GATE=PASS`，每条规则各一行 `RULE ... PASS`，退出码 0 |
-| 漂移与拒绝测试 | `unittest discover` | 全部测试通过；每个注入的缺陷（改表格数值、改请求、改图片字节、改归档源码、伪造验收记录、删徽章、折叠必需章节、新增嵌套 Markdown）都被对应错误拦住 |
-| 独立重算汇总 | `analyze_results.py --groups` | 重新生成的 `summary.json` 与已发布版本相同 |
-| 再适配汇总与表格 | `experiments/20260909-drafter-adaptation/validate_report.py` | 从逐请求记录重算全部再适配数字，成对 bootstrap 只允许在逐字相同的目标文本上运行，扫描私有标识，输出 `ADAPTATION_GATE=PASS` |
-
-前置条件：Python 3.10+ 标准库，在 `Deep-Learning/Speculative-Decoding` 目录执行。不需要 GPU、网络、凭据或额外依赖。专用 CI 在 Windows 和 Linux 的 Python 3.10、3.12 上执行这些检查。
-
-这些测试不覆盖：新的推理、官方重新评分、GPU kernel 行为，以及需要 Matplotlib 和中文字体、因而手动执行的绘图脚本。
-
-```bash
-python experiments/20260906-qwen38/validate_report.py
-python -m unittest discover -s experiments/20260906-qwen38 -p "test_*.py"
-python experiments/20260909-drafter-adaptation/validate_report.py
-python -m unittest discover -s experiments/20260909-drafter-adaptation -p "test_*.py"
-```
-
-验收应输出 `REPORT_GATE=PASS` 和 `ADAPTATION_GATE=PASS`，测试全部通过，每条命令的退出码都为 0。它们检查本文表格、已保存的评分和文件哈希是否一致。
-
-要从逐组数据独立核对汇总数字，可执行：
-
-```bash
-python experiments/20260906-qwen38/analyze_results.py --groups experiments/20260906-qwen38/data/groups.json --output experiments/20260906-qwen38/regenerated
-```
-
-输出目录中的 `summary.json` 可与[已发布汇总](experiments/20260906-qwen38/data/summary.json)对照。程序只读取已保存的评分、计数和计时，不执行生成的答案。
-
-## 兼容性与边界
-
-**目标模型微调后，draft model 一定要重训吗？不一定。** 本次使用的 `incoai/Qwen3.8-27B-DFlash2` 是为 `Qwen/Qwen3.8-27B` 发布的。换目标模型前，需要核对架构、tokenizer、隐藏特征和输出头是否兼容，再用实际负载验证。同属一个模型系列不能证明兼容；做过微调也不能直接证明不兼容。
-
-原生 MTP 也需要模型架构、MTP 权重和推理引擎共同支持。打开一个服务参数，不等于能为模型生成原本缺失的 MTP 权重。
-
-**DFlash 论文的标题是 DFlash: Block Diffusion for Flash Speculative Decoding。** 它用轻量块扩散模型并行预测多个 token，并读取目标模型的隐藏特征作为条件。微调 draft model 时，老师是实际要部署的目标模型，包括它的 Adapter；学生从已有 draft model 权重开始。问题来自目标业务，老师负责生成回答。训练时老师不动，只更新 draft model。这是对现有 draft model 的继续训练，不是从零训练。
-
-下面概括 [DFlash 论文第 4.2 节和附录 A.1](https://arxiv.org/html/2602.06036v2#S4.SS2) 的方法，不表示本仓库复现了 DFlash 2 的完整训练配方。
-
-- **训练回答**：论文使用约 80 万条 Nemotron Post-Training V2 和 CodeAlpaca 样本，以目标模型生成的回答训练。这是该实验的规模，不是所有再适配任务的最低要求。
-- **条件信息**：从目标模型第 2 层到倒数第 3 层之间均匀取 5 层的隐藏状态，拼接后投影一次，注入每个 draft model 层的 key 和 value。
-- **分块方式**：从回答中随机采样锚点 token 作为块首，块内其余位置打 mask，并行预测。
-- **损失**：交叉熵按块内位置 `k` 加权 `exp(-(k-1)/gamma)`，因为块内靠前的错误会让后面全部作废。
-- **共享参数**：目标模型及其 token embedding、语言模型头保持冻结，训练更新的是 draft model。
-
-微调可能改变目标模型的特征和 token 预测，但具体改动取决于训练配方；Adapter 不一定更新 embedding 或输出头的权重。因此需要做对照，不能直接推断“官方 draft model 一定失配”或“再适配一定有提升”。
-
-**三个结果要分开看。** 命中率看“猜得像不像目标模型”；答案质量看“最终回答是否完成任务”；吞吐和延迟看“实际服务是否更快”。训练 loss 下降或命中率上升，不能替代答案评分和服务性能测试。推测解码保持输出分布的理论保证，以正确实现验证和采样为前提，不能代替对具体引擎、精度和缓存路径的验收。
-
-论文给出了一个再适配案例：[第 5.4 节表 4](https://arxiv.org/html/2602.06036v2#S5.SS4) 使用 1,600 条 LongAlign-10K 样本，对 Qwen3.5-27B 的 DFlash draft model 训练 3 个 epoch。在 HotpotQA、16K 上下文下，接受长度从 3.61 变为 6.05。这是作者的长上下文实验，不是本仓库的 Qwen3.8-27B 微调目标实验，也不是通用的时长或成本承诺。
-
-| 情形 | 采用前要验证什么 |
+| 看到报错或现象 | 处理方法 |
 |---|---|
-| 已有为目标模型发布的 draft model | 在相同负载、并发和答案质量标准下，对比不开推测解码与使用官方 draft model |
-| 目标已微调，已有兼容的官方 draft model | 先测官方 draft model。需要再适配时，两份 draft model 必须对着同一个冻结目标比较；新权重保存并重载后再评测 |
-| 没有兼容的 draft model 权重 | 把新建 draft model 作为独立任务；现有权重的微调结果不能证明从零训练能力 |
-
-本仓库分别保留推理对比和 draft model 再适配证据。继续训练已经在本次目标和数据设置下执行并评估，但不是跨模型通用配方；离线测试只核对已保存记录，不授予新环境训练或答案质量的通过结论。
-
-### MTP 和 DFlash 差在哪里
-
-推测解码先由 draft model 提出候选，再由目标模型验证。目标模型仍决定哪些 token 能进入输出。
-
-| 比较项 | 本次 MTP7 | 本次 DFlash 2-7 |
-|---|---|---|
-| 起草所用权重 | Qwen3.8 模型文件自带的 MTP 权重 | 与目标模型配套的 DFlash 2 权重 |
-| 候选怎样生成 | 在本次 vLLM 路径中逐步起草 | 通过块扩散（block diffusion）并行生成一组候选 |
-| 每轮候选数量 | 7 个 token | 7 个 token |
-| 谁做最终验证 | 同一个 Qwen3.8 目标模型 | 同一个 Qwen3.8 目标模型 |
-
-这里的“7”是候选数量，不是网络层数。一次前向计算也不表示网络只有一层；它仍会经过 draft model 的各层。MTP 权重是否单独发布，随具体模型而异，不能把本次的打包方式当成 MTP 的统一定义。
-
-推测解码的收益取决于两件事：每轮起草与验证花了多久，以及这一轮实际推进了多少个 token。候选越多，不一定越快；接受率也不是答案准确率。采样算法的分布保证，还需要正确的引擎实现，不能替代部署后的质量测试。
-
-机制资料见 [DFlash 论文](https://arxiv.org/abs/2602.06036)和 [vLLM 固定版本源码](https://github.com/vllm-project/vllm/tree/2cf0a6915ce544dc493a0990f2ea38d81601128a)；本次参数见[实验配置](experiments/20260906-qwen38/evidence/configuration.json)。
-
-### 结论适用到哪里
-
-- 可以说明本次固定配置、固定子集中的性能和得分，不能证明统计显著性、分布等价或正式非劣效。
-- 吞吐、客户端延迟、正确答案交付速度是不同指标，不能互相替代，也不能据此推断 GPU kernel 的独立性能。
-
-### 从零训练需要什么
-
-本仓库**没有**从零训练过 DFlash draft model，上面所有结果都从发布版权重出发。唯一一次随机初始化运行是 CPU 上的玩具配置（隐藏维度 128，词表 512），脚本为 [`stage0_gradient_canary.py`](experiments/20260909-drafter-adaptation/source/round4/stage0_gradient_canary.py)：30 步，loss 6.24 → 3.88，来自作者的单次运行，日志未存档。它只说明梯度能到达 draft model 层、目标特征融合投影和归一化层，而冻结的目标模型没有梯度；不说明真实规模的 draft model 能收敛，也不是从零训练能力的证据。
-
-论文配方（[第 5 节与附录 A.1](https://arxiv.org/html/2602.06036v2#A1.SS1)）：约 80 万条来自 Nemotron Post-Training V2 和 CodeAlpaca 的提示，回答由目标模型重新生成；6 个 epoch，AdamW 学习率 6e-4，余弦调度、4% 预热，序列最长 3,072 token，每条序列 512 个锚点通过一个稀疏注意力掩码一次联合训练。论文的消融实验用 10 万条样本达到全量加速的约四分之三（Qwen3-4B 在 MATH-500 上 4.71× 对 6.09×）。论文写明用 H200，但没有给出 GPU 数量和训练小时数。
-
-本仓库的代码距离这套配方还差什么，按成本排序：
-
-1. `dflash` 0.1.0 用 `torch.empty` 构造 `GroupedDynamicCausalConv.base_kernel`。从配置而不是 checkpoint 构建时，第一次前向就是 NaN。CPU 玩具测试把它初始化为恒等抽头；这个修法没有在真实规模上验证过。
-2. `train_drafter.py` 每条序列取 8 个锚点、逐块前向。论文每条序列 512 个锚点、一次稀疏注意力前向，等于每次目标前向多出约 64 倍的 draft model 监督。用现在的循环做论文规模，要几千 GPU 小时。
-3. DFlash 2 selector 的训练目标是作者自行构造的，只从发布版权重出发跑过。从零试点应当选论文的 DFlash 结构（不带选择器），z-lab 公开了该结构的参考权重可以对照。
-4. `generate_responses.py` 用 Hugging Face `generate`、batch 8，在 27B 目标上约每秒 70 个输出 token。论文规模的数据需要服务引擎生成。
-5. 只支持单卡，没有数据并行训练。
-
-下面是量级估算，从实测的每步 0.61 秒和上文 vLLM 吞吐外推，并假设第 1–5 项先做完：
-
-| 运行 | 目标模型 | 数据 | GPU | 时间 |
-|---|---|---|---|---|
-| 最小可辩护的从零试点 | Qwen3-8B，对照 z-lab 公开的 DFlash 权重 | 10 万条提示，自生成回答，6 个 epoch | 1–2 张 H100 级 | 生成半天到一天，单卡训练两到四天 |
-| 论文规模 | Qwen3-8B | 80 万条，6 个 epoch | 约 8 张 | 三到四天 |
-| 论文规模 | Qwen3.8-27B | 80 万条，6 个 epoch | 至少 8 张、每张显存大于 94 GiB（论文用 H200） | 4 卡生成约 1.5 天，训练约一周；一张 94 GiB 卡在序列长度 1,024 时峰值已到 86 GiB |
-
-这些是估算，不是测量。今天能站住的说法是：再适配路径已实测；训练目标已实现，并证明能提高成对命中率；真实规模的从零训练尚未演示。
-
-## 工具与证据
-
-| 路径 | 内容 |
-|---|---|
-| [`experiments/20260906-qwen38/`](experiments/20260906-qwen38/) | 本次实验：逐组记录、数值汇总、证据、执行源码快照、分析程序、验收程序、测试和测试流程图 |
-| [`experiments/20260909-drafter-adaptation/`](experiments/20260909-drafter-adaptation/) | draft model 再适配实验：两种漂移边界的逐请求结果、执行脚本快照、来源哈希、分析程序、验收程序和测试 |
-| [`images/`](images/) | 两份 README 使用的结果图：中文吞吐图，以及双语的答案正确数、微调后吞吐、微调后对齐、再训增益四组图及其[哈希记录](images/result-figures.json) |
-| [`tools/make_readme_figures.py`](tools/make_readme_figures.py) | 从两份已发布汇总重新生成上述全部图（`--results-only`、`--adaptation-only`），需要中文字体和[固定版本的 Matplotlib](experiments/20260906-qwen38/requirements-figures.txt) |
-| [`LICENSE`](LICENSE) | 本目录适用的许可证 |
-
-### 证据与代码
-
-| 入口 | 可核对的内容 |
-|---|---|
-| [执行程序](experiments/20260906-qwen38/source/campaign_runner.py) | 当时使用的组派发、计时和实验控制代码 |
-| [评分接入](experiments/20260906-qwen38/source/scoring.py)、[流式计时](experiments/20260906-qwen38/source/stream_metrics.py) | 官方评分与回答如何绑定，token 如何核对，延迟如何计算 |
-| [配置](experiments/20260906-qwen38/evidence/configuration.json)、[请求样例](experiments/20260906-qwen38/evidence/request-examples.json) | 固定参数及两份带哈希的实际请求 |
-| [实验记录](experiments/20260906-qwen38/evidence/run.json) | 测试覆盖、加载检查、测量耗时及来源成员哈希 |
-| [逐组记录](experiments/20260906-qwen38/data/groups.json)、[数值汇总](experiments/20260906-qwen38/data/summary.json) | 题目 ID、已存评分、计时、计数和配对结果 |
-| [分析程序](experiments/20260906-qwen38/analyze_results.py)、[验收程序](experiments/20260906-qwen38/validate_report.py)、[测试](experiments/20260906-qwen38/test_report.py) | 重新汇总数字，检查本文表格、链接、徽章和证据是否一致 |
-| [再适配结果](experiments/20260909-drafter-adaptation/results/)、[汇总](experiments/20260909-drafter-adaptation/data/summary.json)、[来源清单](experiments/20260909-drafter-adaptation/evidence/provenance.json)、[脚本](experiments/20260909-drafter-adaptation/source/) | 两种边界下逐请求的命中率、接受长度和 vLLM 记录；权重、数据和日志哈希；实际执行的训练与测量脚本 |
-
-这些源码是实际执行版本的归档，不是从零部署 GPU 的完整安装包。**完整原始回答和 SSE 流仍在作者的私有归档中，没有在此重新分发。** 公开文件不含基础设施定位信息或凭据；归档及成员哈希说明来源，但不能独立证明运行行为。
-
-### 官方资料
-
-- [经典推测解码方法](https://proceedings.mlr.press/v202/leviathan23a.html)
-- [DFlash 论文](https://arxiv.org/abs/2602.06036)与[项目代码](https://github.com/z-lab/dflash)
-- [vLLM 0.28.0](https://github.com/vllm-project/vllm/releases/tag/v0.28.0)
-- [EvalPlus](https://github.com/evalplus/evalplus)与 [MATH-500 来源](https://github.com/openai/prm800k#math-splits)
+| `validate_report.py` 报 `REPORT_DATA_DRIFT` | `README.md` 或 `README_CN.md` 中的生成表格块与 `data/summary.json` 重算结果不一致；恢复被改动的表格块或核对底层数据文件 |
+| 报 `PUBLISHED_FILE_HASH_OR_SET_MISMATCH` 或 `EXECUTED_SOURCE_CHANGED` | `experiments/` 下有已发布文件相对 `evidence/files.json` 或 `evidence/run.json` 被修改或删除；从 git 恢复该已发布文件 |
+| 再适配第 2 步报 `SPLIT_MISMATCH` | `FreedomIntelligence/medical-o1-reasoning-SFT` 上游已变化（数据集 revision 未固定）；训练前先将 `data/split_manifest.json` 与 `inputs/round4/split_manifest_{en,zh}.json` 比对 |
+| 再适配第 4 步报 `DEGENERATION_GATE=FAIL` | 先检查 `results/degeneration.json` 中的 `max_4gram_count`、`repeat_4gram` 与截断比例，再决定是否在“未评分研究边界”下继续 |
+| 再适配第 7 步报 `EXPORT_KEY_MISMATCH` | 导出的 draft model 权重键名与 `incoai/Qwen3.8-27B-DFlash2` 不一致；检查传给 `export_drafter_for_vllm.py` 的 `out/drafter` 与参照 checkpoint 目录 |
+| 命中率评估报 `CACHE_MISMATCH` 或 `NOT_PAIRED` | 两次评估的目标回答或 `cache/target.pt` 哈希不一致；使用同一份缓存的 `target.pt` 重跑两份 draft model |
+| 开启 `enable_thinking=true` 后报 `CLIENT_RETRIEVED_NO_TEXT` | 服务端已计费输出 token，但客户端返回空 `content` 且 `reasoning_content` 为 0 字符（见 Round 6 block 0）；不要用这些记录作 thinking 模式结论 |
+| 80 GB GPU 在训练 draft model 时报 CUDA OOM | float32 主权重在 95,830 MiB H100 NVL 上峰值约 86 GiB；请改用 95 GB 及以上显存的 GPU（80 GB GPU 未验证） |
+| 服务端加载权重失败或拒绝 `--speculative-config` | `--model` 必须指向完整的 55.56 GB 目标 checkpoint（不要把 3.85 GB draft model 目录传给 `method=mtp`），且 vLLM 0.28.0 上方法名须写 `"method":"dflash"`（不是 `"dflash2"` 或 `"draft_model"`） |
+| 运行 `tools/make_readme_figures.py` 报 `NO_CJK_FONT` | 安装 Microsoft YaHei、Noto Sans CJK SC、Source Han Sans SC、PingFang SC 或 SimHei 之一，或通过 `--font-file <path>` 指定字体文件 |

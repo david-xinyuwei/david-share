@@ -140,20 +140,22 @@
           "id": "start-here-contract",
           "passed": true,
           "actual": {
-            "| Goal | Go to |": true,
             "Python 3.11+": true,
             "use only the Python standard library": true,
-            "[Quick start](#quick-start)": true,
-            "[Tests](#tests)": true,
-            "[Recommended production access configuration](#recommended-production-access-configuration)": true
+            "[Results](#results)": true,
+            "[Steps](#steps)": true,
+            "](docs/TESTING.md)": true,
+            "### Recommended production access configuration": true,
+            "### If a step stops": true
           },
           "expected": {
-            "| Goal | Go to |": true,
             "Python 3.11+": true,
             "use only the Python standard library": true,
-            "[Quick start](#quick-start)": true,
-            "[Tests](#tests)": true,
-            "[Recommended production access configuration](#recommended-production-access-configuration)": true
+            "[Results](#results)": true,
+            "[Steps](#steps)": true,
+            "](docs/TESTING.md)": true,
+            "### Recommended production access configuration": true,
+            "### If a step stops": true
           }
         },
         {
@@ -683,16 +685,16 @@
             "https://img.shields.io/badge/Microsoft%20Foundry-Managed%20Compute-0067b8",
             "https://img.shields.io/badge/Azure-Private%20Link-0078d4",
             "https://img.shields.io/badge/connectivity-public%20403%20%7C%20private%20200-2ea44f",
+            "https://img.shields.io/badge/offline%20tests-94%20unittest-0078d4",
             "https://github.com/david-xinyuwei/david-share/actions/workflows/managed-compute-private-endpoint-ci.yml/badge.svg",
-            "https://img.shields.io/badge/license-MIT-lightgrey",
             "images/product-ui/deploy-dialog-managed-compute.png"
           ],
           "expected": [
             "https://img.shields.io/badge/Microsoft%20Foundry-Managed%20Compute-0067b8",
             "https://img.shields.io/badge/Azure-Private%20Link-0078d4",
             "https://img.shields.io/badge/connectivity-public%20403%20%7C%20private%20200-2ea44f",
+            "https://img.shields.io/badge/offline%20tests-94%20unittest-0078d4",
             "https://github.com/david-xinyuwei/david-share/actions/workflows/managed-compute-private-endpoint-ci.yml/badge.svg",
-            "https://img.shields.io/badge/license-MIT-lightgrey",
             "images/product-ui/deploy-dialog-managed-compute.png"
           ]
         },

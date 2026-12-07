@@ -1,5 +1,7 @@
 # Full reproduction procedure
 
+[中文](reproduction_CN.md) · back to the [README](../README.md)
+
 ## Scope
 
 This procedure validates inbound access to a Microsoft Foundry

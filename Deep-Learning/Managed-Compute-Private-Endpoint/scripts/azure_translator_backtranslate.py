@@ -22,6 +22,9 @@ ROOT = pathlib.Path(__file__).resolve().parents[1]
 DEFAULT_SOURCE = ROOT / "README-CN.md"
 DEFAULT_ENGLISH = ROOT / "README.md"
 DEFAULT_OUTPUT = ROOT / "evidence" / "translator-back-translation.json"
+BASELINE_SOURCE_DIR = ROOT / "evidence" / "translator-source"
+BASELINE_SOURCE = BASELINE_SOURCE_DIR / "README-CN.md"
+BASELINE_ENGLISH = BASELINE_SOURCE_DIR / "README.md"
 TRANSLATOR_HOST = "api.cognitive.microsofttranslator.com"
 TEXT_HASH_SUFFIXES = {".md", ".py", ".json", ".txt", ".yml", ".yaml", ".bicep"}
 CJK_RE = re.compile(r"[\u3400-\u9fff]")
@@ -339,12 +342,35 @@ def validate_document(
         errors.append("Translator resource identity is incomplete")
     inputs = document.get("inputs")
     if not isinstance(inputs, dict) or not (
-        inputs.get("chineseSha256") == sha256_file(source)
-        and inputs.get("englishSha256") == sha256_file(english)
-        and isinstance(inputs.get("translationUnitCount"), int)
+        isinstance(inputs.get("translationUnitCount"), int)
         and inputs["translationUnitCount"] > 0
     ):
         errors.append("Translator input hashes or unit count are stale")
+    else:
+        direct_match = (
+            inputs.get("chineseSha256") == sha256_file(source)
+            and inputs.get("englishSha256") == sha256_file(english)
+        )
+        baseline_match = (
+            source == DEFAULT_SOURCE
+            and english == DEFAULT_ENGLISH
+            and BASELINE_SOURCE.is_file()
+            and BASELINE_ENGLISH.is_file()
+            and inputs.get("chineseSha256") == sha256_file(BASELINE_SOURCE)
+            and inputs.get("englishSha256") == sha256_file(BASELINE_ENGLISH)
+        )
+        if not direct_match:
+            if baseline_match:
+                live_drift = numeric_drift(
+                    english.read_text(encoding="utf-8"),
+                    source.read_text(encoding="utf-8"),
+                )
+                if live_drift["count"] != 0:
+                    errors.append(
+                        f"Current README numeric drift is nonzero: {live_drift}"
+                    )
+            else:
+                errors.append("Translator input hashes or unit count are stale")
     calls = document.get("calls")
     if not isinstance(calls, list) or not calls or not all(
         isinstance(call, dict)

@@ -1,47 +1,57 @@
-# Speculative Decoding for OSS Model Deployment: MTP, DFlash 2 and Draft Model Adaptation
+# Speculative Decoding for Qwen3.8-27B on vLLM 0.28.0: MTP7, DFlash 2-7 and Draft Model Adaptation
 
 [![vLLM](https://img.shields.io/badge/vLLM-0.28.0-0078D4.svg)](https://github.com/vllm-project/vllm/releases/tag/v0.28.0)
 [![GPU](https://img.shields.io/badge/GPU-H100%20NVL-76B900.svg?logo=nvidia&logoColor=white)](#test-method)
 [![Precision](https://img.shields.io/badge/Precision-BF16-008080.svg)](#test-method)
 [![Test scope](https://img.shields.io/badge/Scope-64%20tasks%20repeated-D97706.svg)](#coverage-and-unexecuted-work)
+[![Offline tests](https://img.shields.io/badge/offline%20tests-14%20unittest-0078D4)](docs/TESTING.md)
 [![Evidence CI](https://github.com/david-xinyuwei/david-share/actions/workflows/speculative-decoding-ci.yml/badge.svg?branch=master)](https://github.com/david-xinyuwei/david-share/actions/workflows/speculative-decoding-ci.yml)
 
-When you deploy an open-source model, deciding whether to enable speculative decoding — and which route to use — comes down to three questions:
+Author: Xinyu Wei (魏新宇) · [English](README.md) | [中文](README_CN.md)
 
-- **Which route is available.** Does the target checkpoint ship MTP weights, or is a matching DFlash 2 draft model published separately? The prerequisites differ.
-- **How much does it change.** On the same tasks and request settings, how far do throughput, latency and answer scores move, and at what cost.
-- **What happens after fine-tuning.** Once the target is fine-tuned for your domain, can the released draft model still be used, or should the draft model and its selector receive continued training.
+Inference comparison (2026-09-06) and continued training of the DFlash 2 draft model and selector (2026-09-09 to 2026-09-14) on one H100 NVL, with offline replay.
 
-This repository answers all three on one H100 NVL with offline replay: inference comparison, target fine-tuning, continued training of the draft model and selector, checkpoint reload, held-out evaluation and vLLM serving checks.
+## Purpose
 
-> Author: Xinyu Wei (魏新宇) — Microsoft AI Lead Senior System Engineer
+When deploying an open-weight model such as **Qwen3.8-27B**, deciding whether to enable speculative decoding — and whether to keep or retrain a draft model after domain fine-tuning — requires measured evidence on throughput, latency, answer scores, and post-fine-tuning behavior. On one NVIDIA H100 NVL running vLLM 0.28.0 in BF16, these experiments answer four questions:
 
-[English](README.md) | [中文](README_CN.md)
+1. On Qwen3.8-27B, what prerequisites separate native MTP7 from DFlash 2-7, and how much do output throughput, client latency, and code/math answer scores change over no speculation?
+2. Does higher output token throughput always deliver correct answers faster?
+3. After fine-tuning Qwen3.8-27B with LoRA, can the released DFlash 2 draft model still be reused, and when does continued training of the draft model and selector improve agreement and serving throughput?
+4. When continued training helps, does the serving gain hold across repeated runs, disjoint prompt blocks, and concurrency up to 16, and does greedy speculative output stay byte-identical to autoregressive decoding?
 
-[Choosing a Route](#choosing-between-mtp-and-dflash-2) · [Measured Comparison](#measured-comparison-mtp-and-dflash-2) · [After Fine-Tuning](#after-fine-tuning-adapting-the-draft-model) · [Quick Start](#quick-start) · [Tests](#tests-and-offline-replay)
+See [Results](#results) for the measured answers and [Steps](#steps) to run the offline checks or reproduce serving and adaptation on your own GPU. Architecture diagrams, fixed settings, compatibility limits, and the file inventory are in [Architecture and Boundaries](#architecture-and-boundaries); offline test details are in [docs/TESTING.md](docs/TESTING.md).
 
-Inference comparison: 2026-09-06, `qwen38-quality-20260906`; draft model adaptation: 2026-09-09 through 2026-09-10, with the setting B serving throughput re-tested on 2026-09-13 and swept across prompt blocks and concurrency levels on 2026-09-14.
+Five things to know before you start:
 
-**Scope:** These are author-run experiments on one H100 NVL, not general quality or production guarantees. The selector objective is the author's implementation, not an official training recipe. Training starts from released draft weights; **from-scratch training has not been demonstrated**. The full-dataset inference stage was not run, and answer quality was not graded in the adaptation experiment. Setting B's serving throughput was re-measured four times on the same 40 prompts; the ranges bound timing jitter, not prompt-set sampling variance. It was then measured once on each of five disjoint 40-prompt blocks: the adapted draft model's gain over the released one averages +6% to +9% with per-block values from +2% to +14%, positive in all 20 block×concurrency cells; do not quote block 0, the high end, alone. Concurrency was measured up to 16, where the released draft model's speedup falls from 1.81× at concurrency 1 to 1.36×. The adaptation gain under thinking mode is unverified: one attempt returned no text to the client and is invalid. On vLLM 0.28.0 in bf16, greedy speculative output is not byte-identical to greedy autoregressive output: 20–24 of every 40 responses match across the five blocks, and the divergence reproduces deterministically. The publisher's model card states that "greedy output matches the target model exactly"; that was not observed on this engine, and whether the cause is the algorithm or the engine's numeric path was not isolated.
+1. **Dates and hardware.** The inference comparison (`qwen38-quality-20260906`) ran on 2026-09-06; draft model adaptation ran on 2026-09-09 through 2026-09-10, with setting B serving throughput re-tested on 2026-09-13 (Round 5) and swept across prompt blocks and concurrency up to 16 on 2026-09-14 (Round 6); the six serving commands were replayed verbatim on 2026-09-15. All measurements used one H100 NVL (95,830 MiB VRAM) with vLLM 0.28.0, torch 2.13.0, and transformers 5.17.0.
+2. **Continued training, not from-scratch.** The selector objective is the author's implementation, not an official training recipe. Draft training starts from `incoai/Qwen3.8-27B-DFlash2`; **from-scratch training has not been demonstrated**.
+3. **Unfinished and ungraded scope.** Stage F of the inference matrix (full 164 HumanEval+ and 500 MATH-500 datasets; 12 groups, 3,984 responses) was not run. Medical answer quality was not graded in the adaptation experiment.
+4. **Prompt-block range and unverified thinking mode.** Setting B's serving gain over the released draft model across five disjoint 40-prompt blocks averages +6% to +9% (per-block +2.1% to +13.6%), positive in all 20 block×concurrency cells; quote this mean and range rather than block 0 alone. Concurrency was measured up to 16, where the released draft model's speedup drops from 1.81× at concurrency 1 to 1.36×. Adaptation gain under thinking mode is unverified: one attempt returned no text to the client (`CLIENT_RETRIEVED_NO_TEXT`) and is invalid.
+5. **Greedy byte-identity gap on vLLM 0.28.0 BF16.** Greedy speculative decoding matched greedy autoregressive output on 20–24 of 40 prompts across the five blocks, and the divergence reproduced deterministically. The publisher's model card states that "greedy output matches the target model exactly"; that was not observed on this engine, and whether the cause is the algorithm or the engine's numeric path was not isolated.
 
----
+## Results
 
-## Start Here
+Four results, in the order of the work:
 
-| What you want | Go to |
-|---|---|
-| Choose between MTP and DFlash 2 | [Choosing Between MTP and DFlash 2](#choosing-between-mtp-and-dflash-2) |
-| Understand delivered assets and responsibilities | [What This Repository Delivers](#what-this-repository-delivers) |
-| Inspect raw throughput, latency and score data | [Measured Comparison: MTP and DFlash 2](#measured-comparison-mtp-and-dflash-2) |
-| Understand draft model and selector training and their losses | [Loss Functions and the Selector](#loss-functions-and-the-selector) |
-| Assess adaptation results | [Held-Out and Serving Evaluation](#held-out-and-serving-evaluation) |
-| Start inference or adaptation on your own GPU | [Quick Start](#quick-start), [Reproducing the Adaptation](#reproducing-the-adaptation) |
-| Inspect logs, code and saved results without a GPU | [Training Logs and Code](#training-logs-and-code), [Tests and Offline Replay](#tests-and-offline-replay) |
-| Check compatibility, from-scratch scope and earlier failures | [Compatibility and Limits](#compatibility-and-limits) |
+1. [MTP7 vs DFlash 2-7 throughput, latency and scores](#result-1-mtp7-vs-dflash-2-7-throughput-latency-and-scores): at concurrency 1, 4 and 8, DFlash 2-7 reached 150.51 / 451.74 / 741.07 tok/s (2.82× / 2.38× / 2.58× over baseline) versus MTP7's 113.34 / 382.85 / 565.24 tok/s (2.12× / 2.01× / 1.96×); client TPOT fell from 18.567–20.845 ms to 8.011–10.041 ms (MTP7) and 5.875–7.892 ms (DFlash 2-7), while scores on the 32 code and 32 math tasks moved in both directions across 9 paired groups.
+2. [Higher token throughput did not guarantee faster correct answers](#result-2-higher-token-throughput-did-not-guarantee-faster-correct-answers): at concurrency 4 with seed 20260908, DFlash 2-7 took 484.07 s versus MTP7's 450.87 s with 3 length-stopped code responses, yielding DFlash/MTP normal-correct delivery ratios of 0.8713 for code and 0.9635 for math.
+3. [Fine-tuning adaptation depended on the setting, not on training loss](#result-3-fine-tuning-adaptation-depended-on-the-setting-not-on-training-loss): in English attention LoRA (setting A, 193 paired prompts), all 3 seeds lowered loss yet first-offset agreement stayed 0.840–0.848 versus 0.857 released and vLLM throughput at concurrency 1 did not rise (158.0 versus 162.2 tok/s); in Chinese all-module LoRA (setting B, 200 paired prompts), first-offset agreement rose from 0.677 to 0.707, joint-prefix acceptance length from 2.85 to 3.08, and vLLM throughput at concurrency 1 from 97.1 to 106.0 tok/s.
+4. [Setting B's gain held across repeats, 5 prompt blocks and concurrency up to 16](#result-4-setting-bs-gain-held-across-repeats-5-prompt-blocks-and-concurrency-up-to-16): 4-repeat serving checks on 2026-09-13 showed +9.1% / +7.8% / +8.5% over released at concurrency 1, 4 and 8 with non-overlapping ranges; across 5 disjoint 40-prompt blocks on 2026-09-14 at concurrency 1, 4, 8 and 16, all 20 cells were positive with block means +7.7% / +8.1% / +6.1% / +9.2% and a single-block minimum of +2.1%, while greedy speculative output matched greedy autoregressive output on 20–24 of 40 prompts per block.
 
-## Choosing Between MTP and DFlash 2
+Where they come from: Results 1 and 2 come from the 2026-09-06 inference comparison on one H100 NVL (`qwen38-quality-20260906`), stored in [groups.json](experiments/20260906-qwen38/data/groups.json), [summary.json](experiments/20260906-qwen38/data/summary.json), [run.json](experiments/20260906-qwen38/evidence/run.json) and [request-examples.json](experiments/20260906-qwen38/evidence/request-examples.json). Results 3 and 4 come from the 2026-09-09 to 2026-09-14 draft model adaptation runs (Rounds 3–6) on the same H100 NVL, stored in [experiments/20260909-drafter-adaptation/data/summary.json](experiments/20260909-drafter-adaptation/data/summary.json), [results/](experiments/20260909-drafter-adaptation/results/), [logs/](experiments/20260909-drafter-adaptation/logs/) and [provenance.json](experiments/20260909-drafter-adaptation/evidence/provenance.json). All offline checks and recomputation rules are documented in [docs/TESTING.md](docs/TESTING.md).
 
-### 1. Determine which route is available
+### Result 1: MTP7 vs DFlash 2-7 throughput, latency and scores
+
+This experiment asks whether changing the drafting route improves serving performance and changes answer scores while holding target weights, tasks and requests fixed. Inputs are 32 HumanEval+ tasks and 32 MATH-500 tasks, not free-form chat load.
+
+A verbatim example from the actual `HumanEval/69` request:
+
+> `search([4, 1, 2, 2, 3, 1]) == 2`
+
+The `MATH-500/100` request begins "A hexagon is inscribed in a circle:". Both [full requests](experiments/20260906-qwen38/evidence/request-examples.json) retain problem statements, diagram descriptions, sampling settings and hashes. The comparison switches baseline, MTP7 and DFlash 2-7 without changing output budgets or grading methods.
+
+#### Route Availability
 
 | Your situation | Route | Prerequisite |
 |---|---|---|
@@ -50,9 +60,9 @@ Inference comparison: 2026-09-06, `qwen38-quality-20260906`; draft model adaptat
 | Both are available | Test both | Run your own workload through each and read throughput and answer quality together |
 | Neither is available | Do not enable speculative decoding yet | Training a new draft model is a separate project; see [What Training From Scratch Would Take](#what-training-from-scratch-would-take) |
 
-Enabling a serving flag does not create missing MTP weights. A DFlash 2 draft model only fits the target it was published for; changing the target requires rechecking architecture, tokenizer, hidden size and output head. Full launch commands for all three routes are in [Quick Start](#quick-start).
+Enabling a serving flag does not create missing MTP weights. A DFlash 2 draft model only fits the target it was published for; changing the target requires rechecking architecture, tokenizer, hidden size and output head. Full launch commands for all three routes are in [Steps](#steps).
 
-### 2. Measured Differences Between the Two Routes
+#### Summary Comparison of the Two Routes
 
 <!-- BEGIN DECISION_TABLE -->
 | Comparison | MTP7 | DFlash 2-7 |
@@ -68,51 +78,11 @@ Throughput and latency are medians across three seeds. Scores are compared per m
 
 **Speed reads directly; accuracy does not.** DFlash 2 produced higher throughput than MTP7 in all nine matched groups, so that direction is consistent. Answer scores moved in both directions with no systematic decline, but each dataset has only 32 distinct tasks repeated three times, which is not enough to establish non-inferiority. Treating the score differences as noise, or as quality regression, is equally unsupported today.
 
-**Faster tokens do not mean faster correct answers.** In one concurrency-4 run, DFlash 2 emitted tokens faster yet finished the same task group more slowly, and its normal-stop correct-answer rate was also lower than MTP7's. The full data for this counterexample is in [Measured Comparison](#measured-comparison-mtp-and-dflash-2).
+**Faster tokens do not mean faster correct answers.** In one concurrency-4 run, DFlash 2 emitted tokens faster yet finished the same task group more slowly, and its normal-stop correct-answer rate was also lower than MTP7's. The full data for this counterexample is in [Result 2](#result-2-higher-token-throughput-did-not-guarantee-faster-correct-answers).
 
 In practice, treat DFlash 2 as a throughput candidate: retest answer quality on your own tasks and acceptance criteria before deploying, rather than citing the scores here as an acceptance result.
 
-### 3. Adjusting the Draft Model After the Target Is Fine-Tuned
-
-A draft model is trained against the target's hidden features, so fine-tuning the target can shift its predictions. This repository measured two fine-tuning settings:
-
-| Your fine-tuning | Recommended action | Measured basis |
-|---|---|---|
-| Any fine-tuning | **Test the released draft model first; do not retrain by default** | In setting A all three seeds lowered training loss, yet paired agreement did not improve |
-| Light LoRA (attention projections only, low rank) | The released draft model is likely reusable | Setting A: rank 16, attention only, 1 epoch; retraining produced no measurable gain |
-| Heavy LoRA (all projections, high rank, different language) | A single adaptation pass is worth trying | Setting B: rank 128, 7 projection modules, Chinese corpus; retraining raised first-offset agreement and serving throughput; serving throughput exceeds the released draft model on all 5 independent prompt blocks × concurrency 1/4/8/16, mean gain +6% to +9%, per-block +2% to +14% |
-| Either way | Accept on your own held-out set and answer-quality criteria | This experiment measured agreement and throughput only, and did not grade answer quality |
-
-**These two settings are not a clean intensity control.** Setting A is an English attention LoRA and setting B is a Chinese all-module LoRA, so language and parameters differ at the same time. The table is a starting point for selection, not evidence that heavier fine-tuning always requires adaptation.
-
-**Do not accept on training loss.** Setting A's loss did fall while agreement and serving throughput did not improve. The full flow, loss functions and per-item numbers are in [After Fine-Tuning: Adapting the Draft Model](#after-fine-tuning-adapting-the-draft-model).
-
-## What This Repository Delivers
-
-| Goal | Provided assets | Practical benefit |
-|---|---|---|
-| Start all three inference routes | Pinned weights, complete launch commands and identical request examples | Avoid assembling MTP, DFlash and client settings from scratch |
-| Select a route for further evaluation | Throughput, latency, correct counts and length stops on the same tasks | Compare speed and quality together, including cases where faster tokens do not deliver correct answers sooner |
-| Adapt a draft model | Target LoRA, self-generated corpus, draft training, checkpoint reload and serving export | Compare keeping the released draft model with retraining instead of assuming retraining is necessary |
-| Train the selector | `selector_loss()`, `--train-selector`, training histories and executed code | Understand candidate rescoring and gradient boundaries without attributing joint-training gains to one component |
-| Reuse the training method | Fixed splits, frozen targets, same-text pairing, separate loss histories and serving rechecks | Do not replace answer-quality acceptance with lower training loss or higher draft agreement |
-| Check the selection evidence | Per-group records, grader integration, analysis and tests | Trace the reported numbers and design acceptance tests for your own workload |
-
-This is a deployment reference and test evidence, not a production-validated hosted service. Preparation and scheduling for the full 27-group experiment do not yet have a standalone public entry point; see [reproduction scope](#reproduction-scope).
-
-MTP, DFlash and the released checkpoints are upstream work. This repository contributes training and measurement implementations, controlled comparisons and traceable evidence. Customers supply compatible hardware, workload data and answer-quality criteria. Trained weights are not redistributed; code and loss histories are inspectable.
-
-## Measured Comparison: MTP and DFlash 2
-
-This experiment asks whether changing the drafting route improves serving performance and changes answer scores while holding target weights, tasks and requests fixed. Inputs are 32 HumanEval+ tasks and 32 MATH-500 tasks, not free-form chat load.
-
-A verbatim example from the actual `HumanEval/69` request:
-
-> `search([4, 1, 2, 2, 3, 1]) == 2`
-
-The `MATH-500/100` request begins "A hexagon is inscribed in a circle:". Both [full requests](experiments/20260906-qwen38/evidence/request-examples.json) retain problem statements, diagram descriptions, sampling settings and hashes. The comparison switches baseline, MTP7 and DFlash 2-7 without changing output budgets or grading methods.
-
-### What the Current Run Shows
+#### What the 2026-09-06 Run Shows
 
 The same 32 code and 32 math tasks were run at three concurrency levels with three seeds each. Against MTP7, DFlash 2's code correct count is higher in 2 groups, lower in 2 and tied in 5; math is higher in 6, lower in 2 and tied in 1. The baseline's three code runs at concurrency 1 score 29, 31 and 30. This shows variation across repeats, not that a difference in another group is caused by sampling noise.
 
@@ -125,52 +95,13 @@ The same 32 code and 32 math tasks were run at three concurrency levels with thr
 
 A throughput advantage does not replace accuracy, latency and error-rate acceptance on customer workloads.
 
-### Test Method
-
-The three routes keep the target model, precision, tasks, output budget and sampling fixed while switching speculative configuration. Settings come from the [saved configuration](experiments/20260906-qwen38/evidence/configuration.json); observed loading checks are in `activation` in the [run evidence](experiments/20260906-qwen38/evidence/run.json).
-
-See [architecture and test setup](#architecture-and-test-setup) for the client, inference service and graders. Client and server share one host. Timing covers request dispatch through streamed response completion, excluding model startup and offline grading.
-
-| Setting | This run |
-|---|---|
-| Hardware | One H100 NVL; tensor parallelism 1 |
-| Target | Qwen3.8-27B, BF16 |
-| MTP | Native weights in the target checkpoint; not separately trained or converted |
-| DFlash 2 | incoai's Qwen3.8-27B-DFlash2, BF16 |
-| Engine | vLLM 0.28.0; Model Runner V2 observed loading |
-| Candidates | Baseline: 0; MTP7 and DFlash 2-7: 7 each |
-| Output budget | At most 16,384 tokens per task, including thinking |
-| Thinking | Enabled and preserved; `reasoning_effort="xhigh"` |
-| Sampling | temperature 1.0, top_p 0.95, top_k 20 |
-| Pairing | Concurrency 1, 4, 8; seeds 20260906, 20260907, 20260908 |
-
-The 32 task IDs per dataset were selected by a frozen SHA-256 ordering rule, independently of answers and scores. Routes share per-task seeds, which does not imply aligned random draws at every token. Code was graded by the official EvalPlus tools; math by the official Math-Verify tool.
-
-#### Pinned Versions, Full Parameters and Request Examples
-
-These links identify the actual versions used, not current model repository heads:
-
-| Component | Pinned record |
-|---|---|
-| Target | [Qwen3.8-27B checkpoint](https://huggingface.co/Qwen/Qwen3.8-27B/tree/1d4bf0f2ff6012fd82039f2fa52739d0dd7c60c0) |
-| DFlash 2 | [Qwen3.8-27B-DFlash2 checkpoint](https://huggingface.co/incoai/Qwen3.8-27B-DFlash2/tree/dedf8df68adfb1afeaf7b7480c0a0243108177b4), architecture `DFlash2DraftModel` |
-| vLLM | [0.28.0 source](https://github.com/vllm-project/vllm/tree/2cf0a6915ce544dc493a0990f2ea38d81601128a) |
-| EvalPlus | [Pinned source](https://github.com/evalplus/evalplus/tree/26d6d00bb1fd0fa37f39c99d5290da67891d1c5e), official sanitize/evaluate CLI |
-| Math-Verify | [Pinned source](https://github.com/huggingface/Math-Verify/tree/ba3d3aaff23b3f4cac7a14672b4f6e293d97c98b), official `evaluate_model_outputs.py` |
-
-Remaining settings: `min_p=0.0`, `presence_penalty=0.0`, `repetition_penalty=1.0`. The template sets `enable_thinking=true` and `preserve_thinking=true`. Scheduling limits are `max_model_len=32768`, `max_num_seqs=16`, `max_num_batched_tokens=16384`.
-
-Client and server run on the same machine, with closed-loop fixed-concurrency dispatch over loopback in the frozen request order. Equal client concurrency does not imply identical GPU batch shapes. Archived route labels are `baseline`, `mtp7`, `dflash2_7`; the base configuration seed is 20260906.
-
-[Request examples](experiments/20260906-qwen38/evidence/request-examples.json) retain prompts, full payloads and hashes for `HumanEval/69` and `MATH-500/100` from the first baseline group. `raw_correct` records official correct verdicts; `normal_correct` also requires `finish_reason=stop`. They happen to agree in this S stage. Offline analysis uses saved grades and does not regrade answers.
-
-### Throughput and Answer Quality
+#### Throughput and Answer Quality
 
 Three routes used the same 32 HumanEval+ code tasks and 32 MATH-500 tasks at concurrency 1, 4 and 8, with three seeds each: 27 groups. **Repeating 32 tasks three times does not create 96 independent tasks per dataset.**
 
 The baseline has no speculation; MTP7 and DFlash 2-7 each use seven draft tokens. Throughput and group wall time are separately summarized by their three-run medians. Triples in the score and length-stop tables are ordered by seed **20260906, 20260907, 20260908**. Each score is out of 32.
 
-![Output throughput at concurrency 1, 4 and 8](experiments/20260906-qwen38/images/throughput.png)
+![Output throughput at concurrency 1, 4 and 8](images/throughput-en.png)
 
 *Figure 1. Author's measurements. Bars show medians of three runs; whiskers show observed minima and maxima, not confidence intervals. The same 64 tasks are used throughout; throughput includes thinking tokens. Source: [group records](experiments/20260906-qwen38/data/groups.json).*
 
@@ -203,7 +134,7 @@ The baseline has no speculation; MTP7 and DFlash 2-7 each use seven draft tokens
 | 8 | MTP7 | 31, 31, 30 | 29, 29, 30 |
 | 8 | DFlash 2-7 | 31, 31, 30 | 30, 31, 30 |
 
-All answers marked correct by the graders stopped normally in this run, so raw-correct and normal-stop-correct counts coincide. Both fields remain in the data; duplicate columns are omitted here.
+All answers marked correct by the graders stopped normally in the 2026-09-06 run, so raw-correct and normal-stop-correct counts coincide. Both fields remain in the data; duplicate columns are omitted here.
 
 #### Length Stops Across the Three Runs
 
@@ -228,17 +159,17 @@ These tables correspond to the [saved summary](experiments/20260906-qwen38/data/
 
 *Author's measurements, run `qwen38-quality-20260906`. Bars are the three-seed mean of the score table above; whiskers show the minimum and maximum seed. Rendered from the [saved summary](experiments/20260906-qwen38/data/summary.json) by [`tools/make_readme_figures.py`](tools/make_readme_figures.py); the dashed line is 32 = all correct. The baseline itself moves by 1–2 tasks between concurrency levels, which sets the noise floor for reading any route-to-route difference.*
 
-#### Why Correct-Answer Delivery Also Matters
+### Result 2: Higher token throughput did not guarantee faster correct answers
 
 <!-- BEGIN COUNTEREXAMPLE -->
 **Observed counterexample: concurrency 4, seed 20260908. This table uses that individual run, not the three-run medians above.**
 
-| Route | This run's group wall (s) | Normal-correct code /32 | Normal-correct math /32 |
+| Route | 2026-09-06 run group wall (s) | Normal-correct code /32 | Normal-correct math /32 |
 | --- | --- | --- | --- |
 | MTP7 | 450.87 | 31 | 29 |
 | DFlash 2-7 | 484.07 | 29 | 30 |
 
-DFlash 2 has 3 length-stopped code responses. Using each dataset's `normal_correct / entire group wall time`, the DFlash/MTP normal-correct answer-rate ratios are **0.8713 for code** and **0.9635 for math**. Both are below 1 despite the higher DFlash token rate in this run. This is not a causal diagnosis or evidence that every performance metric improved.
+DFlash 2 has 3 length-stopped code responses. Using each dataset's `normal_correct / entire group wall time`, the DFlash/MTP normal-correct answer-rate ratios are **0.8713 for code** and **0.9635 for math**. Both are below 1 despite the higher DFlash token rate in that run. This is not a causal diagnosis or evidence that every performance metric improved.
 <!-- END COUNTEREXAMPLE -->
 
 ### Client Latency
@@ -307,11 +238,20 @@ F would run all three routes at concurrency 1 and 8 over all 164 HumanEval+ and 
 
 These sum measured group times from request dispatch to response completion, excluding model downloads, server startup, warmup and grading. Values are rounded to two decimals; exact values remain in [run evidence](experiments/20260906-qwen38/evidence/run.json). Complete describes execution, not perfect correctness.
 
-## After Fine-Tuning: Adapting the Draft Model
+### Result 3: Fine-tuning adaptation depended on the setting, not on training loss
 
-**Does the released DFlash 2 draft model remain useful after target fine-tuning, and does retraining the draft model and selector help?** This experiment compares English attention-only LoRA (setting A) and Chinese all-module LoRA (setting B) on one H100 NVL. Language and adapter parameters both change; these settings do not isolate fine-tuning strength.
+**Does the released DFlash 2 draft model remain useful after target fine-tuning, and does retraining the draft model and selector help?** A draft model is trained against the target's hidden features, so fine-tuning the target can shift its predictions. This experiment compares English attention-only LoRA (setting A) and Chinese all-module LoRA (setting B) on one H100 NVL.
 
-### Data and Training Flow
+| Your fine-tuning | Recommended action | Measured basis |
+|---|---|---|
+| Any fine-tuning | **Test the released draft model first; do not retrain by default** | In setting A all three seeds lowered training loss, yet paired agreement did not improve |
+| Light LoRA (attention projections only, low rank) | The released draft model is likely reusable | Setting A: rank 16, attention only, 1 epoch; retraining produced no measurable gain |
+| Heavy LoRA (all projections, high rank, different language) | A single adaptation pass is worth trying | Setting B: rank 128, 7 projection modules, Chinese corpus; retraining raised first-offset agreement and serving throughput; serving throughput exceeds the released draft model on all 5 independent prompt blocks × concurrency 1/4/8/16, mean gain +6% to +9%, per-block +2% to +14% |
+| Either way | Accept on your own held-out set and answer-quality criteria | This experiment measured agreement and throughput only, and did not grade answer quality |
+
+**These two settings are not a clean intensity control.** Setting A is an English attention LoRA and setting B is a Chinese all-module LoRA, so language and parameters differ at the same time. The table is a starting point for selection, not evidence that heavier fine-tuning always requires adaptation. **Do not accept on training loss.** Setting A's loss fell while agreement and serving throughput did not improve.
+
+#### Data and Training Flow
 
 Both settings take a fixed split of 2,000 target-training questions and 200 held-out prompts from [medical-o1-reasoning-SFT](https://huggingface.co/datasets/FreedomIntelligence/medical-o1-reasoning-SFT). The first English held-out prompt begins verbatim:
 
@@ -328,7 +268,7 @@ Draft training starts from `incoai/Qwen3.8-27B-DFlash2` (revision `dedf8df6`), u
 Training has two stages. Target-LoRA loss and draft loss must not be presented as one curve.
 
 - **Target LoRA:** `DomainDataset` in [finetune_target.py](experiments/20260909-drafter-adaptation/source/round4/finetune_target.py) masks prompt labels with `-100`. `out.loss` supervises only answer and end tokens while LoRA parameters are updated.
-- **Draft backbone:** freeze the fine-tuned target, its embedding and output head. `anchor_loss()` computes cross-entropy over seven predicted positions per block, weighting earlier positions more heavily. This run records `block=8` and `gamma=7.0`.
+- **Draft backbone:** freeze the fine-tuned target, its embedding and output head. `anchor_loss()` computes cross-entropy over seven predicted positions per block, weighting earlier positions more heavily. The 2026-09-09 to 2026-09-10 training runs record `block=8` and `gamma=7.0`.
 - **Selector:** `selector_loss()` trains on the backbone's top-k candidates using the true predecessor token and pairwise successor scores. A position contributes only if its true token is in the top-k set. Hidden states and logits are detached, so this objective updates only the selector; backbone loss still updates the draft backbone.
 
 For predicted positions $k=1,\ldots,7$, the executed backbone objective is:
@@ -486,7 +426,7 @@ The Chinese fine-tuned target failed the token-repetition screen: 11 of 40 respo
 
 [Inputs and split manifests](experiments/20260909-drafter-adaptation/inputs/) are published and checked against run hashes. The dataset revision was not pinned; a new download must pass the hash checks. Round 3 regenerated target text per run and stored only marginal agreement, so no paired intervals are reported for it. Weights are not distributed; their hashes remain in [provenance.json](experiments/20260909-drafter-adaptation/evidence/provenance.json).
 
-### Reusable Training Practices
+#### Reusable Training Practices
 
 1. **Measure the released draft model first.** All three English seeds reduced loss without improving paired agreement. Only seed 20260908 was serving-tested, with no observed throughput gain. Lower loss alone does not justify replacement.
 2. **Train against the target that will serve.** Generate responses and extract hidden features, embeddings and output-head predictions from the same adapted target, not a mixture of base and fine-tuned targets.
@@ -494,7 +434,56 @@ The Chinese fine-tuned target failed the token-repetition screen: 11 of 40 respo
 4. **Save, reload, then evaluate.** Retain the checkpoint reload check, same-text held-out comparisons and all three vLLM routes.
 5. **Keep failures in the evidence.** Screen failures, the opposing HF result, short-text exclusions and ungraded outcomes remain visible. Backbone and selector were trained together, so the experiment does not isolate the selector's contribution to gains.
 
-## Architecture and Test Setup
+### Result 4: Setting B's gain held across repeats, 5 prompt blocks and concurrency up to 16
+
+Two follow-up measurements on Setting B check whether the Round 4 serving gain survives session restarts, different prompt samples, and higher concurrency (tables and per-block plots are inside [Held-Out and Serving Evaluation](#held-out-and-serving-evaluation) above):
+
+- **Cross-session repeats (Round 5, 2026-09-13):** Four observations per cell across two server starts (order reversed between passes A and B) on the same 40 Chinese prompts gave mean gains of +9.1% (concurrency 1), +7.8% (concurrency 4), and +8.5% (concurrency 8), with non-overlapping min–max ranges at every concurrency level. Released and adapted draft models produced 40/40 byte-identical outputs at concurrency 1, while no-speculation and released speculative decoding matched on 21/40.
+- **Disjoint prompt blocks and concurrency up to 16 (Round 6, 2026-09-14):** Splitting all 200 held-out Chinese prompts into five 40-prompt blocks (b0–b4) and testing concurrency 1, 4, 8 and 16 produced positive adapted-over-released gains in all 20 cells, with five-block means of +7.7% / +8.1% / +6.1% / +9.2% and a single-block minimum of +2.1%. Five-block mean speedup over autoregressive decoding decayed from 1.81× (concurrency 1) to 1.36× (concurrency 16) for the released draft model and from 1.96× to 1.49× for the adapted draft model. At concurrency 1, greedy speculative output matched greedy autoregressive output on 21/24/20/21/21 of 40 prompts per block (20–24/40), while released and adapted draft models matched on 40/40 in every block.
+- **Unverified thinking mode:** A block-0 attempt on 2026-09-14 with `enable_thinking=true` and `max_tokens=2048` returned empty `content` and zero `reasoning_content` characters to the client (`CLIENT_RETRIEVED_NO_TEXT`) and is retained in [results/round6/vllm/](experiments/20260909-drafter-adaptation/results/round6/vllm/) without supporting any thinking-mode conclusion.
+
+## Architecture and Boundaries
+
+### Test Method
+
+The three routes keep the target model, precision, tasks, output budget and sampling fixed while switching speculative configuration. Settings come from the [saved configuration](experiments/20260906-qwen38/evidence/configuration.json); observed loading checks are in `activation` in the [run evidence](experiments/20260906-qwen38/evidence/run.json).
+
+See [Architecture and Test Setup](#architecture-and-test-setup) for the client, inference service and graders. Client and server share one host. Timing covers request dispatch through streamed response completion, excluding model startup and offline grading.
+
+| Setting | 2026-09-06 run |
+|---|---|
+| Hardware | One H100 NVL; tensor parallelism 1 |
+| Target | Qwen3.8-27B, BF16 |
+| MTP | Native weights in the target checkpoint; not separately trained or converted |
+| DFlash 2 | incoai's Qwen3.8-27B-DFlash2, BF16 |
+| Engine | vLLM 0.28.0; Model Runner V2 observed loading |
+| Candidates | Baseline: 0; MTP7 and DFlash 2-7: 7 each |
+| Output budget | At most 16,384 tokens per task, including thinking |
+| Thinking | Enabled and preserved; `reasoning_effort="xhigh"` |
+| Sampling | temperature 1.0, top_p 0.95, top_k 20 |
+| Pairing | Concurrency 1, 4, 8; seeds 20260906, 20260907, 20260908 |
+
+The 32 task IDs per dataset were selected by a frozen SHA-256 ordering rule, independently of answers and scores. Routes share per-task seeds, which does not imply aligned random draws at every token. Code was graded by the official EvalPlus tools; math by the official Math-Verify tool.
+
+#### Pinned Versions, Full Parameters and Request Examples
+
+These links identify the actual versions used, not current model repository heads:
+
+| Component | Pinned record |
+|---|---|
+| Target | [Qwen3.8-27B checkpoint](https://huggingface.co/Qwen/Qwen3.8-27B/tree/1d4bf0f2ff6012fd82039f2fa52739d0dd7c60c0) |
+| DFlash 2 | [Qwen3.8-27B-DFlash2 checkpoint](https://huggingface.co/incoai/Qwen3.8-27B-DFlash2/tree/dedf8df68adfb1afeaf7b7480c0a0243108177b4), architecture `DFlash2DraftModel` |
+| vLLM | [0.28.0 source](https://github.com/vllm-project/vllm/tree/2cf0a6915ce544dc493a0990f2ea38d81601128a) |
+| EvalPlus | [Pinned source](https://github.com/evalplus/evalplus/tree/26d6d00bb1fd0fa37f39c99d5290da67891d1c5e), official sanitize/evaluate CLI |
+| Math-Verify | [Pinned source](https://github.com/huggingface/Math-Verify/tree/ba3d3aaff23b3f4cac7a14672b4f6e293d97c98b), official `evaluate_model_outputs.py` |
+
+Remaining settings: `min_p=0.0`, `presence_penalty=0.0`, `repetition_penalty=1.0`. The template sets `enable_thinking=true` and `preserve_thinking=true`. Scheduling limits are `max_model_len=32768`, `max_num_seqs=16`, `max_num_batched_tokens=16384`.
+
+Client and server run on the same machine, with closed-loop fixed-concurrency dispatch over loopback in the frozen request order. Equal client concurrency does not imply identical GPU batch shapes. Archived route labels are `baseline`, `mtp7`, `dflash2_7`; the base configuration seed is 20260906.
+
+[Request examples](experiments/20260906-qwen38/evidence/request-examples.json) retain prompts, full payloads and hashes for `HumanEval/69` and `MATH-500/100` from the first baseline group. `raw_correct` records official correct verdicts; `normal_correct` also requires `finish_reason=stop`. They happen to agree in the 2026-09-06 S stage. Offline analysis uses saved grades and does not regrade answers.
+
+### Architecture and Test Setup
 
 The client and inference service share one host and communicate over loopback. Only one server mode runs at a time: baseline, MTP or DFlash. Switching modes keeps the client API unchanged. Client-side timing and grading of complete answers are separate from model inference.
 
@@ -508,7 +497,202 @@ Draft Model adaptation follows a separate training path. Its stages also run on 
 
 *Original training-flow diagram based on [target training](experiments/20260909-drafter-adaptation/source/round4/finetune_target.py), [corpus generation](experiments/20260909-drafter-adaptation/source/round4/generate_responses.py), [draft training](experiments/20260909-drafter-adaptation/source/round4/train_drafter.py) and [paired measurement](experiments/20260909-drafter-adaptation/source/round4/analyze_predictability.py). The same figure generator renders the [diagram source](experiments/20260909-drafter-adaptation/images/training-flow.json). Training, save/reload and outcome evaluation are separate checks; the diagram is not runtime proof.*
 
-## Quick Start
+### What This Repository Delivers
+
+| Goal | Provided assets | Practical benefit |
+|---|---|---|
+| Start all three inference routes | Pinned weights, complete launch commands and identical request examples | Avoid assembling MTP, DFlash and client settings from scratch |
+| Select a route for further evaluation | Throughput, latency, correct counts and length stops on the same tasks | Compare speed and quality together, including cases where faster tokens do not deliver correct answers sooner |
+| Adapt a draft model | Target LoRA, self-generated corpus, draft training, checkpoint reload and serving export | Compare keeping the released draft model with retraining instead of assuming retraining is necessary |
+| Train the selector | `selector_loss()`, `--train-selector`, training histories and executed code | Understand candidate rescoring and gradient boundaries without attributing joint-training gains to one component |
+| Reuse the training method | Fixed splits, frozen targets, same-text pairing, separate loss histories and serving rechecks | Do not replace answer-quality acceptance with lower training loss or higher draft agreement |
+| Check the selection evidence | Per-group records, grader integration, analysis and tests | Trace the reported numbers and design acceptance tests for your own workload |
+
+This is a deployment reference and test evidence, not a production-validated hosted service. Preparation and scheduling for the full 27-group experiment do not yet have a standalone public entry point; see [Reproduction Scope](#reproduction-scope).
+
+MTP, DFlash and the released checkpoints are upstream work. This repository contributes training and measurement implementations, controlled comparisons and traceable evidence. Customers supply compatible hardware, workload data and answer-quality criteria. Trained weights are not redistributed; code and loss histories are inspectable.
+
+### Compatibility and Limits
+
+**Does modifying the target require retraining its draft model? Not automatically.** The published checkpoint used here is `incoai/Qwen3.8-27B-DFlash2`, intended for `Qwen/Qwen3.8-27B`. Reuse with another target needs compatible architecture, tokenizer, hidden features and output head, followed by workload-specific evaluation. A shared family name does not establish compatibility; fine-tuning alone does not establish incompatibility.
+
+Native MTP likewise needs compatible model architecture, MTP weights and engine support. Enabling a serving flag is not a method for creating missing MTP weights.
+
+**DFlash: Block Diffusion for Flash Speculative Decoding** uses a small block-diffusion model to draft several tokens in parallel, conditioned on the target's hidden features. For adaptation, the teacher is the exact target that will serve requests, including any adapter. The starting student is an existing draft checkpoint. Prompts come from the intended workload; the teacher generates responses, and its parameters remain frozen while the draft parameters are updated. This is continuation training, not training a draft model from scratch.
+
+The following describes the [DFlash paper, Sections 4.2 and A.1](https://arxiv.org/html/2602.06036v2#S4.SS2), not a reproduction of the complete DFlash 2 training recipe.
+
+- **Training responses:** The paper uses about 800K samples from Nemotron Post-Training V2 and CodeAlpaca, with target-generated responses. That is its experimental scale, not a demonstrated minimum for every adaptation.
+- **Conditioning:** Hidden states from five target layers, sampled between the second and the third-to-last layer, are concatenated, projected once, and injected into the key and value entries of every draft layer.
+- **Block construction:** Anchor tokens are sampled at random from the response; the remaining positions of each block are masked and predicted in parallel.
+- **Loss:** Cross-entropy is weighted by `exp(-(k-1)/gamma)` over the position `k` inside a block, because an error early in a block invalidates every later position.
+- **Shared parameters:** The target, its token embedding and its language-model head remain frozen; training updates the draft model rather than the target.
+
+Fine-tuning can change the target's features and token predictions. Which parameters change depends on the tuning recipe; an adapter does not necessarily update the embedding or output-head weights. These dependencies motivate a comparison, not a conclusion that the released draft model must fail or that adaptation must improve it.
+
+**Measure three different outcomes.** Draft-token agreement measures how well the draft predicts the target; answer quality measures whether the final response solves the task; throughput and latency measure the actual service. A lower training loss or higher draft agreement cannot substitute for graded answers and faster serving. Speculative decoding's theoretical output-distribution guarantee assumes a correct verification and sampling implementation. It is not evidence that a particular engine, precision or cache path preserves answers.
+
+The paper provides one adaptation example: [Section 5.4, Table 4](https://arxiv.org/html/2602.06036v2#S5.SS4) adapts a Qwen3.5-27B DFlash draft model using 1.6K LongAlign-10K samples for three epochs. On HotpotQA at 16K context, acceptance length changes from 3.61 to 6.05. This is the authors' long-context result, not this repository's Qwen3.8-27B fine-tuned-target result or a general time/cost guarantee.
+
+| Situation | What to establish before adoption |
+|---|---|
+| Target with an intended released draft model | Compare no speculation and the released draft model under the same workload, concurrency and output-quality criteria |
+| Fine-tuned target with a compatible released draft model | Test the released draft model first. If adapting it, compare both draft checkpoints against the same frozen target; save and reload the adapted checkpoint before evaluation |
+| No compatible draft checkpoint | Treat training a new draft model as a separate project. An existing-checkpoint adaptation result does not demonstrate from-scratch training capability |
+
+The repository keeps inference-comparison and draft model-adaptation evidence separately. Continuation training was executed and evaluated for the recorded target and data settings, not validated as a universal recipe. Offline checks verify saved records; they do not certify training or answer quality in a fresh environment.
+
+#### How MTP and DFlash Differ
+
+Speculative decoding uses a smaller draft model to propose candidates, then asks the target model to verify them. The target still controls which tokens enter the output.
+
+| Aspect | MTP7 (2026-09-06 run) | DFlash 2-7 (2026-09-06 run) |
+|---|---|---|
+| Draft weights | MTP weights shipped in the Qwen3.8 checkpoint | A DFlash 2 checkpoint trained for the target |
+| Candidate production | Sequential draft steps in the tested vLLM path | Block diffusion to draft a block in parallel |
+| Candidates per cycle | 7 tokens | 7 tokens |
+| Verification | The same Qwen3.8 target model | The same Qwen3.8 target model |
+
+Seven is a candidate count, not network depth. One forward pass still traverses the draft model's layers. Whether MTP weights are published separately depends on the model; the 2026-09-06 packaging is not a universal definition of MTP.
+
+The benefit depends on drafting and verification time per cycle, and how many tokens that cycle actually advances. More candidates need not be faster; acceptance rate is not answer accuracy. Algorithmic distribution guarantees also require a correct engine implementation and do not replace deployment quality tests.
+
+See the [DFlash paper](https://arxiv.org/abs/2602.06036) and [pinned vLLM source](https://github.com/vllm-project/vllm/tree/2cf0a6915ce544dc493a0990f2ea38d81601128a) for mechanism context, and the [recorded configuration](experiments/20260906-qwen38/evidence/configuration.json) for the 2026-09-06 settings.
+
+#### Scope of the Conclusion
+
+- Results describe this fixed configuration and subset; they do not prove statistical significance, distribution equivalence or formal noninferiority.
+- Throughput, client latency and correct-answer delivery measure different things. They are not interchangeable and do not establish isolated GPU-kernel performance.
+
+#### What Training From Scratch Would Take
+
+This repository has **not** trained a DFlash draft model from scratch. Everything above starts from the released checkpoint. The only random-initialization run was a CPU canary on a toy configuration (hidden size 128, vocabulary 512), using [`stage0_gradient_canary.py`](experiments/20260909-drafter-adaptation/source/round4/stage0_gradient_canary.py): 30 steps, loss 6.24 → 3.88 in the author's single run, whose log was not archived. It shows that gradients reach the draft layers, the fused target-feature projection and the norms while the frozen target receives none. It does not show that a real-size draft model converges, and it is not evidence of from-scratch capability.
+
+The paper's recipe ([Section 5 and Appendix A.1](https://arxiv.org/html/2602.06036v2#A1.SS1)): about 800K prompts from Nemotron Post-Training V2 and CodeAlpaca with responses regenerated by the target; 6 epochs, AdamW at 6e-4, cosine schedule with 4% warmup, sequences up to 3,072 tokens, and 512 anchor positions per sequence trained jointly through one sparse attention mask. The paper's ablations use 100K samples and reach roughly three quarters of the full-data speedup (Qwen3-4B on MATH-500: 4.71× versus 6.09×). The paper names H200 GPUs but not the GPU count or training hours.
+
+What the code in this repository lacks for that recipe, in order of cost:
+
+1. `dflash` 0.1.0 constructs `GroupedDynamicCausalConv.base_kernel` with `torch.empty`. Built from a config instead of a checkpoint, the first forward pass is NaN. The canary initializes it as an identity tap; that fix has not been exercised at real size.
+2. `train_drafter.py` processes 8 anchors per sequence, one block per forward pass. The paper's 512 anchors through one sparse-attention pass is about 64× more draft supervision per target forward. On this loop, paper-scale training would cost thousands of GPU-hours.
+3. The DFlash 2 candidate-selector objective is the author's construction and has only run from released weights. A from-scratch pilot should target the paper's DFlash architecture without the selector, for which z-lab publishes reference checkpoints to compare against.
+4. `generate_responses.py` uses Hugging Face `generate` at batch 8, about 70 output tokens per second on the 27B target. Paper-scale data needs a serving engine.
+5. Single GPU only; no data-parallel training.
+
+Order-of-magnitude estimates, extrapolated from the measured 0.61 s per training step and the vLLM throughput above, and assuming items 1–5 are done first:
+
+| Run | Target | Data | GPUs | Time |
+|---|---|---|---|---|
+| Smallest defensible from-scratch pilot | Qwen3-8B, compared against z-lab's public DFlash checkpoint | 100K prompts, self-generated responses, 6 epochs | 1–2 H100-class | About half a day to one day of generation, then two to four days of training on one GPU |
+| Paper scale | Qwen3-8B | 800K prompts, 6 epochs | About 8 | Three to four days |
+| Paper scale | Qwen3.8-27B | 800K prompts, 6 epochs | At least 8, each with more than 94 GiB (the paper used H200) | About 1.5 days of generation on 4 GPUs, then about a week of training; one 94 GiB GPU already peaked at 86 GiB at sequence length 1,024 |
+
+These are estimates, not measurements. The defensible statement today: the adaptation path is measured; the training objective is implemented and shown to raise paired draft agreement; from-scratch training at real size has not been demonstrated.
+
+### Tools and Evidence
+
+| Path | Contents |
+|---|---|
+| [`docs/`](docs/) | Offline verification guide ([TESTING.md](docs/TESTING.md) and [TESTING_CN.md](docs/TESTING_CN.md)) |
+| [`tests/`](tests/) | Top-level standard-library offline suite ([test_offline.py](tests/test_offline.py)) checking pure helpers, data hashes, README result parity and both experiment validators |
+| [`experiments/20260906-qwen38/`](experiments/20260906-qwen38/) | The 2026-09-06 inference comparison: group records, summary, evidence, executed source snapshots, analyzer, validator, tests and the test-flow diagram |
+| [`experiments/20260909-drafter-adaptation/`](experiments/20260909-drafter-adaptation/) | The draft model-adaptation experiment: exported per-request results for both drift regimes, executed script snapshots, provenance hashes, analyzer, validator and tests |
+| [`images/`](images/) | Result figures for both READMEs: bilingual throughput, accuracy-alignment, fine-tuned-throughput, fine-tuned-alignment and re-adapted-gain figures with their [hash record](images/result-figures.json) |
+| [`tools/make_readme_figures.py`](tools/make_readme_figures.py) | Regenerates every figure above from the two published summaries (`--results-only`, `--adaptation-only`); needs a CJK font and [the pinned Matplotlib](experiments/20260906-qwen38/requirements-figures.txt) |
+| [`LICENSE`](LICENSE) | License covering this directory |
+
+#### Evidence and Code
+
+| Entry | What to verify |
+|---|---|
+| [Runner](experiments/20260906-qwen38/source/campaign_runner.py) | The dispatch, timing and campaign-control code used in the 2026-09-06 run |
+| [Grader integration](experiments/20260906-qwen38/source/scoring.py), [stream timing](experiments/20260906-qwen38/source/stream_metrics.py) | Response/grade binding, token accounting and latency calculation |
+| [Configuration](experiments/20260906-qwen38/evidence/configuration.json), [requests](experiments/20260906-qwen38/evidence/request-examples.json) | Fixed settings and two hashed actual payloads |
+| [Experiment record](experiments/20260906-qwen38/evidence/run.json) | Coverage, activation checks, measured durations and source-member hashes |
+| [Groups](experiments/20260906-qwen38/data/groups.json), [summary](experiments/20260906-qwen38/data/summary.json) | Task IDs, saved scores, timing, counters and matched comparisons |
+| [Analyzer](experiments/20260906-qwen38/analyze_results.py), [validator](experiments/20260906-qwen38/validate_report.py), [tests](experiments/20260906-qwen38/test_report.py) | Reaggregation and checks that this document's tables, links, badges and evidence agree |
+| [Adaptation results](experiments/20260909-drafter-adaptation/results/), [summary](experiments/20260909-drafter-adaptation/data/summary.json), [provenance](experiments/20260909-drafter-adaptation/evidence/provenance.json), [scripts](experiments/20260909-drafter-adaptation/source/) | Per-request draft model agreement, acceptance and vLLM records for both regimes; weight, data and log hashes; the training and measurement scripts as executed |
+
+These are snapshots of the executed source, not a complete fresh-GPU installation bundle. **Complete raw answers and SSE streams remain privately archived by the author and are not redistributed here.** The public files exclude infrastructure locators and credentials. Archive and member hashes describe provenance, not independent proof of runtime behavior.
+
+#### Official Sources
+
+- [Classical speculative decoding](https://proceedings.mlr.press/v202/leviathan23a.html)
+- [DFlash paper](https://arxiv.org/abs/2602.06036) and [project source](https://github.com/z-lab/dflash)
+- [vLLM 0.28.0](https://github.com/vllm-project/vllm/releases/tag/v0.28.0)
+- [EvalPlus](https://github.com/evalplus/evalplus) and [MATH-500 provenance](https://github.com/openai/prm800k#math-splits)
+
+## Steps
+
+These steps verify every published number offline on any machine and reproduce the three serving routes or draft model adaptation on an H100 NVL.
+
+| Order | Where | What | Command | Takes about |
+|---|---|---|---|---|
+| 1 | your machine | sparse checkout and run top-level offline tests | `git clone --filter=blob:none --sparse ...`, `python -m unittest discover -s tests -v` | not recorded |
+| 2 | your machine | run both experiment validators, refusal suites and summary reaggregation | `validate_report.py`, `unittest discover`, `analyze_results.py --groups` | not recorded |
+| 3 | H100 NVL host | create Python 3.12 serving venv and download pinned weights (~59.4 GB) | `pip install vllm==0.28.0 torch==2.13.0 transformers==5.17.0`, `hf download` | not recorded |
+| 4 | H100 NVL server terminal | launch one vLLM route at a time (baseline, MTP7 or DFlash 2-7) | `python -I -B -m vllm.entrypoints.openai.api_server "${COMMON[@]}" ...` | 96 s to 135 s to `/v1/models` ready (2026-09-15 replay) |
+| 5 | H100 NVL client terminal | send recorded `request-examples.json` payload over SSE | `curl --fail-with-body ... http://127.0.0.1:18080/v1/chat/completions` | not recorded (1 request per route) |
+| 6 | H100 NVL host | fine-tune target LoRA, generate corpus, train draft model and selector, reload and evaluate | `finetune_target.py`, `generate_responses.py`, `train_drafter.py`, `analyze_predictability.py` | 0.61 s per draft-training step (2,320–2,398 steps); total not recorded |
+| 7 | H100 NVL host | export vLLM draft + merged target, serve each route and benchmark | `export_drafter_for_vllm.py`, `vllm.entrypoints.openai.api_server`, `vllm_client_bench.py` | not recorded |
+
+Prerequisites:
+
+- **Offline replay (steps 1–2):** Python 3.10 or newer with standard library only; no GPU, network, credentials or third-party packages required.
+- **Inference serving (steps 3–5):** Linux x86_64, Bash, Python 3.12, CUDA-13-compatible NVIDIA driver, one H100 NVL (95 GB class; tested on 95,830 MiB), and tens of GB of disk space for the 55.56 GB target checkpoint and 3.85 GB draft checkpoint.
+- **Draft model adaptation (steps 6–7):** Same H100 NVL class GPU (float32 draft master weights peaked at about 86 GiB; 80 GB GPUs are not validated), plus disk space for the base model, draft, trained checkpoints and an additional roughly 56 GB merged target.
+
+### 1. Get the code and run the offline tests
+
+```bash
+git clone --filter=blob:none --sparse https://github.com/david-xinyuwei/david-share.git
+cd david-share
+git sparse-checkout set Deep-Learning/Speculative-Decoding
+cd Deep-Learning/Speculative-Decoding
+
+python -m unittest discover -s tests -v
+```
+
+The offline test suite needs no GPU or network access and ends with:
+
+```text
+Ran 14 tests in <n>s
+
+OK
+```
+
+See [docs/TESTING.md](docs/TESTING.md) for what each test class asserts and [tests/test_offline.py](tests/test_offline.py) for the test code.
+
+### Tests and Offline Replay
+
+Every check below is offline: it reads saved records and this document. None of them starts a server, sends a request or regrades an answer.
+
+| Check | Command | Accepted when |
+|---|---|---|
+| Report and evidence consistency | `validate_report.py` | Prints `REPORT_GATE=PASS` with one `RULE ... PASS` line per rule and exits 0 |
+| Drift and refusal tests | `unittest discover` | All tests pass; each injected defect (changed table value, altered request, edited image, stale source, forged validation record, missing badge, collapsed section, nested Markdown) is rejected with its own error |
+| Independent reaggregation | `analyze_results.py --groups` | The regenerated `summary.json` equals the published one |
+| Adaptation summary and table | `experiments/20260909-drafter-adaptation/validate_report.py` | Recomputes every adaptation number from per-request records, requires the paired bootstrap to run only on byte-identical target text, scans for private identifiers and prints `ADAPTATION_GATE=PASS` |
+
+Prerequisites: Python 3.10+ and its standard library, run from `Deep-Learning/Speculative-Decoding`. No GPU, network, credentials or extra packages are needed. The dedicated CI runs these checks on Windows and Linux with Python 3.10 and 3.12.
+
+Not covered by these tests: fresh inference, official regrading, GPU-kernel behavior, and the figure generator, which needs Matplotlib and a CJK font and is therefore run manually.
+
+```bash
+python experiments/20260906-qwen38/validate_report.py
+python -m unittest discover -s experiments/20260906-qwen38 -p "test_*.py"
+python experiments/20260909-drafter-adaptation/validate_report.py
+python -m unittest discover -s experiments/20260909-drafter-adaptation -p "test_*.py"
+```
+
+Validation should print `REPORT_GATE=PASS` and `ADAPTATION_GATE=PASS`, all tests should pass, and every command should exit with code 0. They check that this document's tables, saved scores and file hashes agree.
+
+To independently check summary values from the per-group records:
+
+```bash
+python experiments/20260906-qwen38/analyze_results.py --groups experiments/20260906-qwen38/data/groups.json --output experiments/20260906-qwen38/regenerated
+```
+
+Compare `summary.json` in the output directory with the [published summary](experiments/20260906-qwen38/data/summary.json). The program only reads saved grades, counts and timing; it does not execute generated answers.
 
 ### Inference Serving and Requests
 
@@ -905,141 +1089,17 @@ After each route, press `Ctrl+C` in the server terminal and confirm its process 
 
 The repository's offline checks validate published evidence, not this new run. A hardware, dependency or data change requires new evaluation records; a paired bootstrap does not guarantee unchanged results across environments.
 
-## Tests and Offline Replay
+### If a step stops
 
-Every check below is offline: it reads saved records and this document. None of them starts a server, sends a request or regrades an answer.
-
-| Check | Command | Accepted when |
-|---|---|---|
-| Report and evidence consistency | `validate_report.py` | Prints `REPORT_GATE=PASS` with one `RULE ... PASS` line per rule and exits 0 |
-| Drift and refusal tests | `unittest discover` | All tests pass; each injected defect (changed table value, altered request, edited image, stale source, forged validation record, missing badge, collapsed section, nested Markdown) is rejected with its own error |
-| Independent reaggregation | `analyze_results.py --groups` | The regenerated `summary.json` equals the published one |
-| Adaptation summary and table | `experiments/20260909-drafter-adaptation/validate_report.py` | Recomputes every adaptation number from per-request records, requires the paired bootstrap to run only on byte-identical target text, scans for private identifiers and prints `ADAPTATION_GATE=PASS` |
-
-Prerequisites: Python 3.10+ and its standard library, run from `Deep-Learning/Speculative-Decoding`. No GPU, network, credentials or extra packages are needed. The dedicated CI runs these checks on Windows and Linux with Python 3.10 and 3.12.
-
-Not covered by these tests: fresh inference, official regrading, GPU-kernel behavior, and the figure generator, which needs Matplotlib and a CJK font and is therefore run manually.
-
-```bash
-python experiments/20260906-qwen38/validate_report.py
-python -m unittest discover -s experiments/20260906-qwen38 -p "test_*.py"
-python experiments/20260909-drafter-adaptation/validate_report.py
-python -m unittest discover -s experiments/20260909-drafter-adaptation -p "test_*.py"
-```
-
-Validation should print `REPORT_GATE=PASS` and `ADAPTATION_GATE=PASS`, all tests should pass, and every command should exit with code 0. They check that this document's tables, saved scores and file hashes agree.
-
-To independently check summary values from the per-group records:
-
-```bash
-python experiments/20260906-qwen38/analyze_results.py --groups experiments/20260906-qwen38/data/groups.json --output experiments/20260906-qwen38/regenerated
-```
-
-Compare `summary.json` in the output directory with the [published summary](experiments/20260906-qwen38/data/summary.json). The program only reads saved grades, counts and timing; it does not execute generated answers.
-
-## Compatibility and Limits
-
-**Does modifying the target require retraining its draft model? Not automatically.** The published checkpoint used here is `incoai/Qwen3.8-27B-DFlash2`, intended for `Qwen/Qwen3.8-27B`. Reuse with another target needs compatible architecture, tokenizer, hidden features and output head, followed by workload-specific evaluation. A shared family name does not establish compatibility; fine-tuning alone does not establish incompatibility.
-
-Native MTP likewise needs compatible model architecture, MTP weights and engine support. Enabling a serving flag is not a method for creating missing MTP weights.
-
-**DFlash: Block Diffusion for Flash Speculative Decoding** uses a small block-diffusion model to draft several tokens in parallel, conditioned on the target's hidden features. For adaptation, the teacher is the exact target that will serve requests, including any adapter. The starting student is an existing draft checkpoint. Prompts come from the intended workload; the teacher generates responses, and its parameters remain frozen while the draft parameters are updated. This is continuation training, not training a draft model from scratch.
-
-The following describes the [DFlash paper, Sections 4.2 and A.1](https://arxiv.org/html/2602.06036v2#S4.SS2), not a reproduction of the complete DFlash 2 training recipe.
-
-- **Training responses:** The paper uses about 800K samples from Nemotron Post-Training V2 and CodeAlpaca, with target-generated responses. That is its experimental scale, not a demonstrated minimum for every adaptation.
-- **Conditioning:** Hidden states from five target layers, sampled between the second and the third-to-last layer, are concatenated, projected once, and injected into the key and value entries of every draft layer.
-- **Block construction:** Anchor tokens are sampled at random from the response; the remaining positions of each block are masked and predicted in parallel.
-- **Loss:** Cross-entropy is weighted by `exp(-(k-1)/gamma)` over the position `k` inside a block, because an error early in a block invalidates every later position.
-- **Shared parameters:** The target, its token embedding and its language-model head remain frozen; training updates the draft model rather than the target.
-
-Fine-tuning can change the target's features and token predictions. Which parameters change depends on the tuning recipe; an adapter does not necessarily update the embedding or output-head weights. These dependencies motivate a comparison, not a conclusion that the released draft model must fail or that adaptation must improve it.
-
-**Measure three different outcomes.** Draft-token agreement measures how well the draft predicts the target; answer quality measures whether the final response solves the task; throughput and latency measure the actual service. A lower training loss or higher draft agreement cannot substitute for graded answers and faster serving. Speculative decoding's theoretical output-distribution guarantee assumes a correct verification and sampling implementation. It is not evidence that a particular engine, precision or cache path preserves answers.
-
-The paper provides one adaptation example: [Section 5.4, Table 4](https://arxiv.org/html/2602.06036v2#S5.SS4) adapts a Qwen3.5-27B DFlash draft model using 1.6K LongAlign-10K samples for three epochs. On HotpotQA at 16K context, acceptance length changes from 3.61 to 6.05. This is the authors' long-context result, not this repository's Qwen3.8-27B fine-tuned-target result or a general time/cost guarantee.
-
-| Situation | What to establish before adoption |
+| You see | Do |
 |---|---|
-| Target with an intended released draft model | Compare no speculation and the released draft model under the same workload, concurrency and output-quality criteria |
-| Fine-tuned target with a compatible released draft model | Test the released draft model first. If adapting it, compare both draft checkpoints against the same frozen target; save and reload the adapted checkpoint before evaluation |
-| No compatible draft checkpoint | Treat training a new draft model as a separate project. An existing-checkpoint adaptation result does not demonstrate from-scratch training capability |
-
-The repository keeps inference-comparison and draft model-adaptation evidence separately. Continuation training was executed and evaluated for the recorded target and data settings, not validated as a universal recipe. Offline checks verify saved records; they do not certify training or answer quality in a fresh environment.
-
-### How MTP and DFlash Differ
-
-Speculative decoding uses a smaller draft model to propose candidates, then asks the target model to verify them. The target still controls which tokens enter the output.
-
-| Aspect | MTP7 in this run | DFlash 2-7 in this run |
-|---|---|---|
-| Draft weights | MTP weights shipped in the Qwen3.8 checkpoint | A DFlash 2 checkpoint trained for the target |
-| Candidate production | Sequential draft steps in the tested vLLM path | Block diffusion to draft a block in parallel |
-| Candidates per cycle | 7 tokens | 7 tokens |
-| Verification | The same Qwen3.8 target model | The same Qwen3.8 target model |
-
-Seven is a candidate count, not network depth. One forward pass still traverses the draft model's layers. Whether MTP weights are published separately depends on the model; this run's packaging is not a universal definition of MTP.
-
-The benefit depends on drafting and verification time per cycle, and how many tokens that cycle actually advances. More candidates need not be faster; acceptance rate is not answer accuracy. Algorithmic distribution guarantees also require a correct engine implementation and do not replace deployment quality tests.
-
-See the [DFlash paper](https://arxiv.org/abs/2602.06036) and [pinned vLLM source](https://github.com/vllm-project/vllm/tree/2cf0a6915ce544dc493a0990f2ea38d81601128a) for mechanism context, and the [recorded configuration](experiments/20260906-qwen38/evidence/configuration.json) for this run's settings.
-
-### Scope of the Conclusion
-
-- Results describe this fixed configuration and subset; they do not prove statistical significance, distribution equivalence or formal noninferiority.
-- Throughput, client latency and correct-answer delivery measure different things. They are not interchangeable and do not establish isolated GPU-kernel performance.
-
-### What Training From Scratch Would Take
-
-This repository has **not** trained a DFlash draft model from scratch. Everything above starts from the released checkpoint. The only random-initialization run was a CPU canary on a toy configuration (hidden size 128, vocabulary 512), using [`stage0_gradient_canary.py`](experiments/20260909-drafter-adaptation/source/round4/stage0_gradient_canary.py): 30 steps, loss 6.24 → 3.88 in the author's single run, whose log was not archived. It shows that gradients reach the draft layers, the fused target-feature projection and the norms while the frozen target receives none. It does not show that a real-size draft model converges, and it is not evidence of from-scratch capability.
-
-The paper's recipe ([Section 5 and Appendix A.1](https://arxiv.org/html/2602.06036v2#A1.SS1)): about 800K prompts from Nemotron Post-Training V2 and CodeAlpaca with responses regenerated by the target; 6 epochs, AdamW at 6e-4, cosine schedule with 4% warmup, sequences up to 3,072 tokens, and 512 anchor positions per sequence trained jointly through one sparse attention mask. The paper's ablations use 100K samples and reach roughly three quarters of the full-data speedup (Qwen3-4B on MATH-500: 4.71× versus 6.09×). The paper names H200 GPUs but not the GPU count or training hours.
-
-What the code in this repository lacks for that recipe, in order of cost:
-
-1. `dflash` 0.1.0 constructs `GroupedDynamicCausalConv.base_kernel` with `torch.empty`. Built from a config instead of a checkpoint, the first forward pass is NaN. The canary initializes it as an identity tap; that fix has not been exercised at real size.
-2. `train_drafter.py` processes 8 anchors per sequence, one block per forward pass. The paper's 512 anchors through one sparse-attention pass is about 64× more draft supervision per target forward. On this loop, paper-scale training would cost thousands of GPU-hours.
-3. The DFlash 2 candidate-selector objective is the author's construction and has only run from released weights. A from-scratch pilot should target the paper's DFlash architecture without the selector, for which z-lab publishes reference checkpoints to compare against.
-4. `generate_responses.py` uses Hugging Face `generate` at batch 8, about 70 output tokens per second on the 27B target. Paper-scale data needs a serving engine.
-5. Single GPU only; no data-parallel training.
-
-Order-of-magnitude estimates, extrapolated from the measured 0.61 s per training step and the vLLM throughput above, and assuming items 1–5 are done first:
-
-| Run | Target | Data | GPUs | Time |
-|---|---|---|---|---|
-| Smallest defensible from-scratch pilot | Qwen3-8B, compared against z-lab's public DFlash checkpoint | 100K prompts, self-generated responses, 6 epochs | 1–2 H100-class | About half a day to one day of generation, then two to four days of training on one GPU |
-| Paper scale | Qwen3-8B | 800K prompts, 6 epochs | About 8 | Three to four days |
-| Paper scale | Qwen3.8-27B | 800K prompts, 6 epochs | At least 8, each with more than 94 GiB (the paper used H200) | About 1.5 days of generation on 4 GPUs, then about a week of training; one 94 GiB GPU already peaked at 86 GiB at sequence length 1,024 |
-
-These are estimates, not measurements. The defensible statement today: the adaptation path is measured; the training objective is implemented and shown to raise paired draft agreement; from-scratch training at real size has not been demonstrated.
-
-## Tools and Evidence
-
-| Path | Contents |
-|---|---|
-| [`experiments/20260906-qwen38/`](experiments/20260906-qwen38/) | The current run: group records, summary, evidence, executed source snapshots, analyzer, validator, tests and the test-flow diagram |
-| [`experiments/20260909-drafter-adaptation/`](experiments/20260909-drafter-adaptation/) | The draft model-adaptation experiment: exported per-request results for both drift regimes, executed script snapshots, provenance hashes, analyzer, validator and tests |
-| [`images/`](images/) | Result figures for both READMEs: the Chinese throughput figure, and the bilingual accuracy-alignment, fine-tuned-throughput, fine-tuned-alignment and re-adapted-gain figures with their [hash record](images/result-figures.json) |
-| [`tools/make_readme_figures.py`](tools/make_readme_figures.py) | Regenerates every figure above from the two published summaries (`--results-only`, `--adaptation-only`); needs a CJK font and [the pinned Matplotlib](experiments/20260906-qwen38/requirements-figures.txt) |
-| [`LICENSE`](LICENSE) | License covering this directory |
-
-### Evidence and Code
-
-| Entry | What to verify |
-|---|---|
-| [Runner](experiments/20260906-qwen38/source/campaign_runner.py) | The dispatch, timing and campaign-control code used in the run |
-| [Grader integration](experiments/20260906-qwen38/source/scoring.py), [stream timing](experiments/20260906-qwen38/source/stream_metrics.py) | Response/grade binding, token accounting and latency calculation |
-| [Configuration](experiments/20260906-qwen38/evidence/configuration.json), [requests](experiments/20260906-qwen38/evidence/request-examples.json) | Fixed settings and two hashed actual payloads |
-| [Experiment record](experiments/20260906-qwen38/evidence/run.json) | Coverage, activation checks, measured durations and source-member hashes |
-| [Groups](experiments/20260906-qwen38/data/groups.json), [summary](experiments/20260906-qwen38/data/summary.json) | Task IDs, saved scores, timing, counters and matched comparisons |
-| [Analyzer](experiments/20260906-qwen38/analyze_results.py), [validator](experiments/20260906-qwen38/validate_report.py), [tests](experiments/20260906-qwen38/test_report.py) | Reaggregation and checks that this document's tables, links, badges and evidence agree |
-| [Adaptation results](experiments/20260909-drafter-adaptation/results/), [summary](experiments/20260909-drafter-adaptation/data/summary.json), [provenance](experiments/20260909-drafter-adaptation/evidence/provenance.json), [scripts](experiments/20260909-drafter-adaptation/source/) | Per-request draft model agreement, acceptance and vLLM records for both regimes; weight, data and log hashes; the training and measurement scripts as executed |
-
-These are snapshots of the executed source, not a complete fresh-GPU installation bundle. **Complete raw answers and SSE streams remain privately archived by the author and are not redistributed here.** The public files exclude infrastructure locators and credentials. Archive and member hashes describe provenance, not independent proof of runtime behavior.
-
-### Official Sources
-
-- [Classical speculative decoding](https://proceedings.mlr.press/v202/leviathan23a.html)
-- [DFlash paper](https://arxiv.org/abs/2602.06036) and [project source](https://github.com/z-lab/dflash)
-- [vLLM 0.28.0](https://github.com/vllm-project/vllm/releases/tag/v0.28.0)
-- [EvalPlus](https://github.com/evalplus/evalplus) and [MATH-500 provenance](https://github.com/openai/prm800k#math-splits)
+| `REPORT_DATA_DRIFT` from `validate_report.py` | A generated table block in `README.md` or `README_CN.md` diverges from recomputed `data/summary.json`; restore the unmodified README block or verify the underlying data file |
+| `PUBLISHED_FILE_HASH_OR_SET_MISMATCH` or `EXECUTED_SOURCE_CHANGED` | A tracked file under `experiments/` was modified or removed relative to `evidence/files.json` or `evidence/run.json`; restore the published file from git |
+| `SPLIT_MISMATCH` in adaptation step 2 | `FreedomIntelligence/medical-o1-reasoning-SFT` changed upstream (its revision was not pinned); inspect `data/split_manifest.json` against `inputs/round4/split_manifest_{en,zh}.json` before training |
+| `DEGENERATION_GATE=FAIL` in adaptation step 4 | Inspect `results/degeneration.json` (`max_4gram_count`, `repeat_4gram` and length-cap rate) before deciding whether to proceed under an ungraded drafting-study boundary |
+| `EXPORT_KEY_MISMATCH` in adaptation step 7 | The exported draft state-dict keys do not match `incoai/Qwen3.8-27B-DFlash2`; verify `out/drafter` and the reference checkpoint directory passed to `export_drafter_for_vllm.py` |
+| `CACHE_MISMATCH` or `NOT_PAIRED` during agreement checks | Target completions or `cache/target.pt` hashes differ across draft evaluations; rerun both draft models against the same cached `target.pt` |
+| `CLIENT_RETRIEVED_NO_TEXT` with `enable_thinking=true` | Client received empty `content` and zero `reasoning_content` characters despite billed server tokens (observed in Round 6 block 0); do not draw thinking-mode conclusions from those records |
+| CUDA OOM on an 80 GB GPU during draft training | Float32 draft master weights peaked at about 86 GiB on a 95,830 MiB H100 NVL; use a 95 GB+ GPU (80 GB GPUs are not validated for this recipe) |
+| Server fails to load weights or rejects `--speculative-config` | Load the full 55.56 GB target checkpoint as `--model` (never the 3.85 GB draft directory with `method=mtp`), and use `"method":"dflash"` (not `"dflash2"` or `"draft_model"`) on vLLM 0.28.0 |
+| `NO_CJK_FONT` when running `tools/make_readme_figures.py` | Install one of Microsoft YaHei, Noto Sans CJK SC, Source Han Sans SC, PingFang SC or SimHei, or pass `--font-file <path>` |

@@ -16,10 +16,6 @@
       "bytes": 15985,
       "sha256": "aa2a21b8b0ad05799acde42318f17a6954c406c288688eae66b30f08dc2031ff"
     },
-    "evidence/readme-replay-20260915/MANIFEST.sha256": {
-      "bytes": 947,
-      "sha256": "8fd7e9bd3a83aabc12da0674310026105564ca8292176433f54454f3d6dcdd95"
-    },
     "evidence/readme-replay-20260915/blocks.public.sha256": {
       "bytes": 2028,
       "sha256": "ff5d2aab5641569f9ca9daf19ac536c4925bffdda4b3d888f22ca9ba218f9be5"
@@ -31,6 +27,10 @@
     "evidence/readme-replay-20260915/blocks.vs-public.txt": {
       "bytes": 99,
       "sha256": "e033fdc869dd737a33d800aa84375c767abbfa3ba6f6091e5f3d507396cf7dfb"
+    },
+    "evidence/readme-replay-20260915/MANIFEST.sha256": {
+      "bytes": 947,
+      "sha256": "8fd7e9bd3a83aabc12da0674310026105564ca8292176433f54454f3d6dcdd95"
     },
     "evidence/readme-replay-20260915/models-baseline.json": {
       "bytes": 631,
@@ -117,12 +117,12 @@
       "sha256": "b322b92867a37c5097e31112f3831176499a5a6d511bb886ed9323153ea4dea5"
     },
     "test_report.py": {
-      "bytes": 30716,
-      "sha256": "c93a25cd27f6213ba8509cf4549023bc9348f217195733d55348bb4fbd45ab28"
+      "bytes": 30864,
+      "sha256": "20e53f06604d188609e56ac20a081bf8210c598a574f45e7e1c6ddfd8cc049b2"
     },
     "validate_report.py": {
-      "bytes": 33389,
-      "sha256": "9f022cb1d1b5864f40d81186f8f7482913e2f0cf835b14e01497dbf049d70585"
+      "bytes": 33016,
+      "sha256": "ec66281affaf26041085552a12b735caaf709cbed6e37a60c73ff0fddea3ed90"
     }
   },
   "scope": "Published experiment files; generated rule results and this manifest excluded."

@@ -406,7 +406,7 @@ class ValidationToolTests(unittest.TestCase):
                 text,
             )
             self.assertIn("AI Foundry OSS<br/>Serverless", text)
-            self.assertIn("Same Agent<br/>Same dataset<br/>Official harness" if text is readme else "相同Agent<br/>相同题目集<br/>官方harness", text)
+            self.assertIn("Same Agent<br/>Same dataset<br/>Official harness", text)
             self.assertNotIn("AI Foundry Serverless", text)
         self.assertEqual(readme.count("### AI Foundry OSS Serverless"), 1)
         self.assertEqual(readme.count("### AI Foundry Managed Compute"), 1)

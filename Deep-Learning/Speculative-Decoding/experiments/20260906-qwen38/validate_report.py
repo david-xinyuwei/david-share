@@ -18,6 +18,7 @@ MANIFEST = "evidence/files.json"
 RULES = "evidence/rule-results.json"
 IGNORED_PARTS = {"__pycache__", ".venv", "regenerated", ".pytest_cache"}
 READMES = {"README.md": False, "README_CN.md": True}
+ALLOWED_DOCS = {"docs/TESTING.md", "docs/TESTING_CN.md"}
 LANGUAGE_SWITCH = "[English](README.md) | [中文](README_CN.md)"
 RETIRED_ADAPTATION_CLAIMS = (
     "does not apply unchanged to a fine-tuned Qwen3.8-27B",
@@ -88,13 +89,8 @@ def shift_headings(text):
 
 
 def reader_titles(chinese):
-    return (["从这里开始", "如何选择：MTP 还是 DFlash 2", "这个 Repo 交付什么",
-             "实测对比：MTP 与 DFlash 2", "微调之后：如何调整 draft model",
-             "架构与测试环境", "快速上手", "测试与离线复算", "兼容性与边界", "工具与证据"] if chinese else
-            ["Start Here", "Choosing Between MTP and DFlash 2", "What This Repository Delivers",
-             "Measured Comparison: MTP and DFlash 2", "After Fine-Tuning: Adapting the Draft Model",
-             "Architecture and Test Setup", "Quick Start", "Tests and Offline Replay",
-             "Compatibility and Limits", "Tools and Evidence"])
+    return (["目的", "实现效果", "架构与边界", "操作步骤"] if chinese else
+            ["Purpose", "Results", "Architecture and Boundaries", "Steps"])
 
 
 def verify_reader_workflows(text, chinese):
@@ -247,7 +243,7 @@ def result_table(summary, chinese):
         sections = ["### Throughput and Group Duration", markdown_table(performance_header, performance),
                     "### Code and Math Scores", markdown_table(accuracy_header, accuracy)]
         if counts_equal:
-            sections.append("All answers marked correct by the graders stopped normally in this run, so raw-correct and normal-stop-correct counts coincide. Both fields remain in the data; duplicate columns are omitted here.")
+            sections.append("All answers marked correct by the graders stopped normally in the 2026-09-06 run, so raw-correct and normal-stop-correct counts coincide. Both fields remain in the data; duplicate columns are omitted here.")
         else:
             sections.extend(["Normal-stop-correct counts are shown separately and must not be replaced by raw-correct counts:", markdown_table(accuracy_header, normal_accuracy)])
         sections.append("### Length Stops Across the Three Runs\n\n" + markdown_table(truncation_header, truncation) + "\n\nLength-stopped responses remain in each 32-task denominator.")
@@ -297,7 +293,7 @@ def counterexample(groups, chinese):
                 and group["concurrency"] == 4 and group["base_seed"] == 20260908}
     candidate, reference = selected["dflash2_7"], selected["mtp7"]
     headers = (["路线", "整组耗时（秒）", "代码答对数 /32", "数学答对数 /32"] if chinese else
-               ["Route", "This run's group wall (s)", "Normal-correct code /32", "Normal-correct math /32"])
+               ["Route", "2026-09-06 run group wall (s)", "Normal-correct code /32", "Normal-correct math /32"])
     rows = [[display_route(group["route"], chinese), f"{group['elapsed_wall_s']:.2f}",
              group["scores"]["datasets"]["humaneval_plus"]["normal_correct"],
              group["scores"]["datasets"]["math_500"]["normal_correct"]] for group in (reference, candidate)]
@@ -316,7 +312,7 @@ def counterexample(groups, chinese):
         introduction = "**Observed counterexample: concurrency 4, seed 20260908. This table uses that individual run, not the three-run medians above.**"
         conclusion = (f"DFlash 2 has {truncated} length-stopped code responses. Using each dataset's `normal_correct / entire group wall time`, "
                       f"the DFlash/MTP normal-correct answer-rate ratios are **{ratios[0]:.4f} for code** and **{ratios[1]:.4f} for math**. "
-                      "Both are below 1 despite the higher DFlash token rate in this run. This is not a causal diagnosis or evidence that every performance metric improved.")
+                      "Both are below 1 despite the higher DFlash token rate in that run. This is not a causal diagnosis or evidence that every performance metric improved.")
     return introduction + "\n\n" + markdown_table(headers, rows) + "\n\n" + conclusion
 
 
@@ -385,7 +381,7 @@ def verify_local_links(root):
             relative = unquote(target.path)
             path = (topic / relative).resolve()
             require(path.is_relative_to(topic) and path.exists(), "BROKEN_LOCAL_LINK:" + relative)
-            require(path.suffix.lower() != ".md" or relative in READMES, "NESTED_MARKDOWN_LINK:" + relative)
+            require(path.suffix.lower() != ".md" or relative in READMES or relative in ALLOWED_DOCS, "NESTED_MARKDOWN_LINK:" + relative)
             documented.add(PurePosixPath(relative).parts[0])
         require(text.count("```") % 2 == 0, "UNPAIRED_CODE_FENCE")
         require(LANGUAGE_SWITCH in text.split("\n## ", 1)[0], "LANGUAGE_SWITCH_MISSING:" + filename)
@@ -398,14 +394,14 @@ def verify_local_links(root):
         for marker in ("validate_report.py --refresh", "--figure ", "重新生成图片和报告", "Regenerating figures and report content",
                        "本次文档修订", "documentation revision"):
             require(marker not in text, "INTERNAL_MAINTENANCE_IN_READER_PAGE:" + filename)
-        require(has_heading(text, "## 这个 Repo 交付什么" if chinese else "## What This Repository Delivers"), "CUSTOMER_VALUE_ENTRY_MISSING:" + filename)
-        require(has_heading(text, "## 工具与证据" if chinese else "## Tools and Evidence"), "REPOSITORY_LAYOUT_MISSING:" + filename)
-        require(has_heading(text, "## 兼容性与边界" if chinese else "## Compatibility and Limits"), "APPLICABILITY_SECTION_MISSING:" + filename)
+        require(has_heading(text, "### 这个 Repo 交付什么" if chinese else "### What This Repository Delivers"), "CUSTOMER_VALUE_ENTRY_MISSING:" + filename)
+        require(has_heading(text, "### 工具与证据" if chinese else "### Tools and Evidence"), "REPOSITORY_LAYOUT_MISSING:" + filename)
+        require(has_heading(text, "### 兼容性与边界" if chinese else "### Compatibility and Limits"), "APPLICABILITY_SECTION_MISSING:" + filename)
         for claim in RETIRED_ADAPTATION_CLAIMS:
             require(claim.casefold() not in text.casefold(), "RETIRED_ADAPTATION_CLAIM:" + filename)
         for marker in RETIRED_PREVIOUS_RUN_MARKERS:
             require(marker not in text, "RETIRED_PREVIOUS_RUN_CONTENT:" + marker)
-        require(has_heading(text, "## 测试与离线复算" if chinese else "## Tests and Offline Replay"), "TEST_DOCUMENTATION_MISSING:" + filename)
+        require(has_heading(text, "### 测试与离线复算" if chinese else "### Tests and Offline Replay"), "TEST_DOCUMENTATION_MISSING:" + filename)
         flow = f"{experiment}images/test-flow-{'cn' if chinese else 'en'}.png"
         require(references_image(text, flow) and (root / f"images/test-flow-{'cn' if chinese else 'en'}.png").is_file(), "TEST_FLOW_MISSING:" + filename)
         verify_result_figures(topic, text, chinese)
@@ -416,7 +412,7 @@ def verify_local_links(root):
         code_sample = next(sample for sample in samples if sample["dataset"] == "humaneval_plus")
         example = next(line.strip() for line in code_sample["request"]["messages"][0]["content"].splitlines()
                    if line.strip().startswith("search("))
-        inference = text.split("## " + reader_titles(chinese)[3] + "\n", 1)[1].split("\n## ", 1)[0]
+        inference = text.split("## " + reader_titles(chinese)[1] + "\n", 1)[1].split("\n## ", 1)[0]
         require(example in inference.split("\n|", 1)[0], "ACTUAL_INPUT_MISSING_BEFORE_RESULTS")
     require(workflows[0] == workflows[1], "BILINGUAL_ADAPTATION_COMMAND_DRIFT")
     for path in topic.iterdir():
@@ -431,7 +427,7 @@ def verify_local_links(root):
         require(name in documented, "UNDOCUMENTED_REPOSITORY_ENTRY:" + name)
     for path in topic.rglob("*.md"):
         relative = path.relative_to(topic).as_posix()
-        require(relative in READMES or set(path.relative_to(topic).parts) & IGNORED_PARTS, "NESTED_MARKDOWN_FILE:" + relative)
+        require(relative in READMES or relative in ALLOWED_DOCS or set(path.relative_to(topic).parts) & IGNORED_PARTS, "NESTED_MARKDOWN_FILE:" + relative)
 
 
 def validate_data(root):

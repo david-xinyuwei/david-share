@@ -1,5 +1,7 @@
 # Reproduce the verified path
 
+[中文](reproduction_CN.md) · back to the [README](../README.md)
+
 The workflow deliberately separates an offline plan, the SDK validation gate, and the
 billable job submission. Nothing in `plan` contacts Azure. `validate` uploads versioned code
 and data assets but does not create a job. Only `submit` requests GPU execution.
