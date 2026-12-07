@@ -27,8 +27,8 @@ setTimeout(() => {
   server.stdin.write(JSON.stringify({jsonrpc:"2.0",id:1,method:"initialize",params:{protocolVersion:"2024-11-05",capabilities:{},clientInfo:{name:"test",version:"1.0"}}}) + '\n');
 }, 2000);
 
-const SUB_SERVICES = "ec4eb48c-bf18-4b9b-866c-8d4cfd7cf0c2";
-const SUB_INFRA = "61643109-c1dc-442c-a7a9-a5f58b9b1703";
+const SUB_SERVICES = "<redacted-guid>";
+const SUB_INFRA = "<redacted-guid>";
 
 // Test 1: pricing_get — Azure OpenAI gpt-4o pricing
 setTimeout(() => {
@@ -51,7 +51,7 @@ setTimeout(() => {
 // Test 4: compute_vm_get (correct parameter nesting)
 setTimeout(() => {
   console.log('\n>>> TEST 4: compute_vm_get');
-  send(53, "compute", {command: "compute_vm_get", parameters: JSON.stringify({subscription: SUB_INFRA, "resource-group": "ND-H100"})});
+  send(53, "compute", {command: "compute_vm_get", parameters: JSON.stringify({subscription: SUB_INFRA, "resource-group": "<resource-group-18>"})});
 }, 26000);
 
 // Test 5: role_assignment_list

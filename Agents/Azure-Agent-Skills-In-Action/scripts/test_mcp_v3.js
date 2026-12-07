@@ -35,13 +35,13 @@ setTimeout(() => {
 // Test: group_list with subscription
 setTimeout(() => {
   console.log('\n>>> TEST: group_list with subscription');
-  send(20, "group_list", {subscription: "61643109-c1dc-442c-a7a9-a5f58b9b1703"});
+  send(20, "group_list", {subscription: (process.env.AZURE_SUBSCRIPTION_ID || "<subscription-id>")});
 }, 5000);
 
 // Test: group_resource_list
 setTimeout(() => {
   console.log('\n>>> TEST: group_resource_list');
-  send(21, "group_resource_list", {subscription: "61643109-c1dc-442c-a7a9-a5f58b9b1703", "resource-group": "rg-ai-infra"});
+  send(21, "group_resource_list", {subscription: (process.env.AZURE_SUBSCRIPTION_ID || "<subscription-id>"), "resource-group": "rg-ai-infra"});
 }, 12000);
 
 // Test: foundry (learn mode)

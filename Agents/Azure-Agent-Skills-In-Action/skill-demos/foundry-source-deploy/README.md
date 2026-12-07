@@ -38,7 +38,7 @@ Uses `agent_framework.AgentBase` + `ResponsesHostServer` (same framework as cont
 
 ## Deployment Evidence
 
-Deployed to: `https://ai-account-zc3svc6qlpe3k.services.ai.azure.com/api/projects/ai-project-toolbox-demo-env`
+Deployed to: `https://<account>.services.ai.azure.com/api/projects/<project>` (set it as `FOUNDRY_PROJECT_ENDPOINT` before running `deploy.sh`)
 
 ```
 Agent name:    hello-source-agent

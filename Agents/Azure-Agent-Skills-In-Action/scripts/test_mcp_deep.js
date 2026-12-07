@@ -31,7 +31,7 @@ setTimeout(() => {
   server.stdin.write(JSON.stringify({jsonrpc:"2.0",id:1,method:"initialize",params:{protocolVersion:"2024-11-05",capabilities:{},clientInfo:{name:"test",version:"1.0"}}}) + '\n');
 }, 2000);
 
-const SUB = "ec4eb48c-bf18-4b9b-866c-8d4cfd7cf0c2"; // AI GBB - AI Services
+const SUB = process.env.SUB || "<subscription-id>"; // AI GBB - AI Services
 
 // ============= Test A: pricing =============
 setTimeout(() => {

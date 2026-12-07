@@ -33,7 +33,7 @@ setTimeout(() => {
 // Test: foundry models_deployments_list (list model deployments)
 setTimeout(() => {
   console.log('\n>>> TEST: foundry models_deployments_list');
-  send(30, "foundry", {command: "models_deployments_list", parameters: JSON.stringify({foundryAccountResourceId: "/subscriptions/ec4eb48c-bf18-4b9b-866c-8d4cfd7cf0c2/resourceGroups/rg-xinyu-ai-services/providers/Microsoft.CognitiveServices/accounts/xinyu-ai-services"})});
+  send(30, "foundry", {command: "models_deployments_list", parameters: JSON.stringify({foundryAccountResourceId: "/subscriptions/<subscription-id>/resourceGroups/rg-xinyu-ai-services/providers/Microsoft.CognitiveServices/accounts/xinyu-ai-services"})});
 }, 6000);
 
 // Test: pricing

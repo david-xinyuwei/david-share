@@ -10,8 +10,8 @@ const server = spawn('npx', ['-y', '@azure/mcp@latest', 'server', 'start'], {
   stdio: ['pipe', 'pipe', 'pipe']
 });
 
-const SUB_INFRA = "61643109-c1dc-442c-a7a9-a5f58b9b1703";
-const SUB_SERVICES = "ec4eb48c-bf18-4b9b-866c-8d4cfd7cf0c2";
+const SUB_INFRA = process.env.SUB_INFRA || "<subscription-id>";
+const SUB_SERVICES = process.env.SUB_SERVICES || "<subscription-id>";
 const RG_INFRA = "ND-H100";
 
 let results = {};

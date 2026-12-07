@@ -31,7 +31,7 @@ setTimeout(() => {
   server.stdin.write(JSON.stringify({jsonrpc:"2.0",id:1,method:"initialize",params:{protocolVersion:"2024-11-05",capabilities:{},clientInfo:{name:"test",version:"1.0"}}}) + '\n');
 }, 2000);
 
-const SUB = "ec4eb48c-bf18-4b9b-866c-8d4cfd7cf0c2"; // AI GBB - AI Services
+const SUB = "<redacted-guid>"; // AI GBB - AI Services
 
 // ============= Test A: pricing =============
 setTimeout(() => {
@@ -47,20 +47,20 @@ setTimeout(() => {
 
 // ============= Test C: compute_vm_get — list VMs in a resource group =============
 setTimeout(() => {
-  console.log('\n>>> TEST C: compute vm_get (list VMs in rg-xinyu-ai-services)');
-  send(42, "compute", {command: "compute_vm_get", parameters: JSON.stringify({subscription: SUB, "resource-group": "rg-xinyu-ai-services"})});
+  console.log('\n>>> TEST C: compute vm_get (list VMs in <resource-group-3>)');
+  send(42, "compute", {command: "compute_vm_get", parameters: JSON.stringify({subscription: SUB, "resource-group": "<resource-group-3>"})});
 }, 15000);
 
 // ============= Test D: foundry models_deployments_list =============
 setTimeout(() => {
   console.log('\n>>> TEST D: foundry models_deployments_list');
-  send(43, "foundry", {command: "models_deployments_list", parameters: JSON.stringify({foundryAccountResourceId: "/subscriptions/" + SUB + "/resourceGroups/rg-xinyu-ai-services/providers/Microsoft.CognitiveServices/accounts/xinyu-ai-services"})});
+  send(43, "foundry", {command: "models_deployments_list", parameters: JSON.stringify({foundryAccountResourceId: "/subscriptions/" + SUB + "/resourceGroups/<resource-group-3>/providers/Microsoft.CognitiveServices/accounts/<resource-3>"})});
 }, 20000);
 
 // ============= Test E: group_resource_list — enumerate resources in an RG =============
 setTimeout(() => {
-  console.log('\n>>> TEST E: group_resource_list (rg-xinyu-ai-services)');
-  send(44, "group_resource_list", {subscription: SUB, "resource-group": "rg-xinyu-ai-services"});
+  console.log('\n>>> TEST E: group_resource_list (<resource-group-3>)');
+  send(44, "group_resource_list", {subscription: SUB, "resource-group": "<resource-group-3>"});
 }, 25000);
 
 // ============= Test F: monitor — learn available monitoring commands =============

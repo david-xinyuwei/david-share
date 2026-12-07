@@ -3,7 +3,7 @@
 # Source: https://learn.microsoft.com/en-us/azure/foundry/agents/how-to/deploy-hosted-agent-code
 set -euo pipefail
 
-ENDPOINT="https://ai-account-zc3svc6qlpe3k.services.ai.azure.com/api/projects/ai-project-toolbox-demo-env"
+ENDPOINT="${FOUNDRY_PROJECT_ENDPOINT:?set FOUNDRY_PROJECT_ENDPOINT to https://<account>.services.ai.azure.com/api/projects/<project>}"
 API_VERSION="2025-11-15-preview"
 AGENT="hello-source-agent"
 CODE_DIR="$(cd "$(dirname "$0")/agent-code" && pwd)"

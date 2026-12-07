@@ -27,8 +27,8 @@ setTimeout(() => {
   server.stdin.write(JSON.stringify({jsonrpc:"2.0",id:1,method:"initialize",params:{protocolVersion:"2024-11-05",capabilities:{},clientInfo:{name:"test",version:"1.0"}}}) + '\n');
 }, 2000);
 
-const SUB_SERVICES = "ec4eb48c-bf18-4b9b-866c-8d4cfd7cf0c2";
-const SUB_INFRA = "61643109-c1dc-442c-a7a9-a5f58b9b1703";
+const SUB_SERVICES = process.env.SUB_SERVICES || "<subscription-id>";
+const SUB_INFRA = process.env.SUB_INFRA || "<subscription-id>";
 
 // Test 1: pricing_get — flat arguments
 setTimeout(() => {

@@ -2,7 +2,7 @@
 >>> TEST 1: subscription_list
 
 === RESULT id=10 ===
-{"status":200,"message":"Success","results":{"subscriptions":[{"subscriptionId":"ec4eb48c-bf18-4b9b-866c-8d4cfd7cf0c2","displayName":"AI GBB - AI Services","state":"Enabled","tenantId":"19a4a35a-3072-414d-a2e4-7e09491472b0","isDefault":false},{"subscriptionId":"61643109-c1dc-442c-a7a9-a5f58b9b1703","displayName":"AI GBB - AI Infra","state":"Enabled","tenantId":"19a4a35a-3072-414d-a2e4-7e09491472b0","isDefault":false},{"subscriptionId":"e204a568-de1c-4fe5-aa1b-abd35aa6bf39","displayName":"GBB-Pulse","state":"Enabled","tenantId":"19a4a35a-3072-414d-a2e4-7e09491472b0","isDefault":false}]},"duration":0}
+{"status":200,"message":"Success","results":{"subscriptions":[{"subscriptionId":"<redacted-guid>","displayName":"AI GBB - AI Services","state":"Enabled","tenantId":"<redacted-guid>","isDefault":false},{"subscriptionId":"<redacted-guid>","displayName":"AI GBB - AI Infra","state":"Enabled","tenantId":"<redacted-guid>","isDefault":false},{"subscriptionId":"<redacted-guid>","displayName":"GBB-Pulse","state":"Enabled","tenantId":"<redacted-guid>","isDefault":false}]},"duration":0}
 
 >>> TEST 2: group_list
 

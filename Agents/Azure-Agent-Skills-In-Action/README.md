@@ -203,6 +203,8 @@ We ran **all 63 Azure MCP top-level tools** against a real subscription with Own
 
 Test script: [`scripts/run_full_value_evaluation.js`](scripts/run_full_value_evaluation.js) · Full results: [`evaluation/results/`](evaluation/results/)
 
+On 7 December 2026 the subscription IDs, object IDs, e-mail addresses and resource names in these raw outputs were replaced with placeholders such as `<redacted-guid>` and `<resource-group-3>`; the scripts read the subscription from `AZURE_SUBSCRIPTION_ID` (or `SUB`, `SUB_INFRA`, `SUB_SERVICES` where a script names it).
+
 ## Skills We Actually Ran (Quick Look)
 
 The four showcases above used `microsoft-docs`, `deep-wiki`, `podcast-generation`, and the Azure MCP tools. But we tested **far more** — 12 core skills, 11 Foundry sub-skills, and 38 SDK skills across 5 languages. Each test follows the same triple: **prompt → skill → deliverable**. Expand any card below to see the actual output rendered inline.

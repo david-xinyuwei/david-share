@@ -9,7 +9,7 @@ const server = spawn('npx', ['-y', '@azure/mcp@latest', 'server', 'start'], {
   stdio: ['pipe', 'pipe', 'pipe']
 });
 
-const SUB = "61643109-c1dc-442c-a7a9-a5f58b9b1703"; // AI GBB - AI Infra (has Reader)
+const SUB = process.env.SUB || "<subscription-id>"; // AI GBB - AI Infra (has Reader)
 const RG = "ND-H100";
 const VM = "gok-h100-post-training";
 

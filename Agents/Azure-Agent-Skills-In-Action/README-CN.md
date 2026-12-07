@@ -205,6 +205,8 @@ wav = pcm_to_wav(all_pcm, sample_rate=24000)  # skill 规则：24kHz/16-bit/mono
 
 测试脚本：[`scripts/run_full_value_evaluation.js`](scripts/run_full_value_evaluation.js) · 完整结果：[`evaluation/results/`](evaluation/results/)
 
+2026-12-07 起，这些原始输出里的订阅 ID、对象 ID、邮箱和资源名已换成 `<redacted-guid>`、`<resource-group-3>` 这样的占位符；脚本从环境变量 `AZURE_SUBSCRIPTION_ID` 读订阅（脚本里写了 `SUB`、`SUB_INFRA`、`SUB_SERVICES` 的，读同名变量）。
+
 ## 我们实际跑了哪些 Skills（速览）
 
 上面四个 showcase 分别展示了 PPT 生成、Wiki 生成、Podcast 音频、Azure 运维自动化。但我们跑的远不止这些——**12 个核心 skill、11 个 Foundry 子 skill、5 种语言 38 个 SDK skill**，总共 61 个。每个都是同一套路：**给 Agent 一段提示词 → 加载对应 skill → 看它产出什么**。下面挑了 5 个最有代表性的，展开就能直接看到产出内容。

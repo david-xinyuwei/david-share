@@ -27,8 +27,8 @@ setTimeout(() => {
   server.stdin.write(JSON.stringify({jsonrpc:"2.0",id:1,method:"initialize",params:{protocolVersion:"2024-11-05",capabilities:{},clientInfo:{name:"test",version:"1.0"}}}) + '\n');
 }, 2000);
 
-const SUB_SERVICES = "ec4eb48c-bf18-4b9b-866c-8d4cfd7cf0c2";
-const SUB_INFRA = "61643109-c1dc-442c-a7a9-a5f58b9b1703";
+const SUB_SERVICES = "<redacted-guid>";
+const SUB_INFRA = "<redacted-guid>";
 
 // Test 1: pricing_get — flat arguments
 setTimeout(() => {
@@ -44,14 +44,14 @@ setTimeout(() => {
 
 // Test 3: compute_vm_get — flat arguments
 setTimeout(() => {
-  console.log('\n>>> TEST 3: compute_vm_get (ND-H100)');
-  send(62, "compute", {command: "compute_vm_get", subscription: SUB_INFRA, "resource-group": "ND-H100"});
+  console.log('\n>>> TEST 3: compute_vm_get (<resource-group-18>)');
+  send(62, "compute", {command: "compute_vm_get", subscription: SUB_INFRA, "resource-group": "<resource-group-18>"});
 }, 19000);
 
 // Test 4: group_resource_list — was successful before, this time try AI Services RG
 setTimeout(() => {
-  console.log('\n>>> TEST 4: group_resource_list (rg-xinyu-ai-services)');
-  send(63, "group_resource_list", {subscription: SUB_SERVICES, "resource-group": "rg-xinyu-ai-services"});
+  console.log('\n>>> TEST 4: group_resource_list (<resource-group-3>)');
+  send(63, "group_resource_list", {subscription: SUB_SERVICES, "resource-group": "<resource-group-3>"});
 }, 26000);
 
 // Test 5: role_assignment_list — flat arguments

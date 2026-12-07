@@ -2,9 +2,9 @@
 
 <div align="center">
 
-[![GitHub stars](https://img.shields.io/github/stars/xinyuwei-david/david-share?style=for-the-badge)](https://github.com/xinyuwei-david/david-share/stargazers)
-[![GitHub issues](https://img.shields.io/github/issues/xinyuwei-david/david-share?style=for-the-badge)](https://github.com/xinyuwei-david/david-share/issues)
-[![License](https://img.shields.io/github/license/xinyuwei-david/david-share?style=for-the-badge)](LICENSE)
+[![GitHub stars](https://img.shields.io/github/stars/david-xinyuwei/david-share?style=for-the-badge)](https://github.com/david-xinyuwei/david-share/stargazers)
+[![GitHub issues](https://img.shields.io/github/issues/david-xinyuwei/david-share?style=for-the-badge)](https://github.com/david-xinyuwei/david-share/issues)
+[![License](https://img.shields.io/github/license/david-xinyuwei/david-share?style=for-the-badge)](LICENSE)
 
 **Hands-on projects on building AI agents and on training, serving and measuring the models behind them, mostly on Azure**
 
