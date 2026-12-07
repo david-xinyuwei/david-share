@@ -300,7 +300,7 @@ H100:   8 × 80GB  =   640 GB
 | Repo | 说明 |
 |:---|:---|
 | [Azure-AMD-MI300X-Guide](https://github.com/david-xinyuwei/david-share/tree/master/Deep-Learning/Azure-AMD-MI300X-Guide) | Azure ND MI300X v5 部署/Benchmark/微调指南。覆盖 DeepSeek-R1 671B (SGLang)、Qwen3-235B-A22B (vLLM)、Qwen 2.5 72B、Llama 4，含 MI300X 实测数据。 |
-| [AMD-GPU-SFT-Inference](https://github.com/david-xinyuwei/david-share/tree/master/Deep-Learning/AMD-GPU-SFT-Inference) | AMD Instinct GPU 上的 SFT 训练和推理。（已合并到统一项目） |
+| [AMD-GPU-SFT-Inference](../Azure-AMD-MI300X-Guide/) | AMD Instinct GPU 上的 SFT 训练和推理。（已合并到统一项目） |
 
 ---
 

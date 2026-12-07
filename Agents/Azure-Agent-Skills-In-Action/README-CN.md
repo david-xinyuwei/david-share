@@ -1662,7 +1662,7 @@ python images/generate_diagrams.py
 
 | 仓库 | 相关 Skills |
 |-----|------------|
-| [Azure-MCP-Solution](../Azure-MCP-Solution/) | Azure MCP Server 配置和使用模式 |
+| [Azure-MCP-Solution](https://github.com/david-xinyuwei/david-share/tree/b74defc3d0d576fa6a51c5ed3f79ea9338c91191/Agents/Azure-MCP-Solution) | Azure MCP Server 配置和使用模式 |
 | [Foundry-Hosted-Agent-Toolbox-Demo](../Foundry-Hosted-Agent-Toolbox-Demo/) | `microsoft-foundry` hosted agents + toolboxes |
 | [AI-Foundry-Agent-VNET-Deployment](../AI-Foundry-Agent-VNET-Deployment/) | Foundry Agent 私有网络部署 |
 | [Foundry-IQ](../Foundry-IQ/) | Foundry IQ 知识库 |

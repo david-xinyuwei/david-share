@@ -8,7 +8,7 @@ Projects on image and video generation, speech and voice, vision and vision-lang
 - [Speech and voice](#speech-and-voice)
 - [Vision and vision-language models](#vision-and-vision-language-models)
 - [Medical imaging](#medical-imaging)
-- [Archive](#archive)
+- [Removed or merged](#removed-or-merged)
 
 ## Image and video generation
 
@@ -43,11 +43,7 @@ For voice agents built on Voice Live, see [AI Agents: voice agents](../Agents/RE
 | [Phi3-vision-Inference-on-Edge](Phi3-vision-Inference-on-Edge/) | Phi-3 Vision inference on edge devices |
 | [SFT-Phi-4-mm](SFT-Phi-4-mm/) | Supervised fine-tuning of the Phi-4 multimodal audio and vision encoders |
 | [Use-Unsloth-to-fine-tune-VLM](Use-Unsloth-to-fine-tune-VLM/) | Fine-tuning vision-language models with Unsloth |
-| [OmniParser](OmniParser/) | OmniParser for screen parsing and UI understanding |
 | [Blueprint-Region-Detector](Blueprint-Region-Detector/) | Entity detection on architectural floor plans of different styles with SAM 2.1 and an auto-tuned connected-components branch |
-| [Muse-WHAM](Muse-WHAM/) | Microsoft Muse / WHAM world model for games |
-| [Computer-Vision-Workshop](Computer-Vision-Workshop/) | Hands-on workshop: text-to-image, GPT-4o, Phi-3 Vision and VLM fine-tuning |
-| [Evolution-of-Computer-Vision](Evolution-of-Computer-Vision/) | How computer vision evolved from CNNs to vision-language models |
 
 ## Medical imaging
 
@@ -56,17 +52,22 @@ For voice agents built on Voice Live, see [AI Agents: voice agents](../Agents/RE
 | [BiomedParse-Fine-Tuning](BiomedParse-Fine-Tuning/) | Fine-tuning BiomedParse for medical image segmentation |
 | [MedImageParse](MedImageParse/) | Medical image segmentation agent driven by natural-language prompts |
 
-## Archive
+## Removed or merged
 
-These projects stay in place so existing links keep working. The models, APIs or tool versions they use have since been superseded; check current documentation before reusing the steps.
+On 7 December 2026 these folders were removed so that each topic has one maintained project. "Last version" opens the folder as it was before the change.
 
-| Project | What it covered |
-|---|---|
-| [Computer-Vision](Computer-Vision/) | Azure Computer Vision programs for Windows image analysis |
-| [DeepSpeed-FT-Stable-Diffusion](DeepSpeed-FT-Stable-Diffusion/) | Fine-tuning Stable Diffusion with DeepSpeed |
-| [E2E-Stable-Diffussion-on-A100-MIG](E2E-Stable-Diffussion-on-A100-MIG/) | Stable Diffusion on A100/H100 with MIG partitioning |
-| [GPT-Image-1](GPT-Image-1/) | One GPT-Image-1 generation call on Azure OpenAI; see [GPT-Image-2-Token-Bucket-Benchmark](GPT-Image-2-Token-Bucket-Benchmark/) |
-| [Image_super_Resolution](Image_super_Resolution/) | Image super-resolution with Real-ESRGAN at 2x, 4x and 8x |
-| [Phi-3.5-Vision-and-Pixtral-vLLM](Phi-3.5-Vision-and-Pixtral-vLLM/) | Phi-3.5 Vision and Pixtral on vLLM |
-| [SDXL-LoRA-Test](SDXL-LoRA-Test/) | SDXL LoRA training and testing |
-| [Training-VIT-Run-Qianwen-VL](Training-VIT-Run-Qianwen-VL/) | Training a ViT and running Qwen-VL |
+| Folder | What it covered | Where it is now |
+|---|---|---|
+| Computer-Vision | Azure Computer Vision programs for Windows image analysis | Removed; [last version](https://github.com/david-xinyuwei/david-share/tree/b74defc3d0d576fa6a51c5ed3f79ea9338c91191/Multimodal-Models/Computer-Vision); see [Florence-2](Florence-2/) |
+| Computer-Vision-Workshop | Hands-on workshop: text-to-image, GPT-4o, Phi-3 Vision and VLM fine-tuning | Removed; [last version](https://github.com/david-xinyuwei/david-share/tree/b74defc3d0d576fa6a51c5ed3f79ea9338c91191/Multimodal-Models/Computer-Vision-Workshop) |
+| DeepSpeed-FT-Stable-Diffusion | Fine-tuning Stable Diffusion with DeepSpeed | Removed; [last version](https://github.com/david-xinyuwei/david-share/tree/b74defc3d0d576fa6a51c5ed3f79ea9338c91191/Multimodal-Models/DeepSpeed-FT-Stable-Diffusion) |
+| E2E-Stable-Diffussion-on-A100-MIG | Stable Diffusion on A100/H100 with MIG partitioning | Removed; [last version](https://github.com/david-xinyuwei/david-share/tree/b74defc3d0d576fa6a51c5ed3f79ea9338c91191/Multimodal-Models/E2E-Stable-Diffussion-on-A100-MIG) |
+| Evolution-of-Computer-Vision | How computer vision evolved from CNNs to vision-language models | Removed; [last version](https://github.com/david-xinyuwei/david-share/tree/b74defc3d0d576fa6a51c5ed3f79ea9338c91191/Multimodal-Models/Evolution-of-Computer-Vision) |
+| GPT-Image-1 | One GPT-Image-1 generation call on Azure OpenAI | Removed; [last version](https://github.com/david-xinyuwei/david-share/tree/b74defc3d0d576fa6a51c5ed3f79ea9338c91191/Multimodal-Models/GPT-Image-1); see [MAI-Image-2-vs-GPT-Image-Benchmark](MAI-Image-2-vs-GPT-Image-Benchmark/) |
+| Gemini-TTS | Moved notice for VibeVoice-TTS | Moved notice removed; the content is in [VibeVoice-TTS](VibeVoice-TTS/) |
+| Image_super_Resolution | Image super-resolution with Real-ESRGAN at 2x, 4x and 8x | Removed; [last version](https://github.com/david-xinyuwei/david-share/tree/b74defc3d0d576fa6a51c5ed3f79ea9338c91191/Multimodal-Models/Image_super_Resolution) |
+| Muse-WHAM | Microsoft Muse / WHAM world model for games | Removed; [last version](https://github.com/david-xinyuwei/david-share/tree/b74defc3d0d576fa6a51c5ed3f79ea9338c91191/Multimodal-Models/Muse-WHAM) |
+| OmniParser | OmniParser for screen parsing and UI understanding | Removed; [last version](https://github.com/david-xinyuwei/david-share/tree/b74defc3d0d576fa6a51c5ed3f79ea9338c91191/Multimodal-Models/OmniParser) |
+| Phi-3.5-Vision-and-Pixtral-vLLM | Phi-3.5 Vision and Pixtral on vLLM | Removed; [last version](https://github.com/david-xinyuwei/david-share/tree/b74defc3d0d576fa6a51c5ed3f79ea9338c91191/Multimodal-Models/Phi-3.5-Vision-and-Pixtral-vLLM); see [Phi3-vision-Inference-on-Edge](Phi3-vision-Inference-on-Edge/) |
+| SDXL-LoRA-Test | SDXL LoRA training and testing | Removed; [last version](https://github.com/david-xinyuwei/david-share/tree/b74defc3d0d576fa6a51c5ed3f79ea9338c91191/Multimodal-Models/SDXL-LoRA-Test) |
+| Training-VIT-Run-Qianwen-VL | Training a ViT and running Qwen-VL | Removed; [last version](https://github.com/david-xinyuwei/david-share/tree/b74defc3d0d576fa6a51c5ed3f79ea9338c91191/Multimodal-Models/Training-VIT-Run-Qianwen-VL) |

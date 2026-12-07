@@ -1024,9 +1024,9 @@ python scripts/measure_latency.py --iterations 5      # Terminal 2
 | Repo | 涵盖内容 |
 | --- | --- |
 | [`Microsoft-Agent-Framework`](../Microsoft-Agent-Framework/) | Agent Framework workflow：human-in-the-loop pipeline + `MagenticBuilder` 编排。 |
-| [`Azure-MCP-Solution`](../Azure-MCP-Solution/) | 在 Azure 上构建/运维 MCP server，可被 Toolbox 消费。 |
-| [`A2A-Demo`](../A2A-Demo/) | Agent-to-agent 委派模式；与 Toolbox 的 `A2A` tool type 互补。 |
-| [`Magentic-One`](../Magentic-One/) | 在单 agent 之上的多 agent 编排。 |
+| [`Azure-MCP-Solution`](https://github.com/david-xinyuwei/david-share/tree/b74defc3d0d576fa6a51c5ed3f79ea9338c91191/Agents/Azure-MCP-Solution) | 在 Azure 上构建/运维 MCP server，可被 Toolbox 消费。 |
+| [`A2A-Demo`](https://github.com/david-xinyuwei/david-share/tree/b74defc3d0d576fa6a51c5ed3f79ea9338c91191/Agents/A2A-Demo) | Agent-to-agent 委派模式；与 Toolbox 的 `A2A` tool type 互补。 |
+| [`Magentic-One`](https://github.com/david-xinyuwei/david-share/tree/b74defc3d0d576fa6a51c5ed3f79ea9338c91191/Agents/Magentic-One) | 在单 agent 之上的多 agent 编排。 |
 | [`AI-Agent-Private-Endpoint`](../AI-Agent-Private-Endpoint/) | Hosted Agent 需访问私网资源时的 private link / VNet 模式。 |
 | [`AI-Foundry-Agent-VNET-Deployment`](../AI-Foundry-Agent-VNET-Deployment/) | 网络隔离 Foundry agent 部署 recipe。 |
 | [`Foundry-IQ`](../Foundry-IQ/) | Foundry knowledge grounding，可与 Toolbox 的 `azure_ai_search` / `file_search` 组合。 |

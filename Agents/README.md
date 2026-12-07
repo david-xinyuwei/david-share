@@ -9,7 +9,7 @@ Projects on building, hosting and operating AI agents, and on the models, APIs a
 - [Voice agents](#voice-agents)
 - [Models, APIs and gateways on Azure](#models-apis-and-gateways-on-azure)
 - [Retrieval, evaluation and safety](#retrieval-evaluation-and-safety)
-- [Archive](#archive)
+- [Removed or merged](#removed-or-merged)
 
 ## Build, host and operate agents on Microsoft Foundry
 
@@ -40,13 +40,8 @@ Projects on building, hosting and operating AI agents, and on the models, APIs a
 | [Meeting-Agent](Meeting-Agent/) | Provider-neutral meeting pipeline with Azure OpenAI structured analysis, traceable artifacts and human-controlled New Outlook drafts |
 | [M365-Morning-Sweep](M365-Morning-Sweep/) | Executive-assistant agent: Microsoft Graph and Azure OpenAI briefings of M365 email, calendar and chat with a live dashboard |
 | [Microsoft-Agent-Framework](Microsoft-Agent-Framework/) | Microsoft Agent Framework workflows: a human-in-the-loop pipeline and MagenticBuilder orchestration |
-| [A2A-Demo](A2A-Demo/) | Minimal end-to-end demo of A2A-compatible micro-agents cooperating |
-| [Azure-MCP-Solution](Azure-MCP-Solution/) | Hands-on guide to using and integrating MCP servers |
-| [Agent-Design-Practice](Agent-Design-Practice/) | Agent design practices for speed, cost and reliability |
 | [Pi-Agent-OpenClaw-Architecture](Pi-Agent-OpenClaw-Architecture/) | Architecture of Pi, a minimalist coding agent, and OpenClaw, the personal assistant built on it |
 | [NemoClaw-on-Azure](NemoClaw-on-Azure/) | NemoClaw on an Azure Linux VM: deployment guide, Azure OpenAI integration and security features |
-| [Web-Agent](Web-Agent/) | NLWeb conversational endpoints backed by Azure AI Search |
-| [Foundry-Local](Foundry-Local/) | Foundry Local installation and verification on Windows with Open WebUI |
 
 ## Voice agents
 
@@ -87,21 +82,28 @@ For the Voice Live building blocks (speech recognition, models and voices), see 
 | [LLM-Judgment](LLM-Judgment/) | Using LLMs as judges to evaluate other LLMs |
 | [AI-Content-Safety](AI-Content-Safety/) | Azure AI Content Safety for text, image and video moderation |
 
-## Archive
+## Removed or merged
 
-These projects stay in place so existing links keep working. The models, APIs or tool versions they use have since been superseded; check current documentation before reusing the steps.
+On 7 December 2026 these folders were removed so that each topic has one maintained project. "Last version" opens the folder as it was before the change.
 
-| Project | What it covered |
-|---|---|
-| [AzureOpenAI-HA](AzureOpenAI-HA/) | Azure OpenAI failover with custom scripts; for the gateway approach, see [AOAI-APIM-Gateway-LoadBalancing](AOAI-APIM-Gateway-LoadBalancing/) |
-| [Best-practices-for-MaaS-and-SLM](Best-practices-for-MaaS-and-SLM/) | Running Phi-3 small language models on mobile devices, with MaaS practices |
-| [Dify-With-AI-Search](Dify-With-AI-Search/) | Dify with Azure AI Search |
-| [graphrag](graphrag/) | Microsoft GraphRAG configuration and validation |
-| [Magentic-One](Magentic-One/) | Multi-agent tests with Magentic-One |
-| [OLM-benchmark-evaluation](OLM-benchmark-evaluation/) | Online LLM benchmark evaluation inspired by optimum-benchmark |
-| [Perplexity-test](Perplexity-test/) | Perplexity measurement for evaluating LLMs |
-| [Phi-RAG](Phi-RAG/) | RAG with Phi-2/Phi-3, LlamaIndex and ChromaDB |
-| [Prompt-Engineer-Examples](Prompt-Engineer-Examples/) | Prompt engineering techniques with examples |
-| [RAG-Best-Practice](RAG-Best-Practice/) | RAG with GPT-4 and Azure AI Search |
-| [Reasoning-CoT](Reasoning-CoT/) | o1-style reasoning and chain-of-thought training methods |
-| [Use-GPT4-as-Translator](Use-GPT4-as-Translator/) | GPT-4 translation quality comparison |
+| Folder | What it covered | Where it is now |
+|---|---|---|
+| A2A-Demo | Minimal end-to-end demo of A2A-compatible micro-agents cooperating | Removed; [last version](https://github.com/david-xinyuwei/david-share/tree/b74defc3d0d576fa6a51c5ed3f79ea9338c91191/Agents/A2A-Demo); see [Foundry-Copilot-Harness-LangGraph-A2A](Foundry-Copilot-Harness-LangGraph-A2A/) |
+| Agent-Design-Practice | Agent design practices for speed, cost and reliability | Removed; [last version](https://github.com/david-xinyuwei/david-share/tree/b74defc3d0d576fa6a51c5ed3f79ea9338c91191/Agents/Agent-Design-Practice) |
+| Azure-MCP-Solution | Hands-on guide to using and integrating MCP servers | Removed; [last version](https://github.com/david-xinyuwei/david-share/tree/b74defc3d0d576fa6a51c5ed3f79ea9338c91191/Agents/Azure-MCP-Solution); see [Work-IQ-MCP-Raw-Data-Limits](Work-IQ-MCP-Raw-Data-Limits/) |
+| AzureOpenAI-HA | Azure OpenAI failover with custom scripts; for the gateway approach, | Removed; [last version](https://github.com/david-xinyuwei/david-share/tree/b74defc3d0d576fa6a51c5ed3f79ea9338c91191/Agents/AzureOpenAI-HA); see [Azure-AI-Gateway](Azure-AI-Gateway/) |
+| Best-practices-for-MaaS-and-SLM | Running Phi-3 small language models on mobile devices, with MaaS practices | Removed; [last version](https://github.com/david-xinyuwei/david-share/tree/b74defc3d0d576fa6a51c5ed3f79ea9338c91191/Agents/Best-practices-for-MaaS-and-SLM) |
+| Content-Safety-with-Flux-Image-Generation | Moved notice for Content-Safety-with-Flux-Image-Generation | Moved notice removed; the content is in [Content-Safety-with-Flux-Image-Generation](../Multimodal-Models/Content-Safety-with-Flux-Image-Generation/) |
+| Dify-With-AI-Search | Dify with Azure AI Search | Removed; [last version](https://github.com/david-xinyuwei/david-share/tree/b74defc3d0d576fa6a51c5ed3f79ea9338c91191/Agents/Dify-With-AI-Search); see [Foundry-IQ](Foundry-IQ/) |
+| Foundry-Local | Foundry Local installation and verification on Windows with Open WebUI | Removed; [last version](https://github.com/david-xinyuwei/david-share/tree/b74defc3d0d576fa6a51c5ed3f79ea9338c91191/Agents/Foundry-Local); see [AIPC-Hybrid-Agent-Framework-Evaluation](AIPC-Hybrid-Agent-Framework-Evaluation/) |
+| Magentic-One | Multi-agent tests with Magentic-One | Removed; [last version](https://github.com/david-xinyuwei/david-share/tree/b74defc3d0d576fa6a51c5ed3f79ea9338c91191/Agents/Magentic-One); see [Microsoft-Agent-Framework](Microsoft-Agent-Framework/) |
+| OLM-benchmark-evaluation | Online LLM benchmark evaluation inspired by optimum-benchmark | Removed; [last version](https://github.com/david-xinyuwei/david-share/tree/b74defc3d0d576fa6a51c5ed3f79ea9338c91191/Agents/OLM-benchmark-evaluation) |
+| Perplexity-test | Perplexity measurement for evaluating LLMs | Removed; [last version](https://github.com/david-xinyuwei/david-share/tree/b74defc3d0d576fa6a51c5ed3f79ea9338c91191/Agents/Perplexity-test) |
+| Phi-RAG | RAG with Phi-2/Phi-3, LlamaIndex and ChromaDB | Removed; [last version](https://github.com/david-xinyuwei/david-share/tree/b74defc3d0d576fa6a51c5ed3f79ea9338c91191/Agents/Phi-RAG); see [Foundry-IQ](Foundry-IQ/) |
+| Prompt-Engineer-Examples | Prompt engineering techniques with examples | Removed; [last version](https://github.com/david-xinyuwei/david-share/tree/b74defc3d0d576fa6a51c5ed3f79ea9338c91191/Agents/Prompt-Engineer-Examples) |
+| RAG-Best-Practice | RAG with GPT-4 and Azure AI Search | Removed; [last version](https://github.com/david-xinyuwei/david-share/tree/b74defc3d0d576fa6a51c5ed3f79ea9338c91191/Agents/RAG-Best-Practice); see [Foundry-IQ](Foundry-IQ/) |
+| Reasoning-CoT | o1-style reasoning and chain-of-thought training methods | Removed; [last version](https://github.com/david-xinyuwei/david-share/tree/b74defc3d0d576fa6a51c5ed3f79ea9338c91191/Agents/Reasoning-CoT) |
+| Reducing-LLM-Hallucinations | Moved notice for LLM-Hallucinations-Analysis-and-Mitigation | Removed; [last version](https://github.com/david-xinyuwei/david-share/tree/b74defc3d0d576fa6a51c5ed3f79ea9338c91191/Deep-Learning/LLM-Hallucinations-Analysis-and-Mitigation) |
+| Use-GPT4-as-Translator | GPT-4 translation quality comparison | Removed; [last version](https://github.com/david-xinyuwei/david-share/tree/b74defc3d0d576fa6a51c5ed3f79ea9338c91191/Agents/Use-GPT4-as-Translator) |
+| Web-Agent | NLWeb conversational endpoints backed by Azure AI Search | Removed; [last version](https://github.com/david-xinyuwei/david-share/tree/b74defc3d0d576fa6a51c5ed3f79ea9338c91191/Agents/Web-Agent) |
+| graphrag | Microsoft GraphRAG configuration and validation | Removed; [last version](https://github.com/david-xinyuwei/david-share/tree/b74defc3d0d576fa6a51c5ed3f79ea9338c91191/Agents/graphrag); see [Foundry-IQ](Foundry-IQ/) |

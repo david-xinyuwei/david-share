@@ -43,7 +43,7 @@ The Build 2026 Foundry story should not be reduced to "all APIs are now one API.
 | [DEM320 session page](https://build.microsoft.com/en-US/sessions/DEM320) and [DEM320 official repo](https://github.com/microsoft/Build26-DEM320-hugging-face-open-source-models-to-production-on-microsoft-foundry) | DEM320 describes deploying and scaling Hugging Face models with Foundry Managed Compute to production inference without managing GPUs. | Managed Compute is the production serving substrate for open-source models. |
 | [BRK230 session page](https://build.microsoft.com/en-US/sessions/BRK230) | BRK230 covers model selection, evaluation, routing, optimization, cost, and continuous improvement across Foundry. | Model operations sit around the training and serving surfaces rather than replacing either one. |
 | [BRK234 session page](https://build.microsoft.com/en-US/sessions/BRK234) | BRK234 is explicitly about shipping custom models at scale from fine-tuning to inference. | Fine-tuning and inference are connected stages, but they remain distinct engineering concerns. |
-| [AI-Foundry-Model-Performance](https://github.com/david-xinyuwei/david-share/tree/master/Deep-Learning/AI-Foundry-Model-Performance) | Public repo showing older Azure ML managed online endpoint deployment and performance testing. | Useful comparison point for the pre-Accelerator VM-SKU model serving path. |
+| [AI-Foundry-Model-Performance](https://github.com/david-xinyuwei/david-share/tree/b74defc3d0d576fa6a51c5ed3f79ea9338c91191/Deep-Learning/AI-Foundry-Model-Performance) | Public repo showing older Azure ML managed online endpoint deployment and performance testing. | Useful comparison point for the pre-Accelerator VM-SKU model serving path. |
 
 ---
 
@@ -247,7 +247,7 @@ Not necessarily. It remains useful for existing deployments and performance test
 |---|---|
 | [Foundry-Agent-Post-Training-Deep-Dive](../../Deep-Learning/Foundry-Agent-Post-Training-Deep-Dive/) | Explains the BRK231/BRK232 learning loop: distillation, SFT, RFT, low-level API. |
 | [Managed-Compute-Private-Endpoint](../../Deep-Learning/Managed-Compute-Private-Endpoint/) | Verifies that an open model on Foundry Managed Compute can be reached only through a Private Endpoint (with public network access disabled, outside calls get 403 while the VNet keeps 200). |
-| [AI-Foundry-Model-Performance](../../Deep-Learning/AI-Foundry-Model-Performance/) | Shows the older AML managed online endpoint performance-testing path. |
+| [AI-Foundry-Model-Performance](https://github.com/david-xinyuwei/david-share/tree/b74defc3d0d576fa6a51c5ed3f79ea9338c91191/Deep-Learning/AI-Foundry-Model-Performance) | Shows the older AML managed online endpoint performance-testing path. |
 | [AI-Foundry-Agent-VNET-Deployment](../AI-Foundry-Agent-VNET-Deployment/) | Complements the governance story with network hardening patterns. |
 | [Foundry-Hosted-Agent-Toolbox-Demo](../Foundry-Hosted-Agent-Toolbox-Demo/) | Shows hosted-agent operational patterns that can consume the unified endpoint story. |
 | [Foundry-Long-Running-Agent-Resilience](../Foundry-Long-Running-Agent-Resilience/) | Documentation-only Private Preview notes on Responses/Invocations workload proof patterns. |

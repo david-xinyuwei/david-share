@@ -43,7 +43,7 @@ Build 2026 的 Foundry 叙事不能简单说成“所有 API 都统一成一个 
 | [DEM320 session page](https://build.microsoft.com/en-US/sessions/DEM320) 和 [DEM320 official repo](https://github.com/microsoft/Build26-DEM320-hugging-face-open-source-models-to-production-on-microsoft-foundry) | DEM320 讲用 Foundry Managed Compute deploy/scale Hugging Face models，到 production inference，且不直接管理 GPUs。 | Managed Compute 是 open-source models 的 production serving substrate。 |
 | [BRK230 session page](https://build.microsoft.com/en-US/sessions/BRK230) | BRK230 讨论 model selection、evaluation、routing、optimization、cost 和 continuous improvement。 | Model operations 围绕 training 和 serving surface，不替代二者。 |
 | [BRK234 session page](https://build.microsoft.com/en-US/sessions/BRK234) | BRK234 主题是 shipping custom models at scale from fine-tuning to inference。 | Fine-tuning 和 inference 属于同一个 custom-model lifecycle，但工程阶段、瓶颈和 API surface 不同。 |
-| [AI-Foundry-Model-Performance](https://github.com/david-xinyuwei/david-share/tree/master/Deep-Learning/AI-Foundry-Model-Performance) | 公开 repo 展示了旧 Azure ML managed online endpoint 部署和性能测试。 | 它是 pre-Accelerator VM-SKU model serving path 的对照样本。 |
+| [AI-Foundry-Model-Performance](https://github.com/david-xinyuwei/david-share/tree/b74defc3d0d576fa6a51c5ed3f79ea9338c91191/Deep-Learning/AI-Foundry-Model-Performance) | 公开 repo 展示了旧 Azure ML managed online endpoint 部署和性能测试。 | 它是 pre-Accelerator VM-SKU model serving path 的对照样本。 |
 
 ---
 
@@ -247,7 +247,7 @@ Governance-plane conclusion: unified_context_specialized_operations
 |---|---|
 | [Foundry-Agent-Post-Training-Deep-Dive](../../Deep-Learning/Foundry-Agent-Post-Training-Deep-Dive/) | 解释 BRK231/BRK232 learning loop：distillation、SFT、RFT、low-level API。 |
 | [Managed-Compute-Private-Endpoint](../../Deep-Learning/Managed-Compute-Private-Endpoint/) | 验证 Foundry Managed Compute 上的开源模型可以只通过 Private Endpoint 访问（关闭公网访问后外部调用返回 403，VNet 内仍为 200）。 |
-| [AI-Foundry-Model-Performance](../../Deep-Learning/AI-Foundry-Model-Performance/) | 展示旧 AML managed online endpoint performance-testing path。 |
+| [AI-Foundry-Model-Performance](https://github.com/david-xinyuwei/david-share/tree/b74defc3d0d576fa6a51c5ed3f79ea9338c91191/Deep-Learning/AI-Foundry-Model-Performance) | 展示旧 AML managed online endpoint performance-testing path。 |
 | [AI-Foundry-Agent-VNET-Deployment](../AI-Foundry-Agent-VNET-Deployment/) | 用网络加固模式补充治理叙事。 |
 | [Foundry-Hosted-Agent-Toolbox-Demo](../Foundry-Hosted-Agent-Toolbox-Demo/) | 展示 hosted-agent operational pattern，可消费统一 endpoint 叙事。 |
 | [Foundry-Long-Running-Agent-Resilience](../Foundry-Long-Running-Agent-Resilience/) | 补充 Responses/Invocations workload proof pattern 的 documentation-only Private Preview 笔记。 |

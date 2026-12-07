@@ -326,7 +326,7 @@ This is exactly the scenario for:
 | Repo | Description |
 |:---|:---|
 | [Azure-AMD-MI300X-Guide](https://github.com/david-xinyuwei/david-share/tree/master/Deep-Learning/Azure-AMD-MI300X-Guide) | Deployment, benchmarking, and fine-tuning guide for Azure ND MI300X v5. Covers DeepSeek-R1 671B (SGLang), Qwen3-235B-A22B (vLLM), Qwen 2.5 72B, Qwen 2.5 VL 7B, Llama 4, with real benchmark data on MI300X. |
-| [AMD-GPU-SFT-Inference](https://github.com/david-xinyuwei/david-share/tree/master/Deep-Learning/AMD-GPU-SFT-Inference) | SFT training and inference on AMD Instinct GPUs. (Merged into unified project) |
+| [AMD-GPU-SFT-Inference](../Azure-AMD-MI300X-Guide/) | SFT training and inference on AMD Instinct GPUs. (Merged into unified project) |
 
 ---
 

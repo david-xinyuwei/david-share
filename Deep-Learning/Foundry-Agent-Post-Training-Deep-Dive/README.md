@@ -633,7 +633,7 @@ pip install --pre -r src/requirements.txt
 | Repo | Relationship |
 |:-----|:------------|
 | [4-Steps-of-AOAI-E2E-Fine-Tuning](https://github.com/david-xinyuwei/david-share/tree/master/Deep-Learning/4-Steps-of-AOAI-E2E-Fine-Tuning-best-practice) | Foundation: E2E fine-tuning on Azure OpenAI (SFT basics). This repo extends the story to **agent-specific post-training with RL** |
-| [AI-Foundry-Model-Performance](https://github.com/david-xinyuwei/david-share/tree/master/Deep-Learning/AI-Foundry-Model-Performance) | Complementary: Model benchmarking that feeds into the "which model to fine-tune" decision |
+| [AI-Foundry-Model-Performance](https://github.com/david-xinyuwei/david-share/tree/b74defc3d0d576fa6a51c5ed3f79ea9338c91191/Deep-Learning/AI-Foundry-Model-Performance) | Complementary: Model benchmarking that feeds into the "which model to fine-tune" decision |
 | [BF16-FP16-RL](https://github.com/david-xinyuwei/david-share/tree/master/Deep-Learning/BF16-FP16-RL) | Background: Precision formats in RL training — relevant to understanding GPU efficiency in GRPO |
 | [Budget-Forcing-Inference](https://github.com/david-xinyuwei/david-share/tree/master/Deep-Learning/Budget-Forcing-Inference) | Related: Token budget control at inference time — the "after fine-tuning" optimization step |
 
