@@ -2,6 +2,7 @@
 
 [![GPU metrics](https://img.shields.io/badge/NVIDIA%20DCGM-3.3.9-76B900)](#purpose)
 [![Tested on](https://img.shields.io/badge/tested-NC40ads%20H100%20v5-0078D4)](#results)
+[![Offline tests](https://img.shields.io/badge/offline%20tests-126%20passed-0078D4)](docs/TESTING.md)
 [![CI](https://github.com/david-xinyuwei/david-share/actions/workflows/azure-gpu-hours-monitoring-ci.yml/badge.svg)](https://github.com/david-xinyuwei/david-share/actions/workflows/azure-gpu-hours-monitoring-ci.yml)
 
 Author: Xinyu Wei — Microsoft AI Lead Senior System Engineer · [中文](README_CN.md)
@@ -18,6 +19,16 @@ Of the GPU hours you pay for on Azure GPU VMs, how many ran real work, and whose
 
 This repository collects NVIDIA DCGM metrics on each GPU VM and leaves everything else to Azure Monitor: view the results in a workbook in the Azure portal, or read them from your platform through the Log Analytics query API. No custom storage, service or user interface is needed.
 
+Five questions this repository tests and answers:
+
+1. Does each GPU-minute of a known load land in the scheduled class, and do the KQL views match an independent Python recomputation?
+2. When 2 Linux users share 1 GPU, do the step scripts work against a new resource group and split shared minutes half and half?
+3. Does `scripts/configure.sh` configure Azure Monitor, onboard a VM and verify fresh GPU rows in one command and rerun cleanly?
+4. When 3 AML jobs run as 1 Linux user, do `per_job` and `per_submitter` split GPU-hours by job and name the Entra submitter?
+5. Can a platform outside Azure sign in as an app registration to query all 8 views while wrong secrets and missing roles are rejected?
+
+Jump to [Results](#results) for the measured numbers, [Steps](#steps) to deploy, [VALIDATION.md](VALIDATION.md) for the run records, or [docs/TESTING.md](docs/TESTING.md) for the offline checks.
+
 <img src="images/architecture-en.png" width="900" alt="Data path: DCGM, the gpumon collector and the Azure Monitor Agent on each GPU VM; the data collection endpoint, rule and Log Analytics workspace in Azure Monitor; your platform reads through the query API">
 
 Metrics:
@@ -29,16 +40,24 @@ Metrics:
 | Busy GPU-hours | GPU-minutes with a compute process or GPU Util ≥ 5 % |
 | Effective GPU-hours | Sum of SM Active, how much the GPU actually computed |
 
+4 things to know before you start:
+
+- Measured hardware and stack: 1 `Standard_NC40ads_H100_v5` (1 NVIDIA H100 NVL) in Spain Central running Ubuntu 24.04.5, NVIDIA driver 615.71.09, DCGM 3.3.9 and Azure Monitor Agent 1.45; multi-GPU VMs and scale-set rollouts were not live-tested on Azure.
+- Sampling precision: process owners and `AZUREML_RUN_ID` are read once at the end of each minute, so a job exiting mid-minute can leave that minute busy without an owner.
+- Submitter delay: AML submitters come from Azure Activity logs and arrive 6–9 minutes after the GPU rows.
+- Billing boundary: allocated GPU-hours come from agent `Heartbeat`, not your bill, and telemetry adds about 4.7 MB per day for an 8-GPU VM in Log Analytics; reconcile billing with Cost Management.
+
 ## Steps
 
-**Deployment order.** Azure Monitor first, then each GPU VM; the one command in step 4 does the first four items in this order:
+Run the offline tests locally, then configure Azure Monitor and onboard GPU VMs from Azure Cloud Shell:
 
-| Order | Where | What | Script |
-|---|---|---|---|
-| 1 | Azure subscription | Deploy Azure Monitor: Log Analytics workspace, `GpuMetrics_CL` table, data collection endpoint and rule | [`scripts/setup-workspace.sh`](scripts/setup-workspace.sh) |
-| 2 | Each GPU VM, Azure side | Managed identity, Azure Monitor Agent, association with the rule and endpoint | [`scripts/onboard-vm.sh`](scripts/onboard-vm.sh) |
-| 3 | Each GPU VM, inside through Run Command | Start DCGM (`systemctl enable --now nvidia-dcgm`), install and start the `gpumon` collector | [`vm/gpu_collector.py`](vm/gpu_collector.py) |
-| 4 | Log Analytics | Wait for every VM's rows | [`scripts/configure.sh`](scripts/configure.sh) |
+| Order | Where | What | Command | Takes about |
+|---|---|---|---|---|
+| 1 | Local workstation | Download scripts and run all 126 offline tests | `python -m unittest discover -s tests -v` | not recorded |
+| 2 | Azure Cloud Shell (Bash) | Read-only preflight on target GPU VMs | `./scripts/configure.sh -c gpu-hours.env -p` | ~1 min (52 s on 1 VM in `configure-2`) |
+| 3 | Azure Cloud Shell (Bash) | Deploy Azure Monitor, onboard VMs and wait for GPU rows | `./scripts/configure.sh -c gpu-hours.env` | ~10 min (588 s; rerun 441 s in `configure-2`) |
+| 4 | Azure Cloud Shell (Bash) | Deploy the Azure portal workbook | `./scripts/deploy-workbook.sh -g "$WORKSPACE_RG" -w "$WORKSPACE_NAME"` | not recorded |
+| 5 | Azure Cloud Shell (Bash) | Create a read-only query identity and verify one query | `./scripts/create-query-identity.sh -g "$WORKSPACE_RG" -w "$WORKSPACE_NAME"` | ~2 min (126 s; rerun 40 s; query ~7 s in `auth-1`) |
 
 **Prerequisites.**
 - Work in Azure Cloud Shell (Bash); no SSH to any VM;
@@ -46,12 +65,27 @@ Metrics:
 - GPU VMs with the NVIDIA driver and DCGM ([Azure HPC images](https://learn.microsoft.com/azure/virtual-machines/azure-hpc-vm-images) include both); standalone VMs or a Flexible scale set;
 - Outbound HTTPS from the VMs to Azure Monitor.
 
-**1. Download the scripts.**
+**1. Download the scripts and run the offline tests.**
 
 ```bash
 git clone --filter=blob:none --sparse https://github.com/david-xinyuwei/david-share.git
 cd david-share && git sparse-checkout set Deep-Learning/Azure-GPU-Hours-Monitoring
 cd Deep-Learning/Azure-GPU-Hours-Monitoring && chmod +x scripts/*.sh
+```
+
+Verify the collector, queries, scripts and evidence locally before touching Azure (details in [docs/TESTING.md](docs/TESTING.md)):
+
+```bash
+pip install -r examples/requirements.txt
+python -m unittest discover -s tests -v
+```
+
+Expected end of output:
+
+```text
+Ran 126 tests in ...
+
+OK
 ```
 
 **2. Fill in the settings file.** The subscription, resource groups and IDs are typed once, here; later commands read variables from this file and from the `gpu-hours.outputs.env` it produces:
@@ -84,7 +118,14 @@ Each VM prints `OK gpus: <n> dcgm: <version>`. A `NOT_READY` line names what is 
 ./scripts/configure.sh -c gpu-hours.env
 ```
 
-It does items 1–4 of the deployment order, does not reboot VMs or touch running training, and is safe to rerun. At the end it writes `WORKSPACE_GUID`, `WORKSPACE_RESOURCE_ID`, `DCR_ID` and `DCE_ID` to `gpu-hours.outputs.env`.
+It runs the four deployment stages below in order, does not reboot VMs or touch running training, and is safe to rerun. At the end it writes `WORKSPACE_GUID`, `WORKSPACE_RESOURCE_ID`, `DCR_ID` and `DCE_ID` to `gpu-hours.outputs.env`.
+
+| Stage | Where | What | Script |
+|---|---|---|---|
+| 1 | Azure subscription | Deploy Azure Monitor: Log Analytics workspace, `GpuMetrics_CL` table, data collection endpoint and rule | [`scripts/setup-workspace.sh`](scripts/setup-workspace.sh) |
+| 2 | Each GPU VM, Azure side | Managed identity, Azure Monitor Agent, association with the rule and endpoint | [`scripts/onboard-vm.sh`](scripts/onboard-vm.sh) |
+| 3 | Each GPU VM, inside through Run Command | Start DCGM (`systemctl enable --now nvidia-dcgm`), install and start the `gpumon` collector | [`vm/gpu_collector.py`](vm/gpu_collector.py) |
+| 4 | Log Analytics | Wait for every VM's rows | [`scripts/configure.sh`](scripts/configure.sh) |
 
 | Exit | Meaning | What to do |
 |---|---|---|
@@ -153,9 +194,9 @@ From Python, use the reference client: `python examples/gpu_hours_client.py --cr
 | [`per_job`](kql/per_job.kql), [`per_submitter`](kql/per_submitter.kql) | AML job, with submitter and status; submitter |
 | [`live`](kql/live.kql) | latest row for each job on each GPU |
 
-**Common issues.**
+### If a step stops
 
-| Symptom | What to do |
+| You see | Do |
 |---|---|
 | `AuthorizationFailed` in step 4 | Get Contributor on the resource groups; without subscription diagnostic-settings rights, leave `AML_WORKSPACE_ID` empty for now |
 | Exit 3, one VM never sends rows | Allow the `AzureMonitor` service tag in the NSG; check the agent and collector: `az vm run-command invoke -g "$VM_RG" -n "$VM_NAME" --command-id RunShellScript --scripts "systemctl is-active gpumon nvidia-dcgm"` |
@@ -173,6 +214,28 @@ source gpu-hours.outputs.env
 
 ## Results
 
+5 results, in the order of the runs:
+
+1. [Result 1: Known-load minute classification and KQL parity](#result-1-known-load-minute-classification-and-kql-parity): 8 full, 3 held and 5 partial minutes as scheduled; KQL equals Python on 13 compared values (`validation-1`, 99.39 % telemetry coverage).
+2. [Result 2: Two-user GPU sharing and clean-copy replay](#result-2-two-user-gpu-sharing-and-clean-copy-replay): 0.042 busy GPU-hours each for `user-1` and `user-2`, splitting 3 shared minutes half and half, with 15 compared values matching (`replay-1`).
+3. [Result 3: One-command setup, rerun and workbook visibility](#result-3-one-command-setup-rerun-and-workbook-visibility): 588 s end to end (exit 0), 441 s idempotent rerun and 91.7 % coverage (`configure-2`); the portal workbook displays 13.28 allocated and 13.07 observed GPU-hours (98.4 % coverage).
+4. [Result 4: Per-job and per-submitter AML attribution](#result-4-per-job-and-per-submitter-aml-attribution): 3 AML jobs under 1 Linux user split into 0.150 total busy GPU-hours (3 shared minutes split half and half), with 11 values and 28 fields matching Python (`jobs-1`).
+5. [Result 5: App-registration sign-in and access rejection](#result-5-app-registration-sign-in-and-access-rejection): 8 views returned HTTP 200, wrong secret returned HTTP 401 (exit 4) and a workspace without the role returned HTTP 403 (exit 5) (`auth-1`).
+
+Where they come from: four GPU runs (`validation-1`, `replay-1`, `configure-2`, `jobs-1`) on one `Standard_NC40ads_H100_v5` (one H100 NVL, DCGM 3.3.9) in Spain Central and one sign-in run (`auth-1`) in Sweden Central. Full inputs, procedures, boundaries and offline recomputation are in [VALIDATION.md](VALIDATION.md), raw projected records in [`evidence/`](evidence/) (summarized in [`evidence/measurements.json`](evidence/measurements.json)), and the 126 offline checks in [docs/TESTING.md](docs/TESTING.md).
+
+### Result 1: Known-load minute classification and KQL parity
+
+In `validation-1`, a synthetic load scheduled 8 full, 3 held and 5 partial minutes on one GPU. The pipeline recorded the same 8 full, 3 held and 5 partial minutes plus 1 startup held minute, with 99.39 % telemetry coverage (163 `Heartbeat` minutes, 162 GPU rows) and 0.0 difference across all 13 KQL values recomputed in Python; details are in [VALIDATION.md](VALIDATION.md).
+
+### Result 2: Two-user GPU sharing and clean-copy replay
+
+In `replay-1`, the step scripts ran verbatim against a new resource group and two Linux users overlapped on one GPU: `user-1` and `user-2` each received 0.042 busy GPU-hours (3 shared minutes split half and half), KQL matched Python on all 15 compared values, and the test resource group was removed cleanly.
+
+### Result 3: One-command setup, rerun and workbook visibility
+
+In `configure-2`, `./scripts/configure.sh -c gpu-hours.env` went from one settings file to fresh GPU rows in 588 s (exit 0), reran idempotently in 441 s reusing the same workspace, DCR, DCE and Reader assignment, reported 91.7 % telemetry coverage without counting unknown time as idle, and left the test resource group deleted after cleanup.
+
 **The workbook in the portal.** Screenshots from the test subscription; VM and Linux user names replaced with `gpu-vm-1` and `user-N`:
 
 <img src="images/workbook-summary.png" width="900" alt="Workbook in the Azure portal: metric definitions, time range and the summary view, 13.28 allocated, 13.07 observed and 0.22 unknown GPU-hours, 98.4 % coverage">
@@ -182,6 +245,8 @@ source gpu-hours.outputs.env
 <img src="images/workbook-trend-user.png" width="900" alt="Workbook in the Azure portal: per-minute SM Active chart and the per-user view">
 
 Time range, VMs and busy threshold are selectable at the top. Besides these panels the workbook shows sampling status, memory, power, the last 15 minutes of samples and GPUs without load for an hour. The per-job and per-submitter views appear only when job tracking is on.
+
+### Result 4: Per-job and per-submitter AML attribution
 
 **What each AML job used and who submitted it.** Three AML jobs ran as one Linux user; `per_job` returned (job and account names replaced):
 
@@ -194,6 +259,10 @@ Time range, VMs and busy threshold are selectable at the top. Besides these pane
 
 The three jobs add up to 0.150 busy GPU-hours, the Linux user's total; the 3 minutes two jobs shared count half for each.
 <!-- END GENERATED: jobs-table -->
+
+### Result 5: App-registration sign-in and access rejection
+
+In `auth-1`, `create-query-identity.sh` created a workspace-only `Log Analytics Reader` app registration (126 s; idempotent rerun 40 s). `query-gpu-hours.sh` and `examples/gpu_hours_client.py` returned HTTP 200 on all 8 views, while a wrong client secret stopped with HTTP 401 (exit 4) and a workspace without the role stopped with HTTP 403 (exit 5).
 
 **Measured runs.** On one `Standard_NC40ads_H100_v5` (one H100 NVL, DCGM 3.3.9). The input, procedure, result and boundary of each run, and how to recompute them offline, are in [VALIDATION.md](VALIDATION.md):
 
@@ -214,4 +283,4 @@ The three jobs add up to 0.150 busy GPU-hours, the Linux user's total; the 3 min
 - Allocated hours come from the agent heartbeat, not your bill; reconcile with Cost Management.
 - Data volume: about 4.7 MB per day for one 8-GPU VM, billed at your region's Log Analytics price.
 
-**Repository.** [`scripts/`](scripts/) setup scripts · [`vm/`](vm/) collector · [`azure/`](azure/) data collection rule and workbook template · [`kql/`](kql/) eight views · [`examples/`](examples/) reference client · [`evidence/`](evidence/) measured data · [`images/`](images/) figures · [`tests/`](tests/) and [`tools/`](tools/) offline checks (`python -m unittest discover -s tests`, run by CI on every commit).
+**Repository.** [`scripts/`](scripts/) setup scripts · [`vm/`](vm/) collector · [`azure/`](azure/) data collection rule and workbook template · [`kql/`](kql/) eight views · [`examples/`](examples/) reference client · [`evidence/`](evidence/) measured data · [`images/`](images/) figures · [`docs/`](docs/) test guide ([`docs/TESTING.md`](docs/TESTING.md)) · [`tests/`](tests/) and [`tools/`](tools/) offline checks (`python -m unittest discover -s tests`, run by CI on every commit).

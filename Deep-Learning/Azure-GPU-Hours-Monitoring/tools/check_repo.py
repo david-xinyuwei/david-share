@@ -30,6 +30,10 @@ VALIDATION_ORDER = {
     "cn": ["架构与指标口径", "配置命令实际执行了什么", "查询细节", "单台 H100 VM 上的实测验证", "测试与离线校验", "边界、目录与资料"],
 }
 MAX_TABLE_COLUMNS = 4
+STEPS_OVERVIEW_HEADERS = (
+    ("Order", "Where", "What", "Command", "Takes about"),
+    ("顺序", "在哪里", "做什么", "命令", "大约用时"),
+)
 TOP_LEVEL_EXEMPT = {".gitattributes", ".gitignore", "README.md", "VALIDATION.md", "__pycache__"}
 FORBIDDEN = [
     (re.compile(r"(?i)sungrow|geek\s*plus|极智嘉|阳光电源"), "customer name"),
@@ -153,9 +157,11 @@ def check_table_shape(lang: str, text: str, errors: list[str]) -> None:
             continue
         if rows:
             widths = {len(re.split(r"(?<!\\)\|", r)) - 2 for r in rows}
+            header_cells = tuple(c.strip() for c in re.split(r"(?<!\\)\|", rows[0])[1:-1])
+            allowed_width = 5 if header_cells in STEPS_OVERVIEW_HEADERS else MAX_TABLE_COLUMNS
             if len(widths) != 1:
                 errors.append(f"{lang}: TABLE_SHAPE {rows[0][:60]!r}")
-            elif next(iter(widths)) > MAX_TABLE_COLUMNS:
+            elif next(iter(widths)) > allowed_width:
                 errors.append(f"{lang}: TABLE_TOO_WIDE {next(iter(widths))} columns: {rows[0][:60]!r}")
             rows = []
 

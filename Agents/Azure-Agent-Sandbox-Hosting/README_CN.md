@@ -2,6 +2,7 @@
 
 [![Paths](https://img.shields.io/badge/paths-A%20%C2%B7%20B%20%C2%B7%20C%20%C2%B7%20D%20%C2%B7%20E-0078D4)](#目的)
 [![Measured](https://img.shields.io/badge/measured-East%20US%202%2C%202026--09--22%20to%2010--18-0078D4)](#实现效果)
+[![Offline tests](https://img.shields.io/badge/offline%20tests-215%20passed-0078D4)](docs/TESTING_CN.md)
 [![Docs CI](https://github.com/david-xinyuwei/david-share/actions/workflows/agent-sandbox-hosting-ci.yml/badge.svg)](https://github.com/david-xinyuwei/david-share/actions/workflows/agent-sandbox-hosting-ci.yml)
 
 作者：魏新宇 — Microsoft AI Lead Senior System Engineer · [English](README.md)
@@ -43,7 +44,32 @@
 - **冷启动速度与预热池（Warm Pool）：** 面向 ToC 用户的交互式场景最关注两点：冷启动速度与成本。如果不配预热池，基于 Kubernetes 的沙箱（C/D）在新节点上会遭遇拉取镜像或挂卷的冷启动耗时，除非自行维护预热池（如 `agent-sandbox` 的 `SandboxWarmPool`）。ACA Sandboxes（A，不挂私有 Blob 卷时中位数 <!--v:a.nv.create.median-->1.35<!--/v--> s 进入 Running）由平台维护预热池；运行在自有 Azure VM 上的 E2B（E）则通过本地模板快照启动 2 GiB 的 `code-interpreter-v1` Firecracker 沙箱，中位数 <!--v:e.ci.create.median-->0.08<!--/v--> s（5 个冷启动会话中 <!--v:e.ci.d_sandbox_ready.range-->0.069–0.13<!--/v--> s），同一主机连续创建 20 次为 <!--v:e.h.create.range-->0.088–0.56<!--/v--> s（2026-10-18）。
 - **成本结构 —— 生命周期管理 + 状态保持 + 恢复速度（ACA 强项） vs Spot 竞价节点（AKS/VM 强项）：** 面对带有大量空闲长尾的潮汐式会话，**ACA（方案 A）在生命周期管理、状态保持与恢复速度上更强**：挂起后自动保存完整内存与磁盘快照（不挂卷时恢复 → Running 中位数 <!--v:a.nv.resume.median-->1.22<!--/v--> s），Stopped 期间不收 CPU/内存费且不占并发活跃核数配额。反过来，**AKS（方案 C）与自建 VM（方案 E）可以使用 [Azure Spot 节点池 / Spot VM](https://learn.microsoft.com/azure/aks/spot-node-pool)**（或预留实例 RI / Savings Plan）大幅压低持续高负载或可容忍中断场景下的单核小时成本——这是按 Serverless 档位计费的 ACA 不具备的；若用 AKS Spot 跑有状态沙箱，业务需自行处理 Spot 驱逐时的状态落盘与重建。
 
+本仓库回答的 4 个问题：
+
+1. 每条路径的 micro-VM 跑在哪里，底层 VMM 和内核是什么，节点归谁？
+2. 去掉模型回答耗时后，5 条路径的沙箱创建、恢复和替换分别要多少秒？
+3. 哪些路径不挂外置存储也能跨挂起和恢复保留状态，D 和 E 的并发上限受什么限制？
+4. 在 East US 2 的 25 次实测分别观察到了什么，这些数字的边界在哪里？
+
+直接看结果请转到[实现效果](#实现效果)，按步骤部署与调用请转到[操作步骤](#操作步骤)，查看每次实测的输入原文与完整数据表见 [VALIDATION_CN.md](VALIDATION_CN.md)，离线测试说明见 [docs/TESTING_CN.md](docs/TESTING_CN.md)。
+
+开始之前要知道 4 点：
+
+- **实测时间与区域：** 全部 25 次实测均于 2026-09-22 至 2026-10-18 在 Azure East US 2 完成，使用 `gpt-5.4-mini`、Azure CLI 2.88.0、`azd` 1.34.1 与 Python 3.13（以记录为准）。
+- **截至 2026-10-23 的成熟度：** A（2026-09-23 GA）、B（2026-06 GA）和 C（AKS Pod Sandboxing 2025-11-18 GA，`agent-sandbox` v0.5.2 开源）均已公开可用；D 处于私有预览，需向产品组申请开通与示例；E 在自有 Gen2 VM 上运行开源 E2B Embed（`588e5b9`）。
+- **数字口径与适用边界：** 这些是在不同 agent 容器和客户端位置上的小样本现场实测（n=3 到 n=20），不是相同容器基准测试，也不是 SLA。
+- **计费资源与清理：** 部署会产生计费的 Azure 资源（D 保底 <!--v:d.cost_floor.value-->0.484<!--/v--> USD/h；E 单 VM 保底 <!--v:e.cost_floor.value-->0.344<!--/v--> USD/h）；下线命令列在[操作步骤](#操作步骤)末尾，仅在资源所有者批准后执行。
+
 ## 实现效果
+
+按上方问题的顺序，4 个结果：
+
+1. [各路径的 micro-VM 隔离边界与节点归属](#结果-1各路径的-micro-vm-隔离边界与节点归属)：4 条路径的实测读回显示 guest 内核分别为 <!--v:a.isolation.guest_kernel-->6.12.8+<!--/v-->（A）、<!--v:c.isolation.guest_kernel-->6.6.137.mshv1-1.azl3<!--/v-->（C）和 <!--v:e.h.isolation.guest_kernel-->6.1.177+<!--/v-->（E），D 的 Kata 节点内核为 <!--v:d.node_kernel.value-->6.6.137.mshv2-2.azl3<!--/v-->，B 为 Learn 文档说明的每会话 VM 级隔离。
+2. [沙箱创建、恢复与替换耗时](#结果-2沙箱创建恢复与替换耗时)：不挂外部卷时，创建到就绪中位数分别为 <!--v:e.ci.create.median-->0.08<!--/v--> s（E）、<!--v:a.nv.create.median-->1.35<!--/v--> s（A）、<!--v:b.sess.create.median-->6.69<!--/v--> s（B）、<!--v:d.pod_ready.range-->8–10<!--/v--> s（D，镜像已缓存）和 <!--v:c.n.apply_ready.median-->16.45<!--/v--> s（C）；恢复到就绪中位数分别为 <!--v:e.ci.resume.median-->0.64<!--/v--> s（E）、<!--v:a.nv.resume.median-->1.22<!--/v--> s（A）和 <!--v:c.p.resume_ready.median-->15.93<!--/v--> s（C）。
+3. [存储、内存快照与容量上限](#结果-3存储内存快照与容量上限)：A 不挂 Blob 卷时对话保住 3/3（挂卷后创建中位数升至 <!--v:a.create.median-->24.25<!--/v--> s），C 挂 Blob PVC 不增加可测启动耗时（<!--v:c.p.apply_ready.median-->16.46<!--/v--> s 对比 <!--v:c.n.apply_ready.median-->16.45<!--/v--> s），D 每个 `Standard_D4s_v5` 节点最多放 <!--v:d.capacity.per_node-->5<!--/v--> 个会话，E 每个 2 GiB 沙箱占 <!--v:e.h.reserve.per_sandbox-->1024<!--/v--> 个大页（`HUGEPAGES=4096` 放 <!--v:e.h.reserve.fit-->3<!--/v--> 个，`HUGEPAGES=8448` 放 <!--v:e.s.reserve.fit-->8<!--/v--> 个）。
+4. [全部 25 次实测记录与边界](#结果-4全部-25-次实测记录与边界)：2026-09-22 至 2026-10-18 在 East US 2 完成 A–E 共 25 次脱敏实测，保底费用为 <!--v:d.cost_floor.value-->0.484<!--/v--> USD/h（D）和 <!--v:e.cost_floor.value-->0.344<!--/v--> USD/h（E）。
+
+数据来源：所有数字都由 [`evidence/runs/`](evidence/runs/) 中 25 份脱敏 JSON 运行记录重建到 [`evidence/measurements.json`](evidence/measurements.json)，并与 [`evidence/claims.json`](evidence/claims.json) 校验；每次实测的输入原文、明细表与边界见 [VALIDATION_CN.md](VALIDATION_CN.md#实测记录)，离线验证套件说明见 [docs/TESTING_CN.md](docs/TESTING_CN.md)。
 
 看结果时要用到的几个词：
 
@@ -55,6 +81,8 @@
 | pod 丢失（pod lost） | 删除会话所在的 pod 或沙箱，由 Kubernetes 或调用方重新创建 |
 | micro-VM | 每个沙箱、会话或 pod 一个带独立 guest 内核的轻量虚拟机（AKS 上是 Kata Containers；ACA 沙箱内读到的 VMM 是 Cloud Hypervisor；E2B 在 KVM 上运行 Firecracker） |
 
+### 结果 1：各路径的 micro-VM 隔离边界与节点归属
+
 **每条路径的 micro-VM 跑在哪里。** A、C、D、E 来自实测读回，B 来自 Learn 写明的隔离边界：
 
 | | A · ACA Sandboxes | B · Foundry hosted agent | C · AKS + agent-sandbox | D · BYO-AKS | E · E2B on Azure VM |
@@ -65,6 +93,8 @@
 | 节点归谁 | 微软 | 微软 | 你 | 你 | 你 |
 
 B 的“每会话一个、VM 级隔离”是 `SOURCE_FACT`，不是本地读回的 VMM 或内核结果。C 和 D 用的是同一个 Kata runtime class，所以隔离方式并不能区分它们，真正的区别在于由谁来运行平台。E 在你自己的 Azure Gen2 VM 内直接经 `/dev/kvm` 运行 Firecracker。
+
+### 结果 2：沙箱创建、恢复与替换耗时
 
 **只比较沙箱自身的秒数。** 下面的对比表只计时三件事：平台把沙箱、会话或 pod 从创建到就绪要多久，把挂起的沙箱恢复到重新就绪要多久，以及丢失后替换要多久。表中不比较回答时间：回答时间主要反映模型、agent 和网络链路，五条路径各不相同；而且像“Where is Bangkok?”这样的问题不需要在沙箱里执行代码，它的回答时间说明不了沙箱本身。实测仍然向 agent 提问，用来核对状态有没有保住（对话历史持续增长、停止前写入的文件能读回）；这些核对和全部回答时间见 [VALIDATION_CN.md](VALIDATION_CN.md#实测记录)。A 的完整 workshop 配置会挂一个私有 Blob 卷，而 A 跨挂起保留状态并不需要它；同一次归因实测里，挂卷时 create → Running <!--v:a.attr.vnetvolume.range-->15.79–25.12<!--/v--> s，不挂卷 <!--v:a.attr.small.range-->1.6–2.7<!--/v--> s，所以表里两种都列。A 是 2026-10-18 不挂 Blob 卷的三次实测，加 2026-10-09 挂卷的三次实测和归因矩阵；B 是 2026-10-15 的三次会话接口实测和 2026-10-18 的空闲等待实测；C 是 2026-10-18 不挂卷和挂 Blob PVC 各三次实测，加 2026-09-27 的一次实测；D 是 2026-09-29 的一轮压测，加 2026-10-18 的三次会话接口实测；E 是 2026-10-17 用 `code-interpreter-v1` 做的一轮压测，加 2026-10-18 同样用它的三次补测（20 次创建/暂停/恢复循环和大页探测、两台主机、一台 `Standard_D8ds_v7`）；2026-10-14 和 2026-10-15 的实测用的是已被取代的执行方式（`base` 模板，用 `commands.run` 跑 `python3`），保留在下方实测表里。A 和 C 使用 workshop reflection agent；B 使用 Agent Framework 和 ResponsesHostServer；D 使用私有预览 sample；E 使用 Foundry Prompt Agent，它的函数工具用 E2B 的 Code Interpreter 执行代码。它们使用同一个模型和有状态交互，但不是相同容器。A、B、C 的就绪计时在客户端进行，D 取自 Kubernetes 时间戳，E 在 E2B 宿主 VM 上计时；每次实测的客户端在哪里，见 [VALIDATION_CN.md](VALIDATION_CN.md#实测记录)。请把同一行作为现场记录来读，不要当作受控的产品基准测试：
 
@@ -93,11 +123,15 @@ B 的“每会话一个、VM 级隔离”是 `SOURCE_FACT`，不是本地读回�
 
 <!-- END GENERATED: comparison -->
 
+### 结果 3：存储、内存快照与容量上限
+
 值得注意的几点：
 - **不挂私有 Blob 卷时，A 很快，会话靠 Memory 快照就能保住：** 只用镜像、VNet 和端口、不挂卷（2026-10-18），新沙箱进入 Running 的中位数为 <!--v:a.nv.create.median-->1.35<!--/v--> s（<!--v:a.nv.create.range-->1.22–2.15<!--/v--> s，n=<!--v:a.nv.create.n-->3<!--/v-->），恢复到 Running 的中位数为 <!--v:a.nv.resume.median-->1.22<!--/v--> s（<!--v:a.nv.resume.range-->0.82–4.46<!--/v--> s）；停止再恢复后，对话接着继续 <!--v:a.nv.state_kept.count-->3<!--/v-->/<!--v:a.nv.state_kept.n-->3<!--/v--> 次。workshop 配置里的私有 Blob 卷是可选项；挂卷时（2026-10-09）创建 → Running 中位数 <!--v:a.create.median-->24.25<!--/v--> s（<!--v:a.create.range-->24.12–44.86<!--/v--> s）。所以只为跨挂起保留会话，A 不需要外挂卷；但这时状态只存在这个沙箱里（删除沙箱后、或从别的沙箱读取状态，都没有测）。
 - **E（E2B on Azure VM）用 E2B 的 Code Interpreter 在 2 GiB 的 Firecracker 沙箱里执行 agent 的代码，沙箱通常不到一秒就建好；能同时放几个由 VM 的大页池决定：** 使用 `code-interpreter-v1` 时，agent 实测中沙箱创建中位数为 <!--v:e.ci.create.median-->0.08<!--/v--> s，连续创建 20 次为 <!--v:e.h.create.range-->0.088–0.56<!--/v--> s（其中 <!--v:e.h.create.under_0_1-->4<!--/v--> 次低于 0.1 s）。恢复并不总是这么快：agent 实测中位数为 <!--v:e.ci.resume.median-->0.64<!--/v--> s，但在同一台主机上连续 20 次循环时，恢复用了 <!--v:e.h.resume.range-->0.38–10.24<!--/v--> s，其中 <!--v:e.h.resume.over_1-->17<!--/v--> 次超过 1 s。每个沙箱一创建就占 <!--v:e.h.reserve.per_sandbox-->1024<!--/v--> 个大页，即它的全部 2 GiB，所以决定能放几个的是大页池而不是 CPU：`HUGEPAGES=4096` 的 `Standard_D4ds_v7` 能放 <!--v:e.h.reserve.fit-->3<!--/v--> 个，`HUGEPAGES=8448` 的 `Standard_D8ds_v7` 能放 <!--v:e.s.reserve.fit-->8<!--/v--> 个，都是不调模型探测出来的。Embed 按设计只有一台机器：VM 操作系统、Docker Compose 栈、网络安全规则、大页大小，以及把会话分到多台 VM，都要你自己负责；暂停的沙箱只能在暂停它的那台 VM 上恢复。
 - **D（BYO-AKS）在这次私有预览实测中，显式停止后仍能保留文件：** 镜像已缓存时会话 pod 在 <!--v:d.pod_ready.range-->8–10<!--/v--> s 内就绪；`:stop` 会结束会话 pod，下一次请求启动新 pod，停止前写入的文件读回 <!--v:d.sess.state_kept.files-->3<!--/v-->/<!--v:d.sess.state_kept.n-->3<!--/v-->（2026-10-18）。这是被测版本的行为记录，不是未来性能承诺。
 - **C 的 Blob PVC 不增加可测的启动耗时（2026-10-18）：** `kubectl apply` → Ready 不挂外部卷时中位数 <!--v:c.n.apply_ready.median-->16.45<!--/v--> s，挂已绑定的 Blob PVC 时 <!--v:c.p.apply_ready.median-->16.46<!--/v--> s；挂 PVC 时，pod 丢失和挂起/恢复后对话都接着保留，<!--v:c.p.state_kept.count-->3<!--/v-->/<!--v:c.p.state_kept.n-->3<!--/v--> 次，恢复 → Ready 中位数 <!--v:c.p.resume_ready.median-->15.93<!--/v--> s。
+
+### 结果 4：全部 25 次实测记录与边界
 
 **每次实测。** 按 A→B→C→D→E 分组，同一路径内按日期从早到晚排列，与 [VALIDATION_CN.md](VALIDATION_CN.md) 的顺序一致；该页记录每次实测的输入、过程、结果和边界：
 
@@ -145,15 +179,15 @@ B 的“每会话一个、VM 级隔离”是 `SOURCE_FACT`，不是本地读回�
 
 **执行边界：** 原始部署产生了仓库保留的历史结果，但下面这套参数化步骤尚未在全新订阅逐条重跑。D 还依赖产品组的私有示例和开通；离线 CI 不能证明云端部署成功。
 
-| 顺序 | 在哪里 | 做什么 | 入口 |
-|---|---|---|---|
-| 1 | 工作站 | 克隆、填写配置、登录 | `config/.env.example` |
-| 2 | Azure 订阅 | 创建共享底座 | workshop `module-01/setup.sh` |
-| 3 | C | 构建镜像、创建 AKS、部署 Sandbox 并打开应用 | workshop `module-03` |
-| 4 | A | 创建 sandbox group 并部署 agent 沙箱 | workshop `module-04` + `tools/aca_sandbox.py` |
-| 5 | B | 部署 hosted agent 并调用 | workshop `module-02` |
-| 6 | D | 绑定现有 AKS，部署并调用私有预览 agent | 产品组示例 |
-| 7 | E | 在 Azure Gen2 VM 上部署 E2B Embed，构建 E2B 的 Code Interpreter 模板，并由 Foundry Prompt Agent 调用 | `e2b-dev/runtime` + `e2b-dev/code-interpreter` |
+| 顺序 | 在哪里 | 做什么 | 命令 | 大约用时 |
+|---|---|---|---|---|
+| 1 | 工作站 | 克隆、填写配置、登录并运行离线检查 | `config/.env.example`、`./check-prerequisites.sh`、`python -m pytest -q` | 未记录 |
+| 2 | Azure 订阅 | 创建共享底座 | `module-01/setup.sh` | <!--v:f.deploy.value-->3<!--/v--> 分钟（2026-09-27） |
+| 3 | C | 构建镜像、创建 AKS、部署 Sandbox 并打开应用 | `module-03/prepare-agent-sandbox.sh`、`kubectl apply -f agent-sandbox.yaml` | 准备 600 s + 私有终结点 168 s + apply 44.9 s（2026-09-27） |
+| 4 | A | 创建 sandbox group 并部署 agent 沙箱 | `module-04/sandbox-deploy.sh`、`tools/aca_sandbox.py` | group 90 s + 镜像 21.9 s + 创建 21.5 s（2026-09-27） |
+| 5 | B | 部署 hosted agent 并调用 | `azd ai agent init`、`azd deploy`、`azd ai agent invoke` | init 38.4 s + gateway 部署 161 s / direct 部署 100 s（2026-09-27） |
+| 6 | D | 绑定现有 AKS，部署并调用私有预览 agent | 产品组示例（`azd provision`、`azd deploy`） | 角色分配 <!--v:d.role_assignments.value-->120<!--/v--> s + provision <!--v:d.azd_provision.value-->522<!--/v--> s + deploy <!--v:d.azd_deploy.value-->212<!--/v--> s |
+| 7 | E | 在 Azure Gen2 VM 上部署 E2B Embed，构建 `code-interpreter-v1` 并由 Foundry Prompt Agent 调用 | `docker compose up -d --wait`、`build_prod.py`、`tools/e2b_agent.py` | 新建 VM 完整安装与构建 1494 s（2026-10-18） |
 
 **A = ACA Sandboxes，B = Foundry hosted agent，C = AKS + agent-sandbox，D = BYO-AKS，E = E2B on Azure VM**。上游把 module-02 叫 Solution A、module-03 叫 Solution B、module-04 叫 Solution C；看它时以模块编号为准。只执行所选方案：B 的前置是第 1–2 步；这里 A 的完整示例复用第 3 步创建的镜像和网络，但 ACA 产品本身不依赖 AKS。D 使用已有集群和单独开通的示例，本页不会自动替你新建 D 的集群。E 在单台开启嵌套虚拟化的 Azure VM 上运行开源 E2B Embed Docker Compose 栈。
 
@@ -323,7 +357,7 @@ azd ai agent show
 cd "$HOSTING_REPO"
 ```
 
-**7. E — 在 Azure VM 上部署 E2B Embed 并构建 E2B 的 Code Interpreter 模板。** 使用暴露 `/dev/kvm` 的 Ubuntu 24.04 LTS Gen2 VM（如 `Standard_D4ds_v7`），系统盘 128 GB，装好 Docker Engine 27+ 和 Compose 2.24+，并把当前用户加入 `docker` 组（[E2B 主机要求](https://github.com/e2b-dev/runtime/blob/588e5b9500b0987bc5a700d91483b03f0ae7d2a2/embed/compose/README.md#requirements)）。模板构建需要这么大的盘：在 50 GB 系统盘上，构建因为给 E2B 数据库留的空间不够而不得不停下（`e-2026-10-15-latest`）。在子网 NSG 中把 E2B 端口限制为你的客户端 CIDR。Compose 栈在 `embed/compose/` 目录下，不在仓库根目录。在 VM 上（通过 SSH）从实测所用的提交 `588e5b9` 下载这两个文件，用我们实测记录的 SHA-256 核对，把大页池设为 4096 页（8 GiB；下载的 `.env` 里没有 `HUGEPAGES` 这一行，Compose 会用 2048，只放得下一个 `code-interpreter-v1` 沙箱），再启动。每个沙箱一创建就占 1024 页，所以 4096 页同时能放 3 个；要放更多，就在内存够的 VM 上每多一个沙箱加 1024 页（`e-2026-10-18-ci-scale` 中 `Standard_D8ds_v7` 用 8448 页放下了 8 个）：
+**7. E — 在 Azure VM 上部署 E2B Embed 并构建 E2B 的 Code Interpreter 模板。** 使用暴露 `/dev/kvm` 的 Ubuntu 24.04 LTS Gen2 VM（如 `Standard_D4ds_v7`），系统盘 128 GB，装好 Docker Engine 27+ 和 Compose 2.24+，并把当前用户加入 `docker` 组（[E2B 主机要求](https://github.com/e2b-dev/runtime/blob/588e5b9500b0987bc5a700d91483b03f0ae7d2a2/embed/compose/README.md#requirements)）。模板构建需要这么大的盘：在 50 GB 系统盘上，构建因为给 E2B 数据库留的空间不够而不得不停下（`e-2026-10-15-latest`）。在子网 NSG 中把 E2B 端口限制为你的客户端 CIDR。Compose 栈在 `embed/compose/` 目录下，不在仓库根目录。在 VM 上（通过 SSH）从实测所用的提交 `588e5b9` 下载这两个文件，用 2026-10-15 实测记录的 SHA-256 核对，把大页池设为 4096 页（8 GiB；下载的 `.env` 里没有 `HUGEPAGES` 这一行，Compose 会用 2048，只放得下一个 `code-interpreter-v1` 沙箱），再启动。每个沙箱一创建就占 1024 页，所以 4096 页同时能放 3 个；要放更多，就在内存够的 VM 上每多一个沙箱加 1024 页（`e-2026-10-18-ci-scale` 中 `Standard_D8ds_v7` 用 8448 页放下了 8 个）：
 
 ```bash
 mkdir -p "$HOME/e2b" && cd "$HOME/e2b"
@@ -367,7 +401,20 @@ python tools/e2b_agent.py "Where is Bangkok? Answer in one short sentence."
 
 成功标志：`/health` 返回 HTTP 200，响应体为 `Health check successful`；`tools/e2b_agent.py` 打印回答，例如 `Bangkok is the capital city of Thailand in Southeast Asia.`，再在 stderr 打印一行工具调用次数和 `run_code` 耗时，删除它创建的沙箱、会话和 agent 版本后以 0 退出。它使用 `.env` 里的 `PROJECT_ENDPOINT` 和 `ACA_MODEL`，用你的 `az` 登录获取 Foundry 令牌；退出码 2 表示缺少某项设置，1 表示失败或有资源没能删除。
 
-**完成。** 所选方案应已有能回答的应用及可用入口，而不是仅完成了一条测量命令。冷暖启动压测、隔离检查、历史数字重算见 [VALIDATION_CN.md](VALIDATION_CN.md#测试与离线校验)。
+**完成。** 所选方案应已有能回答的应用及可用入口，而不是仅完成了一条测量命令。冷暖启动压测、隔离检查、历史数字重算见 [VALIDATION_CN.md](VALIDATION_CN.md#测试与离线校验)；离线测试说明见 [docs/TESTING_CN.md](docs/TESTING_CN.md)。
+
+### 某一步停下来时
+
+| 路径 | 看到的现象或报错 | 原因 | 怎么处理 |
+|---|---|---|---|
+| 通用 | `tools/aca_sandbox.py` 或 `tools/e2b_agent.py` 输出 `SETTING MISSING <name>` 或退出码 2 | `.env` 中的必填变量为空或仍是 `YOUR-*` 占位符 | 填好 `.env`（第 2 步后补 `SN`，第 4 步后补 `ACA_SUBNET_ID`），执行 `set -a && . "$HOSTING_REPO/.env" && set +a` 重载后重试 |
+| C（第 3 步） | `C_ALLOW_CIDR is not set` 或 `C invocation failed: non-empty response missing` | 未填写公网出口 CIDR，或 `/reflect` 返回空 `response` | 填写 `C_ALLOW_CIDR`、重载 `.env` 后重跑；在 `$NAMESPACE` 中检查 `kubectl get pods`、`kubectl describe pod` 与 `kubectl logs` |
+| A（第 4 步） | `RegistryAuthFailed (401)`、`sandbox state Failed` 或 `still <state> after 300 s` | 托管标识拉取 ACR 鉴权失败、缺少 `Container Apps SandboxGroup Data Owner` 角色，或 VNet/私有终结点未就绪 | 执行 `python tools/aca_sandbox.py image`（改用短时 ACR token），核对 sandbox group 上的 RBAC 角色及 VNet 与私有终结点规则 |
+| B（第 5 步） | `azd deploy` 长时间停留在 creating | 托管构建或部署仍在进行中或卡住 | 查看 `azd ai agent monitor` 和门户状态；不要把超时当成功，也不要自动删除 agent |
+| D（第 6 步） | `foundry-router has no LoadBalancer address`、`500 session_creation_failed` 或 `429 aks_quota_exceeded` | `azd provision` 未完成、子网 NSG 阻断 `AzureCloud` 到 `:443`，或 Kata 节点池（每台 `Standard_D4s_v5` 节点最多 5 个会话）已满 | 检查 `foundry-system` pod、核对获准的 NSG 规则，或扩容 Kata 节点 / 清理旧会话部署 |
+| E（第 7 步） | `compose.yaml` 或 `.env` 的 `sha256sum` 校验失败 | 下载文件字节与 2026-10-15 实测记录不一致 | 此时未启动任何服务；重新运行整段下载与校验代码块以重新获取两个文件 |
+| E（第 7 步） | 构建在第 6 步报 `mmap memfd: cannot allocate memory` 或第 8 步报 `[Errno 28] No space left on device` | `HUGEPAGES` 低于 4096、系统盘小于 128 GB，或写入 `project_limits` 后等待不足 5 分钟 | 确认 128 GB 系统盘与 `HUGEPAGES=4096`（或 `HUGEPAGES=8448`），在 `psql` 输出 `INSERT 0 1` 后等足 5 分钟再重跑 `build_prod.py` |
+| E（第 7 步） | 第 20 步报 `error setting fc metrics`，或创建沙箱报 `500: Failed to place sandbox` | Firecracker 指标初始化偶发失败，或大页池已满（每个 2 GiB 沙箱占 1024 页） | 重跑 `build_prod.py` 那一行；若是大页不足，清理遗留沙箱或在内存足够的 VM 上按每沙箱 1024 页调大 `HUGEPAGES` |
 
 **下线仅在资源所有者明确批准后执行，不属于部署必做项。** 下面每条命令单独一个代码块，只运行你明确要释放的资源对应的那条；停止 AKS 只节省计算费，不会让保留资源费用归零。
 

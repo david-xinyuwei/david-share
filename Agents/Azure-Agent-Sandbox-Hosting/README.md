@@ -2,6 +2,7 @@
 
 [![Paths](https://img.shields.io/badge/paths-A%20%C2%B7%20B%20%C2%B7%20C%20%C2%B7%20D%20%C2%B7%20E-0078D4)](#purpose)
 [![Measured](https://img.shields.io/badge/measured-East%20US%202%2C%202026--09--22%20to%2010--18-0078D4)](#results)
+[![Offline tests](https://img.shields.io/badge/offline%20tests-215%20passed-0078D4)](docs/TESTING.md)
 [![Docs CI](https://github.com/david-xinyuwei/david-share/actions/workflows/agent-sandbox-hosting-ci.yml/badge.svg)](https://github.com/david-xinyuwei/david-share/actions/workflows/agent-sandbox-hosting-ci.yml)
 
 Author: Xinyu Wei — Microsoft AI Lead Senior System Engineer · [中文](README_CN.md)
@@ -43,7 +44,32 @@ What the figure shows: who owns each component and where the micro-VM boundary s
 - **Cold-start speed and warm pools:** For interactive ToC workloads, cold-start latency and unit cost are the two primary criteria. Without a prewarmed pool, Kubernetes-based sandboxes (C/D) incur image-pull or volume-mount latency on new nodes unless you maintain your own warm pool (such as `SandboxWarmPool` in `agent-sandbox`). ACA Sandboxes (A, without a private Blob volume: Running in <!--v:a.nv.create.median-->1.35<!--/v--> s median) start from a platform-managed warm pool, while E2B on a running Azure VM (E) boots a 2 GiB `code-interpreter-v1` Firecracker sandbox from a local template snapshot in <!--v:e.ci.create.median-->0.08<!--/v--> s median (<!--v:e.ci.d_sandbox_ready.range-->0.069–0.13<!--/v--> s in the 5 cold sessions), and in <!--v:e.h.create.range-->0.088–0.56<!--/v--> s over 20 creates in turn on the same host (2026-10-18).
 - **Cost structure — lifecycle + state + resume speed (ACA strength) vs Spot nodes (AKS/VM strength):** Across bursty user sessions with long idle tails, **ACA (A) is stronger on lifecycle management, state preservation and resume speed**: stopped sandboxes preserve full memory and disk state (resume → Running <!--v:a.nv.resume.median-->1.22<!--/v--> s median without a volume) while billing zero CPU/memory and consuming zero active-core quota. Conversely, **AKS (C) and self-hosted VMs (E) can use [Azure Spot node pools / Spot VMs](https://learn.microsoft.com/azure/aks/spot-node-pool)** (or Reserved Instances / Savings Plans) to lower raw vCPU-hour compute cost for sustained high-utilization or eviction-tolerant workloads—an option serverless ACA does not expose. When using AKS Spot for stateful sandboxes, your application must handle Spot eviction and state recovery from external storage.
 
+4 questions this repository answers:
+
+1. Where does each path's micro-VM run, what VMM and kernel back it, and who owns the node?
+2. How many seconds do the 5 paths take for sandbox create, resume and replacement once model answer times are removed?
+3. Which paths keep state across suspend and resume without external storage, and what limits concurrent sessions on D and E?
+4. What did the 25 measured runs observe in East US 2, and where are the limits of those numbers?
+
+Jump to [Results](#results) for the measured numbers, [Steps](#steps) to deploy and call each path, [VALIDATION.md](VALIDATION.md) for every run's verbatim inputs and tables, and [docs/TESTING.md](docs/TESTING.md) for the offline test suite.
+
+4 things to know before you start:
+
+- **Measured window and region:** all 25 runs ran in Azure East US 2 between 2026-09-22 and 2026-10-18 using `gpt-5.4-mini`, Azure CLI 2.88.0, `azd` 1.34.1 and Python 3.13 (where recorded).
+- **Maturity as of 2026-10-23:** A (GA 2026-09-23), B (GA 2026-06) and C (AKS Pod Sandboxing GA 2025-11-18, `agent-sandbox` v0.5.2 open source) are publicly available; D is a private preview requiring product-group enablement and sample access; E runs open-source E2B Embed (`588e5b9`) on your own Gen2 VM.
+- **Scope of the numbers:** these are field measurements with small samples (n=3 to n=20) across different agent containers and client locations, not an identical-container benchmark or SLA.
+- **Paid resources and cleanup:** deploying creates billed Azure resources (D floor <!--v:d.cost_floor.value-->0.484<!--/v--> USD/h; E single-VM floor <!--v:e.cost_floor.value-->0.344<!--/v--> USD/h); offboard commands sit at the end of [Steps](#steps) and run only with owner approval.
+
 ## Results
+
+4 results, in the order of the questions above:
+
+1. [Micro-VM isolation and node ownership](#result-1-micro-vm-isolation-and-node-ownership): measured read-backs on 4 paths show guest kernels <!--v:a.isolation.guest_kernel-->6.12.8+<!--/v--> (A), <!--v:c.isolation.guest_kernel-->6.6.137.mshv1-1.azl3<!--/v--> (C) and <!--v:e.h.isolation.guest_kernel-->6.1.177+<!--/v--> (E), Kata pool nodes <!--v:d.node_kernel.value-->6.6.137.mshv2-2.azl3<!--/v--> (D), and Learn's per-session VM isolation on B.
+2. [Sandbox create, resume and replacement times](#result-2-sandbox-create-resume-and-replacement-times): without an external volume, create → ready medians are <!--v:e.ci.create.median-->0.08<!--/v--> s (E), <!--v:a.nv.create.median-->1.35<!--/v--> s (A), <!--v:b.sess.create.median-->6.69<!--/v--> s (B), <!--v:d.pod_ready.range-->8–10<!--/v--> s (D, cached) and <!--v:c.n.apply_ready.median-->16.45<!--/v--> s (C); resume → ready medians are <!--v:e.ci.resume.median-->0.64<!--/v--> s (E), <!--v:a.nv.resume.median-->1.22<!--/v--> s (A) and <!--v:c.p.resume_ready.median-->15.93<!--/v--> s (C).
+3. [Storage, memory snapshots and capacity limits](#result-3-storage-memory-snapshots-and-capacity-limits): A keeps conversations 3/3 without a Blob volume (adding it raises create to <!--v:a.create.median-->24.25<!--/v--> s median), C's Blob PVC adds no measurable startup cost (<!--v:c.p.apply_ready.median-->16.46<!--/v--> s vs <!--v:c.n.apply_ready.median-->16.45<!--/v--> s), D fits at most <!--v:d.capacity.per_node-->5<!--/v--> sessions per `Standard_D4s_v5` node, and E reserves <!--v:e.h.reserve.per_sandbox-->1024<!--/v--> hugepages per 2 GiB sandbox (<!--v:e.h.reserve.fit-->3<!--/v--> at `HUGEPAGES=4096`, <!--v:e.s.reserve.fit-->8<!--/v--> at `HUGEPAGES=8448`).
+4. [All 25 measured runs and their limits](#result-4-all-25-measured-runs-and-their-limits): 25 redacted runs across paths A–E in East US 2 from 2026-09-22 to 2026-10-18, with cost floors of <!--v:d.cost_floor.value-->0.484<!--/v--> USD/h (D) and <!--v:e.cost_floor.value-->0.344<!--/v--> USD/h (E).
+
+Where they come from: all numbers are rebuilt from the 25 redacted JSON run records in [`evidence/runs/`](evidence/runs/) into [`evidence/measurements.json`](evidence/measurements.json) and checked against [`evidence/claims.json`](evidence/claims.json); every run's verbatim prompts, tables and boundaries live in [VALIDATION.md](VALIDATION.md#measured-runs), and the offline verification suite is documented in [docs/TESTING.md](docs/TESTING.md).
 
 Words used in the results:
 
@@ -55,6 +81,8 @@ Words used in the results:
 | Pod lost | Delete the session's pod or sandbox; Kubernetes or the caller creates a replacement |
 | Micro-VM | A lightweight VM with its own guest kernel per sandbox, session or pod (Kata Containers on AKS; Cloud Hypervisor read back inside ACA; Firecracker on KVM in E2B) |
 
+### Result 1: Micro-VM isolation and node ownership
+
 **Where each path's micro-VM runs.** Measured read-backs for A, C, D and E, plus Learn's documented boundary for B:
 
 | | A · ACA Sandboxes | B · Foundry hosted agent | C · AKS + agent-sandbox | D · BYO-AKS | E · E2B on Azure VM |
@@ -65,6 +93,8 @@ Words used in the results:
 | Who owns the node | Microsoft | Microsoft | You | You | You |
 
 B's per-session VM-isolated boundary is a `SOURCE_FACT`, not a local VMM or kernel read-back. C and D use the same Kata runtime class, so isolation does not separate them: who runs the platform does. E runs Firecracker directly on `/dev/kvm` inside your Azure Gen2 VM.
+
+### Result 2: Sandbox create, resume and replacement times
 
 **Only the sandbox's own seconds.** The comparison below times how long each platform takes to create a sandbox, session or pod until it is ready, to resume a suspended one until it is ready again, and to replace a lost one. It leaves out answer times: they mostly measure the model, the agent and the network path, which differ between the five paths, and a question such as "Where is Bangkok?" needs no code to run in the sandbox, so its answer time says nothing about the sandbox. The runs still asked the agent questions to check that its state survived (the history kept growing, a file written before a stop was read back); those checks and every answer time are in [VALIDATION.md](VALIDATION.md#measured-runs). A's full workshop specification attaches a private Blob volume that A does not need to keep state across suspend; in one attribution run create → Running took <!--v:a.attr.vnetvolume.range-->15.79–25.12<!--/v--> s with it and <!--v:a.attr.small.range-->1.6–2.7<!--/v--> s without, so the table shows both. A is three runs without the Blob volume on 2026-10-18, and three runs with it plus the attribution matrix on 2026-10-09; B is three session-API runs on 2026-10-15 and the idle-wait runs of 2026-10-18; C is three runs without and three with the Blob PVC on 2026-10-18 plus the single run of 2026-09-27; D is one benchmark campaign on 2026-09-29 plus three session-API runs on 2026-10-18; E is one benchmark campaign with `code-interpreter-v1` on 2026-10-17 plus three runs with it on 2026-10-18 (20 create/pause/resume cycles and a hugepage probe, two hosts, and a `Standard_D8ds_v7`); the runs of 2026-10-14 and 2026-10-15 used the superseded executor (`base` template, `python3` through `commands.run`) and stay in the run table below. A and C use the workshop reflection agent; B uses its Agent Framework agent with ResponsesHostServer; D uses the private-preview sample; E uses a Foundry Prompt Agent whose function tool runs its code with E2B's Code Interpreter. All use the same model and a stateful interaction, but not the same container. A's, B's and C's ready clocks run on the client, D's come from Kubernetes timestamps and E's run on the E2B host VM; where each client was is in [VALIDATION.md](VALIDATION.md#measured-runs). Compare within a row as a field report, not as a controlled product benchmark:
 
@@ -93,11 +123,15 @@ Resume starts after suspension has finished; stop and idle waiting are excluded.
 
 <!-- END GENERATED: comparison -->
 
+### Result 3: Storage, memory snapshots and capacity limits
+
 What stands out:
 - **Without the private Blob volume, A is fast and keeps the session through its Memory snapshot:** with the image, VNet and port but no volume (2026-10-18), a new sandbox was Running in <!--v:a.nv.create.median-->1.35<!--/v--> s median (<!--v:a.nv.create.range-->1.22–2.15<!--/v--> s, n=<!--v:a.nv.create.n-->3<!--/v-->) and resumed to Running in <!--v:a.nv.resume.median-->1.22<!--/v--> s median (<!--v:a.nv.resume.range-->0.82–4.46<!--/v--> s); after stop and resume the conversation continued in <!--v:a.nv.state_kept.count-->3<!--/v-->/<!--v:a.nv.state_kept.n-->3<!--/v--> runs. The private Blob volume of the workshop specification is optional; with it (2026-10-09) create → Running took <!--v:a.create.median-->24.25<!--/v--> s median (<!--v:a.create.range-->24.12–44.86<!--/v--> s). So A needs no external volume just to keep a session across suspend; the state then lives only in that sandbox (deleting the sandbox, or reading the state from another one, was not tested).
 - **E (E2B on Azure VM) runs the agent's code with E2B's Code Interpreter in a 2 GiB Firecracker sandbox, usually created in a fraction of a second; how many fit at once is set by the VM's hugepage pool:** with `code-interpreter-v1`, sandbox creation took <!--v:e.ci.create.median-->0.08<!--/v--> s median in the agent runs and <!--v:e.h.create.range-->0.088–0.56<!--/v--> s over 20 creates in turn (<!--v:e.h.create.under_0_1-->4<!--/v--> of them under 0.1 s). Resume is not always that fast: <!--v:e.ci.resume.median-->0.64<!--/v--> s median in the agent runs, but over 20 back-to-back cycles on the same host it took <!--v:e.h.resume.range-->0.38–10.24<!--/v--> s, <!--v:e.h.resume.over_1-->17<!--/v--> of them over 1 s. Each sandbox took <!--v:e.h.reserve.per_sandbox-->1024<!--/v--> hugepages, its whole 2 GiB, as soon as it was created, so the pool, not the CPU, set how many fit: <!--v:e.h.reserve.fit-->3<!--/v--> on a `Standard_D4ds_v7` with `HUGEPAGES=4096` and <!--v:e.s.reserve.fit-->8<!--/v--> on a `Standard_D8ds_v7` with `HUGEPAGES=8448`, both probed with no model. Embed is one machine by design: you own the VM OS, Docker Compose stack, network rules, hugepage sizing and any spreading over several VMs, and a paused sandbox can only resume on the VM that paused it.
 - **D (BYO-AKS) keeps files across an explicit stop in the measured private-preview build:** the session pod was Ready in <!--v:d.pod_ready.range-->8–10<!--/v--> s with the image cached, and `:stop` ends the session pod: the next request starts a new one, and the file written before the stop was read back <!--v:d.sess.state_kept.files-->3<!--/v-->/<!--v:d.sess.state_kept.n-->3<!--/v--> (2026-10-18). This records the tested build's behavior, not a future performance commitment.
 - **C's Blob PVC adds no measurable startup time (2026-10-18):** `kubectl apply` → Ready took <!--v:c.n.apply_ready.median-->16.45<!--/v--> s median without an external volume and <!--v:c.p.apply_ready.median-->16.46<!--/v--> s with the already-bound Blob PVC; with the PVC the conversation survived pod loss and suspend/resume in <!--v:c.p.state_kept.count-->3<!--/v-->/<!--v:c.p.state_kept.n-->3<!--/v--> runs, and resume → Ready took <!--v:c.p.resume_ready.median-->15.93<!--/v--> s median.
+
+### Result 4: All 25 measured runs and their limits
 
 **Measured runs.** Grouped A–E, then by date from oldest to newest within each path, in the same order as [VALIDATION.md](VALIDATION.md), which records each run's input, procedure, result and boundary:
 
@@ -145,15 +179,15 @@ What stands out:
 
 **Execution boundary:** the original deployments produced the retained historical results, but this parameterized sequence has not been re-run end to end in a fresh subscription. D also requires the product group's private sample and approval. Offline CI does not certify a successful cloud deployment.
 
-| Order | Where | Action | Entry |
-|---|---|---|---|
-| 1 | Workstation | Clone, configure and sign in | `config/.env.example` |
-| 2 | Azure subscription | Create the shared foundation | workshop `module-01/setup.sh` |
-| 3 | C | Build the image, create AKS, deploy the Sandbox and open the app | workshop `module-03` |
-| 4 | A | Create the sandbox group and deploy the agent sandbox | workshop `module-04` + `tools/aca_sandbox.py` |
-| 5 | B | Deploy the hosted agent and invoke it | workshop `module-02` |
-| 6 | D | Bind an existing AKS, deploy and invoke the private-preview agent | product-group sample |
-| 7 | E | Deploy E2B Embed on an Azure Gen2 VM, build E2B's Code Interpreter template and invoke it from a Foundry Prompt Agent | `e2b-dev/runtime` + `e2b-dev/code-interpreter` |
+| Order | Where | What | Command | Takes about |
+|---|---|---|---|---|
+| 1 | Workstation | Clone, configure, sign in and run offline checks | `config/.env.example`, `./check-prerequisites.sh`, `python -m pytest -q` | not recorded |
+| 2 | Azure subscription | Create the shared foundation | `module-01/setup.sh` | <!--v:f.deploy.value-->3<!--/v--> min (2026-09-27) |
+| 3 | C | Build the image, create AKS, deploy the Sandbox and open the app | `module-03/prepare-agent-sandbox.sh`, `kubectl apply -f agent-sandbox.yaml` | 600 s prep + 168 s private link + 44.9 s apply (2026-09-27) |
+| 4 | A | Create the sandbox group and deploy the agent sandbox | `module-04/sandbox-deploy.sh`, `tools/aca_sandbox.py` | 90 s group + 21.9 s image + 21.5 s create (2026-09-27) |
+| 5 | B | Deploy the hosted agent and invoke it | `azd ai agent init`, `azd deploy`, `azd ai agent invoke` | 38.4 s init + 161 s gateway / 100 s direct deploy (2026-09-27) |
+| 6 | D | Bind an existing AKS, deploy and invoke the private-preview agent | product-group sample (`azd provision`, `azd deploy`) | <!--v:d.role_assignments.value-->120<!--/v--> s RBAC + <!--v:d.azd_provision.value-->522<!--/v--> s provision + <!--v:d.azd_deploy.value-->212<!--/v--> s deploy |
+| 7 | E | Deploy E2B Embed on an Azure Gen2 VM, build `code-interpreter-v1` and invoke it from a Foundry Prompt Agent | `docker compose up -d --wait`, `build_prod.py`, `tools/e2b_agent.py` | 1494 s full install and build on a new VM (2026-10-18) |
 
 **A = ACA Sandboxes, B = Foundry hosted agent, C = AKS + agent-sandbox, D = BYO-AKS, E = E2B on Azure VM**. Upstream calls module-02 Solution A, module-03 Solution B and module-04 Solution C. Use module numbers when reading it. Run only the path you need: B needs steps 1–2; the full A example reuses the image and network created in step 3. ACA itself does not require AKS. D uses an existing cluster and its own approved sample, not an automatically created cluster from this page. E runs the open-source E2B Embed Docker Compose stack on a single nested-virtualization Azure VM.
 
@@ -323,7 +357,7 @@ azd ai agent show
 cd "$HOSTING_REPO"
 ```
 
-**7. E — Deploy E2B Embed on an Azure VM and build E2B's Code Interpreter template.** Use an Ubuntu 24.04 LTS Gen2 VM that exposes `/dev/kvm` (such as `Standard_D4ds_v7`) with a 128 GB OS disk and Docker Engine 27+ with Compose 2.24+, with your user in the `docker` group ([E2B host requirements](https://github.com/e2b-dev/runtime/blob/588e5b9500b0987bc5a700d91483b03f0ae7d2a2/embed/compose/README.md#requirements)). The template build needs the larger disk: on a 50 GB disk it had to be stopped with too little space left for the E2B database (`e-2026-10-15-latest`). Restrict the E2B ports to your client CIDR in the subnet NSG. The Compose stack lives in `embed/compose/`, not in the repository root. On the VM (over SSH), download its two files from the measured commit `588e5b9`, check their SHA-256 against our run's record, give the stack a hugepage pool of 4096 pages (8 GiB; the downloaded `.env` has no `HUGEPAGES` line, so Compose would use 2048, which holds one `code-interpreter-v1` sandbox), and start it. Each sandbox takes 1024 pages when it is created, so 4096 holds 3 at once; for more, raise the pool by 1024 per sandbox on a VM with the memory (8448 held 8 on a `Standard_D8ds_v7` in `e-2026-10-18-ci-scale`):
+**7. E — Deploy E2B Embed on an Azure VM and build E2B's Code Interpreter template.** Use an Ubuntu 24.04 LTS Gen2 VM that exposes `/dev/kvm` (such as `Standard_D4ds_v7`) with a 128 GB OS disk and Docker Engine 27+ with Compose 2.24+, with your user in the `docker` group ([E2B host requirements](https://github.com/e2b-dev/runtime/blob/588e5b9500b0987bc5a700d91483b03f0ae7d2a2/embed/compose/README.md#requirements)). The template build needs the larger disk: on a 50 GB disk it had to be stopped with too little space left for the E2B database (`e-2026-10-15-latest`). Restrict the E2B ports to your client CIDR in the subnet NSG. The Compose stack lives in `embed/compose/`, not in the repository root. On the VM (over SSH), download its two files from the measured commit `588e5b9`, check their SHA-256 against the 2026-10-15 record, give the stack a hugepage pool of 4096 pages (8 GiB; the downloaded `.env` has no `HUGEPAGES` line, so Compose would use 2048, which holds one `code-interpreter-v1` sandbox), and start it. Each sandbox takes 1024 pages when it is created, so 4096 holds 3 at once; for more, raise the pool by 1024 per sandbox on a VM with the memory (8448 held 8 on a `Standard_D8ds_v7` in `e-2026-10-18-ci-scale`):
 
 ```bash
 mkdir -p "$HOME/e2b" && cd "$HOME/e2b"
@@ -367,7 +401,20 @@ python tools/e2b_agent.py "Where is Bangkok? Answer in one short sentence."
 
 Success: `/health` returns HTTP 200 with the body `Health check successful`, and `tools/e2b_agent.py` prints the answer, such as `Bangkok is the capital city of Thailand in Southeast Asia.`, then one line on stderr with the tool calls and their `run_code` time, and exits 0 after deleting the sandbox, the conversation and the agent version it created. It uses `PROJECT_ENDPOINT` and `ACA_MODEL` from `.env` and your `az` sign-in for the Foundry token; exit code 2 names a missing setting, 1 a failure or a resource it could not delete.
 
-**Done.** The selected path has an actual answering application and its usable entry, not merely a completed measurement command. Optional cold/warm tests, isolation checks and historical-number replay are in [VALIDATION.md](VALIDATION.md#tests-and-offline-checks).
+**Done.** The selected path has an actual answering application and its usable entry, not merely a completed measurement command. Optional cold/warm tests, isolation checks and historical-number replay are in [VALIDATION.md](VALIDATION.md#tests-and-offline-checks); offline test details are in [docs/TESTING.md](docs/TESTING.md).
+
+### If a step stops
+
+| Path | You see | Likely cause | Do |
+|---|---|---|---|
+| All | `SETTING MISSING <name>` or exit code 2 from `tools/aca_sandbox.py` or `tools/e2b_agent.py` | Required `.env` variable is empty or still holds a `YOUR-*` placeholder | Fill `.env` (add `SN` after step 2 and `ACA_SUBNET_ID` after step 4), reload with `set -a && . "$HOSTING_REPO/.env" && set +a` and rerun |
+| C (step 3) | `C_ALLOW_CIDR is not set` or `C invocation failed: non-empty response missing` | Public egress CIDR missing, or `/reflect` returned an empty `response` | Set `C_ALLOW_CIDR`, reload `.env` and rerun; inspect `kubectl get pods`, `kubectl describe pod` and `kubectl logs` in `$NAMESPACE` |
+| A (step 4) | `RegistryAuthFailed (401)`, `sandbox state Failed` or `still <state> after 300 s` | Managed-identity ACR pull rejected, missing `Container Apps SandboxGroup Data Owner` role, or VNet/private endpoint not ready | Run `python tools/aca_sandbox.py image` (uses a short-lived ACR token), verify the RBAC role on the sandbox group and check VNet and private endpoint rules |
+| B (step 5) | `azd deploy` remains creating past the usual wait | Hosted build or deployment is still running or stuck | Inspect `azd ai agent monitor` and portal status; do not treat timeout as success or automatically delete the agent |
+| D (step 6) | `foundry-router has no LoadBalancer address`, `500 session_creation_failed` or `429 aks_quota_exceeded` | `azd provision` incomplete, subnet NSG blocks `AzureCloud` to `:443`, or the Kata pool (at most 5 sessions per `Standard_D4s_v5` node) is full | Check `foundry-system` pods, verify the approved NSG rule, or add a Kata node / clear old session deployments |
+| E (step 7) | `sha256sum` fails for `compose.yaml` or `.env` | Downloaded bytes differ from the 2026-10-15 record | Nothing started; rerun the whole download-and-check block so both files are fetched again |
+| E (step 7) | Build fails at step 6 (`mmap memfd: cannot allocate memory`) or step 8 (`[Errno 28] No space left on device`) | `HUGEPAGES` below 4096, OS disk below 128 GB, or fewer than 5 minutes elapsed after inserting `project_limits` | Confirm a 128 GB OS disk and `HUGEPAGES=4096` (or `HUGEPAGES=8448`), wait a full 5 minutes after `psql` prints `INSERT 0 1`, and rerun `build_prod.py` |
+| E (step 7) | Step 20 fails with `error setting fc metrics`, or create fails with `500: Failed to place sandbox` | Transient Firecracker metrics failure, or the hugepage pool is full (each 2 GiB sandbox reserves 1024 pages) | Rerun the `build_prod.py` line; for placement refusals, kill leftover sandboxes or raise `HUGEPAGES` by 1024 per sandbox on a VM with enough RAM |
 
 **Offboard only after explicit owner approval; not part of deployment.** Each command below is its own block: run only the ones for resources you intend to remove. Stopping AKS saves compute charges, not all retained-resource charges.
 

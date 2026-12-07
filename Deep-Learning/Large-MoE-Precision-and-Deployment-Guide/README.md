@@ -16,6 +16,23 @@ Deliverables include per-model component tables, pinned checkpoint/configuration
 
 The two MI300X nodes also served a comparison of parallel strategies. **For Muse BF16, every strategy the vLLM recipe page offers on MI300X that fits two nodes ran with the page's generated commands, adapted for MI300X, with output limits high enough for answers to finish (2,266 of 2,286 did): TP8 × PP2 was fastest per request at every measured point; TP16 + EP was slower than TP16, as the page's AMD BF16 note says; the page's "Latency oriented" label for TP16 did not hold** ([results](#muse-selectable)). TP16 is not held back by InfiniBand bandwidth: at concurrency 1 it needs 4.4 ms more per token than TP8 × PP2, while that token's 11.4 MB of cross-node data needs 28 µs at link rate; the extra time points to about 126 cross-node synchronizations waited for one after another (count estimated from the source; see the [time budget](#muse-time-budget)). A separate **Qwen3-235B-A22B-Instruct-2507 BF16** experiment executed all five strategies in a recovery phase after Spot eviction interrupted its first phase ([initial phase](#qwen-fiveway), [recovery](#qwen-recovery)); its results are attributed separately from Muse. Quoted Spot rates are test-time references, not invoices or regional-availability assessments.
 
+This guide answers 5 questions:
+
+1. For Muse Spark Open 816B-A42B, NVIDIA Nemotron 3 Ultra 550B-A55B, and Inkling 975B across original BF16, original NVFP4, and partner FP8 releases, what precision does each component use for weights, activations, matrix multiplication, and caches?
+2. How large are the observed tensor payloads and per-GPU weight budgets across H100, H200, B200, and MI300X, and what headroom remains before KV cache, state, and workspaces?
+3. Do the original BF16 checkpoints load and generate on Azure MI300X under vLLM ROCm, which kernels and cache dtypes are selected, and what concurrency 1 and concurrency 8 decode speeds do they reach?
+4. Can 4-bit MXFP4 weights run on MI300X via vLLM's emulation path, how much VRAM does it save, and what happens to decode speed and Muse compatibility?
+5. On two MI300X nodes (16 GPUs), do the vLLM recipe labels for multi-node TP, TP+PP, TP+EP, DP+EP, and Prefill/Decode hold for Muse BF16 and for a separate Qwen3-235B-A22B-Instruct-2507 BF16 comparison?
+
+Jump to [Results](#results) ([Summary first](#summary-first), [Component precision by model](#component-precision-by-model), [Resource accounting](#resource-accounting), [MI300X run](#mi300x-run), [MXFP4](#mxfp4-low-precision-path), [Muse parallel layouts](#muse-selectable), [Qwen recovery](#qwen-recovery), and [Evidence boundaries](#evidence-boundaries)), [Steps](#steps) ([MI300X reproduction](#reproduce-the-bf16-load-and-smoke-test-on-mi300x), [Muse re-run](#muse-selectable-reproduce), [Qwen measurement](#qwen-reproduce), [offline recomputation](#recompute-metadata-without-downloading-weights), and [Public sources](#public-sources)), [Validation](VALIDATION.md), and [Testing](docs/TESTING.md).
+
+4 things to know before you start:
+
+- **Dates and scope:** public metadata and NVFP4 configs were captured on 2026-11-01; MI300X BF16, safetensors header census, serving probes, and MXFP4 emulation runs ran on 2026-11-02; Muse and Qwen multi-node strategy sweeps ran on 2026-11-03 and 2026-11-04 on two Azure `Standard_ND96isr_MI300X_v5` Spot VMs (vLLM ROCm `0.29.0` and `v0.33.0`).
+- **What actually ran on GPU:** original BF16 for all 3 models, MXFP4 emulation for Inkling and Nemotron (Muse MXFP4 failed at initialization), plus the separate Qwen3-235B-A22B-Instruct-2507 BF16 sweeps; original NVFP4 full checkpoints and the 3 partner FP8 releases were inspected at the configuration level only and not loaded on any GPU.
+- **No quality or production SLA claim:** smoke tests, serving probes, and repeated two-prompt sweeps do not test answer-quality regression, real 32K long context, multimodal Muse inputs, GPU Direct RDMA tuning, or automatic Spot recovery.
+- **Offline verification needs Git LFS:** `data/` JSON files are tracked with Git LFS; pull LFS objects before running the 4 Node.js 20+ offline checks documented in [docs/TESTING.md](docs/TESTING.md).
+
 ### Summary first
 
 All three models are MoE networks whose experts stay resident while each token activates only a small share of them; their BF16 weights are 1.1–1.9 TB and do not fit one GPU, so the first selection question is "which GPU, how many, at which precision". One row per model: column 2 is the publisher's own starting point; columns 3–4 are the two paths this project actually ran on Azure MI300X (192 GB, vLLM ROCm) on 2026-11-02 — original BF16, and MXFP4, the only 4-bit path available on MI300X. Original NVFP4 is NVIDIA's Blackwell format; AMD GPUs have no native kernel for it and this project did not deploy it on MI300X, while its component precision stays in the three matrices below. None of these is a minimum GPU count or a concurrency guarantee. Speeds are per-request decode tok/s at concurrency 1 (median, n=3).
@@ -65,6 +82,16 @@ AWQ, GPTQ, and GSQ optimize quantized weights. GGUF is a file format; names such
 Source: NVIDIA, *Introducing NVFP4 for Efficient and Accurate Low-Precision Inference*, Figure 2 [H1]. The original is a GIF that draws the figure step by step; this is its last frame (all three parts drawn) as a still image, pixels unmodified. Inspect the separate value and scale encodings; the figure does not establish every model component's precision or any performance result from this project.
 
 ## Results
+
+5 results, in the order of the questions:
+
+1. [Component precision by model](#component-precision-by-model): all 3 models are mapped across 25 component and status rows covering 9 releases, backed by safetensors header censuses of 51,023 tensors (Nemotron BF16) and 1,552 tensors (Inkling BF16) with 0 unclassified patterns.
+2. [Resource accounting](#resource-accounting): the 6 pinned checkpoints carry 320.071 to 1904.755 GB of tensor payload (Nemotron BF16 1121.049 GB leaves 0.9 GB per GPU on 8 × H200 141 GB and 51.9 GB on 8 × MI300X 192 GB; Inkling BF16 1904.755 GB leaves 73.0 GB per GPU on 16 × MI300X).
+3. [MI300X run](#mi300x-run): on 2026-11-02 all 3 BF16 models passed on Azure MI300X (Nemotron 8 GPUs TP8+EP 136.51 GiB/GPU, 60.7 tok/s; Inkling 16 GPUs TP8×PP2 109.52 / 116.12 GiB/GPU, 68.9 tok/s; Muse 16 GPUs TP8×PP2 99.1 GiB/GPU, 84.6 tok/s at concurrency 1), after confirming cross-node RCCL with `NCCL_NET_GDR_LEVEL=0` at 2.4 ms / 52.4 GB/s.
+4. [MXFP4 low-precision path (run 3, 2026-11-02)](#mxfp4-low-precision-path-run-3-2026-11-02): Inkling (66.74 GiB/GPU, 6.1 tok/s) and Nemotron online-quantized BF16 (43.21 GiB/GPU, 7.7 tok/s) passed on 8 × MI300X with the `EMULATION` backend and answered correctly, while Muse failed twice before loading weights because its ROCm code requires `AITER_MXFP4_MXFP4`.
+5. [Five parallel strategies: recipe expectations versus MI300X measurements](#five-parallel-strategies-recipe-expectations-versus-mi300x-measurements): on 2026-11-04 Muse BF16 completed 2,286 requests with 0 failures (2,266 natural answers), with TP8 × PP2 decoding fastest at all 14 points (15–41% above TP16; TP16 spent 4.4 ms more per token at concurrency 1 while wire transfer took 28 µs across about 126 cross-node collectives); in the separate 2026-11-03 Qwen recovery run of 3,810 requests, only TP8 × PP2 finished all 762 requests without RPC or KV failures.
+
+Where they come from: public Hugging Face metadata captured on 2026-11-01 ([model-evidence.json](data/model-evidence.json)), safetensors header censuses ([data/tensor-census/](data/tensor-census/)) and per-GPU budgets ([deployment-budget.json](data/deployment-budget.json)), and Azure `Standard_ND96isr_MI300X_v5` runs on 2026-11-02 to 2026-11-04 projected in [data/mi300x-run/](data/mi300x-run/), [data/mi300x-mxfp4/](data/mi300x-mxfp4/), and [data/mi300x-fiveway/](data/mi300x-fiveway/); full attempt records and status are in [VALIDATION.md](VALIDATION.md) ([current status](VALIDATION.md#current-status)), and the four Node.js offline test suites are documented in [docs/TESTING.md](docs/TESTING.md).
 
 ### Component precision by model
 
@@ -159,7 +186,7 @@ Nemotron uses Mamba-2 rather than Inkling-style short convolution and has no vis
 | Short con&shy;vo&shy;lu&shy;tion cache | N/A | N/A | N/A |
 | Infer&shy;ence status | 8× MI300X smoke **passed** [T2] | Not run | Config read; not run |
 
-**Configuration notes.** N3 was read directly. Router/gate and latent projections occur in its exclusions; exclusion does not establish each tensor's BF16 storage. "Observed" in the BF16 column comes from the 2026-11-02 per-tensor census of all 225 safetensors headers at pinned revision `77df655d` [T1]: 51,023 tensors, 1,121,049,257,984 bytes, equal to the byte count computed from public API metadata; routed experts are 91.9 %, Mamba projections 3.6 %, MTP 2.0 %, shared experts 1.4 %. The model config sets `mamba_ssm_cache_dtype` to `float32`, but both the vLLM example and this run override it with `--mamba-ssm-cache-dtype float16`: cache precision is a launch decision, not a checkpoint property. The Red Hat FP8 recipe uses `Linear` targets with an explicit ignore list; only matching, non-excluded modules receive that FP8 scheme [N8].
+**Configuration notes.** N3 was read directly. Router/gate and latent projections occur in its exclusions; exclusion does not establish each tensor's BF16 storage. "Observed" in the BF16 column comes from the 2026-11-02 per-tensor census of all 225 safetensors headers at pinned revision `77df655d` [T1]: 51,023 tensors, 1,121,049,257,984 bytes, equal to the byte count computed from public API metadata; routed experts are 91.9 %, Mamba projections 3.6 %, MTP 2.0 %, shared experts 1.4 %. The model config sets `mamba_ssm_cache_dtype` to `float32`, but both the vLLM example and the 2026-11-02 run override it with `--mamba-ssm-cache-dtype float16`: cache precision is a launch decision, not a checkpoint property. The Red Hat FP8 recipe uses `Linear` targets with an explicit ignore list; only matching, non-excluded modules receive that FP8 scheme [N8].
 
 The original NVFP4 expert group size is 16. N3 contains 49,344 module rules: 49,152 NVFP4 routed-expert rules, 96 FP8 shared-expert rules and 48 FP8 rules each for Mamba input and output projections. These are configuration-entry counts, not parameter counts or performance measurements. The official example uses FP16 Mamba state with stochastic rounding, independently of FP8 KV cache [N2]. The cited recipes do not separately map MTP precision; MTP sharing and tensor dtypes require inspection of the complete configuration and tensor inventory.
 
@@ -316,7 +343,7 @@ The three metrics are defined in the probe's own JSON and quoted here unchanged:
 
 At concurrency 8, Inkling's per-request decode drops from 68.9 to 42.5 tok/s while aggregate throughput rises from 68.3 to 335.8 tok/s. This observation covers only the recorded prompt and two concurrency levels; it neither establishes the bottleneck nor guarantees further gains at higher concurrency. All 27 Inkling requests ended with `finish_reason=length` inside the reasoning segment, so the speed measures reasoning-token decoding, not final-answer delivery. The first final-answer token arrives later than TTFT. Per-request measurements are in the [raw probe JSON](data/mi300x-run/inkling_bf16_16xMI300X_pp2_run2/08_perf.json); `summary.json` recomputes its medians and `tests/mi300x.test.mjs` checks the quoted values.
 
-**Muse: three attempts** (details in [Validation](VALIDATION.md#mi300x-run)). Meta approved the weight gate on the morning of 2026-11-02; the 1.64 TB BF16 checkpoint was downloaded to both nodes (`bytes=1644365682665`). Attempt 1 used the vLLM recipe image `vllm/vllm-openai-rocm:muse-spark-open` and failed in one second: the image has no Ray (the recipe runs single-node TP8 on MI355X and never needs a multi-node executor). Attempt 2 added Ray 2.55.1 to that image; the weights loaded (104.84 GiB per GPU, 190 s) and then all 16 ranks segfaulted during memory profiling inside `fused_muse_spark_qknorm_rope_kv_insert_kernel.hip` — `llvm-objdump --offloading` on the image's `.so` files shows GPU code objects for `gfx950` (MI350X/MI355X) only and none for MI300X's `gfx942`; the fused kernel is selected unconditionally on the ROCm path and has no switch. Attempt 3 used `vllm/vllm-openai-rocm:v0.33.0`, released on 2026-11-02 (compiled for `gfx942` among others, same `vllm/models/muse_spark/` tree) plus Ray, and **passed**: the same fused kernel that segfaulted in attempt 2 ran, the engine came up in 4 min 36 s, and the probe numbers are in the table above. The MoE backend is `MuseSparkTritonExperts` (the launcher passes `--moe-backend triton`, as in the vLLM recipe's AMD example), attention is `ROCM_AITER_FA`, all-reduce `AITER_CUSTOM`+`PYNCCL` in the TP group and `PYNCCL` across the pipeline. Muse has the fastest single-stream decode in these runs (84.6 tok/s against Inkling's 68.9 and Nemotron's 60.7) and the highest TTFT at concurrency 1 (205 ms against 45 / 170 ms); like Inkling it is a reasoning model, so all 27 probe requests ended with `finish_reason=length` inside the reasoning segment and the `max_tokens=4096` request is the one that shows the final answer. The images differ (0.29.0 for Inkling/Nemotron, 0.33.0 for Muse), so the cross-model numbers are a reading of this run, not a controlled comparison.
+**Muse: three attempts** (details in [Validation](VALIDATION.md#mi300x-run)). Meta approved the weight gate on the morning of 2026-11-02; the 1.64 TB BF16 checkpoint was downloaded to both nodes (`bytes=1644365682665`). Attempt 1 used the vLLM recipe image `vllm/vllm-openai-rocm:muse-spark-open` and failed in one second: the image has no Ray (the recipe runs single-node TP8 on MI355X and never needs a multi-node executor). Attempt 2 added Ray 2.55.1 to that image; the weights loaded (104.84 GiB per GPU, 190 s) and then all 16 ranks segfaulted during memory profiling inside `fused_muse_spark_qknorm_rope_kv_insert_kernel.hip` — `llvm-objdump --offloading` on the image's `.so` files shows GPU code objects for `gfx950` (MI350X/MI355X) only and none for MI300X's `gfx942`; the fused kernel is selected unconditionally on the ROCm path and has no switch. Attempt 3 used `vllm/vllm-openai-rocm:v0.33.0`, released on 2026-11-02 (compiled for `gfx942` among others, same `vllm/models/muse_spark/` tree) plus Ray, and **passed**: the same fused kernel that segfaulted in attempt 2 ran, the engine came up in 4 min 36 s, and the probe numbers are in the table above. The MoE backend is `MuseSparkTritonExperts` (the launcher passes `--moe-backend triton`, as in the vLLM recipe's AMD example), attention is `ROCM_AITER_FA`, all-reduce `AITER_CUSTOM`+`PYNCCL` in the TP group and `PYNCCL` across the pipeline. Muse has the fastest single-stream decode in these runs (84.6 tok/s against Inkling's 68.9 and Nemotron's 60.7) and the highest TTFT at concurrency 1 (205 ms against 45 / 170 ms); like Inkling it is a reasoning model, so all 27 probe requests ended with `finish_reason=length` inside the reasoning segment and the `max_tokens=4096` request is the one that shows the final answer. The images differ (0.29.0 for Inkling/Nemotron, 0.33.0 for Muse), so the cross-model numbers are a reading of the 2026-11-02 run, not a controlled comparison.
 
 #### MXFP4 low-precision path (run 3, 2026-11-02)
 
@@ -344,7 +371,7 @@ The original NVFP4 releases were not deployed on MI300X: NVFP4 is NVIDIA's nativ
 
 Sources: the [Muse vLLM recipe](https://recipes.vllm.ai/meta-models/Muse-Spark-Open-816B-A42B) and its [pinned model configuration](https://github.com/vllm-project/vllm/blob/bb197a852fbc3bf0a2b15bd57189dde616bf12c5/recipes/models/meta-models/Muse-Spark-Open-816B-A42B.yaml). Expectations below are hypotheses to test, not performance already established by this project.
 
-| Recipe strategy | Benefit and expectation | Cost and prerequisite | Question for this run |
+| Recipe strategy | Benefit and expectation | Cost and prerequisite | Question for the 2026-11-03 and 2026-11-04 runs |
 |---|---|---|---|
 | Multi-node TP: tensor parallelism | GPUs cooperate on each layer; labeled latency-oriented | TP collectives cross nodes and depend on the interconnect; low latency is not guaranteed | Does TP16 beat TP8 x PP2 in first-text latency and decode speed on the same 16 GPUs? |
 | Multi-node TP + PP: tensor and pipeline parallelism | TP stays within a node while layers are staged across nodes; labeled throughput-oriented | Pipeline fill/drain and stage imbalance still matter; theoretical communication volume is insufficient | How do aggregate throughput and per-request speed change at matched concurrency and input? |
@@ -358,7 +385,7 @@ The recipe's validated AMD hardware is MI350X/MI355X. Its MXFP4, high-concurrenc
 
 <a id="muse-selectable"></a>
 
-**What was tested.** On the [Muse recipe page](https://recipes.vllm.ai/meta-models/Muse-Spark-Open-816B-A42B?variant=bf16&hardware=mi300x&nodes=2&strategy=multi_node_tep) (recipe [`ba9a98b`](https://github.com/vllm-project/vllm/blob/ba9a98b881218d30ba6335befcb720a8f68c0442/recipes/models/meta-models/Muse-Spark-Open-816B-A42B.yaml), read 2026-11-04), the selection BF16 · MI300X · 2 nodes / 16 GPUs · KV offload off offers four strategies and greys out a fifth. This run used the command the page generates for each offered strategy that fits two nodes, set output limits high enough for answers to finish, and checked each statement the page makes about these strategies.
+**What was tested.** On the [Muse recipe page](https://recipes.vllm.ai/meta-models/Muse-Spark-Open-816B-A42B?variant=bf16&hardware=mi300x&nodes=2&strategy=multi_node_tep) (recipe [`ba9a98b`](https://github.com/vllm-project/vllm/blob/ba9a98b881218d30ba6335befcb720a8f68c0442/recipes/models/meta-models/Muse-Spark-Open-816B-A42B.yaml), read 2026-11-04), the selection BF16 · MI300X · 2 nodes / 16 GPUs · KV offload off offers four strategies and greys out a fifth. The 2026-11-04 run used the command the page generates for each offered strategy that fits two nodes, set output limits high enough for answers to finish, and checked each statement the page makes about these strategies.
 
 **What the page says and what was measured.** Statements are quoted from the page. A "point" is one of the 14 combinations of 2 inputs × 7 concurrency levels; "per-request decode" is the generation speed inside one answer, in token/s.
 
@@ -380,7 +407,7 @@ Original test topology generated by the [figure tool](tools/build_layout_figure.
 
 **The page's command and the command that ran.** For each layout, every flag the page generates appears in the recorded argv ([`launch.txt`](data/mi300x-fiveway/muse-selectable_20261104/pp/launch.txt)); a test checks this against the page flags stored in the summary. The differences:
 
-| Item | Recipe page (BF16 · MI300X · 2 nodes, head node) | This run | Reason |
+| Item | Recipe page (BF16 · MI300X · 2 nodes, head node) | 2026-11-04 run | Reason |
 |---|---|---|---|
 | Image | `vllm/vllm-openai-rocm:muse-spark-open` | `vllm/vllm-openai-rocm:v0.33.0` pinned by digest | The page's image is compiled for gfx950 only; on gfx942 it segfaulted in a fused kernel on 2026-11-02 |
 | Front end | Rust (`VLLM_USE_RUST_FRONTEND=1`) | Python (`VLLM_USE_RUST_FRONTEND=0`) | The page offers Python as the alternative; the v0.33.0 image ships no Rust front-end binary |
@@ -523,9 +550,9 @@ Original calculation figure generated by the [figure tool](tools/build_layout_fi
 
 - **Bandwidth accounts for under 1% of the extra time.** TP16 takes 4.4 ms more per token than TP8 × PP2, while its 11.4 MB of cross-node data per token needs 28 µs at 400 GB/s, 0.6%. Even squeezed through a single 400 Gb/s port (50 GB/s) it would need 228 µs, 5.1%. TP16 + EP moves less data (4.0 MB): in the vLLM source, TP16's all-reduce in each expert layer carries the separate outputs of the 8 selected experts, while expert parallelism all-reduces one combined output. Yet its extra time is even longer (6.6 ms). The extra time is not spent moving data.
 - **The data point to cross-node synchronizations waited for one after another (count estimated from the source).** vLLM's ROCm Muse code all-reduces twice per layer under TP: after the attention output projection and after the feed-forward or expert output. That is 124 over 62 layers, plus 2 collectives for the embedding and output layers: about 126 per token, each waiting for all 16 GPUs before work can continue. TP8 × PP2 performs as many, inside a node (the server log shows its TP groups dispatching `AITER_CUSTOM` first).
-- **Each cross-node synchronization costs at least 35 µs more on average (lower-bound estimate).** At concurrency 1 a token passes through all 62 layers in both layouts: TP8 × PP2 runs its two stages one after the other and splits each layer's sharded work over 8 GPUs; TP16 splits it over 16, and the layer count and the unsharded parts (such as the router) are the same in both. As long as a smaller shard is not slower (kernel times were not measured separately), TP16's computation outside synchronization is no longer than TP8 × PP2's, and 4.4 ms ÷ 126 ≈ 35 µs is a lower bound on how much more a cross-node collective costs on average than an intra-node one; TP8 × PP2's stage hand-off counts against its own time and only makes the bound more conservative. The ≈90 KB of data per collective needs 0.23 µs on the wire; the rest is per-synchronization latency that hardly depends on the data size, possibly from cross-node coordination, the host-memory staging under `NCCL_NET_GDR_LEVEL=0`, and the intra-node fast all-reduce paths that are unavailable once a group spans nodes. Their shares were not separated in this run.
+- **Each cross-node synchronization costs at least 35 µs more on average (lower-bound estimate).** At concurrency 1 a token passes through all 62 layers in both layouts: TP8 × PP2 runs its two stages one after the other and splits each layer's sharded work over 8 GPUs; TP16 splits it over 16, and the layer count and the unsharded parts (such as the router) are the same in both. As long as a smaller shard is not slower (kernel times were not measured separately), TP16's computation outside synchronization is no longer than TP8 × PP2's, and 4.4 ms ÷ 126 ≈ 35 µs is a lower bound on how much more a cross-node collective costs on average than an intra-node one; TP8 × PP2's stage hand-off counts against its own time and only makes the bound more conservative. The ≈90 KB of data per collective needs 0.23 µs on the wire; the rest is per-synchronization latency that hardly depends on the data size, possibly from cross-node coordination, the host-memory staging under `NCCL_NET_GDR_LEVEL=0`, and the intra-node fast all-reduce paths that are unavailable once a group spans nodes. Their shares were not separated in the 2026-11-04 run.
 - **The measurement checks itself.** TP8 × PP2 hands one FP32 residual stream per token from node 0 to node 1: 8,192 values × 4 bytes = 32,768 bytes. Node 1 measured 31,792 bytes per processed token (prompt plus output), 97% of that. So the InfiniBand port counters record the GPU-to-GPU traffic, and the sampler's conversion of their 4-byte units (multiplied by 4) is right; a wrong conversion would be off by a factor of 4.
-- **The rule to take away.** On these two nodes (GPU Direct RDMA off), per-request speed across nodes depends mainly on how many all-GPU synchronizations each token needs, not on link bandwidth. Keeping TP inside a node and letting only PP cross it leaves one hand-off per token. This agrees with the page's TP + PP recommendation, for a different reason: the page names inter-node bandwidth as the bottleneck; this run's data point to the number of synchronizations. GPU Direct RDMA or RCCL tuning might lower the cost per synchronization (not tested), but the structure of about 126 cross-node synchronizations per token stays.
+- **The rule to take away.** On these two nodes (GPU Direct RDMA off), per-request speed across nodes depends mainly on how many all-GPU synchronizations each token needs, not on link bandwidth. Keeping TP inside a node and letting only PP cross it leaves one hand-off per token. This agrees with the page's TP + PP recommendation, for a different reason: the page names inter-node bandwidth as the bottleneck; the 2026-11-04 data point to the number of synchronizations. GPU Direct RDMA or RCCL tuning might lower the cost per synchronization (not tested), but the structure of about 126 cross-node synchronizations per token stays.
 
 Across all 14 points, InfiniBand receive per output token on the busier node was 8.2–21.7 MB for TP16, 3.7–5.8 MB for TP16 + EP and 35–49 KB for TP8 × PP2.
 
@@ -535,13 +562,13 @@ Across all 14 points, InfiniBand receive per output token on the busier node was
 
 <a id="muse-fiveway-20261103"></a>
 
-**Earlier record.** Every output in this run reached its cap during reasoning, and only three concurrency levels were measured. It is kept as a record; the 2026-11-04 run above is the answer.
+**Earlier record.** Every output in the 2026-11-03 run reached its cap during reasoning, and only three concurrency levels were measured. It is kept as a record; the 2026-11-04 run above is the answer.
 
 On 2026-11-03, the run reused two West US Spot `Standard_ND96isr_MI300X_v5` VMs, eight GPUs per node. All three executed layouts used the same Muse BF16 revision, vLLM `0.33.0+rocm100`, PyTorch `2.13.0+rocm10.0.0`, and the `mp` multiprocessing executor. The base-image digest, actual commands and per-node image identities are retained with the evidence. TP16, TP8 x PP2 and TP16 + EP each used 16 GPUs in total.
 
 Common settings: `--gpu-memory-utilization 0.92`, `--max-model-len 32768`, `--max-num-seqs 32`, `--max-num-batched-tokens 4096`, BF16 KV, Triton MoE and `ROCM_AITER_FA`. Prefix caching is disabled and chunked prefill enabled, following the AMD recipe. Speculative decoding is not used. Cross-node traffic retains the previously working `NCCL_NET_GDR_LEVEL=0` setting: host-staged InfiniBand, not a GPUDirect RDMA measurement.
 
-<img src="images/mi300x-fiveway-topology-en.png" width="980" alt="Three measured layouts and the DP and PD support boundaries in this run">
+<img src="images/mi300x-fiveway-topology-en.png" width="980" alt="Three measured layouts and the DP and PD support boundaries in the 2026-11-03 run">
 
 Original test topology, generated by the [figure tool](tools/build_layout_figure.py) from the [run summary](data/mi300x-fiveway/fiveway_20261103-160700/summary.json), with unmodified official Azure VM icons. Inspect whether TP crosses nodes, where PP splits layers, whether EP is enabled, and why two strategies have no performance run. The drawing does not replace logs.
 
@@ -623,14 +650,14 @@ Production request distributions, multimodal input, cache reuse, speculative dec
 
 **Historical phase.** This section retains the eviction-time projection, not current task status. Azure Activity Log recorded Spot eviction on 2026-11-03; both test VMs subsequently became `deallocated`. Both inputs for TP, DP+EP and P/D had been returned, PP's full dataset was incomplete, and TP+EP had not started. All five layouts were subsequently executed in the separate [recovery phase](#qwen-recovery). Phases are not pooled and a better retry does not replace an earlier result.
 
-**Why a different model?** The preceding Muse run has a ROCm DP restriction and cannot fit two full BF16 pools in the same GPU budget. This run uses a [pinned Qwen revision](https://huggingface.co/Qwen/Qwen3-235B-A22B-Instruct-2507/tree/ac9c66cc9b46af7306746a9250f23d47083d689e) to execute the strategy questions, not to attribute Qwen results to Muse. The recipe trade-offs above remain hypotheses to test.
+**Why a different model?** The preceding Muse run has a ROCm DP restriction and cannot fit two full BF16 pools in the same GPU budget. The 2026-11-03 Qwen run uses a [pinned Qwen revision](https://huggingface.co/Qwen/Qwen3-235B-A22B-Instruct-2507/tree/ac9c66cc9b46af7306746a9250f23d47083d689e) to execute the strategy questions, not to attribute Qwen results to Muse. The recipe trade-offs above remain hypotheses to test.
 
 **Common conditions and actual differences.** Two `Standard_ND96isr_MI300X_v5` VMs, eight MI300X GPUs each; the same BF16 revision, vLLM `0.33.0+rocm100`, PyTorch `2.13.0+rocm10.0.0`, `mp` executor, Triton MoE and `TRITON_ATTN`. Flags are `--gpu-memory-utilization 0.80`, `--max-model-len 32768`, `--max-num-seqs 64`, and `--max-num-batched-tokens 4096`, with prefix caching and chunked prefill enabled, without speculative decoding. Repeated prompts can hit cache; these TTFT values are not all cold-request latency.
 
 | Layout | Node 0 | Node 1 | Material difference |
 |---|---|---|---|
 | TP16 | Half of the cross-node TP group | The other half of the same group | TP collectives cross nodes |
-| TP8 x PP2 | TP8, pipeline stage 0 | TP8, pipeline stage 1 | TP stays local; activations cross nodes; this run's dataset is incomplete |
+| TP8 x PP2 | TP8, pipeline stage 0 | TP8, pipeline stage 1 | TP stays local; activations cross nodes; the 2026-11-03 initial dataset is incomplete |
 | TP16 + EP | Planned TP and EP execution | Planned use of the same GPU group | Not executed; no scores borrowed from another layout |
 | DP16 + EP16 | TP1, DP ranks 0-7 | TP1, DP ranks 8-15 | Global request distribution; `max-num-seqs` is per DP rank, while client concurrency is capped separately |
 | P/D | Prefill TP8 and official proxy entry | Decode TP8 | Two resident model pools; native TCP KV transfer, not an RDMA performance result |
@@ -857,7 +884,7 @@ Original measurement chart from the [recovery request summary](data/mi300x-fivew
 
 Original resource chart from the same summary and each layout's two-node resource JSONL. One-second samples are filtered to formal rounds, excluding loading, warm-up and between-stage idle time. The chart aggregates two nodes and 16 GPUs without filling missing values with zero. Host RAM and per-interface Ethernet/InfiniBand rates remain in the records. Host CPU includes the OS and sampler; GPU power is not whole-system energy or electricity cost. Systems reported synchronized clocks, but cross-host clock skew was not measured precisely.
 
-**Conclusion for this run.** PP was the only layout to complete every request for these two repeated inputs on the recorded stack, making it a reproduction starting point for the same scenario, not proof that it is fastest for all workloads. Recipe labels describe architectural trade-offs, not substitutes for completion and failure checks. Business quality, actual 32K inputs, sustained stability, automatic Spot recovery and optimized RDMA remain unverified. See [new measurements](#qwen-reproduce) and [validation](VALIDATION.md#qwen-fiveway-validation).
+**Conclusion for the 2026-11-03 recovery run.** PP was the only layout to complete every request for these two repeated inputs on the recorded stack, making it a reproduction starting point for the same scenario, not proof that it is fastest for all workloads. Recipe labels describe architectural trade-offs, not substitutes for completion and failure checks. Business quality, actual 32K inputs, sustained stability, automatic Spot recovery and optimized RDMA remain unverified. See [new measurements](#qwen-reproduce) and [validation](VALIDATION.md#qwen-fiveway-validation).
 
 ### Evidence boundaries
 
@@ -871,26 +898,13 @@ Red Hat's Inkling FP8 card describes attention Linear quantization, but the pinn
 
 License applicability, precise per-tensor gaps, device-specific peak memory and business performance still require validation. General framework support does not establish every precision, modality and backend combination. Muse BF16's weight gate (Meta's manually approved gated repositories; a `config.json` read returned 403 early on 2026-11-02) was approved the same morning, the weights were downloaded to both nodes, and the third attempt on the v0.33.0 image passed; the three MI300X attempts and the measured numbers are in [Serving-speed probe](#serving-speed-probe) and [Validation](VALIDATION.md#run-2). Muse's multimodal path was not exercised (`--language-model-only`), and its raw NVFP4 quantization configuration still returns 401.
 
-### You want to … read
-
-| You want to | Read |
-|---|---|
-| Know which GPU, how many, and at which precision the three models run, and which of that was actually tested | The [Summary first](#summary-first) table at the top of this page |
-| Look up one component's precision in one release | The three tables in [Component precision by model](#component-precision-by-model); reference tags point to [Public sources](#public-sources) |
-| Know how much weight each GPU holds and what is left for caches | The per-GPU budget table in [Resource accounting](#resource-accounting), data in [deployment-budget.json](data/deployment-budget.json) |
-| See what actually ran on MI300X | [MI300X run](#mi300x-run) on this page; error text and log excerpts per attempt in [Validation](VALIDATION.md#mi300x-run); raw requests, responses and log key lines in [data/mi300x-run/](data/mi300x-run/) |
-| Know whether 4-bit weights run on MI300X, how much memory they save and how slow they are | [MXFP4 low-precision path](#mxfp4-low-precision-path) on this page; actual argv, first answers, probe JSON and Muse's error text in [data/mi300x-mxfp4/](data/mi300x-mxfp4/) |
-| Compare parallel layouts and failure boundaries | [Muse: recipe page statements versus measurements](#muse-selectable), [why cross-node TP is slow despite InfiniBand](#muse-time-budget) and its [re-run steps](#muse-selectable-reproduce); the [earlier capped Muse run](#muse-fiveway-20261103); [Qwen initial phase](#qwen-fiveway), [complete recovery matrix](#qwen-recovery) and [new measurement steps](#qwen-reproduce) |
-| Reproduce it on MI300X yourself | The step table in [Reproduce the BF16 load and smoke test on MI300X](#reproduce-the-bf16-load-and-smoke-test-on-mi300x) and [scripts/mi300x/](scripts/mi300x/) |
-| Check how the repository's numbers were computed | The commands in [Recompute metadata without downloading weights](#recompute-metadata-without-downloading-weights); test semantics and unexecuted items in [Validation](VALIDATION.md) |
-| Know which conclusions have evidence and which do not | [Evidence boundaries](#evidence-boundaries) and the [current status table in Validation](VALIDATION.md#current-status) |
-
 ### Directories and responsibilities
 
 | Directory / file | Responsibility |
 |---|---|
 | `README.md` · `README_CN.md` | Main document; both languages read the same data files |
 | `VALIDATION.md` · `VALIDATION_CN.md` | Test commands, expected semantics, the per-attempt MI300X record, current status table |
+| `docs/TESTING.md` · `docs/TESTING_CN.md` | Offline CI checks, per-suite assertions for the 24 Node.js tests, and unverified scope |
 | `data/model-evidence.json` | API metadata snapshot and NVFP4 configuration summaries for the six pinned revisions (including the retained Muse 401) |
 | `data/tensor-census/` | Per-tensor safetensors header census of the two BF16 snapshots |
 | `data/deployment-budget.json` | Input for the per-GPU budget table (GPU counts, HBM, sources) |
@@ -904,6 +918,16 @@ License applicability, precise per-tensor gaps, device-specific peak memory and 
 | `tests/` | `inspect.test.mjs`, `census.test.mjs`, `mi300x.test.mjs`, `mxfp4.test.mjs`: 24 local tests pass; [CI](https://github.com/david-xinyuwei/david-share/actions/workflows/large-moe-precision-guide-ci.yml) is configured on push, but this update is not published |
 
 ## Steps
+
+Run the offline checks first to verify every table and figure without a GPU, then follow the matching MI300X section if you plan to deploy or re-measure on two `Standard_ND96isr_MI300X_v5` VMs.
+
+| Order | Where | What | Command | Takes about |
+|---|---|---|---|---|
+| 1 | Local machine (Node.js 20+, Git LFS pulled) | Recompute metadata, census, and per-GPU budgets, then run all 24 offline tests | `node tools/inspect.mjs && node tools/census.mjs --table && node tools/budget.mjs --table && node --test tests/inspect.test.mjs tests/census.test.mjs tests/mi300x.test.mjs tests/mxfp4.test.mjs` | ~2 s |
+| 2 | Local machine (optional, public network) | Refresh current public Hugging Face model metadata without downloading weights | `node tools/inspect.mjs --live` | not recorded |
+| 3 | Two Azure MI300X VMs (Bash) | Prepare NVMe/Docker, pull image, download weights, run cross-node RCCL probe, load BF16 models, and run smoke/speed probe | `scripts/mi300x/01_preflight.sh` through `09_perf_probe.py` (see [MI300X reproduction](#reproduce-the-bf16-load-and-smoke-test-on-mi300x)) | 2 h 36 min for run 1 BF16 on 2 VMs |
+| 4 | Two Azure MI300X VMs + control machine | Re-run the website-selectable Muse BF16 layout batch (`pp`, `tp`, `tep`) with resource sampling and project results | `python3 tools/mi300x_evidence.py init-fiveway ...`, `14_run_remaining_layouts.sh`, `project-fiveway` (see [Muse re-run](#muse-selectable-reproduce)) | 4 h 45 min batch on 2026-11-04 (06:44–11:29 UTC) |
+| 5 | Two Azure MI300X VMs + control machine | Run a new Qwen3-235B-A22B-Instruct-2507 BF16 five-layout measurement (`tp`, `pp`, `tep`, `dp`, `pd`) and project results | `11_serve_qwen_fiveway.sh`, `10_measure_layout.sh`, `project-fiveway` (see [Qwen measurement](#qwen-reproduce)) | not recorded |
 
 ### Select a verifiable path before starting a service
 
@@ -983,10 +1007,10 @@ The two departures from the model cards that only appear on this ROCm image are 
 |---|---|---|---|
 | 1 | Both nodes | Pull the pinned image by digest; download the Muse revision (gated repository: `HF_TOKEN` with the accepted licence) | Same image ID on both nodes; 65 shards present |
 | 2 | Both nodes | `init-fiveway` a new run directory from the published summary, with the same `RUN_ROOT` on both | `run.json` status `NOT_RUN`, its own table marker and figure names, no copied results |
-| 3 | Both nodes | Start `12_resource_monitor.py` for this run | `resources-node0.jsonl` / `resources-node1.jsonl` grow |
+| 3 | Both nodes | Start `12_resource_monitor.py` for the new run | `resources-node0.jsonl` / `resources-node1.jsonl` grow |
 | 4 | Node 0 | `14_run_remaining_layouts.sh` with `MODEL_FAMILY=muse` and `LAYOUTS=pp,tp,tep` | `batch-status.json` reaches `PASS`, or `COMPLETE_WITH_ERRORS` with every request recorded; one sealed archive per layout |
 | 5 | Both nodes | Stop the samplers, hash both JSONL files, copy node 1's resource files into node 0's run directory, then copy the directory to the control machine | Hashes match after copying |
-| 6 | Control machine | `project-fiveway` → tests → add a README region for the new run's marker → `render-fiveway` → figures | Only the new directory is analysed; this run's files stay unchanged |
+| 6 | Control machine | `project-fiveway` → tests → add a README region for the new run's marker → `render-fiveway` → figures | Only the new directory is analysed; the 2026-11-04 files stay unchanged |
 
 ```bash
 # step 1, both nodes: pinned image and weights (gated repository: HF_TOKEN with the accepted Muse licence)
@@ -1027,7 +1051,7 @@ node --test tests/mi300x.test.mjs
 
 `init-fiveway` copies the scripts and both inputs and gives the new run the table marker `FIVEWAY RESULTS <RUN_ID>` and figure names `mi300x-<RUN_ID>-*`. `render-fiveway` fails until a README region with that marker exists, so a new run cannot overwrite the 2026-11-04 tables or figures. `COMPLETE_WITH_ERRORS` means the sweep finished with request or collection errors; inspect the layout's `status.json` and logs before reading its numbers.
 
-Two node-level problems came up before this run started. After a Spot eviction and restart, one node's amdgpu driver stayed in initialization (`/sys/module/amdgpu/initstate` reported `coming` and the kernel log repeated `invalid pf2vf message size`); a guest restart of that VM cleared it. Check for `live` and eight gfx942 GPUs in `rocm-smi` before loading the model. After a guest restart (not a deallocation), the NVMe RAID array reassembles with its data but is not mounted: mount the existing XFS file system on `/mnt/nvme` and restart containerd and Docker; do not create or format the array again.
+Two node-level problems came up before the 2026-11-04 run started. After a Spot eviction and restart, one node's amdgpu driver stayed in initialization (`/sys/module/amdgpu/initstate` reported `coming` and the kernel log repeated `invalid pf2vf message size`); a guest restart of that VM cleared it. Check for `live` and eight gfx942 GPUs in `rocm-smi` before loading the model. After a guest restart (not a deallocation), the NVMe RAID array reassembles with its data but is not mounted: mount the existing XFS file system on `/mnt/nvme` and restart containerd and Docker; do not create or format the array again.
 
 ### Start a new Qwen five-layout measurement
 
@@ -1039,13 +1063,13 @@ Two node-level problems came up before this run started. After a Spot eviction a
 |---|---|---|---|
 | 1 | Both nodes | Verify GPUs/drivers, networking, disk space and the pinned image; reuse a compatible existing environment | Record actual GPU count, versions and image IDs |
 | 2 | Both nodes | Download the pinned Qwen snapshot; initialize matching new run directories with current scripts and original inputs | Matching inputs/revision, `NOT_RUN`, no copied scores |
-| 3 | Both nodes | Start this run's `12_resource_monitor.py` | JSONL grows and contains eight cards, not estimated values |
+| 3 | Both nodes | Start the new run's `12_resource_monitor.py` | JSONL grows and contains eight cards, not estimated values |
 | 4 | Both nodes | Run `11_serve_qwen_fiveway.sh head/worker` sequentially for `tp`, `pp`, `tep`, `dp`, `pd` | Actual rank groups, loading, health and smoke; P/D also needs the official proxy |
 | 5 | Node 0 | Run `10_measure_layout.sh` for two inputs and seven concurrency levels | `PASS` or `COMPLETE_WITH_ERRORS` with complete request records; investigate the phase of `FAILED` |
-| 6 | Both nodes and control machine | Seal logs, stop this run's sampler, hash and return the same directory | Byte-verified originals; both nodes required for all-GPU resource statistics |
+| 6 | Both nodes and control machine | Seal logs, stop the new run's sampler, hash and return the same directory | Byte-verified originals; both nodes required for all-GPU resource statistics |
 | 7 | Control machine | `project-fiveway` -> tests -> `render-fiveway` -> figures | Analyze the new directory, preserve older runs, retain failures and gaps |
 
-**Pinned image and download.** Run on both nodes with Hugging Face CLI installed. Reuse an existing identical snapshot. The existing Dockerfile includes Ray, but this run explicitly uses `mp`.
+**Pinned image and download.** Run on both nodes with Hugging Face CLI installed. Reuse an existing identical snapshot. The existing Dockerfile includes Ray, but the 2026-11-03 Qwen run explicitly used `mp`.
 
 ```bash
 export IMAGE=vllm-fiveway:0.33.0
@@ -1075,7 +1099,7 @@ sudo systemd-run --unit="qwen-resources-$NODE_ROLE-$RUN_ID" \
   "$RUN_ROOT/resources-$NODE_ROLE.jsonl" --interval 1
 ```
 
-**One layout at a time.** Set the same `LAYOUT` on both nodes. Node 0 passes `head`, node 1 passes `worker`. The launcher refuses to overwrite a same-name container; retain the current evidence before the operator stops this run's previous containers.
+**One layout at a time.** Set the same `LAYOUT` on both nodes. Node 0 passes `head`, node 1 passes `worker`. The launcher refuses to overwrite a same-name container; retain the current evidence before the operator stops the new run's previous containers.
 
 ```bash
 export LAYOUT=tp
@@ -1117,7 +1141,7 @@ sudo systemd-run --unit="qwen-measure-$LAYOUT-$RUN_ID" \
 cat "$RUN_ROOT/$LAYOUT/status.json"
 ```
 
-`COMPLETE_WITH_ERRORS` means the sweep finished with request or collection errors, not deployment acceptance. The current collector atomically saves `IN_PROGRESS` checkpoints between rounds. Local process-termination behavior was tested, but this repair was added after Spot interruption: **it does not reconstruct this run's lost data and has not passed real Spot recovery acceptance**. Preserve partial files and use a new ID for further measurements. `RESUME=1` only continues complete saved inputs on the same container; `RESUME=evidence` only seals two already-complete reports without inference.
+`COMPLETE_WITH_ERRORS` means the sweep finished with request or collection errors, not deployment acceptance. The current collector atomically saves `IN_PROGRESS` checkpoints between rounds. Local process-termination behavior was tested, but this repair was added after Spot interruption: **it does not reconstruct the 2026-11-03 initial phase's lost data and has not passed real Spot recovery acceptance**. Preserve partial files and use a new ID for further measurements. `RESUME=1` only continues complete saved inputs on the same container; `RESUME=evidence` only seals two already-complete reports without inference.
 
 **Seal and analyze.** Save `docker logs` and actual `docker inspect` commands on both nodes. Store node 1's log as the layout's `worker.log` and its command as `worker-launch.txt`. Stop the sampler, then hash its JSONL. Preserve relative paths when returning both nodes to one control-machine directory, verify original hashes first, and never overwrite differing evidence.
 
@@ -1160,6 +1184,21 @@ Detailed commands, expected semantics and unexecuted checks: [Validation](VALIDA
 The unit of acceptance is **model revision + format + GPU + engine version + kernel + cache settings + parallel topology + workload**. A changed component invalidates the affected results.
 
 Cover the text, image, audio/video, structured outputs and tool calls actually required. Use representative inputs at target context and concurrency, recording quality/error categories, peak VRAM, time to first token, generation-latency distribution and throughput. A health check, one answer or a smaller file is not production acceptance. BF16 is a reference, not a guarantee of correct answers; NVFP4 is not an unconditional lossless promise. Without the business tasks, target context and concurrency, guidance remains conditional: do not prescribe a precise instance count or SLA.
+
+### If a step stops
+
+| You see | Do |
+|---|---|
+| `node --test` fails with JSON parse errors or Git LFS pointer text | Run `git lfs pull` inside the repository so `data/mi300x-run/**.json` and `data/tensor-census/*.json` hold real JSON rather than LFS pointers |
+| `docker pull` fails with a `metadata.db` error after `01_preflight.sh` | Run `sudo systemctl restart containerd docker`, then rerun `scripts/mi300x/02_pull_image.sh` |
+| NVMe RAID0 is gone after deallocation, or unmounted after a guest restart | After deallocation, rerun `01_preflight.sh` and download weights again; after a guest restart, mount the existing XFS file system on `/mnt/nvme` and restart containerd and Docker without reformatting |
+| `/sys/module/amdgpu/initstate` stays `coming` with `invalid pf2vf message size` after Spot restart | Perform a guest restart of that VM and confirm `live` and 8 `gfx942` GPUs in `rocm-smi` before loading any model |
+| `07_rccl_probe.sh` hits the 240 s collective watchdog and exits with `PROBE_EXIT=124` | Set `NCCL_NET_GDR_LEVEL=0` (use the `nogdr` variant) and `NCCL_IB_HCA=^mlx5_8:1,mlx5_an0:1` so InfiniBand traffic stages through host memory |
+| Nemotron fails with `kernel does not support no act_and_mul MLP layer` or `ld.lld: error: target emulation unknown` | Set `VLLM_ROCM_USE_AITER_MOE=0` and omit `--enable-mamba-cache-stochastic-rounding` as in `scripts/mi300x/04_serve_nemotron.sh` |
+| Inkling fails with `sconv SWA cache supports tp_size <= num_kv_heads (8)` or imports a CUDA extension during FA4 warm-up | Keep TP at 8 per node with PP2 across nodes (`scripts/mi300x/05_serve_inkling_2node.sh`) and pass `--kernel-config '{"enable_jit_warmup": false}'` |
+| Muse fails on missing Ray or segfaults in `fused_muse_spark_qknorm_rope_kv_insert_kernel.hip` on MI300X | Build from `vllm/vllm-openai-rocm:v0.33.0` (which includes `gfx942`) with `scripts/mi300x/Dockerfile.muse-ray`, instead of the `gfx950`-only recipe image |
+| Muse MXFP4 raises `got quantization 'online'` or `requires the AITER_MXFP4_MXFP4 backend; got EMULATION` | Stop: on MI300X with vLLM 0.33.0, Muse's ROCm code rejects `EMULATION`; run BF16 on MI300X or use MI350-series hardware with native `AITER_MXFP4_MXFP4` |
+| Two-node sweeps fail with `RPC call to sample_tokens timed out`, or Mooncake P/D selects HIP IPC across hosts | Preserve partial logs and start a fresh `RUN_ID`; for Qwen two-node sweeps start from TP8 × PP2, and for Mooncake P/D set `MC_FORCE_TCP=1` and `mooncake_protocol=tcp` |
 
 ### Public sources
 

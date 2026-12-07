@@ -2,6 +2,7 @@
 
 [![GPU 指标](https://img.shields.io/badge/NVIDIA%20DCGM-3.3.9-76B900)](#目的)
 [![实测环境](https://img.shields.io/badge/tested-NC40ads%20H100%20v5-0078D4)](#实现效果)
+[![离线测试](https://img.shields.io/badge/offline%20tests-126%20passed-0078D4)](docs/TESTING_CN.md)
 [![CI](https://github.com/david-xinyuwei/david-share/actions/workflows/azure-gpu-hours-monitoring-ci.yml/badge.svg)](https://github.com/david-xinyuwei/david-share/actions/workflows/azure-gpu-hours-monitoring-ci.yml)
 
 作者：魏新宇 — Microsoft AI Lead Senior System Engineer · [English](README.md)
@@ -18,6 +19,16 @@ Azure GPU VM 上付了钱的卡时，有多少真正在算、算的是谁的任�
 
 本仓库在每台 GPU VM 上用 NVIDIA DCGM 采集指标，其余全部交给 Azure Monitor：结果在 Azure 门户的报表里查看，客户平台也可以通过 Log Analytics 查询 API 读取。不需要自建存储、自建服务或自建界面。
 
+本仓库实测并回答以下 5 个问题：
+
+1. 已知负载的每一分钟是否归入预期类别，KQL 查询与独立 Python 重算是否一致？
+2. 2 个 Linux 用户共用 1 张 GPU 时，分步脚本能否在新资源组跑通并把共用分钟各记一半？
+3. `scripts/configure.sh` 能否用一条命令完成 Azure Monitor 配置、VM 接入与数据验收，并幂等重跑？
+4. 3 个 AML 作业以 1 个 Linux 用户运行时，`per_job` 和 `per_submitter` 能否按作业拆分卡时并给出 Entra 提交人？
+5. Azure 外的平台能否以应用注册登录查询全部 8 个视图，同时拒绝错误密钥和无权限访问？
+
+直接查看 [实现效果](#实现效果) 中的实测数据、[操作步骤](#操作步骤) 中的部署流程、[VALIDATION_CN.md](VALIDATION_CN.md) 中的实测记录，或 [docs/TESTING_CN.md](docs/TESTING_CN.md) 中的离线校验说明。
+
 <img src="images/architecture-cn.png" width="900" alt="数据链路：GPU VM 上的 DCGM、gpumon 采集器和 Azure Monitor Agent；Azure Monitor 中的数据收集终结点、规则和 Log Analytics 工作区；客户平台经查询 API 读取">
 
 指标口径：
@@ -29,16 +40,24 @@ Azure GPU VM 上付了钱的卡时，有多少真正在算、算的是谁的任�
 | 占用卡时 | 有计算进程或 GPU Util ≥ 5 % 的卡·分钟 |
 | 有效计算卡时 | SM Active 的累计，反映 GPU 实际在算的程度 |
 
+开始之前要知道 4 点：
+
+- 实测硬件与软件版本：在 Spain Central 的 1 台 `Standard_NC40ads_H100_v5`（1 张 NVIDIA H100 NVL）上完成，系统为 Ubuntu 24.04.5、NVIDIA 驱动 615.71.09、DCGM 3.3.9、Azure Monitor Agent 1.45；多卡 VM 和规模集批量接入未在 Azure 上实测。
+- 采样精度：进程属主和 `AZUREML_RUN_ID` 在每分钟末尾采集一次，任务在一分钟中途退出时，这一分钟算占用但可能无属主。
+- 提交人延迟：AML 提交人来自 Azure 活动日志，比 GPU 数据晚到 6–9 分钟。
+- 计费边界：分配卡时来自代理 `Heartbeat` 而非账单，每台 8 卡 VM 每天在 Log Analytics 中约产生 4.7 MB 遥测数据；对账请以 Cost Management 为准。
+
 ## 操作步骤
 
-**部署顺序。** 先在 Azure 侧部署 Azure Monitor，再逐台接入 GPU VM；第 4 步的一条命令按这个顺序完成前四项：
+先在本地跑通离线测试，再在 Azure Cloud Shell 中配置 Azure Monitor 并接入 GPU VM：
 
-| 顺序 | 在哪里 | 做什么 | 脚本 |
-|---|---|---|---|
-| 1 | Azure 订阅 | 部署 Azure Monitor：Log Analytics 工作区、`GpuMetrics_CL` 表、数据收集终结点和规则 | [`scripts/setup-workspace.sh`](scripts/setup-workspace.sh) |
-| 2 | 每台 GPU VM（Azure 侧） | 托管身份、Azure Monitor Agent，关联规则和终结点 | [`scripts/onboard-vm.sh`](scripts/onboard-vm.sh) |
-| 3 | 每台 GPU VM（VM 内，经 Run Command） | 启动 DCGM（`systemctl enable --now nvidia-dcgm`），安装并启动 `gpumon` 采集服务 | [`vm/gpu_collector.py`](vm/gpu_collector.py) |
-| 4 | Log Analytics | 等每台 VM 的数据入库 | [`scripts/configure.sh`](scripts/configure.sh) |
+| 顺序 | 在哪里 | 做什么 | 命令 | 大约用时 |
+|---|---|---|---|---|
+| 1 | 本地工作站 | 下载脚本并运行全部 126 个离线测试 | `python -m unittest discover -s tests -v` | 未记录 |
+| 2 | Azure Cloud Shell（Bash） | 对目标 GPU VM 做只读预检 | `./scripts/configure.sh -c gpu-hours.env -p` | 约 1 分钟（`configure-2` 单台实测 52 秒） |
+| 3 | Azure Cloud Shell（Bash） | 部署 Azure Monitor、接入 VM 并等待 GPU 数据入库 | `./scripts/configure.sh -c gpu-hours.env` | 约 10 分钟（`configure-2` 单台 588 秒，重跑 441 秒） |
+| 4 | Azure Cloud Shell（Bash） | 部署 Azure 门户报表 | `./scripts/deploy-workbook.sh -g "$WORKSPACE_RG" -w "$WORKSPACE_NAME"` | 未记录 |
+| 5 | Azure Cloud Shell（Bash） | 创建只读查询身份并验证一次查询 | `./scripts/create-query-identity.sh -g "$WORKSPACE_RG" -w "$WORKSPACE_NAME"` | 约 2 分钟（`auth-1` 实测 126 秒，重跑 40 秒，查询约 7 秒） |
 
 **前提。**
 - 在 Azure Cloud Shell（Bash）里操作，不需要 SSH 登录任何 VM；
@@ -46,12 +65,27 @@ Azure GPU VM 上付了钱的卡时，有多少真正在算、算的是谁的任�
 - GPU VM 已装 NVIDIA 驱动和 DCGM（[Azure HPC 镜像](https://learn.microsoft.com/azure/virtual-machines/azure-hpc-vm-images)自带）；单独的 VM 或 Flexible 规模集均可；
 - VM 能经 HTTPS 出站访问 Azure Monitor。
 
-**1. 下载脚本。**
+**1. 下载脚本并运行离线测试。**
 
 ```bash
 git clone --filter=blob:none --sparse https://github.com/david-xinyuwei/david-share.git
 cd david-share && git sparse-checkout set Deep-Learning/Azure-GPU-Hours-Monitoring
 cd Deep-Learning/Azure-GPU-Hours-Monitoring && chmod +x scripts/*.sh
+```
+
+在动用 Azure 之前，先在本地校验采集器、查询、脚本与实测证据（详见 [docs/TESTING_CN.md](docs/TESTING_CN.md)）：
+
+```bash
+pip install -r examples/requirements.txt
+python -m unittest discover -s tests -v
+```
+
+预期输出末尾：
+
+```text
+Ran 126 tests in ...
+
+OK
 ```
 
 **2. 填写配置文件。** 订阅、资源组、ID 只在这里填一次，后面的命令都从这个文件和它生成的 `gpu-hours.outputs.env` 读取变量：
@@ -84,7 +118,14 @@ cp scripts/gpu-hours.env.example gpu-hours.env
 ./scripts/configure.sh -c gpu-hours.env
 ```
 
-完成上面部署顺序的 1–4 项，不重启 VM、不影响正在运行的训练，可以重跑。结束时把 `WORKSPACE_GUID`、`WORKSPACE_RESOURCE_ID`、`DCR_ID`、`DCE_ID` 写进 `gpu-hours.outputs.env`。
+按下面四个阶段依次部署，不重启 VM、不影响正在运行的训练，可以重跑。结束时把 `WORKSPACE_GUID`、`WORKSPACE_RESOURCE_ID`、`DCR_ID`、`DCE_ID` 写进 `gpu-hours.outputs.env`。
+
+| 阶段 | 在哪里 | 做什么 | 脚本 |
+|---|---|---|---|
+| 1 | Azure 订阅 | 部署 Azure Monitor：Log Analytics 工作区、`GpuMetrics_CL` 表、数据收集终结点和规则 | [`scripts/setup-workspace.sh`](scripts/setup-workspace.sh) |
+| 2 | 每台 GPU VM（Azure 侧） | 托管身份、Azure Monitor Agent，关联规则和终结点 | [`scripts/onboard-vm.sh`](scripts/onboard-vm.sh) |
+| 3 | 每台 GPU VM（VM 内，经 Run Command） | 启动 DCGM（`systemctl enable --now nvidia-dcgm`），安装并启动 `gpumon` 采集服务 | [`vm/gpu_collector.py`](vm/gpu_collector.py) |
+| 4 | Log Analytics | 等每台 VM 的数据入库 | [`scripts/configure.sh`](scripts/configure.sh) |
 
 | 退出码 | 含义 | 处理 |
 |---|---|---|
@@ -138,7 +179,7 @@ grant_type=client_credentials&client_id=<AZURE_CLIENT_ID>&client_secret=<AZURE_C
 
 POST https://api.loganalytics.azure.com/v1/workspaces/<WORKSPACE_GUID>/query
 Authorization: Bearer <access_token>
-{"query": "<kql/per_job.kql 的全文>", "timespan": "<开始>/<结束>"}
+{"query": "<full text of kql/per_job.kql>", "timespan": "<start>/<end>"}
 ```
 
 成功时返回 HTTP 200，正文是 `{"tables":[{"columns":[…],"rows":[[…]]}]}`：`columns` 是列名和类型，`rows` 里的每一项对应下表"每行是"那一列说的对象。
@@ -153,9 +194,9 @@ Python 可以直接用参考客户端：`python examples/gpu_hours_client.py --c
 | [`per_job`](kql/per_job.kql)、[`per_submitter`](kql/per_submitter.kql) | 每个 AML 作业（含提交人、状态）；每个提交人 |
 | [`live`](kql/live.kql) | 每张卡上每个作业的最新一行 |
 
-**常见问题。**
+### 某一步停下来时
 
-| 现象 | 处理 |
+| 看到的问题 | 怎么做 |
 |---|---|
 | 第 4 步报 `AuthorizationFailed` | 补齐资源组 Contributor；没有订阅级诊断设置权限时，先把 `AML_WORKSPACE_ID` 留空 |
 | 退出码 3，某台一直没有数据 | 确认 NSG 放行服务标记 `AzureMonitor`；查看代理和采集服务：`az vm run-command invoke -g "$VM_RG" -n "$VM_NAME" --command-id RunShellScript --scripts "systemctl is-active gpumon nvidia-dcgm"` |
@@ -173,6 +214,28 @@ source gpu-hours.outputs.env
 
 ## 实现效果
 
+按实测顺序，5 项结果如下：
+
+1. [结果 1：已知负载归类与 KQL 一致性](#结果-1已知负载归类与-kql-一致性)：满载 8、占用 3、半载 5 分钟，与负载安排一致；KQL 与独立 Python 重算的 13 个值全部相同（`validation-1`，遥测覆盖率 99.39 %）。
+2. [结果 2：双用户共用 GPU 与干净副本复跑](#结果-2双用户共用-gpu-与干净副本复跑)：`user-1` 与 `user-2` 各占 0.042 占用卡时，共用的 3 分钟各记一半，15 个比对值全部一致（`replay-1`）。
+3. [结果 3：一键配置、幂等重跑与门户报表展示](#结果-3一键配置幂等重跑与门户报表展示)：端到端 588 秒（退出码 0），幂等重跑 441 秒，覆盖率 91.7 %（`configure-2`）；门户报表展示分配 13.28、已观测 13.07 卡时（覆盖率 98.4 %）。
+4. [结果 4：按 AML 作业与提交人拆分卡时](#结果-4按-aml-作业与提交人拆分卡时)：1 个 Linux 用户下的 3 个 AML 作业按作业拆分合计 0.150 占用卡时（共用的 3 分钟各记一半），11 个数值与 28 个字段与 Python 重算一致（`jobs-1`）。
+5. [结果 5：应用注册登录查询与权限拦截](#结果-5应用注册登录查询与权限拦截)：8 个视图全部返回 HTTP 200，错误密钥返回 HTTP 401（退出码 4），无权限工作区返回 HTTP 403（退出码 5）（`auth-1`）。
+
+数据来源：四次 GPU 实测（`validation-1`、`replay-1`、`configure-2`、`jobs-1`）在 Spain Central 的 1 台 `Standard_NC40ads_H100_v5`（1 张 H100 NVL，DCGM 3.3.9）上完成，登录权限实测（`auth-1`）在 Sweden Central 完成。完整输入、过程、边界和离线复算见 [VALIDATION_CN.md](VALIDATION_CN.md)，脱敏后的实测数据见 [`evidence/`](evidence/)（汇总于 [`evidence/measurements.json`](evidence/measurements.json)），126 项离线检查见 [docs/TESTING_CN.md](docs/TESTING_CN.md)。
+
+### 结果 1：已知负载归类与 KQL 一致性
+
+`validation-1` 在 1 张 GPU 上运行了计划为满载 8 分钟、占用 3 分钟、半载 5 分钟的合成负载。采集链路记录到相同的满载 8、占用 3、半载 5 分钟以及 1 分钟启动占用，遥测覆盖率 99.39 %（163 个 `Heartbeat` 分钟、162 行 GPU 数据），13 个 KQL 数值与 Python 独立重算差值为 0.0，详见 [VALIDATION_CN.md](VALIDATION_CN.md)。
+
+### 结果 2：双用户共用 GPU 与干净副本复跑
+
+`replay-1` 从干净副本对着新资源组逐条运行分步脚本，2 个 Linux 用户在同一张 GPU 上重叠运行：`user-1` 与 `user-2` 各记 0.042 占用卡时（共用的 3 分钟各记一半），15 个比对值与 Python 重算全部一致，测试资源组已清理删除。
+
+### 结果 3：一键配置、幂等重跑与门户报表展示
+
+`configure-2` 使用 `./scripts/configure.sh -c gpu-hours.env` 从单个配置文件到新工作区收到 GPU 数据用时 588 秒（退出码 0），幂等重跑用时 441 秒并复用同一组工作区、DCR、DCE 与 Reader 权限，遥测覆盖率 91.7 %（未知时段不记为空闲），清理后测试资源组已删除。
+
 **门户里的报表。** 测试订阅中的实际截图，VM 名和 Linux 账号已替换为 `gpu-vm-1`、`user-N`：
 
 <img src="images/workbook-summary.png" width="900" alt="Azure 门户中的 Workbook：指标说明、时间范围和合计视图，分配 13.28、已观测 13.07、未知 0.22 卡时，覆盖率 98.4%">
@@ -182,6 +245,8 @@ source gpu-hours.outputs.env
 <img src="images/workbook-trend-user.png" width="900" alt="Azure 门户中的 Workbook：每分钟 SM Active 曲线和按 Linux 用户视图">
 
 报表顶部可以选时间范围、VM 和占用阈值。除了图中这些，还有采样状态、显存、功耗、最近 15 分钟采样和 60 分钟内没有负载的 GPU。按作业、按提交人两个视图只在开了作业跟踪时显示。
+
+### 结果 4：按 AML 作业与提交人拆分卡时
 
 **按 AML 作业查看消耗和提交人。** 三个 AML 作业以同一个 Linux 用户运行时，`per_job` 的实测返回（作业名、账号已替换）：
 
@@ -194,6 +259,10 @@ source gpu-hours.outputs.env
 
 三个作业合计 0.150 卡时，等于这个 Linux 用户的占用卡时；两个作业共用的 3 分钟各记一半。
 <!-- END GENERATED: jobs-table -->
+
+### 结果 5：应用注册登录查询与权限拦截
+
+`auth-1` 中，`create-query-identity.sh` 创建了仅限工作区 `Log Analytics Reader` 的应用注册（126 秒，幂等重跑 40 秒）。`query-gpu-hours.sh` 和 `examples/gpu_hours_client.py` 对全部 8 个视图返回 HTTP 200，错误密钥以 HTTP 401 拒绝（退出码 4），无权限工作区以 HTTP 403 拒绝（退出码 5）。
 
 **实测验证。** 在 1 台 `Standard_NC40ads_H100_v5`（1 张 H100 NVL，DCGM 3.3.9）上完成。每次实测的输入、过程、结果、边界，以及怎样离线复算，见 [VALIDATION_CN.md](VALIDATION_CN.md)：
 
@@ -214,4 +283,4 @@ source gpu-hours.outputs.env
 - 分配卡时来自代理心跳，不是账单；对账请用 Cost Management。
 - 数据量：一台 8 卡 VM 约 4.7 MB/天，按所在区域 Log Analytics 单价计费。
 
-**仓库内容。** [`scripts/`](scripts/) 配置脚本 · [`vm/`](vm/) 采集器 · [`azure/`](azure/) 数据收集规则和报表模板 · [`kql/`](kql/) 八个查询 · [`examples/`](examples/) 参考客户端 · [`evidence/`](evidence/) 实测数据 · [`images/`](images/) 配图 · [`tests/`](tests/) 和 [`tools/`](tools/) 离线校验（`python -m unittest discover -s tests`，CI 每次提交都运行）。
+**仓库内容。** [`scripts/`](scripts/) 配置脚本 · [`vm/`](vm/) 采集器 · [`azure/`](azure/) 数据收集规则和报表模板 · [`kql/`](kql/) 八个查询 · [`examples/`](examples/) 参考客户端 · [`evidence/`](evidence/) 实测数据 · [`images/`](images/) 配图 · [`docs/`](docs/) 测试说明（[`docs/TESTING_CN.md`](docs/TESTING_CN.md)） · [`tests/`](tests/) 和 [`tools/`](tools/) 离线校验（`python -m unittest discover -s tests`，CI 每次提交都运行）。

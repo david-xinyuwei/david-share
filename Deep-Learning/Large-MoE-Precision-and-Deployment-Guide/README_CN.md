@@ -16,6 +16,23 @@
 
 两台 MI300X 节点还用来比较并行策略。**对 Muse BF16，vLLM recipe 页面在 MI300X 上提供、且能放进两个节点的策略都按页面生成的命令（含 MI300X 适配）运行，输出上限足以让回答自然结束（2,286 条中 2,266 条自然结束）：TP8 × PP2 在每个测量点的单请求速度都最快；TP16 + EP 慢于 TP16，与页面的 AMD BF16 提示一致；页面给 TP16 的“Latency oriented”标签没有成立**（[结果](#muse-selectable)）。TP16 慢的原因不是 InfiniBand 带宽：并发 1 时它每个 token 比 TP8 × PP2 多用 4.4 ms，而这个 token 的 11.4 MB 跨节点数据按链路速率只需 28 µs；多出的时间指向约 126 次逐次等待的跨节点同步（次数按源码估算，见[时间账](#muse-time-budget)）。另以 **Qwen3-235B-A22B-Instruct-2507 BF16** 做的五布局实验，在 Spot 驱逐中断初轮后，于恢复轮执行了全部五种策略（[初轮](#qwen-fiveway)、[恢复轮](#qwen-recovery)），其结果与 Muse 分开归属。文中 Spot 价格只是测试时点参考，不是账单或区域供应评估。
 
+本指南回答 5 个问题：
+
+1. Muse Spark Open 816B-A42B、NVIDIA Nemotron 3 Ultra 550B-A55B 和 Inkling 975B 在原厂 BF16、原厂 NVFP4 与伙伴 FP8 版本中，权重、激活、矩阵乘法和缓存分别使用什么精度？
+2. 各版本的实测张量负载与 H100、H200、B200、MI300X 每卡权重预算分别是多少？扣除权重后留给 KV cache、状态与工作区的余量有多大？
+3. 三个原厂 BF16 权重能否在 Azure MI300X 的 vLLM ROCm 上加载并生成？实际选中了哪些内核与缓存 dtype，并发 1 和并发 8 的解码速度如何？
+4. 4-bit MXFP4 权重能否通过 vLLM 模拟路径在 MI300X 上运行？能节省多少显存，解码速度与 Muse 兼容性如何？
+5. 在两台 MI300X 节点（16 张 GPU）上，vLLM recipe 给多节点 TP、TP+PP、TP+EP、DP+EP 与 Prefill/Decode 标的标签，在 Muse BF16 与独立的 Qwen3-235B-A22B-Instruct-2507 BF16 对比中是否成立？
+
+快速跳转：[实现效果](#实现效果)（[先看结论](#先看结论)、[逐模型组件精度](#逐模型组件精度)、[资源估算](#资源估算)、[MI300X 实测](#mi300x-实测)、[MXFP4 路径](#mxfp4-低精度路径)、[Muse 并行布局](#muse-selectable)、[Qwen 恢复轮](#qwen-recovery)、[证据边界](#证据边界)）、[操作步骤](#操作步骤)（[MI300X 复现](#在-mi300x-上复现-bf16-加载与-smoke)、[Muse 重跑](#muse-selectable-reproduce)、[Qwen 新建测量](#qwen-reproduce)、[离线复算](#不下载权重复算公开元数据)、[公开来源](#公开来源)）、[验证说明](VALIDATION_CN.md)与[测试说明](docs/TESTING_CN.md)。
+
+开始之前要知道 4 点：
+
+- **测试日期与环境：** 公开元数据与 NVFP4 配置采集于 2026-11-01；MI300X BF16、safetensors 文件头普查、速度探针与 MXFP4 模拟运行于 2026-11-02；Muse 与 Qwen 多节点策略对比运行于 2026-11-03 和 2026-11-04，硬件为两台 Azure `Standard_ND96isr_MI300X_v5` Spot 虚拟机（vLLM ROCm `0.29.0` 与 `v0.33.0`）。
+- **实际跑在 GPU 上的范围：** 3 个模型的原厂 BF16、Inkling 与 Nemotron 的 MXFP4 模拟路径（Muse MXFP4 在初始化时失败），以及独立的 Qwen3-235B-A22B-Instruct-2507 BF16 扫描；原厂 NVFP4 全模型与 3 个伙伴 FP8 版本只检查了配置，没有加载到 GPU。
+- **不构成质量或生产 SLA 承诺：** smoke 检查、速度探针与两条提示词的重复扫描不覆盖回答质量回归、真实 32K 长上下文、Muse 多模态输入、GPU Direct RDMA 调优或自动 Spot 恢复。
+- **离线检查依赖 Git LFS：** `data/` 下的 JSON 文件由 Git LFS 托管，运行 [docs/TESTING_CN.md](docs/TESTING_CN.md) 中的 4 项 Node.js 20+ 离线检查前需先拉取 LFS 对象。
+
 ### 先看结论
 
 三个模型的 BF16 权重约为 1.1–1.9 TB，单卡无法容纳。MoE 每个 token 只激活部分专家，但部署时通常仍要让全部专家权重常驻显存。
@@ -71,6 +88,16 @@ AWQ、GPTQ、GSQ 是求取低精度权重的方法；GGUF 是文件格式，`Q4_
 来源：NVIDIA，《Introducing NVFP4 for Efficient and Accurate Low-Precision Inference》，Figure 2 [H1]。原图是逐步绘制的 GIF，这里取其最后一帧（三部分全部画出）作为静态图，像素未改。看点是数值位宽与两级缩放分开保存；该图不证明某个模型所有模块都用 NVFP4，也不是本项目性能结果。
 
 ## 实现效果
+
+按问题顺序，5 个结果：
+
+1. [逐模型组件精度](#逐模型组件精度)：3 个模型均按 25 项组件与状态对照 9 个发布版本，并由 51,023 个张量（Nemotron BF16）和 1,552 个张量（Inkling BF16）的 safetensors 文件头普查交叉验证，0 个未分类模式。
+2. [资源估算](#资源估算)：6 个固定版本的张量负载为 320.071 至 1904.755 GB（Nemotron BF16 为 1121.049 GB，在 8 × H200 141 GB 上每卡仅余 0.9 GB，在 8 × MI300X 192 GB 上余 51.9 GB；Inkling BF16 为 1904.755 GB，在 16 × MI300X 上每卡余 73.0 GB）。
+3. [MI300X 实测](#mi300x-实测)：2026-11-02 三个 BF16 模型全部在 Azure MI300X 通过（Nemotron 8 卡 TP8+EP 每卡 136.51 GiB、60.7 tok/s；Inkling 16 卡 TP8×PP2 每卡 109.52 / 116.12 GiB、68.9 tok/s；Muse 16 卡 TP8×PP2 每卡 99.1 GiB、84.6 tok/s，均为并发 1），前置跨机 RCCL 探针在 `NCCL_NET_GDR_LEVEL=0` 下测得 2.4 ms / 52.4 GB/s。
+4. [MXFP4 低精度路径（第 3 轮，2026-11-02）](#mxfp4-低精度路径第-3-轮2026-11-02)：Inkling（每卡 66.74 GiB、6.1 tok/s）与 Nemotron 在线量化 BF16（每卡 43.21 GiB、7.7 tok/s）在 8 × MI300X 上通过 `EMULATION` 后端并给出正确答案；Muse 两次在加载权重前失败，因其 ROCm 代码要求 `AITER_MXFP4_MXFP4`。
+5. [五种并行策略：网站预期与 MI300X 实测](#五种并行策略网站预期与-mi300x-实测)：2026-11-04 的 Muse BF16 完成 2,286 条请求、0 失败（2,266 条自然结束），TP8 × PP2 在全部 14 个测量点单请求解码最快（比 TP16 快 15–41%；并发 1 时 TP16 每 token 多花 4.4 ms，但链路传输仅需 28 µs，指向约 126 次跨节点集合通信）；独立的 2026-11-03 Qwen 恢复轮共 3,810 条请求，仅 TP8 × PP2 在无 RPC 或 KV 故障下跑完 762 条。
+
+数据来源：2026-11-01 采集的 Hugging Face 公开元数据（[model-evidence.json](data/model-evidence.json)）、safetensors 文件头普查（[data/tensor-census/](data/tensor-census/)）与每卡预算（[deployment-budget.json](data/deployment-budget.json)），以及 2026-11-02 至 2026-11-04 在 Azure `Standard_ND96isr_MI300X_v5` 上的实测公开投影（[data/mi300x-run/](data/mi300x-run/)、[data/mi300x-mxfp4/](data/mi300x-mxfp4/)、[data/mi300x-fiveway/](data/mi300x-fiveway/)）；完整尝试记录与状态见 [VALIDATION_CN.md](VALIDATION_CN.md)（[当前验证状态](VALIDATION_CN.md#当前验证状态)），四套 Node.js 离线测试说明见 [docs/TESTING_CN.md](docs/TESTING_CN.md)。
 
 ### 逐模型组件精度
 
@@ -319,7 +346,7 @@ Nemotron 的 3 次尝试、Inkling 的 6 次尝试及对应日志见[验证说�
 
 **跨机通信检查（复现步骤 7）。** 在加载模型前，先用 [`07_rccl_probe.sh`](scripts/mi300x/07_rccl_probe.sh) 检查两台节点的 RCCL 集合通信。探针在同一 vLLM 镜像内启动 16 个进程（2 节点 × 8 卡），每个 rank 使用 64 MiB float32 数据，预热 1 次后计时 5 次。
 
-- **默认 GPU Direct RDMA 路径失败。** RCCL 记录 `Peermem not available, falling back to GPU Direct RDMA (DMAbuf)`，随后 PyTorch 在 240 s 报超时，脚本在 300 s 终止运行，返回 `PROBE_EXIT=124`。
+- **默认 GPU Direct RDMA 路径失败。** RCCL 记录 Peermem 不可用并回退到 GPU Direct RDMA（DMAbuf），随后 PyTorch 在 240 s 报超时，脚本在 300 s 终止运行，返回 `PROBE_EXIT=124`。
 - **经主机内存中转的路径通过。** 设置 `NCCL_NET_GDR_LEVEL=0` 后，探针在 10 秒内完成，返回 `RCCL_PROBE_OK=True world=16`。64 MiB all_reduce 平均耗时 **2.4 ms**；按环形公式 `2(n−1)/n × 字节数 ÷ 时间` 换算的总线带宽为 **52.4 GB/s**。版本为 RCCL 2.30.7、ROCm 10.1.0。
 
 因此，双机启动脚本及第 2 轮跨机实测均采用 `NCCL_NET_GDR_LEVEL=0`。这只是单一消息大小的连通性检查，不是完整带宽评测；主机中转对服务速度的影响没有单独测量。两次探针的日志见 [rccl_probe](data/mi300x-run/rccl_probe/)，结果由同一字段写入 `summary.json`。
@@ -387,7 +414,7 @@ MXFP4 是 OCP 定义的 FP4 块缩放格式，每 32 个数共享一组缩放。
 
 该版本要求专家输出先按路由归一化，再加权归约；Muse 的适配层只接受对应的 AITER 原生 MXFP4 后端，拒绝通用模拟后端。**失败结论仅限本次 vLLM 版本、入口和 MI300X 配置，不代表 Muse 永远无法部署 MXFP4。** `amd/Muse-Spark-Open-816B-A42B-Quark-MXFP4` 等预量化权重不在本次测试范围内，不能仅凭权重存在就宣称兼容。
 
-- **显存下降。** Nemotron 每卡权重从 136.51 GiB 降至 43.21 GiB，KV 池从 3,490,022 token 增至 13,758,836 token，约为 349 万和 1,376 万 token；Inkling 从 16 卡减至 8 卡。
+- **显存下降。** Nemotron 每卡权重从 136.51 GiB 降至 43.21 GiB，KV 池从 3,490,022 token 增至 13,758,836 token（3.49 M → 13.76 M，约 349 万增至 1,376 万 token）；Inkling 从 16 卡减至 8 卡。
 - **速度没有同步改善。** Nemotron 从 60.7 降至 7.7 tok/s，Inkling 从 68.9 降至 6.1 tok/s。模拟路径有反量化开销，且本轮使用 `--enforce-eager`；BF16 轮次还使用不同镜像和卡数，因此不能把差值全部归因于量化。
 - **首次回答与预热后速度分开看。** Inkling 首条回答的 78.56 s 包含首次生成的 JIT 编译，不等同于预热后探针的耗时。
 - **仍有未测范围。** 质量回归、长上下文和最低卡数均未验证。32K 只是配置上限，本次没有使用 32K 输入。
@@ -429,7 +456,7 @@ MXFP4 是 OCP 定义的 FP4 块缩放格式，每 32 个数共享一组缩放。
 | 多节点 TP + EP（Multi-Node Tensor + Expert Parallel），标签 **Balanced** | 标签没有给出可测的目标 | 14 个点里 TP16 + EP 的单请求解码都慢于 TP16：并发 1 时慢 11.6–11.7%，并发 2 起慢 0.8–4.6%。总吞吐在 14 个点中有 11 个更低，首文本延迟在 14 个点中有 11 个更低 | 在这套硬件上**没有吞吐优势** |
 | AMD ROCm 段落：“Keep TP for BF16: its Triton experts are slower with expert parallelism.” | TP16 + EP 慢于 TP16 | 同上一行 | **成立**。页面针对的是 gfx950（MI350X/MI355X），MI300X 上方向一致 |
 | NVIDIA 段落：“AMD supports only TP and TP + expert parallel.” | AMD 不提供 TP + PP | 页面自己的命令生成器为这个 MI300X 选择生成了 TP8 × PP2 命令；它完成 762 条请求、0 失败，而且是最快的布局 | **与页面自己的生成器矛盾**。宜理解为支持范围声明，而不是“TP + PP 跑不起来” |
-| 多节点 DP + EP（Multi-Node Data + Expert Parallel），标签 **Throughput oriented** | — | 这一选择下按钮置灰；页面另写明“data-parallel strategies are not available on AMD” | 未测 |
+| 多节点 DP + EP（Multi-Node Data + Expert Parallel），标签 **Throughput oriented** | — | 这一选择下按钮置灰；页面另写明 AMD 上不支持数据并行策略 | 未测 |
 | Prefill/Decode 分离（Prefill/Decode Disaggregation），标签 **Production deployment** | — | `nodes=2` 时生成器给出 Prefill 2 × 8 卡加 Decode 2 × 8 卡，共 4 节点、32 卡，是现有节点数的两倍 | 未测 |
 
 **在哪里运行。** 两台 West US 的 Azure `Standard_ND96isr_MI300X_v5` Spot 虚拟机，每台 8 张 MI300X 192 GB，配 8 个 400 Gb/s 的 InfiniBand 端口（`ibstat` 状态为 Active）。两台的内核都是 `6.8.0-1067-azure`，amdgpu 驱动为 `6.12.12`，并使用同一个镜像 ID：按摘要固定的 `vllm/vllm-openai-rocm:v0.33.0`（`sha256:4fcd39b758b6…`，vLLM `0.33.0+rocm100`、PyTorch `2.13.0+rocm10.0.0`，gfx942）。每台节点的本地 NVMe 上都有固定 revision `0fb02478` 的 Muse 权重（65 个 safetensors 分片）。vLLM 的多进程执行器（`mp`，不用 Ray）以 `--nnodes 2` 跨两台运行，节点 1 只运行不带 API 的计算进程（`--headless`）。流式客户端在节点 0 上请求 `127.0.0.1:8000`，因此客户端耗时包含引擎内部的跨机工作，但不包含客户端自身的网络往返。
@@ -931,26 +958,13 @@ Red Hat Inkling FP8 模型卡概述称 Attention Linear 也量化，但固定 re
 
 Muse 的详细模块精度、三模型在指定机器上的峰值显存与性能，以及许可证在具体业务模式下的适用性仍需核验。公开模型卡的广泛支持列表不替代某一引擎、精度和模态的完整验收。Muse BF16 的权重闸门（Meta 人工审批的 gated 仓库，2026-11-02 凌晨读 `config.json` 返回 403）当天上午获批，权重已下载到两个节点，第 3 次尝试在 v0.33.0 镜像上通过；三次尝试和实测数字见[服务速度探针](#服务速度探针)与[验证说明](VALIDATION_CN.md#第-2-轮)。Muse 的多模态路径未测（`--language-model-only`），它的原厂 NVFP4 量化配置仍返回 401。
 
-### 阅读导航
-
-| 阅读目的 | 对应内容 |
-|---|---|
-| 查看硬件配置和实测结论 | [先看结论](#先看结论) |
-| 核对组件精度 | [组件精度表](#逐模型组件精度)及[来源说明](#公开来源) |
-| 估算权重和每卡显存 | [资源估算](#资源估算)及[预算输入](data/deployment-budget.json) |
-| 查看 BF16 部署结果 | [MI300X 实测](#mi300x-实测)、[尝试记录](VALIDATION_CN.md#mi300x-实测)及[原始数据](data/mi300x-run/) |
-| 查看 MXFP4 的显存、速度和失败原因 | [MXFP4 低精度路径](#mxfp4-低精度路径)及[原始数据](data/mi300x-mxfp4/) |
-| 比较并行布局及失败边界 | [Muse：网站说法与实测对照](#muse-selectable)、[为什么有 InfiniBand 跨节点仍慢](#muse-time-budget)及其[重跑步骤](#muse-selectable-reproduce)；[较早的截断轮次](#muse-fiveway-20261103)；[Qwen 初轮](#qwen-fiveway)、[Qwen 恢复轮完整矩阵](#qwen-recovery)及[新建测量](#qwen-reproduce) |
-| 在 MI300X 上复现 | [部署步骤](#在-mi300x-上复现-bf16-加载与-smoke)及[脚本](scripts/mi300x/) |
-| 复算文中数据 | [复算命令](#不下载权重复算公开元数据)及[验证说明](VALIDATION_CN.md) |
-| 确认未验证范围 | [证据边界](#证据边界)及[验证状态](VALIDATION_CN.md#当前验证状态) |
-
 ### 目录与职责
 
 | 目录 / 文件 | 职责 |
 |---|---|
 | `README_CN.md` · `README.md` | 主文档，中英两版共用同一套数据文件 |
 | `VALIDATION_CN.md` · `VALIDATION.md` | 测试命令、预期语义、MI300X 每次尝试的记录、当前验证状态表 |
+| `docs/TESTING_CN.md` · `docs/TESTING.md` | 离线 CI 检查、24 项 Node.js 测试的逐套件断言说明与未覆盖范围 |
 | `data/model-evidence.json` | 六个固定 revision 的 API 元数据快照与 NVFP4 配置摘要（含 Muse 401 记录） |
 | `data/tensor-census/` | 两个 BF16 快照的逐张量文件头普查结果 |
 | `data/deployment-budget.json` | 每卡预算表的输入（GPU 数量、HBM、来源） |
@@ -964,6 +978,16 @@ Muse 的详细模块精度、三模型在指定机器上的峰值显存与性能
 | `tests/` | `inspect.test.mjs`、`census.test.mjs`、`mi300x.test.mjs`、`mxfp4.test.mjs`，当前本地 24 项通过；[CI](https://github.com/david-xinyuwei/david-share/actions/workflows/large-moe-precision-guide-ci.yml) 配置为每次推送运行，本轮尚未发布 |
 
 ## 操作步骤
+
+先运行离线检查以在无 GPU 环境下复核所有表格与图表；如需在两台 `Standard_ND96isr_MI300X_v5` 虚拟机上部署或重新测量，再按对应小节操作。
+
+| 顺序 | 在哪里 | 做什么 | 命令 | 大约用时 |
+|---|---|---|---|---|
+| 1 | 本机（Node.js 20+，已拉取 Git LFS） | 复算元数据、文件头普查与每卡预算，并运行全部 24 项离线测试 | `node tools/inspect.mjs && node tools/census.mjs --table && node tools/budget.mjs --table && node --test tests/inspect.test.mjs tests/census.test.mjs tests/mi300x.test.mjs tests/mxfp4.test.mjs` | 约 2 s |
+| 2 | 本机（可选，需访问公网） | 读取当前公开 Hugging Face 模型元数据，不下载权重 | `node tools/inspect.mjs --live` | 未记录 |
+| 3 | 两台 Azure MI300X 虚拟机（Bash） | 准备 NVMe/Docker、拉取镜像、下载权重、运行跨机 RCCL 探针、加载 BF16 模型并做 smoke 与速度探针 | `scripts/mi300x/01_preflight.sh` 至 `09_perf_probe.py`（详见 [MI300X 复现](#在-mi300x-上复现-bf16-加载与-smoke)） | 第 1 轮 BF16 两台共 2 h 36 min |
+| 4 | 两台 Azure MI300X 虚拟机 + 控制机 | 重跑网站可选策略的 Muse BF16 批处理（`pp`、`tp`、`tep`）并采集资源、生成投影 | `python3 tools/mi300x_evidence.py init-fiveway ...`、`14_run_remaining_layouts.sh`、`project-fiveway`（详见 [Muse 重跑](#muse-selectable-reproduce)） | 2026-11-04 批处理 4 h 45 min（06:44–11:29 UTC） |
+| 5 | 两台 Azure MI300X 虚拟机 + 控制机 | 运行新的 Qwen3-235B-A22B-Instruct-2507 BF16 五布局测量（`tp`、`pp`、`tep`、`dp`、`pd`）并生成投影 | `11_serve_qwen_fiveway.sh`、`10_measure_layout.sh`、`project-fiveway`（详见 [Qwen 新建测量](#qwen-reproduce)） | 未记录 |
 
 ### 先选可验证路径，再启动服务
 
@@ -1015,11 +1039,11 @@ sudo -E bash scripts/mi300x/04_serve_nemotron.sh
 sudo -E bash scripts/mi300x/06_evidence.sh vllm_nemotron nemotron-3-ultra-bf16 nemotron_bf16_8xMI300X
 sudo docker rm -f vllm_nemotron
 # 跨机探针（步骤 7）：节点 1 先执行，节点 0 在 30 秒内执行
-HEAD_IP=<节点0私网IP> sudo -E bash scripts/mi300x/07_rccl_probe.sh 1 nogdr     # 节点 1
-HEAD_IP=<节点0私网IP> sudo -E bash scripts/mi300x/07_rccl_probe.sh 0 nogdr     # 节点 0
+HEAD_IP=<node0 private IP> sudo -E bash scripts/mi300x/07_rccl_probe.sh 1 nogdr     # 节点 1
+HEAD_IP=<node0 private IP> sudo -E bash scripts/mi300x/07_rccl_probe.sh 0 nogdr     # 节点 0
 # Inkling（步骤 8–10）：节点 1 先 worker，约 30 秒后节点 0 head
-HEAD_IP=<节点0私网IP> sudo -E bash scripts/mi300x/05_serve_inkling_2node.sh worker   # 节点 1
-HEAD_IP=<节点0私网IP> sudo -E bash scripts/mi300x/05_serve_inkling_2node.sh head     # 节点 0
+HEAD_IP=<node0 private IP> sudo -E bash scripts/mi300x/05_serve_inkling_2node.sh worker   # 节点 1
+HEAD_IP=<node0 private IP> sudo -E bash scripts/mi300x/05_serve_inkling_2node.sh head     # 节点 0
 sudo -E bash scripts/mi300x/06_evidence.sh vllm_inkling inkling-bf16 inkling_bf16_16xMI300X_pp2   # 节点 0
 python3 scripts/mi300x/09_perf_probe.py inkling-bf16 "$MOE_ROOT/evidence/inkling_bf16_16xMI300X_pp2/08_perf.json"  # 节点 0，服务在线时
 sudo docker rm -f vllm_inkling                                                       # 两台
@@ -1027,8 +1051,8 @@ sudo docker rm -f vllm_inkling                                                  
 bash scripts/mi300x/03_download.sh "$MUSE_ID" "$MUSE_REV"                                             # 两台
 sudo docker build --network host --build-arg BASE=vllm/vllm-openai-rocm:v0.33.0 -t vllm-muse-ray:0.33.0 \
   -f scripts/mi300x/Dockerfile.muse-ray scripts/mi300x                                                  # 两台
-HEAD_IP=<节点 0 私网 IP> sudo -E bash scripts/mi300x/08_serve_muse_2node.sh worker     # 节点 1
-HEAD_IP=<节点 0 私网 IP> sudo -E bash scripts/mi300x/08_serve_muse_2node.sh head       # 节点 0
+HEAD_IP=<node0 private IP> sudo -E bash scripts/mi300x/08_serve_muse_2node.sh worker     # 节点 1
+HEAD_IP=<node0 private IP> sudo -E bash scripts/mi300x/08_serve_muse_2node.sh head       # 节点 0
 ```
 
 把采集到的目录交给 `python3 tools/mi300x_evidence.py project <evidence_dir> <tag>` 可生成与本仓库 [data/mi300x-run/](data/mi300x-run/) 同格式的公开投影（替换主机名、私网 IP 和登录用户，完整容器日志只保留 SHA-256）；`python3 tools/mi300x_evidence.py summarize` 从这些原始文件重算 `summary.json`，`node --test tests/mi300x.test.mjs` 再核对本文引用的每个数字。本仓库的六组投影就是这样得到的，未手工填写任何数值。
@@ -1225,30 +1249,45 @@ node tools/inspect.mjs --live
 
 BF16 是对照基线，并不保证答案正确；NVFP4 是候选格式，不是“天然无损”的承诺。若无客户任务、目标上下文和并发条件，最多给出上表这样的条件化建议，不给出假精确的实例数量或 SLA。
 
+### 某一步停下来时
+
+| 看到的现象 | 处理方式 |
+|---|---|
+| `node --test` 报 JSON 解析错误或读到 Git LFS 指针文本 | 在仓库内执行 `git lfs pull`，确保 `data/mi300x-run/**.json` 与 `data/tensor-census/*.json` 为真实 JSON 文件而非 LFS 指针 |
+| `01_preflight.sh` 后执行 `docker pull` 报 `metadata.db` 错误 | 执行 `sudo systemctl restart containerd docker`，再重跑 `scripts/mi300x/02_pull_image.sh` |
+| VM 释放后 NVMe RAID0 消失，或客户机重启后阵列未挂载 | 释放后需重跑 `01_preflight.sh` 并重新下载权重；客户机重启后直接把现有 XFS 文件系统挂载到 `/mnt/nvme` 并重启 containerd 和 Docker，不要重新格式化 |
+| Spot 重启后 `/sys/module/amdgpu/initstate` 停在 `coming` 且内核报 `invalid pf2vf message size` | 对该 VM 执行一次客户机重启，加载模型前先在 `rocm-smi` 确认状态为 `live` 且看到 8 张 `gfx942` GPU |
+| `07_rccl_probe.sh` 触发 240 s 集合通信超时并以 `PROBE_EXIT=124` 退出 | 设置 `NCCL_NET_GDR_LEVEL=0`（使用 `nogdr` 变体）及 `NCCL_IB_HCA=^mlx5_8:1,mlx5_an0:1`，让 InfiniBand 经主机内存中转 |
+| Nemotron 报 `kernel does not support no act_and_mul MLP layer` 或 `ld.lld: error: target emulation unknown` | 按 `scripts/mi300x/04_serve_nemotron.sh` 设置 `VLLM_ROCM_USE_AITER_MOE=0` 并去掉 `--enable-mamba-cache-stochastic-rounding` |
+| Inkling 报 `sconv SWA cache supports tp_size <= num_kv_heads (8)` 或 FA4 预热导入 CUDA 扩展 | 保持单节点 TP8 配合跨节点 PP2（`scripts/mi300x/05_serve_inkling_2node.sh`），并传 `--kernel-config '{"enable_jit_warmup": false}'` |
+| Muse 在 MI300X 上缺少 Ray 或在 `fused_muse_spark_qknorm_rope_kv_insert_kernel.hip` 段错误 | 改用包含 `gfx942` 的 `vllm/vllm-openai-rocm:v0.33.0` 配合 `scripts/mi300x/Dockerfile.muse-ray` 构建镜像，不要用仅编了 `gfx950` 的配方镜像 |
+| Muse MXFP4 报 `got quantization 'online'` 或 `requires the AITER_MXFP4_MXFP4 backend; got EMULATION` | 停止尝试：MI300X 与 vLLM 0.33.0 下 Muse 的 ROCm 代码拒绝 `EMULATION`；MI300X 请运行 BF16，或改用原生支持 `AITER_MXFP4_MXFP4` 的 MI350 系列硬件 |
+| 双节点扫测报 `RPC call to sample_tokens timed out`，或 Mooncake P/D 跨主机误选 HIP IPC | 保留当前局部日志并改用新的 `RUN_ID`；Qwen 双节点扫测从 TP8 × PP2 起步，Mooncake P/D 设置 `MC_FORCE_TCP=1` 与 `mooncake_protocol=tcp` |
+
 ### 公开来源
 
 | 编号 | 来源及检查范围 |
 |---|---|
-| M1 | [Meta Muse Spark Open BF16 模型卡](https://huggingface.co/meta-models/Muse-Spark-Open-816B-A42B)：模型身份、参数、访问条件与部署量级 |
-| M2 | [Meta Muse Spark Open NVFP4 模型卡](https://huggingface.co/meta-models/Muse-Spark-Open-816B-A42B-NVFP4)：公开权重版本、部署量级与限制 |
-| M3 | [Meta 开发者部署指南](https://dev.meta.ai/resources/blog/build-with-muse-spark-open)：专家量化范围与四卡 Blackwell Ultra/八卡 H200 声明；命令未执行 |
-| M4 | [vLLM Muse recipe](https://recipes.vllm.ai/meta-models/Muse-Spark-Open-816B-A42B)：FP32 路由/残差、无共享专家、八卡 Blackwell 配方；AMD 例子为 text-only |
-| M8 | [AMD Muse FP8](https://huggingface.co/amd/Muse-Spark-Open-816B-A42B-Quark-PTPC-FP8)：专家与 Attention 的逐通道权重、逐 token 激活和排除项 |
-| N1 | [Nemotron 3 Ultra BF16 模型卡](https://huggingface.co/nvidia/NVIDIA-Nemotron-3-Ultra-550B-A55B-BF16)：模型、硬件摘要与各引擎限制 |
-| N2 | [Nemotron 3 Ultra NVFP4 模型卡](https://huggingface.co/nvidia/NVIDIA-Nemotron-3-Ultra-550B-A55B-NVFP4)：硬件摘要、vLLM 与缓存示例 |
+| M1 | [Meta Muse Spark Open BF16 模型卡][M1]：模型身份、参数、访问条件与部署量级 |
+| M2 | [Meta Muse Spark Open NVFP4 模型卡][M2]：公开权重版本、部署量级与限制 |
+| M3 | [Meta 开发者部署指南][M3]：专家量化范围与四卡 Blackwell Ultra/八卡 H200 声明；命令未执行 |
+| M4 | [vLLM Muse recipe][M4]：FP32 路由/残差、无共享专家、八卡 Blackwell 配方；AMD 例子为 text-only |
+| M8 | [AMD Muse FP8][M8]：专家与 Attention 的逐通道权重、逐 token 激活和排除项 |
+| N1 | [Nemotron 3 Ultra BF16 模型卡][N1]：模型、硬件摘要与各引擎限制 |
+| N2 | [Nemotron 3 Ultra NVFP4 模型卡][N2]：硬件摘要、vLLM 与缓存示例 |
 | N3 | [Nemotron NVFP4 固定版本导出配置][N3]：`quantized_layers` 与 `exclude_modules`；网页过大时通过原始 JSON 读取 |
-| N8 | [Red Hat Nemotron FP8-dynamic](https://huggingface.co/RedHatAI/NVIDIA-Nemotron-3-Ultra-550B-A55B-FP8-dynamic)：FP8 配方、ignore 列表和部署例子；不引用其榜单或元数据日期作本项目结果 |
-| I1 | [Inkling BF16 模型卡](https://huggingface.co/thinkingmachines/Inkling)：模型、架构、精度与引擎入口 |
-| I2 | [Inkling NVFP4 模型卡](https://huggingface.co/thinkingmachines/Inkling-NVFP4)：正式版本与许可 |
-| I3 | [vLLM Inkling recipe](https://recipes.vllm.ai/thinkingmachines/Inkling)：混合精度、Blackwell/Hopper 路径、版本提示与缓存结构；发布方模型卡链接此页 |
-| I4 | [Inkling 固定 revision 的量化配置](https://huggingface.co/thinkingmachines/Inkling-NVFP4/blob/42a75a99a40eb2ba1e0717db6357a0bf15205044/hf_quant_config.json)：全局 NVFP4、`kv_cache_quant_algo=none`、专家/编码器等排除项 |
-| I8 | [Red Hat Inkling FP8-dynamic](https://huggingface.co/RedHatAI/Inkling-FP8-dynamic)：发布者、原模型与集成依赖；其 Attention 概述与配置冲突见 I9 |
-| I9 | [Red Hat Inkling FP8 固定配置](https://huggingface.co/RedHatAI/Inkling-FP8-dynamic/blob/cb2bf130a5263e01d7398723ae9b88e0060f4998/config.json)：`ignore` 排除 `.attn`；`output_activations` 与 `kv_cache_scheme` 为空 |
-| V1 | [vLLM 稳定版 Model Optimizer 支持](https://docs.vllm.ai/en/stable/features/quantization/modelopt/)：NVFP4、W4A16_NVFP4 与兼容内核选择 |
-| V2 | [vLLM KV cache 文档](https://docs.vllm.ai/en/stable/features/quantization/quantized_kvcache/)：缓存存储、scale 与 Attention 计算路径的区别 |
-| H1 | [NVIDIA NVFP4 说明](https://developer.nvidia.com/blog/introducing-nvfp4-for-efficient-and-accurate-low-precision-inference/)：E2M1、16 元素块、FP8 块 scale 与 FP32 tensor scale |
-| H2 | [NVIDIA NVFP4 与 MXFP4 格式对照](https://developer.nvidia.com/blog/introducing-nvfp4-for-efficient-and-accurate-low-precision-inference/)：两种块缩放及 NVFP4 的编码开销 |
-| H3 | [AMD Instinct MI350 系列](https://www.amd.com/en/products/accelerators/instinct/mi350.html)：MI350X/MI355X 的 MXFP4 支持 |
+| N8 | [Red Hat Nemotron FP8-dynamic][N8]：FP8 配方、ignore 列表和部署例子；不引用其榜单或元数据日期作本项目结果 |
+| I1 | [Inkling BF16 模型卡][I1]：模型、架构、精度与引擎入口 |
+| I2 | [Inkling NVFP4 模型卡][I2]：正式版本与许可 |
+| I3 | [vLLM Inkling recipe][I3]：混合精度、Blackwell/Hopper 路径、版本提示与缓存结构；发布方模型卡链接此页 |
+| I4 | [Inkling 固定 revision 的量化配置][I4]：全局 NVFP4、`kv_cache_quant_algo=none`、专家/编码器等排除项 |
+| I8 | [Red Hat Inkling FP8-dynamic][I8]：发布者、原模型与集成依赖；其 Attention 概述与配置冲突见 I9 |
+| I9 | [Red Hat Inkling FP8 固定配置][I9]：`ignore` 排除 `.attn`；`output_activations` 与 `kv_cache_scheme` 为空 |
+| V1 | [vLLM 稳定版 Model Optimizer 支持][V1]：NVFP4、W4A16_NVFP4 与兼容内核选择 |
+| V2 | [vLLM KV cache 文档][V2]：缓存存储、scale 与 Attention 计算路径的区别 |
+| H1 | [NVIDIA NVFP4 说明][H1]：E2M1、16 元素块、FP8 块 scale 与 FP32 tensor scale |
+| H2 | [NVIDIA NVFP4 与 MXFP4 格式对照][H2]：两种块缩放及 NVFP4 的编码开销 |
+| H3 | [AMD Instinct MI350 系列][H3]：MI350X/MI355X 的 MXFP4 支持 |
 | T1 | [本项目逐张量普查](data/tensor-census/)：2026-11-02 读取固定 revision 全部 safetensors 文件头得到的每个张量 dtype 与字节数，不读权重数据；脚本 [tensor_census.py](tools/tensor_census.py)，汇总 `node tools/census.mjs --table` |
 | T2 | [本项目 MI300X 实测](VALIDATION_CN.md#mi300x-实测)：2026-11-02 在 Azure `Standard_ND96isr_MI300X_v5` 上用 `rocm/vllm` 镜像加载并生成；证据目录与关键日志行见验证说明 |
 | T3 | [本项目 MXFP4 低精度路径](VALIDATION_CN.md#第-3-轮)：2026-11-02 在 1 节点 8 × MI300X 上用 `vllm-muse-ray:0.33.0` 镜像的 MXFP4 模拟路径（Inkling、Nemotron 通过，Muse 被模型代码拒绝）；公开投影在 [data/mi300x-mxfp4/](data/mi300x-mxfp4/) |
