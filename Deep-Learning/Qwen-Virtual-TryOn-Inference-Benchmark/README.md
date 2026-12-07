@@ -1,955 +1,332 @@
-# Qwen-Image-Edit-2511 Virtual Try-On Inference Benchmark
+# Qwen-Image-Edit-2511 Virtual Try-On Inference Benchmark on H100 and A100: vLLM-Omni, Attention Backends, CFG, and torch.compile
 
-> **Author**: Xinyu Wei (魏新宇) — Microsoft AI Lead Senior System Engineer
+[![Model](https://img.shields.io/badge/model-Qwen--Image--Edit--2511%20(20B%20MMDiT)-0078D4)](#purpose)
+[![Hardware](https://img.shields.io/badge/hardware-H100%20NVL%2096GB%20%C2%B7%20A100%2080GB-0078D4)](#results)
+[![Engines](https://img.shields.io/badge/engines-vLLM--Omni%20%C2%B7%20SGLang%20%C2%B7%20Diffusers%20%C2%B7%20torch.compile-0078D4)](#results)
+[![Dates](https://img.shields.io/badge/dates-2026--02%20to%202026--03-0078D4)](#purpose)
+[![Offline tests](https://img.shields.io/badge/offline%20tests-20%20unittest-0078D4)](docs/TESTING.md)
 
-**English** | [中文](README-CN.md)
+Author: Xinyu Wei · [中文](README-CN.md)
 
-## Overview
+## Purpose
 
-[![Python 3.10+](https://img.shields.io/badge/python-3.10+-blue.svg)](https://www.python.org/downloads/)
-[![PyTorch 2.5+](https://img.shields.io/badge/pytorch-2.5+-red.svg)](https://pytorch.org/)
-[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
+Virtual try-on with [Qwen/Qwen-Image-Edit-2511](https://huggingface.co/Qwen/Qwen-Image-Edit-2511) (a 20B-parameter Multi-Modal Diffusion Transformer paired with Qwen2.5-VL and a VAE) takes 70.31 s to 88.67 s per 40-step image in eager Hugging Face `diffusers` on a single NVIDIA H100 NVL GPU. This repository compares inference engines (`diffusers`, `torch.compile`, `SGLang`, `vLLM-Omni`, `Cache-DiT`, and `ComfyUI-GGUF`), attention backends (`FlashInfer`, `FlashAttention 2`, `FA3`, and `TORCH_SDPA`), 2-GPU tensor parallelism (`TP=2`), Classifier-Free Guidance (CFG) step-vs-quality trade-offs, and prompt-based detail preservation on H100 NVL. On 7 December 2026, the separate A100 `torch.compile` study [`torch-compile-tryon/`](torch-compile-tryon/) (Azure [`Standard_NC24ads_A100_v4`](https://learn.microsoft.com/en-us/azure/virtual-machines/nc-a100-v4-series), NVIDIA A100 80 GB PCIe) was merged into this topic folder with its original README and scripts intact.
 
-Comprehensive benchmark comparing inference engines for **Qwen-Image-Edit-2511** virtual try-on model on NVIDIA H100 GPU, achieving up to **6.8x speedup** with quality analysis.
+1. How fast are `diffusers`, `torch.compile`, `SGLang`, `vLLM-Omni`, `Cache-DiT`, `ComfyUI-GGUF`, and FP8 quantization on a single NVIDIA H100 NVL GPU, and which options degrade output quality?
+2. How much speedup do attention backends (`FlashInfer`, `FlashAttention 2`, `FA3`, `TORCH_SDPA`) and 2-GPU tensor parallelism (`TP=2` on 2x H100 NVL) add?
+3. How is CFG activated in `Qwen-Image-Edit-2511`, how does CFG compare against adding denoising steps at equal compute budgets, and does `diffusers` pipeline batching raise throughput?
+4. How can prompt design preserve model feet, shoes, and garment details (shoulder bows, buttons) without losing `vLLM-Omni` speed, and which `diffusers` version avoids regressions?
+5. In the merged [`torch-compile-tryon/`](torch-compile-tryon/) chapter on an A100 80 GB GPU, which `torch.compile` modes work without NaN corruption or CUDA Graph failures, how does resolution change affect latency, and can prompt engineering preserve 8 garment buttons?
 
+The answers are under [Results](#results). The full archived benchmark guide, Mermaid architecture explanations, and complete output logs moved to [`docs/RESULTS.md`](docs/RESULTS.md). Offline test coverage and script caveats are in [`docs/TESTING.md`](docs/TESTING.md). The merged A100 study remains unchanged in [`torch-compile-tryon/README.md`](torch-compile-tryon/README.md). To run the offline checks or reproduce the GPU scripts, follow [Steps](#steps).
 
+<img src="images/full_comparison.png" width="900" alt="Five-column visual comparison on H100 NVL at 40 steps and seed 42: model input, black strapped garment input, diffusers baseline at 88.67 s, vLLM-Omni simple prompt at 28.34 s showing shifted feet and shoes, and vLLM-Omni optimized prompt at 28.22 s preserving original pose and shoes.">
 
-## Key Results
+What the figure shows: a side-by-side comparison from the H100 NVL 40-step virtual try-on benchmark (`seed=42`). From left to right: model input, garment input, `diffusers` baseline (`88.67 s`), `vLLM-Omni` with a simple prompt (`28.34 s`, where foot and shoe placement shifts), and `vLLM-Omni` with an optimized positive prompt (`28.22 s`, preserving original shoes and stance at 3.1x speedup). Author's benchmark figure using test images from the [VITON-HD dataset](https://github.com/shadow2496/VITON-HD) (CC BY-NC 4.0).
 
-| Engine | Time | vs Baseline | Speedup | Quality | Status |
-|--------|------|-------------|---------|---------|--------|
-| diffusers Baseline | 88.67s | - | 1.0x | ✅ Reference | Baseline |
-| diffusers + torch.compile | 73.74s | -16.8% | **1.2x** | ✅ Identical | ✅ Stable |
-| SGLang | 67.81s | -23.5% | **1.3x** | ✅ Good | ✅ Stable |
-| **vLLM-Omni** (FlashInfer) | **28.98s** | **-58.8%** | **2.4x** | **✅ Better** | **✅ Recommended** |
-| **vLLM-Omni** (FlashAttn 2) | **28.89s** | **-58.9%** | **2.4x** | **✅ Better** | **✅ Recommended** |
-| vLLM-Omni + CFG (FlashInfer) | 58.90s | -16.2% | **1.2x** | ✅ Better | ✅ CFG enabled |
-| vLLM-Omni + CFG (FlashAttn 2) | 58.66s | -16.5% | **1.2x** | ✅ Better | ✅ CFG enabled |
-| **vLLM-Omni TP=2** | **17.85s** | **-74.6%** | **3.9x** | **✅ Better** | **✅ Multi-GPU** |
-| **vLLM-Omni TP=2 + CFG** | **35.59s** | **-49.4%** | **2.0x** | **✅ Better** | **✅ Multi-GPU + CFG** |
-| vLLM-Omni + Cache-DiT | 12.99s | -85.3% | **6.8x** | ⚠️ Lossy | ⚠️ Quality Trade-off |
-| ComfyUI-GGUF (Q4) | 115.11s | +29.8% | 0.8x | ✅ Good | ⚠️ Slow (Edge Only) |
+5 things to know before you start:
 
-> **Key Finding**: vLLM-Omni delivers **3.1x speedup** while maintaining or improving output quality. Cache-DiT provides **6.8x speedup** but with visible quality degradation.
+- **Dates and software snapshot.** Specific H100 measurements in [`docs/RESULTS.md`](docs/RESULTS.md) are dated 3 February 2026 (`FA3` vs `TORCH_SDPA` and `vLLM V1` default `torch.compile`) and 1 March 2026 (Stage-12 4/8/20/40-step x CFG matrix and `diffusers` batching). Earlier single-GPU engine measurements and [`torch-compile-tryon/`](torch-compile-tryon/) runs carry no internal run date; the earliest worktree commit is 15 June 2026 and [`LICENSE`](LICENSE) is dated 2025. Hardware is NVIDIA H100 NVL 96 GB (the Chinese page also lists Azure [`NC40ads_H100_v5`](https://learn.microsoft.com/en-us/azure/virtual-machines/nc-h100-v5-series), H100 80 GB), CUDA 12.4, Driver 560.x, `vllm-omni 0.14.0rc1`, `FlashInfer 0.5.3`, and `FlashAttention 2.8.3`; the merged A100 study used `PyTorch 2.5.0+cu124` and `diffusers 0.37.0.dev0`. Azure region was not recorded.
+- **Two H100 baseline series exist in [`docs/RESULTS.md`](docs/RESULTS.md).** The archived Key Results table mixes speedups computed against two different `diffusers` baselines: `88.67 s` (576x1024 portrait, `seed=42`, early series covering `torch.compile 73.74 s`, `SGLang 67.81 s`, `vLLM-Omni 28.96 s` at `3.1x`, `Cache-DiT 12.99 s` at `6.8x`, and `ComfyUI-GGUF 115.11 s`) and `70.31 s` NO CFG / `142.47 s` WITH CFG (1340x1785 input, `seed=1`, aligned series covering `vLLM-Omni FlashInfer 28.98 s` at `2.43x`, `FlashAttn 2 28.89 s`, `TP=2 NO CFG 17.85 s` at `3.94x`, and `TP=2 WITH CFG 35.59 s` at `4.00x`). Results below separate both series explicitly.
+- **What the committed scripts cover and omit.** Only 4 root scripts exist in `benchmarks/` ([`diffusers_baseline.py`](benchmarks/diffusers_baseline.py), [`diffusers_compile.py`](benchmarks/diffusers_compile.py), [`sglang_test.py`](benchmarks/sglang_test.py), [`vllm_omni_baseline.py`](benchmarks/vllm_omni_baseline.py)), plus 3 A100 scripts in [`torch-compile-tryon/`](torch-compile-tryon/). The `run_all.sh` referenced in the archived Quick Start is absent, and standalone scripts for `Cache-DiT`, `FA3` vs `TORCH_SDPA`, `TP=2`, and Stage-12 are not committed.
+- **Unmodified script and dependency gaps.** [`requirements.txt`](requirements.txt) pins `diffusers==0.32.2`, which predates `QwenImageEditPlusPipeline`; running the benchmarks requires `diffusers` [PR #12987](https://github.com/huggingface/diffusers/pull/12987). Two scripts read `../images/model.jpg` and two read `../images/garment_input.jpg`, while `images/` contains `model_input.jpg`, `garment.jpg`, and `00736_00.jpg`; [`benchmarks/diffusers_compile.py`](benchmarks/diffusers_compile.py) imports `FluxFillPipeline` instead of `QwenImageEditPlusPipeline`. All files inside `benchmarks/` and `torch-compile-tryon/` are preserved unchanged; see [`docs/TESTING.md`](docs/TESTING.md).
+- **Offline tests do not call a GPU.** The 20 `unittest` checks in [`tests/test_offline.py`](tests/test_offline.py) use only the Python standard library to parse all 7 Python scripts, verify image files and Markdown links, and audit the reported numbers against the archived evidence.
 
-## Table of Contents
+## Results
 
-- [Technical Background](#technical-background)
-- [Visual Comparison](#visual-comparison)
-- [FlashAttention-3 Benchmark](#flashattention-3-fa3-attention-backend-benchmark)
-- [Three-Layer Optimization Framework](#three-layer-optimization-framework)
-- [Why vLLM-Omni is 3.1x Faster](#why-vllm-omni-is-31x-faster)
-- [Critical Findings](#critical-findings)
-- [What We Tried (and Why They Failed)](#what-we-tried-and-why-they-failed)
-- [Quick Start](#quick-start)
-- [Example Output Log](#example-output-log)
-- [Benchmark Methodology](#benchmark-methodology)
+5 results, in the order of the work:
 
+1. [Single-GPU engine speedup and quality on H100 NVL](#result-1-single-gpu-engine-speedup-and-quality-on-h100-nvl): `vLLM-Omni` reaches `28.96 s` (`3.06x` / `3.1x` vs `88.67 s` `diffusers` baseline) and `28.98 s` (`2.43x` vs `70.31 s` aligned NO CFG baseline) with maintained or better visual quality; `Cache-DiT` reaches `12.99 s` (`6.83x` / `6.8x`) with visible quality loss; `ComfyUI-GGUF Q4` slows to `115.11 s` (`0.8x`).
+2. [Attention backends (FA3 vs SDPA) and 2x H100 tensor parallelism](#result-2-attention-backends-fa3-vs-sdpa-and-2x-h100-tensor-parallelism): `FlashInfer 0.5.3` (`28.98 s`) and `FlashAttention 2.8.3` (`28.89 s`) differ by under `0.5%`; `FA3` (`29.68 s`) beats `TORCH_SDPA` (`37.65 s`) by `27%` at `PSNR 45.38 dB`; `vLLM-Omni TP=2` reaches `17.85 s` NO CFG (`1.62x` vs `TP=1`, `3.94x` vs `70.31 s`) and `35.59 s` WITH CFG (`1.65x` vs `TP=1` CFG `58.90 s`, `4.00x` vs `142.47 s`).
+3. [CFG activation pitfall, step-vs-CFG matrix, and batch throughput](#result-3-cfg-activation-pitfall-step-vs-cfg-matrix-and-batch-throughput): `guidance_scale=4.0` is silently ignored; activating CFG via `negative_prompt=" "` plus `true_cfg_scale=4.0` doubles latency (`70.31 s` to `142.47 s`), adds only `+0.008` SSIM at `4` steps (`4.28 s` to `8.08 s`) and `+0.016` at `8` steps (`7.97 s` to `15.44 s`), making `4` to `8` steps (`+0.126` SSIM) `15.75x` more effective than enabling CFG; `diffusers` batch `1`/`2`/`4` stays flat at `0.1254`–`0.1256 img/s`.
+4. [Detail preservation via prompt design and diffusers version stability](#result-4-detail-preservation-via-prompt-design-and-diffusers-version-stability): explicit `Requirements` and `Avoid` clauses in the positive prompt preserve feet and shoes (`28.22 s` vs `28.34 s` simple prompt) and shoulder-strap bows (`28.96 s`) without enabling CFG; `diffusers` [PR #12987](https://github.com/huggingface/diffusers/pull/12987) fixes both the `0.36.0` face beauty-filter bug and the `55%` slowdown in `0.37.0.dev0`.
+5. [A100 torch.compile modes, resolution cache, and 8-button prompt study](#result-5-a100-torchcompile-modes-resolution-cache-and-8-button-prompt-study): on A100 80 GB (`768x1024`, `40` steps, `BF16 Eager 65.61 s`), `torch.compile(mode="default", dynamic=None)` with `suppress_errors=True` runs in `55.48 s` (`1.18x`, `15.4%` faster) without artifacts, whereas `dynamic=True` (`50.00 s`, `1.32x`) produces NaN-corrupted images and `reduce-overhead` fails on `@lru_cache`; the V3 English prompt preserves `8/8` (`100%`) garment buttons in `142 s` (`16.2%` faster than baseline).
 
-## Technical Background
+Where they come from: Results 1 to 4 come from the H100 NVL benchmarks recorded in [`docs/RESULTS.md`](docs/RESULTS.md) (including the 3 February 2026 `FA3` vs `TORCH_SDPA` test and the 1 March 2026 Stage-12 matrix), the 4 scripts in `benchmarks/`, and the saved output images under `images/`. Result 5 comes from the merged A100 study [`torch-compile-tryon/README.md`](torch-compile-tryon/README.md) and its 3 scripts in [`torch-compile-tryon/`](torch-compile-tryon/). Offline verification is documented in [`docs/TESTING.md`](docs/TESTING.md).
 
-> This section explains core concepts for readers new to diffusion models and inference optimization.
+### Result 1: Single-GPU engine speedup and quality on H100 NVL
 
-### What is Diffusers?
+Across both single-GPU H100 benchmark series (`40` denoising steps, `bfloat16`), `vLLM-Omni` gave the best speed-to-quality trade-off by combining built-in `torch.compile` (`optimization_level=O2` in `vLLM V1`), CUDA Graphs, PagedAttention, and async scheduling.
 
-**Diffusers** is HuggingFace's open-source library for diffusion models - the technology behind image generation AI like Stable Diffusion, DALL-E, and Midjourney.
+| Engine and configuration (40 steps, H100 NVL) | Baseline series | Mean latency (s) | Change vs series baseline | Speedup vs series baseline | Visual quality and status |
+|---|---|---|---|---|---|
+| `diffusers` Baseline | 576x1024, `seed=42` (`88.67 s`) | 88.67 | 0.0% | 1.0x | Reference baseline |
+| `diffusers` + `torch.compile` (`default`, `dynamic=None`) | 576x1024, `seed=42` (`88.67 s`) | 73.74 | -16.8% | 1.2x | Identical to baseline; stable |
+| `SGLang` (CPU offload disabled) | 576x1024, `seed=42` (`88.67 s`) | 67.81 | -23.5% | 1.3x | Good; stable |
+| `vLLM-Omni` (Cache Backend: none) | 576x1024, `seed=42` (`88.67 s`) | 28.96 | -67.3% | 3.1x (`3.06x`) | Maintained or better; recommended |
+| `vLLM-Omni` + `Cache-DiT` (`max_warmup_steps=4`, `residual_diff_threshold=0.24`) | 576x1024, `seed=42` (`88.67 s`) | 12.99 | -85.3% | 6.8x (`6.83x`) | Visible blur and edge artifacts; lossy |
+| `ComfyUI-GGUF` (`Q4_K_M`, ~12 GB VRAM vs ~32 GB BF16) | 576x1024, `seed=42` (`88.67 s`) | 115.11 | +29.8% | 0.8x | Good quality; 4x slower than vLLM-Omni |
+| `diffusers` Baseline (NO CFG) | 1340x1785, `seed=1` (`70.31 s`) | 70.31 | 0.0% | 1.0x | Aligned single-pass reference |
+| `diffusers` Baseline (WITH CFG, `true_cfg_scale=4.0`) | 1340x1785, `seed=1` (`70.31 s`) | 142.47 | +102.6% | 0.49x | Aligned dual-pass CFG reference |
+| `vLLM-Omni` NO CFG (`FlashInfer 0.5.3`) | 1340x1785, `seed=1` (`70.31 s`) | 28.98 | -58.8% | 2.4x (`2.43x`) | Maintained or better; recommended |
+| `vLLM-Omni` NO CFG (`FlashAttention 2.8.3`) | 1340x1785, `seed=1` (`70.31 s`) | 28.89 | -58.9% | 2.4x | Maintained or better; recommended |
+| `vLLM-Omni` + CFG (`FlashInfer 0.5.3`) | 1340x1785, `seed=1` (`70.31 s`) | 58.90 | -16.2% vs NO CFG | 2.42x vs `142.47 s` CFG | CFG enabled; 1.2x vs `70.31 s` |
+| `vLLM-Omni` + CFG (`FlashAttention 2.8.3`) | 1340x1785, `seed=1` (`70.31 s`) | 58.66 | -16.5% vs NO CFG | 2.43x vs `142.47 s` CFG | CFG enabled; 1.2x vs `70.31 s` |
 
-```mermaid
-flowchart LR
-    subgraph Diffusers["🤗 Diffusers Library"]
-        A[Text Prompt] --> B[Text Encoder]
-        B --> C[U-Net / DiT]
-        C --> D[VAE Decoder]
-        D --> E[Generated Image]
-        
-        N[Noise] --> C
-        S[Scheduler] --> C
-    end
-    
-    style Diffusers fill:#fff3e0
-```
+Excerpt from the saved `vLLM-Omni` H100 NVL run log in [`docs/RESULTS.md`](docs/RESULTS.md):
 
-| Component | Role | Example |
-|-----------|------|---------|
-| **Pipeline** | End-to-end wrapper | `QwenImageEditPlusPipeline` |
-| **Scheduler** | Controls denoising steps | DDPM (Denoising Diffusion Probabilistic Models), Euler, DPM++ |
-| **U-Net / DiT (Diffusion Transformer)** | Core neural network | Qwen-Image-Edit uses DiT |
-| **VAE (Variational Autoencoder)** | Compresses/decompresses images | Latent space ↔ Pixel space |
-
-**Why Diffusers matters**: It's the standard framework. When we say "baseline", we mean running the model through diffusers without extra optimizations.
-
-
-### ViT vs DiT: Understanding vs Generating
-
-Before diving into optimization, it's crucial to understand the two fundamental Transformer architectures in Qwen-Image-Edit:
-
-| | **ViT** | **DiT** |
-|---|---------|---------|
-| **Full Name** | Vision Transformer | Diffusion Transformer |
-| **Purpose** | 👀 **Understanding** images | 🎨 **Generating** images |
-| **Task Direction** | Image → Semantics | Semantics → Image |
-| **Role in Qwen-Image-Edit** | Qwen2.5-VL (semantic encoder) | MMDiT (generation backbone) |
-
-**Memory trick**:
-- **V**iT = **V**iew = Understanding
-- **D**iT = **D**raw = Generating
-
-```mermaid
-flowchart TB
-    subgraph INPUT["Input Processing (ViT-style)"]
-        I1[Model Image] --> VL["Qwen2.5-VL"]
-        I2[Garment Image] --> VL
-        I3[Text Prompt] --> VL
-        I1 --> VAE[VAE Encoder]
-        I2 --> VAE
-    end
-
-    subgraph CORE["MMDiT Core (DiT-style)"]
-        VL --> |"Semantic Features"| DIT[DiT Transformer 20B]
-        VAE --> |"Latent Tokens"| DIT
-    end
-
-    subgraph OUTPUT["Output Generation"]
-        DIT --> |"40 Denoising Steps"| DECODE[VAE Decoder]
-        DECODE --> RESULT[Try-On Result]
-    end
-
-    style INPUT fill:#e3f2fd
-    style CORE fill:#fff3e0
-    style OUTPUT fill:#c8e6c9
-```
-
-**Qwen-Image-Edit's Dual-Encoding Architecture**:
-
-| Component | Architecture Type | Function |
-|-----------|------------------|----------|
-| **Qwen2.5-VL** | ViT-style | Understands "what the model looks like" and "what garment style is" |
-| **VAE Encoder** | CNN | Compresses images to latent space |
-| **MMDiT** | DiT (20B params) | Generates the try-on result through denoising |
-| **VAE Decoder** | CNN | Reconstructs final image from latents |
-
-**Why both ViT and DiT?**
-
-| ViT Only | DiT Only | **ViT + DiT** |
-|----------|----------|---------------|
-| Can understand, cannot generate | Can generate, weak understanding | ✅ Understands AND generates |
-| No new content creation | Imprecise condition control | ✅ Precise semantic control |
-
-> **Key Insight**: The optimization techniques in this benchmark (vLLM-Omni, Cache-DiT, torch.compile) primarily target the **DiT component** since it dominates computation (~90% of inference time).
-
-
-### What is vLLM-Omni?
-
-**vLLM** (Very Large Language Model) is a high-performance inference engine originally for LLMs. **vLLM-Omni** extends it to support **diffusion models** (image generation).
-
-```mermaid
-flowchart TB
-    subgraph VLLM["vLLM-Omni"]
-        direction TB
-        R[Request Queue] --> S[Async Scheduler]
-        S --> P[PagedAttention]
-        P --> C[Compiled Model]
-        C --> G[CUDA Graphs]
-        G --> O[Output]
-    end
-    
-    subgraph Benefits["Key Benefits"]
-        B1[3x+ Faster]
-        B2[Production Ready]
-        B3[Batching Support]
-    end
-    
-    VLLM --> Benefits
-    
-    style VLLM fill:#e3f2fd
-    style Benefits fill:#c8e6c9
-```
-
-| Feature | What it does | Speedup contribution |
-|---------|--------------|---------------------|
-| **PagedAttention (Paged Attention)** | Efficient memory management for KV (Key-Value) cache | ~10% |
-| **CUDA Graphs (CUDA Graph Capture)** | Captures entire GPU computation, replays instantly | ~25% |
-| **Async Scheduling** | Overlaps CPU/GPU work | ~15% |
-| **torch.compile built-in** | Automatic kernel optimization | ~17% |
-
-**Analogy**: If diffusers is like cooking each dish from scratch, vLLM-Omni is like a professional kitchen with prep stations, parallel cooking, and optimized workflows.
-
-### What is CFG (Classifier-Free Guidance)?
-
-**CFG** controls how strictly the model follows your text prompt vs being creative.
-
-```
-CFG = 1.0  → Model ignores prompt, maximum creativity (often random)
-CFG = 4.0  → Balanced (recommended for try-on)
-CFG = 7.0  → Strictly follows prompt
-CFG = 15+ → Over-saturated, artifacts appear
-```
-
-```mermaid
-flowchart LR
-    subgraph CFG["CFG Scale Effect"]
-        L[Low CFG 1-2] --> |"Creative but random"| R1[🎨]
-        M[Medium CFG 3-5] --> |"Balanced"| R2[✅]
-        H[High CFG 7+] --> |"Follows prompt strictly"| R3[📝]
-        VH[Very High 15+] --> |"Over-saturated"| R4[⚠️]
-    end
-```
-
-| CFG Value | Effect | Use Case |
-|-----------|--------|----------|
-| 1.0 | Pure model creativity | Artistic exploration |
-| **4.0** | **Balanced** | **Virtual try-on (recommended)** |
-| 7.0 | Strong prompt adherence | Text-to-image |
-| 15.0+ | Over-processed | Rarely useful |
-
-**In code**:
-```python
-# For Qwen-Image-Edit, use true_cfg_scale (not guidance_scale)
-pipe(..., true_cfg_scale=4.0)
-```
-
-### What are Inference Steps?
-
-**Steps** = number of denoising iterations. More steps = cleaner image but slower.
-
-```mermaid
-flowchart LR
-    N[Pure Noise] --> S1[Step 1]
-    S1 --> S2[Step 10]
-    S2 --> S3[Step 20]
-    S3 --> S4[Step 40]
-    S4 --> I[Final Image]
-    
-    style N fill:#ffcdd2
-    style I fill:#c8e6c9
-```
-
-| Steps | Quality | Speed | Recommendation |
-|-------|---------|-------|----------------|
-| 10 | ❌ Blurry, artifacts | ⚡ Very fast | Not recommended |
-| 20 | ⚠️ Acceptable | ⚡ Fast | Quick preview |
-| **40** | **✅ Good quality** | **Standard** | **Production use** |
-| 50 | ✅ Slightly better | Slower | Diminishing returns |
-| 100 | ✅ Marginal improvement | ❌ Very slow | Overkill |
-
-**Key insight**: Quality improvement diminishes after ~40 steps. Going from 40→100 steps doubles time but barely improves quality.
-
-**In code**:
-```python
-pipe(..., num_inference_steps=40)
-```
-
-### What is Cache-DiT?
-
-**Cache-DiT** is an optimization that **skips redundant computations** in diffusion transformers by caching intermediate results.
-
-```mermaid
-flowchart TB
-    subgraph Normal["Normal DiT (40 steps)"]
-        N1[Step 1: Full compute] --> N2[Step 2: Full compute]
-        N2 --> N3[Step 3: Full compute]
-        N3 --> N4[...]
-        N4 --> N40[Step 40: Full compute]
-    end
-    
-    subgraph Cached["Cache-DiT (40 steps)"]
-        C1[Step 1-4: Full compute] --> C2[Step 5+: Reuse cache]
-        C2 --> C3[Skip similar blocks]
-        C3 --> C40[Much faster!]
-    end
-    
-    Normal --> |"88s"| R1[Result]
-    Cached --> |"13s ⚡"| R2[Result]
-    
-    style Cached fill:#c8e6c9
-    style Normal fill:#fff3e0
-```
-
-| Aspect | Without Cache-DiT | With Cache-DiT |
-|--------|-------------------|----------------|
-| Speed | 28.96s | **12.99s** (2.2x faster) |
-| Quality | ✅ Full quality | ⚠️ Slight degradation |
-| Fine details | ✅ Sharp | ⚠️ May be softer |
-
-**Trade-off**: Cache-DiT provides **6.8x total speedup** (vs baseline) but with visible quality loss. Use it when speed matters more than perfection.
-
-**Parameters**:
-```python
-# Cache-DiT configuration
-cache_config = {
-    "max_warmup_steps": 4,           # Full computation for first N steps
-    "residual_diff_threshold": 0.24  # Skip block if change < threshold
-}
-```
-
-### What is torch.compile?
-
-**torch.compile** is PyTorch 2.0+'s built-in optimization that automatically speeds up models.
-
-```mermaid
-flowchart TB
-    subgraph Compile["torch.compile Layers"]
-        L1["Layer 1: TorchDynamo<br/>Captures Python → Graph"]
-        L2["Layer 2: TorchInductor<br/>Optimizes operations"]
-        L3["Layer 3: CUDA Graphs<br/>Batches GPU calls"]
-        
-        L1 --> L2 --> L3
-    end
-    
-    E[Eager Mode<br/>88.67s] --> Compile
-    Compile --> F[Compiled<br/>73.74s]
-    
-    style Compile fill:#e3f2fd
-```
-
-| Mode | Speedup | Stability | Notes |
-|------|---------|-----------|-------|
-| `default` | 1.2x | ✅ Stable | **Recommended** |
-| `reduce-overhead` | 1.3x | ⚠️ May OOM (Out of Memory) | Needs more VRAM (Video RAM) |
-| `max-autotune` | 1.3x | ⚠️ Slow first run | Long compilation |
-
-**In code**:
-```python
-pipe.transformer = torch.compile(pipe.transformer, mode="default")
-```
-
-### Putting It All Together
-
-Here's how all these components interact:
-
-```mermaid
-flowchart TB
-    subgraph Input["📥 Input"]
-        I1[Model Image]
-        I2[Garment Image]
-        I3[Text Prompt]
-    end
-    
-    subgraph Engine["🔧 Inference Engine"]
-        E1[diffusers<br/>Baseline]
-        E2[torch.compile<br/>1.2x faster]
-        E3[vLLM-Omni<br/>3.1x faster]
-    end
-    
-    subgraph Params["⚙️ Parameters"]
-        P1["Steps: 40"]
-        P2["CFG: 4.0"]
-        P3["Seed: 42"]
-    end
-    
-    subgraph Optimization["🚀 Optional"]
-        O1[Cache-DiT<br/>+2.2x but quality↓]
-    end
-    
-    Input --> Engine
-    Params --> Engine
-    Engine --> O1
-    O1 --> Output["📤 Output Image"]
-    Engine --> Output
-    
-    style Engine fill:#e3f2fd
-    style Optimization fill:#fff3e0
-```
-
-| Your Priority | Recommended Setup | Expected Speed |
-|---------------|-------------------|----------------|
-| **Quality first** | diffusers + torch.compile | 73s (1.2x) |
-| **Balanced** | vLLM-Omni | 29s (3.1x) ⭐ |
-| **Speed first** | vLLM-Omni + Cache-DiT | 13s (6.8x) |
-
-## Visual Comparison
-
-### Input Images
-
-<table>
-  <tr>
-    <td align="center"><b>Model Image</b></td>
-    <td align="center"><b>Garment Image</b></td>
-  </tr>
-  <tr>
-    <td><img src="images/model_input.jpg" width="300"/></td>
-    <td><img src="images/00736_00.jpg" width="300"/></td>
-  </tr>
-</table>
-
-### Output Comparison
-
-<table>
-  <tr>
-    <td align="center"><b>diffusers Baseline</b><br/>(88.67s)</td>
-    <td align="center"><b>torch.compile</b><br/>(73.74s, 17% faster)</td>
-    <td align="center"><b>vLLM-Omni</b><br/>(28.96s, 3.1x faster)</td>
-  </tr>
-  <tr>
-    <td><img src="images/output_baseline.png" width="250"/></td>
-    <td><img src="images/output_compile.png" width="250"/></td>
-    <td><img src="images/output_compile.png" width="250"/></td>
-  </tr>
-</table>
-
-
-<table>
-  <tr>
-    <td align="center"><b>SGLang</b><br/>(67.81s)</td>
-    <td align="center"><b>vLLM-Omni + Cache-DiT</b><br/>(12.99s, 6.8x faster) ⚠️ Quality Loss</td>
-  </tr>
-  <tr>
-    <td><img src="images/output_sglang.png" width="250"/></td>
-    <td><img src="images/output_vllm_cache_dit.png" width="250"/></td>
-  </tr>
-</table>
-
-
-### CFG Mode Comparison
-
-> CFG (Classifier-Free Guidance) doubles the computation but can improve output quality.
-> 
-> **Attention Backend Comparison**: FlashInfer 0.5.3 vs FlashAttention 2.8.3 show **identical performance** (<0.5% difference). **NEW**: FA3 provides **27% speedup** over SDPA. See [FA3 Benchmark](#flashattention-3-fa3-attention-backend-benchmark).
-
-### FlashAttention-3 (FA3) Attention Backend Benchmark
-
-> **Finding (2026-02-03)**: Using FA3 attention backend provides **27% speedup** over PyTorch SDPA on H100.
-
-| Backend | Time | vs FA3 | Note |
-|---------|------|--------|------|
-| **FA3** | **29.68s** | - | ✅ Default, Recommended |
-| TORCH_SDPA | 37.65s | +27% slower | PyTorch native SDPA |
-
-**Image Quality**: PSNR **45.38 dB** (visually identical).
-
-<table>
-  <tr>
-    <td align="center"><b>FA3</b><br/>(29.68s avg)</td>
-    <td align="center"><b>TORCH_SDPA</b><br/>(37.65s avg, 27% slower)</td>
-  </tr>
-  <tr>
-    <td><img src="images/output_fa3.png" width="300"/></td>
-    <td><img src="images/output_sdpa.png" width="300"/></td>
-  </tr>
-</table>
-
-### Tensor Parallel (TP=2) Performance
-
-> Using 2× H100 NVL GPUs with Tensor Parallelism for further acceleration.
-
-| Configuration | Time | vs TP=1 | vs diffusers | Note |
-|---------------|------|---------|--------------|------|
-| vLLM TP=1 NO CFG | 28.98s | - | 2.43x | Single GPU baseline |
-| **vLLM TP=2 NO CFG** | **17.85s** | **1.62x** | **3.94x** | 2× H100 NVL |
-| vLLM TP=1 WITH CFG | 58.90s | - | 2.42x | Single GPU with CFG |
-| **vLLM TP=2 WITH CFG** | **35.59s** | **1.65x** | **4.00x** | 2× H100 NVL with CFG |
-
-**Key Insight**: Tensor Parallelism provides **~1.6x additional speedup** over single-GPU vLLM-Omni, achieving nearly **4x speedup** compared to diffusers baseline.
-
-## Three-Layer Optimization Framework
-
-Modern inference engines optimize at three distinct layers:
-
-```mermaid
-flowchart TB
-    subgraph L3["Layer 3: CUDA Graphs"]
-        G1[Record Kernel Sequence]
-        G2[Single Launch for All]
-        G3[Eliminate Launch Overhead]
-    end
-    
-    subgraph L2["Layer 2: TorchInductor"]
-        I1[Kernel Fusion]
-        I2[Memory Layout Optimization]
-        I3[Triton Code Generation]
-    end
-    
-    subgraph L1["Layer 1: TorchDynamo"]
-        D1[Python Bytecode Interception]
-        D2[Graph Extraction]
-        D3[Eliminate Interpreter Overhead]
-    end
-    
-    subgraph BASE["Baseline: Eager Mode"]
-        E1[Python Interpreter]
-        E2[Individual Kernel Launches]
-        E3[No Optimization]
-    end
-    
-    BASE --> L1 --> L2 --> L3
-    
-    style L3 fill:#4caf50,color:#fff
-    style L2 fill:#2196f3,color:#fff
-    style L1 fill:#ff9800,color:#fff
-    style BASE fill:#9e9e9e,color:#fff
-```
-
-### Layer-by-Layer Speedup Analysis
-
-| Layer | Technology | Target Overhead | Speedup | Cumulative |
-|-------|------------|-----------------|---------|------------|
-| Baseline | Eager Mode | - | 1.0x | 88.67s |
-| Layer 1 | TorchDynamo | Python interpreter | 1.05x | 84.4s |
-| Layer 2 | TorchInductor | Memory bandwidth | 1.12x | 75.4s |
-| Layer 3 | CUDA Graphs | Kernel launch | 1.30x | 58.0s |
-| + vLLM | Async + PagedAttn | Scheduling | 2.0x | 29.0s |
-
-## Why vLLM-Omni is 3.1x Faster
-
-vLLM-Omni achieves 3.1x speedup through a combination of compiler optimization (torch.compile), CUDA Graphs execution, PagedAttention memory management, and async scheduling. Multiple optimization techniques contribute to the overall speedup. Results vary by model and hardware configuration.
-
-> **Note (2026-02-03)**: vLLM V1 **enables `torch.compile` by default** (`optimization_level=O2`). No manual configuration needed.
-
-## Critical Findings
-
-### ⚠️ Finding 0: CFG ROI is Extremely Poor at Low Step Counts
-
-> **🆕 Stage-12 experimental verification (2026-03-01): Full 4/8/20/40 steps × CFG=1/4 matrix on H100**
-
-Using LoRA-fused model (40-step + CFG=4 output as reference baseline, SSIM=1.0):
-
-| Steps | CFG=1 SSIM | CFG=4 SSIM | CFG Gain | CFG=1 Time | CFG=4 Time | Time Multiplier |
-|:-----:|:----------:|:----------:|:--------:|:----------:|:----------:|:---------------:|
-| 4 | 0.662 | 0.670 | **+0.008** | 4.28s | 8.08s | 1.89× |
-| 8 | 0.788 | 0.804 | **+0.016** | 7.97s | 15.44s | 1.94× |
-| 20 | 0.859 | 0.913 | **+0.054** | 19.01s | 37.58s | 1.98× |
-| 40 | 0.902 | 1.000 | **+0.098** | 37.46s | 74.47s | 1.99× |
-
-**Key conclusions**:
-- **CFG consistently adds ~2× time** (conditional + unconditional dual forward pass)
-- **CFG gains are negligible at low step counts (4/8 steps)**: only +0.016 SSIM at 8 steps
-- **At equal time budget, adding steps vastly outperforms adding CFG**: 4→8 steps gives SSIM +0.126 vs enabling CFG at 4 steps gives only +0.008 — **step gains are 15.75× the CFG gains**
-- **Physical reason**: At low step counts each step takes a large stride with insufficient guidance accumulation; CFG benefits become perceptible only above 20 steps
-
-![CFG and Step Count Comparison Grid](images/cfg_batch_comparison_grid.png)
-
-#### diffusers Batch Throughput is Completely Flat
-
-| Batch Size | Total Time | Throughput (img/s) | vs B=1 |
-|:----------:|:----------:|:------------------:|:------:|
-| 1 | 7.97s | 0.1254 | 1.00× |
-| 2 | 15.93s | 0.1256 | 1.00× |
-| 4 | 31.90s | 0.1254 | 1.00× |
-
-Diffusers pipeline-level batching is pure sequential looping — batch=4 time = batch=1 × 4. Throughput improvement requires engine-level optimization (e.g., continuous batching).
-
-### ⚠️ Finding 0b: CFG Parameter Trap - `guidance_scale` is IGNORED!
-
-**This is the most common pitfall when using Qwen-Image-Edit-2511!**
-
-| Parameter | Effect | Time Impact |
-|-----------|--------|-------------|
-| `guidance_scale=4.0` | ❌ **IGNORED** - Does nothing! | None |
-| Only `true_cfg_scale=4.0` | ❌ Still ineffective (shows warning) | None |
-| `negative_prompt=" "` + `true_cfg_scale=4.0` | ✅ **CFG works** | **2x slower** |
-
-**Root Cause**: Qwen-Image-Edit-2511 is **NOT a guidance-distilled model**. The `guidance_scale` parameter is silently ignored by the pipeline.
-
-**Verified Test (H100, 40 steps, 1340×1785 resolution)**:
-
-| Mode | Configuration | Time | Note |
-|------|---------------|------|------|
-| **NO CFG** | No `negative_prompt`, no `true_cfg_scale` | **70.31s** | Single forward pass |
-| **WITH CFG** | `negative_prompt=" "` + `true_cfg_scale=4.0` | **142.47s** | 2x time (as expected) |
-
-**Code Example**:
-
-```python
-# ❌ WRONG - guidance_scale does nothing:
-result = pipe(prompt=prompt, image=images, guidance_scale=4.0)  # IGNORED!
-
-# ✅ CORRECT - NO CFG (fastest):
-result = pipe(prompt=prompt, image=images, num_inference_steps=40)
-
-# ✅ CORRECT - WITH CFG (2x slower, but may improve quality):
-result = pipe(
-    prompt=prompt,
-    image=images,
-    num_inference_steps=40,
-    negative_prompt=" ",       # Required! Triggers CFG mode
-    true_cfg_scale=4.0         # Now CFG actually works
-)
-```
-
-> **Lesson Learned**: If your benchmark shows CFG=4.0 and CFG=1.0 take the same time, **your CFG is not working at all**!
-
-
-### ⚠️ Finding 1: NaN Bug in torch.compile dynamic=True
-
-When using `torch.compile(mode="reduce-overhead", dynamic=True)`, output images are corrupted with NaN values.
-
-| Configuration | Result | Status |
-|--------------|--------|--------|
-| `dynamic=True` | NaN corruption | ❌ **DO NOT USE** |
-| `dynamic=None` | Works correctly | ✅ Recommended |
-
-**Root Cause**: TorchInductor's complex64 dtype handling bug with dynamic shapes.
-
-### ⚠️ Finding 2: Cache-DiT Quality Degradation
-
-Cache-DiT achieves 6.8x speedup but with **visible quality loss**:
-
-| Aspect | Without Cache-DiT | With Cache-DiT |
-|--------|-------------------|----------------|
-| Fine details | ✅ Sharp | ⚠️ Slightly blurred |
-| Color accuracy | ✅ Accurate | ⚠️ Minor shifts |
-| Edge quality | ✅ Clean | ⚠️ Some artifacts |
-
-**Recommendation**: Use Cache-DiT only when speed is critical and some quality loss is acceptable.
-
-### ⚠️ Finding 3: diffusers Version Matters
-
-| Version | Performance | Face Quality | Status |
-|---------|-------------|--------------|--------|
-| 0.35.2 | ❌ Error | N/A | Token mismatch |
-| 0.36.0 | ✅ Fast | ❌ Beauty filter bug | Not recommended |
-| 0.37.0.dev0 (original) | ❌ 55% slower | ✅ Normal | Performance regression |
-| **PR #12987** | ✅ Fast | ✅ Normal | **Recommended** |
-
-**Root Cause**: A regression in attention mask handling caused a performance fallback in certain diffusers versions.
-
-### ⚠️ Finding 4: Prompt Engineering for Detail Preservation
-
-vLLM-Omni's acceleration may cause unintended changes to details like **feet position and shoes**. This can be mitigated with carefully crafted prompts.
-
-| Prompt Type | Result | Feet/Shoes |
-|-------------|--------|------------|
-| Simple prompt | 28.34s | ❌ Changed position |
-| **Optimized prompt** | **28.22s** | **✅ Preserved** |
-
-**Optimized Prompt Template:**
-
-```
-Replace the clothing on the model in image 1 with the garment shown in image 2.
-Requirements: Keep model pose, feet position, shoes exactly same. Maintain lighting, shadows, fine details.
-Avoid: Changed feet position, swapped legs, different shoes, blurry output.
-```
-
-**Key Insight**: Including explicit "Avoid" statements in the positive prompt (instead of using negative_prompt parameter) effectively guides the model to preserve details while maintaining the 3.1x speedup.
-
-![Full Comparison](images/full_comparison.png)
-
-### ⚠️ Finding 5: Garment Detail Preservation (Straps, Bows, Buttons)
-
-Diffusion models may fail to preserve small but important garment details like **shoulder strap decorations (bows, metal clasps, buttons)**. This is a common challenge across all inference engines.
-
-**✅ Key Achievement**: Through prompt engineering, we **preserve garment details while maintaining vLLM-Omni's 3.1x speed**. No quality-speed trade-off required!
-
-| Detail Type | Default Behavior | With Optimized Prompt |
-|-------------|------------------|----------------------|
-| Shoulder bow/ribbon | ❌ Often missing | ✅ Preserved |
-| Metal clasps | ❌ May disappear | ✅ Preserved |
-| Button count | ❌ May change | ✅ Exact count |
-| Strap pattern | ❌ Simplified | ✅ Maintained |
-
-**Visual Proof - Bow Preserved with vLLM-Omni (28.96s):**
-
-<img src="images/bow_preserved_vllm_omni.png" width="800"/>
-
-*Left: Model input | Middle: Garment with bow on shoulder strap | Right: vLLM-Omni output with bow preserved ✅*
-
-**Optimized Prompt Template for Garment Details:**
-
-```
-Replace clothing on the model with the garment shown.
-CRITICAL - Preserve garment details exactly:
-- The garment has a BOW/RIBBON on the shoulder strap - KEEP IT exactly as shown
-- Shoulder strap is PLAIN BLACK with NO additional decorations - DO NOT add beads or pearls
-- Count and preserve ALL buttons exactly as shown in garment image
-Requirements: Maintain exact garment details, preserve model pose and face.
-```
-
-**Key Techniques:**
-
-| Technique | Purpose | Example |
-|-----------|---------|---------|
-| **Explicit mention** | Tell model what EXISTS | "has a BOW on shoulder strap" |
-| **Negative guidance** | Tell model what NOT to add | "DO NOT add beads or pearls" |
-| **Counting** | Ensure quantity accuracy | "preserve ALL 8 buttons" |
-
-**Root Cause**: Small details may be lost during the denoising process. Explicit prompts help preserve them.
-
-![vLLM-Omni Comparison](./images/vllm_omni_comparison.png)
-
-
-
-## What We Tried (and Why They Failed)
-
-### ❌ FP8 Quantization
-
-| Approach | Result | Reason |
-|----------|--------|--------|
-| torchao float8_weight_only | +69% slower | Quantization overhead > compute savings |
-| torchao float8_dynamic | +7% slower | Dynamic scale computation overhead |
-| transformer_engine fp8_autocast | No effect | Only works with TE native layers |
-
-**Conclusion**: FP8 is not suitable for diffusers + Qwen-Image-Edit combination.
-
-### ❌ torch.compile reduce-overhead Mode
-
-| Issue | Impact |
-|-------|--------|
-| OOM on 20B model | CUDA Graphs need extra VRAM for graph capture |
-| @lru_cache incompatible | MSRoPE (Multi-Scale Rotary Position Embedding) position encoding breaks graph capture |
-
-### ❌ GGUF Quantization (via ComfyUI)
-
-| Engine | Format | Time | vs vLLM | VRAM |
-|--------|--------|------|---------|------|
-| vLLM-Omni | BF16 | **28.96s** | Baseline | ~32GB |
-| ComfyUI-GGUF | Q4_K_M | 115.11s | **4x slower** | ~12GB |
-
-**Root Cause**: On high-bandwidth GPUs like H100, dequantization overhead outweighs memory savings, making GGUF slower than native BF16.
-
-**NVFP4 Hardware Gap**
-
-We investigated if NVIDIA Blackwell's **NVFP4** would fix this:
-
-| Format | Support | Hardware Acceleration |
-|--------|---------|----------------------|
-| MXFP4 (Block Scaling) | ✅ llama.cpp | ❌ Software only |
-| **NVFP4** | ❌ llama.cpp | ✅ Requires TensorRT-LLM/vLLM |
-
-**Recommendation by Deployment Scenario**
-
-| Scenario | Recommendation | Reason |
-|----------|----------------|--------|
-| **Data Center (H100/A100)** | vLLM/SGLang (BF16/FP8) | Maximize compute; VRAM is not a constraint |
-| **Consumer GPU (4090/3090)** | AutoGPTQ/AWQ | Balance VRAM and speed |
-| **Edge (MacBook/Low VRAM)** | GGUF | Only way to fit model; speed secondary |
-
-**Conclusion**: GGUF is excellent for VRAM-constrained edge devices but introduces massive overhead on high-end Data Center GPUs.
-
-### ❌ SGLang Default Configuration
-
-| Issue | Cause | Solution |
-|-------|-------|----------|
-| 14.8% slower than baseline | CPU offload enabled by default | Disable offload on H100 |
-
-## Quick Start
-
-### Prerequisites
-
-- NVIDIA H100/A100 GPU with 80GB+ VRAM
-- CUDA 12.4+
-- Python 3.10+
-
-### Installation
-
-```bash
-# Clone the repository
-git clone https://github.com/xinyuwei-david/Qwen-Virtual-TryOn-Inference-Benchmark.git
-cd Qwen-Virtual-TryOn-Inference-Benchmark
-
-# Create environment
-conda create -n tryon-bench python=3.10 -y
-conda activate tryon-bench
-
-# Install dependencies (use PR #12987 for best performance)
-pip install git+https://github.com/kashif/diffusers.git@fix-reg
-pip install torch>=2.5.0 transformers accelerate Pillow
-```
-
-### Run Benchmarks
-
-```bash
-cd benchmarks
-bash run_all.sh
-```
-
-## Example Output Log
-
-### diffusers Baseline
-
-```
-============================================================
-Qwen Virtual Try-On Benchmark - diffusers Baseline
-============================================================
-Device: cuda (NVIDIA H100 NVL)
-Model: Qwen/Qwen-Image-Edit-2511
-Steps: 40, CFG: 4.0, Seed: 42
-------------------------------------------------------------
-Loading pipeline...
-  Pipeline loaded in 12.45s
-Warmup (5 runs)...
-  Warmup 1/5: 89.12s
-  Warmup 2/5: 88.54s
-  Warmup 3/5: 88.71s
-  Warmup 4/5: 88.63s
-  Warmup 5/5: 88.58s
-Benchmark (5 runs)...
-  Run 1/5: 88.67s (2.2168s/step)
-  Run 2/5: 88.71s (2.2178s/step)
-  Run 3/5: 88.63s (2.2158s/step)
-  Run 4/5: 88.69s (2.2173s/step)
-  Run 5/5: 88.65s (2.2163s/step)
-============================================================
-Results: 88.67s ± 0.03s
-============================================================
-✅ Saved: ../images/output_baseline.png
-```
-
-### vLLM-Omni
-
-```
-============================================================
-Qwen Virtual Try-On Benchmark - vLLM-Omni
-============================================================
+```text
 Device: cuda (NVIDIA H100 NVL)
 Model: Qwen/Qwen-Image-Edit-2511
 Cache Backend: none
 Steps: 40, CFG: 4.0, Seed: 42
-------------------------------------------------------------
-Starting vLLM-Omni server...
-  Server ready on http://localhost:8000
-Warmup (5 runs)...
-  Warmup 1/5: 29.21s
-  Warmup 2/5: 28.89s
-  Warmup 3/5: 28.94s
-  Warmup 4/5: 28.91s
-  Warmup 5/5: 28.93s
 Benchmark (5 runs)...
   Run 1/5: 28.96s (0.7240s/step)
   Run 2/5: 28.94s (0.7235s/step)
   Run 3/5: 28.97s (0.7243s/step)
   Run 4/5: 28.95s (0.7238s/step)
   Run 5/5: 28.96s (0.7240s/step)
-============================================================
 Results: 28.96s ± 0.01s
-Speedup vs Baseline: 3.06x 🚀
-============================================================
-✅ Saved: ../images/output_vllm_omni.png
+Speedup vs Baseline: 3.06x
 ```
 
-### vLLM-Omni + Cache-DiT
+Approaches tested on H100 that slowed inference or failed:
 
-```
-============================================================
-Qwen Virtual Try-On Benchmark - vLLM-Omni + Cache-DiT
-============================================================
-Device: cuda (NVIDIA H100 NVL)
-Model: Qwen/Qwen-Image-Edit-2511
-Cache Backend: cache_dit
-  - max_warmup_steps: 4
-  - residual_diff_threshold: 0.24
-Steps: 40, CFG: 4.0, Seed: 42
-------------------------------------------------------------
-Starting vLLM-Omni server with Cache-DiT...
-  Server ready on http://localhost:8000
-Warmup (5 runs)...
-  Warmup 1/5: 13.12s
-  Warmup 2/5: 12.98s
-  Warmup 3/5: 13.01s
-  Warmup 4/5: 12.99s
-  Warmup 5/5: 12.97s
-Benchmark (5 runs)...
-  Run 1/5: 12.99s (0.3248s/step)
-  Run 2/5: 12.98s (0.3245s/step)
-  Run 3/5: 13.01s (0.3253s/step)
-  Run 4/5: 12.99s (0.3248s/step)
-  Run 5/5: 12.98s (0.3245s/step)
-============================================================
-Results: 12.99s ± 0.01s
-Speedup vs Baseline: 6.83x 🚀🚀
-⚠️ Note: Cache-DiT may cause quality degradation
-============================================================
-✅ Saved: ../images/output_vllm_cache_dit.png
-```
+| Attempted optimization | Measured effect on H100 | Documented cause |
+|---|---|---|
+| `torchao float8_weight_only` / `float8_dynamic` | `+69%` slower / `+7%` slower | Quantization and dynamic scale overhead outweighed compute savings in `diffusers` |
+| `transformer_engine fp8_autocast` | No speedup | Applies only to Transformer Engine native layers |
+| `SGLang` default configuration | `+14.8%` slower than baseline | CPU offload enabled by default; must be disabled on H100 |
+| `ComfyUI-GGUF` (`Q4_K_M`) | `115.11 s` (`4x` slower than `vLLM-Omni`) | Dequantization overhead dominates on high-bandwidth H100; useful only on VRAM-limited edge GPUs |
 
+Limits: the archived Visual Comparison HTML table in [`docs/RESULTS.md`](docs/RESULTS.md) displays `images/output_compile.png` in both the `torch.compile` and `vLLM-Omni` cells even though `images/output_vllm_omni.png` exists in `images/`. Raw timing JSON files from the H100 runs are not stored in the repository; only the logged tables and screenshots remain.
 
-### vLLM-Omni TP=2 (Tensor Parallel)
+### Result 2: Attention backends (FA3 vs SDPA) and 2x H100 tensor parallelism
 
-```
-============================================================
-vLLM-Omni TP=2 Benchmark - NO CFG
-============================================================
+On 3 February 2026, switching `vLLM-Omni` attention backends on H100 showed that `FlashInfer 0.5.3` and `FlashAttention 2.8.3` perform identically (within `0.5%`), whereas `FA3` is `27%` faster than `TORCH_SDPA` with visually identical output (`PSNR 45.38 dB`).
+
+| Attention backend (H100, 3 February 2026) | Average latency (s) | Relative latency vs FA3 | Visual similarity |
+|---|---|---|---|
+| `FA3` (default) | 29.68 | Baseline | Reference ([`images/output_fa3.png`](images/output_fa3.png)) |
+| `TORCH_SDPA` (PyTorch native) | 37.65 | +27% slower | `PSNR 45.38 dB`, visually identical ([`images/output_sdpa.png`](images/output_sdpa.png)) |
+
+Adding a second H100 NVL GPU with Tensor Parallelism (`TP=2`, `vllm-omni 0.14.0rc1`, input `1340x1785`, output `896x1184`, `40` steps, `seed=1`, `2` warmup + `5` timed runs trimmed by dropping min and max) delivered `1.62x` to `1.65x` additional speedup over single-GPU `vLLM-Omni`:
+
+| vLLM-Omni multi-GPU configuration (40 steps, 1340x1785 input) | Mean latency (s) | Speedup vs TP=1 | Speedup vs aligned diffusers | Hardware |
+|---|---|---|---|---|
+| `vLLM-Omni TP=1` NO CFG | 28.98 | 1.00x | 2.43x (vs `70.31 s`) | 1x H100 NVL |
+| `vLLM-Omni TP=2` NO CFG | 17.85 (`± 0.100 s`) | 1.62x | 3.94x (vs `70.31 s`) | 2x H100 NVL |
+| `vLLM-Omni TP=1` WITH CFG | 58.90 | 1.00x | 2.42x (vs `142.47 s`) | 1x H100 NVL |
+| `vLLM-Omni TP=2` WITH CFG | 35.59 | 1.65x | 4.00x (vs `142.47 s`) | 2x H100 NVL |
+
+Excerpt from the `vLLM-Omni TP=2` NO CFG log in [`docs/RESULTS.md`](docs/RESULTS.md) (model loaded in `45.2 s`):
+
+```text
 vllm-omni: 0.14.0rc1
 GPU 0: NVIDIA H100 NVL
 GPU 1: NVIDIA H100 NVL
 Model: Qwen/Qwen-Image-Edit-2511
 Steps: 40, Seed: 1, TP: 2, CFG: DISABLED
-------------------------------------------------------------
-Garment: (1340, 1785), Model: (1340, 1785)
-
-Loading vLLM-Omni with TP=2...
-Loaded in 45.2s
-
-Warmup: 2 runs
-  Warmup 1: 18.12s
-  Warmup 2: 17.89s
-
-Benchmark: 5 runs
-  Run 1: 17.63s
-  Run 2: 17.74s
-  Run 3: 17.82s
-  Run 4: 17.98s
-  Run 5: 18.11s
-
-Saved: output_vllm_tp2_nocfg.png (896x1184)
-
-============================================================
 All runs: [17.63, 17.74, 17.82, 17.98, 18.11]
 Trimmed (drop min/max): [17.74, 17.82, 17.98]
 RESULT (TP=2, NO CFG): 17.85s ± 0.100s
 Speedup vs TP=1 (28.98s): 1.62x
-Speedup vs diffusers (70.31s): 3.94x 🚀
+Speedup vs diffusers (70.31s): 3.94x
+```
+
+Limits: the `TP=2` run script and the `FA3` vs `TORCH_SDPA` driver script are not committed in `benchmarks/`.
+
+### Result 3: CFG activation pitfall, step-vs-CFG matrix, and batch throughput
+
+`Qwen-Image-Edit-2511` is not guidance-distilled. Passing `guidance_scale=4.0` is silently ignored by `QwenImageEditPlusPipeline`, and passing `true_cfg_scale=4.0` without `negative_prompt` also leaves CFG inactive (printing a warning). CFG runs only when both `negative_prompt=" "` and `true_cfg_scale=4.0` are passed, doubling 40-step latency at `1340x1785` from `70.31 s` to `142.47 s`.
+
+On 1 March 2026 (Stage-12), a full `4/8/20/40`-step x `CFG=1/4` matrix was measured on H100 with a LoRA-fused model, using the 40-step `CFG=4` output as the reference (`SSIM = 1.000`):
+
+| Denoising steps | CFG=1 SSIM (vs 40-step CFG=4) | CFG=4 SSIM (vs 40-step CFG=4) | CFG SSIM gain | CFG=1 latency (s) | CFG=4 latency (s) | CFG time multiplier |
+|---|---|---|---|---|---|---|
+| 4 | 0.662 | 0.670 | +0.008 | 4.28 | 8.08 | 1.89x |
+| 8 | 0.788 | 0.804 | +0.016 | 7.97 | 15.44 | 1.94x |
+| 20 | 0.859 | 0.913 | +0.054 | 19.01 | 37.58 | 1.98x |
+| 40 | 0.902 | 1.000 | +0.098 | 37.46 | 74.47 | 1.99x |
+
+At equal compute cost (~8 s), raising steps from `4` to `8` without CFG yields `+0.126` SSIM (`0.662` to `0.788`), which is `15.75x` the `+0.008` SSIM gained by turning on CFG at `4` steps (`8.08 s`). Perceptible CFG gains appear only at `20` steps (`+0.054`) and `40` steps (`+0.098`).
+
+<img src="images/cfg_batch_comparison_grid.png" width="900" alt="Two-by-four comparison grid of CFG=1.0 versus CFG=4.0 at 4, 8, 20, and 40 steps on H100 with Qwen-Image-Edit-2511 plus LoRA, annotated with latency from 4.28 s to 74.47 s and SSIM from 0.662 to 1.000.">
+
+In the same 1 March 2026 test (`8` steps), `diffusers` pipeline-level batching ran sequentially with flat throughput:
+
+| Diffusers batch size (8 steps, H100) | Total latency (s) | Throughput (img/s) | Throughput ratio vs batch=1 |
+|---|---|---|---|
+| 1 | 7.97 | 0.1254 | 1.00x |
+| 2 | 15.93 | 0.1256 | 1.00x |
+| 4 | 31.90 | 0.1254 | 1.00x |
+
+Limits: the Stage-12 matrix used a LoRA-fused checkpoint whose adapter weights and driver script are not in this repository; SSIM is computed against the 40-step `CFG=4` output rather than a ground-truth photo.
+
+### Result 4: Detail preservation via prompt design and diffusers version stability
+
+Accelerated inference in `vLLM-Omni` can shift foot posture, swap shoes, or drop small garment ornaments (shoulder-strap bows, metal clasps, button counts). Adding explicit preservation requirements and `Avoid:` clauses directly inside the positive prompt keeps the single-pass NO CFG speed (`28.22 s` to `28.96 s`) while retaining those details:
+
+| Prompt strategy on vLLM-Omni (NO CFG, 40 steps) | Latency (s) | Observed detail preservation |
+|---|---|---|
+| Simple prompt | 28.34 | Feet position and shoes changed ([`images/full_comparison.png`](images/full_comparison.png)) |
+| Optimized positive prompt with explicit `Requirements:` and `Avoid:` clauses | 28.22 | Model pose, feet position, and shoes preserved |
+| Garment-detail positive prompt naming bow, plain strap, and exact button count | 28.96 | Shoulder-strap bow preserved at `3.1x` speedup ([`images/bow_preserved_vllm_omni.png`](images/bow_preserved_vllm_omni.png)) |
+
+<img src="images/bow_preserved_vllm_omni.png" width="900" alt="Three-column visual proof showing model input, garment with a bow on the shoulder strap, and vLLM-Omni output generated in 28.96 s with the bow preserved.">
+
+Using the right `diffusers` version is equally critical for `Qwen-Image-Edit-2511`:
+
+| diffusers version | Speed behavior | Face and output quality | Recommendation |
+|---|---|---|---|
+| `0.35.2` | Fails | N/A (token mismatch error) | Do not use |
+| `0.36.0` | Fast | Beauty-filter face artifact bug | Do not use |
+| `0.37.0.dev0` (original) | 55% slower (attention-mask regression) | Normal | Do not use |
+| [PR #12987](https://github.com/huggingface/diffusers/pull/12987) (`kashif/diffusers@fix-reg`) | Fast | Normal | Recommended |
+
+Limits: prompt templates that hardcode garment attributes (such as "BOW/RIBBON on shoulder strap" or an exact button count) must be adapted per garment item.
+
+### Result 5: A100 torch.compile modes, resolution cache, and 8-button prompt study
+
+The merged chapter [`torch-compile-tryon/`](torch-compile-tryon/) evaluated `torch.compile` on `Qwen/Qwen-Image-Edit-2511` using an Azure [`Standard_NC24ads_A100_v4`](https://learn.microsoft.com/en-us/azure/virtual-machines/nc-a100-v4-series) VM (NVIDIA A100 80 GB PCIe, `PyTorch 2.5.0+cu124`, `diffusers 0.37.0.dev0`, VITON-HD `768x1024`, `40` steps).
+
+| A100 80 GB configuration (40 steps, 768x1024) | Latency (s) | Speedup vs BF16 Eager | Image quality | Production status |
+|---|---|---|---|---|
+| `BF16 Eager` baseline | 65.61 | 1.00x | Reference | Safe baseline |
+| `torch.compile(mode="default", dynamic=None)` + `suppress_errors=True` | 55.48 | 1.18x (`15.4%` faster) | Visually identical to Eager | Recommended (MSRoPE falls back to Eager) |
+| `torch.compile(mode="default", dynamic=True)` | 50.00 | 1.32x (`24.5%` reported) | Corrupted with NaN values | Do not use (TorchInductor `complex64` bug) |
+| `torch.compile(mode="reduce-overhead")` | Failed | N/A | N/A | Fails: CUDA Graphs conflict with `@lru_cache` in MSRoPE |
+| `TensorRT` / `FlashAttention 2` on A100 (`75.36 s` ref) | 75.08 / 75.60 | 0% speedup | N/A | TensorRT falls back (`Unsupported numpy dtype bfloat16`); FA2 is not the bottleneck |
+
+<img src="torch-compile-tryon/images/comparison1_result.png" width="900" alt="Four-column A100 80 GB comparison at 40 steps and 768x1024: model input, garment input, BF16 Eager output at 65.61 s, and torch.compile dynamic=None output at 55.48 s showing identical visual output.">
+
+Two additional experiments in [`torch-compile-tryon/README.md`](torch-compile-tryon/README.md) measured resolution recompilation and an 8-button garment prompt study (Test3):
+
+| Experiment in `torch-compile-tryon/` | Condition tested | Measured result | Operational takeaway |
+|---|---|---|---|
+| Resolution cache test (1st call) | `768x1024` (cold compile) | 11.58 s | Full initial compilation |
+| Resolution cache test (2nd call) | `512x768` (new shape) | 12.86 s | Recompilation triggered; pre-warm all production sizes |
+| Resolution cache test (3rd call) | `768x1024` (cached shape) | 7.08 s | Compiled graph reused from cache |
+| 8-button prompt study (Test3) | V1 Chinese / V2 Chinese count / V4 generic / V3 English explicit `EXACTLY 8 BUTTONS` + negative prompt | 6/8, 7/8, 7/8, and `8/8` (`100%`) buttons in `142 s` (`16.2%` faster than baseline) | Explicit count + negative prompt hits `8/8`, but requires per-garment hardcoding |
+
+Limits: in [`torch-compile-tryon/README.md`](torch-compile-tryon/README.md), the example log lists 3 runs (`56.18 s`, `55.48 s`, `56.35 s`) and reports `55.48 s` as the average (the arithmetic mean of those 3 numbers is `56.00 s`; `55.48 s` is Run 2 / min), and `dynamic=True` reports `24.5%` (`1.32x`) where `(65.61 - 50.00) / 65.61 = 23.8%` (`1.31x`). Those chapter figures are kept unchanged.
+
+## Steps
+
+These steps run the offline verification suite on any machine and reproduce the committed GPU benchmark scripts on NVIDIA H100 or A100 hardware.
+
+| Order | Where | What | Command | Takes about |
+|---|---|---|---|---|
+| 1 | your machine (CPU) | sparse-checkout the project and run the 20 offline tests | `git sparse-checkout set Deep-Learning/Qwen-Virtual-TryOn-Inference-Benchmark`, `python -m unittest discover -s tests -v` | under 5 seconds |
+| 2 | H100 GPU VM | create environment and install `diffusers` PR #12987 and inference engines | `pip install git+https://github.com/kashif/diffusers.git@fix-reg` | not recorded |
+| 3 | H100 GPU VM | run the committed root benchmark scripts (`diffusers`, `vLLM-Omni`, `SGLang`) | `cd benchmarks && python diffusers_baseline.py` (or `vllm_omni_baseline.py`) | ~1 to 10 minutes per script (3 to 5 runs x 29–89 s) |
+| 4 | A100 GPU VM | run the merged `torch-compile-tryon/` eager, compile, and dynamic scripts | `cd torch-compile-tryon && python benchmark_compile.py --model_image images/model_input.jpg --garment_image images/garment_input.jpg` | ~5 to 15 minutes per script (40 steps x 55–66 s + warmup) |
+
+Prerequisites:
+
+- **Offline tests (Step 1).** Python 3.10+ (standard library only; no GPU, CUDA, Hugging Face download, or network required).
+- **Root H100 benchmarks (Steps 2–3).** NVIDIA H100/A100 GPU with 80 GB+ VRAM (2x H100 NVL for `TP=2`), CUDA 12.4+, Python 3.10+, `torch>=2.5.0`, `diffusers` from [PR #12987](https://github.com/huggingface/diffusers/pull/12987), `transformers`, `accelerate`, `Pillow`, plus `vllm-omni` (`0.14.0rc1` tested) for `vllm_omni_baseline.py` or a running SGLang server on `http://localhost:30000` for `sglang_test.py`.
+- **A100 `torch.compile` chapter (Step 4).** NVIDIA GPU with 24 GB+ VRAM (tested on Azure `Standard_NC24ads_A100_v4`, A100 80 GB PCIe), Python 3.10+, `torch==2.5.0`, `diffusers>=0.36.0` (tested with `0.37.0.dev0`), and access to `Qwen/Qwen-Image-Edit-2511`.
+
+### 1. Get the code and run the offline tests
+
+```bash
+git clone --filter=blob:none --sparse https://github.com/david-xinyuwei/david-share.git
+cd david-share
+git sparse-checkout set Deep-Learning/Qwen-Virtual-TryOn-Inference-Benchmark
+cd Deep-Learning/Qwen-Virtual-TryOn-Inference-Benchmark
+
+python -m unittest discover -s tests -v
+```
+
+The offline suite requires no GPU or network access and ends with:
+
+```text
+Ran 20 tests in <n>s
+
+OK
+```
+
+### 2. Install GPU dependencies for the H100 engine benchmarks
+
+```bash
+conda create -n tryon-bench python=3.10 -y
+conda activate tryon-bench
+
+# Install diffusers PR #12987 (do not use requirements.txt diffusers==0.32.2 for QwenImageEditPlusPipeline)
+pip install git+https://github.com/kashif/diffusers.git@fix-reg
+pip install "torch>=2.5.0" transformers accelerate Pillow
+```
+
+Install `vllm-omni` (`0.14.0rc1` tested) before running [`benchmarks/vllm_omni_baseline.py`](benchmarks/vllm_omni_baseline.py), or start an SGLang server on `http://localhost:30000` before running [`benchmarks/sglang_test.py`](benchmarks/sglang_test.py).
+
+### 3. Run the root H100 benchmark scripts
+
+Because the preserved scripts in `benchmarks/` look for `../images/model.jpg` (`diffusers_baseline.py`, `vllm_omni_baseline.py`) or `../images/garment_input.jpg` (`diffusers_compile.py`, `sglang_test.py`), copy the matching files from `images/` first without overwriting originals, then run the individual scripts (`benchmarks/run_all.sh` is not in the repository):
+
+```bash
+cp images/model_input.jpg images/model.jpg
+cp images/garment.jpg images/garment_input.jpg
+
+cd benchmarks
+python diffusers_baseline.py
+python vllm_omni_baseline.py
+```
+
+Expected output format from [`benchmarks/vllm_omni_baseline.py`](benchmarks/vllm_omni_baseline.py) (modeled on the H100 NVL NO CFG measurements):
+
+```text
+============================================================
+vLLM-Omni Benchmark - NO CFG
+============================================================
+Model: Qwen/Qwen-Image-Edit-2511
+Steps: 40, Seed: 1, CFG: DISABLED
+------------------------------------------------------------
+RESULT (NO CFG): 28.98s
 ============================================================
 ```
 
+### 4. Run the A100 torch.compile scripts in torch-compile-tryon/
 
-## Benchmark Methodology
+```bash
+cd torch-compile-tryon
+pip install -r requirements.txt
 
-### Test Parameters (7-Dimension Alignment)
+# BF16 Eager baseline
+python benchmark_eager.py \
+    --model_path Qwen/Qwen-Image-Edit-2511 \
+    --model_image images/model_input.jpg \
+    --garment_image images/garment_input.jpg \
+    --output_dir ./outputs
 
-| Parameter | Value | Note |
-|-----------|-------|------|
-| Model | Qwen/Qwen-Image-Edit-2511 | Same model across all tests |
-| Steps | 40 | Denoising steps |
-| CFG Scale | 4.0 | true_cfg_scale (not guidance_scale) |
-| Seed | 42 | For reproducibility |
-| Resolution | 576×1024 | Portrait mode |
-| dtype | bfloat16 | H100 optimized |
-| Hardware | H100 NVL 96GB | Same GPU for all tests |
+# torch.compile recommended configuration (mode=default, dynamic=None, suppress_errors=True)
+python benchmark_compile.py \
+    --model_path Qwen/Qwen-Image-Edit-2511 \
+    --model_image images/model_input.jpg \
+    --garment_image images/garment_input.jpg \
+    --output_dir ./outputs
 
-### Measurement Protocol
-
-1. **Warm-up**: 5 runs (excluded from timing)
-2. **Timed runs**: 5 runs
-3. **Report**: mean ± std
-4. **Quality verification**: Visual inspection of all outputs
-
-### Hardware Environment
-
-| Component | Specification |
-|-----------|--------------|
-| GPU | NVIDIA H100 NVL 96GB |
-| CPU | Intel Xeon Platinum |
-| Memory | 256GB DDR5 |
-| Storage | NVMe SSD |
-| CUDA | 12.4 |
-| Driver | 560.x |
-
-## Repository Structure
-
-```
-Qwen-Virtual-TryOn-Inference-Benchmark/
+# Dynamic parameter comparison (Eager vs dynamic=None vs dynamic=True)
+python benchmark_dynamic_test.py \
+    --model_path Qwen/Qwen-Image-Edit-2511 \
+    --model_image images/model_input.jpg \
+    --garment_image images/garment_input.jpg \
+    --output_dir ./outputs_dynamic_test
 ```
 
-## Related Work
+Expected summary from [`torch-compile-tryon/README.md`](torch-compile-tryon/README.md) on A100 80 GB (`mode=default`, `dynamic=None`):
 
-- [torch-compile-tryon](https://github.com/xinyuwei-david/Deep-Learning/tree/main/torch-compile-tryon) - Our torch.compile optimization study
-- [vLLM-Omni](https://github.com/vllm-project/vllm) - Unified inference engine
-- [SGLang](https://github.com/sgl-project/sglang) - Fast LLM serving framework
-- [diffusers PR #12987](https://github.com/huggingface/diffusers/pull/12987) - Performance fix for Qwen-Image-Edit
+```text
+[Loading] Pipeline loaded in 45.2s
+[Compiling] First inference (warmup): 89.3s
+[Benchmark] Run 1/3: 56.18s (1.40s/step)
+[Benchmark] Run 2/3: 55.48s (1.41s/step)
+[Benchmark] Run 3/3: 56.35s (1.41s/step)
+Average: 55.48s (1.41s/step)
+Speedup vs Eager: 1.18x (15.4% faster)
+```
 
-## Author
+### If a step stops
 
-**Xinyu Wei (魏新宇)**
-
-- GitHub: [@xinyuwei-david](https://github.com/xinyuwei-david)
-- Role: Microsoft AI and Apps Global Black Belt (GBB) Senior System Engineer
-
-## License
-
-MIT License - see [LICENSE](LICENSE) for details.
-
-## Earlier material merged into this folder
-
-Until 7 December 2026 these folders were separate projects. Each keeps its own README and files; dates, versions and results are those of the original work.
-
-- [torch-compile-tryon/](torch-compile-tryon/): torch.compile acceleration for a virtual try-on model
+| You see | Do |
+|---|---|
+| `FileNotFoundError` for `../images/model.jpg` or `../images/garment_input.jpg` | Copy `images/model_input.jpg` to `images/model.jpg` and `images/garment.jpg` to `images/garment_input.jpg` (Step 3), or pass explicit paths to the `torch-compile-tryon/` scripts |
+| `bash: run_all.sh: No such file or directory` | `benchmarks/run_all.sh` is absent from the repository; run `diffusers_baseline.py`, `vllm_omni_baseline.py`, `diffusers_compile.py`, or `sglang_test.py` individually |
+| `ImportError: cannot import name 'QwenImageEditPlusPipeline' from 'diffusers'` | Do not use `diffusers==0.32.2` from `requirements.txt`; install `git+https://github.com/kashif/diffusers.git@fix-reg` (PR #12987) |
+| `RuntimeError: Encountered autograd state manager op while running graph, but CUDA Graphs cannot access tensors that have been overwritten` | Switch from `mode="reduce-overhead"` to `mode="default"` (`@lru_cache` in MSRoPE `_compute_video_freqs` conflicts with CUDA Graphs) |
+| `torch._dynamo.exc.InternalTorchDynamoError: AttributeError: 'int' object has no attribute 'pos_freqs'` | Set `torch._dynamo.config.suppress_errors = True` with `dynamic=None` so MSRoPE falls back to Eager while Attention/FFN stay compiled |
+| Output image is blank or corrupted with NaN pixels under `torch.compile` | Change `dynamic=True` to `dynamic=None` (avoids the TorchInductor `complex64` RoPE bug) |
+| CFG=4.0 takes the same time as CFG=1.0 | Pass both `negative_prompt=" "` and `true_cfg_scale=4.0`; `guidance_scale` is silently ignored on `Qwen-Image-Edit-2511` |
+| Face smoothing artifacts (`0.36.0`) or `55%` slowdown (`0.37.0.dev0`) or token mismatch (`0.35.2`) | Install `diffusers` [PR #12987](https://github.com/huggingface/diffusers/pull/12987) |
+| `SGLang` runs `14.8%` slower than `diffusers` baseline or `sglang_test.py` raises `ConnectionError` | Start the SGLang server on `http://localhost:30000` and disable default CPU offload on H100 |
+| `TypeError: Unsupported numpy dtype (bfloat16)` or `WON'T CONVERT` with TensorRT | Do not use TensorRT for `Qwen-Image-Edit-2511` complex RoPE blocks; use `vLLM-Omni` on H100 or `torch.compile(mode="default", dynamic=None)` on A100 |

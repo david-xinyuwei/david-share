@@ -1,364 +1,63 @@
-# M365 Morning Sweep Agent
+# M365 Morning Sweep: Personal MSA and Enterprise Microsoft Graph Auth with an Azure OpenAI Live Dashboard Server
 
-[![Azure OpenAI](https://img.shields.io/badge/Azure_OpenAI-0078D4?logo=microsoftazure&logoColor=white)](https://azure.microsoft.com/products/ai-services/openai-service)
-[![Microsoft Graph](https://img.shields.io/badge/Microsoft_Graph-6264A7?logo=microsoftteams&logoColor=white)](https://learn.microsoft.com/graph/overview)
-[![Azure AI Search](https://img.shields.io/badge/Azure_AI_Search-0078D4?logo=microsoftazure&logoColor=white)](https://azure.microsoft.com/products/ai-services/ai-search)
-[![Python 3.10+](https://img.shields.io/badge/Python-3.10+-3776AB?logo=python&logoColor=white)](https://www.python.org/)
-[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
+[![Graph API](https://img.shields.io/badge/Microsoft_Graph-Personal%20MSA%20%2B%20Enterprise%20%2B%20SP-0078D4)](#results)
+[![Runtime](https://img.shields.io/badge/runtime-Python%203.10%2B%20%C2%B7%20Azure%20OpenAI-0078D4)](#steps)
+[![Validated](https://img.shields.io/badge/validated-2026--06--01-0078D4)](#results)
+[![Offline tests](https://img.shields.io/badge/offline%20tests-24%20unittest-0078D4)](docs/TESTING.md)
 
-> **Author**: Xinyu Wei (魏新宇) — Microsoft AI Lead Senior System Engineer
+Author: Xinyu Wei · [中文](README-CN.md)
 
-An AI-powered executive assistant that reads your Microsoft 365 emails, calendar, and Teams chats via **Microsoft Graph API**, analyzes them with **Azure OpenAI**, and produces a structured daily briefing — prioritized emails, action items with detailed context, contact profiles, relationship network mapping, cross-source intelligence, and draft replies you can edit and send directly from the dashboard.
+## Purpose
 
-[中文版](README-CN.md) | English | [Source Code](https://github.com/david-xinyuwei/M365-Morning-Sweep) (private — [request access](https://github.com/david-xinyuwei/david-share/issues))
+Teams or individual users who want Azure OpenAI to triage Microsoft 365 emails, calendar events, Teams chats, and contacts often hit a gap when Copilot for M365 is unavailable, a consumer Outlook.com account has no tenant admin, or an application needs a custom JSON schema and desktop dashboard. This folder records the Microsoft Graph authentication path and the public live dashboard server [`live_server.py`](live_server.py) for that pattern (companion collector scripts and the full frontend live in the private repository [david-xinyuwei/M365-Morning-Sweep](https://github.com/david-xinyuwei/M365-Morning-Sweep)). It answers 4 questions:
 
----
+1. Can a personal Microsoft account (Outlook.com, Hotmail, or Live) sign in to Microsoft Graph without tenant admin consent, and which endpoints and channels work?
+2. How does one server switch across Personal Microsoft account, Enterprise delegated, and App-only Service Principal modes without exposing secrets in the browser?
+3. How does `live_server.py` serve the dashboard and avoid redundant Azure OpenAI calls without a web framework?
+4. What structured briefing outputs, persona draft rewriting, email sending, and optional Azure data-layer capabilities does the server expose?
 
-## Live Demo
+The answers are under [Results](#results). The full architecture diagram, dashboard feature breakdown, Entra ID setup, and configuration reference are in [`docs/EXPLANATION.md`](docs/EXPLANATION.md), and the offline test specification is in [`docs/TESTING.md`](docs/TESTING.md). A recorded walkthrough of the full dashboard is available in the [demo recording](https://github.com/user-attachments/assets/93510362-c73a-45da-8135-ed6896f02778). To run the offline tests here or reproduce the live setup with the companion source repository, follow the [Steps](#steps).
 
-**Recorded walkthrough**: compact launcher → Open Briefing → M365 multi-channel status → tab switching → Connect M365 wizard → AI-drafted reply → Graph `sendMail` validation.
+<img src="images/graph-auth-flow/01-device-code-enter-code.png" width="900" alt="Microsoft device-code login page at microsoft.com/link showing the Enter code prompt where the user enters the code printed by the CLI or Connect M365 wizard.">
 
-https://github.com/user-attachments/assets/93510362-c73a-45da-8135-ed6896f02778
+What the figure shows: step 1 of the personal Microsoft account device-code flow at `microsoft.com/link`, where the user enters the code issued against the `consumers` authority without entering a tenant ID. It is the author's screenshot captured during the 2026-06-01 validation.
 
----
+4 things to know before you start:
 
-## Positioning
+- **Validation date and unrecorded metadata.** Live Microsoft Graph validation, OpenID metadata checks, and M365 Personal/Family pricing were recorded on 2026-06-01; Azure region, OS version, Python patch version, and live step durations were not recorded, and Microsoft pricing or API behavior may have changed since 2026-06-01.
+- **Public vs. private files.** This public folder holds [`live_server.py`](live_server.py), 5 redacted screenshots under [`images/graph-auth-flow/`](images/graph-auth-flow/), and 24 offline unit tests in [`tests/test_offline.py`](tests/test_offline.py). Companion modules (`morning_sweep.py`, `dashboard.html`, `data_layer.py`, `setup_infra.py`, `requirements.txt`, `.env.example`) are in the private repository [david-xinyuwei/M365-Morning-Sweep](https://github.com/david-xinyuwei/M365-Morning-Sweep) ([request access](https://github.com/david-xinyuwei/david-share/issues)); running `live_server.py` alone from this folder raises `ModuleNotFoundError`.
+- **Positioning.** This project is a programmable Microsoft Graph API fallback and companion pattern, not a replacement for Microsoft 365 Copilot or WorkIQ.
+- **Preview API and default credentials.** `live_server.py` defaults to Azure OpenAI API version `2025-04-01-preview` (preview as of 2026-06-01), deployment `gpt-4o`, and Basic Auth `admin` / `changeme`; change `DASHBOARD_PASSWORD` before exposing port 8088 beyond localhost.
 
-This repo is **not a replacement for WorkIQ, Microsoft 365 Copilot, or Copilot for M365**. It demonstrates the fallback and companion pattern for cases where those options are not available, not suitable, or not economical:
+## Results
 
-| Scenario | Recommended path | Why |
+4 results, in the order of the work:
+
+1. [Personal Microsoft accounts complete Graph device-code auth without admin consent](#result-1-personal-microsoft-accounts-complete-graph-device-code-auth-without-admin-consent): validated on 2026-06-01 on a real Outlook.com account via `consumers` (shared consumer tenant `9188040d-6c67-4c5b-b112-36a304b66dad`), returning HTTP 200 on `/me`, 5 messages on `/me/messages`, and 0 current events on `/me/calendarView`, across 6 delegated scopes and 3 of 4 channels (Teams returns HTTP 403; device code expires in 15 minutes).
+2. [One codebase switches across three auth profiles without browser secrets](#result-2-one-codebase-switches-across-three-auth-profiles-without-browser-secrets): `live_server.py` switches between 6 scopes (`personal`) and 7 scopes (`enterprise`, adding `Chat.Read`) across free Outlook.com, M365 Personal (99.99 USD/yr), and M365 Family (129.99 USD/yr) by authority URL alone, while `app-only` returns 5 server environment variables and 4 application permissions instead of taking secrets in the browser.
+3. [live_server.py serves 13 REST endpoints with MD5-gated polling and Basic Auth](#result-3-live_serverpy-serves-13-rest-endpoints-with-md5-gated-polling-and-basic-auth): the 1,192-line standard-library server on port 8088 exposes 2 public endpoints (`/api/health`, `/api/schema`) and 11 Basic Auth endpoints, polls Graph every 15 seconds (168-hour default lookback, adjustable from 1 to 720 hours), enforces a 1,048,576-byte (1 MB) POST cap, and polls `/api/data` every 10 seconds (`10,000` ms) in its fallback HTML.
+4. [Briefing schema, persona draft rewriting, Graph sendMail, and optional data layer](#result-4-briefing-schema-persona-draft-rewriting-graph-sendmail-and-optional-data-layer): `/api/schema` defines 7 core briefing groups, `POST /api/optimize-draft` rewrites drafts across 4 styles (`gpt-4o`, `max_completion_tokens=500`, API `2025-04-01-preview`), `POST /api/send-mail` posts via Graph `/me/sendMail` (HTTP 202, 30 s timeout, attachments up to 3 MB in the dashboard), and `/api/insights` reads the latest 20 Cosmos DB analyses alongside optional 3,072-dimension AI Search indexes.
+
+Where they come from: result 1 and the consumer pricing facts come from the 2026-06-01 live validation on an Outlook.com account, Microsoft identity platform OpenID metadata, Microsoft Learn documentation, and the 5 redacted screenshots in [`images/graph-auth-flow/`](images/graph-auth-flow/), documented in full in [`docs/EXPLANATION.md`](docs/EXPLANATION.md). Results 2 to 4 come directly from [`live_server.py`](live_server.py) and are checked offline by the 24 unit tests in [`tests/test_offline.py`](tests/test_offline.py) (details in [`docs/TESTING.md`](docs/TESTING.md)).
+
+### Result 1: Personal Microsoft accounts complete Graph device-code auth without admin consent
+
+<img src="images/graph-auth-flow/05-personal-account-consent-real-redacted.png" width="420" alt="Redacted real Outlook.com Microsoft Graph consent screen listing delegated permissions for Mail.Read, Mail.Send, Calendars.Read, Contacts.Read, People.Read, User.Read, and offline access, with Accept and Cancel buttons.">
+
+<img src="images/graph-auth-flow/06-personal-account-all-done-redacted.png" width="900" alt="Microsoft confirmation page showing You're all done! after completing the personal Microsoft account device-code flow.">
+
+Both screenshots are redacted captures from the 2026-06-01 Outlook.com validation (all 5 steps are in [`images/graph-auth-flow/`](images/graph-auth-flow/)). Every personal Microsoft account is backed by Microsoft's shared consumer tenant `9188040d-6c67-4c5b-b112-36a304b66dad`; MSAL expands `consumers` to `https://login.microsoftonline.com/consumers`, so users accept permissions directly with no tenant admin approval.
+
+| Check (2026-06-01) | Observed result | Source |
 |---|---|---|
-| User already has Copilot for M365 and the experience can live inside Microsoft 365 | Use Copilot / WorkIQ | Native UX, Microsoft-managed grounding, full enterprise governance |
-| Consumer or student uses a personal Microsoft account | Use this Graph API pattern with `GRAPH_AUTH_PROFILE=personal` | No Copilot license, no tenant admin, no Teams; email/calendar/contacts work with user consent |
-| Enterprise customer wants a branded app, custom JSON output, or custom dashboard | Use this Graph API pattern with `GRAPH_AUTH_PROFILE=enterprise` | Full control over prompts, schema, UI, storage, and workflow |
-| Enterprise customer wants background/server-side processing | Use Service Principal mode | Admin consent required; app-only access without an interactive user |
-
-In short: **Copilot/WorkIQ is the first-class native M365 AI path. This repo is the programmable Graph API path when you need custom UX, custom outputs, or a lower-friction path for personal Microsoft accounts.**
-
-### Understanding personal Microsoft accounts
-
-The "Personal" mode in this demo uses the `consumers` authority, which covers **all personal Microsoft accounts (MSA)** — both free and paid:
-
-| Account type | Cost | Graph Authority | Mail/Calendar/Contacts | Teams | OneDrive |
-|---|---|---|---|---|---|
-| Free Outlook.com / Hotmail / Live | Free | `consumers` | Yes | No | 5 GB |
-| M365 Personal | USD 99.99/yr | `consumers` | Yes | Yes (personal Teams) | 1 TB |
-| M365 Family | USD 129.99/yr | `consumers` | Yes | Yes (personal Teams) | 1 TB/person |
-
-All three use the same MSA identity and the same Graph API path — **zero code change** between free and paid personal accounts. The key difference: M365 Personal/Family subscribers also get Teams chat data through Graph, while free Outlook.com users do not.
-
-> Source: [Microsoft Graph Auth — tenant parameter](https://learn.microsoft.com/en-us/graph/auth-v2-user) — `consumers` for Microsoft accounts; [M365 Personal pricing](https://www.microsoft.com/en-us/microsoft-365/buy/microsoft-365) (retrieved 2026-06-01)
-
----
-
-## Running on Azure
-
-| Component | Details |
-|---|---|
-| **Azure OpenAI** | Any chat completion deployment (GPT-4o, GPT-4.1, etc.) + `text-embedding-3-large` for vector search |
-| **Microsoft Graph API** | Mail.Read, Mail.Send, Calendars.Read, Chat.Read, User.Read, People.Read |
-| **Azure AI Search** | (Optional) Vector + keyword indexes for historical email/chat retrieval |
-| **Azure Cosmos DB** | (Optional) Contact profile persistence and analysis history |
-| **Foundry IQ** | (Optional) Agentic retrieval — cross-source intelligence across emails and chats |
-
----
-
-## Architecture
-
-```mermaid
-flowchart TB
-    subgraph M365["Microsoft Graph API (M365)"]
-        direction LR
-        Email["📧 Emails<br/>(past N hours)"]
-        Cal["📅 Calendar<br/>(next 48h)"]
-        Chat["💬 Teams Chats<br/>(recent 10)"]
-        People["👥 People<br/>(top 10)"]
-    end
-
-    subgraph Analysis["Azure OpenAI Analysis"]
-        GPT["Structured JSON Output<br/>priority_emails · action_items<br/>contact_profiles · draft_replies<br/>cross_check_insights"]
-    end
-
-    subgraph Dashboard["AIPC Desktop Dashboard"]
-        direction LR
-        Launcher["🚀 Compact Launcher"]
-        Tabs["📋 Briefing | Insights | Drafts"]
-        Wizard["🔗 Connect M365 Wizard<br/>Personal / Enterprise / App-only"]
-        Channels["📊 Multi-Channel Strip<br/>Mail · Calendar · Teams · People"]
-    end
-
-    subgraph API["REST API Endpoints"]
-        direction LR
-        D1["/api/data"]
-        D2["/api/send-mail"]
-        D3["/api/m365/status"]
-        D4["/api/m365/connect/start"]
-    end
-
-    subgraph DataLayer["Optional Data Layer"]
-        direction LR
-        Search["🔍 AI Search<br/>emails + chats index<br/>vector + keyword"]
-        Cosmos["🗄️ Cosmos DB<br/>profiles<br/>analysis history"]
-        IQ["🧠 Foundry IQ<br/>Knowledge Base<br/>Agentic RAG"]
-    end
-
-    M365 --> GPT
-    GPT --> Dashboard
-    Dashboard --> API
-    Wizard -->|"device code / SP config"| M365
-    DataLayer -.->|"enriches context"| GPT
-```
-
----
-
-## What You'll See
-
-| Feature | Description |
-|---|---|
-| **AIPC Desktop Shell** | Windows 11 / Mica-glass design language with acrylic sidebar, frosted header, and system-native feel — designed for AIPC (AI PC) scenarios |
-| **Compact Launcher** | Mini-app startup mode with **Open Briefing**, **Connect M365**, and **Sync** buttons. Shows at-a-glance stats (email count, to-do count) before expanding to the full dashboard |
-| **M365 Multi-Channel Strip** | Real-time status tiles for Outlook Mail, Calendar, Microsoft Teams, and People Graph — each showing item count and availability |
-| **Connect M365 Wizard** | Built-in onboarding modal supporting three auth profiles: **Personal** (Outlook.com via device code), **Enterprise** (work/school M365 via device code), and **App-only** (service principal with admin consent). Customers can self-configure without editing `.env` files |
-| **Tab System** | Three tabs: **Briefing** (emails + to-do + contacts), **Insights** (cross-source intelligence with evidence/analysis/next-step panels), **Drafts & History** (AI reply drafts + CosmosDB timeline) |
-| **Priority Email Triage** | Every email sorted by urgency (high/medium/low) with color-coded borders, suggested actions, and reasoning |
-| **Smart To-Do List** | Extracted action items with P0/P1/P2 priority, interactive checkboxes, collapsible detail panels (background, prep items, related people) |
-| **Teams Chat Summary** | Recent messages grouped by chat topic, with sender, content preview, and timestamps |
-| **Contact Profiles** | Per-person analysis: communication style (formal/direct/casual), sentiment, interaction frequency, engagement tips |
-| **Relationship Network** | Inner circle (green) and attention-needed (red) visualization with role tags |
-| **Cross-Source Insights** | When the same topic appears in email AND chat, it gets flagged with source references |
-| **Foundry IQ Panel** | Agentic retrieval results — AI-generated cross-source answers with citations |
-| **AI-Drafted Replies** | For every email, tailored to each contact's communication style. Editable, with persona optimization and one-click send |
-| **Drag-Drop Attachments** | File picker or drag-and-drop, base64 encoded, max 3MB per file |
-| **Historical Insights** | CosmosDB-backed timeline showing analysis history and contact profile evolution |
-| **Dark Mode** | System-aware dark/light toggle with smooth transitions, persisted across sessions |
-| **Cost Monitor** | Token usage tracking in the dashboard footer |
-
----
-
-## Features
-
-### Core Agent (`morning_sweep.py`)
-
-**Data Collection** — Fetches from 4 Graph API endpoints in a single sweep:
-- **Emails**: Past N hours (configurable), deduplicated by subject+sender, with body preview
-- **Calendar**: Next 48 hours of events with attendees, location, and agenda
-- **Teams Chats**: Recent 10 chats with last 20 messages each, including group chats
-- **People**: Top 10 relevant contacts via Microsoft Graph People API
-
-**Azure OpenAI Analysis** — Sends all collected data to a chat completion model with structured JSON output. The system prompt instructs the model to produce:
-
-| Output Section | What It Contains |
-|---|---|
-| `priority_emails` | **Every** email sorted by urgency (high/medium/low), with suggested action and reasoning. Includes sender email address |
-| `today_schedule` | Calendar events with preparation notes, key attendees, and context |
-| `action_items` | Extracted tasks with P0/P1/P2 priority. Each item includes a `detail` object: background (2-3 sentences), prep_needed (specific items), related_people (name + role), related_history, and suggested_approach |
-| `cross_check_insights` | Cross-source correlations — when the same topic appears in email AND chat, it gets flagged with source references |
-| `contact_profiles` | Per-person analysis: communication style (formal/direct/casual), relationship type, sentiment, interaction frequency, and engagement tips |
-| `relationship_network` | Inner circle identification + attention-needed alerts |
-| `draft_replies` | AI-generated reply for **every** email, tailored to the contact's communication style |
-
-**Authentication** — Two modes:
-- **Delegated** (interactive): MSAL device code flow with persistent token cache
-- **Service Principal** (unattended): Client credentials for automated/server deployment
-
-**Cross-Session Memory** — File-based history (last 50 analyses stored as JSON). Previous analyses are fed back into the prompt so the model can say things like "This issue was first raised 3 days ago" or "This is a recurring action item."
-
-### Live Dashboard Server (`live_server.py`)
-
-A self-contained Python HTTP server (no Flask/Django dependency) that serves a real-time dashboard:
-
-- **Smart Polling**: Polls Graph API every 15 seconds, but only triggers Azure OpenAI analysis when data actually changes (MD5 hash comparison of email subjects + chat previews). This avoids unnecessary API costs
-- **SSE Push**: Browser polls `/api/data` every 5-10 seconds for instant updates without page reload
-- **Basic Auth**: Username/password protection for all endpoints except `/api/health` and `/api/schema`
-- **Thread-Safe**: Analysis runs in background threads; server remains responsive
-
-**REST API endpoints**:
-
-| Endpoint | Method | Auth | Description |
-|---|---|---|---|
-| `/` | GET | Yes | Dashboard HTML |
-| `/api/data` | GET | Yes | Current analysis result as JSON |
-| `/api/health` | GET | No | Status, metrics, data freshness |
-| `/api/schema` | GET | No | API documentation with full JSON schema |
-| `/api/send-mail` | POST | Yes | Send email via Graph API (supports attachments) |
-| `/api/optimize-draft` | POST | Yes | Rewrite a draft for a specific persona/communication style |
-| `/api/refresh` | POST | Yes | Force re-analysis with custom time range |
-| `/api/insights` | GET | Yes | CosmosDB historical trends |
-| `/api/m365/status` | GET | Yes | Current M365 connection status: auth profile, channels, cached accounts |
-| `/api/m365/connect/start` | POST | Yes | Start M365 onboarding flow (personal / enterprise / app-only) |
-| `/api/m365/connect/status` | GET | Yes | Poll device-code flow progress for a pending connection |
-| `/api/m365/disconnect` | POST | Yes | Remove one cached M365 account from the app (`{username}` optional) |
-
-### Rich Dashboard (`dashboard.html`)
-
-A single-file HTML dashboard with no build tools or external dependencies, designed with **Windows 11 / AIPC desktop application aesthetics**:
-
-- **AIPC Desktop Shell**: Mica-glass design language — acrylic sidebar, frosted header, system-native window controls, and an "AIPC Ready" chip. The dashboard looks and feels like a native Windows desktop app, not a web page
-- **Compact Launcher**: On first load, a mini-app card appears with at-a-glance stats and three action buttons: **Open Briefing** (expand to full dashboard), **Connect** (open M365 wizard), and **Sync** (force refresh). This mimics the AIPC widget/launcher pattern
-- **M365 Multi-Channel Strip**: Four status tiles — Outlook Mail, Calendar, Teams, People — each showing real-time item counts fetched from `/api/data`. Channels unavailable for the current auth profile show "not available" gracefully
-- **Connect M365 Wizard**: A built-in modal for self-service M365 onboarding:
-  - **Personal**: Select → device code displayed → user completes auth at microsoft.com/link → channels light up (Mail ✓, Calendar ✓, People ✓, Teams —)
-  - **Enterprise**: Same device code flow with Teams enabled (Mail ✓, Calendar ✓, People ✓, Teams ✓)
-  - **App-only**: Shows required application permissions and env vars for admin configuration
-  - Connection state persists to `.m365_connection.json` and survives server restarts
-- **Tab System**: Three tabs — **Briefing** (priority emails + to-do + contacts), **Insights** (cross-source intelligence with evidence/what-it-means/next-step panels), **Drafts & History** (AI reply drafts + CosmosDB timeline)
-- **Nav Rail**: Icon-based sidebar with 5 navigation buttons mapped to dashboard sections
-- **Dark Mode**: System-aware toggle with smooth CSS transitions; preference persisted in localStorage
-- **Priority Emails**: Color-coded by urgency (red/orange/green border), collapsible to show suggested action and source reference
-- **To-Do List**: Interactive checkboxes (checked items get strikethrough), collapsible detail panels showing background, preparation items, related people, and suggested approach
-- **Teams Chats**: Recent messages grouped by chat topic, showing sender, content preview, and timestamp
-- **Contact Profiles**: Avatar circles with initials, role/relationship tags, communication style badges, sentiment dots (green/orange/red), and engagement tips
-- **Relationship Network**: Inner circle (green tags) and attention-needed (red tags) visualization
-- **Cross-Source Insights**: Gradient cards showing correlations between emails, chats, and calendar
-- **Foundry IQ Panel**: Agentic retrieval results — shows the query, AI-generated answer, reference count, and source types
-- **AI-Drafted Replies**: Collapsible reply cards with:
-  - Editable draft text (contentEditable)
-  - Persona optimization buttons — click a contact name to rewrite the draft matching their communication style, with before/after comparison
-  - File attachment via drag-and-drop or file picker (base64 encoded, max 3MB per file)
-  - One-click send with confirmation modal
-- **Insights Over Time**: CosmosDB-backed historical panel showing analysis timeline and contact profile evolution
-- **Footer**: Token usage, timestamp, and technology stack badges (Graph API, Azure OpenAI, AI Search)
-
-### Data Layer (`data_layer.py`)
-
-Optional but recommended for production use. Each component fails independently (partial enrichment is still useful):
-
-**AI Search Integration**:
-- Two indexes: `emails` (with `body_vector` for semantic search) and `chats` (with `content_vector`)
-- Ingestion: Graph API data → `text-embedding-3-large` embeddings → AI Search upload
-- Retrieval: keyword search, semantic/vector search, and sender-specific history lookup
-- Used to enrich GPT context with historical patterns
-
-**Foundry IQ (Agentic Retrieval)**:
-- Creates Knowledge Sources from the `emails` and `chats` AI Search indexes
-- Creates a Knowledge Base that spans both sources
-- Queries are auto-generated from current email subjects and chat topics
-- Returns AI-generated cross-source answers with citations
-- Example: "What do I know about: Q2 AI Strategy" → searches both email and chat indexes → returns synthesized answer
-
-**CosmosDB Integration**:
-- `profiles` container: Contact profiles (communication style, sentiment, topics) updated after each analysis
-- `analyses` container: Historical analysis summaries for trend detection
-- AAD authentication via Service Principal (no key in code)
-
-### Infrastructure Setup (`setup_infra.py`)
-
-One-command setup for all Azure resources:
-```bash
-python setup_infra.py --all
-```
-Creates:
-- AI Search indexes (`emails`, `chats`) with vector search configuration (HNSW, 3072 dimensions)
-- CosmosDB database `morning_sweep` with `profiles` and `analyses` containers
-- Foundry IQ Knowledge Sources and Knowledge Base
-- Initial data ingestion from Graph API
-
----
-
-## Quick Start
-
-### 1. Prerequisites
-
-- Python 3.10+
-- An Azure OpenAI resource with a chat completion deployment
-- An Entra ID app registration with Graph API permissions (see [Entra ID Setup](#entra-id-app-registration))
-
-### 2. Install
-
-```bash
-pip install -r requirements.txt
-```
-
-### 3. Configure
-
-```bash
-cp .env.example .env
-# Edit .env with your Azure OpenAI endpoint, key, tenant ID, and client ID
-```
-
-Choose one Graph authorization profile:
-
-**Personal Microsoft account (Outlook.com / Hotmail / Live)** — email + calendar + contacts, no Teams, no tenant admin:
-
-```bash
-GRAPH_AUTH_PROFILE=personal
-AUTHORITY_TENANT=consumers
-TENANT_ID=
-ENABLE_TEAMS=false
-GRAPH_SCOPES=
-```
-
-Your app registration must support personal Microsoft accounts (`signInAudience=PersonalMicrosoftAccount` or `AzureADandPersonalMicrosoftAccount`) and include delegated permissions such as `User.Read`, `Mail.Read`, `Mail.Send`, `Calendars.Read`, `Contacts.Read`, and `People.Read`.
-
-**Enterprise M365 account** — email + calendar + contacts + Teams, admin consent may be required:
-
-```bash
-GRAPH_AUTH_PROFILE=enterprise
-AUTHORITY_TENANT=organizations
-TENANT_ID=your-tenant-id
-ENABLE_TEAMS=true
-GRAPH_SCOPES=
-```
-
-For locked-down tenants, ask the customer's IT admin to grant consent for the configured delegated permissions. `Chat.Read` is the permission most likely to trigger admin review.
-
-### 4. Validate Graph API Access
-
-Before running the full AI briefing, validate Graph API auth with `--smoke-test`. It prints counts only and does **not** print email subjects, message bodies, attendees, or contact names.
-
-**Personal Microsoft account validation**:
-
-```bash
-export GRAPH_AUTH_PROFILE=personal
-export AUTHORITY_TENANT=consumers
-export TENANT_ID=
-export ENABLE_TEAMS=false
-python morning_sweep.py --login --smoke-test --hours 24
-```
-
-Important boundary: personal Microsoft account support means Graph can access the user's **Microsoft consumer mailbox** (Outlook.com / Hotmail / Live). If the user signs in with a Gmail address that is only used as a Microsoft account login alias, Microsoft Graph does **not** read the Gmail inbox. Gmail requires Google OAuth + Gmail API (or a separate mail connector).
-
-Actual personal Microsoft account consent flow captured during validation:
-
-<div align="center">
-    <img src="images/graph-auth-flow/01-device-code-enter-code.png" width="720" alt="Device code entry screen" />
-    <br/>
-    <sub>Step 1 — enter the device code from the CLI at microsoft.com/link.</sub>
-</div>
-
-<br/>
-
-<div align="center">
-    <img src="images/graph-auth-flow/02-personal-account-email-code.png" width="720" alt="Personal Microsoft account verification code prompt" />
-    <br/>
-    <sub>Step 2 — personal Microsoft account may request an email verification code before consent.</sub>
-</div>
-
-<br/>
-
-<div align="center">
-    <img src="images/graph-auth-flow/04-personal-account-consent-permissions.png" width="420" alt="Personal Microsoft account consent permissions" />
-    <br/>
-    <sub>Step 3 — user reviews Graph delegated permissions and accepts. The screenshot is redacted and uses a sample app name.</sub>
-</div>
-
-<br/>
-
-<div align="center">
-    <img src="images/graph-auth-flow/05-personal-account-consent-real-redacted.png" width="420" alt="Sanitized personal Microsoft account consent screen" />
-    <br/>
-    <sub>Step 4 — real Outlook.com consent screen, sanitized for public sharing. The permission set is the same: Mail, Calendar, Contacts, People, Profile, and offline access.</sub>
-</div>
-
-<br/>
-
-<div align="center">
-    <img src="images/graph-auth-flow/06-personal-account-all-done-redacted.png" width="720" alt="Personal Microsoft account device code flow completion" />
-    <br/>
-    <sub>Step 5 — Microsoft confirms the user is signed in to the Graph API app.</sub>
-</div>
-
-Expected shape:
+| OpenID metadata (`consumers`) | Issuer returned `https://login.microsoftonline.com/9188040d-6c67-4c5b-b112-36a304b66dad/v2.0` | Microsoft identity platform OpenID metadata, [`docs/EXPLANATION.md`](docs/EXPLANATION.md) |
+| Device-code lifetime and tenant modes | Supports `/common`, `/consumers`, `/organizations`, or tenant GUID; user code expires in 15 minutes | [Microsoft Learn — device code flow](https://learn.microsoft.com/en-us/entra/identity-platform/v2-oauth2-device-code) |
+| Outlook.com live Graph read | `/me` returned HTTP 200, `/me/messages` returned 5 messages, `/me/calendarView` returned 0 current events | 2026-06-01 validation, [`docs/EXPLANATION.md`](docs/EXPLANATION.md) |
+| Personal delegated scopes and channels | 6 scopes (`User.Read`, `Mail.Read`, `Mail.Send`, `Calendars.Read`, `Contacts.Read`, `People.Read`); 3 of 4 channels active (`Mail`, `Calendar`, `People`); `Teams` disabled because `/me/chats` returns HTTP 403 on consumer accounts | [`live_server.py`](live_server.py), [`docs/EXPLANATION.md`](docs/EXPLANATION.md) |
+| ROPC (username/password) on personal MSA | Failed in MSAL Python with `Unable to find wstrust endpoint from MEX`; use device code, auth code, or interactive flows | 2026-06-01 validation, [`docs/EXPLANATION.md`](docs/EXPLANATION.md) |
+| Gmail address used as MSA login alias | `/me` returns HTTP 200, but `emails_count=0` because Graph reads only the Microsoft consumer mailbox, not Gmail | [`docs/EXPLANATION.md`](docs/EXPLANATION.md) |
+
+Documented `--smoke-test` output shape for a personal Microsoft account (prints counts only, never email subjects or bodies):
 
 ```json
 {
@@ -375,21 +74,109 @@ Expected shape:
 }
 ```
 
-**Enterprise delegated validation**:
+### Result 2: One codebase switches across three auth profiles without browser secrets
+
+In [`live_server.py`](live_server.py), switching between Personal and Enterprise delegated authentication changes only the authority URL (`consumers` vs. `organizations` or `<tenant_id>`) and whether `Chat.Read` is requested; downstream Graph endpoints (`/me/messages`, `/me/calendarView`, `/me/people`) stay identical. Free and paid personal accounts share the `consumers` authority with zero code changes (pricing retrieved 2026-06-01 from [Microsoft 365 Personal pricing](https://www.microsoft.com/en-us/microsoft-365/buy/microsoft-365) and [Graph auth tenant parameter](https://learn.microsoft.com/en-us/graph/auth-v2-user)).
+
+| Profile or account type | Authority | Permissions | Active channels | Browser secrets and notes |
+|---|---|---|---|---|
+| `personal` — Free Outlook.com / Hotmail / Live (free, 5 GB OneDrive) | `consumers` | 6 delegated scopes (no `Chat.Read`) | 3 of 4 (`Mail`, `Calendar`, `People`; `Teams` off) | User-only consent; no tenant ID field; app needs `signInAudience` supporting personal accounts ([supported accounts](https://learn.microsoft.com/en-us/entra/identity-platform/supported-accounts-validation)) |
+| `personal` — M365 Personal (99.99 USD/yr, 1 TB) / M365 Family (129.99 USD/yr, 1 TB/person) | `consumers` | Same MSA identity path; zero code change | Mail, Calendar, Contacts; personal Teams available to subscribers | Pricing as of 2026-06-01; `live_server.py` disables `Chat.Read` under `profile="personal"` |
+| `enterprise` — Work or school M365 | `organizations` or `<tenant_id>` | 7 delegated scopes (adds `Chat.Read`; 6 if `enable_teams=false`) | 4 of 4 (`Mail`, `Calendar`, `Teams`, `People`) | End-user or tenant admin consent; `Chat.Read` often triggers admin review |
+| `app-only` — Service Principal | `<SP_TENANT>` | 4 application permissions (`Mail.Read`, `Calendars.Read`, `User.Read.All`, `Chat.Read.All`) | Target user mailbox, calendar, chats per app permissions | Returns `admin_configuration_required` + 5 env vars (`USE_SP_AUTH=true`, `SP_TENANT`, `SP_CLIENT_ID`, `SP_CLIENT_SECRET`, `SP_TARGET_USER`); secrets are never entered in the browser |
+
+Cached delegated accounts are enumerated across up to 4 authorities (`consumers`, `organizations`, `AUTHORITY_TENANT`, `TENANT_ID`), classified as `personal` when `realm` equals `consumers` or `9188040d-6c67-4c5b-b112-36a304b66dad`, persisted to `.m365_connection.json`, and managed per account via `POST /api/m365/select` and `POST /api/m365/disconnect` without signing the user out of Microsoft in the browser.
+
+### Result 3: live_server.py serves 13 REST endpoints with MD5-gated polling and Basic Auth
+
+[`live_server.py`](live_server.py) (1,192 lines) runs on Python's standard-library `http.server.ThreadingHTTPServer` (default port `8088`, Basic Auth `admin` / `changeme`, realm `Morning Sweep`). Its background loop polls Graph every `15` seconds (`EMAIL_HOURS=168`, i.e., 7 days; `/api/refresh` accepts `1` to `720` hours) and computes an MD5 digest (`get_data_hash`) over sorted email subjects plus each chat's `lastMessagePreview` timestamp and first `50` characters (falling back to chat `id`). Azure OpenAI runs in a background thread only when that digest changes. POST handlers enforce `0 < Content-Length <= 1,048,576` bytes (`1` MB). When `dashboard.html` is absent, `GET /` serves the embedded `DASHBOARD_HTML`, which refreshes `/api/data` every `10` seconds (`10,000` ms via `setInterval` — note that the file header mentions SSE, while the embedded fallback polls `/api/data`).
+
+| Endpoint | Method | Auth | Behavior in `live_server.py` |
+|---|---|---|---|
+| `/` (also `/dashboard.html`, `/morning_sweep_dashboard.html`) | GET | Basic Auth | Serves `dashboard.html` with injected `window.__M365_DEFAULTS__`, or falls back to embedded `DASHBOARD_HTML` |
+| `/api/data` | GET | Basic Auth | Returns `current_data` JSON under a thread lock |
+| `/api/health` | GET | Public | Returns `status` (`warming_up` or `ok`), `email_hours`, `poll_interval`, `emails_count`, `contacts_count`, `uptime_check` |
+| `/api/schema` | GET | Public | Returns API endpoint list (all 13 routes) and JSON data schema |
+| `/api/insights` | GET | Basic Auth | Queries Cosmos DB `analyses` (latest 20) and `profiles` containers |
+| `/api/m365/status` | GET | Basic Auth | Returns active profile, authority, cached accounts, `connection_state`, and 4-channel status |
+| `/api/m365/connect/start` | POST | Basic Auth | Starts device-code flow for `personal` / `enterprise`, or returns admin config guidance for `app-only` |
+| `/api/m365/connect/status` | GET | Basic Auth | Polls a pending device-code flow (`pending`, `connected`, `expired`, `failed`, or HTTP 404 `not_found`) |
+| `/api/m365/select` | POST | Basic Auth | Switches active cached account, persists `.m365_connection.json`, resets hash, and triggers refresh (omitted from the earlier 12-row table in [`docs/EXPLANATION.md`](docs/EXPLANATION.md)) |
+| `/api/m365/disconnect` | POST | Basic Auth | Removes one cached account (or all if `username` omitted) from the MSAL cache |
+| `/api/send-mail` | POST | Basic Auth | Validates `to`, `subject`, `body`, acquires non-interactive Graph token, posts to `/me/sendMail` or `/users/{SP_TARGET_USER}/sendMail` |
+| `/api/optimize-draft` | POST | Basic Auth | Rewrites a draft for a recipient persona via Azure OpenAI (`gpt-4o`) |
+| `/api/refresh` | POST | Basic Auth | Optionally updates `EMAIL_HOURS` (`1` to `720`), resets `last_hash`, and starts an async Graph + LLM refresh |
+
+### Result 4: Briefing schema, persona draft rewriting, Graph sendMail, and optional data layer
+
+| Capability | Endpoint or module | Parameters and limits | Source |
+|---|---|---|---|
+| Structured briefing JSON | `GET /api/schema`, `run_analysis` | 7 core schema groups (`priority_emails`, `action_items` with `P0`/`P1`/`P2`, `cross_check_insights`, `contact_profiles`, `relationship_network`, `draft_replies`, plus `greeting` and `_meta` token counts; full agent adds `today_schedule`); `recent_chats` keeps up to 10 messages per chat, HTML-stripped and truncated to 200 characters | [`live_server.py`](live_server.py), [`docs/EXPLANATION.md`](docs/EXPLANATION.md) |
+| Persona draft rewriting | `POST /api/optimize-draft` | 4 communication styles (`direct`, `formal`, `detail-oriented`, `casual`), default `gpt-4o`, API version `2025-04-01-preview`, `temperature=0.5`, `max_completion_tokens=500` | [`live_server.py`](live_server.py) |
+| Email delivery with attachments | `POST /api/send-mail` | Silent cached delegated token or SP client credentials (never starts interactive login); Graph `/me/sendMail` or `/users/{SP_TARGET_USER}/sendMail`, HTTP `202` success, `30` s timeout; base64 `fileAttachment` items (dashboard documents up to `3` MB per file; server POST body capped at `1` MB) | [`live_server.py`](live_server.py), [`docs/EXPLANATION.md`](docs/EXPLANATION.md) |
+| Optional Azure data layer | `GET /api/insights`, `setup_infra.py` (`USE_DATA_LAYER=true`) | Cosmos DB database `morning_sweep` (`analyses` returns latest 20 entries, `profiles` tracks contacts); Azure AI Search `emails` and `chats` indexes (`text-embedding-3-large`, HNSW `3,072` dimensions); Foundry IQ Knowledge Base `morning-sweep-kb` | [`live_server.py`](live_server.py), [`docs/EXPLANATION.md`](docs/EXPLANATION.md) |
+
+## Steps
+
+Step 1 runs offline directly from this public folder with Python's standard library. Steps 2 to 5 require the companion files from the private repository [david-xinyuwei/M365-Morning-Sweep](https://github.com/david-xinyuwei/M365-Morning-Sweep) and your own Entra ID and Azure OpenAI resources.
+
+| Order | Where | What | Command | Takes about |
+|---|---|---|---|---|
+| 1 | your machine | sparse-checkout this folder and run the 24 offline unit tests | `git sparse-checkout set Agents/M365-Morning-Sweep`, `python -m unittest discover -s tests -v` | under 1 minute |
+| 2 | your machine (with companion repo) | install dependencies, configure `.env`, and run Graph `--smoke-test` | `pip install -r requirements.txt`, `python morning_sweep.py --login --smoke-test --hours 24` | not recorded |
+| 3 | your machine (with companion repo) | generate a CLI briefing and cache the MSAL token | `python morning_sweep.py --login --hours 24` | not recorded |
+| 4 | your machine (with companion repo) | start the live dashboard server on port 8088 | `python live_server.py` | not recorded |
+| 5 (Optional) | your machine (with companion repo) | create AI Search indexes, Cosmos DB containers, and Foundry IQ KB | `python setup_infra.py --all` | not recorded |
+
+Prerequisites:
+
+- **Tools.** Python 3.10+ (step 1 needs the standard library only; exact Python patch version and OS of the 2026-06-01 validation were not recorded).
+- **Companion source repository (steps 2 to 5 only).** [`live_server.py`](live_server.py) imports `msal` and `morning_sweep`. Request access to [david-xinyuwei/M365-Morning-Sweep](https://github.com/david-xinyuwei/M365-Morning-Sweep) via [david-share issues](https://github.com/david-xinyuwei/david-share/issues) to obtain `morning_sweep.py`, `dashboard.html`, `data_layer.py`, `setup_infra.py`, `requirements.txt`, and `.env.example`.
+- **Microsoft Entra ID app registration (steps 2 to 4).** Set `signInAudience` to `PersonalMicrosoftAccount` or `AzureADandPersonalMicrosoftAccount` for personal accounts, with delegated permissions `User.Read`, `Mail.Read`, `Mail.Send`, `Calendars.Read`, `Contacts.Read`, `People.Read` (add `Chat.Read` for enterprise). For Service Principal mode, grant application permissions `Mail.Read`, `Calendars.Read`, `Chat.Read.All`, and `User.Read.All` with tenant admin consent.
+- **Azure OpenAI and optional data layer (steps 3 to 5).** An Azure OpenAI resource with a chat completion deployment (default `gpt-4o`, API version `2025-04-01-preview`). Step 5 additionally requires Azure AI Search (`text-embedding-3-large`, 3,072 dimensions), Azure Cosmos DB, and Foundry IQ credentials.
+
+### 1. Get the code and run the offline tests
+
+```powershell
+git clone --filter=blob:none --sparse https://github.com/david-xinyuwei/david-share.git
+cd david-share
+git sparse-checkout set Agents/M365-Morning-Sweep
+cd Agents/M365-Morning-Sweep
+
+python -m unittest discover -s tests -v
+```
+
+The test command calls no M365 or Azure endpoint and ends with:
+
+```text
+Ran 24 tests in <n>s
+
+OK
+```
+
+### 2. Configure environment and validate Graph auth
+
+From the full companion repository directory, install dependencies, configure `.env`, and run `--smoke-test` for the target auth profile (prints counts only, never email contents):
 
 ```bash
+pip install -r requirements.txt
+cp .env.example .env
+
+# Personal Microsoft account (Outlook.com / Hotmail / Live)
+export GRAPH_AUTH_PROFILE=personal
+export AUTHORITY_TENANT=consumers
+export TENANT_ID=
+export ENABLE_TEAMS=false
+python morning_sweep.py --login --smoke-test --hours 24
+
+# Enterprise delegated (work/school M365)
 export GRAPH_AUTH_PROFILE=enterprise
-export AUTHORITY_TENANT=organizations   # or your tenant ID
+export AUTHORITY_TENANT=organizations
 export TENANT_ID=your-tenant-id
 export ENABLE_TEAMS=true
 python morning_sweep.py --login --smoke-test --hours 24
-```
 
-If `Chat.Read` fails with 403 or `AADSTS65001`, the customer tenant requires admin consent. Ask the tenant admin to approve the delegated permissions, then rerun the same command.
-
-**App-only / service principal validation**:
-
-```bash
+# App-only / Service Principal
 export USE_SP_AUTH=true
 export SP_TENANT=your-tenant-id
 export SP_CLIENT_ID=your-sp-client-id
@@ -398,243 +185,72 @@ export SP_TARGET_USER=user@yourtenant.com
 python morning_sweep.py --smoke-test --hours 24
 ```
 
-This path requires application permissions and tenant-wide admin consent. It is the right model for backend jobs, but it is not the right onboarding path for consumer users.
+Expected output matches the JSON shape shown under [Result 1](#result-1-personal-microsoft-accounts-complete-graph-device-code-auth-without-admin-consent) with `"profile_ok": true` and `"result": "PASS"`.
 
-### 5. First Run (Interactive Login)
+### 3. Run the CLI briefing
 
 ```bash
-# Load environment variables
 export $(grep -v '^#' .env | xargs)
 
-# Interactive login via device code flow
+# First run: interactive device-code login, caches token at ~/.morning_sweep_token_cache.json
 python morning_sweep.py --login --hours 24
 
-# Output: structured JSON briefing printed to console
-# Token is cached at ~/.morning_sweep_token_cache.json for subsequent runs
-```
-
-### 6. Subsequent Runs
-
-```bash
-# Use cached token, look back 48 hours, save to file
+# Subsequent runs: cached token, 48-hour lookback, save JSON output
 python morning_sweep.py --hours 48 -o briefing.json
 
-# Fetch data only (no Azure OpenAI call)
+# Fetch Graph data only without calling Azure OpenAI
 python morning_sweep.py --no-ai
 
-# Enable full data layer (AI Search + CosmosDB + Foundry IQ)
+# Enable AI Search + Cosmos DB + Foundry IQ enrichment (168-hour lookback)
 python morning_sweep.py --data-layer --hours 168
 ```
 
-### 7. Live Dashboard
+### 4. Start the live dashboard server
 
 ```bash
 export $(grep -v '^#' .env | xargs)
 python live_server.py
-# Open http://localhost:8088 in browser
-# Default credentials: admin / changeme (configurable via DASHBOARD_USER/DASHBOARD_PASSWORD)
 ```
 
-### 8. Connect M365 from the Dashboard
+When companion modules are present, `live_server.py` starts on `http://localhost:8088` (default Basic Auth `admin` / `changeme`) and prints:
 
-The dashboard includes a **Connect M365** wizard so users do not need to edit `.env` files for delegated login flows.
+```text
+============================================================
+🌅 Morning Sweep — LIVE Dashboard
+   👉 http://localhost:8088
+   Poll: every 15s | Azure OpenAI: only on data change
+============================================================
 
-After an account is connected, the top bar shows a clickable **Connected: user@example.com** chip next to the **Connect M365** button. Opening the wizard also shows a **Connected accounts** section with **Switch account** and **Disconnect** buttons for each cached delegated account. **Switch account** removes the cached token from this app and returns the user to the email-entry step; it does not sign the user out of Microsoft in the browser.
+🌐 Server running → open http://localhost:8088
+   Press Ctrl+C to stop
+```
 
-| Profile | What the user enters | Authority used by the app | Channels |
-|---|---|---|---|
-| **Personal** | Personal email address. Leave Client ID blank to use the server default; no tenant field is shown | `consumers` | Mail, Calendar, People. Teams is disabled |
-| **Enterprise** | Work email address, optional tenant authority (`organizations` by default, or a tenant ID if required by IT), optional Teams toggle | `organizations` or tenant ID | Mail, Calendar, People, Teams |
-| **App-only** | Nothing in the browser. IT admin configures server-side env vars | Tenant ID from `SP_TENANT` | Depends on application permissions |
+Check `GET http://localhost:8088/api/health` (no auth required) for `status` (`warming_up` until the first poll finishes, then `ok`) and `GET http://localhost:8088/api/schema` for the 13 routes.
 
-For personal Outlook.com / Hotmail / Live users, the user enters the email address they want to connect, but there is **no tenant ID to type**. The app automatically uses Microsoft Identity Platform's consumer authority (`consumers`) and opens the device-code login page.
-
-### 9. Infrastructure Setup (Optional)
+### 5. Optional: provision the Azure data layer
 
 ```bash
 # Requires SEARCH_ENDPOINT, SEARCH_KEY, COSMOS_ENDPOINT, COSMOS_KEY
-python setup_infra.py --setup    # Create indexes and containers
-python setup_infra.py --ingest   # Ingest Graph API data into AI Search
-python setup_infra.py --all      # Both
+python setup_infra.py --setup
+python setup_infra.py --ingest
+python setup_infra.py --all
 ```
 
----
+### If a step stops
 
-## Service Principal Mode (Unattended)
-
-For automated/server deployment without interactive login:
-
-```bash
-export USE_SP_AUTH=true
-export SP_TENANT=your-tenant-id
-export SP_CLIENT_ID=your-sp-client-id
-export SP_CLIENT_SECRET=your-sp-client-secret
-export SP_TARGET_USER=user@yourtenant.onmicrosoft.com
-
-# CLI mode
-python morning_sweep.py --hours 24 -o output.json
-
-# Or live server mode
-python live_server.py
-```
-
-In SP mode, Graph API calls replace `/me` with `/users/{target_user}` automatically.
-
----
-
-## File Structure
-
-```
-M365-Morning-Sweep/
-├── morning_sweep.py                       # Core agent: Graph API → Azure OpenAI → JSON
-│                                          #   Auth (MSAL delegated + SP), data collection,
-│                                          #   analysis, history persistence
-├── live_server.py                         # Live dashboard server: SSE + smart polling +
-│                                          #   REST API + embedded fallback HTML
-├── dashboard.html                         # Rich dashboard: hero header, collapsible cards,
-│                                          #   persona optimization, drag-drop attachments,
-│                                          #   CosmosDB insights panel
-├── data_layer.py                          # AI Search + CosmosDB + Foundry IQ integration:
-│                                          #   ingestion, retrieval, profiles, history
-├── setup_infra.py                         # One-click Azure resource setup
-├── auto_refresh_server.py                 # Simple auto-refresh server (polling only)
-├── morning_sweep_dashboard_template.html  # Dashboard template for static/offline mode
-├── refresh_dashboard.sh                   # One-click: fetch data + rebuild static dashboard
-├── requirements.txt                       # Python dependencies
-├── .env.example                           # Environment variable template
-├── .gitignore                             # Excludes .env, JSON data, token cache
-├── README.md                              # This file
-└── README-CN.md                           # Chinese version
-```
-
----
-
-## Entra ID App Registration
-
-### Delegated Permissions (Interactive Login)
-
-| Permission | Personal MSA | Enterprise M365 | Purpose |
-|---|:---:|:---:|---|
-| `User.Read` | Yes | Yes | Get current user profile |
-| `Mail.Read` | Yes | Yes | Read user's emails |
-| `Mail.Send` | Yes | Yes | Send emails from dashboard |
-| `Calendars.Read` | Yes | Yes | Read calendar events |
-| `Contacts.Read` | Yes | Yes | Read Outlook contacts |
-| `People.Read` | Yes | Yes | Get relevant contacts for relationship mapping |
-| `Chat.Read` | No | Yes | Read Teams chat messages |
-
-Personal profile deliberately does **not** request `Chat.Read`, because Teams chat data is not available to personal Microsoft accounts. Enterprise profile includes `Chat.Read` and may require tenant admin consent depending on customer policy.
-
-### Application Permissions (Service Principal)
-
-| Permission | Purpose |
+| You see | Do |
 |---|---|
-| `Mail.Read` | Read target user's emails |
-| `Calendars.Read` | Read target user's calendar |
-| `Chat.Read.All` | Read Teams chats (requires admin consent) |
-| `User.Read.All` | Get user profiles |
+| `ModuleNotFoundError: No module named 'morning_sweep'` or `'msal'` | Run step 1 only for offline checks in this public folder; obtain the companion files from [david-xinyuwei/M365-Morning-Sweep](https://github.com/david-xinyuwei/M365-Morning-Sweep) and run `pip install -r requirements.txt` for steps 2 to 5 |
+| `401 Unauthorized` on `/` or `/api/*` | Send HTTP Basic Auth matching `DASHBOARD_USER` / `DASHBOARD_PASSWORD` (defaults `admin` / `changeme`); only `/api/health` and `/api/schema` are public |
+| `Invalid Content-Length (max 1048576)` or `Invalid request body` | Keep POST JSON payloads non-empty and at or below `1,048,576` bytes (`1` MB) |
+| `Missing required field: <to\|subject\|body>` on `/api/send-mail` | Include non-empty `to`, `subject`, and `body` fields in the JSON payload |
+| `No cached M365 login found` or `Cached M365 token is expired or missing Mail.Send` | Complete sign-in via the Connect M365 wizard or `python morning_sweep.py --login` (web actions never launch interactive device-code prompts), and confirm `Mail.Send` is granted |
+| `CLIENT_ID is not configured`, `Enter the email address you want to connect.`, or `Unsupported M365 connection profile` | Pass a valid profile (`personal`, `enterprise`, `app-only`), configure `CLIENT_ID`, and provide an email address with `@` for delegated profiles |
+| `Connection flow not found or expired` or `Device code expired. Start a new connection.` | Start a new `/api/m365/connect/start` flow; Microsoft Entra device codes expire after 15 minutes |
+| `Account is not connected in this app` on `/api/m365/select` | Check `GET /api/m365/status` for cached usernames and connect the account first |
+| `Unable to find wstrust endpoint from MEX` | Do not use ROPC (username/password) with a personal MSA; use device-code flow with `AUTHORITY_TENANT=consumers` |
+| `AADSTS65001` or HTTP `403` on `/me/chats` | For personal accounts, set `ENABLE_TEAMS=false` and omit `Chat.Read`; for enterprise tenants, ask the tenant admin to grant consent in Azure Portal |
+| `/me` returns HTTP `200` but `emails_count=0` on a Gmail login alias | Sign in with an Outlook.com / Hotmail / Live mailbox; Microsoft Graph does not read Gmail inboxes |
+| Cosmos DB `(Forbidden) Request originated from IP...` | Add the client IP to the Cosmos DB firewall allowlist and set `publicNetworkAccess` to `Enabled` |
+| Dashboard stays on `Loading...` | Query `/api/health`; `status: "warming_up"` means the first Graph poll has not completed yet |
 
-> **Note**: Application permissions require admin consent in the Azure portal.
-
-### Authorization Paths
-
-| Path | User type | `.env` profile | Consent owner | Data sources |
-|---|---|---|---|---|
-| Personal delegated | Outlook.com / Hotmail / Live | `GRAPH_AUTH_PROFILE=personal` | End user | Mail, Calendar, Contacts, People |
-| Enterprise delegated | Work/school M365 | `GRAPH_AUTH_PROFILE=enterprise` | End user or tenant admin | Mail, Calendar, Contacts, People, Teams |
-| App-only | Enterprise daemon/server | `USE_SP_AUTH=true` | Tenant admin | Target user's mailbox/calendar/chats based on app permissions |
-
-### How Personal MSA Auth Works Under the Hood
-
-A common misconception is that personal Microsoft accounts (Outlook.com / Hotmail / Live) don't have a tenant, and therefore can't use Graph API delegated flows. In fact, **every personal MSA is silently backed by a shared consumer tenant**:
-
-```
-Consumer Tenant ID: 9188040d-6c67-4c5b-b112-36a304b66dad
-```
-
-This is a Microsoft-managed consumer tenant that hosts personal Microsoft accounts globally. The MSAL authority alias `consumers` routes to the same identity plane. You can verify this directly from the Microsoft identity platform metadata endpoint: `https://login.microsoftonline.com/consumers/v2.0/.well-known/openid-configuration` returns issuer `https://login.microsoftonline.com/9188040d-6c67-4c5b-b112-36a304b66dad/v2.0`. Source: Microsoft identity platform OpenID metadata endpoint, verified 2026-06-01.
-
-The device-code protocol also explicitly allows `{tenant}` to be `/common`, `/consumers`, `/organizations`, or a tenant GUID, and the user code expires after 15 minutes by default. Source: https://learn.microsoft.com/en-us/entra/identity-platform/v2-oauth2-device-code, verified 2026-06-01.
-
-**How the code switches between personal and enterprise — the only difference is the authority URL**:
-
-```python
-# Enterprise: route to a specific organizational tenant
-authority = f"https://login.microsoftonline.com/{tenant_id}"
-
-# Personal: route to the shared consumer tenant via alias
-authority = "https://login.microsoftonline.com/consumers"
-```
-
-After MSAL acquires a token, the Graph API calls (`/me/messages`, `/me/calendarView`, `/me/people`) are identical regardless of account type. The Microsoft Identity Platform routes the request to the correct mailbox based on the `tid` (tenant ID) claim in the token.
-
-**Key implementation details for GBB reference**:
-
-| Aspect | Detail |
-|---|---|
-| **Consumer tenant ID** | `9188040d-6c67-4c5b-b112-36a304b66dad` — same for all personal MSAs worldwide |
-| **Authority alias** | `consumers` → MSAL expands to `https://login.microsoftonline.com/consumers` |
-| **App Registration** | `signInAudience` must be `AzureADandPersonalMicrosoftAccount` or `PersonalMicrosoftAccount`. Default `AzureADMyOrg` rejects consumer logins. Source: https://learn.microsoft.com/en-us/entra/identity-platform/supported-accounts-validation |
-| **ROPC limitation** | Username/password auth is not a viable onboarding path for this consumer flow. In validation, MSAL Python returned `Unable to find wstrust endpoint from MEX` for a personal MSA. Use device code, auth code, or interactive flows |
-| **Token verification** | After login, check the cached account's `realm` field: if it contains `9188040d`, the account is a personal MSA |
-| **Teams gap** | Consumer accounts have no Teams data. Set `ENABLE_TEAMS=false` to skip `/me/chats` calls, otherwise Graph returns 403 |
-| **Consent model** | Personal accounts use **user-only consent** — no admin approval needed. The user clicks Accept on the consent screen and it works immediately |
-| **Gmail-as-MSA pitfall** | A Gmail address can be registered as an MSA login alias. Auth succeeds (profile returns 200), but `emails_count=0` because Graph reads the Microsoft consumer mailbox, not the Gmail inbox |
-
-**Validated 2026-06-01** with a real Outlook.com account: `/me` returned 200, `/me/messages` returned 5 messages, and `/me/calendarView` completed successfully with 0 current events. The flow used `/consumers` authority and user-only consent; no tenant admin approval was required.
-
----
-
-## Configuration Reference
-
-| Variable | Required | Default | Description |
-|---|---|---|---|
-| `GRAPH_AUTH_PROFILE` | No | `enterprise` | `personal` for Outlook.com/Hotmail/Live without Teams; `enterprise` for work/school M365 with Teams |
-| `AUTHORITY_TENANT` | No | profile-based | Override MSAL authority tenant. Defaults to `consumers` for personal, `organizations` or `TENANT_ID` for enterprise |
-| `GRAPH_SCOPES` | No | profile-based | Space- or comma-separated Microsoft Graph scopes; use only for advanced custom scope sets |
-| `ENABLE_TEAMS` | No | inferred from scopes | Enables `/me/chats` calls. Set `false` for personal Microsoft accounts |
-| `M365_DEFAULT_PERSONAL_EMAIL` | No | — | Optional email prefill for the Personal account field in the Connect M365 wizard |
-| `M365_DEFAULT_ENTERPRISE_EMAIL` | No | — | Optional email prefill for the Enterprise account field in the Connect M365 wizard |
-| `TENANT_ID` | Yes | — | Azure AD tenant ID |
-| `CLIENT_ID` | Yes | — | App registration client ID |
-| `AOAI_ENDPOINT` | Yes | — | Azure OpenAI endpoint URL |
-| `AOAI_KEY` | Yes | — | Azure OpenAI API key |
-| `AOAI_DEPLOYMENT` | No | `gpt-4o` | Chat completion deployment name |
-| `AOAI_API_VERSION` | No | `2025-04-01-preview` | Azure OpenAI API version |
-| `USE_SP_AUTH` | No | `false` | Enable Service Principal mode |
-| `SP_TENANT` | SP mode | — | SP tenant ID |
-| `SP_CLIENT_ID` | SP mode | — | SP client ID |
-| `SP_CLIENT_SECRET` | SP mode | — | SP client secret |
-| `SP_TARGET_USER` | SP mode | — | Target user UPN (e.g., `user@tenant.onmicrosoft.com`) |
-| `USE_DATA_LAYER` | No | `false` | Enable AI Search + CosmosDB + Foundry IQ |
-| `SEARCH_ENDPOINT` | Data layer | — | Azure AI Search endpoint |
-| `SEARCH_KEY` | Data layer | — | Azure AI Search admin key |
-| `COSMOS_ENDPOINT` | Data layer | — | Cosmos DB endpoint |
-| `COSMOS_KEY` | Data layer | — | Cosmos DB key (for setup_infra.py only; runtime uses AAD) |
-| `FOUNDRY_IQ_KB` | Data layer | `morning-sweep-kb` | Knowledge Base name |
-| `PORT` | No | `8088` | Dashboard server port |
-| `DASHBOARD_USER` | No | `admin` | Basic Auth username |
-| `DASHBOARD_PASSWORD` | No | `changeme` | Basic Auth password |
-| `POLL_INTERVAL` | No | `15` | Graph API polling interval (seconds) |
-| `EMAIL_HOURS` | No | `168` | Default email lookback window (hours) |
-
----
-
-## Known Issues / Troubleshooting
-
-| Issue | Solution |
-|-------|----------|
-| Personal Outlook.com login fails or shows organization-only sign-in | Set `GRAPH_AUTH_PROFILE=personal`, `AUTHORITY_TENANT=consumers`, leave `TENANT_ID` empty, and make sure the app registration supports personal Microsoft accounts |
-| Personal Microsoft account consent fails on Teams scope | Set `ENABLE_TEAMS=false` and do not include `Chat.Read` in `GRAPH_SCOPES` |
-| `AADSTS65001` on login | Grant admin consent for the app registration permissions in Azure Portal |
-| Graph API 403 on `/me/chats` | `Chat.Read` requires admin consent in most tenants |
-| CosmosDB `(Forbidden) Request originated from IP...` | Add VM/client IP to CosmosDB firewall allowlist **and** ensure `publicNetworkAccess` is `Enabled` (both are required) |
-| Empty calendar results | Graph API uses UTC; `calendarView` requires explicit `startDateTime`/`endDateTime` |
-| Token cache expired | Run with `--login` to re-authenticate via device code flow |
-| Azure OpenAI returns non-JSON | Model occasionally fails structured output; the agent saves the raw response and retries on next poll cycle |
-| Dashboard shows "Loading..." | Check `/api/health` — if status is `warming_up`, the first Graph API poll hasn't completed yet |
-| Send email fails from dashboard | Verify `Mail.Send` permission is granted and admin-consented |
-
----
-
-*Author: Xinyu Wei (魏新宇)*
