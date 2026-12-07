@@ -52,6 +52,7 @@ data/v3_bad_samples.jsonl
 
 # Test scripts (not part of the pipeline)
 test_*.py
+!tests/test_*.py
 
 # OS
 .DS_Store

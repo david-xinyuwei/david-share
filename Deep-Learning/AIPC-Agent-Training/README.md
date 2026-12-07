@@ -1,593 +1,302 @@
-# AI Agent Training Flywheel
+# AIPC Agent Training Flywheel on Azure A100: SFT, Hybrid-Reward GRPO, Incremental DPO, and Agent Lightning
 
-[![Area: Deep Learning](https://img.shields.io/badge/Area-Deep%20Learning-0078D4)](../README.MD) ![Type: Code](https://img.shields.io/badge/Type-Code-2E7D32) ![Language: English · 中文](https://img.shields.io/badge/Language-English%20%C2%B7%20%E4%B8%AD%E6%96%87-8250DF) [![License: MIT](https://img.shields.io/badge/License-MIT-yellow)](../../LICENSE)
+[![Models](https://img.shields.io/badge/models-Llama--3.2--3B%20%C2%B7%20Qwen2.5--3B%20%C2%B7%20Phi--3.5--mini-0078D4)](#purpose)
+[![Methods](https://img.shields.io/badge/methods-SFT%20%C2%B7%20GRPO%20%C2%B7%20DPO%20%C2%B7%20Agent%20Lightning-0078D4)](#results)
+[![Hardware](https://img.shields.io/badge/hardware-Azure%20Standard__NC24ads__A100__v4%20%C2%B7%20A100%2080GB-0078D4)](#steps)
+[![Dates](https://img.shields.io/badge/dates-2026--01%20to%202026--03-0078D4)](#purpose)
+[![Offline tests](https://img.shields.io/badge/offline%20tests-20%20unittest-0078D4)](docs/TESTING.md)
 
-> **Author**: Xinyu Wei (魏新宇) — Microsoft AI Lead Senior System Engineer
+Author: Xinyu Wei · [中文](README-CN.md)
 
-**English** | [中文](README-CN.md)
+## Purpose
 
-> **"DevOps for AI"** — A complete, reproducible training pipeline demonstrating how to incrementally improve domain-specific AI agents through **SFT → GRPO → DPO** stages.
+A team training a 3B-parameter domain assistant (customer support and AI PC technical Q&A) has to chain supervised fine-tuning, reinforcement learning, and preference alignment without collapsing output quality. On a single Azure [Standard_NC24ads_A100_v4](https://learn.microsoft.com/en-us/azure/virtual-machines/nc-a100-v4-series) VM (NVIDIA A100 80 GB PCIe), this repository runs a 5-stage flywheel starting from [meta-llama/Llama-3.2-3B-Instruct](https://huggingface.co/meta-llama/Llama-3.2-3B-Instruct) (`SFT` → `GRPO` → `DPO V1.2 Style` → `DPO V1.3 Feedback` → `DPO V1.4 Code`) and iterates through 3 GRPO reward designs. It also consolidates the companion chapter folder [`Agent-Lighting/`](Agent-Lighting/) (merged into this folder on 7 December 2026, keeping its own README and scripts untouched), which trains `Qwen/Qwen2.5-3B-Instruct` math reasoning and a `Phi-3.5-mini-instruct` AIPC flywheel with Microsoft Agent Lightning (`agl.VERL` + GRPO). This folder is the companion repository cited in *Edge-Side AI: Training, Optimizing and Deploying Small Models* (《边缘侧AI小模型训练、优化与部署》, 2026), Chapter 3, §3.6 / §3.6.3 (`train_sft_aipc.py`, `train_grpo_aipc.py`, `train_dpo_style.py`, and all root scripts stay at their printed paths).
 
+1. Does supervised fine-tuning ([`train_sft_aipc.py`](train_sft_aipc.py)) on the public customer-support and IT-helpdesk dataset prepared by [`download_and_prepare_data.py`](download_and_prepare_data.py) converge for `meta-llama/Llama-3.2-3B-Instruct` on one A100 80 GB GPU?
+2. How do rule-based, pure GPT-5.2-as-Judge, and hybrid (rule-based + GPT-5.2) reward functions compare during GRPO on a 3B model ([`train_grpo_aipc.py`](train_grpo_aipc.py), [`grpo_gpt_judge_pipeline.py`](grpo_gpt_judge_pipeline.py), [`l5_hybrid_pipeline.py`](l5_hybrid_pipeline.py))?
+3. What do the three incremental DPO stages (`V1.2 Style`, `V1.3 Feedback`, `V1.4 Code`) produce on top of the GRPO checkpoint ([`train_dpo_style.py`](train_dpo_style.py), [`train_dpo_v1.3.py`](train_dpo_v1.3.py), [`train_dpo_v1.4.py`](train_dpo_v1.4.py), [`l5_hybrid_pipeline.py`](l5_hybrid_pipeline.py))?
+4. How does the final V1.4 model compare against `meta-llama/Llama-3.2-3B-Instruct` in the 8-question GPT-5.2 evaluation and 5-question Chinese inference check ([`logs/l5_hybrid.log`](logs/l5_hybrid.log), [`EXPERIMENT-REPORT.md`](EXPERIMENT-REPORT.md), [`logs/inference_compare.log`](logs/inference_compare.log))?
+5. What do the merged [`Agent-Lighting/`](Agent-Lighting/) experiments show for Microsoft Agent Lightning (`agl.VERL` + GRPO) on math reasoning (`Qwen2.5-3B-Instruct`) and the `Phi-3.5-mini-instruct` AIPC closed-loop flywheel?
 
-## Running on Azure
-
-All experiments in this project were conducted on an **Azure GPU VM**.
-
-| Item | Details |
-|---|---|
-| **Azure VM** | [Standard_NC24ads_A100_v4](https://learn.microsoft.com/en-us/azure/virtual-machines/nc-a100-v4-series) |
-| **GPU** | NVIDIA A100 80GB PCIe |
-
-
-## 🎯 Overview
-
-This repository implements an **AI Agent Flywheel** training methodology, where each model version builds upon the previous one through targeted training strategies. Starting from `meta-llama/Llama-3.2-3B-Instruct`, we incrementally train a specialized **AI PC Expert** agent through 5 stages.
-
-**Key Results:**
-| Version | Training Method | Focus | GPT-5.2 Score |
-|---------|-----------------|-------|:-------------:|
-| V1.0 | - | Base Model | 4.0/10 |
-| V1.1 | SFT (850 samples) | Domain Knowledge | - |
-| V1.1+ | GRPO (Hybrid Reward) | Quality via RL | - |
-| V1.2 | DPO (Style) | Concise Output | - |
-| V1.3 | DPO (Feedback) | Practical Guidance | - |
-| V1.4 | DPO (Code) | Code Generation | **5.0/10 (+25%)** |
-
-> **Key Finding**: Pure GPT-as-Judge reward fails on small models (all-negative rewards → model "learns to be worse"). A **hybrid reward** (rule-based baseline + GPT quality adjustment) is essential for GRPO to work on 3B models. See [Experiment Report](EXPERIMENT-REPORT.md) for details.
-
----
-
-## 🧠 Technical Architecture
-
-### Training Flywheel Diagram
+The answers are under [Results](#results). The full archived flywheel guide, design decisions, and sample outputs moved to [`docs/RESULTS.md`](docs/RESULTS.md); the 3-round GRPO analysis stays in [`EXPERIMENT-REPORT.md`](EXPERIMENT-REPORT.md); offline test coverage is in [`docs/TESTING.md`](docs/TESTING.md); the merged Agent Lightning chapter stays intact in [`Agent-Lighting/`](Agent-Lighting/). To run the offline checks or reproduce the training pipeline, follow [Steps](#steps).
 
 ```mermaid
-graph TB
-    subgraph "Stage 1: Knowledge Injection"
-        V0[V1.0: Llama-3.2-3B-Instruct<br/>Pre-trained Base]
-        SFT[SFT Training<br/>896 domain QA pairs]
-        V1[V1.1: SFT Model<br/>Domain Knowledge]
-        V0 --> SFT --> V1
-    end
-    
-    subgraph "Stage 2: Reinforcement"
-        GRPO[GRPO Training<br/>4 candidates/prompt<br/>Reward Function]
-        V1_GRPO[V1.1: GRPO Model<br/>Quality Improved]
-        V1 --> GRPO --> V1_GRPO
-    end
-    
-    subgraph "Stage 3: Style Optimization"
-        DPO1[DPO Training<br/>50 style pairs<br/>Concise vs Verbose]
-        V2[V1.2: Style Model<br/>Concise Output]
-        V1_GRPO --> DPO1 --> V2
-    end
-    
-    subgraph "Stage 4: IT Feedback"
-        DPO2[DPO Training<br/>10 feedback pairs<br/>Practical vs Theoretical]
-        V3[V1.3: IT Pro Model<br/>Step-by-step]
-        V2 --> DPO2 --> V3
-    end
-    
-    subgraph "Stage 5: Code Specialist"
-        DPO3[DPO Training<br/>10 code pairs<br/>Valid vs Invalid AST]
-        V4[V1.4: Code Model<br/>Python Expert]
-        V3 --> DPO3 --> V4
-    end
-    
-    style V0 fill:#e1f5fe
-    style V4 fill:#c8e6c9
+flowchart LR
+    V0["V1.0 Base<br/>Llama-3.2-3B-Instruct"] --> SFT["SFT<br/>850 train / 50 val"]
+    SFT --> GRPO["GRPO Hybrid<br/>200 prompts · 2 epochs"]
+    GRPO --> DPO1["DPO V1.2 Style<br/>33 pairs"]
+    DPO1 --> DPO2["DPO V1.3 Feedback<br/>33 pairs"]
+    DPO2 --> DPO3["DPO V1.4 Code<br/>34 pairs"]
+    DPO3 --> EVAL["GPT-5.2 Eval<br/>8 questions"]
 ```
 
-### Core Methodology
+What the figure shows: the 5-stage root training flywheel executed in [`l5_hybrid_pipeline.py`](l5_hybrid_pipeline.py) and [`train_sft_aipc.py`](train_sft_aipc.py), using the datasets generated by [`download_and_prepare_data.py`](download_and_prepare_data.py). Author's explanatory diagram.
 
-| Method | Description | When to Use |
-|--------|-------------|-------------|
-| **SFT** (Supervised Fine-Tuning) | Learn from labeled (prompt, completion) pairs | Initial domain knowledge injection |
-| **GRPO** (Group Relative Policy Optimization) | Generate N candidates, rank by reward function, update policy | When you have quality metrics but no preference data |
-| **DPO** (Direct Preference Optimization) | Learn from (prompt, chosen, rejected) triples | When you have preference pairs |
+4 things to know before you start:
 
-### GRPO Reward Function
+- **Dates and package snapshot.** The root 3-round GRPO experiment report is dated 13 March 2026 (`Python 3.11`, `PyTorch 2.10.0`, `Transformers 4.57.6`, `TRL 0.26.1`); the original README verification date is 2 January 2026; the merged [`Agent-Lighting/aipc_flywheel/EXPERIMENT-REPORT.md`](Agent-Lighting/aipc_flywheel/EXPERIMENT-REPORT.md) run is dated 3–4 January 2026, and [`Agent-Lighting/README.md`](Agent-Lighting/README.md) logs carry `11/25/25` (`PyTorch 2.5.1`, `verl 0.5.0`, `vllm 0.7.0`, `ray 2.10.0`). Azure region was not recorded.
+- **API and model snapshot.** As of 13 March 2026, root judge scripts call Azure OpenAI `gpt-5.2` with `api-version=2025-04-01-preview`, and [`Agent-Lighting/`](Agent-Lighting/) uses `gpt-5.1-chat` / `gpt-5.2` with `2025-01-01-preview` / `2025-04-01-preview`. Check current Azure OpenAI model and API versions before re-running.
+- **What the committed datasets contain.** All 9 JSONL files under `data/` come from [`download_and_prepare_data.py`](download_and_prepare_data.py) (`bitext` customer support + `Console-AI/IT-helpdesk-synthetic-tickets`), including the 3 DPO files split by response length after the upstream Hugging Face preference dataset had no data files. The 20 offline tests under `tests/` use only the Python standard library and run without a GPU, Azure key, or network.
+- **Unmodified discrepancies in preserved files.** [`logs/l5_hybrid.log`](logs/l5_hybrid.log) records Base `4.5/10` vs V1.4 `5.0/10` (`+11.1%`), whereas [`EXPERIMENT-REPORT.md`](EXPERIMENT-REPORT.md) tabulates Base `4.0/10` vs V1.4 `5.0/10` (`+25%`) on the same 8 topics (`do_sample=True, temperature=0.6`). In [`EXPERIMENT-REPORT.md`](EXPERIMENT-REPORT.md), the SFT `2.22 → 0.05` line cites [`logs/sft_train.log`](logs/sft_train.log) (a 2-step smoke run) instead of [`logs/sft_train_v2.log`](logs/sft_train_v2.log). [`l5_hybrid_pipeline.py`](l5_hybrid_pipeline.py) and [`grpo_gpt_judge_pipeline.py`](grpo_gpt_judge_pipeline.py) hardcode `/root/Llama-3.2-3B-Instruct` during evaluation, and [`Agent-Lighting/run_full_evaluation_v5.sh`](Agent-Lighting/run_full_evaluation_v5.sh) calls an uncommitted `inference_validation.py`. All existing logs, reports, scripts, and `Agent-Lighting/` files are preserved unchanged.
 
-The GRPO stage uses a custom reward function with 4 dimensions:
+## Results
 
-```python
-def reward_function(completions, **kwargs):
-    """
-    AI PC Expert Reward Function (V1.1 GRPO Training)
-    
-    Dimensions:
-    1. Keywords (+0.3): Contains AI PC terminology
-    2. Length (+0.2): Optimal 100-500 characters
-    3. Structure (+0.2): Uses numbered lists or bullet points
-    4. No Hallucination (+0.3): Avoids server/datacenter terms
-    """
-    keywords = ['NPU', 'Intel Core Ultra', 'Snapdragon X', 'AI PC', 
-                'AIPC', 'Copilot', 'DirectML', 'ONNX', 'OpenVINO']
-    
-    hallucination_words = ['服务器', 'GPU集群', '云端训练', 
-                           'A100', 'H100', '数据中心']
-    
-    rewards = []
-    for completion in completions:
-        score = 0.0
-        
-        # Keyword coverage
-        keyword_count = sum(1 for kw in keywords if kw.lower() in completion.lower())
-        score += min(0.3, keyword_count * 0.05)
-        
-        # Length penalty
-        length = len(completion)
-        if 100 <= length <= 500:
-            score += 0.2
-        elif 50 <= length < 100 or 500 < length <= 800:
-            score += 0.1
-        
-        # Structure bonus
-        if any(marker in completion for marker in ['1.', '2.', '•', '-', '首先', '其次']):
-            score += 0.2
-        
-        # Hallucination penalty
-        if not any(hw in completion for hw in hallucination_words):
-            score += 0.3
-        
-        rewards.append(score)
-    return rewards
+5 results, in the order of the work:
+
+1. [Data preparation and SFT convergence (V1.0 to V1.1)](#result-1-data-preparation-and-sft-convergence-v10-to-v11): `850` SFT training rows and `50` validation rows (`3` epochs, `162` steps) reduced SFT loss from `2.2245` at step 10 to `0.0537` at step 150 (`0.0601` at step 160) in `867.19` seconds (`14.5` minutes).
+2. [Three-round GRPO reward iteration on a 3B model](#result-2-three-round-grpo-reward-iteration-on-a-3b-model): rule-based reward saturated at `0.4847–0.5454` over `212` steps; pure GPT-5.2 judge produced negative rewards (`-0.5950` to `-0.4650`, mean `-0.5195`) and degraded V1.4 to `2.8/10` (`-12.5%` vs Base `3.2/10`); hybrid reward stayed positive (`0.1778–0.2658`, mean `0.2191`, ending at `0.2658` after `100` steps in `3,277` seconds) with `frac_reward_zero_std = 0.0` in `18` of `20` logged intervals.
+3. [Incremental DPO chain (V1.2 Style to V1.3 Feedback to V1.4 Code)](#result-3-incremental-dpo-chain-v12-style-to-v13-feedback-to-v14-code): across `33`, `33`, and `34` preference pairs (`27` steps per stage, `beta = 0.1`, `lr = 5e-7`), hybrid-chain DPO ran in `40.78`, `26.69`, and `41.43` seconds with final step losses `0.6821`, `0.6309`, and `0.6883` (`train_loss` `0.6837`, `0.6802`, `0.6889`), while the rule-GRPO chain logged final/min losses matching `0.6342`, `0.6442`, and `0.6676`.
+4. [Base vs V1.4 evaluation under GPT-5.2 and Chinese inference](#result-4-base-vs-v14-evaluation-under-gpt-52-and-chinese-inference): V1.4 averaged `5.0/10` across `8` questions in both sources — `+11.1%` over Base `4.5/10` in [`logs/l5_hybrid.log`](logs/l5_hybrid.log) and `+25%` over Base `4.0/10` in [`EXPERIMENT-REPORT.md`](EXPERIMENT-REPORT.md) — with IT support gains (up to `+6` points on Active Directory password reset) offset by regressions on local 7B deployment (`4 → 1`).
+5. [Agent Lightning VERL GRPO math reasoning and Phi-3.5-mini flywheel](#result-5-agent-lightning-verl-grpo-math-reasoning-and-phi-35-mini-flywheel): in [`Agent-Lighting/`](Agent-Lighting/), GRPO on `Qwen2.5-3B-Instruct` raised `GSM8K` (`1,319` problems) from `81.0%` to `84.0%` (`+3.0%`) and `MATH` (`5,000` problems) from `69.0%` to `73.0%` (`+4.0%`) with step 22 reward `2.88/4.0`; on `Phi-3.5-mini-instruct`, `50`-sample GPT-5.2 GRPO reached `2/10` (`20%`) vs `0/10` (`0%`) for DPO/SFT, whereas `115`-sample GRPO dropped to `1/10` (`10%`) under negative reward mean `-0.54`.
+
+Where they come from: Results 1 to 4 come from the 13 March 2026 runs on one Azure `Standard_NC24ads_A100_v4` VM recorded in [`logs/data_download.log`](logs/data_download.log), [`logs/sft_train_v2.log`](logs/sft_train_v2.log), [`logs/full_pipeline.log`](logs/full_pipeline.log), [`logs/l5_pipeline.log`](logs/l5_pipeline.log), [`logs/l5_hybrid.log`](logs/l5_hybrid.log), [`logs/inference_compare.log`](logs/inference_compare.log), and [`EXPERIMENT-REPORT.md`](EXPERIMENT-REPORT.md), with the archived full guide in [`docs/RESULTS.md`](docs/RESULTS.md). Result 5 comes from the merged chapter pages [`Agent-Lighting/README.md`](Agent-Lighting/README.md) and [`Agent-Lighting/aipc_flywheel/EXPERIMENT-REPORT.md`](Agent-Lighting/aipc_flywheel/EXPERIMENT-REPORT.md) (3–4 January 2026); raw evaluation parquet/JSON artifacts for `Agent-Lighting/` are not stored in the repository. Offline verification details are in [`docs/TESTING.md`](docs/TESTING.md).
+
+### Result 1: Data preparation and SFT convergence (V1.0 to V1.1)
+
+[`download_and_prepare_data.py`](download_and_prepare_data.py) combined `400` sampled rows (`seed = 42`) from [bitext/Bitext-customer-support-llm-chatbot-training-dataset](https://huggingface.co/datasets/bitext/Bitext-customer-support-llm-chatbot-training-dataset) (`26,872` rows) with all `500` rows of [Console-AI/IT-helpdesk-synthetic-tickets](https://huggingface.co/datasets/Console-AI/IT-helpdesk-synthetic-tickets) (`900` SFT rows total). Because `debabrata-ai/llama3-customer-support-preference` contained no data files ([`logs/data_download.log`](logs/data_download.log)), the script fell back to generating `100` preference pairs from `bitext` (shorter answer as `chosen`, longer as `rejected`).
+
+| Stage | Dataset file | Rows | Schema and source |
+|---|---|---|---|
+| V1.1 SFT train | `data/aipc_sft_train.jsonl` | 850 | `{prompt, completion}` from `bitext` (400) + `IT-helpdesk` (500), split 850/50 |
+| V1.1 SFT validation | `data/aipc_sft_val.jsonl` | 50 | `{prompt, completion}`, held-out validation split |
+| V1.2 DPO style | `data/aipc_style_dpo.jsonl` | 33 | `{prompt, chosen, rejected}` auto-paired by length from `bitext` |
+| V1.3 DPO feedback | `data/aipc_feedback_v1.3.jsonl` | 33 | `{prompt, chosen, rejected}` auto-paired by length from `bitext` |
+| V1.4 DPO code | `data/aipc_code_feedback_v1.4.jsonl` | 34 | `{prompt, chosen, rejected}` auto-paired by length from `bitext` |
+
+Training `meta-llama/Llama-3.2-3B-Instruct` with [`train_sft_aipc.py`](train_sft_aipc.py) on `850` train and `50` validation rows (`3` epochs, `162` steps, `lr = 2e-5`, `bf16`) converged in `867.19` seconds (`14.5` minutes; excerpt from [`logs/sft_train_v2.log`](logs/sft_train_v2.log)):
+
+```text
+{'loss': 2.2245, 'grad_norm': 0.5390625, 'learning_rate': 1.888888888888889e-05, 'epoch': 0.19}
+{'loss': 0.1093, 'grad_norm': 0.349609375, 'learning_rate': 1.7654320987654324e-05, 'epoch': 0.38}
+{'loss': 0.0852, 'grad_norm': 0.3515625, 'learning_rate': 1.3950617283950617e-05, 'epoch': 0.94}
+{'loss': 0.0537, 'grad_norm': 0.2578125, 'learning_rate': 1.6049382716049383e-06, 'epoch': 2.79}
+{'loss': 0.0601, 'grad_norm': 0.298828125, 'learning_rate': 3.7037037037037036e-07, 'epoch': 2.98}
+{'train_runtime': 867.1941, 'train_samples_per_second': 2.941, 'train_steps_per_second': 0.187, 'train_loss': 0.20199016472439707, 'epoch': 3.0}
 ```
 
----
+Limits: [`logs/sft_train_v2.log`](logs/sft_train_v2.log) logs training loss only (no `eval_loss` entries appear in the file). [`logs/sft_train.log`](logs/sft_train.log) is an earlier 2-step smoke run (`36.84` seconds, loss `10.6573 → 1.3019`), even though the summary table in [`EXPERIMENT-REPORT.md`](EXPERIMENT-REPORT.md) attributes `2.22 → 0.05` to `logs/sft_train.log`.
 
-## 🖥️ Environment
+### Result 2: Three-round GRPO reward iteration on a 3B model
 
-| Component | Specification |
-|-----------|---------------|
-| **GPU** | NVIDIA A100 80GB PCIe |
-| **PyTorch** | 2.8.0+ |
-| **Transformers** | 4.56.1+ |
-| **TRL** | 0.26.1 |
-| **Base Model** | `meta-llama/Llama-3.2-3B-Instruct` (3.2B params) |
+Three GRPO reward designs were tested on top of `checkpoints/aipc_sft_v1` (details in [`EXPERIMENT-REPORT.md`](EXPERIMENT-REPORT.md)):
 
-### Model Architecture (Phi-3-mini-4k-instruct)
+| GRPO round | Reward design | Logged reward mean | Zero-std fraction | GPT-5.2 outcome |
+|---|---|---|---|---|
+| Round 1: rule-based ([`logs/full_pipeline.log`](logs/full_pipeline.log), [`logs/grpo_train_v2.log`](logs/grpo_train_v2.log)) | Keywords + length + structure + no-hallucination (`train_grpo_aipc.py`), `850` prompts, `212` steps, `1,926.80` s (`32.1` min) | `0.4847` to `0.5454` (saturated; report: `0.50–0.55`) | `0.0` to `0.075` (smoke run [`logs/grpo_train.log`](logs/grpo_train.log): `1.0` at steps 1 and 3) | Not evaluated with GPT-5.2 |
+| Round 2: pure GPT-5.2 judge ([`logs/l5_pipeline.log`](logs/l5_pipeline.log)) | `(score - 5) / 5` on `1–10` scale (`grpo_gpt_judge_pipeline.py`), `200` prompts, `50` steps, `1,779.96` s (`29.7` min) | `-0.5950` to `-0.4650`, avg `-0.5195` (report: `-0.50`) | `0.05` to `0.40` across 10 logged intervals | 5-question avg dropped `3.2/10` to `2.8/10` (`-12.5%`) |
+| Round 3: hybrid rule + GPT-5.2 ([`logs/l5_hybrid.log`](logs/l5_hybrid.log)) | `rule_reward` (`0–0.5`) + `(score - 3) / 14` (`-0.143` to `+0.500`; `l5_hybrid_pipeline.py`), `200` prompts, `100` steps, `3,276.70` s (`54.6` min) | `0.1778` to `0.2658`, avg `0.2191` (report: `+0.22`) | `0.0` in 18 of 20 intervals (`0.05` at steps 20 and 55) | 8-question avg `5.0/10` (`+11.1%` in log, `+25%` in report) |
 
-```json
-{
-  "architectures": ["LlamaForCausalLM"],
-  "hidden_size": 3072,
-  "intermediate_size": 8192,
-  "num_attention_heads": 24,
-  "num_hidden_layers": 28,
-  "max_position_embeddings": 131072,
-  "vocab_size": 128256
-}
-```
-> **Note**: This pipeline is model-agnostic. To use a different base model (e.g., LLaMA 3.3 8B), simply change `--model_name_or_path` in Step 1.
----
+Selected trajectory from [`logs/l5_hybrid.log`](logs/l5_hybrid.log):
 
-## 📁 Repository Structure
-
-```
-├── Training Scripts (Execution Order)
-│   ├── train_sft_aipc.py          # Step 1: V1.0 → V1.1 SFT
-│   ├── train_grpo_aipc.py         # Step 2: V1.1 GRPO (rule-based reward)
-│   ├── l5_hybrid_pipeline.py      # Step 2+: Full pipeline with hybrid reward (recommended)
-│   ├── train_dpo_style.py         # Step 3: V1.1 → V1.2 Style DPO
-│   ├── train_dpo_v1.3.py          # Step 4: V1.2 → V1.3 Feedback DPO
-│   └── train_dpo_v1.4.py          # Step 5: V1.3 → V1.4 Code DPO
-│
-├── Data Generation Scripts
-│   ├── download_and_prepare_data.py  # Download HF datasets + format conversion
-│   ├── generate_aipc_new_data.py     # Generate SFT data via Azure OpenAI
-│   ├── generate_style_dpo_data.py    # Generate style preference pairs
-│   ├── generate_feedback_v1.3.py     # Simulate customer feedback
-│   └── generate_feedback_v1.4.py     # Generate code preference with AST validation
-│
-├── Training Data (data/)
-│   ├── aipc_sft_train.jsonl         # 850 SFT samples (bitext + IT helpdesk)
-│   ├── aipc_sft_val.jsonl           # 50 validation samples
-│   ├── aipc_style_dpo.jsonl         # 33 style preference pairs
-│   ├── aipc_feedback_v1.3.jsonl     # 33 feedback preference pairs
-│   └── aipc_code_feedback_v1.4.jsonl # 34 code preference pairs
-│
-├── Experiment Logs (logs/)
-│   ├── sft_train.log               # SFT training log
-│   ├── grpo_train.log              # GRPO (rule-based) log
-│   ├── l5_pipeline.log             # GRPO (pure GPT judge) log
-│   ├── l5_hybrid.log               # GRPO (hybrid reward) log ← best
-│   ├── full_pipeline.log           # Full pipeline (rule-based GRPO + DPO) log
-│   ├── dpo_style.log               # DPO V1.2 log
-│   ├── dpo_v1.3.log                # DPO V1.3 log
-│   ├── dpo_v1.4.log                # DPO V1.4 log
-│   └── inference_compare.log       # Base vs V1.4 comparison
-│
-├── Inference & Evaluation
-│   ├── inference_aipc_sft.py       # Basic inference
-│   ├── inference_compare.py        # Multi-version comparison via vLLM
-│   ├── compare_v1.2_v1.3.py        # A/B test: V1.2 vs V1.3
-│   └── compare_v1.3_v1.4.py        # A/B test: V1.3 vs V1.4
-│
-├── EXPERIMENT-REPORT.md            # Detailed 3-round experiment analysis
-└── Utilities
-    └── convert_checkpoint.py       # Checkpoint format conversion
+```text
+[Test] Hybrid reward...
+  Good response: 0.664 (expect > 0.3)
+  Bad response:  -0.143 (expect < 0.1)
+Step   5 (epoch 0.1): reward=0.2299, reward_std=0.0978, frac_reward_zero_std=0.0
+Step  25 (epoch 0.5): reward=0.2390, reward_std=0.1156, frac_reward_zero_std=0.0
+Step  50 (epoch 1.0): reward=0.2192, reward_std=0.1063, frac_reward_zero_std=0.0
+Step  65 (epoch 1.3): reward=0.2541, reward_std=0.1136, frac_reward_zero_std=0.0
+Step 100 (epoch 2.0): reward=0.2658, reward_std=0.1021, frac_reward_zero_std=0.0
+GRPO done in 3277s
 ```
 
----
+Limits: the comment in [`l5_hybrid_pipeline.py`](l5_hybrid_pipeline.py) states GPT adjustment `-0.3 ~ +0.5`, whereas `(score - 3) / 14` over integer scores `1..10` spans `-0.143` to `+0.500`. Pure GPT-5.2 judge (Round 2) was evaluated on `5` questions (`logs/l5_pipeline.log`), whereas hybrid reward (Round 3) was evaluated on `8` questions (`logs/l5_hybrid.log`).
 
-## 🚀 Quick Start
+### Result 3: Incremental DPO chain (V1.2 Style to V1.3 Feedback to V1.4 Code)
 
-### Prerequisites
+Each DPO stage trained `3` epochs (`27` steps, `beta = 0.1`, `lr = 5e-7`, effective batch size `4`) on the committed preference splits in `data/`:
+
+| DPO stage | Preference file (pairs) | Hybrid-GRPO chain loss (first -> last, train_loss) | Rule-GRPO chain loss (first -> last, train_loss) | Runtime |
+|---|---|---|---|---|
+| V1.2 Style (`checkpoints/aipc_dpo_v1.2`) | `data/aipc_style_dpo.jsonl` (33) | `0.6931 → 0.6821` (min `0.6375` at step 24; `train_loss 0.6837`) | `0.6931 → 0.7059` (min `0.6342` at step 9; `train_loss 0.6881`) | `40.78` s (hybrid) / `34.19` s (rule) |
+| V1.3 Feedback (`checkpoints/aipc_dpo_v1.3`) | `data/aipc_feedback_v1.3.jsonl` (33) | `0.6931 → 0.6309` (`train_loss 0.6802`) | `0.6931 → 0.6442` (`train_loss 0.6873`) | `26.69` s (hybrid) / `27.47` s (rule) |
+| V1.4 Code (`checkpoints/aipc_dpo_v1.4`) | `data/aipc_code_feedback_v1.4.jsonl` (34) | `0.6931 → 0.6883` (min `0.6443` at step 16; `train_loss 0.6889`) | `0.6931 → 0.6676` (`train_loss 0.6853`) | `41.43` s (hybrid) / `30.93` s (rule) |
+
+Earlier 5-epoch standalone smoke runs on 2–3 sample pairs are archived in `logs/dpo_style.log` (`4.09` s), `logs/dpo_v1.3.log` (`2.33` s), and `logs/dpo_v1.4.log` (`3.59` s).
+
+Limits: because the committed `data/aipc_*dpo*.jsonl` files were generated from `bitext` by response length rather than by `generate_feedback_v1.4.py` AST filtering, V1.4's AST-validated Python generation pass rate is not separately measured in the committed logs.
+
+### Result 4: Base vs V1.4 evaluation under GPT-5.2 and Chinese inference
+
+Both [`logs/l5_hybrid.log`](logs/l5_hybrid.log) and [`EXPERIMENT-REPORT.md`](EXPERIMENT-REPORT.md) report V1.4 averaging `5.0/10` on the `8` support and AI PC questions, but their Base averages and 4 per-question pairs differ (generation uses `do_sample=True, temperature=0.6`):
+
+| Evaluation question | Base vs V1.4 in `logs/l5_hybrid.log` | Base vs V1.4 in `EXPERIMENT-REPORT.md` | Change direction |
+|---|---|---|---|
+| AI PC vs regular laptop | `3/10` → `6/10` | `3/10` → `6/10` | `+3` in both |
+| Deploy 7B model locally | `4/10` → `1/10` | `4/10` → `1/10` | `-3` in both |
+| VPN troubleshooting | `7/10` → `6/10` | `7/10` → `6/10` | `-1` in both |
+| NPU vs GPU benefits | `6/10` → `1/10` | `4/10` → `5/10` | `-5` (log) vs `+1` (report) |
+| Check Intel Core Ultra NPU utilization | `3/10` → `2/10` | `2/10` → `2/10` | `-1` (log) vs `0` (report) |
+| Windows update installation | `6/10` → `8/10` | `4/10` → `6/10` | `+2` in both |
+| Reset Active Directory password / account | `3/10` → `9/10` | `4/10` → `7/10` | `+6` (log) vs `+3` (report) |
+| High CPU usage diagnosis | `4/10` → `7/10` | `4/10` → `7/10` | `+3` in both |
+| **8-question average** | **`4.5/10` → `5.0/10` (`+11.1%`)** | **`4.0/10` → `5.0/10` (`+25%`)** | **Positive average in both** |
+
+Raw evaluation summary from [`logs/l5_hybrid.log`](logs/l5_hybrid.log):
+
+```text
+AVERAGE                                                  4.5/10  5.0/10
+
+Improvement: +11.1%
+
+=== L5 PIPELINE COMPLETE ===
+```
+
+In the 5-question Chinese side-by-side run ([`logs/inference_compare.log`](logs/inference_compare.log), run with [`inference_aipc_sft.py`](inference_aipc_sft.py)), V1.4 produced structured numbered answers, but still recommended datacenter GPUs (`NVIDIA V100`, `NVIDIA A100`) for local LLM deployment on Question 3 and described `Snapdragon X Elite` as a smartphone processor on Question 4. This matches the domain-coverage limit noted in [`EXPERIMENT-REPORT.md`](EXPERIMENT-REPORT.md): the `850` SFT rows are dominated by general IT and customer support tickets rather than client AI PC hardware specs.
+
+### Result 5: Agent Lightning VERL GRPO math reasoning and Phi-3.5-mini flywheel
+
+The merged chapter [`Agent-Lighting/`](Agent-Lighting/) contains two sets of experiments run on Azure `Standard_NC24ads_A100_v4` (NVIDIA A100 80 GB):
+
+| Experiment in `Agent-Lighting/` | Base model | Dataset or rubric | Baseline -> Trained | Key metric |
+|---|---|---|---|---|
+| Math GRPO ([`Agent-Lighting/README.md`](Agent-Lighting/README.md), [`train_math_agent_vllm.py`](Agent-Lighting/train_math_agent_vllm.py)) | `Qwen/Qwen2.5-3B-Instruct` | `GSM8K` (`1,319` grade-school problems) | `81.0%` → `84.0%` | `+3.0%` accuracy; `5,000+` GPT-5.1 synthetic training problems |
+| Math GRPO ([`Agent-Lighting/README.md`](Agent-Lighting/README.md)) | `Qwen/Qwen2.5-3B-Instruct` | `MATH` (`5,000` competition problems) | `69.0%` → `73.0%` | `+4.0%` accuracy; step 22 `training/reward = 2.88` (max `4.0`), mean length `395.9` tokens, `kl_penalty = 0.108` |
+| Hardware sizing ([`Agent-Lighting/README.md`](Agent-Lighting/README.md)) | `Qwen2.5-0.5B` vs `Qwen2.5-3B` | Single-GPU VERL + vLLM + Ray memory | A10 `24 GB` OOM -> A100 `80 GB` pass | `~69 GB` used on A100 80 GB (`2` hours); A10 24 GB OOMed in `ref_init_model` |
+| AIPC flywheel DPO / Distill SFT ([`EXPERIMENT-REPORT.md`](Agent-Lighting/aipc_flywheel/EXPERIMENT-REPORT.md), 3–4 Jan 2026) | `Phi-3.5-mini-instruct` (3.8B) | `10` AIPC questions, GPT-5.2 5-dim rubric (`20` max, pass `>= 60%`) | DPO V1.3 / V1.4 / Distill V1 (`50` rows) | All `0/10` (`0%`), avg `~6.7`, `~6.2`, `~8.2` out of `20` |
+| AIPC flywheel GRPO V1 vs V2 ([`EXPERIMENT-REPORT.md`](Agent-Lighting/aipc_flywheel/EXPERIMENT-REPORT.md), 3–4 Jan 2026) | `Phi-3.5-mini-instruct` (3.8B) | Same `10` AIPC questions, pure GPT-5.2 reward | `50` rows: `2/10` (`20%`, avg `6.4/20`) -> `115` rows: `1/10` (`10%`, avg `5.0/20`) | Negative reward mean `-0.54` caused more data to degrade quality — the direct motivation for Round 3 hybrid reward |
+
+Limits: the raw `validation_report.txt`, `validation_llm_judged.parquet`, and `test_*_results.json` files referenced in [`Agent-Lighting/README.md`](Agent-Lighting/README.md) and [`Agent-Lighting/aipc_flywheel/EXPERIMENT-REPORT.md`](Agent-Lighting/aipc_flywheel/EXPERIMENT-REPORT.md) are not stored in this repository.
+
+## Steps
+
+These steps run the offline verification locally and reproduce the 13 March 2026 root flywheel on an Azure A100 GPU VM.
+
+| Order | Where | What | Command | Takes about |
+|---|---|---|---|---|
+| 1 | your machine | sparse checkout and offline unit tests | `git sparse-checkout set Deep-Learning/AIPC-Agent-Training`, `python -m unittest discover -s tests -v` | seconds |
+| 2 | Azure A100 VM | install packages and prepare SFT + DPO JSONL datasets | `pip install -r requirements.txt`, `python download_and_prepare_data.py` | 1 minute |
+| 3 | Azure A100 VM | run SFT (`V1.0 → V1.1`) | `python train_sft_aipc.py --model_name_or_path meta-llama/Llama-3.2-3B-Instruct --train_file data/aipc_sft_train.jsonl --val_file data/aipc_sft_val.jsonl --output_dir checkpoints/aipc_sft_v1 --report_to none` | 15 minutes (`867` s recorded) |
+| 4 | Azure A100 VM | run hybrid-reward GRPO + DPO V1.2/V1.3/V1.4 + 8-question GPT-5.2 evaluation | `python l5_hybrid_pipeline.py` | 62 minutes (`3,277` s GRPO + `109` s DPO + ~5 min eval) |
+| 5 | Azure A100 VM | optional standalone DPO, inference, or `Agent-Lighting/` math GRPO | `python inference_aipc_sft.py --model checkpoints/aipc_dpo_v1.4 --compare` or `cd Agent-Lighting && python train_math_agent_vllm.py` | inference: not recorded; math GRPO: 2 to 3 hours |
+
+Prerequisites:
+
+- **Offline tests (Step 1).** Python 3.11+ standard library only; no GPU, Azure credentials, or network access.
+- **Hardware (Steps 2–5).** Linux VM with 1 NVIDIA A100 80 GB PCIe (`Standard_NC24ads_A100_v4`). `Agent-Lighting/` VERL GRPO OOMs on 24 GB GPUs (`A10`) and requires at least 40 GB (80 GB validated).
+- **Software.** Root pipeline tested on `Python 3.11`, `PyTorch 2.10.0`, `Transformers 4.57.6`, `TRL 0.26.1` (`requirements.txt`). `Agent-Lighting/` tested on `Python 3.11.14`, `PyTorch 2.5.1` (CUDA 12.1), `verl==0.5.0`, `vllm==0.7.0`, `ray==2.10.0`, and `agentlightning` (`Agent-Lighting/agentL_h100.yml`).
+- **Model weights and Azure OpenAI credentials.** Access to [meta-llama/Llama-3.2-3B-Instruct](https://huggingface.co/meta-llama/Llama-3.2-3B-Instruct) on Hugging Face (Step 4's evaluation loop reads `/root/Llama-3.2-3B-Instruct`). Step 4 (`l5_hybrid_pipeline.py`), `grpo_gpt_judge_pipeline.py`, `generate_aipc_new_data.py`, and `Agent-Lighting/judge_with_llm_agl.py` require `AZURE_OPENAI_ENDPOINT` and `AZURE_OPENAI_API_KEY` pointing to a `gpt-5.2` (or `gpt-5.1-chat`) deployment.
+
+### 1. Get the code and run the offline tests
+
+```powershell
+git clone --filter=blob:none --sparse https://github.com/david-xinyuwei/david-share.git
+cd david-share
+git sparse-checkout set Deep-Learning/AIPC-Agent-Training
+cd Deep-Learning/AIPC-Agent-Training
+
+python -m unittest discover -s tests -v
+```
+
+Expected output (standard library only, no GPU or network):
+
+```text
+Ran 20 tests in <n>s
+
+OK
+```
+
+### 2. Install dependencies and prepare the dataset
 
 ```bash
 pip install -r requirements.txt
-# Or manually:
-pip install torch>=2.0.0 transformers>=4.56.1 "trl[all]>=0.26.0" datasets accelerate
-pip install openai  # For data generation only
+python download_and_prepare_data.py
 ```
 
-### Step 1: Supervised Fine-Tuning (V1.0 → V1.1)
+Expected output (from [`logs/data_download.log`](logs/data_download.log)):
+
+```text
+=== Converting SFT data ===
+Total SFT samples: 900
+SFT train: 850, val: 50
+
+=== Data preparation complete ===
+  data/aipc_code_feedback_v1.4.jsonl: 34 rows
+  data/aipc_feedback_v1.3.jsonl: 33 rows
+  data/aipc_sft_train.jsonl: 850 rows
+  data/aipc_sft_val.jsonl: 50 rows
+  data/aipc_style_dpo.jsonl: 33 rows
+```
+
+### 3. Run SFT training (V1.0 to V1.1)
 
 ```bash
-# Generate training data (requires Azure OpenAI API key)
-export AZURE_OPENAI_API_KEY="<your-api-key>"
-export AZURE_OPENAI_ENDPOINT="<your-endpoint>"
-python generate_aipc_new_data.py --num 500 --output data/aipc_sft_train.jsonl
-
-# Run SFT training
 python train_sft_aipc.py \
     --model_name_or_path meta-llama/Llama-3.2-3B-Instruct \
     --train_file data/aipc_sft_train.jsonl \
     --val_file data/aipc_sft_val.jsonl \
-    --output_dir checkpoints/aipc_sft_v1
+    --output_dir checkpoints/aipc_sft_v1 \
+    --report_to none
 ```
 
-**Training Data Format (SFT):**
-```json
-{"prompt": "在 Windows Studio Effects 中启用背景虚化后视频会议出现掉帧...", "completion": "针对 Windows Studio Effects 视频掉帧问题，建议按以下步骤排查..."}
-```
+Expected output (from [`logs/sft_train_v2.log`](logs/sft_train_v2.log)):
 
-**Expected Output:**
-```
-🚀 Starting SFT Training...
-[Epoch 1/3] Loss: 1.234 | Eval Loss: 1.156
-[Epoch 2/3] Loss: 0.876 | Eval Loss: 0.823
-[Epoch 3/3] Loss: 0.654 | Eval Loss: 0.612
+```text
+{'train_runtime': 867.1941, 'train_samples_per_second': 2.941, 'train_steps_per_second': 0.187, 'train_loss': 0.20199016472439707, 'epoch': 3.0}
 ✅ Training complete. Model saved to checkpoints/aipc_sft_v1
 ```
 
-### Step 2: GRPO Reinforcement (V1.1)
+### 4. Run hybrid-reward GRPO, incremental DPO, and evaluation
+
+Export Azure OpenAI credentials and make sure `/root/Llama-3.2-3B-Instruct` holds the base weights used by the evaluation loop of [`l5_hybrid_pipeline.py`](l5_hybrid_pipeline.py):
+
+```bash
+export AZURE_OPENAI_ENDPOINT="https://<your-apim-or-aoai-endpoint>/openai"
+export AZURE_OPENAI_API_KEY="<your-api-key>"
+python l5_hybrid_pipeline.py
+```
+
+Expected output (from [`logs/l5_hybrid.log`](logs/l5_hybrid.log)):
+
+```text
+[Test] Hybrid reward...
+  Good response: 0.664 (expect > 0.3)
+  Bad response:  -0.143 (expect < 0.1)
+  GRPO done in 3277s
+  V1.2 Style done
+  V1.3 Feedback done
+  V1.4 Code done
+AVERAGE                                                  4.5/10  5.0/10
+Improvement: +11.1%
+=== L5 PIPELINE COMPLETE ===
+```
+
+### 5. Run the standalone DPO, inference, or Agent Lightning scripts
+
+To run individual root stages or inspect side-by-side Chinese answers (full archived step list in [`docs/RESULTS.md`](docs/RESULTS.md)):
 
 ```bash
 python train_grpo_aipc.py
-# Input:  checkpoints/aipc_sft_v1
-# Output: checkpoints/aipc_grpo_v1.1
-```
-
-**GRPO Configuration:**
-| Parameter | Value | Explanation |
-|-----------|-------|-------------|
-| `num_generations` | 4 | Candidates per prompt |
-| `temperature` | 0.7 | Sampling diversity |
-| `learning_rate` | 1e-6 | Conservative for RL |
-| `per_device_batch_size` | 4 | A100 80GB optimized (must be divisible by num_generations) |
-| `gradient_accumulation` | 4 | Effective batch = 16 |
-
-### Step 3: DPO Style Optimization (V1.1 → V1.2)
-
-```bash
-# Generate style preference pairs
-python generate_style_dpo_data.py
-# Creates: data/aipc_style_dpo.jsonl (50 pairs)
-
-# Train DPO
 python train_dpo_style.py
-# Input:  checkpoints/aipc_grpo_v1.1
-# Output: checkpoints/aipc_dpo_v1.2
-```
-
-**DPO Data Format:**
-```json
-{
-  "prompt": "什么是 AI PC？",
-  "chosen": [
-    {"role": "user", "content": "什么是 AI PC？"},
-    {"role": "assistant", "content": "AI PC 是集成了 NPU 的个人电脑，支持本地 AI 推理..."}
-  ],
-  "rejected": [
-    {"role": "user", "content": "什么是 AI PC？"},
-    {"role": "assistant", "content": "AI PC（人工智能 PC）是指具备高性能计算... [300+ 字冗长回答]"}
-  ]
-}
-```
-
-### Step 4: DPO IT Feedback (V1.2 → V1.3)
-
-```bash
-# Simulate customer feedback
-python generate_feedback_v1.3.py
-# Creates: data/aipc_feedback_v1.3.jsonl (10 pairs)
-
-# Train DPO
 python train_dpo_v1.3.py
-# Input:  checkpoints/aipc_dpo_v1.2
-# Output: checkpoints/aipc_dpo_v1.3
-```
-
-**Customer Preference Signals:**
-- ✅ Contains numbered steps: `1.`, `2.`, `3.`
-- ✅ Includes specific numbers: `32GB`, `INT8`, `pip install`
-- ✅ Practical instructions over theory
-- ❌ Rejects overly long responses (>600 chars)
-
-### Step 5: DPO Code Specialist (V1.3 → V1.4)
-
-```bash
-# Generate code preference data with AST validation
-python generate_feedback_v1.4.py
-# Creates: data/aipc_code_feedback_v1.4.jsonl (10 pairs)
-
-# Train DPO
 python train_dpo_v1.4.py
-# Input:  checkpoints/aipc_dpo_v1.3
-# Output: checkpoints/aipc_dpo_v1.4
+python inference_aipc_sft.py --model checkpoints/aipc_dpo_v1.4 --compare
 ```
 
-**AST Validation Logic:**
-```python
-import ast
-import re
-
-def has_valid_python(text):
-    """Check if text contains syntactically valid Python code blocks"""
-    code_blocks = re.findall(r'```python(.*?)```', text, re.DOTALL)
-    if not code_blocks:
-        return False, 0
-    
-    valid_blocks = 0
-    for block in code_blocks:
-        try:
-            ast.parse(block)
-            valid_blocks += 1
-        except SyntaxError:
-            pass
-    return valid_blocks > 0, valid_blocks
-```
-
----
-
-## 📊 Training Data Summary
-
-| Stage | Dataset | Size | Source | Format |
-|-------|---------|:----:|--------|--------|
-| V1.1 SFT | `aipc_sft_train.jsonl` | 850 | HuggingFace (bitext + Console-AI) | `{prompt, completion}` |
-| V1.1 SFT Val | `aipc_sft_val.jsonl` | 50 | Same | `{prompt, completion}` |
-| V1.2 DPO | `aipc_style_dpo.jsonl` | 33 | Auto-generated from bitext | `{prompt, chosen, rejected}` |
-| V1.3 DPO | `aipc_feedback_v1.3.jsonl` | 33 | Auto-generated from bitext | `{prompt, chosen, rejected}` |
-| V1.4 DPO | `aipc_code_feedback_v1.4.jsonl` | 34 | Auto-generated from bitext | `{prompt, chosen, rejected}` |
-
-**Data Sources:**
-- SFT: [bitext/Bitext-customer-support-llm-chatbot-training-dataset](https://huggingface.co/datasets/bitext/Bitext-customer-support-llm-chatbot-training-dataset) (26.9K samples, 400 used) + [Console-AI/IT-helpdesk-synthetic-tickets](https://huggingface.co/datasets/Console-AI/IT-helpdesk-synthetic-tickets) (500 IT tickets)
-- DPO: Auto-generated preference pairs from bitext (shorter=chosen, verbose=rejected)
-
----
-
-## 📈 Experiment Results
-
-### Three Rounds of GRPO Reward Function Iteration
-
-We iterated through 3 reward function designs to find what works for small (3B) models:
-
-| Round | Reward Design | Reward Mean | GPT-5.2 Score | Result |
-|:-----:|---------------|:-----------:|:-------------:|--------|
-| 1 | Rule-based only | +0.50 | - | GRPO loss=0 (reward saturated, no learning signal) |
-| 2 | GPT-5.2 only | **-0.50** | 2.8/10 (-12.5%) | All-negative rewards → model degraded |
-| 3 | **Hybrid (Rule + GPT)** | **+0.22** | **5.0/10 (+25%)** | ✅ Positive baseline + quality adjustment |
-
-### Why Hybrid Reward Works
-
-```
-Pure GPT Judge (Round 2):           Hybrid Reward (Round 3):
-┌─────────────────────┐              ┌─────────────────────┐
-│ GPT scores 3B model │              │ Rule-based: 0~0.5   │
-│ → Always 2-3/10     │              │ (keywords, structure,│
-│ → Normalized: -0.5  │              │  length, no refusal) │
-│ → ALL negative!     │              │        +             │
-│ → Model learns      │              │ GPT adjustment:      │
-│   "everything bad"  │              │ -0.3 ~ +0.5          │
-│ → Degrades          │              │ (quality scoring)    │
-└─────────────────────┘              │        =             │
-                                     │ Total: -0.3 ~ +1.0  │
-                                     │ → Positive baseline  │
-                                     │ → GPT differentiates │
-                                     │ → GRPO can learn!    │
-                                     └─────────────────────┘
-```
-
-**Key Insight**: For small models (3B), the reward function must provide a **positive baseline** so GRPO receives directional signal. Pure LLM-as-Judge with absolute scoring creates an all-negative reward landscape where the model cannot find improvement directions.
-
-### SFT Training Curve
-
-```
-Epoch 1: Loss 2.22 → 0.09 (rapid knowledge injection)
-Epoch 2: Loss 0.07 → 0.05 (convergence)
-Epoch 3: Loss 0.06 → 0.05 (stable)
-```
-
-### GRPO Reward Trend (Hybrid, 2 epochs, 100 steps)
-
-```
-Step 5:   reward=0.230  std=0.097
-Step 25:  reward=0.239  std=0.116
-Step 50:  reward=0.219  std=0.107  (epoch 1 complete)
-Step 65:  reward=0.254  std=0.114  ← peak
-Step 100: reward=0.266  std=0.102  ← new high at end
-```
-
-### Final Evaluation (GPT-5.2 as Judge, 8 questions)
-
-| Question | Base | V1.4 |
-|----------|:----:|:----:|
-| AI PC vs regular laptop | 3 | **6** |
-| Deploy 7B model locally | 4 | 1 |
-| VPN troubleshooting | 7 | 6 |
-| NPU vs GPU benefits | 4 | **5** |
-| Check NPU utilization | 2 | 2 |
-| Windows update install | 4 | **6** |
-| Reset AD account | 4 | **7** |
-| CPU diagnosis | 4 | **7** |
-| **Average** | **4.0** | **5.0 (+25%)** |
-
----
-
-## 🔍 Inference & Comparison
-
-### Basic Inference
+To run the merged Agent Lightning math reasoning workflow (full guide in [`Agent-Lighting/README.md`](Agent-Lighting/README.md)):
 
 ```bash
-python inference_aipc_sft.py \
-    --model checkpoints/aipc_dpo_v1.4 \
-    --prompt "如何在 AI PC 上部署 Llama 3 8B 模型？"
+cd Agent-Lighting
+conda env create -f agentL_h100.yml
+conda activate agentL
+python generate_training_data_gpt5_agl.py
+python train_math_agent_vllm.py
+python convert_checkpoint.py --checkpoint_dir checkpoints/math_agent/global_step_100 --base_model Qwen/Qwen2.5-3B-Instruct --output_dir merged_model
+bash run_full_evaluation_v5.sh
 ```
 
-### Version Comparison
+### If a step stops
 
-```bash
-# Compare V1.2 vs V1.3
-python compare_v1.2_v1.3.py
+| You see | Do |
+|---|---|
+| `DPO preference download failed: ... doesn't contain any data files` (`download_and_prepare_data.py`) | Expected fallback: the script automatically builds `33` / `33` / `34` DPO pairs from `bitext`. Confirm `data/aipc_style_dpo.jsonl`, `data/aipc_feedback_v1.3.jsonl`, and `data/aipc_code_feedback_v1.4.jsonl` are written. |
+| `AZURE_OPENAI_API_KEY not set. Cannot generate data.` (`generate_aipc_new_data.py`) | Export `AZURE_OPENAI_API_KEY` and `AZURE_OPENAI_ENDPOINT`, pass `--test` for local mock output, or use `download_and_prepare_data.py` which needs no API key. |
+| `l5_hybrid_pipeline.py` prints `Good response` around `0.45` and GPT adjustment stays `0.0` | `AZURE_OPENAI_ENDPOINT` or `AZURE_OPENAI_API_KEY` is still at the placeholder or returning non-200 HTTP responses (`gpt_judge` returns `0.0` on exception); verify endpoint URL, key, and `gpt-5.2` deployment name. |
+| `OSError` / missing `/root/Llama-3.2-3B-Instruct` during Step 4 evaluation | Download `meta-llama/Llama-3.2-3B-Instruct` to `/root/Llama-3.2-3B-Instruct` (as in `logs/download_llama.log`), or edit the hardcoded eval path in a local copy before running. |
+| `OutOfMemoryError` during GRPO with `num_generations=4` | Lower `num_generations` to `2`, set `per_device_train_batch_size=1`, and raise `gradient_accumulation_steps=16` (see [`docs/RESULTS.md`](docs/RESULTS.md)). |
+| DPO loss stays flat or rises during V1.2–V1.4 | Keep `beta=0.1` and use a small learning rate (`1e-7` to `5e-7`) for incremental DPO stages. |
+| `FileNotFoundError: No .safetensors, .bin, or .pt files found in checkpoint directory!` (`convert_checkpoint.py`) | Pass the exact directory containing weight files to `--checkpoint_path`. |
+| `Error: Training data not found: ...` (`Agent-Lighting/train_math_agent_vllm.py`) | Run `generate_training_data_gpt5_agl.py`, `prepare_gsm8k.py`, or `prepare_math.py` inside `Agent-Lighting/` first. |
+| `Error: Cannot find trained model!` or `Warning: inference_validation.py not found, skipping` (`Agent-Lighting/run_full_evaluation_v5.sh`) | Export `TRAINED_MODEL=/path/to/converted_model`; note that `inference_validation.py` is not committed in `Agent-Lighting/`, and dual vLLM servers require an 80 GB GPU (`gpu_memory_utilization=0.35` each). |
+| `Error: AZURE_OPENAI_API_KEY and AZURE_OPENAI_ENDPOINT must be set.` (`Agent-Lighting/judge_with_llm_agl.py`) | Export `AZURE_OPENAI_ENDPOINT`, `AZURE_OPENAI_API_KEY`, `AZURE_OPENAI_DEPLOYMENT`, and `AZURE_OPENAI_API_VERSION` before running the judge. |
 
-# Compare V1.3 vs V1.4
-python compare_v1.3_v1.4.py
-```
-
-**Sample Comparison Output (Actual):**
-
-```
-============================================================
- V1.1 GRPO Final Responses
-============================================================
-
-Q: 如何选购一台适合开发 AI 应用的 AI PC？
-A: 选购 AI PC 时，核心是要把"AI 算力与续航"放在最高位，而"整机性能"与"电池生命"则下沉。
-建议按以下流程：
-
-1) 明确目标与应用场景
-- 目标：是轻薄、强劲 AI 推理（如 NPU/GPU/CPU 协同）、还能维持"一台电池长时间"的电池供电能力？
-- 场景：游戏/视频/语音/端侧生态（如摄像头推理、语音助手、企业应用）。
-
-2) 选型要点
-- 主要选择：搭载 NPU（如 Intel Core Ultra 笔记本、Snapdragon X Elite）
-
-Q: 在笔记本上运行 7B 模型需要多少内存？
-A: 7B 模型的推理对内存的需求取决于推理算子优化、量化、输入形状...
-以优化后的 INT8/INT4 算子执行为例，可预计在 10~16 GB 内存下推理启动。
-
-============================================================
- V1.4 Code Specialist Responses
-============================================================
-
-Q: 如何选购一台适合开发 AI 应用的 AI PC？
-A: 选购一台适合开发 AI 应用的 AI PC 时，需要关注以下几个核心要素：
-显卡、内存、存储、处理器、电池/续航、热管理与系统支持。
-
-1) 显卡：
-- 选择 NPU/AI 加速卡（如 Snapdragon X Elite、Intel Core Ultra 笔记本/客户端）
-- 评估带宽与功耗：确保 GPU/NPU 能够高效运行常用模型
-
-Q: 在笔记本上运行 7B 模型需要多少内存？
-A: 笔记本在"7B 模型"上的要求依赖以下几点：推理方式、内存压力、精度。
-
-1) 精度与推理方式
-- FP16/BF16：通常需要 16GB-24GB
-- INT8/INT4（量化）：可能降低到 8GB-16GB，但需要对模型做校准与评估
-具体配置：pip install onnxruntime-directml 测试 NPU 是否可用。
-```
-
----
-
-## ⚠️ Known Issues & Solutions
-
-### Issue 1: GRPO OOM on Small GPUs
-
-**Symptom:** `OutOfMemoryError` during GRPO training with `num_generations=4`
-
-**Solution:**
-```python
-# Reduce generations and batch size
-GRPO_CONFIG = {
-    "num_generations": 2,  # Reduced from 4
-    "per_device_train_batch_size": 1,  # Reduced from 2
-    "gradient_accumulation_steps": 16,  # Increased to maintain effective batch
-}
-```
-
-### Issue 2: DPO Loss Not Decreasing
-
-**Symptom:** DPO loss stays flat or increases
-
-**Root Cause:** Learning rate too high for incremental training
-
-**Solution:**
-```python
-# Use very small LR for incremental DPO
-training_args = DPOConfig(
-    learning_rate=1e-7,  # Very conservative
-    beta=0.1,  # Standard DPO beta
-    num_train_epochs=5,  # More epochs at lower LR
-)
-```
-
-### Issue 3: Generated Code Has Syntax Errors
-
-**Symptom:** V1.4 generates code that fails `ast.parse()`
-
-**Root Cause:** Insufficient code preference data
-
-**Solution:** Increase `generate_feedback_v1.4.py` sample size and ensure clear chosen/rejected distinction.
-
----
-
-## 💡 Design Decisions
-
-### Why Incremental DPO Instead of One Big DPO?
-
-| Approach | Pros | Cons |
-|----------|------|------|
-| **One Big DPO** | Simpler pipeline | Catastrophic forgetting, hard to debug |
-| **Incremental DPO** | Targeted improvements, easier rollback | More stages to manage |
-
-We chose incremental DPO because:
-1. Each stage has **clear success criteria** (style → feedback → code)
-2. **Easier debugging**: if V1.4 code quality drops, check V1.3→V1.4 stage only
-3. **Rollback friendly**: can deploy V1.3 if V1.4 has issues
-
-### Why GRPO Before DPO?
-
-GRPO establishes a **quality baseline** before preference learning:
-- GRPO teaches "what makes a good answer" (via reward function)
-- DPO then teaches "which style/format is preferred"
-- Without GRPO, DPO would try to learn content quality AND style simultaneously
-
-### Why Hybrid Reward for GRPO?
-
-Through 3 rounds of experimentation, we discovered:
-1. **Rule-based only** → Reward saturates at ~0.5, GRPO gets zero gradients
-2. **GPT-only judge** → Scores small models too harshly (2-3/10), all rewards negative, model degrades
-3. **Hybrid** → Rule-based gives positive baseline (0~0.5), GPT adjusts for quality (-0.3~+0.5), GRPO has directional signal
-
-This finding is critical for anyone applying GRPO to small (<8B) models.
-
----
-
-## 📚 References
-
-- **Base Model**: [meta-llama/Llama-3.2-3B-Instruct](https://huggingface.co/meta-llama/Llama-3.2-3B-Instruct)
-- **TRL Library**: [Transformer Reinforcement Learning](https://github.com/huggingface/trl)
-- **GRPO Paper**: [DeepSeekMath: Pushing the Limits of Mathematical Reasoning](https://arxiv.org/abs/2402.03300)
-- **DPO Paper**: [Direct Preference Optimization](https://arxiv.org/abs/2305.18290)
-
----
-
-*Author: Xinyu Wei (Microsoft AI Lead Senior System Engineer) | Verified: 2026-01-02*
-
-## Earlier material merged into this folder
-
-Until 7 December 2026 these folders were separate projects. Each keeps its own README and files; dates, versions and results are those of the original work.
-
-- [Agent-Lighting/](Agent-Lighting/): Agent Lightning: end-to-end training of reasoning agents

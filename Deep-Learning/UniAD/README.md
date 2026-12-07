@@ -1,615 +1,260 @@
-# UniAD FlashAttention-2 Optimization Package
+# UniAD FlashAttention-2 Optimization and VAD Vectorized Perception
 
-[![Area: Deep Learning](https://img.shields.io/badge/Area-Deep%20Learning-0078D4)](../README.MD) ![Type: Code](https://img.shields.io/badge/Type-Code-2E7D32) ![Language: English · 中文](https://img.shields.io/badge/Language-English%20%C2%B7%20%E4%B8%AD%E6%96%87-8250DF) [![License: MIT](https://img.shields.io/badge/License-MIT-yellow)](../../LICENSE)
+[![Models](https://img.shields.io/badge/models-UniAD%20%C2%B7%20VAD-0078D4)](#purpose)
+[![Hardware](https://img.shields.io/badge/hardware-Azure%20NC40ads__H100__v5%20%C2%B7%20H100%20NVL%2094%20GB-0078D4)](#results)
+[![Dates](https://img.shields.io/badge/work%20dates-May%20%26%20Nov%202025%20%C2%B7%20merged%20Dec%202026-0078D4)](#results)
+[![Offline tests](https://img.shields.io/badge/offline%20tests-14%20unittest-0078D4)](docs/TESTING.md)
 
-> **Author**: Xinyu Wei (魏新宇) — Microsoft AI Lead Senior System Engineer
+Author: Xinyu Wei · [中文](README-CN.md)
 
-**English** | [中文](README-CN.md)
+## Purpose
 
-**Version**: 2.0  
-**Date**: November 13, 2025  
-**Hardware Validated**: NVIDIA H100 NVL (94GB VRAM)  
-**Training Status**: ✅ 6 Epochs Complete for All Configurations
+Training end-to-end autonomous-driving perception models such as UniAD requires large GPU memory and long epoch times, while dense bird's-eye-view (BEV) planning grids add inference overhead. This folder combines the UniAD Stage 1 FlashAttention-2 optimization code, configurations, and 6-epoch training logs with the merged chapter [VAD-Training/](VAD-Training/) (merged on 7 December 2026; original README and figures preserved) to answer 4 questions:
 
----
+1. Which attention layers in UniAD are replaced by FlashAttention-2, and why are the BEV encoder and cross-attention left unchanged?
+2. On a single Azure `NC40ads_H100_v5` (NVIDIA H100 NVL 94 GB), how much training speed and VRAM does FP16 + FlashAttention-2 save over FP32 and FP16 baselines across 6 epochs?
+3. How do training loss, gradient stability, and multi-GPU scaling behave under FP16 + FlashAttention-2, and what limits apply?
+4. How does VAD ([VAD-Training/](VAD-Training/)) replace dense BEV grids with vectorized polylines and differentiable planning constraints?
 
+The answers are under [Results](#results). The original full deployment guide is preserved in [docs/RESULTS.md](docs/RESULTS.md); detailed reports are in [06_Documentation/UniAD_FlashAttention2_Complete_Analysis_6Epochs.md](06_Documentation/UniAD_FlashAttention2_Complete_Analysis_6Epochs.md), [06_Documentation/UniAD_Architecture_Complete.md](06_Documentation/UniAD_Architecture_Complete.md), and [06_Documentation/DEPLOYMENT_GUIDE.md](06_Documentation/DEPLOYMENT_GUIDE.md). To run the offline checks or reproduce training on your own GPU, follow [Steps](#steps); what the offline suite covers is in [docs/TESTING.md](docs/TESTING.md).
 
-## Running on Azure
+<img src="VAD-Training/images/5.png" width="900" alt="VAD overall pipeline and three vectorized safety constraints from arXiv:2303.12077: left, multi-view camera images pass through the backbone and BEV encoder to form BEV features; middle, Map Queries feed the Vectorized Map Transformer to output Map Vectors and Agent Queries feed the Vectorized Motion Transformer to output Motion Vectors; right, the Planning Transformer combines Ego Query with updated Agent and Map Queries plus high-level driving command and Ego Status to decode the Ego Vector; far right, three training-only constraints penalize ego-agent collision, lane-boundary overstepping, and lane-direction deviation.">
 
-All experiments in this project were conducted on an **Azure GPU VM**.
+What the figure shows: the two-stage VAD architecture from [arXiv:2303.12077](https://arxiv.org/pdf/2303.12077) (stored in [VAD-Training/](VAD-Training/) as `VAD-Training/images/5.png`), moving from multi-sensor BEV features to vectorized Map, Motion, and Ego polylines and three training-only safety constraints.
 
-| Item | Details |
-|---|---|
-| **Azure VM** | [NC40ads_H100_v5](https://learn.microsoft.com/en-us/azure/virtual-machines/nc-h100-v5-series) |
-| **GPU** | NVIDIA H100 NVL 94GB |
+4 things to know before you start:
 
+- **Dates and observed software versions.** The three 6-epoch UniAD logs were recorded on 12–13 November 2025 on an Azure [NC40ads_H100_v5](https://learn.microsoft.com/en-us/azure/virtual-machines/nc-h100-v5-series) VM (NVIDIA H100 NVL 94 GB; Azure region not recorded). Raw logs record `Python 3.9.25`, `PyTorch 2.0.1+cu118`, `TorchVision 0.15.2+cu118`, `MMCV 1.6.1`, `MMDetection 2.26.0`, `MMDetection3D 1.0.0rc6+609ee08`, and `NVCC 12.6` (`11.8` in `fp16_test.log`), with `FlashAttention 2.4.2` documented in the analysis report. The older setup notes in [docs/RESULTS.md](docs/RESULTS.md) list `python=3.8`, `mmcv-full==1.6.0`, and `mmdet==2.28.2`. The [VAD-Training/](VAD-Training/) chapter has its earliest repository commit on 18 May 2025 and was merged into this folder on 7 December 2026 without altering its content.
+- **Validation limit and dataset scope.** All three UniAD runs trained 6 epochs × 323 iterations/epoch (1,938 steps total, `samples_per_gpu=1`, initialized from `ckpts/bevformer_r101_dcn_24ep.pth`) and saved the epoch-6 checkpoint, then stopped at validation step `0/81` with `torch._dynamo.exc.InternalTorchDynamoError` (`TypeError: cannot create weak reference to 'Box3DMode' object`). No validation mAP or NDS scores appear in the logs. Although the analysis document labels the split "NuScenes v1.0-trainval", 323 training iterations and 81 validation samples at batch size 1 match the size of NuScenes v1.0-mini. Multi-GPU figures (8 GPUs / 16 GPUs) are estimates, not multi-GPU runs; [VAD-Training/](VAD-Training/) is a technical walkthrough with no training scripts or GPU logs.
+- **Preserved code and script quirks.** Files under `01_Code/`, `02_Configs/`, and `04_Analysis_Scripts/` are kept unchanged as originally delivered: [01_Code/__init__.py](01_Code/__init__.py) does not import `FlashMultiheadAttention` (add `from .flash_attention import FlashMultiheadAttention, FlashCrossAttention` after copying into upstream UniAD); [02_Configs/base_track_map_flashattn.py](02_Configs/base_track_map_flashattn.py) inherits `./base_track_map.py`; and [04_Analysis_Scripts/generate_6epochs_comparison.py](04_Analysis_Scripts/generate_6epochs_comparison.py) reads from relative path `training_logs/` rather than `03_Logs/`.
+- **Git LFS result CSVs.** [05_Results/comparison_6epochs_15iter.csv](05_Results/comparison_6epochs_15iter.csv) and [05_Results/comparison_with_speedup.csv](05_Results/comparison_with_speedup.csv) are tracked via Git LFS; a clone without `git lfs pull` sees 129-byte pointer files, while the full raw logs live in `03_Logs/` and the offline tests recompute the 50 aligned samples directly from those logs.
 
-## 📦 Package Contents
+## Results
 
-This delivery package contains **everything needed** to deploy and validate FlashAttention-2 optimization for UniAD autonomous driving model.
+4 results, in the order of the work:
 
-### Directory Structure
+1. [Decoder self-attention integration in UniAD](#result-1-decoder-self-attention-integration-in-uniad): FlashAttention-2 replaces only the 6 `DetectionTransformerDecoder` self-attention layers (`embed_dims=256`, `num_heads=8`, `loss_scale=512`), while the 6-layer BEV encoder and decoder cross-attention stay on sparse deformable attention.
+2. [Single-GPU H100 6-epoch training speed and VRAM](#result-2-single-gpu-h100-6-epoch-training-speed-and-vram): across 50 aligned 15-iteration samples over 6 epochs (323 iterations/epoch), `FP16 + FlashAttention-2` averages 3.1907 s/iter (`1.290x` vs FP32 4.1169 s/iter, `1.026x` vs FP16 3.2740 s/iter) and reduces memory from 48.32 GB to 39.91 GB (−17.4%, 8.41 GB saved), with per-epoch speedups in 1.287x–1.295x.
+3. [Training convergence, gradient stability, and multi-GPU limits](#result-3-training-convergence-gradient-stability-and-multi-gpu-limits): 50-sample average loss drops from 115.67 (FP32) and 97.78 (FP16) to 93.69 (FP16 + FA2) with zero `loss: nan`, while FP16/FA2 gradient norms rise to 236.99 / 231.14 (vs FP32 83.05) and standard attention accounts for 15–20% of compute on 1 GPU; multi-GPU projections are ~1.38x (8 GPUs) and ~1.45x (16 GPUs).
+4. [VAD vectorized scene representation and planning constraints](#result-4-vad-vectorized-scene-representation-and-planning-constraints): compressing a `256×200×200` fused BEV grid into explicit polylines (100 map lines, 15 agent trajectories, 6 ego waypoints) reduces representation size to <25 KB, speeds up inference by 2–9× (~50 ms perception + vectorization, 3 ms planning), and applies 3 differentiable safety constraints (collision 1.5 m / 3 m, boundary <1 m, lane direction).
 
+Where they come from: Results 1–3 come from the 12–13 November 2025 runs on Azure [NC40ads_H100_v5](https://learn.microsoft.com/en-us/azure/virtual-machines/nc-h100-v5-series) recorded in [03_Logs/fp32_test.log](03_Logs/fp32_test.log), [03_Logs/fp16_test.log](03_Logs/fp16_test.log), and [03_Logs/flashattn_test_6epochs.log](03_Logs/flashattn_test_6epochs.log), analyzed by [04_Analysis_Scripts/generate_6epochs_comparison.py](04_Analysis_Scripts/generate_6epochs_comparison.py) into [05_Results/comparison_6epochs_15iter.csv](05_Results/comparison_6epochs_15iter.csv) and documented in [docs/RESULTS.md](docs/RESULTS.md), [06_Documentation/UniAD_FlashAttention2_Complete_Analysis_6Epochs.md](06_Documentation/UniAD_FlashAttention2_Complete_Analysis_6Epochs.md), [06_Documentation/UniAD_Architecture_Complete.md](06_Documentation/UniAD_Architecture_Complete.md), and [06_Documentation/DEPLOYMENT_GUIDE.md](06_Documentation/DEPLOYMENT_GUIDE.md). Result 4 comes from the merged chapter [VAD-Training/](VAD-Training/) (earliest commit 18 May 2025, merged 7 December 2026), which summarizes the VAD paper [arXiv:2303.12077](https://arxiv.org/pdf/2303.12077).
+
+### Result 1: Decoder self-attention integration in UniAD
+
+[01_Code/flash_attention.py](01_Code/flash_attention.py) implements and registers `FlashMultiheadAttention` (`flash_attn_qkvpacked_func`) and `FlashCrossAttention` (`flash_attn_func`) via `@ATTENTION.register_module()`. [02_Configs/base_track_map_flashattn.py](02_Configs/base_track_map_flashattn.py) enables FP16 (`loss_scale=512.`) and swaps only the 6 self-attention layers of `DetectionTransformerDecoder` (`embed_dims=256`, `num_heads=8`, `attn_drop=0.1`, `proj_drop=0.1`).
+
+| UniAD Component | Original Implementation | Optimized Implementation | Reason |
+|---|---|---|---|
+| BEV Encoder (`BEVFormerEncoder`, 6 layers) | `TemporalSelfAttention` + `SpatialCrossAttention` (`MSDeformableAttention3D`) | Unchanged | Sparse deformable attention is incompatible with dense FlashAttention-2 |
+| Decoder Self-Attention (`DetectionTransformerDecoder`, 6 layers) | `MultiheadAttention` | `FlashMultiheadAttention` | Dense Query-to-Query attention (900 queries, 256 dims, 8 heads) fits `flash_attn_qkvpacked_func` |
+| Decoder Cross-Attention (6 layers) | `CustomMSDeformableAttention` | Unchanged | Sparse BEV sampling pattern (`num_levels=1`) |
+| Backbone & Neck | ResNet-101 (DCNv2) + FPN | Unchanged | Convolutional feature extraction, not attention |
+
+Limits: [01_Code/flash_attention.py](01_Code/flash_attention.py) forces `batch_first=True` with a warning when initialized with `batch_first=False`, and [01_Code/__init__.py](01_Code/__init__.py) does not import `FlashMultiheadAttention` (unlike the text in [06_Documentation/DEPLOYMENT_GUIDE.md](06_Documentation/DEPLOYMENT_GUIDE.md)); see [If a step stops](#if-a-step-stops).
+
+### Result 2: Single-GPU H100 6-epoch training speed and VRAM
+
+All three configurations ran 6 epochs (323 iterations/epoch, 1,938 total steps) on 1 × NVIDIA H100 NVL (94 GB) on 12–13 November 2025. Averages below are over the 50 aligned 15-iteration samples computed by [04_Analysis_Scripts/generate_6epochs_comparison.py](04_Analysis_Scripts/generate_6epochs_comparison.py) and re-verified from the raw logs by `tests/test_offline.py`:
+
+| Configuration | Avg Time/Iter | Avg Loss | Memory Usage | Speedup vs FP32 |
+|---|---:|---:|---:|---:|
+| FP32 baseline (`base_track_map_fp32.py`) | 4.1169 s | 115.67 | 48.32 GB | 1.000x |
+| FP16 baseline (`base_track_map_fp16.py`) | 3.2740 s | 97.78 | 41.20 GB | 1.257x |
+| FP16 + FlashAttention-2 (`base_track_map_flashattn.py`) | 3.1907 s | 93.69 | 39.91 GB | 1.290x |
+
+Per-epoch speed stability across the same 50 samples:
+
+| Epoch | FP32 Avg Time (s) | FP16 Avg Time (s) | FP16 + FA2 Avg Time (s) | FA2 Speedup vs FP32 |
+|---:|---:|---:|---:|---:|
+| 1 | 4.1000 | 3.2508 | 3.1670 | 1.295x |
+| 2 | 4.1157 | 3.2709 | 3.1876 | 1.291x |
+| 3 | 4.1080 | 3.2788 | 3.1890 | 1.288x |
+| 4 | 4.1272 | 3.2833 | 3.1967 | 1.291x |
+| 5 | 4.1273 | 3.2811 | 3.2005 | 1.290x |
+| 6 | 4.1313 | 3.2877 | 3.2112 | 1.287x |
+
+Excerpts from [03_Logs/fp32_test.log](03_Logs/fp32_test.log), [03_Logs/fp16_test.log](03_Logs/fp16_test.log), and [03_Logs/flashattn_test_6epochs.log](03_Logs/flashattn_test_6epochs.log) (Epoch 1 iter 30 and Epoch 6 iter 320, per-head loss fields omitted):
+
+```text
+2025-11-12 13:14:55,497 - mmdet - INFO - Epoch [1][30/323] lr: 7.440e-05, time: 4.081, data_time: 0.101, memory: 49478, ..., loss: 181.5920, grad_norm: 116.24
+2025-11-12 15:52:53,976 - mmdet - INFO - Epoch [1][30/323] lr: 7.440e-05, time: 3.242, data_time: 0.093, memory: 42172, ..., loss: 150.8358, grad_norm: 149.32
+2025-11-13 01:40:12,789 - mmdet - INFO - Epoch [1][30/323] lr: 7.440e-05, time: 3.159, data_time: 0.027, memory: 40862, ..., loss: 135.8935, grad_norm: 136.23
+2025-11-13 03:22:18,208 - mmdet - INFO - Epoch [6][320/323] lr: 1.358e-05, time: 3.182, data_time: 0.031, memory: 40870, ..., loss: 74.0285, grad_norm: 231.60
 ```
-UniAD_FlashAttention2_Delivery/
-├── 01_Code/                          # Core implementation
-│   ├── flash_attention.py           # FlashAttention-2 module (359 lines)
-│   └── __init__.py                  # Module registration
-│
-├── 02_Configs/                       # Training configurations
-│   ├── base_track_map_fp32.py       # FP32 baseline
-│   ├── base_track_map_fp16.py       # FP16 baseline
-│   └── base_track_map_flashattn.py  # FP16 + FlashAttention-2
-│
-├── 03_Logs/                          # Complete training logs (6 epochs)
-│   ├── fp32_test.log                # FP32 baseline (1144 KB)
-│   ├── fp16_test.log                # FP16 baseline (1144 KB)
-│   └── flashattn_test_6epochs.log   # FP16+FA2 (1144 KB)
-│
-├── 04_Analysis_Scripts/              # Performance analysis tools
-│   ├── generate_6epochs_comparison.py   # Main comparison script
-│   ├── generate_simple_table.py         # 3-epoch analysis
-│   └── add_speedup_column.py            # CSV enhancement
-│
-├── 05_Results/                       # Analysis results
-│   ├── comparison_6epochs_15iter.csv    # 50 samples (every 15 iters)
-│   └── comparison_with_speedup.csv      # 3-epoch data with speedup
-│
-├── 06_Documentation/                 # Complete documentation
-│   ├── UniAD_FlashAttention2_Complete_Analysis_6Epochs.md  # Full report
-│   ├── UniAD_Architecture_Complete.md                       # System architecture
-│   └── DEPLOYMENT_GUIDE.md                                  # Deployment manual
-│
-└── README.md                         # This file
+
+Wall-clock span from first logged iteration to Epoch 6 iter 320 dropped from 133.0 min (FP32) and 105.4 min (FP16) to 103.2 min (FP16 + FA2). Memory values reported in MMCV logs are peak allocated MiB (`49,492` MiB = 48.33 GiB for FP32, `42,206` MiB = 41.22 GiB for FP16, `40,870` MiB = 39.91 GiB for FA2); the original report rounds the 50-sample means to 48.32 GB, 41.20 GB, and 39.91 GB (8.41 GB / 17.4% reduction vs FP32). Across all non-NaN logged rows (192 FP32, 173 FP16, 149 FA2), mean iteration times are 4.1442 s, 3.3018 s, and 3.2244 s.
+
+### Result 3: Training convergence, gradient stability, and multi-GPU limits
+
+Across the 50 aligned samples, mean training loss fell from 115.67 (FP32) and 97.78 (FP16) to 93.69 (FP16 + FA2; 21.98 below FP32, 4.09 below FP16). Final logged training loss at Epoch 6 iter 320 was 96.09 (FP32), 83.79 (FP16), and 74.03 (FA2), with zero `loss: nan` lines across all 192 logged iterations in each file.
+
+Two training observations and two scope limits apply:
+
+- **FP16 gradient norm and overflow skips.** Mean gradient norm across the 50 aligned samples was 83.05 (FP32), 236.99 (FP16), and 231.14 (FA2). Across all 192 logged lines per file, `grad_norm: nan` occurred 0 times in FP32, 19 times in FP16 (`loss_scale='dynamic'`), and 43 times in FA2 (`loss_scale=512.0`). `generate_6epochs_comparison.py` matches only numeric `grad_norm` rows, which is why the 15-iteration alignment produces 50 shared rows.
+- **No logged validation accuracy.** All three runs saved `Saving checkpoint at 6 epochs`, then failed at validation step `0/81` with `torch._dynamo.exc.InternalTorchDynamoError` (`TypeError: cannot create weak reference to 'Box3DMode' object`). Validation mAP and NDS were therefore not measured in these runs.
+- **Why single-GPU FA2 over FP16 is +2.6% (`1.026x`).** In [06_Documentation/DEPLOYMENT_GUIDE.md](06_Documentation/DEPLOYMENT_GUIDE.md), ResNet-101 accounts for 40–50% of UniAD compute and deformable attention accounts for 20–30%, leaving 15–20% in standard dense attention.
+- **Multi-GPU scaling (projected, not measured).** [docs/RESULTS.md](docs/RESULTS.md) and [06_Documentation/DEPLOYMENT_GUIDE.md](06_Documentation/DEPLOYMENT_GUIDE.md) report the following multi-GPU projections (8-GPU and 16-GPU rows are estimates, not logged hardware runs):
+
+| GPUs | FP16 Speedup vs FP32 | FP16 + FA2 Speedup vs FP32 | FA2 Additional Gain vs FP16 |
+|---|---:|---:|---:|
+| 1 GPU (measured on H100 NVL) | 1.257x | 1.290x | +2.6% |
+| 8 GPUs (estimated) | 1.257x | ~1.38x | +10% |
+| 16 GPUs (estimated) | 1.257x | ~1.45x | +15% |
+
+### Result 4: VAD vectorized scene representation and planning constraints
+
+The merged chapter [VAD-Training/](VAD-Training/) documents how VAD ([arXiv:2303.12077](https://arxiv.org/pdf/2303.12077)) complements dense-BEV pipelines by fusing 6-camera features (ResNet-50 + FPN + DepthHead) and LiDAR voxels (SparseConv, 0.1 m) into a `256×200×200` BEV grid with 4-frame ConvGRU memory, then compressing the scene into explicit polylines before planning:
+
+| Vectorized Element | Source Module | Polyline Representation | Safety Constraint & Training Weight |
+|---|---|---|---|
+| Static road map | BEV grid + Map Query (`100×256`) | 100 lines × 20 points × 2 coords | `L_map` (Manhattan + Focal, `λ = 1.0`) |
+| Dynamic agent motion | BEV grid + Agent Query (300) | 15 vehicles × 6 points × 2 coords (3 s) | `L_motion` (`l1` + Focal, `λ = 1.0`) |
+| Ego planned trajectory | Planning Transformer + Ego Query | 6 waypoints × 2 coords (3 s) | `L_imi` (Imitation, `λ = 1.0`) |
+| Vectorized safety bounds | Pairwise polyline distances & heading | Collision, lane boundary, lane direction | `L_col` (`1.5 m` lat / `3 m` lon, `λ = 5.0`), `L_bd` (`< 1 m`, `λ = 5.0`), `L_dir` (`> 10°` / `> 20°`, `λ = 2.0`) |
+
+Reported efficiency numbers in [VAD-Training/](VAD-Training/): scene representation drops from tens of MB (dense BEV grid) to `<25 KB`, inference runs `2–9×` faster, and perception + vectorization takes `~50 ms` while the Planning Transformer takes `3 ms` (AdamW `lr=2e-4`, `wd=0.01`, Cosine Annealing for 60 epochs, warm-up 1,000 iters). Note: the chapter states `> 10°` for the lane-direction threshold in the overview and `> 20°` in Section 5.1; both figures are kept as written in [VAD-Training/](VAD-Training/).
+
+<img src="VAD-Training/images/6.png" width="900" alt="Three real-world NuScenes driving scenarios from VAD-Training/images/6.png (arXiv:2303.12077), each showing six camera views on the left and the vectorized BEV polyline output on the right: Row 1 going straight through an intersection, Row 2 turning left onto a main road along gray lane boundaries, and Row 3 slowing and steering right to yield to pedestrians on a crosswalk.">
+
+What the figure shows: qualitative NuScenes camera views paired with BEV motion and ego planning polylines from [arXiv:2303.12077](https://arxiv.org/pdf/2303.12077) (`VAD-Training/images/6.png`). Limits: [VAD-Training/](VAD-Training/) is an explanatory chapter covering architecture, 10 submodules, and dataset coordinate conversions (nuScenes, Lyft-Level5, KITTI, Waymo); it does not include training scripts or local GPU logs.
+
+## Steps
+
+These steps verify the package offline and reproduce the UniAD FlashAttention-2 deployment and 6-epoch training comparison on an NVIDIA GPU machine.
+
+| Order | Where | What | Command | Takes about |
+|---|---|---|---|---|
+| 1 | your machine | get this folder and run the 14 offline tests | `git sparse-checkout set Deep-Learning/UniAD`, `python -m unittest discover -s tests` | seconds |
+| 2 | GPU machine (Linux) | create conda env, clone upstream UniAD, install MMDet3D & FlashAttention-2 | `conda create -n uniad_fa2`, `pip install flash-attn>=2.4.2 --no-build-isolation` | 5–10 minutes for FlashAttention-2 compile (total setup not recorded) |
+| 3 | GPU machine (or Windows) | copy FlashAttention code and 3 configs into `$UNIAD_ROOT` | `./deploy.sh $UNIAD_ROOT` (or `.\deploy.ps1 -UniadRoot <path>`) | not recorded |
+| 4 | GPU machine | run single-GPU Stage 1 training (FP32, FP16, FP16 + FA2) | `python tools/train.py projects/configs/stage1_track_map/base_track_map_flashattn.py` | 103–133 minutes per 6-epoch run on 1 × H100 NVL |
+| 5 | GPU machine (optional) | run multi-GPU distributed training (2 or 8 GPUs) | `bash tools/uniad_dist_train.sh projects/configs/stage1_track_map/base_track_map_flashattn.py 8` | not recorded |
+| 6 | your machine | regenerate the 6-epoch comparison table and CSV from logs | `python 04_Analysis_Scripts/generate_6epochs_comparison.py` | not recorded |
+
+Prerequisites:
+
+- **Offline checks (Step 1).** Python 3 standard library only; no GPU, PyTorch, MMCV, pandas, or network required.
+- **GPU hardware (Steps 2–5).** Linux (Ubuntu 20.04/22.04) or Windows with WSL2, NVIDIA GPU with ≥ 40 GB VRAM (`sm_80` or newer such as A100 or H100; validated on Azure `NC40ads_H100_v5` with 1 × H100 NVL 94 GB).
+- **Software stack (Steps 2–5).** CUDA 11.8 or 12.x, PyTorch `2.0.1`, TorchVision `0.15.2`, `mmcv-full==1.6.0` (logs used `1.6.1`), `mmdet==2.28.2` (logs used `2.26.0`), `mmsegmentation==0.30.0`, `mmdetection3d v1.0.0rc6`, and `flash-attn>=2.4.2`.
+- **Upstream repository and dataset.** Official [OpenDriveLab/UniAD](https://github.com/OpenDriveLab/UniAD) (`v2.0`) and NuScenes data prepared under `$UNIAD_ROOT/data/nuscenes` (~5 GB mini or ~300 GB full v1.0-trainval) plus pretrained weights `ckpts/bevformer_r101_dcn_24ep.pth`.
+- **Log analysis (Step 6).** Python with `pandas`, and the three 6-epoch log files placed in a `training_logs/` directory relative to the working directory.
+
+### 1. Get the code and run the offline tests
+
+```powershell
+git clone --filter=blob:none --sparse https://github.com/david-xinyuwei/david-share.git
+cd david-share
+git sparse-checkout set Deep-Learning/UniAD
+cd Deep-Learning/UniAD
+
+python -m unittest discover -s tests
 ```
 
----
+Expected output (no GPU or network access needed):
 
-## 🚀 Complete End-to-End Setup Guide
+```text
+..............
+----------------------------------------------------------------------
+Ran 14 tests in <n>s
 
-### Prerequisites
+OK
+```
 
-- **Hardware**: NVIDIA GPU with ≥40GB VRAM (A100/H100 recommended)
-- **OS**: Linux (Ubuntu 20.04/22.04 recommended) or Windows with WSL2
-- **CUDA**: 11.8 or 12.x
-- **Python**: 3.8 or 3.9
+### 2. Set up the upstream UniAD environment and FlashAttention-2
 
----
-
-## 📋 Step-by-Step Deployment (Complete Workflow)
-
-### Step 1: Setup Base Environment
+Full step-by-step installation commands (including CUDA 12.1 alternatives and NuScenes data prep) are in [docs/RESULTS.md](docs/RESULTS.md). Core setup from the package guide:
 
 ```bash
-# Create conda environment
 conda create -n uniad_fa2 python=3.8 -y
 conda activate uniad_fa2
-
-# Install PyTorch (CUDA 11.8 example)
 pip install torch==2.0.1 torchvision==0.15.2 --index-url https://download.pytorch.org/whl/cu118
 
-# Or for CUDA 12.1
-# pip install torch==2.0.1 torchvision==0.15.2 --index-url https://download.pytorch.org/whl/cu121
-
-# Verify CUDA availability
-python -c "import torch; print(f'CUDA Available: {torch.cuda.is_available()}, Version: {torch.version.cuda}')"
-```
-
-### Step 2: Clone Original UniAD Repository
-
-```bash
-# Clone official UniAD repository
 git clone https://github.com/OpenDriveLab/UniAD.git
 cd UniAD
-
-# Checkout stable branch (v2.0 recommended)
 git checkout v2.0
-
-# Record the path for later
 export UNIAD_ROOT=$(pwd)
-echo "UniAD installed at: $UNIAD_ROOT"
-```
 
-### Step 3: Install UniAD Dependencies
-
-```bash
-cd $UNIAD_ROOT
-
-# Install MMCV (critical: match your CUDA version)
-# For CUDA 11.8
-pip install mmcv-full==1.6.0 -f https://download.openmmlab.com/mmcv/dist/cu118/torch2.0/index.html
-
-# For CUDA 12.1
-# pip install mmcv-full==1.6.0 -f https://download.openmmlab.com/mmcv/dist/cu121/torch2.0/index.html
-
-# Install MMDetection
-pip install mmdet==2.28.2
-
-# Install MMSegmentation
-pip install mmsegmentation==0.30.0
-
-# Install MMDetection3D
-git clone https://github.com/open-mmlab/mmdetection3d.git
-cd mmdetection3d
-git checkout v1.0.0rc6
-pip install -e .
-cd ..
-
-# Install other dependencies
-pip install yapf==0.40.1 einops lyft_dataset_sdk networkx==2.2 numba==0.53.0 numpy pandas plyfile scikit-image tensorboard trimesh==2.35.39
-
-# Verify installation
-python -c "import mmcv; import mmdet; import mmdet3d; print('✓ All MM packages installed')"
-```
-
-### Step 4: Download NuScenes Dataset (Optional for Testing)
-
-```bash
-# Create data directory
-mkdir -p $UNIAD_ROOT/data/nuscenes
-
-# Download from https://www.nuscenes.org/download
-# Required files:
-# - Full dataset (v1.0) trainval: ~300GB
-# Or for quick testing:
-# - Mini dataset: ~5GB
-
-# Extract to data/nuscenes/
-# Expected structure:
-# data/nuscenes/
-# ├── maps/
-# ├── samples/
-# ├── sweeps/
-# ├── v1.0-trainval/
-# └── v1.0-test/ (optional)
-
-# Prepare data (run from UniAD root)
-cd $UNIAD_ROOT
-python tools/create_data.py nuscenes --root-path ./data/nuscenes --out-dir ./data/nuscenes --extra-tag nuscenes
-```
-
-### Step 5: Install FlashAttention-2
-
-```bash
-# Install FlashAttention (required for FA2 config)
-pip install flash-attn>=2.4.2 --no-build-isolation
-
-# This may take 5-10 minutes to compile
-# Verify installation
-python -c "import flash_attn; print(f'FlashAttention version: {flash_attn.__version__}')"
-```
-
-### Step 6: Deploy FlashAttention Code to UniAD
-
-**Option A: Automatic Deployment (Recommended)**
-
-```bash
-# Extract this delivery package
-cd /path/to/UniAD_FlashAttention2_Delivery
-
-# Run deployment script
-./deploy.sh $UNIAD_ROOT
-
-# Or on Windows PowerShell:
-# .\deploy.ps1 -UniadRoot "C:\path\to\UniAD"
-```
-
-**Option B: Manual Deployment**
-
-```bash
-cd /path/to/UniAD_FlashAttention2_Delivery
-
-# Copy FlashAttention module
-cp 01_Code/flash_attention.py $UNIAD_ROOT/projects/mmdet3d_plugin/uniad/modules/
-cp 01_Code/__init__.py $UNIAD_ROOT/projects/mmdet3d_plugin/uniad/modules/
-
-# Copy configuration files
-cp 02_Configs/base_track_map_fp32.py $UNIAD_ROOT/projects/configs/stage1_track_map/
-cp 02_Configs/base_track_map_fp16.py $UNIAD_ROOT/projects/configs/stage1_track_map/
-cp 02_Configs/base_track_map_flashattn.py $UNIAD_ROOT/projects/configs/stage1_track_map/
-
-echo "✓ FlashAttention module deployed"
-```
-
-### Step 7: Verify Installation
-
-```bash
-cd $UNIAD_ROOT
-
-# Test import
-python -c "from projects.mmdet3d_plugin.uniad.modules import FlashMultiheadAttention; print('✓ FlashAttention module registered')"
-
-# Check config files
-ls -lh projects/configs/stage1_track_map/base_track_map_*.py
-```
-
-```bash
-cd $UNIAD_ROOT
-
-# Single GPU training
-
-# Option 1: FP32 Baseline
-python tools/train.py projects/configs/stage1_track_map/base_track_map_fp32.py \
-    --work-dir work_dirs/stage1_fp32
-
-# Option 2: FP16 Baseline
-python tools/train.py projects/configs/stage1_track_map/base_track_map_fp16.py \
-    --work-dir work_dirs/stage1_fp16
-
-# Option 3: FP16 + FlashAttention-2 (Recommended)
-python tools/train.py projects/configs/stage1_track_map/base_track_map_flashattn.py \
-    --work-dir work_dirs/stage1_flashattn
-```
-
-### Step 9: Multi-GPU Training (Optional)
-
-```bash
-cd $UNIAD_ROOT
-
-# 2 GPUs
-bash tools/uniad_dist_train.sh \
-    projects/configs/stage1_track_map/base_track_map_flashattn.py 2 \
-    --work-dir work_dirs/stage1_flashattn_2gpu
-
-# 8 GPUs (Recommended for production)
-bash tools/uniad_dist_train.sh \
-    projects/configs/stage1_track_map/base_track_map_flashattn.py 8 \
-    --work-dir work_dirs/stage1_flashattn_8gpu
-```
-
-```bash
-# Copy your training logs to analysis directory
-cd /path/to/UniAD_FlashAttention2_Delivery
-
-# Place logs in 03_Logs/
-cp $UNIAD_ROOT/work_dirs/stage1_flashattn/train.log 03_Logs/my_flashattn_test.log
-
-# Run comparison analysis
-python 04_Analysis_Scripts/generate_6epochs_comparison.py
-
-# Expected output: Console tables + CSV file
-# Check: comparison_6epochs_15iter.csv
-```
-
----
-
-## 🔧 Environment Setup Reference
-
-### Complete Dependency List
-
-```bash
-# Core ML frameworks
-torch==2.0.1
-torchvision==0.15.2
-flash-attn>=2.4.2
-
-# OpenMMLab ecosystem
-mmcv-full==1.6.0
-mmdet==2.28.2
-mmsegmentation==0.30.0
-mmdet3d==1.0.0rc6
-
-# Utilities
-yapf==0.40.1
-einops
-lyft_dataset_sdk
-networkx==2.2
-numba==0.53.0
-numpy
-pandas
-plyfile
-scikit-image
-tensorboard
-trimesh==2.35.39
-```
-
-### Quick Environment Validation
-
-```bash
-# Run this to verify everything is installed correctly
-python -c "
-import torch
-import mmcv
-import mmdet
-import mmdet3d
-import flash_attn
-
-print('✓ PyTorch:', torch.__version__)
-print('✓ CUDA Available:', torch.cuda.is_available())
-print('✓ MMCV:', mmcv.__version__)
-print('✓ MMDet:', mmdet.__version__)
-print('✓ MMDet3D:', mmdet3d.__version__)
-print('✓ FlashAttention:', flash_attn.__version__)
-print('\n✅ All dependencies installed correctly!')
-"
-```
-
----
-
-## 📝 Quick Start Summary (TL;DR)
-
-```bash
-# 1. Setup environment
-conda create -n uniad_fa2 python=3.8 -y && conda activate uniad_fa2
-pip install torch==2.0.1 torchvision==0.15.2 --index-url https://download.pytorch.org/whl/cu118
-
-# 2. Clone UniAD
-git clone https://github.com/OpenDriveLab/UniAD.git && cd UniAD
-git checkout v2.0
-
-# 3. Install dependencies
 pip install mmcv-full==1.6.0 -f https://download.openmmlab.com/mmcv/dist/cu118/torch2.0/index.html
 pip install mmdet==2.28.2 mmsegmentation==0.30.0
 git clone https://github.com/open-mmlab/mmdetection3d.git && cd mmdetection3d && git checkout v1.0.0rc6 && pip install -e . && cd ..
 pip install yapf==0.40.1 einops lyft_dataset_sdk networkx==2.2 numba==0.53.0 numpy pandas plyfile scikit-image tensorboard trimesh==2.35.39
 pip install flash-attn>=2.4.2 --no-build-isolation
-
-# 4. Deploy FlashAttention code
-cd /path/to/UniAD_FlashAttention2_Delivery
-./deploy.sh $(pwd)/../UniAD
-
-# 5. Prepare dataset (download NuScenes first)
-cd ../UniAD
-python tools/create_data.py nuscenes --root-path ./data/nuscenes --out-dir ./data/nuscenes --extra-tag nuscenes
-
-# 6. Start training
-python tools/train.py projects/configs/stage1_track_map/base_track_map_flashattn.py
 ```
 
----
+### 3. Deploy the FlashAttention module and configs into UniAD
 
-## 📊 Validated Performance Metrics
+From `Deep-Learning/UniAD`, run [deploy.sh](deploy.sh) on Linux (or [deploy.ps1](deploy.ps1) on Windows PowerShell):
 
-### Single GPU (H100) - 6 Epochs Average
-
-| Configuration | Time/Iter | Loss | Memory | Speedup vs FP32 |
-|--------------|-----------|------|--------|-----------------|
-| **FP32** | 4.1169s | 115.67 | 48.32 GB | 1.000x (baseline) |
-| **FP16** | 3.2740s | 97.78 | 41.20 GB | **1.257x** |
-| **FP16+FA2** | 3.1907s | 93.69 | 39.91 GB | **1.290x** |
-
-**Key Achievements**:
-- ✅ **29.0% faster** than FP32 baseline
-- ✅ **2.6% faster** than FP16 baseline  
-- ✅ **17.4% memory reduction** (8.41 GB saved)
-- ✅ **Better loss convergence** (93.69 vs 97.78)
-- ✅ **Stable across 6 epochs** (1.287x-1.295x range)
-
-### Multi-GPU Performance Estimates
-
-| GPUs | FP16 Speedup | FP16+FA2 Speedup | FA2 Additional Gain |
-|------|--------------|------------------|---------------------|
-| 1 GPU | 1.257x | 1.290x | +2.6% |
-| 8 GPUs | 1.257x | ~1.38x | **+10%** |
-| 16 GPUs | 1.257x | ~1.45x | **+15%** |
-
-**Note**: Multi-GPU gains come from reduced communication overhead and larger batch sizes.
-
----
-
-## 📖 Documentation Guide
-
-### For Quick Implementation
-👉 Read: `06_Documentation/DEPLOYMENT_GUIDE.md`
-- Step-by-step deployment instructions
-- Troubleshooting common issues
-- Multi-GPU training setup
-
-### For Performance Analysis
-👉 Read: `06_Documentation/UniAD_FlashAttention2_Complete_Analysis_6Epochs.md`
-- Complete 6-epoch performance analysis
-- ROI calculations and cost savings
-- Production deployment recommendations
-
-### For Architecture Understanding
-👉 Read: `06_Documentation/UniAD_Architecture_Complete.md`
-- Complete UniAD component breakdown (50+ modules)
-- FlashAttention integration scope
-- Call chain and data flow
-
----
-
-## 🔧 File Usage Instructions
-
-### 01_Code/ - Core Implementation
-
-**flash_attention.py** (359 lines):
-```python
-class FlashMultiheadAttention(BaseModule):
-    """
-    FlashAttention-2 optimized multi-head attention.
-    
-    Key Features:
-    - Fused attention kernel (flash_attn_qkvpacked_func)
-    - Reduced HBM memory access
-    - batch_first=False support for UniAD
-    """
-```
-
-**Deployment**:
 ```bash
-# Place in UniAD module directory
-cp flash_attention.py <UniAD>/projects/mmdet3d_plugin/uniad/modules/
-cp __init__.py <UniAD>/projects/mmdet3d_plugin/uniad/modules/
+./deploy.sh $UNIAD_ROOT
+# On Windows PowerShell:
+# .\deploy.ps1 -UniadRoot "C:\path\to\UniAD"
 ```
 
-### 02_Configs/ - Training Configurations
+Expected output excerpt from `deploy.sh`:
 
-**base_track_map_fp32.py** (591 lines):
-- Full FP32 precision training
-- Baseline configuration
-- No FlashAttention
-
-**base_track_map_fp16.py** (inherits from fp32):
-- FP16 mixed precision
-- Dynamic loss scaling
-- Memory optimized
-
-**base_track_map_flashattn.py** (inherits from base):
-- FP16 + FlashAttention-2
-- Fixed loss_scale=512
-- Decoder self-attention optimized (6 layers)
-
-**Deployment**:
-```bash
-cp base_track_map_*.py <UniAD>/projects/configs/stage1_track_map/
+```text
+✓ Found UniAD directory: <UNIAD_ROOT>
+✓ Validated UniAD directory structure
+✓ FlashAttention module deployed
+✓ Configuration files deployed
+Deployment Complete!
 ```
 
-### 03_Logs/ - Training Logs
+Before starting training, verify that `$UNIAD_ROOT/projects/mmdet3d_plugin/uniad/modules/__init__.py` exports `FlashMultiheadAttention` (see [If a step stops](#if-a-step-stops)) and that `$UNIAD_ROOT/projects/configs/stage1_track_map/base_track_map.py` exists (referenced by [02_Configs/base_track_map_flashattn.py](02_Configs/base_track_map_flashattn.py)).
 
-**Complete 6-epoch logs** (1144 KB each):
-- 323 iterations per epoch × 6 epochs
-- Includes time, loss, gradient norms
-- Used for performance validation
+### 4. Run single-GPU Stage 1 training
 
-**Usage**:
 ```bash
-# Analyze logs with provided scripts
+cd $UNIAD_ROOT
+
+# FP32 baseline
+python tools/train.py projects/configs/stage1_track_map/base_track_map_fp32.py --work-dir work_dirs/stage1_fp32
+
+# FP16 baseline
+python tools/train.py projects/configs/stage1_track_map/base_track_map_fp16.py --work-dir work_dirs/stage1_fp16
+
+# FP16 + FlashAttention-2
+python tools/train.py projects/configs/stage1_track_map/base_track_map_flashattn.py --work-dir work_dirs/stage1_flashattn
+```
+
+Expected log format from [03_Logs/flashattn_test_6epochs.log](03_Logs/flashattn_test_6epochs.log):
+
+```text
+2025-11-13 01:40:12,789 - mmdet - INFO - Epoch [1][30/323] lr: 7.440e-05, eta: 2:00:09, time: 3.159, data_time: 0.027, memory: 40862, ..., loss: 135.8935, grad_norm: 136.23
+2025-11-13 03:22:27,870 - mmdet - INFO - Saving checkpoint at 6 epochs
+```
+
+### 5. Run multi-GPU training (optional)
+
+```bash
+cd $UNIAD_ROOT
+
+bash tools/uniad_dist_train.sh projects/configs/stage1_track_map/base_track_map_flashattn.py 2 --work-dir work_dirs/stage1_flashattn_2gpu
+bash tools/uniad_dist_train.sh projects/configs/stage1_track_map/base_track_map_flashattn.py 8 --work-dir work_dirs/stage1_flashattn_8gpu
+```
+
+### 6. Run the 6-epoch log comparison script
+
+[04_Analysis_Scripts/generate_6epochs_comparison.py](04_Analysis_Scripts/generate_6epochs_comparison.py) reads `training_logs/fp32_test.log`, `training_logs/fp16_test.log`, and `training_logs/flashattn_test_6epochs.log` and writes `training_logs/comparison_6epochs_15iter.csv`. Link or copy `03_Logs/` to `training_logs/` first:
+
+```bash
+mkdir -p training_logs
+cp 03_Logs/fp32_test.log 03_Logs/fp16_test.log 03_Logs/flashattn_test_6epochs.log training_logs/
 python 04_Analysis_Scripts/generate_6epochs_comparison.py
 ```
 
-### 04_Analysis_Scripts/ - Performance Tools
+### If a step stops
 
-**generate_6epochs_comparison.py**:
-- Parses all 3 training logs
-- Samples every 15 iterations
-- Generates CSV + console tables
-- Calculates speedup ratios
+| You see | Do |
+|---|---|
+| `ModuleNotFoundError: No module named 'flash_attn'` or `ImportError` from `01_Code/flash_attention.py` (`FLASH_ATTN_AVAILABLE=False`) | Install FlashAttention with `pip install flash-attn>=2.4.2 --no-build-isolation` on a CUDA `sm_80+` GPU, or fall back to [02_Configs/base_track_map_fp16.py](02_Configs/base_track_map_fp16.py) |
+| `Error: UniAD directory not found` / `Error: Module directory not found` / `Error: Config directory not found` | Pass the root of an `OpenDriveLab/UniAD` checkout (`v2.0`) that contains `projects/mmdet3d_plugin/uniad/modules` and `projects/configs/stage1_track_map` |
+| `FlashMultiheadAttention` not found when importing from `projects.mmdet3d_plugin.uniad.modules` | [01_Code/__init__.py](01_Code/__init__.py) does not import `FlashMultiheadAttention`; add `from .flash_attention import FlashMultiheadAttention, FlashCrossAttention` to `__init__.py` after running `deploy.sh` |
+| `FileNotFoundError` for `base_track_map.py` when launching `base_track_map_flashattn.py` | Confirm `base_track_map.py` exists in `projects/configs/stage1_track_map/` (as in upstream UniAD), or point `_base_` in your deployed copy to `./base_track_map_fp32.py` |
+| `RuntimeError: CUDA out of memory` | Keep `samples_per_gpu=1`, switch from FP32 ([02_Configs/base_track_map_fp32.py](02_Configs/base_track_map_fp32.py)) to FP16 or FA2, or enable decoder gradient checkpointing (`with_cp=True`) |
+| `TypeError: cannot create weak reference to 'Box3DMode' object` / `torch._dynamo.exc.InternalTorchDynamoError` at validation `0/81` | Training and epoch-6 checkpoint saving already succeeded before validation; disable `torch.compile` during evaluation or set `torch._dynamo.config.suppress_errors = True` as printed in the traceback |
+| `grad_norm: nan` lines or loss divergence under FP16 | Occasional `grad_norm: nan` skips occurred in the logged FP16 (19/192) and FA2 (43/192) runs with zero `loss: nan`; if loss diverges, switch `fp16` to `loss_scale='dynamic'` or lower `optimizer.lr` from `2e-4` to `1e-4` |
+| `FileNotFoundError` for `training_logs/fp32_test.log` when running `generate_6epochs_comparison.py` | Copy or symlink `03_Logs/*.log` into `training_logs/` before running [04_Analysis_Scripts/generate_6epochs_comparison.py](04_Analysis_Scripts/generate_6epochs_comparison.py), or run `python -m unittest discover -s tests` which parses `03_Logs/` directly |
 
-**Run**:
-```bash
-python generate_6epochs_comparison.py
-# Output: comparison_6epochs_15iter.csv
-```
-
-**generate_simple_table.py**:
-- 10-iteration sampling
-- Used for 3-epoch analysis
-- Simpler output format
-
-**add_speedup_column.py**:
-- Adds speedup columns to existing CSV
-- Calculates FP16/FP32, FA2/FP32, FA2/FP16 ratios
-
-### 05_Results/ - Analysis Results
-
-**comparison_6epochs_15iter.csv** (50 rows × 13 columns):
-```
-Epoch,Iter,FP32_Time,FP16_Time,FA2_Time,FP16_Speedup_vs_FP32,FA2_Speedup_vs_FP32,FA2_Speedup_vs_FP16,FP32_Loss,FP16_Loss,FA2_Loss,FP32_Grad,FP16_Grad,FA2_Grad
-1,30,4.0810,3.2420,3.1590,1.259,1.292,1.026,181.59,150.84,135.89,116.24,149.32,136.23
-...
-```
-
-**comparison_with_speedup.csv** (3-epoch data):
-- Historical analysis from earlier training stages
-- 10-iteration sampling
-
----
-
-## ✅ Validation Checklist
-
-Before deploying to production, verify:
-
-- [ ] **Environment Setup**
-  - [ ] PyTorch 2.0+ installed
-  - [ ] CUDA 12.x configured
-  - [ ] FlashAttention 2.4.2+ installed (`pip list | grep flash-attn`)
-  - [ ] MMDetection3D dependencies met
-
-- [ ] **Code Deployment**
-  - [ ] `flash_attention.py` in `projects/mmdet3d_plugin/uniad/modules/`
-  - [ ] `__init__.py` updated with FlashMultiheadAttention registration
-  - [ ] Config files in `projects/configs/stage1_track_map/`
-
-- [ ] **Functionality Test**
-  - [ ] Run 1 epoch with each configuration
-  - [ ] Check logs for FlashAttention initialization message
-  - [ ] Verify no CUDA errors or OOM issues
-
-- [ ] **Performance Validation**
-  - [ ] FP32 runs at ~4.1s/iter
-  - [ ] FP16 runs at ~3.3s/iter (1.25x speedup)
-  - [ ] FA2 runs at ~3.2s/iter (1.29x speedup)
-  - [ ] Memory usage: FP32≈48GB, FP16≈41GB, FA2≈40GB
-
-- [ ] **Production Readiness**
-  - [ ] Loss convergence validated (within ±10% of baselines)
-  - [ ] Gradient norms stable (no explosions)
-  - [ ] Multi-epoch training completed without errors
-  - [ ] Final model accuracy tested on validation set
-
----
-
-## 🐛 Common Issues & Solutions
-
-### Issue 1: ModuleNotFoundError: flash_attn
-
-**Error**:
-```
-ModuleNotFoundError: No module named 'flash_attn'
-```
-
-**Solution**:
-```bash
-pip install flash-attn>=2.4.2 --no-build-isolation
-```
-
-**Alternative**: Use FP16 baseline config if FlashAttention installation fails.
-
-### Issue 2: CUDA Out of Memory
-
-**Error**:
-```
-RuntimeError: CUDA out of memory. Tried to allocate X GB
-```
-
-**Solutions**:
-```python
-# Option 1: Enable gradient checkpointing (modify config)
-model = dict(
-    pts_bbox_head=dict(
-        transformer=dict(decoder=dict(with_cp=True))
-    )
-)
-
-# Option 2: Reduce batch size (if using batch>1)
-data = dict(samples_per_gpu=1)
-
-# Option 3: Use FP32 config (requires more memory but verify setup)
-```
-
-### Issue 3: Loss Divergence
-
-**Symptoms**: Loss goes to NaN or increases dramatically
-
-**Solutions**:
-```python
-# Option 1: Use dynamic loss scaling (in config)
-fp16 = dict(loss_scale='dynamic')
-
-# Option 2: Lower learning rate
-optimizer = dict(lr=1e-4)  # Default is 2e-4
-
-# Option 3: Check data loading (corrupted data can cause NaN)
-```
-
-### Issue 4: Speedup Lower Than Expected
-
-**Possible Causes**:
-- Batch size = 1 (FlashAttention benefits from larger batches)
-- Single GPU (multi-GPU shows larger gains)
-- CPU bottleneck (data loading too slow)
-
-**Verify**:
-```bash
-# Check GPU utilization
-nvidia-smi dmon -s u -d 1
-
-# Should show >90% utilization during training
-```
-
-## Earlier material merged into this folder
-
-Until 7 December 2026 these folders were separate projects. Each keeps its own README and files; dates, versions and results are those of the original work.
-
-- [VAD-Training/](VAD-Training/): VAD: vectorized scene representation for autonomous-driving perception

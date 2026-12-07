@@ -1,472 +1,302 @@
-# AI Agent 训练飞轮
+# Azure A100 上的 AIPC Agent 训练飞轮：SFT、混合奖励 GRPO、增量 DPO 与 Agent Lightning
 
-[![Area: Deep Learning](https://img.shields.io/badge/Area-Deep%20Learning-0078D4)](../README.MD) ![Type: Code](https://img.shields.io/badge/Type-Code-2E7D32) ![Language: English · 中文](https://img.shields.io/badge/Language-English%20%C2%B7%20%E4%B8%AD%E6%96%87-8250DF) [![License: MIT](https://img.shields.io/badge/License-MIT-yellow)](../../LICENSE)
+[![模型](https://img.shields.io/badge/%E6%A8%A1%E5%9E%8B-Llama--3.2--3B%20%C2%B7%20Qwen2.5--3B%20%C2%B7%20Phi--3.5--mini-0078D4)](#目的)
+[![方法](https://img.shields.io/badge/%E6%96%B9%E6%B3%95-SFT%20%C2%B7%20GRPO%20%C2%B7%20DPO%20%C2%B7%20Agent%20Lightning-0078D4)](#实现效果)
+[![硬件](https://img.shields.io/badge/%E7%A1%AC%E4%BB%B6-Azure%20Standard__NC24ads__A100__v4%20%C2%B7%20A100%2080GB-0078D4)](#操作步骤)
+[![日期](https://img.shields.io/badge/%E6%97%A5%E6%9C%9F-2026--01%20%E8%87%B3%202026--03-0078D4)](#目的)
+[![离线测试](https://img.shields.io/badge/%E7%A6%BB%E7%BA%BF%E6%B5%8B%E8%AF%95-20%20%E9%A1%B9%20unittest-0078D4)](docs/TESTING_CN.md)
 
-> **作者**: 魏新宇 (Xinyu Wei) — Microsoft AI Lead Senior System Engineer
+作者：魏新宇 · [English](README.md)
 
-[English](README.md) | **中文**
+## 目的
 
-> **"AI 的 DevOps"** — 一个完整、可复现的训练流程，展示如何通过 **SFT → GRPO → DPO** 阶段逐步改进领域专用 AI Agent。
+团队在训练 3B 参数的领域助手（客服支持与 AI PC 技术问答）时，需要把监督微调、强化学习和偏好对齐串起来，同时避免输出质量退化。本仓库在单台 Azure [Standard_NC24ads_A100_v4](https://learn.microsoft.com/en-us/azure/virtual-machines/nc-a100-v4-series) 虚拟机（NVIDIA A100 80 GB PCIe）上，从 [meta-llama/Llama-3.2-3B-Instruct](https://huggingface.co/meta-llama/Llama-3.2-3B-Instruct) 出发跑完 5 阶段训练飞轮（`SFT` → `GRPO` → `DPO V1.2 风格` → `DPO V1.3 反馈` → `DPO V1.4 代码`），并对比了 3 轮 GRPO 奖励函数设计。本目录还收拢了 2026 年 12 月 7 日并入的章节子目录 [`Agent-Lighting/`](Agent-Lighting/)（保留原有 README 和全部脚本不变），包含用 Microsoft Agent Lightning（`agl.VERL` + GRPO）训练 `Qwen/Qwen2.5-3B-Instruct` 数学推理与 `Phi-3.5-mini-instruct` AIPC 飞轮的实验。本目录同时也是图书《边缘侧AI小模型训练、优化与部署》（*Edge-Side AI: Training, Optimizing and Deploying Small Models*，2026 年）第 3 章 §3.6 / §3.6.3 引用的配套仓库（`train_sft_aipc.py`、`train_grpo_aipc.py`、`train_dpo_style.py` 及全部根目录脚本均保持书中印制的路径）。
 
+1. 用 [`download_and_prepare_data.py`](download_and_prepare_data.py) 准备的公开客服与 IT 工单数据跑监督微调（[`train_sft_aipc.py`](train_sft_aipc.py)），`meta-llama/Llama-3.2-3B-Instruct` 在单卡 A100 80 GB 上能否收敛？
+2. 在 3B 模型上做 GRPO 强化学习时，纯规则奖励、纯 GPT-5.2 判分奖励和混合奖励（规则 + GPT-5.2）三轮方案表现如何（[`train_grpo_aipc.py`](train_grpo_aipc.py)、[`grpo_gpt_judge_pipeline.py`](grpo_gpt_judge_pipeline.py)、[`l5_hybrid_pipeline.py`](l5_hybrid_pipeline.py)）？
+3. 在 GRPO 检查点之上串联 3 个增量 DPO 阶段（`V1.2 风格`、`V1.3 反馈`、`V1.4 代码`），实际训练过程产出什么结果（[`train_dpo_style.py`](train_dpo_style.py)、[`train_dpo_v1.3.py`](train_dpo_v1.3.py)、[`train_dpo_v1.4.py`](train_dpo_v1.4.py)、[`l5_hybrid_pipeline.py`](l5_hybrid_pipeline.py)）？
+4. 最终 V1.4 模型相对基座 `meta-llama/Llama-3.2-3B-Instruct` 在 8 题 GPT-5.2 评测和 5 题中文推理对比中表现如何（[`logs/l5_hybrid.log`](logs/l5_hybrid.log)、[`EXPERIMENT-REPORT.md`](EXPERIMENT-REPORT.md)、[`logs/inference_compare.log`](logs/inference_compare.log)）？
+5. 并入的 [`Agent-Lighting/`](Agent-Lighting/) 目录中，Microsoft Agent Lightning（`agl.VERL` + GRPO）在 `Qwen2.5-3B-Instruct` 数学推理和 `Phi-3.5-mini-instruct` AIPC 闭环飞轮上测出了哪些结果？
 
-## 在 Azure 上运行
-
-本项目的所有实验均在 **Azure GPU 虚拟机**上完成。
-
-| 项目 | 详情 |
-|---|---|
-| **Azure VM** | [Standard_NC24ads_A100_v4](https://learn.microsoft.com/en-us/azure/virtual-machines/nc-a100-v4-series) |
-| **GPU** | NVIDIA A100 80GB PCIe |
-| **框架** | PyTorch + HuggingFace TRL |
-
-
-## 🎯 概述
-
-本仓库实现了 **AI Agent 飞轮** 训练方法论，每个模型版本在前一版本基础上通过针对性训练策略进行优化。从 `meta-llama/Llama-3.2-3B-Instruct` 出发，我们通过 5 个阶段增量训练一个专业的 **AI PC 专家** Agent。
-
-**核心成果：**
-| 版本 | 训练方法 | 优化目标 | 改进效果 |
-|------|---------|---------|---------|
-| V1.0 | - | 基础模型 | 预训练 `Llama-3.2-3B-Instruct` |
-| V1.1 | SFT + GRPO | 领域知识 | AI PC 专业术语 + 结构化回答 |
-| V1.2 | DPO (风格) | 简洁输出 | 回答长度减少 60%，质量不变 |
-| V1.3 | DPO (反馈) | 实用指导 | 偏好分步骤指令 |
-| V1.4 | DPO (代码) | 代码生成 | AST 验证的 Python 代码 |
-
----
-
-## 🧠 技术架构
-
-### 训练飞轮流程图
+5 个问题的答案在[实现效果](#实现效果)。归档的完整训练说明、设计取舍和示例输出移至 [`docs/RESULTS_CN.md`](docs/RESULTS_CN.md)；三轮 GRPO 实验分析保留在 [`EXPERIMENT-REPORT.md`](EXPERIMENT-REPORT.md)；离线测试覆盖范围见 [`docs/TESTING_CN.md`](docs/TESTING_CN.md)；并入的 Agent Lightning 章节原样保留在 [`Agent-Lighting/`](Agent-Lighting/)。要在本地运行离线测试或在 GPU 虚拟机上复现训练流程，按[操作步骤](#操作步骤)执行。
 
 ```mermaid
-graph TB
-    subgraph "阶段 1: 知识注入"
-        V0[V1.0: Llama-3.2-3B-Instruct<br/>预训练基座]
-        SFT[SFT 训练<br/>896 条领域问答]
-        V1[V1.1: SFT 模型<br/>领域知识]
-        V0 --> SFT --> V1
-    end
-    
-    subgraph "阶段 2: 强化学习"
-        GRPO[GRPO 训练<br/>每 prompt 4 个候选<br/>奖励函数]
-        V1_GRPO[V1.1: GRPO 模型<br/>质量提升]
-        V1 --> GRPO --> V1_GRPO
-    end
-    
-    subgraph "阶段 3: 风格优化"
-        DPO1[DPO 训练<br/>50 对风格偏好<br/>简洁 vs 冗长]
-        V2[V1.2: 风格模型<br/>简洁输出]
-        V1_GRPO --> DPO1 --> V2
-    end
-    
-    subgraph "阶段 4: IT 反馈"
-        DPO2[DPO 训练<br/>10 对反馈偏好<br/>实用 vs 理论]
-        V3[V1.3: IT Pro 模型<br/>分步指导]
-        V2 --> DPO2 --> V3
-    end
-    
-    subgraph "阶段 5: 代码专家"
-        DPO3[DPO 训练<br/>10 对代码偏好<br/>有效 vs 无效 AST]
-        V4[V1.4: 代码模型<br/>Python 专家]
-        V3 --> DPO3 --> V4
-    end
-    
-    style V0 fill:#e1f5fe
-    style V4 fill:#c8e6c9
+flowchart LR
+    V0["V1.0 Base<br/>Llama-3.2-3B-Instruct"] --> SFT["SFT<br/>850 train / 50 val"]
+    SFT --> GRPO["GRPO Hybrid<br/>200 prompts · 2 epochs"]
+    GRPO --> DPO1["DPO V1.2 Style<br/>33 pairs"]
+    DPO1 --> DPO2["DPO V1.3 Feedback<br/>33 pairs"]
+    DPO2 --> DPO3["DPO V1.4 Code<br/>34 pairs"]
+    DPO3 --> EVAL["GPT-5.2 Eval<br/>8 questions"]
 ```
 
-### 核心方法论
+图里展示的是 [`l5_hybrid_pipeline.py`](l5_hybrid_pipeline.py) 和 [`train_sft_aipc.py`](train_sft_aipc.py) 执行的 5 阶段根目录训练飞轮，数据来自 [`download_and_prepare_data.py`](download_and_prepare_data.py)。这是作者绘制的原创解释图。
 
-| 方法 | 描述 | 适用场景 |
-|------|------|---------|
-| **SFT** (监督微调) | 从标注的 (prompt, completion) 对学习 | 初始领域知识注入 |
-| **GRPO** (组相对策略优化) | 生成 N 个候选，用奖励函数排名，更新策略 | 有质量指标但无偏好数据时 |
-| **DPO** (直接偏好优化) | 从 (prompt, chosen, rejected) 三元组学习 | 有偏好对时 |
+开始之前要知道 4 点：
 
-### GRPO 奖励函数
+- **日期与依赖快照。** 根目录三轮 GRPO 实验报告日期为 2026 年 3 月 13 日（`Python 3.11`、`PyTorch 2.10.0`、`Transformers 4.57.6`、`TRL 0.26.1`）；原 README 验证日期为 2026 年 1 月 2 日；并入的 [`Agent-Lighting/aipc_flywheel/EXPERIMENT-REPORT.md`](Agent-Lighting/aipc_flywheel/EXPERIMENT-REPORT.md) 运行日期为 2026 年 1 月 3–4 日，[`Agent-Lighting/README-CN.md`](Agent-Lighting/README-CN.md) 日志时间戳为 `11/25/25`（`PyTorch 2.5.1`、`verl 0.5.0`、`vllm 0.7.0`、`ray 2.10.0`）。Azure 区域未记录。
+- **API 与模型版本快照。** 截至 2026 年 3 月 13 日，根目录判分脚本调用 Azure OpenAI `gpt-5.2`（`api-version=2025-04-01-preview`），[`Agent-Lighting/`](Agent-Lighting/) 使用 `gpt-5.1-chat` / `gpt-5.2`（`2025-01-01-preview` / `2025-04-01-preview`）。重跑前需核对当前可用的 Azure OpenAI 模型和 API 版本。
+- **已提交数据集的实际构成。** `data/` 下全部 9 个 JSONL 文件均由 [`download_and_prepare_data.py`](download_and_prepare_data.py) 从 `bitext` 客服数据集与 `Console-AI/IT-helpdesk-synthetic-tickets` 生成；因上游 Hugging Face 偏好数据集无数据文件，3 个 DPO 文件均按回答长短回退构造。`tests/` 下 20 项离线测试只依赖 Python 标准库，无需 GPU、Azure 密钥或联网。
+- **保留文件中的既有差异（未修改原件）。** [`logs/l5_hybrid.log`](logs/l5_hybrid.log) 记录 Base `4.5/10` 对 V1.4 `5.0/10`（`+11.1%`），而 [`EXPERIMENT-REPORT.md`](EXPERIMENT-REPORT.md) 在同 8 个问题上记为 Base `4.0/10` 对 V1.4 `5.0/10`（`+25%`，推理采用 `do_sample=True, temperature=0.6`）。[`EXPERIMENT-REPORT.md`](EXPERIMENT-REPORT.md) 将 SFT `2.22 → 0.05` 归入 [`logs/sft_train.log`](logs/sft_train.log)（实际为 2 步冒烟日志），而真实 850 样本日志位于 [`logs/sft_train_v2.log`](logs/sft_train_v2.log)。[`l5_hybrid_pipeline.py`](l5_hybrid_pipeline.py) 与 [`grpo_gpt_judge_pipeline.py`](grpo_gpt_judge_pipeline.py) 在评测阶段硬编码了 `/root/Llama-3.2-3B-Instruct`，[`Agent-Lighting/run_full_evaluation_v5.sh`](Agent-Lighting/run_full_evaluation_v5.sh) 调用了未提交的 `inference_validation.py`。全部原有日志、报告、脚本与 `Agent-Lighting/` 文件保持原样未改。
 
-GRPO 阶段使用 4 维度自定义奖励函数：
+## 实现效果
 
-```python
-def reward_function(completions, **kwargs):
-    """
-    AI PC 专家奖励函数 (V1.1 GRPO 训练)
-    
-    维度：
-    1. 关键词 (+0.3): 包含 AI PC 专业术语
-    2. 长度 (+0.2): 最佳 100-500 字符
-    3. 结构 (+0.2): 使用编号列表或要点
-    4. 无幻觉 (+0.3): 避免服务器/数据中心术语
-    """
-    keywords = ['NPU', 'Intel Core Ultra', 'Snapdragon X', 'AI PC', 
-                'AIPC', 'Copilot', 'DirectML', 'ONNX', 'OpenVINO']
-    
-    hallucination_words = ['服务器', 'GPU集群', '云端训练', 
-                           'A100', 'H100', '数据中心']
-    
-    rewards = []
-    for completion in completions:
-        score = 0.0
-        
-        # 关键词覆盖
-        keyword_count = sum(1 for kw in keywords if kw.lower() in completion.lower())
-        score += min(0.3, keyword_count * 0.05)
-        
-        # 长度惩罚
-        length = len(completion)
-        if 100 <= length <= 500:
-            score += 0.2
-        elif 50 <= length < 100 or 500 < length <= 800:
-            score += 0.1
-        
-        # 结构奖励
-        if any(marker in completion for marker in ['1.', '2.', '•', '-', '首先', '其次']):
-            score += 0.2
-        
-        # 幻觉惩罚
-        if not any(hw in completion for hw in hallucination_words):
-            score += 0.3
-        
-        rewards.append(score)
-    return rewards
+按工作的先后顺序，5 个结果：
+
+1. [数据准备与 SFT 收敛（V1.0 到 V1.1）](#结果-1数据准备与-sft-收敛v10-到-v11)：`850` 条 SFT 训练数据与 `50` 条验证数据跑 `3` 个 epoch、`162` 步，耗时 `867.19` 秒（`14.5` 分钟），训练损失从第 10 步的 `2.2245` 降到第 150 步的 `0.0537`（第 160 步 `0.0601`）。
+2. [3B 模型上的三轮 GRPO 奖励函数迭代](#结果-23b-模型上的三轮-grpo-奖励函数迭代)：纯规则奖励在 `212` 步内饱和于 `0.4847–0.5454`；纯 GPT-5.2 判分奖励全为负值（`-0.5950` 到 `-0.4650`，均值 `-0.5195`），令 V1.4 退化至 `2.8/10`（相对 Base `3.2/10` 为 `-12.5%`）；混合奖励在 `100` 步（`3,277` 秒）内保持正值（`0.1778–0.2658`，均值 `0.2191`，末步升至 `0.2658`），`20` 个记录区间中有 `18` 个 `frac_reward_zero_std = 0.0`。
+3. [增量 DPO 链（V1.2 风格、V1.3 反馈与 V1.4 代码）](#结果-3增量-dpo-链v12-风格v13-反馈与-v14-代码)：在 `33`、`33`、`34` 对偏好数据上各跑 `27` 步（`beta = 0.1`、`lr = 5e-7`），混合奖励分支 DPO 耗时分别为 `40.78`、`26.69` 和 `41.43` 秒，末步损失 `0.6821`、`0.6309`、`0.6883`（`train_loss` 分别为 `0.6837`、`0.6802`、`0.6889`）；规则 GRPO 分支记录的末步/最小损失对应 `0.6342`、`0.6442`、`0.6676`。
+4. [Base 与 V1.4 的 GPT-5.2 评测和中文推理对比](#结果-4base-与-v14-的-gpt-52-评测和中文推理对比)：V1.4 在 `8` 题 GPT-5.2 评测中两份记录均分均为 `5.0/10`——在 [`logs/l5_hybrid.log`](logs/l5_hybrid.log) 中比 Base `4.5/10` 高 `+11.1%`，在 [`EXPERIMENT-REPORT.md`](EXPERIMENT-REPORT.md) 中比 Base `4.0/10` 高 `+25%`；通用 IT 支持题提分明显（Active Directory 密码重置最高 `+6` 分），但本地 7B 部署题下降（`4 → 1`）。
+5. [Agent Lightning VERL GRPO 数学推理与 Phi-3.5-mini 闭环飞轮](#结果-5agent-lightning-verl-grpo-数学推理与-phi-35-mini-闭环飞轮)：在 [`Agent-Lighting/`](Agent-Lighting/) 中，GRPO 训练 `Qwen2.5-3B-Instruct` 将 `GSM8K`（`1,319` 题）从 `81.0%` 提到 `84.0%`（`+3.0%`）、`MATH`（`5,000` 题）从 `69.0%` 提到 `73.0%`（`+4.0%`），第 22 步奖励 `2.88/4.0`；在 `Phi-3.5-mini-instruct` 上，`50` 样本 GPT-5.2 GRPO 达到 `2/10`（`20%`），高于 DPO/SFT 的 `0/10`（`0%`），而 `115` 样本 GRPO 在 `-0.54` 负奖励均值下回落至 `1/10`（`10%`）。
+
+数据来源：结果 1 到 4 来自 2026 年 3 月 13 日在单台 Azure `Standard_NC24ads_A100_v4` 虚拟机上的运行日志与报告，见 [`logs/data_download.log`](logs/data_download.log)、[`logs/sft_train_v2.log`](logs/sft_train_v2.log)、[`logs/full_pipeline.log`](logs/full_pipeline.log)、[`logs/l5_pipeline.log`](logs/l5_pipeline.log)、[`logs/l5_hybrid.log`](logs/l5_hybrid.log)、[`logs/inference_compare.log`](logs/inference_compare.log) 与 [`EXPERIMENT-REPORT.md`](EXPERIMENT-REPORT.md)，归档完整说明见 [`docs/RESULTS_CN.md`](docs/RESULTS_CN.md)。结果 5 来自并入章节 [`Agent-Lighting/README-CN.md`](Agent-Lighting/README-CN.md) 与 [`Agent-Lighting/aipc_flywheel/EXPERIMENT-REPORT.md`](Agent-Lighting/aipc_flywheel/EXPERIMENT-REPORT.md)（2026 年 1 月 3–4 日）；`Agent-Lighting/` 对应的原始 parquet/JSON 评测文件未存放在本仓库中。离线检查细则见 [`docs/TESTING_CN.md`](docs/TESTING_CN.md)。
+
+### 结果 1：数据准备与 SFT 收敛（V1.0 到 V1.1）
+
+[`download_and_prepare_data.py`](download_and_prepare_data.py) 从 [bitext/Bitext-customer-support-llm-chatbot-training-dataset](https://huggingface.co/datasets/bitext/Bitext-customer-support-llm-chatbot-training-dataset)（`26,872` 行）中随机抽样 `400` 行（`seed = 42`），并与 [Console-AI/IT-helpdesk-synthetic-tickets](https://huggingface.co/datasets/Console-AI/IT-helpdesk-synthetic-tickets) 全部 `500` 行合并为 `900` 条 SFT 数据。由于 `debabrata-ai/llama3-customer-support-preference` 仓库内不含数据文件（[`logs/data_download.log`](logs/data_download.log)），脚本自动回退为从 `bitext` 按回答长度构造 `100` 对偏好数据（较短为 `chosen`，较长为 `rejected`）。
+
+| 阶段 | 数据文件 | 行数 | 格式与来源 |
+|---|---|---|---|
+| V1.1 SFT 训练集 | `data/aipc_sft_train.jsonl` | 850 | `{prompt, completion}`，来自 `bitext`（400）+ `IT-helpdesk`（500），按 850/50 划分 |
+| V1.1 SFT 验证集 | `data/aipc_sft_val.jsonl` | 50 | `{prompt, completion}`，留出验证集 |
+| V1.2 DPO 风格 | `data/aipc_style_dpo.jsonl` | 33 | `{prompt, chosen, rejected}`，由 `bitext` 按回答长度自动配对 |
+| V1.3 DPO 反馈 | `data/aipc_feedback_v1.3.jsonl` | 33 | `{prompt, chosen, rejected}`，由 `bitext` 按回答长度自动配对 |
+| V1.4 DPO 代码 | `data/aipc_code_feedback_v1.4.jsonl` | 34 | `{prompt, chosen, rejected}`，由 `bitext` 按回答长度自动配对 |
+
+使用 [`train_sft_aipc.py`](train_sft_aipc.py) 在 `850` 条训练数据和 `50` 条验证数据上微调 `meta-llama/Llama-3.2-3B-Instruct`（`3` epochs、`162` 步、`lr = 2e-5`、`bf16`），用时 `867.19` 秒（`14.5` 分钟；摘自 [`logs/sft_train_v2.log`](logs/sft_train_v2.log)）：
+
+```text
+{'loss': 2.2245, 'grad_norm': 0.5390625, 'learning_rate': 1.888888888888889e-05, 'epoch': 0.19}
+{'loss': 0.1093, 'grad_norm': 0.349609375, 'learning_rate': 1.7654320987654324e-05, 'epoch': 0.38}
+{'loss': 0.0852, 'grad_norm': 0.3515625, 'learning_rate': 1.3950617283950617e-05, 'epoch': 0.94}
+{'loss': 0.0537, 'grad_norm': 0.2578125, 'learning_rate': 1.6049382716049383e-06, 'epoch': 2.79}
+{'loss': 0.0601, 'grad_norm': 0.298828125, 'learning_rate': 3.7037037037037036e-07, 'epoch': 2.98}
+{'train_runtime': 867.1941, 'train_samples_per_second': 2.941, 'train_steps_per_second': 0.187, 'train_loss': 0.20199016472439707, 'epoch': 3.0}
 ```
 
----
+局限：[`logs/sft_train_v2.log`](logs/sft_train_v2.log) 仅记录训练损失，日志中未打印 `eval_loss`。[`logs/sft_train.log`](logs/sft_train.log) 为早期 2 步冒烟运行（`36.84` 秒，损失 `10.6573 → 1.3019`），但 [`EXPERIMENT-REPORT.md`](EXPERIMENT-REPORT.md) 汇总表误将 `2.22 → 0.05` 标注到 `logs/sft_train.log`。
 
-## 🖥️ 环境配置
+### 结果 2：3B 模型上的三轮 GRPO 奖励函数迭代
 
-| 组件 | 规格 |
-|------|------|
-| **GPU** | NVIDIA A100 80GB PCIe |
-| **PyTorch** | 2.9.0 |
-| **Transformers** | 4.56.1+ |
-| **TRL** | 0.26.1 |
-| **基座模型** | `meta-llama/Llama-3.2-3B-Instruct` (3.2B 参数) |
+在 `checkpoints/aipc_sft_v1` 上依次验证了 3 套 GRPO 奖励函数设计（详见 [`EXPERIMENT-REPORT.md`](EXPERIMENT-REPORT.md)）：
 
-### 模型架构 (Llama-3.2-3B-Instruct)
+| GRPO 轮次 | 奖励设计 | 日志奖励均值 | 零方差比例 | GPT-5.2 评测结果 |
+|---|---|---|---|---|
+| 第 1 轮：纯规则（[`logs/full_pipeline.log`](logs/full_pipeline.log)、[`logs/grpo_train_v2.log`](logs/grpo_train_v2.log)） | 关键词 + 长度 + 结构 + 无幻觉（`train_grpo_aipc.py`），`850` 条 prompt，`212` 步，`1,926.80` 秒（`32.1` 分钟） | `0.4847` 到 `0.5454`（饱和；报告记 `0.50–0.55`） | `0.0` 到 `0.075`（冒烟日志 [`logs/grpo_train.log`](logs/grpo_train.log) 第 1、3 步为 `1.0`） | 未做 GPT-5.2 评测 |
+| 第 2 轮：纯 GPT-5.2 判分（[`logs/l5_pipeline.log`](logs/l5_pipeline.log)） | `1–10` 分映射为 `(score - 5) / 5`（`grpo_gpt_judge_pipeline.py`），`200` 条 prompt，`50` 步，`1,779.96` 秒（`29.7` 分钟） | `-0.5950` 到 `-0.4650`，均值 `-0.5195`（报告记 `-0.50`） | 10 个记录区间中为 `0.05` 到 `0.40` | 5 题均分从 `3.2/10` 降至 `2.8/10`（`-12.5%`） |
+| 第 3 轮：规则 + GPT-5.2 混合（[`logs/l5_hybrid.log`](logs/l5_hybrid.log)） | `rule_reward`（`0–0.5`）+ `(score - 3) / 14`（`-0.143` 到 `+0.500`；`l5_hybrid_pipeline.py`），`200` 条 prompt，`100` 步，`3,276.70` 秒（`54.6` 分钟） | `0.1778` 到 `0.2658`，均值 `0.2191`（报告记 `+0.22`） | 20 个区间中有 18 个为 `0.0`（第 20、55 步为 `0.05`） | 8 题均分 `5.0/10`（日志 `+11.1%`，报告 `+25%`） |
 
-```json
-{
-  "architectures": ["LlamaForCausalLM"],
-  "hidden_size": 3072,
-  "intermediate_size": 8192,
-  "num_attention_heads": 32,
-  "num_hidden_layers": 32,
-  "max_position_embeddings": 4096,
-  "vocab_size": 128256
-}
+[`logs/l5_hybrid.log`](logs/l5_hybrid.log) 关键轨迹摘录：
+
+```text
+[Test] Hybrid reward...
+  Good response: 0.664 (expect > 0.3)
+  Bad response:  -0.143 (expect < 0.1)
+Step   5 (epoch 0.1): reward=0.2299, reward_std=0.0978, frac_reward_zero_std=0.0
+Step  25 (epoch 0.5): reward=0.2390, reward_std=0.1156, frac_reward_zero_std=0.0
+Step  50 (epoch 1.0): reward=0.2192, reward_std=0.1063, frac_reward_zero_std=0.0
+Step  65 (epoch 1.3): reward=0.2541, reward_std=0.1136, frac_reward_zero_std=0.0
+Step 100 (epoch 2.0): reward=0.2658, reward_std=0.1021, frac_reward_zero_std=0.0
+GRPO done in 3277s
 ```
 
----
+局限：[`l5_hybrid_pipeline.py`](l5_hybrid_pipeline.py) 注释写 GPT 调节区间为 `-0.3 ~ +0.5`，而代码公式 `(score - 3) / 14` 在整数 `1..10` 上实际取值为 `-0.143` 到 `+0.500`。第 2 轮纯 GPT-5.2 判分评测了 `5` 题（`logs/l5_pipeline.log`），第 3 轮混合奖励评测了 `8` 题（`logs/l5_hybrid.log`）。
 
-## 📁 仓库结构
+### 结果 3：增量 DPO 链（V1.2 风格、V1.3 反馈与 V1.4 代码）
 
+3 个 DPO 阶段均在 `data/` 已提交的偏好切片上训练 `3` 个 epoch（`27` 步、`beta = 0.1`、`lr = 5e-7`、有效 batch 为 `4`）：
+
+| DPO 阶段 | 偏好数据文件（对数） | 混合 GRPO 分支损失（首步 → 末步，train_loss） | 规则 GRPO 分支损失（首步 → 末步，train_loss） | 运行时间 |
+|---|---|---|---|---|
+| V1.2 风格（`checkpoints/aipc_dpo_v1.2`） | `data/aipc_style_dpo.jsonl`（33） | `0.6931 → 0.6821`（第 24 步最小 `0.6375`；`train_loss 0.6837`） | `0.6931 → 0.7059`（第 9 步最小 `0.6342`；`train_loss 0.6881`） | 混合 `40.78` 秒 / 规则 `34.19` 秒 |
+| V1.3 反馈（`checkpoints/aipc_dpo_v1.3`） | `data/aipc_feedback_v1.3.jsonl`（33） | `0.6931 → 0.6309`（`train_loss 0.6802`） | `0.6931 → 0.6442`（`train_loss 0.6873`） | 混合 `26.69` 秒 / 规则 `27.47` 秒 |
+| V1.4 代码（`checkpoints/aipc_dpo_v1.4`） | `data/aipc_code_feedback_v1.4.jsonl`（34） | `0.6931 → 0.6883`（第 16 步最小 `0.6443`；`train_loss 0.6889`） | `0.6931 → 0.6676`（`train_loss 0.6853`） | 混合 `41.43` 秒 / 规则 `30.93` 秒 |
+
+早期在 2–3 对样本上运行的 5-epoch 独立冒烟日志保存在 `logs/dpo_style.log`（`4.09` 秒）、`logs/dpo_v1.3.log`（`2.33` 秒）与 `logs/dpo_v1.4.log`（`3.59` 秒）。
+
+局限：已提交的 `data/aipc_*dpo*.jsonl` 由 `bitext` 按回答长度自动配对生成，并非由 `generate_feedback_v1.4.py` 经 AST 筛选产出，因此现有日志未单独量化 V1.4 的 Python 代码语法通过率。
+
+### 结果 4：Base 与 V1.4 的 GPT-5.2 评测和中文推理对比
+
+[`logs/l5_hybrid.log`](logs/l5_hybrid.log) 和 [`EXPERIMENT-REPORT.md`](EXPERIMENT-REPORT.md) 都给出 V1.4 在 `8` 题上的均分为 `5.0/10`，但两份记录的 Base 均分及其中 4 题单题分数存在差异（生成使用 `do_sample=True, temperature=0.6`）：
+
+| 评测问题 | `logs/l5_hybrid.log` 中 Base 对 V1.4 | `EXPERIMENT-REPORT.md` 中 Base 对 V1.4 | 变化方向 |
+|---|---|---|---|
+| AI PC 与普通笔记本区别 | `3/10` → `6/10` | `3/10` → `6/10` | 两份记录均为 `+3` |
+| 本地部署 7B 语言模型 | `4/10` → `1/10` | `4/10` → `1/10` | 两份记录均为 `-3` |
+| VPN 断连排查 | `7/10` → `6/10` | `7/10` → `6/10` | 两份记录均为 `-1` |
+| NPU 相对 GPU 的推理优势 | `6/10` → `1/10` | `4/10` → `5/10` | 日志 `-5` 对报告 `+1` |
+| 检查 Intel Core Ultra NPU 利用率 | `3/10` → `2/10` | `2/10` → `2/10` | 日志 `-1` 对报告 `0` |
+| 无法安装最新 Windows 更新 | `6/10` → `8/10` | `4/10` → `6/10` | 两份记录均为 `+2` |
+| 重置 Active Directory 密码 / 账户 | `3/10` → `9/10` | `4/10` → `7/10` | 日志 `+6` 对报告 `+3` |
+| CPU 占用过高诊断 | `4/10` → `7/10` | `4/10` → `7/10` | 两份记录均为 `+3` |
+| **8 题平均分** | **`4.5/10` → `5.0/10`（`+11.1%`）** | **`4.0/10` → `5.0/10`（`+25%`）** | **两份记录均分均为正提升** |
+
+[`logs/l5_hybrid.log`](logs/l5_hybrid.log) 原始评测汇总：
+
+```text
+AVERAGE                                                  4.5/10  5.0/10
+
+Improvement: +11.1%
+
+=== L5 PIPELINE COMPLETE ===
 ```
-│
-│
-│
-│
+
+在 5 题中文推理并排对比中（[`logs/inference_compare.log`](logs/inference_compare.log)，使用 [`inference_aipc_sft.py`](inference_aipc_sft.py)），V1.4 给出了分点结构化回答，但在第 3 题仍建议用数据中心显卡（`NVIDIA V100`、`NVIDIA A100`）做本地大模型部署，在第 4 题仍把 `Snapdragon X Elite` 说成手机处理器。这印证了 [`EXPERIMENT-REPORT.md`](EXPERIMENT-REPORT.md) 的数据覆盖边界：`850` 条 SFT 训练数据以通用 IT 支持与客服工单为主，缺少端侧 AI PC 硬件规格样本。
+
+### 结果 5：Agent Lightning VERL GRPO 数学推理与 Phi-3.5-mini 闭环飞轮
+
+并入章节 [`Agent-Lighting/`](Agent-Lighting/) 包含两组在 Azure `Standard_NC24ads_A100_v4`（NVIDIA A100 80 GB）上完成的实验：
+
+| `Agent-Lighting/` 实验项 | 基座模型 | 数据集或评分标准 | 基线 → 训练后 | 关键指标 |
+|---|---|---|---|---|
+| 数学推理 GRPO（[`Agent-Lighting/README-CN.md`](Agent-Lighting/README-CN.md)、[`train_math_agent_vllm.py`](Agent-Lighting/train_math_agent_vllm.py)） | `Qwen/Qwen2.5-3B-Instruct` | `GSM8K`（`1,319` 道小学应用题） | `81.0%` → `84.0%` | 准确率 `+3.0%`；GPT-5.1 生成 `5,000+` 数学训练题 |
+| 数学推理 GRPO（[`Agent-Lighting/README-CN.md`](Agent-Lighting/README-CN.md)） | `Qwen/Qwen2.5-3B-Instruct` | `MATH`（`5,000` 道竞赛题） | `69.0%` → `73.0%` | 准确率 `+4.0%`；第 22 步 `training/reward = 2.88`（上限 `4.0`），平均长度 `395.9` tokens，`kl_penalty = 0.108` |
+| 显存门槛实测（[`Agent-Lighting/README-CN.md`](Agent-Lighting/README-CN.md)） | `Qwen2.5-0.5B` 对 `Qwen2.5-3B` | 单卡 VERL + vLLM + Ray 显存 | A10 `24 GB` OOM → A100 `80 GB` 通过 | A100 80 GB 占用约 `~69 GB`（`2` 小时）；A10 24 GB 在 `ref_init_model` 阶段 OOM |
+| AIPC 飞轮 DPO / 蒸馏 SFT（[`EXPERIMENT-REPORT.md`](Agent-Lighting/aipc_flywheel/EXPERIMENT-REPORT.md)，2026 年 1 月 3–4 日） | `Phi-3.5-mini-instruct`（3.8B） | `10` 道 AIPC 题，GPT-5.2 五维度评分（满分 `20`，通过线 `>= 60%`） | DPO V1.3 / V1.4 / Distill V1（`50` 条） | 均为 `0/10`（`0%`），均分约 `~6.7`、`~6.2`、`~8.2`（满分 `20`） |
+| AIPC 飞轮 GRPO V1 对 V2（[`EXPERIMENT-REPORT.md`](Agent-Lighting/aipc_flywheel/EXPERIMENT-REPORT.md)，2026 年 1 月 3–4 日） | `Phi-3.5-mini-instruct`（3.8B） | 同上 `10` 道 AIPC 题，纯 GPT-5.2 奖励 | `50` 条：`2/10`（`20%`，均分 `6.4/20`）→ `115` 条：`1/10`（`10%`，均分 `5.0/20`） | 负奖励均值 `-0.54` 导致数据扩充反而退化，直接促成根目录第 3 轮混合奖励设计 |
+
+局限：[`Agent-Lighting/README-CN.md`](Agent-Lighting/README-CN.md) 与 [`Agent-Lighting/aipc_flywheel/EXPERIMENT-REPORT.md`](Agent-Lighting/aipc_flywheel/EXPERIMENT-REPORT.md) 中提到的原始 `validation_report.txt`、`validation_llm_judged.parquet` 与 `test_*_results.json` 未提交在本仓库中。
+
+## 操作步骤
+
+以下步骤先在本地运行离线检查，再在 Azure A100 GPU 虚拟机上复现 2026 年 3 月 13 日的根目录训练飞轮。
+
+| 顺序 | 在哪里 | 做什么 | 命令 | 大约用时 |
+|---|---|---|---|---|
+| 1 | 本机 | 稀疏拉取目录并运行离线单元测试 | `git sparse-checkout set Deep-Learning/AIPC-Agent-Training`，`python -m unittest discover -s tests -v` | 数秒 |
+| 2 | Azure A100 虚拟机 | 安装依赖并准备 SFT 与 DPO JSONL 数据 | `pip install -r requirements.txt`，`python download_and_prepare_data.py` | 1 分钟 |
+| 3 | Azure A100 虚拟机 | 运行 SFT 训练（`V1.0 → V1.1`） | `python train_sft_aipc.py --model_name_or_path meta-llama/Llama-3.2-3B-Instruct --train_file data/aipc_sft_train.jsonl --val_file data/aipc_sft_val.jsonl --output_dir checkpoints/aipc_sft_v1 --report_to none` | 15 分钟（实测 `867` 秒） |
+| 4 | Azure A100 虚拟机 | 运行混合奖励 GRPO + DPO V1.2/V1.3/V1.4 + 8 题 GPT-5.2 评测 | `python l5_hybrid_pipeline.py` | 62 分钟（GRPO `3,277` 秒 + DPO `109` 秒 + 评测约 5 分钟） |
+| 5 | Azure A100 虚拟机 | 可选：运行独立 DPO、推理对比或 `Agent-Lighting/` 数学 GRPO | `python inference_aipc_sft.py --model checkpoints/aipc_dpo_v1.4 --compare` 或 `cd Agent-Lighting && python train_math_agent_vllm.py` | 推理：未记录；数学 GRPO：2 至 3 小时 |
+
+前置条件：
+
+- **离线测试（第 1 步）。** 仅需 Python 3.11+ 标准库，不需要 GPU、Azure 凭据或网络连接。
+- **硬件（第 2–5 步）。** 配备单张 NVIDIA A100 80 GB PCIe 的 Linux 虚拟机（`Standard_NC24ads_A100_v4`）。`Agent-Lighting/` 的 VERL GRPO 在 24 GB 显存（`A10`）上会 OOM，至少需要 40 GB 显存（80 GB 已验证）。
+- **软件环境。** 根目录流程在 `Python 3.11`、`PyTorch 2.10.0`、`Transformers 4.57.6`、`TRL 0.26.1` 下测通（`requirements.txt`）。`Agent-Lighting/` 在 `Python 3.11.14`、`PyTorch 2.5.1`（CUDA 12.1）、`verl==0.5.0`、`vllm==0.7.0`、`ray==2.10.0` 与 `agentlightning` 下测通（`Agent-Lighting/agentL_h100.yml`）。
+- **模型权重与 Azure OpenAI 凭据。** 需要 Hugging Face 上 [meta-llama/Llama-3.2-3B-Instruct](https://huggingface.co/meta-llama/Llama-3.2-3B-Instruct) 的访问权限（第 4 步评测循环默认读取 `/root/Llama-3.2-3B-Instruct`）。第 4 步（`l5_hybrid_pipeline.py`）、`grpo_gpt_judge_pipeline.py`、`generate_aipc_new_data.py` 与 `Agent-Lighting/judge_with_llm_agl.py` 需配置指向 `gpt-5.2`（或 `gpt-5.1-chat`）部署的 `AZURE_OPENAI_ENDPOINT` 和 `AZURE_OPENAI_API_KEY`。
+
+### 1. 获取代码并运行离线测试
+
+```powershell
+git clone --filter=blob:none --sparse https://github.com/david-xinyuwei/david-share.git
+cd david-share
+git sparse-checkout set Deep-Learning/AIPC-Agent-Training
+cd Deep-Learning/AIPC-Agent-Training
+
+python -m unittest discover -s tests -v
 ```
 
----
+预期输出（仅依赖标准库，不调用 GPU 或网络）：
 
-## 🚀 快速开始
+```text
+Ran 20 tests in <n>s
 
-### 环境准备
+OK
+```
+
+### 2. 安装依赖并准备数据集
 
 ```bash
 pip install -r requirements.txt
-# 或手动安装：
-pip install torch>=2.0.0 transformers>=4.56.1 "trl[all]>=0.26.0" datasets accelerate
-pip install openai  # 仅数据生成需要
+python download_and_prepare_data.py
 ```
 
-### 步骤 1: 监督微调 (V1.0 → V1.1)
+预期输出（摘自 [`logs/data_download.log`](logs/data_download.log)）：
+
+```text
+=== Converting SFT data ===
+Total SFT samples: 900
+SFT train: 850, val: 50
+
+=== Data preparation complete ===
+  data/aipc_code_feedback_v1.4.jsonl: 34 rows
+  data/aipc_feedback_v1.3.jsonl: 33 rows
+  data/aipc_sft_train.jsonl: 850 rows
+  data/aipc_sft_val.jsonl: 50 rows
+  data/aipc_style_dpo.jsonl: 33 rows
+```
+
+### 3. 运行 SFT 训练（V1.0 到 V1.1）
 
 ```bash
-# 生成训练数据（需要 Azure OpenAI API Key）
-export AZURE_OPENAI_API_KEY="<your-api-key>"
-export AZURE_OPENAI_ENDPOINT="<your-endpoint>"
-python generate_aipc_new_data.py --num 500 --output data/aipc_sft_train.jsonl
-
-# 运行 SFT 训练
 python train_sft_aipc.py \
     --model_name_or_path meta-llama/Llama-3.2-3B-Instruct \
     --train_file data/aipc_sft_train.jsonl \
     --val_file data/aipc_sft_val.jsonl \
-    --output_dir checkpoints/aipc_sft_v1
+    --output_dir checkpoints/aipc_sft_v1 \
+    --report_to none
 ```
 
-**训练数据格式 (SFT):**
-```json
-{"prompt": "在 Windows Studio Effects 中启用背景虚化后视频会议出现掉帧...", "completion": "针对 Windows Studio Effects 视频掉帧问题，建议按以下步骤排查..."}
-```
+预期输出（摘自 [`logs/sft_train_v2.log`](logs/sft_train_v2.log)）：
 
-**预期输出：**
-```
-🚀 Starting SFT Training...
-[Epoch 1/3] Loss: 1.234 | Eval Loss: 1.156
-[Epoch 2/3] Loss: 0.876 | Eval Loss: 0.823
-[Epoch 3/3] Loss: 0.654 | Eval Loss: 0.612
+```text
+{'train_runtime': 867.1941, 'train_samples_per_second': 2.941, 'train_steps_per_second': 0.187, 'train_loss': 0.20199016472439707, 'epoch': 3.0}
 ✅ Training complete. Model saved to checkpoints/aipc_sft_v1
 ```
 
-### 步骤 2: GRPO 强化 (V1.1)
+### 4. 运行混合奖励 GRPO、增量 DPO 与评测
+
+导出 Azure OpenAI 凭据，并确认 [`l5_hybrid_pipeline.py`](l5_hybrid_pipeline.py) 评测循环引用的基座权重位于 `/root/Llama-3.2-3B-Instruct`：
+
+```bash
+export AZURE_OPENAI_ENDPOINT="https://<your-apim-or-aoai-endpoint>/openai"
+export AZURE_OPENAI_API_KEY="<your-api-key>"
+python l5_hybrid_pipeline.py
+```
+
+预期输出（摘自 [`logs/l5_hybrid.log`](logs/l5_hybrid.log)）：
+
+```text
+[Test] Hybrid reward...
+  Good response: 0.664 (expect > 0.3)
+  Bad response:  -0.143 (expect < 0.1)
+  GRPO done in 3277s
+  V1.2 Style done
+  V1.3 Feedback done
+  V1.4 Code done
+AVERAGE                                                  4.5/10  5.0/10
+Improvement: +11.1%
+=== L5 PIPELINE COMPLETE ===
+```
+
+### 5. 运行独立 DPO、推理或 Agent Lightning 脚本
+
+按单阶段运行根目录脚本或查看中文并排推理对比（归档完整命令见 [`docs/RESULTS_CN.md`](docs/RESULTS_CN.md)）：
 
 ```bash
 python train_grpo_aipc.py
-# 输入:  checkpoints/aipc_sft_v1
-# 输出: checkpoints/aipc_grpo_v1.1
-```
-
-**GRPO 配置参数：**
-| 参数 | 值 | 说明 |
-|------|-----|------|
-| `num_generations` | 4 | 每个 prompt 的候选数 |
-| `temperature` | 0.7 | 采样多样性 |
-| `learning_rate` | 1e-6 | RL 保守学习率 |
-| `per_device_batch_size` | 4 | A100 80GB 优化 (需能被 num_generations 整除) |
-| `gradient_accumulation` | 8 | 有效 batch = 16 |
-
-### 步骤 3: DPO 风格优化 (V1.1 → V1.2)
-
-```bash
-# 生成风格偏好对
-python generate_style_dpo_data.py
-# 输出: data/aipc_style_dpo.jsonl (50 对)
-
-# 训练 DPO
 python train_dpo_style.py
-# 输入:  checkpoints/aipc_grpo_v1.1
-# 输出: checkpoints/aipc_dpo_v1.2
-```
-
-**DPO 数据格式：**
-```json
-{
-  "prompt": "什么是 AI PC？",
-  "chosen": [
-    {"role": "user", "content": "什么是 AI PC？"},
-    {"role": "assistant", "content": "AI PC 是集成了 NPU 的个人电脑，支持本地 AI 推理..."}
-  ],
-  "rejected": [
-    {"role": "user", "content": "什么是 AI PC？"},
-    {"role": "assistant", "content": "AI PC（人工智能 PC）是指具备高性能计算... [300+ 字冗长回答]"}
-  ]
-}
-```
-
-### 步骤 4: DPO IT 反馈 (V1.2 → V1.3)
-
-```bash
-# 模拟客户反馈
-python generate_feedback_v1.3.py
-# 输出: data/aipc_feedback_v1.3.jsonl (10 对)
-
-# 训练 DPO
 python train_dpo_v1.3.py
-# 输入:  checkpoints/aipc_dpo_v1.2
-# 输出: checkpoints/aipc_dpo_v1.3
-```
-
-**客户偏好信号：**
-- ✅ 包含编号步骤: `1.`, `2.`, `3.`
-- ✅ 包含具体数字: `32GB`, `INT8`, `pip install`
-- ✅ 实用指令优于理论
-- ❌ 拒绝过长回答 (>600 字符)
-
-### 步骤 5: DPO 代码专家 (V1.3 → V1.4)
-
-```bash
-# 生成带 AST 验证的代码偏好数据
-python generate_feedback_v1.4.py
-# 输出: data/aipc_code_feedback_v1.4.jsonl (10 对)
-
-# 训练 DPO
 python train_dpo_v1.4.py
-# 输入:  checkpoints/aipc_dpo_v1.3
-# 输出: checkpoints/aipc_dpo_v1.4
+python inference_aipc_sft.py --model checkpoints/aipc_dpo_v1.4 --compare
 ```
 
-**AST 验证逻辑：**
-```python
-import ast
-import re
-
-def has_valid_python(text):
-    """检查文本是否包含语法正确的 Python 代码块"""
-    code_blocks = re.findall(r'```python(.*?)```', text, re.DOTALL)
-    if not code_blocks:
-        return False, 0
-    
-    valid_blocks = 0
-    for block in code_blocks:
-        try:
-            ast.parse(block)
-            valid_blocks += 1
-        except SyntaxError:
-            pass
-    return valid_blocks > 0, valid_blocks
-```
-
----
-
-## 📊 训练数据汇总
-
-| 阶段 | 数据集 | 数量 | 格式 |
-|------|-------|------|------|
-| V1.1 SFT | `aipc_sft_train.jsonl` | 896 | `{prompt, completion}` |
-| V1.1 SFT 验证 | `aipc_sft_val.jsonl` | 47 | `{prompt, completion}` |
-| V1.2 DPO | `aipc_style_dpo.jsonl` | 50 | `{prompt, chosen, rejected}` |
-| V1.3 DPO | `aipc_feedback_v1.3.jsonl` | 10 | `{prompt, chosen, rejected}` |
-| V1.4 DPO | `aipc_code_feedback_v1.4.jsonl` | 10 | `{prompt, chosen, rejected}` |
-
----
-
-## 🔍 推理与对比
-
-### 基础推理
+运行并入章节的 Agent Lightning 数学推理流程（完整说明见 [`Agent-Lighting/README-CN.md`](Agent-Lighting/README-CN.md)）：
 
 ```bash
-python inference_aipc_sft.py \
-    --model checkpoints/aipc_dpo_v1.4 \
-    --prompt "如何在 AI PC 上部署 Llama 3 8B 模型？"
+cd Agent-Lighting
+conda env create -f agentL_h100.yml
+conda activate agentL
+python generate_training_data_gpt5_agl.py
+python train_math_agent_vllm.py
+python convert_checkpoint.py --checkpoint_dir checkpoints/math_agent/global_step_100 --base_model Qwen/Qwen2.5-3B-Instruct --output_dir merged_model
+bash run_full_evaluation_v5.sh
 ```
 
-### 版本对比
+### 某一步停下来时
 
-```bash
-# 对比 V1.2 vs V1.3
-python compare_v1.2_v1.3.py
+| 看到什么 | 怎么处理 |
+|---|---|
+| `DPO preference download failed: ... doesn't contain any data files`（`download_and_prepare_data.py`） | 正常回退：脚本会自动从 `bitext` 生成 `33` / `33` / `34` 对 DPO 数据。确认 `data/aipc_style_dpo.jsonl`、`data/aipc_feedback_v1.3.jsonl` 与 `data/aipc_code_feedback_v1.4.jsonl` 已写出即可。 |
+| `AZURE_OPENAI_API_KEY not set. Cannot generate data.`（`generate_aipc_new_data.py`） | 导出 `AZURE_OPENAI_API_KEY` 和 `AZURE_OPENAI_ENDPOINT`，或加 `--test` 生成本地样例，或直接用无需 API Key 的 `download_and_prepare_data.py`。 |
+| `l5_hybrid_pipeline.py` 打印的 `Good response` 停在 `0.45` 左右且 GPT 调节项始终为 `0.0` | `AZURE_OPENAI_ENDPOINT` 或 `AZURE_OPENAI_API_KEY` 仍为占位符，或接口返回非 200 状态码（`gpt_judge` 捕获异常后返回 `0.0`）；核对端点 URL、密钥与 `gpt-5.2` 部署名。 |
+| 第 4 步评测阶段报 `OSError` 或找不到 `/root/Llama-3.2-3B-Instruct` | 参照 `logs/download_llama.log` 将 `meta-llama/Llama-3.2-3B-Instruct` 下载到 `/root/Llama-3.2-3B-Instruct`，或在本地副本中修改硬编码评测路径。 |
+| GRPO 训练在 `num_generations=4` 时报 `OutOfMemoryError` | 把 `num_generations` 降到 `2`，`per_device_train_batch_size` 设为 `1`，`gradient_accumulation_steps` 提高到 `16`（见 [`docs/RESULTS_CN.md`](docs/RESULTS_CN.md)）。 |
+| V1.2–V1.4 增量 DPO 损失持平或上升 | 保持 `beta=0.1`，把学习率压到 `1e-7` 至 `5e-7`。 |
+| `FileNotFoundError: No .safetensors, .bin, or .pt files found in checkpoint directory!`（`convert_checkpoint.py`） | 向 `--checkpoint_path` 传入直接包含权重文件的目录路径。 |
+| `Error: Training data not found: ...`（`Agent-Lighting/train_math_agent_vllm.py`） | 先在 `Agent-Lighting/` 目录运行 `generate_training_data_gpt5_agl.py`、`prepare_gsm8k.py` 或 `prepare_math.py`。 |
+| `Error: Cannot find trained model!` 或 `Warning: inference_validation.py not found, skipping`（`Agent-Lighting/run_full_evaluation_v5.sh`） | 先 `export TRAINED_MODEL=/path/to/converted_model`；`inference_validation.py` 未提交在 `Agent-Lighting/` 中，且同时拉起两个 vLLM 服务（各占 `gpu_memory_utilization=0.35`）需要 80 GB 显存。 |
+| `Error: AZURE_OPENAI_API_KEY and AZURE_OPENAI_ENDPOINT must be set.`（`Agent-Lighting/judge_with_llm_agl.py`） | 运行判分脚本前先导出 `AZURE_OPENAI_ENDPOINT`、`AZURE_OPENAI_API_KEY`、`AZURE_OPENAI_DEPLOYMENT` 和 `AZURE_OPENAI_API_VERSION`。 |
 
-# 对比 V1.3 vs V1.4
-python compare_v1.3_v1.4.py
-```
-
-**对比输出示例（实际运行）：**
-
-```
-============================================================
- V1.1 GRPO Final 模型回答
-============================================================
-
-Q: 如何选购一台适合开发 AI 应用的 AI PC？
-A: 选购 AI PC 时，核心是要把"AI 算力与续航"放在最高位，而"整机性能"与"电池生命"则下沉。
-建议按以下流程：
-
-1) 明确目标与应用场景
-- 目标：是轻薄、强劲 AI 推理（如 NPU/GPU/CPU 协同）、还能维持"一台电池长时间"的电池供电能力？
-- 场景：游戏/视频/语音/端侧生态（如摄像头推理、语音助手、企业应用）。
-
-2) 选型要点
-- 主要选择：搭载 NPU（如 Intel Core Ultra 笔记本、Snapdragon X Elite）
-
-Q: 在笔记本上运行 7B 模型需要多少内存？
-A: 7B 模型的推理对内存的需求取决于推理算子优化、量化、输入形状...
-以优化后的 INT8/INT4 算子执行为例，可预计在 10~16 GB 内存下推理启动。
-
-============================================================
- V1.4 代码专家模型回答
-============================================================
-
-Q: 如何选购一台适合开发 AI 应用的 AI PC？
-A: 选购一台适合开发 AI 应用的 AI PC 时，需要关注以下几个核心要素：
-显卡、内存、存储、处理器、电池/续航、热管理与系统支持。
-
-1) 显卡：
-- 选择 NPU/AI 加速卡（如 Snapdragon X Elite、Intel Core Ultra 笔记本/客户端）
-- 评估带宽与功耗：确保 GPU/NPU 能够高效运行常用模型
-
-Q: 在笔记本上运行 7B 模型需要多少内存？
-A: 笔记本在"7B 模型"上的要求依赖以下几点：推理方式、内存压力、精度。
-
-1) 精度与推理方式
-- FP16/BF16：通常需要 16GB-24GB
-- INT8/INT4（量化）：可能降低到 8GB-16GB，但需要对模型做校准与评估
-```
-
----
-
-## ⚠️ 已知问题与解决方案
-
-### 问题 1: 小显存 GPU 上 GRPO OOM
-
-**症状：** GRPO 训练时 `num_generations=4` 报 `OutOfMemoryError`
-
-**解决方案：**
-```python
-# 减少生成数和 batch size
-GRPO_CONFIG = {
-    "num_generations": 2,  # 从 4 减少
-    "per_device_train_batch_size": 1,  # 从 2 减少
-    "gradient_accumulation_steps": 16,  # 增加以保持有效 batch
-}
-```
-
-### 问题 2: DPO Loss 不下降
-
-**症状：** DPO loss 持平或上升
-
-**根因：** 增量训练时学习率过高
-
-**解决方案：**
-```python
-# 增量 DPO 使用极小学习率
-training_args = DPOConfig(
-    learning_rate=1e-7,  # 非常保守
-    beta=0.1,  # 标准 DPO beta
-    num_train_epochs=5,  # 低学习率多跑几轮
-)
-```
-
-### 问题 3: 生成的代码有语法错误
-
-**症状：** V1.4 生成的代码无法通过 `ast.parse()`
-
-**根因：** 代码偏好数据量不足
-
-**解决方案：** 增加 `generate_feedback_v1.4.py` 的样本数量，确保 chosen/rejected 区分明显。
-
----
-
-## 💡 设计决策
-
-### 为什么用增量 DPO 而不是一次大 DPO？
-
-| 方案 | 优点 | 缺点 |
-|------|------|------|
-| **一次大 DPO** | 流程简单 | Catastrophic Forgetting（灾难性遗忘），难调试 |
-| **增量 DPO** | 针对性改进，易回滚 | 阶段更多 |
-
-我们选择增量 DPO 因为：
-1. 每个阶段有**明确的成功标准**（风格 → 反馈 → 代码）
-2. **更易调试**：如果 V1.4 代码质量下降，只需检查 V1.3→V1.4 阶段
-3. **便于回滚**：V1.4 有问题可以部署 V1.3
-
-### 为什么在 DPO 之前做 GRPO？
-
-GRPO 在偏好学习之前建立**质量基线**：
-- GRPO 教会"什么是好的 AI PC 回答"（关键词、结构、无幻觉）
-- DPO 再教"偏好哪种风格/格式"
-
-没有 GRPO，DPO 需要同时学习内容质量和风格，效果更差。
-
----
-
-## 📚 参考资料
-
-- **基座模型**: [meta-llama/Llama-3.2-3B-Instruct](https://huggingface.co/meta-llama/Llama-3.2-3B-Instruct)
-- **TRL 库**: [Transformer Reinforcement Learning](https://github.com/huggingface/trl)
-- **GRPO 论文**: [DeepSeekMath: Pushing the Limits of Mathematical Reasoning](https://arxiv.org/abs/2402.03300)
-- **DPO 论文**: [Direct Preference Optimization](https://arxiv.org/abs/2305.18290)
-
----
-
-*作者: 魏新宇 (Microsoft AI Lead Senior System Engineer) | 验证日期: 2026-01-02*
-
-## 并入本目录的早期内容
-
-下面这些目录在 2026-12-07 之前是独立项目，各自保留原来的 README 和文件；其中的日期、版本和结果以原文为准。
-
-- [Agent-Lighting/](Agent-Lighting/)：Agent Lightning端到端实践:深度推理训练验证
