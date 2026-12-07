@@ -6,11 +6,21 @@ tests/data/foundry_verify.json holds what tools/foundry.py verify recorded for o
 needs no Azure package.
 """
 import copy
+import importlib.util
 import json
+import sys
 from pathlib import Path
 from types import SimpleNamespace
 
-import pytest
+for _d in ("agent", "harness", "tools"):
+    _p = str(Path(__file__).resolve().parent.parent / _d)
+    if _p not in sys.path:
+        sys.path.insert(0, _p)
+
+if importlib.util.find_spec("pytest") is not None:
+    import pytest
+else:
+    pytest = SimpleNamespace(raises=None)
 
 import foundry
 

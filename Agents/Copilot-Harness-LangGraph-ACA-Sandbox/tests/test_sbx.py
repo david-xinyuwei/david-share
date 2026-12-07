@@ -1,12 +1,22 @@
 """Helpers of the controller (tools/sbx.py) and the sandbox plug-in of the harness, with a fake sandbox. Importing
 tools/sbx.py needs no Azure package and no Copilot SDK."""
 import contextlib
+import importlib.util
 import shlex
 import sys
 import types
+from pathlib import Path
 from types import SimpleNamespace
 
-import pytest
+for _d in ("agent", "harness", "tools"):
+    _p = str(Path(__file__).resolve().parent.parent / _d)
+    if _p not in sys.path:
+        sys.path.insert(0, _p)
+
+if importlib.util.find_spec("pytest") is not None:
+    import pytest
+else:
+    pytest = SimpleNamespace(fixture=lambda f: f, raises=None)
 
 import sbx
 

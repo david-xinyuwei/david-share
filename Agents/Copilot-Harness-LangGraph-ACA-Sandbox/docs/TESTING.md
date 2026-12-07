@@ -105,7 +105,7 @@ The checks look at outcomes in the sandbox and in the record, not at the path th
 
 ## Checks of `infra/foundry/verify.ps1`
 
-The variant in which Foundry hosts the harness ([step 8 of the README](../README.md#8-optional-let-microsoft-foundry-host-the-harness)). Each check is `PASS` or `FAIL` in the receipt, and all 13 always run. The checks of the turn read the same record as above, except that each call to the harness is a response of the harness agent: its tool calls with their results and its token counts, as the Responses API returns them.
+The variant in which Foundry hosts the harness ([step 8 of docs/SETUPS.md](SETUPS.md#8-optional-let-microsoft-foundry-host-the-harness)). Each check is `PASS` or `FAIL` in the receipt, and all 13 always run. The checks of the turn read the same record as above, except that each call to the harness is a response of the harness agent: its tool calls with their results and its token counts, as the Responses API returns them.
 
 | Check | Passes when |
 |---|---|
@@ -127,7 +127,7 @@ All 13 checks are functions of `tools/foundry.py`, built on the helpers of `tool
 
 ## Checks of `pc/verify.sh`
 
-Setup 2 ([Steps on one PC of the README](../README.md#steps-on-one-pc)). Each check is `PASS` or `FAIL` in `verify-<time>.json`. Required checks decide the exit code; observed checks are printed as `PASS (observed)` or `FAIL (observed)` and report what the model did with the values. Without options the checks of the model server, the command sandbox and the turn run; `--full` adds the two layers and turn 2, `--audit` the last check. In the run of the README all 26 ran.
+Setup 2 ([Steps on one PC in docs/SETUPS.md](SETUPS.md#steps-on-one-pc)). Each check is `PASS` or `FAIL` in `verify-<time>.json`. Required checks decide the exit code; observed checks are printed as `PASS (observed)` or `FAIL (observed)` and report what the model did with the values. Without options the checks of the model server, the command sandbox and the turn run; `--full` adds the two layers and turn 2, `--audit` the last check. In the run of the README all 26 ran.
 
 | Check | Kind | Passes when |
 |---|---|---|
@@ -162,6 +162,16 @@ The checks are functions of [`tools/checks.py`](../tools/checks.py), the same fi
 
 ## Offline tests
 
+Standard-library `unittest` suite (Python standard library only, no third-party packages, no network, no sign-in):
+
+```powershell
+python -m unittest discover -s tests -v
+```
+
+Expected: `Ran 28 tests in <n>s` and `OK`.
+
+Full `pytest` suite (runs the 71 pytest tests including `agent/graph.py` with a scripted LangGraph model plus the 28 `unittest` tests):
+
 ```powershell
 python -m venv .venv
 .\.venv\Scripts\Activate.ps1          # Linux/macOS: source .venv/bin/activate
@@ -169,10 +179,11 @@ python -m pip install -r tests/requirements.txt
 python -m pytest -q tests
 ```
 
-Expected: `71 passed`. No network, no sign-in, no Azure package and no Copilot SDK: the tests import `harness/policy.py`, `tools/checks.py`, `tools/caps_checks.py`, the functions of `tools/sbx.py` with a fake sandbox and a fake harness, `agent/graph.py` with a scripted model, `tools/foundry.py` with a fake Responses API, and the functions of `tools/pc.py` that read the kernel's connection log.
+Expected: `99 passed` (71 pytest + 28 unittest). No network, no sign-in, no Azure package and no Copilot SDK: the tests import `harness/policy.py`, `tools/checks.py`, `tools/caps_checks.py`, the functions of `tools/sbx.py` with a fake sandbox and a fake harness, `agent/graph.py` with a scripted model, `tools/foundry.py` with a fake Responses API, and the functions of `tools/pc.py` that read the kernel's connection log.
 
 | Test file | Tests | Checks |
 |---|---|---|
+| [`tests/test_offline.py`](../tests/test_offline.py) | 28 | standard-library `unittest` suite (no third-party packages): permission rules in `harness/policy.py`; `tools/sbx.py` helpers and waking plug-in; all 13 checks of `tools/foundry.py` on `tests/data/foundry_verify.json`; all 24 checks of `tools/checks.py` on `tests/data/verify_full.json`; all 47 checks across 13 capability tests in `tools/caps_checks.py` on `tests/data/caps_records.json`; `tools/pc.py` kernel outbound log parsing; SHA-256 parity of all 8 images against `images/SOURCES.json`; pricing arithmetic and README Results number parity against `results/showcase_run.json`, `results/foundry_run.json` and `results/pc_run.json`; AST checks of `agent/graph.py`, `harness/harness.py`, `harness/local_harness.py` and `pc/models.json` |
 | [`tests/test_policy.py`](../tests/test_policy.py) | 6 | the harness's permission rules: no custom tool other than `bash` is approved; files only inside the workspace folder; shell commands that stay in the workspace are approved, among them the here-document a model used to write the file; commands that download, delete, install, name a web address or leave the folder are refused; a `bash` command of the harness is read as the rules read a shell command; every other kind of request is refused |
 | [`tests/test_sbx.py`](../tests/test_sbx.py) | 12 | the controller with a fake sandbox: the allow-list holds only the hosts you listed; the policy body denies by default; status codes are parsed; only plain file names of the workspace are read; each command runs in a new shell in the workspace folder; a new conversation has its own thread, session and folder; the shell plug-in sends each command once, a stopped sandbox fails the plain plug-in and is resumed by the waking one, other errors are not retried; a turn without the harness starts none and the conversation goes on; a lost harness session keeps the LangGraph thread and the workspace folder |
 | [`tests/test_graph.py`](../tests/test_graph.py) | 3 | the LangGraph agent with a scripted model, a fake rates API and fake harness calls: one turn runs `convert_amount`, `ask_harness` and `read_sandbox_file` in the order the model asks for and records each with its result and duration; the thread goes on into a second turn, and a failed call to the harness is recorded as a failed tool call that the model answers, not as an error of the turn; tool results that are JSON become data again |

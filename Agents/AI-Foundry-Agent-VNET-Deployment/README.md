@@ -1,75 +1,23 @@
-# Azure AI Foundry Agent Service — BYO VNET Deployment & Verification
+# Azure AI Foundry Agent Service: BYO VNET Deployment, Private Link Verification, and Private Endpoint Hardening
 
-[![Azure](https://img.shields.io/badge/Azure-Foundry_Agent_Service-0078D4?logo=microsoftazure)](https://learn.microsoft.com/en-us/azure/foundry/agents/)
-[![BYO VNET](https://img.shields.io/badge/Network-BYO_VNET_(GA)-107c10)](https://learn.microsoft.com/en-us/azure/foundry/agents/how-to/virtual-networks)
-[![Template](https://img.shields.io/badge/IaC-Bicep_%2B_Terraform-ff8c00)](https://github.com/microsoft-foundry/foundry-samples/tree/main/infrastructure/infrastructure-setup-bicep/15-private-network-standard-agent-setup)
-[![License](https://img.shields.io/badge/License-MIT-yellow.svg)](../../LICENSE)
+[![Network](https://img.shields.io/badge/network-BYO%20VNET%20(GA)%20%2B%20Private%20Endpoint-0078D4)](#purpose)
+[![Templates](https://img.shields.io/badge/templates-Bicep%20Template%2015%20%2B%20Terraform%2015b-0078D4)](#results)
+[![Recorded](https://img.shields.io/badge/recorded-2026--06--15%20(first%20commit)-0078D4)](#results)
+[![Offline tests](https://img.shields.io/badge/offline%20tests-17%20unittest-0078D4)](docs/TESTING.md)
 
-> **Author**: Xinyu Wei (魏新宇) — Microsoft AI Lead Senior System Engineer
+Author: Xinyu Wei · [中文](README-CN.md)
 
-**English** | [中文](README-CN.md)
+## Purpose
 
----
+Enterprise teams deploying Azure AI Foundry Agent Service in isolated networks run into four recurring blockers: Class A subnet rejections during `CapabilityHost` creation in non-whitelisted regions, failed Project connections on Managed VNET preview templates, undocumented Assistants API `LIST` throttling, and preventing developers from exposing public endpoints or deploying unapproved models. This folder combines the validated BYO VNET deployment and verification scripts ([`scripts/deploy.sh`](scripts/deploy.sh), [`scripts/verify.sh`](scripts/verify.sh), [`scripts/cleanup.sh`](scripts/cleanup.sh); full reference in [`docs/GUIDE.md`](docs/GUIDE.md)) with the previously standalone [`AI-Agent-Private-Endpoint/`](AI-Agent-Private-Endpoint/) chapter merged here on `2026-12-07` (keeping its own README, screenshots, dates, and results intact). Together they answer 5 questions:
 
-End-to-end validated deployment of Azure AI Foundry Agent Service with BYO VNET (Bring Your Own Virtual Network) for network isolation. Includes deployment scripts, verification tools, subnet class testing results, documented pitfalls, and a deep dive into network isolation scope across Account / Project / Prompt Agent / Hosted Agent.
+1. Which RFC 1918 subnet address classes (`10.0.0.0/8`, `172.16.0.0/12`, `192.168.0.0/16`) succeed for BYO VNET Agent Service deployment and `CapabilityHost` creation across regions?
+2. From inside the BYO VNET, do Foundry endpoints resolve to private IPs and create Agents over Private Link, and how does BYO VNET compare against Managed VNET (Preview)?
+3. What control-plane rate limits, Account/Project/Agent isolation boundaries, and tool constraints apply under BYO VNET?
+4. How is a Foundry project locked down with Private Endpoint, Azure Bastion, and NAT Gateway so public access is blocked while a zero-public-IP Windows 10 VM reaches Agents and models privately?
+5. How can custom RBAC roles and Azure Policy restrict compute creation and enforce a model deployment whitelist inside that private Foundry project?
 
-### Running on Azure
-
-| Resource | Purpose | SKU |
-|----------|---------|-----|
-| Microsoft Foundry Account | Agent orchestration + CapabilityHost | S0 (AIServices) |
-| Azure Cosmos DB | Thread / conversation storage | GlobalDocumentDB |
-| Azure AI Search | Vector store | Standard |
-| Azure Storage | File storage | StorageV2 (ZRS/GRS) |
-| Virtual Network | BYO VNET with 2 subnets | — |
-| Private Endpoints × 4 | Foundry + Cosmos + Search + Storage | — |
-| Private DNS Zones × 6 | DNS resolution to private IPs | — |
-
-## Key Findings
-
-### Subnet Class Verification (Exhaustive Testing in Korea Central)
-
-All three RFC 1918 private address classes were tested:
-
-| Class | Subnet Range | Result | CapabilityHost | Error Message |
-|:-----:|-------------|:------:|:--------------:|---------------|
-| **A** | `10.0.0.0/24` | ❌ **Rejected** | ❌ Failed | `"Provided subnet must be of the proper address space. Please provide a subnet which has address space in the range of 172 or 192."` |
-| **B** | `172.16.0.0/24` | ✅ **Succeeded** | ✅ Succeeded | — |
-| **C** | `192.168.0.0/24` | ✅ **Succeeded** | ✅ Succeeded | — |
-
-### End-to-End Verification (Sweden Central)
-
-| Test | Result |
-|------|:------:|
-| BYO VNET deployment (Class C) | ✅ All 16 sub-deployments Succeeded |
-| DNS → Private IP from inside VNet | ✅ `192.168.1.8` |
-| Agent creation via API through Private Link | ✅ Agent created successfully |
-
-> **Conclusion**: BYO VNET Agent Service works with Class B (`172.16.x.x`) and Class C (`192.168.x.x`) in all supported regions. Class A (`10.x.x.x`) is only available in **18 specific regions** (see [Class A Region Whitelist](#class-a-region-whitelist) below). If your enterprise network requires Class A in a non-supported region, consider creating a dedicated `172.16.x.x` VNet and peering it with your existing `10.x.x.x` hub.
-
-### Class A Region Whitelist
-
-Class A (`10.x.x.x`) is **not universally supported**. It only works in the following 18 regions. All other regions (including Korea Central, East Asia, Southeast Asia, North Europe, Central US, West Europe) must use Class B or C.
-
-| # | Region | # | Region |
-|:-:|--------|:-:|--------|
-| 1 | Australia East | 10 | South Africa North |
-| 2 | Brazil South | 11 | South Central US |
-| 3 | Canada East | 12 | South India |
-| 4 | East US | 13 | Spain Central |
-| 5 | East US 2 | 14 | Sweden Central |
-| 6 | France Central | 15 | UAE North |
-| 7 | Germany West Central | 16 | UK South |
-| 8 | Italy North | 17 | West US |
-| 9 | Japan East | 18 | West US 3 |
-
-Source: [official template Limitations #3](https://github.com/microsoft-foundry/foundry-samples/tree/main/infrastructure/infrastructure-setup-bicep/15-private-network-standard-agent-setup), commit af94c90 (2026-06-03)
-
-> **Enterprise workaround**: For regions not on the whitelist (e.g., Korea Central), create a dedicated `172.16.x.x` VNet for Agent Service, then **VNet Peer** it with your existing `10.x.x.x` hub/landing zone.
-
----
-
-## Architecture
+The answers and recorded outputs are under [Results](#results). The full BYO VNET guide (all 4 deployment drills, 18-region Class A whitelist, 18-tool support matrix, template decision table, and Terraform links) is in [`docs/GUIDE.md`](docs/GUIDE.md); offline verification coverage and known script caveats are in [`docs/TESTING.md`](docs/TESTING.md); the merged Private Endpoint hardening walkthrough is in [`AI-Agent-Private-Endpoint/`](AI-Agent-Private-Endpoint/). To run the offline checks or reproduce the setup in your own Azure subscription, follow [Steps](#steps).
 
 ```mermaid
 flowchart TB
@@ -118,11 +66,162 @@ flowchart TB
     style DNS fill:#f3e5f5,stroke:#9c27b0
 ```
 
----
+What the figure shows: the BYO VNET topology deployed by official template `15-private-network-standard-agent-setup` and [`scripts/deploy.sh`](scripts/deploy.sh) (author's diagram). `agent-subnet` (`192.168.0.0/24`) is delegated to `Microsoft.App/environments` at the Foundry Account level, `pe-subnet` (`192.168.1.0/24`) hosts 4 Private Endpoints (AI Account, Cosmos DB, AI Search, Storage) plus the verification jumpbox VM, and 6 Private DNS Zones resolve all endpoints to private `192.168.1.x` addresses.
 
-## Quick Start
+Four things to know before you start:
 
-### Prerequisites
+- **Dates and preview status.** Neither original README recorded exact drill execution dates; the work is dated by the first commit in this repository (`2026-06-15`), alongside the official-source dates recorded in the guide (`2026-06-03` for official template 15 commit `af94c90`, `2026-05-26` / updated `2026-06-05` for MS Learn network isolation docs). As of `2026-06-15`, BYO VNET (`15-private-network-standard-agent-setup`) was GA, Managed VNET (`18-managed-virtual-network-preview`), template `16`, and Foundry IQ were Preview, and [`scripts/verify.sh`](scripts/verify.sh) called Assistants API `2024-07-01-preview`.
+- **Cost and mandatory purge.** Azure AI Search `Standard` SKU costs roughly `$8` per day. Deleting the resource group alone is not enough: you must purge the soft-deleted Cognitive Services account (`az cognitiveservices account purge`), or the delegated `agent-subnet` stays locked for future deployments.
+- **Unmodified legacy script caveats.** Existing scripts under `scripts/` and files inside [`AI-Agent-Private-Endpoint/`](AI-Agent-Private-Endpoint/) are preserved untouched. Before running [`scripts/verify.sh`](scripts/verify.sh) live, replace the redacted placeholder `--role "<resource-id>"` on line `77` with `Cognitive Services OpenAI Contributor` (see [If a step stops](#if-a-step-stops) and [`docs/TESTING.md`](docs/TESTING.md)); also note that `scripts/deploy.sh` prints a legacy hint mentioning `./test_agent.sh`, which does not exist in this folder.
+- **Evidence scope.** Results reflect single-environment deployment drills in `swedencentral`, `koreacentral`, `francecentral` (Managed VNET test), and `australiaeast`, not production SLAs.
+
+## Results
+
+5 results, in the order of the work:
+
+1. [RFC 1918 subnet class verification and regional whitelist](#result-1-rfc-1918-subnet-class-verification-and-regional-whitelist): in Korea Central, Class B (`172.16.0.0/24`) and Class C (`192.168.0.0/24`) passed all `16` sub-deployments (`4/4` Private Endpoints, `6/6` Private DNS Zones), while Class A (`10.0.0.0/24`) failed at `CapabilityHost` and is restricted to `18` regions.
+2. [End-to-end Private Link verification vs Managed VNET (Preview)](#result-2-end-to-end-private-link-verification-vs-managed-vnet-preview): in Sweden Central (Class C), all `16` sub-deployments succeeded, DNS inside the VNet resolved to `192.168.1.8` and `192.168.1.9`, and Agent creation returned HTTP `200`; Managed VNET template `18` failed with `InternalServerError` in both Sweden Central and France Central.
+3. [Control-plane rate limit, isolation scope, and tool boundaries](#result-3-control-plane-rate-limit-isolation-scope-and-tool-boundaries): `CREATE Agent` had `0` rejects across `10/25/50/100` concurrent requests, while `LIST Agents` (`100` threads × `200` calls) rejected `72/200` with HTTP `429` (`~128` RPM, `Retry-After: 59s`); VNET injection is Account-scoped, data isolation is Project-scoped, and tools behind VNET require template `19`.
+4. [Private Endpoint hardening with Bastion and NAT Gateway](#result-4-private-endpoint-hardening-with-bastion-and-nat-gateway): in [`AI-Agent-Private-Endpoint/`](AI-Agent-Private-Endpoint/) (`australiaeast`), disabling public network access blocked laptop access, while a Windows `10` VM with `0` public IPs, outbound NSG ports `80/443`, Azure Bastion, and a NAT Gateway (`4`-minute idle timeout) reached Agents and `gpt-4o` privately and blocked Internet inbound port `3389`.
+5. [Custom RBAC role and Azure Policy model whitelist](#result-5-custom-rbac-role-and-azure-policy-model-whitelist): in [`AI-Agent-Private-Endpoint/`](AI-Agent-Private-Endpoint/), the custom role `AI Developer without Compute` (`5` script variables) allowed invoking existing `gpt-4o` while blocking new deployments, and a subscription-level `deny` Azure Policy enforced `["gpt-4.1,2025-04-14", "gpt-4.1-mini,2025-04-14"]`, blocking unlisted `gpt-4o`.
+
+Where they come from: Results 1 to 3 come from the 4 deployment drills, concurrent stress test, and official template/MS Learn checks first committed on `2026-06-15` in [`docs/GUIDE.md`](docs/GUIDE.md) alongside [`scripts/deploy.sh`](scripts/deploy.sh), [`scripts/verify.sh`](scripts/verify.sh), and [`scripts/cleanup.sh`](scripts/cleanup.sh). Results 4 and 5 come from the network hardening, RBAC, and Azure Policy walkthrough first committed on `2026-06-15` and merged on `2026-12-07` in [`AI-Agent-Private-Endpoint/`](AI-Agent-Private-Endpoint/). Offline validation rules and caveats are in [`docs/TESTING.md`](docs/TESTING.md).
+
+### Result 1: RFC 1918 subnet class verification and regional whitelist
+
+Exhaustive subnet-class drills in `koreacentral` (Drills 2, 3, and 4 in [`docs/GUIDE.md`](docs/GUIDE.md#validated-drill-results)) tested all three RFC 1918 private address ranges with official Bicep template `15-private-network-standard-agent-setup`:
+
+| Subnet class | Tested subnet range (`koreacentral`) | Deployment result | CapabilityHost | Recorded error or detail |
+|---|---|---|---|---|
+| Class A (`10.0.0.0/8`) | `10.0.0.0/24` | Rejected | Failed | `"Provided subnet must be of the proper address space. Please provide a subnet which has address space in the range of 172 or 192."` |
+| Class B (`172.16.0.0/12`) | `172.16.0.0/24` (`agent-subnet`) + `172.16.1.0/24` (`pe-subnet`) | Succeeded | Succeeded | All `16` sub-deployments Succeeded (`main: Succeeded`) |
+| Class C (`192.168.0.0/16`) | `192.168.0.0/24` (`agent-subnet`) + `192.168.1.0/24` (`pe-subnet`) | Succeeded | Succeeded | All `16` sub-deployments Succeeded; `4/4` Private Endpoints; `6/6` Private DNS Zones |
+
+Per [official template Limitations #3](https://github.com/microsoft-foundry/foundry-samples/tree/main/infrastructure/infrastructure-setup-bicep/15-private-network-standard-agent-setup) (commit `af94c90`, `2026-06-03`), Class A (`10.x.x.x`) works in only `18` regions (full 18-region table in [`docs/GUIDE.md`](docs/GUIDE.md#class-a-region-whitelist)); Class B and Class C work in all Agent Service regions. Enterprises using `10.x.x.x` in an unlisted region (such as Korea Central, East Asia, Southeast Asia, North Europe, Central US, or West Europe) can create a dedicated `172.16.x.x` VNet for Agent Service and VNet-peer it with the existing `10.x.x.x` hub.
+
+### Result 2: End-to-end Private Link verification vs Managed VNET (Preview)
+
+In Drill 1 (`swedencentral`, Class C, jumpbox VM inside `pe-subnet`), all `16` sub-deployments succeeded and the in-VNet verification check returned:
+
+```text
+<your-resource>.cognitiveservices.azure.com -> 192.168.1.8 [PRIVATE]
+<your-resource>.openai.azure.com -> 192.168.1.9 [PRIVATE]
+Token: OK
+Create Agent: HTTP 200
+ID: asst_URPw1iZyFgpFGAcECD2ahQVM
+ALL TESTS PASSED
+```
+
+Comparing official BYO VNET against Managed VNET (Preview) across Sweden Central and France Central drills ([`docs/GUIDE.md`](docs/GUIDE.md#managed-vnet-vs-byo-vnet)):
+
+| Comparison dimension | BYO VNET (template `15`, Terraform `15b`) | Managed VNET (template `18`, Terraform `18`) |
+|---|---|---|
+| Release status (as of `2026-06-15`) | GA | Public Preview |
+| Production suitability | Recommended | Not for production |
+| VNet control and peering | Full customer VNet control; VNet Peering supported | Microsoft-managed; VNet Peering not possible |
+| Firewall | Bring your own | Managed |
+| Recorded drill result | `16` sub-deployments Succeeded; Agent created via Private Link (`HTTP 200`) | Failed with `InternalServerError` on Project connections in both Sweden Central and France Central even with feature flag registered |
+
+Two script bugs were also identified and recorded during these drills (`docs/GUIDE.md`): `deploy.sh` quota lookup was tightened to exact match `OpenAI.<sku>.<model>`, and `401 PermissionDenied` on Agent creation required `Cognitive Services OpenAI Contributor` at Account scope in addition to `Cognitive Services Contributor`.
+
+### Result 3: Control-plane rate limit, isolation scope, and tool boundaries
+
+Concurrent stress testing on the Assistants API recorded an undocumented `LIST` rate limit while `CREATE` showed zero rejections up to `100` concurrent calls ([`docs/GUIDE.md`](docs/GUIDE.md#control-plane-rate-limit)):
+
+| Assistants API operation | Tested concurrency / volume | Recorded result |
+|---|---|---|
+| `CREATE Agent` | `10/25/50/100` concurrent requests | All succeeded (`0` rejects at `100` concurrent) |
+| `LIST Agents` | `100` threads × `200` calls | `72/200` rejected (HTTP `429`), rate-limited at `~128` RPM with `Retry-After: 59s` (`1`-minute window) |
+
+Network isolation in Microsoft Foundry operates at 3 distinct scopes ([`docs/GUIDE.md`](docs/GUIDE.md#network-isolation-scope)):
+
+| Isolation level | What it controls | Key architectural constraint |
+|---|---|---|
+| Foundry Account | VNET injection (`agent-subnet` delegated to `Microsoft.App/environments` via `CapabilityHost`) | Shared by every Project and Agent under the Account; separate VNets require separate Foundry Accounts |
+| Foundry Project | Data isolation (Cosmos DB containers `<projectId>-thread-message-store`, Storage containers, AI Search, Managed Identity) | Agents in one Project cannot access another Project's data resources |
+| Individual Agent | No per-agent network or data boundary | All Agents in the same Project share thread storage, file storage, and search indexes |
+
+Both Prompt Agents and Hosted Agents inherit the Account's `CapabilityHost` VNET injection, but Hosted Agents add two constraints as of `2026-05-26`: VNET must be configured at Account creation time, and ACR must keep public network access enabled. For tool availability under VNET (updated `2026-06-05`, source dated `2026-05-26`) and the 9-template decision matrix (`15`, `19`, `17`, `16`, `18`, `15a`, `11`, `41`, `40`), see [`docs/GUIDE.md`](docs/GUIDE.md#tool-support-under-network-isolation); tools deployed behind VNET (MCP, OpenAPI, Azure Functions, A2A) require [template 19](https://github.com/microsoft-foundry/foundry-samples/tree/main/infrastructure/infrastructure-setup-bicep/19-private-network-agent-tools).
+
+### Result 4: Private Endpoint hardening with Bastion and NAT Gateway
+
+The merged chapter [`AI-Agent-Private-Endpoint/`](AI-Agent-Private-Endpoint/) hardens an Azure AI Foundry project in `australiaeast` (`A100VM_group`, VNet `A100VM-vnet`) using three Azure networking controls:
+
+| Hardening control | Configuration in `AI-Agent-Private-Endpoint/` | Verified outcome |
+|---|---|---|
+| AI Foundry Private Endpoint | Placed in `A100VM-vnet/default`; public network access disabled | Laptop access to both AI Agent and Azure OpenAI models blocked |
+| Workload Windows `10` VM | Same subnet `default`; `0` public IPs; NSG blocks all inbound ports, opens egress `80/443` | Internet inbound `Test-NetConnection -Port 3389` failed; no public exposure |
+| Azure Bastion | Dedicated subnet `A100VM-vnet/AzureBastionSubnet` | Admin connects over HTTPS without exposing RDP/SSH |
+| Subnet NAT Gateway | `natgw-pe` + static Standard public IP `natgw-ip` (`--idle-timeout 4` min) on `default` | Inside VM: `nslookup ai.azure.com` and `Test-NetConnection ai.azure.com -Port 443` succeeded; Foundry Agents and `gpt-4o` worked |
+
+<img src="AI-Agent-Private-Endpoint/images/2.png" width="900" alt="Azure Portal Networking pane for AI Foundry resource aifoundrype with Public network access set to Disabled so all public networks including the internet cannot access the resource.">
+
+Screenshot from [`AI-Agent-Private-Endpoint/`](AI-Agent-Private-Endpoint/): Azure Portal Networking pane with public network access disabled on the Foundry resource.
+
+<img src="AI-Agent-Private-Endpoint/images/11.png" width="900" alt="Azure AI Foundry Agents playground accessed inside the zero-public-IP Windows 10 VM over Azure Bastion, showing active Agent configuration with gpt-4o after private endpoint hardening.">
+
+Screenshot from [`AI-Agent-Private-Endpoint/`](AI-Agent-Private-Endpoint/): Agents playground working inside the Windows `10` VM connected over Azure Bastion while public access from a laptop is blocked.
+
+### Result 5: Custom RBAC role and Azure Policy model whitelist
+
+The same chapter [`AI-Agent-Private-Endpoint/`](AI-Agent-Private-Endpoint/) pairs network isolation with two governance controls:
+
+| Governance control | Scope and definition | Verified outcome |
+|---|---|---|
+| Custom RBAC role (`AI Developer without Compute`) | `role.json` assigned to `user@example.onmicrosoft.com` via `az role definition create` and `az role assignment create` (`5` configurable shell variables) | User can invoke existing `gpt-4o` deployment in Foundry Portal, but cannot create new deployments or managed compute |
+| Azure Policy (`Allowed AI models`) | Subscription-scoped `deny` policy on `Microsoft.CognitiveServices/accounts/deployments` with parameter `["gpt-4.1,2025-04-14", "gpt-4.1-mini,2025-04-14"]` | Unlisted `gpt-4o` deployment blocked (`RequestDisallowedByPolicy`); whitelisted deployment succeeded |
+
+<img src="AI-Agent-Private-Endpoint/images/23.png" width="900" alt="Azure AI Foundry deployment screen showing gpt-4o deployment blocked with RequestDisallowedByPolicy because gpt-4o is not in the Azure Policy allowedModels whitelist.">
+
+Screenshot from [`AI-Agent-Private-Endpoint/`](AI-Agent-Private-Endpoint/): deployment of unlisted `gpt-4o` rejected by Azure Policy (`RequestDisallowedByPolicy`).
+
+<img src="AI-Agent-Private-Endpoint/images/24.png" width="900" alt="Azure AI Foundry deployment screen showing a whitelisted model deployment succeeding under the subscription-level Azure Policy.">
+
+Screenshot from [`AI-Agent-Private-Endpoint/`](AI-Agent-Private-Endpoint/): deployment of a whitelisted model succeeding under the same policy.
+
+Caveat on the untouched chapter snippet: the chapter's policy JSON checks `Microsoft.CognitiveServices/accounts/deployments/model.name` while its parameter example shows comma-joined `["gpt-4.1,2025-04-14", "gpt-4.1-mini,2025-04-14"]` strings; verify the exact field-to-parameter match in your subscription before enforcing in production.
+
+## Steps
+
+Start with the offline tests, then run the BYO VNET scripts or the optional Private Endpoint hardening workflow in your own Azure subscription.
+
+| Order | Where | What | Command | Takes about |
+|---|---|---|---|---|
+| 1 | your machine | sparse checkout this folder and run the `17` offline tests | `git clone --filter=blob:none --sparse ...` and `python -m unittest discover -s tests` | under 2 seconds (tests only) |
+| 2 | your machine | sign in to Azure, register `8` resource providers, clone `foundry-samples` | `az login`, `./scripts/deploy.sh --register-providers`, `git clone https://github.com/microsoft-foundry/foundry-samples.git` | not recorded |
+| 3 | your machine + Azure | deploy BYO VNET Agent Service (template `15`) | `./scripts/deploy.sh --region swedencentral --name myagent --resource-group rg-agent-sweden --template-dir ...` | approximately 20–30 minutes |
+| 4 | your machine + VNet jumpbox | create jumpbox VM and test private DNS + Agent API | `./scripts/verify.sh --resource-group rg-agent-sweden --vnet-name agent-vnet --account-name <your-account-name>` | not recorded (includes 120 s fixed waits) |
+| 5 | your machine + Azure | delete resource group and purge Cognitive Services account | `./scripts/cleanup.sh --resource-group rg-agent-sweden --account-name <your-account-name> --region swedencentral` | not recorded (includes 120 s pre-purge wait) |
+| 6 | Azure Portal + your machine (optional) | Private Endpoint + Bastion + NAT Gateway + custom RBAC + Azure Policy | Follow [`AI-Agent-Private-Endpoint/`](AI-Agent-Private-Endpoint/) (`az network nat gateway create`, `az role definition create`) | not recorded |
+
+Prerequisites:
+
+- **Roles.** `Owner`, or `Contributor` plus `Role Based Access Control Administrator`, on the target subscription or resource group so template `15` and `verify.sh` can create RBAC role assignments.
+- **Quota.** Available model quota in the target region (default `gpt-4o`, `Standard`, capacity `30` thousand TPM; `koreacentral` example uses `gpt-4o-mini`, `GlobalStandard`). Check with `az cognitiveservices usage list --location <region>`.
+- **Region and subnet class.** Use Class B (`172.16.0.0/24`) or Class C (`192.168.0.0/24`) in any Agent Service region; use Class A (`10.0.0.0/24`) only in the `18` whitelisted regions in [`docs/GUIDE.md`](docs/GUIDE.md#class-a-region-whitelist).
+- **Tools.** Python `3.11+` for offline tests; Bash, Azure CLI (`az`), and Git for live deployment scripts (`scripts/*.sh`).
+- **Cost.** Azure AI Search `Standard` SKU bills roughly `$8` per day plus VM/NAT Gateway/Bastion costs while deployed. Delete and purge resources after testing.
+
+### 1. Get the code and run the offline tests
+
+```powershell
+git clone --filter=blob:none --sparse https://github.com/david-xinyuwei/david-share.git
+cd david-share
+git sparse-checkout set Agents/AI-Foundry-Agent-VNET-Deployment
+cd Agents/AI-Foundry-Agent-VNET-Deployment
+
+python -m unittest discover -s tests
+```
+
+The last command needs no Azure access and ends with:
+
+```text
+Ran 17 tests in <n>s
+
+OK
+```
+
+### 2. Sign in, register providers, and clone the official template
 
 ```bash
 # 1. Login to Azure
@@ -135,7 +234,16 @@ az login
 git clone https://github.com/microsoft-foundry/foundry-samples.git
 ```
 
-### Deploy
+Expected output from `--register-providers`:
+
+```text
+=== Registering required resource providers ===
+  Registering Microsoft.KeyVault...
+  ...
+=== All providers registered ===
+```
+
+### 3. Deploy BYO VNET Agent Service
 
 ```bash
 # Deploy to Sweden Central (Class C subnet, Standard SKU)
@@ -155,7 +263,18 @@ git clone https://github.com/microsoft-foundry/foundry-samples.git
   --template-dir foundry-samples/infrastructure/infrastructure-setup-bicep/15-private-network-standard-agent-setup
 ```
 
-### Verify (from inside VNet)
+Expected deployment outcome (recorded in Drill 2):
+
+```text
+All 16 sub-deployments Succeeded (including CapabilityHost)
+VNet: 192.168.0.0/24 (agent-subnet) + 192.168.1.0/24 (pe-subnet)
+Private Endpoints: 4/4 Succeeded
+Private DNS Zones: 6/6 Configured
+```
+
+### 4. Verify DNS and Agent creation from inside the VNet
+
+Before running [`scripts/verify.sh`](scripts/verify.sh) live, note that line `77` keeps a redacted placeholder `--role "<resource-id>"`; pass `Cognitive Services OpenAI Contributor` in your local copy or assign that role to the jumpbox Managed Identity at the Foundry account scope.
 
 ```bash
 # Deploy jumpbox VM + run end-to-end verification
@@ -165,23 +284,9 @@ git clone https://github.com/microsoft-foundry/foundry-samples.git
   --account-name <your-account-name>
 ```
 
-### Cleanup
+Expected output (recorded in Drill 1):
 
-```bash
-./scripts/cleanup.sh \
-  --resource-group rg-agent-sweden \
-  --account-name <your-account-name> \
-  --region swedencentral
-```
-
-> ⚠️ **Cost warning**: AI Search Standard SKU costs ~$8/day. Delete resources promptly after testing.
-
-### Validated Drill Results
-
-The following are actual outputs from independent deployment drills:
-
-**Drill 1 — Sweden Central, Class C (end-to-end with jumpbox)**:
-```
+```text
 <your-resource>.cognitiveservices.azure.com -> 192.168.1.8 [PRIVATE]
 <your-resource>.openai.azure.com -> 192.168.1.9 [PRIVATE]
 Token: OK
@@ -190,231 +295,68 @@ ID: asst_URPw1iZyFgpFGAcECD2ahQVM
 ALL TESTS PASSED
 ```
 
-**Drill 2 — Korea Central, Class C (deployment verification)**:
-```
-All 16 sub-deployments Succeeded (including CapabilityHost)
-VNet: 192.168.0.0/24 (agent-subnet) + 192.168.1.0/24 (pe-subnet)
-Private Endpoints: 4/4 Succeeded
-Private DNS Zones: 6/6 Configured
-```
+### 5. Delete and purge resources
 
-**Drill 3 — Korea Central, Class A (falsification test)**:
-```
-CapabilityHost: FAILED
-Error: "Provided subnet must be of the proper address space.
-        Please provide a subnet which has address space in the range of 172 or 192."
-VNet: 10.0.0.0/24 — created successfully
-AI Account — FAILED at CapabilityHost creation
+```bash
+./scripts/cleanup.sh \
+  --resource-group rg-agent-sweden \
+  --account-name <your-account-name> \
+  --region swedencentral
 ```
 
-**Drill 4 — Korea Central, Class B (exhaustive verification)**:
+Expected tail output:
+
+```text
+=== Cleanup complete ===
 ```
-All 16 sub-deployments Succeeded (including CapabilityHost)
-VNet: 172.16.0.0/24 (agent-subnet) + 172.16.1.0/24 (pe-subnet)
-main: Succeeded
+
+### 6. Private Endpoint hardening, custom RBAC, and Azure Policy (optional)
+
+Follow [`AI-Agent-Private-Endpoint/`](AI-Agent-Private-Endpoint/) to disable public access, attach the Private Endpoint, deploy the Windows `10` VM (`0` public IPs) + Azure Bastion, attach the subnet NAT Gateway, and verify from inside the VM over Bastion:
+
+```bash
+az network public-ip create \
+  --resource-group $RG \
+  --name $PIP_NAME \
+  --sku Standard \
+  --allocation-method Static \
+  --location $LOC
+
+az network nat gateway create \
+  --resource-group $RG \
+  --name $NATGW_NAME \
+  --location $LOC \
+  --public-ip-addresses $PIP_NAME \
+  --idle-timeout 4
+
+az network vnet subnet update \
+  --resource-group $RG \
+  --vnet-name $VNET \
+  --name $SUBNET \
+  --nat-gateway $NATGW_NAME
 ```
 
-**Bugs found and fixed during testing**:
-| Bug | Root Cause | Fix |
-|-----|-----------|-----|
-| `deploy.sh` quota check matched too many models | Fuzzy string match | Changed to exact match `name == f'OpenAI.{sku}.{model}'` |
-| `verify.sh` Agent creation returned 401 PermissionDenied | `Cognitive Services Contributor` lacks `assistants/write` data action | Added `Cognitive Services OpenAI Contributor` role at Account scope |
+Inside the Windows `10` VM (via Bastion), run:
 
----
+```powershell
+nslookup ai.azure.com
+Test-NetConnection ai.azure.com -Port 443
+```
 
-## Common Deployment Scenarios & Troubleshooting
+Expected result: outbound port `443` to `ai.azure.com` succeeds through NAT Gateway, Agents and `gpt-4o` answer in Foundry Portal, and inbound `Test-NetConnection -Port 3389` from the Internet fails.
 
-| Scenario | Template | Typical Result | Root Cause & Fix |
-|----------|---------|:--------------:|-----------------|
-| **Community/3rd-party Bicep template** | Non-official | Agent creation fails — missing permissions | RBAC roles not auto-assigned. Switch to [official template](https://github.com/microsoft-foundry/foundry-samples/tree/main/infrastructure/infrastructure-setup-bicep/15-private-network-standard-agent-setup) + ensure `Owner` or `RBAC Administrator` |
-| **Official BYO VNET** | `15-private-network-standard-agent-setup` | ✅ Succeeds | Recommended path for production |
-| **Official Managed VNET (Preview)** | `18-managed-virtual-network-preview` | ❌ `InternalServerError` on Project connections | Preview product bug — connections to AI Search/Cosmos DB fail even with feature flag registered |
+### If a step stops
 
----
+| You see | Do |
+|---|---|
+| `ERROR: --resource-group is required` or `ERROR: --template-dir is required` | pass both `--resource-group <rg>` and `--template-dir <path-to-template-15>` to `./scripts/deploy.sh` |
+| `ERROR: --name must be lowercase, no hyphens, max 10 characters` or `not a valid storage account name` | shorten `--name` to at most `10` lowercase letters/digits with no hyphens |
+| `WARNING: Need <cap> but only <avail> available!` or silent model deployment failure | check quota with `az cognitiveservices usage list --location <region>`, lower `--capacity`, or switch model/SKU (for example `--model gpt-4o-mini --sku GlobalStandard`) |
+| `Provided subnet must be of the proper address space. Please provide a subnet which has address space in the range of 172 or 192.` | use Class B (`172.16.0.0/24`) or Class C (`192.168.0.0/24`), or peer a dedicated `172.16.x.x` VNet with your `10.x.x.x` hub |
+| `CapabilityHost` fails due to unregistered providers | run `./scripts/deploy.sh --register-providers` first |
+| `Invalid vnet resource ID` or subnet already in use on redeployment | list deleted accounts with `az cognitiveservices account list-deleted -o table` and purge them with `az cognitiveservices account purge --name <name> --resource-group <rg> --location <region>` |
+| `401 PermissionDenied` during Agent creation in `verify.sh` | assign `Cognitive Services OpenAI Contributor` at the Foundry account scope (and replace the `--role "<resource-id>"` placeholder on `scripts/verify.sh` line `77` before live runs) |
+| `Cannot proceed without token. Check Managed Identity setup.` | confirm system-assigned Managed Identity is enabled on the jumpbox VM and wait for RBAC propagation |
+| `InternalServerError` on Project connections with Managed VNET (`18-managed-virtual-network-preview`) | switch to GA BYO VNET official template `15-private-network-standard-agent-setup` |
+| HTTP `429` with `Retry-After: 59s` when polling `LIST Agents` | reduce client polling frequency, spread workloads across multiple Projects, and add exponential backoff with jitter |
 
-## Common Deployment Pitfalls
-
-| # | Pitfall | Symptom | Fix |
-|:-:|---------|---------|-----|
-| 1 | **Quota exhaustion** | Model deployment fails silently | Check quota first: `az cognitiveservices usage list --location <region>` |
-| 2 | **Resource Provider not registered** | CapHost creation fails | Run `./scripts/deploy.sh --register-providers` |
-| 3 | **Orphaned CapabilityHost** | "Invalid vnet resource ID" on redeployment | Must **delete AND purge** the Cognitive Services account |
-| 4 | **Storage account naming** | "not a valid storage account name" | Keep `--name` short (≤10 chars), lowercase, no hyphens |
-| 5 | **Subnet already in use** | Deployment blocked | Each Foundry resource needs exclusive agent subnet. Purge previous accounts |
-
----
-
-## Region & Subnet Class Support
-
-Per the [official template](https://github.com/microsoft-foundry/foundry-samples/tree/main/infrastructure/infrastructure-setup-bicep/15-private-network-standard-agent-setup):
-
-| Subnet Class | IP Range | GA Regions |
-|:------------:|----------|-----------|
-| **A** | `10.0.0.0/8` | **18 regions only** (whitelist — see [Class A Region Whitelist](#class-a-region-whitelist) above). Not supported in Korea Central, East Asia, Southeast Asia, North Europe, Central US, West Europe, and all other unlisted regions. |
-| **B** | `172.16.0.0/12` | **All Agent Service regions** |
-| **C** | `192.168.0.0/16` | **All Agent Service regions** |
-
-Source: [official template Limitations #3](https://github.com/microsoft-foundry/foundry-samples/tree/main/infrastructure/infrastructure-setup-bicep/15-private-network-standard-agent-setup) (2026-06-03)
-
-> For enterprises using `10.x.x.x` in a non-Class-A region: create a dedicated `172.16.x.x` VNet for Agent Service and peer it with your existing `10.x.x.x` hub VNet.
-
----
-
-## Control Plane Rate Limit
-
-Concurrent stress testing revealed an **undocumented Control Plane rate limit** on the Assistants API:
-
-| Operation | Concurrency | Result |
-|-----------|:-----------:|--------|
-| CREATE Agent | 10/25/50/100 | ✅ All succeeded (0 rejects at 100 concurrent) |
-| **LIST Agents** | **100 threads × 200 calls** | **❌ 72/200 rejected (429)** |
-
-**LIST operations are rate-limited at ~128 RPM with `Retry-After: 59s`** (1-minute window). CREATE operations showed no limit up to 100 concurrent requests.
-
-**Impact**: Applications that frequently poll the LIST API (e.g., Portal UI with 100+ concurrent users) will hit 429 errors.
-
-**Mitigations**:
-1. Reduce polling frequency in custom clients
-2. Spread users across multiple Projects
-3. Implement exponential backoff with jitter
-
----
-
-## Tool Support Under Network Isolation
-
-Per [MS Learn](https://learn.microsoft.com/en-us/azure/foundry/how-to/configure-private-link) (updated 2026-06-05, source dated 2026-05-26):
-
-| Tool | VNET Support | Traffic Flow |
-|------|:------------:|-------------|
-| MCP Tool (Private) | ✅ | Through VNet subnet |
-| Azure AI Search | ✅ | Through private endpoint |
-| Code Interpreter | ⚠️ Partial | Microsoft backbone. Works without files. File upload/download not supported; use SDK to create a container with required files and pass `container_id` as workaround |
-| Function Calling | ✅ | Microsoft backbone |
-| Bing Grounding | ✅ | Public endpoint |
-| Websearch | ✅ | Public endpoint |
-| SharePoint Grounding | ✅ | Public endpoint |
-| Foundry IQ (Preview) | ✅ | Via MCP |
-| OpenAPI tool | ✅ | Through VNet subnet |
-| Azure Functions | ✅ | Through VNet subnet |
-| Agent-to-Agent (A2A) | ✅ | Through VNet subnet |
-| File Search | ❌ | Under development |
-| Browser Automation | ❌ | Under development |
-| Computer Use | ❌ | Under development |
-| Image Generation | ❌ | Under development |
-| Logic Apps | ❌ | Under development |
-| Fabric Data Agent | ❌ | Fabric resource must have public network access enabled |
-| Workflow Agents | ⚠️ Partial | Inbound only; outbound VNET injection not supported |
-
-> **Template 19**: For tools behind VNET (MCP, OpenAPI, Azure Functions, A2A), use [template 19 — private-network-agent-tools](https://github.com/microsoft-foundry/foundry-samples/tree/main/infrastructure/infrastructure-setup-bicep/19-private-network-agent-tools) instead of template 15.
-
----
-
-## Network Isolation Scope
-
-Network isolation in Foundry operates at **three distinct levels**. Understanding which level controls what is critical for architecture design:
-
-| Level | What it controls | Key facts |
-|-------|-----------------|----------|
-| **Foundry Account** | VNET injection (subnet delegation) | The `agent-subnet` is delegated to `Microsoft.App/environments` at the **Account** level via CapabilityHost. Once configured, every Project and every Agent under this Account inherits the same VNET. "Network injection is account-scoped, not project-scoped." — [official template docs](https://github.com/microsoft-foundry/foundry-samples/tree/main/infrastructure/infrastructure-setup-bicep/15-private-network-standard-agent-setup) |
-| **Foundry Project** | Data isolation | "Agents in one project cannot access resources from another. Projects are currently the unit of sharing and isolation in Foundry." Each Project gets its own Cosmos DB containers (`<projectId>-thread-message-store`, etc.) and Storage containers. — [official template docs, Core Components](https://github.com/microsoft-foundry/foundry-samples/tree/main/infrastructure/infrastructure-setup-bicep/15-private-network-standard-agent-setup) |
-| **Individual Agent** | Nothing (no per-agent isolation) | All agents within the same Project share the same file storage, thread storage, and search indexes. There is no per-agent network boundary or per-agent data boundary. |
-
-### Prompt Agent vs Hosted Agent under VNET
-
-Both agent types support VNET. The network injection applies identically because it is bound to the Account, not to the agent type.
-
-> "The same networking injection for outbound traffic applies for both types of agents you create, prompt and hosted agents."
-> — [MS Learn — Outbound network isolation](https://learn.microsoft.com/en-us/azure/foundry/how-to/configure-private-link#deep-dive-into-network-injection-for-agent-service-and-evaluations) (2026-05-26)
-
-| | Prompt Agent | Hosted Agent |
-|--|:------------:|:------------:|
-| **VNET support** | ✅ | ✅ |
-| **How it gets VNET** | Inherits from Account CapabilityHost | Inherits from Account CapabilityHost |
-| **Has its own container runtime?** | No (stateless API calls) | Yes (custom container in `Microsoft.App/environments`) |
-| **Extra VNET constraints** | None | ① Must configure VNET **at Account creation time** — cannot add later. ② ACR must have **public network access enabled** (private ACR not yet supported). |
-| **Reads Skills via** | Toolbox MCP (`resources/read`) | Local files inside container (`skills/*/SKILL.md`) |
-
-Source: [MS Learn — Limitations](https://learn.microsoft.com/en-us/azure/foundry/agents/how-to/virtual-networks#limitations)
-
-### Why VNET injection is Account-scoped
-
-The CapabilityHost resource delegates the `agent-subnet` to `Microsoft.App/environments`. This delegation happens once per Foundry Account. All Projects under that Account share the same delegated subnet. You cannot assign different subnets to different Projects or different Agents.
-
-**Implication for multi-region / multi-tenant architectures**: To achieve network isolation **between** workloads (e.g., domestic vs. overseas), use **separate Foundry Accounts** in separate VNets — not separate Projects under one Account.
-
-### What is shared vs isolated
-
-| Resource | Shared across Projects? | Shared across Agents in same Project? |
-|----------|:----------------------:|:------------------------------------:|
-| VNet / Subnet | ✅ Shared (Account-level) | ✅ Shared |
-| Model deployments | ✅ Shared (Account-level) | ✅ Shared |
-| Cosmos DB (threads) | ❌ Per-Project containers | ✅ Shared within Project |
-| Storage (files) | ❌ Per-Project containers | ✅ Shared within Project |
-| AI Search (vectors) | ❌ Per-Project | ✅ Shared within Project |
-| Managed Identity | ❌ Per-Project | ✅ Shared within Project |
-
-Source: [official template docs — Core Components, Limitations #6](https://github.com/microsoft-foundry/foundry-samples/tree/main/infrastructure/infrastructure-setup-bicep/15-private-network-standard-agent-setup)
-
----
-
-## Template Decision Guide
-
-The official [foundry-samples](https://github.com/microsoft-foundry/foundry-samples) repo provides multiple infrastructure templates. Choose based on your scenario:
-
-| Template | Agent Type | Network | Identity | Use Case |
-|:--------:|-----------|---------|----------|----------|
-| **15** (this repo) | Standard (BYO resources) | BYO VNet + Private Endpoints | System Assigned MI | E2E network isolation with full agent capabilities |
-| **19** | Standard (BYO resources) | BYO VNet + Private Endpoints | System Assigned MI | Same as 15 **plus tools behind VNet** (MCP, OpenAPI, Functions, A2A) |
-| **17** | Standard (BYO resources) | BYO VNet + Private Endpoints | User Assigned MI | Same as 15 but with user-managed identity |
-| **16** | Standard (BYO resources) | BYO VNet + Private Endpoints | System Assigned MI | Same as 15 plus private APIM integration (preview) |
-| **18** | Standard (BYO resources) | Managed VNet (Microsoft-managed) | System Assigned MI | Network isolation without managing your own VNet (preview) |
-| **15a** | Evaluation only | BYO VNet + Private Endpoints | System Assigned MI | Minimal setup — no Cosmos DB, AI Search, or CapabilityHost |
-| **11** | Basic (platform-managed) | BYO VNet injection | System Assigned MI | Basic agents with VNet isolation — no BYO resources |
-| **41** | Standard (BYO resources) | Public (no VNet) | System Assigned MI | Standard agents without network isolation |
-| **40** | Basic (platform-managed) | Public (no VNet) | System Assigned MI | Simplest setup — no BYO resources, no private networking |
-
-Source: [official template README](https://github.com/microsoft-foundry/foundry-samples/tree/main/infrastructure/infrastructure-setup-bicep/15-private-network-standard-agent-setup) (2026-06-03)
-
----
-
-## Managed VNET vs BYO VNET
-
-| | BYO VNET | Managed VNET |
-|--|:--------:|:------------:|
-| **Status** | **GA** | Public Preview |
-| **Recommendation** | ✅ **Production use** | ❌ Not for production |
-| **Control** | Full (you own the VNet) | Microsoft-managed (invisible to you) |
-| **VNet Peering** | ✅ Supported | ❌ Not possible |
-| **Firewall** | Bring your own | Managed |
-
-> **Note**: Our testing of Managed VNET in both Sweden Central and France Central resulted in `InternalServerError` when creating Project connections. This appears to be a Preview-stage product issue, not a configuration error.
-
----
-
-## Terraform Support
-
-Official Terraform templates are available:
-
-| Template | Type | Link |
-|----------|------|------|
-| 15b | BYO VNET Standard Agent | [Terraform](https://github.com/microsoft-foundry/foundry-samples/tree/main/infrastructure/infrastructure-setup-terraform/15b-private-network-standard-agent-setup-byovnet) |
-| 18 | Managed VNET (Preview) | [Terraform](https://github.com/microsoft-foundry/foundry-samples/tree/main/infrastructure/infrastructure-setup-terraform/18-managed-virtual-network-preview) |
-
----
-
-## References
-
-- [Official BYO VNET Template (Bicep) — Template 15](https://github.com/microsoft-foundry/foundry-samples/tree/main/infrastructure/infrastructure-setup-bicep/15-private-network-standard-agent-setup)
-- [Tools behind VNET Template (Bicep) — Template 19](https://github.com/microsoft-foundry/foundry-samples/tree/main/infrastructure/infrastructure-setup-bicep/19-private-network-agent-tools)
-- [Set up private networking for Foundry Agent Service](https://learn.microsoft.com/en-us/azure/foundry/agents/how-to/virtual-networks)
-- [Configure network isolation for Microsoft Foundry](https://learn.microsoft.com/en-us/azure/foundry/how-to/configure-private-link)
-- [Configure managed virtual network](https://learn.microsoft.com/en-us/azure/foundry/how-to/managed-virtual-network)
-- [Agent Service limits, quotas, and regional support](https://learn.microsoft.com/en-us/azure/foundry/agents/concepts/limits-quotas-regions)
-- [Foundry RBAC documentation](https://learn.microsoft.com/en-us/azure/foundry/concepts/rbac-foundry)
-- [Private endpoint documentation](https://learn.microsoft.com/en-us/azure/private-link/)
-
-## Earlier material merged into this folder
-
-Until 7 December 2026 these folders were separate projects. Each keeps its own README and files; dates, versions and results are those of the original work.
-
-- [AI-Agent-Private-Endpoint/](AI-Agent-Private-Endpoint/): Step-by-step network hardening of a Foundry project with private endpoints

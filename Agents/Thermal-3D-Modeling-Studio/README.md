@@ -4,7 +4,7 @@
 [![Deploy](https://img.shields.io/badge/deploy-Bicep%20%2B%20one%20script-0078D4)](#steps)
 [![CAD kernel](https://img.shields.io/badge/CAD-CadQuery%202.8%20%C2%B7%20OpenCascade-0078D4)](#terms-used-on-this-page)
 [![Scenarios](https://img.shields.io/badge/scenarios-15%20%C2%B7%20English%20%2B%20Chinese-0078D4)](#results)
-[![Offline tests](https://img.shields.io/badge/offline%20tests-Python%20%2B%20Node-0078D4)](docs/TESTING.md)
+[![Offline tests](https://img.shields.io/badge/offline%20tests-14%20repo%20%2B%2073%20Python%20%2B%2038%20Node-0078D4)](docs/TESTING.md)
 
 Author: Xinyu Wei · [中文](README_CN.md)
 
@@ -16,6 +16,15 @@ This studio asks **GPT-6 Astra** on Microsoft Foundry to write code instead of p
 
 The repository deploys the studio for you. One script, `infra/up.ps1`, creates the Azure resources (the model deployments, a managed identity with its role, the network and an Ubuntu VM), installs the studio on the VM and serves it over HTTPS; `infra/verify.ps1` checks it from the outside and `infra/down.ps1` removes everything ([Steps](#steps)).
 
+This repository answers four questions:
+
+1. Can **GPT-6 Astra** generate an interactive three.js concept model, and can **OpenCascade** (via CadQuery) turn the same part into an exact STEP solid with matching renders?
+2. Does the studio cover multiple engineering parts out of the box without requiring a live model call first?
+3. Can engineers inspect internal channels and individual components directly on the B-rep solid in the browser?
+4. Can one script deploy the studio on Azure, verify every path over HTTPS, and tear everything down cleanly?
+
+The answers are under [Results](#results). To deploy, verify and remove the studio in your own subscription, follow the [Steps](#steps). What each test layer checks is in [docs/TESTING.md](docs/TESTING.md), and third-party licenses and image origins are in [NOTICE.md](NOTICE.md).
+
 | Deliverable | Where | Use it to |
 |---|---|---|
 | Deployment automation | `infra/`: `main.bicep`, `up.ps1`, `verify.ps1`, `down.ps1`, `vm-install.sh` | create every Azure resource and the VM, install the studio and serve it over HTTPS, check it from outside, remove it |
@@ -25,13 +34,14 @@ The repository deploys the studio for you. One script, `infra/up.ps1`, creates t
 | 15 reference CadQuery scripts | `studio/cad_examples/`, `studio/cad_examples_en/` | build 15 STEP solids with no model call; `coldplate.py` is also the worked example inside GPT-6's prompt |
 | 30 recorded GPT-6 responses | `studio/cache/` | open every scenario instantly without calling Azure |
 | VM setup scripts | `studio/deploy/` | the host setup and install scripts, nginx and systemd files that `infra/vm-install.sh` runs on the VM; `deploy.ps1` pushes a local working copy to an existing VM over SSH |
-| Tests | `studio/tests/` | check your copy offline; [docs/TESTING.md](docs/TESTING.md) says what each test checks |
+| Tests | `tests/test_offline.py`, `studio/tests/` | check your copy offline; [docs/TESTING.md](docs/TESTING.md) says what each test layer checks |
 
-What the studio is not:
+Four things to know before you start (including what the studio is not):
 
+- The end-to-end deployment and verification were recorded in `eastus2` on 14 November 2026 with `gpt-6-astra` (`2026-09-03`), `gpt-image-2.5-sunburst` (`2026-09-08`), CadQuery `2.8.0` (`cadquery-ocp` `7.9.3.1.1`), Azure CLI `2.92.0` and PowerShell `7.7.0` on Windows 11 (macOS and Linux were not tested for `infra/*.ps1`); the 30 recorded GPT-6 responses in [`studio/cache/`](studio/cache/) were captured on 9–12 September 2026.
 - The metrics GPT-6 prints next to a Track A model are its own estimates. Track B computes volume, mass, bounding box and surface area exactly, but of a solid that GPT-6 (or a reference script) built from a description: a concept part with no tolerances or drawings, not a checked design.
 - gpt-image pictures are illustrations; the model may change proportions and details. The engineering render of Track C is the picture that lines up with the STEP.
-- A live call takes minutes and costs tokens. Browsing the 15 recorded examples calls no model.
+- A live call takes minutes and costs tokens, and the VM bills while it runs. Browsing the 15 recorded examples calls no model.
 
 | Responsibility | Microsoft Foundry | This repository | You |
 |---|---|---|---|
@@ -71,6 +81,17 @@ What the figure shows: the four tracks, which code is ours, and which model each
 
 ## Results
 
+Four results, in the order of the work:
+
+1. [Four-track output and narrated walkthroughs](#result-1-four-track-output-and-narrated-walkthroughs): two English walkthrough videos (7:22 recorded, 6:21 live) and four tracks on the integrated thermal-management module (20 heat-exchanger plates in the OCCT solid).
+2. [More scenarios](#result-2-more-scenarios): 15 scenarios across 2 industry groups, backed by 30 recorded GPT-6 responses and 15 reference CadQuery scripts in both Chinese and English.
+3. [Working with the solid](#result-3-working-with-the-solid): section planes and part isolation run on the GLB mesh exported from the 320 × 180 × 12 mm EV battery cold plate STEP solid.
+4. [Automated Azure deployment, verification and offline checks](#result-4-automated-azure-deployment-verification-and-offline-checks): 10 of 10 HTTPS checks pass with `infra/verify.ps1 -Full` after a 14 min `infra/up.ps1` deploy, with 15 Chinese and 15 English STEP solids built on the VM, plus 14 repository offline tests, 73 Python unit tests and 38 Node front-end tests.
+
+Where they come from: the 30 recorded GPT-6 responses in [`studio/cache/`](studio/cache/) were captured on 9–12 September 2026; the 15 Chinese and 15 English reference CadQuery scripts live in [`studio/cad_examples/`](studio/cad_examples/) and [`studio/cad_examples_en/`](studio/cad_examples_en/); the unretouched screenshots, renders and architecture figure live in [`images/`](images/) (origins and third-party licenses in [`NOTICE.md`](NOTICE.md)); the deployment, verification and teardown figures come from the 14 November 2026 end-to-end run of [`infra/`](infra/) in `eastus2`; three.js r160 SHA-256 pinning lives in [`tools/vendor_three.py`](tools/vendor_three.py); and every test layer — repository offline tests under `tests/` plus the studio's own tests under [`studio/tests/`](studio/tests/) — is detailed in [`docs/TESTING.md`](docs/TESTING.md).
+
+### Result 1: Four-track output and narrated walkthroughs
+
 **Videos.** Two narrated walkthroughs in English, 7:22 and 6:21 long. Both are edited screen recordings of the studio with narration and captions added.
 
 *Recorded examples.* The architecture, then saved GPT-6 pages and pre-generated STEP solids opened with no model call: the electronic expansion valve as the three.js page and the code GPT-6 wrote, its OCCT solid cut by a section, the gpt-image render with the STEP outline laid over it next to the engineering render, the cost comparison for the four-way valve, and a drawing rebuilt in 3D. The video covers the thermal-management cards; the architecture figure is cut in between the recordings.
@@ -93,7 +114,7 @@ The integrated thermal-management module, one of the 15 scenarios, as the studio
 
 **What to look at.** The top row shows one part twice. On the left is the page GPT-6 wrote: its shapes and the metrics it prints are the model's own. On the right is the exact solid of the reference script, measured by OCCT. In the bottom row, gpt-image-2.5 turns a snapshot of the 3D view into a photograph-like picture, but the model redraws the part, so details can differ from the STEP. The engineering render is drawn from the STEP's own mesh, which is why the cyan STEP outline lies on it.
 
-### More scenarios
+### Result 2: More scenarios
 
 Six of the other scenarios. On the left is the page GPT-6 wrote for the scenario card, shown as written: the scene, the panel of figures and the buttons are the model's own. On the right is the OCCT solid of the reference script in the studio's viewport. All 15 open in the studio once it is deployed.
 
@@ -106,7 +127,7 @@ Six of the other scenarios. On the left is the page GPT-6 wrote for the scenario
 | Vehicle Thermal Management System | <img src="images/gallery-vehicle_tms-gpt6-en.jpg" width="360" alt="Vehicle Thermal Management System: the three.js page GPT-6 wrote for this scenario card, shown as written (recorded answer)"> | <img src="images/gallery-vehicle_tms-brep-en.jpg" width="360" alt="Vehicle Thermal Management System: the OCCT B-rep solid of the reference script in the studio's 3D viewport"> |
 | Notebook Dual-Fan Thermal Module | <img src="images/gallery-nb_thermal-gpt6-en.jpg" width="360" alt="Notebook Dual-Fan Thermal Module: the three.js page GPT-6 wrote for this scenario card, shown as written (recorded answer)"> | <img src="images/gallery-nb_thermal-brep-en.jpg" width="360" alt="Notebook Dual-Fan Thermal Module: the OCCT B-rep solid of the reference script in the studio's 3D viewport"> |
 
-### Working with the solid
+### Result 3: Working with the solid
 
 The viewport shows the B-rep solid through the mesh exported with its STEP, so the viewer's tools act on the real part geometry, not on GPT-6's scene.
 
@@ -116,24 +137,17 @@ The viewport shows the B-rep solid through the mesh exported with its STEP, so t
 
 With **Section** set to Y, a horizontal plane cuts the EV battery cold plate, and the top and perspective views look into its serpentine coolant channel. With **Isolate selection**, the part selected in the outliner, here the channel base plate, is the only one left, so the channel grooves in it are in plain view.
 
-| You want to | Read |
-|---|---|
-| know what each test layer checks and what it does not | [docs/TESTING.md](docs/TESTING.md) |
-| check the licenses of third-party parts and where the pictures come from | [NOTICE.md](NOTICE.md) |
+### Result 4: Automated Azure deployment, verification and offline checks
 
-| Directory | What it holds |
-|---|---|
-| `infra/` | the deployment: `main.bicep` (every Azure resource), `up.ps1` (create and install), `vm-install.sh` (what runs on the VM), `verify.ps1` (check from outside), `down.ps1` (remove) |
-| `studio/` | the app: FastAPI backend (`app.py`), front end (`static/`), CAD runner, prompts (`scenarios.py`), recorded GPT-6 responses (`cache/`), reference CadQuery scripts, VM setup scripts (`deploy/`) and its own tests (`tests/`) |
-| `tools/` | `vendor_three.py`: downloads three.js and checks it against pinned hashes (step 6) |
-| `images/` | the screenshots, renders and the architecture figure on this page |
-| `docs/` | the test guide, English and Chinese |
+In the 14 November 2026 run in `eastus2`, `infra/up.ps1` provisioned the AI resource, managed identity, network and Ubuntu 24.04 VM and installed [`studio/`](studio/) in about 14 min (`THERMAL_INSTALL=PASS`, 604 s on the VM: 425 s for the 15 Chinese solids and 73 s for the 15 English solids, with `no_edge_break=nb_thermal` on Linux OpenCascade 7.9.3). `infra/verify.ps1 -Full` then passed 10 of 10 public HTTPS checks (including one live **Generate STEP** and one `gpt-image-2.5-sunburst` concept picture in about 2 min), and `infra/down.ps1` deleted the resource group and purged the soft-deleted AI resource in about 4 min. Full command transcripts and parameters are under [Steps](#steps); what all seven test layers check (14 repository offline tests under `tests/`, 73 Python unit tests, 38 Node front-end tests, 15 OCCT builds, 23 browser checks, 15 engineering renders and live deployment checks) is in [docs/TESTING.md](docs/TESTING.md), and third-party licenses and image origins are in [NOTICE.md](NOTICE.md).
 
 ## Steps
 
+Run these steps in order to check your copy offline, deploy the studio into your subscription, verify it over HTTPS, and remove it when finished.
+
 | Order | Where | What | Command | Takes about |
 |---|---|---|---|---|
-| 1 | Your machine | Get the code, sign in to Azure | `git clone ...`, `az login` | — |
+| 1 | Your machine | Get the code, run the offline tests, sign in to Azure | `git clone ...`, `python -m unittest discover -s tests -v`, `az login` | — |
 | 2 | Your machine → Azure | Create every resource, install the studio on a new VM | `./infra/up.ps1 -ResourceGroup <name> -Location <region>` | 14 min |
 | 3 | Your machine | Check the deployment through its HTTPS address | `./infra/verify.ps1 -ResourceGroup <name> -Full` | 2 min |
 | 4 | Browser | Sign in, open the recorded examples, make a live call | `https://thermal-<hash>.<region>.cloudapp.azure.com/` | — |
@@ -149,18 +163,29 @@ Times vary with the region and the VM size; most of step 2 is the VM building th
 - The Azure CLI (tested with 2.92.0; Bicep is installed on first use), PowerShell 7.3 or later (tested with 7.7.0) and `ssh-keygen` from the OpenSSH client for the VM's key pair. Tested on Windows 11; the scripts use no Windows-only command, but macOS and Linux were not tested.
 - Nothing else on your machine: the VM downloads the studio from this repository and builds everything itself.
 
-### 1. Get the code and sign in
+### 1. Get the code, run the offline tests, and sign in
 
 ```powershell
 git clone --filter=blob:none --sparse https://github.com/david-xinyuwei/david-share.git
 cd david-share
 git sparse-checkout set Agents/Thermal-3D-Modeling-Studio
 cd Agents/Thermal-3D-Modeling-Studio
+python -m unittest discover -s tests -v
 az login
-az account set --subscription <subscription name or id>
+az account set --subscription <subscription-id>   # replace with your subscription name or ID
 ```
 
-Expected: `az account show -o table` shows the subscription you want to deploy into.
+Expected output of the offline tests (standard-library Python only, no Azure sign-in):
+
+```text
+test_bicep_template_enforces_entra_only_models_and_security (test_offline.InfraAndConfigTests...) ... ok
+...
+Ran 14 tests in 0.437s
+
+OK
+```
+
+Expected after `az login`: `az account show -o table` shows the subscription you want to deploy into.
 
 ### 2. Deploy
 
@@ -307,3 +332,18 @@ python -m uvicorn app:app --host 127.0.0.1 --port 3005 --env-file .env
 ```
 
 Expected: pip ends with `Successfully installed ... cadquery-2.8.0 ... fastapi-0.141.1 ...`; `three.js 0.160.0: 15/15 files verified in ...`; one `[<id>] OK` line per scenario and `done. failed: none` from each build; then `Uvicorn running on http://127.0.0.1:3005`. On Linux the first build meets the crash of step 2 for `nb_thermal`; build that one with the edge break off (`CAD_EDGE_FINISH=0 python pregen_cad.py nb_thermal`) before the English build. Open `http://127.0.0.1:3005` and use it as in step 4. Without `AZURE_CLIENT_ID` the backend takes its Entra token from your `az login`. `.env` stays out of Git; the browser never receives it. The tests, and what each of them checks, are in [docs/TESTING.md](docs/TESTING.md).
+
+### If a step stops
+
+| You see | Do |
+|---|---|
+| `Not signed in to Azure: run az login (and az account set --subscription <id>) first.` (`infra/up.ps1`) | Sign in with `az login`, select the target subscription with `az account set --subscription <subscription-id>`, and rerun `infra/up.ps1`. |
+| `Model <name> version <ver> is not offered in <region>.` (`infra/up.ps1`) | Pick another `-Location` where that model version is offered; for the image model you can also pass `-ImageModel` / `-ImageModelVersion` or `-SkipImageModel` (Tracks C and D off). |
+| `No free gpt-6-astra quota for 100 K tokens/min in <region>` or `No free gpt-image-2.5-sunburst quota in <region>` (`infra/up.ps1`) | Lower `-Gpt6Capacity`, pick another `-Location`, or request quota; for the image model pass `-SkipImageModel` or lower `-ImageCapacity`. |
+| `None of these VM sizes is offered to this subscription in <region>` (`infra/up.ps1`) | Run `az vm list-skus -l <region> -o table`, pick a 4-vCPU x64 size offered to your subscription, and pass it with `-VmSize`, or choose another `-Location`. |
+| `ssh-keygen not found: install the OpenSSH client or pass -SshPublicKeyPath` (`infra/up.ps1`) | Install the OpenSSH client so `ssh-keygen` is on `PATH`, or pass an existing public key file with `-SshPublicKeyPath`. |
+| `The password needs 12-128 characters from A-Z a-z 0-9 . _ ~ @ % + = , -` (`infra/up.ps1`) | Pass a `-PortalPassword` within 12–128 characters from that set, or omit `-PortalPassword` to let `up.ps1` generate one. |
+| `the install on the VM did not finish` or `THERMAL_INSTALL=FAIL` (`infra/up.ps1`, `infra/vm-install.sh`) | Inspect `/var/log/thermal-install.log` on the VM (open SSH with `-AllowSshFrom <your-ip>/32` if needed), fix the failing step, and rerun the same `up.ps1` command; the saved password and built solids are kept. |
+| `failed in the edge-break pass: nb_thermal` (`infra/vm-install.sh`) | Known Linux OpenCascade 7.9.3 crash; `vm-install.sh` automatically rebuilds `nb_thermal` with `CAD_EDGE_FINISH=0`. For a local Linux build in step 6, run `CAD_EDGE_FINISH=0 python pregen_cad.py nb_thermal` before `pregen_cad.py --lang en`. |
+| `No .../outputs.json: run infra/up.ps1 -ResourceGroup <name> first.` (`infra/verify.ps1`) | Run `infra/up.ps1` on this machine first, or pass `-StateDir` pointing to the directory that holds `outputs.json` and `portal-password.txt`. |
+| `still present: group=..., soft-deleted AI resources=...` (`infra/down.ps1`) | Rerun `./infra/down.ps1 -ResourceGroup <name>`, or purge the soft-deleted AI account with `az cognitiveservices account purge` so its name and quota are released. |

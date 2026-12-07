@@ -3,7 +3,13 @@ kernel's connection log in tools/pc.py. No model and no runtime: small records, 
 the same check applies."""
 import copy
 import json
+import sys
 from pathlib import Path
+
+for _d in ("agent", "harness", "tools"):
+    _p = str(Path(__file__).resolve().parent.parent / _d)
+    if _p not in sys.path:
+        sys.path.insert(0, _p)
 
 import checks
 import pc

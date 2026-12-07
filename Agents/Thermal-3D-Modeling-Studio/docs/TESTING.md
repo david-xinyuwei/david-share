@@ -2,12 +2,13 @@
 
 [中文](TESTING_CN.md) · [README](../README.md)
 
-Six layers, from cheapest to most expensive. The first three need no Azure account; the browser check and the engineering renders need Microsoft Edge; only the deployment and the live checks create Azure resources or call a model, and cost money.
+Seven layers, from cheapest to most expensive. The first layer needs only Python's standard library; the first four need no Azure account; the browser check and the engineering renders need Microsoft Edge; only the deployment and the live checks create Azure resources or call a model, and cost money.
 
 ## What each layer checks
 
 | Layer | Command (in `studio/` unless noted) | Needs | Checks | Does not check |
 |---|---|---|---|---|
+| Repository offline tests, 14 | `python -m unittest discover -s tests -v` (in the project root) | Python standard library only | Python syntax (`ast.parse`) across `studio/`, `tools/` and `tests/`; `cad_runner.validate_code` static allow-list on all 15 Chinese and 15 English reference scripts and forbidden constructs; no Chinese leftovers in `cad_examples_en/`; 15 scenarios across 2 industry groups and 30 cached GPT-6 JSON responses; `infra/main.bicep`, `infra/*.ps1`, `.env.example`, pinned `constraints.txt` and `tools/vendor_three.py` (15 SHA-256 hashes); test-count parity (73 Python, 38 Node) and bilingual `docs/` backlinks | FastAPI runtime, real OCCT execution, browser rendering, or Azure APIs |
 | Python unit and contract tests, 73 | `python -m unittest discover -s tests -p "test_*.py"` | the venv; the 15 reference solids from `pregen_cad.py` | output contracts and parsing, SSE events and heartbeats, sign-in and sessions, input limits, the server-managed connection (no key reaches the browser), the CAD allow-list, the retry loop that feeds errors back, cancel and kill of the OCCT child, cached results served like live ones, the proposal `.docx`, a reasoning effort the deployment refuses (the 400 of 2026-11-14) sent as the next higher accepted value | a real model answer (mocked) and a real OCCT run (mocked), except that every reference script must pass the same allow-list as model output and have a fresh build |
 | Node front-end tests, 38 | `node --test tests/test_connection.cjs tests/test_viewer_bridge.cjs` | Node.js 18+, three.js from `tools/vendor_three.py` | connection dialog in server-managed mode, render-ready detection from real WebGL draw calls, failure reporting, PNG and GLB export rules, quad-view layout and framing | real WebGL pixels (the canvas is simulated) |
 | Real OCCT build, 15 solids | `python pregen_cad.py`, then `python pregen_cad.py --lang en` | the venv | every reference script runs through `cad_runner.run_script` and writes STEP, STL, GLB and `parts.json`; the English build has the same solids under English names | CadQuery scripts written by GPT-6 (those only run live) |
@@ -15,6 +16,23 @@ Six layers, from cheapest to most expensive. The first three need no Azure accou
 | Engineering renders, 15 | `python pregen_engineering.py <ids> --out <dir> --no-install` | Edge, `requirements-dev.txt`, the solids from `pregen_cad.py` | each STEP mesh renders with no unmatched part, and the silhouette IoU between the picture and the STEP from the same camera | the gpt-image render (that one needs Azure) |
 | Deployment, end to end | `./infra/up.ps1`, `./infra/verify.ps1 -Full`, `./infra/down.ps1` in the repository root (README steps 2, 3 and 5) | an Azure subscription with quota (README [Steps](../README.md#steps)), Azure CLI, PowerShell 7.3 | every resource is created from `infra/main.bicep` in a new resource group; the VM installs the studio from the repository and serves HTTPS with a Let's Encrypt certificate; through that address: health, the HTTP redirect, a wrong password refused, sign-in, the 15 scenarios, the pre-generated solid of every scenario in both languages, one GPT-6 call with the VM's managed identity, a live **Generate STEP** with its STEP file downloaded and one gpt-image concept picture; the removal leaves no resource group and no soft-deleted AI resource | the browser UI on the VM (the browser check covers the same pages locally), a live three.js page, **Photoreal render** and the proposal; the cost |
 | Live checks, manual | **Call GPT-6 live**, **Photoreal render**, **Proposal (.docx)** in the UI | a deployment (README step 2) | the real model path end to end | not automated; each click costs tokens. `verify.ps1 -Full` covers **Generate STEP** and the concept picture |
+
+### Repository offline tests
+
+Run from the project root (`Agents/Thermal-3D-Modeling-Studio`), with standard-library Python only:
+
+```powershell
+python -m unittest discover -s tests -v
+```
+
+Expected: `Ran 14 tests in ...s` and `OK`.
+
+| Test class | Tests | What it asserts |
+|---|---|---|
+| `PythonSyntaxAndAllowListTests` | 4 | every `.py` file under `studio/`, `tools/` and `tests/` parses with `ast.parse`; all 15 Chinese and 15 English reference scripts pass `cad_runner.validate_code`; forbidden imports/calls (`os`, `open`, `exec`, `exporters`, `__class__`) are rejected and `extract_code` strips sentinels/fences; `cad_examples_en/*.py` carry no Chinese fragments and its JSON tables parse |
+| `ScenarioAndCacheParityTests` | 3 | `studio/scenarios.py` defines 15 unique scenarios in 2 industry groups (`thermal`, `notebook`); `studio/cache/` holds 30 valid `gpt-6-astra` JSON files (Chinese and English per scenario); `cad_examples/` and `cad_examples_en/` match those 15 IDs, `coldplate.py` defines `320 × 180 × 12` mm with 6 channels, `module.py` defines 20 heat-exchanger plates, and the cold-plate fixture holds 4 parts |
+| `InfraAndConfigTests` | 4 | `infra/main.bicep` enforces `disableLocalAuth: true`, `gpt-6-astra` `2026-09-03`, `gpt-image-2.5-sunburst` `2026-09-08`, Cognitive Services OpenAI User RBAC, Trusted Launch and ports 443/80; `infra/` scripts and defaults (`Gpt6Capacity = 100`, `ImageCapacity = 2`) are present; `.env.example` and `constraints.txt` match documented pins; `tools/vendor_three.py` pins 15 files of three.js `0.160.0` matching `studio/deploy/vendor_three.sh` |
+| `StudioTestsAndDocsParityTests` | 3 | `studio/tests/test_*.py` contains 73 unit test methods (19 + 46 + 8) and `studio/tests/*.cjs` contains 38 Node tests (17 + 21); every `docs/*.md` has its `_CN.md` twin and links back to the README; `README.md` and `README_CN.md` carry the verified project counts |
 
 ### Browser check
 

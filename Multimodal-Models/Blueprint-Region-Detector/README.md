@@ -1,166 +1,72 @@
-# Blueprint Region Detector
+# Blueprint Region Detector: Cross-Style Floor Plan Detection with SAM 2.1 and Auto-Tuned Connected Components
 
-[![Python 3.10+](https://img.shields.io/badge/python-3.10+-blue.svg)](https://www.python.org/downloads/)
-[![SAM 2.1](https://img.shields.io/badge/SAM-2.1-orange.svg)](https://github.com/facebookresearch/sam2)
-[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
+[![Model](https://img.shields.io/badge/model-SAM%202.1%20hiera__large%20%2B%20OpenCV%20CC-0078D4)](#purpose)
+[![Hardware](https://img.shields.io/badge/hardware-Azure%20Standard__NV36adms__A10__v5%20%C2%B7%2024%20GB-0078D4)](#result-3-v11-to-v13-speedup-and-resource-footprint-on-one-azure-a10-vm)
+[![First commit](https://img.shields.io/badge/first%20commit-2026--06--15-0078D4)](#results)
+[![Offline tests](https://img.shields.io/badge/offline%20tests-16%20unittest-0078D4)](docs/TESTING.md)
 
-> **Author**: Xinyu Wei (魏新宇) — Microsoft AI Lead Senior System Engineer
+Author: Xinyu Wei · [中文](README-CN.md) · [MIT License](LICENSE)
 
-**English** | [中文](README-CN.md)
+## Purpose
 
-Cross-style blueprint entity detection using **SAM 2.1 + an auto-tuned connected-components white-space branch**. Validated on multiple public architectural floor plan styles.
+Engineering floor plans vary widely across projects: gray-fill structural drawings, black-and-white line-enclosed plans, and colored architectural blueprints. Extracting bounding boxes and center points for every room or structural element into BIM, CAD, or spatial databases takes hours by hand, yet single-method detectors break across styles—SAM 1 works only on gray-fill drawings, pure OpenCV templates do not generalize, and SAM 2.1 alone misses featureless white enclosed rooms. This repository implements a hybrid CLI detector in [`detect_v13.py`](detect_v13.py) (SAM 2.1 `hiera_large` plus an auto-tuned OpenCV connected-components white-space branch) alongside the earlier SAM 1 detector in [`detect_v11.py`](detect_v11.py) to answer four questions:
 
-![Detection Results](images/v13_4in1_comparison.png)
+1. Can one fixed SAM 2.1 + auto-tuned connected-components white-space pipeline (`detect_v13.py`) detect rooms and structural entities across gray-fill, line-enclosed, and colored blueprints without manual per-image tuning?
+2. What precision, recall, and overall score does `detect_v13.py` achieve on three public CubiCasa5K floor plans, and where does it miss or over-detect?
+3. How do processing time, GPU memory, and style coverage change from `detect_v11.py` (SAM 1) to `detect_v13.py` (SAM 2.1) on one Azure A10 GPU VM?
+4. Why use a SAM 2.1 + connected-components hybrid instead of zero-shot foundation models or pure OpenCV?
 
-## Features
+The answers are under [Results](#results). To run the offline tests or reproduce inference on your own blueprints, follow [Steps](#steps). The original full walkthrough—including the Mermaid pipeline diagram, business scenario, industry applications, and roadmap—is preserved in [`docs/EXPLANATION.md`](docs/EXPLANATION.md); what the offline suite checks and does not check is in [`docs/TESTING.md`](docs/TESTING.md).
 
-- **Cross-style detection**: Works on gray-fill structural drawings, line-enclosed floor plans, and colored blueprints
-- **SAM 2.1 + CC white-space hybrid**: SAM segments textured entities, while an adaptive morphology + connected-components branch detects wall-enclosed rooms
-- **Auto-tuned morphology**: Tries 36 parameter combos per image, picks best
-- **Building outline filter**: Automatically detects building footprint, removes outside noise
-- **JSON output**: Entity coordinates, areas, and center points
+<img src="images/v13_4in1_comparison.png" width="900" alt="2x2 comparison grid from Blueprint Region Detector v13 showing green bounding boxes and red center dots across four styles: Blueprint A gray-fill with 25 entities, CubiCasa HQA 1579 with 31 entities, CubiCasa HQA 3883 with 22 entities, and CubiCasa HQ 8507 with 12 entities.">
 
-## Quick Start
+What the figure shows: outputs from [`detect_v13.py`](detect_v13.py) across four blueprint styles assembled by the author—gray-fill Blueprint A (25 entities, source drawing not bundled), CubiCasa5K HQA 1579 (31 entities), CubiCasa5K HQA 3883 (22 entities), and CubiCasa5K HQ 8507 (12 entities). Green rectangles mark detected regions and red dots mark center coordinates.
 
-### 1. Install SAM 2.1
+Four things to know before you start:
 
-```bash
-git clone https://github.com/facebookresearch/sam2.git && cd sam2
-pip install -e .
-```
+- **Date and environment.** The exact execution date was not recorded in the original notes; this folder was first committed on 2026-06-15 (and updated on 2026-11-14). Runs took place on one Azure [Standard_NV36adms_A10_v5](https://learn.microsoft.com/en-us/azure/virtual-machines/nva10v5-series) VM (NVIDIA A10 24 GB GDDR6, 36 vCPUs, 440 GB RAM, Ubuntu 22.04 LTS); the Azure region was not recorded.
+- **Scope of committed evidence.** This folder stores [`detect_v13.py`](detect_v13.py), [`detect_v11.py`](detect_v11.py), seven annotated/comparison PNGs under `images/`, and the recorded metrics in [`docs/EXPLANATION.md`](docs/EXPLANATION.md). Original [CubiCasa5K](https://zenodo.org/record/2613548) inputs, ground-truth polygons, `*_v13.json` output files, and the GPT-4o evaluation script are not committed here.
+- **Dependency split between v13 and v11.** [`requirements.txt`](requirements.txt) targets legacy [`detect_v11.py`](detect_v11.py) (`torch>=2.0.0`, `torchvision>=0.15.0`, `opencv-python>=4.8.0`, `numpy>=1.24.0`, `segment-anything`, `pdf2image>=1.16.0`). Running [`detect_v13.py`](detect_v13.py) requires Python 3.10+, PyTorch 2.5.1+, OpenCV, NumPy, and [SAM 2.1](https://github.com/facebookresearch/sam2) installed from source.
+- **CUDA autocast in `detect_v13.py`.** Although [`docs/EXPLANATION.md`](docs/EXPLANATION.md) states that SAM 2.1 runs on CPU without modification, `sam_detect` in [`detect_v13.py`](detect_v13.py) wraps inference in `torch.autocast("cuda", dtype=torch.bfloat16)`; a CUDA GPU (16 GB+ VRAM recommended) is required unless that context manager is changed for CPU.
 
-### 2. Download Checkpoint
+## Results
 
-```bash
-wget https://dl.fbaipublicfiles.com/segment_anything_2/092824/sam2.1_hiera_large.pt -O checkpoints/sam2.1_hiera_large.pt
-```
+Four results, in the order of the work:
 
-### 3. Install Dependencies
+1. [Cross-style detection across four blueprints with one pipeline](#result-1-cross-style-detection-across-four-blueprints-with-one-pipeline): using one fixed CLI pipeline and 36 morphology combos per image, `detect_v13.py` detected 31 entities on HQA 1579 in 16 s, 22 on HQA 3883 in 14 s, 12 on HQ 8507 in 20 s, and 25 on gray-fill Blueprint A.
+2. [CubiCasa5K evaluation quality and error boundaries](#result-2-cubicasa5k-evaluation-quality-and-error-boundaries): across the three CubiCasa5K blueprints, the recorded eagle-eye GPT-4o evaluation averages ~83% precision, ~91% recall, and 8.5/10 overall (HQA 1579: ~73% / ~94% / 8.5/10; HQA 3883: ~85% / ~90% / 9/10; HQ 8507: ~90% / ~90% / 8/10).
+3. [v11 to v13 speedup and resource footprint on one Azure A10 VM](#result-3-v11-to-v13-speedup-and-resource-footprint-on-one-azure-a10-vm): `detect_v13.py` (SAM 2.1 `hiera_large`, 224M parameters) finishes in 12–20 s per blueprint at 2000 px using ~12 GB of a 24 GB A10 GPU, down from 70 s per image in `detect_v11.py` (SAM 1 ViT-H, 636M parameters), while extending coverage beyond gray-fill drawings.
+4. [Comparison of eight evaluated detection approaches](#result-4-comparison-of-eight-evaluated-detection-approaches): 2 of 8 evaluated methods produced usable blueprint detections (`detect_v11.py` for gray-fill only, `detect_v13.py` across styles); 6 failed or were blocked, including SAM 3 (gated access rejected on Hugging Face), Grounded-SAM2 (4 image-spanning boxes), and Florence-2 (1000-bin quantization too coarse).
 
-```bash
-pip install opencv-python numpy torch torchvision
-```
+Where they come from: results 1 to 4 come from the Azure `Standard_NV36adms_A10_v5` test runs documented in [`docs/EXPLANATION.md`](docs/EXPLANATION.md) (first committed 2026-06-15, Azure region not recorded) using public floor plans from [CubiCasa5K](https://zenodo.org/record/2613548), the pipeline implementations in [`detect_v13.py`](detect_v13.py) and [`detect_v11.py`](detect_v11.py), and the seven stored PNG images verified by [`docs/TESTING.md`](docs/TESTING.md).
 
-### 4. Run Detection
+### Result 1: Cross-style detection across four blueprints with one pipeline
 
-```bash
-python detect_v13.py input.png -o output/ -m checkpoints/sam2.1_hiera_large.pt
-```
+[`detect_v13.py`](detect_v13.py) runs a five-stage pipeline without per-image manual parameter tuning: Stage 0 (`detect_style`) computes mid-gray (`80–185`) pixel share to choose `gray_fill` (`mid_gray > 0.05`) or `line_enclosed`; Stage 1 (`get_params`) loads a 9-parameter preset; Stage 2 (`find_building_outline`) thresholds at 200 and keeps the largest closed contour as the building mask; Stage 3a (`sam_detect`) runs SAM 2.1 (`points_per_side=64`, `points_per_batch=32`, `pred_iou_thresh=0.70`, `stability_score_thresh=0.85`); Stage 3b (`cc_whitespace_detect`) searches 36 morphology combos (`dk` in `[3, 5, 7]` × `di` in `[1, 2, 3]` × `ci` in `[2, 3, 4, 5]`) with 4-connected `cv2.connectedComponentsWithStats` (not `cv2.floodFill`); Stage 4 (`merge_and_nms`) merges candidates by descending area with IoU (`0.30` / `0.25`) and containment (`0.55` / `0.50`) NMS and drops centers outside a 20 px building-box margin.
 
-## Requirements
+| CubiCasa5K blueprint | Floor plan style | Original resolution (px) | Entities detected | Processing time (s) |
+|---|---|---:|---:|---:|
+| HQA 1579 | Architectural, single-floor | 4344×3266 | 31 | 16 |
+| HQA 3883 | Architectural, two-story | 1592×1316 | 22 | 14 |
+| HQ 8507 | High-quality black-and-white | 4000×3000 | 12 | 20 |
 
-- Python 3.10+
-- CUDA-enabled GPU (16GB+ VRAM recommended)
-- PyTorch 2.5.1+
-- SAM 2.1 (installed from source)
-- OpenCV
+On top of the three CubiCasa5K plans above, `images/v13_4in1_comparison.png` shows 25 entities on a gray-fill drawing (`Blueprint A`, original resolution and runtime not recorded). Full-resolution annotated PNG headers stored in `images/` match the table resolutions verbatim: [`images/HQA1579_v13.png`](images/HQA1579_v13.png) (`4344×3266`), [`images/HQA3883_v13.png`](images/HQA3883_v13.png) (`1592×1316`), and [`images/HQ8507_v13.png`](images/HQ8507_v13.png) (`4000×3000`).
 
-## Running on Azure
+<img src="images/HQA_1579_comparison.png" width="900" alt="Side-by-side comparison for CubiCasa5K HQA 1579: original single-floor architectural blueprint on the left, detect_v13.py output on the right with 31 detected entities marked in green boxes and red center dots in 16 seconds.">
 
-This project was developed and tested on **Azure GPU Virtual Machines**.
+HQA 1579 (`4344×3266`, single-floor): 31 entities in 16 s across rooms, corridors, bathroom fixtures, and kitchen elements.
 
-| Item | Details |
-|------|--------|
-| **VM SKU** | [Standard_NV36adms_A10_v5](https://learn.microsoft.com/en-us/azure/virtual-machines/nva10v5-series) |
-| **GPU** | NVIDIA A10 (24GB GDDR6) |
-| **vCPU / Memory** | 36 vCPUs / 440 GB RAM |
-| **OS** | Ubuntu 22.04 LTS |
+<img src="images/HQA_3883_comparison.png" width="900" alt="Side-by-side comparison for CubiCasa5K HQA 3883: original two-story architectural blueprint on the left, detect_v13.py output on the right with 22 detected entities marked in green boxes and red center dots in 14 seconds.">
 
-### Why A10 Is Sufficient
+HQA 3883 (`1592×1316`, two-story): 22 entities in 14 s across both floors.
 
-- SAM 2.1 hiera_large (224M params) + the CC white-space branch requires ~12GB GPU memory
-- Single A10 (24GB) handles the full pipeline with headroom
-- Processing time: 12-20 seconds per blueprint at 2000px resolution
-- For CPU-only environments, SAM 2.1 runs without modification (slower)
+<img src="images/HQ_8507_comparison.png" width="900" alt="Side-by-side comparison for CubiCasa5K HQ 8507: original high-quality black-and-white floor plan on the left, detect_v13.py output on the right with 12 detected entities marked in green boxes and red center dots in 20 seconds.">
 
-## Usage
+HQ 8507 (`4000×3000`, high-quality black-and-white with thick wall lines): 12 entities in 20 s, where the connected-components white-space branch captures wall-enclosed rooms.
 
-```bash
-python detect_v13.py <input_image> -o <output_dir> -m <sam2_checkpoint>
-```
+Recorded console log from [`docs/EXPLANATION.md`](docs/EXPLANATION.md) showing the `4344×3266` resize (`scale=0.46`), raw SAM 2.1 and CC candidate counts before NMS, and saved outputs:
 
-### Parameters
-
-| Parameter | Default | Description |
-|-----------|---------|-------------|
-| `-m, --model` | checkpoints/sam2.1_hiera_large.pt | SAM 2.1 checkpoint |
-| `--config` | configs/sam2.1/sam2.1_hiera_l.yaml | SAM 2.1 config |
-| `-o, --output` | . | Output directory |
-| `--max-size` | 2000 | Max image dimension |
-| `--sam-points` | 64 | SAM grid density |
-| `--show-style` | - | Print style analysis details |
-
-### Output Format
-
-- `<input>_v13.png` — Annotated image with green bounding boxes and red center points
-- `<input>_v13.json` — JSON with style analysis, entity coordinates, and statistics
-
-## Architecture
-
-```mermaid
-flowchart TB
-    A[Input Blueprint]
-    F[Output: Annotated PNG + JSON]
-
-    subgraph STYLE["Stage 0: Style Estimation"]
-        S0A[Image statistics:<br/>dark / mid-gray / white]
-        S0B[Adaptive threshold<br/>for wall density]
-        S0C[Estimate style:<br/>gray-fill or line-enclosed]
-        S0A --> S0B --> S0C
-    end
-
-    subgraph PARAM["Stage 1: Parameter Selection"]
-        S1A[Select SAM / CC / NMS thresholds]
-    end
-
-    subgraph OUTLINE["Stage 2: Building Outline Detection"]
-        B1[Binary threshold + morphology]
-        B2[Largest contour = building footprint]
-        B1 --> B2
-    end
-
-    subgraph SAM["Stage 3a: SAM 2.1 Segmentation"]
-        C1[Automatic mask generation<br/>points_per_side=64]
-        C2[Filter: size + aspect ratio + inside building]
-        C1 --> C2
-    end
-
-    subgraph FLOOD["Stage 3b: Auto-Tuned Connected Components White-Space Branch"]
-        D1[Adaptive threshold to detect wall lines]
-        D2[Try 36 morphology parameter combos]
-        D3[Connected components on white-space regions\nselect combo producing best room count]
-        D1 --> D2 --> D3
-    end
-
-    subgraph POST["Stage 4: Merge + NMS"]
-        E1[IoU-based + Containment NMS]
-        E2[Building boundary filter]
-        E1 --> E2
-    end
-
-    A --> S0A
-    S0C --> S1A
-    S1A --> B1
-    B2 --> C1
-    B2 --> D1
-    C2 --> E1
-    D3 --> E1
-    E2 --> F
-```
-
-### Why Hybrid Architecture?
-
-| Component | Strength | Weakness |
-|-----------|----------|----------|
-| **SAM 2.1** | Segments textured regions (furniture, fixtures, small structures) | Cannot segment featureless white enclosed spaces |
-| **CC white-space branch** | Detects wall-enclosed rooms (white spaces) | Sensitive to wall line gaps, may over-segment |
-| **Combined** | **Complementary coverage → near-complete room detection** | |
-
-Implementation note: the room branch is implemented with adaptive thresholding + morphology + `cv2.connectedComponentsWithStats(...)`, not direct `cv2.floodFill()`.
-
-## Example Output
-
-```
+```text
 🚀 Blueprint Region Detector v13
    Device: cuda (NVIDIA A10-24Q)
    Input: floor_plan.png
@@ -175,138 +81,153 @@ Implementation note: the room branch is implemented with adaptive thresholding +
    ✅ Saved: output/floor_plan_v13.json
 ```
 
-## Detection Results
+Limits: the per-blueprint `*_v13.json` output files and separate SAM/CC breakdown for HQA 3883 and HQ 8507 were not committed; only the PNGs and the single console snippet above remain in the repository.
 
-Tested on [CubiCasa5K](https://zenodo.org/record/2613548) public dataset — **same code, same parameters, zero manual tuning**.
+### Result 2: CubiCasa5K evaluation quality and error boundaries
 
-### HQA 1579 — Architectural, Single-Floor (4344×3266)
+[`docs/EXPLANATION.md`](docs/EXPLANATION.md) records the author's eagle-eye GPT-4o visual assessment on the three CubiCasa5K blueprints:
 
-![HQA 1579 Before/After](images/HQA_1579_comparison.png)
-
-- **31 entities detected** in 16 seconds
-- Rooms, corridors, bathroom fixtures, kitchen elements all identified
-- Green bounding boxes mark detected entities, red dots mark center points
-
-### HQA 3883 — Architectural, Two-Story (1592×1316)
-
-![HQA 3883 Before/After](images/HQA_3883_comparison.png)
-
-- **22 entities detected** in 14 seconds
-- Both floors processed, rooms and structural elements identified
-- Demonstrates cross-complexity generalization
-
-### HQ 8507 — High-Quality B/W Floor Plan (4000×3000)
-
-![HQ 8507 Before/After](images/HQ_8507_comparison.png)
-
-- **12 entities detected** in 20 seconds
-- Clean black-and-white floor plan with thick wall lines
-- The CC white-space branch effectively detects enclosed room spaces
-
-### Summary
-
-| Blueprint | Style | Size | Entities | Speed |
-|-----------|-------|:----:|:--------:|:-----:|
-| HQA 1579 | Architectural, single-floor | 4344×3266 | 31 | 16s |
-| HQA 3883 | Architectural, two-story | 1592×1316 | 22 | 14s |
-| HQ 8507 | High-quality B/W | 4000×3000 | 12 | 20s |
-
-## Version History
-
-| Version | Model | Architecture | Status |
-|---------|-------|-------------|--------|
-| v2-v6 | SAM 1 ViT-B/H | SAM + OpenCV CC | Gray-fill only |
-| v11 | SAM 1 ViT-H | Two-stage (SAM + CC) | Production for gray-fill |
-| **v13** | **SAM 2.1 hiera_large** | **SAM 2.1 + Auto-Tuned CC white-space branch** | **Current best cross-style baseline** |
-
-### Key Improvements v11 → v13
-
-| Metric | v11 | v13 |
-|--------|:---:|:---:|
-| Model | SAM 1 ViT-H (636M) | SAM 2.1 hiera_large (224M) |
-| Speed | 70s/image | **12-20s/image** |
-| Gray-fill blueprints | ✅ | ✅ |
-| Line-enclosed floor plans | ❌ | ✅ |
-| Colored blueprints | ❌ | ✅ |
-| Auto parameter tuning | ❌ | ✅ |
-
-## Limitations
-
-- Detection quality varies by blueprint complexity (7-9/10 range across styles)
-- White featureless rooms depend on CC white-space branch quality (wall line completeness)
-- Very small rooms (<3% of image area) may be missed
-- Overlapping bounding boxes may occur when SAM and the CC white-space branch detect the same region
-
-## Accuracy & Honest Assessment
-
-This is our measured performance on CubiCasa5K public dataset (eagle-eye GPT-4o evaluation):
-
-| Blueprint | Precision | Recall | Overall Score |
-|-----------|:---------:|:------:|:-------------:|
+| CubiCasa5K blueprint | Precision (GPT-4o eval) | Recall (GPT-4o eval) | Overall score (out of 10) |
+|---|---:|---:|---:|
 | HQA 1579 | ~73% | ~94% | 8.5/10 |
 | HQA 3883 | ~85% | ~90% | 9/10 |
 | HQ 8507 | ~90% | ~90% | 8/10 |
-| **Average** | **~83%** | **~91%** | **8.5/10** |
+| **Average (3 blueprints)** | **~83%** | **~91%** | **8.5/10** |
 
-**What works well**: Rooms with clear wall boundaries, furniture/fixtures, structural elements.
+The reported averages match the rounded arithmetic means of the three rows: `(73 + 85 + 90) / 3 = 82.67` (~83%), `(94 + 90 + 90) / 3 = 91.33` (~91%), and `(8.5 + 9 + 8) / 3 = 8.5`.
 
-**What doesn't work well**: Large featureless white rooms that SAM cannot segment (mitigated by the CC white-space branch), very small utility spaces (<3% image area), and text annotations occasionally detected as entities.
+Observed error boundaries and limits:
 
-## Approaches Explored & Lessons Learned
+- **Score source.** Precision, recall, and 10-point scores (7–9/10 range across styles) come from the documented GPT-4o visual assessment, not from an automated IoU match against CubiCasa5K ground-truth polygons; neither ground-truth files nor the evaluation script are in this repository.
+- **Missed rooms and threshold note.** Large featureless white rooms rely on continuous walls in the CC branch, and small utility rooms can be missed. [`docs/EXPLANATION.md`](docs/EXPLANATION.md) notes `<3%` of image area as a practical limitation, whereas [`detect_v13.py`](detect_v13.py) sets `flood_min_ratio` to `0.003` (0.3%) for `gray_fill` and `0.005` (0.5%) for `line_enclosed` (`sam_min_ratio` is `0.0005` / `0.001`).
+- **False positives and overlaps.** Text annotations are occasionally boxed as entities, and SAM 2.1 and CC detections can still produce overlapping boxes when neither IoU nor containment exceeds the NMS threshold.
 
-During development, we systematically evaluated multiple approaches. We document both successes and failures here to save readers time.
+### Result 3: v11 to v13 speedup and resource footprint on one Azure A10 VM
 
-| Approach | Result | Why |
-|----------|:------:|-----|
-| **SAM 1 ViT-H (v11)** | ✅ Works for gray-fill | Gray-fill structural drawings only; 0 entities on line-enclosed floor plans |
-| **SAM 2.1 (v13)** | ✅ Current best | 15x faster than SAM 1; works across styles with the CC white-space branch |
-| **SAM 3 text-prompt** | ❌ Access denied | HuggingFace gated model; access request rejected by Meta |
-| **Grounded-SAM2 (DINO + SAM 2.1)** | ❌ Failed | Grounding DINO cannot understand architectural drawings; detected only 4 objects covering entire image |
-| **Florence-2** | ❌ Not suitable | Coordinate quantization (1000-bin) too coarse for precise center point localization |
-| **OpenCV template matching** | ❌ No generalization | Parameters tuned for one blueprint fail completely on others |
-| **GPT-4o Vision** | ❌ Failed | VLMs trained on natural images cannot interpret engineering drawings |
-| **Pre-trained YOLO** | ❌ Failed | Not trained on architectural entities |
+Comparing legacy [`detect_v11.py`](detect_v11.py) (two-stage SAM 1 + gray-fill CC) with [`detect_v13.py`](detect_v13.py) (SAM 2.1 + auto-tuned CC white-space branch) as recorded in [`docs/EXPLANATION.md`](docs/EXPLANATION.md):
 
-**Key lesson**: For engineering blueprint analysis, foundation models (SAM, DINO, Florence-2) trained on natural images have limited zero-shot capability. The hybrid approach (SAM segmentation + traditional CV post-processing) currently provides the best results without domain-specific training data.
+| Dimension | `detect_v11.py` (v11) | `detect_v13.py` (v13) |
+|---|---|---|
+| Segmentation backbone | SAM 1 ViT-H (636M parameters) | SAM 2.1 `hiera_large` (224M parameters) |
+| End-to-end processing time | 70 s/image | 12–20 s/image (at `--max-size 2000`) |
+| Gray-fill blueprints | Supported | Supported |
+| Line-enclosed floor plans | Not supported (0 entities) | Supported |
+| Colored blueprints | Not supported | Supported |
+| Auto parameter tuning | Not supported | Supported (36 morphology combos) |
 
-## Business Scenario
+On Azure [Standard_NV36adms_A10_v5](https://learn.microsoft.com/en-us/azure/virtual-machines/nva10v5-series) (36 vCPUs, 440 GB RAM, one NVIDIA A10 24 GB GDDR6, Ubuntu 22.04 LTS), `detect_v13.py` uses ~12 GB GPU memory, leaving headroom on a single 24 GB A10 without multi-GPU distribution.
 
-**Problem**: A construction company has thousands of engineering blueprints (PDF/PNG). They need to automatically extract the positions and center coordinates of all structural entities (columns, walls, rooms) to feed into their BIM (Building Information Modeling) system. Manual annotation takes hours per blueprint.
+Limits and code discrepancies left unchanged: [`detect_v11.py`](detect_v11.py) defaults to `--model sam_vit_b.pth --model-type vit_b` (`--max-size 4000`, `--sam-points 48`), so matching the ViT-H row above requires passing `--model-type vit_h` explicitly. [`docs/EXPLANATION.md`](docs/EXPLANATION.md) also mentions "15x faster than SAM 1" in its approach table without specifying the denominator; the end-to-end table figures above (70 s vs 12–20 s) represent the recorded full-pipeline comparison.
 
-**Solution**: This detector processes each blueprint in 12-20 seconds on a single Azure GPU VM, outputting a JSON file with bounding boxes and center point coordinates for every detected entity. The JSON can be directly imported into BIM software, CAD tools, or spatial databases.
+### Result 4: Comparison of eight evaluated detection approaches
 
-**Azure Value**: A single Standard_NV36adms_A10_v5 VM (24GB GPU) handles the entire pipeline. No distributed computing, no cluster setup — one VM, one command, production results. Pay-as-you-go billing means the VM runs only when processing blueprints, keeping costs minimal.
+[`docs/EXPLANATION.md`](docs/EXPLANATION.md) documents eight approaches tested before settling on v13:
 
-## Industry Applications
+| Evaluated approach | Outcome | Recorded reason |
+|---|---|---|
+| SAM 1 ViT-H (`detect_v11.py`) | Usable (gray-fill only) | Works on gray-fill structural drawings; 0 entities on line-enclosed floor plans |
+| SAM 2.1 + CC white-space (`detect_v13.py`) | Usable (current baseline) | Combines SAM 2.1 texture masks with auto-tuned CC room detection across styles |
+| SAM 3 text-prompt (Meta, Nov 2025) | Blocked | Hugging Face gated model; access request rejected by Meta |
+| Grounded-SAM2 (Grounding DINO + SAM 2.1) | Failed | Grounding DINO could not interpret architectural drawings; returned only 4 boxes covering the entire image |
+| Florence-2 | Not suitable | 1000-bin coordinate quantization too coarse for center-point localization |
+| OpenCV template matching | Failed | Parameters tuned for one blueprint failed to generalize to others |
+| GPT-4o Vision | Failed | Vision-language model trained on natural images could not interpret engineering drawings |
+| Pre-trained YOLO | Failed | Not trained on architectural blueprint entities |
 
-The core pattern — **detect regions in technical drawings and output center point coordinates** — applies across many industries:
+SAM 2.1 handles textured elements (furniture, fixtures, small structures) while the OpenCV connected-components branch detects wall-enclosed featureless white spaces. Future phases noted in [`docs/EXPLANATION.md`](docs/EXPLANATION.md)—SAM 3 text prompts, fine-tuning SAM 2.1 on 5000 labeled CubiCasa5K images, and VLM-guided pre-analysis—were not implemented or tested here.
 
-| Industry | Use Case | Input | Output |
-|----------|----------|-------|--------|
-| **Architecture / BIM** | Structural entity detection in floor plans | Engineering blueprints (PDF/PNG) | Column/wall coordinates → BIM system |
-| **PCB Manufacturing** | Component detection on circuit boards | PCB layout images | Component center positions → pick-and-place |
-| **Medical Imaging** | Lesion detection in CT/X-ray | DICOM images | Lesion locations + sizes |
-| **Remote Sensing** | Building/vehicle detection in satellite imagery | Satellite/aerial photos | Object coordinates + areas |
-| **Industrial QC** | Defect detection in manufacturing | Product inspection images | Defect positions + classifications |
-| **Retail / Warehouse** | Shelf product detection | Store/warehouse photos | Product positions + counts |
+## Steps
 
-The SAM 2.1 + connected-components white-space hybrid architecture demonstrated here can be adapted to any of these scenarios by adjusting the detection and filtering parameters.
+Follow these steps to verify the repository offline first, then run [`detect_v13.py`](detect_v13.py) on your own floor plan image.
 
-## Future Direction
+| Order | Where | What | Command | Takes about |
+|---|---|---|---|---|
+| 1 | your machine | get the code and run the 16 offline unit tests | `git clone`, `python -m unittest discover -s tests` | under 1 second for tests |
+| 2 | GPU machine | install SAM 2.1 from source and Python dependencies | `git clone https://github.com/facebookresearch/sam2.git && cd sam2 && pip install -e .`, `pip install opencv-python numpy torch torchvision` | not recorded |
+| 3 | GPU machine | download the SAM 2.1 `hiera_large` checkpoint | `wget https://dl.fbaipublicfiles.com/segment_anything_2/092824/sam2.1_hiera_large.pt -O checkpoints/sam2.1_hiera_large.pt` | not recorded |
+| 4 | GPU machine | run cross-style detection (`detect_v13.py`) | `python detect_v13.py input.png -o output/ -m checkpoints/sam2.1_hiera_large.pt` | 12–20 seconds per blueprint (A10 24 GB, 2000 px) |
+| Optional | GPU machine | run legacy gray-fill detector (`detect_v11.py`) | `python detect_v11.py input.png -o output/ -m sam_vit_h_4b8939.pth --model-type vit_h` | about 70 seconds per blueprint (ViT-H) |
 
-| Phase | Approach | Expected Impact |
-|-------|---------|-----------------|
-| **Current (v13)** | SAM 2.1 + Auto-Tuned CC white-space branch | 7-9/10 across styles |
-| **Phase 3** | SAM 3 text-prompt segmentation (`text="room"`) | Potentially 9-10/10, one-line detection |
-| **Phase 4** | Fine-tune SAM 2.1 on CubiCasa5K (5000 labeled images) | Higher domain-specific quality and stability |
-| **Phase 5** | VLM integration (GPT-4o pre-analysis → guided detection) | Unlimited style adaptation |
+Prerequisites:
 
-> SAM 3 (Meta, Nov 2025) introduces text-prompt segmentation that could potentially replace the entire hybrid architecture with a single API call. However, access is gated on Hugging Face and our request was rejected. Alternative approaches like Grounded-SAM2 (Grounding DINO + SAM 2.1) were also tested but failed on engineering drawings due to domain gap.
+- **Hardware.** Step 1 runs on any machine with Python 3.10+. Steps 2–4 require a CUDA-enabled GPU (16 GB+ VRAM recommended; tested on Azure [Standard_NV36adms_A10_v5](https://learn.microsoft.com/en-us/azure/virtual-machines/nva10v5-series) with one NVIDIA A10 24 GB GPU and Ubuntu 22.04 LTS).
+- **Software for `detect_v13.py`.** Python 3.10+, PyTorch 2.5.1+, `torchvision`, `opencv-python`, `numpy`, and [SAM 2.1](https://github.com/facebookresearch/sam2) installed from source.
+- **Software for legacy `detect_v11.py`.** Install [`requirements.txt`](requirements.txt) (`torch>=2.0.0`, `torchvision>=0.15.0`, `opencv-python>=4.8.0`, `numpy>=1.24.0`, `segment-anything`, `pdf2image>=1.16.0`) and download a SAM 1 checkpoint (`sam_vit_b.pth` or `sam_vit_h_4b8939.pth`).
+- **Input blueprints.** Supply PNG or JPG floor plan images (for example from [CubiCasa5K](https://zenodo.org/record/2613548)); no raw input drawings are bundled in this folder.
 
-## License
+### 1. Get the code and run the offline tests
 
-[MIT License](LICENSE)
+```powershell
+git clone --filter=blob:none --sparse https://github.com/david-xinyuwei/david-share.git
+cd david-share
+git sparse-checkout set Multimodal-Models/Blueprint-Region-Detector
+cd Multimodal-Models/Blueprint-Region-Detector
 
-## Author
+python -m unittest discover -s tests
+```
 
-Xinyu Wei (魏新宇)
+The offline test suite uses only the Python standard library and ends with:
+
+```text
+Ran 16 tests in <n>s
+
+OK
+```
+
+### 2. Install SAM 2.1 and Python dependencies
+
+```bash
+git clone https://github.com/facebookresearch/sam2.git && cd sam2
+pip install -e .
+pip install opencv-python numpy torch torchvision
+```
+
+Expected result: `pip install` completes without dependency errors, and `python -c "import sam2, cv2, torch"` exits with code 0.
+
+### 3. Download the SAM 2.1 checkpoint
+
+From `Multimodal-Models/Blueprint-Region-Detector`, create `checkpoints/` if needed and download the `sam2.1_hiera_large.pt` weights:
+
+```bash
+mkdir -p checkpoints
+wget https://dl.fbaipublicfiles.com/segment_anything_2/092824/sam2.1_hiera_large.pt -O checkpoints/sam2.1_hiera_large.pt
+```
+
+Expected result: `checkpoints/sam2.1_hiera_large.pt` exists on disk (ignored by `.gitignore`).
+
+### 4. Run detection with `detect_v13.py`
+
+```bash
+python detect_v13.py input.png -o output/ -m checkpoints/sam2.1_hiera_large.pt
+```
+
+CLI parameters defined in [`detect_v13.py`](detect_v13.py):
+
+| CLI flag | Default value | Purpose |
+|---|---|---|
+| `-m, --model` | `checkpoints/sam2.1_hiera_large.pt` | SAM 2.1 checkpoint path |
+| `--config` | `configs/sam2.1/sam2.1_hiera_l.yaml` | SAM 2.1 Hydra config path |
+| `-o, --output` | `.` | Output directory for annotated PNG and JSON |
+| `--max-size` | `2000` | Maximum image dimension (px) during inference |
+| `--sam-points` | `64` | SAM 2.1 `points_per_side` grid density |
+| `--show-style` | `False` (`store_true`) | Print JSON style analysis dictionary (`style`, `wall_thickness`, pixel ratios) |
+
+Expected output: console lines matching the example under [Result 1](#result-1-cross-style-detection-across-four-blueprints-with-one-pipeline), plus two files in `output/`: `<input>_v13.png` (green bounding boxes, red center points) and `<input>_v13.json` (`style`, `entities` with `x/y/w/h/cx/cy/area`, and `stats` with `total/sam/cc/time_sec`).
+
+To run the legacy gray-fill detector [`detect_v11.py`](detect_v11.py) instead (default `--nms-thresh 0.3`, `--max-size 4000`, `--sam-points 48`):
+
+```bash
+python detect_v11.py input.png -o output/ -m sam_vit_h_4b8939.pth --model-type vit_h
+```
+
+### If a step stops
+
+| You see | Do |
+|---|---|
+| `FileNotFoundError: Cannot read: <input>` | Check the input path and format. Both scripts read images via `cv2.imread`; convert PDF blueprints to PNG or JPG first. |
+| `ModuleNotFoundError: No module named 'sam2'` | Install SAM 2.1 from source using Step 2; `requirements.txt` installs SAM 1 (`segment-anything`) for `detect_v11.py`, not `sam2`. |
+| Missing checkpoint or Hydra config error inside `build_sam2` | Confirm `checkpoints/sam2.1_hiera_large.pt` exists from Step 3 and pass matching `-m` and `--config` paths. |
+| Error or warning from `torch.autocast("cuda", dtype=torch.bfloat16)` on a CPU-only machine | Run on a CUDA GPU with bfloat16 support (such as NVIDIA A10), or edit line 133 of `detect_v13.py` before attempting CPU inference. |
+| `ValueError: max() iterable argument is empty` inside `find_building_outline` | Verify the image is not blank white; `find_building_outline` requires dark structural lines below grayscale intensity 200 to form a contour. |
+| `ModuleNotFoundError: No module named 'segment_anything'` when running `detect_v11.py` | Install legacy dependencies with `pip install -r requirements.txt`. |
+| Missed small rooms, text boxed as entities, or overlapping SAM/CC boxes | Inspect `<input>_v13.png` and `<input>_v13.json`; try `--show-style` to verify the selected preset (`gray_fill` vs `line_enclosed`), or adjust `--max-size` / `--sam-points` (documented v13 limitations). |

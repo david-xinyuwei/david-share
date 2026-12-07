@@ -105,7 +105,7 @@ README 里的结果来自本仓库文件的一套部署，2026-12-02 按下面�
 
 ## `infra/foundry/verify.ps1` 的检查
 
-由 Foundry 托管 harness 的变体（[README 第 8 步](../README_CN.md#8-可选让-microsoft-foundry-托管-harness)）。每项检查在回执里是 `PASS` 或 `FAIL`，13 项总会全部运行。这一轮的检查读的记录和上面一样，只是每次调用 harness 都是 harness agent 的一次响应：它的工具调用及结果和 token 数，按 Responses API 返回的内容。
+由 Foundry 托管 harness 的变体（[docs/SETUPS_CN.md 第 8 步](SETUPS_CN.md#8-可选让-microsoft-foundry-托管-harness)）。每项检查在回执里是 `PASS` 或 `FAIL`，13 项总会全部运行。这一轮的检查读的记录和上面一样，只是每次调用 harness 都是 harness agent 的一次响应：它的工具调用及结果和 token 数，按 Responses API 返回的内容。
 
 | 检查 | 通过条件 |
 |---|---|
@@ -127,7 +127,7 @@ README 里的结果来自本仓库文件的一套部署，2026-12-02 按下面�
 
 ## `pc/verify.sh` 的检查
 
-实现二（[README 里一台 PC 上的操作步骤](../README_CN.md#一台-pc-上的操作步骤)）。每项检查在 `verify-<time>.json` 里是 `PASS` 或 `FAIL`。必需检查决定退出码；观察性检查打印为 `PASS (observed)` 或 `FAIL (observed)`，报告模型怎么处理这些值。不加选项时，运行模型服务器、命令沙箱和这一轮的检查；`--full` 加上两层拦截和第二轮，`--audit` 加上最后一项。README 那次运行里，26 项全部运行了。
+实现二（[docs/SETUPS_CN.md 一台 PC 上的操作步骤](SETUPS_CN.md#一台-pc-上的操作步骤)）。每项检查在 `verify-<time>.json` 里是 `PASS` 或 `FAIL`。必需检查决定退出码；观察性检查打印为 `PASS (observed)` 或 `FAIL (observed)`，报告模型怎么处理这些值。不加选项时，运行模型服务器、命令沙箱和这一轮的检查；`--full` 加上两层拦截和第二轮，`--audit` 加上最后一项。README 那次运行里，26 项全部运行了。
 
 | 检查 | 类型 | 通过条件 |
 |---|---|---|
@@ -162,6 +162,16 @@ README 里的结果来自本仓库文件的一套部署，2026-12-02 按下面�
 
 ## 离线测试
 
+仅依赖 Python 标准库的 `unittest` 测试集（无需第三方包、不联网、不登录）：
+
+```powershell
+python -m unittest discover -s tests -v
+```
+
+预期结果：`Ran 28 tests in <n>s` 与 `OK`。
+
+完整 `pytest` 测试集（运行原有 71 个 pytest 测试含脚本化 LangGraph 模型的 `agent/graph.py` 测试，以及 28 个 `unittest` 测试）：
+
 ```powershell
 python -m venv .venv
 .\.venv\Scripts\Activate.ps1          # Linux/macOS: source .venv/bin/activate
@@ -169,10 +179,11 @@ python -m pip install -r tests/requirements.txt
 python -m pytest -q tests
 ```
 
-预期结果：`71 passed`。不联网、不登录、不需要任何 Azure 包和 Copilot SDK：测试导入 `harness/policy.py`、`tools/checks.py`、`tools/caps_checks.py`、配合假 sandbox 和假 harness 的 `tools/sbx.py` 函数、配合脚本化模型的 `agent/graph.py`、配合假 Responses API 的 `tools/foundry.py`，以及 `tools/pc.py` 里读取内核连接日志的函数。
+预期结果：`99 passed`（71 个 pytest + 28 个 unittest）。不联网、不登录、不需要任何 Azure 包和 Copilot SDK：测试导入 `harness/policy.py`、`tools/checks.py`、`tools/caps_checks.py`、配合假 sandbox 和假 harness 的 `tools/sbx.py` 函数、配合脚本化模型的 `agent/graph.py`、配合假 Responses API 的 `tools/foundry.py`，以及 `tools/pc.py` 里读取内核连接日志的函数。
 
 | 测试文件 | 测试数 | 检查内容 |
 |---|---|---|
+| [`tests/test_offline.py`](../tests/test_offline.py) | 28 | 纯标准库 `unittest` 测试集（无需第三方包）：`harness/policy.py` 权限规则；`tools/sbx.py` 辅助函数与唤醒插件；`tools/foundry.py` 对 `tests/data/foundry_verify.json` 的全部 13 项检查；`tools/checks.py` 对 `tests/data/verify_full.json` 的全部 24 项检查；`tools/caps_checks.py` 对 `tests/data/caps_records.json` 13 个测试共 47 项检查；`tools/pc.py` 内核出站日志解析；`images/SOURCES.json` 中全部 8 张图片的 SHA-256 校验；价格算术与 README 结果数字同 `results/showcase_run.json`、`results/foundry_run.json`、`results/pc_run.json` 的一致性校验；`agent/graph.py`、`harness/harness.py`、`harness/local_harness.py` 与 `pc/models.json` 的 AST/结构校验 |
 | [`tests/test_policy.py`](../tests/test_policy.py) | 6 | harness 的权限规则：除了 `bash` 不批准任何自定义工具；文件只能在工作目录里；不出工作目录的 shell 命令批准，包括模型写文件时用过的 here-document；下载、删除、安装、带网址或离开目录的命令拒绝；harness 的 `bash` 命令按 shell 命令的规则来判断；其他任何类型的请求都拒绝 |
 | [`tests/test_sbx.py`](../tests/test_sbx.py) | 12 | 配合假 sandbox 的控制端：放行列表里只有你列出的主机；策略默认拒绝；能解析状态码；只读工作目录里的普通文件名；每条命令都在工作目录里的一个新 shell 中执行；新对话有自己的 thread、会话和目录；shell 插件每条命令只发一次，sandbox 停止时普通插件失败、会唤醒的插件先恢复它，其他错误不重试；一轮不需要 harness 时不启动它，对话照常继续；harness 会话丢失时，LangGraph thread 和工作目录保留 |
 | [`tests/test_graph.py`](../tests/test_graph.py) | 3 | 配合脚本化模型、假汇率 API 和假 harness 调用的 LangGraph agent：一轮按模型要求的顺序运行 `convert_amount`、`ask_harness` 和 `read_sandbox_file`，记录每次调用的结果和耗时；thread 接着进入第二轮，调用 harness 失败时记为一次失败的工具调用、由模型作答，而不是这一轮的错误；JSON 格式的工具结果还原成数据 |

@@ -1,166 +1,72 @@
-# 工程图纸区域检测器
+# 工程图纸区域检测器：用 SAM 2.1 与自动调优连通域白区分支实现跨风格平面图检测
 
-[![Python 3.10+](https://img.shields.io/badge/python-3.10+-blue.svg)](https://www.python.org/downloads/)
-[![SAM 2.1](https://img.shields.io/badge/SAM-2.1-orange.svg)](https://github.com/facebookresearch/sam2)
-[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
+[![模型](https://img.shields.io/badge/%E6%A8%A1%E5%9E%8B-SAM%202.1%20hiera__large%20%2B%20OpenCV%20CC-0078D4)](#目的)
+[![硬件](https://img.shields.io/badge/%E7%A1%AC%E4%BB%B6-Azure%20Standard__NV36adms__A10__v5%20%C2%B7%2024%20GB-0078D4)](#结果-3单台-azure-a10-虚拟机上-v11-到-v13-的速度与资源对比)
+[![首次提交](https://img.shields.io/badge/%E9%A6%96%E6%AC%A1%E6%8F%90%E4%BA%A4-2026--06--15-0078D4)](#实现效果)
+[![离线测试](https://img.shields.io/badge/%E7%A6%BB%E7%BA%BF%E6%B5%8B%E8%AF%95-16%20%E9%A1%B9%20unittest-0078D4)](docs/TESTING_CN.md)
 
-> **作者**: 魏新宇 (Xinyu Wei) — Microsoft AI Lead Senior System Engineer
+作者：魏新宇 · [English](README.md) · [MIT License](LICENSE)
 
-[English](README.md) | **中文**
+## 目的
 
-跨风格工程图纸实体检测 using **SAM 2.1 + 自动调优连通域白区分支**。已在多种公开建筑平面图风格上完成验证。
+工程平面图在不同项目里风格差异很大，包括灰色填充结构图、黑白线条围合平面图和彩色建筑图纸。要把所有房间和结构实体的边界框与中心点提取出来导入 BIM、CAD 或空间数据库，人工标注每张图需要数小时；但单一算法往往无法跨风格工作——SAM 1 只能处理灰色填充图纸，纯 OpenCV 模板匹配换图就失效，单用 SAM 2.1 又切不出无纹理的白色围合房间。本仓库提供混合式命令行检测脚本 [`detect_v13.py`](detect_v13.py)（SAM 2.1 `hiera_large` 加自动调优 OpenCV 连通域白区分支），并保留早期 SAM 1 版本 [`detect_v11.py`](detect_v11.py)，回答四个问题：
 
-![Detection Results](images/v13_4in1_comparison.png)
+1. 一套固定参数的 SAM 2.1 + 自动调优连通域白区流水线（`detect_v13.py`），在不按图手工调参的情况下，能否在灰填、线条围合和彩色图纸上检出房间与结构实体？
+2. `detect_v13.py` 在三张公开 CubiCasa5K 平面图上的精度、召回率和综合评分是多少，主要在哪些地方漏检或误检？
+3. 在单台 Azure A10 GPU 虚拟机上，从 `detect_v11.py`（SAM 1）升级到 `detect_v13.py`（SAM 2.1），处理耗时、显存占用和图纸风格覆盖有什么变化？
+4. 为什么采用 SAM 2.1 加连通域白区分支的混合架构，而不直接用零样本基础模型或纯 OpenCV？
 
-## 功能特性
+四个问题的答案见[实现效果](#实现效果)。要运行离线测试或在自己的图纸上复现推理，按[操作步骤](#操作步骤)执行。原有完整说明——包括 Mermaid 架构图、业务场景、行业应用和后续路线——完整保留在 [`docs/EXPLANATION_CN.md`](docs/EXPLANATION_CN.md)；离线测试覆盖和未覆盖的范围见 [`docs/TESTING_CN.md`](docs/TESTING_CN.md)。
 
-- **跨风格检测**：支持灰色填充结构图、线条围合平面图和彩色图纸
-- **SAM 2.1 + 连通域白区分支混合**：SAM 分割有纹理实体，自适应形态学 + 连通域分支检测墙线围合房间
-- **自动调优形态学**：每张图遍历 36 种参数组合，选最优
-- **建筑轮廓过滤**：自动检测建筑占地范围，移除外部噪声
-- **JSON 输出**：实体坐标、面积和中心点
+<img src="images/v13_4in1_comparison.png" width="900" alt="Blueprint Region Detector v13 的 2x2 跨风格检测对比图，绿色边界框与红色中心点标出四张图纸的检出结果：灰填图纸 Blueprint A 检出 25 个实体，CubiCasa HQA 1579 检出 31 个实体，CubiCasa HQA 3883 检出 22 个实体，CubiCasa HQ 8507 检出 12 个实体。">
 
-## 快速开始
+图里画的是作者用 [`detect_v13.py`](detect_v13.py) 输出拼成的四张跨风格对比图：灰色填充 Blueprint A（25 个实体，原图未随仓库发布）、CubiCasa5K HQA 1579（31 个实体）、CubiCasa5K HQA 3883（22 个实体）和 CubiCasa5K HQ 8507（12 个实体）。绿框标出检出区域，红点标出中心坐标。
 
-### 1. 安装 SAM 2.1
+开始之前要知道四点：
 
-```bash
-git clone https://github.com/facebookresearch/sam2.git && cd sam2
-pip install -e .
-```
+- **日期与环境。** 原始笔记没有记录具体测试日期；本目录在仓库中的首次提交日期是 2026-06-15（2026-11-14 更新过文档格式）。测试运行在单台 Azure [Standard_NV36adms_A10_v5](https://learn.microsoft.com/en-us/azure/virtual-machines/nva10v5-series) 虚拟机上（NVIDIA A10 24 GB GDDR6，36 vCPUs，440 GB RAM，Ubuntu 22.04 LTS）；Azure 区域未记录。
+- **仓库内证据边界。** 本目录保存了 [`detect_v13.py`](detect_v13.py)、[`detect_v11.py`](detect_v11.py)、`images/` 下的 7 张标注与对比 PNG 以及 [`docs/EXPLANATION_CN.md`](docs/EXPLANATION_CN.md) 中记录的指标。[CubiCasa5K](https://zenodo.org/record/2613548) 原始输入图、真值多边形标注、`*_v13.json` 输出文件与 GPT-4o 评分脚本未提交到仓库。
+- **v13 与 v11 的依赖差异。** [`requirements.txt`](requirements.txt) 对应旧版 [`detect_v11.py`](detect_v11.py)（`torch>=2.0.0`、`torchvision>=0.15.0`、`opencv-python>=4.8.0`、`numpy>=1.24.0`、`segment-anything`、`pdf2image>=1.16.0`）。运行 [`detect_v13.py`](detect_v13.py) 需要 Python 3.10+、PyTorch 2.5.1+、OpenCV、NumPy 以及从源码安装的 [SAM 2.1](https://github.com/facebookresearch/sam2)。
+- **`detect_v13.py` 中的 CUDA autocast。** 尽管 [`docs/EXPLANATION_CN.md`](docs/EXPLANATION_CN.md) 写过纯 CPU 可直接运行，但 [`detect_v13.py`](detect_v13.py) 的 `sam_detect` 无条件使用了 `torch.autocast("cuda", dtype=torch.bfloat16)`；如果不改动这一行，需要 CUDA GPU（推荐 16 GB+ 显存）。
 
-### 2. 下载模型
+## 实现效果
 
-```bash
-wget https://dl.fbaipublicfiles.com/segment_anything_2/092824/sam2.1_hiera_large.pt -O checkpoints/sam2.1_hiera_large.pt
-```
+按工作的先后顺序，四个结果：
 
-### 3. 安装依赖
+1. [一套流水线在四张不同风格图纸上的检出效果](#结果-1一套流水线在四张不同风格图纸上的检出效果)：固定 CLI 参数并在每张图上遍历 36 组形态学参数，`detect_v13.py` 在 HQA 1579 上 16 秒检出 31 个实体，HQA 3883 上 14 秒检出 22 个，HQ 8507 上 20 秒检出 12 个，灰填 Blueprint A 检出 25 个。
+2. [CubiCasa5K 三图评估质量与误差边界](#结果-2cubicasa5k-三图评估质量与误差边界)：在三张 CubiCasa5K 平面图上，文档记录的鹰眼 GPT-4o 评估平均精度 ~83%、召回率 ~91%、综合评分 8.5/10（HQA 1579：~73% / ~94% / 8.5/10；HQA 3883：~85% / ~90% / 9/10；HQ 8507：~90% / ~90% / 8/10）。
+3. [单台 Azure A10 虚拟机上 v11 到 v13 的速度与资源对比](#结果-3单台-azure-a10-虚拟机上-v11-到-v13-的速度与资源对比)：`detect_v13.py`（SAM 2.1 `hiera_large`，224M 参数）在 2000 px 下每张图耗时 12–20 秒、占 24 GB A10 显存约 12 GB，低于 `detect_v11.py`（SAM 1 ViT-H，636M 参数）的 70 秒/张，同时覆盖线条围合与彩色图纸。
+4. [八种已评估检测方案的对比](#结果-4八种已评估检测方案的对比)：8 种已测方案中只有 2 种在工程图纸上可用（`detect_v11.py` 仅灰填图、`detect_v13.py` 跨风格）；其余 6 种失败或受限，包括 SAM 3（Hugging Face 门控申请被拒）、Grounded-SAM2（仅检出 4 个覆盖整图的大框）和 Florence-2（1000-bin 坐标量化过粗）。
 
-```bash
-pip install opencv-python numpy torch torchvision
-```
+数据来源：结果 1 到 4 来自 [`docs/EXPLANATION_CN.md`](docs/EXPLANATION_CN.md) 记录的 Azure `Standard_NV36adms_A10_v5` 实测（首次提交于 2026-06-15，Azure 区域未记录），公开测试图取自 [CubiCasa5K](https://zenodo.org/record/2613548)，实现代码见 [`detect_v13.py`](detect_v13.py) 和 [`detect_v11.py`](detect_v11.py)，7 张 PNG 结果图由 [`docs/TESTING_CN.md`](docs/TESTING_CN.md) 的离线测试核验。
 
-### 4. 运行检测
+### 结果 1：一套流水线在四张不同风格图纸上的检出效果
 
-```bash
-python detect_v13.py input.png -o output/ -m checkpoints/sam2.1_hiera_large.pt
-```
+[`detect_v13.py`](detect_v13.py) 按五个阶段自动处理每张图纸，无需逐图调参：Stage 0（`detect_style`）统计中灰像素（`80–185`）占比，大于 `0.05` 归为 `gray_fill`，否则归为 `line_enclosed`；Stage 1（`get_params`）加载对应的 9 项阈值；Stage 2（`find_building_outline`）以 200 阈值二值化并取最大闭轮廓作为建筑掩码；Stage 3a（`sam_detect`）运行 SAM 2.1（`points_per_side=64`、`points_per_batch=32`、`pred_iou_thresh=0.70`、`stability_score_thresh=0.85`）；Stage 3b（`cc_whitespace_detect`）遍历 36 组形态学参数（`dk` ∈ `[3, 5, 7]` × `di` ∈ `[1, 2, 3]` × `ci` ∈ `[2, 3, 4, 5]`），用 4 连通 `cv2.connectedComponentsWithStats` 提取白色房间（而非 `cv2.floodFill`）；Stage 4（`merge_and_nms`）按面积降序合并候选框，按 IoU（`0.30` / `0.25`）和包含率（`0.55` / `0.50`）去重，并滤除超出建筑框 20 px 边距的中心点。
 
-## 环境要求
+| CubiCasa5K 图纸 | 图纸风格 | 原始分辨率（px） | 检出实体数 | 处理耗时（秒） |
+|---|---|---:|---:|---:|
+| HQA 1579 | 建筑单层平面图 | 4344×3266 | 31 | 16 |
+| HQA 3883 | 建筑双层平面图 | 1592×1316 | 22 | 14 |
+| HQ 8507 | 高质量黑白平面图 | 4000×3000 | 12 | 20 |
 
-- Python 3.10+
-- CUDA GPU（推荐 16GB+ VRAM）
-- PyTorch 2.5.1+
-- SAM 2.1（从源码安装）
-- OpenCV
+除上表三张 CubiCasa5K 平面图外，`images/v13_4in1_comparison.png` 还展示了灰填图纸 `Blueprint A` 检出 25 个实体（原图分辨率与耗时未记录）。仓库中三张原分辨率输出 PNG 的文件头尺寸与上表完全一致：[`images/HQA1579_v13.png`](images/HQA1579_v13.png)（`4344×3266`）、[`images/HQA3883_v13.png`](images/HQA3883_v13.png)（`1592×1316`）、[`images/HQ8507_v13.png`](images/HQ8507_v13.png)（`4000×3000`）。
 
-## 在 Azure 上运行
+<img src="images/HQA_1579_comparison.png" width="900" alt="CubiCasa5K HQA 1579 左右对比图：左侧为单层建筑平面图原图，右侧为 detect_v13.py 输出结果，16 秒检出 31 个实体，绿色框标边界、红点标中心。">
 
-本项目在 **Azure GPU 虚拟机**上开发和测试。
+HQA 1579（`4344×3266`，单层）：16 秒检出 31 个实体，覆盖房间、走廊、卫浴洁具和厨房设施。
 
-| Item | Details |
-|------|--------|
-| **VM SKU** | [Standard_NV36adms_A10_v5](https://learn.microsoft.com/en-us/azure/virtual-machines/nva10v5-series) |
-| **GPU** | NVIDIA A10 (24GB GDDR6) |
-| **vCPU / Memory** | 36 vCPUs / 440 GB RAM |
-| **OS** | Ubuntu 22.04 LTS |
+<img src="images/HQA_3883_comparison.png" width="900" alt="CubiCasa5K HQA 3883 左右对比图：左侧为双层建筑平面图原图，右侧为 detect_v13.py 输出结果，14 秒检出 22 个实体，绿色框标边界、红点标中心。">
 
-### 为什么 A10 就够了
+HQA 3883（`1592×1316`，双层）：14 秒检出 22 个实体，覆盖上下两层房间与结构元素。
 
-- SAM 2.1 hiera_large（224M 参数）+ 连通域白区分支需约 12GB GPU 内存
-- 单块 A10（24GB）可运行完整流水线并有余量
-- 处理时间：2000px 分辨率下 12-20 秒/张
-- 纯 CPU 环境下同样代码可运行（较慢）
+<img src="images/HQ_8507_comparison.png" width="900" alt="CubiCasa5K HQ 8507 左右对比图：左侧为高质量黑白粗墙线平面图原图，右侧为 detect_v13.py 输出结果，20 秒检出 12 个实体，绿色框标边界、红点标中心。">
 
-## 使用方法
+HQ 8507（`4000×3000`，黑白粗墙线平面图）：20 秒检出 12 个实体，由连通域白区分支提取墙线围合的白色房间。
 
-```bash
-python detect_v13.py <input_image> -o <output_dir> -m <sam2_checkpoint>
-```
+[`docs/EXPLANATION_CN.md`](docs/EXPLANATION_CN.md) 中记录的一段控制台输出，展示了 `4344×3266` 缩放（`scale=0.46`）、NMS 前 SAM 2.1 与 CC 候选数以及输出文件路径：
 
-### 参数说明
-
-| Parameter | Default | Description |
-|-----------|---------|-------------|
-| `-m, --model` | checkpoints/sam2.1_hiera_large.pt | SAM 2.1 checkpoint |
-| `--config` | configs/sam2.1/sam2.1_hiera_l.yaml | SAM 2.1 config |
-| `-o, --output` | . | Output directory |
-| `--max-size` | 2000 | Max image dimension |
-| `--sam-points` | 64 | SAM grid density |
-| `--show-style` | - | Print style analysis details |
-
-### 输出格式
-
-- `<input>_v13.png` — Annotated image with green bounding boxes and red center points
-- `<input>_v13.json` — JSON with style analysis, entity coordinates, and statistics
-
-## 架构
-
-```mermaid
-flowchart TB
-    A[Input Blueprint]
-    F[Output: Annotated PNG + JSON]
-
-    subgraph STYLE["Stage 0: Style Estimation"]
-        S0A[Image statistics:<br/>dark / mid-gray / white]
-        S0B[Adaptive threshold<br/>for wall density]
-        S0C[Estimate style:<br/>gray-fill or line-enclosed]
-        S0A --> S0B --> S0C
-    end
-
-    subgraph PARAM["Stage 1: Parameter Selection"]
-        S1A[Select SAM / CC / NMS thresholds]
-    end
-
-    subgraph OUTLINE["Stage 2: Building Outline Detection"]
-        B1[Binary threshold + morphology]
-        B2[Largest contour = building footprint]
-        B1 --> B2
-    end
-
-    subgraph SAM["Stage 3a: SAM 2.1 Segmentation"]
-        C1[Automatic mask generation<br/>points_per_side=64]
-        C2[Filter: size + aspect ratio + inside building]
-        C1 --> C2
-    end
-
-    subgraph FLOOD["Stage 3b: Auto-Tuned Connected Components White-Space Branch"]
-        D1[Adaptive threshold to detect wall lines]
-        D2[Try 36 morphology parameter combos]
-        D3[对白色空间做连通域分析\n选择房间数最优组合]
-        D1 --> D2 --> D3
-    end
-
-    subgraph POST["Stage 4: Merge + NMS"]
-        E1[IoU-based + Containment NMS]
-        E2[Building boundary filter]
-        E1 --> E2
-    end
-
-    A --> S0A
-    S0C --> S1A
-    S1A --> B1
-    B2 --> C1
-    B2 --> D1
-    C2 --> E1
-    D3 --> E1
-    E2 --> F
-```
-
-### 为什么用混合架构？
-
-| Component | Strength | Weakness |
-|-----------|----------|----------|
-| **SAM 2.1** | 分割有纹理区域（家具、洁具、小结构） | 无法分割无特征的白色围合空间 |
-| **连通域白区分支** | 检测墙线围合的房间（白色空间） | 对墙线间隙敏感，可能过度分割 |
-| **Combined** | **互补覆盖 → 接近完整的房间检测** | |
-
-实现说明：房间分支实际采用的是 adaptive threshold + morphology + `cv2.connectedComponentsWithStats(...)`，不是直接调用 `cv2.floodFill()`。
-
-## 输出示例
-
-```
+```text
 🚀 Blueprint Region Detector v13
    Device: cuda (NVIDIA A10-24Q)
    Input: floor_plan.png
@@ -175,138 +81,153 @@ flowchart TB
    ✅ Saved: output/floor_plan_v13.json
 ```
 
-## 检测结果
+边界说明：各图纸的 `*_v13.json` 输出文件以及 HQA 3883、HQ 8507 的 SAM/CC 拆分候选数未提交到仓库，仓库仅保留 PNG 图像和上面这段示例日志。
 
-在 [CubiCasa5K](https://zenodo.org/record/2613548) 公开数据集上测试 — **同一套代码、同一套参数、零手动调优**。
+### 结果 2：CubiCasa5K 三图评估质量与误差边界
 
-### HQA 1579 — 建筑级单层平面图（4344×3266）
+[`docs/EXPLANATION_CN.md`](docs/EXPLANATION_CN.md) 记录了作者用鹰眼 GPT-4o 对三张 CubiCasa5K 平面图进行的视觉评估结果：
 
-![HQA 1579 Before/After](images/HQA_1579_comparison.png)
-
-- **检测到 31 个实体**，耗时 16 秒
-- 房间、走廊、卫浴设施、厨房元素均被识别
-- 绿色边界框标记检测实体，红点标记中心点
-
-### HQA 3883 — 建筑级双层平面图（1592×1316）
-
-![HQA 3883 Before/After](images/HQA_3883_comparison.png)
-
-- **检测到 22 个实体**，耗时 14 秒
-- 双层楼均处理，房间和结构元素被识别
-- 展示跨复杂度泛化能力
-
-### HQ 8507 — 高质量黑白平面图（4000×3000）
-
-![HQ 8507 Before/After](images/HQ_8507_comparison.png)
-
-- **检测到 12 个实体**，耗时 20 秒
-- 干净的黑白平面图，粗墙线
-- 连通域白区分支可有效检测围合的房间空间
-
-### 汇总
-
-| Blueprint | Style | Size | Entities | Speed |
-|-----------|-------|:----:|:--------:|:-----:|
-| HQA 1579 | Architectural, single-floor | 4344×3266 | 31 | 16s |
-| HQA 3883 | Architectural, two-story | 1592×1316 | 22 | 14s |
-| HQ 8507 | High-quality B/W | 4000×3000 | 12 | 20s |
-
-## 版本历史
-
-| Version | Model | Architecture | Status |
-|---------|-------|-------------|--------|
-| v2-v6 | SAM 1 ViT-B/H | SAM + OpenCV CC | 仅灰色填充 |
-| v11 | SAM 1 ViT-H | Two-stage (SAM + CC) | 灰色填充生产版 |
-| **v13** | **SAM 2.1 hiera_large** | **SAM 2.1 + 自动调优连通域白区分支** | **当前最佳跨风格基线** |
-
-### v11 → v13 关键提升
-
-| Metric | v11 | v13 |
-|--------|:---:|:---:|
-| Model | SAM 1 ViT-H (636M) | SAM 2.1 hiera_large (224M) |
-| Speed | 70s/image | **12-20s/image** |
-| 灰色填充图纸 | ✅ | ✅ |
-| 线条围合平面图 | ❌ | ✅ |
-| 彩色图纸 | ❌ | ✅ |
-| 自动参数调优 | ❌ | ✅ |
-
-## 局限性
-
-- 检测质量因图纸复杂度而异（不同风格 7-9/10）
-- 白色无特征房间依赖连通域白区分支质量（墙线完整度）
-- 极小房间（<3% 图像面积）可能漏检
-- SAM 和连通域白区分支检测同一区域时可能出现重叠框
-
-## 精度与诚实评估
-
-以下是我们在 CubiCasa5K 公开数据集上的实测性能（鹰眼 GPT-4o 评估）：
-
-| Blueprint | Precision | Recall | 综合评分 |
-|-----------|:---------:|:------:|:-------------:|
+| CubiCasa5K 图纸 | 精度（GPT-4o 评估） | 召回率（GPT-4o 评估） | 综合评分（满分 10 分） |
+|---|---:|---:|---:|
 | HQA 1579 | ~73% | ~94% | 8.5/10 |
 | HQA 3883 | ~85% | ~90% | 9/10 |
 | HQ 8507 | ~90% | ~90% | 8/10 |
-| **Average** | **~83%** | **~91%** | **8.5/10** |
+| **三图平均** | **~83%** | **~91%** | **8.5/10** |
 
-**表现好的**：墙线边界清晰的房间、家具/洁具、结构元素。
+平均值与三行数值的算术均值一致：精度 `(73 + 85 + 90) / 3 = 82.67`（~83%），召回率 `(94 + 90 + 90) / 3 = 91.33`（~91%），综合评分 `(8.5 + 9 + 8) / 3 = 8.5`。
 
-**表现不好的**：SAM 无法分割的大面积无特征白色房间（已用连通域白区分支缓解）、极小功能空间（<3% 图像面积）、文字标注偶尔被误检为实体。
+已知误差边界与局限：
 
-## 已探索方案与经验教训
+- **评分来源。** 精度、召回率和 10 分制评分（不同风格落在 7–9/10 区间）来自原文记录的 GPT-4o 视觉评估，不是基于 CubiCasa5K 多边形真值自动算出的 IoU 指标；仓库中不含真值标注和评分脚本。
+- **小房间漏检与阈值口径差异。** 大面积无特征白房依赖墙线完整度，极小功能间可能漏检。[`docs/EXPLANATION_CN.md`](docs/EXPLANATION_CN.md) 将实用局限写为图像面积 `<3%`，而 [`detect_v13.py`](detect_v13.py) 代码中 `flood_min_ratio` 实际设为 `0.003`（0.3%，`gray_fill`）和 `0.005`（0.5%，`line_enclosed`），`sam_min_ratio` 为 `0.0005` / `0.001`。
+- **误检与重叠框。** 文字标注偶发被框为实体；当 SAM 2.1 与 CC 候选框的 IoU 和包含率都未超过 NMS 阈值时，同一区域会出现重叠框。
 
-开发过程中，我们系统评估了多种方案。在此记录成功和失败的尝试，为读者节省时间。
+### 结果 3：单台 Azure A10 虚拟机上 v11 到 v13 的速度与资源对比
 
-| Approach | Result | Why |
-|----------|:------:|-----|
-| **SAM 1 ViT-H (v11)** | ✅ 适用于灰色填充 | 仅灰色填充结构图；线条围合平面图上 0 entities |
-| **SAM 2.1 (v13)** | ✅ 当前最佳 | 比 SAM 1 快 15 倍；配合连通域白区分支实现跨风格工作 |
-| **SAM 3 text-prompt** | ❌ 访问被拒 | HuggingFace 受限模型；访问申请被 Meta 拒绝 |
-| **Grounded-SAM2 (DINO + SAM 2.1)** | ❌ 失败 | Grounding DINO 无法理解工程图纸；仅检测到 4 个覆盖整张图的对象 |
-| **Florence-2** | ❌ 不适用 | 坐标量化（1000-bin）精度不足，无法精确定位中心点 |
-| **OpenCV template matching** | ❌ 无泛化性 | 针对单张图纸调优的参数在其他图纸上完全失效 |
-| **GPT-4o Vision** | ❌ Failed | 在自然图片上训练的 VLM 无法解读工程图纸 |
-| **Pre-trained YOLO** | ❌ Failed | 未在建筑实体上训练 |
+按 [`docs/EXPLANATION_CN.md`](docs/EXPLANATION_CN.md) 的记录，旧版 [`detect_v11.py`](detect_v11.py)（两阶段 SAM 1 + 灰填连通域）与 [`detect_v13.py`](detect_v13.py)（SAM 2.1 + 自动调优连通域白区分支）的对比如下：
 
-**核心经验**：对于工程图纸分析，在自然图片上训练的基础模型（SAM、DINO、Florence-2）零样本能力有限。混合方案（SAM 分割 + 传统 CV 后处理）在无领域专项训练数据的条件下效果最佳。
+| 对比维度 | `detect_v11.py`（v11） | `detect_v13.py`（v13） |
+|---|---|---|
+| 分割主干模型 | SAM 1 ViT-H（636M 参数） | SAM 2.1 `hiera_large`（224M 参数） |
+| 端到端单图耗时 | 70 秒/张 | 12–20 秒/张（`--max-size 2000`） |
+| 灰色填充图纸 | 支持 | 支持 |
+| 线条围合平面图 | 不支持（检出 0 个实体） | 支持 |
+| 彩色图纸 | 不支持 | 支持 |
+| 自动形态学参数调优 | 不支持 | 支持（36 组形态学参数） |
 
-## 业务场景
+在单台 Azure [Standard_NV36adms_A10_v5](https://learn.microsoft.com/en-us/azure/virtual-machines/nva10v5-series) 虚拟机（36 vCPUs、440 GB RAM、单块 NVIDIA A10 24 GB GDDR6、Ubuntu 22.04 LTS）上，`detect_v13.py` 占用约 12 GB 显存，单卡即可跑完完整流程，无需多卡分布式部署。
 
-**问题**： 一家建筑公司有数千张工程图纸（PDF/PNG），需要自动提取所有结构实体（柱、墙、房间）的位置和中心坐标，导入 BIM（建筑信息模型）系统。人工标注每张图纸需数小时。
+保留未改的代码与文档口径差异：[`detect_v11.py`](detect_v11.py) 命令行默认是 `--model sam_vit_b.pth --model-type vit_b`（`--max-size 4000`、`--sam-points 48`），复现上表 ViT-H 配置需显式传 `--model-type vit_h`。[`docs/EXPLANATION_CN.md`](docs/EXPLANATION_CN.md) 的方案对比表里还写过“比 SAM 1 快 15 倍”但未标明分母；端到端对比以上表记录的 70 秒对 12–20 秒为准。
 
-**解决方案**： 本检测器在单台 Azure GPU VM 上 12-20 秒处理一张图纸，输出包含每个实体边界框和中心点坐标的 JSON 文件。JSON 可直接导入 BIM 软件、CAD 工具或空间数据库。
+### 结果 4：八种已评估检测方案的对比
 
-**Azure 价值**： 单台 Standard_NV36adms_A10_v5 VM（24GB GPU）即可运行完整流水线。无需分布式计算、无需集群 — 一台 VM、一条命令、生产级结果。按需付费意味着 VM 仅在处理图纸时运行，成本最低。
+[`docs/EXPLANATION_CN.md`](docs/EXPLANATION_CN.md) 记录了定型 v13 之前评估过的 8 种方案：
 
-## 行业应用场景
+| 评估方案 | 结果 | 文档记录的原因 |
+|---|---|---|
+| SAM 1 ViT-H（`detect_v11.py`） | 可用（仅灰填图） | 仅适用于灰色填充结构图；在线条围合平面图上检出 0 个实体 |
+| SAM 2.1 + 连通域白区（`detect_v13.py`） | 可用（当前基线） | SAM 2.1 负责纹理分割，配合自动调优连通域白区分支实现跨风格检测 |
+| SAM 3 文本提示（Meta，2025 年 11 月） | 受阻 | Hugging Face 门控模型；访问申请被 Meta 拒绝 |
+| Grounded-SAM2（Grounding DINO + SAM 2.1） | 失败 | Grounding DINO 无法理解工程图纸，仅返回 4 个覆盖整张图的大框 |
+| Florence-2 | 不适用 | 1000-bin 坐标量化粒度过粗，无法精确定位中心点 |
+| OpenCV 模板匹配 | 失败 | 针对单张图调出的参数换图后完全失效 |
+| GPT-4o Vision | 失败 | 自然图像训练的视觉语言模型无法解读工程图纸 |
+| 预训练 YOLO | 失败 | 未在建筑工程图纸实体上训练 |
 
-核心模式 — **在技术图纸中检测区域并输出中心点坐标** — 适用于多个行业：
+混合架构的分工很直接：SAM 2.1 分割有纹理对象（家具、洁具、小结构），OpenCV 连通域白区分支（`cv2.adaptiveThreshold` + 形态学 + `cv2.connectedComponentsWithStats`，不是 `cv2.floodFill`）负责检出墙线围合的无纹理白房。[`docs/EXPLANATION_CN.md`](docs/EXPLANATION_CN.md) 中列出的后续方向——SAM 3 文本提示、在 5000 张 CubiCasa5K 标注图上微调 SAM 2.1、以及 VLM 预分析——尚未在本仓库实现或测试。
 
-| Industry | Use Case | Input | Output |
-|----------|----------|-------|--------|
-| **建筑 / BIM** | 楼层平面图结构实体检测 | 工程图纸（PDF/PNG） | 柱/墙坐标 → BIM 系统 |
-| **PCB 制造** | 电路板元器件检测 | PCB 布局图 | 元器件中心位置 → 贴片机 |
-| **医疗影像** | CT/X光病灶检测 | DICOM 影像 | 病灶位置 + 大小 |
-| **遥感** | 卫星图建筑/车辆检测 | 卫星/航拍照片 | 目标坐标 + 面积 |
-| **工业质检** | 制造缺陷检测 | 产品检测图像 | 缺陷位置 + 分类 |
-| **零售 / 仓储** | 货架商品检测 | 门店/仓库照片 | 商品位置 + 数量 |
+## 操作步骤
 
-本项目展示的 SAM 2.1 + 连通域白区混合架构可通过调整检测和过滤参数适配上述任何场景。
+按下面步骤先在本地跑完离线测试，再到 GPU 机器上用 [`detect_v13.py`](detect_v13.py) 处理你自己的平面图。
 
-## 未来方向
+| 顺序 | 在哪里 | 做什么 | 命令 | 大约用时 |
+|---|---|---|---|---|
+| 1 | 你的电脑 | 获取代码并运行 16 项离线单元测试 | `git clone`、`python -m unittest discover -s tests` | 测试不足 1 秒 |
+| 2 | GPU 机器 | 从源码安装 SAM 2.1 及 Python 依赖 | `git clone https://github.com/facebookresearch/sam2.git && cd sam2 && pip install -e .`、`pip install opencv-python numpy torch torchvision` | 未记录 |
+| 3 | GPU 机器 | 下载 SAM 2.1 `hiera_large` 模型权重 | `wget https://dl.fbaipublicfiles.com/segment_anything_2/092824/sam2.1_hiera_large.pt -O checkpoints/sam2.1_hiera_large.pt` | 未记录 |
+| 4 | GPU 机器 | 运行跨风格图纸检测（`detect_v13.py`） | `python detect_v13.py input.png -o output/ -m checkpoints/sam2.1_hiera_large.pt` | 每张图 12–20 秒（A10 24 GB，2000 px） |
+| 可选 | GPU 机器 | 运行旧版灰填检测器（`detect_v11.py`） | `python detect_v11.py input.png -o output/ -m sam_vit_h_4b8939.pth --model-type vit_h` | 每张图约 70 秒（ViT-H） |
 
-| Phase | Approach | 预期效果 |
-|-------|---------|-----------------|
-| **Current (v13)** | SAM 2.1 + 自动调优连通域白区分支 | 7-9/10 across styles |
-| **Phase 3** | SAM 3 文本提示分割 (`text="room"`) | 可能达到 9-10/10，一行代码 |
-| **Phase 4** | 在 CubiCasa5K 上微调 SAM 2.1（5000 张标注图） | 更高的领域稳定性与质量 |
-| **Phase 5** | VLM 集成（GPT-4o 预分析 → 引导检测） | 无限风格适配 |
+前提条件：
 
-> SAM 3（Meta，2025年11月）引入了文本提示分割功能，可能用单个 API 调用替代整个混合架构。但访问权限在 Hugging Face 上受限，我们的申请已被拒绝。替代方案如 Grounded-SAM2（Grounding DINO + SAM 2.1）也已测试，但因领域差距在工程图纸上失败。
+- **硬件。** 第 1 步只需装有 Python 3.10+ 的任意机器。第 2–4 步需要 CUDA GPU（推荐 16 GB+ 显存；实测环境为 Azure [Standard_NV36adms_A10_v5](https://learn.microsoft.com/en-us/azure/virtual-machines/nva10v5-series)，单块 NVIDIA A10 24 GB，Ubuntu 22.04 LTS）。
+- **`detect_v13.py` 软件依赖。** Python 3.10+、PyTorch 2.5.1+、`torchvision`、`opencv-python`、`numpy` 以及从源码安装的 [SAM 2.1](https://github.com/facebookresearch/sam2)。
+- **旧版 `detect_v11.py` 软件依赖。** 按 [`requirements.txt`](requirements.txt) 安装（`torch>=2.0.0`、`torchvision>=0.15.0`、`opencv-python>=4.8.0`、`numpy>=1.24.0`、`segment-anything`、`pdf2image>=1.16.0`），并下载 SAM 1 权重（`sam_vit_b.pth` 或 `sam_vit_h_4b8939.pth`）。
+- **输入图纸。** 自备 PNG 或 JPG 格式平面图（例如来自 [CubiCasa5K](https://zenodo.org/record/2613548)）；本目录不打包原始输入图纸。
 
-## 许可证
+### 1. 获取代码并运行离线测试
 
-[MIT License](LICENSE)
+```powershell
+git clone --filter=blob:none --sparse https://github.com/david-xinyuwei/david-share.git
+cd david-share
+git sparse-checkout set Multimodal-Models/Blueprint-Region-Detector
+cd Multimodal-Models/Blueprint-Region-Detector
 
-## 作者
+python -m unittest discover -s tests
+```
 
-Xinyu Wei (魏新宇)
+离线测试套件只用 Python 标准库，结束时输出：
+
+```text
+Ran 16 tests in <n>s
+
+OK
+```
+
+### 2. 安装 SAM 2.1 与 Python 依赖
+
+```bash
+git clone https://github.com/facebookresearch/sam2.git && cd sam2
+pip install -e .
+pip install opencv-python numpy torch torchvision
+```
+
+预期结果：`pip install` 无报错完成，执行 `python -c "import sam2, cv2, torch"` 返回退出码 0。
+
+### 3. 下载 SAM 2.1 模型权重
+
+在 `Multimodal-Models/Blueprint-Region-Detector` 目录下新建 `checkpoints/` 并下载 `sam2.1_hiera_large.pt` 权重文件：
+
+```bash
+mkdir -p checkpoints
+wget https://dl.fbaipublicfiles.com/segment_anything_2/092824/sam2.1_hiera_large.pt -O checkpoints/sam2.1_hiera_large.pt
+```
+
+预期结果：磁盘上生成 `checkpoints/sam2.1_hiera_large.pt`（已被 `.gitignore` 忽略）。
+
+### 4. 运行 `detect_v13.py` 执行检测
+
+```bash
+python detect_v13.py input.png -o output/ -m checkpoints/sam2.1_hiera_large.pt
+```
+
+[`detect_v13.py`](detect_v13.py) 支持的命令行参数：
+
+| 命令行参数 | 默认值 | 用途 |
+|---|---|---|
+| `-m, --model` | `checkpoints/sam2.1_hiera_large.pt` | SAM 2.1 权重路径 |
+| `--config` | `configs/sam2.1/sam2.1_hiera_l.yaml` | SAM 2.1 Hydra 配置文件路径 |
+| `-o, --output` | `.` | 标注 PNG 与 JSON 的输出目录 |
+| `--max-size` | `2000` | 推理阶段图像最长边上限（px） |
+| `--sam-points` | `64` | SAM 2.1 `points_per_side` 采样网格密度 |
+| `--show-style` | `False`（`store_true`） | 打印 JSON 格式的风格分析字典（`style`、`wall_thickness`、像素比例） |
+
+预期结果：终端打印与[结果 1](#结果-1一套流水线在四张不同风格图纸上的检出效果)格式相同的汇总信息，并在 `output/` 下写出 `<input>_v13.png`（绿色边界框、红色中心点）和 `<input>_v13.json`（含 `style`、带 `x/y/w/h/cx/cy/area` 的 `entities` 列表以及带 `total/sam/cc/time_sec` 的 `stats`）。
+
+如果需要运行旧版灰填检测器 [`detect_v11.py`](detect_v11.py)（默认 `--nms-thresh 0.3`、`--max-size 4000`、`--sam-points 48`）：
+
+```bash
+python detect_v11.py input.png -o output/ -m sam_vit_h_4b8939.pth --model-type vit_h
+```
+
+### 某一步停下来时
+
+| 看到报错或现象 | 处理方法 |
+|---|---|
+| `FileNotFoundError: Cannot read: <input>` | 检查输入路径与文件格式。两个脚本都通过 `cv2.imread` 读图；PDF 图纸须先转为 PNG 或 JPG。 |
+| `ModuleNotFoundError: No module named 'sam2'` | 按第 2 步从源码安装 SAM 2.1；`requirements.txt` 安装的是 `detect_v11.py` 用的 SAM 1（`segment-anything`），不是 `sam2`。 |
+| `build_sam2` 报缺少权重或 Hydra 配置 | 确认第 3 步已下载 `checkpoints/sam2.1_hiera_large.pt`，并传入匹配的 `-m` 与 `--config` 路径。 |
+| 纯 CPU 机器在 `torch.autocast("cuda", dtype=torch.bfloat16)` 报错或告警 | 改在支持 bfloat16 的 CUDA GPU（如 NVIDIA A10）上运行，或先修改 `detect_v13.py` 第 133 行再尝试 CPU 推理。 |
+| `find_building_outline` 报 `ValueError: max() iterable argument is empty` | 检查输入图是否全白；`find_building_outline` 需要灰度值低于 200 的深色线条形成轮廓。 |
+| 运行 `detect_v11.py` 报 `ModuleNotFoundError: No module named 'segment_anything'` | 执行 `pip install -r requirements.txt` 安装旧版 SAM 1 依赖。 |
+| 小房间漏检、文字被误框或 SAM 与 CC 框重叠 | 检查 `<input>_v13.png` 与 `<input>_v13.json`；加 `--show-style` 核对所选预设（`gray_fill` 或 `line_enclosed`），或调整 `--max-size` / `--sam-points`（属 v13 已知局限）。 |

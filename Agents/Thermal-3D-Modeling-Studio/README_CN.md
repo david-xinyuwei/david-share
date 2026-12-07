@@ -4,7 +4,7 @@
 [![Deploy](https://img.shields.io/badge/deploy-Bicep%20%2B%20one%20script-0078D4)](#操作步骤)
 [![CAD kernel](https://img.shields.io/badge/CAD-CadQuery%202.8%20%C2%B7%20OpenCascade-0078D4)](#本页用到的术语)
 [![Scenarios](https://img.shields.io/badge/scenarios-15%20%C2%B7%20English%20%2B%20Chinese-0078D4)](#实现效果)
-[![Offline tests](https://img.shields.io/badge/offline%20tests-Python%20%2B%20Node-0078D4)](docs/TESTING_CN.md)
+[![Offline tests](https://img.shields.io/badge/offline%20tests-14%20repo%20%2B%2073%20Python%20%2B%2038%20Node-0078D4)](docs/TESTING_CN.md)
 
 作者：Xinyu Wei · [English](README.md)
 
@@ -16,6 +16,15 @@
 
 工坊由本仓库替你部署。一个脚本 `infra/up.ps1` 创建 Azure 资源（模型部署、托管身份及其角色、网络和一台 Ubuntu 虚拟机），把工坊装到虚拟机上并通过 HTTPS 对外服务；`infra/verify.ps1` 从外部检查部署结果，`infra/down.ps1` 删除全部资源（见[操作步骤](#操作步骤)）。
 
+本仓库回答四个问题：
+
+1. **GPT-6 Astra** 能不能写出可交互的 three.js 概念模型，并由 **OpenCascade**（通过 CadQuery）把同一个零件建成精确 STEP 实体和对齐的渲染图？
+2. 工坊能不能开箱覆盖多种工程零件，而且不必先调用实时模型就能打开查看？
+3. 工程师能不能在浏览器里直接剖切并隔离查看 B-rep 实体的内部流道和单个部件？
+4. 能不能用单个脚本把整套工坊部署到 Azure、通过 HTTPS 验证全链路，并彻底清理？
+
+四个问题的答案在[实现效果](#实现效果)。要在自己的订阅里部署、检查和删除这套工坊，按[操作步骤](#操作步骤)做。每层测试查什么见 [docs/TESTING_CN.md](docs/TESTING_CN.md)，第三方许可和图片来源见 [NOTICE.md](NOTICE.md)。
+
 | 交付内容 | 位置 | 用途 |
 |---|---|---|
 | 自动化部署 | `infra/`：`main.bicep`、`up.ps1`、`verify.ps1`、`down.ps1`、`vm-install.sh` | 创建全部 Azure 资源和虚拟机，安装工坊并通过 HTTPS 对外服务，从外部检查，最后删除 |
@@ -25,13 +34,14 @@
 | 15 个 CadQuery 参考脚本 | `studio/cad_examples/`、`studio/cad_examples_en/` | 不调用模型就能建出 15 个 STEP 实体；`coldplate.py` 同时是 GPT-6 提示词里的示例 |
 | 30 份已记录的 GPT-6 回答 | `studio/cache/` | 不调用 Azure 也能秒开每个场景 |
 | 虚拟机安装脚本 | `studio/deploy/` | `infra/vm-install.sh` 在虚拟机上调用的主机初始化和安装脚本，以及 nginx 和 systemd 配置；`deploy.ps1` 通过 SSH 把本地工作副本推到已有的虚拟机 |
-| 测试 | `studio/tests/` | 离线检查你的副本；每个测试查什么，见 [docs/TESTING_CN.md](docs/TESTING_CN.md) |
+| 测试 | `tests/test_offline.py`、`studio/tests/` | 离线检查你的副本；每层测试查什么，见 [docs/TESTING_CN.md](docs/TESTING_CN.md) |
 
-这个工坊不是什么：
+开始之前要知道四点（含这个工坊不是什么）：
 
+- 端到端部署和验证记录于 2026 年 11 月 14 日在 `eastus2` 完成，测试版本为 `gpt-6-astra`（`2026-09-03`）、`gpt-image-2.5-sunburst`（`2026-09-08`）、CadQuery `2.8.0`（`cadquery-ocp` `7.9.3.1.1`）、Azure CLI `2.92.0` 和 Windows 11 上的 PowerShell `7.7.0`（`infra/*.ps1` 未在 macOS 和 Linux 上测试）；[`studio/cache/`](studio/cache/) 中的 30 份已记录 GPT-6 回答采集于 2026 年 9 月 9–12 日。
 - 轨 A 模型旁边的工程量是 GPT-6 自己估的。轨 B 的体积、质量、包络和表面积是精确计算的，但算的是 GPT-6（或参考脚本）按描述重建的实体：没有公差和图纸的概念件，不是经过校核的设计。
 - gpt-image 出的图是示意图，模型可能改动比例和细节。轨 C 里和 STEP 对得上的是工程渲染图。
-- 一次实时调用要等几分钟，并消耗 token。浏览 15 个已记录的示例不调用任何模型。
+- 一次实时调用要等几分钟并按 token 计费，虚拟机运行期间按小时计费。浏览 15 个已记录的示例不调用任何模型。
 
 | 职责 | Microsoft Foundry | 本仓库 | 你 |
 |---|---|---|---|
@@ -71,6 +81,17 @@
 
 ## 实现效果
 
+按工作的先后顺序，四个结果：
+
+1. [四条轨产出与两段讲解录屏](#结果-1四条轨产出与两段讲解录屏)：两段英文讲解录屏（预生成 7:22、实时 6:21），以及热管理集成模块的四条轨对比（OCCT 实体含 20 层板式换热器板片）。
+2. [更多场景](#结果-2更多场景)：覆盖 2 个行业组的 15 个场景，附带 30 份已记录的 GPT-6 回答和中英文各 15 个 CadQuery 参考脚本。
+3. [实体可以怎么看](#结果-3实体可以怎么看)：剖切平面与独显选中直接作用在 320 × 180 × 12 mm 电池水冷板 STEP 导出的 GLB 网格上。
+4. [自动化 Azure 部署、外部验证与离线检查](#结果-4自动化-azure-部署外部验证与离线检查)：`infra/up.ps1` 约 14 min 部署后，`infra/verify.ps1 -Full` 全部 10 项 HTTPS 检查通过（10 / 10），虚拟机建出中英文各 15 个 STEP 实体，另有 14 项仓库离线测试、73 个 Python 单元测试和 38 个 Node 前端测试。
+
+数据来源：[`studio/cache/`](studio/cache/) 中的 30 份已记录 GPT-6 回答采集于 2026 年 9 月 9–12 日；中英文各 15 个参考 CadQuery 脚本在 [`studio/cad_examples/`](studio/cad_examples/) 和 [`studio/cad_examples_en/`](studio/cad_examples_en/)；未经修饰的截图、渲染图和架构图在 [`images/`](images/)（来源与第三方许可见 [`NOTICE.md`](NOTICE.md)）；部署、验证和清理数据来自 2026 年 11 月 14 日在 `eastus2` 对 [`infra/`](infra/) 的端到端运行；three.js r160 的 SHA-256 锁定清单在 [`tools/vendor_three.py`](tools/vendor_three.py)；全部测试层——`tests/` 下的仓库离线测试和 [`studio/tests/`](studio/tests/) 下的应用测试——说明见 [`docs/TESTING_CN.md`](docs/TESTING_CN.md)。
+
+### 结果 1：四条轨产出与两段讲解录屏
+
 **视频。** 两段英文讲解，长度分别为 7:22 和 6:21。两段都是工坊的录屏，经过剪辑，配了旁白和字幕。
 
 *预生成示例。* 先讲架构，再打开保存好的 GPT-6 网页和预生成的 STEP 实体，全程不调用模型：电子膨胀阀的 three.js 网页和 GPT-6 写的代码、剖切开的 OCCT 实体、叠上 STEP 轮廓的 gpt-image 效果图与工程渲染图、四通阀的减铜方案对比，以及从图纸重建 3D。视频讲的是热管理组的卡片；架构图是剪进录屏之间的。
@@ -85,7 +106,7 @@ https://github.com/user-attachments/assets/7ee81aaa-a5f8-46e3-aae7-0410739226ed
 
 | 轨 A：GPT-6 写的 three.js 网页（已记录的回答） | 轨 B：同一个零件的 OCCT 实体，四视图 |
 |---|---|
-| <img src="images/track-a-concept-zh.jpg" width="440" alt="中文界面里的热管理集成模块，打开的是已记录的 GPT-6 回答。来源栏写着「当前模型：预生成示例（本次未调用 GPT-6）」；主视口显示 GPT-6 写的 three.js 概念模型，右侧大纲列出它的部件。"> | <img src="images/track-b-brep-quad-zh.jpg" width="440" alt="同一场景的 OCCT B-rep 实体，四视图显示顶视、透视、前视和右视。徽标说明这是与 STEP 一致的预生成 B-rep 实体，大纲列出歧管、阀、泵、换热器和快插接头等部件。"> |
+| <img src="images/track-a-concept-zh.jpg" width="440" alt="中文界面里的热管理集成模块，打开的是已记录的 GPT-6 回答。来源栏写着「当前模型：预生成示例（本次未调用 GPT-6）」；主视口显示 GPT-6 写的 three.js 概念模型，右侧大纲列出它的部件。"> | <img src="images/track-b-brep-quad-zh.jpg" width="440" alt="同一场景的 OCCT B-rep 实体，四视图显示顶视、透视、前视和右视。徽标说明这是与 STEP 一致的预生成 B-rep 实体，大纲列出歧管本体、五通电子阀、电子水泵、板式换热器外壳、20 层换热板片和两个快插接头。"> |
 
 | 轨 C：gpt-image-2.5 重画的 3D 截图（示意） | 轨 C：STEP 网格的工程渲染图，青色线是 STEP 的轮廓和棱线 |
 |---|---|
@@ -93,7 +114,7 @@ https://github.com/user-attachments/assets/7ee81aaa-a5f8-46e3-aae7-0410739226ed
 
 **怎么看这几张图。** 上面一行是同一个零件的两种形态：左边是 GPT-6 写的网页，形状和它给出的工程量都是模型自己的；右边是参考脚本建出的精确实体，由 OCCT 计量。下面一行，gpt-image-2.5 把 3D 视图的截图变成照片一样的图片，但零件是模型重画的，细节可能和 STEP 不一样；工程渲染图直接画 STEP 自己的网格，所以青色的 STEP 轮廓正好落在零件上。
 
-### 更多场景
+### 结果 2：更多场景
 
 另外六个场景。左边是 GPT-6 为场景卡片写的网页，按原样显示：场景、数据面板和按钮都是模型自己写的；右边是参考脚本建出的 OCCT 实体，显示在工坊的视口里。部署好之后，全部 15 个场景都能在工坊里打开。
 
@@ -106,7 +127,7 @@ https://github.com/user-attachments/assets/7ee81aaa-a5f8-46e3-aae7-0410739226ed
 | 整车热管理系统回路 | <img src="images/gallery-vehicle_tms-gpt6-zh.jpg" width="360" alt="整车热管理系统回路：GPT-6 为这张场景卡片写的 three.js 网页，按原样显示（已记录的回答）"> | <img src="images/gallery-vehicle_tms-brep-zh.jpg" width="360" alt="整车热管理系统回路：参考脚本建出的 OCCT B-rep 实体，显示在工坊的 3D 视口里"> |
 | 笔记本双风扇散热模组 | <img src="images/gallery-nb_thermal-gpt6-zh.jpg" width="360" alt="笔记本双风扇散热模组：GPT-6 为这张场景卡片写的 three.js 网页，按原样显示（已记录的回答）"> | <img src="images/gallery-nb_thermal-brep-zh.jpg" width="360" alt="笔记本双风扇散热模组：参考脚本建出的 OCCT B-rep 实体，显示在工坊的 3D 视口里"> |
 
-### 实体可以怎么看
+### 结果 3：实体可以怎么看
 
 视口通过和 STEP 一起导出的网格显示 B-rep 实体，所以查看器的工具作用在真实的零件几何上，而不是 GPT-6 写的场景上。
 
@@ -116,31 +137,24 @@ https://github.com/user-attachments/assets/7ee81aaa-a5f8-46e3-aae7-0410739226ed
 
 **剖切** 选 Y 时，一个水平面切开电池水冷板，顶视图和透视图能看进板内的蛇形流道。**独显选中** 时，只剩在大纲里选中的部件，这里是流道基板，基板上的流道槽一目了然。
 
-| 你想 | 去看 |
-|---|---|
-| 了解每层测试查什么、不查什么 | [docs/TESTING_CN.md](docs/TESTING_CN.md) |
-| 查第三方组件的许可和图片来源 | [NOTICE.md](NOTICE.md) |
+### 结果 4：自动化 Azure 部署、外部验证与离线检查
 
-| 目录 | 内容 |
-|---|---|
-| `infra/` | 部署：`main.bicep`（全部 Azure 资源）、`up.ps1`（创建并安装）、`vm-install.sh`（在虚拟机上执行的安装）、`verify.ps1`（从外部检查）、`down.ps1`（删除） |
-| `studio/` | 应用本体：FastAPI 后端（`app.py`）、前端（`static/`）、CAD 执行器、提示词（`scenarios.py`）、已记录的 GPT-6 回答（`cache/`）、CadQuery 参考脚本、虚拟机安装脚本（`deploy/`）和应用自己的测试（`tests/`） |
-| `tools/` | `vendor_three.py`：下载 three.js 并按固定哈希校验（第 6 步） |
-| `images/` | 本页用到的截图、渲染图和架构图 |
-| `docs/` | 测试说明，中英文各一份 |
+2026 年 11 月 14 日在 `eastus2` 的端到端运行中，`infra/up.ps1` 在约 14 min 内建完 AI 资源、托管身份、网络和 Ubuntu 24.04 虚拟机并安装 [`studio/`](studio/)（`THERMAL_INSTALL=PASS`，虚拟机侧 604 s：15 个中文实体 425 s、15 个英文实体 73 s，Linux OpenCascade 7.9.3 下 `no_edge_break=nb_thermal`）。随后 `infra/verify.ps1 -Full` 在约 2 min 内通过全部 10 项公网 HTTPS 检查（含实时 **生成 STEP** 与一张 `gpt-image-2.5-sunburst` 概念图），`infra/down.ps1` 在约 4 min 内删完资源组并清除软删除 AI 资源。完整命令日志与参数见[操作步骤](#操作步骤)；七层测试分别查什么（`tests/` 下 14 项仓库离线测试、73 个 Python 单元测试、38 个 Node 前端测试、15 个 OCCT 构建、23 步浏览器检查、15 张工程渲染图及在线部署检查）见 [docs/TESTING_CN.md](docs/TESTING_CN.md)，第三方许可和图片来源见 [NOTICE.md](NOTICE.md)。
 
 ## 操作步骤
 
-| 顺序 | 在哪里 | 做什么 | 命令 | 大约耗时 |
+按顺序执行下面各步，先在本地离线检查仓库，再把工坊部署到你的订阅、通过 HTTPS 验证，并在用完后删除全部资源。
+
+| 顺序 | 在哪里 | 做什么 | 命令 | 大约用时 |
 |---|---|---|---|---|
-| 1 | 你的电脑 | 获取代码，登录 Azure | `git clone ...`、`az login` | — |
+| 1 | 你的电脑 | 获取代码、运行离线测试、登录 Azure | `git clone ...`、`python -m unittest discover -s tests -v`、`az login` | — |
 | 2 | 你的电脑 → Azure | 创建全部资源，把工坊装到一台新虚拟机上 | `./infra/up.ps1 -ResourceGroup <名称> -Location <区域>` | 14 min |
 | 3 | 你的电脑 | 通过 HTTPS 地址检查部署结果 | `./infra/verify.ps1 -ResourceGroup <名称> -Full` | 2 min |
 | 4 | 浏览器 | 登录，打开已记录的示例，做一次实时调用 | `https://thermal-<hash>.<区域>.cloudapp.azure.com/` | — |
 | 5 | 你的电脑 | 删除全部资源 | `./infra/down.ps1 -ResourceGroup <名称>` | 4 min |
 | 6 | 你的电脑（可选） | 在本机运行工坊，调用已部署的模型，用于开发 | `python -m uvicorn app:app --env-file .env` | — |
 
-耗时随区域和虚拟机规格变化；第 2 步的大部分时间是虚拟机在建 15 个参考 STEP 实体（加 `-SkipReferenceSolids` 可跳过）。
+用时随区域和虚拟机规格变化；第 2 步的大部分时间是虚拟机在建 15 个参考 STEP 实体（加 `-SkipReferenceSolids` 可跳过）。
 
 **准备条件。**
 
@@ -149,18 +163,29 @@ https://github.com/user-attachments/assets/7ee81aaa-a5f8-46e3-aae7-0410739226ed
 - Azure CLI（已用 2.92.0 测试；Bicep 第一次用时自动安装）、PowerShell 7.3 及以上（已用 7.7.0 测试），以及 OpenSSH 客户端里的 `ssh-keygen`，用来生成虚拟机的密钥对。已在 Windows 11 上测试；脚本里没有只能在 Windows 上用的命令，但没有在 macOS 和 Linux 上测试过。
 - 本机不需要别的：虚拟机自己从本仓库下载工坊，所有构建都在虚拟机上完成。
 
-### 1. 获取代码并登录
+### 1. 获取代码、运行离线测试并登录
 
 ```powershell
 git clone --filter=blob:none --sparse https://github.com/david-xinyuwei/david-share.git
 cd david-share
 git sparse-checkout set Agents/Thermal-3D-Modeling-Studio
 cd Agents/Thermal-3D-Modeling-Studio
+python -m unittest discover -s tests -v
 az login
-az account set --subscription <订阅名称或 ID>
+az account set --subscription <subscription-id>   # 替换为你要部署到的订阅名称或 ID
 ```
 
-预期：`az account show -o table` 显示的是你要部署到的订阅。
+离线测试预期输出（仅依赖 Python 标准库，无需登录 Azure）：
+
+```text
+test_bicep_template_enforces_entra_only_models_and_security (test_offline.InfraAndConfigTests...) ... ok
+...
+Ran 14 tests in 0.437s
+
+OK
+```
+
+执行 `az login` 后预期：`az account show -o table` 显示的是你要部署到的订阅。
 
 ### 2. 部署
 
@@ -307,3 +332,18 @@ python -m uvicorn app:app --host 127.0.0.1 --port 3005 --env-file .env
 ```
 
 预期：pip 最后输出 `Successfully installed ... cadquery-2.8.0 ... fastapi-0.141.1 ...`；three.js 输出 `three.js 0.160.0: 15/15 files verified in ...`；两次构建每个场景各输出一行 `[<id>] OK`，并以 `done. failed: none` 结束；最后输出 `Uvicorn running on http://127.0.0.1:3005`。在 Linux 上，第一次构建会遇到第 2 步说的 `nb_thermal` 崩溃；在构建英文部件名之前，先关掉锐边倒钝单独建它（`CAD_EDGE_FINISH=0 python pregen_cad.py nb_thermal`）。打开 `http://127.0.0.1:3005`，用法同第 4 步。不设 `AZURE_CLIENT_ID` 时，后端从你的 `az login` 取 Entra 令牌。`.env` 不进 Git，浏览器也拿不到它。测试和每个测试查什么，见 [docs/TESTING_CN.md](docs/TESTING_CN.md)。
+
+### 某一步停下来时
+
+| 你看到 | 怎么做 |
+|---|---|
+| `Not signed in to Azure: run az login (and az account set --subscription <id>) first.`（`infra/up.ps1`） | 先执行 `az login`，用 `az account set --subscription <subscription-id>` 选中目标订阅，再重跑 `infra/up.ps1`。 |
+| `Model <name> version <ver> is not offered in <region>.`（`infra/up.ps1`） | 换一个提供该模型版本的 `-Location`；图像模型也可以改用 `-ImageModel` / `-ImageModelVersion` 或加 `-SkipImageModel`（关闭轨 C、轨 D）。 |
+| `No free gpt-6-astra quota for 100 K tokens/min in <region>` 或 `No free gpt-image-2.5-sunburst quota in <region>`（`infra/up.ps1`） | 调低 `-Gpt6Capacity`、换 `-Location` 或申请配额；图像模型可加 `-SkipImageModel` 或调低 `-ImageCapacity`。 |
+| `None of these VM sizes is offered to this subscription in <region>`（`infra/up.ps1`） | 运行 `az vm list-skus -l <region> -o table`，挑一个当前订阅可用的 4 vCPU x64 规格并通过 `-VmSize` 传入，或换 `-Location`。 |
+| `ssh-keygen not found: install the OpenSSH client or pass -SshPublicKeyPath`（`infra/up.ps1`） | 安装 OpenSSH 客户端让 `ssh-keygen` 可用，或用 `-SshPublicKeyPath` 指定已有的公钥文件。 |
+| `The password needs 12-128 characters from A-Z a-z 0-9 . _ ~ @ % + = , -`（`infra/up.ps1`） | 传入长度 12–128 且只含上述字符的 `-PortalPassword`，或不传该参数由 `up.ps1` 自动生成。 |
+| `the install on the VM did not finish` 或 `THERMAL_INSTALL=FAIL`（`infra/up.ps1`、`infra/vm-install.sh`） | 查看虚拟机上的 `/var/log/thermal-install.log`（必要时用 `-AllowSshFrom <your-ip>/32` 开放 SSH），修完失败步骤后重跑同一条 `up.ps1` 命令，已有密码和已建实体都会保留。 |
+| `failed in the edge-break pass: nb_thermal`（`infra/vm-install.sh`） | Linux 上 OpenCascade 7.9.3 的已知崩溃；`vm-install.sh` 会自动以 `CAD_EDGE_FINISH=0` 重建 `nb_thermal`。第 6 步本机 Linux 构建时，先执行 `CAD_EDGE_FINISH=0 python pregen_cad.py nb_thermal`，再运行 `pregen_cad.py --lang en`。 |
+| `No .../outputs.json: run infra/up.ps1 -ResourceGroup <name> first.`（`infra/verify.ps1`） | 先在本机运行 `infra/up.ps1`，或用 `-StateDir` 指向保存着 `outputs.json` 和 `portal-password.txt` 的状态目录。 |
+| `still present: group=..., soft-deleted AI resources=...`（`infra/down.ps1`） | 重跑 `./infra/down.ps1 -ResourceGroup <name>`，或用 `az cognitiveservices account purge` 清除软删除的 AI 资源以释放名称和配额。 |

@@ -6,8 +6,14 @@ and expects exactly the check that owns that fact to fail.
 """
 import copy
 import json
+import sys
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
+
+for _d in ("agent", "harness", "tools"):
+    _p = str(Path(__file__).resolve().parent.parent / _d)
+    if _p not in sys.path:
+        sys.path.insert(0, _p)
 
 import caps_checks
 
