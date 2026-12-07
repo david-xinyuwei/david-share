@@ -1,38 +1,38 @@
 # DenseMixer: Better MoE Fine-Tuning
 
-[![Area: Deep Learning](https://img.shields.io/badge/Area-Deep%20Learning-0078D4)](../../README.MD) ![Type: Article](https://img.shields.io/badge/Type-Article-6E7781) ![Language: 中文](https://img.shields.io/badge/Language-%E4%B8%AD%E6%96%87-8250DF) [![License: MIT](https://img.shields.io/badge/License-MIT-yellow)](../../../LICENSE)
+[![Area: Deep Learning](https://img.shields.io/badge/Area-Deep%20Learning-0078D4)](../../README.MD) ![Type: Article](https://img.shields.io/badge/Type-Article-6E7781) ![Language: English · 中文](https://img.shields.io/badge/Language-English%20%C2%B7%20%E4%B8%AD%E6%96%87-8250DF) [![License: MIT](https://img.shields.io/badge/License-MIT-yellow)](../../../LICENSE)
 
 > **Author**: Xinyu Wei (魏新宇) — Microsoft AI Lead Senior System Engineer
 
-> **Note:** This article is written mainly in Chinese; an English version is not available yet.
+**English** | [中文](README-CN.md)
 
-DenseMixer (*https://github.com/yaof20/DenseMixer*)是一种面向 MoE（Mixture-of-Experts）模型的训练增强插件。它在保持推理 Top-K 稀疏前向的同时，通过直通估计器（STE）和敏感度信号，让路由器从 **所有专家** 获得梯度反馈，从而减少梯度偏置、提升专家利用率与训练稳定性。   兼容全参微调、LoRA、QLoRA，零侵入集成，工程落地简单。
+DenseMixer (*https://github.com/yaof20/DenseMixer*) is a training-enhancement plugin for MoE (Mixture-of-Experts) models. It keeps the sparse Top-K forward pass used at inference, and uses a straight-through estimator (STE) and sensitivity signals so that the router gets gradient feedback from **all experts**. This reduces gradient bias and improves expert utilization and training stability.   It works with full-parameter fine-tuning, LoRA and QLoRA, integrates without changes to your model code, and is simple to put into production.
 
 
 
-DenseMixer母亲啊支持的模型如下：
+DenseMixer currently supports the following models:
 
-| 类别                    | 代表模型 / 架构                                              | 说明与注意事项                                               |
+| Category                    | Representative models / architectures                                              | Notes and caveats                                               |
 | ----------------------- | ------------------------------------------------------------ | ------------------------------------------------------------ |
-| **开箱即用（已验证）**  | **Qwen 系列**<br>Qwen3‑30B‑A3B<br>Qwen1.5‑MoE‑A2.7B<br>Qwen2.5‑MoE 各规格<br><br>**GPT‑OSS 系列**<br>gpt‑oss‑120B<br>gpt‑oss‑20B<br><br>**其他已测结构**<br>Mixtral<br>Switch Transformer<br>GLaM | HuggingFace Transformers 官方/社区已验证支持，采用标准 Top‑K 硬路由实现。DenseMixer 可直接：<br>`densemixer setup` + `export DENSEMIXER_ENABLED=1` |
-| **可预期适配**          | DeepSpeed‑MoE<br>Tutel‑MoE<br>自定义 Experts（符合 HF Router + Top‑K API） | 架构与已验证模型类似，只要硬路由是在标准 `forward` 中实现，即可直接加载 DenseMixer |
-| **可能需要自定义 Hook** | 非标准 Router Pipeline<br>完全软路由（Soft routing）<br>特殊梯度裁剪或重参数化的 MoE 架构 | 如果路由选择逻辑未在标准 API 暴露，或不是硬 Top‑K 路由，则需在注册 DenseMixer 时手动 Hook；对于纯软路由，DenseMixer 优势较小 |
+| **Works out of the box (verified)**  | **Qwen family**<br>Qwen3‑30B‑A3B<br>Qwen1.5‑MoE‑A2.7B<br>Qwen2.5‑MoE, all sizes<br><br>**GPT‑OSS family**<br>gpt‑oss‑120B<br>gpt‑oss‑20B<br><br>**Other tested architectures**<br>Mixtral<br>Switch Transformer<br>GLaM | Support verified officially or by the community in HuggingFace Transformers, implemented with standard Top‑K hard routing. DenseMixer can be used directly:<br>`densemixer setup` + `export DENSEMIXER_ENABLED=1` |
+| **Expected to work**          | DeepSpeed‑MoE<br>Tutel‑MoE<br>Custom Experts (following the HF Router + Top‑K API) | Architecturally similar to the verified models: as long as hard routing is implemented in the standard `forward`, DenseMixer can be loaded directly |
+| **May need a custom hook** | Non-standard router pipelines<br>Fully soft routing<br>MoE architectures with special gradient clipping or reparameterization | If the routing logic is not exposed through the standard API, or the routing is not hard Top‑K, you need to add the hook manually when registering DenseMixer; with pure soft routing, DenseMixer offers little advantage |
 
-### DenseMixer 只对硬 Top‑K 稀疏路由有意义
+### DenseMixer Only Matters for Hard Top‑K Sparse Routing
 
-- 硬路由：未选中专家梯度恒为 0 → 会导致路由器训练有偏，专家使用极不均衡
-- 软路由：所有专家都能接到梯度，本质上没有“没被训练”的专家 → DenseMixer 就没有改进空间
-- 混合路由：如果未激活专家权重太小，梯度仍接近 0，也可能从 DenseMixer 得到改善；但效果取决于权重大小
+- Hard routing: the gradient of unselected experts is always 0 → the router is trained with a bias, and expert usage becomes highly unbalanced
+- Soft routing: every expert receives gradients, so in essence no expert goes "untrained" → DenseMixer has nothing to improve
+- Hybrid routing: if the weights of inactive experts are very small, their gradients are still close to 0, so DenseMixer may help here too; the effect depends on how large the weights are
 
-| 类型     | 选择规则                   | 激活专家数 | 未选中专家前向 | 未选中专家梯度 | 算力开销   | DenseMixer 价值 |
+| Type     | Selection rule                   | Active experts | Forward of unselected experts | Gradient of unselected experts | Compute cost   | DenseMixer value |
 | -------- | -------------------------- | ---------- | -------------- | -------------- | ---------- | --------------- |
-| 硬 Top‑K | 选 K 个最高分专家          | K≪N        | 跳过           | 0              | 低         | 高              |
-| 硬 Top‑1 | 选 1 个最高分专家          | 1          | 跳过           | 0              | 极低       | 高              |
-| 软路由   | 所有专家按概率分布加权     | N          | 参与           | 有梯度         | 高         | 无              |
-| 混合路由 | Top‑K 权重大，其他权重很小 | N          | 参与           | 弱梯度         | 中等       | 中              |
-| 随机路由 | 按概率随机选专家           | 任意       | 取决于策略     | 取决于策略     | 取决于策略 | 中等/高         |
+| Hard Top‑K | Pick the K highest-scoring experts          | K≪N        | Skipped           | 0              | Low         | High              |
+| Hard Top‑1 | Pick the 1 highest-scoring expert          | 1          | Skipped           | 0              | Very low       | High              |
+| Soft routing   | All experts weighted by a probability distribution     | N          | Included           | Has gradients         | High         | None              |
+| Hybrid routing | Top‑K weights large, all other weights very small | N          | Included           | Weak gradients         | Medium       | Medium              |
+| Random routing | Experts picked at random by probability           | Any       | Depends on the strategy     | Depends on the strategy     | Depends on the strategy | Medium/High         |
 
-### 确认一个模型的MoE类型
+### Checking a Model's MoE Type
 
 ```
 "num_local_experts": 32,        // 一共有 32 个本地专家
@@ -40,77 +40,77 @@ DenseMixer母亲啊支持的模型如下：
 "experts_per_token": 4,         // 也是同样的意思
 ```
 
-- **num_local_experts = 32** → 这个 MoE 模型一共有 32 个专家（Expert），每个专家是一个独立的前馈子网络（FFN）。
-- **num_experts_per_tok = 4** & **experts_per_token = 4** → 对于每个 token，路由器会计算每个专家的打分，然后**只选择分数最高的 4 个专家**来执行 forward。
-- 没被选中的 28 个专家在这一 token 的前向计算中完全跳过，梯度也是 0（这就是硬路由的特点）。
-- 从实现角度，这里是典型的 **硬 Top‑K 稀疏**：
-  1. 前向：`torch.topk` 选择 K=4 专家
-  2. 其他专家不执行运算
-  3. 反向梯度仅流向激活专家
-  4. Router 更新依赖这 K 个激活专家的梯度（这会导致梯度 **偏置**、专家使用不均衡 → DenseMixer 就是来解决这个问题的）
+- **num_local_experts = 32** → this MoE model has 32 experts in total, and each expert is an independent feed-forward subnetwork (FFN).
+- **num_experts_per_tok = 4** & **experts_per_token = 4** → for each token, the router scores every expert and then **selects only the 4 highest-scoring experts** to run the forward pass.
+- The 28 unselected experts are skipped entirely in this token's forward computation, and their gradients are 0 as well (the hallmark of hard routing).
+- From an implementation standpoint, this is typical **hard Top‑K sparsity**:
+  1. Forward: `torch.topk` selects K=4 experts
+  2. The other experts do no computation
+  3. In the backward pass, gradients flow only to the active experts
+  4. Router updates depend on the gradients of these K active experts (this causes gradient **bias** and unbalanced expert usage → exactly the problem DenseMixer is meant to solve)
 
-### 对 DenseMixer 的意义
+### What This Means for DenseMixer
 
-- GPT‑OSS‑20B 完全符合 DenseMixer 的适用条件（硬 Top‑K 稀疏路由 MoE）
-- DenseMixer 在这里能：
-  1. 保持前向推理时只运行 4 个专家（推理速度不变）
-  2. 在训练/微调时，为剩下 28 个未激活专家计算 **no_grad 前向** + **敏感度信号**
-  3. 用 STE（直通估计器）让路由器从所有 32 个专家接收梯度信号，改善路由稳定性和专家利用率
+- GPT‑OSS‑20B fully meets DenseMixer's requirements (an MoE with hard Top‑K sparse routing)
+- Here DenseMixer can:
+  1. Keep running only 4 experts in the forward pass at inference (inference speed unchanged)
+  2. During training/fine-tuning, compute a **no_grad forward** + **sensitivity signal** for the remaining 28 inactive experts
+  3. Use the STE (straight-through estimator) so that the router receives gradient signals from all 32 experts, which improves routing stability and expert utilization
 
-#### 总结表
+#### Summary Table
 
-| 配置项                                                | 意义                | 对 DenseMixer                           |
+| Config item                                                | Meaning                | For DenseMixer                           |
 | ----------------------------------------------------- | ------------------- | --------------------------------------- |
-| `"num_local_experts": 32`                             | 总专家数            | N=32                                    |
-| `"num_experts_per_tok": 4` / `"experts_per_token": 4` | 每 token 激活专家数 | K=4（稀疏度高）                         |
-| 路由逻辑                                              | 硬选择 Top‑K 专家   | DenseMixer 可介入反向，补充未选专家信号 |
-| 适用性                                                | 硬 Top‑K 稀疏路由   | **完全适用**                            |
+| `"num_local_experts": 32`                             | Total number of experts            | N=32                                    |
+| `"num_experts_per_tok": 4` / `"experts_per_token": 4` | Active experts per token | K=4 (high sparsity)                         |
+| Routing logic                                              | Hard selection of the Top‑K experts   | DenseMixer can step into the backward pass and add signals for the unselected experts |
+| Applicability                                                | Hard Top‑K sparse routing   | **Fully applicable**                            |
 
 ------
 
-✅ 结论：**gpt-oss-20b** 这个模型 100% 是 **硬 Top‑K 稀疏路由**，DenseMixer 完全能用，并且理论上在它这种 N=32, K=4 的高稀疏度结构中效果会更明显。
+✅ Conclusion: **gpt-oss-20b** is a 100% **hard Top‑K sparse routing** model, so DenseMixer works with it fully; in theory, its effect should be even more pronounced in a highly sparse structure like this one, with N=32, K=4.
 
-### **背景**
+### **Background**
 
-#### **传统 MoE 训练的问题**：
+#### **Problems with Conventional MoE Training**
 
-- Router 仅在 Top‑K 激活专家中回传梯度，未激活专家梯度恒为 0。 
-- 导致 Router 学到的信息有偏，高方差更新，容量利用不足。
-- 激活集变化时性能容易震荡。
+- The router back-propagates gradients only through the Top‑K active experts; the gradient of inactive experts is always 0. 
+- As a result, what the router learns is biased, its updates have high variance, and capacity is underused.
+- Performance tends to oscillate when the set of active experts changes.
 
-#### **DenseMixer 的解决方案**：
+#### **DenseMixer's Solution**
 
-- 前向依旧 Top‑K 激活，保证推理效率。
+- The forward pass still activates only the Top‑K experts, which preserves inference efficiency.
 
-- 反向时：  
+- In the backward pass:  
 
-​		为未激活专家执行一次 no_grad 前向，估计它们对降低 loss 的潜在贡献（敏感度信号）。  
+​		Run one no_grad forward pass for the inactive experts to estimate how much each could help lower the loss (the sensitivity signal).  
 
-​		用直通估计器 STE，让路由梯度透明化，将这些敏感度信号反馈到 Router 更新。 
+​		Use the straight-through estimator (STE) to make the routing gradient transparent and feed these sensitivity signals back into the router update. 
 
-- 支持归一化与非归一化路由的稳定反向规则。
+- Stable backward rules for both normalized and unnormalized routing.
 
-#### **核心区别对比**
+#### **Key Differences**
 
-传统MoE训练和DenseMixer训练的形象对比如下图：
+The figure below gives a visual comparison of conventional MoE training and DenseMixer training:
 
 ![images](https://github.com/david-xinyuwei/david-share/blob/master/Deep-Learning/LLM-Fine-Tuning-and-Alignment/DenseMixer-Better-MoE-Fine-Tuning/images/1.png)
 
-分开来看两种训练模式的步骤。
+Now the steps of the two training modes, one at a time.
 
-传统MoE训练:
+Conventional MoE training:
 
 ![images](https://github.com/david-xinyuwei/david-share/blob/master/Deep-Learning/LLM-Fine-Tuning-and-Alignment/DenseMixer-Better-MoE-Fine-Tuning/images/2.png)
 
-DenseMixer训练：
+DenseMixer training:
 
 ![images](https://github.com/david-xinyuwei/david-share/blob/master/Deep-Learning/LLM-Fine-Tuning-and-Alignment/DenseMixer-Better-MoE-Fine-Tuning/images/3.png)
 
-完整的DenseMixer训练流程图：
+The complete DenseMixer training flowchart:
 
 ![images](https://github.com/david-xinyuwei/david-share/blob/master/Deep-Learning/LLM-Fine-Tuning-and-Alignment/DenseMixer-Better-MoE-Fine-Tuning/images/4.png)
 
-### 训练示例代码
+### Training Example Code
 
 ```
 pip install --upgrade densemixer peft trl datasets transformers bitsandbytes accelerate
@@ -118,7 +118,7 @@ densemixer setup
 export DENSEMIXER_ENABLED=1
 ```
 
-训练代码run_densemixer_qlora.py ：
+Training code run_densemixer_qlora.py:
 
 ```
 import torch, os, multiprocessing
@@ -175,7 +175,7 @@ peft_config = LoraConfig(
         target_modules= ['k_proj', 'q_proj', 'v_proj', 'gate', 'o_proj', "gate_proj", "down_proj", "up_proj"]
 )
 
-# I disabled evaluation to speed up training
+# 训练
 training_arguments = SFTConfig(
       output_dir=output_dir,
       #eval_strategy="steps",
@@ -222,7 +222,7 @@ All experiments in this project were conducted on an **Azure GPU VM**.
 | **GPU** | NVIDIA A100 80GB PCIe |
 
 
-## 对照试验：
+## Comparison Experiments
 
 ```
 #!/usr/bin/env python3
@@ -590,20 +590,20 @@ if __name__ == "__main__":
     main()
 ```
 
-快速验证
+Quick validation
 
 ```
 (densemixer) root@a100vm:~# python  run_densemixer_ab_expert_routerhook.py --fast 
 ```
 
-完整验证：
+Full validation:
 
 ```
 
 (densemixer) root@a100vm:~# python  run_densemixer_ab_expert_routerhook.py --fast 
 ```
 
-经过几次验证，densemixer微调的损失函数均低于传统微调。
+Across several validation runs, the loss of densemixer fine-tuning was consistently lower than that of conventional fine-tuning.
 
 
 

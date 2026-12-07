@@ -2,6 +2,8 @@
 
 > **Author**: Xinyu Wei (魏新宇) — Microsoft AI Lead Senior System Engineer
 
+**English** | [中文](README-CN.md)
+
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
 [![Python 3.8+](https://img.shields.io/badge/python-3.8+-blue.svg)](https://www.python.org/downloads/)
 [![Azure](https://img.shields.io/badge/Azure-Ready-0078D4?logo=microsoft-azure)](https://azure.microsoft.com/)

@@ -1,66 +1,66 @@
-# Thinking模型的Budget Forcing
+# Budget Forcing for Thinking Models
 
-[![Area: Deep Learning](https://img.shields.io/badge/Area-Deep%20Learning-0078D4)](../../README.MD) ![Type: Code](https://img.shields.io/badge/Type-Code-2E7D32) ![Language: 中文](https://img.shields.io/badge/Language-%E4%B8%AD%E6%96%87-8250DF) [![License: MIT](https://img.shields.io/badge/License-MIT-yellow)](../../../LICENSE)
+[![Area: Deep Learning](https://img.shields.io/badge/Area-Deep%20Learning-0078D4)](../../README.MD) ![Type: Code](https://img.shields.io/badge/Type-Code-2E7D32) ![Language: English · 中文](https://img.shields.io/badge/Language-English%20%C2%B7%20%E4%B8%AD%E6%96%87-8250DF) [![License: MIT](https://img.shields.io/badge/License-MIT-yellow)](../../../LICENSE)
 
 > **Author**: Xinyu Wei (魏新宇) — Microsoft AI Lead Senior System Engineer
 
-> **Note:** This article is written mainly in Chinese; an English version is not available yet.
+**English** | [中文](README-CN.md)
 
-**一、推理中模型什么时候停止生成token**
-
-
-- 输出token达到最大生成长度 (max_tokens) 
-- 没达到max_tokens，模型提前输出停用标记 (stop token/EOS token)
+**1. When does a model stop generating tokens during inference?**
 
 
-
-模型为什么会“提前”输出停用标记 (stop token/EOS token)？这是因为在推理时，模型每一步都会从词表里挑选下一个最可能的候选 token，包括普通词和特殊的停用标记。如果模型“觉得”当前文字已足够完整，就可能预测到停用标记。具体原因可以包括：
-
-1. 模型推断“回答已结束” 在训练过程中，模型见过大量“问答对”或文档片段，它会学习到何时一段文本“该结束”。如果它当前生成的文字已能完整表达答案，就可能预测停用标记来收尾。
-2. 提示 (prompt) 中的暗示 某些提示可能包含“请简短回答”之类的引导，或示例中很快就结束回答，导致模型容易在回答不算太长时就输出停用标记。
-3. 随机性 (sampling) 如果用的是采样式推理（如 temperature > 0），也存在一定概率模型较早采样到 EOS/停用标记。并非一定是“有意结束”，而是其概率在当前 tokens 分布中被采样出来。
-4. 连贯性判断 对模型而言，如果后续没有更好的补充内容，那么输出停用标记可能在概率上更符合数据分布。
+- The output reaches the maximum generation length (max_tokens).
+- The model emits a stop marker (stop token/EOS token) before reaching max_tokens.
 
 
 
-**二、什么是Budget Forcing**
+Why would a model emit a stop marker (stop token/EOS token) "early"? At every inference step the model picks the next most likely token from its vocabulary, and the candidates include ordinary words as well as the special stop marker. If the model "feels" that the text so far is complete enough, it may predict the stop marker. Specific reasons include:
 
-**Budget Forcing是**一种在推理（Inference）阶段控制模型“思考时间”的方法，称为 Budget Forcing。它通过限制或者延长用于“思考”（中间推理）的 token 数，让模型在回答之前花更多或更少的“计算预算”去推理。
-
-
-
-具体做法是将模型产生的停用标记（stop token）替换为“Wait”（等待），并把已生成的内容回到输入中循环推理，强制让模型多思考几步，而不是一次性输出最终答案。这种方法相比其它长度控制或采样方式更灵活，并且能在不额外增加大量计算成本的情况下，让模型有机会提升推理的准确度。
-
-
-
-一般来说，大模型在回答问题时会先进行内部的推理（可能会产生一段看不到的“中间思考”），然后给出最后的答案。  “Budget Forcing”做的事情是：当模型生成到一个“停用标记”（让回答结束的特殊符号）时，不让它真正结束，而是把这个停用标记替换成“Wait”（让它继续思考），然后把模型已生成的内容重新输入，让它接着往下想，接着生成新的内容，再替换停用标记为“Wait”，如此重复几次，直到达到设定的次数或文本长度再停止。 通过这个方法，我们可以在推理时动态地让模型“多想几步”（生成更多中间推理文本），而不只是“一口气到结论”。这会在一定程度上提高它的回答质量或推理深度，但又不需要额外花费太多计算资源。
+1. The model infers that the answer is finished. During training the model has seen a huge number of question–answer pairs and document fragments, and it learns when a piece of text "should end". If the text it has generated already expresses a complete answer, it may predict the stop marker to wrap up.
+2. Hints in the prompt. Some prompts contain instructions such as "please answer briefly", or their examples end their answers quickly, which makes the model likely to emit the stop marker while the answer is still fairly short.
+3. Randomness (sampling). With sampling-based inference (for example temperature > 0), there is some probability that the model samples the EOS/stop marker early. This is not necessarily an "intentional" ending; the marker simply gets sampled from the current token distribution.
+4. Coherence. If the model has nothing better to add, emitting the stop marker may simply be the more probable continuation under the data distribution.
 
 
 
-**三、Budget Forcing的优势和局限**
+**2. What is Budget Forcing?**
 
-“Budget Forcing”并不直接提升模型知识或推理能力，但它可以在以下场景下带来一些实际价值：
-
-• 让模型别过早停下来，用于多步推理或长答案场景。 如果默认情况下模型常常一两句话就结束，而你希望它能“多说点”，Budget Forcing 可以拦截停用标记，让模型继续生成更多内容。 • 便于调试、观察模型的“中间思路”或“链式思考”。 你可以把“Wait”当成一个信号，让模型先产出一部分中间推理，再接着写下一步。虽然它本身不会使推理变得更“正确”，但可以帮助你了解或控制模型的生成过程。
-
- • 某些应用需要特定格式或分段输出，而模型会在中途提前结束。 这时也可以通过 Budget Forcing 在必要的段落插入“Wait”，让它完整地写完所有段落。
+**Budget Forcing is** a method for controlling a model's "thinking time" at inference time. By capping or extending the number of tokens spent on "thinking" (intermediate reasoning), it makes the model spend more or less "compute budget" on reasoning before it answers.
 
 
 
-所以，Budget Forcing 的作用更多是“推理时的生成控制”，而不是提升模型本身的理论能力或知识深度。如果你的用例并不需要强行让模型“多写”，或者不需要在中途插入额外内容，那自然也就不大需要 Budget Forcing。
+Concretely, it replaces the stop token the model produces with "Wait" and feeds the generated content back as input so that inference continues in a loop. This forces the model to think a few more steps instead of producing the final answer in one go. It is more flexible than other length-control or sampling methods, and it gives the model a chance to reason more accurately without adding much compute cost.
 
 
 
-那么，Budget Forcing是不是对reasoning模型更有效？
+Generally, when a large model answers a question, it first reasons internally (possibly producing a stretch of "intermediate thinking" you don't see) and then gives the final answer. Budget Forcing works like this: when the model generates a stop marker (the special token that ends the answer), it does not let the model actually stop. Instead it replaces the stop marker with "Wait" (so the model keeps thinking), feeds everything generated so far back in, lets the model continue reasoning and generate new content, replaces the next stop marker with "Wait" again, and repeats this until a set number of rounds or a text length is reached. This way we can dynamically make the model "think a few more steps" at inference time (generate more intermediate reasoning text) instead of jumping straight to a conclusion. To some extent this improves the quality or depth of its answers, without spending much extra compute.
 
-通常来说，Budget Forcing 对“需要多步推理、链式思考”的模型场景会更有帮助，但并不是“绝对地对 reasoning 模型更有效”。原因如下：
 
-1. 多步推理需要更长的输出 当模型本身拥有较完善的推理能力，却容易在回答尚未充分时就提前输出停用标记，Budget Forcing 可以帮助它“别急着停”，从而让模型在推理过程中输出更多中间步骤或更完整的解释。
 
-2. 不保证“更正确”或“更有逻辑” 尽管 Budget Forcing 能让模型写得更多，但多写并不意味着推理就一定更精准。如果模型已有的权重或训练数据中并没有足够的知识深度/逻辑能力，仅靠“强行继续输出”并不会 magically 提升推理质量，可能会导致啰嗦或跑题。
+**3. Strengths and limitations of Budget Forcing**
 
-3. 侧重对话形式、格式控制或可观察的中间思路 在某些应用（比如让模型先写出中间推理思路再得出结论）中，Budget Forcing 能够让开发者对模型的生成过程进行更精细的把控，这在分析、调试模型时会比较有用。
+Budget Forcing does not directly improve a model's knowledge or reasoning ability, but it has practical value in the following situations:
+
+• Keeping the model from stopping too early, for multi-step reasoning or long answers. If the model often stops after a sentence or two by default and you want it to "say more", Budget Forcing can intercept the stop marker and make the model keep generating. • Debugging and observing the model's "intermediate thoughts" or "chain of thought". You can use "Wait" as a signal to have the model produce part of its intermediate reasoning first and then write the next step. It does not make the reasoning more "correct" by itself, but it helps you understand or control the generation process.
+
+ • Some applications need a specific format or sectioned output, and the model stops partway through. Here, too, Budget Forcing can insert "Wait" where needed so the model writes all the sections.
+
+
+
+So Budget Forcing is mainly a way to control generation at inference time, not a way to raise the model's underlying ability or depth of knowledge. If your use case does not need to force the model to "write more" or to insert extra content midway, you probably don't need Budget Forcing.
+
+
+
+So is Budget Forcing more effective for reasoning models?
+
+In general, Budget Forcing helps more where a model needs multi-step reasoning and chain-of-thought, but it is not "always more effective for reasoning models". Here is why:
+
+1. Multi-step reasoning needs longer output. When a model already reasons well but tends to emit the stop marker before its answer is complete, Budget Forcing helps it "not stop too soon", so it outputs more intermediate steps or a more complete explanation.
+
+2. No guarantee of "more correct" or "more logical". Budget Forcing makes the model write more, but writing more does not mean reasoning more precisely. If the model's weights or training data lack the depth of knowledge or the logical ability, forcing it to keep going will not magically improve reasoning quality; the output may just become verbose or drift off topic.
+
+3. Focus on conversation style, format control or observable intermediate reasoning. In some applications (for example, having the model write out its intermediate reasoning before reaching a conclusion), Budget Forcing gives developers finer control over the generation process, which is useful when analyzing or debugging a model.
 
    
 
-   因此，如果你的模型是个“reasoning 型”或者你希望它多输出中间推理，Budget Forcing 可以在一定程度上让模型的回答更充分、更“显式”。但这个方法并不能直接弥补模型在知识或逻辑推理方面的不足，依然要看模型本身的能力是否到位。
+   Therefore, if your model is a reasoning model or you want it to output more intermediate reasoning, Budget Forcing can make its answers fuller and more "explicit" to some extent. But it cannot make up for a model's lack of knowledge or logical reasoning; that still depends on the model's own ability.

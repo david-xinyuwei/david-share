@@ -1,8 +1,10 @@
 # Knowledge Distillation
 
-[![Area: Deep Learning](https://img.shields.io/badge/Area-Deep%20Learning-0078D4)](../../README.MD) ![Type: Article](https://img.shields.io/badge/Type-Article-6E7781) ![Language: English](https://img.shields.io/badge/Language-English-8250DF) [![License: MIT](https://img.shields.io/badge/License-MIT-yellow)](../../../LICENSE)
+[![Area: Deep Learning](https://img.shields.io/badge/Area-Deep%20Learning-0078D4)](../../README.MD) ![Type: Article](https://img.shields.io/badge/Type-Article-6E7781) ![Language: English · 中文](https://img.shields.io/badge/Language-English%20%C2%B7%20%E4%B8%AD%E6%96%87-8250DF) [![License: MIT](https://img.shields.io/badge/License-MIT-yellow)](../../../LICENSE)
 
 > **Author**: Xinyu Wei (魏新宇) — Microsoft AI Lead Senior System Engineer
+
+**English** | [中文](README-CN.md)
 
 This repository  introduces the differences between distillation and several other techniques, as well as the implementation architecture and code for distillation.
 
@@ -55,8 +57,6 @@ This repository  introduces the differences between distillation and several oth
 - **Differences**: Performs a small amount of training on a pre-trained model to adapt it to a new task or new data.
 
 - **Use Cases**: Suitable for scenarios where quick adaptation to new tasks or new data is needed, such as transfer learning and few-shot learning.
-
-  I hope this translation helps you understand the characteristics, advantages, disadvantages, differences, and use cases of quantization, pruning, distillation, and fine-tuning.
 
 
 

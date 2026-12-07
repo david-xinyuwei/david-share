@@ -1,10 +1,10 @@
 # Fine-Tuning Tools: Axolotl & LLaMA-Factory
 
-[![Area: Deep Learning](https://img.shields.io/badge/Area-Deep%20Learning-0078D4)](../../README.MD) ![Type: Article](https://img.shields.io/badge/Type-Article-6E7781) ![Language: 中文](https://img.shields.io/badge/Language-%E4%B8%AD%E6%96%87-8250DF) [![License: MIT](https://img.shields.io/badge/License-MIT-yellow)](../../../LICENSE)
+[![Area: Deep Learning](https://img.shields.io/badge/Area-Deep%20Learning-0078D4)](../../README.MD) ![Type: Article](https://img.shields.io/badge/Type-Article-6E7781) ![Language: English · 中文](https://img.shields.io/badge/Language-English%20%C2%B7%20%E4%B8%AD%E6%96%87-8250DF) [![License: MIT](https://img.shields.io/badge/License-MIT-yellow)](../../../LICENSE)
 
 > **Author**: Xinyu Wei (魏新宇) — Microsoft AI Lead Senior System Engineer
 
-> **Note:** This article is written mainly in Chinese; an English version is not available yet.
+**English** | [中文](README-CN.md)
 
 This article covers two popular fine-tuning tools for large language models: **Axolotl** and **LLaMA-Factory**. It also provides a deep dive into parallel training strategies (DP, FSDP, TP, PP) that are essential for understanding how these tools scale across GPUs.
 
@@ -743,139 +743,139 @@ if __name__ == "__main__":
 
 ---
 
-## Part II: Parallel Training Strategies and LLaMA-Factory Usage
+## Usage
 
-深入解析大模型并行训练方法：DP、FSDP、TP、PP 详解与实践指南以及LLaMA-Factory的使用。
+A deep dive into parallel training methods for large models: DP, FSDP, TP and PP explained, with a practical guide, plus how to use LLaMA-Factory.
 
-近年来，大语言模型（LLM）快速发展，参数规模迅速增长至数十亿甚至数千亿级别，推动了 GPT、LLaMA 等模型广泛应用。但模型参数的增长也带来了巨大挑战：如何高效地在 GPU 集群上进行大模型训练或微调？针对这个问题，业界常用的模型并行策略包括数据并行（DP/DDP）、全参数分片并行（ZeRO/FSDP）、张量并行（TP）和流水线并行（PP）。然而，很多人在实践时容易混淆它们之间的本质区别与适用场景。
+In recent years large language models (LLMs) have developed rapidly, with parameter counts quickly growing to billions or even hundreds of billions, driving wide adoption of models such as GPT and LLaMA. But the growth in parameters also brings a big challenge: how do you train or fine-tune large models efficiently on a GPU cluster? The model-parallel strategies the industry commonly uses for this are data parallelism (DP/DDP), fully sharded data parallelism (ZeRO/FSDP), tensor parallelism (TP) and pipeline parallelism (PP). Yet in practice many people confuse their fundamental differences and where each one applies.
 
-本文基于我最近一次与技术同事的长时间探讨记录，系统全面地剖析 DP、FSDP、TP 与 PP 的原理、优缺点、适用场景，并给出实操指导，以期帮助更多的工程师牢牢掌握并灵活运用它们。
+Based on notes from a recent long discussion with technical colleagues, this article systematically explains how DP, FSDP, TP and PP work, their pros and cons and where each applies, and gives hands-on guidance, to help more engineers master them and use them flexibly.
 
-### 基础知识与核心概念
+### Basics and core concepts
 
-#### 一个 Transformer 模型的结构组成有哪些？
+#### What makes up a Transformer model?
 
-以经典的 Transformer 为例，结构包含以下部分：
+Taking the classic Transformer as an example, its structure includes the following parts:
 
-- **多层堆叠结构**：一个Transformer模型由大量层（如12层、24层、40层甚至更多）串联组成；
-- 参数 (参数/权重): 在每一层中，可训练的浮点数张量，就是模型的"参数"或"权重"，如：
-  - 自注意力中用于计算 Q、K、V、O 的线性映射矩阵
-  - Feed Forward（MLP）层中的投影矩阵
-  - Layer Norm 层中的 γ 和 β 向量
-  - 嵌入表（Embedding Matrix）
-- **激活**: 前向传播时每层输出的中间结果
-- **梯度**: 反向传播时计算的相对于每个参数的损失函数导数，维度与参数相同
-- **优化器状态**: 如 Adam 中的 m 和 v，通常大小约为参数的 1～2 倍
+- **Stacked layers**: a Transformer model consists of many layers in series (such as 12, 24, 40 layers or even more);
+- Parameters (parameters/weights): the trainable floating-point tensors in each layer are the model's "parameters" or "weights", for example:
+  - The linear projection matrices that compute Q, K, V and O in self-attention
+  - The projection matrices in the Feed Forward (MLP) layers
+  - The γ and β vectors in the Layer Norm layers
+  - The embedding table (Embedding Matrix)
+- **Activations**: the intermediate results each layer outputs during the forward pass
+- **Gradients**: the derivatives of the loss with respect to each parameter, computed during the backward pass; they have the same dimensions as the parameters
+- **Optimizer state**: such as m and v in Adam, usually about 1～2 times the size of the parameters
 
-明确这些概念，对于理解后续的并行策略至关重要。
+Being clear about these concepts is essential for understanding the parallel strategies that follow.
 
-### DP、FSDP、TP、PP 深入解析
+### DP, FSDP, TP and PP in depth
 
-现在我们了解了大模型底层存储的这些张量，我们来看一下 DP、FSDP、TP 和 PP 本质上区别与联系。
+Now that we know which tensors a large model stores underneath, let's look at the fundamental differences and connections between DP, FSDP, TP and PP.
 
-#### Data Parallel (DP/DDP)
+#### Data
 
-最经典和传统的并行方式，每个 GPU 都完整复制一份模型。
+The most classic, traditional form of parallelism: every GPU holds a complete copy of the model.
 
-- **核心操作**：
-  - 每个 GPU 存储一份完整模型。
-  - batch 样本均匀划分，每个 GPU 独立前向传播。
-  - 反向传播后，各 GPU 权重梯度进行一次 All-reduce 同步。
-- **显存消耗**： 单个 GPU 显存 ≥ 模型整体参数（完整存储参数/梯度/m/v）+ 批次对应的激活内存。
-- **优点**： 最容易实现，工程易用，框架成熟；
-- **缺点**（尤为重要）： 随模型变大，单 GPU 显存显著制约 DP 规模，模型参数超过单个 GPU 显存就无法使用 DP。
+- **Core operations**:
+  - Each GPU stores a complete copy of the model.
+  - The batch samples are split evenly, and each GPU runs the forward pass independently.
+  - After the backward pass, the weight gradients on all GPUs are synchronized with one All-reduce.
+- **GPU memory use**: memory of a single GPU ≥ all model parameters (parameters/gradients/m/v stored in full) + the activation memory of the batch.
+- **Pros**: the easiest to implement, easy to use in engineering, mature frameworks;
+- **Cons** (especially important): as models grow, the memory of a single GPU severely limits the scale of DP; once the model parameters exceed one GPU's memory, DP cannot be used.
 
-#### Fully-Sharded Data Parallel（FSDP / ZeRO-3）
+#### Fully-Sharded Data Parallel (FSDP / ZeRO-3)
 
-为了突破 DP 单卡显存的限制，FSDP 将所有参数张量切成碎片均匀分配到各 GPU 存储。
+To get past DP's single-GPU memory limit, FSDP cuts every parameter tensor into shards and spreads them evenly across the GPUs.
 
-- **核心操作**：
+- **Core operations**:
 
-  1. **参数常驻**：每层每个参数张量切片，每个 GPU 仅保存模型全参数的 1/N 碎片（记住不是"部分层"，而是"所有层的 1/N 片段"）
+  1. **Resident parameters**: every parameter tensor of every layer is sliced, and each GPU keeps only a 1/N shard of all model parameters (note: not "some of the layers", but "a 1/N slice of every layer")
 
-  2. 计算时：
+  2. During computation:
 
-     - 计算层前先 `all-gather`：从其他 GPU 拉取对应层剩余的 `N-1/N` 碎片，拼装出完整矩阵；
-     - 执行前向、反向传播；
-     - 计算完成后立即 `reduce-scatter` 将梯度矩阵拆回碎片返回对应 GPU。
-     - 释放临时完整权重矩阵的显存。
+     - Before computing a layer, run `all-gather`: pull the remaining `N-1/N` shards of that layer from the other GPUs and assemble the full matrix;
+     - Run the forward and backward passes;
+     - Right after the computation, `reduce-scatter` splits the gradient matrix back into shards and returns them to the corresponding GPUs.
+     - Free the GPU memory of the temporary full weight matrix.
   
-- **显存用量峰值关键点**：
+- **What determines peak GPU memory**:
 
-  FSDP 的限制因素并不是模型总大小（因为参数平摊了），而是**「模型的单层完整矩阵能否存进单 GPU 显存」**。
+  The limiting factor for FSDP is not the total model size (the parameters are spread out), but **"whether the full matrix of a single layer fits in one GPU's memory"**.
 
-  直观而言，因为计算每层时，都存在一次完整矩阵的拼接动作，因此当某一层矩阵本身就大于单张 GPU 显存时，FSDP 无能为力，必须求助于张量并行（TP）方法。
+  Intuitively, computing each layer always involves assembling the full matrix once, so when one layer's matrix is itself larger than a single GPU's memory, FSDP cannot help and you must turn to tensor parallelism (TP).
 
-#### Tensor Parallel（TP）
+#### Tensor Parallel (TP)
 
-TP 是一种更加精妙的策略，专门解决单层超大矩阵无法塞进单 GPU 的问题。
+TP is a more sophisticated strategy designed specifically for the case where a single layer's huge matrix does not fit on one GPU.
 
-- **核心操作**：
+- **Core operations**:
 
-  - 同层内大矩阵权重按行或列切割至多卡存储；
-  - 每个 GPU 只完成"局部"矩阵乘；
-  - 局部结果用 `all-reduce` 拼回全局结果。
+  - The large weight matrices within a layer are split by rows or columns and stored across multiple GPUs;
+  - Each GPU performs only a "partial" matrix multiplication;
+  - The partial results are combined into the global result with `all-reduce`.
 
-与 FSDP 最本质区别是，**张量并行 TP 从不在单 GPU 中出现完整矩阵**，而 FSDP 每次计算时必定出现一次完整矩阵拼接。因此，TP 才能训练单个超大矩阵超过了一张卡显存的情景。
+The fundamental difference from FSDP is that **with tensor parallelism (TP) the full matrix never appears on a single GPU**, while FSDP always assembles the full matrix once for each computation. That is why only TP can train when a single huge matrix exceeds one GPU's memory.
 
-- 缺点：高度频繁的局部聚合和全局通信，通常要求 GPU 间为 NVlink 级别的高速互连。
+- Cons: very frequent partial aggregation and global communication, which usually requires NVLink-class high-speed interconnects between GPUs.
 
 #### Pipeline Parallel (PP)
 
-PP 的出发点截然不同，从层的维度切割模型，每张 GPU 专门负责模型连续的一部分层，例如：
+PP starts from a completely different angle: it splits the model along the layer dimension, and each GPU is responsible for a contiguous group of the model's layers, for example:
 
-- GPU-0负责第1-6层，GPU-1负责第7-12层...
-- 激活数据逐层顺次传递，计算如流水线般进行。
-- 优点：
-  - 跨机器分层存储灵活（多机架集群友好）；
-  - 只传递激活数据，通信开销适当。
-- 局限：
-  - 对单层巨大矩阵不起作用（适合层数众多但单层矩阵适中的情况）；
-  - 流水线调度容易产生空闲时间（气泡bubble），需要精细调优。
+- GPU-0 handles layers 1-6, GPU-1 handles layers 7-12...
+- Activations are passed on from layer to layer in order, and computation proceeds like a pipeline.
+- Pros:
+  - Flexible layer-wise placement across machines (friendly to multi-rack clusters);
+  - Only activations are passed between stages, so communication overhead is moderate.
+- Limitations:
+  - Does not help with a huge matrix in a single layer (it suits models with many layers whose individual matrices are moderate in size);
+  - Pipeline scheduling easily creates idle time (bubbles) and needs careful tuning.
 
 ### Parallel Strategy Comparison
 
-**FSDP（Fully-Sharded Data Parallel）适用于这种场景：**
+**FSDP (Fully-Sharded Data Parallel) fits this scenario:**
 
-- 模型整体参数量很大（所有层参数之和大于单个GPU显存），以至于无法用纯DP/DDP加载全部参数。
-- 但是单个模型层的矩阵（比如最大的那个projection矩阵）可以放进单个GPU显存中。
+- The model's total parameter count is very large (the sum of all layers' parameters exceeds a single GPU's memory), so pure DP/DDP cannot load all the parameters.
+- But the matrix of any single model layer (for example the largest projection matrix) fits in a single GPU's memory.
 
-这句话最关键的是：
+The key point here is:
 
-> ❗**FSDP的瓶颈不在于模型全部参数有多大，而在于模型的单层矩阵大小。**
-> ❗因此，使用FSDP前必须保证最大单层的完整参数 **(含梯度/优化器状态)** 能够放入单一GPU显存。
-
-
-
-**什么情况下FSDP不行？**
-
-- 当模型的**单层完整矩阵本身**已经大于单个GPU显存，
-  即便每张GPU保存的只是碎片，但在计算该层时总需要`all-gather`一次完整矩阵，这个瞬间就会OOM。
-- 因此，这种时候FSDP一定**无法适用**，而只能求助于TP（Tensor Parallel）方法。
+> ❗**The bottleneck of FSDP is not how large all the model's parameters are, but the size of a single layer's matrix.**
+> ❗So before using FSDP, make sure the full parameters of the largest single layer **(including gradients/optimizer state)** fit in a single GPU's memory.
 
 
 
-- 模型较大，但单层矩阵依然比单GPU显存小 ⇒ 使用 FSDP
+**When does FSDP not work?**
 
-- 模型大而且单层最大矩阵超出单GPU显存 ⇒ 无法使用 FSDP，需采用 TP（如 Megatron-LM、DeepSpeed-TP 等）。
+- When **a single layer's full matrix itself** is already larger than a single GPU's memory,
+  even though each GPU stores only shards, computing that layer always requires an `all-gather` of the full matrix, and at that moment you get an OOM.
+- In that case FSDP **cannot be used**, and you have to turn to TP (Tensor Parallel).
 
-  | 模型场景                 | DP(DDP)             | FSDP/ZeRO           | TP                     | PP                        |
+
+
+- The model is large, but each layer's matrix is still smaller than one GPU's memory ⇒ use FSDP
+
+- The model is large and its largest single-layer matrix exceeds one GPU's memory ⇒ FSDP cannot be used; use TP (such as Megatron-LM, DeepSpeed-TP, etc.).
+
+  | Model scenario | DP(DDP) | FSDP/ZeRO | TP | PP |
   | ------------------------ | ------------------- | ------------------- | ---------------------- | ------------------------- |
-  | ≤ 单GPU显存              | ✅（推荐）           | 🔴（不必要）         | 🔴（不必要）            | 🔴（不必要）               |
-  | 整体大，但单层≤单GPU显存 | 🔴(无法装载全部模型) | ✅（推荐）           | 🔴（不必要）            | 🔶(考虑多节点时可选)       |
-  | 单层 > 单 GPU 显存       | 🔴(无法装载全部模型) | 🔴 （单层拼接时OOM） | ✅（唯一方案）          | 🔶(结合TP扩展集群规模可选) |
-  | 层数非常多，多机集群     | 🔴（可能放不下）     | ✅ （可选）          | 🔶 （可能需要配合FSDP） | ✅（推荐）                 |
+  | ≤ single-GPU memory | ✅ (recommended) | 🔴 (unnecessary) | 🔴 (unnecessary) | 🔴 (unnecessary) |
+  | Large overall, but each layer ≤ single-GPU memory | 🔴 (cannot load the whole model) | ✅ (recommended) | 🔴 (unnecessary) | 🔶 (optional when going multi-node) |
+  | Single layer > single-GPU memory | 🔴 (cannot load the whole model) | 🔴 (OOM when assembling the layer) | ✅ (the only option) | 🔶 (optional, combined with TP to scale out the cluster) |
+  | Very many layers, multi-node cluster | 🔴 (may not fit) | ✅ (optional) | 🔶 (may need to be combined with FSDP) | ✅ (recommended) |
 
-### LLaMA-Factory Practical Usage
+### Usage
 
-目前LLaMA-Factory：
+Currently LLaMA-Factory:
 
-- 默认支持 DP（torchrun + DDP）；
-- 支持 FSDP（PyTorch原生）；
-- 支持 ZeRO（deepspeed）；
-- 暂不支持 TP、PP（后续框架可能支持）。
+- supports DP by default (torchrun + DDP);
+- supports FSDP (native PyTorch);
+- supports ZeRO (deepspeed);
+- does not support TP or PP yet (the framework may add them later).
 
-快速调用示例：
+Quick-start example:
 
 ```
 # DP模式调用：
@@ -885,27 +885,27 @@ torchrun --nproc-per-node 4 llamafactory-cli train config.json
 torchrun --nproc-per-node 4 llamafactory-cli train config.json --fsdp "full_shard auto_wrap"
 ```
 
-真正TP、PP需要Megatron-LM、Colossal-AI、DeepSpeed扩展框架进行。
+Real TP and PP require extended frameworks such as Megatron-LM, Colossal-AI or DeepSpeed.
 
-| 维度                                 | LLaMA-Factory (基于HF Trainer)                               | DeepSpeed/Megatron-LM 原生脚本                 |
+| Dimension | LLaMA-Factory (based on HF Trainer) | Native DeepSpeed/Megatron-LM scripts |
 | ------------------------------------ | ------------------------------------------------------------ | ---------------------------------------------- |
-| ZeRO (1/2/3) 数据并行优化技术        | ✔ 支持                                                       | ✔ 支持                                         |
-| ZeRO-Infinity (NVMe/CPU Offload)     | ◑ 支持(理论√,实际经验少）                                    | ✔ 较成熟、有实践案例                           |
-| Pipeline Parallel(PP) 流水线并行     | ✘                                                            | ✔ 深度原生集成                                 |
-| Tensor Parallel(TP) 张量并行         | ✘                                                            | ✔ 深度原生集成                                 |
-| Mixture-of-Experts(MoE) 专家混合架构 | ✘                                                            | ✔ 深度原生支持                                 |
-| 自动化启动器与多机配置(hostfile等)   | ◑ 需外部torchrun / DS启动手动配置                            | ✔ 原生launcher可自动优化                       |
-| 容错与断点续训                       | ◑ 基于HF简单checkpoint，容错有限                             | ✔ Elastic性强，容错完善                        |
-| 深度调优(prefix阶段重算、自定义通信) | ◑ 深度底层调参需改源码                                       | ✔ 充分暴露，深度可定制                         |
-| 易用性与初学者友好                   | ✔✔ 一键CLI启动优化                                           | ✘ 手写脚本门槛相对较高                         |
-| 支持Prompt模板(SFT,DPO,RLHF内置)     | ✔✔ 内置20+常见Prompt模板                                     | ✘ 一般需自行实现prompt模板                     |
-| 多种微调方法(SFT,DPO,PPO,ORPO一键式) | ✔✔ stage配置切换即可                                         | ◑ 需重写或修改training loop                    |
-| UI/Web界面友好                       | ✔✔ Web UI与CLI双支持                                         | ✘ 命令行与脚本为主                             |
-| wandb/TensorBoard 观测工具无缝支持   | ✔✔ 默认支持                                                  | ◑ 需额外插件或自定义                           |
-| PEFT (LoRA/QLoRA 等) 开箱即用        | ✔✔ 内置 LoRA/QLoRA示例                                       | ◑ 通常需手写整合喊call微调库(e.g. PEFT)        |
-| vLLM推理快速评测工具内置             | ✔✔ 现成scripts/vLLM_infer.py可用                             | ✘ 推理评测脚本需要自行整合                     |
-| 模型生态兼容                         | ✔✔ 官方测试了上百种热门中文/英文Base模型                     | ◑ 需手动适配特定模型和tokenizer格式            |
-| 推荐使用场景                         | 小至中规模（≤32 GPU）LoRA/QLoRA快速微调、学生/探索者、高效原型 | 百卡级大规模连续预训练、企业生产上线、复杂并行 |
+| ZeRO (1/2/3) data-parallel optimization | ✔ Supported | ✔ Supported |
+| ZeRO-Infinity (NVMe/CPU Offload) | ◑ Supported (in theory √, little practical experience) | ✔ Fairly mature, with real-world cases |
+| Pipeline Parallel(PP) | ✘ | ✔ Deep native integration |
+| Tensor Parallel(TP) | ✘ | ✔ Deep native integration |
+| Mixture-of-Experts(MoE) architecture | ✘ | ✔ Deep native support |
+| Automated launcher and multi-node configuration (hostfile, etc.) | ◑ Needs manual configuration with an external torchrun / DS launcher | ✔ Native launcher can optimize automatically |
+| Fault tolerance and resuming from checkpoints | ◑ Simple HF-based checkpoints; limited fault tolerance | ✔ Strong elasticity, complete fault tolerance |
+| Deep tuning (prefix-stage recomputation, custom communication) | ◑ Deep low-level tuning requires changing the source code | ✔ Fully exposed, deeply customizable |
+| Ease of use, beginner-friendliness | ✔✔ Optimized one-command CLI launch | ✘ Hand-written scripts; a relatively high barrier |
+| Prompt template support (built-in for SFT, DPO, RLHF) | ✔✔ 20+ common built-in prompt templates | ✘ Usually you implement prompt templates yourself |
+| Multiple fine-tuning methods (SFT, DPO, PPO, ORPO with one command) | ✔✔ Just switch the stage setting | ◑ Requires rewriting or modifying the training loop |
+| Friendly UI/Web interface | ✔✔ Supports both Web UI and CLI | ✘ Mainly command line and scripts |
+| Seamless support for wandb/TensorBoard monitoring | ✔✔ Supported by default | ◑ Needs extra plugins or customization |
+| PEFT (LoRA/QLoRA, etc.) out of the box | ✔✔ Built-in LoRA/QLoRA examples | ◑ Usually needs hand-written integration to call a fine-tuning library (e.g. PEFT) |
+| Built-in vLLM tool for quick inference evaluation | ✔✔ Ready-made scripts/vLLM_infer.py | ✘ You integrate inference evaluation scripts yourself |
+| Model ecosystem compatibility | ✔✔ Officially tested with hundreds of popular Chinese/English base models | ◑ Specific models and tokenizer formats need manual adaptation |
+| Recommended use | Small to medium scale (≤32 GPU) fast LoRA/QLoRA fine-tuning, students/explorers, efficient prototyping | Large-scale continued pre-training on hundreds of GPUs, enterprise production, complex parallelism |
 
 
 
@@ -1356,7 +1356,7 @@ cd /content/LLaMA-Factory/
 GRADIO_SHARE=1 llamafactory-cli webui
 ```
 
-接下来的操作，就可以通过浏览器实现，确实生态十分强大。
+From here on, everything can be done in the browser; the ecosystem really is powerful.
 
 ![images](https://github.com/xinyuwei-david/david-share/blob/master/Deep-Learning/LLM-Fine-Tuning-and-Alignment/Fine-Tuning-Tools-Axolotl-LLaMA-Factory/images/1.png)
 

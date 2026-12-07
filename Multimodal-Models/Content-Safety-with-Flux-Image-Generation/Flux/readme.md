@@ -1,14 +1,12 @@
 # Flux.1 Solution Test
 
-[![Area: Multimodal Models](https://img.shields.io/badge/Area-Multimodal%20Models-0078D4)](../../README.MD) ![Type: Article](https://img.shields.io/badge/Type-Article-6E7781) ![Language: 中文](https://img.shields.io/badge/Language-%E4%B8%AD%E6%96%87-8250DF) [![License: MIT](https://img.shields.io/badge/License-MIT-yellow)](../../../LICENSE)
+[![Area: Multimodal Models](https://img.shields.io/badge/Area-Multimodal%20Models-0078D4)](../../README.MD) ![Type: Article](https://img.shields.io/badge/Type-Article-6E7781) ![Language: English · 中文](https://img.shields.io/badge/Language-English%20%C2%B7%20%E4%B8%AD%E6%96%87-8250DF) [![License: MIT](https://img.shields.io/badge/License-MIT-yellow)](../../../LICENSE)
 
 > **Author**: Xinyu Wei (魏新宇) — Microsoft AI Lead Senior System Engineer
 
-> **Note:** This article is written mainly in Chinese; an English version is not available yet.
+**English** | [中文](README-CN.md)
 
-## Overview
-
-FLUX.1 是由 Black Forest Labs 开发的开源图像生成模型。它提供多个版本以满足不同用户需求，包括 [pro]、[dev] 和 [schnell]。本文使用 FLUX.1 的 dev 版本进行了验证。FLUX.1 支持最高可达 2K 分辨率（2048 x 2048 像素）。
+FLUX.1 is an open-source image generation model developed by Black Forest Labs. It comes in several versions for different needs, including [pro], [dev] and [schnell]. This article tests the dev version of FLUX.1. FLUX.1 supports resolutions up to 2K (2048 x 2048 pixels).
 
 
 ## Running on Azure
@@ -21,121 +19,121 @@ All experiments in this project were conducted on an **Azure GPU VM**.
 | **GPU** | NVIDIA H100 NVL 94GB |
 
 
-## FLUX.1 模型技术架构与处理流程
+## FLUX.1 architecture and processing flow
 
 ![images](images/7.png)
 
-FLUX.1 模型是一种基于 Transformer 的文本-图像多模态生成模型，整体生成流程包括：
+FLUX.1 is a Transformer-based multimodal text-to-image generation model. Its overall generation flow consists of the following:
 
-### 1.模型输入（Inputs）:
+### 1. Model inputs:
 
-- **文本提示（Text Prompt）**：用户给定的描述、指令或关键词。
-- **CLIP文本编码器（CLIP）**：用于处理短文本或视觉关键词。
-- **T5文本编码器（T5 Encoder）**：用于处理长文本、结构复杂的文本条件。
-- **图像潜变量（Latent）**：VAE压缩的图像潜变量（进行图像编辑或图像+文本联合任务输入）。
-- **时间步信息（Timesteps）**：扩散生成的阶段信息。
-- **引导系数（Guidance）**：生成结果的引导参数（Classifier-free guidance）。
-- **频率位置编码（Frequency Positional Embedding）**：用于空间位置和频率信息的编码表示。
-- **文本Token标识 (Text Ids)、图像Token标识（Image Ids）**：用于区分文本和图像的Tokens标记。
+- **Text Prompt**: the description, instruction or keywords given by the user.
+- **CLIP text encoder (CLIP)**: handles short text or visual keywords.
+- **T5 text encoder (T5 Encoder)**: handles long text and structurally complex text conditions.
+- **Image latent (Latent)**: the image latent compressed by the VAE (the input for image editing or joint image + text tasks).
+- **Timesteps**: the current stage of the diffusion process.
+- **Guidance**: the guidance parameter for the generated result (Classifier-free guidance).
+- **Frequency Positional Embedding**: encodes spatial position and frequency information.
+- **Text token IDs (Text Ids) and image token IDs (Image Ids)**: markers that tell text tokens and image tokens apart.
 
-### 2.模型处理过程（Processing & Architecture）：
+### 2. Model processing (Processing & Architecture):
 
-#### 1）文本编码阶段（Text Encoding）:
+#### 1) Text encoding:
 
-- 同时使用两个文本编码器（CLIP & T5）：
-  - **CLIP（Contrastive Language-Image Pre-training）**：擅长提取关键词和视觉相关概念；
-  - **T5（Text-to-Text Transfer Transformer）**：擅长理解长而复杂的描述性提示，有效解析更长文本（可达512个token），为模型提供精确的丰富的语言理解与语义指导；
-- 从两个文本编码器得到文本表示后，经由Transformer结构投影到模型内部统一的表示空间中。
+- Two text encoders are used together (CLIP & T5):
+  - **CLIP (Contrastive Language-Image Pre-training)**: good at extracting keywords and visually related concepts;
+  - **T5 (Text-to-Text Transfer Transformer)**: good at understanding long, complex descriptive prompts; it parses longer text effectively (up to 512 tokens) and gives the model precise, rich language understanding and semantic guidance;
+- The text representations from the two encoders are projected through a Transformer structure into the model's unified internal representation space.
 
-#### 2).Transformer特征处理阶段（Transformer Processing）:
+#### 2). Transformer feature processing (Transformer Processing):
 
-- 核心为“双流”扩散Transformer模型，包括两个层次（明确显示于架构图中）：
+- The core is a "double-stream" diffusion Transformer with two levels (shown explicitly in the architecture diagram):
 
-  ##### （1）N 个“双流多模态（Double Stream Multimodal）Transformer”块：
+  ##### (1) N "Double Stream Multimodal" Transformer blocks:
 
-  - 分别接受图像潜变量（Latent）与文本嵌入特征（Text），单独处理这两个模态的特征。
-  - 通过跨注意力（Cross-Attention）实现图像<-->文本的即时、双向的信息流，互相调制与融合特征，使图像与文本更加一致。
+  - Take the image latent (Latent) and the text embeddings (Text) separately and process the features of each modality on its own.
+  - Use cross-attention for immediate, two-way information flow between image <--> text, so each modulates and fuses with the other's features and image and text agree more closely.
 
-  ##### （2）N 个“单流（Single Stream）Transformer”块：
+  ##### (2) N "Single Stream" Transformer blocks:
 
-  - 对单独模态（如图像潜变量特征）进一步细化处理。
-  - 使用旋转位置嵌入（RoPE）、调制方式（Modulation）、GELU激活函数增强模型表达能力。
+  - Further refine a single modality (such as the image latent features).
+  - Use rotary position embedding (RoPE), modulation and the GELU activation function to increase the model's expressiveness.
 
-#### 3).模型中间处理环节（Processing & Flow Matching训练）:
+#### 3). Intermediate processing (Processing & Flow Matching training):
 
-- FLUX.1利用流匹配训练方式（Flow Matching），特别是修正流（Rectified Flow）方式：
-  - 修正流并不使用传统扩散模型的逐步去噪，而是在潜变量空间中直接学习连续变换路径（ODE），使模型训练更直接，生成路径更优化，提升采样效率与图像质量。
-  - 模型训练时进一步选择具有视觉感知作用的频率尺度进行优化。
+- FLUX.1 is trained with Flow Matching, specifically Rectified Flow:
+  - Rectified Flow does not use the step-by-step denoising of traditional diffusion models. It learns a continuous transformation path (ODE) directly in latent space, which makes training more direct and the generation path better, improving sampling efficiency and image quality.
+  - During training the model is also optimized on the frequency scales that matter for visual perception.
 
-### 3.模型输出（Outputs）：
+### 3. Model outputs:
 
-- Transformer输出潜变量预测（Latent Prediction）：
-  - 模型生成过程中逐步获得图像潜变量的预测与更新。
-- VAE解码器（VAE Decoder）：
-  - 将经过扩散Transformer处理完成后的潜变量信息，解码还原为最终视觉图像（Image）。
-- 生成图像（Final Output Image）：模型经上述处理流程后输出的最终图像结果。
+- The Transformer outputs a latent prediction:
+  - During generation the model progressively predicts and updates the image latent.
+- VAE decoder:
+  - Decodes the latent produced by the diffusion Transformer back into the final image.
+- Final output image: the image the model outputs after the steps above.
 
-## FLUX.1 与传统U-Net（如Stable Diffusion）对比：
+## FLUX.1 vs. a traditional U-Net (such as Stable Diffusion):
 
-- 传统扩散模型（Stable Diffusion）使用卷积U-Net及单向文本条件机制，图像过程不反馈到文本，文本特征固定处理，缺乏交互实时性。
-- FLUX.1使用Transformer构成多模态双流设计，图像特征和文本特征可以实时进行双向交互处理，明显突破了文本仅为单向条件输入的局限性，实现更精准的细节渲染与文本理解。
+- Traditional diffusion models (Stable Diffusion) use a convolutional U-Net with one-way text conditioning: the image process does not feed back into the text, text features are processed once and stay fixed, and there is no real-time interaction.
+- FLUX.1 uses Transformers in a multimodal double-stream design in which image and text features interact in both directions in real time. This clearly removes the limitation of text being only a one-way conditioning input and gives more precise detail rendering and text understanding.
 
-- 潜在扩散VAE：16通道高细节潜变量 vs 传统4通道，增强图像保真度并原生支持1024×1024分辨率。
-- 引导蒸馏（schnell）：实现快速采样（1～4步），用于高效推理场景。
-- 并行注意力机制：在双流模块内同时执行图像和文本注意力操作，增强模态互动与解释性。
+- Latent diffusion VAE: 16-channel, high-detail latents vs. the traditional 4 channels, which improves image fidelity, with native support for 1024×1024 resolution.
+- Guidance distillation (schnell): fast sampling (1～4 steps) for efficient inference.
+- Parallel attention: image and text attention run at the same time inside the double-stream blocks, strengthening cross-modal interaction and interpretability.
 
-### **Flux**.1组件使用场景和组合列表
+### **Flux**.1 components: use cases and combinations
 
-| **任务类型/场景**                                     | **核心组件**                                                 | **组件组合逻辑与使用情况**                                   |
+| **Task type / scenario** | **Core components** | **How the components are combined and used** |
 | ----------------------------------------------------- | ------------------------------------------------------------ | ------------------------------------------------------------ |
-| **1. 纯文本生成图像（Text-to-Image）**                | **CLIP 文本编码器** / **T5 文本编码器** / **扩散 Transformer（双流架构）** / **VAE 解码器** | - **CLIP 文本编码器**：提取关键词（如提示短、含关键词，如“夜晚的东京霓虹灯”）。 <br>- **T5 文本编码器**：处理复杂、长提示（如分段或详细描述）。 <br>- **扩散 Transformer**：生成潜在空间中的图像。 <br>- **VAE 解码器**：将潜在表示还原成高分辨率图像。 |
-| **2. 图像+文本联合生成（Image+Text-to-Image）**       | **视觉编码器（VAE Encoder）** / **CLIP 文本编码器** / **T5 文本编码器** / **扩散 Transformer** / **VAE 解码器** | - **视觉编码器**：输入图像编码为潜在向量，用作生成的初始条件或参考背景图像。<br>- **CLIP + T5**：文本部分用于指定目标图像某些生成细节（如层次关系、风格描述）。<br>- **扩散 Transformer**：在潜在空间中结合图像与文本特征完成生成。<br>- **VAE 解码器**：完成潜在向量到图像的解码。 |
-| **3. 图像编辑（Image Editing）**                      | **视觉编码器（VAE Encoder）** / **文本编码器（T5 或 CLIP）** / **扩散 Transformer** / **VAE 解码器** | - **视觉编码器**：将输入图像转换为潜在空间表示，作为编辑的操作起点。<br>- **文本编码器**：解析提示，指导修改目标（如“将天空调成粉红色”）。<br>- **扩散 Transformer**：根据文本条件和图像潜在表示生成结果。<br>- **VAE 解码器**：解码修改后的潜在特征生成最终图像。 |
-| **4. 风格迁移（Style Transfer）**                     | **视觉编码器（VAE Encoder）** / **文本编码器（CLIP 或 T5）** / **扩散 Transformer** / **VAE 解码器** | - **视觉编码器**：将输入原始图像映射到潜在空间，保留基本内容信息。<br>- **文本编码器**：理解目标风格描述（如“梵高风格”）。<br>- **扩散 Transformer**：在潜在空间中整合风格信息，最终生成风格化图像。<br>- **VAE 解码器**：输出含新风格的高分辨率图像。 |
-| **5. 清晰度/分辨率增强（Super-Resolution）**          | **视觉编码器（VAE Encoder）** / **扩散 Transformer（低效版）** / **VAE 解码器** | - **视觉编码器**：将低清晰度图像压缩到潜在空间。<br>- **扩散 Transformer**：在潜在空间增强细节并去除伪影。<br>- **VAE 解码器**：解码为高分辨率图像。 |
-| **6. 局部修改（Inpainting/局部填充）**                | **视觉编码器（VAE Encoder）** / **辅助工具模块（如深度映射模块）** / **扩散 Transformer** / **VAE 解码器** | - **视觉编码器**：局部涂抹的图像作为输入，转换至潜在空间。<br>- **辅助模块**：如深度映射、边缘检测等，为扩散生成提供附加信息引导。<br>- **扩散 Transformer**：生成被移除部分的补全结果。<br>- **VAE 解码器**：解码最终完整图像。 |
-| **7. 高速生成（Quick Synthesis）**                    | **CLIP（文本编码）** / **简化版扩散 Transformer（Few-Step 推理）** / **轻量级 VAE 解码器** | - **CLIP**：快速解析关键词/简单的文本描述（主要针对快速生成需求）。<br>- **简化版扩散模型（Schnell Version）**：少步数推理（通常为 4 步）。<br>- **轻量级 VAE**：更快的潜在特征解码器。 |
-| **8. 专注语义对齐（Prompt-to-Image 精度变量测试）**   | **CLIP** / **T5** / **Full Diffusion Transformer (高参数版)** / **VAE 解码器** | - **CLIP & T5**：语义解析和精度对齐逻辑深耦合。<br>- **高参数扩散 Transformer**：通过多 Token 提升对多层次提示的精确生成。<br>- **VAE 解码器**：解码高保真细节。 |
-| **9. 强控制（自定义，例如 Depth-to-Image/边缘检测）** | **视觉编码器（附加控制模块）** / **扩散 Transformer** / **辅助模块（如 ControlNet）** / **VAE 解码器** | - **控制工具模块（扩展）**：输入的图像深度图（Depth Map）或边缘图作为额外的生成条件。<br>- **扩散 Transformer**：结合控制信号和模态完成生成。<br>- **VAE 解码器**：生成边缘约束精确的最终图像。 |
+| **1. Text-only image generation (Text-to-Image)** | **CLIP text encoder** / **T5 text encoder** / **Diffusion Transformer (double-stream architecture)** / **VAE decoder** | - **CLIP text encoder**: extracts keywords (for short, keyword-style prompts such as "Tokyo neon lights at night"). <br>- **T5 text encoder**: handles complex, long prompts (such as multi-part or detailed descriptions). <br>- **Diffusion Transformer**: generates the image in latent space. <br>- **VAE decoder**: turns the latent representation back into a high-resolution image. |
+| **2. Joint image + text generation (Image+Text-to-Image)** | **Visual encoder (VAE Encoder)** / **CLIP text encoder** / **T5 text encoder** / **Diffusion Transformer** / **VAE decoder** | - **Visual encoder**: encodes the input image into a latent vector that serves as the initial condition for generation or as a reference background image.<br>- **CLIP + T5**: the text specifies certain generation details of the target image (such as layering or style).<br>- **Diffusion Transformer**: combines image and text features in latent space to generate the result.<br>- **VAE decoder**: decodes the latent vector into an image. |
+| **3. Image editing** | **Visual encoder (VAE Encoder)** / **Text encoder (T5 or CLIP)** / **Diffusion Transformer** / **VAE decoder** | - **Visual encoder**: converts the input image into a latent representation as the starting point of the edit.<br>- **Text encoder**: parses the prompt to guide what to change (such as "make the sky pink").<br>- **Diffusion Transformer**: generates the result from the text condition and the image latent.<br>- **VAE decoder**: decodes the edited latent features into the final image. |
+| **4. Style transfer** | **Visual encoder (VAE Encoder)** / **Text encoder (CLIP or T5)** / **Diffusion Transformer** / **VAE decoder** | - **Visual encoder**: maps the original input image into latent space, keeping its basic content.<br>- **Text encoder**: understands the target style description (such as "Van Gogh style").<br>- **Diffusion Transformer**: blends the style information in latent space and generates the stylized image.<br>- **VAE decoder**: outputs a high-resolution image in the new style. |
+| **5. Sharpness/resolution enhancement (Super-Resolution)** | **Visual encoder (VAE Encoder)** / **Diffusion Transformer (low-efficiency version)** / **VAE decoder** | - **Visual encoder**: compresses the low-resolution image into latent space.<br>- **Diffusion Transformer**: enhances details and removes artifacts in latent space.<br>- **VAE decoder**: decodes the result into a high-resolution image. |
+| **6. Local edits (Inpainting/local fill)** | **Visual encoder (VAE Encoder)** / **Auxiliary tool modules (such as a depth-mapping module)** / **Diffusion Transformer** / **VAE decoder** | - **Visual encoder**: takes the image with the painted-over area as input and converts it to latent space.<br>- **Auxiliary modules**: such as depth mapping and edge detection, which give diffusion generation extra guidance.<br>- **Diffusion Transformer**: generates the fill for the removed area.<br>- **VAE decoder**: decodes the final complete image. |
+| **7. Fast generation (Quick Synthesis)** | **CLIP (text encoding)** / **Simplified diffusion Transformer (Few-Step inference)** / **Lightweight VAE decoder** | - **CLIP**: quickly parses keywords or simple text descriptions (mainly for fast generation).<br>- **Simplified diffusion model (Schnell Version)**: few-step inference (usually 4 steps).<br>- **Lightweight VAE**: a faster latent decoder. |
+| **8. Focus on semantic alignment (Prompt-to-Image precision variable tests)** | **CLIP** / **T5** / **Full Diffusion Transformer (high-parameter version)** / **VAE decoder** | - **CLIP & T5**: semantic parsing and precision alignment are tightly coupled.<br>- **High-parameter diffusion Transformer**: uses more tokens to generate multi-level prompts more precisely.<br>- **VAE decoder**: decodes high-fidelity detail. |
+| **9. Strong control (custom, e.g. Depth-to-Image/edge detection)** | **Visual encoder (with added control modules)** / **Diffusion Transformer** / **Auxiliary modules (such as ControlNet)** / **VAE decoder** | - **Control tool modules (extensions)**: an input depth map or edge map serves as an extra generation condition.<br>- **Diffusion Transformer**: combines the control signal and the modalities to generate the result.<br>- **VAE decoder**: produces a final image that follows the edge constraints precisely. |
 
 ------
 
-#### **组件使用总结：按需选择模块的灵活性**
+#### **Component usage summary: pick modules as needed**
 
-1. **始终参与组件**：
-   - **扩散 Transformer** 是 FLUX.1 的“引擎核心”，所有生成和编辑任务都需要它的参与。
-   - **VAE 解码器** 负责潜在空间到最终高质量图像的还原，无论何种任务都不可或缺。
-2. **根据任务动态启用的组件：**
-   - **视觉编码器（VAE Encoder）** 仅在图像输入、局部编辑等任务中启动，纯文本生成时不参与。
-   - **文本编码器（CLIP/T5）** 根据提示类型（长文本与短描述）动态选择使用，甚至可以仅启用 CLIP（如快速生成）。
-   - **辅助模块（如 Depth Map 工具）** 是任务需求导向，即在需要深度图、边缘检测的特殊生成任务时调用。
-3. **简化版本支持特定场景：**
-   - 快速生成任务主要依赖 **Schnell 简化版扩散模型** 和 **CLIP 编码器**，最大程度减少多组件的复杂性。
+1. **Components that are always used**:
+   - The **Diffusion Transformer** is the core engine of FLUX.1; every generation and editing task needs it.
+   - The **VAE decoder** turns the latent back into the final high-quality image; no task can do without it.
+2. **Components enabled per task:**
+   - The **visual encoder (VAE Encoder)** runs only for tasks such as image input and local edits; it is not used for text-only generation.
+   - The **text encoders (CLIP/T5)** are chosen according to the prompt type (long text vs. short description); you can even enable only CLIP (for fast generation, for example).
+   - **Auxiliary modules (such as Depth Map tools)** are task-driven: they are called only for special generation tasks that need depth maps or edge detection.
+3. **Simplified versions for specific scenarios:**
+   - Fast generation relies mainly on the **simplified Schnell diffusion model** and the **CLIP encoder**, keeping multi-component complexity to a minimum.
 
-#### **总结：FLUX.1 的模块化让其在场景适配和性能优化上表现优异**
+#### **Summary: FLUX.1's modular design adapts well to different scenarios and performance needs**
 
-FLUX.1 的组件并非每次都被全部调用，模块间的松耦合让系统能够按需灵活组合。这种设计既支持高性能生成需求，也能在低资源环境下实现快速推理。
+FLUX.1 does not call all of its components every time; loose coupling between the modules lets the system combine them as needed. This design supports high-performance generation and also fast inference in low-resource environments.
 
-### Flux与其他模型对比
+### Flux compared with other models
 
-| **维度 / 等式示意**          | **Florence-2**                                               | **Phi-3 Vision**                                             | **LLaVA-1.5**                                                | **CLIP**                                                     | **ViT-L/14-336（纯视觉）**                               | **FLUX.1**                                                   |
+| **Dimension / formula sketch** | **Florence-2** | **Phi-3 Vision** | **LLaVA-1.5** | **CLIP** | **ViT-L/14-336 (vision only)** | **FLUX.1** |
 | ---------------------------- | ------------------------------------------------------------ | ------------------------------------------------------------ | ------------------------------------------------------------ | ------------------------------------------------------------ | -------------------------------------------------------- | ------------------------------------------------------------ |
-| **核心等式（组件逐级列出）** | DaViT (4-stage) → 1024-d 线性投影 → Text-Encoder (12 层) → Text-Decoder (12 层) + Decoder-Cross-Attention ← 视觉 patch | CLIP ViT-L/14-336 → HD-Transform + MLP 1024→3072 → Phi-3 Text-Decoder (32 层) + Decoder-Cross-Attention ← 视觉 patch | CLIP ViT-L/14-336 → 线性 / MLP projector (768→4096) → Vicuna-7B Decoder；视觉嵌入作为 Prefix Token（拼在自回归序列） | 视觉 Encoder (ViT-L/14-336 或 ResNet-50/101) ∥ 文本 Encoder (12 层 768 hid) + proj-head-768；双塔输出做对比损失 | ViT-L/14-336 单塔；CLS/EOS 向量 1024-d 作为图像表征      | CLIP 文本编码器 + T5 文本编码器 → 双流扩散 Transformer（跨模态交互：视觉 latent ←→ 文本 embedding） → 并行注意力层 → VAE 解码器 生成图像 |
-| **模型类别**                 | Seq2Seq 全功能视觉-文本生成模型                              | Decoder-only 轻量视觉-文本生成模型                           | “CLIP 视觉塔 + LLM” 生成式 VLM                               | 双塔对比检索模型                                             | 纯视觉编码器                                             | 高质量视觉生成模型，支持多任务：Text-to-Image、Image+Text-to-Image、局部编辑、风格迁移等 |
-| **视觉塔权重来源**           | DaViT 预训练（FLD-5B、COCO 等）                              | 直接复用 OpenAI CLIP ViT-L/14-336 权重                       | 直接复用 OpenAI CLIP ViT-L/14-336 权重                       | 本体即 CLIP 视觉 Encoder 权重                                | 可来自 ImageNet-21k / 自监督 (DINO, MAE …)，无跨模态对齐 | CLIP ViT-L 权重 + 自定义训练的 CNN 编码器（用于 VAE 的 Encoder 及 Kontext 工具） |
-| **文本 Encoder**             | ✅ 12 层 (d=1024, heads=16)                                   | —                                                            | —                                                            | ✅ 12 层 (d=768, heads=12)                                    | 无                                                       | ✅ 结合 CLIP 文本编码器（12 层）和 T5 文本编码器（XXL 版本，24 层 d=4096），解析语义和长提示 |
-| **文本 Decoder**             | ✅ 12 层 (d=1024)                                             | ✅ 32 层 Phi-3 (d=3072)                                       | ✅ Vicuna-7B Decoder (32 层, d=4096)                          | ❌ 无文本生成能力，仅视觉 / 文本特征对比                      | ❌ 无                                                     | 使用扩散 Transformer 负责生成潜在空间图像，VAE 解码器最终解码为高分辨率图像 |
-| **跨模态交互方式**           | Decoder-Side Cross-Attention（视觉 patch ←→ 文本 Decoder）   | Decoder-Side Cross-Attention                                 | Prefix Token（视觉嵌入拼接至自回归序列，依靠 Self-Attn 完成交互） | ❌ 无交互层，仅对比                                           | ❌ 无跨模态交互                                           | 双流交互：视觉 latent 和文本 embedding 独立处理，自注意力和跨模态交互融合（融合点 → 并行 attention） |
-| **训练范式**                 | 大规模多任务图文预训练 + 指令 SFT / RLHF                     | 复用 CLIP 视觉塔 + 多任务预训 + 指令 SFT                     | 视觉塔冻结 / LoRA 对齐，LLM 指令微调                         | 4 亿图文对比学习 (InfoNCE)                                   | ImageNet 监督或自监督 (MAE, DINO …)                      | - Flow Matching：改进的线性路径生成器<br>- 大规模图文监督学习（LAION-2B, COCO 等)<br>- 指导蒸馏：支持更高效少步推理 (如 “Schnell” 支持 4 步生成) |
-| **主要能力**                 | Caption / VQA / OD / 分割 / 多轮对话                         | Caption / VQA / 轻量推理                                     | Caption / VQA / 对话                                         | 零样本分类 / 图文检索                                        | 分类、目标检测、特征提取                                 | 图像生成：Text-to-Image、多模态输入处理、图像编辑 (Inpainting)、风格迁移 (Style Transfer)、局部生成 |
+| **Core formula (components listed stage by stage)** | DaViT (4-stage) → 1024-d linear projection → Text-Encoder (12 layers) → Text-Decoder (12 layers) + Decoder-Cross-Attention ← visual patches | CLIP ViT-L/14-336 → HD-Transform + MLP 1024→3072 → Phi-3 Text-Decoder (32 layers) + Decoder-Cross-Attention ← visual patches | CLIP ViT-L/14-336 → linear / MLP projector (768→4096) → Vicuna-7B Decoder; visual embeddings as Prefix Tokens (concatenated into the autoregressive sequence) | Vision Encoder (ViT-L/14-336 or ResNet-50/101) ∥ Text Encoder (12 layers, 768 hid) + proj-head-768; the two towers' outputs feed a contrastive loss | ViT-L/14-336 single tower; the 1024-d CLS/EOS vector serves as the image representation | CLIP text encoder + T5 text encoder → double-stream diffusion Transformer (cross-modal interaction: visual latent ←→ text embedding) → parallel attention layers → VAE decoder generates the image |
+| **Model category** | Seq2Seq full-featured vision-text generation model | Decoder-only lightweight vision-text generation model | "CLIP vision tower + LLM" generative VLM | Dual-tower contrastive retrieval model | Vision-only encoder | High-quality visual generation model supporting multiple tasks: Text-to-Image, Image+Text-to-Image, local editing, style transfer, etc. |
+| **Source of the vision tower weights** | DaViT pre-training (FLD-5B, COCO, etc.) | Reuses the OpenAI CLIP ViT-L/14-336 weights directly | Reuses the OpenAI CLIP ViT-L/14-336 weights directly | The model itself is the CLIP vision Encoder weights | Can come from ImageNet-21k / self-supervised training (DINO, MAE …); no cross-modal alignment | CLIP ViT-L weights + a custom-trained CNN encoder (used for the VAE Encoder and the Kontext tools) |
+| **Text Encoder** | ✅ 12 layers (d=1024, heads=16) | — | — | ✅ 12 layers (d=768, heads=12) | None | ✅ Combines the CLIP text encoder (12 layers) and the T5 text encoder (XXL version, 24 layers, d=4096) to parse semantics and long prompts |
+| **Text Decoder** | ✅ 12 layers (d=1024) | ✅ 32-layer Phi-3 (d=3072) | ✅ Vicuna-7B Decoder (32 layers, d=4096) | ❌ No text generation; only compares vision / text features | ❌ None | A diffusion Transformer generates the image in latent space, and the VAE decoder finally decodes it into a high-resolution image |
+| **Cross-modal interaction** | Decoder-Side Cross-Attention (visual patches ←→ text Decoder) | Decoder-Side Cross-Attention | Prefix Token (visual embeddings concatenated into the autoregressive sequence; interaction happens through Self-Attn) | ❌ No interaction layer, contrast only | ❌ No cross-modal interaction | Double-stream interaction: the visual latent and the text embedding are processed separately, then fused through self-attention and cross-modal interaction (fusion point → parallel attention) |
+| **Training paradigm** | Large-scale multi-task image-text pre-training + instruction SFT / RLHF | Reuses the CLIP vision tower + multi-task pre-training + instruction SFT | Frozen vision tower / LoRA alignment, LLM instruction tuning | Contrastive learning on 400 million image-text pairs (InfoNCE) | ImageNet supervised or self-supervised (MAE, DINO …) | - Flow Matching: an improved linear-path generator<br>- Large-scale supervised image-text learning (LAION-2B, COCO, etc.)<br>- Guidance distillation: more efficient few-step inference (e.g. "Schnell" supports 4-step generation) |
+| **Main capabilities** | Caption / VQA / OD / segmentation / multi-turn dialogue | Caption / VQA / lightweight reasoning | Caption / VQA / dialogue | Zero-shot classification / image-text retrieval | Classification, object detection, feature extraction | Image generation: Text-to-Image, multimodal input processing, image editing (Inpainting), style transfer, local generation |
 
-## Flux.1开放模型
+## Flux.1 open models
 
 ## 
 
-## Flux.1 开放模型
+## Flux.1 open models
 
-*Refer to：https://github.com/black-forest-labs/flux?tab=readme-ov-file*
+*Refer to: https://github.com/black-forest-labs/flux?tab=readme-ov-file*
 
 Flux.1 has many Open-weight models:
 
@@ -153,7 +151,7 @@ Flux.1 has many Open-weight models:
 
  
 
-## 功能验证
+## Functional tests
 
 I did the test on Azure NC40 H100 VM.
 
@@ -167,7 +165,7 @@ git clone https://github.com/ltdrdata/ComfyUI-Manager comfyui-manager  #用于�
 python main.py --listen 0.0.0.0 --port 8188
 ```
 
-### Demo1: 基本的文生图
+### Demo1: Basic text-to-image
 
 ***Refer to: code.ipynb***
 

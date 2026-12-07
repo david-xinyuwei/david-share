@@ -1,16 +1,14 @@
-# 在 Azure NC H100 上运行 Qwen3-Reranker-0.6B —— vLLM 断言与稳定性优化
+# Running Qwen3-Reranker-0.6B on Azure NC H100 — vLLM Assertions and Stability Tuning
 
-[![Area: Deep Learning](https://img.shields.io/badge/Area-Deep%20Learning-0078D4)](../../README.MD) ![Type: Code](https://img.shields.io/badge/Type-Code-2E7D32) ![Language: 中文](https://img.shields.io/badge/Language-%E4%B8%AD%E6%96%87-8250DF) [![License: MIT](https://img.shields.io/badge/License-MIT-yellow)](../../../LICENSE)
+[![Area: Deep Learning](https://img.shields.io/badge/Area-Deep%20Learning-0078D4)](../../README.MD) ![Type: Code](https://img.shields.io/badge/Type-Code-2E7D32) ![Language: English · 中文](https://img.shields.io/badge/Language-English%20%C2%B7%20%E4%B8%AD%E6%96%87-8250DF) [![License: MIT](https://img.shields.io/badge/License-MIT-yellow)](../../../LICENSE)
 
 > **Author**: Xinyu Wei (魏新宇) — Microsoft AI Lead Senior System Engineer
 
-> **Note:** This article is written mainly in Chinese; an English version is not available yet.
+**English** | [中文](README-CN.md)
 
-## Overview
+Qwen3-Reranker-0.6B is a fairly small model, but when it runs on the **vLLM** inference engine, especially with high concurrency and very short generations (such as single-token classification), it can trigger an **assertion (assert) in the low-level C++ routing module**, which crashes the service process outright.
 
-Qwen3-Reranker-0.6B 虽然是一个体量较小的模型，但在结合 **vLLM** 推理引擎运行，尤其是在高并发、超短生成任务（如单 token 判别）下，可能会触发底层 **C++ 路由模块的断言（assert）**，直接导致服务进程 crash。
-
-我在 **Qwen Reranker + vLLM v0 + FA2** 的组合下，经过参数调优和代码优化，能够避免在高压场景下频繁触发断言，从而保证服务稳定。单一实例在峰值时可以处理 **约 800 条文档/秒**，生产环境可采用多实例水平扩展。以下为原理与建议，供参考。
+With the **Qwen Reranker + vLLM v0 + FA2** combination, after parameter tuning and code optimization, I was able to avoid frequent assertion failures under heavy load and keep the service stable. A single instance can handle **about 800 documents/second** at peak, and production can scale out horizontally with multiple instances. The principles and recommendations below are for reference.
 
 
 
@@ -25,128 +23,128 @@ All experiments in this project were conducted on an **Azure GPU VM**.
 | **GPU** | NVIDIA H100 NVL 94GB |
 
 
-##  vLLM 的断言
+## vLLM assertions
 
-### 1. 什么是 vLLM 的“断言”
+### 1. What is a vLLM "assertion"?
 
-- vLLM 在底层 **C++/CUDA** 代码中使用 `assert(...)` 来保证运行状态满足严格的内部逻辑，例如队列、缓存、流的生命周期等。
-- 如果断言条件不成立，进程会直接收到 `SIGABRT` 信号，并退出，生成 core dump。
-- 断言用于 **开发阶段确保逻辑正确性**，并非运行时可恢复的错误，一旦触发代表系统状态已不一致或严重异常。
+- vLLM uses `assert(...)` in its low-level **C++/CUDA** code to make sure the runtime state satisfies strict internal logic, for example the lifecycles of queues, caches and streams.
+- If an assertion condition does not hold, the process receives a `SIGABRT` signal, exits and produces a core dump.
+- Assertions are there to **ensure logical correctness during development**; they are not runtime errors you can recover from. Once one fires, the system state is inconsistent or seriously broken.
 
 ------
 
-### 2. vLLM 常见的断言触发场景
+### 2. Common situations that trigger vLLM assertions
 
-根据 vLLM 源码（`src/router.cpp`、`src/request_scheduler.*`、`src/engine.*` 等），断言可能出现在以下场景：
+Based on the vLLM source code (`src/router.cpp`, `src/request_scheduler.*`, `src/engine.*`, etc.), assertions can fire in the following situations:
 
-#### （1）Router 输出流状态
+#### (1) Router output stream state
 
-- 示例：
+- Example:
 
   ```
   assert(!_current_out);
   ```
 
-- 路由线程切换输出时必须保证 `_current_out` 为空（上一个输出已处理完）。若残留未消费的 `_current_out`，则表示 Router 与生成流状态不同步。
+- When the router thread switches outputs, `_current_out` must be empty (the previous output has been fully handled). A leftover, unconsumed `_current_out` means the Router and the generation stream are out of sync.
 
-#### （2）生成序列生命周期
+#### (2) Lifecycle of generated sequences
 
-- 典型断言：
+- Typical assertion:
 
   ```
   assert(seq->status != Status::FINISHED);
   ```
 
-- 确保未完成的序列不被错误标记为完成，队列状态与引擎内部一致。
+- Ensures that an unfinished sequence is not wrongly marked as finished and that the queue state matches the engine's internal state.
 
-#### （3）KV Cache 一致性
+#### (3) KV Cache consistency
 
-- 控制 KV Cache 分配不超过上限，并且释放时不能越界。
+- KV Cache allocation must not exceed the limit, and freeing must not go out of bounds.
 
-- 示例：
+- Example:
 
   ```
   assert(kv_cache_blocks.size() <= max_blocks);
   ```
 
-#### （4）批处理调度约束
+#### (4) Batch scheduling constraints
 
-- 新加入请求长度 ≤ `max_model_len`
-- Batch 内 Token 总数 ≤ `max_num_batched_tokens`
-- 违反这些限制会在 Debug 构建下触发断言，Release 构建下可能直接丢弃请求。
+- Length of a newly added request ≤ `max_model_len`
+- Total tokens in a batch ≤ `max_num_batched_tokens`
+- Violating these limits triggers an assertion in Debug builds; Release builds may simply drop the request.
 
-#### （5）状态机完整性
+#### (5) State machine integrity
 
-- Router 与 Engine 多线程状态同步需遵循：
+- State synchronization between the Router and Engine threads must follow:
 
   ```
   PREFILL -> DECODE -> FINISH
   ```
 
-- 跳过阶段或乱序进入会触发断言。
+- Skipping a stage or entering stages out of order triggers an assertion.
 
 ------
 
-### 3. 压测场景下的 `!_current_out` 断言原因
+### 3. Why the `!_current_out` assertion fires under load testing
 
-压测场景中（高并发 + 极短生成长度 1 token），这是 vLLM 社区已知的一个边缘问题：
+Under load testing (high concurrency + a very short generation length of 1 token), this is a known edge case in the vLLM community:
 
-- 高频短请求让 Router 线程与 Engine 调度线程在同一时间频繁进出批次。
-- 上一批次的输出尚未完全消费，Router 就被迫开始新批次并重置 `_current_out`。
-- 断言检测到这种状态异常，直接触发 `abort` 并导致进程 crash。
-
-------
-
-### 4. 避免触发断言的优化方法
-
-1. **降低并发或 QPS**
-   - 使用 `--max-inflight` 限制并发样本数，如 1024/2048。
-   - 按真实延迟计算可承载 QPS（并发 ÷ 平均完成延迟），不要直接打满。
-2. **批量接口**
-   - 使用 `/rerank_batch` 一次处理多样本，减少 Router 切换频率和压力。
-3. **调整引擎参数**（需版本支持）
-   - 增大 `--max-num-batched-tokens`（单批 Token 上限），例如 65536 或更高。
-   - 提高 `--max-num-seqs`（单批序列容量），如 2048、4096。
-4. **升级 vLLM**
-   - 在 0.8.x、0.9.x、0.10.x 等版本的 Router.cpp 和调度器状态管理里，对短序列场景已有优化。
+- High-frequency short requests make the Router thread and the Engine scheduling thread enter and leave batches frequently at the same time.
+- The Router is forced to start a new batch and reset `_current_out` before the previous batch's output has been fully consumed.
+- The assertion detects this abnormal state, calls `abort` immediately, and the process crashes.
 
 ------
 
-### 5. 断言类型总结
+### 4. How to avoid triggering the assertion
 
-**常见断言类型：**
+1. **Lower concurrency or QPS**
+   - Use `--max-inflight` to limit the number of concurrent samples, for example 1024/2048.
+   - Work out the sustainable QPS from real latency (concurrency ÷ average completion latency) instead of maxing it out.
+2. **Batch endpoint**
+   - Use `/rerank_batch` to process many samples at once, reducing how often the Router switches and the load on it.
+3. **Tune engine parameters** (requires version support)
+   - Increase `--max-num-batched-tokens` (the per-batch token limit), for example to 65536 or higher.
+   - Increase `--max-num-seqs` (per-batch sequence capacity), for example to 2048 or 4096.
+4. **Upgrade vLLM**
+   - Versions such as 0.8.x, 0.9.x and 0.10.x already include optimizations for short sequences in Router.cpp and in the scheduler's state management.
 
-- 状态非空/为空检查：
-  `assert(!_current_out)`、`assert(ptr != nullptr)`
-- 生命周期一致性：
+------
+
+### 5. Summary of assertion types
+
+**Common assertion types:**
+
+- Non-empty / empty state checks:
+  `assert(!_current_out)`, `assert(ptr != nullptr)`
+- Lifecycle consistency:
   `assert(seq->status != Status::FINISHED)`
-- 容量约束：
+- Capacity constraints:
   `assert(kv_cache_blocks.size() <= max_blocks)`
 
 ------
 
-### 6. 生产实践与性能参考
+### 6. Production practice and performance reference
 
-在 Azure NC H100 实测：
+Measured on Azure NC H100:
 
-- **组合**：Qwen Reranker + vLLM v0 + FA2
-- **峰值性能**：单实例约 800 条文档/秒（短序列判别任务）
-- **生产部署建议**：
-  - 多实例水平扩展应对高总吞吐需求
-  - 调整 `--max-inflight` 与批量参数，权衡延迟与吞吐
-  - 高并发场景建议批量接口优先，以减少 Router 压力
-  - 根据 GPU 显存与上下文长度，动态配置 KV Cache (`--kv-cache-memory`)
+- **Stack**: Qwen Reranker + vLLM v0 + FA2
+- **Peak performance**: about 800 documents/second per instance (short-sequence classification task)
+- **Production deployment recommendations**:
+  - Scale out horizontally with multiple instances to meet high total throughput
+  - Tune `--max-inflight` and the batch parameters to balance latency and throughput
+  - Under high concurrency, prefer the batch endpoint to reduce load on the Router
+  - Configure the KV Cache (`--kv-cache-memory`) dynamically according to GPU memory and context length
 
 ------
 
-✅ **总结**：
-在高并发 + 短生成的场景下，vLLM 的某些断言容易被触发导致 crash，通过 **降低并发速率、启用批量接口、优化调度参数、升级 vLLM 版本** 可以显著提升稳定性。结合 Qwen3-Reranker-0.6B 在 Azure NC H100 的测试结果显示，单实例可达 800 文档/秒，在生产部署中配合多实例扩容，可在保证稳定的前提下达到较高吞吐。
+✅ **Summary**:
+With high concurrency and short generations, some vLLM assertions fire easily and crash the process. **Lowering the concurrency rate, using the batch endpoint, tuning scheduling parameters and upgrading vLLM** significantly improve stability. Our tests of Qwen3-Reranker-0.6B on Azure NC H100 show that a single instance reaches 800 documents/second; in production, scaling out to multiple instances delivers high throughput while staying stable.
 
 
 
-## 测试步骤
+## Test steps
 
-用qwen reranker+ vLLM v0+ FA2，优化了代码，不会造成压力大的时候vLLM crash。之前提到在aws上vLLM crash出发crash，应该是触发了assert，和版本以及参数设置有关。一个vLLM承载的reranker实例  大概峰值处理文档数量是800/s。上生产可以部署多个实例。结果仅供参考：
+Using qwen reranker + vLLM v0 + FA2 with optimized code, vLLM no longer crashes under heavy load. The vLLM crash on AWS mentioned earlier was most likely an assert being triggered, which depends on the version and the parameter settings. One reranker instance served by vLLM peaks at roughly 800 documents/s. For production you can deploy multiple instances. The results are for reference only:
 
 ```
 conda created --name=qwen-reranker python=3.11

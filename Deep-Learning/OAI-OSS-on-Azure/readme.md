@@ -1,8 +1,10 @@
 # OpenAI OSS Model on Azure 
 
-[![Area: Deep Learning](https://img.shields.io/badge/Area-Deep%20Learning-0078D4)](../README.MD) ![Type: Code](https://img.shields.io/badge/Type-Code-2E7D32) ![Language: English](https://img.shields.io/badge/Language-English-8250DF) [![License: MIT](https://img.shields.io/badge/License-MIT-yellow)](../../LICENSE)
+[![Area: Deep Learning](https://img.shields.io/badge/Area-Deep%20Learning-0078D4)](../README.MD) ![Type: Code](https://img.shields.io/badge/Type-Code-2E7D32) ![Language: English · 中文](https://img.shields.io/badge/Language-English%20%C2%B7%20%E4%B8%AD%E6%96%87-8250DF) [![License: MIT](https://img.shields.io/badge/License-MIT-yellow)](../../LICENSE)
 
 > **Author**: Xinyu Wei (魏新宇) — Microsoft AI Lead Senior System Engineer
+
+**English** | [中文](README-CN.md)
 
 The **gpt-oss-120b** model achieves near-parity with OpenAI o4-mini on core reasoning benchmarks, while running efficiently on **a single 80 GB GPU**. 
 
@@ -299,12 +301,6 @@ This asymmetric attention layout requires:
   - Always leverage vLLM + FA3 with sink token for maximum performance.
 
 ------
-
-If you want, I can also generate a **matching color diagram** showing:
-
-1. Sink token workflow
-2. FA3 hybrid mask
-3. H100 vs A10 kernel path differences
 
 ## **gpt-oss-20b** on Azure NV A10 GPU VM
 

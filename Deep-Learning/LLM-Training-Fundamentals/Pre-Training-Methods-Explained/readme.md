@@ -1,10 +1,10 @@
 # Pre-Training Methods Explained
 
-[![Area: Deep Learning](https://img.shields.io/badge/Area-Deep%20Learning-0078D4)](../../README.MD) ![Type: Article](https://img.shields.io/badge/Type-Article-6E7781) ![Language: 中文](https://img.shields.io/badge/Language-%E4%B8%AD%E6%96%87-8250DF) [![License: MIT](https://img.shields.io/badge/License-MIT-yellow)](../../../LICENSE)
+[![Area: Deep Learning](https://img.shields.io/badge/Area-Deep%20Learning-0078D4)](../../README.MD) ![Type: Article](https://img.shields.io/badge/Type-Article-6E7781) ![Language: English · 中文](https://img.shields.io/badge/Language-English%20%C2%B7%20%E4%B8%AD%E6%96%87-8250DF) [![License: MIT](https://img.shields.io/badge/License-MIT-yellow)](../../../LICENSE)
 
 > **Author**: Xinyu Wei (魏新宇) — Microsoft AI Lead Senior System Engineer
 
-> **Note:** This article is written mainly in Chinese; an English version is not available yet.
+**English** | [中文](README-CN.md)
 
 This article provides a comprehensive guide to pre-training methods for large language models (LLMs), covering the fundamental concepts of pre-training vs fine-tuning, continuous pre-training (CPT), instruction pre-training with synthetic data, code demonstrations, and distributed training tools.
 
@@ -108,7 +108,7 @@ From a technical standpoint, continuous pre-training is actually a form of fine-
 To pre-train GPT-2, we need to use the classes `GPT2LMHeadModel` and `GPT2Config`.
 
 ```python
-# Create a new GPT-2 configuration
+# 配置
 config = GPT2Config()
 
 # Initialize the model from scratch
@@ -118,24 +118,24 @@ model = GPT2LMHeadModel(config)
 tokenizer = GPT2Tokenizer.from_pretrained("gpt2")
 tokenizer.pad_token = tokenizer.eos_token
 
-# Load dataset
+# 数据集
 dataset = load_dataset("wikitext", "wikitext-2-raw-v1")
 
 # Define tokenization function
 def tokenize_function(examples):
     return tokenizer(examples["text"], truncation=True, padding="max_length", max_length=512, return_special_tokens_mask=True)
 
-# Tokenize the dataset
+# 数据集
 tokenized_datasets = dataset.map(tokenize_function, batched=True, remove_columns=["text"])
 
 # Check dataset sizes
 print("Train dataset size:", len(tokenized_datasets["train"]))
 print("Validation dataset size:", len(tokenized_datasets["validation"]))
 
-# Data collator
+# 数据
 data_collator = DataCollatorForLanguageModeling(tokenizer=tokenizer, mlm=False)
 
-# Training arguments
+# 训练
 training_args = TrainingArguments(
     output_dir="./results",
     overwrite_output_dir=True,
@@ -161,17 +161,17 @@ trainer = Trainer(
 if torch.cuda.is_available():
     model.cuda()
 
-# Start training
+# 训练
 trainer.train()
 ```
 
 Since the model is small, pre-training can be done with a single H100 GPU:
 
-![图片](images/wx-b121ed2dff77.webp)
+![image](images/wx-b121ed2dff77.webp)
 
-Training result is as following:
+The training result is as follows:
 
-![图片](images/wx-61c27553cdef.webp)
+![image](images/wx-61c27553cdef.webp)
 
 ### Inference Validation
 
@@ -218,106 +218,106 @@ generated_text = tokenizer.decode(outputs[0], skip_special_tokens=True)
 print(generated_text)
 ```
 
-Inference result is as following:
+The inference result is as follows:
 
-![图片](images/wx-c57f58e7a803.webp)
+![image](images/wx-c57f58e7a803.webp)
 
 ---
 
 ## Part III: The Nature and Code Implementation of Continuous Pre-Training (CPT)
 
-### 一、预训练、继续预训练和微调
+### I. Pre-Training, Continued Pre-Training and Fine-Tuning
 
-让我们来介绍一下这三个概念：预训练、继续预训练（Continued Pretraining）和微调。
+Let's start with three concepts: pre-training, continued pre-training and fine-tuning.
 
-- 预训练是使用随机初始化的权重从头开始训练模型的过程。这个过程通常发生在模型训练的初始阶段，目的是让模型学习到一些通用的知识和模式。最近的基础大型语言模型 (LLM) 是在数万亿个 token 上进行预训练的。预训练数据通常是从 Web 中提取的文本，不针对任何特定领域或任务。
+- Pre-training is the process of training a model from scratch, starting from randomly initialized weights. It usually happens at the very beginning of model training, and its purpose is to let the model learn general knowledge and patterns. Recent foundation large language models (LLMs) are pre-trained on trillions of tokens. Pre-training data is usually text extracted from the web and is not aimed at any particular domain or task.
 
-- 继续预训练是在一个已经预训练过的模型基础上继续进行预训练的过程。这个过程通常发生在一个模型已经在一个大型的通用数据集上训练过，但是希望模型能更好地理解特定的领域或类型的数据时。从技术上讲，继续进行预训练的模型的权重不再是随机的，因为它们已经在预训练阶段得到了训练。当我们想要教预训练的 LLM 一门新语言或非常具体的领域（我们拥有数百万个 token）时，持续预训练尤其有用。您可以将其视为微调，但没有任何特定任务。
+- Continued pre-training is the process of further pre-training a model that has already been pre-trained. It usually happens when a model has already been trained on a large general-purpose dataset, but we want it to better understand a particular domain or type of data. Technically, the weights of a model in continued pre-training are no longer random, because they were already trained during pre-training. Continued pre-training is especially useful when we want to teach a pre-trained LLM a new language or a very specific domain (for which we have millions of tokens). You can think of it as fine-tuning without any specific task.
 
-- 微调是在权重已经基于某些数据进行训练的模型上执行的。微调不一定涉及标记数据，但事实上，如今它基本上是用标记数据集执行的。微调的主要思想是利用预训练模型学习到的知识，通过细微的参数调整，使模型在新的任务上获得更好的性能。对于微调，我们需要训练示例来说明我们的目标任务。例如，对于二元分类任务，我们需要一个与标签 0 或 1 配对的标记序列。我们希望模型能够在给定标记序列的情况下学习标签。对于指令微调，我们需要提示和答案的配对。我们希望模型能够在给定提示的情况下学习答案。
+- Fine-tuning is performed on a model whose weights have already been trained on some data. Fine-tuning does not necessarily involve labeled data, but in practice it is almost always done with labeled datasets today. The main idea of fine-tuning is to use the knowledge the pre-trained model has learned and, through small parameter adjustments, make the model perform better on a new task. For fine-tuning, we need training examples that illustrate our target task. For example, for a binary classification task, we need token sequences paired with the label 0 or 1. We want the model to learn the label given the token sequence. For instruction fine-tuning, we need prompt-answer pairs. We want the model to learn the answer given the prompt.
 
-总的来说，预训练、继续预训练和微调都是模型训练的重要步骤，它们都涉及到在大量数据上训练模型以提取有用的特征和知识。但是，它们的关注点和应用场景有所不同：预训练关注的是从大量通用数据中学习通用知识，继续预训练则关注的是在已有的预训练模型基础上，进一步学习特定领域或类型的知识，而微调则关注的是在已有的预训练模型基础上，通过细微的参数调整，使模型在新的任务上获得更好的性能。
+Overall, pre-training, continued pre-training and fine-tuning are all important steps of model training, and each of them trains the model on large amounts of data to extract useful features and knowledge. Their focus and use cases differ, however: pre-training is about learning general knowledge from large amounts of general-purpose data; continued pre-training builds on an existing pre-trained model to learn more about a specific domain or type of data; and fine-tuning builds on an existing pre-trained model and uses small parameter adjustments to make the model perform better on a new task.
 
-在实践中，例如，如果我们想将基础 LLM 变成日本法律助理，那么继续对用日语撰写的法律文件中的数百万个标记进行预训练将使 LLM 在法律领域和日语方面表现得更好。
+In practice, for example, if we want to turn a base LLM into a Japanese legal assistant, continued pre-training on millions of tokens of legal documents written in Japanese will make the LLM perform better both in the legal domain and in Japanese.
 
-继续预训练和微调这两个概念之间的边界确实有些复杂。让我们再次回顾一下：
+The boundary between continued pre-training and fine-tuning is admittedly a bit tricky. Let's go over it once more:
 
-- 继续预训练：这是在已经预训练过的模型基础上，使用大量的未标记数据进行进一步的训练。这个过程的目标是让模型更好地理解特定的领域或类型的数据，而不是针对任何特定的任务。例如，如果我们有一个在英语互联网文本上预训练的模型，我们可能会在医学文本上进行继续预训练，以便模型能够更好地理解医学术语和概念。
-- 微调：这是在已经预训练过的模型基础上，使用相对较小的标记数据集进行进一步的训练。需要注意的是，虽然可以可以使用未打标签的数据做微调，但现在做微调通常使用打标签的数据集。这个过程的目标是让模型能够执行特定的任务。例如，我们可能会在一个包含医学问题和对应答案的数据集上进行微调，以便模型能够回答医学相关的问题。
+- Continued pre-training: further training of an already pre-trained model on large amounts of unlabeled data. The goal is to make the model better understand a particular domain or type of data, not to target any specific task. For example, if we have a model pre-trained on English internet text, we might continue pre-training it on medical text so that it better understands medical terms and concepts.
+- Fine-tuning: further training of an already pre-trained model on a relatively small labeled dataset. Note that although fine-tuning can be done with unlabeled data, today it is usually done with labeled datasets. The goal is to make the model able to perform a specific task. For example, we might fine-tune on a dataset of medical questions and their answers so that the model can answer medical questions.
 
-所以，边界在于：
+So the boundary lies in:
 
-- 数据的类型：继续预训练使用的是大量的未标记数据，而微调使用的是相对较小的标记数据。
-- 目标：继续预训练的目标是让模型更好地理解特定的领域或类型的数据，而微调的目标是让模型能够执行特定的任务。
+- The type of data: continued pre-training uses large amounts of unlabeled data, while fine-tuning uses relatively small labeled data.
+- The goal: continued pre-training aims to make the model better understand a particular domain or type of data, while fine-tuning aims to make the model able to perform a specific task.
 
 ### CPT Dataset Analysis: HuggingFaceFW/fineweb-edu
 
-那我们回到日语训练的这个场景，看一下数据集到底是有标签还无标签的。
+Back to the Japanese training scenario: let's see whether the dataset is actually labeled or unlabeled.
 
 HuggingFaceFW/fineweb-edu
 
-![图片](images/wx-44860e126113.webp)
+![image](images/wx-44860e126113.webp)
 
-让我们来分析一下图片中展示的数据集。
+Let's analyze the dataset shown in the image.
 
-#### 数据集字段说明
+#### Dataset Fields
 
 1. **text**:
-   - **类型：** 字符串（string）
-   - **描述：** 文本数据的内容，可能是从网页或其他文档中提取的段落。
+   - **Type:** string
+   - **Description:** the content of the text data, probably passages extracted from web pages or other documents.
 2. **id**:
-   - **类型：** 字符串（string）
-   - **描述：** 唯一标识符（UUID），用于唯一标识每条记录。
+   - **Type:** string
+   - **Description:** a unique identifier (UUID) that identifies each record.
 3. **dump**:
-   - **类型：** 类别（classes）
-   - **描述：** 数据来源的类别。在这个数据集中，所有记录都来自 "CC-MAIN-2013-20"。
+   - **Type:** category (classes)
+   - **Description:** the category of the data source. In this dataset, all records come from "CC-MAIN-2013-20".
 4. **url**:
-   - **类型：** 字符串（string）
-   - **描述：** 数据来源的URL，指向原始网页。
+   - **Type:** string
+   - **Description:** the URL of the data source, pointing to the original web page.
 5. **file_path**:
-   - **类型：** 字符串（string）
-   - **描述：** 文件路径，指向数据存储的位置。
+   - **Type:** string
+   - **Description:** the file path, pointing to where the data is stored.
 6. **language**:
-   - **类型：** 类别（classes）
-   - **描述：** 文本的语言。在这个数据集中，所有记录都是英文（"en"）。
+   - **Type:** category (classes)
+   - **Description:** the language of the text. In this dataset, all records are English ("en").
 7. **language_score**:
-   - **类型：** 浮点数（float64）
-   - **描述：** 语言识别的置信度分数，表示文本被识别为某种语言的置信度。
+   - **Type:** floating point (float64)
+   - **Description:** the confidence score of language identification, i.e. how confident the detector is that the text is in a given language.
 8. **token_count**:
-   - **类型：** 整数（int64）
-   - **描述：** 文本的标记（token）数量，表示文本中单词或符号的数量。
+   - **Type:** integer (int64)
+   - **Description:** the number of tokens in the text, i.e. the number of words or symbols it contains.
 9. **score**:
-   - **类型：** 浮点数（float64）
-   - **描述：** 评分，可能是对文本质量或相关性的评分。
+   - **Type:** floating point (float64)
+   - **Description:** a score, possibly rating the quality or relevance of the text.
 10. **int_score**:
-    - **类型：** 整数（int64）
-    - **描述：** 整数评分，可能是对文本质量或相关性的另一个评分标准。
+    - **Type:** integer (int64)
+    - **Description:** an integer score, possibly another rating of the quality or relevance of the text.
 
-#### 数据分析
+#### Data Analysis
 
-- **数据量：** 数据集包含 1.28B 行，这意味着这是一个非常大规模的数据集。
-- **字段分布：** 大多数字段的值都是均匀分布的，例如 `language` 字段中的所有记录都是 "en"，表示文本都是英文。`dump` 字段中的所有记录都是 "CC-MAIN-2013-20"，表示数据来源相同。
-- **文本长度：** `text` 字段的长度从 150 到 59.3k 字符不等，显示了文本数据的多样性。
-- **标记数量：** `token_count` 字段显示文本的标记数量，从 35 到 16k 不等，表示文本的长度和复杂性。
-- **评分：** `language_score` 和 `score` 字段提供了对文本的评分，可能用于评估文本质量或语言识别的置信度。大多数记录的 `language_score` 在 0.86 到 0.89 之间，表示高置信度。
+- **Size:** the dataset contains 1.28B rows, which makes it a very large dataset.
+- **Field distribution:** most fields have uniform values. For example, every record in the `language` field is "en", meaning all of the text is English. Every record in the `dump` field is "CC-MAIN-2013-20", meaning the data comes from the same source.
+- **Text length:** the length of the `text` field ranges from 150 to 59.3k characters, which shows the diversity of the text data.
+- **Token count:** the `token_count` field gives the number of tokens in each text, ranging from 35 to 16k, which reflects the length and complexity of the texts.
+- **Scores:** the `language_score` and `score` fields score the text, possibly to assess text quality or the confidence of language identification. Most records have a `language_score` between 0.86 and 0.89, which indicates high confidence.
 
-#### 结论
+#### Conclusion
 
-这个数据集主要包含从网页或文档中提取的文本数据，每条记录都有唯一标识符、数据来源、URL、文件路径、语言、语言置信度评分、标记数量、文本评分等信息。尽管这些字段提供了丰富的上下文信息，但它们并没有提供明确的输入-输出对，因此应被视为**未标记数据**。这些数据可以用于无监督学习任务或进一步的数据处理和分析。
+This dataset mainly contains text extracted from web pages or documents. Each record has a unique identifier, data source, URL, file path, language, language-confidence score, token count, text score and so on. Although these fields provide rich context, they do not provide explicit input-output pairs, so the data should be treated as **unlabeled data**. It can be used for unsupervised learning tasks or for further data processing and analysis.
 
-### 二、继续深挖持续预训练与微调
+### II. Digging Deeper into Continued Pre-Training and Fine-Tuning
 
-从技术角度来看，持续预训练其实是一种微调。我们的目标是让模型更好地适应特定的领域。持续预训练和微调的主要区别在于所使用的数据集的性质和目标不同。
+Technically, continued pre-training is really a form of fine-tuning. Our goal is to adapt the model better to a specific domain. The main differences between continued pre-training and fine-tuning lie in the nature of the datasets used and in the goal.
 
-微调需要具体的训练示例来展示我们的目标任务。例如，在二元分类任务中，我们需要有标记序列和对应的标签（0或1）。这样模型才能在给定标记序列的情况下学会预测标签。对于指令微调，我们需要提示和答案的配对，目的是让模型在给定提示时学会生成正确的答案。
+Fine-tuning needs concrete training examples that show our target task. For example, in a binary classification task, we need token sequences and their labels (0 or 1), so that the model learns to predict the label for a given token sequence. For instruction fine-tuning, we need prompt-answer pairs, so that the model learns to generate the correct answer for a given prompt.
 
-而持续预训练的目标只是让模型的权重适应新的领域，不涉及具体任务。我们只需要目标领域中的任何文本数据就可以了。比如，如果我们想把基础LLM变成一个日本法律助理，我们可以用日语法律文件中的大量标记来进行预训练，这样LLM在法律领域和日语方面的表现会更好。预训练结束后，我们可以用日语法律领域的指令数据集对模型进行微调，让它成为专门服务于该领域的聊天机器人。这个微调数据集会比较小。如果我们在没有进行持续预训练的情况下直接在这个数据集上微调基础LLM，模型可能很难生成日语并理解法律术语。
+Continued pre-training, on the other hand, only aims to adapt the model's weights to a new domain and involves no specific task. Any text from the target domain will do. For example, if we want to turn a base LLM into a Japanese legal assistant, we can pre-train it on a large number of tokens from Japanese legal documents, which makes the LLM perform better in the legal domain and in Japanese. After this pre-training, we can fine-tune the model on a Japanese legal instruction dataset to turn it into a chatbot dedicated to that domain. This fine-tuning dataset will be relatively small. If we fine-tuned the base LLM directly on it without continued pre-training, the model might struggle to generate Japanese and to understand legal terminology.
 
-持续预训练在超参数设置上也和微调略有不同，特别是如果我们使用LoRA或QLoRA。因为我们希望模型适应新的领域或语言，所以必须更新标记嵌入和语言模型头，以确保模型能更好地模拟基础LLM预训练数据中很少见的领域内标记和术语。如果使用LoRA或QLoRA，还建议使用比平常更高的等级，即增加更多可训练参数，以确保适配器有足够的能力学习新的领域特征。
+Continued pre-training also uses slightly different hyperparameters from fine-tuning, especially with LoRA or QLoRA. Because we want the model to adapt to a new domain or language, the token embeddings and the language-model head must be updated, so that the model can better model the in-domain tokens and terms that are rare in the base LLM's pre-training data. With LoRA or QLoRA, it is also recommended to use a higher rank than usual, that is, more trainable parameters, so that the adapter has enough capacity to learn the features of the new domain.
 
 ### CPT Code Implementation with Unsloth
 
-核心代码如下：
+The core code is as follows:
 
 ```python
 # Load a pre-quantized version of Llama 3
@@ -378,29 +378,29 @@ trainer = UnslothTrainer(
 trainer_stats = trainer.train()
 ```
 
-上面的代码中，与标准 QLoRA 微调的区别大致如下：
+Compared with standard QLoRA fine-tuning, the code above differs roughly as follows:
 
-- **r=128** ：我们希望为模型提供足够的容量来学习新知识。可训练的参数越多越好。这就是为什么对于持续的预训练，最好使用高rank，即高于常用于 LoRA 微调的rank。
-- **"embed_tokens"、"lm_head"** ：继续预训练希望模型学习新的 token 嵌入，以便更好地模拟训练数据中的特定域内术语或单词。需要完全微调 token 嵌入和语言建模头。
-- **use_rslora = True** ：使用ranked stabilized LoRA。
-- **dataset = load_dataset("HuggingFaceFW/fineweb-edu", "sample-10BT", split = "train[:10%]")** : 在 FineWeb-Edu 上进行预训练。我使用了 Hugging Face 发布的最小样本，但仍然非常大（10B 个 token）。
-- **embedding_learning_rate = 1e-6** ：Unsloth 建议对embeddings使用较低的学习率。因为嵌入已经在数十亿个标记上进行了预训练，不需要过于积极地更新它们。
+- **r=128**: we want to give the model enough capacity to learn new knowledge, and the more trainable parameters, the better. That is why continued pre-training is best done with a high rank, higher than the rank commonly used for LoRA fine-tuning.
+- **"embed_tokens", "lm_head"**: continued pre-training wants the model to learn new token embeddings so that it can better model the in-domain terms or words in the training data. The token embeddings and the language-modeling head need to be fully fine-tuned.
+- **use_rslora = True**: use rank-stabilized LoRA.
+- **dataset = load_dataset("HuggingFaceFW/fineweb-edu", "sample-10BT", split = "train[:10%]")**: pre-train on FineWeb-Edu. I used the smallest sample Hugging Face has released, which is still very large (10B tokens).
+- **embedding_learning_rate = 1e-6**: Unsloth recommends a lower learning rate for the embeddings. They have already been pre-trained on billions of tokens and do not need to be updated too aggressively.
 
-持续的预训练对于 LLM 准备在预训练期间很少见到的领域或语言中的任务非常重要。
+Continued pre-training is very important for preparing an LLM for tasks in domains or languages it rarely saw during pre-training.
 
-另一方面，如果对 LLM 已经基本掌握的领域的数据进行持续的预训练，则不会产生太大影响。
+On the other hand, continued pre-training on data from a domain the LLM has already largely mastered will not have much effect.
 
-此外，由于需要大量数据，持续的预训练成本可能相当高。借助 QLoRA 和 Unsloth，我们可以加快预训练速度，同时提高内存效率。
+In addition, because it needs a lot of data, continued pre-training can be quite expensive. With QLoRA and Unsloth, we can speed up pre-training and make it more memory-efficient at the same time.
 
-### 三、LoRA vs rsLoRA
+### III. LoRA vs rsLoRA
 
-LoRA（低秩适应）是一种微调大型语言模型（LLM）的方法，它通过向模型添加少量可训练参数，同时保持原始模型参数不变。具体来说，LoRA通过将一个大的权重矩阵分解为两个较小的权重矩阵，以更高的参数效率近似实现完全的有监督微调。在实践中，LoRA使用非常低的秩（例如4到32），这对于例如Mistral 7B或Llama 2 7B等模型来说，远低于它们的模型维度4096。
+LoRA (Low-Rank Adaptation) is a method for fine-tuning large language models (LLMs) that adds a small number of trainable parameters to the model while keeping the original model parameters unchanged. Specifically, LoRA decomposes a large weight matrix into two smaller weight matrices, approximating full supervised fine-tuning with much higher parameter efficiency. In practice, LoRA uses very low ranks (for example 4 to 32), far below the model dimension of 4096 of models such as Mistral 7B or Llama 2 7B.
 
-然而，LoRA的一个限制是，当适配器的秩增加时，性能并没有进一步提高。这主要是因为在非常低的适配器秩之外，LoRA的学习受到了限制。
+One limitation of LoRA, however, is that performance does not improve further as the adapter rank increases. This is mainly because LoRA's learning is limited beyond very low adapter ranks.
 
-Rank-Stabilized LoRA（rsLoRA）是一种改进的LoRA方法，它通过简单地将LoRA适配器除以其秩的平方根来纠正这个限制。这意味着，与LoRA相比，rsLoRA能够更好地利用更高的适配器秩，从而实现更好的性能。
+Rank-Stabilized LoRA (rsLoRA) is an improved LoRA method that corrects this limitation simply by dividing the LoRA adapters by the square root of their rank. As a result, rsLoRA makes better use of higher adapter ranks than LoRA and achieves better performance.
 
-总的来说，rsLoRA和LoRA的主要区别在于，rsLoRA通过稳定化秩来解决LoRA在高秩下的性能饱和问题，从而实现了更好的微调性能。这使得rsLoRA在某些情况下，能够比LoRA获得更好的性能。此外，rsLoRA方法现已在Hugging Face的PEFT包中可用。
+In short, the main difference between rsLoRA and LoRA is that rsLoRA stabilizes the rank to solve LoRA's performance saturation at high ranks, which yields better fine-tuning performance. This lets rsLoRA outperform LoRA in some cases. The rsLoRA method is also now available in Hugging Face's PEFT package.
 
 *Reference: https://kaitchup.substack.com/p/continued-pre-training-llama-3-and*
 
@@ -426,13 +426,13 @@ Microsoft extracted 200M segments (200B tokens) of text samples from the Refined
 
 Microsoft conducted pre-training experiments on LLMs of different sizes. The results showed that models using instruction pre-training performed better on public benchmarks than those pre-trained only on raw text. They also conducted continued pre-training experiments, showing that the advantages of instruction pre-training vary by task.
 
-### Using the Instruction Synthesizer to Generate Data
+### Data
 
 Microsoft has released the instruction synthesizer on the Hugging Face Hub and provided code examples. The article demonstrates how to use this code to generate instruction-response pairs for a financial dataset, which can be used for training or continued pre-training of models.
 
 The current synthesizer model is based on the Mistral-7B model. The synthetic instruction-response pair method proposed by Microsoft is currently the best, outperforming previous methods like Ada-instruct. Future improvements can be made by fine-tuning larger models.
 
-![图片](images/wx-5a3e1eb9634c.webp)
+![image](images/wx-5a3e1eb9634c.webp)
 
 ### Can Instruction Pre-Training Generate Labeled Data from Unlabeled Data?
 

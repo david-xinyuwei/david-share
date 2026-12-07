@@ -3,6 +3,8 @@
 
 > **Author**: Xinyu Wei (魏新宇) — Microsoft AI Lead Senior System Engineer
 
+**English** | [中文](README-CN.md)
+
 ## Intelligent Medical Image Analysis with Natural Language Understanding
 
 **Developed by Xinyuwei**
@@ -103,8 +105,8 @@ The repository includes sample images in `test_images/` for testing:
 ```bash
 git clone --depth 1 --filter=blob:none --sparse https://github.com/david-xinyuwei/david-share.git
 cd david-share
-git sparse-checkout set Agents/MedImageParse
-cd Agents/MedImageParse
+git sparse-checkout set Multimodal-Models/MedImageParse
+cd Multimodal-Models/MedImageParse
 ```
 
 **Step 2: Login and deploy**

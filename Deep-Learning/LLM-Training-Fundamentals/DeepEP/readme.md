@@ -1,686 +1,686 @@
-# 深入解析 DeepSeek DeepEP：如何用极致通信优化加速现代 MoE 模型
+# Inside DeepSeek DeepEP: How Extreme Communication Optimization Accelerates Modern MoE Models
 
-[![Area: Deep Learning](https://img.shields.io/badge/Area-Deep%20Learning-0078D4)](../../README.MD) ![Type: Article](https://img.shields.io/badge/Type-Article-6E7781) ![Language: 中文](https://img.shields.io/badge/Language-%E4%B8%AD%E6%96%87-8250DF) [![License: MIT](https://img.shields.io/badge/License-MIT-yellow)](../../../LICENSE)
+[![Area: Deep Learning](https://img.shields.io/badge/Area-Deep%20Learning-0078D4)](../../README.MD) ![Type: Article](https://img.shields.io/badge/Type-Article-6E7781) ![Language: English · 中文](https://img.shields.io/badge/Language-English%20%C2%B7%20%E4%B8%AD%E6%96%87-8250DF) [![License: MIT](https://img.shields.io/badge/License-MIT-yellow)](../../../LICENSE)
 
 > **Author**: Xinyu Wei (魏新宇) — Microsoft AI Lead Senior System Engineer
 
-> **Note:** This article is written mainly in Chinese; an English version is not available yet.
+**English** | [中文](README-CN.md)
 
 
-## 浅析DeepSeek-R1的强化学习思路
+## A Brief Look at the Reinforcement Learning Approach of DeepSeek-R1
 
-DeepSeek AI 快速地使用一个简单的强化学习（RL）流程对 DeepSeek-V3（基础版本）进行了后训练，创建了一个新模型，称为 DeepSeek-R1。该模型现在在各种基准测试中的评分很高，参数量为 6850 亿参数。
+DeepSeek AI quickly post-trained DeepSeek-V3 (the base version) with a simple reinforcement learning (RL) pipeline and created a new model called DeepSeek-R1. The model now scores highly on a wide range of benchmarks and has 685 billion parameters (6,850 × 10^8).
 
 ![Image](https://github.com/xinyuwei-david/david-share/blob/master/Deep-Learning/LLM-Training-Fundamentals/DeepEP/images/11.png)
 
-DeepSeek AI 发布了基于 Llama 3.1/3.3 和 Qwen2.5 的 R1 蒸馏模型。
+DeepSeek AI has released R1 distilled models based on Llama 3.1/3.3 and Qwen2.5.
 
 ![Image](https://github.com/xinyuwei-david/david-share/blob/master/Deep-Learning/LLM-Training-Fundamentals/DeepEP/images/12.png)
 
-接下来，我先大致介绍强化学习的概念，然后再分析下DeepSeek-R1强化学习的步骤。
+Below I first give a rough introduction to the concepts of reinforcement learning, then walk through the reinforcement learning steps of DeepSeek-R1.
 
-### 强化学习的基本概念
+### Basic Concepts of Reinforcement Learning
 
-#### 状态（State）
+#### State
 
-- 定义：智能体在特定时间步所处的环境情境或信息的描述。
-- 示例：在棋盘游戏中，棋盘上所有棋子的布局即为当前状态。
+- Definition: a description of the environment situation or information the agent is in at a particular time step.
+- Example: in a board game, the arrangement of all pieces on the board is the current state.
 
-#### 动作（Action）
+#### Action
 
-- 定义：智能体在特定状态下可以采取的行为或决策。
-- 示例：在机器人控制中，机器人可以选择前进、后退、转向等动作。
+- Definition: a behavior or decision the agent can take in a given state.
+- Example: in robot control, the robot can choose to move forward, move backward, turn, and so on.
 
-#### 奖励（Reward）
-
- 
-
-- 定义：智能体在采取某个动作后，从环境获得的反馈信号，用于衡量该动作的好坏。
-- 示例：在游戏中，击败敌人获得的得分。
-
-#### 策略（Policy）
+#### Reward
 
  
 
-- 定义：一种从状态映射到动作的规则或函数，指导智能体在每个状态下选择哪种动作。
-- 表示：( \pi(s) = a )，即在状态 ( s ) 下选择动作 ( a )。
+- Definition: the feedback signal the agent receives from the environment after taking an action, used to measure how good that action was.
+- Example: in a game, the points earned for defeating an enemy.
 
-
-
-### 强化学习的核心模型
-
-#### 策略模型（Policy Model）
-
-- 作用：根据当前状态，生成动作或动作的概率分布。
-- 目标：学习最优策略，使得智能体在环境中获得最大化的累积奖励。
-- 地位：强化学习中被训练的主要模型。
-
-#### 价值模型（Value Model）
-
-- 作用：估计给定状态或状态-动作对的价值，即从当前开始，未来累积奖励的期望值。
-- 目标：为策略模型提供关于动作好坏的估计，辅助策略模型的更新。
-- 优势：
-  - 权衡短期和长期收益：帮助智能体在即时奖励和未来奖励之间做出平衡。
-  - 提高学习效率：降低策略更新的方差，增强训练稳定性。
-
-#### 奖励模型（Reward Model）
-
-- 作用：当环境无法直接提供奖励时，根据策略模型的输出，评估其质量，生成奖励信号。
-- 应用场景：自然语言处理、对话系统等环境无法直接量化奖励的任务。
-- 地位：在特殊情况下引入的模型，用于模拟环境的奖励信号。
-
-### 环境奖励的提供情况
-
-#### 环境能够直接提供奖励信号的情况
-
-1. 明确的规则和目标
-
-   - 奖励信号：成功执行动作给予正奖励，失败或错误给予负奖励。
-
-2. 奖励信号：根据游戏得分、胜负结果等即时提供。
-
-3. 游戏环境：如 Atari 游戏、围棋、国际象棋。
-
-   机器人控制与运动规划：如行走、抓取物体。
-
-4. 明确的任务成功标准
-
-   - 导航和路径规划：到达目标位置给予奖励。
-
-5. 模拟环境或可控环境
-
-   - 物理引擎模拟：根据模拟结果直接计算奖励。
-
-#### 环境无法直接提供奖励信号的情况
-
-1. 复杂的自然语言任务
-   - 案例：对话生成、文章摘要。
-   - 挑战：难以量化文本质量，环境无法直接提供奖励。
-2. 需要主观评价的任务
-   - 案例：艺术创作、情感分析。
-   - 挑战：输出质量依赖于人类主观感受。
-3. 社会互动和伦理道德
-   - 案例：人机交互、道德决策。
-   - 挑战：涉及复杂的社会规范，环境难以评估。
-
-### 价值模型的重要性
-
-#### 累计奖励的概念
+#### Policy
 
  
 
-- 即时奖励（Immediate Reward）：智能体当前动作后立即获得的奖励。
-- 累计奖励（Cumulative Reward or Return）：从当前时间步开始，未来所有奖励的折扣和。
-- 强化学习的目标：最大化累计奖励的期望值，而非仅关注即时奖励。
-
-#### 价值模型在环境有直接奖励时的作用
-
-
-即使环境提供即时的奖励信号，价值模型仍然在以下方面发挥关键作用：
-
-1. 估计长期收益
-   - 评估未来回报：价值模型预测从当前状态或动作开始的未来累积奖励。
-   - 支持策略优化：帮助策略模型选择能带来更高长期收益的动作。
-2. 权衡短期与长期利益
-   - 避免短视化：防止智能体只追求即时高奖励，忽略长期目标。
-   - 规划复杂策略：在需要多步行动才能实现目标的任务中，价值模型辅助智能体制定策略。
-3. 降低策略更新的方差
-   - 提高学习效率：价值模型提供稳定的价值估计，减少策略更新中的随机性。
-
-#### 价值模型的优势
-
-1. 提高学习效率和稳定性
-   - 降低方差：通过提供对未来回报的估计，减少策略更新的波动。
-   - 加速收敛：帮助策略模型更快地学习到最优策略。
-2. 有效探索与决策
-   - 引导智能体探索：价值模型识别高价值状态，促进有意义的探索。
-   - 平衡探索与利用：在已知高价值动作和探索新策略之间取得平衡。
-3. 应对延迟奖励
-   - 处理长期任务：在奖励延迟的情况下，价值模型帮助智能体理解当前动作对未来的影响。
-
-### 实际案例分析
-
-#### （1）游戏环境
-
-- 挑战：
-  - 延迟奖励：如在围棋中，最终胜负取决于一系列复杂的动作，中间可能没有明显的奖励。
-  - 复杂策略：需要智能体制定长远的策略，而非仅凭即时得分。
-- 价值模型的作用：
-  - 预测未来胜率：估计当前棋局的优势，辅助决策。
-  - 指导策略改进：帮助策略模型选择有利于最终胜利的动作。
-
-#### （2）机器人控制与运动规划
-
-- 挑战：
-  - 连续动作空间：动作选择复杂且连续。
-  - 实时反馈的不足：单步的即时奖励不足以指导复杂任务的完成。
-- 价值模型的作用：
-  - 路径规划：估计不同动作序列的长期效果，规划最优路线。
-  - 避障与目标达成：平衡避障和达到目标之间的权衡，优化任务完成度。
-
-### 总结
-
-- 价值模型在强化学习中的关键作用：
-  - 估计长期累积奖励：帮助智能体权衡即时奖励和未来收益，选择最优策略。
-  - 提高策略模型的学习效率：通过提供稳定的价值估计，降低策略更新的方差，增强训练稳定性。
-- 在环境能够直接提供奖励的情况下，价值模型仍然不可或缺：
-  - 应对复杂任务：在需要长期规划和多步决策的任务中，价值模型是策略成功的关键。
-  - 避免短视行为：防止智能体只关注即时利益，忽略了可能带来更高长期收益的策略。
-- 强化学习模型的综合运用：
-  - 策略模型：始终是被训练的核心，决定智能体的行动。
-  - 价值模型：辅助策略模型，提供价值估计，提高策略训练的效率和效果。
-  - 奖励模型（在需要时）：当环境无法直接提供奖励信号时，引入奖励模型，评估智能体的输出，生成奖励。
+- Definition: a rule or function that maps states to actions and tells the agent which action to choose in each state.
+- Notation: ( \pi(s) = a ), i.e., in state ( s ) choose action ( a ).
 
 
 
-## 大语言模型的强化学习
+### Core Models in Reinforcement Learning
 
-在训练大型语言模型，特别是使用人类反馈强化学习（Reinforcement Learning from Human Feedback，RLHF）时，通常不会使用价值模型。让我详细解释一下原因。
+#### Policy Model
 
-### 1. RLHF 中的模型组成
+- Role: generates an action, or a probability distribution over actions, from the current state.
+- Goal: learn the optimal policy so that the agent maximizes its cumulative reward in the environment.
+- Position: the main model being trained in reinforcement learning.
 
+#### Value Model
 
-在 RLHF 的训练过程中，主要涉及两个模型：
+- Role: estimates the value of a given state or state-action pair, i.e., the expected cumulative future reward from this point on.
+- Goal: give the policy model an estimate of how good its actions are and support its updates.
+- Advantages:
+  - Balancing short-term and long-term gains: helps the agent balance immediate rewards against future rewards.
+  - Higher learning efficiency: lowers the variance of policy updates and makes training more stable.
 
-1. 策略模型（Policy Model）：
+#### Reward Model
 
-   - 这就是您要训练的大型语言模型，它根据输入（如提示、问题）生成文本输出。
-   - 目标：生成符合人类期望的高质量回答。
+- Role: when the environment cannot provide a reward directly, it evaluates the quality of the policy model's output and produces a reward signal.
+- Use cases: natural language processing, dialogue systems and other tasks where the environment cannot quantify the reward directly.
+- Position: a model introduced in special cases to simulate the environment's reward signal.
 
-2. 奖励模型（Reward Model）：
+### When the Environment Provides Rewards
 
-   - 作用：评估策略模型生成的输出质量，给予相应的奖励信号。
+#### When the environment can provide a reward signal directly
 
-   - 训练方法：通过人类反馈数据（如人类对不同回答的偏好比较）来训练，使其能够模拟人类的评价标准。
+1. Clear rules and goals
 
-     在这种情况下，没有引入价值模型（Value Model）。
+   - Reward signal: a positive reward for a successful action, a negative reward for a failure or a mistake.
 
-### 2. 为什么不使用价值模型
+2. Reward signal: given immediately based on the game score, the win or loss, and so on.
 
-#### 2.1 任务性质的差异
+3. Game environments: e.g., Atari games, Go, chess.
 
-- 短期决策任务：
-  - 语言模型生成任务通常是一次性、短期的任务。
-  - 每个输入（如一个问题）的生成过程可以视为一个独立的回合，不涉及长期的状态转移和决策序列。
-- 即时奖励可用：
-  - 奖励模型可以立即对策略模型的输出进行评估，提供即时的奖励信号。
-  - 不需要估计未来的累计奖励，因为每个生成过程在得到奖励后即结束。
+   Robot control and motion planning: e.g., walking, grasping objects.
 
-#### 2.2 价值模型的角色不明显
+4. Clear criteria for task success
 
-- 价值模型的作用：
-  - 在传统的强化学习中，价值模型用于估计从当前状态开始的未来累积奖励的期望值。
-  - 在需要考虑长期策略和延迟奖励的任务中，价值模型至关重要。
-- 在语言模型中：
-  - 缺乏明确的状态转移和长期回报，价值模型的作用有限。
-  - 每次生成行为的结果立即可见，不需要预测未来的奖励。
+   - Navigation and path planning: a reward for reaching the target position.
 
-#### 2.3 实践中的权衡
+5. Simulated or controllable environments
 
-- 模型复杂性和计算成本：
-  - 引入价值模型会增加训练的复杂度和计算资源的消耗。
-  - 对于高维度的自然语言处理任务，训练价值模型的难度更大，效果不一定明显。
-- 已有方法的有效性：
-  - 使用策略模型和奖励模型的组合，已经在实践中取得了良好的效果。
-  - 如 PPO 等策略优化算法，结合奖励模型的直接反馈，能够有效地优化策略模型。
+   - Physics-engine simulation: the reward is computed directly from the simulation result.
 
-### 3. 额外说明：价值模型在某些情况下的使用
+#### When the environment cannot provide a reward signal directly
 
-- 研究探索：
-  - 尽管在主流的 RLHF 方法中不使用价值模型，一些研究可能会探索引入价值模型，以尝试改进性能。
-  - 然而，这些尝试尚未成为主流，并且实际效果需要进一步验证。
-- 特殊任务场景：
-  - 如果将语言生成任务扩展到需要长期规划的情境，如多轮对话、故事生成等，可能会考虑引入价值模型。
-  - 即便如此，目前的主流方法仍然多采用策略模型和奖励模型的组合。
+1. Complex natural language tasks
+   - Examples: dialogue generation, text summarization.
+   - Challenge: text quality is hard to quantify, so the environment cannot provide a reward directly.
+2. Tasks that need subjective evaluation
+   - Examples: artistic creation, sentiment analysis.
+   - Challenge: output quality depends on subjective human perception.
+3. Social interaction and ethics
+   - Examples: human-computer interaction, moral decision-making.
+   - Challenge: complex social norms are involved, which the environment can hardly evaluate.
 
-### 4. 总结
+### Why the Value Model Matters
 
-- 在训练大型语言模型时，基本上不会用到价值模型。
-- 主要原因：
-  - 任务的短期性质：语言生成任务通常是即时的，一次性完成的。
-  - 即时奖励的存在：奖励模型能够立即评估输出，提供所需的奖励信号。
-  - 模型复杂性和计算成本：引入价值模型增加了复杂性，但收益不明显。
-  - 已有方法的有效性：策略模型与奖励模型的组合已经能够满足训练需求。
-
-
-
-## GRPO（Group Relative Policy Optimization，群体相对策略优化）算法
-
-DeepSeek-R1强化学习的时候使用了GRPO（Group Relative Policy Optimization，群体相对策略优化）算法。
-
-**GRPO（群体相对策略优化）算法是一种专为训练大型语言模型（LLM）设计的强化学习方法。其核心目标是在不使用价值模型（Value Model）或奖励模型（Reward Model）的情况下，直接优化策略模型（Policy Model），提升模型生成高质量回答的能力。**
+#### Cumulative reward
 
  
 
-### GRPO 算法的核心思想
+- Immediate Reward: the reward the agent receives right after its current action.
+- Cumulative Reward (or Return): the discounted sum of all future rewards from the current time step on.
+- The goal of reinforcement learning: maximize the expected cumulative reward, not just the immediate reward.
 
-1. 群体采样：
-
-   - 步骤：对于每个输入（如一个问题或提示），使用当前的策略模型生成多个候选回答，形成一个回答群体。
-   - 目的：通过生成多个回答，提供一个样本集合，供后续比较和评估。
-
-2. 奖励分配：
-
-   - 正确性：回答是否正确（如数学计算结果、编程题的答案等）。
-   - 格式符合性：回答是否遵守指定的格式或结构（如是否包含思维过程）。
-
-3. 步骤：使用预先定义的规则，对每个候选回答进行奖励评估。
-
-   奖励依据：
-
-   特点：直接根据回答内容，自动评估并分配奖励，不需要训练奖励模型。
-
-4. 计算相对优势（Advantage）：
-
-   - 优势 = 回答的奖励 - 群体中所有回答的平均奖励
-
-5. 步骤：对每个候选回答，计算其相对于群体平均水平的优势。
-
-   计算方法：
-
-   目的：确定哪些回答表现优于平均水平，哪些回答低于平均水平。
-
-6. 策略更新：
-
-   - 提升优势高的回答的概率：增加模型生成高质量回答的倾向。
-   - 降低优势低的回答的概率：减少模型生成低质量回答的可能性。
-
-7. 步骤：根据计算得到的优势，调整策略模型的参数。
-
-   特点：通过相对比较，无需价值模型，直接优化策略。
-
-### 为什么使用 GRPO 算法？
-
-- 避免价值模型的复杂性：
-  - **价值模型（Value Model）**在大型语言模型中难以有效训练，原因是语言的状态空间巨大且复杂。
-  - GRPO 通过群体内的相对比较，绕过了对价值模型的需求，简化了训练过程。
-- 降低计算资源需求：
-  - 只需训练策略模型，不需要维护额外的价值模型或奖励模型，节省了计算资源和时间。
-- 适用于高维输出空间：
-  - 大型语言模型的输出空间非常高维，传统的强化学习算法难以直接应用。
-  - GRPO 针对这一特点设计，在高维空间中有效地优化策略。
-
-### GRPO 与传统强化学习算法的区别
-
-- 不使用价值模型：
-  - **传统算法（如 PPO）**通常依赖价值模型估计状态价值，帮助计算优势函数。
-  - GRPO通过在同一群体内计算相对优势，无需价值模型。
-- 奖励的获取方式：
-  - 传统算法通常直接从环境中获得奖励，或训练奖励模型进行评估。
-  - GRPO使用基于规则的奖励，通过直接评估回答的正确性和格式，避免了奖励模型的训练。
-- 优势的计算：
-  - 传统算法使用价值函数计算优势（如优势 = 动作的回报 - 状态价值）。
-  - GRPO使用相对优势（优势 = 回答的奖励 - 群体平均奖励）。
-
-### GRPO 算法在大型语言模型训练中的应用
-
-- 提高模型的推理能力：
-  - GRPO鼓励模型生成更正确、更符合要求的回答，提升模型的推理和问题解决能力。
-- 促进自我改进：
-  - 模型通过比较，学会哪些回答更优，自动调整策略，实现自我改进。
-- 简化训练流程：
-  - 避免了价值模型和奖励模型的训练复杂性，使得大型语言模型的强化学习训练更加高效。
-
-### 示例：GRPO 的实际应用
-
-1. 模型生成候选回答：
-   - 对于一个数学问题，模型生成 5 个不同的解答步骤。
-2. 评估并分配奖励：
-   - 检查每个解答的计算是否正确，格式是否符合要求。
-   - 给出奖励分数，例如：正确的回答得 1 分，错误的得 0 分。
-3. 计算相对优势：
-   - 计算群体平均奖励（例如，5 个回答中有 3 个正确，平均奖励为 0.6）。
-   - 计算每个回答的优势（优势 = 回答奖励 - 0.6）。
-4. 更新策略模型：
-   - 增加优势为正的回答的生成概率。
-   - 减少优势为负的回答的生成概率。
-
-### 总结
+#### The value model's role when the environment gives rewards directly
 
 
-GRPO（群体相对策略优化）算法是一种专门为大型语言模型设计的强化学习方法，通过在候选回答群体内计算相对优势，直接优化策略模型。它的主要特点包括：
+Even when the environment provides an immediate reward signal, the value model still plays a key role in the following ways:
 
-- 不需要价值模型和奖励模型，简化了训练过程。
+1. Estimating long-term returns
+   - Evaluating future returns: the value model predicts the cumulative future reward starting from the current state or action.
+   - Supporting policy optimization: it helps the policy model choose actions that bring higher long-term returns.
+2. Balancing short-term and long-term interests
+   - Avoiding short-sightedness: it keeps the agent from chasing only high immediate rewards while ignoring long-term goals.
+   - Planning complex strategies: in tasks that take many steps to reach the goal, the value model helps the agent work out a strategy.
+3. Lowering the variance of policy updates
+   - Higher learning efficiency: the value model provides stable value estimates and reduces randomness in policy updates.
 
-- 利用基于规则的奖励，自动评估回答的质量。
+#### Advantages of the value model
 
-- 适用于高维度和复杂输出的语言模型，有效提升模型性能。
+1. Better learning efficiency and stability
+   - Lower variance: estimating future returns reduces fluctuations in policy updates.
+   - Faster convergence: helps the policy model learn the optimal policy sooner.
+2. Effective exploration and decision-making
+   - Guiding exploration: the value model identifies high-value states and encourages meaningful exploration.
+   - Balancing exploration and exploitation: strikes a balance between known high-value actions and exploring new strategies.
+3. Handling delayed rewards
+   - Long-horizon tasks: when rewards are delayed, the value model helps the agent understand how its current action affects the future.
 
-  GRPO 算法的引入，使得在训练大型语言模型时，可以更有效地应用强化学习，提升模型的推理能力和回答质量。
+### Case Studies
+
+#### (1) Game environments
+
+- Challenges:
+  - Delayed rewards: in Go, for example, the final win or loss depends on a long series of complex moves, and there may be no obvious reward along the way.
+  - Complex strategy: the agent must form a long-term strategy rather than rely on the immediate score alone.
+- Role of the value model:
+  - Predicting the future win rate: estimates the advantage of the current board position to support decisions.
+  - Guiding policy improvement: helps the policy model choose moves that lead to the final win.
+
+#### (2) Robot control and motion planning
+
+- Challenges:
+  - Continuous action space: action selection is complex and continuous.
+  - Insufficient real-time feedback: a single-step immediate reward is not enough to guide a complex task to completion.
+- Role of the value model:
+  - Path planning: estimates the long-term effect of different action sequences and plans the optimal route.
+  - Obstacle avoidance and goal reaching: balances avoiding obstacles against reaching the goal and optimizes task completion.
+
+### Summary
+
+- The key role of the value model in reinforcement learning:
+  - Estimating long-term cumulative reward: helps the agent weigh immediate rewards against future gains and choose the optimal policy.
+  - Improving the policy model's learning efficiency: provides stable value estimates, lowers the variance of policy updates and makes training more stable.
+- Even when the environment can provide rewards directly, the value model is still indispensable:
+  - Handling complex tasks: in tasks that need long-term planning and multi-step decisions, the value model is key to the policy's success.
+  - Avoiding short-sighted behavior: keeps the agent from focusing only on immediate gains and ignoring strategies that may bring higher long-term returns.
+- Using the reinforcement learning models together:
+  - Policy model: always the core model being trained; it decides the agent's actions.
+  - Value model: supports the policy model with value estimates and makes policy training more efficient and effective.
+  - Reward model (when needed): when the environment cannot provide a reward signal directly, a reward model is introduced to evaluate the agent's output and produce the reward.
 
 
 
-## DeepSeek-R1的强化学习步骤
+## Reinforcement Learning for Large Language Models
 
-### 结合冷启动和多阶段训练
+When training large language models, especially with Reinforcement Learning from Human Feedback (RLHF), a value model is usually not used. Let me explain why in detail.
+
+### 1. Models Involved in RLHF
+
+
+Two models are mainly involved in RLHF training:
+
+1. Policy Model:
+
+   - This is the large language model you want to train; it produces text output from an input (such as a prompt or a question).
+   - Goal: generate high-quality answers that meet human expectations.
+
+2. Reward Model:
+
+   - Role: evaluates the quality of the policy model's output and gives a corresponding reward signal.
+
+   - Training method: trained on human feedback data (such as human preference comparisons between different answers) so that it can imitate human evaluation criteria.
+
+     In this setup, no Value Model is introduced.
+
+### 2. Why No Value Model Is Used
+
+#### 2.1 The nature of the task is different
+
+- Short-term decision task:
+  - Generation by a language model is usually a one-off, short-term task.
+  - Generating the output for each input (such as a question) can be treated as an independent episode, with no long-term state transitions or decision sequences.
+- Immediate reward available:
+  - The reward model can evaluate the policy model's output right away and provide an immediate reward signal.
+  - There is no need to estimate the cumulative future reward, because each generation ends once it receives its reward.
+
+#### 2.2 The value model has no clear role
+
+- What the value model does:
+  - In traditional reinforcement learning, the value model estimates the expected cumulative future reward from the current state.
+  - In tasks that require a long-term strategy and involve delayed rewards, the value model is essential.
+- In language models:
+  - There are no clear state transitions or long-term returns, so the value model is of limited use.
+  - The result of each generation is visible immediately, so future rewards need not be predicted.
+
+#### 2.3 Practical trade-offs
+
+- Model complexity and compute cost:
+  - Adding a value model increases training complexity and compute consumption.
+  - For high-dimensional natural language processing tasks, a value model is harder to train and its benefit is not guaranteed.
+- Effectiveness of existing methods:
+  - The combination of a policy model and a reward model already works well in practice.
+  - Policy optimization algorithms such as PPO, combined with direct feedback from the reward model, optimize the policy model effectively.
+
+### 3. Additional Note: When a Value Model Is Used
+
+- Research:
+  - Although mainstream RLHF methods do not use a value model, some research may explore adding one to try to improve performance.
+  - However, these attempts have not become mainstream, and their actual effect still needs to be validated.
+- Special task scenarios:
+  - If language generation is extended to settings that need long-term planning, such as multi-turn dialogue or story generation, a value model may be considered.
+  - Even so, current mainstream methods still mostly combine a policy model with a reward model.
+
+### 4. Summary
+
+- When training large language models, a value model is basically not used.
+- Main reasons:
+  - Short-term nature of the task: language generation is usually immediate and completed in one pass.
+  - Immediate rewards exist: the reward model can evaluate the output immediately and provide the needed reward signal.
+  - Model complexity and compute cost: a value model adds complexity with no clear benefit.
+  - Effectiveness of existing methods: the combination of a policy model and a reward model already meets the training needs.
+
+
+
+## The GRPO (Group Relative Policy Optimization) Algorithm
+
+DeepSeek-R1 used the GRPO (Group Relative Policy Optimization) algorithm for its reinforcement learning.
+
+**GRPO (Group Relative Policy Optimization) is a reinforcement learning method designed specifically for training large language models (LLMs). Its core goal is to optimize the Policy Model directly, without a Value Model or a Reward Model, and to improve the model's ability to generate high-quality answers.**
+
+ 
+
+### Core Ideas of GRPO
+
+1. Group sampling:
+
+   - Step: for each input (such as a question or a prompt), the current policy model generates several candidate answers, which form a group of answers.
+   - Purpose: generating several answers provides a set of samples for later comparison and evaluation.
+
+2. Reward assignment:
+
+   - Correctness: whether the answer is correct (for example, the result of a math calculation or the answer to a programming problem).
+   - Format compliance: whether the answer follows the specified format or structure (for example, whether it includes the thinking process).
+
+3. Step: each candidate answer is evaluated with predefined rules and given a reward.
+
+   Reward criteria:
+
+   Characteristic: rewards are assessed and assigned automatically from the content of the answer; no reward model needs to be trained.
+
+4. Computing the relative advantage:
+
+   - Advantage = reward of the answer - average reward of all answers in the group
+
+5. Step: for each candidate answer, compute its advantage relative to the group average.
+
+   Calculation method:
+
+   Purpose: determine which answers are better than average and which are worse.
+
+6. Policy update:
+
+   - Raise the probability of answers with a high advantage: makes the model more inclined to generate high-quality answers.
+   - Lower the probability of answers with a low advantage: makes the model less likely to generate low-quality answers.
+
+7. Step: adjust the parameters of the policy model according to the computed advantages.
+
+   Characteristic: through relative comparison, the policy is optimized directly without a value model.
+
+### Why Use GRPO?
+
+- Avoiding the complexity of a value model:
+  - **A Value Model** is hard to train effectively for large language models, because the state space of language is huge and complex.
+  - GRPO compares answers within a group, which removes the need for a value model and simplifies training.
+- Lower compute requirements:
+  - Only the policy model is trained; no additional value model or reward model has to be maintained, which saves compute and time.
+- Suited to high-dimensional output spaces:
+  - The output space of a large language model is very high-dimensional, which makes traditional reinforcement learning algorithms hard to apply directly.
+  - GRPO is designed for this and optimizes the policy effectively in a high-dimensional space.
+
+### How GRPO Differs from Traditional Reinforcement Learning Algorithms
+
+- No value model:
+  - **Traditional algorithms (such as PPO)** usually rely on a value model to estimate state values, which helps compute the advantage function.
+  - GRPO computes relative advantages within the same group and needs no value model.
+- How rewards are obtained:
+  - Traditional algorithms usually get rewards directly from the environment, or train a reward model to evaluate outputs.
+  - GRPO uses rule-based rewards that evaluate the correctness and format of the answers directly, which avoids training a reward model.
+- How the advantage is computed:
+  - Traditional algorithms compute the advantage with a value function (for example, advantage = return of the action - state value).
+  - GRPO uses the relative advantage (advantage = reward of the answer - average reward of the group).
+
+### GRPO in Large Language Model Training
+
+- Better reasoning:
+  - GRPO encourages the model to produce answers that are more correct and better meet the requirements, which improves its reasoning and problem-solving abilities.
+- Self-improvement:
+  - Through comparison, the model learns which answers are better and adjusts its policy on its own.
+- Simpler training pipeline:
+  - It avoids the complexity of training a value model and a reward model, which makes reinforcement learning for large language models more efficient.
+
+### Example: GRPO in Practice
+
+1. The model generates candidate answers:
+   - For a math problem, the model generates 5 different step-by-step solutions.
+2. Evaluate and assign rewards:
+   - Check whether each solution's calculation is correct and whether its format meets the requirements.
+   - Give a reward score, for example 1 point for a correct answer and 0 points for a wrong one.
+3. Compute the relative advantage:
+   - Compute the group's average reward (for example, if 3 of the 5 answers are correct, the average reward is 0.6).
+   - Compute each answer's advantage (advantage = reward of the answer - 0.6).
+4. Update the policy model:
+   - Increase the probability of generating answers with a positive advantage.
+   - Decrease the probability of generating answers with a negative advantage.
+
+### Summary
+
+
+GRPO (Group Relative Policy Optimization) is a reinforcement learning method designed specifically for large language models. It optimizes the policy model directly by computing relative advantages within a group of candidate answers. Its main features are:
+
+- It needs no value model and no reward model, which simplifies training.
+
+- It uses rule-based rewards to evaluate answer quality automatically.
+
+- It suits language models with high-dimensional, complex outputs and improves model performance effectively.
+
+  With GRPO, reinforcement learning can be applied more effectively when training large language models, improving their reasoning ability and the quality of their answers.
+
+
+
+## Reinforcement Learning Steps of DeepSeek-R1
+
+### Combining a Cold Start with Multi-Stage Training
 
 ![Image](https://github.com/xinyuwei-david/david-share/blob/master/Deep-Learning/LLM-Training-Fundamentals/DeepEP/images/13.png)
 
-### 阶段一：冷启动（Cold Start）
+### Stage 1: Cold Start
 
-#### 训练任务
+#### Training tasks
 
-- 参与任务：仅 推理任务
-- 非推理任务：在此阶段 不参与
+- Tasks involved: reasoning tasks only
+- Non-reasoning tasks: not involved in this stage
 
-#### 训练方法
+#### Training method
 
-- 监督微调（Supervised Fine-Tuning，SFT）
+- Supervised Fine-Tuning (SFT)
 
-#### 数据选择
+#### Data selection
 
-- 仅使用推理任务的数据：
-  - 收集了数千条高质量的 思维链（Chain-of-Thought，CoT） 数据，包含详细的推理过程和答案。
-- 未使用非推理任务的数据：
-  - 如写作、问答、翻译等非推理任务的数据未在此阶段引入。
+- Only reasoning-task data is used:
+  - Several thousand high-quality Chain-of-Thought (CoT) samples were collected, with detailed reasoning processes and answers.
+- No non-reasoning data is used:
+  - Data for non-reasoning tasks such as writing, question answering and translation is not introduced in this stage.
 
-#### 训练目标
-
- 
-
-- 提升模型的初始推理能力和回答格式：
-  - 通过对推理任务的 监督微调，使模型学会如何进行推理和生成符合规范的回答。
-- 解决强化学习的冷启动问题：
-  - 为后续的强化学习提供良好的初始状态。
-
-#### 训练实现
+#### Training objectives
 
  
 
-- 仅对推理任务的数据进行训练：
-  - 在训练过程中，模型只接触到推理任务的问题和答案，未涉及非推理任务的数据。
-- 监督微调策略模型：
-  - 基于推理任务的数据，对策略模型进行微调。
+- Improve the model's initial reasoning ability and answer format:
+  - Through supervised fine-tuning on reasoning tasks, the model learns how to reason and how to produce answers in the required format.
+- Solve the cold-start problem of reinforcement learning:
+  - Provide a good initial state for the reinforcement learning that follows.
 
-### 阶段二：以推理为导向的强化学习
+#### Training implementation
 
-#### 训练任务
+ 
 
-- 参与任务：仅 推理任务
-- 非推理任务：在此阶段 不参与
+- Train only on reasoning-task data:
+  - During training, the model sees only the questions and answers of reasoning tasks and no non-reasoning data.
+- Supervised fine-tuning of the policy model:
+  - The policy model is fine-tuned on the reasoning-task data.
 
-#### 训练方法
+### Stage 2: Reasoning-Oriented Reinforcement Learning
 
-- 强化学习算法：GRPO（Group Relative Policy Optimization）
+#### Training tasks
 
-#### 数据选择
+- Tasks involved: reasoning tasks only
+- Non-reasoning tasks: not involved in this stage
 
-- 仅使用推理任务的数据：
-  - 包括数学、编程、逻辑推理等明确有标准答案的任务。
-- 未使用非推理任务的数据：
-  - 非推理任务的数据仍未在此阶段引入。
+#### Training method
 
-#### 训练目标
+- Reinforcement learning algorithm: GRPO (Group Relative Policy Optimization)
 
-- 增强模型的推理能力：
-  - 提高模型在推理任务上的准确性和能力。
+#### Data selection
 
-#### 训练实现
+- Only reasoning-task data is used:
+  - Tasks with clear reference answers, such as math, programming and logical reasoning.
+- No non-reasoning data is used:
+  - Non-reasoning data is still not introduced in this stage.
 
-- 强化学习仅针对推理任务：
-  - 模型在训练过程中，只处理推理任务的问题，不涉及非推理任务的问题。
-  - 采用基于规则的奖励系统，评估模型回答的正确性和格式。
-  - 奖励设计：
-  - 训练数据：
+#### Training objectives
 
-### 阶段三：拒绝采样与再监督微调
+- Strengthen the model's reasoning ability:
+  - Improve the model's accuracy and capability on reasoning tasks.
 
-#### 训练任务
+#### Training implementation
 
-- 参与任务：推理任务和非推理任务
+- Reinforcement learning only on reasoning tasks:
+  - During training, the model handles only reasoning-task questions and no non-reasoning ones.
+  - A rule-based reward system evaluates the correctness and format of the model's answers.
+  - Reward design:
+  - Training data:
 
-#### 训练方法
+### Stage 3: Rejection Sampling and Another Round of Supervised Fine-Tuning
 
-- 监督微调（SFT）
+#### Training tasks
 
-#### 数据选择
+- Tasks involved: reasoning tasks and non-reasoning tasks
 
-- 推理任务的数据：
-  - 来源：从阶段二强化学习后的模型中，使用 拒绝采样（Rejection Sampling） 方法，收集高质量的推理任务数据。
-  - 目的：进一步丰富并提高推理任务的数据质量。
-- 非推理任务的数据：
-  - 新引入：在此阶段，开始引入非推理任务的数据，如写作、问答、翻译、自我认知等。
-  - 来源：可以是人工编写的数据、现有的公开数据集，或者使用已有模型生成的数据。
+#### Training method
 
-#### 训练目标
+- Supervised Fine-Tuning (SFT)
 
-- 推理任务：
-  - 继续提升模型的推理能力。
-- 非推理任务：
-  - 扩展模型在非推理任务上的能力，使其能够有效处理这些任务。
+#### Data selection
 
-#### 训练实现
+- Reasoning-task data:
+  - Source: high-quality reasoning data collected with Rejection Sampling from the model produced by the reinforcement learning in Stage 2.
+  - Purpose: further enrich the reasoning data and raise its quality.
+- Non-reasoning data:
+  - Newly introduced: this stage starts to bring in data for non-reasoning tasks such as writing, question answering, translation and self-cognition.
+  - Source: human-written data, existing public datasets, or data generated by existing models.
 
-- 数据混合：
-  - 将推理任务和非推理任务的数据混合起来，组成新的训练数据集。
-- 监督微调策略模型：
-  - 使用混合数据对策略模型进行再微调。
+#### Training objectives
 
-#### 任务区分
+- Reasoning tasks:
+  - Keep improving the model's reasoning ability.
+- Non-reasoning tasks:
+  - Extend the model's abilities to non-reasoning tasks so that it handles them effectively.
 
-- 通过数据标签或任务标识：
-  - 在训练数据中，可能会使用不同的标记或模板，来区分推理任务和非推理任务。
-- 不同的训练批次：
-  - 也可以在训练中，将推理任务和非推理任务的数据分成不同的批次，分别训练。
+#### Training implementation
 
-### 阶段四：全面场景的强化学习
+- Data mixing:
+  - Reasoning and non-reasoning data are mixed into a new training dataset.
+- Supervised fine-tuning of the policy model:
+  - The policy model is fine-tuned again on the mixed data.
 
-#### 训练任务
+#### Task separation
 
-- 参与任务：推理任务和非推理任务
+- Through data labels or task identifiers:
+  - The training data may use different tags or templates to distinguish reasoning tasks from non-reasoning tasks.
+- Separate training batches:
+  - Reasoning and non-reasoning data can also be split into different batches and trained separately.
 
-#### 训练方法
+### Stage 4: Reinforcement Learning for All Scenarios
 
-- 强化学习算法：GRPO（Group Relative Policy Optimization）
-- 奖励模型（Reward Model）：针对 非推理任务
+#### Training tasks
 
-#### 数据选择
+- Tasks involved: reasoning tasks and non-reasoning tasks
 
-- 推理任务的数据：
-  - 继续使用推理任务的数据，保持模型在推理任务上的高性能。
-- 非推理任务的数据：
-  - 使用从阶段三微调后的模型生成的非推理任务数据，或者直接使用已有的数据集。
+#### Training method
 
-#### 训练目标
+- Reinforcement learning algorithm: GRPO (Group Relative Policy Optimization)
+- Reward Model: for non-reasoning tasks
 
-- 推理任务：
-  - 保持并进一步提升模型的推理能力。
-- 非推理任务：
-  - 对齐人类偏好，提高模型在非推理任务上的 有用性 和 安全性。
+#### Data selection
 
-#### 训练实现
+- Reasoning-task data:
+  - Reasoning data continues to be used, to keep the model's high performance on reasoning tasks.
+- Non-reasoning data:
+  - Non-reasoning data generated by the model fine-tuned in Stage 3, or existing datasets used directly.
 
-- 推理任务的强化学习：
-  - 强化学习仅针对推理任务的数据进行。
-  - 继续使用基于规则的奖励系统，评估回答的准确性和格式。
-  - 奖励设计：
-  - 训练过程：
-- 非推理任务的强化学习：
-  - 使用奖励模型评估非推理任务的输出，指导策略模型的更新。
-  - 有用性评估：评估模型输出对用户的帮助程度。
-  - 安全性评估：确保模型输出不包含有害或不适当的内容。
-  - 引入奖励模型（Reward Model）：
-  - 训练过程：
+#### Training objectives
 
-#### 任务区分
+- Reasoning tasks:
+  - Maintain and further improve the model's reasoning ability.
+- Non-reasoning tasks:
+  - Align with human preferences and improve the model's helpfulness and safety on non-reasoning tasks.
 
-- 奖励设计的差异：
-  - 推理任务：使用基于规则的奖励，无需奖励模型。
-  - 非推理任务：引入奖励模型，捕捉人类偏好。
-- 训练数据的区分：
-  - 在训练过程中，根据任务类型，对数据进行区分和处理。
+#### Training implementation
 
-### 总结：如何实现任务的分开训练
+- Reinforcement learning for reasoning tasks:
+  - This reinforcement learning runs only on reasoning-task data.
+  - The rule-based reward system continues to evaluate the accuracy and format of the answers.
+  - Reward design:
+  - Training process:
+- Reinforcement learning for non-reasoning tasks:
+  - A reward model evaluates the output on non-reasoning tasks and guides the updates of the policy model.
+  - Helpfulness evaluation: how much the model's output helps the user.
+  - Safety evaluation: ensures that the model's output contains no harmful or inappropriate content.
+  - Introducing a Reward Model:
+  - Training process:
 
-#### 数据层面的分离
+#### Task separation
 
-- 在不同的阶段，引入不同类型的训练数据。
-- 通过数据集的选择，控制模型在某个阶段只接触特定类型的任务。
+- Different reward designs:
+  - Reasoning tasks: rule-based rewards, no reward model needed.
+  - Non-reasoning tasks: a reward model is introduced to capture human preferences.
+- Separating the training data:
+  - During training, the data is separated and processed by task type.
 
-#### 训练目标的设定
+### Summary: How the Tasks Are Trained Separately
 
-- 每个阶段都有明确的训练目标，如提升推理能力、扩展非推理任务能力等。
-- 通过设定训练目标，指导模型的训练方向。
+#### Separation at the data level
 
-#### 奖励机制的区分
+- Different types of training data are introduced in different stages.
+- The choice of dataset controls which type of task the model sees in a given stage.
 
-- 推理任务：
-  - 使用基于规则的奖励，评估回答的正确性和格式。
-  - 未使用奖励模型，因为推理任务有明确的评价标准。
-- 非推理任务：
-  - 引入奖励模型，评估输出的有用性和安全性。
-  - 捕捉人类偏好，因为非推理任务的评价标准主观，难以通过规则评估。
+#### Setting the training objectives
 
-#### 训练方法的调整
+- Each stage has a clear training objective, such as improving reasoning ability or extending the model to non-reasoning tasks.
+- The training objectives set the direction of training.
 
-- 监督微调和强化学习的结合：
-  - 监督微调：
-  - 在模型具备一定能力后，通过强化学习进一步优化。
-  - 强化学习：
-  - 在引入新任务时，先通过监督微调让模型学习基本模式。
+#### Separating the reward mechanisms
 
-#### 模型结构的统一
+- Reasoning tasks:
+  - Rule-based rewards evaluate the correctness and format of the answers.
+  - No reward model is used, because reasoning tasks have clear evaluation criteria.
+- Non-reasoning tasks:
+  - A reward model is introduced to evaluate the helpfulness and safety of the outputs.
+  - It captures human preferences, because the evaluation criteria for non-reasoning tasks are subjective and hard to express as rules.
 
-- 使用同一个策略模型，在不同阶段根据任务需求进行训练。
-- 通过不同的训练数据和奖励机制，实现对不同任务的分别优化。
+#### Adjusting the training method
+
+- Combining supervised fine-tuning with reinforcement learning:
+  - Supervised fine-tuning:
+  - Once the model has a certain level of ability, it is optimized further with reinforcement learning.
+  - Reinforcement learning:
+  - When a new task is introduced, supervised fine-tuning first teaches the model the basic patterns.
+
+#### A single model structure
+
+- The same policy model is used throughout and is trained in each stage according to the needs of the tasks.
+- Different training data and reward mechanisms optimize the model separately for different tasks.
 
 
 
-## DeepSeek几个开源项目
+## Several DeepSeek Open-Source Projects
 
 https://github.com/deepseek-ai/open-infra-index/tree/main
 
-### **一、FlashMLA**
+### **1. FlashMLA**
 
-FlashMLA 是专为 Hopper GPU 优化的 MLA 解码内核，针对可变长度序列提供优化性能。支持 BF16 精度，并配备块大小为 64 的分页 KV 缓存。据称，它在 H800 GPU（DeepSeek 用于训练 V3 和 R1 的 GPU）上实现了 3000 GB/s 的内存带宽，并在 580 TFLOPS 下达到计算瓶颈。vLLM 已在实现该技术。
+FlashMLA is an MLA decoding kernel optimized for Hopper GPUs, with optimized performance for variable-length sequences. It supports BF16 precision and comes with a paged KV cache with a block size of 64. It reportedly reaches a memory bandwidth of 3000 GB/s on the H800 GPU (the GPU DeepSeek used to train V3 and R1) and hits the compute bound at 580 TFLOPS. vLLM is already implementing the technique.
 
-接下来，我简单对比一下FlashAttention，paged attention， flashMLA
+Next, I briefly compare FlashAttention, paged attention and FlashMLA.
 
-如果想抓住它们三者“本质”上的区别，可以从以下三个核心问题来理解它们为什么出现、解决什么问题、如何解决——这样就能更直观地看出差异：
+To grasp the "essential" differences among the three, look at three core questions: why each one appeared, which problem it solves and how it solves it. That makes the differences much easier to see:
 
-1. FlashAttention：
-   • 出现原因：大模型在做Attention时，需要计算一个庞大的注意力矩阵（Q×K维度），不仅计算量大，而且需要存储所有中间结果，显存占用很高。
-   • 解决问题：通过“分块（chunk）式”或“流式（streaming）”的算法设计，不用一次性把整个注意力矩阵都存到显存里，而是分块读取、分块计算、分块写回。
-   • 关键本质：这是一个“算子级”算法优化——也就是如何在数学计算过程中减少不必要的显存读写。在训练和推理都可以用，可显著降低内存占用并加速计算。
+1. FlashAttention:
+   • Why it appeared: when a large model computes attention, it has to compute a huge attention matrix (Q×K dimensions). The computation is heavy, and all intermediate results have to be stored, which takes a lot of GPU memory.
+   • Problem it solves: with a "chunked" or "streaming" algorithm design, it does not keep the entire attention matrix in GPU memory at once; it reads, computes and writes back chunk by chunk.
+   • Essence: an "operator-level" algorithm optimization, i.e., reducing unnecessary GPU memory reads and writes during the math. It can be used in both training and inference and markedly lowers memory use while speeding up computation.
 
-2) Paged Attention / Paged KV Cache：
-   • 出现原因：当我们做推理时，需要存储 Key/Value（K/V）缓存来做自回归（auto-regressive）解码。但很多场景下有多条序列（不同请求）并发，长度还可能不一样，如果用一条大连续缓存，管理和读写都很麻烦，容易浪费显存或频繁拷贝。
-   • 解决问题：把 K/V 缓存“分页”（类似操作系统对内存分页的概念），让所有序列的 K/V 存取更灵活，谁需要多一点就分给谁，需要少的就占少一点，减少大块连续内存的浪费和调度难度。
-   • 关键本质：核心在于“缓存管理策略”——它不是去改 attention 本身的数学算法，而是把注意力层需要的 K/V 数据划分成页面，让系统读写更高效。经常跟 FlashAttention 之类的算子搭配使用，二者互不冲突，反而能协同加速。
+2) Paged Attention / Paged KV Cache:
+   • Why it appeared: during inference, a Key/Value (K/V) cache has to be stored for auto-regressive decoding. In many scenarios several sequences (different requests) run concurrently and may have different lengths. One large contiguous cache makes management, reads and writes cumbersome, and tends to waste GPU memory or cause frequent copies.
+   • Problem it solves: it "pages" the K/V cache (much like memory paging in an operating system), so K/V access for every sequence becomes more flexible: a sequence that needs more gets more, one that needs less takes less, which reduces the waste of large contiguous blocks and makes scheduling easier.
+   • Essence: the core is a "cache management strategy". It does not change the math of attention itself; it splits the K/V data the attention layer needs into pages so that the system reads and writes more efficiently. It is often used together with operators such as FlashAttention; the two do not conflict and in fact speed things up together.
 
-3) FlashMLA：
-   • 出现原因：DeepSeek 为了在 Hopper GPU（如 H800）上榨干算力潜力，特别是在推理阶段的Decoder注意力（即“多头注意力解码”）部分做深度优化。FlashAttention 已经够快了，但还是有一定的通用性牺牲了“硬件特定优化”的空间。
-   • 解决问题：一方面充分利用 Hopper 的特性（例如新的 Tensor Core、BF16 性能、带宽分配等），另一方面针对可变序列长度、分页 KV 缓存做专门的内核代码，以达到更高的带宽利用率和算力效率。
-   • 关键本质：这是一个“硬件+算子双重定制”方案。它继承了 FlashAttention（减少内存冗余）的思路，又结合 Hopper GPU 的硬件细节进行极限级别的性能调教。结果就是带宽能到 3000 GB/s，算力打到 580 TFLOPS，性能非常夸张。
-4) 总结：
-   • FlashAttention：本质是“用分块计算来降低注意力时的内存开销和读写量”，在训练和推理都适用。
-   • Paged Attention：本质是“用分页式 K/V 缓存管理应对多序列或可变长度的请求”，属于缓存管理层面的优化。
-   • FlashMLA：本质是“贴近特定硬件（Hopper GPU）做的极致Decoder注意力优化内核”，既利用了分块思路也结合分页管理，最终让推理速度和算力利用最大化。
+3) FlashMLA:
+   • Why it appeared: DeepSeek wanted to squeeze every bit of potential out of Hopper GPUs (such as the H800), with deep optimization in particular for decoder attention in the inference phase (i.e., "multi-head attention decoding"). FlashAttention is already fast, but its generality gives up some room for "hardware-specific optimization".
+   • Problem it solves: on one hand it makes full use of Hopper features (such as the new Tensor Cores, BF16 performance and bandwidth allocation); on the other it uses dedicated kernel code for variable sequence lengths and the paged KV cache, to reach higher bandwidth utilization and compute efficiency.
+   • Essence: a "hardware + operator" double customization. It inherits the idea of FlashAttention (reducing memory redundancy) and adds extreme performance tuning for the hardware details of Hopper GPUs. The result is bandwidth of up to 3000 GB/s and compute of 580 TFLOPS, which is remarkable performance.
+4) Summary:
+   • FlashAttention: in essence, "chunked computation that lowers the memory overhead and the amount of reads and writes in attention"; it applies to both training and inference.
+   • Paged Attention: in essence, "paged K/V cache management for multiple sequences or variable-length requests"; an optimization at the cache management level.
+   • FlashMLA: in essence, "an extremely optimized decoder attention kernel built close to specific hardware (Hopper GPUs)"; it uses both the chunking idea and paged management to maximize inference speed and compute utilization.
 
-三者各有分工，一个关注算子算法本身（FlashAttention），一个关注缓存管理（Paged Attention），另一个则在硬件上进一步深挖潜力（FlashMLA）。这就是它们从根本上各自解决的痛点和相互配合的方式。
+Each has its own job: one focuses on the operator algorithm itself (FlashAttention), one on cache management (Paged Attention), and the third digs deeper into the potential of the hardware (FlashMLA). These are the pain points each one fundamentally solves, and this is how they work together.
 
-### 从数学角度看Multi-Head Latent Attention
+### Multi-Head Latent Attention from a Mathematical Perspective
 
-### **一、从张量说起**
+### **1. Starting with Tensors**
 
-在AI中，我们常听到一个概念：Tensor，也就是张量。如果我说矩阵是特殊形式的张量，大家一下子就理解。
+In AI we often hear the term Tensor. If I say a matrix is a special form of tensor, everyone gets it right away.
 
-**标量、向量、矩阵都是张量的特例：**
+**Scalars, vectors and matrices are all special cases of tensors:**
 
-- 标量：零维张量。
+- Scalar: a zero-dimensional tensor.
 
-  向量：一维张量。
+  Vector: a one-dimensional tensor.
 
-  矩阵：二维张量。
+  Matrix: a two-dimensional tensor.
 
   
 
-- 在深度学习框架（如TensorFlow、PyTorch）中：**所有的数据和参数都被封装成张量，无论维度是多少。
+- In deep learning frameworks (such as TensorFlow and PyTorch): **all data and parameters are wrapped as tensors, whatever their number of dimensions.
 
 
 
-那么，AI中为啥要用多维张量呢？
+So why does AI use multi-dimensional tensors?
 
-**主要原因有三：**
+**There are three main reasons:**
 
-- 数据的复杂性：现实世界的数据，如图像、音频、文本和视频，往往具有多种特征和维度，需要使用高维张量来表示。
-- 批量处理：为了提高计算效率，模型通常一次处理多个样本（称为一个“批次”），这会增加张量的维度。
-- 模型的结构：神经网络的层与层之间可能涉及到时间步长、通道数、特征维度等多个维度，导致张量的维度增加。
+- Data complexity: real-world data such as images, audio, text and video often has many features and dimensions and needs high-dimensional tensors to represent it.
+- Batch processing: to compute more efficiently, a model usually processes several samples at once (a "batch"), which adds a dimension to the tensor.
+- Model structure: the layers of a neural network may involve several dimensions such as time steps, channels and features, which increases the number of tensor dimensions.
 
-**常见的张量维度示例**
-
- 
-**图像处理中的张量**
-
-- 灰度图像：尺寸为 ((高度, 宽度))，是一个二维张量。
-- 彩色图像：尺寸为 ((高度, 宽度, 通道数))，通道数通常为3（红、绿、蓝），是一个三维张量。
-- 批量的彩色图像：尺寸为 ((批量大小, 高度, 宽度, 通道数))，是一个四维张量。
-
-**自然语言处理（NLP）中的张量**
-
-- 单个句子的词嵌入表示：**尺寸为 ((序列长度, 嵌入维度))，是一个二维张量。
-- 批量的句子：尺寸为 ((批量大小, 序列长度, 嵌入维度))，是一个三维张量。
-
-**时间序列或视频数据**
-
-- 视频数据：尺寸为 ((帧数, 高度, 宽度, 通道数))，是一个四维张量。
-- 批量的视频数据：尺寸为 ((批量大小, 帧数, 高度, 宽度, 通道数))，是一个五维张量。
+**Common examples of tensor dimensions**
 
  
+**Tensors in image processing**
 
-**Transformer模型处理文本时**
+- Grayscale image: shape ((height, width)), a two-dimensional tensor.
+- Color image: shape ((height, width, channels)), where the number of channels is usually 3 (red, green, blue); a three-dimensional tensor.
+- A batch of color images: shape ((batch size, height, width, channels)), a four-dimensional tensor.
 
-- 输入嵌入：尺寸为 ((批量大小, 序列长度, 嵌入维度))，三维张量。
-- 注意力权重：计算注意力得分时，会得到尺寸为 ((批量大小, 注意力头数, 序列长度, 序列长度)) 的四维张量。
-- 输出：经过多个注意力层和前馈网络，保持三维张量的结构。
+**Tensors in natural language processing (NLP)**
+
+- Word-embedding representation of a single sentence: **shape ((sequence length, embedding dimension)), a two-dimensional tensor.
+- A batch of sentences: shape ((batch size, sequence length, embedding dimension)), a three-dimensional tensor.
+
+**Time-series or video data**
+
+- Video data: shape ((frames, height, width, channels)), a four-dimensional tensor.
+- A batch of video data: shape ((batch size, frames, height, width, channels)), a five-dimensional tensor.
+
+ 
+
+**When a Transformer model processes text**
+
+- Input embeddings: shape ((batch size, sequence length, embedding dimension)), a three-dimensional tensor.
+- Attention weights: computing the attention scores produces a four-dimensional tensor of shape ((batch size, number of attention heads, sequence length, sequence length)).
+- Output: after several attention layers and feed-forward networks, the tensor keeps its three-dimensional structure.
 
 
 
-### **二、注意力权重张量的降维**
+### **2. Reducing the Dimensions of the Attention Weight Tensors**
 
-**在注意力机制中，尤其是 Transformer 模型中，主要涉及以下三个权重矩阵：**
+**The attention mechanism, especially in Transformer models, mainly involves the following three weight matrices:**
 
-- 查询权重矩阵（Query Weight Matrix）：通常记为 ( W_Q )
-- 键权重矩阵（Key Weight Matrix）：通常记为 ( W_K )
-- 数值权重矩阵（Value Weight Matrix）：通常记为 ( W_V )
+- Query Weight Matrix: usually written as ( W_Q )
+- Key Weight Matrix: usually written as ( W_K )
+- Value Weight Matrix: usually written as ( W_V )
 
 
 
-而在多头潜在注意力（Multi-Head Latent Attention，MLA）中，降维主要是针对键权重矩阵 ( W_K )和值权重矩阵 ( W_V )进行的。MLA 通过对键和值进行联合压缩**，将它们映射到一个低维的潜在空间，从而减少模型的参数量和计算复杂度。
+In Multi-Head Latent Attention (MLA), the dimensionality reduction targets mainly the key weight matrix ( W_K ) and the value weight matrix ( W_V ). MLA jointly compresses keys and values** and maps them into a low-dimensional latent space, which reduces the model's parameter count and computational complexity.
 
-我们看看降维的大致操作：
+Let's look at roughly how the reduction works:
 
-**假设参数和输入：**
+**Assumed parameters and input:**
 
-为了方便演示，我们假设一些简单的参数值：
+For ease of demonstration, we assume some simple parameter values:
 
-- **批次大小（batch_size）**：1
+- **Batch size (batch_size)**: 1
 
-- **序列长度（seq_len）**：2
+- **Sequence length (seq_len)**: 2
 
-- **输入/输出维度（d_model）**：4
+- **Input/output dimension (d_model)**: 4
 
-  **模型参数：**
+  **Model parameters:**
 
-- **查询的低秩维度（q_lora_rank）**：2
+- **Low-rank dimension of the query (q_lora_rank)**: 2
 
-- **键/值的低秩维度（kv_lora_rank）**：2
+- **Low-rank dimension of the key/value (kv_lora_rank)**: 2
 
-- **注意力头数量（num_heads）**：1
+- **Number of attention heads (num_heads)**: 1
 
-- **不应用位置编码的维度（qk_nope_head_dim）**：1
+- **Dimension without positional encoding (qk_nope_head_dim)**: 1
 
-- **应用位置编码的维度（qk_rope_head_dim）**：1
+- **Dimension with positional encoding (qk_rope_head_dim)**: 1
 
-- **查询头维度（q_head_dim）**：qk_nope_head_dim + qk_rope_head_dim = 2
+- **Query head dimension (q_head_dim)**: qk_nope_head_dim + qk_rope_head_dim = 2
 
-- **值头维度（v_head_dim）**：2
+- **Value head dimension (v_head_dim)**: 2
 
-  **步骤1：对查询（Q）进行降维**
+  **Step 1: Reduce the dimension of the query (Q)**
 
-  **输入矩阵 x：**
+  **Input matrix x:**
 
-  形状为 (batch_size, seq_len, d_model) = (1, 2, 4)
+  Shape (batch_size, seq_len, d_model) = (1, 2, 4)
 
 ```
 x = [  
@@ -692,13 +692,13 @@ x = [
 ```
 
  
-**降维操作：**
+**Dimensionality reduction:**
 
-使用线性层 `self.q_a_proj`，将输入从高维度 d_model=4，映射到低秩维度 q_lora_rank=2。
+The linear layer `self.q_a_proj` maps the input from the high dimension d_model=4 to the low-rank dimension q_lora_rank=2.
 
-**权重矩阵 W_q_a：**
+**Weight matrix W_q_a:**
 
-形状为 (d_model, q_lora_rank) = (4, 2)
+Shape (d_model, q_lora_rank) = (4, 2)
 
 ```
 W_q_a = [  
@@ -710,16 +710,16 @@ W_q_a = [
 ```
 
  
-**计算降维后的矩阵 q_a：**
+**Compute the reduced matrix q_a:**
 
 ```
 q_a = x × W_q_a
 ```
 
  
-对于每个序列位置，计算如下：
+For each sequence position, the computation is:
 
-- 对于位置0：
+- For position 0:
 
   ```
   q_a0_1 = x11 * w_q_a11 + x12 * w_q_a21 + x13 * w_q_a31 + x14 * w_q_a41  
@@ -728,7 +728,7 @@ q_a = x × W_q_a
 
  
 
-- 对于位置1：
+- For position 1:
 
   ```
   q_a1_1 = x21 * w_q_a11 + x22 * w_q_a21 + x23 * w_q_a31 + x24 * w_q_a41  
@@ -736,9 +736,9 @@ q_a = x × W_q_a
   ```
 
  
-**降维后的矩阵 q_a：**
+**Reduced matrix q_a:**
 
-形状为 (batch_size, seq_len, q_lora_rank) = (1, 2, 2)
+Shape (batch_size, seq_len, q_lora_rank) = (1, 2, 2)
 
 ```
 q_a = [  
@@ -750,24 +750,24 @@ q_a = [
 ```
 
  
-**步骤2：对降维后的查询进行层归一化**
+**Step 2: Apply layer normalization to the reduced query**
 
-使用层归一化（RMSNorm），保持形状不变。
+Layer normalization (RMSNorm) is applied; the shape stays the same.
 
 ```
 q_a_norm = LayerNorm(q_a)
 ```
 
  
-**步骤3：对查询（Q）进行升维**
+**Step 3: Project the query (Q) back up**
 
-**升维操作：**
+**Up-projection:**
 
-使用线性层 `self.q_b_proj`，将 q_a_norm 从低秩维度 q_lora_rank=2，映射回高维度 num_heads * q_head_dim = 1 * 2 = 2。
+The linear layer `self.q_b_proj` maps q_a_norm from the low-rank dimension q_lora_rank=2 back to the high dimension num_heads * q_head_dim = 1 * 2 = 2.
 
-**权重矩阵 W_q_b：**
+**Weight matrix W_q_b:**
 
-形状为 (q_lora_rank, num_heads * q_head_dim) = (2, 2)
+Shape (q_lora_rank, num_heads * q_head_dim) = (2, 2)
 
 ```
 W_q_b = [  
@@ -777,16 +777,16 @@ W_q_b = [
 ```
 
  
-**计算升维后的矩阵 q：**
+**Compute the up-projected matrix q:**
 
 ```
 q = q_a_norm × W_q_b
 ```
 
  
-计算过程：
+Computation:
 
-- 对于位置0：
+- For position 0:
 
   ```
   q0_1 = q_a0_1_norm * w_q_b11 + q_a0_2_norm * w_q_b21  
@@ -795,7 +795,7 @@ q = q_a_norm × W_q_b
 
  
 
-- 对于位置1：
+- For position 1:
 
   ```
   q1_1 = q_a1_1_norm * w_q_b11 + q_a1_2_norm * w_q_b21  
@@ -803,9 +803,9 @@ q = q_a_norm × W_q_b
   ```
 
  
-**升维后的矩阵 q：**
+**Up-projected matrix q:**
 
-形状为 (batch_size, seq_len, num_heads * q_head_dim) = (1, 2, 2)
+Shape (batch_size, seq_len, num_heads * q_head_dim) = (1, 2, 2)
 
 ```
 q = [  
@@ -817,16 +817,16 @@ q = [
 ```
 
  
-**步骤4：调整查询的形状并分割为位置编码和非位置编码部分**
+**Step 4: Reshape the query and split it into the positional-encoding and non-positional-encoding parts**
 
-**调整形状：**
+**Reshape:**
 
 ```
 q = q.view(batch_size, seq_len, num_heads, q_head_dim).transpose(1, 2)
 ```
 
  
-形状变为 (batch_size, num_heads, seq_len, q_head_dim) = (1, 1, 2, 2)
+The shape becomes (batch_size, num_heads, seq_len, q_head_dim) = (1, 1, 2, 2)
 
 ```
 q = [  
@@ -838,501 +838,504 @@ q = [
 
  
 
-### **三、MLA与其他注意力机制比的优势**
+### **3. Advantages of MLA over Other Attention Mechanisms**
 
 ![Image](https://github.com/xinyuwei-david/david-share/blob/master/Deep-Learning/LLM-Training-Fundamentals/DeepEP/images/15.png))
 
-#### **1. 多头注意力机制（Multi-Head Attention，MHA）**
+#### **1. Multi-Head Attention (MHA)**
 
  
-**基本概念：**
+**Basic concept:**
 
-- MHA 是 Transformer 模型中广泛使用的注意力机制。
+- MHA is the attention mechanism widely used in Transformer models.
 
-- 它通过多个并行的注意力头来捕捉序列中不同位置之间的关系。
+- It uses several parallel attention heads to capture the relationships between different positions in a sequence.
 
-  **优点：**
+  **Pros:**
 
-- 能够捕获丰富的特征表示，提升模型的表达能力。
+- Captures rich feature representations and improves the model's expressiveness.
 
-- 在处理复杂的序列任务时表现良好。
+- Performs well on complex sequence tasks.
 
-  **缺点：**
+  **Cons:**
 
-- 在推理阶段，需要缓存所有的 Key 和 Value（KV 缓存），当序列长度和模型维度增大时，会占用大量显存。
+- In the inference phase, all Keys and Values have to be cached (the KV cache); as the sequence length and model dimension grow, this takes a lot of GPU memory.
 
-- KV 缓存的大小可能成为性能瓶颈，限制了最大可处理的序列长度和批量大小。
+- The size of the KV cache can become a performance bottleneck and limits the maximum sequence length and batch size that can be handled.
 
 
 
-#### **2. 多查询注意力（Multi-Query Attention，MQA）**
-
- 
-**基本概念：**
-
-- MQA 提出了共享所有注意力头的 Key 和 Value，即所有头使用相同的 Key 和 Value，而 Queries 保持独立。
-
-- 旨在减少 KV 缓存的大小，提升推理速度。
-
-  **优点：**
-
-- 大幅减少了 KV 缓存的大小，降低了显存占用。
-
-- 提高了解码器在推理阶段的效率。
-
-  **缺点：**
-
-- 可能导致模型性能下降，尤其是在大型模型中。
-
-- 训练过程中可能出现不稳定性。
-
-#### **3. 分组查询注意力（Grouped-Query Attention，GQA）**
+#### **2. Multi-Query Attention (MQA)**
 
  
-**基本概念：**
+**Basic concept:**
 
-- GQA 是 MHA 和 MQA 的折中方案。
+- MQA shares the Key and Value across all attention heads: all heads use the same Key and Value, while the Queries stay independent.
 
-- 将注意力头分成多个子组，每个子组共享一组 Key 和 Value。
+- It aims to reduce the size of the KV cache and speed up inference.
 
-  **优点：**
+  **Pros:**
 
-- 在减少 KV 缓存大小的同时，性能优于 MQA。
+- Greatly reduces the size of the KV cache and lowers GPU memory use.
 
-- 提供了在性能和效率之间的平衡。
+- Makes the decoder more efficient in the inference phase.
 
-  **缺点：**
+  **Cons:**
 
-- 仍然需要在性能和内存占用之间进行权衡。
+- May degrade model performance, especially in large models.
 
-- 当分组数较少时，性能可能不如 MHA。
+- Training may become unstable.
 
-#### **4. 多头潜在注意力（Multi-Head Latent Attention，MLA）**
+#### **3. Grouped-Query Attention (GQA)**
 
  
-**基本概念：**
+**Basic concept:**
 
-- MLA 通过对 Key 和 Value 进行低秩联合压缩，将它们嵌入到一个潜在的低维空间中。
+- GQA is a compromise between MHA and MQA.
 
-- 在推理阶段，只需要缓存这个低维的潜在向量，大幅减少了 KV 缓存大小。
+- It splits the attention heads into several subgroups, and each subgroup shares one set of Key and Value.
 
-  **优点：**
+  **Pros:**
 
-- 显著减少了 KV 缓存的大小，提高了推理效率。
+- Reduces the size of the KV cache while performing better than MQA.
 
-- 在保持甚至超过 MHA 性能的同时，降低了内存占用。
+- Offers a balance between performance and efficiency.
 
-- 解决了 MQA 和 GQA 可能导致的性能下降问题。
+  **Cons:**
 
-  **缺点：**
+- Still requires a trade-off between performance and memory use.
 
-- 实现较为复杂，需要精细的矩阵操作和优化。
+- With few groups, performance may fall short of MHA.
 
-- 需要引入如解耦旋转位置编码（RoPE）等技术，确保在低秩空间中保持位置信息。
+#### **4. Multi-Head Latent Attention (MLA)**
+
+ 
+**Basic concept:**
+
+- MLA applies low-rank joint compression to the Key and Value and embeds them in a latent low-dimensional space.
+
+- In the inference phase, only this low-dimensional latent vector has to be cached, which greatly reduces the size of the KV cache.
+
+  **Pros:**
+
+- Significantly reduces the size of the KV cache and improves inference efficiency.
+
+- Lowers memory use while matching or even exceeding the performance of MHA.
+
+- Solves the performance degradation that MQA and GQA can cause.
+
+  **Cons:**
+
+- More complex to implement; it needs careful matrix operations and optimization.
+
+- Techniques such as decoupled Rotary Position Embedding (RoPE) are needed to keep positional information in the low-rank space.
 
 
 
-#### **总结与对比**
+#### **Summary and Comparison**
 
-- **性能方面：**
-  - **MHA** 有好的性能，但需要最大的 KV 缓存。
-  - **MQA** 虽然极大地降低了 KV 缓存，但性能可能下降。
-  - **GQA** 在性能和内存占用之间取得平衡。
-  - **MLA** 在减少 KV 缓存的同时，性能略强 MHA。
-- **内存占用：**
+- **Performance:**
+  - **MHA** performs well but needs the largest KV cache.
+  - **MQA** cuts the KV cache drastically, but performance may drop.
+  - **GQA** strikes a balance between performance and memory use.
+  - **MLA** reduces the KV cache while performing slightly better than MHA.
+- **Memory use:**
   - **MHA** > **GQA** > **MQA** ≈ **MLA**
-- **实现复杂度：**
-  - **MHA** 和 **MQA** 较为简单。
-  - **GQA** 稍复杂，需要对注意力头进行分组。
-  - **MLA** 实现最为复杂，需要引入低秩压缩和特殊的位置编码。
+- **Implementation complexity:**
+  - **MHA** and **MQA** are fairly simple.
+  - **GQA** is a little more complex, because the attention heads must be grouped.
+  - **MLA** is the most complex to implement; it needs low-rank compression and a special positional encoding.
 
-### **二、DeepEP**
 
-DeepSeek R1 的架构采用了 DeepSeekMoE。该通信库专为 MoE 模型的训练和推理设计，优化了全节点和跨节点通信，支持 NVLink 和 RDMA。它包含高吞吐量的训练与推理预填充内核、低延迟的推理解码内核，以及原生的 FP8 分发支持。灵活的 GPU 资源控制使计算和通信能够并行运行。
+### **2. DeepEP**
+
+The DeepSeek R1 architecture uses DeepSeekMoE. This communication library is designed for training and inference of MoE models; it optimizes intra-node and inter-node communication and supports NVLink and RDMA. It includes high-throughput kernels for training and inference prefilling, low-latency kernels for inference decoding, and native FP8 dispatch support. Flexible GPU resource control lets computation and communication run in parallel.
 
 ![Image](https://github.com/xinyuwei-david/david-share/blob/master/Deep-Learning/LLM-Training-Fundamentals/DeepEP/images/7.png)
 
-1. 什么是 DeepSeekMoE / DeepEP？
-   • DeepSeekMoE：
+1. What are DeepSeekMoE and DeepEP?
+   • DeepSeekMoE:
 
-- “MoE” 是 “Mixture of Experts” 的简称，即“专家混合”模型，它会把特定 Token（输入片段）分配给不同“专家”（Expert）来处理，能让大模型在同样算力下，处理更高维度或更具个性化的特征。
-- DeepSeekMoE 指的是 DeepSeek R1 架构采用的 MoE 方案和通信机制整体。
+- "MoE" is short for "Mixture of Experts". Such a model assigns specific tokens (pieces of the input) to different "experts" for processing, which lets a large model handle higher-dimensional or more specialized features with the same compute.
+- DeepSeekMoE refers to the MoE scheme and communication mechanism of the DeepSeek R1 architecture as a whole.
 
-• DeepEP：
+• DeepEP:
 
-- 是一个专门为 MoE（专家并行）设计的通信库，核心目标是如何在多 GPU、多节点之间高效地做全连接通信（All-to-All），把 Token 派发到相应的 Expert，再把结果合并回来。
-- 它支持 NVLink （同机多 GPU 间通信）和 RDMA （跨机通信），并且可在训练 & 推理（尤其是推理的 prefilling 阶段和真正的解码阶段）都用上。
+- A communication library designed specifically for MoE (expert parallelism). Its core goal is efficient all-to-all communication across many GPUs and nodes: dispatching tokens to their experts and combining the results back.
+- It supports NVLink (communication between GPUs in the same machine) and RDMA (communication across machines), and can be used in both training and inference (especially the prefilling phase and the actual decoding phase of inference).
 
-2) 为什么这么设计？
-   • MoE 模型训练和推理最大的“痛点”之一就是大量的全对全（All-to-All）通信：
+2) Why is it designed this way?
+   • One of the biggest pain points of MoE training and inference is the large amount of all-to-all communication:
 
-- 训练时，每个 Token 要找到它对应的 Expert；每个 Expert 处理完结果再合并回来，这个过程牵扯到 GPU 间、节点间大量数据交换。
-- 推理时也类似，尤其是在有多 Token、多 Expert 并发的场景，通信负载很大。
-  • DeepEP 通过硬件加速 + 通信优化 + 并行调度的方式，尽量减少通信时间，提高吞吐量或降低延迟。
-- 同时支持 FP8、BF16 等低精度，加快数据传输和计算速度。
+- During training, each token must find its expert, and after each expert has processed its tokens the results are combined back. This involves a lot of data exchange between GPUs and between nodes.
+- Inference is similar, and the communication load is heavy especially when many tokens and many experts are active at the same time.
+  • DeepEP combines hardware acceleration, communication optimization and parallel scheduling to cut communication time as much as possible and raise throughput or lower latency.
+- It also supports low precision such as FP8 and BF16 to speed up data transfer and computation.
 
-3) 主要表现在哪里？
-   • 高吞吐量（High-throughput）模式：
+3) Where does this show?
+   • High-throughput mode:
 
-- 针对训练和推理预填充（prefilling）阶段，DeepEP 提供了“normal kernels”来达到最大的带宽利用。比如集成 NVLink （可达 160 GB/s 级别）和 InfiniBand RDMA（可达 50 GB/s 左右），让多 GPU 或多节点之间数据“狂飙”。
-- 这些 Kernel 还能自动处理 FP8 分发（dispatch）和 BF16 合并（combine），对于大批量 Token（比如一次 4096 或更多）能保持非常高的吞吐。
+- For training and the inference prefilling phase, DeepEP provides "normal kernels" that make maximum use of bandwidth, for example with NVLink (up to about 160 GB/s) and InfiniBand RDMA (around 50 GB/s), so data flies between GPUs and nodes.
+- These kernels also handle FP8 dispatch and BF16 combine automatically and keep throughput very high for large token batches (for example 4096 or more at a time).
 
-• 低延迟（Low-latency）模式：
+• Low-latency mode:
 
-- 在推理解码（inference decoding）阶段，DeepEP 用了一套“纯 RDMA+最简内核”的方案，减少额外的 SM 占用，让解码时延能尽可能地缩短。
-- 例如 128 或 256 batch size 时，能在百微秒级别的延迟下把 Token 分发到远程 Expert，再把结果合并回来。
+- In the inference decoding phase, DeepEP uses a "pure RDMA + minimal kernel" approach that occupies fewer extra SMs and keeps decoding latency as short as possible.
+- For example, with a batch size of 128 or 256, it can dispatch tokens to remote experts and combine the results back with latency on the order of a hundred microseconds.
 
-• FP8 支持：
+• FP8 support:
 
-- FP8 能让数据量变小、计算加快，但对通信和算子实现要求更高。DeepEP 原生支持 FP8 分发，说明它在极限性能和省显存方面都下了功夫。
+- FP8 makes data smaller and computation faster, but places higher demands on communication and operator implementation. DeepEP's native FP8 dispatch shows that it has put real work into both peak performance and memory savings.
 
-• 弹性 GPU 资源控制：
+• Flexible GPU resource control:
 
-- 在“高吞吐”模式，DeepEP 允许手动指定要用多少个 SM 来专门跑通信算子。
-- 这样能做到“边算边传”，不会让通信堵死计算，也不会让计算挤占通信资源。效率更高。
+- In "high-throughput" mode, DeepEP lets you specify manually how many SMs are dedicated to the communication kernels.
+- This allows "compute while transferring": communication does not block computation, and computation does not crowd out communication resources. Efficiency is higher.
 
-4) 与传统做法或其他通用通信库相比有什么不同？
-   • 不同之处在于“专门为 MoE 量身定制”：
+4) How does it differ from traditional approaches or other general-purpose communication libraries?
+   • The difference is that it is "tailor-made for MoE":
 
-1. 常规的分布式通信库（如 NCCL）在全对全时效率不算太高，因为它更多是针对 All-Reduce、Broadcast 等操作做了深度优化。
-2. DeepEP 重点在 All-to-All 上，而且还细分成培训大批量（高吞吐量）和推理小批量（低延迟）两种模式，针对不同场景调优。
-3. 内置支持 FP8、BF16、NVLink、RDMA，这些加在一起让这个库在 MoE 环境下更好用。
+1. Conventional distributed communication libraries (such as NCCL) are not very efficient at all-to-all, because they are mostly deeply optimized for operations such as All-Reduce and Broadcast.
+2. DeepEP focuses on All-to-All and further splits it into two modes, large-batch training (high throughput) and small-batch inference (low latency), each tuned for its own scenario.
+3. Built-in support for FP8, BF16, NVLink and RDMA; together these make the library easier to use in an MoE environment.
 
-5) 总结：它能带来什么好处？
-   • 对于大规模 MoE 模型：
+5) Summary: what benefits does it bring?
+   • For large-scale MoE models:
 
-- 训练速度更快：大量 Token 进行 Expert 调度时的通信打包、带宽利用都更高。
-- 推理时延更低：小批量解码中也能保持相对稳定、迅速的通信过程。
-  • 对于运维和部署：
-- 能灵活分配硬件资源，比如专用多少 SM 来跑通信、不干扰计算；遇到多节点，还能利用 RDMA 做跨机高速网络，或者配合 InfiniBand 的虚拟通道（VL）做流量隔离。
-  • 对于未来扩展：
-- DeepEP 还提供了自动调优机制、对自家修改过的 NVSHMEM 有依赖，后续可以针对执行环境、网络情况做更多优化。
-  一句话来概括：
-  DeepSeek R1 里面的 DeepSeekMoE / DeepEP 通信库就是“专门为 MoE 模型的训练和推理过程，做大规模 GPU / 多节点之间全对全通信优化的工具”，既能在大批量情况下发挥超高带宽，也能在小批量推理时保持尽量低的延迟，充分利用 NVLink 和 RDMA 等硬件特性，实现性能最大化。
+- Faster training: communication packing and bandwidth utilization are better when large numbers of tokens are scheduled to experts.
+- Lower inference latency: communication stays relatively stable and fast even for small-batch decoding.
+  • For operations and deployment:
+- Hardware resources can be allocated flexibly, for example how many SMs are dedicated to communication without disturbing computation; across multiple nodes it can use RDMA for high-speed cross-machine networking, or InfiniBand virtual lanes (VL) for traffic isolation.
+  • For future extension:
+- DeepEP also provides an auto-tuning mechanism and depends on DeepSeek's own modified NVSHMEM, so more optimizations for the execution environment and network conditions are possible later.
+  In one sentence:
+  The DeepSeekMoE / DeepEP communication library in DeepSeek R1 is "a tool built specifically for the training and inference of MoE models that optimizes large-scale all-to-all communication between GPUs and across nodes". It delivers very high bandwidth with large batches, keeps latency as low as possible for small-batch inference, and makes full use of hardware features such as NVLink and RDMA to maximize performance.
 
 
 
 ------
 
-### **四、DeepGEMM**
+### **4. DeepGEMM**
 
-DeepGEMM 是一个支持 FP8 的 GEMM 库，适用于密集型和 MoE 型 GEMM 操作，支持 V3/R1 的训练和推理。它在 Hopper GPU 上实现了超过 1350+ FP8 TFLOPS 的性能，同时保持轻量化，没有繁重依赖。该库完全采用即时编译（Just-In-Time），核心逻辑仅约 300 行代码，却在大多数矩阵规模上超越了专家调优的内核。它支持密集布局和两种 MoE 布局，为不同工作负载提供灵活性。
+DeepGEMM is an FP8 GEMM library for dense and MoE GEMM operations that supports V3/R1 training and inference. It reaches 1350+ FP8 TFLOPS on Hopper GPUs while staying lightweight, with no heavy dependencies. The library is fully Just-In-Time compiled; its core logic is only about 300 lines of code, yet it beats expert-tuned kernels at most matrix sizes. It supports a dense layout and two MoE layouts, which gives flexibility for different workloads.
 
 ![Image](https://github.com/xinyuwei-david/david-share/blob/master/Deep-Learning/LLM-Training-Fundamentals/DeepEP/images/8.png)
 
-1. 什么是 DeepGEMM？
-   • DeepGEMM 是一个专门针对 FP8 精度做矩阵乘法（GEMM）运算的轻量级库。
-   • 和传统的通用 GEMM 库相比（如 cuBLAS 或者基于 CUTLASS 实现的内核），它在 Hopper GPU 上能跑到 1350+ FP8 TFLOPS，性能非常高。
-   • 它的源码结构很简单，关键内核逻辑仅 300 行左右，而且采用了“即时编译（Just-In-Time）”的方式来生成最优代码，避免繁重的编译或依赖。
+1. What is DeepGEMM?
+   • DeepGEMM is a lightweight library dedicated to matrix multiplication (GEMM) in FP8 precision.
+   • Compared with traditional general-purpose GEMM libraries (such as cuBLAS or kernels built on CUTLASS), it reaches 1350+ FP8 TFLOPS on Hopper GPUs, which is very high performance.
+   • Its source structure is simple: the key kernel logic is only about 300 lines, and it uses "Just-In-Time" compilation to generate optimal code, which avoids heavy compilation and dependencies.
 
-2) 为什么需要 DeepGEMM？
-   • 近来流行的 FP8 精度可以进一步减小张量的存储量并加快计算过程，对大模型尤其是 MoE（Mixture of Experts）场景非常有用。但常规 GEMM 内核对 FP8 的支持并不完善，或是需要复杂的修改。
-   • 在 DeepSeek V3/R1 中不仅涉及大规模密集（dense）矩阵，还涉及到专家并行（MoE）时的分组矩阵乘法，很多库不一定对这些形态做了深度优化。
-   • DeepGEMM 就针对那些常见于 MoE、推理或训练过程的矩阵规模（比如 M、N、K 维度以及分组数）做了高度定制，直接用最简洁的方式获得高性能。
+2) Why is DeepGEMM needed?
+   • FP8 precision, popular recently, further reduces tensor storage and speeds up computation, which is very useful for large models and especially for MoE (Mixture of Experts) scenarios. But conventional GEMM kernels support FP8 poorly or need complex modifications.
+   • DeepSeek V3/R1 involves not only large dense matrices but also grouped matrix multiplications for expert parallelism (MoE), and many libraries are not necessarily deeply optimized for these shapes.
+   • DeepGEMM is highly customized for the matrix sizes common in MoE, inference and training (such as the M, N, K dimensions and the number of groups) and gets high performance in the simplest way.
 
-3) 它有哪些亮点功能？
+3) What are its highlights?
 
-1. 支持密集型和 MoE 型 GEMM：可处理传统的全局 dense 矩阵，也能处理分组式、带掩码的 MoE 场景（比如不同专家分配不同 Token）。
-2. 全部基于 JIT 编译：
-   • 安装时不需要把所有可能的形状都提前编译；
-   • 运行时会根据实际的 M、N、K、大块尺寸等参数自动生成内核并编译，完全展开 MMA（Matrix Multiply-Accumulate）管线，性能更好。
-3. 轻量化：
-   • 代码量小，逻辑简单，维护起来方便；
-   • 对 CUTLASS、CuTe 一些概念做了借鉴，但不会过度依赖其模板或大型抽象。
-4. 针对 Hopper 设计：
-   • 充分利用了 Hopper 的 TMA（Tensor Memory Accelerator），通过 TMA load/store、multicast、prefetch 等技巧让数据传输效率最大化；
-   • 采用 CUDA Core 做“双层累加”（promotion），弥补 FP8 在张量核（Tensor Core）内部累加精度不足的问题。
-5. 灵活性：
-   • 同时支持不同 MoE 布局（“连续布局”和“掩码布局”），可以应对训练阶段（大批量 Token）和推理解码阶段（小批量变长 Token）；
-   • 无需过度手工调参，库里自带一套自动选择最优配置的策略。
+1. Supports dense and MoE GEMM: it handles traditional global dense matrices as well as grouped, masked MoE scenarios (for example, different experts receiving different tokens).
+2. Fully based on JIT compilation:
+   • There is no need to precompile every possible shape at install time;
+   • At runtime it generates and compiles kernels automatically from the actual M, N, K, block sizes and other parameters, and fully unrolls the MMA (Matrix Multiply-Accumulate) pipeline for better performance.
+3. Lightweight:
+   • Little code and simple logic, so it is easy to maintain;
+   • It borrows some concepts from CUTLASS and CuTe but does not depend heavily on their templates or large abstractions.
+4. Designed for Hopper:
+   • Makes full use of Hopper's TMA (Tensor Memory Accelerator), with techniques such as TMA load/store, multicast and prefetch to maximize data transfer efficiency;
+   • Uses CUDA Cores for "two-level accumulation" (promotion) to make up for the insufficient precision of FP8 accumulation inside the Tensor Cores.
+5. Flexibility:
+   • Supports different MoE layouts (a "contiguous layout" and a "masked layout"), covering both the training phase (large token batches) and the inference decoding phase (small batches of variable-length tokens);
+   • No heavy manual tuning is needed; the library comes with a strategy that selects the best configuration automatically.
 
-4) 实际性能如何？
-   • 在官方测试里，对 DeepSeek 场景常见的各种矩阵大小（比如 4096×7168、128×2112×7168 等）都做了验证。
-   • 大多数情况下，DeepGEMM 的速度要比“基于 CUTLASS 的内部专家版本”更快，可能快到 1.1x ~ 2.7x 不等，有些形状甚至可以翻倍提升。
-   • 在典型的 MoE 分组场景下，也能维持 1000+ TFLOPS 的 FP8 计算速度。
+4) How does it perform in practice?
+   • The official tests cover many matrix sizes common in DeepSeek scenarios (such as 4096×7168 and 128×2112×7168).
+   • In most cases DeepGEMM is faster than the "internal expert-tuned version based on CUTLASS", with speedups ranging from 1.1x ~ 2.7x, and some shapes even run twice as fast.
+   • In typical grouped MoE scenarios it also sustains 1000+ TFLOPS of FP8 compute.
 
-5) 使用场景
-   • 训练或推理时的密集型 GNN/Transformer/BERT 等，需要高效的 FP8 矩阵乘法；
-   • MoE 模型中，尤其是大批量训练、prefilling（推理前置计算）和小批量的解码阶段都可以调用 DeepGEMM 做分组或掩码式 GEMM；
-   • 配合 DeepEP 之类的通信库一起用，完成上层分发（dispatch）和合并（combine）后，再用 DeepGEMM 做专家内部的 FP8 乘法，加速端到端流程。
+5) Use cases
+   • Dense GNN/Transformer/BERT models and the like that need efficient FP8 matrix multiplication in training or inference;
+   • In MoE models, especially in large-batch training, prefilling (the up-front computation of inference) and small-batch decoding, DeepGEMM can be called for grouped or masked GEMM;
+   • Together with a communication library such as DeepEP: after the upper layer completes dispatch and combine, DeepGEMM performs the FP8 multiplications inside the experts and speeds up the end-to-end flow.
 
-6) 总结：为什么值得关注？
-   • DeepGEMM 面向 FP8 和 MoE，解决了“高性能矩阵计算”和“代码简单灵活”两难的问题。
-   • 通过 JIT 编译 + Hopper TMA 优化，它能在短小代码里跑出超专家调优级别的性能表现。
-   • 对开发者来说，既可以直接调用其 Python 接口，也可将其融入更大规模的分布式训练或推理流水线，轻松享受 FP8 的优点。
+6) Summary: why is it worth attention?
+   • DeepGEMM targets FP8 and MoE and resolves the dilemma between "high-performance matrix computation" and "simple, flexible code".
+   • With JIT compilation plus Hopper TMA optimization, it delivers better-than-expert-tuned performance from a small amount of code.
+   • Developers can call its Python interface directly or integrate it into larger distributed training or inference pipelines and enjoy the benefits of FP8 with ease.
 
-一句话概括：DeepGEMM 就是一个极简但能爆发高性能的 FP8 GEMM 库，既可以搞定常规场景，又能灵活适配 MoE 的分组需求，让 Hopper GPU 的算力被充分释放。
+In one sentence: DeepGEMM is a minimal FP8 GEMM library with explosive performance; it handles conventional scenarios and adapts flexibly to the grouping needs of MoE, fully unleashing the compute of Hopper GPUs.
 
 
 
-### **五、DualPipe 和 EPLB**
 
-在专家并行（EP）中，不同专家被分配到不同 GPU 上，可能会导致工作负载不平衡。DeepSeek-V3 通过“冗余专家”策略解决了这一问题，复制高负载专家并以启发式方法分配以达到平衡。组限制专家路由（Group-Limited Expert Routing）通过将同组专家尽可能放置在同一节点上，进一步减少跨节点数据流量。开源的 `eplb.py` 算法计算了平衡的专家复制与分配。他们还引入了 DualPipe，这是一种双向流水线并行算法，能够完全重叠正向与反向计算-通信阶段，同时减少流水线气泡。
+### **5. DualPipe and EPLB**
+
+In expert parallelism (EP), different experts are assigned to different GPUs, which can unbalance the workload. DeepSeek-V3 solves this with a "redundant experts" strategy: it duplicates heavily loaded experts and places them heuristically to achieve balance. Group-Limited Expert Routing further reduces inter-node traffic by placing experts of the same group on the same node whenever possible. The open-source `eplb.py` algorithm computes a balanced replication and placement of experts. They also introduced DualPipe, a bidirectional pipeline-parallel algorithm that fully overlaps the forward and backward computation-communication phases while reducing pipeline bubbles.
 
 ![Image](https://github.com/xinyuwei-david/david-share/blob/master/Deep-Learning/LLM-Training-Fundamentals/DeepEP/images/9.png)
 
-1. 背景：Expert Parallelism 为什么需要“负载均衡”？
-   • 在 MoE（专家混合）模型中采用 Expert Parallelism（EP）时，每个“专家”被分配到不同的 GPU 上处理不同的 Token。
-   • 问题在于：专家处理的工作量可能不一样（有的专家很忙，有的专家空闲），会导致 GPU 之间负载不平衡，整体训练或推理吞吐就被拉低。
-   • 深度学习系统规模一旦变大，这种不均衡就会更明显，影响模型效率。
+1. Background: why does Expert Parallelism need "load balancing"?
+   • When an MoE (Mixture of Experts) model uses Expert Parallelism (EP), each "expert" is assigned to a different GPU and processes different tokens.
+   • The problem is that experts may have different workloads (some are very busy, others idle), which unbalances the load across GPUs and drags down overall training or inference throughput.
+   • As deep learning systems grow, this imbalance becomes more pronounced and hurts model efficiency.
    
-2. EPLB：如何解决专家负载不均衡？
-   • 重复专家（redundant experts）策略
+2. EPLB: how does it solve expert load imbalance?
+   • The redundant experts strategy
 
-- DeepSeek-V3 在遇到“过热”的专家时，直接把它复制多份，让更多 GPU 协同承担这个专家的工作，从而分摊压力。
-  • 组限制的专家路由（group-limited gating）
+- When DeepSeek-V3 encounters an "overheated" expert, it simply makes several copies of it so that more GPUs share that expert's work and spread the pressure.
+  • Group-limited expert routing (group-limited gating)
 
-- 把同一专家组（group）的专家偏向放在同一个节点里，减少跨节点间的数据传输；
+- Experts of the same expert group are preferably placed on the same node, which reduces data transfer between nodes;
 
-- 能减轻网络带宽压力，训练/推理更顺畅。
-  • EPLB 开源算法（eplb.py）
+- This relieves the pressure on network bandwidth and makes training and inference run more smoothly.
+  • The open-source EPLB algorithm (eplb.py)
 
-- 它会根据每个专家的“预估负载”来计算如何复制、如何在节点和 GPU 上分配；
+- Based on each expert's "estimated load", it computes how to replicate the experts and how to place them on nodes and GPUs;
 
-- 核心目标就是让各个 GPU 的负载尽量“平衡”，既提高硬件利用率，也降低网络通信开销。
-  • 分层（hierarchical）和全局（global）两种策略
+- Its core goal is to keep the load of every GPU as "balanced" as possible, which raises hardware utilization and lowers network communication overhead.
+  • Two policies: hierarchical and global
 
-- 分层策略：适用于“专家组的数量能够被节点数整除”的场景，会先做组到节点的平衡，再做节点内复制和分配；
+- Hierarchical policy: for cases where "the number of expert groups is divisible by the number of nodes"; it first balances groups across nodes, then replicates and places experts within each node;
 
-- 全局策略：适用于更松散情况，先无视组的概念，全局地复制和放置专家，然后再分配到 GPU 上。
-
-
-1. DualPipe：为什么要“正反向双向流水（bidirectional pipeline）”？
-   • 传统流水并行（pipeline parallelism）
-
-- 通常把网络的不同阶段拆开，先做完前向（forward）再做后向（backward），或者在一定程度上分多个微批次（micro-batch）流水化。
-
-- 缺点：在前向和后向转换时，可能出现“流水空泡”（pipeline bubble），即资源闲置没被充分利用。
-  • DualPipe 的思路
-
-- 将前向和后向计算-通信阶段做最大程度的重叠（overlap），让 GPU 在做前向计算的同时，可以开始后向通信，或者另一端正在做后向计算时，前向也在通信等等。
-
-- 这样“正向流水”和“反向流水”可以在时间轴上交错执行，减少等待时间，降低流水空泡。
-  • 好处
-
-- 提升整体吞吐：更少的泡泡（idle time）意味着更多算力被利用；
-
-- 内存压力合理：相比传统流水或 1F1B 策略，DualPipe 的阶段划分和调度能控制激活（activation）及参数的峰值占用。
-
-- 对大规模分布式训练尤其有用，平时网络带宽与计算都很“吃紧”，DualPipe 这一招能让网络传输和计算叠加起来，减少总时长。
+- Global policy: for looser cases; it ignores the notion of groups, replicates and places experts globally, and then assigns them to GPUs.
 
 
-1. 实际上怎么用？
-   • EPLB 部署：
+1. DualPipe: why a "bidirectional pipeline" for forward and backward?
+   • Traditional pipeline parallelism
 
-- 先根据历史运行统计或人工估计，得到每个专家的负载；
-- 把负载信息传给 eplb.py（或者你自己封装的接口），它就会输出专家复制（replication）和放置（placement）计划；
-- 在 DeepSeek-V3 的框架里，这个结果会被用来初始化模型的 Expert 并行部分。
-  • DualPipe 部署：
-- 在进行流水并行（pipeline parallelism）的时候，用 DualPipe 算法的调度策略，安排前向和后向的计算/通信顺序；
-- 需要在代码里实现 overlapped_forward_backward 这样的接口（例如在官方示例 example.py 里可见），把 DualPipe 的调度嵌进去。
+- Usually splits the network into stages and runs the forward pass first and then the backward pass, or pipelines them to some extent across several micro-batches.
 
-5) 总体收益
-   • 整体训练或推理效率提升：
+- Drawback: when switching between forward and backward, "pipeline bubbles" can appear, i.e., resources sit idle and are not fully used.
+  • The idea behind DualPipe
 
-- EPLB 通过负载均衡，让每块 GPU “各司其职”，不再出现“某块卡特别忙，其他卡闲着”的浪费；
+- Overlap the forward and backward computation-communication phases as much as possible, so that a GPU can start backward communication while it does forward computation, or communicate for the forward pass while the other end is doing backward computation, and so on.
 
-- DualPipe 把前向后向流水化到极致，减少等待、压缩空泡。
-  • 资源利用率更高：
+- The "forward pipeline" and the "backward pipeline" then interleave on the timeline, which cuts waiting time and reduces pipeline bubbles.
+  • Benefits
 
-- GPU 算力、网络带宽都会被恰到好处地分配和调度。
-  • 规模可扩展：
+- Higher overall throughput: fewer bubbles (idle time) mean more compute is put to use;
 
-- 面向多节点时，Group-limited routing + DualPipe + EPLB 的组合也能发挥出大规模水平扩展的威力。
-  一句话概括：
-  EPLB + DualPipe 就是 DeepSeek-V3 在 Expert Parallelism 和流水并行层面上的“双管齐下”优化方案：一个专注于解决“专家负载不均衡”，另一个专注于“把前向后向流水尽可能重叠”，两者共同提升模型训练/推理的整体效率。
+- Reasonable memory pressure: compared with traditional pipelining or the 1F1B schedule, DualPipe's stage partitioning and scheduling keep the peak memory used by activations and parameters under control.
+
+- Especially useful for large-scale distributed training, where network bandwidth and compute are usually both "tight"; DualPipe lets network transfer and computation overlap and shortens the total time.
 
 
+1. How is it used in practice?
+   • Deploying EPLB:
 
-### **六、Fire-Flyer 文件系统（3FS）**
+- First obtain each expert's load from historical runtime statistics or manual estimates;
+- Pass the load information to eplb.py (or your own wrapper interface), and it outputs a plan for expert replication and placement;
+- In the DeepSeek-V3 framework, this result is used to initialize the expert-parallel part of the model.
+  • Deploying DualPipe:
+- When running pipeline parallelism, use the DualPipe scheduling policy to arrange the order of forward and backward computation and communication;
+- An interface such as overlapped_forward_backward has to be implemented in the code (see the official example.py) to plug in the DualPipe schedule.
 
-Fire-Flyer 文件系统是为 AI 工作负载设计的高性能分布式文件系统。它利用 SSD 和 RDMA 网络实现共享存储，简化分布式应用开发。它支持数据准备、随机访问数据加载器、高吞吐量检查点，以及推理的 KV 缓存。
+5) Overall benefits
+   • Better overall training or inference efficiency:
+
+- EPLB balances the load so that each GPU "does its own share", with no more waste where "one GPU is very busy while the others sit idle";
+
+- DualPipe pipelines forward and backward to the extreme, reducing waiting and squeezing out bubbles.
+  • Higher resource utilization:
+
+- GPU compute and network bandwidth are allocated and scheduled just right.
+  • Scalability:
+
+- Across multiple nodes, the combination of group-limited routing + DualPipe + EPLB also delivers the full power of large-scale horizontal scaling.
+  In one sentence:
+  EPLB + DualPipe is DeepSeek-V3's "two-pronged" optimization at the level of Expert Parallelism and pipeline parallelism: one focuses on solving "expert load imbalance", the other on "overlapping the forward and backward pipelines as much as possible", and together they improve the overall efficiency of model training and inference.
+
+
+
+### **6. Fire-Flyer File System (3FS)**
+
+The Fire-Flyer File System is a high-performance distributed file system designed for AI workloads. It uses SSDs and RDMA networks to provide shared storage and simplify the development of distributed applications. It supports data preparation, random-access data loaders, high-throughput checkpointing, and the KV cache for inference.
 
 ![Image](https://github.com/xinyuwei-david/david-share/blob/master/Deep-Learning/LLM-Training-Fundamentals/DeepEP/images/10.png)
 
-1. 什么是 Fire-Flyer File System (3FS)？
-   • 3FS 是一个面向 AI 工作负载的高性能分布式文件系统。
-   • 它以 SSD + RDMA 为核心，提供一层共享存储，让所有计算节点都可以方便地读取、写入海量数据；
-   • 与常见的分布式存储相比，3FS 专门针对大规模训练、推理等场景做了优化，比如多节点并发读写、大批量随机访问、海量 checkpoint 等。
+1. What is the Fire-Flyer File System (3FS)?
+   • 3FS is a high-performance distributed file system for AI workloads.
+   • Built around SSD + RDMA, it provides a shared storage layer that lets every compute node read and write massive amounts of data easily;
+   • Compared with common distributed storage, 3FS is optimized specifically for large-scale training and inference, for example concurrent reads and writes from many nodes, large-scale random access and huge numbers of checkpoints.
    
-2. 它有什么亮点特性？
+2. What are its highlights?
    
-1. Disaggregated 架构
+1. Disaggregated architecture
 
-   - 把许多 SSD 组合成一个大容量、高吞吐的存储池，再配合高速网卡（如 InfiniBand），使得计算节点不必局限于本地存储，就能获取远端 SSD 的高带宽。
-   - 应用层不用过度关心“数据到底在哪个节点上”，减少了存储热点和本地/远端访问差异。
+   - Combines many SSDs into a large, high-throughput storage pool and pairs it with high-speed NICs (such as InfiniBand), so compute nodes are not limited to local storage and can get the high bandwidth of remote SSDs.
+   - The application layer does not need to care much about "which node the data is actually on", which reduces storage hotspots and the difference between local and remote access.
 
-2. 强一致性 (CRAQ)
+2. Strong consistency (CRAQ)
 
-   - 通过“链式复制 + 分配查询 (Chain Replication with Apportioned Queries)”来实现强一致性，保证数据不会出现“读到脏数据”之类的问题；
-   - 对分布式应用来说，这能简化很多并发读写的逻辑。
+   - Achieves strong consistency through "Chain Replication with Apportioned Queries", which ensures there are no problems such as "reading dirty data";
+   - For distributed applications, this simplifies much of the logic for concurrent reads and writes.
 
-3. 标准文件接口
+3. Standard file interface
 
-   - 用户可以像操作本地文件夹一样管理大规模数据，不必学习新的 API；
-   - 底层利用了事务型 KV 存储（比如 FoundationDB）来追踪元数据，保证操作的一致性和可扩展性。
+   - Users can manage large-scale data just like a local folder, with no new API to learn;
+   - Underneath, a transactional KV store (such as FoundationDB) tracks the metadata, which keeps operations consistent and scalable.
 
-4. 针对 AI 的多种功能场景
+4. Many AI-specific use cases
 
-   - 数据准备（Data Preparation）：方便组织预处理后的数据、管理中间输出；
+   - Data Preparation: makes it easy to organize preprocessed data and manage intermediate outputs;
 
-   - 随机访问 Dataloader：支持随机抽取训练样本，减少重复搬运、支持分布式并发；
+   - Random-access dataloader: supports random sampling of training examples, reduces repeated data movement and supports distributed concurrency;
 
-   - 高吞吐 Checkpoint：可以在大规模训练时快速保存模型参数；
+   - High-throughput checkpointing: model parameters can be saved quickly during large-scale training;
 
-   - KVCache（Key-Value 缓存）用于推理：
-     • 推理时常见的 KV 缓存（例如存储 decoder 的 K、V 矩阵）量极大，如果用 DRAM 容量会很昂贵；
-     • 3FS 提供“SSD + RDMA”式 KVCache，能在大量数据场景下保持不错的带宽和读写延迟，同时成本更低。
+   - KVCache (Key-Value cache) for inference:
+     • The KV cache common in inference (for example, storing the decoder's K and V matrices) is very large, and keeping it in DRAM would be expensive;
+     • 3FS provides an "SSD + RDMA" KVCache that keeps decent bandwidth and read/write latency for large data volumes at a lower cost.
 
-1. 为什么需要 3FS？
-   • 大模型训练/推理会产生极其庞大的数据读写需求（训练集、预处理中间结果、模型参数/梯度以及推理时需要的 KVCache）。
-   • 普通存储系统如果没有高并发能力，或者没有为 AI 训练的工作模式做适配，可能会成为瓶颈。
-   • 3FS 利用了现代 SSD、RDMA 等硬件组合，再加上一些分布式协议上的改进，可以让多节点同时高效读写海量数据，把存储瓶颈降到最低。
+1. Why is 3FS needed?
+   • Large-model training and inference generate enormous read/write demands (training sets, intermediate preprocessing results, model parameters/gradients, and the KVCache needed for inference).
+   • An ordinary storage system without high concurrency, or not adapted to the way AI training works, can become a bottleneck.
+   • 3FS combines modern hardware such as SSDs and RDMA with improvements to distributed protocols, so that many nodes can read and write massive data efficiently at the same time and the storage bottleneck is kept to a minimum.
    
-2. 性能和实际效果
-   • 3FS 官方给出了多节点大规模测试数据：
+2. Performance and real-world results
+   • 3FS has published large-scale multi-node test data:
 
-- 180 多个存储节点，数百块高带宽网卡，最终汇总可达到 6.6 TiB/s 的吞吐量；
+- More than 180 storage nodes and hundreds of high-bandwidth NICs, reaching an aggregate throughput of 6.6 TiB/s;
 
-- 在 GraySort 等基准测试中，也展现了非常可观的数据处理速度；
+- Benchmarks such as GraySort also showed very impressive data processing speed;
 
-- KVCache 读速度峰值可到 40 GiB/s，同时可以配合后台 GC（垃圾回收）处理删除操作。
-  • 这些指标说明：对于大规模训练或推理场景，3FS 可以充分发挥网络带宽和 SSD 的潜力，并且具备良好的一致性和易用性。
+- KVCache read throughput peaks at 40 GiB/s, while background GC (garbage collection) handles deletions at the same time.
+  • These figures show that for large-scale training or inference, 3FS can make full use of network bandwidth and SSDs while offering good consistency and ease of use.
 
-1. 社区和影响
-   • 据说 DeepSeek AI 的大模型 R1 在训练时仅花了数百万美元的计算成本，有赖于他们一系列“低开销、高效率”的软件栈，3FS 可能就在其中扮演了重要角色。
-   • 3FS 也帮助他们在推理服务上实现非常低价的 API 接口；同时，这些库和内核开源后，在社区上已经获得了上千甚至上万的 star，可见其影响力。
-   一句话总结：
-   Fire-Flyer File System (3FS) 就是一款针对 AI 训练和推理打造的高性能分布式文件系统，用 SSD + RDMA 提供一层高带宽、强一致的共享存储，并内置了专门支持数据准备、随机 dataloader、高速 checkpoint、KVCache 等多种 AI 核心需求。对大规模分布式训练或推理来说，3FS 能显著简化开发、提升吞吐，同时保持相对低的使用成本。
+1. Community and impact
+   • DeepSeek AI's large model R1 reportedly cost only a few million US dollars of compute to train, thanks to their "low-overhead, high-efficiency" software stack, in which 3FS may have played an important part.
+   • 3FS also helped them offer very low-priced APIs for inference; and since these libraries and kernels were open-sourced, they have gained thousands or even tens of thousands of stars in the community, which shows their influence.
+   In one sentence:
+   The Fire-Flyer File System (3FS) is a high-performance distributed file system built for AI training and inference. It uses SSD + RDMA to provide a high-bandwidth, strongly consistent shared storage layer, with built-in support for core AI needs such as data preparation, random-access dataloaders, fast checkpointing and the KVCache. For large-scale distributed training or inference, 3FS significantly simplifies development and raises throughput while keeping usage costs relatively low.
 
-## DeepEP详解
 
-**DeepEP = 精确分桶 + 多路 P2P 并发 + 后台 DMA**
-在 H100-NVLink3 + IB-NDR400 环境下，只需一行
+## DeepEP in Detail
+
+**DeepEP = precise bucketing + concurrent multi-path P2P + background DMA**
+On H100-NVLink3 + IB-NDR400, a single line
 
 ```
 recv, hdl, _ = deep_ep.Buffer.dispatch(...)
 ```
 
-即可把原本阻塞的 NCCL All-to-All 换成异步 P2P 传输，并与计算深度重叠：
-– 训练主路径几乎不再受 NIC 吞吐限制
-– 自回归推理（batch = 1，≤2 k ctx）单 token 延迟可低至 **0.4 ms**
+is all it takes to replace a blocking NCCL All-to-All with asynchronous P2P transfers that overlap deeply with computation:
+– The main training path is almost no longer limited by NIC throughput
+– Per-token latency of auto-regressive inference (batch = 1, ≤2 k ctx) can drop to **0.4 ms**
 
 
 
-也就是说：DeepEP 把一次同步 **NCCL All-to-All** 通信拆成 **同一 kernel 内并发触发的多条 GPU-to-GPU DMA**：
-Router 先把 *必须跨卡* 的 token 按目的 GPU **分桶**并 **FP8 压缩**成小包，然后通过 NVLink 或 RDMA 后台直写。
+In other words, DeepEP splits one synchronous **NCCL All-to-All** communication into **multiple GPU-to-GPU DMAs triggered concurrently within the same kernel**:
+The Router first sorts the tokens that *must cross GPUs* into **buckets** by destination GPU and **compresses them to FP8** in small packets, then writes them directly in the background over NVLink or RDMA.
 
-- 传输数据量 60–70 %
+- Transferred data volume: 60–70 %
 
-- 纯通信往返开销 **< 0.15 ms**
+- Pure communication round-trip overhead **< 0.15 ms**
 
-- 单 token 完整推理延迟降至 **0.38–0.45 ms**
-  通信几乎不再是 MoE 瓶颈。
+- Complete single-token inference latency drops to **0.38–0.45 ms**
+  Communication is almost no longer the MoE bottleneck.
 
   
 
-1. 什么是 bucket？
+1. What is a bucket?
 
-在 Dispatch 之前，Router 会把「要发往同一目标 GPU 的 token」先收集到一个临时的小袋子里。
-这个装同一目的地数据的小袋子，就俗称 **bucket（桶）**。
-换句话说：
-• bucket→G1 = “准备发给 GPU-1 的那一批 token”
-• bucket→G2 = “准备发给 GPU-2 的那一批 token”
-……
+Before Dispatch, the Router first collects "the tokens bound for the same target GPU" into a small temporary bag.
+This small bag holding the data for one destination is commonly called a **bucket**.
+In other words:
+• bucket→G1 = "the batch of tokens about to be sent to GPU-1"
+• bucket→G2 = "the batch of tokens about to be sent to GPU-2"
+…
 
-举例场景中一共有 4 块 GPU（GPU-0 … GPU-3）。
-Router-0 把自己手里的所有 token 逐个查看后，发现它们需要的专家分布在 4 块 GPU 上，于是就分出了 4 个桶：
+The example scenario has 4 GPUs in total (GPU-0 … GPU-3).
+Router-0 looks through all of its tokens one by one, finds that the experts they need are spread over 4 GPUs, and therefore creates 4 buckets:
 
 ```
 bucket→G0  bucket→G1  bucket→G2  bucket→G3
 ```
 
-这样做的好处：一旦进入通信层（all-to-all / nvshmem_put），发送方只需把每个桶整体丢给对应的 GPU，对端就能一次性收下属于自己的部分，减少拆包组包开销。
+The benefit: once in the communication layer (all-to-all / nvshmem_put), the sender only has to hand each bucket as a whole to the matching GPU, and the receiver can take in its own part in one go, which reduces the overhead of unpacking and repacking.
 
 
 
-下面是一段**纯举例**的路由结果（方便说明概念，真实数字每个 batch 都会变）：
+Below is a **purely illustrative** routing result (to explain the concept; the real numbers change with every batch):
 
-| token ID | Router 选中的第一专家编号 | 该专家所在 GPU |
+| token ID | First expert chosen by the Router | GPU hosting that expert |
 | -------- | ------------------------- | -------------- |
-| 0        | #12                       | GPU-0 (本地)   |
+| 0        | #12                       | GPU-0 (local)  |
 | 1        | #78                       | GPU-1          |
 | 2        | #130                      | GPU-1          |
 | …        | …                         | …              |
 
-统计下来也许得到：
+The totals might be:
 
-- 有 **60 个 token** 选中的专家都在本地 GPU-0
-  → 放进 `bucket→G0`，其实留在本地不用真发，图里就写 “(本地60tok)”。
-- 有 **20 个 token** 需要去 GPU-1
-  → 放进 `bucket→G1 (20tok)`。
-- 有 **15 个 token** 需要去 GPU-2
-  → 放进 `bucket→G2 (15tok)`。
-- 有 **5 个 token** 需要去 GPU-3
-  → 放进 `bucket→G3 (5tok)`。
+- **60 tokens** chose experts that are all on the local GPU-0
+  → they go into `bucket→G0`; they actually stay local and are never sent, which is why the figure shows "(local 60tok)".
+- **20 tokens** need to go to GPU-1
+  → they go into `bucket→G1 (20tok)`.
+- **15 tokens** need to go to GPU-2
+  → they go into `bucket→G2 (15tok)`.
+- **5 tokens** need to go to GPU-3
+  → they go into `bucket→G3 (5tok)`.
 
-不同 bucket 里的 token 数完全取决于路由打分的结果，所以它们大小不一样很正常。
+The number of tokens in each bucket depends entirely on the routing scores, so it is perfectly normal for the buckets to differ in size.
 
-**小结**
+**Summary**
 
-“bucket→G0 (本地60tok)” 这一行只是在示例里告诉你：
-Router-0 决定有 60 个 token 要交给 **本机** 的专家，所以放进属于自己 GPU 的 bucket；其余 40 个 token（20+15+5）要发到别的 GPU，于是分成三个小桶分别寄出。
+The line "bucket→G0 (local 60tok)" in the example simply tells you:
+Router-0 decided that 60 tokens go to experts on **this machine**, so they are put into the bucket of its own GPU; the other 40 tokens (20+15+5) must go to other GPUs, so they are split into three small buckets and sent off.
 
-实际运行时，每个 batch、每个 GPU 的 bucket 数量都会动态变化，但流程完全一样。
+At runtime the number of buckets changes dynamically for every batch and every GPU, but the flow is exactly the same.
 
 
 
-技术术语：
+Technical terms:
 
-| 缩写               | 全称                       | 本文语义                              |
+| Abbreviation       | Full name                  | Meaning in this article               |
 | ------------------ | -------------------------- | ------------------------------------- |
-| MoE                | Mixture-of-Experts         | 稀疏激活的大模型结构                  |
-| Expert             | —                          | 通常是一段两层 MLP (FFN)              |
-| Dispatch / Combine | —                          | token→Expert / Expert→token 的通信    |
-| FP8                | 8-bit float                | E4M3 或 E5M2，DeepEP 只在链路上传输用 |
-| NVLink             | NVIDIA GPU 互连            | ≈ 150 GB/s（Hopper 单向理论）         |
-| RDMA               | Remote DMA over InfiniBand | ≈ 35–38 GB/s（400 GbE CX-7 实测）     |
-| SM                 | Streaming Multiprocessor   | GPU 里的“核心簇”                      |
-| QP                 | Queue Pair                 | RDMA 中的“通信通道”                   |
+| MoE                | Mixture-of-Experts         | Large-model architecture with sparse activation |
+| Expert             | —                          | Usually a two-layer MLP (FFN)         |
+| Dispatch / Combine | —                          | token→Expert / Expert→token communication |
+| FP8                | 8-bit float                | E4M3 or E5M2; DeepEP uses it only for transfer over the link |
+| NVLink             | NVIDIA GPU interconnect    | ≈ 150 GB/s (Hopper, one direction, theoretical) |
+| RDMA               | Remote DMA over InfiniBand | ≈ 35–38 GB/s (400 GbE CX-7, measured) |
+| SM                 | Streaming Multiprocessor   | A "core cluster" inside the GPU       |
+| QP                 | Queue Pair                 | A "communication channel" in RDMA     |
 
 
 
-**DeepSeek的数据类型**
+**DeepSeek's data types**
 
-“正向用 FP8、反向梯度用 FP16”是当下几家大模型框架（DeepSpeed、Megatron-LM、NVIDIA Transformer Engine 等）常见的一种 **混合精度训练策略**，核心目的是在**不牺牲精度的前提下进一步压缩显存与带宽**。下面把几件容易混淆的事拆开说明：
+"FP8 for the forward pass, FP16 for the backward gradients" is a **mixed-precision training strategy** common in several large-model frameworks today (DeepSpeed, Megatron-LM, NVIDIA Transformer Engine and others). Its core purpose is to **compress GPU memory and bandwidth further without sacrificing accuracy**. Below I untangle a few things that are easily confused:
 
-1. FP8 是算什么的？
-   • 目前工业界主流的 FP8 有两种格式：`E4M3` 和 `E5M2`（分别 4 位或 5 位指数，3/2 位尾数）。
-   • 典型使用：
-   – **正向权重、激活张量** → FP8 存储 + FP8 TensorCore 计算
-   – **梯度张量** → 仍保留 FP16/BF16
-   – **优化器状态** → 通常 FP32（Adam m/v）或 8-bit 量化（Adafactor 也有 16-bit 方案）
-2. 为什么反向不用 FP8？
-   • 梯度分布更尖锐、更容易在极低位宽下溢出 / 欠精度。
-   • 业界实测在 GPT-3 / GPT-NeoX 规模上：
-   – 正向 FP8 + 反向 FP16 → 收敛曲线与全 FP16/BF16 几乎重合
-   – 正反都 FP8 → 需要复杂的 loss-scaling、分段 re-casting 才能收敛，收益不大
-3. 硬件要求
-   • **A100（Ampere）**：TensorCore 支持 FP16/BF16/TF32/INT8，但不支持原生 FP8；想用 FP8 只能在 CUDA 里做软件 emulation，几乎没加速效果。
-   • **H100（Hopper）/GH200**：原生 FP8 TensorCore，峰值 4 PFLOPS（FP8, 2:1）；所以大多数“FP8 正向”案例默认你手里是 H100。
-   • **其他加速器**：例如 AMD MI300A 支持 FP8 (E4M3)，但生态仍在补。所以如果你用的是 **“FP16 加速器”**（如 A100），就算代码里写了 FP8，最终也会 fallback 到 FP16 路径，既得不到速度，也得不到显存节省。
-4. DeepSeek / DeepSpeed / Transformer Engine 的差异
-   • 如果你指的是 **DeepSpeed**（微软开源框架），它的 **FP8 training** 模块就是“正向 FP8 / 反向 FP16”。
-   • **DeepSeek**（非微软、做检索/模型开源的那个团队）目前公开 repo 里并没有 FP8 训练代码，多数还是 FP16/BF16 混合精度。
-   • **NVIDIA Transformer Engine** 则提供了 E4M3/E5M2 的 kernel，实现方式与 DeepSpeed FP8 基本一致。
-5. 总结对应关系
-   | 流程阶段 | 张量类型 | 建议位宽 | 硬件依赖 |
+1. What is FP8 used for?
+   • The industry currently has two mainstream FP8 formats: `E4M3` and `E5M2` (4 or 5 exponent bits and 3 or 2 mantissa bits respectively).
+   • Typical use:
+   – **Forward weights and activation tensors** → FP8 storage + FP8 TensorCore compute
+   – **Gradient tensors** → still kept in FP16/BF16
+   – **Optimizer states** → usually FP32 (Adam m/v) or 8-bit quantized (Adafactor also has a 16-bit scheme)
+2. Why not use FP8 in the backward pass?
+   • Gradient distributions are sharper and more prone to overflow or loss of precision at very low bit widths.
+   • Industry measurements at GPT-3 / GPT-NeoX scale:
+   – Forward FP8 + backward FP16 → the convergence curve almost coincides with full FP16/BF16
+   – FP8 in both directions → needs complex loss scaling and segmented re-casting to converge, with little benefit
+3. Hardware requirements
+   • **A100 (Ampere)**: the TensorCores support FP16/BF16/TF32/INT8 but not native FP8; FP8 can only be emulated in software in CUDA, with almost no speedup.
+   • **H100 (Hopper)/GH200**: native FP8 TensorCores, peak 4 PFLOPS (FP8, 2:1); that is why most "FP8 forward" cases assume you have an H100.
+   • **Other accelerators**: AMD MI300A, for example, supports FP8 (E4M3), but the ecosystem is still catching up. So if you use an **"FP16 accelerator"** (such as the A100), even if your code says FP8, it eventually falls back to the FP16 path, and you get neither the speed nor the memory savings.
+4. Differences between DeepSeek, DeepSpeed and Transformer Engine
+   • If you mean **DeepSpeed** (Microsoft's open-source framework), its **FP8 training** module is "forward FP8 / backward FP16".
+   • **DeepSeek** (not Microsoft; the team that does retrieval and open-source models) currently has no FP8 training code in its public repos; most of it is still FP16/BF16 mixed precision.
+   • **NVIDIA Transformer Engine** provides E4M3/E5M2 kernels, implemented in essentially the same way as DeepSpeed FP8.
+5. Summary of the mapping
+   | Phase | Tensor type | Recommended bit width | Hardware dependency |
    | -------- | -------- | -------- | -------- |
-   | 正向 | 权重 / 激活 | **FP8** (E4M3/E5M2) | H100/Hopper 必须 |
-   | 反向 | 梯度 | **FP16** 或 BF16 | A100 及以上都 OK |
-   | 优化器 | m/v, 统计 | FP32 或 8-bit 量化 | 与显卡无关 |
+   | Forward | Weights / activations | **FP8** (E4M3/E5M2) | H100/Hopper required |
+   | Backward | Gradients | **FP16** or BF16 | A100 and above are all OK |
+   | Optimizer | m/v, statistics | FP32 or 8-bit quantized | Independent of the GPU |
 
-若你正在用 A100 或其他仅支持 FP16 的 GPU，想尝试 FP8，基本只能获得“学术实验”价值；真正的显存/带宽/速度收益须等到手上有 Hopper 级硬件。
+If you are using an A100 or another GPU that only supports FP16 and want to try FP8, you will basically get only "academic experiment" value; the real memory, bandwidth and speed gains have to wait until you have Hopper-class hardware.
 
-## DeepSeek V3/R1推理示意图
+## DeepSeek V3/R1 Inference Diagrams
 
-我们先看V3/R1 整体架构如下：
+First, here is the overall V3/R1 architecture:
 
 ``` 
 Input Token IDs
@@ -1376,165 +1379,165 @@ Softmax / Sampling  →  next-token prediction
 
 **Key notes:**
 
-1. Dense Block 1-3 为密集的 "warm-up layers"：完全的 dense transformer blocks，通过完整的前馈网络达到在 MoE 路由前稳定特征表达的目的。
-2. 从 MoE Block 4 开始直至第 61 层，每层都用 Router 和 MoE 专家（1 个共享专家+256 个路由专家）代替 dense FFN，同时引入跨 GPU 通信（两次跨卡通讯： Dispatch / Combine）。
-3. 最终的全局 LayerNorm 和 LM Head 将隐藏状态转为最终的词表 logits。LM Head 通常权重与初始 Embedding 层共享。
+1. Dense Blocks 1-3 are dense "warm-up layers": full dense transformer blocks that use a complete feed-forward network to stabilize the feature representation before MoE routing.
+2. From MoE Block 4 up to layer 61, every layer replaces the dense FFN with a Router and MoE experts (1 shared expert + 256 routed experts) and introduces cross-GPU communication (two cross-GPU transfers: Dispatch / Combine).
+3. The final global LayerNorm and LM Head turn the hidden states into the final vocabulary logits. The LM Head usually shares its weights with the initial Embedding layer.
 
-### 推理的两个阶段与具体特点
+### The Two Phases of Inference and Their Characteristics
 
-模型推理分为两个阶段：**Prefill 阶段** 和 **Decode 阶段**:
+Model inference has two phases: the **Prefill phase** and the **Decode phase**:
 
 ![images](https://github.com/xinyuwei-david/david-share/blob/master/Deep-Learning/LLM-Training-Fundamentals/DeepEP/images/6.png)
 
-#### （1）Prefill 阶段：
+#### (1) Prefill phase:
 
-- 一次性并行处理所有输入 Token，生成每个 Token 的隐藏状态，用于后续生成阶段或其它任务。
-- 不需要读取 KV-Cache，但会为 Decode 阶段创建和存储 KV-Cache。
+- Processes all input tokens in parallel in one pass and produces a hidden state for each token, for use in the subsequent generation phase or in other tasks.
+- Does not need to read the KV-Cache, but creates and stores the KV-Cache for the Decode phase.
 
 ![images](https://github.com/xinyuwei-david/david-share/blob/master/Deep-Learning/LLM-Training-Fundamentals/DeepEP/images/4.png)
 
-#### （2）Decode 阶段：
+#### (2) Decode phase:
 
-- 自回归逐个生成输出 Token，每次仅输入一个新 Token，使用 Prefill 阶段的 KV-Cache 进行加速。
-- 每一层模型的 Self-Attention 会利用已有的 KV 缓存加速计算过程，减少重复计算开销。
+- Generates output tokens one by one auto-regressively; each step takes only one new token as input and uses the KV-Cache from the Prefill phase to speed things up.
+- The Self-Attention in every layer uses the existing KV cache to speed up computation and avoid repeated work.
 
 ![images](https://github.com/xinyuwei-david/david-share/blob/master/Deep-Learning/LLM-Training-Fundamentals/DeepEP/images/5.png)
 
-#### Prefill 与 Decode 阶段均会完整通过 61 层
+#### Both Prefill and Decode pass through all 61 layers
 
-无论 Prefill 阶段还是 Decode 阶段，都必须完整地依次流过**全部61层结构**：
+In both the Prefill and the Decode phase, data must flow through **all 61 layers** in order:
 
-- **Prefill 阶段:**
-  一次性并行处理全部输入的 Prompt 序列，所有 Token 批量通过全部 61 层 (3 层 Dense + 58 层 MoE)，为每个 Token 生成隐藏状态，并创建和存储KV-Cache以用于 Decode 阶段。
+- **Prefill phase:**
+  Processes the whole input prompt sequence in parallel in one pass; all tokens go through all 61 layers as a batch (3 dense layers + 58 MoE layers), a hidden state is produced for each token, and the KV-Cache is created and stored for the Decode phase.
 
-  Prefill 阶段特点：
+  Characteristics of the Prefill phase:
 
-  - 可高效利用 GPU 并行加速。
-  - 对于每个 Token，**同样地只激活 8 个路由专家 + 1 个共享专家**（同样走稀疏MoE)，区别仅在于 Prefill 阶段通常 Prompt 序列较长，Token 数量较多，每批处理的 Token 数量可能更多。
-  - 在这个阶段，由于并行处理的序列较长，为提高负载均衡效率和吞吐，采用了 EP32 / DP32 配置（较少节点、较多专家冗余部署，每GPU 9 路由专家）。
+  - Can make efficient use of GPU parallelism.
+  - For each token, **likewise only 8 routed experts + 1 shared expert are activated** (it also goes through the sparse MoE). The only difference is that in the Prefill phase the prompt sequence is usually longer and there are more tokens, so each batch may process more tokens.
+  - In this phase, because the sequences processed in parallel are longer, an EP32 / DP32 configuration is used to improve load balancing and throughput (fewer nodes, more redundant experts deployed, 9 routed experts per GPU).
 
-- **Decode 阶段:**
-  Decode 是逐个 Token 自回归生成的过程，每次仅产生 1 个 Token。但每生成一个新的 Token，都需完整经过所有 61 层计算(包含MoE层)，而且每次计算需要读取 Prefill 阶段存储的 KV-Cache，顺序按层执行。
+- **Decode phase:**
+  Decode is the auto-regressive generation of one token at a time, producing only 1 token per step. But every new token must pass through all 61 layers (including the MoE layers), and each computation reads the KV-Cache stored in the Prefill phase, executing layer by layer in order.
 
-  Decode 阶段特点：
+  Characteristics of the Decode phase:
 
-  - 每次只处理少量 (通常仅1个）新 Token，实时逐步生成。 -**仍然只激活 8 个路由专家 + 1 个共享专家**（同样走稀疏MoE)。但每次只处理一个 Token 的情况与 Prefill 阶段的一大批 Token 并发不同，Token 数少，吞吐要求会更高，因此对专家进行了更分散的部署和更多节点的调度，因此使用了 EP144 / DP144 配置（较多节点，每 GPU 仅2个路由专家）。
+  - Only a few new tokens (usually just 1) are processed at a time, generated step by step in real time. -**Still only 8 routed experts + 1 shared expert are activated** (it also goes through the sparse MoE). But processing one token at a time differs from the large concurrent batch of tokens in the Prefill phase: with few tokens, the throughput requirement is higher, so the experts are deployed more widely and scheduled across more nodes, which is why the EP144 / DP144 configuration is used (more nodes, only 2 routed experts per GPU).
 
-#### Prefill 与 Decode 环节都要使用 MoE 架构
+#### Both Prefill and Decode use the MoE architecture
 
-实际上，从计算架构层面来说，Prefill 与 Decode 两个阶段本质并无区别：
+In fact, at the level of the compute architecture, Prefill and Decode are essentially the same:
 
-- 都依次经过了完整的61层。
-- 每一个 MoE Block （第4至61层）内，都是通过门控路由选择 8 个路由专家+1 个共享专家去进行稀疏激活计算，无论你是一次处理很多 Token (Prefill)，还是每次只处理一个 Token (Decode)，流程都是如此。
-- 区别仅仅在于 Prefill 阶段一次性输入大量 Token，更注重高效“并行批处理”；Decode 一次少量 Token，更关注低延迟快速响应（逐步生成新词）。
+- Both pass through all 61 layers in order.
+- Inside every MoE Block (layers 4 to 61), gate routing selects 8 routed experts + 1 shared expert for sparse activation; the flow is the same whether you process many tokens at once (Prefill) or one token at a time (Decode).
+- The only difference is that Prefill feeds in a large number of tokens at once and focuses on efficient "parallel batch processing", while Decode handles a few tokens at a time and focuses on low latency and fast responses (generating new words step by step).
 
-因此架构设计本身：
-**不用对 Prefill 和 Decode 阶段分别设计不同的 Transformer 层结构**。只需在不同阶段调整一下部署配置规模（专家冗余程度和节点数）即可实现高效推理。
-
-------
-
-#### “每层都有 Attention Head” 和 “LM Head 只在最后” 在两个阶段同样适用：
-
-- 每层中的 **Attention Head (128 head)**，无论 Prefill 还是 Decode，都是在每个层的 Attention 子模块中需要计算的。
-- **LM Head** 最终只出现在模型最后。此结论同样适用于 Prefill 和 Decode 两阶段。Prefill 后给出隐藏状态，无需LM Head；Decode阶段，每次完成一次全层计算后，经最后一层的 LM Head 投影 获得 logits 进行下一个预测。"**LM Head**" **不属于** Transformer 结构内的这**61层**，而恰好位于全部Transformer层都结束后的“额外投影层”；因此Prefill阶段不需要LM Head并不意味着少算了一层，仅表示“最后的额外投影不需要在Prefill做”。
+So the architecture design itself:
+**does not need different Transformer layer structures for the Prefill and Decode phases**. Efficient inference only requires adjusting the deployment scale (degree of expert redundancy and number of nodes) for each phase.
 
 ------
 
-## 总结
+#### "Every layer has Attention Heads" and "the LM Head is only at the end" hold for both phases:
 
-回答你最初的问题：
+- The **Attention Heads (128 heads)** in each layer are computed in that layer's Attention sub-module in both Prefill and Decode.
+- The **LM Head** appears only at the very end of the model. This also holds for both the Prefill and the Decode phase. Prefill produces hidden states and does not need the LM Head; in the Decode phase, after each pass through all layers, the final LM Head projection produces the logits for the next prediction. The "**LM Head**" is **not part of** these **61 layers** of the Transformer structure; it is the "extra projection layer" right after all Transformer layers have finished. So the fact that Prefill does not need the LM Head does not mean that one layer is skipped; it only means that "the final extra projection does not have to be done in Prefill".
 
-> **“MoE Block 4到61层在 Prefill 与 Decode 阶段是如何体现的？”**
+------
 
-核心结论就是：
+## Summary
 
-- 在 **Prefill 阶段**，模型并行批量处理 Token，MoE Block 每层内对每个 Token 激活 8 个路由专家 + 1 个共享专家，然后生成缓存隐藏状态，批处理加速。
-- 在 **Decode 阶段**，每次生成1个 Token，同样经过全部 61层 MoE 层，并从此前缓存的KV Cache中加速计算，同样每层激活8个路由与1个共享专家，但更强调实时生成，采用更多节点、更分散的专家部署来提高吞吐和减少执行延迟。
+To answer your original question:
 
-因此，模型的结构并没有在Prefill 和 Decode阶段区别对待，61 层 Transformer (1–3 Dense, 4–61 MoE)恒定不变，仅仅在阶段决定如何部署(EP/DP专家部署, GPU 数量，冗余程度、跨卡通信模式）有所不同。
+> **"How do MoE Blocks 4 to 61 show up in the Prefill and Decode phases?"**
 
+The core conclusion:
 
+- In the **Prefill phase**, the model processes tokens in parallel batches; in each layer the MoE Block activates 8 routed experts + 1 shared expert for every token, then produces and caches the hidden states, accelerated by batch processing.
+- In the **Decode phase**, 1 token is generated per step; it likewise passes through all 61 MoE layers and uses the previously cached KV Cache to speed up computation, and likewise activates 8 routed experts and 1 shared expert per layer. But the emphasis is on real-time generation, with more nodes and a more distributed expert deployment to raise throughput and reduce latency.
 
-- 无论 Prefill 还是 Decode 阶段，都采用统一的 61 层 Transformer 结构，无需额外特殊处理。
-- 每层 Transformer 中都内置了 Mixture-of-Experts（MoE）模块，用于高效稀疏激活专家，降低计算开销同时提高扩展能力。
-
-
-
-
-
-## DeepSeek R1 模型的 MoE 架构与部署策略
-
-DeepSeek R1 每层 Transformer decoder 由以下专家结构构成：
-
-- 256 个路由专家+1 个共享专家：
-  - 每个 Token 实际只通过门控路由激活 8 个路由专家，以及固定的 1 个共享专家，即每 Token 实际参与计算的专家数量共为 9 个。
-
-### 高并发分布式部署方案
-
-- Prefill 阶段：EP32 / DP32
-  - 部署于 32 张 GPU（4节点 × 8 GPUs）
-  - 路由专家冗余部署：每张 GPU 托管 9 个专家，共 288 个专家副本（其中32 个为冗余）
-  - 每张 GPU 上额外部署了 1 个共享专家副本（数据并行）
-- Decode 阶段：EP144 / DP144
-  - 部署于 144 张 GPU（18节点 × 8 GPUs）
-  - 路由专家冗余部署：每 GPU 存放 2 个专家，共 288 个专家副本（32个冗余）
-  - 同样执行共享专家数据并行复制至每张 GPU
-
-### 激活专家与冗余专家间的关系：
-
-- 每个 Token 会依据门控得分从所有 GPU 上的专家副本中跨节点选出 8 个最佳路由专家，这种分布式路由能够最大化利用计算冗余，提高负载均衡效率与吞吐性能。
+So the model's structure is not treated differently in Prefill and Decode: the 61-layer Transformer (1–3 Dense, 4–61 MoE) stays the same, and only how each phase is deployed (EP/DP expert deployment, number of GPUs, degree of redundancy, cross-GPU communication pattern) differs.
 
 
 
-整体逻辑示意图：
+- In both Prefill and Decode, the same 61-layer Transformer structure is used, with no extra special handling.
+- Every Transformer layer contains a Mixture-of-Experts (MoE) module that activates experts sparsely and efficiently, lowering compute cost while improving scalability.
+
+
+
+
+
+## MoE Architecture and Deployment Strategy of the DeepSeek R1 Model
+
+Each Transformer decoder layer of DeepSeek R1 consists of the following expert structure:
+
+- 256 routed experts + 1 shared expert:
+  - Through gate routing, each token actually activates only 8 routed experts plus the fixed 1 shared expert, so 9 experts per token actually take part in the computation.
+
+### High-Concurrency Distributed Deployment
+
+- Prefill phase: EP32 / DP32
+  - Deployed on 32 GPUs (4 nodes × 8 GPUs)
+  - Redundant deployment of routed experts: each GPU hosts 9 experts, for a total of 288 expert replicas (32 of them redundant)
+  - Each GPU also hosts 1 extra replica of the shared expert (data parallel)
+- Decode phase: EP144 / DP144
+  - Deployed on 144 GPUs (18 nodes × 8 GPUs)
+  - Redundant deployment of routed experts: each GPU holds 2 experts, for a total of 288 expert replicas (32 redundant)
+  - The shared expert is likewise replicated to every GPU (data parallel)
+
+### Relationship Between Activated Experts and Redundant Experts:
+
+- Based on the gate scores, each token selects the 8 best routed experts across nodes from the expert replicas on all GPUs. This distributed routing makes the most of the compute redundancy and improves load-balancing efficiency and throughput.
+
+
+
+Overall logic diagram:
 
 ![images](https://github.com/xinyuwei-david/david-share/blob/master/Deep-Learning/LLM-Training-Fundamentals/DeepEP/images/3.png)
 
-需要注意的是，模型中两类Head的区别。
+Note the difference between the two kinds of "head" in the model.
 
-1. Multi-Head Attention 里的 “head”
+1. The "head" in Multi-Head Attention
 
-• 出现在 **每一个 Transformer 层的 Attention 子模块** 中。
-• 举例：DeepSeek-V3 的自注意力有 128 个 head，它们并行计算不同的注意力子空间，然后再拼在一起。
-• 作用：帮助模型从多角度捕捉 token 之间的关系。
-• 属于“层内部结构”，每一层都有。
+• Appears in the **Attention sub-module of every Transformer layer**.
+• Example: the self-attention of DeepSeek-V3 has 128 heads; they compute different attention subspaces in parallel, and their outputs are then concatenated.
+• Role: helps the model capture the relationships between tokens from multiple angles.
+• Part of the "internal structure of a layer"; every layer has them.
 
-2. LM Head（Language-Model Head）
+2. LM Head (Language-Model Head)
 
-• 只在 **整条网络的最末端出现一次**。
-• 本质就是一个线性投影矩阵：`W ∈ ℝ^{d_model × vocab_size}`
-– 把隐藏维度 d=7168 的向量，映射成词表大小 V=129 280 的 logits。
-• 作用：把最后得到的语义表示转成“下一个词是谁”的概率分布。
-• 通常与 Embedding 权重共享（weight tying），所以天然放在最尾。
+• Appears only **once, at the very end of the whole network**.
+• It is essentially a linear projection matrix: `W ∈ ℝ^{d_model × vocab_size}`
+– It maps a vector with hidden dimension d=7168 to logits of vocabulary size V=129 280.
+• Role: turns the final semantic representation into a probability distribution over "which word comes next".
+• It usually shares weights with the Embedding (weight tying), so it naturally sits at the very end.
 
-简单对照
+Quick comparison
 
-| 名称           | 位置                      | 数量            | 主要作用                        |
+| Name           | Location                  | Count           | Main role                       |
 | -------------- | ------------------------- | --------------- | ------------------------------- |
-| Attention head | 每层的 Attention 子模块内 | 每层几十~上百个 | 计算多视角注意力                |
-| LM Head        | 整个网络结束后            | 仅 1 个         | 把最终隐藏向量投影成词表 logits |
+| Attention head | Inside the Attention sub-module of each layer | Dozens to over a hundred per layer | Computes multi-view attention |
+| LM Head        | After the whole network   | Only 1          | Projects the final hidden vector to vocabulary logits |
 
-因此：
+Therefore:
 
-• “每一层都有 head” 指的是 **Attention head**；
-• **LM Head 只有最后一层才需要**，因为只有那时才要输出词概率。
-把 LM Head 提前放到中间层既不符合语义，也会破坏模型的梯度与残差结构。
+• "Every layer has heads" refers to **Attention heads**;
+• **The LM Head is needed only at the last layer**, because only then must word probabilities be output.
+Moving the LM Head into a middle layer would make no semantic sense and would also break the model's gradient and residual structure.
 
-一句话记住
+Remember it in one sentence
 
-> Attention head ≠ LM Head——前者是层内并行小通道，后者是全网唯一的输出投影。
+> Attention head ≠ LM Head: the former are small parallel channels inside a layer, the latter is the single output projection of the whole network.
 
 
 
-1个 **MoE Transformer** **Block**的内部实现示意：
+The internal implementation of one **MoE Transformer** **Block**:
 
 ![images](https://github.com/xinyuwei-david/david-share/blob/master/Deep-Learning/LLM-Training-Fundamentals/DeepEP/images/1.png)
 
-1. 图里的 T1 / T2 / T3 / T4
-   • T1 (Attention) → 这一层的自注意力子模块
-   • T2 (Dispatch) → Router + 跨 GPU 发送 token bucket
-   • T3 (Expert)  → 被选中专家执行 Linear-GELU-Linear
-   • T4 (Combine) → 跨 GPU 把专家输出拉回原 GPU
+1. T1 / T2 / T3 / T4 in the figure
+   • T1 (Attention) → the self-attention sub-module of this layer
+   • T2 (Dispatch) → Router + sending token buckets across GPUs
+   • T3 (Expert)  → the selected experts run Linear-GELU-Linear
+   • T4 (Combine) → pulling the expert outputs back across GPUs to the original GPU
 
 ###### Note:
 
@@ -1545,41 +1548,41 @@ DeepSeek R1 每层 Transformer decoder 由以下专家结构构成：
 *• 所以这张图“起点”相当于模型进入 **第 4 层** 之后的 任一 MoE 层，并一直重复到第 61 层结束。*
 ```
 
-DeepEP 把重点火力全部集中在 **T2 Dispatch** 和 **T4 Combine** 这两段跨 GPU 通信环节，围绕“更少数据、更快路径、更好重叠”做了系统级改造；T1（Attention）与 T3（专家 MLP）几乎不改动，仅通过流重叠顺带获益。
+DeepEP concentrates all its firepower on **T2 Dispatch** and **T4 Combine**, the two cross-GPU communication stages, and redesigns them at the system level around "less data, faster paths, better overlap"; T1 (Attention) and T3 (expert MLP) are barely changed and benefit only indirectly through stream overlap.
 
-下面分三栏把DeepEP优化点对照列清楚：
+The table below lays out DeepEP's optimizations side by side in three columns:
 
-| T-段            | 传统做法 (NCCL All-to-All)                                   | DeepEP 的做法                                                | 收益                                                    |
+| T-stage         | Traditional approach (NCCL All-to-All)                       | DeepEP's approach                                            | Gain                                                    |
 | --------------- | ------------------------------------------------------------ | ------------------------------------------------------------ | ------------------------------------------------------- |
-| T1 Attention    | 本地稠密计算                                                 | **不改**，但通信后台化后 → 计算可与 T2/T4 真正并行           | GPU SM 利用率↑                                          |
-| **T2 Dispatch** | • 每层一次 NCCL all_to_all<br>• 先单独 AllGather 头信息<br>• 统一 FP16/BF16 传输 | ① **精确分桶**：Router 只挑“跨卡 token”<br>② **FP8 压缩**：链路带宽占用 ↓ 60-70 %<br>③ **单核多流 DMA**：在同一 kernel 内并行发 NVLink / RDMA P2P<br>④ **Piggy-back header**：把路由头塞进 payload 首 64 B，省掉一次 AllGather | • NVLink/RDMA 实测带宽跑满<br>• 纯发送延迟 < 0.07 ms    |
-| T3 Expert MLP   | GPU 本地计算，与通信串行                                     | **不改算法**，但：<br>• 通信核放低优先级 stream → Expert GEMM 与 T2/T4 完全重叠<br>• 可选 SM 配额：通信核仅占 0-24 SM，其余留给 GEMM | Expert 计算时间≈原来，但被前后通信完全掩蔽              |
-| **T4 Combine**  | 再跑一次 all_to_all 回收输出                                 | ① **RDMA / NVLink 后台直写**：对端 HCA doorbell 立即 DMA<br>② **Low-lat kernel（解码）**：单 token 即发包，零批量聚合<br>③ **Handle Hook**：只在需要结果前才真正读显存 | • 纯回收延迟 < 0.08 ms<br>• 单 token P99 延迟 ↓ 40-60 % |
+| T1 Attention    | Local dense computation                                      | **Unchanged**, but once communication runs in the background → computation truly runs in parallel with T2/T4 | GPU SM utilization ↑                                    |
+| **T2 Dispatch** | • One NCCL all_to_all per layer<br>• A separate AllGather of the header information first<br>• Uniform FP16/BF16 transfer | ① **Precise bucketing**: the Router picks only the "cross-GPU tokens"<br>② **FP8 compression**: link bandwidth usage ↓ 60-70 %<br>③ **Single-kernel multi-stream DMA**: NVLink / RDMA P2P sends issued in parallel within the same kernel<br>④ **Piggy-back header**: the routing header is packed into the first 64 B of the payload, saving one AllGather | • Measured NVLink/RDMA bandwidth saturated<br>• Pure send latency < 0.07 ms |
+| T3 Expert MLP   | Local GPU computation, serialized with communication         | **Algorithm unchanged**, but:<br>• Communication kernels run on a low-priority stream → Expert GEMM fully overlaps with T2/T4<br>• Optional SM quota: communication kernels take only 0-24 SMs, the rest are left for GEMM | Expert compute time ≈ as before, but fully hidden by the communication before and after it |
+| **T4 Combine**  | Another all_to_all run to collect the outputs                | ① **RDMA / NVLink background direct writes**: the remote HCA doorbell starts the DMA immediately<br>② **Low-lat kernel (decoding)**: a packet is sent per single token, with zero batch aggregation<br>③ **Handle Hook**: GPU memory is actually read only right before the result is needed | • Pure collection latency < 0.08 ms<br>• Single-token P99 latency ↓ 40-60 % |
 
-**DeepEP 做了什么？**
+**What did DeepEP do?**
 
-1. **通信路径改造**：All-to-All → 同步内核里并发触发多条 **P2P DMA**（NVLink + RDMA）。
-2. **数据量削减**：只发送跨卡 token，且链路压成 **FP8**；头部随包携带，省一次 AllGather。
-3. **极致重叠**：通信核放到低优先级 CUDA stream，配合 Hook + SM 配额，让 T2/T4 完全隐藏在 T1/T3 计算后面。
-4. **两套内核**：
-   • **normal** —— Prefill & 训练批量大，聚合发包，极限带宽；
-   • **low-latency** —— 单 token 解码，即时 doorbell，极限时延。
+1. **Reworked the communication path**: All-to-All → multiple **P2P DMAs** (NVLink + RDMA) triggered concurrently inside a synchronous kernel.
+2. **Cut the data volume**: only cross-GPU tokens are sent, compressed to **FP8** on the link; the header travels with the packet, saving one AllGather.
+3. **Extreme overlap**: communication kernels run on a low-priority CUDA stream and, with the Hook and the SM quota, T2/T4 are completely hidden behind the T1/T3 computation.
+4. **Two sets of kernels**:
+   • **normal**: large batches in Prefill & training, aggregated sends, maximum bandwidth;
+   • **low-latency**: single-token decoding, immediate doorbell, minimum latency.
 
-**结果就是：**
-• T2+T4 原本占 60% 以上的瓶颈被压缩到 < 15 %；
-• GPU 利用率从 35 % 升至 95 % ；
-• 训练吞吐提升 1.5-1.6×，解码单 token 延迟降到 ~0.4 ms。
+**The result:**
+• T2+T4, which used to account for over 60% of the bottleneck, shrink to < 15 %;
+• GPU utilization rises from 35 % to 95 %;
+• Training throughput improves by 1.5-1.6×, and single-token decoding latency drops to ~0.4 ms.
 
-**DeepEP 把 T2 / T4 这两段“大喇叭”通信，改造成窄而快的“直通水管”，让整条 T1→T4 流水线重新以计算为主而不是等网为主。**
+**DeepEP turns the two "loudspeaker" communication stages T2 / T4 into narrow, fast "straight-through pipes", so the whole T1→T4 pipeline is once again dominated by computation instead of waiting on the network.**
 
 
 
-## 为何 MoE 必须率先解决通信
+## Why MoE Must Solve Communication First
 
-1. **激活稀疏**
-   token 仅走 k 个 Expert（k ≪ N_expert）→ 计算省，但 *路由信息* 激增。
+1. **Sparse activation**
+   A token goes through only k Experts (k ≪ N_expert) → computation is saved, but *routing information* explodes.
 
-2. **All-to-All 两跳**
+2. **All-to-All, two hops**
 
    ```
    Router
@@ -1590,40 +1593,40 @@ DeepEP 把重点火力全部集中在 **T2 Dispatch** 和 **T4 Combine** 这两�
 
    
 
-3. **通信成本基准**（Megatron-MoE, H100×8, 8 Expert, BS 4096）
+3. **Communication cost baseline** (Megatron-MoE, H100×8, 8 Expert, BS 4096)
 
-   | 阶段     | NCCL All-to-All | 占总时长 |
+   | Phase    | NCCL All-to-All | Share of total time |
    | -------- | --------------- | -------- |
    | Dispatch | 0.42 ms         | 35 %     |
    | Expert   | 0.48 ms         | 40 %     |
    | Combine  | 0.39 ms         | 25 %     |
 
-   → **65 %** 的 step 时间在 *等网*，GPU-util ≈ 35 %。
+   → **65 %** of the step time is spent *waiting on the network*, GPU-util ≈ 35 %.
 
 ------
 
-## DeepEP = 专为 Expert-Parallel 打造的通信栈
+## DeepEP = A Communication Stack Built for Expert Parallelism
 
-### 设计目标
+### Design Goals
 
-| 目标          | 可量化指标                              |
+| Goal          | Quantifiable metric                     |
 | ------------- | --------------------------------------- |
-| 吃满带宽      | NVLink ≥ 150 GB/s；RDMA ≥ 35 GB/s       |
-| 最小延迟      | 自回归单 token < 0.4 ms                 |
-| 计算-通信重叠 | SM Idle < 5 %                           |
-| 精准搬运      | 仅发跨卡 token；FP8 压缩后数据 ↓ ≥ 60 % |
-| 易用性        | Python API；handle 自动管理             |
+| Saturate bandwidth | NVLink ≥ 150 GB/s; RDMA ≥ 35 GB/s  |
+| Minimal latency | Auto-regressive single token < 0.4 ms |
+| Compute-communication overlap | SM Idle < 5 %           |
+| Move only what is needed | Only cross-GPU tokens sent; data ↓ ≥ 60 % after FP8 compression |
+| Ease of use   | Python API; handles managed automatically |
 
-### 两套内核
+### Two Sets of Kernels
 
-| 内核            | 主攻方向 | 推荐场景       | 关键特性                     |
+| Kernel          | Focus    | Recommended scenario | Key features            |
 | --------------- | -------- | -------------- | ---------------------------- |
-| **normal**      | 吞吐     | 训练 / Prefill | 批量聚合；Ring doorbell      |
-| **low-latency** | 时延     | 自回归 Decode  | 单包即时 doorbell；SM 占用≈0 |
+| **normal**      | Throughput | Training / Prefill | Batch aggregation; Ring doorbell |
+| **low-latency** | Latency  | Auto-regressive Decode | Immediate doorbell per packet; SM usage ≈ 0 |
 
 ------
 
-## 架构全貌
+## The Full Architecture
 
 ```
 │ Router (Top-k)                          │
@@ -1633,80 +1636,80 @@ DeepEP 把重点火力全部集中在 **T2 Dispatch** 和 **T4 Combine** 这两�
          • 每 Expert = 一组 QP,  VL0/1 分流
 ```
 
-T1 / T2 / T3 / T4” 是我们在方案文档里用来描述 **通信距离（或代价）等级** 的抽象分层；
-而 “NVLink P2P” 与 “RDMA P2P” 则是落地实现时调用的 **具体链路 & API**。
-两套命名可以一一对应——见下表：
+"T1 / T2 / T3 / T4" are the abstract layers we use in the design document to describe **levels of communication distance (or cost)**;
+"NVLink P2P" and "RDMA P2P" are the **concrete links & APIs** called in the actual implementation.
+The two naming schemes map one to one, as the table below shows:
 
-| 逻辑层级 | 典型距离 / 代价                                              | 主要链路 & API                                            | 在代码中的实现文件 | 对应关系             |
+| Logical level | Typical distance / cost                                      | Main links & APIs                                         | Implementation file in the code | Mapping              |
 | -------- | ------------------------------------------------------------ | --------------------------------------------------------- | ------------------ | -------------------- |
-| **T1**   | GPU **片内**<br>• 同 SM warp-shuffle / shared-mem<br>• 同卡不同 SM 的 L2 copy | CUDA `__shfl_*`, `memcpy_async`, NCCL P2P within device   | 内核代码自身       | （无外链路，仅片内） |
-| **T2**   | **同节点 GPU↔GPU**（机箱里）<br>NVLink 交换矩阵              | NVLink **P2P**<br>自定义 `PTX` / `cudaMemcpyAsync` / NCCL | `intranode.cu`     | NVLink P2P = **T2**  |
-| **T3**   | **跨节点**、同机房 TOR 内<br>IB/NDR/HDR 网                   | **RDMA P2P**<br>`NVSHMEM_put/get` 或 ibverbs QP           | `internode.cu`     | RDMA P2P = **T3**    |
-| **T4**   | 更远（跨机房 / 跨 Region）<br>需要多跳交换                   | TCP + gRPC / RoCE + RAAI<br>或分层 AllReduce / 参数服务器 | 上层框架（非本库） | T4 需额外组件        |
+| **T1**   | **On-chip** within one GPU<br>• warp-shuffle / shared-mem within the same SM<br>• L2 copy between different SMs of the same GPU | CUDA `__shfl_*`, `memcpy_async`, NCCL P2P within device   | The kernel code itself | (no external link, on-chip only) |
+| **T2**   | **GPU↔GPU within the same node** (inside the chassis)<br>NVLink switch fabric | NVLink **P2P**<br>custom `PTX` / `cudaMemcpyAsync` / NCCL | `intranode.cu`     | NVLink P2P = **T2**  |
+| **T3**   | **Across nodes**, under the same TOR in one data center<br>IB/NDR/HDR network | **RDMA P2P**<br>`NVSHMEM_put/get` or ibverbs QP           | `internode.cu`     | RDMA P2P = **T3**    |
+| **T4**   | Farther away (across data centers / across Regions)<br>needs multiple switch hops | TCP + gRPC / RoCE + RAAI<br>or hierarchical AllReduce / parameter server | Upper-layer framework (not this library) | T4 needs extra components |
 
-要点说明
+Key points
 
-1. T1–T4 是“抽象层级”；NVLink P2P、RDMA P2P 只是其中两级（T2、T3）的**具体实现**。
-2. runtime.cu 会根据 `src_gpu` 与 `dst_gpu` 的拓扑关系决定走哪一级：
-   • 同主机 → 调 `intranode.cu` (T2)
-   • 跨主机 → 调 `internode.cu` (T3)
-3. 若训练规模只在单机内，通信永远停留在 T1+T2；集群放大到多机时才会上升到 T3/T4。
+1. T1–T4 are "abstract levels"; NVLink P2P and RDMA P2P are only the **concrete implementations** of two of them (T2 and T3).
+2. runtime.cu decides which level to use from the topology relationship between `src_gpu` and `dst_gpu`:
+   • Same host → calls `intranode.cu` (T2)
+   • Across hosts → calls `internode.cu` (T3)
+3. If training stays within a single machine, communication always stays at T1+T2; only when the cluster grows to multiple machines does it rise to T3/T4.
 
-因此，“T1 T2 T3 T4” 给的是**抽象概念与性能期望**；
-“NVLink P2P / RDMA P2P” 给的是**如何在代码里落地该层级**，两者并不冲突，而是层级→实现的映射关系。
+So "T1 T2 T3 T4" gives the **abstract concepts and performance expectations**;
+"NVLink P2P / RDMA P2P" gives **how that level is implemented in code**. The two do not conflict; they form a level → implementation mapping.
 
-### 数据流 12 步
+### The 12-Step Data Flow
 
-| #    | Step（操作）                                        | Device / Link      | Purpose / 作用                          | Typical Latency (A100, ≈8 k token) | T-Stage                                       |
+| #    | Step (operation)                                    | Device / Link      | Purpose                                 | Typical Latency (A100, ≈8 k token) | T-Stage                                       |
 | ---- | --------------------------------------------------- | ------------------ | --------------------------------------- | ---------------------------------- | --------------------------------------------- |
-| 1    | Kernel 扫 top-k，判定本卡 / 跨卡 token              | GPU                | 找出需跨 GPU 发送的稀疏 token 子集      | 8–12 µs                            | **T1**                                        |
-| 2    | `cub::Scan` 生成 prefix-sum offset 表               | GPU                | 计算每个 token 在 send-buf 中的写入偏移 | 0.02–0.08 ms                       | **T1**                                        |
-| 3    | `cudaMallocAsync` 精确分配 send-buf（首帧 +3–6 µs） | GPU                | 按总字节数申请显存，避免过分配          | <0.01 ms                           | **T1**                                        |
-| 4    | 打包 & FP8 压缩                                     | GPU                | 将跨卡 token 写入 send-buf 并降低位宽   | 0.03–0.10 ms                       | **T1**                                        |
-| 5    | 触发 NVLink P2P / RDMA-GDR DMA                      | GPU→DMA            | 把压缩数据直推目标 GPU                  | NVLink≈0.03 ms<br>RDMA≈0.06 ms     | **T2** (同节点)<br>**T3** (跨节点) — Dispatch |
-| 6    | Expert MLP 计算（FP8 GEMM）                         | GPU                | 对已路由到本卡的 token 执行前向 GEMM    | 0.20–0.40 ms                       | **T1**                                        |
-| 7    | Doorbell 写 flag（NVSHMEM）                         | HCA                | GPU DMA 在对端 QP 置位，通知数据就绪    | overlapped in #6                   | **T2/T3** — Dispatch 末尾                     |
-| 8    | Combine 端读取 handle / 偏移                        | GPU                | 读取对端 flag，拿到 recv-buf 基址与长度 | 0.02 ms                            | **T4** — Combine 起点                         |
-| 9    | 稀疏 axpy 加权求和                                  | GPU                | 将跨卡结果与本卡结果按权重合并          | 0.05–0.20 ms                       | **T4** — Combine                              |
-| 10   | 反向阶段：dispatch / combine 对调                   | GPU                | 在 BP 中执行相同 10 步但方向相反        | 同上                               | Dispatch = **T2/T3**；Combine = **T4**        |
-| 11   | Checkpoint Push（可选）                             | GPU → CPU → S3/GCS | 周期性将模型快照写入对象存储            | 1–3 s / GB                         | **T4** (跨 DC，低频)                          |
-| 12   | 异地同步 / 灾备复制（可选）                         | WAN TCP / gRPC     | 将最新 ckpt / 日志同步至异地 Region     | 100–300 ms RTT + size              | **T4** (跨 Region，超长距)                    |
+| 1    | Kernel scans the top-k and decides which tokens are local / cross-GPU | GPU                | Find the sparse subset of tokens that must be sent to other GPUs | 8–12 µs                            | **T1**                                        |
+| 2    | `cub::Scan` builds the prefix-sum offset table      | GPU                | Compute each token's write offset in the send-buf | 0.02–0.08 ms                       | **T1**                                        |
+| 3    | `cudaMallocAsync` allocates a send-buf of exactly the right size (+3–6 µs on the first frame) | GPU                | Allocate GPU memory for the total byte count, avoiding over-allocation | <0.01 ms                           | **T1**                                        |
+| 4    | Pack & FP8 compression                              | GPU                | Write the cross-GPU tokens into the send-buf at a reduced bit width | 0.03–0.10 ms                       | **T1**                                        |
+| 5    | Trigger NVLink P2P / RDMA-GDR DMA                   | GPU→DMA            | Push the compressed data directly to the target GPU | NVLink≈0.03 ms<br>RDMA≈0.06 ms     | **T2** (same node)<br>**T3** (across nodes) — Dispatch |
+| 6    | Expert MLP computation (FP8 GEMM)                   | GPU                | Run the forward GEMM for the tokens already routed to this GPU | 0.20–0.40 ms                       | **T1**                                        |
+| 7    | Doorbell writes a flag (NVSHMEM)                    | HCA                | The GPU DMA sets a bit on the remote QP to signal that the data is ready | overlapped in #6                   | **T2/T3** — end of Dispatch                   |
+| 8    | Combine side reads the handle / offsets             | GPU                | Read the remote flag to get the base address and length of the recv-buf | 0.02 ms                            | **T4** — start of Combine                     |
+| 9    | Sparse axpy weighted sum                            | GPU                | Merge the cross-GPU results with the local results by weight | 0.05–0.20 ms                       | **T4** — Combine                              |
+| 10   | Backward phase: dispatch / combine swapped          | GPU                | Run the same 10 steps in BP, but in the opposite direction | Same as above                      | Dispatch = **T2/T3**; Combine = **T4**        |
+| 11   | Checkpoint Push (optional)                          | GPU → CPU → S3/GCS | Periodically write model snapshots to object storage | 1–3 s / GB                         | **T4** (cross-DC, low frequency)              |
+| 12   | Remote sync / disaster-recovery replication (optional) | WAN TCP / gRPC     | Sync the latest ckpt / logs to a remote Region | 100–300 ms RTT + size              | **T4** (cross-Region, very long distance)     |
 
-说明
+Notes
 
-1. \#1–10 为 **高频核心路径**，覆盖一次 micro-batch 的 Dispatch 与 Combine，并与示意图中的 T1–T4 一一对应。
-2. \#11–12 为 **低频扩展步骤**，仅在需要跨 Region 容灾、冷备或多活部署时启用；不会影响 #1–10 的亚毫秒级性能。
-3. 若训练仅限单节点，可忽略 RDMA 分支（T3）与扩展步骤；若需更细的内核级调优，可在 Step 1、4、6 内再做 profiler 级拆分。
+1. \#1–10 are the **high-frequency core path**; they cover the Dispatch and Combine of one micro-batch and map one to one to T1–T4 in the diagram.
+2. \#11–12 are **low-frequency extension steps**, enabled only when cross-Region disaster recovery, cold backup or an active-active deployment is needed; they do not affect the sub-millisecond performance of #1–10.
+3. If training is limited to a single node, the RDMA branch (T3) and the extension steps can be ignored; for finer kernel-level tuning, Steps 1, 4 and 6 can be broken down further at the profiler level.
 
-#### 内核亮点速览
+#### Kernel Highlights at a Glance
 
-| 关键词       | 说明                                                         |
+| Keyword      | Description                                                  |
 | ------------ | ------------------------------------------------------------ |
-| PTX 指令     | `ld.global.nc.L1::no_allocate.L2::256B` —— 不污染 L1，256 B 对齐直写 L2→NVLink |
-| RDMA 直写    | `nvshmemx_putmem_nbi_block()`；GPU 侧发 WR，无 CPU 轮询      |
-| Hook-overlap | `hook()` 在需要结果前才触发 RDMA read，实现双 micro-batch overlap |
-| SM 配额      | `Buffer.set_num_sms(24)` → 通信 kernel 仅占 1/6 SM，其余给 GEMM |
+| PTX instruction | `ld.global.nc.L1::no_allocate.L2::256B`: does not pollute L1; 256 B aligned direct writes L2→NVLink |
+| RDMA direct write | `nvshmemx_putmem_nbi_block()`; the GPU side posts the WR, with no CPU polling |
+| Hook-overlap | `hook()` triggers the RDMA read only right before the result is needed, enabling overlap of two micro-batches |
+| SM quota     | `Buffer.set_num_sms(24)` → the communication kernel takes only 1/6 of the SMs, the rest go to GEMM |
 
 ------
 
-## 编程模型示例
+## Programming Model Example
 
-> 目标：在 **H100/H800 + CUDA ≥ 12.3 + PyTorch ≥ 2.1** 环境下，
-> 编译 NVSHMEM → 安装 DeepEP Python 扩展 → 跑通最小示例。
-> ​*Ampere (A100) 亦可运行，但 FP8 会自动回退为 FP16，带宽/显存收益约降 20 %。*
+> Goal: on **H100/H800 + CUDA ≥ 12.3 + PyTorch ≥ 2.1**,
+> build NVSHMEM → install the DeepEP Python extension → run a minimal example.
+> *Ampere (A100) also works, but FP8 automatically falls back to FP16 and the bandwidth/memory gains drop by about 20 %.*
 
-### 环境
+### Environment
 
-| 组件          | 版本要求            | 入手方式                         |
+| Component     | Version requirement | How to get it                    |
 | ------------- | ------------------- | -------------------------------- |
-| NVIDIA Driver | ≥ 535               | `ubuntu-drivers` 或 NVIDIA 官网  |
+| NVIDIA Driver | ≥ 535               | `ubuntu-drivers` or the NVIDIA website |
 | CUDA Toolkit  | ≥ 12.3              | `sudo apt install cuda-12-3`     |
-| NCCL          | 与 CUDA 同版        | 随 Toolkit 安装                  |
-| NVSHMEM       | **v2.10+** (需 GDR) | 源码编译，见下文                 |
+| NCCL          | Same version as CUDA | Installed with the Toolkit      |
+| NVSHMEM       | **v2.10+** (GDR required) | Build from source, see below |
 | PyTorch       | ≥ 2.1 (cu12.x)      | `pip install torch==2.1.0+cu121` |
-| Python        | 3.8 – 3.11          | 官档或 Conda                     |
+| Python        | 3.8 – 3.11          | Official docs or Conda           |
 
-### 编译并安装 NVSHMEM
+### Build and Install NVSHMEM
 
 ```
 # ① 克隆源码
@@ -1726,16 +1729,16 @@ echo 'export LD_LIBRARY_PATH=$NVSHMEM_DIR/lib:$LD_LIBRARY_PATH' >> ~/.bashrc
 source ~/.bashrc
 ```
 
-检查安装：
+Check the installation:
 
 ```
 ls $NVSHMEM_DIR/lib | grep libnvshmem   # 应看到 libnvshmem_host.so 等文件
 ```
 
-### 获取并安装 DeepEP
+### Get and Install DeepEP
 
-> 假设公司/团队把 DeepEP 托管在 `<org>/deep_ep`；
-> 若已发布到 PyPI，请将第 2 步替换为 `pip install deepep`.
+> This assumes your company/team hosts DeepEP at `<org>/deep_ep`;
+> if it has been published to PyPI, replace step 2 with `pip install deepep`.
 
 ```
 # ① 克隆仓库
@@ -1756,7 +1759,7 @@ buf = deep_ep.Buffer(torch.distributed.group.WORLD)  # 不报错即成功
 PY
 ```
 
-### 最小运行示例（单机 8 GPU）
+### Minimal Example (Single Machine, 8 GPUs)
 
 ```
 #!/usr/bin/env bash
@@ -1769,7 +1772,7 @@ python -m torch.distributed.run \
        demo_moe.py               # deep_ep/examples/demo_moe.py
 ```
 
-`demo_moe.py` 核心片段（FP8 正向 / FP16 反向）：
+Core snippet of `demo_moe.py` (FP8 forward / FP16 backward):
 
 ```
 from deep_ep import Buffer, set_global_expert_mlps
@@ -1786,15 +1789,15 @@ def forward(x_fp8, topk_idx):
     return out
 ```
 
-### 常见问题排查
+### Troubleshooting
 
-| 现象                                                 | 可能原因                                    | 解决方案                                                  |
+| Symptom                                              | Possible cause                              | Solution                                                  |
 | ---------------------------------------------------- | ------------------------------------------- | --------------------------------------------------------- |
-| `libnvshmem_host.so: cannot open shared object file` | `LD_LIBRARY_PATH` 未包含 `$NVSHMEM_DIR/lib` | 重新 `source ~/.bashrc`                                   |
-| `RuntimeError: FP8 tensor core not supported`        | GPU 为 A100/Ampere                          | 设置 `export DEEP_EP_FORCE_FP16=1` 或升级至 H100          |
-| RDMA 吞吐仅 20 GB/s                                  | GDRCopy 未开启 / NIC 不支持 NDR             | 确认 `make` 时 `NVSHMEM_BUILD_GDRCOPY=1`，并升级 HCA 固件 |
+| `libnvshmem_host.so: cannot open shared object file` | `LD_LIBRARY_PATH` does not include `$NVSHMEM_DIR/lib` | Run `source ~/.bashrc` again                  |
+| `RuntimeError: FP8 tensor core not supported`        | The GPU is an A100/Ampere                   | Set `export DEEP_EP_FORCE_FP16=1` or upgrade to H100      |
+| RDMA throughput only 20 GB/s                         | GDRCopy not enabled / NIC does not support NDR | Make sure `NVSHMEM_BUILD_GDRCOPY=1` is set when running `make`, and upgrade the HCA firmware |
 
-### 一键 Docker（可选）
+### One-Click Docker (Optional)
 
 ```
 FROM nvidia/cuda:12.3.2-devel-ubuntu22.04
@@ -1810,27 +1813,27 @@ RUN apt-get update && apt-get install -y git build-essential python3-pip \
     && pip install .
 ```
 
-完成以上步骤，即可在 **H100/H800**（或 A100、功能降级）上直接调用 `deep_ep.Buffer`、体验“FP8 正向 + FP16 反向” 的 Expert-Parallel 加速效果。
+After completing the steps above, you can call `deep_ep.Buffer` directly on **H100/H800** (or on A100, with reduced functionality) and see the Expert-Parallel speedup of "FP8 forward + FP16 backward" for yourself.
 
 
 
-## 性能实测
+## Performance Measurements
 
-### 训练吞吐（train-tokens / s / GPU，top-8）
+### Training Throughput (train-tokens / s / GPU, top-8)
 
-| GPU×Node | Expert | NCCL   | DeepEP     | 提升    |
+| GPU×Node | Expert | NCCL   | DeepEP     | Gain    |
 | -------- | ------ | ------ | ---------- | ------- |
 | 8 × 1    | 8      | 190 k  | **300 k**  | ↑ 1.58× |
 | 64 × 8   | 64     | 1.46 M | **2.33 M** | ↑ 1.60× |
 
-### 单 token 延迟（Decode，batch = 128）
+### Single-Token Latency (Decode, batch = 128)
 
-| Expert | NCCL (ms) | DeepEP-normal | DeepEP-LL | 说明        |
+| Expert | NCCL (ms) | DeepEP-normal | DeepEP-LL | Notes       |
 | ------ | --------- | ------------- | --------- | ----------- |
-| 8      | 0.78      | 0.52          | **0.38**  | NVLink 内   |
-| 256    | 1.23      | 0.74          | **0.45**  | 跨机 + RDMA |
+| 8      | 0.78      | 0.52          | **0.38**  | Within NVLink |
+| 256    | 1.23      | 0.74          | **0.45**  | Cross-machine + RDMA |
 
-### 火焰图对比（8 GPU）
+### Flame Graph Comparison (8 GPUs)
 
 ```
 NCCL AllToAll        DeepEP normal

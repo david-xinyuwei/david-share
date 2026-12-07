@@ -1,12 +1,12 @@
-# Unsloth的全微调：从Adapter到Full Fine-tuning
+# Full Fine-Tuning with Unsloth: From Adapters to Full Fine-tuning
 
-[![Area: Deep Learning](https://img.shields.io/badge/Area-Deep%20Learning-0078D4)](../../README.MD) ![Type: Article](https://img.shields.io/badge/Type-Article-6E7781) ![Language: 中文](https://img.shields.io/badge/Language-%E4%B8%AD%E6%96%87-8250DF) [![License: MIT](https://img.shields.io/badge/License-MIT-yellow)](../../../LICENSE)
+[![Area: Deep Learning](https://img.shields.io/badge/Area-Deep%20Learning-0078D4)](../../README.MD) ![Type: Article](https://img.shields.io/badge/Type-Article-6E7781) ![Language: English · 中文](https://img.shields.io/badge/Language-English%20%C2%B7%20%E4%B8%AD%E6%96%87-8250DF) [![License: MIT](https://img.shields.io/badge/License-MIT-yellow)](../../../LICENSE)
 
 > **Author**: Xinyu Wei (魏新宇) — Microsoft AI Lead Senior System Engineer
 
-> **Note:** This article is written mainly in Chinese; an English version is not available yet.
+**English** | [中文](README-CN.md)
 
-大语言模型（LLM）最近发展得非常快，一动就是好几亿甚至上百亿的参数，让很多AI工程师在微调这些大模型时犯了难。Unsloth这个框架，原本主要是靠支持LoRA、QLoRA等Adapter微调而出名，重点就是省内存、训练快。现在它又更进一步，支持了全参数微调（Full Fine-tuning），也就是说，单卡环境就能搞定大规模模型的完整训练。接下来我想聊一聊Unsloth全微调的背景、它用到的关键技术，以及在实际工程中怎么把它用好。
+Large language models (LLMs) have been advancing very fast, routinely with hundreds of millions or even tens of billions of parameters, which makes fine-tuning them hard for many AI engineers. The Unsloth framework first became known for adapter fine-tuning such as LoRA and QLoRA, with the focus on saving memory and training fast. Now it goes a step further and supports full-parameter fine-tuning (Full Fine-tuning), which means a large model can be fully trained on a single GPU. Below I discuss the background of Unsloth full fine-tuning, the key techniques it uses, and how to use it well in real engineering work.
 
 
 ## Running on Azure
@@ -19,79 +19,79 @@ All experiments in this project were conducted on an **Azure GPU VM**.
 | **GPU** | NVIDIA H100 NVL 94GB |
 
 
-**一、从 LoRA/QLoRA 到 Full Fine-tuning：Unsloth 的进化历程**
+**1. From LoRA/QLoRA to Full Fine-tuning: how Unsloth evolved**
 
-1. 初期聚焦：LoRA & QLoRA 早期的 Unsloth 仅支持基于 LoRA/QLoRA 的适配器微调（Adapter Fine-tuning）。它通过动态量化、稀疏优化、梯度检查点等技术手段，大幅减少显存占用，让工程师能在单卡或少卡环境下，对 LLM 进行有效训练。
+1. Early focus: LoRA & QLoRA. Early versions of Unsloth supported only adapter fine-tuning based on LoRA/QLoRA. With techniques such as dynamic quantization, sparsity optimization and gradient checkpointing, it greatly reduced GPU memory use, so engineers could train LLMs effectively on one or a few GPUs.
 
-2. 为什么最初只支持 Adapter 微调？ 
+2. Why only adapter fine-tuning at first? 
 
-   • 实惠的硬件门槛：Adapter 微调只需更新部分额外参数，不必动用整套模型，从而有效减少 GPU 显存需求和训练开销。
-   • 高性价比：对于大部分应用场景来说，使用 LoRA/QLoRA 得到的微调效果已足以解决“任务定制”需求，而且成本远低于全量微调。
-   • 工程实现相对简单：无须管理全部模型权重的更新和保存，只需管理 LoRA 等附加层的参数即可。
+   • Affordable hardware: adapter fine-tuning only updates a small set of extra parameters rather than the whole model, which cuts GPU memory requirements and training cost.
+   • Cost-effective: for most use cases, LoRA/QLoRA fine-tuning is already good enough for task customization, at a far lower cost than full fine-tuning.
+   • Simpler engineering: there is no need to manage updating and saving all model weights, only the parameters of LoRA and other added layers.
 
-3. 全参数微调走上日程 随着用户对微调需求的精细化、对模型性能的极致追求，以及在更大规模的 LLM 上进行高保真的领域适配需求日益增长，Unsloth 社区在 2024 ~ 2025 年间逐步加入了对 full fine-tuning 的支持，使得你无需额外插入Adapter，也能直接训练整个模型的全部参数。
+3. Full-parameter fine-tuning arrives. As users' fine-tuning needs became more specific, as they pushed for the best possible model performance, and as demand grew for high-fidelity domain adaptation on larger LLMs, the Unsloth community gradually added full fine-tuning support during 2024 ~ 2025. You can now train all parameters of the whole model directly, without inserting adapters.
 
-**二、Unsloth 全微调：关键技术解析**
+**2. Unsloth full fine-tuning: the key techniques**
 
-1. 梯度检查点（Gradient Checkpointing） 
+1. Gradient Checkpointing 
 
-   • 在单 GPU 进行全微调时，重新计算部分前向激活以节省显存成为了必然需求。
-   • PyTorch 本身提供了 checkpoint 工具，但 Unsloth 在此基础上做了更深入的工程优化，大幅降低部分场景下的额外重算开销。
+   • For full fine-tuning on a single GPU, recomputing some forward activations to save GPU memory becomes a necessity.
+   • PyTorch itself provides a checkpoint utility, but Unsloth adds deeper engineering optimizations on top of it, greatly reducing the extra recomputation cost in some scenarios.
 
-2. 激活值卸载（Activation Offloading） 
+2. Activation Offloading 
 
-   • 当显存不足时，将部分激活值转存到 CPU 内存。Unsloth 会智能地在训练过程中安排卸载与回传时机，确保在最“恰当”的时刻介入，从而减小对训练速度的冲击。
+   • When GPU memory runs short, some activations are moved to CPU memory. During training, Unsloth schedules when to offload them and when to bring them back so that offloading happens at the most suitable moments, which reduces the impact on training speed.
 
-3. 优化器状态分页（Optimizer Paging）
+3. Optimizer state paging (Optimizer Paging)
 
-   • 在大模型训练中，单卡不仅需要存储模型本身的参数，还要存储优化器状态，这也是显存占用的一大来源。
-   • 通过 8-bit 甚至更低精度的优化器（如 paged_adamw_8bit），即能把部分优化器状态分页至 CPU，释放 GPU 显存，进一步帮助单卡支持更大规模的模型。
+   • In large-model training, a single GPU has to hold not only the model's own parameters but also the optimizer state, which is another major consumer of GPU memory.
+   • With an 8-bit or even lower-precision optimizer (such as paged_adamw_8bit), part of the optimizer state can be paged out to the CPU, freeing GPU memory and helping a single GPU handle larger models.
 
-**三、工程上的部署实例与硬件选择**
+**3. Deployment examples and hardware choices**
 
-**以常用的H100 94GB，H200 141GB， AMD MI300X 192为例：**
+**Taking the common H100 94GB, H200 141GB and AMD MI300X 192 as examples:**
 
-| GPU 型号            | 显存容量 | 推荐模型规模 | 实践优化建议                                                 |
+| GPU model | GPU memory | Recommended model size | Practical tuning advice |
 | ------------------- | -------- | ------------ | ------------------------------------------------------------ |
-| NVIDIA H100（PCIe） | 94 GB    | 14B          | 1. Unsloth 默认开启梯度检查点（Gradient Checkpointing）与分页优化器（Paged Optimizer），无需额外手动配置，建议保持为默认开启状态。 2. 单卡 batch size 建议设定为 1 或 2，减少显存压力与 CPU 激活值卸载频率，确保更佳的训练效率。 3. 接近推荐最大规模（20B）时，需注意 CPU 内存大小是否足够，以避免频繁卸载激活值所引发的性能瓶颈。 |
-| NVIDIA H200         | 141 GB   | **15B～25B** | 1. 可适当增加 batch size，但仍需保留一定显存空间，避免频繁的激活值卸载。 2. 若逼近30B规模上限，尝试降低序列长度或适当减少 batch size，以平衡性能表现与内存占用。 3. 实时监控训练日志以观察显存占用和卸载频率，及时优化参数。 |
-| AMD MI300X          | 192 GB   | **30B～50B** | 1. 特别适用于微调 LLaMA2 或 LLaMA3 类的 40B ～ 65B 更大规模模型，并支持更长序列长度的训练。 2. 对于序列长度较长（≥4K tokens）仍建议维持Unsloth默认优化策略。 3. 在只训练约40B级别模型时，可适度增大单卡 batch size，提升 GPU 使用效率和微调吞吐量。 |
+| NVIDIA H100 (PCIe) | 94 GB | 14B | 1. Unsloth enables Gradient Checkpointing and the Paged Optimizer by default, with no manual configuration needed; keep them enabled. 2. Set the per-GPU batch size to 1 or 2 to reduce memory pressure and how often activations are offloaded to the CPU, for better training efficiency. 3. Near the recommended maximum size (20B), check that the CPU has enough memory, to avoid performance bottlenecks from frequent activation offloading. |
+| NVIDIA H200 | 141 GB | **15B～25B** | 1. You can increase the batch size somewhat, but leave some GPU memory free to avoid frequent activation offloading. 2. When approaching the 30B upper limit, try a shorter sequence length or a somewhat smaller batch size to balance performance and memory use. 3. Watch the training logs in real time for memory use and offload frequency, and adjust parameters promptly. |
+| AMD MI300X | 192 GB | **30B～50B** | 1. Especially suited to fine-tuning larger LLaMA2- or LLaMA3-class models of 40B ～ 65B, and supports training with longer sequences. 2. For long sequences (≥4K tokens), keeping Unsloth's default optimization strategy is still recommended. 3. When training only a model of about 40B, you can moderately increase the per-GPU batch size to improve GPU utilization and fine-tuning throughput. |
 
-- Unsloth 已默认开启多种优化机制（包括梯度检查点与分页式优化器），一般情况下无需额外配置。
-- 全参数微调时显存压力高于 LoRA/QLoRA 等适配器方法，特别需注意的是：
-  - 若单卡 GPU 显存不足（低于80GB），请务必维持分页优化器 (Paged Optimizer) 默认开启的状态。
-  - 适当减小 batch size 通常会减少激活值卸载频率，从而获得整体更高的训练速度。
-- 实际微调过程建议进行小规模实验验证，逐步调整相关超参数（batch size、序列长度等），结合自身的硬件配置和应用场景找到最佳性能与内存占用平衡点。
+- Unsloth already enables several optimizations by default (including gradient checkpointing and the paged optimizer), so normally no extra configuration is needed.
+- Full-parameter fine-tuning puts more pressure on GPU memory than adapter methods such as LoRA/QLoRA. In particular:
+  - If a single GPU has limited memory (under 80GB), make sure the Paged Optimizer stays enabled, as it is by default.
+  - A moderately smaller batch size usually reduces how often activations are offloaded, which gives higher overall training speed.
+- In practice, validate with small-scale experiments first and adjust hyperparameters (batch size, sequence length, etc.) step by step to find the best balance between performance and memory use for your hardware and use case.
 
 
 
-**四、为什么不直接自己实现这些内存优化？**
+**4. Why not implement these memory optimizations yourself?**
 
-1. 维护难度高 • 手动在代码层面开发 offload、checkpoints 等逻辑，面对不同版本的 PyTorch / CUDA / 驱动，以及不同模型结构，调试复杂度极高，且易产生潜在内存泄露、兼容性问题。
-2. 社区打磨与更新 • Unsloth 在社区中已有大量真实使用场景与案例，经过了版本迭代与优化，加之官方维护的更新日志（release notes），更易确保长久可用与持续优化。
-3. 专注业务逻辑 • 使用 Unsloth 可将时间投入到数据集清洗、任务工程化、下游效果评估，而不是消耗在重复开发类似的底层内存管理功能上。
+1. Hard to maintain • Hand-writing offload, checkpoint and similar logic means debugging across different versions of PyTorch / CUDA / drivers and different model architectures, which is extremely complex and prone to hidden memory leaks and compatibility problems.
+2. Hardened and updated by the community • Unsloth already has many real-world users and cases in the community and has been refined over many releases; together with the officially maintained release notes, it is easier to rely on it working and improving over the long term.
+3. Focus on business logic • With Unsloth you can spend your time on dataset cleaning, task engineering and downstream evaluation instead of re-implementing similar low-level memory management.
 
-**五、最佳实践：如何平衡内存占用与训练效率**
+**5. Best practices: balancing memory use and training efficiency**
 
-1. 保持小 Batch Size（1~2 常见）、
+1. Keep the batch size small (1~2 is common)
 
-    • 过大的 batch size 会导致 Unsloth 频繁进行激活值卸载，反而拖慢训练速度。
-   • 在单 GPU 场景中，小 batch + 累积梯度(gradient_accumulation_steps) 通常更优。
+    • Too large a batch size makes Unsloth offload activations frequently, which actually slows training down.
+   • On a single GPU, a small batch plus gradient accumulation (gradient_accumulation_steps) usually works better.
 
-2. 分阶段调试 
+2. Debug in stages 
 
-   • 先用小模型、短序列长度跑通流程，观察 GPU 负载与日志，用以确认 offloading 时机与显存开销。
-   • 一旦找到稳定训练配置，再逐步扩展到更大模型或更长序列。
+   • First get the pipeline working with a small model and short sequences, and watch GPU load and the logs to confirm when offloading happens and how much GPU memory is used.
+   • Once you have a stable training configuration, scale up gradually to larger models or longer sequences.
 
-3. 充分启用 paged optimizer 
+3. Make full use of the paged optimizer 
 
-   • 对于全参数微调而言，优化器状态空间非常可观，将其分页至 CPU，可以显著降低 GPU 显存峰值占用。
+   • In full-parameter fine-tuning the optimizer state is large; paging it to the CPU significantly lowers peak GPU memory use.
 
-**六、代码展示**
+**6. Code**
 
-全微调meta-llama/Llama-3.1-8B
+Full fine-tuning of meta-llama/Llama-3.1-8B
 
-执行代码：
+Run the code:
 
 ```
 (Unsloth) root@YOUR-VMxinyu:~# python 1.py 
@@ -121,7 +121,7 @@ Unsloth: Will smartly offload gradients to save VRAM!
   0%|                                                             | 5/14676 [02:07<99:36:40, 24.44s/it]
 ```
 
-显存开销 58%：
+GPU memory usage 58%:
 
 ```
 (py38_default) root@YOUR-VMxinyu:~# nvidia-smi
@@ -147,7 +147,7 @@ Sat Apr 19 04:17:50 2025
 +---------------------------------------------------------------------------------------+
 ```
 
-如果将模型换成14B microsoft/phi-4：
+If you switch the model to the 14B microsoft/phi-4:
 
 ```
 (Unsloth) root@YOUR-VMxinyu:~# python 2.py 
@@ -191,7 +191,7 @@ Unsloth: Will smartly offload gradients to save VRAM!
   0%|                                                            | 1/14676 [00:58<239:57:36, 58.87s/it]
 ```
 
-显存使用情况，显存开销96%：
+GPU memory usage reaches 96%:
 
 ```
 (py38_default) root@YOUR-VMxinyu:~# nvidia-smi
@@ -217,7 +217,7 @@ Sat Apr 19 04:28:38 2025
 +---------------------------------------------------------------------------------------
 ```
 
-微调代码如下：
+The fine-tuning code:
 
 ```
 #cat 1.py
@@ -254,11 +254,6 @@ model, tokenizer = FastLanguageModel.from_pretrained(
 ds_train = load_dataset("allenai/tulu-3-sft-mixture", split="train")
 
 # Apply the chat template from TULU's tokenizer
-
-## Overview
-
-This repository contains implementation and documentation for Apply the chat template from TULU's tokenizer.
-
 tokenizer_chat = AutoTokenizer.from_pretrained(tokenizer_name_chat_template)
 def process(row):
     row["text"] = tokenizer_chat.apply_chat_template(row["messages"], tokenize=False, add_generation_prompt=False)
@@ -307,3 +302,4 @@ trainer = SFTTrainer(
 trainer_ = trainer.train()
 
 ```
+

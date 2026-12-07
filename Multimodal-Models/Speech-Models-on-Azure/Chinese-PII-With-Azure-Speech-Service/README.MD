@@ -1,47 +1,39 @@
 # Chinese-PII-With-Azure-Speech-Service
 
-[![Area: Multimodal Models](https://img.shields.io/badge/Area-Multimodal%20Models-0078D4)](../../README.MD) ![Type: Code](https://img.shields.io/badge/Type-Code-2E7D32) ![Language: 中文](https://img.shields.io/badge/Language-%E4%B8%AD%E6%96%87-8250DF) [![License: MIT](https://img.shields.io/badge/License-MIT-yellow)](../../../LICENSE)
+[![Area: Multimodal Models](https://img.shields.io/badge/Area-Multimodal%20Models-0078D4)](../../README.MD) ![Type: Code](https://img.shields.io/badge/Type-Code-2E7D32) ![Language: English · 中文](https://img.shields.io/badge/Language-English%20%C2%B7%20%E4%B8%AD%E6%96%87-8250DF) [![License: MIT](https://img.shields.io/badge/License-MIT-yellow)](../../../LICENSE)
 
 > **Author**: Xinyu Wei (魏新宇) — Microsoft AI Lead Senior System Engineer
 
-> **Note:** This article is written mainly in Chinese; an English version is not available yet.
+**English** | [中文](README-CN.md)
 
-Reference Link：
+Reference links:
 
 *https://github.com/microsoft/presidio*
 
 *https://huggingface.co/spaces/presidio/presidio_demo/tree/main*
 
 
-## 需求描述
+## Requirements
 
-在生成式AI中，数据脱敏是一个很关键的步骤，而PII是最核心的部分。也就是说，我们发给LLM云服务的信息，应该是不包含敏感和隐私信息的。
+In generative AI, data anonymization is a critical step, and PII is the most important part of it: the information we send to a cloud LLM service should contain no sensitive or private data.
 
-*In generative AI, data anonymization is a critical step, with PII (Personally Identifiable Information) being the most essential aspect. This means that the information we send to cloud-based LLM (Large Language Model) services should not contain any sensitive or private information.*
+Personally Identifiable Information (PII) is any data that can be used to identify a person. All information related to a person, directly or indirectly, counts as PII, for example a person's name, email address, phone number, bank account number and government-issued ID number. Today many organizations collect, store and process PII.
 
-个人可识别信息(Personally Identifiable Information，PII) 是可以用来识别某人的任何数据。所有直接或间接与个人相关的信息都被视为PII，例如，一个人的姓名、电子邮件地址、电话号码、银行账号和政府颁发的身份证号码等。如今，许多组织收集、存储和处理PII。
-
-*Personally Identifiable Information (PII) refers to any data that can be used to identify an individual. All information that is directly or indirectly related to a person is considered PII, such as a person's name, email address, telephone number, bank account numbers, and government-issued identification numbers, among others. Nowadays, many organizations collect, store, and process PII.*
-
-Azure Language Service可以实现PII的信息过滤（LLM处理后的信息发回到本地后，有可能需要还原成脱敏之前以便业务使用），但无法实现LLM处理后的敏感信息还原。但借助于微软的presidio开源项目，可以实现PII的过滤和还原。
-
-*The Azure Language Service is capable of filtering PII (after the LLM has processed the information and it is sent back locally, it may be necessary to revert it back to its pre-anonymized state for business use), but it cannot restore sensitive information after LLM processing. However, with the help of Microsoft's Presidio open-source project, it is possible to both filter and restore PII.*
+Azure Language Service can filter out PII, but it cannot restore the sensitive information after the LLM has processed the text (when the LLM's output comes back to the local side, it may need to be restored to its pre-anonymization form for business use). Microsoft's open-source Presidio project can both filter and restore PII.
 
 ![Image text](3.png)
 
-presidio可以对接多种开源模型实现PII。但针对中文，经过验证，使用presidio+Azure Language效果是最好的，其他开源模型存在各种各样的不足（英文没有这个问题）。Azure Language可以部署到China 21V和Azure Global。
+Presidio can work with many open-source models to handle PII. For Chinese, however, our tests showed that Presidio + Azure Language gives the best results; the other open-source models all fall short in one way or another (English does not have this problem). Azure Language can be deployed in China 21V and Azure Global.
 
-*Presidio is capable of integrating with various open-source models for PII detection and anonymization. However, for Chinese, it has been verified that the combination of Presidio and Azure Language yields the best results (this issue does not exist with English). Azure Language can be deployed to both China 21Vianet and Azure Global.*
+## Presidio + Azure Language results
 
-## presidio+Azure Language效果
+Input (in Chinese, translated here):
 
-输入:
-
-我叫孙悟空，其实我是一只好猴，名字叫如来的人说我是坏猴，其实他才是个坏人，我的电话是1234456768，银行卡是31212122112。我的邮箱wukong.sun@xiyouji.com。有取经业务欢迎电话或者邮件联系我。
+My name is Sun Wukong. I'm actually a good monkey. A man named Rulai says I'm a bad monkey, but he is the real bad guy. My phone number is 1234456768 and my bank card number is 31212122112. My email is wukong.sun@xiyouji.com. If you have scripture-fetching business, feel free to contact me by phone or email.
 
 ![Image text](1.webp)
 
-*The presidio+Azure Language effect is as follows:*
+*The same test with English input:*
 
 *Input*
 
@@ -49,20 +41,14 @@ presidio可以对接多种开源模型实现PII。但针对中文，经过验证
 
 ![Image text](2.webp)
 
-## 运行demo
+## Run the demo
 
-下载code目录所有的文件到本地：
-
-*Download all the files in the code directory*
+Download all files in the code directory to your machine:
 
 
-执行命令
-
-*Run the demo:*
+Run the following commands:
 pip install -r requirements
 
 streamlit run --server.address 0.0.0.0 presidio_streamlit.py
 
-然后浏览器访问VM的域名加端口号
-
-*Then the browser accesses the VM's domain name plus port number*
+Then open the VM's domain name and port in a browser.

@@ -1,8 +1,10 @@
 # Fine-Tuning a Sentence Embeddings Model for Domain-Specific RAG
 
-[![Area: Deep Learning](https://img.shields.io/badge/Area-Deep%20Learning-0078D4)](../../README.MD) ![Type: Code](https://img.shields.io/badge/Type-Code-2E7D32) ![Language: English](https://img.shields.io/badge/Language-English-8250DF) [![License: MIT](https://img.shields.io/badge/License-MIT-yellow)](../../../LICENSE)
+[![Area: Deep Learning](https://img.shields.io/badge/Area-Deep%20Learning-0078D4)](../../README.MD) ![Type: Code](https://img.shields.io/badge/Type-Code-2E7D32) ![Language: English · 中文](https://img.shields.io/badge/Language-English%20%C2%B7%20%E4%B8%AD%E6%96%87-8250DF) [![License: MIT](https://img.shields.io/badge/License-MIT-yellow)](../../../LICENSE)
 
 > **Author**: Xinyu Wei (魏新宇) — Microsoft AI Lead Senior System Engineer
+
+**English** | [中文](README-CN.md)
 
 Semantic retrieval is the backbone of modern Retrieval-Augmented Generation (RAG) and search systems. While generic embedding models such as `all-mpnet-base-v2` and `text-embedding-3` are effective for many open-domain tasks, they often fall short when deployed in narrow, domain-specific scenarios. This results in:
 
@@ -135,10 +137,10 @@ The side-by-side CSV (rag_compare_report.csv) makes it trivial to spot for any r
 
 ```
 .
-├─ 0_build_corpus.py           # Supervised contrastive fine-tuning
-├─ 1_train_embedding.py        # Fast corpus build (no repeat, flexible size)
+├─ 0_build_corpus.py           # Fast corpus build (no repeat, flexible size)
+├─ 1_train_embedding.py        # Supervised contrastive fine-tuning
 ├─ 2_eval_retrieval.py         # Quantitative recall metrics
-├─ 3-rag_batch_eval.py         # Single-query RAG chatbot demo
+├─ 3-rag_batch_eval.py         # Batch RAG comparison, baseline vs fine-tuned, written to one CSV
 ├─ corpus.jsonl                # Document pool for retrieval
 ├─ runs/finetuned/final/       # Output directory for fine-tuned model
 └─ rag_compare_report.csv      # Per-query side-by-side CSV results

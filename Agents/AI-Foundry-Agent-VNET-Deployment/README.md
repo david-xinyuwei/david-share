@@ -7,6 +7,8 @@
 
 > **Author**: Xinyu Wei (魏新宇) — Microsoft AI Lead Senior System Engineer
 
+**English** | [中文](README-CN.md)
+
 ---
 
 End-to-end validated deployment of Azure AI Foundry Agent Service with BYO VNET (Bring Your Own Virtual Network) for network isolation. Includes deployment scripts, verification tools, subnet class testing results, documented pitfalls, and a deep dive into network isolation scope across Account / Project / Prompt Agent / Hosted Agent.
