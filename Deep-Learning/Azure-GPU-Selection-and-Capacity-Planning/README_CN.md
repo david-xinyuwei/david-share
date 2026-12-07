@@ -74,11 +74,13 @@
 ### 1. 运行章节离线测试
 
 ```bash
-cd Deep-Learning/Azure-GPU-Selection-and-Capacity-Planning/OSS-Model-Capacity-Planning-on-NVIDIA-GPUs
+cd Deep-Learning/Azure-GPU-Selection-and-Capacity-Planning
+python -m unittest discover -s tests -v
+cd OSS-Model-Capacity-Planning-on-NVIDIA-GPUs
 python -m unittest discover -s tests
 ```
 
-预期输出：全部单元测试返回 `OK`，无报错。
+预期输出：全部单元测试返回 `OK`，无报错。测试覆盖边界见 [docs/TESTING_CN.md](docs/TESTING_CN.md)。
 
 ### 2. 估算显存并筛选机型
 

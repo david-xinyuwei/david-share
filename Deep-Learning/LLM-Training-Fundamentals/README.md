@@ -1,25 +1,269 @@
-# LLM Training Fundamentals: Parallelism, Precision, Optimizers and Pre-Training
+# LLM Training Fundamentals: Parallelism, Precision, Optimizers, Data and Pre-Training
 
-[![Area: Deep Learning](https://img.shields.io/badge/Area-Deep%20Learning-0078D4)](../README.MD) ![Type: Article](https://img.shields.io/badge/Type-Article-6E7781) ![Language: English · 中文](https://img.shields.io/badge/Language-English%20%C2%B7%20%E4%B8%AD%E6%96%87-8250DF) [![License: MIT](https://img.shields.io/badge/License-MIT-yellow)](../../LICENSE)
+[![Area: Deep Learning](https://img.shields.io/badge/Area-Deep%20Learning-0078D4)](../README.MD)
+[![Chapters: 9](https://img.shields.io/badge/Chapters-9-0078D4)](#purpose)
+[![Hardware: A100 · H100 · H200](https://img.shields.io/badge/Hardware-A100%20%C2%B7%20H100%20%C2%B7%20H200-0078D4)](#results)
+[![Dates: 2024--08 to 2026--03](https://img.shields.io/badge/Dates-2024--08%20to%202026--03-0078D4)](#results)
+[![Offline tests: 18 unittest](https://img.shields.io/badge/Offline%20tests-18%20unittest-0078D4)](docs/TESTING.md)
 
-> **Author**: Xinyu Wei (魏新宇) — Microsoft AI Lead Senior System Engineer
-
-**English** | [中文](README_CN.md)
+Author: Xinyu Wei · [中文](README_CN.md)
 
 ## Purpose
 
-Whether a training run fits in GPU memory and finishes on time depends on a few choices: how the model and the data are split across GPUs, which numeric precision each part uses, which optimizer is used and where its state lives, how sequences are packed into batches, and which data and framework the pre-training run uses. This folder keeps one chapter per choice.
+Whether a large language model training run fits in GPU memory and finishes on time depends on 9 connected engineering choices: how weights and batches split across GPUs, how Mixture-of-Experts (MoE) tokens route across nodes, which operations stay in FP32 vs lower precision, how optimizer states fit on a single GPU, how variable-length sequences are batched without padding waste, which pre-training stage and framework to pick, how raw web archives are cleaned into training corpora, and how multi-node InfiniBand clusters are scheduled. This topic folder consolidates 9 chapters, one per choice:
 
-1. How do DP, TP, PP and ZeRO split a model, and what does NCCL do between the GPUs? See [Distributed-Training-Parallelism-Guide](Distributed-Training-Parallelism-Guide/).
-2. How does DeepSeek's DeepEP library move tokens between GPUs for expert parallelism in a MoE model? See [DeepEP](DeepEP/).
-3. Which parts of training and inference can run in FP16 or BF16, and what keeps them numerically stable? See [Automatic-Mixed-Precision-in-AI](Automatic-Mixed-Precision-in-AI/).
-4. Which optimizer to choose for a training run? See [Optimizers](Optimizers/).
-5. How does padding-free batching avoid computing on padding tokens, and when can it be used? See [Padding-Free](Padding-Free/).
-6. How do pre-training, continued pre-training and instruction pre-training differ? See [Pre-Training-Methods-Explained](Pre-Training-Methods-Explained/).
-7. How is a GPT-2 pre-training run set up with Megatron-DeepSpeed or with Hugging Face Nanotron? See [Pretraining-Frameworks-Megatron-Nanotron](Pretraining-Frameworks-Megatron-Nanotron/).
-8. How is a pre-training dataset filtered out of web archives (WARC files)? See [Make-High-Quality-Dataset-From-WARC](Make-High-Quality-Dataset-From-WARC/).
-9. How does Azure CycleCloud integrate with Slurm for multi-node distributed AI training, and when does it fit? See [Azure-CycleCloud-for-AI-Training](Azure-CycleCloud-for-AI-Training/).
+1. How do DP, TP, PP and ZeRO split model states across GPUs, and how does NCCL coordinate intra-node and multi-node communication? See [Distributed-Training-Parallelism-Guide](Distributed-Training-Parallelism-Guide/).
+2. How does DeepSeek's DeepEP move tokens across GPUs for MoE expert parallelism in training and decoding? See [DeepEP](DeepEP/).
+3. Which training operations require FP32 vs FP16, BF16 or FP8, and how does Microsoft MS-AMP keep training stable with dynamic loss scaling? See [Automatic-Mixed-Precision-in-AI](Automatic-Mixed-Precision-in-AI/).
+4. How much GPU memory do AdamW optimizer states take, and how do 8-bit quantization and paging allow single-GPU fine-tuning? See [Optimizers](Optimizers/).
+5. How does padding-free batching avoid computing on padding tokens without cross-contamination, and how does it compare with padding and packing? See [Padding-Free](Padding-Free/).
+6. How do pre-training from scratch, continued pre-training (CPT) and instruction pre-training differ in data, parameter updates and synthetic instruction generation? See [Pre-Training-Methods-Explained](Pre-Training-Methods-Explained/).
+7. How is a pre-training job configured and run with Megatron-DeepSpeed (GPT-2 345M) or Hugging Face Nanotron (TinyLlama)? See [Pretraining-Frameworks-Megatron-Nanotron](Pretraining-Frameworks-Megatron-Nanotron/).
+8. How is a pre-training corpus filtered, deduplicated and inspected from Common Crawl WARC files with DataTrove? See [Make-High-Quality-Dataset-From-WARC](Make-High-Quality-Dataset-From-WARC/).
+9. How does Azure CycleCloud integrate with Slurm for multi-node InfiniBand AI training, and when does it fit compared with bare GPU VMs and Azure Machine Learning? See [Azure-CycleCloud-for-AI-Training](Azure-CycleCloud-for-AI-Training/).
 
-Each chapter was a standalone project until 7 December 2026 and was moved here with its files unchanged. Library versions, models and numbers in a chapter are those of the date it was written; check current documentation before reusing a command.
+Jump to [Results](#results) for the verified findings from all 9 chapters, to [Steps](#steps) to check out the folder and run the offline tests and scripts, and to [docs/TESTING.md](docs/TESTING.md) for what the offline checks verify. For fine-tuning and alignment see [LLM-Fine-Tuning-and-Alignment](../LLM-Fine-Tuning-and-Alignment/); for reinforcement learning see [LLM-RL-Training-and-Reasoning](../LLM-RL-Training-and-Reasoning/).
 
-For fine-tuning and alignment see [LLM-Fine-Tuning-and-Alignment](../LLM-Fine-Tuning-and-Alignment/); for reinforcement learning see [LLM-RL-Training-and-Reasoning](../LLM-RL-Training-and-Reasoning/).
+<img src="Distributed-Training-Parallelism-Guide/images/parallelism_overview.png" width="900" alt="Parallelism overview comparing Data Parallelism (DP), Tensor Parallelism (TP), and Pipeline Parallelism (PP) for a 4-layer model across 2 GPUs: DP replicates all 4 layers on both GPUs and runs AllReduce on gradients; TP splits each layer into left and right weight halves on the same data with AllReduce per layer; PP places Layers 0 and 1 on GPU 0 and Layers 2 and 3 on GPU 1 with point-to-point activation transfers.">
+
+What the figure shows: how a 4-layer model maps onto 2 GPUs under Data Parallelism (full weights, split batches, gradient AllReduce), Tensor Parallelism (split weights per layer, same batch, per-layer AllReduce), and Pipeline Parallelism (disjoint layer stages, point-to-point activation transfers). It is an original explanatory diagram generated by the author via [Distributed-Training-Parallelism-Guide/generate_diagrams.py](Distributed-Training-Parallelism-Guide/generate_diagrams.py).
+
+4 things to know before you start:
+
+- **Consolidation and dates.** Each chapter was a standalone repository folder until 2026-12-07 and was moved here with its files unchanged. Dates recorded inside chapter logs and headers span 2024-08 to 2026-03 (WARC logs 2024-08-14 to 2024-08-15, Nanotron log 2024-08-31, MS-AMP logs 2024-09-23, Azure CycleCloud review 2026-03-11); the other 5 chapters record no run date in text (first commit in the current public repository history: 2026-06-15).
+- **Point-in-time versions.** Library versions, containers and notes reflect the dates the chapters were written (for example `nvcr.io/nvidia/pytorch:21.10-py3`, `23.10-py3`, `msamp 0.4.0`, `transformers 4.44.2`, `cyclecloud-slurm 4.0.6`, `Slurm 25.05.5`, and a note in Chapter 2 that DeepSeek had no public FP8 training code at the time). Verify current upstream docs before reusing commands.
+- **Evidence boundaries.** Chapters 3, 4, 5, 6, 7 and 8 include run logs or training screenshots on Azure GPU VMs (`Standard_NC24ads_A100_v4` or `NC40ads_H100_v5`); Chapters 1, 2 and 9 focus on architecture analysis, memory math, cited benchmark tables and cluster design without local raw GPU logs.
+- **Offline tests and Git LFS.** Running `python -m unittest discover -s tests -v` executes 18 offline tests verifying all 9 chapter folders, quoted numbers against chapter sources, Chapter 8 sample JSONL totals and Python script syntax without GPU or network access. Chapter images and `Make-High-Quality-Dataset-From-WARC/warc.paths.gz` use Git LFS and require `git lfs pull` before binary use.
+
+## Results
+
+9 results, in chapter order:
+
+1. [Parallelism memory and NCCL communication scaling](#result-1-parallelism-memory-and-nccl-communication-scaling): FP16 + Adam standard DP takes 16 bytes per parameter per GPU; on 4 GPUs, ZeRO Stages 1, 2 and 3 save ~56%, ~66% and ~75% memory (with ZeRO-3 communication at 3P, 1.5× classic DP), while a 94-layer TP forward pass needs 188 AllReduce calls and Llama-3 405B trains across 16,384 H100 GPUs (TP=8, PP=4, DP=512).
+2. [DeepEP expert-parallel throughput and decode latency](#result-2-deepep-expert-parallel-throughput-and-decode-latency): in the chapter's benchmark tables, DeepEP increases top-8 training throughput from 190 k to 300 k train-tokens/s/GPU (1.58×) on 8 × 1 GPUs and from 1.46 M to 2.33 M (1.60×) on 64 × 8 GPUs, cuts batch-128 decode latency from 0.78 ms to 0.38 ms (8 experts, NVLink) and 1.23 ms to 0.45 ms (256 experts, RDMA), and reduces 8-GPU idle time from 39 % to 4 %.
+3. [Mixed-precision rules and MS-AMP 0.4.0 training logs](#result-3-mixed-precision-rules-and-ms-amp-040-training-logs): in the 2024-09-23 runs with `msamp 0.4.0`, MNIST O2 reached 9879/10000 (99%) test accuracy (average loss 0.0343) after 4 epochs, and DeepSpeed CIFAR-10 reached 55 % across 3 FP16/MS-AMP configs and 50 % with O3 + Transformer Engine while dynamic loss scaling stepped from 32768 to 16384 on overflow.
+4. [AdamW memory footprint, 8-bit quantization and paging](#result-4-adamw-memory-footprint-8-bit-quantization-and-paging): for Llama 3.1 8B (8.03B parameters), FP32 AdamW holds 16.06B state values taking 64.24 GB; 8-bit quantization reduces optimizer states from ~64 GB to 16 GB, and on a 40 GB GPU only paged optimizers avoid OOM across the chapter's 30 specifiable optimizers.
+5. [Padding-free vs padding and packing on H100 NVL](#result-5-padding-free-vs-padding-and-packing-on-h100-nvl): on `NC40ads_H100_v5` (93.115 GB max memory, 17.074 GB reserved) with Llama 3.1 8B on 120,000 samples, `padding-free` reached 30/235 steps in 22m41s at 0.02 it/s (2h46m7s estimated remaining) versus 0.01 it/s for `padding` (5h4m00s remaining) and `packing` (65,934 packed examples, 129 steps, 4h2m20s remaining).
+6. [Pre-training, CPT and instruction pre-training compared](#result-6-pre-training-cpt-and-instruction-pre-training-compared): GPT-2 from scratch on `wikitext-2-raw-v1` ran 5 epochs to `checkpoint-2870`; CPT used unlabeled `HuggingFaceFW/fineweb-edu` (1.28B rows, `sample-10BT`) with LoRA rank 128 plus trainable embeddings; instruction pre-training synthesized 200M pairs from 200M RefinedWeb segments (200B tokens) using a Mistral-7B synthesizer.
+7. [Megatron-DeepSpeed GPT-2 and Nanotron TinyLlama runs](#result-7-megatron-deepspeed-gpt-2-and-nanotron-tinyllama-runs): Megatron-DeepSpeed trained GPT-2 345M for 5000 iterations on 4 GPUs (TP=4, ZeRO-3) to validation loss 5.667873E+00 and test loss 5.806615E+00 at 6.159 samples/s (4.94 TFLOPs); Nanotron trained a 12.4K-parameter TinyLlama on 2024-08-31 for 15 steps from lm loss 5.32 to 5.22 at up to 58.7K tokens/s/GPU.
+8. [DataTrove WARC filtering and MinHash deduplication funnel](#result-8-datatrove-warc-filtering-and-minhash-deduplication-funnel): on 2024-08-14, cleaning one `CC-MAIN-2023-23` WARC shard took 26 minutes and 36 seconds and narrowed 34019 raw documents to 5728 (URL 33834, Trafilatura 27384, English 10884, Gopher repetition 8161, Gopher quality 5728); 64-bit MinHash removed 180 duplicates to 5548 documents (3989039 to 3943328 tokens), and `after.jsonl` holds 4 records (10,228 tokens).
+9. [Azure CycleCloud + Slurm cluster sizing and trade-offs](#result-9-azure-cyclecloud--slurm-cluster-sizing-and-trade-offs): as of 2026-03-11, CycleCloud Workspace for Slurm deploys a Slurm environment in under 3 min for scenarios such as 9 × `ND96isr_H200_v5` (72 GPUs, 141GB HBM3e and 400Gb/s IB per GPU, 3.2 Tb/s aggregate per VM) using `cyclecloud-slurm 4.0.6`, `Slurm 25.05.5`, `PMIx 4.2.9` and `CycleCloud 8.8+`.
+
+Where they come from: every number above comes from the 9 chapter directories moved here unchanged on 2026-12-07 — [Distributed-Training-Parallelism-Guide](Distributed-Training-Parallelism-Guide/), [DeepEP](DeepEP/), [Automatic-Mixed-Precision-in-AI](Automatic-Mixed-Precision-in-AI/), [Optimizers](Optimizers/), [Padding-Free](Padding-Free/), [Pre-Training-Methods-Explained](Pre-Training-Methods-Explained/), [Pretraining-Frameworks-Megatron-Nanotron](Pretraining-Frameworks-Megatron-Nanotron/), [Make-High-Quality-Dataset-From-WARC](Make-High-Quality-Dataset-From-WARC/) (including [after.jsonl](Make-High-Quality-Dataset-From-WARC/after.jsonl)), and [Azure-CycleCloud-for-AI-Training](Azure-CycleCloud-for-AI-Training/) — verified offline by [docs/TESTING.md](docs/TESTING.md).
+
+### Result 1: Parallelism memory and NCCL communication scaling
+
+[Distributed-Training-Parallelism-Guide](Distributed-Training-Parallelism-Guide/) breaks down per-GPU memory for FP16 weights (2 bytes), FP16 gradients (2 bytes) and FP32 Adam states (12 bytes), totaling 16 bytes per parameter under standard DP, and compares ZeRO sharding across N GPUs:
+
+| Parallelism stage | Memory per GPU | 4-GPU saving vs DP | Communication per step | Bandwidth requirement |
+|---|---|---|---|---|
+| Classic DP | 16P | 0% (baseline) | 2P (1×) | Medium (Ethernet / IB) |
+| ZeRO-1 (OS) | 4P + 12P/N | ~56% | 2P (1×) | Medium |
+| ZeRO-2 (OS + G) | 2P + (2P + 12P)/N | ~66% | 2P (1×) | Medium |
+| ZeRO-3 (OS + G + P) | 16P/N | ~75% | 3P (1.5×) | High (AllGather per layer) |
+
+For model parallelism, a 94-layer Transformer with TP needs 2 AllReduce operations per layer (188 per forward pass), limiting TP to intra-node NVLink (300–900 GB/s). The chapter cites Meta's Llama-3 405B setup on 16,384 H100 GPUs: TP=8, PP=4 (16 for context extension), DP=512 (128 for context extension). Scope boundary: analytical memory formulas and architecture walkthroughs; no local multi-node NCCL benchmark log is stored in this folder.
+
+### Result 2: DeepEP expert-parallel throughput and decode latency
+
+[DeepEP](DeepEP/) documents how DeepSeek-V3/R1 (61 Transformer layers: 3 dense + 58 MoE; 256 routed experts + 1 shared expert per MoE layer; Prefill EP32 on 32 GPUs, Decode EP144 on 144 GPUs) replaces blocking NCCL All-to-All with bucketed FP8 NVLink/RDMA P2P kernels (`normal` for training/prefill, `low-latency` for decode):
+
+| Workload metric | Scale | NCCL baseline | DeepEP result | Change |
+|---|---|---:|---:|---|
+| Training throughput (top-8, train-tokens/s/GPU) | 8 × 1 GPUs, 8 experts | 190 k | 300 k | 1.58× |
+| Training throughput (top-8, train-tokens/s/GPU) | 64 × 8 GPUs, 64 experts | 1.46 M | 2.33 M | 1.60× |
+| Single-token decode latency (batch = 128) | 8 experts, intra-node NVLink | 0.78 ms | 0.38 ms (DeepEP-LL) | 0.52 ms normal |
+| Single-token decode latency (batch = 128) | 256 experts, cross-node RDMA | 1.23 ms | 0.45 ms (DeepEP-LL) | 0.74 ms normal |
+
+In the 8-GPU flame-graph comparison, GPU Idle drops from 39 % to 4 %. Scope boundary: the chapter records these numbers as summary tables without raw cluster logs or run dates, and also contains sections on DeepSeek-R1 GRPO, FlashMLA, DeepGEMM, DualPipe/EPLB and 3FS.
+
+### Result 3: Mixed-precision rules and MS-AMP 0.4.0 training logs
+
+[Automatic-Mixed-Precision-in-AI](Automatic-Mixed-Precision-in-AI/) explains why reduction operations (Sum, Mean, Softmax, Normalization, Variance, L1/L2 Norm) stay in FP32 (8 exponent bits, 23 mantissa bits) while GEMM and convolutions run in FP16 (5 exponent bits, 10 mantissa bits) or FP8. On 2024-09-23 inside `nvcr.io/nvidia/pytorch:23.10-py3`, `msamp 0.4.0` produced the following logged test runs:
+
+| Experiment (2024-09-23, `msamp 0.4.0`) | Command / config | Logged test result | Loss scaling / notes |
+|---|---|---|---|
+| MNIST (60,000 train, 4 epochs) | `python mnist.py --enable-msamp --opt-level=O2` | 9879/10000 (99%), avg loss 0.0343 | Epoch 1 was 9818/10000 (98%, 0.0538) |
+| CIFAR-10 DeepSpeed baseline | `ds_config.json` | 55 % on 10,000 test images | Overflow reduced scale 32768 → 16384 |
+| CIFAR-10 DeepSpeed + MS-AMP | `ds_config_msamp.json` | 55 % on 10,000 test images | Overflow reduced scale 65536 → 32768 → 16384 |
+| CIFAR-10 DeepSpeed ZeRO + MS-AMP | `ds_config_zero_msamp.json` | 55 % on 10,000 test images | 2 epochs logged |
+| CIFAR-10 ZeRO-2 + TE + MS-AMP O3 | `ds_config_zero_te_msamp.json` | 50 % on 10,000 test images | `FP8VisionTransformer`; scale 65536 → 32768 |
+
+Scope boundary: single-GPU MNIST and 2-epoch CIFAR-10 validation runs only; multi-GPU MSCCL compilation (~40 minutes on A100, ~7 minutes on H100) was documented from upstream instructions, not timed in a multi-node log.
+
+### Result 4: AdamW memory footprint, 8-bit quantization and paging
+
+[Optimizers](Optimizers/) derives AdamW optimizer memory for Llama 3.1 8B (8.03B parameters): tracking first and second moments adds 16.06B FP32 state values (4 bytes each), consuming 64.24 GB before weights or activations. The chapter lists 30 specifiable optimizer names (from `adamw_hf` to `adalomo`) and evaluates 4 variants on an Azure `Standard_NC24ads_A100_v4` (NVIDIA A100 80GB PCIe) fine-tuning `meta-llama/Llama-3.1-8B` on `timdettmers/openassistant-guanaco` (`bf16=True`, `max_seq_length=512`, batch size 1, gradient accumulation 32):
+
+| Optimizer configuration | Optimizer state precision | Memory / training finding in chapter text |
+|---|---|---|
+| `adamw_torch` | FP32 (64.24 GB theoretical state) | Exceeds 40 GB; cannot train Llama 3.1 8B on a 40 GB GPU |
+| `adamw_8bit` | INT8 (~16 GB state vs ~64 GB FP32) | Learning curve matches 32-bit AdamW closely |
+| `paged_adamw_32bit` | FP32 with CUDA unified-memory paging | Completes training on a 40 GB GPU without OOM |
+| `paged_adamw_8bit` | INT8 with CUDA unified-memory paging | Completes on 40 GB GPU and runs faster than `paged_adamw_32bit` |
+
+Scope boundary: exact peak-memory and runtime bar values appear only in the chapter's two WebP charts, not in a text log or CSV; run date is not recorded in the chapter.
+
+### Result 5: Padding-free vs padding and packing on H100 NVL
+
+[Padding-Free](Padding-Free/) compares 3 TRL SFT batching modes (`padding`, `packing`, `padding-free` via `cu_seqlens` + `flash_attention_2`) on an Azure `NC40ads_H100_v5` VM (NVIDIA H100 NVL 94GB; logged max memory 93.115 GB, 17.074 GB reserved) fine-tuning `meta-llama/Llama-3.1-8B` (LoRA `r=16`, `max_seq_length=1024`, `paged_adamw_8bit`) on `allenai/tulu-3-sft-mixture`:
+
+| Batching method | Examples | Logged progress | Elapsed | Est. remaining | Speed | Epoch % |
+|---|---:|---|---:|---:|---:|---:|
+| `packing` | 65,934 | 3 / 129 steps | 1m55s | 4h2m20s | 0.01 it/s | ~2% |
+| `padding` | 120,000 | 3 / 235 steps | 1m18s | 5h4m00s | 0.01 it/s | ~1% |
+| `padding-free` | 120,000 | 30 / 235 steps | 22m41s | 2h46m7s | 0.02 it/s | ~12% |
+
+Scope boundary: measurements come from early progress bars (1%–12% of 1 epoch) rather than completed-epoch wall-clock runs; padding-free provides no benefit at `batch_size = 1` or on fixed-length short text.
+
+### Result 6: Pre-training, CPT and instruction pre-training compared
+
+[Pre-Training-Methods-Explained](Pre-Training-Methods-Explained/) contrasts 3 pre-training methods with code examples executed or adapted on an Azure `NC40ads_H100_v5` (NVIDIA H100 NVL 94GB):
+
+| Method | Weight start | Dataset in chapter | Key configuration and output |
+|---|---|---|---|
+| Pre-training (PT) | Random (`GPT2Config()`) | `wikitext-2-raw-v1` | `GPT2LMHeadModel`, 5 epochs, batch size 64, lr `5e-4`, saved `checkpoint-2870` |
+| Continued pre-training (CPT) | Pre-trained 4-bit Llama-3-8B | `HuggingFaceFW/fineweb-edu` (1.28B rows; `sample-10BT` 10%) | Unsloth rsLoRA rank `r = 128`, updates `embed_tokens` + `lm_head`, `max_steps = 2000`, `embedding_learning_rate = 1e-6` |
+| Instruction pre-training | Pre-trained / raw corpus + synthesizer | RefinedWeb 200M segments (200B tokens) + `Yahoo-Finance-News-Sentences` sample | Microsoft `instruction-synthesizer` (Mistral-7B) generates 200M pairs (`M = 2` for PT, `M = 3` for CPT) |
+
+Scope boundary: only the GPT-2 run has a training screenshot (`wx-61c27553cdef.webp`); the Unsloth CPT and instruction-synthesizer sections provide code and sample outputs without full downstream benchmark evaluations.
+
+### Result 7: Megatron-DeepSpeed GPT-2 and Nanotron TinyLlama runs
+
+[Pretraining-Frameworks-Megatron-Nanotron](Pretraining-Frameworks-Megatron-Nanotron/) documents 2 hands-on framework runs on Azure `NC40ads_H100_v5`:
+
+| Framework run | Model and dataset | Logged training result | Runtime metrics and date |
+|---|---|---|---|
+| Megatron-DeepSpeed (`nvcr.io/nvidia/pytorch:21.10-py3`, 4 GPUs TP=4 + ZeRO-3, FP16) | GPT-2 345M (24 layers, hidden 1024, 16 heads) on `oscar-1GB` | 5000 iterations; final train lm loss `5.879755E+00`, validation `5.667873E+00`, test `5.806615E+00`, grad norm 0.987 | 6.159 samples/s, 4.94 TFLOPs, 0 skipped/NaN steps (run date not recorded) |
+| Hugging Face Nanotron (1 GPU, `dp=1, pp=1, tp=1`, BF16) | TinyLlama 12.4K params (2 layers, `hidden_size=16`) on `stas/openwebtext-10k` | 15 steps (Stable 1–9 + Annealing 10–15), 7.68K tokens; lm loss 5.32 → 5.22; saved `checkpoints/10` | Steady 54.4K–58.7K tokens/s/GPU, logged on 2024-08-31 |
+
+Scope boundary: the Megatron-DeepSpeed run required commenting out line 191 of `megatron/model/fused_softmax.py`; the Nanotron run uses a 12.4K-parameter debug config with `robot-test/dummy-tokenizer-wordlevel`.
+
+### Result 8: DataTrove WARC filtering and MinHash deduplication funnel
+
+[Make-High-Quality-Dataset-From-WARC](Make-High-Quality-Dataset-From-WARC/) logs a full DataTrove cleaning run on 2024-08-14 and 2024-08-15 for one Common Crawl shard (`CC-MAIN-2023-23`, `00000.warc.gz`, 8 local tasks):
+
+| Pipeline stage | Script | Input docs | Output docs | Dropped | Logged runtime |
+|---|---|---:|---:|---:|---|
+| WarcReader → URLFilter | `process_common_crawl_dump.py` | 34019 | 33834 | 186 | 38 s combined |
+| Trafilatura extraction | `process_common_crawl_dump.py` | 33834 | 27384 | 4168 | 20 min 12 s (75.94%) |
+| LanguageFilter (English) | `process_common_crawl_dump.py` | 27384 | 10884 | 16500 | 14 s |
+| GopherRepetitionFilter | `process_common_crawl_dump.py` | 10884 | 8161 | 2723 | 3 min 27 s |
+| GopherQualityFilter | `process_common_crawl_dump.py` | 8161 | 5728 | 2433 | 2 min |
+| 64-bit MinHash (Stage 4) | `minhash_deduplication.py` | 5728 | 5548 | 180 | 9 s (Task 0); tokens 3989039 → 3943328 |
+
+Basic cleaning totaled 26 minutes and 36 seconds. The 4 final sample records in [Make-High-Quality-Dataset-From-WARC/after.jsonl](Make-High-Quality-Dataset-From-WARC/after.jsonl) total 40,103 characters and 10,228 tokens, matching the sentence-deduplication output log. Scope boundary: `sentence_deduplication.py` is kept only as `sentence_deduplication.py.bak` with a stub `run()` method, and the corpus-review / Q&A notebooks call Azure OpenAI `gpt-4o`.
+
+### Result 9: Azure CycleCloud + Slurm cluster sizing and trade-offs
+
+[Azure-CycleCloud-for-AI-Training](Azure-CycleCloud-for-AI-Training/) evaluates CycleCloud + Slurm for multi-node distributed DeepSpeed training (reference scenario: 9 × `ND96isr_H200_v5`, 72 GPUs, updated 2026-03-11):
+
+| Option | Deployment and scaling | Networking and container runtime | Best fit in chapter analysis |
+|---|---|---|---|
+| Bare GPU VMs | Manual `az vmss create`, hostfile, manual shutdown (idle cost risk) | Manual VMSS Placement Group; Docker/Podman | Quick PoC, single user, 1–2 nodes |
+| Azure CycleCloud + Slurm (CCWS) | Full stack in under 3 min; `azslurm` 8-step lifecycle scales 0 → N → 0 | Native IB placement (ND-series 400Gb/s per GPU, 3.2 Tb/s per VM vs NC 25Gbps); daemonless Enroot + Pyxis | Multi-user teams, 4+ nodes, Slurm/HPC workflows |
+| Azure Machine Learning (AML) | Managed compute auto-scaling | Native IB; Docker runtime; built-in MLflow and Pipelines | MLOps-centric teams needing experiment tracking and model registry |
+
+Software versions recorded as of 2026-03: `cyclecloud-slurm 4.0.6`, `Slurm 25.05.5`, `PMIx 4.2.9`, `CycleCloud 8.8+`. On `ND96isr_H200_v5`, each GPU has 141GB HBM3e and 400Gb/s InfiniBand. Scope boundary: architecture and decision analysis based on official docs and GitHub repos; no live CycleCloud cluster log is included in this folder.
+
+## Steps
+
+Follow these steps to pull this topic folder, run the offline verification suite, and execute the standalone Python scripts included in Chapters 1 and 8.
+
+| Order | Where | What | Command | Takes about |
+|---|---|---|---|---|
+| 1 | Local PC | Sparse-checkout P, pull LFS assets and run offline tests | `git clone --filter=blob:none --sparse ...`, `git lfs pull`, `python -m unittest discover -s tests -v` | not recorded |
+| 2 | Local PC | Regenerate the 4 Chapter 1 parallelism diagrams | `cd Distributed-Training-Parallelism-Guide && python generate_diagrams.py` | not recorded |
+| 3 | Linux VM (8+ vCPU) | Download a WARC shard, filter with DataTrove and run MinHash dedup | `python download_warc_file.py`, `python3 process_common_crawl_dump.py CC-MAIN-2023-23`, `python minhash_deduplication.py` | 26 minutes and 36 seconds (filtering) + 9 seconds (MinHash Stage 4) |
+| 4 | Azure GPU VM | Run chapter-specific GPU training examples (MS-AMP, Megatron-DeepSpeed, Nanotron, TRL) | See commands in each chapter folder | ~40 minutes A100 / ~7 minutes H100 (MSCCL build); training runs not recorded |
+
+Prerequisites:
+
+- **Offline tests (Step 1).** Python 3 (standard library only) and Git. Git LFS is required to materialize chapter PNG/WebP figures and `Make-High-Quality-Dataset-From-WARC/warc.paths.gz`.
+- **Chapter 1 diagrams (Step 2).** `Pillow` (`pip install -r Distributed-Training-Parallelism-Guide/requirements.txt`).
+- **Chapter 8 WARC scripts (Step 3).** Linux with Python 3.10, `wget`, `datatrove`, `trafilatura`, `nltk`, `warcio` and `fasttext` (`Make-High-Quality-Dataset-From-WARC/requirements.txt`); Azure OpenAI `gpt-4o` credentials only for the optional Q&A notebooks.
+- **GPU chapters (Step 4).** An Azure GPU VM matching the chapter (`Standard_NC24ads_A100_v4` for Chapter 4, `NC40ads_H100_v5` for Chapters 5–7, or ND-series InfiniBand VMs for multi-node Chapters 1, 2 and 9) with Docker / NVIDIA Container Toolkit where required.
+
+### 1. Get the code and run the offline tests
+
+```powershell
+git clone --filter=blob:none --sparse https://github.com/david-xinyuwei/david-share.git
+cd david-share
+git sparse-checkout set Deep-Learning/LLM-Training-Fundamentals
+git lfs pull --include "Deep-Learning/LLM-Training-Fundamentals/**"
+cd Deep-Learning/LLM-Training-Fundamentals
+python -m unittest discover -s tests -v
+```
+
+Expected output of the offline test suite:
+
+```text
+Ran 18 tests in <n>s
+
+OK
+```
+
+### 2. Regenerate the Chapter 1 parallelism diagrams
+
+```bash
+cd Distributed-Training-Parallelism-Guide
+pip install -r requirements.txt
+python generate_diagrams.py
+```
+
+Expected output from `generate_diagrams.py`:
+
+```text
+Generated: images/parallelism_overview.png
+Generated: images/zero_stages.png
+Generated: images/tp_vs_zero.png
+Generated: images/3d_parallelism.png
+
+All diagrams generated successfully!
+```
+
+### 3. Run the Chapter 8 WARC filtering and MinHash scripts
+
+```bash
+cd Make-High-Quality-Dataset-From-WARC
+python download_warc_file.py
+python3 process_common_crawl_dump.py CC-MAIN-2023-23
+python minhash_deduplication.py
+```
+
+Expected summary lines from the 2024-08-14 DataTrove logs:
+
+```text
+Total Runtime: 26 minutes and 36 seconds
+...
+Stats: {XXXXX.jsonl.gz: 5728, total: 5728, ...}
+...
+Stats: {total: 5728, forwarded: 5548, dropped: 180}
+```
+
+### 4. Follow GPU training chapters in their own folders
+
+Each GPU chapter keeps its full environment setup, container tags and launch commands inside its folder:
+
+```bash
+# Chapter 3 (inside nvcr.io/nvidia/pytorch:23.10-py3 with msamp 0.4.0)
+python mnist.py --enable-msamp --opt-level=O2
+
+# Chapter 7 (Nanotron single-GPU TinyLlama)
+CUDA_DEVICE_MAX_CONNECTIONS=1 torchrun --nproc_per_node=1 run_train.py --config-file examples/config_tiny_llama-david.yaml
+```
+
+### If a step stops
+
+| You see | Do |
+|---|---|
+| `warc.paths.gz` or chapter PNG/WebP images appear as tiny `version https://git-lfs.github.com/spec/v1` text pointers | Run `git lfs pull --include "Deep-Learning/LLM-Training-Fundamentals/**"`. |
+| `Argument required: dump name` when running `process_common_crawl_dump.py` | Pass the Common Crawl dump name as the single CLI argument, e.g. `python3 process_common_crawl_dump.py CC-MAIN-2023-23`. |
+| `No files found in ./data/<DUMP>/segments/` from `process_common_crawl_dump.py` | Download the `.warc.gz` file into `./data/<DUMP>/segments/` first (or align `output_dir` in `download_warc_file.py` with `./data/CC-MAIN-2023-23/segments/`). |
+| `libnvshmem_host.so: cannot open shared object file` in Chapter 2 (DeepEP) | Export `LD_LIBRARY_PATH=$NVSHMEM_DIR/lib:$LD_LIBRARY_PATH` and reload your shell (`source ~/.bashrc`). |
+| `RuntimeError: FP8 tensor core not supported` in Chapter 2 (DeepEP on A100/Ampere) | Set `export DEEP_EP_FORCE_FP16=1` or run on Hopper GPUs (H100/H800). |
+| `Overflow detected. Skipping step. Attempted loss scale: 32768.0, reducing to 16384.0` in Chapter 3 (MS-AMP / DeepSpeed) | Normal dynamic loss-scaling recovery; wait for loss scale to stabilize unless steps skip continuously. |
+| `` `use_cache=True` is incompatible with gradient checkpointing. Setting `use_cache=False`. `` in Chapter 5 (TRL) | Informational Transformers warning; training proceeds with KV cache disabled during gradient checkpointing. |
+| Assertion failure in `megatron/model/fused_softmax.py` line 191 in Chapter 7 | Comment out that assertion as documented in [Pretraining-Frameworks-Megatron-Nanotron](Pretraining-Frameworks-Megatron-Nanotron/) before running `pretrain_gpt2.sh`. |
+| `ncclUnhandledCudaError` or `ncclSystemError` in multi-node Chapter 1 runs | Set `NCCL_DEBUG=WARN`, check `lsmod | grep nv_peer_mem`, disable PCI ACS, ensure `/sys` is mounted in containers, and pin `NCCL_SOCKET_IFNAME` and `NCCL_IB_HCA`. |
+

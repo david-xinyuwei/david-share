@@ -74,11 +74,13 @@ Start by pulling this folder and running the chapter verification scripts offlin
 ### 1. Run the offline chapter checks
 
 ```bash
-cd Deep-Learning/Azure-GPU-Selection-and-Capacity-Planning/OSS-Model-Capacity-Planning-on-NVIDIA-GPUs
+cd Deep-Learning/Azure-GPU-Selection-and-Capacity-Planning
+python -m unittest discover -s tests -v
+cd OSS-Model-Capacity-Planning-on-NVIDIA-GPUs
 python -m unittest discover -s tests
 ```
 
-Expected result: all unit tests exit with `OK` and zero failures.
+Expected result: all unit tests exit with `OK` and zero failures. See [docs/TESTING.md](docs/TESTING.md) for what each test class covers.
 
 ### 2. Estimate memory and pick a candidate VM
 

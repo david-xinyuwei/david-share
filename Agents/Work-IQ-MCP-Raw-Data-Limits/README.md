@@ -108,7 +108,7 @@ What to look at:
 - **A page holds at most 100 items, 20 for chat messages.** A larger `$top` is cut to that number, and the answer says so in its `note`. Without `$top` the page size depends on the collection: 10 items for mail, events and people, 19 chats, 20 chat messages, and all 163 children of a OneDrive folder in one answer.
 - **Lists can be read past the first page.** `$skip` in the request works, and the `@odata.nextLink` of an answer, sent back as the path, returns the next page. That link carries `$skip` for mail and events and a `$skiptoken` for chats, chat messages, OneDrive folders and `$search`. `$filter` on a date and `$search` work as well.
 - **No lookback window was seen.** Sorted oldest first, the mail list starts in October 2022; `retrieve`, asked about 2023, returned mail from March and August 2023.
-- **A call with 50 paths was answered; calls with 51 to 100 were not.** Calls with 2, 20 and 50 paths returned a result for every path, which is how the 30 items of result 1 were read back in a single call. All 6 calls with 51, 53, 56, 62, 75 and 100 paths returned `InternalError`. That error names no limit, so 50 is the largest number that worked in this run, not a limit that the service states.
+- **A call with 50 paths was answered; calls with 51 to 100 were not.** Calls with 2, 20 and 50 paths returned a result for every path, which is how the 30 items of result 1 were read back in a single call. All 6 calls with 51, 53, 56, 62, 75 and 100 paths returned `InternalError`. That error names no limit, so 50 is the largest number that worked on 27 November 2026, not a limit that the service states.
 
 ### Result 3: fetch_blob returns a whole file up to 4 MB
 

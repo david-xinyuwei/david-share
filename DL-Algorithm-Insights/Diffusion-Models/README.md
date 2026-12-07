@@ -75,12 +75,20 @@ Pull this topic folder to inspect the figures and run the Chapter 3 evaluation s
 | Order | Where | What | Command | Takes about |
 |---|---|---|---|---|
 | 1 | Local PC | Sparse-checkout this topic folder | `git clone --filter=blob:none --sparse https://github.com/david-xinyuwei/david-share.git && cd david-share && git sparse-checkout set DL-Algorithm-Insights/Diffusion-Models` | ~10 s |
-| 2 | Local PC | Pull LFS images for the three chapters | `git lfs pull --include "DL-Algorithm-Insights/Diffusion-Models/**"` | ~20 s |
-| 3 | Local PC / GPU VM | Inspect and run the Chapter 3 metric scripts | `cd DL-Algorithm-Insights/Diffusion-Models/Image-Similarity-Metrics && ls scripts/` | depends on script |
+| 2 | Local PC | Run the hub offline checks | `cd DL-Algorithm-Insights/Diffusion-Models && python -m unittest discover -s tests -v` | ~1 s |
+| 3 | Local PC | Pull LFS images for the three chapters | `git lfs pull --include "DL-Algorithm-Insights/Diffusion-Models/**"` | ~20 s |
+| 4 | Local PC / GPU VM | Inspect and run the Chapter 3 metric scripts | `cd DL-Algorithm-Insights/Diffusion-Models/Image-Similarity-Metrics && ls scripts/` | depends on script |
 
-**Prerequisites:** Git with Git LFS for the comparison figures; Python 3.10+ with `torch`, `lpips` and `diffusers` only if running Chapter 3 metric computation or reproducing Chapter 1–2 GPU experiments.
+**Prerequisites:** Python 3.8+ and Git (with Git LFS for the comparison figures); `torch`, `lpips` and `diffusers` are needed only if running Chapter 3 metric computation or reproducing Chapter 1–2 GPU experiments.
 
-### 1. Read the three chapters in order
+### 1. Run the offline hub tests and read the three chapters
+
+```bash
+cd DL-Algorithm-Insights/Diffusion-Models
+python -m unittest discover -s tests -v
+```
+
+Expected output: all 6 unit tests pass with `OK`. See [docs/TESTING.md](docs/TESTING.md) for scope and limits.
 
 1. [Diffusion-Distillation](Diffusion-Distillation/) for reducing 40–50 steps to 8 steps.
 2. [LoRA-Merge-Quality-Impact](LoRA-Merge-Quality-Impact/) for serving the distilled LoRA without BF16 drift.

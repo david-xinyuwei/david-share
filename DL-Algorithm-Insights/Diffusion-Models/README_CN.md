@@ -75,12 +75,20 @@
 | 顺序 | 在哪里 | 做什么 | 命令 | 大约用时 |
 |---|---|---|---|---|
 | 1 | 本地电脑 | 稀疏检出本专题目录 | `git clone --filter=blob:none --sparse https://github.com/david-xinyuwei/david-share.git && cd david-share && git sparse-checkout set DL-Algorithm-Insights/Diffusion-Models` | 约 10 秒 |
-| 2 | 本地电脑 | 拉取三章的 LFS 对比图 | `git lfs pull --include "DL-Algorithm-Insights/Diffusion-Models/**"` | 约 20 秒 |
-| 3 | 本地电脑 / GPU 虚拟机 | 查看并运行第 3 章指标脚本 | `cd DL-Algorithm-Insights/Diffusion-Models/Image-Similarity-Metrics && ls scripts/` | 取决于脚本 |
+| 2 | 本地电脑 | 运行专题离线校验 | `cd DL-Algorithm-Insights/Diffusion-Models && python -m unittest discover -s tests -v` | 约 1 秒 |
+| 3 | 本地电脑 | 拉取三章的 LFS 对比图 | `git lfs pull --include "DL-Algorithm-Insights/Diffusion-Models/**"` | 约 20 秒 |
+| 4 | 本地电脑 / GPU 虚拟机 | 查看并运行第 3 章指标脚本 | `cd DL-Algorithm-Insights/Diffusion-Models/Image-Similarity-Metrics && ls scripts/` | 取决于脚本 |
 
-**前置条件：** Git 与 Git LFS（用于拉取对比图）；仅当需要运行第 3 章指标计算或复现第 1–2 章 GPU 实验时，才需要 Python 3.10+ 及 `torch`、`lpips`、`diffusers`。
+**前置条件：** Python 3.8+ 与 Git（及 Git LFS 用于拉取对比图）；仅当需要运行第 3 章指标计算或复现第 1–2 章 GPU 实验时，才需要 `torch`、`lpips`、`diffusers`。
 
-### 1. 按顺序阅读三章内容
+### 1. 运行离线测试并按顺序阅读三章内容
+
+```bash
+cd DL-Algorithm-Insights/Diffusion-Models
+python -m unittest discover -s tests -v
+```
+
+预期输出：6 项单元测试全部返回 `OK`。测试范围见 [docs/TESTING_CN.md](docs/TESTING_CN.md)。
 
 1. [Diffusion-Distillation](Diffusion-Distillation/)：把 40–50 步压缩到 8 步。
 2. [LoRA-Merge-Quality-Impact](LoRA-Merge-Quality-Impact/)：线上部署蒸馏 LoRA 时避免 BF16 画质漂移。

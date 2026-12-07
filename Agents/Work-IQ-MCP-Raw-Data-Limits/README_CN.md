@@ -280,7 +280,7 @@ mail_01_no_top                     HTTP 200 3628 ms 3162 B err=False typed=True 
 mail_02_top_25                     HTTP 200 1047 ms 6946 B err=False typed=True :: status 200, 25 items, nextLink($skip=25,$top=25)
 ```
 
-你的租户里条数不同，那是结果，不是错误。某一行出现 `UI_ERROR`，说明页面没有把这次调用发出去，见[某一步停住时](#某一步停住时)。
+你的租户里条数不同，那是结果，不是错误。某一行出现 `UI_ERROR`，说明页面没有把这次调用发出去，见[某一步停下来时](#某一步停下来时)。
 
 ### 5. 把记录算成数字
 
@@ -304,7 +304,7 @@ EDGE_CLOSED
 
 登录状态留在那个独立的用户配置文件夹里。要清除，删掉 `%LOCALAPPDATA%\EdgeAutomation\workiq-demo`。
 
-### 某一步停住时
+### 某一步停下来时
 
 | 你看到 | 怎么办 |
 |---|---|
