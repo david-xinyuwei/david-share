@@ -1,427 +1,241 @@
-# Foundry Agent Lifecycle: Build, Deploy, and Operate at Scale
+# Microsoft Foundry Agent Lifecycle: Build, Deploy, Operate, Recover, and Govern at Scale
 
-[![Microsoft Foundry](https://img.shields.io/badge/Microsoft-Foundry-blue)](https://learn.microsoft.com/azure/ai-foundry/)
-[![Build 2026](https://img.shields.io/badge/Build-2026-purple)](https://build.microsoft.com)
-[![Agent Framework](https://img.shields.io/badge/Agent-Framework-green)](https://github.com/microsoft/agents)
-[![Hosted Agents](https://img.shields.io/badge/Hosted%20Agents-GA%20Soon-orange)](#act-2-deploy--from-laptop-to-production)
+[![Platform](https://img.shields.io/badge/platform-Microsoft%20Foundry%20%C2%B7%20Build%202026%20BRK241-0078D4)](#purpose)
+[![Chapters](https://img.shields.io/badge/chapters-BRK241%20%2B%204%20validated%20studies-0078D4)](#results)
+[![Dates](https://img.shields.io/badge/tested-2026--04%20to%202026--09-0078D4)](#results)
+[![Offline tests](https://img.shields.io/badge/offline%20tests-21%20unittest-0078D4)](docs/TESTING.md)
 
-> **Author**: Xinyu Wei (魏新宇) — Microsoft AI Lead Senior System Engineer
+Author: Xinyu Wei · [中文](README-CN.md)
 
-A systematic walkthrough of the full agent lifecycle announced at Microsoft Build 2026 — covering how to **build** agents locally with any framework, **deploy** them as hosted agents with sub-second cold start, and **operate** them with tracing, evaluation, optimization, and governance. Based on session [BRK241](https://build.microsoft.com/en-US/sessions/BRK241) by Tina Schuchman (CVP, Microsoft Foundry) and Jeff Hollan (Partner Director, Microsoft Foundry).
+## Purpose
 
-[中文版](README-CN.md) | English
+Enterprise agent prototypes are fast to show on a laptop and hard to run in production: teams still have to separate training jobs from serving deployments, govern enterprise tool calls behind one endpoint, recover long-running tasks when a hosted process disappears, and stay within endpoint payload limits. This topic folder combines the Microsoft Build 2026 session [BRK241](https://build.microsoft.com/en-US/sessions/BRK241) lifecycle walkthrough with 4 standalone engineering studies merged into this directory on 2026-12-07 (each keeping its own subfolder, original README, code, dates, and results): [Foundry-Agent-ModelOps-Governance/](Foundry-Agent-ModelOps-Governance/), [Foundry-Hosted-Agent-Toolbox-Demo/](Foundry-Hosted-Agent-Toolbox-Demo/), [Foundry-Long-Running-Agent-Resilience/](Foundry-Long-Running-Agent-Resilience/), and [Foundry-Agent-Service-Image-Size-Limit/](Foundry-Agent-Service-Image-Size-Limit/). Together they answer 5 questions:
 
----
+1. How does Microsoft Foundry organize the Build, Deploy, and Operate agent lifecycle presented in Build 2026 session BRK241?
+2. Does Foundry ModelOps unify the operational plane across training jobs, Managed Compute deployments, legacy Azure ML endpoints, and inference calls, or unify their underlying APIs?
+3. Does a Foundry Hosted Agent work end to end with Foundry Toolbox (MCP), Memory, and Skills, and what is the measured warm tool-call latency?
+4. When a long-running Hosted Agent process or instance is lost, or when a caller disconnects, steers, or waits for human approval, does the same stored work recover without losing checkpointed output?
+5. Why does the Foundry Agent Service project endpoint reject inline base64 images that succeed on the Azure OpenAI direct endpoint, what is the exact body-size threshold, and which workarounds pass?
 
-**Recorded walkthrough**: [BRK241 — From prototype to production: Build and run agents at scale](https://build.microsoft.com/en-US/sessions/BRK241)
+The answers and measured numbers are under [Results](#results). The full BRK241 walkthrough with all 14 session slides and demo screenshots is in [`docs/EXPLANATION.md`](docs/EXPLANATION.md); offline test coverage and boundaries are in [`docs/TESTING.md`](docs/TESTING.md). To run the offline checks or reproduce any chapter in your own Azure subscription, follow [Steps](#steps).
 
----
+<img src="images/slide-lifecycle-loop.png" width="900" alt="Microsoft Build 2026 BRK241 Slide 5 showing the continuous AI agent lifecycle loop: Build (Agent Framework, Foundry Toolkit for VS Code, Toolboxes, Voice Live API), Deploy (Hosted Agents, Routines, Teams and M365 Copilot publishing, Agent Identity), and Operate (Tracing, Evaluation, Rubric, Agent Optimizer, Procedural Memory) feeding traces, cost signals, and outcomes back into models, skills, tools, memory, and outcomes.">
 
-## Table of Contents
+What the figure shows: the Build, Deploy, and Operate continuous learning loop from Microsoft Build 2026 session [BRK241](https://build.microsoft.com/en-US/sessions/BRK241) Slide 5 (official Microsoft slide). Traces, cost signals, and outcomes from production runs feed back into models, skills, tools, memory, and outcomes.
 
-- [Why This Matters](#why-this-matters)
-- [The Core Insight](#the-core-insight)
-- [The Agent Lifecycle Loop](#the-agent-lifecycle-loop)
-- [The Platform Stack](#the-platform-stack)
-- [Demo Scenario: Autonomous Fiber Outage Response](#demo-scenario-autonomous-fiber-outage-response)
-- [How It Works Under the Hood](#how-it-works-under-the-hood)
-- [Act 1: Build — From Framework to Agent](#act-1-build--from-framework-to-agent)
-- [Act 2: Deploy — From Laptop to Production](#act-2-deploy--from-laptop-to-production)
-- [Act 3: Operate — From Launch to Continuous Improvement](#act-3-operate--from-launch-to-continuous-improvement)
-- [Key Announcements at Build 2026](#key-announcements-at-build-2026)
-- [Customer Deployments](#customer-deployments)
-- [Getting Started](#getting-started)
-- [Key Resources](#key-resources)
-- [Running on Azure](#running-on-azure)
-- [Related Repos](#related-repos)
+Four things to know before you start:
 
----
+- **Dates and status.** The underlying studies were recorded between `2026-04-16` and `2026-09-03` and merged here on `2026-12-07`; statuses reflect those dates (for example, as of Build 2026, Hosted Agents, Toolboxes, Tracing, and Teams publishing were GA soon; Routines, Rubric, Procedural Memory, and Long-Running Agent Resilience were Public Preview; Agent Optimizer was Private Preview).
+- **Evidence scope.** BRK241 customer metrics and the on-stage Agent Optimizer score are session-reported figures, not independent benchmarks reproduced here. Chapters 2–5 hold single-environment engineering measurements and public-preview capability evidence, not production SLAs.
+- **Git LFS pointers.** 7 chapter data/media files (including `Foundry-Agent-ModelOps-Governance/data/api-surfaces.json` and `Foundry-Agent-Service-Image-Size-Limit/data/*.json`) are tracked via Git LFS; run `git lfs pull` before running chapter scripts that parse those JSON files directly.
+- **Chapter boundaries stay intact.** Every merged chapter retains its original files untouched; root offline tests validate structure, Python syntax across all 54 chapter `.py` files, and evidence parity without Azure access.
 
-## Why This Matters
+## Results
 
-Enterprise agent prototypes are easy to demo and hard to operate. The production gap is not a better prompt; it is identity, sandboxing, governed tools, distribution, evaluation, monitoring, and continuous improvement.
+5 results, in the order of the work:
 
-BRK241 positions Microsoft Foundry as the lifecycle system for that gap:
+1. [Build 2026 BRK241 agent lifecycle architecture](#result-1-build-2026-brk241-agent-lifecycle-architecture): 3 lifecycle phases (`Build`, `Deploy`, `Operate`), 4 platform stack layers, 2 hosted demo agents (`field-ops-agent` and `fibey-coordinator`), and an on-stage Agent Optimizer task-weighted average moving from `0.574` to `0.639` (`+11%`), alongside BRK241 session-reported signals (`80,000` enterprises and digital natives, `33%` faster at AT&T, `12x` faster at BMW, `100+` hours per year at Nasdaq).
+2. [ModelOps operational plane vs specialized APIs](#result-2-modelops-operational-plane-vs-specialized-apis): 4 distinct API surfaces across at least 3 SDK families verified on `2026-06-07` across 4 Build 2026 sessions (`BRK232`, `DEM320`, `BRK230`, `BRK234`), yielding `unified_context_specialized_operations`.
+3. [Hosted Agent with Toolbox, Memory, and Skills](#result-3-hosted-agent-with-toolbox-memory-and-skills): 6-step lifecycle UI and 3 MCP Toolbox tools tested on `2026-05-09` in `eastus2`; warm non-streaming latency across 3 iterations averaged `8.9 s` (p50 `9.6 s`, p95 `10.8 s`) for Toolbox `code_interpreter` vs `18.1 s` (p50 `16.4 s`, p95 `23.6 s`) for Responses API `direct_web_search`, with `2/2` quick-evaluation pass rate and `51.7 s` for 1024×1024 `gpt-image-1` generation (`2,680,868` base64 chars).
+4. [Long-running Hosted Agent interruption recovery](#result-4-long-running-hosted-agent-interruption-recovery): 8 of 8 measured process- and instance-loss recovery scenarios passed inside the 13-row fault matrix (`11` PASS, `2` NOT_VERIFIED) on `2026-08-26` and `2026-09-02`; the 12-section Azure Translator S1 job recovered in `1.415 s` locally (`41.556 s` total) and finished in `89.199 s` on Foundry Hosted Agent Version 7 (`49.555 s` bounded observation window), while 30-section steering (`73.868 s`) and human-approval recovery (`75.249 s`) both reached `completed`.
+5. [Inline base64 image size limit on Foundry Agent Service](#result-5-inline-base64-image-size-limit-on-foundry-agent-service): binary search on `2026-04-16` pinned the project endpoint cutoff between `65,661` B (`64.1` KB, last PASS) and `65,725` B (`64.2` KB, first FAIL with HTTP `400 invalid_payload`), corresponding to roughly `48` KB original image size; Agent Service passed `2/9` inline base64 images vs `9/9` on Azure OpenAI direct (up to `2,660` KB body), while `file_id` upload via `/openai/v1/files` passed `8/8` (`72` KB to `7.9` MB).
 
-| Production Question | Foundry Capability Shown in BRK241 |
-|:--------------------|:------------------------------------|
-| Can developers keep their local framework? | Microsoft Agent Framework + Foundry Toolkit for VS Code |
-| Can the agent access enterprise tools safely? | Toolboxes, MCP, Fabric IQ, Work IQ, Foundry IQ |
-| Can it run without a permanently warm server? | Hosted Agents with isolated sandbox, sub-second cold start, and scale-to-zero |
-| Can it reach users where they work? | Teams, Microsoft 365 Copilot, Agent Identity |
-| Can operators trust and improve it after launch? | Tracing, Evaluation, Rubric, Agent Optimizer, Procedural Memory |
+Where they come from: Result 1 comes from Build 2026 session [BRK241](https://build.microsoft.com/en-US/sessions/BRK241) and its full notes in [`docs/EXPLANATION.md`](docs/EXPLANATION.md) (first committed `2026-06-15`). Result 2 comes from [`Foundry-Agent-ModelOps-Governance/README.md`](Foundry-Agent-ModelOps-Governance/README.md) (facts verified `2026-06-07`). Result 3 comes from live `eastus2` tests on `2026-05-09` recorded in [`Foundry-Hosted-Agent-Toolbox-Demo/README.md`](Foundry-Hosted-Agent-Toolbox-Demo/README.md). Result 4 comes from owned-agent runs on `2026-08-26` and `2026-09-02` in [`Foundry-Long-Running-Agent-Resilience/README.md`](Foundry-Long-Running-Agent-Resilience/README.md), [`scenario-matrix.json`](Foundry-Long-Running-Agent-Resilience/evidence/scenario-matrix.json), and [`owned-hosted-agent-live-translation-trace.txt`](Foundry-Long-Running-Agent-Resilience/evidence/owned-hosted-agent-live-translation-trace.txt). Result 5 comes from `2026-04-16` endpoint comparison tests in [`Foundry-Agent-Service-Image-Size-Limit/README.md`](Foundry-Agent-Service-Image-Size-Limit/README.md) and [`test_agent_service_image.py`](Foundry-Agent-Service-Image-Size-Limit/scripts/test_agent_service_image.py). Offline verification rules are in [`docs/TESTING.md`](docs/TESTING.md).
 
-BRK241 also reports business signals from production customers: AT&T customer care information retrieval **33% faster**, BMW telemetry analysis **12x faster**, Nasdaq saving **100+ hours per year**, and more than **80,000 enterprises and digital natives** using Azure AI Foundry. These are session-reported examples from BRK241, not independent measurements reproduced in this repo.
+### Result 1: Build 2026 BRK241 agent lifecycle architecture
 
----
+BRK241 maps production agent engineering onto 3 phases across 4 platform layers (`Human + Agent Collaboration`, `Agent Runtime`, `Intelligence`, and `Trust + Security`), demonstrated with 2 hosted agents (`field-ops-agent` and `fibey-coordinator`) responding to a fiber outage.
 
-## The Core Insight
+| Phase | Key Capabilities Shown in BRK241 | Status as of Build 2026 |
+|---|---|---|
+| Build | Microsoft Agent Framework, Coding agent SDK integrations, Foundry Toolkit for VS Code, Toolboxes (Tool Search + Guardrails), Voice Live API | Stable Release / GA / GA soon (Toolboxes) |
+| Deploy | Hosted Agents (isolated sandbox, sub-second cold start, scale-to-zero), Durable Task Scheduler demo pattern, Routines, Teams / M365 Copilot publishing, Entra Agent ID | GA soon / Public Preview (Routines, autopilot publishing) |
+| Operate | OpenTelemetry Tracing and Evaluation (`azd ai agent eval init`), Rubric custom scoring, Agent Optimizer (`azd ai agent optimize`), Procedural Memory | GA soon (Tracing/Eval) / Public Preview (Rubric, Memory) / Private Preview (Agent Optimizer) |
 
-Building an agent is no longer the hard part. The real challenge is turning a working prototype into a production system that can be hosted, scaled, observed, governed, and continuously improved across an enterprise.
+On stage, Agent Optimizer generated 4 candidates and raised task-weighted average from `0.574` to `0.639` (`+11%`, screenshot in [`docs/EXPLANATION.md`](docs/EXPLANATION.md)); the screenshot omits scenario count, so it is a stage demo signal rather than an independent benchmark. BRK241 Slides 16 and 19 also report Iberdrola (`14` countries), AT&T (`33%` faster), BMW (`12x` faster), Nasdaq (`100+` hours per year), and `80,000` enterprises and digital natives on Azure AI Foundry—all session-reported figures, not measured locally.
 
-> "Agents are teammates, not tools. They build and extend themselves. The hard part isn't building — it's running them at scale."
-> — Tina Schuchman, CVP, Microsoft Foundry (BRK241 Slide 2)
+### Result 2: ModelOps operational plane vs specialized APIs
 
-Microsoft Foundry addresses this by providing a **complete lifecycle loop** — from local development through hosted deployment to production operations — so that the same agent you scaffold on your laptop can scale to production without re-platforming.
+Foundry unifies tenant identity, project context, endpoint experience, Azure Monitor observability, and Azure billing, while training jobs, Managed Compute deployments, legacy AML endpoints, and inference calls remain 4 distinct API operations across at least 3 SDK families (verified `2026-06-07` in [`Foundry-Agent-ModelOps-Governance/README.md`](Foundry-Agent-ModelOps-Governance/README.md)):
 
----
+| Path | Package & Client | Resource or Endpoint | Role |
+|---|---|---|---|
+| Foundry project training job (BRK232) | `azure-ai-projects`, `AIProjectClient`, `CommandJob` | `https://<account>.services.ai.azure.com/api/projects/<project>/jobs/<job>` | SFT/RFT/Ray post-training loop |
+| Foundry Managed Compute (DEM320) | `azure.mgmt.cognitiveservices`, `managed_compute_deployments` | `Microsoft.CognitiveServices/accounts/managedComputeDeployments` | Model + template + accelerator deployment |
+| Legacy AML online endpoint | `azure-ai-ml`, `MLClient`, `ManagedOnlineDeployment` | `Microsoft.MachineLearningServices/workspaces/.../onlineEndpoints` | VM-SKU deployment (`instance_type`, `instance_count`) |
+| Unified post-deployment inference | OpenAI-compatible SDK / `AIProjectClient.get_openai_client()` | `https://<account>.services.ai.azure.com/openai/v1` | Shared application inference surface |
 
-## The Agent Lifecycle Loop
+Cross-session triangulation (`BRK232`, `DEM320`, `BRK230`, `BRK234`) confirms that `computeId` in training vs Managed Compute does not make them one lifecycle operation. This chapter covers operational governance (identity, monitoring, billing, lifecycle), not a compliance or audit assessment.
 
-AI systems are never "build once and ship." They follow a continuous learning loop:
+### Result 3: Hosted Agent with Toolbox, Memory, and Skills
 
-<div align="center"><img src="images/slide-lifecycle-loop.png" width="960"></div>
+Tested live on `2026-05-09` in `eastus2` (`gpt-4-1-mini`, `agent-tools`, `hosted-agent-toolbox-demo` v2 in a `0.25` CPU / `0.5Gi` MicroVM sandbox on port `8088` with a `15`-minute idle timeout; details in [`Foundry-Hosted-Agent-Toolbox-Demo/README.md`](Foundry-Hosted-Agent-Toolbox-Demo/README.md)):
 
-> Source: BRK241 Slide 5 — The Build → Deploy → Operate lifecycle. Traces, cost signals, and outcomes are captured, refined, and fed back into models, skills, tools, memory, and outcomes. The longer the system runs, the more value it compounds.
+| Path (3 warm iterations, no streaming) | Mean | p50 | p95 | Max |
+|---|---:|---:|---:|---:|
+| `code_interpreter` via Toolbox MCP | `8.9 s` | `9.6 s` | `10.8 s` | `10.9 s` |
+| `direct_web_search` via Responses API | `18.1 s` | `16.4 s` | `23.6 s` | `24.4 s` |
 
-| Phase | What Happens | Key Capabilities |
-|:------|:-------------|:----------------|
-| **Build** | Develop agents locally with any framework, connect tools, knowledge, memory | Agent Framework, Foundry Toolkit for VS Code, Toolboxes, Voice Live API |
-| **Deploy** | Host in isolated sandbox, publish to Teams/M365/API, set up routines | Hosted Agents, Routines, Teams publishing, Agent Identity |
-| **Operate** | Monitor, evaluate, optimize, govern across fleet | Tracing, Evaluation, Rubric, Agent Optimizer, Procedural Memory |
+Key verified facts and limits:
 
----
+- **6-step lifecycle UI and 3 MCP Toolbox tools.** `code_interpreter` (`9.3 s` single Fibonacci demo, `55` sum-of-squares smoke test) and `file_search` (`7.5 s` vector-store retrieval) passed end to end through Toolbox MCP (`50-150 ms` hop overhead). Toolbox `web_search` listed via MCP `tools/list` but hit preview runtime `DeploymentNotFound` in some projects, so runtime web grounding uses `direct_web_search` (`12.4 s` single demo; Bing grounding `13-24 s`).
+- **Extensions and probes.** Edge-cloud JSON handoff computed mean CO2 `699 ppm` across `24` hourly readings (`3` sensors); custom FastMCP server on `:9100` served `2` tools; opt-in `gpt-image-1` 1024×1024 generation took `51.7 s` (`2,680,868` base64 chars); live probes returned HTTP `200` on `/api/agent-health`, `2/2` pass rate on `/api/evaluation/run`, and HTTP `403` when calling `/api/image` without `direct_image_generate` enabled.
+- **Limits.** Voice transcription, Foundry Memory retrieval, and Application Insights ingestion lag were implemented behind optional env vars and were not latency-benchmarked; Hosted Agents, Toolbox (`Foundry-Features: Toolboxes=V1Preview`), and Memory are preview features.
 
-## The Platform Stack
+### Result 4: Long-running Hosted Agent interruption recovery
 
-The Microsoft Agent Platform has four layers, spanning from the maker surface (high abstraction) to the developer surface (full control):
+Tested on `2026-08-26` and `2026-09-02` using deterministic Azure Translator S1 `v3.0` workloads (`deployments: []`, no LLM sampling) so SHA-256 hashes prove exact checkpoint continuity across process loss ([`Foundry-Long-Running-Agent-Resilience/README.md`](Foundry-Long-Running-Agent-Resilience/README.md), [`scenario-matrix.json`](Foundry-Long-Running-Agent-Resilience/evidence/scenario-matrix.json)). All `8` of `8` measured process- and instance-loss recovery scenarios passed inside the `13`-row fault matrix (`11` `PASS` total including observer restart, safe Version 9 control run in `22.862 s`, and corrupted-output rejection; `2` `NOT_VERIFIED`: Windows graceful shutdown and steer-then-crash order). All `15` executable rules (`RUN-001`–`RUN-015`) passed and all `41` evidence files match their SHA-256 manifest.
 
-<div align="center"><img src="images/slide-agent-platform.png" width="960"></div>
+| Scenario (12- or 30-section Translator S1) | Runtime & Version | Interruption | Measured Window or Recovery | Total |
+|---|---|---|---|---:|
+| Real S1 local process loss (12 sections) | Python `3.13`, local AgentServer | `os._exit(86)` after section 4 | `1.415 s` down to recovered (`25.936 s` to handler done) | `41.556 s` |
+| Real S1 Foundry hosted process loss (12 sections) | Foundry Hosted Agent Version 7 | Guarded `os._exit(86)` after section 4 | `49.555 s` bounded poll gap (`16.511 s` recovered to done) | `89.199 s` |
+| Fast .NET process loss | `.NET 8.0`, local AgentServer | `Environment.Exit(86)` after checkpoint | `0.606 s` down to recovered (`3.917 s` to done) | `3.917 s` |
+| Steering after recovery (30 sections) | Foundry Hosted Agent Version 9 | `os._exit(86)` after section 10, then steer to `zh-Hant` | `25.304 s` stream close to recovered; original `14`, steered `30` | `73.868 s` |
+| Approval gate surviving instance loss (30 sections) | Foundry Hosted Agent Version 4 (Invocations) | `os._exit(86)` while 10-section sample `awaiting_review` | `36.121 s` fault to replacement (`2.004 s` locally, `52.411 s` total) | `75.249 s` |
 
-> Source: BRK241 Slide 3 — "Build in GitHub. Run and optimize in Foundry. Reach users in M365, Teams, and everywhere work gets done."
+Limits: single-trial public-preview capability evidence, not an SLA. Recovery is at-least-once (irreversible external writes still require idempotency keys). In hosted runs, the previous container log was not retained, so the `49.555 s`, `25.304 s`, and `36.121 s` figures are bounded observation windows rather than exact process-down durations. Steer-then-crash order stays `NOT_VERIFIED` on `azure-ai-agentserver-core` 2.0.0 and 2.1.0.
 
-| Layer | Purpose | Components |
-|:------|:--------|:-----------|
-| **Human + Agent Collaboration** | Where users interact with agents | Copilot chat, Teams, apps, APIs |
-| **Agent Runtime** | Plan → Act → Observe loop, hosting & scaling | Hosted Agents, evaluate & optimize |
-| **Intelligence** | Context and capabilities for agents | Foundry IQ, Work IQ, Fabric IQ, tools, memory, skills |
-| **Trust + Security** | Enterprise governance throughout | Conditional Access, audit logging, data residency, Agent Identity |
+### Result 5: Inline base64 image size limit on Foundry Agent Service
 
----
+Tested on `2026-04-16` ([`Foundry-Agent-Service-Image-Size-Limit/README.md`](Foundry-Agent-Service-Image-Size-Limit/README.md), tracked in [GitHub #46305](https://github.com/Azure/azure-sdk-for-python/issues/46305)): the Foundry Agent Service project endpoint (`*.services.ai.azure.com`) rejects inline base64 images over `~64 KB` JSON request body (`HTTP 400 invalid_payload: "The provided data does not match the expected schema"`), while the Azure OpenAI direct endpoint (`*.openai.azure.com`) accepts them. Base64 expands raw bytes by `4/3` plus `~220` bytes of JSON overhead, yielding an effective `~48 KB` original image limit.
 
-## Demo Scenario: Autonomous Fiber Outage Response
+| Path or Test | Tested Range | Result | Source |
+|---|---|---|---|
+| Binary search on Agent Service project endpoint | `65,533` B to `66,557` B JSON body | `65,661` B (`64.1` KB) last PASS; `65,725` B (`64.2` KB) first FAIL (`400 invalid_payload`) | `find_threshold.py` / chapter README |
+| Inline base64 comparison (9 image sizes) | `3` KB–`1,995` KB image (`4` KB–`2,660` KB body) | Agent Service `2/9` PASS (`3` KB, `22` KB); Azure OpenAI direct `9/9` PASS | `test_agent_service_image.py` / chapter README |
+| Text-only body and `detail` control | `500` KB text-only body; `detail=auto/low` | `500` KB text-only PASS; `detail` has no effect on body rejection | Chapter README |
+| Workaround 1 (`file_id` via `/openai/v1/files`) & Workaround 2 (client resize) | `72` KB–`7.9` MB (6 synthetic + `238` KB & `220` KB real photos); `500` KB resize (`max_body_kb=60`) | `file_id` `8/8` PASS (inline control `5/5` FAIL); resized image PASS | `verify_resize_workaround.py` / chapter README |
 
-The session demonstrates an end-to-end scenario: **autonomous detection, triage, dispatch, and resolution of fiber outages** in Microsoft's global cloud infrastructure.
+Note on source tables: the untouched chapter README summary row states `up to 2.2MB request body` for Azure OpenAI direct while its 9-row table records `2,660 KB` (`~2.60 MB`) as the largest passing body; both raw data JSONs are stored via Git LFS in this worktree.
 
-<div align="center"><img src="images/slide-demo-scenario.png" width="960"></div>
+## Steps
 
-> Source: BRK241 Slide 4 — Two hosted agents in Foundry Agent Service coordinate fiber outage response.
+Start with the root offline tests, then enter whichever chapter matches the scenario you want to reproduce.
 
-Two agents work together:
+| Order | Where | What | Command | Takes about |
+|---|---|---|---|---|
+| 1 | your machine | sparse checkout this folder and run the 21 root offline tests | `git clone --filter=blob:none --sparse ...` and `python -m unittest discover -s tests -v` | under 2 seconds (tests only) |
+| 2 | your machine + Azure | reproduce the BRK241 `field-ops-agent` and `fibey-coordinator` sample repo | `git clone https://github.com/microsoft/Build26-BRK241-...` then `azd provision` and `azd deploy` | not recorded |
+| 3 | your machine | pull Git LFS data and validate the 4 ModelOps API surfaces | `git lfs pull` then `python scripts/validate_api_surface.py --check` | not recorded |
+| 4 | your machine + Azure | run Toolbox Demo static check and live smoke test | `python scripts/repo_check.py` then `python scripts/smoke_test.py` | static: under 2 seconds; live: not recorded |
+| 5 | your machine + Azure | run local Translator S1 process-loss recovery and chapter validation | `python hosted-agent\run_local_recovery.py ...` and `python scripts\validate_repo.py` | local S1 run: `41.556 s` (evidence) |
+| 6 | your machine + Azure | reproduce inline base64 cutoff and verify resize / `file_id` workarounds | `python scripts/test_agent_service_image.py`, `find_threshold.py`, `verify_resize_workaround.py` | not recorded |
 
-| Agent | Role | Demonstrates |
-|:------|:-----|:------------|
-| **`field-ops-agent`** | Field engineer assistant. Answers voice queries like "What's the fiber termination spec for Quincy North B-side?" by looking up site specs, work orders, and repair procedures. | Build: Agent Framework, tools, Toolbox/MCP, voice routing, procedural memory, tracing |
-| **`fibey-coordinator`** | Network operations coordinator. Monitors telemetry, detects anomalies, creates tickets, dispatches field reps, escalates when needed. Not a chatbot — a long-running "AI teammate." | Deploy/Operate: Hosted Agent, routines, persistent state, scale-to-zero, human-in-the-loop, Teams publishing |
+Prerequisites:
 
----
+- **Offline checks (Step 1).** Python `3.11+` standard library only; no Azure subscription, network call, or pip install.
+- **Git LFS (Steps 3 and 6 raw JSON).** Install Git LFS and run `git lfs pull` if you want to read or validate the 7 LFS-backed JSON/MP4 chapter files locally.
+- **Azure & Foundry tooling (Steps 2, 4, 5, 6).** An Azure subscription with Microsoft Foundry access, Azure CLI (`az login`), and for hosted deployments `azd` (`v1.24+` for BRK241, `1.27.1+` for Long-Running Resilience) plus Python `3.11+` / `3.12+` / `3.13` as pinned by each chapter's `requirements.txt`.
+- **Roles and keys.** `Azure AI User` on the Foundry project (Toolbox Demo), `Foundry Project Manager` + `Cognitive Services User` on an Azure Translator S1 resource (Long-Running Resilience), and `FOUNDRY_KEY` + `AOAI_KEY` environment variables (Image Size Limit).
 
-## How It Works Under the Hood
+### 1. Get the code and run the offline tests
 
-BRK241 is not just a product tour. It shows a reference pattern for moving an agent from a local developer loop into a governed production runtime.
+```powershell
+git clone --filter=blob:none --sparse https://github.com/david-xinyuwei/david-share.git
+cd david-share
+git sparse-checkout set Agents/Foundry-Agent-Lifecycle-Build-Deploy-Operate
+cd Agents/Foundry-Agent-Lifecycle-Build-Deploy-Operate
 
-### 1. Local Agent Harness
+python -m unittest discover -s tests -v
+```
 
-The developer starts locally with a framework of choice. In the demo project, the agent is packaged with `agent.yaml`, `Dockerfile`, evaluation config, procedural memory seed, a router agent, a worker agent, and a toolbox integration. That separation matters: application logic remains in code, while platform-facing deployment, evaluation, memory, and tool metadata live beside it.
+Expected output (no Azure sign-in required):
 
-### 2. Governed Tool Access
+```text
+Ran 21 tests in <n>s
 
-The agent does not directly hardcode every enterprise connector. It goes through Toolboxes and IQ systems. The demo's Tool Catalog shows a mixed tool surface: built-in Code Interpreter, Fabric IQ / OneLake Catalog, and Work IQ through MCP. This is the governance boundary: the agent sees callable tools, while platform policy controls identity, connection, and audit.
+OK
+```
 
-### 3. Hosted Runtime
+### 2. Deploy the BRK241 sample agents
 
-Hosted Agents move the same agent package into Foundry Agent Service. The session highlights isolated sandboxing, sub-second cold start, and scale-to-zero as the runtime promises. The important architectural shift is that production hosting becomes a platform concern instead of a custom web server that every team has to operate.
-
-### 4. Operations Feedback Loop
-
-Once deployed, each run emits traces. Evaluations and Rubric turn those traces into quality signals. Agent Optimizer proposes prompt or skill changes. Procedural Memory captures reusable playbooks across runs. That loop is the operational counterpart to model post-training: first improve instructions, tools, memory, and routing; when model behavior itself becomes the bottleneck, continue into the BRK231/BRK232 post-training loop.
-
----
-
-## Act 1: Build — From Framework to Agent
-
-### Developer Challenges
-
-- How do I build with the framework I want without lock-in?
-- How do I ground my agent on enterprise knowledge without a six-month integration project?
-- How do I give my agent governed, secure access to tools — without re-implementing integrations every time?
-
-### Microsoft Agent Framework
-
-The stable-release [Microsoft Agent Framework](https://github.com/microsoft/agents) provides the **agent harness** — skills, memory, middleware, and controlled execution — that lets you build locally and deploy anywhere. It integrates with the GitHub Copilot SDK, Claude Agent SDK, and other coding agent frameworks.
-
-BRK241's key framework point was that the harness is not just another tool wrapper. The session described a secure execution environment where an agent can run shell commands and read, write, and execute code under platform control. That shifts the agent from a fixed router over predefined tools into a system that can investigate, author code, and operate against a managed workspace.
-
-### Foundry Toolkit for VS Code
-
-The generally available **Foundry Toolkit for VS Code** provides a dedicated IDE experience across agent creation, local debugging, tracing, evaluation, and model management.
-
-The session also showed the creation path before the project exists: start from a sample, or use **Generate with Copilot** to scaffold an agent from a natural-language prompt. The toolkit wires in Foundry best-practice skills and deployment metadata so the generated project is ready for local debugging, tracing, evaluation, and hosted deployment. For local debugging, **F5** starts the agent on localhost, connects it to Toolbox through a single MCP-compatible endpoint, and lets the developer inspect breakpoints and streaming events inside VS Code.
-
-In the demo, Jeff Hollan opens the `field-ops-agent` project in VS Code, connects the Agent Inspector to the local agent running at `localhost:8088`, and interacts through the Playground:
-
-<div align="center"><img src="images/demo-vscode-agent-inspector.png" width="960"></div>
-
-> Source: BRK241 demo — VS Code with Agent Inspector connected to field-ops-agent. The project includes `agent.yaml`, `Dockerfile`, `eval.yaml`, `procedural_memory_seed.json`, `worker_agent.py`, `router_agent.py`, and `toolbox.py`.
-
-### Toolboxes and MCP Integration
-
-**Foundry Toolboxes** provide agents with managed, governed endpoints for accessing enterprise tools and data. The Tool Catalog in the demo shows tools connected via multiple protocols:
-
-<div align="center"><img src="images/demo-tool-catalog.png" width="960"></div>
-
-> Source: BRK241 demo — Tool Catalog showing Code Interpreter, `sitereliabilityagent` (Fabric IQ / OneLake Catalog), and `WorkIQTeams` (Model Context Protocol / MCP).
-
-| Tool | Source | Protocol |
-|:-----|:-------|:---------|
-| Code Interpreter | Built-in | Foundry native |
-| Site Reliability Agent | Fabric IQ (OneLake Catalog) | Foundry IQ |
-| Work IQ Teams | Microsoft Teams data | MCP |
-
-Two Toolbox details matter for production agents. **Tool Search** lets the Toolbox return only the tools relevant to the current task, reducing context-window waste and keeping the agent focused. **Guardrails** can be configured at the tool boundary, including policies such as preventing PII from leaking through tool results. The same tool surface can include Content Understanding, which converts PDF contracts, specifications, and tables into agent-readable markdown, figures, or JSON.
-
-### Voice Live API
-
-**Voice Live API** integrates directly with Foundry Agent Service. In the demo, `field-ops-agent` supports voice-first interaction — a field engineer speaks naturally, and the agent responds with a quick acknowledgment ("Looking that up") while asynchronously querying backend tools.
-
-<div align="center"><img src="images/slide-build-announcements.png" width="960"></div>
-
-> Source: Based on BRK241 Slide 8 — Build phase announcements: Agent Framework (Stable Release), Coding agent SDK integrations (Stable Release), Foundry Toolkit for VS Code (GA), Toolboxes (GA soon), Voice Live API (GA), Hosted Agents (GA soon).
-
----
-
-## Act 2: Deploy — From Laptop to Production
-
-### Developer Challenges
-
-- How do I take a long-running autonomous agent from my laptop to production without rewriting the runtime?
-- How do I get sub-second cold starts and proper isolation?
-- How do I get my agent in front of users where they actually work?
-- How do I make my agent a first-class teammate in my org — with its own identity, mailbox, Teams presence, and audit trail?
-
-### Hosted Agents in Foundry Agent Service
-
-**Hosted Agents** (GA soon) run your containerized agent in an isolated, secure sandbox with:
-- **Sub-second cold starts** — no warm-up delay
-- **Scale-to-zero** — zero idle cost when no sessions are active
-- **Framework agnostic** — bring your own Python/Node.js agent built with any framework
-- **Long-running autonomous agents** — agents can persist state across sessions
-
-In the demo, `field-ops-agent` is deployed as a hosted agent. The Foundry Portal screenshot shows the agent's Playground, Traces, Monitor, Evaluation, and Optimize tabs:
-
-<div align="center"><img src="images/demo-foundry-portal-playground.png" width="960"></div>
-
-> Source: BRK241 demo — Foundry Portal screenshot showing `field-ops-live` as a hosted agent. The version and date visible in the UI are demo artifacts, not product requirements. Left panel shows Agent info, Code asset, Protocols, Guardrail, and Voice mode. The Playground supports both Chat and "Call agent" (voice) modes.
-
-BRK241 made the isolation problem concrete: if subcontractor A and subcontractor B both interact with the same autonomous agent, files and intermediate state written for one party must not be visible to the other. Hosted Agents address that by giving each conversation or routine its own isolated workspace session while preserving durable state for that session.
-
-The demo then extended this long-running pattern with **Durable Task Scheduler** through the Microsoft Agent Framework extension. In the session, the agent could go idle with no active hosted session while waiting for human approval; Durable Task tracked the workflow state, and approval later resumed the session with the prior investigation files restored. This was shown as a demo architecture pattern, not as a product SLA.
-
-### Routines
-
-**Routines** (Public Preview) transform agents from reactive to proactive. You define what should happen on a schedule, and Foundry reliably queues, executes, and tracks each run.
-
-<div align="center"><img src="images/demo-routines-heartbeat.png" width="960"></div>
-
-> Source: BRK241 demo — "Edit heartbeat" routine for `fibey-coordinator`. In practical terms, a Routine is like a scheduled task for an agent, but with Foundry-managed run tracking and session state. The screenshot shows a recurring hourly schedule where the agent acknowledges, dispatches, then stops and waits until the next external update.
-
-### Publishing to Teams and M365 Copilot
-
-Publishing to **Teams** and **Microsoft 365 Copilot** puts your agent where users already work. Identity, permissions, and policy flow through automatically.
-
-In the demo, `fibey-coordinator` appears as a first-class teammate in Microsoft Teams, proactively posting incident tables with site-level status:
-
-<div align="center"><img src="images/demo-teams-fibey.png" width="960"></div>
-
-> Source: BRK241 demo — Microsoft Teams showing `fibey` in the chat sidebar. The coordinator posts structured incident tables (P2–High and P3–Normal/Low) with Incident ID, Site, Status, Type, Priority, and Last Updated. The bottom shows an escalation summary for a Singapore South fiber cut.
-
-### Agent Identity (Entra Agent ID)
-
-Agents can have their own **Entra Agent ID** — including an email address, Teams presence, and audit trail. They can proactively initiate conversations, follow up on action items, and operate as true organizational teammates. Agent 365 provides end-to-end governance.
-
-<div align="center"><img src="images/slide-deploy-announcements.png" width="960"></div>
-
-> Source: Based on BRK241 Slide 11 — Deploy phase announcements: Routines (Public Preview), Publishing to M365 Teams and Copilot (GA soon), Publishing as autopilot agents (Public Preview).
-
----
-
-## Act 3: Operate — From Launch to Continuous Improvement
-
-### Developer Challenges
-
-- How do I monitor cost, performance, and usage across agents?
-- How do I enforce compliance and data-access policies at scale?
-- How do I detect and mitigate unsafe or failed behaviors?
-- How do I keep improving quality and cost without becoming a prompt-engineering specialist?
-
-### Tracing and Evaluation
-
-**Tracing** (GA soon) captures every model call, tool invocation, sub-agent hop, and handoff into a unified OpenTelemetry pipeline. **Evaluation** runs automated quality checks against production traces.
-
-In the demo, Jeff initializes evaluation with a single CLI command:
-
-<div align="center"><img src="images/demo-eval-init.png" width="960"></div>
-
-> Source: BRK241 demo — Terminal showing `azd ai agent eval init` in the `agent-build-demo-jeffhollan` project. This scaffolds `eval.yaml` with evaluation criteria for the agent.
-
-The important operational detail is that `azd ai agent eval init` is not only a file generator. In the demo narrative, Foundry can use historic traces and related agent signals to propose an initial eval dataset when the team does not already have one. It can also recommend evaluator combinations — such as tool selection, tool input/output, retrieval quality, fluency, and custom rubric scoring — based on how the agent is actually being used.
-
-### Rubric for Custom Evaluation
-
-**Rubric** (Public Preview) automatically generates context-aware evaluation criteria and weighted scoring. Instead of writing custom evaluation logic, you describe what "good" looks like and Rubric creates the scoring framework from real production scenarios.
-
-The BRK241 demo made this concrete with voice-agent feedback. The generated rubric included dimensions such as correct tool use, safety warning, and voice-optimized conciseness. Jeff then adjusted the voice conciseness weight from 3 to 10 as a demo example of developer-controlled rubric tuning, not as a general recommended value.
-
-### Agent Optimizer
-
-**Agent Optimizer** (Private Preview) analyzes production traces and evaluation results to generate prompt and skill improvement candidates. It compares quality, cost, and latency across candidates, and lets the developer decide whether to deploy — with full lineage and rollback support.
-
-The CLI entry point shown in the session was `azd ai agent optimize`. The optimizer can vary prompts, skills, tool descriptions, and even the target model as experiment variables — for example, the session mentioned comparing model choices such as GPT 5.5 and Anthropic Opus 4.8 as variables in the optimization search. The on-stage run produced four candidates with different trade-offs, letting the developer inspect score details, compare quality/cost/latency, and promote the chosen candidate.
-
-<div align="center"><img src="images/demo-agent-optimizer.png" width="960"></div>
-
-> Source: BRK241 demo — Agent Optimizer results in Foundry Portal. The demo screenshot shows task-weighted average improving from **0.574 → 0.639 (+11%)**. The screenshot does not show the underlying scenario count, so this should be read as an on-stage demo result, not an independent benchmark reproduced in this repo.
-
-This is where BRK241 connects directly to [BRK232: Foundry Agent Post-Training](https://github.com/david-xinyuwei/david-share/tree/master/Deep-Learning/AI-Foundry-Custom-Code-Training/Foundry-Agent-Post-Training-Deep-Dive). Agent Optimizer improves prompts, instructions, skills, and tool configuration. If the bottleneck is the model behavior itself — for example, the model cannot reliably learn a tool-calling policy from prompting alone — the next step is the BRK231/BRK232 loop: traces → datasets → SFT/RFT/Low-Level Training API → improved model → redeploy into the agent lifecycle.
-
-### Procedural Memory
-
-**Procedural Memory** (Public Preview) lets agents learn playbooks across runs. Instead of starting from scratch every session, agents accumulate operational knowledge — repair procedures, escalation patterns, site-specific quirks — and apply them to future interactions.
-
-<div align="center"><img src="images/slide-operate-announcements.png" width="960"></div>
-
-> Source: Based on BRK241 Slide 14 — Operate phase announcements: Tracing and evaluation (GA soon), Rubric for custom evaluation (Public Preview), Agent Optimizer (Private Preview), Procedural Memory (Public Preview).
-
----
-
-## Key Announcements at Build 2026
-
-| Announcement | Phase | Status |
-|:-------------|:------|:-------|
-| Microsoft Agent Framework — stable agent harness | Build | **Stable Release** |
-| Coding agent SDK integrations (GitHub Copilot SDK, Claude Agent SDK) | Build | **Stable Release** |
-| Foundry Toolkit for VS Code | Build | **GA** |
-| Toolboxes in Foundry | Build | **GA soon** |
-| Voice Live API integration with Foundry Agent Service | Build | **GA** |
-| Hosted Agents in Foundry Agent Service | Deploy | **GA soon** |
-| Routines in Foundry Agent Service | Deploy | **Public Preview** |
-| Publishing to Microsoft 365 Teams and Copilot | Deploy | **GA soon** |
-| Publishing as autopilot agents | Deploy | **Public Preview** |
-| Tracing and evaluation for hosted agents | Operate | **GA soon** |
-| Rubric for custom evaluation | Operate | **Public Preview** |
-| Agent Optimizer in Foundry Agent Service | Operate | **Private Preview** |
-| Procedural Memory in Foundry Agent Service | Operate | **Public Preview** |
-
-> Source: BRK241 Slides 8, 11, 14
-
----
-
-## Customer Deployments
-
-<div align="center"><img src="images/slide-summary.png" width="960"></div>
-
-> Source: BRK241 Slide 16 — "Build simply. Deploy powerfully. Operate with trust."
-
-| Company | Use Case |
-|:--------|:---------|
-| **Iberdrola** | Mission-critical energy workflows across 14 countries. Requires identity, memory, security, and observability by design. |
-| **Twilio** | Deployed Twilio Agent Connect on hosted agents in Foundry. |
-| **KPMG** | Building global KPMG Workbench on hosted agents, using Foundry out-of-the-box tools and skills. |
-| **Citrix** | Using Hosted Agents to bring AI into virtual desktop environments, running securely at scale on Azure. |
-| **AT&T** | Customer care information retrieval **33% faster** (as reported in BRK241). |
-| **BMW** | Telemetry analysis **12x faster** (as reported in BRK241). |
-| **Nasdaq** | Saving **100+ hours per year** (as reported in BRK241). |
-
-> Over **80,000 enterprises and digital natives** are using Azure AI Foundry.
-> — BRK241 Slide 19
-
----
-
-## Getting Started
-
-### Clone the Official BRK241 Repo
-
-The session ships two fully deployable sample agents with infrastructure-as-code:
+From [`docs/EXPLANATION.md`](docs/EXPLANATION.md) (requires `azd` v1.24+, `azd extension install azure.ai.agents`, and Python 3.12+):
 
 ```bash
 git clone https://github.com/microsoft/Build26-BRK241-from-prototype-to-production-build-and-run-agents-at-scale.git
 cd Build26-BRK241-from-prototype-to-production-build-and-run-agents-at-scale
-```
-
-**Prerequisites**:
-- Azure subscription with access to [Microsoft Foundry](https://learn.microsoft.com/azure/ai-foundry/)
-- [Azure Developer CLI (azd)](https://learn.microsoft.com/azure/developer/azure-developer-cli/install-azd) v1.24+
-- Foundry agents extension: `azd extension install azure.ai.agents`
-- Python 3.12+
-
-### Provision and Deploy
-
-```bash
-# Provision the Foundry project, model deployment, and supporting resources
 azd provision
-
-# Deploy both hosted agents
 azd deploy
 ```
 
-Deploy a single agent with `azd deploy field-ops-agent` or `azd deploy fibey-coordinator`. Tear everything down with `azd down`.
+Tear down resources with `azd down` when finished.
 
-| Agent | Description |
-|:------|:------------|
-| `field-ops-agent` | Voice-enabled field technician assistant — tools, MCP Toolbox connection, optional Fabric data agent, procedural memory |
-| `fibey-coordinator` | Long-running network operations coordinator — persistent sessions, scale-to-zero, human-in-the-loop approvals, Teams integration |
+### 3. Validate the ModelOps API-surface matrix
 
-See the [field-ops-agent README](https://github.com/microsoft/Build26-BRK241-from-prototype-to-production-build-and-run-agents-at-scale/blob/main/src/field-ops-agent/README.md) and [fibey-coordinator README](https://github.com/microsoft/Build26-BRK241-from-prototype-to-production-build-and-run-agents-at-scale/blob/main/src/fibey-coordinator/README.md) for per-agent details, example prompts, and optional integrations.
+From [`Foundry-Agent-ModelOps-Governance/README.md`](Foundry-Agent-ModelOps-Governance/README.md) (after `git lfs pull` hydrates `data/api-surfaces.json`):
 
-### Watch the Session
+```bash
+cd Foundry-Agent-ModelOps-Governance
+python scripts/validate_api_surface.py --check
+python scripts/validate_api_surface.py --format markdown
+```
 
-[BRK241 — From prototype to production: build and run agents at scale](https://build.microsoft.com/en-US/sessions/BRK241)
+Expected output:
 
----
+```text
+Validated 4 API surfaces.
+Governance-plane conclusion: unified_context_specialized_operations
+```
 
-## Key Resources
+### 4. Check and smoke-test the Hosted Agent + Toolbox demo
 
-| Resource | Link |
-|:---------|:-----|
-| BRK241 Official Code Repo | [github.com/microsoft/Build26-BRK241-...](https://github.com/microsoft/Build26-BRK241-from-prototype-to-production-build-and-run-agents-at-scale) |
-| Microsoft Agent Framework | [github.com/microsoft/agents](https://github.com/microsoft/agents) |
-| Foundry Agent Service documentation | [learn.microsoft.com/azure/ai-foundry/agents](https://learn.microsoft.com/azure/ai-foundry/concepts/agents) |
-| Hosted Agents documentation | [learn.microsoft.com/azure/ai-foundry/concepts/hosted-agents](https://learn.microsoft.com/azure/ai-foundry/concepts/hosted-agents) |
-| Foundry Toolkit for VS Code | [VS Code Marketplace](https://marketplace.visualstudio.com/items?itemName=ms-azuretools.azure-ai-foundry) |
-| Azure Developer CLI (azd) | [learn.microsoft.com/azure/developer/azure-developer-cli](https://learn.microsoft.com/azure/developer/azure-developer-cli/) |
-| Build 2026 sessions | [build.microsoft.com](https://build.microsoft.com) |
+From [`Foundry-Hosted-Agent-Toolbox-Demo/README.md`](Foundry-Hosted-Agent-Toolbox-Demo/README.md) (copy `.env.example` to `.env` and fill your Foundry project endpoint and deployment name before running `smoke_test.py`):
 
----
+```bash
+cd Foundry-Hosted-Agent-Toolbox-Demo
+python scripts/repo_check.py
+pip install -r requirements.txt
+python scripts/smoke_test.py
+```
 
-## Running on Azure
+Expected markers from `smoke_test.py`:
 
-| Component | Azure Service | Purpose |
-|:----------|:-------------|:--------|
-| Agent hosting | Foundry Agent Service (Hosted Agents) | Isolated sandbox, sub-second cold start, scale-to-zero |
-| Model inference | Azure OpenAI Service | GPT-4.1, GPT-4.1 mini, GPT-5.x |
-| Enterprise knowledge | Foundry IQ, Fabric IQ, Work IQ | Grounding agents on organizational data |
-| Tool integration | Foundry Toolboxes | Managed MCP endpoints, built-in tools |
-| Publishing | Microsoft Teams, M365 Copilot | User-facing agent distribution |
-| Identity & governance | Entra Agent ID, Agent 365, Purview, Defender | Security, compliance, audit |
-| Observability | Foundry Tracing, Evaluation, Application Insights | OpenTelemetry pipeline, quality monitoring |
-| Optimization | Agent Optimizer, Rubric, Procedural Memory | Continuous improvement loop |
+```text
+WEB_RESULT_START
+...
+WEB_RESULT_END
+CODE_RESULT_START
+The sum of the squares of the integers from 1 to 5 is 55.
+CODE_RESULT_END
+```
 
----
+### 5. Run Long-Running Agent process-loss recovery and chapter checks
 
-## Related Repos
+From [`Foundry-Long-Running-Agent-Resilience/README.md`](Foundry-Long-Running-Agent-Resilience/README.md) (requires Azure CLI login and an Azure Translator S1 resource with `Cognitive Services User`):
 
-| Repository | Description |
-|:-----------|:------------|
-| [Foundry-Agent-Post-Training-Deep-Dive](https://github.com/david-xinyuwei/david-share/tree/master/Deep-Learning/AI-Foundry-Custom-Code-Training/Foundry-Agent-Post-Training-Deep-Dive) | Deep dive into Foundry agent post-training: distillation, SFT, RFT, and Low-Level Training API (BRK231/BRK232) |
-| [Foundry-Hosted-Agent-Toolbox-Demo](https://github.com/david-xinyuwei/david-share/tree/master/Agents/Foundry-Agent-Lifecycle-Build-Deploy-Operate/Foundry-Hosted-Agent-Toolbox-Demo) | Hands-on demo of Foundry Hosted Agents with Toolbox integration |
-| [Foundry-Long-Running-Agent-Resilience](https://github.com/david-xinyuwei/david-share/tree/master/Agents/Foundry-Agent-Lifecycle-Build-Deploy-Operate/Foundry-Long-Running-Agent-Resilience) | Documentation-only Private Preview notes on long-running proof patterns; no preview implementation |
-| [Azure-Agent-Skills-In-Action](https://github.com/david-xinyuwei/david-share/tree/master/Agents/Azure-Agent-Skills-In-Action) | 61 Azure Agent Skills validated end-to-end |
+```powershell
+Set-Location Foundry-Long-Running-Agent-Resilience
+python -m pip install --no-input -r hosted-agent\src\lra-evidence-agent\requirements.txt
+python hosted-agent\run_local_recovery.py --workload translator_batch --crash-after-stage 3 --stage-delay-ms 1000 --report .demo-state\translation-recovery.json --log-report .demo-state\translation-events.jsonl
+python -m unittest discover -s tests -v
+python scripts\validate_repo.py
+```
 
-## Earlier material merged into this folder
+Install `demo-portal\requirements.txt` before running `Foundry-Long-Running-Agent-Resilience/tests` so `test_demo_portal.py` can import `fastapi`.
 
-Until 7 December 2026 these folders were separate projects. Each keeps its own README and files; dates, versions and results are those of the original work.
+### 6. Reproduce the inline base64 image limit and workarounds
 
-- [Foundry-Agent-ModelOps-Governance/](Foundry-Agent-ModelOps-Governance/): One operational plane for the models behind agents: improve, deploy, call, monitor and attribute cost
-- [`Foundry-Hosted-Agent-Toolbox-Demo/`](Foundry-Hosted-Agent-Toolbox-Demo/): Hosted agent with Toolbox, Memory and Skills: a recorded walkthrough of building, testing, evaluating, tracing and governing the agent
-- [`Foundry-Long-Running-Agent-Resilience/`](Foundry-Long-Running-Agent-Resilience/): Recovering a hosted agent after process loss: 8 of 8 measured interruption-recovery scenarios and the client reattach contract
-- [`Foundry-Agent-Service-Image-Size-Limit/`](Foundry-Agent-Service-Image-Size-Limit/): Inline base64 image limit on the Foundry Agent Service project endpoint, compared with the Azure OpenAI endpoint
+From [`Foundry-Agent-Service-Image-Size-Limit/README.md`](Foundry-Agent-Service-Image-Size-Limit/README.md) (set `FOUNDRY_KEY`, `AOAI_KEY`, `AGENT_SVC_BASE`, and `AOAI_BASE` first):
+
+```bash
+cd Foundry-Agent-Service-Image-Size-Limit
+pip install azure-ai-projects azure-identity Pillow
+python scripts/test_agent_service_image.py
+python scripts/find_threshold.py
+python scripts/verify_resize_workaround.py
+```
+
+### If a step stops
+
+| You see | Do |
+|---|---|
+| `JSONDecodeError` running `Foundry-Agent-ModelOps-Governance/scripts/validate_api_surface.py` | run `git lfs pull` so `data/api-surfaces.json` is replaced with the actual JSON bytes instead of the LFS pointer |
+| `401 Unauthorized` from Toolbox MCP | run `az account show` and `az account set --subscription <subscription-id>`, confirm `Azure AI User` RBAC on the Foundry project, set `AZURE_AUTH_MODE=cli`, and keep header `Foundry-Features: Toolboxes=V1Preview` |
+| `DeploymentNotFound` when invoking Toolbox `web_search` | keep `ENABLE_DIRECT_WEB_SEARCH=true` so runtime web search uses `direct_web_search` via the Responses API |
+| `Multiple tools without identifiers` or rejected empty `vector_store_ids` in Toolbox Demo | pass a stable `name` for every built-in tool and set `VECTOR_STORE_ID` or `FILE_SEARCH_VECTOR_STORE_IDS` before creating `file_search` |
+| Port `8088` already in use when starting `Foundry-Hosted-Agent-Toolbox-Demo/main.py` | start on another port: `PORT=8090 python main.py` and pass `--base-url http://localhost:8090` to `scripts/http_smoke_test.py` |
+| `ModuleNotFoundError: No module named 'fastapi'` in `Foundry-Long-Running-Agent-Resilience/tests` | run root offline tests (`python -m unittest discover -s tests`) which need only the Python standard library, or install `Foundry-Long-Running-Agent-Resilience/demo-portal/requirements.txt` |
+| Steer-then-crash test stays `in_progress` in `Foundry-Long-Running-Agent-Resilience` | known preview boundary in `azure-ai-agentserver-core` 2.0.0 and 2.1.0 (`evidence/steering-order-boundary.json`); only crash, recover, then steer is verified |
+| `ERROR: Set FOUNDRY_KEY and AOAI_KEY env vars` in Image Size Limit scripts | export both `FOUNDRY_KEY` and `AOAI_KEY` (plus `AGENT_SVC_BASE` / `AOAI_BASE`) before running |
+| `400 invalid_payload: "The provided data does not match the expected schema"` on `/responses` | upload the image with `POST /openai/v1/files` (`purpose="assistants"`) and pass `file_id`, or resize below `~48 KB` raw image (`max_body_kb=60`) before base64 encoding |

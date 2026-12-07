@@ -1,427 +1,241 @@
-# Foundry Agent 全生命周期：构建、部署与运营
+# Microsoft Foundry Agent 全生命周期：构建、部署、运营、恢复与治理
 
-[![Microsoft Foundry](https://img.shields.io/badge/Microsoft-Foundry-blue)](https://learn.microsoft.com/azure/ai-foundry/)
-[![Build 2026](https://img.shields.io/badge/Build-2026-purple)](https://build.microsoft.com)
-[![Agent Framework](https://img.shields.io/badge/Agent-Framework-green)](https://github.com/microsoft/agents)
-[![Hosted Agents](https://img.shields.io/badge/Hosted%20Agents-GA%20Soon-orange)](#第二幕deploy--从笔记本到生产环境)
+[![平台](https://img.shields.io/badge/%E5%B9%B3%E5%8F%B0-Microsoft%20Foundry%20%C2%B7%20Build%202026%20BRK241-0078D4)](#目的)
+[![章节](https://img.shields.io/badge/%E7%AB%A0%E8%8A%82-BRK241%20%2B%204%20%E4%B8%AA%E5%AE%9E%E6%B5%8B%E4%B8%93%E9%A2%98-0078D4)](#实现效果)
+[![日期](https://img.shields.io/badge/%E5%AE%9E%E6%B5%8B-2026--04%20%E8%87%B3%202026--09-0078D4)](#实现效果)
+[![离线测试](https://img.shields.io/badge/%E7%A6%BB%E7%BA%BF%E6%B5%8B%E8%AF%95-21%20%E9%A1%B9%20unittest-0078D4)](docs/TESTING_CN.md)
 
-> **Author**: Xinyu Wei (魏新宇) — Microsoft AI Lead Senior System Engineer
+作者：魏新宇 · [English](README.md)
 
-基于 Microsoft Build 2026 的 [BRK241](https://build.microsoft.com/en-US/sessions/BRK241) session，系统梳理 agent 全生命周期：如何在本地用任意 framework **构建** agent，如何以 sub-second cold start **部署**为 hosted agent，如何通过 tracing、evaluation、optimization 和 governance **持续运营**。演讲者为 Tina Schuchman（CVP, Microsoft Foundry）和 Jeff Hollan（Partner Director, Microsoft Foundry）。
+## 目的
 
-[English](README.md) | 中文版
+企业做 Agent 原型在笔记本上跑通很快，真正推到生产环境时会遇到四类硬问题：模型训练任务和托管推理部署的 API 与治理边界怎么划分、企业工具如何通过受治理的单一入口接入、Hosted Agent 进程丢失后长运行任务能不能从检查点恢复、以及项目端点对内联 base64 图片的载荷限制在哪里。本主题目录将 Microsoft Build 2026 [BRK241](https://build.microsoft.com/en-US/sessions/BRK241) 全生命周期拆解，与 2026-12-07 并入本目录的 4 个独立工程专题整合在一起（各专题保留原有子目录、README、代码、日期与实测结果）：[Foundry-Agent-ModelOps-Governance/](Foundry-Agent-ModelOps-Governance/)、[Foundry-Hosted-Agent-Toolbox-Demo/](Foundry-Hosted-Agent-Toolbox-Demo/)、[Foundry-Long-Running-Agent-Resilience/](Foundry-Long-Running-Agent-Resilience/) 和 [Foundry-Agent-Service-Image-Size-Limit/](Foundry-Agent-Service-Image-Size-Limit/)。本目录回答 5 个问题：
 
----
+1. Build 2026 BRK241 展示的 Microsoft Foundry Agent Build、Deploy、Operate 全生命周期是如何组织的？
+2. Foundry ModelOps 在训练任务、Managed Compute 部署、旧版 Azure ML 端点和推理调用之间，统一的是运营平面还是底层 API？
+3. Foundry Hosted Agent 结合 Foundry Toolbox（MCP）、Memory 和 Skills 能否端到端跑通？实测热态工具调用延迟是多少？
+4. 长运行 Hosted Agent 发生进程或实例丢失，或遇到调用方断连、中途改向（steering）及人工审批等待时，同一笔持久任务能否在不丢检查点输出的前提下恢复完成？
+5. 为什么 Foundry Agent Service 项目端点会拒绝在 Azure OpenAI 直连端点能通过的内联 base64 图片？精确阈值是多少？哪些绕过方案有效？
 
-**Session 录像**: [BRK241 — From prototype to production: Build and run agents at scale](https://build.microsoft.com/en-US/sessions/BRK241)
+5 个问题的结论与实测数字在[实现效果](#实现效果)。包含全部 14 张演讲幻灯片与演示截图的完整 BRK241 详述见 [`docs/EXPLANATION_CN.md`](docs/EXPLANATION_CN.md)；离线测试覆盖范围与边界见 [`docs/TESTING_CN.md`](docs/TESTING_CN.md)。要运行离线测试或在自有 Azure 订阅中复现任一专题，按[操作步骤](#操作步骤)执行。
 
----
+<img src="images/slide-lifecycle-loop.png" width="900" alt="Microsoft Build 2026 BRK241 第 5 页幻灯片，展示 AI Agent 的持续学习闭环：Build（Agent Framework、Foundry Toolkit for VS Code、Toolboxes、Voice Live API）、Deploy（Hosted Agents、Routines、发布到 Teams 与 M365 Copilot、Agent Identity）与 Operate（Tracing、Evaluation、Rubric、Agent Optimizer、Procedural Memory），将生产运行的 traces、成本信号与结果反馈回模型、技能、工具、记忆和输出。">
 
-## 目录
+图中内容：Microsoft Build 2026 [BRK241](https://build.microsoft.com/en-US/sessions/BRK241) 第 5 页官方幻灯片（Build、Deploy、Operate 持续闭环）。每次生产运行产生的 traces、成本信号和结果会回流，持续改进模型、技能、工具、记忆与结果。
 
-- [为什么值得看](#为什么值得看)
-- [核心洞察](#核心洞察)
-- [Agent 生命周期闭环](#agent-生命周期闭环)
-- [平台架构](#平台架构)
-- [Demo 场景：自动化光纤故障响应](#demo-场景自动化光纤故障响应)
-- [底层是怎么工作的](#底层是怎么工作的)
-- [第一幕：Build — 从 Framework 到 Agent](#第一幕build--从-framework-到-agent)
-- [第二幕：Deploy — 从笔记本到生产环境](#第二幕deploy--从笔记本到生产环境)
-- [第三幕：Operate — 从上线到持续改进](#第三幕operate--从上线到持续改进)
-- [Build 2026 关键发布](#build-2026-关键发布)
-- [客户部署案例](#客户部署案例)
-- [快速开始](#快速开始)
-- [关键资源](#关键资源)
-- [Running on Azure](#running-on-azure)
-- [相关 Repo](#相关-repo)
+开始之前要知道 4 点：
 
----
+- **日期与版本状态。** 各专题记录于 `2026-04-16` 至 `2026-09-03`，并于 `2026-12-07` 并入本目录；能力阶段对应当时状态（截至 Build 2026，Hosted Agents、Toolboxes、Tracing 与 Teams 发布为 GA soon；Routines、Rubric、Procedural Memory 与 Long-Running Agent Resilience 为 Public Preview；Agent Optimizer 为 Private Preview）。
+- **证据边界。** BRK241 的客户案例指标与现场 Agent Optimizer 分数属于演讲披露数据，不是本仓库独立复测基准。第 2 至第 5 个专题保存单环境工程实测与 Public Preview 能力证据，不构成生产级 SLA。
+- **Git LFS 指针文件。** 7 个章节数据/媒体文件（含 `Foundry-Agent-ModelOps-Governance/data/api-surfaces.json` 与 `Foundry-Agent-Service-Image-Size-Limit/data/*.json`）由 Git LFS 托管；直接运行解析这些 JSON 文件的章节脚本前需先执行 `git lfs pull`。
+- **原章节保持不变。** 4 个并入专题保留原有全部文件未改动；根目录离线测试仅用 Python 标准库校验目录结构、全部 54 个章节 `.py` 文件语法以及证据数字一致性，无需访问 Azure。
 
-## 为什么值得看
+## 实现效果
 
-企业做 agent prototype 很容易，真正难的是运行。生产环境里缺的通常不是一个更好的 prompt，而是 identity、sandbox、受治理的 tools、分发渠道、evaluation、monitoring 和持续优化机制。
+按工作的先后顺序，5 个结果：
 
-BRK241 展示的是 Microsoft Foundry 如何补齐这条生产链路：
+1. [Build 2026 BRK241 Agent 生命周期架构](#结果-1build-2026-brk241-agent-生命周期架构)：3 个生命周期阶段（`Build`、`Deploy`、`Operate`）、4 层平台架构、2 个托管示例 Agent（`field-ops-agent` 与 `fibey-coordinator`），以及现场 Agent Optimizer 任务加权均分从 `0.574` 升至 `0.639`（`+11%`）；演讲同时披露客户信号（`80,000` 家企业与数字原生客户、AT&T 信息检索快 `33%`、BMW 遥测分析快 `12x`、Nasdaq 每年节省 `100+` 小时）。
+2. [ModelOps 运营平面与专用 API 边界](#结果-2modelops-运营平面与专用-api-边界)：`2026-06-07` 核验的 4 个独立 API 形态覆盖至少 3 个 SDK 家族，并经 4 场 Build 2026 演讲（`BRK232`、`DEM320`、`BRK230`、`BRK234`）交叉验证，结论为 `unified_context_specialized_operations`。
+3. [Hosted Agent 集成 Toolbox、Memory 与 Skills](#结果-3hosted-agent-集成-toolboxmemory-与-skills)：`2026-05-09` 在 `eastus2` 实测 6 步生命周期 UI 与 3 个 MCP Toolbox 工具；热态非流式 3 轮延迟显示，Toolbox `code_interpreter` 均值 `8.9 s`（p50 `9.6 s`、p95 `10.8 s`），Responses API `direct_web_search` 均值 `18.1 s`（p50 `16.4 s`、p95 `23.6 s`），快速评估通过率 `2/2`，1024×1024 `gpt-image-1` 生图耗时 `51.7 s`（`2,680,868` 字符 base64）。
+4. [长运行 Hosted Agent 中断恢复实测](#结果-4长运行-hosted-agent-中断恢复实测)：`2026-08-26` 与 `2026-09-02` 实测的 13 行故障矩阵中（`11` 项 PASS、`2` 项 NOT_VERIFIED），8 个进程/实例丢失恢复场景 8/8 全部通过；12 段 Azure Translator S1 任务本地恢复间隔 `1.415 s`（总耗时 `41.556 s`），Foundry Hosted Agent Version 7 托管恢复总耗时 `89.199 s`（受限观察窗口 `49.555 s`），30 段恢复后改向（`73.868 s`）与人工审批网关恢复（`75.249 s`）均达到 `completed`。
+5. [Foundry Agent Service 内联 base64 图片大小限制](#结果-5foundry-agent-service-内联-base64-图片大小限制)：`2026-04-16` 二分搜索将项目端点阈值定位在 `65,661` B（`64.1` KB，最后通过）与 `65,725` B（`64.2` KB，首次报 HTTP `400 invalid_payload`）之间，对应原始图片约 `48` KB；内联 base64 对比中 Agent Service 通过 `2/9`，Azure OpenAI 直连通过 `9/9`（请求体最大 `2,660` KB），而通过 `/openai/v1/files` 上传 `file_id` 实现 `8/8` 通过（`72` KB 至 `7.9` MB）。
 
-| 生产问题 | BRK241 中展示的 Foundry 能力 |
-|:---------|:------------------------------|
-| 开发者能不能继续用自己的本地 framework？ | Microsoft Agent Framework + Foundry Toolkit for VS Code |
-| Agent 能不能安全访问企业 tools？ | Toolboxes, MCP, Fabric IQ, Work IQ, Foundry IQ |
-| 能不能不用一直 warm server？ | Hosted Agents 的隔离 sandbox、sub-second cold start 和 scale-to-zero |
-| 能不能进入用户工作的地方？ | Teams, Microsoft 365 Copilot, Agent Identity |
-| 上线后能不能持续观测和改进？ | Tracing, Evaluation, Rubric, Agent Optimizer, Procedural Memory |
+数据来源：结果 1 来自 Build 2026 [BRK241](https://build.microsoft.com/en-US/sessions/BRK241) 及其完整梳理 [`docs/EXPLANATION_CN.md`](docs/EXPLANATION_CN.md)（首次提交于 `2026-06-15`）。结果 2 来自 [`Foundry-Agent-ModelOps-Governance/README-CN.md`](Foundry-Agent-ModelOps-Governance/README-CN.md)（事实核验日期 `2026-06-07`）。结果 3 来自 `2026-05-09` 在 `eastus2` 的实测记录 [`Foundry-Hosted-Agent-Toolbox-Demo/README-CN.md`](Foundry-Hosted-Agent-Toolbox-Demo/README-CN.md)。结果 4 来自 `2026-08-26` 与 `2026-09-02` 的自建 Agent 实测记录 [`Foundry-Long-Running-Agent-Resilience/README-CN.md`](Foundry-Long-Running-Agent-Resilience/README-CN.md)、[`scenario-matrix.json`](Foundry-Long-Running-Agent-Resilience/evidence/scenario-matrix.json) 和 [`owned-hosted-agent-live-translation-trace.txt`](Foundry-Long-Running-Agent-Resilience/evidence/owned-hosted-agent-live-translation-trace.txt)。结果 5 来自 `2026-04-16` 的端点对比实测 [`Foundry-Agent-Service-Image-Size-Limit/README-CN.md`](Foundry-Agent-Service-Image-Size-Limit/README-CN.md) 与 [`test_agent_service_image.py`](Foundry-Agent-Service-Image-Size-Limit/scripts/test_agent_service_image.py)。离线校验细则见 [`docs/TESTING_CN.md`](docs/TESTING_CN.md)。
 
-BRK241 还给出了生产客户信号：AT&T customer care 信息检索**快 33%**，BMW telemetry analysis **快 12 倍**，Nasdaq 每年节省 **100+ 小时**，以及超过 **80,000 家企业和 digital natives** 正在使用 Azure AI Foundry。这些是 BRK241 session 中报告的案例，不是本 repo 独立复现实测的数据。
+### 结果 1：Build 2026 BRK241 Agent 生命周期架构
 
----
+BRK241 将生产级 Agent 工程拆为 3 个阶段并落在 4 层平台栈上（`Human + Agent Collaboration`、`Agent Runtime`、`Intelligence`、`Trust + Security`），并用光纤故障响应场景中的 2 个托管 Agent（`field-ops-agent` 与 `fibey-coordinator`）串通全流程。
 
-## 核心洞察
+| 阶段 | BRK241 展示的核心能力 | 截至 Build 2026 的状态 |
+|---|---|---|
+| Build | Microsoft Agent Framework、Coding agent SDK 集成、Foundry Toolkit for VS Code、Toolboxes（Tool Search + Guardrails）、Voice Live API | Stable Release / GA / GA soon（Toolboxes） |
+| Deploy | Hosted Agents（隔离沙箱、亚秒冷启动、scale-to-zero）、Durable Task Scheduler 演示模式、Routines、Teams / M365 Copilot 发布、Entra Agent ID | GA soon / Public Preview（Routines、autopilot 发布） |
+| Operate | OpenTelemetry Tracing 与 Evaluation（`azd ai agent eval init`）、Rubric 自定义评分、Agent Optimizer（`azd ai agent optimize`）、Procedural Memory | GA soon（Tracing/Eval）/ Public Preview（Rubric、Memory）/ Private Preview（Agent Optimizer） |
 
-构建一个 agent 已经不是最难的事。真正难的是把一个能跑的 prototype 变成可以托管、扩展、观测、治理、持续改进的生产系统。
+现场演示中，Agent Optimizer 生成 4 个候选方案，将任务加权均分从 `0.574` 提高到 `0.639`（`+11%`，截图见 [`docs/EXPLANATION_CN.md`](docs/EXPLANATION_CN.md)）；截图未显示底层测试场景数，因此仅作演示结果而非独立基准。BRK241 第 16 与 19 页还披露了 Iberdrola（`14` 个国家）、AT&T（快 `33%`）、BMW（快 `12x`）、Nasdaq（每年省 `100+` 小时）以及 `80,000` 家企业与数字原生客户——均为演讲报告案例，未在本仓库独立复测。
 
-> "Agents are teammates, not tools. They build and extend themselves. The hard part isn't building — it's running them at scale."
-> — Tina Schuchman, CVP, Microsoft Foundry (BRK241 Slide 2)
+### 结果 2：ModelOps 运营平面与专用 API 边界
 
-Microsoft Foundry 提供了**完整的生命周期闭环**——从本地开发到托管部署再到生产运营——让你在笔记本上搭建的同一个 agent 可以无需重写直接扩展到生产环境。
+Foundry 统一了租户身份、项目上下文、端点调用体验、Azure Monitor 监控与 Azure 账单，但训练任务、Managed Compute 部署、旧版 AML 端点和推理调用仍是 4 套独立 API 操作，横跨至少 3 个 SDK 家族（`2026-06-07` 核验，详见 [`Foundry-Agent-ModelOps-Governance/README-CN.md`](Foundry-Agent-ModelOps-Governance/README-CN.md)）：
 
----
+| 路径 | 包与客户端 | 资源或端点形态 | 职责 |
+|---|---|---|---|
+| Foundry 项目训练任务（BRK232） | `azure-ai-projects`、`AIProjectClient`、`CommandJob` | `https://<account>.services.ai.azure.com/api/projects/<project>/jobs/<job>` | SFT / RFT / Ray 后训练循环 |
+| Foundry Managed Compute（DEM320） | `azure.mgmt.cognitiveservices`、`managed_compute_deployments` | `Microsoft.CognitiveServices/accounts/managedComputeDeployments` | 模型 + 模板 + 加速器部署抽象 |
+| 旧版 AML 在线端点 | `azure-ai-ml`、`MLClient`、`ManagedOnlineDeployment` | `Microsoft.MachineLearningServices/workspaces/.../onlineEndpoints` | 基于 VM SKU 的部署（`instance_type`、`instance_count`） |
+| 部署后统一推理 | OpenAI 兼容 SDK / `AIProjectClient.get_openai_client()` | `https://<account>.services.ai.azure.com/openai/v1` | 共享的应用侧推理入口 |
 
-## Agent 生命周期闭环
+跨演讲三角核验（`BRK232`、`DEM320`、`BRK230`、`BRK234`）表明，训练和部署里都出现 `computeId` 不代表它们是同一个生命周期操作。本专题聚焦运营治理（身份、监控、计费、生命周期），不是合规审计评估。
 
-AI 系统不是"做完一次就上线"的项目，而是持续学习的闭环：
+### 结果 3：Hosted Agent 集成 Toolbox、Memory 与 Skills
 
-<div align="center"><img src="images/slide-lifecycle-loop.png" width="960"></div>
+`2026-05-09` 在 `eastus2` 实测（模型 `gpt-4-1-mini`，Toolbox 名称 `agent-tools`，`hosted-agent-toolbox-demo` v2 运行于 `0.25` CPU / `0.5Gi` MicroVM 沙箱、端口 `8088`、`15` 分钟空闲挂起；详见 [`Foundry-Hosted-Agent-Toolbox-Demo/README-CN.md`](Foundry-Hosted-Agent-Toolbox-Demo/README-CN.md)）：
 
-> Source: BRK241 Slide 5 — Build → Deploy → Operate 循环。Traces、cost signals 和 outcomes 不断被捕获、提炼、反馈到 models、skills、tools、memory 和 outcomes 中。系统运行越久，价值越复利。
+| 路径（热态 3 轮，非流式） | 均值 | p50 | p95 | 最大值 |
+|---|---:|---:|---:|---:|
+| 通过 Toolbox MCP 调用 `code_interpreter` | `8.9 s` | `9.6 s` | `10.8 s` | `10.9 s` |
+| 通过 Responses API 调用 `direct_web_search` | `18.1 s` | `16.4 s` | `23.6 s` | `24.4 s` |
 
-| 阶段 | 做什么 | 核心能力 |
-|:------|:-------|:---------|
-| **Build** | 在本地用任意 framework 开发 agent，接工具、知识、memory | Agent Framework, Foundry Toolkit for VS Code, Toolboxes, Voice Live API |
-| **Deploy** | 部署到隔离 sandbox，发布到 Teams/M365/API，设置 routines | Hosted Agents, Routines, Teams publishing, Agent Identity |
-| **Operate** | 监控、评估、优化、治理 | Tracing, Evaluation, Rubric, Agent Optimizer, Procedural Memory |
+核心验证与边界：
 
----
+- **6 步生命周期 UI 与 3 个 MCP Toolbox 工具。** `code_interpreter`（单次斐波那契实测 `9.3 s`，冒烟测试平方和返回 `55`）与 `file_search`（向量检索实测 `7.5 s`）经 Toolbox MCP 端到端跑通（MCP 跳点开销 `50-150 ms`）。Toolbox 内的 `web_search` 可被 MCP `tools/list` 列出，但在部分预览项目中调用报 `DeploymentNotFound`，运行时回退至 Responses API `direct_web_search`（单次 `12.4 s`，Bing 检索占 `13-24 s`）。
+- **扩展演示与在线探针。** 端云 JSON 契约交接对 `3` 个传感器 `24` 小时读数算出 CO2 均值 `699 ppm`；本地 `:9100` 自定义 FastMCP 服务暴露 `2` 个工具；可选 `gpt-image-1` 1024×1024 生图耗时 `51.7 s`（base64 长度 `2,680,868` 字符）；在线探针 `/api/agent-health` 返回 HTTP `200`，`/api/evaluation/run` 通过率 `2/2`，未开启 `direct_image_generate` 时调 `/api/image` 返回 HTTP `403`。
+- **边界。** 语音转写、Foundry Memory 检索和 Application Insights 日志入库延迟属于可选环境变量能力，未纳入上述 3 轮延迟基准；Hosted Agents、Toolbox（请求头 `Foundry-Features: Toolboxes=V1Preview`）和 Memory 均为预览功能。
 
-## 平台架构
+### 结果 4：长运行 Hosted Agent 中断恢复实测
 
-Microsoft Agent Platform 有四层，从 maker surface（高抽象、少控制）到 developer surface（全控制）：
+`2026-08-26` 与 `2026-09-02` 采用确定性的 Azure Translator S1 `v3.0` 翻译任务实测（`deployments: []`，路径中无 LLM 采样），以便用每段译文的 SHA-256 精确验证跨进程恢复连续性（详见 [`Foundry-Long-Running-Agent-Resilience/README-CN.md`](Foundry-Long-Running-Agent-Resilience/README-CN.md) 与 [`scenario-matrix.json`](Foundry-Long-Running-Agent-Resilience/evidence/scenario-matrix.json)）。13 行故障矩阵中共有 `11` 项 `PASS`、`2` 项 `NOT_VERIFIED`（Windows 优雅关机与先 steer 后崩溃顺序），其中全部 `8` 个进程/实例丢失恢复场景 8/8 通过，另有观察者重启、Version 9 无故障基线（`22.862 s`）和篡改输出拒绝校验 3 项通过。全部 `15` 条可执行规则（`RUN-001`–`RUN-015`）通过，清单中全部 `41` 个证据文件与 SHA-256 一致。
 
-<div align="center"><img src="images/slide-agent-platform.png" width="960"></div>
+| 场景（12 段或 30 段 Translator S1） | 运行时与版本 | 中断触发 | 实测恢复或观察窗口 | 总耗时 |
+|---|---|---|---|---:|
+| 本地真实 S1 进程丢失（12 段） | Python `3.13`，本地 AgentServer | 第 4 段后 `os._exit(86)` | 宕机到恢复进入 `1.415 s`（`25.936 s` 完成处理） | `41.556 s` |
+| Foundry 托管真实 S1 进程丢失（12 段） | Foundry Hosted Agent Version 7 | 第 4 段后受控 `os._exit(86)` | 受限轮询观察窗口 `49.555 s`（恢复后 `16.511 s` 完成） | `89.199 s` |
+| .NET 快速进程丢失 | `.NET 8.0`，本地 AgentServer | 检查点后 `Environment.Exit(86)` | 宕机到恢复进入 `0.606 s`（`3.917 s` 完成） | `3.917 s` |
+| 恢复后改向 steering（30 段） | Foundry Hosted Agent Version 9 | 第 10 段后 `os._exit(86)`，恢复后再改向 `zh-Hant` | 流关闭到恢复进入 `25.304 s`；原任务完成 `14` 段、新任务 `30` 段 | `73.868 s` |
+| 实例丢失后保留人工审批网关（30 段） | Foundry Hosted Agent Version 4（Invocations） | 10 段样本 `awaiting_review` 期间 `os._exit(86)` | 故障请求到新实例响应 `36.121 s`（本地 `2.004 s`，总耗时 `52.411 s`） | `75.249 s` |
 
-> Source: BRK241 Slide 3 — "Build in GitHub. Run and optimize in Foundry. Reach users in M365, Teams, and everywhere work gets done."
+边界：上述结果为单次 Public Preview 能力验证，不构成 SLA。恢复语义为至少一次（at-least-once），不可逆外部写入仍需业务侧幂等键。托管运行未保留旧容器退出日志，因此 `49.555 s`、`25.304 s` 和 `36.121 s` 为客户端受限观察窗口而非精确宕机时长。先 steer 后崩溃顺序在 `azure-ai-agentserver-core` 2.0.0 与 2.1.0 上仍为 `NOT_VERIFIED`。
 
-| 层级 | 作用 | 组件 |
-|:------|:-----|:-----|
-| **Human + Agent Collaboration** | 用户和 agent 交互的体验层 | Copilot chat, Teams, apps, APIs |
-| **Agent Runtime** | Plan → Act → Observe 执行循环，hosting & scaling | Hosted Agents, evaluate & optimize |
-| **Intelligence** | 给 agent 提供上下文和能力 | Foundry IQ, Work IQ, Fabric IQ, tools, memory, skills |
-| **Trust + Security** | 贯穿全层的企业治理 | Conditional Access, audit logging, data residency, Agent Identity |
+### 结果 5：Foundry Agent Service 内联 base64 图片大小限制
 
----
+`2026-04-16` 实测（[`Foundry-Agent-Service-Image-Size-Limit/README-CN.md`](Foundry-Agent-Service-Image-Size-Limit/README-CN.md)，对应外部反馈 [GitHub #46305](https://github.com/Azure/azure-sdk-for-python/issues/46305)）：Foundry Agent Service 项目端点（`*.services.ai.azure.com`）拒绝 JSON 请求体超过 `~64 KB` 的内联 base64 图片（报 `HTTP 400 invalid_payload: "The provided data does not match the expected schema"`），而 Azure OpenAI 直连端点（`*.openai.azure.com`）正常通过。按 base64 膨胀 `4/3` 加约 `220` 字节 JSON 开销折算，原始图片有效上限约 `48 KB`。
 
-## Demo 场景：自动化光纤故障响应
+| 路径或测试项 | 测试范围 | 实测结果 | 来源 |
+|---|---|---|---|
+| Agent Service 项目端点二分搜索 | `65,533` B 至 `66,557` B JSON 请求体 | `65,661` B（`64.1` KB）最后 PASS；`65,725` B（`64.2` KB）首次 FAIL（`400 invalid_payload`） | `find_threshold.py` / 章节 README |
+| 内联 base64 对比（9 档图片） | `3` KB–`1,995` KB 原图（`4` KB–`2,660` KB 请求体） | Agent Service `2/9` PASS（仅 `3` KB、`22` KB）；Azure OpenAI 直连 `9/9` PASS | `test_agent_service_image.py` / 章节 README |
+| 纯文本请求体与 `detail` 对照 | `500` KB 纯文本请求体；`detail=auto/low` | `500` KB 纯文本 PASS；`detail` 对拒绝无影响 | 章节 README |
+| 方案 1（`/openai/v1/files` 上传 `file_id`）与方案 2（客户端缩放） | `72` KB–`7.9` MB（6 张合成图 + `238` KB 与 `220` KB 实拍图）；`500` KB 缩放（`max_body_kb=60`） | `file_id` `8/8` PASS（内联对照组 `5/5` FAIL）；客户端缩放后 PASS | `verify_resize_workaround.py` / 章节 README |
 
-Session 用一个端到端场景展示全生命周期：**微软数据中心附近发生光纤中断，系统自动检测、分级、派单、让现场工程师处理，并持续跟踪状态**。
+源表说明：未改动的原章节 README 摘要行写 Azure OpenAI 直连最高 `2.2MB` 请求体，而下方 9 行对比表记录的最大通过请求体为 `2,660 KB`（约 `2.60 MB`）；该章节两份原始数据 JSON 在本工作树中以 Git LFS 指针保存。
 
-<div align="center"><img src="images/slide-demo-scenario.png" width="960"></div>
+## 操作步骤
 
-> Source: BRK241 Slide 4 — 两个 hosted agents 在 Foundry Agent Service 的安全隔离 sandbox 中协同响应光纤故障。
+先运行根目录离线测试，再按需进入对应专题子目录复现线上场景。
 
-两个 agent 各自的角色：
+| 顺序 | 在哪里 | 做什么 | 命令 | 大约用时 |
+|---|---|---|---|---|
+| 1 | 本机 | sparse checkout 本目录并运行 21 项根目录离线测试 | `git clone --filter=blob:none --sparse ...` 与 `python -m unittest discover -s tests -v` | 2 秒内（仅测试） |
+| 2 | 本机 + Azure | 复现 BRK241 `field-ops-agent` 与 `fibey-coordinator` 官方示例 | `git clone https://github.com/microsoft/Build26-BRK241-...` 后执行 `azd provision` 与 `azd deploy` | 未记录 |
+| 3 | 本机 | 拉取 Git LFS 数据并校验 4 个 ModelOps API 形态 | `git lfs pull` 后执行 `python scripts/validate_api_surface.py --check` | 未记录 |
+| 4 | 本机 + Azure | 运行 Toolbox Demo 静态检查与实时冒烟测试 | `python scripts/repo_check.py` 后执行 `python scripts/smoke_test.py` | 静态：2 秒内；线上：未记录 |
+| 5 | 本机 + Azure | 运行本地 Translator S1 进程丢失恢复与章节自检 | `python hosted-agent\run_local_recovery.py ...` 与 `python scripts\validate_repo.py` | 本地 S1 运行：`41.556 s`（实测） |
+| 6 | 本机 + Azure | 复现内联 base64 阈值并验证缩放与 `file_id` 绕过方案 | `python scripts/test_agent_service_image.py`、`find_threshold.py`、`verify_resize_workaround.py` | 未记录 |
 
-| Agent | 角色 | 展示什么 |
-|:------|:-----|:---------|
-| **`field-ops-agent`** | 现场工程师助手。支持语音查询，如"Quincy North B-side 的 fiber termination spec 是什么？"——先快速回应"Looking that up"，再后台调用 tools 查 site specs、work orders、repair procedures。 | Build: Agent Framework, tools, Toolbox/MCP, voice routing, procedural memory, tracing |
-| **`fibey-coordinator`** | 网络运维协调员。监控 telemetry，发现异常，创建工单，派遣现场工程师，必要时升级。不是 chatbot，而是长期运行的"AI teammate"。 | Deploy/Operate: Hosted Agent, routines, persistent state, scale-to-zero, human-in-the-loop, Teams publishing |
+前提条件：
 
----
+- **离线检查（第 1 步）。** 仅需 Python `3.11+` 标准库，无需 Azure 订阅、网络访问或 `pip install`。
+- **Git LFS（第 3 步与第 6 步原始 JSON）。** 如需在本地读取或校验 7 个由 Git LFS 管理的章节 JSON/MP4 文件，请先安装 Git LFS 并执行 `git lfs pull`。
+- **Azure 与 Foundry 工具（第 2、4、5、6 步）。** 具备 Microsoft Foundry 权限的 Azure 订阅、Azure CLI（`az login`）；托管部署另需 `azd`（BRK241 要求 `v1.24+`，长运行恢复要求 `1.27.1+`）以及各专题 `requirements.txt` 指定的 Python `3.11+` / `3.12+` / `3.13` 环境。
+- **角色与密钥。** Foundry 项目上的 `Azure AI User`（Toolbox Demo）、`Foundry Project Manager` 与 Azure Translator S1 资源上的 `Cognitive Services User`（长运行恢复），以及环境变量 `FOUNDRY_KEY` 和 `AOAI_KEY`（图片大小限制专题）。
 
-## 底层是怎么工作的
+### 1. 获取代码并运行离线测试
 
-BRK241 不只是产品功能列表。它展示的是一个 reference pattern：如何把本地 agent 开发循环推进到受治理的生产 runtime。
+```powershell
+git clone --filter=blob:none --sparse https://github.com/david-xinyuwei/david-share.git
+cd david-share
+git sparse-checkout set Agents/Foundry-Agent-Lifecycle-Build-Deploy-Operate
+cd Agents/Foundry-Agent-Lifecycle-Build-Deploy-Operate
 
-### 1. Local Agent Harness
+python -m unittest discover -s tests -v
+```
 
-开发者先在本地使用自己选择的 framework。Demo 项目里，agent package 包含 `agent.yaml`、`Dockerfile`、evaluation config、procedural memory seed、router agent、worker agent 和 toolbox integration。这个分层很关键：业务逻辑留在代码里，面向平台的 deployment、evaluation、memory 和 tool metadata 放在旁边。
+预期输出（无需登录 Azure）：
 
-### 2. 受治理的 Tool Access
+```text
+Ran 21 tests in <n>s
 
-Agent 不应该在代码里硬编码所有企业连接器。它通过 Toolboxes 和 IQ systems 调用能力。Demo 的 Tool Catalog 展示了混合 tool surface：内置 Code Interpreter、Fabric IQ / OneLake Catalog，以及通过 MCP 接入的 Work IQ。这里就是治理边界：agent 看到的是 callable tools，平台负责 identity、connection 和 audit。
+OK
+```
 
-### 3. Hosted Runtime
+### 2. 部署 BRK241 示例 Agent
 
-Hosted Agents 把同一个 agent package 放进 Foundry Agent Service。Session 强调了 isolated sandbox、sub-second cold start 和 scale-to-zero。关键架构变化是：生产 hosting 变成平台能力，而不是每个团队自己维护一个 custom web server。
-
-### 4. Operations Feedback Loop
-
-Agent 部署后，每次 run 都会产生 traces。Evaluation 和 Rubric 把 traces 变成质量信号。Agent Optimizer 根据这些信号提出 prompt 或 skill 改进。Procedural Memory 跨 run 保存可复用 playbooks。这个循环是运营侧的持续改进；先优化 instructions、tools、memory 和 routing，如果瓶颈变成模型行为本身，再进入 BRK231/BRK232 的 post-training loop。
-
----
-
-## 第一幕：Build — 从 Framework 到 Agent
-
-### 开发者面临的挑战
-
-- 怎么用自己想用的 framework 而不被锁死？
-- 怎么把 agent 接入企业知识，而不需要一个六个月的集成项目？
-- 怎么给 agent 安全、受治理的工具访问，而不用每次重写集成？
-
-### Microsoft Agent Framework
-
-Stable release 的 [Microsoft Agent Framework](https://github.com/microsoft/agents) 提供 **agent harness** — skills、memory、middleware 和受控执行环境 —— 让你在本地开发、部署到任何地方。它和 GitHub Copilot SDK、Claude Agent SDK 等 coding agent framework 都能集成。
-
-BRK241 对 Agent Framework 的关键解释是：harness 不只是另一层 tool wrapper。Session 描述了一个受控执行环境，agent 可以在平台控制下执行 shell commands，并 read、write、execute code。这样 agent 不再只是固定 tools 的 router，而是可以做调查、写代码、并在 managed workspace 里执行任务。
-
-### Foundry Toolkit for VS Code
-
-GA 的 **Foundry Toolkit for VS Code** 提供覆盖 agent 创建、本地调试、tracing、evaluation 和 model management 的 IDE 内开发体验。
-
-Session 还展示了项目尚不存在时的创建路径：可以从 sample 开始，也可以用 **Generate with Copilot** 根据自然语言 prompt 生成 agent。Toolkit 会把 Foundry best-practice skills 和 deployment metadata 一起接入，让生成的项目直接进入 local debug、tracing、evaluation 和 hosted deployment 流程。本地调试时，**F5** 启动 localhost 上的 agent，通过单个 MCP-compatible endpoint 连接 Toolbox，并允许开发者在 VS Code 内检查 breakpoint 和 streaming events。
-
-Demo 中，Jeff Hollan 在 VS Code 里打开 `field-ops-agent` 项目，通过 Agent Inspector 连接到本地运行在 `localhost:8088` 的 agent，在 Playground 中交互：
-
-<div align="center"><img src="images/demo-vscode-agent-inspector.png" width="960"></div>
-
-> Source: BRK241 demo — VS Code 中的 Agent Inspector 连接到 field-ops-agent。项目包含 `agent.yaml`, `Dockerfile`, `eval.yaml`, `procedural_memory_seed.json`, `worker_agent.py`, `router_agent.py`, `toolbox.py` 等文件。
-
-### Toolboxes 和 MCP 集成
-
-**Foundry Toolboxes** 为 agent 提供受治理的 managed endpoint 来访问企业工具和数据。Demo 中的 Tool Catalog 展示了多种协议的工具：
-
-<div align="center"><img src="images/demo-tool-catalog.png" width="960"></div>
-
-> Source: BRK241 demo — Tool Catalog 显示 Code Interpreter、`sitereliabilityagent`（Fabric IQ / OneLake Catalog）和 `WorkIQTeams`（Model Context Protocol / MCP）。
-
-| Tool | 来源 | 协议 |
-|:-----|:-----|:-----|
-| Code Interpreter | 内置 | Foundry native |
-| Site Reliability Agent | Fabric IQ (OneLake Catalog) | Foundry IQ |
-| Work IQ Teams | Microsoft Teams 数据 | MCP |
-
-Toolbox 有两个生产级细节特别重要。**Tool Search** 让 Toolbox 只返回当前任务相关的 tools，减少 context window 浪费，也让 agent 更聚焦。**Guardrails** 可以配置在 tool 边界，比如防止 PII 通过 tool results 泄漏。同一个 tool surface 还可以包含 Content Understanding，把合同、规格书、表格型 PDF 转成 agent 可读的 markdown、figures 或 JSON。
-
-### Voice Live API
-
-**Voice Live API** 和 Foundry Agent Service 直接集成。Demo 中 `field-ops-agent` 支持 voice-first 交互——现场工程师自然语音提问，agent 先快速回复"Looking that up"，后台异步查询 tools。
-
-<div align="center"><img src="images/slide-build-announcements.png" width="960"></div>
-
-> Source: Based on BRK241 Slide 8 — Build 阶段发布：Agent Framework（Stable Release），Coding agent SDK integrations（Stable Release），Foundry Toolkit for VS Code（GA），Toolboxes（GA soon），Voice Live API（GA），Hosted Agents（GA soon）。
-
----
-
-## 第二幕：Deploy — 从笔记本到生产环境
-
-### 开发者面临的挑战
-
-- 怎么把本地跑的 long-running autonomous agent 推到生产，而不重写 runtime？
-- 怎么做到 sub-second cold start 和 proper isolation？
-- 怎么让 agent 出现在用户真正工作的地方？
-- 怎么让 agent 成为组织里的正式"队友"——有自己的身份、邮箱、Teams presence 和审计记录？
-
-### Hosted Agents in Foundry Agent Service
-
-**Hosted Agents**（GA soon）把你的容器化 agent 运行在隔离的安全 sandbox 中：
-- **Sub-second cold start** — 无需预热
-- **Scale-to-zero** — 没有 session 活跃时零成本
-- **Framework agnostic** — 带你自己的 Python/Node.js agent，用任何 framework 构建
-- **Long-running autonomous agents** — agent 可以跨 session 保持状态
-
-Demo 中 `field-ops-agent` 部署为 hosted agent，Foundry Portal 截图显示 Playground、Traces、Monitor、Evaluation、Optimize 各 tab：
-
-<div align="center"><img src="images/demo-foundry-portal-playground.png" width="960"></div>
-
-> Source: BRK241 demo — Foundry Portal 截图显示 `field-ops-live` 作为 hosted agent 运行。UI 中可见的 version 和 date 是 demo 截图里的上下文，不是产品使用要求。左侧面板显示 Agent info、Code asset、Protocols、Guardrail 和 Voice mode。Playground 支持 Chat 和 "Call agent"（语音）两种模式。
-
-BRK241 把 isolation 问题讲得很具体：如果 subcontractor A 和 subcontractor B 都在和同一个 autonomous agent 交互，agent 为 A 写下的文件和中间状态绝不能被 B 看到。Hosted Agents 通过给每个 conversation 或 routine 独立的 workspace session 来解决这个问题，同时保留该 session 的 durable state。
-
-Demo 还通过 Microsoft Agent Framework 的 **Durable Task Scheduler** extension 扩展了这个 long-running pattern。Session 中，agent 等待人工审批时可以进入 idle 状态，不保持活跃 hosted session；Durable Task 负责跟踪 workflow state，审批通过后再恢复 session，并把之前的 investigation files 交还给 agent。这里描述的是 demo architecture pattern，不是产品 SLA。
-
-### Routines
-
-**Routines**（Public Preview）让 agent 从 reactive 变成 proactive。你定义什么时间该发生什么，Foundry 可靠地排队、执行、跟踪每次 run。
-
-<div align="center"><img src="images/demo-routines-heartbeat.png" width="960"></div>
-
-> Source: BRK241 demo — `fibey-coordinator` 的 "Edit heartbeat" routine。可以把 Routine 理解成 agent 的 scheduled task，但它不是普通 cron：Foundry 负责 run tracking 和 session state。截图展示的是每小时 recurring schedule，agent acknowledge、dispatch 后停止等待下一次外部更新。
-
-### 发布到 Teams 和 M365 Copilot
-
-发布到 **Teams** 和 **Microsoft 365 Copilot** 把 agent 推送到用户已经在工作的地方。Identity、permissions、policy 自动流转。
-
-Demo 中 `fibey-coordinator` 在 Microsoft Teams 里以正式队友身份出现，主动推送 incident 状态表：
-
-<div align="center"><img src="images/demo-teams-fibey.png" width="960"></div>
-
-> Source: BRK241 demo — Microsoft Teams 中的 `fibey`。协调员发布结构化 incident 表（P2-High 和 P3-Normal/Low），包含 Incident ID、Site、Status、Type、Priority、Last Updated。底部显示 Singapore South fiber cut 的升级摘要。
-
-### Agent Identity (Entra Agent ID)
-
-Agent 可以拥有自己的 **Entra Agent ID** — 包括邮箱、Teams presence 和审计记录。它们可以主动发起对话、跟进 action items，作为真正的"组织成员"运作。Agent 365 提供端到端治理。
-
-<div align="center"><img src="images/slide-deploy-announcements.png" width="960"></div>
-
-> Source: Based on BRK241 Slide 11 — Deploy 阶段发布：Routines（Public Preview），Publishing to M365 Teams and Copilot（GA soon），Publishing as autopilot agents（Public Preview）。
-
----
-
-## 第三幕：Operate — 从上线到持续改进
-
-### 开发者面临的挑战
-
-- 怎么跨 agent 监控 cost、performance 和 usage？
-- 怎么在规模化时执行 compliance 和 data-access 策略？
-- 怎么检测和缓解不安全或失败的行为？
-- 怎么持续改进 agent 的质量和成本——而不需要变成 prompt engineering 专家？
-
-### Tracing 和 Evaluation
-
-**Tracing**（GA soon）把每次 model call、tool invocation、sub-agent hop、handoff 都捕获到统一的 OpenTelemetry pipeline 中。**Evaluation** 对 production traces 运行自动化质量检查。
-
-Demo 中 Jeff 用一条 CLI 命令初始化 evaluation：
-
-<div align="center"><img src="images/demo-eval-init.png" width="960"></div>
-
-> Source: BRK241 demo — 终端显示 `azd ai agent eval init`，在 `agent-build-demo-jeffhollan` 项目中 scaffold `eval.yaml`。
-
-关键的运营细节是，`azd ai agent eval init` 不只是生成文件。Demo 叙述中，Foundry 可以在团队还没有 eval dataset 时，利用历史 traces 和 agent 相关信号提出初始 eval dataset。它也可以基于 agent 的实际使用方式推荐 evaluator 组合，例如 tool selection、tool input/output、retrieval quality、fluency 和 custom rubric scoring。
-
-### Rubric
-
-**Rubric**（Public Preview）自动生成 context-aware evaluation criteria 和 weighted scoring。不需要写自定义评估逻辑——你描述"好"的样子，Rubric 从真实生产场景创建评分框架。
-
-BRK241 demo 用 voice-agent feedback 把这个机制讲具体了。生成的 rubric 包括 correct tool use、safety warning、voice-optimized conciseness 等维度。Jeff 把 voice conciseness 的权重从 3 调到 10，作为 developer-controlled rubric tuning 的 demo example，而不是通用推荐值。
-
-### Agent Optimizer
-
-**Agent Optimizer**（Private Preview）分析 production traces 和 evaluation 结果，生成 prompt 和 skill 改进候选。它比较 quality、cost、latency，由开发者决定是否部署——支持 lineage 和 rollback。
-
-Session 中展示的 CLI 入口是 `azd ai agent optimize`。Optimizer 可以把 prompts、skills、tool descriptions，甚至 target model 都作为实验变量；例如 session 提到可以把 GPT 5.5 和 Anthropic Opus 4.8 这类 model choice 放进 optimization search。现场 run 产出了 4 个 candidate，每个 candidate 有不同 trade-off，开发者可以查看 score details，对比 quality/cost/latency，再选择要 promote 的版本。
-
-<div align="center"><img src="images/demo-agent-optimizer.png" width="960"></div>
-
-> Source: BRK241 demo — Foundry Portal 中的 Agent Optimizer 结果。Demo 截图显示 task-weighted average 从 **0.574 提升到 0.639（+11%）**。截图没有展示底层 scenario 数量，所以这里应理解为 stage demo 结果，不是本 repo 独立复现的 benchmark。
-
-这里正好能接上 [BRK232: Foundry Agent Post-Training](https://github.com/david-xinyuwei/david-share/tree/master/Deep-Learning/AI-Foundry-Custom-Code-Training/Foundry-Agent-Post-Training-Deep-Dive)。Agent Optimizer 优化的是 prompts、instructions、skills 和 tool configuration。如果瓶颈变成模型行为本身，比如模型只靠 prompting 学不会稳定 tool-calling policy，下一步就是 BRK231/BRK232 的循环：traces → datasets → SFT/RFT/Low-Level Training API → improved model → 再部署回 agent lifecycle。
-
-### Procedural Memory
-
-**Procedural Memory**（Public Preview）让 agent 跨 run 学习 playbooks。不必每次从零开始——agent 积累运维知识（维修流程、升级模式、站点特性），并在后续交互中应用。
-
-<div align="center"><img src="images/slide-operate-announcements.png" width="960"></div>
-
-> Source: Based on BRK241 Slide 14 — Operate 阶段发布：Tracing and evaluation（GA soon），Rubric for custom evaluation（Public Preview），Agent Optimizer（Private Preview），Procedural Memory（Public Preview）。
-
----
-
-## Build 2026 关键发布
-
-| 发布内容 | 阶段 | 状态 |
-|:---------|:------|:------|
-| Microsoft Agent Framework — stable agent harness | Build | **Stable Release** |
-| Coding agent SDK integrations (GitHub Copilot SDK, Claude Agent SDK) | Build | **Stable Release** |
-| Foundry Toolkit for VS Code | Build | **GA** |
-| Toolboxes in Foundry | Build | **GA soon** |
-| Voice Live API integration with Foundry Agent Service | Build | **GA** |
-| Hosted Agents in Foundry Agent Service | Deploy | **GA soon** |
-| Routines in Foundry Agent Service | Deploy | **Public Preview** |
-| Publishing to Microsoft 365 Teams and Copilot | Deploy | **GA soon** |
-| Publishing as autopilot agents | Deploy | **Public Preview** |
-| Tracing and evaluation for hosted agents | Operate | **GA soon** |
-| Rubric for custom evaluation | Operate | **Public Preview** |
-| Agent Optimizer in Foundry Agent Service | Operate | **Private Preview** |
-| Procedural Memory in Foundry Agent Service | Operate | **Public Preview** |
-
-> Source: BRK241 Slides 8, 11, 14
-
----
-
-## 客户部署案例
-
-<div align="center"><img src="images/slide-summary.png" width="960"></div>
-
-> Source: BRK241 Slide 16 — "Build simply. Deploy powerfully. Operate with trust."
-
-| 公司 | 场景 |
-|:-----|:-----|
-| **Iberdrola** | 跨 14 个国家的 mission-critical energy workflow，要求 identity、memory、security、observability by design |
-| **Twilio** | 在 hosted agents 上部署 Twilio Agent Connect |
-| **KPMG** | 在 hosted agents 上构建全球 KPMG Workbench，使用 Foundry out-of-the-box tools 和 skills |
-| **Citrix** | 用 Hosted Agents 把 AI 带入 virtual desktop 环境，在 Azure 上安全规模化运行 |
-| **AT&T** | 客户服务信息检索**快 33%**（BRK241 报告案例） |
-| **BMW** | Telemetry 分析**快 12 倍**（BRK241 报告案例） |
-| **Nasdaq** | 每年节省 **100+ 小时**（BRK241 报告案例） |
-
-> 超过 **80,000 家企业和 digital natives** 正在使用 Azure AI Foundry。
-> — BRK241 Slide 19
-
----
-
-## 快速开始
-
-### Clone 官方 BRK241 Repo
-
-Session 附带两个可直接部署的 sample agent，含完整 infrastructure-as-code：
+命令取自 [`docs/EXPLANATION_CN.md`](docs/EXPLANATION_CN.md)（需 `azd` v1.24+、`azd extension install azure.ai.agents` 与 Python 3.12+）：
 
 ```bash
 git clone https://github.com/microsoft/Build26-BRK241-from-prototype-to-production-build-and-run-agents-at-scale.git
 cd Build26-BRK241-from-prototype-to-production-build-and-run-agents-at-scale
-```
-
-**前提条件**：
-- 有 [Microsoft Foundry](https://learn.microsoft.com/azure/ai-foundry/) 访问权限的 Azure 订阅
-- [Azure Developer CLI (azd)](https://learn.microsoft.com/azure/developer/azure-developer-cli/install-azd) v1.24+
-- Foundry agents 扩展：`azd extension install azure.ai.agents`
-- Python 3.12+
-
-### 部署
-
-```bash
-# 创建 Foundry project、model deployment 和配套资源
 azd provision
-
-# 部署两个 hosted agent
 azd deploy
 ```
 
-单独部署一个 agent：`azd deploy field-ops-agent` 或 `azd deploy fibey-coordinator`。用 `azd down` 清理全部资源。
+实验结束后执行 `azd down` 清理资源。
 
-| Agent | 说明 |
-|:------|:-----|
-| `field-ops-agent` | 语音现场技术员助手 — tools、MCP Toolbox 连接、可选 Fabric data agent、procedural memory |
-| `fibey-coordinator` | 长运行网络运维协调器 — persistent sessions、scale-to-zero、human-in-the-loop 审批、Teams 集成 |
+### 3. 校验 ModelOps API 形态矩阵
 
-每个 agent 的详细说明、示例 prompt 和可选集成见 [field-ops-agent README](https://github.com/microsoft/Build26-BRK241-from-prototype-to-production-build-and-run-agents-at-scale/blob/main/src/field-ops-agent/README.md) 和 [fibey-coordinator README](https://github.com/microsoft/Build26-BRK241-from-prototype-to-production-build-and-run-agents-at-scale/blob/main/src/fibey-coordinator/README.md)。
+命令取自 [`Foundry-Agent-ModelOps-Governance/README-CN.md`](Foundry-Agent-ModelOps-Governance/README-CN.md)（先通过 `git lfs pull` 拉取 `data/api-surfaces.json` 实体）：
 
-### 看 Session 录像
+```bash
+cd Foundry-Agent-ModelOps-Governance
+python scripts/validate_api_surface.py --check
+python scripts/validate_api_surface.py --format markdown
+```
 
-[BRK241 — From prototype to production: build and run agents at scale](https://build.microsoft.com/en-US/sessions/BRK241)
+预期输出：
 
----
+```text
+Validated 4 API surfaces.
+Governance-plane conclusion: unified_context_specialized_operations
+```
 
-## 关键资源
+### 4. 检查并冒烟测试 Hosted Agent + Toolbox 示例
 
-| 资源 | 链接 |
-|:-----|:-----|
-| BRK241 官方代码 Repo | [github.com/microsoft/Build26-BRK241-...](https://github.com/microsoft/Build26-BRK241-from-prototype-to-production-build-and-run-agents-at-scale) |
-| Microsoft Agent Framework | [github.com/microsoft/agents](https://github.com/microsoft/agents) |
-| Foundry Agent Service 文档 | [learn.microsoft.com/azure/ai-foundry/agents](https://learn.microsoft.com/azure/ai-foundry/concepts/agents) |
-| Hosted Agents 文档 | [learn.microsoft.com/azure/ai-foundry/concepts/hosted-agents](https://learn.microsoft.com/azure/ai-foundry/concepts/hosted-agents) |
-| Foundry Toolkit for VS Code | [VS Code Marketplace](https://marketplace.visualstudio.com/items?itemName=ms-azuretools.azure-ai-foundry) |
-| Azure Developer CLI (azd) | [learn.microsoft.com/azure/developer/azure-developer-cli](https://learn.microsoft.com/azure/developer/azure-developer-cli/) |
-| Build 2026 sessions | [build.microsoft.com](https://build.microsoft.com) |
+命令取自 [`Foundry-Hosted-Agent-Toolbox-Demo/README-CN.md`](Foundry-Hosted-Agent-Toolbox-Demo/README-CN.md)（运行 `smoke_test.py` 前先复制 `.env.example` 为 `.env` 并填写项目端点和部署名）：
 
----
+```bash
+cd Foundry-Hosted-Agent-Toolbox-Demo
+python scripts/repo_check.py
+pip install -r requirements.txt
+python scripts/smoke_test.py
+```
 
-## Running on Azure
+`smoke_test.py` 预期输出标记：
 
-| 组件 | Azure 服务 | 用途 |
-|:-----|:-----------|:-----|
-| Agent hosting | Foundry Agent Service (Hosted Agents) | 隔离 sandbox，sub-second cold start，scale-to-zero |
-| Model inference | Azure OpenAI Service | GPT-4.1, GPT-4.1 mini, GPT-5.x |
-| Enterprise knowledge | Foundry IQ, Fabric IQ, Work IQ | 在组织数据上 ground agent |
-| Tool integration | Foundry Toolboxes | Managed MCP endpoints, built-in tools |
-| Publishing | Microsoft Teams, M365 Copilot | 面向用户的 agent 分发 |
-| Identity & governance | Entra Agent ID, Agent 365, Purview, Defender | 安全、合规、审计 |
-| Observability | Foundry Tracing, Evaluation, Application Insights | OpenTelemetry pipeline，质量监控 |
-| Optimization | Agent Optimizer, Rubric, Procedural Memory | 持续改进闭环 |
+```text
+WEB_RESULT_START
+...
+WEB_RESULT_END
+CODE_RESULT_START
+The sum of the squares of the integers from 1 to 5 is 55.
+CODE_RESULT_END
+```
 
----
+### 5. 运行长运行 Agent 进程丢失恢复与章节自检
 
-## 相关 Repo
+命令取自 [`Foundry-Long-Running-Agent-Resilience/README-CN.md`](Foundry-Long-Running-Agent-Resilience/README-CN.md)（需登录 Azure CLI 且具备 Azure Translator S1 的 `Cognitive Services User` 权限）：
 
-| Repository | 描述 |
-|:-----------|:-----|
-| [Foundry-Agent-Post-Training-Deep-Dive](https://github.com/david-xinyuwei/david-share/tree/master/Deep-Learning/AI-Foundry-Custom-Code-Training/Foundry-Agent-Post-Training-Deep-Dive) | Foundry agent post-training 深度解析：distillation, SFT, RFT, Low-Level Training API (BRK231/BRK232) |
-| [Foundry-Hosted-Agent-Toolbox-Demo](https://github.com/david-xinyuwei/david-share/tree/master/Agents/Foundry-Agent-Lifecycle-Build-Deploy-Operate/Foundry-Hosted-Agent-Toolbox-Demo) | Foundry Hosted Agents + Toolbox 集成实战 Demo |
-| [Foundry-Long-Running-Agent-Resilience](https://github.com/david-xinyuwei/david-share/tree/master/Agents/Foundry-Agent-Lifecycle-Build-Deploy-Operate/Foundry-Long-Running-Agent-Resilience) | Long-running proof pattern 的 documentation-only Private Preview 笔记；不包含 Preview 实现 |
-| [Azure-Agent-Skills-In-Action](https://github.com/david-xinyuwei/david-share/tree/master/Agents/Azure-Agent-Skills-In-Action) | 61 个 Azure Agent Skills 端到端验证 |
+```powershell
+Set-Location Foundry-Long-Running-Agent-Resilience
+python -m pip install --no-input -r hosted-agent\src\lra-evidence-agent\requirements.txt
+python hosted-agent\run_local_recovery.py --workload translator_batch --crash-after-stage 3 --stage-delay-ms 1000 --report .demo-state\translation-recovery.json --log-report .demo-state\translation-events.jsonl
+python -m unittest discover -s tests -v
+python scripts\validate_repo.py
+```
 
-## 并入本目录的早期内容
+运行 `Foundry-Long-Running-Agent-Resilience/tests` 前需先安装 `demo-portal\requirements.txt`，以供 `test_demo_portal.py` 导入 `fastapi`。
 
-下面这些目录在 2026-12-07 之前是独立项目，各自保留原来的 README 和文件；其中的日期、版本和结果以原文为准。
+### 6. 复现内联 base64 图片大小阈值与绕过方案
 
-- [Foundry-Agent-ModelOps-Governance/](Foundry-Agent-ModelOps-Governance/)：Foundry Agent ModelOps：Operational Plane Map
-- [`Foundry-Hosted-Agent-Toolbox-Demo/`](Foundry-Hosted-Agent-Toolbox-Demo/)：Microsoft Foundry Hosted Agent + Toolbox + Memory + Skills Demo
-- [`Foundry-Long-Running-Agent-Resilience/`](Foundry-Long-Running-Agent-Resilience/)：Microsoft Foundry Hosted Agent 进程丢失后如何恢复
-- [`Foundry-Agent-Service-Image-Size-Limit/`](Foundry-Agent-Service-Image-Size-Limit/)：Foundry Agent Service — Inline Base64 图片大小限制
+命令取自 [`Foundry-Agent-Service-Image-Size-Limit/README-CN.md`](Foundry-Agent-Service-Image-Size-Limit/README-CN.md)（先设置 `FOUNDRY_KEY`、`AOAI_KEY`、`AGENT_SVC_BASE` 与 `AOAI_BASE`）：
+
+```bash
+cd Foundry-Agent-Service-Image-Size-Limit
+pip install azure-ai-projects azure-identity Pillow
+python scripts/test_agent_service_image.py
+python scripts/find_threshold.py
+python scripts/verify_resize_workaround.py
+```
+
+### 某一步停下来时
+
+| 看到报错或现象 | 处理方法 |
+|---|---|
+| 运行 `Foundry-Agent-ModelOps-Governance/scripts/validate_api_surface.py` 报 `JSONDecodeError` | 先执行 `git lfs pull`，把 `data/api-surfaces.json` 从 LFS 指针替换为实体 JSON |
+| Toolbox MCP 返回 `401 Unauthorized` | 运行 `az account show` 和 `az account set --subscription <subscription-id>`，确认 Foundry 项目已赋 `Azure AI User` 角色，设置 `AZURE_AUTH_MODE=cli`，并保留请求头 `Foundry-Features: Toolboxes=V1Preview` |
+| 调用 Toolbox 内 `web_search` 报 `DeploymentNotFound` | 保持 `ENABLE_DIRECT_WEB_SEARCH=true`，让运行时改走 Responses API 的 `direct_web_search` |
+| Toolbox Demo 创建工具报 `Multiple tools without identifiers` 或拒绝空 `vector_store_ids` | 为每个内置工具提供稳定 `name`，并在创建 `file_search` 前配置 `VECTOR_STORE_ID` 或 `FILE_SEARCH_VECTOR_STORE_IDS` |
+| 启动 `Foundry-Hosted-Agent-Toolbox-Demo/main.py` 时端口 `8088` 被占用 | 换端口启动：`PORT=8090 python main.py`，并在 `scripts/http_smoke_test.py` 传入 `--base-url http://localhost:8090` |
+| 运行 `Foundry-Long-Running-Agent-Resilience/tests` 报 `ModuleNotFoundError: No module named 'fastapi'` | 运行根目录离线测试（`python -m unittest discover -s tests`，仅需标准库），或先安装 `Foundry-Long-Running-Agent-Resilience/demo-portal/requirements.txt` |
+| `Foundry-Long-Running-Agent-Resilience` 中先 steer 后崩溃一直停在 `in_progress` | `azure-ai-agentserver-core` 2.0.0 与 2.1.0 的已知预览边界（见 `evidence/steering-order-boundary.json`）；当前仅验证了先崩溃、恢复、再 steer 的顺序 |
+| 运行图片限制脚本报 `ERROR: Set FOUNDRY_KEY and AOAI_KEY env vars` | 先导出 `FOUNDRY_KEY` 和 `AOAI_KEY`（以及 `AGENT_SVC_BASE` / `AOAI_BASE`）再执行 |
+| `/responses` 返回 `400 invalid_payload: "The provided data does not match the expected schema"` | 改用 `POST /openai/v1/files`（`purpose="assistants"`）上传图片并传 `file_id`，或在 base64 编码前将原图缩放到 `~48 KB` 以下（`max_body_kb=60`） |

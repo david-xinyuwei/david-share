@@ -1,358 +1,233 @@
-# Hyperlight & MXC — 在 Windows 上构建可信赖的 Agent
+# Windows 11 上的 Hyperlight 与 MXC：原生沙箱冒烟实测与 AIPC 双路径评估
 
-[![Hyperlight](https://img.shields.io/badge/Hyperlight-CNCF_Sandbox-326CE5?logo=cncf&logoColor=white)](https://github.com/hyperlight-dev/hyperlight)
-[![MXC](https://img.shields.io/badge/MXC-Microsoft-0078D4?logo=microsoftazure&logoColor=white)](https://github.com/microsoft/mxc)
-[![Windows 11](https://img.shields.io/badge/Windows_11-24H2+-0078D4?logo=windows11&logoColor=white)](https://learn.microsoft.com/windows/)
-[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
+[![技术栈](https://img.shields.io/badge/%E6%8A%80%E6%9C%AF%E6%A0%88-MXC%20%2B%20Hyperlight%20%2B%20MAF-0078D4)](#目的)
+[![环境](https://img.shields.io/badge/Windows%2011-build%2026200%20%C2%B7%20WHP-0078D4)](#实现效果)
+[![实测日期](https://img.shields.io/badge/%E5%AE%9E%E6%B5%8B%E6%97%A5%E6%9C%9F-2026--06--08%20%E8%87%B3%202026--07--06-0078D4)](#实现效果)
+[![离线测试](https://img.shields.io/badge/%E7%A6%BB%E7%BA%BF%E6%B5%8B%E8%AF%95-20%20%E9%A1%B9%20unittest-0078D4)](docs/TESTING_CN.md)
 
-> **Author**: 魏新宇 (Xinyu Wei) — Microsoft AI Lead Senior System Engineer
+作者：魏新宇 · [English](README.md)
 
-[English](README.md) | **中文**
+## 目的
 
-基于 Build 2026 [BRK262](https://build.microsoft.com/en-US/sessions/BRK262) session，梳理 Windows Agent 信任平台的四大支柱，附带 Hyperlight 和 MXC 的真机冒烟测试。
+在 Windows 上让 AI Agent 调用工具或执行生成代码，需要可靠隔离，同时尽量不强制每台终端依赖 WSL 或 Docker。本目录汇总了围绕 Microsoft Build 2026 [BRK262](https://build.microsoft.com/en-US/sessions/BRK262) 的两组 Windows 实测：2026 年 6 月 8 日完成的 [Microsoft Execution Containers (MXC)](https://github.com/microsoft/mxc)、[Hyperlight](https://github.com/hyperlight-dev/hyperlight) 与 [Hyperlight Sandbox](https://github.com/hyperlight-dev/hyperlight-sandbox) 冒烟测试，以及 2026 年 12 月 7 日并入本目录的 [`AIPC-Hybrid-Agent-Framework-Evaluation/`](AIPC-Hybrid-Agent-Framework-Evaluation/README-CN.md) 章节（原目录文件与 2026 年 6 月 20 日至 7 月 6 日的实测日期均原样保留）。两组工作共同回答五个问题：
 
-English | [中文版](README-CN.md)
+1. 在 Windows 11 build 26200 上，MXC `processcontainer` 能否不依赖 WSL 或 Docker 运行 Windows 命令，能否直接运行宿主 Python 或 Node.js？
+2. MXC `hyperlight` backend 能否不依赖 WSL 或 Docker，在 Windows 硬件隔离 micro-VM 里运行 Python、`numpy` 与 `pandas`？
+3. 独立的 `hyperlight-sandbox` Python SDK（`wasm` backend）能否在同一台嵌套虚拟化 Windows 11 虚拟机上执行代码？
+4. 在并入的 AIPC 评估章节中，Path A（Microsoft Agent Framework 配合 Hyperlight CodeAct）与 LangChain、LangGraph 相比表现如何，`hyperlight-unikraft` 能否跨轮保留 Python 状态？
+5. 在并入的 AIPC 评估章节中，MXC `0.7.0` 的 ProcessContainer 策略在普通 Windows 11（`appcontainer-dacl` 回退层）上哪些字段真正生效？
 
-录播: [BRK262 — Building Agents You Can Trust on Windows](https://build.microsoft.com/en-US/sessions/BRK262)
+答案见[实现效果](#实现效果)。Build 2026 BRK262 完整幻灯片梳理、威胁模型、Hyperlight 家族表与跨平台矩阵见 [`docs/RESULTS_CN.md`](docs/RESULTS_CN.md)；AIPC 双路径评估代码、策略文件与日志见 [`AIPC-Hybrid-Agent-Framework-Evaluation/README-CN.md`](AIPC-Hybrid-Agent-Framework-Evaluation/README-CN.md)；离线校验说明见 [`docs/TESTING_CN.md`](docs/TESTING_CN.md)。要在 Windows 上复现，按[操作步骤](#操作步骤)执行。
 
-| BRK262 讲了什么 | 本 Repo 验证了什么 |
-|----------------|------------------|
-| Identity、Containment、Supervision、Manageability 四大支柱 | processcontainer 沙箱（29 ms）、MXC hyperlight backend 通过 Unikraft 在 Hyperlight micro-VM 上跑 CPython/numpy（221 ms），均无 WSL/Docker |
-| MXC 策略驱动的多 backend 执行层 | Windows 11 24H2 上的 MXC SDK 冒烟测试，43 份原始日志 |
+<img src="images/brk262-mxc-architecture.png" width="900" alt="Microsoft Build 2026 BRK262 第 31 页 MXC 官方架构图，展示从 Agent 经由 MXC SDK、Sandbox Policy 与 MXC Core 到 Runtime Backends（Process Container、Hyperlight、Container、VM）的策略驱动执行链路，并映射到底层 Windows 原语（AppContainer、Hyper-V、Win32 Job Objects 以及文件与网络隔离）。">
 
----
+图里画的是：Microsoft Build 2026 [BRK262](https://build.microsoft.com/en-US/sessions/BRK262) 第 31 页官方架构图。Agent 通过 MXC SDK 与 Sandbox Policy 声明安全需求，MXC Core 在运行时将其翻译为对应后端，例如 `processcontainer`（AppContainer 与 Win32 Job Objects）或 `hyperlight`（Hyper-V micro-VM）。
 
-## 目录
+开始之前要知道四点：全部数据反映 2026 年 6 月 8 日至 7 月 6 日在 Windows 11 build 26200 上的软件状态；MXC 属于早期预览且不构成生产安全边界，[`CreateProcessInSandbox`](https://learn.microsoft.com/en-us/windows/win32/secauthz/createprocessinsandbox) 与 MXC `hyperlight` backend 均为实验性功能（仅限 x86_64、无 guest 网络），Hyperlight 仍处于 1.0 之前；根目录冒烟测试为 Azure `Standard_D8s_v5` 嵌套虚拟化环境下的 N=1 实测；`AIPC-Hybrid-Agent-Framework-Evaluation/` 保留原结构与原证据日志，在未执行 Git LFS smudge 的检出目录中 `.json` 配置与策略文件为 LFS 指针，运行前需拉取实体文件。
 
-- [为什么重要](#为什么重要)
-- [Agent 威胁模型](#agent-威胁模型)
-- [Windows Agent 安全三支柱](#windows-agent-安全三支柱)
-- [支柱一：Identity](#支柱一identity)
-- [支柱二：Containment](#支柱二containment)
-- [支柱三：Supervision 与 Manageability](#支柱三supervision-与-manageability)
-- [Demo 与生态](#demo-与生态)
-- [我们的验证：真机冒烟测试](#我们的验证真机冒烟测试)
-- [跨平台支持矩阵](#跨平台支持矩阵)
-- [Getting Started](#getting-started)
-- [Key Resources](#key-resources)
-- [Running on Azure](#running-on-azure)
-- [Related Repos](#related-repos)
+## 实现效果
 
----
+按工作的先后顺序，五个结果：
 
-## 为什么重要
+1. [MXC processcontainer 29 ms 跑通 echo](#结果-1mxc-processcontainer-29-ms-跑通-echo)：在 schema `0.4.0-alpha` 下，`cmd.exe` echo 不依赖 WSL 或 Docker 用时 29 ms（退出码 0）；`0.6.0-alpha` BaseContainer 返回 `E_NOTIMPL`（缺少 velocity keys 61389575 与 61155944），宿主 Python（-1073741515）与 Node.js（-1073741502）在 `0.4.0-alpha` 下运行失败。
+2. [MXC hyperlight 221 ms 运行 Python 与 numpy](#结果-2mxc-hyperlight-221-ms-运行-python-与-numpy)：`wxc-exec.exe --experimental` 在 656 MiB Unikraft micro-VM 快照上运行 CPython `3.12.0` 用时 221 ms（`call=105.9ms`，退出码 0），并用 `numpy` 与 `pandas` 算出 `{'x': 10, 'y': 30}`。
+3. [Hyperlight Sandbox Python SDK 63.6 ms 创建成功但在嵌套虚拟化下执行失败](#结果-3hyperlight-sandbox-python-sdk-636-ms-创建成功但在嵌套虚拟化下执行失败)：`hyperlight-sandbox` `0.4.0` 在 63.6 ms 内创建 `Sandbox(backend="wasm")`，但随后的 5 项执行测试全部报 `Surrogate process creation failed`。
+4. [AIPC Path A 以 MAF 配合 Hyperlight CodeAct 与 4 轮有状态 Unikraft](#结果-4aipc-path-a-以-maf-配合-hyperlight-codeact-与-4-轮有状态-unikraft)：Path A 用 7 个脚本对比 3 个框架并注册 4 个窄权限宿主工具，`hyperlight-unikraft` 原型跨 4 轮保留了变量与 `pandas` DataFrame（初始化 62 ms，第 1 轮 36 ms 含 152 ms restore，第 2 轮 3 ms，第 3 轮 182 ms，第 4 轮 11 ms，`df_sum=252`）。
+5. [AIPC Path B 在 appcontainer-dacl 上仅执行 ui.disable 与 readwritePaths](#结果-5aipc-path-b-在-appcontainer-dacl-上仅执行-uidisable-与-readwritepaths)：在 MXC `0.7.0`（`appcontainer-dacl`，probe 报告 10 项 `canBlock*` 标志）下，`ui.disable=true` 直接阻断进程（-1073741502），`readwritePaths` 只允许写入声明目录，7 组单变量 UI 策略在 9 个 Win32 探针上结果完全相同（4 项通过、5 项失败）。
 
-当 Agent 从回答问题转向执行真实操作，最大挑战是信任。BRK262 展示了 Windows 的方案：Identity、Containment、Supervision、Manageability 四层信任架构内建到 OS。
+数据来源：结果 1 至 3 来自 2026 年 6 月 8 日在 Azure `Standard_D8s_v5`（8 vCPU、32 GB RAM，开启 Hyper-V / WHP）Windows 11 build 26200 上完成的冒烟测试，原始记录见 [`docs/RESULTS_CN.md`](docs/RESULTS_CN.md)、[`hyperlight-sandbox-direct-test.log`](hyperlight-sandbox-direct-test.log) 以及 [`mxc-windows-smoke/`](mxc-windows-smoke/) 中的 40 份日志（连同根目录共 43 份日志和 6 个脚本）。结果 4 与 5 来自 2026 年 6 月 20 日至 7 月 6 日在 [`AIPC-Hybrid-Agent-Framework-Evaluation/README-CN.md`](AIPC-Hybrid-Agent-Framework-Evaluation/README-CN.md) 中记录的实验，证据文件见 [`AIPC-Hybrid-Agent-Framework-Evaluation/mxc/evidence/fy27_hyperlight_unikraft_stateful_demo_20260629.log`](AIPC-Hybrid-Agent-Framework-Evaluation/mxc/evidence/fy27_hyperlight_unikraft_stateful_demo_20260629.log)、[`mxc_sdk_0_7_probe_raw.txt`](AIPC-Hybrid-Agent-Framework-Evaluation/mxc/evidence/mxc_sdk_0_7_probe_raw.txt)、[`task_rbac_policy_probe_summary.txt`](AIPC-Hybrid-Agent-Framework-Evaluation/mxc/evidence/task_rbac_policy_probe_summary.txt)、[`capability_catalog_summary.md`](AIPC-Hybrid-Agent-Framework-Evaluation/mxc/evidence/capability_catalog_summary.md) 与 [`singlevar_capability_matrix.md`](AIPC-Hybrid-Agent-Framework-Evaluation/mxc/evidence/singlevar_capability_matrix.md)。
 
-> "Windows gives you the foundation to handle that shift." — BRK262, Build 2026
+### 结果 1：MXC processcontainer 29 ms 跑通 echo
 
-| 问题 | Windows 的回答 |
-|------|-------------|
-| Agent 如何以自己的身份认证？ | **Agent Identity** — Entra 一等公民身份 |
-| 如何限制 Agent 能访问什么？ | **Containment** — MXC 策略驱动沙箱 |
-| 如何保持人类在环？ | **Supervision** — OS 级 guardrails、HITL 审批 |
-| IT 如何大规模治理 Agent？ | **Manageability** — Defender、Entra、Intune、Purview |
+2026 年 6 月 8 日，`wxc-exec.exe` 在 schema `0.4.0-alpha` 下通过 AppContainer、Win32k 缓解与 UI Job Object 启动 `cmd.exe`（`mxc-windows-smoke/retest-02-processcontainer-echo.log`）：
 
----
-
-## Agent 威胁模型
-
-用户、Agent、工具、外部服务之间的每个交互点都有风险。传统应用安全模型无法匹配 Agent 模式 — 一个 Agent 可能调用多个工具、触发子 Agent、执行真实操作，且有自己独立的执行上下文。
-
-<div align="center"><img src="images/slide-threat-model.png" width="960"></div>
-
-> *来源：BRK262 Slide 11 — Agent 安全威胁模型。*
-
-| 风险面 | 攻击向量 | 举例 |
-|--------|---------|------|
-| **H2A**（Human → Agent） | Prompt injection | 恶意 prompt 诱骗 Agent 执行破坏性命令 |
-| **A2LLM**（Agent → Model） | 数据泄露 | Agent 将敏感上下文发送到模型 |
-| **A2A**（Agent → Agent） | Confused deputy | 被攻陷的子 Agent 继承父 Agent 权限 |
-| **A2App**（Agent → Tools） | 过度授权 | Agent 通过 SQL tool 删除生产数据库 |
-| **External** | 不可信 MCP/API | Agent 调用恶意外部服务 |
-
----
-
-## Windows Agent 安全三支柱
-
-<div align="center"><img src="images/brk262-three-pillars.png" width="960"></div>
-
-> *来源：BRK262 Slide 20 — Identity、Containment、Manageability。*
-
----
-
-## 支柱一：Identity
-
-<div align="center"><img src="images/slide-agents-new-identity.png" width="960"></div>
-
-> *来源：BRK262 Slide 26 — Agent 是与 User、Device、App 并列的新型身份。*
-
-Agent 不能用用户的身份跑。它得有自己的权限、策略和审计日志 — 不然你没法控制它能干什么、不能干什么，出了事也查不到是哪个 Agent 干的。
-
----
-
-## 支柱二：Containment
-
-<div align="center"><img src="images/slide-sandbox-one-size.png" width="960"></div>
-
-> *来源：BRK262 Slide 30 — 不同操作需要不同隔离级别。*
-
-**Policy Gate** 拿到 App Manifest、IT Policy 和用户偏好后，决定这个请求该用哪种隔离：轻量工具用 processcontainer，重活或高风险的用 Hyperlight micro-VM。
-
-### MXC 架构
-
-<div align="center"><img src="images/brk262-mxc-architecture.png" width="960"></div>
-
-> *来源：BRK262 Slide 31 — MXC 架构：Agent → SDK → SandboxPolicy → mxc-exec → Backends → OS Primitives。*
-
-**官方定义**（BRK262 Slide 31）："Microsoft Execution Containers (MXC) is a **policy-driven execution layer** that lets developers declare security requirements, match them to IT and system policies, and translate into native OS primitives at runtime."
-
-### 动态可组合
-
-<div align="center"><img src="images/slide-dynamically-composable.png" width="960"></div>
-
-> *来源：BRK262 Slide 32 — MXC 运行时从 App Manifest + Agent Request + IT Policy 动态组合沙箱。*
-
-### 执行模型演进
-
-<div align="center"><img src="images/brk262-execution-models.png" width="960"></div>
-
-> *来源：BRK262 Slide 47 — 无沙箱（昨天）→ 沙箱化工具（今天）→ 完全隔离（明天）。*
-
-### Windows 三层隔离
-
-#### Hyperlight: micro-VM（硬件隔离）
-
-```mermaid
-flowchart TB
-    subgraph UserApp["Your Application"]
-        App["Your App"]
-        HL["Hyperlight Library<br/>(embedded in-process)"]
-        Guest["Guest Binary<br/>(no_std Rust / C)"]
-    end
-    subgraph VMM["Hyperlight creates a micro-VM"]
-        WHP["WHP API<br/>WHvCreatePartition<br/>WHvRunVirtualProcessor"]
-    end
-    subgraph HyperV["Hyper-V Hypervisor (Ring -1)"]
-        HV["Hardware-enforced isolation<br/>separate address space per VM"]
-    end
-    CPU["CPU VT-x / AMD-V"]
-    App --> HL
-    HL -->|"loads guest into VM memory"| Guest
-    HL -->|"creates partition + vCPU"| WHP
-    WHP --> HV
-    HV --> CPU
-    style HV fill:#E53935,color:#fff
-    style Guest fill:#1565C0,color:#fff
-    style HL fill:#2E7D32,color:#fff
-```
-
-**不是容器。** 隔离边界是 Hypervisor（Ring -1）。直接用 Hyperlight core：没有内核、没有 OS、1-2 ms 就能起来。MXC 跑 Python 时要加载 Unikraft snapshot（带一个最小内核），所以启动变慢到 ~221 ms。
-
-### Hyperlight 家族关系图
-
-Hyperlight core 是 micro-VM 引擎。在它上面搭了几个项目，让不同语言的代码都能跑在 micro-VM 里：
-
-| 项目 | 在 Hyperlight core 之上加了什么 | Guest 类型 |
-|------|------------------------------|------------|
-| [hyperlight](https://github.com/hyperlight-dev/hyperlight) | 引擎本身 | `no_std` Rust / C ELF 二进制 |
-| [hyperlight-wasm](https://github.com/hyperlight-dev/hyperlight-wasm) | micro-VM 内的 Wasm 运行时 | Wasm modules/components |
-| [hyperlight-js](https://github.com/hyperlight-dev/hyperlight-js) | micro-VM 内的 JS 运行时 | JavaScript |
-| [hyperlight-unikraft](https://github.com/hyperlight-dev/hyperlight-unikraft) | micro-VM 内的 Unikraft guest kernel | Linux 应用（Python, Node, Go, Rust, C） |
-| [hyperlight-sandbox](https://github.com/hyperlight-dev/hyperlight-sandbox) | 多后端沙箱框架（用 hyperlight-wasm + hyperlight-js） | Python/JS via Wasm |
-| [MXC](https://github.com/microsoft/mxc) hyperlight backend | 策略驱动的 harness（用 hyperlight-unikraft） | CPython via Unikraft snapshot |
-
-本 Repo 的冒烟测试走的是 **MXC → hyperlight-unikraft** 路径（表格最后一行）。
-
-#### processcontainer: OS 进程沙箱
-
-```mermaid
-flowchart TB
-    App["MXC SDK / wxc-exec.exe"] --> API["Experimental_CreateProcessInSandbox<br/>(processmodel.dll)"]
-    API --> Spec["SandboxSpec<br/>(FlatBuffer policy)"]
-    Spec --> AC["AppContainer<br/>default-deny SID<br/>restricted token"]
-    Spec --> JO["Job Object<br/>Win32k blocking<br/>UI restrictions"]
-    AC --> Kernel["Windows Kernel (Ring 0)<br/>enforces restrictions"]
-    JO --> Kernel
-    Kernel --> Proc["Sandboxed Process"]
-    style AC fill:#FF9800,color:#fff
-    style JO fill:#FF9800,color:#fff
-    style Kernel fill:#455A64,color:#fff
-```
-
-进程级隔离，共享 Windows 内核（Ring 0），内核执行 AppContainer + Job Object 限制。
-
-#### 对比
-
-| | MXC processcontainer | MXC hyperlight | Hyperlight（直接） |
-|---|---|---|---|
-| **隔离** | AppContainer (Ring 0) | Micro-VM (Ring -1) | Micro-VM (Ring -1) |
-| **启动** | 29 ms 实测 | 221 ms 实测 | 1-2 ms 上游报告 |
-| **Guest** | Host 命令（Python/Node 文档声明） | Unikraft CPython + numpy | no_std Rust / C |
-| **Hyper-V？** | 不需要 | 需要 | 需要 |
-| **SDK** | TypeScript | TypeScript | Rust |
-| **状态** | Early preview | Experimental | Pre-1.0 |
-
----
-
-## 支柱三：Supervision 与 Manageability
-
-<div align="center"><img src="images/slide-supervision-hitl.png" width="960"></div>
-
-> *来源：BRK262 Slide 44 — "Earn autonomy with evidence。" Start supervised → build evidence → earn autonomy。*
-
-Windows 在 OS 层面提供了：Agent 活动面板（看它在干什么）、行为护栏、可信通知通道（Agent 请求人类批准的安全路径）、以及完整的操作溯源和审计日志。企业治理整合 Defender（威胁检测）、Entra（身份/Conditional Access）、Intune（设备策略）、Purview（数据治理/审计）。
-
----
-
-## Demo 与生态
-
-BRK262 演示了：GitHub Copilot CLI sandbox（文件系统 + 网络限制）、Copilot Desktop SDK（Windows 桌面视觉）、OpenClaw with Entra Agent ID。
-
-<div align="center"><img src="images/slide-copilot-cli-sandbox.png" width="960"></div>
-
-> *来源：BRK262 Slide 48 — Copilot CLI 使用 MXC 沙箱化文件系统访问。Public Preview。*
-
-生态伙伴：OpenAI、OpenClaw、Manus、NVIDIA、Hermes Agent 共同验证隔离和身份原语（BRK262 Slide 51）。
-
----
-
-## 我们的验证：真机冒烟测试
-
-> 以上来自 BRK262 session。以下是我们在真实 Windows 机器上的验证。
-
-### 结果
-
-| 问题 | 答案 | 证据 |
-|------|------|------|
-| **processcontainer 无 WSL/Docker？** | ✅ 29 ms | [log](mxc-windows-smoke/retest-02-processcontainer-echo.log) |
-| **hyperlight 无 WSL/Docker？** | ✅ 221 ms | [log](mxc-windows-smoke/retest-04-hyperlight.log) |
-| **hyperlight 跑 Python + numpy/pandas？** | ✅ 可以 | [log](mxc-windows-smoke/retest-05-comprehensive.log) |
-| **processcontainer 跑 Python/Node.js？** | ⚠️ 文档声明，此 build 未通过 | [log](mxc-windows-smoke/retest-official-mxc-python-sample.log) |
-| **Android 支持？** | ❌ 目前无 host 路径 | [Issue #677](https://github.com/hyperlight-dev/hyperlight/issues/677) |
-| **生产就绪？** | ⚠️ Early preview / pre-1.0 | [MXC](https://github.com/microsoft/mxc) |
-
-测试条件：Windows 11 build 26200, Hyper-V/WHP, 2026-06-08。N=1 冒烟测试，全部日志入库。
-
-### 测试 1: processcontainer
-
-```
-AppContainerSID: S-1-15-2-765016552-...
+```text
+AppContainerSID: S-1-15-2-765016552-963608011-301857611-2469397557-874068371-312889715-2281680143
+No BFS paths to configure.
+Win32k mitigation applied to child process
+Process created successfully (PID: 24044)
+UI Job Object assigned to child process
 MXC_PROCESSCONTAINER_ECHO_ONLY_OK
-Runner completed in 29ms    Exit code: 0
+Runner completed in 29ms
+Exit code: 0 (0x00000000)
 ```
 
-### 测试 2: hyperlight Python in micro-VM
+同一台 build 26200 主机上的边界：schema `0.6.0-alpha`（`retest-03-processcontainer-basecontainer.log`）与官方 Python 样例（`retest-official-mxc-python-sample.log`）因 `Experimental_CreateProcessInSandbox` 返回 `E_NOTIMPL` 失败（velocity keys `61389575` 与 `61155944` 未启用）。`0.4.0-alpha` 配置路径策略时（`retest-official-mxc-python-sample-04.log`）因缺少 `bfscfg.exe` 失败；不配路径策略时（`retest-python-node-summary.log`、`retest-05-comprehensive.log`），宿主 Python 3.12.6 返回 `-1073741515`（`0xC0000135`），Node.js v20.18.0 相对路径返回 `-1073741502`（`0xC0000142`）、绝对路径返回 `-1`（`0x80070005`）。
 
-```
+### 结果 2：MXC hyperlight 221 ms 运行 Python 与 numpy
+
+2026 年 6 月 8 日，`wxc-exec.exe --setup-hyperlight` 不依赖 Docker 或 Podman，直接通过 OCI registry API 拉取 Unikraft `v0.9.0` 内核与 initrd，并生成 656 MiB 稀疏快照（`mxc-windows-smoke/hyperlight-setup.log`）。运行 `hyperlight_hello.json`（`retest-04-hyperlight.log`）与 `numpy`/`pandas` 综合测试（`retest-05-comprehensive.log`）均在 Hyper-V / WHP micro-VM 内通过：
+
+```text
 MXC_HYPERLIGHT_OK
-hyperlight: run ok (restore=0.0ms call=105.9ms)
-Runner completed in 221ms    Exit code: 0
-```
-
-numpy + pandas: `{'x': 10, 'y': 30}` ✅
-
-### 测试 3: Hyperlight Sandbox Python SDK
-
-Import 成功（63.6 ms），但 `sandbox.run()` 在 nested virtualization 下失败。需物理机验证。
-
-注意：Sandbox 和 MXC 是两条独立的路 — Sandbox 把 Python 编译成 Wasm 跑在 micro-VM 里，MXC 直接把原生 CPython 塞进 Unikraft 跑。两者互不依赖。
-
-```
-✅ WORKS:  processcontainer echo (29ms) · hyperlight Python (221ms) · numpy+pandas
-❌ BLOCKED: processcontainer Python/Node.js · Hyperlight SDK (nested virt) · Android
-```
-
-### 选型指南
-
-| 场景 | 推荐 | 原因 |
-|------|------|------|
-| **Windows TypeScript harness** | MXC processcontainer + hyperlight | 一套 SDK，按工作负载切换 backend |
-| **AIPC Rust Agent** | Hyperlight core | no_std guest, 1-2 ms, 零中间层 |
-| **Python 沙箱（已验证路径）** | MXC hyperlight backend | 硬件隔离 + 原生 CPython via Unikraft |
-| **Windows + Android** | 分开评估 | Win: Hyperlight/MXC; Android: AVF/pKVM |
-
+hyperlight: run ok (restore=0.0ms call=105.9ms exit=0)
+Runner completed in 221ms
+Exit code: 0 (0x00000000)
 ---
+MXC_HYPERLIGHT_COMPREHENSIVE_OK Python 3.12.0 on Unikraft
+{'x': 10, 'y': 30}
+```
 
-## 跨平台支持矩阵
+边界：必须在 x86_64 主机开启 Hyper-V / WHP 并传 `--experimental`，不支持 guest 网络；`@microsoft/mxc-sdk` 的 `createConfigFromPolicy` 尚不接受 `hyperlight`（`sdk-probe.log`），当前可用入口是 `wxc-exec.exe --experimental`。
 
-| 平台 | Hyperlight | MXC processcontainer | MXC hyperlight | Android |
-|------|:---:|:---:|:---:|:---:|
-| **Windows 11 x64** | ✅ WHP | ✅ | ✅ experimental | — |
-| **Linux x64** | ✅ KVM | — | ✅ experimental | — |
-| **Linux ARM64** | 🔄 PR #1474 | — | ❌ x86_64-only | — |
-| **macOS** | ❌ | — | ❌ | — |
-| **Android** | ❌ | ❌ | ❌ | ❌ |
+### 结果 3：Hyperlight Sandbox Python SDK 63.6 ms 创建成功但在嵌套虚拟化下执行失败
 
----
+2026 年 6 月 8 日，`test_hyperlight_sandbox.py` 在 Python 3.12.6 上测试了 `hyperlight-sandbox` `0.4.0`（走 `hyperlight-wasm` 路径，独立于 MXC 的 `hyperlight-unikraft` 路径，见 `hyperlight-pip-install.log`、`hyperlight-wasm-install.log`、`hyperlight-sandbox-direct-test.log`）：
 
-## Getting Started
+```text
+=== TEST 1: Import & Create Sandbox ===
+Import OK
+Sandbox created in 63.6 ms
+=== TEST 2: Simple print ===
+FAIL: Failed to create sandbox: failed to load Wasm runtime: Internal Hyperlight VM error: Create VM error: VM operation error: Failed to create vm: Surrogate process creation failed: Failed to get SurrogateProcessManager
+```
 
-<div align="center"><img src="images/slide-next-steps.png" width="960"></div>
+TEST 1 在 63.6 ms 内完成，其余 5 项执行测试（TEST 2 打印、TEST 3 数学计算、TEST 4 工具回调、TEST 5 快照恢复、TEST 6 默认断网）在嵌套虚拟化下均触发同样的 surrogate 进程创建失败。根目录冒烟测试未在物理机 Windows 上重复验证。
 
-> *来源：BRK262 Slide 60 — Next Steps。*
+### 结果 4：AIPC Path A 以 MAF 配合 Hyperlight CodeAct 与 4 轮有状态 Unikraft
 
-```bash
-# 1. 安装 MXC SDK
-mkdir mxc-test && cd mxc-test
-npm init -y && npm install @microsoft/mxc-sdk
+并入的 [`AIPC-Hybrid-Agent-Framework-Evaluation/`](AIPC-Hybrid-Agent-Framework-Evaluation/README-CN.md) 章节用 `scenarios/` 与 `portal/` 下的 7 个脚本对比了 LangChain、LangGraph 与 Microsoft Agent Framework 3 个框架，并在 [`portal/sandbox_api.py`](AIPC-Hybrid-Agent-Framework-Evaluation/portal/sandbox_api.py) 中通过 `HyperlightCodeActProvider` 注册了 4 个窄权限宿主工具（`read_csv`、`list_host_files`、`host_system_info`、`capture_screenshot`）。截至 2026 年 6 月 20 日源码扫描，MAF 尚未直接调用 MXC（`MXC_MATCH_COUNT=0`）。
 
-# 2. processcontainer（无 WSL/Docker）
+2026 年 6 月 29 日，在开启 WHP 的 Windows build 26200（`winvm2`）上复现 [`hyperlight-dev/hyperlight-unikraft`](https://github.com/hyperlight-dev/hyperlight-unikraft/blob/proto/stateful-demo/host/src/bin/stateful_demo.rs) 的 `proto/stateful-demo` 分支（commit `ced2b301`），确认不重置快照时 Python 状态可跨 4 轮保留（`fy27_hyperlight_unikraft_stateful_demo_20260629.log`）：
+
+| 轮次 | 操作 | 实测耗时 | 输出 |
+|---|---|---|---|
+| 初始化 | 创建 `pyhl::Runtime` | 62 ms | 运行时创建完成 |
+| 第 1 轮 | 定义 `x = 42`、`y = 'hello from turn 1'` | 36 ms（含 152 ms restore） | `x = 42, y = 'hello from turn 1'` |
+| 第 2 轮 | 计算 `z = x * 2` 并读取 `y` | 3 ms | `z = x * 2 = 84`，`y` 保留 |
+| 第 3 轮 | 导入 `pandas`，构建 DataFrame `[x, z, x+z]` | 182 ms | 数值 `42`、`84`、`126` |
+| 第 4 轮 | 对 DataFrame 的 `val` 列求和 | 11 ms | `x=42, z=84, df_sum=252` |
+
+边界：有状态执行目前仅在原型分支验证通过，尚未合入 MXC 主干。
+
+### 结果 5：AIPC Path B 在 appcontainer-dacl 上仅执行 ui.disable 与 readwritePaths
+
+2026 年 7 月 5 日与 6 日，`@microsoft/mxc-sdk@0.7.0`（`wxc-exec.exe --probe`）报告 `tier: "appcontainer-dacl"`、`needsDaclAugmentation: true`、`bfscfgPresent: false`、`bfsCompiledIn: false` 以及 10 项 `canBlock*` UI 能力标志（`mxc_sdk_0_7_probe_raw.txt`）。原生验证使用了 [`win32_capability_probe.c`](AIPC-Hybrid-Agent-Framework-Evaluation/mxc/examples/win32_capability_probe.c)（9 个 Win32 API 探针）和文件系统写入策略：
+
+| 策略测试 | 配置项 | 退出码或结果 | 证据 |
+|---|---|---|---|
+| 文本任务锁死 | `ui.disable=true`（`Task-Text-Lockdown`） | 退出码 `-1073741502`，进程被阻断 | [`task_rbac_policy_probe_summary.txt`](AIPC-Hybrid-Agent-Framework-Evaluation/mxc/evidence/task_rbac_policy_probe_summary.txt) |
+| 绘图 UI 放行 | `ui.disable=false`（`drawing-ui`、`gdi-minimal`、`broad-ui`） | 退出码 `0`，9 项探针通过 4 项（宿主基线通过 7 项） | [`capability_catalog_summary.md`](AIPC-Hybrid-Agent-Framework-Evaluation/mxc/evidence/capability_catalog_summary.md) |
+| 单变量 UI 矩阵 | 7 组运行：全锁基线加 6 个单项 UI 开关 | 7 组结果完全一致（4 项通过、5 项失败） | [`singlevar_capability_matrix.md`](AIPC-Hybrid-Agent-Framework-Evaluation/mxc/evidence/singlevar_capability_matrix.md) |
+| 文件系统范围 | `readwritePaths` 对比基线 / `readonlyPaths` / 其他目录 | 仅声明目录输出 `MXC_FS_WRITE_ALLOWED`，其余报 `Access is denied` 或 DACL 错误 | [`fs_policy_02_readwrite_allowed.log`](AIPC-Hybrid-Agent-Framework-Evaluation/mxc/evidence/fs_policy_02_readwrite_allowed.log) |
+
+边界：在普通 Windows 11（`appcontainer-dacl`）上，细分 UI 开关（`ui.clipboard`、`ui.injection`、`isolation`、`desktopSystemControl`、`systemSettings`、`ime`）目前只停留在 schema 声明层，尚未在运行时逐项生效。网络策略结果（`curl` 阻断返回 `mxc_http:000`、退出码 6，放行返回 `mxc_http:200`、退出码 0）记录在 [`AIPC-Hybrid-Agent-Framework-Evaluation/README-CN.md`](AIPC-Hybrid-Agent-Framework-Evaluation/README-CN.md) 中，但这两份原始日志（`03_network_block.log`、`04_network_allow.log`）未检入 `mxc/evidence/`；`pip` 安装则在更早的 BFS 文件系统阶段失败（`pip_policy_probe_summary.txt`）。
+
+## 隔离级别与路径选择
+
+按以下对照在已验证的后端和两条 AIPC 实现路径之间选型（完整跨平台矩阵与 Build 2026 幻灯片见 [`docs/RESULTS_CN.md`](docs/RESULTS_CN.md)；Path A 与 Path B 详细对比见 [`AIPC-Hybrid-Agent-Framework-Evaluation/README-CN.md`](AIPC-Hybrid-Agent-Framework-Evaluation/README-CN.md)）：
+
+| 路径或后端 | 隔离层 | 实测启动耗时 | 适用场景 |
+|---|---|---|---|
+| MXC `processcontainer`（Path B 默认） | AppContainer + Job Object（Ring 0） | 29 ms（`0.4.0-alpha` echo） | 需要 `ui.disable`、网络或 `readwritePaths` 策略约束的 Windows 原生命令 |
+| MXC `hyperlight`（`hyperlight-unikraft`） | Hyper-V micro-VM（Ring -1） | 221 ms（656 MiB 快照） | 不装 WSL 或 Docker，硬件隔离运行 CPython 与 `numpy`/`pandas` |
+| Hyperlight core（直接 Rust） | Hyper-V micro-VM（Ring -1） | 1 至 2 ms（上游报告） | 极低开销的 `no_std` Rust 或 C guest |
+| MAF + Hyperlight CodeAct（Path A） | 代码进 micro-VM + 4 个窄权限宿主工具 | 62 ms 有状态 Unikraft 初始化 | 需要 HITL、工作流 checkpoint 与云端本地路由的多步 Agent 循环 |
+
+## 操作步骤
+
+按以下步骤先离线核对已保存证据，再按需在自己的 Windows 主机上复现冒烟测试或 AIPC 演示。
+
+| 顺序 | 在哪里 | 做什么 | 命令 | 大约用时 |
+|---|---|---|---|---|
+| 1 | 本机 | 获取代码并运行 20 项离线测试 | `git sparse-checkout`、`python -m unittest discover -s tests` | 1 秒以内 |
+| 2 | Windows 11 x64 主机或虚拟机 | 安装 `@microsoft/mxc-sdk` 并运行 `processcontainer` 与 `hyperlight` 冒烟测试 | `npm install @microsoft/mxc-sdk`、`wxc-exec.exe`、`node test_mxc_comprehensive.mjs` | `npm install` 1 至 3 秒；其余未记录 |
+| 3 | Windows 11 x64（WHP） | 运行独立的 `hyperlight-sandbox` Python SDK 检查 | `pip install "hyperlight-sandbox[wasm,python_guest]"`、`python test_hyperlight_sandbox.py` | 未记录 |
+| 4 | Windows 11 x64 | 运行并入的 AIPC Path A 门户与沙箱，或 Path B MXC 0.7 策略测试 | `python portal/sandbox_api.py` 或 `powershell -File mxc\scripts\Invoke-MXCDemo.ps1` | 未记录 |
+
+前提条件：
+
+- **离线检查（第 1 步）。** 仅需 Python 3 标准库；已在 Windows 上使用 Python 3.13 验证通过，无需 Azure 订阅、网络或 Hyper-V。
+- **MXC Windows 冒烟测试（第 2 步）。** Windows 11 24H2+ x64（实测 build 26200）、Node.js >= 18（实测 v20.18.0），运行 `hyperlight` backend 另需开启 Hyper-V / Windows Hypervisor Platform。若工作树中的 `.json` 文件是 Git LFS 指针，运行 `wxc-exec.exe` 前先执行 `git lfs pull`。
+- **Hyperlight Sandbox Python SDK（第 3 步）。** 开启 WHP 的 Windows x64（建议物理机，2026 年 6 月 8 日嵌套虚拟化运行失败）及 Python 3.12+。
+- **AIPC 章节（第 4 步）。** Path A 需要安装 `AIPC-Hybrid-Agent-Framework-Evaluation/requirements.txt`、配置 Azure OpenAI（`AOAI_ENDPOINT`、`AOAI_KEY`）或本地 Ollama，并为 `portal/sandbox_api.py` 开启 WHP。Path B 需要 Windows 11、PowerShell 与 `@microsoft/mxc-sdk@0.7.0`。
+
+### 1. 获取代码并运行离线测试
+
+```powershell
+git clone --filter=blob:none --sparse https://github.com/david-xinyuwei/david-share.git
+cd david-share
+git sparse-checkout set Agents/Hyperlight-MXC-Sandbox-Landscape
+cd Agents/Hyperlight-MXC-Sandbox-Landscape
+
+python -m unittest discover -s tests
+```
+
+离线测试不依赖网络和虚拟化，结尾输出：
+
+```text
+Ran 20 tests in <n>s
+
+OK
+```
+
+### 2. 运行 MXC processcontainer 与 hyperlight 冒烟测试
+
+进入 `mxc-windows-smoke/` 目录（确保 Git LFS 已拉取真实 `.json` 配置文件）：
+
+```powershell
+cd mxc-windows-smoke
+npm init -y
+npm install @microsoft/mxc-sdk
 .\node_modules\@microsoft\mxc-sdk\bin\x64\wxc-exec.exe processcontainer_hello_0_4_echo_only.json
-
-# 3. hyperlight（需要 Hyper-V/WHP）
 .\node_modules\@microsoft\mxc-sdk\bin\x64\wxc-exec.exe --setup-hyperlight
 .\node_modules\@microsoft\mxc-sdk\bin\x64\wxc-exec.exe --experimental hyperlight_hello.json
+node test_mxc_comprehensive.mjs
 ```
 
-前提：Windows 11 24H2+, Node.js >= 18, hyperlight 需要 Hyper-V/WHP。
+预期关键输出行（取自 `retest-02-processcontainer-echo.log`、`retest-04-hyperlight.log` 与 `retest-05-comprehensive.log`）：
 
-### 测试制品
+```text
+MXC_PROCESSCONTAINER_ECHO_ONLY_OK
+MXC_HYPERLIGHT_OK
+MXC_HYPERLIGHT_COMPREHENSIVE_OK Python 3.12.0 on Unikraft
+{'x': 10, 'y': 30}
+```
 
-43 份日志、6 个脚本、7 个配置/package 文件，全部在 `mxc-windows-smoke/` 目录。
+### 3. 运行独立的 Hyperlight Sandbox Python SDK 检查
 
-### 注意事项
+```powershell
+pip install "hyperlight-sandbox[wasm,python_guest]"
+python test_hyperlight_sandbox.py
+```
 
-1. MXC = early preview，不是安全边界
-2. CreateProcessInSandbox = experimental
-3. Hyperlight = pre-1.0
-4. 仅 x86_64 — AArch64 开发中
-5. hyperlight backend = experimental — 无 guest 网络
+预期开头输出（取自 `hyperlight-sandbox-direct-test.log`；TEST 2 至 TEST 6 需要主机支持 WHP surrogate 进程创建）：
 
----
+```text
+=== TEST 1: Import & Create Sandbox ===
+Import OK
+Sandbox created in 63.6 ms
+```
 
-## Key Resources
+### 4. 运行 AIPC 双路径评估
 
-| 资源 | URL |
-|------|-----|
-| **BRK262 Session** | [Building Agents You Can Trust on Windows](https://build.microsoft.com/en-US/sessions/BRK262) |
-| MXC | [github.com/microsoft/mxc](https://github.com/microsoft/mxc) |
-| Hyperlight | [github.com/hyperlight-dev/hyperlight](https://github.com/hyperlight-dev/hyperlight) |
-| Hyperlight Sandbox | [github.com/hyperlight-dev/hyperlight-sandbox](https://github.com/hyperlight-dev/hyperlight-sandbox) |
-| CreateProcessInSandbox | [learn.microsoft.com](https://learn.microsoft.com/en-us/windows/win32/secauthz/createprocessinsandbox) |
-| Taskbar Tasks API | [aka.ms/agent-taskbar](https://aka.ms/agent-taskbar) |
-| CNCF Hyperlight | [cncf.io/projects/hyperlight](https://www.cncf.io/projects/hyperlight/) |
-| **BRK243** | [Claw and Agent Harness on Foundry](https://build.microsoft.com/en-US/sessions/BRK243) |
+在 `AIPC-Hybrid-Agent-Framework-Evaluation/` 目录下按 Path A 或 Path B 运行（完整说明与证据索引见 [`AIPC-Hybrid-Agent-Framework-Evaluation/README-CN.md`](AIPC-Hybrid-Agent-Framework-Evaluation/README-CN.md)）：
 
-## Running on Azure
+```powershell
+cd AIPC-Hybrid-Agent-Framework-Evaluation
 
-| 资源 | 规格 | 用途 |
-|------|------|------|
-| Azure VM | Standard_D8s_v5 (8 vCPU / 32 GB) | Windows 11 24H2 + Hyper-V/WHP |
-| OS | Windows 11 build 26200 | Nested virtualization |
-| Hyperlight | Unikraft snapshot ~656 MiB | CPython + numpy/pandas in micro-VM |
-| processcontainer | MXC 0.4 AppContainer | Windows-native sandbox |
+# Path A: MAF comparison portal and Hyperlight sandbox API
+pip install -r requirements.txt
+python portal/server.py
+python portal/sandbox_api.py
 
-## Related Repos
+# Path B: MXC 0.7 probe and policy demo harness
+npm install @microsoft/mxc-sdk@0.7.0
+.\node_modules\.bin\wxc-exec.exe --probe
+powershell -File mxc\scripts\Invoke-MXCDemo.ps1
+```
 
-| Repo | 关系 |
-|------|------|
-| [AIPC-Hybrid-Agent-Framework-Evaluation](https://github.com/david-xinyuwei/david-share/tree/master/Agents/Hyperlight-MXC-Sandbox-Landscape/AIPC-Hybrid-Agent-Framework-Evaluation) | 上层框架对比 — Sandbox tab 调用本 Repo 的 Hyperlight |
-| [Foundry-Agent-Lifecycle-Build-Deploy-Operate](https://github.com/david-xinyuwei/david-share/tree/master/Agents/Foundry-Agent-Lifecycle-Build-Deploy-Operate) | Build 2026 BRK241 — Foundry Agent lifecycle |
-| [Foundry-Agent-Post-Training-Deep-Dive](https://github.com/david-xinyuwei/david-share/tree/master/Deep-Learning/AI-Foundry-Custom-Code-Training/Foundry-Agent-Post-Training-Deep-Dive) | Build 2026 BRK232 — Foundry post-training |
+### 某一步停下来时
 
-## 并入本目录的早期内容
+| 你看到的提示 | 怎么处理 |
+|---|---|
+| `Experimental_CreateProcessInSandbox returned E_NOTIMPL. The following velocity keys are not enabled: 61389575, 61155944.` | 普通 Windows 11 请改用 schema `0.4.0-alpha`（`processcontainer_hello_0_4_echo_only.json`），或在 Windows Insider 上开启对应 BaseContainer velocity keys |
+| `Filesystem policy error: bfscfg.exe` 缺失（当前 Windows build 不支持 BFS） | 使用 `0.4.0-alpha` 时移除路径策略，或改用 `@microsoft/mxc-sdk@0.7.0` 在 `appcontainer-dacl` 层通过 `readwritePaths` 做简单目录写入 |
+| `processcontainer` 运行 Python 或 Node.js 返回 `exit code: 3221225781`（`-1073741515`）或 `3221225794`（`-1073741502`） | 在 build 26200 上改用 MXC `hyperlight` backend（`--experimental`）运行 Python；`0.4.0-alpha` AppContainer 会阻断宿主运行时 DLL 访问 |
+| `Error: Containment type 'hyperlight' is not yet supported.` | 直接调用 `wxc-exec.exe --experimental`，不要通过 `@microsoft/mxc-sdk` 的 `createConfigFromPolicy` 构造 `hyperlight` 配置 |
+| `Surrogate process creation failed: Failed to get SurrogateProcessManager` | 换到开启 WHP 的物理机 Windows 上运行 `test_hyperlight_sandbox.py`，或改走 MXC 的 `hyperlight-unikraft` 路径 |
+| `error: BaseContainer is unavailable; DACL fallback requires write-DAC permission` | 先创建 `readwritePaths` 中声明的目标目录，并确保当前用户对该目录具备 write-DAC 权限 |
+| `AppContainer processes may be unable to read metadata of the system-drive root` | 按 `mxc_sdk_0_7_probe_raw.txt` 提示，以管理员身份运行 `wxc-host-prep prepare-system-drive` |
+| `config_error: AOAI_KEY not set` | 复制 `AIPC-Hybrid-Agent-Framework-Evaluation/.env.example` 为 `.env`，填入 `AOAI_ENDPOINT` 与 `AOAI_KEY` 后再调用 `/api/codeact/run` |
+| `wxc-exec.exe` 解析以 `version https://git-lfs.github.com/spec/v1` 开头的 `.json` 配置失败 | 执行 `git lfs pull` 拉取 Git LFS 中的实体 `.json` 策略与配置文件 |
 
-下面这些目录在 2026-12-07 之前是独立项目，各自保留原来的 README 和文件；其中的日期、版本和结果以原文为准。
-
-- [`AIPC-Hybrid-Agent-Framework-Evaluation/`](AIPC-Hybrid-Agent-Framework-Evaluation/)：AIPC Edge Agent Execution：通往 Windows-Native Local Runtime 的两条路径
