@@ -1,5 +1,4 @@
-google
-nemo
+# NeMo is installed by the notebook itself, from the Git branch set in its BRANCH variable.
 numpy
 omegaconf
 onnxruntime

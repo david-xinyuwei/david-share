@@ -1,21 +1,20 @@
-# Chapter 1: Introduction to AI on Azure
+# Chapter 1: Understanding Large Language Models
 
-[![Area: Code of Book](https://img.shields.io/badge/Area-Code%20of%20Book-0078D4)](../README.md) ![Type: Article](https://img.shields.io/badge/Type-Article-6E7781) ![Language: English · 中文](https://img.shields.io/badge/Language-English%20%C2%B7%20%E4%B8%AD%E6%96%87-8250DF) [![License: MIT](https://img.shields.io/badge/License-MIT-yellow)](../../LICENSE)
+[![Area: Code of Book](https://img.shields.io/badge/Area-Code%20of%20Book-0078D4)](../README.md) ![Type: Book companion](https://img.shields.io/badge/Type-Book%20companion-6E7781) ![Language: English · 中文](https://img.shields.io/badge/Language-English%20%C2%B7%20%E4%B8%AD%E6%96%87-8250DF) [![License: MIT](https://img.shields.io/badge/License-MIT-yellow)](../../LICENSE)
 
 > **Author**: Xinyu Wei (魏新宇) — Microsoft AI Lead Senior System Engineer
 
 **English** | [中文](README-CN.md)
 
-## Overview
+## Purpose
 
-Code examples and resources accompanying Chapter 1 of the book, covering foundational AI concepts and Azure AI services.
+Companion file for chapter 1, *Understanding large language models* (认识大语言模型), of the book [*The Principles, Training and Applications of Large Language Models — Based on GPT*](../README.md).
 
-## Key Topics
+| File | What it is | Size |
+|---|---|---|
+| [`GPT-4V视频.mp4`](GPT-4V%E8%A7%86%E9%A2%91.mp4) | A GPT-4V demonstration video | 1.6 MB, stored with Git LFS |
 
-- Azure AI services overview
-- Getting started with Azure OpenAI
-- Basic model deployment
+## Steps
 
-## License
-
-MIT
+1. From the repository root, fetch the video: `git lfs pull --include "Code-of-Book/Chapter1/**"`. A file of about 130 bytes is still the LFS pointer; the video is 1.6 MB.
+2. Open it in a video player.
