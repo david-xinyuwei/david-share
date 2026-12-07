@@ -1,5 +1,7 @@
 # Azure AI Foundry Model Deployment Guide
 
+[中文](model-deployment-guide_CN.md) · back to the [README](../readme.md) ([中文 README](../README-CN.md))
+
 ## 🎯 Overview
 
 This guide provides step-by-step instructions for deploying MedImageParse models (2D and 3D) in Azure AI Foundry, including critical prerequisites and common issues.

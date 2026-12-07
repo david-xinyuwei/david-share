@@ -1,5 +1,7 @@
 # Deployment Guide
 
+[中文](deployment-guide_CN.md) · back to the [README](../readme.md) ([中文 README](../README-CN.md))
+
 ## Prerequisites
 
 ### Required Tools
@@ -421,7 +423,7 @@ az keyvault secret restore --vault-name <kv-name> --file backup.blob
 
 For issues:
 - Check [Troubleshooting](#troubleshooting) section
-- Review [Architecture Documentation](./ARCHITECTURE.md)
+- Review [Detailed Guide](./GUIDE.md) (originally referenced `./ARCHITECTURE.md`, which is not present in this repository)
 - Open [GitHub Issue](https://github.com/your-org/MedImageParse/issues)
 - Contact: support@example.com
 
