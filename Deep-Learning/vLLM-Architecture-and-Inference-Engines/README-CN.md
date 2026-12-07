@@ -1,971 +1,222 @@
-# vLLM 注意力架构与性能对比
+# Azure GPU 上的 vLLM 架构与推理引擎对比：注意力后端、多节点推理与 PD 分离
 
-[![Area: Deep Learning](https://img.shields.io/badge/Area-Deep%20Learning-0078D4)](../README.MD) ![Type: Code](https://img.shields.io/badge/Type-Code-2E7D32) ![Language: English · 中文](https://img.shields.io/badge/Language-English%20%C2%B7%20%E4%B8%AD%E6%96%87-8250DF) [![License: MIT](https://img.shields.io/badge/License-MIT-yellow)](../../LICENSE)
+[![引擎](https://img.shields.io/badge/%E5%BC%95%E6%93%8E-vLLM%20%C2%B7%20SGLang%20%C2%B7%20Dynamo%20%C2%B7%20llama.cpp%20%C2%B7%20ExLlamaV2-0078D4)](#目的)
+[![硬件](https://img.shields.io/badge/%E7%A1%AC%E4%BB%B6-Azure%20H100%20NVL%20%C2%B7%20A100%20%C2%B7%20RTX%20Pro%206000%20%C2%B7%20A10-0078D4)](#实现效果)
+[![日期](https://img.shields.io/badge/%E5%AE%9E%E6%B5%8B%E6%97%A5%E6%9C%9F-2025--06%20%E8%87%B3%202026--05-0078D4)](#实现效果)
+[![章节](https://img.shields.io/badge/%E5%90%88%E5%B9%B6%E7%AB%A0%E8%8A%82-9%20%E4%B8%AA%E5%AD%90%E7%9B%AE%E5%BD%95-0078D4)](#实现效果)
+[![离线测试](https://img.shields.io/badge/%E7%A6%BB%E7%BA%BF%E6%B5%8B%E8%AF%95-19%20%E9%A1%B9%20unittest-0078D4)](docs/TESTING_CN.md)
 
-> **作者**: 魏新宇 (Xinyu Wei) — Microsoft AI Lead Senior System Engineer
+作者：魏新宇 · [English](README.md)
 
-[English](README.md) | **中文**
+## 目的
 
-> vLLM 注意力优化技术栈全面指南 — PagedAttention、FlashAttention、FlashInfer、CUDAGraph 和连续批处理 — 附多 GPU 实测数据。
+在 GPU 虚拟机上部署开源大模型时，如果注意力后端、执行模式、并行策略或推理引擎与硬件和负载不匹配，即便不换显卡，吞吐或尾延迟也可能相差 2x 到 10x。本主题目录汇总了 2025 年 6 月至 2026 年 5 月在 Azure GPU 虚拟机上围绕 vLLM 架构与主流推理引擎完成的基准测试与功能验证。2026 年 12 月 7 日，9 个相关项目目录合并至此：其中 3 个（`Qwen-32B-vLLM-FlashInfer-Benchmark/`、`vLLM-ExLlamaV2-llama.cpp/`、`vLLM-V1/`）的正文已并入 [`docs/EXPLANATION_CN.md`](docs/EXPLANATION_CN.md) 并保留跳转桩，另 6 个（`SGLang-vs-LLM/`、`Qwen3-Inference-Benchmark/`、`Disaggregated-LLM-Inference/`、`Qwen-Reranker/`、`OAI-OSS-on-Azure/`、`Fara-7B-Azure-Demo/`）保留为独立章节目录及其原始 README 与脚本。全部内容围绕 7 个问题展开：
 
+1. 在 A100、H100 NVL 和 RTX Pro 6000 上，vLLM 的 Eager 与 CUDAGraph 执行模式以及 FlashInfer 与 FlashAttention 后端表现如何？同一 vLLM 版本跑 H100 + FP8 时胜负是否反转？
+2. vLLM V1 相比 V0 做了哪些架构调整？vLLM、SGLang、ExLlamaV2 和 llama.cpp 在多卡并行、前缀复用与硬件约束上如何取舍？
+3. 在双节点 4× H100 NVL（`TP=2 + PP=2`）部署 `Qwen3-235B-A22B-FP8`，以及单节点 2× H100 NVL（`TP=2`）部署 `Qwen3.5-122B-A10B-FP8` 时，SGLang、vLLM V1 和 vLLM V0 的吞吐、ITL 与稳定性有何差异？
+4. 在单节点 2× H100 NVL（NVLink）上，NVIDIA Dynamo 1P1D Prefill/Decode 分离、TP=2、RadixAttention 前缀缓存、FP8 KV 缓存和 Chunked Prefill 各自带来什么变化？
+5. 为什么 `Qwen3-Reranker-0.6B` 在高并发单 token 负载下会触发 vLLM 底层 C++ 断言崩溃？稳定后单卡 H100 可承载多少文档每秒？
+6. OpenAI 开源 MXFP4 MoE 模型（`gpt-oss-20b` 与 `gpt-oss-120b`）在 Azure CPU、NV A10 和 NC H100 虚拟机上的推理速度如何？LoRA 微调有哪些前提？
+7. 如何在 Azure H100 上用 vLLM 部署 Microsoft `Fara-7B` 视觉操作智能体，并打通 Magentic-UI 的人机协作（HITL）暂停与恢复？
 
-## 在 Azure 上运行
+7 个问题的答案见[实现效果](#实现效果)。vLLM 注意力技术栈详解（PagedAttention、FlashAttention、FlashInfer、CUDAGraph、H100 上的 Qwen3-32B-FP8、ExLlamaV2 与 llama.cpp 对比及 vLLM V1）完整保留在 [`docs/EXPLANATION_CN.md`](docs/EXPLANATION_CN.md)，离线测试覆盖范围见 [`docs/TESTING_CN.md`](docs/TESTING_CN.md)。复现离线测试与 GPU 基准请按[操作步骤](#操作步骤)执行。
 
-本项目的所有实验均在 **Azure GPU 虚拟机**上完成。
+<img src="images/benchmark_01_architecture.png" width="900" alt="Azure Standard_NC40ads_H100_v5（1× NVIDIA H100 NVL 94GB HBM3、40 vCPU、320 GB RAM）上同版本 vLLM 0.11.2 注意力后端公平测试架构图：两个相同 Docker 容器（vllm/vllm-openai:v0.11.2、端口 8088、Qwen3-32B-FP8 E4M3）由 bench_0112.py 从并发 1 压测至 512（1024 输入→1024 输出，3 次中位数）：FlashAttention 2 峰值 4,022.6 t/s、TTFT 1,116 ms（+7.5% 胜出），FlashInfer 峰值 3,741.4 t/s、TTFT 1,866 ms。">
 
-| 项目 | 详情 |
-|---|---|
-| **Azure VMs** | [NC40ads_H100_v5](https://learn.microsoft.com/en-us/azure/virtual-machines/nc-h100-v5-series), [NC A100 v4](https://learn.microsoft.com/en-us/azure/virtual-machines/nc-a100-v4-series), [NC RTX Pro 6000V6 BSE](https://learn.microsoft.com/en-us/azure/virtual-machines/sizes/gpu-accelerated/overview) |
-| **GPUs** | NVIDIA H100 NVL 94GB, A100 80GB, RTX 6000 Ada 48GB |
-| **框架** | vLLM, LoRA/PEFT, torch.compile |
+图里画的是作者绘制的实测架构图：在 Azure `Standard_NC40ads_H100_v5`（`1× H100 NVL 94GB`）上用同一 Docker 镜像 `vllm/vllm-openai:v0.11.2` 配合 `scripts/bench_0112.py` 对比 `Qwen3-32B-FP8` 下 FlashAttention 2 与 FlashInfer 的公平测试拓扑，排除版本差异干扰。
 
+开始之前要知道 4 点：
 
-## 🎯 核心发现
+- **测试日期与版本边界。** 全部实验完成于 2025 年 6 月至 2026 年 5 月，对应当时的引擎版本（vLLM `0.10.1` 至 `0.13.0`、SGLang `0.5.8.post1` 至 `0.5.10.post1`、NVIDIA Dynamo `1.0.1`）。FlashInfer `0.5.2` FP8 heuristic bug（vLLM issue #9471）、vLLM V1 `0.11.2` 的 `PP>1` Ray DAG 崩溃以及早期文章记录 SGLang 尚无官方 PP 均以测试当时版本为准。
+- **验证口径限制。** `Disaggregated-LLM-Inference/` 是在单节点 2× H100 NVL（NVLink）上完成的功能验证，不代表多节点 RDMA 生产容量规划；跨节点生产 PD 部署必须具备 InfiniBand、RoCE v2 或 AWS EFA 网络。
+- **Git LFS 数据文件。** 根目录 `results/` 下的 7 个文件以及 `Qwen-Reranker/h100_reranker_test_results_20250922_063411.csv` 使用 Git LFS 存储；未执行 `git lfs pull` 时本地为指针文件，完整实测表格和 RTX Pro 6000 的 3 次原始 JSON 均内联保留在 [`docs/EXPLANATION_CN.md`](docs/EXPLANATION_CN.md) 与各章节 README 中。
+- **费用边界。** 运行 `python -m unittest discover -s tests` 仅需 Python 标准库，不产生任何云费用；复现实时压测需要按小时计费的 Azure GPU 虚拟机（`NC40ads_H100_v5`、`NC80adis_H100_v5`、`NC A100 v4`、`NC RTX Pro 6000V6 BSE` 或 `NV A10`）。
 
-| 条件 | 胜出 | 差距 | 建议 |
-|------|------|------|------|
-| **CUDAGraph + 长序列** | FlashInfer | **+9~15%** | 生产部署 |
-| CUDAGraph + 短序列 | FlashInfer | +1% | 默认选择 |
-| Eager 模式（任何配置） | FlashAttention | +1~7% | 开发调试 |
-| 大批量 (128) + Eager | FlashAttention | +11.8% | 批处理 |
+## 实现效果
 
-**结论**:
-- **生产环境（启用 CUDAGraph）**: 使用 FlashInfer（vLLM 默认）- 长序列场景快 **9-15%**
-- **开发环境（enforce_eager=True）**: FlashAttention 稍快
+按工作的先后顺序，7 个结果：
 
-### 跨 GPU 验证（鲁棒性）
+1. [A100、H100 NVL 与 RTX Pro 6000 上的 vLLM 注意力后端与执行模式](#结果-1a100h100-nvl-与-rtx-pro-6000-上的-vllm-注意力后端与执行模式)：在 `Qwen2.5-0.5B-Instruct` 长序列（1024 tokens）开启 CUDAGraph 时，FlashInfer 在 A100 达到 1,757 对比 1,522 tok/s（+15.4%），在 RTX Pro 6000 达到 2,290 对比 2,096 tok/s（+9.3%）；但在 H100 NVL + `Qwen3-32B-FP8` 同版本 vLLM 0.11.2 并发 512 下，FlashAttention 2 达到 4,022.6 对比 3,741.4 t/s（+7.5%），TTFT 从 1,866 降至 1,116 ms（-40%）。
+2. [vLLM V1、SGLang、ExLlamaV2 与 llama.cpp 的引擎架构取舍](#结果-2vllm-v1sglangexllamav2-与-llamacpp-的引擎架构取舍)：vLLM V1 引用官方博客称借助多进程拆分与 `torch.compile` 相对 V0 吞吐最高达 1.7x；8 卡运行 LLaMA 3.1 70B（50 条 2k token 请求耗时 2m29s）vLLM 约 800 tokens/sec，而 CPU-only llama.cpp 跑 DeepSeek 236B 约 1 token/sec；SGLang 采用 Radix Tree 变长前缀匹配及 MLA DP（解码吞吐 1.5–1.9x），vLLM 采用固定 16-token Block Hash。
+3. [多节点 Qwen3-235B-A22B-FP8（4× H100）与 Qwen3.5-122B-A10B-FP8（2× H100）](#结果-3多节点-qwen3-235b-a22b-fp84-h100与-qwen35-122b-a10b-fp82-h100)：双节点 4× H100 NVL（`TP=2 + PP=2`）上，SGLang v0.5.8 峰值 1,320.4 t/s（C=128）、平均 ITL 13.3 ms，516 次稳压与 1,196 次客户负载 0 失败，对比 vLLM V1 v0.11.2 峰值 610.4 t/s（C=128 崩溃）和 vLLM V0 v0.10.1 峰值 304.4 t/s（1,801 次请求 0 崩溃、ITL 158 ms）；单节点 2× H100 NVL（`TP=2`）上，SGLang 跑 `Qwen3.5-122B-A10B-FP8` 单请求 125.4 TPS（ITL 8.0 ms），C=64 峰值 1,111.5 Tokens/s。
+4. [单节点 2× H100 NVL Prefill/Decode 分离功能验证](#结果-4单节点-2-h100-nvl-prefilldecode-分离功能验证)：在单机 NVLink 下 TP=2 的吞吐和 TTFT 均优于 Dynamo PD 1P1D，但 PD 在 Qwen3-8B 上把 P99 ITL 压低 -52%（24.6 降至 11.8 ms；吞吐 2179 对比 2259 tok/s），在 Qwen2.5-32B 上压低 -85%（201 降至 31 ms；吞吐 830 对比 966 tok/s）；RadixAttention 前缀缓存把 8B TTFT 从 31.9 降至 18.7 ms（-41%），关闭 Chunked Prefill 使 32B TTFT 从 369 升至 1729 ms（4.7x）。
+5. [高并发短生成稳定性：Qwen3-Reranker-0.6B](#结果-5高并发短生成稳定性qwen3-reranker-06b)：锁定 vLLM V0（`VLLM_USE_V1=0`）配合 FA2 与并发控制可避免 `assert(!_current_out)` 崩溃，单卡 H100 NVL 在 C=32 以内 100% 成功并达到 765.92–792.76 Docs/s（约 800 documents/s），C=64 降至 97.97%，C=128 降至 91.72%。
+6. [Azure 上的 OpenAI OSS MXFP4 MoE 推理与微调](#结果-6azure-上的-openai-oss-mxfp4-moe-推理与微调)：单卡 Azure NC H100 上用 vLLM 压测 2000 请求（并发 256），`gpt-oss-20b`（总参 21B / 激活 3.6B）达到 7645.2 tok/s（29.9 req/s），`gpt-oss-120b`（总参 117B / 激活 5.1B）达到 4215.6 tok/s（32.9 req/s），对比 NV A10 Ollama 45~55 tokens/s 与 CPU 虚拟机 < 10 tokens/s；LoRA 微调须以 `dequantize=True` 反量化 MXFP4，1,000 条样本在 H100 上约 18 分钟。
+7. [Microsoft Fara-7B 视觉操作智能体部署与 HITL 验证](#结果-7microsoft-fara-7b-视觉操作智能体部署与-hitl-验证)：在 Azure `NC40ads_H100_v5`（Korea Central）上以 `--max-model-len 32768` 用 vLLM 部署 `Fara-7B`（7.6B）占显存 87GB / 95GB（91%），单步推理 2–5 秒，跑通 6 个网页案例（Tesla Model Y `$37,490`、Azure NC A100 v4 `$3.673/hr`），修改 Magentic-UI 3 处代码后验证了 `pause_and_memorize_fact` 暂停与人工接管恢复（Microsoft 股价 `$483.47` → 人工重定向 → NVIDIA 股价 `$180.93`）。
 
-| 配置 | A100 (Ampere) | RTX 6000 (Blackwell, 3次平均) | 结论 |
-|------|--------------|-------------------------------|------|
-| 长序列 + CUDAGraph | **FI +15.4%** | **FI +9.3%** | ✅ **一致：FI 胜出** |
-| 短序列 + CUDAGraph | FI +1.2% | FI +0.9% | ✅ 一致 |
-| 中批量 + CUDAGraph | FI +1.3% | FA +4.1% | ⚠️ 因架构而异 |
+数据来源：结果 1 与结果 2 来自 [`docs/EXPLANATION_CN.md`](docs/EXPLANATION_CN.md)（2026 年 1 月 2–3 日及 2026 年 2 月 5 日实测，以及并入正文的 [`Qwen-32B-vLLM-FlashInfer-Benchmark/`](Qwen-32B-vLLM-FlashInfer-Benchmark/)、[`vLLM-ExLlamaV2-llama.cpp/`](vLLM-ExLlamaV2-llama.cpp/)、[`vLLM-V1/`](vLLM-V1/)）和 [`SGLang-vs-LLM/`](SGLang-vs-LLM/)。结果 3 来自 [`Qwen3-Inference-Benchmark/`](Qwen3-Inference-Benchmark/)（2026 年 2 月 5–11 日）及其子目录 [`Qwen3-Inference-Benchmark/Qwen3.5-122B-Azure-vs-AWS-Benchmark/`](Qwen3-Inference-Benchmark/Qwen3.5-122B-Azure-vs-AWS-Benchmark/)。结果 4 来自 [`Disaggregated-LLM-Inference/`](Disaggregated-LLM-Inference/)（2026 年 4 月 20 日与 5 月 3 日）。结果 5 来自 [`Qwen-Reranker/`](Qwen-Reranker/)（2025 年 9 月 22 日）。结果 6 来自 [`OAI-OSS-on-Azure/`](OAI-OSS-on-Azure/)（2025 年 8 月）。结果 7 来自 [`Fara-7B-Azure-Demo/`](Fara-7B-Azure-Demo/)（2025 年 11 月 27 日与 12 月 12 日）。
 
----
+### 结果 1：A100、H100 NVL 与 RTX Pro 6000 上的 vLLM 注意力后端与执行模式
 
-## 🧠 技术背景
+2026 年 1 月 2–3 日用 `Qwen/Qwen2.5-0.5B-Instruct` 隔离注意力核函数开销的测试表明，执行模式（`enforce_eager=True` 对比默认 CUDAGraph）与注意力后端（`FLASHINFER` 对比 `FLASH_ATTN`）是正交维度。完整表格、3 次原始 JSON 与架构说明见 [`docs/EXPLANATION_CN.md`](docs/EXPLANATION_CN.md)。
 
-### vLLM 架构概览
+| 测试项与硬件（日期） | FlashInfer (tok/s) | FlashAttention (tok/s) | 胜出与幅度 | 口径 / 条件 |
+|---|---:|---:|---|---|
+| A100 80GB Eager + 短序列 256（2026-01-02/03） | 675 | 682 | FA +1.1% | `Qwen2.5-0.5B-Instruct`，batch=8，单次运行 |
+| A100 80GB CUDAGraph + 长序列 1024（2026-01-02/03） | 1,757 | 1,522 | FI +15.4% | `Qwen2.5-0.5B-Instruct`，batch=8，单次运行（相对 FI Eager 663 为 2.65x） |
+| RTX Pro 6000 Blackwell CUDAGraph + 长序列 1024（2026-01-02/03） | 2,290 | 2,096 | FI +9.3% | 3 次均值，vLLM 0.13.0，FlashInfer 0.6.0rc2 |
+| H100 NVL 94GB Eager 模式，128 请求（2026-01-02/03） | 9,893 | 10,334 | FA +4.5% | `enforce_eager=True`，3 次均值（A100 FA +5.5%，RTX 6000 FA +4.6%） |
+| H100 NVL 94GB `Qwen3-32B-FP8` C=512（2026-02-05） | 3,741.4 | 4,022.6 | FA2 +7.5% | Docker `vllm/vllm-openai:v0.11.2`，3 次中位数；TTFT 1,116 对比 1,866 ms（-40%） |
 
-vLLM（Virtual Large Language Model）由 Kwon 等人在 2023 年论文 *"Efficient Memory Management for Large Language Model Serving with PagedAttention"* 中提出。它解决了 LLM 服务系统中 GPU 显存管理 KV 缓存的低效问题 — 导致 GPU 资源利用不充分、推理速度慢、显存占用高。
+局限：2026 年 2 月 5 日 `Qwen3-32B-FP8` 的反转仅针对 H100 上 `vLLM 0.11.2` + `FlashInfer 0.5.2` + FP8 E4M3（与 [vLLM Issue #9471](https://github.com/vllm-project/vllm/issues/9471) 相关）。更早一组显示 FlashInfer 快 16%（4,531.3 对比 3,907.8 t/s）的数据混用了 vLLM 0.15.0 与 vLLM 0.11.2。跳转桩目录：[`Qwen-32B-vLLM-FlashInfer-Benchmark/`](Qwen-32B-vLLM-FlashInfer-Benchmark/)。
 
-vLLM 综合了多项关键技术实现高吞吐、低延迟推理：
+### 结果 2：vLLM V1、SGLang、ExLlamaV2 与 llama.cpp 的引擎架构取舍
 
-| 技术 | 功能 | 效果 |
-|------|------|------|
-| **PagedAttention** | 分页式 KV 缓存内存管理 | 消除显存碎片化 |
-| **连续批处理** | 动态请求调度 | 最大化 GPU 利用率 |
-| **FlashAttention / FlashInfer** | 优化注意力内核 | 减少计算和显存开销 |
-| **CUDAGraph** | 预编译执行图 | 消除内核启动开销 |
-| **显存预分配** | 预留 90% GPU 显存 | 避免运行时分配成本 |
+综合 [`docs/EXPLANATION_CN.md`](docs/EXPLANATION_CN.md)（包含已并入的 [`vLLM-V1/`](vLLM-V1/) 与 [`vLLM-ExLlamaV2-llama.cpp/`](vLLM-ExLlamaV2-llama.cpp/)）和 [`SGLang-vs-LLM/`](SGLang-vs-LLM/)，四类引擎的架构取舍如下：
 
-**LLM 服务中的批处理策略**：
+| 引擎 / 版本 | KV 缓存与前缀复用 | 计算优化与调度 | 多卡并行支持 | 记录的基准数据或边界 |
+|---|---|---|---|---|
+| vLLM V1（2025-01-27 alpha 博客） | PagedAttention + 固定 16-token Block Hash，零开销前缀缓存 | 多进程拆分 API 与执行循环，`torch.compile` + 分段 CUDA Graph，FlashAttention 3 | 对称式 TP；初期 alpha 尚不支持 PP | 官方博客报告在 Llama 3.1 8B、Llama 3.3 70B、Qwen2-VL 上相对 V0 吞吐最高提升 1.7x |
+| vLLM（多卡 LLaMA 对比） | PagedAttention，默认预分配 90% 显存 | 上层 Python Scheduler + 底层 C++ ExecutionEngine | 原生支持 TP、PP、DP | 8× GPU 跑 LLaMA 3.1 70B：50 条 2k token 请求耗时 2m29s（约 800 tokens/sec） |
+| SGLang（[`SGLang-vs-LLM/`](SGLang-vs-LLM/)） | Block-KV + Radix Tree 变长前缀匹配 | 默认 CUDA Graph + Async-Python 协程；DeepSeek FP8 GEMM、NextN 推测解码、MLA | 原生 TP + MLA DP（解码提升 1.5–1.9x）；成文时记录尚无官方 PP | 后续 v0.5.8 已支持 PP=2，实测见结果 3 |
+| ExLlamaV2 / llama.cpp | GPU 专用 EXL2（ExLlamaV2）对比 GGUF CPU/单卡（llama.cpp） | 轻量生成循环 | ExLlamaV2 原生 TP（`"tensor_parallel": 2`）；llama.cpp 无原生 TP | llama.cpp 纯 CPU 跑 DeepSeek 236B 约 1 token/sec；ExLlamaV2 强制使用 EXL2 权重 |
 
-- **客户端（静态）批处理**：客户端将多个推理请求打包为一个批次。需要修改客户端代码，与批次大小强耦合
-- **服务端（动态）批处理**：服务端动态合并到达的独立请求 — 包括动态批处理、连续批处理和 PagedAttention 批处理。无需修改客户端。vLLM 使用连续批处理在生成过程中动态调整批次大小
+局限：vLLM V1 的 1.7x 提升与初期功能限制引自 2025 年 1 月 27 日 vLLM 官方发布博客，并非本地复测；[`SGLang-vs-LLM/`](SGLang-vs-LLM/) 中“无官方 PP”的状态对应成文时版本，已被 2026 年 2 月的 SGLang v0.5.8 实测覆盖。
 
-### PagedAttention：受操作系统启发的 KV 缓存管理
+### 结果 3：多节点 Qwen3-235B-A22B-FP8（4× H100）与 Qwen3.5-122B-A10B-FP8（2× H100）
 
-PagedAttention 是 vLLM 高性能的核心驱动力。受操作系统虚拟内存分页机制的启发，它通过块表（Block Table）将逻辑连续的虚拟块映射到物理上不连续的 GPU 显存块。
+<img src="Qwen3-Inference-Benchmark/images/architecture.png" width="900" alt="双节点 Azure NC80adis_H100_v5（4× H100 NVL，共 376 GB 显存）部署 Qwen3-235B-A22B-FP8 的 TP=2 + PP=2 拓扑图：Node 1（PP Stage 0，0–46 层）与 Node 2（PP Stage 1，47–93 层）节点内经 600 GB/s NVLink 做 TP=2，节点间经 10 Gbps 以太网 NCCL TCP 做 PP=2。底部汇总条对比 vLLM V0 304 t/s / 158 ms ITL、vLLM V1 610 t/s（C≥128 崩溃）与 SGLang v0.5.8 1,320 t/s / 13.3 ms ITL。">
 
-#### 虚拟块到物理块的映射
+2026 年 2 月 5–11 日在双节点 Azure `NC80adis_H100_v5`（4× H100 NVL，总显存 376 GB，`TP=2 + PP=2`，1024 输入→1024 输出流式）完成的对比见 [`Qwen3-Inference-Benchmark/`](Qwen3-Inference-Benchmark/)，单节点 2× H100 NVL（`TP=2`）SGLang 测试见 [`Qwen3-Inference-Benchmark/Qwen3.5-122B-Azure-vs-AWS-Benchmark/`](Qwen3-Inference-Benchmark/Qwen3.5-122B-Azure-vs-AWS-Benchmark/)：
 
-```mermaid
-flowchart LR
-    subgraph VB["虚拟块 - 逻辑连续"]
-        V0["#0: the, cat, is, sleeping"]
-        V1["#1: in, the, kitchen, and"]
-        V2["#2: the, dog, is"]
-    end
+| 模型与推理引擎（日期） | 单请求速度 | 峰值吞吐 | 平均 ITL | 稳定性与负载验证 |
+|---|---:|---|---:|---|
+| `Qwen3-235B-A22B-FP8` · SGLang v0.5.8.post1（2026-02-11） | 70–75 t/s（C=1 为 70.1） | 1,320.4 t/s @ C=128 | 13.3 ms | 516/516 压测 0 失败，1,196 次客户负载耗时 11m22s 错误率 0%，Function Calling 5/5 |
+| `Qwen3-235B-A22B-FP8` · vLLM V1 v0.11.2（2026-02-05） | 17.2 t/s | 610.4 t/s @ C=64（NCCL 修复前 553.0） | ~57 ms | C≥128 崩溃或卡死（Ray compiled DAG 缺陷，vllm #26899） |
+| `Qwen3-235B-A22B-FP8` · vLLM V0 v0.10.1（2026-02-06） | 6.8 t/s | 304.4 t/s @ ~C=30 | ~158 ms | 1,801 次客户请求 0 崩溃，C=91 内稳定 |
+| `Qwen3.5-122B-A10B-FP8` · SGLang main（2× H100 NVL，TP=2） | 125.4 TPS（扫并发 C=1 为 111.8） | 1,111.5 Tokens/s @ C=64（C=512 为 1,004.8） | 8.0 ms | 516/516 稳定，Function Calling 5/5，3 次中位数 |
 
-    subgraph PM["物理 GPU 显存 - 非连续"]
-        P1["物理 #1 空闲"]
-        P2["物理 #2"]
-        P3["物理 #3"]
-        P4["物理 #4 空闲"]
-        P5["物理 #5"]
-    end
+局限：SGLang 在 `PP>1` 下必须加 `--disable-radix-cache` 与 `NCCL_SOCKET_IFNAME=eth0`；`--kv-cache-dtype fp8_e4m3`、`--enable-mixed-chunk`、`--num-continuous-decode-steps 2` 和 `NCCL_ALGO=Tree` 在 `PP>1` 下均失败。vLLM V0 数据来自客户生产流量验证，未单独做合成扫并发测试。
 
-    V0 -.->|"映射"| P5
-    V1 -.->|"映射"| P2
-    V2 -.->|"映射"| P3
+### 结果 4：单节点 2× H100 NVL Prefill/Decode 分离功能验证
+
+<img src="Disaggregated-LLM-Inference/images/pd_vs_tp2_summary.png" width="900" alt="2× H100 NVL 上 TP=2（绿色）与 NVIDIA Dynamo PD 1P1D（蓝色）柱状对比图：左图 Qwen3-8B（200 prompts @ 20 req/s）吞吐 2259 对比 2179 tok/s（-3.5%）、平均 TTFT 25.3 对比 53.0 ms（+109%）、平均 E2E 849 对比 995 ms（+17%）、P99 ITL 24.6 对比 11.8 ms（-52%）；右图 Qwen2.5-32B（100 prompts @ 10 req/s）吞吐 966 对比 830 tok/s（-14%）、平均 TTFT 130 对比 355 ms（+173%）、平均 E2E 3524 对比 3559 ms（+1%）、P99 ITL 201 对比 31 ms（-85%）。">
+
+2026 年 4 月 20 日在 Azure `NC80adis_H100_v5`（`2× H100 NVL 95830 MiB`，NV12 NVLink）上基于 SGLang `0.5.10.post1` 与 NVIDIA Dynamo `1.0.1` + NIXL `1.0.1`（1024 输入 / 256 输出）的功能验证结果见 [`Disaggregated-LLM-Inference/`](Disaggregated-LLM-Inference/)：
+
+| 实验项（2026-04-20） | 基线 / TP=2 | 变体 / PD 1P1D | 变化幅度 | 结论 |
+|---|---:|---:|---|---|
+| Qwen3-8B 高并发（200 @ 20 req/s） | 2259 tok/s，TTFT 25.3 ms，P99 ITL 24.6 ms | 2179 tok/s，TTFT 53.0 ms，P99 ITL 11.8 ms | 吞吐 -3.5%，TTFT +109%，P99 ITL -52% | TP=2 均值领先，PD 压低尾延迟 |
+| Qwen2.5-32B-Instruct（100 @ 10 req/s） | 966 tok/s，TTFT 130 ms，P99 ITL 201 ms | 830 tok/s，TTFT 355 ms，P99 ITL 31 ms | 吞吐 -14%，TTFT +173%，P99 ITL -85% | 模型越大，PD 尾延迟收益越明显 |
+| Qwen3-8B RadixAttention 前缀缓存（50 @ 5 req/s） | 冷缓存 TTFT 31.9 ms（清空对照 31.5 ms） | 热缓存 TTFT 18.7 ms（P99 53.2 → 26.1 ms） | 平均 TTFT -41%，P99 TTFT -51% | 单机零新增 GPU、性价比最高 |
+| Qwen2.5-32B Chunked Prefill 开 vs 关（单卡） | 开启：749 tok/s，TTFT 369 ms，P99 ITL 680 ms | 关闭：618 tok/s，TTFT 1729 ms，P99 ITL 341 ms | 吞吐 -17%，TTFT 4.7x，P99 ITL -50% | 关闭分块预填充会导致 TTFT 恶化 4.7x |
+| Qwen2.5-32B FP8 KV vs BF16 KV（单卡） | BF16：749 tok/s，TTFT 369 ms | FP8（`fp8_e5m2`）：741 tok/s，TTFT 393 ms | 吞吐 -1%，TTFT +6% | 1024 token 短上下文下无加速收益 |
+
+局限：仅在单机 NVLink 上做了功能验证；TP=2 使用 `--backend sglang`，而 Dynamo 前端仅暴露 OpenAI 兼容接口 `--backend sglang-oai-chat`（估计附加 5–20 ms 接口开销）。
+
+### 结果 5：高并发短生成稳定性：Qwen3-Reranker-0.6B
+
+2025 年 9 月 22 日在 Azure `NC40ads_H100_v5`（`H100 NVL 94GB`）上测得的数据见 [`Qwen-Reranker/`](Qwen-Reranker/)（`server.py` 强制 `VLLM_USE_V1=0` + FA2）：
+
+```text
+[Concurrency 8, 80 requests]   TPS: 15.32, Docs/s: 765.92, Tokens/s: 24800.63 | Success: 100.0% | Avg: 516.16 ms, P95: 528.6 ms
+[Concurrency 16, 160 requests] TPS: 15.07, Docs/s: 753.26, Tokens/s: 22688.26 | Success: 100.0% | Avg: 1055.31 ms, P95: 1277.12 ms
+[Concurrency 32, 320 requests] TPS: 15.22, Docs/s: 760.84, Tokens/s: 25761.95 | Success: 100.0% | Avg: 2054.32 ms, P95: 2316.28 ms
+[Concurrency 64, 640 requests] TPS: 15.00, Docs/s: 749.91, Tokens/s: 22887.34 | Success: 97.97% (627/640) | Avg: 3486.57 ms
+[Concurrency 128, 1280 reqs]   TPS: 13.97, Docs/s: 698.38, Tokens/s: 21677.83 | Success: 91.72% (1174/1280) | P95: 17776.8 ms
 ```
 
-**核心机制**：
+同页记录的另一组压测在 C=16 达到 792.76 Docs/s（15.86 TPS，100.0% 成功）。生产上需要超过约 800 documents/s 的吞吐时，应横向多实例扩容，不要把单实例并发推过 C=32。
 
-| 机制 | 说明 |
-|------|------|
-| **固定大小的块** | KV 张量被分为固定大小的块（如 block_size=4 个 token），每个块存储固定数量 token 的 KV 对 |
-| **按需分配** | 块在推理过程中按需分配，高效填充碎片化的 GPU 显存 |
-| **逐块获取** | 注意力内核按查询 token 逐块获取 KV 缓存 — 由于块大小有限，比加载整个 KV 序列更快 |
-| **虚拟块共享** | 在束搜索或并行采样时，所有序列共享相同的虚拟块，避免 KV 缓存重复。节省显存并支持更多并发请求 |
+### 结果 6：Azure 上的 OpenAI OSS MXFP4 MoE 推理与微调
 
-**性能表现**：伯克利的基准测试显示 vLLM 显著优于 HuggingFace TGI，在更大的模型上性能差距更明显（大模型受显存碎片化影响更大）。
+2025 年 8 月在 [`OAI-OSS-on-Azure/`](OAI-OSS-on-Azure/) 中对 `gpt-oss-20b`（24 层、总参 21B / 激活 3.6B、32 专家）与 `gpt-oss-120b`（36 层、总参 117B / 激活 5.1B、128 专家）的实测：
 
-### vLLM 显存预分配
+| 模型与 Azure 虚拟机 | 引擎与压测配置 | 吞吐 | 延迟 / TTFT | 说明 |
+|---|---|---|---|---|
+| `gpt-oss-20b` · NC H100 GPU VM | vLLM，2000 请求，C=256，`max_tokens=256` | 7645.2 tok/s（29.9 req/s） | p50 TTFT 2.271 s，p99 3.775 s | 总耗时 66.89 s |
+| `gpt-oss-120b` · NC H100 GPU VM | vLLM，2000 请求，C=256，`max_tokens=128` | 4215.6 tok/s（32.9 req/s） | p50 TTFT 3.363 s，p99 4.800 s | 单卡 80GB+ H100 总耗时 60.73 s |
+| `gpt-oss-20b` · NV A10 GPU VM | Ollama（MXFP4） | 45~55 tokens/s | TTFT < 1s | 另含 AKS Spot VM（KAITO）部署 |
+| `gpt-oss-20b` · Azure CPU VM | CPU 推理 | < 10 tokens/s | 未记录 | 仅作功能回退验证 |
 
-vLLM 默认设置 `gpu_memory_utilization=0.9`，预分配 90% 显存作为 KV 缓存块池：
+局限：LoRA 微调（`OAI-OSS-on-Azure/fine-tune-transfomers.ipynb`，1,000 条 `HuggingFaceH4/Multilingual-Thinking`、`r=8`、`lora_alpha=16`，单卡 H100 约 18 分钟）必须开启 `Mxfp4Config(dequantize=True)`；直接把 FP16 GGUF 量化为 MXFP4-MoE GGUF 会失败，反面与正面案例详见 [`OAI-OSS-on-Azure/`](OAI-OSS-on-Azure/)。
 
-| 方面 | 详情 |
-|------|------|
-| **默认值** | `gpu_memory_utilization=0.9` |
-| **目的** | 预先分配 KV 缓存块池 |
-| **收益** | 消除运行时分配/释放开销 |
-| **机制** | PagedAttention 按需填充预分配的块 |
+### 结果 7：Microsoft Fara-7B 视觉操作智能体部署与 HITL 验证
 
-这确保了处理长序列或大批量时有足够的显存存储所有中间结果，避免频繁的显存分配/释放操作导致性能下降。
+2025 年 11 月 27 日（部署与 6 个网页案例）与 2025 年 12 月 12 日（Magentic-UI HITL）在 Korea Central 的 Azure `NC40ads_H100_v5` 上验证，详情见 [`Fara-7B-Azure-Demo/`](Fara-7B-Azure-Demo/)：
 
-### FlashAttention：IO 感知的分块计算
+| 指标或验证项 | 实测值 / 结果 | 条件 / 要求 |
+|---|---|---|
+| H100 94GB 显存占用 | 87GB / 95GB（91%） | `vllm serve` 配 `--max-model-len 32768 --gpu-memory-utilization 0.9`，端口 5000 |
+| 推理耗时与 GPU 温度 | 单步 2–5 s，单任务 1–3 min；空闲 ~40°C，推理 ~55–65°C | 最低需 A100 40GB（`--max-model-len 8192`）；A10 24GB 显存不足 |
+| 6 个网页自动化案例 | 6/6 成功（Tesla Model Y `$37,490`、Azure NC A100 v4 `$3.673/hr`、北京网签入口、表单自动填报、GitHub Fara 仓库、usa.gov） | Firefox + `Xvfb :99`，11 类 `computer_use` 动作 |
+| Magentic-UI 交互式 HITL | 在 Microsoft `$483.47` 处调用 `pause_and_memorize_fact` 暂停，人工接管转向后查得 NVIDIA `$180.93` | 需修改 `_fara_web_surfer.py` 与 `connection.py` 共 3 处代码 |
 
-FlashAttention（Dao 等人，Stanford）通过利用 GPU 显存层次结构实现快速、高显存效率的**精确**注意力计算。
+局限：带强反爬策略的站点（Zillow、Realtor）会拦截访问，高频 Bing 搜索会触发验证码，`Fara-7B` 会拒绝涉及真实个人隐私的操作。
 
-#### GPU 显存层次结构
+## 操作步骤
 
-| 显存类型 | 带宽 | 容量 | FlashAttention 中的作用 |
-|---------|------|------|---------------------|
-| **GPU SRAM** | ~19 TB/s | ~20 MB | 在此计算注意力分块 |
-| **GPU HBM** | ~1.5 TB/s | 40-80 GB | 存储 Q、K、V、输出矩阵 |
-| **CPU DRAM** | ~12.8 GB/s | >1 TB | 注意力计算时不使用 |
+先在任意机器上运行离线单元测试，再按你手头的 Azure GPU 机型执行对应章节的实测步骤。
 
-#### 分块机制
+| 顺序 | 在哪里 | 做什么 | 命令 | 大约用时 |
+|---|---|---|---|---|
+| 1 | 本机 | sparse checkout 本目录并运行 19 项离线测试 | `git clone`，`python -m unittest discover -s tests -v` | < 10 秒 |
+| 2 | Azure GPU 虚拟机（A100 / H100 / RTX Pro 6000） | 运行 FlashInfer 对比 FlashAttention 的 Eager、批量扫描、CUDAGraph 与稳健性脚本 | `python scripts/benchmark_vllm.py`、`scripts/benchmark_batch_sweep.py`、`scripts/benchmark_advanced.py`、`scripts/robust_test.py` | 未记录 |
+| 3 | Azure `NC40ads_H100_v5`（1× H100 NVL） | 启动 `vllm/vllm-openai:v0.11.2` 容器部署 `Qwen3-32B-FP8` 并对比 FA2 与 FlashInfer | `docker run ... vllm/vllm-openai:v0.11.2`，`python3 scripts/bench_0112.py` | 约 30 秒预热 + 压测（总耗时未记录） |
+| 4 | 已装 `flash-attn` 与 `flashinfer` 的 GPU 虚拟机 | 运行分页注意力核函数微基准（`page_size=256`） | `python fair_benchmark.py` | 未记录 |
+| 5 | Azure `NC80adis_H100_v5`（2× H100 NVL） | 运行 8B 与 32B 的 SGLang / NVIDIA Dynamo PD 分离功能验证脚本 | `bash Disaggregated-LLM-Inference/scripts/run_8b.sh`，`bash Disaggregated-LLM-Inference/scripts/run_32b.sh` | 32B 冷启动约 10 分钟（全套件总耗时未记录） |
+| 6 | 各章节对应的 Azure GPU 虚拟机 | 运行 Qwen3.5-122B SGLang 压测、Qwen-Reranker 服务端/客户端，或 Fara-7B vLLM | 见下方第 6 步命令 | 122B 启动约 10 分钟；Fara-7B 单任务 1–3 分钟 |
 
-传统注意力在 HBM 中计算完整的 N x N 注意力矩阵 — 对长序列来说开销禁止。FlashAttention 通过**分块（Tiling）**避免这个问题：
+前置条件：
 
-```mermaid
-flowchart TB
-    subgraph HBM["GPU HBM"]
-        Q["Q 矩阵"]
-        K["K 矩阵"]
-        V["V 矩阵"]
-        O["输出矩阵"]
-    end
+- **离线测试（第 1 步）。** 仅需 Python 3.10+ 标准库，在 Windows Python 3.13 下通过。无需 GPU、Azure 账号或第三方依赖。
+- **注意力后端压测（第 2–4 步）。** NVIDIA A100 80GB（SM80）、H100 NVL 94GB（SM90）或 RTX PRO 6000 Blackwell 96GB（SM120）；Python 3.11+、CUDA 12.4/12.8；依赖见 [`requirements.txt`](requirements.txt)（`vllm>=0.10.2`、`torch>=2.5.0`、`flashinfer>=0.5.3`、`flash-attn>=2.8.0`）。在 vLLM 0.11.2 跑 `Qwen3-32B-FP8` 时请使用 Docker，不要 `pip install`。
+- **各章节实测（第 5–6 步）。** `Disaggregated-LLM-Inference/` 需 2× H100 NVL（`NC80adis_H100_v5`）、SGLang `0.5.10.post1`、`ai-dynamo 1.0.1`、`nixl 1.0.1`、NATS、etcd；`Qwen3-Inference-Benchmark/` 235B 需 2 台 `NC80adis_H100_v5`（4× H100 NVL），122B 需 1 台 `NC80adis_H100_v5`；`Qwen-Reranker/` 与 `Fara-7B-Azure-Demo/` 需 1 台 `NC40ads_H100_v5`；`OAI-OSS-on-Azure/` 涉及 NV A10、CPU VM 与 NC H100。
 
-    subgraph SRAM["GPU SRAM - 片上内存, ~19 TB/s"]
-        KB["K 分块"]
-        VB["V 分块"]
-        QB["Q 分块"]
-        OB["部分输出"]
-    end
+### 1. 获取代码并运行离线测试
 
-    K -->|"1. 外层循环: 加载 K,V 分块"| KB
-    V -->|"1. 外层循环: 加载 K,V 分块"| VB
-    Q -->|"2. 内层循环: 加载 Q 分块"| QB
-    OB -->|"3. 写回结果"| O
+```powershell
+git clone --filter=blob:none --sparse https://github.com/david-xinyuwei/david-share.git
+cd david-share
+git sparse-checkout set Deep-Learning/vLLM-Architecture-and-Inference-Engines
+cd Deep-Learning/vLLM-Architecture-and-Inference-Engines
+
+python -m unittest discover -s tests -v
 ```
 
-1. **外层循环**：从 HBM 加载 K 和 V 的分块到快速的片上 SRAM
-2. **内层循环**：对每个 K、V 分块，遍历 Q 分块并完全在 SRAM 中计算部分注意力
-3. **写回**：分块计算完成后才将结果写回 HBM
+预期输出：
 
-结果：在 GPT-2 上相比 PyTorch 标准注意力实现取得 **7.6 倍加速**（Dao 等人实测）。
+```text
+Ran 19 tests in <n>s
 
-#### FlashAttention-2 改进
-
-| 优化 | 详情 |
-|------|------|
-| **减少非矩阵乘法操作** | A100 上：matmul 吞吐 = 312 TFLOPS/s vs 非 matmul = 19.5 TFLOPS/s（**每 FLOP 成本差 16 倍**）。FA-2 最小化非 matmul 操作，最大化 Tensor Core 使用时间 |
-| **序列长度并行化** | FA-1 仅在批次和注意力头维度并行。FA-2 还在序列长度维度并行 — 对小批次长序列场景至关重要 |
-| **更优的 Warp 分区** | 减少线程 Warp 间的通信和同步开销（每个 Warp = 32 个线程） |
-| **更广泛的模型支持** | 支持最多 256 个注意力头；支持 MQA（Multi-Query Attention）和 GQA（Grouped-Query Attention） |
-
-### 连续批处理（Continuous Batching）
-
-与静态批处理（等待批次中所有请求完成）不同，**连续批处理**在有槽位释放时动态加入新请求：
-
-| 时间 | 请求 1: "Capital of" | 请求 2: "The diamondback turtle is" | 请求 3: "Largest Mammal is" |
-|------|---------------------|-----------------------------------|--------------------------|
-| T1 | 预填充 | 预填充 | 预填充 |
-| T2 | 预填充 | 预填充 | 预填充 |
-| T3 | 解码 | 解码 | 解码 |
-| T4 | 解码 | 解码 | 解码 |
-| T5 | 解码 | 解码 | **完成** → 新请求进入 |
-| T6 | 解码 | **完成** → 新请求进入 | 新请求处理 |
-| T7 | **完成** | 新请求处理 | 新请求处理 |
-
-**核心优势**：
-- **最大化 GPU 利用率**：不需等待最长请求完成，无 GPU 空闲时间
-- **降低平均延迟**：短请求完成后立即退出批次
-- **提高吞吐量**：槽位释放后新请求立即进入
-
-### FlashInfer vs FlashAttention：对比总结
-
-两者都实现了 O(N) 显存效率，但设计侧重不同：
-
-| 方面 | FlashAttention | FlashInfer |
-|------|---------------|------------|
-| **来源** | Stanford / Tri Dao | CMU / UW |
-| **主要聚焦** | 训练 + 推理 | 推理服务 |
-| **核心优化** | IO 感知分块（SRAM/HBM 层次结构） | Paged KV 缓存 + CUDAGraph 优化 |
-| **显存效率** | O(N) 替代 O(N^2) | O(N) + 动态批处理 |
-| **CUDAGraph 支持** | 基础支持 | 专门优化 |
-| **PagedAttention** | 外部（vLLM 管理分页） | 原生 Paged KV 缓存支持 |
-
-> FlashAttention 优化的是注意力计算本身，而 vLLM 的整体加速来自 **PagedAttention + 连续批处理 + CUDAGraph + 优化注意力内核** 的协同作用。
-
-### 为什么 CUDAGraph 很重要
-
-#### CPU-GPU 内核启动开销分析
-
-在传统 Eager 执行模式下，每个 CUDA 内核调用都需要完整的启动流程：
-
-| 阶段 | CPU 操作 | GPU 状态 | 开销 |
-|------|---------|---------|------|
-| 1 | 准备内核参数 | 等待 | ~1μs |
-| 2 | 调用 CUDA API | 接收指令 | ~2μs |
-| 3 | 同步等待 | 执行内核 | ~2μs |
-| **合计** | | | **~5μs/内核** |
-
-**量化影响**：Llama-7B 单次 Decode 涉及 300+ 内核调用，启动开销 = 5μs × 300 = 1.5ms，而实际计算仅需 2-3ms，**启动开销占比 30-40%**。
-
-#### CUDAGraph 工作原理
-
-```mermaid
-flowchart LR
-    subgraph Eager["Eager 模式"]
-        E1[内核1] -->|"同步 5μs"| E2[内核2] -->|"同步 5μs"| E3[内核3]
-    end
-    
-    subgraph Graph["CUDAGraph 模式"]
-        G1["捕获阶段<br/>(一次性)"] --> G2["Graph 对象"]
-        G2 --> G3["Replay<br/>(每次推理)"]
-        G3 -->|"单次启动 ~10μs"| K["K1→K2→K3<br/>连续执行"]
-    end
+OK
 ```
 
-#### 关键约束条件
+### 2. 运行 FlashInfer 对比 FlashAttention 的 vLLM 基准脚本
 
-| 约束 | 说明 | LLM 推理兼容性 |
-|------|------|---------------|
-| **静态拓扑** | 计算图结构必须固定 | ✅ Transformer 前向传播拓扑固定 |
-| **固定 Shape** | 张量形状在录制时确定 | ⚠️ vLLM 通过分桶处理 |
-| **无动态分支** | 禁止 if/while 运行时分支 | ✅ 推理无动态分支 |
-| **内存绑定** | 张量地址在图生命周期内固定 | ✅ vLLM 预分配内存池 |
-
-#### 性能收益
-
-| 指标 | Eager 模式 | CUDAGraph | 改善 |
-|------|-----------|-----------|------|
-| 内核启动 | N 次 × 5μs | 1 次 × 10μs | **N:1** |
-| Decode 延迟 | ~4ms | ~1.5ms | **2.5x** |
-| GPU 利用率 | 60-70% | 85-95% | +25% |
-
-FlashInfer 专门为 CUDAGraph 捕获进行了优化，这就是为什么启用 CUDAGraph 时它比 FlashAttention 更快。
-
----
-
-## 🔧 Eager vs Graph 执行模式
-
-### 执行范式对比
-
-| 特性 | Eager 执行 | Graph 执行 |
-|------|-----------|-----------|
-| **执行时机** | 逐算子即时执行 | 预编译后批量执行 |
-| **调试支持** | ✅ 完整堆栈追踪 | ⚠️ 仅图级错误 |
-| **动态控制流** | ✅ 支持 if/while | ❌ 不支持 |
-| **启动开销** | 高（每算子同步） | 低（整图同步） |
-
-### vLLM 配置
-
-```python
-from vllm import LLM
-
-# Graph 模式（默认，生产推荐）
-llm = LLM(model="Qwen/Qwen2.5-7B-Instruct")
-
-# Eager 模式（调试时使用）
-llm = LLM(model="Qwen/Qwen2.5-7B-Instruct", enforce_eager=True)
-```
-
----
-
-## 🔗 执行模式与注意力后端的组合关系
-
-### 架构分层
-
-```mermaid
-flowchart TB
-    subgraph Layer1["执行模式层"]
-        Eager["Eager Mode<br/>逐算子执行"]
-        Graph["Graph Mode<br/>CUDAGraph 批量执行"]
-    end
-    
-    subgraph Layer2["注意力后端层"]
-        FA["FlashAttention<br/>Stanford"]
-        FI["FlashInfer<br/>CMU/UW"]
-    end
-    
-    Layer1 -->|"正交组合"| Layer2
-```
-
-**关键概念**：执行模式和注意力后端是**正交维度**，可自由组合。
-
-### 四种组合性能（A100 实测）
-
-```mermaid
-quadrantChart
-    title Execution Mode x Attention Backend
-    x-axis Low Throughput --> High Throughput
-    y-axis Hard to Debug --> Easy to Debug
-    quadrant-1 Development
-    quadrant-2 Not Recommended
-    quadrant-3 Production Offline
-    quadrant-4 Online Serving Optimal
-    "Eager+FA": [0.25, 0.85]
-    "Eager+FI": [0.20, 0.80]
-    "Graph+FA": [0.70, 0.25]
-    "Graph+FI": [0.85, 0.20]
-```
-
-| 组合 | 吞吐量 (tok/s) | vs 基准 | 适用场景 |
-|------|---------------|---------|----------|
-| Eager + FA | 682 | 基准 | 开发调试 |
-| Eager + FI | 675 | -1% | 不推荐 |
-| Graph + FA | 1,522 | +123% | 生产（离线批处理） |
-| **Graph + FI** | **1,757** | **+158%** | **生产（在线服务）** ✅ |
-
-### vLLM 配置示例
-
-```python
-import os
-from vllm import LLM
-
-# 组合 1: Eager + FA（开发调试）
-os.environ["VLLM_ATTENTION_BACKEND"] = "FLASH_ATTN"
-llm = LLM(model="Qwen/Qwen2.5-7B-Instruct", enforce_eager=True)
-
-# 组合 2: Graph + FA（生产-离线批处理）
-os.environ["VLLM_ATTENTION_BACKEND"] = "FLASH_ATTN"
-llm = LLM(model="Qwen/Qwen2.5-7B-Instruct")
-
-# 组合 3: Graph + FI（生产-在线服务）✅ vLLM 默认
-llm = LLM(model="Qwen/Qwen2.5-7B-Instruct")
-```
-
----
-
-## 🖥️ 测试环境
-
-### 硬件
-
-| GPU | 架构 | 显存 | 计算能力 |
-|-----|------|------|---------|
-| NVIDIA H100 NVL | Hopper | 94GB HBM3 | SM90 |
-| NVIDIA A100 80GB PCIe | Ampere | 80GB HBM2e | SM80 |
-| NVIDIA RTX Pro 6000 | Blackwell | 96GB | SM120 |
-
-### 软件
-
-| 组件 | A100 | RTX 6000 |
-|------|------|----------|
-| vLLM | 0.10.2 | 0.13.0 |
-| FlashInfer | 0.5.3 | 0.6.0rc2 |
-| FlashAttention | 2.8.3 | 2.8.3 |
-| PyTorch | 2.8.0+cu128 | 2.9.0+cu128 |
-
-### 测试模型
-
-- **模型**: `Qwen/Qwen2.5-0.5B-Instruct`
-- **原因**: 小模型以隔离注意力内核性能（避免内存瓶颈）
-
----
-
-## 📊 测试结果
-
-### 测试 1: 多 GPU 对比（Eager 模式）
-
-**配置**: 128 请求, max_tokens=256, enforce_eager=True, 3 次平均
-
-| GPU | FlashInfer (tok/s) | FlashAttention (tok/s) | 胜出 | 差距 |
-|-----|-------------------|----------------------|------|------|
-| H100 NVL | 9,893 | 10,334 | FA | +4.5% |
-| A100 80GB | 8,780 | 9,260 | FA | +5.5% |
-| RTX Pro 6000 | 9,845 | 10,300 | FA | +4.6% |
-
-**结论**: Eager 模式下，FlashAttention 一致领先 4-5%。
-
-### 测试 2: 批量大小扫描（A100, Eager 模式）
-
-**配置**: A100 80GB, enforce_eager=True, 3 次平均
-
-| 批量大小 | FlashInfer (tok/s) | FlashAttention (tok/s) | 胜出 | 差距 |
-|----------|-------------------|----------------------|------|------|
-| 1 | 72 | 75 | FA | +4.3% |
-| 8 | 556 | 557 | FA | +0.2% |
-| 32 | 1,978 | 2,015 | FA | +1.9% |
-| 128 | 7,014 | 7,949 | FA | +11.8% |
-
-**结论**: Eager 模式下，批量越大 FlashAttention 优势越明显。
-
-### 测试 3: CUDAGraph + 序列长度（A100）
-
-**配置**: A100 80GB, batch=8, 各 1 次
-
-| 配置 | FlashInfer (tok/s) | FlashAttention (tok/s) | 胜出 | 差距 |
-|------|-------------------|----------------------|------|------|
-| 短序列 (256 tok), Eager | 675 | 682 | FA | +1.1% |
-| 短序列 (256 tok), CUDAGraph | 1,647 | 1,628 | **FI** | +1.2% |
-| 长序列 (1024 tok), Eager | 663 | 671 | FA | +1.2% |
-| **长序列 (1024 tok), CUDAGraph** | **1,757** | **1,522** | **FI** | **+15.4%** |
-| 中批量 (32×512), CUDAGraph | 6,176 | 6,095 | **FI** | +1.3% |
-
-**关键发现**: FlashInfer 的优势在启用 CUDAGraph 后显现，尤其是长序列场景下吞吐量高 **15.4%**。
-
-### 测试 4: RTX Pro 6000 鲁棒性测试（3 次平均）
-
-**配置**: RTX Pro 6000 Blackwell, vLLM 0.13.0, FlashInfer 0.6.0rc2, **3 次平均**
-
-| 配置 | FlashInfer (tok/s) | FlashAttention (tok/s) | 胜出 | 差距 |
-|------|-------------------|----------------------|------|------|
-| 短序列 (256), CUDAGraph | 2,644 | 2,620 | **FI** | +0.9% |
-| **长序列 (1024), CUDAGraph** | **2,290** | **2,096** | **FI** | **+9.3%** |
-| 中批量 (32×512), CUDAGraph | 8,723 | 9,100 | FA | +4.1% |
-
-<details>
-<summary>📈 原始数据（每项 3 次）</summary>
-
-```json
-{
-  "Short_CUDAGraph": {
-    "FLASHINFER": [2600.1, 2696.3, 2636.4],
-    "FLASH_ATTN": [2613.1, 2638.4, 2607.6]
-  },
-  "Long_CUDAGraph": {
-    "FLASHINFER": [2407.0, 2110.6, 2352.9],
-    "FLASH_ATTN": [2617.1, 1843.0, 1827.6]
-  },
-  "Medium_CUDAGraph": {
-    "FLASHINFER": [8958.7, 8548.1, 8662.2],
-    "FLASH_ATTN": [9139.5, 9129.2, 9030.3]
-  }
-}
-```
-
-</details>
-
-**验证**: RTX 6000 (Blackwell 架构) 确认了 A100 的发现 - **FlashInfer 在长序列 + CUDAGraph 场景下快 9.3%**。
-
----
-
-## 🔬 分析
-
-### 为什么 FlashInfer 在 CUDAGraph 下胜出
-FlashInfer 针对 CUDAGraph 捕获场景进行了优化。
-
-### 为什么 FlashAttention 在 Eager 模式下胜出
-
-FlashAttention 在 Eager 模式下每次启动的开销更低。
-
-### CUDAGraph 加速倍数
-
-| 配置 | Eager | CUDAGraph | 加速 |
-|------|-------|-----------|------|
-| FlashInfer (短序列) | 675 | 1,647 | **2.44x** |
-| FlashInfer (长序列) | 663 | 1,757 | **2.65x** |
-| FlashAttention (短序列) | 682 | 1,628 | 2.39x |
-| FlashAttention (长序列) | 671 | 1,522 | 2.27x |
-
-FlashInfer 从 CUDAGraph 获益更多（2.44-2.65x）比 FlashAttention（2.27-2.39x）。
-
----
-
-## 🚀 快速开始
-
-### 依赖
+按 [`requirements.txt`](requirements.txt) 安装依赖后，依次运行 [`scripts/benchmark_vllm.py`](scripts/benchmark_vllm.py)、[`scripts/benchmark_batch_sweep.py`](scripts/benchmark_batch_sweep.py)、[`scripts/benchmark_advanced.py`](scripts/benchmark_advanced.py) 和 [`scripts/robust_test.py`](scripts/robust_test.py)：
 
 ```bash
-pip install vllm>=0.10.2 flashinfer flash-attn
-```
+pip install -r requirements.txt
 
-### 运行测试
-
-```bash
-# 克隆仓库
-git clone https://github.com/davidsajare/flashinfer-vs-flashattention-benchmark.git
-cd flashinfer-vs-flashattention-benchmark
-
-# 基础对比（eager 模式）
-python scripts/benchmark_vllm.py --model Qwen/Qwen2.5-0.5B-Instruct --output results.json
-
-# 批量大小扫描
+python scripts/benchmark_vllm.py --model Qwen/Qwen2.5-0.5B-Instruct --output results_eager.json
 python scripts/benchmark_batch_sweep.py --quick --output batch_sweep.json
-
-# 高级测试（CUDAGraph + 长序列）
 python scripts/benchmark_advanced.py --output advanced.json
-
-# 鲁棒性测试（3 次运行）
 python scripts/robust_test.py --output robust.json
 ```
 
-### 手动设置后端
+`scripts/benchmark_vllm.py` 的预期输出格式：
+
+```text
+=== Summary ===
+FlashInfer:     <n> tok/s
+FlashAttention: <n> tok/s
+Winner: FlashAttention (+<p>%)
+```
+
+### 3. 用 vLLM 0.11.2 Docker 在 H100 NVL 上压测 Qwen3-32B-FP8
+
+在 8088 端口启动 `vllm/vllm-openai:v0.11.2` 容器（默认 `FLASH_ATTN`，测试 FlashInfer 时加 `-e VLLM_ATTENTION_BACKEND=FLASHINFER`），等待 30 秒预热后运行 [`scripts/bench_0112.py`](scripts/bench_0112.py)（需要单请求加并发扫测时改用 [`scripts/full_bench.py`](scripts/full_bench.py)）：
 
 ```bash
-# 使用 FlashInfer（vLLM 默认）
-export VLLM_ATTENTION_BACKEND=FLASHINFER
-
-# 使用 FlashAttention
-export VLLM_ATTENTION_BACKEND=FLASH_ATTN
+curl http://localhost:8088/v1/models
+python3 scripts/bench_0112.py --url http://localhost:8088 --model /models/Qwen3-32B-FP8
 ```
 
----
+预期输出节选（2026 年 2 月 5 日 FA2 实测日志）：
 
-## 💡 选型建议
-
-| 使用场景 | 推荐后端 | 原因 |
-|----------|---------|------|
-| **生产服务** | FlashInfer（默认） | CUDAGraph + 长序列快 9-15% |
-| **开发调试** | FlashAttention | Eager 模式稍快 |
-| **批量推理任务** | FlashAttention | 大批量 + Eager 更好 |
-| **交互式对话** | FlashInfer | CUDAGraph 延迟更低 |
-
-### vLLM 配置示例
-
-```python
-from vllm import LLM
-
-# 生产环境（启用 CUDAGraph - 默认）
-llm = LLM(model="your-model")  # 默认使用 FlashInfer
-
-# 开发环境（禁用 CUDAGraph 便于调试）
-llm = LLM(model="your-model", enforce_eager=True)
-# 考虑: export VLLM_ATTENTION_BACKEND=FLASH_ATTN
-```
-
----
-
-## ⚠️ 重要说明
-
-### enforce_eager 的影响
-
-`enforce_eager=True` 会禁用 CUDAGraph，导致：
-- 允许更简单的调试（无图捕获问题）
-- 允许动态张量形状
-- **吞吐量降低 2-2.5 倍**
-
-大多数生产环境测试**不应该**使用 `enforce_eager=True`。
-
-### 版本兼容性
-
-| vLLM 版本 | FlashInfer | FlashAttention | 备注 |
-|-----------|------------|----------------|------|
-| 0.10.x | 0.5.3 | 2.8.x | A100 测试 |
-| 0.12.x | 0.5.3 | 2.8.x | 已测试 |
-| 0.13.x | 0.6.0rc2 | 2.8.x | RTX 6000 测试 |
-
----
-
-## 📁 仓库结构
-
-```
-vLLM-Architecture-and-Inference-Engines/
-```
-
----
-
-## 📚 参考资料
-
-- [vLLM: PagedAttention 论文 (Kwon et al., 2023)](https://arxiv.org/abs/2309.06180)
-- [FlashAttention 论文 (Dao et al., 2022)](https://arxiv.org/abs/2205.14135)
-- [FlashAttention-2 论文 (Dao, 2023)](https://arxiv.org/abs/2307.08691)
-- [FlashInfer 论文](https://arxiv.org/abs/2501.01005)
-- [FlashInfer GitHub](https://github.com/flashinfer-ai/flashinfer)
-- [FlashAttention GitHub](https://github.com/Dao-AILab/flash-attention)
-- [vLLM 文档](https://docs.vllm.ai/)
-
----
-
-*作者: 魏新宇 (Microsoft AI Lead Senior System Engineer) | 测试时间: 2026-01-02/03*
-
-
----
-
-## Part 2: vLLM 高性能的原因
-
-> *合并自原 The-reason-vLLM-High-Performance 项目。*
-
-### 1. vLLM
-
- 
-vLLM (Virtual Large Language Model) technology was introduced by Kwon et al. in their September 2023 paper, "Efficient Memory Management for Large Language Model Serving with PagedAttention." vLLM addresses the challenges of memory allocation when using GPUs, particularly the inefficiencies in managing key-value (KV) cache memory in current large language model (LLM) service systems. These inefficiencies lead to underutilized GPU resources, slower inference speeds, and high memory usage.
-
-To tackle these challenges, the authors were inspired by memory and paging techniques used in operating systems and proposed an attention algorithm called PagedAttention. PagedAttention employs paging, a method of mapping hardware addresses to virtual addresses. This approach allows for efficient memory management by enabling non-contiguous storage of attention keys and values (KV) in memory.
-
-In terms of batching inference requests, there are two main techniques:
-
-- **Client-Side (Static) Batching**: Typically, when a client sends requests to a server, the server processes each request sequentially, which is inefficient. To improve efficiency, the client can bundle multiple inference requests into a single batch and send it to the server, which then splits the batch into individual requests for processing. This method requires the client to modify its code to implement batching and is closely tied to the batch size.
-
-- **Server-Side (Dynamic) Batching**: Another approach is for the server to handle batching. When independent inference requests arrive at the server, it can dynamically combine them into larger batches. The server manages these batches to meet specified latency targets, maximizing throughput while maintaining the required latency range. This process is handled automatically by the server, so no client code modifications are needed. Server-side batching includes various techniques to further optimize the throughput of generating language models, such as dynamic batching, continuous batching, and PagedAttention (vLLM) batching. vLLM also uses continuous batching, dynamically adjusting batch sizes during model output generation.
-
-  Continuous batching is a specialized optimization technique for text generation. It increases throughput without adding first-byte latency. Continuous batching (also known as iterative or rolling batching) addresses GPU idle time by continuously adding new requests to the batch, improving efficiency. The diagram below illustrates how continuous batching works. When requests 2 and 3 are completed, another set of requests is scheduled.
-
-### 2. Paged Attention
-
- 
-The primary reason for vLLM's fast inference speed is the Paged Attention technology. vLLM is a high-throughput, low-latency large language model (LLM) inference and serving engine designed to improve model efficiency during the inference phase.
-
-Paged Attention is an attention mechanism optimization method introduced by vLLM. It achieves efficient memory utilization by paging the attention key-value pairs (key-value caches). When handling long sequences or a large number of concurrent requests, Paged Attention can temporarily move inactive key-value pairs out of VRAM and store them in lower-cost memory, bringing them back when needed. This mechanism avoids excessive VRAM usage, allowing vLLM to handle larger models and longer sequences without sacrificing performance.
-
-![图片](images/wx-d83799b39a29.webp)
-
-The image below describes a memory management technique called "PagedAttention" used for natural language processing tasks. In this example, we have a sentence: "the cat is sleeping in the kitchen and the dog is." This sentence is broken down into a series of tokens, each associated with a pair of key-value tensors used for attention computation. The attention mechanism allows the model to focus more on certain parts of the sentence.
-
-In the diagram, we see two main parts:
-
-- **Contiguous Virtual Blocks**: These are logically contiguous memory blocks used to store the key-value tensors for each word. In this example, there are three virtual blocks (#0, #1, #2), each containing a portion of the sentence.
-
-- **Non-Contiguous Blocks in the GPU Memory**: These are physically non-contiguous blocks in GPU memory used to store data. Due to memory constraints or optimization, these blocks may not be stored sequentially.
-
-  In the middle of the diagram, we see an index table showing the mapping between virtual blocks and physical GPU memory blocks. For example, virtual block #0 (containing "the cat is sleeping") maps to physical block #5, virtual block #1 (containing "in the kitchen and") maps to physical block #2, and virtual block #2 (containing "the dog is") maps to physical block #3.
-
-  This mapping allows the computer to efficiently handle large amounts of data, even if the data is not stored contiguously in physical memory. This is crucial for handling large models and complex tasks like machine translation and speech recognition, which require significant memory and computational resources.
-
-  In summary, the image demonstrates how to efficiently organize and access data for natural language processing in GPU memory.
-
-  PagedAttention aims to store key-value tensors more efficiently in the non-contiguous space of GPU VRAM. The idea behind PagedAttention is to create contiguous virtual blocks mapped to physical blocks in GPU memory.
-
-  Each block is designed to store key-value tensors for a predefined number of tokens. All blocks are logically contiguous and mapped to physically non-contiguous blocks, allocated on-demand during inference in fragmented GPU memory. A simple index table is created in memory to associate virtual blocks with physical blocks.
-
-  PagedAttention's kernel fetches these blocks as needed. This is efficient because the system fetches fewer key-value tensors due to the limited block size.
-
-  Let's illustrate with the following prompt:
-
-  "the cat is sleeping in the kitchen and the dog is"
-
-  We set key-value tensors for each token. Using PagedAttention, we can arbitrarily set the block size to 4. Each block contains 4 key-value tensors, but the last one contains only 3 key-value tensors. These blocks are logically contiguous but not necessarily contiguous in GPU memory.
-
-  ![图片](images/wx-3dcedacd1aae.webp)
-
-  To compute attention, for each query token, the system fetches blocks one by one, as shown in the diagram below.
-
-  By fetching key-value tensors by blocks rather than the entire tensor sequence, attention computation is much faster.
-
-  Another advantage of PagedAttention is that virtual blocks can be shared during sampling in the inference process. All sequences generated in parallel through sampling or beam search can use the same virtual blocks, avoiding duplication.
-
-  Sharing virtual blocks is a technique of PagedAttention. PagedAttention divides VRAM into multiple small blocks and uses virtual memory and paging techniques to manage these blocks. During inference, all parallel-generated sequences (e.g., through sampling or beam search) can share these virtual blocks, avoiding redundant storage of the same data.
-
-  This method not only saves VRAM but also improves memory management efficiency. By sharing virtual blocks, PagedAttention can handle more parallel requests without increasing VRAM usage, thus improving overall inference performance.
-
-  Berkeley reported the performance of PagedAttention implemented in vLLM compared to the text generation inference library developed by Hugging Face.
-
-  ![图片](images/wx-53f68cecc628.webp)
-
-  The results indicate that vLLM is significantly faster, especially when multiple outputs are completed. The difference between TGI and vLLM increases with larger models. This is expected because larger models require more memory and are more affected by memory fragmentation.
-
-### 3. vLLM Default Pre-Allocation of 90% VRAM
-
- 
-The primary reason vLLM pre-allocates 90% of VRAM is to optimize memory management and improve inference efficiency. Specifically, vLLM uses a mechanism called PagedAttention to manage attention key-value (KV) caches. Inspired by virtual memory and paging in operating systems, this mechanism divides VRAM into multiple small blocks and allocates memory on-demand, reducing memory fragmentation and waste.
-
-By default, vLLM's `gpu_memory_utilization` parameter is set to 0.9, meaning it pre-allocates 90% of VRAM to store these KV caches. This pre-allocation ensures sufficient VRAM to store all necessary intermediate results when handling long sequences or large batches of data, thus improving inference speed and efficiency. Additionally, pre-allocating 90% of VRAM reduces memory management overhead, avoiding frequent memory allocation and release operations.
-
-PagedAttention indeed optimizes memory usage. By dividing VRAM into multiple small blocks and allocating memory on-demand, it reduces memory fragmentation and waste. This method not only saves memory but also improves memory management efficiency.
-
-However, the main reason vLLM pre-allocates 90% of VRAM is to ensure sufficient VRAM to store all necessary intermediate results when handling long sequences or large batches of data, thus improving inference speed and efficiency. This pre-allocation reduces memory management overhead, avoiding frequent memory allocation and release operations.
-
-### 4. Flash Attention
-
- 
-FlashAttention: Fast and Memory-Efficient Exact Attention with IO Awareness
-
-Let's look at the diagram from the paper:
-
-![图片](images/wx-f6e1e9337361.webp)
-
-The left chart ranks three types of GPU memory by speed and capacity from top to bottom:
-
-- **GPU SRAM (Static Random-Access Memory)**: This is the fastest type of memory, with a bandwidth of up to 19TB/s, but it has the smallest capacity, only 20MB.
-
-- **HBM (High Bandwidth Memory)**: This memory has a bandwidth of 1.5TB/s and a capacity of 40GB, used for high-performance computing in GPUs.
-
-- **DRAM (Dynamic Random-Access Memory)**: This is a type of main memory with a bandwidth of 12.8GB/s and a capacity of over 1TB.
-
-  FlashAttention is an optimized attention mechanism computation method that processes data in chunks, avoiding the generation of large attention matrices on the GPU's HBM. The flowchart shows how blocks of K and V matrices are copied to fast SRAM and computed through blocks of the Q matrix, then written back to HBM.
-
-  The right bar chart compares the performance of FlashAttention and traditional PyTorch implementations on the GPT-2 model. It shows the time taken for operations like matrix multiplication, Dropout, Softmax, Mask, and fused kernels. The results indicate that FlashAttention significantly reduces the time for all these operations, achieving an overall 7.6x speedup, greatly improving model computation efficiency.
-
-  In traditional attention mechanism implementations, the model needs to compute a large attention matrix, typically the square of the input sequence length (N x N). This computation is very memory and resource-intensive, especially for long sequences.
-
-  FlashAttention optimizes this process through a method called "tiling." Instead of computing the entire large attention matrix at once, it divides the input sequence into smaller chunks and computes attention for each chunk separately. This reduces the amount of data that needs to be stored at once in the GPU's high-bandwidth memory (HBM), reducing memory usage and improving computation efficiency.
-
-  In the described flowchart, the outer loop (red arrows) iterates over blocks of the K (key) and V (value) matrices, copying these blocks to fast on-chip SRAM (a type of high-speed cache memory). Then, for each block of K and V, the inner loop (blue arrows) iterates over blocks of the Q (query) matrix, performing computations and storing results back in SRAM. Finally, the computed attention output is written back to HBM.
-
-  Overall, FlashAttention significantly reduces the time required for attention mechanism computation through this tiling and optimized memory management, improving the model's overall performance. The right bar chart shows the performance improvement of this method in practical applications compared to traditional methods, highlighting the speedup in operations like matrix multiplication, Dropout, Softmax, etc.
-
-  Imagine you have a very thick book, and your task is to find all sentences mentioning "apple." The book is too thick to remember all the content at once, so you decide to use a strategy:
-
-- **Outer Loop (Red Arrows)**: You divide the book into several parts (called "blocks"). Each time, you only take out one part (one block) to look for "apple." This is like having a small memory space (SRAM) in your brain where you only process a part of the book's content.
-
-- **Inner Loop (Blue Arrows)**: While processing each part, you go page by page (or paragraph by paragraph) to look for "apple." Each time you find an "apple," you make a note in a small notebook, representing your workspace (SRAM), which can quickly record and update information.
-
-- **Write Back to HBM**: After completing the search in this part of the book, you organize the notes in your small notebook and transfer them to a large notebook (HBM), freeing up the small notebook's space to prepare for the next block.
-
-  In this process, your small notebook (SRAM) is used for quickly processing and recording information, while the large notebook (HBM) stores all the completed work. This way, you can efficiently manage your memory and recording space, making the task of finding "apple" more efficient.
-
-  In FlashAttention, blocks of the K (key) and V (value) matrices are like different parts of the book, and blocks of the Q (query) matrix are like the pages or paragraphs you search in each part. Through this tiling and looping method, FlashAttention can efficiently handle large amounts of data without exceeding memory limits, speeding up attention mechanism computation.
-
-  **Underlying Principle**
-
-  The main idea behind FlashAttention is to perform as much attention computation as possible on the GPU's SRAM (the top of the pyramid in the diagram). SRAM is an on-chip memory that is much faster than GPU HBM memory (commonly referred to as "VRAM") but is much more expensive, so only a small amount (usually less than 100 MB) is available.
-
-  FlashAttention breaks down attention computation into small chunks that can be loaded onto SRAM. In other words, it avoids writing large attention matrices to HBM, as shown in the middle part of the diagram.
-
-  **Reducing Non-Mathematical Operations**
-
-  FlashAttention-2 further speeds up attention computation by reducing the number of non-matmul operations.
-
-  What is a matmul operation?
-
-  When training and running LLMs, GPUs perform a large number of matrix multiplication operations, known as matmul operations.
-
-  Recent GPUs have specialized cores for accelerating computations. For example, NV GPU tensor cores are specifically designed for matrix multiplication operations. Tensor cores have been used since the RTX 20xx generation, but recent GPUs (like the RTX 40xx) have more tensor cores and are faster. However, note that only Ampere or newer GPUs (RTX 30xx) support FlashAttention.
-
-  The A100 GPU's FP16/BF16 matmul has a maximum theoretical throughput of 312 TFLOPs/s, but non-matmul FP32 throughput is only 19.5 TFLOPs/s. Another way to understand this is that each non-matmul FLOP costs 16 times more than a matmul FLOP. To maintain high throughput, we want to spend as much time as possible on matmul FLOPs.
-
-  **Improving Parallelization of Long Sequences**
-
-  The first version of FlashAttention was optimized for parallel computation of batch size and attention heads. It performed well when processing large batches of data. However, in many cases, we cannot process large batches, such as when handling long sequences of tokens.
-
-  Now, FlashAttention-2 can also parallelize sequence length. Therefore, even when using small batches of long sequences, we can still benefit from FlashAttention.
-
-  **Improved Partitioning and Support for More LLMs**
-
-  FlashAttention-2 can better partition computation among threads. It reduces the amount of communication and synchronization between threads (more accurately, between "warps" of 32 threads).
-
-  Now, models with up to 256 heads also support FlashAttention-2. Models using multi-query attention (MQA) and grouped-query attention (GQA) can also benefit from FlashAttention-2.
-
-  While FlashAttention is also a method for optimizing Transformer model attention computation, aiming to reduce computation and memory usage and improve training and inference efficiency, vLLM's core acceleration technology is primarily based on Paged Attention.
-
-### 5. Continuous Batching
-
- 
-In addition to Paged Attention, Continuous Batching in vLLM also significantly speeds up inference.
-
-The diagram below shows how Continuous Batching works when handling multiple inference requests. It illustrates how three requests (Request 1, Request 2, and Request 3) are processed and generate responses over time.
-
-![图片](images/wx-3943e8e77e5c.webp)
-
-**Diagram Explanation:**
-
-- Request Inputs:
-
-  - Request 1: "Capital of"
-  - Request 2: "The diamondback turtle is"
-  - Request 3: "Largest Mammal is"
-
-- Timeline (T1 to T7):
-
-  - Request 1: From T3 to T6, the system generates response tokens until T7.
-  - Request 2: From T3 to T5, the system generates response tokens, ending at T6.
-  - Request 3: From T3 to T5, the system generates response tokens, ending at T5.
-
-- **Request 1**: "of"
-
-- **Request 2**: "diamondback"
-
-- **Request 3**: "mammal"
-
-- **Request 1**: "Capital"
-
-- **Request 2**: "The"
-
-- **Request 3**: "Largest"
-
-- **T1**: In the first time step (T1), the system starts processing the first word of the three requests:
-
-- **T2**: In the second time step (T2), the system processes the second word of the three requests:
-
-- **T3 to T7**: From the third time step (T3), the system starts generating response tokens:
-
-  **Detailed Explanation**:
-
-- **Continuous Batching**: The diagram illustrates the concept of continuous batching, where the system continuously adds new requests to the batch while processing requests, rather than waiting for all requests to complete before starting new ones. This method maximizes GPU utilization, reduces idle time, and increases overall throughput.
-
-- **Response Generation**: From T3 to T7, the system starts generating response tokens for each request. The response generation time varies for each request, depending on the complexity and length of the request. For example, Request 1 takes the longest to generate a response, ending at T7, while Request 3 ends at T5.
-
-- **Parallel Processing**: The diagram shows multiple requests being processed in parallel within the same time step. This parallel processing significantly improves system efficiency and reduces the waiting time for each request.
-
-  **Summary**:
-
-  This diagram illustrates how continuous batching works to improve system efficiency when handling multiple inference requests. By continuously adding new requests to the batch, the system maximizes GPU utilization, reduces idle time, and increases overall throughput and response speed.
-
-  
-
-  **Reference**: [Deploy LLM with vLLM on SageMaker in Only 13 Lines of Code](https://mrmaheshrajput.medium.com/deploy-llm-with-vllm-on-sagemaker-in-only-13-lines-of-code-1601f780c0cf)
-
----
-
-## vLLM 注意力后端基准测试：FA2 vs FlashInfer (H100)
-
-> **作者**: 魏新宇 (Xinyu Wei)  
-> **日期**: 2026-02-05  
-> **模型**: Qwen3-32B-FP8 (FP8 E4M3, 32GB)  
-> **GPU**: Azure NC40ads H100 v5 (单卡 H100 NVL 94GB)  
-> **场景**: (1024 输入, 1024 输出), 流式模式
-
----
-
-### 📊 核心结论
-
-![架构图](images/benchmark_01_architecture.png)
-
-**核心发现**: 在 vLLM 0.11.2 + H100 NVL + FP8 模型配置下，**FlashAttention 2 比 FlashInfer 快 7.5%**（高并发场景）。
-
-| 指标 | FlashAttention 2 | FlashInfer | 差异 |
-|------|------------------|------------|------|
-| **峰值吞吐 (512 并发)** | **4,022.6 t/s** | 3,741.4 t/s | **FA2 +7.5%** |
-| **首 Token 延迟 @ 512** | **1,116 ms** | 1,866 ms | **FA2 -40%** |
-| 低并发 (1-128) | ~ | +1~3% | FlashInfer 略快 |
-| 高并发 (256-512) | **+5~7%** | ~ | **FA2 显著更快** |
-
----
-
-### ⚠️ 重要更新：先前基准测试为何错误
-
-#### 不公平对比问题
-
-先前基准测试对比了**不同 vLLM 版本**，导致结论错误：
-
-| 配置 | vLLM 版本 | 后端 | 峰值吞吐 |
-|------|-----------|------|----------|
-| 先前"基线" | 0.11.2 | FA2 | 3,907.8 t/s |
-| 先前"优化版" | **0.15.0** | FlashInfer | 4,531.3 t/s |
-| 声称提升 | - | - | +16% |
-
-**问题**: 16% 的提升来自 **vLLM 版本升级**，而非注意力后端差异！
-
-#### 公平对比 (相同 vLLM 0.11.2)
-
-| 配置 | vLLM | 后端 | 峰值吞吐 |
-|------|------|------|----------|
-| FA2 | 0.11.2 | FLASH_ATTN | **4,022.6 t/s** |
-| FlashInfer | 0.11.2 | FLASHINFER | 3,741.4 t/s |
-| **实际差异** | - | - | **FA2 +7.5%** |
-
----
-
-### 🔬 为什么 FA2 在 H100 + FP8 上更快？（理论分析）
-
-FA2 和 FlashInfer 在 H100 + FP8 上存在性能差异。该差距与架构相关，与一个[已知的 FlashInfer FP8 启发式 bug](https://github.com/vllm-project/vllm/issues/9471) 有关，可能导致次优的内核选择。
-
----
-
-### 🧪 测试环境
-
-#### 硬件配置
-
-| 组件 | 规格 |
-|------|------|
-| **GPU** | NVIDIA H100 NVL 94GB HBM3 (单卡) |
-| **VM SKU** | Azure Standard_NC40ads_H100_v5 |
-| **vCPU** | 40 核 |
-| **内存** | 320 GB |
-| **存储** | 3.5 TB NVMe SSD |
-
-#### 软件配置
-
-| 组件 | 版本 |
-|------|------|
-| **vLLM** | 0.11.2 (Docker: `vllm/vllm-openai:v0.11.2`) |
-| **CUDA** | 12.8 |
-| **PyTorch** | 2.9.0+cu128 |
-| **FlashAttention** | 2.8.3 (内置) |
-| **FlashInfer** | 0.5.2 (内置) |
-
-#### 模型配置
-
-| 参数 | 值 |
-|------|-----|
-| **模型** | Qwen/Qwen3-32B-FP8 |
-| **精度** | FP8 (E4M3) |
-| **max_model_len** | 4096 |
-| **tensor_parallel_size** | 1 |
-| **gpu_memory_utilization** | 0.95 |
-
----
-
-### 🐳 为什么用 Docker 而不是 pip install？
-
-#### 依赖冲突问题
-
-```bash
-$ pip install vllm==0.11.2
-
-ERROR: Cannot install vllm==0.11.2 because:
-  huggingface_hub 0.32.0 requires transformers>=4.45.0
-  but vllm 0.11.2 requires transformers==4.51.3
-```
-
-#### 解决方案：官方 Docker 镜像
-
-Docker 镜像 `vllm/vllm-openai:v0.11.2` 已预锁定依赖：
-
-| 包 | 版本 |
-|----|------|
-| vLLM | 0.11.2 |
-| transformers | 4.51.3 |
-| huggingface_hub | 0.30.x |
-| FlashAttention | 2.8.3 |
-| FlashInfer | 0.5.2 |
-
----
-
-### 📈 基准测试结果 (vLLM 0.11.2)
-
-#### 测试方法论
-
-- **每配置 3 轮测试**，取**中位数**
-- 容器启动后等待 30s 模型预热
-- 测试间清理 GPU 显存: `docker stop && docker rm`
-
-#### FlashAttention 2 结果
-
-| 并发数 | QPS | TTFT (ms) | 吞吐量 (t/s) |
-|--------|-----|-----------|--------------|
-| 1 | 0.08 | 26 | 55.7 |
-| 4 | 0.27 | 37 | 195.2 |
-| 8 | 0.45 | 41 | 344.4 |
-| 16 | 0.80 | 46 | 600.7 |
-| 32 | 1.51 | 52 | 1,096.6 |
-| 64 | 2.70 | 63 | 1,889.7 |
-| 128 | 4.21 | 102 | 2,759.9 |
-| 256 | 5.45 | 145 | 3,607.2 |
-| **512** | **6.22** | **1,116** | **4,022.6** |
-
-#### FlashInfer 结果
-
-| 并发数 | QPS | TTFT (ms) | 吞吐量 (t/s) |
-|--------|-----|-----------|--------------|
-| 1 | 0.08 | 31 | 55.4 |
-| 4 | 0.27 | 38 | 200.6 |
-| 8 | 0.45 | 44 | 354.9 |
-| 16 | 0.89 | 53 | 613.2 |
-| 32 | 1.58 | 60 | 1,110.2 |
-| 64 | 2.72 | 79 | 1,923.6 |
-| 128 | 3.84 | 129 | 2,788.7 |
-| 256 | 4.88 | 205 | 3,444.6 |
-| **512** | **5.35** | **1,866** | **3,741.4** |
-
-#### 并排对比
-
-| 并发数 | FA2 (t/s) | FlashInfer (t/s) | 差异 |
-|--------|-----------|------------------|------|
-| 1-128 | ~ | ~ | ±3% |
-| 256 | 3,607.2 | 3,444.6 | FA2 +4.7% |
-| **512** | **4,022.6** | **3,741.4** | **FA2 +7.5%** |
-
----
-
-### 📋 运行日志示例
-
-#### FA2 测试成功日志
-
-```
-$ curl http://localhost:8088/v1/models
-{"object":"list","data":[{"id":"Qwen3-32B-FP8","object":"model"...}]}
-
-$ python3 bench_0112.py
-[2026-02-05 10:15:23] Starting benchmark...
-[2026-02-05 10:15:23] Backend: FLASH_ATTN (default)
-[2026-02-05 10:15:23] Concurrency: 512
+```text
 [2026-02-05 10:17:45] Completed 512 requests
 [2026-02-05 10:17:45] Results:
   - QPS: 6.22
@@ -974,649 +225,69 @@ $ python3 bench_0112.py
   - Total tokens: 524288
 ```
 
-#### FlashInfer 测试成功日志
+### 4. 运行核函数级分页注意力微基准
 
-```
-$ docker run -e VLLM_ATTENTION_BACKEND=FLASHINFER ...
-INFO: Using attention backend: FLASHINFER
+运行 [`fair_benchmark.py`](fair_benchmark.py)（FlashAttention-2 与 FlashInfer 统一固定在 `BATCH_SIZE=32`、`SEQ_LEN=512`、`PAGE_SIZE=256`、`WARMUP_ITERS=10`、`BENCHMARK_ITERS=100`）：
 
-$ python3 bench_0112.py
-[2026-02-05 10:45:23] Starting benchmark...
-[2026-02-05 10:45:23] Backend: FLASHINFER
-[2026-02-05 10:45:23] Concurrency: 512
-[2026-02-05 10:48:12] Completed 512 requests
-[2026-02-05 10:48:12] Results:
-  - QPS: 5.35
-  - TTFT: 1866.2 ms
-  - Throughput: 3741.4 tokens/sec
+```bash
+python fair_benchmark.py
 ```
 
----
+预期输出格式：
 
-### 🎯 决策矩阵
-
-| 场景 | 推荐 | 原因 |
-|------|------|------|
-| **生产 Chatbot** | **FA2** | TTFT 更低 = 更好的用户体验 |
-| **批处理** | **FA2** | 更高吞吐量 |
-| **低并发 (<128)** | 均可 | <3% 差异 |
-| **高并发 (256+)** | **FA2** | 快 5-7% |
-
-**建议**: 使用 vLLM 默认配置 (FlashAttention 2)。在 H100 + FP8 场景下**不要**设置 `VLLM_ATTENTION_BACKEND=FLASHINFER`。
-
----
-
-
-| Repo 路径 | VM 路径 |
-|-----------|---------|
-| `scripts/bench_0112.py` | `/tmp/bench_0112.py` |
-| `logs/bench_0112_fa2.log` | `/tmp/bench_0112_fa2.log` |
-| `logs/bench_0112_fi.log` | `/tmp/bench_0112_fi.log` |
-
----
-
-### 📚 参考资料
-
-- [vLLM GitHub Issue #9471](https://github.com/vllm-project/vllm/issues/9471) - FlashInfer FP8 tensor cores 启发式 bug
-- [FlashAttention-2 论文](https://arxiv.org/abs/2307.08691) - Dao et al., 2023
-- [FlashInfer 文档](https://flashinfer.ai/)
-- [vLLM Docker Hub](https://hub.docker.com/r/vllm/vllm-openai)
-
----
-
-### 📄 许可证
-
-MIT License
-
----
-
-## **Maximizing Multi-GPU Performance for LLaMA Models: vLLM, ExLlamaV2 vs. llama.cpp**
-
-### TL;DR
-
-- **llama.cpp**：通用推理引擎，支持 CPU-only/单GPU、多种硬件，优势是兼容性和量化 (GGUF)，但 **不适合多GPU高并发**，无原生 TP。
-- **vLLM**：多GPU、大显存环境首选，原生 **Tensor Parallelism** + 高并发 Batch Inference。
-- **ExLlamaV2**：GPU-only，**必须使用 EXL2 量化权重**，原生支持 **TP**，专为显存紧张的多GPU环境优化，性能接近 vLLM。
-- **实测数据**：llama.cpp CPU-only 跑 236B 模型仅 ~1 token/sec；vLLM 在 8×GPU 跑 70B LLaMA，50个 2k token 请求耗时 2分29秒 (~800 tokens/sec)。
-
-------
-
-### 背景与问题
-
-#### 现状
-
-- 多GPU服务器（如 4×4090, 8×3090）上用 llama.cpp → 无法让所有 GPU 协同计算，甚至完全用 CPU 推理，造成 GPU 闲置。
-- llama.cpp 的定位是 **兼容各类设备**，在 GPU 场景弱化了跨卡并行、大规模批推理的优化。
-
-#### 工程需求
-
-- 大模型参数量 (≥65B) + 高并发请求，需要：
-  1. **Tensor Parallelism**：将计算分片到多卡，协同完成矩阵运算。
-  2. **Batch Inference**：多请求合并批处理，提高吞吐。
-- 你的 concern：
-  - ExLlamaV2 是不是 llama.cpp 的进化版？ → **不是**，两者架构独立。
-  - ExLlamaV2 是否必须量化？ → **必须**使用 EXL2 格式权重。
-  - 是否支持 TP？ → **支持**，原生多GPU分布计算。
-
-#### 场景
-
-- **CPU/单 GPU /低显存** → llama.cpp + GGUF量化
-- **多 GPU / 显存充足** → vLLM
-- **多 GPU / 显存紧张** → ExLlamaV2 + EXL2量化
-
-------
-
-### 方法 — Fully Reproducible Steps
-
-#### 方案一：vLLM 多GPU部署
-
-**安装**
-
-```
-pip install vllm
+```text
+============================================================
+RESULTS SUMMARY
+============================================================
+FA2 Paged:       <n> ms, <m> GB
+FlashInfer Paged: <n> ms, <m> GB
 ```
 
+### 5. 运行 2× H100 NVL PD 分离功能验证脚本
 
+按 [`Disaggregated-LLM-Inference/`](Disaggregated-LLM-Inference/) 完成环境准备后，执行 8B 与 32B 验证脚本：
 
-**示例代码**
-
-```
-from vllm import LLM, SamplingParams
-
-llm = LLM(model="meta-llama/Llama-2-7b-hf", tensor_parallel_size=4)
-
-prompts = ["Yo, GPU 1 says hi!", "What's up from GPU 2?"]
-
-sampling_params = SamplingParams(temperature=0.8, top_p=0.95, max_tokens=50)
-
-outputs = llm.generate(prompts, sampling_params)
-for out in outputs:
-    print(out.outputs[0].text)
+```bash
+bash Disaggregated-LLM-Inference/scripts/run_8b.sh
+bash Disaggregated-LLM-Inference/scripts/run_32b.sh
 ```
 
+预期结束标记：
 
-
-- `tensor_parallel_size`: 设置为 GPU 数量（2/4/8）
-- vLLM 会自动在多卡间分配计算，并按批次推理。
-
-------
-
-#### 方案二：ExLlamaV2（显存紧张的GPU-only方案）
-
-**安装**
-
-```
-# 根据官方说明安装 CUDA 依赖
-pip install exllamav2
+```text
+========== 8B All Done ==========
+========== 32B All Done ==========
 ```
 
+### 6. 运行各章节专项推理验证
 
+先按对应章节 README 完成环境安装，再运行记录的入口命令：
 
-**示例代码**
+```bash
+# Qwen3.5-122B-A10B-FP8（2× H100 NVL，TP=2，SGLang 8000 端口）
+python3 Qwen3-Inference-Benchmark/Qwen3.5-122B-Azure-vs-AWS-Benchmark/scripts/sglang_bench_122b.py --url http://localhost:8000 --mode all --max-concurrency 512 --runs 3
 
-```
-from exllamav2 import ExLlamaV2, ExLlamaV2Cache, ExLlamaV2Tokenizer
-from exllamav2.generator import ExLlamaV2Sampler
-from exllamav2.config import ExLlamaV2Config
+# Qwen3-Reranker-0.6B（1× H100 NVL，server.py 固定 VLLM_USE_V1=0）
+python Qwen-Reranker/server.py
+python Qwen-Reranker/client.py
 
-# 加载 EXL2 量化模型（必须）
-model_dir = "path/to/exl2/model"
-model = ExLlamaV2(ExLlamaV2Config(model_dir))
-cache = ExLlamaV2Cache(model)
-tokenizer = ExLlamaV2Tokenizer(model_dir)
-
-ids = tokenizer.encode("Hey, what's up?")
-settings = ExLlamaV2Sampler.Settings()
-out_ids = ExLlamaV2Sampler.generate(model, cache, ids, settings, max_new_tokens=50)
-print(tokenizer.decode(out_ids))
+# Fara-7B vLLM 服务（1× H100 NVL，5000 端口）
+vllm serve ./model_checkpoints/fara-7b --port 5000 --dtype auto --max-model-len 32768 --gpu-memory-utilization 0.9 --served-model-name microsoft/Fara-7B --trust-remote-code
 ```
 
-
-
-**关键点**
-
-- 必须使用 EXL2 权重。
-- 在 `config.json` 启用 TP：
-
-```
-"tensor_parallel": 2
-```
-
-
-
-------
-
-#### 方案三：llama.cpp（单卡/CPU场景）
-
-**安装**
-
-```
-git clone https://github.com/ggerganov/llama.cpp && cd llama.cpp && make
-```
-
-
-
-**运行**
-
-```
-./main -m /path/to/model.gguf -p "Hello World"
-```
-
-
-
-- 支持 GGUF Q2/Q3/Q4/Q5/Q8 量化
-- 可部署在无 GPU 的 CPU-only 环境
-
-------
-
-### 实验与基准
-
-| 引擎      | 模型/场景                         | GPU数 | Token类型 | 批量请求 | 耗时   | Tokens/sec     |
-| --------- | --------------------------------- | ----- | --------- | -------- | ------ | -------------- |
-| llama.cpp | DeepSeek 236B / CPU-only          | 0     | 推理      | 单请求   | -      | **~1**         |
-| vLLM      | LLaMA 3.1 70B / 50×2k tokens 请求 | 8     | 推理      | 批处理   | 2m29s  | **~800**       |
-| ExLlamaV2 | EXL2量化模型 / 2-GPU TP           | 2     | 推理      | 未说明   | 未说明 | 高（接近vLLM） |
-
-------
-
-### 工程化建议（Checklist）
-
--  多 GPU 场景启用 TP (`tensor_parallel_size` 或 `tensor_parallel`)
--  高并发场景增加 Batch Size 以提高吞吐
--  GPU显存有限：优先选择量化（GGUF/EXL2）
--  ExLlamaV2 必须 EXL2 格式，提前转换模型
--  监控 GPU 利用率（`nvidia-smi`/Prometheus）
--  单卡或 CPU-only：用 llama.cpp
-
-------
-
-### 部署 Runbook
-
-#### vLLM Docker多卡
-
-```
-docker run --gpus all --rm -it \
-  -v /path/to/models:/models \
-  vllm/vllm:latest \
-  --model /models/meta-llama/Llama-2-7b-hf \
-  --tensor-parallel-size 8
-```
-
-
-
-#### ExLlamaV2 多卡
-
-```
-config.json
-{
-  "tensor_parallel": 2,
-  "max_batch_size": 8
-}
-```
-
-
-
-Python 脚本加载并运行。
-
-------
-
-### 风险与故障应对
-
-| 问题               | 原因                    | 处理                         |
-| ------------------ | ----------------------- | ---------------------------- |
-| GPU利用率低        | 未开启 TP 或 batch 推理 | 启用 TP参数，调整 batch size |
-| 显存溢出           | 模型过大                | 量化或减少 batch             |
-| llama.cpp多GPU无效 | 架构不支持原生 TP       | 使用 vLLM 或 ExLlamaV2       |
-| ExLlamaV2加载失败  | 使用了非EXL2权重        | 转换为 EXL2 量化             |
-
-------
-
-### 结论与下一步
-
-1. **多GPU + 大显存 → vLLM**
-2. **多GPU + 显存紧张 → ExLlamaV2 + EXL2量化**
-3. **单GPU / CPU-only → llama.cpp + GGUF**
-4. 建立每个引擎的 Tokens/sec & Latency 基准，持续优化 TP 和 batch size
-
-------
-
-![images](images/exllama_comparison.png)
-
-### FAQ
-
-**Q1: ExLlamaV2 是 llama.cpp 演进版吗？**
-A: ❌ 不是，两者独立开发，架构不同。
-
-**Q2: ExLlamaV2 支持原始FP16权重吗？**
-A: ❌ 只支持 EXL2 量化格式。
-
-**Q3: ExLlamaV2 支持 TP 吗？**
-A: ✅ 原生支持 Tensor Parallelism，多卡显存分布计算。
-
----
-
-## vLLM V1
-
-参考:
-
-https://blog.vllm.ai/2025/01/27/v1-alpha-release.html
-
-#### 从 vLLM V0 中学习
-
- 
-在过去的 1.5 年里，vLLM V0 成功地支持了各种模型、功能和硬件。然而，随着时间推移，系统变得越来越复杂：
-
-- **功能碎片化**：不同的功能是独立开发的，缺乏统一的架构。
-- **难以整合**：由于各个模块之间耦合度高，增加新功能或优化变得困难。
-- **技术债累积**：代码复杂，维护成本高。
-
-#### V1 的目标
-
- 
-vLLM V1 的诞生是为了应对这些挑战。其设计目标是：
-
-- **简化代码结构**：使代码更加模块化，方便开发和维护。
-- **提高性能**：减少 CPU 开销，充分利用 GPU 资源。
-- **统一架构**：将关键优化整合到一个统一的系统中。
-- **零配置**：默认启用最佳的功能和优化，减轻用户负担。
-
-
-
-### vLLM V1 的新特性
-
-#### 1. 优化的执行循环和 API 服务器
-
-
-
-![Image](images/vllm_v1_1.png)
-
-**背景问题：**
-
-在处理用户请求时，系统需要执行以下任务：
-
-- 接收并解析请求。
-
-- 准备输入数据（如分词）。
-
-- 执行模型推理。
-
-- 生成输出（如解码）。
-
-- 返回结果给用户。
-
-  在 V0 中，CPU 需要处理大量任务，特别是在 GPU 执行时间很短的情况下（例如处理小模型或使用高性能 GPU），CPU 成为瓶颈。
-
-  **V1 的改进：**
-
-- **多进程架构**：将 API 服务器和核心执行循环分离到不同的进程。
-
-- **任务并行化**：让 CPU 密集型任务（如分词、解码）与 GPU 推理并行进行。
-
-  **实际场景举例：**
-
-  假设有大量用户同时向你的聊天机器人发送消息。V1 的多进程架构允许系统同时处理新的用户请求、准备输入数据，以及执行模型推理。这样，当 GPU 在处理一个请求的推理时，CPU 可以为下一个请求做好准备，减少了等待时间，提高了整体吞吐量。
-
-#### 2. 简单且灵活的 Scheduler（调度器）
-
- 
-
-![Image](images/vllm_v1_2.png)
-
-**调度器的作用：**
-
-决定哪些请求在何时被处理，以及每个请求处理多少个 token。
-
-**V1 的改进：**
-
-- **统一处理方式**：将用户输入的提示和模型生成的输出统一看待。
-
-- **灵活调度策略**：使用简单的数据结构（如 `{request_id: num_tokens}`）表示调度决策。
-
-- **支持高级特性**：如 Chunked Prefill（分块预填充）、Prefix Caching（前缀缓存）、Speculative Decoding（推测性解码）等。
-
-  **实际场景举例：**
-
-  在处理长文本生成时，调度器可以动态分配资源。例如，对于需要生成长段落的请求，调度器可以决定一次处理更多的 token，而对于短回复的请求，则少分配一些资源。这样，系统可以更有效地利用 GPU，满足不同请求的需求。
-
-#### 3. 零开销的 Prefix Caching（前缀缓存）
-
- 
-
-![Image](images/vllm_v1_3.png)
-
-**什么是前缀缓存：**
-
-当不同的请求有相同的输入前缀时，可以缓存这些前缀的计算结果，避免重复计算，提高效率。
-
-**V1 的改进：**
-
-- **优化数据结构**：实现常数时间的缓存插入和淘汰。
-
-- **最小化开销**：即使缓存命中率很低，也几乎不会带来额外的性能损失。
-
-  **实际场景举例：**
-
-  在提供 API 服务时，可能会有多个用户发送相同的开头，例如“Once upon a time”。通过前缀缓存，系统可以复用之前的计算结果，加速响应。
-
-#### 4. 针对 Tensor Parallelism（张量并行）推理的清晰架构
-
- 
-
-![Image](images/vllm_v1_4.png)
-
-**什么是 Tensor Parallelism（张量并行）：**
-
-将模型的参数和计算分布在多个 GPU 上，以处理超大规模的模型。
-
-**V1 的改进：**
-
-- **对称架构**：调度器和每个 GPU 工作进程独立运行，架构清晰。
-
-- **高效通信**：在工作进程中缓存请求状态，只传输增量更新，减少通信开销。
-
-  **实际场景举例：**
-
-  当你需要部署一个特别大的模型（如 70B 参数的模型），需要使用多张 GPU。V1 的架构使得多 GPU 之间的协作更加高效，确保模型能够以最佳性能运行。
-
-#### 5. 高效的输入准备
-
- 
-
-![Image](images/vllm_v1_5.png)
-
-**问题所在：**
-
-在 V0 中，每次执行模型推理都要重新准备输入数据，带来较高的 CPU 开销。
-
-**V1 的改进：**
-
-- **持久化批次**：缓存输入张量，只在需要时更新。
-
-- **优化数据操作**：使用高效的 Numpy 操作，减少 CPU 使用。
-
-  **实际场景举例：**
-
-  对于连续的对话或多轮交互，用户的输入可能只有少量变化。V1 可以复用之前的输入数据，只处理变化的部分，提高响应速度。
-
-#### 6. `torch.compile` 和分段 CUDA 图
-
- 
-
-![Image](images/vllm_v1_6.png)
-
-**`torch.compile` 的作用：**
-
-自动优化 PyTorch 模型的执行效率。
-
-
-**V1 的改进：**
-
-- **自动优化模型**：利用 `torch.compile`，减少手动优化的工作量。
-
-  [让推理速度提升两倍：torch.compile](https://mp.weixin.qq.com/s?__biz=MzAwMDc2NjQ4Nw==&mid=2663562502&idx=1&sn=005b70f99730b6193e32922807ddc0da&scene=21#wechat_redirect)
-
-- **分段 CUDA 图**：解决 CUDA 图在处理动态输入时的限制，提高灵活性。
-
-  **实际场景举例：**
-
-  开发者可以专注于模型本身的改进，而无需花费大量时间在性能优化上。V1 自动确保模型以高效的方式运行。
-
-
-
-**CUDA 图**是 CUDA 引入的一项高级特性。它的主要作用是：
-
-- **将一系列 GPU 操作（如计算内核、数据传输等）预先记录下来，形成一个有向无环图（DAG，Directed Acyclic Graph）。**
-- 然后，可以一次性将整个图提交给 GPU 执行，而不是逐个操作地提交。
-
-
-
-#### **为什么要使用 CUDA 图？**
-
- 
-在传统的 GPU 编程中，CPU 和 GPU 通常需要频繁通信：
-
-- **CPU** 负责启动 GPU 的计算任务，例如内核启动、数据传输等。
-
-- 每当需要执行一个 GPU 操作，CPU 都要向 GPU 发出指令，这会产生一定的开销，尤其是在操作较多或操作较小的情况下。
-
-  使用 CUDA 图有以下优势：
-
-1. **减少 CPU 和 GPU 之间的通信开销**：
-   - 由于提前将多个操作记录下来，一次性提交给 GPU，降低了 CPU 发出指令的频率。
-   - 减轻了 CPU 的负担，使其可以处理其他任务。
-2. **提高 GPU 的执行效率**：
-   - GPU 可以连续地执行预先定义好的操作序列，无需等待 CPU 的指令，提高了并行度。
-   - 减少了 GPU 的空闲时间，更好地利用了计算资源。
-3. **优化性能**：
-   - 对于包含大量小型计算任务的应用，使用 CUDA 图可以显著提升性能。
-   - 减少了指令的调度和同步开销。
-
-#### **在 vLLM V1 中的应用**
-
- 
-在 **vLLM V1** 中，CUDA 图被用于优化大型语言模型的推理过程。具体来说：
-
-- **挑战**：
-  - 大型语言模型在生成文本时，会进行大量的小规模计算步骤，每个步骤可能涉及到不同的 GPU 操作。
-  - 如果每个操作都需要 CPU 发出指令，会导致大量的通信开销，降低整体性能。
-- **解决方案**：
-  - **使用 CUDA 图**，将推理过程中需要的多个 GPU 操作预先记录下来，形成一个执行图。
-  - 一次性将整个图提交给 GPU，GPU 可以自主连续地执行这些操作，无需每次都等待 CPU 的指令。
-- **效果**：
-  - **减少了 CPU 与 GPU 之间的通信**，降低了延迟。
-  - **提高了 GPU 的利用率**，加速了模型的推理速度。
-  - **提升了整体性能**，为用户提供更快速的响应。
-
-#### **举个例子**
-
- 
-为了更好地理解，我们可以把这个过程比作工厂的流水线生产：
-
-- **传统方式**：
-
-  - 工人（GPU）在每完成一个步骤后，都需要等待主管（CPU）的下一道指令。
-  - 这种方式下，工人可能会经常停下来等待指令，效率不高。
-
-- **使用 CUDA 图的方式**：
-
-  - 主管（CPU）在开始前，就把整个生产流程（多个步骤）设计好，形成一个“流程图”。
-
-  - 工人（GPU）按照这个流程图，连续地完成所有步骤，中间不需要再向主管请示。
-
-  - 这样，工人可以一直忙碌，减少了等待时间，生产效率大大提高。
-
-    
-
-#### 7. 增强对多模态大型语言模型的支持
-
- 
-**多模态大型语言模型（MLLM）：**
-
-能够处理文本、图像等多种类型输入的模型。
-
-**V1 的改进：**
-
-- **优化输入预处理**：将图像等输入的预处理移到独立进程，避免阻塞 GPU。
-
-- **多模态前缀缓存**：支持对图像输入的缓存，加速重复处理。
-
-- **灵活调度**：允许将多模态输入的处理分散到多个步骤，提高效率。
-
-  **实际场景举例：**
-
-  在一个需要处理图像问答的系统中，V1 可以快速处理用户上传的图像，并生成回答。如果同一张图像被多次询问，系统可以利用缓存，加速响应。
-
-#### 8. FlashAttention 3
-
- 
-**FlashAttention 3 的作用：**
-
-一种高性能的注意力机制计算方法，适用于 Transformer 模型。
-
-**V1 的改进：**
-
-- **集成 FlashAttention 3**：在高动态性计算中提供高效的注意力计算。
-
-- **支持各种功能**：在合并预填充和解码等动态批处理场景下表现出色。
-
-  **实际场景举例：**
-
-  对于需要高吞吐量和低延迟的应用，如实时翻译或大规模聊天服务，FlashAttention 3 可以确保模型在高负载下保持良好性能。
-
-https://github.com/xinyuwei-david/david-share/tree/master/Deep-Learning/FlashAttention-3
-
-### 性能提升
-
- 
-**总体效果：**
-
-- **吞吐量提升**：相比 V0，V1 的吞吐量提升最高可达 1.7 倍。
-
-- **延迟降低**：更快的响应时间，改善用户体验。
-
-  **具体示例：**
-
-- **文本模型**：在 Llama 3.1 8B 和 Llama 3.3 70B 上测试，V1 在高并发请求下表现出更好的性能。
-
-- **视觉语言模型**：在 Qwen2-VL 上，V1 的改进更加显著，特别是在处理图像输入时。
-
-![Image](images/vllm_v1_7.png)
-
-![Image](images/vllm_v1_8.png)
-
-### 
-
-### 展望未来
-
- 
-
-- **持续优化**：团队将继续改进 V1 的性能和功能。
-- **扩展支持**：增加对更多模型类型、功能和硬件的支持。
-
-### 当前的限制和未来工作
-
- 
-**模型支持：**
-
-- **目前支持**：仅 Decoder-only 的 Transformer 模型（如 Llama）、MoE 模型（如 Mixtral）、部分视觉语言模型（如 Qwen2-VL）。
-
-- **暂不支持**：Encoder-Decoder 架构（如多模态 Llama 3.2）、基于 Mamba 的模型（如 Jamba）、Embedding 模型。
-
-  **功能限制：**
-
-- **缺少的功能**：log probs、提示 log probs、Pipeline Parallelism（流水线并行）、结构化解码、Speculative Decoding（推测性解码）、Prometheus 指标、LoRA 等。
-
-- **开发中**：团队正在努力缩小功能差距，并添加新的优化。
-
-  **硬件支持：**
-
-- **当前支持**：仅支持 NVIDIA Ampere 或更新的 GPU。
-
-- **未来计划**：扩展到其他硬件平台，如 TPU。
-
-
-
-### 如何开始使用 vLLM V1
-
- 
-
-1. **安装最新版本的 vLLM：**
-
-   ```
-   pip install vllm --upgrade
-   ```
-
- 
-
-2. **设置环境变量：**
-
-```
-export VLLM_USE_V1=1
-```
-
- 
-
-3. **使用 vLLM：**
-
-- 通过 Python API 或命令行使用，无需更改现有代码。
-
-- 启动兼容 OpenAI 的服务器：
-
-  ```
-  vllm serve <模型名称>
-  ```
-
-###  
-
-### **总结**  vLLM V1 通过重构架构、优化性能和扩展功能，显著提升了大型语言模型的推理效率。对于开发者和用户来说，这意味着更快的响应和更好的体验。
-
-## 并入本目录的早期内容
-
-下面这些目录在 2026-12-07 之前是独立项目，各自保留原来的 README 和文件；其中的日期、版本和结果以原文为准。
-
-- [SGLang-vs-LLM/](SGLang-vs-LLM/)：深入理解 SGLang 与 vLLM：LLM 推理引擎技术对比解析
-- [`Qwen-Reranker/`](Qwen-Reranker/)：在 Azure NC H100 上运行 Qwen3-Reranker-0.6B —— vLLM 断言与稳定性优化
-- [`Disaggregated-LLM-Inference/`](Disaggregated-LLM-Inference/)：LLM 推理分离架构：六层技术栈、生态全景与功能验证
-- [`Qwen3-Inference-Benchmark/`](Qwen3-Inference-Benchmark/)：Qwen3 Inference Benchmark（推理基准测试）(Azure H100)
-- [`OAI-OSS-on-Azure/`](OAI-OSS-on-Azure/)：Azure 上的 OpenAI OSS 模型
-- [`Fara-7B-Azure-Demo/`](Fara-7B-Azure-Demo/)：Fara-7B Azure H100 验证与 Streamlit Demo
+预期验收信号：`Qwen3.5-122B` 输出 `Function Calling: 5/5` 与 `Stability: 516/516`；`Qwen-Reranker/client.py` 输出约 `765-792 Docs/s` 并写入 `h100_reranker_test_results_<timestamp>.csv`；`Fara-7B` 对 `curl http://localhost:5000/v1/models` 返回 `microsoft/Fara-7B`。`gpt-oss-20b` / `gpt-oss-120b` 命令与 LoRA 笔记本见 [`OAI-OSS-on-Azure/`](OAI-OSS-on-Azure/)。
+
+### 某一步停下来时
+
+| 现象 | 处理方式 |
+|---|---|
+| `ERROR: Cannot install vllm==0.11.2 because: huggingface_hub 0.32.0 requires transformers>=4.45.0` | 改用官方预锁依赖镜像 `vllm/vllm-openai:v0.11.2`，不要直接 `pip install vllm==0.11.2` |
+| `fair_benchmark.py` 输出 `flash-attn: NOT INSTALLED` 或 `flashinfer: NOT INSTALLED` | 按 `requirements.txt` 安装匹配 GPU 架构的包；Blackwell SM120 可能需要从源码编译 `flashinfer>=0.6.0rc2` |
+| 吞吐比 CUDAGraph 数值低 2–2.5x | 生产压测移除 `enforce_eager=True`，Eager 模式会关闭 CUDAGraph 捕获 |
+| `scripts/bench_0112.py` 报 `Warmup failed!` 或 `Concurrency=<n> failed` | 用 `curl http://localhost:8088/v1/models` 检查服务并确保 `--model` 与实际服务模型 ID 完全一致 |
+| vLLM V1（`v0.11.2`）在 `PP>1` 并发 ≥128 时崩溃或卡死（`_accelerator_group` / Ray compiled DAG 报错） | 降级至 `vLLM v0.10.1` 并设 `VLLM_USE_V1=0`（v0.11+ 中该变量无效），或改用 SGLang |
+| Azure 多节点启动卡死或吞吐低约 10% | 设置 `NCCL_SOCKET_IFNAME=eth0` 和 `NCCL_IB_DISABLE=1`，避免 NCCL 误选 `docker0` |
+| SGLang `PP>1` 报 `AssertionError: not compatible with PP` 或 NCCL CUDA-graph 错误 | 保留 `--disable-radix-cache`，去掉 `--enable-mixed-chunk`、`--kv-cache-dtype fp8_e4m3`、`--num-continuous-decode-steps 2` 和 `NCCL_ALGO=Tree` |
+| `Qwen3-Reranker-0.6B` 高并发下触发 `SIGABRT`（`assert(!_current_out)`）崩溃 | 保持 `VLLM_USE_V1=0`（如 `Qwen-Reranker/server.py`），单实例并发控制在 C=8–32，超出需横向多实例扩容 |
+| `Disaggregated-LLM-Inference/scripts/run_8b.sh` 或 `run_32b.sh` 输出 `ERROR: not ready after <t>s` | 检查 `/tmp/sglang.log`、`/tmp/prefill.log` 和 `/tmp/decode.log`；32B 冷启动约需 10 分钟（`WAIT=720`） |
+| `Fara-7B` 在 24GB 显卡 OOM，或 Magentic-UI 遇到 `pause_and_memorize_fact` 直接终止任务 | 改用 A100 40GB（`--max-model-len 8192`）或 H100 80GB+（`--max-model-len 32768`），并按 [`Fara-7B-Azure-Demo/`](Fara-7B-Azure-Demo/) 打齐 3 处代码补丁 |

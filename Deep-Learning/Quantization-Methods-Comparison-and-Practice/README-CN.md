@@ -1,604 +1,228 @@
-# Auto-round 与各量化方法的性能对比
+# 大模型量化方法对比与实践：AutoRound、GPTQ、AWQ、NVFP4、BitNet 与 VPTQ
 
-[![Area: Deep Learning](https://img.shields.io/badge/Area-Deep%20Learning-0078D4)](../README.MD) ![Type: Article](https://img.shields.io/badge/Type-Article-6E7781) ![Language: English · 中文](https://img.shields.io/badge/Language-English%20%C2%B7%20%E4%B8%AD%E6%96%87-8250DF) [![License: MIT](https://img.shields.io/badge/License-MIT-yellow)](../../LICENSE)
+[![方法](https://img.shields.io/badge/%E6%96%B9%E6%B3%95-4--bit%20%C2%B7%20NVFP4%20%C2%B7%202--bit%20%C2%B7%201.58--bit-0078D4)](#目的)
+[![硬件](https://img.shields.io/badge/%E7%A1%AC%E4%BB%B6-H100%20NVL%2094GB%20%C2%B7%20A100%2080GB-0078D4)](#实现效果)
+[![日期](https://img.shields.io/badge/%E6%97%A5%E6%9C%9F-2024--08%20%E8%87%B3%202026--01-0078D4)](#实现效果)
+[![离线测试](https://img.shields.io/badge/%E7%A6%BB%E7%BA%BF%E6%B5%8B%E8%AF%95-16%20%E9%A1%B9%20unittest-0078D4)](docs/TESTING_CN.md)
 
-> **作者**: 魏新宇 (Xinyu Wei) — Microsoft AI Lead Senior System Engineer
+作者：魏新宇 · [English](readme.md)
 
-[English](readme.md) | **中文**
+## 目的
 
-## 在 Azure 上运行
+给开放权重的大语言模型挑选量化方案时，需要在权重显存、推理吞吐、精度保持、校准集敏感度与 GPU 硬件支持之间权衡。本专题目录汇总了 3 组量化对比与实测资料——原根目录的 AutoRound/GPTQ/AWQ/bitsandbytes 长文移至 [`docs/EXPLANATION_CN.md`](docs/EXPLANATION_CN.md)，并入的 [`NVFP4/`](NVFP4/) 与 [`Ultra-Low-Bit-Quantization-Experiments/`](Ultra-Low-Bit-Quantization-Experiments/) 目录保持原样——用来回答 3 个问题：
 
-本项目的所有实验都在 **Azure GPU VM** 上完成。
+1. 4-bit 量化方法（AutoRound、GPTQ、AWQ、bitsandbytes）以及 2-bit AQLM 在 `Meta-Llama-3.1-8B-Instruct` 上的权重显存、Open LLM Leaderboard 精度和 vLLM 吞吐表现如何？AutoRound 在单卡 H100 NVL 94 GB 上量化 `Qwen2.5-72B-Instruct` 耗时和速度怎样？各方法对校准数据集的依赖程度有多大？详见 [`docs/EXPLANATION_CN.md`](docs/EXPLANATION_CN.md)。
+2. NVIDIA NVFP4（FP4 E2M1 + 每 16 元素 FP8 E4M3 局部缩放 + 张量级 FP32 全局缩放）相比 MXFP4 和 INT4 在量化误差、模型体积与吞吐上有什么差别？在 Blackwell 与 H100 上分别能拿到多少加速？详见 [`NVFP4/`](NVFP4/)
+3. 1.58-bit BitNet 与 2-bit VPTQ 的显存和 MMLU 精度代价各是多少？在 `Qwen2.5-Instruct`（0.5B 到 32B）上，4-bit bitsandbytes NF4 量化从多大参数量开始在 `mmlu_abstract_algebra` 上精度损失可忽略？详见 [`Ultra-Low-Bit-Quantization-Experiments/`](Ultra-Low-Bit-Quantization-Experiments/)。
 
-| 项目 | 说明 |
-|---|---|
-| **Azure VM** | [NC40ads_H100_v5](https://learn.microsoft.com/en-us/azure/virtual-machines/nc-h100-v5-series) |
-| **GPU** | NVIDIA H100 NVL 94GB |
+答案见[实现效果](#实现效果)，本地校验与 GPU 复现命令见[操作步骤](#操作步骤)。原根目录长文的原理拆解与完整代码片段保留在 [`docs/EXPLANATION_CN.md`](docs/EXPLANATION_CN.md)，离线测试覆盖范围见 [`docs/TESTING_CN.md`](docs/TESTING_CN.md)。如果需要查阅 550B–975B 大型 MoE 模型的组件级 BF16、FP8、NVFP4 与 MXFP4 精度分析，参见 [`../Large-MoE-Precision-and-Deployment-Guide/`](../Large-MoE-Precision-and-Deployment-Guide/)。
 
+<img src="images/wx-6d47a4934ba1.webp" width="900" alt="柱状图对比 Meta-Llama-3.1-8B-Instruct 在 vLLM 0.5.4 上 7 种量化配置的推理吞吐（tokens/s）：Original 16-bit 为 4681.85 tokens/s，AutoRound 4-bit 对称量化为 4571.29 tokens/s，GPTQ 4-bit 为 4564.59 tokens/s，AWQ 4-bit 为 4509.58 tokens/s，AutoRound 4-bit 非对称量化为 3869.90 tokens/s，bitsandbytes 4-bit 为 2774.51 tokens/s，AQLM 2-bit 为 2625.73 tokens/s。">
 
-## Auto-round
+图里画的是 `Meta-Llama-3.1-8B-Instruct` 在 vLLM 0.5.4 上（1000 条请求，输入 100 token，输出 250 token）7 种精度配置的推理吞吐（tokens/s）。对称 4-bit AutoRound、GPTQ 与 AWQ 通过 Marlin 内核跑到接近 BF16 的速度（4509.58 到 4571.29 tokens/s 对比 4681.85 tokens/s），而非对称 AutoRound、bitsandbytes 4-bit 和 2-bit AQLM 因缺少 Marlin 优化速度偏慢。图源：[The Kaitchup](https://kaitchup.substack.com/p/the-best-quantization-methods-to)；完整 vLLM 0.5.4 运行日志收录在 [`docs/EXPLANATION_CN.md`](docs/EXPLANATION_CN.md)。
 
-*https://github.com/intel/auto-round*
+开始之前要知道 4 点：
 
-AutoRound 是一种面向低比特 LLM 推理的先进量化算法，适用于各类模型。我们的方法采用符号梯度下降（sign gradient descent），只需 200 步就能微调权重的舍入值和 minmax 值。与近期的其他方法相比，它的表现非常有竞争力，而且不引入任何额外的推理开销，调优成本也很低。下图是 AutoRound 的概览。更多细节请阅读我们在 [arxiv](https://arxiv.org/pdf/2309.05516v4) 上的论文；各模型的更多精度数据请访问 [low_bit_open_llm_leaderboard](https://huggingface.co/spaces/Intel/low_bit_open_llm_leaderboard)。
+- **合并来源与日期。** 2026-12-07 之前，[`NVFP4/`](NVFP4/) 与 [`Ultra-Low-Bit-Quantization-Experiments/`](Ultra-Low-Bit-Quantization-Experiments/) 是独立目录，并入后各自保留原始 README 与脚本。记录的工作跨越 2024-08 至 2026-01：8B vLLM 吞吐日志为 2024-08-09，本地 4-bit 量化为 2024-08-17，`Qwen2.5-72B-Instruct` AutoRound 量化为 2024-12-11，校准集对比提交于 2025-02-01，NVFP4 分析始于 2025-09-03、H100 端到端实测于 2025-10-31，4-bit 阈值实验为 2026-01-05 与 2026-01-17。
+- **时点版本。** 文中所有数字对应实验当时的库版本：2024-08 的 `vLLM 0.5.4`，2025-09/10 的 `vLLM 0.10.0`，以及 2026-01 的 `lm-eval 0.4.9.2`、`transformers 4.47.1` / `4.57.3`、`bitsandbytes 0.45.0` / `0.49.0`。在新版环境复用命令前，先核对上游文档。
+- **证据边界。** 作者在 Azure GPU 实测的部分包括：`NC40ads_H100_v5`（H100 NVL 94 GB）上的 `Qwen2.5-72B-Instruct` AutoRound 量化与推理、H100 NVL 94 GB 上的 `Llama-3.1-8B-Instruct` NVFP4 W4A16/W4A4 端到端测试，以及 `Standard_NC24ads_A100_v4`（A100 80 GB）上的 2-bit VPTQ 与 4-bit `Qwen2.5` 阈值测试。8B 多方法对比图与 Blackwell RTX 6000 Pro 70B 吞吐数据引用 Benjamin Marie（The Kaitchup）。[`Ultra-Low-Bit-Quantization-Experiments/`](Ultra-Low-Bit-Quantization-Experiments/) 引用的原始日志（`logs/phase2_*.log`）未提交至仓库，该章节中的 `images/threshold_curve.png` 是缺失 `results/raw/*.json` 时生成的示例图，不是 100 题 MMLU Abstract Algebra 实测图。
+- **离线测试与 Git LFS。** 运行 `python -m unittest discover -s tests -v` 执行 16 项纯标准库离线检查，无需 GPU 或网络。`Ultra-Low-Bit-Quantization-Experiments/results/fidelity_data.json` 由 Git LFS 管理，需要 `git lfs pull` 才能展开 JSON 本体。
 
+## 实现效果
 
-### 符号梯度下降（SignSGD）
+按工作的先后顺序，3 个结果：
 
+1. [AutoRound、GPTQ、AWQ、bitsandbytes 与校准集依赖](#结果-1autoroundgptqawqbitsandbytes-与校准集依赖)：在 `Meta-Llama-3.1-8B-Instruct` 与 `vLLM 0.5.4` 上，对称 4-bit AutoRound（`4571.29` tokens/s，权重 `5.3494` GB）、GPTQ（`4564.59` tokens/s）和 AWQ（`4509.58` tokens/s）吞吐接近 BF16（`4681.85` tokens/s，权重 `14.9888` GB）；在单卡 H100 NVL 94 GB 上，AutoRound 耗时 `5037.20` 秒完成 `Qwen2.5-72B-Instruct` 量化（`560/561` 个模块，vLLM 加载 `45.28` 秒，batch 1 到 128 速度 `12.92` 至 `1126.94` tokens/s），且 AutoRound 与 AWQ 对校准集变化的敏感度低于 GPTQ。
+2. [NVFP4 在 Blackwell 与 H100 上的表现](#结果-2nvfp4-在-blackwell-与-h100-上的表现)：NVFP4（约 `4.5` bits/值，每 16 值 1 个 FP8 局部缩放 + 张量级 FP32 缩放）在 Blackwell RTX 6000 Pro 上跑 `Llama-3.3-70B-Instruct` 达到 `3358` tok/s（约为 INT4 `1431` tok/s 的 `2.35×`，磁盘体积 `44` GB 对比 INT4 `37` GB）；在 H100 NVL 94 GB 上跑 `Llama-3.1-8B-Instruct`，纯模型显存压缩 `2.66×`（`14.96` GB 降至 `5.62` GB），但因 H100 无原生 FP4 Tensor Core，W4A16（`223.0` tok/s，`1.49×`）与 W4A4（`231.1` tok/s，`1.54×`）相对 BF16（`149.6` tok/s）仅相差 `3.6%`。
+3. [超低比特量化与 4-bit 精度损失阈值](#结果-3超低比特量化与-4-bit-精度损失阈值)：2-bit VPTQ 把 `Llama-3.1-8B-Instruct` 显存降至 16-bit 的 `17%`，0-shot MMLU 总体准确率从 `68.09%` 降至 `63.88%`（`-4.21` 个百分点）；在 `Qwen2.5-Instruct`（`0.5B` 至 `32B`）的 100 题 `mmlu_abstract_algebra` 测试中，4-bit bitsandbytes NF4 精度损失从 `≤7B` 的 `3%–8%`（含可复现的非单调 `7B` 掉点 `7%`：`0.58` 降至 `0.51`，大于 `3B` 的 `3%`）收窄到 `≥14B` 的 `≤1%`（`14B` 为 `0.66` 至 `0.65`，`32B` 为 `0.65` 至 `0.66`）。
 
-打个比方：你在听音乐，音量有点大。你想调小一点，但不确定调多少合适。于是你决定每次只调一点，听听效果。
+数据来源：结果 1 来自 2024-08-09 的 vLLM 0.5.4 日志、2024-08-17 本地 4-bit 量化、2024-12-11 在 Azure `NC40ads_H100_v5` 上的 `Qwen2.5-72B-Instruct` AutoRound 实测以及 2025-02-01 的校准集对比，全文归档于 [`docs/EXPLANATION_CN.md`](docs/EXPLANATION_CN.md)。结果 2 来自 2025-09-03 的 NVFP4 分析（引用 NVIDIA [NVFP4 官方博客](https://developer.nvidia.com/blog/introducing-nvfp4-for-efficient-and-accurate-low-precision-inference/) 与 Benjamin Marie 的 [Blackwell 实测](https://kaitchup.substack.com/p/nvfp4-same-accuracy-with-23-higher)）以及 2025-10-31 在 H100 上运行 [`NVFP4/end_to_end_nvfp4.py`](NVFP4/end_to_end_nvfp4.py) 的记录，见 [`NVFP4/`](NVFP4/)。结果 3 来自 Azure `Standard_NC24ads_A100_v4` 上的 BitNet、2-bit VPTQ 及 2026-01-05 / 2026-01-17 的 4-bit 阈值实测，见 [`Ultra-Low-Bit-Quantization-Experiments/`](Ultra-Low-Bit-Quantization-Experiments/)，离线核对逻辑见 [`docs/TESTING_CN.md`](docs/TESTING_CN.md)。
 
-#### 具体步骤：
+### 结果 1：AutoRound、GPTQ、AWQ、bitsandbytes 与校准集依赖
 
-1. **听音乐：** 先听当前的音量（相当于计算当前的 loss）。
-2. **判断方向：** 音量太大就调小一点，太小就调大一点（相当于根据梯度的符号调整参数）。
-3. **微调音量：** 每次只调一点，直到找到合适的音量（相当于逐步优化参数）。
+在 `Meta-Llama-3.1-8B-Instruct` 上（`vLLM 0.5.4`，1000 条请求，输入 100 token，输出 250 token，`max_model_len=512`，2024-08-09 日志见 [`docs/EXPLANATION_CN.md`](docs/EXPLANATION_CN.md)），走 Marlin 内核的对称 4-bit 方案把加载权重显存压低 64%，吞吐仍在 BF16 的 4% 以内：
 
-#### 优点：
+| 模型与量化方法（`Meta-Llama-3.1-8B-Instruct`） | vLLM 运行时内核 | 加载权重显存（GB） | 请求吞吐（req/s） | Token 吞吐（tokens/s） |
+|---|---|---:|---:|---:|
+| Original BF16 | default | 14.9888 | 13.38 | 4681.85 |
+| AutoRound GPTQ 4-bit 对称 | `gptq_marlin` | 5.3494 | 13.06 | 4571.29 |
+| GPTQ 4-bit | `gptq_marlin` | 5.3494 | 13.04 | 4564.59 |
+| AWQ 4-bit | `awq_marlin` | 5.3748 | 12.88 | 4509.58 |
+| AutoRound GPTQ 4-bit 非对称 | `gptq`（非 Marlin） | 5.3767 | 11.06 | 3869.90 |
+| bitsandbytes 4-bit（`--enforce_eager`） | `bitsandbytes` | 5.3421 | 7.93 | 2774.51 |
+| AQLM PV 2-bit（`1x16`） | `aqlm` | 3.8458 | 7.50 | 2625.73 |
 
-- **调整快：** 每次只调一点，很快就能找到合适的音量。
-- **省资源：** 不需要复杂的计算，只要判断音量是太高还是太低。
+配套的 Open LLM Leaderboard 精度与总显存对比图（`images/wx-12f258d063a7.webp`、`images/wx-fa3053f2dda2.webp`）中，4-bit AWQ（`0.663`）、AutoRound 非对称（`0.662`）、AutoRound 对称（`0.661`）和 bitsandbytes（`0.669`）接近 16-bit（`0.678`，总显存 `16.07` GB 降至 `5.71–6.13` GB）；GPTQ 4-bit 为 `0.642`，AutoRound 2-bit 对称降至 `0.579`（`4.44` GB），AQLM 2-bit 降至 `0.491`（`4.02` GB）。
 
+2024-12-11 在单台 Azure `NC40ads_H100_v5`（H100 NVL 94 GB、40 CPU 核、320 GB 内存）上用 AutoRound（`bits=4, group_size=128, sym=True, nsamples=128, iters=512, low_gpu_mem_usage=True`）逐层量化 `Qwen/Qwen2.5-72B-Instruct`，80 层共耗时 83 分 57 秒：
 
-
-## 各量化方法的性能对比
-
-总体来看，AWQ 和 AutoRound（sym）是最好的量化方法。4-bit 量化我更推荐 AWQ；如果需要更低比特的量化，AutoRound（sym）是不错的选择。
-
-### 内存消耗
-
-![图片](images/wx-fa3053f2dda2.webp)
-
-### 精度
-
-![图片](images/wx-12f258d063a7.webp)
-
-
-
-### 推理吞吐量
-
-![图片](images/wx-6d47a4934ba1.webp)
-
-## 测试代码
-
-### 对称量化
-
-```
-from transformers import AutoModelForCausalLM, AutoTokenizer
-import torch
-model_name = "meta-llama/Meta-Llama-3.1-8B-Instruct"
-model = AutoModelForCausalLM.from_pretrained(model_name, torch_dtype=torch.float16)
-tokenizer = AutoTokenizer.from_pretrained(model_name)
-
-from auto_round import AutoRound
-
-bits, group_size, sym = 4, 128, True
-autoround = AutoRound(model, tokenizer, bits=bits, group_size=group_size, batch_size=2, seqlen=512, sym=sym, gradient_accumulate_steps=4, device='cuda')
-autoround.quantize()
-output_dir = "./AutoRound/GPTQ-sym/"
-autoround.save_quantized(output_dir)
-```
-
-```
-(Quantization-Methods-Performance-Comparisons) root@YOUR-VM:~# ls -al ./AutoRound/GPTQ-sym/
-total 5610252
-drwx------ 2 root root       4096 Aug 17 06:33 .
-drwx------ 4 root root       4096 Aug 17 06:30 ..
--rw------- 1 root root       1470 Aug 17 06:33 config.json
--rw------- 1 root root        184 Aug 17 06:33 generation_config.json
--rw------- 1 root root 5735720400 Aug 17 06:33 model.safetensors
--rw------- 1 root root        485 Aug 17 06:33 quantize_config.json
--rw------- 1 root root        296 Aug 17 06:30 special_tokens_map.json
--rw------- 1 root root    9085657 Aug 17 06:30 tokenizer.json
--rw------- 1 root root      55351 Aug 17 06:30 tokenizer_config.json
-```
-
-### GPTQ
-
-```
-from transformers import AutoModelForCausalLM, AutoTokenizer
-from optimum.gptq import GPTQQuantizer
-import torch
-model_path = 'meta-llama/Meta-Llama-3.1-8B-Instruct'
-w = 4 #quantization to 4-bit. Change to 2, 3, or 8 to quantize with another precision
-
-quant_path = 'Meta-Llama-3.1-8B-Instruct-gptq-'+str(w)+'bit'
-
-# Load model and tokenizer
-tokenizer = AutoTokenizer.from_pretrained(model_path, use_fast=True)
-model = AutoModelForCausalLM.from_pretrained(model_path, torch_dtype=torch.float16, device_map="auto")
-quantizer = GPTQQuantizer(bits=w, dataset="c4", model_seqlen = 2048)
-quantized_model = quantizer.quantize_model(model, tokenizer)
-
-quantized_model.save_pretrained(".//GPTQ/"+quant_path, safetensors=True)
-tokenizer.save_pretrained("./GPTQ/"+quant_path)
-```
-
-```
-(Quantization-Methods-Performance-Comparisons) root@YOUR-VM:~# ls -al  ./GPTQ/Meta-Llama-3.1-8B-Instruct-gptq-4bit/
-total 5607624
-drwx------ 2 root root       4096 Aug 17 06:54 .
-drwx------ 3 root root       4096 Aug 17 06:54 ..
--rw------- 1 root root       1168 Aug 17 06:54 config.json
--rw------- 1 root root        184 Aug 17 06:54 generation_config.json
--rw------- 1 root root 4682270360 Aug 17 06:54 model-00001-of-00002.safetensors
--rw------- 1 root root 1050673280 Aug 17 06:54 model-00002-of-00002.safetensors
--rw------- 1 root root      78459 Aug 17 06:54 model.safetensors.index.json
--rw------- 1 root root        296 Aug 17 06:54 special_tokens_map.json
--rw------- 1 root root    9085657 Aug 17 06:54 tokenizer.json
--rw------- 1 root root      55351 Aug 17 06:54 tokenizer_config.json
-```
-
-### Bitsandbytes
-
-```
-import torch
-from transformers import AutoTokenizer, AutoModelForCausalLM, BitsAndBytesConfig
-
-if torch.cuda.is_bf16_supported():
-  compute_dtype = torch.bfloat16
-else:
-  compute_dtype = torch.float16
-
-model_name = "meta-llama/Meta-Llama-3.1-8B-Instruct"
-quant_path = 'Meta-Llama-3.1-8B-Instruct-bnb-4bit'
-tokenizer = AutoTokenizer.from_pretrained(model_name)
-bnb_config = BitsAndBytesConfig(
-        load_in_4bit=True,
-        bnb_4bit_quant_type="nf4",
-        bnb_4bit_compute_dtype=compute_dtype,
-        bnb_4bit_use_double_quant=True,
-)
-model = AutoModelForCausalLM.from_pretrained(
-          model_name, quantization_config=bnb_config
-)
-
-
-model.save_pretrained("./BnB/"+quant_path, safetensors=True)
-tokenizer.save_pretrained("./BnB/"+quant_path)
-```
-
-```
-(Quantization-Methods-Performance-Comparisons) root@YOUR-VM:~# ls -al ./BnB/Meta-Llama-3.1-8B-Instruct-bnb-4bit
-total 5578184
-drwx------ 2 root root       4096 Aug 17 07:03 .
-drwx------ 3 root root       4096 Aug 17 07:02 ..
--rw------- 1 root root       1395 Aug 17 07:03 config.json
--rw------- 1 root root        184 Aug 17 07:03 generation_config.json
--rw------- 1 root root 4652072847 Aug 17 07:03 model-00001-of-00002.safetensors
--rw------- 1 root root 1050673280 Aug 17 07:03 model-00002-of-00002.safetensors
--rw------- 1 root root     132271 Aug 17 07:03 model.safetensors.index.json
--rw------- 1 root root        296 Aug 17 07:03 special_tokens_map.json
--rw------- 1 root root    9085657 Aug 17 07:03 tokenizer.json
--rw------- 1 root root      55351 Aug 17 07:03 tokenizer_config.json
-```
-
-### AWQ
-
-```
-from awq import AutoAWQForCausalLM
-from transformers import AutoTokenizer
-
-model_path = 'meta-llama/Meta-Llama-3.1-8B-Instruct'
-quant_path = 'Meta-Llama-3.1-8B-Instruct-awq-4bit'
-quant_config = { "zero_point": True, "q_group_size": 128, "w_bit": 4, "version": "GEMM" }
-
-# Load model and tokenizer
-model = AutoAWQForCausalLM.from_pretrained(model_path, safetensors=True, device_map='cuda')
-tokenizer = AutoTokenizer.from_pretrained(model_path, use_fast=True)
-
-# Quantize
-model.quantize(tokenizer, quant_config=quant_config)
-
-# Save quantized model with safetensors
-model.save_quantized("./AWQ/"+quant_path, safetensors=True)
-tokenizer.save_pretrained("./AWQ/"+quant_path)
-
-```
-
-```
-(Quantization-Methods-Performance-Comparisons) root@YOUR-VM:~# ls -al ./AWQ/Meta-Llama-3.1-8B-Instruct-awq-4bit/
-total 5602720
-drwx------ 2 root root       4096 Aug 17 07:18 .
-drwx------ 3 root root       4096 Aug 17 07:18 ..
--rw------- 1 root root       1182 Aug 17 07:18 config.json
--rw------- 1 root root        184 Aug 17 07:18 generation_config.json
--rw------- 1 root root 4677265296 Aug 17 07:18 model-00001-of-00002.safetensors
--rw------- 1 root root 1050673280 Aug 17 07:18 model-00002-of-00002.safetensors
--rw------- 1 root root      63480 Aug 17 07:18 model.safetensors.index.json
--rw------- 1 root root        296 Aug 17 07:18 special_tokens_map.json
--rw------- 1 root root    9085657 Aug 17 07:18 tokenizer.json
--rw------- 1 root root      55351 Aug 17 07:18 tokenizer_config.json
-```
-
-### 用不同的量化方法测试 vLLM 性能
-
-```
-!pip install vllm bitsandbytes
-!git clone https://github.com/vllm-project/vllm.git
-%cd vllm/benchmarks/
-```
-
-```
-llms = ["meta-llama/Meta-Llama-3.1-8B-Instruct",
-        "kaitchup/Meta-Llama-3.1-8B-Instruct-autoround-gptq-4bit-asym",
-        "kaitchup/Meta-Llama-3.1-8B-Instruct-autoround-gptq-4bit-sym",
-        "kaitchup/Meta-Llama-3.1-8B-Instruct-gptq-4bit",
-        "kaitchup/Meta-Llama-3.1-8B-Instruct-awq-4bit",
-        "ISTA-DASLab/Llama-3.1-8B-Instruct-AQLM-PV-2Bit-1x16-hf"
-        ]
-
-for llm in llms:
-  print("------------------------------------------------------------")
-  print("Inference throughput for "+llm)
-  !python benchmark_throughput.py --input-len 100 --output-len 250 --max-model-len 512 --device cuda --model {llm}
-
-print("------------------------------------------------------------")
-print("Inference throughput for Meta-Llama-3.1-8B-Instruct-bnb-4bit")
-!python benchmark_throughput.py --input-len 100 --output-len 250 --max-model-len 512 --device cuda --model meta-llama/Meta-Llama-3.1-8B-Instruct --enforce_eager -q bitsandbytes --load_format bitsandbytes
-```
-
-```
-------------------------------------------------------------
-Inference throughput for meta-llama/Meta-Llama-3.1-8B-Instruct
-Namespace(backend='vllm', dataset=None, input_len=100, output_len=250, model='meta-llama/Meta-Llama-3.1-8B-Instruct', tokenizer='meta-llama/Meta-Llama-3.1-8B-Instruct', quantization=None, tensor_parallel_size=1, n=1, use_beam_search=False, num_prompts=1000, seed=0, hf_max_batch_size=None, trust_remote_code=False, max_model_len=512, dtype='auto', gpu_memory_utilization=0.9, enforce_eager=False, kv_cache_dtype='auto', quantization_param_path=None, device='cuda', enable_prefix_caching=False, enable_chunked_prefill=False, max_num_batched_tokens=None, download_dir=None, output_json=None, distributed_executor_backend=None, load_format='auto')
-INFO 08-09 13:55:56 llm_engine.py:174] Initializing an LLM engine (v0.5.4) with config: model='meta-llama/Meta-Llama-3.1-8B-Instruct', speculative_config=None, tokenizer='meta-llama/Meta-Llama-3.1-8B-Instruct', skip_tokenizer_init=False, tokenizer_mode=auto, revision=None, rope_scaling=None, rope_theta=None, tokenizer_revision=None, trust_remote_code=False, dtype=torch.bfloat16, max_seq_len=512, download_dir=None, load_format=LoadFormat.AUTO, tensor_parallel_size=1, pipeline_parallel_size=1, disable_custom_all_reduce=False, quantization=None, enforce_eager=False, kv_cache_dtype=auto, quantization_param_path=None, device_config=cuda, decoding_config=DecodingConfig(guided_decoding_backend='outlines'), observability_config=ObservabilityConfig(otlp_traces_endpoint=None), seed=0, served_model_name=meta-llama/Meta-Llama-3.1-8B-Instruct, use_v2_block_manager=False, enable_prefix_caching=False)
-INFO 08-09 13:55:57 model_runner.py:720] Starting to load model meta-llama/Meta-Llama-3.1-8B-Instruct...
-INFO 08-09 13:55:58 weight_utils.py:225] Using model weights format ['*.safetensors']
-Loading safetensors checkpoint shards: 100% 4/4 [00:04<00:00,  1.14s/it]
-INFO 08-09 13:56:03 model_runner.py:732] Loading model weights took 14.9888 GB
-INFO 08-09 13:56:04 gpu_executor.py:102] # GPU blocks: 9930, # CPU blocks: 2048
-INFO 08-09 13:56:06 model_runner.py:1024] Capturing the model for CUDA graphs. This may lead to unexpected consequences if the model is not static. To run the model in eager mode, set 'enforce_eager=True' or use '--enforce-eager' in the CLI.
-INFO 08-09 13:56:06 model_runner.py:1028] CUDA graphs can take additional 1~3 GiB memory per GPU. If you are running out of memory, consider decreasing `gpu_memory_utilization` or enforcing eager mode. You can also reduce the `max_num_seqs` as needed to decrease memory usage.
-INFO 08-09 13:56:20 model_runner.py:1225] Graph capturing finished in 14 secs.
-Processed prompts: 100% 1000/1000 [01:14<00:00, 13.42it/s, est. speed input: 1341.95 toks/s, output: 3354.88 toks/s]
-Throughput: 13.38 requests/s, 4681.85 tokens/s
-------------------------------------------------------------
-Inference throughput for kaitchup/Meta-Llama-3.1-8B-Instruct-autoround-gptq-4bit-asym
-Namespace(backend='vllm', dataset=None, input_len=100, output_len=250, model='kaitchup/Meta-Llama-3.1-8B-Instruct-autoround-gptq-4bit-asym', tokenizer='kaitchup/Meta-Llama-3.1-8B-Instruct-autoround-gptq-4bit-asym', quantization=None, tensor_parallel_size=1, n=1, use_beam_search=False, num_prompts=1000, seed=0, hf_max_batch_size=None, trust_remote_code=False, max_model_len=512, dtype='auto', gpu_memory_utilization=0.9, enforce_eager=False, kv_cache_dtype='auto', quantization_param_path=None, device='cuda', enable_prefix_caching=False, enable_chunked_prefill=False, max_num_batched_tokens=None, download_dir=None, output_json=None, distributed_executor_backend=None, load_format='auto')
-WARNING 08-09 13:57:44 config.py:254] gptq quantization is not fully optimized yet. The speed can be slower than non-quantized models.
-INFO 08-09 13:57:44 llm_engine.py:174] Initializing an LLM engine (v0.5.4) with config: model='kaitchup/Meta-Llama-3.1-8B-Instruct-autoround-gptq-4bit-asym', speculative_config=None, tokenizer='kaitchup/Meta-Llama-3.1-8B-Instruct-autoround-gptq-4bit-asym', skip_tokenizer_init=False, tokenizer_mode=auto, revision=None, rope_scaling=None, rope_theta=None, tokenizer_revision=None, trust_remote_code=False, dtype=torch.float16, max_seq_len=512, download_dir=None, load_format=LoadFormat.AUTO, tensor_parallel_size=1, pipeline_parallel_size=1, disable_custom_all_reduce=False, quantization=gptq, enforce_eager=False, kv_cache_dtype=auto, quantization_param_path=None, device_config=cuda, decoding_config=DecodingConfig(guided_decoding_backend='outlines'), observability_config=ObservabilityConfig(otlp_traces_endpoint=None), seed=0, served_model_name=kaitchup/Meta-Llama-3.1-8B-Instruct-autoround-gptq-4bit-asym, use_v2_block_manager=False, enable_prefix_caching=False)
-INFO 08-09 13:57:46 model_runner.py:720] Starting to load model kaitchup/Meta-Llama-3.1-8B-Instruct-autoround-gptq-4bit-asym...
-INFO 08-09 13:57:47 weight_utils.py:225] Using model weights format ['*.safetensors']
-Loading safetensors checkpoint shards: 100% 2/2 [00:01<00:00,  1.13it/s]
-INFO 08-09 13:57:49 model_runner.py:732] Loading model weights took 5.3767 GB
-INFO 08-09 13:57:50 gpu_executor.py:102] # GPU blocks: 14774, # CPU blocks: 2048
-INFO 08-09 13:57:52 model_runner.py:1024] Capturing the model for CUDA graphs. This may lead to unexpected consequences if the model is not static. To run the model in eager mode, set 'enforce_eager=True' or use '--enforce-eager' in the CLI.
-INFO 08-09 13:57:52 model_runner.py:1028] CUDA graphs can take additional 1~3 GiB memory per GPU. If you are running out of memory, consider decreasing `gpu_memory_utilization` or enforcing eager mode. You can also reduce the `max_num_seqs` as needed to decrease memory usage.
-INFO 08-09 13:58:07 model_runner.py:1225] Graph capturing finished in 15 secs.
-Processed prompts: 100% 1000/1000 [01:30<00:00, 11.09it/s, est. speed input: 1108.60 toks/s, output: 2771.50 toks/s]
-Throughput: 11.06 requests/s, 3869.90 tokens/s
-------------------------------------------------------------
-Inference throughput for kaitchup/Meta-Llama-3.1-8B-Instruct-autoround-gptq-4bit-sym
-Namespace(backend='vllm', dataset=None, input_len=100, output_len=250, model='kaitchup/Meta-Llama-3.1-8B-Instruct-autoround-gptq-4bit-sym', tokenizer='kaitchup/Meta-Llama-3.1-8B-Instruct-autoround-gptq-4bit-sym', quantization=None, tensor_parallel_size=1, n=1, use_beam_search=False, num_prompts=1000, seed=0, hf_max_batch_size=None, trust_remote_code=False, max_model_len=512, dtype='auto', gpu_memory_utilization=0.9, enforce_eager=False, kv_cache_dtype='auto', quantization_param_path=None, device='cuda', enable_prefix_caching=False, enable_chunked_prefill=False, max_num_batched_tokens=None, download_dir=None, output_json=None, distributed_executor_backend=None, load_format='auto')
-INFO 08-09 13:59:47 gptq_marlin.py:98] The model is convertible to gptq_marlin during runtime. Using gptq_marlin kernel.
-INFO 08-09 13:59:47 llm_engine.py:174] Initializing an LLM engine (v0.5.4) with config: model='kaitchup/Meta-Llama-3.1-8B-Instruct-autoround-gptq-4bit-sym', speculative_config=None, tokenizer='kaitchup/Meta-Llama-3.1-8B-Instruct-autoround-gptq-4bit-sym', skip_tokenizer_init=False, tokenizer_mode=auto, revision=None, rope_scaling=None, rope_theta=None, tokenizer_revision=None, trust_remote_code=False, dtype=torch.float16, max_seq_len=512, download_dir=None, load_format=LoadFormat.AUTO, tensor_parallel_size=1, pipeline_parallel_size=1, disable_custom_all_reduce=False, quantization=gptq_marlin, enforce_eager=False, kv_cache_dtype=auto, quantization_param_path=None, device_config=cuda, decoding_config=DecodingConfig(guided_decoding_backend='outlines'), observability_config=ObservabilityConfig(otlp_traces_endpoint=None), seed=0, served_model_name=kaitchup/Meta-Llama-3.1-8B-Instruct-autoround-gptq-4bit-sym, use_v2_block_manager=False, enable_prefix_caching=False)
-INFO 08-09 13:59:48 model_runner.py:720] Starting to load model kaitchup/Meta-Llama-3.1-8B-Instruct-autoround-gptq-4bit-sym...
-INFO 08-09 13:59:49 weight_utils.py:225] Using model weights format ['*.safetensors']
-Loading safetensors checkpoint shards: 100% 2/2 [00:01<00:00,  1.09it/s]
-INFO 08-09 13:59:52 model_runner.py:732] Loading model weights took 5.3494 GB
-INFO 08-09 13:59:53 gpu_executor.py:102] # GPU blocks: 14858, # CPU blocks: 2048
-INFO 08-09 13:59:55 model_runner.py:1024] Capturing the model for CUDA graphs. This may lead to unexpected consequences if the model is not static. To run the model in eager mode, set 'enforce_eager=True' or use '--enforce-eager' in the CLI.
-INFO 08-09 13:59:55 model_runner.py:1028] CUDA graphs can take additional 1~3 GiB memory per GPU. If you are running out of memory, consider decreasing `gpu_memory_utilization` or enforcing eager mode. You can also reduce the `max_num_seqs` as needed to decrease memory usage.
-INFO 08-09 14:00:09 model_runner.py:1225] Graph capturing finished in 14 secs.
-Processed prompts: 100% 1000/1000 [01:16<00:00, 13.10it/s, est. speed input: 1310.09 toks/s, output: 3275.21 toks/s]
-Throughput: 13.06 requests/s, 4571.29 tokens/s
-------------------------------------------------------------
-Inference throughput for kaitchup/Meta-Llama-3.1-8B-Instruct-gptq-4bit
-Namespace(backend='vllm', dataset=None, input_len=100, output_len=250, model='kaitchup/Meta-Llama-3.1-8B-Instruct-gptq-4bit', tokenizer='kaitchup/Meta-Llama-3.1-8B-Instruct-gptq-4bit', quantization=None, tensor_parallel_size=1, n=1, use_beam_search=False, num_prompts=1000, seed=0, hf_max_batch_size=None, trust_remote_code=False, max_model_len=512, dtype='auto', gpu_memory_utilization=0.9, enforce_eager=False, kv_cache_dtype='auto', quantization_param_path=None, device='cuda', enable_prefix_caching=False, enable_chunked_prefill=False, max_num_batched_tokens=None, download_dir=None, output_json=None, distributed_executor_backend=None, load_format='auto')
-INFO 08-09 14:01:35 gptq_marlin.py:98] The model is convertible to gptq_marlin during runtime. Using gptq_marlin kernel.
-INFO 08-09 14:01:35 llm_engine.py:174] Initializing an LLM engine (v0.5.4) with config: model='kaitchup/Meta-Llama-3.1-8B-Instruct-gptq-4bit', speculative_config=None, tokenizer='kaitchup/Meta-Llama-3.1-8B-Instruct-gptq-4bit', skip_tokenizer_init=False, tokenizer_mode=auto, revision=None, rope_scaling=None, rope_theta=None, tokenizer_revision=None, trust_remote_code=False, dtype=torch.float16, max_seq_len=512, download_dir=None, load_format=LoadFormat.AUTO, tensor_parallel_size=1, pipeline_parallel_size=1, disable_custom_all_reduce=False, quantization=gptq_marlin, enforce_eager=False, kv_cache_dtype=auto, quantization_param_path=None, device_config=cuda, decoding_config=DecodingConfig(guided_decoding_backend='outlines'), observability_config=ObservabilityConfig(otlp_traces_endpoint=None), seed=0, served_model_name=kaitchup/Meta-Llama-3.1-8B-Instruct-gptq-4bit, use_v2_block_manager=False, enable_prefix_caching=False)
-INFO 08-09 14:01:37 model_runner.py:720] Starting to load model kaitchup/Meta-Llama-3.1-8B-Instruct-gptq-4bit...
-INFO 08-09 14:01:38 weight_utils.py:225] Using model weights format ['*.safetensors']
-Loading safetensors checkpoint shards: 100% 2/2 [00:01<00:00,  1.12it/s]
-INFO 08-09 14:01:40 model_runner.py:732] Loading model weights took 5.3494 GB
-INFO 08-09 14:01:41 gpu_executor.py:102] # GPU blocks: 14858, # CPU blocks: 2048
-INFO 08-09 14:01:44 model_runner.py:1024] Capturing the model for CUDA graphs. This may lead to unexpected consequences if the model is not static. To run the model in eager mode, set 'enforce_eager=True' or use '--enforce-eager' in the CLI.
-INFO 08-09 14:01:44 model_runner.py:1028] CUDA graphs can take additional 1~3 GiB memory per GPU. If you are running out of memory, consider decreasing `gpu_memory_utilization` or enforcing eager mode. You can also reduce the `max_num_seqs` as needed to decrease memory usage.
-INFO 08-09 14:01:58 model_runner.py:1225] Graph capturing finished in 14 secs.
-Processed prompts: 100% 1000/1000 [01:16<00:00, 13.08it/s, est. speed input: 1308.16 toks/s, output: 3270.41 toks/s]
-Throughput: 13.04 requests/s, 4564.59 tokens/s
-------------------------------------------------------------
-Inference throughput for kaitchup/Meta-Llama-3.1-8B-Instruct-awq-4bit
-Namespace(backend='vllm', dataset=None, input_len=100, output_len=250, model='kaitchup/Meta-Llama-3.1-8B-Instruct-awq-4bit', tokenizer='kaitchup/Meta-Llama-3.1-8B-Instruct-awq-4bit', quantization=None, tensor_parallel_size=1, n=1, use_beam_search=False, num_prompts=1000, seed=0, hf_max_batch_size=None, trust_remote_code=False, max_model_len=512, dtype='auto', gpu_memory_utilization=0.9, enforce_eager=False, kv_cache_dtype='auto', quantization_param_path=None, device='cuda', enable_prefix_caching=False, enable_chunked_prefill=False, max_num_batched_tokens=None, download_dir=None, output_json=None, distributed_executor_backend=None, load_format='auto')
-INFO 08-09 14:03:24 awq_marlin.py:89] The model is convertible to awq_marlin during runtime. Using awq_marlin kernel.
-INFO 08-09 14:03:24 llm_engine.py:174] Initializing an LLM engine (v0.5.4) with config: model='kaitchup/Meta-Llama-3.1-8B-Instruct-awq-4bit', speculative_config=None, tokenizer='kaitchup/Meta-Llama-3.1-8B-Instruct-awq-4bit', skip_tokenizer_init=False, tokenizer_mode=auto, revision=None, rope_scaling=None, rope_theta=None, tokenizer_revision=None, trust_remote_code=False, dtype=torch.float16, max_seq_len=512, download_dir=None, load_format=LoadFormat.AUTO, tensor_parallel_size=1, pipeline_parallel_size=1, disable_custom_all_reduce=False, quantization=awq_marlin, enforce_eager=False, kv_cache_dtype=auto, quantization_param_path=None, device_config=cuda, decoding_config=DecodingConfig(guided_decoding_backend='outlines'), observability_config=ObservabilityConfig(otlp_traces_endpoint=None), seed=0, served_model_name=kaitchup/Meta-Llama-3.1-8B-Instruct-awq-4bit, use_v2_block_manager=False, enable_prefix_caching=False)
-INFO 08-09 14:03:25 model_runner.py:720] Starting to load model kaitchup/Meta-Llama-3.1-8B-Instruct-awq-4bit...
-INFO 08-09 14:03:26 weight_utils.py:225] Using model weights format ['*.safetensors']
-Loading safetensors checkpoint shards: 100% 2/2 [00:01<00:00,  1.12it/s]
-INFO 08-09 14:03:29 model_runner.py:732] Loading model weights took 5.3748 GB
-INFO 08-09 14:03:30 gpu_executor.py:102] # GPU blocks: 14846, # CPU blocks: 2048
-INFO 08-09 14:03:33 model_runner.py:1024] Capturing the model for CUDA graphs. This may lead to unexpected consequences if the model is not static. To run the model in eager mode, set 'enforce_eager=True' or use '--enforce-eager' in the CLI.
-INFO 08-09 14:03:33 model_runner.py:1028] CUDA graphs can take additional 1~3 GiB memory per GPU. If you are running out of memory, consider decreasing `gpu_memory_utilization` or enforcing eager mode. You can also reduce the `max_num_seqs` as needed to decrease memory usage.
-INFO 08-09 14:03:47 model_runner.py:1225] Graph capturing finished in 14 secs.
-Processed prompts: 100% 1000/1000 [01:17<00:00, 12.92it/s, est. speed input: 1292.34 toks/s, output: 3230.86 toks/s]
-Throughput: 12.88 requests/s, 4509.58 tokens/s
-------------------------------------------------------------
-Inference throughput for ISTA-DASLab/Llama-3.1-8B-Instruct-AQLM-PV-2Bit-1x16-hf
-Namespace(backend='vllm', dataset=None, input_len=100, output_len=250, model='ISTA-DASLab/Llama-3.1-8B-Instruct-AQLM-PV-2Bit-1x16-hf', tokenizer='ISTA-DASLab/Llama-3.1-8B-Instruct-AQLM-PV-2Bit-1x16-hf', quantization=None, tensor_parallel_size=1, n=1, use_beam_search=False, num_prompts=1000, seed=0, hf_max_batch_size=None, trust_remote_code=False, max_model_len=512, dtype='auto', gpu_memory_utilization=0.9, enforce_eager=False, kv_cache_dtype='auto', quantization_param_path=None, device='cuda', enable_prefix_caching=False, enable_chunked_prefill=False, max_num_batched_tokens=None, download_dir=None, output_json=None, distributed_executor_backend=None, load_format='auto')
-WARNING 08-09 14:05:14 config.py:254] aqlm quantization is not fully optimized yet. The speed can be slower than non-quantized models.
-INFO 08-09 14:05:14 llm_engine.py:174] Initializing an LLM engine (v0.5.4) with config: model='ISTA-DASLab/Llama-3.1-8B-Instruct-AQLM-PV-2Bit-1x16-hf', speculative_config=None, tokenizer='ISTA-DASLab/Llama-3.1-8B-Instruct-AQLM-PV-2Bit-1x16-hf', skip_tokenizer_init=False, tokenizer_mode=auto, revision=None, rope_scaling=None, rope_theta=None, tokenizer_revision=None, trust_remote_code=False, dtype=torch.float16, max_seq_len=512, download_dir=None, load_format=LoadFormat.AUTO, tensor_parallel_size=1, pipeline_parallel_size=1, disable_custom_all_reduce=False, quantization=aqlm, enforce_eager=False, kv_cache_dtype=auto, quantization_param_path=None, device_config=cuda, decoding_config=DecodingConfig(guided_decoding_backend='outlines'), observability_config=ObservabilityConfig(otlp_traces_endpoint=None), seed=0, served_model_name=ISTA-DASLab/Llama-3.1-8B-Instruct-AQLM-PV-2Bit-1x16-hf, use_v2_block_manager=False, enable_prefix_caching=False)
-INFO 08-09 14:05:15 model_runner.py:720] Starting to load model ISTA-DASLab/Llama-3.1-8B-Instruct-AQLM-PV-2Bit-1x16-hf...
-INFO 08-09 14:05:16 weight_utils.py:225] Using model weights format ['*.safetensors']
-INFO 08-09 14:05:17 weight_utils.py:269] No model.safetensors.index.json found in remote.
-Loading safetensors checkpoint shards: 100% 1/1 [00:01<00:00,  1.21s/it]
-INFO 08-09 14:05:19 model_runner.py:732] Loading model weights took 3.8458 GB
-INFO 08-09 14:05:20 gpu_executor.py:102] # GPU blocks: 15570, # CPU blocks: 2048
-INFO 08-09 14:05:22 model_runner.py:1024] Capturing the model for CUDA graphs. This may lead to unexpected consequences if the model is not static. To run the model in eager mode, set 'enforce_eager=True' or use '--enforce-eager' in the CLI.
-INFO 08-09 14:05:22 model_runner.py:1028] CUDA graphs can take additional 1~3 GiB memory per GPU. If you are running out of memory, consider decreasing `gpu_memory_utilization` or enforcing eager mode. You can also reduce the `max_num_seqs` as needed to decrease memory usage.
-INFO 08-09 14:05:39 model_runner.py:1225] Graph capturing finished in 17 secs.
-Processed prompts: 100% 1000/1000 [02:13<00:00,  7.52it/s, est. speed input: 751.51 toks/s, output: 1878.78 toks/s]
-Throughput: 7.50 requests/s, 2625.73 tokens/s
-------------------------------------------------------------
-Inference throughput for Meta-Llama-3.1-8B-Instruct-bnb-4bit
-Namespace(backend='vllm', dataset=None, input_len=100, output_len=250, model='meta-llama/Meta-Llama-3.1-8B-Instruct', tokenizer='meta-llama/Meta-Llama-3.1-8B-Instruct', quantization='bitsandbytes', tensor_parallel_size=1, n=1, use_beam_search=False, num_prompts=1000, seed=0, hf_max_batch_size=None, trust_remote_code=False, max_model_len=512, dtype='auto', gpu_memory_utilization=0.9, enforce_eager=True, kv_cache_dtype='auto', quantization_param_path=None, device='cuda', enable_prefix_caching=False, enable_chunked_prefill=False, max_num_batched_tokens=None, download_dir=None, output_json=None, distributed_executor_backend=None, load_format='bitsandbytes')
-WARNING 08-09 14:08:03 config.py:254] bitsandbytes quantization is not fully optimized yet. The speed can be slower than non-quantized models.
-INFO 08-09 14:08:03 llm_engine.py:174] Initializing an LLM engine (v0.5.4) with config: model='meta-llama/Meta-Llama-3.1-8B-Instruct', speculative_config=None, tokenizer='meta-llama/Meta-Llama-3.1-8B-Instruct', skip_tokenizer_init=False, tokenizer_mode=auto, revision=None, rope_scaling=None, rope_theta=None, tokenizer_revision=None, trust_remote_code=False, dtype=torch.bfloat16, max_seq_len=512, download_dir=None, load_format=LoadFormat.BITSANDBYTES, tensor_parallel_size=1, pipeline_parallel_size=1, disable_custom_all_reduce=False, quantization=bitsandbytes, enforce_eager=True, kv_cache_dtype=auto, quantization_param_path=None, device_config=cuda, decoding_config=DecodingConfig(guided_decoding_backend='outlines'), observability_config=ObservabilityConfig(otlp_traces_endpoint=None), seed=0, served_model_name=meta-llama/Meta-Llama-3.1-8B-Instruct, use_v2_block_manager=False, enable_prefix_caching=False)
-INFO 08-09 14:08:04 model_runner.py:720] Starting to load model meta-llama/Meta-Llama-3.1-8B-Instruct...
-INFO 08-09 14:08:05 loader.py:871] Loading weights with BitsAndBytes quantization.  May take a while ...
-INFO 08-09 14:08:06 weight_utils.py:225] Using model weights format ['*.safetensors']
-Loading safetensors checkpoint shards: 100% 4/4 [00:04<00:00,  1.23s/it]
-INFO 08-09 14:08:12 model_runner.py:732] Loading model weights took 5.3421 GB
-INFO 08-09 14:08:13 gpu_executor.py:102] # GPU blocks: 14821, # CPU blocks: 2048
-Processed prompts: 100% 1000/1000 [02:05<00:00,  7.94it/s, est. speed input: 794.24 toks/s, output: 1985.59 toks/s]
-Throughput: 7.93 requests/s, 2774.51 tokens/s
-```
-
-
-
-*参考：https://kaitchup.substack.com/p/the-best-quantization-methods-to*
-
----
-
-## AutoRound 量化 70B/72B 大模型实践
-
-本节介绍在 Azure NC40ads_H100_v5（单块 H100 GPU、40 个 CPU 核、320GB 主机内存）上用 AutoRound 量化 70B/72B 大模型。
-
-### Qwen-72B 的量化结果
-
-加载模型：
-
-```
-from transformers import AutoModelForCausalLM, AutoTokenizer
-import torch
-model_name = "Qwen/Qwen2.5-72B-Instruct"
-model = AutoModelForCausalLM.from_pretrained(model_name, torch_dtype=torch.float16)
-tokenizer = AutoTokenizer.from_pretrained(model_name)
-```
-
-加载模型时的 CPU 利用率：
-
-![图片](images/wx-aa53b8321683.webp)
-
-4-bit 量化：
-
-```
-from auto_round import AutoRound
-bits, group_size, sym = 4, 128, True
-autoround = AutoRound(model, tokenizer, nsamples=128, iters=512, low_gpu_mem_usage=True, batch_size=1, graddient_accumulation_steps=8, bits=bits, group_size=group_size, sym=sym)
-autoround.quantize()
-output_dir = "./Qwen2.5-72B-Instruct-AutoRound-GPTQ-4bit"
-autoround.save_quantized(output_dir, format='auto_gptq', inplace=True)
-```
-
-模型量化期间的 GPU 显存使用情况：
-
-![图片](images/wx-331c9d94c787.webp)
-
-量化逐层进行：
-
-``` 
-Quantizing model.layers.61:  76%|███████▋  | 61/80 [1:03:33<20:01, 63.23s/it]
-```
-
-```
+```text
 Quantizing model.layers.79: 100%|██████████| 80/80 [1:23:37<00:00, 63.50s/it]
 2024-12-11 09:48:59 INFO autoround.py L340: quantization tuning time 5037.20
 2024-12-11 09:48:59 INFO autoround.py L356: Summary: quantized 560/561 in the model,  ['lm_head'] have not been quantized
 ```
 
-AutoRound 生成的模型与 GPTQ 格式相同，支持 TGI、vLLM 等。
+<img src="images/autoround_72b_inference.png" width="900" alt="Qwen2.5-72B-Instruct-AutoRound-GPTQ-4bit 在 H100 NVL 94 GB 上用 vLLM 推理的终端截图：模型加载耗时 45.28 秒，max_tokens=1000 时吞吐从 batch size 1 的 12.92 tokens/s 增长到 batch size 128 的 1126.94 tokens/s。">
 
-用 vLLM 推理：
 
-```
-batch_sizes = [1, 2, 4, 8, 16, 32, 64, 128]  
-p = """You are a helpful, respectful and honest assistant. Always answer as helpfully as possible, while being safe.  
-Tell me about gravity."""  
-  
-sampling_params = SamplingParams(max_tokens=1000)  
-  
-loading_start = time.time()  
-llm = LLM(model="/root/Qwen2.5-72B-Instruct-AutoRound-GPTQ-4bit")  
-print("--- Loading time: %s seconds ---" % (time.time() - loading_start))  
-  
-for b in batch_sizes:  
-    prompts = [p] * b  
-    generation_time = time.time()  
-    outputs = llm.generate(prompts, sampling_params)  
-    duration = time.time() - generation_time  
-    total_tokens = 0  
-    for output in outputs:  
-        total_tokens += len(output.prompt_token_ids) + len(output.outputs[0].token_ids)  
-    print('\nBatch size: ' + str(b))  
-    print("--- Speed: %s tokens/second ---" % (round(total_tokens/duration, 2)))  
-```
+2025-02-01 提交的 `Qwen2.5-7B` 校准数据集对比（默认英文校准集对比法语维基 `wikipedia-20220301-fr-sample-10k`，详见 [`docs/EXPLANATION_CN.md`](docs/EXPLANATION_CN.md)）区分了 4 种方法对校准集的敏感度：
 
-![图片](https://github.com/xinyuwei-david/david-share/blob/master/Deep-Learning/Quantization-Methods-Comparison-and-Practice/images/autoround_72b_inference.png)
+| 量化方法 | 对校准数据集的依赖 | 工程选型建议 |
+|---|---|---|
+| GPTQ | 高（需用校准集算 Hessian，易过拟合单一领域） | 使用与目标任务和语种匹配的校准集 |
+| AWQ | 低（按激活敏感度缩放，跨校准集稳定） | 默认校准集通常已足够 |
+| AutoRound | 最低（英文与法文校准集下波动最小） | 默认校准集适用于多数任务；非英文场景可加入目标语种数据 |
+| bitsandbytes（NF4） | 无（免校准量化） | 无需校准集，但 vLLM 吞吐低于 Marlin INT4 |
 
-推理时的 GPU 消耗：
+结论边界：8B vLLM 吞吐对应 2024-08 的 `vLLM 0.5.4`；72B 推理只测了单一重复提示词（`max_tokens=1000`）的吞吐，未对 72B 量化权重做基准精度评测。
 
-![图片](https://github.com/xinyuwei-david/david-share/blob/master/Deep-Learning/Quantization-Methods-Comparison-and-Practice/images/autoround_72b_gpu.png)
+### 结果 2：NVFP4 在 Blackwell 与 H100 上的表现
 
-### Llama3-70B 的量化
+[`NVFP4/`](NVFP4/) 对比了 NVIDIA NVFP4 微块浮点格式与 OCP MXFP4、常规 INT4。NVFP4 采用 FP4 E2M1 元素 + 每 16 个值 1 个 FP8 E4M3 局部缩放 + 张量级 FP32 全局缩放（约 `4.5` bits/值，相比 FP16 约压缩 `3.5×`）。由于 FP8 E4M3 支持非二次幂分数缩放，报告的量化均方误差相比 MXFP4 的 E8M0 降低约 9 倍（`0.08` 对比 `0.72`），DeepSeek-R1-0528 在 7 个基准上从 FP8 降到 NVFP4 的精度损失 `≤1%`。
 
-```
-from transformers import AutoModelForCausalLM, AutoTokenizer
-import torch
-model_name = "meta-llama/Llama-3.3-70B-Instruct"
-model = AutoModelForCausalLM.from_pretrained(model_name, torch_dtype=torch.bfloat16)
-tokenizer = AutoTokenizer.from_pretrained(model_name)
-```
+| 量化格式 | 微块大小 | 缩放编码 | 硬件加速路径 |
+|---|---|---|---|
+| FP4（E2M1） | 软件定义 | 软件缩放 | 无原生微块 Tensor Core |
+| MXFP4（OCP） | 32 个值 | FP8 E8M0（2 的幂次），无全局缩放 | 跨厂商 OCP 标准；H100/MI300X 上模拟执行 |
+| NVFP4（NVIDIA） | 16 个值 | FP8 E4M3 局部 + FP32 全局（约 4.5 bits/值） | 第 5 代 Blackwell Tensor Core 原生支持；H100 需解包模拟 |
+| INT4（AWQ / AutoRound） | 128 个值（常见） | FP16 缩放（可选零点） | Ampere/Hopper/Blackwell 均有成熟 Marlin 内核 |
 
-```
-from auto_round import AutoRound
-bits, group_size, sym = 4, 128, True
-autoround = AutoRound(model, tokenizer, nsamples=128, iters=256, low_gpu_mem_usage=False, gradient_accumulate_steps=1, batch_size=8, bits=bits, group_size=group_size, sym=sym)
-autoround.quantize()
-output_dir = "Llama-3.3-70B-Instruct-AutoRound-GPTQ-4bit"
-autoround.save_quantized(output_dir, format='auto_gptq', inplace=True)
+| 硬件与模型 | 量化方案 | 输出吞吐（tok/s） | 相对基线加速 | 模型体积 / 纯模型显存 | 来源与日期 |
+|---|---|---:|---:|---|---|
+| Blackwell RTX 6000 Pro · `Llama-3.3-70B-Instruct` | INT4 AutoRound 基线（`vLLM 0.10.0`） | 1431 | 1.00× | 磁盘 37 GB | Benjamin Marie（2025-09） |
+| Blackwell RTX 6000 Pro · `Llama-3.3-70B-Instruct` | NVFP4 W4A4（`llmcompressor` / NVIDIA FP4） | 3358（NVIDIA：3342） | ~2.35× | 磁盘 44 GB（多 7 GB 元数据） | Benjamin Marie（2025-09） |
+| H100 NVL 94 GB · `Llama-3.1-8B-Instruct` | BF16 基线（`end_to_end_nvfp4.py`） | 149.6 | 1.00× | 14.96 GB（`transformers`） | 作者实测（2025-10-31） |
+| H100 NVL 94 GB · `Llama-3.1-8B-Instruct` | NVFP4A16 W4A16（免校准） | 223.0 | 1.49× | 5.62 GB（2.66× 压缩） | 作者实测（2025-10-31） |
+| H100 NVL 94 GB · `Llama-3.1-8B-Instruct` | NVFP4 W4A4（16 条校准样本） | 231.1 | 1.54× | 5.62 GB（2.66× 压缩） | 作者实测（2025-10-31） |
+
+2025-10-31 在 H100 NVL 94 GB（CUDA 12.8、Python 3.11）上运行 [`NVFP4/end_to_end_nvfp4.py`](NVFP4/end_to_end_nvfp4.py) 记录的汇总输出：
+
+```text
+Config      Memory(GB)    Time(s)       Throughput(tok/s) Speedup
+----------------------------------------------------------------------
+BF16       71.55        1.34          149.6           1.00×
+W4A16      71.19        0.90          223.0           1.49×
+W4A4       71.19        0.87          231.1           1.54×
 ```
 
-### AutoRound 参数详解
+结论边界：H100 没有原生 FP4 Tensor Core，因此 W4A4 仅比 W4A16 快 3.6%（`231.1` 对比 `223.0` tok/s），且 vLLM 总显存几乎不变（`71.55` 到 `71.19` GB，KV cache 占主导）。Hopper GPU 上建议用 W4A16 或成熟 INT4，Blackwell 上再用全 4-bit W4A4 NVFP4。550B–975B 大型 MoE 模型的组件级 NVFP4/FP8/MXFP4 验证见 [`../Large-MoE-Precision-and-Deployment-Guide/`](../Large-MoE-Precision-and-Deployment-Guide/)。
 
-| 参数 | 取值 | 说明 |
-|-----------|-------|-------------|
-| `bits` | 4 | 把参数量化为 4 bit |
-| `group_size` | 128 | 每 128 个参数为一组 |
-| `sym` | True/False | 对称量化 vs 非对称量化 |
-| `nsamples` | 128/512 | 校准样本数 |
-| `iters` | 256/512/1000 | 优化迭代次数 |
-| `low_gpu_mem_usage` | True/False | 把计算卸载到 CPU |
+### 结果 3：超低比特量化与 4-bit 精度损失阈值
 
-**`group_size` 的影响**：
-- 小（128）：精度更好，能捕捉局部特征，但存储开销更大
-- 大（1024）：存储更少，但精度可能更低
+[`Ultra-Low-Bit-Quantization-Experiments/`](Ultra-Low-Bit-Quantization-Experiments/) 包含 Azure `Standard_NC24ads_A100_v4`（A100 80 GB，West Europe）上的 3 项子实验：
 
-**`sym` 的影响**：
-- 对称（`True`）：计算更简单，适合对称分布的参数
-- 非对称（`False`）：更适合非对称分布的参数，精度更高
+- **1-bit（1.58-bit 三值）BitNet：** 将权重约束在 `{-1, 0, 1}`（信息熵约 `1.58` bits/权重），配合 8-bit 激活与 `bitnet.cpp` 的 CPU 内核（`I2_S`、`TL1`、`TL2`）。章节记录了缩放与 `RoundClip` 算例（2×2 矩阵 `gamma=0.4`）以及 `HF1BitLLM/Llama3-8B-1.58-100B-tokens` 转换与推理命令；未记录本地准确率评测表。
+- **2-bit VPTQ（`VPTQ-community/Meta-Llama-3.1-8B-Instruct-v8-k65536-256-woft` 对比 16-bit `meta-llama/Llama-3.1-8B-Instruct`）：** 在 A100 80 GB 上显存降至 16-bit 模型的 `17%`，`lm_eval` 0-shot MMLU 总体准确率下降 `4.21` 个百分点：
 
-### AutoRound 自动舍入优化原理
+| MMLU 领域（0-shot，`Llama-3.1-8B-Instruct`） | 2-bit VPTQ 准确率 | 16-bit 基线准确率 | 准确率变化（VPTQ 对比 16-bit） |
+|---|---:|---:|---:|
+| 总体 MMLU | 63.88% | 68.09% | -4.21 pp |
+| 人文学科（Humanities） | 58.34% | 64.51% | -6.17 pp |
+| 理工学科（STEM） | 56.52% | 58.71% | -2.19 pp |
+| 社会科学（Social Sciences） | 73.19% | 76.93% | -3.74 pp |
+| 其他（Other） | 70.52% | 74.28% | -3.76 pp |
 
-"AutoRound" = "Automatic Rounding"，即自动把高精度权重（如 32-bit float）转换为低精度表示（如 4-bit、2-bit），同时保持模型性能。
+- **4-bit 精度损失阈值（2026-01-05 Runs 1–3；2026-01-17 Run 4）：** 用 `Qwen2.5-Instruct`（`0.5B` 至 `32B`）原版 FP16 对比 `unsloth/Qwen2.5-*-Instruct-bnb-4bit`（bitsandbytes NF4），评测 `mmlu_abstract_algebra` 0-shot 顺序前 100 题（`lm-eval 0.4.9.2`、`transformers 4.47.1`、`bitsandbytes 0.45.0`；`seed=0, 0, 42` 3 次运行结果 100% 一致，Run 4 升级至 `transformers 4.57.3` + `bitsandbytes 0.49.0` 仍复现 3B `-3%`、7B `-7%`）：
 
-**传统量化 vs. AutoRound：**
+| 模型（`Qwen2.5-Instruct`） | 参数量 | 原版 FP16 准确率 | 4-bit NF4 准确率 | 准确率变化 | 标准误 |
+|---|---:|---:|---:|---:|---:|
+| `Qwen2.5-0.5B-Instruct` | 0.5B | 0.32 | 0.24 | -8% | ±4.7% |
+| `Qwen2.5-1.5B-Instruct` | 1.5B | 0.37 | 0.30 | -7% | ±4.9% |
+| `Qwen2.5-3B-Instruct` | 3B | 0.48 | 0.45 | -3% | ±5.0% |
+| `Qwen2.5-7B-Instruct` | 7B | 0.58 | 0.51 | -7% | ±5.0% |
+| `Qwen2.5-14B-Instruct` | 14B | 0.66 | 0.65 | -1% | ±4.8% |
+| `Qwen2.5-32B-Instruct` | 32B | 0.65 | 0.66 | +1%（~0%） | ±4.8% |
 
-| 方面 | 传统量化 | AutoRound |
-|--------|------------|-----------|
-| 舍入 | 每个权重独立舍入 | 全局优化 |
-| 优化范围 | 每个权重局部最优 | 考虑对模型输出的影响 |
-| 误差 | 量化误差会累积 | 整体误差最小化 |
-| 策略 | 所有参数统一处理 | 按参数重要性自适应 |
+结论边界：在该单任务（100 题）与模型系列上，低损失阈值落在 `7B` 与 `14B` 之间（`7B` 出现可复现的非单调 `7%` 掉点，大于 `3B` 的 `3%`；`32B` 的 `+1%` 处于 `±4.8%` 标准误差内）。Qwen2.5 在 7B 与 14B 之间无官方档位，本表只覆盖 bitsandbytes NF4，且原始 `logs/phase2_*.log` 未存入本仓库。
 
-**工作原理：**
+## 操作步骤
 
-1. **把量化当作优化问题**：最小化量化模型与原始模型的输出差异
-2. **连续松弛**：把离散的量化问题转换为连续优化问题
-3. **参数重要性分析**：评估每个参数对模型输出的敏感度
-4. **迭代优化**：多次迭代，逐步逼近最优解
+按以下步骤先在本地做离线校验，再在 GPU 虚拟机上复现对应章节实验。
 
-**示例**：把参数 `[2.3, -1.7, 0.5, -0.2]` 量化为 2-bit：
+| 顺序 | 在哪里 | 做什么 | 命令 | 大约用时 |
+|---|---|---|---|---|
+| 1 | 本机 | 拉取本目录并运行 16 项离线测试 | `git clone`，`python -m unittest discover -s tests -v` | 1 分钟内 |
+| 2 | GPU 虚拟机（H100 NVL 94 GB） | 复现 4-bit AutoRound / GPTQ / AWQ / bitsandbytes 与 vLLM 吞吐对比 | `python benchmark_throughput.py ...` 及 `docs/EXPLANATION_CN.md` 中脚本 | Qwen2.5-72B AutoRound 约 84 分钟；8B 未记录 |
+| 3 | GPU 虚拟机（H100 或 Blackwell） | 运行端到端 NVFP4 W4A16/W4A4 量化与 vLLM 吞吐测试 | `python3 end_to_end_nvfp4.py`（在 `NVFP4/` 中） | 30 到 45 分钟（首次含下载） |
+| 4 | GPU 虚拟机（A100 80 GB） | 检查环境并运行 4-bit 精度损失阈值评测 | `bash scripts/00_check_environment.sh`，`bash scripts/phase2_100samples.sh` | 未记录 |
 
-| 参数 | 传统方法（简单舍入） | AutoRound（全局优化） |
-|-----------|---------------------------|--------------------------------|
-| 2.3 | → 2 | → 3（对整体模型更好） |
-| -1.7 | → -2 | → -1（整体误差更小） |
-| 0.5 | → 1 | → 1 或 0（优化后的选择） |
-| -0.2 | → 0 | → 0 |
+前置条件：
 
-AutoRound 通过智能决策，整体误差更小，性能下降也更少。
+- **离线检查（第 1 步）。** 只需要 Python 3 标准库，无需 GPU、Azure 订阅或联网。
+- **GPU 硬件（第 2–4 步）。** 第 2 步实测环境为 Azure `NC40ads_H100_v5`（NVIDIA H100 NVL 94 GB、40 CPU 核、320 GB 内存）；第 3 步在 H100 NVL 94 GB（CUDA 12.8、Python 3.11）上验证，要获得原生 FP4 Tensor Core 加速需 Blackwell GPU；第 4 步实测环境为 Azure `Standard_NC24ads_A100_v4`（A100 80 GB，14B 至少 40 GB 显存，32B 至少 70 GB 显存）且磁盘剩余 ≥100 GB。
+- **依赖包与 Hugging Face 权限。** 第 2、3 步需具有 `meta-llama/Meta-Llama-3.1-8B-Instruct` 或 `meta-llama/Llama-3.1-8B-Instruct` 下载权限；第 3 步依赖 `NVFP4/requirements.txt`（`datasets`、`llmcompressor`、`torch`、`transformers`、`vllm`）；第 4 步依赖 `lm-eval`、`transformers`、`bitsandbytes`、`torch`、`accelerate`。
+- **Git LFS。** 如需读取 `Ultra-Low-Bit-Quantization-Experiments/results/fidelity_data.json` 的展开内容，先运行 `git lfs pull`。
 
----
+### 1. 获取代码并运行离线测试
 
-## 校准数据集对模型量化的影响
+```powershell
+git clone --filter=blob:none --sparse https://github.com/david-xinyuwei/david-share.git
+cd david-share
+git sparse-checkout set Deep-Learning/Quantization-Methods-Comparison-and-Practice
+cd Deep-Learning/Quantization-Methods-Comparison-and-Practice
 
-校准数据集帮助量化算法计算权重和激活值的分布，从而确定量化参数（scale 和 zero point）。
-
-### 各量化方法对校准数据集的依赖程度
-
-| 方法 | 对校准数据的依赖 | 建议 |
-|--------|----------------------|----------------|
-| **GPTQ** | 高：可能对校准数据过拟合 | 使用与任务相关的校准数据集 |
-| **AWQ** | 低：在不同校准集上表现稳定 | 默认数据集通常就够用 |
-| **AutoRound** | 最低：鲁棒性最高 | 默认数据集就够用；非英文任务可以考虑使用目标语言的数据 |
-| **bitsandbytes** | 无：不需要校准 | 无需校准；使用 NormalFloat4 格式 |
-
-### GPTQ 的校准数据集依赖性
-
-GPTQ 需要用校准数据计算 Hessian 矩阵。如果校准数据集过于偏向某个领域，量化后的模型在其他领域的表现可能大幅下降。因此，GPTQ 应使用与模型应用场景匹配的校准数据集。
-
-### AWQ 与 AutoRound 的鲁棒性
-
-- **AWQ**：考虑了激活值的敏感度，降低了对校准数据的依赖，在不同校准数据集上结果都很稳定。
-- **AutoRound**：鲁棒性最高，在不同校准数据集上的性能差异极小。
-
-![图片](images/wx-6f5786f5aef7.webp)
-
-### AutoRound 使用默认校准数据集量化
-
-![图片](https://github.com/xinyuwei-david/david-share/blob/master/Deep-Learning/Quantization-Methods-Comparison-and-Practice/images/dataset_quant_default_calib.png)
-
-```
-from transformers import AutoModelForCausalLM, AutoTokenizer
-import torch
-n = "Qwen2.5-7B-Instruct"
-model_name = "Qwen/"+n
-model = AutoModelForCausalLM.from_pretrained(model_name, torch_dtype=torch.bfloat16)
-tokenizer = AutoTokenizer.from_pretrained(model_name)
-
-from auto_round import AutoRound
-bits, group_size, sym = 4, 128, False
-autoround = AutoRound(model, tokenizer, nsamples=512, iters=1000, low_gpu_mem_usage=True, bits=bits, group_size=group_size, sym=sym)
-autoround.quantize()
-output_dir = "./autoround/"
-autoround.save_quantized(output_dir+"/"+n+"_gptq", format='auto_gptq', inplace=True)
+python -m unittest discover -s tests -v
 ```
 
-量化过程：
+离线测试结束时输出：
 
-![图片](https://github.com/xinyuwei-david/david-share/blob/master/Deep-Learning/Quantization-Methods-Comparison-and-Practice/images/dataset_quant_process.png)
+```text
+Ran 16 tests in <n>s
 
-### AutoRound 使用自定义校准数据集量化
-
-```
-from transformers import AutoModelForCausalLM, AutoTokenizer
-import torch
-n = "Qwen2.5-7B"
-model_name = "Qwen/"+n
-model = AutoModelForCausalLM.from_pretrained(model_name, torch_dtype=torch.bfloat16)
-tokenizer = AutoTokenizer.from_pretrained(model_name)
-
-from auto_round import AutoRound
-bits, group_size, sym, dataset = 4, 128, False, "wikipedia-20220301-fr-sample-10k"
-autoround = AutoRound(model, tokenizer, nsamples=512, iters=1000, dataset=dataset, bits=bits, group_size=group_size, sym=sym)
-autoround.quantize()
-output_dir = "./autoround/"
-autoround.save_quantized(output_dir+"/"+n+"_wikipedia-20220301-fr_gptq", format='auto_gptq', inplace=True)
+OK
 ```
 
-### AWQ 使用自定义校准数据集量化
+### 2. 运行 4-bit 量化与 vLLM 吞吐对比
 
-```
-from awq import AutoAWQForCausalLM
-from transformers import AutoTokenizer
+AutoRound、GPTQ、AWQ、bitsandbytes、Qwen2.5-72B 以及自定义校准数据集的完整 Python 代码片段在 [`docs/EXPLANATION_CN.md`](docs/EXPLANATION_CN.md)。在克隆好的 `vllm/benchmarks/` 目录中运行 vLLM 吞吐基准：
 
-n = "Qwen2.5-7B"
-model_path = "Qwen/"+n
-quant_path = 'Qwen2.5-7B-wikipedia-20220301-fr-AWQ'
-quant_config = { "zero_point": True, "q_group_size": 128, "w_bit": 4, "version": "GEMM" }
-
-model = AutoAWQForCausalLM.from_pretrained(model_path, low_cpu_mem_usage=True, use_cache=False, device_map="cuda")
-tokenizer = AutoTokenizer.from_pretrained(model_path, trust_remote_code=True)
-model.quantize(tokenizer, quant_config=quant_config, calib_data="kaitchup/wikipedia-20220301-fr-sample-10k")
-model.save_quantized(quant_path)
-tokenizer.save_pretrained(quant_path)
+```bash
+python benchmark_throughput.py --input-len 100 --output-len 250 --max-model-len 512 --device cuda --model kaitchup/Meta-Llama-3.1-8B-Instruct-autoround-gptq-4bit-sym
 ```
 
-![图片](https://github.com/xinyuwei-david/david-share/blob/master/Deep-Learning/Quantization-Methods-Comparison-and-Practice/images/dataset_quant_awq.png)
+2024-08-09 `vLLM 0.5.4` 实测日志的末尾输出：
 
-AWQ 推理：
+```text
+Throughput: 13.06 requests/s, 4571.29 tokens/s
+```
 
-![图片](https://github.com/xinyuwei-david/david-share/blob/master/Deep-Learning/Quantization-Methods-Comparison-and-Practice/images/dataset_quant_awq_inference.png)
+### 3. 运行 NVFP4 端到端脚本
 
-## 合并到本文件夹的早期资料
+```bash
+cd NVFP4
+pip install -r requirements.txt
+python3 end_to_end_nvfp4.py
+```
 
-2026 年 12 月 7 日之前，这些文件夹是各自独立的项目。每个文件夹都保留自己的 README 和文件；其中的日期、版本和结果都来自原始工作。
+脚本依次完成 W4A16 量化（5–8 分钟）、W4A4 量化（12–15 分钟，取 `HuggingFaceH4/ultrachat_200k` 16 条样本）、自动复制缓存中的 `tokenizer.model`、vLLM 对比 BF16 / W4A16 / W4A4 吞吐，以及 `transformers` 纯模型显存测量。预期汇总格式见[结果 2](#结果-2nvfp4-在-blackwell-与-h100-上的表现)中的 H100 输出块。
 
-- [Ultra-Low-Bit-Quantization-Experiments/](Ultra-Low-Bit-Quantization-Experiments/)：1-bit BitNet、2-bit VPTQ 以及量化阈值实验
+### 4. 运行超低比特与 4-bit 阈值脚本
 
-## 并入本目录的早期内容
+```bash
+cd Ultra-Low-Bit-Quantization-Experiments
+bash scripts/00_check_environment.sh
+bash scripts/phase2_100samples.sh
+```
 
-下面这些目录在 2026-12-07 之前是独立项目，各自保留原来的 README 和文件；其中的日期、版本和结果以原文为准。
+`00_check_environment.sh` 会检查 `nvidia-smi`、显存、Python 3.10+、磁盘空间（≥100 GB）和核心包；`phase2_100samples.sh` 在 `mmlu_abstract_algebra`（`--limit 100`）上依次评测 `Qwen/Qwen2.5-*-Instruct` 与 `unsloth/Qwen2.5-*-Instruct-bnb-4bit`（`0.5B` 到 `32B`）。每个模型评测输出如下格式的 `lm_eval` 表格：
 
-- [`NVFP4/`](NVFP4/)：NVFP4 Analysis and Engineering Practice
+```text
+|      Tasks       |Version|Filter|n-shot| Metric  |   |Value |   |Stderr|
+|------------------|------:|------|-----:|---------|---|-----:|---|-----:|
+|mmlu_abstract_alge|      1|none  |     0|acc_norm |↑  |0.5800|±  |0.0500|
+```
+
+1-bit `bitnet.cpp` 与 2-bit VPTQ 的命令行步骤见 [`Ultra-Low-Bit-Quantization-Experiments/`](Ultra-Low-Bit-Quantization-Experiments/)。
+
+### 某一步停下来时
+
+| 看到的报错或现象 | 处理方法 |
+|---|---|
+| `NVFP4/end_to_end_nvfp4.py` 打印 `❌ 失败: ...` 并退出码 1 | 检查 `meta-llama/Llama-3.1-8B-Instruct` 的 Hugging Face 访问权限，并确认已安装 `llmcompressor`、`torch`、`transformers`、`vllm` |
+| `NVFP4/end_to_end_nvfp4.py` 打印 `⚠️  W4A4 失败 (继续测试): ...` | W4A4 校准阶段失败（常见原因是 `HuggingFaceH4/ultrachat_200k` 下载失败或显存不足）；脚本仍会继续测试 BF16 与 W4A16，或调小 `CALIBRATION_SAMPLES` 后重试 |
+| `00_check_environment.sh` 报 `显存检查: FAIL (<40GB, 显存不足)` 或 `FAIL nvidia-smi 不可用` | 换用至少 40 GB 显存（测到 14B）或 70 GB 显存（测到 32B）且 NVIDIA 驱动正常的 GPU 虚拟机 |
+| `00_check_environment.sh` 报 `空间检查: FAIL (至少需要 100GB)` 或 `版本检查: FAIL (需要 Python 3.10+)` | 清理出至少 100 GB 磁盘空间存放模型权重，并切换到 Python 3.10+ 环境 |
+| `scripts/01_quantize_models.py` 报 `有 <n> 个模型量化失败，请检查日志` | 查看 `quantized_models/quantization_log.json` 与 `logs/quantization.log`；`autoawq`/`auto-gptq` 与 `transformers 4.57+` 存在兼容问题，可改用预量化的 `unsloth/*-bnb-4bit` 或回退 `transformers==4.47.1` |
+| `scripts/03_analyze_results.py` 报 `❌ 未找到评估结果文件，请先运行 02_evaluate_models.sh` | 先运行 `02_evaluate_models.sh` 生成 `results/raw/*.json`，否则脚本会回退到合成演示数据 |
+| VPTQ 量化过程报 CUDA 非法内存访问 | 将 `--num_centroids` 与 `--num_res_centroids` 控制在 `4096` 以内，除非所用 CUDA 内核支持更大码本 |
+| 安装 `Ultra-Low-Bit-Quantization-Experiments/requirements.txt` 发生版本冲突 | 只安装文件前半段的锁定版本（`torch==2.6.0`、`transformers==4.57.3`、`bitsandbytes==0.49.0`、`lm-eval==0.4.9.2`）或 2026-01-05 组合（`transformers==4.47.1`、`bitsandbytes==0.45.0`、`lm-eval==0.4.9.2`），不要重复安装后半段冲突行 |
