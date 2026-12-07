@@ -15,8 +15,6 @@ Projects on image and video generation, speech and voice, vision and vision-lang
 | Project | What it covers |
 |---|---|
 | [MAI-Image-2-vs-GPT-Image-Benchmark](MAI-Image-2-vs-GPT-Image-Benchmark/) | MAI-Image-2.6 vs GPT-Image-2 and GPT-Image-2.5 across all quality tiers, measured in one session from one client, account and region |
-| [Image-Generation-US-Region-Benchmark](Image-Generation-US-Region-Benchmark/) | The same comparison on US-region deployments: 9 configurations, 17 prompts, 2 rounds, 306 images |
-| [GPT-Image-2-Token-Bucket-Benchmark](GPT-Image-2-Token-Bucket-Benchmark/) | GPT-Image-2 on Azure OpenAI: how the quality and size settings drive token usage, latency and image quality |
 | [Content-Safety-with-Flux-Image-Generation](Content-Safety-with-Flux-Image-Generation/) | Azure AI Content Safety screening for FLUX image generation |
 | [Sora](Sora/) | Sora 2 video generation and remix API on Azure, with an architecture deep dive |
 
@@ -24,9 +22,7 @@ Projects on image and video generation, speech and voice, vision and vision-lang
 
 | Project | What it covers |
 |---|---|
-| [Speech-Models-on-Azure](Speech-Models-on-Azure/) | Whisper fine-tuning, wake-word detection, VibeVoice long-form speech and Chinese PII masking in transcripts, in one folder |
-| [Meeting-Transcription-AMI-English](Meeting-Transcription-AMI-English/) | Six Azure speech paths on four far-field AMI meeting clips: word error rate, streaming latency, the clips and human transcripts (CC BY 4.0) |
-| [Azure-Voice-Live](Azure-Voice-Live/) | Every component you can plug into Azure Voice Live, for speech recognition, models and voices, with the exact API values |
+| [Speech-Models-on-Azure](Speech-Models-on-Azure/) | Whisper fine-tuning, wake-word detection, VibeVoice long-form speech, Chinese PII masking in transcripts, far-field meeting transcription measured on six Azure speech paths, and the Azure Voice Live component reference, in one folder |
 
 For voice agents built on Voice Live, see [AI Agents: voice agents](../Agents/README.md#voice-agents).
 
@@ -72,3 +68,7 @@ On 7 December 2026 these folders were removed so that each topic has one maintai
 | voice-wake-word | Wake-word detection with hard negative mining | Merged into [Speech-Models-on-Azure](Speech-Models-on-Azure/) as [voice-wake-word/](Speech-Models-on-Azure/voice-wake-word/) |
 | SFT-Phi-4-mm | Supervised fine-tuning of the Phi-4 multimodal audio and vision encoders | Merged into [Phi3-vision-Fine-tuning](Phi3-vision-Fine-tuning/) as [SFT-Phi-4-mm/](Phi3-vision-Fine-tuning/SFT-Phi-4-mm/) |
 | Use-Unsloth-to-fine-tune-VLM | Fine-tuning vision-language models with Unsloth | Merged into [Phi3-vision-Fine-tuning](Phi3-vision-Fine-tuning/) as [Use-Unsloth-to-fine-tune-VLM/](Phi3-vision-Fine-tuning/Use-Unsloth-to-fine-tune-VLM/) |
+| Azure-Voice-Live | Every component you can plug into Azure Voice Live, for speech recognition, models and voices, with the exact API values | Merged into [Speech-Models-on-Azure](Speech-Models-on-Azure/) as [Azure-Voice-Live/](Speech-Models-on-Azure/Azure-Voice-Live/) |
+| Meeting-Transcription-AMI-English | Six Azure speech paths on four far-field AMI meeting clips: word error rate, streaming latency, the clips and human transcripts (CC BY 4.0) | Merged into [Speech-Models-on-Azure](Speech-Models-on-Azure/) as [Meeting-Transcription-AMI-English/](Speech-Models-on-Azure/Meeting-Transcription-AMI-English/) |
+| Image-Generation-US-Region-Benchmark | The same comparison on US-region deployments: 9 configurations, 17 prompts, 2 rounds, 306 images | Merged into [MAI-Image-2-vs-GPT-Image-Benchmark](MAI-Image-2-vs-GPT-Image-Benchmark/) as [Image-Generation-US-Region-Benchmark/](MAI-Image-2-vs-GPT-Image-Benchmark/Image-Generation-US-Region-Benchmark/) |
+| GPT-Image-2-Token-Bucket-Benchmark | GPT-Image-2 on Azure OpenAI: how the quality and size settings drive token usage, latency and image quality | Merged into [MAI-Image-2-vs-GPT-Image-Benchmark](MAI-Image-2-vs-GPT-Image-Benchmark/) as [GPT-Image-2-Token-Bucket-Benchmark/](MAI-Image-2-vs-GPT-Image-Benchmark/GPT-Image-2-Token-Bucket-Benchmark/) |

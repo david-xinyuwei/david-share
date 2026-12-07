@@ -1615,3 +1615,4 @@ export VLLM_USE_V1=1
 Until 7 December 2026 these folders were separate projects. Each keeps its own README and files; dates, versions and results are those of the original work.
 
 - [SGLang-vs-LLM/](SGLang-vs-LLM/): SGLang and vLLM inference engines compared
+- [`Qwen-Reranker/`](Qwen-Reranker/): Qwen3-Reranker-0.6B on Azure NC H100: vLLM assertion and stability fixes

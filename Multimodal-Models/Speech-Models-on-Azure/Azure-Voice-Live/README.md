@@ -3,7 +3,7 @@
 [![Azure](https://img.shields.io/badge/Azure-Voice%20Live-0078D4?logo=microsoftazure&logoColor=white)](https://learn.microsoft.com/azure/ai-services/speech-service/voice-live)
 [![API](https://img.shields.io/badge/API-2026--01--01--preview-b11f4b)](https://learn.microsoft.com/azure/ai-services/speech-service/voice-live-api-reference-2026-01-01-preview)
 [![Evidence](https://img.shields.io/badge/claims-source--graded-16a34a)](#evidence-grading)
-[![Offline](https://img.shields.io/badge/offline-single--file%20HTML-f59e0b)](./azure-voice-live-components.html)
+[![Offline](https://img.shields.io/badge/offline-single--file%20HTML-f59e0b)](azure-voice-live-components.html)
 
 > Author: 魏新宇 (Xinyu Wei) — Microsoft AI Lead Senior System Engineer
 
@@ -11,7 +11,7 @@
 
 Every component you can plug into **Azure Voice Live**, mapped across the three layers of a voice agent — **listen (STT) → think (LLM/SLM) → speak (TTS)**. Each row pairs a readable display name with the **exact API enum value** you must write in JSON.
 
-[中文版](./README-CN.md) &nbsp;|&nbsp; [Offline HTML](./azure-voice-live-components.html) (dark mode + print styles)
+[中文版](README-CN.md) &nbsp;|&nbsp; [Offline HTML](azure-voice-live-components.html) (dark mode + print styles)
 
 > [!IMPORTANT]
 > The **Display name** column is a readability convention of this document, **not schema**. When writing JSON, always use the **API literal** column.

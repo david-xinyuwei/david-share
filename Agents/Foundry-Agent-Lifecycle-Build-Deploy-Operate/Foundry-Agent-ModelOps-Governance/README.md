@@ -245,7 +245,7 @@ Not necessarily. It remains useful for existing deployments and performance test
 
 | Repo | Relationship |
 |---|---|
-| [Foundry-Agent-Post-Training-Deep-Dive](../../../Deep-Learning/Foundry-Agent-Post-Training-Deep-Dive/) | Explains the BRK231/BRK232 learning loop: distillation, SFT, RFT, low-level API. |
+| [Foundry-Agent-Post-Training-Deep-Dive](../../../Deep-Learning/AI-Foundry-Custom-Code-Training/Foundry-Agent-Post-Training-Deep-Dive/) | Explains the BRK231/BRK232 learning loop: distillation, SFT, RFT, low-level API. |
 | [Managed-Compute-Private-Endpoint](../../../Deep-Learning/Managed-Compute-Private-Endpoint/) | Verifies that an open model on Foundry Managed Compute can be reached only through a Private Endpoint (with public network access disabled, outside calls get 403 while the VNet keeps 200). |
 | [AI-Foundry-Model-Performance](https://github.com/david-xinyuwei/david-share/tree/b74defc3d0d576fa6a51c5ed3f79ea9338c91191/Deep-Learning/AI-Foundry-Model-Performance) | Shows the older AML managed online endpoint performance-testing path. |
 | [AI-Foundry-Agent-VNET-Deployment](../../AI-Foundry-Agent-VNET-Deployment/) | Complements the governance story with network hardening patterns. |

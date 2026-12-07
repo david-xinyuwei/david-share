@@ -282,7 +282,7 @@ Session 中展示的 CLI 入口是 `azd ai agent optimize`。Optimizer 可以把
 
 > Source: BRK241 demo — Foundry Portal 中的 Agent Optimizer 结果。Demo 截图显示 task-weighted average 从 **0.574 提升到 0.639（+11%）**。截图没有展示底层 scenario 数量，所以这里应理解为 stage demo 结果，不是本 repo 独立复现的 benchmark。
 
-这里正好能接上 [BRK232: Foundry Agent Post-Training](https://github.com/david-xinyuwei/david-share/tree/master/Deep-Learning/Foundry-Agent-Post-Training-Deep-Dive)。Agent Optimizer 优化的是 prompts、instructions、skills 和 tool configuration。如果瓶颈变成模型行为本身，比如模型只靠 prompting 学不会稳定 tool-calling policy，下一步就是 BRK231/BRK232 的循环：traces → datasets → SFT/RFT/Low-Level Training API → improved model → 再部署回 agent lifecycle。
+这里正好能接上 [BRK232: Foundry Agent Post-Training](https://github.com/david-xinyuwei/david-share/tree/master/Deep-Learning/AI-Foundry-Custom-Code-Training/Foundry-Agent-Post-Training-Deep-Dive)。Agent Optimizer 优化的是 prompts、instructions、skills 和 tool configuration。如果瓶颈变成模型行为本身，比如模型只靠 prompting 学不会稳定 tool-calling policy，下一步就是 BRK231/BRK232 的循环：traces → datasets → SFT/RFT/Low-Level Training API → improved model → 再部署回 agent lifecycle。
 
 ### Procedural Memory
 
@@ -412,7 +412,7 @@ azd deploy
 
 | Repository | 描述 |
 |:-----------|:-----|
-| [Foundry-Agent-Post-Training-Deep-Dive](https://github.com/david-xinyuwei/david-share/tree/master/Deep-Learning/Foundry-Agent-Post-Training-Deep-Dive) | Foundry agent post-training 深度解析：distillation, SFT, RFT, Low-Level Training API (BRK231/BRK232) |
+| [Foundry-Agent-Post-Training-Deep-Dive](https://github.com/david-xinyuwei/david-share/tree/master/Deep-Learning/AI-Foundry-Custom-Code-Training/Foundry-Agent-Post-Training-Deep-Dive) | Foundry agent post-training 深度解析：distillation, SFT, RFT, Low-Level Training API (BRK231/BRK232) |
 | [Foundry-Hosted-Agent-Toolbox-Demo](https://github.com/david-xinyuwei/david-share/tree/master/Agents/Foundry-Hosted-Agent-Toolbox-Demo) | Foundry Hosted Agents + Toolbox 集成实战 Demo |
 | [Foundry-Long-Running-Agent-Resilience](https://github.com/david-xinyuwei/david-share/tree/master/Agents/Foundry-Long-Running-Agent-Resilience) | Long-running proof pattern 的 documentation-only Private Preview 笔记；不包含 Preview 实现 |
 | [Azure-Agent-Skills-In-Action](https://github.com/david-xinyuwei/david-share/tree/master/Agents/Azure-Agent-Skills-In-Action) | 61 个 Azure Agent Skills 端到端验证 |

@@ -245,7 +245,7 @@ Governance-plane conclusion: unified_context_specialized_operations
 
 | Repo | 关系 |
 |---|---|
-| [Foundry-Agent-Post-Training-Deep-Dive](../../../Deep-Learning/Foundry-Agent-Post-Training-Deep-Dive/) | 解释 BRK231/BRK232 learning loop：distillation、SFT、RFT、low-level API。 |
+| [Foundry-Agent-Post-Training-Deep-Dive](../../../Deep-Learning/AI-Foundry-Custom-Code-Training/Foundry-Agent-Post-Training-Deep-Dive/) | 解释 BRK231/BRK232 learning loop：distillation、SFT、RFT、low-level API。 |
 | [Managed-Compute-Private-Endpoint](../../../Deep-Learning/Managed-Compute-Private-Endpoint/) | 验证 Foundry Managed Compute 上的开源模型可以只通过 Private Endpoint 访问（关闭公网访问后外部调用返回 403，VNet 内仍为 200）。 |
 | [AI-Foundry-Model-Performance](https://github.com/david-xinyuwei/david-share/tree/b74defc3d0d576fa6a51c5ed3f79ea9338c91191/Deep-Learning/AI-Foundry-Model-Performance) | 展示旧 AML managed online endpoint performance-testing path。 |
 | [AI-Foundry-Agent-VNET-Deployment](../../AI-Foundry-Agent-VNET-Deployment/) | 用网络加固模式补充治理叙事。 |

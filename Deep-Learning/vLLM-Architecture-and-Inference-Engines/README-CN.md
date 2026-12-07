@@ -1615,3 +1615,4 @@ export VLLM_USE_V1=1
 下面这些目录在 2026-12-07 之前是独立项目，各自保留原来的 README 和文件；其中的日期、版本和结果以原文为准。
 
 - [SGLang-vs-LLM/](SGLang-vs-LLM/)：深入理解 SGLang 与 vLLM：LLM 推理引擎技术对比解析
+- [`Qwen-Reranker/`](Qwen-Reranker/)：在 Azure NC H100 上运行 Qwen3-Reranker-0.6B —— vLLM 断言与稳定性优化

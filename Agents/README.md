@@ -48,7 +48,7 @@ Projects on building, hosting and operating AI agents, and on the models, APIs a
 | [Voice-Live-API-AIPC](Voice-Live-API-AIPC/) | Windows AI PC voice agent: the Voice Live API plus 24 local tools for conversation, camera perception, desktop control, information lookup and allowlisted email |
 | [StackChan-Azure-Voice-Assistant](StackChan-Azure-Voice-Assistant/) | Azure backend that turns the StackChan ESP32-S3 desktop robot, on stock firmware, into a voice assistant (demo only) |
 
-For the Voice Live building blocks (speech recognition, models and voices), see the [Azure Voice Live component reference](../Multimodal-Models/Azure-Voice-Live/).
+For the Voice Live building blocks (speech recognition, models and voices), see the [Azure Voice Live component reference](../Multimodal-Models/Speech-Models-on-Azure/Azure-Voice-Live/).
 
 ## Models, APIs and gateways on Azure
 

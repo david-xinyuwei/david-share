@@ -473,3 +473,9 @@ python scripts/validate_repo.py
 稳态表和四次验证数字都由上述文件生成。早期兼容性尝试在进入优化器循环前结束，因此没有对应的指标行；诊断签名保留在 [`docs/troubleshooting.md`](docs/troubleshooting.md)。显存表中 vLLM 和 KV cache 两行是推算值，已在表内标出。
 
 环境标识已脱敏；没有任何数值被改动。
+
+## 并入本目录的早期内容
+
+下面这些目录在 2026-12-07 之前是独立项目，各自保留原来的 README 和文件；其中的日期、版本和结果以原文为准。
+
+- [`Foundry-Agent-Post-Training-Deep-Dive/`](Foundry-Agent-Post-Training-Deep-Dive/)：Foundry Agent Post-Training：从 Distillation 到 Reinforcement Learning

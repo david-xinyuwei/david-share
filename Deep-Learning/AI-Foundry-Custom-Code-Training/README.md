@@ -618,3 +618,9 @@ diagnostic signatures are retained in [`docs/troubleshooting.md`](docs/troublesh
 The vLLM and KV-cache figures in the memory table are derived, as marked.
 
 Environment identifiers are redacted; no numeric value is altered.
+
+## Earlier material merged into this folder
+
+Until 7 December 2026 these folders were separate projects. Each keeps its own README and files; dates, versions and results are those of the original work.
+
+- [`Foundry-Agent-Post-Training-Deep-Dive/`](Foundry-Agent-Post-Training-Deep-Dive/): Agent post-training on Foundry as announced at Build 2026: distillation, SFT, reinforcement fine-tuning and the low-level training API

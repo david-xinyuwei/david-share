@@ -43,7 +43,7 @@ Each folder is a self-contained project with its own README. Many recent project
 | 2026-10-13 | [Azure MI300X: AllReduce regression after a native host-driver upgrade](./Deep-Learning/MI300X-ROCm-Host-Driver-AllReduce-Regression/) | Deep Learning |
 | 2026-10-11 | [Measure Azure GPU Hours with DCGM and Azure Monitor](./Deep-Learning/Azure-GPU-Hours-Monitoring/) | Deep Learning |
 | 2026-10-04 | [Azure OpenAI Model and Model Router Benchmark](./Agents/Model-And-Router-Benchmark/) | AI Agents |
-| 2026-10-04 | [English meeting transcription on far-field audio: six Azure speech paths, four AMI clips](./Multimodal-Models/Meeting-Transcription-AMI-English/) | Multimodal Models |
+| 2026-10-04 | [English meeting transcription on far-field audio: six Azure speech paths, four AMI clips](Multimodal-Models/Speech-Models-on-Azure/Meeting-Transcription-AMI-English/) | Multimodal Models |
 
 ## 📚 Browse by Area
 

@@ -2217,3 +2217,9 @@ NVIDIA 那边这个角色是**分散的**：
 | #11 `11_gpu_stack_article.md` | `1d55790dee1a68efdaacda7b97b91efa98e5d176a063553e1ab0a72e4152a501` | `e9288bedfd18ab3b68a6f4d90b9572591db3ba6aed2863b4708fa64f077ddd93` | 9 |
 
 > 账本中的正文 SHA 对应“移除重复发布脚手架、抽取原图并提升标题层级”后的确定性正文。生成器会从本篇反向提取每个来源区间并逐字节比较；任一缺行、错序或缺图都会失败。
+
+## 并入本目录的早期内容
+
+下面这些目录在 2026-12-07 之前是独立项目，各自保留原来的 README 和文件；其中的日期、版本和结果以原文为准。
+
+- [`Tile-Layout-MLIR-Lowering/`](Tile-Layout-MLIR-Lowering/)：Python 写的 GPU Kernel，怎么一路变成机器码？Tile、Layout、MLIR、NVVM 与 ROCDL 一次讲透

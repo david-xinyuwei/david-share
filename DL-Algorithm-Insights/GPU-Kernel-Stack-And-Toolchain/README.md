@@ -2010,3 +2010,9 @@ All sources below are public:
 | #11 `11_gpu_stack_article.md` | `1d55790dee1a68efdaacda7b97b91efa98e5d176a063553e1ab0a72e4152a501` | `e9288bedfd18ab3b68a6f4d90b9572591db3ba6aed2863b4708fa64f077ddd93` | 9 |
 
 The normalized-body hashes correspond to the deterministic Chinese source bodies after repeated publication scaffolding was removed, embedded images were extracted, and heading levels were shifted. `FULL_MERGE_LEDGER.md` (not published in this repository) records every excluded line and every image SHA-256. The source merger can extract each Chinese source interval and compare it byte for byte; a missing line, changed order, or missing detail figure fails that check.
+
+## Earlier material merged into this folder
+
+Until 7 December 2026 these folders were separate projects. Each keeps its own README and files; dates, versions and results are those of the original work.
+
+- [`Tile-Layout-MLIR-Lowering/`](Tile-Layout-MLIR-Lowering/): How a GPU kernel written in Python becomes machine code: tile, layout, MLIR, NVVM and ROCDL (in Chinese)

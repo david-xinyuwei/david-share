@@ -20,7 +20,6 @@ Projects on training, fine-tuning, serving and measuring models: fine-tuning and
 | [LLM-Fine-Tuning-and-Alignment](LLM-Fine-Tuning-and-Alignment/) | Complete guide to fine-tuning and alignment: SFT hyperparameters, SFT/ReFT/RLHF/DPO/PPO compared, LoRA/QLoRA/GaLore, DPO theory and practice |
 | [LLM-RL-Training-and-Reasoning](LLM-RL-Training-and-Reasoning/) | RL training and reasoning: PPO and GRPO, reward design, the DeepSeek-R1 training architecture, and SFT + GRPO code with training logs |
 | [AI-Foundry-Custom-Code-Training](AI-Foundry-Custom-Code-Training/) | Foundry Custom Code Training: hello world, SFT and GRPO with your own script, data and container on managed GPU compute |
-| [Foundry-Agent-Post-Training-Deep-Dive](Foundry-Agent-Post-Training-Deep-Dive/) | Agent post-training on Foundry as announced at Build 2026: distillation, SFT, reinforcement fine-tuning and the low-level training API |
 | [AIPC-Decision-Model-Finetune](AIPC-Decision-Model-Finetune/) | Fine-tuning a decision model, which picks an answer instead of generating text, and optimizing its inference on the edge |
 | [AIPC-Agent-Training](AIPC-Agent-Training/) | Agent training flywheel for AI PCs |
 | [Qwen3-ASR-Training-Inference-Validation-on-Azure](Qwen3-ASR-Training-Inference-Validation-on-Azure/) | Validating an ASR model route on Azure: training bottlenecks, serving latency on vLLM, SGLang and TensorRT-LLM, and long-audio behavior |
@@ -47,7 +46,6 @@ Projects on training, fine-tuning, serving and measuring models: fine-tuning and
 | [Qwen3-Inference-Benchmark](Qwen3-Inference-Benchmark/) | Qwen3 and Qwen3.5 inference benchmark on Azure H100 |
 | [Qwen3-VL-Product-Tagging-on-Azure](Qwen3-VL-Product-Tagging-on-Azure/) | Qwen3-VL for fashion retail on one Azure GPU: product image and text in, catalog-ready JSON tags out |
 | [Qwen-Virtual-TryOn-Inference-Benchmark](Qwen-Virtual-TryOn-Inference-Benchmark/) | Qwen-Image-Edit virtual try-on inference benchmark |
-| [Qwen-Reranker](Qwen-Reranker/) | Qwen3-Reranker-0.6B on Azure NC H100: vLLM assertion and stability fixes |
 | [OAI-OSS-on-Azure](OAI-OSS-on-Azure/) | OpenAI open-weight models on Azure |
 | [Fara-7B-Azure-Demo](Fara-7B-Azure-Demo/) | Fara-7B on Azure H100 with a Streamlit demo |
 
@@ -157,3 +155,5 @@ On 7 December 2026 these folders were removed so that each topic has one maintai
 | Ultra-Low-Bit-Quantization-Experiments | 1-bit BitNet, 2-bit VPTQ and quantization-threshold experiments | Merged into [Quantization-Methods-Comparison-and-Practice](Quantization-Methods-Comparison-and-Practice/) as [Ultra-Low-Bit-Quantization-Experiments/](Quantization-Methods-Comparison-and-Practice/Ultra-Low-Bit-Quantization-Experiments/) |
 | VAD-Training | VAD: vectorized scene representation for autonomous-driving perception | Merged into [UniAD](UniAD/) as [VAD-Training/](UniAD/VAD-Training/) |
 | torch-compile-tryon | torch.compile acceleration for a virtual try-on model | Merged into [Qwen-Virtual-TryOn-Inference-Benchmark](Qwen-Virtual-TryOn-Inference-Benchmark/) as [torch-compile-tryon/](Qwen-Virtual-TryOn-Inference-Benchmark/torch-compile-tryon/) |
+| Foundry-Agent-Post-Training-Deep-Dive | Agent post-training on Foundry as announced at Build 2026: distillation, SFT, reinforcement fine-tuning and the low-level training API | Merged into [AI-Foundry-Custom-Code-Training](AI-Foundry-Custom-Code-Training/) as [Foundry-Agent-Post-Training-Deep-Dive/](AI-Foundry-Custom-Code-Training/Foundry-Agent-Post-Training-Deep-Dive/) |
+| Qwen-Reranker | Qwen3-Reranker-0.6B on Azure NC H100: vLLM assertion and stability fixes | Merged into [vLLM-Architecture-and-Inference-Engines](vLLM-Architecture-and-Inference-Engines/) as [Qwen-Reranker/](vLLM-Architecture-and-Inference-Engines/Qwen-Reranker/) |

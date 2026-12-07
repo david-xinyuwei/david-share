@@ -282,7 +282,7 @@ The CLI entry point shown in the session was `azd ai agent optimize`. The optimi
 
 > Source: BRK241 demo — Agent Optimizer results in Foundry Portal. The demo screenshot shows task-weighted average improving from **0.574 → 0.639 (+11%)**. The screenshot does not show the underlying scenario count, so this should be read as an on-stage demo result, not an independent benchmark reproduced in this repo.
 
-This is where BRK241 connects directly to [BRK232: Foundry Agent Post-Training](https://github.com/david-xinyuwei/david-share/tree/master/Deep-Learning/Foundry-Agent-Post-Training-Deep-Dive). Agent Optimizer improves prompts, instructions, skills, and tool configuration. If the bottleneck is the model behavior itself — for example, the model cannot reliably learn a tool-calling policy from prompting alone — the next step is the BRK231/BRK232 loop: traces → datasets → SFT/RFT/Low-Level Training API → improved model → redeploy into the agent lifecycle.
+This is where BRK241 connects directly to [BRK232: Foundry Agent Post-Training](https://github.com/david-xinyuwei/david-share/tree/master/Deep-Learning/AI-Foundry-Custom-Code-Training/Foundry-Agent-Post-Training-Deep-Dive). Agent Optimizer improves prompts, instructions, skills, and tool configuration. If the bottleneck is the model behavior itself — for example, the model cannot reliably learn a tool-calling policy from prompting alone — the next step is the BRK231/BRK232 loop: traces → datasets → SFT/RFT/Low-Level Training API → improved model → redeploy into the agent lifecycle.
 
 ### Procedural Memory
 
@@ -412,7 +412,7 @@ See the [field-ops-agent README](https://github.com/microsoft/Build26-BRK241-fro
 
 | Repository | Description |
 |:-----------|:------------|
-| [Foundry-Agent-Post-Training-Deep-Dive](https://github.com/david-xinyuwei/david-share/tree/master/Deep-Learning/Foundry-Agent-Post-Training-Deep-Dive) | Deep dive into Foundry agent post-training: distillation, SFT, RFT, and Low-Level Training API (BRK231/BRK232) |
+| [Foundry-Agent-Post-Training-Deep-Dive](https://github.com/david-xinyuwei/david-share/tree/master/Deep-Learning/AI-Foundry-Custom-Code-Training/Foundry-Agent-Post-Training-Deep-Dive) | Deep dive into Foundry agent post-training: distillation, SFT, RFT, and Low-Level Training API (BRK231/BRK232) |
 | [Foundry-Hosted-Agent-Toolbox-Demo](https://github.com/david-xinyuwei/david-share/tree/master/Agents/Foundry-Hosted-Agent-Toolbox-Demo) | Hands-on demo of Foundry Hosted Agents with Toolbox integration |
 | [Foundry-Long-Running-Agent-Resilience](https://github.com/david-xinyuwei/david-share/tree/master/Agents/Foundry-Long-Running-Agent-Resilience) | Documentation-only Private Preview notes on long-running proof patterns; no preview implementation |
 | [Azure-Agent-Skills-In-Action](https://github.com/david-xinyuwei/david-share/tree/master/Agents/Azure-Agent-Skills-In-Action) | 61 Azure Agent Skills validated end-to-end |
