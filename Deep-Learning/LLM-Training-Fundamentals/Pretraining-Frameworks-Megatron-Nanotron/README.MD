@@ -31,7 +31,7 @@ The pretraining of GPT-2 refers to training the GPT model using a large amount o
 
 Azure GPU VM：
 
-![图片](https://mmbiz.qpic.cn/mmbiz_png/akGXyic486nUM2a1u2AxeHbulk7gvlGOPnBMAREBNZib7BsfUryFiceYu5ibk8XAdiaghHhR3AmON7EEPxbPSib01xkA/640?wx_fmt=png&tp=webp&wxfrom=5&wx_lazy=1&wx_co=1)
+![图片](images/wx-de355bbb454d.webp)
 
 Install docker：
 ```
@@ -44,7 +44,7 @@ Install docker：
 #docker exec -it megatron-deepspeed bash
 ```
 
-![图片](https://mmbiz.qpic.cn/mmbiz_png/akGXyic486nUM2a1u2AxeHbulk7gvlGOPrup3SrBpMs2u45AWWvJA5r9REqeGoLVe923SpYe7esRUfOvwXKPW5g/640?wx_fmt=png&tp=webp&wxfrom=5&wx_lazy=1&wx_co=1)
+![图片](images/wx-b6df9f02be6a.webp)
 
 Install Megatron-DeepSpeed Framework:
 ```
@@ -73,7 +73,7 @@ python3 tools/preprocess_data.py \
     --workers 8
 ```
 
-![图片](https://mmbiz.qpic.cn/mmbiz_png/akGXyic486nUM2a1u2AxeHbulk7gvlGOPRRpvcJ8btbYyuTzL5CBr9xrC0iaJkdT1Fd8Fln6Nf3hbITjVvrCHMZA/640?wx_fmt=png&tp=webp&wxfrom=5&wx_lazy=1&wx_co=1)
+![图片](images/wx-6abce545d2f6.webp)
 
 Execute the following command to move the processed data to the data directory.
 ```
@@ -144,7 +144,7 @@ There is an assertion in the Megatron source code that needs to be commented out
 ```
 #vim /workspace/Megatron-DeepSpeed/megatron/model/fused_softmax.py +191
 ```
-![图片](https://mmbiz.qpic.cn/mmbiz_png/akGXyic486nUM2a1u2AxeHbulk7gvlGOPfUywm6qSw0xEjUfiazkYJFicXCWJ93z3nfk6NCYrrdyOCLIze6bbr6bg/640?wx_fmt=png&tp=webp&wxfrom=5&wx_lazy=1&wx_co=1)
+![图片](images/wx-1fcc6427eebe.webp)
 
 
 
@@ -154,9 +154,9 @@ There is an assertion in the Megatron source code that needs to be commented out
 #tail -f nohup.out
 ```
 
-![图片](https://mmbiz.qpic.cn/mmbiz_png/akGXyic486nUM2a1u2AxeHbulk7gvlGOPe3X4vme24ribVMlhD8ZMJPQ3pLUaa3ibe3SeicorlJgp02tVeWfYn78Mg/640?wx_fmt=png&tp=webp&wxfrom=5&wx_lazy=1&wx_co=1)
+![图片](images/wx-a29e6f434d38.webp)
 
-![图片](https://mmbiz.qpic.cn/mmbiz_png/akGXyic486nUM2a1u2AxeHbulk7gvlGOPOibkUp4Sf31ib8Iib2JomCPdfsWV2s9ia2PkHqMxxC1s0icJY8LbytAicjCw/640?wx_fmt=png&tp=webp&wxfrom=5&wx_lazy=1&wx_co=1)
+![图片](images/wx-174ecf4a63f9.webp)
 
 If you want to kill process:
 ```
@@ -179,7 +179,7 @@ We could see four GPU is working at the same time:
 #nohup sh ./pretrain_gpt2.sh & disown
 tail -f nohup.out
 ```
-![图片](https://mmbiz.qpic.cn/mmbiz_png/akGXyic486nUM2a1u2AxeHbulk7gvlGOPgA1TIGpxibdQnUkNwiciaicria3q9ibSsBJIkLAb8iaxIteGMfE8ibLtx7ezZg/640?wx_fmt=png&tp=webp&wxfrom=5&wx_lazy=1&wx_co=1)
+![图片](images/wx-42aa76ea5895.webp)
 
 
 
@@ -287,17 +287,17 @@ We could check content of pretrain_gpt.py
 ```
 root@gpuvm:/workspace/Megatron-DeepSpeed# vi pretrain_gpt.py
 ```
-![图片](https://mmbiz.qpic.cn/mmbiz_png/akGXyic486nVOlkSPwLRLKFcNJkbOhVmibziaceONiaI6h3lUM453G5jlHKwPSxbdy0oibx7ReBsqWRANj7U1358ZIQ/640?wx_fmt=png&tp=webp&wxfrom=5&wx_lazy=1&wx_co=1)
+![图片](images/wx-c2b52026e34e.webp)
 
 During training:
 
-![图片](https://mmbiz.qpic.cn/mmbiz_png/akGXyic486nUM2a1u2AxeHbulk7gvlGOPYTuf6ADw9569v96eMI3pvibj5fMkqTJqsFmlj8O6pclakGn0vnz6XsQ/640?wx_fmt=png&tp=webp&wxfrom=5&wx_lazy=1&wx_co=1)
+![图片](images/wx-6ea6265218d5.webp)
 
 
 
 ### Verify the Effects After Training
 
-**![图片](https://mmbiz.qpic.cn/mmbiz_png/akGXyic486nVOlkSPwLRLKFcNJkbOhVmib7qll7YGN4KHiagwics0mDwhwuZPsmY8rQpJIHRKZicWZhRu3TGIMofIcA/640?wx_fmt=png&tp=webp&wxfrom=5&wx_lazy=1&wx_co=1)**
+**![图片](images/wx-f6aee773848f.webp)**
 
 - Training Iterations: The model has completed 5000 training iterations.
 - Learning Rate: The learning rate is 1.500E-04, which indicates the speed of the model's learning.
@@ -312,7 +312,7 @@ The generated model checkpoint path is set at /workspace/Megatron-DeepSpeed/chec
 ```
 # ll ./checkpoints/gpt2
 ```
-![图片](https://mmbiz.qpic.cn/mmbiz_png/akGXyic486nVOlkSPwLRLKFcNJkbOhVmibXBcWF0B32sRctcp8K7e4BDHib3qjHZicdlvCXUtFblibzHicusVFnJbupg/640?wx_fmt=png&tp=webp&wxfrom=5&wx_lazy=1&wx_co=1)
+![图片](images/wx-6a3bb68cf090.webp)
 
 
 
@@ -349,11 +349,11 @@ Nanotron (https://github.com/huggingface/nanotron.git) is a library for pretrain
 
 Nanotron currently supports a variety of parallel technologies:
 
-![图片](https://mmbiz.qpic.cn/mmbiz_png/akGXyic486nVrKpPt4AfhZd5LlvI4un2bGicZEUULKeia4se9nS6icqgkicnWJt22ySgZmibrI34SOcPdotgZVKLGuYw/640?wx_fmt=png&from=appmsg&tp=webp&wxfrom=5&wx_lazy=1&wx_co=1)
+![图片](images/wx-1c54ed563af4.webp)
 
 And it's roadmap are all very useful features too. Personally, I have a feeling FSDP will be integrated soon.
 
-![图片](https://mmbiz.qpic.cn/mmbiz_png/akGXyic486nVrKpPt4AfhZd5LlvI4un2b9ZTsjDMPnrNibZaoTg14AWsGj7uu2bXCnjjvZuQHJ5HXZ6dQHd8g4IQ/640?wx_fmt=png&from=appmsg&tp=webp&wxfrom=5&wx_lazy=1&wx_co=1)
+![图片](images/wx-1f75323677af.webp)
 
 
 
@@ -712,7 +712,7 @@ torchrun --nproc_per_node=1 run_generate.py --ckpt-path checkpoints/10/ --tp 1 -
 
 GPU resource consumed during training:
 
-![图片](https://mmbiz.qpic.cn/mmbiz_png/akGXyic486nVrKpPt4AfhZd5LlvI4un2bAiaGgQHoGONe2iaFWKCbOghN2AuPMDSUT44hPOCLVEUUDCyGRI67jdBg/640?wx_fmt=png&from=appmsg&tp=webp&wxfrom=5&wx_lazy=1&wx_co=1)
+![图片](images/wx-bd295055072a.webp)
 
 ---
 

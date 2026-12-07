@@ -66,7 +66,7 @@ This repository  introduces the differences between distillation and several oth
 
 Knowledge distillation is a machine learning technique that transfers knowledge from a larger, more complex model (often referred to as the "teacher" model) to a smaller, simpler model (referred to as the "student" model). This process enables the student model to achieve performance close to that of the teacher model while being more efficient and requiring fewer computational resources.
 
-![图片](https://mmbiz.qpic.cn/mmbiz_png/akGXyic486nVWziaVRS7EZczAsNXb9lBgS76lP31Flgt42fXYSMcKicj8OhHv1P7icYKP4bDicrk6IDpVyJauAhMV4A/640?wx_fmt=png&from=appmsg&tp=webp&wxfrom=5&wx_lazy=1&wx_co=1)
+![图片](images/wx-f23b2e488dd0.webp)
 
 The following is the working principle of knowledge distillation:
 
@@ -223,4 +223,4 @@ Student Model Accuracy: 0.78
 
 Final result:
 
-![](https://mmbiz.qpic.cn/mmbiz_png/akGXyic486nVWziaVRS7EZczAsNXb9lBgS99zarbKxC6Gf6ZNIQXZfNBCzqf8xvpSTiboSSQrUD6JsZbs8H2S80yA/640?wx_fmt=png&from=appmsg&tp=webp&wxfrom=5&wx_lazy=1&wx_co=1)
+![](images/wx-d38731bc6e88.webp)

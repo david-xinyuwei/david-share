@@ -931,7 +931,7 @@ Meta 的 Llama-3 405B 在 **16,384 个 H100 GPU** 上使用 3D 并行训练：
 - 优化器选择（SGD、Momentum、Adam、RMSProp...）
 - 速度与精度的平衡
 
-![算法挑战](https://mmbiz.qpic.cn/mmbiz_png/akGXyic486nULvQVPF4kv6lZzjBvUvz4sAUbicib5yRvLMzg1nP4szPjsLHhHJs4qcPlrvTXAIWzWKHfhYwic4OcZw/640?wx_fmt=png)
+![算法挑战](images/wx-e13c1820c41c.png)
 
 #### 工程挑战
 
@@ -944,7 +944,7 @@ Meta 的 Llama-3 405B 在 **16,384 个 H100 GPU** 上使用 3D 并行训练：
 - 训练框架选择（Horovod、TensorFlow、PaddlePaddle、PyTorch...）
 - 分布式 GPU 训练集群的搭建、管理和调度
 
-![工程挑战](https://mmbiz.qpic.cn/mmbiz_png/akGXyic486nULvQVPF4kv6lZzjBvUvz4sRPP6gdiaHlop4jvVqBTXebmIrMbeaNtOicQOK8XSJG0Rb9aviba5dMSkA/640?wx_fmt=png)
+![工程挑战](images/wx-05418cd723fb.png)
 
 NCCL 可以解决算法设计中的许多通信挑战。
 
@@ -956,13 +956,13 @@ NCCL 可以解决算法设计中的许多通信挑战。
 
 单 GPU 训练中，原始数据（图像、音频等）存储在数据库中。梯度用于更新参数，然后与下一批数据结合进行新一轮迭代，重复直到收敛。
 
-![单 GPU 训练](https://mmbiz.qpic.cn/mmbiz_png/akGXyic486nULvQVPF4kv6lZzjBvUvz4sXic5LmMOYWw0SgjdMWMNlv6xZPLE9fxUDUASibqSn6ZLS7KrfLJEX3vg/640?wx_fmt=png)
+![单 GPU 训练](images/wx-0d98aca18ce4.png)
 
 #### NCCL 在分布式训练中的角色
 
 在数据并行的分布式训练中，每个 GPU 从自己的数据生成梯度。这些梯度必须合并求和——需要 AllReduce 操作。NCCL 提供高效的并行梯度通信。AllReduce 后，每个 GPU 获得归约后的梯度并更新参数。
 
-![NCCL 分布式](https://mmbiz.qpic.cn/mmbiz_png/akGXyic486nUn63lp6VzO4uaIl1PDBuRhq6E1Eyqn1lf6RIbcxLWqE1LwOXSkibQIiahXlA9DZzSsxNu4FuKbnpeQ/640?wx_fmt=png)
+![NCCL 分布式](images/wx-c335ceb1f8d7.png)
 
 NCCL 缓冲区驻留在 GPU 内存中，支持多种网络互联。
 
@@ -970,7 +970,7 @@ NCCL 缓冲区驻留在 GPU 内存中，支持多种网络互联。
 
 NCCL 位于 GPU/CUDA 之上、训练框架之下。它与 cuDNN 和 cuBLAS 并行为深度学习提供库级支持。
 
-![NCCL 位置](https://mmbiz.qpic.cn/mmbiz_png/akGXyic486nUn63lp6VzO4uaIl1PDBuRhl3F6Q1HmagxxbJKk8GUgHsEicgWLSJusS59mnUT6v208waQTrtMariag/640?wx_fmt=png)
+![NCCL 位置](images/wx-aed963c73a5e.png)
 
 #### NCCL API 结构
 
@@ -985,9 +985,9 @@ NCCL API 分为五类：
 - AllReduce = AllGather + ReduceScatter
 - Broadcast 和 Reduce 互为逆操作
 
-![NCCL 操作](https://mmbiz.qpic.cn/mmbiz_png/akGXyic486nUn63lp6VzO4uaIl1PDBuRhcVwzdicibucXEj4R2azUmMNfBThHURMsicNnyzkJZQMkqk9fPDd780YSQ/640?wx_fmt=png)
+![NCCL 操作](images/wx-49e87dd9c3ec.png)
 
-![NCCL API](https://mmbiz.qpic.cn/mmbiz_png/akGXyic486nUn63lp6VzO4uaIl1PDBuRh7yzZ4Ry0G2BK7OyoriaicksvYcZrfRdpR3vDIxn9iaAYtCk80vvGONL3w/640?wx_fmt=png)
+![NCCL API](images/wx-dafeca6c66bc.png)
 
 ---
 
@@ -997,31 +997,31 @@ NCCL API 分为五类：
 
 一个 rank 接收所有 rank 的输入值的归约结果。例如，四个 rank 的四个值求和后发送到根 rank 2。
 
-![Reduce](https://mmbiz.qpic.cn/mmbiz_png/akGXyic486nXOKibrtfyGNS8O1tW0iarVN1S97tqMTeZXVpfhn42uYjK1mpBCYn7ShfLuicVBSCcia1Xp0AXsAmSGqA/640?wx_fmt=png)
+![Reduce](images/wx-4e0463207936.png)
 
 #### Broadcast
 
 所有 rank 从一个根 rank 接收数据。
 
-![Broadcast](https://mmbiz.qpic.cn/mmbiz_png/akGXyic486nXOKibrtfyGNS8O1tW0iarVN1L5K9YIdSQTBMmTIzcAw63yf533YJBpvxt7s7JS7yn3RsNeXLUcl3Og/640?wx_fmt=png)
+![Broadcast](images/wx-4a4f62809105.png)
 
 #### AllReduce
 
 每个 rank 接收所有 rank 输入值的归约结果。
 
-![AllReduce](https://mmbiz.qpic.cn/mmbiz_png/akGXyic486nXOKibrtfyGNS8O1tW0iarVN1t2ia9oSdYO8tguhOsKgjibhuI6r7YF86bUPuDEkMia6ojl6XtZs1zEdTA/640?wx_fmt=png)
+![AllReduce](images/wx-3d4033d0c62f.png)
 
 #### AllGather
 
 每个 rank 接收所有 rank 的聚合数据，按 rank 顺序排列。
 
-![AllGather](https://mmbiz.qpic.cn/mmbiz_png/akGXyic486nXOKibrtfyGNS8O1tW0iarVN1cJUHRLj9K9kibgyibMd3ykibxDlYHQ7RwUNxlClILAvn8CL3hTC2SnsSg/640?wx_fmt=png)
+![AllGather](images/wx-d314e98ba279.png)
 
 #### ReduceScatter
 
 输入值在各 rank 间归约，每个 rank 接收归约结果的一部分。
 
-![ReduceScatter](https://mmbiz.qpic.cn/mmbiz_png/akGXyic486nXOKibrtfyGNS8O1tW0iarVN1CyKCvaEKoVmxG950rUZ9vq8prlp6RiatssG1bEmuI08FLVPUcljSB4w/640?wx_fmt=png)
+![ReduceScatter](images/wx-18e44f3e1169.png)
 
 #### 点对点操作
 
@@ -1029,13 +1029,13 @@ NCCL API 分为五类：
 - **Gather**：多对一
 - **Scatter**：一对多
 
-![P2P 操作](https://mmbiz.qpic.cn/mmbiz_png/akGXyic486nXOKibrtfyGNS8O1tW0iarVN1o6J3Azm063bFibrCwWh7riaOsaHq5kwjplxS56gueDX1DcSHf0XRVL2g/640?wx_fmt=png)
+![P2P 操作](images/wx-dfa7ebe869bd.png)
 
-![Gather](https://mmbiz.qpic.cn/mmbiz_png/akGXyic486nXOKibrtfyGNS8O1tW0iarVN1xEveo90ofk1Xy1LiaF9hToLENTG0bLfbjJOxx24icv3lbNico401fE1FA/640?wx_fmt=png)
+![Gather](images/wx-a0b14dce404b.png)
 
-![Scatter](https://mmbiz.qpic.cn/mmbiz_png/akGXyic486nXOKibrtfyGNS8O1tW0iarVN1zicyzrxxECD0OFuxuZA4vH18SPbEfFenwMEU10nwCkw96FibIFV4VbibA/640?wx_fmt=png)
+![Scatter](images/wx-b86f1f9028b8.png)
 
-![All-to-All](https://mmbiz.qpic.cn/mmbiz_png/akGXyic486nXOKibrtfyGNS8O1tW0iarVN1aH2cYLoicMNwT62yBYMKx3GGDyModcFTXy758mUYBnN2sKV9IgFw7Kw/640?wx_fmt=png)
+![All-to-All](images/wx-83d8fe6a0ef2.png)
 
 ---
 
@@ -1059,7 +1059,7 @@ NCCL API 分为五类：
 
 MPI（消息传递接口）是经典的并行任务执行方法，在 HPC 中使用了数十年。它有 6 个基本函数：
 
-![MPI 函数](https://mmbiz.qpic.cn/mmbiz_png/akGXyic486nULvQVPF4kv6lZzjBvUvz4s3ibmQQswsX3naPpFb5Wnx6sFuiahMHc8VAnibicltuMHE46OmZKlOE1euQ/640?wx_fmt=png)
+![MPI 函数](images/wx-131a86a9fee0.png)
 
 MPI 需要节点间免密 SSH，从单个节点启动。`-H` 标志指定计算节点和进程数。
 
@@ -1081,13 +1081,13 @@ NCCL_DEBUG=INFO python -m torch.distributed.launch --nproc_per_node=8 --nnodes=2
 
 NCCL（NVIDIA 集合通信库）处理服务器内优化的 GPU 到 GPU 通信。MPI 处理跨服务器的任务调度。当 NGC 用 MPI 启动测试时，底层通信使用 NCCL。MPI 只负责进程管理和启动。
 
-![NCCL vs MPI](https://mmbiz.qpic.cn/mmbiz_png/akGXyic486nULvQVPF4kv6lZzjBvUvz4sVmqmTJHQ8cibGzpjiczGNe9Z0ICCn6WNdib4Nic7v7XNj4LMjT1nwKicgcg/640?wx_fmt=png)
+![NCCL vs MPI](images/wx-71d133e798a9.png)
 
 #### GPUDirect RDMA (GDR)
 
 跨节点 MPI 使用 GDR 时需要 NV_PEER_MEM。该模块加载在每个节点上。使用 GDR 时，GPU 和网卡必须在同一 PCIe 根复合体下——如果距离太远，性能可能反而下降。DGX1 和 DGX A100 需要 GPU 和网卡在同一 PCIe 交换机下。
 
-![GDR 性能](https://mmbiz.qpic.cn/mmbiz_png/akGXyic486nULvQVPF4kv6lZzjBvUvz4svZb9Ax2rZJ0zic6Dc8icLibpLMrlnYW46gSqYuJd1SRMnBRy62AicUwTQw/640?wx_fmt=png)
+![GDR 性能](images/wx-f69bd968c26f.png)
 
 ---
 
@@ -1099,17 +1099,17 @@ NCCL 有两种启动模式：
 
 NCCL 首先生成一个根线程，该线程向 NCCL 提供端口和 IP，然后 NCCL 广播给所有 rank。
 
-![启动模式 1](https://mmbiz.qpic.cn/mmbiz_png/akGXyic486nULvQVPF4kv6lZzjBvUvz4sUzdeJ0vC9ouFx2MIaQf2qeJDdS7ibxH9JMbvDzeiak8s29KBJXPC8e6A/640?wx_fmt=png)
+![启动模式 1](images/wx-bad30ba01d24.png)
 
 **模式 2：在所有并行 worker 上启动**
 
 在此模式下，NCCL 在每个 worker 上独立初始化 rank，然后将 rank 的 IP 和端口传递给引导根线程。
 
-![启动模式 2](https://mmbiz.qpic.cn/mmbiz_png/akGXyic486nULvQVPF4kv6lZzjBvUvz4sEK52IjnHE4IBV6OYZA3h9n5zS1GrBWuWBM9mNnm6U246OMTs6y8vOg/640?wx_fmt=png)
+![启动模式 2](images/wx-b4635c6f1c57.png)
 
 所有 rank 随后交换信息以形成 ring 或 tree 拓扑：
 
-![拓扑形成](https://mmbiz.qpic.cn/mmbiz_png/akGXyic486nULvQVPF4kv6lZzjBvUvz4sHO6EkAmKcZH9q3YKgVRZXia4MYLyr1J975dS6Y1dibQHVG0WpGc4NYBw/640?wx_fmt=png)
+![拓扑形成](images/wx-0a521e2a6b9c.png)
 
 #### NCCL Bootstrap
 
@@ -1122,27 +1122,27 @@ NCCL Bootstrap 使用 TCP/IP socket 连接作业中的各个 rank，提供带外
 3. **图连接** — 使用 PCI、NVLink 或 GDR 连接跨节点 GPU
 4. **CUDA 内核** — 优化归约和拷贝，最小化 SM 使用
 
-![NCCL 步骤](https://mmbiz.qpic.cn/mmbiz_png/akGXyic486nUn63lp6VzO4uaIl1PDBuRh7aewNj20GTRx4EsNpyK4GuFTVjYYziafDiaicjFzic7VGPNDKE40Fqjaxg/640?wx_fmt=png)
+![NCCL 步骤](images/wx-dc443ac16527.png)
 
 **步骤 1：拓扑发现**
 
 NCCL 发现：IB、NVLink、NVLink Switch 互联（包括 NVLink 到 CPU，如 Power9 和 Grace CPU）。VM 配置包括链路带宽信息也会被检测。
 
-![拓扑发现](https://mmbiz.qpic.cn/mmbiz_png/akGXyic486nUn63lp6VzO4uaIl1PDBuRhQwgdx0x29yEa36z8gCZ8doEGQMH6ianVZtPAicUzCiaZkh2psekpjv93w/640?wx_fmt=png)
+![拓扑发现](images/wx-415aa0d3fdc2.png)
 
 **步骤 2：图生成**
 
 拓扑发现后，NCCL 生成图。NCCL 默认计算不同的模型，根据硬件、网络条件和节点数估计延迟，然后选择最快的选项。Ring 有更高的带宽；Tree 有更低的延迟。
 
-![图类型](https://mmbiz.qpic.cn/mmbiz_png/akGXyic486nULvQVPF4kv6lZzjBvUvz4svZo1dkCaXd7ANoCDEWiaGJibibostPXo3EFmUxpQQ989lknFUOwjwZtbQ/640?wx_fmt=png)
+![图类型](images/wx-d9500333206d.png)
 
 **步骤 3：图连接**
 
 集合通信通过 GPU 内核建立。NCCL 使用写操作（更高效）。连接使用 PCI、NVLink 或 GDR。
 
-![图连接](https://mmbiz.qpic.cn/mmbiz_png/akGXyic486nULvQVPF4kv6lZzjBvUvz4sq2Sd2BJnPGKjw0QLC2NgeGwK3fvxyGrx6zbficO4UdyLfH2uicAazCqg/640?wx_fmt=png)
+![图连接](images/wx-b06a2c20c8a2.png)
 
-![GDR 缓冲区](https://mmbiz.qpic.cn/mmbiz_png/akGXyic486nULvQVPF4kv6lZzjBvUvz4s4xoMicwxJv0LfbrCEfI8lSLvkykojZ6QmIQ5FK37THUUibFXvoEvhicQg/640?wx_fmt=png)
+![GDR 缓冲区](images/wx-5d2d8d3f8563.png)
 
 使用 GDR 时，跨节点缓冲区不需要分配在主机内存中——直接使用设备内存。但仍需要 CPU 进程来发起 RDMA 拷贝操作。
 
@@ -1160,31 +1160,31 @@ NCCL 有三种通信算法：
 
 Ring 更容易达到满带宽。良好的拓扑检测对 Ring 性能至关重要——需要最优的环路径。
 
-![Ring](https://mmbiz.qpic.cn/mmbiz_png/akGXyic486nUKWwMLsxDY8vSFcXmjnvcHkuV7piaXeicMM34dPQYibOFVn2A0SsR6hXJZorpege1xWrs5TLibLzZNdQ/640?wx_fmt=png)
+![Ring](images/wx-a756daffc864.png)
 
 在传统 ring broadcast 中，数据未分块，总延迟随 GPU 数量线性增长。
 
-![Ring Broadcast](https://mmbiz.qpic.cn/mmbiz_png/akGXyic486nUKWwMLsxDY8vSFcXmjnvcH0jLvG9hDYm5IEYM5eMbq3eALn8mtFzZb9XibCnONObOWVnGwOckYttg/640?wx_fmt=png)
+![Ring Broadcast](images/wx-1ae5a01e8717.png)
 
 优化：将数据切分为消息。数据足够大且消息足够多时，节点数变得可以忽略。
 
-![优化后的 Ring](https://mmbiz.qpic.cn/mmbiz_png/akGXyic486nUKWwMLsxDY8vSFcXmjnvcHBguqNLsBqjveCW8Hy5qVaicfkR3dGSwEtQUcyU4FE2c3z5b4ZOMrpibg/640?wx_fmt=png)
+![优化后的 Ring](images/wx-d2c0ba38a35a.png)
 
 #### Tree（双二叉树）
 
 树总是成对使用。树对的目的是确保每个节点的发送/接收平衡。两棵树偏移一个位置，因此大多数节点各发送和接收两次。
 
-![Tree](https://mmbiz.qpic.cn/mmbiz_png/akGXyic486nUKWwMLsxDY8vSFcXmjnvcHqhK54dpOICQK7iaFSfxRiaL3ewZYMzQQQNRWyQMR3zpDtahEaMe70sNA/640?wx_fmt=png)
+![Tree](images/wx-15ebb5cb0b60.png)
 
 #### CollNet (SHARP)
 
 CollNet 使用 SHARP 技术——归约在交换机内部完成。
 
-![CollNet](https://mmbiz.qpic.cn/mmbiz_png/akGXyic486nUKWwMLsxDY8vSFcXmjnvcHFXZBVoQuhN83uibibX0AbxVTIasqx1Mjq8MB5sogKfHzyZGYhfRT7awQ/640?wx_fmt=png)
+![CollNet](images/wx-ce44cc4f960e.png)
 
 **SHARP 优势** vs. Tree：发送一次数据，接收最终结果（无中间结果）；有效双倍带宽且更少跳数；更低延迟。
 
-![SHARP vs Tree](https://mmbiz.qpic.cn/mmbiz_png/akGXyic486nULvQVPF4kv6lZzjBvUvz4s4CEvZrKJITC2DOuaLLlhu2AVlEYpaLYUibMVnLzInJ1HhHB2Uk9cCxw/640?wx_fmt=png)
+![SHARP vs Tree](images/wx-6f7012d65d29.png)
 
 #### Ring Channel 配置
 
@@ -1195,7 +1195,7 @@ CollNet 使用 SHARP 技术——归约在交换机内部完成。
 **节点间：**
 - 总是基于网卡数的双通道：2 × 网卡数
 
-![Channel 配置](https://mmbiz.qpic.cn/mmbiz_png/akGXyic486nXOKibrtfyGNS8O1tW0iarVN1CEZSMgQg7Fs0QG12WVktAnbeiaia5JzgFt11CRyht5T6pdLnfjkklG1A/640?wx_fmt=png)
+![Channel 配置](images/wx-bec061b91340.png)
 
 #### Tree 类型
 
@@ -1205,7 +1205,7 @@ NCCL tree 有三个子类型：
 - **Balanced Tree**：网卡流量在两个 GPU 间分割（tree parent + 一个 child 在第一个 GPU，第二个 child 在第二个 GPU）
 - **Split Tree**：网卡流量在两个 GPU 间分割（tree parent 在第一个 GPU，tree children 在第二个 GPU）
 
-![Tree 类型](https://mmbiz.qpic.cn/mmbiz_png/akGXyic486nXOKibrtfyGNS8O1tW0iarVN1cwXwobycd1KMZRAwWsS22UbouB2h260IL0ib7CiaxMs4BrPoGicaqnhww/640?wx_fmt=png)
+![Tree 类型](images/wx-97e64d387df9.png)
 
 Balanced tree 是最常见的默认选择；Basic tree 仅在 GPU 数量较少时使用。CollNet 取决于交换机支持。
 
@@ -1215,47 +1215,47 @@ Balanced tree 是最常见的默认选择；Basic tree 仅在 GPU 数量较少�
 
 AllReduce 是深度学习分布式训练中最常用的 NCCL 操作。目标是在所有机器间高效归约数据并将结果分发到每台机器。
 
-![AllReduce 目标](https://mmbiz.qpic.cn/mmbiz_png/akGXyic486nUKWwMLsxDY8vSFcXmjnvcHEzWja9ibEzgFNS5LYdpH3p4Cciau7vWSiam13tnj86ibP9yTxxZtcqiaFtg/640?wx_fmt=png)
+![AllReduce 目标](images/wx-d55ca1404bb6.png)
 
 #### 4 GPU 逐步演示
 
 数据被切分为块以最小化拷贝开销，最大化并发带宽。
 
-![4 GPU 设置](https://mmbiz.qpic.cn/mmbiz_png/akGXyic486nULvQVPF4kv6lZzjBvUvz4spZzpPURXGnUqmhIc9iaT9Xf0RImZ5Q4ib5klo45YMMnIvAibEurnzU3aA/640?wx_fmt=png)
+![4 GPU 设置](images/wx-4fbbe32263e7.png)
 
 **步骤 1**：每个 GPU 将数据拷贝到环中的下一个 GPU。
 
-![步骤 1](https://mmbiz.qpic.cn/mmbiz_png/akGXyic486nULvQVPF4kv6lZzjBvUvz4sKibbYyJ4jK1oZcZoBNnmnw06jt6BQw605HXOt1CHAoPhnMgzXbD58Fw/640?wx_fmt=png)
+![步骤 1](images/wx-e582fe5aa003.png)
 
 **步骤 2**：每个 GPU 将接收的数据与自己的数据累加，然后传递给下一个 GPU。
 
-![步骤 2](https://mmbiz.qpic.cn/mmbiz_png/akGXyic486nULvQVPF4kv6lZzjBvUvz4sHN1W3cCnJicCfRaziaRqwRqnyJ1ibqMeucIHicmN1YP4GsFPIIuOwcOmAg/640?wx_fmt=png)
+![步骤 2](images/wx-2f61963cefde.png)
 
 **步骤 3**：经过 3 轮通信（4 个 GPU），每个 GPU 都有了其他 3 个 GPU 数据之和。Reduce-Scatter 阶段完成。
 
-![步骤 3](https://mmbiz.qpic.cn/mmbiz_png/akGXyic486nULvQVPF4kv6lZzjBvUvz4sOe5AicyNnM1xw2Gy3QWxgwLLLqapqUFSqScp72oY2OwydY0mOKNpeqA/640?wx_fmt=png)
+![步骤 3](images/wx-4ef24cc761bd.png)
 
 **步骤 4-6**：Broadcast 阶段——每个 GPU 将其完成归约的块发送给下一个 GPU。
 
-![步骤 4](https://mmbiz.qpic.cn/mmbiz_png/akGXyic486nULvQVPF4kv6lZzjBvUvz4sT1YBS63dIDxnicqjEjI5m0c9K0y1YKwo1X4uUV0tgt4AsKCkplYLmbw/640?wx_fmt=png)
+![步骤 4](images/wx-ad5437607259.png)
 
-![步骤 5](https://mmbiz.qpic.cn/mmbiz_png/akGXyic486nULvQVPF4kv6lZzjBvUvz4sNCf0ricXRqjeLBmkPIBZ1Mo1bogiaPELsYQ0GniakZu6NSuibC9QlAVv8Q/640?wx_fmt=png)
+![步骤 5](images/wx-2fef0bf78f68.png)
 
-![步骤 6](https://mmbiz.qpic.cn/mmbiz_png/akGXyic486nULvQVPF4kv6lZzjBvUvz4s3eOjrliaIERibl8ImjOHB0ib0ePfbOTibH4WKpDibJamCPsDLLfZH9R0Giaw/640?wx_fmt=png)
+![步骤 6](images/wx-a9a718ee7676.png)
 
 **处理剩余块**：对每个数据块重复相同过程。
 
-![块 2a](https://mmbiz.qpic.cn/mmbiz_png/akGXyic486nULvQVPF4kv6lZzjBvUvz4sLTk60Xnb1pdfdPYL8YKserDAgdaG4icB4icDCxZ3m1ZxiavgW7K23acPw/640?wx_fmt=png)
+![块 2a](images/wx-c0fb2e95ca61.png)
 
-![块 2b](https://mmbiz.qpic.cn/mmbiz_png/akGXyic486nULvQVPF4kv6lZzjBvUvz4seHLejlbzV1vTl41uEZlZJuF2XXjN5uIRR6H5icyTHJ9AI01StFcpiadg/640?wx_fmt=png)
+![块 2b](images/wx-2d847e11c766.png)
 
 **最终结果**：AllReduce 完成——每个 GPU 都有全局归约后的数据。
 
-![AllReduce 完成](https://mmbiz.qpic.cn/mmbiz_png/akGXyic486nULvQVPF4kv6lZzjBvUvz4sl4wmLKWmAb9fUahJkCFZPV0Myp5k3HV14CS6m3RNVOsK7gdBV0Qialg/640?wx_fmt=png)
+![AllReduce 完成](images/wx-362864a21702.png)
 
 整个过程：Reduce → Scatter → Broadcast。
 
-![AllReduce 时序](https://mmbiz.qpic.cn/mmbiz_png/akGXyic486nUKWwMLsxDY8vSFcXmjnvcH6wBSgkvlwR9rYZMicia13VXLFuEvoQgbEPIFQ76GmT0LjAxxuIFOpAFA/640?wx_fmt=png)
+![AllReduce 时序](images/wx-7f8977f2bbab.png)
 
 ---
 
@@ -1267,19 +1267,19 @@ AllReduce 是深度学习分布式训练中最常用的 NCCL 操作。目标是�
 
 两个 NUMA 节点，共 8 个 GPU。每个 GPU 有 6 个 NVLink 连接。总单向带宽：150 GB/s。
 
-![NVLink V100](https://mmbiz.qpic.cn/mmbiz_png/akGXyic486nUKWwMLsxDY8vSFcXmjnvcH8p6ibOWHvuPoZ2f3dsiaMombolV2ghbiaeUeGKsibV4IlQxcxV4RDHsSFw/640?wx_fmt=png)
+![NVLink V100](images/wx-56888b7cf6a0.png)
 
 #### 最佳实践
 
 多 GPU 通信：节点内使用 NVLink，节点间使用 RDMA。
 
-![NVLink + RDMA](https://mmbiz.qpic.cn/mmbiz_png/akGXyic486nUKWwMLsxDY8vSFcXmjnvcHI2ILofaFtLch4XQLNPI4IM5IrrGk99riaYia3N7faYR1zMAqehwpTRLw/640?wx_fmt=png)
+![NVLink + RDMA](images/wx-933ee4704ebb.png)
 
 #### H100 NVLink Switch
 
 H100 引入了 NVLink Switch 连接，AlltoAll 成为新方向。
 
-![H100 NVSwitch](https://mmbiz.qpic.cn/mmbiz_png/akGXyic486nUKWwMLsxDY8vSFcXmjnvcHllicI2zzH3icCO5lThF7DNCSQmWzBXh5PsvT535NYE0icYFsFs4WHDbqA/640?wx_fmt=png)
+![H100 NVSwitch](images/wx-9225f922ec19.png)
 
 ---
 
@@ -1322,13 +1322,13 @@ NCCL 根据通道数和速度为每种算法构建延迟和带宽模型，然后
 
 DGX Superpod 是 NVIDIA 的 GPU 集群参考架构。逻辑架构分为计算服务器和管理服务器。
 
-![Superpod 逻辑](https://mmbiz.qpic.cn/mmbiz_png/akGXyic486nULvQVPF4kv6lZzjBvUvz4s0p0icExPbhaYsTibs3IIFPbtCqxI1x4PMricnDBHzanoRY0rfoupqDwGQ/640?wx_fmt=png)
+![Superpod 逻辑](images/wx-65eee9de6814.png)
 
 计算服务器栈：OS → CUDA → RoCE/IB → RDMA → NCCL/MPI。
 
 管理服务器包括：Provisioning Node、Login Node、Monitor Node、Load Balancing Node、UFM Node。
 
-![Superpod 管理](https://mmbiz.qpic.cn/mmbiz_png/akGXyic486nUn63lp6VzO4uaIl1PDBuRhTA2hs1zIicRFbRAkn68CeTS29ic2gibY3opxjoLbpoGA7JRrxDBxgMwug/640?wx_fmt=png)
+![Superpod 管理](images/wx-d4a522b74d8d.png)
 
 分布式系统要求：
 - 免密 SSH、统一文件系统、统一 UID/GID、统一软件栈
@@ -1361,7 +1361,7 @@ mpirun -bind-to none -H node1:1,node2:1 \
 
 Channel 信息显示生成的 ring 拓扑。NCCL 仅输出前 20 个 rank 的信息。
 
-![NCCL 日志 1](https://mmbiz.qpic.cn/mmbiz_png/akGXyic486nXOKibrtfyGNS8O1tW0iarVN1aZXyCDrTtfTPEx9guGZCR60K1mTiciceVrJHUY4Ro9rEdts8IaLScvUg/640?wx_fmt=png)
+![NCCL 日志 1](images/wx-547e5313fa53.png)
 
 示例：4 个节点，每个 8 个网卡，每个网卡形成 2 棵树 = 共 16 棵树。括号中的树编号 `[0-15]`：
 
@@ -1369,11 +1369,11 @@ Channel 信息显示生成的 ring 拓扑。NCCL 仅输出前 20 个 rank 的信
 NCCL INFO Trees [0] 19/-1/-1->18->17 [1] 19/-1/-1->18->16 ...
 ```
 
-![NCCL 日志 2](https://mmbiz.qpic.cn/mmbiz_png/akGXyic486nXOKibrtfyGNS8O1tW0iarVN1ickzDBib5MGmPic4ibr205tSTHWxJrZNK2T8uVRvNeLdmHoxHM85Vibbacw/640?wx_fmt=png)
+![NCCL 日志 2](images/wx-25e3c6bedfcf.png)
 
 可视化工具：https://github.com/ROCmSoftwarePlatform/rccl/tree/develop/tools/TopoVisual
 
-![NCCL 拓扑可视化](https://mmbiz.qpic.cn/mmbiz_png/akGXyic486nXOKibrtfyGNS8O1tW0iarVN1F3jOiblvVJQavzN0p1wvco4iaQy88xb6djFia8bicaP7DF1w3KMJCJuWeQ/640?wx_fmt=png)
+![NCCL 拓扑可视化](images/wx-71768498ca76.png)
 
 #### P2P 传输标签
 
@@ -1389,7 +1389,7 @@ P2P 传输是节点内的：
 - **in-place**：发送和接收使用同一缓冲区
 - **out-of-place**：发送和接收使用不同缓冲区
 
-![性能指标](https://mmbiz.qpic.cn/mmbiz_png/akGXyic486nXOKibrtfyGNS8O1tW0iarVN1yu7iaqfcu25hRI7DC1Z4DFOqHdF6KIAP4OREC5BWp7h3Hb1LB9Gz3gA/640?wx_fmt=png)
+![性能指标](images/wx-61d4ffe4ecee.png)
 
 #### NCCL XML 文件
 
@@ -1399,7 +1399,7 @@ P2P 传输是节点内的：
 - `id="2"`：CollNet 信息
 - 每个 channel 包含数据流序列；对于多节点，从网卡输入开始，经过 GPU，到网卡输出。
 
-![Graph XML](https://mmbiz.qpic.cn/mmbiz_png/akGXyic486nXOKibrtfyGNS8O1tW0iarVN1qibWibibFWCQ8qoDufJ6qtwpNxVPIq0V0qAR5VP60SLKT19CMgNUzgG4w/640?wx_fmt=png)
+![Graph XML](images/wx-20bad46902a6.png)
 
 **Topology XML**（`NCCL_TOPO_DUMP_FILE=topo.xml`）：导出服务器拓扑结构。
 
@@ -1462,7 +1462,7 @@ P2P 传输是节点内的：
 
 设置 `NCCL_DEBUG=WARN` 可以在返回错误前获得明确的警告信息。
 
-![故障排查](https://mmbiz.qpic.cn/mmbiz_png/akGXyic486nXOKibrtfyGNS8O1tW0iarVN1H3qKSjXGR9vicWyvxUNqiaiaeDueia8fD6QdicynZt5tick0pzKcEFuvUgjw/640?wx_fmt=png)
+![故障排查](images/wx-ed2d27b4b590.png)
 
 #### 调试步骤
 

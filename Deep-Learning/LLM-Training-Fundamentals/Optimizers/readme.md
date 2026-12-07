@@ -83,9 +83,9 @@ Experiments on different optimizer configurations were conducted on an A100 GPU,
   
 - **Training Time Performance of Paged Optimizer:** The impact of the paged optimizer on training time is not significant. Due to the smaller memory footprint of 8-bit quantized states, Paged AdamW 8-bit even runs faster than Paged AdamW 32-bit.  
 
-  ![图片](https://mmbiz.qpic.cn/mmbiz_png/akGXyic486nUVbeUKTR1HfW9WlRnPHUoFnMQkXMseDW2VNRibvQlfFcRWJmcyJ2KaadQx3qMm0rlzZn4q6cYCibGw/640?wx_fmt=png&from=appmsg&tp=webp&wxfrom=5&wx_lazy=1&wx_co=1)
+  ![图片](images/wx-138ab5adb015.webp)
 
-  ![图片](https://mmbiz.qpic.cn/mmbiz_png/akGXyic486nUVbeUKTR1HfW9WlRnPHUoFMdKIvqdOxNicJtntMKcq8Pltujv7RMLA2OLT331oNGLwyFEZ3pA1j8Q/640?wx_fmt=png&from=appmsg&tp=webp&wxfrom=5&wx_lazy=1&wx_co=1)
+  ![图片](images/wx-9e315cbc2350.webp)
 ## Summary  
 
 - **AdamW Optimizer:** Performs well in training large models, but high memory consumption is a major bottleneck.  

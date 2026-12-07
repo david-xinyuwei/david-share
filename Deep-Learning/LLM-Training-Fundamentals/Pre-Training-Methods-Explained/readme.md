@@ -167,11 +167,11 @@ trainer.train()
 
 Since the model is small, pre-training can be done with a single H100 GPU:
 
-![图片](https://mmbiz.qpic.cn/mmbiz_png/akGXyic486nW6dQWwELzZygpch9cW1IXx2ibRcepjvLcJVtoKRQiaeXdYWRhDl8L5OClic6Sj6RxibicXtQaEgF0iaibbg/640?wx_fmt=png&from=appmsg&tp=webp&wxfrom=5&wx_lazy=1&wx_co=1)
+![图片](images/wx-b121ed2dff77.webp)
 
 Training result is as following:
 
-![图片](https://mmbiz.qpic.cn/mmbiz_png/akGXyic486nW6dQWwELzZygpch9cW1IXx7daWmg4C8ziaIX8CCwt8rddGcLQKXYSODtEaPaDIsNTsy3h3mEuSIEg/640?wx_fmt=png&from=appmsg&tp=webp&wxfrom=5&wx_lazy=1&wx_co=1)
+![图片](images/wx-61c27553cdef.webp)
 
 ### Inference Validation
 
@@ -220,7 +220,7 @@ print(generated_text)
 
 Inference result is as following:
 
-![图片](https://mmbiz.qpic.cn/mmbiz_png/akGXyic486nW6dQWwELzZygpch9cW1IXxcGkvLgsa0lxoLEjNT4VSZLya26x2xOUYia7E3CCKC2ic9Q1NXS8nOJYw/640?wx_fmt=png&from=appmsg&tp=webp&wxfrom=5&wx_lazy=1&wx_co=1)
+![图片](images/wx-c57f58e7a803.webp)
 
 ---
 
@@ -256,7 +256,7 @@ Inference result is as following:
 
 HuggingFaceFW/fineweb-edu
 
-![图片](https://mmbiz.qpic.cn/mmbiz_png/akGXyic486nXuKlzcwrFh9ubbjR0YrsRiarDR33nXIIZwxichlova8J15sDr0LKhAen1T7HZcanoSURHE63Hibg8hQ/640?wx_fmt=png&from=appmsg&tp=webp&wxfrom=5&wx_lazy=1&wx_co=1)
+![图片](images/wx-44860e126113.webp)
 
 让我们来分析一下图片中展示的数据集。
 
@@ -432,7 +432,7 @@ Microsoft has released the instruction synthesizer on the Hugging Face Hub and p
 
 The current synthesizer model is based on the Mistral-7B model. The synthetic instruction-response pair method proposed by Microsoft is currently the best, outperforming previous methods like Ada-instruct. Future improvements can be made by fine-tuning larger models.
 
-![图片](https://mmbiz.qpic.cn/mmbiz_png/akGXyic486nUMSkAQiczzr9ldMddDev90QewnWVvkKCUNs1dFGpdXo4Jdcw9BO6op0XicSxzjhmEFFSUxdL9Ra7ibg/640?wx_fmt=png&from=appmsg&tp=webp&wxfrom=5&wx_lazy=1&wx_co=1)
+![图片](images/wx-5a3e1eb9634c.webp)
 
 ### Can Instruction Pre-Training Generate Labeled Data from Unlabeled Data?
 

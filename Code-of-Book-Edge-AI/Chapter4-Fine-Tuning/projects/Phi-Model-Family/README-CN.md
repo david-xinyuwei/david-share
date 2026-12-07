@@ -784,7 +784,7 @@ The **PTS method** is a significant innovation in Phi-4's training process:
 
 ### External Evaluation Benchmarks
 
- ![图片](https://mmbiz.qpic.cn/mmbiz_png/akGXyic486nXPwCwaqn52L0ARg6X0elQLOv0xDHC6hlSjib4841LpGt3Y9ibCiaIDnTwTQOG6BIibjz6h1HfKrTJiaMA/640?wx_fmt=png&from=appmsg&tp=webp&wxfrom=5&wx_lazy=1&wx_co=1)
+ ![图片](images/wx-7e259c30c48f.webp)
 Phi-4 demonstrates leading performance on multiple public evaluation benchmarks:
 
 - **MMLU (Massive Multitask Language Understanding)**: Achieved excellent results in complex multitask understanding tests.
@@ -1018,7 +1018,7 @@ Phi-3.5 MOE is a newly released model by Microsoft with 41.9 billion parameters.
   **So, what GPU is needed to fine-tune Phi-3.5 MOE?**
   With QLoRA, it can be done on a single H100 GPU.
 
-![图片](https://mmbiz.qpic.cn/mmbiz_png/akGXyic486nWFRBou752icFdNSurEI87dsK4zgoG1Mbb4EGPQxrsWBeuZU97xsic3aibxuLVknwibqSLxkEo4p5c5aQ/640?wx_fmt=png&from=appmsg&tp=webp&wxfrom=5&wx_lazy=1&wx_co=1)
+![图片](images/wx-c70a2cccdf05.webp)
 
 ### Phi-3.5 MOE SFT Code
 

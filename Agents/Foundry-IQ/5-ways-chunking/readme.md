@@ -258,7 +258,7 @@ Allow the LLM to act as an "agent" to analyze the text and generate or adjust ch
 - Relies on LLMs for analysis, which is computationally intensive.
 - The implementation process is relatively complex, requiring the integration of multiple technologies and methods.
 
-![图片](https://mmbiz.qpic.cn/mmbiz_png/akGXyic486nVrKpPt4AfhZd5LlvI4un2buoflDXYnibkeSUCjbicsNhqeFxf51DFtKRlMP58vMbuRmog5re3o2yNg/640?wx_fmt=png&from=appmsg&tp=webp&wxfrom=5&wx_lazy=1&wx_co=1)
+![图片](images/wx-01b1fb2065e0.webp)
 
 
 ## Chunking code

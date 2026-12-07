@@ -921,7 +921,7 @@ The deep learning stack from bottom to top:
 - Optimizer selection (SGD, Momentum, Adam, RMSProp...)
 - Balancing speed and accuracy
 
-![Algorithm Challenges](https://mmbiz.qpic.cn/mmbiz_png/akGXyic486nULvQVPF4kv6lZzjBvUvz4sAUbicib5yRvLMzg1nP4szPjsLHhHJs4qcPlrvTXAIWzWKHfhYwic4OcZw/640?wx_fmt=png)
+![Algorithm Challenges](images/wx-e13c1820c41c.png)
 
 #### Engineering Challenges
 
@@ -934,7 +934,7 @@ The deep learning stack from bottom to top:
 - Training framework selection (Horovod, TensorFlow, PaddlePaddle, PyTorch...)
 - Building, managing, and scheduling distributed GPU training clusters
 
-![Engineering Challenges](https://mmbiz.qpic.cn/mmbiz_png/akGXyic486nULvQVPF4kv6lZzjBvUvz4sRPP6gdiaHlop4jvVqBTXebmIrMbeaNtOicQOK8XSJG0Rb9aviba5dMSkA/640?wx_fmt=png)
+![Engineering Challenges](images/wx-05418cd723fb.png)
 
 NCCL can solve many of the communication challenges in algorithm design.
 
@@ -946,13 +946,13 @@ NCCL can solve many of the communication challenges in algorithm design.
 
 In single GPU training, raw data (images, audio, etc.) is stored in a database. Gradients are used to update parameters, which are then combined with the next batch for another iteration, repeating until convergence.
 
-![Single GPU Training](https://mmbiz.qpic.cn/mmbiz_png/akGXyic486nULvQVPF4kv6lZzjBvUvz4sXic5LmMOYWw0SgjdMWMNlv6xZPLE9fxUDUASibqSn6ZLS7KrfLJEX3vg/640?wx_fmt=png)
+![Single GPU Training](images/wx-0d98aca18ce4.png)
 
 #### NCCL in Distributed Training
 
 In data-parallel distributed training, each GPU produces its own gradients from its own data. These gradients must be merged and summed — requiring an AllReduce operation. NCCL provides efficient parallel gradient communication. After AllReduce, each GPU obtains the reduced gradient and updates its parameters.
 
-![NCCL Distributed](https://mmbiz.qpic.cn/mmbiz_png/akGXyic486nUn63lp6VzO4uaIl1PDBuRhq6E1Eyqn1lf6RIbcxLWqE1LwOXSkibQIiahXlA9DZzSsxNu4FuKbnpeQ/640?wx_fmt=png)
+![NCCL Distributed](images/wx-c335ceb1f8d7.png)
 
 NCCL buffers reside on GPU memory and support multiple network interconnects.
 
@@ -960,7 +960,7 @@ NCCL buffers reside on GPU memory and support multiple network interconnects.
 
 NCCL sits above GPU/CUDA and below training frameworks. It works alongside cuDNN and cuBLAS to provide deep learning library support.
 
-![NCCL Position](https://mmbiz.qpic.cn/mmbiz_png/akGXyic486nUn63lp6VzO4uaIl1PDBuRhl3F6Q1HmagxxbJKk8GUgHsEicgWLSJusS59mnUT6v208waQTrtMariag/640?wx_fmt=png)
+![NCCL Position](images/wx-aed963c73a5e.png)
 
 #### NCCL API Structure
 
@@ -975,9 +975,9 @@ Where:
 - AllReduce = AllGather + ReduceScatter
 - Broadcast and Reduce are inverses of each other
 
-![NCCL Operations](https://mmbiz.qpic.cn/mmbiz_png/akGXyic486nUn63lp6VzO4uaIl1PDBuRhcVwzdicibucXEj4R2azUmMNfBThHURMsicNnyzkJZQMkqk9fPDd780YSQ/640?wx_fmt=png)
+![NCCL Operations](images/wx-49e87dd9c3ec.png)
 
-![NCCL API](https://mmbiz.qpic.cn/mmbiz_png/akGXyic486nUn63lp6VzO4uaIl1PDBuRh7yzZ4Ry0G2BK7OyoriaicksvYcZrfRdpR3vDIxn9iaAYtCk80vvGONL3w/640?wx_fmt=png)
+![NCCL API](images/wx-dafeca6c66bc.png)
 
 ---
 
@@ -987,31 +987,31 @@ Where:
 
 One rank receives the reduced result from all ranks' input values. For example, four values across four ranks are summed and sent to root rank 2.
 
-![Reduce](https://mmbiz.qpic.cn/mmbiz_png/akGXyic486nXOKibrtfyGNS8O1tW0iarVN1S97tqMTeZXVpfhn42uYjK1mpBCYn7ShfLuicVBSCcia1Xp0AXsAmSGqA/640?wx_fmt=png)
+![Reduce](images/wx-4e0463207936.png)
 
 #### Broadcast
 
 All ranks receive data from one root rank.
 
-![Broadcast](https://mmbiz.qpic.cn/mmbiz_png/akGXyic486nXOKibrtfyGNS8O1tW0iarVN1L5K9YIdSQTBMmTIzcAw63yf533YJBpvxt7s7JS7yn3RsNeXLUcl3Og/640?wx_fmt=png)
+![Broadcast](images/wx-4a4f62809105.png)
 
 #### AllReduce
 
 Each rank receives the reduced result across all ranks' input values.
 
-![AllReduce](https://mmbiz.qpic.cn/mmbiz_png/akGXyic486nXOKibrtfyGNS8O1tW0iarVN1t2ia9oSdYO8tguhOsKgjibhuI6r7YF86bUPuDEkMia6ojl6XtZs1zEdTA/640?wx_fmt=png)
+![AllReduce](images/wx-3d4033d0c62f.png)
 
 #### AllGather
 
 Each rank receives aggregated data from all ranks, in rank order.
 
-![AllGather](https://mmbiz.qpic.cn/mmbiz_png/akGXyic486nXOKibrtfyGNS8O1tW0iarVN1cJUHRLj9K9kibgyibMd3ykibxDlYHQ7RwUNxlClILAvn8CL3hTC2SnsSg/640?wx_fmt=png)
+![AllGather](images/wx-d314e98ba279.png)
 
 #### ReduceScatter
 
 Input values are reduced across ranks, each rank receives a portion of the reduced result.
 
-![ReduceScatter](https://mmbiz.qpic.cn/mmbiz_png/akGXyic486nXOKibrtfyGNS8O1tW0iarVN1CyKCvaEKoVmxG950rUZ9vq8prlp6RiatssG1bEmuI08FLVPUcljSB4w/640?wx_fmt=png)
+![ReduceScatter](images/wx-18e44f3e1169.png)
 
 #### Point-to-Point Operations
 
@@ -1019,13 +1019,13 @@ Input values are reduced across ranks, each rank receives a portion of the reduc
 - **Gather**: Many-to-one
 - **Scatter**: One-to-many
 
-![P2P Operations](https://mmbiz.qpic.cn/mmbiz_png/akGXyic486nXOKibrtfyGNS8O1tW0iarVN1o6J3Azm063bFibrCwWh7riaOsaHq5kwjplxS56gueDX1DcSHf0XRVL2g/640?wx_fmt=png)
+![P2P Operations](images/wx-dfa7ebe869bd.png)
 
-![Gather](https://mmbiz.qpic.cn/mmbiz_png/akGXyic486nXOKibrtfyGNS8O1tW0iarVN1xEveo90ofk1Xy1LiaF9hToLENTG0bLfbjJOxx24icv3lbNico401fE1FA/640?wx_fmt=png)
+![Gather](images/wx-a0b14dce404b.png)
 
-![Scatter](https://mmbiz.qpic.cn/mmbiz_png/akGXyic486nXOKibrtfyGNS8O1tW0iarVN1zicyzrxxECD0OFuxuZA4vH18SPbEfFenwMEU10nwCkw96FibIFV4VbibA/640?wx_fmt=png)
+![Scatter](images/wx-b86f1f9028b8.png)
 
-![All-to-All](https://mmbiz.qpic.cn/mmbiz_png/akGXyic486nXOKibrtfyGNS8O1tW0iarVN1aH2cYLoicMNwT62yBYMKx3GGDyModcFTXy758mUYBnN2sKV9IgFw7Kw/640?wx_fmt=png)
+![All-to-All](images/wx-83d8fe6a0ef2.png)
 
 ---
 
@@ -1049,7 +1049,7 @@ Input values are reduced across ranks, each rank receives a portion of the reduc
 
 MPI (Message Passing Interface) is a classic parallel task execution method, heavily used in HPC for decades. It has 6 basic functions:
 
-![MPI Functions](https://mmbiz.qpic.cn/mmbiz_png/akGXyic486nULvQVPF4kv6lZzjBvUvz4s3ibmQQswsX3naPpFb5Wnx6sFuiahMHc8VAnibicltuMHE46OmZKlOE1euQ/640?wx_fmt=png)
+![MPI Functions](images/wx-131a86a9fee0.png)
 
 MPI requires passwordless SSH between nodes and is launched from a single node. The `-H` flag specifies compute nodes and process counts.
 
@@ -1071,13 +1071,13 @@ NCCL_DEBUG=INFO python -m torch.distributed.launch --nproc_per_node=8 --nnodes=2
 
 NCCL (NVIDIA Collective Communication Library) handles optimized GPU-to-GPU communication within a server. MPI handles cross-server task scheduling. When NGC launches tests with MPI, the underlying communication uses NCCL. MPI only does process management and launch.
 
-![NCCL vs MPI](https://mmbiz.qpic.cn/mmbiz_png/akGXyic486nULvQVPF4kv6lZzjBvUvz4sVmqmTJHQ8cibGzpjiczGNe9Z0ICCn6WNdib4Nic7v7XNj4LMjT1nwKicgcg/640?wx_fmt=png)
+![NCCL vs MPI](images/wx-71d133e798a9.png)
 
 #### GPUDirect RDMA (GDR)
 
 NV_PEER_MEM is required for cross-node MPI with GDR. This module is loaded on every node. When using GDR, GPU and NIC must be under the same PCIe root complex — if too far apart, performance may actually degrade. DGX1 and DGX A100 require GPU and NIC under the same PCIe switch.
 
-![GDR Performance](https://mmbiz.qpic.cn/mmbiz_png/akGXyic486nULvQVPF4kv6lZzjBvUvz4svZb9Ax2rZJ0zic6Dc8icLibpLMrlnYW46gSqYuJd1SRMnBRy62AicUwTQw/640?wx_fmt=png)
+![GDR Performance](images/wx-f69bd968c26f.png)
 
 ---
 
@@ -1089,17 +1089,17 @@ NCCL has two startup modes:
 
 NCCL first spawns a root thread, which provides port and IP to NCCL, then NCCL broadcasts to all ranks.
 
-![Startup Mode 1](https://mmbiz.qpic.cn/mmbiz_png/akGXyic486nULvQVPF4kv6lZzjBvUvz4sUzdeJ0vC9ouFx2MIaQf2qeJDdS7ibxH9JMbvDzeiak8s29KBJXPC8e6A/640?wx_fmt=png)
+![Startup Mode 1](images/wx-bad30ba01d24.png)
 
 **Mode 2: Launch on all parallel workers**
 
 In this mode, NCCL initializes rank independently on each worker, then passes rank IP and port to the bootstrap root thread.
 
-![Startup Mode 2](https://mmbiz.qpic.cn/mmbiz_png/akGXyic486nULvQVPF4kv6lZzjBvUvz4sEK52IjnHE4IBV6OYZA3h9n5zS1GrBWuWBM9mNnm6U246OMTs6y8vOg/640?wx_fmt=png)
+![Startup Mode 2](images/wx-b4635c6f1c57.png)
 
 All ranks then exchange information to form ring or tree topologies:
 
-![Topology Formation](https://mmbiz.qpic.cn/mmbiz_png/akGXyic486nULvQVPF4kv6lZzjBvUvz4sHO6EkAmKcZH9q3YKgVRZXia4MYLyr1J975dS6Y1dibQHVG0WpGc4NYBw/640?wx_fmt=png)
+![Topology Formation](images/wx-0a521e2a6b9c.png)
 
 #### NCCL Bootstrap
 
@@ -1112,27 +1112,27 @@ NCCL Bootstrap uses TCP/IP sockets to connect ranks within a job, providing an o
 3. **Graph Connect** — Connect GPUs across nodes using PCI, NVLink, or GDR
 4. **CUDA Kernel** — Optimize reductions and copies, minimize SM usage
 
-![NCCL Steps](https://mmbiz.qpic.cn/mmbiz_png/akGXyic486nUn63lp6VzO4uaIl1PDBuRh7aewNj20GTRx4EsNpyK4GuFTVjYYziafDiaicjFzic7VGPNDKE40Fqjaxg/640?wx_fmt=png)
+![NCCL Steps](images/wx-dc443ac16527.png)
 
 **Step 1: Topology Discovery**
 
 NCCL discovers: IB, NVLink, NVLink Switch interconnects (including NVLink to CPU, e.g., Power9 and Grace CPU). VM configurations including link bandwidth information are also detected.
 
-![Topology Discovery](https://mmbiz.qpic.cn/mmbiz_png/akGXyic486nUn63lp6VzO4uaIl1PDBuRhQwgdx0x29yEa36z8gCZ8doEGQMH6ianVZtPAicUzCiaZkh2psekpjv93w/640?wx_fmt=png)
+![Topology Discovery](images/wx-415aa0d3fdc2.png)
 
 **Step 2: Graph Generation**
 
 After topology discovery, NCCL generates graphs. NCCL calculates different models by default, estimates latency based on hardware, network conditions, and node count, then selects the fastest option. Ring has higher bandwidth; tree has lower latency.
 
-![Graph Types](https://mmbiz.qpic.cn/mmbiz_png/akGXyic486nULvQVPF4kv6lZzjBvUvz4svZo1dkCaXd7ANoCDEWiaGJibibostPXo3EFmUxpQQ989lknFUOwjwZtbQ/640?wx_fmt=png)
+![Graph Types](images/wx-d9500333206d.png)
 
 **Step 3: Graph Connect**
 
 Collective communication is established through GPU kernels. NCCL uses write operations (more efficient). Connections use PCI, NVLink, or GDR.
 
-![Graph Connect](https://mmbiz.qpic.cn/mmbiz_png/akGXyic486nULvQVPF4kv6lZzjBvUvz4sq2Sd2BJnPGKjw0QLC2NgeGwK3fvxyGrx6zbficO4UdyLfH2uicAazCqg/640?wx_fmt=png)
+![Graph Connect](images/wx-b06a2c20c8a2.png)
 
-![GDR Buffer](https://mmbiz.qpic.cn/mmbiz_png/akGXyic486nULvQVPF4kv6lZzjBvUvz4s4xoMicwxJv0LfbrCEfI8lSLvkykojZ6QmIQ5FK37THUUibFXvoEvhicQg/640?wx_fmt=png)
+![GDR Buffer](images/wx-5d2d8d3f8563.png)
 
 With GDR, cross-node buffers don't need to be allocated in host memory — device memory is used directly. However, a CPU process is still needed to initiate RDMA copy operations.
 
@@ -1150,31 +1150,31 @@ NCCL has three communication algorithms:
 
 Ring is easier to achieve full bandwidth. Good topology detection is critical for ring performance — it needs an optimal ring path.
 
-![Ring](https://mmbiz.qpic.cn/mmbiz_png/akGXyic486nUKWwMLsxDY8vSFcXmjnvcHkuV7piaXeicMM34dPQYibOFVn2A0SsR6hXJZorpege1xWrs5TLibLzZNdQ/640?wx_fmt=png)
+![Ring](images/wx-a756daffc864.png)
 
 In traditional ring broadcast, data is not chunked, so total latency scales with GPU count.
 
-![Ring Broadcast](https://mmbiz.qpic.cn/mmbiz_png/akGXyic486nUKWwMLsxDY8vSFcXmjnvcH0jLvG9hDYm5IEYM5eMbq3eALn8mtFzZb9XibCnONObOWVnGwOckYttg/640?wx_fmt=png)
+![Ring Broadcast](images/wx-1ae5a01e8717.png)
 
 Optimization: split data into messages. With sufficiently large data and many messages, node count becomes negligible.
 
-![Optimized Ring](https://mmbiz.qpic.cn/mmbiz_png/akGXyic486nUKWwMLsxDY8vSFcXmjnvcHBguqNLsBqjveCW8Hy5qVaicfkR3dGSwEtQUcyU4FE2c3z5b4ZOMrpibg/640?wx_fmt=png)
+![Optimized Ring](images/wx-d2c0ba38a35a.png)
 
 #### Tree (Double Binary Tree)
 
 Trees are always used in pairs. The purpose of tree pairs is to ensure balanced send/receive per node. Two trees are offset by one position, so most nodes send and receive twice each.
 
-![Tree](https://mmbiz.qpic.cn/mmbiz_png/akGXyic486nUKWwMLsxDY8vSFcXmjnvcHqhK54dpOICQK7iaFSfxRiaL3ewZYMzQQQNRWyQMR3zpDtahEaMe70sNA/640?wx_fmt=png)
+![Tree](images/wx-15ebb5cb0b60.png)
 
 #### CollNet (SHARP)
 
 CollNet uses SHARP technology — reductions happen inside the switch itself.
 
-![CollNet](https://mmbiz.qpic.cn/mmbiz_png/akGXyic486nUKWwMLsxDY8vSFcXmjnvcHFXZBVoQuhN83uibibX0AbxVTIasqx1Mjq8MB5sogKfHzyZGYhfRT7awQ/640?wx_fmt=png)
+![CollNet](images/wx-ce44cc4f960e.png)
 
 **SHARP advantages** vs. Tree: Send data once, receive final result (no intermediate results); effective double bandwidth with fewer hops; lower latency.
 
-![SHARP vs Tree](https://mmbiz.qpic.cn/mmbiz_png/akGXyic486nULvQVPF4kv6lZzjBvUvz4s4CEvZrKJITC2DOuaLLlhu2AVlEYpaLYUibMVnLzInJ1HhHB2Uk9cCxw/640?wx_fmt=png)
+![SHARP vs Tree](images/wx-6f7012d65d29.png)
 
 #### Ring Channel Configuration
 
@@ -1185,7 +1185,7 @@ CollNet uses SHARP technology — reductions happen inside the switch itself.
 **Inter-node:**
 - Always double channels based on NIC count: 2 × number of NICs
 
-![Channel Config](https://mmbiz.qpic.cn/mmbiz_png/akGXyic486nXOKibrtfyGNS8O1tW0iarVN1CEZSMgQg7Fs0QG12WVktAnbeiaia5JzgFt11CRyht5T6pdLnfjkklG1A/640?wx_fmt=png)
+![Channel Config](images/wx-bec061b91340.png)
 
 #### Tree Types
 
@@ -1195,7 +1195,7 @@ NCCL tree has three subtypes:
 - **Balanced Tree**: NIC traffic split between two GPUs (tree parent + one child on first GPU, second child on second GPU)
 - **Split Tree**: NIC traffic split between two GPUs (tree parent on first GPU, tree children on second GPU)
 
-![Tree Types](https://mmbiz.qpic.cn/mmbiz_png/akGXyic486nXOKibrtfyGNS8O1tW0iarVN1cwXwobycd1KMZRAwWsS22UbouB2h260IL0ib7CiaxMs4BrPoGicaqnhww/640?wx_fmt=png)
+![Tree Types](images/wx-97e64d387df9.png)
 
 Balanced tree is the most common default; basic tree is used only when GPU count is small. CollNet depends on switch support.
 
@@ -1205,47 +1205,47 @@ Balanced tree is the most common default; basic tree is used only when GPU count
 
 AllReduce is the most frequently used NCCL operation in deep learning distributed training. The goal is to efficiently reduce data across all machines and distribute the result to every machine.
 
-![AllReduce Goal](https://mmbiz.qpic.cn/mmbiz_png/akGXyic486nUKWwMLsxDY8vSFcXmjnvcHEzWja9ibEzgFNS5LYdpH3p4Cciau7vWSiam13tnj86ibP9yTxxZtcqiaFtg/640?wx_fmt=png)
+![AllReduce Goal](images/wx-d55ca1404bb6.png)
 
 #### Step-by-Step with 4 GPUs
 
 Data is split into chunks to minimize copy overhead and maximize concurrent bandwidth.
 
-![4 GPU Setup](https://mmbiz.qpic.cn/mmbiz_png/akGXyic486nULvQVPF4kv6lZzjBvUvz4spZzpPURXGnUqmhIc9iaT9Xf0RImZ5Q4ib5klo45YMMnIvAibEurnzU3aA/640?wx_fmt=png)
+![4 GPU Setup](images/wx-4fbbe32263e7.png)
 
 **Step 1**: Each GPU copies its data to the next GPU in the ring.
 
-![Step 1](https://mmbiz.qpic.cn/mmbiz_png/akGXyic486nULvQVPF4kv6lZzjBvUvz4sKibbYyJ4jK1oZcZoBNnmnw06jt6BQw605HXOt1CHAoPhnMgzXbD58Fw/640?wx_fmt=png)
+![Step 1](images/wx-e582fe5aa003.png)
 
 **Step 2**: Each GPU accumulates the received data with its own data, then passes the result to the next GPU.
 
-![Step 2](https://mmbiz.qpic.cn/mmbiz_png/akGXyic486nULvQVPF4kv6lZzjBvUvz4sHN1W3cCnJicCfRaziaRqwRqnyJ1ibqMeucIHicmN1YP4GsFPIIuOwcOmAg/640?wx_fmt=png)
+![Step 2](images/wx-2f61963cefde.png)
 
 **Step 3**: After 3 rounds of communication (for 4 GPUs), each GPU has the sum of 3 other GPUs' data. This completes the Reduce-Scatter phase.
 
-![Step 3](https://mmbiz.qpic.cn/mmbiz_png/akGXyic486nULvQVPF4kv6lZzjBvUvz4sOe5AicyNnM1xw2Gy3QWxgwLLLqapqUFSqScp72oY2OwydY0mOKNpeqA/640?wx_fmt=png)
+![Step 3](images/wx-4ef24cc761bd.png)
 
 **Steps 4-6**: Broadcast phase — each GPU sends its completed reduction chunk to the next GPU.
 
-![Step 4](https://mmbiz.qpic.cn/mmbiz_png/akGXyic486nULvQVPF4kv6lZzjBvUvz4sT1YBS63dIDxnicqjEjI5m0c9K0y1YKwo1X4uUV0tgt4AsKCkplYLmbw/640?wx_fmt=png)
+![Step 4](images/wx-ad5437607259.png)
 
-![Step 5](https://mmbiz.qpic.cn/mmbiz_png/akGXyic486nULvQVPF4kv6lZzjBvUvz4sNCf0ricXRqjeLBmkPIBZ1Mo1bogiaPELsYQ0GniakZu6NSuibC9QlAVv8Q/640?wx_fmt=png)
+![Step 5](images/wx-2fef0bf78f68.png)
 
-![Step 6](https://mmbiz.qpic.cn/mmbiz_png/akGXyic486nULvQVPF4kv6lZzjBvUvz4s3eOjrliaIERibl8ImjOHB0ib0ePfbOTibH4WKpDibJamCPsDLLfZH9R0Giaw/640?wx_fmt=png)
+![Step 6](images/wx-a9a718ee7676.png)
 
 **Processing remaining chunks**: The same process repeats for each data chunk.
 
-![Chunk 2a](https://mmbiz.qpic.cn/mmbiz_png/akGXyic486nULvQVPF4kv6lZzjBvUvz4sLTk60Xnb1pdfdPYL8YKserDAgdaG4icB4icDCxZ3m1ZxiavgW7K23acPw/640?wx_fmt=png)
+![Chunk 2a](images/wx-c0fb2e95ca61.png)
 
-![Chunk 2b](https://mmbiz.qpic.cn/mmbiz_png/akGXyic486nULvQVPF4kv6lZzjBvUvz4seHLejlbzV1vTl41uEZlZJuF2XXjN5uIRR6H5icyTHJ9AI01StFcpiadg/640?wx_fmt=png)
+![Chunk 2b](images/wx-2d847e11c766.png)
 
 **Final result**: AllReduce complete — every GPU has the globally reduced data.
 
-![AllReduce Complete](https://mmbiz.qpic.cn/mmbiz_png/akGXyic486nULvQVPF4kv6lZzjBvUvz4sl4wmLKWmAb9fUahJkCFZPV0Myp5k3HV14CS6m3RNVOsK7gdBV0Qialg/640?wx_fmt=png)
+![AllReduce Complete](images/wx-362864a21702.png)
 
 The entire process: Reduce → Scatter → Broadcast.
 
-![AllReduce Timing](https://mmbiz.qpic.cn/mmbiz_png/akGXyic486nUKWwMLsxDY8vSFcXmjnvcH6wBSgkvlwR9rYZMicia13VXLFuEvoQgbEPIFQ76GmT0LjAxxuIFOpAFA/640?wx_fmt=png)
+![AllReduce Timing](images/wx-7f8977f2bbab.png)
 
 ---
 
@@ -1257,19 +1257,19 @@ Understanding ring network limitations helps explain why DGX uses NVLink for dat
 
 Two NUMA nodes with 8 GPUs total. Each GPU has 6 NVLink connections. Total unidirectional bandwidth: 150 GB/s.
 
-![NVLink V100](https://mmbiz.qpic.cn/mmbiz_png/akGXyic486nUKWwMLsxDY8vSFcXmjnvcH8p6ibOWHvuPoZ2f3dsiaMombolV2ghbiaeUeGKsibV4IlQxcxV4RDHsSFw/640?wx_fmt=png)
+![NVLink V100](images/wx-56888b7cf6a0.png)
 
 #### Best Practice
 
 For multi-GPU communication: intra-node uses NVLink, inter-node uses RDMA.
 
-![NVLink + RDMA](https://mmbiz.qpic.cn/mmbiz_png/akGXyic486nUKWwMLsxDY8vSFcXmjnvcHI2ILofaFtLch4XQLNPI4IM5IrrGk99riaYia3N7faYR1zMAqehwpTRLw/640?wx_fmt=png)
+![NVLink + RDMA](images/wx-933ee4704ebb.png)
 
 #### H100 NVLink Switch
 
 H100 introduces NVLink Switch connectivity, with AlltoAll becoming a new direction.
 
-![H100 NVSwitch](https://mmbiz.qpic.cn/mmbiz_png/akGXyic486nUKWwMLsxDY8vSFcXmjnvcHllicI2zzH3icCO5lThF7DNCSQmWzBXh5PsvT535NYE0icYFsFs4WHDbqA/640?wx_fmt=png)
+![H100 NVSwitch](images/wx-9225f922ec19.png)
 
 ---
 
@@ -1312,13 +1312,13 @@ NCCL builds latency and bandwidth models for each algorithm based on channel cou
 
 DGX Superpod is NVIDIA's GPU cluster reference architecture. The logical architecture divides into compute servers and admin management servers.
 
-![Superpod Logic](https://mmbiz.qpic.cn/mmbiz_png/akGXyic486nULvQVPF4kv6lZzjBvUvz4s0p0icExPbhaYsTibs3IIFPbtCqxI1x4PMricnDBHzanoRY0rfoupqDwGQ/640?wx_fmt=png)
+![Superpod Logic](images/wx-65eee9de6814.png)
 
 Compute servers stack: OS → CUDA → RoCE/IB → RDMA → NCCL/MPI.
 
 Admin servers include: Provisioning Node, Login Node, Monitor Node, Load Balancing Node, UFM Node.
 
-![Superpod Admin](https://mmbiz.qpic.cn/mmbiz_png/akGXyic486nUn63lp6VzO4uaIl1PDBuRhTA2hs1zIicRFbRAkn68CeTS29ic2gibY3opxjoLbpoGA7JRrxDBxgMwug/640?wx_fmt=png)
+![Superpod Admin](images/wx-d4a522b74d8d.png)
 
 Distributed system requirements:
 - Passwordless SSH, unified file system, unified UID/GID, unified software stack
@@ -1351,7 +1351,7 @@ mpirun -bind-to none -H node1:1,node2:1 \
 
 Channel information shows the generated ring topology. NCCL only outputs information for the first 20 ranks.
 
-![NCCL Log 1](https://mmbiz.qpic.cn/mmbiz_png/akGXyic486nXOKibrtfyGNS8O1tW0iarVN1aZXyCDrTtfTPEx9guGZCR60K1mTiciceVrJHUY4Ro9rEdts8IaLScvUg/640?wx_fmt=png)
+![NCCL Log 1](images/wx-547e5313fa53.png)
 
 Example: 4 nodes, 8 NICs each, each NIC forms 2 trees = 16 trees total. Tree numbers in brackets `[0-15]`:
 
@@ -1359,11 +1359,11 @@ Example: 4 nodes, 8 NICs each, each NIC forms 2 trees = 16 trees total. Tree num
 NCCL INFO Trees [0] 19/-1/-1->18->17 [1] 19/-1/-1->18->16 ...
 ```
 
-![NCCL Log 2](https://mmbiz.qpic.cn/mmbiz_png/akGXyic486nXOKibrtfyGNS8O1tW0iarVN1ickzDBib5MGmPic4ibr205tSTHWxJrZNK2T8uVRvNeLdmHoxHM85Vibbacw/640?wx_fmt=png)
+![NCCL Log 2](images/wx-25e3c6bedfcf.png)
 
 Visualization tool: https://github.com/ROCmSoftwarePlatform/rccl/tree/develop/tools/TopoVisual
 
-![NCCL Topo Visual](https://mmbiz.qpic.cn/mmbiz_png/akGXyic486nXOKibrtfyGNS8O1tW0iarVN1F3jOiblvVJQavzN0p1wvco4iaQy88xb6djFia8bicaP7DF1w3KMJCJuWeQ/640?wx_fmt=png)
+![NCCL Topo Visual](images/wx-71768498ca76.png)
 
 #### P2P Transport Labels
 
@@ -1379,7 +1379,7 @@ P2P transport is intra-node:
 - **in-place**: Send and receive use the same buffer
 - **out-of-place**: Send and receive use different buffers
 
-![Performance Metrics](https://mmbiz.qpic.cn/mmbiz_png/akGXyic486nXOKibrtfyGNS8O1tW0iarVN1yu7iaqfcu25hRI7DC1Z4DFOqHdF6KIAP4OREC5BWp7h3Hb1LB9Gz3gA/640?wx_fmt=png)
+![Performance Metrics](images/wx-61d4ffe4ecee.png)
 
 #### NCCL XML Files
 
@@ -1389,7 +1389,7 @@ P2P transport is intra-node:
 - `id="2"`: CollNet information
 - Each channel contains data flow sequences; for multi-node, it starts from NIC input, through GPU, to NIC output.
 
-![Graph XML](https://mmbiz.qpic.cn/mmbiz_png/akGXyic486nXOKibrtfyGNS8O1tW0iarVN1qibWibibFWCQ8qoDufJ6qtwpNxVPIq0V0qAR5VP60SLKT19CMgNUzgG4w/640?wx_fmt=png)
+![Graph XML](images/wx-20bad46902a6.png)
 
 **Topology XML** (`NCCL_TOPO_DUMP_FILE=topo.xml`): Dumps server topology structure.
 
@@ -1452,7 +1452,7 @@ Reference: https://docs.nvidia.com/deeplearning/sdk/nccl-developer-guide/docs/tr
 
 Set `NCCL_DEBUG=WARN` to get explicit warning messages before errors are returned.
 
-![Troubleshooting](https://mmbiz.qpic.cn/mmbiz_png/akGXyic486nXOKibrtfyGNS8O1tW0iarVN1H3qKSjXGR9vicWyvxUNqiaiaeDueia8fD6QdicynZt5tick0pzKcEFuvUgjw/640?wx_fmt=png)
+![Troubleshooting](images/wx-ed2d27b4b590.png)
 
 #### Debugging Steps
 

@@ -26,7 +26,7 @@ By specifying a Persona, I can obtain character description information, and the
 The following image shows the initial information obtained based on the Programmer Persona from argilla/FinePersonas-v0.1.
 At this stage, the dataset only contains the description of the Persona:
 
-![图片](https://mmbiz.qpic.cn/mmbiz_png/akGXyic486nXVtjAv87FxXtEsgloFeiahnPupcFLn55nWCn2lC0ac4nPTu9iaN84zKZI8M1O58uIwO4ibc7zqX3qeA/640?wx_fmt=png&from=appmsg&tp=webp&wxfrom=5&wx_lazy=1&wx_co=1)
+![图片](images/wx-da28016f599a.webp)
 
 The code I used: 1.generatedata.py
 
@@ -72,11 +72,11 @@ In this step, based on the Personas descriptions obtained from HF and the Prompt
 
 ### Generate questions using 4o
 
-![图片](https://mmbiz.qpic.cn/mmbiz_png/akGXyic486nXVtjAv87FxXtEsgloFeiahnjquZVnLicFMwSGzNrrgC8PU2bF8KCXM2jsOpEtyYRsA5Hta9wm0bBdA/640?wx_fmt=png&from=appmsg&tp=webp&wxfrom=5&wx_lazy=1&wx_co=1)
+![图片](images/wx-71f9facc1db4.webp)
 
 Generate answers using 4o
 
-![图片](https://mmbiz.qpic.cn/mmbiz_png/akGXyic486nXVtjAv87FxXtEsgloFeiahnE38zdJicGGsRXZibBvTNm2d8oicXkN6dclaoaiaZTq9gwumh2P6FwDA2Pw/640?wx_fmt=png&from=appmsg&tp=webp&wxfrom=5&wx_lazy=1&wx_co=1)
+![图片](images/wx-6bb157d8fcd1.webp)
 
 The code I used: 2.generateanswer.py
 
@@ -254,7 +254,7 @@ print("Generated file saved as final-sft.jsonl")
 
 According to the requirements of AOAI fine-tuning corpora, generate JSONL files that can be directly used for fine-tuning.
 
-![图片](https://mmbiz.qpic.cn/mmbiz_png/akGXyic486nXVtjAv87FxXtEsgloFeiahnpFib79mfQcYQibgSmOCbpSLncC58DPib8RZvvCkib37ajAVfUO76C0fVLA/640?wx_fmt=png&from=appmsg&tp=webp&wxfrom=5&wx_lazy=1&wx_co=1)
+![图片](images/wx-2298a4f85152.webp)
 
 The code I used:
 
@@ -307,15 +307,15 @@ The comparison of the effects is as follows:
 
 ### Before Optimization
 
-![图片](https://mmbiz.qpic.cn/mmbiz_png/akGXyic486nVbg7CrdYLajdp1p2Ez5Tvjy7BgGA6QXhK9W846P5HZIic1lKoQ7U6oF8PUOgsmLNGRzSDSmOYWh7g/640?wx_fmt=png&from=appmsg&tp=webp&wxfrom=5&wx_lazy=1&wx_co=1)
+![图片](images/wx-b2ba783912ea.webp)
 
-![图片](https://mmbiz.qpic.cn/mmbiz_png/akGXyic486nVbg7CrdYLajdp1p2Ez5TvjQiaxuAlQONWrJbByd0MD1pr02jjfy3s7EWUicRuWSacwuZHHfictcRicSw/640?wx_fmt=png&from=appmsg&tp=webp&wxfrom=5&wx_lazy=1&wx_co=1)
+![图片](images/wx-91098148826a.webp)
 
 ### After Optimization
 
-![图片](https://mmbiz.qpic.cn/mmbiz_png/akGXyic486nVbg7CrdYLajdp1p2Ez5Tvj1JUzRgpIBp7mPJHicKLbNF9ErIGhfAWVRSibXDne328IpnvTZeJ3dxnw/640?wx_fmt=png&from=appmsg&tp=webp&wxfrom=5&wx_lazy=1&wx_co=1)
+![图片](images/wx-6926256a1b72.webp)
 
-![图片](https://mmbiz.qpic.cn/mmbiz_png/akGXyic486nVbg7CrdYLajdp1p2Ez5Tvj5IV9E9QW4YooLMq8VfNAX95oe8icBShx1Kvcp9BBdHMqPkef1UnJbSw/640?wx_fmt=png&from=appmsg&tp=webp&wxfrom=5&wx_lazy=1&wx_co=1)
+![图片](images/wx-efd5402e490d.webp)
 
 ### Things I Did During Optimization
 

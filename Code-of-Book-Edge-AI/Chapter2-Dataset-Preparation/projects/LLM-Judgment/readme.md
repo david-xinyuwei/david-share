@@ -69,9 +69,9 @@ The LLM as Judge method primarily involves using an external large language mode
 ## Code
 I wrote a program to compare the performance of two models on a dataset and had GPT-4 evaluate them. Let's look at the results first. The code will be pushed to the corresponding GitHub repository later.
 
-![图片](https://mmbiz.qpic.cn/mmbiz_png/akGXyic486nWic4X8iadAZcHdjIK2rNOfToRDhInZRzNoXFV1UdsicicEKQLicTnia2IfScGqFNRGbXnVn4PiaAribrOAJw/640?wx_fmt=png&from=appmsg&tp=webp&wxfrom=5&wx_lazy=1&wx_co=1)
+![图片](images/wx-f383bce18bd4.webp)
 
-![图片](https://mmbiz.qpic.cn/mmbiz_png/akGXyic486nWic4X8iadAZcHdjIK2rNOfTogPDj7HtkCSr8JewUwT1npicDniabhpYGaPxCczVady6cwGeaaEU6HqFA/640?wx_fmt=png&from=appmsg&tp=webp&wxfrom=5&wx_lazy=1&wx_co=1)
+![图片](images/wx-9bf9dc20f12c.webp)
 
 ```
 # Import libraries  

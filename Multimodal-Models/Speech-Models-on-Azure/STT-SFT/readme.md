@@ -42,7 +42,7 @@ We will use a specific medical speech recognition dataset available on Huggingfa
 - Dataset Name: `yashtiwari/PaulMooney-Medical-ASR-Data`
 - Dataset Features: Contains audio recordings and their corresponding transcriptions, focusing on medical terminology.
 
-![图片](https://mmbiz.qpic.cn/mmbiz_png/akGXyic486nVkls1zIviaJzB6ZOOgkG2tyNzTbnVqGOhTTuufZH9sGPc4WqIqCqVvDvtyVqzuYKMTQTYj4adiaH0w/640?wx_fmt=png&from=appmsg&tp=webp&wxfrom=5&wx_lazy=1&wx_co=1)
+![图片](images/wx-0bf81452b3e8.webp)
 
 ####  
 
@@ -75,7 +75,7 @@ We will use Seq2SeqTrainer for training and periodically evaluate the model's pe
 
 **Resource Overhead During Training**
 
-![图片](https://mmbiz.qpic.cn/mmbiz_png/akGXyic486nVkls1zIviaJzB6ZOOgkG2tyyKGqgqNK2wFco68RxsEktrBicJVugcXqLk7Hzj84aydTceWNibibpJMdQ/640?wx_fmt=png&from=appmsg&tp=webp&wxfrom=5&wx_lazy=1&wx_co=1)
+![图片](images/wx-30ac7cfb1ded.webp)
 
 **Loss Function During Training**
 
@@ -95,7 +95,7 @@ Specifically:
 
   A lower WER indicates higher transcription accuracy of the model. The WER values shown in the image reflect the model's word error rate at different training steps (Step).
 
-![图片](https://mmbiz.qpic.cn/mmbiz_png/akGXyic486nVkls1zIviaJzB6ZOOgkG2tyoSXJUdFP2wasNJIKZXPent3ZyDibaicdprhnfWheheVvKviatLuicZaRbQ/640?wx_fmt=png&from=appmsg&tp=webp&wxfrom=5&wx_lazy=1&wx_co=1)
+![图片](images/wx-1bac982fb4b0.webp)
 
 From the above figure, it can be observed that the relationship between the loss functions (Training Loss and Validation Loss) and Word Error Rate (WER) during training is not always linear. Here are some possible reasons explaining why the loss function decreases while WER increases:
 
@@ -121,7 +121,7 @@ From the above figure, it can be observed that the relationship between the loss
 
   The experimental results are quite promising:
 
-![图片](https://mmbiz.qpic.cn/mmbiz_png/akGXyic486nVkls1zIviaJzB6ZOOgkG2tyK5JRgLuCbGnuunaF6R50icB1bVZrJWwAo04qcunMmcxqg7zFe2Ocl2Q/640?wx_fmt=png&from=appmsg&tp=webp&wxfrom=5&wx_lazy=1&wx_co=1)
+![图片](images/wx-ed1125ccfe1d.webp)
 
 
 ## Code

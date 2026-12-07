@@ -6,7 +6,7 @@
 
 Hugging Face has launched a series of miniatures: the SmolLM, including 135M, 360M and 1.7B parameter versions.
 
-![图片](https://mmbiz.qpic.cn/mmbiz_png/akGXyic486nX087KgSEQiaOe4SmFibX4Lcu4Tr3B05Y2RzcWGDsUDnzX5iamrDnSwEBpkgZdQuq1BCscb73jOb3IGA/640?wx_fmt=png&from=appmsg&tp=webp&wxfrom=5&wx_lazy=1&wx_co=1)
+![图片](images/wx-f028292c052b.webp)
 
 1. Currently, the model's performance in practical tests is average, showing a significant gap compared to the Phi-3 Mini. Of course, HF is likely continuing its training.
 

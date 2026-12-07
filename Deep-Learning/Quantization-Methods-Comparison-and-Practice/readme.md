@@ -45,17 +45,17 @@ Overall，AWQ and AutoRound (sym) are the best quantization methods. I perfer AW
 
 ### Memory Consumption
 
-![图片](https://mmbiz.qpic.cn/mmbiz_png/akGXyic486nUuIwhgMJmdKK1CAqId6R6b4urVg6DfncVqCzNsjXbzKzvUIQ1fXjd5hTIRRfOowDicQbCdqXjRnhQ/640?wx_fmt=png&from=appmsg&tp=webp&wxfrom=5&wx_lazy=1&wx_co=1)
+![图片](images/wx-fa3053f2dda2.webp)
 
 ### Accuracy
 
-![图片](https://mmbiz.qpic.cn/mmbiz_png/akGXyic486nUuIwhgMJmdKK1CAqId6R6bOIOCKKv0X3Riay3pHlzldjTNHhvffmQjy7xAAkyr4LzjjmnuDbBOzBw/640?wx_fmt=png&from=appmsg&tp=webp&wxfrom=5&wx_lazy=1&wx_co=1)
+![图片](images/wx-12f258d063a7.webp)
 
 
 
 ### Inference Throughput
 
-![图片](https://mmbiz.qpic.cn/mmbiz_png/akGXyic486nUuIwhgMJmdKK1CAqId6R6bo5qK4iapJ4iaTC3MQsqJlHy4bVL6qhEuH2f3gEwlcGiapgwGwH5zzF6rA/640?wx_fmt=png&from=appmsg&tp=webp&wxfrom=5&wx_lazy=1&wx_co=1)
+![图片](images/wx-6d47a4934ba1.webp)
 
 ## Code during test
 
@@ -366,7 +366,7 @@ tokenizer = AutoTokenizer.from_pretrained(model_name)
 
 CPU Utilization When Loading the Model:
 
-![图片](https://mmbiz.qpic.cn/mmbiz_png/akGXyic486nVlTpOQYOKicPNz6pyHpuV8ficpSuGv3tFjOm9ga3nqq2K5A59rhJCGEKjffItFNy7EjSico8AK1ib5Hg/640?wx_fmt=png&from=appmsg&tp=webp&wxfrom=5&wx_lazy=1&wx_co=1)
+![图片](images/wx-aa53b8321683.webp)
 
 4-bit Quantization:
 
@@ -381,7 +381,7 @@ autoround.save_quantized(output_dir, format='auto_gptq', inplace=True)
 
 GPU Memory Utilization During Model Quantization:
 
-![图片](https://mmbiz.qpic.cn/mmbiz_png/akGXyic486nVlTpOQYOKicPNz6pyHpuV8fudsKjibAY1d8PDiajficM6PZE0gt66hGAicOnFjlfib7476QHG9KzIcdsMQ/640?wx_fmt=png&from=appmsg&tp=webp&wxfrom=5&wx_lazy=1&wx_co=1)
+![图片](images/wx-331c9d94c787.webp)
 
 The quantization action is layer by layer:
 
@@ -521,7 +521,7 @@ GPTQ requires computing the Hessian matrix using calibration data. If the calibr
 - **AWQ**: By considering activation sensitivity, it reduces calibration dependency. Results remain stable across different calibration datasets.
 - **AutoRound**: Exhibits the highest robustness with minimal performance differences across different calibration datasets.
 
-![图片](https://mmbiz.qpic.cn/mmbiz_png/akGXyic486nWic4X8iadAZcHdjIK2rNOfTomoHk2x5aicPXJ21lggiav7nibOTbbicDuNYgV6XXBq3e1zHCBjxKap3k7g/640?wx_fmt=png&from=appmsg&tp=webp&wxfrom=5&wx_lazy=1&wx_co=1)
+![图片](images/wx-6f5786f5aef7.webp)
 
 ### AutoRound 使用默认校准数据集量化
 
