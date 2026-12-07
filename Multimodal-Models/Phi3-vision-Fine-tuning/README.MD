@@ -567,16 +567,16 @@ https://huggingface.co/datasets/DBQ/Burberry.Product.prices.United.States
 
 
 After processing the original training data with the code, a CSV file and a directory containing product images will be generated locally on the Azure GPU VM:
-![image](https://github.com/davidsajare/Phi3-vision-Fine-tuning/blob/main/images/1.png)
+![image](images/1.png)
 Here is a preview of the CSV file contents:
-![image](https://github.com/davidsajare/Phi3-vision-Fine-tuning/blob/main/images/2.png)
+![image](images/2.png)
 
 Here is a sample image from the images directory:
-![image](https://github.com/davidsajare/Phi3-vision-Fine-tuning/blob/main/images/3.png)
+![image](images/3.png)
 
 Training Results:
-![image](https://github.com/davidsajare/Phi3-vision-Fine-tuning/blob/main/images/5.png)
-![image](https://github.com/davidsajare/Phi3-vision-Fine-tuning/blob/main/images/6.png)
+![image](images/5.png)
+![image](images/6.png)
 
 We could also check training report on wandb:
 
@@ -594,7 +594,7 @@ Since the training data consists entirely of Burberry items, the model's predict
 
 image_path_or_url = "/root/5.jpg"  
 
-![image](https://github.com/davidsajare/Phi3-vision-Fine-tuning/blob/main/images/7.jpg)
+![image](images/7.jpg)
 
 Inference Results:
 

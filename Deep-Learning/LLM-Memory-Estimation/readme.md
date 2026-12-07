@@ -803,7 +803,7 @@ This image is from the DeepSpeed paper, illustrating the memory consumption on e
 - Orange: Gradients
 - Green: Optimizer State
 
-![image](https://github.com/davidsajare/david-share/blob/master/Deep-Learning/Distributed-Training-Parallelism-Guide/Deep-Speed-ZeRO-Policy/images/zero3stage.png)
+![image](../LLM-Training-Fundamentals/Distributed-Training-Parallelism-Guide/images/deepspeed_zero3stage.png)
 
 Several optimization strategies include:
 - **Baseline** (unoptimized): All GPUs store complete parameters, gradients, and optimizer states: 120GB in above image.

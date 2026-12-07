@@ -38,7 +38,7 @@ I conducted some validation, and when inferring based on a single prompt with on
 
 Let me show test result：
 
-![image](https://github.com/davidsajare/KV-Cache-Quantization/blob/main/images/5.png)
+![image](images/5.png)
 
 ### KV-cache quantisation with HQQ
 Before tokenization and model generation:
@@ -56,7 +56,7 @@ After model generation:
 Allocated GPU memory: 5.32 GB
 Reserved GPU memory: 29.34 GB
 
-![image](https://github.com/davidsajare/KV-Cache-Quantization/blob/main/images/1.HQQ%20.png)
+![image](images/1.HQQ%20.png)
 ### KV-cache quantisation with quanto
 
 Before tokenization and model generation:
@@ -73,7 +73,7 @@ After model generation:
 
 Allocated GPU memory: 5.32 GB
 Reserved GPU memory: 18.94 GB
-![image](https://github.com/davidsajare/KV-Cache-Quantization/blob/main/images/2%20Quanto.png)
+![image](images/2%20Quanto.png)
 
 ### No KV-cache quantisation
 Before tokenization and model generation:
@@ -89,4 +89,4 @@ After model generation:
 
 Allocated GPU memory: 5.32 GB
 Reserved GPU memory: 55.99 GB
-![image](https://github.com/davidsajare/KV-Cache-Quantization/blob/main/images/3%20None.png)
+![image](images/3%20None.png)
