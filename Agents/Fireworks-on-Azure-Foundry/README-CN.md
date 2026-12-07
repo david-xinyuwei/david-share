@@ -1,626 +1,207 @@
-# Fireworks AI on Microsoft Foundry — 深度研究与 BYOW 实战验证
-
-> **作者**: 魏新宇 (Xinyu Wei) — Microsoft AI Lead Senior System Engineer
-
-[English](README.md) | 中文文档
-
-[![Microsoft Foundry](https://img.shields.io/badge/Platform-Microsoft%20Foundry-blue.svg)](https://learn.microsoft.com/en-us/azure/foundry/how-to/fireworks/enable-fireworks-models)
-[![Fireworks AI](https://img.shields.io/badge/Inference-Fireworks%20AI-orange.svg)](https://fireworks.ai/)
-[![Status](https://img.shields.io/badge/Status-Public%20Preview-yellow.svg)](https://learn.microsoft.com/en-us/azure/foundry/how-to/fireworks/enable-fireworks-models)
-[![BYOW](https://img.shields.io/badge/Capability-Bring%20Your%20Own%20Weights-purple.svg)](https://learn.microsoft.com/en-us/azure/foundry/how-to/fireworks/import-custom-models)
-[![Benchmark](https://img.shields.io/badge/Benchmark-FW%20vs%20Azure%20Native-green.svg)](#7-benchmark-deep-dive)
-
-在 Microsoft Foundry 上通过 Fireworks serving stack 跑开放权重模型的实战参考：catalog 部署、BYOW 上传、FW vs Azure Native benchmark，以及真正会踩到的运维边界。
-
-## Executive Summary
-
-Fireworks AI 于 2026 年 3 月 9 日与 Microsoft 宣布**多年期合作**，将其高性能开源模型推理引擎集成到 Microsoft Foundry（即 AI Foundry）中，目前处于 **Public Preview** 阶段。
-
-| 能力 | 状态 | 说明 |
-|:---|:---:|:---|
-| Catalog 模型 Serverless 推理 | ✅ 可用 | 5 个模型按 Token 付费（Data Zone Standard） |
-| Catalog 模型 PTU 推理 | ✅ 可用 | 预留容量，按 PTU 计费 |
-| BYOW 自定义权重上传 | ✅ 可用 | 上传微调后全量权重，用 Fireworks 引擎推理 |
-| BYOW 部署推理 | ⚠️ 需配额 | 仅 PTU 方式，默认配额为 0，需申请 |
-| 微调训练 | ❌ 不可用 | 路线图中，Preview 阶段不支持 |
-| 生产 SLA | ❌ 无 | Preview 阶段不提供 SLA |
-
-**实测结论**：我们成功完成了 Qwen3-14B 基座模型的全量权重上传（28GB / 3 分钟 / ~150 MB/s）和注册（Step 1~3），但在 Step 4 部署时因 PTU 配额为 0 被阻塞，需通过专用表单申请配额。
-
-> **一句话评价**：三大核心优势 — ① TPS 快 2.9-3.9 倍（同 PTU 成本效益高 3 倍）；② BYOW 自定义权重上传（Azure 体系内首次实现"上传模型 + 托管推理 + 零运维"）；③ Day-zero 新模型接入。Preview 阶段仍有模型范围、微调、SLA 等限制。
-
-**核心 Benchmark 结果**（Serverless 按 Token 付费部署，去噪：warmup + IQR + thinking token 捕获）：
-
-| 模型 | FW TPS P50 | Native TPS P50 | 加速比 | FW TTFT P50 | Native TTFT P50 |
-|:---|:---:|:---:|:---:|:---:|:---:|
-| Kimi K2.5 | **135.5** | 46.3 | **2.9x** | 1.454s | 1.025s |
-| GPT-OSS-120B | **133.0** | 58.4 | **2.3x** | 1.211s | 1.018s |
-| DeepSeek V3.2 | **86.3** | 22.2 | **3.9x** | 1.547s | 1.490s |
-| MiniMax M2.5 | **97.5** | — | N/A | 1.404s | — |
-| GLM-5 | **82.4** | — | N/A | 1.818s | — |
-
-| 测试条件 | 值 |
-|:---|:---|
-| 部署类型 | FW: DataZoneStandard / Native: GlobalStandard |
-| 区域 | East US 2 |
-| API Version | 2024-10-21 |
-| 迭代次数 | 10 次/prompt × 5 prompts = 50 次/deployment |
-| 去噪方法 | Warmup (2 req) + IQR 异常值去除 + reasoning_content 捕获 |
-| 有效样本 | N = 39-50 / deployment |
-| 测试日期 | 2026-04-03 |
-
----
-
-## 1. Background
-
-### 1.1 什么是 Fireworks AI
-
-Fireworks AI 是一家专注于开源模型高性能推理的公司，核心技术是 **FireAttention** 推理引擎。官方数据：
-
-| 指标 | 数值 |
-|:---|:---|
-| 日处理 tokens | 13T+ |
-| 持续请求速率 | ~180K req/s |
-| 大模型生成速度 | 1,000+ tok/s |
-| Artificial Analysis 排名 | 领先 |
-| Series C 融资 | $250M（2025-10） |
-
-### 1.2 与 Microsoft 的合作
+# Microsoft Foundry 上的 Fireworks AI：Serverless 基准对比、BYOW 权重上传与 GLM-5.1 Prompt Cache 调优
 
-- **公告日期**：2026-03-09 / 2026-03-11
-- **合作性质**：多年期战略合作
-- **官方博客**：
-  - Fireworks 端：[Introducing Fireworks on Microsoft Foundry](https://fireworks.ai/blog/fireworks-on-microsoft-foundry)
-  - Microsoft 端：[Introducing Fireworks AI on Microsoft Foundry](https://azure.microsoft.com/en-us/blog/introducing-fireworks-ai-on-microsoft-foundry-bringing-high-performance-low-latency-open-model-inference-to-azure/)
-- **Learn 文档**：[Fireworks models on Microsoft Foundry (preview)](https://learn.microsoft.com/en-us/azure/foundry/how-to/fireworks/enable-fireworks-models)
-
-### 1.3 Catalog 模型（开箱即用）
-
-> **来源 / 截止时间**：[Microsoft Learn — Fireworks models on Microsoft Foundry，2026-05-16 更新](https://learn.microsoft.com/en-us/azure/foundry/how-to/fireworks/enable-fireworks-models#available-catalog-models)。Microsoft 后续刷新该页面时，请直接替换本表。
+[![平台](https://img.shields.io/badge/%E5%B9%B3%E5%8F%B0-Microsoft%20Foundry%20%C2%B7%20Fireworks%EF%BC%88%E9%A2%84%E8%A7%88%EF%BC%89-0078D4)](#目的)
+[![模型](https://img.shields.io/badge/%E6%A8%A1%E5%9E%8B-5%20%E6%AC%BE%E5%AE%9E%E6%B5%8B%20%C2%B7%2012%20%E6%AC%BE%E7%9B%AE%E5%BD%95%EF%BC%882026--05--16%EF%BC%89-0078D4)](#实现效果)
+[![区域](https://img.shields.io/badge/%E5%8C%BA%E5%9F%9F-East%20US%202%20%C2%B7%20Serverless%20%26%20BYOW-0078D4)](#实现效果)
+[![时间](https://img.shields.io/badge/%E5%AE%9E%E6%B5%8B%E6%97%B6%E9%97%B4-2026--04--01%20%E8%87%B3%202026--06--23-0078D4)](#实现效果)
+[![离线测试](https://img.shields.io/badge/%E7%A6%BB%E7%BA%BF%E6%B5%8B%E8%AF%95-23%20%E9%A1%B9%20unittest-0078D4)](docs/TESTING_CN.md)
 
-| 提供方 | 模型 | Foundry 注册名 | 部署形态 | 说明 |
-|:---|:---|:---|:---|:---|
-| DeepSeek | DeepSeek v3.1 | `FW-DeepSeek-v3.1` | PTU | 通用开放权重模型 |
-| DeepSeek | DeepSeek v3.2 | `FW-DeepSeek-v3.2` | Per-Token + PTU | 推理增强开放权重模型 |
-| MiniMax | MiniMax 2.5 | `FW-MiniMax-2.5` | Per-Token + PTU | 通用对话 / 指令跟随 |
-| Moonshot AI | Kimi K2 Instruct 0905 | `FW-Kimi-K2-Instruct-0905` | PTU | 指令精调对话 |
-| Moonshot AI | Kimi K2 Thinking | `FW-Kimi-K2-Thinking` | PTU | 推理 / 多步问题求解 |
-| Moonshot AI | Kimi K2.5 | `FW-Kimi-K2.5` | Per-Token + PTU | 多模态、长上下文 |
-| Moonshot AI | Kimi K2.6 | `FW-Kimi-K2.6` | Per-Token + PTU | 编码、长跨度执行、Agent 工作流 |
-| OpenAI | gpt-oss-120b | `FW-gpt-oss-120b` | Per-Token + PTU | 大型开放权重模型 |
-| Qwen | Qwen3.5 122B A10B | `FW-Qwen3.5-122B-A10B` | PTU | MoE 通用 |
-| Qwen | Qwen3.5 397B A17B | `FW-Qwen3.5-397B-A17B` | PTU | MoE 通用，更大体量 |
-| Zhipu AI | GLM-4.7 | `FW-GLM-4.7` | PTU | 中英双语对话 / 推理 |
-| Zhipu AI | GLM-5 | `FW-GLM-5` | Per-Token + PTU | 中英双语对话 / 推理 |
+作者：魏新宇 · [English](README.md)
 
-> **重要发现**：其中多个模型在 Azure 上也有 Native 部署版本（如 `Kimi-K2.5`、`DeepSeek-V3.2`、`gpt-oss-120b`），Fireworks 变体（`FW-` 前缀）使用相同开放权重，但走 Fireworks 高吞吐 serving stack。MiniMax 2.5 是 Fireworks on Foundry 公开预览发布时主推的新模型（见 [Azure Blog, 2026-03-11](https://azure.microsoft.com/en-us/blog/introducing-fireworks-ai-on-microsoft-foundry-bringing-high-performance-low-latency-open-model-inference-to-azure/)）；目录此后扩展，新增 Kimi K2.6、Qwen3.5 122B A10B 与 397B A17B、GLM-4.7，以及多个 Kimi K2 变体。
->
-> **Benchmark 覆盖范围**：本 repo §7 实测只覆盖 Fireworks on Foundry 首发的那批模型（`FW-DeepSeek-V3.2`、`FW-Kimi-K2.5`、`FW-MiniMax-M2.5`、`FW-GLM-5`、`FW-GPT-OSS-120B`）。新增模型（Kimi K2.6、Qwen3.5 *.A*B、GLM-4.7、Kimi K2 Instruct 0905、Kimi K2 Thinking、DeepSeek v3.1）**尚未重新跑 benchmark**。
->
-> **命名说明**：注册名沿用 Microsoft Learn 当前页面写法（`FW-DeepSeek-v3.2`、`FW-gpt-oss-120b`）。旧的 benchmark 章节仍保留发布时的大写写法（`FW-DeepSeek-V3.2`、`FW-GPT-OSS-120B`），因为那批部署是按当时的命名创建的。
+## 目的
 
-### 1.4 Fireworks 模型 vs Azure 原生模型
+在 Microsoft Foundry 上部署开放权重模型时，团队可以选择 Azure 原生推理栈，也可以选择 Fireworks AI 推理栈（Public Preview，2026-03-09 宣布合作）。本目录汇总了 East US 2 的 Serverless 吞吐与首 token 延迟（TTFT）实测、Bring Your Own Weights（BYOW）自定义权重上传验证、定价与运维边界，以及原本在 2026-12-07 之前作为独立项目维护、现完整保留在 [Fireworks-GLM51-Prompt-Cache-on-Azure/](Fireworks-GLM51-Prompt-Cache-on-Azure/) 下的 `FW-GLM-5.1` Prompt Cache 调优实测。全部证据围绕五个问题展开：
 
-| 维度 | Azure 原生（如 `Kimi-K2.5`） | Fireworks（如 `FW-Kimi-K2.5`） |
-|:---|:---|:---|
-| 模型权重 | 相同 | 相同 |
-| 推理引擎 | Azure 自有推理栈 | FireAttention 引擎 |
-| 数据处理 | Azure 内部 | 数据共享给 Fireworks（注意合规） |
-| SLA | 有（看部署类型） | ❌ Preview 无 SLA |
-| BYOW | ❌ 不支持 | ✅ 支持自定义权重上传 |
-| EU Data Boundary | ✅ 支持 | ❌ 排除 |
+1. 在相同开放权重模型上，Fireworks Serverless 推理比 Azure 原生快多少，首 token 延迟（TTFT）有什么变化？
+2. 没有 Azure 原生对照版本的 Fireworks 独有目录模型，Serverless 吞吐和 TTFT 表现如何？
+3. 自定义全量权重能否通过 Fireworks BYOW 上传、注册并部署，整条链路停在哪一步？
+4. Fireworks Serverless 与 Provisioned Throughput Unit（PTU）的定价、最小 PTU 门槛，以及 API 和合规边界与 Azure 原生相比有何差异？
+5. 在 Azure AI Foundry 上，哪些提示词布局和会话路由设置能提高 `FW-GLM-5.1` 的 Prompt Cache 命中率并压低流式 TTFT？
 
-### 1.5 为什么 Fireworks 会比 Azure Native 更快
+五个问题的答案在[实现效果](#实现效果)。两套推理栈的简明对照在 [Fireworks 与 Azure 原生的差异](#fireworks-与-azure-原生的差异)。原始完整研究、目录模型清单与排障记录保留在 [docs/RESULTS_CN.md](docs/RESULTS_CN.md)，离线与在线检查边界见 [docs/TESTING_CN.md](docs/TESTING_CN.md)，`FW-GLM-5.1` Prompt Cache 专题原文见 [Fireworks-GLM51-Prompt-Cache-on-Azure/README-CN.md](Fireworks-GLM51-Prompt-Cache-on-Azure/README-CN.md)。要在自己的订阅里复现，按[操作步骤](#操作步骤)执行。
 
-这组 Benchmark 要按**推理服务栈差异**来理解，不是“换了一个更强的模型”。在可对比的测试里，Fireworks 和 Azure Native 使用的是同一开放模型家族/权重（前提是 Azure 有对应 Native 版本），主要变量是 serving stack。Microsoft 官方博客的说法是："Requests to open models are served by Fireworks' high-throughput inference stack"（[Azure Blog, 2026-03-11](https://azure.microsoft.com/en-us/blog/introducing-fireworks-ai-on-microsoft-foundry-bringing-high-performance-low-latency-open-model-inference-to-azure/)）。Microsoft Learn 也写到，自定义模型推理由 "optimized Fireworks cloud" 提供（[Learn Docs, 2026-05-16](https://learn.microsoft.com/en-us/azure/foundry/how-to/fireworks/enable-fireworks-models#custom-models-bring-your-own-model)）。
+<img src="images/fireworks_optimizer_mechanism.png" width="900" alt="Fireworks Optimizer 机制图：左侧输入负载特征与优化目标，进入包含 84,000+ 组合的搜索空间，涵盖 25+ 种推测解码模式、10+ 种自适应缓存策略、3+ 种量化模式、40+ 个 FireAttention 算子核、10+ 条并行执行路径、3+ 种硬件配置和 5+ 种质量调优方法，右侧输出定制化的模型服务配置。">
 
-<div align="center">
-  <img src="images/fireworks_optimizer_mechanism.png" width="960" alt="Fireworks Optimizer mechanism: workload profile and optimization goals enter an 84,000 plus combination search space across speculative decoding, adaptive caching, quantization, FireAttention kernels, parallel execution, hardware setup, and quality tuning, producing a personalized serving configuration." />
-</div>
+图里画的是为什么同一套开放权重在 Fireworks 和 Azure 原生上会跑出不同的生成吞吐。原图来自 2026 年 5 月分享给作者的 Fireworks Optimizer 幻灯片，展示了包含 `84,000+` 种组合的推理配置搜索空间（FireAttention 核、推测解码、自适应缓存、量化、并行执行、硬件配置与质量调优）。Microsoft Learn 确认了 Fireworks 优化推理路径（[enable-fireworks-models](https://learn.microsoft.com/en-us/azure/foundry/how-to/fireworks/enable-fireworks-models)），但未公开每个 Foundry 部署具体启用的配置配方。
 
-> **图片来源与边界**：Fireworks Optimizer slide（2026-05，作者收到的材料）。图中的 `84,000+` search space 和各类 option 数量来自这张 slide。Microsoft Learn 能支撑的是 Fireworks optimized serving path，但没有公开 Foundry deployment 每个模型具体启用哪组 optimizer recipe。
+开始之前要知道四点：
 
-**机制解释**：
+- **日期与版本。** BYOW 上传测于 2026-04-01（East US 2，`azd` v1.23.13）；五模型 Serverless 基准测于 2026-04-03（East US 2，`api-version=2024-10-21`）；PTU 门槛表截至 2026-04-09（Microsoft Learn）；12 模型目录与 BYOW 支持架构表截至 2026-05-16（Microsoft Learn）；`FW-GLM-5.1` Prompt Cache 专题测于 2026-06-23（原文未记录具体 Azure 区域），并于 2026-12-07 并入本目录。
+- **预览状态与合规边界。** 截至 2026-05-16，Fireworks on Microsoft Foundry 处于 Public Preview，无生产 SLA，也不提供微调；推理数据与 Fireworks 共享，且排除在 EU Data Boundary 与 FedRAMP 承诺之外。
+- **数据覆盖口径。** 2026-04-03 的吞吐和 TTFT 数字全部来自 Serverless 按 token 付费部署（Fireworks 为 `DataZoneStandard`，Azure 原生为 `GlobalStandard`），不是 PTU 部署；首发之后新增的 7 个目录模型（`FW-Kimi-K2.6`、`FW-Qwen3.5-122B-A10B`、`FW-Qwen3.5-397B-A17B`、`FW-GLM-4.7`、`FW-Kimi-K2-Instruct-0905`、`FW-Kimi-K2-Thinking`、`FW-DeepSeek-v3.1`）尚未实测。
+- **Git LFS 数据文件。** `data/` 下的 6 个 JSON 与 `Fireworks-GLM51-Prompt-Cache-on-Azure/data/` 下的 7 个 JSON 使用 Git LFS 存储。仅拉取指针时，离线测试校验 LFS 指针完整性，汇总表格见 [docs/RESULTS_CN.md](docs/RESULTS_CN.md) 与 [Fireworks-GLM51-Prompt-Cache-on-Azure/README-CN.md](Fireworks-GLM51-Prompt-Cache-on-Azure/README-CN.md)。
 
-| 层次 | 变化点 | Repo 里的解释 |
-|:---|:---|:---|
-| 模型权重 | 有 Azure Native 对照版本时，使用的是同一开放模型家族/权重 | TPS 差距不是因为底层模型突然变强。 |
-| Serving engine | Azure Native 推理栈 vs Fireworks high-throughput inference stack | 这是 FW vs Native Benchmark 真正在测的核心变量。 |
-| Fireworks optimizer search space | FireAttention kernels、Speculative Decoding、Quantization、Adaptive caching、Parallel execution、Hardware setup、Quality tuning | Fireworks 可以按 workload 调 serving configuration，而不是只用一套通用配置。 |
-| 实测结果 | Benchmark 章节记录了本次测试环境下 FW 的 token-generation throughput 更高 | 这些数据要和部署类型、测试条件、公平性 caveat 一起看。 |
-| 公开文档边界 | 每个模型具体启用了哪组 optimizer recipe 没有公开文档 | Speculative Decoding / Quantization / Caching 只能写作 optimizer search space，不能说每个 Foundry deployment 都确认启用。 |
+## 实现效果
 
-> **给客户解释时可以这样说**：FW 模型可能比 Azure Native OSS 模型快，核心原因是 Fireworks 换掉了 serving layer：FireAttention 加上面向 workload 的 inference optimization，覆盖 decoding、caching、quantization、execution、hardware 和 quality 等配置空间。实际差异必须和 Benchmark 的部署类型、测试条件、公平性 caveat 一起看，不能解读成底层开放模型本身不同。
+按工作的先后顺序，五个结果：
 
-### 1.6 请求路由架构
+1. [Fireworks Serverless 吞吐是 Azure 原生的 2.3 到 3.9 倍](#结果-1fireworks-serverless-吞吐是-azure-原生的-23-到-39-倍)：2026-04-03 在 East US 2 实测（每部署 N = 39 至 50 条有效样本），`FW-Kimi-K2.5` 达到 135.5 对比 46.3 tok/s（2.9x；TTFT P50 为 1.454 s 对比 1.025 s），`FW-GPT-OSS-120B` 达到 133.0 对比 58.4 tok/s（2.3x；TTFT P50 为 1.211 s 对比 1.018 s），`FW-DeepSeek-V3.2` 达到 86.3 对比 22.2 tok/s（3.9x；TTFT P50 为 1.547 s 对比 1.490 s）。
+2. [Fireworks 独有目录模型达到 82.4 至 97.5 tok/s](#结果-2fireworks-独有目录模型达到-824-至-975-toks)：2026-04-03 在 East US 2 实测，`FW-MiniMax-M2.5` 全量 token TPS P50 为 97.5 tok/s（仅 content 为 53.1 tok/s，TTFT P50 为 1.404 s），`FW-GLM-5` 全量 token TPS P50 为 82.4 tok/s（TTFT P50 为 1.818 s；仅 content 为 13.4 tok/s，但因多数请求把 512 个输出额度全用在 thinking token 上，有效样本仅 N = 2，不可靠）。
+3. [Qwen3-14B BYOW 上传与注册成功，PTU 部署止步于配额 0](#结果-3qwen3-14b-byow-上传与注册成功ptu-部署止步于配额-0)：2026-04-01 在 East US 2 实测，上传清理后的 27.5 GB `Qwen/Qwen3-14B` safetensors 权重用时 3 分 9 秒（约 150 MB/s），注册不到 1 分钟完成；但创建 `GlobalProvisionedManaged` 部署时报错 `InsufficientQuota`，需要 80 PTU 而当前可用配额为 0。
+4. [Fireworks 定价、最小 PTU 门槛与 API 边界](#结果-4fireworks-定价最小-ptu-门槛与-api-边界)：Serverless `FW-gpt-oss-120b` 定价为每百万 token 输入 $0.17、输出 $0.66（比 Azure 原生 $0.15 / $0.60 高约 10%）；`Global Provisioned` PTU 为 $1/PTU/hr（月预留 $260/PTU，年预留 $2,652/PTU），各模型最小起步 80 至 1,200 PTU；首发模型调用必须使用 `api-version=2024-10-21`，`2025-06-01` 返回 HTTP 404。
+5. [提示词布局与 x-session-affinity 将 FW-GLM-5.1 缓存命中率提至 99.64%](#结果-5提示词布局与-x-session-affinity-将-fw-glm-51-缓存命中率提至-9964)：2026-06-23 在 [Fireworks-GLM51-Prompt-Cache-on-Azure/](Fireworks-GLM51-Prompt-Cache-on-Azure/) 中对目录模型 `FW-GLM-5.1` PAYGO 发送 384 次流式请求，稳定前缀加固定顺序记忆与 `x-session-affinity` 达到 99.64% 缓存命中率和 0.1210 s P50 TTFT（P95 为 0.1689 s），相比动态前缀反模式（1.30% / 0.9690 s）P50 TTFT 下降 87.5%，并优于打乱记忆顺序反模式（26.67% / 0.9995 s）。
 
-```mermaid
-flowchart LR
-    A[Application] -->|API Request| B[Azure Foundry<br/>Endpoint]
-    B -->|Native Model<br/>GlobalStandard| C[Azure Managed<br/>Inference]
-    B -->|FW Model<br/>DataZoneStandard| D[Fireworks<br/>FireAttention Engine]
-    C -->|Response| B
-    D -->|Response| B
-    B -->|Response| A
-    E[Governance / RBAC / Audit] -.->|Monitors| B
-    
-    style C fill:#4A90D9,color:#fff
-    style D fill:#FF6B35,color:#fff
-```
+数据来源：结果 1 和结果 2 来自 2026-04-03 在 East US 2 运行 [scripts/fw_vs_native_benchmark_v2.py](scripts/fw_vs_native_benchmark_v2.py)（初版脚本为 [scripts/fw_vs_native_benchmark.py](scripts/fw_vs_native_benchmark.py)）的 Serverless 基准数据，原始结果文件为 [data/benchmark_results_v3.json](data/benchmark_results_v3.json)、[data/deepseek_benchmark_v3.json](data/deepseek_benchmark_v3.json)、[data/gptoss_benchmark_v3.json](data/gptoss_benchmark_v3.json)、[data/gptoss_native_benchmark_v3.json](data/gptoss_native_benchmark_v3.json)、[data/glm5_benchmark_v3.json](data/glm5_benchmark_v3.json) 与 [data/minimax_benchmark_v3.json](data/minimax_benchmark_v3.json)，完整表格见 [docs/RESULTS_CN.md](docs/RESULTS_CN.md)。结果 3 和结果 4 来自 2026-04-01 BYOW 实测记录与 [docs/RESULTS_CN.md](docs/RESULTS_CN.md) 整理的 Microsoft Learn 定价及 PTU 门槛。结果 5 来自 2026-06-23 的 [Fireworks-GLM51-Prompt-Cache-on-Azure/README-CN.md](Fireworks-GLM51-Prompt-Cache-on-Azure/README-CN.md)。离线校验范围见 [docs/TESTING_CN.md](docs/TESTING_CN.md)。
 
-> **架构说明**：Azure Native 模型使用 GlobalStandard Serverless 部署。Fireworks 模型使用 DataZoneStandard 部署，由 Fireworks FireAttention 推理引擎服务。具体基础设施拓扑（Fireworks 是在 Azure GPU 上运行还是在 Fireworks 自有 GPU 池上运行）未公开文档化。已确认的事实：数据在 Microsoft 和 Fireworks 之间共享（参见 Data Privacy 章节），Fireworks 模型排除在 EU Data Boundary 之外。
+### 结果 1：Fireworks Serverless 吞吐是 Azure 原生的 2.3 到 3.9 倍
 
----
+三组可对照模型均于 2026-04-03 在 East US 2 测试（Fireworks 为 `DataZoneStandard`，Azure 原生为 `GlobalStandard`，固定 `api-version=2024-10-21`、`max_tokens=512`、`stream=True`，5 条提示词各 10 轮共 50 次请求，先发 2 次预热请求，采用 IQR 去噪并同时捕获 `reasoning_content`）。
 
-## 2. 部署方式与定价
+| 模型（East US 2，2026-04-03） | Fireworks TPS P50（全量 token，tok/s） | Azure 原生 TPS P50（全量 token，tok/s） | 吞吐加速比（FW / 原生） | Fireworks TTFT P50（s） | Azure 原生 TTFT P50（s） | 有效样本数 N（FW / 原生） |
+|---|---:|---:|---:|---:|---:|---|
+| Kimi K2.5（`fw-kimi-k25` vs `kimi-k25-native`） | 135.5（仅 content 47.47） | 46.3（仅 content 12.66） | 2.9x | 1.454（σ=0.07） | 1.025（σ=0.16） | 47 / 39 |
+| GPT-OSS-120B（`fw-gpt-oss-120b` vs `gpt-oss-120b-native`） | 133.0（仅 content 115.1） | 58.4（仅 content 45.6） | 2.3x | 1.211（σ=0.05） | 1.018（σ=0.04） | 47 / 46 |
+| DeepSeek V3.2（`fw-deepseek-v32` vs `deepseek-v32-native`） | 86.3（仅 content 48.53） | 22.2（仅 content 22.20） | 3.9x | 1.547（σ=0.12） | 1.490（σ=0.20） | 50 / 43 |
 
-### 2.1 部署类型
+<img src="images/tps_comparison.png" width="900" alt="吞吐对比柱状图（全量 token TPS P50）：Kimi K2.5 为 135.5 对比 46.3（2.9x），GPT-OSS-120B 为 133.0 对比 58.4（2.3x），MiniMax M2.5 为 97.5（Fireworks 独有），DeepSeek V3.2 为 86.3 对比 22.2（3.9x），GLM-5 为 82.4（无 Azure 原生版本）。">
 
-| 部署方式 | 适用对象 | 计费模式 |
-|:---|:---|:---|
-| **Data Zone Standard** (Serverless) | Catalog 5 个基座模型 | 按 Token 付费 |
-| **Global Provisioned** (PTU) | 基座模型 + BYOW 自定义模型 | 预留 PTU 容量 |
+<img src="images/ttft_comparison.png" width="900" alt="首 token 延迟对比柱状图（TTFT P50，越低越好）：Kimi K2.5 为 1.454 s 对比 1.025 s，GPT-OSS-120B 为 1.211 s 对比 1.018 s，MiniMax M2.5 为 1.404 s，DeepSeek V3.2 为 1.547 s 对比 1.490 s，GLM-5 为 1.818 s。">
 
-Serverless 仅支持 6 个 US 区域：East US、East US 2、Central US、North Central US、West US、West US 3。
+边界与公平性说明：
 
-### 2.2 Fireworks Serverless 定价（按 Token 付费）
+- **TTFT 权衡。** Azure 原生在 Kimi K2.5 上首 token 快 30%，在 GPT-OSS-120B 上快 16%，与 Fireworks 多一跳路由一致；在 Kimi K2.5 上 Fireworks 靠更高生成速度把总耗时压低 10%（3.763 s 对比 4.189 s），而在 GPT-OSS-120B 上总耗时仍由 Azure 原生快 11%（3.120 s 对比 3.510 s）。
+- **DeepSeek V3.2 的思考配置差异。** 2026-04-03 实测中，`fw-deepseek-v32` 输出了 thinking token（`reasoning_content`，R != 0），`deepseek-v32-native` 只输出正文（R = 0）；即使只算正文 token，Fireworks 仍为 48.53 对比 22.20 tok/s（2.2x）。
+- **SKU 不同。** Fireworks Serverless 为 `DataZoneStandard`，Azure 原生为 `GlobalStandard`，PTU 场景未实测。
 
-> 来源：[Microsoft Tech Community Blog](https://aka.ms/fireworks-pricing)（2026 年 3 月）
+### 结果 2：Fireworks 独有目录模型达到 82.4 至 97.5 tok/s
 
-| 模型 | Input ($/1M tokens) | Cached ($/1M tokens) | Output ($/1M tokens) |
-|:---|:---:|:---:|:---:|
-| gpt-oss-120b | $0.17 | $0.09 | $0.66 |
-| Kimi-K2.5 | $0.66 | $0.11 | $3.30 |
-| DeepSeek-V3.2 | $0.62 | $0.31 | $1.85 |
-| MiniMax-M2.5 | $0.33 | $0.03 | $1.32 |
+2026-04-03 时 `FW-MiniMax-M2.5` 与 `FW-GLM-5` 没有 Azure 原生版本，两者在 East US 2 的 `DataZoneStandard` 上沿用同一套 v2 去噪脚本做独立实测。
 
-> **注意**：这是 Fireworks 专有定价，与 Azure Native 按 Token 定价不同。例如 Native gpt-oss-120b 为 $0.15 input / $0.60 output（Azure OpenAI 定价页），Fireworks 版为 $0.17 input / $0.66 output — 约贵 10%。
+| Fireworks 独有模型（East US 2，2026-04-03） | TPS P50（全量 token，tok/s） | TPS P50（仅 content，tok/s） | TTFT P50（s） | 总耗时 P50（s） | 有效样本数 N |
+|---|---:|---:|---:|---:|---|
+| `FW-MiniMax-M2.5` | 97.5 | 53.1 | 1.404（σ=0.08） | 4.816 | 44 至 50 |
+| `FW-GLM-5` | 82.4 | 13.4（N=2，不可靠） | 1.818（σ=0.18） | 6.197 | 45 至 48 |
 
-### 2.3 Fireworks PTU 定价（Provisioned Throughput）
+`FW-GLM-5` 几乎每次都把 `max_tokens=512` 的额度用在了 thinking token 上（`C ≈ 0`，`R = 512`）。因此 `FW-GLM-5` 只有全量 token TPS（82.4 tok/s）具备参考意义，仅 content TPS（13.4 tok/s）只剩 N = 2 条样本。
 
-PTU 单价遵循统一的 Azure Provisioned Throughput 定价体系（"works just like it does for Foundry models" — [来源](https://aka.ms/fireworks-pricing)）：
+### 结果 3：Qwen3-14B BYOW 上传与注册成功，PTU 部署止步于配额 0
 
-| 部署类型 | 最小 PTU | 按小时 | 月预留 | 年预留 |
-|:---|:---:|:---:|:---:|:---:|
-| Global Provisioned | 15 | $1/PTU/hr | $260/PTU/月 | $2,652/PTU/年 |
-| Data Zone Provisioned | 15 | $1.10/PTU/hr | $286/PTU/月 | $2,916/PTU/年 |
-| Regional Provisioned | 50 | $2/PTU/hr | $286/PTU/月 | $2,916/PTU/年 |
+2026-04-01 在 East US 2 下载 `Qwen/Qwen3-14B` 全量 safetensors 权重，剔除 Hugging Face 元数据文件（`.lock`、`.metadata`、`.gitattributes`、`LICENSE`、`README.md`），仅保留 `config.json`、词表/分词器、索引和 8 个 `.safetensors` 分片后，用 `azd` v1.23.13 执行 `azd ai models custom create` 上传注册。
 
-但 **Fireworks 每个模型的最小 PTU 部署量和每 PTU 吞吐量不同**。目前仅支持 Global Provisioned，不支持 Data Zone 和 Regional PTU。
+| BYOW 阶段（2026-04-01，East US 2） | 命令 / 操作 | 实测结果 | 耗时 / 细节 |
+|---|---|---|---|
+| 1. 请求上传地址 | `azd ai models custom create` | 成功 | < 1 s |
+| 2. 上传清理后权重 | 27.5 GB（`Qwen/Qwen3-14B`，8 个 safetensors 分片） | 成功 | 3 分 09 秒（约 150 MB/s） |
+| 3. 校验并注册 | 注册 `qwen3-14b-test` 第 1 版 | 成功 | < 1 分钟 |
+| 4. 部署自定义模型 | `az cognitiveservices account deployment create`（`FireworksCustom`、`GlobalProvisionedManaged`、容量 80） | 阻塞（`InsufficientQuota`） | 需 80 PTU；当前可用配额为 0 |
 
-> 来源：[Provisioned throughput unit (PTU) costs and billing](https://learn.microsoft.com/en-us/azure/foundry/openai/how-to/provisioned-throughput-onboarding)（2026-04-09 更新）
+2026-04-01 实测的注册输出：
 
-| 模型 | 最小 PTU | 扩容步长 | 每 PTU Input TPM |
-|:---|:---:|:---:|:---:|
-| GPT-OSS-120B | 80 | 40 | 13,500 |
-| Kimi K2 教学 0905 | 500 | 275 | 1,250 |
-| Kimi K2 思考 | 500 | 275 | 700 |
-| Kimi K2.5 | 800 | 400 | 530 |
-| DeepSeek V3.1 | 800 | 400 | 1,050 |
-| DeepSeek V3.2 | 1,200 | 600 | 1,500 |
-| Qwen3-14B | 80 | 40 | 4,800 |
-| MiniMax M2.5 | 400 | 200 | 3,000 |
-| GLM-5 | 700 | 350 | 3,500 |
-| GLM-4.7 | 800 | 400 | 3,000 |
-
-所有 Fireworks PTU 模型的延迟目标为 **99% > 50 Tokens Per Second**（每 5 分钟 p50 计算）。
-
-**PTU 核心理解**：
-- PTU 是抽象算力单位，**不等于 GPU**，客户看不到底层 GPU 型号
-- PTU 是共享池 — 已有的 Azure OpenAI PTU 预留可直接用于 Fireworks 模型（"your existing quota for Global PTUs works as does any reservation commitments"）
-- 部署后不管是否有流量都会持续计费
-
-### 2.4 Fireworks 自有平台定价（对比参考）
-
-| 方式 | 计费 | 说明 |
-|:---|:---|:---|
-| Serverless | 按 Token（如 DeepSeek V3: $0.56 input / $1.68 output per M tokens） | 零运维 |
-| On-Demand | 按 GPU 秒（A100 $2.90/hr, H100 $6/hr, H200 $6/hr, B200 $9/hr） | 可选 GPU 型号 |
-
----
-
-## 3. BYOW (Bring Your Own Weights) 深度分析
-
-### 3.1 支持架构（截至 2026-05-16）
-
-> **来源**：[Microsoft Learn — enable-fireworks-models，2026-05-16 更新](https://learn.microsoft.com/en-us/azure/foundry/how-to/fireworks/enable-fireworks-models#supported-model-architectures)。较旧的 [import-custom-models 页面（2026-03-20 更新）](https://learn.microsoft.com/en-us/azure/foundry/how-to/fireworks/import-custom-models#supported-architectures) 仍列出 DeepSeek V3.1/V3.2 且 Qwen 仅 `qwen3-14b`。两个页面不一致时，以 **enable-fireworks-models** 页面为当前权威；规划 DeepSeek BYOW 上传前请到 Foundry portal 再确认一次。
-
-| 架构 | 支持版本（当前） | 说明 |
-|:---|:---|:---|
-| Kimi | K2、K2.5、**K2.6** | K2.6 在本 repo 原始截稿后新增 |
-| GLM | 4.7、4.8 | 未变 |
-| OpenAI | gpt-oss-120b | 未变 |
-| Qwen | qwen3-14b、**qwen3.5-397B-A17B**、**qwen3.5-122B-A10B** | 新增两个 MoE 变体；dense 14B 仍支持 |
-| DeepSeek | V3.1、V3.2（仅 import-custom-models 页面列出） | 2026-05-16 的 enable 页面未列出，规划 DeepSeek BYOW 前建议先在 Foundry portal 复核 |
-
-> **重要限制**：Llama、Mistral、Phi 等主流架构仍不支持。Fireworks 自有平台（fireworks.ai）支持的模型范围明显更大，例如 Qwen 全部尺寸（4B~480B）。
-
-### 3.2 BYOW 限制条件
-
-| 限制 | 说明 |
-|:---|:---|
-| 仅全量权重 | 不支持 LoRA adapter，必须 merge 后上传 |
-| 不支持自定义量化 | GPTQ/AWQ 不行，仅 original quantization |
-| 仅 PTU 部署 | 不支持 Serverless 按 Token |
-| 配额默认为 0 | 需要通过专用表单申请 |
-| 每 Project 一个部署 | 同时只能有一个 custom model 部署 |
-| Preview 无 SLA | 不建议用于生产 |
-
-### 3.3 BYOW 收费逻辑
-
-```
-客户提供的：模型权重（自己微调/量化的 safetensors 文件）
-Fireworks 提供的：GPU 算力 + FireAttention 推理引擎 + 运维
-                  ↑
-              PTU 收的是这部分的钱
-```
-
-类比：自带食材去餐厅 → 付的是加工费（厨师 + 厨房），不是食材费。
-
-### 3.4 LoRA 用户怎么办
-
-```
-LoRA 微调（便宜、快、省显存）
-    ↓
-merge_lora_weights() → 完整 safetensors
-    ↓
-上传 Foundry BYOW → PTU 部署
-```
-
-LoRA 训练省钱，部署时享受 Fireworks 高性能推理引擎，两头便宜。
-
----
-
-## 4. BYOW 实战验证（完整操作记录）
-
-### 4.1 前置条件
-
-| 条件 | 状态 | 说明 |
-|:---|:---:|:---|
-| Azure 订阅 | ✅ | `<your-subscription-name>` (<your-sub-id>) |
-| Fireworks Preview 注册 | ✅ | `Fireworks.EnableDeploy` = Registered |
-| Foundry 资源 + Project | ✅ | `<your-foundry-resource>` / `<your-foundry-project>` (East US 2) |
-| azd 安装 | ✅ | v1.23.13 |
-| azd 登录 | ✅ | device-code + `export BROWSER=""` |
-
-### 4.2 注册 Preview Feature
-
-```bash
-# 在 Azure Portal 订阅 → Settings → Preview features 中搜索 Fireworks.EnableDeploy
-# 或者用 CLI：
-az feature register --namespace "Microsoft.CognitiveServices" --name "Fireworks.EnableDeploy"
-az provider register -n Microsoft.CognitiveServices
-# 等待最多 30 分钟
-az feature show --namespace "Microsoft.CognitiveServices" --name "Fireworks.EnableDeploy" -o table
-```
-
-### 4.3 下载模型权重
-
-```bash
-# 使用 huggingface_hub 下载 Qwen3-14B（约 28GB）
-python3 -c "
-from huggingface_hub import snapshot_download
-snapshot_download(
-    repo_id='Qwen/Qwen3-14B',
-    local_dir='~/fireworks-byow-test/qwen3-14b',
-    ignore_patterns=['*.gguf', '*.ggml', 'original/*'],
-)
-"
-```
-
-### 4.4 清理模型目录（重要步骤！）
-
-> **⚠️ 已知问题**：HuggingFace 下载目录包含 `.lock`、`.metadata`、`.gitattributes` 等文件，上传后注册会报 ValidationError（"38 of 55 files do not have .safetensors extension"）。
-
-```bash
-# 创建干净目录，只保留必要文件
-mkdir ~/fireworks-byow-test/qwen3-14b-clean
-cd ~/fireworks-byow-test/qwen3-14b
-cp config.json generation_config.json merges.txt vocab.json \
-   tokenizer.json tokenizer_config.json model.safetensors.index.json \
-   model-*.safetensors \
-   ~/fireworks-byow-test/qwen3-14b-clean/
-```
-
-**必须保留的文件**：
-
-| 文件 | 说明 |
-|:---|:---|
-| `config.json` | 模型架构配置 |
-| `*.safetensors` | 权重分片（8 个） |
-| `model.safetensors.index.json` | 分片索引 |
-| `tokenizer.json` / `tokenizer_config.json` | Tokenizer |
-| `merges.txt` / `vocab.json` | 词表文件 |
-
-**必须删除的文件**：`.lock`、`.metadata`、`.gitattributes`、`LICENSE`、`README.md`
-
-### 4.5 azd 登录（已知问题与解决方案）
-
-> **🔴 azd ≠ az CLI！两套独立认证系统！** az CLI 登录了不代表 azd 也登录了。
-
-```bash
-# WSL 下 azd 登录标准流程
-export BROWSER=""  # 禁止弹浏览器（WSL snap chromium 有 bug）
-azd auth login --tenant-id "<租户ID>" --use-device-code
-# 去 https://microsoft.com/devicelogin 输入 code
-# 不要用 | head 截断输出！会杀死登录进程！
-```
-
-### 4.6 上传并注册模型
-
-```bash
-# Portal 生成的命令（或直接 CLI）
-export BROWSER=""
-azd ai models custom create \
-  --project-endpoint "https://<resource>.services.ai.azure.com/api/projects/<project>" \
-  -s "<subscription-id>" \
-  --name "qwen3-14b-test" \
-  --base-model "azureml://registries/azureml-fireworks/models/FW-Qwen3-14B/versions/1" \
-  --publisher "Fireworks" \
-  --source "<path-to-clean-model-dir>/"
-```
-
-**实测结果**（2026-04-01）：
-
-| 步骤 | 结果 | 耗时 |
-|:---|:---:|:---:|
-| Step 1: 请求上传位置 | ✅ | < 1s |
-| Step 2: 上传 27.5GB | ✅ | 3 分 09 秒（~150 MB/s） |
-| Step 3: 验证并注册 | ✅ | < 1 分钟 |
-
-注册成功输出：
-```
+```text
 Name:        qwen3-14b-test
 Version:     1
 Created:     2026-04-01T11:25:10.1447615+00:00
 ```
 
-### 4.7 部署模型（被配额阻塞）
+同一次测试的部署报错：
 
-```bash
-az cognitiveservices account deployment create \
-  --name "<foundry-resource>" \
-  --resource-group "<rg>" \
-  --deployment-name "qwen3-14b-byow" \
-  --model-name "qwen3-14b-test" \
-  --model-version "1" \
-  --model-format "FireworksCustom" \
-  --model-source "<project-resource-id>" \
-  --sku-name "GlobalProvisionedManaged" \
-  --sku-capacity 80
-```
-
-**结果**：❌ 失败
-```
+```text
 InsufficientQuota: This operation requires 80 new capacity in quota
 Global Provisioned Managed Throughput Unit - Fireworks,
-which is bigger than the current available capacity 0.
+current available capacity 0.
 ```
 
-**解决方案**：通过 https://aka.ms/fireworks-quota 申请配额。
+边界：BYOW 只接受合并后的全量原始量化权重（不支持 LoRA adapter，也不支持 GPTQ/AWQ），每个 Project 同时只能有一个自定义模型部署，且仅支持 PTU（[Fireworks-GLM51-Prompt-Cache-on-Azure/README-CN.md](Fireworks-GLM51-Prompt-Cache-on-Azure/README-CN.md) 同样证实 `FireworksCustom + DataZoneStandard` 会返回仅限 Provisioned 的报错）。截至 2026-05-16 支持的 BYOW 架构包括 Kimi（`K2`、`K2.5`、`K2.6`）、GLM（`4.7`、`4.8`）、`gpt-oss-120b` 和 Qwen（`qwen3-14b`、`qwen3.5-397B-A17B`、`qwen3.5-122B-A10B`）；Llama、Mistral、Phi 不支持（完整矩阵见 [docs/RESULTS_CN.md](docs/RESULTS_CN.md#3-byow-bring-your-own-weights-深度分析)）。
 
----
+### 结果 4：Fireworks 定价、最小 PTU 门槛与 API 边界
 
-## 5. 价值评估
+结合公开的 Serverless 单价（2026 年 3 月，[Microsoft Tech Community Blog](https://aka.ms/fireworks-pricing)）与 `Global Provisioned` PTU 门槛（2026-04-09，[Microsoft Learn](https://learn.microsoft.com/en-us/azure/foundry/openai/how-to/provisioned-throughput-onboarding)），实测模型与 `Qwen3-14B` 的成本与起步配额如下：
 
-### 5.1 三大核心优势
+| 模型 | Serverless 输入 / 缓存 / 输出（美元 / 百万 token） | 最小 Global PTU | PTU 扩容步长 | 每 PTU Input TPM |
+|---|---|---:|---:|---:|
+| `gpt-oss-120b`（`FW-gpt-oss-120b`） | $0.17 / $0.09 / $0.66（Azure 原生：$0.15 / — / $0.60） | 80 | 40 | 13,500 |
+| `Kimi-K2.5`（`FW-Kimi-K2.5`） | $0.66 / $0.11 / $3.30 | 800 | 400 | 530 |
+| `DeepSeek-V3.2`（`FW-DeepSeek-v3.2`） | $0.62 / $0.31 / $1.85 | 1,200 | 600 | 1,500 |
+| `MiniMax-M2.5`（`FW-MiniMax-2.5`） | $0.33 / $0.03 / $1.32 | 400 | 200 | 3,000 |
+| `GLM-5`（`FW-GLM-5`） | 2026 年 3 月价格表未列出 | 700 | 350 | 3,500 |
+| `Qwen3-14B`（BYOW） | 仅支持 PTU | 80 | 40 | 4,800 |
 
-| # | 优势 | 价值 | 实测验证 |
-|:-:|:---|:---|:---|
-| 1 | **TPS 快 2.9-3.9x** → 同 PTU 成本效益高 3 倍 | 🔴 核心 | Kimi 2.9x, DeepSeek 3.9x |
-| 2 | **BYOW 自定义权重** → Azure 体系内首次实现"上传模型 + 托管推理 + 零运维" | 🔴 独特亮点 | Qwen3-14B 上传成功 |
-| 3 | **Day-zero 新模型接入** — 通过 Fireworks 合作伙伴网络快速上新 | 🟡 锦上添花 | MiniMax M2.5 独家 |
+2026-04-01 至 2026-05-16 核实的运维边界：
 
-**BYOW 的独特定位**：在 Azure Foundry 体系中，之前没有办法上传自定义开源模型权重并用托管服务推理。BYOW 打破了这个限制：
+- **PTU 计费与目标。** Fireworks PTU 仅支持 `Global Provisioned`（$1/PTU/hr、月预留 $260/PTU、年预留 $2,652/PTU，与既有 Azure OpenAI Global PTU 预留共享），部署后无论有无流量都持续计费，延迟目标为 99% > 50 tok/s（每 5 分钟 p50）。
+- **Serverless 区域与 TPM 配额。** Serverless 仅支持 6 个美国区域（East US、East US 2、Central US、North Central US、West US、West US 3），默认 250K TPM 上限（单部署占 50–100K）。
+- **API 版本与模型格式坑点。** 2026-04-03 首发模型调用使用 `api-version=2025-06-01` 返回 HTTP 404，必须用 `2024-10-21`；部署 Azure 原生 `gpt-oss-120b` 时 `--model-format` 必须填 `OpenAI-OSS` 而非 `OpenAI`。
 
-| 场景 | Fireworks 之前 | 有了 BYOW |
-|:---|:---:|:---:|
-| 微调了 DeepSeek V3.2，想在 Azure 上推理 | 只能自建 GPU VM + vLLM | ✅ 上传权重 → PTU → endpoint |
-| 想在 Azure 合规体系内用自己的开源模型 | ❌ 没有方案 | ✅ Foundry 治理 + RBAC + 审计 |
+### 结果 5：提示词布局与 x-session-affinity 将 FW-GLM-5.1 缓存命中率提至 99.64%
 
-**成本效益分析**：
+在 [Fireworks-GLM51-Prompt-Cache-on-Azure/](Fireworks-GLM51-Prompt-Cache-on-Azure/) 中，2026-06-23 在目录模型 `FW-GLM-5.1`（`DataZoneStandard` PAYGO，400k TPM / 400 RPM）上运行了 6 组 × 8 会话 × 8 轮 = 384 次成功流式请求（1 轮完整 repeat，每组 N = 64）。提示词布局是最大杠杆，叠加 `x-session-affinity` 进一步把 P95 尾延迟相对无亲和组压低 86.4%。
 
+| 多轮陪伴测试组（2026-06-23，每组 N = 64） | 缓存命中率 | TTFT P50（s） | TTFT P95（s） | 输出速度 P50（tok/s） | 说明 |
+|---|---:|---:|---:|---:|---|
+| `x-session-affinity`（稳定前缀 + 固定记忆顺序） | 99.64% | 0.1210 | 0.1689 | 93.39 | 实测最佳默认：比动态前缀高 98.34 pp（76.65x）；P50 降 87.5%，P95 降 84.9% |
+| 无显式亲和（稳定前缀 + 固定记忆顺序） | 99.63% | 0.1330 | 1.2434 | 100.03 | 命中率接近，但 P95 尾延迟是 `x-session-affinity` 的 7.4 倍（1.2434 对比 0.1689 s） |
+| `prompt_cache_key`（稳定布局） | 97.99% | 0.1535 | 0.8557 | 93.39 | 不便加自定义请求头时的请求体级备选方案 |
+| `x-session-affinity` + `prompt_cache_key`（稳定布局） | 98.63% | 0.1465 | 0.6725 | 92.67 | 有效，但本轮未优于单独使用 `x-session-affinity` |
+| 打乱记忆顺序反模式 | 26.67% | 0.9995 | 1.1872 | 94.12 | 每轮重排记忆块损失 72.97 pp 缓存命中率 |
+| 动态前缀反模式 | 1.30% | 0.9690 | 1.1221 | 92.67 | 在 system 人设前放请求 ID 或时间戳直接破坏前缀复用 |
+
+<img src="Fireworks-GLM51-Prompt-Cache-on-Azure/images/companion-multiturn-cache-ttft.png" width="900" alt="2026-06-23 FW-GLM-5.1 多轮陪伴基准双栏图（384 次流式请求）：左图显示提示词缓存命中率从动态前缀 1.30% 和打乱记忆 26.67% 提升到稳定布局的 97.99%–99.64%；右图显示加 x-session-affinity 后服务端 TTFT P50 与 P95 降至 0.1210 s 与 0.1689 s。">
+
+同一 `FW-GLM-5.1` 部署上的三组辅助验证：
+
+- **HF UltraChat 多样提示词（64 条）。** 缓存命中率从冷启动 14.84%（TTFT P50 1.0140 s，墙钟吞吐 873.41 tok/s）升至热态 44.07%（TTFT P50 1.4170 s，墙钟吞吐 1018.59 tok/s）。
+- **64 并发非流式冒烟测试。** 缓存命中率从 Round 1 的 71.53%（P50 响应耗时 4.7426 s，完成吞吐 616.70 tok/s）升至 Warm Round 2 的 89.17%（P50 3.8579 s，完成吞吐 774.03 tok/s，0 错误）。
+- **精确前缀小探针（105–107 prompt tokens）。** 重复请求命中 99.05%（104/105），改尾部保持 89.72%（96/107），改前缀跌至 4.72%（5/106）。
+
+边界：上述结果为目录模型 PAYGO 下的合成多轮陪伴基线（使用固定 assistant 历史）；客户自定义全量权重模型仅支持 PTU，需要在 PTU 部署上重新测量。
+
+## Fireworks 与 Azure 原生的差异
+
+| 维度 | Azure 原生（`GlobalStandard`） | Microsoft Foundry 上的 Fireworks（`DataZoneStandard` / `GlobalProvisionedManaged`） |
+|---|---|---|
+| 模型权重 | 目录双方均有条目时使用相同开放权重 | 相同开放权重，并额外支持 BYOW 全量权重上传（截至 2026-05-16 共 5 个架构） |
+| 推理引擎 | Azure 原生托管推理栈 | Fireworks FireAttention 引擎加面向负载的优化器 |
+| 目录模型数（截至 2026-05-16） | 视 Foundry 目录而定 | 12 个目录模型（`FW-` 前缀；本目录实测了首发 5 款） |
+| 数据边界与 SLA | 数据留在 Azure 内；支持 EU Data Boundary；按部署类型提供 SLA | 数据与 Fireworks 共享；排除在 EU Data Boundary 外；Public Preview 无 SLA |
+| 微调与 LoRA | 指定 Foundry 模型支持微调 | Preview 不支持微调；BYOW 只接受合并后的全量权重 |
+
+完整 12 模型目录、BYOW 架构支持表以及五种部署路线对照（含 Fireworks 自有平台和自建 vLLM）见 [docs/RESULTS_CN.md](docs/RESULTS_CN.md)。
+
+## 操作步骤
+
+以下步骤用于在自己的 Azure 订阅里复现离线测试、Serverless 基准对比、BYOW 上传和 `FW-GLM-5.1` Prompt Cache 验证。
+
+| 顺序 | 在哪里 | 做什么 | 命令 | 大约用时 |
+|---|---|---|---|---|
+| 1 | 本地机器 | 拉取本目录并运行 23 项离线测试 | `git sparse-checkout`、`python -m unittest discover -s tests` | 数秒 |
+| 2 | 本地机器 | 注册 Fireworks 预览功能并部署 Serverless 模型 | `az feature register`、`az cognitiveservices account deployment create` | 预览注册最长等待 30 分钟 |
+| 3 | 本地机器 | 运行 Fireworks 与 Azure 原生 Serverless 基准并清理部署 | `pip install -r requirements.txt`、`python3 scripts/fw_vs_native_benchmark_v2.py ...` | 未记录 |
+| 4 | 本地机器 | 清理权重目录、上传注册 BYOW 模型（部署需 PTU 配额） | `azd auth login`、`azd ai models custom create` | 2026-04-01 实测 27.5 GB 上传 3 分 09 秒 + 注册 < 1 分钟 |
+| 5 | 本地机器 | 运行 `FW-GLM-5.1` Prompt Cache 探针、参数校验与多轮基准 | `cd Fireworks-GLM51-Prompt-Cache-on-Azure`、`python scripts/cache_probe.py ...` | 未记录 |
+
+前置条件：
+
+- **仅运行离线测试。** 只需 Python 3.10+ 标准库，不需要 Azure 订阅、公网访问或第三方依赖包。
+- **Serverless 基准（第 2–3 步）。** 已注册 `Microsoft.CognitiveServices/Fireworks.EnableDeploy` 的 Azure 订阅、位于 6 个支持美国区域之一（实测 East US 2）的 Microsoft Foundry 资源、Azure CLI（`az`），以及 `requirements.txt` 中的 `openai` 包。
+- **BYOW 上传与部署（第 4 步）。** `azd` CLI（实测 v1.23.13）、用于下载权重的 `huggingface_hub`、本地约 28 GB 磁盘空间存放 `Qwen/Qwen3-14B`（复制到干净目录需两倍空间），以及通过 https://aka.ms/fireworks-quota 获批的 Fireworks `GlobalProvisionedManaged` PTU 配额（默认配额为 0）。
+- **`FW-GLM-5.1` Prompt Cache 章节（第 5 步）。** Azure AI Foundry 上已部署的 `FW-GLM-5.1` 端点、面向 `https://cognitiveservices.azure.com` 的 Microsoft Entra 令牌（或启用本地认证时的 API key），以及 `Fireworks-GLM51-Prompt-Cache-on-Azure/requirements.txt` 中的依赖（`aiohttp==3.13.5`、`datasets==4.8.5`、`huggingface_hub==1.15.0`）。
+
+### 1. 获取代码并运行离线测试
+
+```powershell
+git clone --filter=blob:none --sparse https://github.com/david-xinyuwei/david-share.git
+cd david-share
+git sparse-checkout set Agents/Fireworks-on-Azure-Foundry
+cd Agents/Fireworks-on-Azure-Foundry
+
+python -m unittest discover -s tests -v
 ```
-同样 80 PTU：
-  Azure Native: ~46 tok/s (Kimi) / ~22 tok/s (DeepSeek)
-  Fireworks:   ~135 tok/s (Kimi) / ~86 tok/s (DeepSeek)
-  
-等效：原来需要 ~240 PTU 才能撑住的流量，用 Fireworks 80 PTU 就够了
-→ PTU 成本节省约 67%
+
+预期结尾输出（无需登录 Azure）：
+
+```text
+Ran 23 tests in <n>s
+
+OK
 ```
 
-### 5.2 对比：Fireworks on Foundry vs 其他方案
-
-| 方案 | 模型范围 | 运维 | GPU 可见 | 微调 | 适合 |
-|:---|:---|:---|:---:|:---:|:---|
-| Fireworks on Foundry (Serverless) | 5 个模型 | 零运维 | ❌ | ❌ | 快速验证 |
-| Fireworks on Foundry (BYOW PTU) | 5 个架构微调版 | 零运维 | ❌ | ❌ | 微调后不想管 GPU |
-| Fireworks 自有平台 (On-Demand) | 100+ 模型 | 低运维 | ✅ 选 GPU | ✅ | 全功能使用 |
-| Azure VM + vLLM 自建 | 任意模型 | 自己管 | ✅ 完全掌控 | ✅ | 完全掌控 |
-| Azure MaaS (Anthropic/Mistral 等) | 闭源模型 | 零运维 | ❌ | ❌ | 用闭源模型 |
-
-### 5.3 当前局限性 (Known Limitations)
-
-1. **模型范围小** — 只有 5 个架构，Llama/Mistral/Phi 不支持
-2. **Qwen 只有 14B** — 用 Qwen 的客户很多用 72B/235B
-3. **不支持微调** — 只管推理，训练要在别处做
-4. **不支持 LoRA adapter** — 必须 merge 后上传全量权重
-5. **配额默认为 0** — 需要申请，审批时间不确定
-6. **Preview 无 SLA** — 不能用于生产
-7. **EU Data Boundary 排除** — 有 EU 合规要求的客户不能用
-8. **大部分模型 Azure 之前就有** — Fireworks 版主要是换了推理引擎
-
----
-
-## 6. 故障排查与已知问题 (Troubleshooting)
-
-| # | 问题 | 根因 | 解决方案 |
-|:-:|:---|:---|:---|
-| 1 | Portal 看不到 Fireworks 模型 | 未注册 Preview feature | `az feature register --namespace "Microsoft.CognitiveServices" --name "Fireworks.EnableDeploy"` |
-| 2 | azd 登录失败、WSL 卡死 | WSL snap chromium 弹窗 bug | `export BROWSER=""` + `--use-device-code` |
-| 3 | `azd auth login \| head -3` 截断后登录无效 | head 截断导致 SIGPIPE 杀死 azd 进程 | 不要对 azd 登录命令做管道截断 |
-| 4 | az CLI 登录了但 azd 显示未登录 | az CLI 和 azd 是独立认证系统 | 两个都要单独登录 |
-| 5 | 模型上传成功但注册报 ValidationError | HuggingFace 下载目录含 .lock/.metadata 文件 | 创建干净目录，只保留必要文件 |
-| 6 | 部署报 InsufficientQuota | Fireworks PTU 配额默认 0 | 通过 https://aka.ms/fireworks-quota 申请 |
-| 7 | 配额申请表没有 Qwen 选项 | 表单只列了 5 个 Catalog 模型 | 在 Comments 中说明 BYOW 自定义模型场景 |
-| 8 | Fireworks 模型调用返回 404 | `api-version` 不兼容 | **必须用 `2024-10-21`**，`2025-06-01` 会 404 |
-| 9 | Fireworks TPM 配额不足 | 默认 250K TPM 上限，每个部署 50-100K | 分批测试：部署 → 测试 → 删除 → 换下一个 |
-| 10 | Native gpt-oss-120b 部署报 ModelNotSupported | 格式写了 `OpenAI` | **正确格式是 `OpenAI-OSS`**，用 `list-models` 查 |
-
----
-
-## 7. FW vs Azure Native 推理性能对比（实测）
-
-> **重要说明**：本节所有 Benchmark 均使用 **Serverless（按 Token 付费）部署**，不是 PTU。Fireworks 模型使用 DataZoneStandard SKU，Azure Native 模型使用 GlobalStandard SKU。PTU 部署下的性能可能因预留容量和基础设施配置不同而有所差异。
-
-### 7.1 测试条件
-
-| 条件 | 值 |
-|:---|:---|
-| 模型 | Kimi-K2.5 |
-| 部署 A | `fw-kimi-k25` (Fireworks Engine, DataZoneStandard) |
-| 部署 B | `kimi-k25-native` (Azure Native, GlobalStandard) |
-| Foundry 资源 | `<your-foundry-resource>` (East US 2) |
-| 测试脚本 | `scripts/fw_vs_native_benchmark.py` |
-| 迭代次数 | 5 次 / prompt |
-| Prompt 数 | 5 个（涵盖知识问答、代码生成、对比分析、总结、技术解释） |
-| Max Tokens | 512 |
-| Stream | True |
-| API Version | 2024-10-21 |
-| 测试时间 | 2026-04-03 |
-
-### 7.2 对比结果
-
-> 以下数据已经过去噪处理：Warmup 预热 + IQR 异常值去除 + Thinking Token 捕获。
-
-| 指标 | FW-Kimi-K2.5 (Fireworks) | Kimi-K2.5 (Azure Native) | 差异 |
-|:---|:---:|:---:|:---:|
-| **TTFT P50** | 1.454s (N=47, σ=0.07) | 1.025s (N=39, σ=0.16) | 原生快 30% |
-| **Total Time P50** | **3.763s** | 4.189s | **Fireworks 快 10%** |
-| **TPS P50 (全部 Token)** | **135.52 tok/s** | 46.33 tok/s | **Fireworks 快 2.9x** |
-| **TPS P50 (仅 Content)** | **47.47 tok/s** | 12.66 tok/s | **Fireworks 快 3.7x** |
-
-> **发现 1 — TTFT**：Azure 原生版首 Token 延迟快 30%，因为 Fireworks 版数据需要路由到 Fireworks 的 GPU，多一跳网络延迟。
->
-> **发现 2 — Total Time**：尽管首 Token 慢，Fireworks 引擎的生成速度优势盖过了延迟劣势，总时间反而快 10%。
->
-> **发现 3 — TPS**：FireAttention 引擎的核心价值 — Token 生成速度快 2.9-3.7 倍。包含 thinking token 时 135 tok/s vs 46 tok/s，只看 content 时 47 tok/s vs 13 tok/s。
-
-**去噪方法**：
-- Warmup：每个 deployment 发 2 个预热请求，避免冷启动偏差
-- Thinking Token：同时捕获 `content` + `reasoning_content`，避免 TPS=0 的值废数据
-- IQR 异常值去除：去掉网络波动导致的极端值（TTFT 去除 11 个异常值）
-- 有效样本数：N=39~50（每 deployment 50 次请求）
-
-### 7.3 DeepSeek V3.2 对比（实测）
-
-| 条件 | 值 |
-|:---|:---|
-| 模型 | DeepSeek V3.2 |
-| 部署 A | `fw-deepseek-v32` (Fireworks Engine, DataZoneStandard) |
-| 部署 B | `deepseek-v32-native` (Azure Native, GlobalStandard) |
-| 测试脚本 | `scripts/fw_vs_native_benchmark_v2.py`（去噪版） |
-| 迭代次数 | 10 次 / prompt |
-
-| 指标 | FW-DeepSeek-V3.2 (Fireworks) | DeepSeek-V3.2 (Azure Native) | 差异 |
-|:---|:---:|:---:|:---:|
-| **TTFT P50** | 1.547s (N=50, σ=0.12) | 1.490s (N=43, σ=0.20) | 基本持平 |
-| **Total Time P50** | 5.667s | 5.455s | 基本持平 |
-| **TPS P50 (全部 Token)** | **86.26 tok/s** | 22.20 tok/s | **Fireworks 快 3.9x** |
-| **TPS P50 (仅 Content)** | **48.53 tok/s** | 22.20 tok/s | **Fireworks 快 2.2x** |
-
-> **关键发现**：
-> - **TTFT 基本持平** — DeepSeek 的路由延迟差异比 Kimi 更小
-> - **TPS 快 3.9 倍** — Fireworks 86 tok/s vs Native 22 tok/s
-> - **FW 版有 thinking output（R≠0），Native 版没有（R=0）** — 说明两个引擎的推理配置不同，Fireworks 版启用了 CoT reasoning
-
-### 7.4 GPT-OSS-120B 对比（实测）
-
-| 条件 | 值 |
-|:---|:---|
-| 模型 | gpt-oss-120b |
-| 部署 A | `fw-gpt-oss-120b` (Fireworks Engine, DataZoneStandard) |
-| 部署 B | `gpt-oss-120b-native` (Azure Native OpenAI-OSS, GlobalStandard) |
-| 测试脚本 | `scripts/fw_vs_native_benchmark_v2.py`（去噪版） |
-| 迭代次数 | 10 次 / prompt |
-
-| 指标 | FW-GPT-OSS-120B (Fireworks) | gpt-oss-120b (Azure Native) | 差异 |
-|:---|:---:|:---:|:---:|
-| **TTFT P50** | 1.211s (N=47, σ=0.05) | 1.018s (N=46, σ=0.04) | Native 快 16% |
-| **Total Time P50** | 3.510s | 3.120s | Native 快 11% |
-| **TPS P50 (全部 Token)** | **133.0 tok/s** | 58.4 tok/s | **Fireworks 快 2.3x** |
-| **TPS P50 (仅 Content)** | **115.1 tok/s** | 45.6 tok/s | **Fireworks 快 2.5x** |
-
-### 7.5 GLM-5 / MiniMax M2.5 独立数据（无 Native 对比）
-
-> GLM-5 和 MiniMax M2.5 在 Azure 上没有原生推理版本，无法做 FW vs Native 对比。以下为 Fireworks 引擎独立性能数据。
-
-| 模型 | TTFT P50 (s) | Total Time P50 (s) | TPS P50 (all tok/s) | TPS P50 (content tok/s) | N | 备注 |
-|:---|:---:|:---:|:---:|:---:|:---:|:---|
-| **FW-GLM-5** | 1.818 (σ=0.18) | 6.197 | 82.4 | 13.4* | 45-48 | *几乎全部输出 thinking tokens (C≈0, R=512) |
-| **FW-MiniMax-M2.5** | 1.404 (σ=0.08) | 4.816 | 97.5 | 53.1 | 44-50 | Fireworks 独家模型，Azure 无 Native 版 |
-
-### 7.6 全模型综合对比
-
-| 模型 | FW TPS P50 (all) | Native TPS P50 (all) | 加速比 | FW TTFT P50 | Native TTFT P50 | 状态 |
-|:---|:---:|:---:|:---:|:---:|:---:|:---|
-| Kimi K2.5 | **135.5** | 46.3 | **2.9x** | 1.454s | 1.025s | ✅ 有对比 |
-| GPT-OSS-120B | **133.0** | 58.4 | **2.3x** | 1.211s | 1.018s | ✅ 有对比 |
-| DeepSeek V3.2 | **86.3** | 22.2 | **3.9x** | 1.547s | 1.490s | ✅ 有对比 |
-| MiniMax M2.5 | **97.5** | — | N/A | 1.404s | — | Fireworks 独家 |
-| GLM-5 | **82.4** | — | N/A | 1.818s | — | Azure 无 Native 版 |
-
-> **综合结论**：
-> - **TPS 加速比**：在所有可对比的 3 个模型上，Fireworks 引擎均展现 **2.3-3.9 倍** TPS 优势
-> - **TTFT**：Azure 原生版首 Token 延迟普遍略快 16-30%（Fireworks 多一跳路由延迟）
-> - **最快模型**：Kimi K2.5 (135.5 tok/s) 和 GPT-OSS-120B (133.0 tok/s) 在 Fireworks 引擎上速度最快
-> - **成本效益**：同样的 PTU 预算，Fireworks 引擎可处理 2-4 倍的请求量
-> - **去噪方法**：所有数据均经过 Warmup 预热 + IQR 异常值去除 + Thinking Token 捕获，有效样本 N=39-50
-
-### Benchmark 可视化
-
-![TPS 对比](images/tps_comparison.png)
-
-![TTFT 对比](images/ttft_comparison.png)
-
----
-
-## 8. 建议与后续计划 (Recommendations)
-
-**对客户的建议**：
-- **快速验证**：用 Serverless（Data Zone Standard）按 Token 付费部署 FW-Kimi-K2.5 或 FW-DeepSeek-V3.2，无需 GPU 运维
-- **成本优化**：如果已有 PTU 预留，优先用 Fireworks 引擎跑，同 PTU 吞吐量高 2-4 倍
-- **自定义模型**：LoRA 微调 → merge 权重 → BYOW 上传 → PTU 部署（需申请配额）
-- **暂不建议生产使用**：Preview 无 SLA，等 GA 后再上生产
-
-**后续计划**：
-- [ ] 等待 Fireworks PTU 配额审批
-- [ ] 配额到位后部署 BYOW 自定义模型并测试推理
-- [ ] 关注 Fireworks 微调功能上线
-
----
-
-## 9. 复现指南 (Reproducing the Benchmarks)
-
-### 9.1 环境准备
+### 2. 注册 Fireworks 预览功能并部署 Serverless 模型
 
 ```bash
-# 前置条件
-# - Python 3.10+
-# - Azure 订阅（已注册 Fireworks Preview feature）
-# - pip install openai
-
-pip install openai
-```
-
-### 9.2 部署模型
-
-```bash
-# 注册 Fireworks Preview（如未注册）
 az feature register --namespace "Microsoft.CognitiveServices" --name "Fireworks.EnableDeploy"
 az provider register -n Microsoft.CognitiveServices
+az feature show --namespace "Microsoft.CognitiveServices" --name "Fireworks.EnableDeploy" -o table
 
-# 部署 FW-Kimi-K2.5（Fireworks 引擎）
 az cognitiveservices account deployment create \
   --name "<your-foundry-resource>" \
   --resource-group "<your-resource-group>" \
@@ -631,7 +212,6 @@ az cognitiveservices account deployment create \
   --sku-name "DataZoneStandard" \
   --sku-capacity 100
 
-# 部署 Kimi-K2.5（Azure 原生，用于对比）
 az cognitiveservices account deployment create \
   --name "<your-foundry-resource>" \
   --resource-group "<your-resource-group>" \
@@ -643,10 +223,13 @@ az cognitiveservices account deployment create \
   --sku-capacity 100
 ```
 
-### 9.3 运行 Benchmark
+等待 `az feature show` 显示 `Registered` 后再创建 Fireworks 部署。
+
+### 3. 运行 Fireworks 与 Azure 原生基准测试
 
 ```bash
-# 去噪版 Benchmark（推荐）
+pip install -r requirements.txt
+
 python3 scripts/fw_vs_native_benchmark_v2.py \
   --endpoint "https://<your-resource>.cognitiveservices.azure.com/" \
   --api-key "<your-api-key>" \
@@ -655,9 +238,9 @@ python3 scripts/fw_vs_native_benchmark_v2.py \
   --output data/my_benchmark.json
 ```
 
-**预期输出示例 (Expected Output)**（实际测试结果 / Actual test results）：
+预期输出格式（取自 2026-04-03 Kimi K2.5 实测）：
 
-```
+```text
 ======================================================================
 COMPARISON TABLE (after outlier removal)
 ======================================================================
@@ -671,10 +254,9 @@ TPS P50 (content)         | 47.47                            | 12.66
 Results saved to: data/my_benchmark.json
 ```
 
-### 9.4 清理部署 (Cleanup)（避免持续计费）
+测完后立即删除测试部署，释放 250K TPM 配额并避免持续费用：
 
 ```bash
-# 删除所有 Fireworks 测试部署
 az cognitiveservices account deployment delete \
   --name "<your-foundry-resource>" \
   --resource-group "<your-resource-group>" \
@@ -684,72 +266,95 @@ az cognitiveservices account deployment delete \
   --name "<your-foundry-resource>" \
   --resource-group "<your-resource-group>" \
   --deployment-name "kimi-k25-native"
-
-# 验证已清理
-az cognitiveservices account deployment list \
-  --name "<your-foundry-resource>" \
-  --resource-group "<your-resource-group>" \
-  -o table
 ```
 
----
+### 4. 上传并注册 BYOW 自定义模型
 
-## Appendix
+把模型配置、词表/分词器、分片索引和 `.safetensors` 权重复制到干净目录，独立于 `az` 完成 `azd` 登录，上传并注册；PTU 配额获批后再执行部署命令：
 
-### A. 数据文件索引 (Data File Index)
+```bash
+mkdir ~/fireworks-byow-test/qwen3-14b-clean
+cd ~/fireworks-byow-test/qwen3-14b
+cp config.json generation_config.json merges.txt vocab.json \
+   tokenizer.json tokenizer_config.json model.safetensors.index.json \
+   model-*.safetensors \
+   ~/fireworks-byow-test/qwen3-14b-clean/
 
-| 文件 | 说明 | 模型 | 类型 |
-|:---|:---|:---|:---|
-| `data/benchmark_results_v3.json` | 去噪 FW vs Native benchmark | Kimi K2.5 (FW + Native) | 对比 |
-| `data/deepseek_benchmark_v3.json` | 去噪 FW vs Native benchmark | DeepSeek V3.2 (FW + Native) | 对比 |
-| `data/gptoss_benchmark_v3.json` | 去噪 FW-only benchmark | GPT-OSS-120B (FW) | 独立 |
-| `data/gptoss_native_benchmark_v3.json` | 去噪 Native-only benchmark | GPT-OSS-120B (Native) | 独立 |
-| `data/glm5_benchmark_v3.json` | 去噪 FW-only benchmark | GLM-5 (FW only, 无 Native) | 独立 |
-| `data/minimax_benchmark_v3.json` | 去噪 FW-only benchmark | MiniMax M2.5 (FW only, 无 Native) | 独立 |
+export BROWSER=""
+azd auth login --tenant-id "<tenant-id>" --use-device-code
 
-### B. 脚本清单 (Script Inventory)
+azd ai models custom create \
+  --project-endpoint "https://<resource>.services.ai.azure.com/api/projects/<project>" \
+  -s "<subscription-id>" \
+  --name "qwen3-14b-test" \
+  --base-model "azureml://registries/azureml-fireworks/models/FW-Qwen3-14B/versions/1" \
+  --publisher "Fireworks" \
+  --source "<path-to-clean-model-dir>/"
 
-| 脚本 | 说明 | 关键参数 |
-|:---|:---|:---|
-| `scripts/fw_vs_native_benchmark.py` | v1 benchmark（无去噪） | `--endpoint`, `--api-key`, `--iterations`, `--deployments`, `--output` |
-| `scripts/fw_vs_native_benchmark_v2.py` | v2 benchmark 去噪版（推荐） | 同 v1 + warmup, IQR 异常值去除, reasoning_content 捕获 |
-
-### C. JSON 数据结构 (Data Schema)
-
-每个 benchmark JSON 包含以下结构：
-
-```json
-{
-  "test_config": {
-    "endpoint": "https://<your-resource>.cognitiveservices.azure.com/",
-    "iterations": 10,
-    "max_tokens": 512,
-    "num_prompts": 5,
-    "denoising": "IQR outlier removal + warmup + reasoning_content capture",
-    "api_version": "2024-10-21",
-    "timestamp": "2026-04-03T..."
-  },
-  "results": {
-    "<deployment-name>": {
-      "summary": {
-        "ttft": {"p50": ..., "mean": ..., "stdev": ..., "n": ...},
-        "tps_all_tokens": {"p50": ..., "mean": ..., "n": ...},
-        "tps_content_only": {"p50": ..., "mean": ..., "n": ...}
-      },
-      "details": [...]
-    }
-  }
-}
+az cognitiveservices account deployment create \
+  --name "<foundry-resource>" \
+  --resource-group "<rg>" \
+  --deployment-name "qwen3-14b-byow" \
+  --model-name "qwen3-14b-test" \
+  --model-version "1" \
+  --model-format "FireworksCustom" \
+  --model-source "<project-resource-id>" \
+  --sku-name "GlobalProvisionedManaged" \
+  --sku-capacity 80
 ```
 
-### D. 正文未涉及的关键观察 (Key Observations)
+预期注册输出（见结果 3）：`Name: qwen3-14b-test`、`Version: 1`、`Created: <timestamp>`。部署一步需要获批的 Fireworks PTU 配额（`Qwen3-14B` 需 `--sku-capacity 80`）。
 
-- **GLM-5 几乎全部输出 thinking tokens**（C≈0, R=512）。因此 GLM-5 的 `content TPS` 指标不可靠（N=2），只有 `all tokens TPS`（82.4 tok/s）有参考价值。
-- **Fireworks DeepSeek V3.2 输出 thinking tokens（R≠0），但 Azure Native 版不输出（R=0）**。这说明两个引擎的推理配置不同。
-- **api-version 兼容性**：Fireworks 模型必须使用 `2024-10-21`，使用 `2025-06-01` 返回 HTTP 404。此问题未在微软官方 Learn 文档中记录。
+### 5. 运行 FW-GLM-5.1 Prompt Cache 检查
 
-## 并入本目录的早期内容
+```bash
+cd Fireworks-GLM51-Prompt-Cache-on-Azure
+pip install -r requirements.txt
 
-下面这些目录在 2026-12-07 之前是独立项目，各自保留原来的 README 和文件；其中的日期、版本和结果以原文为准。
+export FIREWORKS_AZURE_ENDPOINT="https://<your-ai-services-account>.cognitiveservices.azure.com/"
+export FIREWORKS_DEPLOYMENT="<your-deployment-name>"
+export FIREWORKS_BEARER_TOKEN="<entra-access-token>"
 
-- [Fireworks-GLM51-Prompt-Cache-on-Azure/](Fireworks-GLM51-Prompt-Cache-on-Azure/)：Azure 上的 Fireworks GLM-5.1 Prompt Cache 调参指南
+python scripts/cache_probe.py \
+  --endpoint "$FIREWORKS_AZURE_ENDPOINT" \
+  --deployment "$FIREWORKS_DEPLOYMENT" \
+  --output data/my-cache-probe.jsonl
+
+python scripts/verify_glm51_request_parameters.py \
+  --endpoint "$FIREWORKS_AZURE_ENDPOINT" \
+  --deployment "$FIREWORKS_DEPLOYMENT" \
+  --bearer-token "$FIREWORKS_BEARER_TOKEN" \
+  --runs 2 \
+  --output data/request-parameter-verification.jsonl \
+  --summary data/request-parameter-verification-summary.csv
+
+python scripts/companion_multiturn_loadtest.py \
+  --endpoint "$FIREWORKS_AZURE_ENDPOINT" \
+  --deployment "$FIREWORKS_DEPLOYMENT" \
+  --sessions 8 \
+  --turns 8 \
+  --repeats 1 \
+  --groups no_affinity x_session_affinity prompt_cache_key best_practice_both dynamic_prefix_antipattern shuffled_memory_antipattern \
+  --concurrency 8 \
+  --max-tokens 12 \
+  --request-timeout 45 \
+  --output-dir data/my-companion-run
+```
+
+在 `cache_probe.py` 或 `verify_glm51_request_parameters.py` 的第二次重复调用中，确认返回 `http: 200` 且 `cached_tokens / prompt_tokens` 跃升（精确前缀重复时在 0.90 以上）。HF UltraChat 与 64 并发冒烟测试命令见 [Fireworks-GLM51-Prompt-Cache-on-Azure/README-CN.md](Fireworks-GLM51-Prompt-Cache-on-Azure/README-CN.md)。
+
+### 某一步停下来时
+
+| 看到的现象 | 处理方法 |
+|---|---|
+| `ERROR: Provide --api-key or set AZURE_API_KEY environment variable` | 给基准脚本传入 `--api-key "<key>"`，或在当前终端导出 `AZURE_API_KEY` |
+| Foundry 门户里看不到 Fireworks 模型 | 运行 `az feature register --namespace "Microsoft.CognitiveServices" --name "Fireworks.EnableDeploy"`，等状态变为 `Registered` |
+| WSL 下 `azd auth login` 卡住或未完成即退出 | 先执行 `export BROWSER=""` 并加 `--use-device-code`，不要用 `\| head` 截断输出（SIGPIPE 会终止登录）；注意 `azd` 与 `az` 认证相互独立 |
+| `ValidationError`：`38 of 55 files do not have .safetensors extension` | 只复制 `config.json`、词表/分词器、分片索引和 `model-*.safetensors` 到干净目录，剔除 `.lock`、`.metadata`、`.gitattributes`、`LICENSE` 和 `README.md` |
+| `InsufficientQuota: ... Global Provisioned Managed Throughput Unit - Fireworks, current available capacity 0` | 通过 https://aka.ms/fireworks-quota 申请 Fireworks PTU 配额（如表单未列出 Qwen，在 Comments 中写明 BYOW 自定义模型） |
+| 首发 Fireworks 模型推理返回 HTTP 404 | 改用 `api-version=2024-10-21`（`scripts/fw_vs_native_benchmark_v2.py` 已固定该版本）；`2025-06-01` 返回 HTTP 404 |
+| 部署 Azure 原生 `gpt-oss-120b` 报错 `ModelNotSupported` | 将 `--model-format` 改为 `OpenAI-OSS` 而非 `OpenAI` |
+| 多模型基准测试触发 Fireworks TPM 配额不足 | 默认上限 250K TPM（每部署占 50–100K）；分批执行：部署、测试、删除后再测下一个模型 |
+| `Provide --endpoint/--deployment or FIREWORKS_AZURE_ENDPOINT/FIREWORKS_DEPLOYMENT.` 或 `Provide --bearer-token or --api-key...` | 导出 `FIREWORKS_AZURE_ENDPOINT`、`FIREWORKS_DEPLOYMENT` 与 `FIREWORKS_BEARER_TOKEN`（受众为 `https://cognitiveservices.azure.com`），或通过命令行参数传入 |
+| `FW-GLM-5.1` 脚本遇到 HTTP 401、HTTP 429 或非流式缺少 TTFT | 401 时重新获取面向 `https://cognitiveservices.azure.com` 的令牌；429 时调低 `--concurrency` 或 `--max-tokens`；测 TTFT 改用流式脚本（`companion_multiturn_loadtest.py` 或 `streaming_ttft_loadtest.py`） |
+

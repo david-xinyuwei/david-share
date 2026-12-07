@@ -1,189 +1,75 @@
-# Foundry IQ - Azure AI Search 知识检索指南
+# Azure AI Search 上的 Foundry IQ：Agentic 知识检索与五级文档分块
 
-[![Area: Agents](https://img.shields.io/badge/Area-Agents-0078D4)](../README.md) ![Type: Article](https://img.shields.io/badge/Type-Article-6E7781) ![Language: English · 中文](https://img.shields.io/badge/Language-English%20%C2%B7%20%E4%B8%AD%E6%96%87-8250DF) [![License: MIT](https://img.shields.io/badge/License-MIT-yellow)](../../LICENSE)
+[![服务](https://img.shields.io/badge/%E6%9C%8D%E5%8A%A1-Azure%20AI%20Search%20%C2%B7%20Foundry%20IQ%20(2025--11--01--preview)-0078D4)](#目的)
+[![验证](https://img.shields.io/badge/%E9%AA%8C%E8%AF%81-2025--12--09%20%C2%B7%20East%20US-0078D4)](#实现效果)
+[![分块](https://img.shields.io/badge/%E5%88%86%E5%9D%97-5%20%E7%BA%A7%20%C2%B7%20%E7%A6%BB%E7%BA%BF%E7%A4%BA%E4%BE%8B-0078D4)](#结果-4五级分块策略在相同示例上产生不同切分边界)
+[![离线测试](https://img.shields.io/badge/%E7%A6%BB%E7%BA%BF%E6%B5%8B%E8%AF%95-20%20%E9%A1%B9%20unittest-0078D4)](docs/TESTING_CN.md)
 
-> **作者**: 魏新宇 (Xinyu Wei) — Microsoft AI Lead Senior System Engineer
+作者：魏新宇 · [English](README.md)
 
-[English](README.md) | **中文**
+## 目的
 
-> **Foundry IQ** 是微软在 Ignite 2025 发布的下一代 RAG 方案 —— 一个**统一的智能体知识层**。它是智能体获取知识的单一端点，通过自动化的数据源路由和高级 Agentic 检索提供更好的上下文，同时尊重用户权限。
+每个 RAG 应用往往都要重复搭建数据连接、文档分块、向量化、路由与引用汇总整条流水线。本目录围绕 [Azure AI Search](https://learn.microsoft.com/en-us/azure/search/) 验证了其中相互衔接的两个环节：**Foundry IQ** 知识存储 REST 层（`2025-11-01-preview`，发布说明见 [Foundry IQ 官方博客](https://techcommunity.microsoft.com/blog/azure-ai-foundry-blog/foundry-iq-unlocking-ubiquitous-knowledge-for-agents/4470812)）以及并入本目录的五级文档分块章节 [`5-ways-chunking/`](5-ways-chunking/)（最早提交于 2024-09-02，于 2026-12-07 并入本目录，原页面、日期与结果保持不变）。两者共同回答 4 个问题：
 
-**演示仓库**: [farzad528/azure-ai-search-knowledge-retrieval-demo](https://github.com/farzad528/azure-ai-search-knowledge-retrieval-demo)  
-**在线演示**: https://azure-ai-search-knowledge-retrieval.vercel.app/
+1. Foundry IQ 的 Agentic 检索怎样规划、分解并回答 1 次查询？
+2. Foundry IQ 支持哪些知识源，哪些能让数据留在 Azure 合规边界内？
+3. 独立的知识库能否隔离不同的 Blob 文档集并返回基于向量的准确答案？
+4. `5-ways-chunking/` 中的 5 个分块级别怎样切分相同的文章示例，各自产生什么边界？
 
----
+答案见[实现效果](#实现效果)。完整的 Foundry IQ 概念拆解、ASCII 系统架构图、REST API 请求体与排错记录保留在 [`docs/EXPLANATION_CN.md`](docs/EXPLANATION_CN.md)；原始的 5 级分块原理与代码位于 [`5-ways-chunking/`](5-ways-chunking/)；离线测试覆盖范围与边界见 [`docs/TESTING_CN.md`](docs/TESTING_CN.md)。要在本机运行离线分块示例、20 项单元测试或在自己的订阅里配置 Azure AI Search，按[操作步骤](#操作步骤)执行。
 
-## 在 Azure 上运行
+<img src="5-ways-chunking/images/wx-01b1fb2065e0.webp" width="900" alt="来自 RetrievalTutorials 的 Agentic 分块示意图：文档先拆成独立命题，由 LLM 代理判断归属并分组为带标题与摘要的块，例如 Date and Times 与 Superlinear Returns。">
 
-本项目完全基于 **Azure AI Search** 的 **Foundry IQ** 知识层构建。
+图里画的是什么：第 5 级（Agentic 分块）先把文档拆成独立命题，再由 LLM 代理将相关命题归入带标题和摘要的块，而不是按固定字符数截断。图片来源：并入本目录的 [`5-ways-chunking/`](5-ways-chunking/) 章节，原图出自 [FullStackRetrieval-com/RetrievalTutorials](https://github.com/FullStackRetrieval-com/RetrievalTutorials)。
 
-| 项目 | 详情 |
-|---|---|
-| **Azure 服务** | [Azure AI Search](https://learn.microsoft.com/en-us/azure/search/) — Foundry IQ (Knowledge Store API) |
-| **API 版本** | `2025-11-01-preview` |
-| **计算资源** | 无需 GPU VM — 全托管云服务，按查询付费 |
+开始之前要知道 4 点：截至 2025-12-09，Foundry IQ 是 Azure AI Search 内部的一组 REST API（`2025-11-01-preview`，公开预览版，无 SLA，不建议用于生产环境，无专用 SDK），要求 **Standard** 或更高 SKU；`web` 知识源底层调用 Grounding with Bing Search 或 Bing Custom Search，查询数据会离开 Azure 合规边界且不受 Microsoft 数据保护附录（DPA）覆盖；`5-ways-chunking/` 保留自 2024-09-02（其中内嵌的 `AgenticChunker` 片段使用旧版 `2024-02-15-preview`，且为每条命题新建 1 个块而未合并同类主题）；本目录的离线脚本 [`examples/chunking_strategies.py`](examples/chunking_strategies.py) 与 [`tests/test_offline.py`](tests/test_offline.py) 仅依赖 Python 3 标准库即可本地运行，而复现线上 Foundry IQ REST 调用需要你自己的 Azure AI Search 与 Azure OpenAI 资源。
 
----
+## 实现效果
 
-## 🎯 Foundry IQ 概述（核心概念）
+按工作的先后顺序，4 个结果：
 
-### 痛点：每个项目都要交 RAG 税
+1. [Agentic 检索在 6 个 activity 步骤内将 1 次查询分解为 3 次子查询](#结果-1agentic-检索在-6-个-activity-步骤内将-1-次查询分解为-3-次子查询)：`modelQueryPlanning` 用时 2,341 ms（1,455 input / 102 output tokens），`agenticReasoning` 在 `low` 力度下消耗 741 个推理 token，`modelAnswerSynthesis` 用时 2,796 ms（2,985 input / 82 output tokens）。
+2. [6 种知识源在 Azure 合规边界与 Bing 搜索之间分为两类](#结果-26-种知识源在-azure-合规边界与-bing-搜索之间分为两类)：4 种预索引类型（`azureBlob`、`searchIndex`、`indexedOneLake`、`indexedSharePoint`）与 2 种实时类型（`remoteSharePoint`、`web`），其中 `web` 经由 Grounding with Bing Search 执行，位于 Azure DPA 边界之外。
+3. [独立知识库通过全部 3 项检索与数据隔离验证](#结果-3独立知识库通过全部-3-项检索与数据隔离验证)：在 `aisearch-foundry-iq` 上创建的 3 个知识源（Blob 使用 `text-embedding-3-large` 3,072 维向量）与 3 个知识库中，查询 RAG 分块命中 `512-1024` tokens，向 `kb-tech-docs` 查 K8s 部署命中预期策略，向 `kb-blob-only` 查 K8s 部署返回 `"Could not find"`。
+4. [五级分块策略在相同示例上产生不同切分边界](#结果-4五级分块策略在相同示例上产生不同切分边界)：在 137 字符的两段示例文本上，第 1 级（20 字符固定大小）切出 7 块并产生 3 处词内切分，第 2 级（`max_chars=30`）切出 5 块且有 0 处词内切分；第 3 级按章节切出 2 块；第 4 级在示意向量的相邻余弦相似度 `0.9875` 与 `0.3324` 下切出 2 块；第 5 级将 5 条命题归并为 2 个主题块（2024-09-02 原代码片段输出 5 个逐命题块）。
 
-传统 RAG 给每个新项目带来沉重的负担。每个团队都必须从头重建：
+数据来源：结果 1 到 3 来自 2025-12-09 在 East US 环境的实测，使用 Azure AI Search `aisearch-foundry-iq`（Standard SKU）、Azure OpenAI `aoai-davidai-di`（`text-embedding-3-large` 与 `gpt-4o`）及采用托管标识的存储账户 `safoundryiqdemo`，完整记录见 [`docs/EXPLANATION_CN.md`](docs/EXPLANATION_CN.md)（首次提交于 2025-12-11）；完整原始 HTTP JSON 抓包与各步骤耗时当时未落盘。结果 4 来自 2024-09-02 提交的 [`5-ways-chunking/`](5-ways-chunking/) 章节，由 [`examples/chunking_strategies.py`](examples/chunking_strategies.py) 离线复现并经 [`tests/test_offline.py`](tests/test_offline.py) 的 20 项单元测试核对（见 [`docs/TESTING_CN.md`](docs/TESTING_CN.md)）。
 
-- 数据连接和分块逻辑
-- 向量化和向量数据库
-- 路由和权限控制
-- 企业治理和访问控制
+### 结果 1：Agentic 检索在 6 个 activity 步骤内将 1 次查询分解为 3 次子查询
 
-这导致组织内充斥着**碎片化、重复的流水线**，都在试图回答同一个问题：*模型需要什么上下文才能有效响应？*
+对 `"What is the optimal chunk size for RAG?"` 调用 `POST /knowledgebases('<name>')/retrieve?api-version=2025-11-01-preview` 后，返回的 `activity` 字段记录了查询规划、面向 `blob-demo-vector` 的 3 次 `azureBlob` 分解子查询、推理评估（`retrievalReasoningEffort.kind = "low"`）以及最终答案综合：
 
-### 解决方案：统一的知识层
+| Activity 步骤 | 类型 | 输入 / 输出或推理 token | 耗时（ms） |
+|---|---|---|---|
+| 1 | `modelQueryPlanning` | 1,455 input / 102 output | 2,341 |
+| 2 到 4 | 3 次 `azureBlob` 子查询 | 接口未按子查询返回 | 未记录 |
+| 5 | `agenticReasoning`（`low`） | 741 reasoning tokens | 未记录 |
+| 6 | `modelAnswerSynthesis` | 2,985 input / 82 output | 2,796 |
 
-**Foundry IQ** 将这些工作转移到**可复用的知识库**中。不再需要为每个智能体编写检索逻辑，而是：
-
-1. 围绕某个主题定义知识库（员工政策、产品文档、客服内容）
-2. 任意数量的智能体和应用都可以连接到同一个知识库
-3. 无需管理路由或为每个数据源实现不同的检索策略
-
-### 核心概念
-
-| 概念 | 说明 | 价值 |
-|------|------|------|
-| **知识源** | 数据源连接器（Blob/SharePoint/Web/Index） | 自动索引、分块、向量化 |
-| **知识库** | 以主题为中心的集合，为多个智能体提供 Grounding | 可复用，所有智能体共用一个 API |
-| **Agentic 检索** | 自我反思的查询引擎，使用 AI 进行规划、搜索、综合 | 多步推理，不仅仅是关键词查找 |
-| **检索 API** | 一站式查询，带引用和执行元数据 | 一次调用完成整个 RAG |
-
-### 核心价值主张
-
-```
-┌────────────────────────────────────────────────────────────────────────────┐
-│                        传统 RAG（每个项目都要做）                           │
-├────────────────────────────────────────────────────────────────────────────┤
-│  项目 A: 数据连接 → 分块 → 向量化 → 向量库 → 路由                          │
-│  项目 B: 数据连接 → 分块 → 向量化 → 向量库 → 路由                          │
-│  项目 C: 数据连接 → 分块 → 向量化 → 向量库 → 路由                          │
-│                         （到处都是重复工作）                                │
-└────────────────────────────────────────────────────────────────────────────┘
-
-┌────────────────────────────────────────────────────────────────────────────┐
-│                        Foundry IQ（统一知识层）                             │
-├────────────────────────────────────────────────────────────────────────────┤
-│                      ┌─────────────────────┐                                │
-│  项目 A ────────────►│                     │                                │
-│  项目 B ────────────►│      知识库         │◄──── M365 SharePoint           │
-│  项目 C ────────────►│   （单一 API）      │◄──── Azure Blob Storage        │
-│  项目 D ────────────►│                     │◄──── 网页（必应搜索）          │
-│                      └─────────────────────┘◄──── OneLake / Fabric IQ       │
-│                    （接入知识，而不是重建 RAG）                             │
-└────────────────────────────────────────────────────────────────────────────┘
-```
-
----
-
-## 📌 Foundry IQ 是什么？（实体定义）
-
-> ⚠️ **重要澄清**：Foundry IQ **不是**独立的 Azure 产品、服务或 SDK。
-
-| 维度 | 说明 |
-|------|------|
-| **是什么** | Azure AI Search 服务的一组新 REST API |
-| **不是什么** | 不是独立产品、不是独立服务、不是 SDK |
-| **商业实体** | Azure AI Search（按 AI Search 用量计费） |
-| **API 版本** | `2025-11-01-preview` |
-| **GA 状态** | ❌ 公开预览版 - 无 SLA，不建议生产使用 |
-| **SDK 支持** | 无专用 SDK；使用原生 `fetch` 或 REST 客户端调用 |
-
-### 支持 Query Planning 的 LLM 模型
-
-只有特定模型支持 Agentic Query Planning（智能查询规划）功能：
-
-| 模型 | 支持 | 备注 |
-|------|------|------|
-| gpt-4o | ✅ | 支持 |
-| gpt-4.1 | ✅ | 支持 |
-| gpt-5 系列 | ✅ | 支持 |
-| gpt-4-turbo | ❌ | 不支持 |
-| gpt-35-turbo | ❌ | 不支持 |
-| 其他模型 | ❌ | Query Planning 需要特定模型 |
-
----
-
-## 🚀 为什么选择 Foundry IQ？（Agentic 检索）
-
-单次 RAG（一个查询只命中一个索引一次）在以下情况会很快遇到瓶颈：
-- **模糊查询** - 不清楚用户真正想要什么
-- **多步问题** - 需要跨多个文档进行推理
-- **跨系统** - 涉及多个数据源
-
-### Agentic 检索的工作原理
-
-Foundry IQ 使用 **Agentic 检索引擎**，将检索视为**推理任务**，而不仅仅是关键词查找：
-
-```
-┌─────────────────────────────────────────────────────────────────┐
-│                      Agentic 检索引擎                            │
-├─────────────────────────────────────────────────────────────────┤
-│  1. 规划      │ AI 根据问题规划搜索策略                          │
-│  2. 分解      │ 改写并分解复杂问题                               │
-│  3. 搜索      │ 并行访问多个数据源                               │
-│  4. 评估      │ 检查是否有足够的信息                             │
-│  5. 迭代      │ 如果需要，继续搜索                               │
-│  6. 综合      │ 整合结果并附上引用                               │
-└─────────────────────────────────────────────────────────────────┘
-```
-
-### 检索推理力度
-
-开发者通过简单的 `queryReasoningEffort` 设置控制行为：
-
-| 级别 | 行为 | 使用场景 |
-|------|------|----------|
-| **低** | 快速、轻量级查找 | 简单事实性问题 |
-| **中** | 平衡的规划和搜索 | 一般性问题 |
-| **高** | 迭代搜索、更丰富的规划 | 复杂多步问题 |
-
-### 真实证据：Activity 响应分析
-
-调用 `/retrieve` API 时，`activity` 字段完整展示了 Agentic 检索的工作过程：
-
-**查询：** "What is the optimal chunk size for RAG?"
+[`docs/EXPLANATION_CN.md`](docs/EXPLANATION_CN.md) 记录的 2025-12-09 `/retrieve` 响应摘录：
 
 ```json
 "activity": [
   {
-    "type": "modelQueryPlanning",      // 第1步：AI 规划搜索策略
+    "type": "modelQueryPlanning",
     "inputTokens": 1455,
     "outputTokens": 102,
     "elapsedMs": 2341
   },
   {
-    "type": "azureBlob",               // 第2步：第一个子查询
+    "type": "azureBlob",
     "knowledgeSourceName": "blob-demo-vector",
     "azureBlobArguments": {
       "search": "Optimal chunk size for Retrieval-Augmented Generation (RAG)"
     }
   },
   {
-    "type": "azureBlob",               // 第3步：分解后的第二个子查询
-    "azureBlobArguments": {
-      "search": "Factors influencing chunk size in RAG"
-    }
-  },
-  {
-    "type": "azureBlob",               // 第4步：第三个子查询
-    "azureBlobArguments": {
-      "search": "Best practices for determining chunk size in RAG"
-    }
-  },
-  {
-    "type": "agenticReasoning",        // 第5步：评估和推理
+    "type": "agenticReasoning",
     "retrievalReasoningEffort": { "kind": "low" },
     "reasoningTokens": 741
   },
   {
-    "type": "modelAnswerSynthesis",    // 第6步：综合生成最终答案
+    "type": "modelAnswerSynthesis",
     "inputTokens": 2985,
     "outputTokens": 82,
     "elapsedMs": 2796
@@ -191,369 +77,157 @@ Foundry IQ 使用 **Agentic 检索引擎**，将检索视为**推理任务**，�
 ]
 ```
 
-**这证明了什么：**
+局限：截至 2025-12-09，Query Planning 仅支持 `gpt-4o`、`gpt-4.1` 和 `gpt-5` 系列，不支持 `gpt-4-turbo` 与 `gpt-35-turbo`。该次实测的 `activity` 仅采集了 `low` 力度，未记录 `medium` 与 `high` 的耗时与 token 消耗。
 
-| 官方宣传 | 实验证据 |
-|----------|----------|
-| "规划如何搜索" | ✅ `modelQueryPlanning` 步骤存在 |
-| "分解复杂问题" | ✅ 1 个问题 → 3 个子查询 |
-| "多次搜索" | ✅ 3 次 `azureBlob` 调用，查询词不同 |
-| "评估信息质量" | ✅ `agenticReasoning` 步骤 |
-| "queryReasoningEffort 控制" | ✅ `retrievalReasoningEffort: {kind: "low"}` |
-| "带引用综合答案" | ✅ `modelAnswerSynthesis` + `references` 数组 |
+### 结果 2：6 种知识源在 Azure 合规边界与 Bing 搜索之间分为两类
 
----
+Foundry IQ 定义了 6 种知识源 `kind` 值。预索引知识源会自动创建 4 个 Azure AI Search 对象（`{source}-datasource`、`{source}-indexer`、`{source}-skillset`、`{source}-index`）。
 
-## 🧠 技术架构
+| 知识源 `kind` | 底层数据存储 | 索引模式 | Azure 合规边界 |
+|---|---|---|---|
+| `azureBlob` | Azure Blob Storage 容器 | 预索引（可配置向量化） | 留在 Azure 合规边界内 |
+| `searchIndex` | 现有 Azure AI Search 索引 | 预索引（取决于索引） | 留在 Azure 合规边界内 |
+| `indexedOneLake` | Microsoft Fabric Lakehouse | 预索引（可配置向量化） | 留在 Azure 合规边界内 |
+| `indexedSharePoint` | 索引到 AI Search 的 SharePoint | 预索引（可配置向量化） | 留在 Azure 合规边界内 |
+| `remoteSharePoint` | SharePoint 直接查询 | 实时（无索引） | 2025-12-09 文档未标明 |
+| `web` | Grounding with Bing Search / Bing Custom Search | 实时（无索引） | 离开 Azure 合规边界（无 Microsoft DPA） |
 
-### 系统架构图
+局限：`web` 知识源查询按 [Grounding with Bing Search 定价](https://azure.microsoft.com/pricing/details/ai-services/) 单独计费。配置 `domains` 数组会改为通过 Bing Custom Search 限定域名，但请求仍经由 Bing 基础设施转发。
 
+### 结果 3：独立知识库通过全部 3 项检索与数据隔离验证
+
+2025-12-09 在 East US 环境（`aisearch-foundry-iq` Standard SKU、`aoai-davidai-di` 配置 `text-embedding-3-large` 3,072 维向量与 `gpt-4o`、`safoundryiqdemo` 托管标识）中，将 3 个知识源（`web-azure-docs`、指向 `demo-docs` 的 `blob-demo-vector`、指向 `tech-docs` 的 `blob-tech-docs`）接入 3 个知识库（`kb-azure-docs`、`kb-blob-only`、`kb-tech-docs`）。
+
+| 验证项 | 查询与目标知识库 | 预期内容 | 实测结果 | 状态 |
+|---|---|---|---|---|
+| 向量检索 | `"RAG chunk size"` → `kb-blob-only` | `512-1024` tokens | 匹配 | 通过 |
+| 数据隔离（域内） | `"K8s deployment"` → `kb-tech-docs` | Rolling / Blue-Green / Canary | 匹配 | 通过 |
+| 数据隔离（跨域） | `"K8s deployment"` → `kb-blob-only` | 无结果 | `"Could not find"` | 通过 |
+
+局限：[`docs/EXPLANATION_CN.md`](docs/EXPLANATION_CN.md) 仅记录了上述 3 条手工查询结果，未记录召回率或精确率基准测试，也未保存完整原始响应报文。
+
+### 结果 4：五级分块策略在相同示例上产生不同切分边界
+
+运行 [`examples/chunking_strategies.py`](examples/chunking_strategies.py) 可在离线环境使用 [`5-ways-chunking/`](5-ways-chunking/) 中的原文输入复现全部 5 个分块级别：
+
+| 分块级别 | 文章示例输入 | 切分规则或阈值 | 输出块数 | 词内切分 / 说明 |
+|---|---|---|---|---|
+| 第 1 级：固定大小分块 | 第 1 段（79 字符）/ 两段全文（137 字符） | 每块 20 字符 | 4 / 7 | 2 / 3 处词内切分（`pa\|ragraph`、`senten\|ce`） |
+| 第 2 级：递归分块 | 两段全文（137 字符） | 分隔符 `["\n\n", ".", " "]`，`max_chars=30` | 5 | 0 处词内切分，词组边界与文章示例一致 |
+| 第 3 级：基于文档分块 | 2 章 Markdown 文本 | 按 `# ` 标题标记切分 | 2 | 按自然章节边界切分 |
+| 第 4 级：语义分块 | 3 句 ML / DL 文本 | 4 维示意向量余弦阈值 `0.5` | 2 | 相邻余弦值 `0.9875` 与 `0.3324` |
+| 第 5 级：Agentic 分块 | 5 条命题（日期 + 回报） | 离线确定性主题分类器 | 归并 2 块（逐条 5 块） | 2 条日期命题 + 3 条回报命题；2024-09-02 原片段输出 5 块 |
+
+`python examples/chunking_strategies.py` 实际输出：
+
+```text
+Level 1 (Fixed size, 20 chars): para1 79 chars -> 4 chunks (2 mid-word splits); full 137 chars -> 7 chunks (3 mid-word splits)
+  L1-P1 Chunk 1: 'This is the first pa'
+  L1-P1 Chunk 2: 'ragraph. This senten'
+  L1-P1 Chunk 3: 'ce is a bit long and'
+  L1-P1 Chunk 4: ' needs to be split.'
+Level 2 (Recursive, max 30 chars): full 137 chars -> 5 chunks (0 mid-word splits)
+  L2 Chunk 1: 'This is the first paragraph.'
+  L2 Chunk 2: 'This sentence is a bit long'
+  L2 Chunk 3: 'and needs to be split.'
+  L2 Chunk 4: 'This is the second paragraph.'
+  L2 Chunk 5: 'It also needs to be split.'
+Level 3 (Document based, '# '): 2 chunks
+  L3 Chunk 1: 'Chapter 1\nThis is the content of the first chapter.'
+  L3 Chunk 2: 'Chapter 2\nThis is the content of the second chapter.'
+Level 4 (Semantic, threshold 0.5, illustrative vectors): adjacent cosines=[0.9875, 0.3324] -> 2 chunks
+  L4 Chunk 1: 'Machine learning is a type of artificial intelligence. It enables computers to learn and improve from data.'
+  L4 Chunk 2: 'Deep learning is a subfield of machine learning, using neural networks for complex data analysis.'
+Level 5 (Agentic, offline rule steward): 5 propositions -> 2 grouped chunks (original snippet behavior: 5 per-proposition chunks)
+  L5 g0001 [dates_and_times] (2 props): This chunk contains information about dates and times.
+  L5 g0002 [performance_and_returns] (3 props): This chunk contains reflections on performance, effort, and returns.
 ```
-┌─────────────────────────────────────────────────────────────────────────┐
-│                        Azure AI Search 服务                              │
-│                    (知识存储 API - 2025-11-01-preview)                   │
-├─────────────────────────────────────────────────────────────────────────┤
-│                                                                          │
-│  ┌──────────────────────────────────────────────────────────────────┐   │
-│  │                         知识库                                    │   │
-│  │  ┌─────────────┐  ┌─────────────┐  ┌─────────────┐               │   │
-│  │  │kb-azure-docs│  │kb-blob-only │  │kb-tech-docs │               │   │
-│  │  │(网页+Blob)  │  │(纯Blob)     │  │(技术文档)   │               │   │
-│  │  └──────┬──────┘  └──────┬──────┘  └──────┬──────┘               │   │
-│  └─────────┼────────────────┼────────────────┼──────────────────────┘   │
-│            │                │                │                           │
-│  ┌─────────┴────────────────┴────────────────┴──────────────────────┐   │
-│  │                         知识源                                    │   │
-│  │  ┌───────────────┐  ┌─────────────────┐  ┌─────────────────┐     │   │
-│  │  │web-azure-docs │  │blob-demo-vector │  │ blob-tech-docs  │     │   │
-│  │  │(必应搜索      │  │(Azure Blob +    │  │ (Azure Blob +   │     │   │
-│  │  │ - 实时)       │  │ 向量化)         │  │  向量化)        │     │   │
-│  │  └───────────────┘  └─────────────────┘  └─────────────────┘     │   │
-│  └──────────────────────────────────────────────────────────────────┘   │
-│                                      │                                   │
-│                    ┌─────────────────┴─────────────────┐                │
-│                    │   自动创建的资源:                  │                │
-│                    │   • {source}-datasource           │                │
-│                    │   • {source}-indexer              │                │
-│                    │   • {source}-skillset             │                │
-│                    │   • {source}-index (含向量字段)   │                │
-│                    └───────────────────────────────────┘                │
-│                                                                          │
-└──────────────────────────────────────┬───────────────────────────────────┘
-                               │
-          ┌────────────────────┼────────────────────┐
-          ▼                    ▼                    ▼
-┌─────────────────┐  ┌─────────────────┐  ┌─────────────────┐
-│ Azure Blob      │  │ Azure OpenAI    │  │ 必应搜索        │
-│ 存储            │  │                 │  │ (网页搜索)      │
-│ (托管标识)      │  │ • 向量化模型    │  │                 │
-│ • demo-docs/    │  │ • 对话模型      │  │ 实时互联网搜索  │
-│ • tech-docs/    │  │                 │  │                 │
-└─────────────────┘  └─────────────────┘  └─────────────────┘
+
+局限：第 4 级使用显式 4 维示意向量（`ILLUSTRATIVE_SEMANTIC_VECTORS`）离线演示余弦阈值切分，而非调用预训练 embedding 模型；第 5 级使用确定性规则分类器替代线上 Azure OpenAI 调用。在 [`5-ways-chunking/`](5-ways-chunking/) 中，2024-09-02 的 `AgenticChunker` 原代码片段为每条命题分配新的 5 位 UUID 且未合并同主题块，因此 5 条命题会输出 5 个独立块。
+
+## 操作步骤
+
+按第 1、2 步可在离线环境验证五级分块示例；如需在自己的 Azure 订阅里复现 Foundry IQ REST 演示，继续执行第 3、4 步。
+
+| 顺序 | 在哪里 | 做什么 | 命令 | 大约用时 |
+|---|---|---|---|---|
+| 1 | 本机 | 拉取本目录并运行 20 项离线测试 | `git sparse-checkout set Agents/Foundry-IQ`，`python -m unittest discover -s tests` | 测试不到 1 秒 |
+| 2 | 本机 | 离线运行 5 级文档分块示例 | `python examples/chunking_strategies.py` | 不到 1 秒 |
+| 3 | 本机 + Azure | 创建 Azure AI Search（Standard）并启动外部演示 Web 应用 | `az search service create`、`git clone`、`npm install`、`npm run dev` | 未记录 |
+| 4 | 本机 + Azure | 创建知识源、知识库并调用 `/retrieve` | 使用 [`docs/EXPLANATION_CN.md`](docs/EXPLANATION_CN.md) 中的 `curl -X PUT/POST` 请求体 | 未记录 |
+
+前置条件：
+
+- **离线步骤（第 1、2 步）。** 仅需 Python 3 标准库（无需第三方包、Azure 订阅或网络访问）。已在 Windows 的 Python 3.13 上验证。
+- **Azure AI Search（第 3、4 步）。** 需要 **Standard** 或更高 SKU（Basic 不支持 Knowledge Store），API 版本 `2025-11-01-preview`；使用 Blob 知识源时需开启系统分配托管标识，并在存储账户上授予 `Storage Blob Data Reader` 角色。
+- **Azure OpenAI（第 3、4 步）。** 需要部署 `text-embedding-3-large`（3,072 维向量）与 `gpt-4o`（或支持 Query Planning 的 `gpt-4.1` / `gpt-5` 系列）。
+- **演示 Web 应用（第 3 步）。** 需要 Node.js 与外部演示仓库 [farzad528/azure-ai-search-knowledge-retrieval-demo](https://github.com/farzad528/azure-ai-search-knowledge-retrieval-demo)。2025-12-09 验证时使用的 Node.js 确切版本号未记录。
+
+### 1. 获取代码并运行离线测试
+
+```powershell
+git clone --filter=blob:none --sparse https://github.com/david-xinyuwei/david-share.git
+cd david-share
+git sparse-checkout set Agents/Foundry-IQ
+cd Agents/Foundry-IQ
+
+python -m unittest discover -s tests
 ```
 
-### 知识源类型（完整列表）
+最后一条命令运行 [`tests/test_offline.py`](tests/test_offline.py)，不需要 Azure 权限，结束后输出：
 
-Foundry IQ 支持 **6 种**知识源类型：
+```text
+Ran 20 tests in <n>s
 
-| 类型 | `kind` 值 | 说明 | 向量化 | 实时性 |
-|------|-----------|------|--------|--------|
-| **Azure Blob** | `azureBlob` | Azure Blob 存储容器 | ✅ 可配置 | 预索引 |
-| **搜索索引** | `searchIndex` | 封装现有 AI Search 索引 | 取决于索引 | 预索引 |
-| **索引 OneLake** | `indexedOneLake` | Microsoft Fabric Lakehouse | ✅ 可配置 | 预索引 |
-| **索引 SharePoint** | `indexedSharePoint` | SharePoint 索引到 AI Search | ✅ 可配置 | 预索引 |
-| **远程 SharePoint** | `remoteSharePoint` | SharePoint 直接查询（无索引） | 不适用 | ✅ 实时 |
-| **网页** | `web` | 通过必应搜索互联网 | 不适用 | ✅ 实时 |
+OK
+```
 
-### ⚠️ Web 知识源：底层实现揭秘
+### 2. 运行离线五级分块示例
 
-> **关键发现**：Web 知识源**不是**简单的 API 封装，它底层使用的是 **Grounding with Bing Search** 服务。
+```powershell
+python examples/chunking_strategies.py
+```
 
-| 配置方式 | 底层服务 | 搜索范围 |
-|----------|----------|----------|
-| 未指定 `domains` | **Grounding with Bing Search** | 整个公网 |
-| 指定 `domains` 数组 | **Grounding with Bing Custom Search** | 限定域名 |
+加上 `--json` 可输出结构化 JSON。默认文本输出与[结果 4](#结果-4五级分块策略在相同示例上产生不同切分边界)中的 `text` 代码块一致。
 
-**官方文档原文**：
-> *"Web Knowledge Source, which uses Grounding with Bing Search and/or Grounding with Bing Custom Search, is a First Party Consumption Service"*
->
-> *"Bing Custom Search is always the search provider for Web Knowledge Source"*
+### 3. 创建 Azure AI Search 并启动演示应用
 
-**计费**：Web 知识源查询按 [Grounding with Bing Search 定价](https://azure.microsoft.com/pricing/details/ai-services/) 计费。
-
-### ⚠️ 数据边界警告（合规性）
-
-> 🔴 **企业客户注意**：
->
-> 使用 **Web 知识源**时，您的数据**会离开 Azure 合规边界**：
-> - 数据流经必应搜索基础设施
-> - **不受** Microsoft 数据保护附录 (DPA) 保护
-> - 可能不满足监管要求（GDPR、HIPAA 等）
-> - 建议使用 `domains` 限制以降低风险
-
-**敏感工作负载建议**：
-- 改用 `azureBlob`、`searchIndex` 或 `indexedSharePoint`
-- 这些类型的数据保持在 Azure 合规边界内
-
----
-
-## 🚀 快速开始
-
-### 第一步：克隆演示仓库
+以下命令直接取自 [`docs/EXPLANATION_CN.md`](docs/EXPLANATION_CN.md)。请将 `<your-search-name>`、`<your-rg>` 以及 `.env.local` 中的密钥替换为你的实际值：
 
 ```bash
-git clone https://github.com/farzad528/azure-ai-search-knowledge-retrieval-demo.git
-cd azure-ai-search-knowledge-retrieval-demo
-```
-
-### 第二步：创建 Azure 资源
-
-**必需资源**:
-
-| 资源 | SKU 要求 | 说明 |
-|------|----------|------|
-| Azure AI Search | **Standard** 或更高 | Basic 不支持知识存储 |
-| Azure OpenAI | - | 需要 `text-embedding-3-large` + `gpt-4o` |
-| 存储账户 | （可选） | 用于 Blob 知识源 |
-
-```bash
-# 创建 AI Search（必须是 Standard SKU！）
 az search service create \
-  --name <你的搜索服务名> \
-  --resource-group <你的资源组> \
+  --name <your-search-name> \
+  --resource-group <your-rg> \
   --sku standard \
   --location eastus
 
-# 启用托管标识（推荐）
 az search service update \
-  --name <你的搜索服务名> \
-  --resource-group <你的资源组> \
+  --name <your-search-name> \
+  --resource-group <your-rg> \
   --identity-type SystemAssigned
-```
 
-### 第三步：配置环境变量
-
-```bash
+git clone https://github.com/farzad528/azure-ai-search-knowledge-retrieval-demo.git
+cd azure-ai-search-knowledge-retrieval-demo
 cp .env.example .env.local
-```
-
-编辑 `.env.local`:
-
-```bash
-# 必填
-AZURE_SEARCH_ENDPOINT=https://<你的搜索服务>.search.windows.net
-AZURE_SEARCH_API_KEY=<你的管理密钥>
-AZURE_SEARCH_API_VERSION=2025-11-01-preview
-
-NEXT_PUBLIC_AZURE_OPENAI_ENDPOINT=https://<你的AOAI>.openai.azure.com
-AZURE_OPENAI_API_KEY=<你的AOAI密钥>
-```
-
-### 第四步：启动演示
-
-```bash
 npm install
 npm run dev
 ```
 
-打开 http://localhost:3000
+在 `.env.local` 中填写 `AZURE_SEARCH_ENDPOINT`、`AZURE_SEARCH_API_KEY`、`AZURE_SEARCH_API_VERSION=2025-11-01-preview`、`NEXT_PUBLIC_AZURE_OPENAI_ENDPOINT` 和 `AZURE_OPENAI_API_KEY`，随后打开 `http://localhost:3000`。2025-12-09 文档未记录 `npm run dev` 的原始控制台日志。
 
----
+### 4. 创建知识源、知识库并调用 /retrieve
 
-## 📡 API 详解
+完整 `curl` 请求体见 [`docs/EXPLANATION_CN.md`](docs/EXPLANATION_CN.md)（`PUT /knowledgesources/<name>`、`PUT /knowledgebases/<name>` 与 `POST /knowledgebases('<name>')/retrieve`，均使用 `api-version=2025-11-01-preview`）。`/retrieve` 调用成功后返回包含 `response`、`activity`（含 `modelQueryPlanning`、数据源检索、`agenticReasoning` 与 `modelAnswerSynthesis`）和 `references` 的 JSON。
 
-### 知识源 API
+### 某一步停下来时
 
-**创建 Blob 知识源（带向量化）**:
-
-```bash
-curl -X PUT "https://<搜索服务>.search.windows.net/knowledgesources/<名称>?api-version=2025-11-01-preview" \
-  -H "Content-Type: application/json" \
-  -H "api-key: <密钥>" \
-  -d '{
-    "name": "<名称>",
-    "kind": "azureBlob",
-    "description": "我的文档",
-    "azureBlobParameters": {
-      "connectionString": "ResourceId=/subscriptions/<订阅ID>/resourceGroups/<资源组>/providers/Microsoft.Storage/storageAccounts/<存储账户>",
-      "containerName": "<容器名>",
-      "ingestionParameters": {
-        "embeddingModel": {
-          "kind": "azureOpenAI",
-          "azureOpenAIParameters": {
-            "resourceUri": "https://<AOAI>.openai.azure.com",
-            "deploymentId": "text-embedding-3-large",
-            "apiKey": "<AOAI密钥>",
-            "modelName": "text-embedding-3-large"
-          }
-        }
-      }
-    }
-  }'
-```
-
-**关键点**:
-- 使用 `kind` 而非 `type`
-- 使用 `containerName` 而非 `container`
-- **必须配置 `embeddingModel`** 才会创建向量字段
-
-### 知识库 API
-
-**创建知识库**:
-
-```bash
-curl -X PUT "https://<搜索服务>.search.windows.net/knowledgebases/<名称>?api-version=2025-11-01-preview" \
-  -H "Content-Type: application/json" \
-  -H "api-key: <密钥>" \
-  -d '{
-    "name": "<名称>",
-    "description": "我的知识库",
-    "knowledgeSources": [{"name": "<知识源名称>"}],
-    "models": [{
-      "kind": "azureOpenAI",
-      "azureOpenAIParameters": {
-        "resourceUri": "https://<AOAI>.openai.azure.com",
-        "deploymentId": "gpt-4o",
-        "apiKey": "<AOAI密钥>",
-        "modelName": "gpt-4o"
-      }
-    }]
-  }'
-```
-
-**关键点**:
-- `knowledgeSources` 是对象数组 `[{"name": "..."}]`，不是字符串数组
-
-### 检索 API（查询）
-
-```bash
-curl -X POST "https://<搜索服务>.search.windows.net/knowledgebases('<名称>')/retrieve?api-version=2025-11-01-preview" \
-  -H "Content-Type: application/json" \
-  -H "api-key: <密钥>" \
-  -d '{
-    "messages": [{
-      "role": "user",
-      "content": [{"type": "text", "text": "RAG 的最佳分块大小是多少？"}]
-    }]
-  }'
-```
-
-**响应结构**:
-
-```json
-{
-  "response": [{
-    "content": [{"type": "text", "text": "最佳分块大小是 512-1024 个令牌..."}]
-  }],
-  "activity": [
-    {"type": "modelQueryPlanning", "elapsedMs": 2000},
-    {"type": "azureBlob", "knowledgeSourceName": "blob-demo-vector", "count": 3}
-  ],
-  "references": [...]
-}
-```
-
----
-
-## ⚠️ 踩坑记录
-
-### 1. API 字段名：`type` → `kind`
-
-```diff
-- "type": "azureBlob"
-+ "kind": "azureBlob"
-```
-
-### 2. 没有向量字段
-
-**原因**：未配置 `embeddingModel`
-
-**解决**：在 `ingestionParameters` 中添加完整的 `embeddingModel` 配置
-
-### 3. 存储连接失败（托管标识）
-
-**原因**：使用 AccountKey 格式，但存储账户禁用了密钥访问
-
-**解决**：使用 ResourceId 格式：
-```
-ResourceId=/subscriptions/{订阅ID}/resourceGroups/{资源组}/providers/Microsoft.Storage/storageAccounts/{存储账户}
-```
-
-**前提**：AI Search 需要 `Storage Blob Data Reader` 角色
-
-### 4. knowledgeSources 格式
-
-```diff
-- "knowledgeSources": ["my-source"]
-+ "knowledgeSources": [{"name": "my-source"}]
-```
-
-### 5. WSL 文件系统问题
-
-在 `./ 或 `./ 下运行 Node.js 项目可能遇到 `.next` 目录锁定问题。
-
-**解决**：将项目复制到 WSL 内部：
-```bash
-rsync -av --exclude='.next' --exclude='node_modules' ./ ~/project/
-```
-
----
-
-## 📊 测试验证
-
-### 测试环境
-
-| 资源 | 配置 |
-|------|------|
-| Azure AI Search | aisearch-foundry-iq（Standard，美国东部） |
-| Azure OpenAI | aoai-davidai-di（text-embedding-3-large + gpt-4o） |
-| 存储 | safoundryiqdemo（托管标识） |
-
-### 创建的知识源
-
-| 知识源 | 类型 | 数据源 | 向量化 |
-|--------|------|--------|--------|
-| web-azure-docs | 必应 | 互联网 | 不适用 |
-| blob-demo-vector | Blob | demo-docs（RAG文档） | 3072维 |
-| blob-tech-docs | Blob | tech-docs（K8s/MLOps） | 3072维 |
-
-### 创建的知识库
-
-| 知识库 | 知识源 | 用途 |
-|--------|--------|------|
-| kb-azure-docs | 网页 + Blob | 混合检索 |
-| kb-blob-only | blob-demo-vector | 纯 Blob |
-| kb-tech-docs | blob-tech-docs | 技术文档 |
-
-### 测试结果
-
-| 测试 | 查询 | 预期 | 实际 | 状态 |
-|------|------|------|------|------|
-| 向量检索 | "RAG chunk size" → kb-blob-only | 512-1024 tokens | 匹配 | 通过 |
-| 数据隔离 | "K8s deployment" → kb-tech-docs | Rolling/Blue-Green/Canary | 匹配 | 通过 |
-| 数据隔离 | "K8s deployment" → kb-blob-only | 无结果 | "找不到相关信息" | 通过 |
-
----
-
-## 🔗 参考资料
-
-- **演示仓库**：[farzad528/azure-ai-search-knowledge-retrieval-demo](https://github.com/farzad528/azure-ai-search-knowledge-retrieval-demo)
-- **Foundry IQ 博客**：[为智能体解锁无处不在的知识](https://techcommunity.microsoft.com/blog/azure-ai-foundry-blog/foundry-iq-unlocking-ubiquitous-knowledge-for-agents/4470812)
-- **Azure AI Search 文档**：[learn.microsoft.com/azure/search/](https://learn.microsoft.com/azure/search/)
-- **API 版本**：`2025-11-01-preview`
-
----
-
-## 📄 许可证
-
-MIT
-
----
-
-*作者：魏新宇（微软 AI GBB）| 验证日期：2025-12-09*
-
-## 并入本目录的早期内容
-
-下面这些目录在 2026-12-07 之前是独立项目，各自保留原来的 README 和文件；其中的日期、版本和结果以原文为准。
-
-- [5-ways-chunking/](5-ways-chunking/)：Five chunking methods for RAG: principles and code
+| 你看到 | 怎么做 |
+|---|---|
+| `ValueError: chunk_size must be a positive integer` 或 `max_chars must be a positive integer` | 给 `fixed_size_chunk` 或 `recursive_chunk` 传入正整数，并确保 `0 <= overlap < chunk_size` |
+| `ValueError: separators must contain at least one non-empty delimiter` | 给 `recursive_chunk` 传入至少一个非空分隔符，例如 `("\n\n", ".", " ")` |
+| Azure AI Search 拒绝 Knowledge Store API 请求 | 确认服务使用的是 `--sku standard` 或更高规格；Basic 不支持 Knowledge Store |
+| `PUT /knowledgesources` 报 Schema 校验错误 | 使用 `"kind": "azureBlob"`（不是 `"type"`）与 `"containerName"`（不是 `"container"`） |
+| 自动创建的搜索索引缺少向量字段 | 在 `azureBlobParameters.ingestionParameters` 中补全 `embeddingModel` 配置 |
+| 存储账户禁用密钥访问后连接失败 | 改用 `ResourceId=/subscriptions/{sub}/resourceGroups/{rg}/providers/Microsoft.Storage/storageAccounts/{account}`，并给 AI Search 托管标识分配 `Storage Blob Data Reader` 角色 |
+| `PUT /knowledgebases` 报 Schema 校验错误 | 将 `knowledgeSources` 写为对象数组 `[{"name": "my-source"}]`，不要写成字符串数组 `["my-source"]` |
+| 在 WSL 挂载盘运行 Node.js 演示时出现 `.next` 目录锁定 | 用 `rsync -av --exclude='.next' --exclude='node_modules' ./ ~/project/` 将项目复制到 WSL 内部文件系统后再运行 |

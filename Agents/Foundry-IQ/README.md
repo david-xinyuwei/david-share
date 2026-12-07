@@ -1,156 +1,75 @@
-# Foundry IQ - Azure AI Search Knowledge Retrieval Guide
+# Foundry IQ on Azure AI Search: Agentic Knowledge Retrieval and Five-Level Document Chunking
 
-[![Area: Agents](https://img.shields.io/badge/Area-Agents-0078D4)](../README.md) ![Type: Article](https://img.shields.io/badge/Type-Article-6E7781) ![Language: English · 中文](https://img.shields.io/badge/Language-English%20%C2%B7%20%E4%B8%AD%E6%96%87-8250DF) [![License: MIT](https://img.shields.io/badge/License-MIT-yellow)](../../LICENSE)
+[![Service](https://img.shields.io/badge/service-Azure%20AI%20Search%20%C2%B7%20Foundry%20IQ%20(2025--11--01--preview)-0078D4)](#purpose)
+[![Verified](https://img.shields.io/badge/verified-2025--12--09%20%C2%B7%20East%20US-0078D4)](#results)
+[![Chunking](https://img.shields.io/badge/chunking-5%20levels%20%C2%B7%20offline%20example-0078D4)](#result-4-five-chunking-levels-produce-distinct-boundaries-on-the-same-worked-examples)
+[![Offline tests](https://img.shields.io/badge/offline%20tests-20%20unittest-0078D4)](docs/TESTING.md)
 
-> **Author**: Xinyu Wei (魏新宇) — Microsoft AI Lead Senior System Engineer
+Author: Xinyu Wei · [中文](README-CN.md)
 
-**English** | [中文](README-CN.md)
+## Purpose
 
-> **Foundry IQ** is a new capability of Azure AI Search announced at Microsoft Ignite 2025. It enables Agentic RAG through Knowledge Sources and Knowledge Bases, providing intelligent document retrieval, automatic vectorization, and answer generation.
+Every RAG application usually rebuilds its own data connectors, document chunking, embeddings, routing, and citation synthesis. This folder checks two connected parts of that stack on [Azure AI Search](https://learn.microsoft.com/en-us/azure/search/): the **Foundry IQ** Knowledge Store REST layer (`2025-11-01-preview`, announced in the [Foundry IQ blog](https://techcommunity.microsoft.com/blog/azure-ai-foundry-blog/foundry-iq-unlocking-ubiquitous-knowledge-for-agents/4470812)) and the five document-chunking strategies preserved in the merged chapter [`5-ways-chunking/`](5-ways-chunking/) (first committed on 2024-09-02 and merged into this folder on 2026-12-07 with its original pages and files kept unchanged). Together they answer 4 questions:
 
-**Demo Repository**: [farzad528/azure-ai-search-knowledge-retrieval-demo](https://github.com/farzad528/azure-ai-search-knowledge-retrieval-demo)  
-**Live Demo**: https://azure-ai-search-knowledge-retrieval.vercel.app/
+1. How does Foundry IQ agentic retrieval plan, decompose, and answer a single query?
+2. Which knowledge sources does Foundry IQ support, and which ones keep data inside Azure's compliance boundary?
+3. Do separate Knowledge Bases isolate Blob document sets and return grounded vector answers?
+4. How do the 5 chunking levels in `5-ways-chunking/` split the same worked examples, and what boundaries does each level produce?
 
----
+The answers are under [Results](#results). The full Foundry IQ concept guide, ASCII architecture diagram, REST API payloads, and troubleshooting notes live in [`docs/EXPLANATION.md`](docs/EXPLANATION.md); the original 5-level chunking walkthrough lives in [`5-ways-chunking/`](5-ways-chunking/); and what the offline test suite verifies is in [`docs/TESTING.md`](docs/TESTING.md). To run the offline chunking example, the 20 unit tests, or the Azure AI Search setup, follow the [Steps](#steps).
 
-## Running on Azure
+<img src="5-ways-chunking/images/wx-01b1fb2065e0.webp" width="900" alt="Agentic Chunking diagram from RetrievalTutorials showing a document split into propositions, evaluated by an LLM steward, and grouped into topic chunks with titles and summaries such as Date and Times and Superlinear Returns.">
 
-This project is built entirely on **Azure AI Search** with the **Foundry IQ** knowledge layer.
+What the figure shows: Level 5 (Agentic Chunking) turns a document into standalone propositions and uses an LLM steward to group related propositions into titled, summarized chunks instead of cutting by fixed character counts. Figure source: the merged [`5-ways-chunking/`](5-ways-chunking/) chapter, originating from [FullStackRetrieval-com/RetrievalTutorials](https://github.com/FullStackRetrieval-com/RetrievalTutorials).
 
-| Item | Details |
-|---|---|
-| **Azure Service** | [Azure AI Search](https://learn.microsoft.com/en-us/azure/search/) — Foundry IQ (Knowledge Store API) |
-| **API Version** | `2025-11-01-preview` |
-| **Compute** | No GPU VM required — fully managed cloud service, pay-per-query |
+4 things to know before you start: as of 2025-12-09, Foundry IQ is a set of REST APIs inside Azure AI Search (`2025-11-01-preview`, Public Preview, no SLA, not recommended for production, no dedicated SDK) and requires the **Standard** SKU or higher; `web` Knowledge Sources call Grounding with Bing Search or Bing Custom Search, so query data leaves the Azure compliance boundary and is not covered by the Microsoft Data Protection Addendum (DPA); `5-ways-chunking/` is preserved from 2024-09-02 (its embedded `AgenticChunker` snippet targets `2024-02-15-preview` and creates 1 chunk per proposition rather than merging topics); and the offline script [`examples/chunking_strategies.py`](examples/chunking_strategies.py) plus [`tests/test_offline.py`](tests/test_offline.py) run locally with the Python 3 standard library only, whereas reproducing the live Foundry IQ calls requires your own Azure AI Search and Azure OpenAI resources.
 
----
+## Results
 
-## 🎯 Foundry IQ Overview (Concepts)
+4 results, in the order of the work:
 
-**Foundry IQ** (Knowledge Store API) is a new feature layer of Azure AI Search, introduced in API version `2025-11-01-preview`:
+1. [Agentic retrieval decomposes 1 query into 3 sub-queries across 6 activity steps](#result-1-agentic-retrieval-decomposes-1-query-into-3-sub-queries-across-6-activity-steps): `modelQueryPlanning` took 2,341 ms (1,455 input / 102 output tokens), `agenticReasoning` used 741 reasoning tokens at `low` effort, and `modelAnswerSynthesis` took 2,796 ms (2,985 input / 82 output tokens).
+2. [6 knowledge source types split between Azure boundary and Bing grounding](#result-2-6-knowledge-source-types-split-between-azure-boundary-and-bing-grounding): 4 pre-indexed types (`azureBlob`, `searchIndex`, `indexedOneLake`, `indexedSharePoint`) and 2 real-time types (`remoteSharePoint`, `web`), with `web` routed through Grounding with Bing Search outside the Azure DPA boundary.
+3. [Separate Knowledge Bases pass 3 of 3 retrieval and isolation checks](#result-3-separate-knowledge-bases-pass-3-of-3-retrieval-and-isolation-checks): 3 Knowledge Sources (3,072-dim `text-embedding-3-large` vectors for Blob) and 3 Knowledge Bases on `aisearch-foundry-iq` returned `512-1024` tokens for RAG chunking, matched K8s deployment strategies on `kb-tech-docs`, and returned `"Could not find"` on `kb-blob-only`.
+4. [Five chunking levels produce distinct boundaries on the same worked examples](#result-4-five-chunking-levels-produce-distinct-boundaries-on-the-same-worked-examples): on the 137-character two-paragraph sample, Level 1 (20 chars) emits 7 chunks with 3 mid-word splits while Level 2 (`max_chars=30`) emits 5 chunks with 0 mid-word splits; Level 3 emits 2 chapter chunks; Level 4 emits 2 chunks at illustrative adjacent cosines `0.9875` and `0.3324`; Level 5 groups 5 propositions into 2 topic chunks (vs 5 per-proposition chunks in the 2024-09-02 snippet).
 
-| Concept | Description | Analogy |
-|---------|-------------|---------|
-| **Knowledge Source** | Data source connector (Blob/Web/Index) | Like Data Source + Indexer + Skillset bundled |
-| **Knowledge Base** | Unified query endpoint aggregating multiple Sources | Like Azure OpenAI "On Your Data" |
-| **Retrieve API** | One-stop query: retrieval + LLM answer generation | Automated RAG Pipeline |
+Where they come from: results 1 to 3 come from the 2025-12-09 verification in East US on Azure AI Search `aisearch-foundry-iq` (Standard SKU), Azure OpenAI `aoai-davidai-di` (`text-embedding-3-large` and `gpt-4o`), and Storage Account `safoundryiqdemo` using Managed Identity, documented in [`docs/EXPLANATION.md`](docs/EXPLANATION.md) (first committed 2025-12-11); raw full HTTP JSON captures and per-step durations were not saved to disk. Result 4 comes from the 2024-09-02 chapter [`5-ways-chunking/`](5-ways-chunking/), reproduced offline by [`examples/chunking_strategies.py`](examples/chunking_strategies.py) and checked by the 20 unit tests in [`tests/test_offline.py`](tests/test_offline.py) ([`docs/TESTING.md`](docs/TESTING.md)).
 
-### Core Value
+### Result 1: agentic retrieval decomposes 1 query into 3 sub-queries across 6 activity steps
 
-```
-Traditional RAG Pipeline:
-  User Query → Manual Embedding → Vector Search → Reranking → Build Prompt → Call LLM → Return Answer
-  (Requires extensive code)
+Calling `POST /knowledgebases('<name>')/retrieve?api-version=2025-11-01-preview` on `"What is the optimal chunk size for RAG?"` returned an `activity` trace showing query planning, 3 decomposed `azureBlob` searches against `blob-demo-vector`, reasoning evaluation (`retrievalReasoningEffort.kind = "low"`), and final answer synthesis:
 
-Foundry IQ:
-  User Query → Knowledge Base /retrieve API → Return Answer + Citations
-  (Single API call)
-```
+| Activity step | Type | Input / output or reasoning tokens | Latency (ms) |
+|---|---|---|---|
+| 1 | `modelQueryPlanning` | 1,455 input / 102 output | 2,341 |
+| 2 to 4 | 3 × `azureBlob` sub-queries | not returned per sub-query | not recorded |
+| 5 | `agenticReasoning` (`low`) | 741 reasoning tokens | not recorded |
+| 6 | `modelAnswerSynthesis` | 2,985 input / 82 output | 2,796 |
 
----
-
-## 📌 What is Foundry IQ? (Entity Definition)
-
-> ⚠️ **Important Clarification**: Foundry IQ is NOT a standalone Azure product, service, or SDK.
-
-| Aspect | Description |
-|--------|-------------|
-| **What it IS** | A set of new REST APIs within Azure AI Search service |
-| **What it is NOT** | NOT a standalone product, NOT a separate service, NOT an SDK |
-| **Commercial Entity** | Azure AI Search (billed as AI Search usage) |
-| **API Version** | `2025-11-01-preview` |
-| **GA Status** | ❌ Public Preview - No SLA, NOT recommended for production |
-| **SDK Support** | No dedicated SDK; use native `fetch` or REST clients |
-
-### Supported LLMs for Query Planning
-
-Only specific models support the agentic query planning feature:
-
-| Model | Support | Notes |
-|-------|---------|-------|
-| gpt-4o | ✅ | Recommended |
-| gpt-4.1 | ✅ | When available |
-| gpt-5 series | ✅ | Future support |
-| gpt-4-turbo | ❌ | Not supported |
-| gpt-35-turbo | ❌ | Not supported |
-| Other models | ❌ | Query planning requires specific models |
-
----
-
-## 🚀 Why Foundry IQ? (Agentic Retrieval)
-
-Single-shot RAG (one query hits one index once) quickly runs into limits when questions are:
-- **Ambiguous** - unclear what the user really wants
-- **Multi-step** - requires reasoning across multiple documents
-- **Cross-system** - spans several data sources
-
-### How Agentic Retrieval Works
-
-Foundry IQ uses an **agentic retrieval engine** that treats retrieval as a **reasoning task**, not just keyword lookup:
-
-```
-┌─────────────────────────────────────────────────────────────────┐
-│                    Agentic Retrieval Engine                      │
-├─────────────────────────────────────────────────────────────────┤
-│  1. PLAN      │ AI plans how to search based on the question    │
-│  2. DECOMPOSE │ Rewrites and breaks down complex questions      │
-│  3. SEARCH    │ Reaches into multiple sources in parallel       │
-│  4. EVALUATE  │ Checks if it has enough signal                  │
-│  5. ITERATE   │ Searches again if needed                        │
-│  6. SYNTHESIZE│ Combines results with citations                 │
-└─────────────────────────────────────────────────────────────────┘
-```
-
-### Retrieval Reasoning Effort
-
-Developers control behavior through a simple `queryReasoningEffort` setting:
-
-| Level | Behavior | Use Case |
-|-------|----------|----------|
-| **Low** | Fast, lightweight lookups | Simple factual queries |
-| **Medium** | Balanced planning and search | General questions |
-| **High** | Iterative search, richer planning | Complex multi-step questions |
-
-### Real Evidence: Activity Response Analysis
-
-When you call the `/retrieve` API, the `activity` field reveals exactly how Agentic Retrieval works:
-
-**Query:** "What is the optimal chunk size for RAG?"
+Excerpt from the 2025-12-09 `/retrieve` response recorded in [`docs/EXPLANATION.md`](docs/EXPLANATION.md):
 
 ```json
 "activity": [
   {
-    "type": "modelQueryPlanning",      // Step 1: AI plans search strategy
+    "type": "modelQueryPlanning",
     "inputTokens": 1455,
     "outputTokens": 102,
     "elapsedMs": 2341
   },
   {
-    "type": "azureBlob",               // Step 2: First sub-query
+    "type": "azureBlob",
     "knowledgeSourceName": "blob-demo-vector",
     "azureBlobArguments": {
       "search": "Optimal chunk size for Retrieval-Augmented Generation (RAG)"
     }
   },
   {
-    "type": "azureBlob",               // Step 3: Second sub-query (decomposed)
-    "azureBlobArguments": {
-      "search": "Factors influencing chunk size in RAG"
-    }
-  },
-  {
-    "type": "azureBlob",               // Step 4: Third sub-query
-    "azureBlobArguments": {
-      "search": "Best practices for determining chunk size in RAG"
-    }
-  },
-  {
-    "type": "agenticReasoning",        // Step 5: Evaluate and reason
+    "type": "agenticReasoning",
     "retrievalReasoningEffort": { "kind": "low" },
     "reasoningTokens": 741
   },
   {
-    "type": "modelAnswerSynthesis",    // Step 6: Synthesize final answer
+    "type": "modelAnswerSynthesis",
     "inputTokens": 2985,
     "outputTokens": 82,
     "elapsedMs": 2796
@@ -158,369 +77,157 @@ When you call the `/retrieve` API, the `activity` field reveals exactly how Agen
 ]
 ```
 
-**What this proves:**
+Limits: query planning as of 2025-12-09 supported `gpt-4o`, `gpt-4.1`, and `gpt-5 series`, and did not support `gpt-4-turbo` or `gpt-35-turbo`. Only `low` effort was captured in the `activity` trace; `medium` and `high` latency/token measurements were not recorded.
 
-| Claim | Evidence |
-|-------|----------|
-| "Plans how to search" | ✅ `modelQueryPlanning` step exists |
-| "Decomposes complex questions" | ✅ 1 question → 3 sub-queries |
-| "Searches multiple times" | ✅ 3 `azureBlob` calls with different queries |
-| "Evaluates signal quality" | ✅ `agenticReasoning` step |
-| "queryReasoningEffort control" | ✅ `retrievalReasoningEffort: {kind: "low"}` |
-| "Synthesizes with citations" | ✅ `modelAnswerSynthesis` + `references` array |
+### Result 2: 6 knowledge source types split between Azure boundary and Bing grounding
 
----
+Foundry IQ defines 6 Knowledge Source `kind` values. Indexed sources auto-create 4 Azure AI Search objects (`{source}-datasource`, `{source}-indexer`, `{source}-skillset`, `{source}-index`).
 
-## 🧠 Technical Architecture
+| Knowledge source kind | Underlying data store | Indexing mode | Azure compliance boundary |
+|---|---|---|---|
+| `azureBlob` | Azure Blob Storage containers | Pre-indexed (embedding configurable) | Inside Azure boundary |
+| `searchIndex` | Existing Azure AI Search index | Pre-indexed (depends on index) | Inside Azure boundary |
+| `indexedOneLake` | Microsoft Fabric Lakehouse | Pre-indexed (embedding configurable) | Inside Azure boundary |
+| `indexedSharePoint` | SharePoint indexed into AI Search | Pre-indexed (embedding configurable) | Inside Azure boundary |
+| `remoteSharePoint` | SharePoint direct query | Real-time (no indexing) | Not specified in 2025-12-09 note |
+| `web` | Grounding with Bing Search / Bing Custom Search | Real-time (no indexing) | Leaves Azure boundary (no Microsoft DPA) |
 
-### System Architecture Diagram
+Limits: `web` queries are billed separately under [Grounding with Bing Search pricing](https://azure.microsoft.com/pricing/details/ai-services/). Specifying a `domains` array restricts results via Bing Custom Search but still routes queries through Bing infrastructure.
 
+### Result 3: separate Knowledge Bases pass 3 of 3 retrieval and isolation checks
+
+On 2025-12-09 in East US (`aisearch-foundry-iq`, Standard SKU; `aoai-davidai-di` with `text-embedding-3-large` 3,072-dim vectors and `gpt-4o`; `safoundryiqdemo` with Managed Identity), 3 Knowledge Sources (`web-azure-docs`, `blob-demo-vector` over `demo-docs`, `blob-tech-docs` over `tech-docs`) were attached to 3 Knowledge Bases (`kb-azure-docs`, `kb-blob-only`, `kb-tech-docs`).
+
+| Verification check | Query and target Knowledge Base | Expected content | Observed result | Status |
+|---|---|---|---|---|
+| Vector retrieval | `"RAG chunk size"` → `kb-blob-only` | `512-1024` tokens | Matched | Pass |
+| Data isolation (in-scope) | `"K8s deployment"` → `kb-tech-docs` | Rolling / Blue-Green / Canary | Matched | Pass |
+| Data isolation (out-of-scope) | `"K8s deployment"` → `kb-blob-only` | No result | `"Could not find"` | Pass |
+
+Limits: only 3 manual queries were recorded in [`docs/EXPLANATION.md`](docs/EXPLANATION.md); recall/precision benchmarks and full raw response payloads were not saved.
+
+### Result 4: five chunking levels produce distinct boundaries on the same worked examples
+
+Running [`examples/chunking_strategies.py`](examples/chunking_strategies.py) reproduces all 5 chunking levels from [`5-ways-chunking/`](5-ways-chunking/) offline on the article's exact inputs:
+
+| Chunking level | Worked example input | Rule or threshold | Output chunks | Mid-word splits / note |
+|---|---|---|---|---|
+| Level 1: Fixed size | Paragraph 1 (79 chars) / 2 paragraphs (137 chars) | 20 chars per slice | 4 / 7 | 2 / 3 mid-word splits (`pa\|ragraph`, `senten\|ce`) |
+| Level 2: Recursive | 2 paragraphs (137 chars) | Separators `["\n\n", ".", " "]`, `max_chars=30` | 5 | 0 mid-word splits; matches article word groups |
+| Level 3: Document based | 2-chapter Markdown | Split on `# ` heading marker | 2 | Natural chapter boundaries |
+| Level 4: Semantic | 3-sentence ML/DL passage | Cosine threshold `0.5` on 4-axis illustrative vectors | 2 | Adjacent cosines `0.9875` and `0.3324` |
+| Level 5: Agentic | 5 propositions (dates + returns) | Offline deterministic topic steward | 2 grouped (5 ungrouped) | 2 date props + 3 return props; 2024-09-02 snippet emits 5 |
+
+Output of `python examples/chunking_strategies.py`:
+
+```text
+Level 1 (Fixed size, 20 chars): para1 79 chars -> 4 chunks (2 mid-word splits); full 137 chars -> 7 chunks (3 mid-word splits)
+  L1-P1 Chunk 1: 'This is the first pa'
+  L1-P1 Chunk 2: 'ragraph. This senten'
+  L1-P1 Chunk 3: 'ce is a bit long and'
+  L1-P1 Chunk 4: ' needs to be split.'
+Level 2 (Recursive, max 30 chars): full 137 chars -> 5 chunks (0 mid-word splits)
+  L2 Chunk 1: 'This is the first paragraph.'
+  L2 Chunk 2: 'This sentence is a bit long'
+  L2 Chunk 3: 'and needs to be split.'
+  L2 Chunk 4: 'This is the second paragraph.'
+  L2 Chunk 5: 'It also needs to be split.'
+Level 3 (Document based, '# '): 2 chunks
+  L3 Chunk 1: 'Chapter 1\nThis is the content of the first chapter.'
+  L3 Chunk 2: 'Chapter 2\nThis is the content of the second chapter.'
+Level 4 (Semantic, threshold 0.5, illustrative vectors): adjacent cosines=[0.9875, 0.3324] -> 2 chunks
+  L4 Chunk 1: 'Machine learning is a type of artificial intelligence. It enables computers to learn and improve from data.'
+  L4 Chunk 2: 'Deep learning is a subfield of machine learning, using neural networks for complex data analysis.'
+Level 5 (Agentic, offline rule steward): 5 propositions -> 2 grouped chunks (original snippet behavior: 5 per-proposition chunks)
+  L5 g0001 [dates_and_times] (2 props): This chunk contains information about dates and times.
+  L5 g0002 [performance_and_returns] (3 props): This chunk contains reflections on performance, effort, and returns.
 ```
-┌─────────────────────────────────────────────────────────────────────────┐
-│                        Azure AI Search Service                           │
-│                    (Knowledge Store API - 2025-11-01-preview)            │
-├─────────────────────────────────────────────────────────────────────────┤
-│                                                                          │
-│  ┌──────────────────────────────────────────────────────────────────┐   │
-│  │                      Knowledge Bases                              │   │
-│  │  ┌─────────────┐  ┌─────────────┐  ┌─────────────┐               │   │
-│  │  │kb-azure-docs│  │kb-blob-only │  │kb-tech-docs │               │   │
-│  │  │(Web + Blob) │  │(Blob Only)  │  │(Tech Docs)  │               │   │
-│  │  └──────┬──────┘  └──────┬──────┘  └──────┬──────┘               │   │
-│  └─────────┼────────────────┼────────────────┼──────────────────────┘   │
-│            │                │                │                           │
-│  ┌─────────┴────────────────┴────────────────┴──────────────────────┐   │
-│  │                      Knowledge Sources                            │   │
-│  │  ┌───────────────┐  ┌─────────────────┐  ┌─────────────────┐     │   │
-│  │  │web-azure-docs │  │blob-demo-vector │  │ blob-tech-docs  │     │   │
-│  │  │(Bing Grounding│  │(Azure Blob +    │  │ (Azure Blob +   │     │   │
-│  │  │ - Real-time)  │  │ Embedding)      │  │  Embedding)     │     │   │
-│  │  └───────────────┘  └─────────────────┘  └─────────────────┘     │   │
-│  └──────────────────────────────────────────────────────────────────┘   │
-│                                      │                                   │
-│                    ┌─────────────────┴─────────────────┐                │
-│                    │   Auto-Created Resources:         │                │
-│                    │   • {source}-datasource           │                │
-│                    │   • {source}-indexer              │                │
-│                    │   • {source}-skillset             │                │
-│                    │   • {source}-index (with vectors) │                │
-│                    └───────────────────────────────────┘                │
-│                                                                          │
-└──────────────────────────────────────┬───────────────────────────────────┘
-                               │
-          ┌────────────────────┼────────────────────┐
-          ▼                    ▼                    ▼
-┌─────────────────┐  ┌─────────────────┐  ┌─────────────────┐
-│ Azure Blob      │  │ Azure OpenAI    │  │ Bing Grounding  │
-│ Storage         │  │                 │  │ (Web Search)    │
-│ (Managed ID)    │  │ • Embedding     │  │                 │
-│ • demo-docs/    │  │ • Chat (GPT-4o) │  │ Real-time       │
-│ • tech-docs/    │  │                 │  │ Internet Search │
-└─────────────────┘  └─────────────────┘  └─────────────────┘
+
+Limits: Level 4 uses explicit illustrative vectors (`ILLUSTRATIVE_SEMANTIC_VECTORS`) to demonstrate the cosine-threshold split offline rather than calling a pre-trained embedding model, and Level 5 uses a deterministic rule classifier rather than calling Azure OpenAI. In [`5-ways-chunking/`](5-ways-chunking/), the 2024-09-02 `AgenticChunker` snippet allocates a new 5-character UUID per proposition without merging matching topics, producing 5 separate chunks for 5 propositions.
+
+## Steps
+
+Follow steps 1 and 2 to verify the chunking examples offline, then steps 3 and 4 if you want to reproduce the Foundry IQ REST demo in your own Azure subscription.
+
+| Order | Where | What | Command | Takes about |
+|---|---|---|---|---|
+| 1 | your machine | get the folder and run the 20 offline tests | `git sparse-checkout set Agents/Foundry-IQ`, `python -m unittest discover -s tests` | under 1 second for tests |
+| 2 | your machine | run the 5-level chunking walkthrough offline | `python examples/chunking_strategies.py` | under 1 second |
+| 3 | your machine + Azure | create Azure AI Search (Standard) and start the external demo web app | `az search service create`, `git clone`, `npm install`, `npm run dev` | not recorded |
+| 4 | your machine + Azure | create Knowledge Sources, a Knowledge Base, and call `/retrieve` | `curl -X PUT/POST` payloads in [`docs/EXPLANATION.md`](docs/EXPLANATION.md) | not recorded |
+
+Prerequisites:
+
+- **Offline steps (steps 1 and 2).** Python 3 only (standard library; no packages, Azure subscription, or network calls). Tested with Python 3.13 on Windows.
+- **Azure AI Search (steps 3 and 4).** **Standard** SKU or higher (Basic does not support Knowledge Store), API version `2025-11-01-preview`, with System-Assigned Managed Identity enabled and `Storage Blob Data Reader` assigned on the Storage Account when using Blob sources.
+- **Azure OpenAI (steps 3 and 4).** Deployments for `text-embedding-3-large` (3,072-dim vectors) and `gpt-4o` (or `gpt-4.1` / `gpt-5 series` for query planning).
+- **Demo web app (step 3).** Node.js and the external repository [farzad528/azure-ai-search-knowledge-retrieval-demo](https://github.com/farzad528/azure-ai-search-knowledge-retrieval-demo). Exact Node.js version from 2025-12-09 was not recorded.
+
+### 1. Get the code and run the offline tests
+
+```powershell
+git clone --filter=blob:none --sparse https://github.com/david-xinyuwei/david-share.git
+cd david-share
+git sparse-checkout set Agents/Foundry-IQ
+cd Agents/Foundry-IQ
+
+python -m unittest discover -s tests
 ```
 
-### Knowledge Source Types (Complete List)
+The last command runs [`tests/test_offline.py`](tests/test_offline.py) with no Azure access and ends with:
 
-Foundry IQ supports **6 types** of Knowledge Sources:
+```text
+Ran 20 tests in <n>s
 
-| Type | `kind` Value | Description | Embedding | Real-time |
-|------|--------------|-------------|-----------|----------|
-| **Azure Blob** | `azureBlob` | Azure Blob Storage containers | ✅ Configurable | Pre-indexed |
-| **Search Index** | `searchIndex` | Wrap existing AI Search Index | Depends on index | Pre-indexed |
-| **Indexed OneLake** | `indexedOneLake` | Microsoft Fabric Lakehouse | ✅ Configurable | Pre-indexed |
-| **Indexed SharePoint** | `indexedSharePoint` | SharePoint indexed to AI Search | ✅ Configurable | Pre-indexed |
-| **Remote SharePoint** | `remoteSharePoint` | SharePoint direct query (no indexing) | N/A | ✅ Real-time |
-| **Web** | `web` | Internet search via Bing | N/A | ✅ Real-time |
+OK
+```
 
-### ⚠️ Web Knowledge Source: Under the Hood
+### 2. Run the offline five-level chunking example
 
-> **Critical Discovery**: Web Knowledge Source is NOT a simple API wrapper. It uses **Grounding with Bing Search** service under the hood.
+```powershell
+python examples/chunking_strategies.py
+```
 
-| Configuration | Underlying Service | Scope |
-|--------------|-------------------|--------|
-| No `domains` specified | **Grounding with Bing Search** | Entire public internet |
-| `domains` array specified | **Grounding with Bing Custom Search** | Restricted to specified domains |
+Add `--json` to print structured JSON instead of the text summary. The expected text output matches the `text` block under [Result 4](#result-4-five-chunking-levels-produce-distinct-boundaries-on-the-same-worked-examples).
 
-**Official Documentation Reference**:
-> *"Web Knowledge Source, which uses Grounding with Bing Search and/or Grounding with Bing Custom Search, is a First Party Consumption Service"*
->
-> *"Bing Custom Search is always the search provider for Web Knowledge Source"*
+### 3. Provision Azure AI Search and start the demo app
 
-**Pricing**: Web Knowledge Source queries are billed through [Grounding with Bing Search pricing](https://azure.microsoft.com/pricing/details/ai-services/).
-
-### ⚠️ Data Boundary Warning (Compliance)
-
-> 🔴 **IMPORTANT for Enterprise Customers**:
->
-> When using **Web Knowledge Source**, your data **leaves the Azure compliance boundary**:
-> - Data flows through Bing Search infrastructure
-> - **NOT covered** by Microsoft Data Protection Addendum (DPA)
-> - May not meet regulatory requirements (GDPR, HIPAA, etc.)
-> - Consider using `domains` restriction to limit exposure
-
-**Recommendation for Sensitive Workloads**:
-- Use `azureBlob`, `searchIndex`, or `indexedSharePoint` instead
-- These keep data within Azure's compliance boundary
-
----
-
-## 🚀 Quick Start
-
-### Step 1: Clone the Demo Repository
+These commands come directly from [`docs/EXPLANATION.md`](docs/EXPLANATION.md). Replace `<your-search-name>`, `<your-rg>`, and the keys in `.env.local` with your own values:
 
 ```bash
-git clone https://github.com/farzad528/azure-ai-search-knowledge-retrieval-demo.git
-cd azure-ai-search-knowledge-retrieval-demo
-```
-
-### Step 2: Create Azure Resources
-
-**Required Resources**:
-
-| Resource | SKU Requirement | Notes |
-|----------|-----------------|-------|
-| Azure AI Search | **Standard** or higher | Basic does not support Knowledge Store |
-| Azure OpenAI | - | Requires `text-embedding-3-large` + `gpt-4o` |
-| Storage Account | (Optional) | For Blob Knowledge Source |
-
-```bash
-# Create AI Search (Must be Standard SKU!)
 az search service create \
   --name <your-search-name> \
   --resource-group <your-rg> \
   --sku standard \
   --location eastus
 
-# Enable Managed Identity (Recommended)
 az search service update \
   --name <your-search-name> \
   --resource-group <your-rg> \
   --identity-type SystemAssigned
-```
 
-### Step 3: Configure Environment Variables
-
-```bash
+git clone https://github.com/farzad528/azure-ai-search-knowledge-retrieval-demo.git
+cd azure-ai-search-knowledge-retrieval-demo
 cp .env.example .env.local
-```
-
-Edit `.env.local`:
-
-```bash
-# Required
-AZURE_SEARCH_ENDPOINT=https://<your-search>.search.windows.net
-AZURE_SEARCH_API_KEY=<your-admin-key>
-AZURE_SEARCH_API_VERSION=2025-11-01-preview
-
-NEXT_PUBLIC_AZURE_OPENAI_ENDPOINT=https://<your-aoai>.openai.azure.com
-AZURE_OPENAI_API_KEY=<your-aoai-key>
-```
-
-### Step 4: Start the Demo
-
-```bash
 npm install
 npm run dev
 ```
 
-Open http://localhost:3000
+Set `AZURE_SEARCH_ENDPOINT`, `AZURE_SEARCH_API_KEY`, `AZURE_SEARCH_API_VERSION=2025-11-01-preview`, `NEXT_PUBLIC_AZURE_OPENAI_ENDPOINT`, and `AZURE_OPENAI_API_KEY` in `.env.local`, then open `http://localhost:3000`. Exact console output from `npm run dev` was not recorded in the 2025-12-09 note.
 
----
+### 4. Create Knowledge Sources, Knowledge Bases, and call /retrieve
 
-## 📡 API Reference
+Use the full `curl` payloads in [`docs/EXPLANATION.md`](docs/EXPLANATION.md) (`PUT /knowledgesources/<name>`, `PUT /knowledgebases/<name>`, and `POST /knowledgebases('<name>')/retrieve`, all with `api-version=2025-11-01-preview`). A successful `/retrieve` call returns JSON containing `response`, `activity` (including `modelQueryPlanning`, source calls, `agenticReasoning`, and `modelAnswerSynthesis`), and `references`.
 
-### Knowledge Source API
+### If a step stops
 
-**Create Blob Knowledge Source (with vectors)**:
-
-```bash
-curl -X PUT "https://<search>.search.windows.net/knowledgesources/<name>?api-version=2025-11-01-preview" \
-  -H "Content-Type: application/json" \
-  -H "api-key: <key>" \
-  -d '{
-    "name": "<name>",
-    "kind": "azureBlob",
-    "description": "My documents",
-    "azureBlobParameters": {
-      "connectionString": "ResourceId=/subscriptions/<sub>/resourceGroups/<rg>/providers/Microsoft.Storage/storageAccounts/<account>",
-      "containerName": "<container>",
-      "ingestionParameters": {
-        "embeddingModel": {
-          "kind": "azureOpenAI",
-          "azureOpenAIParameters": {
-            "resourceUri": "https://<aoai>.openai.azure.com",
-            "deploymentId": "text-embedding-3-large",
-            "apiKey": "<aoai-key>",
-            "modelName": "text-embedding-3-large"
-          }
-        }
-      }
-    }
-  }'
-```
-
-**Key Points**:
-- Use `kind` not `type`
-- Use `containerName` not `container`
-- **Must configure `embeddingModel`** to create vector fields
-
-### Knowledge Base API
-
-**Create Knowledge Base**:
-
-```bash
-curl -X PUT "https://<search>.search.windows.net/knowledgebases/<name>?api-version=2025-11-01-preview" \
-  -H "Content-Type: application/json" \
-  -H "api-key: <key>" \
-  -d '{
-    "name": "<name>",
-    "description": "My Knowledge Base",
-    "knowledgeSources": [{"name": "<source-name>"}],
-    "models": [{
-      "kind": "azureOpenAI",
-      "azureOpenAIParameters": {
-        "resourceUri": "https://<aoai>.openai.azure.com",
-        "deploymentId": "gpt-4o",
-        "apiKey": "<aoai-key>",
-        "modelName": "gpt-4o"
-      }
-    }]
-  }'
-```
-
-**Key Points**:
-- `knowledgeSources` is an array of objects `[{"name": "..."}]`, not strings
-
-### Retrieve API (Query)
-
-```bash
-curl -X POST "https://<search>.search.windows.net/knowledgebases('<name>')/retrieve?api-version=2025-11-01-preview" \
-  -H "Content-Type: application/json" \
-  -H "api-key: <key>" \
-  -d '{
-    "messages": [{
-      "role": "user",
-      "content": [{"type": "text", "text": "What is the optimal chunk size for RAG?"}]
-    }]
-  }'
-```
-
-**Response Structure**:
-
-```json
-{
-  "response": [{
-    "content": [{"type": "text", "text": "The optimal chunk size is 512-1024 tokens..."}]
-  }],
-  "activity": [
-    {"type": "modelQueryPlanning", "elapsedMs": 2000},
-    {"type": "azureBlob", "knowledgeSourceName": "blob-demo-vector", "count": 3}
-  ],
-  "references": [...]
-}
-```
-
----
-
-## ⚠️ Gotchas & Troubleshooting
-
-### 1. API Schema: `type` → `kind`
-
-```diff
-- "type": "azureBlob"
-+ "kind": "azureBlob"
-```
-
-### 2. No Vector Fields Created
-
-**Cause**: `embeddingModel` not configured
-
-**Solution**: Add complete `embeddingModel` configuration in `ingestionParameters`
-
-### 3. Storage Connection Failed (Managed Identity)
-
-**Cause**: Using AccountKey format, but Storage has key access disabled
-
-**Solution**: Use ResourceId format:
-```
-ResourceId=/subscriptions/{sub}/resourceGroups/{rg}/providers/Microsoft.Storage/storageAccounts/{account}
-```
-
-**Prerequisite**: AI Search needs `Storage Blob Data Reader` role
-
-### 4. knowledgeSources Format
-
-```diff
-- "knowledgeSources": ["my-source"]
-+ "knowledgeSources": [{"name": "my-source"}]
-```
-
-### 5. WSL File System Issues
-
-Running Node.js projects under `./ or `./ may encounter `.next` directory locking issues.
-
-**Solution**: Copy project to WSL internal filesystem:
-```bash
-rsync -av --exclude='.next' --exclude='node_modules' ./ ~/project/
-```
-
----
-
-## 📊 Verification Results
-
-### Test Environment
-
-| Resource | Configuration |
-|----------|---------------|
-| Azure AI Search | aisearch-foundry-iq (Standard, East US) |
-| Azure OpenAI | aoai-davidai-di (text-embedding-3-large + gpt-4o) |
-| Storage | safoundryiqdemo (Managed Identity) |
-
-### Knowledge Sources Created
-
-| Source | Type | Data Source | Embedding |
-|--------|------|-------------|-----------|
-| web-azure-docs | Bing | Internet | N/A |
-| blob-demo-vector | Blob | demo-docs (RAG docs) | 3072-dim |
-| blob-tech-docs | Blob | tech-docs (K8s/MLOps) | 3072-dim |
-
-### Knowledge Bases Created
-
-| KB | Sources | Purpose |
-|----|---------|---------|
-| kb-azure-docs | web + blob | Hybrid retrieval |
-| kb-blob-only | blob-demo-vector | Blob only |
-| kb-tech-docs | blob-tech-docs | Technical docs |
-
-### Test Results
-
-| Test | Query | Expected | Actual | Status |
-|------|-------|----------|--------|--------|
-| Vector Retrieval | "RAG chunk size" → kb-blob-only | 512-1024 tokens | Matched | Pass |
-| Data Isolation | "K8s deployment" → kb-tech-docs | Rolling/Blue-Green/Canary | Matched | Pass |
-| Data Isolation | "K8s deployment" → kb-blob-only | No result | "Could not find" | Pass |
-
----
-
-## 🔗 References
-
-- **Demo Repository**: [farzad528/azure-ai-search-knowledge-retrieval-demo](https://github.com/farzad528/azure-ai-search-knowledge-retrieval-demo)
-- **Foundry IQ Blog**: [Unlocking Ubiquitous Knowledge for Agents](https://techcommunity.microsoft.com/blog/azure-ai-foundry-blog/foundry-iq-unlocking-ubiquitous-knowledge-for-agents/4470812)
-- **Azure AI Search Docs**: [learn.microsoft.com/azure/search/](https://learn.microsoft.com/azure/search/)
-- **API Version**: `2025-11-01-preview`
-
----
-
-## 📄 License
-
-MIT
-
----
-
-*Author: Xinyu Wei (Microsoft AI Lead Senior System Engineer) | Verified: 2025-12-09*
-
-## Earlier material merged into this folder
-
-Until 7 December 2026 these folders were separate projects. Each keeps its own README and files; dates, versions and results are those of the original work.
-
-- [5-ways-chunking/](5-ways-chunking/): Five chunking methods for RAG: principles and code
+| You see | Do |
+|---|---|
+| `ValueError: chunk_size must be a positive integer` or `max_chars must be a positive integer` | pass a positive integer to `fixed_size_chunk` or `recursive_chunk`, and keep `0 <= overlap < chunk_size` |
+| `ValueError: separators must contain at least one non-empty delimiter` | supply at least one non-empty delimiter such as `("\n\n", ".", " ")` to `recursive_chunk` |
+| Knowledge Store API rejected on Azure AI Search | verify the service uses `--sku standard` or higher; Basic does not support Knowledge Store |
+| Schema validation error on `PUT /knowledgesources` | use `"kind": "azureBlob"` (not `"type"`) and `"containerName"` (not `"container"`) |
+| Auto-created search index has no vector fields | add a complete `embeddingModel` block inside `azureBlobParameters.ingestionParameters` |
+| Storage connection fails when key access is disabled | use `ResourceId=/subscriptions/{sub}/resourceGroups/{rg}/providers/Microsoft.Storage/storageAccounts/{account}` and grant the AI Search Managed Identity `Storage Blob Data Reader` |
+| Schema validation error on `PUT /knowledgebases` | pass `"knowledgeSources": [{"name": "my-source"}]` (array of objects), not a string array `["my-source"]` |
+| `.next` directory lock errors when running the Node.js demo on a WSL mounted drive | copy the project into the WSL filesystem with `rsync -av --exclude='.next' --exclude='node_modules' ./ ~/project/` |
