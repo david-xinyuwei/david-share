@@ -3,11 +3,11 @@ name: LLM Inference Optimization CI
 on:
   push:
     paths:
-      - "Deep-Learning/LLM-Inference-Optimization-on-Azure-GPU-VMs/**"
+      - "Deep-Learning/Azure-AMD-MI300X-Guide/LLM-Inference-Optimization-on-Azure-GPU-VMs/**"
       - ".github/workflows/llm-inference-optimization-ci.yml"
   pull_request:
     paths:
-      - "Deep-Learning/LLM-Inference-Optimization-on-Azure-GPU-VMs/**"
+      - "Deep-Learning/Azure-AMD-MI300X-Guide/LLM-Inference-Optimization-on-Azure-GPU-VMs/**"
       - ".github/workflows/llm-inference-optimization-ci.yml"
   workflow_dispatch:
 
@@ -30,7 +30,7 @@ jobs:
         python-version: ["3.10", "3.12"]
     defaults:
       run:
-        working-directory: Deep-Learning/LLM-Inference-Optimization-on-Azure-GPU-VMs
+        working-directory: Deep-Learning/Azure-AMD-MI300X-Guide/LLM-Inference-Optimization-on-Azure-GPU-VMs
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with:

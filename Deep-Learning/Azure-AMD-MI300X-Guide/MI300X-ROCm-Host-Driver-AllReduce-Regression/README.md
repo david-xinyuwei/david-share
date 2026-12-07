@@ -313,7 +313,7 @@ python3 tools/verify_case.py --check
 
 Do not edit the raw evidence to make a result pass.
 
-The scoped [GitHub Actions workflow](../../.github/workflows/mi300x-host-driver-regression-ci.yml) runs offline checks and unit tests on Linux/Windows with Python 3.10/3.12. It checks shell syntax, explicit entry-point guards and idempotent regeneration. It does **not** allocate a GPU VM, install a host driver or certify hardware performance. The committed evidence hashes are checked separately from generated tables.
+The scoped [GitHub Actions workflow](../../../.github/workflows/mi300x-host-driver-regression-ci.yml) runs offline checks and unit tests on Linux/Windows with Python 3.10/3.12. It checks shell syntax, explicit entry-point guards and idempotent regeneration. It does **not** allocate a GPU VM, install a host driver or certify hardware performance. The committed evidence hashes are checked separately from generated tables.
 
 ### Evidence and publication boundaries
 

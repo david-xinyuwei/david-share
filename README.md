@@ -39,8 +39,8 @@ Each folder is a self-contained project with its own README. Many recent project
 | 2026-11-03 | [Decision Model on the Edge: Fine-Tuning and Inference Optimization](./Deep-Learning/AIPC-Decision-Model-Finetune/) | Deep Learning |
 | 2026-10-27 | [Claude 5.5 on Microsoft Foundry: Thinking, Effort, Prompt Caching, Latency and Coding Accuracy](./Agents/Claude-Foundry-LiteLLM-Performance/) | AI Agents |
 | 2026-10-23 | [Five Ways to Host an Agent Sandbox on Azure](./Agents/Azure-Agent-Sandbox-Hosting/) | AI Agents |
-| 2026-10-17 | [LLM Inference Optimization on Azure GPU VMs](./Deep-Learning/LLM-Inference-Optimization-on-Azure-GPU-VMs/) | Deep Learning |
-| 2026-10-13 | [Azure MI300X: AllReduce regression after a native host-driver upgrade](./Deep-Learning/MI300X-ROCm-Host-Driver-AllReduce-Regression/) | Deep Learning |
+| 2026-10-17 | [LLM Inference Optimization on Azure GPU VMs](Deep-Learning/Azure-AMD-MI300X-Guide/LLM-Inference-Optimization-on-Azure-GPU-VMs/) | Deep Learning |
+| 2026-10-13 | [Azure MI300X: AllReduce regression after a native host-driver upgrade](Deep-Learning/Azure-AMD-MI300X-Guide/MI300X-ROCm-Host-Driver-AllReduce-Regression/) | Deep Learning |
 | 2026-10-11 | [Measure Azure GPU Hours with DCGM and Azure Monitor](./Deep-Learning/Azure-GPU-Hours-Monitoring/) | Deep Learning |
 | 2026-10-04 | [Azure OpenAI Model and Model Router Benchmark](./Agents/Model-And-Router-Benchmark/) | AI Agents |
 | 2026-10-04 | [English meeting transcription on far-field audio: six Azure speech paths, four AMI clips](Multimodal-Models/Speech-Models-on-Azure/Meeting-Transcription-AMI-English/) | Multimodal Models |

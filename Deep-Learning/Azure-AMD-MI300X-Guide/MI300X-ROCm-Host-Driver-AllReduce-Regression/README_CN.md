@@ -313,7 +313,7 @@ python3 tools/verify_case.py --check
 
 不要修改原始证据来使检查通过。
 
-限定本目录的 [GitHub Actions 工作流](../../.github/workflows/mi300x-host-driver-regression-ci.yml) 在 Linux/Windows、Python 3.10/3.12 上跑离线检查和单测，检查 shell 语法、显式入口保护及重复生成无差异。CI **不分配 GPU VM、不安装宿主机驱动、不认证硬件性能**。已提交的证据哈希与派生表格分开校验。
+限定本目录的 [GitHub Actions 工作流](../../../.github/workflows/mi300x-host-driver-regression-ci.yml) 在 Linux/Windows、Python 3.10/3.12 上跑离线检查和单测，检查 shell 语法、显式入口保护及重复生成无差异。CI **不分配 GPU VM、不安装宿主机驱动、不认证硬件性能**。已提交的证据哈希与派生表格分开校验。
 
 ### 证据和公开边界
 

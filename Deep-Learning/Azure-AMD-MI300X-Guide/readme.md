@@ -1529,3 +1529,5 @@ The `rocm/vllm:rocm6.3.1_instinct_vllm0.8.3_20250410` image supports Qwen3 with 
 Until 7 December 2026 these folders were separate projects. Each keeps its own README and files; dates, versions and results are those of the original work.
 
 - [MI300X-vs-H200-Inference-Benchmark/](MI300X-vs-H200-Inference-Benchmark/): MI300X vs H200 for dense and MoE model inference
+- [`MI300X-ROCm-Host-Driver-AllReduce-Regression/`](MI300X-ROCm-Host-Driver-AllReduce-Regression/): Eight-GPU AllReduce on ND MI300X v5 fell from about 315 GB/s to 42 GB/s after the VM's AMDGPU driver and ROCm/RCCL were upgraded together
+- [`LLM-Inference-Optimization-on-Azure-GPU-VMs/`](LLM-Inference-Optimization-on-Azure-GPU-VMs/): Three-layer inference optimization (serving framework, kernels, PD and fake-prefill workload) for MiMo-V2.5-Pro on ND MI300X v5: measured gains, 8K–256K context scaling, prefill replicas and accuracy checks

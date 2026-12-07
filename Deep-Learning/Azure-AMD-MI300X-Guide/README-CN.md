@@ -1529,3 +1529,10 @@ exit   # Exit container
 2026 年 12 月 7 日之前，这些目录是独立的项目。每个目录保留自己的 README 和文件；其中的日期、版本和结果都是原项目当时的记录。
 
 - [MI300X-vs-H200-Inference-Benchmark/](MI300X-vs-H200-Inference-Benchmark/)：MI300X 与 H200 在稠密模型和 MoE 模型推理上的对比
+
+## 并入本目录的早期内容
+
+下面这些目录在 2026-12-07 之前是独立项目，各自保留原来的 README 和文件；其中的日期、版本和结果以原文为准。
+
+- [`MI300X-ROCm-Host-Driver-AllReduce-Regression/`](MI300X-ROCm-Host-Driver-AllReduce-Regression/)：Azure MI300X：宿主机驱动升级后的 AllReduce 性能回归
+- [`LLM-Inference-Optimization-on-Azure-GPU-VMs/`](LLM-Inference-Optimization-on-Azure-GPU-VMs/)：在 Azure GPU 虚拟机上优化大模型推理
