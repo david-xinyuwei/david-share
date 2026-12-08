@@ -19,6 +19,10 @@ Enterprise teams deploying Azure AI Foundry Agent Service in isolated networks r
 
 The answers and recorded outputs are under [Results](#results). The full BYO VNET guide (all 4 deployment drills, 18-region Class A whitelist, 18-tool support matrix, template decision table, and Terraform links) is in [`docs/GUIDE.md`](docs/GUIDE.md); offline verification coverage and known script caveats are in [`docs/TESTING.md`](docs/TESTING.md); the merged Private Endpoint hardening walkthrough is in [`AI-Agent-Private-Endpoint/`](AI-Agent-Private-Endpoint/). To run the offline checks or reproduce the setup in your own Azure subscription, follow [Steps](#steps).
 
+<img src="AI-Agent-Private-Endpoint/images/1.png" width="900" alt="Architecture diagram of Agent Service in your own virtual network: Azure Storage, Azure AI Search, the AI Foundry resource and Cosmos DB are each reached through a private endpoint in the private endpoint subnet; the agent client subnet is in the same Azure VNet; an on-premises network reaches the VNet over ExpressRoute or a VPN connection, or through Azure Bastion and a jump box VM.">
+
+What the figure shows: the BYO VNET setup that Results 1 to 3 test, and the access path through Azure Bastion and a jump box VM that Result 4 uses. Azure Storage, Azure AI Search, the AI Foundry resource and Cosmos DB each have a private endpoint in the private endpoint subnet of your Azure VNet; agents run in the agent client subnet of the same VNet; you reach the VNet from on-premises over ExpressRoute or a VPN connection, or through Azure Bastion and a jump box VM. This folder keeps an earlier version of Microsoft's architecture diagram from the Microsoft Learn article [Set up private networking for Foundry Agent Service](https://learn.microsoft.com/en-us/azure/foundry/agents/how-to/virtual-networks); the version on that page on 8 December 2026 names the service Foundry Agent Service, labels the agent subnet "Agents, Evaluations subnet" and adds an optional firewall. The Mermaid diagram below draws the same setup as `scripts/deploy.sh` deploys it, with the subnet ranges and the 6 Private DNS Zones.
+
 ```mermaid
 flowchart TB
     subgraph VNet["Your VNet (192.168.0.0/16)"]
@@ -82,8 +86,8 @@ Four things to know before you start:
 1. [RFC 1918 subnet class verification and regional whitelist](#result-1-rfc-1918-subnet-class-verification-and-regional-whitelist): in Korea Central, Class B (`172.16.0.0/24`) and Class C (`192.168.0.0/24`) passed all `16` sub-deployments (`4/4` Private Endpoints, `6/6` Private DNS Zones), while Class A (`10.0.0.0/24`) failed at `CapabilityHost` and is restricted to `18` regions.
 2. [End-to-end Private Link verification vs Managed VNET (Preview)](#result-2-end-to-end-private-link-verification-vs-managed-vnet-preview): in Sweden Central (Class C), all `16` sub-deployments succeeded, DNS inside the VNet resolved to `192.168.1.8` and `192.168.1.9`, and Agent creation returned HTTP `200`; Managed VNET template `18` failed with `InternalServerError` in both Sweden Central and France Central.
 3. [Control-plane rate limit, isolation scope, and tool boundaries](#result-3-control-plane-rate-limit-isolation-scope-and-tool-boundaries): `CREATE Agent` had `0` rejects across `10/25/50/100` concurrent requests, while `LIST Agents` (`100` threads × `200` calls) rejected `72/200` with HTTP `429` (`~128` RPM, `Retry-After: 59s`); VNET injection is Account-scoped, data isolation is Project-scoped, and tools behind VNET require template `19`.
-4. [Private Endpoint hardening with Bastion and NAT Gateway](#result-4-private-endpoint-hardening-with-bastion-and-nat-gateway): in [`AI-Agent-Private-Endpoint/`](AI-Agent-Private-Endpoint/) (`australiaeast`), disabling public network access blocked laptop access, while a Windows `10` VM with `0` public IPs, outbound NSG ports `80/443`, Azure Bastion, and a NAT Gateway (`4`-minute idle timeout) reached Agents and `gpt-4o` privately and blocked Internet inbound port `3389`.
-5. [Custom RBAC role and Azure Policy model whitelist](#result-5-custom-rbac-role-and-azure-policy-model-whitelist): in [`AI-Agent-Private-Endpoint/`](AI-Agent-Private-Endpoint/), the custom role `AI Developer without Compute` (`5` script variables) allowed invoking existing `gpt-4o` while blocking new deployments, and a subscription-level `deny` Azure Policy enforced `["gpt-4.1,2025-04-14", "gpt-4.1-mini,2025-04-14"]`, blocking unlisted `gpt-4o`.
+4. [Private Endpoint hardening with Bastion and NAT Gateway](#result-4-private-endpoint-hardening-with-bastion-and-nat-gateway): in [`AI-Agent-Private-Endpoint/`](AI-Agent-Private-Endpoint/) (`australiaeast`), disabling public network access blocked laptop access, while a Windows `10` VM with `0` public IPs, outbound NSG ports `80/443`, Azure Bastion, and a NAT Gateway (`4`-minute idle timeout) reached Agents and `gpt-4.1` privately and blocked Internet inbound port `3389`.
+5. [Custom RBAC role and Azure Policy model whitelist](#result-5-custom-rbac-role-and-azure-policy-model-whitelist): in [`AI-Agent-Private-Endpoint/`](AI-Agent-Private-Endpoint/), the custom role `AI Developer without Compute` (`5` script variables) allowed invoking existing `gpt-4.1` while blocking new deployments, and a subscription-level `deny` Azure Policy enforced `["gpt-4.1,2025-04-14", "gpt-4.1-mini,2025-04-14"]`, blocking unlisted `Phi-4`.
 
 Where they come from: Results 1 to 3 come from the 4 deployment drills, concurrent stress test, and official template/MS Learn checks first committed on `2026-06-15` in [`docs/GUIDE.md`](docs/GUIDE.md) alongside [`scripts/deploy.sh`](scripts/deploy.sh), [`scripts/verify.sh`](scripts/verify.sh), and [`scripts/cleanup.sh`](scripts/cleanup.sh). Results 4 and 5 come from the network hardening, RBAC, and Azure Policy walkthrough first committed on `2026-06-15` and merged on `2026-12-07` in [`AI-Agent-Private-Endpoint/`](AI-Agent-Private-Endpoint/). Offline validation rules and caveats are in [`docs/TESTING.md`](docs/TESTING.md).
 
@@ -152,9 +156,9 @@ The merged chapter [`AI-Agent-Private-Endpoint/`](AI-Agent-Private-Endpoint/) ha
 | AI Foundry Private Endpoint | Placed in `A100VM-vnet/default`; public network access disabled | Laptop access to both AI Agent and Azure OpenAI models blocked |
 | Workload Windows `10` VM | Same subnet `default`; `0` public IPs; NSG blocks all inbound ports, opens egress `80/443` | Internet inbound `Test-NetConnection -Port 3389` failed; no public exposure |
 | Azure Bastion | Dedicated subnet `A100VM-vnet/AzureBastionSubnet` | Admin connects over HTTPS without exposing RDP/SSH |
-| Subnet NAT Gateway | `natgw-pe` + static Standard public IP `natgw-ip` (`--idle-timeout 4` min) on `default` | Inside VM: `nslookup ai.azure.com` and `Test-NetConnection ai.azure.com -Port 443` succeeded; Foundry Agents and `gpt-4o` worked |
+| Subnet NAT Gateway | `natgw-pe` + static Standard public IP `natgw-ip` (`--idle-timeout 4` min) on `default` | Inside VM: `nslookup ai.azure.com` and `Test-NetConnection ai.azure.com -Port 443` succeeded; Foundry Agents and `gpt-4.1` worked |
 
-<img src="AI-Agent-Private-Endpoint/images/2.png" width="900" alt="Azure Portal Networking pane for AI Foundry resource aifoundrype with Public network access set to Disabled so all public networks including the internet cannot access the resource.">
+<img src="AI-Agent-Private-Endpoint/images/2.png" width="900" alt="Azure Portal Networking pane for AI Foundry resource admin-2854-private-endp-resource with Public network access set to Disabled so all public networks including the internet cannot access the resource.">
 
 Screenshot from [`AI-Agent-Private-Endpoint/`](AI-Agent-Private-Endpoint/): Azure Portal Networking pane with public network access disabled on the Foundry resource.
 
@@ -168,18 +172,33 @@ The same chapter [`AI-Agent-Private-Endpoint/`](AI-Agent-Private-Endpoint/) pair
 
 | Governance control | Scope and definition | Verified outcome |
 |---|---|---|
-| Custom RBAC role (`AI Developer without Compute`) | `role.json` assigned to `user@example.onmicrosoft.com` via `az role definition create` and `az role assignment create` (`5` configurable shell variables) | User can invoke existing `gpt-4o` deployment in Foundry Portal, but cannot create new deployments or managed compute |
-| Azure Policy (`Allowed AI models`) | Subscription-scoped `deny` policy on `Microsoft.CognitiveServices/accounts/deployments` with parameter `["gpt-4.1,2025-04-14", "gpt-4.1-mini,2025-04-14"]` | Unlisted `gpt-4o` deployment blocked (`RequestDisallowedByPolicy`); whitelisted deployment succeeded |
+| Custom RBAC role (`AI Developer without Compute`) | `role.json` assigned to `user@example.onmicrosoft.com` via `az role definition create` and `az role assignment create` (`5` configurable shell variables) | User can invoke existing `gpt-4.1` deployment in Foundry Portal, but cannot create new deployments or managed compute |
+| Azure Policy (`Allowed AI models`) | Subscription-scoped `deny` policy on `Microsoft.CognitiveServices/accounts/deployments` with parameter `["gpt-4.1,2025-04-14", "gpt-4.1-mini,2025-04-14"]` | Unlisted `Phi-4` deployment blocked (`RequestDisallowedByPolicy`); whitelisted deployment succeeded |
 
-<img src="AI-Agent-Private-Endpoint/images/23.png" width="900" alt="Azure AI Foundry deployment screen showing gpt-4o deployment blocked with RequestDisallowedByPolicy because gpt-4o is not in the Azure Policy allowedModels whitelist.">
+<img src="AI-Agent-Private-Endpoint/images/23.png" width="900" alt="Azure AI Foundry deployment screen showing Phi-4 deployment blocked with RequestDisallowedByPolicy because Phi-4 is not in the Azure Policy allowedModels whitelist.">
 
-Screenshot from [`AI-Agent-Private-Endpoint/`](AI-Agent-Private-Endpoint/): deployment of unlisted `gpt-4o` rejected by Azure Policy (`RequestDisallowedByPolicy`).
+Screenshot from [`AI-Agent-Private-Endpoint/`](AI-Agent-Private-Endpoint/): deployment of unlisted `Phi-4` rejected by Azure Policy (`RequestDisallowedByPolicy`).
 
 <img src="AI-Agent-Private-Endpoint/images/24.png" width="900" alt="Azure AI Foundry deployment screen showing a whitelisted model deployment succeeding under the subscription-level Azure Policy.">
 
 Screenshot from [`AI-Agent-Private-Endpoint/`](AI-Agent-Private-Endpoint/): deployment of a whitelisted model succeeding under the same policy.
 
 Caveat on the untouched chapter snippet: the chapter's policy JSON checks `Microsoft.CognitiveServices/accounts/deployments/model.name` while its parameter example shows comma-joined `["gpt-4.1,2025-04-14", "gpt-4.1-mini,2025-04-14"]` strings; verify the exact field-to-parameter match in your subscription before enforcing in production.
+
+### Time and cost
+
+| Stage | Where it ran | Time measured | Cost at list price |
+|---|---|---|---|
+| Offline tests (step 1) | your machine; Python standard library only | under 2 seconds: 0.20 to 0.23 s per run, 3 runs on 8 December 2026 | no Azure charge |
+| Sign-in, provider registration and template clone (step 2) | your machine | not recorded | no Azure charge; no resource is created |
+| BYO VNET deployment with template `15` (step 3; Drills 1 to 4, Results 1 and 2) | Azure `swedencentral` (Drill 1) and `koreacentral` (Drills 2 to 4): Foundry account, Cosmos DB, Azure AI Search `Standard`, Storage, 4 Private Endpoints, 6 Private DNS Zones; no VM | not recorded; `deploy.sh` prints the estimate "approximately 20-30 minutes" | Azure AI Search `Standard`: roughly `$8` per day while deployed; the other resources: not recorded |
+| Managed VNET attempt with template `18` (Result 2) | Azure `swedencentral` and `francecentral` | not recorded | not recorded |
+| Jumpbox VM and in-VNet check (step 4; Drill 1) | Azure `swedencentral`: jumpbox VM in `pe-subnet`, `verify.sh` default size `Standard_B2s`, image `Ubuntu2404` | not recorded; includes 120 s of fixed waits (`sleep 60` twice in `verify.sh`) | `Standard_B2s` price not recorded in this folder |
+| Concurrent stress test of the Assistants API (Result 3) | client not recorded; calls to the Foundry account | not recorded | not recorded |
+| Delete and purge (step 5) | your machine + Azure | not recorded; includes the 120 s wait before the purge in `cleanup.sh` | no Azure charge for the delete and purge calls |
+| Private Endpoint, Bastion, NAT Gateway, custom RBAC role and Azure Policy (step 6; Results 4 and 5) | Azure `australiaeast`: Windows VM `Standard D4as v5` (4 vCPUs, 16 GiB memory), Azure Bastion, NAT Gateway, Private Endpoint | not recorded | VM, Bastion and NAT Gateway prices not recorded in this folder |
+
+Where these come from: the offline-test time was measured on 8 December 2026 by running `python -m unittest discover -s tests` 3 times with Python 3.13 on Windows; unittest reported 17 tests in 0.033 to 0.057 s. [`docs/GUIDE.md`](docs/GUIDE.md) and the chapter [`AI-Agent-Private-Endpoint/`](AI-Agent-Private-Endpoint/) record no duration for any Azure stage; the only stage times in this folder are the estimate printed by [`scripts/deploy.sh`](scripts/deploy.sh) and the fixed waits in [`scripts/verify.sh`](scripts/verify.sh) and [`scripts/cleanup.sh`](scripts/cleanup.sh). The jumpbox size is the default in [`scripts/verify.sh`](scripts/verify.sh); the Windows VM size is shown in the chapter screenshot [`images/5.png`](AI-Agent-Private-Endpoint/images/5.png). The only price this folder records is roughly `$8` per day for Azure AI Search `Standard` in [`docs/GUIDE.md`](docs/GUIDE.md); the list prices read for this repository from the Azure Retail Prices API on 8 December 2026 (Linux, pay-as-you-go) cover GPU VM sizes only, so no row multiplies a time by a VM price. Not included: Cosmos DB, Storage, Private Endpoints, Private DNS Zones, Azure Bastion, NAT Gateway and its public IP, network traffic, idle time between steps, and Azure OpenAI tokens.
 
 ## Steps
 

@@ -19,6 +19,10 @@
 
 答案和实测输出见[实现效果](#实现效果)。完整的 BYO VNET 指南（4 次演练输出、18 个 A 类区域白名单、18 项工具支持矩阵、模板选型表与 Terraform 链接）在 [`docs/GUIDE_CN.md`](docs/GUIDE_CN.md)；离线检查范围与已知脚本注意事项在 [`docs/TESTING_CN.md`](docs/TESTING_CN.md)；并入的 Private Endpoint 加固步骤在 [`AI-Agent-Private-Endpoint/`](AI-Agent-Private-Endpoint/)。要在本地运行离线测试或在自有 Azure 订阅中复现，请按[操作步骤](#操作步骤)执行。
 
+<img src="AI-Agent-Private-Endpoint/images/1.png" width="900" alt="Agent Service 部署在自有虚拟网络中的架构图：Azure Storage、Azure AI Search、AI Foundry 资源和 Cosmos DB 各通过 Private endpoint subnet 中的一个私有终结点访问；Agent client subnet 位于同一个 Azure VNet；本地网络通过 ExpressRoute 或 VPN 连接进入该 VNet，也可以经 Azure Bastion 和跳板机进入。">
+
+图里画的是结果 1 至结果 3 测试的 BYO VNET 架构，以及结果 4 使用的 Azure Bastion 加跳板机的访问方式。Azure Storage、Azure AI Search、AI Foundry 资源和 Cosmos DB 各自在 Azure VNet 的 Private endpoint subnet 中有一个私有终结点；Agent 运行在同一 VNet 的 Agent client subnet 中；从本地访问 VNet，可以走 ExpressRoute 或 VPN 连接，也可以经 Azure Bastion 登录跳板机。本目录保存的是 Microsoft 架构图的较早版本，出自 Microsoft Learn 文章 [Set up private networking for Foundry Agent Service](https://learn.microsoft.com/en-us/azure/foundry/agents/how-to/virtual-networks)；该页面 2026 年 12 月 8 日的版本把服务名写作 Foundry Agent Service，把 Agent 子网标为“Agents, Evaluations subnet”，并增加了一个可选的防火墙。下面的 Mermaid 图按 `scripts/deploy.sh` 的实际部署画出同一架构，带子网地址段和 6 个 Private DNS Zone。
+
 ```mermaid
 flowchart TB
     subgraph VNet["Your VNet (192.168.0.0/16)"]
@@ -82,8 +86,8 @@ flowchart TB
 1. [RFC 1918 子网地址类别验证与区域白名单](#结果-1rfc-1918-子网地址类别验证与区域白名单)：在 Korea Central，B 类（`172.16.0.0/24`）和 C 类（`192.168.0.0/24`）全部通过 `16` 个子部署（`4/4` Private Endpoint、`6/6` Private DNS Zone），而 A 类（`10.0.0.0/24`）在创建 `CapabilityHost` 时失败，且仅支持 `18` 个区域。
 2. [端到端 Private Link 验证与 Managed VNET（Preview）对比](#结果-2端到端-private-link-验证与-managed-vnetpreview对比)：在 Sweden Central（C 类），`16` 个子部署全部成功，VNet 内 DNS 解析为 `192.168.1.8` 和 `192.168.1.9`，创建 Agent 返回 HTTP `200`；Managed VNET 模板 `18` 在 Sweden Central 和 France Central 均报 `InternalServerError`。
 3. [控制平面速率限制、隔离范围与工具边界](#结果-3控制平面速率限制隔离范围与工具边界)：`CREATE Agent` 在 `10/25/50/100` 并发下拒绝 `0` 次，而 `LIST Agents`（`100` 个线程 × `200` 次调用）有 `72/200` 返回 HTTP `429`（约 `128` RPM，`Retry-After: 59s`）；VNET 注入为 Account 级、数据隔离为 Project 级，VNET 后面的工具需改用模板 `19`。
-4. [基于 Private Endpoint、Bastion 与 NAT Gateway 的项目加固](#结果-4基于-private-endpointbastion-与-nat-gateway-的项目加固)：在 [`AI-Agent-Private-Endpoint/`](AI-Agent-Private-Endpoint/)（`australiaeast`）中，关闭公网访问后笔记本电脑无法访问，而配置 `0` 个公网 IP、放行出站 `80/443` 端口、搭配 Azure Bastion 与 NAT Gateway（`4` 分钟空闲超时）的 Windows `10` VM 可私网访问 Agent 和 `gpt-4o`，且公网入站 `3389` 端口被拦截。
-5. [自定义 RBAC 角色与 Azure Policy 模型白名单](#结果-5自定义-rbac-角色与-azure-policy-模型白名单)：在 [`AI-Agent-Private-Endpoint/`](AI-Agent-Private-Endpoint/) 中，自定义角色 `AI Developer without Compute`（脚本含 `5` 个变量）允许调用现有 `gpt-4o` 并禁止新建部署；订阅级 `deny` Azure Policy 强制执行 `["gpt-4.1,2025-04-14", "gpt-4.1-mini,2025-04-14"]`，拦截未列出的 `gpt-4o`。
+4. [基于 Private Endpoint、Bastion 与 NAT Gateway 的项目加固](#结果-4基于-private-endpointbastion-与-nat-gateway-的项目加固)：在 [`AI-Agent-Private-Endpoint/`](AI-Agent-Private-Endpoint/)（`australiaeast`）中，关闭公网访问后笔记本电脑无法访问，而配置 `0` 个公网 IP、放行出站 `80/443` 端口、搭配 Azure Bastion 与 NAT Gateway（`4` 分钟空闲超时）的 Windows `10` VM 可私网访问 Agent 和 `gpt-4.1`，且公网入站 `3389` 端口被拦截。
+5. [自定义 RBAC 角色与 Azure Policy 模型白名单](#结果-5自定义-rbac-角色与-azure-policy-模型白名单)：在 [`AI-Agent-Private-Endpoint/`](AI-Agent-Private-Endpoint/) 中，自定义角色 `AI Developer without Compute`（脚本含 `5` 个变量）允许调用现有 `gpt-4.1` 并禁止新建部署；订阅级 `deny` Azure Policy 强制执行 `["gpt-4.1,2025-04-14", "gpt-4.1-mini,2025-04-14"]`，拦截未列出的 `Phi-4`。
 
 数据来源：结果 1 至结果 3 来自 `2026-06-15` 首次提交的 4 次部署演练、并发压测及官方模板与 MS Learn 核对记录，完整内容见 [`docs/GUIDE_CN.md`](docs/GUIDE_CN.md) 以及 [`scripts/deploy.sh`](scripts/deploy.sh)、[`scripts/verify.sh`](scripts/verify.sh) 和 [`scripts/cleanup.sh`](scripts/cleanup.sh)。结果 4 与结果 5 来自 `2026-06-15` 首次提交、`2026-12-07` 并入本目录的 [`AI-Agent-Private-Endpoint/`](AI-Agent-Private-Endpoint/) 网络加固、RBAC 与 Azure Policy 实践。离线验证规则与边界见 [`docs/TESTING_CN.md`](docs/TESTING_CN.md)。
 
@@ -152,9 +156,9 @@ Prompt Agent 与 Hosted Agent 均继承 Account 级 `CapabilityHost` 的 VNET �
 | AI Foundry Private Endpoint | 部署于 `A100VM-vnet/default`；关闭资源公网访问 | 从个人笔记本无法访问 AI Agent 与 Azure OpenAI 模型 |
 | Windows `10` 工作负载 VM | 位于同一 `default` 子网；`0` 个公网 IP；NSG 屏蔽全部入站端口，仅放行出站 `80/443` | 从 Internet 测试入站 `Test-NetConnection -Port 3389` 失败，零公网暴露 |
 | Azure Bastion | 部署于专用子网 `A100VM-vnet/AzureBastionSubnet` | 管理员经 HTTPS 远程接入 VM，不暴露 RDP/SSH 端口 |
-| 子网 NAT Gateway | `natgw-pe` 绑定静态 Standard 公网 IP `natgw-ip`（`--idle-timeout 4` 分钟），关联至 `default` | VM 内 `nslookup ai.azure.com` 与 `Test-NetConnection ai.azure.com -Port 443` 成功；Foundry Agent 与 `gpt-4o` 均可正常调用 |
+| 子网 NAT Gateway | `natgw-pe` 绑定静态 Standard 公网 IP `natgw-ip`（`--idle-timeout 4` 分钟），关联至 `default` | VM 内 `nslookup ai.azure.com` 与 `Test-NetConnection ai.azure.com -Port 443` 成功；Foundry Agent 与 `gpt-4.1` 均可正常调用 |
 
-<img src="AI-Agent-Private-Endpoint/images/2.png" width="900" alt="Azure Portal 中 AI Foundry 资源 aifoundrype 的 Networking 配置页，Public network access 已设为 Disabled，阻断包括 Internet 在内的全部公网访问。">
+<img src="AI-Agent-Private-Endpoint/images/2.png" width="900" alt="Azure Portal 中 AI Foundry 资源 admin-2854-private-endp-resource 的 Networking 配置页，Public network access 已设为 Disabled，阻断包括 Internet 在内的全部公网访问。">
 
 截图来自 [`AI-Agent-Private-Endpoint/`](AI-Agent-Private-Endpoint/)：Azure Portal Networking 页面已关闭 Foundry 资源的公网访问。
 
@@ -168,18 +172,33 @@ Prompt Agent 与 Hosted Agent 均继承 Account 级 `CapabilityHost` 的 VNET �
 
 | 治理控制 | 作用域与定义 | 实测验证结果 |
 |---|---|---|
-| 自定义 RBAC 角色（`AI Developer without Compute`） | 通过 `az role definition create` 与 `az role assignment create` 将 `role.json` 分配给 `user@example.onmicrosoft.com`（脚本含 `5` 个可配置变量） | 该用户可在 Foundry 门户调用已有 `gpt-4o` 部署，但无法新建模型部署或创建托管计算 |
-| Azure Policy（`Allowed AI models`） | 订阅级 `deny` 策略作用于 `Microsoft.CognitiveServices/accounts/deployments`，参数设为 `["gpt-4.1,2025-04-14", "gpt-4.1-mini,2025-04-14"]` | 未在白名单中的 `gpt-4o` 部署被拦截（`RequestDisallowedByPolicy`）；白名单内模型部署成功 |
+| 自定义 RBAC 角色（`AI Developer without Compute`） | 通过 `az role definition create` 与 `az role assignment create` 将 `role.json` 分配给 `user@example.onmicrosoft.com`（脚本含 `5` 个可配置变量） | 该用户可在 Foundry 门户调用已有 `gpt-4.1` 部署，但无法新建模型部署或创建托管计算 |
+| Azure Policy（`Allowed AI models`） | 订阅级 `deny` 策略作用于 `Microsoft.CognitiveServices/accounts/deployments`，参数设为 `["gpt-4.1,2025-04-14", "gpt-4.1-mini,2025-04-14"]` | 未在白名单中的 `Phi-4` 部署被拦截（`RequestDisallowedByPolicy`）；白名单内模型部署成功 |
 
-<img src="AI-Agent-Private-Endpoint/images/23.png" width="900" alt="Azure AI Foundry 部署页面截图，显示部署不在白名单中的 gpt-4o 时被订阅级 Azure Policy 以 RequestDisallowedByPolicy 拦截。">
+<img src="AI-Agent-Private-Endpoint/images/23.png" width="900" alt="Azure AI Foundry 部署页面截图，显示部署不在白名单中的 Phi-4 时被订阅级 Azure Policy 以 RequestDisallowedByPolicy 拦截。">
 
-截图来自 [`AI-Agent-Private-Endpoint/`](AI-Agent-Private-Endpoint/)：部署未列入白名单的 `gpt-4o` 被 Azure Policy 拒绝（`RequestDisallowedByPolicy`）。
+截图来自 [`AI-Agent-Private-Endpoint/`](AI-Agent-Private-Endpoint/)：部署未列入白名单的 `Phi-4` 被 Azure Policy 拒绝（`RequestDisallowedByPolicy`）。
 
 <img src="AI-Agent-Private-Endpoint/images/24.png" width="900" alt="Azure AI Foundry 部署页面截图，显示符合白名单策略的模型部署成功完成。">
 
 截图来自 [`AI-Agent-Private-Endpoint/`](AI-Agent-Private-Endpoint/)：同一策略下白名单模型成功部署。
 
 关于保留未改动的章节示例的说明：原章节的 Policy JSON 检查的是 `Microsoft.CognitiveServices/accounts/deployments/model.name`，但参数示例写为带逗号的 `["gpt-4.1,2025-04-14", "gpt-4.1-mini,2025-04-14"]` 字符串；投入生产前请先在目标订阅中核对字段与参数格式是否一致。
+
+### 耗时与费用
+
+| 阶段 | 运行位置 | 实测耗时 | 按目录价计算的费用 |
+|---|---|---|---|
+| 离线测试（第 1 步） | 本地机器；只用 Python 标准库 | 不到 2 秒：每次 0.20 到 0.23 秒，2026 年 12 月 8 日共运行 3 次 | 不产生 Azure 费用 |
+| 登录、注册 Resource Provider、克隆模板（第 2 步） | 本地机器 | 未记录 | 不产生 Azure 费用，不创建资源 |
+| 用模板 `15` 部署 BYO VNET（第 3 步；演练 1 至 4，结果 1 和结果 2） | Azure `swedencentral`（演练 1）和 `koreacentral`（演练 2 至 4）：Foundry 账户、Cosmos DB、Azure AI Search `Standard`、Storage、4 个 Private Endpoint、6 个 Private DNS Zone；不含 VM | 未记录；`deploy.sh` 打印的预估用时约 20-30 分钟 | Azure AI Search `Standard` 部署期间每天约 `$8`；其他资源未记录 |
+| 用模板 `18` 尝试 Managed VNET（结果 2） | Azure `swedencentral` 和 `francecentral` | 未记录 | 未记录 |
+| 跳板机与 VNet 内检查（第 4 步；演练 1） | Azure `swedencentral`：`pe-subnet` 中的跳板机，`verify.sh` 默认规格 `Standard_B2s`，镜像 `Ubuntu2404` | 未记录；含 120 秒固定等待（`verify.sh` 中两次 `sleep 60`） | 本目录未记录 `Standard_B2s` 的价格 |
+| Assistants API 并发压测（结果 3） | 客户端未记录；调用对象是 Foundry 账户 | 未记录 | 未记录 |
+| 删除并 purge（第 5 步） | 本地机器 + Azure | 未记录；含 `cleanup.sh` 在 purge 前的 120 秒等待 | 删除和 purge 调用不产生 Azure 费用 |
+| Private Endpoint、Bastion、NAT Gateway、自定义 RBAC 角色与 Azure Policy（第 6 步；结果 4 和结果 5） | Azure `australiaeast`：Windows VM `Standard D4as v5`（4 个 vCPU、16 GiB 内存）、Azure Bastion、NAT Gateway、Private Endpoint | 未记录 | 本目录未记录 VM、Bastion 和 NAT Gateway 的价格 |
+
+数据来源：离线测试的耗时是 2026 年 12 月 8 日实测的，在 Windows 上用 Python 3.13 运行 `python -m unittest discover -s tests` 共 3 次，unittest 报告 17 项测试用时 0.033 到 0.057 秒。[`docs/GUIDE_CN.md`](docs/GUIDE_CN.md) 和章节 [`AI-Agent-Private-Endpoint/`](AI-Agent-Private-Endpoint/) 没有记录任何 Azure 阶段的耗时；本目录里的阶段时间只有 [`scripts/deploy.sh`](scripts/deploy.sh) 打印的预估，以及 [`scripts/verify.sh`](scripts/verify.sh) 和 [`scripts/cleanup.sh`](scripts/cleanup.sh) 中的固定等待。跳板机规格是 [`scripts/verify.sh`](scripts/verify.sh) 的默认值；Windows VM 的规格见章节截图 [`images/5.png`](AI-Agent-Private-Endpoint/images/5.png)。本目录记录的唯一价格是 [`docs/GUIDE_CN.md`](docs/GUIDE_CN.md) 中 Azure AI Search `Standard` 每天约 `$8`；本仓库 2026 年 12 月 8 日从 Azure Retail Prices API 读取的目录价（Linux，即用即付）只有 GPU VM 规格，所以表中没有按时长乘 VM 单价算出的费用。未计入：Cosmos DB、Storage、Private Endpoint、Private DNS Zone、Azure Bastion、NAT Gateway 及其公网 IP、网络流量、步骤之间的空闲时间，以及 Azure OpenAI token。
 
 ## 操作步骤
 
