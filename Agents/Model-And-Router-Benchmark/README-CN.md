@@ -34,7 +34,7 @@ Model Router 模式对比各自的直连基线，再补上试点通常要到生�
 
 - **日期与环境**：主测试运行于 2026-09-09 至 2026-09-11，配对路由开销测于 2026-09-15，后续补充测于 2026-09-26（GPT-6 Luna）与 2026-10-03（GPT-6.1 Sol）；全部调用从 Sweden Central 同区域 Linux VM（`Standard_D4s_v5`，2026-10-03 为 `Standard_D2s_v5`）发起，使用 Python 3.12.3、`openai==3.10.0` 与 `azure-identity==1.25.3`。
 - **截至 2026-09-11 的模型生命周期（Models API）**：GPT-5 mini `2025-08-07` 计划于 2027-02-09 退役，GPT-4o mini `2024-07-18` 已对新客户弃用（2027-04-14 退役），GPT-5.6 系列可用至 2028-01-11，`model-router` 仅支持 `chatCompletion`。
-- **仅在同一批次内对比**：同一个 GPT-5.6 Luna 部署在 2026-09-26 比 2026-09-09 快 23–28%，因此只能在同一时段内比较各实验组。
+- **仅在同一批次内对比**：同一个 GPT-5.6 Luna 部署，2026-09-26 的首 Token 中位耗时比 2026-09-09 低 23–28%（effort 为 `none`、`high`、`max`），因此只能在同一时段内比较各实验组。
 - **合成且无工具范围**：全部提示词为英文合成数据、不带联网搜索也不挂工具；公开副本撤回了 2 条提示词（PA01、PA03）与 1 段依赖会话的正文，但保留全部数值测量与哈希。
 - **离线复现零费用**：`python -m unittest discover -s tests -v` 与 `python scripts/validate_repo.py` 不调用模型、不创建 Azure 资源；发起新的在线实测会在你自己的订阅中产生 PAYGO 费用。
 
@@ -68,7 +68,7 @@ GPT-4o mini `2024-07-18` 已对新客户弃用，而 GPT-5.6 系列可用至 202
 
 ### 结果 1：直连模型矩阵（11 组）与后续实测
 
-> **2026-09-26 更新：GPT-6 Luna。** 在同一台 VM、同一资源、同一批提示词上，把所有组合连同 GPT-6 Luna 在同一时段重测了一遍。85 组背靠背交错配对中，GPT-6 Luna `none` 首 Token P50 为 **544 ms**，GPT-5.6 Luna `none` 为 **743 ms**（比值 95% CI 0.69–0.78），每请求成本低 **65%**；两个跨厂商盲评评委判定质量持平。它取代 GPT-5.6 Luna `none` 成为默认低延迟档位。下方表格是 2026-09-09 的原始结果：同一个 GPT-5.6 Luna 部署在 2026-09-26 快了 23–28%，因此只能在同一时段内比较各组合。→ [同批报告（英文）](scenario-model-benchmark/outputs/gpt6-luna-20260926/README.md)
+> **2026-09-26 更新：GPT-6 Luna。** 在同一台 VM、同一资源、同一批提示词上，把所有组合连同 GPT-6 Luna 在同一时段重测了一遍。85 组背靠背交错配对中，GPT-6 Luna `none` 首 Token P50 为 **544 ms**，GPT-5.6 Luna `none` 为 **743 ms**（比值 95% CI 0.69–0.78），每请求成本低 **65%**；两个跨厂商盲评评委判定质量持平。它取代 GPT-5.6 Luna `none` 成为默认低延迟档位。下方表格是 2026-09-09 的原始结果：同一个 GPT-5.6 Luna 部署在 2026-09-26 的首 Token 中位耗时低了 23–28%（effort 为 `none`、`high`、`max`），因此只能在同一时段内比较各组合。→ [同批报告（英文）](scenario-model-benchmark/outputs/gpt6-luna-20260926/README.md)
 
 > **2026-10-03 更新：GPT-6.1 Sol。** 同一批 17 条提示词在 GPT-6.1 Sol 的 `low`、`medium`、`high` 上重跑，并与 GPT-6 Luna 在 `low` 上做了 85 组交错配对：GPT-6.1 Sol 首 Token P50 为 **1271 ms**，GPT-6 Luna 为 **775 ms**（比值 95% CI 1.27–2.30），按标价每请求成本高约 21×（每 1,000 次 USD 2.37 对 0.11），而盲评评委给两者的分数都在 4.8 到 5.0 之间——在短的助手回合上它买不到任何东西。它在精确答案任务上值回价钱：要求从 24 张发票中找出恰好对账的 9 张，GPT-6.1 Sol `high` 在 40,000 token 输出上限下解出 2/3，上限放宽到 100,000 后解出 3/3，且从未给出错误答案。→ [后续报告（英文）](scenario-model-benchmark/outputs/gpt61-sol-20261003/README.md)
 
@@ -303,7 +303,7 @@ Router 本身如有费用，不在这些数字里。
   497/564 降至 32/564，逐 Token 生成速率变得可测
   （[throughput-recalibration](throughput-recalibration/README-CN.md)）。
 - 在持续补充请求的负载下，3 个直连候选在 4、8、16 并发时都完成了全部请求；容量为
-  300 的 Router 部署在 16 并发时出现 237 次流内限流失败。**决定上限的是容量，不是
+  300 的 Router 部署在 16 并发时返回了 237 次 HTTP 429 限流错误。**决定上限的是容量，不是
   模型。** 完整逐级数据见 [production-readiness](production-readiness/README-CN.md)。
 
 ### 结果 4：多轮会话与识别流内错误的限流回退
@@ -357,7 +357,7 @@ Luna 作答的请求（2 个直连、6 个经 Router）携带 1,031 到 1,329 �
 | API 路径 | Responses API + 流式 | Chat Completions 有 497/564 条回答整段一次到达，导致 TTFT 与逐 Token 速率无法测量 |
 | Reasoning effort | 各模型支持的最低值 | 在 GPT-5 mini 上，`high` 的成本高 7.6×、TTFT 高 27×，本样本中质量并未提升 |
 | Router 模式 | 用 `cost` 或 `balanced`，不用 `quality` | `quality` 把 48.9% 的请求转给了 GPT-5.6 Sol，并在 18 个会话中有 18 个中途换了模型 |
-| 限流处理 | 识别流内错误的回退，而不是看状态码重试 | 所有拒绝都发生在 HTTP 200 的流内部；只看状态码的重试从未触发 |
+| 限流处理 | 识别流内错误的回退，而不是看状态码重试 | 回退实验中的所有拒绝都发生在 HTTP 200 的流内部；只看状态码的重试从未触发 |
 | 客户端位置 | 与部署同区域 | 跨区域调用会把网络耗时混进来，被误读成模型时延 |
 
 [本证据支持的配置](#本证据支持的配置)中，有两条最容易做错：
@@ -366,6 +366,27 @@ Luna 作答的请求（2 个直连、6 个经 Router）携带 1,031 到 1,329 �
    都实测过。调高它会增加 Token、时延和成本；盲评并没有把结果区分开。
 2. **限流回退必须看流内部。** 按 HTTP 429 重试的参考策略在这里从未触发，因为服务先
    返回 200，随后在流内部失败。可用的客户端会在尚未输出任何内容时就切换后端。
+
+### 耗时与费用
+
+| 阶段 | 运行位置 | 实测耗时 | 按目录价计算的费用 |
+|---|---|---|---|
+| `scenario-model-benchmark`：11 个实验组的直连模型矩阵及其盲评，2026-09-09 | Linux VM `Standard_D4s_v5`，Sweden Central | 未记录 | 矩阵的 748 个请求（561 个测量、187 个预热）用掉 0.73 USD 模型 Token；盲评调用未记录 |
+| `scenario-model-benchmark`：GPT-6 Luna 后续实测，2026-09-26：17 个实验组的矩阵和 612 个配对请求 | Linux VM `Standard_D4s_v5`，Sweden Central | 配对请求：从第一个到最后一个请求共 31.2 分钟；矩阵：未记录 | 矩阵：1,156 个请求（867 个测量、289 个预热）0.84 USD；配对请求：未记录 |
+| `scenario-model-benchmark`：GPT-6.1 Sol 后续实测，2026-10-03：3 个实验组的矩阵、204 个配对请求、提示缓存检查和精确答案探针 | Linux VM `Standard_D2s_v5`，Sweden Central | 配对请求：13.6 分钟；探针：输出上限 40,000 token 时 9 次运行共 35.1 分钟，上限 100,000 token 时 3 次运行共 20.6 分钟；矩阵和缓存检查：未记录 | 矩阵：204 个请求（153 个测量、51 个预热）0.61 USD；缓存检查：24 个请求 0.11 USD；探针：1.03 和 0.45 USD；配对请求：未记录 |
+| `model-router-validation`：10 个实验组的 Router 研究及其盲评，2026-09-09 | Linux VM `Standard_D4s_v5`，Sweden Central | 未记录 | 1,880 个请求（1,410 个测量、470 个预热）用掉 7.41 USD 模型 Token；盲评调用未记录 |
+| `model-router-validation`：Router 开销配对测试，2026-09-15 | Linux VM `Standard_D4s_v5`，Sweden Central | 从第一个请求到结束共 44.7 分钟：两段测量分别是 18.2 和 13.3 分钟，中间的 13.2 分钟是租户自动化把 VM 释放（deallocate）后的中断 | 未记录 |
+| `throughput-recalibration`：用 Responses API 重测 4 个直连基线，2026-09-10 | Sweden Central 的 Linux VM；本研究的记录里没有它的规格 | 67.7 分钟 | 752 个请求（564 个测量、188 个预热）3.90 USD |
+| `throughput-recalibration`：1、4、8、16 并发的阶梯负载测试，2026-09-10 | 同一台 VM | 22.3 分钟 | 772 个请求 0.27 USD |
+| `throughput-recalibration`：用评分规则 v2 重新评审 470 条和 187 条回答，2026-09-10 | 同一台 VM | 36.0 分钟 | 未记录 |
+| `production-readiness`：4 轮会话，2026-09-11 | Sweden Central 的 Linux VM；本研究的记录里没有它的规格 | 未记录 | 360 个请求 0.29 USD |
+| `production-readiness`：4、8、16 并发的持续负载，2026-09-11 | 同一台 VM | 12 个窗口共 20.7 分钟负载，每个窗口 94 到 113 秒；窗口之间的停顿未记录 | 3,533 个完成的请求 1.19 USD |
+| `production-readiness`：限流回退，2 次运行，各 3 种策略，2026-09-11 | 同一台 VM | 两次分别是 4.4 和 4.5 分钟负载，每个窗口 76 到 101 秒 | 1,072 个请求 0.07 USD，820 个请求 0.13 USD |
+| `production-readiness`：查询模型生命周期，2026-09-11 | Models API，用 `az cognitiveservices model list` 读取 | 未记录 | 不消耗模型 Token |
+| `live-benchmark-console`：回放已记录的运行 | 你自己的机器，不需要 Azure 凭据 | 未记录 | 没有 Azure 费用 |
+| 第 1 步的离线检查 | 你自己的机器；2026-12-09 在一台 Windows 机器上用 Python 3.13.17 实测 | 根目录 18 项单元测试：不到 7 秒；`python scripts/validate_repo.py`：不到 150 秒 | 没有 Azure 费用 |
+
+数据来源：每个耗时都是运行记录里两个时间戳的差：2026-09-10 的三个阶段取自 [`followup.log`](throughput-recalibration/outputs/vm_logs/followup.log)；配对请求取自 [GPT-6 Luna](scenario-model-benchmark/outputs/gpt6-luna-20260926/paired_gpt-6-luna_vs_gpt-5.6-luna_20260926_143407.jsonl)、[GPT-6.1 Sol](scenario-model-benchmark/outputs/gpt61-sol-20261003/paired_gpt-6.1-sol_vs_gpt-6-luna_20261003_115838.jsonl) 和 [Router](model-router-validation/outputs/router_overhead_paired_20260915_162607.jsonl) 配对文件的 `started_at_utc` 字段，Router 测试的中断取自它的[来源记录](model-router-validation/outputs/provenance_paired_20260915_162607.json)；探针取自 [`exact_answer_probe.json`](scenario-model-benchmark/outputs/gpt61-sol-20261003/exact_answer_probe.json) 和 [`exact_answer_probe_100k.json`](scenario-model-benchmark/outputs/gpt61-sol-20261003/exact_answer_probe_100k.json) 的 `e2e_s`；持续负载和限流回退取自[持续负载](production-readiness/outputs/raw_fulltext/sustained_20260911_020626.numeric.jsonl)与回退（[第一次](production-readiness/outputs/resilience_v1_request_time_only/resilience_20260911_023010.jsonl)、[第二次](production-readiness/outputs/raw_fulltext/resilience_20260911_024156.jsonl)）记录的 `started_offset_ms` / `finished_offset_ms`。每项费用是该次运行记录里逐请求 `cost_usd` 字段之和（缓存检查用 `cost_usd_with_cache`，探针用 `usd`）：[2026-09-09](scenario-model-benchmark/outputs/direct_20260909_120534.metrics.jsonl)、[2026-09-26](scenario-model-benchmark/outputs/gpt6-luna-20260926/direct_20260926_131212.metrics.jsonl) 和 [2026-10-03](scenario-model-benchmark/outputs/gpt61-sol-20261003/direct_20261003_114811.metrics.jsonl) 的矩阵，[缓存检查](scenario-model-benchmark/outputs/gpt61-sol-20261003/prompt_cache_check.metrics.jsonl)，[Router 研究](model-router-validation/outputs/router_20260909_223737.metrics.jsonl)，[Responses API 重测](throughput-recalibration/outputs/raw_fulltext/direct_20260910_074346.jsonl)，[负载测试](throughput-recalibration/outputs/raw_fulltext/loadtest_20260910_085128.jsonl)，[会话](production-readiness/outputs/raw_fulltext/sessions_20260911_015218.jsonl)，以及上面的负载和回退文件；价格是各研究 `pricing.json` 里的 Azure OpenAI 目录价。这些费用包含预热请求，不含 Router 自身的费用、DataZone 溢价、盲评模型的 Token、基准 VM、存储和网络；`Standard_D4s_v5` 和 `Standard_D2s_v5` 的目录价没有查询。离线耗时来自每条命令各运行一次。
 
 ## 方法与边界
 

@@ -38,7 +38,7 @@ Measured findings are under [Results](#results), controls and limits are under [
 
 - **Dates and environment:** primary runs executed from 2026-09-09 to 2026-09-11, paired router overhead on 2026-09-15, and follow-ups on 2026-09-26 (GPT-6 Luna) and 2026-10-03 (GPT-6.1 Sol); all calls ran from a Sweden Central Linux VM (`Standard_D4s_v5`, and `Standard_D2s_v5` on 2026-10-03) using Python 3.12.3, `openai==3.10.0` and `azure-identity==1.25.3`.
 - **Model lifecycle as of 2026-09-11 (Models API):** GPT-5 mini `2025-08-07` is scheduled to retire on 2027-02-09, GPT-4o mini `2024-07-18` is deprecated for new customers (retires 2027-04-14), GPT-5.6 models run to 2028-01-11, and `model-router` exposes `chatCompletion` only.
-- **Same-session comparisons only:** the same GPT-5.6 Luna deployment ran 23–28% faster on 2026-09-26 than on 2026-09-09, so compare arms only within one measurement session.
+- **Same-session comparisons only:** on the same GPT-5.6 Luna deployment, median time to first token was 23–28% lower on 2026-09-26 than on 2026-09-09 (efforts `none`, `high` and `max`), so compare arms only within one measurement session.
 - **Synthetic, tool-less scope:** all prompts are synthetic English with no web search and no tools; 2 prompts (PA01, PA03) and 1 dependent session text are withheld in the public copy while all numeric measurements and hashes remain intact.
 - **Zero-cost offline reproduction:** `python -m unittest discover -s tests -v` and `python scripts/validate_repo.py` make no model calls and create no Azure resources; running new live measurements incurs PAYGO charges in your own subscription.
 
@@ -74,7 +74,7 @@ Where they come from: measurements run between 2026-09-09 and 2026-10-03 on a Sw
 
 ### Result 1: Direct model matrix (11 arms) and follow-ups
 
-> **Update 2026-09-26 — GPT-6 Luna.** Every arm was re-measured together with GPT-6 Luna in one session on the same VM, prompts and resource. In 85 interleaved back-to-back pairs, GPT-6 Luna `none` reached the first token in **544 ms vs 743 ms** for GPT-5.6 Luna `none` (P50; 95% CI of the ratio 0.69–0.78) and cost **65% less** per request; two cross-vendor blind judges found quality on par. It replaces GPT-5.6 Luna `none` as the default low-latency tier. The tables below are the original 2026-09-09 run: the same GPT-5.6 Luna deployment measured 23–28% faster on 2026-09-26, so compare arms only within one session. → [Same-session report](scenario-model-benchmark/outputs/gpt6-luna-20260926/README.md)
+> **Update 2026-09-26 — GPT-6 Luna.** Every arm was re-measured together with GPT-6 Luna in one session on the same VM, prompts and resource. In 85 interleaved back-to-back pairs, GPT-6 Luna `none` reached the first token in **544 ms vs 743 ms** for GPT-5.6 Luna `none` (P50; 95% CI of the ratio 0.69–0.78) and cost **65% less** per request; two cross-vendor blind judges found quality on par. It replaces GPT-5.6 Luna `none` as the default low-latency tier. The tables below are the original 2026-09-09 run: on the same GPT-5.6 Luna deployment, median time to first token was 23–28% lower on 2026-09-26 (efforts `none`, `high` and `max`), so compare arms only within one session. → [Same-session report](scenario-model-benchmark/outputs/gpt6-luna-20260926/README.md)
 
 > **Update 2026-10-03 — GPT-6.1 Sol.** The same 17 prompts on GPT-6.1 Sol at `low`, `medium` and `high`, plus 85 interleaved pairs against GPT-6 Luna at `low`: GPT-6.1 Sol reached the first token in **1271 ms vs 775 ms** (P50; 95% CI of the ratio 1.27–2.30) and cost about 21× more per request at list price (USD 2.37 vs 0.11 per 1,000), while the blind judge scored both between 4.8 and 5.0 — on short assistant turns it buys nothing. It earns its price on exact-answer work: asked for the 9 invoices out of 24 that reconcile to a payment, GPT-6.1 Sol `high` solved 2/3 under a 40,000-token output cap and 3/3 with the cap raised to 100,000, and never returned a wrong answer. → [Follow-up report](scenario-model-benchmark/outputs/gpt61-sol-20261003/README.md)
 
@@ -324,8 +324,8 @@ The paired overhead is one deployment pair, one region, one evening, at concurre
   burst deliveries from 497/564 to 32/564 and made per-token decode speed measurable
   ([throughput-recalibration](throughput-recalibration/README.md)).
 - Under continuously refilled load the 3 direct candidates completed every request
-  at 4, 8 and 16 in flight. The router deployment at capacity 300 returned 237 in-stream
-  rate-limit failures at 16 in flight. **Capacity, not the model, set the ceiling.**
+  at 4, 8 and 16 in flight. The router deployment at capacity 300 returned 237 HTTP 429
+  rate-limit errors at 16 in flight. **Capacity, not the model, set the ceiling.**
   Full tables are in [production-readiness](production-readiness/README.md).
 
 ### Result 4: Multi-turn sessions and stream-aware rate-limit fallback
@@ -386,7 +386,7 @@ model, the cache-write price does apply and should be added.
 | API path | Responses API with streaming | Chat Completions delivered 497/564 answers as a single burst, which makes TTFT and per-token pace unmeasurable |
 | Reasoning effort | Lowest supported value per model | `high` cost 7.6× more and 27× the TTFT on GPT-5 mini for no quality gain in this sample |
 | Router mode | `cost` or `balanced`, not `quality` | `quality` routed 48.9% of requests to GPT-5.6 Sol and changed model inside 18 of 18 conversations |
-| Rate-limit handling | Stream-aware fallback, not status-code retry | Every rejection arrived inside an HTTP 200 stream; a status-code-only retry never fired |
+| Rate-limit handling | Stream-aware fallback, not status-code retry | In the fallback test every rejection arrived inside an HTTP 200 stream; a status-code-only retry never fired |
 | Client placement | Same region as the deployment | Cross-region calls add network time that is then misread as model latency |
 
 Two of the settings in [Supported configuration](#supported-configuration) are easy to get wrong:
@@ -398,6 +398,27 @@ Two of the settings in [Supported configuration](#supported-configuration) are e
    HTTP 429 never triggered here, because the service answered 200 and then failed
    inside the stream. The working client switches backend on an error seen before any
    content is delivered.
+
+### Time and cost
+
+| Stage | Where it ran | Time measured | Cost at list price |
+|---|---|---|---|
+| `scenario-model-benchmark`: direct model matrix of 11 arms and its blind judge, 2026-09-09 | Linux VM `Standard_D4s_v5`, Sweden Central | not recorded | 0.73 USD in model tokens for the 748 matrix requests (561 measured, 187 warm-up); judge calls not recorded |
+| `scenario-model-benchmark`: GPT-6 Luna follow-up, 2026-09-26: 17-arm matrix and 612 paired requests | Linux VM `Standard_D4s_v5`, Sweden Central | paired requests: 31.2 minutes from the first to the last request; matrix: not recorded | matrix: 0.84 USD for 1,156 requests (867 measured, 289 warm-up); paired requests: not recorded |
+| `scenario-model-benchmark`: GPT-6.1 Sol follow-up, 2026-10-03: 3-arm matrix, 204 paired requests, prompt-cache check and exact-answer probe | Linux VM `Standard_D2s_v5`, Sweden Central | paired requests: 13.6 minutes; probe: 35.1 minutes for 9 runs with a 40,000-token output cap and 20.6 minutes for 3 runs with a 100,000-token cap; matrix and cache check: not recorded | matrix: 0.61 USD for 204 requests (153 measured, 51 warm-up); cache check: 0.11 USD for 24 requests; probe: 1.03 and 0.45 USD; paired requests: not recorded |
+| `model-router-validation`: Router study of 10 arms and its blind judge, 2026-09-09 | Linux VM `Standard_D4s_v5`, Sweden Central | not recorded | 7.41 USD in model tokens for 1,880 requests (1,410 measured, 470 warm-up); judge calls not recorded |
+| `model-router-validation`: paired Router overhead test, 2026-09-15 | Linux VM `Standard_D4s_v5`, Sweden Central | 44.7 minutes from the first request to the finish: 18.2 and 13.3 minutes of measurement, with 13.2 minutes between them after a tenant automation deallocated the VM | not recorded |
+| `throughput-recalibration`: Responses API re-measure of the 4 direct baselines, 2026-09-10 | Linux VM in Sweden Central; its size is not in this study's records | 67.7 minutes | 3.90 USD for 752 requests (564 measured, 188 warm-up) |
+| `throughput-recalibration`: stepped load test at 1, 4, 8 and 16 in flight, 2026-09-10 | the same VM | 22.3 minutes | 0.27 USD for 772 requests |
+| `throughput-recalibration`: judge re-score of 470 and 187 answers with rubric v2, 2026-09-10 | the same VM | 36.0 minutes | not recorded |
+| `production-readiness`: 4-turn sessions, 2026-09-11 | Linux VM in Sweden Central; its size is not in this study's records | not recorded | 0.29 USD for 360 requests |
+| `production-readiness`: sustained load at 4, 8 and 16 in flight, 2026-09-11 | the same VM | 20.7 minutes of load in 12 windows of 94 to 113 seconds; the pauses between windows are not recorded | 1.19 USD for the 3,533 completed requests |
+| `production-readiness`: rate-limit fallback, 2 runs of 3 policies each, 2026-09-11 | the same VM | 4.4 and 4.5 minutes of load, in windows of 76 to 101 seconds | 0.07 USD for 1,072 requests and 0.13 USD for 820 requests |
+| `production-readiness`: model lifecycle query, 2026-09-11 | Models API, read with `az cognitiveservices model list` | not recorded | no model tokens |
+| `live-benchmark-console`: replay of the recorded runs | your machine, with no Azure credentials | not recorded | no Azure charge |
+| Offline checks of step 1 | your machine; measured on a Windows machine with Python 3.13.17 on 2026-12-09 | 18 root unit tests: under 7 seconds; `python scripts/validate_repo.py`: under 150 seconds | no Azure charge |
+
+Where these come from: each time is the difference between timestamps in a run record: [`followup.log`](throughput-recalibration/outputs/vm_logs/followup.log) for the three 2026-09-10 stages; the `started_at_utc` field of the paired files for [GPT-6 Luna](scenario-model-benchmark/outputs/gpt6-luna-20260926/paired_gpt-6-luna_vs_gpt-5.6-luna_20260926_143407.jsonl), [GPT-6.1 Sol](scenario-model-benchmark/outputs/gpt61-sol-20261003/paired_gpt-6.1-sol_vs_gpt-6-luna_20261003_115838.jsonl) and the [Router](model-router-validation/outputs/router_overhead_paired_20260915_162607.jsonl), with the Router test's interruption from its [provenance record](model-router-validation/outputs/provenance_paired_20260915_162607.json); `e2e_s` in [`exact_answer_probe.json`](scenario-model-benchmark/outputs/gpt61-sol-20261003/exact_answer_probe.json) and [`exact_answer_probe_100k.json`](scenario-model-benchmark/outputs/gpt61-sol-20261003/exact_answer_probe_100k.json); and `started_offset_ms` / `finished_offset_ms` in the [sustained-load](production-readiness/outputs/raw_fulltext/sustained_20260911_020626.numeric.jsonl) and fallback ([first run](production-readiness/outputs/resilience_v1_request_time_only/resilience_20260911_023010.jsonl), [second run](production-readiness/outputs/raw_fulltext/resilience_20260911_024156.jsonl)) records. Each cost is the sum of the per-request `cost_usd` field in the run's records (`cost_usd_with_cache` for the cache check, `usd` for the probe): the matrices of [2026-09-09](scenario-model-benchmark/outputs/direct_20260909_120534.metrics.jsonl), [2026-09-26](scenario-model-benchmark/outputs/gpt6-luna-20260926/direct_20260926_131212.metrics.jsonl) and [2026-10-03](scenario-model-benchmark/outputs/gpt61-sol-20261003/direct_20261003_114811.metrics.jsonl), the [cache check](scenario-model-benchmark/outputs/gpt61-sol-20261003/prompt_cache_check.metrics.jsonl), the [Router study](model-router-validation/outputs/router_20260909_223737.metrics.jsonl), the [Responses API re-measure](throughput-recalibration/outputs/raw_fulltext/direct_20260910_074346.jsonl), the [load test](throughput-recalibration/outputs/raw_fulltext/loadtest_20260910_085128.jsonl), the [sessions](production-readiness/outputs/raw_fulltext/sessions_20260911_015218.jsonl) and the load and fallback files above, at the Azure OpenAI list prices in each study's `pricing.json`. The costs include warm-ups and leave out the Router's own fee, the DataZone premium, the judge models' tokens, the benchmark VM, storage and network; the list prices of `Standard_D4s_v5` and `Standard_D2s_v5` were not looked up. The offline times come from one run of each command.
 
 ## Method and boundaries
 
