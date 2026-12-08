@@ -19,9 +19,9 @@
 
 答案见[实现效果](#实现效果)。Build 2026 BRK262 完整幻灯片梳理、威胁模型、Hyperlight 家族表与跨平台矩阵见 [`docs/RESULTS_CN.md`](docs/RESULTS_CN.md)；AIPC 双路径评估代码、策略文件与日志见 [`AIPC-Hybrid-Agent-Framework-Evaluation/README-CN.md`](AIPC-Hybrid-Agent-Framework-Evaluation/README-CN.md)；离线校验说明见 [`docs/TESTING_CN.md`](docs/TESTING_CN.md)。要在 Windows 上复现，按[操作步骤](#操作步骤)执行。
 
-<img src="images/brk262-mxc-architecture.png" width="900" alt="Microsoft Build 2026 BRK262 第 31 页 MXC 官方架构图，展示从 Agent 经由 MXC SDK、Sandbox Policy 与 MXC Core 到 Runtime Backends（Process Container、Hyperlight、Container、VM）的策略驱动执行链路，并映射到底层 Windows 原语（AppContainer、Hyper-V、Win32 Job Objects 以及文件与网络隔离）。">
+<img src="images/brk262-mxc-architecture.png" width="900" alt="Microsoft Build 2026 BRK262 第 31 页，Microsoft Execution Containers（MXC）。左侧：MXC 是策略驱动的执行层，让开发者声明安全需求、与 IT 和系统策略对应，再翻译成操作系统原语。右侧：agent Copilot CLI 把 SandboxPolicy 交给 SDK（Lifecycle、Discovery / Observability），SDK 把经过 schema 校验的 ContainerConfig（JSON）交给 mxc-exec，mxc-exec 按隔离类型分派到 Process、Container 或 VM 后端，后端通过 Principals、Resources、Devices、IPC 和 UI 这些操作系统原语执行隔离。">
 
-图里画的是：Microsoft Build 2026 [BRK262](https://build.microsoft.com/en-US/sessions/BRK262) 第 31 页官方架构图。Agent 通过 MXC SDK 与 Sandbox Policy 声明安全需求，MXC Core 在运行时将其翻译为对应后端，例如 `processcontainer`（AppContainer 与 Win32 Job Objects）或 `hyperlight`（Hyper-V micro-VM）。
+图里画的是 Microsoft Build 2026 [BRK262](https://build.microsoft.com/en-US/sessions/BRK262) 第 31 页的 MXC 官方架构图。agent（图中是 Copilot CLI）用跨平台的 SandboxPolicy 声明意图；MXC SDK 把它转成经过 schema 校验的 ContainerConfig（JSON）；原生程序 `mxc-exec` 按隔离类型把它分派给 Process、Container 或 VM 后端；后端通过操作系统 API 调用，在 Principals、Resources、Devices、IPC 和 UI 这些原语上执行隔离边界。下面的结果 1 和结果 2 测的是两个 MXC 后端：`processcontainer` 和 `hyperlight`。
 
 开始之前要知道四点：全部数据反映 2026 年 6 月 8 日至 7 月 6 日在 Windows 11 build 26200 上的软件状态；MXC 属于早期预览且不构成生产安全边界，[`CreateProcessInSandbox`](https://learn.microsoft.com/en-us/windows/win32/secauthz/createprocessinsandbox) 与 MXC `hyperlight` backend 均为实验性功能（仅限 x86_64、无 guest 网络），Hyperlight 仍处于 1.0 之前；根目录冒烟测试为 Azure `Standard_D8s_v5` 嵌套虚拟化环境下的 N=1 实测；`AIPC-Hybrid-Agent-Framework-Evaluation/` 保留原结构与原证据日志，在未执行 Git LFS smudge 的检出目录中 `.json` 配置与策略文件为 LFS 指针，运行前需拉取实体文件。
 
@@ -112,6 +112,21 @@ TEST 1 在 63.6 ms 内完成，其余 5 项执行测试（TEST 2 打印、TEST 3
 | 文件系统范围 | `readwritePaths` 对比基线 / `readonlyPaths` / 其他目录 | 仅声明目录输出 `MXC_FS_WRITE_ALLOWED`，其余报 `Access is denied` 或 DACL 错误 | [`fs_policy_02_readwrite_allowed.log`](AIPC-Hybrid-Agent-Framework-Evaluation/mxc/evidence/fs_policy_02_readwrite_allowed.log) |
 
 边界：在普通 Windows 11（`appcontainer-dacl`）上，细分 UI 开关（`ui.clipboard`、`ui.injection`、`isolation`、`desktopSystemControl`、`systemSettings`、`ime`）目前只停留在 schema 声明层，尚未在运行时逐项生效。网络策略结果（`curl` 阻断返回 `mxc_http:000`、退出码 6，放行返回 `mxc_http:200`、退出码 0）记录在 [`AIPC-Hybrid-Agent-Framework-Evaluation/README-CN.md`](AIPC-Hybrid-Agent-Framework-Evaluation/README-CN.md) 中，但这两份原始日志（`03_network_block.log`、`04_network_allow.log`）未检入 `mxc/evidence/`；`pip` 安装则在更早的 BFS 文件系统阶段失败（`pip_policy_probe_summary.txt`）。
+
+### 耗时与费用
+
+| 阶段 | 运行位置 | 实测耗时 | 按目录价计算的费用 |
+|---|---|---|---|
+| 安装 MXC SDK，2026 年 6 月 8 日（`npm install @microsoft/mxc-sdk`） | Azure `Standard_D8s_v5` 虚拟机（8 vCPU、32 GB 内存），Windows 11 build 26200，嵌套虚拟化 | 第一次安装 3 s，复测 1 s | 未计算：所用价目表里没有 `Standard_D8s_v5` |
+| 生成 Hyperlight 快照，2026 年 6 月 8 日（`wxc-exec.exe --setup-hyperlight`，快照 656 MiB） | 同一台 `Standard_D8s_v5` 虚拟机 | 未记录 | 未计算：所用价目表里没有 `Standard_D8s_v5` |
+| MXC 冒烟运行，2026 年 6 月 8 日（`processcontainer` echo、`hyperlight` hello、`node test_mxc_comprehensive.mjs` 的 7 项检查；结果 1 和 2） | 同一台 `Standard_D8s_v5` 虚拟机 | echo 用时 29 ms，hyperlight hello 用时 221 ms，7 项检查共 1.23 s | 未计算：所用价目表里没有 `Standard_D8s_v5` |
+| Hyperlight Sandbox SDK 检查，2026 年 6 月 8 日（`pip install`、`python test_hyperlight_sandbox.py`；结果 3） | 同一台 `Standard_D8s_v5` 虚拟机 | 创建沙箱 63.6 ms；安装和整个脚本的耗时未记录 | 未计算：所用价目表里没有 `Standard_D8s_v5` |
+| 有状态 `hyperlight-unikraft` 演示，2026 年 6 月 29 日（`stateful-demo.exe`；结果 4） | `winvm2`，Windows build 26200，开启 WHP；机器规格未记录 | 创建运行时 62 ms，4 轮依次为 36、3、182、11 ms | 未计算：机器规格未记录 |
+| MXC `0.7.0` 策略探测，2026 年 7 月 5 日与 6 日（`wxc-exec.exe`、`NativeWin32CapabilityProbe.exe`；结果 5） | `appcontainer-dacl` 层上的 Windows 11；没有记录是哪台机器 | 未记录；摘要文件只记了开始时间 | 未计算：没有记录是哪台机器 |
+| Path A 框架脚本与门户（`scenarios/` 与 `portal/` 下的 7 个脚本；结果 4） | AIPC VM（Windows 11、NPU）、East Asia 区域的 Linux D4s_v5 门户虚拟机、经 APIM 调用的 Azure OpenAI gpt-5.4 | 未记录 | 未计算：所用价目表里没有 D4s_v5，token 用量也没有记录 |
+| 离线测试（第 1 步，`python -m unittest discover -s tests`） | 本机；在 Windows 上用 Python 3.13.17 实测 | 1 秒以内（20 项测试） | 不产生 Azure 费用 |
+
+数据来源：安装耗时取自 npm 在 [`mxc-npm-install.log`](mxc-windows-smoke/mxc-npm-install.log)（“added 4 packages in 3s”）和 [`retest-npm-install.log`](mxc-windows-smoke/retest-npm-install.log)（“in 1s”）里打印的行；29 ms 和 221 ms 是 [`retest-02-processcontainer-echo.log`](mxc-windows-smoke/retest-02-processcontainer-echo.log) 与 [`retest-04-hyperlight.log`](mxc-windows-smoke/retest-04-hyperlight.log) 里 runner 打印的耗时；1.23 s 是 [`retest-05-comprehensive.log`](mxc-windows-smoke/retest-05-comprehensive.log) 第一个和最后一个时间戳之差（UTC 11:13:44.943 至 11:13:46.173）；63.6 ms 是 [`hyperlight-sandbox-direct-test.log`](hyperlight-sandbox-direct-test.log) 里 TEST 1 的输出；各轮耗时取自 [`fy27_hyperlight_unikraft_stateful_demo_20260629.log`](AIPC-Hybrid-Agent-Framework-Evaluation/mxc/evidence/fy27_hyperlight_unikraft_stateful_demo_20260629.log) 的输出；离线测试在 2026 年 12 月 8 日计时（20 项测试用时 0.381 s，算上 Python 启动共 0.54 s）。[`hyperlight-setup.log`](mxc-windows-smoke/hyperlight-setup.log)、[`hyperlight-pip-install.log`](hyperlight-pip-install.log) 和 [`hyperlight-wasm-install.log`](hyperlight-wasm-install.log) 都没有打印耗时。机器信息取自 [`docs/RESULTS_CN.md`](docs/RESULTS_CN.md#running-on-azure) 和 AIPC 章节的 [Running on Azure](AIPC-Hybrid-Agent-Framework-Evaluation/README-CN.md#running-on-azure) 表。价格来自 Azure Retail Prices API（Linux、即用即付，2026 年 12 月 8 日读取）；这份价目表只有 GPU 虚拟机规格，没有 `Standard_D8s_v5` 和 D4s_v5，根目录的测试也没有记录区域，本目录没有记录任何价格，所以这里不给费用。这些数字不含存储、网络、两次运行之间的空闲时间和每台虚拟机开机的时长，也不含 Path A 的 Azure OpenAI token；这些都没有记录。
 
 ## 隔离级别与路径选择
 

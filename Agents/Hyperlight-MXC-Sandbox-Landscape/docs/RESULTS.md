@@ -302,7 +302,7 @@ Prerequisites: Windows 11 24H2+, Node.js >= 18, Hyper-V/WHP for hyperlight.
 
 ### Test Artifacts
 
-43 logs, 6 scripts, and 7 config/package files in `mxc-windows-smoke/`.
+40 logs, 5 scripts, and 7 config/package files in `mxc-windows-smoke/`.
 
 ### Caveats
 

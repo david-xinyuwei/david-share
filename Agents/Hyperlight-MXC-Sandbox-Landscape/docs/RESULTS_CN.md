@@ -300,7 +300,7 @@ npm init -y && npm install @microsoft/mxc-sdk
 
 ### 测试制品
 
-43 份日志、6 个脚本、7 个配置/package 文件，全部在 `mxc-windows-smoke/` 目录。
+40 份日志、5 个脚本、7 个配置/package 文件，全部在 `mxc-windows-smoke/` 目录。
 
 ### 注意事项
 
