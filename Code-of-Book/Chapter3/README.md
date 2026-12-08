@@ -103,6 +103,18 @@ Cell 48: queries = 4 sample movie-review strings
 
 The offline test suite extracts `postprocessing` from cell 48's AST and verifies label mapping on `[0, 1, 0, 1]` -> `["negative", "positive", "negative", "positive"]`. Live ONNX export and ONNX Runtime inference outputs are not recorded in the notebook.
 
+### Time and cost
+
+| Stage | Where it ran | Time measured | Cost at list price |
+|---|---|---|---|
+| Offline tests: the 18 `unittest` tests (step 1) | your machine, Python 3 standard library only; measured with Python 3.13.17 on Windows | under 1 second: 235, 327 and 420 milliseconds in 3 runs on 8 December 2026, Python start-up included | no Azure charge |
+| Package installation and Jupyter (step 2) | an NVIDIA GPU with CUDA on Linux or WSL, or Google Colab with the GPU runtime; GPU model not recorded | not recorded | no price: GPU model and VM size not recorded |
+| NeMo installation, SST-2 download and TSV preprocessing (step 3, cells 0 to 11) | same as step 2 | not recorded | no price: GPU model and VM size not recorded |
+| Fine-tuning `bert-base-uncased` for 1 epoch, evaluation and native NeMo inference (step 4, cells 14 to 41) | same as step 2, on 1 device (`devices = 1`) | not recorded | no price: GPU model and VM size not recorded |
+| ONNX export and ONNX Runtime inference on 4 sample queries (step 5, cells 44 to 48) | same as step 2; ONNX Runtime runs on the CPU (`CPUExecutionProvider`) | not recorded | no price: GPU model and VM size not recorded |
+
+Where these come from: the offline-test times were measured on 8 December 2026 by running the step 1 command `python -m unittest discover -s tests -v` 3 times on the 18 tests of [`tests/test_offline.py`](tests/test_offline.py); `unittest` itself reported 25 to 41 milliseconds for the tests. The other rows come from [`Text_Classification_Sentiment_Analysis.ipynb`](Text_Classification_Sentiment_Analysis.ipynb): it keeps 0 saved outputs and no execution counts, so no run time is recorded, and its metadata names the hardware only as `accelerator: "GPU"`. Prices would come from the Azure Retail Prices API (Linux pay-as-you-go, read 8 December 2026), but this folder records no Azure VM size or region, so no row is priced. The table does not include storage, network traffic or idle time.
+
 ## Steps
 
 These steps verify the chapter files offline first and then run the notebook on a GPU environment.

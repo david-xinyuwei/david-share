@@ -103,6 +103,18 @@ Cell 48: queries = 4 sample movie-review strings
 
 离线测试套件从第 48 号单元格的抽象语法树中提取 `postprocessing`，验证 `[0, 1, 0, 1]` 映射为 `["negative", "positive", "negative", "positive"]`。notebook 未保存实机 ONNX 导出与 ONNX Runtime 推理的输出。
 
+### 耗时与费用
+
+| 阶段 | 运行位置 | 实测耗时 | 按目录价计算的费用 |
+|---|---|---|---|
+| 离线测试：18 项 `unittest` 测试（第 1 步） | 本机，只用 Python 3 标准库；实测环境为 Windows 上的 Python 3.13.17 | 不到 1 秒：2026 年 12 月 8 日跑了 3 次，分别为 235、327 和 420 毫秒，含 Python 启动时间 | 不产生 Azure 费用 |
+| 安装依赖包并启动 Jupyter（第 2 步） | 带 CUDA 的 NVIDIA GPU 机器（Linux 或 WSL），或开启 GPU 运行时的 Google Colab；未记录 GPU 型号 | 未记录 | 无法计价：未记录 GPU 型号和 VM 规格 |
+| 安装 NeMo、下载 SST-2 并预处理 TSV（第 3 步，第 0 至 11 号单元格） | 同第 2 步 | 未记录 | 无法计价：未记录 GPU 型号和 VM 规格 |
+| 微调 `bert-base-uncased` 1 个 epoch、评估并运行原生 NeMo 推理（第 4 步，第 14 至 41 号单元格） | 同第 2 步，使用 1 个设备（`devices = 1`） | 未记录 | 无法计价：未记录 GPU 型号和 VM 规格 |
+| 导出 ONNX 并用 ONNX Runtime 推理 4 条示例查询（第 5 步，第 44 至 48 号单元格） | 同第 2 步；ONNX Runtime 在 CPU 上运行（`CPUExecutionProvider`） | 未记录 | 无法计价：未记录 GPU 型号和 VM 规格 |
+
+数据来源：离线测试的耗时是 2026 年 12 月 8 日实测的。第 1 步的命令 `python -m unittest discover -s tests -v` 跑了 3 次，每次执行 [`tests/test_offline.py`](tests/test_offline.py) 中的 18 项测试；`unittest` 自己报告的测试耗时为 25 到 41 毫秒。其余各行来自 [`Text_Classification_Sentiment_Analysis.ipynb`](Text_Classification_Sentiment_Analysis.ipynb)：它保留 0 个已保存输出，也没有执行计数，所以没有记录运行耗时；元数据只写了 `accelerator: "GPU"`，没有写硬件型号。价格本应取自 Azure Retail Prices API（Linux，即用即付，2026 年 12 月 8 日读取），但本目录没有记录 Azure VM 规格和区域，所以每一行都没有计价。表中不含存储、网络流量和空闲时间。
+
 ## 操作步骤
 
 以下步骤先在本地做离线检查，再到 GPU 环境中执行 notebook。
