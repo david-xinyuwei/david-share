@@ -32,14 +32,14 @@
 
 1. [带多用户登录的 Streamlit 2D/3D 分割 Web 应用](#结果-1带多用户登录的-streamlit-2d3d-分割-web-应用)：`app_clean.py` 与 `user_auth.py` 基于 `5` 个固定版本依赖提供双语界面，支持 `1024` × `1024` 2D 缩放、`16` 个生物医学类别、`300` 秒请求超时与 `348` 字节 NIfTI 文件头校验。
 2. [通过 Bicep 与 azd 部署到 Azure](#结果-2通过-bicep-与-azd-部署到-azure)：`infra/main.bicep` 编排 Linux `B1` App Service Plan（估算约 `$13`/月）、端口 `8000` + TLS `1.2` 的 Python `3.11` Web 应用，以及保留 `30` 天的 Log Analytics，`azd up` 约 `5`-`7` 分钟；前置部署的 MedImageParse 端点推荐 `Standard_DS3_v2`（约 `$0.27`/小时，约 `$197`/月）。
-3. [2D CT 器官微调将 Dice 从 42.5% 提升至 91.0%](#结果-32d-ct-器官微调将-dice-从-425-提升至-910)：在 `72` 张训练切片和 `18` 张测试切片上保持 `0`-`255` 像素输入，全参数微调 BiomedParse v2（`371M` 参数），平均 Dice 提高 `+48.5%`（`slice025` 左肾最高单张 `+62.8%`，从 `34.9%` 升至 `97.7%`）。
-4. [3D 肾上腺微调将 Dice 从 73.9% 提升至 90.2%](#结果-43d-肾上腺微调将-dice-从-739-提升至-902)：冻结 backbone 并启用带梯度前向传播，在 `30` 层 CT 切片（`512` × `512`）上训练 `100` 轮，平均 Dice 提高 `+16.3%`（左肾上腺 `70.8%` 升至 `87.7%`，右肾上腺 `76.9%` 升至 `92.6%`）。
+3. [2D CT 器官微调将 Dice 从 42.5% 提升至 91.0%](#结果-32d-ct-器官微调将-dice-从-425-提升至-910)：在 `72` 张训练切片和 `18` 张测试切片上保持 `0`-`255` 像素输入，全参数微调 BiomedParse v2（`371M` 参数），平均 Dice 提高 `48.5` 个百分点（`slice025` 左肾单张提高最多，为 `62.8` 个百分点，从 `34.9%` 升至 `97.7%`）。
+4. [3D 肾上腺微调将 Dice 从 73.9% 提升至 90.2%](#结果-43d-肾上腺微调将-dice-从-739-提升至-902)：冻结 backbone 并启用带梯度前向传播，在 `30` 层 CT 切片（`512` × `512`）上训练 `100` 轮，平均 Dice 提高 `16.3` 个百分点（左肾上腺 `70.8%` 升至 `87.7%`，右肾上腺 `76.9%` 升至 `92.6%`）。
 
 数据来源：结果 1 和结果 2 直接核自 [`app_clean.py`](app_clean.py)、[`user_auth.py`](user_auth.py)、[`requirements.txt`](requirements.txt)、[`azure.yaml`](azure.yaml)、[`infra/main.bicep`](infra/main.bicep)、[`infra/modules/app-service.bicep`](infra/modules/app-service.bicep)、[`infra/modules/monitor.bicep`](infra/modules/monitor.bicep)、[`docs/model-deployment-guide_CN.md`](docs/model-deployment-guide_CN.md)、[`docs/deployment-guide_CN.md`](docs/deployment-guide_CN.md) 与 [`docs/GUIDE_CN.md`](docs/GUIDE_CN.md)（更新于 2025 年 10 月）。结果 3 和结果 4 来自 2024 年 12 月在 Azure `Standard_NV36ads_A10_v5`（NVIDIA A10 24 GB）上完成的实验，完整日志见 [`BiomedParse-Fine-Tuning/README-CN.md`](BiomedParse-Fine-Tuning/README-CN.md)，对应脚本为 [`finetune_2d.py`](BiomedParse-Fine-Tuning/finetune_2d.py)、[`finetune_3d.py`](BiomedParse-Fine-Tuning/finetune_3d.py)、[`visualize_2d.py`](BiomedParse-Fine-Tuning/visualize_2d.py) 和 [`visualize_3d.py`](BiomedParse-Fine-Tuning/visualize_3d.py)。覆盖语法、`UserManager` 逻辑、AST 静态契约、基础设施配置与 Dice 复算的离线测试说明见 [`docs/TESTING_CN.md`](docs/TESTING_CN.md)。
 
 ### 结果 1：带多用户登录的 Streamlit 2D/3D 分割 Web 应用
 
-`app_clean.py`（1,536 行）与 `user_auth.py`（143 行）基于 5 个固定版本依赖（`streamlit==1.31.0`、`Pillow==10.2.0`、`matplotlib==3.8.3`、`numpy==1.26.4`、`nibabel==5.2.1`）提供应用内登录页与中英双语（`中文` / `English`）分割界面。
+`app_clean.py`（1,734 行）与 `user_auth.py`（159 行）基于 5 个固定版本依赖（`streamlit==1.31.0`、`Pillow==10.2.0`、`matplotlib==3.8.3`、`numpy==1.26.4`、`nibabel==5.2.1`）提供应用内登录页与中英双语（`中文` / `English`）分割界面。
 
 - **多用户认证与配置隔离。** `user_auth.UserManager` 将 SHA-256 密码哈希与每用户的端点配置存入 `~/.medimageparse_users.json`，默认创建密码为 `admin123` 的 `admin` 管理员，校验用户名长度 >= 3、密码长度 >= 6，禁止删除 `admin`，并在 JSON 文件损坏时回退重建默认账户。
 - **2D 推理链路（`MedImageParse (2D)`）。** 支持 PNG、JPG、JPEG、BMP、TIFF；按纵横比等比缩放并居中填充至 `1024` × `1024` 黑色画布（`LANCZOS`）；按 `50`-`100`（默认 `85`）JPEG 质量压缩并 Base64 编码，按 `{"input_data": {"columns": ["image", "text"], "index": [0], "data": [[image_base64, text_prompt]]}}` 携带 `Bearer` 令牌发送请求，超时 `300` 秒；支持用 `&` 分隔多目标并归类至 16 个生物医学类别；兼容标准图像或原始 `uint8` 掩码数组（`1024` × `1024`、`512` × `512`、正方形或去掉 3 字节头的 `1024` × `1024`），支持下载 PNG 掩码和原始 JSON。2D 示例图：[`test_images/heart.png`](test_images/heart.png)（`97,443` 字节）。
@@ -69,9 +69,9 @@
 
 ### 结果 3：2D CT 器官微调将 Dice 从 42.5% 提升至 91.0%
 
-<img src="BiomedParse-Fine-Tuning/images/biomedparse_2d_comparison.png" width="900" alt="BiomedParse-Fine-Tuning/visualize_2d.py 生成的 6 行 4 列 2D CT 器官分割对比图：原始输入、绿色医生标注、橙色微调前模型结果（Dice 34.9% 至 53.2%）与青色微调后模型结果（Dice 68.7% 至 97.7%），涵盖 slice025 左肾、slice025 右肾、slice030 左肾、slice030 肝脏、slice030 右肾和 slice035 左肾。">
+<img src="BiomedParse-Fine-Tuning/images/biomedparse_2d_comparison.png" width="900" alt="BiomedParse-Fine-Tuning/visualize_2d.py 生成的 6 行 4 列 2D CT 器官分割对比图：原始输入、绿色医生标注、橙色微调前模型结果（Dice 37.0% 至 53.7%）与青色微调后模型结果（Dice 68.7% 至 97.7%）。图上没有标切片名和器官名；按微调后的 Dice 看，各行依次是下表的 6 张测试切片：slice025 左肾、slice025 右肾、slice030 左肾、slice030 肝脏、slice030 右肾和 slice035 左肾。">
 
-图中展示的是 2024 年 12 月在 Azure `Standard_NV36ads_A10_v5`（NVIDIA A10 `24` GB）上对 BiomedParse v2（`371M` 参数，`biomedparse_v2.ckpt` `4.4` GB）全参数微调前（橙色）与微调后（青色）在 6 张 CT 测试切片上的分割掩码与 Dice 分数对比。该图由作者脚本 [`BiomedParse-Fine-Tuning/visualize_2d.py`](BiomedParse-Fine-Tuning/visualize_2d.py) 生成。
+图中展示的是 2024 年 12 月在 Azure `Standard_NV36ads_A10_v5`（NVIDIA A10 `24` GB）上对 BiomedParse v2（`371M` 参数，`biomedparse_v2.ckpt` `4.4` GB）全参数微调前（橙色）与微调后（青色）在 6 张 CT 测试切片上的分割掩码与 Dice 分数对比。该图由作者脚本 [`BiomedParse-Fine-Tuning/visualize_2d.py`](BiomedParse-Fine-Tuning/visualize_2d.py) 生成。图上标的 Dice 来自该脚本自己的一次评估（微调前 `37.0%` 至 `53.7%`，微调后 `68.7%` 至 `97.7%`）；下表是 `BiomedParse-Fine-Tuning/README-CN.md` 记录的数值（微调前 `34.9%` 至 `53.2%`）。
 
 | 测试切片 | 文本提示词 | 微调前 Dice | 微调后 Dice | Dice 提升 |
 |---|---|---|---|---|
@@ -106,7 +106,7 @@ Improvement: +48.5%
 
 ### 结果 4：3D 肾上腺微调将 Dice 从 73.9% 提升至 90.2%
 
-<img src="BiomedParse-Fine-Tuning/images/biomedparse_3d_comparison.png" width="900" alt="BiomedParse-Fine-Tuning/visualize_3d.py 生成的 2 行 4 列 3D CT 肾上腺分割对比图：输入切片、绿色医生标注、微调前模型结果（左肾上腺 70.8%、右肾上腺 76.9%）与微调后模型结果（左肾上腺 87.7%、右肾上腺 92.6%），绿色为正确预测、红色为假阳性、橙色为漏检体素。">
+<img src="BiomedParse-Fine-Tuning/images/biomedparse_3d_comparison.png" width="900" alt="BiomedParse-Fine-Tuning/visualize_3d.py 生成的 2 行 4 列 3D CT 肾上腺分割对比图：输入切片、绿色医生标注、微调前模型结果（第 1 行 70.8%、第 2 行 76.9%）与微调后模型结果（第 1 行 87.7%、第 2 行 92.6%），绿色为正确预测、红色为假阳性、橙色为漏检体素。图上没有标器官名；visualize_3d.py 把左肾上腺（Left Adrenal Gland）画在第 1 行，把右肾上腺（Right Adrenal Gland）画在第 2 行。">
 
 图中展示的是 `CT_AMOS_amos_0018.npz`（第 `15`-`45` 层共 `30` 层切片，输入张量 `[1, 30, 512, 512]`，范围 `0`-`255`；左肾上腺 `1,247` 体素，右肾上腺 `892` 体素）在冻结 backbone 并启用带梯度的 `forward_eval_with_grad` 训练 `100` 轮前后的最优切片叠加对比。该图由作者脚本 [`BiomedParse-Fine-Tuning/visualize_3d.py`](BiomedParse-Fine-Tuning/visualize_3d.py) 于 2024 年 12 月生成。
 
@@ -135,7 +135,23 @@ DONE! Original: 73.9% -> Best: 90.2%
 Improvement: +16.3%
 ```
 
-边界：[`BiomedParse-Fine-Tuning/finetune_3d.py`](BiomedParse-Fine-Tuning/finetune_3d.py) 在同一套 3D 体积（`CT_AMOS_amos_0018.npz` 第 `15`-`45` 层）上训练并评估，未划分独立 3D 测试卷。保留的原始脚本中，`finetune_3d.py` 将 ID `11` 对应为 `"right adrenal gland"`、`12` 对应为 `"left adrenal gland"`，而 `visualize_3d.py` 将 `11` 标为 `"Left Adrenal Gland"`、`12` 标为 `"Right Adrenal Gland"`；且 `finetune_3d.py` 第 285 行和第 312 行使用了未加引号的 f-string 标识符（`{Organ:<25}`、`{Average:<25}`），打印末尾汇总表时会触发 `NameError`。
+边界：[`BiomedParse-Fine-Tuning/finetune_3d.py`](BiomedParse-Fine-Tuning/finetune_3d.py) 在同一套 3D 体积（`CT_AMOS_amos_0018.npz` 第 `15`-`45` 层）上训练并评估，未划分独立 3D 测试卷。保留的原始脚本中，`finetune_3d.py` 将 ID `11` 对应为 `"right adrenal gland"`、`12` 对应为 `"left adrenal gland"`，而 `visualize_3d.py` 将 `11` 标为 `"Left Adrenal Gland"`、`12` 标为 `"Right Adrenal Gland"`；且 `finetune_3d.py` 第 318 行和第 348 行使用了未加引号的 f-string 标识符（`{Organ:<25}`、`{Average:<25}`），打印末尾汇总表时会触发 `NameError`。
+
+### 耗时与费用
+
+| 阶段 | 运行位置 | 实测耗时 | 按目录价计算的费用 |
+|---|---|---|---|
+| 离线测试（第 1 步） | 本地机器；只用 Python 标准库 | 不到 1 秒：2026 年 12 月 8 日实测，24 项测试用时 0.12 秒 | 不产生 Azure 费用 |
+| 部署 `medimageparse-2d` 和 `medimageparse-3d` 实时端点，并用 `curl` 探测（第 2 步） | Azure AI Foundry 中基于 Hub 的项目；每个端点一台 `Standard_DS3_v2`（或更高规格）实例；部署指南以 Sweden Central 为例 | 未记录 | 未记录 `Standard_DS3_v2` 的目录价 |
+| 用 `azd up` 创建资源并部署 Web 应用（第 3 步） | Azure，区域由 `AZURE_LOCATION` 指定（未记录）：App Service Plan `B1`（Linux，1 个实例）、Web App、Log Analytics 工作区、Application Insights | 未记录 | 未记录 App Service、Log Analytics 和 Application Insights 的目录价 |
+| 改为在本地运行应用（第 3 步） | 本地机器，`streamlit run app_clean.py` | 未记录 | 应用本身不产生 Azure 费用 |
+| 在应用里发起分割请求（结果 1） | 浏览器、Web 应用和两个端点 | 未记录：本目录没有保存请求日志 | 计入端点按小时计的费用；未记录目录价 |
+| 2D 全参数微调：在 72 张训练切片上训练 30 轮，用 18 张测试切片评估（第 4 步，结果 3） | Azure `Standard_NV36ads_A10_v5`，NVIDIA A10 24 GB，2024 年 12 月；未记录区域 | 未记录 | 每小时 3.20 美元（East US） |
+| 3D 微调：在 `CT_AMOS_amos_0018.npz` 的 30 层切片上训练 100 轮（第 4 步，结果 4） | 同一 VM 规格 | 未记录 | 每小时 3.20 美元（East US） |
+| 用 `visualize_2d.py` 和 `visualize_3d.py` 生成对比图（结果 3 和结果 4） | 同一 VM 规格 | 未记录 | 每小时 3.20 美元（East US） |
+| 删除 App Service 资源和两个端点（第 5 步） | 本地机器和 Azure AI Foundry | 未记录 | 删除操作不产生 Azure 费用 |
+
+数据来源：离线测试的耗时是 2026 年 12 月 8 日在 Windows 上用 Python 3.13 运行 `python -m unittest discover -s tests` 实测的。本目录没有文件记录任何 Azure 阶段的实际耗时：[`docs/model-deployment-guide_CN.md`](docs/model-deployment-guide_CN.md) 让每个模型等待 5-10 分钟，[`docs/GUIDE_CN.md`](docs/GUIDE_CN.md) 写 `azd up` 需要 5-7 分钟，[`docs/deployment-guide_CN.md`](docs/deployment-guide_CN.md) 写 5-10 分钟，这些都是预计时间；[`BiomedParse-Fine-Tuning/README-CN.md`](BiomedParse-Fine-Tuning/README-CN.md) 里的训练日志没有时间戳。VM 规格取自这份 README，它没有写区域，所以按 East US 的目录价计算。目录价来自 Azure Retail Prices API（Linux，即用即付，2026 年 12 月 8 日读取），只有 GPU VM 规格，所以 `Standard_DS3_v2`、App Service、Log Analytics 和 Application Insights 在这里没有目录价；本目录自己的估算（Sweden Central 每个 `Standard_DS3_v2` 端点每小时 `$0.27`，`B1` 每月约 `$13`）见[结果 2](#结果-2通过-bicep-与-azd-部署到-azure)。未计入：存储（包括 `4.4` GB 的权重文件）、网络流量、步骤之间的空闲时间，以及端点和 App Service Plan 一直部署着的时长。
 
 ## 操作步骤
 
@@ -264,5 +280,5 @@ azd down --purge
 | BiomedParse 2D/3D 微调输出空白或错误掩码 | 输入张量必须保持 `0`-`255` Float32 原始范围，切勿除以 `255.0` |
 | 2D 查询 `"left kidney"` 却同时分割出双侧肾脏 | 从文件名去掉切片前缀后拼接完整器官名（`" ".join(base.split("_")[1:])`），不要只取最后一个下划线后的单词 |
 | 报错 `GlobalHydra is already initialized` 或 `Batch size > 1 is not supported.` | 重新初始化前调用 `GlobalHydra.instance().clear()`，并在不同样本使用不同提示词时保持 `batch_size=1` |
-| `finetune_3d.py` 运行到最后打印汇总表时报 `NameError` | 保留的原始脚本第 285、312 行存在未加引号的 f-string 标识符；最佳权重已在训练循环中保存至 `output/finetune_3d/biomedparse_3d_adrenal_best.pt` |
+| `finetune_3d.py` 运行到最后打印汇总表时报 `NameError` | 保留的原始脚本第 318、348 行存在未加引号的 f-string 标识符；最佳权重已在训练循环中保存至 `output/finetune_3d/biomedparse_3d_adrenal_best.pt` |
 
