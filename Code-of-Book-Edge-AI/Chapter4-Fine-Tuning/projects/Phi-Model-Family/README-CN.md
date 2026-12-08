@@ -50,11 +50,11 @@ quantization process output：
 
 Resource needed during quantization：
 
-<img src="../../../../Deep-Learning/Phi-Model-Family/images/6.png" width="900" alt="Resource needed during quantization">
+<img src="../../../../Deep-Learning/Phi-Model-Family/images/3.png" width="900" alt="Resource needed during quantization">
 
 Output directory：
 
-<img src="../../../../Deep-Learning/Phi-Model-Family/images/3.png" width="900" alt="Output directory">
+<img src="../../../../Deep-Learning/Phi-Model-Family/images/6.png" width="900" alt="Output directory">
 
 For the quantized version, I wrote a **vLLM inference program**. The inference speed is very fast, it occupies **11GB of VRAM**, and the inference results are very accurate. This way, we can run Phi-4 on consumer-grade graphics cards.
 

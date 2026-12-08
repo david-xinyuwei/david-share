@@ -14,6 +14,8 @@
 
 <img src="images/official_docs_anatomy.png" width="900" alt="官方图 Anatomy of a sandbox。Portal、ACA CLI 和 SDK 通过控制面和数据面访问一个 sandbox group。group 里的沙箱处于 Running 或 Stopped，例如带入口端口的 Web 应用、保留内存的 Agent 工作区、多 Agent 扇出、从快照复制出的工具服务器，每个 group 还能有几千个。共享资源：磁盘镜像、带内存和磁盘的沙箱快照、数据卷、密钥、身份。入口代理把一个端口路由到一个沙箱并能按请求唤醒它；出口代理执行每个沙箱的策略。">
 
+图里画的是一个 sandbox group 的组成。顶部的 Portal、`aca` CLI 和 SDK（经 ARM 的控制面，以及数据面）都作用在这个 group 上。group 里放沙箱，每个处于 Running 或 Stopped，图中的例子都标了规格：入口后面、端口 8080 上按用户预览的 Web 应用（M，Running），多 Agent 扇出（L，2 核、4 GiB，Running），端口 8080 上保留内存的 Agent 工作区（M，Stopped），以及从快照复制出的工具服务器（S，Stopped），并注明“and thousands more per group”（每个 group 还能有几千个）。group 里还有共享资源：磁盘镜像、带内存和磁盘的沙箱快照、数据卷、密钥和托管标识。左侧的入口代理默认关闭，可以按沙箱、按端口开启，并可选 Entra ID 认证；它把来自互联网或 VNet 的流量转给沙箱，请求到来时还会唤醒已停止的沙箱。右侧的出口代理默认开启，对出站流量执行每个沙箱的策略，例如主机白名单、拒绝策略和凭据注入。这是微软的官方图：[Azure Container Apps Sandboxes 文档](https://sandboxes.azure.com/docs/sandboxes/)里的“Anatomy of a sandbox”。
+
 sandbox group 是什么：[官方文档](https://sandboxes.azure.com/docs/sandboxes/)里的 "Anatomy of a sandbox" 图，整图原样展示。sandbox group 是一个区域级 Azure 资源，里面放沙箱；每个沙箱处于 Running 或 Stopped；快照保存内存和磁盘；入口代理把某个沙箱的某个端口映射到一个公网主机名，并能在请求到来时唤醒这个沙箱。本次测试把被测沙箱都放在一个 group 里，用 SDK 操作它们。
 
 本次测试在 2026 年 11 月 28 日、东亚区域，用官方 Python SDK 从两个位置测量了这五种操作：北京的一台笔记本，以及区域内的一个沙箱。它回答五个问题：
@@ -248,6 +250,21 @@ sb = c.create_sandbox(disk="ubuntu", cpu="1000m", memory="2048Mi", auto_suspend_
 | [`tests/test_offline.py`](tests/test_offline.py) | 离线测试：解析、统计，记录和页面是否一致；新运行单独生成报告，两次运行的记录会被拒绝 |
 | [`requirements.txt`](requirements.txt) | 固定版本的 Python 包：测量用的 SDK、Azure Identity 和 aiohttp，作图用的 matplotlib 和 NumPy |
 | [`NOTICE.md`](NOTICE.md) | 数据、四张微软图片、门户截图和引文的来源，以及按什么条件展示 |
+
+### 耗时与费用
+
+| 阶段 | 运行位置 | 实测耗时 | 按目录价计算的费用 |
+|---|---|---|---|
+| 新建（`boot`）：每个客户端依次创建 10 个沙箱 | 客户端：北京的笔记本（Windows 11 on Arm）和东亚区域内的编排沙箱；被测沙箱：M 规格（1 核、2 GiB、20 GiB 磁盘），东亚 | 笔记本 44.9 秒，区域内 34.1 秒 | M 规格：每个沙箱每秒 0.00003 美元，即每小时 0.108 美元 |
+| 停止与恢复（`suspend`）：每个客户端在内存模式和磁盘模式下各循环 10 次 | 两个客户端；每种模式一个 M 规格沙箱 | 笔记本 155.1 秒，区域内 136.1 秒 | M 规格，同上 |
+| 快照复制（`fork`）：每个客户端从一个内存快照先复制 10 个，再复制 25 个 | 两个客户端；M 规格的源沙箱和复制体 | 笔记本 19.2 秒，区域内 13.7 秒 | M 规格，同上，源沙箱和每个复制体分别计费 |
+| HTTP 唤醒（`wake`）：循环 10 次 | 笔记本；一个 M 规格沙箱 | 95.3 秒 | M 规格，同上 |
+| 突发（`burst`）：依次 10 个、100 个、1,000 个沙箱 | 编排沙箱；XS 规格（0.25 核、0.5 GiB、5 GiB 磁盘） | 255.2 秒，其中包括 1,000 个沙箱为门户截图保留的 180 秒 | 1,000 个的突发约 1.58 美元；XS 规格：每个沙箱每秒 0.0000075 美元，即每小时 0.027 美元 |
+| 编排沙箱（客户端 2） | 单独的 sandbox group；镜像 `python-3.14`，1 核、2 GiB，Intel Xeon Platinum 8370C | 创建用了 5.64 秒；运行了多久没有记录 | 1 核、2 GiB，费率与 M 规格相同：每小时 0.108 美元 |
+| 整次运行（以上全部阶段） | 东亚，两个客户端 | 北京时间 22:34 到 23:19，45 分钟 | 约 1.7 美元：1,000 个的突发 1.58 美元，其他测试和编排沙箱约 0.12 美元 |
+| 步骤 1 的离线测试 | 你的电脑；2026 年 12 月 8 日在 Windows、Python 3.13.17 上实测 | 不到 3 秒：`Ran 22 tests`、`OK (skipped=1)` | 不产生 Azure 费用 |
+
+数据来源：每个阶段的耗时，是这项测试的记录文件里第一行和最后一行的时间戳之差，文件都在 [`results/raw/`](results/raw/)：笔记本是 [`boot_laptop.jsonl`](results/raw/boot_laptop.jsonl)、[`suspend_laptop.jsonl`](results/raw/suspend_laptop.jsonl)、[`fork_laptop.jsonl`](results/raw/fork_laptop.jsonl) 和 [`wake_laptop.jsonl`](results/raw/wake_laptop.jsonl)，区域内是 [`boot_inregion.jsonl`](results/raw/boot_inregion.jsonl)、[`suspend_inregion.jsonl`](results/raw/suspend_inregion.jsonl)、[`fork_inregion.jsonl`](results/raw/fork_inregion.jsonl) 和 [`burst_inregion.jsonl`](results/raw/burst_inregion.jsonl)；第一行之前获取令牌的时间和测试之间的间隔都不在其中。编排沙箱的创建用时见 `docs/RESULTS_CN.md` 的[其他观察](docs/RESULTS_CN.md#other-observations)，整次运行的时段见[测试环境](docs/RESULTS_CN.md#test-setup)。价格是 [`results/official_facts.json`](results/official_facts.json) 在 2026 年 11 月 28 日从 [Container Apps 价格页面](https://azure.microsoft.com/zh-cn/pricing/details/container-apps/)记下的按秒计费目录价：每 vCPU 秒 0.000024 美元，每 GiB 秒 0.000003 美元。1.58、0.12 和 1.7 美元是 [`docs/RESULTS_CN.md`](docs/RESULTS_CN.md#cost) 里说明的估算，不是从 Cost Management 读到的金额，写本文时那里还看不到 11 月 28 日的运行。不包括：快照存储（将按 Premium Blob ZRS 费率计费）、网络流量、11 月 29 日的重走，以及记录没有覆盖的部分，例如编排沙箱的准备。按[操作步骤](#操作步骤)运行、不为门户保留那 180 秒时，按同样的估算约 0.35 美元。
 
 <a id="claims"></a>
 ## Ignite 2026 官方说法与实测对照

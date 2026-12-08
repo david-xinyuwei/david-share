@@ -46,11 +46,11 @@ autoround.save_quantized(output_dir, format='auto_gptq', inplace=True)
 
 量化过程需要的资源：
 
-<img src="../images/6.png" width="900" alt="量化过程需要的资源">
+<img src="../images/3.png" width="900" alt="量化过程需要的资源">
 
 输出目录：
 
-<img src="../images/3.png" width="900" alt="输出目录">
+<img src="../images/6.png" width="900" alt="输出目录">
 
 我为量化后的版本写了一个 **vLLM 推理程序**。推理速度很快，占用 **11GB 显存**，推理结果也很准确。这样就能在消费级显卡上运行 Phi-4。
 

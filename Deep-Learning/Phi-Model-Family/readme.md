@@ -1,7 +1,7 @@
 # Phi Model Family: Architecture, 4-Bit Quantization, and Fine-Tuning across Phi-4, Phi-3.5-MoE, Phi-3.5-mini, and Phi-3
 
 [![Models](https://img.shields.io/badge/models-Phi--4%20%C2%B7%20Phi--3.5--MoE%20%C2%B7%20Phi--3.5--mini%20%C2%B7%20Phi--3-0078D4)](#purpose)
-[![Hardware](https://img.shields.io/badge/hardware-2x%20H100%2080GB%20%C2%B7%201x%20A100%2080GB-0078D4)](#results)
+[![Hardware](https://img.shields.io/badge/hardware-2x%20H100%20NVL%20%C2%B7%201x%20A100%2080GB-0078D4)](#results)
 [![Book](https://img.shields.io/badge/book-Edge--Side%20AI%20Ch.%204-0078D4)](#purpose)
 [![Offline tests](https://img.shields.io/badge/offline%20tests-16%20unittest-0078D4)](docs/TESTING.md)
 
@@ -30,7 +30,7 @@ Four things to know before you start:
 - **Dates and version snapshot.** The earliest commit in this clone is `2026-06-15`; the original article contains a `2024-10-31` dataset filename (`Phi3.5_20241031_1question.csv`), a `12-22` vLLM log, and `transformers 4.43.3` for Phi-3.5-MoE. All library APIs (`auto_round`, `vllm`, `optimum.gptq`, `autoawq`, `trl`, `peft`, `bitsandbytes`) reflect the state as of those records and have not been updated.
 - **Book paths preserved.** Every path printed in Chapter 4 §4.2 (`readme.md`, `README-CN.md`, and `images/`) remains in place; the full original guide is moved intact to [`docs/EXPLANATION.md`](docs/EXPLANATION.md) and [`docs/EXPLANATION_CN.md`](docs/EXPLANATION_CN.md).
 - **Offline vs GPU scope.** The original folder held prose, code listings, and screenshots with no private dataset files; [`examples/phi_model_specs.py`](examples/phi_model_specs.py) and [`tests/test_offline.py`](tests/test_offline.py) run offline using only the Python standard library to verify all worked parameter, memory, and log arithmetic.
-- **Recorded hardware.** Phi-4 quantization, vLLM inference, and full fine-tuning ran on `2× NVIDIA H100 PCIe` (`81,559 MiB` each, Driver `535.161.08`, CUDA `12.2`); Phi-3.5-mini code SFT ran on `1× NVIDIA A100 80GB PCIe` (`81,920 MiB`).
+- **Recorded hardware.** Phi-4 quantization ran on `1× NVIDIA H100 NVL` (`95,830 MiB`, Driver `560.35.03`, CUDA `12.6`), vLLM inference on `1× NVIDIA A100 80GB PCIe` (`81,920 MiB`, Driver `560.35.03`, CUDA `12.6`), and full fine-tuning on `2× NVIDIA H100 NVL` (`95,830 MiB` each, Driver `550.120`, CUDA `12.4`); Phi-3.5-mini code SFT ran on `1× NVIDIA H100 NVL` (`95,830 MiB`, Driver `535.183.01`, CUDA `12.2`).
 
 ## Results
 
@@ -46,7 +46,7 @@ Where they come from: every number, log line, configuration field, and screensho
 
 ### Result 1: Phi-4 4-bit Auto-Round GPTQ quantization and vLLM throughput
 
-Quantizing `microsoft/phi-4` (`14B`, `bfloat16`) with Intel `AutoRound` (`bits=4`, `group_size=128`, `sym=True`, `nsamples=128`, `iters=256`, `batch_size=8`) used `37,640 MiB / 81,559 MiB` on `1× NVIDIA H100 PCIe` (`images/6.png`). Serving the 4-bit checkpoint with vLLM (`Flash Attention` + `MarlinLinearKernel`, `max_model_len=2048`, `gpu_memory_utilization=0.15`) produced the following logged profile and batch throughput (`12-22` run):
+Quantizing `microsoft/phi-4` (`14B`, `bfloat16`) with Intel `AutoRound` (`bits=4`, `group_size=128`, `sym=True`, `nsamples=128`, `iters=256`, `batch_size=8`) used `25,563 MiB / 95,830 MiB` on `1× NVIDIA H100 NVL` (`images/3.png`). Serving the 4-bit checkpoint with vLLM (`Flash Attention` + `MarlinLinearKernel`, `max_model_len=2048`, `gpu_memory_utilization=0.15`) produced the following logged profile and batch throughput (`12-22` run):
 
 ```text
 INFO 12-22 10:55:34 model_runner.py:1097] Loading model weights took 8.5107 GB
@@ -63,16 +63,16 @@ Total tokens: 1152
 Tokens per second: 260.01 tokens/sec
 ```
 
-<img src="images/1.png" width="900" alt="nvidia-smi output on h1002gpuvm after Phi-4 4-bit vLLM inference: NVIDIA H100 PCIe GPU 0 holds 12726 MiB of 81559 MiB (vLLM process 12714 MiB), Driver 535.161.08, CUDA 12.2.">
+<img src="images/1.png" width="900" alt="nvidia-smi output on a100vm during Phi-4 4-bit vLLM engine start: NVIDIA A100 80GB PCIe GPU 0 holds 11843 MiB of 81920 MiB (vLLM process 11820 MiB), Driver 560.35.03, CUDA 12.6.">
 
 | Phi-4 4-bit vLLM metric | Recorded value | Source in project | Condition / limit |
 |---|---|---|---|
 | Static weight estimate (`14B`, `4`-bit `sym`, `g=128`) | `7.22 GB` (`6.72 GiB`, `4.125` bpp) | `examples/phi_model_specs.py` | Pure `4`-bit weight + `16`-bit scale formula (`BF16` is `28.00 GB`) |
 | Loaded checkpoint weights in vLLM | `8.5107 GB` (`8.51 GiB`) | `docs/EXPLANATION.md` vLLM log | Logged model `kaitchup/Phi-4-AutoRound-GPTQ-4bit` (`2` shards) |
-| vLLM memory budget / `nvidia-smi` process | `11.89 GiB` / `12,714 MiB` (`12,726 MiB` total) | `docs/EXPLANATION.md`, `images/1.png` | Prose notes `11GB`; `gpu_memory_utilization=0.15` of `79.25 GiB` |
+| vLLM memory budget / `nvidia-smi` process | `11.89 GiB` / `11,820 MiB` (`11,843 MiB` total) | `docs/EXPLANATION.md`, `images/1.png` | Prose notes `11GB`; `gpu_memory_utilization=0.15` of `79.25 GiB` |
 | Batch throughput (`7` bilingual prompts) | `260.01` tokens/sec (`1.58` req/sec) | `docs/EXPLANATION.md` vLLM log | `104` input + `1048` output = `1152` tokens in `4.4306` s (`max_tokens=1024`) |
 
-Limits: the quantization listing saves `phi4-Instruct-AutoRound-GPTQ-4bit`, while the logged vLLM run loaded `kaitchup/Phi-4-AutoRound-GPTQ-4bit`; wall time for the Auto-Round quantization stage itself is not recorded.
+Limits: the quantization listing saves `phi4-Instruct-AutoRound-GPTQ-4bit`, while the logged vLLM run loaded `kaitchup/Phi-4-AutoRound-GPTQ-4bit`; wall time for the Auto-Round quantization stage itself is `28` min `1.0` s (notebook cell timer in `images/4.png`).
 
 ### Result 2: Phi-4 architecture, training scale, and 2-GPU full fine-tuning
 
@@ -83,9 +83,9 @@ Phi-4 uses a `40`-layer decoder-only Transformer with full global attention (rep
 | Architecture and context | `14B` params, `40` layers, full attention, `4,096` -> `16,000` tokens, `RoPE` `250,000`, `100,352` vocab | `docs/EXPLANATION.md` |
 | Pre-training / mid-training scale | `10T` pre-training + `250B` mid-training tokens; GPU section lists `1,920` H100-80G GPUs, `21` days, `9.8T` tokens (`40,320` GPU-days) | `docs/EXPLANATION.md`, `examples/phi_model_specs.py` |
 | Full fine-tuning (`accelerate` `MULTI_GPU`) | `2` processes, `bf16`, gradient checkpointing, `AdamW` `lr=5e-4`, `batch_size=1`, `gradient_accumulation_steps=32`, `max_length=1024`, `150` epochs, `pad_token_id=100256` | `docs/EXPLANATION.md` |
-| Full fine-tuning GPU VRAM (`2× H100 PCIe`) | GPU 0 `63,208 MiB` (`100%` util), GPU 1 `67,526 MiB` (`94%` util) | `images/8.png` |
+| Full fine-tuning GPU VRAM (`2× H100 NVL`) | GPU 0 `68,604 MiB` (`45%` util), GPU 1 `75,616 MiB` (`53%` util) | `images/8.png` |
 
-<img src="images/8.png" width="900" alt="nvidia-smi output during 2-GPU Phi-4 bf16 full fine-tuning on h1002gpuvm: GPU 0 uses 63208 MiB at 100 percent utilization (331W) and GPU 1 uses 67526 MiB at 94 percent utilization (321W).">
+<img src="images/8.png" width="900" alt="nvidia-smi output during 2-GPU Phi-4 bf16 full fine-tuning on h1002gpuvm: GPU 0 uses 68604 MiB at 45 percent utilization (272W) and GPU 1 uses 75616 MiB at 53 percent utilization (293W).">
 
 Limits: `docs/EXPLANATION.md` shows inference from `checkpoint-epoch10` (`images/11.png`) on a private CSV (`/root/Phi3.5_20241031_1question.csv`) and does not print a numeric loss table or wall-clock duration for Phi-4 full fine-tuning.
 
@@ -107,16 +107,16 @@ Limits: the table image comes from The Kaitchup (`kaitchup.substack.com`, on A10
 
 ### Result 4: Phi-3.5-mini-instruct QLoRA fine-tuning for chat and Python code
 
-Alongside `Phi-3.5-MoE-instruct` (`41.9B`) and `Phi-3.5-vision-instruct` (`4.15B`), `docs/EXPLANATION.md` documents two 4-bit NF4 QLoRA (`r=16`, `lora_alpha=16`, `lora_dropout=0.05`, `paged_adamw_8bit`, `lr=1e-4`, `max_seq_length=512`) recipes for `microsoft/Phi-3.5-mini-instruct` (`3.82B`; `7.64 GB` BF16 vs `1.98 GB` 4-bit static weights). On the Python code-instruction run (`1× NVIDIA A100 80GB PCIe`), `images/phi35_sft_gpu.png` and `images/phi35_sft_results.png` capture peak VRAM, step runtime, and loss convergence.
+Alongside `Phi-3.5-MoE-instruct` (`41.9B`) and `Phi-3.5-vision-instruct` (`4.15B`), `docs/EXPLANATION.md` documents two 4-bit NF4 QLoRA (`r=16`, `lora_alpha=16`, `lora_dropout=0.05`, `paged_adamw_8bit`, `lr=1e-4`, `max_seq_length=512`) recipes for `microsoft/Phi-3.5-mini-instruct` (`3.82B`; `7.64 GB` BF16 vs `1.98 GB` 4-bit static weights). On the Python code-instruction run (`1× NVIDIA H100 NVL`), `images/phi35_sft_gpu.png` and `images/phi35_sft_results.png` capture peak VRAM, step runtime, and loss convergence.
 
 | Phi-3.5-mini QLoRA task | Dataset | Effective batch size | Epochs and steps | Measured outcome (`images/phi35_sft_*.png` & `docs/EXPLANATION.md`) |
 |---|---|---|---|---|
 | General chat SFT | `timdettmers/openassistant-guanaco` | `32` (`8 × 4`) | `1` epoch (steps not logged) | Config listing only; loss table not recorded |
-| Python code SFT | `iamtarun/python_code_instructions_18k_alpaca` (`10%` eval split) | `128` (`32 × 4`) | `3` epochs, `393` steps (`34` min `26` s, `2,069.51` s) | `37,873 MiB` on `1× A100 80GB`; `train_loss=0.716369`; step `25` -> `375` eval loss `0.903497` -> `0.671661`; `checkpoint-393` outputs `sum_of_numbers()` |
+| Python code SFT | `iamtarun/python_code_instructions_18k_alpaca` (`10%` eval split) | `128` (`32 × 4`) | `3` epochs, `393` steps (`1` h `4` min `45` s) | `51,923 MiB` on `1× H100 NVL`; `train_loss=0.716369`; step `25` -> `375` eval loss `0.677638` -> `0.304641`; `checkpoint-393` outputs `sum_of_numbers()` |
 
-<img src="images/phi35_sft_gpu.png" width="900" alt="nvidia-smi output during Phi-3.5-mini coding QLoRA SFT on a single NVIDIA A100 80GB PCIe: 37873 MiB of 81920 MiB used (python process 37464 MiB), 98 percent GPU utilization, 275W.">
+<img src="images/phi35_sft_gpu.png" width="900" alt="nvidia-smi output during Phi-3.5-mini coding QLoRA SFT on a single NVIDIA H100 NVL: 51923 MiB of 95830 MiB used (python process 51630 MiB), 98 percent GPU utilization, 395W.">
 
-<img src="images/phi35_sft_results.png" width="900" alt="Phi-3.5-mini coding QLoRA SFT log: 393 steps in 34 minutes 26 seconds (2069.51 seconds), training loss falling from 1.076400 at step 25 to 0.652200 at step 375, validation loss falling from 0.903497 to 0.671661, final TrainOutput train_loss 0.716369.">
+<img src="images/phi35_sft_results.png" width="900" alt="Phi-3.5-mini coding QLoRA SFT log: 393 steps in 1 hour 4 minutes 45 seconds, training loss falling from 0.864000 at step 25 to 0.299200 at step 375, validation loss falling from 0.677638 to 0.304641, final TrainOutput train_loss 0.716369.">
 
 Limits: the inference test prints a working `sum_of_numbers()` function for `1` to `100` (`images/phi35_sft_inference.png`), then continues generating a second Alpaca `Prompt:` block because sampling ran to `max_length=500`.
 
@@ -143,6 +143,26 @@ Step	Training Loss	Validation Loss
 
 Limits: hardware type and wall-clock duration for the Phi-3-mini QLoRA run and the three PTQ exports are not recorded in `docs/EXPLANATION.md`.
 
+### Time and cost
+
+| Stage | Where it ran | Time measured | Cost at list price |
+|---|---|---|---|
+| Offline unit tests (step 1, `16` tests) | your machine; timed on Windows with Python `3.13.17` | under `1` second (`0.31` to `0.34` s wall time in `3` runs) | no Azure charge |
+| Parameter, memory, and log calculator (step 2) | your machine; timed on the same Windows machine | under `1` second (`0.09` to `0.10` s in `3` runs) | no Azure charge |
+| Download of `microsoft/phi-4` before quantization (`6` shards of `4.77` to `4.99` GB) | not recorded | `12` min `10` s | no price: hardware not recorded |
+| Phi-4 4-bit Auto-Round quantization and save (one notebook cell) | `1× NVIDIA H100 NVL` (`95,830 MiB`), host `h100vm` | `28` min `1.0` s: `40` layers in `25` min `13` s, packing `lm_head` in `2` min `11` s | no price: VM size not recorded |
+| Phi-4 4-bit vLLM engine start and batch of `7` prompts | `1× NVIDIA A100 80GB PCIe` (`81,920 MiB`), host `a100vm` | engine start `17.27` s; batch `4.4306` s | no price: VM size not recorded |
+| Phi-4 `bf16` full fine-tuning (`150` epochs configured) | `2× NVIDIA H100 NVL` (`95,830 MiB` each), host `h1002gpuvm` | not recorded | no price: VM size not recorded |
+| Phi-4 inference test from `checkpoint-epoch10` | GPU 0 (`NVIDIA H100 NVL`) of host `h1002gpuvm` | not recorded | no price: VM size not recorded |
+| Phi-3.5-MoE QLoRA SFT (`1` epoch) | `1× NVIDIA H100 NVL` (`95,830 MiB`), host `h100vm` | not recorded | no price: VM size not recorded |
+| Phi-3.5-mini chat QLoRA SFT (`1` epoch) | not recorded | not recorded | no price: hardware not recorded |
+| Phi-3.5-mini Python code QLoRA SFT (`3` epochs, `393` steps) | `1× NVIDIA H100 NVL` (`95,830 MiB`), host `h100vm` | `1` h `4` min `45` s | no price: VM size not recorded |
+| Phi-3.5-mini inference test from `checkpoint-393` | not recorded | not recorded | no price: hardware not recorded |
+| Phi-3-mini 4-bit PTQ exports (BitsAndBytes, GPTQ, AWQ) | not recorded | not recorded | no price: hardware not recorded |
+| Phi-3-mini QLoRA SFT (`3` epochs) | not recorded | not recorded | no price: hardware not recorded |
+
+Where these come from: the quantization time and its split are the notebook cell timer and progress bars in [`images/4.png`](images/4.png), the download time is the progress bar in [`images/2.png`](images/2.png), the vLLM times are the `12-22` log lines `init engine (profile, create kv cache, warmup model) took 17.27 seconds` and `Total time: 4.4306 seconds` in [`docs/EXPLANATION.md`](docs/EXPLANATION.md), and the code SFT time is the progress bar `[393/393 1:04:45, Epoch 3/3]` in [`images/phi35_sft_results.png`](images/phi35_sft_results.png). GPU models and host names come from the `nvidia-smi` screenshots [`images/3.png`](images/3.png), [`images/1.png`](images/1.png), [`images/8.png`](images/8.png), [`images/11.png`](images/11.png), [`images/wx-c70a2cccdf05.webp`](images/wx-c70a2cccdf05.webp) (placed under the Phi-3.5-MoE QLoRA text of `docs/EXPLANATION.md`) and [`images/phi35_sft_gpu.png`](images/phi35_sft_gpu.png). The two offline rows were timed on 8 December 2026 by running steps 1 and 2 three times each. No row has a list price: the records name GPU models and host names but no Azure VM size or region, so no price from the Azure Retail Prices API (Linux pay-as-you-go, read 8 December 2026) applies. The figures leave out idle time between stages, storage and network charges, and the dataset downloads of the fine-tuning listings.
+
 ## Steps
 
 These steps run the offline checks and worked calculations on any machine, then point to the GPU code listings preserved in [`docs/EXPLANATION.md`](docs/EXPLANATION.md).
@@ -151,12 +171,12 @@ These steps run the offline checks and worked calculations on any machine, then 
 |---|---|---|---|---|
 | 1 | your machine | fetch this folder and run the `16` offline unit tests | `git clone`, `python -m unittest discover -s tests` | `< 1` second for tests |
 | 2 | your machine | recompute Phi-3.5-MoE parameters, 4-bit memory, and log totals | `python examples/phi_model_specs.py` | `< 1` second |
-| 3 | `1× H100` or `A100` `80 GB` GPU (`2× H100` for Phi-4 full SFT) | run the quantization, vLLM, or QLoRA listings from [`docs/EXPLANATION.md`](docs/EXPLANATION.md) | copy the listing for your target model into a local `.py` script | Phi-4 vLLM: `17.27` s init + `4.43` s batch; Phi-3.5-mini code SFT: `34` min `26` s (`393` steps); others not recorded |
+| 3 | `1× H100` or `A100` `80 GB` GPU (`2× H100` for Phi-4 full SFT) | run the quantization, vLLM, or QLoRA listings from [`docs/EXPLANATION.md`](docs/EXPLANATION.md) | copy the listing for your target model into a local `.py` script | Phi-4 Auto-Round quantization: `28` min `1.0` s; Phi-4 vLLM: `17.27` s init + `4.43` s batch; Phi-3.5-mini code SFT: `1` h `4` min `45` s (`393` steps); others not recorded |
 
 Prerequisites:
 
 - **Offline tests and calculator (Steps 1–2).** Python `3.10` or newer (standard library only; no GPU, network, or Azure account required). Tested on Python `3.13`.
-- **GPU hardware (Step 3).** `1× H100` or `A100` `80 GB` GPU for Phi-4 Auto-Round quantization (`37,640 MiB` peak), Phi-4 4-bit vLLM inference (`12,726 MiB` total VRAM), Phi-3.5-MoE QLoRA (`36.3 GB`), or Phi-3.5-mini QLoRA (`37,873 MiB`); `2× H100 80 GB` GPUs for Phi-4 `bf16` full fine-tuning (`63,208 MiB` + `67,526 MiB`).
+- **GPU hardware (Step 3).** `1× H100` or `A100` `80 GB` GPU for Phi-4 Auto-Round quantization (`25,563 MiB`), Phi-4 4-bit vLLM inference (`11,843 MiB` total VRAM), Phi-3.5-MoE QLoRA (`36.3 GB`), or Phi-3.5-mini QLoRA (`51,923 MiB`); `2× H100 NVL` GPUs for Phi-4 `bf16` full fine-tuning (`68,604 MiB` + `75,616 MiB`).
 - **Python packages (Step 3, as of the original records).** `torch`, `transformers` (`4.43.3` recorded for Phi-3.5-MoE), `accelerate`, `datasets`, `peft`, `trl`, `bitsandbytes`, `auto_round`, `vllm`, `optimum`, `autoawq`, `pandas`, and `scikit-learn`.
 - **Datasets (Step 3).** Public Hugging Face datasets `timdettmers/openassistant-guanaco`, `iamtarun/python_code_instructions_18k_alpaca`, and `c4`. Phi-4 full fine-tuning reads a private local file (`/root/Phi3.5_20241031_1question.csv`) not stored in this repository; provide your own `Question,Answer` CSV.
 
@@ -205,7 +225,7 @@ All GPU code listings remain verbatim in [`docs/EXPLANATION.md`](docs/EXPLANATIO
 
 - **Phi-4 4-bit Auto-Round GPTQ and vLLM inference:** load `microsoft/phi-4`, quantize with `AutoRound(bits=4, group_size=128, sym=True, nsamples=128, iters=256)`, save `format='auto_gptq'`, and serve via `vllm.LLM(..., max_model_len=2048, gpu_memory_utilization=0.15)`. Expect `Loading model weights took 8.5107 GB` and `11.89GiB` vLLM memory budget (Result 1).
 - **Phi-4 2-GPU `bf16` full fine-tuning:** configure `accelerate` (`distributed_type: MULTI_GPU`, `num_processes: 2`, `mixed_precision: bf16`), replace `/root/Phi3.5_20241031_1question.csv` with your CSV, and run the training and `checkpoint-epoch10` inference listings.
-- **Phi-3.5-MoE / Phi-3.5-mini / Phi-3-mini PTQ and QLoRA:** add top-level imports plus `compute_dtype = torch.bfloat16` and `attn_implementation = "flash_attention_2"` (or `"sdpa"`), then run the corresponding BitsAndBytes, Optimum GPTQ, AutoAWQ, or `SFTTrainer` listing. On `iamtarun/python_code_instructions_18k_alpaca`, expect `393` steps and validation loss near `0.67` at step `375` (Result 4); on `openassistant-guanaco` with Phi-3-mini, expect validation loss `1.282623` -> `1.262569` across steps `100` to `400` (Result 5).
+- **Phi-3.5-MoE / Phi-3.5-mini / Phi-3-mini PTQ and QLoRA:** add top-level imports plus `compute_dtype = torch.bfloat16` and `attn_implementation = "flash_attention_2"` (or `"sdpa"`), then run the corresponding BitsAndBytes, Optimum GPTQ, AutoAWQ, or `SFTTrainer` listing. On `iamtarun/python_code_instructions_18k_alpaca`, expect `393` steps and validation loss near `0.30` at step `375` (Result 4); on `openassistant-guanaco` with Phi-3-mini, expect validation loss `1.282623` -> `1.262569` across steps `100` to `400` (Result 5).
 
 ### If a step stops
 
