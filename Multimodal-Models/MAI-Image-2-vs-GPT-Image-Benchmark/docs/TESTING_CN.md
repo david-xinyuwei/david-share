@@ -10,7 +10,7 @@
 
 | 检查 | 命令 | 需要什么 | 证明了什么 | 证明不了什么 |
 |---|---|---|---|---|
-| 离线测试套件 | `python -m pytest tests -q` | Python、`requirements.txt`、`pytest`、LFS JSON/CSV/TXT | 95 个测试（1,237 个子测试）：覆盖执行器请求契约、归档 SHA-256 完整性、评分规则、账单计算、公开边界脱敏和渲染后的 README 版式 | Azure 在线端点是否接受请求或重现相同耗时 |
+| 离线测试套件 | `python -m pytest tests -q` | Python、`requirements.txt`、`pytest`、LFS JSON/CSV/TXT | 95 个测试（1,230 个子测试）：覆盖执行器请求契约、归档 SHA-256 完整性、评分规则、账单计算、公开边界脱敏和渲染后的 README 版式 | Azure 在线端点是否接受请求或重现相同耗时 |
 | 报告与证据一致性 | `python scripts/render_paired_report.py --check` | Python 与 LFS JSON/CSV | `README.md` 和 `README_CN.md` 与 `data/` 当前证据重新渲染的结果逐字节一致 | 画面主观美感或人工通读质量 |
 | 账单单价重算 | `python scripts/effective_prices.py data/billing-20260920 --check` | Python 与账单 JSON | `effective-prices.json` 与归档的 Azure Cost Management `ActualCost` 原始响应（`PreTaxCost` 除以计费 token）一致 | 未来公布目录价或客户协议折扣 |
 | 文字渲染评分（常规集） | `python scripts/score_text_rendering.py --check data/text-rendering-20260918/text-scoring.json` | Python 与文字评分 JSON | 全部 120 个样本得分可从归档转录按忽略空白规则离线重算 | 判读器在扭曲艺术字上零误差 |

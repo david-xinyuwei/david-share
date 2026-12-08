@@ -10,7 +10,7 @@ All seven commands run in `.github/workflows/mai-image-benchmark-ci.yml` with Py
 
 | Check | Command | Needs | Proves | Does not prove |
 |---|---|---|---|---|
-| Offline test suite | `python -m pytest tests -q` | Python, `requirements.txt`, `pytest`, LFS JSON/CSV/TXT | 95 tests (1,237 subtests) covering runner request contracts, archive SHA-256 integrity, scoring rules, invoice math, public-boundary redaction, and rendered README layout | that Azure endpoints accept live calls or reproduce latencies |
+| Offline test suite | `python -m pytest tests -q` | Python, `requirements.txt`, `pytest`, LFS JSON/CSV/TXT | 95 tests (1,230 subtests) covering runner request contracts, archive SHA-256 integrity, scoring rules, invoice math, public-boundary redaction, and rendered README layout | that Azure endpoints accept live calls or reproduce latencies |
 | Rendered report parity | `python scripts/render_paired_report.py --check` | Python and LFS JSON/CSV | `README.md` and `README_CN.md` match byte-for-byte what the archived evidence in `data/` renders | aesthetic quality or human read-through |
 | Invoice price derivation | `python scripts/effective_prices.py data/billing-20260920 --check` | Python and billing JSON | `effective-prices.json` equals `PreTaxCost` divided by billed tokens from the archived Azure Cost Management `ActualCost` response | future published list prices or negotiated discounts |
 | Text rendering scores (easy set) | `python scripts/score_text_rendering.py --check data/text-rendering-20260918/text-scoring.json` | Python and text-scoring JSON | all 120 sample scores match the saved judge transcriptions under the whitespace-insensitive scoring rule | that the judge has zero error on distorted glyphs |
