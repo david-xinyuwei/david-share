@@ -24,7 +24,7 @@ What the figure shows: the two-stage VAD architecture from [arXiv:2303.12077](ht
 
 4 things to know before you start:
 
-- **Dates and observed software versions.** The three 6-epoch UniAD logs were recorded on 12–13 November 2025 on an Azure [NC40ads_H100_v5](https://learn.microsoft.com/en-us/azure/virtual-machines/nc-h100-v5-series) VM (NVIDIA H100 NVL 94 GB; Azure region not recorded). Raw logs record `Python 3.9.25`, `PyTorch 2.0.1+cu118`, `TorchVision 0.15.2+cu118`, `MMCV 1.6.1`, `MMDetection 2.26.0`, `MMDetection3D 1.0.0rc6+609ee08`, and `NVCC 12.6` (`11.8` in `fp16_test.log`), with `FlashAttention 2.4.2` documented in the analysis report. The older setup notes in [docs/RESULTS.md](docs/RESULTS.md) list `python=3.8`, `mmcv-full==1.6.0`, and `mmdet==2.28.2`. The [VAD-Training/](VAD-Training/) chapter has its earliest repository commit on 18 May 2025 and was merged into this folder on 7 December 2026 without altering its content.
+- **Dates and observed software versions.** The three 6-epoch UniAD logs were recorded on 12–13 November 2025 on an Azure [NC40ads_H100_v5](https://learn.microsoft.com/en-us/azure/virtual-machines/nc-h100-v5-series) VM (NVIDIA H100 NVL 94 GB; Azure region Korea Central, from the host name `h100vm.koreacentral.cloudapp.azure.com` that the logs print). Raw logs record `Python 3.9.25`, `PyTorch 2.0.1+cu118`, `TorchVision 0.15.2+cu118`, `MMCV 1.6.1`, `MMDetection 2.26.0`, `MMDetection3D 1.0.0rc6+609ee08`, and `NVCC 12.6` (`11.8` in `fp16_test.log`), with `FlashAttention 2.4.2` documented in the analysis report. The older setup notes in [docs/RESULTS.md](docs/RESULTS.md) list `python=3.8`, `mmcv-full==1.6.0`, and `mmdet==2.28.2`. The [VAD-Training/](VAD-Training/) chapter has its earliest repository commit on 18 May 2025 and was merged into this folder on 7 December 2026 without altering its content.
 - **Validation limit and dataset scope.** All three UniAD runs trained 6 epochs × 323 iterations/epoch (1,938 steps total, `samples_per_gpu=1`, initialized from `ckpts/bevformer_r101_dcn_24ep.pth`) and saved the epoch-6 checkpoint, then stopped at validation step `0/81` with `torch._dynamo.exc.InternalTorchDynamoError` (`TypeError: cannot create weak reference to 'Box3DMode' object`). No validation mAP or NDS scores appear in the logs. Although the analysis document labels the split "NuScenes v1.0-trainval", 323 training iterations and 81 validation samples at batch size 1 match the size of NuScenes v1.0-mini. Multi-GPU figures (8 GPUs / 16 GPUs) are estimates, not multi-GPU runs; [VAD-Training/](VAD-Training/) is a technical walkthrough with no training scripts or GPU logs.
 - **Preserved code and script quirks.** Files under `01_Code/`, `02_Configs/`, and `04_Analysis_Scripts/` are kept unchanged as originally delivered: [01_Code/__init__.py](01_Code/__init__.py) does not import `FlashMultiheadAttention` (add `from .flash_attention import FlashMultiheadAttention, FlashCrossAttention` after copying into upstream UniAD); [02_Configs/base_track_map_flashattn.py](02_Configs/base_track_map_flashattn.py) inherits `./base_track_map.py`; and [04_Analysis_Scripts/generate_6epochs_comparison.py](04_Analysis_Scripts/generate_6epochs_comparison.py) reads from relative path `training_logs/` rather than `03_Logs/`.
 - **Git LFS result CSVs.** [05_Results/comparison_6epochs_15iter.csv](05_Results/comparison_6epochs_15iter.csv) and [05_Results/comparison_with_speedup.csv](05_Results/comparison_with_speedup.csv) are tracked via Git LFS; a clone without `git lfs pull` sees 129-byte pointer files, while the full raw logs live in `03_Logs/` and the offline tests recompute the 50 aligned samples directly from those logs.
@@ -34,7 +34,7 @@ What the figure shows: the two-stage VAD architecture from [arXiv:2303.12077](ht
 4 results, in the order of the work:
 
 1. [Decoder self-attention integration in UniAD](#result-1-decoder-self-attention-integration-in-uniad): FlashAttention-2 replaces only the 6 `DetectionTransformerDecoder` self-attention layers (`embed_dims=256`, `num_heads=8`, `loss_scale=512`), while the 6-layer BEV encoder and decoder cross-attention stay on sparse deformable attention.
-2. [Single-GPU H100 6-epoch training speed and VRAM](#result-2-single-gpu-h100-6-epoch-training-speed-and-vram): across 50 aligned 15-iteration samples over 6 epochs (323 iterations/epoch), `FP16 + FlashAttention-2` averages 3.1907 s/iter (`1.290x` vs FP32 4.1169 s/iter, `1.026x` vs FP16 3.2740 s/iter) and reduces memory from 48.32 GB to 39.91 GB (−17.4%, 8.41 GB saved), with per-epoch speedups in 1.287x–1.295x.
+2. [Single-GPU H100 6-epoch training speed and VRAM](#result-2-single-gpu-h100-6-epoch-training-speed-and-vram): across 50 aligned 15-iteration samples over 6 epochs (323 iterations/epoch), `FP16 + FlashAttention-2` averages 3.1907 s/iter (`1.290x` vs FP32 4.1169 s/iter, `1.026x` vs FP16 3.2740 s/iter) and reduces mean memory over all 192 logged iterations from 48.32 GB to 39.91 GB (−17.4%, 8.41 GB saved), with per-epoch speedups in 1.287x–1.295x.
 3. [Training convergence, gradient stability, and multi-GPU limits](#result-3-training-convergence-gradient-stability-and-multi-gpu-limits): 50-sample average loss drops from 115.67 (FP32) and 97.78 (FP16) to 93.69 (FP16 + FA2) with zero `loss: nan`, while FP16/FA2 gradient norms rise to 236.99 / 231.14 (vs FP32 83.05) and standard attention accounts for 15–20% of compute on 1 GPU; multi-GPU projections are ~1.38x (8 GPUs) and ~1.45x (16 GPUs).
 4. [VAD vectorized scene representation and planning constraints](#result-4-vad-vectorized-scene-representation-and-planning-constraints): compressing a `256×200×200` fused BEV grid into explicit polylines (100 map lines, 15 agent trajectories, 6 ego waypoints) reduces representation size to <25 KB, speeds up inference by 2–9× (~50 ms perception + vectorization, 3 ms planning), and applies 3 differentiable safety constraints (collision 1.5 m / 3 m, boundary <1 m, lane direction).
 
@@ -55,7 +55,7 @@ Limits: [01_Code/flash_attention.py](01_Code/flash_attention.py) forces `batch_f
 
 ### Result 2: Single-GPU H100 6-epoch training speed and VRAM
 
-All three configurations ran 6 epochs (323 iterations/epoch, 1,938 total steps) on 1 × NVIDIA H100 NVL (94 GB) on 12–13 November 2025. Averages below are over the 50 aligned 15-iteration samples computed by [04_Analysis_Scripts/generate_6epochs_comparison.py](04_Analysis_Scripts/generate_6epochs_comparison.py) and re-verified from the raw logs by `tests/test_offline.py`:
+All three configurations ran 6 epochs (323 iterations/epoch, 1,938 total steps) on 1 × NVIDIA H100 NVL (94 GB) on 12–13 November 2025. Averages below are over the 50 aligned 15-iteration samples computed by [04_Analysis_Scripts/generate_6epochs_comparison.py](04_Analysis_Scripts/generate_6epochs_comparison.py) and re-verified from the raw logs by `tests/test_offline.py`; the Memory Usage column is the mean over all 192 logged iterations of each run, as in the original report (the 50 samples give 48.33 GB, 41.20 GB and 39.91 GB):
 
 | Configuration | Avg Time/Iter | Avg Loss | Memory Usage | Speedup vs FP32 |
 |---|---:|---:|---:|---:|
@@ -77,13 +77,13 @@ Per-epoch speed stability across the same 50 samples:
 Excerpts from [03_Logs/fp32_test.log](03_Logs/fp32_test.log), [03_Logs/fp16_test.log](03_Logs/fp16_test.log), and [03_Logs/flashattn_test_6epochs.log](03_Logs/flashattn_test_6epochs.log) (Epoch 1 iter 30 and Epoch 6 iter 320, per-head loss fields omitted):
 
 ```text
-2025-11-12 13:14:55,497 - mmdet - INFO - Epoch [1][30/323] lr: 7.440e-05, time: 4.081, data_time: 0.101, memory: 49478, ..., loss: 181.5920, grad_norm: 116.24
-2025-11-12 15:52:53,976 - mmdet - INFO - Epoch [1][30/323] lr: 7.440e-05, time: 3.242, data_time: 0.093, memory: 42172, ..., loss: 150.8358, grad_norm: 149.32
-2025-11-13 01:40:12,789 - mmdet - INFO - Epoch [1][30/323] lr: 7.440e-05, time: 3.159, data_time: 0.027, memory: 40862, ..., loss: 135.8935, grad_norm: 136.23
-2025-11-13 03:22:18,208 - mmdet - INFO - Epoch [6][320/323] lr: 1.358e-05, time: 3.182, data_time: 0.031, memory: 40870, ..., loss: 74.0285, grad_norm: 231.60
+2025-11-12 13:14:55,497 - mmdet - INFO - Epoch [1][30/323] lr: 7.440e-05, time: 4.081, data_time: 0.101, memory: 49478, ..., loss: 181.5931, grad_norm: 116.2406
+2025-11-12 15:52:53,976 - mmdet - INFO - Epoch [1][30/323] lr: 7.440e-05, time: 3.242, data_time: 0.093, memory: 42172, ..., loss: 150.8363, grad_norm: 149.3243
+2025-11-13 01:40:12,789 - mmdet - INFO - Epoch [1][30/323] lr: 7.440e-05, time: 3.159, data_time: 0.027, memory: 40862, ..., loss: 135.8908, grad_norm: 136.2294
+2025-11-13 03:22:18,208 - mmdet - INFO - Epoch [6][320/323] lr: 1.358e-05, time: 3.182, data_time: 0.031, memory: 40870, ..., loss: 74.0285, grad_norm: 231.5983
 ```
 
-Wall-clock span from first logged iteration to Epoch 6 iter 320 dropped from 133.0 min (FP32) and 105.4 min (FP16) to 103.2 min (FP16 + FA2). Memory values reported in MMCV logs are peak allocated MiB (`49,492` MiB = 48.33 GiB for FP32, `42,206` MiB = 41.22 GiB for FP16, `40,870` MiB = 39.91 GiB for FA2); the original report rounds the 50-sample means to 48.32 GB, 41.20 GB, and 39.91 GB (8.41 GB / 17.4% reduction vs FP32). Across all non-NaN logged rows (192 FP32, 173 FP16, 149 FA2), mean iteration times are 4.1442 s, 3.3018 s, and 3.2244 s.
+Wall-clock span from first logged iteration to Epoch 6 iter 320 dropped from 133.0 min (FP32) and 106.0 min (FP16) to 103.1 min (FP16 + FA2). Memory values reported in MMCV logs are peak allocated MiB (`49,492` MiB = 48.33 GiB for FP32, `42,206` MiB = 41.22 GiB for FP16, `40,870` MiB = 39.91 GiB for FA2); the original report's 48.32 GB, 41.20 GB, and 39.91 GB (8.41 GB / 17.4% reduction vs FP32) are the means of all 192 logged iterations per run (MiB / 1024). Across all non-NaN logged rows (192 FP32, 173 FP16, 149 FA2), mean iteration times are 4.1442 s, 3.3018 s, and 3.2244 s.
 
 ### Result 3: Training convergence, gradient stability, and multi-GPU limits
 
@@ -115,9 +115,22 @@ The merged chapter [VAD-Training/](VAD-Training/) documents how VAD ([arXiv:2303
 
 Reported efficiency numbers in [VAD-Training/](VAD-Training/): scene representation drops from tens of MB (dense BEV grid) to `<25 KB`, inference runs `2–9×` faster, and perception + vectorization takes `~50 ms` while the Planning Transformer takes `3 ms` (AdamW `lr=2e-4`, `wd=0.01`, Cosine Annealing for 60 epochs, warm-up 1,000 iters). Note: the chapter states `> 10°` for the lane-direction threshold in the overview and `> 20°` in Section 5.1; both figures are kept as written in [VAD-Training/](VAD-Training/).
 
-<img src="VAD-Training/images/6.png" width="900" alt="Three real-world NuScenes driving scenarios from VAD-Training/images/6.png (arXiv:2303.12077), each showing six camera views on the left and the vectorized BEV polyline output on the right: Row 1 going straight through an intersection, Row 2 turning left onto a main road along gray lane boundaries, and Row 3 slowing and steering right to yield to pedestrians on a crosswalk.">
+<img src="VAD-Training/images/6.png" width="900" alt="Figure 3 of the VAD paper (arXiv:2303.12077), Illustration of Vectorized Planning Constraints: three top-down road sketches with a blue ego car and red cars; left, the Ego-Agent Collision Constraint marks longitudinal and lateral safety gaps; middle, the Ego-Boundary Overstepping Constraint marks a boundary safety gap to the lane edge; right, the Ego-Lane Directional Constraint uses the lane direction as guidance.">
 
-What the figure shows: qualitative NuScenes camera views paired with BEV motion and ego planning polylines from [arXiv:2303.12077](https://arxiv.org/pdf/2303.12077) (`VAD-Training/images/6.png`). Limits: [VAD-Training/](VAD-Training/) is an explanatory chapter covering architecture, 10 submodules, and dataset coordinate conversions (nuScenes, Lyft-Level5, KITTI, Waymo); it does not include training scripts or local GPU logs.
+What the figure shows: Figure 3 of [arXiv:2303.12077](https://arxiv.org/pdf/2303.12077) (`VAD-Training/images/6.png`), the paper's sketch of the three vectorized planning constraints that the table above lists as `L_col`, `L_bd` and `L_dir`: keep longitudinal and lateral distance to other cars, stay away from the lane boundary, and follow the direction of the nearest lane. Limits: [VAD-Training/](VAD-Training/) is an explanatory chapter covering architecture, 10 submodules, and dataset coordinate conversions (nuScenes, Lyft-Level5, KITTI, Waymo); it does not include training scripts or local GPU logs.
+
+### Time and cost
+
+| Stage | Where it ran | Time measured | Cost at list price |
+|---|---|---|---|
+| Offline tests, 14 tests (step 1) | your machine; Python 3 standard library only | under 1 second, measured on 8 December 2026 | no Azure charge |
+| Environment setup, NuScenes preparation, and copying the module and configs into UniAD (steps 2–3) | the training VM below; its logs load the conda environment `uniad` from `/root/anaconda3` | not recorded | 9.423 USD per hour (Korea Central) |
+| FP32 baseline training, 6 epochs (step 4) | 1 × H100 NVL 94 GB, Azure `NC40ads_H100_v5`, Korea Central | 134.1 minutes (12 November 2025, 13:12:38 to 15:26:45) | 21.06 USD |
+| FP16 baseline training, 6 epochs (step 4) | the same VM | 106.9 minutes (12 November 2025, 15:51:01 to 17:37:57) | 16.79 USD |
+| FP16 + FlashAttention-2 training, 6 epochs (step 4) | the same VM | 104.3 minutes (13 November 2025, 01:38:10 to 03:22:27) | 16.38 USD |
+| Regenerating the comparison CSV with `generate_6epochs_comparison.py` (step 6) | your machine; Python with `pandas` | not recorded | no Azure charge |
+
+Where these come from: each training time runs from the first time-stamped line of [03_Logs/fp32_test.log](03_Logs/fp32_test.log), [03_Logs/fp16_test.log](03_Logs/fp16_test.log) and [03_Logs/flashattn_test_6epochs.log](03_Logs/flashattn_test_6epochs.log) to its `Saving checkpoint at 6 epochs` line; validation then stopped at `0/81` after `elapsed: 0s`. All three logs print the host `h100vm.koreacentral.cloudapp.azure.com`, which gives the region, and [docs/RESULTS.md](docs/RESULTS.md) names the VM size. Cost is hours × 9.423 USD, the list price of `Standard_NC40ads_H100_v5` in Korea Central from the Azure Retail Prices API (Linux, pay-as-you-go, read on 8 December 2026); the three runs took 5.76 hours together, 54.23 USD. The cost section of [06_Documentation/UniAD_FlashAttention2_Complete_Analysis_6Epochs.md](06_Documentation/UniAD_FlashAttention2_Complete_Analysis_6Epochs.md) assumes 2.50 USD per hour for an H100 instead of this list price. [03_Logs/flashattn_test.log](03_Logs/flashattn_test.log) and [03_Logs/flashattn_test_latest.log](03_Logs/flashattn_test_latest.log) are earlier copies of the FP16 + FlashAttention-2 log, cut off in epoch 2 and epoch 4, and add no time. The figures do not include storage (OS disk and NuScenes data), network, the VM's idle time between runs, or multi-GPU training (step 5), which no log records. The offline tests were timed with Python 3.13.17 on a Windows VM: `unittest` reported 0.223 s for the 14 tests.
 
 ## Steps
 
@@ -222,7 +235,7 @@ python tools/train.py projects/configs/stage1_track_map/base_track_map_flashattn
 Expected log format from [03_Logs/flashattn_test_6epochs.log](03_Logs/flashattn_test_6epochs.log):
 
 ```text
-2025-11-13 01:40:12,789 - mmdet - INFO - Epoch [1][30/323] lr: 7.440e-05, eta: 2:00:09, time: 3.159, data_time: 0.027, memory: 40862, ..., loss: 135.8935, grad_norm: 136.23
+2025-11-13 01:40:12,789 - mmdet - INFO - Epoch [1][30/323] lr: 7.440e-05, eta: 2:00:09, time: 3.159, data_time: 0.027, memory: 40862, ..., loss: 135.8908, grad_norm: 136.2294
 2025-11-13 03:22:27,870 - mmdet - INFO - Saving checkpoint at 6 epochs
 ```
 

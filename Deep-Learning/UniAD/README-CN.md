@@ -24,7 +24,7 @@
 
 开始之前要知道 4 点：
 
-- **日期与实际软件版本。** 3 份 6-epoch UniAD 日志于 2025 年 11 月 12–13 日录制在 Azure [NC40ads_H100_v5](https://learn.microsoft.com/en-us/azure/virtual-machines/nc-h100-v5-series) 虚拟机上（NVIDIA H100 NVL 94 GB，Azure 区域未记录）。原始日志记录的环境为 `Python 3.9.25`、`PyTorch 2.0.1+cu118`、`TorchVision 0.15.2+cu118`、`MMCV 1.6.1`、`MMDetection 2.26.0`、`MMDetection3D 1.0.0rc6+609ee08`、`NVCC 12.6`（`fp16_test.log` 为 `11.8`），分析报告记录 `FlashAttention 2.4.2`。早期安装说明（[docs/RESULTS_CN.md](docs/RESULTS_CN.md)）中写的是 `python=3.8`、`mmcv-full==1.6.0` 与 `mmdet==2.28.2`。[VAD-Training/](VAD-Training/) 章节在仓库中的最早提交日期为 2025 年 5 月 18 日，于 2026 年 12 月 7 日按原貌并入本目录。
+- **日期与实际软件版本。** 3 份 6-epoch UniAD 日志于 2025 年 11 月 12–13 日录制在 Azure [NC40ads_H100_v5](https://learn.microsoft.com/en-us/azure/virtual-machines/nc-h100-v5-series) 虚拟机上（NVIDIA H100 NVL 94 GB，Azure 区域为 Korea Central，取自日志打印的主机名 `h100vm.koreacentral.cloudapp.azure.com`）。原始日志记录的环境为 `Python 3.9.25`、`PyTorch 2.0.1+cu118`、`TorchVision 0.15.2+cu118`、`MMCV 1.6.1`、`MMDetection 2.26.0`、`MMDetection3D 1.0.0rc6+609ee08`、`NVCC 12.6`（`fp16_test.log` 为 `11.8`），分析报告记录 `FlashAttention 2.4.2`。早期安装说明（[docs/RESULTS_CN.md](docs/RESULTS_CN.md)）中写的是 `python=3.8`、`mmcv-full==1.6.0` 与 `mmdet==2.28.2`。[VAD-Training/](VAD-Training/) 章节在仓库中的最早提交日期为 2025 年 5 月 18 日，于 2026 年 12 月 7 日按原貌并入本目录。
 - **验证阶段限制与数据集规模。** 3 组 UniAD 实验均完成 6 个 epoch × 每轮 323 次迭代（共 1,938 步，`samples_per_gpu=1`，加载预训练权重 `ckpts/bevformer_r101_dcn_24ep.pth`）并保存了第 6 个 epoch 的 checkpoint，但随后在进入验证步 `0/81` 时均因 `torch._dynamo.exc.InternalTorchDynamoError`（`TypeError: cannot create weak reference to 'Box3DMode' object`）中止，因此日志中不包含验证集 mAP 或 NDS 指标。分析报告把数据集标为「NuScenes v1.0-trainval」，但 batch size 为 1 时每轮 323 步训练与 81 帧验证集与 NuScenes v1.0-mini 的规模一致。多 GPU（8 卡 / 16 卡）数值属于文档估算，未经多卡实测；[VAD-Training/](VAD-Training/) 为原理与数据说明章节，不含训练脚本或 GPU 日志。
 - **既有代码与脚本保留原样。** `01_Code/`、`02_Configs/` 和 `04_Analysis_Scripts/` 中的文件均未改动：[01_Code/__init__.py](01_Code/__init__.py) 未导入 `FlashMultiheadAttention`（部署到上游 UniAD 后需自行补一行 `from .flash_attention import FlashMultiheadAttention, FlashCrossAttention`）；[02_Configs/base_track_map_flashattn.py](02_Configs/base_track_map_flashattn.py) 继承 `./base_track_map.py`；[04_Analysis_Scripts/generate_6epochs_comparison.py](04_Analysis_Scripts/generate_6epochs_comparison.py) 硬编码读取 `training_logs/` 目录而非 `03_Logs/`。
 - **Git LFS 结果文件。** [05_Results/comparison_6epochs_15iter.csv](05_Results/comparison_6epochs_15iter.csv) 与 [05_Results/comparison_with_speedup.csv](05_Results/comparison_with_speedup.csv) 使用 Git LFS 存储；未执行 `git lfs pull` 的克隆只能看到 129 字节指针文件，完整原始日志保存在 `03_Logs/`，离线测试会直接从日志复算全部 50 个对齐采样点。
@@ -34,7 +34,7 @@
 按工作的先后顺序，4 个结果：
 
 1. [UniAD 解码器自注意力集成](#结果-1uniad-解码器自注意力集成)：FlashAttention-2 仅替换 `DetectionTransformerDecoder` 的 6 层自注意力（`embed_dims=256`、`num_heads=8`、`loss_scale=512`），6 层 BEV 编码器与解码器交叉注意力保留稀疏可变形注意力。
-2. [单卡 H100 上 6 个 epoch 的训练速度与显存](#结果-2单卡-h100-上-6-个-epoch-的训练速度与显存)：在 6 个 epoch（每轮 323 次迭代）的 50 个每 15 iter 对齐采样点上，`FP16 + FlashAttention-2` 平均每次迭代 3.1907 秒（相对 FP32 的 4.1169 秒加速 `1.290x`，相对 FP16 的 3.2740 秒加速 `1.026x`），显存从 48.32 GB 降至 39.91 GB（降低 17.4%，节省 8.41 GB），逐轮加速比保持在 1.287x–1.295x。
+2. [单卡 H100 上 6 个 epoch 的训练速度与显存](#结果-2单卡-h100-上-6-个-epoch-的训练速度与显存)：在 6 个 epoch（每轮 323 次迭代）的 50 个每 15 iter 对齐采样点上，`FP16 + FlashAttention-2` 平均每次迭代 3.1907 秒（相对 FP32 的 4.1169 秒加速 `1.290x`，相对 FP16 的 3.2740 秒加速 `1.026x`），全部 192 次日志迭代的平均显存从 48.32 GB 降至 39.91 GB（降低 17.4%，节省 8.41 GB），逐轮加速比保持在 1.287x–1.295x。
 3. [训练收敛、梯度稳定性与多卡扩展边界](#结果-3训练收敛梯度稳定性与多卡扩展边界)：50 个采样点的平均 loss 从 115.67（FP32）和 97.78（FP16）降至 93.69（FP16 + FA2）且无 `loss: nan`；FP16/FA2 的梯度范数升至 236.99 / 231.14（FP32 为 83.05）；单卡下标准注意力只占 15–20% 算力，多卡估算加速比为 8 GPU ~1.38x、16 GPU ~1.45x。
 4. [VAD 向量化场景表征与规划安全约束](#结果-4vad-向量化场景表征与规划安全约束)：把 `256×200×200` 融合 BEV 栅格压缩为显式折线（100 条地图线、15 条目标轨迹、6 个自车路点）后，表征体积降至 <25 KB、推理提速 2–9×（感知与向量化约 50 ms，规划 3 ms），并引入 3 条可微安全约束（防碰撞 1.5 m / 3 m、防越界 <1 m、车道方向一致）。
 
@@ -55,7 +55,7 @@
 
 ### 结果 2：单卡 H100 上 6 个 epoch 的训练速度与显存
 
-3 组配置均于 2025 年 11 月 12–13 日在单块 NVIDIA H100 NVL（94 GB）上跑完 6 个 epoch（每轮 323 次迭代，共 1,938 步）。下表为 [04_Analysis_Scripts/generate_6epochs_comparison.py](04_Analysis_Scripts/generate_6epochs_comparison.py) 采样并由 `tests/test_offline.py` 从原始日志独立复算的 50 个每 15 iter 对齐采样点均值：
+3 组配置均于 2025 年 11 月 12–13 日在单块 NVIDIA H100 NVL（94 GB）上跑完 6 个 epoch（每轮 323 次迭代，共 1,938 步）。下表为 [04_Analysis_Scripts/generate_6epochs_comparison.py](04_Analysis_Scripts/generate_6epochs_comparison.py) 采样并由 `tests/test_offline.py` 从原始日志独立复算的 50 个每 15 iter 对齐采样点均值；显存一列与原分析报告一致，取每次运行全部 192 次日志迭代的均值（50 个采样点的均值为 48.33 GB、41.20 GB 和 39.91 GB）：
 
 | 配置 | 平均迭代耗时 | 平均 Loss | 显存占用 | 相对 FP32 加速比 |
 |---|---:|---:|---:|---:|
@@ -77,13 +77,13 @@
 摘自 [03_Logs/fp32_test.log](03_Logs/fp32_test.log)、[03_Logs/fp16_test.log](03_Logs/fp16_test.log) 和 [03_Logs/flashattn_test_6epochs.log](03_Logs/flashattn_test_6epochs.log) 的原始记录（Epoch 1 iter 30 与 Epoch 6 iter 320，省略各任务头分项 loss）：
 
 ```text
-2025-11-12 13:14:55,497 - mmdet - INFO - Epoch [1][30/323] lr: 7.440e-05, time: 4.081, data_time: 0.101, memory: 49478, ..., loss: 181.5920, grad_norm: 116.24
-2025-11-12 15:52:53,976 - mmdet - INFO - Epoch [1][30/323] lr: 7.440e-05, time: 3.242, data_time: 0.093, memory: 42172, ..., loss: 150.8358, grad_norm: 149.32
-2025-11-13 01:40:12,789 - mmdet - INFO - Epoch [1][30/323] lr: 7.440e-05, time: 3.159, data_time: 0.027, memory: 40862, ..., loss: 135.8935, grad_norm: 136.23
-2025-11-13 03:22:18,208 - mmdet - INFO - Epoch [6][320/323] lr: 1.358e-05, time: 3.182, data_time: 0.031, memory: 40870, ..., loss: 74.0285, grad_norm: 231.60
+2025-11-12 13:14:55,497 - mmdet - INFO - Epoch [1][30/323] lr: 7.440e-05, time: 4.081, data_time: 0.101, memory: 49478, ..., loss: 181.5931, grad_norm: 116.2406
+2025-11-12 15:52:53,976 - mmdet - INFO - Epoch [1][30/323] lr: 7.440e-05, time: 3.242, data_time: 0.093, memory: 42172, ..., loss: 150.8363, grad_norm: 149.3243
+2025-11-13 01:40:12,789 - mmdet - INFO - Epoch [1][30/323] lr: 7.440e-05, time: 3.159, data_time: 0.027, memory: 40862, ..., loss: 135.8908, grad_norm: 136.2294
+2025-11-13 03:22:18,208 - mmdet - INFO - Epoch [6][320/323] lr: 1.358e-05, time: 3.182, data_time: 0.031, memory: 40870, ..., loss: 74.0285, grad_norm: 231.5983
 ```
 
-从首个日志迭代到 Epoch 6 iter 320 的实际墙钟耗时从 133.0 分钟（FP32）和 105.4 分钟（FP16）降至 103.2 分钟（FP16 + FA2）。MMCV 日志中的 `memory` 字段为峰值分配显存 MiB（FP32 `49,492` MiB = 48.33 GiB、FP16 `42,206` MiB = 41.22 GiB、FA2 `40,870` MiB = 39.91 GiB）；原分析报告将 50 个采样点均值取整记作 48.32 GB、41.20 GB 和 39.91 GB（相对 FP32 节省 8.41 GB / 17.4%）。按全部非 NaN 日志行统计（FP32 192 行、FP16 173 行、FA2 149 行），平均迭代耗时分别为 4.1442 s、3.3018 s 与 3.2244 s。
+从首个日志迭代到 Epoch 6 iter 320 的实际墙钟耗时从 133.0 分钟（FP32）和 106.0 分钟（FP16）降至 103.1 分钟（FP16 + FA2）。MMCV 日志中的 `memory` 字段为峰值分配显存 MiB（FP32 `49,492` MiB = 48.33 GiB、FP16 `42,206` MiB = 41.22 GiB、FA2 `40,870` MiB = 39.91 GiB）；原分析报告的 48.32 GB、41.20 GB 和 39.91 GB（相对 FP32 节省 8.41 GB / 17.4%）是每次运行全部 192 次日志迭代的均值（MiB / 1024）。按全部非 NaN 日志行统计（FP32 192 行、FP16 173 行、FA2 149 行），平均迭代耗时分别为 4.1442 s、3.3018 s 与 3.2244 s。
 
 ### 结果 3：训练收敛、梯度稳定性与多卡扩展边界
 
@@ -115,9 +115,22 @@
 
 [VAD-Training/](VAD-Training/) 中给出的效率指标：场景表征从数十 MB 的稠密 BEV 栅格压缩至 `<25 KB`，推理提速 `2–9×`，感知与向量化耗时约 `50 ms`，Planning Transformer 耗时 `3 ms`（训练配置：AdamW `lr=2e-4`、`wd=0.01`，60 epoch Cosine Annealing，预热 1,000 iter）。注：该章节概览段将车道方向约束阈值写为 `> 10°`，第 5.1 节写为 `> 20°`，本文按 [VAD-Training/](VAD-Training/) 原文一并保留。
 
-<img src="VAD-Training/images/6.png" width="900" alt="来自 VAD-Training/images/6.png（arXiv:2303.12077）的三组真实 NuScenes 街景案例，每行左侧为 6 路相机画面，右侧为 BEV 向量化折线输出：第 1 行直行通过十字路口，第 2 行沿灰色车道边界左转进入主干道，第 3 行在斑马线前减速并轻微向右绕行礼让行人。">
+<img src="VAD-Training/images/6.png" width="900" alt="VAD 论文（arXiv:2303.12077）的 Figure 3「Illustration of Vectorized Planning Constraints」：三幅俯视道路示意图，蓝色为自车，红色为他车；左图 Ego-Agent Collision Constraint 标出纵向和横向安全距离；中图 Ego-Boundary Overstepping Constraint 标出自车到车道边界的安全距离；右图 Ego-Lane Directional Constraint 以车道方向作为引导。">
 
-图里展示的是 [arXiv:2303.12077](https://arxiv.org/pdf/2303.12077) 的 NuScenes 实景与 BEV 运动/规划折线对比（`VAD-Training/images/6.png`）。局限：[VAD-Training/](VAD-Training/) 为架构拆解、10 个可学习子模块与多数据集坐标系转换（nuScenes、Lyft-Level5、KITTI、Waymo）说明章节，未附带可运行训练脚本或本机 GPU 日志。
+图里画的是 [arXiv:2303.12077](https://arxiv.org/pdf/2303.12077) 的 Figure 3（`VAD-Training/images/6.png`），即上表中 `L_col`、`L_bd`、`L_dir` 三条向量化规划约束的示意：与他车保持纵向和横向距离，远离车道边界，沿最近车道的方向行驶。局限：[VAD-Training/](VAD-Training/) 为架构拆解、10 个可学习子模块与多数据集坐标系转换（nuScenes、Lyft-Level5、KITTI、Waymo）说明章节，未附带可运行训练脚本或本机 GPU 日志。
+
+### 耗时与费用
+
+| 阶段 | 运行位置 | 实测耗时 | 按目录价计算的费用 |
+|---|---|---|---|
+| 离线测试，共 14 项（第 1 步） | 本机，只用 Python 3 标准库 | 不到 1 秒，2026 年 12 月 8 日实测 | 不产生 Azure 费用 |
+| 搭建环境、准备 NuScenes 数据、把模块和配置复制进 UniAD（第 2–3 步） | 下面的训练虚拟机；训练日志从 `/root/anaconda3` 加载 conda 环境 `uniad` | 未记录 | 每小时 9.423 美元（Korea Central） |
+| FP32 基线训练，6 个 epoch（第 4 步） | 单块 H100 NVL 94 GB，Azure `NC40ads_H100_v5`，Korea Central | 134.1 分钟（2025 年 11 月 12 日 13:12:38 至 15:26:45） | 21.06 美元 |
+| FP16 基线训练，6 个 epoch（第 4 步） | 同一台虚拟机 | 106.9 分钟（2025 年 11 月 12 日 15:51:01 至 17:37:57） | 16.79 美元 |
+| FP16 + FlashAttention-2 训练，6 个 epoch（第 4 步） | 同一台虚拟机 | 104.3 分钟（2025 年 11 月 13 日 01:38:10 至 03:22:27） | 16.38 美元 |
+| 用 `generate_6epochs_comparison.py` 重新生成对比 CSV（第 6 步） | 本机，需要装有 `pandas` 的 Python | 未记录 | 不产生 Azure 费用 |
+
+数据来源：每次训练的耗时，从 [03_Logs/fp32_test.log](03_Logs/fp32_test.log)、[03_Logs/fp16_test.log](03_Logs/fp16_test.log) 和 [03_Logs/flashattn_test_6epochs.log](03_Logs/flashattn_test_6epochs.log) 第一行带时间戳的日志算到 `Saving checkpoint at 6 epochs` 这一行；随后验证在 `0/81` 处中止，日志记录 `elapsed: 0s`。3 份日志都打印了主机名 `h100vm.koreacentral.cloudapp.azure.com`，区域由此得出；虚拟机规格见 [docs/RESULTS_CN.md](docs/RESULTS_CN.md)。费用等于小时数乘以 9.423 美元，这是 Azure Retail Prices API 给出的 `Standard_NC40ads_H100_v5` 在 Korea Central 的目录价（Linux，按需付费，2026 年 12 月 8 日读取）；3 次训练合计 5.76 小时、54.23 美元。[06_Documentation/UniAD_FlashAttention2_Complete_Analysis_6Epochs.md](06_Documentation/UniAD_FlashAttention2_Complete_Analysis_6Epochs.md) 的费用一节按 H100 每小时 2.50 美元估算，用的不是这个目录价。[03_Logs/flashattn_test.log](03_Logs/flashattn_test.log) 和 [03_Logs/flashattn_test_latest.log](03_Logs/flashattn_test_latest.log) 是同一份 FP16 + FlashAttention-2 日志的早期副本，分别截止在第 2 和第 4 个 epoch，不另计时间。以上数字不含存储（系统盘和 NuScenes 数据）、网络、两次训练之间虚拟机的空闲时间，也不含没有日志记录的多卡训练（第 5 步）。离线测试在一台 Windows 虚拟机上用 Python 3.13.17 计时：`unittest` 报告 14 项测试用时 0.223 秒。
 
 ## 操作步骤
 
@@ -222,7 +235,7 @@ python tools/train.py projects/configs/stage1_track_map/base_track_map_flashattn
 [03_Logs/flashattn_test_6epochs.log](03_Logs/flashattn_test_6epochs.log) 中的预期日志格式：
 
 ```text
-2025-11-13 01:40:12,789 - mmdet - INFO - Epoch [1][30/323] lr: 7.440e-05, eta: 2:00:09, time: 3.159, data_time: 0.027, memory: 40862, ..., loss: 135.8935, grad_norm: 136.23
+2025-11-13 01:40:12,789 - mmdet - INFO - Epoch [1][30/323] lr: 7.440e-05, eta: 2:00:09, time: 3.159, data_time: 0.027, memory: 40862, ..., loss: 135.8908, grad_norm: 136.2294
 2025-11-13 03:22:27,870 - mmdet - INFO - Saving checkpoint at 6 epochs
 ```
 
