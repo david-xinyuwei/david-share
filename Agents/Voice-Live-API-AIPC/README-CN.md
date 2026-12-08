@@ -21,6 +21,10 @@
 
 实测结论见[实现效果](#实现效果)。连接模式、调用路径、架构、可执行资产与 24 个工具清单见[技术栈与架构](#技术栈与架构)。在 Windows 本机安装、测试和运行的完整步骤见[操作步骤](#操作步骤)。详细测试范围见 [docs/TESTING_CN.md](docs/TESTING_CN.md)，Microsoft Graph 邮件配置见 [docs/GRAPH-MAIL-SETUP_CN.md](docs/GRAPH-MAIL-SETUP_CN.md)，交付边界见 [docs/DELIVERY-CONTRACT_CN.md](docs/DELIVERY-CONTRACT_CN.md)。
 
+<img src="images/voice-live-aipc-architecture.svg" width="900" alt="应用架构图，分三栏：Windows AIPC 一栏是 Tkinter 与 PyAudio 应用、Agent core、24 个已注册的本机工具、Windows API 和一次性确认边界；Azure 语音编排一栏以 Azure Voice Live WebSocket 为默认且经过验证的路径，Azure OpenAI Realtime 和 Foundry Agent 为可选路径；工具调用的外部服务一栏是 WebIQ Web Search、Microsoft Graph API、Azure OpenAI chat / image，以及 Open-Meteo、RSS 和行情接口。">
+
+图里画的是应用的每一部分在哪里运行。左侧一栏是 Windows AIPC，也就是本机执行边界：Tkinter 与 PyAudio 应用（界面、PCM16 音频、摄像头）、Agent core、24 个已注册的本机工具，以及它们调用的 Windows API（Core Audio、WMI/CIM、PowrProf、Win32、OpenCV）；产生受保护的副作用之前，一次性确认边界要求用户在后续轮次用不变的参数确认。Azure 语音编排一栏里，蓝色实线是默认且经过验证的路径，从应用经过 Azure Voice Live WebSocket（`gpt-realtime`、神经音色、`gpt-4o-transcribe`、Semantic VAD）到本机工具；紫色虚线从 Agent core 通往可选的 Azure OpenAI Realtime 和 Foundry Agent 模式。工具调用的外部服务一栏里，绿色工具连线通往 WebIQ Web Search 和 Microsoft Graph API（MSAL delegated `Mail.Send`），这一栏还有 Azure OpenAI chat / image，以及 Open-Meteo、RSS 和行情接口。这是原创的解释图。
+
 开始之前要知道 4 点：
 
 - **验证日期与版本：** 实时服务验证采集于 2026-08-23，环境为 Windows 11、Python `3.11.9`、`azure-ai-voicelive==1.3.0`、`gpt-realtime` 部署版本 `2025-08-28`、API 版本 `2026-04-10`；`1.1.0` 发布与打包可执行文件自检采集于 2026-08-26，打包工具为 `pyinstaller==6.22.0`。
@@ -127,6 +131,18 @@
 ### 结果 5：PyInstaller Windows onedir 打包通过无副作用自检
 
 2026-08-26 在 Windows 上使用 Python `3.11.9` 与 `pyinstaller==6.22.0` 执行 `PyInstaller --noconfirm --clean VoiceLiveAgent-dir.spec`，产出 `dist/VoiceLiveAgent/VoiceLiveAgent.exe`（16,099,606 字节）。执行 `VoiceLiveAgent.exe --self-check` 通过 17 项检查、0 项失败（`SELF_CHECK=PASS`），无副作用（`side_effects: []`），记录见 [evidence/publication-validation.json](evidence/publication-validation.json)。可执行包不提交到 Git，所记哈希只证明该次构建结果，不代表跨机器逐字节可复现构建保证。
+
+### 耗时与费用
+
+| 阶段 | 运行位置 | 实测耗时 | 按目录价计算的费用 |
+|---|---|---|---|
+| 离线门禁与 63 项 pytest 测试（第 1 步） | 你的 Windows PC；CI 在 GitHub 托管的 `windows-latest` 上用 Python 3.11、3.12、3.13 运行 | 未记录 | 无 Azure 费用：不调用 Azure |
+| Voice Live 会话接受 24 个工具（结果 1，第 3 步），2026-08-23 | Windows 11 PC，Python 3.11.9，连接一个 Microsoft Foundry 资源上的 Azure Voice Live（`gpt-realtime` 版本 `2025-08-28`）；区域未记录 | 未记录 | 未记录：不用 Azure 虚拟机，也没有记录 Voice Live 的用量或价格 |
+| 六项外部提供方冒烟检查，`scripts/smoke_tools.py`（结果 3，第 3 步），2026-08-23 | Windows 11 PC，Python 3.11.9；提供方为 IANA tzdata、Open-Meteo、腾讯行情（Yahoo 返回 HTTP 403 后的降级）和 WebIQ（含 RSS 超时后的降级） | 未记录 | 未记录：不用 Azure 虚拟机，也没有记录 WebIQ 的用量或价格 |
+| 一次录屏运行中的四个 GUI 场景（结果 2，第 4 步） | Windows AIPC，调用 Azure Voice Live、识别摄像头画面用的 Azure OpenAI chat deployment、Microsoft Graph 和 WebIQ | 整次运行未记录；音量截图上 `get_system_volume` 用时 0.12 秒，`set_system_volume` 用时 0.33 秒 | 未记录：不用 Azure 虚拟机，也没有记录 Voice Live、Azure OpenAI 或 WebIQ 的用量或价格 |
+| PyInstaller onedir 构建与 `--self-check`（结果 5，第 6 步），2026-08-26 | Windows PC，记录为 `Windows-10-10.0.26200-SP0`，Python 3.11.9，`pyinstaller==6.22.0` | 未记录 | 无 Azure 费用：本机构建，自检不发起实时调用 |
+
+数据来源：实时会话和冒烟检查的日期、机器与版本来自 [evidence/live-validation.json](evidence/live-validation.json)；场景运行来自 [evidence/scenario-screenshots.json](evidence/scenario-screenshots.json)，其中两次工具调用的用时读自 [images/scenario-volume-control.png](images/scenario-volume-control.png) 上的工具卡片；打包构建来自 [evidence/publication-validation.json](evidence/publication-validation.json)；离线测试和 CI 矩阵来自 [docs/TESTING_CN.md](docs/TESTING_CN.md)。这些文件都没有记录各阶段的耗时、Azure 区域、Voice Live、Azure OpenAI 或 WebIQ 的用量，也没有记录价格。应用运行在你自己的 Windows PC 上，没有哪个阶段用到 Azure 虚拟机，因此不适用虚拟机目录价，表中也没有算出的费用；表中未计入 Voice Live、Azure OpenAI 和 WebIQ 的用量。
 
 ## 技术栈与架构
 
@@ -239,6 +255,9 @@
 - **Python：** Python 3.11、3.12 或 3.13（实测验证使用 `3.11.9`，CI 矩阵覆盖 `3.11`/`3.12`/`3.13`）。
 - **Azure 资源：** 位于 [Voice Live 支持区域](https://learn.microsoft.com/azure/ai-services/speech-service/regions?tabs=voice-live#regions) 的 [Microsoft Foundry 资源](https://learn.microsoft.com/azure/ai-services/multi-service-resource)。
 - **Entra 角色（无密钥认证）：** 账号在目标 Foundry 资源上拥有 `Cognitive Services User` 与 `Foundry User`。
+- **工具：** Git；无密钥认证还需要 Azure CLI。仓库没有记录这两个工具的版本。Python 依赖锁定在 `requirements.txt` 中，包括 `azure-ai-voicelive[aiohttp]==1.3.0`、`openai[realtime]==3.0.0` 和 `msal==1.37.0`；运行离线测试和打包时还要安装 `requirements-dev.txt`，包括 `pytest==9.0.3`、`pip-audit==2.9.0` 和 `pyinstaller==6.22.0`。
+- **可选账号与密钥：** 摄像头画面分析和新闻简报需要一个 Azure OpenAI chat deployment；网页、购物和壁纸搜索需要 `WEBIQ_API_KEY`；Graph 邮件需要一个授予 delegated `Mail.Send` 的 Microsoft Entra Public Client 应用（第 5 步）。
+- **费用：** 应用运行在你自己的 Windows PC 上，不产生 Azure 虚拟机费用；仓库没有记录 Voice Live 或 Azure OpenAI 的用量，也没有记录价格（见[耗时与费用](#耗时与费用)）。
 
 ### 1. 获取代码、安装依赖并运行离线测试
 

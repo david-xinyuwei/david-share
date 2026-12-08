@@ -21,6 +21,10 @@ A desktop voice agent needs low-latency cloud speech coordination while keeping 
 
 The measured answers are under [Results](#results). Connection modes, call paths, architecture, executable assets, and the 24-tool surface are under [Technology stack and architecture](#technology-stack-and-architecture). To install, test, and run the application on Windows, follow the [Steps](#steps). Detailed verification scope is in [docs/TESTING.md](docs/TESTING.md), Microsoft Graph mail configuration in [docs/GRAPH-MAIL-SETUP.md](docs/GRAPH-MAIL-SETUP.md), and delivery boundaries in [docs/DELIVERY-CONTRACT.md](docs/DELIVERY-CONTRACT.md).
 
+<img src="images/voice-live-aipc-architecture.svg" width="900" alt="Architecture of the application in three bands: the Windows AIPC with the Tkinter and PyAudio app, the agent core, the 24 registered local tools, the Windows APIs and a one-time confirmation boundary; Azure voice orchestration with the Azure Voice Live WebSocket as the default validated path and Azure OpenAI Realtime and a Foundry Agent as optional paths; and the tool-owned external services WebIQ Web Search, Microsoft Graph API, Azure OpenAI chat and image, and Open-Meteo, RSS and market APIs.">
+
+What the figure shows: where each part of the application runs. The left band is the Windows AIPC, the local execution boundary: the Tkinter and PyAudio app (UI, PCM16 audio, camera), the agent core, the 24 registered local tools and the Windows APIs they call (Core Audio, WMI/CIM, PowrProf, Win32, OpenCV); before a protected side effect, the one-time confirmation boundary requires a later user turn with unchanged arguments. In the Azure voice orchestration band, the solid blue path, the default and validated one, runs from the app through the Azure Voice Live WebSocket (`gpt-realtime`, neural voice, `gpt-4o-transcribe`, Semantic VAD) to the local tools, and the dashed purple paths run from the agent core to the optional Azure OpenAI Realtime and Foundry Agent modes. The band of tool-owned external services holds WebIQ Web Search and the Microsoft Graph API (MSAL delegated `Mail.Send`), which the green tool paths reach, plus Azure OpenAI chat and image, and Open-Meteo, RSS and market APIs. It is an original explanatory diagram.
+
 Four things to know before you start:
 
 - **Validation date and versions:** live service validation was captured on 23 August 2026 on Windows 11 with Python `3.11.9`, `azure-ai-voicelive==1.3.0`, `gpt-realtime` deployment version `2025-08-28`, and API version `2026-04-10`; release `1.1.0` and the packaged executable self-check were captured on 26 August 2026 with `pyinstaller==6.22.0`.
@@ -127,6 +131,18 @@ Running `scripts/pre_delivery_check.py` executes four deterministic gate scripts
 ### Result 5: The PyInstaller Windows onedir build passes its non-mutating self-check
 
 On 26 August 2026, `PyInstaller --noconfirm --clean VoiceLiveAgent-dir.spec` built `dist/VoiceLiveAgent/VoiceLiveAgent.exe` (16,099,606 bytes) on Windows with Python `3.11.9` and `pyinstaller==6.22.0`. Running `VoiceLiveAgent.exe --self-check` passed 17 checks with 0 failures (`SELF_CHECK=PASS`) and `side_effects: []`, recorded in [evidence/publication-validation.json](evidence/publication-validation.json). The executable is not published in Git, and the recorded package hash covers that single build rather than guaranteeing bit-for-bit reproducible binaries across machines.
+
+### Time and cost
+
+| Stage | Where it ran | Time measured | Cost at list price |
+|---|---|---|---|
+| Offline gates and the 63 pytest tests (step 1) | Your Windows PC; CI runs them on GitHub-hosted `windows-latest` with Python 3.11, 3.12 and 3.13 | not recorded | no Azure charge: no Azure call |
+| Voice Live session with 24 tools accepted (Result 1, step 3), 23 August 2026 | Windows 11 PC with Python 3.11.9, connected to Azure Voice Live on one Microsoft Foundry resource (`gpt-realtime` version `2025-08-28`); region not recorded | not recorded | not recorded: no Azure VM, and no Voice Live usage or price is recorded |
+| Six external-provider smoke checks, `scripts/smoke_tools.py` (Result 3, step 3), 23 August 2026 | Windows 11 PC with Python 3.11.9; providers IANA tzdata, Open-Meteo, Tencent Stock Quote (the fallback after Yahoo HTTP 403) and WebIQ (including the fallback after RSS timeouts) | not recorded | not recorded: no Azure VM, and no WebIQ usage or price is recorded |
+| Four GUI scenarios in one recorded run (Result 2, step 4) | Windows AIPC, calling Azure Voice Live, an Azure OpenAI chat deployment for the camera frame, Microsoft Graph and WebIQ | not recorded for the run; on the volume screenshot `get_system_volume` took 0.12 s and `set_system_volume` 0.33 s | not recorded: no Azure VM, and no Voice Live, Azure OpenAI or WebIQ usage or price is recorded |
+| PyInstaller onedir build and `--self-check` (Result 5, step 6), 26 August 2026 | Windows PC recorded as `Windows-10-10.0.26200-SP0`, Python 3.11.9, `pyinstaller==6.22.0` | not recorded | no Azure charge: local build, and the self-check makes no live call |
+
+Where these come from: the date, machine and versions of the live session and of the smoke checks come from [evidence/live-validation.json](evidence/live-validation.json); the scenario run comes from [evidence/scenario-screenshots.json](evidence/scenario-screenshots.json), and its two tool-call times from the tool cards in [images/scenario-volume-control.png](images/scenario-volume-control.png); the package build comes from [evidence/publication-validation.json](evidence/publication-validation.json); the offline tests and the CI matrix come from [docs/TESTING.md](docs/TESTING.md). None of these files records how long a stage took, an Azure region, Voice Live, Azure OpenAI or WebIQ usage, or a price. The application runs on your own Windows PC and no stage uses an Azure VM, so no VM list price applies and no row has a computed cost; Voice Live, Azure OpenAI and WebIQ usage is not included.
 
 ## Technology stack and architecture
 
@@ -239,6 +255,9 @@ Follow these steps on Windows to verify the offline gates first and then run the
 - **Python:** Python 3.11, 3.12, or 3.13 (tested with `3.11.9` in live validation and `3.11`/`3.12`/`3.13` in CI).
 - **Azure resource:** a [Microsoft Foundry resource](https://learn.microsoft.com/azure/ai-services/multi-service-resource) in a [Voice Live supported region](https://learn.microsoft.com/azure/ai-services/speech-service/regions?tabs=voice-live#regions).
 - **Entra roles (for keyless auth):** `Cognitive Services User` and `Foundry User` on the Foundry resource.
+- **Tools:** Git, and the Azure CLI for keyless authentication; the repository records neither version. The Python packages are pinned in `requirements.txt`, among them `azure-ai-voicelive[aiohttp]==1.3.0`, `openai[realtime]==3.0.0` and `msal==1.37.0`; the offline tests and the package build also install `requirements-dev.txt`, among them `pytest==9.0.3`, `pip-audit==2.9.0` and `pyinstaller==6.22.0`.
+- **Optional accounts and keys:** an Azure OpenAI chat deployment for camera analysis and news briefings, a `WEBIQ_API_KEY` for web, shopping and wallpaper search, and a Microsoft Entra public-client app with delegated `Mail.Send` for Graph mail (step 5).
+- **Cost:** the application runs on your own Windows PC, so no Azure VM is billed; the repository records no Voice Live or Azure OpenAI usage and no price ([Time and cost](#time-and-cost)).
 
 ### 1. Get the code, install dependencies, and run the offline tests
 
