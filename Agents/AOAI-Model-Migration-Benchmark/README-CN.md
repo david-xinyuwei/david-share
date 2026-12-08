@@ -114,7 +114,9 @@
 
 PTU 内置溢出（spillover）仅在请求收到 HTTP 429 失败后才触发，每次溢出需承担 `retry-after-ms` 延迟（通常 1–10 s）。三层架构结合 Azure Monitor 告警（`80%` 警告 / `95%` 严重 / HTTP 429）、基于 [`apim-policy-ptu-routing.xml`](apim-policy-ptu-routing.xml) 的 APIM 主动路由（读取 `x-ratelimit-remaining-tokens`、将 `ptu-utilization` 缓存 60 s、利用率 `>= 95%` 时直切 `paygo-backend`、429 时以 `buffer-response="false"` 重试一次以保持流式 TTFT），并保留内置 spillover 作为兜底安全网。
 
-<img src="images/azure_monitor_full_dashboard.png" width="900" alt="2026 年 3 月 30 日 East US 2 上 gpt-5.4-nano PAYGO 验证的四格 Azure Monitor 仪表板图：总请求数峰值 85、5 分钟 Token Transaction 峰值 64,425、平均延迟 300 到 380 ms、按 950K TPM 上限计算的 TPM 利用率峰值 6.78%。">
+<img src="images/azure_monitor_full_dashboard.png" width="900" alt="标题为 Sample Azure Monitor Data 的八格 Azure Monitor 仪表板图：总请求数、Token Transaction、平均延迟、TPM 利用率等八个面板，数值为示例（总请求数峰值 60、5 分钟 Token Transaction 约 51,000、TPM 利用率约占 950K 的 5.4%）。">
+
+图里画的是监控入门套件绘制的八个面板。图中数值是示例数据，图的副标题就是 Sample Azure Monitor Data，不是 2026 年 3 月 30 日的实测值；实测值见下表。
 
 | 验证层（2026 年 3 月 30 日，East US 2 `gpt-5.4-nano`） | 测试输入与范围 | 实测结果 | 资产 |
 |---|---|---|---|
@@ -140,7 +142,7 @@ Results:
 
 测试于 2026 年 4 月 5 日在 Sweden Central 使用 `gpt-5.4`（`2026-03-05`，GlobalStandard，`reasoning_effort=none`，`stream=True`，Standard 与 Priority 交替发送，`216` 条记录 IQR 去噪）完成。完整表格、SLA 核验与成本效益分析见 [`AOAI-Priority-Processing-Benchmark/README-CN.md`](AOAI-Priority-Processing-Benchmark/README-CN.md)。
 
-<img src="AOAI-Priority-Processing-Benchmark/images/priority_processing_benchmark.png" width="900" alt="2026 年 4 月 5 日 gpt-5.4 Standard PAYGO 与 Priority Processing 基准对比图，展示不同输出长度与并发负载下的 TPS、E2E 延迟和 P95 尾延迟，Priority 将 TPS 稳定保持在 50 tokens/s 以上并压低并发尾延迟。">
+<img src="AOAI-Priority-Processing-Benchmark/images/priority_processing_benchmark.png" width="900" alt="2026 年 4 月 5 日 gpt-5.4 Standard PAYGO 与 Priority Processing 基准对比图，展示不同输出长度下的 TPS 和 E2E 延迟，Priority 将 TPS 稳定保持在 49.8 tokens/s 及以上，并降低 E2E 延迟。">
 
 | 输入与输出长度（`gpt-5.4`，2026 年 4 月 5 日） | Standard TPS | Priority TPS（变化） | Standard E2E | Priority E2E（变化） | 并发 TTFT P95（10 并发，200 tokens） |
 |---|---:|---:|---:|---:|---:|
@@ -166,6 +168,25 @@ Results:
 | 35 次请求总成本（美元） | $0.0603 | $0.0258 |
 
 7 个场景中 `gpt-4o` 在 6 个场景平均延迟更低；在长英文产品描述场景下，`gpt-5.1` 更快（`2.01 s` 对 `2.67 s`）。
+
+### 耗时与费用
+
+| 阶段 | 运行位置 | 实测耗时 | 按目录价计算的费用 |
+|---|---|---|---|
+| 结果 1 的延迟测试，2026 年 3 月：S1 至 S3 跑了 5 轮（2,250 次 API 调用），S4 跑了 5 轮，另有 2 轮 prompt caching 测试 | 客户端：东亚的一台 Windows VM；East US 2 的 Azure OpenAI GlobalStandard（PAYGO）部署，既直接调用，也通过带 Bing grounding 的 Foundry Agent V2 项目调用 | 未记录 | 客户端 VM 规格未记录；Azure OpenAI tokens 和 Bing grounding 的用量未记录 |
+| 结果 1 的意图分类测试：每个模型 10 条查询 × 10 轮 | Azure OpenAI；区域未记录 | 未记录 | Azure OpenAI tokens：不用缓存时每 1,000 次请求 0.092 美元（`gpt-4o-mini`）和 0.127 美元（`gpt-5.4-nano`）；整次测试的用量未记录 |
+| 结果 2 的 WebIQ 测试，2026 年 6 月 16 日和 17 日：一次纯检索测试，以及 S1、S4、S5 各 7 轮（含 2 轮预热） | 东亚的客户端；WebIQ API；East US 2 的 Azure OpenAI GlobalStandard（PAYGO） | 未记录 | Azure OpenAI tokens 用量未记录；截至 2026 年 6 月 17 日，WebIQ 没有公开价格 |
+| 结果 3 的其他 `gpt-5.6` 测试，2026 年 9 月 2 日和 3 日：默认设置、SDK 重试、effort 阶梯、能力横向对比、同场 `gpt-4o-mini` 基线，以及有缓存的 21 格矩阵 | 客户端：东亚的一台 Windows 工作站；Sweden Central 的 Azure OpenAI GlobalStandard 和 DataZoneStandard 部署 | 未记录 | Azure OpenAI tokens 用量未记录 |
+| 结果 3 的 1,200-token 系统提示词测试，三个条件依次运行（3 × 68 条记录），2026 年 9 月 2 日 | 同一客户端；GlobalStandard 上的 `gpt-5.6-luna`、`gpt-5.6-sol`、`gpt-5.6-terra` 和 `gpt-5.4-nano` | 13 分钟，06:20 至 06:33 UTC | Azure OpenAI tokens 用量未记录 |
+| 结果 3 的 1,200-token 系统提示词测试，三个条件交错运行（204 条记录），2026 年 9 月 2 日 | 同一客户端和部署 | 15 分钟，07:30 至 07:45 UTC | Azure OpenAI tokens 用量未记录 |
+| 结果 3 的缓存未命中检查：四个单元格，有缓存和永不缓存各测一遍（176 条记录，计入统计 160 条），2026 年 9 月 3 日 | 同一客户端；DataZoneStandard 上的 `gpt-4o-mini` 和 `gpt-5.6-luna`，GlobalStandard 上的 `gpt-5.4-nano` 和 `gpt-5.6-luna` | 11 分钟，12:57 至 13:08 UTC | Azure OpenAI tokens 用量未记录 |
+| 结果 3 的永不缓存 21 格矩阵（462 条记录，计入统计 420 条），2026 年 9 月 3 日 | 同一客户端和这四个部署 | 29 分钟，13:34 至 14:03 UTC | Azure OpenAI tokens 用量未记录 |
+| 结果 4 的 PTU 监控验证，2026 年 3 月 30 日：50 并发、300 次请求的压测，Azure Monitor 指标，Log Analytics KQL，Live Metrics 和 6 项路由检查 | East US 2 的 Azure OpenAI `gpt-5.4-nano` PAYGO，加上 Azure Monitor、Log Analytics 和 Application Insights；路由代理 `ptu-monitor-server` 跑在一台 Azure VM 上 | 未记录 | VM 规格未记录；Azure OpenAI tokens 和各项监控服务的费用未记录 |
+| 结果 5 的 Priority Processing 测试，2026 年 4 月 5 日：Standard 与 Priority 交替发送，216 条记录 | 客户端：东亚的一台 Windows VM；Sweden Central 的 Azure OpenAI `gpt-5.4` GlobalStandard | 未记录 | 客户端 VM 规格未记录；Azure OpenAI tokens 用量未记录；`gpt-5.4` 的 Priority 按 Standard 的 2 倍计费 |
+| 结果 6 的对比测试，2026 年 1 月 22 日：每个模型 35 次流式请求 | Azure OpenAI；区域和客户端未记录 | 未记录 | 文件里记录的 35 次请求总成本：`gpt-4o` 0.0603 美元，`gpt-5.1` 0.0258 美元 |
+| 第 1 步的离线测试 | 本机；2026 年 12 月 8 日在 Windows 上用 Python 3.13.17 实测 | 不到 1 秒：跑了 3 次，每次 0.27 到 0.34 秒，`Ran 14 tests`，`OK` | 不产生 Azure 费用 |
+
+数据来源：四个实测耗时是 [`docs/RESULTS_CN.md`](docs/RESULTS_CN.md) 为这几次测试记录的 UTC 时间窗，在 3.5.6 节（交错运行，以及它之前按条件依次运行的第一遍）和 3.5.8 节（缓存未命中检查和永不缓存矩阵）；本目录里的其他测试都没有记录用时。日期、记录数和运行位置来自同一文件的 WebIQ 补充测试、第 2、3.4、3.5、4.1、4.3、7.6、7.7 节和附录 C，以及 [`AOAI-Priority-Processing-Benchmark/README-CN.md`](AOAI-Priority-Processing-Benchmark/README-CN.md) 的第 8 节（测试方法论）和 [`gpt4o-to-gpt51-migration/README.md`](gpt4o-to-gpt51-migration/README.md)；结果 6 的请求成本也记录在后者里。没有哪个阶段记录了 Azure VM 规格，所以没有套用 Azure Retail Prices API 的目录价（Linux 按需付费，2026 年 12 月 8 日读取）。Azure OpenAI 按 token 计费：结果 1 计算 TCO 用的每百万 token 单价在 `docs/RESULTS_CN.md` 第 4.2 节，每 1,000 次意图分类请求的费用在第 4.3 节；但这些测试都没有记录 token 总量，只有结果 6 记录了请求的总成本。表里没有计入：客户端机器、Bing grounding、WebIQ、Azure Monitor、Log Analytics、Application Insights、存储、网络和空闲时间。离线测试的用时是 2026 年 12 月 8 日在本目录运行 3 次 `python -m unittest discover -s tests` 的挂钟时间。
 
 ## 操作步骤
 

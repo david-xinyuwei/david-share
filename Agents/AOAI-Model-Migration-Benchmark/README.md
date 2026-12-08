@@ -114,7 +114,9 @@ Replicated across both cached and never-cached balanced matrices: on DataZone, `
 
 Built-in PTU spillover triggers only after an HTTP 429 failure and adds `retry-after-ms` (typically 1 to 10 s). The three-layer starter kit combines Azure Monitor alerting (`80%` warning / `95%` critical / HTTP 429), APIM proactive routing via [`apim-policy-ptu-routing.xml`](apim-policy-ptu-routing.xml) (reads `x-ratelimit-remaining-tokens`, caches `ptu-utilization` for 60 s, routes at `>= 95%` to `paygo-backend`, retries once on 429 with `buffer-response="false"` to preserve streaming TTFT), and built-in spillover as the safety net.
 
-<img src="images/azure_monitor_full_dashboard.png" width="900" alt="Four-panel Azure Monitor dashboard chart from the 30 March 2026 East US 2 validation on gpt-5.4-nano PAYGO: Total Requests peaking at 85, Token Transaction peaking at 64,425 tokens in 5 minutes, Average Latency at 300 to 380 ms, and computed TPM Utilization peaking at 6.78% of the 950K TPM limit.">
+<img src="images/azure_monitor_full_dashboard.png" width="900" alt="Eight-panel Azure Monitor dashboard chart titled Sample Azure Monitor Data: Total Requests, Token Transaction, Average Latency, TPM Utilization and four more panels, with sample values (Total Requests peaking at 60, Token Transaction at about 51,000 tokens in 5 minutes, TPM Utilization at about 5.4% of 950K).">
+
+What the figure shows: the eight panels the monitoring starter kit charts. Its numbers are sample data, as the chart's subtitle says (Sample Azure Monitor Data), not the 30 March 2026 measurements; the measured values are in the table below.
 
 | Validation layer (30 March 2026, East US 2 `gpt-5.4-nano`) | Test input and scope | Observed result | Artifact |
 |---|---|---|---|
@@ -140,7 +142,7 @@ Limit: `AzureOpenAIProvisionedManagedUtilizationV2` returns no data on PAYGO by 
 
 Measured on 5 April 2026 in Sweden Central on `gpt-5.4` (`2026-03-05`, GlobalStandard, `reasoning_effort=none`, `stream=True`, interleaved Standard vs Priority, `216` records IQR-denoised). Full tables, SLA checks, and cost-benefit analysis live in [`AOAI-Priority-Processing-Benchmark/README.md`](AOAI-Priority-Processing-Benchmark/README.md).
 
-<img src="AOAI-Priority-Processing-Benchmark/images/priority_processing_benchmark.png" width="900" alt="Benchmark chart from 5 April 2026 comparing Azure OpenAI Standard PAYGO and Priority Processing on gpt-5.4 across output lengths and concurrent load, showing Priority keeping TPS above 50 tokens per second and reducing E2E latency and concurrent P95 tail latency.">
+<img src="AOAI-Priority-Processing-Benchmark/images/priority_processing_benchmark.png" width="900" alt="Benchmark chart from 5 April 2026 comparing Azure OpenAI Standard PAYGO and Priority Processing on gpt-5.4 across output lengths, showing Priority keeping TPS at 49.8 tokens per second or more and reducing E2E latency.">
 
 | Input and output length (`gpt-5.4`, 5 April 2026) | Standard TPS | Priority TPS (delta) | Standard E2E | Priority E2E (delta) | Concurrent TTFT P95 (10 concurrent, 200 tokens) |
 |---|---:|---:|---:|---:|---:|
@@ -166,6 +168,25 @@ Recorded on 22 January 2026 in [`gpt4o-to-gpt51-migration/README.md`](gpt4o-to-g
 | Total cost of the 35 requests (USD) | $0.0603 | $0.0258 |
 
 `gpt-4o` had lower average latency in 6 of the 7 scenarios; `gpt-5.1` was faster on the long English product description (`2.01 s` vs `2.67 s`).
+
+### Time and cost
+
+| Stage | Where it ran | Time measured | Cost at list price |
+|---|---|---|---|
+| Latency runs of result 1, March 2026: 5 runs of S1 to S3 (2,250 API calls), 5 runs of S4 and 2 prompt-cached runs | Client: Windows VM in East Asia; Azure OpenAI GlobalStandard (PAYGO) deployments in East US 2, called directly and through a Foundry Agent V2 project with Bing grounding | not recorded | Client VM size not recorded; Azure OpenAI tokens and Bing grounding: totals not recorded |
+| Intent-classification run of result 1: 10 queries × 10 iterations per model | Azure OpenAI; region not recorded | not recorded | Azure OpenAI tokens: 0.092 USD (`gpt-4o-mini`) and 0.127 USD (`gpt-5.4-nano`) per 1,000 requests without caching; run totals not recorded |
+| WebIQ runs of result 2, 16 and 17 June 2026: a search-only test, and S1, S4 and S5 in 7 iterations including 2 warmups | Client in East Asia; the WebIQ API; Azure OpenAI GlobalStandard (PAYGO) in East US 2 | not recorded | Azure OpenAI tokens: totals not recorded; WebIQ had no public price on 17 June 2026 |
+| Other `gpt-5.6` runs of result 3, 2 and 3 September 2026: default settings, SDK retries, effort ladder, capability spread, same-venue `gpt-4o-mini` baseline and the cached 21-cell matrix | Client: Windows workstation in East Asia; Azure OpenAI GlobalStandard and DataZoneStandard deployments in Sweden Central | not recorded | Azure OpenAI tokens: totals not recorded |
+| 1,200-token system-prompt run of result 3, three conditions one after another (3 × 68 records), 2 September 2026 | Same client; `gpt-5.6-luna`, `gpt-5.6-sol`, `gpt-5.6-terra` and `gpt-5.4-nano` on GlobalStandard | 13 minutes, 06:20 to 06:33 UTC | Azure OpenAI tokens: totals not recorded |
+| 1,200-token system-prompt run of result 3, conditions interleaved (204 records), 2 September 2026 | Same client and deployments | 15 minutes, 07:30 to 07:45 UTC | Azure OpenAI tokens: totals not recorded |
+| Cache-miss check of result 3: four cells, cached and never cached (176 records, 160 counted), 3 September 2026 | Same client; `gpt-4o-mini` and `gpt-5.6-luna` on DataZoneStandard, `gpt-5.4-nano` and `gpt-5.6-luna` on GlobalStandard | 11 minutes, 12:57 to 13:08 UTC | Azure OpenAI tokens: totals not recorded |
+| Never-cached 21-cell matrix of result 3 (462 records, 420 counted), 3 September 2026 | Same client and four deployments | 29 minutes, 13:34 to 14:03 UTC | Azure OpenAI tokens: totals not recorded |
+| PTU monitoring validation of result 4, 30 March 2026: stress test of 300 requests at 50 concurrency, Azure Monitor metrics, Log Analytics KQL, Live Metrics and 6 routing checks | Azure OpenAI `gpt-5.4-nano` PAYGO in East US 2 with Azure Monitor, Log Analytics and Application Insights; the routing proxy `ptu-monitor-server` on an Azure VM | not recorded | VM size not recorded; Azure OpenAI tokens and the monitoring services: charges not recorded |
+| Priority Processing run of result 5, 5 April 2026: Standard and Priority interleaved, 216 records | Client: Windows VM in East Asia; Azure OpenAI `gpt-5.4` GlobalStandard in Sweden Central | not recorded | Client VM size not recorded; Azure OpenAI tokens: totals not recorded; Priority is billed at 2x Standard for `gpt-5.4` |
+| Comparison of result 6, 22 January 2026: 35 streaming requests per model | Azure OpenAI; region and client not recorded | not recorded | Cost of the 35 requests as recorded in the file: 0.0603 USD for `gpt-4o`, 0.0258 USD for `gpt-5.1` |
+| Offline tests of step 1 | Your machine; measured on Windows with Python 3.13.17 on 8 December 2026 | Under 1 second: 0.27 to 0.34 s in 3 runs, `Ran 14 tests`, `OK` | No Azure charge |
+
+Where these come from: the four measured times are the UTC windows that [`docs/RESULTS.md`](docs/RESULTS.md) records for those runs, in section 3.5.6 (the interleaved run and its first pass, which ran one condition after another) and section 3.5.8 (the cache-miss check and the never-cached matrix); no other run in this folder records how long it took. Dates, record counts and where each run ran come from the WebIQ addendum, sections 2, 3.4, 3.5, 4.1, 4.3, 7.6 and 7.7 and appendix C of the same file, from section 8 (Methodology) of [`AOAI-Priority-Processing-Benchmark/README.md`](AOAI-Priority-Processing-Benchmark/README.md) and from [`gpt4o-to-gpt51-migration/README.md`](gpt4o-to-gpt51-migration/README.md), which also records the cost of the requests of result 6. No stage records an Azure VM size, so no list price from the Azure Retail Prices API (Linux pay-as-you-go, read 8 December 2026) applies. Azure OpenAI bills per token: the prices per million tokens behind the TCO of result 1 are in section 4.2 of `docs/RESULTS.md` and the cost per 1,000 intent-classification requests in section 4.3, but the runs did not record their token totals; only result 6 records the total cost of its requests. Not included: the client machines, Bing grounding, WebIQ, Azure Monitor, Log Analytics, Application Insights, storage, network and idle time. The offline-test time is the wall-clock time of `python -m unittest discover -s tests`, run 3 times in this folder on 8 December 2026.
 
 ## Steps
 
