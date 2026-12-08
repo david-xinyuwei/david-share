@@ -1,8 +1,8 @@
 # Florence-2 零样本视觉任务、DocVQA 全量微调与 LoRA 目标检测
 
 [![模型](https://img.shields.io/badge/%E6%A8%A1%E5%9E%8B-Florence--2--base--ft%20(0.23B)%20%C2%B7%20large--ft%20(0.77B)-0078D4)](#目的)
-[![硬件](https://img.shields.io/badge/%E7%A1%AC%E4%BB%B6-A100%2040%20GB%20%C2%B7%20H100%20NVL%2096%20GB%20%C2%B7%20A100%2080%20GB-0078D4)](#实现效果)
-[![实测日期](https://img.shields.io/badge/%E5%AE%9E%E6%B5%8B%E6%97%A5%E6%9C%9F-2024--07--02%20%C2%B7%202025--03--11%20%C2%B7%202025--03--17-0078D4)](#实现效果)
+[![硬件](https://img.shields.io/badge/%E7%A1%AC%E4%BB%B6-H100%20NVL%2094%20GB%20%C2%B7%20A100%2080%20GB-0078D4)](#实现效果)
+[![实测日期](https://img.shields.io/badge/%E5%AE%9E%E6%B5%8B%E6%97%A5%E6%9C%9F-2024--07--06%20%C2%B7%202024--07--17%20%C2%B7%202025--03--11%20%C2%B7%202025--03--17-0078D4)](#实现效果)
 [![离线测试](https://img.shields.io/badge/%E7%A6%BB%E7%BA%BF%E6%B5%8B%E8%AF%95-15%20%E9%A1%B9%20unittest-0078D4)](docs/TESTING_CN.md)
 
 作者：魏新宇 · [English](README.MD)
@@ -18,13 +18,13 @@
 
 答案在[实现效果](#实现效果)，两种主要训练路径的横向对比在[全量微调与 LoRA 微调对比](#全量微调与-lora-微调对比)。包含全部 16 张截图的原始分步指南保留在 [`docs/EXPLANATION_CN.md`](docs/EXPLANATION_CN.md)，Florence-2 论文架构与 FLD-5B 数据集解读在 [`intro.md`](intro.md)，自定义 `<BIRD_OD>` 训练脚本和日志在 [`train-task.md`](train-task.md)，离线校验说明在 [`docs/TESTING_CN.md`](docs/TESTING_CN.md)。要复现 Notebook 或运行离线测试，按[操作步骤](#操作步骤)执行。
 
-<img src="images/wx-3114cde0f93a.png" width="900" alt="微软 Florence-2 论文图 2 统一序列到序列架构图：输入图像经 DaViT 视觉编码器生成图像嵌入，文本提示词经词嵌入生成文本嵌入，两者拼接送入所有任务共享权重的多模态编码器-解码器 Transformer，输出纯文本或量化位置标记（如 loc_137 loc_281 loc_746 loc_862），覆盖矩形框、四边形框和多边形区域。">
+<img src="images/wx-3114cde0f93a.png" width="900" alt="微软 Florence-2 论文图 2 统一序列到序列架构图：输入图像经 Image Encoder 生成视觉嵌入（visual embeddings），5 个多任务提示词生成文本和位置嵌入（text + location embeddings），两者送入 Transformer Encoders 和 Transformer Decoders，输出文本和位置标记：一段详细描述、矩形框（如 person (0.41, 0.15, 0.63, 0.73) 和 car (0.58, 0.26, 0.89, 0.61)）、一个定位短语、一句区域描述和一个多边形 (0.48, 0.19, 0.48, 0.18, 0.49, 0.17, ...)。">
 
-图里画的是：Florence-2 把所有视觉任务统一到一个 DaViT 视觉编码器和一个多模态 Transformer 编码器-解码器上，所有任务共享同一组权重。文本提示词决定输出形态：图像描述和问答输出纯文本，目标检测、区域 OCR 和分割输出 1000 档量化位置标记（`<loc_0>` 到 `<loc_999>`）。该图出自微软官方 Florence-2 论文图 2（[arXiv:2311.06242](https://arxiv.org/abs/2311.06242)），更多机制说明见 [`intro.md`](intro.md)。
+图里画的是：Florence-2 把所有视觉任务统一到一个图像编码器和一个 Transformer 编码器-解码器上。文本提示词决定输出形态：图像描述和区域描述输出纯文本，矩形框和多边形输出位置标记，图里把它们写成坐标，例如 `person (0.41, 0.15, 0.63, 0.73)`。该图出自微软官方 Florence-2 论文图 2（[arXiv:2311.06242](https://arxiv.org/abs/2311.06242)），更多机制说明见 [`intro.md`](intro.md)；下面几点出自那里的论文正文，图里没有画：图像编码器是 DaViT，所有任务共享同一组权重，坐标量化成 1000 档（`<loc_0>` 到 `<loc_999>`），OCR 用四边形框。
 
 开始之前要知道 4 点：
 
-- **实测日期**：零样本 CV 测试与 A100 40 GB 的 DocVQA 全量微调跑于 2024 年 7 月 2 日；[`Florence_2_Full_Fine_tunning.ipynb`](Florence_2_Full_Fine_tunning.ipynb) 跑于 2025 年 3 月 11 日（H100 NVL）；[`Florence2_LoRA_ObjectDetection.ipynb`](Florence2_LoRA_ObjectDetection.ipynb) 跑于 2025 年 3 月 17 日（A100 80 GB）；[`train-task.md`](train-task.md) 未记录运行日期与 GPU 型号。
+- **实测日期**：零样本 CV 测试跑在 H100 NVL 上，截至 2024 年 7 月 6 日已跑完（`images/gpu.jpg`）；A100 80 GB 上的 DocVQA 全量微调日期为 2024 年 7 月 17 日（`images/gpu2.jpg`，训练时截取）；[`Florence_2_Full_Fine_tunning.ipynb`](Florence_2_Full_Fine_tunning.ipynb) 跑于 2025 年 3 月 11 日（H100 NVL）；[`Florence2_LoRA_ObjectDetection.ipynb`](Florence2_LoRA_ObjectDetection.ipynb) 跑于 2025 年 3 月 17 日（A100 80 GB）；[`train-task.md`](train-task.md) 未记录运行日期与 GPU 型号。
 - **依赖版本兼容（截至 2025 年 3 月）**：两个 Notebook 在 `transformers<4.50` 下使用 `trust_remote_code=True` 运行，日志均提示 `Florence2LanguageForConditionalGeneration` 未继承 `GenerationMixin`，从 `transformers` v4.50 起 `.generate()` 会失效；`transformers.AdamW` 与 `supervision` 的 `Detections.from_lmm`（`supervision-0.31.0` 移除）同样会触发弃用警告。
 - **书中引用文件原样保留**：书中印刷的所有文件名（`Florence_2_Full_Fine_tunning.ipynb`、`Florence2_LoRA_ObjectDetection.ipynb`、`intro.md`、`train-task.md`、`requirements.txt`、`README.MD`）保持不变，其中已知的代码问题记录在[某一步停下来时](#某一步停下来时)（用 `param.is_trainable = False` 而非 `requires_grad`、保存模型后缺少 `import shutil`，以及 `YOUR_ROBOFLOW_API_KEY` 占位符）。
 - **数字覆盖范围**：离线测试不依赖 GPU，验证 Notebook JSON、AST 语法、纯函数逻辑和保存的输出一致；DocVQA ANLS 基准准确率、零样本单张推理耗时，以及 H100 全量微调和 A100 LoRA 的训练峰值显存未在原运行中记录。
@@ -33,18 +33,18 @@
 
 按工作的先后顺序，4 个结果：
 
-1. [零样本视觉任务在 A100 40 GB 上显存占用不超过 5,429 MiB](#结果-1零样本视觉任务在-a100-40-gb-上显存占用不超过-5429-mib)：`microsoft/Florence-2-large-ft`（0.77B）跑通 5 类任务的 9 个提示词，加载模型占 3,201 MiB，跑完零样本测试后占 5,429 MiB。
-2. [DocumentVQA 全量微调在 H100 NVL 与 A100 40 GB 上完成 1 轮训练](#结果-2documentvqa-全量微调在-h100-nvl-与-a100-40-gb-上完成-1-轮训练)：在 `HuggingFaceM4/DocumentVQA` 上训练 1 个 epoch，H100 NVL 耗时 2:42:15（3,947 批，平均训练损失 0.8966，535 批验证损失 0.7106）；A100 40 GB 耗时 2:49:29（1,974 批，平均训练损失 1.8126，268 批验证损失 0.7708，显存 31,583 MiB）。
+1. [零样本视觉任务在 H100 NVL 上显存占用不超过 11,217 MiB](#结果-1零样本视觉任务在-h100-nvl-上显存占用不超过-11217-mib)：`microsoft/Florence-2-large-ft`（0.77B）跑通 5 类任务的 9 个提示词，按 float32 估算加载模型需要 3.46 GB，跑完零样本测试后占 11,217 MiB。
+2. [DocumentVQA 全量微调在 H100 NVL 与 A100 80 GB 上完成 1 轮训练](#结果-2documentvqa-全量微调在-h100-nvl-与-a100-80-gb-上完成-1-轮训练)：在 `HuggingFaceM4/DocumentVQA` 上训练 1 个 epoch，H100 NVL 耗时 2:42:15（3,947 批，平均训练损失 0.8966，535 批验证损失 0.7106）；A100 80 GB 耗时 2:49:29（1,974 批，平均训练损失 1.8126，268 批验证损失 0.7708，显存 75,763 MiB）。
 3. [LoRA 目标检测仅训练 0.7076% 参数，验证集 mAP@50 达 0.95](#结果-3lora-目标检测仅训练-07076-参数验证集-map50-达-095)：在 `microsoft/Florence-2-base-ft` 上只训练 272,733,896 参数中的 1,929,928 个（0.7076%），30 个 epoch 后训练损失从 6.3805 降至 1.4797，验证集达到 0.88 mAP@50:95、0.95 mAP@50、0.93 mAP@75，adapter 文件 7,747,264 字节。
 4. [自定义任务提示词 BIRD_OD 在 7 个 epoch 内收敛](#结果-4自定义任务提示词-bird_od-在-7-个-epoch-内收敛)：冻结 `vision_tower` 微调 `microsoft/Florence-2-large`，在 144 个训练批和 35 个验证批上，训练损失从 3.4285 降至 2.1209，验证损失从 2.6094 降至 2.3098。
 
-数据来源：结果 1 与结果 2 中的 A100 40 GB 数据来自 2024 年 7 月 2 日的运行记录（[`docs/EXPLANATION_CN.md`](docs/EXPLANATION_CN.md) 与 `images/` 下的 `nvidia-smi` 截图）；结果 2 中的 H100 NVL 数据来自 2025 年 3 月 11 日 [`Florence_2_Full_Fine_tunning.ipynb`](Florence_2_Full_Fine_tunning.ipynb) 保存的 cell 输出；结果 3 来自 2025 年 3 月 17 日 [`Florence2_LoRA_ObjectDetection.ipynb`](Florence2_LoRA_ObjectDetection.ipynb) 保存的 cell 输出；结果 4 来自 [`train-task.md`](train-task.md) 中的训练与推理日志。论文架构解读见 [`intro.md`](intro.md)，所有引用数字的离线核验见 [`docs/TESTING_CN.md`](docs/TESTING_CN.md)。
+数据来源：结果 1 与结果 2 中的 A100 80 GB 数据来自 2024 年 7 月的运行记录（[`docs/EXPLANATION_CN.md`](docs/EXPLANATION_CN.md) 与 `images/` 下的 `nvidia-smi` 截图，截图日期为 2024 年 7 月 6 日、17 日和 18 日）；结果 2 中的 H100 NVL 数据来自 2025 年 3 月 11 日 [`Florence_2_Full_Fine_tunning.ipynb`](Florence_2_Full_Fine_tunning.ipynb) 保存的 cell 输出；结果 3 来自 2025 年 3 月 17 日 [`Florence2_LoRA_ObjectDetection.ipynb`](Florence2_LoRA_ObjectDetection.ipynb) 保存的 cell 输出；结果 4 来自 [`train-task.md`](train-task.md) 中的训练与推理日志。论文架构解读见 [`intro.md`](intro.md)，所有引用数字的离线核验见 [`docs/TESTING_CN.md`](docs/TESTING_CN.md)。
 
-### 结果 1：零样本视觉任务在 A100 40 GB 上显存占用不超过 5,429 MiB
+### 结果 1：零样本视觉任务在 H100 NVL 上显存占用不超过 11,217 MiB
 
-2024 年 7 月 2 日在单卡 `NVIDIA A100-PCIE-40GB`（驱动 550.54.15、CUDA 12.4、Python 3.10）上，以 `max_new_tokens=1024`、`do_sample=False`、`num_beams=3` 测试 `microsoft/Florence-2-large-ft`（0.77B），覆盖 5 类视觉任务的 9 个提示词。加载模型后总显存占用 3,201 MiB / 40,960 MiB（Python 进程 3,188 MiB，`images/2.png`）；跑完全部零样本测试后显存占用 5,429 MiB（Python 进程 5,416 MiB，`images/gpu.jpg`）。
+这组测试截至 2024 年 7 月 6 日跑完，在单卡 `NVIDIA H100 NVL`（驱动 535.183.01、CUDA 12.2、Python 3.10）上，以 `max_new_tokens=1024`、`do_sample=False`、`num_beams=3` 测试 `microsoft/Florence-2-large-ft`（0.77B），覆盖 5 类视觉任务的 9 个提示词。按 float32 估算，加载模型需要 3.46 GB（`images/2.png` 是显存估算表，不是 `nvidia-smi` 读数，表里还列出用 Adam 训练需要 13.83 GB）；跑完全部零样本测试后显存占用 11,217 MiB / 95,830 MiB（Python 进程 11,052 MiB，`images/gpu.jpg`）。
 
-| 任务类别 | 测试提示词 | 2024 年 7 月 2 日实测输出摘要 | 完整示例 |
+| 任务类别 | 测试提示词 | 实测输出摘要（截至 2024 年 7 月 6 日跑完） | 完整示例 |
 |---|---|---|---|
 | 图像描述 | `<CAPTION>`、`<DETAILED_CAPTION>`、`<MORE_DETAILED_CAPTION>` | `'A bee is sitting on a pink flower.'`（`bee.jpg`）；`'A man in a tuxedo sitting at a piano.'`（`zhou.jpeg`） | [`docs/EXPLANATION_CN.md`](docs/EXPLANATION_CN.md#为图片生成-caption) |
 | 密集区域描述与区域提议 | `<DENSE_REGION_CAPTION>`、`<REGION_PROPOSAL>` | 输出 `bee.jpg` 与 `zhou.jpeg` 的区域框和短语描述 | [`docs/EXPLANATION_CN.md`](docs/EXPLANATION_CN.md#dense-region-caption-与-region_proposa) |
@@ -64,21 +64,21 @@
 
 局限：原记录未测量单张图片推理延迟；`<OCR>` 在花体手写字上存在少量拼写偏差（如把 `Louvre` 识别为 `Louure`），`<CAPTION>` 把 `Microsoft AI Day` 识别为 `Microsoft Al Day`。
 
-### 结果 2：DocumentVQA 全量微调在 H100 NVL 与 A100 40 GB 上完成 1 轮训练
+### 结果 2：DocumentVQA 全量微调在 H100 NVL 与 A100 80 GB 上完成 1 轮训练
 
-本项目保存了两次在 `HuggingFaceM4/DocumentVQA` 上全量微调 1 个 epoch 的记录（`AdamW`、`lr=1e-6`、线性学习率衰减、无 warmup）：2025 年 3 月 11 日的主 Notebook 运行（[`Florence_2_Full_Fine_tunning.ipynb`](Florence_2_Full_Fine_tunning.ipynb)）与 2024 年 7 月 2 日的早期指南运行（[`docs/EXPLANATION_CN.md`](docs/EXPLANATION_CN.md#微调-florence2)）。
+本项目保存了两次在 `HuggingFaceM4/DocumentVQA` 上全量微调 1 个 epoch 的记录（`AdamW`、`lr=1e-6`、线性学习率衰减、无 warmup）：2025 年 3 月 11 日的主 Notebook 运行（[`Florence_2_Full_Fine_tunning.ipynb`](Florence_2_Full_Fine_tunning.ipynb)）与 2024 年 7 月 17 日的早期指南运行（[`docs/EXPLANATION_CN.md`](docs/EXPLANATION_CN.md#微调-florence2)）。
 
-| 运行指标 | 2025 年 3 月 11 日（`Florence_2_Full_Fine_tunning.ipynb`） | 2024 年 7 月 2 日（`docs/EXPLANATION_CN.md`） |
+| 运行指标 | 2025 年 3 月 11 日（`Florence_2_Full_Fine_tunning.ipynb`） | 2024 年 7 月 17 日（`docs/EXPLANATION_CN.md`） |
 |---|---|---|
-| GPU 与 CUDA | 1 × `NVIDIA H100 NVL`（95,830 MiB），驱动 560.35.05，CUDA 12.6 | 1 × `NVIDIA A100-PCIE-40GB`（40,960 MiB），驱动 550.54.15，CUDA 12.4 |
+| GPU 与 CUDA | 1 × `NVIDIA H100 NVL`（95,830 MiB），驱动 560.35.05，CUDA 12.6 | 1 × `NVIDIA A100 80GB PCIe`（81,920 MiB），驱动 555.42.06，CUDA 12.5（`images/gpu2.jpg`） |
 | 代码加载的模型 | `microsoft/Florence-2-large-ft`（模型与处理器一致） | `microsoft/Florence-2-base-ft` 模型 + `Florence-2-large-ft` 处理器（`revision='refs/pr/6'`） |
 | 批大小与轮数 | `batch_size=10`，1 个 epoch | `batch_size=20`，1 个 epoch |
 | 训练步数与耗时 | 3,947 批，耗时 2:42:15（2.47 s/it） | 1,974 批，耗时 2:49:29（5.15 s/it） |
 | 平均训练损失 | 0.8966（`0.8966494457891071`） | 1.8126（`1.8126093233277853`） |
 | 验证步数与耗时 | 535 批，耗时 11:39（1.31 s/it） | 268 批，耗时 12:55（2.89 s/it） |
 | 平均验证损失 | 0.7106（`0.7105821662417082`） | 0.7708（`0.7707678641178715`） |
-| 训练 / 推理显存 | 未记录 | 训练 31,583 MiB、GPU 利用率 100%（`images/gpu2.jpg`）/ 推理 1,509 MiB（`images/infergpu.jpg`） |
-| 本地重载推理验证 | `<DocVQA>The component on the far right in the picture.` -> `LLM` | `<DocVQA>What is the stage betweenHidden states and LLM?` -> `MLP`（`images/arch.jpg`） |
+| 训练 / 推理显存 | 未记录 | 训练 75,763 MiB、GPU 利用率 100%（`images/gpu2.jpg`）/ 推理 1,993 MiB（`images/infergpu.jpg`） |
+| 本地重载推理验证 | `<DocVQA>The component on the far right in the picture.` -> `LLM` | `<DocVQA>What is the stage betweenHidden states and LLM?` -> `64 tokens/image`（`images/arch.jpg`） |
 
 [`Florence_2_Full_Fine_tunning.ipynb`](Florence_2_Full_Fine_tunning.ipynb) 第 6 个 cell 保存的输出（2025 年 3 月 11 日）：
 
@@ -92,9 +92,9 @@ Model saved at /root/models/florence2
 NameError: name 'shutil' is not defined
 ```
 
-<img src="images/gpu2.jpg" width="900" alt="2024 年 7 月 2 日在 NVIDIA A100-PCIE-40GB 上跑 DocumentVQA 全量微调时的 nvidia-smi 截图：显存 31583 MiB / 40960 MiB，GPU 利用率 100%，功耗 232 W，温度 67 C。">
+<img src="images/gpu2.jpg" width="900" alt="2024 年 7 月 17 日在 NVIDIA A100 80GB PCIe 上跑 DocumentVQA 全量微调时的 nvidia-smi 截图：显存 75763 MiB / 81920 MiB，GPU 利用率 100%，功耗 299 W，温度 51 C。">
 
-<img src="images/arch.jpg" width="900" alt="微调后 Florence-2 做 DocVQA 本地推理的截图：图中为 Vision Encoder 到 Hidden states 到 MLP 到 LLM 到 Answer 的架构图，提问 DocVQA What is the stage betweenHidden states and LLM，回答 MLP。">
+<img src="images/arch.jpg" width="900" alt="微调后 Florence-2 做 DocVQA 本地推理的截图：图中为最大 980x980 的图像到 Vision encoder 到 Hidden states 到 Modality projection + Pooling 到 64 tokens / image 到 LLM 的架构图，提问 DocVQA What is the stage betweenHidden states and LLM，回答 64 tokens/image。">
 
 局限：两次运行的代码都写了 `param.is_trainable = False` 而非 PyTorch 的 `param.requires_grad = False`，因此 `vision_tower` 权重实际未被冻结；重新加载本地 `/root/models/florence2` 时需要把 `config.vision_config.model_type` 设为 `'davit'`；两次均未计算 DocVQA ANLS 基准分。
 
@@ -111,7 +111,7 @@ NameError: name 'shutil' is not defined
 | 验证损失（Epoch 1 -> 最低 -> Epoch 30） | 4.9283 -> 1.8690（Epoch 16 最低）-> 1.8783 |
 | 验证集目标检测精度（`supervision`） | mAP@50:95 = 0.88（`map50_95`），mAP@50 = 0.95（`map50`），mAP@75 = 0.93（`map75`） |
 | 保存的 adapter 体积（`/content/florence2-lora/`） | `adapter_model.safetensors` 为 7,747,264 字节（7.4 MiB）；含 tokenizer 整目录 12,848 KiB |
-| 微调后泛化与重载推理 | 在 `dog.jpeg` 上仍可检出通用类别（`dog`、`person`、`backpack`、`hat`）；重载 `PeftModel` 在 `/var/3.png` 检出 8 个目标（5 个 `box`、2 个 `wheel`、1 个 `dog`） |
+| 微调后泛化与重载推理 | 在 `dog.jpeg` 上仍能检出 2 个训练类别之外的目标：第 32 个 cell 的图上标出 `dog`、`person`、`backpack` 和 `traffic light`（训练前的基础模型在第 13 个 cell 列出 `backpack`、`dog`、`hat`、`person`）；重载 `PeftModel` 在 `/var/3.png` 检出 8 个目标（5 个 `box`、2 个 `wheel`、1 个 `dog`） |
 
 [`Florence2_LoRA_ObjectDetection.ipynb`](Florence2_LoRA_ObjectDetection.ipynb) 第 27、30、35 个 cell 保存的输出：
 
@@ -152,6 +152,20 @@ Training Epoch 7/7: 100%|██████████| 144/144 [00:40<00:00,  
 
 局限：[`train-task.md`](train-task.md) 未记录运行日期、GPU 型号、显存占用和量化检测 mAP，本地 `/root/BlueJayAnnotation` 数据集也未随本仓库分发。
 
+### 耗时与费用
+
+| 阶段 | 运行位置 | 实测耗时 | 按目录价计算的费用 |
+|---|---|---|---|
+| 离线测试（第 1 步） | 本机，只用 CPU | 不到 1 秒：2026 年 12 月 8 日运行，15 项测试用时 0.272 s | 不产生 Azure 费用 |
+| 零样本视觉推理，9 个提示词（第 2 步），截至 2024 年 7 月 6 日跑完 | 1 × `NVIDIA H100 NVL`（95,830 MiB），主机名 `h100vm`（`images/gpu.jpg`） | 未记录 | 未记录 VM 规格，因此没有目录价 |
+| DocumentVQA 全量微调 1 个 epoch，2025 年 3 月 11 日（第 3 步） | 1 × `NVIDIA H100 NVL`（95,830 MiB） | 2:53:54：训练 2:42:15（3,947 批），验证 11:39（535 批）；数据集下载和第 7 个 cell 的推理验证没有计时 | 未记录 VM 规格，因此没有目录价 |
+| DocumentVQA 全量微调 1 个 epoch，2024 年 7 月 17 日 | 1 × `NVIDIA A100 80GB PCIe`（81,920 MiB），主机名 `xinyu2a100vm`（`images/gpu2.jpg`） | 3:02:24：训练 2:49:29（1,974 批），验证 12:55（268 批） | 未记录 VM 规格，因此没有目录价 |
+| 2024 年 7 月 17 日检查点的推理验证 | 同一台 A100 80GB PCIe 主机（`images/infergpu.jpg`，2024 年 7 月 18 日） | 3.3 s：加载检查点、回答一个问题并画出图片的 Notebook cell 用时（`images/arch.jpg`） | 未记录 VM 规格，因此没有目录价 |
+| LoRA 目标检测微调 30 个 epoch、mAP 评估和保存 adapter，2025 年 3 月 17 日（第 4 步） | 1 × `NVIDIA A100 80GB PCIe`（81,920 MiB） | 每个训练 epoch 17 到 18 s，30 个训练进度条合计 530 s（约 9 分钟）；从第一个 cell（14:09:44）到 `date` cell（14:41:25 UTC）共 31:41，约 32 分钟 | 未记录 VM 规格，因此没有目录价 |
+| 自定义 `<BIRD_OD>` 微调 7 个 epoch（第 5 步） | 未记录 GPU | 每个 epoch 训练 39 到 40 s、验证 6 到 7 s；7 个 epoch 约 5.5 分钟 | 未记录 GPU 和 VM 规格，因此没有目录价 |
+
+数据来源：2024 年的耗时取自 [`docs/EXPLANATION_CN.md`](docs/EXPLANATION_CN.md#微调-florence2) 训练日志里的进度条，以及 [`images/arch.jpg`](images/arch.jpg) 里显示的 cell 用时；2024 年的主机和 GPU 取自 `nvidia-smi` 截图 [`images/gpu.jpg`](images/gpu.jpg)、[`images/gpu2.jpg`](images/gpu2.jpg) 和 [`images/infergpu.jpg`](images/infergpu.jpg)。2025 年的耗时取自 [`Florence_2_Full_Fine_tunning.ipynb`](Florence_2_Full_Fine_tunning.ipynb)（第 6 个 cell）和 [`Florence2_LoRA_ObjectDetection.ipynb`](Florence2_LoRA_ObjectDetection.ipynb)（第 2、30、39 个 cell）保存的输出，`<BIRD_OD>` 的耗时取自 [`train-task.md`](train-task.md) 的日志。所有行都没有目录价：本项目记录了 GPU 型号和主机名，没有记录 Azure VM 规格和区域，所以无法套用 Azure Retail Prices API 的价格（Linux 按需付费，2026 年 12 月 8 日读取）。这些耗时不含数据集和模型下载、保存检查点、VM 空闲时间、存储和网络。
+
 ## 全量微调与 LoRA 微调对比
 
 下表保留 [`docs/EXPLANATION_CN.md`](docs/EXPLANATION_CN.md#两种微调方法对比) 中的对照结构，并将可训练参数比例更新为 PEFT 实测输出（`0.7076%`）。
@@ -161,10 +175,10 @@ Training Epoch 7/7: 100%|██████████| 144/144 [00:40<00:00,  
 | Notebook | [`Florence_2_Full_Fine_tunning.ipynb`](Florence_2_Full_Fine_tunning.ipynb) | [`Florence2_LoRA_ObjectDetection.ipynb`](Florence2_LoRA_ObjectDetection.ipynb) |
 | 任务 | 文档 VQA（`<DocVQA>`） | 目标检测（`<OD>`） |
 | 数据集 | `HuggingFaceM4/DocumentVQA`（`batch_size=10` 下 3,947 训练批 / 535 验证批） | Roboflow `box-versus-wheel-auto-dataset` v5（`batch_size=2` 下 68 训练批 / 6 验证批） |
-| 基础模型 | `microsoft/Florence-2-large-ft`（0.77B；2024 年 7 月 2 日代码段用了 `base-ft` 模型） | `microsoft/Florence-2-base-ft`（0.23B，`revision='refs/pr/6'`） |
+| 基础模型 | `microsoft/Florence-2-large-ft`（0.77B；2024 年 7 月 17 日代码段用了 `base-ft` 模型） | `microsoft/Florence-2-base-ft`（0.23B，`revision='refs/pr/6'`） |
 | 可训练参数 | 全部参数（因 `is_trainable` 拼写未冻结 `vision_tower`） | 1,929,928 / 272,733,896（`0.7076%`；旧表估算 `~0.5%`） |
-| 显存与权重产物 | A100 40 GB 实测 31,583 MiB（保存完整模型权重） | 训练峰值显存未记录；`adapter_model.safetensors` 为 7,747,264 字节（7.4 MiB） |
-| 训练耗时 | H100 NVL 1 轮 2:42:15 / A100 40 GB 1 轮 2:49:29 | A100 80 GB 30 轮循环约 9 分钟（含可视化共约 32 分钟） |
+| 显存与权重产物 | A100 80 GB 实测 75,763 MiB（保存完整模型权重） | 训练峰值显存未记录；`adapter_model.safetensors` 为 7,747,264 字节（7.4 MiB） |
+| 训练耗时 | H100 NVL 1 轮 2:42:15 / A100 80 GB 1 轮 2:49:29 | A100 80 GB 30 轮循环约 9 分钟（含可视化共约 32 分钟） |
 
 ## 操作步骤
 
@@ -174,14 +188,14 @@ Training Epoch 7/7: 100%|██████████| 144/144 [00:40<00:00,  
 |---|---|---|---|---|
 | 1 | 本机 | 拉取代码并运行离线测试 | `git clone`（sparse），`python -m unittest discover -s tests` | 1 分钟 |
 | 2 | GPU 主机或本地 CUDA 环境 | 安装依赖并按 [`docs/EXPLANATION_CN.md`](docs/EXPLANATION_CN.md) 跑零样本 CV 代码 | `pip install -r requirements.txt` 与 `pip install timm einops flash_attn` | 未记录 |
-| 3 | GPU 主机（H100 NVL 或 A100 40 GB） | 运行 DocumentVQA 全量微调 | `jupyter notebook Florence_2_Full_Fine_tunning.ipynb` | 约 3 小时（H100 NVL 2:54；A100 40 GB 3:02） |
+| 3 | GPU 主机（H100 NVL 或 A100 80 GB） | 运行 DocumentVQA 全量微调 | `jupyter notebook Florence_2_Full_Fine_tunning.ipynb` | 约 3 小时（H100 NVL 2:54；A100 80 GB 3:02） |
 | 4 | GPU 主机或 Colab（实测 A100 80 GB） | 运行 LoRA 目标检测微调与 mAP 评估 | `jupyter notebook Florence2_LoRA_ObjectDetection.ipynb` | 约 32 分钟（2025 年 3 月 17 日实测） |
 | 5 | GPU 主机（可选） | 运行 [`train-task.md`](train-task.md) 中的自定义 `<BIRD_OD>` 微调脚本 | 将 `train-task.md` 中的 Train Code 保存为 `train_bird_od.py` 并运行 `python train_bird_od.py` | 约 5.5 分钟（7 个 epoch） |
 
 前置条件：
 
-- **硬件**：第 1 步仅需 CPU；第 2 至第 5 步需要 NVIDIA CUDA GPU。实测机器为 `NVIDIA A100-PCIE-40GB`（40 GB，CUDA 12.4）、`NVIDIA H100 NVL`（96 GB，CUDA 12.6）与 `NVIDIA A100 80GB PCIe`（80 GB，CUDA 12.6）。
-- **Python 与依赖包**：实测环境为 Python 3.10（2024 年 7 月 2 日）与 Python 3.12（2025 年 3 月 11 日）。核心依赖列在 [`requirements.txt`](requirements.txt)（`IPython`、`Pillow`、`datasets`、`matplotlib`、`numpy`、`peft`、`roboflow`、`supervision`、`torch`、`tqdm`、`transformers`）；Florence-2 远端代码和 LoRA 第 7 个 cell 还需要 `timm`、`einops` 和 `flash_attn`。因 Florence-2 远端代码未继承 `GenerationMixin`，需锁定 `transformers<4.50`。
+- **硬件**：第 1 步仅需 CPU；第 2 至第 5 步需要 NVIDIA CUDA GPU。实测机器为 `NVIDIA H100 NVL`（94 GB；2024 年 7 月为 CUDA 12.2，2025 年 3 月为 CUDA 12.6）与 `NVIDIA A100 80GB PCIe`（80 GB；2024 年 7 月为 CUDA 12.5，2025 年 3 月为 CUDA 12.6）。
+- **Python 与依赖包**：实测环境为 Python 3.10（2024 年 7 月 17 日）与 Python 3.12（2025 年 3 月 11 日）。核心依赖列在 [`requirements.txt`](requirements.txt)（`IPython`、`Pillow`、`datasets`、`matplotlib`、`numpy`、`peft`、`roboflow`、`supervision`、`torch`、`tqdm`、`transformers`）；Florence-2 远端代码和 LoRA 第 7 个 cell 还需要 `timm`、`einops` 和 `flash_attn`。因 Florence-2 远端代码未继承 `GenerationMixin`，需锁定 `transformers<4.50`。
 - **账号与密钥**：第 3 步从 Hugging Face 下载 `HuggingFaceM4/DocumentVQA`；第 4 步需要 [Hugging Face Token](https://huggingface.co/settings/tokens)（`HF_TOKEN`）和 [Roboflow API Key](https://app.roboflow.com/settings/api)（`ROBOFLOW_API_KEY`）以下载 `box-versus-wheel-auto-dataset` v5。
 - **本地图片与数据路径**：运行前按本机路径替换代码里的硬编码路径（`/root/zhou.jpeg`、`/root/4.jpg`、`/root/letter.jpg`、`/home/david/1.png`、`/home/david/2.jpg`、`/var/3.png`、`/root/BlueJayAnnotation`）。
 
