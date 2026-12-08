@@ -30,4 +30,4 @@ The 14 tests use the Python standard library only and make no network, Azure, or
 
 - Downloading Hugging Face datasets (`DBQ/Burberry.Product.prices.United.States`, `facebook/covost2`, `xmcmic/PMC-VQA`, `HuggingFaceM4/DocumentVQA`) or model checkpoints (`microsoft/Phi-3.5-vision-instruct`, `microsoft/Phi-4-multimodal-instruct`, `unsloth/Qwen2-VL-7B-Instruct`, `microsoft/Phi-3-vision-128k-instruct`).
 - Running CUDA kernels, FlashAttention 2, Unsloth 4-bit training, vLLM serving, or ONNX Runtime GenAI inference.
-- Metrics visible only in PNG screenshots (for example `0.6929` validation loss in `images/6.png` or `14,500 MiB` VRAM in `Use-Unsloth-to-fine-tune-VLM/images/5.png`), which are verified visually and cited by image path rather than parsed by text regex.
+- Metrics visible only in PNG screenshots (for example `0.11846` validation loss in `images/6.png` or `76,759 MiB` VRAM in `Use-Unsloth-to-fine-tune-VLM/images/4.png`), which are verified visually and cited by image path rather than parsed by text regex.

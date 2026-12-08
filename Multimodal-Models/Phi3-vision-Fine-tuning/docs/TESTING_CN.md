@@ -30,4 +30,4 @@ python -m unittest discover -s tests -v
 
 - 下载 Hugging Face 数据集（`DBQ/Burberry.Product.prices.United.States`、`facebook/covost2`、`xmcmic/PMC-VQA`、`HuggingFaceM4/DocumentVQA`）或模型权重（`microsoft/Phi-3.5-vision-instruct`、`microsoft/Phi-4-multimodal-instruct`、`unsloth/Qwen2-VL-7B-Instruct`、`microsoft/Phi-3-vision-128k-instruct`）。
 - 运行 CUDA kernel、FlashAttention 2、Unsloth 4-bit 训练、vLLM 服务或 ONNX Runtime GenAI 推理。
-- 仅出现在 PNG 截图中的指标（例如 `images/6.png` 中的验证损失 `0.6929` 或 `Use-Unsloth-to-fine-tune-VLM/images/5.png` 中的 `14,500 MiB` 显存占用），这些数字通过人工核图并以图片路径引注，而非通过文本正则校验。
+- 仅出现在 PNG 截图中的指标（例如 `images/6.png` 中的验证损失 `0.11846` 或 `Use-Unsloth-to-fine-tune-VLM/images/4.png` 中的 `76,759 MiB` 显存占用），这些数字通过人工核图并以图片路径引注，而非通过文本正则校验。

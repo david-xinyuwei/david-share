@@ -19,13 +19,13 @@ Adapting small vision-language and multimodal models for domain tasks — e-comm
 
 The answers are under [Results](#results). To check out the hub, run the 14 offline tests documented in [docs/TESTING.md](docs/TESTING.md), or reproduce a chapter workflow on an Azure GPU VM, follow the [Steps](#steps). The original Phi-3.5-Vision walkthrough with all training and inference code lives in [docs/EXPLANATION.md](docs/EXPLANATION.md).
 
-<img src="images/4.png" width="900" alt="Terminal nvidia-smi output captured on 8 October 2024 on Azure NC40ads_H100_v5: NVIDIA H100 NVL using 56,241 MiB out of 95,830 MiB VRAM at 54% GPU utilization, 112 W power, 41 C temperature, Driver 550.54.15 and CUDA 12.4.">
+<img src="images/4.png" width="900" alt="nvidia-smi output in a Jupyter cell captured on 1 June 2024 at 09:15:01: one NVIDIA H100 NVL idle at 7 MiB out of 95,830 MiB, 0% GPU utilization, 60 W of 400 W, 29 C, no running processes, Driver 535.54.03 and CUDA 12.2.">
 
-What the figure shows: live `nvidia-smi` output from the 8 October 2024 Phi-3.5-Vision fine-tuning run on Azure `NC40ads_H100_v5`, showing 56,241 MiB of 95,830 MiB VRAM allocated on one NVIDIA H100 NVL (driver 550.54.15, CUDA 12.4). Author's screenshot from [docs/EXPLANATION.md](docs/EXPLANATION.md).
+What the figure shows: `nvidia-smi` output on the Azure `NC40ads_H100_v5` VM that [docs/EXPLANATION.md](docs/EXPLANATION.md) uses for the Phi-3.5-Vision fine-tuning, taken on 1 June 2024 with the GPU idle: one NVIDIA H100 NVL with 7 MiB of 95,830 MiB in use and no running processes (driver 535.54.03, CUDA 12.2). Author's screenshot from [docs/EXPLANATION.md](docs/EXPLANATION.md).
 
 Four things to know before you start:
 
-- **Dates and status as of recording:** the four studies span June 2024 to January 2026 (`Phi-3-Vision` edge run 24–28 June 2024; `Phi-3.5-Vision` SFT 8 October 2024; Unsloth `Qwen2-VL-7B` SFT 19 November 2024; `Phi-4-multimodal` SFT 2 March 2025; multi-VLM passport OCR update January 2026). Notes about vLLM `v0.5.0.post1` Phi-3-V preview support, vLLM FP8 being under development, `nvidia-ammo` deprecation in favor of `nvidia-modelopt`, and ONNX Runtime needing CUDA 11 reflect status as of June 2024.
+- **Dates and status as of recording:** the four studies span June 2024 to January 2026 (`Phi-3-Vision` edge run 24–28 June 2024; `Phi-3.5-Vision` SFT screenshots dated 1 June 2024 and 12 January 2025; Unsloth `Qwen2-VL-7B` SFT 5 December 2024; `Phi-4-multimodal` SFT 31 March 2025; multi-VLM passport OCR update January 2026). Notes about vLLM `v0.5.0.post1` Phi-3-V preview support, vLLM FP8 being under development, `nvidia-ammo` deprecation in favor of `nvidia-modelopt`, and ONNX Runtime needing CUDA 11 reflect status as of June 2024.
 - **Book paths and unchanged chapter folders:** `README.MD` (uppercase `.MD`), `README-CN.md` and the three merged subfolders keep their exact filenames and contents so links from *Edge-Side AI* (`§7.1.1`, `§7.1.2`) remain valid.
 - **Offline checks vs GPU runs:** the 14 `unittest` checks in `tests/test_offline.py` need only Python 3.10+ standard library. Training or serving models requires an Azure GPU VM (such as [NC40ads_H100_v5](https://learn.microsoft.com/en-us/azure/virtual-machines/nc-h100-v5-series) or an A100 80 GB VM) and Hugging Face downloads.
 - **Recorded limits:** the Phi-4-multimodal chapter excerpts do not print pre-SFT BLEU or before/after PMC-VQA accuracy values; the Phi-3.5-Vision and Unsloth chapters embed training code in Markdown rather than standalone `.py` files.
@@ -35,29 +35,29 @@ Four things to know before you start:
 Four results, in the order of the work:
 
 1. [Phi-3.5-Vision fine-tuning on Burberry data learns product extraction on Azure NC40ads_H100_v5](#result-1-phi-35-vision-fine-tuning-on-burberry-data-learns-product-extraction-on-azure-nc40ads_h100_v5): full fine-tuning of `microsoft/Phi-3.5-vision-instruct` on one 94GB NVIDIA H100 NVL (0.9 train split, max length 512, gradient accumulation 64, evaluation every 150 steps) enabled cross-brand e-commerce inference on a Nike listing, returning `$115.00` for size `6.5` and model code `DD1503-101`, where both base models failed.
-2. [Phi-4-multimodal audio and vision SFT train separate modality adapters on one H100](#result-2-phi-4-multimodal-audio-and-vision-sft-train-separate-modality-adapters-on-one-h100): audio SFT on 50000 CoVoST-2 samples (200 eval samples) ran 1170 steps in 4835.1682 s (31.023 samples/s) to a train loss of 0.44810804087891537 and post-SFT BLEU 5.03 (gaining English-to-Slovenian speech translation); vision SFT on 8000 PMC-VQA samples (500 eval samples, max length 8192) logged step losses from 0.0669 to 0.144 between epochs 1.56 and 1.7.
-3. [Unsloth 4-bit LoRA fine-tunes Qwen2-VL-7B-Instruct on DocumentVQA under constrained memory](#result-3-unsloth-4-bit-lora-fine-tunes-qwen2-vl-7b-instruct-on-documentvqa-under-constrained-memory): capping input images at 768 pixels (avoiding ~2000 image tokens from 2667x1786 images vs ~235 tokens at 200x300) and applying 4-bit LoRA (`r = 16`, `max_seq_length = 1024`) trained on 1000 DocumentVQA examples for 200 steps and produced `outputs/checkpoint-200/` tested on 10 validation documents.
+2. [Phi-4-multimodal audio and vision SFT train separate modality adapters on one H100](#result-2-phi-4-multimodal-audio-and-vision-sft-train-separate-modality-adapters-on-one-h100): audio SFT on 50000 CoVoST-2 samples (200 eval samples) ran 1170 steps in 4835.1682 s (31.023 samples/s) to a train loss of 0.44810804087891537 and post-SFT BLEU 5.03 in the logged `en_zh-CN` run (a separate `en_sl` run gained English-to-Slovenian speech translation); vision SFT on 8000 PMC-VQA samples (500 eval samples, max length 8192) logged step losses from 0.0669 to 0.144 between epochs 1.56 and 1.7.
+3. [Unsloth 4-bit LoRA fine-tunes Qwen2-VL-7B-Instruct on DocumentVQA under constrained memory](#result-3-unsloth-4-bit-lora-fine-tunes-qwen2-vl-7b-instruct-on-documentvqa-under-constrained-memory): capping input images at 768 pixels (avoiding ~2000 image tokens from 2667x1786 images vs ~235 tokens at 200x300) and applying 4-bit LoRA (`r = 16`, `max_seq_length = 1024`) trained on 1000 DocumentVQA examples for 200 steps and produced `outputs/checkpoint-200/`, tested on the first of 10 loaded validation documents.
 4. [Edge inference trades latency against VRAM, and Qwen2-VL-7B FP16 leads 13-field passport OCR at 100%](#result-4-edge-inference-trades-latency-against-vram-and-qwen2-vl-7b-fp16-leads-13-field-passport-ocr-at-100): on June 2024 Phi-3-Vision US passport OCR, vLLM FP16 on H100 ran in 2.96 s (~22 GB VRAM) vs 8.5 s for Hugging Face FP16 and ~4 s (~11 GB) for ONNX (lower accuracy), while A100 INT4 cut VRAM from ~12 GB to 6 GB (17 s vs 13 s); in the January 2026 A100 80GB 5-model comparison, only `Qwen2-VL-7B` FP16 reached 13/13 (100%, 32.94 s, 15.49 GB), while `Qwen2-VL-7B-AWQ` (1.27 s, 6.49 GB), `Qwen2-VL-2B` (6.36 s), `Phi-4-multimodal` (11.34 s) and `Phi-3-Vision` (~8 s) all scored 11/13 (85%).
 
-Where they come from: Result 1 comes from the 8 October 2024 Azure `NC40ads_H100_v5` run archived in [docs/EXPLANATION.md](docs/EXPLANATION.md) and its screenshots under `images/`. Result 2 comes from the 2 March 2025 `NC40ads_H100_v5` training logs and screenshots in [SFT-Phi-4-mm/](SFT-Phi-4-mm/). Result 3 comes from the 19 November 2024 Unsloth `2024.11.7` run in [Use-Unsloth-to-fine-tune-VLM/](Use-Unsloth-to-fine-tune-VLM/). Result 4 comes from the 24–28 June 2024 notebook ([Phi3-vision-Inference-on-Edge/Phi3-vision-Inference-on-Edge.ipynb](Phi3-vision-Inference-on-Edge/Phi3-vision-Inference-on-Edge.ipynb)), [Phi3-vision-Inference-on-Edge/1phi3v.py](Phi3-vision-Inference-on-Edge/1phi3v.py) and the January 2026 A100 80 GB passport OCR benchmark scripts in [Phi3-vision-Inference-on-Edge/](Phi3-vision-Inference-on-Edge/). Offline parity checks are documented in [docs/TESTING.md](docs/TESTING.md).
+Where they come from: Result 1 comes from the Azure `NC40ads_H100_v5` run archived in [docs/EXPLANATION.md](docs/EXPLANATION.md) and its screenshots under `images/`, dated 1 June 2024 and 12 January 2025. Result 2 comes from the `NC40ads_H100_v5` training logs and screenshots in [SFT-Phi-4-mm/](SFT-Phi-4-mm/); its `nvidia-smi` screenshot is dated 31 March 2025. Result 3 comes from the 5 December 2024 Unsloth `2024.11.7` run in [Use-Unsloth-to-fine-tune-VLM/](Use-Unsloth-to-fine-tune-VLM/). Result 4 comes from the 24–28 June 2024 notebook ([Phi3-vision-Inference-on-Edge/Phi3-vision-Inference-on-Edge.ipynb](Phi3-vision-Inference-on-Edge/Phi3-vision-Inference-on-Edge.ipynb)), [Phi3-vision-Inference-on-Edge/1phi3v.py](Phi3-vision-Inference-on-Edge/1phi3v.py) and the January 2026 A100 80 GB passport OCR benchmark scripts in [Phi3-vision-Inference-on-Edge/](Phi3-vision-Inference-on-Edge/). Offline parity checks are documented in [docs/TESTING.md](docs/TESTING.md).
 
 ### Result 1: Phi-3.5-Vision fine-tuning on Burberry data learns product extraction on Azure NC40ads_H100_v5
 
-In the 8 October 2024 run ([docs/EXPLANATION.md](docs/EXPLANATION.md)), both `Phi-3-v` and `Phi-3.5-v` base models failed the prompt `"1.what is the price in 6.5? 2.What is the good?"` before fine-tuning (`images/7.png`, `images/8.png`). Full fine-tuning of `microsoft/Phi-3.5-vision-instruct` on `DBQ/Burberry.Product.prices.United.States` ran for 1 epoch on one Azure `NC40ads_H100_v5` VM (NVIDIA H100 NVL 94GB):
+In the run archived in [docs/EXPLANATION.md](docs/EXPLANATION.md) (its screenshots are dated 1 June 2024 and 12 January 2025), both `Phi-3-v` and `Phi-3.5-v` base models failed the prompt `"1.what is the price in 6.5? 2.What is the good?"` before fine-tuning (`images/7.png`, `images/8.png`). Full fine-tuning of `microsoft/Phi-3.5-vision-instruct` on `DBQ/Burberry.Product.prices.United.States` ran for 1 epoch on one Azure `NC40ads_H100_v5` VM (NVIDIA H100 NVL 94GB):
 
 | Item | Setting or observed value | Source |
 |---|---|---|
 | Dataset split & tokenization | `0.9` train / `0.1` validation, `max_length = 512`, `batch_size = 1`, `accumulation_steps = 64`, `lr = 5e-5`, `eval_interval = 150` | [docs/EXPLANATION.md](docs/EXPLANATION.md) |
-| Training run summary (1 epoch) | `1,773` steps (~25 min), GPU VRAM `56,241 MiB / 95,830 MiB`, Validation Loss `0.6929` (down from ~1.25 at step 150), Average Training Loss `0.96023`, final Batch Loss `0.56241` | `images/4.png`, `images/6.png`, `images/9.png`, `images/12.png` |
+| Training run summary (1 epoch) | `2,732` steps (~25 min), GPU idle at `7 MiB / 95,830 MiB` at 09:15 on 1 June 2024, Validation Loss `0.11846` (down from ~1.25 at step 150), Average Training Loss `0.63825`, final Batch Loss `0.1208`; this W&B summary belongs to run `celestial-sea-5` of project `davidwei-phi3-v` (log folder dated 1 June 2024), while the training code logs to project `davidwei-phi35-v`, whose model artifact `davidwei-phi35-v:v1` (8.3 GB) was created on 12 January 2025 | `images/4.png`, `images/6.png`, `images/9.png`, `images/12.png`, `images/10.png` |
 | Saved artifact | `/root/phi35v-saved_models/best_model` plus 3 processor files copied from `microsoft/Phi-3-vision-128k-instruct` | [docs/EXPLANATION.md](docs/EXPLANATION.md) |
 
-<img src="images/6.png" width="900" alt="Terminal output at end of Epoch 0 Step 1773 showing Batch Loss 0.56241, Average Training Loss 0.96023, Validation Loss 0.6929 and Validation Price Error Average 1473.49593 in the Weights and Biases run summary.">
+<img src="images/6.png" width="900" alt="Weights and Biases run history and run summary printed at the end of run celestial-sea-5 in project davidwei-phi3-v: Step 2732, Epoch 0, Batch Loss 0.1208, Average Training Loss 0.63825, Average Training Price Error 2377.34226, Validation Loss 0.11846 and Validation Price Error Average 403.80263; logs in ./wandb/run-20240601_103239-c1x5amoy/logs.">
 
-What the figure shows: terminal and Weights & Biases summary at Step 1,773 (end of Epoch 0), recording Validation Loss `0.6929` and Average Training Loss `0.96023`. Author's screenshot from [docs/EXPLANATION.md](docs/EXPLANATION.md).
+What the figure shows: the Weights & Biases run summary at Step 2,732 (Epoch 0), recording Validation Loss `0.11846` and Average Training Loss `0.63825`; the run, `celestial-sea-5`, logged to project `davidwei-phi3-v`, and its log folder is dated 1 June 2024. Author's screenshot from [docs/EXPLANATION.md](docs/EXPLANATION.md).
 
-<img src="images/9.png" width="900" alt="Weights and Biases dashboard showing four curves across steps 0 to 1773: Average Training Loss falling from around 1.71 to 0.96, Batch Loss falling from around 2.0 to 0.6, Validation Loss falling from around 1.25 to 0.69, and Validation Price Error Average fluctuating near 1470.">
+<img src="images/9.png" width="900" alt="Weights and Biases home page of user davidsajare listing the projects davidwei-phi35-v (starred), davidwei-phi35-v-test, davidwei-phi3-v-test, davidwei-phi3-v and model-registry, under a notice that the 100 GB of free storage is exceeded.">
 
-What the figure shows: Weights & Biases training and validation loss curves for `davidwei-phi35-v` across 1,773 steps. Author's screenshot from [docs/EXPLANATION.md](docs/EXPLANATION.md).
+What the figure shows: the Weights & Biases home page with the author's projects, including `davidwei-phi35-v` and `davidwei-phi3-v`; it shows no loss curves. Author's screenshot from [docs/EXPLANATION.md](docs/EXPLANATION.md).
 
 On an out-of-domain Nike e-commerce listing (`images/7.jpg`, prompt `1.what is the price in 6.5? 2.What is the good?`), the fine-tuned model output:
 
@@ -65,15 +65,15 @@ On an out-of-domain Nike e-commerce listing (`images/7.jpg`, prompt `1.what is t
 Predicted Text: 1. The price for size 6.5 is $115.00. 2. The good is Nike Dunk Low DD1503-101 Women's White Black Leather Sneaker Shoes Size 9 PRO43.
 ```
 
-Scope limits: when given only a plain shoe photo without e-commerce listing text, the model identifies brand and visual features but not price; `Validation Price Error (Average)` stayed near `1,473.50` because `extract_price_from_predictions` parses only the last whitespace-delimited token as a float.
+Scope limits: when given only a plain shoe photo without e-commerce listing text, the model identifies brand and visual features but not price; `Validation Price Error (Average)` was still `403.80263` in the final W&B run summary (`images/6.png`) because `extract_price_from_predictions` parses only the last whitespace-delimited token as a float.
 
 ### Result 2: Phi-4-multimodal audio and vision SFT train separate modality adapters on one H100
 
-On 2 March 2025, [SFT-Phi-4-mm/](SFT-Phi-4-mm/) fine-tuned `microsoft/Phi-4-multimodal-instruct` on Azure `NC40ads_H100_v5` (NVIDIA H100 NVL 94GB, `torch==2.6.0`, `transformers==4.48.2`, `flash_attn==2.7.4.post1`, `peft==0.13.2`) in two separate scripts:
+On 31 March 2025 (the date of the `nvidia-smi` screenshot taken during SFT), [SFT-Phi-4-mm/](SFT-Phi-4-mm/) fine-tuned `microsoft/Phi-4-multimodal-instruct` on Azure `NC40ads_H100_v5` (NVIDIA H100 NVL 94GB, `torch==2.6.0`, `transformers==4.48.2`, `flash_attn==2.7.4.post1`, `peft==0.13.2`) in two separate scripts:
 
 | Modality run | Dataset & split | Adapter & training settings | Recorded training metrics | Post-SFT output |
 |---|---|---|---|---|
-| Audio encoder (`3.py`) | `facebook/covost2` over Mozilla Common Voice Corpus 4 (`en_zh-CN`, `en_id`, `en_sl`), `50000` train / `200` eval | `speech` LoRA, `batch_size = 128`, `batch_size_per_gpu = 32`, `3` epochs, `lr = 4.0e-5` | `1170` steps in `4835.1682` s (`1:20:35`), `31.023` samples/s, `0.242` steps/s, `train_loss = 0.44810804087891537` | `BLEU = 5.03` (`5.033743737529671`, `hyp_len = 218`, `ref_len = 239`); translates English speech to Slovenian; 3-tab Gradio UI |
+| Audio encoder (`3.py`) | `facebook/covost2` over Mozilla Common Voice Corpus 4 (`en_zh-CN`, `en_id`, `en_sl`), `50000` train / `200` eval | `speech` LoRA, `batch_size = 128`, `batch_size_per_gpu = 32`, `3` epochs, `lr = 4.0e-5` | `1170` steps in `4835.1682` s (`1:20:35`), `31.023` samples/s, `0.242` steps/s, `train_loss = 0.44810804087891537` | `BLEU = 5.03` (`5.033743737529671`, `hyp_len = 218`, `ref_len = 239`) in the logged run, which reloads its model from `english2chinese` (`en_zh-CN`); the `en_sl` run translates English speech to Slovenian; 3-tab Gradio UI |
 | Vision encoder (`10.py`) | `xmcmic/PMC-VQA`, `8000` train / `500` eval, `max_length = 8192`, `dynamic_hd = 36` | `vision` LoRA + `image_embed` unfrozen (`audio_embed` and `speech` LoRA deleted), `batch_size = 16`, `batch_size_per_gpu = 1`, `3` epochs | Step loss `0.0669` to `0.144` logged between epochs `1.56` and `1.7` | Verified via Gradio image-choice tab (`SFT-Phi-4-mm/images/4.png`) |
 
 Excerpt from the recorded audio SFT log in [SFT-Phi-4-mm/](SFT-Phi-4-mm/):
@@ -85,29 +85,29 @@ BLEU = 5.03 7.3/5.6/5.6/4.2 (BP = 0.908 ratio = 0.912 hyp_len = 218 ref_len = 23
 BLEU Score after finetuning: 5.033743737529671
 ```
 
-<img src="SFT-Phi-4-mm/images/3.png" width="900" alt="Terminal nvidia-smi output captured on 2 March 2025 during Phi-4-multimodal SFT: NVIDIA H100 NVL using 52,550 MiB out of 95,830 MiB VRAM at 99% GPU utilization, 292 W power, 47 C temperature, Driver 550.127.05 and CUDA 12.4.">
+<img src="SFT-Phi-4-mm/images/3.png" width="900" alt="Terminal nvidia-smi output captured on 31 March 2025 at 09:18:36 in ~/phi4-mm/output on host h100vm during Phi-4-multimodal SFT: NVIDIA H100 NVL using 59,990 MiB out of 95,830 MiB (python process 59,882 MiB) at 77% GPU utilization, 337 W of 400 W, 75 C, Driver 560.35.05 and CUDA 12.6.">
 
-What the figure shows: GPU utilization during the 2 March 2025 Phi-4-multimodal SFT run on H100 NVL (`52,550 MiB / 95,830 MiB` VRAM, 99% GPU utilization, 292 W). Author's screenshot from [SFT-Phi-4-mm/](SFT-Phi-4-mm/).
+What the figure shows: GPU use during Phi-4-multimodal SFT on 31 March 2025 on the H100 NVL (`59,990 MiB / 95,830 MiB` VRAM, 77% GPU utilization, 337 W). Author's screenshot from [SFT-Phi-4-mm/](SFT-Phi-4-mm/).
 
 Scope limits: the chapter log excerpts do not include the pre-SFT BLEU score or the before/after PMC-VQA accuracy numbers; both scripts are documented inline in `SFT-Phi-4-mm/readme.md` rather than committed as standalone `.py` files.
 
 ### Result 3: Unsloth 4-bit LoRA fine-tunes Qwen2-VL-7B-Instruct on DocumentVQA under constrained memory
 
-In the 19 November 2024 run ([Use-Unsloth-to-fine-tune-VLM/](Use-Unsloth-to-fine-tune-VLM/)), Unsloth `2024.11.7` (PyTorch `2.5.1+cu124`) fine-tuned `unsloth/Qwen2-VL-7B-Instruct` on `HuggingFaceM4/DocumentVQA` (`train[:1000]`) to address VLM sequence-length VRAM growth:
+In the 5 December 2024 run ([Use-Unsloth-to-fine-tune-VLM/](Use-Unsloth-to-fine-tune-VLM/)), Unsloth `2024.11.7` (PyTorch `2.5.1+cu124`) fine-tuned `unsloth/Qwen2-VL-7B-Instruct` on `HuggingFaceM4/DocumentVQA` (`train[:1000]`) to address VLM sequence-length VRAM growth:
 
 | Factor or result | Value recorded | Source |
 |---|---|---|
 | Vision encoder vs image tokens | Vision encoder adds ~`670` million parameters (`7.62` B to `8.29` B), while image tokens grow from ~`235` (`200x300` px) to ~`2000` (`2667x1786` px); capping longest side at `768` px fits 12 GB GPUs | [Use-Unsloth-to-fine-tune-VLM/](Use-Unsloth-to-fine-tune-VLM/) |
 | Unsloth 4-bit LoRA setup | `load_in_4bit = True`, `use_gradient_checkpointing = "unsloth"`, LoRA `r = 16`, `lora_alpha = 16` on vision, language, attention and MLP layers, `per_device_train_batch_size = 8`, `gradient_accumulation_steps = 16`, `max_steps = 200`, `max_seq_length = 1024`, `optim = "paged_adamw_8bit"` | [Use-Unsloth-to-fine-tune-VLM/](Use-Unsloth-to-fine-tune-VLM/) |
-| Observed 200-step training & VRAM | `51,521,536` trainable parameters, `200` steps in `1:11:02` (25/26 epochs), Training Loss fell from `0.728500` (step 25) to `0.038300` (step 200), GPU VRAM `14,500 MiB / 95,830 MiB` at `99%` utilization; checkpoint `outputs/checkpoint-200/` loaded onto `Qwen/Qwen2-VL-7B-Instruct` for `validation[:10]` | `Use-Unsloth-to-fine-tune-VLM/images/4.png`, `images/5.png` |
+| Observed 200-step training & VRAM | `51,521,536` trainable parameters, `200` steps in `1:11:02` (25/26 epochs), Training Loss fell from `2.369200` (step 25) to `0.696900` (step 200), GPU VRAM `76,759 MiB / 95,830 MiB` at `100%` utilization; checkpoint `outputs/checkpoint-200/` loaded onto `Qwen/Qwen2-VL-7B-Instruct` for `validation[:10]` | `Use-Unsloth-to-fine-tune-VLM/images/4.png`, `Use-Unsloth-to-fine-tune-VLM/images/5.png` |
 
-<img src="Use-Unsloth-to-fine-tune-VLM/images/4.png" width="900" alt="Jupyter output for Unsloth 2024.11.7 training Qwen2-VL-7B-Instruct on 1,000 examples for 200 steps in 1 hour 11 minutes 2 seconds: 51,521,536 trainable parameters, training loss dropping from 0.728500 at step 25 to 0.038300 at step 200.">
+<img src="Use-Unsloth-to-fine-tune-VLM/images/4.png" width="900" alt="Terminal nvidia-smi output captured on 5 December 2024 at 06:15:52 on host h100vm during Unsloth training: NVIDIA H100 NVL using 76,759 MiB out of 95,830 MiB (qianwenvl python process 76,630 MiB) at 100% GPU utilization, 394 W of 400 W, 68 C, Driver 560.35.03 and CUDA 12.6.">
 
-What the figure shows: 200-step Unsloth training progress and loss table on 1,000 DocumentVQA examples (`0.728500` at step 25 down to `0.038300` at step 200). Author's screenshot from [Use-Unsloth-to-fine-tune-VLM/](Use-Unsloth-to-fine-tune-VLM/).
+What the figure shows: `nvidia-smi` during the 5 December 2024 Unsloth run, with the training process holding `76,759 MiB` of `95,830 MiB` at 100% GPU utilization. Author's screenshot from [Use-Unsloth-to-fine-tune-VLM/](Use-Unsloth-to-fine-tune-VLM/).
 
-<img src="Use-Unsloth-to-fine-tune-VLM/images/5.png" width="900" alt="Terminal nvidia-smi output captured on 19 November 2024 during Unsloth training: NVIDIA H100 NVL using 14,500 MiB out of 95,830 MiB VRAM at 99% GPU utilization, 311 W power, 60 C temperature, Driver 550.90.07 and CUDA 12.4.">
+<img src="Use-Unsloth-to-fine-tune-VLM/images/5.png" width="900" alt="Training loss table logged every 25 steps: 2.369200 at step 25, 1.032500 at 50, 0.961100 at 75, 0.892700 at 100, 0.870000 at 125, 0.785000 at 150, 0.743600 at 175 and 0.696900 at step 200.">
 
-What the figure shows: `nvidia-smi` during the 19 November 2024 Unsloth run, holding VRAM at `14,500 MiB` at 99% GPU utilization. Author's screenshot from [Use-Unsloth-to-fine-tune-VLM/](Use-Unsloth-to-fine-tune-VLM/).
+What the figure shows: the training loss of the 200-step Unsloth run, logged every 25 steps, falling from `2.369200` at step 25 to `0.696900` at step 200. Author's screenshot from [Use-Unsloth-to-fine-tune-VLM/](Use-Unsloth-to-fine-tune-VLM/).
 
 Scope limits: the free edition of Unsloth supports single-GPU training only; quantitative validation accuracy across all 10 test samples is not tabulated in the chapter (only sample 0 `"What is name of university?"` is shown).
 
@@ -137,6 +137,24 @@ January 2026 5-model US passport OCR benchmark on NVIDIA A100 80 GB (13 fields, 
 
 Scope limits: the January 2026 benchmark evaluates one US passport image (`images/usa-passport.jpg`); all 3 runs per model returned identical outputs, confirming systematic MRZ prefix errors (`P<USAGUPTA...`) rather than sampling noise.
 
+### Time and cost
+
+| Stage | Where it ran | Time measured | Cost at list price |
+|---|---|---|---|
+| Offline tests (step 1) | your machine, CPU only | under 1 second: 14 tests in 0.195 s on 8 December 2026 | no Azure charge |
+| Phi-3.5-Vision: Burberry data preparation (step 2) | Azure `NC40ads_H100_v5`, 1 × NVIDIA H100 NVL 94 GB | not recorded | 6.98 USD per hour (East US) |
+| Phi-3.5-Vision: full fine-tuning, 1 epoch (step 2) | the same VM | not recorded | 6.98 USD per hour (East US) |
+| Phi-3.5-Vision: inference test on the Nike listing (step 2) | the same VM | not recorded | 6.98 USD per hour (East US) |
+| Phi-4-multimodal audio SFT, logged `en_zh-CN` run, 1,170 steps over 3 epochs (step 3) | Azure `NC40ads_H100_v5`, 1 × NVIDIA H100 NVL 94 GB | 1 h 20 min 35 s (`train_runtime` 4835.1682 s) | 9.37 USD (East US) |
+| Phi-4-multimodal audio: BLEU evaluation after SFT, 7 batches (step 3) | the same VM | 22 s | 0.04 USD (East US) |
+| Phi-4-multimodal vision SFT, 3 epochs (step 3) | the same VM | not recorded | 6.98 USD per hour (East US) |
+| Unsloth `Qwen2-VL-7B` 4-bit LoRA, 200 steps, and its inference test (step 4) | 1 × NVIDIA H100 NVL (95,830 MiB), host `h100vm` | not recorded | VM size not recorded, so no list price |
+| `Phi-3-vision-128k-instruct` with Hugging Face INT4 and FP16, one passport image each (June 2024) | Azure NC A100 VM, 1 × NVIDIA A100 80GB PCIe | about 17 s (INT4) and about 13 s (FP16) per image | VM size not recorded, so no list price |
+| `Phi-3-vision-128k-instruct` with Hugging Face FP16, vLLM and ONNX Runtime GenAI, one passport image each (June 2024) | Azure `NC40ads_H100_v5`, 1 × NVIDIA H100 NVL 94 GB | 8.5 s, 2.96 s and about 4 s per image | 0.01 to 0.02 USD per image (East US) |
+| Five-model passport OCR benchmark, 3 passes per model (January 2026, step 5) | NVIDIA A100 80 GB | 1.27 s to 32.94 s per pass | VM size not recorded, so no list price |
+
+Where these come from: the offline-test time was measured on 8 December 2026 with `python -m unittest discover -s tests`. The Phi-4-multimodal audio times are the `train_runtime` line and the `running eval` progress bar of the training log in [SFT-Phi-4-mm/](SFT-Phi-4-mm/); that log reloads its model from `english2chinese`, the output folder of the `en_zh-CN` command. The per-image inference times are the chapter text in [Phi3-vision-Inference-on-Edge/](Phi3-vision-Inference-on-Edge/) and the outputs saved in [Phi3-vision-Inference-on-Edge/Phi3-vision-Inference-on-Edge.ipynb](Phi3-vision-Inference-on-Edge/Phi3-vision-Inference-on-Edge.ipynb). The VM size `NC40ads_H100_v5` is the one named in the Azure tables of [docs/EXPLANATION.md](docs/EXPLANATION.md), [SFT-Phi-4-mm/](SFT-Phi-4-mm/) and [Phi3-vision-Inference-on-Edge/](Phi3-vision-Inference-on-Edge/); the Unsloth chapter names no VM, and its GPU and host come from [Use-Unsloth-to-fine-tune-VLM/images/4.png](Use-Unsloth-to-fine-tune-VLM/images/4.png). No log or screenshot in this folder times the Burberry fine-tuning or the Unsloth run, so the ~25 min and 1 h 11 min 02 s in the Steps table are not used here. Prices are Azure Retail Prices API list prices (Linux pay-as-you-go, read 8 December 2026): `Standard_NC40ads_H100_v5` costs 6.98 USD per hour in East US, used because the project names no region. The figures leave out model and dataset downloads, model loading, idle VM time, storage, network, Weights & Biases, and the chat-playground deployments of the base-model check (`images/7.png`, `images/8.png`), whose type and price are not recorded; no Azure OpenAI tokens are used.
+
 ## Steps
 
 Check out this hub to run the 14 offline tests immediately, then enter the chapter that matches your training or edge inference workload.
@@ -145,14 +163,14 @@ Check out this hub to run the 14 offline tests immediately, then enter the chapt
 |---|---|---|---|---|
 | 1 | your machine | sparse-checkout this hub and run the 14 offline tests | `git sparse-checkout set Multimodal-Models/Phi3-vision-Fine-tuning` then `python -m unittest discover -s tests -v` | seconds |
 | 2 | Azure H100 VM (optional) | run Phi-3.5-Vision Burberry fine-tuning and copy processor files | run data prep, training and `wget` commands from [docs/EXPLANATION.md](docs/EXPLANATION.md) | ~25 min (1 epoch, recorded in W&B) |
-| 3 | Azure H100 VM (optional) | run Phi-4-multimodal audio or vision SFT | `python 3.py --common_voice_dir ./ --lang en_sl` or `python 10.py --num_train_epochs 3 --output_dir "./sft-vqa"` | 1 h 20 min 35 s (audio); not recorded (vision) |
+| 3 | Azure H100 VM (optional) | run Phi-4-multimodal audio or vision SFT | `python 3.py --common_voice_dir ./ --lang en_sl` or `python 10.py --num_train_epochs 3 --output_dir "./sft-vqa"` | 1 h 20 min 35 s (audio, logged `en_zh-CN` run); not recorded (vision) |
 | 4 | single-GPU Linux VM (optional) | run Unsloth 4-bit LoRA VLM fine-tuning | run training cells from [Use-Unsloth-to-fine-tune-VLM/](Use-Unsloth-to-fine-tune-VLM/) | 1 h 11 min 02 s (200 steps on H100) |
 | 5 | Azure A100 or H100 VM (optional) | run passport OCR comparison scripts or ONNX edge inference | `python scripts/test_qwen2vl_7b.py images/usa-passport.jpg` or `python3 1phi3v.py -m cuda-fp16` | 1.27 s to 32.94 s per pass |
 
 Prerequisites:
 
 - **Offline tests (Step 1).** Git and Python 3.10+ standard library only. No GPU, Azure account, network call, or model download is required.
-- **GPU hardware (Steps 2–5).** Steps 2 and 3 ran on Azure [NC40ads_H100_v5](https://learn.microsoft.com/en-us/azure/virtual-machines/nc-h100-v5-series) (NVIDIA H100 NVL 94 GB); Step 4 fits within ~14.5 GB VRAM on a single GPU (free Unsloth is single-GPU only); Step 5 scripts target 8 GB+ (`Qwen2-VL-2B`), 16 GB+ (`Phi-4-multimodal`), or A100 80 GB / H100 GPUs.
+- **GPU hardware (Steps 2–5).** Steps 2 and 3 ran on Azure [NC40ads_H100_v5](https://learn.microsoft.com/en-us/azure/virtual-machines/nc-h100-v5-series) (NVIDIA H100 NVL 94 GB); Step 4's recorded run used 76,759 MiB of 95,830 MiB on one H100 NVL (free Unsloth is single-GPU only); Step 5 scripts target 8 GB+ (`Qwen2-VL-2B`), 16 GB+ (`Phi-4-multimodal`), or A100 80 GB / H100 GPUs.
 - **Python packages and accounts.** Step 2 uses `torch`, `transformers`, `datasets`, `torchvision`, `pandas`, `Pillow`, `wandb` (`davidwei-phi35-v`). Step 3 pins `flash_attn==2.7.4.post1`, `torch==2.6.0`, `transformers==4.48.2`, `accelerate==1.3.0`, `soundfile==0.13.1`, `pillow==11.1.0`, `scipy==1.15.2`, `torchvision==0.21.0`, `backoff==2.2.1`, `peft==0.13.2` plus local Common Voice Corpus 4 audio for CoVoST-2. Step 4 uses `unsloth`, `trl`, `datasets`, `peft`. Step 5 uses `Phi3-vision-Inference-on-Edge/requirements.txt` (`transformers`, `torch`, `accelerate`, `qwen-vl-utils`, `pillow`, `vllm`, `onnxruntime_genai`).
 
 ### 1. Get the code and run the offline tests
