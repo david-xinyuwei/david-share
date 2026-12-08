@@ -30,7 +30,7 @@
 
 1. [五条正交轴、MiMo-V2.5-Pro 补零算术与 TP8 DP4 EP32 拓扑](#结果-1五条正交轴mimo-v25-pro-补零算术与-tp8-dp4-ep32-拓扑)：32 层 128K 示例中，FP8 将 KV Cache 从 16 GiB 减半到 8 GiB；MiMo-V2.5-Pro 的 `K=192 / V=128` 去掉 V 补零后，K+V 合并宽度减少 16.67%；TP8 每卡产生 3,392 行 fused-QKV，FP8 scale 为 `[216, 48]` 而扁平化错误得到 `[212, 48]`，因此 32 卡需按 4 组 TP8 Attention 加 1 个 EP32 域部署 384 个专家（每卡 12 个）。
 2. [SGLang SHUFFLE 5D 布局与 Target 和 Draft 契约](#结果-2sglang-shuffle-5d-布局与-target-和-draft-契约)：`X = 16 / bytes per element` 在 FP8 下为 16、在 BF16 下为 8；`page_size=64`、`head_dim=192` 的 FP8 缓存中 K 为 `[B, H, 12, 64, 16]`（`192 / 16 = 12`），V 为 `[B, H, 4, 192, 16]`（`64 / 16 = 4`）。若按 NHD 语义直接读取 5D 缓冲区，程序不会报错，但会静默破坏 Attention 计算：
-3. [DeepSeek-V4 CSA 与 HCA 在 Azure H100 上的基准测试](#结果-3deepseek-v4-csa-与-hca-在-azure-h100-上的基准测试)：在 H100 NVL 95 GB 上测到 128K 长度时，原生 PyTorch CSA（`m=4`、`top-k=64`）前向耗时 0.93 ms，标准 MHA 为 73.4 ms（快 78.9×，KV Cache 压缩 64×），HCA（`m'=64`）为 2.67 ms（快 27.5×，KV Cache 压缩 1024×），两者在约 8K 长度跨过 MHA；论文整模型部署数据报告相对 V3.2 节省约 93%（V4-Flash）和约 90%（V4-Pro）KV Cache。
+3. [DeepSeek-V4 CSA 与 HCA 在 Azure H100 上的基准测试](#结果-3deepseek-v4-csa-与-hca-在-azure-h100-上的基准测试)：在 H100 NVL 95 GB 上测到 128K 长度时，原生 PyTorch CSA（`m=4`、`top-k=64`）前向耗时 0.93 ms，标准 MHA 为 73.4 ms（快 78.9×，KV Cache 压缩 64×），HCA（`m'=64`）为 2.67 ms（快 27.5×，KV Cache 压缩 1024×），CSA 在约 8K 长度跨过 MHA，HCA 在 1K 至 4K 之间跨过；论文整模型部署数据报告相对 V3.2 节省约 93%（V4-Flash）和约 90%（V4-Pro）KV Cache。
 4. [Gated DeltaNet 对比 FlashAttention 的 Azure H100 核基准](#结果-4gated-deltanet-对比-flashattention-的-azure-h100-核基准)：在 H100 NVL 95 GB（`heads=16`、`head_dim=128`、BF16）上，GDN Chunk 在 8K 至 16K 区间超过 FlashAttention，16,384 长度下 3.357 ms 对比 7.133 ms（快 2.1x），32,768 长度下 6.786 ms 对比 35.656 ms（快 5.3x），但前向峰值显存高 4x（2,115.0 MB 对比 514.0 MB），且 `fla 0.4.1` 在 65,536 及以上报 `Triton Error`。
 
 数据来源：结果 1 来自 2026 年 8 月 28 日首次提交的五源稿完整解析 [`docs/EXPLANATION_CN.md`](docs/EXPLANATION_CN.md)（溯源 SGLang commit `878fff156`、MiMo-V2.5-Pro `config.json` 与 SGLang PR `#23808`）。结果 2 来自 2026 年 8 月 14 日首次提交的 [`KV-Cache-5D-Layout/README-CN.md`](KV-Cache-5D-Layout/README-CN.md) 及脚本 [`KV-Cache-5D-Layout/scripts/make_figures.py`](KV-Cache-5D-Layout/scripts/make_figures.py)。结果 3 来自 2026 年 5 月在 Azure Korea Central `Standard_NC40ads_H100_v5` 上执行的独立测试，记录在 [`Long-Context-Efficient-Attention/README-CN.md`](Long-Context-Efficient-Attention/README-CN.md) 与 [`Long-Context-Efficient-Attention/scripts/standalone_csa_benchmark.py`](Long-Context-Efficient-Attention/scripts/standalone_csa_benchmark.py)。结果 4 来自 2026 年 3 月 1 日在 Azure `Standard_NC40ads_H100_v5` 上执行的独立核测试，记录在 [`Gated-DeltaNet-Linear-Attention/README-CN.md`](Gated-DeltaNet-Linear-Attention/README-CN.md) 与 [`Gated-DeltaNet-Linear-Attention/scripts/gdn_kernel_benchmark.py`](Gated-DeltaNet-Linear-Attention/scripts/gdn_kernel_benchmark.py)。离线验证清单见 [`docs/TESTING_CN.md`](docs/TESTING_CN.md)。
@@ -89,10 +89,21 @@ NHD reader expects 0..3:  t0d0  t0d1  t0d2  t0d3
 | 4,096 | 0.388 | 0.515 | 0.976 | 1.33x | 64.3 | 264.4 | 80.2 |
 | 16,384 | 7.133 | 3.357 | 7.705 | 0.47x（快 2.1x） | 257.0 | 1,057.5 | 321.0 |
 | 32,768 | 35.656 | 6.786 | 15.571 | 0.19x（快 5.3x） | 514.0 | 2,115.0 | 642.0 |
-| 65,536 | 148.629 | Triton Error | Triton Error | — | — | — | — |
-| 131,072 | 623.789 | Triton Error | Triton Error | — | — | — | — |
+| 65,536 | 148.629 | Triton Error | Triton Error | — | 1,028.0 | — | — |
+| 131,072 | 623.789 | Triton Error | Triton Error | — | 2,056.0 | — | — |
 
 边界说明：GDN Chunk 在前向计算阶段需保存分块中间状态，峰值显存约为 FlashAttention 的 4x，换取推理阶段常数级 $O(1)$ 状态体积；在 `head_dim=128` 下，`fla 0.4.1` 的 Triton 核在 65,536 及以上长度报错。章节引用的外部基准归属原作者：ICLR 2025 论文（1.3B 参数、100B token）报告平均零样本精度比 Mamba 高 +3.5%（GDN + SWA 混合为 +5.8%）；Qwen3.5 官方博客报告在 48 层 GDN 加 16 层 Attention 混合架构下，256K 吞吐比 Qwen3-Max 快 19.0x、KV Cache 减少约 75%。
+
+### 耗时与费用
+
+| 阶段 | 运行位置 | 实测耗时 | 按目录价计算的费用 |
+|---|---|---|---|
+| 离线测试（第 1 步） | 本机；实测环境为 Windows、Python 3.13.17 | 不到 1 秒：2026 年 12 月 8 日跑了 3 次，每次 0.19 到 0.21 秒 | 不产生 Azure 费用 |
+| 重绘 `KV-Cache-5D-Layout/` 里的 5 张图（第 2 步） | 本机 | 未记录 | 不产生 Azure 费用 |
+| CSA + HCA 独立基准（第 3 步），2026 年 5 月 | Azure `Standard_NC40ads_H100_v5`（1 × NVIDIA H100 NVL 95 GB），Korea Central | 未记录 | 每小时 9.423 美元（Korea Central） |
+| Gated DeltaNet 对比 FlashAttention 核基准（第 4 步），2026 年 3 月 1 日 | Azure `Standard_NC40ads_H100_v5`（1 × NVIDIA H100 NVL 95 GB），区域未记录 | 未记录 | 每小时 6.98 美元（按 East US 计算，因为这次运行的区域未记录） |
+
+数据来源：离线测试的耗时是 2026 年 12 月 8 日实测的，`python -m unittest discover -s tests` 跑了 3 次，unittest 报告 20 项测试用时 0.050 到 0.059 秒，表里的时间包含 Python 启动。两个基准章节都没有记录运行时长。[`Long-Context-Efficient-Attention/README-CN.md`](Long-Context-Efficient-Attention/README-CN.md) 记录了日期、VM 规格和区域，原始结果 [`csa_benchmark_results.json`](Long-Context-Efficient-Attention/data/csa_benchmark_results.json) 没有时间戳。[`Gated-DeltaNet-Linear-Attention/README-CN.md`](Gated-DeltaNet-Linear-Attention/README-CN.md) 记录了日期和 VM 规格，没有记录区域；[`benchmark_results.json`](Gated-DeltaNet-Linear-Attention/results/benchmark_results.json) 只有保存结果时写入的一个时间戳（`2026-03-01T11:49:28`），没有开始时间。该章节还写了 East US 每小时约 3.37 美元（未注明日期），并估算 benchmark 需要 8 小时；这 8 小时是估算，不是实测。价格是 Azure Retail Prices API 的 Linux 按需目录价，2026 年 12 月 8 日读取，只含 VM 本身，不含 OS 磁盘、网络、安装和空闲时间。结果 1 和结果 2 来自算术推导和源码阅读，没有运行环节，所以表里没有这两行。
 
 ## 操作步骤
 
