@@ -20,9 +20,9 @@ Virtual try-on with [Qwen/Qwen-Image-Edit-2511](https://huggingface.co/Qwen/Qwen
 
 The answers are under [Results](#results). The full archived benchmark guide, Mermaid architecture explanations, and complete output logs moved to [`docs/RESULTS.md`](docs/RESULTS.md). Offline test coverage and script caveats are in [`docs/TESTING.md`](docs/TESTING.md). The merged A100 study remains unchanged in [`torch-compile-tryon/README.md`](torch-compile-tryon/README.md). To run the offline checks or reproduce the GPU scripts, follow [Steps](#steps).
 
-<img src="images/full_comparison.png" width="900" alt="Five-column visual comparison on H100 NVL at 40 steps and seed 42: model input, black strapped garment input, diffusers baseline at 88.67 s, vLLM-Omni simple prompt at 28.34 s showing shifted feet and shoes, and vLLM-Omni optimized prompt at 28.22 s preserving original pose and shoes.">
+<img src="images/full_comparison.png" width="900" alt="Five-column visual comparison: model input, black strapped garment input, diffusers baseline at 88.05 s (1.0x), torch.compile at 72.83 s (1.21x), and vLLM-Omni optimized prompt at 28.22 s (3.12x) preserving original pose and shoes.">
 
-What the figure shows: a side-by-side comparison from the H100 NVL 40-step virtual try-on benchmark (`seed=42`). From left to right: model input, garment input, `diffusers` baseline (`88.67 s`), `vLLM-Omni` with a simple prompt (`28.34 s`, where foot and shoe placement shifts), and `vLLM-Omni` with an optimized positive prompt (`28.22 s`, preserving original shoes and stance at 3.1x speedup). Author's benchmark figure using test images from the [VITON-HD dataset](https://github.com/shadow2496/VITON-HD) (CC BY-NC 4.0).
+What the figure shows: a side-by-side comparison from the H100 NVL virtual try-on benchmark. From left to right: model input, garment input, `diffusers` baseline (`88.05 s`, `1.0x`), `torch.compile` (`72.83 s`, `1.21x`), and `vLLM-Omni` with an optimized positive prompt (`28.22 s`, preserving original shoes and stance at `3.12x` speedup). Author's benchmark figure using test images from the [VITON-HD dataset](https://github.com/shadow2496/VITON-HD) (CC BY-NC 4.0).
 
 5 things to know before you start:
 
@@ -141,7 +141,7 @@ On 1 March 2026 (Stage-12), a full `4/8/20/40`-step x `CFG=1/4` matrix was measu
 
 At equal compute cost (~8 s), raising steps from `4` to `8` without CFG yields `+0.126` SSIM (`0.662` to `0.788`), which is `15.75x` the `+0.008` SSIM gained by turning on CFG at `4` steps (`8.08 s`). Perceptible CFG gains appear only at `20` steps (`+0.054`) and `40` steps (`+0.098`).
 
-<img src="images/cfg_batch_comparison_grid.png" width="900" alt="Two-by-four comparison grid of CFG=1.0 versus CFG=4.0 at 4, 8, 20, and 40 steps on H100 with Qwen-Image-Edit-2511 plus LoRA, annotated with latency from 4.28 s to 74.47 s and SSIM from 0.662 to 1.000.">
+<img src="images/cfg_batch_comparison_grid.png" width="900" alt="Two-by-four comparison grid of CFG=1.0 versus CFG=4.0 at 4, 8, 20, and 40 steps on H100 with Qwen-Image-Edit-2509 plus LoRA, annotated with latency from 4.3 s to 74.5 s and SSIM from 0.662 to 1.000.">
 
 In the same 1 March 2026 test (`8` steps), `diffusers` pipeline-level batching ran sequentially with flat throughput:
 
@@ -163,7 +163,7 @@ Accelerated inference in `vLLM-Omni` can shift foot posture, swap shoes, or drop
 | Optimized positive prompt with explicit `Requirements:` and `Avoid:` clauses | 28.22 | Model pose, feet position, and shoes preserved |
 | Garment-detail positive prompt naming bow, plain strap, and exact button count | 28.96 | Shoulder-strap bow preserved at `3.1x` speedup ([`images/bow_preserved_vllm_omni.png`](images/bow_preserved_vllm_omni.png)) |
 
-<img src="images/bow_preserved_vllm_omni.png" width="900" alt="Three-column visual proof showing model input, garment with a bow on the shoulder strap, and vLLM-Omni output generated in 28.96 s with the bow preserved.">
+<img src="images/bow_preserved_vllm_omni.png" width="900" alt="Single vLLM-Omni output image: the model wears the dark floral tiered dress, with the bow on the shoulder strap preserved.">
 
 Using the right `diffusers` version is equally critical for `Qwen-Image-Edit-2511`:
 
@@ -188,7 +188,7 @@ The merged chapter [`torch-compile-tryon/`](torch-compile-tryon/) evaluated `tor
 | `torch.compile(mode="reduce-overhead")` | Failed | N/A | N/A | Fails: CUDA Graphs conflict with `@lru_cache` in MSRoPE |
 | `TensorRT` / `FlashAttention 2` on A100 (`75.36 s` ref) | 75.08 / 75.60 | 0% speedup | N/A | TensorRT falls back (`Unsupported numpy dtype bfloat16`); FA2 is not the bottleneck |
 
-<img src="torch-compile-tryon/images/comparison1_result.png" width="900" alt="Four-column A100 80 GB comparison at 40 steps and 768x1024: model input, garment input, BF16 Eager output at 65.61 s, and torch.compile dynamic=None output at 55.48 s showing identical visual output.">
+<img src="torch-compile-tryon/images/comparison1_result.png" width="900" alt="Four-column A100 80 GB comparison at 40 steps and 768x1024: model input, garment input, BF16 Eager output at 67.63 s, and torch.compile output at 56.58 s (16% faster) showing identical visual output.">
 
 Two additional experiments in [`torch-compile-tryon/README.md`](torch-compile-tryon/README.md) measured resolution recompilation and an 8-button garment prompt study (Test3):
 
@@ -200,6 +200,26 @@ Two additional experiments in [`torch-compile-tryon/README.md`](torch-compile-tr
 | 8-button prompt study (Test3) | V1 Chinese / V2 Chinese count / V4 generic / V3 English explicit `EXACTLY 8 BUTTONS` + negative prompt | 6/8, 7/8, 7/8, and `8/8` (`100%`) buttons in `142 s` (`16.2%` faster than baseline) | Explicit count + negative prompt hits `8/8`, but requires per-garment hardcoding |
 
 Limits: in [`torch-compile-tryon/README.md`](torch-compile-tryon/README.md), the example log lists 3 runs (`56.18 s`, `55.48 s`, `56.35 s`) and reports `55.48 s` as the average (the arithmetic mean of those 3 numbers is `56.00 s`; `55.48 s` is Run 2 / min), and `dynamic=True` reports `24.5%` (`1.32x`) where `(65.61 - 50.00) / 65.61 = 23.8%` (`1.31x`). Those chapter figures are kept unchanged.
+
+### Time and cost
+
+| Stage | Where it ran | Time measured | Cost at list price |
+|---|---|---|---|
+| Offline tests of step 1 (`python -m unittest discover -s tests -v`) | your machine (CPU) | under 1 second: 20 tests in 0.098 s on 8 December 2026 | no Azure charge |
+| `diffusers` baseline, 576x1024 series (result 1) | 1 × NVIDIA H100 NVL | 14 min 59 s (899.38 s): pipeline load 12.45 s, 5 warm-up runs of 88.54 to 89.12 s, 5 timed runs of 88.63 to 88.71 s | 1.74 USD at 6.98 USD per hour for `NC40ads_H100_v5` (East US) |
+| `vLLM-Omni`, 576x1024 series (result 1) | 1 × NVIDIA H100 NVL | 4 min 50 s (289.66 s) for 5 warm-up and 5 timed runs of 28.89 to 29.21 s; server start not timed | 0.56 USD at 6.98 USD per hour (East US) |
+| `vLLM-Omni` + `Cache-DiT`, 576x1024 series (result 1) | 1 × NVIDIA H100 NVL | 2 min 10 s (130.02 s) for 5 warm-up and 5 timed runs of 12.97 to 13.12 s; server start not timed | 0.25 USD at 6.98 USD per hour (East US) |
+| `diffusers` + `torch.compile`, `SGLang` and `ComfyUI-GGUF` (result 1), and the aligned 1340x1785 series of `diffusers` and single-GPU `vLLM-Omni` with and without CFG (results 1 and 3) | H100 NVL 96 GB | not recorded; 28.89 s to 142.47 s per image | 6.98 USD per hour (East US) |
+| `FA3` vs `TORCH_SDPA`, 3 February 2026 (result 2) | H100 NVL 96 GB | not recorded; 29.68 s and 37.65 s per image | 6.98 USD per hour (East US) |
+| `vLLM-Omni TP=2`, NO CFG and WITH CFG (result 2) | 2 × NVIDIA H100 NVL | NO CFG: 2 min 50 s (170.49 s) for model loading (45.2 s), 2 warm-up and 5 timed runs; WITH CFG: not recorded, 35.59 s per image | no price: the VM size of the 2-GPU runs is not recorded |
+| Stage-12 matrix of steps and CFG, and `diffusers` batching, 1 March 2026 (result 3) | H100 NVL, named in the footer of [`images/cfg_batch_comparison_grid.png`](images/cfg_batch_comparison_grid.png) | not recorded; 4.28 s to 74.47 s per image, 7.97 s to 31.90 s per batch | 6.98 USD per hour (East US) |
+| Prompt and `diffusers` version tests (result 4) | H100 NVL 96 GB | not recorded; 28.22 s to 28.96 s per image | 6.98 USD per hour (East US) |
+| `torch.compile` with `mode=default` and `dynamic=None` (result 5) | Azure `Standard_NC24ads_A100_v4` (1 × NVIDIA A100 80GB PCIe) | 5 min 3 s (302.51 s): pipeline load 45.2 s, first inference with compilation 89.3 s, 3 runs of 55.48 to 56.35 s | 0.31 USD at 3.673 USD per hour (East US) |
+| BF16 Eager, `dynamic=True`, `reduce-overhead`, TensorRT and FlashAttention 2 (result 5) | the same A100 VM size | not recorded; 65.61 s and 50.00 s per image, TensorRT 75.08 s and FlashAttention 2 75.60 s against a 75.36 s baseline; `reduce-overhead` failed after the 45.2 s load | 3.673 USD per hour (East US) |
+| Resolution cache test, 3 calls (result 5) | the same A100 VM size | 31.52 s for the 3 calls (11.58 s, 12.86 s, 7.08 s); model loading not included | 0.03 USD at 3.673 USD per hour (East US) |
+| 8-button prompt study, 4 prompt versions (result 5) | A100 80GB, named in [`torch-compile-tryon/images/tryon_comparison_v3_8buttons.png`](torch-compile-tryon/images/tryon_comparison_v3_8buttons.png) | not recorded; 142 s per image for V3 | 3.673 USD per hour (East US) |
+
+Where these come from: the H100 times are the example output logs (`diffusers` baseline, `vLLM-Omni`, `vLLM-Omni` + `Cache-DiT`, `vLLM-Omni TP=2`) and the tables of [`docs/RESULTS.md`](docs/RESULTS.md); rows without a log name the GPU that page gives for all tests, H100 NVL 96 GB. The A100 times are the example output log, the resolution table and the Test3 table of [`torch-compile-tryon/README.md`](torch-compile-tryon/README.md), which also names the VM size `Standard_NC24ads_A100_v4`; [`tests/test_offline.py`](tests/test_offline.py) was timed on 8 December 2026. For the H100 work only [`docs/RESULTS_CN.md`](docs/RESULTS_CN.md) names an Azure VM size: `NC40ads_H100_v5` for all experiments, with the GPU written as H100 80GB. The single-GPU logs show an H100 NVL, the GPU of that size, so the single-GPU rows use its price; the `TP=2` runs used 2 GPUs and that size has one, so that row has no price. No file names an Azure region, so every price is East US. Prices are Azure Retail Prices API list prices for Linux pay-as-you-go, read on 8 December 2026. The figures leave out storage, network, model downloads, idle VM time, server start-up and every step the logs do not time.
 
 ## Steps
 

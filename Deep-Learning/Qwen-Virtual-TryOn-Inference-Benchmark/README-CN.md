@@ -20,9 +20,9 @@
 
 五个问题的答案见[实现效果](#实现效果)。完整的归档基准指南、Mermaid 原理图与原始日志已移至 [`docs/RESULTS_CN.md`](docs/RESULTS_CN.md)；离线测试覆盖范围与脚本差异说明见 [`docs/TESTING_CN.md`](docs/TESTING_CN.md)；并入的 A100 章节全文保留在 [`torch-compile-tryon/README-CN.md`](torch-compile-tryon/README-CN.md)。运行离线检查或复现 GPU 脚本请按[操作步骤](#操作步骤)执行。
 
-<img src="images/full_comparison.png" width="900" alt="H100 NVL 40 步、seed=42 五栏可视化对比图：模特输入、黑色吊带服装输入、diffusers 基线 88.67 s、vLLM-Omni 简单提示词 28.34 s（脚部和鞋子位置改变）以及 vLLM-Omni 优化提示词 28.22 s（保持原姿势与鞋子）。">
+<img src="images/full_comparison.png" width="900" alt="五栏可视化对比图：模特输入、黑色吊带服装输入、diffusers 基线 88.05 s（1.0x）、torch.compile 72.83 s（1.21x）以及 vLLM-Omni 优化提示词 28.22 s（3.12x，保持原姿势与鞋子）。">
 
-图里展示的是 H100 NVL 40 步虚拟试穿基准测试的五栏对比（`seed=42`）。从左到右依次为模特输入、服装输入、`diffusers` 基线（`88.67 s`）、使用简单提示词的 `vLLM-Omni`（`28.34 s`，脚部和鞋子位置发生偏移），以及使用优化正向提示词的 `vLLM-Omni`（`28.22 s`，在 3.1x 加速下保持原有站姿与鞋子）。此图为作者基准测试实测输出，测试原图来自 [VITON-HD 数据集](https://github.com/shadow2496/VITON-HD)（CC BY-NC 4.0）。
+图里展示的是 H100 NVL 虚拟试穿基准测试的五栏对比。从左到右依次为模特输入、服装输入、`diffusers` 基线（`88.05 s`，`1.0x`）、`torch.compile`（`72.83 s`，`1.21x`），以及使用优化正向提示词的 `vLLM-Omni`（`28.22 s`，在 `3.12x` 加速下保持原有站姿与鞋子）。此图为作者基准测试实测输出，测试原图来自 [VITON-HD 数据集](https://github.com/shadow2496/VITON-HD)（CC BY-NC 4.0）。
 
 开始之前要知道 5 点：
 
@@ -141,7 +141,7 @@ Speedup vs diffusers (70.31s): 3.94x
 
 在相近耗时（约 8 s）预算下，把步数从 `4` 增至 `8`（无 CFG）带来 `+0.126` SSIM（`0.662` 升至 `0.788`），是 `4` 步开 CFG（`8.08 s`，仅增 `+0.008`）的 `15.75x`。CFG 的质量收益在 `20` 步（`+0.054`）与 `40` 步（`+0.098`）才可感知。
 
-<img src="images/cfg_batch_comparison_grid.png" width="900" alt="H100 上 Qwen-Image-Edit-2511 加 LoRA 模型在 4、8、20、40 步下的 CFG=1.0 与 CFG=4.0 二乘四对比网格图，标注耗时 4.28 s 至 74.47 s 与 SSIM 0.662 至 1.000。">
+<img src="images/cfg_batch_comparison_grid.png" width="900" alt="H100 上 Qwen-Image-Edit-2509 加 LoRA 模型在 4、8、20、40 步下的 CFG=1.0 与 CFG=4.0 二乘四对比网格图，标注耗时 4.3 s 至 74.5 s 与 SSIM 0.662 至 1.000。">
 
 
 同日（2026 年 3 月 1 日、`8` 步）实测 `diffusers` 管线级批处理呈纯串行执行，吞吐量完全扁平：
@@ -164,7 +164,7 @@ Speedup vs diffusers (70.31s): 3.94x
 | 带显式 `Requirements:` 与 `Avoid:` 约束的正向提示词 | 28.22 | 模特站姿、脚部位置与鞋子保持一致 |
 | 明确写出蝴蝶结、纯黑肩带与纽扣数量的正向提示词 | 28.96 | 在 `3.1x` 加速下完整保留肩带蝴蝶结（[`images/bow_preserved_vllm_omni.png`](images/bow_preserved_vllm_omni.png)） |
 
-<img src="images/bow_preserved_vllm_omni.png" width="900" alt="三栏效果实测图：左侧模特输入、中间带肩带蝴蝶结的服装、右侧 vLLM-Omni 在 28.96 s 内完整保留蝴蝶结的输出。">
+<img src="images/bow_preserved_vllm_omni.png" width="900" alt="vLLM-Omni 输出的单张图：模特穿着深色碎花层叠连衣裙，肩带上的蝴蝶结保留了下来。">
 
 
 选用正确的 `diffusers` 版本同样直接影响 `Qwen-Image-Edit-2511` 的速度与画质：
@@ -190,7 +190,7 @@ Speedup vs diffusers (70.31s): 3.94x
 | `torch.compile(mode="reduce-overhead")` | 运行失败 | 不适用 | 不适用 | 失败：CUDA Graphs 与 MSRoPE 的 `@lru_cache` 冲突 |
 | A100 上 `TensorRT` / `FlashAttention 2`（对比 `75.36 s` 基线） | 75.08 / 75.60 | 0% 加速 | 不适用 | TensorRT 回退（`Unsupported numpy dtype bfloat16`）；FA2 非瓶颈 |
 
-<img src="torch-compile-tryon/images/comparison1_result.png" width="900" alt="A100 80 GB 40 步、768x1024 四栏对比图：模特输入、服装输入、BF16 Eager 输出 65.61 s 与 torch.compile dynamic=None 输出 55.48 s，两者视觉一致。">
+<img src="torch-compile-tryon/images/comparison1_result.png" width="900" alt="A100 80 GB 40 步、768x1024 四栏对比图：模特输入、服装输入、BF16 Eager 输出 67.63 s 与 torch.compile 输出 56.58 s（快 16%），两者视觉一致。">
 
 
 [`torch-compile-tryon/README-CN.md`](torch-compile-tryon/README-CN.md) 还记录了分辨率切换重编译与 8 颗扣子提示词实验（Test3）：
@@ -203,6 +203,26 @@ Speedup vs diffusers (70.31s): 3.94x
 | 8 颗扣子提示词实验（Test3） | V1 基础中文 / V2 中文强调 / V4 泛化提示 / V3 英文显式 `EXACTLY 8 BUTTONS` + 负向提示词 | 分别保留 6/8、7/8、7/8 与 `8/8`（`100%`），`142 s`（比基线快 `16.2%`） | 显式计数加负向提示可保住 `8/8`，但需按每件服装硬编码 |
 
 局限：[`torch-compile-tryon/README-CN.md`](torch-compile-tryon/README-CN.md) 示例日志列出 3 次运行 `56.18 s`、`55.48 s`、`56.35 s` 并报告平均 `55.48 s`（三者算术均值为 `56.00 s`，`55.48 s` 为第 2 次最小值）；`dynamic=True` 记为 `24.5%`（`1.32x`），按 `(65.61 - 50.00) / 65.61` 算为 `23.8%`（`1.31x`）。子章节原始数字保持不变。
+
+### 耗时与费用
+
+| 阶段 | 运行位置 | 实测耗时 | 按目录价计算的费用 |
+|---|---|---|---|
+| 第 1 步的离线测试（`python -m unittest discover -s tests -v`） | 本机（CPU） | 1 秒内：20 项测试用时 0.098 秒，2026 年 12 月 8 日实测 | 不产生 Azure 费用 |
+| `diffusers` 基线，576x1024 组（结果 1） | 1 × NVIDIA H100 NVL | 14 分 59 秒（899.38 秒）：加载 pipeline 12.45 秒，5 次预热各 88.54 到 89.12 秒，5 次计时各 88.63 到 88.71 秒 | 1.74 美元，按 `NC40ads_H100_v5` 每小时 6.98 美元计（East US） |
+| `vLLM-Omni`，576x1024 组（结果 1） | 1 × NVIDIA H100 NVL | 5 次预热加 5 次计时共 4 分 50 秒（289.66 秒），每次 28.89 到 29.21 秒；服务启动没有计时 | 0.56 美元，每小时 6.98 美元（East US） |
+| `vLLM-Omni` + `Cache-DiT`，576x1024 组（结果 1） | 1 × NVIDIA H100 NVL | 5 次预热加 5 次计时共 2 分 10 秒（130.02 秒），每次 12.97 到 13.12 秒；服务启动没有计时 | 0.25 美元，每小时 6.98 美元（East US） |
+| `diffusers` + `torch.compile`、`SGLang` 和 `ComfyUI-GGUF`（结果 1），以及对齐的 1340x1785 组里有无 CFG 的 `diffusers` 和单卡 `vLLM-Omni`（结果 1 和 3） | H100 NVL 96 GB | 未记录；单图 28.89 秒到 142.47 秒 | 每小时 6.98 美元（East US） |
+| `FA3` 对比 `TORCH_SDPA`，2026 年 2 月 3 日（结果 2） | H100 NVL 96 GB | 未记录；单图 29.68 秒和 37.65 秒 | 每小时 6.98 美元（East US） |
+| `vLLM-Omni TP=2`，无 CFG 和有 CFG（结果 2） | 2 × NVIDIA H100 NVL | 无 CFG：2 分 50 秒（170.49 秒），含加载模型 45.2 秒、2 次预热和 5 次计时；有 CFG：未记录，单图 35.59 秒 | 不计价：没有记录双卡运行所用 VM 的规格 |
+| Stage-12 步数与 CFG 矩阵，以及 `diffusers` 批处理，2026 年 3 月 1 日（结果 3） | H100 NVL，写在 [`images/cfg_batch_comparison_grid.png`](images/cfg_batch_comparison_grid.png) 的页脚 | 未记录；单图 4.28 秒到 74.47 秒，每批 7.97 秒到 31.90 秒 | 每小时 6.98 美元（East US） |
+| 提示词与 `diffusers` 版本测试（结果 4） | H100 NVL 96 GB | 未记录；单图 28.22 秒到 28.96 秒 | 每小时 6.98 美元（East US） |
+| `torch.compile`，`mode=default`、`dynamic=None`（结果 5） | Azure `Standard_NC24ads_A100_v4`（1 × NVIDIA A100 80GB PCIe） | 5 分 3 秒（302.51 秒）：加载 pipeline 45.2 秒，首次推理含编译 89.3 秒，3 次运行各 55.48 到 56.35 秒 | 0.31 美元，每小时 3.673 美元（East US） |
+| BF16 Eager、`dynamic=True`、`reduce-overhead`、TensorRT 和 FlashAttention 2（结果 5） | 同一 A100 VM 规格 | 未记录；单图 65.61 秒和 50.00 秒，TensorRT 75.08 秒、FlashAttention 2 75.60 秒，对比基线 75.36 秒；`reduce-overhead` 在加载 45.2 秒之后失败 | 每小时 3.673 美元（East US） |
+| 分辨率缓存测试，3 次调用（结果 5） | 同一 A100 VM 规格 | 3 次调用共 31.52 秒（11.58 秒、12.86 秒、7.08 秒）；不含加载模型 | 0.03 美元，每小时 3.673 美元（East US） |
+| 8 颗扣子的提示词实验，4 个提示词版本（结果 5） | A100 80GB，写在 [`torch-compile-tryon/images/tryon_comparison_v3_8buttons.png`](torch-compile-tryon/images/tryon_comparison_v3_8buttons.png) 中 | 未记录；V3 单图 142 秒 | 每小时 3.673 美元（East US） |
+
+数据来源：H100 的耗时取自 [`docs/RESULTS_CN.md`](docs/RESULTS_CN.md) 的运行日志示例（`diffusers` 基线、`vLLM-Omni`、`vLLM-Omni` + `Cache-DiT`、`vLLM-Omni TP=2`）和表格；没有日志的行，写的是该页为所有测试写明的 GPU：H100 NVL 96 GB。A100 的耗时取自 [`torch-compile-tryon/README-CN.md`](torch-compile-tryon/README-CN.md) 的运行日志示例、分辨率表和 Test3 表，VM 规格 `Standard_NC24ads_A100_v4` 也取自这一页；[`tests/test_offline.py`](tests/test_offline.py) 于 2026 年 12 月 8 日计时。H100 部分只有 [`docs/RESULTS_CN.md`](docs/RESULTS_CN.md) 写了 Azure VM 规格：所有实验都在 `NC40ads_H100_v5` 上，GPU 写作 H100 80GB。单卡日志显示的是 H100 NVL，正是这个规格的 GPU，所以单卡各行按它计价；`TP=2` 用了 2 张卡，而这个规格只有 1 张，所以那一行不计价。没有文件写明 Azure 区域，所以全部按 East US 计价。价格是 Azure Retail Prices API 的目录价（Linux，按需付费），2026 年 12 月 8 日读取。这些数字不含存储、网络、模型下载、VM 空闲时间和服务启动，也不含日志没有计时的步骤。
 
 ## 操作步骤
 
