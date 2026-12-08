@@ -176,6 +176,26 @@ harness 智能体的每一轮都按 Learn 的要求，带着对话（conversatio
 | hosted agent 的配置 | [`config/hosted_agents.json`](config/hosted_agents.json)；探针智能体在 [`agents/echo_state/`](agents/echo_state/) |
 | 图片从哪里来 | [`images/SOURCES.json`](images/SOURCES.json)、[`NOTICE.md`](NOTICE.md) |
 
+### 耗时与费用
+
+| 阶段 | 运行位置 | 实测耗时 | 按目录价计算的费用 |
+|---|---|---|---|
+| 离线测试（第 1 步） | 你的电脑；2026 年 12 月 8 日在 Windows 11、Python 3.13.17 上实测 | 不到 1 秒：`Ran 20 tests`、`OK (skipped=2)`；两个 `CodePackage` 测试需要 azure-ai-projects，实测时没有安装 | 不产生 Azure 费用 |
+| 获取微软 BRK240 样例（第 3 步） | 你的电脑，从 GitHub 获取 | 未记录 | 不产生 Azure 费用 |
+| 部署 5 个 hosted agent 版本（第 4 步） | 瑞典中部的 Foundry 项目；远程构建，每个版本 1 vCPU、2 GiB | 5 个版本共 2.6 分钟，13:56:50–13:59:26 UTC；每个版本从创建调用到 `active` 用了 81.2 到 115.9 秒 | 没有记录虚拟机规格和价格 |
+| 部署后立即开的新会话，然后测冷启动（第 5 步） | 同一个项目，从在中国的 Windows 11 PC 调用；探针智能体和 Deal Economics，每个会话 1 vCPU、2 GiB；Deal Economics 调用 `gpt-5.5`（Global Standard） | 部署后的 9 个请求不到 1 分钟；冷启动的 168 个请求用了 8 分钟 | 没有记录虚拟机规格；活动会话和 `gpt-5.5` 的 token 计费，没有记录价格 |
+| hosted 空闲后恢复（第 5 步） | 同一个项目和 PC；探针智能体 | 32 个请求加 8 次会话状态读取，共 6 分钟，其中 300 秒是等会话空闲 | 没有记录虚拟机规格；活动会话计费，没有记录价格 |
+| 服务端分段，以及读回存储值（第 5 步） | 同一个项目和 PC；探针智能体和 Deal Economics | 106 个请求加 106 次读回，共 14 分钟，含恢复部分的 300 秒等待 | 没有记录虚拟机规格；活动会话和 `gpt-5.5` 的 token 计费，没有记录价格 |
+| 连接探测（第 5 步） | 同一台 PC；只读 GET 项目的智能体列表 | 6 分钟，15:50–15:56 UTC，大部分是被测的客户端停顿 | 没有记录价格 |
+| harness 准备：skills、项目连接、角色分配、智能体（第 6 步） | 同一个项目 | 1.5 分钟，14:02:30–14:03:58 UTC；智能体在创建调用后 28.9 秒变为 `active` | 没有记录价格 |
+| harness 的各轮（第 6 步） | 同一个项目和 PC；harness 沙箱（规格未记录），模型 `gpt-5.5` | 共 34 轮，大部分时间在等空闲：`coldwarm` 和 `scenario` 7 分钟，场景对话的两次恢复加 `isolate` 26 分钟，`persist` 11 分钟，`procs` 和 `procs_check` 12 分钟 | 没有记录虚拟机规格；`gpt-5.5` 的 token 计费（仅 Northwind 那一轮就用了 144,442 个输入 token），没有记录价格 |
+| 门户 Playground 运行 | Foundry 门户，同一个项目 | 3 次运行，15:10–15:15 UTC；harness 那次用了 25 秒、95,565 个 token | 没有记录价格 |
+| 把逐请求记录汇总成数字（第 7 步） | 你的电脑 | 未记录；离线测试会用 `analyze.py` 处理已发布的记录，整套离线测试不到 1 秒 | 不产生 Azure 费用 |
+| 删除这些步骤创建的东西（第 8 步） | 你的电脑，操作 Foundry 项目 | 未记录；测试结束后运行过列出模式，删除模式没有运行 | 没有记录价格 |
+| 整次测试，第 4 到 6 步 | 瑞典中部，从一台在中国的 Windows 11 PC 调用 | 88 分钟，13:56:50–15:24:25 UTC，第 5、6 步的运行相互穿插；连接探测在 15:50 开始 | 没有统计 |
+
+数据来源：部署时间取自 [`results/rows/deploy.json`](results/rows/deploy.json) 里的创建时间和 `active` 时间，harness 智能体的 28.9 秒取自 [`results/rows/harness_agent.json`](results/rows/harness_agent.json)。其他时间取自对应运行的逐请求记录，从第一个请求开始算到最后一个请求结束，按分钟取整：[`canary_echo.jsonl`](results/rows/canary_echo.jsonl) 和 [`canary_deal.jsonl`](results/rows/canary_deal.jsonl)；[`cold_echo.jsonl`](results/rows/cold_echo.jsonl) 和 [`cold_deal.jsonl`](results/rows/cold_deal.jsonl)；[`resume_echo.jsonl`](results/rows/resume_echo.jsonl)；[`lat_canary.jsonl`](results/rows/lat_canary.jsonl)、[`lat_echo.jsonl`](results/rows/lat_echo.jsonl)、[`lat_deal.jsonl`](results/rows/lat_deal.jsonl) 和 [`lat_resume.jsonl`](results/rows/lat_resume.jsonl)，以及读回记录 [`lat_canary_stored.jsonl`](results/rows/lat_canary_stored.jsonl)、[`lat_echo_stored.jsonl`](results/rows/lat_echo_stored.jsonl)、[`lat_deal_stored.jsonl`](results/rows/lat_deal_stored.jsonl) 和 [`lat_resume_stored.jsonl`](results/rows/lat_resume_stored.jsonl)；[`connection_probe.jsonl`](results/rows/connection_probe.jsonl)；[`harness_turns.jsonl`](results/rows/harness_turns.jsonl)。harness 准备没有逐请求记录，它的时间段和每次运行的时刻见[每一次运行](docs/RESULTS_CN.md#每一次运行)。门户运行的时间取自 [`images/SOURCES.json`](images/SOURCES.json) 里截图的拍摄时间，门户显示的数字在 [`results/portal_runs.json`](results/portal_runs.json)。离线测试的时间来自 2026 年 12 月 8 日运行 3 次 `python -m unittest discover -s tests`，unittest 每次报告 0.078 到 0.088 秒。没有哪个阶段记录了 Azure 虚拟机规格，所以用不上 Azure Retail Prices API 的目录价（Linux 按需付费，2026 年 12 月 8 日读取）。hosted agent 会话和 `gpt-5.5` 的 token 都计费；本目录没有文件记录它们的价格，2026 年 11 月 28 日这次运行花了多少钱也没有汇总（见[没有覆盖的范围](docs/RESULTS_CN.md#没有覆盖的范围)）。这些时间包含第 5、6 步的空闲等待，不包含每次运行第一个请求之前的几秒和运行之间的间隔。费用一栏没有计入存储、网络、`gpt-5.5` 的 token 和活动会话。
+
 ## 操作步骤
 
 以下步骤在你自己的 Foundry 项目里重做本测试。它们会创建 5 个 hosted agent、1 个 harness 智能体、2 个 skills、1 个项目连接和 1 个角色分配，最后一步把它们删掉。
@@ -285,7 +305,7 @@ python scripts/connection_probe.py out/rows
 每个请求打印一行，例如：
 
 ```text
-<time> r3 ha-echo-on cold 200 first_event=1.2079s total=1.2083s | pre=105 start=cold begin=882 resp=193 infra=511 ready=73
+<time> r9 ha-echo-on cold 200 first_event=1.2079s total=1.2083s | pre=105 start=cold begin=882 resp=193 infra=511 ready=73
 ```
 
 第一条命令在部署后立即给每个探针版本各开一个会话；`ha-echo-badhook` 应当返回 `400` 和 `session_restore_failed`。每个请求都追加到 `out/rows` 下的 `.jsonl` 文件；中途停下的运行可以换一个标签继续，再把记录合并。

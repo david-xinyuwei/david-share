@@ -176,6 +176,26 @@ What to look at:
 | the hosted agents' settings | [`config/hosted_agents.json`](config/hosted_agents.json); the probe agent in [`agents/echo_state/`](agents/echo_state/) |
 | where the pictures come from | [`images/SOURCES.json`](images/SOURCES.json), [`NOTICE.md`](NOTICE.md) |
 
+### Time and cost
+
+| Stage | Where it ran | Time measured | Cost at list price |
+|---|---|---|---|
+| Offline tests (step 1) | Your PC; measured on Windows 11 with Python 3.13.17 on 8 December 2026 | Under 1 second: `Ran 20 tests`, `OK (skipped=2)`; the two `CodePackage` tests need azure-ai-projects, which was not installed | No Azure charge |
+| Fetch Microsoft's BRK240 sample (step 3) | Your PC, from GitHub | Not recorded | No Azure charge |
+| Deploy the five hosted agent versions (step 4) | Foundry project in Sweden Central; remote build, each version 1 vCPU and 2 GiB | 2.6 minutes for all five, 13:56:50 to 13:59:26 UTC; 81.2 s to 115.9 s per version from the create call to `active` | No VM size or price recorded |
+| New sessions right after deployment, then cold start (step 5) | The same project, called from the Windows 11 PC in China; the probe agent and Deal Economics, each session 1 vCPU and 2 GiB; Deal Economics calls `gpt-5.5` (Global Standard) | Under 1 minute for the 9 requests after deployment; 8 minutes for the 168 cold-start requests | No VM size recorded; active sessions and `gpt-5.5` tokens are billed, no price recorded |
+| Hosted resume after idle (step 5) | The same project and PC; the probe agent | 6 minutes for 32 requests and 8 session status reads, including a wait of 300 s for the sessions to go idle | No VM size recorded; active sessions are billed, no price recorded |
+| The service's split, and the stored values read back (step 5) | The same project and PC; the probe agent and Deal Economics | 14 minutes for 106 requests and 106 reads, including the 300 s wait of the resume part | No VM size recorded; active sessions and `gpt-5.5` tokens are billed, no price recorded |
+| Connection probe (step 5) | The same PC; read-only GETs of the project's agent list | 6 minutes, 15:50 to 15:56 UTC, most of it the client pauses under test | No price recorded |
+| Harness setup: skills, project connection, role assignment, agent (step 6) | The same project | 1.5 minutes, 14:02:30 to 14:03:58 UTC; the agent was `active` 28.9 s after its create call | No price recorded |
+| Harness turns (step 6) | The same project and PC; the harness sandbox (size not recorded) with `gpt-5.5` | 34 turns, most of the time idle waits: `coldwarm` and `scenario` 7 minutes, the scenario's two resumes and `isolate` 26 minutes, `persist` 11 minutes, `procs` and `procs_check` 12 minutes | No VM size recorded; `gpt-5.5` tokens are billed (the Northwind turn alone took 144,442 input tokens), no price recorded |
+| Portal Playground runs | Foundry portal, the same project | 3 runs between 15:10 and 15:15 UTC; the harness run took 25 s and 95,565 tokens | No price recorded |
+| Turn the rows into numbers (step 7) | Your PC | Not recorded; the offline tests run `analyze.py` on the published rows, and the whole suite took under 1 second | No Azure charge |
+| Remove what the steps created (step 8) | Your PC, against the Foundry project | Not recorded; the list mode was run after the test, the delete mode was not run | No price recorded |
+| Whole test, steps 4 to 6 | Sweden Central, called from one Windows 11 PC in China | 88 minutes, 13:56:50 to 15:24:25 UTC, with the runs of steps 5 and 6 interleaved; the connection probe followed at 15:50 | Not measured |
+
+Where these come from: the deployment times are the create and `active` times in [`results/rows/deploy.json`](results/rows/deploy.json), and the harness agent's 28.9 s is in [`results/rows/harness_agent.json`](results/rows/harness_agent.json). Every other time runs from the start of a run's first request to the end of its last one in that run's rows, rounded to the minute: [`canary_echo.jsonl`](results/rows/canary_echo.jsonl) and [`canary_deal.jsonl`](results/rows/canary_deal.jsonl); [`cold_echo.jsonl`](results/rows/cold_echo.jsonl) and [`cold_deal.jsonl`](results/rows/cold_deal.jsonl); [`resume_echo.jsonl`](results/rows/resume_echo.jsonl); [`lat_canary.jsonl`](results/rows/lat_canary.jsonl), [`lat_echo.jsonl`](results/rows/lat_echo.jsonl), [`lat_deal.jsonl`](results/rows/lat_deal.jsonl) and [`lat_resume.jsonl`](results/rows/lat_resume.jsonl), with their reads in [`lat_canary_stored.jsonl`](results/rows/lat_canary_stored.jsonl), [`lat_echo_stored.jsonl`](results/rows/lat_echo_stored.jsonl), [`lat_deal_stored.jsonl`](results/rows/lat_deal_stored.jsonl) and [`lat_resume_stored.jsonl`](results/rows/lat_resume_stored.jsonl); [`connection_probe.jsonl`](results/rows/connection_probe.jsonl); [`harness_turns.jsonl`](results/rows/harness_turns.jsonl). The harness setup has no rows: its window and the clock times of every run are in [Every run](docs/RESULTS.md#every-run). The portal runs are timed by their screenshots in [`images/SOURCES.json`](images/SOURCES.json), and their figures are in [`results/portal_runs.json`](results/portal_runs.json). The offline-test time is from three runs of `python -m unittest discover -s tests` on 8 December 2026; unittest reported 0.078 s to 0.088 s per run. No stage records an Azure VM size, so no list price from the Azure Retail Prices API (Linux pay-as-you-go, read 8 December 2026) applies. Hosted agent sessions and `gpt-5.5` tokens are billed; no file in this folder records their price, and what the 28 November 2026 run cost was not added up ([What the test does not cover](docs/RESULTS.md#what-the-test-does-not-cover)). The times include the idle waits of steps 5 and 6, and leave out the seconds before a run's first request and the gaps between runs. The cost column leaves out storage, network, the `gpt-5.5` tokens and the active sessions.
+
 ## Steps
 
 These steps repeat the test in your own Foundry project. They create five hosted agents, one harness agent, two skills, one project connection and one role assignment, and the last step removes them.
@@ -285,7 +305,7 @@ python scripts/connection_probe.py out/rows
 Each request prints one line, for example:
 
 ```text
-<time> r3 ha-echo-on cold 200 first_event=1.2079s total=1.2083s | pre=105 start=cold begin=882 resp=193 infra=511 ready=73
+<time> r9 ha-echo-on cold 200 first_event=1.2079s total=1.2083s | pre=105 start=cold begin=882 resp=193 infra=511 ready=73
 ```
 
 The first command opens one session on each probe version right after deployment; `ha-echo-badhook` is expected to answer `400` with `session_restore_failed`. Every request is appended to a `.jsonl` file in `out/rows`; a run that stops can be continued with a new label and the rows merged.
