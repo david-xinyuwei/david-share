@@ -1,15 +1,11 @@
 # Exploring 1-Bit LLMs: Efficient Large Language Models through Ternary Weight Quantization
 
-[![Area: Deep Learning](https://img.shields.io/badge/Area-Deep%20Learning-0078D4)](../../README.MD) ![Type: Code](https://img.shields.io/badge/Type-Code-2E7D32) ![Language: English · 中文](https://img.shields.io/badge/Language-English%20%C2%B7%20%E4%B8%AD%E6%96%87-8250DF) [![License: MIT](https://img.shields.io/badge/License-MIT-yellow)](../../../LICENSE)
-
-> **Author**: Xinyu Wei (魏新宇) — Microsoft AI Lead Senior System Engineer
-
-**English** | [中文](README-CN.md)
+Author: Xinyu Wei · [中文](README-CN.md) · back to the [Quantization-Methods-Comparison-and-Practice README](../readme.md)
 
 In the current field of artificial intelligence, **Large Language Models (LLMs)** have become indispensable. However, their enormous number of parameters leads to significant computational and memory demands, limiting their applications on resource-constrained devices. Is it possible to reduce these demands without significantly compromising model performance? Microsoft's **BitNet** architecture and **1-Bit LLMs** provide an affirmative answer.  This article delves into the concept and implementation of 1-Bit LLMs from multiple perspectives, using examples to help readers better understand this cutting-edge technology. 
 
 ***Please click below picture to see my demo vedio on Yutube***:
-[![BitNet-demo1](https://raw.githubusercontent.com/xinyuwei-david/david-share/refs/heads/master/IMAGES/6.webp)](https://www.youtube.com/watch?v=el7edql4Xug)
+<a href="https://www.youtube.com/watch?v=el7edql4Xug"><img src="../../../IMAGES/6.webp" width="650" alt="BitNet-demo1"></a>
 
 
 
@@ -151,7 +147,7 @@ In BitNet, model weights are quantized to ternary values (-1, 0, 1). The quantiz
 
 Suppose we have a weight matrix:
 
-```
+```text
 W = |  0.3   -0.7 |  
     |  0.5    0.1 |  
 ```
@@ -250,7 +246,7 @@ Model parameters usually refer to the weights and biases in a neural network. Th
   - **Persistent Storage**: Save the current state of the model for future loading, deployment, or sharing.
   - **No Computation on Disk**: Stored parameters are just data and do not involve computation.
 
-#### 2) Runtime Model Parameters 
+#### 2) Runtime Model Parameters
 
 - Loaded into Memory:
   - When loading a model (e.g., using `model.load_state_dict()`), parameters are read from disk into memory (RAM, GPU memory).
@@ -313,7 +309,7 @@ By understanding the relationship between model parameters and runtime, we can b
 
 Down load repo :
 
-```
+```text
 #git clone --recursive https://github.com/microsoft/BitNet.git
 #cd BitNet
 #pip install -r requirements.txt
@@ -321,19 +317,19 @@ Down load repo :
 
 Download model:
 
-```
+```bash
 huggingface-cli download HF1BitLLM/Llama3-8B-1.58-100B-tokens --local-dir models/Llama3-8B-1.58-100B-tokens
 ```
 
 Convert model to GGUF
 
-```
+```bash
 python setup_env.py -md models/Llama3-8B-1.58-100B-tokens -q i2_s
 ```
 
 Run inference, -t 16 means using 16 threads to do this job, cloud use lscpu check.
 
-```
+```bash
 python run_inference.py -m models/Llama3-8B-1.58-100B-tokens/ggml-model-i2_s.gguf -p "What is the square root of 2+2?\nAnswer:" -n 20 -temp 0.7 -t 16
 ```
 
@@ -361,7 +357,7 @@ In this section, I will showcase the performance of Llama-3.1-8B-Instruct runnin
 
 **Code:**
 
-```
+```python
 from transformers import AutoModelForCausalLM, AutoTokenizer
 
 # Load VPTQ-quantized model directly from HuggingFace Hub
@@ -379,11 +375,11 @@ print(tokenizer.decode(output[0], skip_special_tokens=True))
 
 **Base Model:**
 
-![images](images/vptq_base_model.jpg)
+<img src="images/vptq_base_model.jpg" width="900" alt="Base Model">
 
  **Quantization Model:**
 
-![images](images/vptq_quant_model.jpg)
+<img src="images/vptq_quant_model.jpg" width="900" alt="Quantization Model">
 
 #### Accuracy Evaluation
 
@@ -392,11 +388,11 @@ Quantized models' performance depends on the quantization method and parameter c
 
 **Code:**
 
-```
+```bash
 git clone --depth 1 https://github.com/EleutherAI/lm-evaluation-harness && cd lm-evaluation-harness && pip install -e .
 ```
 
-```
+```python
 models = ["VPTQ-community/Meta-Llama-3.1-8B-Instruct-v8-k65536-256-woft", # 2 bits bits
           "meta-llama/Llama-3.1-8B-Instruct", # 16 bits
           ]
@@ -405,7 +401,7 @@ for m in models:
     !HF_HUB_ENABLE_HF_TRANSFER=1 huggingface-cli download {m} --exclude *.pth
 ```
 
-```
+```python
 for m in models:
       !lm_eval --model hf --model_args pretrained={m},dtype=float16 --tasks mmlu --device cuda:0 --num_fewshot 0 --batch_size auto --output_path ./eval/
 ```
@@ -473,7 +469,7 @@ In model quantization, the choice of centroid quantity **k** affects both the co
 
 The VPTQ quantization process can be broken down into the following primary steps:
 
-![images](images/vptq_process.jpg)
+<img src="images/vptq_process.jpg" width="756" alt="The VPTQ quantization process can be broken down into the following primary steps">
 
 #### 1. Reshape and Group
 
@@ -519,7 +515,7 @@ The model reconstructs the weights by looking up centroids from the codebook bas
 
 - **Calculate Residuals:** Compute the difference between the original vectors and their corresponding centroids:
 
-  ```
+  ```text
   Residual r = Original Vector v - Centroid c  
   ```
 
@@ -544,13 +540,13 @@ In VPTQ quantization, it's important to understand how many bits each weight occ
 
 - **Index Bitwidth:** To represent the centroid indices, the number of bits required is:
 
-  ```
+  ```text
   Number of Bits per Index = log2(K)  
   ```
 
 - **Bits per Weight:** Each vector contains **v** weights, so the number of bits per weight is:
 
-  ```
+  ```text
   Bits per Weight = (Number of Bits per Index) / v  
   ```
 
@@ -626,7 +622,7 @@ Using the ultra-low-bit quantization of VPTQ, we can significantly reduce a mode
 
 - **Model Size Calculation:**
 
-  ```
+  ```text
   Model Size = (70,000,000,000 parameters × 3 bits) / 8 bits per byte = 26.25 GB  
   ```
 
@@ -665,7 +661,7 @@ The Hessian matrix is like a map indicating which parameters in the model have t
 
 - **Definition:** The Hessian matrix represents second-order derivatives of the loss function with respect to the model parameters, capturing the curvature of the loss landscape.
 
-  ```
+  ```text
   H_ii = ∂²L / ∂θ_i²  
   ```
 
@@ -686,7 +682,7 @@ The inverse Hessian matrix acts as a tool to precisely adjust parameters when th
 
 - **Definition:** The inverse of the Hessian matrix's diagonal elements provides a measure of how to correct quantization errors.
 
-  ```
+  ```python
   H_inv_ii = 1 / H_ii  
   ```
 
@@ -694,7 +690,7 @@ The inverse Hessian matrix acts as a tool to precisely adjust parameters when th
 
 - **Error Correction:** Quantization errors **δ_i** for each parameter can be corrected using:
 
-  ```
+  ```text
   Δθ_i = - H_inv_ii × δ_i  
   ```
 
@@ -784,7 +780,7 @@ The inverse Hessian matrix acts as a tool to precisely adjust parameters when th
 
 Below is an example command for performing VPTQ quantization, following the guidelines from the VPTQ GitHub repository:
 
-```
+```bash
 CUDA_VISIBLE_DEVICES=0 python run_vptq.py \  
     --model_name meta-llama/Meta-Llama-3.1-8B-Instruct \  
     --output_dir outputs/Meta-Llama-3.1-8B-Instruct/ \  
@@ -841,11 +837,11 @@ CUDA_VISIBLE_DEVICES=0 python run_vptq.py \
 
 The quantization process does not consume much GPU memory but is intensive on CUDA/Tensor cores. Quantization is performed layer by layer on the model. If multiple GPUs are available, it's best to use them; otherwise, the process will be very slow. 
 
-![images](images/vptq_gpu_1.jpg)
+<img src="images/vptq_gpu_1.jpg" width="900" alt="Figure: 2. Considerations">
 
-![images](images/vptq_gpu_2.jpg)
+<img src="images/vptq_gpu_2.jpg" width="900" alt="Figure: 2. Considerations">
 
-![images](images/vptq_gpu_3.jpg)
+<img src="images/vptq_gpu_3.jpg" width="900" alt="Figure: 2. Considerations">
 
 ### Conclusion
 
@@ -863,7 +859,7 @@ The quantization process does not consume much GPU memory but is intensive on CU
 
 ---
 
-### 📊 Key Findings
+### Key Findings
 
 #### Experiment Data (3 Test Runs, 100% Consistent)
 
@@ -878,11 +874,11 @@ The quantization process does not consume much GPU memory but is intensive on CU
 
 > **Note**: +1% is statistical noise (Stderr ±4.8%), quantization cannot improve precision
 
-#### 📍 Data Traceability
+#### Data Traceability
 
 Raw data source: `logs/phase2_100samples.log`
 
-```
+```text
 # Log line numbers mapping (verify with grep -n)
 Qwen2.5-0.5B  Original: line ~50   → acc=0.32, stderr=0.0469
 Qwen2.5-0.5B  4bit:     line ~80   → acc=0.24, stderr=0.0429
@@ -903,9 +899,9 @@ Qwen2.5-32B   4bit:     line ~460  → acc=0.66, stderr=0.0476
 grep -n "acc.*|↑" logs/phase2_100samples.log
 ```
 
-#### 🎯 Threshold Visualization
+#### Threshold Visualization
 
-```
+```text
 Quantization Loss
     │
   8%│  ●0.5B
@@ -928,7 +924,7 @@ Quantization Loss
 | **≤7B Models** | 4-bit quantization loss 3%~8%, **requires careful evaluation** |
 ---
 
-### 📋 Experiment Design Methodology
+### Experiment Design Methodology
 
 #### Design Principles
 
@@ -991,7 +987,7 @@ Quantization Loss
 
 ---
 
-### 🛠️ Environment Setup
+### Environment Setup
 
 #### Hardware
 
@@ -1003,7 +999,7 @@ Quantization Loss
 
 #### Software
 
-```
+```text
 Python: 3.11
 lm-eval: 0.4.9.2
 transformers: 4.47.1
@@ -1022,15 +1018,15 @@ accelerate: 1.2.1
 
 ---
 
-### 📁 Directory Structure
+### Directory Structure
 
-```
+```text
 
 ```
 
 ---
 
-### 📊 Raw Data Traceability
+### Raw Data Traceability
 
 > All data MUST be traceable to original logs for reproducibility.
 
@@ -1054,7 +1050,7 @@ grep -B 5 "Qwen2.5-7B-Instruct" logs/phase2_100samples.log | grep "acc_norm"
 
 #### Original Log Format Example
 
-```
+```text
 |      Tasks       |Version|Filter|n-shot| Metric  |   |Value |   |Stderr|
 |------------------|------:|------|-----:|---------|---|-----:|---|-----:|
 |mmlu_abstract_alge|      1|none  |     0|acc_norm |↑  |0.5800|±  |0.0500|
@@ -1075,7 +1071,7 @@ grep -B 5 "Qwen2.5-7B-Instruct" logs/phase2_100samples.log | grep "acc_norm"
 
 ---
 
-### 🔄 Reproduction Steps
+### Reproduction Steps
 
 #### 1. Environment Setup
 
@@ -1115,7 +1111,7 @@ bash scripts/phase2_100samples.sh
 
 ---
 
-### 📈 Supplementary Experiments
+### Supplementary Experiments
 
 #### Cross-Series Reference: Llama-3.1-8B
 
@@ -1129,7 +1125,7 @@ To fill the gap between 7B and 14B in the Qwen2.5 series, we tested Llama-3.1-8B
 
 #### Qwen Series Size Distribution
 
-```
+```text
 Qwen2.5: 0.5B, 1.5B, 3B, 7B, 14B, 32B, 72B
 Qwen2:   0.5B, 1.5B, 7B, 57B, 72B
 Qwen3:   4B, 30B, 80B, 235B (MoE architecture)
@@ -1139,7 +1135,7 @@ Qwen3:   4B, 30B, 80B, 235B (MoE architecture)
 
 ---
 
-### 🔍 Technical Analysis
+### Technical Analysis
 
 #### Why Do Larger Models Have Lower Quantization Loss?
 
@@ -1154,7 +1150,7 @@ Qwen3:   4B, 30B, 80B, 235B (MoE architecture)
 
 **Quantization = Adding Noise**: FP16 → NF4 adds a small random error ε to each weight
 
-```
+```python
 W_quantized = W_original + ε
 ```
 
@@ -1205,7 +1201,7 @@ This counter-intuitive finding (7B loss > 3B loss) has been verified across **4 
 
 ##### Summary
 
-```
+```text
 Model Size ↑ → Parameter Redundancy ↑ → Quantization Tolerance ↑ → Precision Loss ↓
 
 Threshold between 7B-14B:
@@ -1231,7 +1227,7 @@ lm-eval 在评估时使用**确定性设置**：
 
 ---
 
-### ⚠️ Limitations
+### Limitations
 
 | Limitation | Description | Improvement Suggestion |
 |------|------|----------|
@@ -1241,7 +1237,7 @@ lm-eval 在评估时使用**确定性设置**：
 | Single Model Series | Mainly Qwen2.5 | Can extend to Llama/Mistral etc. |
 | Threshold Precision | No model between 7B~14B | Limited by model series size distribution |
 
-### 📖 Related Work
+### Related Work
 
 #### Benjamin Marie's Machine Translation Study (arXiv:2508.20893)
 
@@ -1318,7 +1314,7 @@ These findings suggest that optimal quantization strategies may need to be size-
 
 ---
 
-### 📚 References
+### References
 
 - **Benjamin Marie, "Your model can (likely) be safely quantized to 4-bit"** — The Kaitchup newsletter: https://kaitchup.substack.com/ (This experiment was inspired by and designed to verify Benjamin Marie's conclusion that ≥10B models can be safely 4-bit quantized)
 - Marie, B. (2025). "The Uneven Impact of Post-Training Quantization in Machine Translation." arXiv:2508.20893
@@ -1330,7 +1326,7 @@ These findings suggest that optimal quantization strategies may need to be size-
 
 ---
 
-### 👤 Author
+### Author
 
 **Xinyu Wei (魏新宇)**
 

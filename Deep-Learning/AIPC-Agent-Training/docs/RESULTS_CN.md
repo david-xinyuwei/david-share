@@ -1,8 +1,6 @@
 # AI Agent 训练飞轮
 
-[English](RESULTS.md) · 返回 [中文 README](../README-CN.md) · [English README](../README.md)
-
-> **作者**: 魏新宇 (Xinyu Wei) — Microsoft AI Lead Senior System Engineer
+[English](RESULTS.md) · 返回 [README](../README-CN.md)
 
 > **"AI 的 DevOps"** — 一个完整、可复现的训练流程，展示如何通过 **SFT → GRPO → DPO** 阶段逐步改进领域专用 AI Agent。
 
@@ -18,7 +16,7 @@
 | **框架** | PyTorch + HuggingFace TRL |
 
 
-## 🎯 概述
+## 概述
 
 本仓库实现了 **AI Agent 飞轮** 训练方法论，每个模型版本在前一版本基础上通过针对性训练策略进行优化。从 `meta-llama/Llama-3.2-3B-Instruct` 出发，我们通过 5 个阶段增量训练一个专业的 **AI PC 专家** Agent。
 
@@ -33,7 +31,7 @@
 
 ---
 
-## 🧠 技术架构
+## 技术架构
 
 ### 训练飞轮流程图
 
@@ -132,7 +130,7 @@ def reward_function(completions, **kwargs):
 
 ---
 
-## 🖥️ 环境配置
+## 环境配置
 
 | 组件 | 规格 |
 |------|------|
@@ -158,9 +156,9 @@ def reward_function(completions, **kwargs):
 
 ---
 
-## 📁 仓库结构
+## 仓库结构
 
-```
+```text
 │
 │
 │
@@ -169,7 +167,7 @@ def reward_function(completions, **kwargs):
 
 ---
 
-## 🚀 快速开始
+## 快速开始
 
 ### 环境准备
 
@@ -202,7 +200,7 @@ python train_sft_aipc.py \
 ```
 
 **预期输出：**
-```
+```text
 🚀 Starting SFT Training...
 [Epoch 1/3] Loss: 1.234 | Eval Loss: 1.156
 [Epoch 2/3] Loss: 0.876 | Eval Loss: 0.823
@@ -310,7 +308,7 @@ def has_valid_python(text):
 
 ---
 
-## 📊 训练数据汇总
+## 训练数据汇总
 
 | 阶段 | 数据集 | 数量 | 格式 |
 |------|-------|------|------|
@@ -322,7 +320,7 @@ def has_valid_python(text):
 
 ---
 
-## 🔍 推理与对比
+## 推理与对比
 
 ### 基础推理
 
@@ -344,7 +342,7 @@ python compare_v1.3_v1.4.py
 
 **对比输出示例（实际运行）：**
 
-```
+```text
 ============================================================
  V1.1 GRPO Final 模型回答
 ============================================================
@@ -386,7 +384,7 @@ A: 笔记本在"7B 模型"上的要求依赖以下几点：推理方式、内存
 
 ---
 
-## ⚠️ 已知问题与解决方案
+## 已知问题与解决方案
 
 ### 问题 1: 小显存 GPU 上 GRPO OOM
 
@@ -428,7 +426,7 @@ training_args = DPOConfig(
 
 ---
 
-## 💡 设计决策
+## 设计决策
 
 ### 为什么用增量 DPO 而不是一次大 DPO？
 
@@ -452,7 +450,7 @@ GRPO 在偏好学习之前建立**质量基线**：
 
 ---
 
-## 📚 参考资料
+## 参考资料
 
 - **基座模型**: [meta-llama/Llama-3.2-3B-Instruct](https://huggingface.co/meta-llama/Llama-3.2-3B-Instruct)
 - **TRL 库**: [Transformer Reinforcement Learning](https://github.com/huggingface/trl)

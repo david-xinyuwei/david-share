@@ -2,7 +2,7 @@
 
 [![MAF](https://img.shields.io/badge/MAF-1.8-0078D4?logo=microsoft&logoColor=white)](https://github.com/microsoft/agent-framework) [![MXC](https://img.shields.io/badge/MXC_SDK-0.7-purple)](https://github.com/microsoft/mxc) [![Hyperlight](https://img.shields.io/badge/Hyperlight-Sandbox-blue)](https://github.com/hyperlight-dev/hyperlight) [![Python 3.12](https://img.shields.io/badge/Python-3.12-3776AB?logo=python&logoColor=white)](https://www.python.org/) [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
 
-> **Author**: Xinyu Wei (魏新宇) — Microsoft AI Lead Senior System Engineer
+作者：魏新宇 · [English](README.md) · 返回 [Hyperlight-MXC-Sandbox-Landscape README](../README-CN.md)
 
 AIPC 需要本地 reasoning，也需要安全可控的 Windows-native local execution。本 repo 按 Build 2026（BRK262 / KEY01）里的两条实现路径组织：**Path A — 基于 MAF 的完整 agent loop**，以及 **Path B — MXC + runtime backend direct**。测试代码、policy profiles、evidence logs 均已入库。
 
@@ -13,13 +13,13 @@ AIPC 需要本地 reasoning，也需要安全可控的 Windows-native local exec
 ## AIPC 双路径架构（来自 Build 2026）
 
 <div align="center">
-  <img src="images/slide05-aipc-two-paths-overview.png" width="960" alt="AIPC demand and two implementation paths">
+  <img src="images/slide05-aipc-two-paths-overview.png" width="900" alt="AIPC demand and two implementation paths">
 </div>
 
 > Source: Build 2026 BRK262 + KEY01。端侧小模型可以在设备上 reasoning，但一部分 AIPC 任务仍然需要 Windows-native local execution。
 
 <div align="center">
-  <img src="images/slide06-path-a-vs-path-b.png" width="960" alt="Path A vs Path B decision">
+  <img src="images/slide06-path-a-vs-path-b.png" width="900" alt="Path A vs Path B decision">
 </div>
 
 ### 如何选择
@@ -46,7 +46,7 @@ MAF + Hyperlight host tools on Windows AIPC：截图、系统信息、CSV 分析
 https://github.com/user-attachments/assets/c2554bf2-da92-4a32-8692-0c576d7af376
 
 <div align="center">
-  <img src="images/architecture.png" width="960" alt="Path A Architecture: MAF + Hyperlight call chain">
+  <img src="images/architecture.png" width="900" alt="Path A Architecture: MAF + Hyperlight call chain">
 </div>
 
 ### Framework Comparison
@@ -195,7 +195,7 @@ MXC policy-driven execution：task-scoped capability policy、ProcessContainer b
 https://github.com/user-attachments/assets/581acf71-510b-489e-b3a4-af24e9977a35
 
 <div align="center">
-  <img src="images/slide15-mxc-definition.png" width="960" alt="MXC definition">
+  <img src="images/slide15-mxc-definition.png" width="900" alt="MXC definition">
 </div>
 
 ### MXC Demo Inventory
@@ -528,7 +528,7 @@ MXC policy JSON（containment: "processcontainer"）
 
 ## Project Structure
 
-```
+```text
 ├── images/                     # Slides + architecture
 ├── scenarios/                  # Path A: framework scripts
 ├── portal/                     # Path A: demo portal + sandbox API

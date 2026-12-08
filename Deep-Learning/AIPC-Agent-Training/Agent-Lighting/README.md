@@ -1,8 +1,6 @@
 # Agent Lightning: End-to-End Deep Reasoning Training
 
-[![Area: Deep Learning](https://img.shields.io/badge/Area-Deep%20Learning-0078D4)](../../README.MD) ![Type: Code](https://img.shields.io/badge/Type-Code-2E7D32) ![Language: English · 中文](https://img.shields.io/badge/Language-English%20%C2%B7%20%E4%B8%AD%E6%96%87-8250DF) [![License: MIT](https://img.shields.io/badge/License-MIT-yellow)](LICENSE)
-
-> **Author**: Xinyu Wei (魏新宇) — Microsoft AI Lead Senior System Engineer
+Author: Xinyu Wei · [中文](README-CN.md) · back to the [AIPC-Agent-Training README](../README.md)
 
 [中文文档](README-CN.md) | English
 
@@ -17,7 +15,7 @@ All experiments in this project were conducted on an **Azure GPU VM**.
 | **GPU** | NVIDIA A100 80GB |
 
 
-## 🎯 Project Overview
+## Project Overview
 This project demonstrates a complete end-to-end workflow for training a mathematical reasoning agent using **Agent Lightning + GRPO algorithm** on **Azure A100 (80GB)**. From data generation to model evaluation, all steps have been validated on production hardware.
 
 **Key Achievements**:
@@ -29,13 +27,13 @@ This project demonstrates a complete end-to-end workflow for training a mathemat
 
 ---
 
-## 🏗️ Agent Lightning Framework Architecture
+## Agent Lightning Framework Architecture
 
 Agent Lightning is Microsoft's open-source framework for training AI agents. This project uses **agl.VERL** as the core algorithm, which wraps the Volcengine VERL framework.
 
 ### Complete Architecture Diagram
 
-```
+```text
 ┌──────────────────────────────────────────────────────────────────────────────────────────────┐
 │                              AGENT LIGHTNING FRAMEWORK                                        │
 │                                (Microsoft Open Source)                                        │
@@ -182,7 +180,7 @@ flowchart TB
 
 Agent Lightning uses **Ray** as the distributed task scheduling framework, combined with different model parallelism strategies:
 
-```
+```text
 ┌────────────────────────────────────────────────────────────────────────────────────────┐
 │                              DISTRIBUTED ARCHITECTURE                                   │
 │                                                                                        │
@@ -381,7 +379,7 @@ graph TB
 
 ---
 
-## 🔄 AIPC Training Flywheel (Closed-Loop Iteration)
+## AIPC Training Flywheel (Closed-Loop Iteration)
 
 This section demonstrates a **complete closed-loop training flywheel** for domain-specific AI agents using Agent Lightning.
 
@@ -426,7 +424,7 @@ flowchart LR
 
 ### Directory Structure
 
-```
+```text
 aipc_flywheel/
 ├── __init__.py                   # Package init
 ├── ARCHITECTURE.md               # Detailed architecture documentation
@@ -471,7 +469,7 @@ def compute_aipc_reward(response: str) -> float:
 
 ### Expected Iteration Results
 
-```
+```text
 V1: SFT → GRPO → Eval (78% pass)
          ↓
 V2: Feedback Training → Eval (85% pass)
@@ -481,7 +479,7 @@ V3: Feedback Training → Eval (91% pass)
 
 📖 **Detailed documentation**: See [`aipc_flywheel/ARCHITECTURE.md`](aipc_flywheel/ARCHITECTURE.md)
 
-## 🚀 Quick Start (4 Steps)
+## Quick Start (4 Steps)
 
 ### Step 1: Generate Training Data with Agent Lightning Tracing
 
@@ -574,7 +572,7 @@ View results:
 
 ---
 
-## 📊 Experimental Results
+## Experimental Results
 
 ### Dual Dataset Comparison
 
@@ -598,7 +596,7 @@ View results:
 
 ---
 
-## 📈 Training Metrics Analysis
+## Training Metrics Analysis
 
 ### GRPO Training Logs (Step 22 Example)
 
@@ -617,7 +615,7 @@ View results:
 
 ---
 
-## 🔬 Technical Deep Dive
+## Technical Deep Dive
 
 ### 1. GRPO Algorithm - Saves 50% GPU Memory
 
@@ -661,9 +659,9 @@ View results:
 
 ---
 
-## 🖥️ Hardware Adaptation Experience
+## Hardware Adaptation Experience
 
-### ❌ A10 (24GB) Failure Case
+### A10 (24GB) Failure Case
 
 **Test Config**:
 - GPU: NVIDIA A10 (24GB)
@@ -671,7 +669,7 @@ View results:
 - Result: ❌ OOM in `ref_init_model`
 
 **Memory Breakdown**:
-```
+```text
 Actor Model:     ~6GB  (0.5B + LoRA)
 Reference Model: ~6GB  (0.5B frozen)
 vLLM KV Cache:   ~8GB  (pre-allocated)
@@ -681,7 +679,7 @@ PyTorch Context: ~2GB
 Total Needed:    ~24GB+ → Exceeds limit
 ```
 
-### ✅ A100 (80GB) Success
+### A100 (80GB) Success
 
 **Test Config**:
 - GPU: NVIDIA A100 (80GB)
@@ -689,7 +687,7 @@ Total Needed:    ~24GB+ → Exceeds limit
 - Result: ✅ Stable 2-hour training
 
 **Memory Allocation**:
-```
+```text
 Actor Model:     ~18GB  (3B + LoRA)
 Reference Model: ~18GB  (3B frozen)
 vLLM KV Cache:   ~25GB  (large batch)
@@ -707,9 +705,9 @@ Can support:     7B models feasible
 
 ---
 
-## 📁 Core Files
+## Core Files
 
-```
+```text
 Agent-Lighting/
 ├── README.md                          # This document
 ├── README-CN.md                       # Chinese version
@@ -725,7 +723,7 @@ Agent-Lighting/
 
 ---
 
-## ⚙️ Environment Setup
+## Environment Setup
 
 ### Hardware Requirements
 | Config | GPU | VRAM | Model Support | Status |
@@ -781,7 +779,7 @@ export HF_ENDPOINT=https://hf-mirror.com
 
 ---
 
-## 💡 Key Learnings
+## Key Learnings
 
 1. **GRPO vs PPO**: 
    - GRPO removes Critic, learns through **group comparison**
@@ -810,7 +808,7 @@ export HF_ENDPOINT=https://hf-mirror.com
 
 ---
 
-## 📚 References
+## References
 
 - **Agent Lightning**: https://github.com/microsoft/agent-lightning
 - **VERL Framework**: https://github.com/volcengine/verl

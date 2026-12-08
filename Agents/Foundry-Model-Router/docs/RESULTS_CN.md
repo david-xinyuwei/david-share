@@ -1,6 +1,6 @@
 # 结果：测试环境、方法和每项测试
 
-[README](../README_CN.md) · [测试](TESTING_CN.md) · [English](RESULTS.md)
+[English](RESULTS.md) · 返回 [README](../README_CN.md)
 
 本页放的是 README 概括掉的内容：每项测试及其结果、测试在哪里跑、我们相对 Microsoft Learn 的示例改了什么、每个阶段用了多长时间、运行中出过哪些问题，以及每项测试在 README 里没有展开的部分。所有数字都来自 [`results/summary.json`](../results/summary.json)，它由 [`scripts/build_results.py`](../scripts/build_results.py) 根据 [`results/console/`](../results/console/) 里的控制台日志和 [`results/raw/`](../results/raw/) 里保存的响应生成。
 

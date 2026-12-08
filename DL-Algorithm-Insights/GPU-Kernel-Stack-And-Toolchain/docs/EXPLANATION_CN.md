@@ -1,6 +1,6 @@
 # 一行 PyTorch 最后怎么跑到 GPU？算子、Kernel、数据摆放与完整工具链
 
-[English](EXPLANATION.md) · 返回 [中文 README](../README-CN.md) · [English README](../README.md)
+[English](EXPLANATION.md) · 返回 [README](../README-CN.md)
 
 *Author: 魏新宇 (Xinyu Wei) | Microsoft AI Lead Senior System Engineer*
 
@@ -25,27 +25,27 @@
 
 ## 六张总览图
 
-![运行时调用链与 Kernel 构建链](../images/m01_fig1_two_chains.png)
+<img src="../images/m01_fig1_two_chains.png" width="900" alt="运行时调用链与 Kernel 构建链">
 
 *图 1：运行时在“选并调用已有 Kernel”，构建时在“产生 Kernel”。Triton、CuTe DSL、FlyDSL 不会作为一层留在每次运行时调用链中。*
 
-![GPU 软件栈与 AMD/NVIDIA 对照](../images/m01_fig2_stack_map.png)
+<img src="../images/m01_fig2_stack_map.png" width="900" alt="GPU 软件栈与 AMD/NVIDIA 对照">
 
 *图 2：同层才适合比较。cuBLAS 与 cuDNN 是同平台不同算子域；cuBLAS 与 CUTLASS 是成品库与 Kernel 构建组件的关系。*
 
-![从逻辑坐标到地址、线程和数值](../images/m01_fig3_layout_ownership.png)
+<img src="../images/m01_fig3_layout_ownership.png" width="900" alt="从逻辑坐标到地址、线程和数值">
 
 *图 3：数据摆放至少有两层：坐标到 offset 的映射，以及 block/thread/value 对元素的 ownership（所有权）映射。*
 
-![数据从 GMEM 到共享存储、寄存器和矩阵计算单元](../images/m01_fig4_memory_path.png)
+<img src="../images/m01_fig4_memory_path.png" width="900" alt="数据从 GMEM 到共享存储、寄存器和矩阵计算单元">
 
 *图 4：相同的数学结果可以有完全不同的数据路径。Layout、Copy Atom、Tiled Copy、MMA fragment 和流水调度共同决定机器是否一直有活干。*
 
-![六条 Kernel 实现路径的控制粒度](../images/m01_fig5_programming_models.png)
+<img src="../images/m01_fig5_programming_models.png" width="900" alt="六条 Kernel 实现路径的控制粒度">
 
 *图 5：这是控制接口与工程成本的光谱，不是性能排行榜。最终速度必须比较同 shape、同 dtype、同硬件上的具体实现。*
 
-![从症状回到正确的软件层](../images/m01_fig6_debug_map.png)
+<img src="../images/m01_fig6_debug_map.png" width="900" alt="从症状回到正确的软件层">
 
 *图 6：配置文件存在、代码编译成功、Kernel 被加载、请求实际命中，是四个不同阶段。任何一层的“有”都不能替代下一层的证据。*
 
@@ -133,7 +133,7 @@ Triton：用接近 Python 的方式编写自定义 GPU 程序，由编译器处�
 
 OpenAI 发布 Triton 时明确列出的目标，是用更少代码实现高性能自定义算子。它会自动处理部分显存合并访问、共享内存管理和线程块内部调度；开发者仍需决定数据如何切块，以及不同程序实例如何协作。
 
-![原稿 #2 图 1](../images/s02_02_triton_article_img01.png)
+<img src="../images/s02_02_triton_article_img01.png" width="900" alt="原稿 #2 图 1">
 
 所以 Triton 节省的是**编写和维护 GPU 算子的工程成本**，不是绕过 CUDA 或 ROCm。
 
@@ -216,7 +216,7 @@ def add_kernel(a, b, out, n, BLOCK: tl.constexpr):
 → 改用 Triton 编写的 Attention 实现
 ```
 
-![原稿 #2 图 2](../images/s02_02_triton_article_img02.png)
+<img src="../images/s02_02_triton_article_img02.png" width="900" alt="原稿 #2 图 2">
 
 这不是“AITER 被 Triton 整套替换”，而是“一个算子换了实现路径”。
 
@@ -242,7 +242,7 @@ def add_kernel(a, b, out, n, BLOCK: tl.constexpr):
 
 ### 一个配置项，展开之后是四层
 
-![原稿 #2 图 3](../images/s02_02_triton_article_img03.png)
+<img src="../images/s02_02_triton_article_img03.png" width="900" alt="原稿 #2 图 3">
 
 从上到下四层，每层都能独立变化：
 
@@ -258,7 +258,7 @@ def add_kernel(a, b, out, n, BLOCK: tl.constexpr):
 
 上面第 3 层说“两个阶段用不同的算子”，这一步值得单独说清楚，因为它是后面所有分叉的起点。
 
-![原稿 #2 图 4](../images/s02_02_triton_article_img04.png)
+<img src="../images/s02_02_triton_article_img04.png" width="900" alt="原稿 #2 图 4">
 
 同样是算 Attention，两个阶段的形状完全不同：
 
@@ -308,7 +308,7 @@ AITER 全称 AI Tensor Engine for ROCm，是 AMD 的高性能算子库。它的�
 
 ### 六种常见实现路径
 
-![原稿 #2 图 5](../images/s02_02_triton_article_img05.png)
+<img src="../images/s02_02_triton_article_img05.png" width="900" alt="原稿 #2 图 5">
 
 它们不是一条严格的高低排序，也不能只凭名字判断谁更快：
 
@@ -334,7 +334,7 @@ Triton 官方教程里对 Gluon 的定义很直接：
 
 翻译成人话：
 
-![原稿 #2 图 6](../images/s02_02_triton_article_img06.png)
+<img src="../images/s02_02_triton_article_img06.png" width="900" alt="原稿 #2 图 6">
 
 - **Triton 是自动挡**：你写“我要算这个矩阵乘”，数据块（tile）怎么切、共享内存怎么分配、指令怎么排，编译器替你决定。
 - **Gluon 是手动挡**：同一辆车、同一个发动机，但换挡交给你。数据块怎么切、内存怎么分、流水线怎么排，全部手写。
@@ -415,7 +415,7 @@ intel_amx, ascend, intel_xpu
 
 把这句拆开：
 
-![原稿 #2 图 7](../images/s02_02_triton_article_img07.png)
+<img src="../images/s02_02_triton_article_img07.png" width="900" alt="原稿 #2 图 7">
 
 - Prefill 阶段读它的，是 **CK** 写的 `FmhaBatchPrefill`——C++ 模板。（名字里的 Fmha = Fused Multi-Head Attention，融合的多头注意力）
 - Decode 阶段读它的，是 **Gluon** 写的 `pa_decode_gluon`——一种 Python 领域专用语言。
@@ -439,7 +439,7 @@ SGLANG_AITER_PA_DECODE_IMPL   默认值 "gluon"，可选 "flydsl"
 
 最后半句的意思是：
 
-![原稿 #2 图 8](../images/s02_02_triton_article_img08.png)
+<img src="../images/s02_02_triton_article_img08.png" width="900" alt="原稿 #2 图 8">
 
 *（层的排布因模型而异，图中只是示意）*
 
@@ -608,7 +608,7 @@ grep -E 'mha_batch_prefill|pa_decode|gluon|flydsl' server.log
 
 FlyDSL 官方文档把它写成一个公式：
 
-```
+```text
 Index = dot(Coord, Stride) = Σ cᵢ × sᵢ
 ```
 
@@ -620,7 +620,7 @@ Index = dot(Coord, Stride) = Σ cᵢ × sᵢ
 
 #### 举个具体例子
 
-![layout](../images/s08_08_flydsl_article_img01.png)
+<img src="../images/s08_08_flydsl_article_img01.png" width="900" alt="layout">
 
 *图 1：同一个逻辑矩阵可以对应不同的物理地址顺序。根据 FlyDSL 官方 Layout Guide 整理。*
 
@@ -657,7 +657,7 @@ GPU 读显存时，一组线程访问连续且对齐的地址，通常更容易�
 
 问题出在——**这是两根不同的轴**。
 
-![two-axes](../images/s08_08_flydsl_article_img02.png)
+<img src="../images/s08_08_flydsl_article_img02.png" width="900" alt="two-axes">
 
 *图 2：ROCm/CUDA 是平台轴；Triton、FlyDSL、CK、HIP C++ 属于 kernel 实现与控制方式。作者根据官方文档整理。*
 
@@ -705,7 +705,7 @@ CK 官方 README 的原话很关键：
 
 #### 关键：layout 的「表达方式」差三个台阶
 
-![layout-expression](../images/s08_08_flydsl_article_img03.png)
+<img src="../images/s08_08_flydsl_article_img03.png" width="900" alt="layout-expression">
 
 *图 3：三种低层写法都能控制地址映射，区别在于 layout 语义以什么形式进入编译器。作者根据 CK 与 FlyDSL 官方文档整理。*
 
@@ -740,7 +740,7 @@ Triton 的设计哲学是：**开发者描述 block 级计算和访问模式，�
 
 ### 四、FlyDSL 是什么
 
-![ladder](../images/s08_08_flydsl_article_img04.png)
+<img src="../images/s08_08_flydsl_article_img04.png" width="900" alt="ladder">
 
 *图 4：从高层算子到汇编，开发者承担的调度与 layout 决策逐步增加；这是一张抽象示意图，不代表严格的性能排序。*
 
@@ -761,7 +761,7 @@ Triton 的设计哲学是：**开发者描述 block 级计算和访问模式，�
 
 在 Fly dialect 里，有这么几个**类型**：
 
-```
+```text
 !fly.int_tuple      整数元组
 !fly.layout         布局本身就是一个类型
 !fly.coord_tensor   带坐标的张量
@@ -800,7 +800,7 @@ def launch(A: fx.Tensor, B: fx.Tensor, n: fx.Int32):
 
 #### 它怎么变成 GPU 二进制
 
-![pipeline](../images/s08_08_flydsl_article_img05.png)
+<img src="../images/s08_08_flydsl_article_img05.png" width="900" alt="pipeline">
 
 *图 5：FlyDSL 从 Python 前端经 MLIR/Fly dialect 降级到 ROCm Device Library（ROCDL）和 GPU 二进制。根据官方 Architecture Guide 整理。*
 
@@ -817,7 +817,7 @@ def launch(A: fx.Tensor, B: fx.Tensor, n: fx.Int32):
 
 ### 五、layout 代数：三个操作拼出整套方案
 
-![algebra](../images/s08_08_flydsl_article_img06.png)
+<img src="../images/s08_08_flydsl_article_img06.png" width="900" alt="algebra">
 
 *图 6：composition、product、divide 是组织 layout 的三类核心操作。根据 FlyDSL 官方 Layout Guide 整理。*
 
@@ -843,13 +843,13 @@ FlyDSL 把 layout 做成类型之后，就能在上面定义**代数运算**。�
 
 ### 六、四个层级，同一套代数
 
-![hierarchy](../images/s08_08_flydsl_article_img07.png)
+<img src="../images/s08_08_flydsl_article_img07.png" width="900" alt="hierarchy">
 
 *图 7：同一套 layout 关系贯穿矩阵、block、wavefront 和 thread。根据 FlyDSL Kernel Guide 整理。*
 
 高性能 GEMM/Attention 的标准套路，是把数据一层层往下切：
 
-```
+```text
 整个矩阵（Global Memory）
     ↓ divide
 Block tile（搬进 LDS 共享内存）
@@ -873,7 +873,7 @@ Thread fragment（落到寄存器，喂给 MFMA）
 
 ### 七、和 Triton 摆在一起看
 
-![compare](../images/s08_08_flydsl_article_img08.png)
+<img src="../images/s08_08_flydsl_article_img08.png" width="900" alt="compare">
 
 *图 8：Triton 与 FlyDSL 的主要差别在控制接口，不是简单的性能高低排序。作者根据两边官方编程模型整理。*
 
@@ -980,7 +980,7 @@ ROCm/mori 仓库里有个 `flydsl_compat.py`，注释写得明明白白：
 
 **不是。它是通用 GPU kernel DSL，覆盖面远不止 KV Cache 和 Attention。**
 
-![general](../images/s08_08_flydsl_article_img09.png)
+<img src="../images/s08_08_flydsl_article_img09.png" width="900" alt="general">
 
 *图 9：公开仓库已经包含多类 FlyDSL kernel；列表表示当前公开覆盖面，不代表任意程序都能无条件移植。来源：ROCm/FlyDSL 与 ROCm/aiter。*
 
@@ -1020,13 +1020,13 @@ Triton 和 CK 也一样，都是通用的。只不过在推理场景里，大家
 
 RoPE 会对成对的通道施加位置相关旋转，通常计算强度低于 Attention 主体。若单独起一个 kernel，执行路径会包含一次独立的读取和写回：
 
-```
+```text
 读显存 → 算一下（很快） → 写显存
 ```
 
 当中间张量只服务于下一步时，常见优化是**把它融合进邻居**：
 
-```
+```text
 读一次显存 → QK-Norm → RoPE → 量化 → 写入 KV cache → 写一次显存
 ```
 
@@ -1040,7 +1040,7 @@ RoPE 会对成对的通道施加位置相关旋转，通常计算强度低于 At
 
 **最接近的对应物是 CuTe DSL。** 两者都提供 Python 前端和显式 layout 抽象，但不是 API 兼容实现，也不是官方的一一移植关系。
 
-![nv-amd](../images/s08_08_flydsl_article_img10.png)
+<img src="../images/s08_08_flydsl_article_img10.png" width="900" alt="nv-amd">
 
 *图 10：CuTe DSL 是 NVIDIA 生态里最接近 FlyDSL 的技术位置；两者并非同一项目或兼容 API。来源：NVIDIA CUTLASS 与 ROCm/FlyDSL 官方文档。*
 
@@ -1176,7 +1176,7 @@ FlyDSL 官方 README 也明确致谢 CuTe layout algebra（布局代数）等思
 
 打开 Excel，敲一行：
 
-```
+```text
 =SUM(A1:A100)
 ```
 
@@ -1202,7 +1202,7 @@ FlyDSL 官方 README 也明确致谢 CuTe layout algebra（布局代数）等思
 
 ### 二、换成 GPU，结构一模一样
 
-![excel-to-gpu](../images/s09_09_operator_kernel_article_img01.png)
+<img src="../images/s09_09_operator_kernel_article_img01.png" width="900" alt="excel-to-gpu">
 
 *图 1：Excel 的调用链和 GPU 的调用链逐层对应。*
 
@@ -1230,7 +1230,7 @@ C = torch.matmul(A, B)
 
 ### 三、算子、Kernel、算子库，到底谁是谁
 
-![operator-kernel-lib](../images/s09_09_operator_kernel_article_img02.png)
+<img src="../images/s09_09_operator_kernel_article_img02.png" width="900" alt="operator-kernel-lib">
 
 *图 2：一个算子对应多个 Kernel，算子库负责收纳和挑选。*
 
@@ -1301,7 +1301,7 @@ C = torch.matmul(A, B)
 
 ### 五、Attention 这个词，其实有六层意思
 
-![attention-layers](../images/s09_09_operator_kernel_article_img03.png)
+<img src="../images/s09_09_operator_kernel_article_img03.png" width="900" alt="attention-layers">
 
 *图 3：同一个词在不同语境下指向不同层次。*
 
@@ -1331,7 +1331,7 @@ C = torch.matmul(A, B)
 
 `SUM` 一步就完。**Attention 是五步**：
 
-```
+```text
 Q @ K转置  →  ÷√d  →  加 mask  →  softmax  →  @ V
 ```
 
@@ -1360,7 +1360,7 @@ Q @ K转置  →  ÷√d  →  加 mask  →  softmax  →  @ V
 
 答案是：**GPU 和 CPU 干活的方式根本不同，普通高级语言表达不了 GPU 的干活方式。**
 
-![cpu-vs-gpu](../images/s09_09_operator_kernel_article_img04.png)
+<img src="../images/s09_09_operator_kernel_article_img04.png" width="900" alt="cpu-vs-gpu">
 
 *图 4：CPU 描述步骤，GPU 必须描述分工。*
 
@@ -1379,7 +1379,7 @@ Q @ K转置  →  ÷√d  →  加 mask  →  softmax  →  @ V
 
 #### 一行代码看出差别
 
-![worker-id](../images/s09_09_operator_kernel_article_img05.png)
+<img src="../images/s09_09_operator_kernel_article_img05.png" width="900" alt="worker-id">
 
 *图 5：GPU 代码必须先算出「我是几号工人」。*
 
@@ -1415,7 +1415,7 @@ __global__ void sum_kernel(float* a, float* out) {
 
 这是上一篇之后被问得最多的一个点，值得单独说清楚。
 
-![same-destination](../images/s09_09_operator_kernel_article_img06.png)
+<img src="../images/s09_09_operator_kernel_article_img06.png" width="900" alt="same-destination">
 
 *图 6：三种写法编译到同一种机器码，由同一个运行时装载。*
 
@@ -1465,7 +1465,7 @@ frag = tiled_copy.partition_S(tile)                # 说清楚谁拿哪块
 
 #### 三者真正的差别
 
-![who-writes-address](../images/s09_09_operator_kernel_article_img07.png)
+<img src="../images/s09_09_operator_kernel_article_img07.png" width="900" alt="who-writes-address">
 
 *图 7：三种写法在控制粒度上的分工。*
 
@@ -1529,7 +1529,7 @@ frag = tiled_copy.partition_S(tile)                # 说清楚谁拿哪块
 
 ### 八、最后：两条链，别搞混
 
-![runtime-vs-build](../images/s09_09_operator_kernel_article_img08.png)
+<img src="../images/s09_09_operator_kernel_article_img08.png" width="900" alt="runtime-vs-build">
 
 *图 8：运行时调用链与建库链是两回事。*
 
@@ -1537,7 +1537,7 @@ frag = tiled_copy.partition_S(tile)                # 说清楚谁拿哪块
 
 **运行时（你每次跑模型）：**
 
-```
+```text
 ① Python 调用
 ② 框架 PyTorch / vLLM
 ③ 算子库 cuBLAS / AITER
@@ -1548,7 +1548,7 @@ frag = tiled_copy.partition_S(tile)                # 说清楚谁拿哪块
 
 **建库时（几个月前，在厂商实验室）：**
 
-```
+```text
 Kernel 工程师
     ↓ 用 Triton / FlyDSL / CK / HIP C++ / 汇编 编写
     ↓ 真机跑上千组参数调优
@@ -1649,7 +1649,7 @@ Kernel 工程师
 
 原因很直接：最后跑在显卡上的东西是同一种——机器码。
 
-![four-paths-one-isa](../images/s10_10_data_movement_article_img01.png)
+<img src="../images/s10_10_data_movement_article_img01.png" width="900" alt="four-paths-one-isa">
 
 *图 1：四条写法，最终落到同一种机器码。*
 
@@ -1664,13 +1664,13 @@ Kernel 工程师
 
 既然反复说都变成同一种机器码，不如直接看看它长什么样。
 
-![real-instructions](../images/s10_10_data_movement_article_img02.png)
+<img src="../images/s10_10_data_movement_article_img02.png" width="900" alt="real-instructions">
 
 *图 2：MI300X 上真正执行的指令。*
 
 写成文本大概是这样：
 
-```
+```text
 global_load_dwordx4    v[8:11], v[2:3], off      从显存搬 16 字节
 ds_read_b128           v[12:15], v20             从片上共享内存读一块
 v_mfma_f32_32x32x8f16  a[0:15], v[8:9], v[12:13] 矩阵乘加，一条顶一堆
@@ -1706,7 +1706,7 @@ MI300X 的计算单元强得很，但它经常在**空转等数据**。矩阵乘
 
 把显卡想成一个后厨，这事就清楚了。
 
-![kitchen](../images/s10_10_data_movement_article_img03.png)
+<img src="../images/s10_10_data_movement_article_img03.png" width="900" alt="kitchen">
 
 *图 3：三级存储对应厨房里的三个位置。*
 
@@ -1719,7 +1719,7 @@ MI300X 的计算单元强得很，但它经常在**空转等数据**。矩阵乘
 
 聪明办法是**一次搬一筐上来，把这筐能用的全用完，再换下一筐**。
 
-![tiling-reuse](../images/s10_10_data_movement_article_img04.png)
+<img src="../images/s10_10_data_movement_article_img04.png" width="900" alt="tiling-reuse">
 
 *图 4：搬一次用一次，和搬一次用够本。*
 
@@ -1736,7 +1736,7 @@ MI300X 的计算单元强得很，但它经常在**空转等数据**。矩阵乘
 
 共享内存被分成 **32 个存储体（bank）**，每次只能同时服务 32 个不同存储体的请求。
 
-![bank-conflict](../images/s10_10_data_movement_article_img05.png)
+<img src="../images/s10_10_data_movement_article_img05.png" width="900" alt="bank-conflict">
 
 *图 5：同样的数据，摆法不同，差 32 倍。*
 
@@ -1759,7 +1759,7 @@ MI300X 的计算单元强得很，但它经常在**空转等数据**。矩阵乘
 
 矩阵乘那条 `v_mfma` 指令是硬件给的，谁都改不了。FlyDSL 管的是**把数据喂给这条指令之前的那一路**。
 
-![who-controls](../images/s10_10_data_movement_article_img06.png)
+<img src="../images/s10_10_data_movement_article_img06.png" width="900" alt="who-controls">
 
 *图 6：三种写法在切块与布局上的分工。*
 
@@ -1792,7 +1792,7 @@ FlyDSL 把「怎么切、谁拿哪块」写成两行描述，那堆算式交给�
 
 两家走的是同一条路，只是名字不同。
 
-![amd-vs-nvidia](../images/s10_10_data_movement_article_img07.png)
+<img src="../images/s10_10_data_movement_article_img07.png" width="900" alt="amd-vs-nvidia">
 
 *图 7：逐层对应关系。*
 
@@ -1820,7 +1820,7 @@ FlyDSL 是 AMD 在同一思路上的方案——连 Layout 的表达形式都对
 
 既然语言不影响上限，性能对比数据该怎么读？
 
-![benchmark-question](../images/s10_10_data_movement_article_img08.png)
+<img src="../images/s10_10_data_movement_article_img08.png" width="900" alt="benchmark-question">
 
 *图 8：读一份性能对比的正确姿势。*
 
@@ -1931,7 +1931,7 @@ FlyDSL 是 AMD 在同一思路上的方案——连 Layout 的表达形式都对
 
 不是记性问题，是**它们常被并排提起，却根本不在同一层**。
 
-![why-confusing](../images/s11_11_gpu_stack_article_img01.png)
+<img src="../images/s11_11_gpu_stack_article_img01.png" width="900" alt="why-confusing">
 
 *图 1：并排一放看着像同类，实际分属四层。*
 
@@ -1944,7 +1944,7 @@ FlyDSL 是 AMD 在同一思路上的方案——连 Layout 的表达形式都对
 
 ### 二、全景：八层，每层站着谁
 
-![full-stack](../images/s11_11_gpu_stack_article_img02.png)
+<img src="../images/s11_11_gpu_stack_article_img02.png" width="900" alt="full-stack">
 
 *图 2：GPU 软件栈的完整分层与双边对照。*
 
@@ -1997,7 +1997,7 @@ BLAS 是 1979 年的 Fortran 标准，那时候根本没有深度学习。它眼
 
 名字像，是因为都带 LAS（Linear Algebra Subroutines）。但差别是根本性的。
 
-![product-vs-parts](../images/s11_11_gpu_stack_article_img03.png)
+<img src="../images/s11_11_gpu_stack_article_img03.png" width="900" alt="product-vs-parts">
 
 *图 3：成品与零件。*
 
@@ -2025,7 +2025,7 @@ BLAS 是 1979 年的 Fortran 标准，那时候根本没有深度学习。它眼
 
 上面那张全景表把算子库压成一行，是简化了。展开看是这样：
 
-![operator-domains](../images/s11_11_gpu_stack_article_img04.png)
+<img src="../images/s11_11_gpu_stack_article_img04.png" width="900" alt="operator-domains">
 
 *图 4：算子库同层，但分三个域。*
 
@@ -2052,7 +2052,7 @@ NVIDIA 那边这个角色是**分散的**：
 
 ### 六、第三组：三种写 Kernel 的方式
 
-![dsl-layer](../images/s11_11_gpu_stack_article_img05.png)
+<img src="../images/s11_11_gpu_stack_article_img05.png" width="900" alt="dsl-layer">
 
 *图 5：控制粒度从省事到能管到底。*
 
@@ -2069,7 +2069,7 @@ NVIDIA 那边这个角色是**分散的**：
 
 ### 七、必须提醒的一个坑：两个 Triton
 
-![two-tritons](../images/s11_11_gpu_stack_article_img06.png)
+<img src="../images/s11_11_gpu_stack_article_img06.png" width="900" alt="two-tritons">
 
 *图 6：同名，但毫无关系。*
 
@@ -2087,7 +2087,7 @@ NVIDIA 那边这个角色是**分散的**：
 
 概念摆完了，看一次真实调用怎么走。
 
-![one-call-through](../images/s11_11_gpu_stack_article_img07.png)
+<img src="../images/s11_11_gpu_stack_article_img07.png" width="900" alt="one-call-through">
 
 *图 7：一次矩阵乘的完整路径。*
 
@@ -2113,7 +2113,7 @@ NVIDIA 那边这个角色是**分散的**：
 
 上面讲的是主干。按用途还有一批：
 
-![extra-libs](../images/s11_11_gpu_stack_article_img08.png)
+<img src="../images/s11_11_gpu_stack_article_img08.png" width="900" alt="extra-libs">
 
 *图 8：按用途分组的其余库与工具。*
 
@@ -2133,7 +2133,7 @@ NVIDIA 那边这个角色是**分散的**：
 
 记住分层不是为了背名词，是为了出问题时知道**该去哪一层找**。
 
-![troubleshoot-map](../images/s11_11_gpu_stack_article_img09.png)
+<img src="../images/s11_11_gpu_stack_article_img09.png" width="900" alt="troubleshoot-map">
 
 *图 9：症状到层次的对照。*
 

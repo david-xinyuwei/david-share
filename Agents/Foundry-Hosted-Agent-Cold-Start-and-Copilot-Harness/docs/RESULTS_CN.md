@@ -1,6 +1,6 @@
 # 测试细节：环境、方法与每一次运行
 
-[README](../README_CN.md) · [测试说明](TESTING_CN.md) · [English](RESULTS.md)
+[English](RESULTS.md) · 返回 [README](../README_CN.md)
 
 本页补充 [README](../README_CN.md) 没写的内容：测试在哪里、怎么跑的，每个数字怎么算，按时间顺序的每一次运行，以及没有覆盖的范围。所有数字都来自 [`results/summary.json`](../results/summary.json)，它由 [`scripts/analyze.py`](../scripts/analyze.py) 从 [`results/rows/`](../results/rows/) 里的逐请求记录算出。
 

@@ -1,5 +1,7 @@
 # Skill Demo: Foundry Source Code Deploy
 
+Back to the [Azure-Agent-Skills-In-Action README](../../README.md)
+
 > Deploy a Hosted Agent from Python source code — no Docker, no ACR, no Dockerfile.
 
 ## What This Demonstrates
@@ -17,7 +19,7 @@ The standard Hosted Agent deployment path requires building a Docker image, push
 
 ## Files
 
-```
+```text
 foundry-source-deploy/
 ├── deploy.sh              ← End-to-end deploy script (REST API)
 ├── agent-code/
@@ -40,7 +42,7 @@ Uses `agent_framework.AgentBase` + `ResponsesHostServer` (same framework as cont
 
 Deployed to: `https://<account>.services.ai.azure.com/api/projects/<project>` (set it as `FOUNDRY_PROJECT_ENDPOINT` before running `deploy.sh`)
 
-```
+```text
 Agent name:    hello-source-agent
 Runtime:       python_3_13
 Dep resolution: remote_build

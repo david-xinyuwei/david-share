@@ -1,10 +1,6 @@
 # 为特定领域的 RAG 微调句子 Embedding 模型
 
-[![Area: Deep Learning](https://img.shields.io/badge/Area-Deep%20Learning-0078D4)](../../README.MD) ![Type: Code](https://img.shields.io/badge/Type-Code-2E7D32) ![Language: English · 中文](https://img.shields.io/badge/Language-English%20%C2%B7%20%E4%B8%AD%E6%96%87-8250DF) [![License: MIT](https://img.shields.io/badge/License-MIT-yellow)](../../../LICENSE)
-
-> **作者**: 魏新宇 (Xinyu Wei) — Microsoft AI Lead Senior System Engineer
-
-[English](readme.md) | **中文**
+作者：魏新宇 · [English](readme.md) · 返回 [LLM-Fine-Tuning-and-Alignment README](../README-CN.md)
 
 语义检索是现代检索增强生成（RAG）和搜索系统的基础。`all-mpnet-base-v2`、`text-embedding-3` 这类通用 embedding 模型在很多开放领域任务上效果不错，但部署到范围窄、领域专用的场景时，往往力不从心。结果是：
 
@@ -50,7 +46,7 @@
 
 ## 流水线概览
 
-```
+```text
 Data Preparation                   Training                         Evaluation
                                                                                         │
                                                                                     Retrieval + RAG
@@ -67,7 +63,7 @@ Data Preparation                   Training                         Evaluation
 
 1. **克隆仓库并创建环境**
 
-   ```
+   ```bash
    conda create -n rag_demo python=3.11 -y
    conda activate rag_demo
    pip install -r requirements.txt
@@ -77,7 +73,7 @@ Data Preparation                   Training                         Evaluation
 
 2. **微调 embedding 模型**
 
-   ```
+   ```bash
    python 1_train_embedding.py \
      --base_model sentence-transformers/all-distilroberta-v1 \
      --epochs 5 --bsz 8
@@ -87,7 +83,7 @@ Data Preparation                   Training                         Evaluation
 
 3. **构建候选语料库**
 
-   ```
+   ```bash
    python 0_build_corpus.py --size 800
    # (Or scale up, e.g. --size 3000 if you have more negatives)
    ```
@@ -96,7 +92,7 @@ Data Preparation                   Training                         Evaluation
 
 4. **计算并对比检索指标**
 
-   ```
+   ```bash
    python 2_eval_retrieval.py
    # See performance jump: Hit@10, MRR@10, etc.
    ```
@@ -105,13 +101,13 @@ Data Preparation                   Training                         Evaluation
 
 5. **为所有查询生成批量报告**
 
-   ```
+   ```text
    3-rag_batch_eval.py
    ```
    
    查看生成的 csv 文件：
    
-   ![图片](https://github.com/xinyuwei-david/david-share/blob/master/Deep-Learning/LLM-Fine-Tuning-and-Alignment/Fine-Tuning-Sentence-Embeddings/images/1.png)
+   <img src="images/1.png" width="900" alt="查看生成的 csv 文件">
 
 ------
 
@@ -135,7 +131,7 @@ Data Preparation                   Training                         Evaluation
 
 ## 文件/脚本结构
 
-```
+```text
 .
 ├─ 0_build_corpus.py           # Fast corpus build (no repeat, flexible size)
 ├─ 1_train_embedding.py        # Supervised contrastive fine-tuning

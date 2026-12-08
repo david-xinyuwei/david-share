@@ -1,5 +1,7 @@
 # azure-sdk-python — 10 SDK Skills Verified
 
+Back to the [Azure-Agent-Skills-In-Action README](../../README.md)
+
 > All skills from [microsoft/skills/.github/plugins/azure-sdk-python/](https://github.com/microsoft/skills/tree/main/.github/plugins/azure-sdk-python).
 
 For each skill: how we tested + key prompt constraint + deliverable. Where the deliverable

@@ -1,6 +1,6 @@
 # 系统跑通，不等于结论成立：精度、MTP、Online RL 与完整评测方法
 
-[English](EXPLANATION.md) · 返回 [README](../README-CN.md)（[EN](../README.md)）
+[English](EXPLANATION.md) · 返回 [README](../README-CN.md)
 
 *Author: 魏新宇 (Xinyu Wei) | Microsoft AI Lead Senior System Engineer*
 
@@ -25,27 +25,27 @@
 
 ## 六张总览图
 
-![配置、运行、语义与结论的四层证据](../images/m03_fig1_four_gates.png)
+<img src="../images/m03_fig1_four_gates.png" width="900" alt="配置、运行、语义与结论的四层证据">
 
 *图 1：上一层通过只是下一层的前置条件。HTTP 200、Job Succeeded 或非空输出，都不能自动证明语义和结论。*
 
-![数值、决策与任务质量三层精度](../images/m03_fig2_precision_layers.png)
+<img src="../images/m03_fig2_precision_layers.png" width="900" alt="数值、决策与任务质量三层精度">
 
 *图 2：数值误差是连续量，Router/Token 是离散决策，任务分数又是有限样本聚合。三层必须分别验收。*
 
-![存储、计算、通信和路由四本精度账](../images/m03_fig3_four_ledgers.png)
+<img src="../images/m03_fig3_four_ledgers.png" width="900" alt="存储、计算、通信和路由四本精度账">
 
 *图 3：输入、乘法、累加、Softmax、输出可以使用不同 dtype；“FP8 Attention”不是从头到尾都做 FP8 运算。*
 
-![MTP Greedy 与 Non-greedy 验证语义](../images/m03_fig4_mtp_semantics.png)
+<img src="../images/m03_fig4_mtp_semantics.png" width="900" alt="MTP Greedy 与 Non-greedy 验证语义">
 
 *图 4：这不是“随机数不同”，而是目标分布定义不同。服务正常返回 Token，只能证明运行成功，不能证明请求语义被执行。*
 
-![Online/Offline 与 On/Off-policy 四象限](../images/m03_fig5_rl_axes.png)
+<img src="../images/m03_fig5_rl_axes.png" width="900" alt="Online/Offline 与 On/Off-policy 四象限">
 
 *图 5：Prompt 固定不等于 Offline；模型能生成回答也不等于 Online。关键是当前策略的新行为能否取得目标环境的新反馈并回流训练。*
 
-![归一化、外推和权重复制三个分母陷阱](../images/m03_fig6_benchmark_traps.png)
+<img src="../images/m03_fig6_benchmark_traps.png" width="900" alt="归一化、外推和权重复制三个分母陷阱">
 
 *图 6：三个陷阱的分子都可以是真的；错误来自悄悄更换节点数、扩展效率或权重份数。*
 
@@ -80,7 +80,7 @@ MoE Router 是否从 FP32 降到 FP16
 
 这四项看似都是“量化”，实际对应推理链上的四个不同位置。
 
-![原稿 #3 图 1](../images/s03_03_accuracy_chain_article_img01.png)
+<img src="../images/s03_03_accuracy_chain_article_img01.png" width="900" alt="原稿 #3 图 1">
 
 先说结论：**推理精度不是一个开关，而是一条数据流。** 数据每经过一次存储、类型转换、求和、压缩或排序，都可能出现数值差异。
 
@@ -108,7 +108,7 @@ MoE Router 是否从 FP32 降到 FP16
 
 人们说“精度一样”，可能在说三件完全不同的事。
 
-![原稿 #3 图 2](../images/s03_03_accuracy_chain_article_img02.png)
+<img src="../images/s03_03_accuracy_chain_article_img02.png" width="900" alt="原稿 #3 图 2">
 
 #### 第一层：数值是否接近
 
@@ -158,7 +158,7 @@ FP8 ：每个元素 1 字节
 
 但代价也很明确：BF16 中相邻的多个数，转成 FP8 后可能落到同一个可表示值。
 
-![原稿 #3 图 3](../images/s03_03_accuracy_chain_article_img03.png)
+<img src="../images/s03_03_accuracy_chain_article_img03.png" width="900" alt="原稿 #3 图 3">
 
 注意两个边界：
 
@@ -188,7 +188,7 @@ Softmax：        FP32
 最终输出：       BF16
 ```
 
-![原稿 #3 图 4](../images/s03_03_accuracy_chain_article_img04.png)
+<img src="../images/s03_03_accuracy_chain_article_img04.png" width="900" alt="原稿 #3 图 4">
 
 为什么这样设计？
 
@@ -232,7 +232,7 @@ BF16 局部结果
 恢复到后续计算需要的浮点表示
 ```
 
-![原稿 #3 图 5](../images/s03_03_accuracy_chain_article_img05.png)
+<img src="../images/s03_03_accuracy_chain_article_img05.png" width="900" alt="原稿 #3 图 5">
 
 它没有改模型权重，也没有把后续所有计算永久改成低位格式；它只压缩通信阶段的数据。
 
@@ -275,7 +275,7 @@ Router 权重：FP16
 
 输出是 FP32，不代表结果等同于“FP32 权重 × FP32 输入”。权重在转成 FP16 时已经发生近似。
 
-![原稿 #3 图 6](../images/s03_03_accuracy_chain_article_img06.png)
+<img src="../images/s03_03_accuracy_chain_article_img06.png" width="900" alt="原稿 #3 图 6">
 
 举一个简化例子：
 
@@ -340,7 +340,7 @@ a + (b + c)
 
 最稳妥的方法是单变量实验。
 
-![原稿 #3 图 7](../images/s03_03_accuracy_chain_article_img07.png)
+<img src="../images/s03_03_accuracy_chain_article_img07.png" width="900" alt="原稿 #3 图 7">
 
 #### 第一步：锁定 baseline
 
@@ -448,7 +448,7 @@ HIP / ROCm 路径缺少对应的随机验证实现
 temperature、top-k、top-p 的采样语义没有被正确带进验证阶段
 ```
 
-![原稿 #6 图 1](../images/s06_06_mtp_nongreedy_fix_article_img01.png)
+<img src="../images/s06_06_mtp_nongreedy_fix_article_img01.png" width="900" alt="原稿 #6 图 1">
 
 它危险就危险在：**服务看起来一切正常。**
 
@@ -473,7 +473,7 @@ Target forward → 1 个新 Token → Target forward → 再 1 个 Token
 
 MTP / EAGLE 的思路是：让一个更便宜的 Draft 路径先猜后面几个 Token，再让 Target 一次性检查这些猜测。
 
-![原稿 #6 图 2](../images/s06_06_mtp_nongreedy_fix_article_img02.png)
+<img src="../images/s06_06_mtp_nongreedy_fix_article_img02.png" width="900" alt="原稿 #6 图 2">
 
 ```text
 Draft：我猜后面是 [A, B, C]
@@ -502,7 +502,7 @@ B：30%
 C：20%
 ```
 
-![原稿 #6 图 3](../images/s06_06_mtp_nongreedy_fix_article_img03.png)
+<img src="../images/s06_06_mtp_nongreedy_fix_article_img03.png" width="900" alt="原稿 #6 图 3">
 
 #### Greedy
 
@@ -543,7 +543,7 @@ MTP topk=1 (tree_topk)
 
 不是。这里存在两个完全不同的 top-k。
 
-![原稿 #6 图 4](../images/s06_06_mtp_nongreedy_fix_article_img04.png)
+<img src="../images/s06_06_mtp_nongreedy_fix_article_img04.png" width="900" alt="原稿 #6 图 4">
 
 | 名字 | 控制什么 | `=1` 的含义 |
 |---|---|---|
@@ -580,7 +580,7 @@ else:
     # stochastic verification
 ```
 
-![原稿 #6 图 5](../images/s06_06_mtp_nongreedy_fix_article_img05.png)
+<img src="../images/s06_06_mtp_nongreedy_fix_article_img05.png" width="900" alt="原稿 #6 图 5">
 
 注意最后那个 `_is_hip`。
 
@@ -624,7 +624,7 @@ else:
 - 后续上下文，因此也改变后续所有生成；
 - Agent 任务中的工具调用、代码修改和控制流。
 
-![原稿 #6 图 6](../images/s06_06_mtp_nongreedy_fix_article_img06.png)
+<img src="../images/s06_06_mtp_nongreedy_fix_article_img06.png" width="900" alt="原稿 #6 图 6">
 
 对于普通短文本，一次分叉可能只让措辞不同。
 
@@ -661,7 +661,7 @@ python/sglang/srt/speculative/eagle_utils.py
 1 deletion
 ```
 
-![原稿 #6 图 7](../images/s06_06_mtp_nongreedy_fix_article_img07.png)
+<img src="../images/s06_06_mtp_nongreedy_fix_article_img07.png" width="900" alt="原稿 #6 图 7">
 
 #### 第一处：增加环境变量门控
 
@@ -708,7 +708,7 @@ use_hip_py_stochastic_verify = (
 
 它补齐了整条 target verification 流程：
 
-![原稿 #6 图 8](../images/s06_06_mtp_nongreedy_fix_article_img08.png)
+<img src="../images/s06_06_mtp_nongreedy_fix_article_img08.png" width="900" alt="原稿 #6 图 8">
 
 #### 1. 应用 temperature
 
@@ -796,7 +796,7 @@ python3 -m sglang.launch_server \
   --enable-multi-layer-eagle
 ```
 
-![原稿 #6 图 9](../images/s06_06_mtp_nongreedy_fix_article_img09.png)
+<img src="../images/s06_06_mtp_nongreedy_fix_article_img09.png" width="900" alt="原稿 #6 图 9">
 
 注意三件事。
 
@@ -857,7 +857,7 @@ export SGLANG_MIMO_EAGLE_HIP_NONGREEDY_VERIFY="${SGLANG_MIMO_EAGLE_HIP_NONGREEDY
 | `environ.py` 的全局代码默认值 | `False` |
 | 后续 accuracy eval launcher | 未显式覆盖时导出 `1` |
 
-![原稿 #6 图 10](../images/s06_06_mtp_nongreedy_fix_article_img10.png)
+<img src="../images/s06_06_mtp_nongreedy_fix_article_img10.png" width="900" alt="原稿 #6 图 10">
 
 这两句话不能混成一句“后来默认开启了”。
 
@@ -892,7 +892,7 @@ results：499 题
 
 `366 + 133 = 499`，无空状态，独立复算与输出一致。
 
-![原稿 #6 图 11](../images/s06_06_mtp_nongreedy_fix_article_img11.png)
+<img src="../images/s06_06_mtp_nongreedy_fix_article_img11.png" width="900" alt="原稿 #6 图 11">
 
 运行资产还包括：
 
@@ -922,7 +922,7 @@ results：499 题
 
 如果要回答“这个 fix 到底改变了什么”，至少做三组实验。
 
-![原稿 #6 图 12](../images/s06_06_mtp_nongreedy_fix_article_img12.png)
+<img src="../images/s06_06_mtp_nongreedy_fix_article_img12.png" width="900" alt="原稿 #6 图 12">
 
 | 组别 | gate | temperature | 目的 |
 |---|---:|---:|---|
@@ -1076,7 +1076,7 @@ On-policy / Off-policy
 问：训练当前策略的数据，是不是由当前策略自己产生的？
 ```
 
-![原稿 #7 图 1](../images/s07_07_online_offline_rl_article_img01.png)
+<img src="../images/s07_07_online_offline_rl_article_img01.png" width="900" alt="原稿 #7 图 1">
 
 所以正确的判断法是：
 
@@ -1106,7 +1106,7 @@ On-policy / Off-policy
 | Reward | 安全、到达、舒适度、碰撞等综合得分 |
 | Rollout | 当前策略与环境交互产生的一段行车轨迹；可以完整结束，也可以被截断 |
 
-![原稿 #7 图 2](../images/s07_07_online_offline_rl_article_img02.png)
+<img src="../images/s07_07_online_offline_rl_article_img02.png" width="900" alt="原稿 #7 图 2">
 
 严格说，真实自动驾驶更接近 **POMDP（部分可观测马尔可夫决策过程）**：道路拥有完整 `State`，但车通常只能通过摄像头、雷达等传感器获得 `Observation`。为了不让符号干扰理解，下面直接用 `o` 表示车辆当时实际看到的观测。
 
@@ -1157,7 +1157,7 @@ Online RL 的关键不是“数据来自线上用户”，也不是“模型每�
 这条新经历用于后续训练
 ```
 
-![原稿 #7 图 3](../images/s07_07_online_offline_rl_article_img03.png)
+<img src="../images/s07_07_online_offline_rl_article_img03.png" width="900" alt="原稿 #7 图 3">
 
 例如驾驶模型从 1.0 更新成 2.0 后，2.0 又在高保真模拟器或封闭测试场的湿滑弯道上尝试新的减速策略，获得新的侧滑反馈，并按冻结的 Reward 规则计算得分。
 
@@ -1195,7 +1195,7 @@ Offline RL 不是“没有老师”，更不是“没有奖励”。
 
 它的限制是：训练期间不再从目标环境收集新的交互数据。
 
-![原稿 #7 图 4](../images/s07_07_online_offline_rl_article_img04.png)
+<img src="../images/s07_07_online_offline_rl_article_img04.png" width="900" alt="原稿 #7 图 4">
 
 还是那辆车。
 
@@ -1239,7 +1239,7 @@ Conservative Q-Learning 一类方法之所以强调“保守”，正是为了�
 → πₖ₊₁ 重新上路
 ```
 
-![原稿 #7 图 5](../images/s07_07_online_offline_rl_article_img05.png)
+<img src="../images/s07_07_online_offline_rl_article_img05.png" width="900" alt="原稿 #7 图 5">
 
 这叫 On-policy，因为数据来自本轮更新所针对的当前策略。
 
@@ -1275,7 +1275,7 @@ PPO 通常会把同一批新 Rollout 切成 mini-batch，训练多个 epoch。
 
 那么行为数据的生产者不再只等于当前目标策略，这就是 Off-policy。
 
-![原稿 #7 图 6](../images/s07_07_online_offline_rl_article_img06.png)
+<img src="../images/s07_07_online_offline_rl_article_img06.png" width="900" alt="原稿 #7 图 6">
 
 需要强调：
 
@@ -1315,7 +1315,7 @@ PPO 通常会把同一批新 Rollout 切成 mini-batch，训练多个 epoch。
 
 现在把两条分类轴合起来。
 
-![原稿 #7 图 7](../images/s07_07_online_offline_rl_article_img07.png)
+<img src="../images/s07_07_online_offline_rl_article_img07.png" width="900" alt="原稿 #7 图 7">
 
 | 组合 | 小车怎么训练 | 典型理解 |
 |---|---|---|
@@ -1341,7 +1341,7 @@ Offline RL：
 
 这三个词很容易在中文语境里混在一起。
 
-![原稿 #7 图 8](../images/s07_07_online_offline_rl_article_img08.png)
+<img src="../images/s07_07_online_offline_rl_article_img08.png" width="900" alt="原稿 #7 图 8">
 
 #### Rollout：出去实践一次
 
@@ -1378,7 +1378,7 @@ Offline RL：
 
 Reward 是强化学习的核心，但 Reward Model 只是产生 Reward 的一种方式。
 
-![原稿 #7 图 9](../images/s07_07_online_offline_rl_article_img09.png)
+<img src="../images/s07_07_online_offline_rl_article_img09.png" width="900" alt="原稿 #7 图 9">
 
 自动驾驶的 Reward 可以来自：
 
@@ -1446,7 +1446,7 @@ Reward 与评审结果
 
 所以必须先经过数据治理。
 
-![原稿 #7 图 10](../images/s07_07_online_offline_rl_article_img10.png)
+<img src="../images/s07_07_online_offline_rl_article_img10.png" width="900" alt="原稿 #7 图 10">
 
 安全路径应当是：
 
@@ -1477,7 +1477,7 @@ commit d2c4d1f6307afd5948cd302a1928306d859daa06
 
 核心 VERL 路径的训练节拍可以概括为：
 
-![原稿 #7 图 11](../images/s07_07_online_offline_rl_article_img11.png)
+<img src="../images/s07_07_online_offline_rl_article_img11.png" width="900" alt="原稿 #7 图 11">
 
 ```text
 当前模型 / vLLM endpoint
@@ -1544,7 +1544,7 @@ Agent Lightning 解决 Agent 执行、轨迹、算法与资源更新之间的编
 
 Microsoft Foundry Custom Code Training 提供的则是托管执行面：
 
-![原稿 #7 图 12](../images/s07_07_online_offline_rl_article_img12.png)
+<img src="../images/s07_07_online_offline_rl_article_img12.png" width="900" alt="原稿 #7 图 12">
 
 | Foundry 提供 | 客户提供 |
 |---|---|
@@ -1720,7 +1720,7 @@ N 节点归一化：
 
 第二种情况里，那"一个节点份额"是**依赖另外 N-1 个节点存在才成立的**。你把它单独拎出来，它跑不了。
 
-![原稿 #12 图 1](../images/s12_12_scaling_pitfalls_article_img01.png)
+<img src="../images/s12_12_scaling_pitfalls_article_img01.png" width="900" alt="原稿 #12 图 1">
 
 
 #### 怎么识别
@@ -1766,7 +1766,7 @@ N 节点归一化：
 
 只有 `η = 100%` 时，乘 `N` 才成立。
 
-![原稿 #12 图 2](../images/s12_12_scaling_pitfalls_article_img02.png)
+<img src="../images/s12_12_scaling_pitfalls_article_img02.png" width="900" alt="原稿 #12 图 2">
 
 
 现实中 `η` 通常小于 1，因为多节点会引入单节点不存在的成本：
@@ -1827,7 +1827,7 @@ DeepSeek 在公开的推理系统说明里提到，大规模跨节点专家并�
 
 **硬件完全相同，可用 KV 差 2.1 倍。**
 
-![原稿 #12 图 3](../images/s12_12_scaling_pitfalls_article_img03.png)
+<img src="../images/s12_12_scaling_pitfalls_article_img03.png" width="900" alt="原稿 #12 图 3">
 
 
 差的那 2,013 GB，全部变成了重复存放的模型权重。
@@ -1856,7 +1856,7 @@ KV cache 的容量直接决定两件事：
 
 **总显存少 27% 的乙卡，可用 KV 反而多 11%。**
 
-![原稿 #12 图 4](../images/s12_12_scaling_pitfalls_article_img04.png)
+<img src="../images/s12_12_scaling_pitfalls_article_img04.png" width="900" alt="原稿 #12 图 4">
 
 
 所以在 MoE 大模型的多机部署里，**能不能跨节点分片权重，比单卡显存大小更重要**。这是软件栈能力问题，不是硬件参数问题。

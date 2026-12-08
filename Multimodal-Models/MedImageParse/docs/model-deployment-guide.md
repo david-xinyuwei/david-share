@@ -1,14 +1,14 @@
 # Azure AI Foundry Model Deployment Guide
 
-[中文](model-deployment-guide_CN.md) · back to the [README](../readme.md) ([中文 README](../README-CN.md))
+[中文](model-deployment-guide_CN.md) · back to the [README](../readme.md)
 
-## 🎯 Overview
+## Overview
 
 This guide provides step-by-step instructions for deploying MedImageParse models (2D and 3D) in Azure AI Foundry, including critical prerequisites and common issues.
 
 > ⚠️ **Important**: This guide is based on lessons learned from actual deployment experience. Please read all prerequisites carefully before starting.
 
-## 📋 Prerequisites
+## Prerequisites
 
 ### 1. Azure Subscription Requirements
 
@@ -149,7 +149,7 @@ az storage account network-rule add \
   --action Allow
 ```
 
-## 🚀 Deployment Steps
+## Deployment Steps
 
 ### Step 1: Access AI Foundry Portal
 
@@ -212,7 +212,7 @@ curl -X POST <3d-endpoint-url> \
 
 Expected response: HTTP 200 or validation error (not connection refused)
 
-## ⚠️ Common Issues and Solutions
+## Common Issues and Solutions
 
 ### Issue 1: "Deployment Failed" with No Clear Error
 
@@ -295,7 +295,7 @@ Expected response: HTTP 200 or validation error (not connection refused)
 4. Try different VM size
 5. Try different region
 
-## 📝 Configuration Reference
+## Configuration Reference
 
 ### Recommended VM Sizes
 
@@ -328,7 +328,7 @@ Approximate costs (Pay-As-You-Go, Sweden Central):
 - Instances: 2-5
 - Auto-scale: Enabled (based on CPU/requests)
 
-## 🔒 Security Best Practices
+## Security Best Practices
 
 ### 1. Rotate API Keys Regularly
 
@@ -372,7 +372,7 @@ Replace API keys with Managed Identity:
 2. Grant identity access to ML endpoint
 3. Use `DefaultAzureCredential` in code
 
-## 📚 Additional Resources
+## Additional Resources
 
 ### Official Documentation
 - [Deploy MedImageParse - Microsoft Learn](https://learn.microsoft.com/en-us/azure/ai-foundry/how-to/healthcare-ai/deploy-medimageparse?tabs=medimageparse)
@@ -396,7 +396,7 @@ Before opening a support ticket, verify:
 - [ ] Tested with correct endpoint URL and key
 - [ ] No typos in API key (copy-paste recommended)
 
-## 🎓 Training and Certification
+## Training and Certification
 
 If you're new to Azure AI Foundry:
 1. [Microsoft Learn - Azure AI Fundamentals](https://learn.microsoft.com/en-us/training/paths/get-started-with-artificial-intelligence-on-azure/)
@@ -404,7 +404,7 @@ If you're new to Azure AI Foundry:
 
 ---
 
-## 📞 Need Help?
+## Need Help?
 
 If you encounter issues not covered in this guide:
 

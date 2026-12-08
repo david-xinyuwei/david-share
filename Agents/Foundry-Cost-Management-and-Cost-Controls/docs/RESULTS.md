@@ -1,6 +1,6 @@
 # Results: setup, method and every run
 
-[README](../README.md) · [Testing](TESTING.md) · [中文](RESULTS_CN.md)
+[中文](RESULTS_CN.md) · back to the [README](../README.md)
 
 This page holds the details behind the six results of the README: what was set up, how each number was taken, the last requests before every block, every alert event, the bill queries and the portal readings. Every value comes from [`results/rows/`](../results/rows/) through [`scripts/build_results.py`](../scripts/build_results.py) into [`results/summary.json`](../results/summary.json); the long tables below are rendered by the same script.
 

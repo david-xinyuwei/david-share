@@ -15,7 +15,7 @@ All experiments in this project were conducted on an **Azure GPU VM**.
 | **GPU** | NVIDIA A100 80GB PCIe |
 
 
-## 🎯 Overview
+## Overview
 
 This repository implements an **AI Agent Flywheel** training methodology, where each model version builds upon the previous one through targeted training strategies. Starting from `meta-llama/Llama-3.2-3B-Instruct`, we incrementally train a specialized **AI PC Expert** agent through 5 stages.
 
@@ -33,7 +33,7 @@ This repository implements an **AI Agent Flywheel** training methodology, where 
 
 ---
 
-## 🧠 Technical Architecture
+## Technical Architecture
 
 ### Training Flywheel Diagram
 
@@ -132,7 +132,7 @@ def reward_function(completions, **kwargs):
 
 ---
 
-## 🖥️ Environment
+## Environment
 
 | Component | Specification |
 |-----------|---------------|
@@ -158,9 +158,9 @@ def reward_function(completions, **kwargs):
 > **Note**: This pipeline is model-agnostic. To use a different base model (e.g., LLaMA 3.3 8B), simply change `--model_name_or_path` in Step 1.
 ---
 
-## 📁 Repository Structure
+## Repository Structure
 
-```
+```text
 ├── Training Scripts (Execution Order)
 │   ├── train_sft_aipc.py          # Step 1: V1.0 → V1.1 SFT
 │   ├── train_grpo_aipc.py         # Step 2: V1.1 GRPO (rule-based reward)
@@ -207,7 +207,7 @@ def reward_function(completions, **kwargs):
 
 ---
 
-## 🚀 Quick Start
+## Quick Start
 
 ### Prerequisites
 
@@ -240,7 +240,7 @@ python train_sft_aipc.py \
 ```
 
 **Expected Output:**
-```
+```text
 🚀 Starting SFT Training...
 [Epoch 1/3] Loss: 1.234 | Eval Loss: 1.156
 [Epoch 2/3] Loss: 0.876 | Eval Loss: 0.823
@@ -348,7 +348,7 @@ def has_valid_python(text):
 
 ---
 
-## 📊 Training Data Summary
+## Training Data Summary
 
 | Stage | Dataset | Size | Source | Format |
 |-------|---------|:----:|--------|--------|
@@ -364,7 +364,7 @@ def has_valid_python(text):
 
 ---
 
-## 📈 Experiment Results
+## Experiment Results
 
 ### Three Rounds of GRPO Reward Function Iteration
 
@@ -378,7 +378,7 @@ We iterated through 3 reward function designs to find what works for small (3B) 
 
 ### Why Hybrid Reward Works
 
-```
+```text
 Pure GPT Judge (Round 2):           Hybrid Reward (Round 3):
 ┌─────────────────────┐              ┌─────────────────────┐
 │ GPT scores 3B model │              │ Rule-based: 0~0.5   │
@@ -400,7 +400,7 @@ Pure GPT Judge (Round 2):           Hybrid Reward (Round 3):
 
 ### SFT Training Curve
 
-```
+```text
 Epoch 1: Loss 2.22 → 0.09 (rapid knowledge injection)
 Epoch 2: Loss 0.07 → 0.05 (convergence)
 Epoch 3: Loss 0.06 → 0.05 (stable)
@@ -408,7 +408,7 @@ Epoch 3: Loss 0.06 → 0.05 (stable)
 
 ### GRPO Reward Trend (Hybrid, 2 epochs, 100 steps)
 
-```
+```text
 Step 5:   reward=0.230  std=0.097
 Step 25:  reward=0.239  std=0.116
 Step 50:  reward=0.219  std=0.107  (epoch 1 complete)
@@ -432,7 +432,7 @@ Step 100: reward=0.266  std=0.102  ← new high at end
 
 ---
 
-## 🔍 Inference & Comparison
+## Inference & Comparison
 
 ### Basic Inference
 
@@ -454,7 +454,7 @@ python compare_v1.3_v1.4.py
 
 **Sample Comparison Output (Actual):**
 
-```
+```text
 ============================================================
  V1.1 GRPO Final Responses
 ============================================================
@@ -494,7 +494,7 @@ A: 笔记本在"7B 模型"上的要求依赖以下几点：推理方式、内存
 - INT8/INT4（量化）：可能降低到 8GB-16GB，但需要对模型做校准与评估
 ```
 具体配置：pip install onnxruntime-directml 测试 NPU 是否可用。
-```
+```text
 
 ---
 
@@ -540,7 +540,7 @@ training_args = DPOConfig(
 
 ---
 
-## 💡 Design Decisions
+## Design Decisions
 
 ### Why Incremental DPO Instead of One Big DPO?
 
@@ -572,7 +572,7 @@ This finding is critical for anyone applying GRPO to small (<8B) models.
 
 ---
 
-## 📚 References
+## References
 
 - **Base Model**: [meta-llama/Llama-3.2-3B-Instruct](https://huggingface.co/meta-llama/Llama-3.2-3B-Instruct)
 - **TRL Library**: [Transformer Reinforcement Learning](https://github.com/huggingface/trl)

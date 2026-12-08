@@ -2,8 +2,6 @@
 
 [中文](RESULTS_CN.md) · back to the [README](../README.md)
 
-> **Author**: Xinyu Wei (魏新宇), Microsoft AI Lead Senior System Engineer | **Date**: 2026-03-28
-
 ## gpt-4o-mini → gpt-5.4-nano | Web Search Grounding + PTU Traffic Management
 
 Production-grade benchmark and traffic-management toolkit for migrating a low-latency AI assistant from gpt-4o-mini to newer Azure OpenAI / OpenAI model families. Every web-grounded path is measured with both the built-in search option and a WebIQ explicit-retrieval counterpart.
@@ -237,7 +235,7 @@ All model-facing scenarios use **Responses API + streaming** for fair layer-by-l
 
 Latency at each layer is isolated by subtraction:
 
-```
+```text
 Total TTFT = [Model Inference] + [Foundry Overhead] + [Bing Overhead]
                   S1                 S2 - S1             S3 - S2
 
@@ -387,7 +385,7 @@ API: `responses.create(agent_reference=..., tool_choice="required", stream=True)
 
 #### TTFT Overview (Foundry+Bing + web_search + WebIQ)
 
-![TTFT P50 by Model and Scenario](../images/ttft_by_scenario.png)
+<img src="../images/ttft_by_scenario.png" width="900" alt="TTFT P50 by Model and Scenario">
 
 > This chart combines the 5-run Foundry Agent dataset (S1/S2/S3) with the WebIQ E2E comparison run (S4/S5), so every web-grounded path is visible in one view. S5 uses the 7-iteration WebIQ run from Section 3.4.
 
@@ -412,7 +410,7 @@ API: `responses.create(agent_reference=..., tool_choice="required", stream=True)
 
 #### Latency Decomposition Chart — Foundry+Bing vs web_search vs WebIQ
 
-![Latency Decomposition](../images/latency_decomposition.png)
+<img src="../images/latency_decomposition.png" width="900" alt="Latency Decomposition">
 
 > The grouped bars compare S3 Foundry+Bing, S4 built-in `web_search_preview`, and S5 WebIQ explicit retrieval. S4/S5 overheads are computed from the Section 3.4 S1/S4/S5 run, while S3 uses the 5-run Foundry dataset in Section 3.3.
 
@@ -434,7 +432,7 @@ API: `responses.create(agent_reference=..., tool_choice="required", stream=True)
 
 #### Visual Overview — S1 vs S4 vs S5
 
-![Direct vs web_search_preview vs WebIQ E2E](../images/webiq_s1_s4_s5.png)
+<img src="../images/webiq_s1_s4_s5.png" width="900" alt="Direct vs web_search_preview vs WebIQ E2E">
 
 > S5 is **not** WebIQ search latency alone. It is WebIQ retrieval plus AOAI generation. WebIQ search itself is ~184–195 ms P50; the remaining latency is model generation. That is why gpt-5-mini / gpt-5-nano still look slow, while gpt-5.4-mini and gpt-5.4-nano stay near the direct-call tier.
 
@@ -896,7 +894,7 @@ For the AI assistant's production scenario, the GUARDRAILS system prompt (12 beh
 
 ### 4.1 TTFT Impact: None
 
-![Cached vs Uncached TTFT](../images/cached_vs_uncached.png)
+<img src="../images/cached_vs_uncached.png" width="900" alt="Cached vs Uncached TTFT">
 
 Prompt caching reduces **billing cost**, not **latency**. TTFT is dominated by network RTT, KV-cache lookup, and first-token generation — all unaffected by whether input tokens are billed as cached or uncached.
 
@@ -1018,7 +1016,7 @@ Every built-in web-search benchmark has a WebIQ counterpart in this repo. The We
 
 ## 6. Migration Path
 
-```
+```text
 Phase 1 (Now → go-live):     gpt-4o-mini (current)
 Phase 2 (SEA availability):  Deploy gpt-5.4-nano with 4 production keys, A/B test
 Phase 3:                     Full migration to gpt-5.4-nano
@@ -1116,7 +1114,7 @@ Azure OpenAI provides **built-in platform metrics** for PTU deployments, accessi
 
 **Recommended alert rules**:
 
-```
+```text
 Alert 1: PTU Utilization > 80% for 5 minutes → Notify ops team (email/Teams)
 Alert 2: PTU Utilization > 95% for 1 minute  → Critical — verify APIM routing active
 Alert 3: HTTP 429 count > 0                  → Spillover triggered — investigate
@@ -1290,13 +1288,13 @@ All monitoring components were validated against a real Azure OpenAI deployment 
 
 > On PTU deployments with smaller TPM limits, the same traffic would show significantly higher utilization percentages.
 
-![Azure Monitor Dashboard](../images/azure_monitor_full_dashboard.png)
+<img src="../images/azure_monitor_full_dashboard.png" width="728" alt="Azure Monitor Dashboard">
 
 #### KQL Log Analytics (Verified)
 
 Diagnostic Settings deployed (`AllMetrics` + `allLogs` → Log Analytics workspace). `AzureDiagnostics` table confirmed queryable:
 
-```
+```text
 KQL: AzureDiagnostics | where Category == 'RequestResponse'
      | summarize reqs=count(), avg_ms=avg(DurationMs), p95_ms=percentile(DurationMs,95) by bin(TimeGenerated,5m)
 
@@ -1324,7 +1322,7 @@ Results:
 - Sample Telemetry: real-time "AOAI request completed" traces with trace_id
 - 1 server online, 141 MB committed memory, 0% CPU
 
-![Application Insights Live Metrics Dashboard](../images/live_metrics_dashboard.png)
+<img src="../images/live_metrics_dashboard.png" width="900" alt="Application Insights Live Metrics Dashboard">
 
 #### Routing Logic E2E Test (6/6 Passed)
 

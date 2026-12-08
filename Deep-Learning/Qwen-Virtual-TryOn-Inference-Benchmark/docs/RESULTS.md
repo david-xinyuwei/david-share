@@ -172,7 +172,7 @@ flowchart TB
 
 **CFG** controls how strictly the model follows your text prompt vs being creative.
 
-```
+```text
 CFG = 1.0  → Model ignores prompt, maximum creativity (often random)
 CFG = 4.0  → Balanced (recommended for try-on)
 CFG = 7.0  → Strictly follows prompt
@@ -491,7 +491,7 @@ vLLM-Omni achieves 3.1x speedup through a combination of compiler optimization (
 
 ## Critical Findings
 
-### ⚠️ Finding 0: CFG ROI is Extremely Poor at Low Step Counts
+### Finding 0: CFG ROI is Extremely Poor at Low Step Counts
 
 > **🆕 Stage-12 experimental verification (2026-03-01): Full 4/8/20/40 steps × CFG=1/4 matrix on H100**
 
@@ -510,7 +510,7 @@ Using LoRA-fused model (40-step + CFG=4 output as reference baseline, SSIM=1.0):
 - **At equal time budget, adding steps vastly outperforms adding CFG**: 4→8 steps gives SSIM +0.126 vs enabling CFG at 4 steps gives only +0.008 — **step gains are 15.75× the CFG gains**
 - **Physical reason**: At low step counts each step takes a large stride with insufficient guidance accumulation; CFG benefits become perceptible only above 20 steps
 
-![CFG and Step Count Comparison Grid](../images/cfg_batch_comparison_grid.png)
+<img src="../images/cfg_batch_comparison_grid.png" width="900" alt="CFG and Step Count Comparison Grid">
 
 #### diffusers Batch Throughput is Completely Flat
 
@@ -522,7 +522,7 @@ Using LoRA-fused model (40-step + CFG=4 output as reference baseline, SSIM=1.0):
 
 Diffusers pipeline-level batching is pure sequential looping — batch=4 time = batch=1 × 4. Throughput improvement requires engine-level optimization (e.g., continuous batching).
 
-### ⚠️ Finding 0b: CFG Parameter Trap - `guidance_scale` is IGNORED!
+### Finding 0b: CFG Parameter Trap - `guidance_scale` is IGNORED!
 
 **This is the most common pitfall when using Qwen-Image-Edit-2511!**
 
@@ -563,7 +563,7 @@ result = pipe(
 > **Lesson Learned**: If your benchmark shows CFG=4.0 and CFG=1.0 take the same time, **your CFG is not working at all**!
 
 
-### ⚠️ Finding 1: NaN Bug in torch.compile dynamic=True
+### Finding 1: NaN Bug in torch.compile dynamic=True
 
 When using `torch.compile(mode="reduce-overhead", dynamic=True)`, output images are corrupted with NaN values.
 
@@ -574,7 +574,7 @@ When using `torch.compile(mode="reduce-overhead", dynamic=True)`, output images 
 
 **Root Cause**: TorchInductor's complex64 dtype handling bug with dynamic shapes.
 
-### ⚠️ Finding 2: Cache-DiT Quality Degradation
+### Finding 2: Cache-DiT Quality Degradation
 
 Cache-DiT achieves 6.8x speedup but with **visible quality loss**:
 
@@ -586,7 +586,7 @@ Cache-DiT achieves 6.8x speedup but with **visible quality loss**:
 
 **Recommendation**: Use Cache-DiT only when speed is critical and some quality loss is acceptable.
 
-### ⚠️ Finding 3: diffusers Version Matters
+### Finding 3: diffusers Version Matters
 
 | Version | Performance | Face Quality | Status |
 |---------|-------------|--------------|--------|
@@ -597,7 +597,7 @@ Cache-DiT achieves 6.8x speedup but with **visible quality loss**:
 
 **Root Cause**: A regression in attention mask handling caused a performance fallback in certain diffusers versions.
 
-### ⚠️ Finding 4: Prompt Engineering for Detail Preservation
+### Finding 4: Prompt Engineering for Detail Preservation
 
 vLLM-Omni's acceleration may cause unintended changes to details like **feet position and shoes**. This can be mitigated with carefully crafted prompts.
 
@@ -608,7 +608,7 @@ vLLM-Omni's acceleration may cause unintended changes to details like **feet pos
 
 **Optimized Prompt Template:**
 
-```
+```text
 Replace the clothing on the model in image 1 with the garment shown in image 2.
 Requirements: Keep model pose, feet position, shoes exactly same. Maintain lighting, shadows, fine details.
 Avoid: Changed feet position, swapped legs, different shoes, blurry output.
@@ -616,9 +616,9 @@ Avoid: Changed feet position, swapped legs, different shoes, blurry output.
 
 **Key Insight**: Including explicit "Avoid" statements in the positive prompt (instead of using negative_prompt parameter) effectively guides the model to preserve details while maintaining the 3.1x speedup.
 
-![Full Comparison](../images/full_comparison.png)
+<img src="../images/full_comparison.png" width="900" alt="Full Comparison">
 
-### ⚠️ Finding 5: Garment Detail Preservation (Straps, Bows, Buttons)
+### Finding 5: Garment Detail Preservation (Straps, Bows, Buttons)
 
 Diffusion models may fail to preserve small but important garment details like **shoulder strap decorations (bows, metal clasps, buttons)**. This is a common challenge across all inference engines.
 
@@ -639,7 +639,7 @@ Diffusion models may fail to preserve small but important garment details like *
 
 **Optimized Prompt Template for Garment Details:**
 
-```
+```text
 Replace clothing on the model with the garment shown.
 CRITICAL - Preserve garment details exactly:
 - The garment has a BOW/RIBBON on the shoulder strap - KEEP IT exactly as shown
@@ -658,13 +658,13 @@ Requirements: Maintain exact garment details, preserve model pose and face.
 
 **Root Cause**: Small details may be lost during the denoising process. Explicit prompts help preserve them.
 
-![vLLM-Omni Comparison](../images/vllm_omni_comparison.png)
+<img src="../images/vllm_omni_comparison.png" width="900" alt="vLLM-Omni Comparison">
 
 
 
 ## What We Tried (and Why They Failed)
 
-### ❌ FP8 Quantization
+### FP8 Quantization
 
 | Approach | Result | Reason |
 |----------|--------|--------|
@@ -674,14 +674,14 @@ Requirements: Maintain exact garment details, preserve model pose and face.
 
 **Conclusion**: FP8 is not suitable for diffusers + Qwen-Image-Edit combination.
 
-### ❌ torch.compile reduce-overhead Mode
+### torch.compile reduce-overhead Mode
 
 | Issue | Impact |
 |-------|--------|
 | OOM on 20B model | CUDA Graphs need extra VRAM for graph capture |
 | @lru_cache incompatible | MSRoPE (Multi-Scale Rotary Position Embedding) position encoding breaks graph capture |
 
-### ❌ GGUF Quantization (via ComfyUI)
+### GGUF Quantization (via ComfyUI)
 
 | Engine | Format | Time | vs vLLM | VRAM |
 |--------|--------|------|---------|------|
@@ -709,7 +709,7 @@ We investigated if NVIDIA Blackwell's **NVFP4** would fix this:
 
 **Conclusion**: GGUF is excellent for VRAM-constrained edge devices but introduces massive overhead on high-end Data Center GPUs.
 
-### ❌ SGLang Default Configuration
+### SGLang Default Configuration
 
 | Issue | Cause | Solution |
 |-------|-------|----------|
@@ -750,7 +750,7 @@ bash run_all.sh
 
 ### diffusers Baseline
 
-```
+```text
 ============================================================
 Qwen Virtual Try-On Benchmark - diffusers Baseline
 ============================================================
@@ -780,7 +780,7 @@ Results: 88.67s ± 0.03s
 
 ### vLLM-Omni
 
-```
+```text
 ============================================================
 Qwen Virtual Try-On Benchmark - vLLM-Omni
 ============================================================
@@ -812,7 +812,7 @@ Speedup vs Baseline: 3.06x 🚀
 
 ### vLLM-Omni + Cache-DiT
 
-```
+```text
 ============================================================
 Qwen Virtual Try-On Benchmark - vLLM-Omni + Cache-DiT
 ============================================================
@@ -848,7 +848,7 @@ Speedup vs Baseline: 6.83x 🚀🚀
 
 ### vLLM-Omni TP=2 (Tensor Parallel)
 
-```
+```text
 ============================================================
 vLLM-Omni TP=2 Benchmark - NO CFG
 ============================================================
@@ -920,7 +920,7 @@ Speedup vs diffusers (70.31s): 3.94x 🚀
 
 ## Repository Structure
 
-```
+```text
 Qwen-Virtual-TryOn-Inference-Benchmark/
 ```
 

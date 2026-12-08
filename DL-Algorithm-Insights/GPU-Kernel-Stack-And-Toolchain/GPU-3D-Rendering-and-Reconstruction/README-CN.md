@@ -1,10 +1,6 @@
 # GPU 架构深潜：从 3D 渲染到 AI 推理 — 一个推理工程师的 GPU 全景指南
 
-[![Area: Deep Learning](https://img.shields.io/badge/Area-Deep%20Learning-0078D4)](../../../Deep-Learning/README.MD) ![Type: Code](https://img.shields.io/badge/Type-Code-2E7D32) ![Language: English · 中文](https://img.shields.io/badge/Language-English%20%C2%B7%20%E4%B8%AD%E6%96%87-8250DF) [![License: MIT](https://img.shields.io/badge/License-MIT-yellow)](../../../LICENSE)
-
-> **作者**: 魏新宇 (Xinyu Wei) — Microsoft AI Lead Senior System Engineer
-
-[English](README.md) | **中文**
+作者：魏新宇 · [English](README.md) · 返回 [GPU-Kernel-Stack-And-Toolchain README](../README-CN.md)
 
 >
 > **核心命题**: GPU 为 3D 渲染而生，AI 推理是"意外的受益者"。理解渲染的设计哲学，就理解了 GPU 为什么天生适合 AI。
@@ -24,7 +20,7 @@
 > ```
 > 每一步的驱动力：①太死板 → ②可编程但分裂 → ③统一后催生 CUDA → AI 大爆炸 → ④AI 需要专用硬件 → ⑤AI 反哺渲染
 >
-> ![GPU 五步演进与渲染↔AI 闭环](images/gpu_evolution_loop.png)
+> <img src="images/gpu_evolution_loop.png" width="900" alt="GPU 五步演进与渲染↔AI 闭环">
 >
 > **本文特色**: 用作者在 LLM/Diffusion 推理优化领域的**实测数据**验证渲染技术与 AI 推理的深层关联。同时提供从零实现的软件光栅化器和光线追踪器，可直观对比两种渲染方法的效果差异。
 
@@ -66,7 +62,7 @@ GPU 不是"碰巧"适合 AI。**渲染 30 年积累的工程智慧 — 分块、
 
 **为什么三角形是万物基本单位？** 任意 3 点必然共面（唯一确定一个平面），但 4 点不一定——第 4 个点可能"翘"出平面。
 
-```
+```text
 3 个点 → 一定在同一个平面上：        4 个点 → 第 4 个点可能不共面：
 
       A ●                                 A ●
@@ -79,7 +75,7 @@ GPU 不是"碰巧"适合 AI。**渲染 30 年积累的工程智慧 — 分块、
 
 **所有 3D 物体在 GPU 里都是三角形网格**：你看到的光滑球体、人脸、汽车，在 GPU 内部全是成千上万个小三角形拼起来的 — 三角形越多越逼近光滑：
 
-```
+```text
 你看到的：一个光滑的球          GPU 看到的：几千个三角形拼的
 
       ████                           ╱╲╱╲
@@ -101,7 +97,7 @@ GPU 不是"碰巧"适合 AI。**渲染 30 年积累的工程智慧 — 分块、
 
 > **类比**：想象你在拍照片。你要做的事情是：① 把物体摆好位置（模型变换）② 把相机架好对着物体（摄像机变换）③ 透过镜头看“远小近大”（透视投影）④ 裁掉取景框外的部分（裁剪）⑤ 冲印成照片（视口变换）。
 
-```
+```text
 模型坐标 → [Model Transform] → 世界坐标 → [Camera Transform] → 摄像机坐标
 → [Projection] → NDC → [Clipping] → [Viewport] → 屏幕像素
 ```
@@ -122,7 +118,7 @@ GPU 不是"碰巧"适合 AI。**渲染 30 年积累的工程智慧 — 分块、
 
  **Model Transform 包含三种操作**，解决三个问题：
 
-```
+```text
 不统一坐标（都在原点）：        Model Transform 后（各就各位）：
 
     🌳🧑🚗  ← 全堆在 (0,0,0)        🌳              🧑           🚗
@@ -150,7 +146,7 @@ GPU 不是"碰巧"适合 AI。**渲染 30 年积累的工程智慧 — 分块、
 
 **"近大远小"的数学本质**：每个点的 x 和 y 坐标**除以它的 z（深度）**。
 
-```
+```text
 z 大（远）→ 除以大数 → x,y 变小 → 在画面上显示得小
 z 小（近）→ 除以小数 → x,y 保持大 → 在画面上显示得大
 ```
@@ -175,7 +171,7 @@ z 小（近）→ 除以小数 → x,y 保持大 → 在画面上显示得大
 
 5 步中的每一步都可以写成一个 4×4 矩阵乘以坐标。好处是 **5 个矩阵可以预先乘成 1 个矩阵**：
 
-```
+```text
 不优化：每个顶点做 5 次矩阵乘法
   v × M1 × M2 × M3 × M4 × M5
 
@@ -189,7 +185,7 @@ z 小（近）→ 除以小数 → x,y 保持大 → 在画面上显示得大
 
 **一张图总结 5 步**：
 
-```
+```text
 你的3D模型（树在原点）
     │
     │ ① 模型变换："摆到世界里 (100,50,200) 的位置"
@@ -215,27 +211,27 @@ NDC 坐标（-1 到 1 的抽象2D坐标）
 
 **管线总览**（来源：[Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Graphics_pipeline_2_en.svg)，CC BY-SA）：
 
-![管线总览：Application → Geometry → Rasterization](images/pipeline_overview.png)
+<img src="images/pipeline_overview.png" width="900" alt="管线总览：Application → Geometry → Rasterization">
 
 **几何管线详细**（来源：[Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Geometry_pipeline_en.svg)，CC BY-SA）：
 
-![几何管线：模型变换→摄像机→投影→裁剪→视口](images/geometry_pipeline.png)
+<img src="images/geometry_pipeline.png" width="900" alt="几何管线：模型变换→摄像机→投影→裁剪→视口">
 
 **摄像机变换**（来源：[Wikimedia Commons](https://commons.wikimedia.org/wiki/File:View_transform.svg)，CC BY-SA）：
 
-![摄像机变换前后对比](images/view_transform.png)
+<img src="images/view_transform.png" width="900" alt="摄像机变换前后对比">
 
 *左：摄像机在世界中的位置和朝向 | 右：变换后摄像机在原点，世界围绕它移动*
 
 **裁剪**（来源：[Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Cube_clipping.svg)，CC BY-SA）：
 
-![裁剪示意](images/clipping.png)
+<img src="images/clipping.png" width="900" alt="裁剪示意">
 
 *蓝色三角形完全在视锥外 → 丢弃 | 橙色三角形部分在内 → 裁剪出新顶点*
 
 **视口变换**（来源：[Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Screen_Mapping.svg)，CC BY-SA）：
 
-![视口变换](images/viewport_mapping.png)
+<img src="images/viewport_mapping.png" width="900" alt="视口变换">
 
 *NDC [-1,1] 映射到屏幕像素坐标*
 
@@ -243,7 +239,7 @@ NDC 坐标（-1 到 1 的抽象2D坐标）
 
 （来源：Wikipedia [Graphics Pipeline](https://en.wikipedia.org/wiki/Graphics_pipeline)）：
 
-```
+```text
 P = | f/aspect  0    0                        0                       |
     | 0         f    0                        0                       |
     | 0         0    (far+near)/(near-far)    2*far*near/(near-far)   |
@@ -267,7 +263,7 @@ P = | f/aspect  0    0                        0                       |
 
 > **关键发现**: 光栅化本身占总时间的 **96%**。矩阵变换很快，像素填充很慢。**这就是为什么 GPU 要把光栅化做成固定功能硬件 — 它是瓶颈。**
 
-![投影后的顶点位置](images/step4_vertices_projected.png)
+<img src="images/step4_vertices_projected.png" width="640" alt="投影后的顶点位置">
 
 *E1 实验：640×480 分辨率，12 个顶点、14 个三角形经过 5 步变换后投影到屏幕上的位置*
 
@@ -275,7 +271,7 @@ P = | f/aspect  0    0                        0                       |
 
 管线 5 步中有两个环节是**可编程的**（Shader），其余是固定功能硬件：
 
-```
+```text
 顶点数据 → [Vertex Shader ✏️] → 坐标变换后的顶点
                 ↓
         固定功能 Rasterizer ⚙️ → 三角形变成像素（哪些像素被覆盖）
@@ -296,7 +292,7 @@ P = | f/aspect  0    0                        0                       |
 
 **这是整个因果链的起点**：
 
-```
+```text
 光栅化需要 Shader → Shader 变成可编程 (2001)
     → Vertex Shader + Fragment Shader 统一成同一种可编程核心 (2006)
     → 这个"统一的可编程核心"就是 CUDA Core
@@ -317,7 +313,7 @@ P = | f/aspect  0    0                        0                       |
 
 换个方式说。你面前有一张**白纸**（屏幕），上面画了很多小格子（像素）。现在我告诉你："请在这张纸上画一个三角形，三个角的位置是 (100,50)、(200,300)、(50,250)"。你怎么画？你会拿起笔，找到这三个点，然后**把三角形内部的所有格子涂上颜色**。
 
-```
+```text
           (100,50)
             ★
            ╱ ╲
@@ -337,7 +333,7 @@ P = | f/aspect  0    0                        0                       |
 
 **为什么要"填充"而不是只"画边"？** 因为真实世界的物体是实心的，不是骨架。只画边线（线框渲染）无法区分前后遮挡，也无法显示材质颜色和光照明暗 — 填充后才能看起来像真实物体。
 
-```
+```text
 线框（只画边）：              填充（光栅化）：
 
       ╱╲                         ╱╲
@@ -376,13 +372,13 @@ for each triangle in scene:
 
 **E1 实验渲染结果**：
 
-![E1 光栅化渲染](images/e1_final_render.png)
+<img src="images/e1_final_render.png" width="640" alt="E1 光栅化渲染">
 
 *软件光栅化器：彩色立方体（6 面 12 三角形）+ 灰色地面（2 三角形），Lambert 着色*
 
 **Z-Buffer 深度图可视化**：
 
-![E1 Z-Buffer](images/e1_zbuffer.png)
+<img src="images/e1_zbuffer.png" width="640" alt="E1 Z-Buffer">
 
 *近深远浅，立方体轮廓清晰 — 验证 Z-Buffer 深度排序正确*
 
@@ -400,7 +396,7 @@ for each triangle in scene:
 
 **一条光线的完整追踪路径**：
 
-```
+```text
 摄像机（你的眼睛）
   │
   │ ① 主光线：从眼睛射出，找到第一个碰到的物体（比如一面镜子）
@@ -420,7 +416,7 @@ for each triangle in scene:
 
 **Ray-Sphere 求交**（解二次方程，来源：Wikipedia [Ray Tracing](https://en.wikipedia.org/wiki/Ray_tracing_(graphics))）：
 
-```
+```text
 ||origin + t·dir - center||² = r²
 → t² + 2t(v·d) + (v·v - r²) = 0
 → 判别式 Δ = b² - 4ac
@@ -446,7 +442,7 @@ for each triangle in scene:
 
 **E2 光追展示场景**（反射 + 阴影 + 多光源）：
 
-![E2 光追展示](images/e2_showcase_render.png)
+<img src="images/e2_showcase_render.png" width="320" alt="E2 光追展示">
 
 *4 个球体：银色镜面球清晰反射其他球体 + 阴影投射在地面 + 双光源照明*
 
@@ -489,17 +485,17 @@ for each triangle in scene:
 | 中等差异 | 60.1% | 几何一致但光照模型不同 |
 | **大差异** | **38.2%** | **集中在阴影区域** |
 
-![E3 三图对比](images/e3_comparison.png)
+<img src="images/e3_comparison.png" width="900" alt="E3 三图对比">
 
 *左：E1 光栅化（无阴影）| 中：E2 光追（有阴影+双光源）| 右：差异热力图*
 
-![E3 差异热力图](images/e3_diff_heatmap.png)
+<img src="images/e3_diff_heatmap.png" width="640" alt="E3 差异热力图">
 
 *蓝色=相似 | 红/橙=差异大 — 差异主要在地面阴影区域和立方体受光面*
 
 **E2 对比场景渲染**（与 E1 同视角的光追版本）：
 
-![E2 对比场景](images/e2_match_e1_render.png)
+<img src="images/e2_match_e1_render.png" width="640" alt="E2 对比场景">
 
 *同一立方体场景的光追渲染 — 注意地面上的阴影投射和更自然的光照*
 
@@ -523,7 +519,7 @@ for each triangle in scene:
 
 **EEVEE 渲染结果**（光栅化）：
 
-![E4 EEVEE](images/e4_eevee_640.png)
+<img src="images/e4_eevee_640.png" width="640" alt="E4 EEVEE">
 
 *EEVEE：金属球近乎黑色是因为 Metallic=1.0 但 EEVEE 的 Screen-Space Reflection 只能反射屏幕内可见的物体*
 
@@ -570,7 +566,7 @@ DLSS 5 将可控的 3D 图形（结构化数据）与生成式 AI（概率计算
 
 ### 技术时间线
 
-```
+```text
 1990s   固定管线 — 硬件只能做预定义的渲染步骤（不可编程）
 2001    可编程 Shader (GeForce 3) — Vertex/Pixel Shader 可编程 → "GeForce 革命"
 2006    统一着色器 (GeForce 8) — CUDA 诞生 → GPGPU → "AI 大爆炸的起点"
@@ -609,7 +605,7 @@ DLSS 5 将可控的 3D 图形（结构化数据）与生成式 AI（概率计算
 
 ### 5.2 一帧游戏画面中三种 Core 的协作
 
-```
+```text
 一帧渲染流程（现代混合渲染管线）:
 
 CUDA Core  ──→ 运行 Vertex Shader：计算顶点位置
@@ -659,7 +655,7 @@ DLSS（Deep Learning Super Sampling，深度学习超级采样）— 名字直�
 
 **为什么"开光追 + DLSS"反而比"不开光追"还快？** 算术：
 
-```
+```text
 不开光追：GPU 光栅化渲染 4K 全分辨率           → 比如 60fps
 
 开光追但不开 DLSS：4K 光栅化 + 4K 光追         → 暴跌到 30fps（光追太贵）
@@ -696,7 +692,7 @@ DLSS（Deep Learning Super Sampling，深度学习超级采样）— 名字直�
 
 ### 6.3 DLSS 核心算法
 
-```
+```text
 输入：
   - 低分辨率当前帧（如 1080p）
   - 运动向量（Motion Vector）：每个像素从上一帧到当前帧的位移
@@ -729,11 +725,11 @@ DLSS（Deep Learning Super Sampling，深度学习超级采样）— 名字直�
 
 **DLSS 5 关闭**（传统光栅化 + 光追渲染）：
 
-![DLSS 5 Off](images/dlss5_off.png)
+<img src="images/dlss5_off.png" width="900" alt="DLSS 5 Off">
 
 **DLSS 5 开启**（Neural Rendering = 3D 图形 + 生成式 AI）：
 
-![DLSS 5 On](images/dlss5_on.png)
+<img src="images/dlss5_on.png" width="900" alt="DLSS 5 On">
 
 **对比分析**：
 
@@ -749,9 +745,9 @@ DLSS（Deep Learning Super Sampling，深度学习超级采样）— 名字直�
 
 ---
 
-## 7. ★ 核心章节：渲染设计 × AI 推理 — 用工程数据验证的 6 个深层关联
+## 7. 核心章节：渲染设计 × AI 推理 — 用工程数据验证的 6 个深层关联
 
-### 7.1 分块渲染 ↔ FlashAttention — IO-aware Tiling
+### 7.1 分块渲染 FlashAttention — IO-aware Tiling
 
 **渲染**: Tiled Rendering 将屏幕分成小块（如 16×16 像素），每块的三角形列表独立处理，避免全局内存带宽瓶颈。
 
@@ -761,7 +757,7 @@ DLSS（Deep Learning Super Sampling，深度学习超级采样）— 名字直�
 
 **共同原理**: **把计算搬到数据旁边，而非把数据搬到计算旁边。** 在 GPU 上，计算便宜，内存访问昂贵。
 
-### 7.2 Z-Buffer ↔ PagedAttention — 按需内存管理
+### 7.2 Z-Buffer PagedAttention — 按需内存管理
 
 **渲染**: Z-Buffer 逐像素按需写入深度值，不预分配整个场景的内存。
 
@@ -771,7 +767,7 @@ DLSS（Deep Learning Super Sampling，深度学习超级采样）— 名字直�
 
 **共同原理**: **内存是稀缺资源，按需分配优于预分配。** Z-Buffer 的"先到先写"策略和 PagedAttention 的"用时再分"策略异曲同工。
 
-### 7.3 Mipmap/LOD ↔ Speculative Decoding — 先粗后精
+### 7.3 Mipmap/LOD Speculative Decoding — 先粗后精
 
 **渲染**: 远处物体用低分辨率纹理（Mipmap 低级 LOD），近处用高分辨率。节省带宽。
 
@@ -781,7 +777,7 @@ DLSS（Deep Learning Super Sampling，深度学习超级采样）— 名字直�
 
 **共同原理**: **先用便宜的近似，再用昂贵的精确验证。** 大多数情况下近似就够了，只在需要时才调用高精度。
 
-### 7.4 Z-fighting ↔ BF16 精度问题 — 有限精度的工程后果
+### 7.4 Z-fighting BF16 精度问题 — 有限精度的工程后果
 
 **渲染**: Z-Buffer 通常 16-bit 或 24-bit 精度。两个三角形深度极其接近时，精度不够导致像素闪烁（Z-fighting）。
 
@@ -791,7 +787,7 @@ DLSS（Deep Learning Super Sampling，深度学习超级采样）— 名字直�
 
 **共同原理**: **有限精度在累积计算中放大误差，步数越少越敏感。** Z-Buffer 的解决方案是增加精度（24-bit/32-bit）；AI 的解决方案是 fuse_lora（在精度损失前合并权重）。
 
-### 7.5 帧缓冲 ↔ KV Cache — 缓存中间结果
+### 7.5 帧缓冲 KV Cache — 缓存中间结果
 
 **渲染**: DLSS 利用上一帧（Frame Buffer）+ 运动向量生成高分辨率输出，不从零渲染每帧。
 
@@ -801,7 +797,7 @@ DLSS（Deep Learning Super Sampling，深度学习超级采样）— 名字直�
 
 **共同原理**: **缓存中间结果，用空间换时间。** 帧缓冲和 KV Cache 都面临"缓存什么、何时淘汰"的设计决策。
 
-### 7.6 光追 Monte Carlo ↔ Diffusion DDPM — 随机到有序
+### 7.6 光追 Monte Carlo Diffusion DDPM — 随机到有序
 
 **渲染**: Path Tracing 对每个像素随机采样多条光路（Monte Carlo 积分），结果有噪声 → 用降噪器平滑。
 
@@ -832,7 +828,7 @@ DLSS（Deep Learning Super Sampling，深度学习超级采样）— 名字直�
 
 回顾全文，GPU 的演进不是线性的，而是一个**闭环**：
 
-```
+```text
  Pixel Shader (Ch2)            CUDA → 深度学习 (Ch4)      Neural Rendering (Ch6)
  光栅化 (Ch3.1)                FlashAttention (Ch7.1)     DLSS 5 = 3D + GenAI
  光线追踪 (Ch3.2)              PagedAttention (Ch7.2)

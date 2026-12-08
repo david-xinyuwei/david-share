@@ -1,6 +1,6 @@
 # 测试说明
 
-[English](TESTING.md) · 返回 [中文 README](../README-CN.md) · [English README](../README.md)
+[English](TESTING.md) · 返回 [README](../README-CN.md)
 
 本页说明本项目的各项检查分别证明了什么、离线测试断言了哪些内容、GPU 脚本与报告数字的关系，以及哪些内容无法在本地测试。
 

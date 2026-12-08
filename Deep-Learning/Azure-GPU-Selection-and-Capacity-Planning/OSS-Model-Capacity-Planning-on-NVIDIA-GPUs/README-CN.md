@@ -6,6 +6,8 @@
 [![Python](https://img.shields.io/badge/Python-3.11-3776AB)](requirements-repro.txt)
 [![License](https://img.shields.io/badge/license-MIT-lightgrey)](../../../LICENSE)
 
+[English](README.md) · 返回 [Azure-GPU-Selection-and-Capacity-Planning README](../README_CN.md)
+
 > 一次可复现的 AIConfigurator 容量评估：先定义模型、工作负载、服务目标、运行时和 NVIDIA 平台，再在 CPU 上运行官方搜索命令，保存排序后的预测结果和完整证据。
 
 > Author: 魏新宇 (Xinyu Wei) — Microsoft AI Lead Senior System Engineer
@@ -81,7 +83,7 @@ AIConfigurator 是 Apache-2.0 软件。它内置的性能数据以 NVIDIA GPU �
 
 容量问题必须表达为四组输入和一个决策目标。
 
-![容量规划问题定义](images/configuration-problem.png)
+<img src="images/configuration-problem.png" width="900" alt="容量规划问题定义">
 
 **图 1：原创解释图。** 模型、工作负载、服务目标、后端和硬件是配置搜索的共同输入。来源依据：[AIConfigurator CLI guide](https://github.com/ai-dynamo/aiconfigurator/blob/v0.11.0/docs/cli_user_guide.md) 与 [论文第 4 节](https://arxiv.org/html/2601.06288v1)。图片 SHA-256：`42e48e0571826eb2f5f8457fe0d84e5b28df05f4da1acf2b2b0ab2616cdf868b`。
 
@@ -174,7 +176,7 @@ AIConfigurator 上游的数据采集流程会在目标 GPU 与后端组合上测
 
 对于受支持的模型/系统/后端组合，用户侧搜索会读取模型元数据，查询打包的性能数据，对受支持的形状做插值，组合出迭代与服务行为，过滤不可行候选，再对其余候选排序。这条路径不加载模型权重。
 
-![AIConfigurator 官方工作流](images/aic-workflow-official.png)
+<img src="images/aic-workflow-official.png" width="900" alt="AIConfigurator 官方工作流">
 
 **图 2：取自 arXiv:2601.06288v1 的 AIConfigurator 官方工作流。** 观察从 PerfDatabase 和 TaskRunner，经 InferenceSession 和 Pareto Analyzer，到 Generator 的递进。[公开来源](https://arxiv.org/html/2601.06288v1/AIC_assets/AIC-Workflow.png)。图片 SHA-256：`ee1db977c816218ca0cb6b8e3eff6237c1dd55051d507f0e5579d5b08012bc0f`。
 
@@ -528,7 +530,7 @@ python -m unittest discover -s tests -v
 
 上游的 `support` 和 `recommend` 路径都在 CPU 上完成。在示例工作负载下，Aggregated 的 Top 结果使用 32 个单卡副本；Disaggregated 的 Top 结果使用 17 个副本，每个副本一张 Prefill GPU 加一张 Decode GPU，共 34 张 GPU。
 
-![Qwen3-32B H200 示例](images/qwen3-32b-h200-canary.png)
+<img src="images/qwen3-32b-h200-canary.png" width="900" alt="Qwen3-32B H200 示例">
 
 **图 3：本地 CPU 离线预测，不是 H200 基准测试。** AIConfigurator v0.11.0、Qwen3-32B-FP8、H200 SXM、TensorRT-LLM、50 req/s 采购估算目标。[完整 CLI 日志](evidence/runs/qwen3-32b-h200-trtllm-50rps/logs/03-recommend-success.log) · [Aggregated CSV](evidence/runs/qwen3-32b-h200-trtllm-50rps/results/agg/best_config_topn.csv) · [Disaggregated CSV](evidence/runs/qwen3-32b-h200-trtllm-50rps/results/disagg/best_config_topn.csv)。图片 SHA-256：`b290bbd126594ca3ac923591b567f6b4cd5e838de6c73ef512405aa3caa08690`。
 

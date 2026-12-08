@@ -6,6 +6,8 @@
 [![Protocol](https://img.shields.io/badge/protocol-Responses_%2B_Invocations-5F4BB6)](#put-the-same-hooks-in-your-agent)
 [![License](https://img.shields.io/badge/license-MIT-D98E04)](LICENSE)
 
+[中文](README-CN.md) · back to the [Foundry-Agent-Lifecycle-Build-Deploy-Operate README](../README.md)
+
 > **Author:** Xinyu Wei (魏新宇) — Microsoft AI Lead Senior System Engineer
 
 This repository contains a real Hosted Agent, caller, fault harness, and evidence. It answers one question: **when the Agent process disappears, how does the same stored response continue on a new process without losing checkpointed output?**
@@ -100,7 +102,7 @@ The fault request sets `crash_after_stage=3`, so Process A commits `translation_
 
 The final hosted output is not merely a status flag: [`owned-hosted-agent-live-translation-output.md`](evidence/owned-hosted-agent-live-translation-output.md) contains all 12 English inputs and all 12 verbatim Translator results. It records completion and recovery, not a human language-quality evaluation.
 
-![Exact Process A to Process B recovery timeline, including the actual request, fault injection, timestamps, checkpoint continuity, and completed state](images/lra-recovery-timeline.png)
+<img src="images/lra-recovery-timeline.png" width="900" alt="Exact Process A to Process B recovery timeline, including the actual request, fault injection, timestamps, checkpoint continuity, and completed state">
 
 The diagram uses the exact local timestamps below and includes the live Foundry boundary at the bottom. [Open the scalable SVG](images/lra-recovery-timeline.svg) or [edit the Excalidraw source](images/lra-recovery-timeline.excalidraw).
 

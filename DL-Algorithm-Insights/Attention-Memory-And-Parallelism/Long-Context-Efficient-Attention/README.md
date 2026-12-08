@@ -1,6 +1,6 @@
 # Long-Context Efficient Attention: CSA + HCA from DeepSeek-V4
 
-> **Author**: Xinyu Wei (魏新宇) — Microsoft AI Lead Senior System Engineer
+Author: Xinyu Wei · [中文](README-CN.md) · back to the [Attention-Memory-And-Parallelism README](../README.md)
 
 [中文版](README-CN.md) | English
 
@@ -154,7 +154,7 @@ CSA operates in 4 stages. Each stage solves a specific problem in the pipeline f
 
 Suppose we're generating the next token at position 128,001 in a conversation. The KV cache already holds 128K tokens of context. Here's what happens in a single CSA layer:
 
-```
+```text
 Input: 128,000 KV entries (one per previous token)
   │
   │ Stage 1: Block Compression (m=4)
@@ -210,7 +210,7 @@ There is one implementation detail that is easy to miss: CSA (`compress_ratio=4`
 
 **Mathematical formulation** (paper Equations 9-12):
 
-```
+```text
 For each block of m tokens [h_1, h_2, ..., h_m]:
   KV entries:    C  = W_kv  × H         # shape (B, N, c)
   Gate scores:   Z  = W_gate × H + APE  # (B, N, c), APE = learned position bias
@@ -237,7 +237,7 @@ The Lightning Indexer scores each compressed block against the current query and
 
 **Mathematical formulation** (paper Equations 13-17):
 
-```
+```text
 Latent Q:    c_t^Q = W_DQ × h_t                    # MLA-style low-rank Q
 Index Q:     q_t^I = W_IUQ × c_t^Q                 # up-projection to indexer space
 Score:       I(t,s) = Σ_h w_h · ReLU(q_h · K_s)    # per compressed block s
@@ -254,7 +254,7 @@ The Indexer is a **selector path**, not the final attention path. In the officia
 
 After selecting top-k compressed blocks, CSA performs MQA (Multi-Query Attention) — all query heads share the same compressed KV.
 
-```
+```text
 Gather:    KV_selected = compressed_kv[topk_idx] ∪ window_kv
                          (k entries from sparse selection + window_size recent tokens)
 Attention: o = softmax(q × KV_selected^T / √d) × KV_selected + attn_sink
@@ -270,7 +270,7 @@ Attention: o = softmax(q × KV_selected^T / √d) × KV_selected + attn_sink
 
 CSA uses grouped low-rank decomposition:
 
-```
+```text
 Per group g:  o_g = head_outputs_g × W_oa[g]   # low-rank down-project per group
               final = concat(o_g) × W_ob        # shared up-project
 ```
@@ -312,7 +312,7 @@ CSA's top-k=64 selection is excellent at finding the most relevant passages — 
 
 Same scenario: generating token 128,001, but now in an HCA layer instead of CSA.
 
-```
+```text
 Input: 128,000 KV entries
   │
   │ Stage 1: Heavy Compression (m'=64)
@@ -374,7 +374,7 @@ The paper's HCA diagram shows the simplified pipeline (no Indexer stage):
 
 ### Mathematical Formulation (paper Equations 20-23)
 
-```
+```text
 Compress:  Same as CSA Stage 1, but with m' instead of m
            HCA_KV ∈ R^(B × N/m' × c)
 Attention: o = softmax(q × HCA_KV^T / √d) × HCA_KV + window_kv contribution
@@ -385,7 +385,7 @@ Attention: o = softmax(q × HCA_KV^T / √d) × HCA_KV + window_kv contribution
 
 DeepSeek-V4 does not use CSA or HCA exclusively — it interleaves them layer by layer. The exact pattern is configured per-layer via `args.compress_ratios[layer_id]`. A typical configuration alternates like this:
 
-```
+```text
 Layer 0:  CSA (ratio=4)   → precise search: find the 64 most relevant blocks
 Layer 1:  HCA (ratio=64)  → global scan: coarse view of everything
 Layer 2:  CSA (ratio=4)   → precise search with a different query

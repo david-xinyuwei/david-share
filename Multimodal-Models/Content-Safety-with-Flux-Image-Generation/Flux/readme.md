@@ -1,10 +1,6 @@
 # Flux.1 Solution Test
 
-[![Area: Multimodal Models](https://img.shields.io/badge/Area-Multimodal%20Models-0078D4)](../../README.MD) ![Type: Article](https://img.shields.io/badge/Type-Article-6E7781) ![Language: English · 中文](https://img.shields.io/badge/Language-English%20%C2%B7%20%E4%B8%AD%E6%96%87-8250DF) [![License: MIT](https://img.shields.io/badge/License-MIT-yellow)](../../../LICENSE)
-
-> **Author**: Xinyu Wei (魏新宇) — Microsoft AI Lead Senior System Engineer
-
-**English** | [中文](README-CN.md)
+Author: Xinyu Wei · [中文](README-CN.md) · back to the [Content-Safety-with-Flux-Image-Generation README](../README.md)
 
 FLUX.1 is an open-source image generation model developed by Black Forest Labs. It comes in several versions for different needs, including [pro], [dev] and [schnell]. This article tests the dev version of FLUX.1. FLUX.1 supports resolutions up to 2K (2048 x 2048 pixels).
 
@@ -21,7 +17,7 @@ All experiments in this project were conducted on an **Azure GPU VM**.
 
 ## FLUX.1 architecture and processing flow
 
-![images](images/7.png)
+<img src="images/7.png" width="900" alt="Figure: FLUX.1 architecture and processing flow">
 
 FLUX.1 is a Transformer-based multimodal text-to-image generation model. Its overall generation flow consists of the following:
 
@@ -155,7 +151,7 @@ Flux.1 has many Open-weight models:
 
 I did the test on Azure NC40 H100 VM.
 
-```
+```bash
 conda create --name=FluxKontext  python=3.11
 git clone https://github.com/comfyanonymous/ComfyUI
 cd ComfyUI
@@ -171,46 +167,46 @@ python main.py --listen 0.0.0.0 --port 8188
 
 *image = generate_image("A Handsome chinese man with glasses is holding a book named LLM , the cover of the book is a Astronauts skiing on the moon， the book cover is blue stars in the background. ")*
 
-![images](images/8.png)
+<img src="images/8.png" width="900" alt="*image = generate_image(&quot;A Handsome chinese man with glasses is holding a book named LLM , the cover of the book is a Astronauts skiing on the moon， the book cover is blue stars in the background. &quot;)*">
 
 image = generate_image("The most beautiful October in Beijing")
 
-![images](images/9.png)
+<img src="images/9.png" width="900" alt="image = generate_image(&quot;The most beautiful October in Beijing&quot;)">
 
 GPU consumed during image generation:
 
-![images](images/10.png)
+<img src="images/10.png" width="900" alt="GPU consumed during image generation">
 
-### Demo2: Do Image Inpaint 
+### Demo2: Do Image Inpaint
 
 **Using  models/flux1-fill-dev.safetensors**
 
-![images](images/3.png)
+<img src="images/3.png" width="900" alt="Using  models/flux1-fill-dev.safetensors">
 
 Detailed test process:
 
 ***Please click below pictures to see my demo video on Youtube***:
-[![BitNet-demo1](https://raw.githubusercontent.com/xinyuwei-david/david-share/refs/heads/master/IMAGES/6.webp)](https://youtu.be/D5Vt_lPIkNs)
+<a href="https://youtu.be/D5Vt_lPIkNs"><img src="../../../IMAGES/6.webp" width="650" alt="BitNet-demo1"></a>
 
 
 
 Image before backfill:
 
-![images](images/1.png)
+<img src="images/1.png" width="900" alt="Image before backfill">
 
 Prompt:
 
-``` 
+```text
 Please backfill the missing parts of the picture, only the natural landscape
 ```
 
 Image after backfill:
 
-![images](images/2.png)
+<img src="images/2.png" width="900" alt="Image after backfill">
 
 GPU usage during before action:
 
-![images](images/4.png)
+<img src="images/4.png" width="900" alt="GPU usage during before action">
 
 ### **Demo3: Flux Kontext Dev(Grouped)**
 
@@ -221,9 +217,9 @@ GPU usage during before action:
 - text encoders /t5xxl fp16.safetensors
 - diffusion models /fux1-dev-kontext fp8 scaled.safetensors
 
-[![BitNet-demo1](https://raw.githubusercontent.com/xinyuwei-david/david-share/refs/heads/master/IMAGES/6.webp)](https://youtu.be/L7aDBOdz4_U)
+<a href="https://youtu.be/L7aDBOdz4_U"><img src="../../../IMAGES/6.webp" width="650" alt="BitNet-demo1"></a>
 
-![images](images/1.jpg)
+<img src="images/1.jpg" width="900" alt="Figure: Demo3: Flux Kontext Dev(Grouped)">
 
 
 
@@ -232,8 +228,8 @@ GPU usage during before action:
 *Refer to：[flux-fill+++flux-redux]+Product+Background+Change.json*
 
 ***Please click below pictures to see my demo video on Youtube***:
-[![BitNet-demo1](https://raw.githubusercontent.com/xinyuwei-david/david-share/refs/heads/master/IMAGES/6.webp)](https://youtu.be/PF1aiSYmUlQ)
+<a href="https://youtu.be/PF1aiSYmUlQ"><img src="../../../IMAGES/6.webp" width="650" alt="BitNet-demo1"></a>
 
 The test result is as following:
 
-![images](images/11.png)
+<img src="images/11.png" width="900" alt="The test result is as following">

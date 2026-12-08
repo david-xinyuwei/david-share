@@ -1,5 +1,7 @@
 # deep-wiki Skill — Live Demo
 
+Back to the [Azure-Agent-Skills-In-Action README](../../README.md)
+
 > Generated using the `wiki-page-writer` skill from the
 > [deep-wiki plugin](https://github.com/microsoft/skills/tree/main/.github/plugins/deep-wiki).
 

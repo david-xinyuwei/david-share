@@ -2,8 +2,6 @@
 
 [中文](RESULTS_CN.md) · back to the [README](../README.md)
 
-> **Author**: Xinyu Wei (魏新宇) — Microsoft AI Lead Senior System Engineer
-
 A walkthrough of Microsoft's Windows agent trust platform announced at Build 2026 [BRK262](https://build.microsoft.com/en-US/sessions/BRK262), with real Windows smoke-test results for Hyperlight and MXC.
 
 Recorded walkthrough: [BRK262 — Building Agents You Can Trust on Windows](https://build.microsoft.com/en-US/sessions/BRK262)
@@ -52,7 +50,7 @@ As agents move from answering questions to taking real actions, the biggest chal
 
 Every interaction between a user, an agent, its tools, and external services creates risk. Traditional app security does not match the agent pattern where one agent may call tools, invoke sub-agents, and take real-world actions with its own execution context.
 
-<div align="center"><img src="../images/slide-threat-model.png" width="960"></div>
+<div align="center"><img src="../images/slide-threat-model.png" width="900" alt="Figure: Agent Threat Model"></div>
 
 > *Source: BRK262 Slide 11 — Agent security threat model.*
 
@@ -68,7 +66,7 @@ Every interaction between a user, an agent, its tools, and external services cre
 
 ## Three Pillars of Windows Agent Security
 
-<div align="center"><img src="../images/brk262-three-pillars.png" width="960"></div>
+<div align="center"><img src="../images/brk262-three-pillars.png" width="900" alt="Figure: Three Pillars of Windows Agent Security"></div>
 
 > *Source: BRK262 Slide 20 — Identity, Containment, Manageability.*
 
@@ -76,7 +74,7 @@ Every interaction between a user, an agent, its tools, and external services cre
 
 ## Pillar 1: Identity
 
-<div align="center"><img src="../images/slide-agents-new-identity.png" width="960"></div>
+<div align="center"><img src="../images/slide-agents-new-identity.png" width="900" alt="Figure: Pillar 1: Identity"></div>
 
 > *Source: BRK262 Slide 26 — Agents are a new type of identity alongside users, devices, and apps.*
 
@@ -86,7 +84,7 @@ Agents should NOT run under the user's identity. They need their own permissions
 
 ## Pillar 2: Containment
 
-<div align="center"><img src="../images/slide-sandbox-one-size.png" width="960"></div>
+<div align="center"><img src="../images/slide-sandbox-one-size.png" width="900" alt="Figure: Pillar 2: Containment"></div>
 
 > *Source: BRK262 Slide 30 — Different actions need different isolation levels.*
 
@@ -94,7 +92,7 @@ A **Policy Gate** evaluates each request against the app manifest, IT policy, an
 
 ### MXC Architecture
 
-<div align="center"><img src="../images/brk262-mxc-architecture.png" width="960"></div>
+<div align="center"><img src="../images/brk262-mxc-architecture.png" width="900" alt="Figure: MXC Architecture"></div>
 
 > *Source: BRK262 Slide 31 — MXC architecture: Agent → SDK → SandboxPolicy → mxc-exec → Backends (Process / Container / VM) → OS Primitives.*
 
@@ -102,13 +100,13 @@ A **Policy Gate** evaluates each request against the app manifest, IT policy, an
 
 ### Dynamically Composable
 
-<div align="center"><img src="../images/slide-dynamically-composable.png" width="960"></div>
+<div align="center"><img src="../images/slide-dynamically-composable.png" width="900" alt="Figure: Dynamically Composable"></div>
 
 > *Source: BRK262 Slide 32 — MXC composes sandboxes at runtime from App Manifest + Agent Request + IT Policy.*
 
 ### Execution Model Evolution
 
-<div align="center"><img src="../images/brk262-execution-models.png" width="960"></div>
+<div align="center"><img src="../images/brk262-execution-models.png" width="900" alt="Figure: Execution Model Evolution"></div>
 
 > *Source: BRK262 Slide 47 — Yesterday (no sandbox) → Today (sandboxed tools) → Tomorrow (fully isolated agents).*
 
@@ -192,7 +190,7 @@ Process-level isolation. Shares the Windows kernel (Ring 0); kernel enforces App
 
 ## Pillar 3: Supervision and Manageability
 
-<div align="center"><img src="../images/slide-supervision-hitl.png" width="960"></div>
+<div align="center"><img src="../images/slide-supervision-hitl.png" width="900" alt="Figure: Pillar 3: Supervision and Manageability"></div>
 
 > *Source: BRK262 Slide 44 — "Earn autonomy with evidence." Start supervised → build evidence → earn autonomy.*
 
@@ -204,7 +202,7 @@ Windows provides OS-level agent activity surfaces, guardrails, trusted notificat
 
 BRK262 demonstrates: GitHub Copilot CLI sandbox (filesystem + network restriction via MXC), Copilot Desktop SDK (vision on Windows), and OpenClaw with Entra Agent ID.
 
-<div align="center"><img src="../images/slide-copilot-cli-sandbox.png" width="960"></div>
+<div align="center"><img src="../images/slide-copilot-cli-sandbox.png" width="900" alt="BRK262 demonstrates: GitHub Copilot CLI sandbox (filesystem + network restriction via MXC), Copilot Desktop SDK (vision on Windows), and OpenClaw with Entra Agent ID."></div>
 
 > *Source: BRK262 Slide 48 — Copilot CLI using MXC to sandbox filesystem access. Public Preview.*
 
@@ -231,7 +229,7 @@ Test conditions: Windows 11 build 26200, Hyper-V/WHP, 2026-06-08. N=1 smoke test
 
 ### Test 1: processcontainer
 
-```
+```text
 AppContainerSID: S-1-15-2-765016552-...
 MXC_PROCESSCONTAINER_ECHO_ONLY_OK
 Runner completed in 29ms    Exit code: 0
@@ -239,7 +237,7 @@ Runner completed in 29ms    Exit code: 0
 
 ### Test 2: hyperlight Python in micro-VM
 
-```
+```text
 MXC_HYPERLIGHT_OK
 hyperlight: run ok (restore=0.0ms call=105.9ms)
 Runner completed in 221ms    Exit code: 0
@@ -253,7 +251,7 @@ Import succeeds (63.6 ms), but `sandbox.run()` fails in nested virtualization. N
 
 Note: Hyperlight Sandbox takes a different path than MXC — it uses `hyperlight-wasm` (Python compiled to Wasm guest running in micro-VM), while MXC uses `hyperlight-unikraft` (native CPython in Unikraft guest kernel). The two paths are independent.
 
-```
+```text
 ✅ WORKS:  processcontainer echo (29ms) · hyperlight Python (221ms) · numpy+pandas
 ❌ BLOCKED: processcontainer Python/Node.js · Hyperlight SDK (nested virt) · Android
 ```
@@ -283,7 +281,7 @@ Note: Hyperlight Sandbox takes a different path than MXC — it uses `hyperlight
 
 ## Getting Started
 
-<div align="center"><img src="../images/slide-next-steps.png" width="960"></div>
+<div align="center"><img src="../images/slide-next-steps.png" width="900" alt="Figure: Getting Started"></div>
 
 > *Source: BRK262 Slide 60 — Next Steps.*
 

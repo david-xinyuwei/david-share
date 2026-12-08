@@ -1,10 +1,6 @@
 # 分块的五个级别
 
-[![Area: Agents](https://img.shields.io/badge/Area-Agents-0078D4)](../../README.md) ![Type: Article](https://img.shields.io/badge/Type-Article-6E7781) ![Language: English · 中文](https://img.shields.io/badge/Language-English%20%C2%B7%20%E4%B8%AD%E6%96%87-8250DF) [![License: MIT](https://img.shields.io/badge/License-MIT-yellow)](../../../LICENSE)
-
-> **作者**: 魏新宇 (Xinyu Wei) — Microsoft AI Lead Senior System Engineer
-
-[English](readme.md) | **中文**
+作者：魏新宇 · [English](readme.md) · 返回 [Foundry-IQ README](../README-CN.md)
 
 本文先介绍五种分块方法的原理，再给出代码实现。
 
@@ -50,7 +46,7 @@
 
 假设有这样一段文本：
 
-```
+```text
 This is the first paragraph. This sentence is a bit long and needs to be split.  
 This is the second paragraph. It also needs to be split.  
 ```
@@ -58,7 +54,7 @@ This is the second paragraph. It also needs to be split.
 
 如果把每块的上限设为 20 个字符，结果可能是：
 
-```
+```text
 Chunk 1: This is the first pa    
 Chunk 2: ragraph. This senten    
 Chunk 3: ce is a bit long and   
@@ -93,7 +89,7 @@ Chunk 4: needs to be split.
 
 假设有这样一段文本：
 
-```
+```text
 This is the first paragraph. This sentence is a bit long and needs to be split.  
 This is the second paragraph. It also needs to be split.  
 ```
@@ -103,7 +99,7 @@ This is the second paragraph. It also needs to be split.
 
 **第 1 步**：用段落分隔符 "\n\n" 切分，得到两个段落：
 
-```
+```text
 Paragraph 1: This is the first paragraph. This sentence is a bit long and needs to be split.  
 Paragraph 2: This is the second paragraph. It also needs to be split.  
 ```
@@ -111,7 +107,7 @@ Paragraph 2: This is the second paragraph. It also needs to be split.
 
 **第 2 步**：检查每个段落的长度。如果段落 1 仍然太长，就用句子分隔符 "." 切分：
 
-```
+```text
 Sentence 1: This is the first paragraph.  
 Sentence 2: This sentence is a bit long and needs to be split.  
 ```
@@ -119,7 +115,7 @@ Sentence 2: This sentence is a bit long and needs to be split.
 
 **第 3 步**：检查每个句子的长度。如果句子 2 仍然太长，就用单词分隔符 " " 切分：
 
-```
+```text
 Word 1: This sentence is a bit long   
 Word 2: and needs to be split.  
 ```
@@ -152,7 +148,7 @@ Word 2: and needs to be split.
 #### 示例
 假设有这样一篇文章：
 
-```
+```text
 # Chapter 1    
 This is the content of the first chapter.  
 # Chapter 2    
@@ -168,7 +164,7 @@ This is the content of the second chapter.
 
    结果：
 
-```
+```text
 Chunk 1: Chapter 1\nThis is the content of the first chapter.  
 Chunk 2: Chapter 2\nThis is the content of the second chapter.  
 ```
@@ -206,7 +202,7 @@ Chunk 2: Chapter 2\nThis is the content of the second chapter.
 
 假设有这样一段文本：
 
-```
+```text
 Machine learning is a type of artificial intelligence. It enables computers to learn and improve from data. Deep learning is a subfield of machine learning, using neural networks for complex data analysis.  
 ```
 
@@ -227,7 +223,7 @@ Machine learning is a type of artificial intelligence. It enables computers to l
 
   根据相似度分数，可以把文本切成两块：
 
-```
+```text
 Chunk 1: Machine learning is a type of artificial intelligence. It enables computers to learn and improve from data.  
 Chunk 2: Deep learning is a subfield of machine learning, using neural networks for complex data analysis.  
 ```
@@ -260,7 +256,7 @@ Agentic 分块用大语言模型（LLM）动态决定文本的切分策略。它
 - 依赖 LLM 做分析，计算量大。
 - 实现过程相对复杂，需要整合多种技术和方法。
 
-![图片](images/wx-01b1fb2065e0.webp)
+<img src="images/wx-01b1fb2065e0.webp" width="900" alt="实现过程相对复杂，需要整合多种技术和方法。">
 
 
 ## 分块代码
@@ -269,7 +265,7 @@ Agentic 分块用大语言模型（LLM）动态决定文本的切分策略。它
 所以我自己写了一段代码，实现第 5 级：Agentic 分块。
 
 我的 python 代码：
-```
+```python
 import uuid  
 import requests  
 from langchain_core.prompts import ChatPromptTemplate  
@@ -376,7 +372,7 @@ if __name__ == "__main__":
 
 ```
 运行结果：
-```
+```text
 Chunk ID: 779b4
 Propositions: ['The month is October.']
 Summary: This chunk contains information about dates and times.

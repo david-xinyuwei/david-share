@@ -1,10 +1,6 @@
 # Running Qwen3-Reranker-0.6B on Azure NC H100 — vLLM Assertions and Stability Tuning
 
-[![Area: Deep Learning](https://img.shields.io/badge/Area-Deep%20Learning-0078D4)](../../README.MD) ![Type: Code](https://img.shields.io/badge/Type-Code-2E7D32) ![Language: English · 中文](https://img.shields.io/badge/Language-English%20%C2%B7%20%E4%B8%AD%E6%96%87-8250DF) [![License: MIT](https://img.shields.io/badge/License-MIT-yellow)](../../../LICENSE)
-
-> **Author**: Xinyu Wei (魏新宇) — Microsoft AI Lead Senior System Engineer
-
-**English** | [中文](README-CN.md)
+Author: Xinyu Wei · [中文](README-CN.md) · back to the [vLLM-Architecture-and-Inference-Engines README](../README.md)
 
 Qwen3-Reranker-0.6B is a fairly small model, but when it runs on the **vLLM** inference engine, especially with high concurrency and very short generations (such as single-token classification), it can trigger an **assertion (assert) in the low-level C++ routing module**, which crashes the service process outright.
 
@@ -41,7 +37,7 @@ Based on the vLLM source code (`src/router.cpp`, `src/request_scheduler.*`, `src
 
 - Example:
 
-  ```
+  ```text
   assert(!_current_out);
   ```
 
@@ -51,7 +47,7 @@ Based on the vLLM source code (`src/router.cpp`, `src/request_scheduler.*`, `src
 
 - Typical assertion:
 
-  ```
+  ```text
   assert(seq->status != Status::FINISHED);
   ```
 
@@ -63,7 +59,7 @@ Based on the vLLM source code (`src/router.cpp`, `src/request_scheduler.*`, `src
 
 - Example:
 
-  ```
+  ```text
   assert(kv_cache_blocks.size() <= max_blocks);
   ```
 
@@ -77,7 +73,7 @@ Based on the vLLM source code (`src/router.cpp`, `src/request_scheduler.*`, `src
 
 - State synchronization between the Router and Engine threads must follow:
 
-  ```
+  ```text
   PREFILL -> DECODE -> FINISH
   ```
 
@@ -146,7 +142,7 @@ With high concurrency and short generations, some vLLM assertions fire easily an
 
 Using qwen reranker + vLLM v0 + FA2 with optimized code, vLLM no longer crashes under heavy load. The vLLM crash on AWS mentioned earlier was most likely an assert being triggered, which depends on the version and the parameter settings. One reranker instance served by vLLM peaks at roughly 800 documents/s. For production you can deploy multiple instances. The results are for reference only:
 
-```
+```bash
 conda created --name=qwen-reranker python=3.11
 
 conda activate qwen-reranker
@@ -162,7 +158,7 @@ python client.py
 
 sample result:
 
-```
+```text
 ✅ NVML 初始化成功，GPU监控可用
 ✅ GPU监控已启用
 

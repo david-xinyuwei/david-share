@@ -1,5 +1,7 @@
 # 端云协同示例
 
+[English](README.md) · 返回 [Foundry-Hosted-Agent-Toolbox-Demo README](../../README-CN.md)
+
 这个示例展示设备侧进程和云端 Hosted Agent 之间的安全交接模式。
 
 ## 流程

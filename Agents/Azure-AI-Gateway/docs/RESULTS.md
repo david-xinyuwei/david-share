@@ -1,6 +1,6 @@
 # Results: setup, method and every test
 
-[README](../README.md) · [Testing](TESTING.md) · [中文](RESULTS_CN.md)
+[中文](RESULTS_CN.md) · back to the [README](../README.md)
 
 This page holds what the README summarizes: every test and its outcome, where the test ran, what we changed in Microsoft's labs, how long each stage took, what went wrong during the run, and the parts of each test that the README leaves out. Every number comes from [`results/summary.json`](../results/summary.json), which [`scripts/build_results.py`](../scripts/build_results.py) builds from the console logs in [`results/console/`](../results/console/) and the saved responses in [`results/raw/`](../results/raw/).
 

@@ -6,7 +6,7 @@
 
 Hugging Face has launched a series of miniatures: the SmolLM, including 135M, 360M and 1.7B parameter versions.
 
-![图片](images/wx-f028292c052b.webp)
+<img src="images/wx-f028292c052b.webp" width="786" alt="Hugging Face has launched a series of miniatures: the SmolLM, including 135M, 360M and 1.7B parameter versions.">
 
 1. Currently, the model's performance in practical tests is average, showing a significant gap compared to the Phi-3 Mini. Of course, HF is likely continuing its training.
 
@@ -52,7 +52,7 @@ Direct Preference Optimization (DPO) is used to align the model with human prefe
 
 Import necessary package:
 
-```
+```python
 import torch, multiprocessing
 from datasets import load_dataset
 from transformers import (
@@ -65,7 +65,7 @@ from trl import SFTTrainer, SFTConfig, DPOTrainer, DPOConfig
 
 Load model and dataset:
 
-```
+```python
 model_name = "HuggingFaceTB/SmolLM-135M"
 #Tokenizer
 tokenizer = AutoTokenizer.from_pretrained(model_name, use_fast=True)
@@ -78,7 +78,7 @@ dataset_test_sft = load_dataset("HuggingFaceH4/ultrachat_200k", split="test_sft[
 
 Load the model that we will train with SFT and activate gradient checkpointing to save memory.
 
-```
+```python
 model = AutoModelForCausalLM.from_pretrained(
           model_name, attn_implementation=attn_implementation, device_map={"": 0}
 )
@@ -125,7 +125,7 @@ training_arguments = SFTConfig(
 
 Start training
 
-```
+```python
 import os  
 # Disable Weights & Biases  
 os.environ["WANDB_DISABLED"] = "true"  
@@ -141,15 +141,15 @@ trainer.train()
 ```
 Resources consuption during training:
 
-![image](https://github.com/davidsajare/david-share/blob/master/Deep-Learning/SmolLM-Full-Fine-Tuning/images/2.png)
+<img src="../../../../Deep-Learning/LLM-Fine-Tuning-and-Alignment/SmolLM-Full-Fine-Tuning/images/2.png" width="900" alt="Resources consuption during training">
 
 Training result：
-![image](https://github.com/davidsajare/david-share/blob/master/Deep-Learning/SmolLM-Full-Fine-Tuning/images/1.png)
+<img src="../../../../Deep-Learning/LLM-Fine-Tuning-and-Alignment/SmolLM-Full-Fine-Tuning/images/1.png" width="900" alt="Training result">
 
 ## DPO Traing Code
 
 Load model：
-```
+```python
 model_name = "HuggingFaceTB/SmolLM-135M"
 #Tokenizer
 tokenizer = AutoTokenizer.from_pretrained(model_name, use_fast=True)
@@ -163,13 +163,13 @@ model = AutoModelForCausalLM.from_pretrained(
 model.gradient_checkpointing_enable(gradient_checkpointing_kwargs={'use_reentrant':True})
 ```
 use as a reference model our checkpoint trained with SFT of above steps.
-```
+```python
 ref_model = AutoModelForCausalLM.from_pretrained(
           "./sft_smollm_135M/checkpoint-500", attn_implementation=attn_implementation, device_map={"": 0}
 )
 ```
 Format UltraFeedback with a default chat template for DPO training.
-```
+```python
 # 加载数据集  
 dataset = load_dataset("HuggingFaceH4/ultrafeedback_binarized", split=["train_prefs", "test_prefs"])  
   
@@ -230,10 +230,10 @@ print(dataset)
 ```
 Result is as following:
 
-![image](https://github.com/davidsajare/david-share/blob/master/Deep-Learning/SmolLM-Full-Fine-Tuning/images/5.png)
+<img src="../../../../Deep-Learning/LLM-Fine-Tuning-and-Alignment/SmolLM-Full-Fine-Tuning/images/5.png" width="900" alt="Result is as following">
 
 Set DPO training parameters:
-```
+```python
 training_arguments = DPOConfig(
         output_dir="./dpo_smollm_135M/",
         evaluation_strategy="steps",
@@ -267,7 +267,7 @@ trainer.train()
 ```
 Training Result is as following:
 
-![image](https://github.com/davidsajare/david-share/blob/master/Deep-Learning/SmolLM-Full-Fine-Tuning/images/6.png)
+<img src="../../../../Deep-Learning/LLM-Fine-Tuning-and-Alignment/SmolLM-Full-Fine-Tuning/images/6.png" width="900" alt="Training Result is as following">
 
 Explain the rows in above picture:
 1. Step

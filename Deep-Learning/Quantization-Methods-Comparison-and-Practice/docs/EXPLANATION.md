@@ -43,23 +43,23 @@ Overall，AWQ and AutoRound (sym) are the best quantization methods. I perfer AW
 
 ### Memory Consumption
 
-![图片](../images/wx-fa3053f2dda2.webp)
+<img src="../images/wx-fa3053f2dda2.webp" width="805" alt="Figure: Memory Consumption">
 
 ### Accuracy
 
-![图片](../images/wx-12f258d063a7.webp)
+<img src="../images/wx-12f258d063a7.webp" width="840" alt="Figure: Accuracy">
 
 
 
 ### Inference Throughput
 
-![图片](../images/wx-6d47a4934ba1.webp)
+<img src="../images/wx-6d47a4934ba1.webp" width="877" alt="Figure: Inference Throughput">
 
 ## Code during test
 
 ### symmetric quantization
 
-```
+```python
 from transformers import AutoModelForCausalLM, AutoTokenizer
 import torch
 model_name = "meta-llama/Meta-Llama-3.1-8B-Instruct"
@@ -75,7 +75,7 @@ output_dir = "./AutoRound/GPTQ-sym/"
 autoround.save_quantized(output_dir)
 ```
 
-```
+```text
 (Quantization-Methods-Performance-Comparisons) root@YOUR-VM:~# ls -al ./AutoRound/GPTQ-sym/
 total 5610252
 drwx------ 2 root root       4096 Aug 17 06:33 .
@@ -91,7 +91,7 @@ drwx------ 4 root root       4096 Aug 17 06:30 ..
 
 ### GPTQ
 
-```
+```python
 from transformers import AutoModelForCausalLM, AutoTokenizer
 from optimum.gptq import GPTQQuantizer
 import torch
@@ -110,7 +110,7 @@ quantized_model.save_pretrained(".//GPTQ/"+quant_path, safetensors=True)
 tokenizer.save_pretrained("./GPTQ/"+quant_path)
 ```
 
-```
+```text
 (Quantization-Methods-Performance-Comparisons) root@YOUR-VM:~# ls -al  ./GPTQ/Meta-Llama-3.1-8B-Instruct-gptq-4bit/
 total 5607624
 drwx------ 2 root root       4096 Aug 17 06:54 .
@@ -127,7 +127,7 @@ drwx------ 3 root root       4096 Aug 17 06:54 ..
 
 ### Bitsandbytes
 
-```
+```python
 import torch
 from transformers import AutoTokenizer, AutoModelForCausalLM, BitsAndBytesConfig
 
@@ -154,7 +154,7 @@ model.save_pretrained("./BnB/"+quant_path, safetensors=True)
 tokenizer.save_pretrained("./BnB/"+quant_path)
 ```
 
-```
+```text
 (Quantization-Methods-Performance-Comparisons) root@YOUR-VM:~# ls -al ./BnB/Meta-Llama-3.1-8B-Instruct-bnb-4bit
 total 5578184
 drwx------ 2 root root       4096 Aug 17 07:03 .
@@ -171,7 +171,7 @@ drwx------ 3 root root       4096 Aug 17 07:02 ..
 
 ### AWQ
 
-```
+```python
 from awq import AutoAWQForCausalLM
 from transformers import AutoTokenizer
 
@@ -192,7 +192,7 @@ tokenizer.save_pretrained("./AWQ/"+quant_path)
 
 ```
 
-```
+```text
 (Quantization-Methods-Performance-Comparisons) root@YOUR-VM:~# ls -al ./AWQ/Meta-Llama-3.1-8B-Instruct-awq-4bit/
 total 5602720
 drwx------ 2 root root       4096 Aug 17 07:18 .
@@ -207,15 +207,15 @@ drwx------ 3 root root       4096 Aug 17 07:18 ..
 -rw------- 1 root root      55351 Aug 17 07:18 tokenizer_config.json
 ```
 
-### Test vLLM performance on different  quantization methods
+### Test vLLM performance on different quantization methods
 
-```
+```text
 !pip install vllm bitsandbytes
 !git clone https://github.com/vllm-project/vllm.git
 %cd vllm/benchmarks/
 ```
 
-```
+```python
 llms = ["meta-llama/Meta-Llama-3.1-8B-Instruct",
         "kaitchup/Meta-Llama-3.1-8B-Instruct-autoround-gptq-4bit-asym",
         "kaitchup/Meta-Llama-3.1-8B-Instruct-autoround-gptq-4bit-sym",
@@ -234,7 +234,7 @@ print("Inference throughput for Meta-Llama-3.1-8B-Instruct-bnb-4bit")
 !python benchmark_throughput.py --input-len 100 --output-len 250 --max-model-len 512 --device cuda --model meta-llama/Meta-Llama-3.1-8B-Instruct --enforce_eager -q bitsandbytes --load_format bitsandbytes
 ```
 
-```
+```text
 ------------------------------------------------------------
 Inference throughput for meta-llama/Meta-Llama-3.1-8B-Instruct
 Namespace(backend='vllm', dataset=None, input_len=100, output_len=250, model='meta-llama/Meta-Llama-3.1-8B-Instruct', tokenizer='meta-llama/Meta-Llama-3.1-8B-Instruct', quantization=None, tensor_parallel_size=1, n=1, use_beam_search=False, num_prompts=1000, seed=0, hf_max_batch_size=None, trust_remote_code=False, max_model_len=512, dtype='auto', gpu_memory_utilization=0.9, enforce_eager=False, kv_cache_dtype='auto', quantization_param_path=None, device='cuda', enable_prefix_caching=False, enable_chunked_prefill=False, max_num_batched_tokens=None, download_dir=None, output_json=None, distributed_executor_backend=None, load_format='auto')
@@ -354,7 +354,7 @@ This section focuses on quantizing large 70B/72B models with AutoRound on Azure 
 
 Load Model:
 
-```
+```python
 from transformers import AutoModelForCausalLM, AutoTokenizer
 import torch
 model_name = "Qwen/Qwen2.5-72B-Instruct"
@@ -364,11 +364,11 @@ tokenizer = AutoTokenizer.from_pretrained(model_name)
 
 CPU Utilization When Loading the Model:
 
-![图片](../images/wx-aa53b8321683.webp)
+<img src="../images/wx-aa53b8321683.webp" width="900" alt="CPU Utilization When Loading the Model">
 
 4-bit Quantization:
 
-```
+```python
 from auto_round import AutoRound
 bits, group_size, sym = 4, 128, True
 autoround = AutoRound(model, tokenizer, nsamples=128, iters=512, low_gpu_mem_usage=True, batch_size=1, graddient_accumulation_steps=8, bits=bits, group_size=group_size, sym=sym)
@@ -379,15 +379,15 @@ autoround.save_quantized(output_dir, format='auto_gptq', inplace=True)
 
 GPU Memory Utilization During Model Quantization:
 
-![图片](../images/wx-331c9d94c787.webp)
+<img src="../images/wx-331c9d94c787.webp" width="900" alt="GPU Memory Utilization During Model Quantization">
 
 The quantization action is layer by layer:
 
-``` 
+```text
 Quantizing model.layers.61:  76%|███████▋  | 61/80 [1:03:33<20:01, 63.23s/it]
 ```
 
-```
+```text
 Quantizing model.layers.79: 100%|██████████| 80/80 [1:23:37<00:00, 63.50s/it]
 2024-12-11 09:48:59 INFO autoround.py L340: quantization tuning time 5037.20
 2024-12-11 09:48:59 INFO autoround.py L356: Summary: quantized 560/561 in the model,  ['lm_head'] have not been quantized
@@ -397,7 +397,7 @@ AutoRound can produce models in the same format as GPTQ, supporting TGI, vLLM, e
 
 Inference with vLLM:
 
-```
+```python
 batch_sizes = [1, 2, 4, 8, 16, 32, 64, 128]  
 p = """You are a helpful, respectful and honest assistant. Always answer as helpfully as possible, while being safe.  
 Tell me about gravity."""  
@@ -420,15 +420,15 @@ for b in batch_sizes:
     print("--- Speed: %s tokens/second ---" % (round(total_tokens/duration, 2)))  
 ```
 
-![images](https://github.com/xinyuwei-david/david-share/blob/master/Deep-Learning/Quantization-Methods-Comparison-and-Practice/images/autoround_72b_inference.png)
+<img src="../images/autoround_72b_inference.png" width="900" alt="Figure: Quantization Result of Qwen-72B">
 
 GPU consumption during inference:
 
-![images](https://github.com/xinyuwei-david/david-share/blob/master/Deep-Learning/Quantization-Methods-Comparison-and-Practice/images/autoround_72b_gpu.png)
+<img src="../images/autoround_72b_gpu.png" width="900" alt="GPU consumption during inference">
 
 ### Quantization of Llama3-70B
 
-```
+```python
 from transformers import AutoModelForCausalLM, AutoTokenizer
 import torch
 model_name = "meta-llama/Llama-3.3-70B-Instruct"
@@ -436,7 +436,7 @@ model = AutoModelForCausalLM.from_pretrained(model_name, torch_dtype=torch.bfloa
 tokenizer = AutoTokenizer.from_pretrained(model_name)
 ```
 
-```
+```python
 from auto_round import AutoRound
 bits, group_size, sym = 4, 128, True
 autoround = AutoRound(model, tokenizer, nsamples=128, iters=256, low_gpu_mem_usage=False, gradient_accumulate_steps=1, batch_size=8, bits=bits, group_size=group_size, sym=sym)
@@ -519,13 +519,13 @@ GPTQ requires computing the Hessian matrix using calibration data. If the calibr
 - **AWQ**: By considering activation sensitivity, it reduces calibration dependency. Results remain stable across different calibration datasets.
 - **AutoRound**: Exhibits the highest robustness with minimal performance differences across different calibration datasets.
 
-![图片](../images/wx-6f5786f5aef7.webp)
+<img src="../images/wx-6f5786f5aef7.webp" width="900" alt="AutoRound: Exhibits the highest robustness with minimal performance differences across different calibration datasets.">
 
 ### AutoRound 使用默认校准数据集量化
 
-![images](https://github.com/xinyuwei-david/david-share/blob/master/Deep-Learning/Quantization-Methods-Comparison-and-Practice/images/dataset_quant_default_calib.png)
+<img src="../images/dataset_quant_default_calib.png" width="900" alt="Figure: AutoRound 使用默认校准数据集量化">
 
-```
+```python
 from transformers import AutoModelForCausalLM, AutoTokenizer
 import torch
 n = "Qwen2.5-7B-Instruct"
@@ -543,11 +543,11 @@ autoround.save_quantized(output_dir+"/"+n+"_gptq", format='auto_gptq', inplace=T
 
 Quantization process:
 
-![images](https://github.com/xinyuwei-david/david-share/blob/master/Deep-Learning/Quantization-Methods-Comparison-and-Practice/images/dataset_quant_process.png)
+<img src="../images/dataset_quant_process.png" width="900" alt="Quantization process">
 
 ### AutoRound 使用自定义校准数据集量化
 
-```
+```python
 from transformers import AutoModelForCausalLM, AutoTokenizer
 import torch
 n = "Qwen2.5-7B"
@@ -565,7 +565,7 @@ autoround.save_quantized(output_dir+"/"+n+"_wikipedia-20220301-fr_gptq", format=
 
 ### AWQ 使用自定义校准数据集量化
 
-```
+```python
 from awq import AutoAWQForCausalLM
 from transformers import AutoTokenizer
 
@@ -581,11 +581,11 @@ model.save_quantized(quant_path)
 tokenizer.save_pretrained(quant_path)
 ```
 
-![images](https://github.com/xinyuwei-david/david-share/blob/master/Deep-Learning/Quantization-Methods-Comparison-and-Practice/images/dataset_quant_awq.png)
+<img src="../images/dataset_quant_awq.png" width="900" alt="Figure: AWQ 使用自定义校准数据集量化">
 
 AWQ inference:
 
-![images](https://github.com/xinyuwei-david/david-share/blob/master/Deep-Learning/Quantization-Methods-Comparison-and-Practice/images/dataset_quant_awq_inference.png)
+<img src="../images/dataset_quant_awq_inference.png" width="900" alt="AWQ inference">
 
 ## Earlier material merged into this folder
 

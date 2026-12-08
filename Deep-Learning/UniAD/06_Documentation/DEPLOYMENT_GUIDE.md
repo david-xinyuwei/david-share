@@ -7,7 +7,7 @@
 
 ---
 
-## 📦 代码清单
+## 代码清单
 
 ### 1. 核心代码文件
 
@@ -29,7 +29,7 @@
 
 ---
 
-## ✅ 三种配置可并行运行
+## 三种配置可并行运行
 
 ### 配置对比
 
@@ -48,7 +48,7 @@
 
 ---
 
-## 🚀 快速启动
+## 快速启动
 
 ### 环境依赖
 
@@ -107,7 +107,7 @@ CUDA_VISIBLE_DEVICES=2 python tools/train.py \
 
 ---
 
-## 📊 性能验证报告
+## 性能验证报告
 
 ### 单卡性能 (NVIDIA H100, 6 Epochs平均)
 
@@ -129,11 +129,11 @@ CUDA_VISIBLE_DEVICES=2 python tools/train.py \
 
 ---
 
-## 🔍 代码架构说明
+## 代码架构说明
 
 ### FlashAttention集成位置
 
-```
+```text
 UniAD/
 ├── projects/
 │   ├── mmdet3d_plugin/
@@ -194,7 +194,7 @@ model = dict(
 
 ---
 
-## ⚠️ 注意事项
+## 注意事项
 
 ### 1. FlashAttention依赖
 
@@ -256,7 +256,7 @@ find_unused_parameters = False  # 加速反向传播
 
 ---
 
-## 🧪 验证测试
+## 验证测试
 
 ### 快速功能测试 (1 Epoch)
 
@@ -269,7 +269,7 @@ python tools/train.py \
 ```
 
 **预期输出**:
-```
+```text
 Epoch 1/1 [323/323] ... time: 3.19s/iter ... loss: 135.89
 ```
 
@@ -286,7 +286,7 @@ python generate_6epochs_comparison.py
 
 ---
 
-## 📚 参考文档
+## 参考文档
 
 ### 已交付文档
 
@@ -313,7 +313,7 @@ python generate_6epochs_comparison.py
 
 ---
 
-## 🐛 常见问题
+## 常见问题
 
 ### Q1: 为什么单卡FA2只提升2.6%?
 
@@ -346,7 +346,7 @@ grep "FlashMultiheadAttention" work_dirs/*/train.log
 ```
 
 **预期输出**:
-```
+```text
 Using FlashMultiheadAttention for decoder self-attention
 ```
 
@@ -359,7 +359,7 @@ Using FlashMultiheadAttention for decoder self-attention
 
 ---
 
-## 📞 技术支持
+## 技术支持
 
 **内部联系人**: [你的名字]  
 **代码仓库**: `git@github.com:OpenDriveLab/UniAD.git` (fork: v2.0-flashattn分支)  
@@ -367,7 +367,7 @@ Using FlashMultiheadAttention for decoder self-attention
 
 ---
 
-## ✅ 交付检查清单
+## 交付检查清单
 
 在正式部署前,请确认:
 

@@ -4,9 +4,7 @@
 [![PyTorch 2.5+](https://img.shields.io/badge/pytorch-2.5+-red.svg)](https://pytorch.org/)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 
-> **Author**: Xinyu Wei (魏新宇) — Microsoft AI Lead Senior System Engineer
-
-**English** | [中文](README-CN.md)
+Author: Xinyu Wei · [中文](README-CN.md) · back to the [Qwen-Virtual-TryOn-Inference-Benchmark README](../README.md)
 
 A benchmark study demonstrating **16-24% inference speedup** on virtual try-on diffusion models using `torch.compile`, with in-depth analysis of PyTorch's three-layer optimization framework.
 
@@ -78,7 +76,7 @@ All experiments in this project were conducted on an **Azure GPU VM**.
 
 ### Test2 Side-by-Side Comparison
 
-![Comparison Result](images/comparison1_result.png)
+<img src="images/comparison1_result.png" width="900" alt="Comparison Result">
 
 *Left to right: Model input → Garment input → BF16 Eager output → torch.compile output*
 
@@ -124,13 +122,13 @@ low quality, blurry fabric, incorrect shadows"""
 
 #### Test3 Results
 
-![Optimized Prompt Result](images/tryon_comparison_v3_8buttons.png)
+<img src="images/tryon_comparison_v3_8buttons.png" width="900" alt="Optimized Prompt Result">
 
 *Left to right: Model (Before) → Garment (8 Buttons) → Result (8 Buttons) ✅*
 
-![images](images/07124_00.jpg)
+<img src="images/07124_00.jpg" width="675" alt="*Left to right: Model (Before) → Garment (8 Buttons) → Result (8 Buttons) *">
 
-![images](images/tryon_result_v3_8buttons.png)
+<img src="images/tryon_result_v3_8buttons.png" width="675" alt="Figure: Test3 Results">
 
 | Metric | Value |
 |--------|-------|
@@ -305,7 +303,7 @@ A Kernel is the smallest unit of computation executed on GPU. Each PyTorch opera
 
 **Problem: Kernel Launch Overhead**
 
-```
+```text
 CPU dispatch Kernel 1 (add)  → GPU execute → Write back to VRAM
 CPU dispatch Kernel 2 (mul)  → GPU execute → Write back to VRAM
 CPU dispatch Kernel 3 (relu) → GPU execute → Write back to VRAM
@@ -317,7 +315,7 @@ Each Kernel launch has **5-10μs** overhead. 40-step diffusion inference may inv
 
 TorchInductor fuses multiple operators into a single Kernel:
 
-```
+```text
 CPU dispatch Fused Kernel → GPU execute (add+mul+relu) → Write back to VRAM
 ```
 
@@ -352,7 +350,7 @@ flowchart LR
 
 Even with fused Kernels, CPU still dispatches sequentially:
 
-```
+```text
 CPU: Dispatch Kernel A → Wait → Dispatch Kernel B → Wait → ...
 GPU:            Execute A →          Execute B → ...
 ```
@@ -361,7 +359,7 @@ GPU:            Execute A →          Execute B → ...
 
 "Record" the entire computation flow as a GPU-side execution graph, submit once:
 
-```
+```text
 GPU:                  Execute A → Execute B → Execute C → ...
 ```
 
@@ -585,7 +583,7 @@ for name, config in CONFIGS.items():
 #### C_Compile_ReduceOverhead Failure
 
 **Error Log**:
-```
+```text
 RuntimeError: Encountered autograd state manager op while running graph,
 but CUDA Graphs cannot access tensors that have been overwritten.
 ```
@@ -595,7 +593,7 @@ but CUDA Graphs cannot access tensors that have been overwritten.
 #### D_Compile_DynamicNone Failure
 
 **Error Log**:
-```
+```text
 torch._dynamo.exc.InternalTorchDynamoError:
 AttributeError: 'int' object has no attribute 'pos_freqs'
 ```
@@ -911,7 +909,7 @@ print(f"Recompilations: {dynamo.utils.counters['graph_breaks']}")
 
 We systematically tested multiple acceleration approaches. Here's what didn't work:
 
-### TensorRT ❌
+### TensorRT
 
 | Metric | Value |
 |--------|-------|
@@ -919,7 +917,7 @@ We systematically tested multiple acceleration approaches. Here's what didn't wo
 | Root Cause | Compatibility issue with model architecture |
 
 **Error logs:**
-```
+```text
 WON'T CONVERT forward .../transformer_qwenimage.py
 WON'T CONVERT forward .../attention.py
 TypeError: Unsupported numpy dtype (bfloat16)
@@ -927,7 +925,7 @@ TypeError: Unsupported numpy dtype (bfloat16)
 
 TensorRT failed to compile the DiT Transformer blocks due to complex number operations in Rotary Position Embeddings. Almost all compute graphs fell back to PyTorch eager mode.
 
-### Flash Attention 2 ❌
+### Flash Attention 2
 
 | Metric | Value |
 |--------|-------|
@@ -936,7 +934,7 @@ TensorRT failed to compile the DiT Transformer blocks due to complex number oper
 
 Flash Attention 2 was successfully enabled (`Active attention backend: flash`), but provided no performance improvement. This indicates the inference bottleneck lies in other DiT Transformer components, not the attention layers.
 
-### reduce-overhead Mode ❌
+### reduce-overhead Mode
 
 | Metric | Value |
 |--------|-------|
@@ -1007,7 +1005,7 @@ In our tests, we chose the first approach — abandoned `reduce-overhead`, used 
 
 See the detailed explanation in the [Deep Dive: dynamic Parameter Testing](#deep-dive-dynamic-parameter-testing) section above.
 
-### dynamic=None (Static Tracing) ❌
+### dynamic=None (Static Tracing)
 
 | Metric | Value |
 |--------|-------|
@@ -1015,7 +1013,7 @@ See the detailed explanation in the [Deep Dive: dynamic Parameter Testing](#deep
 | Root Cause | Compatibility issue |
 
 **Error logs:**
-```
+```text
 torch._dynamo.exc.InternalTorchDynamoError:
 AttributeError: 'int' object has no attribute 'pos_freqs'
 ```
@@ -1075,7 +1073,7 @@ python benchmark_dynamic_test.py \
 
 ### Successful Test Log (dynamic=None)
 
-```
+```text
 🚀 torch.compile Virtual Try-On Benchmark
    Device: cuda (NVIDIA A100-80GB-PCIe)
    Model: Qwen/Qwen-Image-Edit-2511
@@ -1096,7 +1094,7 @@ python benchmark_dynamic_test.py \
 
 ### Failed Test Log (reduce-overhead)
 
-```
+```text
 🚀 torch.compile Virtual Try-On Benchmark
    Device: cuda (NVIDIA A100-80GB-PCIe)
    Model: Qwen/Qwen-Image-Edit-2511
@@ -1115,7 +1113,7 @@ but CUDA Graphs cannot access tensors that have been overwritten.
 
 ### Failed Test Log (dynamic=None)
 
-```
+```text
 🚀 torch.compile Virtual Try-On Benchmark
    Device: cuda (NVIDIA A100-80GB-PCIe)
    Model: Qwen/Qwen-Image-Edit-2511

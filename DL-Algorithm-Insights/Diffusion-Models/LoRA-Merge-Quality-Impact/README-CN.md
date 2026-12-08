@@ -1,10 +1,6 @@
 # LoRA 合并方式对推理质量的影响：fuse_lora vs set_adapters 实测对比
 
-[![Area: DL Algorithm Insights](https://img.shields.io/badge/Area-DL%20Algorithm%20Insights-0078D4)](../../README.md) ![Type: Article](https://img.shields.io/badge/Type-Article-6E7781) ![Language: English · 中文](https://img.shields.io/badge/Language-English%20%C2%B7%20%E4%B8%AD%E6%96%87-8250DF) [![License: MIT](https://img.shields.io/badge/License-MIT-yellow)](../../../LICENSE)
-
-> **作者**: 魏新宇 (Xinyu Wei) — Microsoft AI Lead Senior System Engineer
-
-[English](README.md) | **中文**
+作者：魏新宇 · [English](README.md) · 返回 [Diffusion-Models README](../README_CN.md)
 
 ## 核心结论（一页纸版）
 
@@ -105,7 +101,7 @@ LoRA（Low-Rank Adaptation）是微调大型 Diffusion 模型的标准方法。�
 
 ### 资源分布
 
-```
+```text
 H100 NVL 95,830 MiB 总容量
 
 不用 BF16: 仅模型就需 ~78,000 MiB → 需要 2 张 H100
@@ -134,7 +130,7 @@ diffusers 库提供两种本质不同的 LoRA 应用方式。
 
 **路径 1：`fuse_lora`（权重融合）**
 
-```
+```text
 基模权重 W (39GB) + LoRA 权重 B,A (451MB)
      ↓
 一次性计算：W' = W + B × A
@@ -146,7 +142,7 @@ diffusers 库提供两种本质不同的 LoRA 应用方式。
 
 **路径 2：`set_adapters`（动态适配器）**
 
-```
+```text
 基模权重 W (39GB) + LoRA 权重 B,A (451MB)
      ↓
 PEFT 框架向模型注入 adapter 模块
@@ -204,7 +200,7 @@ flowchart TB
 
 **第 1 层：数学等价性**
 
-```
+```text
 fuse_lora:      output = x(W + BA) = xW + xBA
 set_adapters:   output = xW + x(BA)
 
@@ -217,7 +213,7 @@ set_adapters:   output = xW + x(BA)
 
 BF16 有 ~7 位 Mantissa（尾数）。每次运算后都舍入。不同运算顺序 → 不同舍入 → 不同结果。
 
-```
+```text
 示例（4 位有效数字）：
   W=1.234, BA=0.005678, x=5.678
 
@@ -261,15 +257,15 @@ CFG 影响（8 步固定）：
 
 **步数 vs SSIM 可视化**：
 
-![E13d Steps vs SSIM](images/E13d_steps_vs_ssim.png)
+<img src="images/E13d_steps_vs_ssim.png" width="900" alt="E13d Steps vs SSIM">
 
 **CFG 影响 + 交叉验证可视化**：
 
-![E13f CFG and Cross Comparison](images/E13f_cfg_and_cross_comparison.png)
+<img src="images/E13f_cfg_and_cross_comparison.png" width="900" alt="E13f CFG and Cross Comparison">
 
 **误差来源分解 + 场景对比**：
 
-![Error Source and Scenario](images/error_source_and_scenario_comparison.png)
+<img src="images/error_source_and_scenario_comparison.png" width="900" alt="Error Source and Scenario">
 
 **第 3 层：PEFT 注入 — 非根因**
 
@@ -291,7 +287,7 @@ CFG 影响（8 步固定）：
 
 ### 在线 vs 离线 — 有区别吗？
 
-```
+```text
 离线：load_lora → fuse_lora → save_pretrained → 重新加载 → 推理
 在线：load_lora → fuse_lora → 直接推理（不保存）
 
@@ -375,7 +371,7 @@ CFG 影响（8 步固定）：
 
 你可能想："先 `fuse → 推理 → unfuse → fuse` 另一个 LoRA。" 但在 BF16 下：
 
-```
+```text
 W' = W + B×A     （fuse）
 W'' = W' - B×A   （unfuse）
 W'' ≠ W           （BF16 舍入：W'' - W ≈ 1e-3）
@@ -446,7 +442,7 @@ pipe.fuse_lora(lora_scale=1.0, adapter_names=["my_lora"])
 | **1.5B** | **23%** ❌ | token 26 | 100%（碰巧） |
 | **7B** | **16%** ❌ | token 33 | 24% |
 
-![E14 LLM Model Size Comparison](images/E14_llm_model_size_comparison.png)
+<img src="images/E14_llm_model_size_comparison.png" width="900" alt="E14 LLM Model Size Comparison">
 
 ### 分析
 
@@ -460,7 +456,7 @@ pipe.fuse_lora(lora_scale=1.0, adapter_names=["my_lora"])
 
 **Greedy 下的分叉条件**：BF16 两条路径各自经过全部层后的 logits 微小不同。只要 top-1 和 top-2 的差距小于 BF16 偏差 → argmax 排名翻转 → 选了不同 token。
 
-```
+```text
 分叉前 token 35：  fuse → "data"(8.52)  adapter → "data"(8.51)  → 同 ✅
 分叉点 token 36：  fuse → "and"(7.203)  adapter → "to"(7.202→7.202)  → 不同！
 ```

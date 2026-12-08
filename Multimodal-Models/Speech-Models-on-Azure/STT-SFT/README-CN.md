@@ -1,16 +1,12 @@
 # 微调 STT 模型 Whisper
 
-[![Area: Multimodal Models](https://img.shields.io/badge/Area-Multimodal%20Models-0078D4)](../../README.MD) ![Type: Code](https://img.shields.io/badge/Type-Code-2E7D32) ![Language: English · 中文](https://img.shields.io/badge/Language-English%20%C2%B7%20%E4%B8%AD%E6%96%87-8250DF) [![License: MIT](https://img.shields.io/badge/License-MIT-yellow)](../../../LICENSE)
-
-> **作者**: 魏新宇 (Xinyu Wei) — Microsoft AI Lead Senior System Engineer
-
-[English](readme.md) | **中文**
+作者：魏新宇 · [English](readme.md) · 返回 [Speech-Models-on-Azure README](../README_CN.md)
 
  本文介绍如何用 Huggingface 上的一个医疗语音识别专用数据集，微调 OpenAI 的 Whisper 语音转文字（STT）模型。我们会演示如何让 Whisper 更好地理解和转写医学术语，让它在医疗相关的语音识别中更有用。本文列出的步骤不用于任何形式的临床用途、医疗诊断或患者护理，也不提供或支持任何商业用途。
 
-#### 
+## 
 
-#### **微调流程概览**
+### **微调流程概览**
 
  
 
@@ -44,7 +40,7 @@
 - 数据集名称：`yashtiwari/PaulMooney-Medical-ASR-Data`
 - 数据集特点：包含音频录音和对应的转写文本，侧重医学术语。
 
-![图片](images/wx-0bf81452b3e8.webp)
+<img src="images/wx-0bf81452b3e8.webp" width="900" alt="数据集特点：包含音频录音和对应的转写文本，侧重医学术语。">
 
 ####  
 
@@ -77,7 +73,7 @@ ASR 主要包含三个组件：
 
 **训练期间的资源开销**
 
-![图片](images/wx-30ac7cfb1ded.webp)
+<img src="images/wx-30ac7cfb1ded.webp" width="900" alt="训练期间的资源开销">
 
 **训练期间的损失函数**
 
@@ -97,7 +93,7 @@ ASR 主要包含三个组件：
 
   WER 越低，说明模型的转写准确率越高。图中的 WER 值反映了模型在不同训练步数（Step）下的词错误率。
 
-![图片](images/wx-1bac982fb4b0.webp)
+<img src="images/wx-1bac982fb4b0.webp" width="716" alt="WER 越低，说明模型的转写准确率越高。图中的 WER 值反映了模型在不同训练步数（Step）下的词错误率。">
 
 从上图可以看出，训练期间损失函数（Training Loss 和 Validation Loss）与词错误率（WER）之间并不总是线性关系。损失函数下降、WER 却上升，可能有以下几个原因：
 
@@ -123,7 +119,7 @@ ASR 主要包含三个组件：
 
   实验结果相当不错：
 
-![图片](images/wx-ed1125ccfe1d.webp)
+<img src="images/wx-ed1125ccfe1d.webp" width="900" alt="实验结果相当不错">
 
 
 ## 代码

@@ -1,4 +1,6 @@
-# 🚚 This Content Has Moved
+# This Content Has Moved
+
+Back to the [Ultra-Low-Bit-Quantization-Experiments README](../readme.md)
 
 > **This subdirectory has been flattened into the parent project.**
 
@@ -13,7 +15,7 @@
 </tr>
 </table>
 
-### 👉 [Click here to go to the new location](../)
+## [Click here to go to the new location](../)
 
 The quantization threshold experiment content is now part of the parent Ultra-Low-Bit-Quantization-Experiments project README.
 

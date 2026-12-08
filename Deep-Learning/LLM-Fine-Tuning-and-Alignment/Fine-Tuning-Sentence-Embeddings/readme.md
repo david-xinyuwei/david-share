@@ -1,10 +1,6 @@
 # Fine-Tuning a Sentence Embeddings Model for Domain-Specific RAG
 
-[![Area: Deep Learning](https://img.shields.io/badge/Area-Deep%20Learning-0078D4)](../../README.MD) ![Type: Code](https://img.shields.io/badge/Type-Code-2E7D32) ![Language: English · 中文](https://img.shields.io/badge/Language-English%20%C2%B7%20%E4%B8%AD%E6%96%87-8250DF) [![License: MIT](https://img.shields.io/badge/License-MIT-yellow)](../../../LICENSE)
-
-> **Author**: Xinyu Wei (魏新宇) — Microsoft AI Lead Senior System Engineer
-
-**English** | [中文](README-CN.md)
+Author: Xinyu Wei · [中文](README-CN.md) · back to the [LLM-Fine-Tuning-and-Alignment README](../README.md)
 
 Semantic retrieval is the backbone of modern Retrieval-Augmented Generation (RAG) and search systems. While generic embedding models such as `all-mpnet-base-v2` and `text-embedding-3` are effective for many open-domain tasks, they often fall short when deployed in narrow, domain-specific scenarios. This results in:
 
@@ -50,7 +46,7 @@ Fine-tune the embedding model using contrastive learning, so that positive query
 
 ## Pipeline Overview
 
-```
+```text
 Data Preparation                   Training                         Evaluation
                                                                                         │
                                                                                     Retrieval + RAG
@@ -67,7 +63,7 @@ Data Preparation                   Training                         Evaluation
 
 1. **Clone & create environment**
 
-   ```
+   ```bash
    conda create -n rag_demo python=3.11 -y
    conda activate rag_demo
    pip install -r requirements.txt
@@ -77,7 +73,7 @@ Data Preparation                   Training                         Evaluation
 
 2. **Fine-tune the embedding model**
 
-   ```
+   ```bash
    python 1_train_embedding.py \
      --base_model sentence-transformers/all-distilroberta-v1 \
      --epochs 5 --bsz 8
@@ -87,7 +83,7 @@ Data Preparation                   Training                         Evaluation
 
 3. **Build candidate corpus**
 
-   ```
+   ```bash
    python 0_build_corpus.py --size 800
    # (Or scale up, e.g. --size 3000 if you have more negatives)
    ```
@@ -96,7 +92,7 @@ Data Preparation                   Training                         Evaluation
 
 4. **Compute and compare retrieval metrics**
 
-   ```
+   ```bash
    python 2_eval_retrieval.py
    # See performance jump: Hit@10, MRR@10, etc.
    ```
@@ -105,13 +101,13 @@ Data Preparation                   Training                         Evaluation
 
 5. **Batch report for all queries**
 
-   ```
+   ```text
    3-rag_batch_eval.py
    ```
    
    Check the generated csv file:
    
-   ![images](https://github.com/xinyuwei-david/david-share/blob/master/Deep-Learning/LLM-Fine-Tuning-and-Alignment/Fine-Tuning-Sentence-Embeddings/images/1.png)
+   <img src="images/1.png" width="900" alt="Check the generated csv file">
 
 ------
 
@@ -135,7 +131,7 @@ The side-by-side CSV (rag_compare_report.csv) makes it trivial to spot for any r
 
 ## File/Script Structure
 
-```
+```text
 .
 ├─ 0_build_corpus.py           # Fast corpus build (no repeat, flexible size)
 ├─ 1_train_embedding.py        # Supervised contrastive fine-tuning

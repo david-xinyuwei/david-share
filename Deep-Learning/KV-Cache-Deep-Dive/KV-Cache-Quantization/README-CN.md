@@ -1,10 +1,6 @@
 # KV-Cache 量化
 
-[![Area: Deep Learning](https://img.shields.io/badge/Area-Deep%20Learning-0078D4)](../../README.MD) ![Type: Code](https://img.shields.io/badge/Type-Code-2E7D32) ![Language: English · 中文](https://img.shields.io/badge/Language-English%20%C2%B7%20%E4%B8%AD%E6%96%87-8250DF) [![License: MIT](https://img.shields.io/badge/License-MIT-yellow)](../../../LICENSE)
-
-> **作者**: 魏新宇 (Xinyu Wei) — Microsoft AI Lead Senior System Engineer
-
-[English](README.MD) | **中文**
+作者：魏新宇 · [English](README.MD) · 返回 [KV-Cache-Deep-Dive README](../README-CN.md)
 
 推理所需的显存主要有三部分：加载的模型、激活值和 KV-cache。
 
@@ -40,7 +36,7 @@ Hugging Face Transformers 支持 KV cache 量化： pip install git+https://gith
 
 测试结果如下：
 
-![图片](images/5.png)
+<img src="images/5.png" width="750" alt="测试结果如下">
 
 ### 使用 HQQ 量化 KV-cache
 分词和模型生成之前：
@@ -58,7 +54,7 @@ Hugging Face Transformers 支持 KV cache 量化： pip install git+https://gith
 已分配显存：5.32 GB
 已预留显存：29.34 GB
 
-![图片](images/1.HQQ%20.png)
+<img src="images/1.HQQ%20.png" width="900" alt="已预留显存：29.34 GB">
 ### 使用 quanto 量化 KV-cache
 
 分词和模型生成之前：
@@ -75,7 +71,7 @@ Hugging Face Transformers 支持 KV cache 量化： pip install git+https://gith
 
 已分配显存：5.32 GB
 已预留显存：18.94 GB
-![图片](images/2%20Quanto.png)
+<img src="images/2%20Quanto.png" width="895" alt="已预留显存：18.94 GB">
 
 ### 不量化 KV-cache
 分词和模型生成之前：
@@ -91,4 +87,4 @@ Hugging Face Transformers 支持 KV cache 量化： pip install git+https://gith
 
 已分配显存：5.32 GB
 已预留显存：55.99 GB
-![图片](images/3%20None.png)
+<img src="images/3%20None.png" width="900" alt="已预留显存：55.99 GB">

@@ -1,4 +1,6 @@
-# 🚚 This Content Has Moved
+# This Content Has Moved
+
+Back to the [vLLM-Architecture-and-Inference-Engines README](../README.md)
 
 > **This subdirectory has been flattened into the parent project.**
 
@@ -13,7 +15,7 @@
 </tr>
 </table>
 
-### 👉 [Click here to go to the new location](../)
+## [Click here to go to the new location](../)
 
 The Qwen-32B vLLM FlashInfer benchmark content is now part of the parent vLLM Architecture project README.
 

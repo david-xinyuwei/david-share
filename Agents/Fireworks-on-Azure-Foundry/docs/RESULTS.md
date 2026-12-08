@@ -107,7 +107,7 @@ Fireworks AI specializes in high-performance inference for open-source models, p
 The benchmark result should be read as a **serving-stack result**, not as a different-model result. In the comparable tests, the Fireworks and Azure Native deployments use the same open model family/weights where a native counterpart exists; the main variable is the inference stack. Microsoft describes the Foundry integration this way: "Requests to open models are served by Fireworks' high-throughput inference stack" ([Azure Blog, 2026-03-11](https://azure.microsoft.com/en-us/blog/introducing-fireworks-ai-on-microsoft-foundry-bringing-high-performance-low-latency-open-model-inference-to-azure/)). Microsoft Learn also states that custom model inference is provided by the "optimized Fireworks cloud" ([Learn Docs, 2026-05-16](https://learn.microsoft.com/en-us/azure/foundry/how-to/fireworks/enable-fireworks-models#custom-models-bring-your-own-model)).
 
 <div align="center">
-  <img src="../images/fireworks_optimizer_mechanism.png" width="960" alt="Fireworks Optimizer mechanism: workload profile and optimization goals enter an 84,000 plus combination search space across speculative decoding, adaptive caching, quantization, FireAttention kernels, parallel execution, hardware setup, and quality tuning, producing a personalized serving configuration." />
+  <img src="../images/fireworks_optimizer_mechanism.png" width="900" alt="Fireworks Optimizer mechanism: workload profile and optimization goals enter an 84,000 plus combination search space across speculative decoding, adaptive caching, quantization, FireAttention kernels, parallel execution, hardware setup, and quality tuning, producing a personalized serving configuration." />
 </div>
 
 > **Image source and boundary**: Fireworks Optimizer slide shared with the author (May 2026). The `84,000+` search-space figure and option counts come from that slide. Microsoft Learn documents Fireworks' optimized serving path, but does not disclose the exact per-model optimizer recipe for Foundry deployments.
@@ -240,7 +240,7 @@ All Fireworks PTU models share a latency target of **99% > 50 Tokens Per Second*
 
 ### 3.3 BYOW Billing Logic
 
-```
+```text
 Customer provides: Model weights (fine-tuned safetensors files)
 Fireworks provides: GPU compute + FireAttention engine + operations
                     ↑
@@ -251,7 +251,7 @@ Analogy: Bringing your own ingredients to a restaurant — you pay for the chef 
 
 ### 3.4 For LoRA Users
 
-```
+```text
 LoRA fine-tuning (cheap, fast, memory-efficient)
     ↓
 merge_lora_weights() → full safetensors
@@ -352,7 +352,7 @@ azd ai models custom create \
 | Step 3: Validate and register | ✅ | < 1 min |
 
 Registration output:
-```
+```text
 Name:        qwen3-14b-test
 Version:     1
 Created:     2026-04-01T11:25:10.1447615+00:00
@@ -374,7 +374,7 @@ az cognitiveservices account deployment create \
 ```
 
 **Result**: ❌ Failed
-```
+```text
 InsufficientQuota: This operation requires 80 new capacity in quota
 Global Provisioned Managed Throughput Unit - Fireworks,
 current available capacity 0.
@@ -403,7 +403,7 @@ current available capacity 0.
 
 **Cost Efficiency Analysis**:
 
-```
+```text
 Same 80 PTU:
   Azure Native: ~46 tok/s (Kimi) / ~22 tok/s (DeepSeek)
   Fireworks:   ~135 tok/s (Kimi) / ~86 tok/s (DeepSeek)
@@ -562,9 +562,9 @@ Equivalent: Traffic that would need ~240 PTU natively → only 80 PTU with Firew
 
 ### Benchmark Visualizations
 
-![TPS Comparison](../images/tps_comparison.png)
+<img src="../images/tps_comparison.png" width="900" alt="TPS Comparison">
 
-![TTFT Comparison](../images/ttft_comparison.png)
+<img src="../images/ttft_comparison.png" width="900" alt="TTFT Comparison">
 
 ---
 
@@ -640,7 +640,7 @@ python3 scripts/fw_vs_native_benchmark_v2.py \
 
 **Expected output** (actual test results):
 
-```
+```text
 ======================================================================
 COMPARISON TABLE (after outlier removal)
 ======================================================================

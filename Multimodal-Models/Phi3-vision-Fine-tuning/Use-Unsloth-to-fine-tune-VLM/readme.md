@@ -1,10 +1,6 @@
 # Use Unsloth to fine-tune VLM
 
-[![Area: Multimodal Models](https://img.shields.io/badge/Area-Multimodal%20Models-0078D4)](../../README.MD) ![Type: Article](https://img.shields.io/badge/Type-Article-6E7781) ![Language: English · 中文](https://img.shields.io/badge/Language-English%20%C2%B7%20%E4%B8%AD%E6%96%87-8250DF) [![License: MIT](https://img.shields.io/badge/License-MIT-yellow)](../../../LICENSE)
-
-> **Author**: Xinyu Wei (魏新宇) — Microsoft AI Lead Senior System Engineer
-
-**English** | [中文](README-CN.md)
+Author: Xinyu Wei · [中文](README-CN.md) · back to the [Phi3-vision-Fine-tuning README](../README.MD)
 
 In this article, I will introduce the challenges of fine-tuning VLM and how to use Unsloth to fine-tune VLM. I will provide the fine-tuning code and results. 
 
@@ -94,7 +90,7 @@ In this article, I will introduce the challenges of fine-tuning VLM and how to u
 
 **Load Model with Unsloth**
 
-```
+```python
 from unsloth import FastVisionModel # FastLanguageModel for LLMs
 import torch
 from unsloth.trainer import UnslothVisionDataCollator
@@ -107,11 +103,11 @@ model, tokenizer = FastVisionModel.from_pretrained(
     use_gradient_checkpointing = "unsloth", # True or "unsloth" for long context
 ```
 
-![images](https://github.com/xinyuwei-david/david-share/blob/master/Multimodal-Models/Phi3-vision-Fine-tuning/Use-Unsloth-to-fine-tune-VLM/images/1.png)
+<img src="images/1.png" width="900" alt="Figure: Training Code">
 
 Set models to be trained
 
-```
+```python
 model = FastVisionModel.get_peft_model(
     model,
     finetune_vision_layers     = True, # False if not finetuning vision layers
@@ -129,11 +125,11 @@ model = FastVisionModel.get_peft_model(
 
 Training dataset
 
-```
+```python
 dataset_train = load_dataset("HuggingFaceM4/DocumentVQA", split = "train[:1000]")
 ```
 
-![images](https://github.com/xinyuwei-david/david-share/blob/master/Multimodal-Models/Phi3-vision-Fine-tuning/Use-Unsloth-to-fine-tune-VLM/images/2.png)
+<img src="images/2.png" width="900" alt="Figure: Training Code">
 
 Let us have a look at one example.
 
@@ -141,7 +137,7 @@ Prompt:
 
 what is the date mentioned in this letter?
 
-![images](https://github.com/xinyuwei-david/david-share/blob/master/Multimodal-Models/Phi3-vision-Fine-tuning/Use-Unsloth-to-fine-tune-VLM/images/3.jpg)
+<img src="images/3.jpg" width="900" alt="what is the date mentioned in this letter?">
 
 Answer:
 
@@ -151,7 +147,7 @@ Answer:
 
 **Data process:**
 
-```
+```python
 max_size_img = 768
 
 
@@ -181,7 +177,7 @@ def convert_to_conversation(sample):
 
 Training code:
 
-```
+```python
 training_args = SFTConfig(
         per_device_train_batch_size = 8,
         gradient_accumulation_steps = 16,
@@ -209,7 +205,7 @@ training_args = SFTConfig(
     )
 ```
 
-```
+```python
 FastVisionModel.for_training(model) # Enable for training!
 trainer = SFTTrainer(
     model = model,
@@ -220,17 +216,17 @@ trainer = SFTTrainer(
 )
 ```
 
-```
+```python
 trainer_stats = trainer.train()
 ```
 
-![images](https://github.com/xinyuwei-david/david-share/blob/master/Multimodal-Models/Phi3-vision-Fine-tuning/Use-Unsloth-to-fine-tune-VLM/images/4.png)
+<img src="images/4.png" width="900" alt="Figure: Training Code">
 
-![images](https://github.com/xinyuwei-david/david-share/blob/master/Multimodal-Models/Phi3-vision-Fine-tuning/Use-Unsloth-to-fine-tune-VLM/images/5.png)
+<img src="images/5.png" width="205" alt="Figure: Training Code">
 
 ### Inference
 
-```
+```python
 model = Qwen2VLForConditionalGeneration.from_pretrained(
     "Qwen/Qwen2-VL-7B-Instruct", torch_dtype=torch.bfloat16, device_map="auto",attn_implementation="flash_attention_2"
 )
@@ -296,17 +292,17 @@ print(output_text)
 
 ```
 
-```
+```text
 dataset_test[0]["image"]																										
 ```
 
-```
+```python
 print(dataset_test[0]["question"])
 print(dataset_test[0]["answers"])
 ```
 
 What is name of university? 
 
-![images](https://github.com/xinyuwei-david/david-share/blob/master/Multimodal-Models/Phi3-vision-Fine-tuning/Use-Unsloth-to-fine-tune-VLM/images/6.png)
+<img src="images/6.png" width="746" alt="What is name of university?">
 
 ['university of california', 'University of California', 'university of california, san diego']

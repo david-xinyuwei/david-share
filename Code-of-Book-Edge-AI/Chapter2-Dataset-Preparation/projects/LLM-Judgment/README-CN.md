@@ -69,11 +69,11 @@ The LLM as Judge method primarily involves using an external large language mode
 ## Code
 I wrote a program to compare the performance of two models on a dataset and had GPT-4 evaluate them. Let's look at the results first. The code will be pushed to the corresponding GitHub repository later.
 
-![图片](images/wx-f383bce18bd4.webp)
+<img src="images/wx-f383bce18bd4.webp" width="810" alt="I wrote a program to compare the performance of two models on a dataset and had GPT-4 evaluate them. Let's look at the results first. The code will be pushed to the corresponding GitHub repository later.">
 
-![图片](images/wx-9bf9dc20f12c.webp)
+<img src="images/wx-9bf9dc20f12c.webp" width="854" alt="Code：配图">
 
-```
+```python
 # Import libraries  
 from datasets import load_dataset    
 from vllm import LLM, SamplingParams    

@@ -8,7 +8,7 @@
 
 ### Raw Input (actual error from our Azure MCP evaluation run)
 
-```
+```text
 [62/63] extension_cli_generate
   EXECUTED: SUCCESS, 877 chars
 
@@ -83,7 +83,7 @@ Returns: `An error occurred invoking 'model_similar_models_get'.`
 No additional error details, no status code, no stack trace.
 
 ## Error Details
-```
+```text
 An error occurred invoking 'model_similar_models_get'.
 ```
 

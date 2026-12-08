@@ -3,7 +3,7 @@
 [中文](EXPLANATION_CN.md) · back to the [README](../README.MD)
 
 Florence-2 has 4 version released by Microsoft official:
-```
+```text
 Model	Model size	Model Description
 Florence-2-base[HF]	0.23B	Pretrained model with FLD-5B
 Florence-2-large[HF]	0.77B	Pretrained model with FLD-5B
@@ -14,23 +14,23 @@ Florence-2-large-ft[HF]	0.77B	Finetuned model on a colletion of downstream tasks
 In this blog, I am going to test via Florence-2-Large-ft
 check memory need of loading model:
 
-![image](../images/2.png)
+<img src="../images/2.png" width="900" alt="check memory need of loading model">
 
 After I finished all the tests in this blog, the GPU memory assumption is:
-![image](../images/gpu.jpg)
+<img src="../images/gpu.jpg" width="900" alt="After I finished all the tests in this blog, the GPU memory assumption is">
 
 
 
 
 ## Load Model
-```
+```python
 model_id = 'microsoft/Florence-2-large-ft'
 model = AutoModelForCausalLM.from_pretrained(model_id, trust_remote_code=True, device_map='cuda')
 print(model)
 processor = AutoProcessor.from_pretrained(model_id, trust_remote_code=True)
 ```
 Define related functrions:
-```
+```python
 def run_example(task_prompt, image):
     inputs = processor(text=task_prompt, images=image, return_tensors="pt")
     generated_ids = model.generate(
@@ -52,7 +52,7 @@ def run_example(task_prompt, image):
 ```
 ## Load images
 Load images form website and local:
-```
+```python
 url1 = "https://huggingface.co/datasets/huggingface/documentation-images/resolve/main/transformers/tasks/bee.JPG?download=true"
 image1 = Image.open(requests.get(url1, stream=True).raw)
 image1.show()  
@@ -76,15 +76,15 @@ image5 = Image.open(local_image_path)
 image5.show()  
 
 ```
-![image](../images/bee.jpg)
-![image](../images/city.jpg)
-![image](../images/zhou.jpeg)
-![image](../images/4.jpg)
-![image](../images/letter.jpg)
+<img src="../images/bee.jpg" width="900" alt="Figure: Load images">
+<img src="../images/city.jpg" width="900" alt="Figure: Load images">
+<img src="../images/zhou.jpeg" width="638" alt="Figure: Load images">
+<img src="../images/4.jpg" width="900" alt="Figure: Load images">
+<img src="../images/letter.jpg" width="455" alt="Figure: Load images">
 
 ## CV Scenarios test
 ### Genarate CAPTION from the images
-```
+```python
 task_prompt = "<CAPTION>"
 results = run_example(task_prompt,image1)
 print(results)
@@ -92,7 +92,7 @@ print(results)
 ***output***
 {'<CAPTION>': 'A bee is sitting on a pink flower.'}
 ```
-```
+```python
 task_prompt = "<CAPTION>"
 results = run_example(task_prompt,image2)
 print(results)
@@ -100,7 +100,7 @@ print(results)
 ***output***
 {'<CAPTION>': 'A crowded city street at night with lots of people.'}
 ```
-```
+```python
 task_prompt = "<CAPTION>"
 results = run_example(task_prompt,image3)
 print(results)
@@ -108,7 +108,7 @@ print(results)
 ***output***
 {'<CAPTION>': 'A man in a tuxedo sitting at a piano.'}
 ```
-```
+```python
 task_prompt = "<CAPTION>"
 results = run_example(task_prompt,image4)
 print(results)
@@ -118,7 +118,7 @@ print(results)
 
 ```
 
-```
+```python
 task_prompt = '<DETAILED_CAPTION>'
 run_example(task_prompt, image4)
 
@@ -126,7 +126,7 @@ run_example(task_prompt, image4)
 {'<DETAILED_CAPTION>': 'In this image we can see a few people, among them, some people are holding the mics, there are some screens with some text and images, also we can some lights, and the background is dark.'}
 
 ```
-```
+```python
 task_prompt = '<MORE_DETAILED_CAPTION>'
 run_example(task_prompt, image1)
 
@@ -138,27 +138,27 @@ run_example(task_prompt, image1)
 
 ### DENSE REGION CAPTION and REGION_PROPOSA
 
-```
+```python
 task_prompt = '<DENSE_REGION_CAPTION>'
 results = run_example(task_prompt,image1)
 print(results)
 plot_bbox(image1, results['<DENSE_REGION_CAPTION>'])
 ```
-![image](../images/bee2.jpg)
+<img src="../images/bee2.jpg" width="771" alt="Figure: DENSE REGION CAPTION and REGION_PROPOSA">
 
 
-```
+```python
 task_prompt = '<REGION_PROPOSAL>'
 results = run_example(task_prompt,image3)
 print(results)
 plot_bbox(image3, results['<REGION_PROPOSAL>'])
 ```
 
-![image](../images/zhou2.jpeg)
+<img src="../images/zhou2.jpeg" width="747" alt="Figure: DENSE REGION CAPTION and REGION_PROPOSA">
 
 
 ### Caption to Phrase Grounding
-```
+```python
 import requests
 
 from PIL import Image
@@ -208,11 +208,11 @@ bboxes = results['<CAPTION_TO_PHRASE_GROUNDING>']['bboxes']
 labels = results['<CAPTION_TO_PHRASE_GROUNDING>']['labels']  
 draw_bboxes(image, bboxes, labels)  
 ```
-![image](../images/car.jpg)
+<img src="../images/car.jpg" width="900" alt="Figure: Caption to Phrase Grounding">
 
 ### Bounding boxes
 To process the location tokens and render them on the image, the following method will be called to plot bounding boxes.
-```
+```python
 import matplotlib.pyplot as plt
 import matplotlib.patches as patches
 def plot_bbox(image, data):
@@ -244,22 +244,22 @@ results = run_example(task_prompt,image3)
 print(results)
 plot_bbox(image3, results['<OD>'])
 ```
-```
+```text
 {'<OD>': {'bboxes': [[220.4290008544922, 84.06000518798828, 312.9389953613281, 197.82000732421875], [69.86100006103516, 24.660001754760742, 363.34100341796875, 359.46002197265625], [71.13700103759766, 162.1800079345703, 358.875, 359.46002197265625], [222.34300231933594, 207.54000854492188, 279.76300048828125, 239.94000244140625]], 'labels': ['human face', 'person', 'suit', 'tie']}}
 ```
-![image](../images/zhou1.jpeg)
+<img src="../images/zhou1.jpeg" width="745" alt="Figure: Bounding boxes">
 
-```
+```python
 results = run_example(task_prompt,image2)
 print(results)
 plot_bbox(image2, results['<OD>'])
 ```
-![image](../images/city1.jpg)
+<img src="../images/city1.jpg" width="501" alt="Figure: Bounding boxes">
 
 
 
 ### OCR test
-```
+```python
 def draw_ocr_bboxes(image, prediction):
     scale = 1
     draw = ImageDraw.Draw(image)
@@ -280,18 +280,18 @@ run_example(task_prompt,image5)
 {'<OCR>': '26th May, 2010Dear Evie.I am in Paris which is a place in France. Ihave been eating some of the yummy food.They have the best cakes and pastries here.My favourite are the chocolate croissants.Today I went to the Louvre Museum. It isenormous! I saw some very famous paintingsand some big sculptures there.What painting might you like you like to seeif you visited the Louure?Yours truly.Gaby x x x'}
 
 
-```
+```python
 task_prompt = '<OCR_WITH_REGION>'
 results = run_example(task_prompt,image5)
 print(results)
 output_image5 = copy.deepcopy(image5)
 draw_ocr_bboxes(output_image5, results['<OCR_WITH_REGION>'])
 ```
-![image](../images/letter1.jpg)
+<img src="../images/letter1.jpg" width="642" alt="Figure: OCR test">
 
 ##  Fine Tuning Florence2
 Load dataset on HF:
-```
+```python
 import torch
 from datasets import load_dataset 
 
@@ -348,7 +348,7 @@ class DocVQADataset(Dataset):
 
 ```
 Identify training and validation dataset:
-```
+```python
 import os 
 from torch.utils.data import DataLoader
 from tqdm import tqdm 
@@ -370,7 +370,7 @@ val_loader = DataLoader(val_dataset, batch_size=batch_size,
                           collate_fn=collate_fn, num_workers=num_workers)
 ```
 Set training parameters and lauch training:
-```
+```python
 epochs = 1  
 optimizer = AdamW(model.parameters(), lr=1e-6)  
 num_training_steps = epochs * len(train_loader)  
@@ -430,7 +430,7 @@ print(f"Model saved at {model_dir}")
   
 ```
 Traing result is as following
-```
+```text
 Resolving data files:   0%|          | 0/38 [00:00<?, ?it/s]Resolving data files:   0%|          | 0/17 [00:00<?, ?it/s]Resolving data files:   0%|          | 0/17 [00:00<?, ?it/s]Resolving data files:   0%|          | 0/38 [00:00<?, ?it/s]Resolving data files:   0%|          | 0/17 [00:00<?, ?it/s]Resolving data files:   0%|          | 0/17 [00:00<?, ?it/s]Loading dataset shards:   0%|          | 0/51 [00:00<?, ?it/s]
 /opt/miniconda/envs/florence2/lib/python3.10/site-packages/transformers/optimization.py:591: FutureWarning: This implementation of AdamW is deprecated and will be removed in a future version. Use the PyTorch implementation torch.optim.AdamW instead, or set `no_deprecation_warning=True` to disable this warning
   warnings.warn(
@@ -443,9 +443,9 @@ Model saved at /root/models/florence2
 ```
 Resource comsumed in training:
 
-![image](../images/gpu2.jpg)
+<img src="../images/gpu2.jpg" width="900" alt="Resource comsumed in training">
 Then load trained model from local and do Inference
-```
+```python
 from transformers import AutoModelForCausalLM, AutoProcessor, AutoConfig  
 import torch  
 from PIL import Image  
@@ -494,10 +494,10 @@ print(f"Question: {question}")
 print(f"Answer: {answer}")  
 ```
 The output is as following:
-![image](../images/arch.jpg)
+<img src="../images/arch.jpg" width="900" alt="The output is as following">
 
 GPU consumption during above inference:
-![image](../images/infergpu.jpg)
+<img src="../images/infergpu.jpg" width="900" alt="GPU consumption during above inference">
 
 
 **Refer:**

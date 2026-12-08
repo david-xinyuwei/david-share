@@ -109,7 +109,7 @@ deep-wiki is a **plugin with 13 commands, 3 agents, and 10 auto-invoked skills**
 | `/deep-wiki:build` | Packages wiki as a VitePress dark-theme static site |
 | `/deep-wiki:deploy` | GitHub Actions workflow to deploy wiki to GitHub Pages |
 
-```
+```text
 Repository → Scan → Catalogue (JSON TOC)
   → Per-Section Pages (Mermaid diagrams + file:line citations)
   → Onboarding Guides (4 audience levels)
@@ -373,7 +373,7 @@ The fastest way to understand what skills offer is not the file tree — it is t
 
 Sources: [Agent Skills specification](https://agentskills.io/specification), [microsoft/skills README](https://github.com/microsoft/skills), checked 2026-05-13.
 
-<div align="center"><img src="../images/skills-ecosystem-map.png" width="960" alt="Microsoft Azure Agent Skills ecosystem map showing 5 repository sources"/></div>
+<div align="center"><img src="../images/skills-ecosystem-map.png" width="900" alt="Microsoft Azure Agent Skills ecosystem map showing 5 repository sources"/></div>
 
 ## Repository Scope: Similar Names, Different Boundaries
 
@@ -409,7 +409,7 @@ This repo uses Azure as the live evidence stack because Azure exposes a concrete
 
 The Azure Skills Plugin is not a prompt pack. It is a three-layer capability stack that turns a generic coding agent into an Azure-aware operator.
 
-<div align="center"><img src="../images/architecture-overview.png" width="960" alt="Three-layer architecture: coding agent, skills layer plus Azure MCP Server, and live Azure services"/></div>
+<div align="center"><img src="../images/architecture-overview.png" width="900" alt="Three-layer architecture: coding agent, skills layer plus Azure MCP Server, and live Azure services"/></div>
 
 | Layer | Component | What It Does | Scale |
 |:-----:|-----------|-------------|:-----:|
@@ -487,7 +487,7 @@ Source: [microsoft/skills README](https://github.com/microsoft/skills) — check
 
 This section covers one specific usage mode: **deploying or modifying Azure resources**. The `azure-prepare → azure-validate → azure-deploy` pipeline is the most opinionated part of the Azure deployment skill family. It enforces a strict plan-first workflow with hard gates between phases because deployment changes can affect cost, security, and production availability.
 
-<div align="center"><img src="../images/deploy-workflow.png" width="960" alt="End-to-end Azure deployment skills workflow across 5 stages from design to operate"/></div>
+<div align="center"><img src="../images/deploy-workflow.png" width="900" alt="End-to-end Azure deployment skills workflow across 5 stages from design to operate"/></div>
 
 ### How It Works
 
@@ -548,7 +548,7 @@ The `microsoft-foundry` skill (89 files) covers the complete AI agent developmen
 
 The workspace standard requires a `.foundry/` directory:
 
-```
+```text
 <agent-root>/
   .foundry/
     agent-metadata.yaml
@@ -621,7 +621,7 @@ If you are building Foundry agents, the `microsoft/skills` Foundry sub-skills pr
 
 > **APM (Agent Package Manager)** is the `npm`/`pip` for AI agent skills. It installs skills, slash-command prompts, and agent personas into your workspace — then those skills drive the entire agent lifecycle from planning to production audit.
 
-<div align="center"><img src="../images/apm-lifecycle.png" width="960" alt="APM enterprise governance layer for agent skills from package install to multi-client targets"/></div>
+<div align="center"><img src="../images/apm-lifecycle.png" width="900" alt="APM enterprise governance layer for agent skills from package install to multi-client targets"/></div>
 
 The skills described in the previous section tell the coding agent **what to do**. APM tells it **how to manage the full lifecycle** — plan, deploy, grant RBAC, evaluate, publish, and audit — through 9 slash commands and 15 knowledge skills backed by durable per-agent state.
 
@@ -639,7 +639,7 @@ Without APM, managing N agents on Foundry means writing custom scripts for each 
 
 ### How APM Works
 
-```
+```text
 1. Initialize:    apm.yml declares project name + targets (copilot/claude/cursor/...)
                      ↓
 2. Install:       apm install sathik11/foundry-agent-skillpack/foundry-agent-skillpack
@@ -827,7 +827,7 @@ Once an organization's identity model is built on Entra ID with Managed Identity
 
 Not all stickiness is equal. Here is a four-layer model, from shallowest to deepest:
 
-<div align="center"><img src="../images/platform-stickiness.png" width="960" alt="Platform stickiness flywheel and cloud provider agent skills count comparison"/></div>
+<div align="center"><img src="../images/platform-stickiness.png" width="900" alt="Platform stickiness flywheel and cloud provider agent skills count comparison"/></div>
 
 | Layer | Stickiness | Migration Effort | What Gets Locked In |
 |:-----:|:----------:|:----------------:|-------------------|
@@ -934,7 +934,7 @@ Each top-level tool (e.g., `foundry`, `compute`, `storage`) is a **composite too
 
 **Actual tool list (63 tools)**:
 
-```
+```text
 acr, advisor, aks, appconfig, applens, applicationinsights, appservice,
 azd, azurebackup, azuremigrate, azureterraform, azureterraformbestpractices,
 bicepschema, cloudarchitect, communication, compute, confidentialledger,
@@ -953,7 +953,7 @@ Source: `scripts/test_mcp_tools.js` → `evaluation/results/mcp_test_results.txt
 
 ### Test 2: subscription_list — Does It Read Real Azure Data?
 
-```
+```python
 >>> Calling subscription_list
 
 Result: {"status":200, "subscriptions":[

@@ -1,5 +1,7 @@
 # azure-sdk-java — 7 SDK Skills Verified
 
+Back to the [Azure-Agent-Skills-In-Action README](../../README.md)
+
 > All skills from [microsoft/skills/.github/plugins/azure-sdk-java/](https://github.com/microsoft/skills/tree/main/.github/plugins/azure-sdk-java).
 
 | # | Skill | How we tested it | Prompt key constraint | Deliverable / evidence |

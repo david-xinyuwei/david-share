@@ -5,7 +5,7 @@
 [![Agent ModelOps](https://img.shields.io/badge/Agent_ModelOps-Training%20%7C%20Deployment%20%7C%20Operations-orange)](#executive-summary)
 [![Python 3.9+](https://img.shields.io/badge/Python-3.9+-3776AB?logo=python&logoColor=white)](https://www.python.org/)
 
-> **Author**: 魏新宇 (Xinyu Wei) - Microsoft AI Lead Senior System Engineer
+作者：魏新宇 · [English](README.md) · 返回 [Foundry-Agent-Lifecycle-Build-Deploy-Operate README](../README-CN.md)
 
 Foundry 让生产级 AI ModelOps 更容易解释和落地：团队可以在同一个 operational plane 里改进模型、部署模型、调用模型、监控效果并归集成本；但平台工程师仍然要按不同动作选择不同 API，比如 training job、Managed Compute deployment、旧 AML endpoint 和 inference call。
 

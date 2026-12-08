@@ -1,6 +1,6 @@
 # Gated DeltaNet: From Softmax Attention to Linear Attention with Delta Rule
 
-[![Area: DL Algorithm Insights](https://img.shields.io/badge/Area-DL%20Algorithm%20Insights-0078D4)](../../README.md) ![Type: Code](https://img.shields.io/badge/Type-Code-2E7D32) ![Language: English · 中文](https://img.shields.io/badge/Language-English%20%C2%B7%20%E4%B8%AD%E6%96%87-8250DF) [![License: MIT](https://img.shields.io/badge/License-MIT-yellow)](../../../LICENSE)
+[中文](README-CN.md) · back to the [Attention-Memory-And-Parallelism README](../README.md)
 
 > **Series**: DL-Algorithm-Insights | **Author**: Xinyu Wei — Microsoft AI Lead Senior System Engineer
 
@@ -100,7 +100,7 @@ Before diving into specific mechanisms, here is how a Transformer goes from raw 
 
 The following diagram illustrates this complete pipeline — from raw tokens all the way to the predicted output "42":
 
-![Transformer Full Pipeline](images/transformer-full-pipeline.png)
+<img src="images/transformer-full-pipeline.png" width="900" alt="Transformer Full Pipeline">
 
 ### Before: Standard Softmax Attention (what gets replaced)
 
@@ -269,7 +269,7 @@ When the AI answers your question, it's like flipping through a reference book d
 
 Standard attention computes:
 
-```
+```text
 Attention(Q, K, V) = Softmax(Q × K^T / sqrt(d)) × V
 ```
 
@@ -277,7 +277,7 @@ For each new token, the model scores it against **all** previous tokens, applies
 
 **Concrete example** — you ask the AI "What is the capital of France?" The AI has 5 pages of material:
 
-```
+```text
 Page 1: "Weather forecast..."          → low relevance score
 Page 2: "Stock market update..."       → low relevance score
 Page 3: "The capital of Japan is Tokyo" → somewhat relevant, medium score
@@ -299,7 +299,7 @@ With plain normalization, the gap between worst (15%) and best (24%) is tiny —
 
 This is because e^x amplifies every 1-point difference into a ~2.7x multiplicative gap:
 
-```
+```text
 e^1 = 2.7
 e^2 = 7.4    (2.7x more)
 e^3 = 20.1   (2.7x more)
@@ -314,7 +314,7 @@ This "winner-takes-most" property lets the model **sharply focus** on the most r
 
 Before moving on, a key question needs answering — **QKV projections themselves are always linear operations**:
 
-```
+```text
 Q = x · W_Q    ← matrix multiplication, linear
 K = x · W_K    ← matrix multiplication, linear
 V = x · W_V    ← matrix multiplication, linear
@@ -343,7 +343,7 @@ Standard attention flips through all 1,000 pages every time. Linear attention sa
 
 This note card is called the **state matrix S**, and its size is fixed. Every time you read a new page, you jot down a note:
 
-```
+```text
 S_t = S_{t-1} + v_t × k_t^T
 
 In plain English:
@@ -352,7 +352,7 @@ New note card = Old note card + the association between this page's "label" and 
 
 **Concrete example** — you read 5 pages one by one:
 
-```
+```text
 Read page 1: "France → Paris"        Note card: {France: Paris}
 Read page 2: "Japan → Tokyo"         Note card: {France: Paris, Japan: Tokyo}
 Read page 3: "cat → fluffy"          Note card: {France: Paris, Japan: Tokyo, cat: fluffy}
@@ -368,7 +368,7 @@ You ask: "Capital of France?"         → Just check the note card, no book-flip
 
 Without Softmax's e^x amplification, everything on the note card carries roughly equal weight:
 
-```
+```text
 Question: "Capital of France?"
 
 Softmax attention:  France-related → 65%,  Japan-related → 2%,  cat-related → 0.1%   ← Clear focus
@@ -385,7 +385,7 @@ The answer might come out as "The capital of France is Tokyo fluffy" — because
 
 The problem with basic linear attention is **blind appending** — it adds whatever comes along, regardless of what's already on the note card:
 
-```
+```text
 Read "cat → fluffy":        Add to note card: {cat: fluffy}
 Read "cat → fluffy" again:  Add again: {cat: fluffy, cat: fluffy}   ← Duplicate!
 Read "cat → cute":          Add again: {cat: fluffy, cat: fluffy, cat: cute} ← A mess!
@@ -393,7 +393,7 @@ Read "cat → cute":          Add again: {cat: fluffy, cat: fluffy, cat: cute} �
 
 The delta rule's approach — **first check what's already on the note card, only fix the parts that are wrong**:
 
-```
+```text
 Read "cat → fluffy":
   Check note card: no entry for "cat" → delta = fluffy - 0 = all new info
   Update: {cat: fluffy} ✓
@@ -409,7 +409,7 @@ Read "cat → cute":
 
 **Formula** (the examples above tell the full story — feel free to skip this):
 
-```
+```text
 Basic linear:   S_t = S_{t-1} + v_t × k_t^T                    ← Add whatever comes
 Delta rule:     S_t = S_{t-1} + (v_t - S_{t-1} × k_t) × k_t^T  ← Check first, then fix
                                  ↑          ↑
@@ -437,7 +437,7 @@ Gated DeltaNet solves both problems **simultaneously** with two mechanisms:
 
 **Forgetting gate α (bulk cleanup)** — apply a uniform "discount" to all old memories:
 
-```
+```text
 Scenario 1: α = 0.95 (still chatting about the same topic with friends)
   → All old memories retain 95%
   → Frequently-contacted people barely affected
@@ -449,7 +449,7 @@ Scenario 2: α = 0.3 (topic completely changed)
 
 **Delta rule (precise correction)** — only fix the entry that needs changing:
 
-```
+```text
 New info arrives: "Alice → new number 555-0199":
   Check contacts: Alice currently has → old number 555-0123
   delta ≠ 0 → needs fixing! → Only update Alice's record
@@ -468,7 +468,7 @@ New info arrives: "Bob → 555-0456":
 
 **Formula** (understanding the analogy above is sufficient):
 
-```
+```text
 S_t = α_t ⊙ S_{t-1} + β_t × (v_t - S_{t-1} × k_t) × k_t^T
       ↑                ↑            ↑
    bulk cleanup     correction   check note card first
@@ -563,7 +563,7 @@ flowchart TB
 
 **Detailed taxonomy:**
 
-```
+```text
 Sequence Modeling Architectures
 │
 │
@@ -745,7 +745,7 @@ The fundamental difference between Softmax attention and GDN maps to a familiar 
 
 During inference (generating tokens one by one):
 
-```
+```text
 Softmax generating token 32,769:
   Q = current token's query vector
   Must compute similarity with ALL 32,768 previous tokens' K vectors
@@ -767,7 +767,7 @@ GDN generating token 32,769:
 
 **Scenario: 50 concurrent users, each with 32K context**
 
-```
+```text
 Softmax (e.g., Qwen3, all 64 layers store KV Cache):
   KV Cache per user = 64 layers × 32K tokens × 128 dim × 2(K+V) × 2 bytes = 1 GB
   50 users = 50 GB for KV Cache alone

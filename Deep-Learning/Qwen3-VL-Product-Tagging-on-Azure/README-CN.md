@@ -45,7 +45,7 @@
 
 ### 结果 1：Decoder 微调能把结构化打标质量在 Qwen3-VL-8B 基础模型上提高 51.48%
 
-![微调实测对比图：T0 基础模型、T1 decoder QLoRA 与 T3 视觉加解码器在 50 张 Fashionpedia 验证图上的指标卡片、柱状对比、训练格式及样本前后对比](images/fine_tuning_evidence.png)
+<img src="images/fine_tuning_evidence.png" width="900" alt="微调实测对比图：T0 基础模型、T1 decoder QLoRA 与 T3 视觉加解码器在 50 张 Fashionpedia 验证图上的指标卡片、柱状对比、训练格式及样本前后对比">
 
 | 微调阶段（50 张 Fashionpedia 验证图，无类目提示） | 训练图数 | Epochs | JSON | 大类准确率 | Detail F1 | Co-garment F1 | P50 / P95（ms） |
 |---|---:|---:|---:|---:|---:|---:|---:|
@@ -75,7 +75,7 @@ Detail F1 在两个适配器上方向相反（5e 上合并高 1.65 pp，1e 上�
 
 ### 结果 3：vLLM 0.20.2 在 BF16 base64 并发下吞吐是 SGLang 0.5.11 的 3.6 倍
 
-![推理引擎实测对比图：vLLM BF16、vLLM FP8 与 SGLang 0.5.11 的 base64 并发吞吐曲线及 vLLM FP8 分辨率扫描表](images/inference_evidence.png)
+<img src="images/inference_evidence.png" width="900" alt="推理引擎实测对比图：vLLM BF16、vLLM FP8 与 SGLang 0.5.11 的 base64 并发吞吐曲线及 vLLM FP8 分辨率扫描表">
 
 2026 年 5 月 13 日，先用短输出（约 33 token）base64 并发扫描隔离引擎吞吐，再在全长结构化打标负载（约 106–114 输出 token）上测量实际容量：
 
@@ -95,7 +95,7 @@ Detail F1 在两个适配器上方向相反（5e 上合并高 1.65 pp，1e 上�
 
 ### 结果 4：14 个量化候选中官方 FP8 排第一，动态在线 FP8 质量崩塌
 
-![量化实测对比图：14 个候选的细节标签 F1 柱状图、锦标赛排名表、官方 FP8 优选结论以及动态在线 FP8 淘汰记录](images/quantization_evidence.png)
+<img src="images/quantization_evidence.png" width="900" alt="量化实测对比图：14 个候选的细节标签 F1 柱状图、锦标赛排名表、官方 FP8 优选结论以及动态在线 FP8 淘汰记录">
 
 | 量化候选（共测 14 个，50 张 Fashionpedia 验证图） | 量化方式 | 大类准确率 | Detail F1 | Co-garment F1 | MAE | Within 50% | P50（ms） | 决策 |
 |---|---|---:|---:|---:|---:|---:|---:|---|
@@ -126,7 +126,7 @@ Detail F1 在两个适配器上方向相反（5e 上合并高 1.65 pp，1e 上�
 
 ## 五道质量门禁与生产选型
 
-![VLM 商品打标上线前五道检查 Q0 到 Q4：图片输入检查、JSON 格式检查、业务质量检查、服务能力检查和改动后不退步](images/quality_gates.png)
+<img src="images/quality_gates.png" width="900" alt="VLM 商品打标上线前五道检查 Q0 到 Q4：图片输入检查、JSON 格式检查、业务质量检查、服务能力检查和改动后不退步">
 
 不能只凭 HTTP 200 或低 P50 延迟放行 VLM 服务。上线前按顺序通过五道门禁：`Q0` 看图冒烟 -> `Q1` [`schemas/product_tag.schema.json`](schemas/product_tag.schema.json) 格式校验 -> `Q2` 业务字段指标 -> `Q3` 并发服务 SLA -> `Q4` 难例回归防退步（完整清单见 [VALIDATION_CHECKLIST.md](VALIDATION_CHECKLIST.md)）。基于 2026 年 5 月 12 日至 19 日实测的 H100 推荐基线：
 

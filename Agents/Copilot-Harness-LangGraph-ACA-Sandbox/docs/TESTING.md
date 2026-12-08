@@ -1,6 +1,6 @@
 # Testing: what each script does, what `verify.ps1`, `caps.ps1` and `pc/verify.sh` check, and what the offline tests check
 
-[README](../README.md) · [中文](TESTING_CN.md)
+[中文](TESTING_CN.md) · back to the [README](../README.md)
 
 ## How the results were made
 

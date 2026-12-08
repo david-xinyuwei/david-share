@@ -1,10 +1,6 @@
 # Chinese-PII-With-Azure-Speech-Service
 
-[![Area: Multimodal Models](https://img.shields.io/badge/Area-Multimodal%20Models-0078D4)](../../README.MD) ![Type: Code](https://img.shields.io/badge/Type-Code-2E7D32) ![Language: English · 中文](https://img.shields.io/badge/Language-English%20%C2%B7%20%E4%B8%AD%E6%96%87-8250DF) [![License: MIT](https://img.shields.io/badge/License-MIT-yellow)](../../../LICENSE)
-
-> **作者**: 魏新宇 (Xinyu Wei) — Microsoft AI Lead Senior System Engineer
-
-[English](README.MD) | **中文**
+作者：魏新宇 · [English](README.MD) · 返回 [Speech-Models-on-Azure README](../README_CN.md)
 
 Reference Link：
 
@@ -27,7 +23,7 @@ Azure Language Service可以实现PII的信息过滤（LLM处理后的信息发�
 
 *The Azure Language Service is capable of filtering PII (after the LLM has processed the information and it is sent back locally, it may be necessary to revert it back to its pre-anonymized state for business use), but it cannot restore sensitive information after LLM processing. However, with the help of Microsoft's Presidio open-source project, it is possible to both filter and restore PII.*
 
-![Image text](3.png)
+<img src="3.png" width="900" alt="Image text">
 
 presidio可以对接多种开源模型实现PII。但针对中文，经过验证，使用presidio+Azure Language效果是最好的，其他开源模型存在各种各样的不足（英文没有这个问题）。Azure Language可以部署到China 21V和Azure Global。
 
@@ -39,7 +35,7 @@ presidio可以对接多种开源模型实现PII。但针对中文，经过验证
 
 我叫孙悟空，其实我是一只好猴，名字叫如来的人说我是坏猴，其实他才是个坏人，我的电话是1234456768，银行卡是31212122112。我的邮箱wukong.sun@xiyouji.com。有取经业务欢迎电话或者邮件联系我。
 
-![Image text](1.webp)
+<img src="1.webp" width="900" alt="Image text">
 
 *The presidio+Azure Language effect is as follows:*
 
@@ -47,7 +43,7 @@ presidio可以对接多种开源模型实现PII。但针对中文，经过验证
 
 *My name is Sun Wukong, in fact, I am a good monkey, the name of Rudra said I am a bad monkey, in fact, he is the bad guy, my phone number is 1234456768, the bank card is 31212122112. My email wukongsun@journey2thewest.com. There is the business of fetching the scriptures welcome to contact me by phone or email.*
 
-![Image text](2.webp)
+<img src="2.webp" width="900" alt="Image text">
 
 ## 运行demo
 

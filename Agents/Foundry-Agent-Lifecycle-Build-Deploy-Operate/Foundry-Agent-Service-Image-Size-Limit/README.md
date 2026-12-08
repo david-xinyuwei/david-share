@@ -1,10 +1,6 @@
 # Foundry Agent Service — Inline Base64 Image Size Limit
 
-[![Area: Agents](https://img.shields.io/badge/Area-Agents-0078D4)](../../README.md) ![Type: Code](https://img.shields.io/badge/Type-Code-2E7D32) ![Language: English · 中文](https://img.shields.io/badge/Language-English%20%C2%B7%20%E4%B8%AD%E6%96%87-8250DF) [![License: MIT](https://img.shields.io/badge/License-MIT-yellow)](../../../LICENSE)
-
-> **Author**: Xinyu Wei (魏新宇) — Microsoft AI Lead Senior System Engineer
-
-**English** | [中文](README-CN.md)
+Author: Xinyu Wei · [中文](README-CN.md) · back to the [Foundry-Agent-Lifecycle-Build-Deploy-Operate README](../README.md)
 
 ## Issue
 
@@ -61,7 +57,7 @@ The Foundry project endpoint and the AOAI direct endpoint share the same underly
 
 **Size calculation**: base64 encoding expands image data by 4/3 (33%), plus ~220 bytes JSON overhead:
 
-```
+```text
 JSON body size = image_size × 4/3 + ~220 bytes
 Max image size = (64KB body limit - 220 bytes) × 3/4 ≈ 48KB
 ```

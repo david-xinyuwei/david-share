@@ -1,14 +1,13 @@
 # Phi-3.5-vision 微调
 
-[English](EXPLANATION.md) · 返回 [README](../README-CN.md) · [English README](../README.MD)
-
+[English](EXPLANATION.md) · 返回 [README](../README-CN.md)
 
 ## 概述
 
 本次测试用 Burberry 的数据对 Phi3.5-Vision 做全面微调，目标是让微调后的模型能根据商品图片预测品牌、描述、品类和价格信息。
 
  代码运行在 Azure NC H100 GPU VM 上。
-![图片](https://github.com/xinyuwei-david/david-share/blob/master/Multimodal-Models/Phi3-vision-Fine-tuning/images/4.png)
+<img src="../images/4.png" width="900" alt="代码运行在 Azure NC H100 GPU VM 上。">
 
 
 ## 在 Azure 上运行
@@ -25,19 +24,19 @@
 
 给 Phi-3-v 基础模型输入图片和文本问题“1.what is the price in 6.5? 2.What is the good?”，它给出的答案是错的。
 
-![图片](https://github.com/xinyuwei-david/david-share/blob/master/Multimodal-Models/Phi3-vision-Fine-tuning/images/7.png)
+<img src="../images/7.png" width="900" alt="给 Phi-3-v 基础模型输入图片和文本问题“1.what is the price in 6.5? 2.What is the good?”，它给出的答案是错的。">
 
 
 
 给 Phi-3.5-v 基础模型输入图片和文本问题“1.what is the price in 6.5? 2.What is the good?”，它给出的答案也是错的。
 
-![图片](https://github.com/xinyuwei-david/david-share/blob/master/Multimodal-Models/Phi3-vision-Fine-tuning/images/8.png)
+<img src="../images/8.png" width="900" alt="给 Phi-3.5-v 基础模型输入图片和文本问题“1.what is the price in 6.5? 2.What is the good?”，它给出的答案也是错的。">
 
 
 
 ## 数据准备
 
-```
+```python
 import os
 import pandas as pd
 from datasets import load_dataset
@@ -101,7 +100,7 @@ print(f"Dataset and images saved to {dataset_dir}")
 
  ##  训练代码
 
-```
+```python
 import os
 import torch
 from torch.utils.data import Dataset, DataLoader, random_split
@@ -431,7 +430,7 @@ for epoch in range(num_epochs):  # Number of epochs
 
 获取相关文件：
 
-```
+```bash
 cd /root/phi35v-saved_models/best_model
 wget https://huggingface.co/microsoft/Phi-3-vision-128k-instruct/resolve/main/preprocessor_config.json
 wget https://huggingface.co/microsoft/Phi-3-vision-128k-instruct/resolve/main/processing_phi3_v.py
@@ -443,7 +442,7 @@ wget https://huggingface.co/microsoft/Phi-3-vision-128k-instruct/resolve/main/im
 
 ## 推理代码
 
-```
+```python
 import os  
 import torch  
 from transformers import AutoModelForCausalLM, AutoProcessor  
@@ -565,24 +564,24 @@ https://huggingface.co/datasets/DBQ/Burberry.Product.prices.United.States
 
 
 用代码处理完原始训练数据后，Azure GPU VM 本地会生成一个 CSV 文件和一个存放商品图片的目录：
-![图片](../images/1.png)
+<img src="../images/1.png" width="900" alt="用代码处理完原始训练数据后，Azure GPU VM 本地会生成一个 CSV 文件和一个存放商品图片的目录">
 CSV 文件内容预览如下：
-![图片](../images/2.png)
+<img src="../images/2.png" width="900" alt="CSV 文件内容预览如下">
 
 images 目录中的一张示例图片：
-![图片](../images/3.png)
+<img src="../images/3.png" width="654" alt="images 目录中的一张示例图片">
 
 训练结果：
-![图片](../images/5.png)
-![图片](../images/6.png)
+<img src="../images/5.png" width="900" alt="训练结果">
+<img src="../images/6.png" width="883" alt="训练步骤：配图">
 
 也可以在 wandb 上查看训练报告：
 
-![图片](https://github.com/xinyuwei-david/david-share/blob/master/Multimodal-Models/Phi3-vision-Fine-tuning/images/9.png)
+<img src="../images/9.png" width="900" alt="也可以在 wandb 上查看训练报告">
 
-![图片](https://github.com/xinyuwei-david/david-share/blob/master/Multimodal-Models/Phi3-vision-Fine-tuning/images/10.png)
+<img src="../images/10.png" width="900" alt="训练步骤：配图">
 
-![图片](https://github.com/xinyuwei-david/david-share/blob/master/Multimodal-Models/Phi3-vision-Fine-tuning/images/12.png)
+<img src="../images/12.png" width="900" alt="训练步骤：配图">
 
 ## 推理验证
 
@@ -592,7 +591,7 @@ images 目录中的一张示例图片：
 
 image_path_or_url = "/root/5.jpg"  
 
-![图片](../images/7.jpg)
+<img src="../images/7.jpg" width="900" alt="image_path_or_url = &quot;/root/5.jpg&quot;">
 
 推理结果：
 
@@ -604,7 +603,7 @@ image_path_or_url = "/root/5.jpg"
 
 ***Prompt: 1.what are the prices in 6.5， 7.5， 8? 2.What is the good?<|end|><|assistant|>\n"***  
 
-![图片](https://github.com/xinyuwei-david/david-share/blob/master/Multimodal-Models/Phi3-vision-Fine-tuning/images/13.png)
+<img src="../images/13.png" width="900" alt="*Prompt: 1.what are the prices in 6.5， 7.5， 8? 2.What is the good?&lt;|end|&gt;&lt;|assistant|&gt;\n&quot;*">
 
 **参考链接：**
 

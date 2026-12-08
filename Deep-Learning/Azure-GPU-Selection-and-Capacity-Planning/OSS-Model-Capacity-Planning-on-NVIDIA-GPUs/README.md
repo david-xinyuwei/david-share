@@ -6,6 +6,8 @@
 [![Python](https://img.shields.io/badge/Python-3.11-3776AB)](requirements-repro.txt)
 [![License](https://img.shields.io/badge/license-MIT-lightgrey)](../../../LICENSE)
 
+[中文](README-CN.md) · back to the [Azure-GPU-Selection-and-Capacity-Planning README](../README.md)
+
 > A reproducible AIConfigurator capacity study: define the model, workload, service objectives, runtime, and NVIDIA platform; run the official CPU-side search; preserve its ranked predictions and full evidence.
 
 > Author: 魏新宇 (Xinyu Wei) — Microsoft AI Lead Senior System Engineer
@@ -81,7 +83,7 @@ It does not execute the model during ordinary configuration search, optimize ker
 
 The capacity question must be expressed as four input groups and one decision objective.
 
-![Capacity-planning problem definition](images/configuration-problem.png)
+<img src="images/configuration-problem.png" width="900" alt="Capacity-planning problem definition">
 
 **Figure 1. Original explanatory diagram.** Model, workload, service objective, backend, and hardware are joint inputs to configuration search. Source basis: [AIConfigurator CLI guide](https://github.com/ai-dynamo/aiconfigurator/blob/v0.11.0/docs/cli_user_guide.md) and [paper Section 4](https://arxiv.org/html/2601.06288v1). Image SHA-256: `42e48e0571826eb2f5f8457fe0d84e5b28df05f4da1acf2b2b0ab2616cdf868b`.
 
@@ -174,7 +176,7 @@ AIConfigurator's upstream data-collection process profiles operations such as GE
 
 For a supported model/system/backend combination, the user-side search reads model metadata, queries the packaged performance data, interpolates supported shapes, composes iteration and serving behavior, filters infeasible candidates, and ranks the remainder. Model weights are not loaded during this path.
 
-![Official AIConfigurator workflow](images/aic-workflow-official.png)
+<img src="images/aic-workflow-official.png" width="900" alt="Official AIConfigurator workflow">
 
 **Figure 2. Official AIConfigurator workflow from arXiv:2601.06288v1.** Inspect the progression from PerfDatabase and TaskRunner through InferenceSession and Pareto Analyzer to Generator. [Public source](https://arxiv.org/html/2601.06288v1/AIC_assets/AIC-Workflow.png). Image SHA-256: `ee1db977c816218ca0cb6b8e3eff6237c1dd55051d507f0e5579d5b08012bc0f`.
 
@@ -528,7 +530,7 @@ The examples below prove that the same planning method can represent different m
 
 The upstream `support` and `recommend` paths completed on CPU. Under the example workload, the top Aggregated result uses 32 one-GPU replicas, while the top Disaggregated result uses 17 replicas with one prefill and one decode GPU each, for 34 GPUs total.
 
-![Qwen3-32B H200 example](images/qwen3-32b-h200-canary.png)
+<img src="images/qwen3-32b-h200-canary.png" width="900" alt="Qwen3-32B H200 example">
 
 **Figure 3. Local CPU-offline prediction, not an H200 benchmark.** AIConfigurator v0.11.0, Qwen3-32B-FP8, H200 SXM, TensorRT-LLM, 50 req/s procurement-sizing target. [Full CLI log](evidence/runs/qwen3-32b-h200-trtllm-50rps/logs/03-recommend-success.log) · [Aggregated CSV](evidence/runs/qwen3-32b-h200-trtllm-50rps/results/agg/best_config_topn.csv) · [Disaggregated CSV](evidence/runs/qwen3-32b-h200-trtllm-50rps/results/disagg/best_config_topn.csv). Image SHA-256: `b290bbd126594ca3ac923591b567f6b4cd5e838de6c73ef512405aa3caa08690`.
 

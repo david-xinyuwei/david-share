@@ -1,6 +1,6 @@
 # TurboQuant：Sub-4-bit KV Cache 量化 — 近零精度损失
 
-> **Author**: 魏新宇 (Xinyu Wei) — Microsoft AI Lead Senior System Engineer
+作者：魏新宇 · [English](README.md) · 返回 [KV-Cache-Deep-Dive README](../README-CN.md)
 
 中文版 | [English](README.md)
 
@@ -78,13 +78,13 @@
 
 在 [KV Cache Deep Dive L2](https://github.com/david-xinyuwei/david-share/tree/master/Deep-Learning/KV-Cache-Deep-Dive#l2-how-big-is-it) 中，我们推导了 KV Cache 大小的通用公式：
 
-```
+```text
 KV Cache Size = 2 × n_layers × n_kv_heads × d_head × seq_len × batch_size × bytes_per_element
 ```
 
 以 Llama-3.1-8B 在 FP16、128K context、batch=1 为例：
 
-```
+```text
 = 2 × 32 × 8 × 128 × 131072 × 1 × 2 bytes
 = 8.59 GB
 ```
@@ -127,7 +127,7 @@ TurboQuant 正好做到了这一点。
 
 **解法**：把向量乘以一个随机正交矩阵 **Π**：
 
-```
+```text
 y = Π · x
 ```
 
@@ -135,7 +135,7 @@ y = Π · x
 
 在高维空间（d ≥ 128，这是 attention head 的典型维度），Beta 分布收敛为正态分布：
 
-```
+```text
 y_j ~ N(0, 1/d)    对每个坐标 j
 ```
 
@@ -166,7 +166,7 @@ $$\mathcal{C}(f_X, b) = \min_{c_1 \leq c_2 \leq \ldots \leq c_{2^b}} \sum_{i=1}^
 
 Codebook 只需要**离线计算一次**，存为查找表。推理时量化过程就是：旋转 → 找每个坐标最近的中心点 → 存索引。反量化就是：查中心点 → 旋转回去。
 
-<div align="center"><img src="images/fig3b_mse_vs_bitwidth.png" width="600"></div>
+<div align="center"><img src="images/fig3b_mse_vs_bitwidth.png" width="600" alt="Codebook 只需要离线计算一次，存为查找表。推理时量化过程就是：旋转 → 找每个坐标最近的中心点 → 存索引。反量化就是：查中心点 → 旋转回去。"></div>
 
 *图：MSE distortion vs. bit-width。TurboQuant（蓝色）紧跟 Shannon 下界（红色虚线），最大差距仅 2.7 倍。来源：Figure 3(b), Zandieh et al., arXiv:2504.19874。*
 
@@ -178,7 +178,7 @@ Codebook 只需要**离线计算一次**，存为查找表。推理时量化过�
 
 **1-bit 的具体例子**：MSE 最优量化器把每个坐标映射为 $\text{sign}(y_j) \cdot \sqrt{2/(\pi d)}$。期望 inner product 变成：
 
-```
+```text
 E[⟨q, Q_mse^{-1}(Q_mse(k))⟩] = (2/π) · ⟨q, k⟩ ≈ 0.637 · ⟨q, k⟩
 ```
 
@@ -186,7 +186,7 @@ E[⟨q, Q_mse^{-1}(Q_mse(k))⟩] = (2/π) · ⟨q, k⟩ ≈ 0.637 · ⟨q, k⟩
 
 **TurboQuant 的解法**——两阶段：
 
-```
+```text
 Stage 1：用 (b-1) bits 做 MSE 量化 → 得到残差 r = x - x̃_mse
 Stage 2：用 1-bit QJL 变换处理残差 → 得到无偏修正
 
@@ -195,14 +195,14 @@ Stage 2：用 1-bit QJL 变换处理残差 → 得到无偏修正
 
 **QJL（Quantized Johnson-Lindenstrauss）**（Zandieh et al., 2024）是一个 1-bit 量化器，提供**无偏** inner product 估计：
 
-```
+```text
 QJL(x) = sign(S · x)      其中 S 是随机高斯矩阵
 QJL^{-1}(z) = (√(π/2) / d) · S^T · z
 ```
 
 组合起来可以证明是无偏的：$\mathbb{E}[\langle y, \tilde{x}\rangle] = \langle y, x \rangle$（来源：Theorem 2, arXiv:2504.19874）。
 
-<div align="center"><img src="images/fig2a_variance_vs_inner_prod_prod.png" width="800"></div>
+<div align="center"><img src="images/fig2a_variance_vs_inner_prod_prod.png" width="800" alt="组合起来可以证明是无偏的：$\mathbb{E}[\langle y, \tilde{x}\rangle] = \langle y, x \rangle$（来源：Theorem 2, arXiv:2504.19874）。"></div>
 
 *图：TurboQuant_prod 的方差与 inner product 大小无关（恒定方差 = 无偏）。来源：Figure 2(a), Zandieh et al., arXiv:2504.19874。*
 
@@ -210,7 +210,7 @@ QJL^{-1}(z) = (√(π/2) / d) · S^T · z
 
 把三步合在一起：
 
-```
+```text
 算法：TurboQuant_prod（为 inner product 优化）
 ────────────────────────────────────────────────
 初始化（一次性）：
@@ -271,7 +271,7 @@ $$D_{\text{mse}}(\text{TurboQuant}) \leq \frac{3\pi}{2} \cdot \frac{1}{4^b} \app
 
 在 1-bit 时，TurboQuant 距离信息论极限只有 **1.44 倍**——本质上已经最优了。
 
-<div align="center"><img src="images/fig3a_inner_prod_error_vs_bitwidth.png" width="600"></div>
+<div align="center"><img src="images/fig3a_inner_prod_error_vs_bitwidth.png" width="600" alt="在 1-bit 时，TurboQuant 距离信息论极限只有 1.44 倍——本质上已经最优了。"></div>
 
 *图：Inner product distortion vs. bit-width。TurboQuant 上界（蓝色）紧跟 Shannon 下界（红色虚线）。来源：Figure 3(a), Zandieh et al., arXiv:2504.19874。*
 
@@ -289,7 +289,7 @@ Needle-in-a-Haystack (NIAH) 测试在长文档中随机位置插入一句话，�
 
 **实验设置**：Llama-3.1-8B-Instruct，context length 4K–104K tokens，KV cache 压缩比 0.25（4 倍压缩）。
 
-<div align="center"><img src="images/fig4_niah_turboquant.png" width="350"><img src="images/fig4_niah_fullprecision.png" width="350"></div>
+<div align="center"><img src="images/fig4_niah_turboquant.png" width="350" alt="实验设置：Llama-3.1-8B-Instruct，context length 4K–104K tokens，KV cache 压缩比 0.25（4 倍压缩）。"><img src="images/fig4_niah_fullprecision.png" width="350" alt="实验设置：Llama-3.1-8B-Instruct，context length 4K–104K tokens，KV cache 压缩比 0.25（4 倍压缩）。"></div>
 
 *图：Needle-in-a-Haystack 结果。左：TurboQuant（Score: 0.997）。右：Full Precision（Score: 0.997）。完全一致。来源：Figure 4, Zandieh et al., arXiv:2504.19874。*
 
@@ -402,11 +402,11 @@ Qwen3.5-27B（几乎填满 H100 NVL 95GB）验证结果是否随模型规模增�
 
 Benjamin Marie 通过 vLLM PR #38479 在 Qwen3.5-27B 上独立测试了 TurboQuant：
 
-<div align="center"><img src="images/kaitchup_vllm_pr38479_benchmark.png" width="800"></div>
+<div align="center"><img src="images/kaitchup_vllm_pr38479_benchmark.png" width="800" alt="Benjamin Marie 通过 vLLM PR #38479 在 Qwen3.5-27B 上独立测试了 TurboQuant"></div>
 
 *图：vLLM 中 TurboQuant 在 Qwen3.5-27B 上的独立 benchmark。HumanEval 和 GPQA Diamond 结果。来源：Benjamin Marie, Kaitchup, May 2026。*
 
-<div align="center"><img src="images/kaitchup_turboquant_plus_eval.png" width="800"></div>
+<div align="center"><img src="images/kaitchup_turboquant_plus_eval.png" width="800" alt="*图：vLLM 中 TurboQuant 在 Qwen3.5-27B 上的独立 benchmark。HumanEval 和 GPQA Diamond 结果。来源：Benjamin Marie, Kaitchup, May 2026。*"></div>
 
 *图：TurboQuant+ 在 LiveCodeBench、MMLU Pro 和 GPQA Diamond 上的评测。来源：Benjamin Marie, Kaitchup, May 2026。*
 

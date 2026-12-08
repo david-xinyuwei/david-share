@@ -2,7 +2,7 @@
 
 [![MAF](https://img.shields.io/badge/MAF-1.8-0078D4?logo=microsoft&logoColor=white)](https://github.com/microsoft/agent-framework) [![MXC](https://img.shields.io/badge/MXC_SDK-0.7-purple)](https://github.com/microsoft/mxc) [![Hyperlight](https://img.shields.io/badge/Hyperlight-Sandbox-blue)](https://github.com/hyperlight-dev/hyperlight) [![Python 3.12](https://img.shields.io/badge/Python-3.12-3776AB?logo=python&logoColor=white)](https://www.python.org/) [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
 
-> **Author**: Xinyu Wei (魏新宇) — Microsoft AI Lead Senior System Engineer
+Author: Xinyu Wei · [中文](README-CN.md) · back to the [Hyperlight-MXC-Sandbox-Landscape README](../README.md)
 
 AIPC needs local reasoning plus safe local execution. This repo evaluates two implementation paths from Build 2026 (BRK262 / KEY01): **Path A — MAF-based full agent loop**, and **Path B — MXC + runtime backend direct**. All test code, policy profiles, and evidence logs are included.
 
@@ -13,7 +13,7 @@ AIPC needs local reasoning plus safe local execution. This repo evaluates two im
 ## AIPC Two-Path Architecture (from Build 2026)
 
 <div align="center">
-  <img src="images/slide05-aipc-two-paths-overview.png" width="960" alt="AIPC demand and two implementation paths">
+  <img src="images/slide05-aipc-two-paths-overview.png" width="900" alt="AIPC demand and two implementation paths">
 </div>
 
 > Source: Build 2026 BRK262 + KEY01. Local small models can reason on device. Some AIPC tasks still need Windows-native local execution.
@@ -54,7 +54,7 @@ MAF + Hyperlight host tools on Windows AIPC (screenshot, system info, CSV analys
 https://github.com/user-attachments/assets/c2554bf2-da92-4a32-8692-0c576d7af376
 
 <div align="center">
-  <img src="images/architecture.png" width="960" alt="Path A Architecture: MAF + Hyperlight call chain">
+  <img src="images/architecture.png" width="900" alt="Path A Architecture: MAF + Hyperlight call chain">
 </div>
 
 ### Framework Comparison
@@ -159,7 +159,7 @@ for (label, code) in turns {
 
 **Actual output from our FY27 test** (Windows 10 Pro build 26200, WHP enabled):
 
-```
+```python
 Stateful multi-turn execution demo
 ==================================
 
@@ -209,7 +209,7 @@ MXC policy-driven execution: task-scoped capability policy, ProcessContainer bac
 https://github.com/user-attachments/assets/581acf71-510b-489e-b3a4-af24e9977a35
 
 <div align="center">
-  <img src="images/slide15-mxc-definition.png" width="960" alt="MXC definition">
+  <img src="images/slide15-mxc-definition.png" width="900" alt="MXC definition">
 </div>
 
 ### MXC Demo Inventory
@@ -563,7 +563,7 @@ For Lenovo: the per-field UI policy will work on future Windows builds with Base
 
 ## Project Structure
 
-```
+```text
 ├── images/                     # Slides + architecture
 ├── scenarios/                  # Path A: framework scripts
 ├── portal/                     # Path A: demo portal + sandbox API

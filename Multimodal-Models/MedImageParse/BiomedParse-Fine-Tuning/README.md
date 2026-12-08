@@ -1,6 +1,6 @@
 # BiomedParse Fine-Tuning Guide
 
-[![Area: Multimodal Models](https://img.shields.io/badge/Area-Multimodal%20Models-0078D4)](../../README.MD) ![Type: Code](https://img.shields.io/badge/Type-Code-2E7D32) ![Language: English · 中文](https://img.shields.io/badge/Language-English%20%C2%B7%20%E4%B8%AD%E6%96%87-8250DF) [![License: MIT](https://img.shields.io/badge/License-MIT-yellow)](../../../LICENSE)
+[中文](README-CN.md) · back to the [MedImageParse README](../readme.md)
 
 Fine-tuning Microsoft's BiomedParse medical image segmentation model for custom datasets.
 
@@ -25,7 +25,7 @@ All experiments in this project were conducted on an **Azure GPU VM**.
 | **GPU** | NVIDIA A10 24GB |
 
 
-## 🌟 Microsoft Biomedical AI: The Three Pillars
+## Microsoft Biomedical AI: The Three Pillars
 
 Before diving into fine-tuning, it's helpful to understand where **BiomedParse** fits in Microsoft's broader biomedical AI landscape.
 
@@ -39,7 +39,7 @@ Before diving into fine-tuning, it's helpful to understand where **BiomedParse**
 
 ---
 
-## 🎯 Results Summary
+## Results Summary
 
 | Experiment | Mode | Task | Before Dice | After Dice | **Improvement** |
 |:---:|:---:|:---:|:---:|:---:|:---:|
@@ -54,11 +54,11 @@ Before diving into fine-tuning, it's helpful to understand where **BiomedParse**
 
 ---
 
-## 📊 Detailed Results
+## Detailed Results
 
 ### 2D CT Organ Segmentation
 
-![2D Comparison](images/biomedparse_2d_comparison.png)
+<img src="images/biomedparse_2d_comparison.png" width="577" alt="2D Comparison">
 
 *GT=Green, Before=Orange, After=Cyan. The "Before" model provides a baseline segmentation (Dice ~42%), while the "After" model significantly improves segmentation accuracy (Dice ~91%).*
 
@@ -74,7 +74,7 @@ Before diving into fine-tuning, it's helpful to understand where **BiomedParse**
 
 ### 3D Adrenal Gland Segmentation
 
-![3D Comparison](images/biomedparse_3d_comparison.png)
+<img src="images/biomedparse_3d_comparison.png" width="900" alt="3D Comparison">
 
 *Green=Correct, Red=False Positive, Orange=Missed region*
 
@@ -86,7 +86,7 @@ Before diving into fine-tuning, it's helpful to understand where **BiomedParse**
 
 ---
 
-## 🚀 Quick Start
+## Quick Start
 
 ### 2D Fine-tuning
 
@@ -119,11 +119,11 @@ python finetune_3d.py
 
 ---
 
-## 📁 Data Format
+## Data Format
 
 ### 2D Dataset Structure
 
-```
+```text
 data_dir/
 ```
 
@@ -143,7 +143,7 @@ data_dir/
 
 ---
 
-## 🏗️ Architecture
+## Architecture
 
 ```mermaid
 graph TD
@@ -178,7 +178,7 @@ graph LR
 
 ---
 
-## ⚠️ Known Issues & Solutions
+## Known Issues & Solutions
 
 ### Issue 1: Image Normalization
 
@@ -237,11 +237,11 @@ DataLoader(dataset, batch_size=1)  # For different prompts per sample
 
 ---
 
-## 📋 Training Logs (Reproducibility Evidence)
+## Training Logs (Reproducibility Evidence)
 
 ### 2D Training Output (Last Epochs)
 
-```
+```text
 ============================================================
 BiomedParse 2D Fine-tuning - CORRECT (0-255 input)
 ============================================================
@@ -273,7 +273,7 @@ Improvement: +48.5%
 
 ### 3D Training Output (Last Epochs)
 
-```
+```text
 ============================================================
 BiomedParse 3D Fine-tuning - Adrenal Glands
 ============================================================
@@ -311,7 +311,7 @@ Improvement: +16.3%
 
 ### Inference Output (Test Set)
 
-```
+```text
 [2D Test Results - Post Fine-tuning]
 slice025 | left kidney  | GT: 2,174px | Pred: 2,117px | Dice: 97.7%
 slice025 | right kidney | GT: 1,763px | Pred: 1,786px | Dice: 97.5%
@@ -329,7 +329,7 @@ Right Adrenal Gland | Dice: 92.6% (Before: 76.9%)
 Average Dice: 90.2%
 ```
 
-## 🖥️ Environment
+## Environment
 
 | Component | Value |
 |-----------|-------|
@@ -350,15 +350,15 @@ Average Dice: 90.2%
 
 ---
 
-## 📁 File Structure
+## File Structure
 
-```
+```text
 BiomedParse-Fine-Tuning/
 ```
 
 ---
 
-## 🧠 Technical Deep Dive: How It Works
+## Technical Deep Dive: How It Works
 
 ### 1. What the Model "Sees" (Input Data)
 Contrary to common belief, the model doesn't see "images" like humans do. It sees **4D Tensors**.
@@ -428,7 +428,7 @@ The logic for 2D and 3D fine-tuning is **identical** (SFT + Dice Loss). The only
 
 ---
 
-## 📚 References
+## References
 
 - [BiomedParse GitHub](https://github.com/microsoft/BiomedParse)
 - [BiomedParse Paper](https://aka.ms/biomedparse-paper) - Nature Methods, 2024
@@ -436,7 +436,7 @@ The logic for 2D and 3D fine-tuning is **identical** (SFT + Dice Loss). The only
 
 ---
 
-## 🔗 Related Projects
+## Related Projects
 
 - **[MedImageParse Agent](../)** - AI Agent application with Streamlit UI
 

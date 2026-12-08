@@ -1,10 +1,6 @@
 # 用 LLM 做评判：用大语言模型评估大语言模型
 
-[![Area: Agents](https://img.shields.io/badge/Area-Agents-0078D4)](../../../Agents/README.md) ![Type: Article](https://img.shields.io/badge/Type-Article-6E7781) ![Language: English · 中文](https://img.shields.io/badge/Language-English%20%C2%B7%20%E4%B8%AD%E6%96%87-8250DF) [![License: MIT](https://img.shields.io/badge/License-MIT-yellow)](../../../LICENSE)
-
-> **作者**: 魏新宇 (Xinyu Wei) — Microsoft AI Lead Senior System Engineer
-
-[English](readme.md) | **中文**
+作者：魏新宇 · [English](readme.md) · 返回 [Correctness-Training-And-Evaluation README](../README-CN.md)
 
 *一种有效的评估方法，能快速提供反馈和监控*
 
@@ -71,11 +67,11 @@ LLM as Judge 方法的核心，是用一个外部大语言模型，按照预先�
 ## 代码
 我写了一个程序，在一个数据集上比较两个模型的表现，并让 GPT-4 来评判。先来看结果。代码稍后会推送到对应的 GitHub 仓库。
 
-![图片](images/wx-f383bce18bd4.webp)
+<img src="images/wx-f383bce18bd4.webp" width="810" alt="我写了一个程序，在一个数据集上比较两个模型的表现，并让 GPT-4 来评判。先来看结果。代码稍后会推送到对应的 GitHub 仓库。">
 
-![图片](images/wx-9bf9dc20f12c.webp)
+<img src="images/wx-9bf9dc20f12c.webp" width="854" alt="代码：配图">
 
-```
+```python
 # Import libraries  
 from datasets import load_dataset    
 from vllm import LLM, SamplingParams    

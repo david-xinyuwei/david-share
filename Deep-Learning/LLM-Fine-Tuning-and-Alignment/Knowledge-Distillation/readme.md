@@ -1,10 +1,6 @@
 # Knowledge Distillation
 
-[![Area: Deep Learning](https://img.shields.io/badge/Area-Deep%20Learning-0078D4)](../../README.MD) ![Type: Article](https://img.shields.io/badge/Type-Article-6E7781) ![Language: English · 中文](https://img.shields.io/badge/Language-English%20%C2%B7%20%E4%B8%AD%E6%96%87-8250DF) [![License: MIT](https://img.shields.io/badge/License-MIT-yellow)](../../../LICENSE)
-
-> **Author**: Xinyu Wei (魏新宇) — Microsoft AI Lead Senior System Engineer
-
-**English** | [中文](README-CN.md)
+Author: Xinyu Wei · [中文](README-CN.md) · back to the [LLM-Fine-Tuning-and-Alignment README](../README.md)
 
 This repository  introduces the differences between distillation and several other techniques, as well as the implementation architecture and code for distillation.
 
@@ -66,7 +62,7 @@ This repository  introduces the differences between distillation and several oth
 
 Knowledge distillation is a machine learning technique that transfers knowledge from a larger, more complex model (often referred to as the "teacher" model) to a smaller, simpler model (referred to as the "student" model). This process enables the student model to achieve performance close to that of the teacher model while being more efficient and requiring fewer computational resources.
 
-![图片](images/wx-f23b2e488dd0.webp)
+<img src="images/wx-f23b2e488dd0.webp" width="900" alt="Figure: Knowledge Distillation">
 
 The following is the working principle of knowledge distillation:
 
@@ -119,7 +115,7 @@ The following is the working principle of knowledge distillation:
 
 ## Code of Knowledge Distillation
 
-```
+```python
 from tensorflow.keras.optimizers import Adam  
   
 # Generate a synthetic dataset  
@@ -195,7 +191,7 @@ plt.title('Comparison of Teacher and Student Model Accuracies')
 plt.show()  
 ```
 
-```
+```text
 I0000 00:00:1726910775.680384    3240 device_compiler.h:188] Compiled cluster using XLA!  This line is logged at most once for the lifetime of the process.
 Epoch 1, Loss: 1.1607104539871216
 Epoch 2, Loss: 0.9736051559448242
@@ -223,4 +219,4 @@ Student Model Accuracy: 0.78
 
 Final result:
 
-![](images/wx-d38731bc6e88.webp)
+<img src="images/wx-d38731bc6e88.webp" width="900" alt="Final result">

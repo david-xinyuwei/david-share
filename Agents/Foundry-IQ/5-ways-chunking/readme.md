@@ -1,10 +1,6 @@
-# Five Levels of Chunking 
+# Five Levels of Chunking
 
-[![Area: Agents](https://img.shields.io/badge/Area-Agents-0078D4)](../../README.md) ![Type: Article](https://img.shields.io/badge/Type-Article-6E7781) ![Language: English · 中文](https://img.shields.io/badge/Language-English%20%C2%B7%20%E4%B8%AD%E6%96%87-8250DF) [![License: MIT](https://img.shields.io/badge/License-MIT-yellow)](../../../LICENSE)
-
-> **Author**: Xinyu Wei (魏新宇) — Microsoft AI Lead Senior System Engineer
-
-**English** | [中文](README-CN.md)
+Author: Xinyu Wei · [中文](README-CN.md) · back to the [Foundry-IQ README](../README.md)
 
 This article will first introduce the principles of five chunking methods, followed by the implementation of the code.
 
@@ -50,7 +46,7 @@ This method is simple to implement, dividing text according to a specified numbe
  
 Suppose we have a piece of text:
 
-```
+```text
 This is the first paragraph. This sentence is a bit long and needs to be split.  
 This is the second paragraph. It also needs to be split.  
 ```
@@ -58,7 +54,7 @@ This is the second paragraph. It also needs to be split.
  
 If we set each chunk to a maximum of 20 characters, the result might be:
 
-```
+```text
 Chunk 1: This is the first pa    
 Chunk 2: ragraph. This senten    
 Chunk 3: ce is a bit long and   
@@ -93,7 +89,7 @@ Start by using larger delimiters (such as paragraphs). If the resulting chunks a
  
 Suppose we have a piece of text:
 
-```
+```text
 This is the first paragraph. This sentence is a bit long and needs to be split.  
 This is the second paragraph. It also needs to be split.  
 ```
@@ -103,7 +99,7 @@ Recursive chunking process:
 
 **Step 1**: Use paragraph delimiters "\n\n" to split, resulting in two paragraphs:
 
-```
+```text
 Paragraph 1: This is the first paragraph. This sentence is a bit long and needs to be split.  
 Paragraph 2: This is the second paragraph. It also needs to be split.  
 ```
@@ -111,7 +107,7 @@ Paragraph 2: This is the second paragraph. It also needs to be split.
  
 **Step 2**: Check the length of each paragraph. If paragraph 1 is still too long, use sentence delimiters "." to split:
 
-```
+```text
 Sentence 1: This is the first paragraph.  
 Sentence 2: This sentence is a bit long and needs to be split.  
 ```
@@ -119,7 +115,7 @@ Sentence 2: This sentence is a bit long and needs to be split.
  
 **Step 3**: Check the length of each sentence. If sentence 2 is still too long, use word delimiters " " to split:
 
-```
+```text
 Word 1: This sentence is a bit long   
 Word 2: and needs to be split.  
 ```
@@ -152,7 +148,7 @@ Identify natural delimiters in the document (such as chapter titles, paragraph m
 #### Example
 Suppose we have an article:
 
-```
+```text
 # Chapter 1    
 This is the content of the first chapter.  
 # Chapter 2    
@@ -168,7 +164,7 @@ Document-based chunking process:
 
    Result:
 
-```
+```text
 Chunk 1: Chapter 1\nThis is the content of the first chapter.  
 Chunk 2: Chapter 2\nThis is the content of the second chapter.  
 ```
@@ -206,7 +202,7 @@ Utilize embeddings to convert text into vector representations, then determine s
  
 Suppose we have a piece of text:
 
-```
+```text
 Machine learning is a type of artificial intelligence. It enables computers to learn and improve from data. Deep learning is a subfield of machine learning, using neural networks for complex data analysis.  
 ```
 
@@ -227,7 +223,7 @@ Semantic chunking process:
 
   Based on similarity scores, the text can be divided into two chunks:
 
-```
+```text
 Chunk 1: Machine learning is a type of artificial intelligence. It enables computers to learn and improve from data.  
 Chunk 2: Deep learning is a subfield of machine learning, using neural networks for complex data analysis.  
 ```
@@ -260,7 +256,7 @@ Allow the LLM to act as an "agent" to analyze the text and generate or adjust ch
 - Relies on LLMs for analysis, which is computationally intensive.
 - The implementation process is relatively complex, requiring the integration of multiple technologies and methods.
 
-![图片](images/wx-01b1fb2065e0.webp)
+<img src="images/wx-01b1fb2065e0.webp" width="900" alt="The implementation process is relatively complex, requiring the integration of multiple technologies and methods.">
 
 
 ## Chunking code
@@ -269,7 +265,7 @@ There are many issue in source jupyter file in *https://github.com/FullStackRetr
 So wrote a code will could achieve Level 5: Agentic Chunking
 
 My python code.
-```
+```python
 import uuid  
 import requests  
 from langchain_core.prompts import ChatPromptTemplate  
@@ -376,7 +372,7 @@ if __name__ == "__main__":
 
 ```
 Execute results:
-```
+```text
 Chunk ID: 779b4
 Propositions: ['The month is October.']
 Summary: This chunk contains information about dates and times.

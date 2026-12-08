@@ -1,21 +1,16 @@
 # Inside DeepSeek DeepEP: How Extreme Communication Optimization Accelerates Modern MoE Models
 
-[![Area: Deep Learning](https://img.shields.io/badge/Area-Deep%20Learning-0078D4)](../../README.MD) ![Type: Article](https://img.shields.io/badge/Type-Article-6E7781) ![Language: English · 中文](https://img.shields.io/badge/Language-English%20%C2%B7%20%E4%B8%AD%E6%96%87-8250DF) [![License: MIT](https://img.shields.io/badge/License-MIT-yellow)](../../../LICENSE)
-
-> **Author**: Xinyu Wei (魏新宇) — Microsoft AI Lead Senior System Engineer
-
-**English** | [中文](README-CN.md)
-
+Author: Xinyu Wei · [中文](README-CN.md) · back to the [LLM-Training-Fundamentals README](../README.md)
 
 ## A Brief Look at the Reinforcement Learning Approach of DeepSeek-R1
 
 DeepSeek AI quickly post-trained DeepSeek-V3 (the base version) with a simple reinforcement learning (RL) pipeline and created a new model called DeepSeek-R1. The model now scores highly on a wide range of benchmarks and has 685 billion parameters (6,850 × 10^8).
 
-![Image](https://github.com/xinyuwei-david/david-share/blob/master/Deep-Learning/LLM-Training-Fundamentals/DeepEP/images/11.png)
+<img src="images/11.png" width="900" alt="Figure: A Brief Look at the Reinforcement Learning Approach of DeepSeek-R1">
 
 DeepSeek AI has released R1 distilled models based on Llama 3.1/3.3 and Qwen2.5.
 
-![Image](https://github.com/xinyuwei-david/david-share/blob/master/Deep-Learning/LLM-Training-Fundamentals/DeepEP/images/12.png)
+<img src="images/12.png" width="900" alt="DeepSeek AI has released R1 distilled models based on Llama 3.1/3.3 and Qwen2.5.">
 
 Below I first give a rough introduction to the concepts of reinforcement learning, then walk through the reinforcement learning steps of DeepSeek-R1.
 
@@ -354,7 +349,7 @@ GRPO (Group Relative Policy Optimization) is a reinforcement learning method des
 
 ### Combining a Cold Start with Multi-Stage Training
 
-![Image](https://github.com/xinyuwei-david/david-share/blob/master/Deep-Learning/LLM-Training-Fundamentals/DeepEP/images/13.png)
+<img src="images/13.png" width="900" alt="Figure: Combining a Cold Start with Multi-Stage Training">
 
 ### Stage 1: Cold Start
 
@@ -682,7 +677,7 @@ For ease of demonstration, we assume some simple parameter values:
 
   Shape (batch_size, seq_len, d_model) = (1, 2, 4)
 
-```
+```python
 x = [  
       [  
         [x11, x12, x13, x14],  
@@ -700,7 +695,7 @@ The linear layer `self.q_a_proj` maps the input from the high dimension d_model=
 
 Shape (d_model, q_lora_rank) = (4, 2)
 
-```
+```python
 W_q_a = [  
           [w_q_a11, w_q_a12],  
           [w_q_a21, w_q_a22],  
@@ -712,7 +707,7 @@ W_q_a = [
  
 **Compute the reduced matrix q_a:**
 
-```
+```text
 q_a = x × W_q_a
 ```
 
@@ -721,7 +716,7 @@ For each sequence position, the computation is:
 
 - For position 0:
 
-  ```
+  ```python
   q_a0_1 = x11 * w_q_a11 + x12 * w_q_a21 + x13 * w_q_a31 + x14 * w_q_a41  
   q_a0_2 = x11 * w_q_a12 + x12 * w_q_a22 + x13 * w_q_a32 + x14 * w_q_a42
   ```
@@ -730,7 +725,7 @@ For each sequence position, the computation is:
 
 - For position 1:
 
-  ```
+  ```python
   q_a1_1 = x21 * w_q_a11 + x22 * w_q_a21 + x23 * w_q_a31 + x24 * w_q_a41  
   q_a1_2 = x21 * w_q_a12 + x22 * w_q_a22 + x23 * w_q_a32 + x24 * w_q_a42
   ```
@@ -740,7 +735,7 @@ For each sequence position, the computation is:
 
 Shape (batch_size, seq_len, q_lora_rank) = (1, 2, 2)
 
-```
+```python
 q_a = [  
         [  
           [q_a0_1, q_a0_2],  
@@ -754,7 +749,7 @@ q_a = [
 
 Layer normalization (RMSNorm) is applied; the shape stays the same.
 
-```
+```python
 q_a_norm = LayerNorm(q_a)
 ```
 
@@ -769,7 +764,7 @@ The linear layer `self.q_b_proj` maps q_a_norm from the low-rank dimension q_lor
 
 Shape (q_lora_rank, num_heads * q_head_dim) = (2, 2)
 
-```
+```python
 W_q_b = [  
           [w_q_b11, w_q_b12],  
           [w_q_b21, w_q_b22]  
@@ -779,7 +774,7 @@ W_q_b = [
  
 **Compute the up-projected matrix q:**
 
-```
+```text
 q = q_a_norm × W_q_b
 ```
 
@@ -788,7 +783,7 @@ Computation:
 
 - For position 0:
 
-  ```
+  ```python
   q0_1 = q_a0_1_norm * w_q_b11 + q_a0_2_norm * w_q_b21  
   q0_2 = q_a0_1_norm * w_q_b12 + q_a0_2_norm * w_q_b22
   ```
@@ -797,7 +792,7 @@ Computation:
 
 - For position 1:
 
-  ```
+  ```python
   q1_1 = q_a1_1_norm * w_q_b11 + q_a1_2_norm * w_q_b21  
   q1_2 = q_a1_1_norm * w_q_b12 + q_a1_2_norm * w_q_b22
   ```
@@ -807,7 +802,7 @@ Computation:
 
 Shape (batch_size, seq_len, num_heads * q_head_dim) = (1, 2, 2)
 
-```
+```python
 q = [  
       [  
         [q0_1, q0_2],  
@@ -821,14 +816,14 @@ q = [
 
 **Reshape:**
 
-```
+```python
 q = q.view(batch_size, seq_len, num_heads, q_head_dim).transpose(1, 2)
 ```
 
  
 The shape becomes (batch_size, num_heads, seq_len, q_head_dim) = (1, 1, 2, 2)
 
-```
+```python
 q = [  
       [  
         [ [q0_1, q0_2], [q1_1, q1_2] ]  
@@ -840,7 +835,7 @@ q = [
 
 ### **3. Advantages of MLA over Other Attention Mechanisms**
 
-![Image](https://github.com/xinyuwei-david/david-share/blob/master/Deep-Learning/LLM-Training-Fundamentals/DeepEP/images/15.png))
+<img src="images/15.png" width="900" alt="Figure: 3. Advantages of MLA over Other Attention Mechanisms">)
 
 #### **1. Multi-Head Attention (MHA)**
 
@@ -951,7 +946,7 @@ q = [
 
 The DeepSeek R1 architecture uses DeepSeekMoE. This communication library is designed for training and inference of MoE models; it optimizes intra-node and inter-node communication and supports NVLink and RDMA. It includes high-throughput kernels for training and inference prefilling, low-latency kernels for inference decoding, and native FP8 dispatch support. Flexible GPU resource control lets computation and communication run in parallel.
 
-![Image](https://github.com/xinyuwei-david/david-share/blob/master/Deep-Learning/LLM-Training-Fundamentals/DeepEP/images/7.png)
+<img src="images/7.png" width="900" alt="Figure: 2. DeepEP">
 
 1. What are DeepSeekMoE and DeepEP?
    • DeepSeekMoE:
@@ -1019,7 +1014,7 @@ The DeepSeek R1 architecture uses DeepSeekMoE. This communication library is des
 
 DeepGEMM is an FP8 GEMM library for dense and MoE GEMM operations that supports V3/R1 training and inference. It reaches 1350+ FP8 TFLOPS on Hopper GPUs while staying lightweight, with no heavy dependencies. The library is fully Just-In-Time compiled; its core logic is only about 300 lines of code, yet it beats expert-tuned kernels at most matrix sizes. It supports a dense layout and two MoE layouts, which gives flexibility for different workloads.
 
-![Image](https://github.com/xinyuwei-david/david-share/blob/master/Deep-Learning/LLM-Training-Fundamentals/DeepEP/images/8.png)
+<img src="images/8.png" width="725" alt="Figure: 4. DeepGEMM">
 
 1. What is DeepGEMM?
    • DeepGEMM is a lightweight library dedicated to matrix multiplication (GEMM) in FP8 precision.
@@ -1071,7 +1066,7 @@ In one sentence: DeepGEMM is a minimal FP8 GEMM library with explosive performan
 
 In expert parallelism (EP), different experts are assigned to different GPUs, which can unbalance the workload. DeepSeek-V3 solves this with a "redundant experts" strategy: it duplicates heavily loaded experts and places them heuristically to achieve balance. Group-Limited Expert Routing further reduces inter-node traffic by placing experts of the same group on the same node whenever possible. The open-source `eplb.py` algorithm computes a balanced replication and placement of experts. They also introduced DualPipe, a bidirectional pipeline-parallel algorithm that fully overlaps the forward and backward computation-communication phases while reducing pipeline bubbles.
 
-![Image](https://github.com/xinyuwei-david/david-share/blob/master/Deep-Learning/LLM-Training-Fundamentals/DeepEP/images/9.png)
+<img src="images/9.png" width="900" alt="Figure: 5. DualPipe and EPLB">
 
 1. Background: why does Expert Parallelism need "load balancing"?
    • When an MoE (Mixture of Experts) model uses Expert Parallelism (EP), each "expert" is assigned to a different GPU and processes different tokens.
@@ -1150,7 +1145,7 @@ In expert parallelism (EP), different experts are assigned to different GPUs, wh
 
 The Fire-Flyer File System is a high-performance distributed file system designed for AI workloads. It uses SSDs and RDMA networks to provide shared storage and simplify the development of distributed applications. It supports data preparation, random-access data loaders, high-throughput checkpointing, and the KV cache for inference.
 
-![Image](https://github.com/xinyuwei-david/david-share/blob/master/Deep-Learning/LLM-Training-Fundamentals/DeepEP/images/10.png)
+<img src="images/10.png" width="900" alt="Figure: 6. Fire-Flyer File System (3FS)">
 
 1. What is the Fire-Flyer File System (3FS)?
    • 3FS is a high-performance distributed file system for AI workloads.
@@ -1213,7 +1208,7 @@ The Fire-Flyer File System is a high-performance distributed file system designe
 **DeepEP = precise bucketing + concurrent multi-path P2P + background DMA**
 On H100-NVLink3 + IB-NDR400, a single line
 
-```
+```text
 recv, hdl, _ = deep_ep.Buffer.dispatch(...)
 ```
 
@@ -1247,7 +1242,7 @@ In other words:
 The example scenario has 4 GPUs in total (GPU-0 … GPU-3).
 Router-0 looks through all of its tokens one by one, finds that the experts they need are spread over 4 GPUs, and therefore creates 4 buckets:
 
-```
+```text
 bucket→G0  bucket→G1  bucket→G2  bucket→G3
 ```
 
@@ -1337,7 +1332,7 @@ If you are using an A100 or another GPU that only supports FP16 and want to try 
 
 First, here is the overall V3/R1 architecture:
 
-``` 
+```text
 Input Token IDs
       │
       ▼
@@ -1387,21 +1382,21 @@ Softmax / Sampling  →  next-token prediction
 
 Model inference has two phases: the **Prefill phase** and the **Decode phase**:
 
-![images](https://github.com/xinyuwei-david/david-share/blob/master/Deep-Learning/LLM-Training-Fundamentals/DeepEP/images/6.png)
+<img src="images/6.png" width="900" alt="Model inference has two phases: the Prefill phase and the Decode phase">
 
 #### (1) Prefill phase:
 
 - Processes all input tokens in parallel in one pass and produces a hidden state for each token, for use in the subsequent generation phase or in other tasks.
 - Does not need to read the KV-Cache, but creates and stores the KV-Cache for the Decode phase.
 
-![images](https://github.com/xinyuwei-david/david-share/blob/master/Deep-Learning/LLM-Training-Fundamentals/DeepEP/images/4.png)
+<img src="images/4.png" width="759" alt="Does not need to read the KV-Cache, but creates and stores the KV-Cache for the Decode phase.">
 
 #### (2) Decode phase:
 
 - Generates output tokens one by one auto-regressively; each step takes only one new token as input and uses the KV-Cache from the Prefill phase to speed things up.
 - The Self-Attention in every layer uses the existing KV cache to speed up computation and avoid repeated work.
 
-![images](https://github.com/xinyuwei-david/david-share/blob/master/Deep-Learning/LLM-Training-Fundamentals/DeepEP/images/5.png)
+<img src="images/5.png" width="513" alt="The Self-Attention in every layer uses the existing KV cache to speed up computation and avoid repeated work.">
 
 #### Both Prefill and Decode pass through all 61 layers
 
@@ -1491,7 +1486,7 @@ Each Transformer decoder layer of DeepSeek R1 consists of the following expert s
 
 Overall logic diagram:
 
-![images](https://github.com/xinyuwei-david/david-share/blob/master/Deep-Learning/LLM-Training-Fundamentals/DeepEP/images/3.png)
+<img src="images/3.png" width="900" alt="Overall logic diagram">
 
 Note the difference between the two kinds of "head" in the model.
 
@@ -1531,7 +1526,7 @@ Remember it in one sentence
 
 The internal implementation of one **MoE Transformer** **Block**:
 
-![images](https://github.com/xinyuwei-david/david-share/blob/master/Deep-Learning/LLM-Training-Fundamentals/DeepEP/images/1.png)
+<img src="images/1.png" width="900" alt="The internal implementation of one MoE Transformer Block">
 
 1. T1 / T2 / T3 / T4 in the figure
    • T1 (Attention) → the self-attention sub-module of this layer
@@ -1539,9 +1534,9 @@ The internal implementation of one **MoE Transformer** **Block**:
    • T3 (Expert)  → the selected experts run Linear-GELU-Linear
    • T4 (Combine) → pulling the expert outputs back across GPUs to the original GPU
 
-###### Note:
+#### Note:
 
-```
+```text
 *在 DeepSeek-V3 中*
 *• 第 1–3 层是纯 Dense Block，没有 T2/T3/T4。*
 *• **从第 4 层开始的 58 个 MoE Block**（4 ~ 61）内部，都可以套用这张 NVIDIA 图的 T1–T4 流水。*
@@ -1584,7 +1579,7 @@ The table below lays out DeepEP's optimizations side by side in three columns:
 
 2. **All-to-All, two hops**
 
-   ```
+   ```text
    Router
      ├─ Dispatch : 把 token 送到目标 GPU / Expert
      ├─ Expert   : 多 GPU 并行 MLP
@@ -1628,7 +1623,7 @@ The table below lays out DeepEP's optimizations side by side in three columns:
 
 ## The Full Architecture
 
-```
+```text
 │ Router (Top-k)                          │
 │ Buffer API (dispatch / combine)         │
    │
@@ -1711,7 +1706,7 @@ Notes
 
 ### Build and Install NVSHMEM
 
-```
+```bash
 # ① 克隆源码
 git clone --depth=1 https://github.com/NVIDIA/nvshmem.git
 cd nvshmem
@@ -1731,7 +1726,7 @@ source ~/.bashrc
 
 Check the installation:
 
-```
+```bash
 ls $NVSHMEM_DIR/lib | grep libnvshmem   # 应看到 libnvshmem_host.so 等文件
 ```
 
@@ -1740,7 +1735,7 @@ ls $NVSHMEM_DIR/lib | grep libnvshmem   # 应看到 libnvshmem_host.so 等文件
 > This assumes your company/team hosts DeepEP at `<org>/deep_ep`;
 > if it has been published to PyPI, replace step 2 with `pip install deepep`.
 
-```
+```bash
 # ① 克隆仓库
 git clone git@github.com:<org>/deep_ep.git
 cd deep_ep
@@ -1761,7 +1756,7 @@ PY
 
 ### Minimal Example (Single Machine, 8 GPUs)
 
-```
+```bash
 #!/usr/bin/env bash
 export MASTER_ADDR=127.0.0.1
 export MASTER_PORT=29500
@@ -1774,7 +1769,7 @@ python -m torch.distributed.run \
 
 Core snippet of `demo_moe.py` (FP8 forward / FP16 backward):
 
-```
+```python
 from deep_ep import Buffer, set_global_expert_mlps
 import torch, torch.distributed as dist
 
@@ -1799,7 +1794,7 @@ def forward(x_fp8, topk_idx):
 
 ### One-Click Docker (Optional)
 
-```
+```dockerfile
 FROM nvidia/cuda:12.3.2-devel-ubuntu22.04
 RUN apt-get update && apt-get install -y git build-essential python3-pip \
     && pip install torch==2.1.0+cu121 \
@@ -1835,7 +1830,7 @@ After completing the steps above, you can call `deep_ep.Buffer` directly on **H1
 
 ### Flame Graph Comparison (8 GPUs)
 
-```
+```text
 NCCL AllToAll        DeepEP normal
 ██████ 通信          █ 通信提交
 ▒▒▒▒▒▒ 计算          ████ 计算

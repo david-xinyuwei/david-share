@@ -1,6 +1,6 @@
 # On-Policy Distillation 深度剖析：DeepSeek-V4 如何融合 10+ 个专家 — 在 Azure AI 上验证
 
-[English](EXPLANATION.md) · 返回 [中文 README](../README-CN.md) · [English README](../README.md)
+[English](EXPLANATION.md) · 返回 [README](../README-CN.md)
 
 > **Author: 魏新宇 (Xinyu Wei)** · Microsoft AI Lead Senior System Engineer
 
@@ -8,7 +8,7 @@
 
 > 深入剖析 On-Policy Distillation (OPD) — DeepSeek-V4 用来把 10+ 个领域专家模型整合成单一统一模型的 post-training 方法，完全替代了传统的 mixed RL 阶段。
 
-### 这对从业者为什么重要
+## 这对从业者为什么重要
 
 构建多领域 AI 系统的企业团队，面临着和 DeepSeek 用 OPD 解决的同一个问题：**如何把多个专家模型合并成一个生产端点**，同时不损失各专家的质量。本 repo 从三个方面提供帮助：
 
@@ -186,14 +186,14 @@ OPD 是标准知识蒸馏的改进版。理解什么让它"on-policy"，最好�
 
 <div align="center">
 
-<img width="960" src="../images/opd_vs_offline.png" alt="Offline vs On-Policy Distillation 对比">
+<img width="900" src="../images/opd_vs_offline.png" alt="Offline vs On-Policy Distillation 对比">
 
 <p><em>Offline distillation：student 拟合 teacher 的 trajectory。OPD：student 拟合 teacher 对 student 自己 trajectory 的打分。由 <code>scripts/generate_diagrams.py</code> 生成。</em></p>
 </div>
 
 ### Offline Distillation（传统做法）
 
-```
+```text
 Step 1: Teacher 生成一个答案
 Step 2: Student 训练去模仿这个答案
 ```
@@ -202,7 +202,7 @@ Student 看到的全是 teacher 会产生的数据。推理时，student 被要�
 
 ### On-Policy Distillation
 
-```
+```text
 Step 1: Student 生成一个答案（rollout）
 Step 2: Teacher 计算这个答案中每个 token 位置上的概率分布
 Step 3: Student 更新自己，让分布在这些位置上更接近 teacher
@@ -215,12 +215,12 @@ Student 始终在**自己的行为**上学反馈。没有训练/推理分布不�
 假设 prompt 是 `"解：12 × 7 = "`，teacher 是数学专家。
 
 **Step 1 — Student rollout**（student 采样自己的续写）：
-```
+```text
 Student 生成："让我想想。12 × 7 = 12 × 5 + 12 × 2 = 60 + 24 = 84"
 ```
 
 **Step 2 — Teacher 打分**（数学专家看到同样的 prompt + student 的续写，在每个位置计算 logits）：
-```
+```text
 "84" 这个位置：
   Teacher logits → softmax → P(token | context)
   P("84") = 0.92（teacher 高度自信）
@@ -235,7 +235,7 @@ Student 生成："让我想想。12 × 7 = 12 × 5 + 12 × 2 = 60 + 24 = 84"
 ```
 
 **Step 3 — Student 更新**（计算 student 和 teacher 分布的反向 KL，更新 student 权重让分布往 teacher 靠）：
-```
+```text
 每个 token 位置：L = Σ_v π_θ(v) · [log π_θ(v) − log π_E(v)]
 反向传播，更新 θ。
 ```
@@ -276,7 +276,7 @@ Student 生成："让我想想。12 × 7 = 12 × 5 + 12 × 2 = 60 + 24 = 84"
 
 同一个输入 prompt，同一个词表位置：
 
-```
+```text
 SFT loss（用 one-hot label，稀疏信号）：
   P_student   = [0.10, 0.70, 0.05, 0.02, 0.05, 0.08, ...]  ← student 输出
   target      = [   0,    1,    0,    0,    0,    0, ...]  ← 只有 token 1 是"正确"
@@ -326,7 +326,7 @@ V4 **既是 MoE 架构、又是 OPD 后训练的成果**。这是两个完全独
 
 答案：**专业化是 pre-training 中由 Router-Expert 的反馈循环自动形成的。**
 
-```
+```text
 Pre-training 初始化：
   Expert 1, 2, ..., 256：随机 FFN 权重，没有任何技能
   Router：随机权重，瞎选
@@ -583,7 +583,7 @@ OPD 不是独立方法——它实际上是更通用框架 **GKD（Generalized K
 
 GKD 用两个超参数把所有蒸馏方法参数化：
 
-```
+```text
 GKD Loss = (1 - lmbda) × KL_offline + lmbda × KL_on_policy
                                                 ↑
                               "lmbda" 控制 on-policy 比例
@@ -617,7 +617,7 @@ DeepSeek-V4 的 OPD 是边界情况：**最大 on-policy + 最大 reverse KL**�
 
 答案：student 容量有限，无法完美拟合多峰 teacher 分布。被迫近似时，两个 KL 方向产生相反行为：
 
-```
+```text
 Teacher 分布（多峰，比如一道数学题有 3 种合理表述）：
    ▲
    │ ████        ████        ████
@@ -651,7 +651,7 @@ Reverse KL（mode-seeking）：
 
 <div align="center">
 
-![Multi-Expert OPD Pipeline](../images/multi_teacher_opd.png)
+<img src="../images/multi_teacher_opd.png" width="900" alt="Multi-Expert OPD Pipeline">
 
 <p><em>多专家 OPD：student 采样 -> 所有 teacher 打分 -> 加权 KL 梯度更新 student。由 <code>scripts/generate_diagrams.py</code> 生成。</em></p>
 </div>
@@ -731,7 +731,7 @@ Token-level KL 只看 teacher 给 student 选中的那个 token 分配的概率�
 
 Task arithmetic 是 weight merging 的精致版：
 
-```
+```text
 对每个专家 i：task_vector_i = θ_i − θ_base
 融合：       θ_merged = θ_base + Σ_i τ_i · task_vector_i（加上符号 + 稀疏化启发式）
 ```
@@ -746,7 +746,7 @@ OPD 直接绕过这个问题，在输出空间工作。不管参数最终是什�
 
 Mixed RL 用多领域的 reward 信号同时训练一个模型：
 
-```
+```text
 每个 batch：从领域 mix 中采样任务 → 用组合 reward 跑 RL update
 ```
 
@@ -826,7 +826,7 @@ V4 的设计选择：这个上限可以接受。先在 Stage 2 把每个领域�
 
 这种方法在一定程度上有效，但有一个根本问题，叫 **Exposure Bias**：
 
-```
+```text
 SFT 训练：
   Prompt:   "Solve: 13 × 7 = ?"
   Teacher 答案："13 × 7 = 91"
@@ -843,7 +843,7 @@ SFT 训练：
 
 但推理时**没有 teacher**——student 自己生成前缀：
 
-```
+```text
 推理时：
   Step 1: 前缀 "" → student 生成 "13"
   Step 2: 前缀 "13" → student 生成 "×"
@@ -858,7 +858,7 @@ SFT 训练：
 
 OPD 通过**on-policy 采样**解决：
 
-```
+```text
 OPD 训练：
   Step 1: Student 用自己当前能力生成完整 trajectory：
           "Let me think... 13 × 7 = 81... 等等，重算一下：13 × 7 = 91"
@@ -1048,7 +1048,7 @@ KL = 0 只有一个解：`π_student` 完全等于 `π_teacher`。**从数学本
 
 V4 训练分两块：
 
-```
+```text
 Stage 2: 每个领域专家用自己的 RL 训 → 可以超越该领域的之前 SOTA
 Stage 3 (OPD): 把 10+ 个专家整合到 1 个 student → 上限 = 每个 token 上最强专家的水平
 ```
@@ -1072,7 +1072,7 @@ RL 那种"可能超越"的特性 **被保留在 Stage 2**，每个专家独立�
 
 OPD 只更新 router 在每个训练样本中选中的 MoE expert。OPD 训练数据分布之外的 token-level pattern 对应的 expert，在整个 OPD 中**永远不会被选中**——它们保留 pre-training 权重不变。
 
-```
+```text
 如果 OPD 训练数据只覆盖 数学 + 代码 + 写作：
   → 数学/代码/写作 pattern 对应的 expert 收到 OPD 更新（实际中是大多数 expert）
   → 处理罕见 pattern 的 expert（如冷门语言、niche 符号）
@@ -1436,7 +1436,7 @@ DeepSeek-V4 是一组协调的创新。OPD 在其中扮演特定角色：
 
 <div align="center">
 
-<img width="960" src="../images/opd_loss_curve.png" alt="OPD loss curve across failed and successful runs">
+<img width="900" src="../images/opd_loss_curve.png" alt="OPD loss curve across failed and successful runs">
 
 <p><em>由 <code>scripts/generate_loss_curve.py</code> 根据 <code>data/experiment_results.json</code> 中汇总的 Run 1-6 实验日志生成。</em></p>
 </div>
@@ -1446,7 +1446,7 @@ DeepSeek-V4 是一组协调的创新。OPD 在其中扮演特定角色：
 这是最难啃的一块。三轮连崩，都是同一个错误，每次都"打了 patch"。
 
 **症状（Runs 2、3、4）：**
-```
+```text
 /pytorch/aten/src/ATen/native/cuda/TensorCompare.cu:109:
 Assertion `probability tensor contains either `inf`, `nan` or element < 0` failed.
 torch.AcceleratorError: CUDA error: device-side assert triggered
@@ -1529,7 +1529,7 @@ hook = trainer.model.lm_head.register_forward_hook(upcast_to_fp32)
 
 这**看起来对**但其实错了。Forward hook 在 module 计算完输出**之后**运行。所以实际流程是：
 
-```
+```text
 hidden_states (bf16) ──▶ lm_head matmul (在 bf16 里算！) ──▶ logits (bf16，可能已经是 inf) ──▶ .float() = fp32 NaN
                                   ▲
                             溢出发生在这里，hook 之前

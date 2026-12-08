@@ -4,9 +4,7 @@
 [![PyTorch 2.5+](https://img.shields.io/badge/pytorch-2.5+-red.svg)](https://pytorch.org/)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 
-> **作者**: 魏新宇 (Xinyu Wei) — Microsoft AI Lead Senior System Engineer
-
-[English](README.md) | **中文**
+作者：魏新宇 · [English](README.md) · 返回 [Qwen-Virtual-TryOn-Inference-Benchmark README](../README-CN.md)
 
 本项目展示了使用 `torch.compile` 为虚拟试穿扩散模型实现 **16-24% 推理加速**的基准测试研究，并深入分析了 PyTorch 优化的三个层次。
 
@@ -81,7 +79,7 @@
 
 ### 测试2对比
 
-![对比结果](images/comparison1_result.png)
+<img src="images/comparison1_result.png" width="900" alt="对比结果">
 
 *从左到右：模特输入 → 服装输入 → BF16 Eager 输出 → torch.compile 输出*
 
@@ -127,13 +125,13 @@ low quality, blurry fabric, incorrect shadows"""
 
 #### 测试3结果
 
-![优化提示词结果](images/tryon_comparison_v3_8buttons.png)
+<img src="images/tryon_comparison_v3_8buttons.png" width="900" alt="优化提示词结果">
 
 *从左到右：模特（换装前）→ 服装（8个扣子）→ 结果（8个扣子）✅*
 
-![images](images/07124_00.jpg)
+<img src="images/07124_00.jpg" width="675" alt="*从左到右：模特（换装前）→ 服装（8个扣子）→ 结果（8个扣子）*">
 
-![images](images/tryon_result_v3_8buttons.png))
+<img src="images/tryon_result_v3_8buttons.png" width="675" alt="测试3结果：配图">)
 
 | 指标 | 数值 |
 |------|------|
@@ -308,7 +306,7 @@ Kernel 是在 GPU 上执行的最小计算单元。每个 PyTorch 算子（如 `
 
 **问题：Kernel 启动开销**
 
-```
+```text
 CPU 调度 Kernel 1 (加法)  → GPU 执行 → 写回显存
 CPU 调度 Kernel 2 (乘法)  → GPU 执行 → 写回显存  
 CPU 调度 Kernel 3 (激活)  → GPU 执行 → 写回显存
@@ -320,7 +318,7 @@ CPU 调度 Kernel 3 (激活)  → GPU 执行 → 写回显存
 
 TorchInductor 将多个算子融合为单一 Kernel：
 
-```
+```text
 CPU 调度 融合 Kernel → GPU 执行 (加法+乘法+激活) → 写回显存
 ```
 
@@ -355,7 +353,7 @@ flowchart LR
 
 即使 Kernel 已融合，CPU 仍需逐个调度：
 
-```
+```text
 CPU: 调度 Kernel A → 等待 → 调度 Kernel B → 等待 → ...
 GPU:           执行 A →          执行 B → ...
 ```
@@ -364,7 +362,7 @@ GPU:           执行 A →          执行 B → ...
 
 将整个计算流程"录制"为 GPU 端的执行图，一次提交：
 
-```
+```text
 GPU:                  执行 A → 执行 B → 执行 C → ...
 ```
 
@@ -592,7 +590,7 @@ for name, config in CONFIGS.items():
 #### C_Compile_ReduceOverhead 失败
 
 **错误日志**：
-```
+```text
 RuntimeError: Encountered autograd state manager op while running graph, 
 but CUDA Graphs cannot access tensors that have been overwritten.
 ```
@@ -602,7 +600,7 @@ but CUDA Graphs cannot access tensors that have been overwritten.
 #### D_Compile_DynamicNone 失败
 
 **错误日志**：
-```
+```text
 torch._dynamo.exc.InternalTorchDynamoError: 
 AttributeError: 'int' object has no attribute 'pos_freqs'
 ```
@@ -918,7 +916,7 @@ print(f"重编译次数: {dynamo.utils.counters['graph_breaks']}")
 
 我们系统性地测试了多种加速方案，以下是无效的方案：
 
-### TensorRT ❌
+### TensorRT
 
 | 指标 | 结果 |
 |------|------|
@@ -926,7 +924,7 @@ print(f"重编译次数: {dynamo.utils.counters['graph_breaks']}")
 | 失败原因 | 与模型架构的兼容性问题 |
 
 **错误日志：**
-```
+```text
 WON'T CONVERT forward .../transformer_qwenimage.py
 WON'T CONVERT forward .../attention.py
 TypeError: Unsupported numpy dtype (bfloat16)
@@ -934,7 +932,7 @@ TypeError: Unsupported numpy dtype (bfloat16)
 
 由于旋转位置编码 (RoPE) 中的复数运算，TensorRT 无法编译 DiT Transformer 模块。几乎所有计算图都回退到 PyTorch eager 模式。
 
-### Flash Attention 2 ❌
+### Flash Attention 2
 
 | 指标 | 结果 |
 |------|------|
@@ -943,7 +941,7 @@ TypeError: Unsupported numpy dtype (bfloat16)
 
 Flash Attention 2 已成功启用（`Active attention backend: flash`），但没有带来性能提升。这表明推理瓶颈在 DiT Transformer 的其他组件，而非注意力层。
 
-### reduce-overhead 模式 ❌
+### reduce-overhead 模式
 
 | 指标 | 结果 |
 |------|------|
@@ -1014,7 +1012,7 @@ def get_position_encoding(seq_len):
 
 详细解释请参见上方 [dynamic 参数深入测试](#dynamic-参数深入测试) 章节。
 
-### dynamic=None (静态追踪) ❌
+### dynamic=None (静态追踪)
 
 | 指标 | 结果 |
 |------|------|
@@ -1022,7 +1020,7 @@ def get_position_encoding(seq_len):
 | 失败原因 | 兼容性问题 |
 
 **错误日志：**
-```
+```text
 torch._dynamo.exc.InternalTorchDynamoError: 
 AttributeError: 'int' object has no attribute 'pos_freqs'
 ```
@@ -1082,7 +1080,7 @@ python benchmark_dynamic_test.py \
 
 ### 成功测试日志 (dynamic=None)
 
-```
+```text
 🚀 torch.compile 虚拟试穿基准测试
    设备: cuda (NVIDIA A100-80GB-PCIe)
    模型: Qwen/Qwen-Image-Edit-2511
@@ -1103,7 +1101,7 @@ python benchmark_dynamic_test.py \
 
 ### 失败测试日志 (reduce-overhead)
 
-```
+```text
 🚀 torch.compile 虚拟试穿基准测试
    设备: cuda (NVIDIA A100-80GB-PCIe)
    模型: Qwen/Qwen-Image-Edit-2511
@@ -1122,7 +1120,7 @@ but CUDA Graphs cannot access tensors that have been overwritten.
 
 ### 失败测试日志 (dynamic=None)
 
-```
+```text
 🚀 torch.compile 虚拟试穿基准测试
    设备: cuda (NVIDIA A100-80GB-PCIe)
    模型: Qwen/Qwen-Image-Edit-2511

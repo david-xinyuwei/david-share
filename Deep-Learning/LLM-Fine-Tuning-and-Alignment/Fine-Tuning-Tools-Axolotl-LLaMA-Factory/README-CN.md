@@ -1,10 +1,6 @@
 # Fine-Tuning Tools: Axolotl & LLaMA-Factory
 
-[![Area: Deep Learning](https://img.shields.io/badge/Area-Deep%20Learning-0078D4)](../../README.MD) ![Type: Article](https://img.shields.io/badge/Type-Article-6E7781) ![Language: English · 中文](https://img.shields.io/badge/Language-English%20%C2%B7%20%E4%B8%AD%E6%96%87-8250DF) [![License: MIT](https://img.shields.io/badge/License-MIT-yellow)](../../../LICENSE)
-
-> **作者**: 魏新宇 (Xinyu Wei) — Microsoft AI Lead Senior System Engineer
-
-[English](README.MD) | **中文**
+作者：魏新宇 · [English](README.MD) · 返回 [LLM-Fine-Tuning-and-Alignment README](../README-CN.md)
 
 This article covers two popular fine-tuning tools for large language models: **Axolotl** and **LLaMA-Factory**. It also provides a deep dive into parallel training strategies (DP, FSDP, TP, PP) that are essential for understanding how these tools scale across GPUs.
 
@@ -46,7 +42,7 @@ Features:
 - Easily run with Docker locally or on the cloud
 - Log results and optionally checkpoints to wandb or mlflow
   
-![image](https://github.com/davidsajare/david-share/blob/master/Deep-Learning/Fine-Tuning-Tools-Axolotl-LLaMA-Factory/images/modelsupport.png)
+<img src="images/modelsupport.png" width="900" alt="Log results and optionally checkpoints to wandb or mlflow">
 
 ### Overall Scenario
 
@@ -87,7 +83,7 @@ Output quality: Generated text is detailed and accurate.
 
 #### Scenario 2:
 
-##### Description: 
+##### Description:
 Merge adapter and original model together, then do inference with FP/BF16 on HF transformer.
 
 ##### Inference Results:
@@ -105,7 +101,7 @@ Output quality: Generated text is accurate but includes more context and example
 
 #### Scenario 3:
 
-##### Description: 
+##### Description:
 Based on merged model #1, use bnb to quantize and infer on HF transformer.
 
 ##### Inference Results:
@@ -155,7 +151,7 @@ Scenario 4 may need further optimization to reduce redundancy.
 #### Configure accelerate
 Before to use axolotl run fine tuning, we need set accelerate.
 
-```
+```bash
 (axolotl) root@h100vm:~/axolotl-test# accelerate config
 In which compute environment are you running?
 This machine
@@ -206,7 +202,7 @@ All setting is saved in /root/.cache/huggingface/accelerate/default_config.yaml,
 Create yaml file on Azure GPU VM:
 
 (axolotl-test) root@h100vm:~/axolotl-test# cat 1.yaml
-```
+```text
 base_model: microsoft/Phi-3-mini-4k-instruct
 trust_remote_code: true
 lora_modules_to_save:
@@ -293,7 +289,7 @@ special_tokens:
 
 #### Training Result
 Launch training:
-```
+```text
 (axolotl-test2) root@h100vm:~/axolotl-test# accelerate launch -m axolotl.cli.train 1.yaml
 [2024-06-30 08:58:01,632] [INFO] [comm.py:668:init_distributed] Initializing TorchBackend in DeepSpeed with backend nccl
                                  dP            dP   dP
@@ -304,14 +300,14 @@ Launch training:
       `88888P8 dP'  `dP `88888P' dP `88888P'   dP   dP
 ```      
 Training steps:
-![image](https://github.com/davidsajare/david-share/blob/master/Deep-Learning/Fine-Tuning-Tools-Axolotl-LLaMA-Factory/images/trainingsteps.png)
+<img src="images/trainingsteps.png" width="900" alt="Training steps">
 
 GPU consumption during training:
-![image](https://github.com/davidsajare/david-share/blob/master/Deep-Learning/Fine-Tuning-Tools-Axolotl-LLaMA-Factory/images/phi3minigpu.png)
+<img src="images/phi3minigpu.png" width="900" alt="GPU consumption during training">
 
 
 Check the trained models:
-```
+```text
 root@h100vm:~/axolotl-test/ultrachat-200k-sharegpt1# ls
 adapter_config.json  added_tokens.json  checkpoint-63    config.json  special_tokens_map.json  tokenizer.json  tokenizer.model  tokenizer_config.json
 ```
@@ -319,7 +315,7 @@ adapter_config.json  added_tokens.json  checkpoint-63    config.json  special_to
 ### 4 Inference Scenarios
 
 #### Merge FT Checkpoints with Base Model Code
-```
+```python
 # Base model and adapter paths  
 model_name = "microsoft/Phi-3-mini-4k-instruct"  
 adapter_path = "/root/axolotl-test/ultrachat-200k-sharegpt1/checkpoint-63"  
@@ -384,12 +380,12 @@ try:
 ```
 Merge Result:
 
-![image](https://github.com/davidsajare/david-share/blob/master/Deep-Learning/Fine-Tuning-Tools-Axolotl-LLaMA-Factory/images/mergemodel.png)
+<img src="images/mergemodel.png" width="900" alt="Merge Result">
 
 
 
 #### Scenario 1
-```
+```python
 def load_llm_model(save_dir, gpu_memory_utilization=0.6, disable_sliding_window=True):  
     # Load the fine-tuned model with vllm  
     print(f"Loading LLM model from directory: {save_dir}")  
@@ -458,7 +454,7 @@ if __name__ == "__main__":
 
 
 #### Scenario 2
-```
+```python
 def load_llm_model(save_dir, gpu_memory_utilization=0.9):  
     # Load the fine-tuned model with transformers  
     print(f"Loading LLM model from directory: {save_dir}")  
@@ -543,7 +539,7 @@ if __name__ == "__main__":
 
 ```
 #### Scenario 3
-```
+```python
 def load_llm_model(save_dir):  
     # Load the fine-tuned model with transformers  
     print(f"Loading LLM model from directory: {save_dir}")  
@@ -636,7 +632,7 @@ if __name__ == "__main__":
 ```
 
 #### Scenario 4
-```
+```python
 model_name = "microsoft/Phi-3-mini-4k-instruct"  
 adapter_path = "/root/axolotl-test/ultrachat-200k-sharegpt1/checkpoint-63"  
   
@@ -877,7 +873,7 @@ PP 的出发点截然不同，从层的维度切割模型，每张 GPU 专门负
 
 快速调用示例：
 
-```
+```bash
 # DP模式调用：
 torchrun --nproc-per-node 4 llamafactory-cli train config.json
 
@@ -911,7 +907,7 @@ torchrun --nproc-per-node 4 llamafactory-cli train config.json --fsdp "full_shar
 
 ### Installing LLaMA-Factory
 
-```
+```bash
 mkdir /content/
 cd /content/
 rm -rf LLaMA-Factory
@@ -922,7 +918,7 @@ pip install -e .[torch,bitsandbytes]
 
 
 
-```
+```bash
 cd /content/LLaMA-Factory/
 sed -i 's/{{name}}/Llama-3/g' data/identity.json
 sed -i 's/{{author}}/LLaMA Factory/g' data/identity.json
@@ -930,7 +926,7 @@ sed -i 's/{{author}}/LLaMA Factory/g' data/identity.json
 
 
 
-```
+```bash
 cat train_llama3.json
 {
   "stage": "sft",
@@ -959,13 +955,13 @@ cat train_llama3.json
 
 Start training:
 
-```
+```text
 (llamafactory) root@YOUR-VM:/content/LLaMA-Factory# llamafactory-cli train train_llama3.json
 ```
 
 Training log:
 
-```
+```text
 
 [INFO|2025-05-15 07:22:21] llamafactory.hparams.parser:401 >> Process rank: 0, world size: 1, device: cuda:0, distributed training: False, compute dtype: torch.float16
 tokenizer_config.json: 100%|██████████████████████████████████████████████████████████████████████████████████████████| 51.1k/51.1k [00:00<00:00, 60.6MB/s]
@@ -1321,7 +1317,7 @@ Inference validation:
 
 (llamafactory) root@YOUR-VM:/content/LLaMA-Factory# cat chat_llama3.json 
 
-```
+```json
 {
   "model_name_or_path": "unsloth/llama-3-8b-Instruct-bnb-4bit",
   "adapter_name_or_path": "/content/LLaMA-Factory/llama3_lora",
@@ -1334,7 +1330,7 @@ Inference validation:
 
 (llamafactory) root@YOUR-VM:/content/LLaMA-Factory# llamafactory-cli chat chat_llama3.json
 
-```
+```text
 
 [INFO|2025-05-15 07:55:55] llamafactory.model.model_utils.attention:143 >> Using torch SDPA for faster training and inference.
 [INFO|2025-05-15 07:55:55] llamafactory.model.adapter:143 >> Loaded adapter(s): /content/LLaMA-Factory/llama3_lora
@@ -1351,21 +1347,21 @@ Assistant: 哥德巴赫猜想是指任意一个大于 2 的整数都可以被分
 
 ### Using the Web UI for Fine-Tuning
 
-```
+```bash
 cd /content/LLaMA-Factory/
 GRADIO_SHARE=1 llamafactory-cli webui
 ```
 
 接下来的操作，就可以通过浏览器实现，确实生态十分强大。
 
-![images](https://github.com/xinyuwei-david/david-share/blob/master/Deep-Learning/LLM-Fine-Tuning-and-Alignment/Fine-Tuning-Tools-Axolotl-LLaMA-Factory/images/1.png)
+<img src="images/1.png" width="900" alt="接下来的操作，就可以通过浏览器实现，确实生态十分强大。">
 
-![images](https://github.com/xinyuwei-david/david-share/blob/master/Deep-Learning/LLM-Fine-Tuning-and-Alignment/Fine-Tuning-Tools-Axolotl-LLaMA-Factory/images/2.png)
+<img src="images/2.png" width="447" alt="Using the Web UI for Fine-Tuning：配图">
 
-![images](https://github.com/xinyuwei-david/david-share/blob/master/Deep-Learning/LLM-Fine-Tuning-and-Alignment/Fine-Tuning-Tools-Axolotl-LLaMA-Factory/images/3.png)
+<img src="images/3.png" width="553" alt="Using the Web UI for Fine-Tuning：配图">
 
-![images](https://github.com/xinyuwei-david/david-share/blob/master/Deep-Learning/LLM-Fine-Tuning-and-Alignment/Fine-Tuning-Tools-Axolotl-LLaMA-Factory/images/4.png)
+<img src="images/4.png" width="900" alt="Using the Web UI for Fine-Tuning：配图">
 
-![images](https://github.com/xinyuwei-david/david-share/blob/master/Deep-Learning/LLM-Fine-Tuning-and-Alignment/Fine-Tuning-Tools-Axolotl-LLaMA-Factory/images/5.png)
+<img src="images/5.png" width="900" alt="Using the Web UI for Fine-Tuning：配图">
 
-![images](https://github.com/xinyuwei-david/david-share/blob/master/Deep-Learning/LLM-Fine-Tuning-and-Alignment/Fine-Tuning-Tools-Axolotl-LLaMA-Factory/images/6.png)
+<img src="images/6.png" width="900" alt="Using the Web UI for Fine-Tuning：配图">

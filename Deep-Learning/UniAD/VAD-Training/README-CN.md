@@ -1,10 +1,6 @@
 # VAD :**向量化场景表征**在多传感器 3D 感知中的落地
 
-[![Area: Deep Learning](https://img.shields.io/badge/Area-Deep%20Learning-0078D4)](../../README.MD) ![Type: Article](https://img.shields.io/badge/Type-Article-6E7781) ![Language: English · 中文](https://img.shields.io/badge/Language-English%20%C2%B7%20%E4%B8%AD%E6%96%87-8250DF) [![License: MIT](https://img.shields.io/badge/License-MIT-yellow)](../../../LICENSE)
-
-> **作者**: 魏新宇 (Xinyu Wei) — Microsoft AI Lead Senior System Engineer
-
-[English](readme.md) | **中文**
+作者：魏新宇 · [English](readme.md) · 返回 [UniAD README](../README-CN.md)
 
 Vectorized Scene Representation for Efficient Autonomous Driving
 
@@ -42,7 +38,7 @@ Vectorized Scene Representation for Efficient Autonomous Driving
 | RADAR  | Radio Detection And Ranging | 无线电（毫米波、厘米波） | 毫米波雷达、车载雷达 |
 | LiDAR  | Light Detection And Ranging | 激光（近红外、可见光）   | 激光雷达、激光测距仪 |
 
-![images](https://github.com/xinyuwei-david/david-share/blob/master/Deep-Learning/UniAD/VAD-Training/images/1.png)
+<img src="images/1.png" width="900" alt="LiDAR 派（“我只相信毫米级深度”）：配图">
 
 因此：
 
@@ -73,7 +69,7 @@ Vectorized Scene Representation for Efficient Autonomous Driving
    旋转部件含编码器，记录当前水平角度 θ、垂直角度 φ。
    于是就得到三维坐标：
 
-   ```
+   ```text
    x = d · cosφ · cosθ
    y = d · cosφ · sinθ
    z = d · sinφ
@@ -83,7 +79,7 @@ Vectorized Scene Representation for Efficient Autonomous Driving
 
    每发一个脉冲得到一个 (x,y,z,反射强度) 点；一帧数万个点，就是 **点云**。
 
-   ![images](https://github.com/xinyuwei-david/david-share/blob/master/Deep-Learning/UniAD/VAD-Training/images/2.png)
+   <img src="images/2.png" width="900" alt="每发一个脉冲得到一个 (x,y,z,反射强度) 点；一帧数万个点，就是 点云。">
 
 ### 为什么自动驾驶喜欢用 LiDAR
 
@@ -105,7 +101,7 @@ LiDAR 模型大致分三类：
 3D 检测指标上，单 LiDAR 至今仍优于同尺寸纯视觉；
 但缺少颜色、纹理、上下文，对 traffic-sign、work-zone 识别力弱。
 
-![images](https://github.com/xinyuwei-david/david-share/blob/master/Deep-Learning/UniAD/VAD-Training/images/3.png)
+<img src="images/3.png" width="900" alt="但缺少颜色、纹理、上下文，对 traffic-sign、work-zone 识别力弱。">
 
 ### 融合派（VAD 代表）
 
@@ -123,7 +119,7 @@ VAD 采用 **BEV 级融合 + 时序 ConvGRU**，最后通过 **Vectorization Hea
 
 ------
 
-## ⚙️ 一、融合层面（传感器数据整合）：
+## 一、融合层面（传感器数据整合）：
 
 同时使用了「多摄像头」和「LiDAR 激光雷达」的信息进行融合：
 
@@ -137,7 +133,7 @@ VAD 采用 **BEV 级融合 + 时序 ConvGRU**，最后通过 **Vectorization Hea
 
 ------
 
-## 📌 二、规划层面（从密集栅格到向量化表示）：
+## 二、规划层面（从密集栅格到向量化表示）：
 
 融合后的密集栅格网格虽信息详尽，但数据量庞大且难以高效利用，VAD 随后进一步将这些数据**向量化**为折线表示：
 
@@ -163,7 +159,7 @@ VAD 采用 **BEV 级融合 + 时序 ConvGRU**，最后通过 **Vectorization Hea
 
 ------
 
-## 📐 VAD向量化具体要素与实例举例：
+## VAD向量化具体要素与实例举例：
 
 | 被向量化的元素                  | 数据来源               | 为什么向量化                               | 实例举例（折线表示）                               |
 | ------------------------------- | ---------------------- | ------------------------------------------ | -------------------------------------------------- |
@@ -174,7 +170,7 @@ VAD 采用 **BEV 级融合 + 时序 ConvGRU**，最后通过 **Vectorization Hea
 
 ------
 
-## ✨ 向量化前后数据量对比（直观表示）：
+## 向量化前后数据量对比（直观表示）：
 
 | 数据形式          | 数据表示形式                                                 | 数据大小（内存占用） | 易解释性 | 效率与速度    |
 | ----------------- | ------------------------------------------------------------ | -------------------- | -------- | ------------- |
@@ -183,7 +179,7 @@ VAD 采用 **BEV 级融合 + 时序 ConvGRU**，最后通过 **Vectorization Hea
 
 **完整明确的数据举例**：
 
-```
+```text
 Map Vectors     100条×20点×2坐标点(float)
 Motion Vectors  15辆车×6点×2坐标点(float)
 Ego Vector      自车轨迹6点×2坐标点(float)
@@ -193,11 +189,11 @@ Ego Vector      自车轨迹6点×2坐标点(float)
 
 ------
 
-## 📋 总结一句话（VAD 核心思想）：
+## 总结一句话（VAD 核心思想）：
 
 VAD 真正的创新之处并不是简单旧式数据叠加，而是采用两个阶段清晰有效的流程：
 
-```
+```text
 摄像头多视角图像 + LiDAR点云
         ↓ 融合为BEV精确栅格表示（密集栅格形式）
         ↓ 进一步精简为折线“向量表示”
@@ -211,7 +207,7 @@ VAD 真正的创新之处并不是简单旧式数据叠加，而是采用两个�
 
 ------
 
-## 🚩 总结 VAD 核心创新与价值：
+## 总结 VAD 核心创新与价值：
 
 VAD 真正的“向量化”，并非直接处理原始图片或LiDAR点，而是：
 
@@ -221,7 +217,7 @@ VAD 真正的“向量化”，并非直接处理原始图片或LiDAR点，而�
 
 ## VAD 总体工作流程
 
-![images](https://github.com/xinyuwei-david/david-share/blob/master/Deep-Learning/UniAD/VAD-Training/images/5.png)
+<img src="images/5.png" width="900" alt="VAD 总体工作流程：配图">
 
 1. **左侧：感知 Backbone**
    - 多视角相机图片先进入 BEV Encoder（ResNet+Lift-Splat 已在前文解释）。
@@ -240,7 +236,7 @@ VAD 真正的“向量化”，并非直接处理原始图片或LiDAR点，而�
 
 ## 三条向量级安全约束
 
-![images](https://github.com/xinyuwei-david/david-share/blob/master/Deep-Learning/UniAD/VAD-Training/images/5.png)
+<img src="images/5.png" width="900" alt="三条向量级安全约束：配图">
 
 1. **Ego-Agent Collision Constraint**
    - 黄色箭头给了横向（Lateral）和纵向（Longitudinal）两条安全线。
@@ -258,7 +254,7 @@ VAD 真正的“向量化”，并非直接处理原始图片或LiDAR点，而�
 
 ## 真实跑车画面 & 折线输出
 
-![images](https://github.com/xinyuwei-david/david-share/blob/master/Deep-Learning/UniAD/VAD-Training/images/6.png)
+<img src="images/6.png" width="900" alt="真实跑车画面 &amp; 折线输出：配图">
 
 每一行展示 **六路原始相机画面 + BEV 折线图**，帮助你把“看到什么”与“VAD 输出什么”对齐。
 
@@ -348,7 +344,7 @@ VAD 真正的“向量化”，并非直接处理原始图片或LiDAR点，而�
 5. **加角度**
    读编码器得 θ、φ，三角换算
 
-   ```
+   ```text
    x = d·cosφ·cosθ
    y = d·cosφ·sinθ
    z = d·sinφ
@@ -380,7 +376,7 @@ VAD 真正的“向量化”，并非直接处理原始图片或LiDAR点，而�
 
 1. 还原到相机坐标：
 
-   ```
+   ```python
    X_cam = (u - cx) * d / fx = 2.9 m
    Y_cam = (v - cy) * d / fy = 1.2 m
    Z_cam = d = 20 m
@@ -390,7 +386,7 @@ VAD 真正的“向量化”，并非直接处理原始图片或LiDAR点，而�
 
 2. 外参变换到车体坐标：
 
-   ```
+   ```python
    X_car = 2.9,  Y_car = 1.2,  Z_car = 18.5
    ```
 
@@ -398,7 +394,7 @@ VAD 真正的“向量化”，并非直接处理原始图片或LiDAR点，而�
 
 3. BEV 网格分辨率 0.2 m：
 
-   ```
+   ```python
    i = round(X/0.2)=15,  j = round(Z/0.2)=92
    ```
 
@@ -480,7 +476,7 @@ ConvGRU 将历史 BEV (H_{t−3} … H_{t−1}) 记忆成 H_t，纵向插值速�
 
 ### 6.1 nuScenes 核心字段
 
-```
+```text
 {
   "translation": [35.4, -18.2, 1.01],   // xyz (m)
   "size": [4.21, 1.82, 1.55],           // l w h
@@ -500,7 +496,7 @@ ConvGRU 将历史 BEV (H_{t−3} … H_{t−1}) 记忆成 H_t，纵向插值速�
 
 脚本片段：
 
-```
+```python
 def lyft2nusc(box_lyft):
     # lyft yaw 0° 指 x-forward，nusc yaw 0° 指 y-forward
     swap = rot_z(pi/2)

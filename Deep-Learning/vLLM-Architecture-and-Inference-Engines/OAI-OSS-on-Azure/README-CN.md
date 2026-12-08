@@ -1,16 +1,12 @@
 # Azure 上的 OpenAI OSS 模型
 
-[![Area: Deep Learning](https://img.shields.io/badge/Area-Deep%20Learning-0078D4)](../../README.MD) ![Type: Code](https://img.shields.io/badge/Type-Code-2E7D32) ![Language: English · 中文](https://img.shields.io/badge/Language-English%20%C2%B7%20%E4%B8%AD%E6%96%87-8250DF) [![License: MIT](https://img.shields.io/badge/License-MIT-yellow)](../../../LICENSE)
-
-> **作者**: 魏新宇 (Xinyu Wei) — Microsoft AI Lead Senior System Engineer
-
-[English](readme.md) | **中文**
+作者：魏新宇 · [English](readme.md) · 返回 [vLLM-Architecture-and-Inference-Engines README](../README-CN.md)
 
 **gpt-oss-120b** 模型在核心推理基准上与 OpenAI o4-mini 基本持平，而且只需**一块 80 GB GPU** 就能高效运行。
 
 **gpt-oss-20b** 模型在常见基准上的表现与 OpenAI o3‑mini 相近，只需 **16 GB 内存**就能在边缘设备上运行，适合端侧场景、本地推理，或者在没有昂贵基础设施的条件下快速迭代。两款模型在工具使用、few-shot function calling、CoT 推理（见 Tau-Bench 智能体评测套件的结果）和 HealthBench 上也表现很强（甚至超过 OpenAI o1、GPT‑4o 等闭源模型）。
 
-![图片](https://github.com/xinyuwei-david/david-share/blob/master/Deep-Learning/vLLM-Architecture-and-Inference-Engines/OAI-OSS-on-Azure/images/30.png)
+<img src="images/30.png" width="900" alt="gpt-oss-20b 模型在常见基准上的表现与 OpenAI o3‑mini 相近，只需 16 GB 内存就能在边缘设备上运行，适合端侧场景、本地推理，或者在没有昂贵基础设施的条件下快速迭代。两款模型在工具使用、few-shot function calling、CoT 推理（见 Tau-Bench 智能体评测套件的结果）和 HealthBench 上也表现很强（甚至超过 OpenAI o1、GPT‑4o 等闭源模型）。">
 
 | **模型**     | **层数**   | **总参数量**     | **每个 token 的激活参数量** | **专家总数**      | **每个 token 的激活专家数**  | **上下文长度**     |
 | ------------ | ---------- | ---------------- | --------------------------- | ----------------- | ---------------------------- | ------------------ |
@@ -21,7 +17,7 @@ gpt-oss-20b 和 gpt-oss-120b 都在原始的全精度训练完成后，做了训
 
 *https://huggingface.co/openai/gpt-oss-120b/blob/main/config.json*
 
-```
+```text
   "quantization_config": {
     "modules_to_not_convert": [
       "model.layers.*.self_attn",
@@ -35,7 +31,7 @@ gpt-oss-20b 和 gpt-oss-120b 都在原始的全精度训练完成后，做了训
 
 https://huggingface.co/openai/gpt-oss-20b/blob/main/config.json
 
-```
+```text
   "quantization_config": {
     "modules_to_not_convert": [
       "model.layers.*.self_attn",
@@ -65,9 +61,9 @@ OAI-OSS 模型的加载方式：
 
 MXFP4 属于量化感知训练（Quantization Aware Training，QAT），而不是训练后量化（post-training quantization，PTQ）。
 
-![图片](https://github.com/xinyuwei-david/david-share/blob/master/Deep-Learning/vLLM-Architecture-and-Inference-Engines/OAI-OSS-on-Azure/images/31.png)
+<img src="images/31.png" width="370" alt="MXFP4 属于量化感知训练（Quantization Aware Training，QAT），而不是训练后量化（post-training quantization，PTQ）。">
 
-![图片](https://github.com/xinyuwei-david/david-share/blob/master/Deep-Learning/vLLM-Architecture-and-Inference-Engines/OAI-OSS-on-Azure/images/32.png)
+<img src="images/32.png" width="414" alt="QAT 与 PTQ：配图">
 
 | 上图的 QAT 流程                                     | 下图的 QAT 流程                                         | 含义                                                         |
 | --------------------------------------------------- | ------------------------------------------------------- | ------------------------------------------------------------ |
@@ -76,11 +72,11 @@ MXFP4 属于量化感知训练（Quantization Aware Training，QAT），而不�
 | **在模拟量化的条件下训练或微调**                    | **用直通估计器（STE）做反向传播**                       | 用 STE 让梯度穿过伪量化这一步，更新高精度的 master weights，让它们在学习下游任务的同时适应量化带来的误差。 |
 | **导出量化模型**                                    | **导出的 MXFP4 QAT ckpt**                               | 微调完成后，把更新过的高精度权重重新量化成目标低精度格式（MXFP4），用于部署。 |
 
-![图片](https://github.com/xinyuwei-david/david-share/blob/master/Deep-Learning/vLLM-Architecture-and-Inference-Engines/OAI-OSS-on-Azure/images/33.png)
+<img src="images/33.png" width="874" alt="QAT 与 PTQ：配图">
 
 ### MXFP4（**Microscaling**）
 
-![图片](https://github.com/xinyuwei-david/david-share/blob/master/Deep-Learning/vLLM-Architecture-and-Inference-Engines/OAI-OSS-on-Azure/images/13.png)
+<img src="images/13.png" width="900" alt="MXFP4（Microscaling）：配图">
 
 | 特性                      | MXFP4                                                        | 传统 INT4（包括 GPTQ/AWQ/NF4）                              |
 | ------------------------- | ------------------------------------------------------------ | ----------------------------------------------------------- |
@@ -94,7 +90,7 @@ MXFP4 属于量化感知训练（Quantization Aware Training，QAT），而不�
 
 假设有 8 个数（实际中 MX 一组是 32 个数，这里用一个小样本来演示）：
 
-```
+```json
 [1.0, 0.9, 1.1, 0.95, 1.05, 1.0, 0.92, 100.0]
 ```
 
@@ -107,7 +103,7 @@ MXFP4 属于量化感知训练（Quantization Aware Training，QAT），而不�
 - 小数值：1.0 / 6.67 ≈ 0.15 → 量化为 0 → 反量化回来还是 0
 - 结果：
 
-```
+```json
 [0, 0, 0, 0, 0, 0, 0, 100]
 ```
 
@@ -123,7 +119,7 @@ MXFP4 属于量化感知训练（Quantization Aware Training，QAT），而不�
 - X = 2^(floor(log2(100 / 6.0))) ≈ 16
 - 除以 X 之后：
 
-```
+```text
 [0.0625, ..., 6.25]
 ```
 
@@ -131,7 +127,7 @@ MXFP4 属于量化感知训练（Quantization Aware Training，QAT），而不�
 
 - 量化：
 
-```
+```text
 P_i ≈ [0.0625, ..., 6.0 (saturated)]
 ```
 
@@ -139,7 +135,7 @@ P_i ≈ [0.0625, ..., 6.0 (saturated)]
 
 - 反量化：
 
-```
+```text
 [1.0, 1.0, ..., 96.0]
 ```
 
@@ -159,7 +155,7 @@ P_i ≈ [0.0625, ..., 6.0 (saturated)]
 
 假设有 8 个数（实际中 MX 一组有 32 个数，这里用一个小样本来演示）：
 
-```
+```json
 [1.0, 0.9, 1.1, 0.95, 1.05, 1.0, 0.92, 100.0]
 ```
 
@@ -170,7 +166,7 @@ P_i ≈ [0.0625, ..., 6.0 (saturated)]
 - 小数值：1.0 / 6.67 ≈ 0.15 → 量化为 0 → 反量化回来还是 0
 - 结果：
 
-```
+```json
 [0, 0, 0, 0, 0, 0, 0, 100]
 ```
 
@@ -184,19 +180,19 @@ P_i ≈ [0.0625, ..., 6.0 (saturated)]
 - X = 2^(floor(log2(100 / 6.0))) ≈ 16
 - 除以 X 之后：
 
-```
+```text
 [0.0625, ..., 6.25]
 ```
 
 - 量化：
 
-```
+```text
 P_i ≈ [0.0625, ..., 6.0 (saturated)]
 ```
 
 - 反量化：
 
-```
+```text
 [1.0, 1.0, ..., 96.0]
 ```
 
@@ -208,7 +204,7 @@ P_i ≈ [0.0625, ..., 6.0 (saturated)]
 | 量化后      | [0, ..., 15]    | [0.0625, ..., 6.0]  |
 | 反量化后    | [0, ..., 100]   | [1.0, ..., 96.0]    |
 
-```
+```text
 [ INT4 (无符号示例) ]                 [ E2M1 (FP4) ]
 
 b3..b0 → 整数值 (0~15)               S: 符号位 (0=正, 1=负)
@@ -226,7 +222,7 @@ b3..b0 → 整数值 (0~15)               S: 符号位 (0=正, 1=负)
 
 在 GPT‑OSS 的推理路径中（尤其是用 `vLLM` 时），**sink token** 是插在输入序列最开头的一个特殊 token。
 
-![图片](https://github.com/xinyuwei-david/david-share/blob/master/Deep-Learning/vLLM-Architecture-and-Inference-Engines/OAI-OSS-on-Azure/images/14.png)
+<img src="images/14.png" width="900" alt="在 GPT‑OSS 的推理路径中（尤其是用 vLLM 时），sink token 是插在输入序列最开头的一个特殊 token。">
 
 它有两个关键作用：
 
@@ -312,35 +308,35 @@ GPT-OSS 的推理逻辑引入了 sink token。sink token 需要 FlashAttention-3
 
 这部分测试我只在 Ollama 上用了一块 A10 GPU。加载模型之前：
 
-![图片](https://github.com/xinyuwei-david/david-share/blob/master/Deep-Learning/vLLM-Architecture-and-Inference-Engines/OAI-OSS-on-Azure/images/1.png)
+<img src="images/1.png" width="900" alt="这部分测试我只在 Ollama 上用了一块 A10 GPU。加载模型之前">
 
 ### **Ollama**
 
-```
+```bash
 ollama run gpt-oss:20b
 ```
 
 加载 20B 模型之后：
 
-![图片](https://github.com/xinyuwei-david/david-share/blob/master/Deep-Learning/vLLM-Architecture-and-Inference-Engines/OAI-OSS-on-Azure/images/2.png)
+<img src="images/2.png" width="900" alt="加载 20B 模型之后">
 
 **推理过程中：**
 
-![图片](https://github.com/xinyuwei-david/david-share/blob/master/Deep-Learning/vLLM-Architecture-and-Inference-Engines/OAI-OSS-on-Azure/images/3.png)
+<img src="images/3.png" width="900" alt="推理过程中">
 
 ***点击下面的图片，在 YouTube 上观看我的演示视频***：
-[![BitNet-demo1](https://raw.githubusercontent.com/xinyuwei-david/david-share/refs/heads/master/IMAGES/6.webp)](https://youtu.be/SuMhR0UZyOM)
+<a href="https://youtu.be/SuMhR0UZyOM"><img src="../../../IMAGES/6.webp" width="650" alt="BitNet-demo1"></a>
 
 用 Ollama 推理时的大致性能如下：
 
-```
+```text
  TTFT < 1s
  Throughput: 45~55 tokens/s
 ```
 
 测试时用的脚本：
 
-```
+```python
 import requests, time, json
 
 MODEL = "gpt-oss:20b"
@@ -379,7 +375,7 @@ print(f"TTFT: {ttft:.3f}s, Tokens: {token_count}, Throughput: {throughput:.2f} t
 
 vLLM 还提供了一个新的容器镜像 vllm/vllm-openai:gptoss，可以运行在 AKS + KAITO + Azure Spot VM 上。
 
-![图片](https://github.com/xinyuwei-david/david-share/blob/master/Deep-Learning/vLLM-Architecture-and-Inference-Engines/OAI-OSS-on-Azure/images/29.png)
+<img src="images/29.png" width="900" alt="vLLM 还提供了一个新的容器镜像 vllm/vllm-openai:gptoss，可以运行在 AKS + KAITO + Azure Spot VM 上。">
 
 **为什么在 AKS 上用 KAITO？**
 
@@ -411,7 +407,7 @@ vLLM 还提供了一个新的容器镜像 vllm/vllm-openai:gptoss，可以运行
 
 从零开始的完整脚本：
 
-```
+```text
 (base) root@linuxworkvm:~# cat deploy_aks_a100_spot.sh
 ```
 
@@ -499,7 +495,7 @@ curl -s -X POST "http://${IP}:5000/v1/chat/completions" -H "Content-Type: applic
 
 这个脚本的输出：
 
-```
+```text
 (base) root@linuxworkvm:~# bash deploy_aks_a100_spot.sh
 Merged "kaito-aks-54403" as current context in /root/.kube/config
 daemonset.apps/kaito-nvidia-device-plugin-daemonset patched
@@ -547,7 +543,7 @@ The user asks: "What is Kubernetes?" They want an explanation. We should provide
 
 完整的测试脚本：
 
-```
+```text
 (base) root@linuxworkvm:~# kubectl get svc
 NAME            TYPE           CLUSTER-IP     EXTERNAL-IP      PORT(S)          AGE
 kubernetes      ClusterIP      10.0.0.1       <none>           443/TCP          51m
@@ -557,11 +553,11 @@ vllm-a100-svc   LoadBalancer   10.0.120.197   <your-vm-public-ip>   5000:31196/T
 
 测试推理：
 
-```
+```bash
 cat script.sh
 ```
 
-```
+```bash
 #!/usr/bin/env bash
 set -euo pipefail
 
@@ -667,7 +663,7 @@ echo "Done"
 
 运行脚本：
 
-```
+```text
 #kubectl get svc
 #IP=<your-vm-public-ip> bash script.sh
 ```
@@ -675,7 +671,7 @@ echo "Done"
 
 
 ***点击下面的图片，在 YouTube 上观看我的演示视频***：
-[![BitNet-demo1](https://raw.githubusercontent.com/xinyuwei-david/david-share/refs/heads/master/IMAGES/6.webp)](https://youtu.be/oHPu2-ly9Y8)
+<a href="https://youtu.be/oHPu2-ly9Y8"><img src="../../../IMAGES/6.webp" width="650" alt="BitNet-demo1"></a>
 
 
 
@@ -687,14 +683,14 @@ echo "Done"
 
 借助 Ollama，gpt-oss-20b 模型也能在 Azure CPU VM 上运行。它需要 14 GB 以上的内存和 8 核 CPU，VM 配置如下图所示：
 
-![图片](https://github.com/xinyuwei-david/david-share/blob/master/Deep-Learning/vLLM-Architecture-and-Inference-Engines/OAI-OSS-on-Azure/images/15.png)
+<img src="images/15.png" width="588" alt="借助 Ollama，gpt-oss-20b 模型也能在 Azure CPU VM 上运行。它需要 14 GB 以上的内存和 8 核 CPU，VM 配置如下图所示">
 
 ***点击下面的图片，在 YouTube 上观看我的演示视频***：
-[![BitNet-demo1](https://raw.githubusercontent.com/xinyuwei-david/david-share/refs/heads/master/IMAGES/6.webp)](https://youtu.be/aAYb_v7wsEs)
+<a href="https://youtu.be/aAYb_v7wsEs"><img src="../../../IMAGES/6.webp" width="650" alt="BitNet-demo1"></a>
 
 用 Ollama 推理时的大致性能如下：
 
-```
+```text
  Throughput: < 10 tokens/s
 ```
 
@@ -708,19 +704,19 @@ echo "Done"
 
 加载模型之前：
 
-![图片](https://github.com/xinyuwei-david/david-share/blob/master/Deep-Learning/vLLM-Architecture-and-Inference-Engines/OAI-OSS-on-Azure/images/4.png)
+<img src="images/4.png" width="900" alt="加载模型之前">
 
 **加载模型：**
 
-```
+```bash
 vllm serve openai/gpt-oss-20b
 ```
 
-![图片](https://github.com/xinyuwei-david/david-share/blob/master/Deep-Learning/vLLM-Architecture-and-Inference-Engines/OAI-OSS-on-Azure/images/6.png)
+<img src="images/6.png" width="900" alt="在 Azure H100 GPU VM 上运行 gpt-oss-20b：配图">
 
 (oss-20b-tgi) root@YOUR-VM:~# cat stress_test.py 
 
-```
+```bash
 #!/usr/bin/env python3
 # stress_test.py
 """
@@ -964,22 +960,22 @@ if __name__ == "__main__":
 
 测试过程中：
 
-```
+```text
 x (oss-20b-tgi) root@YOUR-VM:~# python stress_test.py --concurrency 256 --requests 2000     --prompt "Explain quantum mechanics in one paragraph."   --max-tokens 256
 ```
 
-![图片](https://github.com/xinyuwei-david/david-share/blob/master/Deep-Learning/vLLM-Architecture-and-Inference-Engines/OAI-OSS-on-Azure/images/7.png)
+<img src="images/7.png" width="900" alt="在 Azure H100 GPU VM 上运行 gpt-oss-20b：配图">
 
 ***点击下面的图片，在 YouTube 上观看我的演示视频***：
-[![BitNet-demo1](https://raw.githubusercontent.com/xinyuwei-david/david-share/refs/heads/master/IMAGES/6.webp)](https://youtu.be/kYDJDIWX9xw)
+<a href="https://youtu.be/kYDJDIWX9xw"><img src="../../../IMAGES/6.webp" width="650" alt="BitNet-demo1"></a>
 
 
 
-```
+```text
 (oss-20b-tgi) root@YOUR-VM:~# python stress_test.py --concurrency 256 --requests 2000     --prompt "Explain quantum mechanics in one paragraph."   --max-tokens 256
 ```
 
-```
+```text
 Start stress test: 2000 requests  | concurrency=256 | max_tokens=256
 100%|████████████████████████████████████████████████████████████████████████████████████████████████████████| 2000/2000 [01:06<00:00, 29.92it/s]
 
@@ -999,25 +995,25 @@ Done.
 
 通过 vLLM 加载模型
 
-```
+```text
 (gpt-oss) root@YOUR-VM:~# vllm serve openai/gpt-oss-120b
 ```
 
 模型加载完成后：
 
-![图片](https://github.com/xinyuwei-david/david-share/blob/master/Deep-Learning/vLLM-Architecture-and-Inference-Engines/OAI-OSS-on-Azure/images/8.png)
+<img src="images/8.png" width="900" alt="模型加载完成后">
 
 使用 stress_test.py，只需把 "model": "openai/gpt-oss-20b", 改成 "model": "openai/gpt-oss-120b"。
 
-```
+```text
 (gpt-oss) root@YOUR-VM:~# python stress_test-120b.py --concurrency 256 --requests 2000     --prompt "Explain quantum mechanics in one paragraph."   --max-tokens 128
 ```
 
-![图片](https://github.com/xinyuwei-david/david-share/blob/master/Deep-Learning/vLLM-Architecture-and-Inference-Engines/OAI-OSS-on-Azure/images/9.png)
+<img src="images/9.png" width="900" alt="在 Azure H100 GPU VM 上用 gpt-oss-120b 推理：配图">
 
 结果：
 
-```
+```text
 RESULTS
 Total wall-clock time :    60.73  s
 Requests / second     :     32.9  req/s
@@ -1030,22 +1026,22 @@ Done.
 
 真实推理案例：
 
-```
+```text
 (gpt-oss) root@YOUR-VM:~# python run_local_llm.py "Please write me a Python program that can run directly in the terminal. This program should be a Tetris game with a colorful interface, and allow the player to control the direction of the blocks, game screen should has a clear border, run without any error."
 ```
 
 ***点击下面的图片，在 YouTube 上观看我的演示视频***：
-[![BitNet-demo1](https://raw.githubusercontent.com/xinyuwei-david/david-share/refs/heads/master/IMAGES/6.webp)](https://youtu.be/MQeVIcaIp1Y)
+<a href="https://youtu.be/MQeVIcaIp1Y"><img src="../../../IMAGES/6.webp" width="650" alt="BitNet-demo1"></a>
 
 **代码**
 
-```
+```bash
 cat run_local_llm.py
 ```
 
 详细内容：
 
-```
+```bash
 #!/usr/bin/env python3
 """
 简易命令行调用本地 vLLM (OpenAI 兼容) 的脚本
@@ -1127,17 +1123,17 @@ if __name__ == "__main__":
 
 OpenAI-oss-120b 已经在 Azure AI Foundry 上发布，可以非常方便地一键部署。
 
-![图片](https://github.com/xinyuwei-david/david-share/blob/master/Deep-Learning/vLLM-Architecture-and-Inference-Engines/OAI-OSS-on-Azure/images/10.png)
+<img src="images/10.png" width="900" alt="OpenAI-oss-120b 已经在 Azure AI Foundry 上发布，可以非常方便地一键部署。">
 
-![图片](https://github.com/xinyuwei-david/david-share/blob/master/Deep-Learning/vLLM-Architecture-and-Inference-Engines/OAI-OSS-on-Azure/images/11.png)
+<img src="images/11.png" width="900" alt="在 Azure AI Foundry 上运行 gpt-oss-120b：配图">
 
-![图片](https://github.com/xinyuwei-david/david-share/blob/master/Deep-Learning/vLLM-Architecture-and-Inference-Engines/OAI-OSS-on-Azure/images/12.png)
+<img src="images/12.png" width="900" alt="在 Azure AI Foundry 上运行 gpt-oss-120b：配图">
 
 ## gpt-oss-20b 监督微调：反面案例
 
 gpt-oss 的 SFT 整体流程如下：
 
-![图片](https://github.com/xinyuwei-david/david-share/blob/master/Deep-Learning/vLLM-Architecture-and-Inference-Engines/OAI-OSS-on-Azure/images/28.png)
+<img src="images/28.png" width="795" alt="gpt-oss 的 SFT 整体流程如下">
 
 在这部分演示中，我会按下面的流程对 gpt-oss 做 SFT。
 
@@ -1145,18 +1141,18 @@ gpt-oss 的 SFT 整体流程如下：
 
 图中的方法没有问题，可以跑通；但把模型权重文件从 FP16 GGUF 量化成 MXFP4-MoE GGUF **（没有办法量化回 MXFP4）** 时，准确率会明显下降。Unslotsh 的文档也提到了类似的观点。因此，模型微调完成后，可以考虑用 MXFP4 加载基座模型、用 FP16 加载 adapter，这样既能保证准确率，又能节省显存。
 
-![图片](https://github.com/xinyuwei-david/david-share/blob/master/Deep-Learning/vLLM-Architecture-and-Inference-Engines/OAI-OSS-on-Azure/images/25.png)
+<img src="images/25.png" width="900" alt="图中的方法没有问题，可以跑通；但把模型权重文件从 FP16 GGUF 量化成 MXFP4-MoE GGUF （没有办法量化回 MXFP4） 时，准确率会明显下降。Unslotsh 的文档也提到了类似的观点。因此，模型微调完成后，可以考虑用 MXFP4 加载基座模型、用 FP16 加载 adapter，这样既能保证准确率，又能节省显存。">
 
 安装所需的包
 
-```
+```bash
 pip install --upgrade transformers accelerate optimum
 
 ```
 
 添加 openai/gpt-oss-20b 并做反量化：
 
-```
+```python
 import torch
 from transformers import AutoModelForCausalLM, Mxfp4Config
 
@@ -1172,7 +1168,7 @@ model = AutoModelForCausalLM.from_pretrained(
 ).to("cuda:0")
 ```
 
-```
+```python
 messages = [
     {"role": "user", "content": "¿Cuál es el capital de Australia?"},
 ]
@@ -1190,7 +1186,7 @@ print(response)
 
 设置使用 LoRA 的 SFT 模式：
 
-```
+```python
 from peft import LoraConfig, get_peft_model
 
 peft_config = LoraConfig(
@@ -1212,7 +1208,7 @@ peft_model.print_trainable_parameters()
 
 设置 SFT 训练参数：
 
-```
+```python
 from trl import SFTConfig
 
 training_args = SFTConfig(
@@ -1232,7 +1228,7 @@ training_args = SFTConfig(
 )
 ```
 
-```
+```python
 from trl import SFTTrainer
 
 trainer = SFTTrainer(
@@ -1246,7 +1242,7 @@ trainer.train()
 
 SFT 结果：
 
-```
+```text
 [63/63 17:08, Epoch 1/1]
 Step	Training Loss
 1	1.975800
@@ -1315,12 +1311,12 @@ Step	Training Loss
 
 ```
 
-```
+```text
 trainer.save_model(training_args.output_dir)
 trainer.push_to_hub(dataset_name="HuggingFaceH4/Multilingual-Thinking")
 ```
 
-```
+```python
 from transformers import AutoModelForCausalLM, AutoTokenizer
 from peft import PeftModel
 
@@ -1352,7 +1348,7 @@ print(f"✅ 模型合并完成并保存到 {output_dir}")
 
 
 
-```
+```text
 MXFP4 quantization requires triton >= 3.4.0 and kernels installed, we will default to dequantizing the model to bf16
 Loading checkpoint shards: 100%
  3/3 [02:56<00:00, 53.50s/it]
@@ -1363,7 +1359,7 @@ Loading checkpoint shards: 100%
 
 
 
-```
+```python
 from transformers import AutoModelForCausalLM, Mxfp4Config
 
 input_dir = "./merged_bf16_model"   # 全精度模型
@@ -1383,7 +1379,7 @@ print(f"✅ MXFP4 模型已保存到 {output_dir}")
 
 
 
-```
+```text
 Loading checkpoint shards: 100%
  9/9 [07:02<00:00, 42.84s/it]
 ✅ MXFP4 模型已保存到 ./merged_mxfp4_model
@@ -1391,7 +1387,7 @@ Loading checkpoint shards: 100%
 
 检查量化后的模型：
 
-```
+```text
 (base) root@YOUR-VM:~# ls -al merged_mxfp4_model
 total 81698556
 drwxr-xr-x  2 root root       4096 Aug 19 06:23 .
@@ -1428,7 +1424,7 @@ drwx------ 84 root root       4096 Aug 19 06:16 ..
 
 编译 llama.cpp 工具：
 
-```
+```bash
 sudo apt install -y git cmake build-essential
 pip install sentencepiece
 git clone https://github.com/ggerganov/llama.cpp.git
@@ -1441,7 +1437,7 @@ make -j$(nproc)
 
 编译结果：
 
-```
+```text
 [ 98%] Built target llama-tts
 [ 99%] Linking CXX executable ../bin/test-chat
 [ 99%] Built target test-chat
@@ -1454,11 +1450,11 @@ make -j$(nproc)
 
 把 HF 模型转换成 llama.cpp 的 FP16 BIN 文件：
 
-```
+```text
 (gpt-oss) root@YOUR-VM:~# python3 ~/llama.cpp/convert_hf_to_gguf.py     ./merged_bf16_model     --outfile merged_fp16.gguf --outtype f16
 ```
 
-```
+```text
 {#- Generation prompt #}
 {%- if add_generation_prompt -%}
 <|start|>assistant
@@ -1471,7 +1467,7 @@ INFO:hf-to-gguf:Model successfully exported to merged_fp16.gguf
 
 检查 merged_fp16.gguf：
 
-```
+```text
 (gpt-oss) root@YOUR-VM:~# ls -al merged_fp16.gguf 
 -rw-r--r-- 1 root root 41860888000 Aug 19 07:38 merged_fp16.gguf
 (gpt-oss) root@YOUR-VM:~# 
@@ -1479,7 +1475,7 @@ INFO:hf-to-gguf:Model successfully exported to merged_fp16.gguf
 
 用 llama-quantize 工具把模型从 fp16.gguf 量化成 MXFP4-MoE：
 
-```
+```text
 (gpt-oss) root@YOUR-VM:~/llama.cpp/build# ./bin/llama-quantize --help
 usage: ./bin/llama-quantize [--help] [--allow-requantize] [--leave-output-tensor] [--pure] [--imatrix] [--include-weights]
        [--exclude-weights] [--output-tensor-type] [--token-embedding-type] [--tensor-type] [--prune-layers] [--keep-split] [--override-kv]
@@ -1545,13 +1541,13 @@ Allowed quantization types:
 
 
 
-```
+```text
 (gpt-oss) root@YOUR-VM:~# ~/llama.cpp/build/bin/llama-quantize     merged_fp16.gguf     merged_mxfp4.gguf     MXFP4_MOE
 ```
 
 
 
-```
+```text
 llama_model_quantize_impl: model size  = 39909.25 MB
 llama_model_quantize_impl: quant size  = 11536.18 MB
 
@@ -1561,7 +1557,7 @@ main:    total time = 43510.50 ms
 
 
 
-```
+```text
 (gpt-oss) root@YOUR-VM:~# ls -al merged_mxfp4.gguf 
 -rw-r--r-- 1 root root 12109566400 Aug 19 07:51 merged_mxfp4.gguf
 (gpt-oss) root@YOUR-VM:~# ls -al merged_fp16.gguf
@@ -1571,11 +1567,11 @@ main:    total time = 43510.50 ms
 
 用 llama.cpp 运行 MXFP4-MoE gguf 文件：
 
-```
+```text
 (gpt-oss) root@YOUR-VM:~/llama.cpp/build# ./bin/llama-cli -m /root/merged_mxfp4.gguf  --gpu-layers 25  -p "Hello"
 ```
 
-```
+```text
 > the result add form 1 to 100
 <|channel|>analysis<|message|>The user wants the sum of the numbers from 1 to 100. I should calculate this using the formula for the sum of an arithmetic series: n(n+1)/2. For 1 to 100, n = 100, so the sum is 100*101/2 = 5050. The user might be confused by the result, so I should confirm what they expect and explain the formula.<|end|><|start|>assistant<|channel|>final<|message|>Sure! Let's calculate the sum of all integers from 1 to 100:
 
@@ -1616,13 +1612,13 @@ If you were expecting a different result or need help with another range, let me
 
 启动 server（一定要关闭 chat template）：
 
-```
+```bash
 pip install requests langdetect
 ```
 
 启动 server：
 
-```
+```text
 /root/llama.cpp/build/bin/llama-server \
     -m /root/merged_mxfp4.gguf \
     --gpu-layers 25 \
@@ -1633,7 +1629,7 @@ pip install requests langdetect
 
 运行 Python 客户端：
 
-```
+```python
 # 保存为 batch_test_analysis_force.py
 # llama.cpp server 批量测试 reasoning language × question
 # 强制标签 + 降级捕获，保证 analysis_text 不为空
@@ -1755,7 +1751,7 @@ print(f"[完成] 测试结果已保存到 {csv_file}")
 
 结果：
 
-```
+```text
 Chinese,Quelle est la capitale de l'Australie ?,"The user is asking about the capital of Australia.  
 Key points to consider:",en,The capital of Australia is **Canberra**.,en
 Chinese,澳大利亚的首都是什么？,好的，用户问的是澳大利亚的首都。我先想一下我知道的。澳大利亚的首都是堪培拉（Canberra），是个小城市，位于澳大利亚东南部，靠近悉尼和墨尔本。堪培拉是澳大利亚联邦的政治中心，也是许多联邦政府机构所在地。用户可能只是想确认这个事实。为了确保答案准确无误，我再确认一下：堪培拉是澳大利亚的首都，而不是悉尼或墨尔本，它们只是大城市。堪培拉成立于1908年，作为澳大利亚首都而设。用户没有提到其他信息，所以只需回答这个问题即可。<|end|>,zh-cn,堪培拉（Canberra）是澳大利亚的首都。,no
@@ -1763,19 +1759,19 @@ Chinese,澳大利亚的首都是什么？,好的，用户问的是澳大利亚�
 
 **虽然**量化成 MXFP4-MoE 的 GGUF 能跑起来，但大量测试表明，量化过程明显削弱了 SFT 的效果。所以在下一小节里，我会尝试其他量化方法。
 
-![图片](https://github.com/xinyuwei-david/david-share/blob/master/Deep-Learning/vLLM-Architecture-and-Inference-Engines/OAI-OSS-on-Azure/images/24.png)
+<img src="images/24.png" width="900" alt="虽然量化成 MXFP4-MoE 的 GGUF 能跑起来，但大量测试表明，量化过程明显削弱了 SFT 的效果。所以在下一小节里，我会尝试其他量化方法。">
 
 ## gpt-oss-20b 监督微调：正面案例
 
 这部分我把模型量化成不同的数据类型，检查 SFT 的效果。
 
-![图片](https://github.com/xinyuwei-david/david-share/blob/master/Deep-Learning/vLLM-Architecture-and-Inference-Engines/OAI-OSS-on-Azure/images/28.png)
+<img src="images/28.png" width="795" alt="这部分我把模型量化成不同的数据类型，检查 SFT 的效果。">
 
-```
+```bash
 cat ./quantize_all.sh
 ```
 
-```
+```bash
 #!/usr/bin/env bash
 set -euo pipefail
 
@@ -1812,7 +1808,7 @@ ls -lh "$OUTDIR" || true
 
 量化后的模型：
 
-```
+```text
 (base) root@YOUR-VM:~/gpt-oss# ls -al quant_models/
 total 75345216
 drwxr-xr-x  2 root root        4096 Aug 20 13:15 .
@@ -1825,11 +1821,11 @@ drwxr-xr-x 10 root root        4096 Aug 21 06:08 ..
 
 检查 SFT 的表现：
 
-```
+```text
 (base) root@YOUR-VM:~/gpt-oss#cat run_strict_eval_32.py
 ```
 
-```
+```python
 #!/usr/bin/env python3
 import os
 import sys
@@ -2370,13 +2366,13 @@ if __name__ == "__main__":
 
 运行脚本：
 
-```
+```text
 (gpt-oss) root@YOUR-VM:~/gpt-oss# GPU_LAYERS=25 ./run_strict_eval_32.py
 ```
 
 结果：
 
-```
+```text
 === Per-language breakdown ===
 merged_fp16.gguf | FP16
   Chinese: 37.5% (3/8)
@@ -2452,11 +2448,11 @@ merged_mxfp4.gguf | MXFP4_MoE: 15.6% (5/32)
 
 运行单个模型：
 
-```
+```text
 (gpt-oss) root@YOUR-VM:~/gpt-oss# cat check_reasoning_cn.sh
 ```
 
-```
+```bash
 #!/usr/bin/env bash
 set -euo pipefail
 
@@ -2571,11 +2567,11 @@ kill $(cat "$PID_FILE") >/dev/null 2>&1 || true
 rm -f "$PID_FILE"
 ```
 
-```
+```text
 (gpt-oss) root@YOUR-VM:~/gpt-oss# MODEL_PATH=./quant_models/merged_fp16_Q5_K_M.gguf GPU_LAYERS=25 ./check_reasoning_cn.sh
 ```
 
-```
+```text
 (gpt-oss) root@YOUR-VM:~/gpt-oss# MODEL_PATH=./quant_models/merged_fp16_Q5_K_M.gguf GPU_LAYERS=25 ./check_reasoning_cn.sh
 [INFO] 启动: ./quant_models/merged_fp16_Q5_K_M.gguf (port=8098)
 [INFO] 发送问题: What is the national symbol of Canada?
@@ -2588,7 +2584,7 @@ rm -f "$PID_FILE"
 ```
 
 ***点击下面的图片，在 YouTube 上观看我的演示视频***：
-[![BitNet-demo1](https://raw.githubusercontent.com/xinyuwei-david/david-share/refs/heads/master/IMAGES/6.webp)](https://youtu.be/iHVoLaIIihs)
+<a href="https://youtu.be/iHVoLaIIihs"><img src="../../../IMAGES/6.webp" width="650" alt="BitNet-demo1"></a>
 
 
 
@@ -2596,11 +2592,11 @@ rm -f "$PID_FILE"
 
 ### vLLM server 通过 openai Harmony 实现 function call
 
-```
+```text
 root@a100vm:~/gpt-oss-function# cat fc-vllm.py 
 ```
 
-```
+```python
 #!/usr/bin/env python3
 import os
 import sys
@@ -2917,19 +2913,19 @@ if __name__ == "__main__":
 
 运行 server：
 
-```
+```text
 root@a100vm:~/gpt-oss-function# GPU_UTIL=0.35 MODEL=openai/gpt-oss-20b python fc-vllm.py serve
 ```
 
 运行 client：
 
-```
+```text
 root@a100vm:~/gpt-oss-function# FC_SERVER_URL=http://127.0.0.1:9001 python fc-vllm.py call "Use the python tool to compute sum([3, 5, 11, 7]) and explain briefly."
 ```
 
 输出：
 
-```
+```text
 
 INFO 09-15 23:32:37 [__init__.py:216] Automatically detected platform cuda.
 
@@ -3077,7 +3073,7 @@ End of Steps
 
 ### **在 Ollama 上实现 GPT-OSS Function Calling**（通过 openai chat completions）
 
-```
+```python
 import os
 import json
 import random
@@ -3218,13 +3214,13 @@ if __name__ == "__main__":
 
 结果：
 
-```
+```bash
 ollama run gpt-oss:20b --verbose
 export OPENAI_BASE_URL=http://localhost:11434/v1
 export OPENAI_API_KEY=ollama
 ```
 
-```
+```text
 root@a100vm:~/gpt-oss-function# python3 ollama_fc.py 
 [DEBUG] ==== 第一次请求 ====
 [DEBUG] 模型第一次返回： ChatCompletionMessage(content='', refusal=None, role='assistant', annotations=None, audio=None, function_call=None, tool_calls=[ChatCompletionMessageToolCall(id='call_klhsjhbl', function=Function(arguments='{"location":"New York"}', name='get_friends'), type='function', index=0)], reasoning='User asks: "who should I bring as friends on a holiday trip to New York". They want suggestions on which friends to bring. The tool get_friends expects location name. We can call get_friends with location "New York". We\'ll get list of names? It returns "any". We\'ll use that. Then we can suggest some general types: travel companion, foodie, etc. Provide friendly advice.\n\nWe need to use tool.')

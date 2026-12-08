@@ -1,10 +1,6 @@
 # AI Foundry 项目的默认安全网络与自定义角色
 
-[![Area: Agents](https://img.shields.io/badge/Area-Agents-0078D4)](../../README.md) ![Type: Article](https://img.shields.io/badge/Type-Article-6E7781) ![Language: English · 中文](https://img.shields.io/badge/Language-English%20%C2%B7%20%E4%B8%AD%E6%96%87-8250DF) [![License: MIT](https://img.shields.io/badge/License-MIT-yellow)](../../../LICENSE)
-
-> **作者**: 魏新宇 (Xinyu Wei) — Microsoft AI Lead Senior System Engineer
-
-[English](readme.md) | **中文**
+作者：魏新宇 · [English](readme.md) · 返回 [AI-Foundry-Agent-VNET-Deployment README](../README-CN.md)
 
 网络加固的分步流程
 
@@ -58,7 +54,7 @@
 
 ## 架构概览
 
-```
+```text
 +--------------------------------------------------------------+
 |  VNet: A100VM-vnet  (region: australiaeast)                  |
 |                                                              |
@@ -79,41 +75,41 @@
 
 关闭所有公网访问：
 
-![图片](https://github.com/xinyuwei-david/david-share/blob/master/Agents/AI-Foundry-Agent-VNET-Deployment/AI-Agent-Private-Endpoint/images/2.png)
+<img src="images/2.png" width="900" alt="关闭所有公网访问">
 
 创建 AI Foundry 的 Private Endpoint，并关联一个子网：
 
-![图片](https://github.com/xinyuwei-david/david-share/blob/master/Agents/AI-Foundry-Agent-VNET-Deployment/AI-Agent-Private-Endpoint/images/7.png)
+<img src="images/7.png" width="900" alt="创建 AI Foundry 的 Private Endpoint，并关联一个子网">
 
 从我的笔记本电脑无法访问 AI Agent 和 AOAI 模型：
 
-![图片](https://github.com/xinyuwei-david/david-share/blob/master/Agents/AI-Foundry-Agent-VNET-Deployment/AI-Agent-Private-Endpoint/images/3.png)
+<img src="images/3.png" width="900" alt="从我的笔记本电脑无法访问 AI Agent 和 AOAI 模型">
 
-![图片](https://github.com/xinyuwei-david/david-share/blob/master/Agents/AI-Foundry-Agent-VNET-Deployment/AI-Agent-Private-Endpoint/images/4.png)
+<img src="images/4.png" width="900" alt="AI Foundry 配置：配图">
 
 
 
 ## 在 AI Foundry 所在的子网中创建 VM
 
-![图片](https://github.com/xinyuwei-david/david-share/blob/master/Agents/AI-Foundry-Agent-VNET-Deployment/AI-Agent-Private-Endpoint/images/5.png)
+<img src="images/5.png" width="900" alt="在 AI Foundry 所在的子网中创建 VM：配图">
 
 不要给 VM 分配公网 IP：
 
-![图片](https://github.com/xinyuwei-david/david-share/blob/master/Agents/AI-Foundry-Agent-VNET-Deployment/AI-Agent-Private-Endpoint/images/6.png)
+<img src="images/6.png" width="900" alt="不要给 VM 分配公网 IP">
 
 
 
 ## 在 AI Foundry 所在 vNet 的另一个子网中创建 Bastion
 
-![图片](https://github.com/xinyuwei-david/david-share/blob/master/Agents/AI-Foundry-Agent-VNET-Deployment/AI-Agent-Private-Endpoint/images/14.png)
+<img src="images/14.png" width="900" alt="在 AI Foundry 所在 vNet 的另一个子网中创建 Bastion：配图">
 
 检查 vNet 配置：
 
-![图片](https://github.com/xinyuwei-david/david-share/blob/master/Agents/AI-Foundry-Agent-VNET-Deployment/AI-Agent-Private-Endpoint/images/8.png)
+<img src="images/8.png" width="751" alt="检查 vNet 配置">
 
 ## 在子网上创建 NAT Gateway
 
-```
+```bash
 ############################################################
 # 0.  EDIT THESE FOUR VARIABLES FIRST
 ############################################################
@@ -159,19 +155,19 @@ az network vnet subnet update \
 
 在 VM 的 NSG 上放开出站 80/443 端口：
 
-![图片](https://github.com/xinyuwei-david/david-share/blob/master/Agents/AI-Foundry-Agent-VNET-Deployment/AI-Agent-Private-Endpoint/images/13.png)
+<img src="images/13.png" width="900" alt="在 VM 的 NSG 上放开出站 80/443 端口">
 
 ## 验证
 
 通过 Bastion 连接 VM：
 
-![图片](https://github.com/xinyuwei-david/david-share/blob/master/Agents/AI-Foundry-Agent-VNET-Deployment/AI-Agent-Private-Endpoint/images/9.png)
+<img src="images/9.png" width="900" alt="通过 Bastion 连接 VM">
 
-![图片](https://github.com/xinyuwei-david/david-share/blob/master/Agents/AI-Foundry-Agent-VNET-Deployment/AI-Agent-Private-Endpoint/images/10.png)
+<img src="images/10.png" width="900" alt="验证：配图">
 
 在 Win10 VM 内（通过 Bastion 会话）：
 
-```
+```text
 nslookup ai.azure.com
 
 # Should succeed – outbound 443 through NAT GW
@@ -183,13 +179,13 @@ Test-NetConnection ai.azure.com -Port 443
 
 在 VM 内可以访问 Agent：
 
-![图片](https://github.com/xinyuwei-david/david-share/blob/master/Agents/AI-Foundry-Agent-VNET-Deployment/AI-Agent-Private-Endpoint/images/11.png)
+<img src="images/11.png" width="900" alt="在 VM 内可以访问 Agent">
 
 
 
 在 VM 内可以访问 AOAI 模型：
 
-![图片](https://github.com/xinyuwei-david/david-share/blob/master/Agents/AI-Foundry-Agent-VNET-Deployment/AI-Agent-Private-Endpoint/images/12.png)
+<img src="images/12.png" width="900" alt="在 VM 内可以访问 AOAI 模型">
 
 
 
@@ -212,7 +208,7 @@ Test-NetConnection ai.azure.com -Port 443
 
 ## 为 AI Foundry 定义自定义角色
 
-![图片](https://github.com/xinyuwei-david/david-share/blob/master/Agents/AI-Foundry-Agent-VNET-Deployment/AI-Agent-Private-Endpoint/images/19.png)
+<img src="images/19.png" width="855" alt="为 AI Foundry 定义自定义角色：配图">
 
 本节介绍如何为 Azure AI Foundry 自动完成 RBAC 配置：
 
@@ -222,7 +218,7 @@ Test-NetConnection ai.azure.com -Port 443
 4. 验证角色分配。
    运行之后，该主体可以浏览和调用现有的 AI 资源，但不能部署 online endpoint，也不能创建 managed compute。这样既能细粒度地控制开发权限，又能限制基础设施变更。
 
-```
+```text
 (base) root@linuxworkvm:~# cat role.json
 {
   "Name": "AI Developer without Compute",
@@ -268,7 +264,7 @@ Test-NetConnection ai.azure.com -Port 443
 
 设置环境变量：
 
-```
+```text
 #——— 用户可自定义的 5 个变量 ———#
 SUBSCRIPTION_ID="xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx"
 ROLE_FILE="./role.json"                               # 若文件名不同请修改
@@ -279,7 +275,7 @@ TENANT_ID="9812**"      # 可省略；多租户时指定
 
 登录 Azure：
 
-```
+```bash
 #——— 登陆租户并切换订阅 ———#
 az login --tenant $TENANT_ID            # 已登录可跳过
 az account set --subscription $SUBSCRIPTION_ID
@@ -287,7 +283,7 @@ az account set --subscription $SUBSCRIPTION_ID
 
 定义新角色：
 
-```
+```bash
 #——— 创建或更新自定义角色 ———#
 az role definition create  --role-definition $ROLE_FILE \
   || az role definition update --role-definition $ROLE_FILE
@@ -296,7 +292,7 @@ az role definition create  --role-definition $ROLE_FILE \
 
 获取 ObjectId，并把角色分配给这个 ObjectId：
 
-```
+```bash
 #——— 获取主体对象 ID（用户 / 组 / 服务主体） ———#
 ObjectId=$(az ad user show --id $USER_UPN --query id -o tsv)
 echo "ObjectId = $ObjectId"
@@ -311,13 +307,13 @@ az role assignment create \
 
 无法创建新的部署：
 
-![图片](https://github.com/xinyuwei-david/david-share/blob/master/Agents/AI-Foundry-Agent-VNET-Deployment/AI-Agent-Private-Endpoint/images/15.png)
+<img src="images/15.png" width="900" alt="无法创建新的部署">
 
-![图片](https://github.com/xinyuwei-david/david-share/blob/master/Agents/AI-Foundry-Agent-VNET-Deployment/AI-Agent-Private-Endpoint/images/16.png)
+<img src="images/16.png" width="900" alt="为 AI Foundry 定义自定义角色：配图">
 
 可以使用现有模型：
 
-![图片](https://github.com/xinyuwei-david/david-share/blob/master/Agents/AI-Foundry-Agent-VNET-Deployment/AI-Agent-Private-Endpoint/images/18.png)
+<img src="images/18.png" width="900" alt="可以使用现有模型">
 
 **参考：**
 
@@ -331,9 +327,9 @@ az role assignment create \
 
 首先，需要创建一个自定义策略：
 
-![图片](https://github.com/xinyuwei-david/david-share/blob/master/Agents/AI-Foundry-Agent-VNET-Deployment/AI-Agent-Private-Endpoint/images/20.png)
+<img src="images/20.png" width="900" alt="首先，需要创建一个自定义策略">
 
-```
+```json
 {
   "parameters": {
     "allowedModels": {
@@ -368,13 +364,13 @@ az role assignment create \
 
 把它分配到目标作用域。分配在订阅级别时，覆盖范围最广。
 
-![图片](https://github.com/xinyuwei-david/david-share/blob/master/Agents/AI-Foundry-Agent-VNET-Deployment/AI-Agent-Private-Endpoint/images/21.png)
+<img src="images/21.png" width="900" alt="把它分配到目标作用域。分配在订阅级别时，覆盖范围最广。">
 
 然后，配置允许部署的模型列表。
 
-![图片](https://github.com/xinyuwei-david/david-share/blob/master/Agents/AI-Foundry-Agent-VNET-Deployment/AI-Agent-Private-Endpoint/images/22.png)
+<img src="images/22.png" width="900" alt="然后，配置允许部署的模型列表。">
 
-```
+```json
 ["gpt-4.1,2025-04-14", "gpt-4.1-mini,2025-04-14"]
 ```
 
@@ -382,8 +378,8 @@ az role assignment create \
 
 不在白名单上的模型无法部署：
 
-![图片](https://github.com/xinyuwei-david/david-share/blob/master/Agents/AI-Foundry-Agent-VNET-Deployment/AI-Agent-Private-Endpoint/images/23.png)
+<img src="images/23.png" width="900" alt="不在白名单上的模型无法部署">
 
 在白名单上的模型可以部署：
 
-![图片](https://github.com/xinyuwei-david/david-share/blob/master/Agents/AI-Foundry-Agent-VNET-Deployment/AI-Agent-Private-Endpoint/images/24.png)
+<img src="images/24.png" width="728" alt="在白名单上的模型可以部署">

@@ -62,7 +62,7 @@ MEMORY_STORE_NAME=agent-memory
 
 ## How memory works
 
-```
+```text
 Session 1: User says "I prefer Python over TypeScript for backend code"
   → Agent remembers via FoundryMemoryProvider
 

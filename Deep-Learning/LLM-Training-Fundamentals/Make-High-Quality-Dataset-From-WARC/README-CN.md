@@ -1,10 +1,6 @@
 # 从 WARC 制作用于预训练的高质量数据集
 
-[![Area: Deep Learning](https://img.shields.io/badge/Area-Deep%20Learning-0078D4)](../../README.MD) ![Type: Code](https://img.shields.io/badge/Type-Code-2E7D32) ![Language: English · 中文](https://img.shields.io/badge/Language-English%20%C2%B7%20%E4%B8%AD%E6%96%87-8250DF) [![License: MIT](https://img.shields.io/badge/License-MIT-yellow)](../../../LICENSE)
-
-> **作者**: 魏新宇 (Xinyu Wei) — Microsoft AI Lead Senior System Engineer
-
-[English](readme.md) | **中文**
+作者：魏新宇 · [English](readme.md) · 返回 [LLM-Training-Fundamentals README](../README_CN.md)
 
 下面各小节逐一讲解生成高质量预训练数据集的每个步骤。
 
@@ -61,7 +57,7 @@
 下面我会演示如何从 WARC 创建高质量数据集。
 
 ### 创建 conda 环境
-```
+```text
 #conda create --name=dataclean python=3.10  
 #conda activate dataclean  
 (dataclean) root@YOUR-VM:~# cd dataclean/
@@ -81,15 +77,15 @@ https://data.commoncrawl.org/crawl-data/CC-MAIN-2023-23/index.html
 
 下载名为 warc.paths.gz 的文件：
 
-![图片](https://github.com/xinyuwei-david/david-share/blob/master/Deep-Learning/LLM-Training-Fundamentals/Make-High-Quality-Dataset-From-WARC/images/1.png)
+<img src="images/1.png" width="900" alt="下载名为 warc.paths.gz 的文件">
 
 
 在 warc.paths.gz 中查看文件路径，如下所示。warc.gz 文件非常多，我只拿 CC-MAIN-20230527223515-20230528013515-00000.warc.gz 作为示例。
-```
+```text
 crawl-data/CC-MAIN-2023-23/segments/1685224643388.45/warc/CC-MAIN-20230527223515-20230528013515-00000.warc.gz
 ```
 用下面的脚本下载文件：
-```
+```python
 (dataclean) root@YOUR-VM:~/dataclean# cat download_warc_file.py
 import os
 import subprocess
@@ -121,10 +117,10 @@ if __name__ == '__main__':
 - 过滤低质量内容
 - 把处理后的数据写入 JSONL 文件。
 
-```
+```text
 (dataclean) root@YOUR-VM:~/dataclean# cat process_common_crawl_dump.py
 ```
-```
+```python
 import nltk
 import sys
 import os
@@ -205,11 +201,11 @@ if __name__ == '__main__':
     main()
 ```
 按下面的方式运行脚本：
-```
+```text
 #python3 process_common_crawl_dump.py CC-MAIN-2023-23
 ```
 脚本会运行 26 分钟，最终输出如下：
-```
+```text
 2024-08-14 05:11:53.451 | INFO     | datatrove.utils.logging:add_task_logger:47 - Launching pipeline for rank=0
 2024-08-14 05:11:53.452 | INFO     | datatrove.utils.logging:log_pipeline:76 -
 --- 🛠️ PIPELINE 🛠
@@ -257,11 +253,11 @@ Total Runtime: 26 minutes and 36 seconds
 ```
 ### 检查数据处理结果
 
-```
+```text
 root@YOUR-VM:~/dataclean/output/output/CC-MAIN-2023-23# zcat ./00000.jsonl.gz | head -n 2 | jq .
 ```
 输出：
-```
+```text
 {
   "text": "Buy Ambien Online Legally (Zolpidem) belongs to the imidazopyridines class of opioids. Ambien complements the exceptional of sleep via way of means of decreasing the time it takes to fall asleep, decreasing the frequency of nocturnal awakenings, and growing the general period of sleep. Lengthens the second one degree of sleep and the deep sleep degree (III and IV). It does now no longer make you sleepy throughout the day. If you’re seeking to Buy Ambien Online at an inexpensive cost, come to our on line pharmacy.",
   "id": "<urn:uuid:<resource-id>>",
@@ -324,10 +320,10 @@ root@YOUR-VM:~/dataclean/output/output/CC-MAIN-2023-23# zcat ./00000.jsonl.gz | 
   - **依赖**：依赖阶段 3 完成。
 
 
-```
+```text
 root@YOUR-VM:~/dataclean# cat minhash_deduplication.py
 ```
-```
+```python
 from datatrove.executor.local import LocalPipelineExecutor
 from datatrove.pipeline.dedup import MinhashDedupSignature
 from datatrove.pipeline.dedup.minhash import (
@@ -412,11 +408,11 @@ if __name__ == '__main__':
     main()
 ```
 运行代码：
-```
+```text
 (dataclean) root@YOUR-VM:~/dataclean# python minhash_deduplication.py
 ```
 结果如下：
-```
+```text
 --- 🛠️ PIPELINE 🛠
 📖 - READER: 🐿 Jsonl
 🔢 - TOKENIZER: 📊 Counter
@@ -470,7 +466,7 @@ Total Runtime: 1 second ± 2 seconds/task
     Stats: {XXXXX.jsonl.gz: 5548, total: 5548, doc_len: 17896157 [min=257, max=73080, 3225.70±4665/doc], doc_len_tokens: 3943328 [min=54, max=18060, 710.77±1032/doc]}
 ```
 ### 检查这一步删除的数据和最终结果：
-```
+```text
 (dataclean) root@YOUR-VM:~/dataclean/minhash# ls -al removed/
 total 76
 drwx------ 2 root root  4096 Aug 14 07:20 .
@@ -484,7 +480,7 @@ drwx------ 7 root root    4096 Aug 14 07:20 ..
 (dataclean) root@YOUR-VM:~/dataclean/minhash#
 ```
 查看最终输出文件中的第一条数据：
-```
+```text
 (dataclean) root@YOUR-VM:~/dataclean/minhash/deduplicated_output# zcat ./00000.jsonl.gz | head -n 1 | jq .
 {
   "text": "Buy Ambien Online Legally (Zolpidem) belongs to the imidazopyridines class of opioids. Ambien complements the exceptional of sleep via way of means of decreasing the time it takes to fall asleep, decreasing the frequency of nocturnal awakenings, and growing the general period of sleep. Lengthens the second one degree of sleep and the deep sleep degree (III and IV). It does now no longer make you sleepy throughout the day. If you’re seeking to Buy Ambien Online at an inexpensive cost, come to our on line pharmacy.",
@@ -533,10 +529,10 @@ drwx------ 7 root root    4096 Aug 14 07:20 ..
 
     通过运行 `executor_1.run()`、`executor_2.run()` 和 `executor_3.run()` 来执行这个 pipeline。
 
-```
+```text
 (dataclean) root@YOUR-VM:~/dataclean# cat sentence_deduplication.py
 ```
-```
+```python
 import nltk
 from nltk.tokenize.punkt import PunktSentenceTokenizer, PunktParameters
 from datatrove.executor.base import PipelineExecutor
@@ -713,11 +709,11 @@ if __name__ == '__main__':
     run_example()
 ```
 运行脚本：
-```
+```text
 (dataclean) root@YOUR-VM:~/dataclean# python3 sentence_deduplication.py
 ```
 部分输出：
-```
+```text
 2024-08-15 03:46:20.151 | INFO     | datatrove.pipeline.dedup.sentence_dedup:run:247 - PQ initialized.
 2024-08-15 03:46:20.151 | SUCCESS  | datatrove.executor.base:_run_for_rank:85 - Processing done for rank=9
 2024-08-15 03:46:20.152 | INFO     | datatrove.executor.base:_run_for_rank:91 -
@@ -806,10 +802,10 @@ PipelineStats(total_runtime=0, time_stats=TimeStats(global_mean=0, global_std_de
 ```
 查看最终输出的第一条数据：
 
-```
+```text
 (dataclean) root@YOUR-VM:~/dataclean/final_deduplicated_output#  zcat ./00000.jsonl.gz | head -n 1 | jq .
 ```
-![图片](https://github.com/xinyuwei-david/david-share/blob/master/Deep-Learning/LLM-Training-Fundamentals/Make-High-Quality-Dataset-From-WARC/images/2.png)
+<img src="images/2.png" width="900" alt="句子级去重：配图">
 
 
 ## 检查语料质量
@@ -817,7 +813,7 @@ PipelineStats(total_runtime=0, time_stats=TimeStats(global_mean=0, global_std_de
 这部分代码参考了 https://github.com/Azure/synthetic-qa-generation/tree/main* 并做了一些修改，详见 corpus-suggestions.ipynb。这个 notebook 可以分析前面几步得到的语料的质量，并给出很多有用的建议。
 
 下面举几个结果作为示例：
-```
+```text
 Result 1:
 Feedback Required: [True, False, True, False, True]
 Feedback List:
@@ -931,7 +927,7 @@ New Feedback List:
 
 参考 generate-QA.ipynb，可以用 GPT-4o 生成高质量的合成问答对。Prompt 模板参考：*https://github.com/Azure/synthetic-qa-generation/tree/main/seed/prompt_template/en*
 下面举几个结果作为示例：
-```
+```text
 1. **What type of access is free in HTML pages?**
    Full text access is free in HTML pages.
 

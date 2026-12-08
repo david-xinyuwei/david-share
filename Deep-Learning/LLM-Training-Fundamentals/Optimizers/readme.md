@@ -1,10 +1,6 @@
 # AI Training Optimizers selection
 
-[![Area: Deep Learning](https://img.shields.io/badge/Area-Deep%20Learning-0078D4)](../../README.MD) ![Type: Article](https://img.shields.io/badge/Type-Article-6E7781) ![Language: English · 中文](https://img.shields.io/badge/Language-English%20%C2%B7%20%E4%B8%AD%E6%96%87-8250DF) [![License: MIT](https://img.shields.io/badge/License-MIT-yellow)](../../../LICENSE)
-
-> **Author**: Xinyu Wei (魏新宇) — Microsoft AI Lead Senior System Engineer
-
-**English** | [中文](README-CN.md)
+Author: Xinyu Wei · [中文](README-CN.md) · back to the [LLM-Training-Fundamentals README](../README.md)
 
 Common optimizers include but are not limited to:  
 
@@ -25,7 +21,7 @@ All experiments in this project were conducted on an **Azure GPU VM**.
 | **GPU** | NVIDIA A100 80GB PCIe |
 
 
-## Principles and Memory Consumption of AdamW Optimizer 
+## Principles and Memory Consumption of AdamW Optimizer
 
 During training, AdamW tracks two key parameters:  
 
@@ -42,14 +38,14 @@ Example: For the Llama 3.1 8B model with 8.03B parameters, the AdamW optimizer r
 
 In total, 16.06B additional parameters need to be stored. Since each parameter occupies 4 bytes (float32), the optimizer states consume 16.06B × 4 = 64.24 GB of memory.  
 
-## Paged AdamW Optimizer  
+## Paged AdamW Optimizer
 
 Paged AdamW is a variant of AdamW, primarily differing in memory management strategy. It allows optimizer states to switch between GPU RAM and CPU RAM to save GPU memory.  
 
 - **Memory Management Paging Mechanism:** When GPU memory is insufficient, optimizer states are "paged" to CPU memory. This is similar to OS memory paging, transferring data only when needed.  
 - **Advantages:** Enables training of large models even with limited GPU memory. Due to NVIDIA GPU's unified memory technology, the paging process minimally impacts performance, ensuring training speed.  
   
-## List of Specifiable Optimizers in Code  
+## List of Specifiable Optimizers in Code
 
 During training, the following optimizers can be specified:  
 
@@ -57,7 +53,7 @@ During training, the following optimizers can be specified:
 
 
 
-## Techniques to Address Memory Consumption: Quantization and Paging  
+## Techniques to Address Memory Consumption: Quantization and Paging
 
 To manage the high memory consumption of the AdamW optimizer effectively, the following two techniques are introduced:  
 
@@ -73,7 +69,7 @@ To manage the high memory consumption of the AdamW optimizer effectively, the fo
      - **Efficiency:** More efficient than manual CPU offloading, with no need for explicit data transfer management.  
      - **Flexibility:** If GPU memory is sufficient, optimizer states remain entirely in GPU memory, with almost no performance overhead.  
 
-## Experimental Results and Analysis  
+## Experimental Results and Analysis
 
 Experiments on different optimizer configurations were conducted on an A100 GPU, with the following results:  
 
@@ -85,10 +81,10 @@ Experiments on different optimizer configurations were conducted on an A100 GPU,
   
 - **Training Time Performance of Paged Optimizer:** The impact of the paged optimizer on training time is not significant. Due to the smaller memory footprint of 8-bit quantized states, Paged AdamW 8-bit even runs faster than Paged AdamW 32-bit.  
 
-  ![图片](images/wx-138ab5adb015.webp)
+  <img src="images/wx-138ab5adb015.webp" width="900" alt="Figure: Experimental Results and Analysis">
 
-  ![图片](images/wx-9e315cbc2350.webp)
-## Summary  
+  <img src="images/wx-9e315cbc2350.webp" width="900" alt="Figure: Experimental Results and Analysis">
+## Summary
 
 - **AdamW Optimizer:** Performs well in training large models, but high memory consumption is a major bottleneck.  
 - **8-bit Quantization:** Reduces memory usage significantly by lowering the precision of optimizer states, with minimal impact on training effectiveness.  
@@ -98,7 +94,7 @@ Experiments on different optimizer configurations were conducted on an A100 GPU,
 
 ## Code of test
 Training code:
-```
+```python
 def fine_tune_llama(model_name, optim, bs, gs):
   #Tokenizer
   tokenizer = AutoTokenizer.from_pretrained(model_name, use_fast=True)
@@ -153,19 +149,19 @@ def fine_tune_llama(model_name, optim, bs, gs):
  )
 ```
 
-```
+```text
 fine_tune_llama("meta-llama/Llama-3.1-8B", "adamw_torch", 1, 32)    
 ```
 
-```
+```text
 fine_tune_llama("meta-llama/Llama-3.1-8B", "paged_adamw_32bit", 1, 32)
 ```
 
-```
+```text
 fine_tune_llama("meta-llama/Llama-3.1-8B", "adamw_8bit", 1, 32)
 ```
 
-```
+```text
 fine_tune_llama("meta-llama/Llama-3.1-8B", "paged_adamw_8bit", 1, 32)
 ```
 

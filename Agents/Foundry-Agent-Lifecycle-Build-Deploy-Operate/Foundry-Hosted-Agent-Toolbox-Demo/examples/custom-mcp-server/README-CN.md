@@ -1,5 +1,7 @@
 # 自定义 MCP Server 示例
 
+[English](README.md) · 返回 [Foundry-Hosted-Agent-Toolbox-Demo README](../../README-CN.md)
+
 这个示例展示如何先在本地原型化一个确定性 MCP server，再把它注册进 Foundry Toolbox。
 
 ## Tools

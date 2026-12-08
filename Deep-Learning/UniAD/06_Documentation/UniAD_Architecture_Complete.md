@@ -1,8 +1,8 @@
 # UniAD 完整架构解析
 
-## 📊 总体结构
+## 总体结构
 
-```
+```text
 UniAD (端到端自动驾驶)
 ├── Stage 1: Track + Map (目标跟踪 + 地图分割)
 ├── Stage 2: E2E (端到端驾驶决策 + 规划)
@@ -11,10 +11,10 @@ UniAD (端到端自动驾驶)
 
 ---
 
-## 🏗️ 核心组件层级结构
+## 核心组件层级结构
 
-### 1️⃣ **顶层模型** (Top-level Model)
-```
+### 1⃣ **顶层模型** (Top-level Model)
+```text
 UniAD (总控模型)
 ├── type: "UniAD"
 ├── 负责: 整合所有任务头，协调训练/推理
@@ -23,8 +23,8 @@ UniAD (总控模型)
 
 ---
 
-### 2️⃣ **骨干网络** (Backbone)
-```
+### 2⃣ **骨干网络** (Backbone)
+```text
 img_backbone
 ├── type: ResNet-101
 ├── 功能: 从多视角图像提取特征
@@ -38,8 +38,8 @@ img_backbone
 
 ---
 
-### 3️⃣ **特征金字塔网络** (Neck)
-```
+### 3⃣ **特征金字塔网络** (Neck)
+```text
 img_neck
 ├── type: FPN (Feature Pyramid Network)
 ├── 功能: 多尺度特征融合
@@ -50,10 +50,10 @@ img_neck
 
 ---
 
-### 4️⃣ **BEV Transformer** (核心感知模块)
+### 4⃣ **BEV Transformer** (核心感知模块)
 
 #### 4.1 **BEV Encoder** (BEVFormerEncoder)
-```
+```text
 encoder (6 layers)
 ├── type: BEVFormerEncoder
 ├── 功能: 将多视角图像特征转换为 BEV (鸟瞰图) 特征
@@ -75,7 +75,7 @@ encoder (6 layers)
 - `MSDeformableAttention3D`: 3D 可变形注意力采样
 
 #### 4.2 **Detection Decoder** (DetectionTransformerDecoder)
-```
+```text
 decoder (6 layers)
 ├── type: DetectionTransformerDecoder
 ├── 功能: 从 BEV 特征预测目标
@@ -92,7 +92,7 @@ decoder (6 layers)
 ```
 
 **你改了什么？**
-```
+```text
 Decoder 的 6 层 × Self-Attention (第1个attn)
 ├── 原版: MultiheadAttention (标准PyTorch实现)
 └── 优化: FlashMultiheadAttention (FlashAttention-2加速)
@@ -102,10 +102,10 @@ Decoder 的 6 层 × Self-Attention (第1个attn)
 
 ---
 
-### 5️⃣ **任务头** (Task Heads)
+### 5⃣ **任务头** (Task Heads)
 
 #### **Stage 1: Track + Map**
-```
+```text
 pts_bbox_head
 ├── type: BEVFormerTrackHead
 ├── 功能: 3D 目标检测 + 多目标跟踪
@@ -121,7 +121,7 @@ pts_bbox_head
 └── 位置: projects/mmdet3d_plugin/uniad/dense_heads/track_head.py
 ```
 
-```
+```text
 seg_head (语义分割头)
 ├── type: PansegformerHead
 ├── 功能: BEV 地图分割 (车道线、人行道等)
@@ -130,7 +130,7 @@ seg_head (语义分割头)
 ```
 
 #### **Stage 2: E2E (完整系统)**
-```
+```text
 motion_head
 ├── type: MotionHead
 ├── 功能: 多模态轨迹预测
@@ -148,11 +148,11 @@ planning_head
 
 ---
 
-## 🔗 完整调用链 (Forward Pass)
+## 完整调用链 (Forward Pass)
 
 ### **训练/推理流程**
 
-```
+```text
 输入: 6 个相机图像 (1600×900)
   ↓
 [1] img_backbone (ResNet-101)
@@ -198,7 +198,7 @@ planning_head
 
 ---
 
-## 📦 模块总数统计
+## 模块总数统计
 
 ### **按层级分类**
 
@@ -224,7 +224,7 @@ planning_head
 
 ### **核心组件总数**
 
-```
+```text
 总模块数: 50+
 ├── Backbone + Neck: 2
 ├── BEV Transformer: 25
@@ -238,10 +238,10 @@ planning_head
 
 ---
 
-## 🎯 FlashAttention 优化点总结
+## FlashAttention 优化点总结
 
 **你改了哪里？**
-```
+```text
 DetectionTransformerDecoder 的 6 层
 ├── 每层的第 1 个注意力 (Self-Attention)
 │   ├── 原版: MultiheadAttention (embed_dims=256, num_heads=8)
@@ -263,9 +263,9 @@ DetectionTransformerDecoder 的 6 层
 
 ---
 
-## 📁 代码文件组织
+## 代码文件组织
 
-```
+```text
 UniAD/
 └── projects/mmdet3d_plugin/
     └── uniad/
@@ -291,7 +291,7 @@ UniAD/
 
 ---
 
-## 🔑 关键配置参数
+## 关键配置参数
 
 ```python
 # 基础参数
@@ -315,7 +315,7 @@ lr = 2e-4               # 学习率
 
 ---
 
-## ✅ 总结
+## 总结
 
 **UniAD 是一个多层级、多模块的端到端自动驾驶系统**:
 - **50+ 核心模块**，分 5 个层级

@@ -1,10 +1,10 @@
 # Azure AI Foundry Agent Service：BYO VNET 部署与验证
 
-[English](GUIDE.md) · 返回 [中文 README](../README-CN.md)（[English README](../README.md)）
+[English](GUIDE.md) · 返回 [README](../README-CN.md)
 
 本文用 BYO VNET（Bring Your Own Virtual Network，自带虚拟网络）部署 Azure AI Foundry Agent Service 来实现网络隔离，并完成了端到端验证。内容包括部署脚本、验证工具、子网地址类别的测试结果、整理出的部署陷阱，以及对 Account / Project / Prompt Agent / Hosted Agent 各层网络隔离范围的深入分析。
 
-### 在 Azure 上运行
+## 在 Azure 上运行
 
 | 资源 | 用途 | SKU |
 |----------|---------|-----|
@@ -172,7 +172,7 @@ git clone https://github.com/microsoft-foundry/foundry-samples.git
 下面是几次独立部署演练的实际输出：
 
 **演练 1 —— Sweden Central，C 类（借助 jumpbox 做端到端验证）**：
-```
+```text
 <your-resource>.cognitiveservices.azure.com -> 192.168.1.8 [PRIVATE]
 <your-resource>.openai.azure.com -> 192.168.1.9 [PRIVATE]
 Token: OK
@@ -182,7 +182,7 @@ ALL TESTS PASSED
 ```
 
 **演练 2 —— Korea Central，C 类（部署验证）**：
-```
+```text
 All 16 sub-deployments Succeeded (including CapabilityHost)
 VNet: 192.168.0.0/24 (agent-subnet) + 192.168.1.0/24 (pe-subnet)
 Private Endpoints: 4/4 Succeeded
@@ -190,7 +190,7 @@ Private DNS Zones: 6/6 Configured
 ```
 
 **演练 3 —— Korea Central，A 类（证伪测试）**：
-```
+```text
 CapabilityHost: FAILED
 Error: "Provided subnet must be of the proper address space.
         Please provide a subnet which has address space in the range of 172 or 192."
@@ -199,7 +199,7 @@ AI Account — FAILED at CapabilityHost creation
 ```
 
 **演练 4 —— Korea Central，B 类（穷举验证）**：
-```
+```text
 All 16 sub-deployments Succeeded (including CapabilityHost)
 VNet: 172.16.0.0/24 (agent-subnet) + 172.16.1.0/24 (pe-subnet)
 main: Succeeded

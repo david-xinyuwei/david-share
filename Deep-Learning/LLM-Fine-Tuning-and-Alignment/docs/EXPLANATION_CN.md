@@ -1,6 +1,6 @@
 # LLM 微调与对齐完整技术指南
 
-[English](EXPLANATION.md) · 返回 [中文 README](../README-CN.md)（[English README](../README.md)）
+[English](EXPLANATION.md) · 返回 [README](../README-CN.md)
 
 本文是一份 LLM 微调与对齐的完整技术指南，涵盖从 SFT 超参调优、各种微调方法对比（SFT/ReFT/RLHF/DPO/PPO/RLAIF/TPO）、LoRA/QLoRA/GaLore 机制、DPO 理论与实践、PPO 架构详解，到大模型 DPO 分布式训练（DeepSpeed ZeRO-3 / FSDP）的全流程。
 
@@ -27,7 +27,7 @@
 
 LLM微调的超参大致有如下内容,在本文中，我们针对这些参数进行解释。
 
-```
+```python
 training_arguments = TrainingArguments(
         output_dir="./results",
         per_device_train_batch_size=4,
@@ -60,7 +60,7 @@ training_arguments = TrainingArguments(
 
 在TrainingArguments中，你可以使用以下参数设置批大小：
 
-```
+```text
 [...]
         per_device_train_batch_size=4,
         per_device_eval_batch_size=4,
@@ -77,23 +77,23 @@ training_arguments = TrainingArguments(
 
 对于批量大小为 1 的情况：
 
-<img src="../images/ext_01.png" width="600">
+<img src="../images/ext_01.png" width="600" alt="对于批量大小为 1 的情况">
 
 对于批量大小为 2 的情况：
 
-<img src="../images/ext_02.png" width="600">
+<img src="../images/ext_02.png" width="600" alt="对于批量大小为 2 的情况">
 
 对于批量大小为 4 的情况：
 
-<img src="../images/ext_03.png" width="600">
+<img src="../images/ext_03.png" width="600" alt="对于批量大小为 4 的情况">
 
 对于批量大小为 8 的情况：
 
-<img src="../images/ext_04.png" width="600">
+<img src="../images/ext_04.png" width="600" alt="对于批量大小为 8 的情况">
 
 比较：
 
-<img src="../images/ext_05.png" width="600">
+<img src="../images/ext_05.png" width="600" alt="Part 1: SFT 超参调优最佳实践：配图">
 
 
 
@@ -110,7 +110,7 @@ training_arguments = TrainingArguments(
 
 看一个例子。我们想将这 2 个句子放入一批中：
 
-```
+```python
 prompt1 = "You are not a chatbot."
 prompt2 = "You are not."
 
@@ -122,14 +122,14 @@ prompt_test2 = [prompt1, prompt2]
 
 如果我们使用 Llama 2 的分词器来分词prompt_test1
 
-```
+```python
 input = tokenizer(prompt_test1, return_tensors="pt");
 print(input)
 ```
 
 它产生输入 ID（令牌的 ID）和注意力掩码的张量：It yields tensors of input IDs (the IDs of the tokens) and attention mask:
 
-```
+```text
 {
     'input_ids': tensor([[    1,   887,   526,   451,   263, 13563,  7451, 29889],
         [    1,   887,   526,   451,   263, 13563,  7451, 29889]]),
@@ -140,7 +140,7 @@ print(input)
 
 但是，如果尝试标记prompt_test2：
 
-```
+```python
 input = tokenizer(prompt_test2, return_tensors="pt");
 print(input)
 ```
@@ -151,7 +151,7 @@ print(input)
 
 这个错误信息明确指出了我们需要对样本进行填充和截断。鉴于我们的样本长度较短，我们把分词器的最大长度设定为20。我选择了向左填充的策略，并且决定用“UNK”（未知）令牌作为填充令牌。通过这种设置，可以确保所有的输入长度一致，无论是在训练还是在模型推断过程中，使得模型处理过程更加高效。同时，使用UNK令牌作为填充，有助于模型在处理未知或不常见的输入时更为鲁棒。
 
-```
+```python
 tokenizer.padding_side = "left"
 tokenizer.pad_token = tokenizer.unk_token
 input = tokenizer(prompts, padding='max_length', max_length=20, return_tensors="pt");
@@ -160,7 +160,7 @@ print(input)
 
 它产生：
 
-```
+```text
 {
     'input_ids': tensor([
         [    0,     0,     0,     0,     0,     0,     0,     0,     0,     0,
@@ -184,7 +184,7 @@ print(input)
 
 模型在处理完一批数据后就会进行权重更新，这个过程称为训练步骤。例如，如果数据集含有1,000个样例，且批量大小设置为100，那么在整个数据集上进行一次完整的迭代就需要10个这样的训练步骤（1,000除以100等于10）。每一步涉及到数据的前向传播（即数据通过模型），损失的计算（即模型预测与实际情况的偏差），以及通过反向传播更新权重，尝试减少损失。  当数据集中的每个样例都已恰好被模型处理一遍时，就完成了一个训练周期，也就是一个epoch。所以，每个epoch包含的步骤数量取决于数据集的大小和批量大小。延续前面的例子，如果整个数据集有1,000个样例，批量大小为100，则完成一个epoch需要10个步骤。进行多个epoch的训练意味着让模型多次见到同样的数据，期望模型通过调整权重进行更准确的预测，每经过一个epoch都可能让模型有所学习和进步。
 
-```
+```text
 [...]
         num_train_epochs=3,
 [...]
@@ -192,7 +192,7 @@ print(input)
 
 或者or
 
-```
+```text
 [...]
         max_steps=1000,
 [...]
@@ -202,7 +202,7 @@ print(input)
 
 假设在使用openassistant-guanaco训练TinyLlama模型时，若步骤总数为9,846，批量大小定为8，则一个epoch将包含大约1,231个训练步骤。如果仅在这个数据集上训练一个epoch，模型通常能够学到有效信息。然而，如果继续训练更多的epoch，就可能导致模型过度拟合，也就是它对训练数据过于敏感，可能影响其在新数据上的表现。如果观察到模型在两个epoch后的训练情况，就能发现这一过度拟合的迹象。
 
-<img src="../images/ext_06.png" width="600">
+<img src="../images/ext_06.png" width="600" alt="假设在使用openassistant-guanaco训练TinyLlama模型时，若步骤总数为9,846，批量大小定为8，则一个epoch将包含大约1,231个训练步骤。如果仅在这个数据集上训练一个epoch，模型通常能够学到有效信息。然而，如果继续训练更多的epoch，就可能导致模型过度拟合，也就是它对训练数据过于敏感，可能影响其在新数据上的表现。如果观察到模型在两个epoch后的训练情况，就能发现这一过度拟合的迹象。">
 
 
 即使没有观察验证损失，也可以注意到训练损失下降得异常迅速。如在下一节中所述，通过调整学习率和采用适当的预热比例，可以有效地解决这一问题。这种调整有助于模型学习得更为平稳，避免过拟合，同时保证模型在未知数据上的泛化能力。
@@ -213,7 +213,7 @@ print(input)
 
 这种方法在有限的内存资源下，平衡了对大批量的需求，有助于实现更稳定的梯度估计以及可能达到的更快收敛速度。举个例子，在TrainingArguments设置中，如果将`per_device_train_batch_size`设为4且`gradient_accumulation_steps`设为2，则最终的总批量大小实际上是8（4乘以2），这与将`per_device_train_batch_size`设为8，`gradient_accumulation_steps`设为1是一样的效果。这项技术不会对模型的性能本身造成影响，而是一种优化训练过程中资源使用的有效手段。
 
-```
+```text
 [...]
         per_device_train_batch_size=4,
         gradient_accumulation_steps=2,
@@ -230,7 +230,7 @@ print(input)
 
 这在 TrainingArguments 中设置如下：
 
-```
+```text
 [...]
         gradient_checkpointing=True,
 [...]
@@ -238,7 +238,7 @@ print(input)
 
 或者
 
-```
+```text
 model.gradient_checkpointing_enable()
 ```
 
@@ -252,7 +252,7 @@ model.gradient_checkpointing_enable()
 
 学习率在TrainingArguments中设置如下：
 
-```
+```text
 [...]
         learning_rate=1-e4,
 [...]
@@ -264,7 +264,7 @@ model.gradient_checkpointing_enable()
 
 这在 TrainingArguments 中设置如下：
 
-```
+```text
 [...]
         lr_scheduler_type="linear",
 [...]
@@ -280,7 +280,7 @@ model.gradient_checkpointing_enable()
 
 预热比率在TrainingArguments中设置，如下：
 
-```
+```text
 [...]
         warmup_ratio=0.1,
 [...]
@@ -296,7 +296,7 @@ model.gradient_checkpointing_enable()
 
 权重衰减在TrainingArguments中设置，如下：
 
-```
+```text
 [...]
         weight_decay=0.0,
 [...]
@@ -316,7 +316,7 @@ AdaFactor是为了减少内存使用和提升训练效率而设计的另一优�
 
 优化器在TrainingArguments中设置，如下：
 
-```
+```text
 [...]
         optim="adamw_8bit",
 [...]
@@ -328,7 +328,7 @@ AdaFactor是为了减少内存使用和提升训练效率而设计的另一优�
 
 传统上，机器学习模型使用float32数据类型进行训练，这种类型的每个参数占用4字节（32位）内存。对于参数量达到70亿（7B）的模型，仅使用float32就意味着至少需要一块具有28GB内存（7乘以4等于28）的GPU。对于更大的模型，这种内存要求难以满足。因此，半精度训练开始变得流行，它使用float16或bfloat16数据类型，将内存需求降低了一半。  float16和bfloat16之间的主要差异在于它们如何在指数和小数部分之间分配位。bfloat16的设计允许处理更广泛的数值范围，而不会显著牺牲计算精度，这使得bfloat16在执行高速且内存效率高的深度学习操作时具有优势。尽管bfloat16在性能上更佳，但它只受安培（Ampere）一代或更新版本的GPU支持。如果您的GPU支持bfloat16，请优先使用。如果不支持，您可以选择float16，但如果在训练中遇到溢出问题（例如损失突变为0.0或NaN），可能需要回退到float32。  您可以根据硬件自动设置这些参数，具体设置方法如下：[此处假设原文会提供具体代码或设置步骤]。
 
-```
+```text
         fp16= not torch.cuda.is_bf16_supported(),
         bf16= torch.cuda.is_bf16_supported(),
 ```
@@ -345,7 +345,7 @@ AdaFactor是为了减少内存使用和提升训练效率而设计的另一优�
 
 可以在 TrainingArguments 中设置它们，如下所示：
 
-```
+```text
 [...]
         evaluation_strategy="steps",
         do_eval=True,
@@ -366,7 +366,7 @@ AdaFactor是为了减少内存使用和提升训练效率而设计的另一优�
 
 In the application of large language models (LLMs), fine-tuning is a critical step. Fine-tuning allows the model to better adapt to specific tasks or datasets. However, with the development of LLMs, two main versions have emerged: base LLMs and instruct LLMs. This article will explore the differences between these two versions and discuss which version should be chosen for fine-tuning in practical applications.
 
-<img src="../images/ext_07.png" width="600">
+<img src="../images/ext_07.png" width="600" alt="附录：微调 Base LLM 与 Instruct 版本的对比：配图">
 
 ### 什么是 Base LLM 和 Instruct LLM？
 
@@ -403,7 +403,7 @@ Instruct LLMs have already undergone a complex post-training process and have sp
 ### SFT 代码示例
 
 #### Base Model
-```
+```python
 model_name = "meta-llama/Meta-Llama-3.1-8B"
 #Tokenizer
 tokenizer = AutoTokenizer.from_pretrained(model_name, use_fast=True)
@@ -482,7 +482,7 @@ trainer.train()
 
 ```
 #### Instruct Model
-```
+```python
 model_name = "meta-llama/Meta-Llama-3.1-8B-Instruct"
 #Tokenizer
 tokenizer = AutoTokenizer.from_pretrained(model_name, use_fast=True)
@@ -581,13 +581,13 @@ trainer.train()
 
 **RLHF（Reinforcement Learning from Human Feedback，基于人类反馈的强化学习）：**
 
-<img src="../images/ext_08.png" width="600">
+<img src="../images/ext_08.png" width="600" alt="RLHF（Reinforcement Learning from Human Feedback，基于人类反馈的强化学习）">
 
 - **组成**：RLHF = SFT + PPO + 人类反馈
 - **过程**：在 SFT 的基础上，使用 PPO 进行强化学习，奖励信号来自**人类反馈**。
 - **评估方式**：人类对模型输出进行评价，或者使用基于人类反馈训练的**奖励模型**来评估。
 
-###### DPO 方法（Direct Preference Optimization，直接偏好优化）：
+#### DPO 方法（Direct Preference Optimization，直接偏好优化）：
 
 - **组成**：DPO 方法 = SFT + **参考模型** + DPO
 - **过程**：在 SFT 的基础上，**引入参考模型**（通常是经过 SFT 的初始模型，参数固定不更新），使用 DPO（直接偏好优化）方法，利用参考模型和人类偏好数据，直接优化模型参数。
@@ -595,7 +595,7 @@ trainer.train()
 
 **RLAIF（Reinforcement Learning from AI Feedback，基于 AI 反馈的强化学习）：**
 
-<img src="../images/ext_09.png" width="600">
+<img src="../images/ext_09.png" width="600" alt="RLAIF（Reinforcement Learning from AI Feedback，基于 AI 反馈的强化学习）">
 
 - **组成**：RLAIF = SFT + PPO + AI 反馈
 - **过程**：在 SFT 的基础上，使用 PPO 进行强化学习，奖励信号来自**AI 模型的反馈**。
@@ -647,7 +647,7 @@ ReFT、RLHF、DPO和RLAIF。这些方法都是在监督微调（SFT）的基础�
 
    *https://learn.microsoft.com/en-us/azure/ai-services/openai/how-to/fine-tuning?tabs=azure-openai%2Cturbo%2Cpython-new&pivots=programming-language-studio#direct-preference-optimization-dpo-preview*
 
-   ```
+   ```text
    {  
      "input": {  
        "messages": {"role": "system", "content": ...},  
@@ -661,7 +661,7 @@ ReFT、RLHF、DPO和RLAIF。这些方法都是在监督微调（SFT）的基础�
 
    Jsonal format:
 
-   ```
+   ```text
    {{"input": {"messages": [{"role": "system", "content": "You are a chatbot assistant. Given a user question with multiple choice answers, provide the correct answer."}, {"role": "user", "content": "Question: Janette conducts an investigation to see which foods make her feel more fatigued. She eats one of four different foods each day at the same time for four days and then records how she feels. She asks her friend Carmen to do the same investigation to see if she gets similar results. Which would make the investigation most difficult to replicate? Answer choices: A: measuring the amount of fatigue, B: making sure the same foods are eaten, C: recording observations in the same chart, D: making sure the foods are at the same temperature"}]}, "preferred_output": [{"role": "assistant", "content": "A: Measuring The Amount Of Fatigue"}], "non_preferred_output": [{"role": "assistant", "content": "D: making sure the foods are at the same temperature"}]}
    }
    ```
@@ -703,11 +703,11 @@ ReFT、RLHF、DPO和RLAIF。这些方法都是在监督微调（SFT）的基础�
 
  
 
-<img src="../images/ext_10.png" width="600">
+<img src="../images/ext_10.png" width="600" alt="强化学习类与有监督微调类的区别：配图">
 
-##### **1. 关键组成部分**
+#### **1. 关键组成部分**
 
-###### **（1）状态空间（State Space，S）**
+##### **（1）状态空间（State Space，S）**
 
 - **定义**：环境可能处于的所有状态的集合。
 - **表示**：在时间步 t，环境的状态记为 **s_t**。
@@ -787,7 +787,7 @@ ReFT、RLHF、DPO和RLAIF。这些方法都是在监督微调（SFT）的基础�
 
 - **数学表示**：
 
-  ```
+  ```text
   π* = arg max_π E_π [ ∑_{t=0}^∞ γ^t * R(s_t, a_t) ]
   ```
 
@@ -992,7 +992,7 @@ ReFT、RLHF、DPO和RLAIF。这些方法都是在监督微调（SFT）的基础�
 
 - **正则化项**：防止策略模型偏离初始策略过远，保持路径的合理性。
 
-  ```
+  ```text
   R(θ) = KL(πₜθ || π₀)
   ```
 
@@ -1002,7 +1002,7 @@ ReFT、RLHF、DPO和RLAIF。这些方法都是在监督微调（SFT）的基础�
 
 - **总损失函数**：
 
-  ```
+  ```text
   L_total(θ) = L(θ) + λ * R(θ)
   ```
 
@@ -1137,23 +1137,23 @@ ReFT、RLHF、DPO和RLAIF。这些方法都是在监督微调（SFT）的基础�
 
 训练数据范例如下，训练中，并不把答案直接放入到训练集。
 
-<img src="../images/3.png" width="600">
+<img src="../images/3.png" width="600" alt="训练数据范例如下，训练中，并不把答案直接放入到训练集。">
 
 训练过程中，模型可能包含或者不包含正确答案：
 
-<img src="../images/4.png" width="600">
+<img src="../images/4.png" width="600" alt="训练过程中，模型可能包含或者不包含正确答案">
 
 创建训练集和校验集的jsonal文件：
 
-<img src="../images/5.png" width="600">
+<img src="../images/5.png" width="600" alt="创建训练集和校验集的jsonal文件">
 
-<img src="../images/6.png" width="600">
+<img src="../images/6.png" width="600" alt="OpenAI的 ReFT：配图">
 
 构建奖励函数：
 
-<img src="../images/7.png" width="600">
+<img src="../images/7.png" width="600" alt="构建奖励函数">
 
-<img src="../images/8.png" width="600">
+<img src="../images/8.png" width="600" alt="OpenAI的 ReFT：配图">
 
 这个JSON文件（grader.json）的内容定义了一个评分系统的配置。具体来说，这个配置文件定义了如何对某个对象进行评分。让我们逐行解析这个文件的内容：
 
@@ -1183,21 +1183,21 @@ ReFT、RLHF、DPO和RLAIF。这些方法都是在监督微调（SFT）的基础�
 
 设置训练超参：
 
-<img src="../images/9.png" width="600">
+<img src="../images/9.png" width="600" alt="设置训练超参">
 
 训练结果：
 
-<img src="../images/10.png" width="600">
+<img src="../images/10.png" width="600" alt="训练结果">
 
-<img src="../images/11.png" width="600">
+<img src="../images/11.png" width="600" alt="OpenAI的 ReFT：配图">
 
-<img src="../images/12.png" width="600">
+<img src="../images/12.png" width="600" alt="OpenAI的 ReFT：配图">
 
 #### 字节的ReFT
 
 先看ReFT论文中的流程图：
 
-<img src="../images/ext_11.png" width="600">
+<img src="../images/ext_11.png" width="600" alt="先看ReFT论文中的流程图">
 
 如上图所示，ReFT，该框架结合了监督微调（Supervised Fine-Tuning, SFT）和强化微调（Reinforced Fine-Tuning, ReFT）的方法。以下是对图中各部分的详细解释：
 
@@ -1225,7 +1225,7 @@ ReFT、RLHF、DPO和RLAIF。这些方法都是在监督微调（SFT）的基础�
 
 先看Thought Preference Optimization（TPO）的流程：
 
-<img src="../images/ext_12.png" width="600">
+<img src="../images/ext_12.png" width="600" alt="先看Thought Preference Optimization（TPO）的流程">
 
 - TPO 方法由三个主要部分组成：
   1. SFT（有监督微调）：提供了模型的基础。
@@ -1574,14 +1574,14 @@ QLoRA 在此基础上进一步优化——将大型预训练模型先量化成�
 
 4. **权重合并 (Merged Weights)**：在推理阶段可以将 W 与 B A 合并成一个新的权重矩阵 W_merged 进行计算。
 
-<img src="../images/qlora_perf_1.png" width="600">
+<img src="../images/qlora_perf_1.png" width="600" alt="权重合并 (Merged Weights)：在推理阶段可以将 W 与 B A 合并成一个新的权重矩阵 W_merged 进行计算。">
 
 #### 低秩矩阵表示的数学示例
 
 以 4×4 小矩阵为例说明 LoRA 的低秩更新原理：
 
 **原始权重** W（4×4）：
-```
+```python
 W = [[1, 2, 3, 4],
      [2, 3, 4, 5],
      [3, 4, 5, 6],
@@ -1589,7 +1589,7 @@ W = [[1, 2, 3, 4],
 ```
 
 选择 r=2（低秩），则 B 为 (4×2)，A 为 (2×4)：
-```
+```python
 B = [[0.1, 0.2],    A = [[2.0, 0.0, 0.0, 1.5],
      [0.0, 0.3],         [0.0, 1.0, 2.0, 1.0]]
      [0.1, 0.1],
@@ -1597,7 +1597,7 @@ B = [[0.1, 0.2],    A = [[2.0, 0.0, 0.0, 1.5],
 ```
 
 BA 结果为 4×4 矩阵（秩不超过2）：
-```
+```python
 BA = [[0.2, 0.1, 0.4, 0.3],
       [0.0, 0.3, 0.6, 0.3],
       [0.2, 0.1, 0.4, 0.3],
@@ -1608,7 +1608,7 @@ BA = [[0.2, 0.1, 0.4, 0.3],
 
 #### Adapter 合并策略与量化对精度的影响
 
-<img src="../images/qlora_perf_2.png" width="600">
+<img src="../images/qlora_perf_2.png" width="600" alt="Adapter 合并策略与量化对精度的影响：配图">
 
 以下是四种不同的 Adapter 部署策略及其效果对比：
 
@@ -1629,11 +1629,11 @@ BA = [[0.2, 0.1, 0.4, 0.3],
 
 GaLore（Gradient Low-Rank）支持全量微调（Full Fine-tuning），即调整模型所有参数。与 LoRA 等参数效率微调（PEFT）不同，GaLore 通过创新的梯度低秩投影技术，在内存受限条件下也能进行大型模型的全量微调。
 
-<img src="../images/ext_13.png" width="600">
+<img src="../images/ext_13.png" width="600" alt="GaLore（Gradient Low-Rank）支持全量微调（Full Fine-tuning），即调整模型所有参数。与 LoRA 等参数效率微调（PEFT）不同，GaLore 通过创新的梯度低秩投影技术，在内存受限条件下也能进行大型模型的全量微调。">
 
 GaLore 性能对比：
 
-<img src="../images/ext_14.png" width="600">
+<img src="../images/ext_14.png" width="600" alt="GaLore 性能对比">
 
 GaLore 引入额外超参数：Rank r、Scale factor α、Subspace change frequency T。
 
@@ -1651,13 +1651,13 @@ GaLore 引入额外超参数：Rank r、Scale factor α、Subspace change freque
 
 **实验一**：BS=128, lr=1e-5, optim=galore_adamw_8bit_layerwise, rank=512
 
-<img src="../images/ext_15.png" width="600">
+<img src="../images/ext_15.png" width="600" alt="实验一：BS=128, lr=1e-5, optim=galore_adamw_8bit_layerwise, rank=512">
 
-<img src="../images/ext_16.png" width="600">
+<img src="../images/ext_16.png" width="600" alt="实验记录：配图">
 
-<img src="../images/ext_17.png" width="600">
+<img src="../images/ext_17.png" width="600" alt="实验记录：配图">
 
-<img src="../images/ext_18.png" width="600">
+<img src="../images/ext_18.png" width="600" alt="实验记录：配图">
 
 从损失函数看，训练效果不理想。
 
@@ -1665,11 +1665,11 @@ GaLore 引入额外超参数：Rank r、Scale factor α、Subspace change freque
 
 将学习率增加一倍，将 BS 减少一半：
 
-<img src="../images/ext_19.png" width="600">
+<img src="../images/ext_19.png" width="600" alt="将学习率增加一倍，将 BS 减少一半">
 
-<img src="../images/ext_20.png" width="600">
+<img src="../images/ext_20.png" width="600" alt="实验记录：配图">
 
-<img src="../images/ext_21.png" width="600">
+<img src="../images/ext_21.png" width="600" alt="实验记录：配图">
 
 效果好些，但依然不理想。
 
@@ -1677,27 +1677,27 @@ GaLore 引入额外超参数：Rank r、Scale factor α、Subspace change freque
 
 换用 galore_adamw_8bit（非 layerwise）优化器后，GPU 显存利用率更高：
 
-<img src="../images/ext_22.png" width="600">
+<img src="../images/ext_22.png" width="600" alt="换用 galore_adamw_8bit（非 layerwise）优化器后，GPU 显存利用率更高">
 
-<img src="../images/ext_23.png" width="600">
+<img src="../images/ext_23.png" width="600" alt="实验记录：配图">
 
 训练效果比上次好太多了，结果理想。
 
-<img src="../images/ext_24.png" width="600">
+<img src="../images/ext_24.png" width="600" alt="训练效果比上次好太多了，结果理想。">
 
 **实验四**：BS=128, lr=1e-5, optim=galore_adamw_8bit, rank=1024
 
 保持 BS=128 和 galore_adamw_8bit 优化器，将 rank 从 512 提升到 1024：
 
-<img src="../images/ext_25.png" width="600">
+<img src="../images/ext_25.png" width="600" alt="保持 BS=128 和 galore_adamw_8bit 优化器，将 rank 从 512 提升到 1024">
 
 训练中，GPU 显存利用率飙升到87GB，但没有 OOM，充分体现大显存的好处：
 
-<img src="../images/ext_26.png" width="600">
+<img src="../images/ext_26.png" width="600" alt="训练中，GPU 显存利用率飙升到87GB，但没有 OOM，充分体现大显存的好处">
 
 查看训练结果，比实验三更理想，损失函数在 step50 直接降到 0.825400，且在 Step100 时降低到 0.71：
 
-<img src="../images/ext_27.png" width="600">
+<img src="../images/ext_27.png" width="600" alt="查看训练结果，比实验三更理想，损失函数在 step50 直接降到 0.825400，且在 Step100 时降低到 0.71">
 
 上图展示随着训练过程，损失函数正常下降，但 Validation Loss 上升，说明出现过拟合。
 
@@ -1705,11 +1705,11 @@ GaLore 引入额外超参数：Rank r、Scale factor α、Subspace change freque
 
 针对实验四的过拟合，降低学习率，增加 weight_decay 和 warmup_ratio：
 
-<img src="../images/ext_28.png" width="600">
+<img src="../images/ext_28.png" width="600" alt="针对实验四的过拟合，降低学习率，增加 weight_decay 和 warmup_ratio">
 
 查看训练效果，过拟合问题解决：
 
-<img src="../images/ext_29.png" width="600">
+<img src="../images/ext_29.png" width="600" alt="查看训练效果，过拟合问题解决">
 
 #### GaLore 实验总结
 
@@ -1739,7 +1739,7 @@ GaLore 引入额外超参数：Rank r、Scale factor α、Subspace change freque
 
 ***Refer to ：Unpacking DPO and PPO: Disentangling Best Practices for Learning from Preference Feedback***
 
-<img src="../images/6.png" width="600">
+<img src="../images/6.png" width="600" alt="*Refer to ：Unpacking DPO and PPO: Disentangling Best Practices for Learning from Preference Feedback*">
 
 这篇论文再次证实了 PPO 显著优于 DPO。值得注意的是，最初的 DPO 论文声称在结合强化学习与人类反馈（RLHF）的情况下，DPO 比 PPO 更好。然而，经过大量的实际测试、社区反馈以及后续研究，很明显事实并非如此。
 
@@ -1751,7 +1751,7 @@ DPO 的运行成本显著低于 PPO，因为它不需要奖励模型。其更简
 
  PPO 训练架构中，四个主要模型（Policy Model、Reference Model、Reward Model、Value Model）各自承担着不同的职责，简要说明如下：
 
-<img src="../images/7.png" width="600">
+<img src="../images/7.png" width="600" alt="PPO 训练架构中，四个主要模型（Policy Model、Reference Model、Reward Model、Value Model）各自承担着不同的职责，简要说明如下">
 
 1. Policy Model（策略模型）
    • 这是我们真正想要训练和更新的"生成模型"或"策略"，它给定输入（q）后，会输出某种动作（如下一步的文本 tokens）。
@@ -1878,7 +1878,7 @@ PPO 与 DPO 都基于偏好数据进行模型训练，但过程并不相同：
 • DPO：直接在偏好数据（prompt, chosen response, rejected response）上进行离线优化。
 • PPO：先训练一个"奖励模型（reward model）"，再用该奖励模型在线给策略模型的输出打分，并通过强化学习更新策略。
 
-<img src="../images/1.png" width="600">
+<img src="../images/1.png" width="600" alt="• PPO：先训练一个&quot;奖励模型（reward model）&quot;，再用该奖励模型在线给策略模型的输出打分，并通过强化学习更新策略。">
 
 因此，我们将这类偏好学习过程拆解为四部分：
 1）偏好数据
@@ -1892,7 +1892,7 @@ PPO 与 DPO 都基于偏好数据进行模型训练，但过程并不相同：
 
 本节先简要介绍 PPO 与 DPO 的概念与原理，然后描述我们在实验与评测中的具体做法。呈现了 PPO 与 DPO 间的结构化对比。  
 
-<img src="../images/2.png" width="600">
+<img src="../images/2.png" width="600" alt="本节先简要介绍 PPO 与 DPO 的概念与原理，然后描述我们在实验与评测中的具体做法。呈现了 PPO 与 DPO 间的结构化对比。">
 
 **PPO 与 DPO（PPO and DPO）**
 (1) PPO
@@ -1929,7 +1929,7 @@ PPO 与 DPO 都基于偏好数据进行模型训练，但过程并不相同：
 • 部分 Arena 数据在安全性上较差。
 
 **学习算法：DPO 与 PPO**
-<img src="../images/3.png" width="600">
+<img src="../images/3.png" width="600" alt="学习算法：DPO 与 PPO">
 
 在偏好数据相同、模型规模相同（13B）的条件下：
 • PPO 整体略优于 DPO，优势约 0.7 个点。
@@ -1943,7 +1943,7 @@ PPO 与 DPO 都基于偏好数据进行模型训练，但过程并不相同：
 
 **策略训练提示（Policy Training Prompts）**
 
-<img src="../images/4.png" width="600">
+<img src="../images/4.png" width="600" alt="策略训练提示（Policy Training Prompts）">
 
 • 针对性提示可大幅提升单一领域（如数学：46% → 62%）。
 • 但混合提示对多任务综合性能改善有限。
@@ -1953,7 +1953,7 @@ PPO 与 DPO 都基于偏好数据进行模型训练，但过程并不相同：
 
 综合上述分析，推荐的最佳实践：
 
-<img src="../images/5.png" width="600">
+<img src="../images/5.png" width="600" alt="综合上述分析，推荐的最佳实践">
 
 - 偏好数据：使用高质量的合成偏好数据（如 UltraFeedback）。
 - 学习算法：在大多数场景下，PPO 的性能普遍优于 DPO。
@@ -2015,7 +2015,7 @@ RLAIF 试图通过使用另一个大型语言模型（LLM）生成反馈来解�
 1. **参考模型（Reference Model）**：使用 SFT 在指令数据集上精调得到的模型。
 2. **基础模型（Base Model）**：我们希望通过 DPO 训练的模型。
 
-<img src="../images/ext_30.png" width="600">
+<img src="../images/ext_30.png" width="600" alt="基础模型（Base Model）：我们希望通过 DPO 训练的模型。">
 
 **参考模型与基础模型的区别：**
 
@@ -2107,9 +2107,9 @@ dataset_test_dpo = load_dataset("HuggingFaceH4/ultrafeedback_binarized", split="
 
 两个数据集示意：
 
-<img src="../images/ext_31.png" width="600">
+<img src="../images/ext_31.png" width="600" alt="两个数据集示意">
 
-<img src="../images/ext_32.png" width="600">
+<img src="../images/ext_32.png" width="600" alt="DPO 核心代码参考：配图">
 
 **模型加载与适配器配置**
 
@@ -2136,43 +2136,43 @@ model.load_adapter("kaitchup/Mistral-7B-v0.1-SFT-ultrachat-v2", adapter_name="re
 
 **第一步：SFT 训练参考模型**（使用 HuggingFaceH4/ultrachat_200k）
 
-<img src="../images/ext_33.png" width="600">
+<img src="../images/ext_33.png" width="600" alt="第一步：SFT 训练参考模型（使用 HuggingFaceH4/ultrachat_200k）">
 
-<img src="../images/ext_34.png" width="600">
+<img src="../images/ext_34.png" width="600" alt="DPO 核心代码参考：配图">
 
-<img src="../images/ext_35.png" width="600">
+<img src="../images/ext_35.png" width="600" alt="DPO 核心代码参考：配图">
 
 微调过程中的资源消耗：
 
-<img src="../images/ext_36.png" width="600">
+<img src="../images/ext_36.png" width="600" alt="微调过程中的资源消耗">
 
 **第二步：DPO 训练基础模型**（使用 SFT 后的模型作为参考模型）
 
-<img src="../images/ext_37.png" width="600">
+<img src="../images/ext_37.png" width="600" alt="第二步：DPO 训练基础模型（使用 SFT 后的模型作为参考模型）">
 
-<img src="../images/ext_38.png" width="600">
+<img src="../images/ext_38.png" width="600" alt="DPO 核心代码参考：配图">
 
-<img src="../images/ext_39.png" width="600">
+<img src="../images/ext_39.png" width="600" alt="DPO 核心代码参考：配图">
 
-<img src="../images/ext_40.png" width="600">
+<img src="../images/ext_40.png" width="600" alt="DPO 核心代码参考：配图">
 
 **DPO 训练过程中的资源开销**
 
 bs=4:
 
-<img src="../images/ext_41.png" width="600">
+<img src="../images/ext_41.png" width="600" alt="bs=4">
 
 bs=16：
 
-<img src="../images/ext_42.png" width="600">
+<img src="../images/ext_42.png" width="600" alt="bs=16">
 
 bs=32：
 
-<img src="../images/ext_43.png" width="600">
+<img src="../images/ext_43.png" width="600" alt="bs=32">
 
-<img src="../images/ext_44.png" width="600">
+<img src="../images/ext_44.png" width="600" alt="DPO 核心代码参考：配图">
 
-<img src="../images/ext_45.png" width="600">
+<img src="../images/ext_45.png" width="600" alt="DPO 核心代码参考：配图">
 
 **DPO 训练指标解读**
 
@@ -2204,7 +2204,7 @@ bs=32：
 
 定义要被微调的模型
 
-```
+```python
 model_name = "mistralai/Mistral-7B-v0.1"
 #Tokenizer
 tokenizer = AutoTokenizer.from_pretrained(model_name, use_fast=True)
@@ -2223,15 +2223,15 @@ else:
 
 加载数据集：
 
-```
+```python
 dataset = load_dataset("UltraFeedback-prompt-chosen-rejected")
 ```
 
 查看数据集的第一条，在数据集中，`chosen` 和 `rejected` 标签可以用于训练模型理解什么是好的回复，什么是不好的回复，从而优化模型的输出质量。
 
-<img src="../images/1.png" width="600">
+<img src="../images/1.png" width="600" alt="查看数据集的第一条，在数据集中，chosen 和 rejected 标签可以用于训练模型理解什么是好的回复，什么是不好的回复，从而优化模型的输出质量。">
 
-```
+```python
 bnb_config = BitsAndBytesConfig(
         load_in_4bit=True,
         bnb_4bit_quant_type="nf4",
@@ -2252,14 +2252,14 @@ model.config.pad_token_id = tokenizer.pad_token_id
    - **第一个适配器**叫做 **"DPO"**，这个适配器是**可以训练的**，即在训练过程中会被更新和改进。
    - **第二个适配器**叫做 **"reference"**，这个适配器是**固定的，不会被训练**，用于作为对照参考。
 
-```
+```python
 model = PeftModel.from_pretrained(model, "kaitchup/Mistral-7B-v0.1-SFT-ultrachat-v2", is_trainable=True, adapter_name="DPO")
 model.load_adapter("kaitchup/Mistral-7B-v0.1-SFT-ultrachat-v2", adapter_name="reference")
 ```
 
 接下来，设置DPO训练的超参。`DPOConfig` 是一个特定名字的类，用于配置 **Direct Preference Optimization（DPO）** 训练过程的参数。
 
-```
+```python
 training_arguments = DPOConfig(
         output_dir="./results",
         evaluation_strategy="steps",
@@ -2280,7 +2280,7 @@ training_arguments = DPOConfig(
 )
 ```
 
-```
+```python
 trainer = DPOTrainer(
     model,
     args=training_arguments,
@@ -2297,7 +2297,7 @@ trainer.train()
 
 查看训练结果：
 
-<img src="../images/2.png" width="600">
+<img src="../images/2.png" width="600" alt="查看训练结果">
 
 ### 对DPO训练结果的解释
 
@@ -2312,7 +2312,7 @@ trainer.train()
 
 训练过程中的关键步骤和指标
 
-##### 训练数据
+#### 训练数据
 
 每个训练样本包含：
 
@@ -2346,7 +2346,7 @@ trainer.train()
 
   损失函数公式（简化版，用普通文本表示）：
 
-```
+```text
 损失 = -（训练模型对 Chosen 的奖励 - 训练模型对 Rejected 的奖励） + β * （训练模型与参考模型的差异）  
 ```
 
@@ -2361,21 +2361,21 @@ trainer.train()
 
 Prompt：
 
-```
+```text
 翻译以下英文句子为中文： "The quick brown fox jumps over the lazy dog."  
 ```
 
 
 Chosen（理想回复）：
 
-```
+```text
 "敏捷的棕色狐狸跳过了懒狗。"  
 ```
 
 
 Rejected（不理想回复）：
 
-```
+```text
 "我不知道如何翻译这个句子。"  
 ```
 
@@ -2397,13 +2397,13 @@ Rejected（不理想回复）：
 
 - Rewards/chosen：
 
-  ```
+  ```text
   Rewards/chosen = 训练模型对 Chosen 的对数概率 - β * （训练模型与参考模型在 Chosen 上的差异）  
   ```
 
   例如，假设训练模型和参考模型在 Chosen 上的差异为 5，β 为 0.1，则：
 
-  ```
+  ```text
   Rewards/chosen = -50 - 0.1 * 5 = -50.5  
   ```
 
@@ -2411,26 +2411,26 @@ Rejected（不理想回复）：
 
 - Rewards/rejected：
 
-  ```
+  ```text
   Rewards/rejected = 训练模型对 Rejected 的对数概率 - β * （训练模型与参考模型在 Rejected 上的差异）  
   ```
 
   例如，差异为 3，则：
 
-  ```
+  ```text
   Rewards/rejected = -70 - 0.1 * 3 = -70.3  
   ```
 
 
 （b）计算奖励差距（Rewards/margins）
 
-```
+```text
 Rewards/margins = Rewards/chosen - Rewards/rejected  
 ```
 
 代入数值：
 
-```
+```text
 Rewards/margins = (-50.5) - (-70.3) = 19.8  
 ```
 
@@ -2438,7 +2438,7 @@ Rewards/margins = (-50.5) - (-70.3) = 19.8
 
 **步骤 3：计算损失**
 
-```
+```text
 损失 = -（Rewards/chosen - Rewards/rejected） = -（-50.5 - (-70.3)） = -19.8  
 ```
 
@@ -2597,7 +2597,7 @@ Rewards/margins = (-50.5) - (-70.3) = 19.8
 
  
 
-#### Technical Points
+### Technical Points
 
 For example, suppose we want to perform DPO training on a 70 billion-parameter model on a machine with 8 H100 GPUs (totaling 640 GB of VRAM). We need to consider the following points:
 
@@ -2608,7 +2608,7 @@ For example, suppose we want to perform DPO training on a 70 billion-parameter m
   Thus, just the model parameters alone consume 280 GB of VRAM, approximately 43.75% of the total VRAM. In addition, there are optimizer states. For example, using the AdamW optimizer, each parameter has two additional state variables. If these state variables are stored in 16-bit precision, they will take up an extra 280 GB of VRAM. Adding it all up, we've used 560 GB of VRAM, leaving only 80 GB. This remaining VRAM is needed to store activations and gradients. Without special methods, it's unlikely to train on a single machine.
 
 
-### Distributed training technology 
+### Distributed training technology
 
 To address the above challenges, we could use PyTorch's **Fully Sharded Data Parallel (FSDP)** technology, combined with parameter-efficient fine-tuning methods like LoRA and QLoRA. 
 
@@ -2616,11 +2616,11 @@ To address the above challenges, we could use PyTorch's **Fully Sharded Data Par
 
 In my repo, I used both DeepSpeed ZeRO-3 technology and FSDP technology, and the training results were the same. I will showcase the scripts and configuration files for both training methods. 
 
- <img src="../images/ext_46.png" width="600">
+ <img src="../images/ext_46.png" width="600" alt="In my repo, I used both DeepSpeed ZeRO-3 technology and FSDP technology, and the training results were the same. I will showcase the scripts and configuration files for both training methods.">
 
 In the following DeepSpeed and Accelerate FSDP training, I use an adapter from HF:
 
-```
+```text
 (Multi-GPU-DPO-Training) root@YOUR-VM:~# ls -al ./SFT_LoRA/
 total 838112
 drwxr-xr-x  5 root root      4096 Dec 19 06:49 .
@@ -2682,7 +2682,7 @@ drwxr-xr-x  4 root root      4096 Dec 19 06:48 checkpoint-5
 
 Deepspeed Configuration file:
 
-```
+```text
 # cat deepspeed_config.json
 {  
   "zero_optimization": {  
@@ -2705,7 +2705,7 @@ Deepspeed Configuration file:
 
 Training code:
 
-```
+```python
 #cat fsdp+QLoRA_deepspeed.py
 import torch  
 import os  
@@ -2864,22 +2864,22 @@ trainer.save_model(output_dir)
 
 Launch training 
 
-```
+```text
 (dpo) root@h1002gpu:~# deepspeed fsdp+QLoRA_deepspeed.py
 ```
 
-```
+```text
 {'loss': 0.6914, 'grad_norm': 3.3615094645372428, 'learning_rate': 8.888888888888888e-06, 'rewards/chosen': 0.0, 'rewards/rejected': 0.0, 'rewards/accuracies': 0.0, 'rewards/margins': 0.0, 'logps/chosen': -536.0, 'logps/rejected': -532.0, 'logits/chosen': 0.1, 'logits/rejected': 0.0, 'epoch': 0.0}
  20%|████████████████████████████▊   
 ```
 
-<img src="../images/1.png" width="600">
+<img src="../images/1.png" width="600" alt="DeepSpeed Training：配图">
 
 ### Accelerate FSDP training
 
  Configuration file:
 
-```
+```yaml
 (Multi-GPU-DPO-Training) root@YOUR-VM:~# cat config_fsdp.yaml
 compute_environment: LOCAL_MACHINE
 debug: false
@@ -2916,7 +2916,7 @@ use_cpu: false
 
 Training code:
 
-```
+```python
 (Multi-GPU-DPO-Training) root@YOUR-VM:~# cat config_fsdp.yaml
 compute_environment: LOCAL_MACHINE
 debug: false
@@ -3118,11 +3118,11 @@ trainer = DPOTrainer(
 
 Launch training 
 
-```
+```bash
  accelerate launch --config_file config_fsdp.yaml fsdp+QLoRA.py
 ```
 
-```
+```text
 ***** Running training *****
   Num examples = 43,802
   Num Epochs = 1
@@ -3158,11 +3158,11 @@ The training data includes:
 
   Sometimes in the data, the **"prompt"** and **"question"** may be identical, which can serve as the starting point for the conversation in certain training settings.
 
-  <img src="../images/ext_47.png" width="600">
+  <img src="../images/ext_47.png" width="600" alt="Sometimes in the data, the &quot;prompt&quot; and &quot;question&quot; may be identical, which can serve as the starting point for the conversation in certain training settings.">
 
   Training results are as following:
 
-  <img src="../images/ext_48.png" width="600">
+  <img src="../images/ext_48.png" width="600" alt="Training results are as following">
 
 Next, I will combine the training data to roughly introduce the DPO training process and results.
 
@@ -3205,7 +3205,7 @@ Next, I will combine the training data to roughly introduce the DPO training pro
 
 - **Chosen Reply:**
 
-  ```
+  ```text
   Water exists in three states: solid, liquid, and gas. Through changes in temperature and pressure, water can transition between these states. For example, ice (solid) melts into water (liquid) when heated, and water vaporizes into steam (gas) upon further heating.  
   ```
 
@@ -3213,7 +3213,7 @@ Next, I will combine the training data to roughly introduce the DPO training pro
 
 - **Rejected Reply:**
 
-  ```
+  ```text
   Water is a very common substance found everywhere in daily life.  
   ```
 
@@ -3230,7 +3230,7 @@ Next, I will combine the training data to roughly introduce the DPO training pro
 
 - **Log probability of the chosen reply:**
 
-  ```
+  ```text
   log_p_model(chosen | prompt) = log( π_θ(chosen | prompt) )  
   ```
 
@@ -3238,7 +3238,7 @@ Next, I will combine the training data to roughly introduce the DPO training pro
 
 - **Log probability of the rejected reply:**
 
-  ```
+  ```text
   log_p_model(rejected | prompt) = log( π_θ(rejected | prompt) )  
   ```
 
@@ -3247,7 +3247,7 @@ Next, I will combine the training data to roughly introduce the DPO training pro
 
 - **Log probability of the chosen reply:**
 
-  ```
+  ```text
   log_p_ref(chosen | prompt) = log( π_ref(chosen | prompt) )  
   ```
 
@@ -3255,7 +3255,7 @@ Next, I will combine the training data to roughly introduce the DPO training pro
 
 - **Log probability of the rejected reply:**
 
-  ```
+  ```text
   log_p_ref(rejected | prompt) = log( π_ref(rejected | prompt) )  
   ```
 
@@ -3267,7 +3267,7 @@ Next, I will combine the training data to roughly introduce the DPO training pro
 
 - **Preference difference for the chosen reply:**
 
-  ```
+  ```python
   Δ_chosen = log_p_model(chosen | prompt) - log_p_ref(chosen | prompt)  
   ```
 
@@ -3275,7 +3275,7 @@ Next, I will combine the training data to roughly introduce the DPO training pro
 
 - **Preference difference for the rejected reply:**
 
-  ```
+  ```python
   Δ_rejected = log_p_model(rejected | prompt) - log_p_ref(rejected | prompt)  
   ```
 
@@ -3287,7 +3287,7 @@ Next, I will combine the training data to roughly introduce the DPO training pro
 
 - **Loss function:**
 
-  ```
+  ```text
   loss = -log( exp(Δ_chosen / β) / [ exp(Δ_chosen / β) + exp(Δ_rejected / β) ] )  
   ```
 
@@ -3318,7 +3318,7 @@ Next, I will combine the training data to roughly introduce the DPO training pro
 
 1. **Calculate the numerator:**
 
-   ```
+   ```text
    exp(Δ_chosen / β) = exp(1) ≈ 2.718  
    ```
 
@@ -3326,7 +3326,7 @@ Next, I will combine the training data to roughly introduce the DPO training pro
 
 2. **Calculate the denominator:**
 
-```
+```text
 exp(Δ_chosen / β) + exp(Δ_rejected / β) = exp(1) + exp(-1) ≈ 2.718 + 0.368 ≈ 3.086  
 ```
 
@@ -3334,7 +3334,7 @@ exp(Δ_chosen / β) + exp(Δ_rejected / β) = exp(1) + exp(-1) ≈ 2.718 + 0.368
 
 3. **Calculate the loss:**
 
-```
+```text
 loss = -log( 2.718 / 3.086 ) = -log(0.880) ≈ 0.127  
 ```
 
@@ -3354,7 +3354,7 @@ Based on the DPO training process, here's a detailed explanation of each field i
 
 **Example Training Log:**
 
-```
+```text
 {  
     'loss': 0.6931,  
     'grad_norm': 0.05,  
@@ -3436,7 +3436,7 @@ Based on the DPO training process, here's a detailed explanation of each field i
 
   - The difference between `rewards/chosen` and `rewards/rejected`.
 
-  ```
+  ```text
   rewards/margins = rewards/chosen - rewards/rejected  
   ```
 
@@ -3474,7 +3474,7 @@ Based on the DPO training process, here's a detailed explanation of each field i
 - **Indicator Trend:**
   - As `epoch` increases, expect improvements in other metrics.
 
-##### Summary 
+##### Summary
 
 - **Adjust Training Strategies Based on Indicators:**
 
@@ -3536,7 +3536,7 @@ Based on the DPO training process, here's a detailed explanation of each field i
 
 - **选择回复：**
 
-  ```
+  ```text
   水有三种物态：固态、液态和气态。通过温度和压力的变化，水可以在这三种物态之间转换。例如，冰（固态）受热会融化成水（液态），水加热会变成水蒸气（气态）。  
   ```
 
@@ -3544,7 +3544,7 @@ Based on the DPO training process, here's a detailed explanation of each field i
 
 - **拒绝回复：**
 
-  ```
+  ```text
   水是一种非常常见的物质，生活中到处都有。  
   ```
 
@@ -3561,7 +3561,7 @@ Based on the DPO training process, here's a detailed explanation of each field i
 
 - **选择回复的对数概率：**
 
-  ```
+  ```text
   log_p_model(chosen | prompt) = log( π_θ(chosen | prompt) )  
   ```
 
@@ -3569,7 +3569,7 @@ Based on the DPO training process, here's a detailed explanation of each field i
 
 - **拒绝回复的对数概率：**
 
-  ```
+  ```text
   log_p_model(rejected | prompt) = log( π_θ(rejected | prompt) )  
   ```
 
@@ -3578,7 +3578,7 @@ Based on the DPO training process, here's a detailed explanation of each field i
 
 - **选择回复的对数概率：**
 
-  ```
+  ```text
   log_p_ref(chosen | prompt) = log( π_ref(chosen | prompt) )  
   ```
 
@@ -3586,7 +3586,7 @@ Based on the DPO training process, here's a detailed explanation of each field i
 
 - **拒绝回复的对数概率：**
 
-  ```
+  ```text
   log_p_ref(rejected | prompt) = log( π_ref(rejected | prompt) )  
   ```
 
@@ -3598,7 +3598,7 @@ Based on the DPO training process, here's a detailed explanation of each field i
 
 - **选择回复的偏好差值：**
 
-  ```
+  ```python
   Δ_chosen = log_p_model(chosen | prompt) - log_p_ref(chosen | prompt)  
   ```
 
@@ -3606,7 +3606,7 @@ Based on the DPO training process, here's a detailed explanation of each field i
 
 - **拒绝回复的偏好差值：**
 
-  ```
+  ```python
   Δ_rejected = log_p_model(rejected | prompt) - log_p_ref(rejected | prompt)  
   ```
 
@@ -3618,7 +3618,7 @@ Based on the DPO training process, here's a detailed explanation of each field i
 
 - **损失函数形式：**
 
-  ```
+  ```text
   loss = -log( exp(Δ_chosen / β) / [ exp(Δ_chosen / β) + exp(Δ_rejected / β) ] )  
   ```
 
@@ -3651,7 +3651,7 @@ Based on the DPO training process, here's a detailed explanation of each field i
 
 1. **计算分子：**
 
-   ```
+   ```text
    exp(Δ_chosen / β) = exp(1) ≈ 2.718  
    ```
 
@@ -3659,7 +3659,7 @@ Based on the DPO training process, here's a detailed explanation of each field i
 
 2. **计算分母：**
 
-```
+```text
 exp(Δ_chosen / β) + exp(Δ_rejected / β) = exp(1) + exp(-1) ≈ 2.718 + 0.368 ≈ 3.086  
 ```
 
@@ -3667,7 +3667,7 @@ exp(Δ_chosen / β) + exp(Δ_rejected / β) = exp(1) + exp(-1) ≈ 2.718 + 0.368
 
 3. **计算损失：**
 
-```
+```text
 loss = -log( 2.718 / 3.086 ) = -log(0.880) ≈ 0.127  
 ```
 
@@ -3685,7 +3685,7 @@ loss = -log( 2.718 / 3.086 ) = -log(0.880) ≈ 0.127
 
 **训练日志示例：**
 
-```
+```text
 {  
     'loss': 0.6931,  
     'grad_norm': 0.05,  

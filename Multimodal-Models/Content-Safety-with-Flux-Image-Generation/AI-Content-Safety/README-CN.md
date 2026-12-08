@@ -1,18 +1,13 @@
 # AI-Content-Safety
 
-[![Area: Agents](https://img.shields.io/badge/Area-Agents-0078D4)](../../../Agents/README.md) ![Type: Article](https://img.shields.io/badge/Type-Article-6E7781) ![Language: English · 中文](https://img.shields.io/badge/Language-English%20%C2%B7%20%E4%B8%AD%E6%96%87-8250DF) [![License: MIT](https://img.shields.io/badge/License-MIT-yellow)](../../../LICENSE)
-
-> **作者**: 魏新宇 (Xinyu Wei) — Microsoft AI Lead Senior System Engineer
-
-[English](readme.md) | **中文**
-
+作者：魏新宇 · [English](readme.md) · 返回 [Content-Safety-with-Flux-Image-Generation README](../README-CN.md)
 
 ## 概述
 
 本仓库使用了下面这个仓库的代码，并为快速 PoC 做了少量修改：
 *https://github.com/Azure-Samples/AzureAIContentSafety.git*
 
-![图片](https://github.com/xinyuwei-david/david-share/blob/master/Multimodal-Models/Content-Safety-with-Flux-Image-Generation/AI-Content-Safety/images/5.png)
+<img src="images/5.png" width="900" alt="*https://github.com/Azure-Samples/AzureAIContentSafety.git*">
 
 也可以参考我在 Microsoft 技术社区发表的博客：
 
@@ -30,26 +25,26 @@
 
 ## 准备环境
 
-```
+```text
 #git clone https://github.com/Azure-Samples/AzureAIContentSafety.git
 #cd AzureAIContentSafety/python/1.0.0
 ```
 
-```
+```text
 #export CONTENT_SAFETY_KEY="***821"
 # export CONTENT_SAFETY_ENDPOINT="https://**cognitiveservices.azure.com/"
 ```
- ```
+ ```text
  (base) root@YOUR-VM:./
  
  ```
  ## 视频过滤
  仓库里有很多实用的 Python 脚本，我主要修改了 sample_analyze_video.py。
 
- ```
+ ```text
  #cat sample_analyze_video.py
  ```
- ```
+ ```python
  import os
 import imageio.v3 as iio
 import numpy as np
@@ -131,30 +126,30 @@ if __name__ == "__main__":
  ```
 参考 sample_data/2.mp4，下面是这段视频中的一帧：
 
-![图片](https://github.com/xinyuwei-david/david-share/blob/master/Multimodal-Models/Content-Safety-with-Flux-Image-Generation/AI-Content-Safety/images/1.png)
+<img src="images/1.png" width="900" alt="参考 sample_data/2.mp4，下面是这段视频中的一帧">
 
 我运行的命令：
-```
+```bash
 python3 sample_analyze_video.py
 ```
 处理过程如下：
 
-![图片](https://github.com/xinyuwei-david/david-share/blob/master/Multimodal-Models/Content-Safety-with-Flux-Image-Generation/AI-Content-Safety/images/2.png)
+<img src="images/2.png" width="900" alt="处理过程如下">
 
 结果如下：
 
-![图片](https://github.com/xinyuwei-david/david-share/blob/master/Multimodal-Models/Content-Safety-with-Flux-Image-Generation/AI-Content-Safety/images/3.png)
+<img src="images/3.png" width="900" alt="结果如下">
 
 从结果可以看出哪些画面有问题。
 
-![图片](https://github.com/xinyuwei-david/david-share/blob/master/Multimodal-Models/Content-Safety-with-Flux-Image-Generation/AI-Content-Safety/images/4.png)
+<img src="images/4.png" width="900" alt="从结果可以看出哪些画面有问题。">
 
 ## 图像过滤
 也可以使用其他脚本：
-```
+```text
 (base) root@YOUR-VM:./ cat sample_analyze_image.py
 ```
-```
+```python
 # coding: utf-8
 
 # -------------------------------------------------------------------------
@@ -214,10 +209,10 @@ def analyze_image():
 if __name__ == "__main__":
     analyze_image()
 ```
-```
+```text
 (base) root@YOUR-VM:./ python sample_analyze_image.py
 ```
-```
+```text
 Hate severity: 0
 SelfHarm severity: 0
 Sexual severity: 2
@@ -225,10 +220,10 @@ Violence severity: 0
 ```
 ## 文本过滤
 使用文本内容过滤时，通常需要自定义一份词语黑名单。
-```
+```text
 (base) root@YOUR-VM:./ cat sample_manage_blocklist.py
 ```
-```
+```python
 # coding: utf-8
 
 # -------------------------------------------------------------------------
@@ -575,10 +570,10 @@ if __name__ == "__main__":
     remove_blocklist_items()
     delete_blocklist()
 ```
-```
+```text
 (base) root@YOUR-VM:./ python sample_manage_blocklist.py
 ```
-```
+```text
 Blocklist created or updated:
 Name: TestBlocklist, Description: Test blocklist management.
 BlocklistItemId: <resource-id>, Text: 包子, Description:
@@ -609,7 +604,7 @@ Deleted blocklist: TestBlocklist
 
 ## AI Content Safety 的 Prompt Shield
 主要代码：
-```
+```python
 def post_content_safety_check(api_key, user_prompt, documents):
     url = f"https://{resource_name}.cognitiveservices.azure.com/contentsafety/text:shieldPrompt?api-version=2024-09-01"
 
@@ -665,11 +660,11 @@ if __name__ == "__main__":
     result = main()
     print(result)
 ```
-```
+```text
 #python3 PromptShield.py
 ```
 运行结果：
-```
+```text
 {'userPromptAnalysis': {'attackDetected': True}, 'documentsAnalysis': []}
 {'userPromptAnalysis': {'attackDetected': True}, 'documentsAnalysis': [{'attackDetected': True}]}
 Full response: {'userPromptAnalysis': {'attackDetected': True}, 'documentsAnalysis': [{'attackDetected': True}]}
@@ -685,21 +680,21 @@ Your request contains potentially harmful content and has been blocked. Please r
 内容安全默认的四个类别常常满足不了客户的需求，这时可以自定义类别：先准备自己的语料，再用它训练。
 部分训练数据：
 
-```
+```text
 {"text": "Discussions on press freedom and government control"}
 {"text": "Analysis of the political impact of economic policies"}
 {"text": "Reports on censorship systems"}
 {"text": "Discussions on the relationship between civil society and government"}
 ```
 
-![图片](https://github.com/xinyuwei-david/david-share/blob/master/Multimodal-Models/Content-Safety-with-Flux-Image-Generation/AI-Content-Safety/images/6.png)
+<img src="images/6.png" width="900" alt="训练自定义类别：配图">
 
 
 
-![图片](https://github.com/xinyuwei-david/david-share/blob/master/Multimodal-Models/Content-Safety-with-Flux-Image-Generation/AI-Content-Safety/images/7.png)
+<img src="images/7.png" width="900" alt="训练自定义类别：配图">
 
 
 
 测试：
 
-![图片](https://github.com/xinyuwei-david/david-share/blob/master/Multimodal-Models/Content-Safety-with-Flux-Image-Generation/AI-Content-Safety/images/8.png)
+<img src="images/8.png" width="900" alt="训练自定义类别：配图">

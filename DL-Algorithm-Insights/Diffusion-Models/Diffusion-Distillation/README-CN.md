@@ -1,10 +1,6 @@
 # 扩散模型蒸馏 — 从 40 步到 8 步
 
-[![Area: DL Algorithm Insights](https://img.shields.io/badge/Area-DL%20Algorithm%20Insights-0078D4)](../../README.md) ![Type: Article](https://img.shields.io/badge/Type-Article-6E7781) ![Language: English · 中文](https://img.shields.io/badge/Language-English%20%C2%B7%20%E4%B8%AD%E6%96%87-8250DF) [![License: MIT](https://img.shields.io/badge/License-MIT-yellow)](../../../LICENSE)
-
-> **作者**: 魏新宇 (Xinyu Wei) — Microsoft AI Lead Senior System Engineer
-
-[English](README.md) | **中文**
+作者：魏新宇 · [English](README.md) · 返回 [Diffusion-Models README](../README_CN.md)
 
 > **训练一个学生模型，复现教师模型 40 步能做的事——只用 8 步。**
 
@@ -106,7 +102,7 @@
 
 **Velocity（速度场）** 是 ODE 去噪的核心概念：
 
-```
+```text
 dz/dt = v_θ(z_t, t)
 ```
 
@@ -133,7 +129,7 @@ velocity 是 latent 轨迹的**切线方向 + 速率**。latent 差分 z_{t-1} -
 
 扩散模型通过从纯高斯噪声张量（即 *latent*）中反复去噪来生成图像。每步 t 产生一个中间 latent z_t：
 
-```
+```text
 z_T（纯噪声）→ z_{T-1} → z_{T-2} → ... → z_0（干净图像）
 ```
 
@@ -151,7 +147,7 @@ z_T（纯噪声）→ z_{T-1} → z_{T-2} → ... → z_0（干净图像）
 
 以下可视化展示了实际 40 步教师去噪过程，中间 latent 通过 VAE 解码器解码为真实图像：
 
-![40步去噪轨迹](images/decoded_steps_40vs8.png)
+<img src="images/decoded_steps_40vs8.png" width="900" alt="40步去噪轨迹">
 
 上行：教师在步骤 0→10→20→30→40 的去噪过程——从纯噪声到干净图像。下行：蒸馏后的学生仅用 8 步（0→2→4→6→8）即达到视觉上几乎相同的结果。
 
@@ -259,13 +255,13 @@ for step in range(training_steps):
 
 下面两张示意图说明核心思想——仅用 8 步的学生模型如何紧密跟踪教师的 40 步去噪路径：
 
-![Latent Norm 轨迹概念图](images/distill_trajectory_40vs8.png)
+<img src="images/distill_trajectory_40vs8.png" width="900" alt="Latent Norm 轨迹概念图">
 
 - **上图（教师，蓝色）**：40 步去噪 — Latent Norm 从 ~135（纯噪声）平滑衰减至 ~16（干净 latent），步幅小，路径平滑
 - **下图（学生，橙色）**：8 步去噪 — 相同的起点和终点，但每步跨越 5 个教师步。LoRA 引导模型在大步幅下仍能准确降噪
 - **灰色参考线**：学生图中叠加了教师轨迹作为参考 — 学生轨迹紧密跟随
 
-![步骤映射概念图](images/distill_step_mapping_40vs8.png)
+<img src="images/distill_step_mapping_40vs8.png" width="900" alt="步骤映射概念图">
 
 - **上行（蓝色，教师）**：40 步去噪的完整序列，σ_max → Clean
 - **下行（橙色，学生）**：8 步去噪，每步跨越 5 个教师步
@@ -277,13 +273,13 @@ for step in range(training_steps):
 轨迹蒸馏的损失函数有两大流派：
 
 **方案 A — Latent Matching（位置对齐）**：
-```
+```python
 L = MSE(z_student_t, z_teacher_t) + LPIPS(decode(z_student), decode(z_teacher))
 ```
 匹配学生和教师在同一 timestep 的 **latent 状态**（位置）。变体包括 IMM（矩匹配，匹配 mu+sigma 分布而非点估计）。
 
 **方案 B — Velocity Matching（速度场对齐）**：
-```
+```python
 L = MSE(v_student_t, v_teacher_t) + LPIPS(decode(z_student), decode(z_teacher))
 ```
 匹配学生和教师在同一 timestep 的 **velocity**（模型预测的去噪方向）。
@@ -311,7 +307,7 @@ L = MSE(v_student_t, v_teacher_t) + LPIPS(decode(z_student), decode(z_teacher))
 
 latent 空间可视化揭示了为什么密集监督很重要：大多数语义结构（颜色 + 轮廓）在前 30% 步骤中浮现。只看最终输出的学生可以在终点"侥幸成功"，同时完全绕过这些关键的中间表示。轨迹匹配迫使它经历相同的语义里程碑。
 
-![两阶段训练流水线](images/two_stage_pipeline.png)
+<img src="images/two_stage_pipeline.png" width="760" alt="两阶段训练流水线">
 
 ---
 
@@ -351,7 +347,7 @@ latent 空间可视化揭示了为什么密集监督很重要：大多数语义�
 
 激活值显存与去噪步数成正比。不加任何优化时：
 
-```
+```text
 教师（no_grad 关闭）：40 步 × 每步激活值 → 非常大
 学生（保留梯度）：    8 步 × 每步激活值 → 远小于教师
 ```
@@ -362,13 +358,13 @@ latent 空间可视化揭示了为什么密集监督很重要：大多数语义�
 
 普通带梯度训练会把 60 个 Transformer Block 的每层输出全部存着：
 
-```
+```text
 layer1激活 + layer2激活 + ... + layer60激活（60 层同时存在显存）
 ```
 
 **Block-level Gradient Checkpointing 的含义**：20B MMDiT 模型由 60 个 Transformer Block 组成。每个 Block 作为一个 checkpoint 单元——只保存每个 Block 的*输入*；Block *内部*计算的内容（Attention Score（注意力分数）、MLP 中间值）前向完成后立即丢弃，backward 需要时从该 Block 的输入重新计算。
 
-```
+```text
 Block 1           Block 2           Block 3     ...   Block 60
 [输入保留] →    [输入保留] →    [输入保留] →  ... → [输入保留]
  内部中间值？     内部中间值？     内部中间值？        内部中间值？
@@ -429,7 +425,7 @@ for i in range(8):
 常见误解："教师模型和学生模型同时运行。"  
 在轨迹蒸馏中，**每个训练 step 内两者严格串行执行**：
 
-```
+```text
 Step N：
   1. 教师前向推理  （torch.no_grad()，40 步去噪）
      → 记录 8 个关键 timestep 的中间 latent：z_t1, z_t2, ..., z_t8
@@ -454,7 +450,7 @@ Step N：
 
 **为什么教师一定要用 `no_grad`？** 教师和学生共享*同一份* 200 亿参数权重——显存里只有一份。问题不是"两个模型同时存在"，而是*同时存着多少步的激活值*：
 
-```
+```text
 教师前向，不加 no_grad（40 步）：
   PyTorch 以为后面要做 backward
   → 把 40 步所有的中间激活值全部保留 → 额外 ~50 GB
@@ -484,7 +480,7 @@ Step N：
 >
 > 诊断蒸馏质量的 domain 必须匹配 loss 函数的 domain。如果 loss 在 velocity 空间构建（方案 B），诊断也必须在 velocity 空间进行。在 latent 空间观察到的"对齐"可能产生误导——终点接近不等于路径正确。
 
-```
+```text
 │  Layer 3: 像素空间（评价层）                       │
 │  SSIM / FID / LPIPS / 目视                        │
 │  回答：蒸馏最终效果好不好？                         │
@@ -508,7 +504,7 @@ Step N：
 
 下图展示 GPU 实测的 latent 空间指标——教师（40 步）vs 学生（8 步）：
 
-![轨迹分析](images/trajectory_40vs8_analysis.png)
+<img src="images/trajectory_40vs8_analysis.png" width="900" alt="轨迹分析">
 
 四个子图：
 
@@ -544,13 +540,13 @@ Step N：
 
 **Velocity Overlay — Teacher（蓝）vs Student（红/黄），投影到 Teacher PCA 基：**
 
-![E12d Velocity Overlay](images/E12d_velocity_overlay_comparison.png)
+<img src="images/E12d_velocity_overlay_comparison.png" width="900" alt="E12d Velocity Overlay">
 
 > Student 8 步紧贴 Teacher 右侧弧段（方向一致），但 Teacher 独有的左侧大弧（mid-timestep 转折区域）被完全跳过。
 
 **Joint PCA：Teacher + Student CFG=2 在同一坐标系：**
 
-![Joint PCA CFG=2](images/E12d_velocity_joint_pca_cfg2.png)
+<img src="images/E12d_velocity_joint_pca_cfg2.png" width="900" alt="Joint PCA CFG=2">
 
 **结论 — “Missing Turn” 是正常现象，不是蒸馏失败**：
 
@@ -582,7 +578,7 @@ Velocity PCA 测量的是“方向多样性”，**不是**去噪完成度。Lat
 
 教师和学生的最终 latent 经过 VAE 解码器解码后的对比：
 
-![教师 vs 学生对比](images/trajectory_40vs8_final_compare.png)
+<img src="images/trajectory_40vs8_final_compare.png" width="900" alt="教师 vs 学生对比">
 
 视觉差异对人眼几乎不可见。
 
@@ -625,7 +621,7 @@ Velocity PCA 测量的是“方向多样性”，**不是**去噪完成度。Lat
 
 > 端到端延迟包含 TextEncoder 编码 + DiT 去噪 + VAE 解码。开启 CFG 时 DiT 每步执行 **2 次前向传播**（条件 + 无条件）。
 
-![50 样本推理时间对比](images/production_bench_inference_time.png)
+<img src="images/production_bench_inference_time.png" width="800" alt="50 样本推理时间对比">
 
 #### 质量评估：SSIM / PSNR
 
@@ -646,7 +642,7 @@ Velocity PCA 测量的是“方向多样性”，**不是**去噪完成度。Lat
 | 最终 latent 均值偏差 | — | 很小 |
 | 最终 latent 标准差偏差 | — | 非常小 |
 
-![生产基准轨迹对比](images/production_bench_trajectory.png)
+<img src="images/production_bench_trajectory.png" width="900" alt="生产基准轨迹对比">
 
 > 蓝色 = 教师 40 步，橙色 = 学生 8 步。学生在 latent 空间中紧密跟踪教师的去噪轨迹，尽管仅使用 8 步。
 
@@ -679,7 +675,7 @@ SSIM 最低的样本代表真正的高难度输入（复杂服装纹理、密集
 - **同等时间预算下，加步数远优于加 CFG**：步数增益比 CFG 增益高出一个数量级
 - **物理原因**：低步数时每步幅度大，引导信号累积不足；CFG 效果在 ~20 步以上才显现
 
-![CFG 与步数对比网格](images/cfg_batch_comparison_grid.png)
+<img src="images/cfg_batch_comparison_grid.png" width="900" alt="CFG 与步数对比网格">
 
 **对蒸馏的启示**：学生模型在缩减步数时开启 CFG 的 ROI 低。如果延迟是首要目标，**蒸馏后的学生不开 CFG 是合理选择**，可显著降低延迟，仅有极小质量损失。
 
@@ -710,7 +706,7 @@ diffusers 管线级 batch 为纯串行循环，batch=N 时间 = batch=1 × N。�
 
 **铁律**：训练前，逐条核对每一个 conditioning 输入与推理脚本的一致性：
 
-```
+```text
 检查清单 — 训练 vs 推理必须一致：
 ☐ prompt 文本（不能是空字符串 vs 真实文本！）
 ☐ negative_prompt

@@ -22,7 +22,7 @@ We conducted 3 rounds of experiments to find the optimal GRPO reward function de
 
 ## Training Pipeline
 
-```
+```text
 LLaMA 3.2 3B-Instruct (Base)
     │
     ▼  SFT (850 samples, 3 epochs)
@@ -127,7 +127,7 @@ def hybrid_reward(completion, prompt):
 | Improvement vs Base | **+25%** | Was **-12.5%** |
 
 **GRPO Reward Trajectory**:
-```
+```text
 Step  5: reward = 0.230  (start)
 Step 25: reward = 0.239  ↑
 Step 50: reward = 0.219  (epoch 1 done)
@@ -176,7 +176,7 @@ The customer's 8B model should perform significantly better than our 3B baseline
 ## Reproducibility
 
 ### Environment
-```
+```text
 GPU:           NVIDIA A100 80GB PCIe
 Python:        3.11
 PyTorch:       2.10.0

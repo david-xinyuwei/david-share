@@ -1,10 +1,6 @@
 # VAD: Putting **Vectorized Scene Representation** to Work in Multi-Sensor 3D Perception
 
-[![Area: Deep Learning](https://img.shields.io/badge/Area-Deep%20Learning-0078D4)](../../README.MD) ![Type: Article](https://img.shields.io/badge/Type-Article-6E7781) ![Language: English · 中文](https://img.shields.io/badge/Language-English%20%C2%B7%20%E4%B8%AD%E6%96%87-8250DF) [![License: MIT](https://img.shields.io/badge/License-MIT-yellow)](../../../LICENSE)
-
-> **Author**: Xinyu Wei (魏新宇) — Microsoft AI Lead Senior System Engineer
-
-**English** | [中文](README-CN.md)
+Author: Xinyu Wei · [中文](README-CN.md) · back to the [UniAD README](../README.md)
 
 Vectorized Scene Representation for Efficient Autonomous Driving
 
@@ -42,7 +38,7 @@ In the Chinese industry, however, LiDAR is usually called "laser radar". The "ra
 | RADAR  | Radio Detection And Ranging | Radio (millimeter wave, centimeter wave) | "millimeter-wave radar", "automotive radar" |
 | LiDAR  | Light Detection And Ranging | Laser (near infrared, visible light)     | "laser radar", "laser rangefinder"          |
 
-![images](https://github.com/xinyuwei-david/david-share/blob/master/Deep-Learning/UniAD/VAD-Training/images/1.png)
+<img src="images/1.png" width="900" alt="Figure: The LiDAR School (&quot;I Only Trust Millimeter-Level Depth&quot;)">
 
 Therefore:
 
@@ -73,7 +69,7 @@ Both are "active ranging" sensors: they emit a signal, receive its reflection an
    The rotating part contains an encoder that records the current horizontal angle θ and vertical angle φ.
    This gives the 3D coordinates:
 
-   ```
+   ```text
    x = d · cosφ · cosθ
    y = d · cosφ · sinθ
    z = d · sinφ
@@ -83,7 +79,7 @@ Both are "active ranging" sensors: they emit a signal, receive its reflection an
 
    Each pulse yields one (x,y,z,reflectance) point; the tens of thousands of points in one frame make up a **point cloud**.
 
-   ![images](https://github.com/xinyuwei-david/david-share/blob/master/Deep-Learning/UniAD/VAD-Training/images/2.png)
+   <img src="images/2.png" width="900" alt="Each pulse yields one (x,y,z,reflectance) point; the tens of thousands of points in one frame make up a point cloud.">
 
 ### Why Autonomous Driving Likes LiDAR
 
@@ -105,7 +101,7 @@ LiDAR models fall roughly into three categories:
 On 3D detection metrics, LiDAR alone still outperforms pure vision of the same size;
 but without color, texture and context, it is weak at recognizing traffic signs and work zones.
 
-![images](https://github.com/xinyuwei-david/david-share/blob/master/Deep-Learning/UniAD/VAD-Training/images/3.png)
+<img src="images/3.png" width="900" alt="but without color, texture and context, it is weak at recognizing traffic signs and work zones.">
 
 ### The Fusion School (Represented by VAD)
 
@@ -123,7 +119,7 @@ Concretely, VAD's key advantages fall into two levels:
 
 ------
 
-## ⚙️ I. Fusion Level (Integrating Sensor Data)
+## I. Fusion Level (Integrating Sensor Data)
 
 VAD fuses information from both "multiple cameras" and "LiDAR":
 
@@ -137,7 +133,7 @@ Next, **Deformable Cross-Attention** matches the two precisely on the BEV plane 
 
 ------
 
-## 📌 II. Planning Level (From Dense Grids to Vectorized Representations)
+## II. Planning Level (From Dense Grids to Vectorized Representations)
 
 The fused dense grid is detailed, but it is large and hard to use efficiently, so VAD then **vectorizes** the data into polylines:
 
@@ -163,7 +159,7 @@ Vectorization does **not go directly** from camera images or LiDAR point clouds 
 
 ------
 
-## 📐 What VAD Vectorizes, with Examples
+## What VAD Vectorizes, with Examples
 
 | Vectorized element                                       | Data source                             | Why vectorize                                                                              | Example (polyline form)                                         |
 | ------------------------------- | ---------------------- | ------------------------------------------ | -------------------------------------------------- |
@@ -174,7 +170,7 @@ Vectorization does **not go directly** from camera images or LiDAR point clouds 
 
 ------
 
-## ✨ Data Size Before and After Vectorization (At a Glance)
+## Data Size Before and After Vectorization (At a Glance)
 
 | Data form                     | Representation                                                                                                                                   | Data size (memory)          | Interpretability  | Efficiency and speed |
 | ----------------- | ------------------------------------------------------------ | -------------------- | -------- | ------------- |
@@ -183,7 +179,7 @@ Vectorization does **not go directly** from camera images or LiDAR point clouds 
 
 **A complete, concrete data example**:
 
-```
+```text
 Map Vectors     100条×20点×2坐标点(float)
 Motion Vectors  15辆车×6点×2坐标点(float)
 Ego Vector      自车轨迹6点×2坐标点(float)
@@ -193,11 +189,11 @@ Ego Vector      自车轨迹6点×2坐标点(float)
 
 ------
 
-## 📋 In One Sentence (VAD's Core Idea)
+## In One Sentence (VAD's Core Idea)
 
 VAD's real innovation is not simply stacking data the old way; it is a clear, effective two-stage process:
 
-```
+```text
 摄像头多视角图像 + LiDAR点云
         ↓ 融合为BEV精确栅格表示（密集栅格形式）
         ↓ 进一步精简为折线“向量表示”
@@ -211,7 +207,7 @@ VAD's real innovation is not simply stacking data the old way; it is a clear, ef
 
 ------
 
-## 🚩 Summary: VAD's Core Innovation and Value
+## Summary: VAD's Core Innovation and Value
 
 VAD's real "vectorization" does not process raw images or LiDAR points directly. Instead, it goes:
 
@@ -221,7 +217,7 @@ This explicitness and efficiency are VAD's most significant, fundamental innovat
 
 ## VAD Overall Workflow
 
-![images](https://github.com/xinyuwei-david/david-share/blob/master/Deep-Learning/UniAD/VAD-Training/images/5.png)
+<img src="images/5.png" width="900" alt="Figure: VAD Overall Workflow">
 
 1. **Left: perception backbone**
    - Multi-view camera images first enter the BEV Encoder (ResNet+Lift-Splat, explained earlier).
@@ -240,7 +236,7 @@ This explicitness and efficiency are VAD's most significant, fundamental innovat
 
 ## Three Vector-Level Safety Constraints
 
-![images](https://github.com/xinyuwei-david/david-share/blob/master/Deep-Learning/UniAD/VAD-Training/images/5.png)
+<img src="images/5.png" width="900" alt="Figure: Three Vector-Level Safety Constraints">
 
 1. **Ego-Agent Collision Constraint**
    - The yellow arrows mark two safety lines: lateral and longitudinal.
@@ -258,7 +254,7 @@ All three constraints are "instance-level", differentiable and need no post-proc
 
 ## Real Driving Footage & Polyline Output
 
-![images](https://github.com/xinyuwei-david/david-share/blob/master/Deep-Learning/UniAD/VAD-Training/images/6.png)
+<img src="images/6.png" width="900" alt="Figure: Real Driving Footage &amp; Polyline Output">
 
 Each row shows **six raw camera views + a BEV polyline plot**, so you can match "what the car sees" with "what VAD outputs".
 
@@ -348,7 +344,7 @@ The whole process needs no dense grids or hand-written rules: **"see → predict
 5. **Add the angles**
    Read θ and φ from the encoder, then convert with trigonometry
 
-   ```
+   ```text
    x = d·cosφ·cosθ
    y = d·cosφ·sinθ
    z = d·sinφ
@@ -380,7 +376,7 @@ The whole process needs no dense grids or hand-written rules: **"see → predict
 
 1. Back-project to camera coordinates:
 
-   ```
+   ```python
    X_cam = (u - cx) * d / fx = 2.9 m
    Y_cam = (v - cy) * d / fy = 1.2 m
    Z_cam = d = 20 m
@@ -390,7 +386,7 @@ The whole process needs no dense grids or hand-written rules: **"see → predict
 
 2. Transform to vehicle-body coordinates with the extrinsics:
 
-   ```
+   ```python
    X_car = 2.9,  Y_car = 1.2,  Z_car = 18.5
    ```
 
@@ -398,7 +394,7 @@ The whole process needs no dense grids or hand-written rules: **"see → predict
 
 3. With a BEV grid resolution of 0.2 m:
 
-   ```
+   ```python
    i = round(X/0.2)=15,  j = round(Z/0.2)=92
    ```
 
@@ -480,7 +476,7 @@ Optimizer AdamW(lr 2e-4, wd 0.01); Cosine Annealing over 60 epochs; warm-up 1 00
 
 ### 6.1 nuScenes Core Fields
 
-```
+```text
 {
   "translation": [35.4, -18.2, 1.01],   // xyz (m)
   "size": [4.21, 1.82, 1.55],           // l w h
@@ -500,7 +496,7 @@ Optimizer AdamW(lr 2e-4, wd 0.01); Cosine Annealing over 60 epochs; warm-up 1 00
 
 Script snippet:
 
-```
+```python
 def lyft2nusc(box_lyft):
     # lyft yaw 0° 指 x-forward，nusc yaw 0° 指 y-forward
     swap = rot_z(pi/2)

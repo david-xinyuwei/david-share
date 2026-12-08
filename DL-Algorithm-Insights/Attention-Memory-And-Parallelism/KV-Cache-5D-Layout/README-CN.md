@@ -1,6 +1,6 @@
 # 5D KV Cache：精度、分页和显存布局不是一回事
 
-[![Area: DL Algorithm Insights](https://img.shields.io/badge/Area-DL%20Algorithm%20Insights-0078D4)](../../README.md) ![Type: Code](https://img.shields.io/badge/Type-Code-2E7D32) ![Language: English · 中文](https://img.shields.io/badge/Language-English%20%C2%B7%20%E4%B8%AD%E6%96%87-8250DF) [![License: MIT](https://img.shields.io/badge/License-MIT-yellow)](../../../LICENSE)
+[English](README.md) · 返回 [Attention-Memory-And-Parallelism README](../README-CN.md)
 
 > **系列**: DL-Algorithm-Insights | **作者**: 魏新宇 (Xinyu Wei) — Microsoft AI Lead Senior System Engineer
 
@@ -30,7 +30,7 @@ AITER / FlyDSL
 | 5D layout | 一页 KV 数据在显存里按什么顺序排列？ |
 | AITER、FlyDSL、FA3 | 哪个 kernel 读取并计算这些数据？ |
 
-![四层概念](images/fig1-four-layers.png)
+<img src="images/fig1-four-layers.png" width="900" alt="四层概念">
 
 *图 1：四个词分别属于四个不同的层次*
 
@@ -180,7 +180,7 @@ X = 16 / 每元素字节数
 | FP8 | 1 | 16 |
 | BF16 / FP16 | 2 | 8 |
 
-![向量宽度](images/fig3-vector-width.png)
+<img src="images/fig3-vector-width.png" width="900" alt="向量宽度">
 
 *图 2：X 由 16 字节除以元素字节数决定*
 
@@ -235,7 +235,7 @@ X=2（为了看清楚，这里把向量宽度简化成2）
       \________ 所有token的 d2、d3 ________/
 ```
 
-![NHD 与 5D 对比](images/fig2-nhd-vs-5d.png)
+<img src="images/fig2-nhd-vs-5d.png" width="900" alt="NHD 与 5D 对比">
 
 *图 3：同样 16 个元素，颜色代表 token，只有地址顺序变了*
 
@@ -259,7 +259,7 @@ Attention 包含两次主要矩阵运算：
 - K 布局把 `head_dim` 拆成 `D/X` 和 `X`，让点积所需的 head 向量按固定宽度分块。
 - V 布局把 page 内 token 位置拆成 `P/X` 和 `X`，让 Value 聚合可以按 token 块读取。
 
-![K 与 V 的切法](images/fig4-k-vs-v.png)
+<img src="images/fig4-k-vs-v.png" width="900" alt="K 与 V 的切法">
 
 *图 4：K 沿 head_dim 切，V 沿 token 位置切*
 
@@ -354,7 +354,7 @@ Speculative draft worker：NHD
                               这两个是token1的数据
 ```
 
-![布局读错](images/fig5-wrong-layout.png)
+<img src="images/fig5-wrong-layout.png" width="900" alt="布局读错">
 
 *图 5：Draft 按 NHD 读 5D 数据，token1 的数据混了进来*
 

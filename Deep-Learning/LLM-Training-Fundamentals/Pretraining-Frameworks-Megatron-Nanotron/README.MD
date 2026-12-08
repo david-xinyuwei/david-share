@@ -1,11 +1,6 @@
 # Pretraining Frameworks: Megatron-DeepSpeed & Nanotron
 
-[![Area: Deep Learning](https://img.shields.io/badge/Area-Deep%20Learning-0078D4)](../../README.MD) ![Type: Article](https://img.shields.io/badge/Type-Article-6E7781) ![Language: English · 中文](https://img.shields.io/badge/Language-English%20%C2%B7%20%E4%B8%AD%E6%96%87-8250DF) [![License: MIT](https://img.shields.io/badge/License-MIT-yellow)](../../../LICENSE)
-
-> **Author**: Xinyu Wei (魏新宇) — Microsoft AI Lead Senior System Engineer
-
-**English** | [中文](README-CN.md)
-
+Author: Xinyu Wei · [中文](README-CN.md) · back to the [LLM-Training-Fundamentals README](../README.md)
 
 ## Overview
 
@@ -33,10 +28,10 @@ The pretraining of GPT-2 refers to training the GPT model using a large amount o
 
 Azure GPU VM：
 
-![图片](images/wx-de355bbb454d.webp)
+<img src="images/wx-de355bbb454d.webp" width="900" alt="Azure GPU VM">
 
 Install docker：
-```
+```text
 #apt-get install nvidia-container-toolkit 
 
 #systemctl restart docker
@@ -46,24 +41,24 @@ Install docker：
 #docker exec -it megatron-deepspeed bash
 ```
 
-![图片](images/wx-b6df9f02be6a.webp)
+<img src="images/wx-b6df9f02be6a.webp" width="900" alt="Figure: Environment Preparation">
 
 Install Megatron-DeepSpeed Framework:
-```
+```bash
 git clone https://github.com/bigscience-workshop/Megatron-DeepSpeed
 cd Megatron-DeepSpeed
 pip install -r requirements.txt
 ```
 
 ### Training Data Preparation
-```
+```bash
 wget https://huggingface.co/bigscience/misc-test-data/resolve/main/stas/oscar-1GB.jsonl.xz
 wget https://s3.amazonaws.com/models.huggingface.co/bert/gpt2-vocab.json
 wget https://s3.amazonaws.com/models.huggingface.co/bert/gpt2-merges.txt
 xz -d oscar-1GB.jsonl.xz
 ```
 Execute the following command to preprocess the data:
-```
+```bash
 python3 tools/preprocess_data.py \
     --input oscar-1GB.jsonl \
     --output-prefix meg-gpt2 \
@@ -75,10 +70,10 @@ python3 tools/preprocess_data.py \
     --workers 8
 ```
 
-![图片](images/wx-6abce545d2f6.webp)
+<img src="images/wx-6abce545d2f6.webp" width="900" alt="Figure: Training Data Preparation">
 
 Execute the following command to move the processed data to the data directory.
-```
+```bash
 mkdir data
 cp meg-gpt2* ./data
 cp gpt2* ./data
@@ -86,10 +81,10 @@ cp gpt2* ./data
 
 ### Create Pre-training Scripts
 
-```
+```text
 #vim pretrain_gpt2.sh
 ```
-```
+```bash
 #! /bin/bash
 
 # Runs the "345M" parameter model
@@ -143,25 +138,25 @@ python -m torch.distributed.launch $DISTRIBUTED_ARGS \
 ```
 
 There is an assertion in the Megatron source code that needs to be commented out to ensure the code runs correctly.
-```
+```text
 #vim /workspace/Megatron-DeepSpeed/megatron/model/fused_softmax.py +191
 ```
-![图片](images/wx-1fcc6427eebe.webp)
+<img src="images/wx-1fcc6427eebe.webp" width="900" alt="Figure: Create Pre-training Scripts">
 
 
 
 ### Run Pre-training
-```
+```text
 #nohup sh ./pretrain_gpt2.sh & disown
 #tail -f nohup.out
 ```
 
-![图片](images/wx-a29e6f434d38.webp)
+<img src="images/wx-a29e6f434d38.webp" width="900" alt="Figure: Run Pre-training">
 
-![图片](images/wx-174ecf4a63f9.webp)
+<img src="images/wx-174ecf4a63f9.webp" width="900" alt="Figure: Run Pre-training">
 
 If you want to kill process:
-```
+```text
 ps -ef | awk '/pretrain_gpt/ {print $2}' | xargs kill -9
 ```
 
@@ -169,7 +164,7 @@ ps -ef | awk '/pretrain_gpt/ {print $2}' | xargs kill -9
 ### Training Optimization — Enhancing Concurrency
 
 Modify pre-train script:
-```
+```text
 root@gpuvm:/workspace/Megatron-DeepSpeed# vi ./pretrain_gpt2.sh
 
 - GPUS_PER_NODE=4
@@ -177,26 +172,26 @@ root@gpuvm:/workspace/Megatron-DeepSpeed# vi ./pretrain_gpt2.sh
 - --pipeline-model-parallel-size 1
 ```
 We could see four GPU is working at the same time:
-```
+```text
 #nohup sh ./pretrain_gpt2.sh & disown
 tail -f nohup.out
 ```
-![图片](images/wx-42aa76ea5895.webp)
+<img src="images/wx-42aa76ea5895.webp" width="900" alt="Figure: Training Optimization — Enhancing Concurrency">
 
 
 
 ### Use DeepSpeed ZeRO
 In the section above, we accelerated the training speed by enhancing concurrency, but we did not enable DeepSpeed. This time, we will adjust the script.
 
-```
+```text
 root@gpuvm:/workspace/Megatron-DeepSpeed/checkpoints/gpt2# rm -rf ./*
 root@gpuvm:/workspace/Megatron-DeepSpeed/checkpoints/gpt2# cd ../..
 
 ```
-```
+```text
 #vim pretrain_gpt2.sh
 ```
-```
+```bash
 !/bin/bash
 # Adapted to use deepspeed on a single node
 # Multi-node will require either a `hostfile` or switching to `torch.distributed.launch`
@@ -260,10 +255,10 @@ echo $CMD
 
 $CMD
 ```
-```
+```text
 root@gpuvm:/workspace/Megatron-DeepSpeed# cat  deepspeed_config.json
 ```
-```
+```json
 {
 "fp16": {
 "enabled": true
@@ -286,20 +281,20 @@ In the Shell script above, when the pretrain_gpt.py script is launched using the
 
 We could check content of pretrain_gpt.py
 
-```
+```text
 root@gpuvm:/workspace/Megatron-DeepSpeed# vi pretrain_gpt.py
 ```
-![图片](images/wx-c2b52026e34e.webp)
+<img src="images/wx-c2b52026e34e.webp" width="897" alt="Figure: Use DeepSpeed ZeRO">
 
 During training:
 
-![图片](images/wx-6ea6265218d5.webp)
+<img src="images/wx-6ea6265218d5.webp" width="900" alt="During training">
 
 
 
 ### Verify the Effects After Training
 
-**![图片](images/wx-f6aee773848f.webp)**
+**<img src="images/wx-f6aee773848f.webp" width="900" alt="Figure: Verify the Effects After Training">**
 
 - Training Iterations: The model has completed 5000 training iterations.
 - Learning Rate: The learning rate is 1.500E-04, which indicates the speed of the model's learning.
@@ -311,10 +306,10 @@ During training:
 - There were no instances of gradient explosion or disappearance, as evidenced by the absence of skipped iterations (number of skipped iterations) and NaN iterations (number of nan iterations).
 The generated model checkpoint path is set at /workspace/Megatron-DeepSpeed/checkpoints/gpt2.
 
-```
+```text
 # ll ./checkpoints/gpt2
 ```
-![图片](images/wx-6a3bb68cf090.webp)
+<img src="images/wx-6a3bb68cf090.webp" width="900" alt="Figure: Verify the Effects After Training">
 
 
 
@@ -351,11 +346,11 @@ Nanotron (https://github.com/huggingface/nanotron.git) is a library for pretrain
 
 Nanotron currently supports a variety of parallel technologies:
 
-![图片](images/wx-1c54ed563af4.webp)
+<img src="images/wx-1c54ed563af4.webp" width="823" alt="Nanotron currently supports a variety of parallel technologies">
 
 And it's roadmap are all very useful features too. Personally, I have a feeling FSDP will be integrated soon.
 
-![图片](images/wx-1f75323677af.webp)
+<img src="images/wx-1f75323677af.webp" width="495" alt="And it's roadmap are all very useful features too. Personally, I have a feeling FSDP will be integrated soon.">
 
 
 
@@ -363,7 +358,7 @@ And it's roadmap are all very useful features too. Personally, I have a feeling 
 
 Installation is relatively simple, refer to the repo installation steps.
 
-```
+```bash
 # Requirements: Python>=3.10
 git clone https://github.com/huggingface/nanotron
 cd nanotron
@@ -380,11 +375,11 @@ pip install triton "flash-attn>=2.5.0" --no-build-isolation
 
 My experimental environment is a single card H100, all slightly modified example script and then pre-trained tiny_llama.
 
-```
+```text
 #cat config_tiny_llama-david.yaml
 ```
 
-```
+```yaml
 checkpoints:
   checkpoint_interval: 10
   checkpoints_path: checkpoints
@@ -508,13 +503,13 @@ tokens:
 
 Execute training:
 
-```
+```text
 #CUDA_DEVICE_MAX_CONNECTIONS=1 torchrun --nproc_per_node=1 run_train.py --config-file examples/config_tiny_llama-david.yaml
 ```
 
 Training process:
 
-```
+```python
 [rank0]:[W831 14:37:22.051704988 ProcessGroupNCCL.cpp:4049] [PG ID 0 PG GUID 0 Rank 0]  using GPU 0 to perform barrier as devices used by this process are currently unknown. This can potentially cause a hang if this rank to GPU mapping is incorrect.Specify device_ids in barrier() to force use of a particular device,or call init_process_group() with a device_id.
 08/31/2024 14:37:22 [INFO|DP=0|PP=0|TP=0]: Config:
 08/31/2024 14:37:22 [INFO|DP=0|PP=0|TP=0]: Config(general=GeneralArgs(project='debug',
@@ -708,13 +703,13 @@ Saving weights: 100%|███████████████████�
 
 ### Run Inference
 
-```
+```bash
 torchrun --nproc_per_node=1 run_generate.py --ckpt-path checkpoints/10/ --tp 1 --pp 1
 ```
 
 GPU resource consumed during training:
 
-![图片](images/wx-bd295055072a.webp)
+<img src="images/wx-bd295055072a.webp" width="900" alt="GPU resource consumed during training">
 
 ---
 

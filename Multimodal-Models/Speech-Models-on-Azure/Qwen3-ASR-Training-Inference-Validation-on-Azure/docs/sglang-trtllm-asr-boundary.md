@@ -49,7 +49,7 @@ Source: GitHub repos + official docs
 
 ## Recommendation for Customer Meeting
 
-```
+```text
 "For Qwen3-ASR inference serving:
 - vLLM: Production-ready, native support with dedicated transcription endpoint
 - SGLang: Not confirmed for Qwen3-ASR; may work via multimodal path but untested

@@ -1,17 +1,13 @@
 # 用网络挂载的 KV Cache 扩展消费级 GPU 上的 LLM 推理
 
-[![Area: Deep Learning](https://img.shields.io/badge/Area-Deep%20Learning-0078D4)](../../README.MD) ![Type: Article](https://img.shields.io/badge/Type-Article-6E7781) ![Language: English · 中文](https://img.shields.io/badge/Language-English%20%C2%B7%20%E4%B8%AD%E6%96%87-8250DF) [![License: MIT](https://img.shields.io/badge/License-MIT-yellow)](../../../LICENSE)
-
-> **作者**: 魏新宇 (Xinyu Wei) — Microsoft AI Lead Senior System Engineer
-
-[English](readme.md) | **中文**
+作者：魏新宇 · [English](readme.md) · 返回 [KV-Cache-Deep-Dive README](../README-CN.md)
 
 > **说明：** 本文是一篇经过增强和重新组织的技术文章，灵感来自 Medium 原文  
 > [《如何让你的 RTX GPU 在 LLM 推理时拥有近乎无限的显存》](https://medium.com/data-science-collective/how-to-give-your-rtx-gpu-nearly-infinite-memory-for-llm-inference-de2c57af1e82)，作者 Natalia Trifonova。  
 > 这里的内容针对 GitHub 做了改编，补充了可复现的脚本、示意图和通用化的实现说明。
 
 
-## 💡 概述
+## 概述
 在 RTX GPU 上运行大语言模型（LLM）时，经常会遇到 **KV cache 显存瓶颈**。  
 把 **KV cache 卸载到高速 NVMe 存储**（本地或网络挂载，配合 RDMA/GPUDirect）后，你可以：
 
@@ -23,12 +19,12 @@
 
 ---
 
-## 📜 KV Cache 为什么重要
+## KV Cache 为什么重要
 Transformer 逐个生成 token。不使用 KV cache 时：
 
 每个 token 的开销 = O(n²)   # 重新计算前面所有的 token
 
-```
+```text
 With KV caching:
 ```
 
@@ -39,8 +35,8 @@ With KV caching:
 
 ---
 
-## 🏗 架构：网络挂载 KV Cache
-```
+## 架构：网络挂载 KV Cache
+```text
        +-------------------+
          |   Client Requests |
          +---------+---------+
@@ -72,7 +68,7 @@ With KV caching:
 
 ---
 
-## 🚀 快速开始
+## 快速开始
 
 ### 环境要求
 - Python 3.9+
@@ -87,7 +83,7 @@ pip install vllm requests flask
 
 ### 运行基准测试
 
-```
+```bash
 export MODEL_NAME=/models/llama/llama-3.1-8b-instruct
 python benchmark_serving_multi_turn.py \
     --model $MODEL_NAME \
@@ -99,7 +95,7 @@ python benchmark_serving_multi_turn.py \
 
 ------
 
-## 📊 示例结果（4090 ×4，网络 NVMe）
+## 示例结果（4090 ×4，网络 NVMe）
 
 | 配置                   | 请求数/秒    | TTFT 延迟    | TPOT 延迟    |
 | ---------------------- | ------------ | ------------ | ------------ |
@@ -109,9 +105,9 @@ python benchmark_serving_multi_turn.py \
 
 ------
 
-## 🔬 基准测试脚本
+## 基准测试脚本
 
-```
+```python
 # benchmark_serving_multi_turn.py
 import argparse
 import json
@@ -173,7 +169,7 @@ if __name__ == "__main__":
 
 ------
 
-## 🛠 替代方案
+## 替代方案
 
 - CPU DRAM 卸载 — 延迟更低，不支持跨节点共享
 - 分布式 NVMe 存储池 — 例如 WEKA、Hammerspace
@@ -181,7 +177,7 @@ if __name__ == "__main__":
 
 ------
 
-## 📚 参考资料
+## 参考资料
 
 - [Medium 原文](https://medium.com/data-science-collective/how-to-give-your-rtx-gpu-nearly-infinite-memory-for-llm-inference-de2c57af1e82)
 - [vLLM 前缀缓存（Prefix Caching）](https://docs.vllm.ai/en/latest/)

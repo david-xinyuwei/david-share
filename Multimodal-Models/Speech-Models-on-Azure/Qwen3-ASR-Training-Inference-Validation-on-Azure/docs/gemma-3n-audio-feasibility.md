@@ -107,7 +107,7 @@ The failed run is not a quality result, but it is useful for engineering triage:
 
 ## Recommendation
 
-```
+```text
 "Gemma 3n is a viable ASR backbone if customer needs:
 - On-device/edge deployment (phones, tablets)
 - Multimodal capability (audio + vision in same model)

@@ -1,10 +1,6 @@
 # Using LLMs as Judges: Evaluating Large Language Models with Large Language Models
 
-[![Area: Agents](https://img.shields.io/badge/Area-Agents-0078D4)](../../../Agents/README.md) ![Type: Article](https://img.shields.io/badge/Type-Article-6E7781) ![Language: English · 中文](https://img.shields.io/badge/Language-English%20%C2%B7%20%E4%B8%AD%E6%96%87-8250DF) [![License: MIT](https://img.shields.io/badge/License-MIT-yellow)](../../../LICENSE)
-
-> **Author**: Xinyu Wei (魏新宇) — Microsoft AI Lead Senior System Engineer
-
-**English** | [中文](README-CN.md)
+Author: Xinyu Wei · [中文](README-CN.md) · back to the [Correctness-Training-And-Evaluation README](../README.md)
 
 *An effective evaluation method providing rapid feedback and monitoring*
 
@@ -71,11 +67,11 @@ The LLM as Judge method primarily involves using an external large language mode
 ## Code
 I wrote a program to compare the performance of two models on a dataset and had GPT-4 evaluate them. Let's look at the results first. The code will be pushed to the corresponding GitHub repository later.
 
-![图片](images/wx-f383bce18bd4.webp)
+<img src="images/wx-f383bce18bd4.webp" width="810" alt="I wrote a program to compare the performance of two models on a dataset and had GPT-4 evaluate them. Let's look at the results first. The code will be pushed to the corresponding GitHub repository later.">
 
-![图片](images/wx-9bf9dc20f12c.webp)
+<img src="images/wx-9bf9dc20f12c.webp" width="854" alt="Figure: Code">
 
-```
+```python
 # Import libraries  
 from datasets import load_dataset    
 from vllm import LLM, SamplingParams    

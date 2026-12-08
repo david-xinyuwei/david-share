@@ -2,8 +2,6 @@
 
 [中文](EXPLANATION_CN.md) · back to the [README](../README.md)
 
-> **Author**: Xinyu Wei (魏新宇) — Microsoft AI Lead Senior System Engineer
-
 A systematic walkthrough of the full agent lifecycle announced at Microsoft Build 2026 — covering how to **build** agents locally with any framework, **deploy** them as hosted agents with sub-second cold start, and **operate** them with tracing, evaluation, optimization, and governance. Based on session [BRK241](https://build.microsoft.com/en-US/sessions/BRK241) by Tina Schuchman (CVP, Microsoft Foundry) and Jeff Hollan (Partner Director, Microsoft Foundry).
 
 ---
@@ -65,7 +63,7 @@ Microsoft Foundry addresses this by providing a **complete lifecycle loop** — 
 
 AI systems are never "build once and ship." They follow a continuous learning loop:
 
-<div align="center"><img src="../images/slide-lifecycle-loop.png" width="960"></div>
+<div align="center"><img src="../images/slide-lifecycle-loop.png" width="900" alt="AI systems are never &quot;build once and ship.&quot; They follow a continuous learning loop"></div>
 
 > Source: BRK241 Slide 5 — The Build → Deploy → Operate lifecycle. Traces, cost signals, and outcomes are captured, refined, and fed back into models, skills, tools, memory, and outcomes. The longer the system runs, the more value it compounds.
 
@@ -81,7 +79,7 @@ AI systems are never "build once and ship." They follow a continuous learning lo
 
 The Microsoft Agent Platform has four layers, spanning from the maker surface (high abstraction) to the developer surface (full control):
 
-<div align="center"><img src="../images/slide-agent-platform.png" width="960"></div>
+<div align="center"><img src="../images/slide-agent-platform.png" width="900" alt="The Microsoft Agent Platform has four layers, spanning from the maker surface (high abstraction) to the developer surface (full control)"></div>
 
 > Source: BRK241 Slide 3 — "Build in GitHub. Run and optimize in Foundry. Reach users in M365, Teams, and everywhere work gets done."
 
@@ -98,7 +96,7 @@ The Microsoft Agent Platform has four layers, spanning from the maker surface (h
 
 The session demonstrates an end-to-end scenario: **autonomous detection, triage, dispatch, and resolution of fiber outages** in Microsoft's global cloud infrastructure.
 
-<div align="center"><img src="../images/slide-demo-scenario.png" width="960"></div>
+<div align="center"><img src="../images/slide-demo-scenario.png" width="900" alt="The session demonstrates an end-to-end scenario: autonomous detection, triage, dispatch, and resolution of fiber outages in Microsoft's global cloud infrastructure."></div>
 
 > Source: BRK241 Slide 4 — Two hosted agents in Foundry Agent Service coordinate fiber outage response.
 
@@ -155,7 +153,7 @@ The session also showed the creation path before the project exists: start from 
 
 In the demo, Jeff Hollan opens the `field-ops-agent` project in VS Code, connects the Agent Inspector to the local agent running at `localhost:8088`, and interacts through the Playground:
 
-<div align="center"><img src="../images/demo-vscode-agent-inspector.png" width="960"></div>
+<div align="center"><img src="../images/demo-vscode-agent-inspector.png" width="900" alt="In the demo, Jeff Hollan opens the field-ops-agent project in VS Code, connects the Agent Inspector to the local agent running at localhost:8088, and interacts through the Playground"></div>
 
 > Source: BRK241 demo — VS Code with Agent Inspector connected to field-ops-agent. The project includes `agent.yaml`, `Dockerfile`, `eval.yaml`, `procedural_memory_seed.json`, `worker_agent.py`, `router_agent.py`, and `toolbox.py`.
 
@@ -163,7 +161,7 @@ In the demo, Jeff Hollan opens the `field-ops-agent` project in VS Code, connect
 
 **Foundry Toolboxes** provide agents with managed, governed endpoints for accessing enterprise tools and data. The Tool Catalog in the demo shows tools connected via multiple protocols:
 
-<div align="center"><img src="../images/demo-tool-catalog.png" width="960"></div>
+<div align="center"><img src="../images/demo-tool-catalog.png" width="900" alt="Foundry Toolboxes provide agents with managed, governed endpoints for accessing enterprise tools and data. The Tool Catalog in the demo shows tools connected via multiple protocols"></div>
 
 > Source: BRK241 demo — Tool Catalog showing Code Interpreter, `sitereliabilityagent` (Fabric IQ / OneLake Catalog), and `WorkIQTeams` (Model Context Protocol / MCP).
 
@@ -179,7 +177,7 @@ Two Toolbox details matter for production agents. **Tool Search** lets the Toolb
 
 **Voice Live API** integrates directly with Foundry Agent Service. In the demo, `field-ops-agent` supports voice-first interaction — a field engineer speaks naturally, and the agent responds with a quick acknowledgment ("Looking that up") while asynchronously querying backend tools.
 
-<div align="center"><img src="../images/slide-build-announcements.png" width="960"></div>
+<div align="center"><img src="../images/slide-build-announcements.png" width="900" alt="Figure: Voice Live API"></div>
 
 > Source: Based on BRK241 Slide 8 — Build phase announcements: Agent Framework (Stable Release), Coding agent SDK integrations (Stable Release), Foundry Toolkit for VS Code (GA), Toolboxes (GA soon), Voice Live API (GA), Hosted Agents (GA soon).
 
@@ -204,7 +202,7 @@ Two Toolbox details matter for production agents. **Tool Search** lets the Toolb
 
 In the demo, `field-ops-agent` is deployed as a hosted agent. The Foundry Portal screenshot shows the agent's Playground, Traces, Monitor, Evaluation, and Optimize tabs:
 
-<div align="center"><img src="../images/demo-foundry-portal-playground.png" width="960"></div>
+<div align="center"><img src="../images/demo-foundry-portal-playground.png" width="900" alt="In the demo, field-ops-agent is deployed as a hosted agent. The Foundry Portal screenshot shows the agent's Playground, Traces, Monitor, Evaluation, and Optimize tabs"></div>
 
 > Source: BRK241 demo — Foundry Portal screenshot showing `field-ops-live` as a hosted agent. The version and date visible in the UI are demo artifacts, not product requirements. Left panel shows Agent info, Code asset, Protocols, Guardrail, and Voice mode. The Playground supports both Chat and "Call agent" (voice) modes.
 
@@ -216,7 +214,7 @@ The demo then extended this long-running pattern with **Durable Task Scheduler**
 
 **Routines** (Public Preview) transform agents from reactive to proactive. You define what should happen on a schedule, and Foundry reliably queues, executes, and tracks each run.
 
-<div align="center"><img src="../images/demo-routines-heartbeat.png" width="960"></div>
+<div align="center"><img src="../images/demo-routines-heartbeat.png" width="900" alt="Routines (Public Preview) transform agents from reactive to proactive. You define what should happen on a schedule, and Foundry reliably queues, executes, and tracks each run."></div>
 
 > Source: BRK241 demo — "Edit heartbeat" routine for `fibey-coordinator`. In practical terms, a Routine is like a scheduled task for an agent, but with Foundry-managed run tracking and session state. The screenshot shows a recurring hourly schedule where the agent acknowledges, dispatches, then stops and waits until the next external update.
 
@@ -226,7 +224,7 @@ Publishing to **Teams** and **Microsoft 365 Copilot** puts your agent where user
 
 In the demo, `fibey-coordinator` appears as a first-class teammate in Microsoft Teams, proactively posting incident tables with site-level status:
 
-<div align="center"><img src="../images/demo-teams-fibey.png" width="960"></div>
+<div align="center"><img src="../images/demo-teams-fibey.png" width="900" alt="In the demo, fibey-coordinator appears as a first-class teammate in Microsoft Teams, proactively posting incident tables with site-level status"></div>
 
 > Source: BRK241 demo — Microsoft Teams showing `fibey` in the chat sidebar. The coordinator posts structured incident tables (P2–High and P3–Normal/Low) with Incident ID, Site, Status, Type, Priority, and Last Updated. The bottom shows an escalation summary for a Singapore South fiber cut.
 
@@ -234,7 +232,7 @@ In the demo, `fibey-coordinator` appears as a first-class teammate in Microsoft 
 
 Agents can have their own **Entra Agent ID** — including an email address, Teams presence, and audit trail. They can proactively initiate conversations, follow up on action items, and operate as true organizational teammates. Agent 365 provides end-to-end governance.
 
-<div align="center"><img src="../images/slide-deploy-announcements.png" width="960"></div>
+<div align="center"><img src="../images/slide-deploy-announcements.png" width="900" alt="Figure: Agent Identity (Entra Agent ID)"></div>
 
 > Source: Based on BRK241 Slide 11 — Deploy phase announcements: Routines (Public Preview), Publishing to M365 Teams and Copilot (GA soon), Publishing as autopilot agents (Public Preview).
 
@@ -255,7 +253,7 @@ Agents can have their own **Entra Agent ID** — including an email address, Tea
 
 In the demo, Jeff initializes evaluation with a single CLI command:
 
-<div align="center"><img src="../images/demo-eval-init.png" width="960"></div>
+<div align="center"><img src="../images/demo-eval-init.png" width="900" alt="In the demo, Jeff initializes evaluation with a single CLI command"></div>
 
 > Source: BRK241 demo — Terminal showing `azd ai agent eval init` in the `agent-build-demo-jeffhollan` project. This scaffolds `eval.yaml` with evaluation criteria for the agent.
 
@@ -273,7 +271,7 @@ The BRK241 demo made this concrete with voice-agent feedback. The generated rubr
 
 The CLI entry point shown in the session was `azd ai agent optimize`. The optimizer can vary prompts, skills, tool descriptions, and even the target model as experiment variables — for example, the session mentioned comparing model choices such as GPT 5.5 and Anthropic Opus 4.8 as variables in the optimization search. The on-stage run produced four candidates with different trade-offs, letting the developer inspect score details, compare quality/cost/latency, and promote the chosen candidate.
 
-<div align="center"><img src="../images/demo-agent-optimizer.png" width="960"></div>
+<div align="center"><img src="../images/demo-agent-optimizer.png" width="900" alt="Figure: Agent Optimizer"></div>
 
 > Source: BRK241 demo — Agent Optimizer results in Foundry Portal. The demo screenshot shows task-weighted average improving from **0.574 → 0.639 (+11%)**. The screenshot does not show the underlying scenario count, so this should be read as an on-stage demo result, not an independent benchmark reproduced in this repo.
 
@@ -283,7 +281,7 @@ This is where BRK241 connects directly to [BRK232: Foundry Agent Post-Training](
 
 **Procedural Memory** (Public Preview) lets agents learn playbooks across runs. Instead of starting from scratch every session, agents accumulate operational knowledge — repair procedures, escalation patterns, site-specific quirks — and apply them to future interactions.
 
-<div align="center"><img src="../images/slide-operate-announcements.png" width="960"></div>
+<div align="center"><img src="../images/slide-operate-announcements.png" width="900" alt="Figure: Procedural Memory"></div>
 
 > Source: Based on BRK241 Slide 14 — Operate phase announcements: Tracing and evaluation (GA soon), Rubric for custom evaluation (Public Preview), Agent Optimizer (Private Preview), Procedural Memory (Public Preview).
 
@@ -313,7 +311,7 @@ This is where BRK241 connects directly to [BRK232: Foundry Agent Post-Training](
 
 ## Customer Deployments
 
-<div align="center"><img src="../images/slide-summary.png" width="960"></div>
+<div align="center"><img src="../images/slide-summary.png" width="900" alt="Figure: Customer Deployments"></div>
 
 > Source: BRK241 Slide 16 — "Build simply. Deploy powerfully. Operate with trust."
 

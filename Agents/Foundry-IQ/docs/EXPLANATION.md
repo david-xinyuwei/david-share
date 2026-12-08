@@ -21,7 +21,7 @@ This project is built entirely on **Azure AI Search** with the **Foundry IQ** kn
 
 ---
 
-## 🎯 Foundry IQ Overview (Concepts)
+## Foundry IQ Overview (Concepts)
 
 **Foundry IQ** (Knowledge Store API) is a new feature layer of Azure AI Search, introduced in API version `2025-11-01-preview`:
 
@@ -33,7 +33,7 @@ This project is built entirely on **Azure AI Search** with the **Foundry IQ** kn
 
 ### Core Value
 
-```
+```text
 Traditional RAG Pipeline:
   User Query → Manual Embedding → Vector Search → Reranking → Build Prompt → Call LLM → Return Answer
   (Requires extensive code)
@@ -45,7 +45,7 @@ Foundry IQ:
 
 ---
 
-## 📌 What is Foundry IQ? (Entity Definition)
+## What is Foundry IQ? (Entity Definition)
 
 > ⚠️ **Important Clarification**: Foundry IQ is NOT a standalone Azure product, service, or SDK.
 
@@ -73,7 +73,7 @@ Only specific models support the agentic query planning feature:
 
 ---
 
-## 🚀 Why Foundry IQ? (Agentic Retrieval)
+## Why Foundry IQ? (Agentic Retrieval)
 
 Single-shot RAG (one query hits one index once) quickly runs into limits when questions are:
 - **Ambiguous** - unclear what the user really wants
@@ -84,7 +84,7 @@ Single-shot RAG (one query hits one index once) quickly runs into limits when qu
 
 Foundry IQ uses an **agentic retrieval engine** that treats retrieval as a **reasoning task**, not just keyword lookup:
 
-```
+```text
 ┌─────────────────────────────────────────────────────────────────┐
 │                    Agentic Retrieval Engine                      │
 ├─────────────────────────────────────────────────────────────────┤
@@ -167,11 +167,11 @@ When you call the `/retrieve` API, the `activity` field reveals exactly how Agen
 
 ---
 
-## 🧠 Technical Architecture
+## Technical Architecture
 
 ### System Architecture Diagram
 
-```
+```text
 ┌─────────────────────────────────────────────────────────────────────────┐
 │                        Azure AI Search Service                           │
 │                    (Knowledge Store API - 2025-11-01-preview)            │
@@ -228,7 +228,7 @@ Foundry IQ supports **6 types** of Knowledge Sources:
 | **Remote SharePoint** | `remoteSharePoint` | SharePoint direct query (no indexing) | N/A | ✅ Real-time |
 | **Web** | `web` | Internet search via Bing | N/A | ✅ Real-time |
 
-### ⚠️ Web Knowledge Source: Under the Hood
+### Web Knowledge Source: Under the Hood
 
 > **Critical Discovery**: Web Knowledge Source is NOT a simple API wrapper. It uses **Grounding with Bing Search** service under the hood.
 
@@ -244,7 +244,7 @@ Foundry IQ supports **6 types** of Knowledge Sources:
 
 **Pricing**: Web Knowledge Source queries are billed through [Grounding with Bing Search pricing](https://azure.microsoft.com/pricing/details/ai-services/).
 
-### ⚠️ Data Boundary Warning (Compliance)
+### Data Boundary Warning (Compliance)
 
 > 🔴 **IMPORTANT for Enterprise Customers**:
 >
@@ -260,7 +260,7 @@ Foundry IQ supports **6 types** of Knowledge Sources:
 
 ---
 
-## 🚀 Quick Start
+## Quick Start
 
 ### Step 1: Clone the Demo Repository
 
@@ -323,7 +323,7 @@ Open http://localhost:3000
 
 ---
 
-## 📡 API Reference
+## API Reference
 
 ### Knowledge Source API
 
@@ -418,7 +418,7 @@ curl -X POST "https://<search>.search.windows.net/knowledgebases('<name>')/retri
 
 ---
 
-## ⚠️ Gotchas & Troubleshooting
+## Gotchas & Troubleshooting
 
 ### 1. API Schema: `type` → `kind`
 
@@ -438,7 +438,7 @@ curl -X POST "https://<search>.search.windows.net/knowledgebases('<name>')/retri
 **Cause**: Using AccountKey format, but Storage has key access disabled
 
 **Solution**: Use ResourceId format:
-```
+```text
 ResourceId=/subscriptions/{sub}/resourceGroups/{rg}/providers/Microsoft.Storage/storageAccounts/{account}
 ```
 
@@ -462,7 +462,7 @@ rsync -av --exclude='.next' --exclude='node_modules' ./ ~/project/
 
 ---
 
-## 📊 Verification Results
+## Verification Results
 
 ### Test Environment
 
@@ -498,7 +498,7 @@ rsync -av --exclude='.next' --exclude='node_modules' ./ ~/project/
 
 ---
 
-## 🔗 References
+## References
 
 - **Demo Repository**: [farzad528/azure-ai-search-knowledge-retrieval-demo](https://github.com/farzad528/azure-ai-search-knowledge-retrieval-demo)
 - **Foundry IQ Blog**: [Unlocking Ubiquitous Knowledge for Agents](https://techcommunity.microsoft.com/blog/azure-ai-foundry-blog/foundry-iq-unlocking-ubiquitous-knowledge-for-agents/4470812)
@@ -507,7 +507,7 @@ rsync -av --exclude='.next' --exclude='node_modules' ./ ~/project/
 
 ---
 
-## 📄 License
+## License
 
 MIT
 

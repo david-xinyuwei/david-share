@@ -12,7 +12,7 @@ A cloud voice assistant server that turns [StackChan](https://docs.m5stack.com/e
 
 The voice pipeline: device speaks → gpt-4o-mini-transcribe → GPT-4.1-mini (with emotion) → gpt-4o-mini-tts → device plays back.
 
-```
+```text
 ┌─────────────────┐    WebSocket (Opus + JSON)    ┌──────────────────────────────┐
 │  StackChan 设备  │◄────────────────────────────►│  Azure XiaoZhi Server        │
 │  (stock firmware)│                               │  (Python FastAPI)            │
@@ -215,7 +215,7 @@ Open `https://YOUR_SERVER:3003/` in browser → press and hold the button → sp
 
 ## Project Structure
 
-```
+```text
 server/
 ├── main.py              # FastAPI entry — WebSocket + HTTP endpoints
 ├── xiaozhi_handler.py   # XiaoZhi protocol state machine (hello → listen → STT → LLM → TTS)
@@ -257,7 +257,7 @@ The server uses **Microsoft Entra ID token authentication** (via `AzureCliCreden
 
 ### Audio Pipeline
 
-```
+```text
 Device mic → Opus 16kHz → [WebSocket] → Server decodes to PCM
 → wrap as WAV → gpt-4o-mini-transcribe → text
 → GPT-4.1-mini (JSON mode: reply + emotion)

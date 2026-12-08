@@ -1,15 +1,11 @@
 # 探索 1-Bit LLM：用三值权重量化实现高效的大语言模型
 
-[![Area: Deep Learning](https://img.shields.io/badge/Area-Deep%20Learning-0078D4)](../../README.MD) ![Type: Code](https://img.shields.io/badge/Type-Code-2E7D32) ![Language: English · 中文](https://img.shields.io/badge/Language-English%20%C2%B7%20%E4%B8%AD%E6%96%87-8250DF) [![License: MIT](https://img.shields.io/badge/License-MIT-yellow)](../../../LICENSE)
-
-> **作者**: 魏新宇 (Xinyu Wei) — Microsoft AI Lead Senior System Engineer
-
-[English](readme.md) | **中文**
+作者：魏新宇 · [English](readme.md) · 返回 [Quantization-Methods-Comparison-and-Practice README](../README-CN.md)
 
 在当前的人工智能领域，**大语言模型**（LLM）已经不可或缺。但它们参数量巨大，计算和内存开销很高，难以用在资源受限的设备上。能不能在基本不牺牲模型性能的前提下降低这些开销？微软的 **BitNet** 架构和 **1-Bit LLM** 给出了肯定的答案。本文从多个角度深入介绍 1-Bit LLM 的概念和实现，并用示例帮助读者理解这项前沿技术。
 
 ***点击下方图片，观看我在 YouTube 上的演示视频***：
-[![BitNet-demo1](https://raw.githubusercontent.com/xinyuwei-david/david-share/refs/heads/master/IMAGES/6.webp)](https://www.youtube.com/watch?v=el7edql4Xug)
+<a href="https://www.youtube.com/watch?v=el7edql4Xug"><img src="../../../IMAGES/6.webp" width="650" alt="BitNet-demo1"></a>
 
 
 
@@ -151,7 +147,7 @@ BitNet 把模型权重量化为三值（-1、0、1）。量化过程包括：
 
 假设有一个权重矩阵：
 
-```
+```text
 W = |  0.3   -0.7 |  
     |  0.5    0.1 |  
 ```
@@ -313,7 +309,7 @@ W = |  0.3   -0.7 |
 
 下载代码仓库：
 
-```
+```text
 #git clone --recursive https://github.com/microsoft/BitNet.git
 #cd BitNet
 #pip install -r requirements.txt
@@ -321,19 +317,19 @@ W = |  0.3   -0.7 |
 
 下载模型：
 
-```
+```bash
 huggingface-cli download HF1BitLLM/Llama3-8B-1.58-100B-tokens --local-dir models/Llama3-8B-1.58-100B-tokens
 ```
 
 把模型转换为 GGUF 格式：
 
-```
+```bash
 python setup_env.py -md models/Llama3-8B-1.58-100B-tokens -q i2_s
 ```
 
 运行推理。-t 16 表示用 16 个线程执行，线程数可以先用 lscpu 确认。
 
-```
+```bash
 python run_inference.py -m models/Llama3-8B-1.58-100B-tokens/ggml-model-i2_s.gguf -p "What is the square root of 2+2?\nAnswer:" -n 20 -temp 0.7 -t 16
 ```
 
@@ -361,7 +357,7 @@ python run_inference.py -m models/Llama3-8B-1.58-100B-tokens/ggml-model-i2_s.ggu
 
 **代码**：
 
-```
+```python
 from transformers import AutoModelForCausalLM, AutoTokenizer
 
 # Load VPTQ-quantized model directly from HuggingFace Hub
@@ -379,11 +375,11 @@ print(tokenizer.decode(output[0], skip_special_tokens=True))
 
 **原始模型**：
 
-![图片](images/vptq_base_model.jpg)
+<img src="images/vptq_base_model.jpg" width="900" alt="原始模型">
 
  **量化模型**：
 
-![图片](images/vptq_quant_model.jpg)
+<img src="images/vptq_quant_model.jpg" width="900" alt="量化模型">
 
 #### 准确率评估
 
@@ -392,11 +388,11 @@ print(tokenizer.decode(output[0], skip_special_tokens=True))
 
 **代码**：
 
-```
+```bash
 git clone --depth 1 https://github.com/EleutherAI/lm-evaluation-harness && cd lm-evaluation-harness && pip install -e .
 ```
 
-```
+```python
 models = ["VPTQ-community/Meta-Llama-3.1-8B-Instruct-v8-k65536-256-woft", # 2 bits bits
           "meta-llama/Llama-3.1-8B-Instruct", # 16 bits
           ]
@@ -405,7 +401,7 @@ for m in models:
     !HF_HUB_ENABLE_HF_TRANSFER=1 huggingface-cli download {m} --exclude *.pth
 ```
 
-```
+```python
 for m in models:
       !lm_eval --model hf --model_args pretrained={m},dtype=float16 --tasks mmlu --device cuda:0 --num_fewshot 0 --batch_size auto --output_path ./eval/
 ```
@@ -473,7 +469,7 @@ for m in models:
 
 VPTQ 量化过程可以拆成以下几个主要步骤：
 
-![图片](images/vptq_process.jpg)
+<img src="images/vptq_process.jpg" width="756" alt="VPTQ 量化过程可以拆成以下几个主要步骤">
 
 #### 1. 重排与分组
 
@@ -519,7 +515,7 @@ VPTQ 量化过程可以拆成以下几个主要步骤：
 
 - **计算残差**：计算原始向量与其对应质心之间的差：
 
-  ```
+  ```text
   Residual r = Original Vector v - Centroid c  
   ```
 
@@ -544,13 +540,13 @@ VPTQ 量化过程可以拆成以下几个主要步骤：
 
 - **索引位宽**：表示质心索引所需的比特数为：
 
-  ```
+  ```text
   Number of Bits per Index = log2(K)  
   ```
 
 - **每个权重的比特数**：每个向量包含 **v** 个权重，因此每个权重的比特数为：
 
-  ```
+  ```text
   Bits per Weight = (Number of Bits per Index) / v  
   ```
 
@@ -626,7 +622,7 @@ VPTQ 量化过程可以拆成以下几个主要步骤：
 
 - **模型大小计算**：
 
-  ```
+  ```text
   Model Size = (70,000,000,000 parameters × 3 bits) / 8 bits per byte = 26.25 GB  
   ```
 
@@ -665,7 +661,7 @@ Hessian 矩阵就像一张地图，标出模型中哪些参数对性能影响最
 
 - **定义**：Hessian 矩阵是损失函数对模型参数的二阶导数，刻画了损失曲面的曲率。
 
-  ```
+  ```text
   H_ii = ∂²L / ∂θ_i²  
   ```
 
@@ -686,7 +682,7 @@ Hessian 矩阵就像一张地图，标出模型中哪些参数对性能影响最
 
 - **定义**：Hessian 矩阵对角元素的倒数，用来衡量该如何修正量化误差。
 
-  ```
+  ```python
   H_inv_ii = 1 / H_ii  
   ```
 
@@ -694,7 +690,7 @@ Hessian 矩阵就像一张地图，标出模型中哪些参数对性能影响最
 
 - **误差修正**：每个参数的量化误差 **δ_i** 可以用下式修正：
 
-  ```
+  ```text
   Δθ_i = - H_inv_ii × δ_i  
   ```
 
@@ -784,7 +780,7 @@ Hessian 矩阵就像一张地图，标出模型中哪些参数对性能影响最
 
 下面是执行 VPTQ 量化的示例命令，参照 VPTQ GitHub 仓库的指南编写：
 
-```
+```bash
 CUDA_VISIBLE_DEVICES=0 python run_vptq.py \  
     --model_name meta-llama/Meta-Llama-3.1-8B-Instruct \  
     --output_dir outputs/Meta-Llama-3.1-8B-Instruct/ \  
@@ -841,11 +837,11 @@ CUDA_VISIBLE_DEVICES=0 python run_vptq.py \
 
 量化过程占用的 GPU 显存不多，但对 CUDA/Tensor Core 的计算压力很大。量化按层逐一进行。如果有多块 GPU，最好都用上，否则会非常慢。
 
-![图片](images/vptq_gpu_1.jpg)
+<img src="images/vptq_gpu_1.jpg" width="900" alt="量化过程占用的 GPU 显存不多，但对 CUDA/Tensor Core 的计算压力很大。量化按层逐一进行。如果有多块 GPU，最好都用上，否则会非常慢。">
 
-![图片](images/vptq_gpu_2.jpg)
+<img src="images/vptq_gpu_2.jpg" width="900" alt="2. 注意事项：配图">
 
-![图片](images/vptq_gpu_3.jpg)
+<img src="images/vptq_gpu_3.jpg" width="900" alt="2. 注意事项：配图">
 
 ### 结论
 
@@ -863,7 +859,7 @@ CUDA_VISIBLE_DEVICES=0 python run_vptq.py \
 
 ---
 
-### 📊 主要发现
+### 主要发现
 
 #### 实验数据（3 次测试，结果 100% 一致）
 
@@ -878,11 +874,11 @@ CUDA_VISIBLE_DEVICES=0 python run_vptq.py \
 
 > **注**：+1% 是统计噪声（标准误 ±4.8%），量化不可能提升精度
 
-#### 📍 数据溯源
+#### 数据溯源
 
 原始数据来源：`logs/phase2_100samples.log`
 
-```
+```text
 # Log line numbers mapping (verify with grep -n)
 Qwen2.5-0.5B  Original: line ~50   → acc=0.32, stderr=0.0469
 Qwen2.5-0.5B  4bit:     line ~80   → acc=0.24, stderr=0.0429
@@ -903,9 +899,9 @@ Qwen2.5-32B   4bit:     line ~460  → acc=0.66, stderr=0.0476
 grep -n "acc.*|↑" logs/phase2_100samples.log
 ```
 
-#### 🎯 阈值可视化
+#### 阈值可视化
 
-```
+```text
 Quantization Loss
     │
   8%│  ●0.5B
@@ -928,7 +924,7 @@ Quantization Loss
 | **≤7B 模型** | 4-bit 量化损失 3%~8%，**需要仔细评估** |
 ---
 
-### 📋 实验设计方法
+### 实验设计方法
 
 #### 设计原则
 
@@ -991,7 +987,7 @@ Quantization Loss
 
 ---
 
-### 🛠️ 环境配置
+### 环境配置
 
 #### 硬件
 
@@ -1003,7 +999,7 @@ Quantization Loss
 
 #### 软件
 
-```
+```text
 Python: 3.11
 lm-eval: 0.4.9.2
 transformers: 4.47.1
@@ -1022,15 +1018,15 @@ accelerate: 1.2.1
 
 ---
 
-### 📁 目录结构
+### 目录结构
 
-```
+```text
 
 ```
 
 ---
 
-### 📊 原始数据溯源
+### 原始数据溯源
 
 > 所有数据都必须能追溯到原始日志，以保证可复现。
 
@@ -1054,7 +1050,7 @@ grep -B 5 "Qwen2.5-7B-Instruct" logs/phase2_100samples.log | grep "acc_norm"
 
 #### 原始日志格式示例
 
-```
+```text
 |      Tasks       |Version|Filter|n-shot| Metric  |   |Value |   |Stderr|
 |------------------|------:|------|-----:|---------|---|-----:|---|-----:|
 |mmlu_abstract_alge|      1|none  |     0|acc_norm |↑  |0.5800|±  |0.0500|
@@ -1075,7 +1071,7 @@ grep -B 5 "Qwen2.5-7B-Instruct" logs/phase2_100samples.log | grep "acc_norm"
 
 ---
 
-### 🔄 复现步骤
+### 复现步骤
 
 #### 1. 环境准备
 
@@ -1115,7 +1111,7 @@ bash scripts/phase2_100samples.sh
 
 ---
 
-### 📈 补充实验
+### 补充实验
 
 #### 跨系列参考：Llama-3.1-8B
 
@@ -1129,7 +1125,7 @@ bash scripts/phase2_100samples.sh
 
 #### Qwen 系列的模型规模分布
 
-```
+```text
 Qwen2.5: 0.5B, 1.5B, 3B, 7B, 14B, 32B, 72B
 Qwen2:   0.5B, 1.5B, 7B, 57B, 72B
 Qwen3:   4B, 30B, 80B, 235B (MoE architecture)
@@ -1139,7 +1135,7 @@ Qwen3:   4B, 30B, 80B, 235B (MoE architecture)
 
 ---
 
-### 🔍 技术分析
+### 技术分析
 
 #### 为什么大模型的量化损失更低？
 
@@ -1154,7 +1150,7 @@ Qwen3:   4B, 30B, 80B, 235B (MoE architecture)
 
 **量化 = 加噪声**：FP16 → NF4 会给每个权重加上一个小的随机误差 ε
 
-```
+```python
 W_quantized = W_original + ε
 ```
 
@@ -1205,7 +1201,7 @@ W_quantized = W_original + ε
 
 ##### 小结
 
-```
+```text
 Model Size ↑ → Parameter Redundancy ↑ → Quantization Tolerance ↑ → Precision Loss ↓
 
 Threshold between 7B-14B:
@@ -1231,7 +1227,7 @@ lm-eval 在评估时使用**确定性设置**：
 
 ---
 
-### ⚠️ 局限性
+### 局限性
 
 | 局限 | 说明 | 改进建议 |
 |------|------|----------|
@@ -1241,7 +1237,7 @@ lm-eval 在评估时使用**确定性设置**：
 | 模型系列单一 | 主要是 Qwen2.5 | 可扩展到 Llama/Mistral 等 |
 | 阈值精度 | 7B~14B 之间没有模型 | 受模型系列的规模分布限制 |
 
-### 📖 相关工作
+### 相关工作
 
 #### Benjamin Marie 的机器翻译研究（arXiv:2508.20893）
 
@@ -1318,7 +1314,7 @@ flowchart TB
 
 ---
 
-### 📚 参考资料
+### 参考资料
 
 - **Benjamin Marie, "Your model can (likely) be safely quantized to 4-bit"** — The Kaitchup newsletter: https://kaitchup.substack.com/ （本实验受 Benjamin Marie 这一结论启发，专门设计来验证“≥10B 的模型可以安全地做 4-bit 量化”）
 - Marie, B. (2025). "The Uneven Impact of Post-Training Quantization in Machine Translation." arXiv:2508.20893
@@ -1330,7 +1326,7 @@ flowchart TB
 
 ---
 
-### 👤 作者
+### 作者
 
 **魏新宇 (Xinyu Wei)**
 

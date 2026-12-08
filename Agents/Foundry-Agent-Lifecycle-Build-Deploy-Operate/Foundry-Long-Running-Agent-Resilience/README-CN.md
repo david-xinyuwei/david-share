@@ -6,6 +6,8 @@
 [![Protocol](https://img.shields.io/badge/protocol-Responses_%2B_Invocations-5F4BB6)](#把同样的接线放进你的-agent)
 [![License](https://img.shields.io/badge/license-MIT-D98E04)](LICENSE)
 
+[English](README.md) · 返回 [Foundry-Agent-Lifecycle-Build-Deploy-Operate README](../README-CN.md)
+
 > **Author:** 魏新宇（Xinyu Wei） — Microsoft AI Lead Senior System Engineer
 
 本仓库包含真实的 Hosted Agent、客户端、故障运行器和证据。它只回答一个问题：**Agent 进程消失后，同一个已保存响应如何由新进程继续，而且不丢失已经写入检查点的输出？**
@@ -100,7 +102,7 @@ yield return stream.Checkpoint();
 
 最终线上结果不是一个状态字：[破坏后完成的完整译文](evidence/owned-hosted-agent-live-translation-output.md)同时列出 12 段英文输入和 12 段 Translator 原始结果。它证明完成和恢复，不代表人工翻译质量评测。
 
-![进程 A 到进程 B 的精确恢复时间轴，包含实际请求、故障注入、时间戳、检查点连续性和 completed 终态](images/lra-recovery-timeline.png)
+<img src="images/lra-recovery-timeline.png" width="900" alt="进程 A 到进程 B 的精确恢复时间轴，包含实际请求、故障注入、时间戳、检查点连续性和 completed 终态">
 
 图中主时间轴使用下面的本机精确时间，底部同时写明线上 Foundry 证明边界。[打开可缩放 SVG](images/lra-recovery-timeline.svg)或[编辑 Excalidraw 源文件](images/lra-recovery-timeline.excalidraw)。
 

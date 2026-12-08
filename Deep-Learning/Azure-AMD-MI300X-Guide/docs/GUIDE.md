@@ -56,19 +56,19 @@ All experiments in this project were conducted on an **Azure GPU VM**.
 
 Quickly create a Spot VM using password-based authentication:
 
-```
+```bash
 az vm create --name <VMNAME> --resource-group <RESOURCE_GROUP_NAME> --location <REGION>  --image microsoft-dsvm:ubuntu-hpc:2204-rocm:22.04.2025030701 --size Standard_ND96isr_MI300X_v5 --security-type Standard --priority Spot --max-price -1 --eviction-policy Deallocate --os-disk-size-gb 256 --os-disk-delete-option Delete --admin-username azureadmin --authentication-type password --admin-password <YOUR_PASSWORD> 
 ```
 
 Example CLI command:
 
-```
+```text
 xinyu [ ~ ]$ az vm create --name mi300x-xinyu --resource-group amdrg --location westus --image microsoft-dsvm:ubuntu-hpc:2204-rocm:22.04.2025030701 --size Standard_ND96isr_MI300X_v5 --security-type Standard --priority Spot --max-price -1 --eviction-policy Deallocate --os-disk-size-gb 512 --os-disk-delete-option Delete --admin-username azureadmin --authentication-type password --admin-password azureadmin@123  
 ```
 
 VM Deployment Output:
 
-```
+```text
 Argument '--max-price' is in preview and under development. Reference and support levels: https://aka.ms/CLI_refstatus
 Consider upgrading security for your workloads using Azure Trusted Launch VMs. To know more about Trusted Launch, please visit https://aka.ms/TrustedLaunch.
 {
@@ -92,7 +92,7 @@ For testing, use the local NVMe temporary disk as the docker runtime environment
 
 <!-- Image not found: images/1.png -->
 
-```
+```bash
 mkdir -p /mnt/resource_nvme/
 sudo mdadm --create /dev/md128 -f --run --level 0 --raid-devices 8 $(ls /dev/nvme*n1)  
 sudo mkfs.xfs -f /dev/md128 
@@ -102,7 +102,7 @@ sudo chmod 1777 /mnt/resource_nvme
 
 Create a mount directory for RAID0 and set up HuggingFace cache:
 
-```
+```bash
 mkdir -p /mnt/resource_nvme/hf_cache 
 export HF_HOME=/mnt/resource_nvme/hf_cache 
 ```
@@ -111,7 +111,7 @@ export HF_HOME=/mnt/resource_nvme/hf_cache
 
 Configure Docker to use the NVMe disk:
 
-```
+```bash
 mkdir -p /mnt/resource_nvme/docker 
 sudo tee /etc/docker/daemon.json > /dev/null <<EOF 
 { 
@@ -124,13 +124,13 @@ sudo systemctl restart docker
 
 ### GPU and ROCm Verification
 
-```
+```bash
 rocm-smi
 ```
 
 Expected output (excerpt):
 
-```
+```text
 Device  Node  IDs      Temp  Power  ...  VRAM%  GPU%
 0       2     0x74b5   41°C  139W   ...   0%     0%
 ...
@@ -140,7 +140,7 @@ If `rocm-smi` reports "command not found", ROCm is not properly installed — co
 
 ### Docker Installation (If Not Already Installed)
 
-```
+```bash
 apt-get update
 apt-get install -y ca-certificates curl
 install -m 0755 -d /etc/apt/keyrings
@@ -156,19 +156,19 @@ apt-get install -y docker-ce docker-ce-cli containerd.io \
 
 Start and enable Docker:
 
-```
+```text
 systemctl enable --now docker
 ```
 
 Verify:
 
-```
+```bash
 docker info | grep 'Server Version'
 ```
 
 Example:
 
-```
+```text
 Server Version: 28.1.1
 ```
 
@@ -208,7 +208,7 @@ docker run \
 
 Once you see output similar to the following, it indicates the container has successfully started and is ready to accept requests:
 
-```
+```text
 [2025-04-01 03:42:11 DP7 TP7] Prefill batch. #new-seq: 1, #new-token: 7, #cached-token: 0, token usage: 0.00, #running-req: 0, #queue-req: 0, 
 [2025-04-01 03:42:15] INFO:     127.0.0.1:37762 - "POST /generate HTTP/1.1" 200 OK
 [2025-04-01 03:42:15] The server is fired up and ready to roll!
@@ -217,7 +217,7 @@ Once you see output similar to the following, it indicates the container has suc
 
 Verify local accessibility:
 
-```
+```bash
 curl http://localhost:30000/get_model_info 
 {"model_path":"deepseek-ai/DeepSeek-R1","tokenizer_path":"deepseek-ai/DeepSeek-R1","is_generation":true} 
 curl http://localhost:30000/generate -H "Content-Type: application/json" -d '{ "text": "Once upon a time,", "sampling_params": { "max_new_tokens": 16, "temperature": 0.6 } }'
@@ -350,7 +350,7 @@ if __name__=="__main__":
 
 **Scenario 1: Focused (Input 256-512 tokens, Output 50-150 tokens, 300 concurrent)**
 
-```
+```bash
 python3 deepseek_benchmark_chat_vshow.py \
         --scenario focused \
         --concurrency 300 \
@@ -367,7 +367,7 @@ Total tokens/s  : 2771.4
 <details>
 <summary>Sample outputs (click to expand)</summary>
 
-```
+```text
 [SAMPLE 1] Prompt excerpt:
 你是一位助理，需要阅读一段对话并回答随后的选择题。只输出最终答案对应的文字，不要输出多余内容。
 
@@ -382,7 +382,7 @@ Reply excerpt  :
 
 **Scenario 2: Analysis (Input 512-1024 tokens, Output 150-500 tokens, 300 concurrent)**
 
-```
+```text
 ==== DeepSeek‑R1 Benchmark ====
 Scenario        : analysis
 Completed req   : 300
@@ -392,7 +392,7 @@ Total tokens/s  : 2351.2
 
 **Scenario 3: Reasoning (Input 256-512 tokens, Output 1024 tokens, 300 concurrent)**
 
-```
+```text
 ==== DeepSeek‑R1 Benchmark ====
 Scenario        : reasoning
 Completed req   : 300
@@ -404,7 +404,7 @@ Total tokens/s  : 1652.3
 
 Install the evalscope stress-testing tool:
 
-```
+```bash
 pip install -U "evalscope[perf,dataset]" \
     @ git+https://github.com/modelscope/evalscope.git@main
 pip install gradio
@@ -417,7 +417,7 @@ This tool supports specifying concurrency, total requests, input/output tokens, 
 
 The following test uses a relatively extreme scenario with an input of 10,000 tokens:
 
-```
+```text
 evalscope perf --url http://<your-vm>.cloudapp.azure.com:30000/v1/chat/completions --model "deepseek-ai/DeepSeek-R1" --parallel 1 --number 20 --api openai --min-prompt-length 10000 --dataset "longalpaca" --max-tokens 2048 --min-tokens 2048 --stream 
 ```
 
@@ -439,7 +439,7 @@ Test results for several scenarios with different concurrency levels and request
 
 #### EvalScope with longalpaca Dataset
 
-```
+```text
 evalscope perf --url http://localhost:30000/v1/chat/completions --model "deepseek-ai/DeepSeek-R1" --api openai --stream --parallel 300 --number 2000 --dataset "longalpaca"  --min-prompt-length 256 --min-tokens 50 --max-tokens 150
 
 evalscope perf --url http://localhost:30000/v1/chat/completions --model "deepseek-ai/DeepSeek-R1" --api openai --stream --parallel 300 --number 400 --dataset "longalpaca" --min-prompt-length 512 --min-tokens 150 --max-tokens 500
@@ -449,7 +449,7 @@ evalscope perf --url http://localhost:30000/v1/chat/completions --model "deepsee
 
 **Result: longalpaca, 300 concurrent, 2000 requests, input 256+, output 50-150**
 
-```
+```text
 Benchmarking summary:
 +-----------------------------------+-------------------------------------------------------+
 | Key                               | Value                                                 |
@@ -479,7 +479,7 @@ Benchmarking summary:
 <details>
 <summary>Percentile results (click to expand)</summary>
 
-```
+```text
 +------------+----------+---------+----------+-------------+--------------+---------------+--------------------------+-------------------------+
 | Percentile | TTFT (s) | ITL (s) | TPOT (s) | Latency (s) | Input tokens | Output tokens | Output throughput(tok/s) | Total throughput(tok/s) |
 +------------+----------+---------+----------+-------------+--------------+---------------+--------------------------+-------------------------+
@@ -500,7 +500,7 @@ Benchmarking summary:
 
 **Result: longalpaca, 300 concurrent, 400 requests, input 512+, output 150-500**
 
-```
+```text
 Benchmarking summary:
 +-----------------------------------+-------------------------------------------------------+
 | Key                               | Value                                                 |
@@ -530,7 +530,7 @@ Benchmarking summary:
 <details>
 <summary>Percentile results (click to expand)</summary>
 
-```
+```text
 +------------+----------+---------+----------+-------------+--------------+---------------+--------------------------+-------------------------+
 | Percentile | TTFT (s) | ITL (s) | TPOT (s) | Latency (s) | Input tokens | Output tokens | Output throughput(tok/s) | Total throughput(tok/s) |
 +------------+----------+---------+----------+-------------+--------------+---------------+--------------------------+-------------------------+
@@ -551,7 +551,7 @@ Benchmarking summary:
 
 **Result: longalpaca, 300 concurrent, 400 requests, input 256+, output 1024**
 
-```
+```text
 Benchmarking summary:
 +-----------------------------------+-------------------------------------------------------+
 | Key                               | Value                                                 |
@@ -581,7 +581,7 @@ Benchmarking summary:
 <details>
 <summary>Percentile results (click to expand)</summary>
 
-```
+```text
 +------------+----------+---------+----------+-------------+--------------+---------------+--------------------------+-------------------------+
 | Percentile | TTFT (s) | ITL (s) | TPOT (s) | Latency (s) | Input tokens | Output tokens | Output throughput(tok/s) | Total throughput(tok/s) |
 +------------+----------+---------+----------+-------------+--------------+---------------+--------------------------+-------------------------+
@@ -644,7 +644,7 @@ print("✅ Lines written:", sum(1 for _ in open("c3_evalscope.jsonl")))
 PY
 ```
 
-```
+```text
 train: 100%|█████████████████████████████████████████████████████████| 4885/4885 [00:00<00:00, 13936.95it/s]
 validation: 100%|████████████████████████████████████████████████████| 1628/1628 [00:00<00:00, 14640.62it/s]
 test: 100%|██████████████████████████████████████████████████████████| 1627/1627 [00:00<00:00, 14258.74it/s]
@@ -748,14 +748,14 @@ The model produces correct results with extended reasoning. The answer is correc
 
 Performance timing from curl:
 
-```
+```text
 TIME_STARTTRANSFER: 150.380720
 TIME_TOTAL: 150.380917
 ```
 
 Server-side metrics during inference:
 
-```
+```text
 Avg prompt throughput: 0.0 tokens/s, Avg generation throughput: 43.2 tokens/s, Running: 1 reqs
 ```
 
@@ -788,7 +788,7 @@ evalscope perf --url http://<vm-public-ip>:8000/v1/chat/completions \
 
 Results:
 
-```
+```text
 Benchmarking summary:
 +-----------------------------------+-----------------------------------------------------------+
 | Key                               | Value                                                     |
@@ -824,7 +824,7 @@ Benchmarking summary:
 <details>
 <summary>Percentile results (click to expand)</summary>
 
-```
+```text
 +------------+----------+---------+----------+-------------+--------------+---------------+--------------------------+-------------------------+
 | Percentile | TTFT (s) | ITL (s) | TPOT (s) | Latency (s) | Input tokens | Output tokens | Output throughput(tok/s) | Total throughput(tok/s) |
 +------------+----------+---------+----------+-------------+--------------+---------------+--------------------------+-------------------------+
@@ -896,7 +896,7 @@ docker build -t vllm:rocm6.3.1_v1 .
 
 Build output:
 
-```
+```text
 [+] Building 823.5s (7/7) FINISHED
  => CACHED [1/3] FROM docker.io/rocm/vllm:rocm6.3.1_instinct_vllm0.8.3_20250410
  => [2/3] RUN python -m pip install --upgrade pip ...                              2.9s
@@ -1120,7 +1120,7 @@ evalscope perf --url http://localhost:8080/v1/chat/completions --model "Qwen/Qwe
 
 **Result: longalpaca, 300 concurrent, 2000 requests, input 256+, output 50-150**
 
-```
+```text
 Benchmarking summary:
 +-----------------------------------+----------------------------------------------------------------+
 | Key                               | Value                                                          |
@@ -1150,7 +1150,7 @@ Benchmarking summary:
 <details>
 <summary>Percentile results (click to expand)</summary>
 
-```
+```text
 +------------+----------+---------+----------+-------------+--------------+---------------+--------------------------+-------------------------+
 | Percentile | TTFT (s) | ITL (s) | TPOT (s) | Latency (s) | Input tokens | Output tokens | Output throughput(tok/s) | Total throughput(tok/s) |
 +------------+----------+---------+----------+-------------+--------------+---------------+--------------------------+-------------------------+
@@ -1171,7 +1171,7 @@ Benchmarking summary:
 
 **Result: longalpaca, 300 concurrent, 1000 requests, input 512+, output 150-500**
 
-```
+```text
 Benchmarking summary:
 +-----------------------------------+----------------------------------------------------------------+
 | Key                               | Value                                                          |
@@ -1199,7 +1199,7 @@ Benchmarking summary:
 <details>
 <summary>Percentile results (click to expand)</summary>
 
-```
+```text
 +------------+----------+---------+----------+-------------+--------------+---------------+--------------------------+-------------------------+
 | Percentile | TTFT (s) | ITL (s) | TPOT (s) | Latency (s) | Input tokens | Output tokens | Output throughput(tok/s) | Total throughput(tok/s) |
 +------------+----------+---------+----------+-------------+--------------+---------------+--------------------------+-------------------------+
@@ -1220,7 +1220,7 @@ Benchmarking summary:
 
 **Result: longalpaca, 300 concurrent, 2000 requests, input 256+, output 1024**
 
-```
+```text
 Benchmarking summary:
 +-----------------------------------+----------------------------------------------------------------+
 | Key                               | Value                                                          |
@@ -1248,7 +1248,7 @@ Benchmarking summary:
 <details>
 <summary>Percentile results (click to expand)</summary>
 
-```
+```text
 +------------+----------+---------+----------+-------------+--------------+---------------+--------------------------+-------------------------+
 | Percentile | TTFT (s) | ITL (s) | TPOT (s) | Latency (s) | Input tokens | Output tokens | Output throughput(tok/s) | Total throughput(tok/s) |
 +------------+----------+---------+----------+-------------+--------------+---------------+--------------------------+-------------------------+
@@ -1344,7 +1344,7 @@ PY
 
 Expected:
 
-```
+```text
 vLLM: 0.7.4.dev388...
 Qwen2.5-VL module: True
 ```
@@ -1378,14 +1378,14 @@ python /app/vllm/benchmarks/benchmark_latency.py \
 
 Results:
 
-```
+```text
 Avg latency: 6.52 seconds
 p50 6.52 | p90 6.53 | p99 6.53
 ```
 
 Server-side metrics during profiling:
 
-```
+```text
 Avg prompt throughput: 204.8 tokens/s, Avg generation throughput: 156.6 tokens/s
 ```
 

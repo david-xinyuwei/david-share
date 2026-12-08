@@ -1,10 +1,6 @@
 # vLLM 中的 Multi‑LoRA Adapter：切换、性能，以及什么时候真正需要 Chat Template
 
-[![Area: Deep Learning](https://img.shields.io/badge/Area-Deep%20Learning-0078D4)](../../README.MD) ![Type: Article](https://img.shields.io/badge/Type-Article-6E7781) ![Language: English · 中文](https://img.shields.io/badge/Language-English%20%C2%B7%20%E4%B8%AD%E6%96%87-8250DF) [![License: MIT](https://img.shields.io/badge/License-MIT-yellow)](../../../LICENSE)
-
-> **作者**: 魏新宇 (Xinyu Wei) — Microsoft AI Lead Senior System Engineer
-
-[English](readme.md) | **中文**
+作者：魏新宇 · [English](readme.md) · 返回 [LLM-Fine-Tuning-and-Alignment README](../README-CN.md)
 
 ## 要点速览
 
@@ -34,7 +30,7 @@
 
 ### 1. 安装 vLLM 和 HuggingFace Hub
 
-```
+```bash
 pip install vllm huggingface_hub
 ```
 
@@ -56,7 +52,7 @@ Adapter：
 
 下载 adapter：
 
-```
+```bash
 huggingface-cli download kaitchup/Meta-Llama-3-8B-oasst-Adapter --local-dir ./oasst_adapter
 huggingface-cli download kaitchup/Meta-Llama-3-8B-xLAM-Adapter --local-dir ./xlam_adapter
 ```
@@ -70,7 +66,7 @@ huggingface-cli download kaitchup/Meta-Llama-3-8B-xLAM-Adapter --local-dir ./xla
 只有在希望 prompt 与微调时的格式完全一致时才需要。
 示例：`/workspace/chat_template_translator.jinja`
 
-```
+```text
 {# Messages: list of {role, content} #}
 {%- macro text_of(m) -%}
   {%- if m.content is string -%}{{ m.content | trim }}
@@ -96,7 +92,7 @@ huggingface-cli download kaitchup/Meta-Llama-3-8B-xLAM-Adapter --local-dir ./xla
 
 ### 4. 离线调用 Multi-LoRA
 
-```
+```python
 from vllm import LLM, SamplingParams
 from vllm.lora.request import LoRARequest
 from huggingface_hub import snapshot_download
@@ -149,7 +145,7 @@ benchmark_adapter(adapter_enfr, [[{"role": "system", "content": "You are a profe
 
 ### 5. 用多个 Adapter 提供在线服务
 
-```
+```bash
 vllm serve Qwen/Qwen3-4B-Base \
   --enable-lora \
   --max-lora-rank 32 \
@@ -163,7 +159,7 @@ vllm serve Qwen/Qwen3-4B-Base \
 
 OpenAI 客户端查询：
 
-```
+```python
 from openai import OpenAI
 client = OpenAI(api_key="EMPTY", base_url="http://localhost:8000/v1")
 completion = client.chat.completions.create(
@@ -209,7 +205,7 @@ print(completion)
 
 **QLoRA 离线示例**：
 
-```
+```python
 llm = LLM(model="Qwen/Qwen3-4B-Base", quantization="bitsandbytes", qlora_adapter_name_or_path="/path/to/qlora_adapter", enable_lora=True, max_lora_rank=32)
 ```
 
@@ -217,7 +213,7 @@ llm = LLM(model="Qwen/Qwen3-4B-Base", quantization="bitsandbytes", qlora_adapter
 
 **QLoRA 服务示例**：
 
-```
+```bash
 vllm serve Qwen/Qwen3-4B-Base --quantization bitsandbytes --load-format bitsandbytes --qlora-adapter-name-or-path /path/to/qlora_adapter --enable-lora --max-lora-rank 32
 ```
 
@@ -261,7 +257,7 @@ vllm serve Qwen/Qwen3-4B-Base --quantization bitsandbytes --load-format bitsandb
 
 ### Chat Template 决策树
 
-```
+```text
              +-------------------------------+
              |  Are all adapters using the    |
              |  same prompt format structure? |

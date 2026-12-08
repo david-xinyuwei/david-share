@@ -4,7 +4,7 @@
 
 End-to-end validated deployment of Azure AI Foundry Agent Service with BYO VNET (Bring Your Own Virtual Network) for network isolation. Includes deployment scripts, verification tools, subnet class testing results, documented pitfalls, and a deep dive into network isolation scope across Account / Project / Prompt Agent / Hosted Agent.
 
-### Running on Azure
+## Running on Azure
 
 | Resource | Purpose | SKU |
 |----------|---------|-----|
@@ -172,7 +172,7 @@ git clone https://github.com/microsoft-foundry/foundry-samples.git
 The following are actual outputs from independent deployment drills:
 
 **Drill 1 — Sweden Central, Class C (end-to-end with jumpbox)**:
-```
+```text
 <your-resource>.cognitiveservices.azure.com -> 192.168.1.8 [PRIVATE]
 <your-resource>.openai.azure.com -> 192.168.1.9 [PRIVATE]
 Token: OK
@@ -182,7 +182,7 @@ ALL TESTS PASSED
 ```
 
 **Drill 2 — Korea Central, Class C (deployment verification)**:
-```
+```text
 All 16 sub-deployments Succeeded (including CapabilityHost)
 VNet: 192.168.0.0/24 (agent-subnet) + 192.168.1.0/24 (pe-subnet)
 Private Endpoints: 4/4 Succeeded
@@ -190,7 +190,7 @@ Private DNS Zones: 6/6 Configured
 ```
 
 **Drill 3 — Korea Central, Class A (falsification test)**:
-```
+```text
 CapabilityHost: FAILED
 Error: "Provided subnet must be of the proper address space.
         Please provide a subnet which has address space in the range of 172 or 192."
@@ -199,7 +199,7 @@ AI Account — FAILED at CapabilityHost creation
 ```
 
 **Drill 4 — Korea Central, Class B (exhaustive verification)**:
-```
+```text
 All 16 sub-deployments Succeeded (including CapabilityHost)
 VNet: 172.16.0.0/24 (agent-subnet) + 172.16.1.0/24 (pe-subnet)
 main: Succeeded

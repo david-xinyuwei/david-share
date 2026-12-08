@@ -2,7 +2,7 @@
 
 Train Code
 
-```
+```python
 #!/usr/bin/env python  
 # -*- coding: utf-8 -*-  
 import os  
@@ -227,7 +227,7 @@ if __name__ == "__main__":
 
 Result
 
-```
+```text
 Training Epoch 1/7: 100%|██████████| 144/144 [00:40<00:00,  3.54it/s]
 [Epoch 1] Train Loss: 3.4285
 Val Epoch 1/7: 100%|██████████| 35/35 [00:06<00:00,  5.18it/s]
@@ -271,7 +271,7 @@ Checkpoint saved to ./model_checkpoints/epoch_7
 
 Inference code:
 
-```
+```python
 import os  
 import json  
 import torch  
@@ -358,7 +358,7 @@ if __name__ == "__main__":
 
 Result:
 
-```
+```text
 === 加载模型和 Processor ===
 === 对图像进行推理: /root/BlueJayAnnotation/valid/BlueJay_1e8b8b6047d34edf.jpeg ===
 

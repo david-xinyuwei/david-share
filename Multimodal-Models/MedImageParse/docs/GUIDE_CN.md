@@ -1,8 +1,6 @@
 # MedImageParse - AI 医学影像 Agent（完整指南）
 
-[English](GUIDE.md) · 返回 [中文 README](../README-CN.md)（[English](../readme.md)）
-
-> **作者**: 魏新宇 (Xinyu Wei) — Microsoft AI Lead Senior System Engineer
+[English](GUIDE.md) · 返回 [README](../README-CN.md)
 
 ## 基于自然语言理解的智能医学影像分析
 
@@ -11,36 +9,36 @@
 基于 Azure AI Foundry 的企业级 **AI Agent**，用于医学影像分割。  
 支持 **2D/3D 医学影像**和**对话式自然语言 prompt**，适用于眼科、放射科和病理科应用。
 
-**快速链接**：[🚀 快速开始](#-快速开始) • [📖 文档](#-文档) • [💡 示例](#-使用方法)
+**快速链接**：[🚀 快速开始](#快速开始) • [📖 文档](#文档) • [💡 示例](#使用方法)
 
 ---
 
-## 🎬 演示视频
+## 演示视频
 
 https://github.com/user-attachments/assets/<resource-id>
 
 ---
 
-## ✨ 功能特性
+## 功能特性
 
-### 🤖 AI Agent 能力
+### AI Agent 能力
 - **对话式交互** - 用自然语言与医学影像交互
 - **智能理解** - 自动理解医学术语和上下文
 - **多模态分析** - 无缝处理 2D 图像和 3D 体数据
 - **自主执行任务** - 从 prompt 到分割，全程自动化
 
-### 🔬 医学影像支持
+### 医学影像支持
 - **2D 图像** - PNG、JPG 格式，用于病理图像、X 光片和眼底照片
 - **3D 体数据** - NIfTI 格式，用于 CT、MRI 扫描
 - **交互式可视化** - 实时预览，可逐层浏览 3D 切片
 - **多目标** - 同时分割多个解剖结构
 
-### 🌐 用户体验
+### 用户体验
 - **双语界面** - 完整支持中文和英文
 - **对话式 prompt** - “segment the liver”、“find the tumor”、“analyze retinal vessels”
 - **可视化反馈** - 即时预览和结果验证
 
-### 🔒 企业级特性
+### 企业级特性
 - **可用于生产环境** - Azure Entra ID 身份验证、Key Vault、仅限 HTTPS
 - **一键部署** - 用 `azd up` 部署整套技术栈
 - **可观测性** - Application Insights，支持分布式追踪
@@ -56,7 +54,7 @@ https://github.com/user-attachments/assets/<resource-id>
 
 ---
 
-## 📦 前提条件
+## 前提条件
 
 ### 1. Azure 订阅
 ⚠️ **需要付费订阅**（免费订阅和试用订阅都不能用）
@@ -91,7 +89,7 @@ https://github.com/user-attachments/assets/<resource-id>
 
 ---
 
-## 🚀 快速开始
+## 快速开始
 
 ### 部署到 Azure（推荐）
 
@@ -149,7 +147,7 @@ streamlit run app_clean.py
 
 ---
 
-## 💡 使用方法
+## 使用方法
 
 ### 2D 图像分割
 
@@ -187,7 +185,7 @@ streamlit run app_clean.py
 
 ---
 
-## 🔧 配置
+## 配置
 
 ### ML Endpoint 配置
 
@@ -206,7 +204,7 @@ streamlit run app_clean.py
 
 ---
 
-## 🐛 故障排查
+## 故障排查
 
 ### 常见问题
 
@@ -217,7 +215,7 @@ streamlit run app_clean.py
 1. **资源提供程序未注册** ⭐（最常见）
    
    **解决方法：在 Azure Portal 中注册（推荐）**
-   ```
+   ```text
    Azure Portal → Subscriptions → [Your Subscription] 
    → Settings → Resource providers → Register these:
    
@@ -315,7 +313,7 @@ done
 
 ---
 
-## 🔒 安全特性
+## 安全特性
 
 - ✅ 仅限 HTTPS（TLS 1.2+）
 - ✅ 没有硬编码的密钥 - 所有配置都通过界面完成
@@ -331,7 +329,7 @@ done
 
 ---
 
-## 📚 文档
+## 文档
 
 - [模型部署指南](model-deployment-guide.md) - 如果还没有部署模型，**从这里开始**
 - [应用部署指南](deployment-guide.md) - 详细的部署说明
@@ -340,13 +338,13 @@ done
 
 ---
 
-## 📄 许可证
+## 许可证
 
 MIT 许可证 - 详见 [LICENSE](../LICENSE)
 
 ---
 
-## 👨‍💻 作者
+## 作者
 
 **由 Xinyuwei 开发**
 
@@ -354,7 +352,7 @@ MIT 许可证 - 详见 [LICENSE](../LICENSE)
 
 ---
 
-## 🙏 致谢
+## 致谢
 
 - 提供 MedImageParse 模型的 Microsoft Azure AI 团队
 - Azure Machine Learning 团队
@@ -362,7 +360,7 @@ MIT 许可证 - 详见 [LICENSE](../LICENSE)
 
 ---
 
-## 🔗 相关项目
+## 相关项目
 
 - **[BiomedParse 微调指南](../BiomedParse-Fine-Tuning/)** - 如果预训练模型的精度达不到要求，可以按这份指南，用你自己的医学影像数据微调 BiomedParse。指南包含 2D/3D 训练脚本，以及 Dice 最高提升 +81% 的实验结果。
 

@@ -1,6 +1,6 @@
 # Azure CycleCloud Deep Dive — Architecture, Slurm Integration, and AI Training Suitability Analysis
 
-[![Area: Deep Learning](https://img.shields.io/badge/Area-Deep%20Learning-0078D4)](../../README.MD) ![Type: Article](https://img.shields.io/badge/Type-Article-6E7781) ![Language: English · 中文](https://img.shields.io/badge/Language-English%20%C2%B7%20%E4%B8%AD%E6%96%87-8250DF) [![License: MIT](https://img.shields.io/badge/License-MIT-yellow)](../../../LICENSE)
+[中文](README-CN.md) · back to the [LLM-Training-Fundamentals README](../README.md)
 
 > **Customer**: Insilico Medicine (AI Drug Discovery)
 > **Scenario**: 9× ND H200 v5 (72 GPUs), DeepSpeed distributed training
@@ -65,11 +65,11 @@ Everything else (DeepSpeed, NCCL, training code, model checkpoints) — **identi
 
 ### 2.1 Component Overview
 
-![CycleCloud Architecture for AI Training](images/cyclecloud-architecture.png)
+<img src="images/cyclecloud-architecture.png" width="900" alt="CycleCloud Architecture for AI Training">
 
 > Official Microsoft architecture diagram: [CycleCloud Deployment](https://learn.microsoft.com/en-us/azure/cyclecloud/images/architecture-deployment.png) | [Core Concepts](https://learn.microsoft.com/en-us/azure/cyclecloud/images/concept-architecture-diagram.png)
 
-```
+```text
 CycleCloud Server (1 CPU VM, always-on)
 ├── REST API / Web UI / CLI
 ├── Calls Azure RM API to create/destroy VMs via VMSS
@@ -146,7 +146,7 @@ Slurm head node ≈ K8s Master's **job scheduling subset**. K8s manages much mor
 
 ### 3.3 The azslurm Bridge — How CycleCloud Talks to Azure
 
-```
+```text
 User: sbatch train.sh
   → slurmctld: "Need 9 GPU nodes, 0 available" → triggers ResumeProgram
     → azslurm resume: reads Slurm queue, calculates needed VMs
@@ -163,7 +163,7 @@ All nodes in a partition are in the same VMSS + Placement Group → InfiniBand i
 
 ### 3.5 Node Lifecycle (8 Steps)
 
-![Node Lifecycle](images/node-lifecycle.png)
+<img src="images/node-lifecycle.png" width="900" alt="Node Lifecycle">
 
 1. User `sbatch` submits job requesting 9 GPU nodes
 2. Slurm queues job — not enough nodes available
@@ -214,7 +214,7 @@ For pure AI training: keep only GPU partition.
 
 **Why three partitions by default?** Because CCWS is a **generic HPC template** — it assumes you might run three types of workloads simultaneously:
 
-```
+```text
 Traditional HPC user's cluster:
 ├── HTC → run 10,000 independent GROMACS small tasks
 ├── HPC → run 128-node OpenFOAM MPI simulation
@@ -255,7 +255,7 @@ Overlap: Both can schedule GPU jobs. But Slurm is **native to IB/RDMA** — adva
 
 **Two execution modes in one picture:**
 
-```
+```text
 CycleCloud + Slurm Job Execution
 │
 ├── Default: Bare Process (runs directly on host OS)
@@ -409,7 +409,7 @@ sbatch train.sh
 
 ## 9. CycleCloud vs Bare GPU VMs vs AML — Comparison
 
-![Platform Comparison](images/platform-comparison.png)
+<img src="images/platform-comparison.png" width="900" alt="Platform Comparison">
 
 | Dimension | Bare GPU VMs | CycleCloud + Slurm | Azure Machine Learning |
 |-----------|-------------|---------------------|----------------------|

@@ -1,5 +1,7 @@
 # Custom MCP Server Example
 
+[中文](README-CN.md) · back to the [Foundry-Hosted-Agent-Toolbox-Demo README](../../README.md)
+
 This example shows how to prototype a deterministic MCP server before registering it in a Foundry Toolbox.
 
 ## Tools

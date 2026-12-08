@@ -1,6 +1,6 @@
 # Agent Skills 全面实测：以 Azure 为验证平台
 
-[English](RESULTS.md) · 返回 [README-CN](../README-CN.md) · [README](../README.md)
+[English](RESULTS.md) · 返回 [README](../README-CN.md)
 
 > **Agent Skill 的核心就是一个 `SKILL.md` 文件**。`description` 告诉 Agent 什么场景该加载这个 skill，`instructions` 写清楚具体怎么做、有哪些约束，`references` 给出可引用的权威来源。三者配合，Agent 就能从"泛泛而谈"变成"按规矩办事"。
 >
@@ -111,7 +111,7 @@ deep-wiki 是一个**插件，包含 13 个命令、3 个 Agent 和 10 个自动
 | `/deep-wiki:build` | 把 wiki 打包成 VitePress 暗色主题静态站 |
 | `/deep-wiki:deploy` | 生成 GitHub Actions 工作流，部署到 GitHub Pages |
 
-```
+```text
 Repository → 扫描 → 目录结构（JSON TOC）
   → 逐章节页面（Mermaid 图 + file:line 引用）
   → Onboarding 指南（4 个受众级别）
@@ -379,7 +379,7 @@ AppExceptions
 
 来源：[Agent Skills specification](https://agentskills.io/specification)、[microsoft/skills README](https://github.com/microsoft/skills)，2026-05-13 核查。
 
-<div align="center"><img src="../images/skills-ecosystem-map.png" width="960" alt="微软 Azure Agent Skills 生态系统分布图（5 个官方仓库来源）"/></div>
+<div align="center"><img src="../images/skills-ecosystem-map.png" width="900" alt="微软 Azure Agent Skills 生态系统分布图（5 个官方仓库来源）"/></div>
 
 ## 三个仓库的关系：名字像，东西不一样
 
@@ -415,7 +415,7 @@ AppExceptions
 
 Azure Skills Plugin 不是一个 prompt 包，而是一个三层能力栈——把通用 Coding Agent 武装成 Azure 操作员。
 
-<div align="center"><img src="../images/architecture-overview.png" width="960" alt="三层能力栈架构：Coding Agent、Skills 与 Azure MCP Server、实时 Azure 服务"/></div>
+<div align="center"><img src="../images/architecture-overview.png" width="900" alt="三层能力栈架构：Coding Agent、Skills 与 Azure MCP Server、实时 Azure 服务"/></div>
 
 | 层级 | 组件 | 功能 | 规模 |
 |:----:|------|------|:----:|
@@ -493,7 +493,7 @@ Azure Skills Plugin 不是一个 prompt 包，而是一个三层能力栈——�
 
 本节讨论的是一个特定使用模式：**创建或修改 Azure 资源**。`azure-prepare → azure-validate → azure-deploy` 流水线是 Azure 部署类 skill 中约束最强的一部分。它强制先写计划、再做验证、最后部署，并在阶段之间设置硬门控，因为部署操作会影响成本、安全和生产可用性。
 
-<div align="center"><img src="../images/deploy-workflow.png" width="960" alt="Azure 部署类技能五阶段端到端工作流：设计、构建、验证、部署、运维"/></div>
+<div align="center"><img src="../images/deploy-workflow.png" width="900" alt="Azure 部署类技能五阶段端到端工作流：设计、构建、验证、部署、运维"/></div>
 
 ### 工作机制
 
@@ -554,7 +554,7 @@ Azure Skills Plugin 不是一个 prompt 包，而是一个三层能力栈——�
 
 工作区标准要求一个 `.foundry/` 目录：
 
-```
+```text
 <agent-root>/
   .foundry/
     agent-metadata.yaml
@@ -627,7 +627,7 @@ curl -X POST "$ENDPOINT/agents?api-version=$API_VERSION" \
 
 > **APM（Agent Package Manager）** 是 AI Agent skill 的 `npm`/`pip`。它把 skill、slash command prompt 和 agent persona 安装到你的 workspace — 然后这些 skill 驱动整个 agent 生命周期，从规划到生产审计。
 
-<div align="center"><img src="../images/apm-lifecycle.png" width="960" alt="APM 企业级技能包治理架构：从包安装到多客户端目标分发"/></div>
+<div align="center"><img src="../images/apm-lifecycle.png" width="900" alt="APM 企业级技能包治理架构：从包安装到多客户端目标分发"/></div>
 
 前面的 skill 告诉 coding agent **做什么**。APM 告诉它**怎么管理完整的生命周期** — plan、deploy、RBAC、evaluate、publish、audit — 通过 9 个 slash command 和 15 个 knowledge skill，配合持久化的 per-agent 状态。
 
@@ -645,7 +645,7 @@ curl -X POST "$ENDPOINT/agents?api-version=$API_VERSION" \
 
 ### APM 工作原理
 
-```
+```text
 1. 初始化:     apm.yml 声明项目名 + targets（copilot/claude/cursor/...）
                   ↓
 2. 安装:       apm install sathik11/foundry-agent-skillpack/foundry-agent-skillpack
@@ -832,7 +832,7 @@ apm install sathik11/foundry-agent-skillpack/foundry-agent-skillpack
 
 不是所有粘性都一样。以下是从浅到深的四层模型：
 
-<div align="center"><img src="../images/platform-stickiness.png" width="960" alt="平台粘性飞轮与各云厂商 Agent Skills 数量对比图"/></div>
+<div align="center"><img src="../images/platform-stickiness.png" width="900" alt="平台粘性飞轮与各云厂商 Agent Skills 数量对比图"/></div>
 
 | 层级 | 粘性程度 | 迁移成本 | 被锁定的内容 |
 |:----:|:-------:|:-------:|------------|
@@ -939,7 +939,7 @@ README 上写的是“200+ 结构化工具覆盖 40+ Azure 服务”。我们调
 
 **实际工具列表（63 个）**：
 
-```
+```text
 acr, advisor, aks, appconfig, applens, applicationinsights, appservice,
 azd, azurebackup, azuremigrate, azureterraform, azureterraformbestpractices,
 bicepschema, cloudarchitect, communication, compute, confidentialledger,
@@ -958,7 +958,7 @@ wellarchitectedframework, workbooks
 
 ### 测试 2：subscription_list — 是否读取真实 Azure 数据？
 
-```
+```python
 >>> 调用 subscription_list
 
 结果: {"status":200, "subscriptions":[

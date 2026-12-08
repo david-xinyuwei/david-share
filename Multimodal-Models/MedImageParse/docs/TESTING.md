@@ -1,6 +1,6 @@
 # Testing
 
-[中文](TESTING_CN.md) · back to the [README](../readme.md) ([中文 README](../README-CN.md))
+[中文](TESTING_CN.md) · back to the [README](../readme.md)
 
 This page records what the offline tests in `tests/test_offline.py` check, how to run them, what each test class asserts, and what requires a live Azure subscription or GPU.
 

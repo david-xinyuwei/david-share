@@ -1,6 +1,6 @@
 # 测试说明
 
-[English](TESTING.md) · 返回 [中文 README](../README-CN.md) · [English README](../README.md)
+[English](TESTING.md) · 返回 [README](../README-CN.md)
 
 本页说明 `Code-of-Book-Edge-AI/Chapter2-Dataset-Preparation` 中各项检查证明的内容、离线测试的运行方式，以及哪些环节需要 GPU 或云端服务。
 

@@ -1,10 +1,6 @@
 # vLLM Multi-LoRA Serving：EXAONE（LG Electronics）在 Azure 上的部署验证
 
-[![Area: Deep Learning](https://img.shields.io/badge/Area-Deep%20Learning-0078D4)](../../README.MD) ![Type: Code](https://img.shields.io/badge/Type-Code-2E7D32) ![Language: English · 中文](https://img.shields.io/badge/Language-English%20%C2%B7%20%E4%B8%AD%E6%96%87-8250DF) [![License: MIT](https://img.shields.io/badge/License-MIT-yellow)](../../../LICENSE)
-
-> **作者**: 魏新宇 (Xinyu Wei) — Microsoft AI Lead Senior System Engineer
-
-[English](README.md) | **中文**
+作者：魏新宇 · [English](README.md) · 返回 [LLM-Fine-Tuning-and-Alignment README](../README-CN.md)
 
 本仓库提供了在 Azure GPU VM 上使用 vLLM 运行 LG AI Research 的 **EXAONE 3.5** 模型并实现 **Multi-LoRA adapter 并发服务** 的完整验证方案，涵盖模型加载、LoRA adapter 创建、多 adapter 并发服务及性能基准测试。
 
@@ -654,7 +650,7 @@ def track_request(adapter_name: str, latency: float):
 
 **LoRA 专属指标** — `vllm:lora_requests_info`（Multi-LoRA 独有）：
 
-```
+```text
 vllm:lora_requests_info{max_lora="4",running_lora_adapters="medical",waiting_lora_adapters="medical"}
 vllm:lora_requests_info{max_lora="4",running_lora_adapters="customer_support,code,medical,legal",...}
 ```
@@ -777,7 +773,7 @@ spec:
 
 理解 GPU 显存分配对选择合适的 Azure SKU 至关重要：
 
-```
+```text
 GPU 显存总需求 =
     基座模型权重 (bf16)
   + KV Cache
@@ -826,7 +822,7 @@ GPU 显存总需求 =
 
 **吞吐量估算公式**：
 
-```
+```text
 最大并发请求数 ≈ 可用 KV cache 显存 / (平均上下文长度 × 2 × num_kv_heads × head_dim × num_layers × 2B)
 ```
 

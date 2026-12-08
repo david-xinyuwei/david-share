@@ -1,10 +1,10 @@
 # 工程图纸区域检测器
 
-[English](EXPLANATION.md) · 返回 [中文 README](../README-CN.md) · [English README](../README.md)
+[English](EXPLANATION.md) · 返回 [README](../README-CN.md)
 
 跨风格工程图纸实体检测 using **SAM 2.1 + 自动调优连通域白区分支**。已在多种公开建筑平面图风格上完成验证。
 
-![Detection Results](../images/v13_4in1_comparison.png)
+<img src="../images/v13_4in1_comparison.png" width="900" alt="Detection Results">
 
 ## 功能特性
 
@@ -154,7 +154,7 @@ flowchart TB
 
 ## 输出示例
 
-```
+```text
 🚀 Blueprint Region Detector v13
    Device: cuda (NVIDIA A10-24Q)
    Input: floor_plan.png
@@ -175,7 +175,7 @@ flowchart TB
 
 ### HQA 1579 — 建筑级单层平面图（4344×3266）
 
-![HQA 1579 Before/After](../images/HQA_1579_comparison.png)
+<img src="../images/HQA_1579_comparison.png" width="900" alt="HQA 1579 Before/After">
 
 - **检测到 31 个实体**，耗时 16 秒
 - 房间、走廊、卫浴设施、厨房元素均被识别
@@ -183,7 +183,7 @@ flowchart TB
 
 ### HQA 3883 — 建筑级双层平面图（1592×1316）
 
-![HQA 3883 Before/After](../images/HQA_3883_comparison.png)
+<img src="../images/HQA_3883_comparison.png" width="900" alt="HQA 3883 Before/After">
 
 - **检测到 22 个实体**，耗时 14 秒
 - 双层楼均处理，房间和结构元素被识别
@@ -191,7 +191,7 @@ flowchart TB
 
 ### HQ 8507 — 高质量黑白平面图（4000×3000）
 
-![HQ 8507 Before/After](../images/HQ_8507_comparison.png)
+<img src="../images/HQ_8507_comparison.png" width="900" alt="HQ 8507 Before/After">
 
 - **检测到 12 个实体**，耗时 20 秒
 - 干净的黑白平面图，粗墙线

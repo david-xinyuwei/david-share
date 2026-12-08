@@ -1,21 +1,16 @@
 # 深入解析 DeepSeek DeepEP：如何用极致通信优化加速现代 MoE 模型
 
-[![Area: Deep Learning](https://img.shields.io/badge/Area-Deep%20Learning-0078D4)](../../README.MD) ![Type: Article](https://img.shields.io/badge/Type-Article-6E7781) ![Language: English · 中文](https://img.shields.io/badge/Language-English%20%C2%B7%20%E4%B8%AD%E6%96%87-8250DF) [![License: MIT](https://img.shields.io/badge/License-MIT-yellow)](../../../LICENSE)
-
-> **作者**: 魏新宇 (Xinyu Wei) — Microsoft AI Lead Senior System Engineer
-
-[English](readme.md) | **中文**
-
+作者：魏新宇 · [English](readme.md) · 返回 [LLM-Training-Fundamentals README](../README_CN.md)
 
 ## 浅析DeepSeek-R1的强化学习思路
 
 DeepSeek AI 快速地使用一个简单的强化学习（RL）流程对 DeepSeek-V3（基础版本）进行了后训练，创建了一个新模型，称为 DeepSeek-R1。该模型现在在各种基准测试中的评分很高，参数量为 6850 亿参数。
 
-![Image](https://github.com/xinyuwei-david/david-share/blob/master/Deep-Learning/LLM-Training-Fundamentals/DeepEP/images/11.png)
+<img src="images/11.png" width="900" alt="DeepSeek AI 快速地使用一个简单的强化学习（RL）流程对 DeepSeek-V3（基础版本）进行了后训练，创建了一个新模型，称为 DeepSeek-R1。该模型现在在各种基准测试中的评分很高，参数量为 6850 亿参数。">
 
 DeepSeek AI 发布了基于 Llama 3.1/3.3 和 Qwen2.5 的 R1 蒸馏模型。
 
-![Image](https://github.com/xinyuwei-david/david-share/blob/master/Deep-Learning/LLM-Training-Fundamentals/DeepEP/images/12.png)
+<img src="images/12.png" width="900" alt="DeepSeek AI 发布了基于 Llama 3.1/3.3 和 Qwen2.5 的 R1 蒸馏模型。">
 
 接下来，我先大致介绍强化学习的概念，然后再分析下DeepSeek-R1强化学习的步骤。
 
@@ -354,7 +349,7 @@ GRPO（群体相对策略优化）算法是一种专门为大型语言模型设�
 
 ### 结合冷启动和多阶段训练
 
-![Image](https://github.com/xinyuwei-david/david-share/blob/master/Deep-Learning/LLM-Training-Fundamentals/DeepEP/images/13.png)
+<img src="images/13.png" width="900" alt="结合冷启动和多阶段训练：配图">
 
 ### 阶段一：冷启动（Cold Start）
 
@@ -682,7 +677,7 @@ FlashMLA 是专为 Hopper GPU 优化的 MLA 解码内核，针对可变长度序
 
   形状为 (batch_size, seq_len, d_model) = (1, 2, 4)
 
-```
+```python
 x = [  
       [  
         [x11, x12, x13, x14],  
@@ -700,7 +695,7 @@ x = [
 
 形状为 (d_model, q_lora_rank) = (4, 2)
 
-```
+```python
 W_q_a = [  
           [w_q_a11, w_q_a12],  
           [w_q_a21, w_q_a22],  
@@ -712,7 +707,7 @@ W_q_a = [
  
 **计算降维后的矩阵 q_a：**
 
-```
+```text
 q_a = x × W_q_a
 ```
 
@@ -721,7 +716,7 @@ q_a = x × W_q_a
 
 - 对于位置0：
 
-  ```
+  ```python
   q_a0_1 = x11 * w_q_a11 + x12 * w_q_a21 + x13 * w_q_a31 + x14 * w_q_a41  
   q_a0_2 = x11 * w_q_a12 + x12 * w_q_a22 + x13 * w_q_a32 + x14 * w_q_a42
   ```
@@ -730,7 +725,7 @@ q_a = x × W_q_a
 
 - 对于位置1：
 
-  ```
+  ```python
   q_a1_1 = x21 * w_q_a11 + x22 * w_q_a21 + x23 * w_q_a31 + x24 * w_q_a41  
   q_a1_2 = x21 * w_q_a12 + x22 * w_q_a22 + x23 * w_q_a32 + x24 * w_q_a42
   ```
@@ -740,7 +735,7 @@ q_a = x × W_q_a
 
 形状为 (batch_size, seq_len, q_lora_rank) = (1, 2, 2)
 
-```
+```python
 q_a = [  
         [  
           [q_a0_1, q_a0_2],  
@@ -754,7 +749,7 @@ q_a = [
 
 使用层归一化（RMSNorm），保持形状不变。
 
-```
+```python
 q_a_norm = LayerNorm(q_a)
 ```
 
@@ -769,7 +764,7 @@ q_a_norm = LayerNorm(q_a)
 
 形状为 (q_lora_rank, num_heads * q_head_dim) = (2, 2)
 
-```
+```python
 W_q_b = [  
           [w_q_b11, w_q_b12],  
           [w_q_b21, w_q_b22]  
@@ -779,7 +774,7 @@ W_q_b = [
  
 **计算升维后的矩阵 q：**
 
-```
+```text
 q = q_a_norm × W_q_b
 ```
 
@@ -788,7 +783,7 @@ q = q_a_norm × W_q_b
 
 - 对于位置0：
 
-  ```
+  ```python
   q0_1 = q_a0_1_norm * w_q_b11 + q_a0_2_norm * w_q_b21  
   q0_2 = q_a0_1_norm * w_q_b12 + q_a0_2_norm * w_q_b22
   ```
@@ -797,7 +792,7 @@ q = q_a_norm × W_q_b
 
 - 对于位置1：
 
-  ```
+  ```python
   q1_1 = q_a1_1_norm * w_q_b11 + q_a1_2_norm * w_q_b21  
   q1_2 = q_a1_1_norm * w_q_b12 + q_a1_2_norm * w_q_b22
   ```
@@ -807,7 +802,7 @@ q = q_a_norm × W_q_b
 
 形状为 (batch_size, seq_len, num_heads * q_head_dim) = (1, 2, 2)
 
-```
+```python
 q = [  
       [  
         [q0_1, q0_2],  
@@ -821,14 +816,14 @@ q = [
 
 **调整形状：**
 
-```
+```python
 q = q.view(batch_size, seq_len, num_heads, q_head_dim).transpose(1, 2)
 ```
 
  
 形状变为 (batch_size, num_heads, seq_len, q_head_dim) = (1, 1, 2, 2)
 
-```
+```python
 q = [  
       [  
         [ [q0_1, q0_2], [q1_1, q1_2] ]  
@@ -840,7 +835,7 @@ q = [
 
 ### **三、MLA与其他注意力机制比的优势**
 
-![Image](https://github.com/xinyuwei-david/david-share/blob/master/Deep-Learning/LLM-Training-Fundamentals/DeepEP/images/15.png))
+<img src="images/15.png" width="900" alt="三、MLA与其他注意力机制比的优势：配图">)
 
 #### **1. 多头注意力机制（Multi-Head Attention，MHA）**
 
@@ -950,7 +945,7 @@ q = [
 
 DeepSeek R1 的架构采用了 DeepSeekMoE。该通信库专为 MoE 模型的训练和推理设计，优化了全节点和跨节点通信，支持 NVLink 和 RDMA。它包含高吞吐量的训练与推理预填充内核、低延迟的推理解码内核，以及原生的 FP8 分发支持。灵活的 GPU 资源控制使计算和通信能够并行运行。
 
-![Image](https://github.com/xinyuwei-david/david-share/blob/master/Deep-Learning/LLM-Training-Fundamentals/DeepEP/images/7.png)
+<img src="images/7.png" width="900" alt="DeepSeek R1 的架构采用了 DeepSeekMoE。该通信库专为 MoE 模型的训练和推理设计，优化了全节点和跨节点通信，支持 NVLink 和 RDMA。它包含高吞吐量的训练与推理预填充内核、低延迟的推理解码内核，以及原生的 FP8 分发支持。灵活的 GPU 资源控制使计算和通信能够并行运行。">
 
 1. 什么是 DeepSeekMoE / DeepEP？
    • DeepSeekMoE：
@@ -1018,7 +1013,7 @@ DeepSeek R1 的架构采用了 DeepSeekMoE。该通信库专为 MoE 模型的训
 
 DeepGEMM 是一个支持 FP8 的 GEMM 库，适用于密集型和 MoE 型 GEMM 操作，支持 V3/R1 的训练和推理。它在 Hopper GPU 上实现了超过 1350+ FP8 TFLOPS 的性能，同时保持轻量化，没有繁重依赖。该库完全采用即时编译（Just-In-Time），核心逻辑仅约 300 行代码，却在大多数矩阵规模上超越了专家调优的内核。它支持密集布局和两种 MoE 布局，为不同工作负载提供灵活性。
 
-![Image](https://github.com/xinyuwei-david/david-share/blob/master/Deep-Learning/LLM-Training-Fundamentals/DeepEP/images/8.png)
+<img src="images/8.png" width="725" alt="DeepGEMM 是一个支持 FP8 的 GEMM 库，适用于密集型和 MoE 型 GEMM 操作，支持 V3/R1 的训练和推理。它在 Hopper GPU 上实现了超过 1350+ FP8 TFLOPS 的性能，同时保持轻量化，没有繁重依赖。该库完全采用即时编译（Just-In-Time），核心逻辑仅约 300 行代码，却在大多数矩阵规模上超越了专家调优的内核。它支持密集布局和两种 MoE 布局，为不同工作负载提供灵活性。">
 
 1. 什么是 DeepGEMM？
    • DeepGEMM 是一个专门针对 FP8 精度做矩阵乘法（GEMM）运算的轻量级库。
@@ -1069,7 +1064,7 @@ DeepGEMM 是一个支持 FP8 的 GEMM 库，适用于密集型和 MoE 型 GEMM �
 
 在专家并行（EP）中，不同专家被分配到不同 GPU 上，可能会导致工作负载不平衡。DeepSeek-V3 通过“冗余专家”策略解决了这一问题，复制高负载专家并以启发式方法分配以达到平衡。组限制专家路由（Group-Limited Expert Routing）通过将同组专家尽可能放置在同一节点上，进一步减少跨节点数据流量。开源的 `eplb.py` 算法计算了平衡的专家复制与分配。他们还引入了 DualPipe，这是一种双向流水线并行算法，能够完全重叠正向与反向计算-通信阶段，同时减少流水线气泡。
 
-![Image](https://github.com/xinyuwei-david/david-share/blob/master/Deep-Learning/LLM-Training-Fundamentals/DeepEP/images/9.png)
+<img src="images/9.png" width="900" alt="五、DualPipe 和 EPLB：配图">
 
 1. 背景：Expert Parallelism 为什么需要“负载均衡”？
    • 在 MoE（专家混合）模型中采用 Expert Parallelism（EP）时，每个“专家”被分配到不同的 GPU 上处理不同的 Token。
@@ -1148,7 +1143,7 @@ DeepGEMM 是一个支持 FP8 的 GEMM 库，适用于密集型和 MoE 型 GEMM �
 
 Fire-Flyer 文件系统是为 AI 工作负载设计的高性能分布式文件系统。它利用 SSD 和 RDMA 网络实现共享存储，简化分布式应用开发。它支持数据准备、随机访问数据加载器、高吞吐量检查点，以及推理的 KV 缓存。
 
-![Image](https://github.com/xinyuwei-david/david-share/blob/master/Deep-Learning/LLM-Training-Fundamentals/DeepEP/images/10.png)
+<img src="images/10.png" width="900" alt="Fire-Flyer 文件系统是为 AI 工作负载设计的高性能分布式文件系统。它利用 SSD 和 RDMA 网络实现共享存储，简化分布式应用开发。它支持数据准备、随机访问数据加载器、高吞吐量检查点，以及推理的 KV 缓存。">
 
 1. 什么是 Fire-Flyer File System (3FS)？
    • 3FS 是一个面向 AI 工作负载的高性能分布式文件系统。
@@ -1210,7 +1205,7 @@ Fire-Flyer 文件系统是为 AI 工作负载设计的高性能分布式文件�
 **DeepEP = 精确分桶 + 多路 P2P 并发 + 后台 DMA**
 在 H100-NVLink3 + IB-NDR400 环境下，只需一行
 
-```
+```text
 recv, hdl, _ = deep_ep.Buffer.dispatch(...)
 ```
 
@@ -1244,7 +1239,7 @@ Router 先把 *必须跨卡* 的 token 按目的 GPU **分桶**并 **FP8 压缩*
 举例场景中一共有 4 块 GPU（GPU-0 … GPU-3）。
 Router-0 把自己手里的所有 token 逐个查看后，发现它们需要的专家分布在 4 块 GPU 上，于是就分出了 4 个桶：
 
-```
+```text
 bucket→G0  bucket→G1  bucket→G2  bucket→G3
 ```
 
@@ -1334,7 +1329,7 @@ Router-0 决定有 60 个 token 要交给 **本机** 的专家，所以放进属
 
 我们先看V3/R1 整体架构如下：
 
-``` 
+```text
 Input Token IDs
       │
       ▼
@@ -1384,21 +1379,21 @@ Softmax / Sampling  →  next-token prediction
 
 模型推理分为两个阶段：**Prefill 阶段** 和 **Decode 阶段**:
 
-![images](https://github.com/xinyuwei-david/david-share/blob/master/Deep-Learning/LLM-Training-Fundamentals/DeepEP/images/6.png)
+<img src="images/6.png" width="900" alt="模型推理分为两个阶段：Prefill 阶段 和 Decode 阶段">
 
 #### （1）Prefill 阶段：
 
 - 一次性并行处理所有输入 Token，生成每个 Token 的隐藏状态，用于后续生成阶段或其它任务。
 - 不需要读取 KV-Cache，但会为 Decode 阶段创建和存储 KV-Cache。
 
-![images](https://github.com/xinyuwei-david/david-share/blob/master/Deep-Learning/LLM-Training-Fundamentals/DeepEP/images/4.png)
+<img src="images/4.png" width="759" alt="不需要读取 KV-Cache，但会为 Decode 阶段创建和存储 KV-Cache。">
 
 #### （2）Decode 阶段：
 
 - 自回归逐个生成输出 Token，每次仅输入一个新 Token，使用 Prefill 阶段的 KV-Cache 进行加速。
 - 每一层模型的 Self-Attention 会利用已有的 KV 缓存加速计算过程，减少重复计算开销。
 
-![images](https://github.com/xinyuwei-david/david-share/blob/master/Deep-Learning/LLM-Training-Fundamentals/DeepEP/images/5.png)
+<img src="images/5.png" width="513" alt="每一层模型的 Self-Attention 会利用已有的 KV 缓存加速计算过程，减少重复计算开销。">
 
 #### Prefill 与 Decode 阶段均会完整通过 61 层
 
@@ -1488,7 +1483,7 @@ DeepSeek R1 每层 Transformer decoder 由以下专家结构构成：
 
 整体逻辑示意图：
 
-![images](https://github.com/xinyuwei-david/david-share/blob/master/Deep-Learning/LLM-Training-Fundamentals/DeepEP/images/3.png)
+<img src="images/3.png" width="900" alt="整体逻辑示意图">
 
 需要注意的是，模型中两类Head的区别。
 
@@ -1528,7 +1523,7 @@ DeepSeek R1 每层 Transformer decoder 由以下专家结构构成：
 
 1个 **MoE Transformer** **Block**的内部实现示意：
 
-![images](https://github.com/xinyuwei-david/david-share/blob/master/Deep-Learning/LLM-Training-Fundamentals/DeepEP/images/1.png)
+<img src="images/1.png" width="900" alt="1个 MoE Transformer Block的内部实现示意">
 
 1. 图里的 T1 / T2 / T3 / T4
    • T1 (Attention) → 这一层的自注意力子模块
@@ -1536,9 +1531,9 @@ DeepSeek R1 每层 Transformer decoder 由以下专家结构构成：
    • T3 (Expert)  → 被选中专家执行 Linear-GELU-Linear
    • T4 (Combine) → 跨 GPU 把专家输出拉回原 GPU
 
-###### Note:
+#### Note:
 
-```
+```text
 *在 DeepSeek-V3 中*
 *• 第 1–3 层是纯 Dense Block，没有 T2/T3/T4。*
 *• **从第 4 层开始的 58 个 MoE Block**（4 ~ 61）内部，都可以套用这张 NVIDIA 图的 T1–T4 流水。*
@@ -1581,7 +1576,7 @@ DeepEP 把重点火力全部集中在 **T2 Dispatch** 和 **T4 Combine** 这两�
 
 2. **All-to-All 两跳**
 
-   ```
+   ```text
    Router
      ├─ Dispatch : 把 token 送到目标 GPU / Expert
      ├─ Expert   : 多 GPU 并行 MLP
@@ -1625,7 +1620,7 @@ DeepEP 把重点火力全部集中在 **T2 Dispatch** 和 **T4 Combine** 这两�
 
 ## 架构全貌
 
-```
+```text
 │ Router (Top-k)                          │
 │ Buffer API (dispatch / combine)         │
    │
@@ -1708,7 +1703,7 @@ T1 / T2 / T3 / T4” 是我们在方案文档里用来描述 **通信距离（�
 
 ### 编译并安装 NVSHMEM
 
-```
+```bash
 # ① 克隆源码
 git clone --depth=1 https://github.com/NVIDIA/nvshmem.git
 cd nvshmem
@@ -1728,7 +1723,7 @@ source ~/.bashrc
 
 检查安装：
 
-```
+```bash
 ls $NVSHMEM_DIR/lib | grep libnvshmem   # 应看到 libnvshmem_host.so 等文件
 ```
 
@@ -1737,7 +1732,7 @@ ls $NVSHMEM_DIR/lib | grep libnvshmem   # 应看到 libnvshmem_host.so 等文件
 > 假设公司/团队把 DeepEP 托管在 `<org>/deep_ep`；
 > 若已发布到 PyPI，请将第 2 步替换为 `pip install deepep`.
 
-```
+```bash
 # ① 克隆仓库
 git clone git@github.com:<org>/deep_ep.git
 cd deep_ep
@@ -1758,7 +1753,7 @@ PY
 
 ### 最小运行示例（单机 8 GPU）
 
-```
+```bash
 #!/usr/bin/env bash
 export MASTER_ADDR=127.0.0.1
 export MASTER_PORT=29500
@@ -1771,7 +1766,7 @@ python -m torch.distributed.run \
 
 `demo_moe.py` 核心片段（FP8 正向 / FP16 反向）：
 
-```
+```python
 from deep_ep import Buffer, set_global_expert_mlps
 import torch, torch.distributed as dist
 
@@ -1796,7 +1791,7 @@ def forward(x_fp8, topk_idx):
 
 ### 一键 Docker（可选）
 
-```
+```dockerfile
 FROM nvidia/cuda:12.3.2-devel-ubuntu22.04
 RUN apt-get update && apt-get install -y git build-essential python3-pip \
     && pip install torch==2.1.0+cu121 \
@@ -1832,7 +1827,7 @@ RUN apt-get update && apt-get install -y git build-essential python3-pip \
 
 ### 火焰图对比（8 GPU）
 
-```
+```text
 NCCL AllToAll        DeepEP normal
 ██████ 通信          █ 通信提交
 ▒▒▒▒▒▒ 计算          ████ 计算

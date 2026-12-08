@@ -41,7 +41,7 @@ This article is a comprehensive technical guide to LLM reinforcement learning tr
 
 ## Three Reinforcement Learning Modes
 
-<img src="https://github.com/xinyuwei-david/david-share/blob/master/Deep-Learning/LLM-RL-Training-and-Reasoning/images/1.png" width="800">
+<img src="../../../../Deep-Learning/LLM-RL-Training-and-Reasoning/images/1.png" width="800" alt="Figure: Three Reinforcement Learning Modes">
 
 The three reinforcement learning modes above for training large models to perform reasoning can be intuitively seen as an evolution from “rewarding only the final answer” to “rewarding step-by-step.” Their main differences are as follows:
 
@@ -122,14 +122,14 @@ For beginners, you can think of it as:
 
 In line with the above, DeepSeek-R1 can be categorized as
 
-```
+```text
 Training: Multi-Step RL + Outcome RM  (+ small amount of SFT)
 Inference: Default Greedy, optional Majority-Vote
 ```
 
 ## Test Time Scale Mode
 
-<img src="https://github.com/xinyuwei-david/david-share/blob/master/Deep-Learning/LLM-RL-Training-and-Reasoning/images/2.png" width="800">
+<img src="../../../../Deep-Learning/LLM-RL-Training-and-Reasoning/images/2.png" width="800" alt="Figure: Test Time Scale Mode">
 Test Time Scale：Majority Vote / Tree Search / Beam Search / Lookahead Search
 
 When a large language model is “reasoning” or “answering,” it does not necessarily have to use only the simplest approach of “left-to-right sampling to directly obtain the answer.” To improve the accuracy or robustness of answers, people often introduce various “search” techniques during the inference phase, with the main goal of finding or voting for the optimal path among the model’s many potential generation paths. The following schematic shows several common strategies.
@@ -213,11 +213,11 @@ We are now discussing two different techniques (used during the training phase a
 
 ## DS R1 Paradigm
 
-<img src="https://github.com/xinyuwei-david/david-share/blob/master/Deep-Learning/LLM-RL-Training-and-Reasoning/images/3.png" width="800">
+<img src="../../../../Deep-Learning/LLM-RL-Training-and-Reasoning/images/3.png" width="800" alt="Figure: DS R1 Paradigm">
 
-<img src="https://github.com/xinyuwei-david/david-share/blob/master/Deep-Learning/LLM-RL-Training-and-Reasoning/images/5.png" width="800">
+<img src="../../../../Deep-Learning/LLM-RL-Training-and-Reasoning/images/5.png" width="800" alt="Figure: DS R1 Paradigm">
 
-<img src="https://github.com/xinyuwei-david/david-share/blob/master/Deep-Learning/LLM-RL-Training-and-Reasoning/images/4.png" width="800">
+<img src="../../../../Deep-Learning/LLM-RL-Training-and-Reasoning/images/4.png" width="800" alt="Figure: DS R1 Paradigm">
 
 The figures above show the reasoning and training scheme for a large model named “DeepSeek R1.” It includes the following key elements:
 
@@ -247,7 +247,7 @@ The figures above show the reasoning and training scheme for a large model named
 ---
 # Part 3: PPO/RLHF Role Breakdown —— "Film Crew" Analogy
 
-## 🎯 Objectives
+## Objectives
 
 - Explain: Why "rule-based rewards" and "LLM-as-Judge" coexist in LLM mathematical reasoning
 - Clarify: What Actor / Reward / Reference / Critic(Value) do in RLHF, which get trained, and why
@@ -256,7 +256,7 @@ The figures above show the reasoning and training scheme for a large model named
 
 ---
 
-## 🎭 Chapter 1: Understanding RL Roles Through a "Film Crew" Analogy (Core Intuition)
+## Chapter 1: Understanding RL Roles Through a "Film Crew" Analogy (Core Intuition)
 
 Let's first clarify "who is who" in training—this makes all subsequent paper details much clearer.
 
@@ -291,7 +291,7 @@ flowchart TB
                   ├──> Update Actor θ (make high-A behaviors more frequent)
                   └──> Update Critic ψ (make v closer to r)
 ```
-```
+```text
 
 **Key Point**: Reward Model and Critic compute in parallel, both based on generated (x, y), then jointly compute Advantage.
 
@@ -334,7 +334,7 @@ Same problem x
 ```
 Group baseline r̄ = mean(r)
 Advantage: Ai = ri - r̄
-```
+```text
 
 ---
 
@@ -368,7 +368,7 @@ For each generated output, compute its relative advantage compared to other outp
 
 ```
 A_i = (r_i - r̄) / σ(r)  
-```
+```text
 
 Where:
 
@@ -388,7 +388,7 @@ Where:
 
 ```
 r̄ = (0.6 + 0.8 + 0.4 + 0.7) / 4 = 0.625  
-```
+```text
 
 Compute the standard deviation:
 
@@ -396,7 +396,7 @@ Compute the standard deviation:
 σ(r) = sqrt( [(0.6 - 0.625)² + (0.8 - 0.625)² + (0.4 - 0.625)² + (0.7 - 0.625)²] / 4 )  
      ≈ sqrt( [0.000625 + 0.030625 + 0.050625 + 0.005625] / 4 )  
      ≈ sqrt(0.0875 / 4) ≈ 0.148  
-```
+```text
 
 Relative advantages for each output:
 
@@ -405,7 +405,7 @@ A_1 = (0.6 - 0.625) / 0.148 ≈ -0.169
 A_2 = (0.8 - 0.625) / 0.148 ≈ 1.182  
 A_3 = (0.4 - 0.625) / 0.148 ≈ -1.519  
 A_4 = (0.7 - 0.625) / 0.148 ≈ 0.507  
-```
+```text
 
 Relative advantage reflects how each output performs compared to the average. Positive values indicate above average, negative values indicate below average.
 
@@ -415,7 +415,7 @@ Use the relative advantage to update the model policy. To prevent excessive drif
 
 ```
 L = - E[ A_i * log π_θ(a_i | x_i) ] + β * D_KL [ π_θ || π_ref ]  
-```
+```text
 
 Where:
 
@@ -469,14 +469,14 @@ Suppose in one training step, the model generates multiple outputs for an input:
 
 ```
 r̄ = (0.9 + 0.5 + 0.7) / 3 ≈ 0.7  
-```
+```text
 
 Compute the standard deviation:
 
 ```
 σ(r) = sqrt( [(0.9 - 0.7)² + (0.5 - 0.7)² + (0.7 - 0.7)²] / 3 )  
      = sqrt( [0.04 + 0.04 + 0] / 3 ) ≈ 0.163  
-```
+```text
 
 Relative advantages:
 
@@ -484,7 +484,7 @@ Relative advantages:
 A_A = (0.9 - 0.7) / 0.163 ≈ 1.225  
 A_B = (0.5 - 0.7) / 0.163 ≈ -1.225  
 A_C = (0.7 - 0.7) / 0.163 = 0  
-```
+```text
 
 The model thus recognizes that output A is above average and should be assigned greater weight during policy updates.
 
@@ -549,7 +549,7 @@ def legal_reward(pred, judge_out, gold_ans):
         if "个月" not in gold_ans: return fmt + 0  # gold label validation (boundary condition)
         match = re.search(r"误差[:：]?\s*(\d+)\s*个月", judge_out)  # robust regex parsing
         return fmt + (-int(match[1])/240 if match else -2) 
-```
+```text
 
 The table below clearly shows how reward function design drives performance gains, with each item mapping to a code implementation:
 
@@ -570,7 +570,7 @@ The table below clearly shows how reward function design drives performance gain
 | 0-100 steps  | 11.5 months | ![-0.48]  | Basic error avoidance |
 | 100-300 steps| 5.2 months  | ![-0.02]  | Logic optimization    |
 | 300-400 steps| 2.4 months  | ![+0.31]  | Precise legal citation|
-```
+```text
 
 Note: ![±X] denotes reward values; negatives are penalties, positives are incentives
 
@@ -581,20 +581,20 @@ Note: ![±X] denotes reward values; negatives are penalties, positives are incen
    ```
    # Check 4 required tags (contributed 78% accuracy improvement in first 100 steps)
    if all(tag in pred for tag in ["<think>","</think>","<answer>","</answer>"]): ...
-   ```
+   ```text
 
 2. Sentence-length gradient penalty enables linear optimization:
 
    ```
    penalty = -error_months / 240  # Each 1-month reduction in error increases reward by 0.004
-   ```
+   ```text
 
 3. Regex fault tolerance ensures stability:
 
    ```
    # 兼容7种判分输出变体（如“误差6月”、“误差： 6个月”）
    r"误差[:：]?\s*(\d+)\s*个月"
-   ```
+   ```text
 
 ## Choosing SFT or RL
 
@@ -668,7 +668,7 @@ When training math problems:
 When training code generation:
   Problem: Write a GPIO initialization function
   Answer: ??? ← countless correct implementations!
-```
+```text
 
 ---
 
@@ -707,7 +707,7 @@ def reward_code(generated_code, test_cases):
 
 ### Key insight: **The RL stage does not need standard answers!**
 
-```
+```text
 Traditional SFT approach:
   Problem → Standard answer → Cross-entropy loss
 
@@ -719,7 +719,7 @@ R1 RL approach:
 
 ---
 
-## 🔧 Reward function design for embedded code
+## Reward function design for embedded code
 
 | Verification method | Applicable scenario | Reward score |
 |--------------------|---------------------|--------------|
@@ -754,7 +754,7 @@ def reward_static_analysis(completions):
 
 ---
 
-## 📋 Training workflow
+## Training workflow
 
 ### Phase 1: SFT (Supervised Fine-Tuning)
 
@@ -780,7 +780,7 @@ Purpose: improve code correctness with verifiable rewards
 
 ---
 
-## 🚀 Quick Start
+## Quick Start
 
 ### Environment requirements
 
@@ -826,9 +826,9 @@ python embedded_infer.py \
 
 ---
 
-## 📁 Project structure
+## Project structure
 
-```
+```text
 embedded_sft_rl/
 ```text
 ├── embedded_grpo_train.py   # Main training script
@@ -837,7 +837,7 @@ embedded_sft_rl/
 ├── requirements.txt         # Python dependencies
 └── README.md                # This document
 ```
-```
+```text
 
 ---
 
@@ -901,7 +901,7 @@ void GPIO_Init(void) {
 }
 
 Syntax check: ✅ PASSED
-```
+```text
 
 ---
 
@@ -912,7 +912,7 @@ Syntax check: ✅ PASSED
 Symptoms:
 ```
 fatal error: 'stm32f4xx_hal.h' file not found
-```
+```text
 
 Cause: Embedded code depends on STM32 HAL header files, but the training environment does not have the full STM32 SDK installed.
 
@@ -929,7 +929,7 @@ void HAL_GPIO_Init(void* port, GPIO_InitTypeDef* init);
 ### Issue 2: `GPIO_PIN_RESET` is undefined
 
 Symptoms:
-```
+```text
 error: use of undeclared identifier 'GPIO_PIN_RESET'
 ```
 **Cause**: The generated code uses enum values from the HAL library, but the stub header file omitted them.
@@ -954,9 +954,9 @@ full_code = STM32_STUB_HEADERS + "\n" + extracted_code
 
 ---
 
-## 🎯 Practical recommendations for customer scenarios
+## Practical recommendations for customer scenarios
 
-```
+```text
 Step 1: Collect customer codebase
        ↓
 Step 2: Extract "task-code" pairs from codebase (for SFT)
@@ -1003,7 +1003,7 @@ def reward_hardware_state(code, expected_state):
 
 ---
 
-## ⚠️ Common issues
+## Common issues
 
 1. **Open-ended tasks**: For tasks where test cases are hard to define, you can use LLM-as-Judge as a reward
 2. **Handling long code**: Split into small functions and test each function individually
@@ -1011,7 +1011,7 @@ def reward_hardware_state(code, expected_state):
 
 ---
 
-## 📚 References
+## References
 
 - [DeepSeek-R1 Paper](https://arxiv.org/abs/2401.02954) - Rule-based rewards for code
 - [TRL GRPO Trainer](https://huggingface.co/docs/trl/main/grpo_trainer) - GRPO training framework
@@ -1019,7 +1019,7 @@ def reward_hardware_state(code, expected_state):
 
 ---
 
-## 📝 License
+## License
 
 ---
 
@@ -1027,7 +1027,7 @@ def reward_hardware_state(code, expected_state):
 
 # Part 6: DeepSeekMath-V2 Self-Verifiable Proof Training Architecture
 
-## 🧠 Chapter 2: Two Types of Math Tasks Determine Two Types of Rewards
+## Chapter 2: Two Types of Math Tasks Determine Two Types of Rewards
 
 ### 2.1 "Fill-in-the-Blank" vs "Proof Problems"
 
@@ -1046,7 +1046,7 @@ Intuition:
 
 ---
 
-## 🔧 Chapter 3: DeepSeek-R1—How "Verifiable Rewards" Boost Reasoning Ability
+## Chapter 3: DeepSeek-R1—How "Verifiable Rewards" Boost Reasoning Ability
 
 > Key Point: R1 heavily uses **rule-based rewards** (verifiable) for math/code tasks, only introducing more subjective model scoring for general tasks.
 
@@ -1076,7 +1076,7 @@ def rule_reward(answer, ground_truth):
 
 ---
 
-## 🔬 Chapter 4: DeepSeekMath-V2—"Self-Verifiable Proof" Training Architecture (with Meta-Verification)
+## Chapter 4: DeepSeekMath-V2—"Self-Verifiable Proof" Training Architecture (with Meta-Verification)
 
 This section is from the DeepSeekMath-V2 paper (verified against local `DeepSeekMath_V2.pdf`).
 
@@ -1134,7 +1134,7 @@ Problem X + Proof Y
 └───────────┬───────────┘
             ▼
 ```
-```
+```text
 Trustworthy review for training/filtering
 ```
 
@@ -1166,7 +1166,7 @@ flowchart TB
     MV --> Output["Trustworthy review<br/>for training/filtering"]
 ```
 Reward R = α·(proof score) + β·(self-review fidelity)
-```
+```text
 
 ### 4.4 Verification-Generation Co-Evolution
 
@@ -1211,7 +1211,7 @@ For each proof:
 │                                                                     │
 └─────────────────────────────────────────────────────────────────────┘
 ```
-```
+```text
 ```
 **But what's the cost? Look at the paper's inference configuration:**
 
@@ -1224,7 +1224,7 @@ For each proof:
 | Per iteration | **64 proofs × 8 analyses** | Select highest-scoring pairs |
 
 **Inference Overhead Estimate** (single IMO problem):
-```
+```text
 Initial: 64 proofs × 64 verifications = 4,096 inferences
 Iteration: 16 rounds × 64 pairs = 1,024 refinements
 Total: ~5,000+ model calls/problem
@@ -1241,7 +1241,7 @@ Paper quote: "By scaling test-time compute under verifier guidance, our model so
 
 ---
 
-## 📝 Chapter 5: Core Prompt Templates (Paper Essence)
+## Chapter 5: Core Prompt Templates (Paper Essence)
 
 ### 5.1 Proof Generation Prompt (Complete Version)
 
@@ -1399,17 +1399,17 @@ itself is actually accurate, you should still consider its analysis reasonable.
 
 ---
 
-## 📊 Chapter 6: Experimental Results
+## Chapter 6: Experimental Results
 
 ### 6.1 Proof Capability Comparison by Category
 
-![Figure 1: CNML-Level Scores by Category](https://github.com/david-xinyuwei/david-share/blob/master/Deep-Learning/LLM-RL-Training-and-Reasoning/images/figure1-cnml-scores.png)
+<img src="../../../../Deep-Learning/LLM-RL-Training-and-Reasoning/images/figure1-cnml-scores.png" width="636" alt="Figure 1: CNML-Level Scores by Category">
 
 *DeepSeekMath-V2 outperforms GPT-5-Thinking-High and Gemini 2.5 Pro across all five categories: algebra, geometry, number theory, combinatorics, and inequality.*
 
 ### 6.2 Iterative Improvement Effects & ProofBench Results
 
-![Figure 2-3: Iterative Improvement and ProofBench](https://github.com/david-xinyuwei/david-share/blob/master/Deep-Learning/LLM-RL-Training-and-Reasoning/images/figure2-3-refinement-proofbench.png)
+<img src="../../../../Deep-Learning/LLM-RL-Training-and-Reasoning/images/figure2-3-refinement-proofbench.png" width="636" alt="Figure 2-3: Iterative Improvement and ProofBench">
 
 **Key Findings**:
 - Pass@1 improves significantly with iteration count
@@ -1426,7 +1426,7 @@ itself is actually accurate, you should still consider its analysis reasonable.
 
 ---
 
-## 📐 Chapter 7: Comparison and Selection Recommendations
+## Chapter 7: Comparison and Selection Recommendations
 
 ### 7.1 When to Use Rule Rewards? When to Train a Verifier?
 
@@ -1449,7 +1449,7 @@ itself is actually accurate, you should still consider its analysis reasonable.
 
 ---
 
-## ⚠️ Limitations
+## Limitations
 
 - **Training code and data not open-sourced**: Paper describes reproducible "approach", but hard to reproduce "equivalent results"
 - **Proof verifier evaluation is still probabilistic**: Needs multi-sample/voting/review strategies to reduce misjudgment
@@ -1457,7 +1457,7 @@ itself is actually accurate, you should still consider its analysis reasonable.
 
 ---
 
-## 📚 References
+## References
 
 1. **DeepSeekMath-V2**: Shao et al., "Towards Self-Verifiable Mathematical Reasoning", 2025. [[PDF](https://github.com/deepseek-ai/DeepSeek-Math-V2/blob/main/DeepSeekMath_V2.pdf)] [[GitHub](https://github.com/deepseek-ai/DeepSeek-Math-V2)]
 2. **DeepSeek-R1**: Guo et al., *Nature*, 2025. [[DOI](https://doi.org/10.1038/s41586-025-09422-z)]
@@ -1469,7 +1469,7 @@ itself is actually accurate, you should still consider its analysis reasonable.
 
 ---
 
-## 🔄 Chapter 8: Three RL Training Approaches Compared
+## Chapter 8: Three RL Training Approaches Compared
 
 Beyond the DeepSeekMath-V2 paper's method, there are two mainstream engineering approaches: **Agent Lightning** (local training) and **Azure RFT** (cloud managed).
 
@@ -1499,7 +1499,7 @@ flowchart TB
     V -->|"Worth reviewing when s is low"| MV["Meta-Verifier πη<br/>Audit if review is real<br/>Quality score ms ∈ {0, 0.5, 1}"]
     MV --> Output["Trustworthy review<br/>for training/filtering"]
 ```
-```
+```python
 
 #### Agent Lightning: Composite Rule-Based Reward
 
@@ -1578,7 +1578,7 @@ DeepSeekMath-V2 Training Pipeline (Complex):
 ```text
 ─────────────────────────────────────────────────────
 ```
-```
+```text
 Stage 1: Train Verifier (needs human-labeled proof quality)
    │
 
@@ -1653,7 +1653,7 @@ Reward design issues / bad hyperparameters
    KL surge → gradient explosion → weights NaN / huge
       ↓↓
    Model collapse (single and low-quality outputs)
-```
+```text
 
 ### ① KL surge
 
@@ -1684,7 +1684,7 @@ Solution: add a KL penalty β to the loss
 
 ```
 TotalLoss = -reward + β × KL
-```
+```text
 
 Increase β (e.g., 0.01 → 0.1) to limit policy jumps.
 
@@ -1734,7 +1734,7 @@ Process:
 ```text
 Generate N candidates ─→ score ─→ group mean ─→ Advantage
 ```
-```
+```text
 
 ## Example
 
@@ -1766,7 +1766,7 @@ system    : <fixed system_prompt>
 user      : {problem}
 assistant : <start_working_out>{thoughts}<end_working_out>
             <SOLUTION>{expected_answer}</SOLUTION>
-```
+```text
 
 `thoughts` = `generated_solution` with the `<think>` tags removed.
 Training objective = standard causal-LM loss (no rewards at this stage).
@@ -1788,7 +1788,7 @@ Chat template
 system : <fixed system_prompt>
 user   : {prompt}
 # assistant – model generation
-```
+```text
 
 Sampling parameters
 
@@ -1798,7 +1798,7 @@ top_p       = 0.9
 max_tokens  = 256
 stop        = ["</SOLUTION>", tok.eos_token]
 num_generations = 4
-```
+```text
 
 #### Reward function
 
@@ -1841,12 +1841,12 @@ python3 -m venv grpo-env
 source grpo-env/bin/activate
 pip install --upgrade pip
 pip install -r requirements.txt
-```
+```text
 ```
 
 Run code
 
-```
+```bash
 #  GRPO
 python qwen3_grpo_train3.py --grpo_steps 10 --print_every 1 --debug_every 1
 
@@ -1861,7 +1861,7 @@ python qwen3_grpo_train3.py --do_sft --sft_epochs 1  \
 
 Resource Utilization During Training:
 
-```
+```text
 root@a100vm:~# nvidia-smi
 Mon Jun 23 02:58:48 2025       
 +-----------------------------------------------------------------------------------------+
@@ -1887,11 +1887,11 @@ Mon Jun 23 02:58:48 2025
 
 Main Code:
 
-```
+```bash
 cat qwen3_grpo_train3.py
 ```
 
-```
+```python
 #!/usr/bin/env python
 # -*- coding: utf-8 -*-
 import os, torch
@@ -2199,13 +2199,13 @@ def main():
 
 if __name__ == "__main__":
     main()
-```
+```text
 
 Run code:
 
 ```
 python qwen3_grpo_train3.py --do_sft --sft_epochs 2 --sft_sample_frac 0.3        --grpo_steps 1500 --print_every 1 --debug_every 1
-```
+```text
 
 ### Training log
 
@@ -2242,7 +2242,7 @@ Unsloth: Will smartly offload gradients to save VRAM!
 {'loss': 4.0272, 'grad_norm': 2.9928998947143555, 'learning_rate': 4.5454545454545455e-06, 'epoch': 0.92}                                  
 {'loss': 4.089, 'grad_norm': 4.390590190887451, 'learning_rate': 2.5691699604743086e-06, 'epoch': 0.96}                                    
 {'loss': 4.0856, 'grad_norm': 4.682467937469482, 'learning_rate': 5.928853754940711e-07, 'epoch': 0.99}
-```
+```text
 
 ### SFT Log Analysis
 
@@ -2260,7 +2260,7 @@ PROMPT : [{'content': 'You are given a problem. Show reasoning between <start_wo
 TARGET : 763
 [Cand 0] fmt=+3.0 ans=-1.0 tot=+2.0
  Let's answer step by step.<start_working_out><SOLUTION>First, let A be the three-digit positive integer. Let x and y be the middle digit and the rightmost digit, respectively. Then the integer A can be calculated as: A=100⋅x+10⋅y+100⋅x+10⋅y+100−100=200⋅x+10⋅y$$Now, we need to calculate B+2 then subtract from C+500, then equals 2014. In easy steps:<start_working_out>(C-D)+(B-D) = 2014(C-D)+(B-D) = ...
-```
+```text
 [Cand 1] fmt=+0.0 ans=-1.0 tot=-1.0
  
 Let's denote the digits of $A$ as $a_2$, $a_1$, and $a_0$ where $a_2$ is the hundreds digit, $a_1$ is the tens digit, and $a_0$ is the units digit. Then we can express $A$ as:
@@ -2317,7 +2317,7 @@ TARGET : 344
 
 Inference script
 
-```
+```python
 #!/usr/bin/env python
 import torch, re, math, argparse
 from transformers import AutoTokenizer, AutoModelForCausalLM
@@ -2367,7 +2367,7 @@ print("Parsed answer:", m.group(1) if m else None)
 
 Run inference code:
 
-```
+```text
 (grpo-env) root@a100vm:~# python mini_infer.py \
     --model_dir outputs/qwen3_grpo_f16 \
     --prompt "How many positive integers < 100 are divisible by 6 or 15?"
@@ -2460,7 +2460,7 @@ This project demonstrates how to train an embedded C++ code generation model usi
 
 # Part 8: Phi-4 GRPO Training Code
 
-## 📖 Appendix: SFT Tuning Best Practices
+## Appendix: SFT Tuning Best Practices
 
 > This section summarizes the experience of boosting model accuracy from 0% to 100% through 7 rounds of hyperparameter optimization.
 
@@ -2506,7 +2506,7 @@ output = model.generate(
     temperature=0.0,              # Most deterministic generation
     max_new_tokens=512,
 )
-```
+```text
 
 ### Data augmentation techniques
 
@@ -2536,7 +2536,7 @@ void UART_Init() {
     huart1.Init.BaudRate = 115200;
     HAL_UART_Init(&huart1);
 }
-```
+```text
 
 ### Core lessons
 
@@ -2557,7 +2557,7 @@ void UART_Init() {
 ```
 from unsloth import FastLanguageModel, PatchFastRL
 PatchFastRL("GRPO", FastLanguageModel)
-```
+```text
 
 ```
 max_seq_length = 1024
@@ -2571,7 +2571,7 @@ model, tokenizer = FastLanguageModel.from_pretrained(
     max_lora_rank = lora_rank,
     gpu_memory_utilization = 0.6, 
 )
-```
+```text
 
 ```
 model = FastLanguageModel.get_peft_model(
@@ -2585,7 +2585,7 @@ model = FastLanguageModel.get_peft_model(
     use_gradient_checkpointing = "unsloth",
     random_state = 3407,
 )
-```
+```text
 
 ```
 SYSTEM_PROMPT = """
@@ -2620,7 +2620,7 @@ def aha_reward_func(completions, **kwargs) -> list[float]:
     responses = [completion[0]["content"] for completion in completions]
     matches = [re.findall(r'\baha\b', r, re.IGNORECASE) for r in responses]
     return [0.5 if len(match) == 3 else 0.0 for r in responses]
-```
+```text
 
 ```
 from datasets import load_dataset
@@ -2649,7 +2649,7 @@ ds = ds.map(tokenize_with_template,
     load_from_cache_file=False)
 ds = ds.filter(lambda example: example["token_length"] <= max_seq_length)
 ds = ds.remove_columns(["token_length"])
-```
+```text
 
 ```
 from trl import GRPOConfig, GRPOTrainer
@@ -2672,7 +2672,7 @@ training_args = GRPOConfig(
     report_to = "none", # Can use Weights & Biases
     output_dir = "outputs",
 )
-```
+```text
 
 ```
 trainer = GRPOTrainer(
@@ -2687,7 +2687,7 @@ trainer = GRPOTrainer(
     train_dataset = ds,
 )
 trainer.train()
-```
+```text
 
 ![images](https://github.com/xinyuwei-david/david-share/blob/master/Deep-Learning/LLM-RL-Training-and-Reasoning/images/phi4_training_result.png)
 
@@ -2701,7 +2701,7 @@ model = AutoModelForCausalLM.from_pretrained(
 )
 tokenizer = AutoTokenizer.from_pretrained("microsoft/phi-4")
 model = PeftModel.from_pretrained(model, "outputs/checkpoint-50")
-```
+```text
 
 ```
 SYSTEM_PROMPT = """
@@ -2736,7 +2736,7 @@ outputs = model.generate(
 
 response = outputs[0][encoded_input['input_ids'].shape[-1]:]
 print(tokenizer.decode(response))
-```
+```text
 
 Phi-4 GRPO inference result：
 
@@ -2845,7 +2845,7 @@ These equations are hypothetical and would require specific data to be accuratel
 <aha>
 No no no, this is my real answer: The exact number of pandas in China is determined through surveys and research conducted by wildlife authorities and conservation organizations. These numbers are updated periodically and are based on field data rather than equations.
 </aha><|im_end|>
-```
+```text
 
 ---
 
@@ -2916,7 +2916,7 @@ GSPO (Group Sequence Policy Optimization):
 
 ```
 ratio = P_cur / P_ref
-```
+```yaml
 
 Measures how much the inclination of the current policy (P_cur) versus the reference policy (P_ref) changes for the same output.
 
@@ -2939,7 +2939,7 @@ token1 = "Hello", token2 = "world"
 P_ref: Hello=0.20, world=0.10
 P_cur: Hello=0.25, world=0.30
 ε=0.2
-```
+```text
 
 **GRPO:**
 
@@ -2947,7 +2947,7 @@ P_cur: Hello=0.25, world=0.30
 ratio_t1 = 0.25/0.20 = 1.25 → clip=1.2
 ratio_t2 = 0.30/0.10 = 3.0 → clip=1.2
 Each token is updated independently
-```
+```text
 
 **GSPO:**
 
@@ -2956,7 +2956,7 @@ P_ref_seq = 0.20×0.10 = 0.02
 P_cur_seq = 0.25×0.30 = 0.075
 ratio_seq = 3.75 → clip=1.2
 Update once for the whole sentence
-```
+```text
 
 ## 6. Experimental results (Qwen team)
 
@@ -3034,7 +3034,7 @@ Notes on the reference model:
 SFTConfig(
     importance_sampling_level="sequence"
 )
-```
+```text
 
 - Requires `TRL >= 0.20`
 - As of 2025-07-30, Unsloth only supports `TRL 0.19.1`
@@ -3371,14 +3371,14 @@ The MATH benchmark has a quirk: answers must be formatted in a LaTeX box like `\
 
 ```
 Please think step by step and put your final answer in \boxed{}.
-```
+```text
 
  
 But with greedy decoding (T = 0) the accuracy was far below the 30.6% Meta reported in their release. Fortunately, Meta also released the prompts they used for evaluation, and switching our system prompt to theirs made a huge difference:
 
 ```
 Solve the following math problem efficiently and clearly:
-```
+```text
 - For simple problems (2 steps or fewer):
   Provide a concise solution with minimal explanation.
   
@@ -3409,7 +3409,7 @@ While this approach works well when comparing a small number of candidate answer
 
 Here is the performance when applying majority voting to Llama 3.2 1B Instruct generations:
 
-<img src="https://github.com/xinyuwei-david/david-share/blob/master/Deep-Learning/LLM-RL-Training-and-Reasoning/images/6.png" width="800">
+<img src="../../../../Deep-Learning/LLM-RL-Training-and-Reasoning/images/6.png" width="800" alt="Here is the performance when applying majority voting to Llama 3.2 1B Instruct generations">
 
 The results show that majority voting does bring significant improvement over the greedy decoding baseline, but the gains start to plateau after about N = 64 generations. This limitation arises because majority voting performs poorly on tasks requiring nuanced reasoning or where errors are consistent across generations. If you also wonder why at N = 1 and 2 the majority voting accuracy is worse than the 0-shot CoT baseline, it is because we sample at T = 0.8, which makes it less likely to produce the correct answer among few candidates.
 
@@ -3432,7 +3432,7 @@ Best-of-N is a simple but effective extension of majority voting that uses a rew
 
    Typically, people use an Outcome Reward Model (ORM) to obtain a single solution-level score. But for a fair comparison with other search strategies discussed later, we will use the same PRM to score Best-of-N solutions. As shown below, a PRM produces a cumulative sequence of step-level scores for each solution, so we need to reduce over steps to obtain a single solution-level score:
 
-   <img src="https://github.com/xinyuwei-david/david-share/blob/master/Deep-Learning/LLM-RL-Training-and-Reasoning/images/7.png" width="800">
+   <img src="../../../../Deep-Learning/LLM-RL-Training-and-Reasoning/images/7.png" width="800" alt="Figure: Best-of-N">
    The most common reduction methods in the literature are:
 
 - **Min**: Use the minimum score across all steps.
@@ -3445,7 +3445,7 @@ Best-of-N is a simple but effective extension of majority voting that uses a rew
 
   Here are the results from applying the two Best-of-N variants:
 
-  <img src="https://github.com/xinyuwei-david/david-share/blob/master/Deep-Learning/LLM-RL-Training-and-Reasoning/images/8.png" width="800">
+  <img src="../../../../Deep-Learning/LLM-RL-Training-and-Reasoning/images/8.png" width="800" alt="Here are the results from applying the two Best-of-N variants">
   The results show a clear advantage: Weighted Best-of-N consistently outperforms the original Best-of-N under larger generation budgets. By aggregating scores for identical responses, it ensures that even less frequent but higher-quality answers are effectively prioritized.
 
 However, despite these improvements, we still could not reach the performance of the Llama 8B model, and Best-of-N began to plateau around N = 256 generations. Can we push further by supervising the search process step by step?
@@ -3492,7 +3492,7 @@ To understand which strategy suits which problems, DeepMind estimated the distri
   
   In this figure, each bar represents a test-time compute budget; within each bar, we show the relative accuracy of each method. For example, in the four bars for difficulty level 2, we see:
 
-  <img src="https://github.com/xinyuwei-david/david-share/blob/master/Deep-Learning/LLM-RL-Training-and-Reasoning/images/9.png" width="800">
+  <img src="../../../../Deep-Learning/LLM-RL-Training-and-Reasoning/images/9.png" width="800" alt="In this figure, each bar represents a test-time compute budget; within each bar, we show the relative accuracy of each method. For example, in the four bars for difficulty level 2, we see">
 
 - Majority voting is the worst across all compute budgets, except at N = 256 where beam search is worst.
 
@@ -3519,13 +3519,13 @@ DVTS works similarly to beam search, with the following modifications:
 
    Below are the results of applying DVTS to Llama 1B:
 
-<img src="https://github.com/xinyuwei-david/david-share/blob/master/Deep-Learning/LLM-RL-Training-and-Reasoning/images/10.png" width="800">
+<img src="../../../../Deep-Learning/LLM-RL-Training-and-Reasoning/images/10.png" width="800" alt="Below are the results of applying DVTS to Llama 1B">
 
 As we can see, DVTS provides a complementary strategy to beam search: at smaller N, beam search is more effective at finding the correct solution, but at larger N the diversity of DVTS candidates begins to pay off, yielding better performance.
 
 We can also see this from the breakdown by problem difficulty: at large N, DVTS boosts performance on easy/medium problems, whereas beam search is best across difficulties at small N:
 
-<img src="https://github.com/xinyuwei-david/david-share/blob/master/Deep-Learning/LLM-RL-Training-and-Reasoning/images/11.png" width="800">
+<img src="../../../../Deep-Learning/LLM-RL-Training-and-Reasoning/images/11.png" width="800" alt="We can also see this from the breakdown by problem difficulty: at large N, DVTS boosts performance on easy/medium problems, whereas beam search is best across difficulties at small N">
 
 **Six, Summary**
 
@@ -3609,7 +3609,7 @@ In pursuit of the best performance, choose the most appropriate decoding method 
 
 In the previous article [How SLMs Beat Larger Models in Reasoning Tasks](https://mp.weixin.qq.com/s?__biz=MzAwMDc2NjQ4Nw==&mid=2663562788&idx=1&sn=519f460e92f6998b3eff9dabd93873f8&scene=21#wechat_redirect), I introduced the implementation of test-time compute scaling. A rough implementation diagram:
 
-<img src="https://github.com/xinyuwei-david/david-share/blob/master/Deep-Learning/LLM-RL-Training-and-Reasoning/images/12.png" width="800">
+<img src="../../../../Deep-Learning/LLM-RL-Training-and-Reasoning/images/12.png" width="800" alt="In the previous article How SLMs Beat Larger Models in Reasoning Tasks, I introduced the implementation of test-time compute scaling. A rough implementation diagram">
 
 1. We first feed a math problem into a large language model (LLM), which generates N partial solutions, such as an intermediate step in the derivation.
 
@@ -3733,7 +3733,7 @@ In DeepMind’s new paper **《Evolving Deeper LLM Thinking》**, a new implemen
 
  
 
-<img src="https://github.com/xinyuwei-david/david-share/blob/master/Deep-Learning/LLM-RL-Training-and-Reasoning/images/14.png" width="800">
+<img src="../../../../Deep-Learning/LLM-RL-Training-and-Reasoning/images/14.png" width="800" alt="Figure: Advantages of genetic algorithms,">
 
 ### Seven main steps of Mind Evolution
 
@@ -4092,7 +4092,7 @@ The **Mind Evolution** method combines the generation and understanding capabili
 I tried fine-tuning Microsoft's Phi-4 model using the open-source R1 dataset. Below, I'll share my steps with everyone. 
 
 ***Please click below pictures to see my demo video on Youtube***:
-[![SLM-DS-R1-demo1](https://raw.githubusercontent.com/xinyuwei-david/david-share/refs/heads/master/IMAGES/6.webp)](https://youtu.be/9CVKR0YcdKU)
+<a href="https://youtu.be/9CVKR0YcdKU"><img src="../../../../IMAGES/6.webp" width="650" alt="SLM-DS-R1-demo1"></a>
 
 ### Dataset Used
 
@@ -4100,7 +4100,7 @@ I tried fine-tuning Microsoft's Phi-4 model using the open-source R1 dataset. Be
 
 I used the **`reasoning-deepseek`** subset from the `cognitivecomputations/dolphin-r1` dataset. This dataset was generated by the large model **DeepSeek-R1** and contains **30,000** training samples, focusing on reasoning and question-answering capabilities.  
 
-![images](https://github.com/david-xinyuwei/david-share/blob/master/Deep-Learning/LLM-RL-Training-and-Reasoning/images/deepseek_r1_dataset.png)
+<img src="../../../../Deep-Learning/LLM-RL-Training-and-Reasoning/images/deepseek_r1_dataset.png" width="900" alt="Figure: Dataset Used">
 
 The dataset contains the model's reasoning process, wrapped with special `<think>` tags, which can help our model learn how to think and reason. 
 
@@ -4130,13 +4130,13 @@ During the fine-tuning process, I chose the **LoRA (Low-Rank Adaptation)** metho
 - **GPU Memory**: Approximately 72149MiB of GPU memory is needed.
 - **Training Time**: It took about 4 hours on a H100
 
-![images](https://github.com/david-xinyuwei/david-share/blob/master/Deep-Learning/LLM-RL-Training-and-Reasoning/images/deepseek_r1_gpu.png)
+<img src="../../../../Deep-Learning/LLM-RL-Training-and-Reasoning/images/deepseek_r1_gpu.png" width="900" alt="Training Time: It took about 4 hours on a H100">
 
 ### Full code
 
 Training code：
 
-```
+```python
 from datasets import load_dataset  
 import torch, multiprocessing, sys  
 from transformers import AutoTokenizer, AutoModelForCausalLM, BitsAndBytesConfig  
@@ -4255,15 +4255,15 @@ def fine_tune(model_name, batch_size=1, gradient_accumulation_steps=32, LoRA=Fal
     trainer.train()  
 ```
 
-```
+```text
 fine_tune("microsoft/phi-4", batch_size=16, gradient_accumulation_steps=4, LoRA=True)
 ```
 
-![images](https://github.com/david-xinyuwei/david-share/blob/master/Deep-Learning/LLM-RL-Training-and-Reasoning/images/deepseek_r1_training.png)
+<img src="../../../../Deep-Learning/LLM-RL-Training-and-Reasoning/images/deepseek_r1_training.png" width="900" alt="Figure: Full code">
 
 Load Fine-tuned Model
 
-```
+```python
 from transformers import AutoModelForCausalLM, AutoTokenizer
 from peft import PeftModel
 import torch
@@ -4291,7 +4291,7 @@ model = PeftModel.from_pretrained(model, "./LoRA/checkpoint-422/")
 
 **Question 1 and answer 1:**
 
-```
+```python
 prompt = [{'role':'system', 'content':"You are a helpful assistant, please think before answering."},
     {'role':'user', 'content':"Assume there is a pond with an infinite amount of water. You have two empty jugs with capacities of 5 liters and 6 liters, respectively. How can you use only these two jugs to obtain exactly 3 liters of water from the pond?"}
     ]
@@ -4304,7 +4304,7 @@ print(tokenizer.decode(output[0], skip_special_tokens=False))
 
 Result：
 
-```
+```text
 <|im_end|><|im_start|>user<|im_sep|>Assume there is a pond with an infinite amount of water. You have two empty jugs with capacities of 5 liters and 6 liters, respectively. How can you use only these two jugs to obtain exactly 3 liters of water from the pond?<|im_end|><|im_start|>assistant<|im_sep|><think>Okay, so I need to figure out how to get exactly 3 liters of water using a 5-liter jug and a 6-liter jug. Hmm, this is a classic water jug problem. Let me think about the steps.
 
 First, I need to remember the rules: I can fill either jug from the pond, pour water from one jug to the other until one is full or the other is empty, and empty a jug back into the pond. So, I can't measure directly, but I can use the difference between the two jugs to get the desired amount.
@@ -4371,7 +4371,7 @@ There are two more inference test:
 
 **Question 2 and answer 2:**
 
-```
+```text
 <|im_start|>user<|im_sep|>Suppose you're on a game show, and you're given the choice of three doors: Behind one door is a gold bar; behind the others, rotten vegetables. You pick a door, say No. 1, and the host asks you, 'Do you want to pick door No. 2 instead?' What choice of door now gives you the biggest advantage?<|im_end|><|im_start|>assistant<|im_sep|><think>Okay, so this is a classic probability problem, right? It sounds a lot like the Monty Hall problem, but with a twist. Let me think through it step by step.
 
 First, the setup: there are three doors, one with a gold bar and two with rotten vegetables. The contestant picks a door, say No. 1. Then the host offers to switch to door No. 2. So the question is, should the contestant switch to door No. 2, or stick with door No. 1?
@@ -4431,11 +4431,11 @@ https://kaitchup.substack.com/p/fine-tuning-your-llm-to-think-like-r1
 | **Results**      | BLEU improved from 2.23 to ≈18 (up to 30)<br>base beats instruct (avoids safety layer interference)<br>fast inference, low VRAM | —                                                            | Small models can approach large-model performance with very low deployment cost |
 | **Lessons**      | Small models are weak zero-shot, but after fine-tuning they can serve as high-reliability components; data diversity beats repeated training; full fine-tuning outperforms high-freeze approaches | —                                                            | Provide decision guidance on model selection, data strategy, and training methods for low-budget engineers |
 
-![images](https://github.com/david-xinyuwei/david-share/blob/master/Deep-Learning/LLM-RL-Training-and-Reasoning/images/gemma3_summary.png)
+<img src="../../../../Deep-Learning/LLM-RL-Training-and-Reasoning/images/gemma3_summary.png" width="499" alt="Figure: Conclusion">
 
 ### Training Loss Analysis
 
-![images](https://github.com/david-xinyuwei/david-share/blob/master/Deep-Learning/LLM-RL-Training-and-Reasoning/images/gemma3_bleu.png)
+<img src="../../../../Deep-Learning/LLM-RL-Training-and-Reasoning/images/gemma3_bleu.png" width="900" alt="Figure: Training Loss Analysis">
 
 - X-axis: Epoch
 - Y-axis: BLEU (translation quality, higher is better)
@@ -4459,7 +4459,7 @@ https://kaitchup.substack.com/p/fine-tuning-your-llm-to-think-like-r1
 
 #### Validation Loss Analysis
 
-![images](https://github.com/david-xinyuwei/david-share/blob/master/Deep-Learning/LLM-RL-Training-and-Reasoning/images/gemma3_val_loss.png)
+<img src="../../../../Deep-Learning/LLM-RL-Training-and-Reasoning/images/gemma3_val_loss.png" width="900" alt="Figure: Validation Loss Analysis">
 
 - X-axis: Training steps
 - Y-axis: Validation loss (lower is better)
@@ -4481,7 +4481,7 @@ https://kaitchup.substack.com/p/fine-tuning-your-llm-to-think-like-r1
 
 #### Evaluation
 
-![images](https://github.com/david-xinyuwei/david-share/blob/master/Deep-Learning/LLM-RL-Training-and-Reasoning/images/gemma3_evaluation.png)
+<img src="../../../../Deep-Learning/LLM-RL-Training-and-Reasoning/images/gemma3_evaluation.png" width="900" alt="Figure: Evaluation">
 
 First, look at the trends in the figure
 
@@ -4529,11 +4529,11 @@ Engineering implications
 
 #### Example code
 
-```
+```bash
 pip install unsloth
 ```
 
-```
+```python
 from unsloth import FastLanguageModel
 import torch, multiprocessing
 from datasets import load_dataset
@@ -4637,11 +4637,11 @@ def FT(model_name, pair):
 
     trainer_ = trainer.train()
 
-```
+```text
 
 ```
 FT("google/gemma-3-270m", "en-fr")
-```
+```text
 
 **Refer to:**
 
@@ -4701,7 +4701,7 @@ All three approaches need to define "what makes a good answer", but implement it
 │  Key: Reward model itself needs training, can evaluate reasoning│
 └─────────────────────────────────────────────────────────────────┘
 ```
-```
+```text
 ```
 
 #### Agent Lightning: Composite Rule-Based Reward
@@ -4754,7 +4754,7 @@ def compute_reward(response, ground_truth):
 }
 ```
 # Key: Flexible composition, supports LLM-as-Judge, managed execution
-```
+```text
 
 ### 8.3 Key Difference: Self-Verification vs External Reward
 
@@ -4801,7 +4801,7 @@ Stage 4: Co-evolution (Generator↔Verifier mutually improve)
 
 Agent Lightning Training Pipeline (Simple):
 ---
-```
+```text
 Stage 1: Define reward function (rule code)
    │
    ▼
@@ -4810,7 +4810,7 @@ Stage 2: GRPO training (single stage)
 ```text
 ─────────────────────────────────────────────────────
 ```
-```
+```text
 
 Azure RFT Training Pipeline (Simplest):
 ─────────────────────────────────────────────────────
@@ -4819,6 +4819,6 @@ Step 1: Prepare JSONL data
 Step 2: Define Grader (JSON config)
 Step 3: Submit training job (Azure Portal / API)
 ---
-```
+```text
 ```
 

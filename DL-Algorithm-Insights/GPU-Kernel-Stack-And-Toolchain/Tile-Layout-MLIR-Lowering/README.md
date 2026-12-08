@@ -1,8 +1,6 @@
 # From a Python GPU Kernel to Machine Code: Tile, Layout, MLIR, NVVM and ROCDL
 
-[![Area: DL Algorithm Insights](https://img.shields.io/badge/Area-DL%20Algorithm%20Insights-0078D4)](../../README.md) ![Type: Article](https://img.shields.io/badge/Type-Article-6E7781) ![Language: 中文](https://img.shields.io/badge/Language-%E4%B8%AD%E6%96%87-8250DF) [![License: MIT](https://img.shields.io/badge/License-MIT-yellow)](../../../LICENSE)
-
-> **Author**: Xinyu Wei (魏新宇) — Microsoft AI Lead Senior System Engineer
+Author: Xinyu Wei · [中文](README-CN.md) · back to the [GPU-Kernel-Stack-And-Toolchain README](../README.md)
 
 This article is currently available in Chinese only: **[README-CN.md](README-CN.md)**.
 

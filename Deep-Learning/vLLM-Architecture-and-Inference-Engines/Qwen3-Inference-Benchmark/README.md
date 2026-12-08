@@ -1,10 +1,6 @@
 # Qwen3 Inference Benchmark on Azure H100
 
-[![Area: Deep Learning](https://img.shields.io/badge/Area-Deep%20Learning-0078D4)](../../README.MD) ![Type: Code](https://img.shields.io/badge/Type-Code-2E7D32) ![Language: English · 中文](https://img.shields.io/badge/Language-English%20%C2%B7%20%E4%B8%AD%E6%96%87-8250DF) [![License: MIT](https://img.shields.io/badge/License-MIT-yellow)](../../../LICENSE)
-
-> **Author**: Xinyu Wei (魏新宇) — Microsoft AI Lead Senior System Engineer  
-
-**English** | [中文](README-CN.md)
+Author: Xinyu Wei · [中文](README-CN.md) · back to the [vLLM-Architecture-and-Inference-Engines README](../README.md)
 
 > **Date**: 2026-02-06 (32B), 2026-02-11 (235B SGLang)  
 > **Models**: Qwen3-32B-FP8 (Dense) | Qwen3-235B-A22B-FP8 (MoE)  
@@ -96,7 +92,7 @@ This benchmark tests **Qwen3** models on Azure H100 infrastructure:
 
 ### Executive Summary
 
-![Architecture](images/01-architecture.png)
+<img src="images/01-architecture.png" width="720" alt="Architecture">
 
 **Key Finding**: On vLLM 0.11.2 + H100 NVL + FP8 models, **FlashAttention 2 outperforms FlashInfer by 7.5%** at high concurrency.
 
@@ -262,7 +258,7 @@ The above recommendation is **narrowly scoped**. Do NOT generalize:
 
 ### Multi-Node Architecture: TP=2 + PP=2
 
-![Architecture](images/architecture.png)
+<img src="images/architecture.png" width="700" alt="Architecture">
 
 | Parallelism | Communication | Bandwidth | Location |
 |:-----------:|:-------------:|:---------:|:--------:|
@@ -288,7 +284,7 @@ The above recommendation is **narrowly scoped**. Do NOT generalize:
 
 ### End-to-End Request Flow
 
-![Request Flow](images/request-flow.png)
+<img src="images/request-flow.png" width="720" alt="Request Flow">
 
 ### SGLang Benchmark (Current Production - 2026-02-11)
 

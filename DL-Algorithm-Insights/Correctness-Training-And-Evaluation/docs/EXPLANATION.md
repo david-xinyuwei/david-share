@@ -12,27 +12,27 @@ Author: Xinyu Wei | Microsoft AI Lead Senior System Engineer
 
 ## Six Overview Figures
 
-![Four evidence gates from configuration to conclusion](../images/m03_fig1_four_gates.png)
+<img src="../images/m03_fig1_four_gates.png" width="900" alt="Four evidence gates from configuration to conclusion">
 
 *Figure 1. Configuration, execution, semantic fidelity, and conclusion validity are separate gates. An HTTP 200, a succeeded job, or a nonempty output passes an execution check only; passing one gate is merely a prerequisite for the next.*
 
-![Three levels of correctness: numerical, decision, and task quality](../images/m03_fig2_precision_layers.png)
+<img src="../images/m03_fig2_precision_layers.png" width="900" alt="Three levels of correctness: numerical, decision, and task quality">
 
 *Figure 2. Tensor error is continuous, routing and token selection are discrete, and task quality aggregates a finite sample. Each level needs its own acceptance criteria.*
 
-![Four precision ledgers across storage, compute, communication, and routing](../images/m03_fig3_four_ledgers.png)
+<img src="../images/m03_fig3_four_ledgers.png" width="900" alt="Four precision ledgers across storage, compute, communication, and routing">
 
 *Figure 3. Inputs, multiplication, accumulation, Softmax, communication, and output storage may use different data types. “FP8 Attention” is not an end-to-end arithmetic specification.*
 
-![Greedy and non-greedy verification semantics in MTP](../images/m03_fig4_mtp_semantics.png)
+<img src="../images/m03_fig4_mtp_semantics.png" width="900" alt="Greedy and non-greedy verification semantics in MTP">
 
 *Figure 4. The HIP defect changed the target distribution, not merely the random draw. Returning tokens proves liveness, not that the requested sampling semantics ran.*
 
-![The Online or Offline and On-policy or Off-policy axes](../images/m03_fig5_rl_axes.png)
+<img src="../images/m03_fig5_rl_axes.png" width="900" alt="The Online or Offline and On-policy or Off-policy axes">
 
 *Figure 5. A fixed prompt set does not make training Offline. A model that can produce an answer is not necessarily Online either; the deciding test is whether current-policy behavior obtains new target-environment feedback that returns to training.*
 
-![Normalization, extrapolation, and weight-replication denominator traps](../images/m03_fig6_benchmark_traps.png)
+<img src="../images/m03_fig6_benchmark_traps.png" width="900" alt="Normalization, extrapolation, and weight-replication denominator traps">
 
 *Figure 6. The numerators can all be real measurements while the conclusion fails because node count, scaling efficiency, or the number of weight copies changed underneath the ratio.*
 
@@ -54,7 +54,7 @@ Whether Quick Reduce communication uses quantization
 Whether the MoE Router is cast from FP32 to FP16
 ```
 
-![The four locations where precision can change along inference](../images/s03_03_accuracy_chain_article_img01.png)
+<img src="../images/s03_03_accuracy_chain_article_img01.png" width="900" alt="The four locations where precision can change along inference">
 
 *Source #3, Figure 1. Precision is a data-flow property. Every store, conversion, reduction, compression step, or ranking operation can introduce a distinct difference.*
 
@@ -78,7 +78,7 @@ Whether the MoE Router is cast from FP32 to FP16
 
 ### “The Accuracy Is the Same” Can Mean Three Different Things
 
-![Numerical proximity, decision consistency, and task quality are different acceptance layers](../images/s03_03_accuracy_chain_article_img02.png)
+<img src="../images/s03_03_accuracy_chain_article_img02.png" width="900" alt="Numerical proximity, decision consistency, and task quality are different acceptance layers">
 
 *Source #3, Figure 2. Similar tensors, identical discrete decisions, and similar task scores are three different claims with different evidence requirements.*
 
@@ -125,7 +125,7 @@ FP8: 1 byte per element
 
 The same memory can then hold more tokens or support higher concurrency. The tradeoff is equally direct: several nearby BF16 values may quantize to the same representable FP8 value.
 
-![BF16 values compressed into a sparser FP8 KV-cache representation](../images/s03_03_accuracy_chain_article_img03.png)
+<img src="../images/s03_03_accuracy_chain_article_img03.png" width="900" alt="BF16 values compressed into a sparser FP8 KV-cache representation">
 
 *Source #3, Figure 3. FP8 KV cache saves memory by storing a coarser approximation, not by preserving every BF16 value.*
 
@@ -144,7 +144,7 @@ Softmax:                  FP32
 Final output:             BF16
 ```
 
-![Mixed-precision Attention data types by stage](../images/s03_03_accuracy_chain_article_img04.png)
+<img src="../images/s03_03_accuracy_chain_article_img04.png" width="900" alt="Mixed-precision Attention data types by stage">
 
 *Source #3, Figure 4. Input storage, multiply, accumulation, Softmax, and output representation must be inspected separately.*
 
@@ -182,7 +182,7 @@ Low-bit codec + scale factor
 Restore the floating-point representation required by subsequent computation
 ```
 
-![Quantization is confined to the Quick Reduce communication stage](../images/s03_03_accuracy_chain_article_img05.png)
+<img src="../images/s03_03_accuracy_chain_article_img05.png" width="900" alt="Quantization is confined to the Quick Reduce communication stage">
 
 *Source #3, Figure 5. Quick Reduce compresses collective traffic; it does not rewrite model weights or permanently convert every later operation to a low-bit type.*
 
@@ -218,7 +218,7 @@ Output logits:  FP32
 
 An FP32 output does not make this equivalent to FP32 weights multiplied by FP32 inputs. Approximation already occurred when the weights were cast to FP16.
 
-![A small logit perturbation crossing a Top-1 routing boundary](../images/s03_03_accuracy_chain_article_img06.png)
+<img src="../images/s03_03_accuracy_chain_article_img06.png" width="900" alt="A small logit perturbation crossing a Top-1 routing boundary">
 
 *Source #3, Figure 6. The relevant failure mode is a discrete expert-set change, not merely a small mean logit error.*
 
@@ -278,7 +278,7 @@ This is not a claim that correctness and performance are mutually exclusive. It 
 
 The most interpretable design changes one variable at a time.
 
-![Single-variable precision evaluation from baseline to robustness checks](../images/s03_03_accuracy_chain_article_img07.png)
+<img src="../images/s03_03_accuracy_chain_article_img07.png" width="900" alt="Single-variable precision evaluation from baseline to robustness checks">
 
 *Source #3, Figure 7. Hold the workload constant, enable one optimization per experiment, and inspect numerical, decision, task, and robustness layers.*
 
@@ -371,7 +371,7 @@ The program does not fail; it continues through greedy verification
 The sampling semantics of temperature, top-k, and top-p are not carried correctly into verification
 ```
 
-![A non-greedy HIP request silently entering greedy verification](../images/s06_06_mtp_nongreedy_fix_article_img01.png)
+<img src="../images/s06_06_mtp_nongreedy_fix_article_img01.png" width="900" alt="A non-greedy HIP request silently entering greedy verification">
 
 *Source #6, Figure 1. The service stays healthy while the requested sampling method is replaced by another method.*
 
@@ -387,7 +387,7 @@ Target forward → 1 new token → Target forward → 1 more new token
 
 MTP and EAGLE let a cheaper Draft path propose several following tokens, then ask the Target to verify those candidates in one pass.
 
-![Draft proposes several tokens and Target verifies the chain](../images/s06_06_mtp_nongreedy_fix_article_img02.png)
+<img src="../images/s06_06_mtp_nongreedy_fix_article_img02.png" width="900" alt="Draft proposes several tokens and Target verifies the chain">
 
 *Source #6, Figure 2. Speculation saves Target work only when verification still enforces the Target distribution.*
 
@@ -415,7 +415,7 @@ B: 30%
 C: 20%
 ```
 
-![Greedy argmax and stochastic sampling from one Target distribution](../images/s06_06_mtp_nongreedy_fix_article_img03.png)
+<img src="../images/s06_06_mtp_nongreedy_fix_article_img03.png" width="900" alt="Greedy argmax and stochastic sampling from one Target distribution">
 
 *Source #6, Figure 3. Greedy always selects the maximum; non-greedy samples from the effective probability distribution.*
 
@@ -453,7 +453,7 @@ MTP topk=1 (tree_topk)
 
 That does not make Target sampling greedy. Two different parameters happen to contain “top-k”:
 
-![Draft tree width and Target sampling top-k control different decisions](../images/s06_06_mtp_nongreedy_fix_article_img04.png)
+<img src="../images/s06_06_mtp_nongreedy_fix_article_img04.png" width="900" alt="Draft tree width and Target sampling top-k control different decisions">
 
 *Source #6, Figure 4. `tree_topk=1` narrows the Draft tree; sampling `top_k=1` narrows the Target vocabulary distribution.*
 
@@ -489,7 +489,7 @@ else:
     # stochastic verification
 ```
 
-![The `_is_hip` condition forces the greedy branch](../images/s06_06_mtp_nongreedy_fix_article_img05.png)
+<img src="../images/s06_06_mtp_nongreedy_fix_article_img05.png" width="900" alt="The `_is_hip` condition forces the greedy branch">
 
 *Source #6, Figure 5. On this code path, HIP alone is sufficient to select `argmax` and `verify_tree_greedy`, regardless of the non-greedy request.*
 
@@ -513,7 +513,7 @@ A safe unsupported path should do at least one of three things: implement a sema
 
 The branch is correct when the request itself is greedy. For a non-greedy request, however, a greedy verifier can change the Draft acceptance and rejection path, the replacement token sampled by Target after rejection, all later context, and ultimately the tool calls and control flow of an Agent task.
 
-![One token divergence cascading through a Coding Agent trajectory](../images/s06_06_mtp_nongreedy_fix_article_img06.png)
+<img src="../images/s06_06_mtp_nongreedy_fix_article_img06.png" width="900" alt="One token divergence cascading through a Coding Agent trajectory">
 
 *Source #6, Figure 6. A small sampling-path difference can become a different tool choice, patch, test path, and terminal pass or fail result.*
 
@@ -545,7 +545,7 @@ The patch size is:
 1 deletion
 ```
 
-![The two-file scope and opt-in design of commit 878fff156](../images/s06_06_mtp_nongreedy_fix_article_img07.png)
+<img src="../images/s06_06_mtp_nongreedy_fix_article_img07.png" width="900" alt="The two-file scope and opt-in design of commit 878fff156">
 
 *Source #6, Figure 7. The commit introduces an environment gate and a HIP Torch/Python stochastic verifier rather than changing all speculative paths.*
 
@@ -580,7 +580,7 @@ In plain terms: the backend is HIP, the request is non-greedy, the environment g
 
 The change is not a simple replacement of `argmax` with `torch.multinomial`. It implements the target-verification sequence.
 
-![The five stages of the HIP stochastic verification path](../images/s06_06_mtp_nongreedy_fix_article_img08.png)
+<img src="../images/s06_06_mtp_nongreedy_fix_article_img08.png" width="900" alt="The five stages of the HIP stochastic verification path">
 
 *Source #6, Figure 8. Temperature and truncation define the Target distribution, Draft tokens are checked in sequence, and rejection resumes from Target sampling.*
 
@@ -656,7 +656,7 @@ python3 -m sglang.launch_server \
   --enable-multi-layer-eagle
 ```
 
-![Source, launcher, process environment, and branch all need verification](../images/s06_06_mtp_nongreedy_fix_article_img09.png)
+<img src="../images/s06_06_mtp_nongreedy_fix_article_img09.png" width="900" alt="Source, launcher, process environment, and branch all need verification">
 
 *Source #6, Figure 9. A reliable enablement check combines source identity with the live model process environment; the launcher alone is insufficient.*
 
@@ -703,7 +703,7 @@ At commit `878fff156`, the framework declaration remains `EnvBool(False)`. Later
 export SGLANG_MIMO_EAGLE_HIP_NONGREEDY_VERIFY="${SGLANG_MIMO_EAGLE_HIP_NONGREEDY_VERIFY:-1}"
 ```
 
-![The global framework default remains false while one launcher defaults the exported value to one](../images/s06_06_mtp_nongreedy_fix_article_img10.png)
+<img src="../images/s06_06_mtp_nongreedy_fix_article_img10.png" width="900" alt="The global framework default remains false while one launcher defaults the exported value to one">
 
 *Source #6, Figure 10. The two defaults live at different layers and must not be collapsed into “the feature is enabled by default.”*
 
@@ -738,7 +738,7 @@ results: 499 tasks
 
 There were no empty statuses, and the independently recomputed counts matched the reported output.
 
-![A complete 499-task run with 366 passes and 133 failures](../images/s06_06_mtp_nongreedy_fix_article_img11.png)
+<img src="../images/s06_06_mtp_nongreedy_fix_article_img11.png" width="900" alt="A complete 499-task run with 366 passes and 133 failures">
 
 *Source #6, Figure 11. The run proves that the fix-enabled path carried a complete workload and produced an auditable one-run result.*
 
@@ -760,7 +760,7 @@ The defensible conclusion is narrower: a fix-enabled path completed one 499-task
 
 At least three groups are needed to answer what the fix changes:
 
-![Three experimental groups separating fallback, stochastic verification, and greedy control](../images/s06_06_mtp_nongreedy_fix_article_img12.png)
+<img src="../images/s06_06_mtp_nongreedy_fix_article_img12.png" width="900" alt="Three experimental groups separating fallback, stochastic verification, and greedy control">
 
 *Source #6, Figure 12. A and B isolate the non-greedy gate; C is the negative control that should preserve the greedy path.*
 
@@ -880,7 +880,7 @@ On-policy / Off-policy
 Question: Was the data used to train the current policy generated by the current policy itself?
 ```
 
-![The feedback axis is independent from the behavior-policy axis](../images/s07_07_online_offline_rl_article_img01.png)
+<img src="../images/s07_07_online_offline_rl_article_img01.png" width="900" alt="The feedback axis is independent from the behavior-policy axis">
 
 *Source #7, Figure 1. Online or Offline asks whether new feedback can return; On-policy or Off-policy asks who generated the experience.*
 
@@ -897,7 +897,7 @@ The axes are independent. Online RL can be On-policy or Off-policy. Offline RL n
 | Reward | A combined score for safety, arrival, comfort, collision, and other declared objectives |
 | Rollout | A trajectory produced by interaction between the current policy and environment; it may terminate naturally or be truncated |
 
-![Policy, observations, actions, rewards, and rollout in the test-car model](../images/s07_07_online_offline_rl_article_img02.png)
+<img src="../images/s07_07_online_offline_rl_article_img02.png" width="900" alt="Policy, observations, actions, rewards, and rollout in the test-car model">
 
 *Source #7, Figure 2. The car receives observations rather than necessarily observing the environment's full state.*
 
@@ -947,7 +947,7 @@ The environment returns a new observation; the frozen Reward rules compute a sco
 This new experience is used for subsequent training
 ```
 
-![The current policy changes the next round of collected experience](../images/s07_07_online_offline_rl_article_img03.png)
+<img src="../images/s07_07_online_offline_rl_article_img03.png" width="900" alt="The current policy changes the next round of collected experience">
 
 *Source #7, Figure 3. Updated behavior re-enters the target or high-fidelity controlled environment and produces new observations and rewards.*
 
@@ -978,7 +978,7 @@ Offline RL does not mean “no teacher” or “no reward.” A classical Offlin
 
 Its constraint is that training no longer collects new interactions from the target environment.
 
-![Offline RL learns from a fixed historical experience library](../images/s07_07_online_offline_rl_article_img04.png)
+<img src="../images/s07_07_online_offline_rl_article_img04.png" width="900" alt="Offline RL learns from a fixed historical experience library">
 
 *Source #7, Figure 4. The policy may change, but the evidence set remains a frozen collection generated earlier.*
 
@@ -1007,7 +1007,7 @@ Let the current driving policy be `πₖ`:
 → πₖ₊₁ returns to the road
 ```
 
-![Current-policy rollouts update the next policy](../images/s07_07_online_offline_rl_article_img05.png)
+<img src="../images/s07_07_online_offline_rl_article_img05.png" width="900" alt="Current-policy rollouts update the next policy">
 
 *Source #7, Figure 5. `πₖ` generates the fresh batch used to update it into `πₖ₊₁`.*
 
@@ -1038,7 +1038,7 @@ Fresh recordings just generated by version 2.0
 
 then the behavior that generated the data is not restricted to the current target policy. That is Off-policy.
 
-![An Off-policy learner mixes current, historical, human, or other-policy experience](../images/s07_07_online_offline_rl_article_img06.png)
+<img src="../images/s07_07_online_offline_rl_article_img06.png" width="900" alt="An Off-policy learner mixes current, historical, human, or other-policy experience">
 
 *Source #7, Figure 6. Off-policy permits experience not generated by the current policy; it does not mean that every sample must come from someone else.*
 
@@ -1060,7 +1060,7 @@ Reuse still needs boundaries. If environment rules change, data should be discar
 
 ### The Four Combinations
 
-![Four combinations formed by the feedback and behavior-policy axes](../images/s07_07_online_offline_rl_article_img07.png)
+<img src="../images/s07_07_online_offline_rl_article_img07.png" width="900" alt="Four combinations formed by the feedback and behavior-policy axes">
 
 *Source #7, Figure 7. Online and Off-policy can coexist because an experience pool can keep receiving new current-policy evidence while retaining older evidence.*
 
@@ -1085,7 +1085,7 @@ Both may use old data. Only the Online Off-policy pool keeps receiving new targe
 
 ### Rollout, Epoch, and Rollback
 
-![Rollout creates experience, Epoch consumes a dataset, and Rollback restores a version](../images/s07_07_online_offline_rl_article_img08.png)
+<img src="../images/s07_07_online_offline_rl_article_img08.png" width="900" alt="Rollout creates experience, Epoch consumes a dataset, and Rollback restores a version">
 
 *Source #7, Figure 8. The three terms describe different directions and different objects.*
 
@@ -1117,7 +1117,7 @@ The distinction is compact: a Rollout moves forward through an experience, an Ep
 
 ### Reward Is Required; a Reward Model Is Optional
 
-![Several mechanisms can produce the Reward signal](../images/s07_07_online_offline_rl_article_img09.png)
+<img src="../images/s07_07_online_offline_rl_article_img09.png" width="900" alt="Several mechanisms can produce the Reward signal">
 
 *Source #7, Figure 9. A learned Reward Model is one possible scorer, not a required role in every RL system.*
 
@@ -1159,7 +1159,7 @@ Rewards and review results
 
 Such data requires governance before training.
 
-![Governed collection and training path for sensitive Agent rollouts](../images/s07_07_online_offline_rl_article_img10.png)
+<img src="../images/s07_07_online_offline_rl_article_img10.png" width="900" alt="Governed collection and training path for sensitive Agent rollouts">
 
 *Source #7, Figure 10. Authorization, minimization, de-identification, tenant isolation, controlled training, holdout evaluation, canary, and rollback are separate safeguards.*
 
@@ -1189,7 +1189,7 @@ commit d2c4d1f6307afd5948cd302a1928306d859daa06
 
 The core VERL rhythm is:
 
-![Agent Lightning's rollout, trace, batch, advantage, and actor-update loop](../images/s07_07_online_offline_rl_article_img11.png)
+<img src="../images/s07_07_online_offline_rl_article_img11.png" width="900" alt="Agent Lightning's rollout, trace, batch, advantage, and actor-update loop">
 
 *Source #7, Figure 11. The current model generates new Agent trajectories and rewards before the actor is updated for the next round.*
 
@@ -1244,7 +1244,7 @@ The bounded conclusion is: **Agent Lightning is an extensible training orchestra
 
 Agent Lightning coordinates Agent execution, trajectories, algorithms, and resource updates. Microsoft Foundry Custom Code Training supplies a managed execution plane with a different responsibility boundary.
 
-![Responsibility boundary between Foundry and customer training code](../images/s07_07_online_offline_rl_article_img12.png)
+<img src="../images/s07_07_online_offline_rl_article_img12.png" width="900" alt="Responsibility boundary between Foundry and customer training code">
 
 *Source #7, Figure 12. Foundry manages infrastructure and job lifecycle; customer code defines the model, environment, Rollout, Reward, and RL semantics.*
 
@@ -1391,7 +1391,7 @@ N-node normalization:
 
 The normalized share exists only while the other `N-1` nodes participate. It is not a topology that can run independently.
 
-![Measured standalone topology versus a normalized share of a multi-node topology](../images/s12_12_scaling_pitfalls_article_img01.png)
+<img src="../images/s12_12_scaling_pitfalls_article_img01.png" width="900" alt="Measured standalone topology versus a normalized share of a multi-node topology">
 
 *Source #12, Figure 1. Normalization answers how a measured total is allocated; it does not recreate a standalone measurement.*
 
@@ -1429,7 +1429,7 @@ Define scaling efficiency as:
 
 Only `η = 100%` makes multiplication by `N` exact.
 
-![Measured multi-node throughput depends on eta rather than node count alone](../images/s12_12_scaling_pitfalls_article_img02.png)
+<img src="../images/s12_12_scaling_pitfalls_article_img02.png" width="900" alt="Measured multi-node throughput depends on eta rather than node count alone">
 
 *Source #12, Figure 2. The valid scaling relation is measured single-node throughput multiplied by node count and measured `η`; assuming `η=1` is an unverified claim.*
 
@@ -1477,7 +1477,7 @@ Total memory is `32 × 141 = 4,512 GB`.
 
 The hardware count is identical, but the single-copy topology provides approximately **2.1 times** as much arithmetic KV capacity.
 
-![Four replicated weight copies versus one EP32-sharded copy](../images/s12_12_scaling_pitfalls_article_img03.png)
+<img src="../images/s12_12_scaling_pitfalls_article_img03.png" width="900" alt="Four replicated weight copies versus one EP32-sharded copy">
 
 *Source #12, Figure 3. Of the 4,512 GB budget, topology A spends 2,013 GB more on repeated weights: `2,684 - 671 = 2,013 GB`.*
 
@@ -1505,7 +1505,7 @@ Now compare `192 GB` GPUs in the four-replica topology with `141 GB` GPUs in the
 
 The second system has **27% less total memory**, yet **11% more arithmetic KV capacity** under these assumptions.
 
-![Lower total memory producing higher usable KV capacity through one-copy sharding](../images/s12_12_scaling_pitfalls_article_img04.png)
+<img src="../images/s12_12_scaling_pitfalls_article_img04.png" width="900" alt="Lower total memory producing higher usable KV capacity through one-copy sharding">
 
 *Source #12, Figure 4. Weight topology can outweigh nominal memory per GPU; this arithmetic does not substitute for a measured runtime topology.*
 

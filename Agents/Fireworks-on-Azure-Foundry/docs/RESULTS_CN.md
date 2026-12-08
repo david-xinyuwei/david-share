@@ -1,6 +1,6 @@
 # Fireworks AI on Microsoft Foundry — 深度研究与 BYOW 实战验证
 
-[English](RESULTS.md) · 返回 [README](../README-CN.md)（[English README](../README.md)）
+[English](RESULTS.md) · 返回 [README](../README-CN.md)
 
 在 Microsoft Foundry 上通过 Fireworks serving stack 跑开放权重模型的实战参考：catalog 部署、BYOW 上传、FW vs Azure Native benchmark，以及真正会踩到的运维边界。
 
@@ -107,7 +107,7 @@ Fireworks AI 是一家专注于开源模型高性能推理的公司，核心技�
 这组 Benchmark 要按**推理服务栈差异**来理解，不是“换了一个更强的模型”。在可对比的测试里，Fireworks 和 Azure Native 使用的是同一开放模型家族/权重（前提是 Azure 有对应 Native 版本），主要变量是 serving stack。Microsoft 官方博客的说法是："Requests to open models are served by Fireworks' high-throughput inference stack"（[Azure Blog, 2026-03-11](https://azure.microsoft.com/en-us/blog/introducing-fireworks-ai-on-microsoft-foundry-bringing-high-performance-low-latency-open-model-inference-to-azure/)）。Microsoft Learn 也写到，自定义模型推理由 "optimized Fireworks cloud" 提供（[Learn Docs, 2026-05-16](https://learn.microsoft.com/en-us/azure/foundry/how-to/fireworks/enable-fireworks-models#custom-models-bring-your-own-model)）。
 
 <div align="center">
-  <img src="../images/fireworks_optimizer_mechanism.png" width="960" alt="Fireworks Optimizer mechanism: workload profile and optimization goals enter an 84,000 plus combination search space across speculative decoding, adaptive caching, quantization, FireAttention kernels, parallel execution, hardware setup, and quality tuning, producing a personalized serving configuration." />
+  <img src="../images/fireworks_optimizer_mechanism.png" width="900" alt="Fireworks Optimizer mechanism: workload profile and optimization goals enter an 84,000 plus combination search space across speculative decoding, adaptive caching, quantization, FireAttention kernels, parallel execution, hardware setup, and quality tuning, producing a personalized serving configuration." />
 </div>
 
 > **图片来源与边界**：Fireworks Optimizer slide（2026-05，作者收到的材料）。图中的 `84,000+` search space 和各类 option 数量来自这张 slide。Microsoft Learn 能支撑的是 Fireworks optimized serving path，但没有公开 Foundry deployment 每个模型具体启用哪组 optimizer recipe。
@@ -240,7 +240,7 @@ PTU 单价遵循统一的 Azure Provisioned Throughput 定价体系（"works jus
 
 ### 3.3 BYOW 收费逻辑
 
-```
+```text
 客户提供的：模型权重（自己微调/量化的 safetensors 文件）
 Fireworks 提供的：GPU 算力 + FireAttention 推理引擎 + 运维
                   ↑
@@ -251,7 +251,7 @@ Fireworks 提供的：GPU 算力 + FireAttention 推理引擎 + 运维
 
 ### 3.4 LoRA 用户怎么办
 
-```
+```text
 LoRA 微调（便宜、快、省显存）
     ↓
 merge_lora_weights() → 完整 safetensors
@@ -361,7 +361,7 @@ azd ai models custom create \
 | Step 3: 验证并注册 | ✅ | < 1 分钟 |
 
 注册成功输出：
-```
+```text
 Name:        qwen3-14b-test
 Version:     1
 Created:     2026-04-01T11:25:10.1447615+00:00
@@ -383,7 +383,7 @@ az cognitiveservices account deployment create \
 ```
 
 **结果**：❌ 失败
-```
+```text
 InsufficientQuota: This operation requires 80 new capacity in quota
 Global Provisioned Managed Throughput Unit - Fireworks,
 which is bigger than the current available capacity 0.
@@ -412,7 +412,7 @@ which is bigger than the current available capacity 0.
 
 **成本效益分析**：
 
-```
+```text
 同样 80 PTU：
   Azure Native: ~46 tok/s (Kimi) / ~22 tok/s (DeepSeek)
   Fireworks:   ~135 tok/s (Kimi) / ~86 tok/s (DeepSeek)
@@ -571,9 +571,9 @@ which is bigger than the current available capacity 0.
 
 ### Benchmark 可视化
 
-![TPS 对比](../images/tps_comparison.png)
+<img src="../images/tps_comparison.png" width="900" alt="TPS 对比">
 
-![TTFT 对比](../images/ttft_comparison.png)
+<img src="../images/ttft_comparison.png" width="900" alt="TTFT 对比">
 
 ---
 
@@ -649,7 +649,7 @@ python3 scripts/fw_vs_native_benchmark_v2.py \
 
 **预期输出示例 (Expected Output)**（实际测试结果 / Actual test results）：
 
-```
+```text
 ======================================================================
 COMPARISON TABLE (after outlier removal)
 ======================================================================

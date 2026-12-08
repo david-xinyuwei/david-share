@@ -1,10 +1,6 @@
 # Diffusion Distillation — From 40 Steps to 8 Steps
 
-[![Area: DL Algorithm Insights](https://img.shields.io/badge/Area-DL%20Algorithm%20Insights-0078D4)](../../README.md) ![Type: Article](https://img.shields.io/badge/Type-Article-6E7781) ![Language: English · 中文](https://img.shields.io/badge/Language-English%20%C2%B7%20%E4%B8%AD%E6%96%87-8250DF) [![License: MIT](https://img.shields.io/badge/License-MIT-yellow)](../../../LICENSE)
-
-> **Author**: Xinyu Wei (魏新宇) — Microsoft AI Lead Senior System Engineer
-
-**English** | [中文](README-CN.md)
+Author: Xinyu Wei · [中文](README-CN.md) · back to the [Diffusion-Models README](../README.md)
 
 > **Train a student model to reproduce what a teacher model does in 40 steps — in just 8 steps.**
 
@@ -101,7 +97,7 @@ Before diving into distillation, these four concepts are essential.
 
 #### Velocity — The "Speed" in Latent Space
 
-```
+```text
 dz/dt = v_θ(z_t, t)
 ```
 
@@ -128,7 +124,7 @@ Velocity is the **tangent direction + rate** of the latent trajectory. Latent di
 
 A diffusion model generates images by iteratively removing noise from a pure Gaussian noise tensor (the *latent*). Each step t produces an intermediate latent z_t:
 
-```
+```text
 z_T (pure noise) → z_{T-1} → z_{T-2} → ... → z_0 (clean image)
 ```
 
@@ -146,7 +142,7 @@ Key insight: the trajectory is not a straight line. Different steps carry differ
 
 The following visualization shows the actual 40-step teacher denoising process, with intermediate latents decoded through the VAE decoder at key steps:
 
-![40-step denoising trajectory](images/decoded_steps_40vs8.png)
+<img src="images/decoded_steps_40vs8.png" width="900" alt="40-step denoising trajectory">
 
 Top row: Teacher denoising at steps 0→10→20→30→40 — progressing from pure noise to a clean image. Bottom row: Distilled student achieving visually identical results in just 8 steps (0→2→4→6→8).
 
@@ -254,13 +250,13 @@ Why LoRA instead of full fine-tuning?
 
 The following diagrams illustrate the core idea — how a student model with only 8 steps closely tracks the teacher's 40-step denoising path:
 
-![Latent Norm trajectory concept](images/distill_trajectory_40vs8.png)
+<img src="images/distill_trajectory_40vs8.png" width="900" alt="Latent Norm trajectory concept">
 
 - **Top (Teacher, blue)**: 40-step denoising — Latent Norm smoothly decays from ~135 (pure noise) to ~16 (clean latent), small step-size, smooth path
 - **Bottom (Student, orange)**: 8-step denoising — same start and end, but each step spans 5 teacher-steps. The LoRA guides the model to denoise accurately in large jumps
 - **Gray reference line**: Teacher trajectory overlaid on the Student plot — the student closely follows it
 
-![Step mapping concept](images/distill_step_mapping_40vs8.png)
+<img src="images/distill_step_mapping_40vs8.png" width="900" alt="Step mapping concept">
 
 - **Top row (blue, Teacher)**: Full 40-step denoising sequence, σ_max → Clean
 - **Bottom row (orange, Student)**: 8-step denoising, each step spanning 5 teacher-steps
@@ -272,13 +268,13 @@ The following diagrams illustrate the core idea — how a student model with onl
 Trajectory distillation loss functions fall into two camps:
 
 **Approach A — Latent Matching (position alignment)**:
-```
+```python
 L = MSE(z_student_t, z_teacher_t) + LPIPS(decode(z_student), decode(z_teacher))
 ```
 Matches **latent states** (positions). Variants include IMM (moment matching: mu+sigma distribution).
 
 **Approach B — Velocity Matching (vector field alignment)**:
-```
+```python
 L = MSE(v_student_t, v_teacher_t) + LPIPS(decode(z_student), decode(z_teacher))
 ```
 Matches **velocity** (model-predicted denoising direction).
@@ -304,7 +300,7 @@ Matches **velocity** (model-predicted denoising direction).
 
 The latent space visualization shows why the dense supervision matters: most semantic structure (color + outline) emerges in the first 30% of steps. A student that only sees the final output can "get lucky" on the endpoint while completely bypass these critical intermediate representations. Trajectory matching forces it to navigate the same semantic milestones.
 
-![Two-stage pipeline](images/two_stage_pipeline.png)
+<img src="images/two_stage_pipeline.png" width="760" alt="Two-stage pipeline">
 
 ---
 
@@ -340,7 +336,7 @@ A natural question: if the student keeps gradients and the teacher does not, why
 
 Activation memory scales linearly with the number of denoising steps processed. Without any optimizations:
 
-```
+```text
 Teacher (no_grad OFF): 40 steps × per-step activations → very large
 Student (gradients ON): 8 steps × per-step activations → much smaller baseline
 ```
@@ -351,13 +347,13 @@ The student starts at 1/5 the activation footprint just from having fewer steps.
 
 Normal gradient-enabled training stores every layer's output for all 60 transformer blocks:
 
-```
+```text
 layer1_act + layer2_act + ... + layer60_act  (all 60 stored simultaneously)
 ```
 
 **What "block-level" means**: the 20B MMDiT model is structured as 60 Transformer Blocks. Each Block is treated as one checkpoint unit — only the *input* to each Block is saved; everything computed *inside* the Block (attention scores, MLP intermediates) is discarded after the forward pass and recomputed from the Block's input during backward.
 
-```
+```text
 Block 1          Block 2          Block 3     ...   Block 60
 [input saved] → [input saved] → [input saved] → ... → [input saved]
  internals?       internals?       internals?           internals?
@@ -418,7 +414,7 @@ The optimizer only tracks LoRA parameters (a small fraction of 20B), which is wh
 A common misconception: "the teacher and student run in parallel."  
 In trajectory distillation, **they run strictly sequentially within every training step**:
 
-```
+```text
 Step N:
   1. Teacher forward  (torch.no_grad(), 40 denoising steps)
      → record 8 intermediate latents: z_t1, z_t2, ..., z_t8
@@ -443,7 +439,7 @@ This serial design is not incidental — it is the reason single-GPU training is
 
 **Why does `no_grad` matter for the teacher?** Teacher and student share the *same* 20B model weights — there is only one copy in VRAM. The problem is not two separate models; it is *how many steps worth of activations are stored at once*:
 
-```
+```text
 Teacher forward WITHOUT no_grad (40 steps):
   PyTorch assumes a backward() is coming
   → stores intermediate activations for ALL 40 steps → ~50 GB extra
@@ -473,7 +469,7 @@ Training converged steadily across all epochs with no overfitting. The loss decr
 >
 > The diagnosis domain must match the loss function domain. If loss is built in velocity space, diagnosis must also be in velocity space. "Alignment" observed in latent space can be misleading — endpoints being close does not mean the path is correct.
 
-```
+```text
 │  Layer 3: Pixel Space (Evaluation)               │
 │  SSIM / FID / LPIPS / Visual Inspection          │
 │  Answers: How good is the final output?          │
@@ -496,7 +492,7 @@ Training converged steadily across all epochs with no overfitting. The loss decr
 
 This figure shows GPU-measured latent space metrics — Teacher (40 steps) vs Student (8 steps):
 
-![Trajectory analysis](images/trajectory_40vs8_analysis.png)
+<img src="images/trajectory_40vs8_analysis.png" width="900" alt="Trajectory analysis">
 
 Four subplots:
 1. **Latent Norm decay**: Teacher's smooth curve vs Student's 8-point jumps
@@ -524,13 +520,13 @@ Four subplots:
 
 **Velocity Overlay — Teacher (blue) vs Student (red/yellow), projected onto Teacher PCA basis:**
 
-![E12d Velocity Overlay](images/E12d_velocity_overlay_comparison.png)
+<img src="images/E12d_velocity_overlay_comparison.png" width="900" alt="E12d Velocity Overlay">
 
 > Student 8-step hugs Teacher's right arc (direction matched), but Teacher's unique left arc (mid-timestep turning region) is entirely skipped.
 
 **Joint PCA: Teacher + Student CFG=2 in same coordinate system:**
 
-![Joint PCA CFG=2](images/E12d_velocity_joint_pca_cfg2.png)
+<img src="images/E12d_velocity_joint_pca_cfg2.png" width="900" alt="Joint PCA CFG=2">
 
 **Conclusion — "Missing Turn" is expected, not a failure**:
 
@@ -560,7 +556,7 @@ Pixel evaluation is the final arbiter — regardless of loss domain, the goal is
 
 Both teacher and student final latents decoded through the VAE decoder:
 
-![Teacher vs Student comparison](images/trajectory_40vs8_final_compare.png)
+<img src="images/trajectory_40vs8_final_compare.png" width="900" alt="Teacher vs Student comparison">
 
 The visual difference is negligible to the human eye.
 
@@ -603,7 +599,7 @@ The distilled student achieves a **~5× speedup** over the teacher with near-ide
 
 > End-to-end latency includes TextEncoder encoding + DiT denoising + VAE decode. With CFG enabled, the DiT runs **2 forward passes per step** (conditional + unconditional).
 
-![Production Benchmark Inference Time](images/production_bench_inference_time.png)
+<img src="images/production_bench_inference_time.png" width="800" alt="Production Benchmark Inference Time">
 
 #### Quality Assessment: SSIM / PSNR
 
@@ -624,7 +620,7 @@ Using debug instrumentation to capture per-step latent statistics (mean / std) w
 | Final latent mean deviation | — | Small |
 | Final latent std deviation | — | Very small |
 
-![Production Benchmark Trajectory](images/production_bench_trajectory.png)
+<img src="images/production_bench_trajectory.png" width="900" alt="Production Benchmark Trajectory">
 
 > Blue = Teacher 40 steps, Orange = Student 8 steps. The Student closely tracks the Teacher’s denoising trajectory in latent space despite using only 8 steps.
 
@@ -657,7 +653,7 @@ Distillation's core value is reducing step counts. A natural question arises: **
 - **At equal time budget, adding steps vastly outperforms adding CFG**: step gains are an order of magnitude higher than CFG gains
 - **Physical reason**: At low step counts each step takes a large stride with insufficient guidance accumulation; CFG benefits become perceptible only above ~20 steps
 
-![CFG and Step Count Comparison Grid](images/cfg_batch_comparison_grid.png)
+<img src="images/cfg_batch_comparison_grid.png" width="900" alt="CFG and Step Count Comparison Grid">
 
 **Implication for distillation**: The ROI of enabling CFG with a student model at reduced steps is low. If latency is the primary goal, **running the distilled student without CFG is a reasonable choice**, significantly reducing latency with minimal quality loss.
 
@@ -688,7 +684,7 @@ Empty-prompt training can introduce **catastrophically failing samples** that do
 
 **Rule**: Before training, explicitly verify every conditioning input against what the inference script uses:
 
-```
+```text
 Checklist — train vs infer must match:
 ☐ prompt text (not empty vs real text!)
 ☐ negative_prompt

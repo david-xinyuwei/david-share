@@ -1,6 +1,6 @@
 # TurboQuant: Sub-4-bit KV Cache Quantization with Near-Zero Accuracy Loss
 
-> **Author**: Xinyu Wei (魏新宇) — Microsoft AI Lead Senior System Engineer
+Author: Xinyu Wei · [中文](README-CN.md) · back to the [KV-Cache-Deep-Dive README](../README.md)
 
 [中文版](README-CN.md) | English
 
@@ -78,13 +78,13 @@ Using the KV Cache formula from [KV Cache Deep Dive L2](https://github.com/david
 
 In [KV Cache Deep Dive L2](https://github.com/david-xinyuwei/david-share/tree/master/Deep-Learning/KV-Cache-Deep-Dive#l2-how-big-is-it), we derived the universal KV Cache size formula:
 
-```
+```text
 KV Cache Size = 2 × n_layers × n_kv_heads × d_head × seq_len × batch_size × bytes_per_element
 ```
 
 For Llama-3.1-8B in FP16 at 128K context, batch=1:
 
-```
+```text
 = 2 × 32 × 8 × 128 × 131072 × 1 × 2 bytes
 = 8.59 GB
 ```
@@ -127,7 +127,7 @@ That's it. Three operations, each with a clear mathematical justification. Let's
 
 **The solution**: Multiply the vector by a random orthogonal matrix **Π**:
 
-```
+```text
 y = Π · x
 ```
 
@@ -135,7 +135,7 @@ After rotation, a beautiful mathematical fact emerges: **each coordinate of y fo
 
 In high dimensions (d ≥ 128, which is typical for attention head dimensions), this Beta distribution converges to a Gaussian:
 
-```
+```text
 y_j ~ N(0, 1/d)    for each coordinate j
 ```
 
@@ -166,7 +166,7 @@ The optimal solution follows a **Voronoi tessellation** where boundaries are mid
 
 The codebooks are computed **once** offline and stored as lookup tables. During inference, quantization is just: rotate → find nearest centroid per coordinate → store index. Dequantization is: look up centroid → rotate back.
 
-<div align="center"><img src="images/fig3b_mse_vs_bitwidth.png" width="600"></div>
+<div align="center"><img src="images/fig3b_mse_vs_bitwidth.png" width="600" alt="The codebooks are computed once offline and stored as lookup tables. During inference, quantization is just: rotate → find nearest centroid per coordinate → store index. Dequantization is: look up centroid → rotate back."></div>
 
 *Figure: MSE distortion vs. bit-width. TurboQuant (blue) closely tracks the Shannon lower bound (red dashed), differing by at most 2.7×. Source: Figure 3(b), Zandieh et al., arXiv:2504.19874.*
 
@@ -178,7 +178,7 @@ There's a subtle problem: the MSE-optimal quantizer from Step 2 introduces **bia
 
 **Concrete example at 1-bit**: The optimal MSE quantizer maps each coordinate to $\text{sign}(y_j)$ scaled by $\sqrt{2/(\pi d)}$. The expected inner product becomes:
 
-```
+```text
 E[⟨q, Q_mse^{-1}(Q_mse(k))⟩] = (2/π) · ⟨q, k⟩ ≈ 0.637 · ⟨q, k⟩
 ```
 
@@ -186,7 +186,7 @@ A 36% systematic underestimation! This bias shrinks at higher bit-widths but nev
 
 **TurboQuant's solution** — a two-stage approach:
 
-```
+```text
 Stage 1: Apply MSE quantizer with (b-1) bits → get residual r = x - x̃_mse
 Stage 2: Apply 1-bit QJL transform to the residual → get unbiased correction
 
@@ -195,14 +195,14 @@ Final reconstruction: x̃ = x̃_mse + ‖r‖ · QJL^{-1}(QJL(r/‖r‖))
 
 **QJL (Quantized Johnson-Lindenstrauss)** (Zandieh et al., 2024) is a 1-bit quantizer that provides **unbiased** inner product estimates:
 
-```
+```text
 QJL(x) = sign(S · x)      where S is a random Gaussian matrix
 QJL^{-1}(z) = (√(π/2) / d) · S^T · z
 ```
 
 The combination is provably unbiased: $\mathbb{E}[\langle y, \tilde{x}\rangle] = \langle y, x \rangle$ (Theorem 2, arXiv:2504.19874).
 
-<div align="center"><img src="images/fig2a_variance_vs_inner_prod_prod.png" width="800"></div>
+<div align="center"><img src="images/fig2a_variance_vs_inner_prod_prod.png" width="800" alt="The combination is provably unbiased: $\mathbb{E}[\langle y, \tilde{x}\rangle] = \langle y, x \rangle$ (Theorem 2, arXiv:2504.19874)."></div>
 
 *Figure: TurboQuant_prod maintains constant variance regardless of inner product magnitude (left = TurboQuant_prod, unbiased). Source: Figure 2(a), Zandieh et al., arXiv:2504.19874.*
 
@@ -210,7 +210,7 @@ The combination is provably unbiased: $\mathbb{E}[\langle y, \tilde{x}\rangle] =
 
 Putting all three steps together:
 
-```
+```text
 Algorithm: TurboQuant_prod (optimized for inner product)
 ────────────────────────────────────────────────────────
 Setup (once):
@@ -271,7 +271,7 @@ For small bit-widths, the gap is even tighter:
 
 At 1-bit, TurboQuant is within **1.44×** of the information-theoretic limit — essentially optimal.
 
-<div align="center"><img src="images/fig3a_inner_prod_error_vs_bitwidth.png" width="600"></div>
+<div align="center"><img src="images/fig3a_inner_prod_error_vs_bitwidth.png" width="600" alt="At 1-bit, TurboQuant is within 1.44× of the information-theoretic limit — essentially optimal."></div>
 
 *Figure: Inner product distortion vs. bit-width. TurboQuant upper bound (blue) closely tracks the Shannon lower bound (red dashed). Source: Figure 3(a), Zandieh et al., arXiv:2504.19874.*
 
@@ -289,7 +289,7 @@ The Needle-in-a-Haystack (NIAH) test places a unique sentence at an arbitrary po
 
 **Setup**: Llama-3.1-8B-Instruct, context length 4K–104K tokens, KV cache compression ratio 0.25 (4× compression).
 
-<div align="center"><img src="images/fig4_niah_turboquant.png" width="350"><img src="images/fig4_niah_fullprecision.png" width="350"></div>
+<div align="center"><img src="images/fig4_niah_turboquant.png" width="350" alt="Setup: Llama-3.1-8B-Instruct, context length 4K–104K tokens, KV cache compression ratio 0.25 (4× compression)."><img src="images/fig4_niah_fullprecision.png" width="350" alt="Setup: Llama-3.1-8B-Instruct, context length 4K–104K tokens, KV cache compression ratio 0.25 (4× compression)."></div>
 
 *Figure: Needle-in-a-Haystack results. Left: TurboQuant (Score: 0.997). Right: Full Precision (Score: 0.997). Identical performance. Source: Figure 4, Zandieh et al., arXiv:2504.19874.*
 
@@ -402,11 +402,11 @@ To confirm our single-run results are stable, we ran GSM8K three times per confi
 
 Benjamin Marie independently tested TurboQuant via vLLM PR #38479 on Qwen3.5-27B:
 
-<div align="center"><img src="images/kaitchup_vllm_pr38479_benchmark.png" width="800"></div>
+<div align="center"><img src="images/kaitchup_vllm_pr38479_benchmark.png" width="800" alt="Benjamin Marie independently tested TurboQuant via vLLM PR #38479 on Qwen3.5-27B"></div>
 
 *Figure: Independent benchmark of TurboQuant in vLLM on Qwen3.5-27B. HumanEval and GPQA Diamond results. Source: Benjamin Marie, Kaitchup, May 2026.*
 
-<div align="center"><img src="images/kaitchup_turboquant_plus_eval.png" width="800"></div>
+<div align="center"><img src="images/kaitchup_turboquant_plus_eval.png" width="800" alt="*Figure: Independent benchmark of TurboQuant in vLLM on Qwen3.5-27B. HumanEval and GPQA Diamond results. Source: Benjamin Marie, Kaitchup, May 2026.*"></div>
 
 *Figure: TurboQuant+ evaluation on LiveCodeBench, MMLU Pro, and GPQA Diamond. Source: Benjamin Marie, Kaitchup, May 2026.*
 

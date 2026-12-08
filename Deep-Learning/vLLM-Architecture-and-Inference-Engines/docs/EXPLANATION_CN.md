@@ -1,8 +1,6 @@
 # vLLM 注意力架构与性能对比
 
-[English](EXPLANATION.md) · 返回 [README](../README-CN.md) / [English README](../README.md)
-
-> **作者**: 魏新宇 (Xinyu Wei) — Microsoft AI Lead Senior System Engineer
+[English](EXPLANATION.md) · 返回 [README](../README-CN.md)
 
 > vLLM 注意力优化技术栈全面指南 — PagedAttention、FlashAttention、FlashInfer、CUDAGraph 和连续批处理 — 附多 GPU 实测数据。
 
@@ -18,7 +16,7 @@
 | **框架** | vLLM, LoRA/PEFT, torch.compile |
 
 
-## 🎯 核心发现
+## 核心发现
 
 | 条件 | 胜出 | 差距 | 建议 |
 |------|------|------|------|
@@ -41,7 +39,7 @@
 
 ---
 
-## 🧠 技术背景
+## 技术背景
 
 ### vLLM 架构概览
 
@@ -251,7 +249,7 @@ FlashInfer 专门为 CUDAGraph 捕获进行了优化，这就是为什么启用 
 
 ---
 
-## 🔧 Eager vs Graph 执行模式
+## Eager vs Graph 执行模式
 
 ### 执行范式对比
 
@@ -276,7 +274,7 @@ llm = LLM(model="Qwen/Qwen2.5-7B-Instruct", enforce_eager=True)
 
 ---
 
-## 🔗 执行模式与注意力后端的组合关系
+## 执行模式与注意力后端的组合关系
 
 ### 架构分层
 
@@ -341,7 +339,7 @@ llm = LLM(model="Qwen/Qwen2.5-7B-Instruct")
 
 ---
 
-## 🖥️ 测试环境
+## 测试环境
 
 ### 硬件
 
@@ -367,7 +365,7 @@ llm = LLM(model="Qwen/Qwen2.5-7B-Instruct")
 
 ---
 
-## 📊 测试结果
+## 测试结果
 
 ### 测试 1: 多 GPU 对比（Eager 模式）
 
@@ -444,7 +442,7 @@ llm = LLM(model="Qwen/Qwen2.5-7B-Instruct")
 
 ---
 
-## 🔬 分析
+## 分析
 
 ### 为什么 FlashInfer 在 CUDAGraph 下胜出
 FlashInfer 针对 CUDAGraph 捕获场景进行了优化。
@@ -466,7 +464,7 @@ FlashInfer 从 CUDAGraph 获益更多（2.44-2.65x）比 FlashAttention（2.27-2
 
 ---
 
-## 🚀 快速开始
+## 快速开始
 
 ### 依赖
 
@@ -506,7 +504,7 @@ export VLLM_ATTENTION_BACKEND=FLASH_ATTN
 
 ---
 
-## 💡 选型建议
+## 选型建议
 
 | 使用场景 | 推荐后端 | 原因 |
 |----------|---------|------|
@@ -530,7 +528,7 @@ llm = LLM(model="your-model", enforce_eager=True)
 
 ---
 
-## ⚠️ 重要说明
+## 重要说明
 
 ### enforce_eager 的影响
 
@@ -551,15 +549,15 @@ llm = LLM(model="your-model", enforce_eager=True)
 
 ---
 
-## 📁 仓库结构
+## 仓库结构
 
-```
+```text
 vLLM-Architecture-and-Inference-Engines/
 ```
 
 ---
 
-## 📚 参考资料
+## 参考资料
 
 - [vLLM: PagedAttention 论文 (Kwon et al., 2023)](https://arxiv.org/abs/2309.06180)
 - [FlashAttention 论文 (Dao et al., 2022)](https://arxiv.org/abs/2205.14135)
@@ -602,7 +600,7 @@ The primary reason for vLLM's fast inference speed is the Paged Attention techno
 
 Paged Attention is an attention mechanism optimization method introduced by vLLM. It achieves efficient memory utilization by paging the attention key-value pairs (key-value caches). When handling long sequences or a large number of concurrent requests, Paged Attention can temporarily move inactive key-value pairs out of VRAM and store them in lower-cost memory, bringing them back when needed. This mechanism avoids excessive VRAM usage, allowing vLLM to handle larger models and longer sequences without sacrificing performance.
 
-![图片](../images/wx-d83799b39a29.webp)
+<img src="../images/wx-d83799b39a29.webp" width="900" alt="2. Paged Attention：配图">
 
 The image below describes a memory management technique called "PagedAttention" used for natural language processing tasks. In this example, we have a sentence: "the cat is sleeping in the kitchen and the dog is." This sentence is broken down into a series of tokens, each associated with a pair of key-value tensors used for attention computation. The attention mechanism allows the model to focus more on certain parts of the sentence.
 
@@ -630,7 +628,7 @@ In the diagram, we see two main parts:
 
   We set key-value tensors for each token. Using PagedAttention, we can arbitrarily set the block size to 4. Each block contains 4 key-value tensors, but the last one contains only 3 key-value tensors. These blocks are logically contiguous but not necessarily contiguous in GPU memory.
 
-  ![图片](../images/wx-3dcedacd1aae.webp)
+  <img src="../images/wx-3dcedacd1aae.webp" width="800" alt="2. Paged Attention：配图">
 
   To compute attention, for each query token, the system fetches blocks one by one, as shown in the diagram below.
 
@@ -644,7 +642,7 @@ In the diagram, we see two main parts:
 
   Berkeley reported the performance of PagedAttention implemented in vLLM compared to the text generation inference library developed by Hugging Face.
 
-  ![图片](../images/wx-53f68cecc628.webp)
+  <img src="../images/wx-53f68cecc628.webp" width="800" alt="Berkeley reported the performance of PagedAttention implemented in vLLM compared to the text generation inference library developed by Hugging Face.">
 
   The results indicate that vLLM is significantly faster, especially when multiple outputs are completed. The difference between TGI and vLLM increases with larger models. This is expected because larger models require more memory and are more affected by memory fragmentation.
 
@@ -666,7 +664,7 @@ FlashAttention: Fast and Memory-Efficient Exact Attention with IO Awareness
 
 Let's look at the diagram from the paper:
 
-![图片](../images/wx-f6e1e9337361.webp)
+<img src="../images/wx-f6e1e9337361.webp" width="900" alt="Let's look at the diagram from the paper">
 
 The left chart ranks three types of GPU memory by speed and capacity from top to bottom:
 
@@ -739,7 +737,7 @@ In addition to Paged Attention, Continuous Batching in vLLM also significantly s
 
 The diagram below shows how Continuous Batching works when handling multiple inference requests. It illustrates how three requests (Request 1, Request 2, and Request 3) are processed and generate responses over time.
 
-![图片](../images/wx-3943e8e77e5c.webp)
+<img src="../images/wx-3943e8e77e5c.webp" width="900" alt="The diagram below shows how Continuous Batching works when handling multiple inference requests. It illustrates how three requests (Request 1, Request 2, and Request 3) are processed and generate responses over time.">
 
 **Diagram Explanation:**
 
@@ -801,9 +799,9 @@ The diagram below shows how Continuous Batching works when handling multiple inf
 
 ---
 
-### 📊 核心结论
+### 核心结论
 
-![架构图](../images/benchmark_01_architecture.png)
+<img src="../images/benchmark_01_architecture.png" width="700" alt="核心结论：配图">
 
 **核心发现**: 在 vLLM 0.11.2 + H100 NVL + FP8 模型配置下，**FlashAttention 2 比 FlashInfer 快 7.5%**（高并发场景）。
 
@@ -816,7 +814,7 @@ The diagram below shows how Continuous Batching works when handling multiple inf
 
 ---
 
-### ⚠️ 重要更新：先前基准测试为何错误
+### 重要更新：先前基准测试为何错误
 
 #### 不公平对比问题
 
@@ -840,13 +838,13 @@ The diagram below shows how Continuous Batching works when handling multiple inf
 
 ---
 
-### 🔬 为什么 FA2 在 H100 + FP8 上更快？（理论分析）
+### 为什么 FA2 在 H100 + FP8 上更快？（理论分析）
 
 FA2 和 FlashInfer 在 H100 + FP8 上存在性能差异。该差距与架构相关，与一个[已知的 FlashInfer FP8 启发式 bug](https://github.com/vllm-project/vllm/issues/9471) 有关，可能导致次优的内核选择。
 
 ---
 
-### 🧪 测试环境
+### 测试环境
 
 #### 硬件配置
 
@@ -880,7 +878,7 @@ FA2 和 FlashInfer 在 H100 + FP8 上存在性能差异。该差距与架构相�
 
 ---
 
-### 🐳 为什么用 Docker 而不是 pip install？
+### 为什么用 Docker 而不是 pip install？
 
 #### 依赖冲突问题
 
@@ -906,7 +904,7 @@ Docker 镜像 `vllm/vllm-openai:v0.11.2` 已预锁定依赖：
 
 ---
 
-### 📈 基准测试结果 (vLLM 0.11.2)
+### 基准测试结果 (vLLM 0.11.2)
 
 #### 测试方法论
 
@@ -952,11 +950,11 @@ Docker 镜像 `vllm/vllm-openai:v0.11.2` 已预锁定依赖：
 
 ---
 
-### 📋 运行日志示例
+### 运行日志示例
 
 #### FA2 测试成功日志
 
-```
+```bash
 $ curl http://localhost:8088/v1/models
 {"object":"list","data":[{"id":"Qwen3-32B-FP8","object":"model"...}]}
 
@@ -974,7 +972,7 @@ $ python3 bench_0112.py
 
 #### FlashInfer 测试成功日志
 
-```
+```bash
 $ docker run -e VLLM_ATTENTION_BACKEND=FLASHINFER ...
 INFO: Using attention backend: FLASHINFER
 
@@ -991,7 +989,7 @@ $ python3 bench_0112.py
 
 ---
 
-### 🎯 决策矩阵
+### 决策矩阵
 
 | 场景 | 推荐 | 原因 |
 |------|------|------|
@@ -1013,7 +1011,7 @@ $ python3 bench_0112.py
 
 ---
 
-### 📚 参考资料
+### 参考资料
 
 - [vLLM GitHub Issue #9471](https://github.com/vllm-project/vllm/issues/9471) - FlashInfer FP8 tensor cores 启发式 bug
 - [FlashAttention-2 论文](https://arxiv.org/abs/2307.08691) - Dao et al., 2023
@@ -1022,7 +1020,7 @@ $ python3 bench_0112.py
 
 ---
 
-### 📄 许可证
+### 许可证
 
 MIT License
 
@@ -1070,7 +1068,7 @@ MIT License
 
 **安装**
 
-```
+```bash
 pip install vllm
 ```
 
@@ -1078,7 +1076,7 @@ pip install vllm
 
 **示例代码**
 
-```
+```python
 from vllm import LLM, SamplingParams
 
 llm = LLM(model="meta-llama/Llama-2-7b-hf", tensor_parallel_size=4)
@@ -1103,7 +1101,7 @@ for out in outputs:
 
 **安装**
 
-```
+```bash
 # 根据官方说明安装 CUDA 依赖
 pip install exllamav2
 ```
@@ -1112,7 +1110,7 @@ pip install exllamav2
 
 **示例代码**
 
-```
+```python
 from exllamav2 import ExLlamaV2, ExLlamaV2Cache, ExLlamaV2Tokenizer
 from exllamav2.generator import ExLlamaV2Sampler
 from exllamav2.config import ExLlamaV2Config
@@ -1136,7 +1134,7 @@ print(tokenizer.decode(out_ids))
 - 必须使用 EXL2 权重。
 - 在 `config.json` 启用 TP：
 
-```
+```text
 "tensor_parallel": 2
 ```
 
@@ -1148,7 +1146,7 @@ print(tokenizer.decode(out_ids))
 
 **安装**
 
-```
+```bash
 git clone https://github.com/ggerganov/llama.cpp && cd llama.cpp && make
 ```
 
@@ -1156,7 +1154,7 @@ git clone https://github.com/ggerganov/llama.cpp && cd llama.cpp && make
 
 **运行**
 
-```
+```text
 ./main -m /path/to/model.gguf -p "Hello World"
 ```
 
@@ -1192,7 +1190,7 @@ git clone https://github.com/ggerganov/llama.cpp && cd llama.cpp && make
 
 #### vLLM Docker多卡
 
-```
+```bash
 docker run --gpus all --rm -it \
   -v /path/to/models:/models \
   vllm/vllm:latest \
@@ -1204,7 +1202,7 @@ docker run --gpus all --rm -it \
 
 #### ExLlamaV2 多卡
 
-```
+```text
 config.json
 {
   "tensor_parallel": 2,
@@ -1238,7 +1236,7 @@ Python 脚本加载并运行。
 
 ------
 
-![images](../images/exllama_comparison.png)
+<img src="../images/exllama_comparison.png" width="843" alt="------">
 
 ### FAQ
 
@@ -1259,7 +1257,7 @@ A: ✅ 原生支持 Tensor Parallelism，多卡显存分布计算。
 
 https://blog.vllm.ai/2025/01/27/v1-alpha-release.html
 
-#### 从 vLLM V0 中学习
+### 从 vLLM V0 中学习
 
  
 在过去的 1.5 年里，vLLM V0 成功地支持了各种模型、功能和硬件。然而，随着时间推移，系统变得越来越复杂：
@@ -1286,7 +1284,7 @@ vLLM V1 的诞生是为了应对这些挑战。其设计目标是：
 
 
 
-![Image](../images/vllm_v1_1.png)
+<img src="../images/vllm_v1_1.png" width="900" alt="1. 优化的执行循环和 API 服务器：配图">
 
 **背景问题：**
 
@@ -1318,7 +1316,7 @@ vLLM V1 的诞生是为了应对这些挑战。其设计目标是：
 
  
 
-![Image](../images/vllm_v1_2.png)
+<img src="../images/vllm_v1_2.png" width="900" alt="2. 简单且灵活的 Scheduler（调度器）：配图">
 
 **调度器的作用：**
 
@@ -1340,7 +1338,7 @@ vLLM V1 的诞生是为了应对这些挑战。其设计目标是：
 
  
 
-![Image](../images/vllm_v1_3.png)
+<img src="../images/vllm_v1_3.png" width="900" alt="3. 零开销的 Prefix Caching（前缀缓存）：配图">
 
 **什么是前缀缓存：**
 
@@ -1360,7 +1358,7 @@ vLLM V1 的诞生是为了应对这些挑战。其设计目标是：
 
  
 
-![Image](../images/vllm_v1_4.png)
+<img src="../images/vllm_v1_4.png" width="900" alt="4. 针对 Tensor Parallelism（张量并行）推理的清晰架构：配图">
 
 **什么是 Tensor Parallelism（张量并行）：**
 
@@ -1380,7 +1378,7 @@ vLLM V1 的诞生是为了应对这些挑战。其设计目标是：
 
  
 
-![Image](../images/vllm_v1_5.png)
+<img src="../images/vllm_v1_5.png" width="900" alt="5. 高效的输入准备：配图">
 
 **问题所在：**
 
@@ -1400,7 +1398,7 @@ vLLM V1 的诞生是为了应对这些挑战。其设计目标是：
 
  
 
-![Image](../images/vllm_v1_6.png)
+<img src="../images/vllm_v1_6.png" width="900" alt="6. torch.compile 和分段 CUDA 图：配图">
 
 **`torch.compile` 的作用：**
 
@@ -1538,9 +1536,9 @@ https://github.com/xinyuwei-david/david-share/tree/master/Deep-Learning/FlashAtt
 
 - **视觉语言模型**：在 Qwen2-VL 上，V1 的改进更加显著，特别是在处理图像输入时。
 
-![Image](../images/vllm_v1_7.png)
+<img src="../images/vllm_v1_7.png" width="900" alt="视觉语言模型：在 Qwen2-VL 上，V1 的改进更加显著，特别是在处理图像输入时。">
 
-![Image](../images/vllm_v1_8.png)
+<img src="../images/vllm_v1_8.png" width="900" alt="性能提升：配图">
 
 ### 
 
@@ -1580,7 +1578,7 @@ https://github.com/xinyuwei-david/david-share/tree/master/Deep-Learning/FlashAtt
 
 1. **安装最新版本的 vLLM：**
 
-   ```
+   ```bash
    pip install vllm --upgrade
    ```
 
@@ -1588,7 +1586,7 @@ https://github.com/xinyuwei-david/david-share/tree/master/Deep-Learning/FlashAtt
 
 2. **设置环境变量：**
 
-```
+```bash
 export VLLM_USE_V1=1
 ```
 
@@ -1600,13 +1598,13 @@ export VLLM_USE_V1=1
 
 - 启动兼容 OpenAI 的服务器：
 
-  ```
+  ```bash
   vllm serve <模型名称>
   ```
 
 ###  
 
-### **总结**  vLLM V1 通过重构架构、优化性能和扩展功能，显著提升了大型语言模型的推理效率。对于开发者和用户来说，这意味着更快的响应和更好的体验。
+### **总结** vLLM V1 通过重构架构、优化性能和扩展功能，显著提升了大型语言模型的推理效率。对于开发者和用户来说，这意味着更快的响应和更好的体验。
 
 ## 并入本目录的早期内容
 

@@ -1,6 +1,6 @@
 # 从一块 KV Cache 到 32 张卡：把 Attention、5D 与 TP/DP/EP 一次讲全
 
-[English](EXPLANATION.md) · 返回 [中文 README](../README-CN.md) · [English README](../README.md)
+[English](EXPLANATION.md) · 返回 [README](../README-CN.md)
 
 *Author: 魏新宇 (Xinyu Wei) | Microsoft AI Lead Senior System Engineer*
 
@@ -27,27 +27,27 @@
 
 ## 六张总览图
 
-![Attention 优化的五条正交轴](../images/m02_fig1_five_axes.png)
+<img src="../images/m02_fig1_five_axes.png" width="900" alt="Attention 优化的五条正交轴">
 
 *图 1：FP8、PagedAttention、5D、FlashAttention、TP/DP/EP 不是五个竞争方案，而是五条可以组合的设计轴。*
 
-![MiMo Attention 的 128Q、8KV 与 192/128 非对称维度](../images/m02_fig2_mimo_shape.png)
+<img src="../images/m02_fig2_mimo_shape.png" width="900" alt="MiMo Attention 的 128Q、8KV 与 192/128 非对称维度">
 
 *图 2：GQA 的 128Q/8KV 决定 head ownership；K=192、V=128 决定 load、tile 和 fragment 合同。两者不能只用“有多少张 GPU”解释。*
 
-![PagedAttention、NHD 与 SHUFFLE 5D 的职责边界](../images/m02_fig3_paged_5d_flash.png)
+<img src="../images/m02_fig3_paged_5d_flash.png" width="900" alt="PagedAttention、NHD 与 SHUFFLE 5D 的职责边界">
 
 *图 3：Paging、页内 Layout 与 FlashAttention 式计算是三层合同。`view()` 只能重新解释 shape，不能免费把 NHD 变成 SHUFFLE 5D。*
 
-![TP、DP、EP 的切分对象和通信方向](../images/m02_fig4_tp_dp_ep.png)
+<img src="../images/m02_fig4_tp_dp_ep.png" width="900" alt="TP、DP、EP 的切分对象和通信方向">
 
 *图 4：TP 是“大家合做一份”，DP 是“每组各做不同请求”，EP 是“数据去找专家”。三者可以在同一批 GPU 上重叠建组。*
 
-![TP8、DP4、EP32 的重叠通信组](../images/m02_fig5_tp8_dp4_ep32.png)
+<img src="../images/m02_fig5_tp8_dp4_ep32.png" width="900" alt="TP8、DP4、EP32 的重叠通信组">
 
 *图 5：公共 Attention 路径在四个 DP 组中各保留完整 TP8；占模型权重大头的 384 个 experts 则由一个 EP32 域共同保存。*
 
-![一个 token 的 Attention、EP 和 KV 路径](../images/m02_fig6_token_journey.png)
+<img src="../images/m02_fig6_token_journey.png" width="900" alt="一个 token 的 Attention、EP 和 KV 路径">
 
 *图 6：跨 EP 域的是 token hidden states，不是每层 KV Cache。KV 跟随请求归属；PD 分离时才发生独立的 KV 角色交接。*
 
@@ -86,7 +86,7 @@ AITER / FlyDSL
 | 5D layout | 一页 KV 数据在显存里按什么顺序排列？ |
 | AITER、FlyDSL、FA3 | 哪个 kernel 读取并计算这些数据？ |
 
-![原稿 #1 图 1](../images/s01_5d_kv_cache_article_img01.png)
+<img src="../images/s01_5d_kv_cache_article_img01.png" width="874" alt="原稿 #1 图 1">
 
 把这四层混在一起，配置看似对了，实际可能走了慢路径；更糟的是，程序可以正常启动，但 kernel 读错物理布局。
 
@@ -214,7 +214,7 @@ X = 16 / 每元素字节数
 | FP8 | 1 | 16 |
 | BF16 / FP16 | 2 | 8 |
 
-![原稿 #1 图 2](../images/s01_5d_kv_cache_article_img02.png)
+<img src="../images/s01_5d_kv_cache_article_img02.png" width="874" alt="原稿 #1 图 2">
 
 假设 `page_size=64`、`head_dim=192`、KV为FP8，那么：
 
@@ -265,7 +265,7 @@ X=2（为了看清楚，这里把向量宽度简化成2）
       \________ 所有token的 d2、d3 ________/
 ```
 
-![原稿 #1 图 3](../images/s01_5d_kv_cache_article_img03.png)
+<img src="../images/s01_5d_kv_cache_article_img03.png" width="900" alt="原稿 #1 图 3">
 
 两边都是16个元素，一个不多一个不少。变的只是谁挣到了哪个地址。
 
@@ -285,7 +285,7 @@ Attention包含两次主要矩阵运算：
 - K布局把 `head_dim` 拆成 `D/X` 和 `X`，让点积所需的head向量按固定宽度分块。
 - V布局把page内token位置拆成 `P/X` 和 `X`，让Value聚合可以按token块读取。
 
-![原稿 #1 图 4](../images/s01_5d_kv_cache_article_img04.png)
+<img src="../images/s01_5d_kv_cache_article_img04.png" width="900" alt="原稿 #1 图 4">
 
 这里的16字节是该实现的存储向量合同，不应外推成所有GPU、所有kernel统一的向量宽度。
 
@@ -379,7 +379,7 @@ Speculative draft worker：NHD
                               这两个是token1的数据
 ```
 
-![原稿 #1 图 5](../images/s01_5d_kv_cache_article_img05.png)
+<img src="../images/s01_5d_kv_cache_article_img05.png" width="900" alt="原稿 #1 图 5">
 
 注意这里不会抛异常，shape也对得上，服务照常返回结果——只是算错了。
 
@@ -479,14 +479,14 @@ PagedAttention：历史 K/V 分页存放时，怎么找到它们并算完
 
 它们不是三个互斥选项，也不是一条简单的父子关系。
 
-![原稿 #4 图 1](../images/s04_04_paged_flash_aiter_article_img01.png)
+<img src="../images/s04_04_paged_flash_aiter_article_img01.png" width="900" alt="原稿 #4 图 1">
 
 
 ### 先用一个比方建立直觉
 
 正式拆解之前，先用点菜打个比方。后面所有细节都能挂在这个框架上。
 
-![原稿 #4 图 2](../images/s04_04_paged_flash_aiter_article_img02.png)
+<img src="../images/s04_04_paged_flash_aiter_article_img02.png" width="900" alt="原稿 #4 图 2">
 
 在餐厅点一份宏保鸡丁：食材是鸡丁、花生、辣椒，菜名就是宏保鸡丁，端上来还是那盘宏保鸡丁。变的只有中间那段：谁炒、切多大块、什么火候、多快上菜。
 
@@ -539,7 +539,7 @@ $$
 2. 对每一行做 Softmax，得到概率。
 3. 概率再乘 $V$，得到输出 $O$。
 
-![原稿 #4 图 3](../images/s04_04_paged_flash_aiter_article_img03.png)
+<img src="../images/s04_04_paged_flash_aiter_article_img03.png" width="900" alt="原稿 #4 图 3">
 
 FlashAttention 和 PagedAttention 都不改变这条数学公式。区别在于，它们解决公式落到 GPU 上时的不同工程问题。
 
@@ -564,7 +564,7 @@ Q、K、V 分成小块
 处理下一块，不保存完整注意力矩阵
 ```
 
-![原稿 #4 图 4](../images/s04_04_paged_flash_aiter_article_img04.png)
+<img src="../images/s04_04_paged_flash_aiter_article_img04.png" width="900" alt="原稿 #4 图 4">
 
 这里的 online Softmax（在线 Softmax）很关键。普通 Softmax 似乎必须看到整行才能得到最大值和分母；在线算法维护运行中的最大值与指数和，因此可以分块处理，最后仍得到数学上等价的精确 Attention 结果。
 
@@ -592,7 +592,7 @@ FlashAttention 主要减少：
 | FlashAttention-3（2024） | FA2 在 H100 上只用到约 35% 峰值算力 | 利用 Hopper 的异步能力与低精度 |
 | FlashAttention-4 | 面向更新的硬件 | 用 CuTeDSL 重写，覆盖 Hopper 与 Blackwell |
 
-![原稿 #4 图 5](../images/s04_04_paged_flash_aiter_article_img05.png)
+<img src="../images/s04_04_paged_flash_aiter_article_img05.png" width="900" alt="原稿 #4 图 5">
 
 FA3 的三项核心手段值得单独记住：
 
@@ -626,7 +626,7 @@ PagedAttention 借鉴操作系统虚拟内存，把 KV Cache 切成固定大小�
 物理页：        17   4  29   8
 ```
 
-![原稿 #4 图 6](../images/s04_04_paged_flash_aiter_article_img06.png)
+<img src="../images/s04_04_paged_flash_aiter_article_img06.png" width="900" alt="原稿 #4 图 6">
 
 请求看到的是连续的逻辑 token，实际物理页可以分散在显存任何位置。页表记录逻辑页到物理页的映射。
 
@@ -662,7 +662,7 @@ Paged kernel 按页表定位历史 K/V
 输出进入下一层，新 K/V 再写回 Page
 ```
 
-![原稿 #4 图 7](../images/s04_04_paged_flash_aiter_article_img07.png)
+<img src="../images/s04_04_paged_flash_aiter_article_img07.png" width="900" alt="原稿 #4 图 7">
 
 但高性能实现通常不会真的执行：
 
@@ -708,7 +708,7 @@ Paged kernel 按页表定位历史 K/V
 方案 B：使用原生支持 Page Table 的 Paged Attention kernel
 ```
 
-![原稿 #4 图 8](../images/s04_04_paged_flash_aiter_article_img08.png)
+<img src="../images/s04_04_paged_flash_aiter_article_img08.png" width="900" alt="原稿 #4 图 8">
 
 方案 A 更通用，但多一次整理和拷贝；方案 B 更高效，但 kernel 必须和 Page 大小、KV layout、数据类型等合同匹配。
 
@@ -759,7 +759,7 @@ AITER 是 AMD 的高性能 AI 算子库，面向 ROCm 提供生产级 GPU kernel
 - Mixture of Experts（混合专家）
 - 归一化、量化和通信算子
 
-![原稿 #4 图 9](../images/s04_04_paged_flash_aiter_article_img09.png)
+<img src="../images/s04_04_paged_flash_aiter_article_img09.png" width="900" alt="原稿 #4 图 9">
 
 AITER 内部可以同时使用多种实现技术：
 
@@ -808,7 +808,7 @@ kernel 内部执行：
 → 输出结果
 ```
 
-![原稿 #4 图 10](../images/s04_04_paged_flash_aiter_article_img10.png)
+<img src="../images/s04_04_paged_flash_aiter_article_img10.png" width="900" alt="原稿 #4 图 10">
 
 也就是说，这不是“先 PA、后 FA”两个独立程序，而是一个 Paged Decode kernel 同时完成：
 
@@ -825,7 +825,7 @@ kernel 内部执行：
 
 它的官方定位是一句很关键的话：**a library and kernel generator for inference**（面向推理的库与 kernel 生成器），为 Attention、GEMM 和 MoE 提供统一 API。
 
-![原稿 #4 图 11](../images/s04_04_paged_flash_aiter_article_img11.png)
+<img src="../images/s04_04_paged_flash_aiter_article_img11.png" width="900" alt="原稿 #4 图 11">
 
 三个值得记住的点。
 
@@ -854,7 +854,7 @@ kernel 内部执行：
 
 答案是：**都可以**。FA 和 PA 是算法与机制，不绑定任何一种语言。同一套思想在不同平台、不同项目里，由不同工具写成。
 
-![原稿 #4 图 12](../images/s04_04_paged_flash_aiter_article_img12.png)
+<img src="../images/s04_04_paged_flash_aiter_article_img12.png" width="900" alt="原稿 #4 图 12">
 
 FlashAttention 的公开实现路径：
 
@@ -901,7 +901,7 @@ PagedAttention 的公开实现路径：
 
 这里最容易混的一点是：**CUDA 和 ROCm 并不和 Triton、FlyDSL 站在同一层。**前者是平台底座——运行时、驱动、官方库；后者是底座之上的写法。摆成四层就清楚了。
 
-![原稿 #4 图 13](../images/s04_04_paged_flash_aiter_article_img13.png)
+<img src="../images/s04_04_paged_flash_aiter_article_img13.png" width="900" alt="原稿 #4 图 13">
 
 从上往下：先选用什么语言写，再由各自的编译器翻译成 GPU 指令，落到 CUDA 或 ROCm 这两个平台底座上，最后由硬件执行。Triton 的价值在于一份代码两边都能编；而 FlyDSL 的编译产物只到 ROCDL，也就是只落到 ROCm 这一侧。
 
@@ -911,7 +911,7 @@ PagedAttention 的公开实现路径：
 
 显存只是一条排好队的格子，而你脑子里的数据是方的。每次取数都要做一次翻译。
 
-![原稿 #4 图 14](../images/s04_04_paged_flash_aiter_article_img14.png)
+<img src="../images/s04_04_paged_flash_aiter_article_img14.png" width="900" alt="原稿 #4 图 14">
 
 拿图里那个 4 行 6 列的矩阵，问“第 2 行第 3 列在显存第几格”，答案是一个乘加：
 
@@ -988,7 +988,7 @@ Layout = (Shape, Stride) = ((4,6), (6,1))
 
 FlyDSL 的名字到这里也就好懂了。官方仓库标题直接给了展开——**Flexible layout python DSL**，灵活布局 Python 领域专用语言，`Fly` 取自 Flexible layout，不是“飞”。它管的是“用什么写”，不是“算什么”。
 
-![原稿 #4 图 15](../images/s04_04_paged_flash_aiter_article_img15.png)
+<img src="../images/s04_04_paged_flash_aiter_article_img15.png" width="900" alt="原稿 #4 图 15">
 
 模型说要算注意力，这是算什么；backend 决定谁来算；库里再挑出具体 kernel；而**那段 kernel 当初是用哪种语言写出来的**，才是它所在的位置。前面第一处证据正是现成例子：分区归约这一个功能，AITER 里用 C++、FlyDSL、Triton 各写了一份，功能完全一样。回到前面餐厅那个比方——backend 是厨师，FlyDSL 是写菜谱用的语言，菜没变，写法变了。
 
@@ -1060,7 +1060,7 @@ FlyDSL 的名字到这里也就好懂了。官方仓库标题直接给了展开�
 
 麻烦在于，这条链上“后端”至少有三种不同含义。
 
-![原稿 #4 图 16](../images/s04_04_paged_flash_aiter_article_img16.png)
+<img src="../images/s04_04_paged_flash_aiter_article_img16.png" width="900" alt="原稿 #4 图 16">
 
 | 含义 | 谁在选 | 例子 |
 |---|---|---|
@@ -1116,7 +1116,7 @@ VLLM_ROCM_USE_AITER_UNIFIED_ATTENTION
 | 编译器的 frontend | 写 kernel 所用的那层语言 | 生成机器码的编译后端 |
 | Attention 的调用入口 | 模型代码里那一行统一调用 | `--attention-backend` 选中的实现 |
 
-![原稿 #4 图 17](../images/s04_04_paged_flash_aiter_article_img17.png)
+<img src="../images/s04_04_paged_flash_aiter_article_img17.png" width="900" alt="原稿 #4 图 17">
 
 前两个最容易和 Attention 混淆，值得单独说清楚。
 
@@ -1267,7 +1267,7 @@ Experts：选中的专家分别处理这个 token
 把多个专家结果加权合并
 ```
 
-![原稿 #5 图 1](../images/s05_05_tp_vs_ep_article_img01.png)
+<img src="../images/s05_05_tp_vs_ep_article_img01.png" width="900" alt="原稿 #5 图 1">
 
 这两段天然适合不同的并行方式：
 
@@ -1289,7 +1289,7 @@ TP 是 Tensor Parallelism，张量并行。
 
 它把同一个权重矩阵，沿某个维度切到多张卡上。每张卡只完成这次矩阵乘的一部分。
 
-![原稿 #5 图 2](../images/s05_05_tp_vs_ep_article_img02.png)
+<img src="../images/s05_05_tp_vs_ep_article_img02.png" width="900" alt="原稿 #5 图 2">
 
 拿一个最简单的矩阵乘说明：
 
@@ -1322,7 +1322,7 @@ EP 是 Expert Parallelism，专家并行。
 
 MoE 里原本就有很多相互独立的专家。EP 不把一个专家切碎，而是把完整专家分开放到不同卡上。
 
-![原稿 #5 图 3](../images/s05_05_tp_vs_ep_article_img03.png)
+<img src="../images/s05_05_tp_vs_ep_article_img03.png" width="900" alt="原稿 #5 图 3">
 
 假设 token `t1` 目前在卡 0，Router 却选择了专家 3 和专家 7：
 
@@ -1353,7 +1353,7 @@ combine ：把专家结果送回并合并
 
 `top-k` 中的 k，表示**每个 token 会被送给几个专家**。
 
-![原稿 #5 图 4](../images/s05_05_tp_vs_ep_article_img04.png)
+<img src="../images/s05_05_tp_vs_ep_article_img04.png" width="900" alt="原稿 #5 图 4">
 
 例如总共有 64 个专家：
 
@@ -1396,7 +1396,7 @@ kA = 4 × 8.2 MB = 32.8 MB
 
 ### TP 和 EP 的第一张完整对照表
 
-![原稿 #5 图 5](../images/s05_05_tp_vs_ep_article_img05.png)
+<img src="../images/s05_05_tp_vs_ep_article_img05.png" width="900" alt="原稿 #5 图 5">
 
 | 维度 | TP 张量并行 | EP 专家并行 |
 |---|---|---|
@@ -1431,7 +1431,7 @@ P 是 rank 数。
 
 那个 2 从哪来？
 
-![原稿 #5 图 6](../images/s05_05_tp_vs_ep_article_img06.png)
+<img src="../images/s05_05_tp_vs_ep_article_img06.png" width="900" alt="原稿 #5 图 6">
 
 ```text
 AllReduce = ReduceScatter + AllGather
@@ -1490,7 +1490,7 @@ EP：2 次 × kA × (P-1)/P = 2kA × (P-1)/P
 EP / TP = k / 2
 ```
 
-![原稿 #5 图 7](../images/s05_05_tp_vs_ep_article_img07.png)
+<img src="../images/s05_05_tp_vs_ep_article_img07.png" width="900" alt="原稿 #5 图 7">
 
 | top-k | 在上述教学假设下，EP ÷ TP |
 |---:|---:|
@@ -1540,7 +1540,7 @@ EP 的 payload 又乘了 k
 
 把 P 代入 `2A(P-1)/P`：
 
-![原稿 #5 图 8](../images/s05_05_tp_vs_ep_article_img08.png)
+<img src="../images/s05_05_tp_vs_ep_article_img08.png" width="900" alt="原稿 #5 图 8">
 
 | TP rank 数 P | 一次 ring AllReduce 每 rank 的发送量 |
 |---:|---:|
@@ -1566,7 +1566,7 @@ EP 的 payload 又乘了 k
 
 因为不用 EP，专家 GEMM 会被切得又瘦又碎。
 
-![原稿 #5 图 9](../images/s05_05_tp_vs_ep_article_img09.png)
+<img src="../images/s05_05_tp_vs_ep_article_img09.png" width="900" alt="原稿 #5 图 9">
 
 举一个示意数字：
 
@@ -1607,7 +1607,7 @@ EP 的本质是：
 
 ### TP 留在机内，EP 跨节点：但别理解成 EP 不怕延迟
 
-![原稿 #5 图 10](../images/s05_05_tp_vs_ep_article_img10.png)
+<img src="../images/s05_05_tp_vs_ep_article_img10.png" width="900" alt="原稿 #5 图 10">
 
 常见拓扑会把 TP 组放在 NVLink / XGMI 等高速机内互联域，而用 EP 扩到更多节点。
 
@@ -1676,7 +1676,7 @@ EP → MoE Experts
 
 所以 EP 只改变 token 去哪个专家，不改变 KV Cache 的 head ownership。
 
-![原稿 #5 图 11](../images/s05_05_tp_vs_ep_article_img11.png)
+<img src="../images/s05_05_tp_vs_ep_article_img11.png" width="900" alt="原稿 #5 图 11">
 
 一个模型与框架版本的真实约束是：fused-QKV 模型要求 effective attention TP 等于 8。框架计算：
 
@@ -1769,7 +1769,7 @@ DeepEP 官方把自己描述为面向 EP 的高吞吐、低延迟 dispatch/combi
 
 “通信原语一共只有九个”并不严谨。MPI 还有 Barrier、AllToAllv、邻居集合通信等变体。下面只列本文和主流 GPU 推理最常遇到的基础动作。
 
-![原稿 #5 图 12](../images/s05_05_tp_vs_ep_article_img12.png)
+<img src="../images/s05_05_tp_vs_ep_article_img12.png" width="900" alt="原稿 #5 图 12">
 
 | 原语 | 大白话 | 是否规约 |
 |---|---|---|
@@ -1916,7 +1916,7 @@ EP：专用 A2A backend on vs off
 | 张量形状 | Q/K/V 各有多宽，head 怎么组织 | **没有** |
 | Kernel 执行 | 数据怎么切块、搬运、复用和计算 | **改变了** |
 
-![三层](../images/s13_13_why_dsl_attention_article_img03.png)
+<img src="../images/s13_13_why_dsl_attention_article_img03.png" width="900" alt="客户真正问的不是“CuTe DSL / FlyDSL 是什么”：配图">
 
 *图 1：模型公式、张量形状和 Kernel 执行是三个不同层次。CuTe DSL 与 FlyDSL 主要改变第三层。*
 
@@ -1999,7 +1999,7 @@ $$
 \frac{384-320}{384}=16.67\%
 $$
 
-![非对称维度与 padding](../images/s13_13_why_dsl_attention_article_img04.png)
+<img src="../images/s13_13_why_dsl_attention_article_img04.png" width="900" alt="非对称维度与 padding">
 
 *图 2：padding 能保证兼容，但会为不存在的信息分配、搬运并计算额外空间。比例为形状算术，不代表端到端模型加速比例。*
 
@@ -2049,7 +2049,7 @@ $$
 
 > 通用 Kernel 的价值是覆盖面；专用 Kernel 的价值是在一个关键形状上把硬件吃满。
 
-![通用与专用](../images/s13_13_why_dsl_attention_article_img05.png)
+<img src="../images/s13_13_why_dsl_attention_article_img05.png" width="900" alt="通用与专用">
 
 *图 3：通用路径用兼容性覆盖更多形状；DSL 专用路径为真实热点形状重新安排数据和计算。*
 
@@ -2176,7 +2176,7 @@ tensor allocation 的基址 + offset × dtype_bytes
 
 基址由 runtime 和 allocator 决定；CuTe DSL / FlyDSL layout 控制的是“拿到这个 tensor 之后，逻辑坐标怎样映射到相对偏移”。它不会指定某个值必须落在第几块 HBM 芯片、哪个绝对物理地址。
 
-![同一逻辑坐标在不同 layout 下映射到不同物理地址](../images/s13_13_why_dsl_attention_article_img01.png)
+<img src="../images/s13_13_why_dsl_attention_article_img01.png" width="900" alt="同一逻辑坐标在不同 layout 下映射到不同物理地址">
 
 *图 7：layout 不是一张“矩阵长什么样”的图片，而是从逻辑坐标到线性偏移的函数。Shape 相同，Stride 不同，访问顺序就不同。*
 
@@ -2329,7 +2329,7 @@ copy_atom = fx.make_copy_atom(
 → 每次用多宽的 copy atom 搬运
 ```
 
-![Thread-value layout 决定每个 lane 搬哪些值，copy 再让数据穿过 HBM、LDS 和 VGPR](../images/s13_13_why_dsl_attention_article_img02.png)
+<img src="../images/s13_13_why_dsl_attention_article_img02.png" width="900" alt="Thread-value layout 决定每个 lane 搬哪些值，copy 再让数据穿过 HBM、LDS 和 VGPR">
 
 *图 8：左边是编译期 ownership 映射，右边才是运行时真实数据路径。`partition_S/D` 只生成线程视图，不是内存层级。*
 
@@ -2365,7 +2365,7 @@ Register：工人手里的工具箱
 MFMA：真正执行矩阵乘加
 ```
 
-![GPU 数据路径](../images/s13_13_why_dsl_attention_article_img06.png)
+<img src="../images/s13_13_why_dsl_attention_article_img06.png" width="900" alt="GPU 数据路径">
 
 *图 4：高性能 Kernel 的核心工作之一，是让全局显存→片上共享存储→寄存器→矩阵计算单元的数据流持续运转。NVIDIA 常写作 GMEM→SMEM/RMEM→MMA，AMD 常写作 HBM/GMEM→LDS/VGPR→MFMA。*
 
@@ -2455,7 +2455,7 @@ Kernel C 再读 HBM
 
 但融合不是越多越好。融合过度可能使 Register 压力过大、occupancy 下降。因此仍要基于真实 shape 测量。
 
-![六类收益](../images/s13_13_why_dsl_attention_article_img07.png)
+<img src="../images/s13_13_why_dsl_attention_article_img07.png" width="900" alt="六类收益">
 
 *图 5：CuTe DSL / FlyDSL 的收益来自具体优化机制，不来自 DSL 名称本身。图为机制示意，不代表各项收益比例。*
 
@@ -2489,7 +2489,7 @@ CUDA C++ 与 HIP C++ 当然能做到同样的控制。问题是工程成本。
 
 > 当现成 Kernel 没覆盖关键特殊形状时，DSL 往往是补齐专用高性能路径的最快工程入口。
 
-![决策树](../images/s13_13_why_dsl_attention_article_img08.png)
+<img src="../images/s13_13_why_dsl_attention_article_img08.png" width="900" alt="五、为什么先用 Python Layout DSL，而不是直接手写 CUDA/HIP C++？：配图">
 
 *图 6：先复用现成 Kernel；只有关键 shape 缺失或热点性能不够时，才进入 DSL/底层 Kernel 开发。*
 
@@ -2662,7 +2662,7 @@ Kernel microbenchmark
 - `TP8 / DP4 / EP32` 到底如何在同一批 32 张 GPU 上同时成立；
 - TP、DP 和 Expert Parallelism（EP，专家并行）分别切什么。
 
-![模型中真正需要区分的 head 与模块](../images/s14_14_head_limit_tp_dp_ep_article_img01.png)
+<img src="../images/s14_14_head_limit_tp_dp_ep_article_img01.png" width="900" alt="模型中真正需要区分的 head 与模块">
 
 *图 1：Attention head、LM head 和 MTP module 名字里都可能出现“head”，但它们不是同一种可分割对象。*
 
@@ -2736,7 +2736,7 @@ $$
 
 MQA（Multi-Query Attention，多查询注意力）只有 1 组 KV heads；MHA（Multi-Head Attention，多头注意力）则让 Q、K、V head 数量相同。不要把 Global Attention 的 `GA` 和 GQA 混在一起。
 
-![MHA、GQA、MQA 的区别](../images/s14_14_head_limit_tp_dp_ep_article_img02.png)
+<img src="../images/s14_14_head_limit_tp_dp_ep_article_img02.png" width="900" alt="MHA、GQA、MQA 的区别">
 
 *图 2：Hybrid Attention 描述“看多远”，MHA/GQA/MQA 描述“Q 如何共享 K/V”，它们是两条不同的分类轴。*
 
@@ -2769,7 +2769,7 @@ V：  8 ÷ 16 = 0.5 head / rank   当前路径不支持
 
 真正卡住的是 K/V，不是 Q，更不是 LM head。
 
-![TP8 与 TP16 的 head 分配](../images/s14_14_head_limit_tp_dp_ep_article_img03.png)
+<img src="../images/s14_14_head_limit_tp_dp_ep_article_img03.png" width="900" alt="TP8 与 TP16 的 head 分配">
 
 *图 3：TP16 不是 GPU 不够，而是 8 组 KV heads 无法按当前“完整 head 分配”路径平均放到 16 个 Attention ranks。*
 
@@ -2822,7 +2822,7 @@ ceil((3392 × 8) ÷ 128) = ceil(27136 ÷ 128) = 212
 
 来源：SGLang MiMo-V2.5-Pro day-0 support：<https://github.com/sgl-project/sglang/pull/23808>
 
-![切分单个 KV head 带来的计算与通信](../images/s14_14_head_limit_tp_dp_ep_article_img04.png)
+<img src="../images/s14_14_head_limit_tp_dp_ep_article_img04.png" width="900" alt="切分单个 KV head 带来的计算与通信">
 
 *图 4：切 head 内部维度并非不可实现，但必须在 Softmax 前汇总部分点积，并重做 V 输出、KV cache 和 kernel 合同。*
 
@@ -2939,7 +2939,7 @@ LM head 是输出矩阵。运行时可以对词表维度分片、复制，或使
 
 152,576 这个词表大小恰好可以被 8 和 32 整除，但即使不能整除，常见 runtime 也可以 padding 词表行。它不是当前 fused-QKV 启动失败的控制点。
 
-![TP8、DP4、EP32 的通信组](../images/s14_14_head_limit_tp_dp_ep_article_img05.png)
+<img src="../images/s14_14_head_limit_tp_dp_ep_article_img05.png" width="900" alt="TP8、DP4、EP32 的通信组">
 
 *图 5：同一批 32 个 ranks 在 Attention 阶段组成 4 个 TP8 组，在 MoE 阶段又共同组成 1 个 EP32 专家域。*
 
@@ -2971,7 +2971,7 @@ DP0 进入下一层 Attention
 
 PD（Prefill/Decode Disaggregation，预填充/解码分离）是例外。Prefill 和 Decode 在不同服务器时，Prefill 算好的 KV cache 会通过 Mooncake 等传输引擎交给 Decode 节点。那是角色交接时的 KV 点对点传输，不是每一层 EP AllToAll。
 
-![Token 路由与 KV cache 的不同路径](../images/s14_14_head_limit_tp_dp_ep_article_img06.png)
+<img src="../images/s14_14_head_limit_tp_dp_ep_article_img06.png" width="900" alt="Token 路由与 KV cache 的不同路径">
 
 *图 6：hidden states 跟随 EP 路由跨专家域；KV cache 跟随请求归属留在 Attention 组，只有 PD 角色交接时跨节点传输。*
 
@@ -3029,7 +3029,7 @@ EP 不切 Q/K/V heads。它把完整 experts 分散到不同 ranks：
 
 Router 选择哪些 experts，token 就通过 dispatch 去哪些 ranks；算完再 combine 回原来的 Attention 组。
 
-![TP、DP、EP 的核心区别](../images/s14_14_head_limit_tp_dp_ep_article_img07.png)
+<img src="../images/s14_14_head_limit_tp_dp_ep_article_img07.png" width="900" alt="TP、DP、EP 的核心区别">
 
 *图 7：TP 切一项计算，DP 切请求集合，EP 切专家集合。三者可以在同一模型层里同时出现。*
 

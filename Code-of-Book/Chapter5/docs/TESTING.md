@@ -1,6 +1,6 @@
 # Testing
 
-[中文](TESTING_CN.md) · back to the [README](../README.md) · [中文 README](../README-CN.md)
+[中文](TESTING_CN.md) · back to the [README](../README.md)
 
 This page records what the offline tests in `Code-of-Book/Chapter5` check, how to run them, and what remains outside offline verification.
 

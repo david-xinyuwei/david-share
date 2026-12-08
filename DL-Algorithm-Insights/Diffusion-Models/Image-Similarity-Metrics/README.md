@@ -1,10 +1,6 @@
 # Image Similarity Metrics — MSE, SSIM, LPIPS, FID & CLIP Score
 
-[![Area: DL Algorithm Insights](https://img.shields.io/badge/Area-DL%20Algorithm%20Insights-0078D4)](../../README.md) ![Type: Code](https://img.shields.io/badge/Type-Code-2E7D32) ![Language: English · 中文](https://img.shields.io/badge/Language-English%20%C2%B7%20%E4%B8%AD%E6%96%87-8250DF) [![License: MIT](https://img.shields.io/badge/License-MIT-yellow)](../../../LICENSE)
-
-> **Author**: Xinyu Wei (魏新宇) — Microsoft AI Lead Senior System Engineer
-
-**English** | [中文](README-CN.md)
+Author: Xinyu Wei · [中文](README-CN.md) · back to the [Diffusion-Models README](../README.md)
 
 > **Five ways to compare images — pixel difference, structural matching, AI perception, statistical distribution, and semantic alignment.**
 
@@ -26,7 +22,7 @@ The five metrics below do exactly this. Each independently answers "how similar 
 
 These five metrics are **independently implemented** (SSIM's formula contains no MSE, LPIPS doesn't call SSIM, FID doesn't call LPIPS), but they exist on an **abstraction spectrum from concrete to abstract**:
 
-```
+```text
 Pixel(MSE) → Structural(SSIM) → Perceptual(LPIPS) → Distribution(FID) → Semantic(CLIP)
   Concrete                                                                   Abstract
 ```
@@ -45,7 +41,7 @@ Here's the key: LPIPS, FID, and CLIP's backbone networks (VGG/Inception/CLIP) **
 
 The chart below makes this crystal clear:
 
-![Cross-Space Applicability](images/cross_space_applicability.png)
+<img src="images/cross_space_applicability.png" width="900" alt="Cross-Space Applicability">
 
 **This chart determines which metrics can be used at each stage of Diffusion model development** — not a preference, but a hard physical-space constraint (see the "Cross-Space Applicability" section below for details).
 
@@ -150,7 +146,7 @@ This is not an arbitrary choice — it's a **mathematical necessity derived from
 
 MSE is simple but has blind spots — it only measures how much the numbers differ, but "large numerical difference" does NOT mean "looks different." Example: uniformly brightening an image by 30 gives a high MSE (every pixel differs by 30), but humans can barely tell; conversely, slight blur gives a low MSE (pixel values change little), but humans clearly see the blur. SSIM and LPIPS address this: one examines structure mathematically, the other simulates human vision with a neural network. The diagram below compares their computation pipelines:
 
-![SSIM vs LPIPS Pipeline](images/ssim_vs_lpips_pipeline.png)
+<img src="images/ssim_vs_lpips_pipeline.png" width="700" alt="SSIM vs LPIPS Pipeline">
 
 ### SSIM — The Mathematical Ruler
 
@@ -331,7 +327,7 @@ Validated every conclusion in the cross-space applicability table on Azure H100 
 
 ### E1: LPIPS on 4-Channel Latent — Crash
 
-```
+```text
 [PIXEL]  LPIPS score: 0.6928  ✅ Works
 [LATENT] Feeding [1, 4, 32, 32] to LPIPS...
 [LATENT] CRASHED! ✅
@@ -342,7 +338,7 @@ Error: RuntimeError: size of tensor a (4) must match size of tensor b (3)
 
 ### E2: SSIM on Latent — Computable but Meaningless
 
-```
+```text
 [PIXEL]  SSIM(cloth, model):          0.1608  (meaningful)
 [LATENT] SSIM(lat_cloth, lat_model):  0.1221  (computable but meaningless)
 [LATENT] SSIM(lat_cloth, +noise):     0.1376
@@ -353,7 +349,7 @@ Error: RuntimeError: size of tensor a (4) must match size of tensor b (3)
 
 ### E3: MSE Works in All Spaces
 
-```
+```text
 [PIXEL]    MSE(cloth, model):  0.165405  ✅
 [LATENT]   MSE(lat_c, lat_m):  0.065193  ✅
 [VELOCITY] MSE(vel_a, vel_b):  0.010035  ✅
@@ -406,15 +402,15 @@ Run the included `similarity_demo.py` to reproduce.
 
 **Original test image** (256×256, synthetic geometric shapes + textures):
 
-![Original Test Image](images/test_image_original.png)
+<img src="images/test_image_original.png" width="256" alt="Original Test Image">
 
 **7 distortions applied, SSIM vs LPIPS comparison**:
 
-![Comparison Grid](images/comparison_grid.png)
+<img src="images/comparison_grid.png" width="900" alt="Comparison Grid">
 
 Detailed scores:
 
-```
+```text
 Distortion               SSIM    LPIPS  Interpretation
 ----------------------------------------------------------------------
 1px_shift              0.9556   0.0114  SSIM sensitive, LPIPS immune
@@ -455,7 +451,7 @@ We generated 100 reference images and applied 5 perturbation types, then compare
 | Slight blur (σ=1) | 4.6 | 0.994 | Both: minor difference |
 | Heavy noise (σ=50) | 165.7 | 0.168 | Both agree: severely different |
 
-![Engine Alignment: FID vs SSIM](images/fid_experiment1_engine_alignment.png)
+<img src="images/fid_experiment1_engine_alignment.png" width="900" alt="Engine Alignment: FID vs SSIM">
 
 **Takeaway**: FID is not designed for paired image comparison. It jumps from 0 to 125 with slight noise because it measures distributional shift, not per-image similarity. For "are these two outputs identical?" questions, SSIM and LPIPS are the right tools.
 
@@ -476,13 +472,13 @@ All compared against a "real" reference set of 100 diverse images:
 | Bad | 176.8 | Far from real — low quality detected |
 | Collapsed | 170.2 | Far from real — no diversity detected |
 
-![Model Capability Comparison](images/fid_experiment2_model_capability.png)
+<img src="images/fid_experiment2_model_capability.png" width="900" alt="Model Capability Comparison">
 
 **Takeaway**: FID correctly ranks Good < Bad ≈ Collapsed. Neither SSIM nor LPIPS could make this assessment, because there are no paired images to compare — only two sets.
 
 *Visual samples from each model set (notice the diversity difference):*
 
-![Model Samples](images/fid_experiment2_samples.png)
+<img src="images/fid_experiment2_samples.png" width="900" alt="Model Samples">
 
 **Experiment 3 — Sample Size Sensitivity**
 
@@ -495,7 +491,7 @@ FID estimates a 2048-dimensional covariance matrix. Fewer samples than dimension
 | 50 | 65.0 | ±2.4 | ⚠️ Usable with caution |
 | 100 | 48.1 | ±1.0 | ✅ Reasonably stable |
 
-![Sample Sensitivity](images/fid_experiment3_sample_sensitivity.png)
+<img src="images/fid_experiment3_sample_sensitivity.png" width="900" alt="Sample Sensitivity">
 
 **Takeaway**: With only 10 samples, repeating the exact same experiment yields FID values ranging from ~107 to ~135 — enough variance to reverse rankings between two models. Use ≥100 samples for meaningful comparisons.
 
@@ -623,7 +619,7 @@ FID estimates a 2048-dimensional covariance matrix. With fewer samples than dime
 
 *(Data from fid_demo.py Experiment 3: same-quality distributions, 5 random subsampling trials per size)*
 
-![FID Sample Sensitivity](images/fid_experiment3_sample_sensitivity.png)
+<img src="images/fid_experiment3_sample_sensitivity.png" width="900" alt="FID Sample Sensitivity">
 
 With 10 samples, repeating the exact same experiment gives FID values ranging from 107 to 135 — a 28-point spread! At 100 samples, the spread narrows to ~2 points.
 

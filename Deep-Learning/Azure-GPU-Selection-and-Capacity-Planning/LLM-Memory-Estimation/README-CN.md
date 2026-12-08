@@ -1,12 +1,10 @@
 # LLM 推理内存估算工具
 
-> **作者**: 魏新宇 (Xinyu Wei) — Microsoft AI Lead Senior System Engineer
-
-[English](readme.md) | **中文**
-
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
 [![Python 3.8+](https://img.shields.io/badge/python-3.8+-blue.svg)](https://www.python.org/downloads/)
 [![Azure](https://img.shields.io/badge/Azure-Ready-0078D4?logo=microsoft-azure)](https://azure.microsoft.com/)
+
+作者：魏新宇 · [English](readme.md) · 返回 [Azure-GPU-Selection-and-Capacity-Planning README](../README_CN.md)
 
 一个全面估算大语言模型（LLM）推理内存消耗的工具。支持多种使用界面（CLI、Web、Notebook），并可一键部署到 Azure。
 
@@ -125,7 +123,7 @@ azd up
 
 首次运行 `azd up` 时，会提示你输入以下内容：
 
-```
+```text
 ? Enter a new environment name: dev
 ? Select an Azure Subscription: [Select your subscription]
 ? Select an Azure location: East US
@@ -177,7 +175,7 @@ Azure 部署会创建以下资源：
 #### 成本估算
 
 **开发环境（免费层 - F1 SKU）**：
-```
+```text
 App Service Plan (F1):  $0/month
 Application Insights:   $0/month (free tier)
 Total:                  $0/month
@@ -185,7 +183,7 @@ Total:                  $0/month
 F1 的限制：CPU 配额每天 60 min，磁盘 1GB，不支持自定义域名
 
 **生产环境（基础层 - B1 SKU）**：
-```
+```text
 App Service Plan (B1):  ~$55/month
 Application Insights:   ~$5/month
 Log Analytics:          $0 (5GB free quota)
@@ -325,7 +323,7 @@ python src/cli_estimator.py
 ```
 
 **交互式提示**：
-```
+```text
 Enter the model name from Hugging Face Hub: meta-llama/Meta-Llama-3-70B
 Enter the precision (fp32/fp16/int8/int4): fp16
 Enable FlashAttention? (yes/no): yes
@@ -335,7 +333,7 @@ Enter the batch size: 1
 ```
 
 **输出**：
-```
+```text
 Model Configuration:
   Model: meta-llama/Meta-Llama-3-70B
   Parameters: 70.55B
@@ -396,7 +394,7 @@ jupyter notebook notebooks/memory_estimation.ipynb
 
 ### 系统概览
 
-```
+```text
 User Interface Layer
   CLI Tool      Streamlit      Jupyter
   (Terminal)     Web App       Notebook
@@ -417,7 +415,7 @@ Model Configuration Layer
 
 ### 项目结构
 
-```
+```text
 LLM-Memory-Estimation/
  azure.yaml                      # Azure Developer CLI configuration
  infra/                          # Infrastructure as Code (Bicep)
@@ -459,13 +457,13 @@ LLM-Memory-Estimation/
 
 工具按下式计算推理总内存：
 
-```
+```text
 Total Memory = Parameter Memory + Activation Memory + KV Cache Memory
 ```
 
 #### 1. 参数内存
 
-```
+```text
 Parameter Memory = Number of Parameters × Bytes per Parameter
 ```
 
@@ -476,7 +474,7 @@ Parameter Memory = Number of Parameters × Bytes per Parameter
 - INT4：每个参数 0.5 字节
 
 **示例**：
-```
+```text
 Llama 3.1 70B in FP16:
 = 70.55B parameters × 2 bytes
 = 141.10 GB
@@ -486,7 +484,7 @@ Llama 3.1 70B in FP16:
 
 激活值是前向传播过程中产生的中间张量：
 
-```
+```text
 Activation Memory = Batch Size × Sequence Length × Hidden Size × Number of Layers × Multiplier
 ```
 
@@ -495,7 +493,7 @@ Activation Memory = Batch Size × Sequence Length × Hidden Size × Number of La
 - FlashAttention：~10（优化了内存访问模式）
 
 **示例**：
-```
+```text
 Llama 3.1 70B, batch=1, seq_len=2048, hidden=8192, 80 layers, FlashAttention:
 = 1 × 2048 × 8192 × 80 × 10 × 2 bytes (FP16)
 = 26.84 GB
@@ -505,17 +503,17 @@ Llama 3.1 70B, batch=1, seq_len=2048, hidden=8192, 80 layers, FlashAttention:
 
 自回归生成时，会缓存之前的 key-value 对：
 
-```
+```text
 KV Cache = 2 × Batch Size × Sequence Length × Num Layers × Num KV Heads × Head Dim × Precision
 ```
 
 **使用 Grouped Query Attention（GQA）时**：
-```
+```text
 KV Heads = Total Heads / GQA Groups
 ```
 
 **示例**：
-```
+```text
 Llama 3.1 70B, batch=1, seq_len=2048, 80 layers, 8 KV heads, head_dim=128, FP16:
 = 2 × 1 × 2048 × 80 × 8 × 128 × 2 bytes
 = 6.71 GB
@@ -564,23 +562,23 @@ Llama 3.1 70B, batch=1, seq_len=2048, 80 layers, 8 KV heads, head_dim=128, FP16:
 
 推理示例：
 
-![图片](images/4.webp)
+<img src="images/4.webp" width="817" alt="推理示例">
 
 以 Llama 3.1 为例，看看推理需要多少内存：
 
-![图片](images/12.webp)
+<img src="images/12.webp" width="900" alt="以 Llama 3.1 为例，看看推理需要多少内存">
 
 训练示例（梯度计入优化器）：
 
-![图片](images/9.webp)
+<img src="images/9.webp" width="811" alt="训练示例（梯度计入优化器）">
 
 以 Llama 3.1 为例，看看训练需要多少内存：
 
-![图片](images/11.webp)
+<img src="images/11.webp" width="900" alt="以 Llama 3.1 为例，看看训练需要多少内存">
 
 下面还有一个示例，用来快速评估模型训练时需要多少内存。它只是快速参考，不一定 100% 准确，准确的计算步骤见下文。
 
-![图片](images/example.png)
+<img src="images/example.png" width="900" alt="下面还有一个示例，用来快速评估模型训练时需要多少内存。它只是快速参考，不一定 100% 准确，准确的计算步骤见下文。">
 
 
 ### 加载模型参数的内存消耗
@@ -602,7 +600,7 @@ Llama 3.1 70B, batch=1, seq_len=2048, 80 layers, 8 KV heads, head_dim=128, FP16:
 
 这个值和 HF（Hugging Face）工具给出的结果非常接近。
 
-![图片](images/3.webp)
+<img src="images/3.webp" width="834" alt="这个值和 HF（Hugging Face）工具给出的结果非常接近。">
 
 
 ### 优化器状态与梯度的内存消耗
@@ -626,7 +624,7 @@ AdamW 是常用的优化器，它的特点是调整模型参数时会参考参�
 
 代入具体数值，得到：
 
-![图片](images/7.webp)
+<img src="images/7.webp" width="267" alt="代入具体数值，得到">
 
 换算成 GB，优化器新建的参数大约占用 1050.53 GB 内存。
 
@@ -638,7 +636,7 @@ AdamW 是常用的优化器，它的特点是调整模型参数时会参考参�
 
 代入具体数值，得到：
 
-![图片](images/5.webp)
+<img src="images/5.webp" width="291" alt="代入具体数值，得到">
 
 结果的单位是字节，通常换算成 GB 更便于理解。1GB 等于 1,024^3 字节，由此可得模型参数副本占用的总内存约为 525.27 GB。
 
@@ -650,7 +648,7 @@ AdamW 是常用的优化器，它的特点是调整模型参数时会参考参�
 
 代入具体数值，得到：
 
-![图片](images/6.webp)
+<img src="images/6.webp" width="294" alt="代入具体数值，得到">
 
 换算成 GB，梯度大约占用 262.63 GB 内存。
 
@@ -667,7 +665,7 @@ AdamW 是常用的优化器，它的特点是调整模型参数时会参考参�
 
 一个标准 Transformer 层由一个 self-attention 块和一个 MLP 块组成，两者分别通过两个 layer normalization 连接。
 
-![图片](images/1.webp)
+<img src="images/1.webp" width="900" alt="一个标准 Transformer 层由一个 self-attention 块和一个 MLP 块组成，两者分别通过两个 layer normalization 连接。">
 
 #### 推理
 
@@ -724,7 +722,7 @@ MLP 块包含两个线性层：
 
 vLLM 推理时会用到 HF accelerate 库，因此加载模型时默认会预分配 90% 的 GPU 显存。
 
-![图片](images/10.webp)
+<img src="images/10.webp" width="900" alt="vLLM 推理时会用到 HF accelerate 库，因此加载模型时默认会预分配 90% 的 GPU 显存。">
 
 要解决这个问题，可以在推理时指定 `gpu_memory_utilization`。当然，这个比例必须满足模型的推理需求。实测表明，只要 GPU 显存能满足推理需要，设置 `gpu_memory_utilization` 不会降低推理性能。下面分析两次测试的结果：第一次测试把 `gpu_memory_utilization` 设为 0.2，第二次测试不设置。测试环境为 H100 + vLLM + Phi3 Mini 4K。
 
@@ -805,7 +803,7 @@ vLLM 推理时会用到 HF accelerate 库，因此加载模型时默认会预分
 - 橙色：梯度
 - 绿色：优化器状态
 
-![图片](../../LLM-Training-Fundamentals/Distributed-Training-Parallelism-Guide/images/deepspeed_zero3stage.png)
+<img src="../../LLM-Training-Fundamentals/Distributed-Training-Parallelism-Guide/images/deepspeed_zero3stage.png" width="900" alt="绿色：优化器状态">
 
 几种优化策略如下：
 - **Baseline**（未优化）：所有 GPU 都存储完整的参数、梯度和优化器状态：上图中为 120GB。

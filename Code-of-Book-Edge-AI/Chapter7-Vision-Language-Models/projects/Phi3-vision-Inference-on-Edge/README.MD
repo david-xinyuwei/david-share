@@ -26,10 +26,10 @@ All experiments in this project were conducted on an **Azure GPU VM**.
 
 ## Phi3-Vision Benchmark Score
 Previously, we used AI computer vision, mainly using models like Llava and GPT-4o. After Phi3-Vision was released in May, it has surpassed Llava in many aspects:
-![image](https://github.com/davidsajare/david-share/blob/master/Multimodal-Models/Phi3-vision-Inference-on-Edge/images/2.jpg)
+<img src="../../../../Multimodal-Models/Phi3-vision-Fine-tuning/Phi3-vision-Inference-on-Edge/images/2.jpg" width="900" alt="Previously, we used AI computer vision, mainly using models like Llava and GPT-4o. After Phi3-Vision was released in May, it has surpassed Llava in many aspects">
 
 Phi3-Vision is besides capable and suitable for reasoning at the edge end due to the comparatively small number of parameters:
-![image](https://github.com/davidsajare/david-share/blob/master/Multimodal-Models/Phi3-vision-Inference-on-Edge/images/3.jpg)
+<img src="../../../../Multimodal-Models/Phi3-vision-Fine-tuning/Phi3-vision-Inference-on-Edge/images/3.jpg" width="900" alt="Phi3-Vision is besides capable and suitable for reasoning at the edge end due to the comparatively small number of parameters">
 
 From the above figure you can see the memory consumed by the phi3-v loading model for different data types.
 
@@ -52,12 +52,12 @@ Currently Phi3-v has only 128K contexts in both HF and ONNX formats.
 *https://huggingface.co/microsoft/Phi-3-vision-128k-instruct*
 Check the memory needs for Phi3-Vision in different datatype.
 
-![image](https://github.com/davidsajare/david-share/blob/master/Multimodal-Models/Phi3-vision-Inference-on-Edge/images/3.jpg)
+<img src="../../../../Multimodal-Models/Phi3-vision-Fine-tuning/Phi3-vision-Inference-on-Edge/images/3.jpg" width="900" alt="Check the memory needs for Phi3-Vision in different datatype.">
 
 ***For testing picture which is a sample passports:***
 
 
-![image](https://github.com/davidsajare/david-share/blob/master/Multimodal-Models/Phi3-vision-Inference-on-Edge/images/usa-passport.jpg)
+<img src="../../../../Multimodal-Models/Phi3-vision-Fine-tuning/Phi3-vision-Inference-on-Edge/images/usa-passport.jpg" width="600" alt="*For testing picture which is a sample passports:*">
 
 ### 3 Points notice:
 
@@ -71,28 +71,28 @@ For English, whether dynamic quantization are very accurate, whether it is pictu
 For Chinese, OCR accuracy needs to be improved, and intent recognition is OK.
 
 With the A100, the inference for a picture after quantization (passport as an example) is around 17 seconds. Memory 6G:
-![image](https://github.com/davidsajare/david-share/blob/master/Multimodal-Models/Phi3-vision-Inference-on-Edge/images/int4infer.jpg)
-![image](https://github.com/davidsajare/david-share/blob/master/Multimodal-Models/Phi3-vision-Inference-on-Edge/images/int4gpu.jpg)
+<img src="../../../../Multimodal-Models/Phi3-vision-Fine-tuning/Phi3-vision-Inference-on-Edge/images/int4infer.jpg" width="900" alt="With the A100, the inference for a picture after quantization (passport as an example) is around 17 seconds. Memory 6G">
+<img src="../../../../Multimodal-Models/Phi3-vision-Fine-tuning/Phi3-vision-Inference-on-Edge/images/int4gpu.jpg" width="900" alt="Figure: 2. Whether dynamic quantization will cause a decline in reasoning speed, the answer is yes.">
 
 Without quantization, the FP16 inference for an image (passport as an example) is in the neighborhood of 13 seconds, with close to 12 GB of memory.
-![image](https://github.com/davidsajare/david-share/blob/master/Multimodal-Models/Phi3-vision-Inference-on-Edge/images/fp16infer.jpg)
-![image](https://github.com/davidsajare/david-share/blob/master/Multimodal-Models/Phi3-vision-Inference-on-Edge/images/fp16gpu.jpg)
+<img src="../../../../Multimodal-Models/Phi3-vision-Fine-tuning/Phi3-vision-Inference-on-Edge/images/fp16infer.jpg" width="900" alt="Without quantization, the FP16 inference for an image (passport as an example) is in the neighborhood of 13 seconds, with close to 12 GB of memory.">
+<img src="../../../../Multimodal-Models/Phi3-vision-Fine-tuning/Phi3-vision-Inference-on-Edge/images/fp16gpu.jpg" width="900" alt="Figure: 2. Whether dynamic quantization will cause a decline in reasoning speed, the answer is yes.">
 
 ##### 3. The problems encountered in Chinese recognition.
 
 Take the Chinese test ID card as an example:
 
-![image](https://github.com/davidsajare/david-share/blob/master/Multimodal-Models/Phi3-vision-Inference-on-Edge/images/1.png)
+<img src="../../../../Multimodal-Models/Phi3-vision-Fine-tuning/Phi3-vision-Inference-on-Edge/images/1.png" width="499" alt="Take the Chinese test ID card as an example">
 
 ***Inference results:***
 
-![image](https://github.com/davidsajare/david-share/blob/master/Multimodal-Models/Phi3-vision-Inference-on-Edge/images/chinaidres.jpg)
+<img src="../../../../Multimodal-Models/Phi3-vision-Fine-tuning/Phi3-vision-Inference-on-Edge/images/chinaidres.jpg" width="834" alt="*Inference results:*">
 
 
 When we look at names and addresses, they are not very accurate.
 
 In addition, summarizing and intent recognition for a picture is more clearly described in English, but not in Chinese.
-![image](https://github.com/davidsajare/david-share/blob/master/Multimodal-Models/Phi3-vision-Inference-on-Edge/images/car.jpg)
+<img src="../../../../Multimodal-Models/Phi3-vision-Fine-tuning/Phi3-vision-Inference-on-Edge/images/car.jpg" width="900" alt="In addition, summarizing and intent recognition for a picture is more clearly described in English, but not in Chinese.">
 
 ***Inference time: 4.555504083633423***
 
@@ -113,16 +113,16 @@ As of now, the support for Phi3-V in vLLM is still in a preview state. Therefore
 
 In terms of vLLM performance, I finally compared the performance using Transformer FP16 and vLLM FP16. I still used the previous example of recognizing a U.S. passport. The inference speed was 2.96 seconds.
 
-![image](https://github.com/davidsajare/david-share/blob/master/Multimodal-Models/Phi3-vision-Inference-on-Edge/images/vllm-h100-infer.png)
+<img src="../../../../Multimodal-Models/Phi3-vision-Fine-tuning/Phi3-vision-Inference-on-Edge/images/vllm-h100-infer.png" width="900" alt="In terms of vLLM performance, I finally compared the performance using Transformer FP16 and vLLM FP16. I still used the previous example of recognizing a U.S. passport. The inference speed was 2.96 seconds.">
 
 The memory usage was around 22GB.
 
-![image](https://github.com/davidsajare/david-share/blob/master/Multimodal-Models/Phi3-vision-Inference-on-Edge/images/vllm-h100-gpu.png)
+<img src="../../../../Multimodal-Models/Phi3-vision-Fine-tuning/Phi3-vision-Inference-on-Edge/images/vllm-h100-gpu.png" width="900" alt="The memory usage was around 22GB.">
 
 
 If using HF inference with FP16 on H100, the inference speed is 8.5 seconds. Although this method is slower, it saves 2/3 of the memory compared to the vLLM method. This is mainly because the accelerate library used by vLLM at the underlying level requires pre-allocating K-V cache. Even though I set max_model_len and gpu_memory_utilization in the code, it still needs more memory than HF. Therefore, when performing edge inference, it is necessary to evaluate both memory utilization and speed.
 
-![image](https://github.com/davidsajare/david-share/blob/master/Multimodal-Models/Phi3-vision-Inference-on-Edge/images/TF-h100-FP16-infer.png)
+<img src="../../../../Multimodal-Models/Phi3-vision-Fine-tuning/Phi3-vision-Inference-on-Edge/images/TF-h100-FP16-infer.png" width="900" alt="Figure: Phi3-Vision FP16 on CUDA with vLLM test result">
 
 ## Phi3-Vision FP8 on CUDA with vLLM test result
 vLLM FP8 of Phi3-V is still under developing by vLLM. Previous AMMO library has been depreciated:
@@ -138,7 +138,7 @@ Please see more details at https://github.com/NVIDIA/TensorRT-Model-Optimizer?ta
 
 ## Phi3-Vision with ONNX test result
 Till now, ONNX runtime need CUDA 11:
-```
+```text
 root@h100vm:~# nvcc --version
 nvcc: NVIDIA (R) Cuda compiler driver
 Copyright (c) 2005-2020 NVIDIA Corporation
@@ -173,7 +173,7 @@ The inference of Phi3-V based on ONNX can be referenced:
 https://onnxruntime.ai/docs/genai/tutorials/phi3-v.html
 
 I slightly modified the inference script from the above link to be able to measure the inference time. The inference speed is very fast, around 4 seconds for FP16, but the inference accuracy is not as good as HF and vLLM.
-```
+```text
 (phi3) root@h100vm:~# python3 1phi3v.py -m cuda-fp16
 Loading model...
 Image Path (leave empty if no image): /root/usa-passport.jpg
@@ -182,9 +182,9 @@ Prompt: OCR the text of the image. Extract the text of the following fields and 
 Processing image and prompt...
 Generating response...
 ```
-![image](https://github.com/davidsajare/david-share/blob/master/Multimodal-Models/Phi3-vision-Inference-on-Edge/images/onnxinfer.png)
+<img src="../../../../Multimodal-Models/Phi3-vision-Fine-tuning/Phi3-vision-Inference-on-Edge/images/onnxinfer.png" width="900" alt="Figure: Phi3-Vision with ONNX test result">
 From the results, it can be seen that even though I wrote a very detailed prompt, the scanned results are still incomplete. This is much worse compared to HF and vLLM. The GPU memory utilization is around 11GB.
-![image](https://github.com/davidsajare/david-share/blob/master/Multimodal-Models/Phi3-vision-Inference-on-Edge/images/onnxgpu.png)
+<img src="../../../../Multimodal-Models/Phi3-vision-Fine-tuning/Phi3-vision-Inference-on-Edge/images/onnxgpu.png" width="900" alt="From the results, it can be seen that even though I wrote a very detailed prompt, the scanned results are still incomplete. This is much worse compared to HF and vLLM. The GPU memory utilization is around 11GB.">
 #### Note：
 Perhaps the test results are related to the library versions or configurations I used, which requires further investigation.
 ---

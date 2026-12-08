@@ -102,7 +102,7 @@ agent host (VS Code, Copilot CLI). The raw MCP server uses plain names.
 ```
 
 ### CSV (matrix)
-```
+```text
 tool,family,mode,command,finalStatus,runtimeStatus,durationMs,outputLength,missingRequired
 ```
 

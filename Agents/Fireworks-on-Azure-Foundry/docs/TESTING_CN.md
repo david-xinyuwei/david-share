@@ -1,6 +1,6 @@
 # 测试说明
 
-[English](TESTING.md) · 返回 [README](../README-CN.md)（[English README](../README.md)）
+[English](TESTING.md) · 返回 [README](../README-CN.md)
 
 本页说明本目录每项检查证明了什么、离线测试套断言了哪些逻辑、README 里的数字如何测得，以及哪些内容尚未测试。
 

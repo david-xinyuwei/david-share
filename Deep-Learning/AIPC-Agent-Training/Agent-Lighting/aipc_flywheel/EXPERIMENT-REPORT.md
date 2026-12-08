@@ -5,7 +5,7 @@
 > **基座模型**: Phi-3.5-mini-instruct (3.8B)
 > **评估标准**: GPT-5.2 五维度评分 (准确性/完整性/专业性/实用性/代码质量)
 
-## 📊 实验结果汇总
+## 实验结果汇总
 
 | 模型版本 | 训练方法 | 数据量 | Pass Rate | Avg Score | 备注 |
 |----------|----------|--------|-----------|-----------|------|
@@ -15,7 +15,7 @@
 | **GRPO V1** | GRPO + GPT-5.2 Reward | 50 | **2/10 (20%)** | 6.4/20 | ✅ 首次突破 0% |
 | GRPO V2 | GRPO + GPT-5.2 Reward | 115 | **1/10 (10%)** | 5.0/20 | 数据扩充后反而下降 |
 
-## 🔍 关键发现
+## 关键发现
 
 ### 1. 原始 GRPO 奖励函数的问题
 
@@ -68,9 +68,9 @@ def gpt52_reward(prompts, completions, **kwargs):
 - GPT-5.2 对大部分回答评分较低
 - 更多数据 + 负奖励 → 模型"学坏了"
 
-## 🧪 测试问题集 (10 题)
+## 测试问题集 (10 题)
 
-```
+```text
 1. 解释什么是AI PC，它与传统PC有什么区别？
 2. NPU在AI PC中的作用是什么？请详细说明
 3. 如何在AI PC上优化大语言模型的推理性能？
@@ -83,7 +83,7 @@ def gpt52_reward(prompts, completions, **kwargs):
 10. AI PC如何实现隐私保护的本地AI处理？
 ```
 
-## 📈 评估标准
+## 评估标准
 
 **五维度评分** (每维度 1-4 分):
 1. **准确性**: 技术信息是否正确
@@ -94,7 +94,7 @@ def gpt52_reward(prompts, completions, **kwargs):
 
 **通过标准**: 总分 ≥ 60% (有代码问题 12/20, 无代码问题 10/16)
 
-## 🎯 结论与建议
+## 结论与建议
 
 ### 结论
 
@@ -111,11 +111,11 @@ def gpt52_reward(prompts, completions, **kwargs):
 | 人工标注高质量数据 | 高 | 高 (人力) |
 | 课程学习 (由易到难) | 中 | 中 |
 
-## 📁 实验产物
+## 实验产物
 
 ### Checkpoints (在 A100 VM 上)
 
-```
+```text
 /root/agent-lightning/checkpoints/
 ├── aipc_dpo_v1.3/          # DPO 基线
 ├── aipc_dpo_v1.4/          # DPO + Code
@@ -126,7 +126,7 @@ def gpt52_reward(prompts, completions, **kwargs):
 
 ### 数据文件
 
-```
+```text
 /root/agent-lightning/
 ├── aipc_questions_200.json     # 198 个 AIPC 问题
 ├── aipc_qa_120.json            # 115 个 QA 对 (GPT-5.2 生成)
@@ -135,7 +135,7 @@ def gpt52_reward(prompts, completions, **kwargs):
 └── test_distill_v1_results.json
 ```
 
-## 🔧 复现步骤
+## 复现步骤
 
 ### 1. 生成训练数据
 

@@ -20,27 +20,27 @@ This complete edition covers five traceable source chapters: Key-Value (KV) cach
 
 ## Six overview figures
 
-![Five independent axes of Attention optimization](../images/m02_fig1_five_axes.png)
+<img src="../images/m02_fig1_five_axes.png" width="900" alt="Five independent axes of Attention optimization">
 
 *Overview Figure 1. FP8, PagedAttention, 5D layout, FlashAttention, and TP/DP/EP are composable design axes, not five competing solutions.*
 
-![MiMo Attention with 128 Query heads, 8 KV heads, and asymmetric 192/128 dimensions](../images/m02_fig2_mimo_shape.png)
+<img src="../images/m02_fig2_mimo_shape.png" width="900" alt="MiMo Attention with 128 Query heads, 8 KV heads, and asymmetric 192/128 dimensions">
 
 *Overview Figure 2. The 128Q/8KV Grouped Query Attention structure determines head ownership; K=192 and V=128 determine load, tile, and fragment contracts. GPU count alone explains neither constraint.*
 
-![Responsibility boundaries among PagedAttention, NHD, SHUFFLE 5D, and FlashAttention](../images/m02_fig3_paged_5d_flash.png)
+<img src="../images/m02_fig3_paged_5d_flash.png" width="900" alt="Responsibility boundaries among PagedAttention, NHD, SHUFFLE 5D, and FlashAttention">
 
 *Overview Figure 3. Paging, in-page layout, and FlashAttention-style computation are three separate contracts. A `view()` can reinterpret a shape, but it cannot turn NHD bytes into SHUFFLE 5D without a real data rearrangement.*
 
-![Partitioned objects and communication directions for TP, DP, and EP](../images/m02_fig4_tp_dp_ep.png)
+<img src="../images/m02_fig4_tp_dp_ep.png" width="900" alt="Partitioned objects and communication directions for TP, DP, and EP">
 
 *Overview Figure 4. TP makes several ranks cooperate on one result, DP assigns different requests to different groups, and EP sends data to the ranks that own selected experts. The same GPUs can participate in all three groupings.*
 
-![Overlapping TP8, DP4, and EP32 communication groups](../images/m02_fig5_tp8_dp4_ep32.png)
+<img src="../images/m02_fig5_tp8_dp4_ep32.png" width="900" alt="Overlapping TP8, DP4, and EP32 communication groups">
 
 *Overview Figure 5. Four DP groups each retain a complete TP8 Attention path, while one EP32 domain holds the 384 routed experts that dominate model weight capacity.*
 
-![One token through Attention, expert routing, and KV state](../images/m02_fig6_token_journey.png)
+<img src="../images/m02_fig6_token_journey.png" width="900" alt="One token through Attention, expert routing, and KV state">
 
 *Overview Figure 6. Token hidden states cross the EP domain; per-layer KV cache does not. KV follows request ownership and crosses nodes separately only during a Prefill/Decode role handoff.*
 
@@ -71,7 +71,7 @@ They answer different questions:
 | 5D layout | In what physical order are the values inside one KV page stored? |
 | AITER, FlyDSL, or FA3 | Which kernel reads the data and performs the computation? |
 
-![Precision, paging, in-page layout, and the consumer kernel are separate contracts](../images/s01_5d_kv_cache_article_img01.png)
+<img src="../images/s01_5d_kv_cache_article_img01.png" width="874" alt="Precision, paging, in-page layout, and the consumer kernel are separate contracts">
 
 *Source Figure 1. Treating these four layers as one optimization can select a slow path or, more seriously, let a kernel interpret the wrong physical layout while the process still starts normally.*
 
@@ -179,7 +179,7 @@ X = 16 / bytes per element
 | FP8 | 1 | 16 |
 | BF16 / FP16 | 2 | 8 |
 
-![A fixed 16-byte storage vector contains 16 FP8 values or 8 BF16 or FP16 values](../images/s01_5d_kv_cache_article_img02.png)
+<img src="../images/s01_5d_kv_cache_article_img02.png" width="874" alt="A fixed 16-byte storage vector contains 16 FP8 values or 8 BF16 or FP16 values">
 
 *Source Figure 2. The storage-vector contract fixes bytes, so a smaller element type increases the number of elements in the innermost vector.*
 
@@ -228,7 +228,7 @@ Contents: t0d2  t0d3  t1d2  t1d3  t2d2  t2d3  t3d2  t3d3
    \________ d2 and d3 for all tokens ________/
 ```
 
-![NHD and 5D assign the same sixteen elements to different linear addresses](../images/s01_5d_kv_cache_article_img03.png)
+<img src="../images/s01_5d_kv_cache_article_img03.png" width="900" alt="NHD and 5D assign the same sixteen elements to different linear addresses">
 
 *Source Figure 3. Real parameters scale `X` from 2 to 16, `head_dim` from 4 to 192, and `page_size` from 4 to 64; the ordering rule is unchanged.*
 
@@ -246,7 +246,7 @@ Their access patterns differ. The public shapes and index formulas show this des
 - K splits `head_dim` into `D/X` and `X`, grouping the head vector at a fixed width for the dot product.
 - V splits in-page token position into `P/X` and `X`, allowing Value aggregation to read token blocks.
 
-![K and V are arranged for different consumer access directions](../images/s01_5d_kv_cache_article_img04.png)
+<img src="../images/s01_5d_kv_cache_article_img04.png" width="900" alt="K and V are arranged for different consumer access directions">
 
 *Source Figure 4. The 16-byte width is a storage-vector contract of this implementation, not a universal vector width for every GPU or kernel.*
 
@@ -313,7 +313,7 @@ It actually receives: t0d0  t0d1  t1d0  t1d1
                               these two values belong to token1
 ```
 
-![The Target and Draft must not interpret the same shuffled bytes with incompatible layouts](../images/s01_5d_kv_cache_article_img05.png)
+<img src="../images/s01_5d_kv_cache_article_img05.png" width="900" alt="The Target and Draft must not interpret the same shuffled bytes with incompatible layouts">
 
 *Source Figure 5. Shape checks can still pass and the service can still return output even though token 0 has consumed values from token 1.*
 
@@ -399,13 +399,13 @@ Operator libraries: package both capabilities as callable kernels, as AITER and 
 
 These are neither mutually exclusive choices nor a simple parent-child hierarchy.
 
-![FlashAttention, PagedAttention, and operator libraries occupy different layers](../images/s04_04_paged_flash_aiter_article_img01.png)
+<img src="../images/s04_04_paged_flash_aiter_article_img01.png" width="900" alt="FlashAttention, PagedAttention, and operator libraries occupy different layers">
 
 *Source Figure 1. FlashAttention supplies an I/O-aware computation method, PagedAttention supplies paged addressing and execution, and operator libraries package concrete kernels for a hardware platform.*
 
 ### A restaurant analogy for the invariant contract
 
-![The ingredients and finished dish stay constant while the kitchen implementation changes](../images/s04_04_paged_flash_aiter_article_img02.png)
+<img src="../images/s04_04_paged_flash_aiter_article_img02.png" width="900" alt="The ingredients and finished dish stay constant while the kitchen implementation changes">
 
 *Source Figure 2. Query, Key, and Value are the ingredients; the Attention equation is the dish; a backend chooses who cooks it and how.*
 
@@ -450,7 +450,7 @@ $$
 
 It computes $QK^\mathsf{T}$, applies row-wise Softmax, then multiplies the probabilities by $V$ to obtain $O$.
 
-![The unchanged scaled dot-product Attention equation](../images/s04_04_paged_flash_aiter_article_img03.png)
+<img src="../images/s04_04_paged_flash_aiter_article_img03.png" width="900" alt="The unchanged scaled dot-product Attention equation">
 
 *Source Figure 3. FlashAttention and PagedAttention preserve the equation but solve different engineering problems when it runs on a GPU.*
 
@@ -472,7 +472,7 @@ Use online Softmax to update the row maximum, exponential sum, and output
 Process the next tile without storing the full Attention matrix
 ```
 
-![Tiled Attention with online Softmax](../images/s04_04_paged_flash_aiter_article_img04.png)
+<img src="../images/s04_04_paged_flash_aiter_article_img04.png" width="900" alt="Tiled Attention with online Softmax">
 
 *Source Figure 4. Online Softmax carries a running maximum and exponential sum across tiles, so the algorithm need not store the full score matrix and still returns exact Attention.*
 
@@ -489,7 +489,7 @@ This reduces HBM-to-on-chip movement, storage for the full intermediate matrix, 
 | FlashAttention-3 (2024) | FA2 reached only about 35% of H100 peak compute | Hopper asynchronous features and low precision |
 | FlashAttention-4 | Newer hardware generations | CuTeDSL rewrite targeting Hopper and Blackwell |
 
-![Four FlashAttention generations and their target bottlenecks](../images/s04_04_paged_flash_aiter_article_img05.png)
+<img src="../images/s04_04_paged_flash_aiter_article_img05.png" width="900" alt="Four FlashAttention generations and their target bottlenecks">
 
 *Source Figure 5. A generation name carries hardware and implementation boundaries; it is not merely a newer version number.*
 
@@ -520,7 +520,7 @@ Page-table mapping    ▼   ▼   ▼   ▼
 Physical pages:      17   4  29   8
 ```
 
-![Logical KV pages mapped to noncontiguous physical pages](../images/s04_04_paged_flash_aiter_article_img06.png)
+<img src="../images/s04_04_paged_flash_aiter_article_img06.png" width="900" alt="Logical KV pages mapped to noncontiguous physical pages">
 
 *Source Figure 6. A request sees a contiguous token sequence even when the corresponding physical pages are scattered in device memory.*
 
@@ -546,7 +546,7 @@ Compute QKᵀ in tiles → online Softmax → multiply by V
 Output enters the next layer, and new K/V is written back to a Page
 ```
 
-![Paged allocation followed by page-aware tiled Attention](../images/s04_04_paged_flash_aiter_article_img07.png)
+<img src="../images/s04_04_paged_flash_aiter_article_img07.png" width="900" alt="Paged allocation followed by page-aware tiled Attention">
 
 *Source Figure 7. The control flow separates allocation from computation, while a high-performance kernel can fuse page-table addressing and online tiled Attention.*
 
@@ -572,7 +572,7 @@ Option A: gather contiguous K/V, then invoke standard FlashAttention
 Option B: use a Paged Attention kernel with native Page Table support
 ```
 
-![Gathering to contiguous KV versus using a native paged kernel](../images/s04_04_paged_flash_aiter_article_img08.png)
+<img src="../images/s04_04_paged_flash_aiter_article_img08.png" width="900" alt="Gathering to contiguous KV versus using a native paged kernel">
 
 *Source Figure 8. Gathering is more general but adds rearrangement and copy traffic; native paging is more efficient but must match page size, KV layout, dtype, and other kernel contracts.*
 
@@ -602,7 +602,7 @@ This is a common pattern, not a hard rule. Frameworks can provide Paged KV Prefi
 
 AITER is neither a new Attention equation nor a cache-management policy. It is AMD's production-oriented operator library for ROCm. Its public capability list includes Multi-Head Attention, Multi-Latent Attention, Paged Attention, General Matrix Multiplication (GEMM), Mixture of Experts (MoE), normalization, quantization, and communication operators.
 
-![AITER packages multiple operator families and implementation technologies](../images/s04_04_paged_flash_aiter_article_img09.png)
+<img src="../images/s04_04_paged_flash_aiter_article_img09.png" width="900" alt="AITER packages multiple operator families and implementation technologies">
 
 *Source Figure 9. One operator library can contain kernels written through several lower-level technologies.*
 
@@ -644,7 +644,7 @@ Read block_tables
 → Produce the output
 ```
 
-![One AITER kernel combines page-table addressing with online tiled Attention](../images/s04_04_paged_flash_aiter_article_img10.png)
+<img src="../images/s04_04_paged_flash_aiter_article_img10.png" width="900" alt="One AITER kernel combines page-table addressing with online tiled Attention">
 
 *Source Figure 10. This is not one PA program followed by a separate FA program; the Paged Decode kernel performs addressing, online Softmax, and AMD Instinct matrix scheduling together.*
 
@@ -652,7 +652,7 @@ Read block_tables
 
 FlashInfer describes itself as **a library and kernel generator for inference**, with common APIs for Attention, GEMM, and MoE.
 
-![FlashInfer as an inference library and kernel generator](../images/s04_04_paged_flash_aiter_article_img11.png)
+<img src="../images/s04_04_paged_flash_aiter_article_img11.png" width="900" alt="FlashInfer as an inference library and kernel generator">
 
 *Source Figure 11. Like AITER, FlashInfer is an engineering vehicle for algorithms and kernels rather than a third Attention algorithm.*
 
@@ -676,7 +676,7 @@ Third, it covers Prefill, Decode, and Append and includes POD-Attention, which f
 
 FA and PA can be implemented through several languages and frameworks.
 
-![Algorithms, implementation languages, platforms, and hardware are separate layers](../images/s04_04_paged_flash_aiter_article_img12.png)
+<img src="../images/s04_04_paged_flash_aiter_article_img12.png" width="900" alt="Algorithms, implementation languages, platforms, and hardware are separate layers">
 
 *Source Figure 12. Choosing CUDA, HIP, Triton, Gluon, FlyDSL, a template library, or assembly does not change the mathematical identity of FlashAttention or PagedAttention.*
 
@@ -720,7 +720,7 @@ Two details disprove a language-based taxonomy. In `pa_decode_gluon`, partition 
 
 CUDA and ROCm are platform foundations, not peers of Triton and FlyDSL. Languages and compilers generate instructions for one of those foundations, which then runs them on hardware.
 
-![The four layers from authoring language to compiler, platform, and hardware](../images/s04_04_paged_flash_aiter_article_img13.png)
+<img src="../images/s04_04_paged_flash_aiter_article_img13.png" width="900" alt="The four layers from authoring language to compiler, platform, and hardware">
 
 *Source Figure 13. Triton can target both platform foundations; FlyDSL currently lowers through ROCDL and therefore targets ROCm.*
 
@@ -728,7 +728,7 @@ CUDA and ROCm are platform foundations, not peers of Triton and FlyDSL. Language
 
 Attention's mathematical steps are short. The implementation challenge is assigning tens of thousands of threads to memory addresses without losing locality, alignment, or correctness.
 
-![A logical matrix must map onto one linear memory address space](../images/s04_04_paged_flash_aiter_article_img14.png)
+<img src="../images/s04_04_paged_flash_aiter_article_img14.png" width="900" alt="A logical matrix must map onto one linear memory address space">
 
 *Source Figure 14. Shape states how large the logical object is; stride states how far an address advances along each dimension.*
 
@@ -795,7 +795,7 @@ Changing a tile from `64×64` to `32×128` in hand-written C++ can require re-de
 
 The FlyDSL repository expands the name as **Flexible layout python DSL**: `Fly` comes from “Flexible layout,” not the verb “fly.” It controls how a kernel is authored, not what mathematical operation the model requests.
 
-![FlyDSL belongs at the kernel-authoring layer](../images/s04_04_paged_flash_aiter_article_img15.png)
+<img src="../images/s04_04_paged_flash_aiter_article_img15.png" width="900" alt="FlyDSL belongs at the kernel-authoring layer">
 
 *Source Figure 15. Model semantics select the operation, a framework selects a backend, a library selects a concrete kernel, and a language such as FlyDSL is how that kernel was written.*
 
@@ -844,7 +844,7 @@ The multiple candidate paths in AITER look like parallel engineering options res
 
 In `--attention-backend aiter`, backend means a concrete implementation behind a common runtime interface. The Attention operation itself does not acquire a web-style frontend and backend. The software stack uses the word at several layers:
 
-![Three distinct meanings of backend in the Attention software stack](../images/s04_04_paged_flash_aiter_article_img16.png)
+<img src="../images/s04_04_paged_flash_aiter_article_img16.png" width="900" alt="Three distinct meanings of backend in the Attention software stack">
 
 *Source Figure 16. Framework backend selection, compiler frontend/backend, and a library's internal backend are separate decisions.*
 
@@ -900,7 +900,7 @@ The ecosystem uses frontend for several unrelated layers, none of which is an �
 | Compiler frontend | Language used to author a kernel | Compiler backend generating machine code |
 | Attention call site | The common call in model code | Implementation selected by `--attention-backend` |
 
-![Frontend meanings at language, process, compiler, and call-interface layers](../images/s04_04_paged_flash_aiter_article_img17.png)
+<img src="../images/s04_04_paged_flash_aiter_article_img17.png" width="900" alt="Frontend meanings at language, process, compiler, and call-interface layers">
 
 *Source Figure 17. SGLang's language frontend and vLLM's API-server frontend both sit above runtime Attention backend selection.*
 
@@ -1035,7 +1035,7 @@ Experts: each selected expert processes the token
 Weight and combine the outputs from multiple experts
 ```
 
-![One token traverses Attention, routing, selected experts, and result combination](../images/s05_05_tp_vs_ep_article_img01.png)
+<img src="../images/s05_05_tp_vs_ep_article_img01.png" width="900" alt="One token traverses Attention, routing, selected experts, and result combination">
 
 *Source Figure 1. Attention naturally fits TP because ranks cooperate on one matrix computation; independent experts naturally fit EP because each expert can reside on a different rank.*
 
@@ -1051,7 +1051,7 @@ Both forms of parallelism can operate in the same layer.
 
 Tensor Parallelism divides a weight matrix along a dimension and assigns each shard to a rank. Every rank computes only part of the same matrix operation.
 
-![Tensor Parallelism divides one matrix operation across ranks](../images/s05_05_tp_vs_ep_article_img02.png)
+<img src="../images/s05_05_tp_vs_ep_article_img02.png" width="900" alt="Tensor Parallelism divides one matrix operation across ranks">
 
 *Source Figure 2. Each TP rank produces a partial result for the same request.*
 
@@ -1074,7 +1074,7 @@ Each result is one partial sum, not the final $Y$. Before the next layer can con
 
 Expert Parallelism starts from the many independent experts already present in an MoE layer. Rather than splitting one expert, it assigns complete experts to different ranks.
 
-![Expert Parallelism places complete experts on different ranks](../images/s05_05_tp_vs_ep_article_img03.png)
+<img src="../images/s05_05_tp_vs_ep_article_img03.png" width="900" alt="Expert Parallelism places complete experts on different ranks">
 
 *Source Figure 3. A token moves to the ranks that own its selected experts, then expert outputs return for combination.*
 
@@ -1100,7 +1100,7 @@ Every source rank can send different token counts to every destination and recei
 
 In `top-k`, `k` is the number of experts selected for each token.
 
-![Top-k creates multiple logical expert assignments per token](../images/s05_05_tp_vs_ep_article_img04.png)
+<img src="../images/s05_05_tp_vs_ep_article_img04.png" width="900" alt="Top-k creates multiple logical expert assignments per token">
 
 *Source Figure 4. With 64 total experts, top-k determines how many complete expert tasks each token creates.*
 
@@ -1134,7 +1134,7 @@ This means 1,000 tokens create 4000 expert assignments. **It does not mean that 
 
 ### TP and EP compared
 
-![Tensor and Expert Parallelism comparison](../images/s05_05_tp_vs_ep_article_img05.png)
+<img src="../images/s05_05_tp_vs_ep_article_img05.png" width="900" alt="Tensor and Expert Parallelism comparison">
 
 *Source Figure 5. The primitive follows from what is partitioned and what each rank produces.*
 
@@ -1166,7 +1166,7 @@ Each rank simultaneously receives the same amount of data
 
 Here `P` is the number of ranks. The factor of two comes from two phases:
 
-![Ring AllReduce consists of ReduceScatter followed by AllGather](../images/s05_05_tp_vs_ep_article_img06.png)
+<img src="../images/s05_05_tp_vs_ep_article_img06.png" width="900" alt="Ring AllReduce consists of ReduceScatter followed by AllGather">
 
 *Source Figure 6. One phase reduces and scatters shards; the second gathers the complete result.*
 
@@ -1218,7 +1218,7 @@ After canceling the shared `(P-1)/P` factor:
 EP / TP = k / 2
 ```
 
-![The teaching model crosses over at top-k equals two](../images/s05_05_tp_vs_ep_article_img07.png)
+<img src="../images/s05_05_tp_vs_ep_article_img07.png" width="900" alt="The teaching model crosses over at top-k equals two">
 
 *Source Figure 7. This ratio is derived from the listed assumptions, not measured performance and not a universal MoE law.*
 
@@ -1263,7 +1263,7 @@ The isolated `4A` and `2kA` terms are insufficient.
 
 Substituting rank count `P` into `2A(P-1)/P` gives:
 
-![Per-rank ring AllReduce send volume approaches two A](../images/s05_05_tp_vs_ep_article_img08.png)
+<img src="../images/s05_05_tp_vs_ep_article_img08.png" width="900" alt="Per-rank ring AllReduce send volume approaches two A">
 
 *Source Figure 8. Expanding TP from 8 to 16 increases this per-rank byte accounting by only about 7%, but synchronization frequency and tail latency still make cross-node TP difficult.*
 
@@ -1281,7 +1281,7 @@ TP's cross-node problem is not unbounded byte growth. Collectives recur on the c
 
 Without EP, expert GEMMs can become narrow and fragmented.
 
-![EP trades communication for complete experts and healthier GEMM shapes](../images/s05_05_tp_vs_ep_article_img09.png)
+<img src="../images/s05_05_tp_vs_ep_article_img09.png" width="900" alt="EP trades communication for complete experts and healthier GEMM shapes">
 
 *Source Figure 9. Full expert matrices improve weight locality and matrix shape even though tokens must move to expert owners.*
 
@@ -1315,7 +1315,7 @@ Large MoE deployments commonly keep Attention on TP, place experts primarily thr
 
 ### TP commonly stays within a node; EP can span nodes
 
-![TP and EP stress different parts of the fabric](../images/s05_05_tp_vs_ep_article_img10.png)
+<img src="../images/s05_05_tp_vs_ep_article_img10.png" width="900" alt="TP and EP stress different parts of the fabric">
 
 *Source Figure 10. Cross-node EP is possible, but it is not latency-insensitive.*
 
@@ -1365,7 +1365,7 @@ EP → MoE Experts
 
 EP changes which expert receives a token. It does not change KV-head ownership.
 
-![EP routing and Attention KV ownership belong to different groups](../images/s05_05_tp_vs_ep_article_img11.png)
+<img src="../images/s05_05_tp_vs_ep_article_img11.png" width="900" alt="EP routing and Attention KV ownership belong to different groups">
 
 *Source Figure 11. DP and Context Parallelism can subdivide an Attention TP domain in the cited runtime; EP is not part of that formula.*
 
@@ -1437,7 +1437,7 @@ The implementation source, not the parallelism label, determines the primitive.
 
 It is inaccurate to say that communication has exactly nine primitives. The Message Passing Interface (MPI) includes Barrier, AllToAllv, neighborhood collectives, and other variants. The following are common foundation actions in GPU inference:
 
-![Nine common communication actions in GPU inference](../images/s05_05_tp_vs_ep_article_img12.png)
+<img src="../images/s05_05_tp_vs_ep_article_img12.png" width="900" alt="Nine common communication actions in GPU inference">
 
 *Source Figure 12. This is a practical subset, not an exhaustive taxonomy.*
 
@@ -1569,7 +1569,7 @@ Keep three layers separate:
 | Tensor shape | Q/K/V widths and head organization | **No** |
 | Kernel execution | Tiling, movement, reuse, and computation schedule | **Yes** |
 
-![Model mathematics, tensor shape, and kernel execution are separate layers](../images/s13_13_why_dsl_attention_article_img03.png)
+<img src="../images/s13_13_why_dsl_attention_article_img03.png" width="900" alt="Model mathematics, tensor shape, and kernel execution are separate layers">
 
 *Source Figure 1. CuTe DSL and FlyDSL primarily change the third layer. A new execution plan must preserve model semantics and shape.*
 
@@ -1634,7 +1634,7 @@ $$
 \frac{384-320}{384}=16.67\%
 $$
 
-![Asymmetric K and V dimensions versus a padded equal-width route](../images/s13_13_why_dsl_attention_article_img04.png)
+<img src="../images/s13_13_why_dsl_attention_article_img04.png" width="900" alt="Asymmetric K and V dimensions versus a padded equal-width route">
 
 *Source Figure 2. The percentages are deterministic shape arithmetic. They do not claim a 16.67% end-to-end model speedup.*
 
@@ -1654,7 +1654,7 @@ Peak kernels commonly constrain tile dimensions, wave or warp ownership, per-thr
 
 > A general kernel provides coverage. A specialized kernel tries to saturate the hardware on one important shape.
 
-![General kernels prioritize coverage while specialized DSL kernels retune a hot shape](../images/s13_13_why_dsl_attention_article_img05.png)
+<img src="../images/s13_13_why_dsl_attention_article_img05.png" width="900" alt="General kernels prioritize coverage while specialized DSL kernels retune a hot shape">
 
 *Source Figure 3. Specialization is justified by an uncovered or underperforming production shape, not by the DSL label itself.*
 
@@ -1759,7 +1759,7 @@ tensor allocation base address + offset × dtype_bytes
 
 The runtime and allocator determine the allocation base. The DSL layout controls the coordinate-to-relative-offset mapping within the tensor. It does not select an absolute address or a particular HBM chip.
 
-![The same logical coordinate maps to different relative offsets under different strides](../images/s13_13_why_dsl_attention_article_img01.png)
+<img src="../images/s13_13_why_dsl_attention_article_img01.png" width="900" alt="The same logical coordinate maps to different relative offsets under different strides">
 
 *Source Figure 4. Layout is a function from logical coordinates to linear offsets, not a picture of matrix appearance. Equal Shape with different Stride changes access order.*
 
@@ -1895,7 +1895,7 @@ Relative offset for each logical element
 → Copy atom width for each transfer
 ```
 
-![Thread-value ownership directs each lane, while copy operations move data through HBM, LDS, and VGPR](../images/s13_13_why_dsl_attention_article_img02.png)
+<img src="../images/s13_13_why_dsl_attention_article_img02.png" width="900" alt="Thread-value ownership directs each lane, while copy operations move data through HBM, LDS, and VGPR">
 
 *Source Figure 5. The left side is compile-time ownership mapping; the right side is the real runtime data path. `partition_S/D` creates views rather than memory tiers.*
 
@@ -1931,7 +1931,7 @@ Register: the toolbox in a worker's hands
 MFMA: performs the actual matrix multiply-accumulate
 ```
 
-![GPU data path from global memory through shared storage and registers to matrix units](../images/s13_13_why_dsl_attention_article_img06.png)
+<img src="../images/s13_13_why_dsl_attention_article_img06.png" width="900" alt="GPU data path from global memory through shared storage and registers to matrix units">
 
 *Source Figure 6. NVIDIA terminology commonly describes GMEM→SMEM/RMEM→MMA; AMD commonly describes HBM/GMEM→LDS/VGPR→MFMA.*
 
@@ -1996,7 +1996,7 @@ Kernel C reads HBM again
 
 Fusion can retain intermediates in registers or LDS and reduce launches and HBM traffic. Excessive fusion can increase register pressure and reduce occupancy, so the boundary must be measured on the real shape.
 
-![Six concrete optimization mechanisms available to a kernel engineer](../images/s13_13_why_dsl_attention_article_img07.png)
+<img src="../images/s13_13_why_dsl_attention_article_img07.png" width="900" alt="Six concrete optimization mechanisms available to a kernel engineer">
 
 *Source Figure 7. The diagram is a mechanism map, not a measured allocation of gains among mechanisms.*
 
@@ -2023,7 +2023,7 @@ A disciplined path for a new shape is:
 
 “Begin with a DSL” does not mean only a DSL can implement the mathematics. It means a DSL can be the fastest engineering entry when existing kernels do not cover a critical special shape.
 
-![Decision path from existing kernels to DSL specialization and lower-level implementation](../images/s13_13_why_dsl_attention_article_img08.png)
+<img src="../images/s13_13_why_dsl_attention_article_img08.png" width="900" alt="Decision path from existing kernels to DSL specialization and lower-level implementation">
 
 *Source Figure 8. Reuse an existing kernel first; specialize only when a high-value shape is missing or its hot-path performance is insufficient.*
 
@@ -2167,7 +2167,7 @@ Instead, weight loading can fail before the service accepts a request. The contr
 
 This chapter distinguishes the model's kinds of “head,” explains why Query heads remain divisible while KV heads do not, traces the additional computation and communication required to split inside one KV head, shows how DP avoids that change, and maps TP8/DP4/EP32 onto the same 32 ranks.
 
-![Attention heads, the LM head, and MTP modules are different partitionable objects](../images/s14_14_head_limit_tp_dp_ep_article_img01.png)
+<img src="../images/s14_14_head_limit_tp_dp_ep_article_img01.png" width="900" alt="Attention heads, the LM head, and MTP modules are different partitionable objects">
 
 *Source Figure 1. Sharing the word “head” does not make these modules interchangeable in a parallelism constraint.*
 
@@ -2238,7 +2238,7 @@ $$
 
 Multi-Query Attention (MQA) has one KV group. Multi-Head Attention (MHA) gives Q, K, and V equal head counts. Global Attention's `GA` must not be confused with GQA.
 
-![MHA, GQA, and MQA classify Q-to-KV sharing rather than Attention range](../images/s14_14_head_limit_tp_dp_ep_article_img02.png)
+<img src="../images/s14_14_head_limit_tp_dp_ep_article_img02.png" width="900" alt="MHA, GQA, and MQA classify Q-to-KV sharing rather than Attention range">
 
 *Source Figure 2. Hybrid Global/SWA scope and MHA/GQA/MQA sharing are independent classification axes.*
 
@@ -2268,7 +2268,7 @@ V:   8 ÷ 16 = 0.5 head / rank   unsupported on the current path
 
 K and V are the controlling failure, not Q and not the LM head.
 
-![TP8 assigns complete KV heads while TP16 would require half-head ownership](../images/s14_14_head_limit_tp_dp_ep_article_img03.png)
+<img src="../images/s14_14_head_limit_tp_dp_ep_article_img03.png" width="900" alt="TP8 assigns complete KV heads while TP16 would require half-head ownership">
 
 *Source Figure 3. The failure is not insufficient hardware; the cited path assigns complete KV heads and cannot evenly place eight groups on sixteen Attention ranks.*
 
@@ -2314,7 +2314,7 @@ ceil((3392 × 8) ÷ 128) = ceil(27136 ÷ 128) = 212
 
 Source: SGLang MiMo-V2.5-Pro day-0 support, <https://github.com/sgl-project/sglang/pull/23808>
 
-![Splitting one KV head adds reductions and changes every downstream data contract](../images/s14_14_head_limit_tp_dp_ep_article_img04.png)
+<img src="../images/s14_14_head_limit_tp_dp_ep_article_img04.png" width="900" alt="Splitting one KV head adds reductions and changes every downstream data contract">
 
 *Source Figure 4. Head-dimension partitioning is implementable, but it requires pre-Softmax reduction plus redesigned V output, KV layout, checkpoint loading, and Attention kernels.*
 
@@ -2419,7 +2419,7 @@ The LM head is an output matrix. A runtime can shard its vocabulary dimension, r
 
 Vocabulary size 152,576 happens to divide by 8 and 32. Even if it did not, common runtimes can pad vocabulary rows. It is not the control point in the cited fused-QKV startup failure.
 
-![The same 32 ranks form four TP8 Attention groups and one EP32 expert domain](../images/s14_14_head_limit_tp_dp_ep_article_img05.png)
+<img src="../images/s14_14_head_limit_tp_dp_ep_article_img05.png" width="900" alt="The same 32 ranks form four TP8 Attention groups and one EP32 expert domain">
 
 *Source Figure 5. DP replicates the common Attention path by group, while EP32 stores one globally distributed pool of 384 experts.*
 
@@ -2450,7 +2450,7 @@ EP32 expands the expert-weight domain; it does not spread one request's KV cache
 
 PD disaggregation is the explicit exception. When Prefill and Decode run on different servers, a transport engine such as Mooncake hands the completed KV cache to the Decode node. This is a point-to-point KV transfer at a role boundary, **not a per-layer EP AllToAll**.
 
-![Token hidden states follow EP routing while KV cache follows request ownership](../images/s14_14_head_limit_tp_dp_ep_article_img06.png)
+<img src="../images/s14_14_head_limit_tp_dp_ep_article_img06.png" width="900" alt="Token hidden states follow EP routing while KV cache follows request ownership">
 
 *Source Figure 6. KV crosses nodes during a separate PD handoff, not because EP routes each layer's hidden states.*
 
@@ -2491,7 +2491,7 @@ EP does not partition Q/K/V heads. It distributes complete experts:
 
 The Router selects experts, dispatch sends tokens to their ranks, and combine returns the results to the originating Attention group.
 
-![TP partitions a computation, DP partitions requests, and EP partitions experts](../images/s14_14_head_limit_tp_dp_ep_article_img07.png)
+<img src="../images/s14_14_head_limit_tp_dp_ep_article_img07.png" width="900" alt="TP partitions a computation, DP partitions requests, and EP partitions experts">
 
 *Source Figure 7. The three axes can coexist within one model layer and over the same physical ranks.*
 

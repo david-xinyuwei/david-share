@@ -1,8 +1,6 @@
 # MedImageParse - AI Medical Imaging Agent (Detailed Guide)
 
-[中文](GUIDE_CN.md) · back to the [README](../readme.md) ([中文 README](../README-CN.md))
-
-> **Author**: Xinyu Wei (魏新宇) — Microsoft AI Lead Senior System Engineer
+[中文](GUIDE_CN.md) · back to the [README](../readme.md)
 
 ## Intelligent Medical Image Analysis with Natural Language Understanding
 
@@ -11,36 +9,36 @@
 An enterprise-grade **AI Agent** for medical image segmentation powered by Azure AI Foundry.  
 Supports **2D/3D medical imaging** with **conversational natural language prompts** for ophthalmology, radiology, and pathology applications.
 
-**Quick Links**: [🚀 Quick Start](#-quick-start) • [📖 Documentation](#-documentation) • [💡 Examples](#-how-to-use)
+**Quick Links**: [🚀 Quick Start](#quick-start) • [📖 Documentation](#documentation) • [💡 Examples](#how-to-use)
 
 ---
 
-## 🎬 Demo Video
+## Demo Video
 
 https://github.com/user-attachments/assets/<resource-id>
 
 ---
 
-## ✨ Features
+## Features
 
-### 🤖 AI Agent Capabilities
+### AI Agent Capabilities
 - **Conversational Interface** - Interact with medical images using natural language
 - **Intelligent Understanding** - Automatically interprets medical terminology and context
 - **Multi-Modal Analysis** - Seamlessly handles 2D images and 3D volumes
 - **Autonomous Task Execution** - From prompt to segmentation, fully automated
 
-### 🔬 Medical Imaging Support
+### Medical Imaging Support
 - **2D Images** - PNG, JPG for pathology, X-rays, fundus photography
 - **3D Volumes** - NIfTI format for CT, MRI scans
 - **Interactive Visualization** - Real-time preview with 3D slice browsing
 - **Multiple Objects** - Segment multiple anatomical structures simultaneously
 
-### 🌐 User Experience
+### User Experience
 - **Bilingual UI** - Full Chinese and English support
 - **Conversational Prompts** - "segment the liver", "find the tumor", "analyze retinal vessels"
 - **Visual Feedback** - Instant preview and result validation
 
-### 🔒 Enterprise Features
+### Enterprise Features
 - **Production-Ready** - Azure Entra ID authentication, Key Vault, HTTPS-only
 - **One-Click Deployment** - Deploy entire stack with `azd up`
 - **Observability** - Application Insights with distributed tracing
@@ -56,7 +54,7 @@ https://github.com/user-attachments/assets/<resource-id>
 
 ---
 
-## 📦 Prerequisites
+## Prerequisites
 
 ### 1. Azure Subscription
 ⚠️ **Paid subscription required** (free/trial subscriptions do NOT work)
@@ -91,7 +89,7 @@ The repository includes sample images in `test_images/` for testing:
 
 ---
 
-## 🚀 Quick Start
+## Quick Start
 
 ### Deploy to Azure (Recommended)
 
@@ -149,7 +147,7 @@ After the application starts, enter your ML endpoints in the UI sidebar.
 
 ---
 
-## 💡 How to Use
+## How to Use
 
 ### 2D Image Segmentation
 
@@ -187,7 +185,7 @@ After the application starts, enter your ML endpoints in the UI sidebar.
 
 ---
 
-## 🔧 Configuration
+## Configuration
 
 ### ML Endpoint Configuration
 
@@ -206,7 +204,7 @@ The application (`app_clean.py`) uses a **UI-based configuration** approach:
 
 ---
 
-## 🐛 Troubleshooting
+## Troubleshooting
 
 ### Common Issues
 
@@ -217,7 +215,7 @@ Common causes in order of likelihood:
 1. **Resource Providers Not Registered** ⭐ (Most Common)
    
    **Solution: Register via Azure Portal (Recommended)**
-   ```
+   ```text
    Azure Portal → Subscriptions → [Your Subscription] 
    → Settings → Resource providers → Register these:
    
@@ -315,7 +313,7 @@ done
 
 ---
 
-## 🔒 Security Features
+## Security Features
 
 - ✅ HTTPS-only (TLS 1.2+)
 - ✅ No hardcoded secrets - all configuration via UI
@@ -331,7 +329,7 @@ done
 
 ---
 
-## 📚 Documentation
+## Documentation
 
 - [Model Deployment Guide](model-deployment-guide.md) - **START HERE** if models not deployed yet
 - [Application Deployment Guide](deployment-guide.md) - Detailed deployment instructions
@@ -340,13 +338,13 @@ done
 
 ---
 
-## 📄 License
+## License
 
 MIT License - see [LICENSE](../LICENSE)
 
 ---
 
-## 👨‍💻 Author
+## Author
 
 **Developed by Xinyuwei**
 
@@ -354,7 +352,7 @@ For questions or issues, please open an issue on GitHub.
 
 ---
 
-## 🙏 Acknowledgments
+## Acknowledgments
 
 - Microsoft Azure AI team for MedImageParse models
 - Azure Machine Learning team
@@ -362,7 +360,7 @@ For questions or issues, please open an issue on GitHub.
 
 ---
 
-## 🔗 Related Projects
+## Related Projects
 
 - **[BiomedParse Fine-Tuning Guide](../BiomedParse-Fine-Tuning/)** - If the pre-trained model doesn't meet your accuracy requirements, follow this guide to fine-tune BiomedParse on your custom medical imaging data. Includes 2D/3D training scripts and experiment results showing up to +81% Dice improvement.
 

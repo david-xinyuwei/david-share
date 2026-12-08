@@ -1,6 +1,6 @@
 # Azure GPU VM 选型指南与 Performance Benchmark（性能基准测试）
 
-[![Area: Deep Learning](https://img.shields.io/badge/Area-Deep%20Learning-0078D4)](../../README.MD) ![Type: Code](https://img.shields.io/badge/Type-Code-2E7D32) ![Language: English · 中文](https://img.shields.io/badge/Language-English%20%C2%B7%20%E4%B8%AD%E6%96%87-8250DF) [![License: MIT](https://img.shields.io/badge/License-MIT-yellow)](../../../LICENSE)
+[English](README.md) · 返回 [Azure-GPU-Selection-and-Capacity-Planning README](../README_CN.md)
 
 > 全面的 GPU 硬件分析、VM 选型指南和跨 RTX PRO 6000 BSE (Blackwell)、H100 NVL (Hopper)、A100 PCIe (Ampere)、A10 (Ampere) 性能基准测试
 
@@ -22,7 +22,7 @@
 | **框架** | vLLM, SGLang, torch.compile, Diffusers |
 
 
-## 📖 目录
+## 目录
 
 **第一部分：GPU 硬件与选型**
 1. [核心理念：GPU 不仅仅是"算力"](#核心理念gpu-不仅仅是算力)
@@ -56,7 +56,7 @@
 21. [实际场景选型案例](#实际场景选型案例)
 22. [部署指南](#部署指南)
 23. [四款 GPU 综合对比](#四款-gpu-综合对比)
-24. [仓库结构与快速开始](#-仓库结构与快速开始)
+24. [仓库结构与快速开始](#仓库结构与快速开始)
 25. [测试环境](#测试环境)
 26. [参考资料](#参考资料)
 
@@ -78,7 +78,7 @@
 
 **GPU = 多种专用硬件单元的组合**
 
-```
+```text
 ┌─────────────────────────────────────────────────────────────────┐
 │                         NVIDIA GPU                               │
 ├─────────────────┬─────────────────────┬─────────────────────────┤
@@ -283,7 +283,7 @@
 
 #### 决策流程图
 
-```
+```text
                     ┌─────────────────────┐
                     │   你的任务是什么？    │
                     └──────────┬──────────┘
@@ -335,7 +335,7 @@
 > **一句话**：TF32 不是数据类型，而是 Tensor Core 的"隐身加速模式"——你写 FP32，硬件暗中用 TF32 算，快 8-10 倍，精度损失 <0.1%。
 
 **工作原理**：
-```
+```text
 torch.float32 → Ampere+ 自动截断为 TF32 (19-bit) 做乘法 → 结果回到 FP32
 ```
 
@@ -415,7 +415,7 @@ sequenceDiagram
 
 **执行流程对比**:
 
-```
+```text
 ┌─────────────────────────────────────────────────────────────────────────────┐
 │ A100 (Ampere SM80) - 无原生 FP8                                              │
 │ FP8 权重 ──→ [Marlin 反量化] ──→ BF16 ──→ [BF16 Tensor Core] ──→ 输出       │
@@ -431,7 +431,7 @@ sequenceDiagram
 └─────────────────────────────────────────────────────────────────────────────┘
 ```
 
-#### 🔥 关键发现摘要
+#### 关键发现摘要
 
 | GPU | 架构 | FP8 Prefill vs BF16 | FP8 Decode vs BF16 | 建议 |
 |---|---|---|---|---|
@@ -655,7 +655,7 @@ flowchart TB
 
 #### 为什么运行时和预量化 FP8 速度相同？
 
-```
+```text
 运行时 FP8:
   BF16 权重 → [运行时 BF16→FP8 量化] → FP8 → [推理内核] → 输出
                ↑ 在模型加载时发生
@@ -790,7 +790,7 @@ quadrantChart
 | **NVFP4 (W4A4)** | Qwen3-14B-NVFP4 | 102,400 | 25,600 | 9.22s | **2,777 tok/s** |
 | **FP8 (W8A8)** | Qwen3-14B-FP8 | 102,400 | 25,600 | 12.75s | **2,009 tok/s** |
 
-```
+```text
 NVFP4 vs FP8 输出吞吐量 (Qwen3-14B, RTX PRO 6000 Blackwell)
 ══════════════════════════════════════════════════════════════════
 NVFP4 (W4A4)    ██████████████████████████████████████████  2,777 tok/s (+38%)
@@ -805,7 +805,7 @@ FP8 (W8A8)      █████████████████████�
 | **可用 KV Cache** | 65.5 GiB | 60.1 GiB | +9% |
 | **推理时间** | **9.22s** | 12.75s | **-28%** |
 
-##### NVFP4 已知问题 ⚠️
+##### NVFP4 已知问题
 
 | 问题 | 原因 | 解决方案 |
 |---|---|---|
@@ -868,7 +868,7 @@ python -c "from vllm._custom_ops import cutlass_scaled_mm_supports_fp4; print(f'
 
 > ⚠️ **A100 说明**: A100 缺少原生 FP8 Tensor Core，需要 Marlin 内核回退。
 
-##### SGLang 已知问题 ⚠️
+##### SGLang 已知问题
 
 | 问题 | 原因 | 解决方案 |
 |---|---|---|
@@ -1099,7 +1099,7 @@ nvidia-smi dmon --gpm-metrics 2,3 --gpm-options m -c 4
 
 ### 四款 GPU 综合对比
 
-#### 🏆 场景推荐
+#### 场景推荐
 
 | 使用场景 | 推荐 GPU | 原因 |
 |---|---|---|
@@ -1146,9 +1146,9 @@ nvidia-smi dmon --gpm-metrics 2,3 --gpm-options m -c 4
 
 ---
 
-### 📦 仓库结构与快速开始
+### 仓库结构与快速开始
 
-```
+```text
 NC-RTX-Pro-6000V6-BSE-Benchmark/
 ├── README.md                      # 英文文档
 ├── README-CN.md                   # 中文文档（本文件）

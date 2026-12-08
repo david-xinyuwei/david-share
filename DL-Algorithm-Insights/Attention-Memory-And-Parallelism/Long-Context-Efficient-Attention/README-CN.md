@@ -1,13 +1,11 @@
 # 长上下文高效注意力：DeepSeek-V4 的 CSA + HCA
 
-> **Author**: 魏新宇 (Xinyu Wei) — Microsoft AI Lead Senior System Engineer
-
-[English](README.md) | 中文版
-
 [![DeepSeek-V4](https://img.shields.io/badge/Paper-DeepSeek--V4-blue.svg)](https://huggingface.co/deepseek-ai/DeepSeek-V4-Pro/blob/main/DeepSeek_V4.pdf)
 [![Azure H100](https://img.shields.io/badge/GPU-Azure%20H100%20NVL-green.svg)](https://learn.microsoft.com/en-us/azure/virtual-machines/nc-h100-v5-series)
 [![PyTorch](https://img.shields.io/badge/Framework-PyTorch%202.7-orange.svg)](https://pytorch.org/)
 [![KV-Cache-Deep-Dive](https://img.shields.io/badge/配套-KV--Cache--Deep--Dive-purple.svg)](https://github.com/david-xinyuwei/david-share/tree/master/Deep-Learning/KV-Cache-Deep-Dive)
+
+作者：魏新宇 · [English](README.md) · 返回 [Attention-Memory-And-Parallelism README](../README-CN.md)
 
 DeepSeek-V4 如何用 Compressed Sparse Attention (CSA) 和 Heavily Compressed Attention (HCA) 压缩百万 Token 上下文——KV Cache 优化的第三维度。
 
@@ -153,7 +151,7 @@ CSA 分 4 个阶段，每个阶段解决流水线中的一个具体问题。在�
 
 假设我们正在生成第 128,001 个 Token，KV Cache 已经存了 128K Token 的上下文。在一个 CSA 层中会发生什么：
 
-```
+```text
 输入：128,000 条 KV 记录（每个之前的 Token 一条）
   │
   │ Stage 1：块压缩（m=4）
@@ -208,7 +206,7 @@ CSA 分 4 个阶段，每个阶段解决流水线中的一个具体问题。在�
 
 **数学公式**（论文公式 9-12）：
 
-```
+```text
 对每个 m Token 块 [h_1, ..., h_m]:
   KV Entries:   C  = W_kv  × H          # (B, N, c)
   Gate Scores:  Z  = W_gate × H + APE   # (B, N, c)，APE = 学习式位置偏置
@@ -234,7 +232,7 @@ Lightning Indexer 用 **FP4 精度**为每个压缩块打分，只保留 Top-k �
 
 **数学公式**（论文公式 13-17）：
 
-```
+```text
 Latent Q:    c_t^Q = W_DQ × h_t                    # MLA 风格低秩 Q
 Index Q:     q_t^I = W_IUQ × c_t^Q                 # 上投影到 Indexer 空间
 Score:       I(t,s) = Σ_h w_h · ReLU(q_h · K_s)    # 每个压缩块 s 的得分
@@ -251,7 +249,7 @@ Lightning Indexer 是**选择路径**，不是最终 Attention 路径。官方�
 
 选出 Top-k 压缩块后，CSA 用 MQA（Multi-Query Attention）——所有 Query Heads 共享同一份压缩 KV。
 
-```
+```text
 Gather:    KV_selected = compressed_kv[topk_idx] ∪ window_kv
                          (k 个稀疏选中 + window_size 个近期 Token)
 Attention: o = softmax(q × KV_selected^T / √d) × KV_selected + attn_sink
@@ -267,7 +265,7 @@ Attention: o = softmax(q × KV_selected^T / √d) × KV_selected + attn_sink
 
 CSA 用分组低秩分解：
 
-```
+```text
 对每组 g:  o_g = head_outputs_g × W_oa[g]   # 分组低秩下投影
            final = concat(o_g) × W_ob        # 共享上投影
 ```
@@ -309,7 +307,7 @@ CSA 的 Top-k=64 选择擅长找到最相关的段落，但可能漏掉分散在
 
 同样的场景：生成第 128,001 个 Token，但这次是 HCA 层而不是 CSA 层。
 
-```
+```text
 输入：128,000 条 KV 记录
   │
   │ Stage 1：重度压缩（m'=64）
@@ -371,7 +369,7 @@ CSA 像狙击枪——准但窄；HCA 像广角镜头——看得全但分辨率
 
 ### 数学公式（论文公式 20-23）
 
-```
+```text
 Compress:  与 CSA Stage 1 相同，但用 m' 而非 m
            HCA_KV ∈ R^(B × N/m' × c)
 Attention: o = softmax(q × HCA_KV^T / √d) × HCA_KV + window 贡献
@@ -382,7 +380,7 @@ Attention: o = softmax(q × HCA_KV^T / √d) × HCA_KV + window 贡献
 
 DeepSeek-V4 不是单纯用 CSA 或 HCA，而是逐层交替配置。具体每层用哪种通过 `args.compress_ratios[layer_id]` 配置。典型的模式是这样的：
 
-```
+```text
 Layer 0:  CSA (ratio=4)   → 精确搜索：找出 64 个最相关的块
 Layer 1:  HCA (ratio=64)  → 全局扫描：粗略看一遍全部
 Layer 2:  CSA (ratio=4)   → 用不同的 Query 再精确搜索一次

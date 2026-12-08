@@ -23,7 +23,7 @@
 | **框架** | PyTorch |
 
 
-## 🌟 微软医疗 AI 的"三驾马车"
+## 微软医疗 AI 的"三驾马车"
 
 在开始微调之前，了解 BiomedParse 在微软医疗 AI 版图中的定位非常有帮助。它们构成了覆盖不同模态的**"三驾马车"**：
 
@@ -37,7 +37,7 @@
 
 ---
 
-## 🎯 结果摘要
+## 结果摘要
 
 | 实验 | 模式 | 任务 | 微调前 Dice | 微调后 Dice | **提升** |
 |:---:|:---:|:---:|:---:|:---:|:---:|
@@ -52,11 +52,11 @@
 
 ---
 
-## 📊 详细结果
+## 详细结果
 
 ### 2D CT 器官分割
 
-![2D Comparison](https://github.com/david-xinyuwei/david-share/blob/master/Multimodal-Models/MedImageParse/BiomedParse-Fine-Tuning/images/biomedparse_2d_comparison.png)
+<img src="../../../../Multimodal-Models/MedImageParse/BiomedParse-Fine-Tuning/images/biomedparse_2d_comparison.png" width="577" alt="2D Comparison">
 
 *GT=绿色，微调前=橙色，微调后=青色。"微调前"模型提供了基准分割能力（Dice ~42%），而"微调后"模型显著提升了分割精度（Dice ~91%）。*
 
@@ -72,7 +72,7 @@
 
 ### 3D 肾上腺分割
 
-![3D Comparison](https://github.com/david-xinyuwei/david-share/blob/master/Multimodal-Models/MedImageParse/BiomedParse-Fine-Tuning/images/biomedparse_3d_comparison.png)
+<img src="../../../../Multimodal-Models/MedImageParse/BiomedParse-Fine-Tuning/images/biomedparse_3d_comparison.png" width="900" alt="3D Comparison">
 
 *绿色=正确，红色=假阳性，橙色=漏检区域*
 
@@ -84,7 +84,7 @@
 
 ---
 
-## 🚀 快速开始
+## 快速开始
 
 ### 2D 微调
 
@@ -117,11 +117,11 @@ python finetune_3d.py
 
 ---
 
-## 📁 数据格式
+## 数据格式
 
 ### 2D 数据结构
 
-```
+```text
 data_dir/
 ```
 
@@ -131,7 +131,7 @@ data_dir/
 
 ---
 
-## 🏗️ 架构
+## 架构
 
 ```mermaid
 graph TD
@@ -166,7 +166,7 @@ graph LR
 
 ---
 
-## ⚠️ 已知问题与解决方案
+## 已知问题与解决方案
 
 ### 问题 1：图像归一化
 
@@ -224,11 +224,11 @@ DataLoader(dataset, batch_size=1)  # 不同 prompt 时使用
 ---
 
 
-## 📋 训练日志（可复现证据）
+## 训练日志（可复现证据）
 
 ### 2D 训练输出
 
-```
+```text
 ============================================================
 BiomedParse 2D Fine-tuning - CORRECT (0-255 input)
 ============================================================
@@ -260,7 +260,7 @@ Epoch  30: Loss=0.1359, Dice=91.0%
 
 ### 3D 训练输出
 
-```
+```text
 ============================================================
 BiomedParse 3D Fine-tuning - Adrenal Glands
 ============================================================
@@ -298,7 +298,7 @@ Epoch 100: Loss=0.0745, Dice=90.2%  -> 新最佳！
 
 ### 推理输出（测试集）
 
-```
+```text
 [2D 测试结果 - 微调后]
 slice025 | left kidney  | GT: 2,174px | Pred: 2,117px | Dice: 97.7%
 slice025 | right kidney | GT: 1,763px | Pred: 1,786px | Dice: 97.5%
@@ -317,7 +317,7 @@ slice035 | left kidney  | GT: 2,897px | Pred: 2,156px | Dice: 68.7%
 ```
 
 ---
-## 🖥️ 测试环境
+## 测试环境
 
 | 组件 | 值 |
 |------|-----|
@@ -338,15 +338,15 @@ slice035 | left kidney  | GT: 2,897px | Pred: 2,156px | Dice: 68.7%
 
 ---
 
-## 📁 文件结构
+## 文件结构
 
-```
+```text
 BiomedParse-Fine-Tuning/
 ```
 
 ---
 
-## 🧠 技术深度解析：工作原理
+## 技术深度解析：工作原理
 
 ### 1. 模型"眼中"的世界 (输入数据)
 与人类不同，模型看到的不是图片，而是 **4维张量 (4D Tensor)**。
@@ -359,7 +359,7 @@ BiomedParse-Fine-Tuning/
 > **关键点**：输入数据**没有**归一化到 0-1，而是保留了原始像素强度 (0-255)。
 
 <div align="center">
-  <img src="https://raw.githubusercontent.com/david-xinyuwei/david-share/master/Multimodal-Models/BiomedParse-Fine-Tuning/images/doc_tensor_view.png" width="200" alt="模拟张量视图" />
+  <img src="../../../../Multimodal-Models/MedImageParse/BiomedParse-Fine-Tuning/images/debug_tensor_view.png" width="200" alt="模拟张量视图" />
   <p><em>图示：模型眼中的数据（模拟张量视图，0-255 范围）</em></p>
 </div>
 
@@ -416,7 +416,7 @@ BiomedParse-Fine-Tuning/
 
 ---
 
-## 📚 参考资料
+## 参考资料
 
 - [BiomedParse GitHub](https://github.com/microsoft/BiomedParse)
 - [BiomedParse 论文](https://aka.ms/biomedparse-paper) - Nature Methods, 2024

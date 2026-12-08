@@ -1,10 +1,6 @@
 # Pi Agent 与 OpenClaw 架构：极简主义编码代理设计
 
-[![Area: Agents](https://img.shields.io/badge/Area-Agents-0078D4)](../../README.md) ![Type: Article](https://img.shields.io/badge/Type-Article-6E7781) ![Language: English · 中文](https://img.shields.io/badge/Language-English%20%C2%B7%20%E4%B8%AD%E6%96%87-8250DF) [![License: MIT](https://img.shields.io/badge/License-MIT-yellow)](../../../LICENSE)
-
-> **作者**: 魏新宇 (Xinyu Wei) — Microsoft AI Lead Senior System Engineer
-
-[English](README.md) | **中文**
+作者：魏新宇 · [English](README.md) · 返回 [NemoClaw-on-Azure README](../README-CN.md)
 
 >
 > **日期**: 2026 年 4 月
@@ -58,7 +54,7 @@
 
 Pi 以 **Monorepo**（`pi-mono`）形式组织，包含 7 个包，每个包职责明确：
 
-```
+```text
 pi-mono/
 ```
 
@@ -160,7 +156,7 @@ Pi 使用**业内最短的系统提示词之一** — 不到 50 行。其哲学�
 
 pi-ai 最强大的特性之一是**在同一会话中无缝切换模型**：
 
-```
+```text
 会话以 Claude Sonnet 开始
   ↓ （用户切换到 GPT-5.4）
 Thinking Blocks 自动转换：Claude 的 thinking → <thinking> 标签
@@ -276,7 +272,7 @@ You are an expert in LangGraph. When asked about...
 
 预定义的提示词模板，用户可通过关键词调用，模板支持变量：
 
-```
+```text
 /review {{file}} — 审查指定文件的问题
 /todos — 列出代码库中所有 TODO
 /control — 总结当前项目的控制流
@@ -319,7 +315,7 @@ Pi 实现了一套精巧的会话系统，超越了简单的线性聊天历史�
 
 ### 会话序列化
 
-```
+```text
 Session File (.jsonl)
 ```
 
@@ -583,7 +579,7 @@ def fibonacci(n):
 
 **Pi 的解法**：摘要化旧消息，同时保留最近的上下文和文件操作记录。
 
-```
+```text
 压缩前（200K tokens）：
 
 压缩后（~22K tokens）：
@@ -601,7 +597,7 @@ def fibonacci(n):
 
 **Pi 的解法**：两级匹配 + Unicode 归一化。
 
-```
+```text
 第 1 级：精确匹配 → content.indexOf(oldText)
   ↓（未找到？）
 第 2 级：模糊匹配 → 双侧归一化后再 indexOf

@@ -176,7 +176,7 @@ negative_reward = -0.5  # Wrong response (from failed case)
 
 ## Iteration Flow
 
-```
+```text
 V1: SFT → GRPO → Eval (78% pass)
          ↓
 V2: Feedback Training → Eval (85% pass)
@@ -188,7 +188,7 @@ V3: Feedback Training → Eval (91% pass)
 
 ## File Structure
 
-```
+```text
 aipc_flywheel/
 ├── __init__.py
 ├── generate_aipc_data_agl.py   # Stage 1: Data generation
@@ -257,7 +257,7 @@ response = client.responses.create(
 
 ---
 
-## 🧪 Experimental Validation (实验验证)
+## Experimental Validation (实验验证)
 
 > **Experiment Date**: January 3-4, 2026  
 > **Hardware**: Azure A100 80GB VM  
@@ -274,7 +274,7 @@ response = client.responses.create(
 | **GRPO V1** | **GRPO + GPT-5.2 Reward** | 50 | **2/10 (20%)** ✅ | 6.4/20 |
 | GRPO V2 | GRPO + GPT-5.2 Reward | 115 | 1/10 (10%) | 5.0/20 |
 
-### 🔑 Key Findings (关键发现)
+### Key Findings (关键发现)
 
 #### 1. Reward-Evaluation Consistency Problem (奖励-评估一致性问题)
 
@@ -339,7 +339,7 @@ flowchart LR
 
 **Pass Threshold**: Total score ≥ 60%
 
-### ✅ Corrected Closed-Loop Logic (修正后的闭环逻辑)
+### Corrected Closed-Loop Logic (修正后的闭环逻辑)
 
 The key insight is **unifying the reward signal with the evaluation standard**:
 
@@ -369,14 +369,14 @@ flowchart TB
     style U3 fill:#90EE90
 ```
 
-### ⚠️ Honest Limitations (诚实声明)
+### Honest Limitations (诚实声明)
 
 > Based on Phi-3.5 (3.8B) experiments, even with GPT-5.2 as reward model, the maximum pass rate for specialized domains is ~20%. Higher performance requires:
 > - Larger base model (7B+)
 > - More high-quality human-annotated data
 > - Domain-specific pre-training
 
-### 📝 Using GPT-5.2 Reward Function
+### Using GPT-5.2 Reward Function
 
 ```python
 from aipc_flywheel.reward_functions import create_gpt52_reward_function
@@ -400,6 +400,6 @@ trainer = GRPOTrainer(
 trainer.train()
 ```
 
-### 📖 Full Report
+### Full Report
 
 See [`EXPERIMENT-REPORT.md`](EXPERIMENT-REPORT.md) for detailed experiment logs and reproduction steps.

@@ -1,10 +1,6 @@
 # 分布式训练并行策略：DP、TP、PP、ZeRO 与 NCCL 内幕
 
-[![Area: Deep Learning](https://img.shields.io/badge/Area-Deep%20Learning-0078D4)](../../README.MD) ![Type: Code](https://img.shields.io/badge/Type-Code-2E7D32) ![Language: English · 中文](https://img.shields.io/badge/Language-English%20%C2%B7%20%E4%B8%AD%E6%96%87-8250DF) [![License: MIT](https://img.shields.io/badge/License-MIT-yellow)](../../../LICENSE)
-
-> **作者**: 魏新宇 (Xinyu Wei) — Microsoft AI Lead Senior System Engineer
-
-[English](README.md) | **中文**
+作者：魏新宇 · [English](README.md) · 返回 [LLM-Training-Fundamentals README](../README_CN.md)
 
 > **全面介绍用于大语言模型训练与推理的分布式并行策略，涵盖理论、实现与 GPU 通信内部机制。**
 
@@ -74,7 +70,7 @@
 
 所有并行策略解决的是同一个根本问题：**单个 GPU 没有足够的内存或算力来处理大模型**。但它们从不同角度切入：
 
-![并行策略概览](images/parallelism_overview.png)
+<img src="images/parallelism_overview.png" width="900" alt="并行策略概览">
 
 | 策略 | 切分对象 | 每个 GPU 处理的内容 | 通信方式 |
 |------|---------|-------------------|---------|
@@ -87,9 +83,9 @@
 
 数据并行与模型并行的关系可以用图来理解：
 
-![DP 与 MP](images/deepspeed_dp_and_tp.png)
+<img src="images/deepspeed_dp_and_tp.png" width="352" alt="DP 与 MP">
 
-![DP 与 MP 对比](images/deepspeed_mp_dp_comparison.webp)
+<img src="images/deepspeed_mp_dp_comparison.webp" width="900" alt="DP 与 MP 对比">
 
 - **DP** 有较好的计算/通信效率，但内存效率差（每个设备持有完整模型副本）。
 - **MP** 有较好的内存效率，但通信效率可能因跨分区同步而受影响。
@@ -103,7 +99,7 @@
 
 #### 工作原理
 
-```
+```text
 全局批次 = [B0, B1, B2, B3]   (例如 1024 个样本)
 
 GPU 0: 完整模型副本 → 处理 B0 (256 个样本) → 本地梯度 G0
@@ -139,7 +135,7 @@ GPU 3: 完整模型副本 → 处理 B3 (256 个样本) → 本地梯度 G3
 - **DDP**（DistributedDataParallel）：多进程，每个 GPU 独立 → 推荐
 - **FSDP**（Fully Sharded Data Parallel）：PyTorch 的 ZeRO 实现
 
-![数据并行示意图](images/pytorch_dp_diagram.png)
+<img src="images/pytorch_dp_diagram.png" width="622" alt="数据并行示意图">
 
 PyTorch 通过 `torch.nn.DataParallel` 和 `torch.nn.parallel.DistributedDataParallel` (DDP) 提供内建的数据并行支持。DDP 因在多节点环境中具备更好的可扩展性和效率而被推荐使用。
 
@@ -186,7 +182,7 @@ optimizer.step()
 
 对于线性层 `Y = XW + b`，权重矩阵 `W ∈ R^{d_in × d_out}`：
 
-```
+```text
 列并行拆分（TP=2）：
 
 W = [W_left | W_right]     (沿输出维度拆分)
@@ -200,7 +196,7 @@ GPU 1: Y_right = X × W_right    → 部分输出
 
 对于多头注意力，这更加自然，因为各头本身就是独立的：
 
-```
+```text
 32 头注意力，TP=2：
 
 GPU 0: 头 0-15  → 部分注意力输出
@@ -234,7 +230,7 @@ GPU 1: 头 16-31 → 部分注意力输出
 
 #### 为什么 TP 不切分输入数据
 
-![张量并行示意图](images/pytorch_tp_diagram.png)
+<img src="images/pytorch_tp_diagram.png" width="678" alt="张量并行示意图">
 
 在张量并行中，**输入数据通常不会被切分——每个 GPU 处理相同的输入数据**。原因如下：
 
@@ -300,7 +296,7 @@ Megatron-LM 和 DeepSpeed 等框架提供了生产级的 PyTorch 张量并行实
 
 #### 工作原理
 
-```
+```text
 94 层模型，PP=2：
 
 GPU 0（阶段 0）：第 0 ~ 46 层    ← 这些层的完整权重
@@ -314,7 +310,7 @@ GPU 1（阶段 1）：第 47 ~ 93 层   ← 这些层的完整权重
 
 朴素 PP 中，同一时间只有一个 GPU 活跃（巨大浪费）：
 
-```
+```text
 朴素 PP（无微批次）：
 
 GPU0: [F0 ][    空闲    ][B0 ]
@@ -324,7 +320,7 @@ GPU1: [空闲][F1 ][B1 ][空闲]
 
 **微批次**（GPipe/1F1B 调度）通过将批次拆分为更小的块来缓解：
 
-```
+```text
 1F1B 调度（4 个微批次）：
 
 GPU0: [F0][F1][F2][F3][B0][B1][B2][B3]
@@ -368,11 +364,11 @@ GPU1:     [F0][F1][F2][F3][B0][B1][B2][B3]
 
 **纯流水线并行：**
 
-![PP 示意图](images/pytorch_pp_diagram.png)
+<img src="images/pytorch_pp_diagram.png" width="655" alt="PP 示意图">
 
 **流水线并行结合数据并行：**
 
-![PP + DP 示意图](images/pytorch_pp_dp_diagram.png)
+<img src="images/pytorch_pp_dp_diagram.png" width="735" alt="PP + DP 示意图">
 
 #### PyTorch 实现
 
@@ -410,7 +406,7 @@ outputs = model(inputs)
 
 > **ZeRO 不是模型并行。它是内存优化的数据并行。** 每个 GPU 仍然处理不同的数据批次并用完整的模型权重计算——只是不会*一直存储*所有东西。
 
-![ZeRO 阶段](images/zero_stages.png)
+<img src="images/zero_stages.png" width="900" alt="ZeRO 阶段">
 
 #### 内存分解（FP16 模型 + Adam 优化器）
 
@@ -425,13 +421,13 @@ outputs = model(inputs)
 
 标准 DP 在 N 个 GPU 上：**每个 GPU 存储 16M** → 总内存 = 16M × N（巨大浪费！）
 
-![训练内存](images/deepspeed_memory_training.webp)
+<img src="images/deepspeed_memory_training.webp" width="811" alt="训练内存">
 
 #### ZeRO Stage 1：优化器状态分区
 
 **分区对象**：仅优化器状态 (OS)
 
-```
+```text
 4 个 GPU，模型 M：
 
 GPU 0: W (完整 2M) + G (完整 2M) + OS_0 (3M)     = 7M 字节
@@ -450,7 +446,7 @@ vs. 标准 DP：每 GPU 16M → Stage 1 节省约 56% 内存
 
 **分区对象**：优化器状态 + 梯度
 
-```
+```text
 4 个 GPU，模型 M：
 
 GPU 0: W (完整 2M) + G_0 (0.5M) + OS_0 (3M)      = 5.5M 字节
@@ -467,7 +463,7 @@ vs. 标准 DP：每 GPU 16M → Stage 2 节省约 66% 内存
 
 **分区对象**：优化器状态 + 梯度 + 参数（所有东西！）
 
-```
+```text
 4 个 GPU，模型 M：
 
 GPU 0: W_0 (0.5M) + G_0 (0.5M) + OS_0 (3M)       = 4M 字节
@@ -480,10 +476,10 @@ vs. 标准 DP：每 GPU 16M → Stage 3 节省约 75% 内存
 
 每个设备只存储 1/N 的参数：每设备 `16P/N`。前向传播通信量为 P（每个设备向 N 个设备广播 P/N），反向传播重复，再加上 P 的梯度 Reduce-Scatter。**总通信量 = 3P**，是经典 DP 的 1.5 倍。
 
-![DeepSpeed ZeRO 架构](images/deepspeed_zero3stage.png)
+<img src="images/deepspeed_zero3stage.png" width="900" alt="DeepSpeed ZeRO 架构">
 
 **ZeRO-3 如何处理前向传播**：
-```
+```text
 对于每一层 L：
   1. All-Gather：从所有 GPU 分片重建完整的 W
   2. 计算：Y = f(X, W_full)     ← 与单 GPU 完全相同的数学！
@@ -567,7 +563,7 @@ model_engine.step()
 
 这是最容易混淆的点。TP 和 ZeRO-3 都将权重拆分到多个 GPU 上。但计算模型有本质不同：
 
-![TP vs ZeRO](images/tp_vs_zero.png)
+<img src="images/tp_vs_zero.png" width="900" alt="TP vs ZeRO">
 
 | 方面 | 张量并行 (TP) | ZeRO Stage 3 |
 |------|-------------|--------------|
@@ -647,19 +643,19 @@ FSDP 是 PyTorch 对 ZeRO-3 概念的原生实现。它通过分片参数、梯�
 
 **专家并行结合数据并行 (EP=2, DP=2)：**
 
-![MoE 示意图 1](images/pytorch_moe_1.png)
+<img src="images/pytorch_moe_1.png" width="748" alt="MoE 示意图 1">
 
 **专家 + 模型并行 (EP + TP, DP=2)：**
 
-![MoE 示意图 2](images/pytorch_moe_2.png)
+<img src="images/pytorch_moe_2.png" width="697" alt="MoE 示意图 2">
 
 **专家并行 + ZeRO (EP=2, DP=2 + ZeRO)：**
 
-![MoE 示意图 3](images/pytorch_moe_3.png)
+<img src="images/pytorch_moe_3.png" width="699" alt="MoE 示意图 3">
 
 **完整专家分布 (8 个专家分布在 4 个 GPU 上)：**
 
-![MoE 示意图 4](images/pytorch_moe_4.png)
+<img src="images/pytorch_moe_4.png" width="892" alt="MoE 示意图 4">
 
 #### DeepSpeed MoE 实现
 
@@ -738,11 +734,11 @@ engine, optimizer, _, _ = deepspeed.initialize(model=model, config=ds_cfg)
 
 训练最大的模型（100B+）时，单一并行策略不够。**3D 并行**组合了三种：
 
-![3D 并行](images/3d_parallelism.png)
+<img src="images/3d_parallelism.png" width="900" alt="3D 并行">
 
 #### 如何组合
 
-```
+```text
 总 GPU 数 = TP_size × PP_size × DP_size
 
 示例：8 个 GPU，TP=2，PP=2，DP=2
@@ -811,7 +807,7 @@ engine, optimizer, _, _ = deepspeed.initialize(model=model, config=ds_cfg)
 ### 决策指南：何时使用什么
 
 #### 模型可放入单个 GPU
-```
+```text
 → 训练用 DDP（数据并行）
 → 推理用单 GPU
 ```
@@ -819,19 +815,19 @@ engine, optimizer, _, _ = deepspeed.initialize(model=model, config=ds_cfg)
 #### 模型无法放入单个 GPU
 
 **单节点（有 NVLink）**：
-```
+```text
 → 训练：先用 TP，需要的话加 ZeRO-1/2
 → 推理：TP（度数 = GPU 数量）
 ```
 
 **多节点（节点间以太网）**：
-```
+```text
 → 训练：节点内 TP + 跨节点 PP + DP 扩展
 → 推理：节点内 TP + 跨节点 PP
 ```
 
 **内存仍不足**：
-```
+```text
 → 添加 ZeRO-3（注意：Stage 3 通信量大）
 → 考虑 ZeRO-Offload（卸载到 CPU/NVMe）
 ```
@@ -860,7 +856,7 @@ Meta 的 Llama-3 405B 在 **16,384 个 H100 GPU** 上使用 3D 并行训练：
 
 #### 每 GPU 视角
 
-```
+```text
 总参数量：405B
 每 TP 组（8 个 GPU）：405B（共享，每个持有每层 1/8 的权重）
 每 PP 阶段（TP 组处理部分层）：
@@ -886,7 +882,7 @@ Meta 的 Llama-3 405B 在 **16,384 个 H100 GPU** 上使用 3D 并行训练：
 
 深度学习从下到上的架构栈：
 
-```
+```text
   +---------------------+
   |        模型         |  ← 模型层（如 Phi3-Vision）
   +---------------------+
@@ -931,7 +927,7 @@ Meta 的 Llama-3 405B 在 **16,384 个 H100 GPU** 上使用 3D 并行训练：
 - 优化器选择（SGD、Momentum、Adam、RMSProp...）
 - 速度与精度的平衡
 
-![算法挑战](images/wx-e13c1820c41c.png)
+<img src="images/wx-e13c1820c41c.png" width="434" alt="算法挑战">
 
 #### 工程挑战
 
@@ -944,7 +940,7 @@ Meta 的 Llama-3 405B 在 **16,384 个 H100 GPU** 上使用 3D 并行训练：
 - 训练框架选择（Horovod、TensorFlow、PaddlePaddle、PyTorch...）
 - 分布式 GPU 训练集群的搭建、管理和调度
 
-![工程挑战](images/wx-05418cd723fb.png)
+<img src="images/wx-05418cd723fb.png" width="705" alt="工程挑战">
 
 NCCL 可以解决算法设计中的许多通信挑战。
 
@@ -956,13 +952,13 @@ NCCL 可以解决算法设计中的许多通信挑战。
 
 单 GPU 训练中，原始数据（图像、音频等）存储在数据库中。梯度用于更新参数，然后与下一批数据结合进行新一轮迭代，重复直到收敛。
 
-![单 GPU 训练](images/wx-0d98aca18ce4.png)
+<img src="images/wx-0d98aca18ce4.png" width="880" alt="单 GPU 训练">
 
 #### NCCL 在分布式训练中的角色
 
 在数据并行的分布式训练中，每个 GPU 从自己的数据生成梯度。这些梯度必须合并求和——需要 AllReduce 操作。NCCL 提供高效的并行梯度通信。AllReduce 后，每个 GPU 获得归约后的梯度并更新参数。
 
-![NCCL 分布式](images/wx-c335ceb1f8d7.png)
+<img src="images/wx-c335ceb1f8d7.png" width="900" alt="NCCL 分布式">
 
 NCCL 缓冲区驻留在 GPU 内存中，支持多种网络互联。
 
@@ -970,7 +966,7 @@ NCCL 缓冲区驻留在 GPU 内存中，支持多种网络互联。
 
 NCCL 位于 GPU/CUDA 之上、训练框架之下。它与 cuDNN 和 cuBLAS 并行为深度学习提供库级支持。
 
-![NCCL 位置](images/wx-aed963c73a5e.png)
+<img src="images/wx-aed963c73a5e.png" width="900" alt="NCCL 位置">
 
 #### NCCL API 结构
 
@@ -985,9 +981,9 @@ NCCL API 分为五类：
 - AllReduce = AllGather + ReduceScatter
 - Broadcast 和 Reduce 互为逆操作
 
-![NCCL 操作](images/wx-49e87dd9c3ec.png)
+<img src="images/wx-49e87dd9c3ec.png" width="900" alt="NCCL 操作">
 
-![NCCL API](images/wx-dafeca6c66bc.png)
+<img src="images/wx-dafeca6c66bc.png" width="900" alt="NCCL API">
 
 ---
 
@@ -997,31 +993,31 @@ NCCL API 分为五类：
 
 一个 rank 接收所有 rank 的输入值的归约结果。例如，四个 rank 的四个值求和后发送到根 rank 2。
 
-![Reduce](images/wx-4e0463207936.png)
+<img src="images/wx-4e0463207936.png" width="900" alt="Reduce">
 
 #### Broadcast
 
 所有 rank 从一个根 rank 接收数据。
 
-![Broadcast](images/wx-4a4f62809105.png)
+<img src="images/wx-4a4f62809105.png" width="900" alt="Broadcast">
 
 #### AllReduce
 
 每个 rank 接收所有 rank 输入值的归约结果。
 
-![AllReduce](images/wx-3d4033d0c62f.png)
+<img src="images/wx-3d4033d0c62f.png" width="900" alt="AllReduce">
 
 #### AllGather
 
 每个 rank 接收所有 rank 的聚合数据，按 rank 顺序排列。
 
-![AllGather](images/wx-d314e98ba279.png)
+<img src="images/wx-d314e98ba279.png" width="900" alt="AllGather">
 
 #### ReduceScatter
 
 输入值在各 rank 间归约，每个 rank 接收归约结果的一部分。
 
-![ReduceScatter](images/wx-18e44f3e1169.png)
+<img src="images/wx-18e44f3e1169.png" width="900" alt="ReduceScatter">
 
 #### 点对点操作
 
@@ -1029,13 +1025,13 @@ NCCL API 分为五类：
 - **Gather**：多对一
 - **Scatter**：一对多
 
-![P2P 操作](images/wx-dfa7ebe869bd.png)
+<img src="images/wx-dfa7ebe869bd.png" width="303" alt="P2P 操作">
 
-![Gather](images/wx-a0b14dce404b.png)
+<img src="images/wx-a0b14dce404b.png" width="257" alt="Gather">
 
-![Scatter](images/wx-b86f1f9028b8.png)
+<img src="images/wx-b86f1f9028b8.png" width="268" alt="Scatter">
 
-![All-to-All](images/wx-83d8fe6a0ef2.png)
+<img src="images/wx-83d8fe6a0ef2.png" width="238" alt="All-to-All">
 
 ---
 
@@ -1059,7 +1055,7 @@ NCCL API 分为五类：
 
 MPI（消息传递接口）是经典的并行任务执行方法，在 HPC 中使用了数十年。它有 6 个基本函数：
 
-![MPI 函数](images/wx-131a86a9fee0.png)
+<img src="images/wx-131a86a9fee0.png" width="689" alt="MPI 函数">
 
 MPI 需要节点间免密 SSH，从单个节点启动。`-H` 标志指定计算节点和进程数。
 
@@ -1081,13 +1077,13 @@ NCCL_DEBUG=INFO python -m torch.distributed.launch --nproc_per_node=8 --nnodes=2
 
 NCCL（NVIDIA 集合通信库）处理服务器内优化的 GPU 到 GPU 通信。MPI 处理跨服务器的任务调度。当 NGC 用 MPI 启动测试时，底层通信使用 NCCL。MPI 只负责进程管理和启动。
 
-![NCCL vs MPI](images/wx-71d133e798a9.png)
+<img src="images/wx-71d133e798a9.png" width="883" alt="NCCL vs MPI">
 
 #### GPUDirect RDMA (GDR)
 
 跨节点 MPI 使用 GDR 时需要 NV_PEER_MEM。该模块加载在每个节点上。使用 GDR 时，GPU 和网卡必须在同一 PCIe 根复合体下——如果距离太远，性能可能反而下降。DGX1 和 DGX A100 需要 GPU 和网卡在同一 PCIe 交换机下。
 
-![GDR 性能](images/wx-f69bd968c26f.png)
+<img src="images/wx-f69bd968c26f.png" width="884" alt="GDR 性能">
 
 ---
 
@@ -1099,17 +1095,17 @@ NCCL 有两种启动模式：
 
 NCCL 首先生成一个根线程，该线程向 NCCL 提供端口和 IP，然后 NCCL 广播给所有 rank。
 
-![启动模式 1](images/wx-bad30ba01d24.png)
+<img src="images/wx-bad30ba01d24.png" width="900" alt="启动模式 1">
 
 **模式 2：在所有并行 worker 上启动**
 
 在此模式下，NCCL 在每个 worker 上独立初始化 rank，然后将 rank 的 IP 和端口传递给引导根线程。
 
-![启动模式 2](images/wx-b4635c6f1c57.png)
+<img src="images/wx-b4635c6f1c57.png" width="900" alt="启动模式 2">
 
 所有 rank 随后交换信息以形成 ring 或 tree 拓扑：
 
-![拓扑形成](images/wx-0a521e2a6b9c.png)
+<img src="images/wx-0a521e2a6b9c.png" width="900" alt="拓扑形成">
 
 #### NCCL Bootstrap
 
@@ -1122,27 +1118,27 @@ NCCL Bootstrap 使用 TCP/IP socket 连接作业中的各个 rank，提供带外
 3. **图连接** — 使用 PCI、NVLink 或 GDR 连接跨节点 GPU
 4. **CUDA 内核** — 优化归约和拷贝，最小化 SM 使用
 
-![NCCL 步骤](images/wx-dc443ac16527.png)
+<img src="images/wx-dc443ac16527.png" width="900" alt="NCCL 步骤">
 
 **步骤 1：拓扑发现**
 
 NCCL 发现：IB、NVLink、NVLink Switch 互联（包括 NVLink 到 CPU，如 Power9 和 Grace CPU）。VM 配置包括链路带宽信息也会被检测。
 
-![拓扑发现](images/wx-415aa0d3fdc2.png)
+<img src="images/wx-415aa0d3fdc2.png" width="900" alt="拓扑发现">
 
 **步骤 2：图生成**
 
 拓扑发现后，NCCL 生成图。NCCL 默认计算不同的模型，根据硬件、网络条件和节点数估计延迟，然后选择最快的选项。Ring 有更高的带宽；Tree 有更低的延迟。
 
-![图类型](images/wx-d9500333206d.png)
+<img src="images/wx-d9500333206d.png" width="900" alt="拓扑发现后，NCCL 生成图。NCCL 默认计算不同的模型，根据硬件、网络条件和节点数估计延迟，然后选择最快的选项。Ring 有更高的带宽；Tree 有更低的延迟。">
 
 **步骤 3：图连接**
 
 集合通信通过 GPU 内核建立。NCCL 使用写操作（更高效）。连接使用 PCI、NVLink 或 GDR。
 
-![图连接](images/wx-b06a2c20c8a2.png)
+<img src="images/wx-b06a2c20c8a2.png" width="900" alt="集合通信通过 GPU 内核建立。NCCL 使用写操作（更高效）。连接使用 PCI、NVLink 或 GDR。">
 
-![GDR 缓冲区](images/wx-5d2d8d3f8563.png)
+<img src="images/wx-5d2d8d3f8563.png" width="900" alt="GDR 缓冲区">
 
 使用 GDR 时，跨节点缓冲区不需要分配在主机内存中——直接使用设备内存。但仍需要 CPU 进程来发起 RDMA 拷贝操作。
 
@@ -1160,31 +1156,31 @@ NCCL 有三种通信算法：
 
 Ring 更容易达到满带宽。良好的拓扑检测对 Ring 性能至关重要——需要最优的环路径。
 
-![Ring](images/wx-a756daffc864.png)
+<img src="images/wx-a756daffc864.png" width="590" alt="Ring">
 
 在传统 ring broadcast 中，数据未分块，总延迟随 GPU 数量线性增长。
 
-![Ring Broadcast](images/wx-1ae5a01e8717.png)
+<img src="images/wx-1ae5a01e8717.png" width="900" alt="Ring Broadcast">
 
 优化：将数据切分为消息。数据足够大且消息足够多时，节点数变得可以忽略。
 
-![优化后的 Ring](images/wx-d2c0ba38a35a.png)
+<img src="images/wx-d2c0ba38a35a.png" width="900" alt="优化后的 Ring">
 
 #### Tree（双二叉树）
 
 树总是成对使用。树对的目的是确保每个节点的发送/接收平衡。两棵树偏移一个位置，因此大多数节点各发送和接收两次。
 
-![Tree](images/wx-15ebb5cb0b60.png)
+<img src="images/wx-15ebb5cb0b60.png" width="900" alt="Tree">
 
 #### CollNet (SHARP)
 
 CollNet 使用 SHARP 技术——归约在交换机内部完成。
 
-![CollNet](images/wx-ce44cc4f960e.png)
+<img src="images/wx-ce44cc4f960e.png" width="468" alt="CollNet">
 
 **SHARP 优势** vs. Tree：发送一次数据，接收最终结果（无中间结果）；有效双倍带宽且更少跳数；更低延迟。
 
-![SHARP vs Tree](images/wx-6f7012d65d29.png)
+<img src="images/wx-6f7012d65d29.png" width="900" alt="SHARP vs Tree">
 
 #### Ring Channel 配置
 
@@ -1195,7 +1191,7 @@ CollNet 使用 SHARP 技术——归约在交换机内部完成。
 **节点间：**
 - 总是基于网卡数的双通道：2 × 网卡数
 
-![Channel 配置](images/wx-bec061b91340.png)
+<img src="images/wx-bec061b91340.png" width="900" alt="Channel 配置">
 
 #### Tree 类型
 
@@ -1205,7 +1201,7 @@ NCCL tree 有三个子类型：
 - **Balanced Tree**：网卡流量在两个 GPU 间分割（tree parent + 一个 child 在第一个 GPU，第二个 child 在第二个 GPU）
 - **Split Tree**：网卡流量在两个 GPU 间分割（tree parent 在第一个 GPU，tree children 在第二个 GPU）
 
-![Tree 类型](images/wx-97e64d387df9.png)
+<img src="images/wx-97e64d387df9.png" width="900" alt="Tree 类型">
 
 Balanced tree 是最常见的默认选择；Basic tree 仅在 GPU 数量较少时使用。CollNet 取决于交换机支持。
 
@@ -1215,47 +1211,47 @@ Balanced tree 是最常见的默认选择；Basic tree 仅在 GPU 数量较少�
 
 AllReduce 是深度学习分布式训练中最常用的 NCCL 操作。目标是在所有机器间高效归约数据并将结果分发到每台机器。
 
-![AllReduce 目标](images/wx-d55ca1404bb6.png)
+<img src="images/wx-d55ca1404bb6.png" width="735" alt="AllReduce 目标">
 
 #### 4 GPU 逐步演示
 
 数据被切分为块以最小化拷贝开销，最大化并发带宽。
 
-![4 GPU 设置](images/wx-4fbbe32263e7.png)
+<img src="images/wx-4fbbe32263e7.png" width="900" alt="4 GPU 设置">
 
 **步骤 1**：每个 GPU 将数据拷贝到环中的下一个 GPU。
 
-![步骤 1](images/wx-e582fe5aa003.png)
+<img src="images/wx-e582fe5aa003.png" width="900" alt="步骤 1">
 
 **步骤 2**：每个 GPU 将接收的数据与自己的数据累加，然后传递给下一个 GPU。
 
-![步骤 2](images/wx-2f61963cefde.png)
+<img src="images/wx-2f61963cefde.png" width="900" alt="步骤 2">
 
 **步骤 3**：经过 3 轮通信（4 个 GPU），每个 GPU 都有了其他 3 个 GPU 数据之和。Reduce-Scatter 阶段完成。
 
-![步骤 3](images/wx-4ef24cc761bd.png)
+<img src="images/wx-4ef24cc761bd.png" width="900" alt="步骤 3">
 
 **步骤 4-6**：Broadcast 阶段——每个 GPU 将其完成归约的块发送给下一个 GPU。
 
-![步骤 4](images/wx-ad5437607259.png)
+<img src="images/wx-ad5437607259.png" width="900" alt="步骤 4">
 
-![步骤 5](images/wx-2fef0bf78f68.png)
+<img src="images/wx-2fef0bf78f68.png" width="900" alt="步骤 5">
 
-![步骤 6](images/wx-a9a718ee7676.png)
+<img src="images/wx-a9a718ee7676.png" width="900" alt="步骤 6">
 
 **处理剩余块**：对每个数据块重复相同过程。
 
-![块 2a](images/wx-c0fb2e95ca61.png)
+<img src="images/wx-c0fb2e95ca61.png" width="900" alt="块 2a">
 
-![块 2b](images/wx-2d847e11c766.png)
+<img src="images/wx-2d847e11c766.png" width="900" alt="块 2b">
 
 **最终结果**：AllReduce 完成——每个 GPU 都有全局归约后的数据。
 
-![AllReduce 完成](images/wx-362864a21702.png)
+<img src="images/wx-362864a21702.png" width="900" alt="AllReduce 完成">
 
 整个过程：Reduce → Scatter → Broadcast。
 
-![AllReduce 时序](images/wx-7f8977f2bbab.png)
+<img src="images/wx-7f8977f2bbab.png" width="689" alt="AllReduce 时序">
 
 ---
 
@@ -1267,19 +1263,19 @@ AllReduce 是深度学习分布式训练中最常用的 NCCL 操作。目标是�
 
 两个 NUMA 节点，共 8 个 GPU。每个 GPU 有 6 个 NVLink 连接。总单向带宽：150 GB/s。
 
-![NVLink V100](images/wx-56888b7cf6a0.png)
+<img src="images/wx-56888b7cf6a0.png" width="565" alt="NVLink V100">
 
 #### 最佳实践
 
 多 GPU 通信：节点内使用 NVLink，节点间使用 RDMA。
 
-![NVLink + RDMA](images/wx-933ee4704ebb.png)
+<img src="images/wx-933ee4704ebb.png" width="735" alt="NVLink + RDMA">
 
 #### H100 NVLink Switch
 
 H100 引入了 NVLink Switch 连接，AlltoAll 成为新方向。
 
-![H100 NVSwitch](images/wx-9225f922ec19.png)
+<img src="images/wx-9225f922ec19.png" width="439" alt="H100 NVSwitch">
 
 ---
 
@@ -1322,13 +1318,13 @@ NCCL 根据通道数和速度为每种算法构建延迟和带宽模型，然后
 
 DGX Superpod 是 NVIDIA 的 GPU 集群参考架构。逻辑架构分为计算服务器和管理服务器。
 
-![Superpod 逻辑](images/wx-65eee9de6814.png)
+<img src="images/wx-65eee9de6814.png" width="900" alt="Superpod 逻辑">
 
 计算服务器栈：OS → CUDA → RoCE/IB → RDMA → NCCL/MPI。
 
 管理服务器包括：Provisioning Node、Login Node、Monitor Node、Load Balancing Node、UFM Node。
 
-![Superpod 管理](images/wx-d4a522b74d8d.png)
+<img src="images/wx-d4a522b74d8d.png" width="900" alt="Superpod 管理">
 
 分布式系统要求：
 - 免密 SSH、统一文件系统、统一 UID/GID、统一软件栈
@@ -1361,19 +1357,19 @@ mpirun -bind-to none -H node1:1,node2:1 \
 
 Channel 信息显示生成的 ring 拓扑。NCCL 仅输出前 20 个 rank 的信息。
 
-![NCCL 日志 1](images/wx-547e5313fa53.png)
+<img src="images/wx-547e5313fa53.png" width="900" alt="NCCL 日志 1">
 
 示例：4 个节点，每个 8 个网卡，每个网卡形成 2 棵树 = 共 16 棵树。括号中的树编号 `[0-15]`：
 
-```
+```text
 NCCL INFO Trees [0] 19/-1/-1->18->17 [1] 19/-1/-1->18->16 ...
 ```
 
-![NCCL 日志 2](images/wx-25e3c6bedfcf.png)
+<img src="images/wx-25e3c6bedfcf.png" width="900" alt="NCCL 日志 2">
 
 可视化工具：https://github.com/ROCmSoftwarePlatform/rccl/tree/develop/tools/TopoVisual
 
-![NCCL 拓扑可视化](images/wx-71768498ca76.png)
+<img src="images/wx-71768498ca76.png" width="438" alt="NCCL 拓扑可视化">
 
 #### P2P 传输标签
 
@@ -1389,7 +1385,7 @@ P2P 传输是节点内的：
 - **in-place**：发送和接收使用同一缓冲区
 - **out-of-place**：发送和接收使用不同缓冲区
 
-![性能指标](images/wx-61d4ffe4ecee.png)
+<img src="images/wx-61d4ffe4ecee.png" width="900" alt="性能指标">
 
 #### NCCL XML 文件
 
@@ -1399,7 +1395,7 @@ P2P 传输是节点内的：
 - `id="2"`：CollNet 信息
 - 每个 channel 包含数据流序列；对于多节点，从网卡输入开始，经过 GPU，到网卡输出。
 
-![Graph XML](images/wx-20bad46902a6.png)
+<img src="images/wx-20bad46902a6.png" width="900" alt="Graph XML">
 
 **Topology XML**（`NCCL_TOPO_DUMP_FILE=topo.xml`）：导出服务器拓扑结构。
 
@@ -1462,7 +1458,7 @@ P2P 传输是节点内的：
 
 设置 `NCCL_DEBUG=WARN` 可以在返回错误前获得明确的警告信息。
 
-![故障排查](images/wx-ed2d27b4b590.png)
+<img src="images/wx-ed2d27b4b590.png" width="900" alt="故障排查">
 
 #### 调试步骤
 

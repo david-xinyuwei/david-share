@@ -1,10 +1,6 @@
 # DenseMixer: Better MoE Fine-Tuning
 
-[![Area: Deep Learning](https://img.shields.io/badge/Area-Deep%20Learning-0078D4)](../../README.MD) ![Type: Article](https://img.shields.io/badge/Type-Article-6E7781) ![Language: English · 中文](https://img.shields.io/badge/Language-English%20%C2%B7%20%E4%B8%AD%E6%96%87-8250DF) [![License: MIT](https://img.shields.io/badge/License-MIT-yellow)](../../../LICENSE)
-
-> **作者**: 魏新宇 (Xinyu Wei) — Microsoft AI Lead Senior System Engineer
-
-[English](readme.md) | **中文**
+作者：魏新宇 · [English](readme.md) · 返回 [LLM-Fine-Tuning-and-Alignment README](../README-CN.md)
 
 DenseMixer (*https://github.com/yaof20/DenseMixer*)是一种面向 MoE（Mixture-of-Experts）模型的训练增强插件。它在保持推理 Top-K 稀疏前向的同时，通过直通估计器（STE）和敏感度信号，让路由器从 **所有专家** 获得梯度反馈，从而减少梯度偏置、提升专家利用率与训练稳定性。   兼容全参微调、LoRA、QLoRA，零侵入集成，工程落地简单。
 
@@ -18,7 +14,7 @@ DenseMixer母亲啊支持的模型如下：
 | **可预期适配**          | DeepSpeed‑MoE<br>Tutel‑MoE<br>自定义 Experts（符合 HF Router + Top‑K API） | 架构与已验证模型类似，只要硬路由是在标准 `forward` 中实现，即可直接加载 DenseMixer |
 | **可能需要自定义 Hook** | 非标准 Router Pipeline<br>完全软路由（Soft routing）<br>特殊梯度裁剪或重参数化的 MoE 架构 | 如果路由选择逻辑未在标准 API 暴露，或不是硬 Top‑K 路由，则需在注册 DenseMixer 时手动 Hook；对于纯软路由，DenseMixer 优势较小 |
 
-### DenseMixer 只对硬 Top‑K 稀疏路由有意义
+## DenseMixer 只对硬 Top‑K 稀疏路由有意义
 
 - 硬路由：未选中专家梯度恒为 0 → 会导致路由器训练有偏，专家使用极不均衡
 - 软路由：所有专家都能接到梯度，本质上没有“没被训练”的专家 → DenseMixer 就没有改进空间
@@ -34,7 +30,7 @@ DenseMixer母亲啊支持的模型如下：
 
 ### 确认一个模型的MoE类型
 
-```
+```text
 "num_local_experts": 32,        // 一共有 32 个本地专家
 "num_experts_per_tok": 4,       // 每个 token 只激活 4 个专家
 "experts_per_token": 4,         // 也是同样的意思
@@ -94,25 +90,25 @@ DenseMixer母亲啊支持的模型如下：
 
 传统MoE训练和DenseMixer训练的形象对比如下图：
 
-![images](https://github.com/david-xinyuwei/david-share/blob/master/Deep-Learning/LLM-Fine-Tuning-and-Alignment/DenseMixer-Better-MoE-Fine-Tuning/images/1.png)
+<img src="images/1.png" width="726" alt="传统MoE训练和DenseMixer训练的形象对比如下图">
 
 分开来看两种训练模式的步骤。
 
 传统MoE训练:
 
-![images](https://github.com/david-xinyuwei/david-share/blob/master/Deep-Learning/LLM-Fine-Tuning-and-Alignment/DenseMixer-Better-MoE-Fine-Tuning/images/2.png)
+<img src="images/2.png" width="900" alt="传统MoE训练">
 
 DenseMixer训练：
 
-![images](https://github.com/david-xinyuwei/david-share/blob/master/Deep-Learning/LLM-Fine-Tuning-and-Alignment/DenseMixer-Better-MoE-Fine-Tuning/images/3.png)
+<img src="images/3.png" width="900" alt="DenseMixer训练">
 
 完整的DenseMixer训练流程图：
 
-![images](https://github.com/david-xinyuwei/david-share/blob/master/Deep-Learning/LLM-Fine-Tuning-and-Alignment/DenseMixer-Better-MoE-Fine-Tuning/images/4.png)
+<img src="images/4.png" width="684" alt="完整的DenseMixer训练流程图">
 
 ### 训练示例代码
 
-```
+```bash
 pip install --upgrade densemixer peft trl datasets transformers bitsandbytes accelerate
 densemixer setup
 export DENSEMIXER_ENABLED=1
@@ -120,7 +116,7 @@ export DENSEMIXER_ENABLED=1
 
 训练代码run_densemixer_qlora.py ：
 
-```
+```python
 import torch, os, multiprocessing
 from datasets import load_dataset
 from peft import LoraConfig, prepare_model_for_kbit_training
@@ -224,7 +220,7 @@ All experiments in this project were conducted on an **Azure GPU VM**.
 
 ## 对照试验：
 
-```
+```python
 #!/usr/bin/env python3
 import os, json, argparse
 from pathlib import Path
@@ -592,13 +588,13 @@ if __name__ == "__main__":
 
 快速验证
 
-```
+```text
 (densemixer) root@a100vm:~# python  run_densemixer_ab_expert_routerhook.py --fast 
 ```
 
 完整验证：
 
-```
+```text
 
 (densemixer) root@a100vm:~# python  run_densemixer_ab_expert_routerhook.py --fast 
 ```

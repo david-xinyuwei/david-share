@@ -1,10 +1,6 @@
 # DenseMixer: Better MoE Fine-Tuning
 
-[![Area: Deep Learning](https://img.shields.io/badge/Area-Deep%20Learning-0078D4)](../../README.MD) ![Type: Article](https://img.shields.io/badge/Type-Article-6E7781) ![Language: English · 中文](https://img.shields.io/badge/Language-English%20%C2%B7%20%E4%B8%AD%E6%96%87-8250DF) [![License: MIT](https://img.shields.io/badge/License-MIT-yellow)](../../../LICENSE)
-
-> **Author**: Xinyu Wei (魏新宇) — Microsoft AI Lead Senior System Engineer
-
-**English** | [中文](README-CN.md)
+Author: Xinyu Wei · [中文](README-CN.md) · back to the [LLM-Fine-Tuning-and-Alignment README](../README.md)
 
 DenseMixer (*https://github.com/yaof20/DenseMixer*) is a training-enhancement plugin for MoE (Mixture-of-Experts) models. It keeps the sparse Top-K forward pass used at inference, and uses a straight-through estimator (STE) and sensitivity signals so that the router gets gradient feedback from **all experts**. This reduces gradient bias and improves expert utilization and training stability.   It works with full-parameter fine-tuning, LoRA and QLoRA, integrates without changes to your model code, and is simple to put into production.
 
@@ -18,7 +14,7 @@ DenseMixer currently supports the following models:
 | **Expected to work**          | DeepSpeed‑MoE<br>Tutel‑MoE<br>Custom Experts (following the HF Router + Top‑K API) | Architecturally similar to the verified models: as long as hard routing is implemented in the standard `forward`, DenseMixer can be loaded directly |
 | **May need a custom hook** | Non-standard router pipelines<br>Fully soft routing<br>MoE architectures with special gradient clipping or reparameterization | If the routing logic is not exposed through the standard API, or the routing is not hard Top‑K, you need to add the hook manually when registering DenseMixer; with pure soft routing, DenseMixer offers little advantage |
 
-### DenseMixer Only Matters for Hard Top‑K Sparse Routing
+## DenseMixer Only Matters for Hard Top‑K Sparse Routing
 
 - Hard routing: the gradient of unselected experts is always 0 → the router is trained with a bias, and expert usage becomes highly unbalanced
 - Soft routing: every expert receives gradients, so in essence no expert goes "untrained" → DenseMixer has nothing to improve
@@ -34,7 +30,7 @@ DenseMixer currently supports the following models:
 
 ### Checking a Model's MoE Type
 
-```
+```text
 "num_local_experts": 32,        // 一共有 32 个本地专家
 "num_experts_per_tok": 4,       // 每个 token 只激活 4 个专家
 "experts_per_token": 4,         // 也是同样的意思
@@ -94,25 +90,25 @@ DenseMixer currently supports the following models:
 
 The figure below gives a visual comparison of conventional MoE training and DenseMixer training:
 
-![images](https://github.com/david-xinyuwei/david-share/blob/master/Deep-Learning/LLM-Fine-Tuning-and-Alignment/DenseMixer-Better-MoE-Fine-Tuning/images/1.png)
+<img src="images/1.png" width="726" alt="The figure below gives a visual comparison of conventional MoE training and DenseMixer training">
 
 Now the steps of the two training modes, one at a time.
 
 Conventional MoE training:
 
-![images](https://github.com/david-xinyuwei/david-share/blob/master/Deep-Learning/LLM-Fine-Tuning-and-Alignment/DenseMixer-Better-MoE-Fine-Tuning/images/2.png)
+<img src="images/2.png" width="900" alt="Conventional MoE training">
 
 DenseMixer training:
 
-![images](https://github.com/david-xinyuwei/david-share/blob/master/Deep-Learning/LLM-Fine-Tuning-and-Alignment/DenseMixer-Better-MoE-Fine-Tuning/images/3.png)
+<img src="images/3.png" width="900" alt="DenseMixer training">
 
 The complete DenseMixer training flowchart:
 
-![images](https://github.com/david-xinyuwei/david-share/blob/master/Deep-Learning/LLM-Fine-Tuning-and-Alignment/DenseMixer-Better-MoE-Fine-Tuning/images/4.png)
+<img src="images/4.png" width="684" alt="The complete DenseMixer training flowchart">
 
 ### Training Example Code
 
-```
+```bash
 pip install --upgrade densemixer peft trl datasets transformers bitsandbytes accelerate
 densemixer setup
 export DENSEMIXER_ENABLED=1
@@ -120,7 +116,7 @@ export DENSEMIXER_ENABLED=1
 
 Training code run_densemixer_qlora.py:
 
-```
+```python
 import torch, os, multiprocessing
 from datasets import load_dataset
 from peft import LoraConfig, prepare_model_for_kbit_training
@@ -224,7 +220,7 @@ All experiments in this project were conducted on an **Azure GPU VM**.
 
 ## Comparison Experiments
 
-```
+```python
 #!/usr/bin/env python3
 import os, json, argparse
 from pathlib import Path
@@ -592,13 +588,13 @@ if __name__ == "__main__":
 
 Quick validation
 
-```
+```text
 (densemixer) root@a100vm:~# python  run_densemixer_ab_expert_routerhook.py --fast 
 ```
 
 Full validation:
 
-```
+```text
 
 (densemixer) root@a100vm:~# python  run_densemixer_ab_expert_routerhook.py --fast 
 ```

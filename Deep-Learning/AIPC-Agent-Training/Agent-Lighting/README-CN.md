@@ -1,8 +1,6 @@
 # Agent Lightning端到端实践:深度推理训练验证
 
-[![Area: Deep Learning](https://img.shields.io/badge/Area-Deep%20Learning-0078D4)](../../README.MD) ![Type: Code](https://img.shields.io/badge/Type-Code-2E7D32) ![Language: English · 中文](https://img.shields.io/badge/Language-English%20%C2%B7%20%E4%B8%AD%E6%96%87-8250DF) [![License: MIT](https://img.shields.io/badge/License-MIT-yellow)](LICENSE)
-
-> **作者**: 魏新宇 (Xinyu Wei) — Microsoft AI Lead Senior System Engineer
+作者：魏新宇 · [English](README.md) · 返回 [AIPC-Agent-Training README](../README-CN.md)
 
 中文文档 | [English](README.md)
 
@@ -18,7 +16,7 @@
 | **框架** | vLLM, SGLang, LoRA/PEFT, Unsloth |
 
 
-## 🎯 项目概述
+## 项目概述
 
 本项目展示了在 **Azure A100 (80GB)** 环境下,使用 **Agent Lightning + GRPO 算法**训练数学推理Agent的完整端到端流程。从数据生成、模型训练到性能评估,所有步骤均已在生产环境硬件上验证成功。
 
@@ -31,7 +29,7 @@
 
 ---
 
-## 🏗️ Agent Lightning 框架架构
+## Agent Lightning 框架架构
 
 Agent Lightning 是微软开源的 AI Agent 训练框架。本项目使用 **agl.VERL** 作为核心算法，它封装了火山引擎的 VERL 框架。
 
@@ -339,7 +337,7 @@ graph TB
 
 ---
 
-## 🔄 AIPC 训练飞轮（闭环迭代）
+## AIPC 训练飞轮（闭环迭代）
 
 本章节展示了使用 Agent Lightning 框架构建**领域专用 AI Agent 闭环训练流程**的完整方案。
 
@@ -384,7 +382,7 @@ flowchart LR
 
 ### 目录结构
 
-```
+```text
 aipc_flywheel/
 ```
 
@@ -419,7 +417,7 @@ def compute_aipc_reward(response: str) -> float:
 
 ### 预期迭代效果
 
-```
+```text
 V1: SFT → GRPO → 评估 (78% 通过率)
          ↓
 V2: 反馈训练 → 评估 (85% 通过率)
@@ -429,7 +427,7 @@ V3: 反馈训练 → 评估 (91% 通过率)
 
 📖 **详细文档**: 参见 [`aipc_flywheel/ARCHITECTURE.md`](aipc_flywheel/ARCHITECTURE.md)
 
-### 🧪 实验验证：AIPC Flywheel 实测结果
+### 实验验证：AIPC Flywheel 实测结果
 
 > **实验日期**: 2026年1月3日-4日 | **硬件**: Azure A100 80GB | **基座模型**: Phi-3.5-mini (3.8B)
 
@@ -485,7 +483,7 @@ trainer = GRPOTrainer(
 📖 **完整实验报告**: 参见 [`aipc_flywheel/EXPERIMENT-REPORT.md`](aipc_flywheel/EXPERIMENT-REPORT.md)
 
 
-## 🚀 快速开始(4步完整流程)
+## 快速开始(4步完整流程)
 
 ### 步骤1: 使用Agent Lightning Tracing生成训练数据
 
@@ -578,7 +576,7 @@ View results:
 
 ---
 
-## 📊 实验结果详解
+## 实验结果详解
 
 ### 双数据集对比评估
 
@@ -602,7 +600,7 @@ View results:
 
 ---
 
-## 📈 训练过程关键指标
+## 训练过程关键指标
 
 ### GRPO训练日志分析 (Step 22为例)
 
@@ -621,7 +619,7 @@ View results:
 
 ---
 
-## 🔬 核心技术详解
+## 核心技术详解
 
 ### 1. GRPO算法 - 节省50%显存
 
@@ -665,9 +663,9 @@ View results:
 
 ---
 
-## 🖥️ 硬件适配实战经验
+## 硬件适配实战经验
 
-### ❌ A10 (24GB) 失败案例
+### A10 (24GB) 失败案例
 
 **测试配置**:
 - GPU: NVIDIA A10 (24GB)
@@ -675,7 +673,7 @@ View results:
 - 结果: ❌ OOM in `ref_init_model`
 
 **失败原因分析**:
-```
+```text
 Actor Model:     ~6GB  (0.5B + LoRA)
 Reference Model: ~6GB  (0.5B frozen)
 vLLM KV Cache:   ~8GB  (预分配)
@@ -685,7 +683,7 @@ PyTorch Context: ~2GB
 总需求:          ~24GB+ → 超出上限
 ```
 
-### ✅ A100 (80GB) 成功验证
+### A100 (80GB) 成功验证
 
 **测试配置**:
 - GPU: NVIDIA A100 (80GB)
@@ -693,7 +691,7 @@ PyTorch Context: ~2GB
 - 结果: ✅ 稳定训练2小时
 
 **显存分配**:
-```
+```text
 Actor Model:     ~18GB  (3B + LoRA)
 Reference Model: ~18GB  (3B frozen)
 vLLM KV Cache:   ~25GB  (大batch)
@@ -711,15 +709,15 @@ PyTorch Context: ~5GB
 
 ---
 
-## 📁 核心文件说明
+## 核心文件说明
 
-```
+```text
 Agent-Lighting/
 ```
 
 ---
 
-## ⚙️ 完整环境搭建
+## 完整环境搭建
 
 ### 硬件要求
 | 配置 | GPU | 显存 | 模型支持 | 状态 |
@@ -775,7 +773,7 @@ export HF_ENDPOINT=https://hf-mirror.com
 
 ---
 
-## 💡 关键学习要点
+## 关键学习要点
 
 1. **GRPO vs PPO**: 
    - GRPO移除Critic,通过**组内对比**学习
@@ -804,7 +802,7 @@ export HF_ENDPOINT=https://hf-mirror.com
 
 ---
 
-## 📚 参考资源
+## 参考资源
 
 - **Agent Lightning**: https://github.com/microsoft/agent-lightning
 - **VERL框架**: https://github.com/volcengine/verl

@@ -1,8 +1,7 @@
 # MI300X vs H200: LLM Inference Benchmark for Dense and MoE Models
 
-[![Area: Deep Learning](https://img.shields.io/badge/Area-Deep%20Learning-0078D4)](../../README.MD) ![Type: Article](https://img.shields.io/badge/Type-Article-6E7781) ![Language: English · 中文](https://img.shields.io/badge/Language-English%20%C2%B7%20%E4%B8%AD%E6%96%87-8250DF) [![License: MIT](https://img.shields.io/badge/License-MIT-yellow)](../../../LICENSE)
+Author: Xinyu Wei · [中文](README-CN.md) · back to the [Azure-AMD-MI300X-Guide README](../readme.md)
 
-> **Author**: Xinyu Wei (魏新宇) — Microsoft AI Lead Senior System Engineer  
 > **Date**: 2026-04-27  
 > **Purpose**: An objective, data-driven comparison of AMD Instinct MI300X and NVIDIA H200 for LLM inference, with focus on large MoE models and long-context workloads.
 
@@ -123,7 +122,7 @@ H200 outperforms MI300X on dense models by **+24% to +39%** across all configura
 The reason MI300X loses on dense models but competes on MoE models comes down to **which hardware resource is the bottleneck**:
 
 **Dense model inference (e.g., Llama 70B)**:
-```
+```text
 Every token → passes through ALL 70B parameters → AllReduce sync across 8 GPUs
 ```
 - High compute per token → **GEMM efficiency is the bottleneck** → H200's cuBLAS wins (63% utilization vs MI300X's 48%)
@@ -131,7 +130,7 @@ Every token → passes through ALL 70B parameters → AllReduce sync across 8 GP
 - Model fits comfortably in memory (70B FP8 = 35GB per card) → **memory capacity is NOT a factor**
 
 **MoE model inference (e.g., DeepSeek-R1 671B, 256 experts)**:
-```
+```text
 Every token → Router selects 8 out of 256 experts → only ~37B parameters activated per token
 ```
 - Actual compute per token is only ~37B (not 671B) → **GEMM efficiency matters less**
@@ -245,7 +244,7 @@ AMD's internal benchmarks (using vLLM for MI300X, TRT-LLM for H100) on Llama 3.1
 
 For any model where **total weights + KV cache** approaches or exceeds the GPU memory:
 
-```
+```text
 MI300X: 8 × 192GB = 1,536 GB available
 H200:   8 × 141GB = 1,128 GB available
 H100:   8 × 80GB  =   640 GB available

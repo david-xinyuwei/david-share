@@ -1,5 +1,7 @@
 # foundry-observability Skill — Live Demo
 
+Back to the [Azure-Agent-Skills-In-Action README](../../README.md)
+
 > Sub-skill of [microsoft-foundry](https://github.com/microsoft/azure-skills/tree/main/skills/microsoft-foundry).
 
 ## Triple
@@ -37,7 +39,7 @@
 
 ## Stitched-together flow
 
-```
+```text
 [Browser] click button → trackAgentInvocation() emits gen_ai.agent.invocation event
        │ traceparent: 00-<trace_id>-<browser_span_id>-01
        ▼

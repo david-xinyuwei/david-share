@@ -1,12 +1,8 @@
 # NVFP4 解析与工程实践
 
-[![Area: Deep Learning](https://img.shields.io/badge/Area-Deep%20Learning-0078D4)](../../README.MD) ![Type: Code](https://img.shields.io/badge/Type-Code-2E7D32) ![Language: English · 中文](https://img.shields.io/badge/Language-English%20%C2%B7%20%E4%B8%AD%E6%96%87-8250DF) [![License: MIT](https://img.shields.io/badge/License-MIT-yellow)](../../../LICENSE)
+Author: Xinyu Wei · back to the [Quantization-Methods-Comparison-and-Practice README](../readme.md)
 
-> **作者**: 魏新宇 (Xinyu Wei) — Microsoft AI Lead Senior System Engineer
-
-[English](readme.md) | **中文**
-
-### **摘要与要点**
+## **摘要与要点**
 
 - NVFP4 是 NVIDIA 为 Blackwell Tensor Core 定制优化的 4-bit 浮点量化数据类型,采用 **E2M1 元素格式**(1 符号位 + 2 指数位 + 1 尾数位,共 4 bit)与**双层缩放**机制:每 16 个权重共用一个 FP8 精度的局部缩放因子(**微块级**,即"分组粒度"为 16),整个张量再配一个 FP32 高精度全局缩放因子(张量级),以此平衡存储压缩与数值稳定性。实测结果显示:在激活与权重均采用 NVFP4 时,吞吐可比 INT4 提升约 2.35 倍(RTX 6000 Pro, vLLM 0.10.0, Llama-3.3-70B-Instruct)。
 - **量化误差优势**: NVFP4 的 E4M3 分数缩放实现显著更低的量化误差(MSE ≈ 0.08),相比 MXFP4 的 E8M0 幂次缩放(MSE ≈ 0.72),误差降低约 **9 倍**。这是因为 E4M3 找到最优缩放因子使块整体误差最小化,而 E8M0 必须捕捉到最接近的 2^n 值。
@@ -103,7 +99,7 @@ NVFP4 的设计目标是在 4-bit 存储与计算的同时，通过硬件原生�
 **micro-tensor scaling 解决了什么问题？(大白话版)**
 
 传统量化的痛点：
-```
+```text
 你有一堆数字: [0.001, 0.003, 100.5, 200.8]
 → 用一个scale压缩: 除以100 → [0.00001, 0.00003, 1.005, 2.008]
 → 问题: 小数字(0.001)被"抹平"了，精度全丢了！
@@ -111,7 +107,7 @@ NVFP4 的设计目标是在 4-bit 存储与计算的同时，通过硬件原生�
 
 **microscaling的做法**: 每小块用自己的scale
 
-```
+```text
 分组缩放:
 第1组: [0.001, 0.003] → scale=0.01  → 压缩后 [0.1, 0.3]  ✓ 保留精度
 第2组: [100.5, 200.8] → scale=100   → 压缩后 [1.0, 2.0]  ✓ 保留精度
@@ -190,7 +186,7 @@ NVFP4 在 Blackwell 上相比 INT4 有约 2.35 倍吞吐提升。可能的原因
 
 #### 第一张图 —— 推理吞吐量对比（RTX 6000 Pro, vLLM v0.10.0）
 
-![images](https://github.com/david-xinyuwei/david-share/blob/master/Deep-Learning/Quantization-Methods-Comparison-and-Practice/NVFP4/images/1.png)
+<img src="images/1.png" width="900" alt="Figure: 第一张图 —— 推理吞吐量对比（RTX 6000 Pro, vLLM v0.10.0）">
 
 **图表含义：**
 
@@ -242,7 +238,7 @@ NVFP4 在 Blackwell 上相比 INT4 有约 2.35 倍吞吐提升。可能的原因
 
 #### 第二张图 —— 精度 + 模型体积对比
 
-![images](https://github.com/david-xinyuwei/david-share/blob/master/Deep-Learning/Quantization-Methods-Comparison-and-Practice/NVFP4/images/2.png)
+<img src="images/2.png" width="895" alt="Figure: 第二张图 —— 精度 + 模型体积对比">
 
 **图表含义：**
 
@@ -320,7 +316,7 @@ MXFP4 是 OCP（Open Compute Project）提出的 Microscaling FP4 标准，核�
 - NVFP4 的速度优势依赖 Blackwell 原生内核直通；MXFP4 的性能取决于厂商是否提供了针对 MXFP4 的 4-bit 内核（如 vLLM/Ollama 的专用路径）。
 - 在元数据与模型体积上，MXFP4 往往更省（微块 32 + 幂次缩放），而 NVFP4 在大模型上可能更“重”，但换来的是 Blackwell 上的极致吞吐。
 
-```
+```text
 | 特性               | NVFP4（NVIDIA Blackwell 定制）                          | MXFP4（OCP Microscaling 标准）                  |
 |--------------------|--------------------------------------------------------|-----------------------------------------------|
 | 元素格式           | FP4 E2M1（1符号位+2指数位+1尾数位）                     | FP4 E2M1（1符号位+2指数位+1尾数位）             |
@@ -427,7 +423,7 @@ INT4 常见“分组量化”做法：每 N 个权重共享一个缩放因子 sc
 
 最简单示例（无符号 0..15）：
 
-```
+```text
 权重组: [3.14159, 2.71828, 1.41421, 0.57722]
 max(|w|) = 3.14159
 scale = 3.14159 / 15 ≈ 0.209439 → 0.2094
@@ -578,7 +574,7 @@ A: **不知道,也不需要知道!** 这是"预量化模型"的核心矛盾和�
 
 **发布者的策略 (以NVIDIA为例):**
 
-```
+```python
 1. 📊 "求最大公约数" - 用通用数据集覆盖主流场景
    
    calibration_mix = {
@@ -614,7 +610,7 @@ A: **不知道,也不需要知道!** 这是"预量化模型"的核心矛盾和�
 
 **用户的决策树:**
 
-```
+```text
 你的任务是什么?
   ↓
 ├─ 通用对话/助手
@@ -638,7 +634,7 @@ A: **不知道,也不需要知道!** 这是"预量化模型"的核心矛盾和�
 
 **核心原则:**
 
-```
+```python
 预量化模型 = "开箱即用的快餐"
   - ✅ 覆盖大多数人的需求
   - ⚠️ 不保证100%适合每个人
@@ -813,13 +809,13 @@ python test_nvfp4_quick.py
 
 **适用场景：** Blackwell GPU、需要最大吞吐、已通过测试
 
-```
+```bash
 pip install llmcompressor datasets transformers
 ```
 
 **权重与激活同时量化：**
 
-```
+```python
 from llmcompressor import oneshot
 from llmcompressor.modifiers.quantization import QuantizationModifier
 from transformers import AutoTokenizer, AutoModelForCausalLM
@@ -846,7 +842,7 @@ tokenizer.save_pretrained(SAVE_DIR)
 
 **只量化权重**
 
-```
+```python
 from transformers import AutoModelForCausalLM, AutoTokenizer
 from llmcompressor import oneshot
 from llmcompressor.modifiers.quantization import QuantizationModifier
@@ -1088,7 +1084,7 @@ python3 end_to_end_nvfp4.py
 
 **实际执行输出示例**:
 
-```
+```text
 ======================================================================
 vLLM 推理汇总
 ======================================================================
@@ -1128,14 +1124,14 @@ W4A4       5.62         2.66×
 **测试环境**: NVIDIA H100 NVL 94GB, CUDA 12.8, Python 3.11
 
 **vLLM 推理性能**:
-```
+```text
 BF16:   149.6 tok/s  →  1.00× (baseline)
 W4A16:  223.0 tok/s  →  1.49× 加速 ✅
 W4A4:   231.1 tok/s  →  1.54× 加速 ✅
 ```
 
 **纯模型显存压缩**:
-```
+```text
 BF16:   14.96 GB  →  1.00×
 W4A16:  5.62 GB   →  2.66× 压缩 ✅
 W4A4:   5.62 GB   →  2.66× 压缩 ✅

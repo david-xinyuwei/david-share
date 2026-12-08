@@ -1,8 +1,6 @@
 # Fireworks GLM-5.1 Prompt Cache on Azure
 
-![Azure AI Foundry](https://img.shields.io/badge/Azure%20AI%20Foundry-Fireworks-0078D4) ![Model](https://img.shields.io/badge/Model-FW--GLM--5.1-2EA44F) ![Cache](https://img.shields.io/badge/Prompt%20Cache-Validated-6F42C1) ![Workload](https://img.shields.io/badge/Workload-AI%20Companion-6F42C1) ![Language](https://img.shields.io/badge/Docs-EN%20%7C%20CN-lightgrey)
-
-> Author: Wei Xinyu (Xinyu Wei), Microsoft AI Lead Senior System Engineer
+Author: Xinyu Wei · [中文](README-CN.md) · back to the [Fireworks-on-Azure-Foundry README](../README.md)
 
 A field guide for Microsoft teammates and customers: **which prompt and request settings improve Fireworks prompt-cache hit rate, by how much, and what evidence supports the recommendation**.
 
@@ -223,7 +221,7 @@ Use this repo as a **catalog baseline and cache methodology reference**. Re-run 
 ### 1. AI Companion Multi-Turn Prompt Layout Test
 
 <div align="center">
-  <img src="images/companion-multiturn-cache-ttft.png" width="960" alt="AI companion multi-turn prompt cache and TTFT summary" />
+  <img src="images/companion-multiturn-cache-ttft.png" width="900" alt="AI companion multi-turn prompt cache and TTFT summary" />
 </div>
 
 Primary workload: 8 sessions x 8 turns per group. Each row below has **N=64 requests** from one complete repeat.

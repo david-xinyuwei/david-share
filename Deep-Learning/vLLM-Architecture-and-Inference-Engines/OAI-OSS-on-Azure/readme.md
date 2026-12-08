@@ -1,16 +1,12 @@
-# OpenAI OSS Model on Azure 
+# OpenAI OSS Model on Azure
 
-[![Area: Deep Learning](https://img.shields.io/badge/Area-Deep%20Learning-0078D4)](../../README.MD) ![Type: Code](https://img.shields.io/badge/Type-Code-2E7D32) ![Language: English · 中文](https://img.shields.io/badge/Language-English%20%C2%B7%20%E4%B8%AD%E6%96%87-8250DF) [![License: MIT](https://img.shields.io/badge/License-MIT-yellow)](../../../LICENSE)
-
-> **Author**: Xinyu Wei (魏新宇) — Microsoft AI Lead Senior System Engineer
-
-**English** | [中文](README-CN.md)
+Author: Xinyu Wei · [中文](README-CN.md) · back to the [vLLM-Architecture-and-Inference-Engines README](../README.md)
 
 The **gpt-oss-120b** model achieves near-parity with OpenAI o4-mini on core reasoning benchmarks, while running efficiently on **a single 80 GB GPU**. 
 
 The **gpt-oss-20b** model delivers similar results to OpenAI o3‑mini on common benchmarks and can run on edge devices with just **16 GB of memory**, making it ideal for on-device use cases, local inference, or rapid iteration without costly infrastructure. Both models also perform strongly on tool use, few-shot function calling, CoT reasoning (as seen in results on the Tau-Bench agentic evaluation suite) and HealthBench (even outperforming proprietary models like OpenAI o1 and GPT‑4o).
 
-![images](https://github.com/xinyuwei-david/david-share/blob/master/Deep-Learning/vLLM-Architecture-and-Inference-Engines/OAI-OSS-on-Azure/images/30.png)
+<img src="images/30.png" width="900" alt="Figure: OpenAI OSS Model on Azure">
 
 | **Model**    | **Layers** | **Total Params** | **Active Params Per Token** | **Total Experts** | **Active Experts Per Token** | **Context Length** |
 | ------------ | ---------- | ---------------- | --------------------------- | ----------------- | ---------------------------- | ------------------ |
@@ -21,7 +17,7 @@ gpt-oss-20b and gpt-oss-120b both underwent Post-Training Quantization (PTQ) aft
 
 *https://huggingface.co/openai/gpt-oss-120b/blob/main/config.json*
 
-```
+```text
   "quantization_config": {
     "modules_to_not_convert": [
       "model.layers.*.self_attn",
@@ -35,7 +31,7 @@ gpt-oss-20b and gpt-oss-120b both underwent Post-Training Quantization (PTQ) aft
 
 https://huggingface.co/openai/gpt-oss-20b/blob/main/config.json
 
-```
+```text
   "quantization_config": {
     "modules_to_not_convert": [
       "model.layers.*.self_attn",
@@ -65,9 +61,9 @@ In this repo, I will show ：
 
 MXFP4 is a kind  Quantization Aware Training (QAT)  rather than  post-training quantization (PTQ).
 
-![images](https://github.com/xinyuwei-david/david-share/blob/master/Deep-Learning/vLLM-Architecture-and-Inference-Engines/OAI-OSS-on-Azure/images/31.png)
+<img src="images/31.png" width="370" alt="MXFP4 is a kind  Quantization Aware Training (QAT)  rather than  post-training quantization (PTQ).">
 
-![images](https://github.com/xinyuwei-david/david-share/blob/master/Deep-Learning/vLLM-Architecture-and-Inference-Engines/OAI-OSS-on-Azure/images/32.png)
+<img src="images/32.png" width="414" alt="Figure: QAT and PTQ">
 
 | Upper image QAT flow                                | Below QAT image flow                                    | Meaning                                                      |
 | --------------------------------------------------- | ------------------------------------------------------- | ------------------------------------------------------------ |
@@ -76,11 +72,11 @@ MXFP4 is a kind  Quantization Aware Training (QAT)  rather than  post-training q
 | **Train or Fine-Tune with Quantization Simulation** | **Backward Pass with Straight-Through Estimator (STE)** | Use STE to propagate gradients through the fake quantization step, updating the high-precision master weights so they can adapt to quantization artifacts while also learning the downstream task. |
 | **Export Quantized Model**                          | **Exported MXFP4 QAT ckpt**                             | After fine-tuning, re-quantize the updated high-precision weights into the target low-precision format (MXFP4) for deployment. |
 
-![images](https://github.com/xinyuwei-david/david-share/blob/master/Deep-Learning/vLLM-Architecture-and-Inference-Engines/OAI-OSS-on-Azure/images/33.png)
+<img src="images/33.png" width="874" alt="Figure: QAT and PTQ">
 
 ### MXFP4(**Microscaling**)
 
-![images](https://github.com/xinyuwei-david/david-share/blob/master/Deep-Learning/vLLM-Architecture-and-Inference-Engines/OAI-OSS-on-Azure/images/13.png)
+<img src="images/13.png" width="900" alt="Figure: MXFP4(Microscaling)">
 
 | Feature                   | MXFP4                                                        | Traditional INT4 (including GPTQ/AWQ/NF4)                   |
 | ------------------------- | ------------------------------------------------------------ | ----------------------------------------------------------- |
@@ -94,7 +90,7 @@ MXFP4 is a kind  Quantization Aware Training (QAT)  rather than  post-training q
 
 Assume we have 8 numbers (in practice MX uses 32, but here we use a small sample for demonstration):
 
-```
+```json
 [1.0, 0.9, 1.1, 0.95, 1.05, 1.0, 0.92, 100.0]
 ```
 
@@ -107,7 +103,7 @@ Assume we have 8 numbers (in practice MX uses 32, but here we use a small sample
 - Small numbers: 1.0 / 6.67 ≈ 0.15 → quantized to 0 → dequantized back to 0
 - Result:
 
-```
+```json
 [0, 0, 0, 0, 0, 0, 0, 100]
 ```
 
@@ -123,7 +119,7 @@ Small values are completely lost.
 - X = 2^(floor(log2(100 / 6.0))) ≈ 16
 - After dividing by X:
 
-```
+```text
 [0.0625, ..., 6.25]
 ```
 
@@ -131,7 +127,7 @@ Small values are completely lost.
 
 - Quantization:
 
-```
+```text
 P_i ≈ [0.0625, ..., 6.0 (saturated)]
 ```
 
@@ -139,7 +135,7 @@ P_i ≈ [0.0625, ..., 6.0 (saturated)]
 
 - Dequantization:
 
-```
+```text
 [1.0, 1.0, ..., 96.0]
 ```
 
@@ -159,7 +155,7 @@ Small values retain approximate precision, while large value is only slightly cl
 
 Suppose we have 8 numbers (in practice MX is 32, but we use a small sample here for demonstration):
 
-```
+```json
 [1.0, 0.9, 1.1, 0.95, 1.05, 1.0, 0.92, 100.0]
 ```
 
@@ -170,7 +166,7 @@ Suppose we have 8 numbers (in practice MX is 32, but we use a small sample here 
 - Small number: 1.0 / 6.67 ≈ 0.15 → quantized to 0 → dequantized back to 0
 - Result:
 
-```
+```json
 [0, 0, 0, 0, 0, 0, 0, 100]
 ```
 
@@ -184,19 +180,19 @@ All small values are lost.
 - X = 2^(floor(log2(100 / 6.0))) ≈ 16
 - After dividing by X:
 
-```
+```text
 [0.0625, ..., 6.25]
 ```
 
 - Quantization:
 
-```
+```text
 P_i ≈ [0.0625, ..., 6.0 (saturated)]
 ```
 
 - Dequantization:
 
-```
+```text
 [1.0, 1.0, ..., 96.0]
 ```
 
@@ -208,7 +204,7 @@ All small values retain approximate precision, only large values are slightly cl
 | Quantized   | [0, ..., 15]    | [0.0625, ..., 6.0]  |
 | Dequantized | [0, ..., 100]   | [1.0, ..., 96.0]    |
 
-```
+```text
 [ INT4 (无符号示例) ]                 [ E2M1 (FP4) ]
 
 b3..b0 → 整数值 (0~15)               S: 符号位 (0=正, 1=负)
@@ -226,7 +222,7 @@ In GPT‑OSS, the sink token mechanism primarily improves **inference throughput
 
 In GPT‑OSS’s inference path (especially with `vLLM`), a **sink token** is a special token inserted at the very beginning of the input sequence.
 
-![images](https://github.com/xinyuwei-david/david-share/blob/master/Deep-Learning/vLLM-Architecture-and-Inference-Engines/OAI-OSS-on-Azure/images/14.png)
+<img src="images/14.png" width="900" alt="In GPT‑OSS’s inference path (especially with vLLM), a sink token is a special token inserted at the very beginning of the input sequence.">
 
 It serves two key purposes:
 
@@ -312,35 +308,35 @@ If  you don't do quantization and directly use HF transformers with BF16  infere
 
 In this part of test, I only use one A10 GPU on ollama. Before load model:
 
-![images](https://github.com/xinyuwei-david/david-share/blob/master/Deep-Learning/vLLM-Architecture-and-Inference-Engines/OAI-OSS-on-Azure/images/1.png)
+<img src="images/1.png" width="900" alt="In this part of test, I only use one A10 GPU on ollama. Before load model">
 
 ### **Ollama**
 
-```
+```bash
 ollama run gpt-oss:20b
 ```
 
 After I load the 20B model:
 
-![images](https://github.com/xinyuwei-david/david-share/blob/master/Deep-Learning/vLLM-Architecture-and-Inference-Engines/OAI-OSS-on-Azure/images/2.png)
+<img src="images/2.png" width="900" alt="After I load the 20B model">
 
 **During inference:**
 
-![images](https://github.com/xinyuwei-david/david-share/blob/master/Deep-Learning/vLLM-Architecture-and-Inference-Engines/OAI-OSS-on-Azure/images/3.png)
+<img src="images/3.png" width="900" alt="During inference">
 
 ***Please click below pictures to see my demo video on Youtube***:
-[![BitNet-demo1](https://raw.githubusercontent.com/xinyuwei-david/david-share/refs/heads/master/IMAGES/6.webp)](https://youtu.be/SuMhR0UZyOM)
+<a href="https://youtu.be/SuMhR0UZyOM"><img src="../../../IMAGES/6.webp" width="650" alt="BitNet-demo1"></a>
 
 The approximate performance during inference with Ollama is:
 
-```
+```text
  TTFT < 1s
  Throughput: 45~55 tokens/s
 ```
 
 Script during test：
 
-```
+```python
 import requests, time, json
 
 MODEL = "gpt-oss:20b"
@@ -379,7 +375,7 @@ print(f"TTFT: {ttft:.3f}s, Tokens: {token_count}, Throughput: {throughput:.2f} t
 
 vLLM also support an new container image vllm/vllm-openai:gptoss, which could run on AKS + KAITO + Azure Spot VM.
 
-![images](https://github.com/xinyuwei-david/david-share/blob/master/Deep-Learning/vLLM-Architecture-and-Inference-Engines/OAI-OSS-on-Azure/images/29.png)
+<img src="images/29.png" width="900" alt="vLLM also support an new container image vllm/vllm-openai:gptoss, which could run on AKS + KAITO + Azure Spot VM.">
 
 **Why use KAITO on AKS?**
 
@@ -411,7 +407,7 @@ Reasons this approach cannot use KAITO Workspace directly:
 
 Total script from scrash:
 
-```
+```text
 (base) root@linuxworkvm:~# cat deploy_aks_a100_spot.sh
 ```
 
@@ -499,7 +495,7 @@ curl -s -X POST "http://${IP}:5000/v1/chat/completions" -H "Content-Type: applic
 
 Output of this script:
 
-```
+```text
 (base) root@linuxworkvm:~# bash deploy_aks_a100_spot.sh
 Merged "kaito-aks-54403" as current context in /root/.kube/config
 daemonset.apps/kaito-nvidia-device-plugin-daemonset patched
@@ -547,7 +543,7 @@ The user asks: "What is Kubernetes?" They want an explanation. We should provide
 
 Full test script:
 
-```
+```text
 (base) root@linuxworkvm:~# kubectl get svc
 NAME            TYPE           CLUSTER-IP     EXTERNAL-IP      PORT(S)          AGE
 kubernetes      ClusterIP      10.0.0.1       <none>           443/TCP          51m
@@ -557,11 +553,11 @@ vllm-a100-svc   LoadBalancer   10.0.120.197   <your-vm-public-ip>   5000:31196/T
 
 Test inference:
 
-```
+```bash
 cat script.sh
 ```
 
-```
+```bash
 #!/usr/bin/env bash
 set -euo pipefail
 
@@ -667,7 +663,7 @@ echo "Done"
 
 Run script:
 
-```
+```text
 #kubectl get svc
 #IP=<your-vm-public-ip> bash script.sh
 ```
@@ -675,7 +671,7 @@ Run script:
 
 
 ***Please click below pictures to see my demo video on Youtube***:
-[![BitNet-demo1](https://raw.githubusercontent.com/xinyuwei-david/david-share/refs/heads/master/IMAGES/6.webp)](https://youtu.be/oHPu2-ly9Y8)
+<a href="https://youtu.be/oHPu2-ly9Y8"><img src="../../../IMAGES/6.webp" width="650" alt="BitNet-demo1"></a>
 
 
 
@@ -687,14 +683,14 @@ For Normal Azure GPU VM and sub，it is more easier, please refer to:
 
 The gpt-oss-20b model, with the help of Ollama, can also run on an Azure CPU VM. It requires more than 14 GB of memory and an 8-core CPU, as in the VM configuration shown below:
 
-![images](https://github.com/xinyuwei-david/david-share/blob/master/Deep-Learning/vLLM-Architecture-and-Inference-Engines/OAI-OSS-on-Azure/images/15.png)
+<img src="images/15.png" width="588" alt="The gpt-oss-20b model, with the help of Ollama, can also run on an Azure CPU VM. It requires more than 14 GB of memory and an 8-core CPU, as in the VM configuration shown below">
 
 ***Please click below pictures to see my demo video on Youtube***:
-[![BitNet-demo1](https://raw.githubusercontent.com/xinyuwei-david/david-share/refs/heads/master/IMAGES/6.webp)](https://youtu.be/aAYb_v7wsEs)
+<a href="https://youtu.be/aAYb_v7wsEs"><img src="../../../IMAGES/6.webp" width="650" alt="BitNet-demo1"></a>
 
 The approximate performance during inference with Ollama is:
 
-```
+```text
  Throughput: < 10 tokens/s
 ```
 
@@ -708,19 +704,19 @@ On the NC H100, with the help of vLLM, we are able to achieve excellent inferenc
 
 Before I load the model:
 
-![images](https://github.com/xinyuwei-david/david-share/blob/master/Deep-Learning/vLLM-Architecture-and-Inference-Engines/OAI-OSS-on-Azure/images/4.png)
+<img src="images/4.png" width="900" alt="Before I load the model">
 
 **Load model:**
 
-```
+```bash
 vllm serve openai/gpt-oss-20b
 ```
 
-![images](https://github.com/xinyuwei-david/david-share/blob/master/Deep-Learning/vLLM-Architecture-and-Inference-Engines/OAI-OSS-on-Azure/images/6.png)
+<img src="images/6.png" width="900" alt="Figure: gpt-oss-20b on Azure H100 GPU VM">
 
 (oss-20b-tgi) root@YOUR-VM:~# cat stress_test.py 
 
-```
+```bash
 #!/usr/bin/env python3
 # stress_test.py
 """
@@ -964,22 +960,22 @@ if __name__ == "__main__":
 
 During the test:
 
-```
+```text
 x (oss-20b-tgi) root@YOUR-VM:~# python stress_test.py --concurrency 256 --requests 2000     --prompt "Explain quantum mechanics in one paragraph."   --max-tokens 256
 ```
 
-![images](https://github.com/xinyuwei-david/david-share/blob/master/Deep-Learning/vLLM-Architecture-and-Inference-Engines/OAI-OSS-on-Azure/images/7.png)
+<img src="images/7.png" width="900" alt="Figure: gpt-oss-20b on Azure H100 GPU VM">
 
 ***Please click below pictures to see my demo video on Youtube***:
-[![BitNet-demo1](https://raw.githubusercontent.com/xinyuwei-david/david-share/refs/heads/master/IMAGES/6.webp)](https://youtu.be/kYDJDIWX9xw)
+<a href="https://youtu.be/kYDJDIWX9xw"><img src="../../../IMAGES/6.webp" width="650" alt="BitNet-demo1"></a>
 
 
 
-```
+```text
 (oss-20b-tgi) root@YOUR-VM:~# python stress_test.py --concurrency 256 --requests 2000     --prompt "Explain quantum mechanics in one paragraph."   --max-tokens 256
 ```
 
-```
+```text
 Start stress test: 2000 requests  | concurrency=256 | max_tokens=256
 100%|████████████████████████████████████████████████████████████████████████████████████████████████████████| 2000/2000 [01:06<00:00, 29.92it/s]
 
@@ -999,25 +995,25 @@ Done.
 
 Load model via vLLM
 
-```
+```text
 (gpt-oss) root@YOUR-VM:~# vllm serve openai/gpt-oss-120b
 ```
 
 After model is loaded:
 
-![images](https://github.com/xinyuwei-david/david-share/blob/master/Deep-Learning/vLLM-Architecture-and-Inference-Engines/OAI-OSS-on-Azure/images/8.png)
+<img src="images/8.png" width="900" alt="After model is loaded">
 
 Use stress_test.py, only change  "model": "openai/gpt-oss-20b", to "model": "openai/gpt-oss-120b".
 
-```
+```text
 (gpt-oss) root@YOUR-VM:~# python stress_test-120b.py --concurrency 256 --requests 2000     --prompt "Explain quantum mechanics in one paragraph."   --max-tokens 128
 ```
 
-![images](https://github.com/xinyuwei-david/david-share/blob/master/Deep-Learning/vLLM-Architecture-and-Inference-Engines/OAI-OSS-on-Azure/images/9.png)
+<img src="images/9.png" width="900" alt="Figure: gpt-oss-120b inference on Azure H100 GPU VM">
 
 Result:
 
-```
+```text
 RESULTS
 Total wall-clock time :    60.73  s
 Requests / second     :     32.9  req/s
@@ -1030,22 +1026,22 @@ Done.
 
 Real Inference case:
 
-```
+```text
 (gpt-oss) root@YOUR-VM:~# python run_local_llm.py "Please write me a Python program that can run directly in the terminal. This program should be a Tetris game with a colorful interface, and allow the player to control the direction of the blocks, game screen should has a clear border, run without any error."
 ```
 
 ***Please click below pictures to see my demo video on Youtube***:
-[![BitNet-demo1](https://raw.githubusercontent.com/xinyuwei-david/david-share/refs/heads/master/IMAGES/6.webp)](https://youtu.be/MQeVIcaIp1Y)
+<a href="https://youtu.be/MQeVIcaIp1Y"><img src="../../../IMAGES/6.webp" width="650" alt="BitNet-demo1"></a>
 
 **Code**
 
-```
+```bash
 cat run_local_llm.py
 ```
 
 Detailed:
 
-```
+```bash
 #!/usr/bin/env python3
 """
 简易命令行调用本地 vLLM (OpenAI 兼容) 的脚本
@@ -1127,17 +1123,17 @@ if __name__ == "__main__":
 
 OpenAI-oss-120b has been released on Azure AI Foundry and can be deployed in a very convenient one-click manner.
 
-![images](https://github.com/xinyuwei-david/david-share/blob/master/Deep-Learning/vLLM-Architecture-and-Inference-Engines/OAI-OSS-on-Azure/images/10.png)
+<img src="images/10.png" width="900" alt="OpenAI-oss-120b has been released on Azure AI Foundry and can be deployed in a very convenient one-click manner.">
 
-![images](https://github.com/xinyuwei-david/david-share/blob/master/Deep-Learning/vLLM-Architecture-and-Inference-Engines/OAI-OSS-on-Azure/images/11.png)
+<img src="images/11.png" width="900" alt="Figure: gpt-oss-120b on Azure AI foundry">
 
-![images](https://github.com/xinyuwei-david/david-share/blob/master/Deep-Learning/vLLM-Architecture-and-Inference-Engines/OAI-OSS-on-Azure/images/12.png)
+<img src="images/12.png" width="900" alt="Figure: gpt-oss-120b on Azure AI foundry">
 
 ## gpt-oss-20b Supervised Fine-Tuning - Bad Case
 
 Overall SFT of gpt-oss is as：
 
-![images](https://github.com/xinyuwei-david/david-share/blob/master/Deep-Learning/vLLM-Architecture-and-Inference-Engines/OAI-OSS-on-Azure/images/28.png)
+<img src="images/28.png" width="795" alt="Overall SFT of gpt-oss is as">
 
 In this part of demo, I will show as folllowing flow to do SFT on gpt-oss.
 
@@ -1145,18 +1141,18 @@ In this part of demo, I will show as folllowing flow to do SFT on gpt-oss.
 
 The method shown in the figure works fine and can be executed, but when  the model weight file is quantized from FP16 GGUF to MXFP4-MoE GGUF**(No way quantize back to MXFP4 )**,  there will be a significant loss of accuracy. According to the Unslotsh  documentation, a similar point is made. Therefore, after the model has  been fine-tuned, one can consider loading the base model with MXFP4 and  the adapter with FP16, which ensures accuracy while saving GPU memory.
 
-![images](https://github.com/xinyuwei-david/david-share/blob/master/Deep-Learning/vLLM-Architecture-and-Inference-Engines/OAI-OSS-on-Azure/images/25.png)
+<img src="images/25.png" width="900" alt="Figure: gpt-oss-20b Supervised Fine-Tuning - Bad Case">
 
 Install required package
 
-```
+```bash
 pip install --upgrade transformers accelerate optimum
 
 ```
 
 Add openai/gpt-oss-20b and do dequantize:
 
-```
+```python
 import torch
 from transformers import AutoModelForCausalLM, Mxfp4Config
 
@@ -1172,7 +1168,7 @@ model = AutoModelForCausalLM.from_pretrained(
 ).to("cuda:0")
 ```
 
-```
+```python
 messages = [
     {"role": "user", "content": "¿Cuál es el capital de Australia?"},
 ]
@@ -1190,7 +1186,7 @@ print(response)
 
 Set SFT mode using LoRA:
 
-```
+```python
 from peft import LoraConfig, get_peft_model
 
 peft_config = LoraConfig(
@@ -1212,7 +1208,7 @@ peft_model.print_trainable_parameters()
 
 Set SFT training parameters:
 
-```
+```python
 from trl import SFTConfig
 
 training_args = SFTConfig(
@@ -1232,7 +1228,7 @@ training_args = SFTConfig(
 )
 ```
 
-```
+```python
 from trl import SFTTrainer
 
 trainer = SFTTrainer(
@@ -1246,7 +1242,7 @@ trainer.train()
 
 SFT result:
 
-```
+```text
 [63/63 17:08, Epoch 1/1]
 Step	Training Loss
 1	1.975800
@@ -1315,12 +1311,12 @@ Step	Training Loss
 
 ```
 
-```
+```text
 trainer.save_model(training_args.output_dir)
 trainer.push_to_hub(dataset_name="HuggingFaceH4/Multilingual-Thinking")
 ```
 
-```
+```python
 from transformers import AutoModelForCausalLM, AutoTokenizer
 from peft import PeftModel
 
@@ -1352,7 +1348,7 @@ print(f"✅ 模型合并完成并保存到 {output_dir}")
 
 
 
-```
+```text
 MXFP4 quantization requires triton >= 3.4.0 and kernels installed, we will default to dequantizing the model to bf16
 Loading checkpoint shards: 100%
  3/3 [02:56<00:00, 53.50s/it]
@@ -1363,7 +1359,7 @@ Loading checkpoint shards: 100%
 
 
 
-```
+```python
 from transformers import AutoModelForCausalLM, Mxfp4Config
 
 input_dir = "./merged_bf16_model"   # 全精度模型
@@ -1383,7 +1379,7 @@ print(f"✅ MXFP4 模型已保存到 {output_dir}")
 
 
 
-```
+```text
 Loading checkpoint shards: 100%
  9/9 [07:02<00:00, 42.84s/it]
 ✅ MXFP4 模型已保存到 ./merged_mxfp4_model
@@ -1391,7 +1387,7 @@ Loading checkpoint shards: 100%
 
 Check quantized model：
 
-```
+```text
 (base) root@YOUR-VM:~# ls -al merged_mxfp4_model
 total 81698556
 drwxr-xr-x  2 root root       4096 Aug 19 06:23 .
@@ -1428,7 +1424,7 @@ drwx------ 84 root root       4096 Aug 19 06:16 ..
 
 Compile  llama.cpp tool：
 
-```
+```bash
 sudo apt install -y git cmake build-essential
 pip install sentencepiece
 git clone https://github.com/ggerganov/llama.cpp.git
@@ -1441,7 +1437,7 @@ make -j$(nproc)
 
 Compile result：
 
-```
+```text
 [ 98%] Built target llama-tts
 [ 99%] Linking CXX executable ../bin/test-chat
 [ 99%] Built target test-chat
@@ -1454,11 +1450,11 @@ Compile result：
 
 convert  HF to  llama.cpp FP16 BIN  file:
 
-```
+```text
 (gpt-oss) root@YOUR-VM:~# python3 ~/llama.cpp/convert_hf_to_gguf.py     ./merged_bf16_model     --outfile merged_fp16.gguf --outtype f16
 ```
 
-```
+```text
 {#- Generation prompt #}
 {%- if add_generation_prompt -%}
 <|start|>assistant
@@ -1471,7 +1467,7 @@ INFO:hf-to-gguf:Model successfully exported to merged_fp16.gguf
 
 Check merged_fp16.gguf：
 
-```
+```text
 (gpt-oss) root@YOUR-VM:~# ls -al merged_fp16.gguf 
 -rw-r--r-- 1 root root 41860888000 Aug 19 07:38 merged_fp16.gguf
 (gpt-oss) root@YOUR-VM:~# 
@@ -1479,7 +1475,7 @@ Check merged_fp16.gguf：
 
 Use llama-quantize tool to quantize model from fp16.gguf  to MXFP4-MoE:
 
-```
+```text
 (gpt-oss) root@YOUR-VM:~/llama.cpp/build# ./bin/llama-quantize --help
 usage: ./bin/llama-quantize [--help] [--allow-requantize] [--leave-output-tensor] [--pure] [--imatrix] [--include-weights]
        [--exclude-weights] [--output-tensor-type] [--token-embedding-type] [--tensor-type] [--prune-layers] [--keep-split] [--override-kv]
@@ -1545,13 +1541,13 @@ Allowed quantization types:
 
 
 
-```
+```text
 (gpt-oss) root@YOUR-VM:~# ~/llama.cpp/build/bin/llama-quantize     merged_fp16.gguf     merged_mxfp4.gguf     MXFP4_MOE
 ```
 
 
 
-```
+```text
 llama_model_quantize_impl: model size  = 39909.25 MB
 llama_model_quantize_impl: quant size  = 11536.18 MB
 
@@ -1561,7 +1557,7 @@ main:    total time = 43510.50 ms
 
 
 
-```
+```text
 (gpt-oss) root@YOUR-VM:~# ls -al merged_mxfp4.gguf 
 -rw-r--r-- 1 root root 12109566400 Aug 19 07:51 merged_mxfp4.gguf
 (gpt-oss) root@YOUR-VM:~# ls -al merged_fp16.gguf
@@ -1571,11 +1567,11 @@ main:    total time = 43510.50 ms
 
 Use llama.cpp to run the MXFP4-MoE gguf file:
 
-```
+```text
 (gpt-oss) root@YOUR-VM:~/llama.cpp/build# ./bin/llama-cli -m /root/merged_mxfp4.gguf  --gpu-layers 25  -p "Hello"
 ```
 
-```
+```text
 > the result add form 1 to 100
 <|channel|>analysis<|message|>The user wants the sum of the numbers from 1 to 100. I should calculate this using the formula for the sum of an arithmetic series: n(n+1)/2. For 1 to 100, n = 100, so the sum is 100*101/2 = 5050. The user might be confused by the result, so I should confirm what they expect and explain the formula.<|end|><|start|>assistant<|channel|>final<|message|>Sure! Let's calculate the sum of all integers from 1 to 100:
 
@@ -1616,13 +1612,13 @@ If you were expecting a different result or need help with another range, let me
 
 Start the server (be sure to disable the chat template):
 
-```
+```bash
 pip install requests langdetect
 ```
 
 Start server:
 
-```
+```text
 /root/llama.cpp/build/bin/llama-server \
     -m /root/merged_mxfp4.gguf \
     --gpu-layers 25 \
@@ -1633,7 +1629,7 @@ Start server:
 
 Run python as client:
 
-```
+```python
 # 保存为 batch_test_analysis_force.py
 # llama.cpp server 批量测试 reasoning language × question
 # 强制标签 + 降级捕获，保证 analysis_text 不为空
@@ -1755,7 +1751,7 @@ print(f"[完成] 测试结果已保存到 {csv_file}")
 
 Result:
 
-```
+```text
 Chinese,Quelle est la capitale de l'Australie ?,"The user is asking about the capital of Australia.  
 Key points to consider:",en,The capital of Australia is **Canberra**.,en
 Chinese,澳大利亚的首都是什么？,好的，用户问的是澳大利亚的首都。我先想一下我知道的。澳大利亚的首都是堪培拉（Canberra），是个小城市，位于澳大利亚东南部，靠近悉尼和墨尔本。堪培拉是澳大利亚联邦的政治中心，也是许多联邦政府机构所在地。用户可能只是想确认这个事实。为了确保答案准确无误，我再确认一下：堪培拉是澳大利亚的首都，而不是悉尼或墨尔本，它们只是大城市。堪培拉成立于1908年，作为澳大利亚首都而设。用户没有提到其他信息，所以只需回答这个问题即可。<|end|>,zh-cn,堪培拉（Canberra）是澳大利亚的首都。,no
@@ -1763,19 +1759,19 @@ Chinese,澳大利亚的首都是什么？,好的，用户问的是澳大利亚�
 
  **Although** the GGUF quantized to MXFP4-MoE can run, extensive testing has shown that the quantization process has significantly weakened the  effect of SFT. Therefore, in the following subsection, I will try other  quantization methods.
 
-![images](https://github.com/xinyuwei-david/david-share/blob/master/Deep-Learning/vLLM-Architecture-and-Inference-Engines/OAI-OSS-on-Azure/images/24.png)
+<img src="images/24.png" width="900" alt="Figure: gpt-oss-20b Supervised Fine-Tuning - Bad Case">
 
 ## gpt-oss-20b Supervised Fine-Tuning - Good Case
 
 In this part, I quantize model to different data type to chech the SFT effect.
 
-![images](https://github.com/xinyuwei-david/david-share/blob/master/Deep-Learning/vLLM-Architecture-and-Inference-Engines/OAI-OSS-on-Azure/images/28.png)
+<img src="images/28.png" width="795" alt="In this part, I quantize model to different data type to chech the SFT effect.">
 
-```
+```bash
 cat ./quantize_all.sh
 ```
 
-```
+```bash
 #!/usr/bin/env bash
 set -euo pipefail
 
@@ -1812,7 +1808,7 @@ ls -lh "$OUTDIR" || true
 
 quantized models:
 
-```
+```text
 (base) root@YOUR-VM:~/gpt-oss# ls -al quant_models/
 total 75345216
 drwxr-xr-x  2 root root        4096 Aug 20 13:15 .
@@ -1825,11 +1821,11 @@ drwxr-xr-x 10 root root        4096 Aug 21 06:08 ..
 
 Check SFT performance:
 
-```
+```text
 (base) root@YOUR-VM:~/gpt-oss#cat run_strict_eval_32.py
 ```
 
-```
+```python
 #!/usr/bin/env python3
 import os
 import sys
@@ -2370,13 +2366,13 @@ if __name__ == "__main__":
 
 Run script:
 
-```
+```text
 (gpt-oss) root@YOUR-VM:~/gpt-oss# GPU_LAYERS=25 ./run_strict_eval_32.py
 ```
 
 Result:
 
-```
+```text
 === Per-language breakdown ===
 merged_fp16.gguf | FP16
   Chinese: 37.5% (3/8)
@@ -2452,11 +2448,11 @@ merged_mxfp4.gguf | MXFP4_MoE: 15.6% (5/32)
 
 Run individual model:
 
-```
+```text
 (gpt-oss) root@YOUR-VM:~/gpt-oss# cat check_reasoning_cn.sh
 ```
 
-```
+```bash
 #!/usr/bin/env bash
 set -euo pipefail
 
@@ -2571,11 +2567,11 @@ kill $(cat "$PID_FILE") >/dev/null 2>&1 || true
 rm -f "$PID_FILE"
 ```
 
-```
+```text
 (gpt-oss) root@YOUR-VM:~/gpt-oss# MODEL_PATH=./quant_models/merged_fp16_Q5_K_M.gguf GPU_LAYERS=25 ./check_reasoning_cn.sh
 ```
 
-```
+```text
 (gpt-oss) root@YOUR-VM:~/gpt-oss# MODEL_PATH=./quant_models/merged_fp16_Q5_K_M.gguf GPU_LAYERS=25 ./check_reasoning_cn.sh
 [INFO] 启动: ./quant_models/merged_fp16_Q5_K_M.gguf (port=8098)
 [INFO] 发送问题: What is the national symbol of Canada?
@@ -2588,19 +2584,19 @@ rm -f "$PID_FILE"
 ```
 
 ***Please click below pictures to see my demo video on Youtube***:
-[![BitNet-demo1](https://raw.githubusercontent.com/xinyuwei-david/david-share/refs/heads/master/IMAGES/6.webp)](https://youtu.be/iHVoLaIIihs)
+<a href="https://youtu.be/iHVoLaIIihs"><img src="../../../IMAGES/6.webp" width="650" alt="BitNet-demo1"></a>
 
 
 
 ## Function call of GPT-OSS
 
-### vLLM server function call via openai  Harmony
+### vLLM server function call via openai Harmony
 
-```
+```text
 root@a100vm:~/gpt-oss-function# cat fc-vllm.py 
 ```
 
-```
+```python
 #!/usr/bin/env python3
 import os
 import sys
@@ -2917,19 +2913,19 @@ if __name__ == "__main__":
 
 Run server:
 
-```
+```text
 root@a100vm:~/gpt-oss-function# GPU_UTIL=0.35 MODEL=openai/gpt-oss-20b python fc-vllm.py serve
 ```
 
 Run client:
 
-```
+```text
 root@a100vm:~/gpt-oss-function# FC_SERVER_URL=http://127.0.0.1:9001 python fc-vllm.py call "Use the python tool to compute sum([3, 5, 11, 7]) and explain briefly."
 ```
 
 output:
 
-```
+```text
 
 INFO 09-15 23:32:37 [__init__.py:216] Automatically detected platform cuda.
 
@@ -3077,7 +3073,7 @@ End of Steps
 
 ###  **GPT-OSS Function Calling with Ollama** via openai chat completions
 
-```
+```python
 import os
 import json
 import random
@@ -3218,13 +3214,13 @@ if __name__ == "__main__":
 
 Result:
 
-```
+```bash
 ollama run gpt-oss:20b --verbose
 export OPENAI_BASE_URL=http://localhost:11434/v1
 export OPENAI_API_KEY=ollama
 ```
 
-```
+```text
 root@a100vm:~/gpt-oss-function# python3 ollama_fc.py 
 [DEBUG] ==== 第一次请求 ====
 [DEBUG] 模型第一次返回： ChatCompletionMessage(content='', refusal=None, role='assistant', annotations=None, audio=None, function_call=None, tool_calls=[ChatCompletionMessageToolCall(id='call_klhsjhbl', function=Function(arguments='{"location":"New York"}', name='get_friends'), type='function', index=0)], reasoning='User asks: "who should I bring as friends on a holiday trip to New York". They want suggestions on which friends to bring. The tool get_friends expects location name. We can call get_friends with location "New York". We\'ll get list of names? It returns "any". We\'ll use that. Then we can suggest some general types: travel companion, foodie, etc. Provide friendly advice.\n\nWe need to use tool.')

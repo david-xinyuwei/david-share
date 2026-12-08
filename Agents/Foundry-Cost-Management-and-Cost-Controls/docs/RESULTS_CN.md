@@ -1,6 +1,6 @@
 # 结果：测试环境、方法与每一轮
 
-[README](../README_CN.md) · [测试](TESTING_CN.md) · [English](RESULTS.md)
+[English](RESULTS.md) · 返回 [README](../README_CN.md)
 
 这一页是 README 六个结果背后的细节：搭了什么、每个数字怎么取的、每次拦截前的最后几个请求、每条告警事件、账单查询和门户读数。所有数值都从 [`results/rows/`](../results/rows/) 经 [`scripts/build_results.py`](../scripts/build_results.py) 汇总到 [`results/summary.json`](../results/summary.json)；下面的长表也由同一个脚本生成。
 

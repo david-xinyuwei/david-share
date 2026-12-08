@@ -1,10 +1,6 @@
 # 知识蒸馏
 
-[![Area: Deep Learning](https://img.shields.io/badge/Area-Deep%20Learning-0078D4)](../../README.MD) ![Type: Article](https://img.shields.io/badge/Type-Article-6E7781) ![Language: English · 中文](https://img.shields.io/badge/Language-English%20%C2%B7%20%E4%B8%AD%E6%96%87-8250DF) [![License: MIT](https://img.shields.io/badge/License-MIT-yellow)](../../../LICENSE)
-
-> **作者**: 魏新宇 (Xinyu Wei) — Microsoft AI Lead Senior System Engineer
-
-[English](readme.md) | **中文**
+作者：魏新宇 · [English](readme.md) · 返回 [LLM-Fine-Tuning-and-Alignment README](../README-CN.md)
 
 本仓库介绍蒸馏与其他几种技术的区别，以及蒸馏的实现架构和代码。
 
@@ -66,7 +62,7 @@
 
 知识蒸馏是一种机器学习技术：把知识从更大、更复杂的模型（通常称为“教师”模型）迁移到更小、更简单的模型（称为“学生”模型）。这样，学生模型能达到接近教师模型的性能，同时效率更高，需要的计算资源也更少。
 
-![图片](images/wx-f23b2e488dd0.webp)
+<img src="images/wx-f23b2e488dd0.webp" width="900" alt="知识蒸馏是一种机器学习技术：把知识从更大、更复杂的模型（通常称为“教师”模型）迁移到更小、更简单的模型（称为“学生”模型）。这样，学生模型能达到接近教师模型的性能，同时效率更高，需要的计算资源也更少。">
 
 知识蒸馏的工作原理如下：
 
@@ -119,7 +115,7 @@
 
 ## 知识蒸馏代码
 
-```
+```python
 from tensorflow.keras.optimizers import Adam  
   
 # Generate a synthetic dataset  
@@ -195,7 +191,7 @@ plt.title('Comparison of Teacher and Student Model Accuracies')
 plt.show()  
 ```
 
-```
+```text
 I0000 00:00:1726910775.680384    3240 device_compiler.h:188] Compiled cluster using XLA!  This line is logged at most once for the lifetime of the process.
 Epoch 1, Loss: 1.1607104539871216
 Epoch 2, Loss: 0.9736051559448242
@@ -223,4 +219,4 @@ Student Model Accuracy: 0.78
 
 最终结果：
 
-![](images/wx-d38731bc6e88.webp)
+<img src="images/wx-d38731bc6e88.webp" width="900" alt="最终结果">

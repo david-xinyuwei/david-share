@@ -1,6 +1,6 @@
 # Results: setup, method and every run
 
-[README](../README.md) · [Testing](TESTING.md) · [中文](RESULTS_CN.md)
+[中文](RESULTS_CN.md) · back to the [README](../README.md)
 
 This page holds what the [README](../README.md) leaves out: where and how the test ran, how each number was computed, every run in order, and what the test does not cover. All numbers come from [`results/summary.json`](../results/summary.json), which [`scripts/analyze.py`](../scripts/analyze.py) computes from the rows in [`results/rows/`](../results/rows/).
 

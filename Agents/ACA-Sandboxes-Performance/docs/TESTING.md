@@ -1,6 +1,6 @@
 # Testing: Offline Checks and a Fresh Run
 
-[中文](TESTING_CN.md) · [README](../README.md) · [Results](RESULTS.md)
+[中文](TESTING_CN.md) · back to the [README](../README.md)
 
 Two kinds of checks exist. The offline tests need no Azure access and finish in seconds: they rebuild every published number from the published records and check the pages against them. A fresh run measures your own subscription with the same script; the README's [Steps](../README.md#steps) walk through it.
 

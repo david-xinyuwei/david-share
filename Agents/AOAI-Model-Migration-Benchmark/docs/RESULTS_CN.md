@@ -1,8 +1,6 @@
 # Azure OpenAI 模型迁移 Benchmark 与 PTU 流量管理
 
-[English](RESULTS.md) · 返回 [中文 README](../README-CN.md) / [English README](../README.md)
-
-> **Author**: Xinyu Wei (魏新宇), Microsoft AI Lead Senior System Engineer | **Date**: 2026-03-28
+[English](RESULTS.md) · 返回 [README](../README-CN.md)
 
 ## gpt-4o-mini → gpt-5.4-nano | Web Search Grounding + PTU 流量管理
 
@@ -237,7 +235,7 @@ flowchart LR
 
 逐层延迟通过减法隔离：
 
-```
+```text
 Total TTFT = [模型推理] + [Foundry 编排] + [Bing 搜索]
                 S1          S2 - S1         S3 - S2
 
@@ -387,7 +385,7 @@ API：`responses.create(agent_reference=..., tool_choice="required", stream=True
 
 #### TTFT 总览（Foundry+Bing + web_search + WebIQ）
 
-![TTFT P50 by Model and Scenario](../images/ttft_by_scenario.png)
+<img src="../images/ttft_by_scenario.png" width="900" alt="TTFT P50 by Model and Scenario">
 
 > 这张图将 5 轮 Foundry Agent 数据集（S1/S2/S3）和 WebIQ E2E 对比运行（S4/S5）放在同一视图里，确保所有 web-grounded 路径都可见。S5 使用 Section 3.4 的 7 轮 WebIQ run。
 
@@ -412,7 +410,7 @@ API：`responses.create(agent_reference=..., tool_choice="required", stream=True
 
 #### 延迟分层图 — Foundry+Bing vs web_search vs WebIQ
 
-![延迟分层图](../images/latency_decomposition.png)
+<img src="../images/latency_decomposition.png" width="900" alt="延迟分层图">
 
 > 分组堆叠条分别对比 S3 Foundry+Bing、S4 内置 `web_search_preview` 和 S5 WebIQ 显式 retrieval。S4/S5 overhead 来自 Section 3.4 的 S1/S4/S5 run；S3 使用 Section 3.3 的 5 轮 Foundry 数据集。
 
@@ -434,7 +432,7 @@ API：`responses.create(agent_reference=..., tool_choice="required", stream=True
 
 #### 视觉总览 — S1 vs S4 vs S5
 
-![Direct vs web_search_preview vs WebIQ E2E](../images/webiq_s1_s4_s5.png)
+<img src="../images/webiq_s1_s4_s5.png" width="900" alt="Direct vs web_search_preview vs WebIQ E2E">
 
 > S5 **不是** WebIQ 搜索本身的延迟，而是 WebIQ retrieval + AOAI 生成的端到端延迟。WebIQ search-layer 本身只有 ~184–195 ms P50；剩余时间来自模型生成。因此 gpt-5-mini / gpt-5-nano 仍然显得慢，而 gpt-5.4-mini 和 gpt-5.4-nano 接近直连层级。
 
@@ -895,7 +893,7 @@ AI 助手生产场景中，GUARDRAILS 系统提示词（12 个行为规范章节
 
 ### 4.1 TTFT 影响：无
 
-![Cached vs Uncached TTFT](../images/cached_vs_uncached.png)
+<img src="../images/cached_vs_uncached.png" width="900" alt="Cached vs Uncached TTFT">
 
 Prompt Caching 降低**计费成本**，不影响**延迟**。TTFT 主要由网络 RTT、KV-cache 查找、首 token 生成决定，与 input tokens 是否按缓存价计费无关。
 
@@ -1017,7 +1015,7 @@ Bing 场景必须设置以下两项（在 `stream=True` 和 `reasoning_effort` �
 
 ## 6. 迁移路径
 
-```
+```text
 Phase 1（现在 → go-live）：   gpt-4o-mini（当前方案）
 Phase 2（SEA 可用后）：       部署 gpt-5.4-nano + 4 项生产配置，A/B 测试
 Phase 3：                    全量迁移到 gpt-5.4-nano
@@ -1115,7 +1113,7 @@ Azure OpenAI 提供**内置平台指标**，无需任何代码即可通过 Azure
 
 **建议告警规则**：
 
-```
+```text
 告警 1: PTU 利用率 > 80% 持续 5 分钟 → 通知运维团队（邮件/Teams）
 告警 2: PTU 利用率 > 95% 持续 1 分钟  → 严重 — 确认 APIM 路由激活
 告警 3: HTTP 429 次数 > 0              → Spillover 触发 — 需调查
@@ -1289,13 +1287,13 @@ customMetrics
 
 > PTU 部署 TPM 限额更小，同样流量利用率百分比会显著更高。
 
-![Azure Monitor 仪表盘](../images/azure_monitor_full_dashboard.png)
+<img src="../images/azure_monitor_full_dashboard.png" width="728" alt="Azure Monitor 仪表盘">
 
 #### KQL Log Analytics（已验证）
 
 诊断设置已部署（`AllMetrics` + `allLogs` → Log Analytics workspace）。`AzureDiagnostics` 表可查询：
 
-```
+```text
 KQL: AzureDiagnostics | where Category == 'RequestResponse'
      | summarize reqs=count(), avg_ms=avg(DurationMs), p95_ms=percentile(DurationMs,95) by bin(TimeGenerated,5m)
 
@@ -1323,7 +1321,7 @@ KQL: AzureDiagnostics | where Category == 'RequestResponse'
 - Sample Telemetry：实时 "AOAI request completed" traces 带 trace_id
 - 1 台服务器在线，141 MB 内存，0% CPU
 
-![Application Insights Live Metrics 仪表盘](../images/live_metrics_dashboard.png)
+<img src="../images/live_metrics_dashboard.png" width="900" alt="Application Insights Live Metrics 仪表盘">
 
 #### 路由逻辑 E2E 测试（6/6 通过）
 

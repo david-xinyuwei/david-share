@@ -1,6 +1,6 @@
 # NVIDIA Groq LPU — Architecture Deep Dive: From TSP to Vera Rubin Platform
 
-[![Area: Deep Learning](https://img.shields.io/badge/Area-Deep%20Learning-0078D4)](../../../Deep-Learning/README.MD) ![Type: Article](https://img.shields.io/badge/Type-Article-6E7781) ![Language: English · 中文](https://img.shields.io/badge/Language-English%20%C2%B7%20%E4%B8%AD%E6%96%87-8250DF) [![License: MIT](https://img.shields.io/badge/License-MIT-yellow)](../../../LICENSE)
+[中文](README-CN.md) · back to the [GPU-Kernel-Stack-And-Toolchain README](../README.md)
 
 > **Last Updated**: 2026-04-10
 > **Category**: AI Infrastructure — Chip Architecture Analysis
@@ -106,7 +106,7 @@ graph TB
 <details>
 <summary>ASCII Art Version (click to expand)</summary>
 
-```
+```text
 Traditional (GPU): Each core has everything → cores fight for shared resources
 
               Shared Bus / Crossbar         ← contention!
@@ -161,7 +161,7 @@ Groq official statement (☠2 level source):
 
 How weights are distributed across 256 LPUs:
 
-```
+```text
 Model: 70B parameters (FP8) = ~70 GB total weights
 
 Step 1 — Compile: Groq compiler slices each weight matrix (illustrative example)
@@ -235,7 +235,7 @@ From the original TSP paper:
 
 ### 4.3 Comparison: Four Levels of Inference Optimization
 
-```
+```text
 Layer (top = shallow, bottom = deep):
 
 Application    │  Python code (model.generate())
@@ -321,7 +321,7 @@ graph TB
 <details>
 <summary>ASCII Art Version (click to expand)</summary>
 
-```
+```text
 Vera Rubin SuperPOD:
 
   │ Vera Rubin NVL72 Rack             │  72 Rubin GPUs + 36 Vera CPUs

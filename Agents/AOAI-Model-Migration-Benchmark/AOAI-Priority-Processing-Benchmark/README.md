@@ -1,6 +1,6 @@
 # Azure OpenAI Priority Processing: Standard vs Priority PAYGO Benchmark
 
-[![Area: Agents](https://img.shields.io/badge/Area-Agents-0078D4)](../../README.md) ![Type: Code](https://img.shields.io/badge/Type-Code-2E7D32) ![Language: English · 中文](https://img.shields.io/badge/Language-English%20%C2%B7%20%E4%B8%AD%E6%96%87-8250DF) [![License: MIT](https://img.shields.io/badge/License-MIT-yellow)](../../../LICENSE)
+[中文](README-CN.md) · back to the [AOAI-Model-Migration-Benchmark README](../README.md)
 
 **Author**: Xinyu Wei — Microsoft AI Lead Senior System Engineer | **Date**: 2026-04-05 | **Model**: gpt-5.4 (2026-03-05) | **Region**: swedencentral
 
@@ -87,7 +87,7 @@ Two variables affect Priority's TPS improvement (ΔTPS%), but through **differen
 | **Priority** | **1221 ms** | **1281 ms** | **1224 ± 34 ms** |
 | **Δ** | **-75 ms (-5.8%)** | **-168 ms** | — |
 
-![Priority Processing Benchmark](images/priority_processing_benchmark.png)
+<img src="images/priority_processing_benchmark.png" width="900" alt="Priority Processing Benchmark">
 
 ---
 

@@ -1,6 +1,6 @@
 # Testing: what each script does, and what the offline tests check
 
-[README](../README.md) · [Results](RESULTS.md) · [中文](TESTING_CN.md)
+[中文](TESTING_CN.md) · back to the [README](../README.md)
 
 ## Scripts
 

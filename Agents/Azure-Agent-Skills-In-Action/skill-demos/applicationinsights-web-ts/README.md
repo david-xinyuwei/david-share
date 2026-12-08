@@ -1,5 +1,7 @@
 # applicationinsights-web-ts Skill — Live Demo
 
+Back to the [Azure-Agent-Skills-In-Action README](../../README.md)
+
 > Generated using the `applicationinsights-web-ts` skill from
 > [microsoft/skills](https://github.com/microsoft/skills/tree/main/.github/skills/applicationinsights-web-ts).
 

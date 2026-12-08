@@ -2,8 +2,6 @@
 
 [中文](RESULTS_CN.md) · back to the [README](../README.md)
 
-> **Author**: Xinyu Wei (魏新宇) — Microsoft AI Lead Senior System Engineer
-
 **Version**: 2.0  
 **Date**: November 13, 2025  
 **Hardware Validated**: NVIDIA H100 NVL (94GB VRAM)  
@@ -22,13 +20,13 @@ All experiments in this project were conducted on an **Azure GPU VM**.
 | **GPU** | NVIDIA H100 NVL 94GB |
 
 
-## 📦 Package Contents
+## Package Contents
 
 This delivery package contains **everything needed** to deploy and validate FlashAttention-2 optimization for UniAD autonomous driving model.
 
 ### Directory Structure
 
-```
+```text
 UniAD_FlashAttention2_Delivery/
 ├── 01_Code/                          # Core implementation
 │   ├── flash_attention.py           # FlashAttention-2 module (359 lines)
@@ -63,7 +61,7 @@ UniAD_FlashAttention2_Delivery/
 
 ---
 
-## 🚀 Complete End-to-End Setup Guide
+## Complete End-to-End Setup Guide
 
 ### Prerequisites
 
@@ -74,7 +72,7 @@ UniAD_FlashAttention2_Delivery/
 
 ---
 
-## 📋 Step-by-Step Deployment (Complete Workflow)
+## Step-by-Step Deployment (Complete Workflow)
 
 ### Step 1: Setup Base Environment
 
@@ -271,7 +269,7 @@ python 04_Analysis_Scripts/generate_6epochs_comparison.py
 
 ---
 
-## 🔧 Environment Setup Reference
+## Environment Setup Reference
 
 ### Complete Dependency List
 
@@ -324,7 +322,7 @@ print('\n✅ All dependencies installed correctly!')
 
 ---
 
-## 📝 Quick Start Summary (TL;DR)
+## Quick Start Summary (TL;DR)
 
 ```bash
 # 1. Setup environment
@@ -356,7 +354,7 @@ python tools/train.py projects/configs/stage1_track_map/base_track_map_flashattn
 
 ---
 
-## 📊 Validated Performance Metrics
+## Validated Performance Metrics
 
 ### Single GPU (H100) - 6 Epochs Average
 
@@ -385,7 +383,7 @@ python tools/train.py projects/configs/stage1_track_map/base_track_map_flashattn
 
 ---
 
-## 📖 Documentation Guide
+## Documentation Guide
 
 ### For Quick Implementation
 👉 Read: `06_Documentation/DEPLOYMENT_GUIDE.md`
@@ -407,7 +405,7 @@ python tools/train.py projects/configs/stage1_track_map/base_track_map_flashattn
 
 ---
 
-## 🔧 File Usage Instructions
+## File Usage Instructions
 
 ### 01_Code/ - Core Implementation
 
@@ -492,7 +490,7 @@ python generate_6epochs_comparison.py
 ### 05_Results/ - Analysis Results
 
 **comparison_6epochs_15iter.csv** (50 rows × 13 columns):
-```
+```text
 Epoch,Iter,FP32_Time,FP16_Time,FA2_Time,FP16_Speedup_vs_FP32,FA2_Speedup_vs_FP32,FA2_Speedup_vs_FP16,FP32_Loss,FP16_Loss,FA2_Loss,FP32_Grad,FP16_Grad,FA2_Grad
 1,30,4.0810,3.2420,3.1590,1.259,1.292,1.026,181.59,150.84,135.89,116.24,149.32,136.23
 ...
@@ -504,7 +502,7 @@ Epoch,Iter,FP32_Time,FP16_Time,FA2_Time,FP16_Speedup_vs_FP32,FA2_Speedup_vs_FP32
 
 ---
 
-## ✅ Validation Checklist
+## Validation Checklist
 
 Before deploying to production, verify:
 
@@ -538,12 +536,12 @@ Before deploying to production, verify:
 
 ---
 
-## 🐛 Common Issues & Solutions
+## Common Issues & Solutions
 
 ### Issue 1: ModuleNotFoundError: flash_attn
 
 **Error**:
-```
+```text
 ModuleNotFoundError: No module named 'flash_attn'
 ```
 
@@ -557,7 +555,7 @@ pip install flash-attn>=2.4.2 --no-build-isolation
 ### Issue 2: CUDA Out of Memory
 
 **Error**:
-```
+```text
 RuntimeError: CUDA out of memory. Tried to allocate X GB
 ```
 

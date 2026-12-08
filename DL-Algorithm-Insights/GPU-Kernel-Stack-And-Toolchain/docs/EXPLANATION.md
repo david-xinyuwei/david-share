@@ -21,27 +21,27 @@ The six overview figures use English labels. The 43 detail figures preserve sour
 
 ## Six Overview Figures
 
-![Runtime invocation chain and kernel build chain](../images/m01_fig1_two_chains.png)
+<img src="../images/m01_fig1_two_chains.png" width="900" alt="Runtime invocation chain and kernel build chain">
 
 *Figure 1. Runtime selects and invokes an existing kernel; the build path produces that kernel. Triton, CuTe DSL, and FlyDSL do not remain as an extra layer in every runtime invocation.*
 
-![GPU software stack with AMD and NVIDIA counterparts](../images/m01_fig2_stack_map.png)
+<img src="../images/m01_fig2_stack_map.png" width="900" alt="GPU software stack with AMD and NVIDIA counterparts">
 
 *Figure 2. Comparisons are meaningful only within the same layer. cuBLAS and cuDNN serve different operator domains on one platform; cuBLAS and CUTLASS relate as a finished library and a kernel-construction toolkit.*
 
-![Mapping logical coordinates to addresses, threads, and values](../images/m01_fig3_layout_ownership.png)
+<img src="../images/m01_fig3_layout_ownership.png" width="900" alt="Mapping logical coordinates to addresses, threads, and values">
 
 *Figure 3. Data layout has at least two layers: the mapping from coordinates to offsets, and the ownership mapping from blocks, threads, and values to elements.*
 
-![Data movement from GMEM through shared storage and registers to matrix units](../images/m01_fig4_memory_path.png)
+<img src="../images/m01_fig4_memory_path.png" width="900" alt="Data movement from GMEM through shared storage and registers to matrix units">
 
 *Figure 4. The same mathematical result can follow very different data paths. Layout, Copy Atom, Tiled Copy, MMA fragments, and pipeline scheduling together determine whether the machine stays busy.*
 
-![Control granularity across six kernel implementation paths](../images/m01_fig5_programming_models.png)
+<img src="../images/m01_fig5_programming_models.png" width="900" alt="Control granularity across six kernel implementation paths">
 
 *Figure 5. This is a spectrum of control interfaces and engineering cost, not a performance ranking. Speed must be measured for a concrete implementation at the same shape, dtype, and hardware.*
 
-![Debugging map from symptoms back to the responsible software layer](../images/m01_fig6_debug_map.png)
+<img src="../images/m01_fig6_debug_map.png" width="900" alt="Debugging map from symptoms back to the responsible software layer">
 
 *Figure 6. A configuration file being present, code compiling, a kernel loading, and a request actually hitting that kernel are four different stages. Evidence from one stage cannot substitute for evidence from the next.*
 
@@ -116,7 +116,7 @@ Triton: writes custom GPU programs in a Python-like style while the compiler han
 
 When OpenAI released Triton, it explicitly targeted high-performance custom operators with less code. Triton automates part of coalesced global-memory access, shared-memory management, and scheduling within a thread block. Developers still decide how to tile data and how program instances cooperate.
 
-![Triton between high-level frameworks and low-level GPU programming](../images/s02_02_triton_article_img01.png)
+<img src="../images/s02_02_triton_article_img01.png" width="900" alt="Triton between high-level frameworks and low-level GPU programming">
 
 *Figure 1. Triton reduces the engineering cost of writing and maintaining GPU operators; it does not bypass CUDA or ROCm.*
 
@@ -196,7 +196,7 @@ During one MI300X inference validation, the AITER Attention path hit a K/V layou
 → Switch to an Attention implementation written in Triton
 ```
 
-![Switching one Attention implementation from AITER to Triton](../images/s02_02_triton_article_img02.png)
+<img src="../images/s02_02_triton_article_img02.png" width="900" alt="Switching one Attention implementation from AITER to Triton">
 
 *Figure 2. The change replaced one operator implementation path, not the entire AITER library.*
 
@@ -221,7 +221,7 @@ The central engineering lesson is precise: **a backend change must be scoped to 
 
 ### One Configuration Value Expands into Four Layers
 
-![Four layers hidden behind one backend setting](../images/s02_02_triton_article_img03.png)
+<img src="../images/s02_02_triton_article_img03.png" width="900" alt="Four layers hidden behind one backend setting">
 
 *Figure 3. Framework selection, operator library, inference stage, and concrete implementation can vary independently.*
 
@@ -238,7 +238,7 @@ Many explanations stop at layer 1 and imply that the choice is settled. The rema
 
 The third layer deserves its own explanation because it is the starting point for the later branches.
 
-![Different computational shapes in Prefill and Decode](../images/s02_02_triton_article_img04.png)
+<img src="../images/s02_02_triton_article_img04.png" width="900" alt="Different computational shapes in Prefill and Decode">
 
 *Figure 4. Prefill and Decode both perform Attention, but their shapes and common bottlenecks differ.*
 
@@ -285,7 +285,7 @@ Saying "we use AITER" carries about as much information as saying "we ordered fr
 
 ### Six Common Implementation Paths
 
-![Six common GPU kernel implementation paths](../images/s02_02_triton_article_img05.png)
+<img src="../images/s02_02_triton_article_img05.png" width="900" alt="Six common GPU kernel implementation paths">
 
 *Figure 5. These paths differ in abstraction and control; they are neither a strict hierarchy nor a performance ranking.*
 
@@ -308,7 +308,7 @@ The official Triton tutorial defines Gluon directly:
 
 > Gluon is a GPU programming language based on the same compiler stack as Triton. But unlike Triton, Gluon is a lower-level language that gives the user more control and responsibility.
 
-![Triton and Gluon as different control levels on one compiler stack](../images/s02_02_triton_article_img06.png)
+<img src="../images/s02_02_triton_article_img06.png" width="900" alt="Triton and Gluon as different control levels on one compiler stack">
 
 *Figure 6. Triton delegates more decisions to the compiler; Gluon exposes more layout, memory, and pipeline decisions to the programmer.*
 
@@ -383,7 +383,7 @@ The source comment for `vectorized_5d` states, in part:
 
 > "vectorized_5d" allocates K as (num_blocks, H_kv, head_dim/x, page_size, x) and V as (num_blocks, H_kv, page_size/x, head_dim, x) (x = 16 / dtype_size), **matching the SHUFFLE layout that aiter's CK FmhaBatchPrefill kernel and `aiter.ops.triton.gluon.pa_decode_gluon` both consume natively.**
 
-![One KV Cache layout consumed by CK in Prefill and Gluon in Decode](../images/s02_02_triton_article_img07.png)
+<img src="../images/s02_02_triton_article_img07.png" width="900" alt="One KV Cache layout consumed by CK in Prefill and Gluon in Decode">
 
 *Figure 7. The same SHUFFLE-layout KV Cache is consumed natively by kernels produced through two different programming models.*
 
@@ -406,7 +406,7 @@ Its source comment contains the most important qualification in this article:
 
 > "gluon" preserves the existing AITER path. "flydsl" is an opt-in ... path for sink-free full-attention target verification; **SWA/sink layers remain on AITER Gluon.**
 
-![Layer-selective use of FlyDSL and Gluon](../images/s02_02_triton_article_img08.png)
+<img src="../images/s02_02_triton_article_img08.png" width="900" alt="Layer-selective use of FlyDSL and Gluon">
 
 *Figure 8. Layer placement varies by model, so the diagram is illustrative. In this snapshot, eligible full-attention layers can use FlyDSL while SWA and sink-related layers remain on Gluon.*
 
@@ -558,7 +558,7 @@ Device memory is one-dimensional: a long sequence of addresses. A matrix is two-
 
 The official FlyDSL documentation expresses it as:
 
-```
+```text
 Index = dot(Coord, Stride) = Σ cᵢ × sᵢ
 ```
 
@@ -570,7 +570,7 @@ In plain terms, multiply each coordinate by the matching stride and add the prod
 
 #### A Concrete Example
 
-![A logical 2 by 4 matrix under row-major and column-major layouts](../images/s08_08_flydsl_article_img01.png)
+<img src="../images/s08_08_flydsl_article_img01.png" width="900" alt="A logical 2 by 4 matrix under row-major and column-major layouts">
 
 *Figure 1. One logical matrix can map to different physical address orders. Adapted from the official FlyDSL Layout Guide.*
 
@@ -604,7 +604,7 @@ That is the problem FlyDSL addresses.
 
 A common question is: if Triton determines layout, where do **ROCm** and **C++** fit? The question combines two independent axes.
 
-![Platform axis versus kernel-control axis](../images/s08_08_flydsl_article_img02.png)
+<img src="../images/s08_08_flydsl_article_img02.png" width="900" alt="Platform axis versus kernel-control axis">
 
 *Figure 2. ROCm and CUDA form the platform axis; Triton, FlyDSL, CK, and HIP C++ describe kernel implementation and control. Organized from official documentation.*
 
@@ -652,7 +652,7 @@ The second is CK's form of layout algebra. It addresses the same class of proble
 
 #### Three Ways to Express the Same Layout Control
 
-![How HIP C++, CK, and FlyDSL expose layout semantics](../images/s08_08_flydsl_article_img03.png)
+<img src="../images/s08_08_flydsl_article_img03.png" width="900" alt="How HIP C++, CK, and FlyDSL expose layout semantics">
 
 *Figure 3. All three lower-level approaches can control address mapping. They differ in how layout semantics enter the compiler. Organized from the official CK and FlyDSL documentation.*
 
@@ -683,7 +683,7 @@ That abstraction is practical for many custom operators. Teams are more likely t
 
 ### 4. What FlyDSL Is
 
-![Abstraction ladder from framework operators to assembly](../images/s08_08_flydsl_article_img04.png)
+<img src="../images/s08_08_flydsl_article_img04.png" width="900" alt="Abstraction ladder from framework operators to assembly">
 
 *Figure 4. Developers take on progressively more scheduling and layout decisions toward the lower levels. This is an abstraction diagram, not a strict performance ranking.*
 
@@ -704,7 +704,7 @@ That second part is the fundamental distinction from Triton.
 
 The Fly dialect includes types such as:
 
-```
+```text
 !fly.int_tuple      Integer tuple
 !fly.layout         The layout itself is a type
 !fly.coord_tensor   Tensor with coordinates
@@ -743,7 +743,7 @@ The syntax is still Python, but calls such as `logical_divide` and `make_layout`
 
 #### How It Becomes a GPU Binary
 
-![FlyDSL compilation pipeline from Python to a GPU binary](../images/s08_08_flydsl_article_img05.png)
+<img src="../images/s08_08_flydsl_article_img05.png" width="900" alt="FlyDSL compilation pipeline from Python to a GPU binary">
 
 *Figure 5. FlyDSL lowers a Python front end through MLIR and the Fly dialect into the ROCm Device Library (ROCDL) dialect and a GPU binary. Organized from the official Architecture Guide.*
 
@@ -759,7 +759,7 @@ The same type signature hits the cache on the next call instead of compiling aga
 
 ### 5. Layout Algebra: Three Operations Build the Scheme
 
-![Composition, product, and divide in layout algebra](../images/s08_08_flydsl_article_img06.png)
+<img src="../images/s08_08_flydsl_article_img06.png" width="900" alt="Composition, product, and divide in layout algebra">
 
 *Figure 6. Composition, product, and divide are the three core classes of layout operation. Organized from the official FlyDSL Layout Guide.*
 
@@ -784,13 +784,13 @@ The repository even includes `cute` among its topic labels.
 
 ### 6. One Algebra Across Four Levels
 
-![Layout hierarchy from a full matrix to blocks, wavefronts, and threads](../images/s08_08_flydsl_article_img07.png)
+<img src="../images/s08_08_flydsl_article_img07.png" width="900" alt="Layout hierarchy from a full matrix to blocks, wavefronts, and threads">
 
 *Figure 7. The same layout relationships span matrix, block, wavefront, and thread levels. Organized from the FlyDSL Kernel Guide.*
 
 High-performance GEMM and Attention kernels conventionally partition data in stages:
 
-```
+```text
 Full matrix (Global Memory)
     ↓ divide
 Block tile (moved into LDS shared memory)
@@ -813,7 +813,7 @@ Triton delegates these four levels to the compiler. FlyDSL exposes each level fo
 
 ### 7. Triton and FlyDSL Side by Side
 
-![Triton and FlyDSL compared by control interface](../images/s08_08_flydsl_article_img08.png)
+<img src="../images/s08_08_flydsl_article_img08.png" width="900" alt="Triton and FlyDSL compared by control interface">
 
 *Figure 8. Their primary difference is the control interface, not a simple ordering by performance. Organized from the official programming models.*
 
@@ -914,7 +914,7 @@ Two machines with different FlyDSL versions may not execute the same kernel impl
 
 No. It is a general GPU kernel DSL with a much broader scope.
 
-![Public FlyDSL coverage across multiple operator families](../images/s08_08_flydsl_article_img09.png)
+<img src="../images/s08_08_flydsl_article_img09.png" width="900" alt="Public FlyDSL coverage across multiple operator families">
 
 *Figure 9. Public repositories already contain several classes of FlyDSL kernels. The list describes current public coverage; it does not claim that any arbitrary program can be ported without conditions. Sources: ROCm/FlyDSL and ROCm/aiter.*
 
@@ -954,13 +954,13 @@ Why is an independent kernel named `RoPE` often absent? When the adjacent datafl
 
 RoPE applies a position-dependent rotation to pairs of channels and is usually less compute-intensive than the main Attention operation. A standalone kernel creates its own read and write path:
 
-```
+```text
 Read device memory → compute (quickly) → write device memory
 ```
 
 When the intermediate tensor serves only the next step, the common optimization is to fuse it into the neighbor:
 
-```
+```text
 One device-memory read → QK-Norm → RoPE → quantization → write to KV cache → one device-memory write
 ```
 
@@ -974,7 +974,7 @@ This also explains why explicit-layout tools matter. A fused operator can combin
 
 **CuTe DSL is the closest counterpart.** Both provide a Python front end and explicit layout abstractions, but they are not API-compatible implementations or official one-to-one ports.
 
-![CuTe DSL and FlyDSL in corresponding ecosystem positions](../images/s08_08_flydsl_article_img10.png)
+<img src="../images/s08_08_flydsl_article_img10.png" width="900" alt="CuTe DSL and FlyDSL in corresponding ecosystem positions">
 
 *Figure 10. CuTe DSL is the closest NVIDIA-side reference point for FlyDSL. They are neither the same project nor compatible APIs. Sources: official NVIDIA CUTLASS and ROCm/FlyDSL documentation.*
 
@@ -1089,7 +1089,7 @@ If you retain only one distinction, retain this one: **an operator defines what 
 
 Enter this formula in Excel:
 
-```
+```text
 =SUM(A1:A100)
 ```
 
@@ -1114,7 +1114,7 @@ Excel's internal implementation is not public; the analogy uses only this struct
 
 ### 2. The GPU Path Has the Same Structure
 
-![Excel and GPU invocation chains mapped layer by layer](../images/s09_09_operator_kernel_article_img01.png)
+<img src="../images/s09_09_operator_kernel_article_img01.png" width="900" alt="Excel and GPU invocation chains mapped layer by layer">
 
 *Figure 1. The Excel invocation chain maps directly onto a GPU invocation chain.*
 
@@ -1139,7 +1139,7 @@ The selection table at layer ④ was not improvised at runtime. Vendors benchmar
 
 ### 3. Operator, Kernel, and Operator Library
 
-![One operator with multiple kernels selected by an operator library](../images/s09_09_operator_kernel_article_img02.png)
+<img src="../images/s09_09_operator_kernel_article_img02.png" width="900" alt="One operator with multiple kernels selected by an operator library">
 
 *Figure 2. One operator can map to multiple kernels; an operator library stores and selects them.*
 
@@ -1197,7 +1197,7 @@ The Excel analogy makes the category error obvious: WPS is not SUM. In the same 
 
 ### 5. "Attention" Can Name Six Different Layers
 
-![Six meanings of Attention across the stack](../images/s09_09_operator_kernel_article_img03.png)
+<img src="../images/s09_09_operator_kernel_article_img03.png" width="900" alt="Six meanings of Attention across the stack">
 
 *Figure 3. The same word points to different layers in different contexts.*
 
@@ -1223,7 +1223,7 @@ The question "Is AITER Attention?" therefore mixes levels. The source places AIT
 
 `SUM` is one step. **Attention has five:**
 
-```
+```text
 Q @ K transpose  →  ÷√d  →  add mask  →  softmax  →  @ V
 ```
 
@@ -1249,7 +1249,7 @@ An ordinary C++ implementation is enough for Excel SUM. Why does GPU matrix mult
 
 The CPU and GPU execute work differently. A conventional high-level language by itself does not express the GPU's division of labor.
 
-![CPU sequential work versus GPU parallel ownership](../images/s09_09_operator_kernel_article_img04.png)
+<img src="../images/s09_09_operator_kernel_article_img04.png" width="900" alt="CPU sequential work versus GPU parallel ownership">
 
 *Figure 4. CPU code primarily describes steps; GPU code must also describe work ownership.*
 
@@ -1264,7 +1264,7 @@ A useful analogy is that a CPU resembles one graduate student who can follow a t
 
 #### One Line Exposes the Difference
 
-![GPU code begins by calculating a worker identifier](../images/s09_09_operator_kernel_article_img05.png)
+<img src="../images/s09_09_operator_kernel_article_img05.png" width="900" alt="GPU code begins by calculating a worker identifier">
 
 *Figure 5. GPU code must first establish which worker the current thread represents.*
 
@@ -1295,7 +1295,7 @@ Ordinary C++, Python, and .NET do not natively contain that GPU worker-identity 
 
 No. **It still runs through ROCm.**
 
-![HIP C++, Triton, and FlyDSL converge on AMD GPU machine code](../images/s09_09_operator_kernel_article_img06.png)
+<img src="../images/s09_09_operator_kernel_article_img06.png" width="900" alt="HIP C++, Triton, and FlyDSL converge on AMD GPU machine code">
 
 *Figure 6. Three authoring paths compile to the same kind of machine code and are loaded by the same runtime.*
 
@@ -1337,7 +1337,7 @@ The developer describes the partition; the compiler generates the address arithm
 
 #### The Actual Division of Responsibility
 
-![Who chooses tiling and who writes address arithmetic](../images/s09_09_operator_kernel_article_img07.png)
+<img src="../images/s09_09_operator_kernel_article_img07.png" width="900" alt="Who chooses tiling and who writes address arithmetic">
 
 *Figure 7. The three approaches expose different levels of control and code generation.*
 
@@ -1396,13 +1396,13 @@ The specific implementation is faster, not the language in the abstract. Change 
 
 ### 8. Keep the Two Chains Separate
 
-![Runtime invocation chain versus kernel production chain](../images/s09_09_operator_kernel_article_img08.png)
+<img src="../images/s09_09_operator_kernel_article_img08.png" width="900" alt="Runtime invocation chain versus kernel production chain">
 
 *Figure 8. Invoking a kernel at runtime and building a kernel are different chains.*
 
 **Runtime, every time a model executes:**
 
-```
+```text
 ① Python call
 ② Framework: PyTorch / vLLM
 ③ Operator library: cuBLAS / AITER
@@ -1413,7 +1413,7 @@ The specific implementation is faster, not the language in the abstract. Change 
 
 **Library construction, months earlier in a vendor lab:**
 
-```
+```text
 Kernel engineer
     ↓ writes it with Triton / FlyDSL / CK / HIP C++ / assembly
     ↓ tunes thousands of parameter combinations on physical hardware
@@ -1499,7 +1499,7 @@ If you retain only one point, retain this one: **matrix multiplication is often 
 
 FlyDSL uses Python syntax and is more concise than HIP C++. It is tempting to infer that the source language itself makes the kernel faster. That inference is wrong. **The performance ceiling is the same because the GPU ultimately executes the same kind of machine code.**
 
-![Four authoring paths converging on one instruction set](../images/s10_10_data_movement_article_img01.png)
+<img src="../images/s10_10_data_movement_article_img01.png" width="900" alt="Four authoring paths converging on one instruction set">
 
 *Figure 1. Four authoring paths ultimately produce the same kind of machine code.*
 
@@ -1513,13 +1513,13 @@ If the source language does not survive into the machine code, it cannot by itse
 
 The phrase "same machine code" is easier to understand when the instructions are visible.
 
-![Representative MI300X machine instructions](../images/s10_10_data_movement_article_img02.png)
+<img src="../images/s10_10_data_movement_article_img02.png" width="900" alt="Representative MI300X machine instructions">
 
 *Figure 2. Instructions of the kind that execute on MI300X.*
 
 A textual disassembly looks approximately like this:
 
-```
+```text
 global_load_dwordx4    v[8:11], v[2:3], off      move 16 bytes from device memory
 ds_read_b128           v[12:15], v20             read a block from on-chip shared memory
 v_mfma_f32_32x32x8f16  a[0:15], v[8:9], v[12:13] matrix multiply-add; one instruction replaces many
@@ -1550,7 +1550,7 @@ MI300X has powerful compute units, but without data they sit idle. An untuned ma
 
 The recurring optimization tasks are therefore: **move data fewer times** and **avoid serialization after it arrives**.
 
-![HBM, LDS, and registers represented as three kitchen locations](../images/s10_10_data_movement_article_img03.png)
+<img src="../images/s10_10_data_movement_article_img03.png" width="900" alt="HBM, LDS, and registers represented as three kitchen locations">
 
 *Figure 3. Three storage levels represented as three locations in a kitchen.*
 
@@ -1562,7 +1562,7 @@ The naive approach visits the warehouse for every single ingredient. Most of the
 
 The better approach carries up a basket, reuses everything in it as much as possible, then fetches the next basket.
 
-![One transfer per use versus tiled reuse](../images/s10_10_data_movement_article_img04.png)
+<img src="../images/s10_10_data_movement_article_img04.png" width="900" alt="One transfer per use versus tiled reuse">
 
 *Figure 4. Loading once for one use versus loading a tile once and reusing it fully.*
 
@@ -1578,7 +1578,7 @@ Once data reaches shared memory, its arrangement still matters.
 
 Shared memory is divided into **32 banks** and can serve 32 requests to distinct banks concurrently.
 
-![Bank-conflict serialization caused by data placement](../images/s10_10_data_movement_article_img05.png)
+<img src="../images/s10_10_data_movement_article_img05.png" width="900" alt="Bank-conflict serialization caused by data placement">
 
 *Figure 5. The same data under different placements can differ by a factor of 32 in the worst serialization pattern shown.*
 
@@ -1598,7 +1598,7 @@ FlyDSL does not control the mathematical matrix operation. It controls **how dat
 
 The hardware supplies the `v_mfma` instruction, which the programming model cannot change. FlyDSL controls the path that prepares data for that instruction.
 
-![Responsibility for tiling, layout, and address arithmetic](../images/s10_10_data_movement_article_img06.png)
+<img src="../images/s10_10_data_movement_article_img06.png" width="900" alt="Responsibility for tiling, layout, and address arithmetic">
 
 *Figure 6. HIP C++, FlyDSL, and Triton divide responsibility for tiling, placement, and address generation differently.*
 
@@ -1622,7 +1622,7 @@ Nothing about the C++ maintenance problem is unique to AMD. A high-performance m
 
 The ecosystems take corresponding paths under different names.
 
-![AMD and NVIDIA kernel-stack counterparts](../images/s10_10_data_movement_article_img07.png)
+<img src="../images/s10_10_data_movement_article_img07.png" width="900" alt="AMD and NVIDIA kernel-stack counterparts">
 
 *Figure 7. Layer-by-layer correspondence between AMD and NVIDIA tools.*
 
@@ -1649,7 +1649,7 @@ FlyDSL remains experimental and is not part of the official ROCm distribution; i
 
 If source language does not determine the performance ceiling, a performance comparison must be interpreted at the implementation level.
 
-![Questions required before accepting a kernel benchmark](../images/s10_10_data_movement_article_img08.png)
+<img src="../images/s10_10_data_movement_article_img08.png" width="900" alt="Questions required before accepting a kernel benchmark">
 
 *Figure 8. The first question to ask when reading a cross-implementation performance comparison.*
 
@@ -1747,7 +1747,7 @@ All sources below are public:
 
 The problem is not memory. The terms are often listed together even though they belong to different layers.
 
-![Names that appear together but belong to four different layers](../images/s11_11_gpu_stack_article_img01.png)
+<img src="../images/s11_11_gpu_stack_article_img01.png" width="900" alt="Names that appear together but belong to four different layers">
 
 *Figure 1. Proximity in a sentence does not make technologies peers; these names span four layers.*
 
@@ -1757,7 +1757,7 @@ Without the layers, the relationships remain difficult to retain. Start with the
 
 ### 2. The Full Eight-Layer Stack
 
-![Eight-layer GPU software stack with NVIDIA and AMD counterparts](../images/s11_11_gpu_stack_article_img02.png)
+<img src="../images/s11_11_gpu_stack_article_img02.png" width="900" alt="Eight-layer GPU software stack with NVIDIA and AMD counterparts">
 
 *Figure 2. The full GPU software stack, aligned by layer across NVIDIA and AMD.*
 
@@ -1806,7 +1806,7 @@ Some cuDNN paths also perform matrix multiplication because a convolution can be
 
 Their names look related because both contain LAS, for Linear Algebra Subroutines, but their roles differ fundamentally.
 
-![Finished operator library versus kernel-construction components](../images/s11_11_gpu_stack_article_img03.png)
+<img src="../images/s11_11_gpu_stack_article_img03.png" width="900" alt="Finished operator library versus kernel-construction components">
 
 *Figure 3. cuBLAS/rocBLAS are finished products; CUTLASS/CK provide source components for building kernels.*
 
@@ -1831,7 +1831,7 @@ In those cases, developers compose a custom kernel from CUTLASS components.
 
 The eight-layer map compresses all operator libraries into one row. Expanding that row reveals three domains:
 
-![Three domains within the operator-library layer](../images/s11_11_gpu_stack_article_img04.png)
+<img src="../images/s11_11_gpu_stack_article_img04.png" width="900" alt="Three domains within the operator-library layer">
 
 *Figure 4. Operator libraries occupy one layer but serve three different domains.*
 
@@ -1855,7 +1855,7 @@ The corresponding role on NVIDIA is distributed among:
 
 ### 6. Three Ways to Write a Kernel
 
-![Kernel authoring approaches ordered by exposed control](../images/s11_11_gpu_stack_article_img05.png)
+<img src="../images/s11_11_gpu_stack_article_img05.png" width="900" alt="Kernel authoring approaches ordered by exposed control">
 
 *Figure 5. Control ranges from delegating more decisions to the compiler to managing address arithmetic directly.*
 
@@ -1871,7 +1871,7 @@ Native C++ can express everything. Its cost is that address arithmetic must be w
 
 ### 7. One Naming Trap: Two Unrelated Tritons
 
-![OpenAI Triton and NVIDIA Triton Inference Server are unrelated products](../images/s11_11_gpu_stack_article_img06.png)
+<img src="../images/s11_11_gpu_stack_article_img06.png" width="900" alt="OpenAI Triton and NVIDIA Triton Inference Server are unrelated products">
 
 *Figure 6. The names are identical, but the projects and roles are unrelated.*
 
@@ -1886,7 +1886,7 @@ In a meeting, "we use Triton" can send one participant toward kernel implementat
 
 With the concepts separated, follow one matrix multiplication.
 
-![One matrix-multiplication call traversing the runtime stack](../images/s11_11_gpu_stack_article_img07.png)
+<img src="../images/s11_11_gpu_stack_article_img07.png" width="900" alt="One matrix-multiplication call traversing the runtime stack">
 
 *Figure 7. The complete runtime path of one matrix-multiplication call.*
 
@@ -1911,7 +1911,7 @@ The question "what does FlyDSL do during inference?" is therefore framed at the 
 
 The main stack is surrounded by tools grouped by purpose:
 
-![Additional GPU libraries and tools grouped by purpose](../images/s11_11_gpu_stack_article_img08.png)
+<img src="../images/s11_11_gpu_stack_article_img08.png" width="900" alt="Additional GPU libraries and tools grouped by purpose">
 
 *Figure 8. Additional libraries and tools grouped by the problems they solve.*
 
@@ -1930,7 +1930,7 @@ Profiling also has an order. Start with **Nsight Systems** to inspect the global
 
 The goal of the layer map is diagnosis, not vocabulary memorization.
 
-![Troubleshooting map from symptoms to software layers](../images/s11_11_gpu_stack_article_img09.png)
+<img src="../images/s11_11_gpu_stack_article_img09.png" width="900" alt="Troubleshooting map from symptoms to software layers">
 
 *Figure 9. Common symptoms mapped to the layer most likely to own the problem.*
 

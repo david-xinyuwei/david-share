@@ -1,6 +1,6 @@
 # 测试说明
 
-[English](TESTING.md) · 返回 [中文 README](../README-CN.md) · [English README](../README.md)
+[English](TESTING.md) · 返回 [README](../README-CN.md)
 
 本页说明本仓库各项检查的验证范围、离线测试套件的断言内容，以及离线测试未覆盖的部分。
 

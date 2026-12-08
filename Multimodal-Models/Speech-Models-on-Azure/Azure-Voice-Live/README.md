@@ -5,9 +5,7 @@
 [![Evidence](https://img.shields.io/badge/claims-source--graded-16a34a)](#evidence-grading)
 [![Offline](https://img.shields.io/badge/offline-single--file%20HTML-f59e0b)](azure-voice-live-components.html)
 
-> Author: 魏新宇 (Xinyu Wei) — Microsoft AI Lead Senior System Engineer
-
-**English** | [中文](README-CN.md)
+Author: Xinyu Wei · [中文](README-CN.md) · back to the [Speech-Models-on-Azure README](../README.md)
 
 Every component you can plug into **Azure Voice Live**, mapped across the three layers of a voice agent — **listen (STT) → think (LLM/SLM) → speak (TTS)**. Each row pairs a readable display name with the **exact API enum value** you must write in JSON.
 

@@ -1,8 +1,6 @@
 # Microsoft Foundry Hosted Agent + Toolbox + Memory + Skills Demo
 
-[![Area: Agents](https://img.shields.io/badge/Area-Agents-0078D4)](../../README.md) ![Type: Code](https://img.shields.io/badge/Type-Code-2E7D32) ![Language: English · 中文](https://img.shields.io/badge/Language-English%20%C2%B7%20%E4%B8%AD%E6%96%87-8250DF) [![License: MIT](https://img.shields.io/badge/License-MIT-yellow)](../../../LICENSE)
-
-> **Author**: 魏新宇 (Xinyu Wei) — Microsoft AI Lead Senior System Engineer
+作者：魏新宇 · [English](README.md) · 返回 [Foundry-Agent-Lifecycle-Build-Deploy-Operate README](../README-CN.md)
 
 **录屏演示（1.8x）**：下面是 Web App 的实际运行效果，包括创建 Toolbox、绑定 Hosted Agent、测试/评估/追踪请求，以及查看 Fleet governance 面板。
 
@@ -20,7 +18,7 @@ https://github.com/user-attachments/assets/5dea1cb5-d113-4f35-ad56-0fec0fa22ea8
 
 🔗 **运行方式**: 填好 `.env.example` 中的变量后，可以本地运行，也可以部署到你自己的 host。
 
-![架构总览](images/architecture-overview.svg)
+<img src="images/architecture-overview.svg" width="900" alt="架构总览">
 
 ### 你将看到
 
@@ -111,7 +109,7 @@ Demo 第一步故意比默认 agent 使用的 3 个 tool 更宽。UI 会展示�
 ### Toolbox 全生命周期（4 个 pillar）
 
 <div align="center">
-<img src="https://devblogs.microsoft.com/foundry/wp-content/uploads/sites/89/2026/04/foundry-toolbox-marketecture-Latest-1.webp" width="720">
+<img src="https://devblogs.microsoft.com/foundry/wp-content/uploads/sites/89/2026/04/foundry-toolbox-marketecture-Latest-1.webp" width="720" alt="Toolbox 全生命周期（4 个 pillar）：配图">
 <br/><em>来源：<a href="https://devblogs.microsoft.com/foundry/introducing-toolboxes-in-foundry/">Introducing Toolboxes in Foundry</a>（Microsoft Foundry Blog）</em>
 </div>
 
@@ -120,7 +118,7 @@ Demo 第一步故意比默认 agent 使用的 3 个 tool 更宽。UI 会展示�
 ### Toolbox 解决的问题（before vs after）
 
 <div align="center">
-<img src="https://devblogs.microsoft.com/foundry/wp-content/uploads/sites/89/2026/04/before-after-architecture-New.webp" width="720">
+<img src="https://devblogs.microsoft.com/foundry/wp-content/uploads/sites/89/2026/04/before-after-architecture-New.webp" width="720" alt="Toolbox 解决的问题（before vs after）：配图">
 <br/><em>来源：<a href="https://devblogs.microsoft.com/foundry/introducing-toolboxes-in-foundry/">Introducing Toolboxes in Foundry</a>（Microsoft Foundry Blog）</em>
 </div>
 
@@ -205,7 +203,7 @@ flowchart LR
 
 我们的 Application Insights 日志中能看到真实的 MicroVM 行为：
 
-```
+```text
 [INFO] AgentServerHost starting on 0.0.0.0:8088 (async)     ← 容器在 MicroVM 中启动
 [INFO] Platform environment: is_hosted=True                   ← 平台确认是 hosted 模式
 [INFO] ManagedIdentityCredential.get_token_info succeeded    ← MicroVM 自带 Managed Identity
@@ -284,7 +282,7 @@ flowchart TB
 
 当 agent 调用工具时，Foundry 自动完成 OAuth 2.0 token 交换——**开发者不需要写任何 token 代码**：
 
-```
+```text
 1. Blueprint 认证     Agent Service → Entra ID: 提交 Blueprint 的 federated credential
 2. Agent Token 颁发   Entra ID → Agent Service: 颁发 Agent Identity Token
 3. Scoped Token       Agent Service → Entra ID: 请求目标服务的 access token
@@ -329,7 +327,7 @@ flowchart TB
 ```
 
 App Insights 日志中的证据：
-```
+```text
 [INFO] DefaultAzureCredential acquired a token from ManagedIdentityCredential
 ```
 → 确认 MicroVM 内用的是平台注入的 Agent Identity，不是我们手动配的凭据。
@@ -494,7 +492,7 @@ HTTP 403
 
 #### Demo 1 — code_interpreter via Toolbox MCP (9.3 s)
 
-```
+```text
 User:  计算前 10 个 Fibonacci 数并以 Python list 返回。
 
 Agent: The first 10 Fibonacci numbers are: [0, 1, 1, 2, 3, 5, 8, 13, 21, 34]
@@ -504,7 +502,7 @@ Agent: The first 10 Fibonacci numbers are: [0, 1, 1, 2, 3, 5, 8, 13, 21, 34]
 
 #### Demo 2 — file_search via Toolbox MCP (7.5 s)
 
-```
+```text
 User:  从上传的文档中找出 Toolbox MCP 和 raw MCP server 的区别。
 
 Agent: Toolbox MCP server 在 raw MCP server 前面，把多种 tool type 聚合到一个
@@ -516,7 +514,7 @@ Agent: Toolbox MCP server 在 raw MCP server 前面，把多种 tool type 聚合
 
 #### Demo 3 — direct_web_search via Responses API (12.4 s)
 
-```
+```text
 User:  查最新的 Microsoft Foundry Agent Service 定价。
 
 Agent: Microsoft Foundry Agent Service 2026 年采用灵活的 token 消费模型，
@@ -528,7 +526,7 @@ Agent: Microsoft Foundry Agent Service 2026 年采用灵活的 token 消费模�
 
 #### Demo 4 — 端云协同 (`examples/hybrid-edge-cloud/`)
 
-```
+```text
 [edge]  捕获 24 小时 3 个传感器读数 (seed=42)。
 [edge]  写 contract.json。current_owner = cloud。
 
@@ -544,7 +542,7 @@ Agent:  温度均值 22.04°C (20.03–24.46)，湿度均值 49.8%，
 
 #### Demo 5 — 自定义 MCP server (`examples/custom-mcp-server/`)
 
-```
+```text
 $ python custom_mcp_client.py
 Tools found: 2
   - device_health_check
@@ -561,7 +559,7 @@ Tools found: 2
 
 #### Demo 6 — 图像生成 (51.7 s)
 
-```
+```text
 User:  生成 1024×1024 的红熊猫水彩画，带 Microsoft logo。
 
 Agent: 图像已生成。b64_json 长度: 2,680,868 字符。
@@ -1082,7 +1080,7 @@ SDK 集成：`azure-ai-projects >= 2.0.0` 提供 `project_client.beta.memory_sto
 
 ### 工作原理
 
-```
+```text
 Session 1: 用户问"计算 20 的阶乘"
   → Agent 回答 + Memory 存储："用户对数学计算感兴趣"
 

@@ -1,10 +1,6 @@
 # GPU Architecture Deep Dive: From 3D Rendering to AI Inference — A GPU Panoramic Guide for Inference Engineers
 
-[![Area: Deep Learning](https://img.shields.io/badge/Area-Deep%20Learning-0078D4)](../../../Deep-Learning/README.MD) ![Type: Code](https://img.shields.io/badge/Type-Code-2E7D32) ![Language: English · 中文](https://img.shields.io/badge/Language-English%20%C2%B7%20%E4%B8%AD%E6%96%87-8250DF) [![License: MIT](https://img.shields.io/badge/License-MIT-yellow)](../../../LICENSE)
-
-> **Author**: Xinyu Wei — Microsoft AI Lead Senior System Engineer
-
-**English** | [中文](README-CN.md)
+Author: Xinyu Wei · [中文](README-CN.md) · back to the [GPU-Kernel-Stack-And-Toolchain README](../README.md)
 
 >
 > **Core Thesis**: GPUs were born for 3D rendering; AI inference is the "accidental beneficiary." Understanding the design philosophy of rendering reveals why GPUs are naturally suited for AI.
@@ -25,7 +21,7 @@
 > ```
 > Driving force at each step: ①Too rigid → ②Programmable but split → ③Unified → CUDA → AI big bang → ④AI needs dedicated HW → ⑤AI gives back to rendering
 >
-> ![GPU Five-Step Evolution & Rendering↔AI Closed Loop](images/gpu_evolution_loop.png)
+> <img src="images/gpu_evolution_loop.png" width="900" alt="GPU Five-Step Evolution &amp; Rendering↔AI Closed Loop">
 >
 > **What Makes This Article Unique**: The author validates the deep connections between rendering techniques and AI inference using **real benchmark data** from LLM/Diffusion inference optimization work. It also provides from-scratch implementations of a software rasterizer and ray tracer, allowing direct visual comparison of the two rendering approaches.
 
@@ -67,7 +63,7 @@ This mirrors how human vision works: the real world is 3D, but the retina is a 2
 
 **Why are triangles the fundamental building block?** Any 3 points are guaranteed to be coplanar (they uniquely determine a plane), but 4 points may not — the 4th point might "stick out" of the plane.
 
-```
+```text
 3 points → always on the same plane:      4 points → the 4th may not be coplanar:
 
       A ●                                       A ●
@@ -80,7 +76,7 @@ This mirrors how human vision works: the real world is 3D, but the retina is a 2
 
 **Every 3D object in the GPU is a triangle mesh**: The smooth spheres, human faces, and cars you see are all composed of thousands of tiny triangles inside the GPU — more triangles means a closer approximation to smooth:
 
-```
+```text
 What you see: a smooth sphere        What the GPU sees: thousands of triangles
 
       ████                                ╱╲╱╲
@@ -102,7 +98,7 @@ The core of 3D→2D rendering is **5 coordinate transformations**, each being a 
 
 > **Analogy**: Imagine you're taking a photograph. You need to: ① Position the object (Model Transform) ② Set up the camera pointing at the object (Camera Transform) ③ Look through the lens for "closer=bigger, farther=smaller" (Perspective Projection) ④ Crop out everything outside the viewfinder (Clipping) ⑤ Print the photo (Viewport Transform).
 
-```
+```text
 Model Coordinates → [Model Transform] → World Coordinates → [Camera Transform] → Camera Coordinates
 → [Projection] → NDC → [Clipping] → [Viewport] → Screen Pixels
 ```
@@ -123,7 +119,7 @@ Model Coordinates → [Model Transform] → World Coordinates → [Camera Transf
 
 **Model Transform includes three operations** that solve three problems:
 
-```
+```text
 Without unified coordinates (all at origin):    After Model Transform (in position):
 
     🌳🧑🚗  ← All piled at (0,0,0)              🌳              🧑           🚗
@@ -152,7 +148,7 @@ Mathematically, instead of moving the camera, we **fix the camera and move the e
 
 **The mathematical essence of perspective**: each point's x and y coordinates are **divided by its z (depth)**.
 
-```
+```text
 Large z (far) → divided by large number → x,y become small → appears small on screen
 Small z (near) → divided by small number → x,y stay large → appears large on screen
 ```
@@ -177,7 +173,7 @@ After the first 4 steps, coordinates are abstract numbers in [-1, 1]. Your scree
 
 Each of the 5 steps can be expressed as a 4×4 matrix multiplied by coordinates. The benefit is that **5 matrices can be pre-multiplied into 1**:
 
-```
+```text
 Unoptimized: each vertex undergoes 5 matrix multiplications
   v × M1 × M2 × M3 × M4 × M5
 
@@ -191,7 +187,7 @@ A game character has 100,000 vertices. 5 times vs 1 time → 80% computation sav
 
 **Summary of all 5 steps in one diagram**:
 
-```
+```text
 Your 3D model (tree at origin)
     │
     │ ① Model Transform: "place at position (100,50,200) in the world"
@@ -217,27 +213,27 @@ Screen Pixel Coordinates (tree's position on screen → hand off to rasterizatio
 
 **Pipeline Overview** (Source: [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Graphics_pipeline_2_en.svg), CC BY-SA):
 
-![Pipeline overview: Application → Geometry → Rasterization](images/pipeline_overview.png)
+<img src="images/pipeline_overview.png" width="900" alt="Pipeline overview: Application → Geometry → Rasterization">
 
 **Geometry Pipeline Detail** (Source: [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Geometry_pipeline_en.svg), CC BY-SA):
 
-![Geometry pipeline: Model Transform → Camera → Projection → Clipping → Viewport](images/geometry_pipeline.png)
+<img src="images/geometry_pipeline.png" width="900" alt="Geometry pipeline: Model Transform → Camera → Projection → Clipping → Viewport">
 
 **Camera Transform** (Source: [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:View_transform.svg), CC BY-SA):
 
-![Camera transform before and after comparison](images/view_transform.png)
+<img src="images/view_transform.png" width="900" alt="Camera transform before and after comparison">
 
 *Left: Camera position and orientation in the world | Right: After transform, camera at origin, world moves around it*
 
 **Clipping** (Source: [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Cube_clipping.svg), CC BY-SA):
 
-![Clipping illustration](images/clipping.png)
+<img src="images/clipping.png" width="900" alt="Clipping illustration">
 
 *Blue triangle entirely outside frustum → discarded | Orange triangle partially inside → clipped with new vertices*
 
 **Viewport Transform** (Source: [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Screen_Mapping.svg), CC BY-SA):
 
-![Viewport transform](images/viewport_mapping.png)
+<img src="images/viewport_mapping.png" width="900" alt="Viewport transform">
 
 *NDC [-1,1] mapped to screen pixel coordinates*
 
@@ -245,7 +241,7 @@ Screen Pixel Coordinates (tree's position on screen → hand off to rasterizatio
 
 (Source: Wikipedia [Graphics Pipeline](https://en.wikipedia.org/wiki/Graphics_pipeline)):
 
-```
+```text
 P = | f/aspect  0    0                        0                       |
     | 0         f    0                        0                       |
     | 0         0    (far+near)/(near-far)    2*far*near/(near-far)   |
@@ -269,7 +265,7 @@ A complete 5-step pipeline implemented from scratch in Python:
 
 > **Key Finding**: Rasterization alone accounts for **96%** of total time. Matrix transforms are fast; pixel filling is slow. **This is why GPUs implement rasterization as fixed-function hardware — it's the bottleneck.**
 
-![Projected vertex positions](images/step4_vertices_projected.png)
+<img src="images/step4_vertices_projected.png" width="640" alt="Projected vertex positions">
 
 *E1 experiment: 640×480 resolution, 12 vertices and 14 triangles projected onto the screen after 5 transformation steps*
 
@@ -277,7 +273,7 @@ A complete 5-step pipeline implemented from scratch in Python:
 
 Two stages in the 5-step pipeline are **programmable** (Shaders); the rest are fixed-function hardware:
 
-```
+```text
 Vertex data → [Vertex Shader ✏️] → Transformed vertices
                 ↓
         Fixed-function Rasterizer ⚙️ → Triangles become pixels (coverage test)
@@ -298,7 +294,7 @@ Before 2001, these two stages were also fixed-function — the hardware had hard
 
 **This is the starting point of the entire causal chain**:
 
-```
+```text
 Rasterization needs Shaders → Shaders become programmable (2001)
     → Vertex Shader + Fragment Shader unified into one programmable core (2006)
     → This "unified programmable core" becomes the CUDA Core
@@ -319,7 +315,7 @@ The screen is a pixel grid (e.g., 1920×1080 = 2.07 million cells). The first 4 
 
 Put another way: you have a **blank sheet of paper** (the screen) with a grid drawn on it (pixels). You're told: "Draw a triangle on this paper with corners at (100,50), (200,300), and (50,250)." You pick up a pen, find these three points, and **fill in all the grid cells inside the triangle with color**.
 
-```
+```text
           (100,50)
             ★
            ╱ ╲
@@ -339,7 +335,7 @@ blank = not covered → keep background color
 
 **Why "fill" rather than just "draw edges"?** Because real-world objects are solid, not wireframes. Drawing only edges (wireframe rendering) can't distinguish front from back, nor display material colors and lighting — only after filling can objects look realistic.
 
-```
+```text
 Wireframe (edges only):               Filled (rasterized):
 
       ╱╲                                   ╱╲
@@ -379,13 +375,13 @@ for each triangle in scene:
 
 **E1 Experiment Render Result**:
 
-![E1 rasterized render](images/e1_final_render.png)
+<img src="images/e1_final_render.png" width="640" alt="E1 rasterized render">
 
 *Software rasterizer: colored cube (6 faces, 12 triangles) + gray ground plane (2 triangles), Lambert shading*
 
 **Z-Buffer Depth Map Visualization**:
 
-![E1 Z-Buffer](images/e1_zbuffer.png)
+<img src="images/e1_zbuffer.png" width="640" alt="E1 Z-Buffer">
 
 *Near=bright, far=dark; cube outline is crisp — verifying correct Z-Buffer depth sorting*
 
@@ -403,7 +399,7 @@ for each triangle in scene:
 
 **Complete tracing path of a single ray**:
 
-```
+```text
 Camera (your eye)
   │
   │ ① Primary ray: shot from eye, finds the first object hit (e.g., a mirror)
@@ -423,7 +419,7 @@ Mirror surface (intersection point A)
 
 **Ray-Sphere Intersection** (solving a quadratic equation, Source: Wikipedia [Ray Tracing](https://en.wikipedia.org/wiki/Ray_tracing_(graphics))):
 
-```
+```text
 ||origin + t·dir - center||² = r²
 → t² + 2t(v·d) + (v·v - r²) = 0
 → discriminant Δ = b² - 4ac
@@ -449,7 +445,7 @@ Mirror surface (intersection point A)
 
 **E2 Ray Tracing Showcase Scene** (reflection + shadows + multiple lights):
 
-![E2 ray tracing showcase](images/e2_showcase_render.png)
+<img src="images/e2_showcase_render.png" width="320" alt="E2 ray tracing showcase">
 
 *4 spheres: silver mirror sphere clearly reflects other spheres + shadow cast on the ground + dual light illumination*
 
@@ -492,17 +488,17 @@ Same scene (colored cube + ground plane), E1 rasterization vs E2 ray tracing, 64
 | Moderate difference | 60.1% | Geometrically consistent but different lighting models |
 | **Large difference** | **38.2%** | **Concentrated in shadow regions** |
 
-![E3 three-way comparison](images/e3_comparison.png)
+<img src="images/e3_comparison.png" width="900" alt="E3 three-way comparison">
 
 *Left: E1 rasterization (no shadows) | Center: E2 ray tracing (shadows + dual lights) | Right: Difference heatmap*
 
-![E3 difference heatmap](images/e3_diff_heatmap.png)
+<img src="images/e3_diff_heatmap.png" width="640" alt="E3 difference heatmap">
 
 *Blue=similar | Red/orange=large difference — differences mainly in ground shadow regions and cube lit faces*
 
 **E2 Comparison Scene Render** (ray tracing version at the same viewing angle as E1):
 
-![E2 comparison scene](images/e2_match_e1_render.png)
+<img src="images/e2_match_e1_render.png" width="640" alt="E2 comparison scene">
 
 *Same cube scene rendered with ray tracing — note the shadow cast on the ground and more natural lighting*
 
@@ -526,7 +522,7 @@ Using Blender 3.0.1 on an Azure A10 VM to render the same scene:
 
 **EEVEE Render Result** (rasterization):
 
-![E4 EEVEE](images/e4_eevee_640.png)
+<img src="images/e4_eevee_640.png" width="640" alt="E4 EEVEE">
 
 *EEVEE: The metallic sphere appears nearly black because Metallic=1.0 but EEVEE's Screen-Space Reflection can only reflect objects visible on screen*
 
@@ -573,7 +569,7 @@ DLSS 5 fuses controllable 3D graphics (structured data) with generative AI (prob
 
 ### Technical Timeline
 
-```
+```text
 1990s   Fixed pipeline — Hardware could only perform predefined rendering steps (not programmable)
 2001    Programmable Shaders (GeForce 3) — Vertex/Pixel Shaders became programmable → "GeForce revolution"
 2006    Unified Shaders (GeForce 8) — CUDA born → GPGPU → "the starting point of the AI big bang"
@@ -612,7 +608,7 @@ DLSS 5 fuses controllable 3D graphics (structured data) with generative AI (prob
 
 ### 5.2 Three Core Types Working Together in One Game Frame
 
-```
+```text
 One frame rendering pipeline (modern hybrid rendering):
 
 CUDA Core  ──→ Run Vertex Shader: compute vertex positions
@@ -662,7 +658,7 @@ DLSS (Deep Learning Super Sampling) — the name says it all: use **Deep Learnin
 
 **Why is "ray tracing + DLSS" faster than "no ray tracing at all"?** The arithmetic:
 
-```
+```text
 No ray tracing: GPU rasterizes full 4K resolution               → e.g., 60fps
 
 Ray tracing but no DLSS: 4K rasterization + 4K ray tracing      → drops to 30fps (RT is expensive)
@@ -699,7 +695,7 @@ Ray tracing + DLSS: only render 1080p raster + 1080p RT + AI upscale to 4K → 8
 
 ### 6.3 DLSS Core Algorithm
 
-```
+```text
 Input:
   - Low-resolution current frame (e.g., 1080p)
   - Motion Vectors: per-pixel displacement from previous frame to current frame
@@ -732,11 +728,11 @@ The following two screenshots are from the NVIDIA GTC 2026 Keynote demo, showing
 
 **DLSS 5 Off** (traditional rasterization + ray tracing):
 
-![DLSS 5 Off](images/dlss5_off.png)
+<img src="images/dlss5_off.png" width="900" alt="DLSS 5 Off">
 
 **DLSS 5 On** (Neural Rendering = 3D graphics + generative AI):
 
-![DLSS 5 On](images/dlss5_on.png)
+<img src="images/dlss5_on.png" width="900" alt="DLSS 5 On">
 
 **Comparison Analysis**:
 
@@ -752,9 +748,9 @@ The following two screenshots are from the NVIDIA GTC 2026 Keynote demo, showing
 
 ---
 
-## 7. ★ Core Chapter: Rendering Design × AI Inference — 6 Deep Connections Validated with Engineering Data
+## 7. Core Chapter: Rendering Design × AI Inference — 6 Deep Connections Validated with Engineering Data
 
-### 7.1 Tiled Rendering ↔ FlashAttention — IO-aware Tiling
+### 7.1 Tiled Rendering FlashAttention — IO-aware Tiling
 
 **Rendering**: Tiled Rendering divides the screen into small blocks (e.g., 16×16 pixels), with each block's triangle list processed independently, avoiding global memory bandwidth bottlenecks.
 
@@ -764,7 +760,7 @@ The following two screenshots are from the NVIDIA GTC 2026 Keynote demo, showing
 
 **Common principle**: **Move computation to the data, not data to the computation.** On GPUs, computation is cheap; memory access is expensive.
 
-### 7.2 Z-Buffer ↔ PagedAttention — On-Demand Memory Management
+### 7.2 Z-Buffer PagedAttention — On-Demand Memory Management
 
 **Rendering**: Z-Buffer writes depth values per-pixel on demand, without pre-allocating memory for the entire scene.
 
@@ -774,7 +770,7 @@ The following two screenshots are from the NVIDIA GTC 2026 Keynote demo, showing
 
 **Common principle**: **Memory is a scarce resource; on-demand allocation is better than pre-allocation.** Z-Buffer's "first-come, first-write" strategy and PagedAttention's "allocate when needed" strategy are two sides of the same coin.
 
-### 7.3 Mipmap/LOD ↔ Speculative Decoding — Coarse First, Fine Later
+### 7.3 Mipmap/LOD Speculative Decoding — Coarse First, Fine Later
 
 **Rendering**: Distant objects use low-resolution textures (low Mipmap LOD level), nearby objects use high resolution. Saves bandwidth.
 
@@ -784,7 +780,7 @@ The following two screenshots are from the NVIDIA GTC 2026 Keynote demo, showing
 
 **Common principle**: **Use cheap approximation first, then expensive precise verification.** In most cases the approximation suffices; high precision is invoked only when needed.
 
-### 7.4 Z-fighting ↔ BF16 Precision Issues — Engineering Consequences of Finite Precision
+### 7.4 Z-fighting BF16 Precision Issues — Engineering Consequences of Finite Precision
 
 **Rendering**: Z-Buffer typically has 16-bit or 24-bit precision. When two triangles have extremely close depths, insufficient precision causes pixel flickering (Z-fighting).
 
@@ -794,7 +790,7 @@ The following two screenshots are from the NVIDIA GTC 2026 Keynote demo, showing
 
 **Common principle**: **Finite precision amplifies errors in cumulative computation; fewer steps = more sensitive.** Z-Buffer's solution is to increase precision (24-bit/32-bit); AI's solution is fuse_lora (merge weights before precision loss occurs).
 
-### 7.5 Frame Buffer ↔ KV Cache — Caching Intermediate Results
+### 7.5 Frame Buffer KV Cache — Caching Intermediate Results
 
 **Rendering**: DLSS leverages the previous frame (Frame Buffer) + motion vectors to produce high-resolution output, without rendering each frame from scratch.
 
@@ -804,7 +800,7 @@ The following two screenshots are from the NVIDIA GTC 2026 Keynote demo, showing
 
 **Common principle**: **Cache intermediate results, trading space for time.** Both frame buffers and KV Cache face the design decision of "what to cache and when to evict."
 
-### 7.6 Ray Tracing Monte Carlo ↔ Diffusion DDPM — From Random to Ordered
+### 7.6 Ray Tracing Monte Carlo Diffusion DDPM — From Random to Ordered
 
 **Rendering**: Path Tracing randomly samples multiple light paths per pixel (Monte Carlo integration); the result is noisy → smoothed with a denoiser.
 
@@ -835,7 +831,7 @@ Source: Wikipedia [Neural Radiance Field](https://en.wikipedia.org/wiki/Neural_r
 
 Looking back at the entire article, GPU evolution is not linear but a **closed loop**:
 
-```
+```text
  Pixel Shader (Ch2)               CUDA → Deep Learning (Ch4)   Neural Rendering (Ch6)
  Rasterization (Ch3.1)            FlashAttention (Ch7.1)    DLSS 5 = 3D + GenAI
  Ray Tracing (Ch3.2)              PagedAttention (Ch7.2)

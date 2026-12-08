@@ -1,5 +1,7 @@
 # Hybrid Edge-Cloud Example
 
+[中文](README-CN.md) · back to the [Foundry-Hosted-Agent-Toolbox-Demo README](../../README.md)
+
 This example shows a safe handoff pattern between a device-side process and a cloud-hosted agent.
 
 ## Flow

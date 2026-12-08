@@ -1,6 +1,6 @@
 # 测试说明
 
-[English](TESTING.md) · 返回 [中文 README](../README-CN.md)（[English](../readme.md)）
+[English](TESTING.md) · 返回 [README](../README-CN.md)
 
 本页记录 `tests/test_offline.py` 离线测试的检查内容、运行命令、每个测试类的断言，以及需要实际 Azure 订阅或 GPU 才能验证的部分。
 

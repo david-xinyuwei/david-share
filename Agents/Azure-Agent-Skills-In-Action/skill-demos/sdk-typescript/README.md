@@ -1,5 +1,7 @@
 # azure-sdk-typescript — 8 SDK Skills Verified
 
+Back to the [Azure-Agent-Skills-In-Action README](../../README.md)
+
 > All skills from [microsoft/skills/.github/plugins/azure-sdk-typescript/](https://github.com/microsoft/skills/tree/main/.github/plugins/azure-sdk-typescript).
 
 | # | Skill | How we tested it | Prompt key constraint | Deliverable / evidence |

@@ -1,6 +1,6 @@
 # Testing
 
-[中文](TESTING_CN.md) · back to the [README](../readme.md) · [中文 README](../README-CN.md)
+[中文](TESTING_CN.md) · back to the [README](../readme.md)
 
 This page states what each offline check in this topic folder proves, which commands run it, what each test class asserts, and what is not tested without live Azure MI300X GPUs.
 

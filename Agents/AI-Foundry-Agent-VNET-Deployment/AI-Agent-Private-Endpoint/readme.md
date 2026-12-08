@@ -1,10 +1,6 @@
 # Secure-by-Default Networking and customer role for an AI Foundry Project
 
-[![Area: Agents](https://img.shields.io/badge/Area-Agents-0078D4)](../../README.md) ![Type: Article](https://img.shields.io/badge/Type-Article-6E7781) ![Language: English · 中文](https://img.shields.io/badge/Language-English%20%C2%B7%20%E4%B8%AD%E6%96%87-8250DF) [![License: MIT](https://img.shields.io/badge/License-MIT-yellow)](../../../LICENSE)
-
-> **Author**: Xinyu Wei (魏新宇) — Microsoft AI Lead Senior System Engineer
-
-**English** | [中文](README-CN.md)
+Author: Xinyu Wei · [中文](README-CN.md) · back to the [AI-Foundry-Agent-VNET-Deployment README](../README.md)
 
 Step-by-step network hardening workflow
 
@@ -58,7 +54,7 @@ This project demonstrates private network connectivity for **Azure AI Foundry** 
 
 ## Architecture Overview
 
-```
+```text
 +--------------------------------------------------------------+
 |  VNet: A100VM-vnet  (region: australiaeast)                  |
 |                                                              |
@@ -79,41 +75,41 @@ This project demonstrates private network connectivity for **Azure AI Foundry** 
 
 Disable all public network access:
 
-![images](https://github.com/xinyuwei-david/david-share/blob/master/Agents/AI-Foundry-Agent-VNET-Deployment/AI-Agent-Private-Endpoint/images/2.png)
+<img src="images/2.png" width="900" alt="Disable all public network access">
 
 Create AI foundry private endpoint and attach a subnet:
 
-![images](https://github.com/xinyuwei-david/david-share/blob/master/Agents/AI-Foundry-Agent-VNET-Deployment/AI-Agent-Private-Endpoint/images/7.png)
+<img src="images/7.png" width="900" alt="Create AI foundry private endpoint and attach a subnet">
 
 AI Agent and AOAI model could not be access by my laptop:
 
-![images](https://github.com/xinyuwei-david/david-share/blob/master/Agents/AI-Foundry-Agent-VNET-Deployment/AI-Agent-Private-Endpoint/images/3.png)
+<img src="images/3.png" width="900" alt="AI Agent and AOAI model could not be access by my laptop">
 
-![images](https://github.com/xinyuwei-david/david-share/blob/master/Agents/AI-Foundry-Agent-VNET-Deployment/AI-Agent-Private-Endpoint/images/4.png)
+<img src="images/4.png" width="900" alt="Figure: AI foundry configuration">
 
 
 
 ## Create a VM in same subnet with AI Foundry
 
-![images](https://github.com/xinyuwei-david/david-share/blob/master/Agents/AI-Foundry-Agent-VNET-Deployment/AI-Agent-Private-Endpoint/images/5.png)
+<img src="images/5.png" width="900" alt="Figure: Create a VM in same subnet with AI Foundry">
 
 Do not allocate public IP for the VM:
 
-![images](https://github.com/xinyuwei-david/david-share/blob/master/Agents/AI-Foundry-Agent-VNET-Deployment/AI-Agent-Private-Endpoint/images/6.png)
+<img src="images/6.png" width="900" alt="Do not allocate public IP for the VM">
 
 
 
 ## Create a baston in different subnet but same vNet with AI Foundry
 
-![images](https://github.com/xinyuwei-david/david-share/blob/master/Agents/AI-Foundry-Agent-VNET-Deployment/AI-Agent-Private-Endpoint/images/14.png)
+<img src="images/14.png" width="900" alt="Figure: Create a baston in different subnet but same vNet with AI Foundry">
 
 Check vNet cofiguration:
 
-![images](https://github.com/xinyuwei-david/david-share/blob/master/Agents/AI-Foundry-Agent-VNET-Deployment/AI-Agent-Private-Endpoint/images/8.png)
+<img src="images/8.png" width="751" alt="Check vNet cofiguration">
 
 ## Create NAT Gateway on subnet
 
-```
+```bash
 ############################################################
 # 0.  EDIT THESE FOUR VARIABLES FIRST
 ############################################################
@@ -159,19 +155,19 @@ az network vnet subnet update \
 
 Open egress 80/443 ports on NSG of VM:
 
-![images](https://github.com/xinyuwei-david/david-share/blob/master/Agents/AI-Foundry-Agent-VNET-Deployment/AI-Agent-Private-Endpoint/images/13.png)
+<img src="images/13.png" width="900" alt="Open egress 80/443 ports on NSG of VM">
 
 ## Validation
 
 Connect VM via Baston:
 
-![images](https://github.com/xinyuwei-david/david-share/blob/master/Agents/AI-Foundry-Agent-VNET-Deployment/AI-Agent-Private-Endpoint/images/9.png)
+<img src="images/9.png" width="900" alt="Connect VM via Baston">
 
-![images](https://github.com/xinyuwei-david/david-share/blob/master/Agents/AI-Foundry-Agent-VNET-Deployment/AI-Agent-Private-Endpoint/images/10.png)
+<img src="images/10.png" width="900" alt="Figure: Validation">
 
 Inside the Win10 VM (via Bastion session):
 
-```
+```text
 nslookup ai.azure.com
 
 # Should succeed – outbound 443 through NAT GW
@@ -183,13 +179,13 @@ Test-NetConnection ai.azure.com -Port 443
 
 Agent could be accessed within VM:
 
-![images](https://github.com/xinyuwei-david/david-share/blob/master/Agents/AI-Foundry-Agent-VNET-Deployment/AI-Agent-Private-Endpoint/images/11.png)
+<img src="images/11.png" width="900" alt="Agent could be accessed within VM">
 
 
 
 AODI Model could be accessed within VM:
 
-![images](https://github.com/xinyuwei-david/david-share/blob/master/Agents/AI-Foundry-Agent-VNET-Deployment/AI-Agent-Private-Endpoint/images/12.png)
+<img src="images/12.png" width="900" alt="AODI Model could be accessed within VM">
 
 
 
@@ -212,7 +208,7 @@ we achieve “secure-by-default” networking:
 
 ## Define customer role of AI foundry
 
-![images](https://github.com/xinyuwei-david/david-share/blob/master/Agents/AI-Foundry-Agent-VNET-Deployment/AI-Agent-Private-Endpoint/images/19.png)
+<img src="images/19.png" width="855" alt="Figure: Define customer role of AI foundry">
 
 This part shows you how to automate RBAC setup for Azure AI Foundry:
 
@@ -222,7 +218,7 @@ This part shows you how to automate RBAC setup for Azure AI Foundry:
 4. verify the assignment.
    After running it, the principal can explore and invoke existing AI resources but cannot deploy online endpoints or create managed compute, giving you fine-grained control over development privileges while keeping infrastructure changes restricted.
 
-```
+```text
 (base) root@linuxworkvm:~# cat role.json
 {
   "Name": "AI Developer without Compute",
@@ -268,7 +264,7 @@ This part shows you how to automate RBAC setup for Azure AI Foundry:
 
 Set env：
 
-```
+```text
 #——— 用户可自定义的 5 个变量 ———#
 SUBSCRIPTION_ID="xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx"
 ROLE_FILE="./role.json"                               # 若文件名不同请修改
@@ -279,7 +275,7 @@ TENANT_ID="9812**"      # 可省略；多租户时指定
 
 Login azure:
 
-```
+```bash
 #——— 登陆租户并切换订阅 ———#
 az login --tenant $TENANT_ID            # 已登录可跳过
 az account set --subscription $SUBSCRIPTION_ID
@@ -287,7 +283,7 @@ az account set --subscription $SUBSCRIPTION_ID
 
 Define new role:
 
-```
+```bash
 #——— 创建或更新自定义角色 ———#
 az role definition create  --role-definition $ROLE_FILE \
   || az role definition update --role-definition $ROLE_FILE
@@ -296,7 +292,7 @@ az role definition create  --role-definition $ROLE_FILE \
 
 Get  ObjectId and assign role to  ObjectId:
 
-```
+```bash
 #——— 获取主体对象 ID（用户 / 组 / 服务主体） ———#
 ObjectId=$(az ad user show --id $USER_UPN --query id -o tsv)
 echo "ObjectId = $ObjectId"
@@ -311,13 +307,13 @@ After login with AI foundry with user@example.onmicrosoft.com, user could only u
 
 Could not create new deployment:
 
-![images](https://github.com/xinyuwei-david/david-share/blob/master/Agents/AI-Foundry-Agent-VNET-Deployment/AI-Agent-Private-Endpoint/images/15.png) 
+<img src="images/15.png" width="900" alt="Could not create new deployment"> 
 
-![images](https://github.com/xinyuwei-david/david-share/blob/master/Agents/AI-Foundry-Agent-VNET-Deployment/AI-Agent-Private-Endpoint/images/16.png) 
+<img src="images/16.png" width="900" alt="Figure: Define customer role of AI foundry"> 
 
 Could use existing model:
 
-![images](https://github.com/xinyuwei-david/david-share/blob/master/Agents/AI-Foundry-Agent-VNET-Deployment/AI-Agent-Private-Endpoint/images/18.png)
+<img src="images/18.png" width="900" alt="Could use existing model">
 
 **Refer to：**
 
@@ -331,9 +327,9 @@ We know that there are a large number of models in the AI Foundry Model Catalog.
 
 First, you need to create a custom policy：
 
-![images](https://github.com/xinyuwei-david/david-share/blob/master/Agents/AI-Foundry-Agent-VNET-Deployment/AI-Agent-Private-Endpoint/images/20.png)
+<img src="images/20.png" width="900" alt="First, you need to create a custom policy">
 
-```
+```json
 {
   "parameters": {
     "allowedModels": {
@@ -368,13 +364,13 @@ First, you need to create a custom policy：
 
 Assign it to a target scope. Assigning it at the subscription level provides the broadest coverage. 
 
-![images](https://github.com/xinyuwei-david/david-share/blob/master/Agents/AI-Foundry-Agent-VNET-Deployment/AI-Agent-Private-Endpoint/images/21.png)
+<img src="images/21.png" width="900" alt="Assign it to a target scope. Assigning it at the subscription level provides the broadest coverage.">
 
 Next, configure the list of allowed models. 
 
-![images](https://github.com/xinyuwei-david/david-share/blob/master/Agents/AI-Foundry-Agent-VNET-Deployment/AI-Agent-Private-Endpoint/images/22.png)
+<img src="images/22.png" width="900" alt="Next, configure the list of allowed models.">
 
-```
+```json
 ["gpt-4.1,2025-04-14", "gpt-4.1-mini,2025-04-14"]
 ```
 
@@ -382,8 +378,8 @@ Finally, validate the results to ensure that the configured policy is working as
 
 Model which is not on the white list could not be deployed:
 
-![images](https://github.com/xinyuwei-david/david-share/blob/master/Agents/AI-Foundry-Agent-VNET-Deployment/AI-Agent-Private-Endpoint/images/23.png)
+<img src="images/23.png" width="900" alt="Model which is not on the white list could not be deployed">
 
 Model which is on the white list could be deployed:
 
-![images](https://github.com/xinyuwei-david/david-share/blob/master/Agents/AI-Foundry-Agent-VNET-Deployment/AI-Agent-Private-Endpoint/images/24.png)
+<img src="images/24.png" width="728" alt="Model which is on the white list could be deployed">

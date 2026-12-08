@@ -1,6 +1,6 @@
 # Gated DeltaNet：从 Softmax 注意力到基于 Delta Rule 的 Linear Attention（线性注意力）
 
-[![Area: DL Algorithm Insights](https://img.shields.io/badge/Area-DL%20Algorithm%20Insights-0078D4)](../../README.md) ![Type: Code](https://img.shields.io/badge/Type-Code-2E7D32) ![Language: English · 中文](https://img.shields.io/badge/Language-English%20%C2%B7%20%E4%B8%AD%E6%96%87-8250DF) [![License: MIT](https://img.shields.io/badge/License-MIT-yellow)](../../../LICENSE)
+[English](README.md) · 返回 [Attention-Memory-And-Parallelism README](../README-CN.md)
 
 > **系列**: DL-Algorithm-Insights | **作者**: 魏新宇 (Xinyu Wei) — Microsoft AI Lead Senior System Engineer
 
@@ -100,7 +100,7 @@ python -m vllm.entrypoints.openai.api_server \
 
 下图展示了这条完整流水线——从原始 token 一路到预测输出 "42"：
 
-![Transformer 完整流水线](images/transformer-full-pipeline.png)
+<img src="images/transformer-full-pipeline.png" width="900" alt="Transformer 完整流水线">
 
 ### 替换前：标准 Softmax Attention（被替换的部分）
 
@@ -269,7 +269,7 @@ AI 回答你的问题，就像考试翻书——面前有 1000 页文本，每�
 
 标准注意力的计算方式：
 
-```
+```text
 Attention(Q, K, V) = Softmax(Q × K^T / sqrt(d)) × V
 ```
 
@@ -277,7 +277,7 @@ Attention(Q, K, V) = Softmax(Q × K^T / sqrt(d)) × V
 
 **举个例子**——你问 AI"法国的首都是什么？"，AI 面前有 5 页资料：
 
-```
+```text
 第1页: "天气预报..."       → 相关性分数很低
 第2页: "股票行情..."       → 相关性分数很低
 第3页: "日本的首都是东京"  → 沾点边，分数中等
@@ -299,7 +299,7 @@ Attention(Q, K, V) = Softmax(Q × K^T / sqrt(d)) × V
 
 这是因为 e^x 将每 1 分的差距放大为约 2.7 倍的乘法差距：
 
-```
+```text
 e^1 = 2.7
 e^2 = 7.4    （多了 2.7 倍）
 e^3 = 20.1   （又多 2.7 倍）
@@ -314,7 +314,7 @@ e^4 = 54.6   （又多 2.7 倍）
 
 在继续之前，有一个关键问题需要先搞清楚——**QKV 投影本身永远是线性运算**：
 
-```
+```text
 Q = x · W_Q    ← 矩阵乘法，线性
 K = x · W_K    ← 矩阵乘法，线性
 V = x · W_V    ← 矩阵乘法，线性
@@ -343,7 +343,7 @@ V = x · W_V    ← 矩阵乘法，线性
 
 这张纸条叫**状态矩阵 S**，大小是固定的。每读一页新内容，就在纸条上追加一笔：
 
-```
+```text
 S_t = S_{t-1} + v_t × k_t^T
 
 翻译成人话：
@@ -352,7 +352,7 @@ S_t = S_{t-1} + v_t × k_t^T
 
 **具体例子**——你依次读了 5 页资料：
 
-```
+```text
 读第1页: "法国→巴黎"         纸条: {法国:巴黎}
 读第2页: "日本→东京"         纸条: {法国:巴黎, 日本:东京}
 读第3页: "猫→毛茸茸"        纸条: {法国:巴黎, 日本:东京, 猫:毛茸茸}
@@ -368,7 +368,7 @@ S_t = S_{t-1} + v_t × k_t^T
 
 没有 Softmax 的 e^x 放大效应，纸条上所有信息的权重差不多：
 
-```
+```text
 问: "法国的首都？"
 
 Softmax 注意力:  法国相关→65%,  日本相关→2%,  猫相关→0.1%   ← 重点突出
@@ -385,7 +385,7 @@ Softmax 注意力:  法国相关→65%,  日本相关→2%,  猫相关→0.1%   
 
 基础线性注意力的问题是**盲目追加**——不管纸条上有没有，来什么加什么：
 
-```
+```text
 读到"猫→毛茸茸":       纸条加一笔 {猫:毛茸茸}
 又读到"猫→毛茸茸":     再加一笔 {猫:毛茸茸, 猫:毛茸茸}   ← 重复了！
 再读到"猫→可爱":       再加一笔 {猫:毛茸茸, 猫:毛茸茸, 猫:可爱} ← 乱了！
@@ -393,7 +393,7 @@ Softmax 注意力:  法国相关→65%,  日本相关→2%,  猫相关→0.1%   
 
 Delta Rule 的做法——**先看纸条上写了什么，只修正错误的部分**：
 
-```
+```text
 读到"猫→毛茸茸":
   查纸条: 纸条上没有"猫" → delta = 毛茸茸 - 0 = 全是新信息
   更新: {猫:毛茸茸} ✓
@@ -409,7 +409,7 @@ Delta Rule 的做法——**先看纸条上写了什么，只修正错误的部�
 
 **公式**（看懂上面的例子就够了，公式可以跳过）：
 
-```
+```text
 基础线性注意力:  S_t = S_{t-1} + v_t × k_t^T                    ← 来什么加什么
 Delta Rule:     S_t = S_{t-1} + (v_t - S_{t-1} × k_t) × k_t^T  ← 先查再改
                                  ↑          ↑
@@ -437,7 +437,7 @@ Gated DeltaNet 用两个机制**同时**解决：
 
 **Forget Gate α（遗忘门，大扫除）**——给所有旧记忆统一"打折"：
 
-```
+```text
 场景1: α = 0.95（和朋友正在聊同一个话题）
   → 所有旧记忆保留 95%
   → 常联系的人几乎不受影响
@@ -449,7 +449,7 @@ Gated DeltaNet 用两个机制**同时**解决：
 
 **Delta Rule（精准修正）**——只改需要改的那一条：
 
-```
+```text
 来了新信息"张三→新号码 138xxxx":
   查通讯录: 张三现在是→旧号码 135xxxx
   delta ≠ 0 → 需要改！→ 只更新张三的记录
@@ -468,7 +468,7 @@ Gated DeltaNet 用两个机制**同时**解决：
 
 **公式**（理解上面的类比就够了）：
 
-```
+```text
 S_t = α_t ⊙ S_{t-1} + β_t × (v_t - S_{t-1} × k_t) × k_t^T
       ↑                ↑            ↑
    大扫除            修正力度     先查纸条对不对
@@ -749,7 +749,7 @@ Softmax 注意力与 GDN 的根本区别，对应一个直观的权衡：
 
 推理阶段（逐 token 生成）：
 
-```
+```text
 Softmax 生成第 32,769 个 token：
   Q = 当前 token 的查询向量
   必须跟前面全部 32,768 个 token 的 K 向量算相似度
@@ -771,7 +771,7 @@ GDN 生成第 32,769 个 token：
 
 **场景：50 个并发用户，每人 32K 上下文**
 
-```
+```text
 Softmax（如 Qwen3，全部 64 层存 KV Cache）：
   每用户 KV Cache = 64层 × 32K token × 128维 × 2(K+V) × 2字节 = 1 GB
   50 用户 = 50 GB 光给 KV Cache

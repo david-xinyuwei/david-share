@@ -1,14 +1,10 @@
 # SmolLM 全参数微调
 
-[![Area: Deep Learning](https://img.shields.io/badge/Area-Deep%20Learning-0078D4)](../../README.MD) ![Type: Article](https://img.shields.io/badge/Type-Article-6E7781) ![Language: English · 中文](https://img.shields.io/badge/Language-English%20%C2%B7%20%E4%B8%AD%E6%96%87-8250DF) [![License: MIT](https://img.shields.io/badge/License-MIT-yellow)](../../../LICENSE)
-
-> **作者**: 魏新宇 (Xinyu Wei) — Microsoft AI Lead Senior System Engineer
-
-[English](readme.md) | **中文**
+作者：魏新宇 · [English](readme.md) · 返回 [LLM-Fine-Tuning-and-Alignment README](../README-CN.md)
 
 Hugging Face 推出了一个小模型系列：SmolLM，包括 135M、360M 和 1.7B 参数的版本。
 
-![图片](images/wx-f028292c052b.webp)
+<img src="images/wx-f028292c052b.webp" width="786" alt="Hugging Face 推出了一个小模型系列：SmolLM，包括 135M、360M 和 1.7B 参数的版本。">
 
 1. 目前这个模型在实际测试中的表现一般，和 Phi-3 Mini 相比差距明显。当然，HF 很可能还在继续训练它。
 
@@ -41,7 +37,7 @@ SmolLM 的 135M 和 360M 版本用 600B token 训练，1.7B 版本用 1T token �
 
 导入需要的包：
 
-```
+```python
 import torch, multiprocessing
 from datasets import load_dataset
 from transformers import (
@@ -54,7 +50,7 @@ from trl import SFTTrainer, SFTConfig, DPOTrainer, DPOConfig
 
 加载模型和数据集：
 
-```
+```python
 model_name = "HuggingFaceTB/SmolLM-135M"
 #Tokenizer
 tokenizer = AutoTokenizer.from_pretrained(model_name, use_fast=True)
@@ -67,7 +63,7 @@ dataset_test_sft = load_dataset("HuggingFaceH4/ultrachat_200k", split="test_sft[
 
 加载要做 SFT 训练的模型，并开启 gradient checkpointing 来节省显存。
 
-```
+```python
 model = AutoModelForCausalLM.from_pretrained(
           model_name, attn_implementation=attn_implementation, device_map={"": 0}
 )
@@ -114,7 +110,7 @@ training_arguments = SFTConfig(
 
 开始训练
 
-```
+```python
 import os  
 # Disable Weights & Biases  
 os.environ["WANDB_DISABLED"] = "true"  
@@ -130,15 +126,15 @@ trainer.train()
 ```
 训练期间的资源消耗：
 
-![图片](https://github.com/davidsajare/david-share/blob/master/Deep-Learning/SmolLM-Full-Fine-Tuning/images/2.png)
+<img src="images/2.png" width="900" alt="训练期间的资源消耗">
 
 训练结果：
-![图片](https://github.com/davidsajare/david-share/blob/master/Deep-Learning/SmolLM-Full-Fine-Tuning/images/1.png)
+<img src="images/1.png" width="900" alt="训练结果">
 
 ## DPO 训练代码
 
 加载模型：
-```
+```python
 model_name = "HuggingFaceTB/SmolLM-135M"
 #Tokenizer
 tokenizer = AutoTokenizer.from_pretrained(model_name, use_fast=True)
@@ -152,13 +148,13 @@ model = AutoModelForCausalLM.from_pretrained(
 model.gradient_checkpointing_enable(gradient_checkpointing_kwargs={'use_reentrant':True})
 ```
 把上面 SFT 步骤训练出的 checkpoint 用作参考模型。
-```
+```python
 ref_model = AutoModelForCausalLM.from_pretrained(
           "./sft_smollm_135M/checkpoint-500", attn_implementation=attn_implementation, device_map={"": 0}
 )
 ```
 用默认的聊天模板格式化 UltraFeedback，用于 DPO 训练。
-```
+```python
 # 加载数据集  
 dataset = load_dataset("HuggingFaceH4/ultrafeedback_binarized", split=["train_prefs", "test_prefs"])  
   
@@ -219,10 +215,10 @@ print(dataset)
 ```
 结果如下：
 
-![图片](https://github.com/davidsajare/david-share/blob/master/Deep-Learning/SmolLM-Full-Fine-Tuning/images/5.png)
+<img src="images/5.png" width="900" alt="结果如下">
 
 设置 DPO 训练参数：
-```
+```python
 training_arguments = DPOConfig(
         output_dir="./dpo_smollm_135M/",
         evaluation_strategy="steps",
@@ -256,7 +252,7 @@ trainer.train()
 ```
 训练结果如下：
 
-![图片](https://github.com/davidsajare/david-share/blob/master/Deep-Learning/SmolLM-Full-Fine-Tuning/images/6.png)
+<img src="images/6.png" width="900" alt="训练结果如下">
 
 下面解释上图中的各项：
 1. Step

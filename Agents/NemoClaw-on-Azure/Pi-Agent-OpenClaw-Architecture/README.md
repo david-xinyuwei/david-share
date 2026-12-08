@@ -1,10 +1,6 @@
 # Pi Agent & OpenClaw Architecture: A Minimalist Approach to Coding Agents
 
-[![Area: Agents](https://img.shields.io/badge/Area-Agents-0078D4)](../../README.md) ![Type: Article](https://img.shields.io/badge/Type-Article-6E7781) ![Language: English · 中文](https://img.shields.io/badge/Language-English%20%C2%B7%20%E4%B8%AD%E6%96%87-8250DF) [![License: MIT](https://img.shields.io/badge/License-MIT-yellow)](../../../LICENSE)
-
-> **Author**: Xinyu Wei (魏新宇) — Microsoft AI Lead Senior System Engineer
-
-**English** | [中文](README-CN.md)
+Author: Xinyu Wei · [中文](README-CN.md) · back to the [NemoClaw-on-Azure README](../README.md)
 
 >
 > **Date**: April 2026
@@ -58,7 +54,7 @@
 
 Pi is organized as a **monorepo** (`pi-mono`) containing 7 packages, each with a focused responsibility:
 
-```
+```text
 pi-mono/
 ```
 
@@ -160,7 +156,7 @@ Pi uses one of the **shortest system prompts in the industry** — under 50 line
 
 One of pi-ai's most powerful features is **seamless model switching within a single session**:
 
-```
+```text
 Session starts with Claude Sonnet
   ↓ (user switches to GPT-5.4)
 Thinking blocks auto-convert: Claude's thinking → <thinking> tags
@@ -276,7 +272,7 @@ You are an expert in LangGraph. When asked about...
 
 Pre-defined prompts that users can invoke with a keyword. Templates can include variables:
 
-```
+```text
 /review {{file}} — Review the specified file for issues
 /todos — List all TODOs in the codebase
 /control — Summarize the control flow of the current project
@@ -319,7 +315,7 @@ Sessions are stored as **JSONL files** with a tree structure, supporting:
 
 ### Session Serialization
 
-```
+```text
 Session File (.jsonl)
 ```
 
@@ -583,7 +579,7 @@ Beyond the basic tool-calling loop, we performed a source-code-level analysis to
 
 **Pi's solution**: Summarize old messages while preserving recent context and file operation history.
 
-```
+```text
 Before compaction (200K tokens):
 
 After compaction (~22K tokens):
@@ -601,7 +597,7 @@ Key implementation details:
 
 **Pi's solution**: Two-level matching with Unicode normalization.
 
-```
+```text
 Level 1: Exact match → content.indexOf(oldText)
   ↓ (not found?)
 Level 2: Fuzzy match → normalize both sides, then indexOf

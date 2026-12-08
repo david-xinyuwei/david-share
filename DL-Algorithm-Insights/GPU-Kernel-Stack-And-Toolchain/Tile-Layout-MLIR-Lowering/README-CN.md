@@ -1,6 +1,6 @@
 # Python 写的 GPU Kernel，怎么一路变成机器码？Tile、Layout、MLIR、NVVM 与 ROCDL 一次讲透
 
-[![Area: DL Algorithm Insights](https://img.shields.io/badge/Area-DL%20Algorithm%20Insights-0078D4)](../../README.md) ![Type: Article](https://img.shields.io/badge/Type-Article-6E7781) ![Language: 中文](https://img.shields.io/badge/Language-%E4%B8%AD%E6%96%87-8250DF) [![License: MIT](https://img.shields.io/badge/License-MIT-yellow)](../../../LICENSE)
+[English](README.md) · 返回 [GPU-Kernel-Stack-And-Toolchain README](../README-CN.md)
 
 *Author: 魏新宇 (Xinyu Wei) | Microsoft AI Lead Senior System Engineer*
 
@@ -25,7 +25,7 @@ FlyDSL、CuTe DSL、Triton、MLIR、LLVM、NVVM、ROCDL 经常出现在同一张
 
 本文只解决这三件事。它不比较某个 Kernel 的实测性能，也不宣称某种 DSL 天然更快。文中的尺寸用于解释机制，不代表任何硬件或算子的通用最优配置。编译链以 2026 年 8 月 28 日可见的 MLIR、NVIDIA CuTe DSL/NVVM 与 AMD FlyDSL 0.3.2 官方文档为准；具体 Pass 和内部 IR 会随版本变化。
 
-![从矩阵到 GPU 指令的完整链](images/15_fig1_full_chain.png)
+<img src="images/15_fig1_full_chain.png" width="900" alt="从矩阵到 GPU 指令的完整链">
 
 *图 1：Tile、Layout 描述 Kernel 的空间组织；MLIR dialect 保存不同抽象层的语义；lowering 逐层把这些语义变成目标相关操作，最后交给 LLVM 后端生成 GPU 代码。*
 
@@ -73,7 +73,7 @@ K 维每轮推进 32 个元素
 
 这里的 `128 × 128 × 32` 不是编译器必然选出的答案，更不是所有 GPU 的最优答案。它只说明：**Tiling 把同一个数学问题分配给不同层级的执行单元。**
 
-![Tile、Layout、Movement 与 Schedule 的分工](images/15_fig2_four_decisions.png)
+<img src="images/15_fig2_four_decisions.png" width="900" alt="Tile、Layout、Movement 与 Schedule 的分工">
 
 *图 2：Tiling 选择各层 Tile，Layout 决定映射关系，Movement 决定数据路径，Schedule 决定执行先后与重叠方式。四者相互影响，但不是同一个概念。*
 
@@ -139,7 +139,7 @@ Matrix execution units
 
 每次箭头都可能改变数据的视图、排列和所有权。一个 Layout DSL 的价值，不是替代乘法，而是让这些关系成为编译器可以检查、组合和变换的对象。
 
-![三类 Layout 组合成一次真实访问](images/15_fig3_layout_layers.png)
+<img src="images/15_fig3_layout_layers.png" width="900" alt="三类 Layout 组合成一次真实访问">
 
 *图 3：存储 Layout、线程所有权 Layout 和数据搬运 Layout 共同决定某个线程最终访问哪个地址，以及数据怎样进入矩阵指令 fragment。*
 
@@ -208,7 +208,7 @@ Barrier 与 Stream 也不在同一层：Barrier 协调某个设备执行范围�
 
 这些资源会限制一个 SM/CU 能同时驻留多少 Block/Workgroup，也就是 Occupancy（占用率）的资源基础。**Occupancy 更高不等于一定更快，Tile 更大也不等于一定更快。** 二者都必须和访存、指令吞吐、延迟隐藏及实际 Shape 一起测量。
 
-![GPU 执行层级、存储层级与资源预算](images/15_fig9_execution_memory.png)
+<img src="images/15_fig9_execution_memory.png" width="900" alt="GPU 执行层级、存储层级与资源预算">
 
 *图 4：Grid→Block/Workgroup→Warp/Wave→Thread 是执行层级；Global→Shared/LDS→Register 是存储层级。Tile、Layout 和资源预算把两套层级连接起来。*
 
@@ -255,7 +255,7 @@ MLIR 的全称是 **Multi-Level Intermediate Representation**。这里最容易�
 
 所以“已经进入 MLIR”并不能说明程序已经接近机器码。必须继续问：**现在主要是什么 Dialect？哪些高层语义还没有被消解？**
 
-![MLIR、Dialect、Pass 与 Lowering 的关系](images/15_fig4_mlir_dialects.png)
+<img src="images/15_fig4_mlir_dialects.png" width="900" alt="MLIR、Dialect、Pass 与 Lowering 的关系">
 
 *图 5：MLIR 是框架；Dialect 是带命名空间的操作、类型和属性集合；Pass 在同一 Dialect 内优化，或把一种 Dialect 的语义转换到更低层 Dialect。*
 
@@ -319,7 +319,7 @@ MLIR 常使用 SSA（Static Single Assignment，静态单赋值）形式：一�
 
 Dialect Conversion 可以是 Partial 或 Full：Partial Conversion 允许未被判定为非法的旧 Operation 暂时留下；Full Conversion 则要求所有目标外的非法 Operation 都被合法化。因此，“某个 Pass 跑完了”不等于“所有高层 IR 都消失了”。
 
-![MLIR IR 的基本件与转换机械](images/15_fig10_ir_anatomy.png)
+<img src="images/15_fig10_ir_anatomy.png" width="900" alt="MLIR IR 的基本件与转换机械">
 
 *图 6：Operation 通过 SSA Value 构成图，Type 和 Attribute 约束语义，Block/Region 提供层级；Verifier、Pattern、Pass 与 Conversion Target 在这个结构上工作。*
 
@@ -347,7 +347,7 @@ Bufferization 是 Lowering 家族中的一个具体阶段，但不等于全部 L
 
 并非每个 Python Kernel DSL 都先构造纯 Tensor IR 再运行 MLIR One-Shot Bufferize。例如 FlyDSL 的 `fx.Tensor` 在 Host Boundary 通过 DLPack 映射到 MemRef Descriptor，内部还可直接构造带 Layout 的 MemRef/View。判断实际路径必须看该 DSL 的当前 IR Dump 和 Pass Pipeline。
 
-![Tensor 到 MemRef、Buffer 与 Address Space](images/15_fig11_bufferization.png)
+<img src="images/15_fig11_bufferization.png" width="900" alt="Tensor 到 MemRef、Buffer 与 Address Space">
 
 *图 7：Bufferization 把值语义连接到可写 Buffer，并处理复用、复制和别名安全；Address Space 再表达 Global、Workgroup、Private 等可见范围。*
 
@@ -429,7 +429,7 @@ LLVM IR + target intrinsics
 machine code
 ```
 
-![LLVM dialect 与 LLVM IR 的两阶段边界](images/15_fig5_llvm_boundary.png)
+<img src="images/15_fig5_llvm_boundary.png" width="900" alt="LLVM dialect 与 LLVM IR 的两阶段边界">
 
 *图 8：MLIR 内部先完成非平凡变换，再把已经贴近 LLVM 的 Dialect 翻译为 LLVM IR。LLVM dialect 是 MLIR 的一部分，不应与 LLVM IR 画成同一个框。*
 
@@ -494,7 +494,7 @@ gfx machine instructions
 
 ROCDL 不是一种 Python DSL，也不是 ROCm 的别名。它是 lowering 链中靠近 AMD 目标操作的一层。
 
-![NVIDIA NVVM 与 AMD ROCDL 的双路编译链](images/15_fig6_dual_backend.png)
+<img src="images/15_fig6_dual_backend.png" width="900" alt="NVIDIA NVVM 与 AMD ROCDL 的双路编译链">
 
 *图 9：两条路线共享“高层语义逐步消解、目标相关操作逐步显式化”的编译原则；NVVM 与 ROCDL 位于相似职责层，但目标、操作集合和后端不同。*
 
@@ -551,7 +551,7 @@ Python 很适合元编程，但 GPU Kernel 运行时需要结构简单、可编�
 
 `Constexpr` 参数在编译时进入 IR，值变化通常会产生不同的特化版本；普通运行时参数则由同一已编译版本在调用时接收。特化能消除动态分支、展开循环和固定 Shape，但版本过多也会放大编译和缓存成本。
 
-![Python 前端的两个时间世界](images/15_fig12_frontend_time.png)
+<img src="images/15_fig12_frontend_time.png" width="900" alt="Python 前端的两个时间世界">
 
 *图 10：AST Rewrite 保留结构，Tracing 记录计算；Meta-stage 在 Host 上生成 IR，Object-stage 才在 GPU 上处理真实数据。`@jit` 负责 Host Launcher，`@kernel` 定义 Device Code。*
 
@@ -590,7 +590,7 @@ MMA Atom 描述一次最小矩阵乘加能力及其契约：
 
 所以 Atom 不是 Tile：Atom 是可重复的最小操作契约，Tile 是某一层处理的数据范围；TiledCopy/TiledMMA 才把二者连接起来。
 
-![Atom 如何组成 TiledCopy 与 TiledMMA](images/15_fig13_atoms.png)
+<img src="images/15_fig13_atoms.png" width="900" alt="Atom 如何组成 TiledCopy 与 TiledMMA">
 
 *图 11：Copy/MMA Atom 绑定底层操作与线程—值映射；TiledCopy/TiledMMA 再把 Atom 复制、排列并投影到更大的数据 Tile。*
 
@@ -626,7 +626,7 @@ Stream 表达异步执行队列与依赖顺序；它不是一条独立编译链�
 
 Autotune 又是另一条控制路径：它以一组候选 Tile/Layout/Stage 配置为搜索空间，先过正确性门，再在目标设备与真实 Shape 上计时并选 Winner。Winner 必须绑定 Shape、dtype、Layout、设备和相关版本；换编译器、Kernel 或搜索空间后，旧 Winner 不能自动当作新环境最优。
 
-![从 JIT Cache 到 Runtime Dispatch 的生命周期](images/15_fig14_lifecycle.png)
+<img src="images/15_fig14_lifecycle.png" width="900" alt="从 JIT Cache 到 Runtime Dispatch 的生命周期">
 
 *图 12：编译路径产生并缓存特化二进制；运行路径适配参数、选择版本、加载模块并入队执行。Autotune 搜索候选，Runtime Dispatch 只选择和调用。*
 
@@ -647,7 +647,7 @@ Autotune 又是另一条控制路径：它以一组候选 Tile/Layout/Stage 配�
 | Pipeline stages 与 prefetch 距离 | 开发者、编译器或 autotuner | 需要约束和验证 |
 | 运行时是否命中这份 Kernel | Runtime dispatcher | 必须用运行时证据确认 |
 
-![从开发者决策到后端自动化的责任边界](images/15_fig7_responsibility.png)
+<img src="images/15_fig7_responsibility.png" width="900" alt="从开发者决策到后端自动化的责任边界">
 
 *图 13：越靠近问题分解与硬件调优，越需要开发者、库模板或 autotuner 提供选择；越靠近表示转换与指令编码，越适合由编译器机械完成。*
 
@@ -718,7 +718,7 @@ LLVM 后端完成剩余的目标相关代码生成，产出可加载的 GPU 二�
 | Runtime log 命中 Kernel | 请求调用了这份 Kernel | 它就是当前 Shape 的最优实现 |
 | Benchmark 更快 | 这组环境与输入下效果更好 | DSL 或编译链普遍更快 |
 
-![从源码到运行时的证据链](images/15_fig8_evidence_chain.png)
+<img src="images/15_fig8_evidence_chain.png" width="900" alt="从源码到运行时的证据链">
 
 *图 14：源码、IR、二进制、运行时和 Benchmark 是五个不同证据面。相邻阶段可以承接，不能互相代替。*
 

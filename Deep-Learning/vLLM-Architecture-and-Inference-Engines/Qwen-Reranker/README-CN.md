@@ -1,10 +1,6 @@
 # 在 Azure NC H100 上运行 Qwen3-Reranker-0.6B —— vLLM 断言与稳定性优化
 
-[![Area: Deep Learning](https://img.shields.io/badge/Area-Deep%20Learning-0078D4)](../../README.MD) ![Type: Code](https://img.shields.io/badge/Type-Code-2E7D32) ![Language: English · 中文](https://img.shields.io/badge/Language-English%20%C2%B7%20%E4%B8%AD%E6%96%87-8250DF) [![License: MIT](https://img.shields.io/badge/License-MIT-yellow)](../../../LICENSE)
-
-> **作者**: 魏新宇 (Xinyu Wei) — Microsoft AI Lead Senior System Engineer
-
-[English](readme.md) | **中文**
+作者：魏新宇 · [English](readme.md) · 返回 [vLLM-Architecture-and-Inference-Engines README](../README-CN.md)
 
 Qwen3-Reranker-0.6B 虽然是一个体量较小的模型，但在结合 **vLLM** 推理引擎运行，尤其是在高并发、超短生成任务（如单 token 判别）下，可能会触发底层 **C++ 路由模块的断言（assert）**，直接导致服务进程 crash。
 
@@ -41,7 +37,7 @@ All experiments in this project were conducted on an **Azure GPU VM**.
 
 - 示例：
 
-  ```
+  ```text
   assert(!_current_out);
   ```
 
@@ -51,7 +47,7 @@ All experiments in this project were conducted on an **Azure GPU VM**.
 
 - 典型断言：
 
-  ```
+  ```text
   assert(seq->status != Status::FINISHED);
   ```
 
@@ -63,7 +59,7 @@ All experiments in this project were conducted on an **Azure GPU VM**.
 
 - 示例：
 
-  ```
+  ```text
   assert(kv_cache_blocks.size() <= max_blocks);
   ```
 
@@ -77,7 +73,7 @@ All experiments in this project were conducted on an **Azure GPU VM**.
 
 - Router 与 Engine 多线程状态同步需遵循：
 
-  ```
+  ```text
   PREFILL -> DECODE -> FINISH
   ```
 
@@ -146,7 +142,7 @@ All experiments in this project were conducted on an **Azure GPU VM**.
 
 用qwen reranker+ vLLM v0+ FA2，优化了代码，不会造成压力大的时候vLLM crash。之前提到在aws上vLLM crash出发crash，应该是触发了assert，和版本以及参数设置有关。一个vLLM承载的reranker实例  大概峰值处理文档数量是800/s。上生产可以部署多个实例。结果仅供参考：
 
-```
+```bash
 conda created --name=qwen-reranker python=3.11
 
 conda activate qwen-reranker
@@ -162,7 +158,7 @@ python client.py
 
 sample result:
 
-```
+```text
 ✅ NVML 初始化成功，GPU监控可用
 ✅ GPU监控已启用
 

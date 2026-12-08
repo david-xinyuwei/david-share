@@ -1,8 +1,6 @@
 # Hyperlight & MXC — 在 Windows 上构建可信赖的 Agent
 
-[English](RESULTS.md) · 返回 [README](../README-CN.md)（[English README](../README.md)）
-
-> **Author**: 魏新宇 (Xinyu Wei) — Microsoft AI Lead Senior System Engineer
+[English](RESULTS.md) · 返回 [README](../README-CN.md)
 
 基于 Build 2026 [BRK262](https://build.microsoft.com/en-US/sessions/BRK262) session，梳理 Windows Agent 信任平台的四大支柱，附带 Hyperlight 和 MXC 的真机冒烟测试。
 
@@ -52,7 +50,7 @@
 
 用户、Agent、工具、外部服务之间的每个交互点都有风险。传统应用安全模型无法匹配 Agent 模式 — 一个 Agent 可能调用多个工具、触发子 Agent、执行真实操作，且有自己独立的执行上下文。
 
-<div align="center"><img src="../images/slide-threat-model.png" width="960"></div>
+<div align="center"><img src="../images/slide-threat-model.png" width="900" alt="用户、Agent、工具、外部服务之间的每个交互点都有风险。传统应用安全模型无法匹配 Agent 模式 — 一个 Agent 可能调用多个工具、触发子 Agent、执行真实操作，且有自己独立的执行上下文。"></div>
 
 > *来源：BRK262 Slide 11 — Agent 安全威胁模型。*
 
@@ -68,7 +66,7 @@
 
 ## Windows Agent 安全三支柱
 
-<div align="center"><img src="../images/brk262-three-pillars.png" width="960"></div>
+<div align="center"><img src="../images/brk262-three-pillars.png" width="900" alt="Windows Agent 安全三支柱：配图"></div>
 
 > *来源：BRK262 Slide 20 — Identity、Containment、Manageability。*
 
@@ -76,7 +74,7 @@
 
 ## 支柱一：Identity
 
-<div align="center"><img src="../images/slide-agents-new-identity.png" width="960"></div>
+<div align="center"><img src="../images/slide-agents-new-identity.png" width="900" alt="支柱一：Identity：配图"></div>
 
 > *来源：BRK262 Slide 26 — Agent 是与 User、Device、App 并列的新型身份。*
 
@@ -86,7 +84,7 @@ Agent 不能用用户的身份跑。它得有自己的权限、策略和审计�
 
 ## 支柱二：Containment
 
-<div align="center"><img src="../images/slide-sandbox-one-size.png" width="960"></div>
+<div align="center"><img src="../images/slide-sandbox-one-size.png" width="900" alt="支柱二：Containment：配图"></div>
 
 > *来源：BRK262 Slide 30 — 不同操作需要不同隔离级别。*
 
@@ -94,7 +92,7 @@ Agent 不能用用户的身份跑。它得有自己的权限、策略和审计�
 
 ### MXC 架构
 
-<div align="center"><img src="../images/brk262-mxc-architecture.png" width="960"></div>
+<div align="center"><img src="../images/brk262-mxc-architecture.png" width="900" alt="MXC 架构：配图"></div>
 
 > *来源：BRK262 Slide 31 — MXC 架构：Agent → SDK → SandboxPolicy → mxc-exec → Backends → OS Primitives。*
 
@@ -102,13 +100,13 @@ Agent 不能用用户的身份跑。它得有自己的权限、策略和审计�
 
 ### 动态可组合
 
-<div align="center"><img src="../images/slide-dynamically-composable.png" width="960"></div>
+<div align="center"><img src="../images/slide-dynamically-composable.png" width="900" alt="动态可组合：配图"></div>
 
 > *来源：BRK262 Slide 32 — MXC 运行时从 App Manifest + Agent Request + IT Policy 动态组合沙箱。*
 
 ### 执行模型演进
 
-<div align="center"><img src="../images/brk262-execution-models.png" width="960"></div>
+<div align="center"><img src="../images/brk262-execution-models.png" width="900" alt="执行模型演进：配图"></div>
 
 > *来源：BRK262 Slide 47 — 无沙箱（昨天）→ 沙箱化工具（今天）→ 完全隔离（明天）。*
 
@@ -190,7 +188,7 @@ flowchart TB
 
 ## 支柱三：Supervision 与 Manageability
 
-<div align="center"><img src="../images/slide-supervision-hitl.png" width="960"></div>
+<div align="center"><img src="../images/slide-supervision-hitl.png" width="900" alt="支柱三：Supervision 与 Manageability：配图"></div>
 
 > *来源：BRK262 Slide 44 — "Earn autonomy with evidence。" Start supervised → build evidence → earn autonomy。*
 
@@ -202,7 +200,7 @@ Windows 在 OS 层面提供了：Agent 活动面板（看它在干什么）、�
 
 BRK262 演示了：GitHub Copilot CLI sandbox（文件系统 + 网络限制）、Copilot Desktop SDK（Windows 桌面视觉）、OpenClaw with Entra Agent ID。
 
-<div align="center"><img src="../images/slide-copilot-cli-sandbox.png" width="960"></div>
+<div align="center"><img src="../images/slide-copilot-cli-sandbox.png" width="900" alt="BRK262 演示了：GitHub Copilot CLI sandbox（文件系统 + 网络限制）、Copilot Desktop SDK（Windows 桌面视觉）、OpenClaw with Entra Agent ID。"></div>
 
 > *来源：BRK262 Slide 48 — Copilot CLI 使用 MXC 沙箱化文件系统访问。Public Preview。*
 
@@ -229,7 +227,7 @@ BRK262 演示了：GitHub Copilot CLI sandbox（文件系统 + 网络限制）�
 
 ### 测试 1: processcontainer
 
-```
+```text
 AppContainerSID: S-1-15-2-765016552-...
 MXC_PROCESSCONTAINER_ECHO_ONLY_OK
 Runner completed in 29ms    Exit code: 0
@@ -237,7 +235,7 @@ Runner completed in 29ms    Exit code: 0
 
 ### 测试 2: hyperlight Python in micro-VM
 
-```
+```text
 MXC_HYPERLIGHT_OK
 hyperlight: run ok (restore=0.0ms call=105.9ms)
 Runner completed in 221ms    Exit code: 0
@@ -251,7 +249,7 @@ Import 成功（63.6 ms），但 `sandbox.run()` 在 nested virtualization 下�
 
 注意：Sandbox 和 MXC 是两条独立的路 — Sandbox 把 Python 编译成 Wasm 跑在 micro-VM 里，MXC 直接把原生 CPython 塞进 Unikraft 跑。两者互不依赖。
 
-```
+```text
 ✅ WORKS:  processcontainer echo (29ms) · hyperlight Python (221ms) · numpy+pandas
 ❌ BLOCKED: processcontainer Python/Node.js · Hyperlight SDK (nested virt) · Android
 ```
@@ -281,7 +279,7 @@ Import 成功（63.6 ms），但 `sandbox.run()` 在 nested virtualization 下�
 
 ## Getting Started
 
-<div align="center"><img src="../images/slide-next-steps.png" width="960"></div>
+<div align="center"><img src="../images/slide-next-steps.png" width="900" alt="Getting Started：配图"></div>
 
 > *来源：BRK262 Slide 60 — Next Steps。*
 

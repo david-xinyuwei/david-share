@@ -1,10 +1,6 @@
 # Padding-Free 训练实践经验
 
-[![Area: Deep Learning](https://img.shields.io/badge/Area-Deep%20Learning-0078D4)](../../README.MD) ![Type: Article](https://img.shields.io/badge/Type-Article-6E7781) ![Language: English · 中文](https://img.shields.io/badge/Language-English%20%C2%B7%20%E4%B8%AD%E6%96%87-8250DF) [![License: MIT](https://img.shields.io/badge/License-MIT-yellow)](../../../LICENSE)
-
-> **作者**: 魏新宇 (Xinyu Wei) — Microsoft AI Lead Senior System Engineer
-
-[English](readme.md) | **中文**
+作者：魏新宇 · [English](readme.md) · 返回 [LLM-Training-Fundamentals README](../README_CN.md)
 
 随着大语言模型（例如 Meta 的 Llama 和 OpenAI 的 GPT 系列）在生产和研究中广泛应用，如何有效利用昂贵的 GPU 资源、提高训练效率，已经成为关键问题。目前，微调语言模型主要有三种 batch 处理策略：padding、packing 和 padding-free。本文围绕 padding-free 实践，给出详细分析、实践经验、对比数据和重要注意事项，帮助你更深入地理解并高效应用 padding-free 技术。
 
@@ -39,7 +35,7 @@
 - 每条序列的长度必须相同；较短的序列要用特殊 token（“padding token”）补齐。
 - 示例：
 
-```
+```text
 [Sequence 1]: A, B, C, _, _
 [Sequence 2]: D, E, F, G, H
 ```
@@ -63,7 +59,7 @@
 
 虽然 attention 计算和 loss 计算会把 padding token mask 掉，但 padding token 仍然占用计算资源。举个例子：
 
-```
+```text
 Sentence A: ["today’s weather is nice"]
 Sentence B: ["I"]
 ```
@@ -72,7 +68,7 @@ Sentence B: ["I"]
 
 组成 batch 之后：
 
-```
+```text
 Batch:
 [
   ["today", "weather", "is", "nice"],
@@ -98,7 +94,7 @@ Batch:
 - 在每个 batch 内，把较短的序列拼接成一条长序列，充分利用 batch 的容量。
 - 例如，把三条短序列（[3 个 token]、[2 个 token]、[4 个 token]）打包进最大长度为 10 个 token 的 batch，结果如下：
 
-```
+```text
 A1 A2 A3 B1 B2 C1 C2 C3 C4
 ```
 
@@ -121,7 +117,7 @@ Packing 的问题：
 
 理想情况下，训练时每个样本相互独立：
 
-```
+```text
 [A: Beijing weather context], [B: Shanghai attractions context]
 ```
 
@@ -129,7 +125,7 @@ Packing 的问题：
 
 但 packing 会把它们合并在一起：
 
-```
+```text
 [Beijing’s weather context; Shanghai attractions context]
 ```
 
@@ -162,7 +158,7 @@ Padding-free 是最近提出的一种较新策略。它和 packing 一样，把�
 
 假设有两条序列，`cu_seqlens = [0, 4, 9]`：
 
-```
+```text
 tokens：[Beijing, weather, how, Shanghai, famous, attractions, etc.]
 Seq A: tokens[0:4], Seq B: tokens[4:9]
 ```
@@ -210,7 +206,7 @@ VLM 训练时，视觉特征是定长的，文本输入是变长的。所以在�
 
 Padding-free 的训练速度明显快于 padding/packing。
 
-```
+```python
 import torch, os, multiprocessing
 from datasets import load_dataset
 from peft import LoraConfig, prepare_model_for_kbit_training
@@ -340,11 +336,11 @@ def fine_tune(batch_method):
 
 **packing：**
 
-```
+```text
 fine_tune("packing")
 ```
 
-```
+```python
 Using auto half precision backend
 No label_names provided for model class `PeftModelForCausalLM`. Since `PeftModel` hides base models input arguments, if label_names is not given, label_names can't be set automatically within `Trainer`. Note that empty label_names list will be used instead.
 Currently training with a batch size of: 4
@@ -370,11 +366,11 @@ GPU = NVIDIA H100 NVL. Max memory = 93.115 GB.
 
 **padding：**
 
-```
+```text
 fine_tune("padding")
 ```
 
-```
+```python
 Using auto half precision backend
 No label_names provided for model class `PeftModelForCausalLM`. Since `PeftModel` hides base models input arguments, if label_names is not given, label_names can't be set automatically within `Trainer`. Note that empty label_names list will be used instead.
 Currently training with a batch size of: 4
@@ -401,11 +397,11 @@ GPU = NVIDIA H100 NVL. Max memory = 93.115 GB.
 
 **padding_free：**
 
-```
+```text
 fine_tune("padding_free")
 ```
 
-```
+```python
 Using auto half precision backend
 No label_names provided for model class `PeftModelForCausalLM`. Since `PeftModel` hides base models input arguments, if label_names is not given, label_names can't be set automatically within `Trainer`. Note that empty label_names list will be used instead.
 Currently training with a batch size of: 4

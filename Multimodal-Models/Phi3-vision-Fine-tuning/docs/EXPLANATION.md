@@ -8,7 +8,7 @@
 In this test, I use Burberry's data to fine-tune Phi3.5-Vision comprehensively. The goal is to enable the fine-tuned model to predict brand, description, category, and price information based on product images.
 
  I ran the code on Azure NC H100 GPU VM.
-![image](https://github.com/xinyuwei-david/david-share/blob/master/Multimodal-Models/Phi3-vision-Fine-tuning/images/4.png)
+<img src="../images/4.png" width="900" alt="I ran the code on Azure NC H100 GPU VM.">
 
 
 ## Running on Azure
@@ -25,19 +25,19 @@ All experiments in this project were conducted on an **Azure GPU VM**.
 
 Phi-3-v base model gives wrong answer based on text question "1.what is the price in 6.5? 2.What is the good?" and image.
 
-![image](https://github.com/xinyuwei-david/david-share/blob/master/Multimodal-Models/Phi3-vision-Fine-tuning/images/7.png)
+<img src="../images/7.png" width="900" alt="Phi-3-v base model gives wrong answer based on text question &quot;1.what is the price in 6.5? 2.What is the good?&quot; and image.">
 
 
 
 Phi-3.5-v base model gives wrong answer based on text question "1.what is the price in 6.5? 2.What is the good?" and image.
 
-![image](https://github.com/xinyuwei-david/david-share/blob/master/Multimodal-Models/Phi3-vision-Fine-tuning/images/8.png)
+<img src="../images/8.png" width="900" alt="Phi-3.5-v base model gives wrong answer based on text question &quot;1.what is the price in 6.5? 2.What is the good?&quot; and image.">
 
 
 
 ## Data preparation
 
-```
+```python
 import os
 import pandas as pd
 from datasets import load_dataset
@@ -101,7 +101,7 @@ print(f"Dataset and images saved to {dataset_dir}")
 
  ##  Training Code
 
-```
+```python
 import os
 import torch
 from torch.utils.data import Dataset, DataLoader, random_split
@@ -431,7 +431,7 @@ for epoch in range(num_epochs):  # Number of epochs
 
 Get related files:
 
-```
+```bash
 cd /root/phi35v-saved_models/best_model
 wget https://huggingface.co/microsoft/Phi-3-vision-128k-instruct/resolve/main/preprocessor_config.json
 wget https://huggingface.co/microsoft/Phi-3-vision-128k-instruct/resolve/main/processing_phi3_v.py
@@ -443,7 +443,7 @@ wget https://huggingface.co/microsoft/Phi-3-vision-128k-instruct/resolve/main/im
 
 ## Inference Code
 
-```
+```python
 import os  
 import torch  
 from transformers import AutoModelForCausalLM, AutoProcessor  
@@ -565,24 +565,24 @@ https://huggingface.co/datasets/DBQ/Burberry.Product.prices.United.States
 
 
 After processing the original training data with the code, a CSV file and a directory containing product images will be generated locally on the Azure GPU VM:
-![image](../images/1.png)
+<img src="../images/1.png" width="900" alt="After processing the original training data with the code, a CSV file and a directory containing product images will be generated locally on the Azure GPU VM">
 Here is a preview of the CSV file contents:
-![image](../images/2.png)
+<img src="../images/2.png" width="900" alt="Here is a preview of the CSV file contents">
 
 Here is a sample image from the images directory:
-![image](../images/3.png)
+<img src="../images/3.png" width="654" alt="Here is a sample image from the images directory">
 
 Training Results:
-![image](../images/5.png)
-![image](../images/6.png)
+<img src="../images/5.png" width="900" alt="Training Results">
+<img src="../images/6.png" width="883" alt="Figure: Training Steps">
 
 We could also check training report on wandb:
 
-![image](https://github.com/xinyuwei-david/david-share/blob/master/Multimodal-Models/Phi3-vision-Fine-tuning/images/9.png)
+<img src="../images/9.png" width="900" alt="We could also check training report on wandb">
 
-![image](https://github.com/xinyuwei-david/david-share/blob/master/Multimodal-Models/Phi3-vision-Fine-tuning/images/10.png)
+<img src="../images/10.png" width="900" alt="Figure: Training Steps">
 
-![image](https://github.com/xinyuwei-david/david-share/blob/master/Multimodal-Models/Phi3-vision-Fine-tuning/images/12.png)
+<img src="../images/12.png" width="900" alt="Figure: Training Steps">
 
 ## Inference validation
 
@@ -592,7 +592,7 @@ Since the training data consists entirely of Burberry items, the model's predict
 
 image_path_or_url = "/root/5.jpg"  
 
-![image](../images/7.jpg)
+<img src="../images/7.jpg" width="900" alt="image_path_or_url = &quot;/root/5.jpg&quot;">
 
 Inference Results:
 
@@ -604,7 +604,7 @@ Do more complex test:
 
 ***Prompt: 1.what are the prices in 6.5， 7.5， 8? 2.What is the good?<|end|><|assistant|>\n"***  
 
-![image](https://github.com/xinyuwei-david/david-share/blob/master/Multimodal-Models/Phi3-vision-Fine-tuning/images/13.png)
+<img src="../images/13.png" width="900" alt="*Prompt: 1.what are the prices in 6.5， 7.5， 8? 2.What is the good?&lt;|end|&gt;&lt;|assistant|&gt;\n&quot;*">
 
 **Reference Link:**
 

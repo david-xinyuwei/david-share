@@ -1,6 +1,6 @@
 # Azure CycleCloud 深度解析 — 架构、Slurm 集成与 AI 训练适用性分析
 
-[![Area: Deep Learning](https://img.shields.io/badge/Area-Deep%20Learning-0078D4)](../../README.MD) ![Type: Article](https://img.shields.io/badge/Type-Article-6E7781) ![Language: English · 中文](https://img.shields.io/badge/Language-English%20%C2%B7%20%E4%B8%AD%E6%96%87-8250DF) [![License: MIT](https://img.shields.io/badge/License-MIT-yellow)](../../../LICENSE)
+[English](README.md) · 返回 [LLM-Training-Fundamentals README](../README_CN.md)
 
 > **客户**: Insilico Medicine（英矽智能，AI 药物发现）
 > **场景**: 9× ND H200 v5 (72 GPU), DeepSpeed 分布式训练
@@ -65,11 +65,11 @@ Azure CycleCloud 是 Azure 上的 **HPC 集群编排和管理应用**。它 **�
 
 ### 2.1 组件概览
 
-![CycleCloud AI 训练架构图](images/cyclecloud-architecture.png)
+<img src="images/cyclecloud-architecture.png" width="900" alt="CycleCloud AI 训练架构图">
 
 > 微软官方架构图: [CycleCloud Deployment](https://learn.microsoft.com/en-us/azure/cyclecloud/images/architecture-deployment.png) | [Core Concepts](https://learn.microsoft.com/en-us/azure/cyclecloud/images/concept-architecture-diagram.png)
 
-```
+```text
 CycleCloud Server（1 台 CPU VM，常驻）
 ├── REST API / Web UI / CLI
 ├── 调用 Azure RM API，通过 VMSS 创建/销毁 VM
@@ -146,7 +146,7 @@ Slurm 头节点 ≈ K8s Master 的**作业调度子集**。K8s 管的事情多�
 
 ### 3.3 azslurm 桥梁 — CycleCloud 怎么跟 Azure 对接
 
-```
+```text
 用户: sbatch train.sh
   → slurmctld: "需要 9 台 GPU 节点，当前 0 台" → 触发 ResumeProgram
     → azslurm resume: 读 Slurm 队列，计算需要多少 VM
@@ -163,7 +163,7 @@ Slurm 不知道 Azure 的存在。`azslurm` 是**翻译官**。
 
 ### 3.5 节点生命周期（8 步）
 
-![节点生命周期](images/node-lifecycle.png)
+<img src="images/node-lifecycle.png" width="900" alt="节点生命周期">
 
 1. 用户 `sbatch` 提交作业，请求 9 台 GPU 节点
 2. Slurm 排队 — 节点不够
@@ -214,7 +214,7 @@ Slurm 不知道 Azure 的存在。`azslurm` 是**翻译官**。
 
 **为什么默认 3 个分区？** 因为 CCWS 是**通用 HPC 模板** — 假设你可能同时跑三种负载:
 
-```
+```text
 传统 HPC 用户的集群:
 ├── HTC → 跑上万个独立 GROMACS 小任务
 ├── HPC → 跑 128 节点 OpenFOAM MPI 仿真
@@ -255,7 +255,7 @@ VNet、Bastion、Storage Account、NFS、Key Vault、监控、CycleCloud Server 
 
 **两种执行模式一张图说清:**
 
-```
+```text
 CycleCloud + Slurm 作业执行模式
 │
 ├── 默认: 裸进程（直接跑在宿主机 OS 上）
@@ -409,7 +409,7 @@ sbatch train.sh
 
 ## 9. CycleCloud vs 裸 GPU VM vs AML — 对比
 
-![平台对比](images/platform-comparison.png)
+<img src="images/platform-comparison.png" width="900" alt="平台对比">
 
 | 维度 | 裸 GPU VM | CycleCloud + Slurm | Azure Machine Learning |
 |------|----------|---------------------|----------------------|

@@ -1,12 +1,10 @@
 # LLM Inference Memory Estimation Tool
 
-> **Author**: Xinyu Wei (魏新宇) — Microsoft AI Lead Senior System Engineer
-
-**English** | [中文](README-CN.md)
-
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
 [![Python 3.8+](https://img.shields.io/badge/python-3.8+-blue.svg)](https://www.python.org/downloads/)
 [![Azure](https://img.shields.io/badge/Azure-Ready-0078D4?logo=microsoft-azure)](https://azure.microsoft.com/)
+
+Author: Xinyu Wei · [中文](README-CN.md) · back to the [Azure-GPU-Selection-and-Capacity-Planning README](../README.md)
 
 A comprehensive tool for estimating memory consumption of Large Language Models (LLMs) during inference. Supports multiple interfaces (CLI, Web, Notebook) and one-click deployment to Azure.
 
@@ -125,7 +123,7 @@ The deployment will:
 
 When running `azd up` for the first time, you ll be prompted:
 
-```
+```text
 ? Enter a new environment name: dev
 ? Select an Azure Subscription: [Select your subscription]
 ? Select an Azure location: East US
@@ -177,7 +175,7 @@ All resources are:
 #### Cost Estimation
 
 **Development (Free Tier - F1 SKU)**:
-```
+```text
 App Service Plan (F1):  $0/month
 Application Insights:   $0/month (free tier)
 Total:                  $0/month
@@ -185,7 +183,7 @@ Total:                  $0/month
 F1 limitations: 60 min/day CPU quota, 1GB disk, no custom domain
 
 **Production (Basic Tier - B1 SKU)**:
-```
+```text
 App Service Plan (B1):  ~$55/month
 Application Insights:   ~$5/month
 Log Analytics:          $0 (5GB free quota)
@@ -325,7 +323,7 @@ python src/cli_estimator.py
 ```
 
 **Interactive prompts**:
-```
+```text
 Enter the model name from Hugging Face Hub: meta-llama/Meta-Llama-3-70B
 Enter the precision (fp32/fp16/int8/int4): fp16
 Enable FlashAttention? (yes/no): yes
@@ -335,7 +333,7 @@ Enter the batch size: 1
 ```
 
 **Output**:
-```
+```text
 Model Configuration:
   Model: meta-llama/Meta-Llama-3-70B
   Parameters: 70.55B
@@ -396,7 +394,7 @@ jupyter notebook notebooks/memory_estimation.ipynb
 
 ### System Overview
 
-```
+```text
 User Interface Layer
   CLI Tool      Streamlit      Jupyter
   (Terminal)     Web App       Notebook
@@ -417,7 +415,7 @@ Model Configuration Layer
 
 ### Project Structure
 
-```
+```text
 LLM-Memory-Estimation/
  azure.yaml                      # Azure Developer CLI configuration
  infra/                          # Infrastructure as Code (Bicep)
@@ -459,13 +457,13 @@ LLM-Memory-Estimation/
 
 The tool calculates total inference memory as:
 
-```
+```text
 Total Memory = Parameter Memory + Activation Memory + KV Cache Memory
 ```
 
 #### 1. Parameter Memory
 
-```
+```text
 Parameter Memory = Number of Parameters × Bytes per Parameter
 ```
 
@@ -476,7 +474,7 @@ Parameter Memory = Number of Parameters × Bytes per Parameter
 - INT4: 0.5 bytes per parameter
 
 **Example**:
-```
+```text
 Llama 3.1 70B in FP16:
 = 70.55B parameters × 2 bytes
 = 141.10 GB
@@ -486,7 +484,7 @@ Llama 3.1 70B in FP16:
 
 Activations are intermediate tensors during forward pass:
 
-```
+```text
 Activation Memory = Batch Size × Sequence Length × Hidden Size × Number of Layers × Multiplier
 ```
 
@@ -495,7 +493,7 @@ Activation Memory = Batch Size × Sequence Length × Hidden Size × Number of La
 - FlashAttention: ~10 (optimized memory access patterns)
 
 **Example**:
-```
+```text
 Llama 3.1 70B, batch=1, seq_len=2048, hidden=8192, 80 layers, FlashAttention:
 = 1 × 2048 × 8192 × 80 × 10 × 2 bytes (FP16)
 = 26.84 GB
@@ -505,17 +503,17 @@ Llama 3.1 70B, batch=1, seq_len=2048, hidden=8192, 80 layers, FlashAttention:
 
 For autoregressive generation, past key-value pairs are cached:
 
-```
+```text
 KV Cache = 2 × Batch Size × Sequence Length × Num Layers × Num KV Heads × Head Dim × Precision
 ```
 
 **With Grouped Query Attention (GQA)**:
-```
+```text
 KV Heads = Total Heads / GQA Groups
 ```
 
 **Example**:
-```
+```text
 Llama 3.1 70B, batch=1, seq_len=2048, 80 layers, 8 KV heads, head_dim=128, FP16:
 = 2 × 1 × 2048 × 80 × 8 × 128 × 2 bytes
 = 6.71 GB
@@ -564,23 +562,23 @@ The specific proportion of model memory consumption can vary greatly under diffe
 
 For example in Inference:
 
-![image](images/4.webp)
+<img src="images/4.webp" width="817" alt="For example in Inference">
 
 Take Llama 3.1 as an example to see how much memory it needs for inference:
 
-![image](images/12.webp)
+<img src="images/12.webp" width="900" alt="Take Llama 3.1 as an example to see how much memory it needs for inference">
 
 For example in Training (Gradients are calculated into the optimizer):
 
-![image](images/9.webp)
+<img src="images/9.webp" width="811" alt="For example in Training (Gradients are calculated into the optimizer)">
 
 Take Llama 3.1 as an example to see how much memory it needs for training:
 
-![image](images/11.webp)
+<img src="images/11.webp" width="900" alt="Take Llama 3.1 as an example to see how much memory it needs for training">
 
 There is also an example for a quick assessment of the amount of memory needed while the model is being trained, this is a quick reference and may not be 100% accurate. Refer below for the exact steps.
 
-![image](images/example.png)
+<img src="images/example.png" width="900" alt="There is also an example for a quick assessment of the amount of memory needed while the model is being trained, this is a quick reference and may not be 100% accurate. Refer below for the exact steps.">
 
 
 ### Memory Consumption in Model Parameters Loading
@@ -602,7 +600,7 @@ Total Memory (GB) = 140,000,000,000 bytes / 1,073,741,824 bytes/GB ≈ 130.4 GB
 
 This value is very close to the result from the HF (Hugging Face) tool.
 
-![image](images/3.webp)
+<img src="images/3.webp" width="834" alt="This value is very close to the result from the HF (Hugging Face) tool.">
 
 
 ### Memory Consumption in Optimizer State and Gradients
@@ -626,7 +624,7 @@ Memory = Number of New Parameters × Memory Size per New Parameter
 
 Substituting the specific values into the formula, we get:
 
-![image](images/7.webp)
+<img src="images/7.webp" width="267" alt="Substituting the specific values into the formula, we get">
 
 Converted to GB, we find that the new parameters created by the optimizer occupy approximately 1050.53 GB of memory.
 
@@ -638,7 +636,7 @@ Memory = Number of Parameters × Memory Size per Parameter
 
 Substituting the specific values into the formula, we get:
 
-![image](images/5.webp)
+<img src="images/5.webp" width="291" alt="Substituting the specific values into the formula, we get">
 
 This result is in bytes, and we usually convert it to GB for easier understanding. 1GB equals 1,024^3 bytes, so we can determine that the total memory occupied by the copies of model parameters is approximately 525.27 GB.
 
@@ -650,7 +648,7 @@ Memory = Number of Gradients × Memory Size per Gradient
 
 Substituting the specific values into the formula, we get:
 
-![image](images/6.webp)
+<img src="images/6.webp" width="294" alt="Substituting the specific values into the formula, we get">
 
 Converted to GB, we find that the gradients occupy approximately 262.63 GB of memory.
 
@@ -667,7 +665,7 @@ We need to know the following information to estimate the activation memory cons
 
 A standard Transformer layer consists of a self-attention block and an MLP block, each connected through two layer normalizations.
 
-![image](images/1.webp)
+<img src="images/1.webp" width="900" alt="A standard Transformer layer consists of a self-attention block and an MLP block, each connected through two layer normalizations.">
 
 #### For Inference
 
@@ -724,7 +722,7 @@ While the activation calculation for training and inference appears similar, tra
 
 When vLLM performs inference, it utilizes the HF accelerate library, which causes it to pre-allocate 90% of the GPU memory by default when loading the model.
 
-![image](images/10.webp)
+<img src="images/10.webp" width="900" alt="When vLLM performs inference, it utilizes the HF accelerate library, which causes it to pre-allocate 90% of the GPU memory by default when loading the model.">
 
 To address this issue, specify `gpu_memory_utilization` during inference. Of course, this percentage must satisfy the model's inference requirements. Based on practical tests, setting `gpu_memory_utilization` does not reduce inference performance as long as the GPU memory can meet the inference needs. Here are the analyses of two test results: in the first test, `gpu_memory_utilization` was set to 0.2, while in the second test, it was not set. The tests were conducted using H100 + vLLM + Phi3 Mini 4K.
 
@@ -805,7 +803,7 @@ This image is from the DeepSpeed paper, illustrating the memory consumption on e
 - Orange: Gradients
 - Green: Optimizer State
 
-![image](../../LLM-Training-Fundamentals/Distributed-Training-Parallelism-Guide/images/deepspeed_zero3stage.png)
+<img src="../../LLM-Training-Fundamentals/Distributed-Training-Parallelism-Guide/images/deepspeed_zero3stage.png" width="900" alt="Green: Optimizer State">
 
 Several optimization strategies include:
 - **Baseline** (unoptimized): All GPUs store complete parameters, gradients, and optimizer states: 120GB in above image.

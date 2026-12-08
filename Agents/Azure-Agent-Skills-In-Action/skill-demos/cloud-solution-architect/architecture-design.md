@@ -160,7 +160,7 @@ From the skill's antipattern catalog:
 
 ## Architecture Diagram
 
-```
+```text
 ┌─────────────┐     ┌──────────────┐     ┌─────────────────┐
 │  Front Door  │────▶│ Container    │────▶│ Azure OpenAI    │
 │  (WAF, SSL)  │     │ Apps (Chat)  │     │ (gpt-4.1-mini)  │

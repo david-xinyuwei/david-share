@@ -1,6 +1,6 @@
 # Testing
 
-[中文](TESTING_CN.md) · back to the [README](../README.md) · [中文 README](../README-CN.md)
+[中文](TESTING_CN.md) · back to the [README](../README.md)
 
 This page states what each check in `Code-of-Book-Edge-AI/Chapter7-Vision-Language-Models` proves, how the offline test suite runs, and which experiments require NVIDIA GPU hardware.
 

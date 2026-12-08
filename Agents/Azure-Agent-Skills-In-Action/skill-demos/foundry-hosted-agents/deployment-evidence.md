@@ -68,7 +68,7 @@ agent = Agent(
 ```
 
 ### Deployment result
-```
+```text
 azd up → Container Apps revision deployed
 Endpoint: https://<project>.services.ai.azure.com/agents/<agent-id>/responses?api-version=...
 Auth: Bearer token (Entra ID / ai.azure.com scope)

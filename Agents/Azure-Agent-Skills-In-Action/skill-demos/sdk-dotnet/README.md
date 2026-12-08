@@ -1,5 +1,7 @@
 # azure-sdk-dotnet — 8 SDK Skills Verified
 
+Back to the [Azure-Agent-Skills-In-Action README](../../README.md)
+
 > All skills from [microsoft/skills/.github/plugins/azure-sdk-dotnet/](https://github.com/microsoft/skills/tree/main/.github/plugins/azure-sdk-dotnet).
 
 For each skill: how we tested + key prompt constraint + deliverable.

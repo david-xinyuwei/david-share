@@ -1,10 +1,12 @@
 # PTU Monitoring: Azure Monitor + APIM Proactive Routing
 
+Back to the [AOAI-Model-Migration-Benchmark README](../README.md)
+
 Monitoring and traffic management starter kit for Azure OpenAI PTU deployments. The Bicep template deploys the supporting Azure resources; API operation import and policy application are explicit follow-up steps so teams can map their own AOAI route shape safely.
 
 ## Architecture
 
-```
+```text
 ┌─────────────────────────────────────────────────────┐
 │                   Azure Monitor                      │
 │                                                      │

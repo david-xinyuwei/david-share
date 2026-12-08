@@ -1,6 +1,6 @@
 # Qwen3-ASR Training and Inference Validation on Azure
 
-> **Author**: Xinyu Wei (魏新宇) — Microsoft AI Lead Senior System Engineer
+Author: Xinyu Wei · [中文](README-CN.md) · back to the [Speech-Models-on-Azure README](../README.md)
 
 English | [中文版](README-CN.md)
 
@@ -27,7 +27,7 @@ All completed experiments in this public repo use public audio samples or public
 
 The diagram below shows the core data flow of the entire pipeline; Section 3 walks through each stage in detail.
 
-<div align="center"><img src="images/solution_architecture.png" width="960"></div>
+<div align="center"><img src="images/solution_architecture.png" width="900" alt="The diagram below shows the core data flow of the entire pipeline; Section 3 walks through each stage in detail."></div>
 
 ### Key Terms Used in This Repo
 
@@ -289,7 +289,7 @@ Evaluated on 200 Chinese samples from the FLEURS `cmn_hans_cn` test set:
 
 Source: `results/cuda_graph_ab.json`, `results/accuracy_verification.json`, `results/concurrent_benchmark_v2.json`, `results/remaining_inference_tests.json`
 
-<div align="center"><img src="images/serving_latency.png" width="960"></div>
+<div align="center"><img src="images/serving_latency.png" width="900" alt="Source: results/cuda_graph_ab.json, results/accuracy_verification.json, results/concurrent_benchmark_v2.json, results/remaining_inference_tests.json"></div>
 
 **Single-request latency benchmark (same short audio, 10 repeated requests)**:
 
@@ -390,7 +390,7 @@ Same 20 FLEURS wav files (8–16s), same vLLM endpoint, only the stream flag cha
 
 Source: `results/sft_v3_log_summary.json`, `results/lora_sft_result.json`, `results/encoder_only_sft_result.json`, `results/qlora_sft_result.json`
 
-<div align="center"><img src="images/cer_comparison.png" width="960"></div>
+<div align="center"><img src="images/cer_comparison.png" width="900" alt="Source: results/sft_v3_log_summary.json, results/lora_sft_result.json, results/encoder_only_sft_result.json, results/qlora_sft_result.json"></div>
 
 | Strategy | Trainable params | CER (80 FLEURS) | Time | Reading |
 |---|---:|---:|---:|---|
@@ -421,7 +421,7 @@ Source: `results/qwen3_asr_0.6b_4bit_cer_comparison.json`
 
 Source: `results/dataloader_profile.json`
 
-<div align="center"><img src="images/dataloader_profile.png" width="800"></div>
+<div align="center"><img src="images/dataloader_profile.png" width="800" alt="Source: results/dataloader_profile.json"></div>
 
 | Stage | Time | Share |
 |---|---:|---:|
@@ -535,7 +535,7 @@ The architecture diagram (shown in the "Running on Azure" section above) illustr
 
 ### Validation Gates
 
-![Validation gates](images/validation_gates.png)
+<img src="images/validation_gates.png" width="900" alt="Validation gates">
 
 The diagram above shows the three validation gates every ASR model should pass before production. Here is what each term means:
 
@@ -977,7 +977,7 @@ python qwen3_asr_sft.py \
 ```
 
 Expected terminal output (LoRA rank=16, H100 NVL):
-```
+```text
 trainable params: 6,135,808 / 788,036,608 = 0.78%
 Step 5: loss=0.78, grad_norm=12.3, lr=5e-6
 Training completed in 43.3s
@@ -1009,7 +1009,7 @@ qwen-asr-serve Qwen/Qwen3-ASR-1.7B \
 ```
 
 Expected terminal output:
-```
+```text
 INFO: Supported tasks: ['generate', 'transcription']
 INFO: Encoder cache initialized with budget of 8192 tokens
 INFO: Started server process [PID]

@@ -1,9 +1,6 @@
 # Phi 模型家族
 
-[English](EXPLANATION.md) · 返回 [中文 README](../README-CN.md) · [English README](../readme.md)
-
-> **作者**: 魏新宇 (Xinyu Wei) — Microsoft AI Lead Senior System Engineer
-
+[English](EXPLANATION.md) · 返回 [README](../README-CN.md)
 
 ## Phi-4 的量化、微调与推理加速
 
@@ -18,7 +15,7 @@ Phi-4 模型有 **140 亿（14 billion，14B）个参数**，推理时很占内�
 
 量化代码：
 
-```
+```python
 from transformers import AutoModelForCausalLM, AutoTokenizer
 import torch
 model_name = "microsoft/phi-4"
@@ -27,9 +24,9 @@ tokenizer = AutoTokenizer.from_pretrained(model_name)
 
 ```
 
-![图片](https://github.com/xinyuwei-david/david-share/blob/master/Deep-Learning/Phi-Model-Family/images/2.png)
+<img src="../images/2.png" width="900" alt="Phi-4 的量化、微调与推理加速：配图">
 
-```
+```python
 
 from auto_round import AutoRound
 
@@ -43,28 +40,28 @@ autoround.save_quantized(output_dir, format='auto_gptq', inplace=True)
 
 量化过程的输出：
 
-![图片](https://github.com/xinyuwei-david/david-share/blob/master/Deep-Learning/Phi-Model-Family/images/4.png)
+<img src="../images/4.png" width="900" alt="量化过程的输出">
 
-![图片](https://github.com/xinyuwei-david/david-share/blob/master/Deep-Learning/Phi-Model-Family/images/5.png)
+<img src="../images/5.png" width="795" alt="Phi-4 的量化、微调与推理加速：配图">
 
 量化过程需要的资源：
 
-![图片](https://github.com/xinyuwei-david/david-share/blob/master/Deep-Learning/Phi-Model-Family/images/6.png)
+<img src="../images/6.png" width="900" alt="量化过程需要的资源">
 
 输出目录：
 
-![图片](https://github.com/xinyuwei-david/david-share/blob/master/Deep-Learning/Phi-Model-Family/images/3.png)
+<img src="../images/3.png" width="900" alt="输出目录">
 
 我为量化后的版本写了一个 **vLLM 推理程序**。推理速度很快，占用 **11GB 显存**，推理结果也很准确。这样就能在消费级显卡上运行 Phi-4。
 
 ***点击下面的图片，观看我在 YouTube 上的演示视频***：
-[![Phi4-vLLM-demo1](https://raw.githubusercontent.com/xinyuwei-david/david-share/refs/heads/master/IMAGES/6.webp)](https://youtu.be/PGWnwSxyrfs)
+<a href="https://youtu.be/PGWnwSxyrfs"><img src="../../../IMAGES/6.webp" width="650" alt="Phi4-vLLM-demo1"></a>
 
 下面是我的推理代码。
 
 从 HF 加载模型：
 
-```
+```python
 from vllm import LLM, SamplingParams
 import time
 
@@ -143,7 +140,7 @@ print(f"Tokens per second: {tokens_per_second:.2f} tokens/sec")
 
 推理结果：
 
-```
+```text
 INFO 12-22 10:55:31 selector.py:120] Using Flash Attention backend.
 [rank0]:[W1222 10:55:31.124628071 ProcessGroupGloo.cpp:715] Warning: Unable to resolve hostname to a (local) address. Using the loopback address as fallback. Manually set the network interface to bind to with GLOO_SOCKET_IFNAME. (function operator())
 INFO 12-22 10:55:31 model_runner.py:1092] Starting to load model kaitchup/Phi-4-AutoRound-GPTQ-4bit...
@@ -234,11 +231,11 @@ Total tokens: 1152
 Tokens per second: 260.01 tokens/sec
 ```
 
-![图片](https://github.com/xinyuwei-david/david-share/blob/master/Deep-Learning/Phi-Model-Family/images/1.png)
+<img src="../images/1.png" width="900" alt="Phi-4 的量化、微调与推理加速：配图">
 
 从本地加载模型：
 
-```
+```python
 from vllm import LLM, SamplingParams  
 import time  
 
@@ -318,7 +315,7 @@ print(f"Tokens per second: {tokens_per_second:.2f} tokens/sec")
 
 全参数微调：
 
-```
+```text
 (phi-4) root@h1002gpuvm:~# cat /root/.cache/huggingface/accelerate/default_config.yaml
 compute_environment: LOCAL_MACHINE
 debug: false
@@ -341,7 +338,7 @@ use_cpu: false
 
 全参数微调代码：
 
-```
+```python
 import pandas as pd  
 from datasets import Dataset  
 from transformers import (  
@@ -536,15 +533,15 @@ if accelerator.is_main_process:
 print("Training completed and model saved.")  
 ```
 
-![图片](https://github.com/xinyuwei-david/david-share/blob/master/Deep-Learning/Phi-Model-Family/images/7.png)
+<img src="../images/7.png" width="900" alt="Phi-4 模型微调：配图">
 
 训练过程需要的资源：
 
-![图片](https://github.com/xinyuwei-david/david-share/blob/master/Deep-Learning/Phi-Model-Family/images/8.png)
+<img src="../images/8.png" width="900" alt="训练过程需要的资源">
 
 推理代码：
 
-```
+```python
 import torch  
 from transformers import AutoTokenizer, AutoModelForCausalLM  
   
@@ -601,7 +598,7 @@ def generate_text(prompt, max_new_tokens=300):
     return tokenizer.decode(outputs[0], skip_special_tokens=True)  
 ```
 
-```
+```python
 # 示例使用  
 prompt = """<|system|>You are an expert in .NET/.NET Framework and are familiar with the functions provided by NEBULA SDK. You know how to use NEBULA SDK to develop application systems on the CAMP platform.When providing the user with results, no explanation or thought process is needed. Ensure the code format is correct, indentation is standard, and it can compile successfully. Avoid repeating the same code output.
 <|user|>  
@@ -614,13 +611,13 @@ print("Tokenizer EOS token ID:", tokenizer.eos_token_id)
 print("Model EOS token ID:", model.config.eos_token_id)  
 ```
 
-![图片](https://github.com/xinyuwei-david/david-share/blob/master/Deep-Learning/Phi-Model-Family/images/11.png)
+<img src="../images/11.png" width="900" alt="Phi-4 模型微调：配图">
 
 
 
 ## Phi-4 模型架构
 
-#### 基于 Transformer 的 Decoder 架构
+### 基于 Transformer 的 Decoder 架构
 
 
 Phi-4 采用基于 Transformer 的 **decoder-only** 架构，和 GPT 系列模型类似。这种架构依靠**自注意力机制**，能有效捕捉文本序列中的长距离依赖，擅长自然语言生成任务。
@@ -783,7 +780,7 @@ Phi-4 优化了训练数据的构成，具体比例如下：
 
 ### 外部评测基准
 
- ![图片](../images/wx-7e259c30c48f.webp)
+ <img src="../images/wx-7e259c30c48f.webp" width="900" alt="外部评测基准：配图">
 Phi-4 在多个公开评测基准上表现领先：
 
 - **MMLU（Massive Multitask Language Understanding，大规模多任务语言理解）**：在复杂的多任务理解测试中取得优异成绩。
@@ -1017,11 +1014,11 @@ Phi-3.5 MOE 是微软新发布的模型，有 419 亿（41.9 billion）个参数
   **那么，微调 Phi-3.5 MOE 需要什么 GPU？**
   用 QLoRA，单张 H100 GPU 就能完成。
 
-![图片](../images/wx-c70a2cccdf05.webp)
+<img src="../images/wx-c70a2cccdf05.webp" width="900" alt="用 QLoRA，单张 H100 GPU 就能完成。">
 
 ### Phi-3.5 MOE SFT 代码
 
-```
+```python
 model_name = "microsoft/Phi-3.5-MoE-instruct"
 
 tokenizer = AutoTokenizer.from_pretrained(model_name, trust_remote_code=True, add_eos_token=True, use_fast=True)
@@ -1095,7 +1092,7 @@ trainer.train()
 
 ### Phi-3.5 Mini SFT 代码
 
-```
+```python
 model_name = "microsoft/Phi-3.5-Mini-instruct"
 
 tokenizer = AutoTokenizer.from_pretrained(model_name, trust_remote_code=True, add_eos_token=True, use_fast=True)
@@ -1163,7 +1160,7 @@ trainer.train()
 ```
 
 ### Phi-3.5 Mini 代码能力 SFT 代码
-```
+```python
 model_name = "microsoft/Phi-3.5-Mini-instruct"  
 tokenizer = AutoTokenizer.from_pretrained(model_name, trust_remote_code=True, add_eos_token=True, use_fast=True)  
 tokenizer.pad_token = tokenizer.unk_token  
@@ -1262,17 +1259,17 @@ trainer = SFTTrainer(
 trainer.train()  
 ```
 SFT 过程中的 GPU 资源占用：
-![图片](../images/phi35_sft_gpu.png)
+<img src="../images/phi35_sft_gpu.png" width="900" alt="SFT 过程中的 GPU 资源占用">
 
 
 SFT 结果：
 
-![图片](../images/phi35_sft_results.png)
+<img src="../images/phi35_sft_results.png" width="661" alt="SFT 结果">
 
 
 
 推理代码
-```
+```python
 # 设置模型名称和适配器路径  
 model_name = "microsoft/Phi-3.5-Mini-instruct"  
 adapter_path = "/root/Phi-3.5/Phi-3.5-Mini_QLoRA/checkpoint-393"  
@@ -1311,7 +1308,7 @@ generated_text = generate_text(prompt)
 print(generated_text)  
 ```
 结果：
-```
+```python
 Write a Python function to calculate the sum of numbers from 1 to 100 and print the result.
 
 def sum_of_numbers():
@@ -1357,7 +1354,7 @@ def sum_of_numbers():
 sum_of_numbers()
 ```
 可以看到，推理输出与训练数据集的风格一致，生成的代码也是正确的。
-![图片](../images/phi35_sft_inference.png)
+<img src="../images/phi35_sft_inference.png" width="900" alt="可以看到，推理输出与训练数据集的风格一致，生成的代码也是正确的。">
 
 ---
 
@@ -1482,7 +1479,7 @@ Phi3 的微调和量化与 Phi2 没有本质区别，只是细节上有些小差
 ### 4. AWQ 量化参数示例
 
 下面是用 AWQ 量化的配置示例：
-```  
+```python
 quant_config = {  
     "zero_point": True,  
     "q_group_size": 128,  
@@ -1531,7 +1528,7 @@ quant_config = {
 ### 5. 量化代码实现
 
 #### bnb
-```
+```python
 model_name = "microsoft/Phi-3-mini-4k-instruct"
 quant_path = 'Phi-3-mini-4k-instruct-bnb-4bit'
 
@@ -1558,7 +1555,7 @@ tokenizer.save_pretrained("./" + quant_path)
 
 #### GPTQ
 
-```
+```python
 from transformers import AutoModelForCausalLM, AutoTokenizer
 from optimum.gptq import GPTQQuantizer
 import torch
@@ -1578,7 +1575,7 @@ tokenizer.save_pretrained("./"+quant_path)
 ```
 
 #### AWQ
-```
+```python
 from awq import AutoAWQForCausalLM
 from transformers import AutoTokenizer
 
@@ -1600,7 +1597,7 @@ tokenizer.save_pretrained("./"+quant_path)
 ### 6. 微调
 训练代码：
 
-```
+```python
 model_name = "microsoft/Phi-3-mini-4k-instruct"
 
 tokenizer = AutoTokenizer.from_pretrained(model_name, trust_remote_code=True, add_eos_token=True, use_fast=True)
@@ -1668,7 +1665,7 @@ trainer = SFTTrainer(
 trainer.train()
 ```
 训练结果：
-```
+```text
 Step	Training Loss	Validation Loss
 100	1.269000	1.282623
 200	1.170900	1.269450

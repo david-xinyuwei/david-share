@@ -1,6 +1,6 @@
 # Azure AMD MI300X 指南
 
-[English](GUIDE.md) · 返回 [中文 README](../README-CN.md) · [English README](../readme.md)
+[English](GUIDE.md) · 返回 [README](../README-CN.md)
 
 本指南面向搭载 AMD Instinct MI300X 加速器的 Azure ND MI300X（Standard_ND96isr_MI300X_v5）GPU 虚拟机，提供部署前沿开源基础模型、做基准测试和微调的完整指导和资源。
 
@@ -56,19 +56,19 @@
 
 用密码认证快速创建一台 Spot VM：
 
-```
+```bash
 az vm create --name <VMNAME> --resource-group <RESOURCE_GROUP_NAME> --location <REGION>  --image microsoft-dsvm:ubuntu-hpc:2204-rocm:22.04.2025030701 --size Standard_ND96isr_MI300X_v5 --security-type Standard --priority Spot --max-price -1 --eviction-policy Deallocate --os-disk-size-gb 256 --os-disk-delete-option Delete --admin-username azureadmin --authentication-type password --admin-password <YOUR_PASSWORD> 
 ```
 
 CLI 命令示例：
 
-```
+```text
 xinyu [ ~ ]$ az vm create --name mi300x-xinyu --resource-group amdrg --location westus --image microsoft-dsvm:ubuntu-hpc:2204-rocm:22.04.2025030701 --size Standard_ND96isr_MI300X_v5 --security-type Standard --priority Spot --max-price -1 --eviction-policy Deallocate --os-disk-size-gb 512 --os-disk-delete-option Delete --admin-username azureadmin --authentication-type password --admin-password azureadmin@123  
 ```
 
 VM 部署输出：
 
-```
+```text
 Argument '--max-price' is in preview and under development. Reference and support levels: https://aka.ms/CLI_refstatus
 Consider upgrading security for your workloads using Azure Trusted Launch VMs. To know more about Trusted Launch, please visit https://aka.ms/TrustedLaunch.
 {
@@ -92,7 +92,7 @@ Consider upgrading security for your workloads using Azure Trusted Launch VMs. T
 
 <!-- Image not found: images/1.png -->
 
-```
+```bash
 mkdir -p /mnt/resource_nvme/
 sudo mdadm --create /dev/md128 -f --run --level 0 --raid-devices 8 $(ls /dev/nvme*n1)  
 sudo mkfs.xfs -f /dev/md128 
@@ -102,7 +102,7 @@ sudo chmod 1777 /mnt/resource_nvme
 
 为 RAID0 创建挂载目录，并设置 HuggingFace 缓存：
 
-```
+```bash
 mkdir -p /mnt/resource_nvme/hf_cache 
 export HF_HOME=/mnt/resource_nvme/hf_cache 
 ```
@@ -111,7 +111,7 @@ export HF_HOME=/mnt/resource_nvme/hf_cache
 
 让 Docker 使用 NVMe 磁盘：
 
-```
+```bash
 mkdir -p /mnt/resource_nvme/docker 
 sudo tee /etc/docker/daemon.json > /dev/null <<EOF 
 { 
@@ -124,13 +124,13 @@ sudo systemctl restart docker
 
 ### 验证 GPU 和 ROCm
 
-```
+```bash
 rocm-smi
 ```
 
 预期输出（节选）：
 
-```
+```text
 Device  Node  IDs      Temp  Power  ...  VRAM%  GPU%
 0       2     0x74b5   41°C  139W   ...   0%     0%
 ...
@@ -140,7 +140,7 @@ Device  Node  IDs      Temp  Power  ...  VRAM%  GPU%
 
 ### 安装 Docker（如果尚未安装）
 
-```
+```bash
 apt-get update
 apt-get install -y ca-certificates curl
 install -m 0755 -d /etc/apt/keyrings
@@ -156,19 +156,19 @@ apt-get install -y docker-ce docker-ce-cli containerd.io \
 
 启动 Docker 并设为开机自启：
 
-```
+```text
 systemctl enable --now docker
 ```
 
 验证：
 
-```
+```bash
 docker info | grep 'Server Version'
 ```
 
 示例：
 
-```
+```text
 Server Version: 28.1.1
 ```
 
@@ -208,7 +208,7 @@ docker run \
 
 看到类似下面的输出，就说明容器已经成功启动，可以接受请求了：
 
-```
+```text
 [2025-04-01 03:42:11 DP7 TP7] Prefill batch. #new-seq: 1, #new-token: 7, #cached-token: 0, token usage: 0.00, #running-req: 0, #queue-req: 0, 
 [2025-04-01 03:42:15] INFO:     127.0.0.1:37762 - "POST /generate HTTP/1.1" 200 OK
 [2025-04-01 03:42:15] The server is fired up and ready to roll!
@@ -217,7 +217,7 @@ docker run \
 
 在本地验证能否访问：
 
-```
+```bash
 curl http://localhost:30000/get_model_info 
 {"model_path":"deepseek-ai/DeepSeek-R1","tokenizer_path":"deepseek-ai/DeepSeek-R1","is_generation":true} 
 curl http://localhost:30000/generate -H "Content-Type: application/json" -d '{ "text": "Once upon a time,", "sampling_params": { "max_new_tokens": 16, "temperature": 0.6 } }'
@@ -350,7 +350,7 @@ if __name__=="__main__":
 
 **场景 1：Focused（输入 256-512 个 token，输出 50-150 个 token，300 并发）**
 
-```
+```bash
 python3 deepseek_benchmark_chat_vshow.py \
         --scenario focused \
         --concurrency 300 \
@@ -367,7 +367,7 @@ Total tokens/s  : 2771.4
 <details>
 <summary>示例输出（点击展开）</summary>
 
-```
+```text
 [SAMPLE 1] Prompt excerpt:
 你是一位助理，需要阅读一段对话并回答随后的选择题。只输出最终答案对应的文字，不要输出多余内容。
 
@@ -382,7 +382,7 @@ Reply excerpt  :
 
 **场景 2：Analysis（输入 512-1024 个 token，输出 150-500 个 token，300 并发）**
 
-```
+```text
 ==== DeepSeek‑R1 Benchmark ====
 Scenario        : analysis
 Completed req   : 300
@@ -392,7 +392,7 @@ Total tokens/s  : 2351.2
 
 **场景 3：Reasoning（输入 256-512 个 token，输出 1024 个 token，300 并发）**
 
-```
+```text
 ==== DeepSeek‑R1 Benchmark ====
 Scenario        : reasoning
 Completed req   : 300
@@ -404,7 +404,7 @@ Total tokens/s  : 1652.3
 
 安装 evalscope 压测工具：
 
-```
+```bash
 pip install -U "evalscope[perf,dataset]" \
     @ git+https://github.com/modelscope/evalscope.git@main
 pip install gradio
@@ -417,7 +417,7 @@ pip install gradio
 
 下面的测试用了一个比较极端的场景，输入为 10,000 个 token：
 
-```
+```text
 evalscope perf --url http://<your-vm>.cloudapp.azure.com:30000/v1/chat/completions --model "deepseek-ai/DeepSeek-R1" --parallel 1 --number 20 --api openai --min-prompt-length 10000 --dataset "longalpaca" --max-tokens 2048 --min-tokens 2048 --stream 
 ```
 
@@ -439,7 +439,7 @@ evalscope perf --url http://<your-vm>.cloudapp.azure.com:30000/v1/chat/completio
 
 #### 用 longalpaca 数据集运行 EvalScope
 
-```
+```text
 evalscope perf --url http://localhost:30000/v1/chat/completions --model "deepseek-ai/DeepSeek-R1" --api openai --stream --parallel 300 --number 2000 --dataset "longalpaca"  --min-prompt-length 256 --min-tokens 50 --max-tokens 150
 
 evalscope perf --url http://localhost:30000/v1/chat/completions --model "deepseek-ai/DeepSeek-R1" --api openai --stream --parallel 300 --number 400 --dataset "longalpaca" --min-prompt-length 512 --min-tokens 150 --max-tokens 500
@@ -449,7 +449,7 @@ evalscope perf --url http://localhost:30000/v1/chat/completions --model "deepsee
 
 **结果：longalpaca，300 并发，2000 个请求，输入 256+，输出 50-150**
 
-```
+```text
 Benchmarking summary:
 +-----------------------------------+-------------------------------------------------------+
 | Key                               | Value                                                 |
@@ -479,7 +479,7 @@ Benchmarking summary:
 <details>
 <summary>百分位结果（点击展开）</summary>
 
-```
+```text
 +------------+----------+---------+----------+-------------+--------------+---------------+--------------------------+-------------------------+
 | Percentile | TTFT (s) | ITL (s) | TPOT (s) | Latency (s) | Input tokens | Output tokens | Output throughput(tok/s) | Total throughput(tok/s) |
 +------------+----------+---------+----------+-------------+--------------+---------------+--------------------------+-------------------------+
@@ -500,7 +500,7 @@ Benchmarking summary:
 
 **结果：longalpaca，300 并发，400 个请求，输入 512+，输出 150-500**
 
-```
+```text
 Benchmarking summary:
 +-----------------------------------+-------------------------------------------------------+
 | Key                               | Value                                                 |
@@ -530,7 +530,7 @@ Benchmarking summary:
 <details>
 <summary>百分位结果（点击展开）</summary>
 
-```
+```text
 +------------+----------+---------+----------+-------------+--------------+---------------+--------------------------+-------------------------+
 | Percentile | TTFT (s) | ITL (s) | TPOT (s) | Latency (s) | Input tokens | Output tokens | Output throughput(tok/s) | Total throughput(tok/s) |
 +------------+----------+---------+----------+-------------+--------------+---------------+--------------------------+-------------------------+
@@ -551,7 +551,7 @@ Benchmarking summary:
 
 **结果：longalpaca，300 并发，400 个请求，输入 256+，输出 1024**
 
-```
+```text
 Benchmarking summary:
 +-----------------------------------+-------------------------------------------------------+
 | Key                               | Value                                                 |
@@ -581,7 +581,7 @@ Benchmarking summary:
 <details>
 <summary>百分位结果（点击展开）</summary>
 
-```
+```text
 +------------+----------+---------+----------+-------------+--------------+---------------+--------------------------+-------------------------+
 | Percentile | TTFT (s) | ITL (s) | TPOT (s) | Latency (s) | Input tokens | Output tokens | Output throughput(tok/s) | Total throughput(tok/s) |
 +------------+----------+---------+----------+-------------+--------------+---------------+--------------------------+-------------------------+
@@ -644,7 +644,7 @@ print("✅ Lines written:", sum(1 for _ in open("c3_evalscope.jsonl")))
 PY
 ```
 
-```
+```text
 train: 100%|█████████████████████████████████████████████████████████| 4885/4885 [00:00<00:00, 13936.95it/s]
 validation: 100%|████████████████████████████████████████████████████| 1628/1628 [00:00<00:00, 14640.62it/s]
 test: 100%|██████████████████████████████████████████████████████████| 1627/1627 [00:00<00:00, 14258.74it/s]
@@ -748,14 +748,14 @@ curl -s -w '\nTIME_NAMELOOKUP:%{time_namelookup}\nTIME_CONNECT:%{time_connect}\n
 
 curl 统计的性能耗时：
 
-```
+```text
 TIME_STARTTRANSFER: 150.380720
 TIME_TOTAL: 150.380917
 ```
 
 推理过程中的服务端指标：
 
-```
+```text
 Avg prompt throughput: 0.0 tokens/s, Avg generation throughput: 43.2 tokens/s, Running: 1 reqs
 ```
 
@@ -788,7 +788,7 @@ evalscope perf --url http://<vm-public-ip>:8000/v1/chat/completions \
 
 结果：
 
-```
+```text
 Benchmarking summary:
 +-----------------------------------+-----------------------------------------------------------+
 | Key                               | Value                                                     |
@@ -824,7 +824,7 @@ Benchmarking summary:
 <details>
 <summary>百分位结果（点击展开）</summary>
 
-```
+```text
 +------------+----------+---------+----------+-------------+--------------+---------------+--------------------------+-------------------------+
 | Percentile | TTFT (s) | ITL (s) | TPOT (s) | Latency (s) | Input tokens | Output tokens | Output throughput(tok/s) | Total throughput(tok/s) |
 +------------+----------+---------+----------+-------------+--------------+---------------+--------------------------+-------------------------+
@@ -896,7 +896,7 @@ docker build -t vllm:rocm6.3.1_v1 .
 
 构建输出：
 
-```
+```text
 [+] Building 823.5s (7/7) FINISHED
  => CACHED [1/3] FROM docker.io/rocm/vllm:rocm6.3.1_instinct_vllm0.8.3_20250410
  => [2/3] RUN python -m pip install --upgrade pip ...                              2.9s
@@ -1120,7 +1120,7 @@ evalscope perf --url http://localhost:8080/v1/chat/completions --model "Qwen/Qwe
 
 **结果：longalpaca，300 并发，2000 个请求，输入 256+，输出 50-150**
 
-```
+```text
 Benchmarking summary:
 +-----------------------------------+----------------------------------------------------------------+
 | Key                               | Value                                                          |
@@ -1150,7 +1150,7 @@ Benchmarking summary:
 <details>
 <summary>百分位结果（点击展开）</summary>
 
-```
+```text
 +------------+----------+---------+----------+-------------+--------------+---------------+--------------------------+-------------------------+
 | Percentile | TTFT (s) | ITL (s) | TPOT (s) | Latency (s) | Input tokens | Output tokens | Output throughput(tok/s) | Total throughput(tok/s) |
 +------------+----------+---------+----------+-------------+--------------+---------------+--------------------------+-------------------------+
@@ -1171,7 +1171,7 @@ Benchmarking summary:
 
 **结果：longalpaca，300 并发，1000 个请求，输入 512+，输出 150-500**
 
-```
+```text
 Benchmarking summary:
 +-----------------------------------+----------------------------------------------------------------+
 | Key                               | Value                                                          |
@@ -1199,7 +1199,7 @@ Benchmarking summary:
 <details>
 <summary>百分位结果（点击展开）</summary>
 
-```
+```text
 +------------+----------+---------+----------+-------------+--------------+---------------+--------------------------+-------------------------+
 | Percentile | TTFT (s) | ITL (s) | TPOT (s) | Latency (s) | Input tokens | Output tokens | Output throughput(tok/s) | Total throughput(tok/s) |
 +------------+----------+---------+----------+-------------+--------------+---------------+--------------------------+-------------------------+
@@ -1220,7 +1220,7 @@ Benchmarking summary:
 
 **结果：longalpaca，300 并发，2000 个请求，输入 256+，输出 1024**
 
-```
+```text
 Benchmarking summary:
 +-----------------------------------+----------------------------------------------------------------+
 | Key                               | Value                                                          |
@@ -1248,7 +1248,7 @@ Benchmarking summary:
 <details>
 <summary>百分位结果（点击展开）</summary>
 
-```
+```text
 +------------+----------+---------+----------+-------------+--------------+---------------+--------------------------+-------------------------+
 | Percentile | TTFT (s) | ITL (s) | TPOT (s) | Latency (s) | Input tokens | Output tokens | Output throughput(tok/s) | Total throughput(tok/s) |
 +------------+----------+---------+----------+-------------+--------------+---------------+--------------------------+-------------------------+
@@ -1344,7 +1344,7 @@ PY
 
 预期输出：
 
-```
+```text
 vLLM: 0.7.4.dev388...
 Qwen2.5-VL module: True
 ```
@@ -1378,14 +1378,14 @@ python /app/vllm/benchmarks/benchmark_latency.py \
 
 结果：
 
-```
+```text
 Avg latency: 6.52 seconds
 p50 6.52 | p90 6.53 | p99 6.53
 ```
 
 profiling 期间的服务端指标：
 
-```
+```text
 Avg prompt throughput: 204.8 tokens/s, Avg generation throughput: 156.6 tokens/s
 ```
 

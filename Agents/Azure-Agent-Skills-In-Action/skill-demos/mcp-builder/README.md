@@ -1,5 +1,7 @@
 # MCP Builder Skill — Live Demo
 
+Back to the [Azure-Agent-Skills-In-Action README](../../README.md)
+
 > This MCP server was built by an AI agent loaded with the `mcp-builder` skill
 > from [microsoft/skills](https://github.com/microsoft/skills).
 

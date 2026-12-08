@@ -1,6 +1,6 @@
 # 测试
 
-[English](TESTING.md) · [README](../README_CN.md)
+[English](TESTING.md) · 返回 [README](../README_CN.md)
 
 测试分七层，从最便宜到最贵。第一层只需要 Python 标准库；前四层不需要 Azure 账号；浏览器检查和工程渲染图需要 Microsoft Edge；只有部署和在线检查会创建 Azure 资源或调用模型，要花钱。
 

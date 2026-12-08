@@ -1,10 +1,6 @@
 # Multi‑LoRA Adapters in vLLM: Switching, Performance, and When You Really Need Chat Templates
 
-[![Area: Deep Learning](https://img.shields.io/badge/Area-Deep%20Learning-0078D4)](../../README.MD) ![Type: Article](https://img.shields.io/badge/Type-Article-6E7781) ![Language: English · 中文](https://img.shields.io/badge/Language-English%20%C2%B7%20%E4%B8%AD%E6%96%87-8250DF) [![License: MIT](https://img.shields.io/badge/License-MIT-yellow)](../../../LICENSE)
-
-> **Author**: Xinyu Wei (魏新宇) — Microsoft AI Lead Senior System Engineer
-
-**English** | [中文](README-CN.md)
+Author: Xinyu Wei · [中文](README-CN.md) · back to the [LLM-Fine-Tuning-and-Alignment README](../README.md)
 
 ## TL;DR
 
@@ -34,7 +30,7 @@ When extending an LLM's abilities with external capabilities or domain knowledge
 
 ### 1. Install vLLM and HuggingFace Hub
 
-```
+```bash
 pip install vllm huggingface_hub
 ```
 
@@ -56,7 +52,7 @@ Adapters:
 
 Download adapters:
 
-```
+```bash
 huggingface-cli download kaitchup/Meta-Llama-3-8B-oasst-Adapter --local-dir ./oasst_adapter
 huggingface-cli download kaitchup/Meta-Llama-3-8B-xLAM-Adapter --local-dir ./xlam_adapter
 ```
@@ -70,7 +66,7 @@ huggingface-cli download kaitchup/Meta-Llama-3-8B-xLAM-Adapter --local-dir ./xla
 Only needed if you want prompts to match fine‑tuning format exactly.
 Example: `/workspace/chat_template_translator.jinja`
 
-```
+```text
 {# Messages: list of {role, content} #}
 {%- macro text_of(m) -%}
   {%- if m.content is string -%}{{ m.content | trim }}
@@ -96,7 +92,7 @@ Example: `/workspace/chat_template_translator.jinja`
 
 ### 4. Offline Multi-LoRA Invocation
 
-```
+```python
 from vllm import LLM, SamplingParams
 from vllm.lora.request import LoRARequest
 from huggingface_hub import snapshot_download
@@ -149,7 +145,7 @@ benchmark_adapter(adapter_enfr, [[{"role": "system", "content": "You are a profe
 
 ### 5. Online Serve with Multiple Adapters
 
-```
+```bash
 vllm serve Qwen/Qwen3-4B-Base \
   --enable-lora \
   --max-lora-rank 32 \
@@ -163,7 +159,7 @@ vllm serve Qwen/Qwen3-4B-Base \
 
 OpenAI client query:
 
-```
+```python
 from openai import OpenAI
 client = OpenAI(api_key="EMPTY", base_url="http://localhost:8000/v1")
 completion = client.chat.completions.create(
@@ -209,7 +205,7 @@ print(completion)
 
 **Example QLoRA Offline**:
 
-```
+```python
 llm = LLM(model="Qwen/Qwen3-4B-Base", quantization="bitsandbytes", qlora_adapter_name_or_path="/path/to/qlora_adapter", enable_lora=True, max_lora_rank=32)
 ```
 
@@ -217,7 +213,7 @@ llm = LLM(model="Qwen/Qwen3-4B-Base", quantization="bitsandbytes", qlora_adapter
 
 **Example QLoRA Serve**:
 
-```
+```bash
 vllm serve Qwen/Qwen3-4B-Base --quantization bitsandbytes --load-format bitsandbytes --qlora-adapter-name-or-path /path/to/qlora_adapter --enable-lora --max-lora-rank 32
 ```
 
@@ -261,7 +257,7 @@ Multi‑adapter: essential for correct adapter‑format mapping and quality stab
 
 ### Chat Template Decision Tree
 
-```
+```text
              +-------------------------------+
              |  Are all adapters using the    |
              |  same prompt format structure? |

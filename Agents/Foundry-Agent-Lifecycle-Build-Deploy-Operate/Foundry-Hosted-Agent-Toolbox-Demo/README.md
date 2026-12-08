@@ -1,8 +1,6 @@
 # Microsoft Foundry Hosted Agent + Toolbox + Memory + Skills Demo
 
-[![Area: Agents](https://img.shields.io/badge/Area-Agents-0078D4)](../../README.md) ![Type: Code](https://img.shields.io/badge/Type-Code-2E7D32) ![Language: English · 中文](https://img.shields.io/badge/Language-English%20%C2%B7%20%E4%B8%AD%E6%96%87-8250DF) [![License: MIT](https://img.shields.io/badge/License-MIT-yellow)](../../../LICENSE)
-
-> **Author**: Xinyu Wei (魏新宇) — Microsoft AI Lead Senior System Engineer
+Author: Xinyu Wei · [中文](README-CN.md) · back to the [Foundry-Agent-Lifecycle-Build-Deploy-Operate README](../README.md)
 
 **Recorded walkthrough (1.8x)**: the video below shows the actual web app flow — build a Toolbox, bind it to a Hosted Agent, test/evaluate/trace requests, and review fleet governance.
 
@@ -20,7 +18,7 @@ This repo is an end-to-end **Azure AI Foundry enterprise agent platform demo**. 
 
 🔗 **Run it**: deploy the web app to your own host, or run it locally after filling `.env` from `.env.example`.
 
-![Architecture overview](images/architecture-overview.svg)
+<img src="images/architecture-overview.svg" width="900" alt="Architecture overview">
 
 ### What You'll See
 
@@ -182,7 +180,7 @@ The result is a more honest control-plane demo: users see where the platform can
 ### Toolbox full lifecycle (4 pillars)
 
 <div align="center">
-<img src="https://devblogs.microsoft.com/foundry/wp-content/uploads/sites/89/2026/04/foundry-toolbox-marketecture-Latest-1.webp" width="720">
+<img src="https://devblogs.microsoft.com/foundry/wp-content/uploads/sites/89/2026/04/foundry-toolbox-marketecture-Latest-1.webp" width="720" alt="Figure: Toolbox full lifecycle (4 pillars)">
 <br/><em>Source: <a href="https://devblogs.microsoft.com/foundry/introducing-toolboxes-in-foundry/">Introducing Toolboxes in Foundry</a> (Microsoft Foundry Blog)</em>
 </div>
 
@@ -191,7 +189,7 @@ The result is a more honest control-plane demo: users see where the platform can
 ### The problem Toolbox solves (before vs after)
 
 <div align="center">
-<img src="https://devblogs.microsoft.com/foundry/wp-content/uploads/sites/89/2026/04/before-after-architecture-New.webp" width="720">
+<img src="https://devblogs.microsoft.com/foundry/wp-content/uploads/sites/89/2026/04/before-after-architecture-New.webp" width="720" alt="Figure: The problem Toolbox solves (before vs after)">
 <br/><em>Source: <a href="https://devblogs.microsoft.com/foundry/introducing-toolboxes-in-foundry/">Introducing Toolboxes in Foundry</a> (Microsoft Foundry Blog)</em>
 </div>
 
@@ -263,7 +261,7 @@ This is a key architectural decision by Foundry. The core reason is **multi-tena
 
 Our Application Insights logs show real MicroVM behavior:
 
-```
+```text
 [INFO] AgentServerHost starting on 0.0.0.0:8088 (async)     ← container starts in MicroVM
 [INFO] Platform environment: is_hosted=True                   ← platform confirms hosted mode
 [INFO] ManagedIdentityCredential.get_token_info succeeded    ← MicroVM has built-in Managed Identity
@@ -311,7 +309,7 @@ flowchart TB
 
 **Runtime token exchange (4 steps, fully automatic — developers write zero token code):**
 
-```
+```text
 1. Blueprint auth      Agent Service → Entra ID: present federated credential
 2. Agent Token issued   Entra ID → Agent Service: issue Agent Identity Token
 3. Scoped Token        Agent Service → Entra ID: request target service access token
@@ -458,7 +456,7 @@ All scenarios were tested end-to-end against real Foundry resources (eastus2, pr
 
 #### Demo 1 — code_interpreter via Toolbox MCP (9.3 s)
 
-```
+```text
 User:  Use code_interpreter to calculate the first 10 Fibonacci numbers
        and return them as a Python list.
 
@@ -469,7 +467,7 @@ Path: Agent → gpt-4-1-mini (planning) → Toolbox MCP `tools/call` code_interp
 
 #### Demo 2 — file_search via Toolbox MCP (7.5 s)
 
-```
+```text
 User:  Use file_search to find what the uploaded document says about the
        difference between Toolbox MCP and raw MCP servers.
 
@@ -484,7 +482,7 @@ Path: Agent → gpt-4-1-mini → Toolbox MCP `tools/call` file_search → vector
 
 #### Demo 3 — direct_web_search via Responses API (12.4 s)
 
-```
+```text
 User:  Find the latest Microsoft Foundry Agent Service pricing.
 
 Agent: Microsoft Foundry Agent Service pricing in 2026 follows a flexible
@@ -497,7 +495,7 @@ Path: Agent → gpt-4-1-mini → `direct_web_search` → Foundry Responses API +
 
 #### Demo 4 — Edge-cloud handoff (`examples/hybrid-edge-cloud/`)
 
-```
+```text
 [edge]  Captured 24 hourly readings for 3 sensors (seed=42).
 [edge]  Wrote contract to contract.json. current_owner = cloud.
 
@@ -513,7 +511,7 @@ Path: edge_agent.py (local) → writes JSON contract → cloud_handoff.py → ho
 
 #### Demo 5 — Custom MCP server (`examples/custom-mcp-server/`)
 
-```
+```text
 $ python custom_mcp_client.py
 Tools found: 2
   - device_health_check
@@ -530,7 +528,7 @@ Path: custom_mcp_client.py → local FastMCP server on :9100 → deterministic t
 
 #### Demo 6 — Image generation (51.7 s)
 
-```
+```text
 User:  Generate a 1024x1024 watercolor image of a red panda with a Microsoft logo.
 
 Agent: Image generated. b64_json length: 2,680,868 characters.
@@ -1050,7 +1048,7 @@ SDK integration: `azure-ai-projects >= 2.0.0` provides `project_client.beta.memo
 
 ### How It Works
 
-```
+```text
 Session 1: User asks "compute factorial of 20"
   → Agent answers + Memory stores: "user interested in math computations"
 

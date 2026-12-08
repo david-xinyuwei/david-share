@@ -1,8 +1,6 @@
 # Foundry Agent 全生命周期：构建、部署与运营
 
-[English](EXPLANATION.md) · 返回 [README](../README-CN.md)（[English README](../README.md)）
-
-> **Author**: Xinyu Wei (魏新宇) — Microsoft AI Lead Senior System Engineer
+[English](EXPLANATION.md) · 返回 [README](../README-CN.md)
 
 基于 Microsoft Build 2026 的 [BRK241](https://build.microsoft.com/en-US/sessions/BRK241) session，系统梳理 agent 全生命周期：如何在本地用任意 framework **构建** agent，如何以 sub-second cold start **部署**为 hosted agent，如何通过 tracing、evaluation、optimization 和 governance **持续运营**。演讲者为 Tina Schuchman（CVP, Microsoft Foundry）和 Jeff Hollan（Partner Director, Microsoft Foundry）。
 
@@ -65,7 +63,7 @@ Microsoft Foundry 提供了**完整的生命周期闭环**——从本地开发�
 
 AI 系统不是"做完一次就上线"的项目，而是持续学习的闭环：
 
-<div align="center"><img src="../images/slide-lifecycle-loop.png" width="960"></div>
+<div align="center"><img src="../images/slide-lifecycle-loop.png" width="900" alt="AI 系统不是&quot;做完一次就上线&quot;的项目，而是持续学习的闭环"></div>
 
 > Source: BRK241 Slide 5 — Build → Deploy → Operate 循环。Traces、cost signals 和 outcomes 不断被捕获、提炼、反馈到 models、skills、tools、memory 和 outcomes 中。系统运行越久，价值越复利。
 
@@ -81,7 +79,7 @@ AI 系统不是"做完一次就上线"的项目，而是持续学习的闭环：
 
 Microsoft Agent Platform 有四层，从 maker surface（高抽象、少控制）到 developer surface（全控制）：
 
-<div align="center"><img src="../images/slide-agent-platform.png" width="960"></div>
+<div align="center"><img src="../images/slide-agent-platform.png" width="900" alt="Microsoft Agent Platform 有四层，从 maker surface（高抽象、少控制）到 developer surface（全控制）"></div>
 
 > Source: BRK241 Slide 3 — "Build in GitHub. Run and optimize in Foundry. Reach users in M365, Teams, and everywhere work gets done."
 
@@ -98,7 +96,7 @@ Microsoft Agent Platform 有四层，从 maker surface（高抽象、少控制�
 
 Session 用一个端到端场景展示全生命周期：**微软数据中心附近发生光纤中断，系统自动检测、分级、派单、让现场工程师处理，并持续跟踪状态**。
 
-<div align="center"><img src="../images/slide-demo-scenario.png" width="960"></div>
+<div align="center"><img src="../images/slide-demo-scenario.png" width="900" alt="Session 用一个端到端场景展示全生命周期：微软数据中心附近发生光纤中断，系统自动检测、分级、派单、让现场工程师处理，并持续跟踪状态。"></div>
 
 > Source: BRK241 Slide 4 — 两个 hosted agents 在 Foundry Agent Service 的安全隔离 sandbox 中协同响应光纤故障。
 
@@ -155,7 +153,7 @@ Session 还展示了项目尚不存在时的创建路径：可以从 sample 开�
 
 Demo 中，Jeff Hollan 在 VS Code 里打开 `field-ops-agent` 项目，通过 Agent Inspector 连接到本地运行在 `localhost:8088` 的 agent，在 Playground 中交互：
 
-<div align="center"><img src="../images/demo-vscode-agent-inspector.png" width="960"></div>
+<div align="center"><img src="../images/demo-vscode-agent-inspector.png" width="900" alt="Demo 中，Jeff Hollan 在 VS Code 里打开 field-ops-agent 项目，通过 Agent Inspector 连接到本地运行在 localhost:8088 的 agent，在 Playground 中交互"></div>
 
 > Source: BRK241 demo — VS Code 中的 Agent Inspector 连接到 field-ops-agent。项目包含 `agent.yaml`, `Dockerfile`, `eval.yaml`, `procedural_memory_seed.json`, `worker_agent.py`, `router_agent.py`, `toolbox.py` 等文件。
 
@@ -163,7 +161,7 @@ Demo 中，Jeff Hollan 在 VS Code 里打开 `field-ops-agent` 项目，通过 A
 
 **Foundry Toolboxes** 为 agent 提供受治理的 managed endpoint 来访问企业工具和数据。Demo 中的 Tool Catalog 展示了多种协议的工具：
 
-<div align="center"><img src="../images/demo-tool-catalog.png" width="960"></div>
+<div align="center"><img src="../images/demo-tool-catalog.png" width="900" alt="Foundry Toolboxes 为 agent 提供受治理的 managed endpoint 来访问企业工具和数据。Demo 中的 Tool Catalog 展示了多种协议的工具"></div>
 
 > Source: BRK241 demo — Tool Catalog 显示 Code Interpreter、`sitereliabilityagent`（Fabric IQ / OneLake Catalog）和 `WorkIQTeams`（Model Context Protocol / MCP）。
 
@@ -179,7 +177,7 @@ Toolbox 有两个生产级细节特别重要。**Tool Search** 让 Toolbox 只�
 
 **Voice Live API** 和 Foundry Agent Service 直接集成。Demo 中 `field-ops-agent` 支持 voice-first 交互——现场工程师自然语音提问，agent 先快速回复"Looking that up"，后台异步查询 tools。
 
-<div align="center"><img src="../images/slide-build-announcements.png" width="960"></div>
+<div align="center"><img src="../images/slide-build-announcements.png" width="900" alt="Voice Live API 和 Foundry Agent Service 直接集成。Demo 中 field-ops-agent 支持 voice-first 交互——现场工程师自然语音提问，agent 先快速回复&quot;Looking that up&quot;，后台异步查询 tools。"></div>
 
 > Source: Based on BRK241 Slide 8 — Build 阶段发布：Agent Framework（Stable Release），Coding agent SDK integrations（Stable Release），Foundry Toolkit for VS Code（GA），Toolboxes（GA soon），Voice Live API（GA），Hosted Agents（GA soon）。
 
@@ -204,7 +202,7 @@ Toolbox 有两个生产级细节特别重要。**Tool Search** 让 Toolbox 只�
 
 Demo 中 `field-ops-agent` 部署为 hosted agent，Foundry Portal 截图显示 Playground、Traces、Monitor、Evaluation、Optimize 各 tab：
 
-<div align="center"><img src="../images/demo-foundry-portal-playground.png" width="960"></div>
+<div align="center"><img src="../images/demo-foundry-portal-playground.png" width="900" alt="Demo 中 field-ops-agent 部署为 hosted agent，Foundry Portal 截图显示 Playground、Traces、Monitor、Evaluation、Optimize 各 tab"></div>
 
 > Source: BRK241 demo — Foundry Portal 截图显示 `field-ops-live` 作为 hosted agent 运行。UI 中可见的 version 和 date 是 demo 截图里的上下文，不是产品使用要求。左侧面板显示 Agent info、Code asset、Protocols、Guardrail 和 Voice mode。Playground 支持 Chat 和 "Call agent"（语音）两种模式。
 
@@ -216,7 +214,7 @@ Demo 还通过 Microsoft Agent Framework 的 **Durable Task Scheduler** extensio
 
 **Routines**（Public Preview）让 agent 从 reactive 变成 proactive。你定义什么时间该发生什么，Foundry 可靠地排队、执行、跟踪每次 run。
 
-<div align="center"><img src="../images/demo-routines-heartbeat.png" width="960"></div>
+<div align="center"><img src="../images/demo-routines-heartbeat.png" width="900" alt="Routines（Public Preview）让 agent 从 reactive 变成 proactive。你定义什么时间该发生什么，Foundry 可靠地排队、执行、跟踪每次 run。"></div>
 
 > Source: BRK241 demo — `fibey-coordinator` 的 "Edit heartbeat" routine。可以把 Routine 理解成 agent 的 scheduled task，但它不是普通 cron：Foundry 负责 run tracking 和 session state。截图展示的是每小时 recurring schedule，agent acknowledge、dispatch 后停止等待下一次外部更新。
 
@@ -226,7 +224,7 @@ Demo 还通过 Microsoft Agent Framework 的 **Durable Task Scheduler** extensio
 
 Demo 中 `fibey-coordinator` 在 Microsoft Teams 里以正式队友身份出现，主动推送 incident 状态表：
 
-<div align="center"><img src="../images/demo-teams-fibey.png" width="960"></div>
+<div align="center"><img src="../images/demo-teams-fibey.png" width="900" alt="Demo 中 fibey-coordinator 在 Microsoft Teams 里以正式队友身份出现，主动推送 incident 状态表"></div>
 
 > Source: BRK241 demo — Microsoft Teams 中的 `fibey`。协调员发布结构化 incident 表（P2-High 和 P3-Normal/Low），包含 Incident ID、Site、Status、Type、Priority、Last Updated。底部显示 Singapore South fiber cut 的升级摘要。
 
@@ -234,7 +232,7 @@ Demo 中 `fibey-coordinator` 在 Microsoft Teams 里以正式队友身份出现�
 
 Agent 可以拥有自己的 **Entra Agent ID** — 包括邮箱、Teams presence 和审计记录。它们可以主动发起对话、跟进 action items，作为真正的"组织成员"运作。Agent 365 提供端到端治理。
 
-<div align="center"><img src="../images/slide-deploy-announcements.png" width="960"></div>
+<div align="center"><img src="../images/slide-deploy-announcements.png" width="900" alt="Agent 可以拥有自己的 Entra Agent ID — 包括邮箱、Teams presence 和审计记录。它们可以主动发起对话、跟进 action items，作为真正的&quot;组织成员&quot;运作。Agent 365 提供端到端治理。"></div>
 
 > Source: Based on BRK241 Slide 11 — Deploy 阶段发布：Routines（Public Preview），Publishing to M365 Teams and Copilot（GA soon），Publishing as autopilot agents（Public Preview）。
 
@@ -255,7 +253,7 @@ Agent 可以拥有自己的 **Entra Agent ID** — 包括邮箱、Teams presence
 
 Demo 中 Jeff 用一条 CLI 命令初始化 evaluation：
 
-<div align="center"><img src="../images/demo-eval-init.png" width="960"></div>
+<div align="center"><img src="../images/demo-eval-init.png" width="900" alt="Demo 中 Jeff 用一条 CLI 命令初始化 evaluation"></div>
 
 > Source: BRK241 demo — 终端显示 `azd ai agent eval init`，在 `agent-build-demo-jeffhollan` 项目中 scaffold `eval.yaml`。
 
@@ -273,7 +271,7 @@ BRK241 demo 用 voice-agent feedback 把这个机制讲具体了。生成的 rub
 
 Session 中展示的 CLI 入口是 `azd ai agent optimize`。Optimizer 可以把 prompts、skills、tool descriptions，甚至 target model 都作为实验变量；例如 session 提到可以把 GPT 5.5 和 Anthropic Opus 4.8 这类 model choice 放进 optimization search。现场 run 产出了 4 个 candidate，每个 candidate 有不同 trade-off，开发者可以查看 score details，对比 quality/cost/latency，再选择要 promote 的版本。
 
-<div align="center"><img src="../images/demo-agent-optimizer.png" width="960"></div>
+<div align="center"><img src="../images/demo-agent-optimizer.png" width="900" alt="Agent Optimizer：配图"></div>
 
 > Source: BRK241 demo — Foundry Portal 中的 Agent Optimizer 结果。Demo 截图显示 task-weighted average 从 **0.574 提升到 0.639（+11%）**。截图没有展示底层 scenario 数量，所以这里应理解为 stage demo 结果，不是本 repo 独立复现的 benchmark。
 
@@ -283,7 +281,7 @@ Session 中展示的 CLI 入口是 `azd ai agent optimize`。Optimizer 可以把
 
 **Procedural Memory**（Public Preview）让 agent 跨 run 学习 playbooks。不必每次从零开始——agent 积累运维知识（维修流程、升级模式、站点特性），并在后续交互中应用。
 
-<div align="center"><img src="../images/slide-operate-announcements.png" width="960"></div>
+<div align="center"><img src="../images/slide-operate-announcements.png" width="900" alt="Procedural Memory（Public Preview）让 agent 跨 run 学习 playbooks。不必每次从零开始——agent 积累运维知识（维修流程、升级模式、站点特性），并在后续交互中应用。"></div>
 
 > Source: Based on BRK241 Slide 14 — Operate 阶段发布：Tracing and evaluation（GA soon），Rubric for custom evaluation（Public Preview），Agent Optimizer（Private Preview），Procedural Memory（Public Preview）。
 
@@ -313,7 +311,7 @@ Session 中展示的 CLI 入口是 `azd ai agent optimize`。Optimizer 可以把
 
 ## 客户部署案例
 
-<div align="center"><img src="../images/slide-summary.png" width="960"></div>
+<div align="center"><img src="../images/slide-summary.png" width="900" alt="客户部署案例：配图"></div>
 
 > Source: BRK241 Slide 16 — "Build simply. Deploy powerfully. Operate with trust."
 

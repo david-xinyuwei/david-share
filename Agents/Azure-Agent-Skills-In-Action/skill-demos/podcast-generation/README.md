@@ -1,5 +1,7 @@
 # podcast-generation Skill — Live Demo
 
+Back to the [Azure-Agent-Skills-In-Action README](../../README.md)
+
 > Generated using the `podcast-generation` skill from
 > [microsoft/skills](https://github.com/microsoft/skills/tree/main/.github/skills/podcast-generation).
 

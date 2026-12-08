@@ -1,5 +1,7 @@
 # Gaming Cloud Demo
 
+Back to the [Foundry-Hosted-Agent-Toolbox-Demo README](../../README.md)
+
 Three gaming scenarios that demonstrate how a Hosted Agent + Toolbox serves a cloud gaming platform.
 
 ## Scenarios

@@ -1,8 +1,6 @@
 # KV Cache 深度解析：从原理到实战
 
-[English](EXPLANATION.md) · 返回 [README](../README-CN.md) · [English README](../README.md)
-
-> **作者**: 魏新宇 (Xinyu Wei) — Microsoft AI Lead Senior System Engineer
+[English](EXPLANATION.md) · 返回 [README](../README-CN.md)
 
 > **A Deep Dive into KV Cache: From Fundamentals to Production Sizing**
 
@@ -42,7 +40,7 @@ KV Cache 是 LLM 推理（Inference）中**最关键的内存消耗来源**。�
 
 ### LLM 整个推理过程就干了一件事：给定前面的字，猜下一个字
 
-```
+```text
 输入: "今天天气"
 模型猜: "真" (概率最高)
 输入变成: "今天天气真"
@@ -57,7 +55,7 @@ KV Cache 是 LLM 推理（Inference）中**最关键的内存消耗来源**。�
 
 模型不认字，只认数字。这一步叫**分词（Tokenize）**。
 
-```
+```text
 "今天天气" → [3920, 8514, 8514, 6720]
 ```
 
@@ -67,7 +65,7 @@ KV Cache 是 LLM 推理（Inference）中**最关键的内存消耗来源**。�
 
 模型有一张大表（**Embedding 表**），15 万行，每行 4096 个数字。用编号当行号，取对应行：
 
-```
+```text
 第 3920 行 → [0.12, -0.34, 0.56, ..., 0.23]   ← 4096 个数字，代表"今"
 第 8514 行 → [0.45, 0.23, -0.11, ..., -0.05]   ← 代表"天"
 ```
@@ -86,7 +84,7 @@ KV Cache 是 LLM 推理（Inference）中**最关键的内存消耗来源**。�
 - **K** = 专门用于**被别人打分**的一组数字。K 被动地等着别人的 Q 来量，自己不主动做任何事
 - **V** = 专门用于**被选中后贡献到输出**的一组数字。K 管的是"该不该选我"，V 管的是"选了我之后，我贡献什么到最终预测"
 
-```
+```text
 "气" 的 4096 个数字
 ```
 
@@ -108,7 +106,7 @@ KV Cache 是 LLM 推理（Inference）中**最关键的内存消耗来源**。�
 
 "气"拿自己的 Q，去和每个历史字的 K 做**点积**（两组 128 个数字对应位相乘再加一起，得一个分数）。**Q 和 K 配对 → 一个 Q 对多个 K，逐个打分。** 分数高 = 这个历史字对当前字重要：
 
-```
+```text
 "气"的Q × "今"的K = 0.3  ← Q 问的和"今"的 K 不太匹配
 "气"的Q × "天"的K = 0.8  ← 很匹配（天气是一个词）
 "气"的Q × "天"的K = 0.7  ← 也匹配
@@ -119,7 +117,7 @@ KV Cache 是 LLM 推理（Inference）中**最关键的内存消耗来源**。�
 
 把分数变成百分比（加起来 = 100%），同时放大差距——大的更大、小的更小：
 
-```
+```text
 [0.3, 0.8, 0.7, 0.5] → [10%, 35%, 30%, 25%]
 ```
 
@@ -127,7 +125,7 @@ KV Cache 是 LLM 推理（Inference）中**最关键的内存消耗来源**。�
 
 用百分比从每个字的 V 中按比例取内容（**注意：取的是 V 不是 K——K 管打分，V 管内容，各管各的**）：
 
-```
+```text
 输出 = 10% × "今"的V + 35% × "天"的V + 30% × "天"的V + 25% × "气"的V
 ```
 
@@ -137,7 +135,7 @@ KV Cache 是 LLM 推理（Inference）中**最关键的内存消耗来源**。�
 
 Attention 是字与字之间的**交流**。FFN 是每个字**独立消化吸收**刚收到的信息：
 
-```
+```text
 交流后的向量 → × 矩阵₁ → 激活函数（引入非线性：如负数变0，让模型能学复杂关系）→ × 矩阵₂ → 输出
 ```
 
@@ -145,7 +143,7 @@ Attention 是字与字之间的**交流**。FFN 是每个字**独立消化吸收
 
 **一层 = Attention（交流）+ FFN（消化）。** 一共叠 36 层，信息被反复"交流→消化"，理解越来越深：
 
-```
+```text
 第 0 层: 理解字面意思（"天"+"气"="天气"）
 第 15 层: 理解语境（在讨论天气状况）
 第 35 层: 综合判断（下一个字应该是"真/不/很"之类的）
@@ -155,7 +153,7 @@ Attention 是字与字之间的**交流**。FFN 是每个字**独立消化吸收
 
 36 层过完后，最后一个字"气"的向量已经融合了全句的理解。做最后一次矩阵乘法：
 
-```
+```text
 4096 个数字 × 矩阵(4096×150000) = 150000 个数字
                                       ↓
                      每个数字对应词汇表中一个字的概率
@@ -172,7 +170,7 @@ Attention 是字与字之间的**交流**。FFN 是每个字**独立消化吸收
 
 **KV Cache 就是把算过的 K 和 V 存起来**：
 
-```
+```text
 猜"真"时:   算了 今K 天K 天K 气K      → 存进 Cache
 猜"好"时:   Cache 已有历史 K，只新算 真K → 追加到 Cache
 猜"！"时:   Cache 已有历史 K，只新算 好K → 追加到 Cache
@@ -198,7 +196,7 @@ Attention 是字与字之间的**交流**。FFN 是每个字**独立消化吸收
 
 Tokenizer 把字符串切成子串，然后查**词表**（纯文本→整数的映射字典）转成整数 ID：
 
-```
+```text
 "今"   → 3920
 "天"   → 8514
 "天"   → 8514
@@ -211,7 +209,7 @@ Tokenizer 把字符串切成子串，然后查**词表**（纯文本→整数的
 
 模型的**第一层权重**是一张 Embedding 表（shape: `[词表大小 × hidden_size]`，如 `[152064 × 4096]`）。用 token ID 当行号，取对应那一行：
 
-```
+```text
 3920  → x₁ = [0.12, -0.34, 0.56, 0.78, ...]   ← 4096 个浮点数，代表"今"
 8514  → x₂ = [0.45, 0.23, -0.11, 0.67, ...]   ← 代表"天"
 6720  → x₄ = [0.33, 0.17, -0.08, 0.51, ...]   ← 代表"气"
@@ -418,7 +416,7 @@ graph TD
 
 Q、K、V 三个权重矩阵里**就是一堆训练出来的浮点数**。以下是从真实 Qwen3-0.6B 模型文件中读取的实际数字：
 
-```
+```text
 W_Q (q_proj.weight) [2048 × 1024] = 2,097,152 个数字:
   [+0.0034, -0.0035, -0.0127, +0.0204, +0.0143, ...]
   [-0.0244, +0.0081, +0.0006, +0.0209, +0.0007, ...]
@@ -451,7 +449,7 @@ W_V (v_proj.weight) [1024 × 1024] = 1,048,576 个数字:
 
 **不是** Attention Score（QKᵀ），**不是** Attention Weight（softmax 后的概率），**不是**原始 Embedding x_t。
 
-```
+```text
 KV Cache 存的东西:
 Layer 0:  { K: [K₁, K₂, ..., Kₜ],  V: [V₁, V₂, ..., Vₜ] }
 Layer 1:  { K: [K₁, K₂, ..., Kₜ],  V: [V₁, V₂, ..., Vₜ] }
@@ -481,7 +479,7 @@ Layer 35: { K: [K₁, K₂, ..., Kₜ],  V: [V₁, V₂, ..., Vₜ] }
 
 以 "今天天气" 为例：
 
-```
+```text
 Prefill: 4个token并行处理 → Cache = [K₁...K₄, V₁...V₄]
 Decode Step 1: 生成 "真"  → 只算 K₅V₅，追加到 Cache
 Decode Step 2: 生成 "好"  → 只算 K₆V₆，追加到 Cache
@@ -528,7 +526,7 @@ $$\boxed{\text{KV Cache (bytes)} = L \times 2 \times H_{kv} \times D \times T \t
 
 ### 2.2 实际计算：Qwen3-8B
 
-```
+```text
 KV per token = 36 × 2 × 8 × 128 × 2 = 147,456 bytes ≈ 144 KiB/token
 
 Context 1K   → 144 KiB × 1,024   = 144 MiB
@@ -572,7 +570,7 @@ GQA 是当前的**主流选择**：在几乎不损失质量的前提下，将 KV
 继续用"今天天气"的例子。"气"要和前面的"今""天""天"做 Attention，假设模型有 4 个 Q 头，head_dim=4：
 
 "气"经过 W_Q 产生 4 个不同的 Q（4 种"提问视角"）：
-```
+```text
 Q_head_0 = [0.8, 0.1, -0.5, 0.3]   ← 可能在关注"词语搭配"
 Q_head_1 = [0.2, 0.9, 0.1, -0.4]   ← 可能在关注"时间修饰"
 Q_head_2 = [-0.3, 0.4, 0.7, 0.2]   ← 可能在关注"句法结构"
@@ -585,7 +583,7 @@ Q_head_3 = [0.5, -0.2, 0.3, 0.8]   ← 可能在关注"位置关系"
 
 每个历史 token 产生 4 组独立的 K 和 V，各头完全独立打分：
 
-```
+```text
 "天" 的 K/V：
   K_天_head0, V_天_head0  ← 专门给 Q_head_0 用
   K_天_head1, V_天_head1  ← 专门给 Q_head_1 用
@@ -603,7 +601,7 @@ KV Cache: 每个历史 token 存 4K + 4V = 8 个向量
 
 每个历史 token 只产生 1 组 K 和 V，4 个不同的 Q 都去和这同一组 K 打分：
 
-```
+```text
 "天" 的 K/V：
   K_天_shared, V_天_shared  ← 只有这一组，4 个 Q 都用它
 
@@ -622,7 +620,7 @@ KV Cache: 每个历史 token 存 1K + 1V = 2 个向量（MHA 的 1/4）
 
 4 个 Q 头分成 2 组，每组共享 1 组 K/V。组内共享，组间独立：
 
-```
+```text
 "天" 的 K/V：
   K_天_group0, V_天_group0  ← Q_head_0 和 Q_head_1 共用
   K_天_group1, V_天_group1  ← Q_head_2 和 Q_head_3 共用
@@ -644,7 +642,7 @@ KV Cache: 每个历史 token 存 2K + 2V = 4 个向量（MHA 的 1/2）
 
 思路完全不同——不减 K/V 头数，而是不存完整的 K 和 V：
 
-```
+```text
 标准方式（MHA/GQA）：
   "天" → × W_K → K_天 (128d)  → 存入 Cache
   "天" → × W_V → V_天 (128d)  → 存入 Cache
@@ -660,7 +658,7 @@ GLM-4.7-Flash 每层存 576 个数而非 1024 个，压缩到 56%。代价是推
 
 **演进路线**：
 
-```
+```text
 MHA（每头独立 KV）→ KV Cache 太大
   ↓
 MQA（全部共享 1 组 KV）→ Cache 最小，但质量损失
@@ -690,11 +688,11 @@ MLA（压缩存储 + 按需解压）→ 正交优化，可与 GQA 思路结合
 
 > **关键洞察**：Qwen3.5 和 Nemotron 的 KV Cache 极小，不是因为它们的 Attention 类型更先进（两者都用标准 GQA），而是因为它们**大幅减少了使用 Attention 的层数**——用不需要 KV Cache 的 Linear Attention / Mamba 替代了大部分层。
 
-#### 两个正交维度理解 KV Cache 优化
+### 两个正交维度理解 KV Cache 优化
 
 减少 KV Cache 有两个独立的维度，可以自由组合：
 
-```
+```text
 维度 1（层内）：单个 Attention 层内部，KV 头怎么组织？
               MHA → GQA → MQA → MLA
               （减少每层存的 KV 大小）
@@ -737,7 +735,7 @@ Hybrid = 大部分层用便宜的 + 少数层用贵的 = **省 KV Cache + 保留
 
 **最经典的方案**：所有层都使用 GQA，每层都有完整的 KV Cache。
 
-```
+```text
 Qwen3-30B-A3B (HuggingFace config):
   num_hidden_layers:      48
   num_key_value_heads:    4
@@ -754,7 +752,7 @@ KV @ 32K     = 96 KiB × 32,768 = 3.0 GiB
 
 **核心思路**：不是所有层都需要 Full Attention。用 **Linear Attention**（无需 KV Cache）替代大部分层，仅保留少量 Full Attention 层。
 
-```
+```text
 Qwen3.5-35B-A3B (HuggingFace config):
   num_hidden_layers:      40
   layer_types:            10 full_attention + 30 linear_attention
@@ -788,7 +786,7 @@ MLA 将其压缩为：
 
 $$\text{MLA per token per layer} = (r_{kv} + d_{rope}) \times b$$
 
-```
+```text
 GLM-4.7-Flash (HuggingFace config):
   num_hidden_layers:      47
   kv_lora_rank:           512
@@ -812,7 +810,7 @@ KV @ 32K     = 52.9 KiB × 32,768 = 1.65 GiB
 
 **最激进的方案**：用 **Mamba（SSM，状态空间模型）** 替代绝大部分 Attention 层。Mamba 层不需要任何 KV Cache。
 
-```
+```text
 Nemotron-3-Nano-30B (HuggingFace config):
   num_hidden_layers:        52
   hybrid_override_pattern:  MEMEM*EMEMEM*EMEMEM*EMEMEM*EMEMEM*EMEMEMEM*EMEMEMEME
@@ -856,7 +854,7 @@ KV @ 32K     = 6 KiB × 32,768 = 0.1875 GiB ≈ 192 MiB
 
 量化模型权重不会直接减少 KV Cache 的大小（KV Cache 精度由推理引擎控制），但会**释放 GPU 显存**给 KV Cache 使用：
 
-```
+```text
 Example: Qwen3-8B on 24GB GPU
 
 BF16 weights:  16.4 GB     INT4 weights:  ~5 GB
@@ -989,7 +987,7 @@ $$K_{total} = K_{per\_sequence} \times B$$
 
 ### 5.4 GPU 选型决策树
 
-```
+```text
 Q1: 模型权重（BF16）能放进单GPU吗？
 │
 │   │     （GPU VRAM − Weights − 10% overhead ≥ KV Cache for target context × concurrency）
@@ -1038,7 +1036,7 @@ Score 矩阵是 KV Cache 的**消费者**——Score 的计算需要读取 KV Ca
 
 **解决方案**：把 Q、K、V 分块（tile）加载到 GPU 的 **Shared Memory**（每个 SM ~200 KB 的片上高速存储），在 Shared Memory 中完成 Score 计算 + softmax + 乘 V，**只把最终 Output 写回 HBM**。
 
-```
+```text
 标准 Attention:
   HBM → 算完整 Score (T×T) → 写 HBM → 读 Score → softmax → 写 HBM → 读 × V → 写 HBM
   （Score 矩阵在 HBM 中反复读写）
@@ -1069,7 +1067,7 @@ FlashAttention:
 
 ### A.5 三者如何协作（vLLM）
 
-```
+```text
 1. 新 token → 线性投影 → K₆, V₆
 2. K₆, V₆ 存入 KV Cache → PagedAttention 决定放哪个 Page
 3. Q₆ × [K₁...K₆]ᵀ → Score → FlashAttention 分块在 Shared Memory 算
@@ -1134,7 +1132,7 @@ Groq 3 LPU 的核心设计理念是 **SRAM 作主存储（不是缓存）**：
 
 NVIDIA 的架构是 **Attention-FFN Disaggregation (AFD)**：
 
-```
+```text
 Prefill 阶段（处理长 prompt，构建 KV Cache）
     → 由 Rubin GPU 执行（HBM 大容量 + 高算力）
 
@@ -1180,7 +1178,7 @@ NVIDIA Dynamo 负责：
 
 ### C.1 15 个激活的完整命运
 
-![Activation Lifecycle](../images/activation-lifecycle.png)
+<img src="../images/activation-lifecycle.png" width="424" alt="Activation Lifecycle">
 
 | # | 激活名称 | 维度 | 命运 | FA 优化？ | PA 优化？ |
 |:-:|---------|:---:|:---:|:---:|:---:|
@@ -1204,7 +1202,7 @@ NVIDIA Dynamo 负责：
 
 ### C.2 FlashAttention 与 PagedAttention 的作用域——零重叠
 
-```
+```text
 15 个激活
 ```
 
@@ -1236,7 +1234,7 @@ Layer 0 之前："气"的向量只包含"气"自己的初始特征。
 
 Layer 0 之后：还是 4096d 的向量（格式不变），但数值完全不同——已经融合了"天"的信息（通过 Attention 知道"天气"是一个词），并经过 FFN 独立消化。
 
-```
+```text
 Layer 0:  "气"知道了"天气"是一个词
 Layer 15: "气"理解了"在讨论天气状况"
 Layer 35: "气"判断出下一个字应该是"真/好/不"
@@ -1246,7 +1244,7 @@ Layer 35: "气"判断出下一个字应该是"真/好/不"
 
 ### C.5 为什么 KV Cache 还要单独存？——"纵向"vs"横向"
 
-```
+```text
 "气" 在 Layer 0 产生了两样东西：
 
 纵向（层间）：layer_output → 传给 Layer 1 → "气"自己继续往深走
@@ -1262,7 +1260,7 @@ Layer 35: "气"判断出下一个字应该是"真/好/不"
 | **生命周期** | Layer 1 用完后释放 | 对话结束才释放 |
 
 当未来 token "真"到达 Layer 0 时：
-```
+```text
 Q_真 × [K_今, K_天, K_天, K_气, K_真]ᵀ → 打分
                               ↑ 这个 K_气 就是从 Cache 读的！
 ```
@@ -1320,7 +1318,7 @@ python scripts/kv_cache_calculator.py Qwen/Qwen3-8B \
 
 ### Expected Output (Qwen3-8B)
 
-```
+```python
 Model: Qwen/Qwen3-8B
 Architecture: gqa
   layers:                        36

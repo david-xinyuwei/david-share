@@ -18,7 +18,7 @@ The repo ends with a reproducibility checklist and full data artifacts (JSON dum
 
 The diagram below shows the core data flow of the entire pipeline; section 3 walks through each stage in detail.
 
-![Solution architecture](../images/solution_architecture.png)
+<img src="../images/solution_architecture.png" width="900" alt="Solution architecture">
 
 ---
 
@@ -139,7 +139,7 @@ Design the schema **before** training. If the taxonomy changes after fine-tuning
 
 ### 2.2 Evaluation Gates
 
-![Quality gates](../images/quality_gates.png)
+<img src="../images/quality_gates.png" width="900" alt="Quality gates">
 
 A VLM product-tagging model should not move forward just because an endpoint returns HTTP 200. It should first prove that image input, JSON format, business quality, serving behavior, and regression stability all hold.
 
@@ -215,7 +215,7 @@ That format matters. If the image is missing from the conversation, the model ca
 
 ### 2.6 Real Input Examples
 
-![Real input examples](../images/real_input_examples.png)
+<img src="../images/real_input_examples.png" width="900" alt="Real input examples">
 
 The repo includes real public input images, not only aggregate tables. The examples below come from the Fashionpedia reference dataset and are tracked in [`data/sample_analysis_examples.json`](../data/sample_analysis_examples.json). They are useful because they show exactly what the model saw, what the gold label expected, and how the output changed after decoder QLoRA.
 
@@ -299,7 +299,7 @@ This section combines fine-tuning experiment data, strategy choices, configurati
 
 ### 4.1 Fine-Tuning Experiment Results
 
-![Fine-tuning evidence](../images/fine_tuning_evidence.png)
+<img src="../images/fine_tuning_evidence.png" width="900" alt="Fine-tuning evidence">
 
 The data below comes from a small-scale controlled experiment: 200 training images, 50 validation images, no category hint in prompt, identical parser and decoding settings.
 
@@ -425,7 +425,7 @@ llamafactory-cli train configs/qwen3vl_t1_qlora_fashionpedia.yaml
 
 Expected terminal output (5-step run on H100 NVL):
 
-```
+```text
 [INFO] Loading model Qwen/Qwen3-VL-8B-Instruct ...
 [INFO] trainable params: 20,971,520 || all params: 8,309,755,904 || trainable%: 0.2524
 [INFO] ***** Running training *****
@@ -574,7 +574,7 @@ This section combines engine comparison, SGLang issues, vLLM optimization experi
 
 ### 5.1 Engine Comparison: vLLM vs SGLang
 
-![Inference evidence](../images/inference_evidence.png)
+<img src="../images/inference_evidence.png" width="900" alt="Inference evidence">
 
 All requests use the same base64 image, prompt, `max_tokens`, and parser. This benchmark compares engine serving behavior, not final business quality.
 
@@ -756,7 +756,7 @@ Each run outputs a JSON file with per-request latency, token counts, and through
 
 **vLLM startup log** (key lines to verify correct loading):
 
-```
+```text
 INFO:     Loading model Qwen/Qwen3-VL-8B-Instruct-FP8 ...
 INFO:     Model loaded in 18.3s
 INFO:     Using FlashAttention-3 backend (H100)
@@ -788,7 +788,7 @@ python scripts/batch_infer_openai_compatible.py \
 | **TensorRT-LLM** | Later optimization path | Potential NVIDIA-specific latency gains | Higher engineering cost for multimodal dynamic shapes |
 | **LMDeploy** | Qwen ecosystem alternative | Useful in some Qwen deployments | Must validate Azure operational fit |
 
-```
+```text
 Start with vLLM
   ├── Q0–Q3 pass? → production baseline locked
   └── Q3 latency unacceptable?
@@ -812,7 +812,7 @@ This section combines quantization tournament results, the full 14-candidate tes
 
 ### 6.1 Quantization Tournament Results
 
-![Quantization evidence](../images/quantization_evidence.png)
+<img src="../images/quantization_evidence.png" width="900" alt="Quantization evidence">
 
 The quantization tournament used the same validation prompts and business metrics. The point was not to find the fastest artifact; it was to find the fastest artifact that still passes Q0-Q2.
 
@@ -882,7 +882,7 @@ Expected output for a PASS: `Q0_PASS: image content observed in model output`. I
 
 Three candidates failed Q0 (AutoRound-AWQ, AutoRound-GPTQ, NVFP4-FP8): vLLM returned HTTP 400 or crashed on startup. Their startup errors looked like:
 
-```
+```text
 ERROR: Model architecture AutoRoundQwen3VLForConditionalGeneration is not supported.
 ```
 
@@ -916,7 +916,7 @@ python scripts/run_openai_vlm_bench.py \
 
 **Dynamic FP8 failure log** (the candidate that had the best latency but worst quality):
 
-```
+```bash
 # vLLM startup with dynamic FP8 (online quantization, no pre-calibrated weights):
 docker run --gpus all --rm -p 8000:8000 \
   vllm/vllm-openai:latest \

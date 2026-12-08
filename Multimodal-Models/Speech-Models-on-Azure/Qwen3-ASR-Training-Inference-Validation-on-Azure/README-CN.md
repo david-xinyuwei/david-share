@@ -1,13 +1,11 @@
 # 基于 Azure 的 Qwen3-ASR 训练与推理验证
 
-> **Author**: 魏新宇 (Xinyu Wei) — Microsoft AI Lead Senior System Engineer
-
-[English](README.md) | 中文版
-
 [![Azure GPU](https://img.shields.io/badge/Azure-H100%20NVL-0078D4)](https://learn.microsoft.com/azure/virtual-machines/sizes/gpu-accelerated/)
 [![Qwen3-ASR](https://img.shields.io/badge/Model-Qwen3--ASR-7B68EE)](https://huggingface.co/Qwen/Qwen3-ASR-1.7B)
 [![vLLM](https://img.shields.io/badge/Serving-vLLM-16A34A)](https://docs.vllm.ai/en/latest/models/supported_models/)
 [![ASR](https://img.shields.io/badge/Workload-ASR%20Engineering-4B8BBE)](https://huggingface.co/tasks/automatic-speech-recognition)
+
+作者：魏新宇 · [English](README.md) · 返回 [Speech-Models-on-Azure README](../README_CN.md)
 
 面向自研 ASR 团队的 field guide 和 validation harness：Qwen/Gemma backbone + Hugging Face 训练 + vLLM/SGLang/TensorRT-LLM 高性能 serving。
 
@@ -25,7 +23,7 @@
 
 下图展示了整条 pipeline 的核心数据流；Section 3 有逐步详解。
 
-<div align="center"><img src="images/solution_architecture.png" width="960"></div>
+<div align="center"><img src="images/solution_architecture.png" width="900" alt="下图展示了整条 pipeline 的核心数据流；Section 3 有逐步详解。"></div>
 
 ### 本文关键术语速查
 
@@ -280,7 +278,7 @@ Qwen3-ASR SFT 训练数据格式（来源：[官方 repo](https://github.com/Qwe
 
 来源：`results/cuda_graph_ab.json`、`results/accuracy_verification.json`、`results/concurrent_benchmark_v2.json`、`results/remaining_inference_tests.json`
 
-<div align="center"><img src="images/serving_latency.png" width="960"></div>
+<div align="center"><img src="images/serving_latency.png" width="900" alt="来源：results/cuda_graph_ab.json、results/accuracy_verification.json、results/concurrent_benchmark_v2.json、results/remaining_inference_tests.json"></div>
 
 **单请求延迟 benchmark（同一条短音频，重复请求 10 次）**：
 
@@ -382,7 +380,7 @@ endpoint 应同时输出 latency 和 audio-hour throughput。`req/s` 只有在 c
 
 来源：`results/sft_v3_log_summary.json`、`results/lora_sft_result.json`、`results/encoder_only_sft_result.json`、`results/qlora_sft_result.json`
 
-<div align="center"><img src="images/cer_comparison.png" width="960"></div>
+<div align="center"><img src="images/cer_comparison.png" width="900" alt="来源：results/sft_v3_log_summary.json、results/lora_sft_result.json、results/encoder_only_sft_result.json、results/qlora_sft_result.json"></div>
 
 | 策略 | 训练参数量 | CER（80 条 FLEURS） | 耗时 | 解读 |
 |---|---:|---:|---:|---|
@@ -413,7 +411,7 @@ endpoint 应同时输出 latency 和 audio-hour throughput。`req/s` 只有在 c
 
 来源：`results/dataloader_profile.json`
 
-<div align="center"><img src="images/dataloader_profile.png" width="800"></div>
+<div align="center"><img src="images/dataloader_profile.png" width="800" alt="来源：results/dataloader_profile.json"></div>
 
 | 阶段 | 耗时 | 占比 |
 |---|---:|---:|
@@ -527,7 +525,7 @@ endpoint 应同时输出 latency 和 audio-hour throughput。`req/s` 只有在 c
 
 ### 验证门
 
-![验证门](images/validation_gates.png)
+<img src="images/validation_gates.png" width="900" alt="验证门：配图">
 
 上图展示 ASR 模型上线前必须通过的三道验证门。各术语含义如下：
 
@@ -964,7 +962,7 @@ python qwen3_asr_sft.py \
 ```
 
 预期终端输出（LoRA rank=16，H100 NVL）：
-```
+```text
 trainable params: 6,135,808 / 788,036,608 = 0.78%
 Step 5: loss=0.78, grad_norm=12.3, lr=5e-6
 Training completed in 43.3s
@@ -996,7 +994,7 @@ qwen-asr-serve Qwen/Qwen3-ASR-1.7B \
 ```
 
 预期终端输出：
-```
+```text
 INFO: Supported tasks: ['generate', 'transcription']
 INFO: Encoder cache initialized with budget of 8192 tokens
 INFO: Started server process [PID]

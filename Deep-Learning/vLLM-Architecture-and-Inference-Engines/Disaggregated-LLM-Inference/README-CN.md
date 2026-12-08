@@ -1,8 +1,7 @@
 # LLM 推理分离架构：六层技术栈、生态全景与功能验证
 
-[![Area: Deep Learning](https://img.shields.io/badge/Area-Deep%20Learning-0078D4)](../../README.MD) ![Type: Code](https://img.shields.io/badge/Type-Code-2E7D32) ![Language: English · 中文](https://img.shields.io/badge/Language-English%20%C2%B7%20%E4%B8%AD%E6%96%87-8250DF) [![License: MIT](https://img.shields.io/badge/License-MIT-yellow)](../../../LICENSE)
+作者：魏新宇 · [English](README.md) · 返回 [vLLM-Architecture-and-Inference-Engines README](../README-CN.md)
 
-> **作者**：魏新宇 (Xinyu Wei) — Microsoft AI Lead Senior System Engineer  
 > **日期**：2026-04-20（功能验证）| 2026-05-03（架构分析）  
 > **硬件**：Azure NC80adis_H100_v5（2× NVIDIA H100 NVL 95830 MiB，NV12 NVLink）  
 > **技术栈**：SGLang 0.5.10.post1 + NVIDIA Dynamo 1.0.1 + NIXL 1.0.1 + NATS v2.11.3 + etcd v3.5.21
@@ -23,7 +22,7 @@ PD 分离的价值不止于尾部延迟：**(1)** P99 ITL 可预测、可承诺 
 - **PD 分离**：仅尾部延迟胜出 — P99 ITL **8B -52%**、**32B -85%**。优势随模型增大。
 - **Chunked Prefill**：不可关闭 — 关闭后 TTFT 爆炸 4.7×。
 
-![PD vs TP=2 Summary](images/pd_vs_tp2_summary.png)
+<img src="images/pd_vs_tp2_summary.png" width="900" alt="PD vs TP=2 Summary">
 
 ---
 
@@ -57,7 +56,7 @@ NVIDIA 分析了 Claude Code session，发现了 **Write-Once-Read-Many (WORM)**
 
 LLM 推理分离不是一项单一技术 — 而是 6 层技术栈，每层解决不同问题：
 
-```
+```text
 ┌─────────────────────────────────────────────────────┐
 │ L6: 应用感知层                                        │
 │     Agent hints / priority / TTL / session lifecycle │
@@ -146,7 +145,7 @@ graph TD
 
 这些实现**不是互斥竞争** — 它们在不同层运作，可以组合使用：
 
-```
+```text
           L1    L2    L3    L4    L5    L6
           数据   传输   存储   调度   路由   应用
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
@@ -194,7 +193,7 @@ KV Cache 的位置取决于并行策略：
 
 常见问题：Prefill GPU 和 Decode GPU 各要多少？答案**不是 1:1** — 因为 Prefill 和 Decode 的计算特性完全不同：
 
-```
+```text
 Prefill: 一次性处理所有 input tokens → 计算密集 → 几十~几百 ms 完成
 Decode:  每次只生成 1 个 token → 显存带宽密集 → 持续数秒到数十秒
 
@@ -238,7 +237,7 @@ aiconfigurator cli default \
 
 ## PD 分离工作原理（我们的实际部署）
 
-![PD 分离架构图](images/pd_disaggregation_architecture.png)
+<img src="images/pd_disaggregation_architecture.png" width="780" alt="PD 分离架构图">
 
 上图展示了我们的实际部署。请求流程：
 
@@ -285,7 +284,7 @@ NIXL（KV 传输库）使用 [UCX](https://github.com/openucx/ucx) 作为默认�
 
 ### KV 传输栈：数据实际怎么搞
 
-```
+```text
 Dynamo PD 分离
   │ Prefill worker 算完 KV cache，需要发给 Decode worker
   ▼
@@ -352,7 +351,7 @@ GPU 一次只能跑**一个 kernel**。kernel 启动后必须跑完，不能暂�
 
 把 32K prefill 切成多个 chunk（如每 chunk 1024 tokens）。每个 chunk 是一次独立的 kernel launch。两次 kernel 之间，调度器可以插入其他请求：
 
-```
+```text
 不切碎：
   kernel: Attention(32K tokens) → 2000ms，其他请求干等
 
@@ -407,7 +406,7 @@ Chunked prefill 产生的 KV Cache 与完整 prefill **数学上完全等价**�
 
 ## 结果 1：低并发（50 prompts @ 5 req/s）
 
-![Low Concurrency Benchmark](images/benchmark_low_concurrency.png)
+<img src="images/benchmark_low_concurrency.png" width="900" alt="Low Concurrency Benchmark">
 
 | 指标 | 单卡 | TP=2 | Dynamo PD 1P1D |
 |:---|:---:|:---:|:---:|
@@ -429,7 +428,7 @@ Chunked prefill 产生的 KV Cache 与完整 prefill **数学上完全等价**�
 
 公平对比：两种配置都用恰好 2 张 GPU。
 
-![High Concurrency Benchmark](images/benchmark_high_concurrency.png)
+<img src="images/benchmark_high_concurrency.png" width="900" alt="High Concurrency Benchmark">
 
 | 指标 | TP=2 | Dynamo PD 1P1D | PD vs TP=2 |
 |:---|:---:|:---:|:---|
@@ -449,7 +448,7 @@ Chunked prefill 产生的 KV Cache 与完整 prefill **数学上完全等价**�
 
 不需要额外 GPU，不需要 Dynamo，不需要任何基础设施。只需重复相同的 prompt。
 
-![Prefix Cache Benchmark](images/benchmark_prefix_cache.png)
+<img src="images/benchmark_prefix_cache.png" width="900" alt="Prefix Cache Benchmark">
 
 | 指标 | Cold Cache | Warm Cache | Flush 对照 | Cache 收益 |
 |:---|:---:|:---:|:---:|:---|
@@ -469,7 +468,7 @@ Flush 对照组（R3）和 Cold（R1）完全一致——证明 Warm cache 的�
 
 **测试参数**：100 prompts @ 10 req/s，1024 输入 / 256 输出 tokens（与 8B 相同的 token 长度；由于 32B 每 token 慢 ~4×，降低了请求率）。
 
-![32B TP vs PD 对比](images/benchmark_32b_tp_vs_pd.png)
+<img src="images/benchmark_32b_tp_vs_pd.png" width="900" alt="32B TP vs PD 对比">
 
 | 指标 | Baseline (1 GPU) | TP=2 (2 GPU) | PD 1P1D (2 GPU) | PD vs TP=2 |
 |:---|:---:|:---:|:---:|:---|
@@ -490,7 +489,7 @@ Flush 对照组（R3）和 Cold（R1）完全一致——证明 Warm cache 的�
 | Qwen3-8B | 24.6 ms | 11.8 ms | -52% | 200 @ 20 req/s |
 | Qwen2.5-32B | 201 ms | 31 ms | **-85%** | 100 @ 10 req/s |
 
-![Cross-Model ITL 对比](images/benchmark_model_size_itl.png)
+<img src="images/benchmark_model_size_itl.png" width="900" alt="Cross-Model ITL 对比">
 
 为什么？TP=2 两张 GPU 同时处理 prefill 和 decode。模型增大 4×，每个 chunked-prefill kernel 运行时间也增大 ~4×，decode 在 chunk 间的停顿更长。PD 的 decode 卡零 prefill 干扰，无论模型多大 P99 ITL 都保持在 10-30ms。
 
@@ -529,7 +528,7 @@ FP8 KV cache（`--kv-cache-dtype fp8_e5m2`）将 KV 存储从 16-bit 压缩到 8
 | **P95 ITL** | 258 ms | 155 ms | **-40%** |
 | **P99 ITL** | 680 ms | 341 ms | **-50%** |
 
-![Chunked Prefill 消融实验](images/benchmark_chunked_ablation.png)
+<img src="images/benchmark_chunked_ablation.png" width="900" alt="Chunked Prefill 消融实验">
 
 经典的 **TTFT vs ITL 权衡**：
 
@@ -631,7 +630,7 @@ curl http://localhost:8000/v1/chat/completions -d '{"model": "<name>", "messages
 
 我们的 PoC 把**所有组件跑在一个 Docker 容器里** — 这是测试简化，不是生产部署方式：
 
-```
+```text
 我们的 PoC（单容器）:                   生产 K8s（多 Pod）:
 │  KV 传输: NVLink (同机 GPU)    │             RDMA / InfiniBand / RoCE
 ```

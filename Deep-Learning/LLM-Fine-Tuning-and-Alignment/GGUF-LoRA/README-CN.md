@@ -1,11 +1,6 @@
 # 在 CPU 上高效使用 GGUF 格式的 LoRA 适配器：从入门到实践
 
-[![Area: Deep Learning](https://img.shields.io/badge/Area-Deep%20Learning-0078D4)](../../README.MD) ![Type: Article](https://img.shields.io/badge/Type-Article-6E7781) ![Language: English · 中文](https://img.shields.io/badge/Language-English%20%C2%B7%20%E4%B8%AD%E6%96%87-8250DF) [![License: MIT](https://img.shields.io/badge/License-MIT-yellow)](../../../LICENSE)
-
-> **作者**: 魏新宇 (Xinyu Wei) — Microsoft AI Lead Senior System Engineer
-
-[English](readme.md) | **中文**
-
+作者：魏新宇 · [English](readme.md) · 返回 [LLM-Fine-Tuning-and-Alignment README](../README-CN.md)
 
 ## 概述
 
@@ -13,7 +8,7 @@ Llama.cpp 推出了一个新功能：GGUF 现在支持加载 LoRA。我测了困
 
 ***点击下面的图片，观看我在 YouTube 上的演示视频***：
 
-[![GGUF-LoRA-demo1](https://raw.githubusercontent.com/xinyuwei-david/david-share/refs/heads/master/IMAGES/6.webp)](https://youtu.be/OBDo2nq5rak)
+<a href="https://youtu.be/OBDo2nq5rak"><img src="../../../IMAGES/6.webp" width="650" alt="GGUF-LoRA-demo1"></a>
 
 
 
@@ -151,7 +146,7 @@ GGUF 格式特别适合在 CPU 上运行模型，比如配合 `llama.cpp` 使用
 
   下载 gguf 并在本地编译。
 
-  ```
+  ```bash
   git clone https://github.com/ggerganov/llama.cpp
   
   cd llama.cpp && GGML_CUDA=1 make && pip install -r requirements.txt
@@ -159,7 +154,7 @@ GGUF 格式特别适合在 CPU 上运行模型，比如配合 `llama.cpp` 使用
 
   **如果想完全在 CPU 上运行，可以把 `GGML_CUDA=1` 替换为：**
 
-  ```
+  ```bash
   make clean  
     
   LLAMA_CUDA=0 LLAMA_CUBLAS=0 make  
@@ -167,7 +162,7 @@ GGUF 格式特别适合在 CPU 上运行模型，比如配合 `llama.cpp` 使用
 
   **编译成功后，需要把 `llama-cli` 复制到 `/usr/lib/bin`。**
 
-```
+```bash
 # Convert base model to GGUF format  
 gguf_model = './SFT_LoRA_Merged/FP16.gguf'
 python llama.cpp/convert_hf_to_gguf.py ./SFT_LoRA_Merged/ --outtype f16 --outfile {gguf_model}
@@ -185,7 +180,7 @@ python llama.cpp/convert_hf_to_gguf.py ./SFT_LoRA_Merged/ --outtype f16 --outfil
 
   **示例代码：**
 
-```
+```bash
 python llama.cpp/convert_lora_to_gguf.py --outfile ./SFT_LoRA_Merged/f16_LoRA.gguf --outtype f16 ./Llama-3.2-3B-Instruct-UltraChat/
 ```
 
@@ -203,7 +198,7 @@ python llama.cpp/convert_lora_to_gguf.py --outfile ./SFT_LoRA_Merged/f16_LoRA.gg
 
   **示例代码：**
 
-```
+```text
 # Use the inference program of llama.cpp  
 root@a100vm:~/llama.cpp# llama-cli -m ../Llama-3.2-3B-Instruct/ggml-model-q4_0.gguf --lora ../SFT_LoRA_Merged/f16_LoRA.gguf -p "You are a helpful assistant, your name is XinyuWei" --threads 24 --ctx-size 1024 --batch-size 512 --ubatch-size 16
 ```

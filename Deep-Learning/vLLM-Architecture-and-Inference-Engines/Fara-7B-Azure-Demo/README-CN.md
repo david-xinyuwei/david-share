@@ -1,10 +1,6 @@
 # Fara-7B Azure H100 验证与 Streamlit Demo
 
-[![Area: Deep Learning](https://img.shields.io/badge/Area-Deep%20Learning-0078D4)](../../README.MD) ![Type: Code](https://img.shields.io/badge/Type-Code-2E7D32) ![Language: English · 中文](https://img.shields.io/badge/Language-English%20%C2%B7%20%E4%B8%AD%E6%96%87-8250DF) [![License: MIT](https://img.shields.io/badge/License-MIT-yellow)](../../../LICENSE)
-
-> **作者**: 魏新宇 (Xinyu Wei) — Microsoft AI Lead Senior System Engineer
-
-[English](README.md) | **中文**
+作者：魏新宇 · [English](README.md) · 返回 [vLLM-Architecture-and-Inference-Engines README](../README-CN.md)
 
 微软首个开源 Computer Use Agent (CUA) 模型在 Azure GPU VM 上的端到端验证。
 
@@ -20,7 +16,7 @@
 | **框架** | vLLM |
 
 
-## 🎯 项目概述
+## 项目概述
 
 本项目验证了 **Microsoft Fara-7B** 模型在 Azure H100 GPU 上的部署和运行效果，并提供了一个 Streamlit Web 界面用于演示。
 
@@ -49,7 +45,7 @@ flowchart LR
 ```
 
 
-## 🧠 模型架构详解
+## 模型架构详解
 
 ### 文本编码器 (LLM Backbone)
 | 组件 | 规格 |
@@ -75,7 +71,7 @@ flowchart LR
 | 全注意力层 | 第7、15、23、31层 |
 | 输出维度 | 3584 (投影到LLM维度) |
 
-## 🎮 智能体能力
+## 智能体能力
 
 ### 可用动作 (11种)
 Fara 实现了 `computer_use` 工具，支持以下动作：
@@ -95,17 +91,17 @@ Fara 实现了 `computer_use` 工具，支持以下动作：
 | `terminate` | 结束任务 | `status: "success" \| "failure"` |
 
 ### 核心Agent函数
-```
+```text
 FaraAgent
 ```
 
 ### 智能体循环 (ReAct模式)
-```
+```text
 1. 截图 → 2. 模型推理 → 3. 解析思考/动作 → 4. 执行 → 5. 重复
     ↑                                                      |
 ```
 
-## ✅ 验证成功案例
+## 验证成功案例
 
 | Demo | 任务 | 结果 |
 |------|------|------|
@@ -116,7 +112,7 @@ FaraAgent
 | GitHub 搜索 | 查找微软 Fara 仓库和 Star 数 | 成功导航并提取信息 |
 | 美国政府网站 | 浏览 usa.gov 住房信息 | 成功提取关键要点 |
 
-## 🖥️ 硬件要求
+## 硬件要求
 
 | 配置 | 最低要求 | 推荐配置 |
 |------|----------|----------|
@@ -132,7 +128,7 @@ https://github.com/user-attachments/assets/<resource-id>
 
 https://github.com/user-attachments/assets/<resource-id>
 
-## 🚀 快速部署
+## 快速部署
 
 ### 1. 环境准备
 
@@ -217,10 +213,10 @@ python -m fara.run_fara \
     --save_screenshots
 ```
 
-## 🌐 Streamlit Demo 应用
+## Streamlit Demo 应用
 
 ### 文件结构
-```
+```text
 streamlit_app/
 ```
 
@@ -247,7 +243,7 @@ streamlit run app.py \
 - 🛑 人工介入支持 (验证码、人机验证等)
 - 🏠 内置示例任务 (GitHub、Hacker News、Wikipedia、US Housing 等)
 
-## 📈 性能数据
+## 性能数据
 
 **测试环境**: Azure NC40ads H100 v5 (Korea Central)
 
@@ -259,7 +255,7 @@ streamlit run app.py \
 | GPU 空闲温度 | ~40°C |
 | GPU 推理温度 | ~55-65°C |
 
-## 🏠 业务场景示例
+## 业务场景示例
 
 ### 房产交易自动化 (贝壳场景)
 ```bash
@@ -277,14 +273,14 @@ python -m fara.run_fara \
     --max_rounds 8
 ```
 
-## ⚠️ 已知限制
+## 已知限制
 
 1. **反爬机制**: 部分网站 (Zillow, Realtor) 会拒绝访问
 2. **搜索频率**: 频繁使用 Bing 搜索会触发验证码
 3. **网络延迟**: 海外服务器访问中国网站较慢
 4. **隐私保护**: 模型会拒绝涉及真实个人隐私的操作
 
-## 🔄 Human-in-the-Loop (HITL) 人机协作
+## Human-in-the-Loop (HITL) 人机协作
 
 https://github.com/user-attachments/assets/<resource-id>
 
@@ -299,7 +295,7 @@ HITL 允许智能体**暂停执行、请求用户输入、然后根据人类指�
 
 Fara 模型内置了 "Critical Points" 机制 - 在敏感操作前自动停止：
 
-```
+```text
 任务: "预订飞往纽约的机票"
 → 智能体导航到预订网站
 → 智能体填写表单
@@ -315,7 +311,7 @@ Fara 模型内置了 "Critical Points" 机制 - 在敏感操作前自动停止�
 
 ### Magentic-UI + Fara HITL 架构
 
-```
+```text
 │                        Magentic-UI                              │
 │                                                                 │
                                                        │
@@ -329,7 +325,7 @@ Fara 模型内置了 "Critical Points" 机制 - 在敏感操作前自动停止�
 - vLLM 在 **框架外部** 作为独立推理服务运行
 - Magentic-UI 通过 OpenAI 兼容 API 调用 vLLM
 
-### ⚠️ 必需的代码修改（3个文件）
+### 必需的代码修改（3个文件）
 
 Magentic-UI 默认的 HITL 实现不完全支持 Fara 的 `pause_and_memorize_fact` 动作。需要修改 3 个文件：
 
@@ -456,7 +452,7 @@ magentic ui --fara --port 8081 --config fara_config.yaml
 
 Magentic-UI 的 "Learn Plan" 可从任务执行中提取可复用的工作流。此功能需要配置中设置 `structured_output: true`。
 
-## 📄 许可证
+## 许可证
 
 本项目代码采用 MIT 许可证。Fara-7B 模型同样采用 MIT 许可证。
 

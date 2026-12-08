@@ -1,5 +1,7 @@
 # MXC VS Code Workspace Demo
 
+Back to the [AIPC-Hybrid-Agent-Framework-Evaluation README](../README.md)
+
 This folder is a recording-friendly MXC demo workspace. Open **this folder** in VS Code, then run the predefined tasks from **Terminal -> Run Task...**.
 
 The goal is to show a real local project directory with code, policy files, and repeatable evidence:

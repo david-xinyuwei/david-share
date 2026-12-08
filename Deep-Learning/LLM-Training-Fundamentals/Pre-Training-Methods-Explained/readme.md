@@ -1,10 +1,6 @@
 # Pre-Training Methods Explained
 
-[![Area: Deep Learning](https://img.shields.io/badge/Area-Deep%20Learning-0078D4)](../../README.MD) ![Type: Article](https://img.shields.io/badge/Type-Article-6E7781) ![Language: English · 中文](https://img.shields.io/badge/Language-English%20%C2%B7%20%E4%B8%AD%E6%96%87-8250DF) [![License: MIT](https://img.shields.io/badge/License-MIT-yellow)](../../../LICENSE)
-
-> **Author**: Xinyu Wei (魏新宇) — Microsoft AI Lead Senior System Engineer
-
-**English** | [中文](README-CN.md)
+Author: Xinyu Wei · [中文](README-CN.md) · back to the [LLM-Training-Fundamentals README](../README.md)
 
 This article provides a comprehensive guide to pre-training methods for large language models (LLMs), covering the fundamental concepts of pre-training vs fine-tuning, continuous pre-training (CPT), instruction pre-training with synthetic data, code demonstrations, and distributed training tools.
 
@@ -167,11 +163,11 @@ trainer.train()
 
 Since the model is small, pre-training can be done with a single H100 GPU:
 
-![image](images/wx-b121ed2dff77.webp)
+<img src="images/wx-b121ed2dff77.webp" width="900" alt="Since the model is small, pre-training can be done with a single H100 GPU">
 
 The training result is as follows:
 
-![image](images/wx-61c27553cdef.webp)
+<img src="images/wx-61c27553cdef.webp" width="781" alt="The training result is as follows">
 
 ### Inference Validation
 
@@ -220,7 +216,7 @@ print(generated_text)
 
 The inference result is as follows:
 
-![image](images/wx-c57f58e7a803.webp)
+<img src="images/wx-c57f58e7a803.webp" width="900" alt="The inference result is as follows">
 
 ---
 
@@ -256,7 +252,7 @@ Back to the Japanese training scenario: let's see whether the dataset is actuall
 
 HuggingFaceFW/fineweb-edu
 
-![image](images/wx-44860e126113.webp)
+<img src="images/wx-44860e126113.webp" width="900" alt="HuggingFaceFW/fineweb-edu">
 
 Let's analyze the dataset shown in the image.
 
@@ -432,7 +428,7 @@ Microsoft has released the instruction synthesizer on the Hugging Face Hub and p
 
 The current synthesizer model is based on the Mistral-7B model. The synthetic instruction-response pair method proposed by Microsoft is currently the best, outperforming previous methods like Ada-instruct. Future improvements can be made by fine-tuning larger models.
 
-![image](images/wx-5a3e1eb9634c.webp)
+<img src="images/wx-5a3e1eb9634c.webp" width="694" alt="Figure: Data">
 
 ### Can Instruction Pre-Training Generate Labeled Data from Unlabeled Data?
 
@@ -525,7 +521,7 @@ In this context, M represents the number of examples generated, specifically the
 
 ### Sample Output
 
-```
+```text
 ## Instruction-augmented Text 1
 China's CMOC Group, which boosted its cobalt output by 144% during the first three quarters of 2023, is now on track to become the world's biggest cobalt producer, overtaking commodity group Glencore. Curious minds, it's your turn! Answer these questions:
 

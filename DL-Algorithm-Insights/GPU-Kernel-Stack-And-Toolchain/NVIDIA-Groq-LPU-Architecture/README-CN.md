@@ -1,6 +1,6 @@
 # NVIDIA Groq LPU — 架构深度解析：从 TSP 到 Vera Rubin 平台
 
-[![Area: Deep Learning](https://img.shields.io/badge/Area-Deep%20Learning-0078D4)](../../../Deep-Learning/README.MD) ![Type: Article](https://img.shields.io/badge/Type-Article-6E7781) ![Language: English · 中文](https://img.shields.io/badge/Language-English%20%C2%B7%20%E4%B8%AD%E6%96%87-8250DF) [![License: MIT](https://img.shields.io/badge/License-MIT-yellow)](../../../LICENSE)
+[English](README.md) · 返回 [GPU-Kernel-Stack-And-Toolchain README](../README-CN.md)
 
 > **最后更新**: 2026-04-10
 > **分类**: AI 基础设施 — 芯片架构分析
@@ -108,7 +108,7 @@ graph TB
 <details>
 <summary>ASCII 文本版（点击展开）</summary>
 
-```
+```text
 传统设计 (GPU)：每个核心都有全套功能 → 核心之间争抢共享资源
 
               Shared Bus / Crossbar         ← 争抢！
@@ -163,7 +163,7 @@ Groq 官方声明（☠2 级来源）：
 
 权重如何分布在 256 颗 LPU 上：
 
-```
+```text
 模型：70B 参数 (FP8) = 约 70 GB 总权重
 
 第一步 — 编译：Groq 编译器切分每个权重矩阵（概念性示例）
@@ -237,7 +237,7 @@ Groq 官方声明：
 
 ### 4.3 对比：推理优化的四个层次
 
-```
+```text
 层级（上浅下深）：
 
 应用层       │  Python 代码 (model.generate())
@@ -325,7 +325,7 @@ graph TB
 <details>
 <summary>ASCII 文本版（点击展开）</summary>
 
-```
+```text
 Vera Rubin SuperPOD：
 
   │ Vera Rubin NVL72 机架              │  72 颗 Rubin GPU + 36 颗 Vera CPU

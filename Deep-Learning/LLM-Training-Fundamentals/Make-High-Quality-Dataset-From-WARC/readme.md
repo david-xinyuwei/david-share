@@ -1,10 +1,6 @@
 # Make High Quality Dataset from WARC for Pre-training
 
-[![Area: Deep Learning](https://img.shields.io/badge/Area-Deep%20Learning-0078D4)](../../README.MD) ![Type: Code](https://img.shields.io/badge/Type-Code-2E7D32) ![Language: English · 中文](https://img.shields.io/badge/Language-English%20%C2%B7%20%E4%B8%AD%E6%96%87-8250DF) [![License: MIT](https://img.shields.io/badge/License-MIT-yellow)](../../../LICENSE)
-
-> **Author**: Xinyu Wei (魏新宇) — Microsoft AI Lead Senior System Engineer
-
-**English** | [中文](README-CN.md)
+Author: Xinyu Wei · [中文](README-CN.md) · back to the [LLM-Training-Fundamentals README](../README.md)
 
 In the following subsections, we will explain each step involved in generating High Qualit dataset Pre-training
 
@@ -61,7 +57,7 @@ Overfitting Risk: If not careful, there is a risk of over-optimizing specific ta
 In the following content, I will show how to create High Quality Dataset from WARC.
 
 ### Create conda env
-```
+```text
 #conda create --name=dataclean python=3.10  
 #conda activate dataclean  
 (dataclean) root@YOUR-VM:~# cd dataclean/
@@ -81,15 +77,15 @@ https://data.commoncrawl.org/crawl-data/CC-MAIN-2023-23/index.html
 
 Download this file named warc.paths.gz :
 
-![images](https://github.com/xinyuwei-david/david-share/blob/master/Deep-Learning/LLM-Training-Fundamentals/Make-High-Quality-Dataset-From-WARC/images/1.png)
+<img src="images/1.png" width="900" alt="Download this file named warc.paths.gz">
 
 
 Check file path just as follwing in warc.paths.gz. There are so many warc.gz files, I only take CC-MAIN-20230527223515-20230528013515-00000.warc.gz as an example. 
-```
+```text
 crawl-data/CC-MAIN-2023-23/segments/1685224643388.45/warc/CC-MAIN-20230527223515-20230528013515-00000.warc.gz
 ```
 Download files as follwing script:
-```
+```python
 (dataclean) root@YOUR-VM:~/dataclean# cat download_warc_file.py
 import os
 import subprocess
@@ -121,10 +117,10 @@ After download 00000.warc.gz， I uses the local executor LocalPipelineExecutor 
 - filtering low-quality content
 - writing the processed data to JSONL files.
 
-```
+```text
 (dataclean) root@YOUR-VM:~/dataclean# cat process_common_crawl_dump.py
 ```
-```
+```python
 import nltk
 import sys
 import os
@@ -205,11 +201,11 @@ if __name__ == '__main__':
     main()
 ```
 Run script as following:
-```
+```text
 #python3 process_common_crawl_dump.py CC-MAIN-2023-23
 ```
 Script will run for 26 minutes, final output is as follwing:
-```
+```text
 2024-08-14 05:11:53.451 | INFO     | datatrove.utils.logging:add_task_logger:47 - Launching pipeline for rank=0
 2024-08-14 05:11:53.452 | INFO     | datatrove.utils.logging:log_pipeline:76 -
 --- 🛠️ PIPELINE 🛠
@@ -257,11 +253,11 @@ Total Runtime: 26 minutes and 36 seconds
 ```
 ### Check data processing results
 
-```
+```text
 root@YOUR-VM:~/dataclean/output/output/CC-MAIN-2023-23# zcat ./00000.jsonl.gz | head -n 2 | jq .
 ```
 Output:
-```
+```text
 {
   "text": "Buy Ambien Online Legally (Zolpidem) belongs to the imidazopyridines class of opioids. Ambien complements the exceptional of sleep via way of means of decreasing the time it takes to fall asleep, decreasing the frequency of nocturnal awakenings, and growing the general period of sleep. Lengthens the second one degree of sleep and the deep sleep degree (III and IV). It does now no longer make you sleepy throughout the day. If you’re seeking to Buy Ambien Online at an inexpensive cost, come to our on line pharmacy.",
   "id": "<urn:uuid:<resource-id>>",
@@ -324,10 +320,10 @@ I use the local executor `LocalPipelineExecutor` to execute the data deduplicati
   - **Dependency**: Depends on the completion of Stage 3.
 
 
-```
+```text
 root@YOUR-VM:~/dataclean# cat minhash_deduplication.py
 ```
-```
+```python
 from datatrove.executor.local import LocalPipelineExecutor
 from datatrove.pipeline.dedup import MinhashDedupSignature
 from datatrove.pipeline.dedup.minhash import (
@@ -412,11 +408,11 @@ if __name__ == '__main__':
     main()
 ```
 Run code:
-```
+```text
 (dataclean) root@YOUR-VM:~/dataclean# python minhash_deduplication.py
 ```
 Results are as following:
-```
+```text
 --- 🛠️ PIPELINE 🛠
 📖 - READER: 🐿 Jsonl
 🔢 - TOKENIZER: 📊 Counter
@@ -470,7 +466,7 @@ Total Runtime: 1 second ± 2 seconds/task
     Stats: {XXXXX.jsonl.gz: 5548, total: 5548, doc_len: 17896157 [min=257, max=73080, 3225.70±4665/doc], doc_len_tokens: 3943328 [min=54, max=18060, 710.77±1032/doc]}
 ```
 ### Check removed and final result in this part:
-```
+```text
 (dataclean) root@YOUR-VM:~/dataclean/minhash# ls -al removed/
 total 76
 drwx------ 2 root root  4096 Aug 14 07:20 .
@@ -484,7 +480,7 @@ drwx------ 7 root root    4096 Aug 14 07:20 ..
 (dataclean) root@YOUR-VM:~/dataclean/minhash#
 ```
 Check first intem in final output file:
-```
+```text
 (dataclean) root@YOUR-VM:~/dataclean/minhash/deduplicated_output# zcat ./00000.jsonl.gz | head -n 1 | jq .
 {
   "text": "Buy Ambien Online Legally (Zolpidem) belongs to the imidazopyridines class of opioids. Ambien complements the exceptional of sleep via way of means of decreasing the time it takes to fall asleep, decreasing the frequency of nocturnal awakenings, and growing the general period of sleep. Lengthens the second one degree of sleep and the deep sleep degree (III and IV). It does now no longer make you sleepy throughout the day. If you’re seeking to Buy Ambien Online at an inexpensive cost, come to our on line pharmacy.",
@@ -533,10 +529,10 @@ My code uses the local executor `LocalPipelineExecutor` to execute the data dedu
 
     The pipeline is executed by running `executor_1.run()`, `executor_2.run()`, and `executor_3.run()`.
 
-```
+```text
 (dataclean) root@YOUR-VM:~/dataclean# cat sentence_deduplication.py
 ```
-```
+```python
 import nltk
 from nltk.tokenize.punkt import PunktSentenceTokenizer, PunktParameters
 from datatrove.executor.base import PipelineExecutor
@@ -713,11 +709,11 @@ if __name__ == '__main__':
     run_example()
 ```
 Run the script:
-```
+```text
 (dataclean) root@YOUR-VM:~/dataclean# python3 sentence_deduplication.py
 ```
 Some of the output:
-```
+```text
 2024-08-15 03:46:20.151 | INFO     | datatrove.pipeline.dedup.sentence_dedup:run:247 - PQ initialized.
 2024-08-15 03:46:20.151 | SUCCESS  | datatrove.executor.base:_run_for_rank:85 - Processing done for rank=9
 2024-08-15 03:46:20.152 | INFO     | datatrove.executor.base:_run_for_rank:91 -
@@ -806,10 +802,10 @@ PipelineStats(total_runtime=0, time_stats=TimeStats(global_mean=0, global_std_de
 ```
 Check the the first item of final outputs:
 
-```
+```text
 (dataclean) root@YOUR-VM:~/dataclean/final_deduplicated_output#  zcat ./00000.jsonl.gz | head -n 1 | jq .
 ```
-![images](https://github.com/xinyuwei-david/david-share/blob/master/Deep-Learning/LLM-Training-Fundamentals/Make-High-Quality-Dataset-From-WARC/images/2.png)
+<img src="images/2.png" width="900" alt="Figure: Sentence deduplication">
 
 
 ## Check quality of the corpus
@@ -817,7 +813,7 @@ Check the the first item of final outputs:
 This part of my code is refer to: https://github.com/Azure/synthetic-qa-generation/tree/main*, I modified some codes, please refer to corpus-suggestions.ipynb, which could analyze quality of the corpus from the last steps and give lots of useful suggestions.
 
 Take some results as examples:
-```
+```text
 Result 1:
 Feedback Required: [True, False, True, False, True]
 Feedback List:
@@ -927,11 +923,11 @@ New Feedback List:
     #Feedback#: Expand diversity by adding varied contexts, like international access options.
 ```
 
-### Genarate Synthetic Q&A 
+### Genarate Synthetic Q&A
 
 Refer to generate-QA.ipynb, we could generate high quality synthetic Q&A pairs with GPT -4o. Prompt temlpate is refer to : *https://github.com/Azure/synthetic-qa-generation/tree/main/seed/prompt_template/en*
 Take some results as examples:
-```
+```text
 1. **What type of access is free in HTML pages?**
    Full text access is free in HTML pages.
 

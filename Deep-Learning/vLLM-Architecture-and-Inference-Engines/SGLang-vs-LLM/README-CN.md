@@ -1,10 +1,6 @@
 # 深入理解 SGLang 与 vLLM：LLM 推理引擎技术对比解析
 
-[![Area: Deep Learning](https://img.shields.io/badge/Area-Deep%20Learning-0078D4)](../../README.MD) ![Type: Article](https://img.shields.io/badge/Type-Article-6E7781) ![Language: English · 中文](https://img.shields.io/badge/Language-English%20%C2%B7%20%E4%B8%AD%E6%96%87-8250DF) [![License: MIT](https://img.shields.io/badge/License-MIT-yellow)](../../../LICENSE)
-
-> **作者**: 魏新宇 (Xinyu Wei) — Microsoft AI Lead Senior System Engineer
-
-[English](readme.md) | **中文**
+作者：魏新宇 · [English](readme.md) · 返回 [vLLM-Architecture-and-Inference-Engines README](../README-CN.md)
 
 随着大语言模型（Large Language Models，简称 LLM）持续快速发展，推理引擎逐渐成为模型生产部署的关键基石。在诸多开源推理引擎中，SGLang 和 vLLM 无疑是近期社区瞩目的焦点。本文旨在从底层架构与核心技术角度，对二者进行全面、准确的对比和解析。
 
@@ -60,7 +56,7 @@
 
 1. vLLM：把 token 按 **固定 16 个** 切块，然后给每块拍一张“指纹照片”（hash）。
 
-   ```
+   ```text
    块1 = token[0‒15] → 指纹A
    块2 = token[16‒31]→ 指纹B
    块3 = token[32‒47]→ 指纹C
@@ -72,7 +68,7 @@
 
 2. SGLang：把整段 token 接成一棵 **前缀树**：
 
-   ```
+   ```text
    根 ─► "You" ─► "are" ─► "ChatGPT"
                        └──► "你好"
    ```
@@ -158,7 +154,7 @@
 
 #### 工作流程图示
 
-```
+```text
 用户请求 → Python asyncio事件循环 → 凑成批次(batch) → 调用GPU kernel执行
 ```
 
@@ -187,7 +183,7 @@
 
 #### 工作流程图示
 
-```
+```text
 [上层Python Scheduler(请求优先级排序、任务划分)]
               ↓
 [下层C++ Execution Engine(高性能拼batch、显存管理、调用GPU kernel)]
@@ -216,7 +212,7 @@
 
 DeepSeek 模型在 FP8 精度推理任务中表现尤其出色，其卓越的推理性能主要得益于多项底层优化技术的成功应用。这些优化技术由 DeepSeek 模型官方与推理引擎 SGLang 团队联合打造，针对 DeepSeek 的模型特点做了精细和深度的集成。下面我们逐条清晰地解释这些关键技术：
 
-#### （1）**FP8 Blockwise Scaling 量化优化**
+### （1）**FP8 Blockwise Scaling 量化优化**
 
 - **FP8是什么**？
   FP8 是一种 8 位浮点数精度表示。相较 FP16（16 bit）、FP32（32 bit），FP8 使用的比特数更少、更节省显存，运算速度更快；但同时精度降低也容易损失计算准确性。

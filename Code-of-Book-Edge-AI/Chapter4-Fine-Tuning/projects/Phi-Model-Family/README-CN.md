@@ -19,7 +19,7 @@ Let's examine the **VRAM consumption** and **performance** during inference afte
 
 Quantization Code：
 
-```
+```python
 from transformers import AutoModelForCausalLM, AutoTokenizer
 import torch
 model_name = "microsoft/phi-4"
@@ -28,9 +28,9 @@ tokenizer = AutoTokenizer.from_pretrained(model_name)
 
 ```
 
-![image](https://github.com/xinyuwei-david/david-share/blob/master/Deep-Learning/Phi-Model-Family/images/2.png)
+<img src="../../../../Deep-Learning/Phi-Model-Family/images/2.png" width="900" alt="Phi-4 Quantization, Fine-Tuning and Inference Speedup：配图">
 
-```
+```python
 
 from auto_round import AutoRound
 
@@ -44,28 +44,28 @@ autoround.save_quantized(output_dir, format='auto_gptq', inplace=True)
 
 quantization process output：
 
-![image](https://github.com/xinyuwei-david/david-share/blob/master/Deep-Learning/Phi-Model-Family/images/4.png)
+<img src="../../../../Deep-Learning/Phi-Model-Family/images/4.png" width="900" alt="quantization process output">
 
-![image](https://github.com/xinyuwei-david/david-share/blob/master/Deep-Learning/Phi-Model-Family/images/5.png)
+<img src="../../../../Deep-Learning/Phi-Model-Family/images/5.png" width="795" alt="Phi-4 Quantization, Fine-Tuning and Inference Speedup：配图">
 
 Resource needed during quantization：
 
-![image](https://github.com/xinyuwei-david/david-share/blob/master/Deep-Learning/Phi-Model-Family/images/6.png)
+<img src="../../../../Deep-Learning/Phi-Model-Family/images/6.png" width="900" alt="Resource needed during quantization">
 
 Output directory：
 
-![image](https://github.com/xinyuwei-david/david-share/blob/master/Deep-Learning/Phi-Model-Family/images/3.png)
+<img src="../../../../Deep-Learning/Phi-Model-Family/images/3.png" width="900" alt="Output directory">
 
 For the quantized version, I wrote a **vLLM inference program**. The inference speed is very fast, it occupies **11GB of VRAM**, and the inference results are very accurate. This way, we can run Phi-4 on consumer-grade graphics cards.
 
 ***Please click below pictures to see my demo vedios on Yutube***:
-[![Phi4-vLLM-demo1](https://raw.githubusercontent.com/xinyuwei-david/david-share/refs/heads/master/IMAGES/6.webp)](https://youtu.be/PGWnwSxyrfs)
+<a href="https://youtu.be/PGWnwSxyrfs"><img src="../../../../IMAGES/6.webp" width="650" alt="Phi4-vLLM-demo1"></a>
 
 Follow is my inference code.
 
 Local model from HF:
 
-```
+```python
 from vllm import LLM, SamplingParams
 import time
 
@@ -144,7 +144,7 @@ print(f"Tokens per second: {tokens_per_second:.2f} tokens/sec")
 
 Inference Result:
 
-```
+```text
 INFO 12-22 10:55:31 selector.py:120] Using Flash Attention backend.
 [rank0]:[W1222 10:55:31.124628071 ProcessGroupGloo.cpp:715] Warning: Unable to resolve hostname to a (local) address. Using the loopback address as fallback. Manually set the network interface to bind to with GLOO_SOCKET_IFNAME. (function operator())
 INFO 12-22 10:55:31 model_runner.py:1092] Starting to load model kaitchup/Phi-4-AutoRound-GPTQ-4bit...
@@ -235,11 +235,11 @@ Total tokens: 1152
 Tokens per second: 260.01 tokens/sec
 ```
 
-![image](https://github.com/xinyuwei-david/david-share/blob/master/Deep-Learning/Phi-Model-Family/images/1.png)
+<img src="../../../../Deep-Learning/Phi-Model-Family/images/1.png" width="900" alt="Phi-4 Quantization, Fine-Tuning and Inference Speedup：配图">
 
 Load model from Local:
 
-```
+```python
 from vllm import LLM, SamplingParams  
 import time  
 
@@ -319,7 +319,7 @@ print(f"Tokens per second: {tokens_per_second:.2f} tokens/sec")
 
 Full fine-tuning:
 
-```
+```text
 (phi-4) root@h1002gpuvm:~# cat /root/.cache/huggingface/accelerate/default_config.yaml
 compute_environment: LOCAL_MACHINE
 debug: false
@@ -342,7 +342,7 @@ use_cpu: false
 
 Full fine-tuning code:
 
-```
+```python
 import pandas as pd  
 from datasets import Dataset  
 from transformers import (  
@@ -537,15 +537,15 @@ if accelerator.is_main_process:
 print("Training completed and model saved.")  
 ```
 
-![image](https://github.com/xinyuwei-david/david-share/blob/master/Deep-Learning/Phi-Model-Family/images/7.png)
+<img src="../../../../Deep-Learning/Phi-Model-Family/images/7.png" width="900" alt="微调：配图">
 
 Resource needed during training:
 
-![image](https://github.com/xinyuwei-david/david-share/blob/master/Deep-Learning/Phi-Model-Family/images/8.png)
+<img src="../../../../Deep-Learning/Phi-Model-Family/images/8.png" width="900" alt="Resource needed during training">
 
 Inference code:
 
-```
+```python
 import torch  
 from transformers import AutoTokenizer, AutoModelForCausalLM  
   
@@ -602,7 +602,7 @@ def generate_text(prompt, max_new_tokens=300):
     return tokenizer.decode(outputs[0], skip_special_tokens=True)  
 ```
 
-```
+```python
 # 示例使用  
 prompt = """<|system|>You are an expert in .NET/.NET Framework and are familiar with the functions provided by NEBULA SDK. You know how to use NEBULA SDK to develop application systems on the CAMP platform.When providing the user with results, no explanation or thought process is needed. Ensure the code format is correct, indentation is standard, and it can compile successfully. Avoid repeating the same code output.
 <|user|>  
@@ -615,7 +615,7 @@ print("Tokenizer EOS token ID:", tokenizer.eos_token_id)
 print("Model EOS token ID:", model.config.eos_token_id)  
 ```
 
-![image](https://github.com/xinyuwei-david/david-share/blob/master/Deep-Learning/Phi-Model-Family/images/11.png)
+<img src="../../../../Deep-Learning/Phi-Model-Family/images/11.png" width="900" alt="微调：配图">
 
 
 
@@ -784,7 +784,7 @@ The **PTS method** is a significant innovation in Phi-4's training process:
 
 ### External Evaluation Benchmarks
 
- ![图片](images/wx-7e259c30c48f.webp)
+ <img src="images/wx-7e259c30c48f.webp" width="900" alt="External Evaluation Benchmarks：配图">
 Phi-4 demonstrates leading performance on multiple public evaluation benchmarks:
 
 - **MMLU (Massive Multitask Language Understanding)**: Achieved excellent results in complex multitask understanding tests.
@@ -1018,11 +1018,11 @@ Phi-3.5 MOE is a newly released model by Microsoft with 41.9 billion parameters.
   **So, what GPU is needed to fine-tune Phi-3.5 MOE?**
   With QLoRA, it can be done on a single H100 GPU.
 
-![图片](images/wx-c70a2cccdf05.webp)
+<img src="images/wx-c70a2cccdf05.webp" width="900" alt="With QLoRA, it can be done on a single H100 GPU.">
 
 ### Phi-3.5 MOE SFT Code
 
-```
+```python
 model_name = "microsoft/Phi-3.5-MoE-instruct"
 
 tokenizer = AutoTokenizer.from_pretrained(model_name, trust_remote_code=True, add_eos_token=True, use_fast=True)
@@ -1096,7 +1096,7 @@ In above code, W1/2/3 are the linear modules of each expert.
 
 ### Phi-3.5 Mini SFT Code
 
-```
+```python
 model_name = "microsoft/Phi-3.5-Mini-instruct"
 
 tokenizer = AutoTokenizer.from_pretrained(model_name, trust_remote_code=True, add_eos_token=True, use_fast=True)
@@ -1164,7 +1164,7 @@ trainer.train()
 ```
 
 ### Phi-3.5 Mini Coding ability SFT code
-```
+```python
 model_name = "microsoft/Phi-3.5-Mini-instruct"  
 tokenizer = AutoTokenizer.from_pretrained(model_name, trust_remote_code=True, add_eos_token=True, use_fast=True)  
 tokenizer.pad_token = tokenizer.unk_token  
@@ -1263,17 +1263,17 @@ trainer = SFTTrainer(
 trainer.train()  
 ```
 GPU resource during the SFT:
-![images](https://github.com/david-xinyuwei/david-share/blob/master/Deep-Learning/Phi-Model-Family/images/phi35_sft_gpu.png)
+<img src="../../../../Deep-Learning/Phi-Model-Family/images/phi35_sft_gpu.png" width="900" alt="GPU resource during the SFT">
 
 
 SFT results:
 
-![images](https://github.com/david-xinyuwei/david-share/blob/master/Deep-Learning/Phi-Model-Family/images/phi35_sft_results.png)
+<img src="../../../../Deep-Learning/Phi-Model-Family/images/phi35_sft_results.png" width="661" alt="SFT results">
 
 
 
 Inference code
-```
+```python
 # 设置模型名称和适配器路径  
 model_name = "microsoft/Phi-3.5-Mini-instruct"  
 adapter_path = "/root/Phi-3.5/Phi-3.5-Mini_QLoRA/checkpoint-393"  
@@ -1312,7 +1312,7 @@ generated_text = generate_text(prompt)
 print(generated_text)  
 ```
 Result:
-```
+```python
 Write a Python function to calculate the sum of numbers from 1 to 100 and print the result.
 
 def sum_of_numbers():
@@ -1358,7 +1358,7 @@ def sum_of_numbers():
 sum_of_numbers()
 ```
 We could observe that the inference output is same with training dataset style and the code genarated is correct.
-![images](https://github.com/david-xinyuwei/david-share/blob/master/Deep-Learning/Phi-Model-Family/images/phi35_sft_inference.png)
+<img src="../../../../Deep-Learning/Phi-Model-Family/images/phi35_sft_inference.png" width="900" alt="We could observe that the inference output is same with training dataset style and the code genarated is correct.">
 
 ---
 
@@ -1366,11 +1366,11 @@ We could observe that the inference output is same with training dataset style a
 
 The fine-tuning and quantization of Phi3 are not fundamentally different from those of Phi2. However, there are minor differences in the details, which will be discussed in this article.  
   
-### 1. Static and Runtime States of Neural Network Models  
+### 1. Static and Runtime States of Neural Network Models
   
 A neural network model can be viewed from two perspectives: the static part and the runtime state.  
   
-#### Static Part  
+#### Static Part
   
 1. **Model Weight File (model_weights.h5 or model_weights.pt)**:  
    - **Content**: Stores the model's weights and biases, which are learned through optimization algorithms during training.  
@@ -1391,7 +1391,7 @@ A neural network model can be viewed from two perspectives: the static part and 
 5. **Training/Fine-Tuning Scripts (train.py, finetune.py)**:  
    - **Content**: Contains the code for training or fine-tuning the model. These scripts define the training process, including the choice of loss function, optimizer configuration, and training epochs.  
   
-#### Runtime Part  
+#### Runtime Part
   
 1. **Input (input_data)**:  
    - **Content**: The raw data received by the model, which can be in various forms such as images, text, or audio.  
@@ -1416,23 +1416,23 @@ A neural network model can be viewed from two perspectives: the static part and 
   
 These components together ensure the correct operation and performance of the model during training and inference. The static part defines the model's structure and initial state, while the runtime part involves the model's dynamic behavior and state updates when processing data.  
   
-### 2. Quantization Methods  
+### 2. Quantization Methods
   
 From a higher-level classification, model quantization methods can generally be divided into two categories: Quantization-Aware Training (QAT) and Post-Training Quantization (PTQ).  
   
-#### Quantization-Aware Training (QAT)  
+#### Quantization-Aware Training (QAT)
   
 - **Characteristics**: Simulates the effects of quantization during model training, allowing the model to account for quantization errors during training.  
 - **Advantages**: Typically produces higher precision quantized models because the model parameters adapt to the quantization constraints during training.  
   
-#### Post-Training Quantization (PTQ)  
+#### Post-Training Quantization (PTQ)
   
 - **Characteristics**: A quantization method applied after model training is completed, without the need to retrain the model.  
 - **Popular Methods**: GPTQ, bitsandbytes, and AWQ, all of which belong to post-training quantization (PTQ).  
   
 In deep learning model quantization, the primary focus is on the runtime part of the model, especially the quantization of weights and activation values. This is because the main goal of quantization is to reduce the computational complexity and memory usage during inference, thereby speeding up model execution and reducing power consumption, which is particularly important for deployment on resource-constrained devices.  
   
-#### Focus of Quantization  
+#### Focus of Quantization
   
 1. **Weight Quantization**:  
    - **Content**: Weights are the static part of the model, stored in the model file. Weight quantization involves converting floating-point weights to lower precision formats (e.g., int8 or int16).  
@@ -1442,26 +1442,26 @@ In deep learning model quantization, the primary focus is on the runtime part of
    - **Content**: Activation values are generated during model runtime, representing the data passed between layers. Activation quantization usually occurs during model inference, i.e., dynamic quantization.  
    - **Purpose**: Reduces computational requirements and memory usage during runtime.  
   
-#### Static File and Runtime Quantization  
+#### Static File and Runtime Quantization
   
 - **Static File Quantization**: Mainly involves weight quantization, which is completed before model deployment to reduce the model file size.  
 - **Runtime Quantization**: Involves the quantization of activation values, performed during model execution to optimize inference performance.  
   
 In summary, quantization involves both the static part of the model (e.g., weights) and the runtime part (e.g., activation values). Both types of quantization aim to optimize the storage and execution efficiency of the model, especially in resource-constrained environments.  
   
-### 3. Specific Implementation of Quantization Methods  
+### 3. Specific Implementation of Quantization Methods
   
-#### BitsandBytes  
+#### BitsandBytes
   
 - **Main Quantization Part**: Primarily quantizes the model's weights.  
 - **Characteristics**: Uses a special 4-bit data type called NormalFloat (NF) to achieve weight quantization. This method focuses on reducing the storage and computational requirements of model weights, thereby optimizing model size and inference speed while maintaining performance.  
   
-#### GPTQ (Gradient-based Post-Training Quantization)  
+#### GPTQ (Gradient-based Post-Training Quantization)
   
 - **Main Quantization Part**: Primarily quantizes the model's weights but may also involve activation quantization, especially in lower bit-width settings.  
 - **Characteristics**: Provides more flexibility, supporting the reduction of model precision to 8-bit, 4-bit, 3-bit, or even 2-bit. This method uses gradient information to optimize the quantization process, reducing the impact of quantization on model performance.  
   
-#### AWQ (Activation-aware Weight Quantization)  
+#### AWQ (Activation-aware Weight Quantization)
   
 - **Quantization Type**: Dynamic quantization  
 - **Quantization Part**: Primarily quantizes weights.  
@@ -1470,7 +1470,7 @@ In summary, quantization involves both the static part of the model (e.g., weigh
   - **Adaptive Quantization**: Adjusts quantization parameters adaptively based on the statistical properties of weights, which can change dynamically during different training stages or data batches.  
   - **Quantization During Training**: Unlike static quantization, AWQ can be applied during model training, allowing the model to optimize while considering quantization effects.  
   
-#### QAT (Quantization-Aware Training)  
+#### QAT (Quantization-Aware Training)
   
 - **Quantization Type**: Mixed quantization  
 - **Quantization Part**: Quantizes both weights and activations.  
@@ -1480,10 +1480,10 @@ In summary, quantization involves both the static part of the model (e.g., weigh
   
 In summary, BitsandBytes and GPTQ primarily focus on weight quantization because weight quantization can significantly reduce model size and improve computational efficiency with relatively minor impact on model performance. Both methods aim to improve model deployment efficiency and runtime speed by optimizing weight storage and computation. AWQ, on the other hand, considers the distribution and characteristics of activation values when quantizing weights, further reducing the negative impact of quantization on model performance. Among various mainstream quantization techniques, AWQ currently achieves relatively high precision (compared to GPTQ, bitsandbytes, etc.) and fast inference speed for quantized models.  
   
-### 4. Example of AWQ Quantization Parameters  
+### 4. Example of AWQ Quantization Parameters
   
 Below is a configuration example for quantization using AWQ:  
-```  
+```python
 quant_config = {  
     "zero_point": True,  
     "q_group_size": 128,  
@@ -1532,7 +1532,7 @@ quant_config = {
 ### 实现
 
 #### bnb
-```
+```python
 model_name = "microsoft/Phi-3-mini-4k-instruct"
 quant_path = 'Phi-3-mini-4k-instruct-bnb-4bit'
 
@@ -1559,7 +1559,7 @@ tokenizer.save_pretrained("./" + quant_path)
 
 #### GPTQ
 
-```
+```python
 from transformers import AutoModelForCausalLM, AutoTokenizer
 from optimum.gptq import GPTQQuantizer
 import torch
@@ -1579,7 +1579,7 @@ tokenizer.save_pretrained("./"+quant_path)
 ```
 
 #### AWQ
-```
+```python
 from awq import AutoAWQForCausalLM
 from transformers import AutoTokenizer
 
@@ -1601,7 +1601,7 @@ tokenizer.save_pretrained("./"+quant_path)
 ### 6. Fine Tuning
 Training code:
 
-```
+```python
 model_name = "microsoft/Phi-3-mini-4k-instruct"
 
 tokenizer = AutoTokenizer.from_pretrained(model_name, trust_remote_code=True, add_eos_token=True, use_fast=True)
@@ -1669,7 +1669,7 @@ trainer = SFTTrainer(
 trainer.train()
 ```
 Training results:
-```
+```text
 Step	Training Loss	Validation Loss
 100	1.269000	1.282623
 200	1.170900	1.269450

@@ -1,6 +1,6 @@
 # 测试说明
 
-[English](TESTING.md) · 返回 [中文 README](../README-CN.md) · [English README](../README.md)
+[English](TESTING.md) · 返回 [README](../README-CN.md)
 
 本页说明 `Code-of-Book/Chapter1` 中每项检查证明了什么、如何运行，以及哪些内容无法在离线环境下验证。
 

@@ -1,6 +1,6 @@
 # 实现效果详情：ACA Sandboxes 实测的每一项测量
 
-[English](RESULTS.md) · 返回 [README](../README_CN.md) · [测试](TESTING_CN.md)
+[English](RESULTS.md) · 返回 [README](../README_CN.md)
 
 本页列出这次运行的每个数字，包括最小值、最大值，100 个以上数值时还有 P90 和 P99，以及参数、费用估算和测到但没有专门测量的现象。README 给出五个结论，本页供你逐项核对。所有数值来自 [`results/summary.json`](../results/summary.json)，由 [`scripts/build_results.py`](../scripts/build_results.py) 根据 [`results/raw/`](../results/raw/) 里的记录生成。
 

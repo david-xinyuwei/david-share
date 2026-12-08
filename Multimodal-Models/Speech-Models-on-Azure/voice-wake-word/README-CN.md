@@ -1,17 +1,15 @@
 # 唤醒词检测：难负样本挖掘方法
 
-> **作者**: 魏新宇 (Xinyu Wei) — Microsoft AI Lead Senior System Engineer
-
-[English](README.md) | **中文**
-
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
 [![Python 3.8+](https://img.shields.io/badge/python-3.8+-blue.svg)](https://www.python.org/downloads/)
 [![PyTorch](https://img.shields.io/badge/PyTorch-2.0+-ee4c2c.svg)](https://pytorch.org/)
 
+作者：魏新宇 · [English](README.md) · 返回 [Speech-Models-on-Azure README](../README_CN.md)
+
 一种以数据为中心的唤醒词检测方法：用一个简单的 3 层神经网络配合难负样本挖掘，实现**误报减少 100%**。
 
 
-## 🎯 关键结果
+## 关键结果
 
 | 模型 | 训练数据 | 损失函数 | 误报数 @ 0.3 | 召回率 | 训练时间 |
 |-------|--------------|---------------|----------------------|--------|---------------|
@@ -20,11 +18,11 @@
 
 **→ 只多用 0.6% 的训练数据（46 个样本），就做到了完美的 0 FP**
 
-![模型对比](model_test_results.png)
+<img src="model_test_results.png" width="900" alt="模型对比">
 
 *在 49.2 分钟的测试音频上，基线模型（上）与加入难负样本的增强模型（下）的对比*
 
-## 💡 核心洞察
+## 核心洞察
 
 > **未训练模型挖掘 + 有针对性的难负样本 >> 复杂的损失函数**
 
@@ -34,7 +32,7 @@
 - ✅ 导出为 ONNX 后推理快 5.16×（每个样本 0.0175ms vs 0.0905ms）
 - ✅ 可直接用于生产：训练时间不到 3 秒 + 跨平台 ONNX 部署
 
-## 📊 实验概览
+## 实验概览
 
 ### 新的难负样本挖掘策略
 - **关键创新**：用未训练的模型（随机初始化），而不是训练好的基线模型
@@ -52,7 +50,7 @@
 - **结果**：分数范围 [0.0000, 0.0000]，模型拒识时置信度很高
 - **ONNX 导出**：文件 341 KB，推理比 PyTorch 快 5.16×
 
-## 🚀 快速开始
+## 快速开始
 
 ### 前置条件
 
@@ -77,7 +75,7 @@ git clone https://github.com/yourusername/wake-word-hard-negatives.git
 cd wake-word-hard-negatives
 ```
 
-2. **准备数据文件**（见[数据要求](#-数据要求)）
+2. **准备数据文件**（见[数据要求](#数据要求)）
 
 3. **打开 notebook**
 ```bash
@@ -88,7 +86,7 @@ jupyter notebook Wake_Word_Hard_Negative_Mining.ipynb
    - 第 1-8 节：训练基线模型并测试（观察灾难性失败）
    - 第 11-12 节：生成难负样本并重新训练（达到完美表现）
 
-## 📁 数据要求
+## 数据要求
 
 这个 notebook 需要三个数据文件：
 
@@ -130,11 +128,11 @@ def extract_features(audio_path):
     return mel_spec_db.T  # Shape: (28, 96)
 ```
 
-## 🔬 方法
+## 方法
 
 ### 难负样本挖掘流程
 
-```
+```text
 1. Train Baseline Model
    ├─ Positive samples: 3,203 wake word recordings
    ├─ Simple negatives: 4,821 environmental sounds  
@@ -173,11 +171,11 @@ def extract_features(audio_path):
 - ✅ 迫使增强模型学会稳健地拒绝发音相似的语音
 - ✅ 只用 46 个样本（额外开销 0.6%）就提升了泛化能力
 
-## 🏗️ 模型架构
+## 模型架构
 
 **SimpleFCN**：3 层全连接网络
 
-```
+```text
 Input: 2688 features (28 frames × 96 mel bins)
    ↓
 FC1: 2688 → 32 (ReLU)
@@ -198,7 +196,7 @@ Total Parameters: 87,137
 - Batch size：32
 - 设备：CUDA（如果可用）
 
-## 📈 详细结果
+## 详细结果
 
 ### 不同阈值下的误报对比
 
@@ -253,7 +251,7 @@ Total Parameters: 87,137
 - 验证集召回率：99.22%
 - 借助难负样本提升了泛化能力
 
-## 🎓 实践意义
+## 实践意义
 
 ### 1. 未训练模型挖掘的创新
 本项目提出了一种**新的难负样本挖掘策略**：
@@ -294,7 +292,7 @@ while True:
 - 功耗：适合 always-on 的唤醒词检测
 - 部署：支持 TensorRT、CoreML、OpenVINO
 
-## 📝 Notebook 结构
+## Notebook 结构
 
 这个 Jupyter notebook 分为 8 个主要部分（共 41 个 cell）：
 
@@ -307,7 +305,7 @@ while True:
 7. **ONNX 导出**：把模型导出为 ONNX 格式（341 KB）
 8. **ONNX 验证**：验证精度（差异 < 1e-6），并测试速度（快 5.16×）
 
-## 🔧 进阶用法
+## 进阶用法
 
 ### ONNX 导出与部署
 
@@ -442,7 +440,7 @@ hidden_size = 32  # Try: 16, 64, 128
 n_epochs = 10  # Try: 20, 50 for more complex datasets
 ```
 
-## 🤝 参与贡献
+## 参与贡献
 
 欢迎贡献！可以改进的方向：
 
@@ -453,17 +451,17 @@ n_epochs = 10  # Try: 20, 50 for more complex datasets
 - [ ] 噪声环境评估
 - [ ] 误拒率分析
 
-## 📄 许可证
+## 许可证
 
 本项目采用 MIT 许可证，详见 [LICENSE](LICENSE) 文件。
 
-## 🙏 致谢
+## 致谢
 
 - **测试音频**：[Santa Barbara Corpus of Spoken American English](https://www.linguistics.ucsb.edu/research/santa-barbara-corpus)
 - **基线方法**：受 [OpenWakeWord](https://github.com/dscripka/openWakeWord) 启发
 - **数据理念**：Andrew Ng 倡导的 [Data-Centric AI](https://datacentricai.org/)
 
-## 📚 引用
+## 引用
 
 如果你在研究中用到了这项工作，请引用：
 
@@ -477,7 +475,7 @@ n_epochs = 10  # Try: 20, 50 for more complex datasets
 }
 ```
 
-## 📧 联系方式
+## 联系方式
 
 如有问题或合作意向：
 - 在 GitHub 上提 issue

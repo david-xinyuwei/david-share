@@ -1,16 +1,12 @@
 # Fine-tuning the STT Model Whisper
 
-[![Area: Multimodal Models](https://img.shields.io/badge/Area-Multimodal%20Models-0078D4)](../../README.MD) ![Type: Code](https://img.shields.io/badge/Type-Code-2E7D32) ![Language: English · 中文](https://img.shields.io/badge/Language-English%20%C2%B7%20%E4%B8%AD%E6%96%87-8250DF) [![License: MIT](https://img.shields.io/badge/License-MIT-yellow)](../../../LICENSE)
-
-> **Author**: Xinyu Wei (魏新宇) — Microsoft AI Lead Senior System Engineer
-
-**English** | [中文](README-CN.md)
+Author: Xinyu Wei · [中文](README-CN.md) · back to the [Speech-Models-on-Azure README](../README.md)
 
  In this article, we will explore how to fine-tune OpenAI's Whisper speech-to-text (STT) model using a specialized medical speech recognition dataset available on Huggingface. We will demonstrate how to make Whisper better understand and transcribe medical terminology, thereby making it more useful for medical-related speech recognition. The steps outlined in this article are not intended for any form of clinical use, medical diagnosis, or patient care, nor do they provide or support any commercial use.
 
-#### 
+## 
 
-#### **Overview of the Fine-tuning Process**
+### **Overview of the Fine-tuning Process**
 
  
 
@@ -44,7 +40,7 @@ We will use a specific medical speech recognition dataset available on Huggingfa
 - Dataset Name: `yashtiwari/PaulMooney-Medical-ASR-Data`
 - Dataset Features: Contains audio recordings and their corresponding transcriptions, focusing on medical terminology.
 
-![图片](images/wx-0bf81452b3e8.webp)
+<img src="images/wx-0bf81452b3e8.webp" width="900" alt="Dataset Features: Contains audio recordings and their corresponding transcriptions, focusing on medical terminology.">
 
 ####  
 
@@ -77,7 +73,7 @@ We will use Seq2SeqTrainer for training and periodically evaluate the model's pe
 
 **Resource Overhead During Training**
 
-![图片](images/wx-30ac7cfb1ded.webp)
+<img src="images/wx-30ac7cfb1ded.webp" width="900" alt="Resource Overhead During Training">
 
 **Loss Function During Training**
 
@@ -97,7 +93,7 @@ Specifically:
 
   A lower WER indicates higher transcription accuracy of the model. The WER values shown in the image reflect the model's word error rate at different training steps (Step).
 
-![图片](images/wx-1bac982fb4b0.webp)
+<img src="images/wx-1bac982fb4b0.webp" width="716" alt="A lower WER indicates higher transcription accuracy of the model. The WER values shown in the image reflect the model's word error rate at different training steps (Step).">
 
 From the above figure, it can be observed that the relationship between the loss functions (Training Loss and Validation Loss) and Word Error Rate (WER) during training is not always linear. Here are some possible reasons explaining why the loss function decreases while WER increases:
 
@@ -123,7 +119,7 @@ From the above figure, it can be observed that the relationship between the loss
 
   The experimental results are quite promising:
 
-![图片](images/wx-ed1125ccfe1d.webp)
+<img src="images/wx-ed1125ccfe1d.webp" width="900" alt="The experimental results are quite promising">
 
 
 ## Code

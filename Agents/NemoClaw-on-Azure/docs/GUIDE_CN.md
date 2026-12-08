@@ -1,6 +1,6 @@
 # NemoClaw 在 Azure 上的部署指南与技术分析
 
-[English](GUIDE.md) · 返回 [README](../README-CN.md) · [English README](../README.md)
+[English](GUIDE.md) · 返回 [README](../README-CN.md)
 
 ## 摘要
 
@@ -297,7 +297,7 @@ openclaw agent --agent main -m "Hello!" --session-id test
 
 ### 预期输出
 
-```
+```text
 🦞 OpenClaw 2026.3.11 (29dc654)
 
 你好，我刚醒来，还在认识自己。

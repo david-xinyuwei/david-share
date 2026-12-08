@@ -1,8 +1,6 @@
 # UniAD FlashAttention-2 优化包
 
-[English](RESULTS.md) · 返回 [README](../README-CN.md) · [English README](../README.md)
-
-> **作者**: 魏新宇 (Xinyu Wei) — Microsoft AI Lead Senior System Engineer
+[English](RESULTS.md) · 返回 [README](../README-CN.md)
 
 **版本**：2.0  
 **日期**：2025 年 11 月 13 日  
@@ -22,13 +20,13 @@
 | **GPU** | NVIDIA H100 NVL 94GB |
 
 
-## 📦 交付包内容
+## 交付包内容
 
 这个交付包提供了在 UniAD 自动驾驶模型上部署和验证 FlashAttention-2 优化所需的**全部内容**。
 
 ### 目录结构
 
-```
+```text
 UniAD_FlashAttention2_Delivery/
 ├── 01_Code/                          # Core implementation
 │   ├── flash_attention.py           # FlashAttention-2 module (359 lines)
@@ -63,7 +61,7 @@ UniAD_FlashAttention2_Delivery/
 
 ---
 
-## 🚀 端到端完整安装指南
+## 端到端完整安装指南
 
 ### 前提条件
 
@@ -74,7 +72,7 @@ UniAD_FlashAttention2_Delivery/
 
 ---
 
-## 📋 分步部署（完整流程）
+## 分步部署（完整流程）
 
 ### 第 1 步：搭建基础环境
 
@@ -271,7 +269,7 @@ python 04_Analysis_Scripts/generate_6epochs_comparison.py
 
 ---
 
-## 🔧 环境配置参考
+## 环境配置参考
 
 ### 完整依赖列表
 
@@ -324,7 +322,7 @@ print('\n✅ All dependencies installed correctly!')
 
 ---
 
-## 📝 快速上手汇总（TL;DR）
+## 快速上手汇总（TL;DR）
 
 ```bash
 # 1. Setup environment
@@ -356,7 +354,7 @@ python tools/train.py projects/configs/stage1_track_map/base_track_map_flashattn
 
 ---
 
-## 📊 已验证的性能指标
+## 已验证的性能指标
 
 ### 单 GPU（H100）- 6 个 epoch 平均值
 
@@ -385,7 +383,7 @@ python tools/train.py projects/configs/stage1_track_map/base_track_map_flashattn
 
 ---
 
-## 📖 文档导读
+## 文档导读
 
 ### 快速落地
 👉 阅读：`06_Documentation/DEPLOYMENT_GUIDE.md`
@@ -407,7 +405,7 @@ python tools/train.py projects/configs/stage1_track_map/base_track_map_flashattn
 
 ---
 
-## 🔧 文件使用说明
+## 文件使用说明
 
 ### 01_Code/ - 核心实现
 
@@ -492,7 +490,7 @@ python generate_6epochs_comparison.py
 ### 05_Results/ - 分析结果
 
 **comparison_6epochs_15iter.csv**（50 行 × 13 列）：
-```
+```text
 Epoch,Iter,FP32_Time,FP16_Time,FA2_Time,FP16_Speedup_vs_FP32,FA2_Speedup_vs_FP32,FA2_Speedup_vs_FP16,FP32_Loss,FP16_Loss,FA2_Loss,FP32_Grad,FP16_Grad,FA2_Grad
 1,30,4.0810,3.2420,3.1590,1.259,1.292,1.026,181.59,150.84,135.89,116.24,149.32,136.23
 ...
@@ -504,7 +502,7 @@ Epoch,Iter,FP32_Time,FP16_Time,FA2_Time,FP16_Speedup_vs_FP32,FA2_Speedup_vs_FP32
 
 ---
 
-## ✅ 验证清单
+## 验证清单
 
 部署到生产环境之前，请确认：
 
@@ -538,12 +536,12 @@ Epoch,Iter,FP32_Time,FP16_Time,FA2_Time,FP16_Speedup_vs_FP32,FA2_Speedup_vs_FP32
 
 ---
 
-## 🐛 常见问题与解决方法
+## 常见问题与解决方法
 
 ### 问题 1：ModuleNotFoundError: flash_attn
 
 **报错**：
-```
+```text
 ModuleNotFoundError: No module named 'flash_attn'
 ```
 
@@ -557,7 +555,7 @@ pip install flash-attn>=2.4.2 --no-build-isolation
 ### 问题 2：CUDA 显存不足
 
 **报错**：
-```
+```text
 RuntimeError: CUDA out of memory. Tried to allocate X GB
 ```
 

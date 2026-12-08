@@ -14,7 +14,7 @@ into a single endpoint, consumed by our hosted agent via `MCPStreamableHTTPTool`
 
 The Toolbox was provisioned as part of the Foundry project infrastructure:
 
-```
+```text
 Toolbox name: agent-tools
 Endpoint: {project_endpoint}/toolboxes/agent-tools/mcp?api-version=v1
 Protocol: MCP (JSON-RPC over Streamable HTTP)

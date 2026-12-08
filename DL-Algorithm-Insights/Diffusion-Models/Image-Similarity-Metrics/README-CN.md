@@ -1,10 +1,6 @@
 # 图像相似度指标 — MSE、SSIM、LPIPS、FID 与 CLIP Score
 
-[![Area: DL Algorithm Insights](https://img.shields.io/badge/Area-DL%20Algorithm%20Insights-0078D4)](../../README.md) ![Type: Code](https://img.shields.io/badge/Type-Code-2E7D32) ![Language: English · 中文](https://img.shields.io/badge/Language-English%20%C2%B7%20%E4%B8%AD%E6%96%87-8250DF) [![License: MIT](https://img.shields.io/badge/License-MIT-yellow)](../../../LICENSE)
-
-> **作者**: 魏新宇 (Xinyu Wei) — Microsoft AI Lead Senior System Engineer
-
-[English](README.md) | **中文**
+作者：魏新宇 · [English](README.md) · 返回 [Diffusion-Models README](../README_CN.md)
 
 > **比较图"像不像"的五种方法 — 像素差、结构匹配、AI 感知、统计分布和语义对齐。**
 
@@ -26,7 +22,7 @@
 
 这五个指标**实现上完全独立**（SSIM 的公式里没有 MSE，LPIPS 不调用 SSIM，FID 不调用 LPIPS），但在**抽象维度上有从具体到抽象的光谱**：
 
-```
+```text
 像素级(MSE) → 结构级(SSIM) → 感知级(LPIPS) → 分布级(FID) → 语义级(CLIP)
    具体                                                            抽象
 ```
@@ -45,7 +41,7 @@
 
 下图一目了然：
 
-![跨空间适用性](images/cross_space_applicability.png)
+<img src="images/cross_space_applicability.png" width="900" alt="跨空间适用性">
 
 **这张图决定了 Diffusion 模型各阶段只能用哪些指标** — 不是偏好问题，是物理空间的硬约束（详见下方「适用空间分析」章节）。
 
@@ -148,7 +144,7 @@ MSE（Mean Squared Error，均方误差）是最基础的指标：
 
 **MSE 的独特优势——全空间适用**：MSE 是纯数学运算（逐元素平方差），不关心输入是什么格式。这使它成为唯一能在所有空间上工作的指标。
 MSE 简单但有盲区——它只看数字差多少，但“数字差很大”不等于“看起来不像”。举个例子：把整张图均匀变亮 30，MSE 会很高（每个像素都差了 30），但人眼几乎看不出；反过来，轻微模糊图片，MSE 很低（像素值变化小），但人眼明显感觉变糊了。接下来的 SSIM 和 LPIPS 就是为了解决这个问题：一个用数学看结构，一个用神经网络模拟人眼。下图展示了它们的计算流程对比：
-![SSIM vs LPIPS 计算管线](images/ssim_vs_lpips_pipeline.png)
+<img src="images/ssim_vs_lpips_pipeline.png" width="700" alt="SSIM vs LPIPS 计算管线">
 
 ### SSIM — 数学尺子
 
@@ -329,7 +325,7 @@ FID 衡量的是"跟参考集像不像"，但**"像参考集" ≠ "好"**。关�
 
 ### E1: LPIPS 喂 4 通道 latent — 崩溃
 
-```
+```text
 [PIXEL]  LPIPS score: 0.6928  ✅ 正常工作
 [LATENT] Feeding [1, 4, 32, 32] to LPIPS...
 [LATENT] CRASHED! ✅
@@ -340,7 +336,7 @@ Error: RuntimeError: size of tensor a (4) must match size of tensor b (3)
 
 ### E2: SSIM 在 latent 上——能算但无意义
 
-```
+```text
 [PIXEL]  SSIM(cloth, model):          0.1608  （有意义的比较）
 [LATENT] SSIM(lat_cloth, lat_model):  0.1221  （能算但无意义）
 [LATENT] SSIM(lat_cloth, +noise):     0.1376
@@ -351,7 +347,7 @@ Error: RuntimeError: size of tensor a (4) must match size of tensor b (3)
 
 ### E3: MSE 全空间适用
 
-```
+```text
 [PIXEL]    MSE(cloth, model):  0.165405  ✅
 [LATENT]   MSE(lat_c, lat_m):  0.065193  ✅
 [VELOCITY] MSE(vel_a, vel_b):  0.010035  ✅
@@ -404,15 +400,15 @@ Error: RuntimeError: size of tensor a (4) must match size of tensor b (3)
 
 **原始测试图像**（256×256，合成几何图形 + 纹理）：
 
-![Original Test Image](images/test_image_original.png)
+<img src="images/test_image_original.png" width="256" alt="Original Test Image">
 
 **施加 7 种失真，SSIM vs LPIPS 对比**：
 
-![Comparison Grid](images/comparison_grid.png)
+<img src="images/comparison_grid.png" width="900" alt="Comparison Grid">
 
 详细分数：
 
-```
+```text
 失真类型               SSIM    LPIPS  解读
 ----------------------------------------------------------------------
 1px平移              0.9556   0.0114  SSIM 敏感，LPIPS 不在意
@@ -453,7 +449,7 @@ JPEG质量10           0.8573   0.1915  两者都惩罚压缩伪影
 | 轻微模糊（σ=1） | 4.6 | 0.994 | 两者：微小差异 |
 | 严重噪声（σ=50） | 165.7 | 0.168 | 两者一致：严重不同 |
 
-![引擎对齐：FID vs SSIM](images/fid_experiment1_engine_alignment.png)
+<img src="images/fid_experiment1_engine_alignment.png" width="900" alt="引擎对齐：FID vs SSIM">
 
 **结论**：FID 不是为配对图片比较设计的。仅加轻微噪声就从 0 跳到 125，因为它衡量的是分布级偏移，而非逐图相似度。对于"这两张输出一样吗？"这类问题，SSIM 和 LPIPS 才是正确的工具。
 
@@ -474,13 +470,13 @@ JPEG质量10           0.8573   0.1915  两者都惩罚压缩伪影
 | 劣质模型 | 176.8 | 远离真实分布 — 检测到低质量 |
 | 坍缩模型 | 170.2 | 远离真实分布 — 检测到无多样性 |
 
-![模型能力对比](images/fid_experiment2_model_capability.png)
+<img src="images/fid_experiment2_model_capability.png" width="900" alt="模型能力对比">
 
 **结论**：FID 正确排名为 优质 < 劣质 ≈ 坍缩。SSIM 和 LPIPS 都做不到这一点，因为没有配对图片可以比较 — 只有两组图片集合。
 
 *各模型集合的视觉样本（注意多样性差异）：*
 
-![模型样本](images/fid_experiment2_samples.png)
+<img src="images/fid_experiment2_samples.png" width="900" alt="模型样本">
 
 **实验 3 — 样本量敏感性**
 
@@ -493,7 +489,7 @@ FID 需要估计 2048 维的协方差矩阵。样本数少于特征维度时，�
 | 50 | 65.0 | ±2.4 | ⚠️ 谨慎使用 |
 | 100 | 48.1 | ±1.0 | ✅ 基本稳定 |
 
-![样本量敏感性](images/fid_experiment3_sample_sensitivity.png)
+<img src="images/fid_experiment3_sample_sensitivity.png" width="900" alt="样本量敏感性">
 
 **结论**：仅用 10 个样本，重复同一实验得到的 FID 值范围在 ~107 到 ~135 — 足以逆转两个模型的排名。用 ≥100 个样本做有意义的比较。
 
@@ -621,7 +617,7 @@ FID 需要估计 2048 维协方差矩阵。样本数少于特征维度时，估�
 
 *（数据来自 fid_demo.py 实验 3：同质量分布，每个样本量随机抽样 5 次）*
 
-![FID 样本量敏感性](images/fid_experiment3_sample_sensitivity.png)
+<img src="images/fid_experiment3_sample_sensitivity.png" width="900" alt="FID 样本量敏感性">
 
 仅 10 个样本时，重复同一实验得到的 FID 值在 107 到 135 之间波动 — 28 分的差距！100 个样本时，波动缩窄到 ~2 分。
 

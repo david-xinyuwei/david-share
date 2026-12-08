@@ -1,10 +1,6 @@
 # Foundry Agent Service — Inline Base64 图片大小限制
 
-[![Area: Agents](https://img.shields.io/badge/Area-Agents-0078D4)](../../README.md) ![Type: Code](https://img.shields.io/badge/Type-Code-2E7D32) ![Language: English · 中文](https://img.shields.io/badge/Language-English%20%C2%B7%20%E4%B8%AD%E6%96%87-8250DF) [![License: MIT](https://img.shields.io/badge/License-MIT-yellow)](../../../LICENSE)
-
-> **作者**: 魏新宇 (Xinyu Wei) — Microsoft AI Lead Senior System Engineer
-
-[English](README.md) | **中文**
+作者：魏新宇 · [English](README.md) · 返回 [Foundry-Agent-Lifecycle-Build-Deploy-Operate README](../README-CN.md)
 
 ## 问题
 
@@ -61,7 +57,7 @@ Foundry 项目端点和 AOAI 直连端点共享同一底层模型，但请求处
 
 **大小计算公式**：base64 编码会将图片数据膨胀 4/3（33%），加上 ~220 字节 JSON 开销：
 
-```
+```text
 JSON body 大小 = 图片大小 × 4/3 + ~220 字节
 图片大小上限 = (64KB body 限制 - 220 字节) × 3/4 ≈ 48KB
 ```

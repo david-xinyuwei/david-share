@@ -1,12 +1,8 @@
 # NVFP4 Analysis and Engineering Practice
 
-[![Area: Deep Learning](https://img.shields.io/badge/Area-Deep%20Learning-0078D4)](../../README.MD) ![Type: Code](https://img.shields.io/badge/Type-Code-2E7D32) ![Language: English · 中文](https://img.shields.io/badge/Language-English%20%C2%B7%20%E4%B8%AD%E6%96%87-8250DF) [![License: MIT](https://img.shields.io/badge/License-MIT-yellow)](../../../LICENSE)
+Author: Xinyu Wei · [中文](README-CN.md) · back to the [Quantization-Methods-Comparison-and-Practice README](../readme.md)
 
-> **Author**: Xinyu Wei (魏新宇) — Microsoft AI Lead Senior System Engineer
-
-**English** | [中文](readme-Chinese-Version.md)
-
-### **Abstract and Key Points**
+## **Abstract and Key Points**
 
 - NVFP4 is a 4-bit floating-point quantization format optimized by NVIDIA for Blackwell Tensor Core, using an **E2M1 element format** (1 sign bit + 2 exponent bits + 1 mantissa bit, totaling 4 bits) with **dual scaling** mechanism: every 16 weights share one FP8 E4M3 local scaling factor (**micro-block level**, i.e., "grouping granularity" of 16), plus one FP32 global scaling factor per tensor (tensor level), balancing storage compression with numerical stability. Experimental results show that with both activations and weights in NVFP4, throughput can be ~2.35× higher than INT4 (RTX 6000 Pro, vLLM 0.10.0, Llama-3.3-70B-Instruct).
 - **Quantization Error Advantage**: NVFP4's E4M3 fractional scaling achieves significantly lower quantization error (MSE ≈ 0.08) compared to MXFP4's E8M0 power-of-two scaling (MSE ≈ 0.72), representing a **9× error reduction**. This is because E4M3 finds an optimal scale factor that minimizes collective block errors, while E8M0 must snap to nearest 2^n values.
@@ -128,7 +124,7 @@ The above comparisons are based on publicly available performance data and archi
 
 #### Figure 1 — Inference Throughput Comparison (RTX 6000 Pro, vLLM v0.10.0)
 
-![images](images/1.png)
+<img src="images/1.png" width="900" alt="Figure: Figure 1 — Inference Throughput Comparison (RTX 6000 Pro, vLLM v0.10.0)">
 
 **Chart Explanation:**
 
@@ -140,7 +136,7 @@ The above comparisons are based on publicly available performance data and archi
 
 #### Figure 2 — Accuracy + Model Size Comparison
 
-![images](images/2.png)
+<img src="images/2.png" width="895" alt="Figure: Figure 2 — Accuracy + Model Size Comparison">
 
 **Chart Explanation:**
 
@@ -219,7 +215,7 @@ The above comparisons are based on publicly available performance data and archi
 
 #### Figure 1 — Inference Throughput Comparison (RTX 6000 Pro, vLLM v0.10.0)
 
-![images](images/1.png)
+<img src="images/1.png" width="900" alt="Figure: Figure 1 — Inference Throughput Comparison (RTX 6000 Pro, vLLM v0.10.0)">
 
 **Chart Explanation:**
 
@@ -231,7 +227,7 @@ The above comparisons are based on publicly available performance data and archi
 
 #### Figure 2 — Accuracy + Model Size Comparison
 
-![images](images/2.png)
+<img src="images/2.png" width="895" alt="Figure: Figure 2 — Accuracy + Model Size Comparison">
 
 **Chart Explanation:**
 
@@ -310,7 +306,7 @@ The above comparisons are based on publicly available performance data and archi
 
 #### Figure 1 — Inference Throughput Comparison (RTX 6000 Pro, vLLM v0.10.0)
 
-![images](images/1.png)
+<img src="images/1.png" width="900" alt="Figure: Figure 1 — Inference Throughput Comparison (RTX 6000 Pro, vLLM v0.10.0)">
 
 **Chart Explanation:**
 
@@ -322,7 +318,7 @@ The above comparisons are based on publicly available performance data and archi
 
 #### Figure 2 — Accuracy + Model Size Comparison
 
-![images](images/2.png)
+<img src="images/2.png" width="895" alt="Figure: Figure 2 — Accuracy + Model Size Comparison">
 
 **Chart Explanation:**
 
@@ -401,7 +397,7 @@ The above comparisons are based on publicly available performance data and archi
 
 #### Figure 1 — Inference Throughput Comparison (RTX 6000 Pro, vLLM v0.10.0)
 
-![images](images/1.png)
+<img src="images/1.png" width="900" alt="Figure: Figure 1 — Inference Throughput Comparison (RTX 6000 Pro, vLLM v0.10.0)">
 
 **Chart Explanation:**
 
@@ -413,7 +409,7 @@ The above comparisons are based on publicly available performance data and archi
 
 #### Figure 2 — Accuracy + Model Size Comparison
 
-![images](images/2.png)
+<img src="images/2.png" width="895" alt="Figure: Figure 2 — Accuracy + Model Size Comparison">
 
 **Chart Explanation:**
 
@@ -492,7 +488,7 @@ The above comparisons are based on publicly available performance data and archi
 
 #### Figure 1 — Inference Throughput Comparison (RTX 6000 Pro, vLLM v0.10.0)
 
-![images](images/1.png)
+<img src="images/1.png" width="900" alt="Figure: Figure 1 — Inference Throughput Comparison (RTX 6000 Pro, vLLM v0.10.0)">
 
 **Chart Explanation:**
 
@@ -504,7 +500,7 @@ The above comparisons are based on publicly available performance data and archi
 
 #### Figure 2 — Accuracy + Model Size Comparison
 
-![images](images/2.png)
+<img src="images/2.png" width="895" alt="Figure: Figure 2 — Accuracy + Model Size Comparison">
 
 **Chart Explanation:**
 
@@ -583,7 +579,7 @@ The above comparisons are based on publicly available performance data and archi
 
 #### Figure 1 — Inference Throughput Comparison (RTX 6000 Pro, vLLM v0.10.0)
 
-![images](images/1.png)
+<img src="images/1.png" width="900" alt="Figure: Figure 1 — Inference Throughput Comparison (RTX 6000 Pro, vLLM v0.10.0)">
 
 **Chart Explanation:**
 
@@ -595,7 +591,7 @@ The above comparisons are based on publicly available performance data and archi
 
 #### Figure 2 — Accuracy + Model Size Comparison
 
-![images](images/2.png)
+<img src="images/2.png" width="895" alt="Figure: Figure 2 — Accuracy + Model Size Comparison">
 
 **Chart Explanation:**
 
@@ -674,7 +670,7 @@ The above comparisons are based on publicly available performance data and archi
 
 #### Figure 1 — Inference Throughput Comparison (RTX 6000 Pro, vLLM v0.10.0)
 
-![images](images/1.png)
+<img src="images/1.png" width="900" alt="Figure: Figure 1 — Inference Throughput Comparison (RTX 6000 Pro, vLLM v0.10.0)">
 
 **Chart Explanation:**
 
@@ -686,7 +682,7 @@ The above comparisons are based on publicly available performance data and archi
 
 #### Figure 2 — Accuracy + Model Size Comparison
 
-![images](images/2.png)
+<img src="images/2.png" width="895" alt="Figure: Figure 2 — Accuracy + Model Size Comparison">
 
 **Chart Explanation:**
 
@@ -765,7 +761,7 @@ The above comparisons are based on publicly available performance data and archi
 
 #### Figure 1 — Inference Throughput Comparison (RTX 6000 Pro, vLLM v0.10.0)
 
-![images](images/1.png)
+<img src="images/1.png" width="900" alt="Figure: Figure 1 — Inference Throughput Comparison (RTX 6000 Pro, vLLM v0.10.0)">
 
 **Chart Explanation:**
 
@@ -777,7 +773,7 @@ The above comparisons are based on publicly available performance data and archi
 
 #### Figure 2 — Accuracy + Model Size Comparison
 
-![images](images/2.png)
+<img src="images/2.png" width="895" alt="Figure: Figure 2 — Accuracy + Model Size Comparison">
 
 **Chart Explanation:**
 
@@ -856,7 +852,7 @@ The above comparisons are based on publicly available performance data and archi
 
 #### Figure 1 — Inference Throughput Comparison (RTX 6000 Pro, vLLM v0.10.0)
 
-![images](images/1.png)
+<img src="images/1.png" width="900" alt="Figure: Figure 1 — Inference Throughput Comparison (RTX 6000 Pro, vLLM v0.10.0)">
 
 **Chart Explanation:**
 
@@ -868,7 +864,7 @@ The above comparisons are based on publicly available performance data and archi
 
 #### Figure 2 — Accuracy + Model Size Comparison
 
-![images](images/2.png)
+<img src="images/2.png" width="895" alt="Figure: Figure 2 — Accuracy + Model Size Comparison">
 
 **Chart Explanation:**
 
@@ -947,7 +943,7 @@ python3 end_to_end_nvfp4.py
 
 **Actual Execution Output Example**:
 
-```
+```text
 ======================================================================
 vLLM Inference Summary
 ======================================================================
@@ -987,14 +983,14 @@ W4A4       5.62         2.66×
 **Test Environment**: NVIDIA H100 NVL 94GB, CUDA 12.8, Python 3.11
 
 **vLLM Inference Performance**:
-```
+```text
 BF16:   149.6 tok/s  →  1.00× (baseline)
 W4A16:  223.0 tok/s  →  1.49× speedup ✅
 W4A4:   231.1 tok/s  →  1.54× speedup ✅
 ```
 
 **Pure Model Memory Compression**:
-```
+```text
 BF16:   14.96 GB  →  1.00×
 W4A16:  5.62 GB   →  2.66× compression ✅
 W4A4:   5.62 GB   →  2.66× compression ✅

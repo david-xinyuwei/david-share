@@ -1,10 +1,6 @@
 # KV-Cache-Quantization
 
-[![Area: Deep Learning](https://img.shields.io/badge/Area-Deep%20Learning-0078D4)](../../README.MD) ![Type: Code](https://img.shields.io/badge/Type-Code-2E7D32) ![Language: English · 中文](https://img.shields.io/badge/Language-English%20%C2%B7%20%E4%B8%AD%E6%96%87-8250DF) [![License: MIT](https://img.shields.io/badge/License-MIT-yellow)](../../../LICENSE)
-
-> **Author**: Xinyu Wei (魏新宇) — Microsoft AI Lead Senior System Engineer
-
-**English** | [中文](README-CN.md)
+Author: Xinyu Wei · [中文](README-CN.md) · back to the [KV-Cache-Deep-Dive README](../README.md)
 
 The memory required for inference mainly consists of three parts: loading the model, activations, and KV-cache.
 
@@ -40,7 +36,7 @@ I conducted some validation, and when inferring based on a single prompt with on
 
 Let me show test result：
 
-![image](images/5.png)
+<img src="images/5.png" width="750" alt="Let me show test result">
 
 ### KV-cache quantisation with HQQ
 Before tokenization and model generation:
@@ -58,7 +54,7 @@ After model generation:
 Allocated GPU memory: 5.32 GB
 Reserved GPU memory: 29.34 GB
 
-![image](images/1.HQQ%20.png)
+<img src="images/1.HQQ%20.png" width="900" alt="Reserved GPU memory: 29.34 GB">
 ### KV-cache quantisation with quanto
 
 Before tokenization and model generation:
@@ -75,7 +71,7 @@ After model generation:
 
 Allocated GPU memory: 5.32 GB
 Reserved GPU memory: 18.94 GB
-![image](images/2%20Quanto.png)
+<img src="images/2%20Quanto.png" width="895" alt="Reserved GPU memory: 18.94 GB">
 
 ### No KV-cache quantisation
 Before tokenization and model generation:
@@ -91,4 +87,4 @@ After model generation:
 
 Allocated GPU memory: 5.32 GB
 Reserved GPU memory: 55.99 GB
-![image](images/3%20None.png)
+<img src="images/3%20None.png" width="900" alt="Reserved GPU memory: 55.99 GB">

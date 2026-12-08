@@ -1,10 +1,6 @@
 # LoRA Merge Methods: fuse_lora vs set_adapters — Quality Impact on Diffusion Models
 
-[![Area: DL Algorithm Insights](https://img.shields.io/badge/Area-DL%20Algorithm%20Insights-0078D4)](../../README.md) ![Type: Article](https://img.shields.io/badge/Type-Article-6E7781) ![Language: English · 中文](https://img.shields.io/badge/Language-English%20%C2%B7%20%E4%B8%AD%E6%96%87-8250DF) [![License: MIT](https://img.shields.io/badge/License-MIT-yellow)](../../../LICENSE)
-
-> **Author**: Xinyu Wei (魏新宇) — Microsoft AI Lead Senior System Engineer
-
-**English** | [中文](README-CN.md)
+Author: Xinyu Wei · [中文](README-CN.md) · back to the [Diffusion-Models README](../README.md)
 
 ## Key Conclusions (Executive Summary)
 
@@ -105,7 +101,7 @@ All experiments were conducted on a single Azure VM:
 
 ### Resource Distribution
 
-```
+```text
 H100 NVL 95,830 MiB Total
 
 Without BF16: ~78,000 MiB model alone → needs 2× H100
@@ -134,7 +130,7 @@ The diffusers library provides two fundamentally different approaches for applyi
 
 **Path 1: `fuse_lora` (Weight Fusion)**
 
-```
+```text
 Base weights W (39GB) + LoRA weights B,A (451MB)
      ↓
 One-time computation: W' = W + B × A
@@ -146,7 +142,7 @@ Code path: diffusers native → all layers merged
 
 **Path 2: `set_adapters` (Dynamic Adapter)**
 
-```
+```text
 Base weights W (39GB) + LoRA weights B,A (451MB)
      ↓
 PEFT framework injects adapter modules into model
@@ -204,7 +200,7 @@ From the [official diffusers documentation](https://huggingface.co/docs/diffuser
 
 **Layer 1: Mathematical Equivalence**
 
-```
+```text
 fuse_lora:      output = x(W + BA) = xW + xBA
 set_adapters:   output = xW + x(BA)
 
@@ -217,7 +213,7 @@ In infinite precision, both paths produce the exact same result.
 
 BF16 has ~7 bits of mantissa. Every operation rounds to the nearest representable value. Different operation order → different rounding → different result.
 
-```
+```text
 Example (4 significant digits):
   W=1.234, BA=0.005678, x=5.678
 
@@ -261,15 +257,15 @@ This confirms BF16 precision as the root cause.
 
 **Steps vs SSIM visualization**:
 
-![E13d Steps vs SSIM](images/E13d_steps_vs_ssim.png)
+<img src="images/E13d_steps_vs_ssim.png" width="900" alt="E13d Steps vs SSIM">
 
 **CFG impact + cross-validation visualization**:
 
-![E13f CFG and Cross Comparison](images/E13f_cfg_and_cross_comparison.png)
+<img src="images/E13f_cfg_and_cross_comparison.png" width="900" alt="E13f CFG and Cross Comparison">
 
 **Error source decomposition + scenario comparison**:
 
-![Error Source and Scenario](images/error_source_and_scenario_comparison.png)
+<img src="images/error_source_and_scenario_comparison.png" width="900" alt="Error Source and Scenario">
 
 **Layer 3: PEFT Injection — Not the Root Cause**
 
@@ -291,7 +287,7 @@ Despite the quality difference, `set_adapters` has legitimate use cases:
 
 ### Online vs Offline — Does It Matter?
 
-```
+```text
 Offline: load_lora → fuse_lora → save_pretrained → reload → infer
 Online:  load_lora → fuse_lora → infer (no save)
 
@@ -375,7 +371,7 @@ However, our E8 triangle test showed that `set_adapters` applies **103%** of `fu
 
 You might think: "I'll `fuse → infer → unfuse → fuse` another LoRA." But in BF16:
 
-```
+```text
 W' = W + B×A     (fuse)
 W'' = W' - B×A   (unfuse)
 W'' ≠ W           (BF16 rounding: W'' - W ≈ 1e-3)
@@ -446,7 +442,7 @@ pipe.fuse_lora(lora_scale=1.0, adapter_names=["my_lora"])
 | **1.5B** | **23%** ❌ | token 26 | 100% (coincidence) |
 | **7B** | **16%** ❌ | token 33 | 24% |
 
-![E14 LLM Model Size Comparison](images/E14_llm_model_size_comparison.png)
+<img src="images/E14_llm_model_size_comparison.png" width="900" alt="E14 LLM Model Size Comparison">
 
 ### Analysis
 
@@ -460,7 +456,7 @@ pipe.fuse_lora(lora_scale=1.0, adapter_names=["my_lora"])
 
 **Greedy divergence condition**: BF16 two-path logit difference only needs to be larger than the gap between top-1 and top-2 tokens → argmax ranking flips → different token selected.
 
-```
+```text
 Before divergence (token 35):  fuse → "data"(8.52)  adapter → "data"(8.51)  → same ✅
 Divergence point (token 36):   fuse → "and"(7.203)  adapter → "to"(7.202)   → different!
 ```

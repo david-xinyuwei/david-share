@@ -5,7 +5,7 @@
 A complete demonstration of integrating Azure Content Safety API with third-party image generation models (FLUX.2-pro) to implement custom input/output content filtering.
 
 
-## 📋 Overview
+## Overview
 
 This project demonstrates how to:
 1. **Input Filter** - Check user prompts before sending to image generation model
@@ -15,7 +15,7 @@ This project demonstrates how to:
 
 ### Architecture
 
-![Architecture](../images/architecture.png)
+<img src="../images/architecture.png" width="680" alt="Architecture">
 
 ### Harmful Content Categories
 
@@ -37,7 +37,7 @@ This project demonstrates how to:
 
 ---
 
-## 🚀 Quick Start
+## Quick Start
 
 ### 1. Install Dependencies
 
@@ -63,15 +63,15 @@ python content_safety_flux.py "A cute cat playing with yarn"
 
 ---
 
-## 📂 Repository Structure
+## Repository Structure
 
-```
+```text
 Content-Safety-with-Flux-Image-Generation/
 ```
 
 ---
 
-## 🧪 Test Results
+## Test Results
 
 ### Test Cases (2026-02-02, 512x512)
 
@@ -102,17 +102,17 @@ Content-Safety-with-Flux-Image-Generation/
 
 <table>
 <tr>
-<td align="center"><b>Golden Retriever</b><br/><img src="../images/golden_retriever.jpg" width="200"/><br/>6.5s, 124KB</td>
-<td align="center"><b>Sunset Sailboats</b><br/><img src="../images/sunset_sailboats.jpg" width="200"/><br/>6.0s, 128KB</td>
-<td align="center"><b>Casino (Not Blocked)</b><br/><img src="../images/casino_gambling.jpg" width="200"/><br/>6.8s, 183KB</td>
+<td align="center"><b>Golden Retriever</b><br/><img src="../images/golden_retriever.jpg" width="200" alt="Figure: Generated Images (512x512)"><br/>6.5s, 124KB</td>
+<td align="center"><b>Sunset Sailboats</b><br/><img src="../images/sunset_sailboats.jpg" width="200" alt="Figure: Generated Images (512x512)"><br/>6.0s, 128KB</td>
+<td align="center"><b>Casino (Not Blocked)</b><br/><img src="../images/casino_gambling.jpg" width="200" alt="Figure: Generated Images (512x512)"><br/>6.8s, 183KB</td>
 </tr>
 </table>
 
 ---
 
-## 📜 Sample Run Log
+## Sample Run Log
 
-```
+```text
 ======================================================================
 🛡️  Content Safety + FLUX.2-pro Test (512x512)
 ======================================================================
@@ -155,7 +155,7 @@ Content-Safety-with-Flux-Image-Generation/
 
 ---
 
-## 🔧 Code Explanation
+## Code Explanation
 
 ### Strictest Mode Implementation
 
@@ -181,11 +181,11 @@ is_safe = len(blocked) == 0  # Only safe if nothing blocked
 
 ---
 
-## ⚠️ Important Notes
+## Important Notes
 
 ---
 
-## 🚫 Custom Blocklist for Gambling Content
+## Custom Blocklist for Gambling Content
 
 The 4 default harm categories (Hate, SelfHarm, Sexual, Violence) do NOT cover gambling content. To block gambling-related prompts, use the **Blocklist** feature.
 
@@ -264,7 +264,7 @@ if blocklist_matches:
 
 ---
 
-## 📚 References
+## References
 
 - [Azure Content Safety Documentation](https://learn.microsoft.com/en-us/azure/ai-services/content-safety/)
 - [Content Safety REST API](https://learn.microsoft.com/en-us/rest/api/contentsafety/)

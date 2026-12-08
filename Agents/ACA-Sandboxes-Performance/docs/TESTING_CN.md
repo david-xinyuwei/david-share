@@ -1,6 +1,6 @@
 # 测试：离线检查和重新测量
 
-[English](TESTING.md) · 返回 [README](../README_CN.md) · [实现效果详情](RESULTS_CN.md)
+[English](TESTING.md) · 返回 [README](../README_CN.md)
 
 检查分两类。离线测试不需要访问 Azure，几秒钟跑完：它们用发布的记录重建每一个发布的数字，并拿页面和这些数字核对。重新测量则用同一个脚本测你自己的订阅，README 的[操作步骤](../README_CN.md#steps)逐步说明。
 

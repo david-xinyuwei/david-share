@@ -1,6 +1,6 @@
 # Qwen-Image-Edit-2511 虚拟试穿 Inference Benchmark（推理基准测试）
 
-[English](RESULTS.md) · 返回 [中文 README](../README-CN.md) / [English README](../README.md)
+[English](RESULTS.md) · 返回 [README](../README-CN.md)
 
 在 NVIDIA H100 GPU 上对 **Qwen-Image-Edit-2511** 虚拟试穿模型进行的推理引擎对比基准测试，实现最高 **6.8 倍加速**，附质量分析。
 
@@ -179,7 +179,7 @@ flowchart TB
 
 **CFG** 控制模型多严格地遵循你的文本提示词，还是自由发挥创意。
 
-```
+```text
 CFG = 1.0  → 模型忽略提示词，最大创意（通常很随机）
 CFG = 4.0  → 平衡（换装推荐值）
 CFG = 7.0  → 严格遵循提示词
@@ -504,7 +504,7 @@ vLLM-Omni 通过编译器优化（torch.compile）、CUDA Graphs 执行、PagedA
 
 ## 关键发现
 
-### ⚠️ 发现 0：CFG 在低步数下 ROI 极差
+### 发现 0：CFG 在低步数下 ROI 极差
 
 > **🆕 Stage-12 实验验证（2026-03-01）：H100 上 4/8/20/40 步 × CFG=1/4 完整矩阵测试**
 
@@ -523,7 +523,7 @@ vLLM-Omni 通过编译器优化（torch.compile）、CUDA Graphs 执行、PagedA
 - **同等时间预算下，加步数远优于加 CFG**：4→8 步 SSIM +0.126 vs 4 步开 CFG 仅 +0.008，**步数增益是 CFG 增益的 15.75 倍**
 - **物理原因**：低步数时每步幅度大，引导信号累积不足；CFG 效果在 20 步以上才显现
 
-![CFG 与步数对比网格](../images/cfg_batch_comparison_grid.png)
+<img src="../images/cfg_batch_comparison_grid.png" width="900" alt="CFG 与步数对比网格">
 
 #### diffusers Batch 吞吐量完全扁平
 
@@ -535,7 +535,7 @@ vLLM-Omni 通过编译器优化（torch.compile）、CUDA Graphs 执行、PagedA
 
 diffusers 管线级 batch 为纯串行循环，batch=4 时间 = batch=1 × 4。提升吞吐需引擎级优化（如 continuous batching）。
 
-### ⚠️ 发现 0b：CFG 参数陷阱 - `guidance_scale` 被忽略！
+### 发现 0b：CFG 参数陷阱 - `guidance_scale` 被忽略！
 
 **这是使用 Qwen-Image-Edit-2511 时最常见的坑！**
 
@@ -574,7 +574,7 @@ result = pipe(
 
 > **血泪教训**：如果你的 Benchmark 显示 CFG=4.0 和 CFG=1.0 耗时一样，**说明你的 CFG 根本没生效**！
 
-### ⚠️ 发现 1: torch.compile dynamic=True 的 NaN Bug
+### 发现 1: torch.compile dynamic=True 的 NaN Bug
 
 使用 `torch.compile(mode="reduce-overhead", dynamic=True)` 时，输出图像会被 NaN 值损坏。
 
@@ -585,7 +585,7 @@ result = pipe(
 
 **根因**: TorchInductor 在动态形状下处理 complex64 数据类型的 bug。
 
-### ⚠️ 发现 2: Cache-DiT 质量下降
+### 发现 2: Cache-DiT 质量下降
 
 Cache-DiT 实现 6.8 倍加速，但有**可见的质量损失**：
 
@@ -597,7 +597,7 @@ Cache-DiT 实现 6.8 倍加速，但有**可见的质量损失**：
 
 **建议**: 仅在速度至关重要且可接受一定质量损失时使用 Cache-DiT。
 
-### ⚠️ 发现 3: diffusers 版本很重要
+### 发现 3: diffusers 版本很重要
 
 | 版本 | 性能 | 脸部质量 | 状态 |
 |------|------|----------|------|
@@ -608,7 +608,7 @@ Cache-DiT 实现 6.8 倍加速，但有**可见的质量损失**：
 
 **根因**：注意力 mask 处理的回退导致某些 diffusers 版本出现性能下降。
 
-### ⚠️ 发现 4: 提示词工程保持细节一致性
+### 发现 4: 提示词工程保持细节一致性
 
 vLLM-Omni 的加速可能导致**脚部位置和鞋子**等细节发生意外变化。通过精心设计的提示词可以缓解此问题。
 
@@ -619,7 +619,7 @@ vLLM-Omni 的加速可能导致**脚部位置和鞋子**等细节发生意外变
 
 **优化提示词模板:**
 
-```
+```text
 Replace the clothing on the model in image 1 with the garment shown in image 2.
 Requirements: Keep model pose, feet position, shoes exactly same. Maintain lighting, shadows, fine details.
 Avoid: Changed feet position, swapped legs, different shoes, blurry output.
@@ -627,9 +627,9 @@ Avoid: Changed feet position, swapped legs, different shoes, blurry output.
 
 **关键洞察**: 在正向提示词中明确包含 "Avoid" 语句（而不是使用 negative_prompt 参数），可以有效引导模型保持细节，同时保持 3.1 倍加速。
 
-![完整对比](../images/full_comparison.png)
+<img src="../images/full_comparison.png" width="900" alt="完整对比">
 
-### ⚠️ 发现 5: 服装细节保留（肩带、蝴蝶结、纽扣）
+### 发现 5: 服装细节保留（肩带、蝴蝶结、纽扣）
 
 扩散模型可能无法保留服装上的小而重要的细节，如**肩带装饰（蝴蝶结、金属扣、纽扣）**。这是所有推理引擎面临的共同挑战。
 
@@ -650,7 +650,7 @@ Avoid: Changed feet position, swapped legs, different shoes, blurry output.
 
 **服装细节优化提示词模板:**
 
-```
+```text
 Replace clothing on the model with the garment shown.
 CRITICAL - Preserve garment details exactly:
 - The garment has a BOW/RIBBON on the shoulder strap - KEEP IT exactly as shown
@@ -669,11 +669,11 @@ Requirements: Maintain exact garment details, preserve model pose and face.
 
 **根因**：去噪过程中小细节可能丢失。明确的提示词有助于保留它们。
 
-![images](../images/vllm_omni_comparison.png)
+<img src="../images/vllm_omni_comparison.png" width="900" alt="根因：去噪过程中小细节可能丢失。明确的提示词有助于保留它们。">
 
 ## 我们尝试过的方案（及失败原因）
 
-### ❌ FP8 量化
+### FP8 量化
 
 | 方案 | 结果 | 原因 |
 |------|------|------|
@@ -683,14 +683,14 @@ Requirements: Maintain exact garment details, preserve model pose and face.
 
 **结论**: FP8 不适用于 diffusers + Qwen-Image-Edit 组合。
 
-### ❌ torch.compile reduce-overhead 模式
+### torch.compile reduce-overhead 模式
 
 | 问题 | 影响 |
 |------|------|
 | 20B 模型 OOM | CUDA Graphs 需要额外显存捕获计算图 |
 | @lru_cache 不兼容 | MSRoPE (Multi-Scale Rotary Position Embedding，多尺度旋转位置编码) 位置编码破坏了图捕获 |
 
-### ❌ GGUF 量化 (ComfyUI)
+### GGUF 量化 (ComfyUI)
 
 | 引擎 | 格式 | 耗时 | vs vLLM | 显存 |
 |------|------|------|---------|------|
@@ -718,7 +718,7 @@ Requirements: Maintain exact garment details, preserve model pose and face.
 
 **结论**：GGUF 非常适合显存受限的边缘设备，但在高端数据中心 GPU 上会引入巨大的性能开销。
 
-### ❌ SGLang 默认配置
+### SGLang 默认配置
 
 | 问题 | 原因 | 解决方案 |
 |------|------|----------|
@@ -759,7 +759,7 @@ bash run_all.sh
 
 ### diffusers 基线
 
-```
+```text
 ============================================================
 Qwen Virtual Try-On Benchmark - diffusers Baseline
 ============================================================
@@ -789,7 +789,7 @@ Results: 88.67s ± 0.03s
 
 ### vLLM-Omni
 
-```
+```text
 ============================================================
 Qwen Virtual Try-On Benchmark - vLLM-Omni
 ============================================================
@@ -821,7 +821,7 @@ Speedup vs Baseline: 3.06x 🚀
 
 ### vLLM-Omni + Cache-DiT
 
-```
+```text
 ============================================================
 Qwen Virtual Try-On Benchmark - vLLM-Omni + Cache-DiT
 ============================================================
@@ -857,7 +857,7 @@ Speedup vs Baseline: 6.83x 🚀🚀
 
 ### vLLM-Omni TP=2 (张量并行)
 
-```
+```text
 ============================================================
 vLLM-Omni TP=2 Benchmark - NO CFG
 ============================================================
@@ -928,7 +928,7 @@ Speedup vs diffusers (70.31s): 3.94x 🚀
 
 ## 仓库结构
 
-```
+```text
 Qwen-Virtual-TryOn-Inference-Benchmark/
 ```
 

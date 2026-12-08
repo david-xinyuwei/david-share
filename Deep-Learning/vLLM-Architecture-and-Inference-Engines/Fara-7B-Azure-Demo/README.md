@@ -1,10 +1,6 @@
 # Fara-7B Azure H100 Validation & Streamlit Demo
 
-[![Area: Deep Learning](https://img.shields.io/badge/Area-Deep%20Learning-0078D4)](../../README.MD) ![Type: Code](https://img.shields.io/badge/Type-Code-2E7D32) ![Language: English · 中文](https://img.shields.io/badge/Language-English%20%C2%B7%20%E4%B8%AD%E6%96%87-8250DF) [![License: MIT](https://img.shields.io/badge/License-MIT-yellow)](../../../LICENSE)
-
-> **Author**: Xinyu Wei (魏新宇) — Microsoft AI Lead Senior System Engineer
-
-**English** | [中文](README-CN.md)
+Author: Xinyu Wei · [中文](README-CN.md) · back to the [vLLM-Architecture-and-Inference-Engines README](../README.md)
 
 End-to-end validation of Microsoft's first open-source Computer Use Agent (CUA) model on Azure GPU VMs.
 
@@ -19,7 +15,7 @@ All experiments in this project were conducted on an **Azure GPU VM**.
 | **GPU** | NVIDIA H100 NVL 94GB |
 
 
-## 🎯 Project Overview
+## Project Overview
 
 This project validates the deployment and performance of **Microsoft Fara-7B** on Azure H100 GPU, with a Streamlit web interface for demonstration.
 
@@ -48,7 +44,7 @@ flowchart LR
 ```
 
 
-## 🧠 Model Architecture Details
+## Model Architecture Details
 
 ### Text Encoder (LLM Backbone)
 | Component | Specification |
@@ -74,7 +70,7 @@ flowchart LR
 | Full Attention Blocks | Layers 7, 15, 23, 31 |
 | Output Hidden Size | 3584 (projects to LLM dim) |
 
-## 🎮 Agent Capabilities
+## Agent Capabilities
 
 ### Available Actions (11 types)
 Fara implements a `computer_use` tool with the following actions:
@@ -94,17 +90,17 @@ Fara implements a `computer_use` tool with the following actions:
 | `terminate` | End task | `status: "success" \| "failure"` |
 
 ### Core Agent Functions
-```
+```text
 FaraAgent
 ```
 
 ### Agent Loop (ReAct Pattern)
-```
+```text
 1. Screenshot → 2. Model Inference → 3. Parse Thought/Action → 4. Execute → 5. Repeat
      ↑                                                                           |
 ```
 
-## ✅ Validated Demo Cases
+## Validated Demo Cases
 
 | Demo | Task | Result |
 |------|------|--------|
@@ -115,7 +111,7 @@ FaraAgent
 | GitHub Search | Find Microsoft Fara repo and star count | Successfully navigated and extracted |
 | US Government Sites | Browse usa.gov housing information | Successfully extracted key points |
 
-## 🖥️ Hardware Requirements
+## Hardware Requirements
 
 | Config | Minimum | Recommended |
 |--------|---------|-------------|
@@ -131,7 +127,7 @@ https://github.com/user-attachments/assets/<resource-id>
 
 https://github.com/user-attachments/assets/<resource-id>
 
-## 🚀 Quick Deployment
+## Quick Deployment
 
 ### 1. Environment Setup
 
@@ -216,10 +212,10 @@ python -m fara.run_fara \
     --save_screenshots
 ```
 
-## 🌐 Streamlit Demo Application
+## Streamlit Demo Application
 
 ### File Structure
-```
+```text
 streamlit_app/
 ```
 
@@ -246,7 +242,7 @@ streamlit run app.py \
 - 🛑 Human intervention support for captchas and verification
 - 🏠 Built-in example tasks (GitHub, Hacker News, Wikipedia, US Housing, etc.)
 
-## 📈 Performance Data
+## Performance Data
 
 **Test Environment**: Azure NC40ads H100 v5 (Korea Central)
 
@@ -258,7 +254,7 @@ streamlit run app.py \
 | Idle GPU Temperature | ~40°C |
 | Inference GPU Temperature | ~55-65°C |
 
-## 🏠 Business Scenario Examples
+## Business Scenario Examples
 
 ### Real Estate Transaction Automation
 ```bash
@@ -276,14 +272,14 @@ python -m fara.run_fara \
     --max_rounds 8
 ```
 
-## ⚠️ Known Limitations
+## Known Limitations
 
 1. **Anti-scraping**: Some websites (Zillow, Realtor) block access
 2. **Search Rate Limiting**: Frequent Bing searches trigger captchas
 3. **Network Latency**: Overseas servers have slower access to Chinese websites
 4. **Privacy Protection**: Model refuses operations involving real personal information
 
-## 🔄 Human-in-the-Loop (HITL) with Magentic-UI
+## Human-in-the-Loop (HITL) with Magentic-UI
 
 https://github.com/user-attachments/assets/<resource-id>
 
@@ -298,7 +294,7 @@ HITL allows the agent to **pause execution, ask for user input, and continue** b
 
 Fara model has built-in "Critical Points" - it automatically stops before sensitive operations:
 
-```
+```text
 Task: "Book a flight to New York"
 → Agent navigates to booking site
 → Agent fills form
@@ -314,7 +310,7 @@ For true interactive HITL (pause, get input, continue), you need framework suppo
 
 ### Magentic-UI + Fara HITL Architecture
 
-```
+```text
 │                        Magentic-UI                              │
 │                                                                 │
                                                        │
@@ -328,7 +324,7 @@ For true interactive HITL (pause, get input, continue), you need framework suppo
 - vLLM runs **outside** as a standalone inference server
 - Magentic-UI calls vLLM via OpenAI-compatible API
 
-### ⚠️ Required Code Modifications (3 files)
+### Required Code Modifications (3 files)
 
 Magentic-UI's default HITL implementation doesn't fully support Fara's `pause_and_memorize_fact` action. You need to modify 3 files:
 
@@ -455,7 +451,7 @@ magentic ui --fara --port 8081 --config fara_config.yaml
 
 Magentic-UI's "Learn Plan" extracts reusable workflows from task execution. This requires `structured_output: true` in config.
 
-## 📄 License
+## License
 
 This project code is under MIT License. Fara-7B model is also under MIT License.
 

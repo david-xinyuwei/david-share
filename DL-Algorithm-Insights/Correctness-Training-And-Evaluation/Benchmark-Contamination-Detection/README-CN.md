@@ -1,6 +1,6 @@
 # Benchmark 污染检测：如何判断 LLM 是否见过测试数据
 
-[![Area: DL Algorithm Insights](https://img.shields.io/badge/Area-DL%20Algorithm%20Insights-0078D4)](../../README.md) ![Type: Code](https://img.shields.io/badge/Type-Code-2E7D32) ![Language: English · 中文](https://img.shields.io/badge/Language-English%20%C2%B7%20%E4%B8%AD%E6%96%87-8250DF) [![License: MIT](https://img.shields.io/badge/License-MIT-yellow)](../../../LICENSE)
+[English](README.md) · 返回 [Correctness-Training-And-Evaluation README](../README-CN.md)
 
 *Author: 魏新宇 (Xinyu Wei) — Microsoft AI Lead Senior System Engineer*
 
@@ -49,7 +49,7 @@
 
 ### Resource Distribution（资源分布，单 H100 80 GB）
 
-```
+```text
 ┌─────────────────────────────────────────────────────────────┐
 │                    H100 80 GB VRAM                          │
 ├─────────────────────────────────────────────────────────────┤
@@ -73,9 +73,9 @@
 
 > 下图来自原始论文（Zawalski et al., 2025）。左图：未见过的数据（GSM8K）—— Context 有帮助，累积差异上升。右图：训练数据（ArXiv）—— Context 产生干扰，累积差异下降。来源：Figure 1, arXiv:2510.27055, CC-BY 4.0.
 
-![Figure 1: 有/无 Context 时的 Log-Probability 变化](images/paper_figure1_logprob_comparison.png)
+<img src="images/paper_figure1_logprob_comparison.png" width="900" alt="Figure 1: 有/无 Context 时的 Log-Probability 变化">
 
-```
+```text
 场景 A: 模型在训练期间 未见过 Benchmark 数据
 ┌──────────────┐     ┌──────────────────┐     ┌──────────────┐
 │ 目标样本      │ ──► │ 模型基于         │ ──► │ 置信度:      │
@@ -110,11 +110,11 @@
 
 > 下图展示了完整的 CoDeC Pipeline：对每个样本，分别计算有/无 Context 时的 Log-Probabilities，然后比较。来源：Figure 2, Zawalski et al., 2025, arXiv:2510.27055, CC-BY 4.0.
 
-![Figure 2: CoDeC Pipeline 概览](images/paper_figure2_pipeline_overview.png)
+<img src="images/paper_figure2_pipeline_overview.png" width="900" alt="Figure 2: CoDeC Pipeline 概览">
 
 论文中的正式算法和 CoDeC Score 公式：
 
-![Algorithm Steps 和 S_CoDeC 公式](images/paper_formula_algorithm_steps.png)
+<img src="images/paper_formula_algorithm_steps.png" width="900" alt="Algorithm Steps 和 S_CoDeC 公式">
 
 > 来源：Section 2.3, Zawalski et al., 2025, arXiv:2510.27055, CC-BY 4.0.
 
@@ -129,7 +129,7 @@
 
 数据集级别的 CoDeC Score 就是被标记样本的比例：
 
-```
+```text
 CoDeC(D) = (1/N) × Σ 𝟙[log p(xᵢ) > log p(xᵢ | cᵢ)]
 ```
 
@@ -139,7 +139,7 @@ CoDeC(D) = (1/N) × Σ 𝟙[log p(xᵢ) > log p(xᵢ | cᵢ)]
 
 重要的是理解 CoDeC **不是**给模型提示、答案或解题思路。它只是在目标文本前面**拼接**一条同数据集的原始文本。以 GSM8K 为例，有三道题：
 
-```
+```text
 题 A: "Janet has 3 apples. She buys 2 more. How many does she have?"
 题 B: "A train travels 60 miles in 2 hours. What is its speed?"
 题 C: "Tom has 5 dogs and 3 cats. How many pets does he have?"
@@ -148,12 +148,12 @@ CoDeC(D) = (1/N) × Σ 𝟙[log p(xᵢ) > log p(xᵢ | cᵢ)]
 测试题 B 时：
 
 **不给 Context** — 模型直接看到：
-```
+```text
 A train travels 60 miles in 2 hours. What is its speed?
 ```
 
 **给 Context** — 随机抽到题 A，拼在前面：
-```
+```text
 Janet has 3 apples. She buys 2 more. How many does she have?
 
 A train travels 60 miles in 2 hours. What is its speed?
@@ -171,7 +171,7 @@ A train travels 60 miles in 2 hours. What is its speed?
 
 模型在每个位置做 Next-Token Prediction：
 
-```
+```text
 位置 0: 输入 "A"       → 模型输出 P(next_token) → 我们查看: P("train") = ?
 位置 1: 输入 "train"   → 模型输出 P(next_token) → 我们查看: P("travels") = ?
 位置 2: 输入 "travels" → 模型输出 P(next_token) → 我们查看: P("60") = ?
@@ -224,9 +224,9 @@ contaminated = (baseline_conf > context_conf)  # 无 Context 时更自信 = 有�
 
 > 下图展示了 CoDeC Score 在训练过程中的演变（左：OLMo 7B，训练数据集的 Score 在 1k-10k 步时急剧上升）、数据集分布和多样性相关性（中、右）、以及 Finetuning 期间的污染增长（下）。来源：Figures 4, 5, 6, arXiv:2510.27055, CC-BY 4.0.
 
-![Figures 4-5: 训练过程中的 CoDeC + 数据集多样性](images/paper_figure4_5_training_dynamics.png)
+<img src="images/paper_figure4_5_training_dynamics.png" width="900" alt="Figures 4-5: 训练过程中的 CoDeC + 数据集多样性">
 
-![Figure 6: Finetuning 期间的 CoDeC Score](images/paper_figure6_finetuning.png)
+<img src="images/paper_figure6_finetuning.png" width="900" alt="Figure 6: Finetuning 期间的 CoDeC Score">
 
 ## 与其他方法的对比
 
@@ -249,7 +249,7 @@ CoDeC 的关键优势：只需要目标模型的 Log Probabilities 和任意 Ben
 
 > 下图将 CoDeC 与 Baseline 方法（Vanilla Loss、Min-K%、Zlib Ratio）进行对比。CoDeC 实现了接近完美的分离（AUC 99.9%），而 Baseline 方法失败。来源：Figure 3 和 Table 1, arXiv:2510.27055, CC-BY 4.0.
 
-![Figure 3: CoDeC vs Baselines — 训练数据（红）和未见数据（蓝）的污染分数](images/paper_figure3_codec_vs_baselines.png)
+<img src="images/paper_figure3_codec_vs_baselines.png" width="900" alt="Figure 3: CoDeC vs Baselines — 训练数据（红）和未见数据（蓝）的污染分数">
 
 **已知训练数据**（Wikipedia、GitHub、Common Crawl）：
 - 所有模型的 CoDeC Score 一致**> 95%**——该方法可靠地检测已知污染
@@ -355,7 +355,7 @@ xychart-beta
 
 ### 实验日志（节选）
 
-```
+```text
 Device: cuda
 GPU: NVIDIA H100 NVL
 VRAM: 99.9 GB
@@ -453,7 +453,7 @@ CoDeC 高分**既不是**"训练过该 Benchmark 数据"的充分条件，**也�
 
 CoDeC 依赖的因果链有四个环节：
 
-```
+```text
 训练过精确文本 → 记住精确 Token 序列 → Context 干扰记忆 → Log-prob 下降 → CoDeC 高分
 ```
 
@@ -601,7 +601,7 @@ outputs = llm.generate(texts, params)
 
 ### 决策流程图
 
-```
+```text
 模型宣称 Benchmark 高准确率
               │
               ▼

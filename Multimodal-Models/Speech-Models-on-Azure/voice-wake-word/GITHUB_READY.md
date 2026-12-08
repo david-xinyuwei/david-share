@@ -1,12 +1,12 @@
 # GitHub Repository Status
 
-## ✅ Ready for Upload
+## Ready for Upload
 
 This repository is **ready to be uploaded to GitHub**. All necessary files have been prepared and cleaned.
 
 ---
 
-## 📁 Files Included in Repository
+## Files Included in Repository
 
 ### Core Files
 - ✅ **Wake_Word_Hard_Negative_Mining.ipynb** - Main notebook with complete experiment (34 cells, all English)
@@ -21,7 +21,7 @@ This repository is **ready to be uploaded to GitHub**. All necessary files have 
 
 ---
 
-## 🚫 Files Excluded (via .gitignore)
+## Files Excluded (via .gitignore)
 
 ### Data Files (Too Large)
 - ❌ `*.npy` - Feature files (~177 MB total)
@@ -42,7 +42,7 @@ This repository is **ready to be uploaded to GitHub**. All necessary files have 
 
 ---
 
-## 📊 Repository Statistics
+## Repository Statistics
 
 | Metric | Value |
 |--------|-------|
@@ -55,7 +55,7 @@ This repository is **ready to be uploaded to GitHub**. All necessary files have 
 
 ---
 
-## 🔧 Next Steps
+## Next Steps
 
 ### 1. Initialize Git Repository
 ```powershell
@@ -100,7 +100,7 @@ git push -u origin main
 
 ---
 
-## ✅ Pre-Upload Checklist
+## Pre-Upload Checklist
 
 - [x] All code comments in English
 - [x] Comprehensive README with results
@@ -117,20 +117,20 @@ git push -u origin main
 
 ---
 
-## 📝 Recommended GitHub Repository Settings
+## Recommended GitHub Repository Settings
 
 ### Repository Name
-```
+```text
 wake-word-hard-negative-mining
 ```
 
 ### Description
-```
+```text
 Hard negative mining for wake word detection: From 73.7% FP to 0% FP with minimal training overhead. Complete experiment with SimpleFCN model and 49-minute test audio.
 ```
 
 ### Topics/Tags
-```
+```text
 wake-word-detection
 hard-negative-mining
 pytorch
@@ -148,7 +148,7 @@ machine-learning
 
 ---
 
-## 📧 Post-Upload Tasks
+## Post-Upload Tasks
 
 1. **Add GitHub Actions** (optional):
    - Automated testing with pytest
@@ -174,7 +174,7 @@ machine-learning
 
 ---
 
-## 🎯 Expected Impact
+## Expected Impact
 
 ### Technical Contribution
 - **Novel Approach**: Self-improving hard negative mining using baseline model
@@ -188,7 +188,7 @@ machine-learning
 
 ---
 
-## ⚠️ Important Notes
+## Important Notes
 
 1. **Data Not Included**: Users must obtain/generate their own data files (see DATA_REQUIREMENTS.md)
 2. **GPU Recommended**: Training works on CPU but GPU significantly faster
@@ -197,7 +197,7 @@ machine-learning
 
 ---
 
-## 🏁 Final Status
+## Final Status
 
 **Repository is 100% ready for GitHub upload.**
 

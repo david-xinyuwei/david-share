@@ -100,7 +100,7 @@ For research purposes, you may request access to the original dataset used in th
 
 Place all data files in the **same directory** as the notebook:
 
-```
+```text
 石头科技唤醒词/
 ├── Wake_Word_Hard_Negative_Mining.ipynb
 ├── turn_on_the_office_lights_features_2.npy

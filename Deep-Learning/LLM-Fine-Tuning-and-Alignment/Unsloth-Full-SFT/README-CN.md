@@ -1,10 +1,6 @@
 # Unsloth的全微调：从Adapter到Full Fine-tuning
 
-[![Area: Deep Learning](https://img.shields.io/badge/Area-Deep%20Learning-0078D4)](../../README.MD) ![Type: Article](https://img.shields.io/badge/Type-Article-6E7781) ![Language: English · 中文](https://img.shields.io/badge/Language-English%20%C2%B7%20%E4%B8%AD%E6%96%87-8250DF) [![License: MIT](https://img.shields.io/badge/License-MIT-yellow)](../../../LICENSE)
-
-> **作者**: 魏新宇 (Xinyu Wei) — Microsoft AI Lead Senior System Engineer
-
-[English](readme.md) | **中文**
+作者：魏新宇 · [English](readme.md) · 返回 [LLM-Fine-Tuning-and-Alignment README](../README-CN.md)
 
 大语言模型（LLM）最近发展得非常快，一动就是好几亿甚至上百亿的参数，让很多AI工程师在微调这些大模型时犯了难。Unsloth这个框架，原本主要是靠支持LoRA、QLoRA等Adapter微调而出名，重点就是省内存、训练快。现在它又更进一步，支持了全参数微调（Full Fine-tuning），也就是说，单卡环境就能搞定大规模模型的完整训练。接下来我想聊一聊Unsloth全微调的背景、它用到的关键技术，以及在实际工程中怎么把它用好。
 
@@ -93,7 +89,7 @@ All experiments in this project were conducted on an **Azure GPU VM**.
 
 执行代码：
 
-```
+```text
 (Unsloth) root@YOUR-VMxinyu:~# python 1.py 
 🦥 Unsloth: Will patch your computer to enable 2x faster free finetuning.
 Unsloth: Failed to patch Gemma3ForConditionalGeneration.
@@ -123,7 +119,7 @@ Unsloth: Will smartly offload gradients to save VRAM!
 
 显存开销 58%：
 
-```
+```text
 (py38_default) root@YOUR-VMxinyu:~# nvidia-smi
 Sat Apr 19 04:17:50 2025       
 +---------------------------------------------------------------------------------------+
@@ -149,7 +145,7 @@ Sat Apr 19 04:17:50 2025
 
 如果将模型换成14B microsoft/phi-4：
 
-```
+```text
 (Unsloth) root@YOUR-VMxinyu:~# python 2.py 
 🦥 Unsloth: Will patch your computer to enable 2x faster free finetuning.
 Unsloth: Failed to patch Gemma3ForConditionalGeneration.
@@ -193,7 +189,7 @@ Unsloth: Will smartly offload gradients to save VRAM!
 
 显存使用情况，显存开销96%：
 
-```
+```text
 (py38_default) root@YOUR-VMxinyu:~# nvidia-smi
 Sat Apr 19 04:28:38 2025       
 +---------------------------------------------------------------------------------------+
@@ -219,7 +215,7 @@ Sat Apr 19 04:28:38 2025
 
 微调代码如下：
 
-```
+```python
 #cat 1.py
 from unsloth import FastLanguageModel
 import torch, os, multiprocessing, gc

@@ -1,10 +1,6 @@
 # Understanding SGLang and vLLM: A Technical Comparison of LLM Inference Engines
 
-[![Area: Deep Learning](https://img.shields.io/badge/Area-Deep%20Learning-0078D4)](../../README.MD) ![Type: Article](https://img.shields.io/badge/Type-Article-6E7781) ![Language: English · 中文](https://img.shields.io/badge/Language-English%20%C2%B7%20%E4%B8%AD%E6%96%87-8250DF) [![License: MIT](https://img.shields.io/badge/License-MIT-yellow)](../../../LICENSE)
-
-> **Author**: Xinyu Wei (魏新宇) — Microsoft AI Lead Senior System Engineer
-
-**English** | [中文](README-CN.md)
+Author: Xinyu Wei · [中文](README-CN.md) · back to the [vLLM-Architecture-and-Inference-Engines README](../README.md)
 
 As large language models (LLMs) keep advancing quickly, inference engines have become a cornerstone of putting models into production. Among the many open-source inference engines, SGLang and vLLM have recently drawn the most attention from the community. This article compares the two thoroughly and accurately, from their underlying architecture to their core techniques.
 
@@ -60,7 +56,7 @@ How the two approaches record the same sequence
 
 1. vLLM: splits the tokens into blocks of **a fixed 16 tokens** and takes a "fingerprint" (hash) of each block.
 
-   ```
+   ```text
    块1 = token[0‒15] → 指纹A
    块2 = token[16‒31]→ 指纹B
    块3 = token[32‒47]→ 指纹C
@@ -72,7 +68,7 @@ How the two approaches record the same sequence
 
 2. SGLang: links the whole token sequence into a **prefix tree**:
 
-   ```
+   ```text
    根 ─► "You" ─► "are" ─► "ChatGPT"
                        └──► "你好"
    ```
@@ -158,7 +154,7 @@ With a large number of inference requests, efficient task scheduling becomes the
 
 #### Workflow diagram
 
-```
+```text
 用户请求 → Python asyncio事件循环 → 凑成批次(batch) → 调用GPU kernel执行
 ```
 
@@ -187,7 +183,7 @@ With a large number of inference requests, efficient task scheduling becomes the
 
 #### Workflow diagram
 
-```
+```text
 [上层Python Scheduler(请求优先级排序、任务划分)]
               ↓
 [下层C++ Execution Engine(高性能拼batch、显存管理、调用GPU kernel)]
@@ -216,7 +212,7 @@ With a large number of inference requests, efficient task scheduling becomes the
 
 DeepSeek models perform particularly well in FP8 inference, and that performance comes mainly from several low-level optimizations. These optimizations were built jointly by the DeepSeek model team and the SGLang inference engine team, and they are integrated closely and deeply with the characteristics of the DeepSeek models. Below we explain these key techniques one by one:
 
-#### (1) **FP8 Blockwise Scaling quantization**
+### (1) **FP8 Blockwise Scaling quantization**
 
 - **What is FP8**?
   FP8 is an 8-bit floating-point format. Compared with FP16 (16 bit) and FP32 (32 bit), FP8 uses fewer bits, saves GPU memory and computes faster; but the lower precision can also cost computational accuracy.

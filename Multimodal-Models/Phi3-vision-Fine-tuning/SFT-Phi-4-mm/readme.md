@@ -1,10 +1,6 @@
 # SFT Phi-4-multimodal-instruct Audio and Vision Encoders
 
-[![Area: Multimodal Models](https://img.shields.io/badge/Area-Multimodal%20Models-0078D4)](../../README.MD) ![Type: Article](https://img.shields.io/badge/Type-Article-6E7781) ![Language: English · 中文](https://img.shields.io/badge/Language-English%20%C2%B7%20%E4%B8%AD%E6%96%87-8250DF) [![License: MIT](https://img.shields.io/badge/License-MIT-yellow)](../../../LICENSE)
-
-> **Author**: Xinyu Wei (魏新宇) — Microsoft AI Lead Senior System Engineer
-
-**English** | [中文](README-CN.md)
+Author: Xinyu Wei · [中文](README-CN.md) · back to the [Phi3-vision-Fine-tuning README](../README.MD)
 
 ***Refer to**: https://huggingface.co/microsoft/Phi-4-multimodal-instruct*
 
@@ -23,7 +19,7 @@ All experiments in this project were conducted on an **Azure GPU VM**.
 
 Phi-4-multimodal-instruct is a multimodal model capable of processing text input, audio input, and image input. Its architecture is as follows: 
 
-![images](https://github.com/xinyuwei-david/david-share/blob/master/Multimodal-Models/Phi3-vision-Fine-tuning/SFT-Phi-4-mm/images/1.png)
+<img src="images/1.png" width="900" alt="Phi-4-multimodal-instruct is a multimodal model capable of processing text input, audio input, and image input. Its architecture is as follows">
 
 Next, in this repo, I will separately demonstrate the fine-tuning of the Audio encoder and the model's VQA capabilities (Vision encoder).  In addition, I will also verify the fine-tuning results through a program. 
 
@@ -31,11 +27,11 @@ Before officially starting the training, let's first take a look at the actual p
 
 ***Please click below pictures to see my demo video on Youtube***:
 
-[![Phi-4-mm-demo1](https://raw.githubusercontent.com/xinyuwei-david/david-share/refs/heads/master/IMAGES/6.webp)](https://youtu.be/IGaANDJhRLM)
+<a href="https://youtu.be/IGaANDJhRLM"><img src="../../../IMAGES/6.webp" width="650" alt="Phi-4-mm-demo1"></a>
 
 In the SFT process, I used a single H100 GPU, and the resource consumption is approximately as follows: 
 
-![images](https://github.com/xinyuwei-david/david-share/blob/master/Multimodal-Models/Phi3-vision-Fine-tuning/SFT-Phi-4-mm/images/3.png)
+<img src="images/3.png" width="900" alt="In the SFT process, I used a single H100 GPU, and the resource consumption is approximately as follows">
 
 ### SFT Audio encoder on Azure NC H100 VM
 
@@ -47,7 +43,7 @@ It is important to note that `facebook/covost2` is not an actual dataset; it is 
 
 Install required packages:
 
-```
+```text
 # pip install -r requires.txt
 
 ## Overview
@@ -56,7 +52,7 @@ This repository contains implementation and documentation for pip install -r req
 
 ```
 
-```
+```text
 # cat requires.txt
 flash_attn==2.7.4.post1
 torch==2.6.0
@@ -74,7 +70,7 @@ peft==0.13.2
 
 Run SFT script:
 
-```
+```bash
 (base) root@YOUR-VM:~/phi4-mm# cat 3.py 
 """
 finetune Phi-4-multimodal-instruct on an speech task
@@ -558,13 +554,13 @@ if __name__ == '__main__':
 
 If you want to train the model's ability to translate from English to Chinese, you can execute a CLI command similar to the one below.
 
-```
+```text
 #(phi4-mm) root@YOUR-VM:~/phi4-mm# python 3.py --common_voice_dir ./ --lang en_zh-CN --output_dir ./english2chinese
 ```
 
  Likewise, if you want to train the model's ability to translate from English to Slovenian, you can execute a CLI command similar to the one below.
 
-```
+```text
 (phi4-mm) root@YOUR-VM:~/phi4-mm# python 3.py --common_voice_dir ./ --lang en_sl
 ```
 
@@ -572,7 +568,7 @@ During the training process, I have tried and validated both approaches, and the
 
 Part of training process log:
 
-```
+```python
 {'loss': 0.146, 'grad_norm': 0.9118049740791321, 'learning_rate': 6.607142857142858e-06, 'epoch': 2.53}                                               
 {'loss': 0.1389, 'grad_norm': 0.837959885597229, 'learning_rate': 6.25e-06, 'epoch': 2.56}                                                            
 {'loss': 0.1363, 'grad_norm': 1.0479446649551392, 'learning_rate': 5.892857142857144e-06, 'epoch': 2.58}                                              
@@ -611,7 +607,7 @@ After the training is completed, execute the following script to load the model:
 
 Fine-tuned adapter:
 
-```
+```text
 (base) root@YOUR-VM:~/phi4-mm/output# pwd
 /root/phi4-mm/output
 (base) root@YOUR-VM:~/phi4-mm/output# ls
@@ -627,7 +623,7 @@ merges.txt               processing_phi4mm.py
 
 Load SFT adapter and base model:
 
-```
+```python
 import gradio as gr
 import torch
 import requests
@@ -658,7 +654,7 @@ prompt_suffix = '<|end|>'
 
 Run following code to start a UI:
 
-```
+```python
 import gradio as gr  
 import soundfile as sf  
 from PIL import Image  
@@ -933,11 +929,11 @@ if __name__ == "__main__":
 
 The training corpus for the vision encoder follows the style below：
 
-![images](https://github.com/xinyuwei-david/david-share/blob/master/Multimodal-Models/Phi3-vision-Fine-tuning/SFT-Phi-4-mm/images/2.png)
+<img src="images/2.png" width="900" alt="The training corpus for the vision encoder follows the style below">
 
 Code is as following:
 
-```
+```bash
 """
 finetune Phi-4-multimodal-instruct on an image task
 
@@ -1498,13 +1494,13 @@ if __name__ == '__main__':
 
 Run code:
 
-```
+```text
 (phi4-mm) root@YOUR-VM:~/phi4-mm# python 10.py --num_train_epochs 3 --output_dir "./sft-vqa"
 ```
 
 Part of training process log:
 
-```
+```text
                                                                               {'loss': 0.144, 'grad_norm': 3.5261449813842773, 'learning_rate': 1.9862068965517244e-05, 'epoch': 1.56}                                                                                
 {'loss': 0.0669, 'grad_norm': 3.100583791732788, 'learning_rate': 1.9586206896551725e-05, 'epoch': 1.58}                                                                                
 {'loss': 0.1223, 'grad_norm': 3.2514164447784424, 'learning_rate': 1.931034482758621e-05, 'epoch': 1.6}                                                                                 
@@ -1517,4 +1513,4 @@ Part of training process log:
 
 To verify the image inference capability of the code, you can achieve it by using the same inference code from the Audio training above. 
 
-![images](https://github.com/xinyuwei-david/david-share/blob/master/Multimodal-Models/Phi3-vision-Fine-tuning/SFT-Phi-4-mm/images/4.png)
+<img src="images/4.png" width="900" alt="To verify the image inference capability of the code, you can achieve it by using the same inference code from the Audio training above.">

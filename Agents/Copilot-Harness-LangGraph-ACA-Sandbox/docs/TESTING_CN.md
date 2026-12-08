@@ -1,6 +1,6 @@
 # 测试说明：每个脚本做什么，`verify.ps1`、`caps.ps1` 和 `pc/verify.sh` 检查什么，离线测试检查什么
 
-[README](../README_CN.md) · [English](TESTING.md)
+[English](TESTING.md) · 返回 [README](../README_CN.md)
 
 ## 结果是怎么得出的
 

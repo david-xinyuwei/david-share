@@ -1,17 +1,15 @@
 # Wake Word Detection: Hard Negative Mining Approach
 
-> **Author**: Xinyu Wei (魏新宇) — Microsoft AI Lead Senior System Engineer
-
-**English** | [中文](README-CN.md)
-
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
 [![Python 3.8+](https://img.shields.io/badge/python-3.8+-blue.svg)](https://www.python.org/downloads/)
 [![PyTorch](https://img.shields.io/badge/PyTorch-2.0+-ee4c2c.svg)](https://pytorch.org/)
 
+Author: Xinyu Wei · [中文](README-CN.md) · back to the [Speech-Models-on-Azure README](../README.md)
+
 A data-centric approach to wake word detection that achieves **100% false positive reduction** using hard negative mining with a simple 3-layer neural network.
 
 
-## 🎯 Key Results
+## Key Results
 
 | Model | Training Data | Loss Function | False Positives @ 0.3 | Recall | Training Time |
 |-------|--------------|---------------|----------------------|--------|---------------|
@@ -20,11 +18,11 @@ A data-centric approach to wake word detection that achieves **100% false positi
 
 **→ Perfect 0 FP performance with only 0.6% additional training data (46 samples)**
 
-![Model Comparison](model_test_results.png)
+<img src="model_test_results.png" width="900" alt="Model Comparison">
 
 *Comparison of baseline model (top) vs enhanced model with hard negatives (bottom) on 49.2 minutes of test audio*
 
-## 💡 Key Insight
+## Key Insight
 
 > **Untrained model mining + targeted hard negatives >> Complex loss functions**
 
@@ -34,7 +32,7 @@ This project demonstrates that:
 - ✅ 5.16× faster inference with ONNX export (0.0175ms vs 0.0905ms per sample)
 - ✅ Production-ready: sub-3-second training time + cross-platform ONNX deployment
 
-## 📊 Experiment Overview
+## Experiment Overview
 
 ### Novel Hard Negative Mining Strategy
 - **Key Innovation**: Use UNTRAINED model (random initialization) instead of trained baseline
@@ -46,13 +44,13 @@ This project demonstrates that:
 - **Validation recall**: 99.38% @ threshold 0.3
 - **Training time**: 2.63s (10 epochs)
 
-### Enhanced Model Perfect Performance  
+### Enhanced Model Perfect Performance
 - **With 46 hard negatives**: 0 FP maintained, improved generalization
 - **Method**: Mine uncertain samples (0.3-0.5 score) from UNTRAINED model predictions
 - **Result**: Score range [0.0000, 0.0000] - model highly confident in rejections
 - **ONNX Export**: 341 KB file, 5.16× faster inference than PyTorch
 
-## 🚀 Quick Start
+## Quick Start
 
 ### Prerequisites
 
@@ -88,7 +86,7 @@ jupyter notebook Wake_Word_Hard_Negative_Mining.ipynb
    - Sections 1-8: Train baseline model and test (observe catastrophic failure)
    - Sections 11-12: Generate hard negatives and retrain (achieve perfect performance)
 
-## 📁 Data Requirements
+## Data Requirements
 
 The notebook requires three data files:
 
@@ -130,11 +128,11 @@ def extract_features(audio_path):
     return mel_spec_db.T  # Shape: (28, 96)
 ```
 
-## 🔬 Methodology
+## Methodology
 
 ### Hard Negative Mining Process
 
-```
+```text
 1. Train Baseline Model
    ├─ Positive samples: 3,203 wake word recordings
    ├─ Simple negatives: 4,821 environmental sounds  
@@ -173,11 +171,11 @@ def extract_features(audio_path):
 - ✅ Forces enhanced model to learn robust rejection of similar-sounding speech
 - ✅ Only 46 samples (0.6% overhead) improve generalization
 
-## 🏗️ Model Architecture
+## Model Architecture
 
 **SimpleFCN**: 3-layer fully connected network
 
-```
+```text
 Input: 2688 features (28 frames × 96 mel bins)
    ↓
 FC1: 2688 → 32 (ReLU)
@@ -198,7 +196,7 @@ Total Parameters: 87,137
 - Batch size: 32
 - Device: CUDA (if available)
 
-## 📈 Detailed Results
+## Detailed Results
 
 ### False Positive Comparison Across Thresholds
 
@@ -253,7 +251,7 @@ Total Parameters: 87,137
 - Validation recall: 99.22%
 - Improved generalization with hard negatives
 
-## 🎓 Practical Implications
+## Practical Implications
 
 ### 1. Untrained Model Mining Innovation
 This project introduces a **novel hard negative mining strategy**:
@@ -294,7 +292,7 @@ while True:
 - Power: Suitable for always-on wake word detection
 - Deployment: TensorRT, CoreML, OpenVINO support
 
-## 📝 Notebook Structure
+## Notebook Structure
 
 The Jupyter notebook is organized into 8 main sections (41 cells total):
 
@@ -307,7 +305,7 @@ The Jupyter notebook is organized into 8 main sections (41 cells total):
 7. **ONNX Export** - Export model to ONNX format (341 KB)
 8. **ONNX Validation** - Verify accuracy (< 1e-6 difference) and benchmark speed (5.16× faster)
 
-## 🔧 Advanced Usage
+## Advanced Usage
 
 ### ONNX Export and Deployment
 
@@ -442,7 +440,7 @@ hidden_size = 32  # Try: 16, 64, 128
 n_epochs = 10  # Try: 20, 50 for more complex datasets
 ```
 
-## 🤝 Contributing
+## Contributing
 
 Contributions are welcome! Areas for improvement:
 
@@ -453,17 +451,17 @@ Contributions are welcome! Areas for improvement:
 - [ ] Noisy environment evaluation
 - [ ] False rejection rate analysis
 
-## 📄 License
+## License
 
 This project is licensed under the MIT License - see the [LICENSE](LICENSE) file for details.
 
-## 🙏 Acknowledgments
+## Acknowledgments
 
 - **Test Audio**: [Santa Barbara Corpus of Spoken American English](https://www.linguistics.ucsb.edu/research/santa-barbara-corpus)
 - **Baseline Approach**: Inspired by [OpenWakeWord](https://github.com/dscripka/openWakeWord)
 - **Data Philosophy**: [Data-Centric AI](https://datacentricai.org/) by Andrew Ng
 
-## 📚 Citation
+## Citation
 
 If you use this work in your research, please cite:
 
@@ -477,7 +475,7 @@ If you use this work in your research, please cite:
 }
 ```
 
-## 📧 Contact
+## Contact
 
 For questions or collaborations:
 - Open an issue on GitHub

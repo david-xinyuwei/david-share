@@ -1,11 +1,6 @@
 # AI 中的自动混合精度（AMP）
 
-[![Area: Deep Learning](https://img.shields.io/badge/Area-Deep%20Learning-0078D4)](../../README.MD) ![Type: Article](https://img.shields.io/badge/Type-Article-6E7781) ![Language: English · 中文](https://img.shields.io/badge/Language-English%20%C2%B7%20%E4%B8%AD%E6%96%87-8250DF) [![License: MIT](https://img.shields.io/badge/License-MIT-yellow)](../../../LICENSE)
-
-> **作者**: 魏新宇 (Xinyu Wei) — Microsoft AI Lead Senior System Engineer
-
-[English](readme.md) | **中文**
-
+作者：魏新宇 · [English](readme.md) · 返回 [LLM-Training-Fundamentals README](../README_CN.md)
 
 ## AMP 简介
 
@@ -227,7 +222,7 @@ MS-AMP 是 Microsoft 为深度学习开发的自动混合精度软件包。
 
 参考 *https://azure.github.io/MS-AMP/docs/getting-started/installation*
 
-```
+```bash
 sudo docker run -it -d --name=msamp --privileged --net=host --ipc=host --gpus=all nvcr.io/nvidia/pytorch:23.10-py3 bash
 sudo docker exec -it msamp bash
 git clone https://github.com/Azure/MS-AMP.git
@@ -262,7 +257,7 @@ NCCL_LIBRARY=/usr/lib/x86_64-linux-gnu/libnccl.so # Change as neededexport LD_PR
 python3 -c "import msamp; print(msamp.__version__)"
 ```
 
-```
+```text
 [2024-09-23 10:07:27,359] [INFO] [real_accelerator.py:191:get_accelerator] Setting ds_accelerator to cuda (auto detect)
 0.4.0
 ```
@@ -273,7 +268,7 @@ python3 -c "import msamp; print(msamp.__version__)"
 
 
 
-```
+```text
 root@YOUR-VM:/workspace/MS-AMP# cd examples/
 root@YOUR-VM:/workspace/MS-AMP/examples# python mnist.py --enable-msamp --opt-level=O2
 ```
@@ -284,7 +279,7 @@ root@YOUR-VM:/workspace/MS-AMP/examples# python mnist.py --enable-msamp --opt-le
 
 
 
-```
+```text
 msamp is enabled, opt_level: O2
 Train Epoch: 1 [0/60000 (0%)]   Loss: 2.299661
 Train Epoch: 1 [640/60000 (1%)] Loss: 1.658558
@@ -677,14 +672,14 @@ Test set: Average loss: 0.0343, Accuracy: 9879/10000 (99%)
 
 
 
-```
+```text
 root@YOUR-VM:/workspace/MS-AMP/examples# deepspeed cifar10_deepspeed.py --deepspeed --deepspeed_config ds_config.json
 [2024-09-23 10:10:13,831] [INFO] [real_accelerator.py:191:get_accelerator] Setting ds_accelerator to cuda (auto detect)
 ```
 
 
 
-```
+```text
 [2024-09-23 10:11:01,021] [INFO] [fused_optimizer.py:345:_update_scale] Reducing dynamic loss scale from 32768.0 to 16384.0
 [2024-09-23 10:11:01,021] [INFO] [logging.py:96:log_dist] [Rank 0] Overflow detected. Skipping step. Attempted loss scale: 32768.0, reducing to 16384.0
 [2,  2400] loss: 1.209
@@ -718,13 +713,13 @@ Accuracy of truck : 44 %
 
 
 
-```
+```text
 root@YOUR-VM:/workspace/MS-AMP/examples# deepspeed cifar10_deepspeed.py --deepspeed --deepspeed_config ds_config_msamp.json
 ```
 
 
 
-```
+```text
   self._dummy_overflow_buf = get_accelerator().IntTensor([0])
 [2024-09-23 10:11:49,606] [INFO] [logging.py:96:log_dist] [Rank 0] Using DeepSpeed Optimizer param name adam as basic optimizer
 [2024-09-23 10:11:49,850] [INFO] [logging.py:96:log_dist] [Rank 0] DeepSpeed Basic Optimizer = DSAdam
@@ -1031,13 +1026,13 @@ Accuracy of truck : 49 %
 
 
 
-```
+```text
 root@YOUR-VM:/workspace/MS-AMP/examples# deepspeed cifar10_deepspeed.py --deepspeed --deepspeed_config ds_config_zero_msamp.json
 ```
 
 
 
-```
+```text
 2024-09-23 10:15:22,063] [INFO] [launch.py:165:main] Setting CUDA_VISIBLE_DEVICES=0
 [2024-09-23 10:15:24,031] [INFO] [real_accelerator.py:191:get_accelerator] Setting ds_accelerator to cuda (auto detect)
 [2024-09-23 10:15:26,103] [INFO] [comm.py:637:init_distributed] cdb=None
@@ -1351,13 +1346,13 @@ Accuracy of truck : 53 %
 
 
 
-```
+```text
 root@YOUR-VM:/workspace/MS-AMP/examples# deepspeed cifar10_deepspeed_te.py --deepspeed --deepspeed_config ds_config_zero_te_msamp.json
 ```
 
 
 
-```
+```python
 [2024-09-23 10:18:51,855] [INFO] [launch.py:165:main] Setting CUDA_VISIBLE_DEVICES=0
 [2024-09-23 10:18:55,480] [INFO] [real_accelerator.py:191:get_accelerator] Setting ds_accelerator to cuda (auto detect)
 [2024-09-23 10:18:56,235] [INFO] [comm.py:637:init_distributed] cdb=None

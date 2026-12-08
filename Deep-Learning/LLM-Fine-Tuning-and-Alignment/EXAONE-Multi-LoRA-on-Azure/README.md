@@ -1,10 +1,6 @@
 # vLLM Multi-LoRA Serving for EXAONE (LG Electronics) on Azure
 
-[![Area: Deep Learning](https://img.shields.io/badge/Area-Deep%20Learning-0078D4)](../../README.MD) ![Type: Code](https://img.shields.io/badge/Type-Code-2E7D32) ![Language: English · 中文](https://img.shields.io/badge/Language-English%20%C2%B7%20%E4%B8%AD%E6%96%87-8250DF) [![License: MIT](https://img.shields.io/badge/License-MIT-yellow)](../../../LICENSE)
-
-> **Author**: Xinyu Wei (魏新宇) — Microsoft AI Lead Senior System Engineer
-
-**English** | [中文](README-CN.md)
+Author: Xinyu Wei · [中文](README-CN.md) · back to the [LLM-Fine-Tuning-and-Alignment README](../README.md)
 
 This repository provides a **complete validation** of running LG AI Research's **EXAONE 3.5** model with **Multi-LoRA adapter serving** on Azure GPU VMs using vLLM. It covers model loading, LoRA adapter creation, multi-adapter concurrent serving, and performance benchmarking.
 
@@ -653,7 +649,7 @@ The following metrics were captured from the actual vLLM 0.15.1 server running E
 
 **LoRA-Specific Metrics** — `vllm:lora_requests_info` (Multi-LoRA exclusive):
 
-```
+```text
 vllm:lora_requests_info{max_lora="4",running_lora_adapters="medical",waiting_lora_adapters="medical"}
 vllm:lora_requests_info{max_lora="4",running_lora_adapters="customer_support,code,medical,legal",...}
 ```
@@ -777,7 +773,7 @@ spec:
 
 Understanding GPU memory allocation is critical for sizing the right Azure SKU:
 
-```
+```text
 Total GPU Memory Required =
     Base Model Weights (bf16)
   + KV Cache
@@ -826,7 +822,7 @@ Based on benchmarks in this repo (EXAONE 3.5 2.4B, 128 max_tokens):
 
 **Throughput estimation formula**:
 
-```
+```text
 Max concurrent requests ≈ available_kv_cache_memory / (avg_context_length × 2 × num_kv_heads × head_dim × num_layers × 2B)
 ```
 

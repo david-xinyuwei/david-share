@@ -1,10 +1,6 @@
 # AI 训练优化器选型
 
-[![Area: Deep Learning](https://img.shields.io/badge/Area-Deep%20Learning-0078D4)](../../README.MD) ![Type: Article](https://img.shields.io/badge/Type-Article-6E7781) ![Language: English · 中文](https://img.shields.io/badge/Language-English%20%C2%B7%20%E4%B8%AD%E6%96%87-8250DF) [![License: MIT](https://img.shields.io/badge/License-MIT-yellow)](../../../LICENSE)
-
-> **作者**: 魏新宇 (Xinyu Wei) — Microsoft AI Lead Senior System Engineer
-
-[English](readme.md) | **中文**
+作者：魏新宇 · [English](readme.md) · 返回 [LLM-Training-Fundamentals README](../README_CN.md)
 
 常见的优化器包括但不限于：  
 
@@ -25,7 +21,7 @@
 | **GPU** | NVIDIA A100 80GB PCIe |
 
 
-## AdamW 优化器的原理与显存消耗 
+## AdamW 优化器的原理与显存消耗
 
 训练时，AdamW 会跟踪两个关键参数：  
 
@@ -42,14 +38,14 @@
 
 总共需要额外存储 16.06B 个参数。每个参数占 4 字节（float32），因此优化器状态要消耗 16.06B × 4 = 64.24 GB 显存。  
 
-## Paged AdamW 优化器  
+## Paged AdamW 优化器
 
 Paged AdamW 是 AdamW 的一个变体，主要区别在于显存管理策略。它允许优化器状态在 GPU RAM 和 CPU RAM 之间切换，从而节省 GPU 显存。  
 
 - **内存管理的分页机制：** GPU 显存不足时，优化器状态会“分页”到 CPU 内存。这和操作系统的内存分页类似，只在需要时才传输数据。  
 - **优势：** 即使 GPU 显存有限，也能训练大模型。得益于 NVIDIA GPU 的统一内存技术，分页过程对性能的影响很小，能保证训练速度。  
   
-## 代码中可以指定的优化器列表  
+## 代码中可以指定的优化器列表
 
 训练时可以指定以下优化器：  
 
@@ -57,7 +53,7 @@ Paged AdamW 是 AdamW 的一个变体，主要区别在于显存管理策略。�
 
 
 
-## 应对显存消耗的技术：量化与分页  
+## 应对显存消耗的技术：量化与分页
 
 为了有效控制 AdamW 优化器的高显存消耗，可以采用以下两种技术：  
 
@@ -73,7 +69,7 @@ Paged AdamW 是 AdamW 的一个变体，主要区别在于显存管理策略。�
      - **高效：** 比手动卸载到 CPU 更高效，不需要显式管理数据传输。  
      - **灵活：** GPU 显存充足时，优化器状态完全留在 GPU 显存中，几乎没有性能开销。  
 
-## 实验结果与分析  
+## 实验结果与分析
 
 我们在 A100 GPU 上测试了不同的优化器配置，结果如下：  
 
@@ -85,10 +81,10 @@ Paged AdamW 是 AdamW 的一个变体，主要区别在于显存管理策略。�
   
 - **Paged 优化器的训练耗时：** paged 优化器对训练时间的影响不大。由于 8-bit 量化状态占用的显存更小，Paged AdamW 8-bit 甚至比 Paged AdamW 32-bit 跑得更快。  
 
-  ![图片](images/wx-138ab5adb015.webp)
+  <img src="images/wx-138ab5adb015.webp" width="900" alt="Paged 优化器的训练耗时： paged 优化器对训练时间的影响不大。由于 8-bit 量化状态占用的显存更小，Paged AdamW 8-bit 甚至比 Paged AdamW 32-bit 跑得更快。">
 
-  ![图片](images/wx-9e315cbc2350.webp)
-## 总结  
+  <img src="images/wx-9e315cbc2350.webp" width="900" alt="实验结果与分析：配图">
+## 总结
 
 - **AdamW 优化器：** 训练大模型时表现好，但显存消耗高是主要瓶颈。  
 - **8-bit 量化：** 降低优化器状态的精度，大幅减少显存占用，对训练效果的影响很小。  
@@ -98,7 +94,7 @@ Paged AdamW 是 AdamW 的一个变体，主要区别在于显存管理策略。�
 
 ## 测试代码
 训练代码：
-```
+```python
 def fine_tune_llama(model_name, optim, bs, gs):
   #Tokenizer
   tokenizer = AutoTokenizer.from_pretrained(model_name, use_fast=True)
@@ -153,19 +149,19 @@ def fine_tune_llama(model_name, optim, bs, gs):
  )
 ```
 
-```
+```text
 fine_tune_llama("meta-llama/Llama-3.1-8B", "adamw_torch", 1, 32)    
 ```
 
-```
+```text
 fine_tune_llama("meta-llama/Llama-3.1-8B", "paged_adamw_32bit", 1, 32)
 ```
 
-```
+```text
 fine_tune_llama("meta-llama/Llama-3.1-8B", "adamw_8bit", 1, 32)
 ```
 
-```
+```text
 fine_tune_llama("meta-llama/Llama-3.1-8B", "paged_adamw_8bit", 1, 32)
 ```
 

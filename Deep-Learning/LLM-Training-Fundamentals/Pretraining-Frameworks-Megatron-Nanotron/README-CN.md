@@ -1,11 +1,6 @@
 # 预训练框架：Megatron-DeepSpeed 与 Nanotron
 
-[![Area: Deep Learning](https://img.shields.io/badge/Area-Deep%20Learning-0078D4)](../../README.MD) ![Type: Article](https://img.shields.io/badge/Type-Article-6E7781) ![Language: English · 中文](https://img.shields.io/badge/Language-English%20%C2%B7%20%E4%B8%AD%E6%96%87-8250DF) [![License: MIT](https://img.shields.io/badge/License-MIT-yellow)](../../../LICENSE)
-
-> **作者**: 魏新宇 (Xinyu Wei) — Microsoft AI Lead Senior System Engineer
-
-[English](README.MD) | **中文**
-
+作者：魏新宇 · [English](README.MD) · 返回 [LLM-Training-Fundamentals README](../README_CN.md)
 
 ## 概述
 
@@ -33,10 +28,10 @@ GPT-2 的预训练，是指用大量无标注的文本数据训练 GPT 模型，
 
 Azure GPU VM：
 
-![图片](images/wx-de355bbb454d.webp)
+<img src="images/wx-de355bbb454d.webp" width="900" alt="Azure GPU VM">
 
 安装 docker：
-```
+```text
 #apt-get install nvidia-container-toolkit 
 
 #systemctl restart docker
@@ -46,24 +41,24 @@ Azure GPU VM：
 #docker exec -it megatron-deepspeed bash
 ```
 
-![图片](images/wx-b6df9f02be6a.webp)
+<img src="images/wx-b6df9f02be6a.webp" width="900" alt="环境准备：配图">
 
 安装 Megatron-DeepSpeed 框架：
-```
+```bash
 git clone https://github.com/bigscience-workshop/Megatron-DeepSpeed
 cd Megatron-DeepSpeed
 pip install -r requirements.txt
 ```
 
 ### 准备训练数据
-```
+```bash
 wget https://huggingface.co/bigscience/misc-test-data/resolve/main/stas/oscar-1GB.jsonl.xz
 wget https://s3.amazonaws.com/models.huggingface.co/bert/gpt2-vocab.json
 wget https://s3.amazonaws.com/models.huggingface.co/bert/gpt2-merges.txt
 xz -d oscar-1GB.jsonl.xz
 ```
 执行以下命令预处理数据：
-```
+```bash
 python3 tools/preprocess_data.py \
     --input oscar-1GB.jsonl \
     --output-prefix meg-gpt2 \
@@ -75,10 +70,10 @@ python3 tools/preprocess_data.py \
     --workers 8
 ```
 
-![图片](images/wx-6abce545d2f6.webp)
+<img src="images/wx-6abce545d2f6.webp" width="900" alt="准备训练数据：配图">
 
 执行以下命令，把处理好的数据移到 data 目录。
-```
+```bash
 mkdir data
 cp meg-gpt2* ./data
 cp gpt2* ./data
@@ -86,10 +81,10 @@ cp gpt2* ./data
 
 ### 创建预训练脚本
 
-```
+```text
 #vim pretrain_gpt2.sh
 ```
-```
+```bash
 #! /bin/bash
 
 # Runs the "345M" parameter model
@@ -143,25 +138,25 @@ python -m torch.distributed.launch $DISTRIBUTED_ARGS \
 ```
 
 Megatron 源码中有一个断言（assertion）需要注释掉，代码才能正常运行。
-```
+```text
 #vim /workspace/Megatron-DeepSpeed/megatron/model/fused_softmax.py +191
 ```
-![图片](images/wx-1fcc6427eebe.webp)
+<img src="images/wx-1fcc6427eebe.webp" width="900" alt="创建预训练脚本：配图">
 
 
 
 ### 运行预训练
-```
+```text
 #nohup sh ./pretrain_gpt2.sh & disown
 #tail -f nohup.out
 ```
 
-![图片](images/wx-a29e6f434d38.webp)
+<img src="images/wx-a29e6f434d38.webp" width="900" alt="运行预训练：配图">
 
-![图片](images/wx-174ecf4a63f9.webp)
+<img src="images/wx-174ecf4a63f9.webp" width="900" alt="运行预训练：配图">
 
 如果要终止进程：
-```
+```text
 ps -ef | awk '/pretrain_gpt/ {print $2}' | xargs kill -9
 ```
 
@@ -169,7 +164,7 @@ ps -ef | awk '/pretrain_gpt/ {print $2}' | xargs kill -9
 ### 训练优化：提高并发度
 
 修改预训练脚本：
-```
+```text
 root@gpuvm:/workspace/Megatron-DeepSpeed# vi ./pretrain_gpt2.sh
 
 - GPUS_PER_NODE=4
@@ -177,26 +172,26 @@ root@gpuvm:/workspace/Megatron-DeepSpeed# vi ./pretrain_gpt2.sh
 - --pipeline-model-parallel-size 1
 ```
 可以看到四块 GPU 同时在工作：
-```
+```text
 #nohup sh ./pretrain_gpt2.sh & disown
 tail -f nohup.out
 ```
-![图片](images/wx-42aa76ea5895.webp)
+<img src="images/wx-42aa76ea5895.webp" width="900" alt="训练优化：提高并发度：配图">
 
 
 
 ### 使用 DeepSpeed ZeRO
 上一节通过提高并发度加快了训练速度，但没有启用 DeepSpeed。这次我们来调整脚本。
 
-```
+```text
 root@gpuvm:/workspace/Megatron-DeepSpeed/checkpoints/gpt2# rm -rf ./*
 root@gpuvm:/workspace/Megatron-DeepSpeed/checkpoints/gpt2# cd ../..
 
 ```
-```
+```text
 #vim pretrain_gpt2.sh
 ```
-```
+```bash
 !/bin/bash
 # Adapted to use deepspeed on a single node
 # Multi-node will require either a `hostfile` or switching to `torch.distributed.launch`
@@ -260,10 +255,10 @@ echo $CMD
 
 $CMD
 ```
-```
+```text
 root@gpuvm:/workspace/Megatron-DeepSpeed# cat  deepspeed_config.json
 ```
-```
+```json
 {
 "fp16": {
 "enabled": true
@@ -286,20 +281,20 @@ root@gpuvm:/workspace/Megatron-DeepSpeed# cat  deepspeed_config.json
 
 可以查看 pretrain_gpt.py 的内容：
 
-```
+```text
 root@gpuvm:/workspace/Megatron-DeepSpeed# vi pretrain_gpt.py
 ```
-![图片](images/wx-c2b52026e34e.webp)
+<img src="images/wx-c2b52026e34e.webp" width="897" alt="使用 DeepSpeed ZeRO：配图">
 
 训练过程中：
 
-![图片](images/wx-6ea6265218d5.webp)
+<img src="images/wx-6ea6265218d5.webp" width="900" alt="训练过程中">
 
 
 
 ### 验证训练效果
 
-**![图片](images/wx-f6aee773848f.webp)**
+**<img src="images/wx-f6aee773848f.webp" width="900" alt="验证训练效果：配图">**
 
 - 训练迭代次数：模型完成了 5000 次训练迭代。
 - 学习率：学习率为 1.500E-04，表示模型学习的速度。
@@ -311,10 +306,10 @@ root@gpuvm:/workspace/Megatron-DeepSpeed# vi pretrain_gpt.py
 - 没有出现梯度爆炸或梯度消失：日志中既没有跳过的迭代（number of skipped iterations），也没有 NaN 迭代（number of nan iterations）。
 生成的模型 checkpoint 路径设为 /workspace/Megatron-DeepSpeed/checkpoints/gpt2。
 
-```
+```text
 # ll ./checkpoints/gpt2
 ```
-![图片](images/wx-6a3bb68cf090.webp)
+<img src="images/wx-6a3bb68cf090.webp" width="900" alt="验证训练效果：配图">
 
 
 
@@ -351,11 +346,11 @@ Nanotron (https://github.com/huggingface/nanotron.git) 是一个用于预训练 
 
 Nanotron 目前支持多种并行技术：
 
-![图片](images/wx-1c54ed563af4.webp)
+<img src="images/wx-1c54ed563af4.webp" width="823" alt="Nanotron 目前支持多种并行技术">
 
 它的路线图（roadmap）上也都是非常有用的功能。我个人感觉 FSDP 很快就会集成进来。
 
-![图片](images/wx-1f75323677af.webp)
+<img src="images/wx-1f75323677af.webp" width="495" alt="它的路线图（roadmap）上也都是非常有用的功能。我个人感觉 FSDP 很快就会集成进来。">
 
 
 
@@ -363,7 +358,7 @@ Nanotron 目前支持多种并行技术：
 
 安装比较简单，参考仓库中的安装步骤即可。
 
-```
+```bash
 # Requirements: Python>=3.10
 git clone https://github.com/huggingface/nanotron
 cd nanotron
@@ -380,11 +375,11 @@ pip install triton "flash-attn>=2.5.0" --no-build-isolation
 
 我的实验环境是单卡 H100。我对示例脚本稍作修改，然后预训练了 tiny_llama。
 
-```
+```text
 #cat config_tiny_llama-david.yaml
 ```
 
-```
+```yaml
 checkpoints:
   checkpoint_interval: 10
   checkpoints_path: checkpoints
@@ -508,13 +503,13 @@ tokens:
 
 执行训练：
 
-```
+```text
 #CUDA_DEVICE_MAX_CONNECTIONS=1 torchrun --nproc_per_node=1 run_train.py --config-file examples/config_tiny_llama-david.yaml
 ```
 
 训练过程：
 
-```
+```python
 [rank0]:[W831 14:37:22.051704988 ProcessGroupNCCL.cpp:4049] [PG ID 0 PG GUID 0 Rank 0]  using GPU 0 to perform barrier as devices used by this process are currently unknown. This can potentially cause a hang if this rank to GPU mapping is incorrect.Specify device_ids in barrier() to force use of a particular device,or call init_process_group() with a device_id.
 08/31/2024 14:37:22 [INFO|DP=0|PP=0|TP=0]: Config:
 08/31/2024 14:37:22 [INFO|DP=0|PP=0|TP=0]: Config(general=GeneralArgs(project='debug',
@@ -708,13 +703,13 @@ Saving weights: 100%|███████████████████�
 
 ### 运行推理
 
-```
+```bash
 torchrun --nproc_per_node=1 run_generate.py --ckpt-path checkpoints/10/ --tp 1 --pp 1
 ```
 
 训练期间的 GPU 资源消耗：
 
-![图片](images/wx-bd295055072a.webp)
+<img src="images/wx-bd295055072a.webp" width="900" alt="训练期间的 GPU 资源消耗">
 
 ---
 

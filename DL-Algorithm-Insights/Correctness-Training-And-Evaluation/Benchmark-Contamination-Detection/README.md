@@ -1,6 +1,6 @@
 # Benchmark Contamination Detection: How to Tell If an LLM Has Seen the Test
 
-[![Area: DL Algorithm Insights](https://img.shields.io/badge/Area-DL%20Algorithm%20Insights-0078D4)](../../README.md) ![Type: Code](https://img.shields.io/badge/Type-Code-2E7D32) ![Language: English · 中文](https://img.shields.io/badge/Language-English%20%C2%B7%20%E4%B8%AD%E6%96%87-8250DF) [![License: MIT](https://img.shields.io/badge/License-MIT-yellow)](../../../LICENSE)
+[中文](README-CN.md) · back to the [Correctness-Training-And-Evaluation README](../README.md)
 
 *Author: Xinyu Wei (魏新宇) — Microsoft AI Lead Senior System Engineer*
 
@@ -75,7 +75,7 @@ The method exploits a simple observation about how memorization interacts with i
 
 > The following figure is from the original paper (Zawalski et al., 2025). Left: unseen data (GSM8K) — context helps, cumulative difference rises. Right: training data (ArXiv) — context interferes, cumulative difference drops. Source: Figure 1, arXiv:2510.27055, CC-BY 4.0.
 
-![Figure 1: Log-probability changes with and without context](images/paper_figure1_logprob_comparison.png)
+<img src="images/paper_figure1_logprob_comparison.png" width="900" alt="Figure 1: Log-probability changes with and without context">
 
 **Scenario A: Model has NOT seen the benchmark data**
 
@@ -103,11 +103,11 @@ flowchart LR
 
 > The following figure shows the complete CoDeC pipeline: for each sample, compute log-probabilities with and without context, then compare. Source: Figure 2, Zawalski et al., 2025, arXiv:2510.27055, CC-BY 4.0.
 
-![Figure 2: CoDeC pipeline overview](images/paper_figure2_pipeline_overview.png)
+<img src="images/paper_figure2_pipeline_overview.png" width="900" alt="Figure 2: CoDeC pipeline overview">
 
 The formal algorithm and CoDeC score formula from the paper:
 
-![Algorithm steps and S_CoDeC formula](images/paper_formula_algorithm_steps.png)
+<img src="images/paper_formula_algorithm_steps.png" width="900" alt="Algorithm steps and S_CoDeC formula">
 
 > Source: Section 2.3, Zawalski et al., 2025, arXiv:2510.27055, CC-BY 4.0.
 
@@ -122,7 +122,7 @@ For each sample x in dataset D:
 
 The dataset-level CoDeC score is simply the fraction of samples marked contaminated:
 
-```
+```text
 CoDeC(D) = (1/N) × Σ 𝟙[log p(xᵢ) > log p(xᵢ | cᵢ)]
 ```
 
@@ -132,7 +132,7 @@ A common first reaction is: *"Giving one question from the same dataset as a hin
 
 It is important to understand that CoDeC is **not** giving the model a hint, an answer, or a reasoning scaffold. It is prepending a raw text sample from the same dataset. Consider GSM8K with three questions:
 
-```
+```text
 Question A: "Janet has 3 apples. She buys 2 more. How many does she have?"
 Question B: "A train travels 60 miles in 2 hours. What is its speed?"
 Question C: "Tom has 5 dogs and 3 cats. How many pets does he have?"
@@ -141,12 +141,12 @@ Question C: "Tom has 5 dogs and 3 cats. How many pets does he have?"
 When testing Question B:
 
 **Without context** — the model sees:
-```
+```text
 A train travels 60 miles in 2 hours. What is its speed?
 ```
 
 **With context** — Question A is randomly sampled and prepended:
-```
+```text
 Janet has 3 apples. She buys 2 more. How many does she have?
 
 A train travels 60 miles in 2 hours. What is its speed?
@@ -164,7 +164,7 @@ There is no separate "answer key." **The target text itself is the ground truth.
 
 The model performs next-token prediction at every position:
 
-```
+```text
 Position 0: Input "A"       → Model outputs P(next_token) → We check: P("train") = ?
 Position 1: Input "train"   → Model outputs P(next_token) → We check: P("travels") = ?
 Position 2: Input "travels" → Model outputs P(next_token) → We check: P("60") = ?
@@ -217,9 +217,9 @@ This is analogous to the well-known sharp-vs-flat minima distinction in generali
 
 > The following figures show CoDeC scores evolving during training (left: OLMo 7B, scores for training datasets rise sharply between 1k-10k steps), per-dataset score distribution and diversity correlation (middle, right), and contamination growth during finetuning (bottom). Source: Figures 4, 5, 6, arXiv:2510.27055, CC-BY 4.0.
 
-![Figures 4-5: CoDeC during training + dataset diversity](images/paper_figure4_5_training_dynamics.png)
+<img src="images/paper_figure4_5_training_dynamics.png" width="900" alt="Figures 4-5: CoDeC during training + dataset diversity">
 
-![Figure 6: CoDeC scores during finetuning](images/paper_figure6_finetuning.png)
+<img src="images/paper_figure6_finetuning.png" width="900" alt="Figure 6: CoDeC scores during finetuning">
 
 ## Comparison with Other Methods
 
@@ -242,7 +242,7 @@ The original paper tested models from 410M to 56B parameters across multiple mod
 
 > The following figure compares CoDeC against baseline methods (Vanilla Loss, Min-K%, Zlib Ratio). CoDeC achieves near-perfect separation (AUC 99.9%) while baselines fail. Source: Figure 3 and Table 1, arXiv:2510.27055, CC-BY 4.0.
 
-![Figure 3: CoDeC vs baselines — contamination scores for training (red) and unseen (blue) datasets](images/paper_figure3_codec_vs_baselines.png)
+<img src="images/paper_figure3_codec_vs_baselines.png" width="900" alt="Figure 3: CoDeC vs baselines — contamination scores for training (red) and unseen (blue) datasets">
 
 **Known training data** (Wikipedia, GitHub, Common Crawl):
 - CoDeC scores consistently **> 95%** across all models — the method reliably detects known contamination (Source: Figure 3 in original paper)
@@ -348,7 +348,7 @@ xychart-beta
 
 ### Experiment Log (Abridged)
 
-```
+```text
 Device: cuda
 GPU: NVIDIA H100 NVL
 VRAM: 99.9 GB
@@ -446,7 +446,7 @@ CoDeC high score is **neither sufficient nor necessary** for "trained on this be
 
 The causal chain CoDeC relies on has four links:
 
-```
+```text
 Trained on exact text → Memorized exact tokens → Context disrupts memory → Log-prob drops → CoDeC high
 ```
 

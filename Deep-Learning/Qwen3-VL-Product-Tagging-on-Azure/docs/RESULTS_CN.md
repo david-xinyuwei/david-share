@@ -1,6 +1,6 @@
 # Azure 上的 Qwen3-VL 商品理解与结构化打标：完整工程指南与基准测试结果
 
-[English](RESULTS.md) · 返回 [README](../README-CN.md)（[English README](../README.md)）
+[English](RESULTS.md) · 返回 [README](../README-CN.md)
 
 面向时尚零售的 VLM 工程实践：输入商品图片和文本，输出可直接落库的结构化 JSON 标签。
 
@@ -18,7 +18,7 @@
 
 下面这张图描述了整条 pipeline 的核心数据流，第 3 章会按阶段展开说明。
 
-![架构总览](../images/solution_architecture.png)
+<img src="../images/solution_architecture.png" width="900" alt="架构总览">
 
 ---
 
@@ -139,7 +139,7 @@ Schema 必须在训练前定好。如果 taxonomy（标签分类体系）在微�
 
 ### 2.2 上线前五道检查
 
-![上线前五道检查](../images/quality_gates_cn.png)
+<img src="../images/quality_gates_cn.png" width="900" alt="上线前五道检查">
 
 VLM 商品打标不能只看接口是否返回 200。每个模型进入下一阶段前，都要先过五道检查：先确认它真的看了图片，再确认输出能进系统，然后才比较业务质量、服务能力和版本稳定性。
 
@@ -215,7 +215,7 @@ Decoder LoRA 训练需要图文配对数据和 ground-truth（人工标注的正
 
 ### 2.6 真实输入图片与分析样例
 
-![Real input examples](../images/real_input_examples.png)
+<img src="../images/real_input_examples.png" width="900" alt="Real input examples">
 
 本 repo 附带了真实的开源输入图片，不只是汇总指标表格。下面两个样例来自 Fashionpedia reference dataset（详见 [`data/sample_analysis_examples.json`](../data/sample_analysis_examples.json)）。通过这些样例，可以直接看到模型看了哪张图、正确标签是什么、微调前后输出有什么变化。
 
@@ -299,7 +299,7 @@ VLM 吞吐直接跟 visual token 数量挂钩。Qwen3-VL 动态分片，图片�
 
 ### 4.1 微调实验结果
 
-![Fine-tuning evidence](../images/fine_tuning_evidence.png)
+<img src="../images/fine_tuning_evidence.png" width="900" alt="Fine-tuning evidence">
 
 以下数据来自一个小规模受控实验：200 张训练图、50 张验证图、prompt 不给 category hint（类目提示）、parser 和 decoding 参数完全固定。
 
@@ -425,7 +425,7 @@ llamafactory-cli train configs/qwen3vl_t1_qlora_fashionpedia.yaml
 
 H100 NVL 上 5-step 训练的终端输出：
 
-```
+```text
 [INFO] Loading model Qwen/Qwen3-VL-8B-Instruct ...
 [INFO] trainable params: 20,971,520 || all params: 8,309,755,904 || trainable%: 0.2524
 [INFO] ***** Running training *****
@@ -574,7 +574,7 @@ Delta（runtime − merged），两 adapter 的 warm-run 稳态结果：
 
 ### 5.1 引擎对比：vLLM vs SGLang
 
-![Inference evidence](../images/inference_evidence.png)
+<img src="../images/inference_evidence.png" width="900" alt="Inference evidence">
 
 下面是一组短输出 VLM serving benchmark。所有请求使用同一张 base64 图片、同一个 prompt、同一个 `max_tokens` 和同一个 parser。这组测试用来对比 engine 的 serving 行为，不代表最终的业务质量。
 
@@ -756,7 +756,7 @@ python scripts/run_openai_vlm_bench.py \
 
 **vLLM 启动日志**（关键行，用来确认加载正确）：
 
-```
+```text
 INFO:     Loading model Qwen/Qwen3-VL-8B-Instruct-FP8 ...
 INFO:     Model loaded in 18.3s
 INFO:     Using FlashAttention-3 backend (H100)
@@ -788,7 +788,7 @@ python scripts/batch_infer_openai_compatible.py \
 | **TensorRT-LLM** | 后续深度优化 | NVIDIA GPU 上有更高优化空间 | Multimodal dynamic shape 工程成本更高 |
 | **LMDeploy** | Qwen 生态备选 | 部分 Qwen 部署效果好 | 需要验证 Azure 运维适配 |
 
-```
+```text
 从 vLLM 开始
   ├── Q0–Q3 全过？ → 锁定为生产 baseline
   └── Q3 latency 不达标？
@@ -812,7 +812,7 @@ python scripts/batch_infer_openai_compatible.py \
 
 ### 6.1 量化 Tournament 结果
 
-![Quantization evidence](../images/quantization_evidence.png)
+<img src="../images/quantization_evidence.png" width="900" alt="Quantization evidence">
 
 这组量化对比使用同一批验证 prompt 和业务指标。目标不是找最快的量化方案，而是找"够快、同时还能通过 Q0-Q2 业务门槛"的方案。
 
@@ -882,7 +882,7 @@ PASS 输出：`Q0_PASS: image content observed in model output`。如果输出 `
 
 三个候选在 Q0 就挂了（AutoRound-AWQ、AutoRound-GPTQ、NVFP4-FP8）：vLLM 返回 HTTP 400 或启动就崩。启动错误日志：
 
-```
+```text
 ERROR: Model architecture AutoRoundQwen3VLForConditionalGeneration is not supported.
 ```
 

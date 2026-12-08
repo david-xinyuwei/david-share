@@ -45,7 +45,7 @@ Where they come from: all GPU measurements come from one Azure `NC40ads H100 v5`
 
 ### Result 1: decoder fine-tuning raises detail-tag F1 from 45.53% to 78.11%
 
-![Fine-tuning evidence showing T0 base, T1 decoder QLoRA, and T3 vision+decoder metric cards, bar comparison, training format, and before/after sample tags](images/fine_tuning_evidence.png)
+<img src="images/fine_tuning_evidence.png" width="900" alt="Fine-tuning evidence showing T0 base, T1 decoder QLoRA, and T3 vision+decoder metric cards, bar comparison, training format, and before/after sample tags">
 
 | Fine-tuning stage (50 Fashionpedia validation images, no category hint) | Train images | Epochs | JSON | Category acc. | Detail F1 | Co-garment F1 | P50 / P95 (ms) |
 |---|---:|---:|---:|---:|---:|---:|---:|
@@ -75,7 +75,7 @@ Detail F1 flipped direction across adapters (-1.65 pp on 5e, +1.23 pp on 1e), wi
 
 ### Result 3: vLLM 0.20.2 outscales SGLang 0.5.11 by 3.6x in BF16 base64 serving
 
-![Inference evidence comparing vLLM BF16, vLLM FP8, and SGLang 0.5.11 base64 throughput curves plus vLLM FP8 resolution sweep](images/inference_evidence.png)
+<img src="images/inference_evidence.png" width="900" alt="Inference evidence comparing vLLM BF16, vLLM FP8, and SGLang 0.5.11 base64 throughput curves plus vLLM FP8 resolution sweep">
 
 On 13 May 2026, engine scaling was measured first on a short-output (~33 tokens) base64 sweep to isolate serving throughput, and separately on the full structured-tagging workload (~106–114 output tokens):
 
@@ -95,7 +95,7 @@ Limits and vLLM ablations from the same 13 May 2026 sweep ([docs/RESULTS.md §5.
 
 ### Result 4: official FP8 ranks first among 14 quantization candidates, while dynamic FP8 fails Q2
 
-![Quantization evidence comparing detail-tag F1, tournament metrics, official FP8 champion decision, and rejected dynamic FP8 failure](images/quantization_evidence.png)
+<img src="images/quantization_evidence.png" width="900" alt="Quantization evidence comparing detail-tag F1, tournament metrics, official FP8 champion decision, and rejected dynamic FP8 failure">
 
 | Quantization candidate (14 tested, 50 Fashionpedia validation images) | Method | Category acc. | Detail F1 | Co-garment F1 | MAE | Within 50% | P50 (ms) | Decision |
 |---|---|---:|---:|---:|---:|---:|---:|---|
@@ -126,7 +126,7 @@ Caveats: GPT-5.4 models are zero-shot over Azure OpenAI network endpoints, where
 
 ## Schema-first gates and production sizing
 
-![Five VLM product tagging release gates Q0 through Q4: image-observed smoke, schema gate, quality gate, serving gate, and drift gate](images/quality_gates.png)
+<img src="images/quality_gates.png" width="900" alt="Five VLM product tagging release gates Q0 through Q4: image-observed smoke, schema gate, quality gate, serving gate, and drift gate">
 
 Do not promote a VLM endpoint on HTTP 200 or low P50 latency alone. Require all five gates in order (`Q0` image-observed smoke -> `Q1` JSON schema compliance against [`schemas/product_tag.schema.json`](schemas/product_tag.schema.json) -> `Q2` business metrics -> `Q3` concurrent serving SLA -> `Q4` hard-sample drift regression; checklist in [VALIDATION_CHECKLIST.md](VALIDATION_CHECKLIST.md)). Recommended H100 baseline from the 12–19 May 2026 tests:
 

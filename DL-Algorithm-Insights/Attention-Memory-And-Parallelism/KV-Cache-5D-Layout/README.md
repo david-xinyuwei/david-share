@@ -1,6 +1,6 @@
 # 5D KV Cache: Precision, Paging, and Memory Layout Are Not the Same Thing
 
-[![Area: DL Algorithm Insights](https://img.shields.io/badge/Area-DL%20Algorithm%20Insights-0078D4)](../../README.md) ![Type: Code](https://img.shields.io/badge/Type-Code-2E7D32) ![Language: English · 中文](https://img.shields.io/badge/Language-English%20%C2%B7%20%E4%B8%AD%E6%96%87-8250DF) [![License: MIT](https://img.shields.io/badge/License-MIT-yellow)](../../../LICENSE)
+[中文](README-CN.md) · back to the [Attention-Memory-And-Parallelism README](../README.md)
 
 > **Series**: DL-Algorithm-Insights | **Author**: Xinyu Wei — Microsoft AI Lead Senior System Engineer
 
@@ -30,7 +30,7 @@ They are easily mistaken for one single optimization. In fact each term answers 
 | 5D layout | In what order is one page of KV data arranged in memory? |
 | AITER, FlyDSL, FA3 | Which kernel reads and computes this data? |
 
-![Four layers](images/fig1-four-layers.png)
+<img src="images/fig1-four-layers.png" width="900" alt="Four layers">
 
 *Figure 1: The four terms belong to four different layers*
 
@@ -180,7 +180,7 @@ Think of it as a forklift pallet: the pallet is a fixed 16 bytes wide, so the sm
 | FP8 | 1 | 16 |
 | BF16 / FP16 | 2 | 8 |
 
-![Vector width](images/fig3-vector-width.png)
+<img src="images/fig3-vector-width.png" width="900" alt="Vector width">
 
 *Figure 2: X is determined by 16 bytes divided by the element size*
 
@@ -235,7 +235,7 @@ content: t0d2  t0d3  t1d2  t1d3  t2d2  t2d3  t3d2  t3d3
          \________ d2, d3 of all tokens ________/
 ```
 
-![NHD versus 5D](images/fig2-nhd-vs-5d.png)
+<img src="images/fig2-nhd-vs-5d.png" width="900" alt="NHD versus 5D">
 
 *Figure 3: The same 16 elements, color denotes the token, only the address order changed*
 
@@ -259,7 +259,7 @@ The two steps access K and V differently. Based on the shapes and index formulas
 - The K layout splits `head_dim` into `D/X` and `X`, so the head vector required by the dot product is chunked at a fixed width.
 - The V layout splits the in-page token position into `P/X` and `X`, so Value aggregation can read token blocks.
 
-![K versus V slicing](images/fig4-k-vs-v.png)
+<img src="images/fig4-k-vs-v.png" width="900" alt="K versus V slicing">
 
 *Figure 4: K is sliced along head_dim, V along token position*
 
@@ -354,7 +354,7 @@ what it actually gets:  t0d0  t0d1  t1d0  t1d1
                                     these two belong to token1
 ```
 
-![Wrong layout](images/fig5-wrong-layout.png)
+<img src="images/fig5-wrong-layout.png" width="900" alt="Wrong layout">
 
 *Figure 5: A Draft reading 5D data as NHD pulls in token1's data*
 

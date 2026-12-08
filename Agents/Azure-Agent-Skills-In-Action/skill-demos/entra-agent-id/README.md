@@ -1,5 +1,7 @@
 # entra-agent-id Skill — Live Demo
 
+Back to the [Azure-Agent-Skills-In-Action README](../../README.md)
+
 > Generated using the `entra-agent-id` skill from
 > [microsoft/skills](https://github.com/microsoft/skills/tree/main/.github/skills/entra-agent-id).
 

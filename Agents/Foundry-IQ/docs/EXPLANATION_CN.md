@@ -1,6 +1,6 @@
 # Foundry IQ - Azure AI Search 知识检索指南
 
-[English](EXPLANATION.md) · 返回 [中文 README](../README-CN.md) · [English README](../README.md)
+[English](EXPLANATION.md) · 返回 [README](../README-CN.md)
 
 > **Foundry IQ** 是微软在 Ignite 2025 发布的下一代 RAG 方案 —— 一个**统一的智能体知识层**。它是智能体获取知识的单一端点，通过自动化的数据源路由和高级 Agentic 检索提供更好的上下文，同时尊重用户权限。
 
@@ -21,7 +21,7 @@
 
 ---
 
-## 🎯 Foundry IQ 概述（核心概念）
+## Foundry IQ 概述（核心概念）
 
 ### 痛点：每个项目都要交 RAG 税
 
@@ -53,7 +53,7 @@
 
 ### 核心价值主张
 
-```
+```text
 ┌────────────────────────────────────────────────────────────────────────────┐
 │                        传统 RAG（每个项目都要做）                           │
 ├────────────────────────────────────────────────────────────────────────────┤
@@ -78,7 +78,7 @@
 
 ---
 
-## 📌 Foundry IQ 是什么？（实体定义）
+## Foundry IQ 是什么？（实体定义）
 
 > ⚠️ **重要澄清**：Foundry IQ **不是**独立的 Azure 产品、服务或 SDK。
 
@@ -106,7 +106,7 @@
 
 ---
 
-## 🚀 为什么选择 Foundry IQ？（Agentic 检索）
+## 为什么选择 Foundry IQ？（Agentic 检索）
 
 单次 RAG（一个查询只命中一个索引一次）在以下情况会很快遇到瓶颈：
 - **模糊查询** - 不清楚用户真正想要什么
@@ -117,7 +117,7 @@
 
 Foundry IQ 使用 **Agentic 检索引擎**，将检索视为**推理任务**，而不仅仅是关键词查找：
 
-```
+```text
 ┌─────────────────────────────────────────────────────────────────┐
 │                      Agentic 检索引擎                            │
 ├─────────────────────────────────────────────────────────────────┤
@@ -200,11 +200,11 @@ Foundry IQ 使用 **Agentic 检索引擎**，将检索视为**推理任务**，�
 
 ---
 
-## 🧠 技术架构
+## 技术架构
 
 ### 系统架构图
 
-```
+```text
 ┌─────────────────────────────────────────────────────────────────────────┐
 │                        Azure AI Search 服务                              │
 │                    (知识存储 API - 2025-11-01-preview)                   │
@@ -261,7 +261,7 @@ Foundry IQ 支持 **6 种**知识源类型：
 | **远程 SharePoint** | `remoteSharePoint` | SharePoint 直接查询（无索引） | 不适用 | ✅ 实时 |
 | **网页** | `web` | 通过必应搜索互联网 | 不适用 | ✅ 实时 |
 
-### ⚠️ Web 知识源：底层实现揭秘
+### Web 知识源：底层实现揭秘
 
 > **关键发现**：Web 知识源**不是**简单的 API 封装，它底层使用的是 **Grounding with Bing Search** 服务。
 
@@ -277,7 +277,7 @@ Foundry IQ 支持 **6 种**知识源类型：
 
 **计费**：Web 知识源查询按 [Grounding with Bing Search 定价](https://azure.microsoft.com/pricing/details/ai-services/) 计费。
 
-### ⚠️ 数据边界警告（合规性）
+### 数据边界警告（合规性）
 
 > 🔴 **企业客户注意**：
 >
@@ -293,7 +293,7 @@ Foundry IQ 支持 **6 种**知识源类型：
 
 ---
 
-## 🚀 快速开始
+## 快速开始
 
 ### 第一步：克隆演示仓库
 
@@ -356,7 +356,7 @@ npm run dev
 
 ---
 
-## 📡 API 详解
+## API 详解
 
 ### 知识源 API
 
@@ -451,7 +451,7 @@ curl -X POST "https://<搜索服务>.search.windows.net/knowledgebases('<名称>
 
 ---
 
-## ⚠️ 踩坑记录
+## 踩坑记录
 
 ### 1. API 字段名：`type` → `kind`
 
@@ -471,7 +471,7 @@ curl -X POST "https://<搜索服务>.search.windows.net/knowledgebases('<名称>
 **原因**：使用 AccountKey 格式，但存储账户禁用了密钥访问
 
 **解决**：使用 ResourceId 格式：
-```
+```text
 ResourceId=/subscriptions/{订阅ID}/resourceGroups/{资源组}/providers/Microsoft.Storage/storageAccounts/{存储账户}
 ```
 
@@ -495,7 +495,7 @@ rsync -av --exclude='.next' --exclude='node_modules' ./ ~/project/
 
 ---
 
-## 📊 测试验证
+## 测试验证
 
 ### 测试环境
 
@@ -531,7 +531,7 @@ rsync -av --exclude='.next' --exclude='node_modules' ./ ~/project/
 
 ---
 
-## 🔗 参考资料
+## 参考资料
 
 - **演示仓库**：[farzad528/azure-ai-search-knowledge-retrieval-demo](https://github.com/farzad528/azure-ai-search-knowledge-retrieval-demo)
 - **Foundry IQ 博客**：[为智能体解锁无处不在的知识](https://techcommunity.microsoft.com/blog/azure-ai-foundry-blog/foundry-iq-unlocking-ubiquitous-knowledge-for-agents/4470812)
@@ -540,7 +540,7 @@ rsync -av --exclude='.next' --exclude='node_modules' ./ ~/project/
 
 ---
 
-## 📄 许可证
+## 许可证
 
 MIT
 

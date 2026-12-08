@@ -1,5 +1,7 @@
 # SoRA的架构介绍
 
+Back to the [Sora README](../README.md)
+
 过去十年里，AIGC 领域经历了三波重大跃迁：
 
 | 时代      | 主力技术               | 代表事件                                        |
@@ -20,7 +22,7 @@ Sora 之所以引发轰动，关键是一次性解决了困扰视频生成多年
 
 将文本描述转化为视频内容，一直都是生成式 AI 研究的重要课题。到目前为止，经过业界的的诸多探索与实践，逐渐形成了两个主流的技术路线。
 
-#### **流派一：逐帧扩展生成方法（代表：AnimateDiff）**
+### **流派一：逐帧扩展生成方法（代表：AnimateDiff）**
 
 这一方法的基本思路非常直观：先根据用户描述的文本，一帧一帧地逐步生成视频。模型首先把文字 prompt 生成为第一帧画面，随后基于这一帧继续预测生成下一帧，依此类推，不断连续扩展，从而获得完整视频序列。比如 AnimateDiff（Stable Diffusion的衍生产品）是这一类方法的典型代表之一。
 
@@ -97,7 +99,7 @@ Sora是一种基于扩散模型（Diffusion Model）框架、融合Transformer�
 
 Sora 模型的本质架构是扩散模型（Diffusion Model），扩散模型是一种最近广泛流行的生成式AI训练方式。整个扩散模型的基本思想是：首先在干净的数据上人为地添加随机噪声，然后模型需要学习如何逐步地预测并移除这些噪声。经过大量这样的噪声和去噪训练，模型最后可以从纯噪声数据逐步恢复生成出非常逼真的图像或视频。
 
-![images](images/2.png)
+<img src="images/2.png" width="900" alt="Sora 模型的本质架构是扩散模型（Diffusion Model），扩散模型是一种最近广泛流行的生成式AI训练方式。整个扩散模型的基本思想是：首先在干净的数据上人为地添加随机噪声，然后模型需要学习如何逐步地预测并移除这些噪声。经过大量这样的噪声和去噪训练，模型最后可以从纯噪声数据逐步恢复生成出非常逼真的图像或视频。">
 
 **Sora 的独特升级点：融合 Transformer 与扩散模型**
 
@@ -127,7 +129,7 @@ Sora 模型的本质架构是扩散模型（Diffusion Model），扩散模型是
 
 
 
-#### 详细步骤
+### 详细步骤
 
 想要构建一个高质量的视频生成模型，更深层次的关键在于模型训练阶段，因为它严格决定了后续生成视频内容的效果如何。Sora模型在训练时，从数据处理到网络结构、从视频特征编码到Transformer扩散预测，每个环节都经过精细设定，完整的步骤如下所述：
 
@@ -174,7 +176,7 @@ Sora 模型的本质架构是扩散模型（Diffusion Model），扩散模型是
 - 得到压缩后的“视频胶片”（Latent特征）后，模型随后将这些Latent空间数据进一步细分成三维时空小方块（Spacetime Patches），每一块内包含空间信息（画面的局部区域）和时间信息（若干连续帧）。
 - 模型将这些3维Patch的小方块每一个都转化成一种更易处理的一维向量（Transformer所需的Token序列），以便后续扩散处理。
 
-![images](images/1.png)
+<img src="images/1.png" width="900" alt="模型将这些3维Patch的小方块每一个都转化成一种更易处理的一维向量（Transformer所需的Token序列），以便后续扩散处理。">
 
 - 这里的Patch切分技术思想，继承和参考了ViT(Vision Transformer)中的经典做法：
   - 首先，原始ViT提出将图片切分成有序的小Patch；
@@ -211,7 +213,7 @@ Sora 模型的本质架构是扩散模型（Diffusion Model），扩散模型是
 
 那么，你真的调用Sora来生成视频时，模型如何一步一步实现的呢？
 
-![images](images/3.png)
+<img src="images/3.png" width="900" alt="那么，你真的调用Sora来生成视频时，模型如何一步一步实现的呢？">
 
 ① 用户输入文字提示（Prompt）
 
@@ -341,7 +343,7 @@ Patch本身就是数字表示，它只能间接通过「拼成潜空间 → 整�
 
 ## Sora的长时一致和可变分辨率
 
-#### 一、什么叫“长时一致”？
+### 一、什么叫“长时一致”？
 
 想像你在看一部动画短片。
 • 如果第一秒里狗是黄色的，第二秒忽然变成黑色，第三秒又变回黄色——这就“不一致”。
@@ -354,7 +356,7 @@ Sora 追求的“长时一致”，就是让同一个角色、同一束灯光、
 • 光影、天气、镜头运动平滑过渡；
 • 物体不乱闪、不瞬移。
 
-##### 二、什么叫“可变分辨率、可变长宽比”？
+#### 二、什么叫“可变分辨率、可变长宽比”？
 
 做视频的同学经常遇到：
 • 横屏 1920×1080 要发到电脑端；
@@ -416,12 +418,12 @@ Sora模型从一开始便在这种机器可读的数字空间里操作：潜空�
 - Progressive GAN、StyleGAN 就像在公开能看到的画板上绘画，艺术家从大致轮廓、简单色块逐渐细化成高清细致作品，因此观众能看清由模糊草稿到高清画面的整个变化过程。
 
   ***Please click below pictures to see my demo video on Youtube***:
-  [![BitNet-demo1](https://raw.githubusercontent.com/xinyuwei-david/david-share/refs/heads/master/IMAGES/6.webp)](https://youtu.be/QssbwkFrfVc)
+  <a href="https://youtu.be/QssbwkFrfVc"><img src="../../../IMAGES/6.webp" width="650" alt="BitNet-demo1"></a>
 
 - 而 Sora 模型则更像是一位“秘密雕塑师”，他在一个被封闭起来的雕塑盒子内部进行创作，外界根本看不到创作中的任何细节。只有在雕塑彻底完成、打磨光滑后，艺术家才会突然地、一次性地掀开盒子展现高清成品。因此观众始终只能看到最后成品，看不到模糊到细致变化的过程。
 
   ***Please click below pictures to see my demo video on Youtube***:
-  [![BitNet-demo1](https://raw.githubusercontent.com/xinyuwei-david/david-share/refs/heads/master/IMAGES/6.webp)](https://youtu.be/tkWVFHTq_48)
+  <a href="https://youtu.be/tkWVFHTq_48"><img src="../../../IMAGES/6.webp" width="650" alt="BitNet-demo1"></a>
 
 那么，为什么 Sora 要选择这种隐藏了显影阶段的方式呢？
 主要是为了实现更好的长视频质量和高效性：
@@ -435,7 +437,7 @@ Sora模型从一开始便在这种机器可读的数字空间里操作：潜空�
 
 ### VIT与DIT的对比
 
-##### **主要任务和核心目标的不同**
+#### **主要任务和核心目标的不同**
 
 Vision Transformer (ViT): 专注于「理解与识别」
 

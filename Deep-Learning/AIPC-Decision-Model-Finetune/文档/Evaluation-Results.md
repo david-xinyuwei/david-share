@@ -4,7 +4,7 @@
 
 [Project overview](../README.md) · [Core technology](Core-Technology.md) · [Operations](Operations-Guide.md)
 
-### Validation Scenarios
+## Validation Scenarios
 
 Support-ticket triage and assistant routing are two evaluation scenarios, not the complete business requirement. Both require understanding the message and applying policies to device fields.
 

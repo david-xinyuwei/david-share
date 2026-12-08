@@ -1,17 +1,13 @@
 # Scaling LLM Inference on Consumer GPUs with Network-Attached KV Cache
 
-[![Area: Deep Learning](https://img.shields.io/badge/Area-Deep%20Learning-0078D4)](../../README.MD) ![Type: Article](https://img.shields.io/badge/Type-Article-6E7781) ![Language: English · 中文](https://img.shields.io/badge/Language-English%20%C2%B7%20%E4%B8%AD%E6%96%87-8250DF) [![License: MIT](https://img.shields.io/badge/License-MIT-yellow)](../../../LICENSE)
-
-> **Author**: Xinyu Wei (魏新宇) — Microsoft AI Lead Senior System Engineer
-
-**English** | [中文](README-CN.md)
+Author: Xinyu Wei · [中文](README-CN.md) · back to the [KV-Cache-Deep-Dive README](../README.md)
 
 > **Note:** This article is an enhanced and restructured technical write-up inspired by the original Medium post  
 > ["How to Give Your RTX GPU Nearly Infinite Memory for LLM Inference"](https://medium.com/data-science-collective/how-to-give-your-rtx-gpu-nearly-infinite-memory-for-llm-inference-de2c57af1e82) by Natalia Trifonova.  
 > The content here is adapted for GitHub, with additional reproducible scripts, diagrams, and generalized implementation notes.
 
 
-## 💡 Overview
+## Overview
 Running large language models (LLMs) on RTX GPUs often hits a **KV cache memory bottleneck**.  
 By **offloading KV cache to fast NVMe storage** (local or network-attached, with RDMA/GPUDirect), you can:
 
@@ -23,12 +19,12 @@ This repo shows **how KV cache offload works**, and provides an example **multi-
 
 ---
 
-## 📜 Why KV Cache Matters
+## Why KV Cache Matters
 Transformers generate tokens one-by-one. Without KV caching:
 
 Cost per token = O(n²)   # Recompute all previous tokens
 
-```
+```text
 With KV caching:
 ```
 
@@ -39,8 +35,8 @@ Consumer GPUs (e.g. RTX 4090 24GB) quickly run out of VRAM → cache eviction �
 
 ---
 
-## 🏗 Architecture: Network-Attached KV Cache
-```
+## Architecture: Network-Attached KV Cache
+```text
        +-------------------+
          |   Client Requests |
          +---------+---------+
@@ -72,7 +68,7 @@ Consumer GPUs (e.g. RTX 4090 24GB) quickly run out of VRAM → cache eviction �
 
 ---
 
-## 🚀 Quick Start
+## Quick Start
 
 ### Requirements
 - Python 3.9+
@@ -87,7 +83,7 @@ pip install vllm requests flask
 
 ### Run Benchmark
 
-```
+```bash
 export MODEL_NAME=/models/llama/llama-3.1-8b-instruct
 python benchmark_serving_multi_turn.py \
     --model $MODEL_NAME \
@@ -99,7 +95,7 @@ python benchmark_serving_multi_turn.py \
 
 ------
 
-## 📊 Sample Results (4090 ×4, network NVMe)
+## Sample Results (4090 ×4, network NVMe)
 
 | Setup                  | Requests/sec | Latency TTFT | Latency TPOT |
 | ---------------------- | ------------ | ------------ | ------------ |
@@ -109,9 +105,9 @@ python benchmark_serving_multi_turn.py \
 
 ------
 
-## 🔬 Benchmark Script
+## Benchmark Script
 
-```
+```python
 # benchmark_serving_multi_turn.py
 import argparse
 import json
@@ -173,7 +169,7 @@ if __name__ == "__main__":
 
 ------
 
-## 🛠 Alternatives
+## Alternatives
 
 - CPU DRAM offload — lower latency, no cross-node sharing
 - Distributed NVMe pools — e.g. WEKA, Hammerspace
@@ -181,7 +177,7 @@ if __name__ == "__main__":
 
 ------
 
-## 📚 References
+## References
 
 - [Original Medium Article](https://medium.com/data-science-collective/how-to-give-your-rtx-gpu-nearly-infinite-memory-for-llm-inference-de2c57af1e82)
 - [vLLM Prefix Caching](https://docs.vllm.ai/en/latest/)

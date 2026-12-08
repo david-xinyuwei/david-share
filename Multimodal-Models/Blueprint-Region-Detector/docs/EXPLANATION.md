@@ -4,7 +4,7 @@
 
 Cross-style blueprint entity detection using **SAM 2.1 + an auto-tuned connected-components white-space branch**. Validated on multiple public architectural floor plan styles.
 
-![Detection Results](../images/v13_4in1_comparison.png)
+<img src="../images/v13_4in1_comparison.png" width="900" alt="Detection Results">
 
 ## Features
 
@@ -154,7 +154,7 @@ Implementation note: the room branch is implemented with adaptive thresholding +
 
 ## Example Output
 
-```
+```text
 🚀 Blueprint Region Detector v13
    Device: cuda (NVIDIA A10-24Q)
    Input: floor_plan.png
@@ -175,7 +175,7 @@ Tested on [CubiCasa5K](https://zenodo.org/record/2613548) public dataset — **s
 
 ### HQA 1579 — Architectural, Single-Floor (4344×3266)
 
-![HQA 1579 Before/After](../images/HQA_1579_comparison.png)
+<img src="../images/HQA_1579_comparison.png" width="900" alt="HQA 1579 Before/After">
 
 - **31 entities detected** in 16 seconds
 - Rooms, corridors, bathroom fixtures, kitchen elements all identified
@@ -183,7 +183,7 @@ Tested on [CubiCasa5K](https://zenodo.org/record/2613548) public dataset — **s
 
 ### HQA 3883 — Architectural, Two-Story (1592×1316)
 
-![HQA 3883 Before/After](../images/HQA_3883_comparison.png)
+<img src="../images/HQA_3883_comparison.png" width="900" alt="HQA 3883 Before/After">
 
 - **22 entities detected** in 14 seconds
 - Both floors processed, rooms and structural elements identified
@@ -191,7 +191,7 @@ Tested on [CubiCasa5K](https://zenodo.org/record/2613548) public dataset — **s
 
 ### HQ 8507 — High-Quality B/W Floor Plan (4000×3000)
 
-![HQ 8507 Before/After](../images/HQ_8507_comparison.png)
+<img src="../images/HQ_8507_comparison.png" width="900" alt="HQ 8507 Before/After">
 
 - **12 entities detected** in 20 seconds
 - Clean black-and-white floor plan with thick wall lines

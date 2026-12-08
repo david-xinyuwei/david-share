@@ -1,10 +1,6 @@
 # Full Fine-Tuning with Unsloth: From Adapters to Full Fine-tuning
 
-[![Area: Deep Learning](https://img.shields.io/badge/Area-Deep%20Learning-0078D4)](../../README.MD) ![Type: Article](https://img.shields.io/badge/Type-Article-6E7781) ![Language: English · 中文](https://img.shields.io/badge/Language-English%20%C2%B7%20%E4%B8%AD%E6%96%87-8250DF) [![License: MIT](https://img.shields.io/badge/License-MIT-yellow)](../../../LICENSE)
-
-> **Author**: Xinyu Wei (魏新宇) — Microsoft AI Lead Senior System Engineer
-
-**English** | [中文](README-CN.md)
+Author: Xinyu Wei · [中文](README-CN.md) · back to the [LLM-Fine-Tuning-and-Alignment README](../README.md)
 
 Large language models (LLMs) have been advancing very fast, routinely with hundreds of millions or even tens of billions of parameters, which makes fine-tuning them hard for many AI engineers. The Unsloth framework first became known for adapter fine-tuning such as LoRA and QLoRA, with the focus on saving memory and training fast. Now it goes a step further and supports full-parameter fine-tuning (Full Fine-tuning), which means a large model can be fully trained on a single GPU. Below I discuss the background of Unsloth full fine-tuning, the key techniques it uses, and how to use it well in real engineering work.
 
@@ -93,7 +89,7 @@ Full fine-tuning of meta-llama/Llama-3.1-8B
 
 Run the code:
 
-```
+```text
 (Unsloth) root@YOUR-VMxinyu:~# python 1.py 
 🦥 Unsloth: Will patch your computer to enable 2x faster free finetuning.
 Unsloth: Failed to patch Gemma3ForConditionalGeneration.
@@ -123,7 +119,7 @@ Unsloth: Will smartly offload gradients to save VRAM!
 
 GPU memory usage 58%:
 
-```
+```text
 (py38_default) root@YOUR-VMxinyu:~# nvidia-smi
 Sat Apr 19 04:17:50 2025       
 +---------------------------------------------------------------------------------------+
@@ -149,7 +145,7 @@ Sat Apr 19 04:17:50 2025
 
 If you switch the model to the 14B microsoft/phi-4:
 
-```
+```text
 (Unsloth) root@YOUR-VMxinyu:~# python 2.py 
 🦥 Unsloth: Will patch your computer to enable 2x faster free finetuning.
 Unsloth: Failed to patch Gemma3ForConditionalGeneration.
@@ -193,7 +189,7 @@ Unsloth: Will smartly offload gradients to save VRAM!
 
 GPU memory usage reaches 96%:
 
-```
+```text
 (py38_default) root@YOUR-VMxinyu:~# nvidia-smi
 Sat Apr 19 04:28:38 2025       
 +---------------------------------------------------------------------------------------+
@@ -219,7 +215,7 @@ Sat Apr 19 04:28:38 2025
 
 The fine-tuning code:
 
-```
+```python
 #cat 1.py
 from unsloth import FastLanguageModel
 import torch, os, multiprocessing, gc

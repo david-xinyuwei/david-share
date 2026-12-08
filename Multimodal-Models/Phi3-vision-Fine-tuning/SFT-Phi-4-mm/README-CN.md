@@ -1,10 +1,6 @@
 # 对 Phi-4-multimodal-instruct 的音频与视觉编码器做 SFT
 
-[![Area: Multimodal Models](https://img.shields.io/badge/Area-Multimodal%20Models-0078D4)](../../README.MD) ![Type: Article](https://img.shields.io/badge/Type-Article-6E7781) ![Language: English · 中文](https://img.shields.io/badge/Language-English%20%C2%B7%20%E4%B8%AD%E6%96%87-8250DF) [![License: MIT](https://img.shields.io/badge/License-MIT-yellow)](../../../LICENSE)
-
-> **作者**: 魏新宇 (Xinyu Wei) — Microsoft AI Lead Senior System Engineer
-
-[English](readme.md) | **中文**
+作者：魏新宇 · [English](readme.md) · 返回 [Phi3-vision-Fine-tuning README](../README-CN.md)
 
 ***参考**：https://huggingface.co/microsoft/Phi-4-multimodal-instruct*
 
@@ -23,7 +19,7 @@
 
 Phi-4-multimodal-instruct 是一个多模态模型，能处理文本、音频和图像输入。它的架构如下：
 
-![图片](https://github.com/xinyuwei-david/david-share/blob/master/Multimodal-Models/Phi3-vision-Fine-tuning/SFT-Phi-4-mm/images/1.png)
+<img src="images/1.png" width="900" alt="Phi-4-multimodal-instruct 是一个多模态模型，能处理文本、音频和图像输入。它的架构如下">
 
 接下来，我会在本仓库中分别演示两种微调：Audio encoder 的微调，以及模型 VQA 能力（Vision encoder）的微调。此外，我还会用一个程序验证微调结果。
 
@@ -31,11 +27,11 @@ Phi-4-multimodal-instruct 是一个多模态模型，能处理文本、音频和
 
 ***请点击下面的图片，观看我在 Youtube 上的演示视频***：
 
-[![Phi-4-mm-demo1](https://raw.githubusercontent.com/xinyuwei-david/david-share/refs/heads/master/IMAGES/6.webp)](https://youtu.be/IGaANDJhRLM)
+<a href="https://youtu.be/IGaANDJhRLM"><img src="../../../IMAGES/6.webp" width="650" alt="Phi-4-mm-demo1"></a>
 
 SFT 过程中我使用了单块 H100 GPU，资源消耗大致如下：
 
-![图片](https://github.com/xinyuwei-david/david-share/blob/master/Multimodal-Models/Phi3-vision-Fine-tuning/SFT-Phi-4-mm/images/3.png)
+<img src="images/3.png" width="900" alt="SFT 过程中我使用了单块 H100 GPU，资源消耗大致如下">
 
 ### 在 Azure NC H100 VM 上对 Audio encoder 做 SFT
 
@@ -47,7 +43,7 @@ SFT 过程中我使用了单块 H100 GPU，资源消耗大致如下：
 
 安装所需的包：
 
-```
+```text
 # pip install -r requires.txt
 
 ## Overview
@@ -56,7 +52,7 @@ This repository contains implementation and documentation for pip install -r req
 
 ```
 
-```
+```text
 # cat requires.txt
 flash_attn==2.7.4.post1
 torch==2.6.0
@@ -74,7 +70,7 @@ peft==0.13.2
 
 运行 SFT 脚本：
 
-```
+```bash
 (base) root@YOUR-VM:~/phi4-mm# cat 3.py 
 """
 finetune Phi-4-multimodal-instruct on an speech task
@@ -558,13 +554,13 @@ if __name__ == '__main__':
 
 如果要训练模型的英译中能力，可以执行类似下面的 CLI 命令。
 
-```
+```text
 #(phi4-mm) root@YOUR-VM:~/phi4-mm# python 3.py --common_voice_dir ./ --lang en_zh-CN --output_dir ./english2chinese
 ```
 
  同样，如果要训练模型从英语翻译到斯洛文尼亚语的能力，可以执行类似下面的 CLI 命令。
 
-```
+```text
 (phi4-mm) root@YOUR-VM:~/phi4-mm# python 3.py --common_voice_dir ./ --lang en_sl
 ```
 
@@ -572,7 +568,7 @@ if __name__ == '__main__':
 
 部分训练日志：
 
-```
+```python
 {'loss': 0.146, 'grad_norm': 0.9118049740791321, 'learning_rate': 6.607142857142858e-06, 'epoch': 2.53}                                               
 {'loss': 0.1389, 'grad_norm': 0.837959885597229, 'learning_rate': 6.25e-06, 'epoch': 2.56}                                                            
 {'loss': 0.1363, 'grad_norm': 1.0479446649551392, 'learning_rate': 5.892857142857144e-06, 'epoch': 2.58}                                              
@@ -611,7 +607,7 @@ BLEU Score after finetuning: 5.033743737529671
 
 微调得到的 adapter：
 
-```
+```text
 (base) root@YOUR-VM:~/phi4-mm/output# pwd
 /root/phi4-mm/output
 (base) root@YOUR-VM:~/phi4-mm/output# ls
@@ -627,7 +623,7 @@ merges.txt               processing_phi4mm.py
 
 加载 SFT adapter 和基础模型：
 
-```
+```python
 import gradio as gr
 import torch
 import requests
@@ -658,7 +654,7 @@ prompt_suffix = '<|end|>'
 
 运行下面的代码启动 UI：
 
-```
+```python
 import gradio as gr  
 import soundfile as sf  
 from PIL import Image  
@@ -933,11 +929,11 @@ if __name__ == "__main__":
 
 Vision encoder 的训练语料风格如下：
 
-![图片](https://github.com/xinyuwei-david/david-share/blob/master/Multimodal-Models/Phi3-vision-Fine-tuning/SFT-Phi-4-mm/images/2.png)
+<img src="images/2.png" width="900" alt="Vision encoder 的训练语料风格如下">
 
 代码如下：
 
-```
+```bash
 """
 finetune Phi-4-multimodal-instruct on an image task
 
@@ -1498,13 +1494,13 @@ if __name__ == '__main__':
 
 运行代码：
 
-```
+```text
 (phi4-mm) root@YOUR-VM:~/phi4-mm# python 10.py --num_train_epochs 3 --output_dir "./sft-vqa"
 ```
 
 部分训练日志：
 
-```
+```text
                                                                               {'loss': 0.144, 'grad_norm': 3.5261449813842773, 'learning_rate': 1.9862068965517244e-05, 'epoch': 1.56}                                                                                
 {'loss': 0.0669, 'grad_norm': 3.100583791732788, 'learning_rate': 1.9586206896551725e-05, 'epoch': 1.58}                                                                                
 {'loss': 0.1223, 'grad_norm': 3.2514164447784424, 'learning_rate': 1.931034482758621e-05, 'epoch': 1.6}                                                                                 
@@ -1517,4 +1513,4 @@ if __name__ == '__main__':
 
 要验证代码的图像推理能力，可以使用上面 Audio 训练中的同一份推理代码。
 
-![图片](https://github.com/xinyuwei-david/david-share/blob/master/Multimodal-Models/Phi3-vision-Fine-tuning/SFT-Phi-4-mm/images/4.png)
+<img src="images/4.png" width="900" alt="要验证代码的图像推理能力，可以使用上面 Audio 训练中的同一份推理代码。">

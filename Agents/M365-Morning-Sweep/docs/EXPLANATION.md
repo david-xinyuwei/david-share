@@ -2,8 +2,6 @@
 
 [中文](EXPLANATION_CN.md) · back to the [README](../README.md)
 
-> **Author**: Xinyu Wei (魏新宇) — Microsoft AI Lead Senior System Engineer
-
 An AI-powered executive assistant that reads your Microsoft 365 emails, calendar, and Teams chats via **Microsoft Graph API**, analyzes them with **Azure OpenAI**, and produces a structured daily briefing — prioritized emails, action items with detailed context, contact profiles, relationship network mapping, cross-source intelligence, and draft replies you can edit and send directly from the dashboard.
 
 [Source Code](https://github.com/david-xinyuwei/M365-Morning-Sweep) (private — [request access](https://github.com/david-xinyuwei/david-share/issues))
@@ -480,7 +478,7 @@ In SP mode, Graph API calls replace `/me` with `/users/{target_user}` automatica
 
 ## File Structure
 
-```
+```text
 M365-Morning-Sweep/
 ├── morning_sweep.py                       # Core agent: Graph API → Azure OpenAI → JSON
 │                                          #   Auth (MSAL delegated + SP), data collection,
@@ -544,7 +542,7 @@ Personal profile deliberately does **not** request `Chat.Read`, because Teams ch
 
 A common misconception is that personal Microsoft accounts (Outlook.com / Hotmail / Live) don't have a tenant, and therefore can't use Graph API delegated flows. In fact, **every personal MSA is silently backed by a shared consumer tenant**:
 
-```
+```text
 Consumer Tenant ID: 9188040d-6c67-4c5b-b112-36a304b66dad
 ```
 

@@ -1,8 +1,7 @@
 # Disaggregated LLM Inference: Architecture, Ecosystem, and Functional Validation
 
-[![Area: Deep Learning](https://img.shields.io/badge/Area-Deep%20Learning-0078D4)](../../README.MD) ![Type: Code](https://img.shields.io/badge/Type-Code-2E7D32) ![Language: English · 中文](https://img.shields.io/badge/Language-English%20%C2%B7%20%E4%B8%AD%E6%96%87-8250DF) [![License: MIT](https://img.shields.io/badge/License-MIT-yellow)](../../../LICENSE)
+Author: Xinyu Wei · [中文](README-CN.md) · back to the [vLLM-Architecture-and-Inference-Engines README](../README.md)
 
-> **Author**: Xinyu Wei (魏新宇) — Microsoft AI Lead Senior System Engineer  
 > **Date**: 2026-04-20 (functional validation) | 2026-05-03 (architecture analysis)  
 > **Hardware**: Azure NC80adis_H100_v5 (2× NVIDIA H100 NVL 95830 MiB, NV12 NVLink)  
 > **Stack**: SGLang 0.5.10.post1 + NVIDIA Dynamo 1.0.1 + NIXL 1.0.1 + NATS v2.11.3 + etcd v3.5.21
@@ -23,7 +22,7 @@ PD disaggregation’s value goes beyond tail latency: **(1)** P99 ITL becomes pr
 - **PD Disaggregation**: Only wins on tail latency — P99 ITL **-52% (8B)**, **-85% (32B)**. Value scales with model size.
 - **Chunked Prefill**: Non-negotiable — disabling it explodes TTFT 4.7×.
 
-![PD vs TP=2 Summary](images/pd_vs_tp2_summary.png)
+<img src="images/pd_vs_tp2_summary.png" width="900" alt="PD vs TP=2 Summary">
 
 ---
 
@@ -57,7 +56,7 @@ Default LRU eviction treats all blocks identically. A 2-30 second tool call paus
 
 Disaggregated LLM inference is not a single technology — it is a stack of 6 layers, each solving a different problem:
 
-```
+```text
 ┌─────────────────────────────────────────────────────┐
 │ L6: Application Awareness                           │
 │     Agent hints / priority / TTL / session lifecycle │
@@ -146,7 +145,7 @@ graph TD
 
 These implementations are **not competing alternatives** — they operate at different layers and can be combined:
 
-```
+```text
           L1    L2    L3    L4    L5    L6
           Data  Xfer  Store Sched Route App
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
@@ -194,7 +193,7 @@ For trillion-parameter MoE models with hybrid attention (e.g., SWA + Global Atte
 
 A common question: how many Prefill GPUs vs Decode GPUs? The answer is **not 1:1** — because Prefill and Decode have fundamentally different compute profiles:
 
-```
+```text
 Prefill: processes all input tokens at once → compute-intensive → finishes in ms
 Decode:  generates 1 token at a time → memory-bandwidth-intensive → runs for seconds
 
@@ -238,7 +237,7 @@ It decomposes inference into constituent operations, measures each on the target
 
 ## How PD Disaggregation Works (Our Setup)
 
-![PD Disaggregation Architecture](images/pd_disaggregation_architecture.png)
+<img src="images/pd_disaggregation_architecture.png" width="780" alt="PD Disaggregation Architecture">
 
 The diagram above shows our actual deployment. The request flow:
 
@@ -285,7 +284,7 @@ NIXL (the KV transfer library) uses [UCX](https://github.com/openucx/ucx) as its
 
 ### KV Transfer Stack: How Data Actually Moves
 
-```
+```text
 Dynamo PD Disaggregation
   │ Prefill worker computes KV cache, needs to send it to Decode worker
   ▼
@@ -352,7 +351,7 @@ A GPU can only run **one kernel at a time**. Once a kernel starts, it must run t
 
 Split the 32K prefill into chunks (e.g., 1024 tokens each). Each chunk is a separate kernel launch. Between kernel launches, the scheduler can insert other requests:
 
-```
+```text
 Without chunking:
   kernel: Attention(32K tokens) → 2000ms, nothing else can run
 
@@ -407,7 +406,7 @@ Chunked prefill produces **mathematically identical KV Cache** as full prefill. 
 
 ## Result 1: Low Concurrency (50 prompts @ 5 req/s)
 
-![Low Concurrency Benchmark](images/benchmark_low_concurrency.png)
+<img src="images/benchmark_low_concurrency.png" width="900" alt="Low Concurrency Benchmark">
 
 | Metric | Single GPU | TP=2 | Dynamo PD 1P1D |
 |:---|:---:|:---:|:---:|
@@ -429,7 +428,7 @@ Chunked prefill produces **mathematically identical KV Cache** as full prefill. 
 
 This is the fair comparison: both configurations use exactly 2 GPUs.
 
-![High Concurrency Benchmark](images/benchmark_high_concurrency.png)
+<img src="images/benchmark_high_concurrency.png" width="900" alt="High Concurrency Benchmark">
 
 | Metric | TP=2 | Dynamo PD 1P1D | PD vs TP=2 |
 |:---|:---:|:---:|:---|
@@ -449,7 +448,7 @@ This is the fair comparison: both configurations use exactly 2 GPUs.
 
 No extra GPUs, no Dynamo, no infrastructure. Just repeat the same prompts.
 
-![Prefix Cache Benchmark](images/benchmark_prefix_cache.png)
+<img src="images/benchmark_prefix_cache.png" width="900" alt="Prefix Cache Benchmark">
 
 | Metric | Cold Cache | Warm Cache | Flush Control | Cache Benefit |
 |:---|:---:|:---:|:---:|:---|
@@ -469,7 +468,7 @@ All results above used Qwen3-8B (16GB). A natural question: does PD become more 
 
 **Test parameters**: 100 prompts @ 10 req/s, 1024 input / 256 output tokens (same token lengths as 8B; lower request rate because 32B is ~4× slower per token).
 
-![32B TP vs PD Comparison](images/benchmark_32b_tp_vs_pd.png)
+<img src="images/benchmark_32b_tp_vs_pd.png" width="900" alt="32B TP vs PD Comparison">
 
 | Metric | Baseline (1 GPU) | TP=2 (2 GPU) | PD 1P1D (2 GPU) | PD vs TP=2 |
 |:---|:---:|:---:|:---:|:---|
@@ -490,7 +489,7 @@ All results above used Qwen3-8B (16GB). A natural question: does PD become more 
 | Qwen3-8B | 24.6 ms | 11.8 ms | -52% | 200 @ 20 req/s |
 | Qwen2.5-32B | 201 ms | 31 ms | **-85%** | 100 @ 10 req/s |
 
-![Cross-Model ITL Comparison](images/benchmark_model_size_itl.png)
+<img src="images/benchmark_model_size_itl.png" width="900" alt="Cross-Model ITL Comparison">
 
 Why does this happen? On TP=2, both GPUs handle prefill AND decode concurrently. With a 4× larger model, each chunked-prefill kernel runs ~4× longer, causing longer decode stalls between chunks. On PD, the decode worker has zero prefill interference regardless of model size — its P99 ITL stays in the 10-30ms range whether the model is 8B or 32B.
 
@@ -529,7 +528,7 @@ FP8 KV cache (`--kv-cache-dtype fp8_e5m2`) compresses KV storage from 16-bit to 
 | **P95 ITL** | 258 ms | 155 ms | **-40%** |
 | **P99 ITL** | 680 ms | 341 ms | **-50%** |
 
-![Chunked Prefill Ablation](images/benchmark_chunked_ablation.png)
+<img src="images/benchmark_chunked_ablation.png" width="900" alt="Chunked Prefill Ablation">
 
 This is the classic **TTFT vs ITL tradeoff**:
 
@@ -631,7 +630,7 @@ curl http://localhost:8000/v1/chat/completions -d '{"model": "<name>", "messages
 
 Our PoC runs **all components in a single Docker container** — this is a simplification for testing, not how production deployments work:
 
-```
+```text
 Our PoC (single container):                 Production K8s (multiple Pods):
 │  KV transfer: NVLink (same GPU) │             RDMA / InfiniBand / RoCE
 ```

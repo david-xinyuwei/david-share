@@ -27,7 +27,7 @@ This article is a comprehensive technical guide to LLM fine-tuning and alignment
 
 The hyperparameters for LLM fine-tuning are roughly as follows; in this article, we explain these parameters.
 
-```
+```python
 training_arguments = TrainingArguments(
         output_dir="./results",
         per_device_train_batch_size=4,
@@ -60,7 +60,7 @@ In practice, you can keep increasing the batch size until you encounter an out-o
 
 In TrainingArguments, you can set the batch size with the following parameters:
 
-```
+```text
 [...]
         per_device_train_batch_size=4,
         per_device_eval_batch_size=4,
@@ -76,23 +76,23 @@ First we show the learning curves, then discuss the results.
 
 For batch size 1:
 
-<img src="https://raw.githubusercontent.com/david-xinyuwei/david-share/master/Deep-Learning/LLM-Fine-Tuning-and-Alignment/images/ext_01.png" width="600">
+<img src="../../../../Deep-Learning/LLM-Fine-Tuning-and-Alignment/images/ext_01.png" width="600" alt="For batch size 1">
 
 For batch size 2:
 
-<img src="https://raw.githubusercontent.com/david-xinyuwei/david-share/master/Deep-Learning/LLM-Fine-Tuning-and-Alignment/images/ext_02.png" width="600">
+<img src="../../../../Deep-Learning/LLM-Fine-Tuning-and-Alignment/images/ext_02.png" width="600" alt="For batch size 2">
 
 For batch size 4:
 
-<img src="https://raw.githubusercontent.com/david-xinyuwei/david-share/master/Deep-Learning/LLM-Fine-Tuning-and-Alignment/images/ext_03.png" width="600">
+<img src="../../../../Deep-Learning/LLM-Fine-Tuning-and-Alignment/images/ext_03.png" width="600" alt="For batch size 4">
 
 For batch size 8:
 
-<img src="https://raw.githubusercontent.com/david-xinyuwei/david-share/master/Deep-Learning/LLM-Fine-Tuning-and-Alignment/images/ext_04.png" width="600">
+<img src="../../../../Deep-Learning/LLM-Fine-Tuning-and-Alignment/images/ext_04.png" width="600" alt="For batch size 8">
 
 Comparison:
 
-<img src="https://raw.githubusercontent.com/david-xinyuwei/david-share/master/Deep-Learning/LLM-Fine-Tuning-and-Alignment/images/ext_05.png" width="600">
+<img src="../../../../Deep-Learning/LLM-Fine-Tuning-and-Alignment/images/ext_05.png" width="600" alt="Comparison">
 
 
 
@@ -109,7 +109,7 @@ In batching, training samples need to be padded to ensure all samples within a b
 
 Consider an example. We want to put these two sentences into one batch:
 
-```
+```python
 prompt1 = "You are not a chatbot."
 prompt2 = "You are not."
 
@@ -121,14 +121,14 @@ I created two batches of prompts. The first contains the same sequence twice, so
 
 If we tokenize prompt_test1 with the Llama 2 tokenizer
 
-```
+```python
 input = tokenizer(prompt_test1, return_tensors="pt");
 print(input)
 ```
 
 It produces tensors of input IDs (the IDs of the tokens) and attention mask:It yields tensors of input IDs (the IDs of the tokens) and attention mask:
 
-```
+```text
 {
     'input_ids': tensor([[    1,   887,   526,   451,   263, 13563,  7451, 29889],
         [    1,   887,   526,   451,   263, 13563,  7451, 29889]]),
@@ -139,7 +139,7 @@ It produces tensors of input IDs (the IDs of the tokens) and attention mask:It y
 
 However, if we try to tokenize prompt_test2:
 
-```
+```python
 input = tokenizer(prompt_test2, return_tensors="pt");
 print(input)
 ```
@@ -150,7 +150,7 @@ It will produce this error:
 
 This error message clearly indicates that we need to apply padding and truncation to the samples. Given that our samples are short, we set the tokenizer’s maximum length to 20. I chose a left-padding strategy and decided to use the “UNK” (unknown) token as the padding token. With this setup, all input lengths are consistent during both training and inference, making processing more efficient. At the same time, using the UNK token for padding can make the model more robust when handling unknown or rare inputs.
 
-```
+```python
 tokenizer.padding_side = "left"
 tokenizer.pad_token = tokenizer.unk_token
 input = tokenizer(prompts, padding='max_length', max_length=20, return_tensors="pt");
@@ -159,7 +159,7 @@ print(input)
 
 It yields:
 
-```
+```text
 {
     'input_ids': tensor([
         [    0,     0,     0,     0,     0,     0,     0,     0,     0,     0,
@@ -183,7 +183,7 @@ Ideally, the maximum length should match the longest sequence in the training ex
 
 After processing a batch of data, the model updates its weights; this is called a training step. For example, if a dataset has 1,000 examples and the batch size is 100, then one complete pass over the dataset requires 10 such training steps (1,000 divided by 100 equals 10). Each step involves a forward pass (data through the model), loss computation (the discrepancy between predictions and ground truth), and weight updates via backpropagation to try to reduce the loss. When every example in the dataset has been processed exactly once by the model, one training cycle—an epoch—is completed. Therefore, the number of steps per epoch depends on the dataset size and batch size. Continuing the example, if the dataset has 1,000 examples and the batch size is 100, then one epoch requires 10 steps. Training for multiple epochs means the model sees the same data multiple times, with the expectation that it adjusts its weights for more accurate predictions; the model may learn and improve with each epoch.
 
-```
+```text
 [...]
         num_train_epochs=3,
 [...]
@@ -191,7 +191,7 @@ After processing a batch of data, the model updates its weights; this is called 
 
 oror
 
-```
+```text
 [...]
         max_steps=1000,
 [...]
@@ -201,7 +201,7 @@ When num_train_epochs is set, max_steps is overridden. In this configuration, tr
 
 Suppose we train TinyLlama on openassistant-guanaco, with a total of 9,846 steps and a batch size of 8; one epoch will contain about 1,231 training steps. If we train for just one epoch on this dataset, the model typically learns useful information. However, continuing for more epochs may lead to overfitting—becoming overly tuned to the training data and potentially hurting performance on new data. If we examine training after two epochs on this dataset, we can observe signs of such overfitting.
 
-<img src="https://raw.githubusercontent.com/david-xinyuwei/david-share/master/Deep-Learning/LLM-Fine-Tuning-and-Alignment/images/ext_06.png" width="600">
+<img src="../../../../Deep-Learning/LLM-Fine-Tuning-and-Alignment/images/ext_06.png" width="600" alt="Figure: III. Epochs and Steps">
 
 
 Even without observing validation loss, you can notice the training loss decreasing unusually fast. As discussed in the next section, this can be effectively mitigated by adjusting the learning rate and adopting an appropriate warmup ratio. Such adjustments help the model learn more smoothly, avoid overfitting, and maintain generalization to unseen data.
@@ -212,7 +212,7 @@ Gradient accumulation simulates large-batch training by splitting data into smal
 
 This method balances the need for large batches under limited memory, enabling more stable gradient estimates and potentially faster convergence. For instance, in TrainingArguments, if per_device_train_batch_size is set to 4 and gradient_accumulation_steps is set to 2, the effective total batch size is 8 (4 times 2), equivalent to setting per_device_train_batch_size to 8 with gradient_accumulation_steps of 1. This technique does not affect the model’s intrinsic performance; rather, it is an effective way to optimize resource usage during training.
 
-```
+```text
 [...]
         per_device_train_batch_size=4,
         gradient_accumulation_steps=2,
@@ -226,7 +226,7 @@ This trade-off between compute and memory means that while gradient checkpointin
 
 This is configured in TrainingArguments as follows:
 
-```
+```text
 [...]
         gradient_checkpointing=True,
 [...]
@@ -234,7 +234,7 @@ This is configured in TrainingArguments as follows:
 
 Or
 
-```
+```text
 model.gradient_checkpointing_enable()
 ```
 
@@ -248,7 +248,7 @@ In practice, determining a suitable learning rate often requires empirical tunin
 
 Set the learning rate in TrainingArguments as follows:
 
-```
+```text
 [...]
         learning_rate=1-e4,
 [...]
@@ -260,7 +260,7 @@ The purpose of a learning rate scheduler is to adjust the learning rate during t
 
 This is configured in TrainingArguments as follows:
 
-```
+```text
 [...]
         lr_scheduler_type="linear",
 [...]
@@ -276,7 +276,7 @@ Using a warmup ratio is generally more common than setting a fixed number of war
 
 Set the warmup ratio in TrainingArguments as follows:
 
-```
+```text
 [...]
         warmup_ratio=0.1,
 [...]
@@ -292,7 +292,7 @@ If you observe signs of overfitting during fine-tuning—for example, the traini
 
 Set weight decay in TrainingArguments as follows:
 
-```
+```text
 [...]
         weight_decay=0.0,
 [...]
@@ -312,7 +312,7 @@ In terms of memory efficiency, AdaFactor is a good alternative to AdamW. However
 
 Set the optimizer in TrainingArguments as follows:
 
-```
+```text
 [...]
         optim="adamw_8bit",
 [...]
@@ -324,7 +324,7 @@ For better models, I recommend setting it to the non-quantized "adamw_torch". If
 
 Traditionally, machine learning models are trained with the float32 data type, where each parameter occupies 4 bytes (32 bits) of memory. For a model with 7 billion (7B) parameters, using float32 alone requires at least a GPU with 28 GB of memory (7 times 4 equals 28). For larger models, this memory requirement becomes prohibitive. As a result, half-precision training has become popular, using float16 or bfloat16 to halve memory usage. The main difference between float16 and bfloat16 lies in how bits are allocated between exponent and mantissa. bfloat16 is designed to handle a wider numeric range without significantly sacrificing computational precision, giving it an advantage for fast and memory-efficient deep learning operations. Although bfloat16 is generally superior in performance, it is only supported on Ampere or newer GPUs. If your GPU supports bfloat16, prefer it. If not, choose float16; however, if you encounter overflow issues during training (e.g., loss suddenly becomes 0.0 or NaN), you may need to fall back to float32. You can automatically set these parameters based on your hardware, configured as follows: [Assuming the original provides specific code or configuration steps].
 
-```
+```text
         fp16= not torch.cuda.is_bf16_supported(),
         bf16= torch.cuda.is_bf16_supported(),
 ```
@@ -341,7 +341,7 @@ It is recommended to set save_steps to a multiple of eval_steps so that every sa
 
 You can set them in TrainingArguments as follows:
 
-```
+```text
 [...]
         evaluation_strategy="steps",
         do_eval=True,
@@ -362,7 +362,7 @@ In such cases, while checkpoints are critical to enable resuming training from i
 
 In the application of large language models (LLMs), fine-tuning is a critical step. Fine-tuning allows the model to better adapt to specific tasks or datasets. However, with the development of LLMs, two main versions have emerged: base LLMs and instruct LLMs. This article will explore the differences between these two versions and discuss which version should be chosen for fine-tuning in practical applications.
 
-<img src="https://raw.githubusercontent.com/david-xinyuwei/david-share/master/Deep-Learning/LLM-Fine-Tuning-and-Alignment/images/ext_07.png" width="600">
+<img src="../../../../Deep-Learning/LLM-Fine-Tuning-and-Alignment/images/ext_07.png" width="600" alt="Figure: Appendix: Fine-tuning Base LLMs vs Instruct Version">
 
 ## What are Base LLMs and Instruct LLMs?
 
@@ -399,7 +399,7 @@ Instruct LLMs have already undergone a complex post-training process and have sp
 ## SFT code
 
 ### Base Model
-```
+```python
 model_name = "meta-llama/Meta-Llama-3.1-8B"
 #Tokenizer
 tokenizer = AutoTokenizer.from_pretrained(model_name, use_fast=True)
@@ -478,7 +478,7 @@ trainer.train()
 
 ```
 ### Instruct Model
-```
+```python
 model_name = "meta-llama/Meta-Llama-3.1-8B-Instruct"
 #Tokenizer
 tokenizer = AutoTokenizer.from_pretrained(model_name, use_fast=True)
@@ -576,7 +576,7 @@ If we take a simplified view of a complex topic, the relationships between these
 
 **RLHF (Reinforcement Learning from Human Feedback):**
 
-<img src="https://raw.githubusercontent.com/david-xinyuwei/david-share/master/Deep-Learning/LLM-Fine-Tuning-and-Alignment/images/ext_08.png" width="600">
+<img src="../../../../Deep-Learning/LLM-Fine-Tuning-and-Alignment/images/ext_08.png" width="600" alt="RLHF (Reinforcement Learning from Human Feedback)">
 
 - **Components**: RLHF = SFT + PPO + human feedback
 - **Process**: Based on SFT, apply PPO for reinforcement learning, with reward signals derived from **human feedback**.
@@ -590,7 +590,7 @@ If we take a simplified view of a complex topic, the relationships between these
 
 **RLAIF (Reinforcement Learning from AI Feedback):**
 
-<img src="https://raw.githubusercontent.com/david-xinyuwei/david-share/master/Deep-Learning/LLM-Fine-Tuning-and-Alignment/images/ext_09.png" width="600">
+<img src="../../../../Deep-Learning/LLM-Fine-Tuning-and-Alignment/images/ext_09.png" width="600" alt="RLAIF (Reinforcement Learning from AI Feedback)">
 
 - **Components**: RLAIF = SFT + PPO + AI feedback
 - **Process**: Based on SFT, apply PPO for reinforcement learning, with reward signals coming from **feedback of an AI model**.
@@ -642,7 +642,7 @@ ReFT, RLHF, DPO, and RLAIF are all built on top of supervised fine-tuning (SFT) 
 
    *https://learn.microsoft.com/en-us/azure/ai-services/openai/how-to/fine-tuning?tabs=azure-openai%2Cturbo%2Cpython-new&pivots=programming-language-studio#direct-preference-optimization-dpo-preview*
 
-   ```
+   ```text
    {  
      "input": {  
        "messages": {"role": "system", "content": ...},  
@@ -656,7 +656,7 @@ ReFT, RLHF, DPO, and RLAIF are all built on top of supervised fine-tuning (SFT) 
 
    Jsonal format:
 
-   ```
+   ```text
    {{"input": {"messages": [{"role": "system", "content": "You are a chatbot assistant. Given a user question with multiple choice answers, provide the correct answer."}, {"role": "user", "content": "Question: Janette conducts an investigation to see which foods make her feel more fatigued. She eats one of four different foods each day at the same time for four days and then records how she feels. She asks her friend Carmen to do the same investigation to see if she gets similar results. Which would make the investigation most difficult to replicate? Answer choices: A: measuring the amount of fatigue, B: making sure the same foods are eaten, C: recording observations in the same chart, D: making sure the foods are at the same temperature"}]}, "preferred_output": [{"role": "assistant", "content": "A: Measuring The Amount Of Fatigue"}], "non_preferred_output": [{"role": "assistant", "content": "D: making sure the foods are at the same temperature"}]}
    }
    ```
@@ -697,7 +697,7 @@ Reinforcement Learning (RL) is a process in which an agent interacts with an env
 
  
 
-<img src="https://raw.githubusercontent.com/david-xinyuwei/david-share/master/Deep-Learning/LLM-Fine-Tuning-and-Alignment/images/ext_10.png" width="600">
+<img src="../../../../Deep-Learning/LLM-Fine-Tuning-and-Alignment/images/ext_10.png" width="600" alt="Figure: Differences between Reinforcement Learning methods and supervised fine-tuning methods">
 
 #### **1. Key components**
 
@@ -781,7 +781,7 @@ Reinforcement Learning (RL) is a process in which an agent interacts with an env
 
 - **Mathematical formulation**:
 
-  ```
+  ```text
   π* = arg max_π E_π [ ∑_{t=0}^∞ γ^t * R(s_t, a_t) ]
   ```
 
@@ -983,7 +983,7 @@ Background:
 
 - Regularization term: Prevents the policy model from deviating too far from the initial policy, maintaining reasonable paths.
 
-  ```
+  ```text
   R(θ) = KL(πₜθ || π₀)
   ```
 
@@ -993,7 +993,7 @@ Background:
 
 - Total loss function:
 
-  ```
+  ```text
   L_total(θ) = L(θ) + λ * R(θ)
   ```
 
@@ -1127,23 +1127,23 @@ We summarize the differences with this table:
 
 Training data examples are as follows; in training, the answers are not directly included in the training set.
 
-<img src="https://raw.githubusercontent.com/david-xinyuwei/david-share/master/Deep-Learning/LLM-Fine-Tuning-and-Alignment/images/3.png" width="600">
+<img src="../../../../Deep-Learning/LLM-Fine-Tuning-and-Alignment/images/3.png" width="600" alt="Training data examples are as follows; in training, the answers are not directly included in the training set.">
 
 During training, the model may or may not include the correct answer:
 
-<img src="https://raw.githubusercontent.com/david-xinyuwei/david-share/master/Deep-Learning/LLM-Fine-Tuning-and-Alignment/images/4.png" width="600">
+<img src="../../../../Deep-Learning/LLM-Fine-Tuning-and-Alignment/images/4.png" width="600" alt="During training, the model may or may not include the correct answer">
 
 Create jsonal files for the training set and validation set:
 
-<img src="https://raw.githubusercontent.com/david-xinyuwei/david-share/master/Deep-Learning/LLM-Fine-Tuning-and-Alignment/images/5.png" width="600">
+<img src="../../../../Deep-Learning/LLM-Fine-Tuning-and-Alignment/images/5.png" width="600" alt="Create jsonal files for the training set and validation set">
 
-<img src="https://raw.githubusercontent.com/david-xinyuwei/david-share/master/Deep-Learning/LLM-Fine-Tuning-and-Alignment/images/6.png" width="600">
+<img src="../../../../Deep-Learning/LLM-Fine-Tuning-and-Alignment/images/6.png" width="600" alt="Figure: OpenAI's ReFT">
 
 Construct the reward function:
 
-<img src="https://raw.githubusercontent.com/david-xinyuwei/david-share/master/Deep-Learning/LLM-Fine-Tuning-and-Alignment/images/7.png" width="600">
+<img src="../../../../Deep-Learning/LLM-Fine-Tuning-and-Alignment/images/7.png" width="600" alt="Construct the reward function">
 
-<img src="https://raw.githubusercontent.com/david-xinyuwei/david-share/master/Deep-Learning/LLM-Fine-Tuning-and-Alignment/images/8.png" width="600">
+<img src="../../../../Deep-Learning/LLM-Fine-Tuning-and-Alignment/images/8.png" width="600" alt="Figure: OpenAI's ReFT">
 
 This JSON file (grader.json) defines the configuration of a scoring system. Specifically, this configuration file defines how to score an object. Let’s parse the file line by line:
 
@@ -1173,21 +1173,21 @@ This JSON file (grader.json) defines the configuration of a scoring system. Spec
 
 Set training hyperparameters:
 
-<img src="https://raw.githubusercontent.com/david-xinyuwei/david-share/master/Deep-Learning/LLM-Fine-Tuning-and-Alignment/images/9.png" width="600">
+<img src="../../../../Deep-Learning/LLM-Fine-Tuning-and-Alignment/images/9.png" width="600" alt="Set training hyperparameters">
 
 Training results:
 
-<img src="https://raw.githubusercontent.com/david-xinyuwei/david-share/master/Deep-Learning/LLM-Fine-Tuning-and-Alignment/images/10.png" width="600">
+<img src="../../../../Deep-Learning/LLM-Fine-Tuning-and-Alignment/images/10.png" width="600" alt="Training results">
 
-<img src="https://raw.githubusercontent.com/david-xinyuwei/david-share/master/Deep-Learning/LLM-Fine-Tuning-and-Alignment/images/11.png" width="600">
+<img src="../../../../Deep-Learning/LLM-Fine-Tuning-and-Alignment/images/11.png" width="600" alt="Figure: OpenAI's ReFT">
 
-<img src="https://raw.githubusercontent.com/david-xinyuwei/david-share/master/Deep-Learning/LLM-Fine-Tuning-and-Alignment/images/12.png" width="600">
+<img src="../../../../Deep-Learning/LLM-Fine-Tuning-and-Alignment/images/12.png" width="600" alt="Figure: OpenAI's ReFT">
 
 ### ByteDance's ReFT
 
 First, see the flowchart from the ReFT paper:
 
-<img src="https://raw.githubusercontent.com/david-xinyuwei/david-share/master/Deep-Learning/LLM-Fine-Tuning-and-Alignment/images/ext_11.png" width="600">
+<img src="../../../../Deep-Learning/LLM-Fine-Tuning-and-Alignment/images/ext_11.png" width="600" alt="First, see the flowchart from the ReFT paper">
 
 As shown above, ReFT combines Supervised Fine-Tuning (SFT) and Reinforced Fine-Tuning (ReFT). Below is a detailed explanation of each part in the figure:
 
@@ -1215,7 +1215,7 @@ As shown above, ReFT combines Supervised Fine-Tuning (SFT) and Reinforced Fine-T
 
 First, look at the Thought Preference Optimization (TPO) process:
 
-<img src="https://raw.githubusercontent.com/david-xinyuwei/david-share/master/Deep-Learning/LLM-Fine-Tuning-and-Alignment/images/ext_12.png" width="600">
+<img src="../../../../Deep-Learning/LLM-Fine-Tuning-and-Alignment/images/ext_12.png" width="600" alt="First, look at the Thought Preference Optimization (TPO) process">
 
 - The TPO method consists of three main components:
   1. SFT (Supervised Fine-Tuning): provides the model foundation.
@@ -1557,14 +1557,14 @@ Key components include:
 
 4. Merged weights: during inference, W and BA can be merged into a new weight matrix W_merged for computation.
 
-<img src="https://raw.githubusercontent.com/david-xinyuwei/david-share/master/Deep-Learning/LLM-Fine-Tuning-and-Alignment/images/qlora_perf_1.png" width="600">
+<img src="../../../../Deep-Learning/LLM-Fine-Tuning-and-Alignment/images/qlora_perf_1.png" width="600" alt="Merged weights: during inference, W and BA can be merged into a new weight matrix W_merged for computation.">
 
 ### Mathematical example of low-rank matrix representation
 
 Use a 4×4 small matrix to illustrate LoRA's low-rank update principle:
 
 **Original weights** W (4×4):
-```
+```python
 W = [[1, 2, 3, 4],
      [2, 3, 4, 5],
      [3, 4, 5, 6],
@@ -1572,7 +1572,7 @@ W = [[1, 2, 3, 4],
 ```
 
 Choose r=2 (low rank), then B is (4×2) and A is (2×4):
-```
+```python
 B = [[0.1, 0.2],    A = [[2.0, 0.0, 0.0, 1.5],
      [0.0, 0.3],         [0.0, 1.0, 2.0, 1.0]]
      [0.1, 0.1],
@@ -1580,7 +1580,7 @@ B = [[0.1, 0.2],    A = [[2.0, 0.0, 0.0, 1.5],
 ```
 
 The result BA is a 4×4 matrix (with rank no greater than 2):
-```
+```python
 BA = [[0.2, 0.1, 0.4, 0.3],
       [0.0, 0.3, 0.6, 0.3],
       [0.2, 0.1, 0.4, 0.3],
@@ -1591,7 +1591,7 @@ After fine-tuning, the weights are W_merged = W + BA, correcting the original we
 
 ### Adapter merge strategies and the impact of quantization on accuracy
 
-<img src="https://raw.githubusercontent.com/david-xinyuwei/david-share/master/Deep-Learning/LLM-Fine-Tuning-and-Alignment/images/qlora_perf_2.png" width="600">
+<img src="../../../../Deep-Learning/LLM-Fine-Tuning-and-Alignment/images/qlora_perf_2.png" width="600" alt="Figure: Adapter merge strategies and the impact of quantization on accuracy">
 
 Below are four different adapter deployment strategies and their comparative effects:
 
@@ -1612,11 +1612,11 @@ Below are four different adapter deployment strategies and their comparative eff
 
 GaLore (Gradient Low-Rank) supports full fine-tuning, i.e., updating all model parameters. Unlike parameter-efficient fine-tuning (PEFT) methods such as LoRA, GaLore uses a novel low-rank projection of gradients to enable full fine-tuning of large models under memory constraints.
 
-<img src="https://raw.githubusercontent.com/david-xinyuwei/david-share/master/Deep-Learning/LLM-Fine-Tuning-and-Alignment/images/ext_13.png" width="600">
+<img src="../../../../Deep-Learning/LLM-Fine-Tuning-and-Alignment/images/ext_13.png" width="600" alt="Figure: GaLore Full Fine-tuning Experiments">
 
 GaLore performance comparison:
 
-<img src="https://raw.githubusercontent.com/david-xinyuwei/david-share/master/Deep-Learning/LLM-Fine-Tuning-and-Alignment/images/ext_14.png" width="600">
+<img src="../../../../Deep-Learning/LLM-Fine-Tuning-and-Alignment/images/ext_14.png" width="600" alt="GaLore performance comparison">
 
 GaLore introduces additional hyperparameters: rank r, scale factor α, and subspace change frequency T.
 
@@ -1634,13 +1634,13 @@ Below are full fine-tuning runs of Mistral-7B on a single H100 (trainable parame
 
 **Experiment 1**: BS=128, lr=1e-5, optim=galore_adamw_8bit_layerwise, rank=512
 
-<img src="https://raw.githubusercontent.com/david-xinyuwei/david-share/master/Deep-Learning/LLM-Fine-Tuning-and-Alignment/images/ext_15.png" width="600">
+<img src="../../../../Deep-Learning/LLM-Fine-Tuning-and-Alignment/images/ext_15.png" width="600" alt="Experiment 1: BS=128, lr=1e-5, optim=galore_adamw_8bit_layerwise, rank=512">
 
-<img src="https://raw.githubusercontent.com/david-xinyuwei/david-share/master/Deep-Learning/LLM-Fine-Tuning-and-Alignment/images/ext_16.png" width="600">
+<img src="../../../../Deep-Learning/LLM-Fine-Tuning-and-Alignment/images/ext_16.png" width="600" alt="Figure: Experimental logs">
 
-<img src="https://raw.githubusercontent.com/david-xinyuwei/david-share/master/Deep-Learning/LLM-Fine-Tuning-and-Alignment/images/ext_17.png" width="600">
+<img src="../../../../Deep-Learning/LLM-Fine-Tuning-and-Alignment/images/ext_17.png" width="600" alt="Figure: Experimental logs">
 
-<img src="https://raw.githubusercontent.com/david-xinyuwei/david-share/master/Deep-Learning/LLM-Fine-Tuning-and-Alignment/images/ext_18.png" width="600">
+<img src="../../../../Deep-Learning/LLM-Fine-Tuning-and-Alignment/images/ext_18.png" width="600" alt="Figure: Experimental logs">
 
 Judging from the loss curve, the training is suboptimal.
 
@@ -1648,11 +1648,11 @@ Judging from the loss curve, the training is suboptimal.
 
 Double the learning rate and halve the BS:
 
-<img src="https://raw.githubusercontent.com/david-xinyuwei/david-share/master/Deep-Learning/LLM-Fine-Tuning-and-Alignment/images/ext_19.png" width="600">
+<img src="../../../../Deep-Learning/LLM-Fine-Tuning-and-Alignment/images/ext_19.png" width="600" alt="Double the learning rate and halve the BS">
 
-<img src="https://raw.githubusercontent.com/david-xinyuwei/david-share/master/Deep-Learning/LLM-Fine-Tuning-and-Alignment/images/ext_20.png" width="600">
+<img src="../../../../Deep-Learning/LLM-Fine-Tuning-and-Alignment/images/ext_20.png" width="600" alt="Figure: Experimental logs">
 
-<img src="https://raw.githubusercontent.com/david-xinyuwei/david-share/master/Deep-Learning/LLM-Fine-Tuning-and-Alignment/images/ext_21.png" width="600">
+<img src="../../../../Deep-Learning/LLM-Fine-Tuning-and-Alignment/images/ext_21.png" width="600" alt="Figure: Experimental logs">
 
 Some improvement, but still suboptimal.
 
@@ -1660,27 +1660,27 @@ Some improvement, but still suboptimal.
 
 After switching to the galore_adamw_8bit (non-layerwise) optimizer, GPU memory utilization is higher:
 
-<img src="https://raw.githubusercontent.com/david-xinyuwei/david-share/master/Deep-Learning/LLM-Fine-Tuning-and-Alignment/images/ext_22.png" width="600">
+<img src="../../../../Deep-Learning/LLM-Fine-Tuning-and-Alignment/images/ext_22.png" width="600" alt="After switching to the galore_adamw_8bit (non-layerwise) optimizer, GPU memory utilization is higher">
 
-<img src="https://raw.githubusercontent.com/david-xinyuwei/david-share/master/Deep-Learning/LLM-Fine-Tuning-and-Alignment/images/ext_23.png" width="600">
+<img src="../../../../Deep-Learning/LLM-Fine-Tuning-and-Alignment/images/ext_23.png" width="600" alt="Figure: Experimental logs">
 
 Training performs much better than before; results are satisfactory.
 
-<img src="https://raw.githubusercontent.com/david-xinyuwei/david-share/master/Deep-Learning/LLM-Fine-Tuning-and-Alignment/images/ext_24.png" width="600">
+<img src="../../../../Deep-Learning/LLM-Fine-Tuning-and-Alignment/images/ext_24.png" width="600" alt="Training performs much better than before; results are satisfactory.">
 
 **Experiment 4**: BS=128, lr=1e-5, optim=galore_adamw_8bit, rank=1024
 
 Keep BS=128 and the galore_adamw_8bit optimizer, increase rank from 512 to 1024:
 
-<img src="https://raw.githubusercontent.com/david-xinyuwei/david-share/master/Deep-Learning/LLM-Fine-Tuning-and-Alignment/images/ext_25.png" width="600">
+<img src="../../../../Deep-Learning/LLM-Fine-Tuning-and-Alignment/images/ext_25.png" width="600" alt="Keep BS=128 and the galore_adamw_8bit optimizer, increase rank from 512 to 1024">
 
 During training, GPU memory usage spikes to 87 GB, but there is no OOM, highlighting the benefit of large VRAM:
 
-<img src="https://raw.githubusercontent.com/david-xinyuwei/david-share/master/Deep-Learning/LLM-Fine-Tuning-and-Alignment/images/ext_26.png" width="600">
+<img src="../../../../Deep-Learning/LLM-Fine-Tuning-and-Alignment/images/ext_26.png" width="600" alt="During training, GPU memory usage spikes to 87 GB, but there is no OOM, highlighting the benefit of large VRAM">
 
 Examining the training results, it is better than Experiment 3; the loss drops directly to 0.825400 at step 50 and decreases to 0.71 at step 100:
 
-<img src="https://raw.githubusercontent.com/david-xinyuwei/david-share/master/Deep-Learning/LLM-Fine-Tuning-and-Alignment/images/ext_27.png" width="600">
+<img src="../../../../Deep-Learning/LLM-Fine-Tuning-and-Alignment/images/ext_27.png" width="600" alt="Examining the training results, it is better than Experiment 3; the loss drops directly to 0.825400 at step 50 and decreases to 0.71 at step 100">
 
 The above shows that while the training loss decreases as expected, the validation loss rises, indicating overfitting.
 
@@ -1688,11 +1688,11 @@ The above shows that while the training loss decreases as expected, the validati
 
 To address the overfitting in Experiment 4, lower the learning rate and increase weight_decay and warmup_ratio:
 
-<img src="https://raw.githubusercontent.com/david-xinyuwei/david-share/master/Deep-Learning/LLM-Fine-Tuning-and-Alignment/images/ext_28.png" width="600">
+<img src="../../../../Deep-Learning/LLM-Fine-Tuning-and-Alignment/images/ext_28.png" width="600" alt="To address the overfitting in Experiment 4, lower the learning rate and increase weight_decay and warmup_ratio">
 
 Looking at the training results, the overfitting issue is resolved:
 
-<img src="https://raw.githubusercontent.com/david-xinyuwei/david-share/master/Deep-Learning/LLM-Fine-Tuning-and-Alignment/images/ext_29.png" width="600">
+<img src="../../../../Deep-Learning/LLM-Fine-Tuning-and-Alignment/images/ext_29.png" width="600" alt="Looking at the training results, the overfitting issue is resolved">
 
 ### Summary of GaLore experiments
 
@@ -1721,7 +1721,7 @@ Key findings:
 
 ***Refer to ：Unpacking DPO and PPO: Disentangling Best Practices for Learning from Preference Feedback***
 
-<img src="https://raw.githubusercontent.com/david-xinyuwei/david-share/master/Deep-Learning/LLM-Fine-Tuning-and-Alignment/images/6.png" width="600">
+<img src="../../../../Deep-Learning/LLM-Fine-Tuning-and-Alignment/images/6.png" width="600" alt="*Refer to ：Unpacking DPO and PPO: Disentangling Best Practices for Learning from Preference Feedback*">
 
 This paper again confirms that PPO significantly outperforms DPO. Notably, the original DPO paper claimed that in the context of reinforcement learning with human feedback (RLHF), DPO is better than PPO. However, after extensive practical tests, community feedback, and follow-up research, it has become clear that this is not the case.
 
@@ -1733,7 +1733,7 @@ DPO’s operational cost is significantly lower than PPO because it does not req
 
  In the PPO training architecture, the four main models（Policy Model, Reference Model, Reward Model, Value Model）each play different roles, briefly described below:
 
-<img src="https://raw.githubusercontent.com/david-xinyuwei/david-share/master/Deep-Learning/LLM-Fine-Tuning-and-Alignment/images/7.png" width="600">
+<img src="../../../../Deep-Learning/LLM-Fine-Tuning-and-Alignment/images/7.png" width="600" alt="In the PPO training architecture, the four main models（Policy Model, Reference Model, Reward Model, Value Model）each play different roles, briefly described below">
 
 1. Policy Model（policy model）
    • This is the "generative model" or "policy" we actually want to train and update; given an input（q）, it outputs some action (such as the next text tokens).
@@ -1860,7 +1860,7 @@ Both PPO and DPO are trained on preference data, but their processes differ:
 • DPO: performs offline optimization directly on preference data (prompt, chosen response, rejected response).
 • PPO: first trains a "reward model," then uses it online to score the policy model’s outputs and update the policy via reinforcement learning.
 
-<img src="https://raw.githubusercontent.com/david-xinyuwei/david-share/master/Deep-Learning/LLM-Fine-Tuning-and-Alignment/images/1.png" width="600">
+<img src="../../../../Deep-Learning/LLM-Fine-Tuning-and-Alignment/images/1.png" width="600" alt="• PPO: first trains a &quot;reward model,&quot; then uses it online to score the policy model’s outputs and update the policy via reinforcement learning.">
 
 Therefore, we decompose this preference learning pipeline into four parts:
 1）Preference data
@@ -1874,7 +1874,7 @@ If we take the same trained (Supervised Fine-Tuned) model and vary any one of th
 
 This section first briefly introduces the concepts and principles of PPO and DPO, then describes our experimental and evaluation procedures. It presents a structured comparison between PPO and DPO.  
 
-<img src="https://raw.githubusercontent.com/david-xinyuwei/david-share/master/Deep-Learning/LLM-Fine-Tuning-and-Alignment/images/2.png" width="600">
+<img src="../../../../Deep-Learning/LLM-Fine-Tuning-and-Alignment/images/2.png" width="600" alt="This section first briefly introduces the concepts and principles of PPO and DPO, then describes our experimental and evaluation procedures. It presents a structured comparison between PPO and DPO.">
 
 **PPO and DPO（PPO and DPO）**
 (1) PPO
@@ -1911,7 +1911,7 @@ We collected 14 representative preference datasets, trained with DPO on each, an
 • Some Arena data is relatively poor in safety.
 
 **Learning Algorithms: DPO and PPO**
-<img src="https://raw.githubusercontent.com/david-xinyuwei/david-share/master/Deep-Learning/LLM-Fine-Tuning-and-Alignment/images/3.png" width="600">
+<img src="../../../../Deep-Learning/LLM-Fine-Tuning-and-Alignment/images/3.png" width="600" alt="Learning Algorithms: DPO and PPO">
 Under the conditions of identical preference data and model size (13B):
 • PPO is overall slightly better than DPO, with an advantage of about 0.7 points.
 • In reasoning, coding, and safety, PPO delivers more pronounced gains.
@@ -1924,7 +1924,7 @@ Under the conditions of identical preference data and model size (13B):
 
 **Policy Training Prompts**
 
-<img src="https://raw.githubusercontent.com/david-xinyuwei/david-share/master/Deep-Learning/LLM-Fine-Tuning-and-Alignment/images/4.png" width="600">
+<img src="../../../../Deep-Learning/LLM-Fine-Tuning-and-Alignment/images/4.png" width="600" alt="Policy Training Prompts">
 
 • Targeted prompts can substantially improve a single domain (e.g., Math: 46% → 62%).
 • But mixed prompts offer limited improvements to overall multi-task performance.
@@ -1934,7 +1934,7 @@ Under the conditions of identical preference data and model size (13B):
 
 Combining the above analysis, recommended best practices:
 
-<img src="https://raw.githubusercontent.com/david-xinyuwei/david-share/master/Deep-Learning/LLM-Fine-Tuning-and-Alignment/images/5.png" width="600">
+<img src="../../../../Deep-Learning/LLM-Fine-Tuning-and-Alignment/images/5.png" width="600" alt="Combining the above analysis, recommended best practices">
 
 - Preference data: Use high-quality synthetic preference data (e.g., UltraFeedback).
 - Learning algorithm: In most scenarios, PPO generally outperforms DPO.
@@ -1996,7 +1996,7 @@ DPO (Direct Preference Optimization) training requires two models:
 1. Reference Model: A model fine-tuned with SFT on an instruct dataset.
 2. Base Model: The model we aim to train using DPO.
 
-<img src="https://raw.githubusercontent.com/david-xinyuwei/david-share/master/Deep-Learning/LLM-Fine-Tuning-and-Alignment/images/ext_30.png" width="600">
+<img src="../../../../Deep-Learning/LLM-Fine-Tuning-and-Alignment/images/ext_30.png" width="600" alt="Base Model: The model we aim to train using DPO.">
 
 Differences between the Reference Model and the Base Model:
 
@@ -2080,9 +2080,9 @@ dataset_test_dpo = load_dataset("HuggingFaceH4/ultrafeedback_binarized", split="
 
 Illustration of the two datasets:
 
-<img src="https://raw.githubusercontent.com/david-xinyuwei/david-share/master/Deep-Learning/LLM-Fine-Tuning-and-Alignment/images/ext_31.png" width="600">
+<img src="../../../../Deep-Learning/LLM-Fine-Tuning-and-Alignment/images/ext_31.png" width="600" alt="Illustration of the two datasets">
 
-<img src="https://raw.githubusercontent.com/david-xinyuwei/david-share/master/Deep-Learning/LLM-Fine-Tuning-and-Alignment/images/ext_32.png" width="600">
+<img src="../../../../Deep-Learning/LLM-Fine-Tuning-and-Alignment/images/ext_32.png" width="600" alt="Figure: Core DPO Code Reference">
 
 **Model Loading and Adapter Configuration**
 
@@ -2106,43 +2106,43 @@ In DPO, the reference model serves as the standard against which the trained mod
 
 **Step 1: SFT training for the reference model** (using HuggingFaceH4/ultrachat_200k)
 
-<img src="https://raw.githubusercontent.com/david-xinyuwei/david-share/master/Deep-Learning/LLM-Fine-Tuning-and-Alignment/images/ext_33.png" width="600">
+<img src="../../../../Deep-Learning/LLM-Fine-Tuning-and-Alignment/images/ext_33.png" width="600" alt="Step 1: SFT training for the reference model (using HuggingFaceH4/ultrachat_200k)">
 
-<img src="https://raw.githubusercontent.com/david-xinyuwei/david-share/master/Deep-Learning/LLM-Fine-Tuning-and-Alignment/images/ext_34.png" width="600">
+<img src="../../../../Deep-Learning/LLM-Fine-Tuning-and-Alignment/images/ext_34.png" width="600" alt="Figure: Core DPO Code Reference">
 
-<img src="https://raw.githubusercontent.com/david-xinyuwei/david-share/master/Deep-Learning/LLM-Fine-Tuning-and-Alignment/images/ext_35.png" width="600">
+<img src="../../../../Deep-Learning/LLM-Fine-Tuning-and-Alignment/images/ext_35.png" width="600" alt="Figure: Core DPO Code Reference">
 
 Resource consumption during fine-tuning:
 
-<img src="https://raw.githubusercontent.com/david-xinyuwei/david-share/master/Deep-Learning/LLM-Fine-Tuning-and-Alignment/images/ext_36.png" width="600">
+<img src="../../../../Deep-Learning/LLM-Fine-Tuning-and-Alignment/images/ext_36.png" width="600" alt="Resource consumption during fine-tuning">
 
 **Step 2: DPO training for the base model** (using the model after SFT as the reference model)
 
-<img src="https://raw.githubusercontent.com/david-xinyuwei/david-share/master/Deep-Learning/LLM-Fine-Tuning-and-Alignment/images/ext_37.png" width="600">
+<img src="../../../../Deep-Learning/LLM-Fine-Tuning-and-Alignment/images/ext_37.png" width="600" alt="Step 2: DPO training for the base model (using the model after SFT as the reference model)">
 
-<img src="https://raw.githubusercontent.com/david-xinyuwei/david-share/master/Deep-Learning/LLM-Fine-Tuning-and-Alignment/images/ext_38.png" width="600">
+<img src="../../../../Deep-Learning/LLM-Fine-Tuning-and-Alignment/images/ext_38.png" width="600" alt="Figure: Core DPO Code Reference">
 
-<img src="https://raw.githubusercontent.com/david-xinyuwei/david-share/master/Deep-Learning/LLM-Fine-Tuning-and-Alignment/images/ext_39.png" width="600">
+<img src="../../../../Deep-Learning/LLM-Fine-Tuning-and-Alignment/images/ext_39.png" width="600" alt="Figure: Core DPO Code Reference">
 
-<img src="https://raw.githubusercontent.com/david-xinyuwei/david-share/master/Deep-Learning/LLM-Fine-Tuning-and-Alignment/images/ext_40.png" width="600">
+<img src="../../../../Deep-Learning/LLM-Fine-Tuning-and-Alignment/images/ext_40.png" width="600" alt="Figure: Core DPO Code Reference">
 
 **Resource overhead during DPO training**
 
 bs=4:
 
-<img src="https://raw.githubusercontent.com/david-xinyuwei/david-share/master/Deep-Learning/LLM-Fine-Tuning-and-Alignment/images/ext_41.png" width="600">
+<img src="../../../../Deep-Learning/LLM-Fine-Tuning-and-Alignment/images/ext_41.png" width="600" alt="bs=4">
 
 bs=16：
 
-<img src="https://raw.githubusercontent.com/david-xinyuwei/david-share/master/Deep-Learning/LLM-Fine-Tuning-and-Alignment/images/ext_42.png" width="600">
+<img src="../../../../Deep-Learning/LLM-Fine-Tuning-and-Alignment/images/ext_42.png" width="600" alt="bs=16">
 
 bs=32：
 
-<img src="https://raw.githubusercontent.com/david-xinyuwei/david-share/master/Deep-Learning/LLM-Fine-Tuning-and-Alignment/images/ext_43.png" width="600">
+<img src="../../../../Deep-Learning/LLM-Fine-Tuning-and-Alignment/images/ext_43.png" width="600" alt="bs=32">
 
-<img src="https://raw.githubusercontent.com/david-xinyuwei/david-share/master/Deep-Learning/LLM-Fine-Tuning-and-Alignment/images/ext_44.png" width="600">
+<img src="../../../../Deep-Learning/LLM-Fine-Tuning-and-Alignment/images/ext_44.png" width="600" alt="Figure: Core DPO Code Reference">
 
-<img src="https://raw.githubusercontent.com/david-xinyuwei/david-share/master/Deep-Learning/LLM-Fine-Tuning-and-Alignment/images/ext_45.png" width="600">
+<img src="../../../../Deep-Learning/LLM-Fine-Tuning-and-Alignment/images/ext_45.png" width="600" alt="Figure: Core DPO Code Reference">
 
 **Interpretation of DPO training metrics**
 
@@ -2173,7 +2173,7 @@ Meanings of the metrics recorded in the training logs:
 
 Define the model to be fine-tuned
 
-```
+```python
 model_name = "mistralai/Mistral-7B-v0.1"
 #Tokenizer
 tokenizer = AutoTokenizer.from_pretrained(model_name, use_fast=True)
@@ -2192,15 +2192,15 @@ else:
 
 Load the dataset:
 
-```
+```python
 dataset = load_dataset("UltraFeedback-prompt-chosen-rejected")
 ```
 
 Inspect the first entry of the dataset; in the dataset, the `chosen` and `rejected` labels can be used to train the model to understand what constitutes a good response and a poor response, thereby improving the output quality.
 
-<img src="https://raw.githubusercontent.com/david-xinyuwei/david-share/master/Deep-Learning/LLM-Fine-Tuning-and-Alignment/images/1.png" width="600">
+<img src="../../../../Deep-Learning/LLM-Fine-Tuning-and-Alignment/images/1.png" width="600" alt="Figure: DPO fine-tuning code">
 
-```
+```python
 bnb_config = BitsAndBytesConfig(
         load_in_4bit=True,
         bnb_4bit_quant_type="nf4",
@@ -2221,14 +2221,14 @@ The main purpose of the following code is:
    - The first adapter is called "DPO", and it is trainable, i.e., it will be updated and improved during training.
    - The second adapter is called "reference", and it is frozen and not trained, serving as a control reference.
 
-```
+```python
 model = PeftModel.from_pretrained(model, "kaitchup/Mistral-7B-v0.1-SFT-ultrachat-v2", is_trainable=True, adapter_name="DPO")
 model.load_adapter("kaitchup/Mistral-7B-v0.1-SFT-ultrachat-v2", adapter_name="reference")
 ```
 
 Next, set the hyperparameters for DPO training. `DPOConfig` is a class specifically used to configure the parameters of the Direct Preference Optimization (DPO) training process.
 
-```
+```python
 training_arguments = DPOConfig(
         output_dir="./results",
         evaluation_strategy="steps",
@@ -2249,7 +2249,7 @@ training_arguments = DPOConfig(
 )
 ```
 
-```
+```python
 trainer = DPOTrainer(
     model,
     args=training_arguments,
@@ -2266,7 +2266,7 @@ trainer.train()
 
 View the training results:
 
-<img src="https://raw.githubusercontent.com/david-xinyuwei/david-share/master/Deep-Learning/LLM-Fine-Tuning-and-Alignment/images/2.png" width="600">
+<img src="../../../../Deep-Learning/LLM-Fine-Tuning-and-Alignment/images/2.png" width="600" alt="View the training results">
 
 ## Interpreting DPO training results
 
@@ -2315,7 +2315,7 @@ Main components of the loss:
 
   Loss function (simplified, in plain text):
 
-```
+```text
 损失 = -（训练模型对 Chosen 的奖励 - 训练模型对 Rejected 的奖励） + β * （训练模型与参考模型的差异）  
 ```
 
@@ -2330,21 +2330,21 @@ Here, β is a hyperparameter controlling the weight of the regularization term.
 
 Prompt:
 
-```
+```text
 翻译以下英文句子为中文： "The quick brown fox jumps over the lazy dog."  
 ```
 
 
 Chosen (ideal response):
 
-```
+```text
 "敏捷的棕色狐狸跳过了懒狗。"  
 ```
 
 
 Rejected (undesired response):
 
-```
+```text
 "我不知道如何翻译这个句子。"  
 ```
 
@@ -2365,13 +2365,13 @@ Compute log probabilities (Logps):
 (a) Compute rewards
 
 - Rewards/chosen:
-  ```
+  ```text
   Rewards/chosen = 训练模型对 Chosen 的对数概率 - β * （训练模型与参考模型在 Chosen 上的差异）  
   ```
 
   For example, suppose the difference between the training model and the reference model on Chosen is 5, and β is 0.1, then:
 
-  ```
+  ```text
   Rewards/chosen = -50 - 0.1 * 5 = -50.5  
   ```
 
@@ -2379,26 +2379,26 @@ Compute log probabilities (Logps):
 
 - Rewards/rejected：
 
-  ```
+  ```text
   Rewards/rejected = 训练模型对 Rejected 的对数概率 - β * （训练模型与参考模型在 Rejected 上的差异）  
   ```
 
   For example, if the difference is 3, then:
 
-  ```
+  ```text
   Rewards/rejected = -70 - 0.1 * 3 = -70.3  
   ```
 
 
 (b) Compute reward margin (Rewards/margins)
 
-```
+```text
 Rewards/margins = Rewards/chosen - Rewards/rejected  
 ```
 
 Substitute the values:
 
-```
+```text
 Rewards/margins = (-50.5) - (-70.3) = 19.8  
 ```
 
@@ -2406,7 +2406,7 @@ Rewards/margins = (-50.5) - (-70.3) = 19.8
 
 **Step 3: Compute the loss**
 
-```
+```text
 损失 = -（Rewards/chosen - Rewards/rejected） = -（-50.5 - (-70.3)） = -19.8  
 ```
 
@@ -2575,7 +2575,7 @@ For example, suppose we want to perform DPO training on a 70 billion-parameter m
   Thus, just the model parameters alone consume 280 GB of VRAM, approximately 43.75% of the total VRAM. In addition, there are optimizer states. For example, using the AdamW optimizer, each parameter has two additional state variables. If these state variables are stored in 16-bit precision, they will take up an extra 280 GB of VRAM. Adding it all up, we've used 560 GB of VRAM, leaving only 80 GB. This remaining VRAM is needed to store activations and gradients. Without special methods, it's unlikely to train on a single machine.
 
 
-## Distributed training technology 
+## Distributed training technology
 
 To address the above challenges, we could use PyTorch's **Fully Sharded Data Parallel (FSDP)** technology, combined with parameter-efficient fine-tuning methods like LoRA and QLoRA. 
 
@@ -2583,11 +2583,11 @@ To address the above challenges, we could use PyTorch's **Fully Sharded Data Par
 
 In my repo, I used both DeepSpeed ZeRO-3 technology and FSDP technology, and the training results were the same. I will showcase the scripts and configuration files for both training methods. 
 
- <img src="https://raw.githubusercontent.com/david-xinyuwei/david-share/master/Deep-Learning/LLM-Fine-Tuning-and-Alignment/images/ext_46.png" width="600">
+ <img src="../../../../Deep-Learning/LLM-Fine-Tuning-and-Alignment/images/ext_46.png" width="600" alt="In my repo, I used both DeepSpeed ZeRO-3 technology and FSDP technology, and the training results were the same. I will showcase the scripts and configuration files for both training methods.">
 
 In the following DeepSpeed and Accelerate FSDP training, I use an adapter from HF:
 
-```
+```text
 (Multi-GPU-DPO-Training) root@YOUR-VM:~# ls -al ./SFT_LoRA/
 total 838112
 drwxr-xr-x  5 root root      4096 Dec 19 06:49 .
@@ -2649,7 +2649,7 @@ drwxr-xr-x  4 root root      4096 Dec 19 06:48 checkpoint-5
 
 Deepspeed Configuration file:
 
-```
+```text
 # cat deepspeed_config.json
 {  
   "zero_optimization": {  
@@ -2672,7 +2672,7 @@ Deepspeed Configuration file:
 
 Training code:
 
-```
+```python
 #cat fsdp+QLoRA_deepspeed.py
 import torch  
 import os  
@@ -2830,22 +2830,22 @@ trainer.save_model(output_dir)
 ```
 Launch training 
 
-```
+```text
 (dpo) root@h1002gpu:~# deepspeed fsdp+QLoRA_deepspeed.py
 ```
 
-```
+```text
 {'loss': 0.6914, 'grad_norm': 3.3615094645372428, 'learning_rate': 8.888888888888888e-06, 'rewards/chosen': 0.0, 'rewards/rejected': 0.0, 'rewards/accuracies': 0.0, 'rewards/margins': 0.0, 'logps/chosen': -536.0, 'logps/rejected': -532.0, 'logits/chosen': 0.1, 'logits/rejected': 0.0, 'epoch': 0.0}
  20%|████████████████████████████▊   
 ```
 
-<img src="https://raw.githubusercontent.com/david-xinyuwei/david-share/master/Deep-Learning/LLM-Fine-Tuning-and-Alignment/images/1.png" width="600">
+<img src="../../../../Deep-Learning/LLM-Fine-Tuning-and-Alignment/images/1.png" width="600" alt="Figure: DeepSpeed Training">
 
 ## Accelerate FSDP training
 
  Configuration file:
 
-```
+```yaml
 (Multi-GPU-DPO-Training) root@YOUR-VM:~# cat config_fsdp.yaml
 compute_environment: LOCAL_MACHINE
 debug: false
@@ -2882,7 +2882,7 @@ use_cpu: false
 
 Training code:
 
-```
+```python
 (Multi-GPU-DPO-Training) root@YOUR-VM:~# cat config_fsdp.yaml
 compute_environment: LOCAL_MACHINE
 debug: false
@@ -3084,11 +3084,11 @@ trainer = DPOTrainer(
 
 Launch training 
 
-```
+```bash
  accelerate launch --config_file config_fsdp.yaml fsdp+QLoRA.py
 ```
 
-```
+```text
 ***** Running training *****
   Num examples = 43,802
   Num Epochs = 1
@@ -3124,11 +3124,11 @@ The training data includes:
 
   Sometimes in the data, the "prompt" and "question" may be identical, which can serve as the starting point for the conversation in certain training settings.
 
-  <img src="https://raw.githubusercontent.com/david-xinyuwei/david-share/master/Deep-Learning/LLM-Fine-Tuning-and-Alignment/images/ext_47.png" width="600">
+  <img src="../../../../Deep-Learning/LLM-Fine-Tuning-and-Alignment/images/ext_47.png" width="600" alt="Sometimes in the data, the &quot;prompt&quot; and &quot;question&quot; may be identical, which can serve as the starting point for the conversation in certain training settings.">
 
   Training results are as following:
 
-  <img src="https://raw.githubusercontent.com/david-xinyuwei/david-share/master/Deep-Learning/LLM-Fine-Tuning-and-Alignment/images/ext_48.png" width="600">
+  <img src="../../../../Deep-Learning/LLM-Fine-Tuning-and-Alignment/images/ext_48.png" width="600" alt="Training results are as following">
 
 Next, I will combine the training data to roughly introduce the DPO training process and results.
 
@@ -3171,7 +3171,7 @@ Next, I will combine the training data to roughly introduce the DPO training pro
 
 - **Chosen Reply:**
 
-  ```
+  ```text
   Water exists in three states: solid, liquid, and gas. Through changes in temperature and pressure, water can transition between these states. For example, ice (solid) melts into water (liquid) when heated, and water vaporizes into steam (gas) upon further heating.  
   ```
 
@@ -3179,7 +3179,7 @@ Next, I will combine the training data to roughly introduce the DPO training pro
 
 - **Rejected Reply:**
 
-  ```
+  ```text
   Water is a very common substance found everywhere in daily life.  
   ```
 
@@ -3196,7 +3196,7 @@ Next, I will combine the training data to roughly introduce the DPO training pro
 
 - **Log probability of the chosen reply:**
 
-  ```
+  ```text
   log_p_model(chosen | prompt) = log( π_θ(chosen | prompt) )  
   ```
 
@@ -3204,7 +3204,7 @@ Next, I will combine the training data to roughly introduce the DPO training pro
 
 - **Log probability of the rejected reply:**
 
-  ```
+  ```text
   log_p_model(rejected | prompt) = log( π_θ(rejected | prompt) )  
   ```
 
@@ -3213,7 +3213,7 @@ Next, I will combine the training data to roughly introduce the DPO training pro
 
 - **Log probability of the chosen reply:**
 
-  ```
+  ```text
   log_p_ref(chosen | prompt) = log( π_ref(chosen | prompt) )  
   ```
 
@@ -3221,7 +3221,7 @@ Next, I will combine the training data to roughly introduce the DPO training pro
 
 - **Log probability of the rejected reply:**
 
-  ```
+  ```text
   log_p_ref(rejected | prompt) = log( π_ref(rejected | prompt) )  
   ```
 
@@ -3233,7 +3233,7 @@ Next, I will combine the training data to roughly introduce the DPO training pro
 
 - **Preference difference for the chosen reply:**
 
-  ```
+  ```python
   Δ_chosen = log_p_model(chosen | prompt) - log_p_ref(chosen | prompt)  
   ```
 
@@ -3241,7 +3241,7 @@ Next, I will combine the training data to roughly introduce the DPO training pro
 
 - **Preference difference for the rejected reply:**
 
-  ```
+  ```python
   Δ_rejected = log_p_model(rejected | prompt) - log_p_ref(rejected | prompt)  
   ```
 
@@ -3253,7 +3253,7 @@ Next, I will combine the training data to roughly introduce the DPO training pro
 
 - **Loss function:**
 
-  ```
+  ```text
   loss = -log( exp(Δ_chosen / β) / [ exp(Δ_chosen / β) + exp(Δ_rejected / β) ] )  
   ```
 
@@ -3283,7 +3283,7 @@ Next, I will combine the training data to roughly introduce the DPO training pro
   **Calculate the Loss Function (assuming β = 1):**
 
 1. **Calculate the numerator:**
-   ```
+   ```text
    exp(Δ_chosen / β) = exp(1) ≈ 2.718  
    ```
 
@@ -3291,7 +3291,7 @@ Next, I will combine the training data to roughly introduce the DPO training pro
 
 2. **Calculate the denominator:**
 
-```
+```text
 exp(Δ_chosen / β) + exp(Δ_rejected / β) = exp(1) + exp(-1) ≈ 2.718 + 0.368 ≈ 3.086  
 ```
 
@@ -3299,7 +3299,7 @@ exp(Δ_chosen / β) + exp(Δ_rejected / β) = exp(1) + exp(-1) ≈ 2.718 + 0.368
 
 3. **Calculate the loss:**
 
-```
+```text
 loss = -log( 2.718 / 3.086 ) = -log(0.880) ≈ 0.127  
 ```
 
@@ -3319,7 +3319,7 @@ Based on the DPO training process, here's a detailed explanation of each field i
 
 **Example Training Log:**
 
-```
+```text
 {  
     'loss': 0.6931,  
     'grad_norm': 0.05,  
@@ -3401,7 +3401,7 @@ Based on the DPO training process, here's a detailed explanation of each field i
 
   - The difference between `rewards/chosen` and `rewards/rejected`.
 
-  ```
+  ```text
   rewards/margins = rewards/chosen - rewards/rejected  
   ```
 
@@ -3439,7 +3439,7 @@ Based on the DPO training process, here's a detailed explanation of each field i
 - **Indicator Trend:**
   - As `epoch` increases, expect improvements in other metrics.
 
-#### Summary 
+#### Summary
 
 - **Adjust Training Strategies Based on Indicators:**
 
@@ -3500,7 +3500,7 @@ Based on the DPO training process, here's a detailed explanation of each field i
 
 - **Chosen response：**
 
-  ```
+  ```text
   水有三种物态：固态、液态和气态。通过温度和压力的变化，水可以在这三种物态之间转换。例如，冰（固态）受热会融化成水（液态），水加热会变成水蒸气（气态）。  
   ```
 
@@ -3508,7 +3508,7 @@ Based on the DPO training process, here's a detailed explanation of each field i
 
 - **Rejected response：**
 
-  ```
+  ```text
   水是一种非常常见的物质，生活中到处都有。  
   ```
 
@@ -3525,7 +3525,7 @@ Based on the DPO training process, here's a detailed explanation of each field i
 
 - **Log probability of the chosen response:**
 
-  ```
+  ```text
   log_p_model(chosen | prompt) = log( π_θ(chosen | prompt) )  
   ```
 
@@ -3533,7 +3533,7 @@ Based on the DPO training process, here's a detailed explanation of each field i
 
 - **Log probability of the rejected response:**
 
-  ```
+  ```text
   log_p_model(rejected | prompt) = log( π_θ(rejected | prompt) )  
   ```
 
@@ -3542,7 +3542,7 @@ Based on the DPO training process, here's a detailed explanation of each field i
 
 - **Log probability of the chosen response:**
 
-  ```
+  ```text
   log_p_ref(chosen | prompt) = log( π_ref(chosen | prompt) )  
   ```
 
@@ -3550,7 +3550,7 @@ Based on the DPO training process, here's a detailed explanation of each field i
 
 - **Log probability of the rejected response:**
 
-  ```
+  ```text
   log_p_ref(rejected | prompt) = log( π_ref(rejected | prompt) )  
   ```
 
@@ -3562,7 +3562,7 @@ Based on the DPO training process, here's a detailed explanation of each field i
 
 - **Preference delta for the chosen response:**
 
-  ```
+  ```python
   Δ_chosen = log_p_model(chosen | prompt) - log_p_ref(chosen | prompt)  
   ```
 
@@ -3570,7 +3570,7 @@ Based on the DPO training process, here's a detailed explanation of each field i
 
 - **Preference delta for the rejected response:**
 
-  ```
+  ```python
   Δ_rejected = log_p_model(rejected | prompt) - log_p_ref(rejected | prompt)  
   ```
 
@@ -3582,7 +3582,7 @@ Based on the DPO training process, here's a detailed explanation of each field i
 
 - **Loss function form:**
 
-  ```
+  ```text
   loss = -log( exp(Δ_chosen / β) / [ exp(Δ_chosen / β) + exp(Δ_rejected / β) ] )  
   ```
 
@@ -3615,7 +3615,7 @@ Based on the DPO training process, here's a detailed explanation of each field i
 
 1. **Compute the numerator:**
 
-   ```
+   ```text
    exp(Δ_chosen / β) = exp(1) ≈ 2.718  
    ```
 
@@ -3623,7 +3623,7 @@ Based on the DPO training process, here's a detailed explanation of each field i
 
 2. **Compute the denominator:**
 
-```
+```text
 exp(Δ_chosen / β) + exp(Δ_rejected / β) = exp(1) + exp(-1) ≈ 2.718 + 0.368 ≈ 3.086  
 ```
 
@@ -3631,7 +3631,7 @@ exp(Δ_chosen / β) + exp(Δ_rejected / β) = exp(1) + exp(-1) ≈ 2.718 + 0.368
 
 3. **Compute the loss:**
 
-```
+```text
 loss = -log( 2.718 / 3.086 ) = -log(0.880) ≈ 0.127  
 ```
 
@@ -3649,7 +3649,7 @@ In conjunction with the above DPO training process, below is a detailed explanat
 
 **Training log example:**
 
-```
+```text
 {  
     'loss': 0.6931,  
     'grad_norm': 0.05,  

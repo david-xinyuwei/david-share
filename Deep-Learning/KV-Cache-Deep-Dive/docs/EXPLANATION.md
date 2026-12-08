@@ -2,8 +2,6 @@
 
 [中文](EXPLANATION_CN.md) · back to the [README](../README.md)
 
-> **Author**: Xinyu Wei (魏新宇) — Microsoft AI Lead Senior System Engineer
-
 > **A comprehensive guide to understanding, calculating, and optimizing KV Cache in LLM inference**
 
 ---
@@ -42,7 +40,7 @@ This guide progresses through 6 levels:
 
 ### The entire LLM inference does one thing: given previous tokens, predict the next one
 
-```
+```text
 Input: "The weather is"
 Model predicts: "nice" (highest probability)
 Input becomes: "The weather is nice"
@@ -57,7 +55,7 @@ One token at a time. Only one. How? Through 6 steps below.
 
 The model doesn't understand text — only numbers. This step is called **Tokenization**.
 
-```
+```text
 "The weather is" → [279, 8514, 374]
 ```
 
@@ -67,7 +65,7 @@ Like a dictionary: "The" is on page 279, "weather" on page 8514. Pure dictionary
 
 The model has a large table (**Embedding table**): 150K rows, each row containing 4096 numbers. Use the token ID as row index:
 
-```
+```text
 Row 279  → [0.12, -0.34, 0.56, ..., 0.23]   ← 4096 numbers representing "The"
 Row 8514 → [0.45, 0.23, -0.11, ..., -0.05]   ← representing "weather"
 ```
@@ -86,7 +84,7 @@ Next, each token needs to look at previous tokens to gather context. But using t
 - **K** = Numbers dedicated to **being scored by others**. K passively waits for others' Q to measure it
 - **V** = Numbers dedicated to **contributing to output when selected**. K determines "should I be selected?", V determines "after being selected, what do I contribute to the final prediction"
 
-```
+```text
 "is" (4096 numbers)
 ```
 
@@ -108,7 +106,7 @@ The model is predicting what comes after "The weather is", so "is" needs to look
 
 "is" takes its Q and dot-products with every historical token's K (multiply corresponding positions of two 128-number sets, then sum — yielding one score). **Q pairs with K → one Q scores multiple Ks.** High score = this historical token matters:
 
-```
+```text
 "is"'s Q × "The"'s K     = 0.3  ← not very relevant
 "is"'s Q × "weather"'s K = 0.8  ← very relevant (weather is a phrase)
 "is"'s Q × "is"'s K      = 0.5  ← moderate
@@ -118,7 +116,7 @@ The model is predicting what comes after "The weather is", so "is" needs to look
 
 Convert scores to percentages (summing to 100%), amplifying differences — big gets bigger, small gets smaller:
 
-```
+```text
 [0.3, 0.8, 0.5] → [15%, 55%, 30%]
 ```
 
@@ -126,7 +124,7 @@ Convert scores to percentages (summing to 100%), amplifying differences — big 
 
 Use percentages to proportionally take content from each token's V (**note: taking from V not K — K handles scoring, V handles content, each its own job**):
 
-```
+```text
 output = 15% × "The"'s V + 55% × "weather"'s V + 30% × "is"'s V
 ```
 
@@ -136,7 +134,7 @@ output = 15% × "The"'s V + 55% × "weather"'s V + 30% × "is"'s V
 
 Attention is tokens **talking to each other**. FFN is each token **independently digesting** what it just received:
 
-```
+```text
 Post-attention vector → × Matrix₁ → Activation function (non-linearity: e.g. negatives→0, enables learning complex relationships) → × Matrix₂ → output
 ```
 
@@ -144,7 +142,7 @@ Post-attention vector → × Matrix₁ → Activation function (non-linearity: e
 
 **One layer = Attention (exchange) + FFN (digest).** Stack 36 layers, information repeatedly "exchanged → digested", understanding deepens:
 
-```
+```text
 Layer 0:  Understands literal meaning ("weather" + "is" = talking about weather)
 Layer 15: Understands context (discussing weather conditions)
 Layer 35: Synthesizes judgment (next token should be "nice/bad/cold" etc.)
@@ -154,7 +152,7 @@ Layer 35: Synthesizes judgment (next token should be "nice/bad/cold" etc.)
 
 After 36 layers, the last token "is"'s vector has fused the entire sentence's understanding. One final matrix multiplication:
 
-```
+```text
 4096 numbers × matrix(4096×150000) = 150000 numbers
                                         ↓
                        Each number = probability for one vocab token
@@ -171,7 +169,7 @@ After predicting "nice", the model continues predicting the next token. Input be
 
 **KV Cache stores previously computed K and V**:
 
-```
+```text
 Predicting "nice":  Computed The_K weather_K is_K    → stored in Cache
 Predicting "today": Cache has history K, only compute nice_K → append to Cache
 Predicting "!":     Cache has history K, only compute today_K → append to Cache
@@ -197,7 +195,7 @@ Using "The weather is" as the same example from L0 (now with technical detail), 
 
 The tokenizer splits the string into subwords and maps them to integer IDs via a vocabulary dictionary:
 
-```
+```text
 "The"      → 279
 "weather"  → 8514
 "is"       → 374
@@ -207,7 +205,7 @@ The tokenizer splits the string into subwords and maps them to integer IDs via a
 
 The model's **first layer weight** is an Embedding table (`[vocab_size × hidden_size]`). Token ID is used as a row index:
 
-```
+```text
 279  → x₁ = [0.12, -0.34, 0.56, ...]   ← 4096 floats representing "The"
 8514 → x₂ = [0.45, 0.23, -0.11, ...]   ← representing "weather"
 374  → x₃ = [0.33, 0.17, -0.08, ...]   ← representing "is"
@@ -405,7 +403,7 @@ graph TD
 
 The Q, K, V weight matrices are **just trained floating-point numbers**. Below are actual values read from the Qwen3-0.6B model file:
 
-```
+```text
 W_Q (q_proj.weight) [2048 × 1024] = 2,097,152 numbers:
   [+0.0034, -0.0035, -0.0127, +0.0204, +0.0143, ...]
 
@@ -432,7 +430,7 @@ Matrix multiplication (x × W_K) is fundamentally **weighted summation** — eac
 
 **Not** Attention Scores (QKᵀ), **not** Attention Weights (post-softmax), **not** raw Embedding x_t.
 
-```
+```text
 KV Cache contents:
 Layer 0:  { K: [K₁, K₂, ..., Kₜ],  V: [V₁, V₂, ..., Vₜ] }
 Layer 1:  { K: [K₁, K₂, ..., Kₜ],  V: [V₁, V₂, ..., Vₜ] }
@@ -489,7 +487,7 @@ $$\boxed{\text{KV Cache (bytes)} = L \times 2 \times H_{kv} \times D \times T \t
 
 ### 2.2 Real Calculation: Qwen3-8B
 
-```
+```text
 KV per token = 36 × 2 × 8 × 128 × 2 = 147,456 bytes ≈ 144 KiB/token
 
 Context 1K   → 144 MiB
@@ -526,7 +524,7 @@ GQA is the **dominant choice** today: near-MHA quality with $1/g$ KV Cache.
 Continuing with our "The weather is" example. "is" needs to attend to "The" and "weather". Assume 4 Q heads, head_dim=4:
 
 "is" produces 4 different Q vectors through W_Q (4 different "query perspectives"):
-```
+```text
 Q_head_0 = [0.8, 0.1, -0.5, 0.3]   ← may focus on "word collocations"
 Q_head_1 = [0.2, 0.9, 0.1, -0.4]   ← may focus on "temporal modifiers"
 Q_head_2 = [-0.3, 0.4, 0.7, 0.2]   ← may focus on "syntactic structure"
@@ -539,7 +537,7 @@ The difference between the four mechanisms is: **how many sets of K and V does e
 
 Each historical token produces 4 independent K/V sets, one per head:
 
-```
+```text
 "weather"'s K/V:
   K_weather_head0, V_weather_head0  ← exclusively for Q_head_0
   K_weather_head1, V_weather_head1  ← exclusively for Q_head_1
@@ -557,7 +555,7 @@ KV Cache: each historical token stores 4K + 4V = 8 vectors
 
 Each historical token produces only 1 K/V set; all 4 different Q heads score against the same K:
 
-```
+```text
 "weather"'s K/V:
   K_weather_shared, V_weather_shared  ← only one set, all 4 Q heads use it
 
@@ -576,7 +574,7 @@ KV Cache: each historical token stores 1K + 1V = 2 vectors (1/4 of MHA)
 
 4 Q heads split into 2 groups, each sharing 1 K/V set. Within-group sharing, between-group independent:
 
-```
+```text
 "weather"'s K/V:
   K_weather_group0, V_weather_group0  ← Q_head_0 and Q_head_1 share this
   K_weather_group1, V_weather_group1  ← Q_head_2 and Q_head_3 share this
@@ -598,7 +596,7 @@ Real example: Qwen3-8B has 32 Q heads, 8 KV heads → every 4 Q heads share 1 KV
 
 Completely different approach — doesn't reduce K/V head count, instead doesn't store full K and V:
 
-```
+```text
 Standard (MHA/GQA):
   "weather" → × W_K → K_weather (128d)  → store in Cache
   "weather" → × W_V → V_weather (128d)  → store in Cache
@@ -614,7 +612,7 @@ GLM-4.7-Flash stores 576 numbers per layer instead of 1024, compressing to 56%. 
 
 **Evolution path**:
 
-```
+```text
 MHA (independent KV per head) → KV Cache too large
   ↓
 MQA (all heads share 1 KV) → Smallest Cache, but quality loss
@@ -644,11 +642,11 @@ Four state-of-the-art ~30B MoE models use different strategies to reduce KV Cach
 
 > **Key insight**: Qwen3.5 and Nemotron have tiny KV Cache not because their attention type is more advanced (both use standard GQA), but because they **drastically reduced the number of layers using Attention** — replacing most layers with Linear Attention / Mamba that need no KV Cache.
 
-#### Two Orthogonal Dimensions for KV Cache Optimization
+### Two Orthogonal Dimensions for KV Cache Optimization
 
 Reducing KV Cache has two independent dimensions that can be freely combined:
 
-```
+```text
 Dimension 1 (within layer): Inside a single Attention layer, how are KV heads organized?
               MHA → GQA → MQA → MLA
               (reduce per-layer KV size)
@@ -689,7 +687,7 @@ Hybrid = most layers use the cheap option + a few layers use the expensive one =
 
 All layers use GQA with full KV Cache.
 
-```
+```text
 48 layers × 2 × 4 kv_heads × 128 dim × 2 bytes = 96 KiB/token
 KV @ 32K = 3.0 GiB
 ```
@@ -698,7 +696,7 @@ KV @ 32K = 3.0 GiB
 
 Only 10 out of 40 layers use Full Attention (with KV Cache). The other 30 use Linear Attention (no KV Cache needed).
 
-```
+```text
 10 layers × 2 × 2 kv_heads × 256 dim × 2 bytes = 20 KiB/token
 KV @ 32K = 0.625 GiB  (−79% vs Qwen3)
 ```
@@ -711,7 +709,7 @@ Instead of storing full K,V vectors, store a compressed latent representation pe
 
 $$\text{Stored per layer per token} = (r_{kv} + d_{rope}) \times b$$
 
-```
+```text
 47 layers × (512 + 64) × 2 bytes = 52.9 KiB/token
 KV @ 32K = 1.65 GiB  (−45% vs Qwen3)
 ```
@@ -720,7 +718,7 @@ KV @ 32K = 1.65 GiB  (−45% vs Qwen3)
 
 Only 6 out of 52 layers use Attention. The rest use Mamba (SSM), which requires **zero** KV Cache.
 
-```
+```text
 6 layers × 2 × 2 kv_heads × 128 dim × 2 bytes = 6 KiB/token
 KV @ 32K = 0.19 GiB  (−94% vs Qwen3)
 ```
@@ -744,7 +742,7 @@ KV @ 32K = 0.19 GiB  (−94% vs Qwen3)
 
 ### 4.1 Weight Quantization Frees VRAM for KV Cache
 
-```
+```text
 Qwen3-8B on 24GB GPU:
   BF16 weights: 16.4 GB → 7.6 GB free → KV headroom ~48K tokens
   INT4 weights:  ~5 GB  → 19 GB free  → KV headroom ~125K tokens
@@ -824,7 +822,7 @@ $$K_{total} = K_{per\_sequence} \times B$$
 
 ### 5.4 GPU Selection Decision Tree
 
-```
+```text
 Q1: Do model weights fit on a single GPU?
 │
 │
@@ -862,7 +860,7 @@ Q1: Do model weights fit on a single GPU?
 
 **Solution**: Tile Q, K, V into GPU **Shared Memory** (~200 KB per SM), compute Score tile + online softmax + multiply V tile there. Only final Output writes back to HBM.
 
-```
+```text
 Standard Attention:
   HBM → full Score (T×T) → write HBM → read Score → softmax → write HBM → read × V → write HBM
   (Score matrix repeatedly read/written in HBM)
@@ -949,7 +947,7 @@ Official quote:
 
 **Key insight: LPX doesn't work alone—it cooperates with Rubin GPUs via Attention-FFN Disaggregation (AFD).**
 
-```
+```text
 Prefill phase (process long prompt, build KV Cache)
     → Rubin GPU (HBM large capacity + high compute)
 
@@ -995,7 +993,7 @@ NVIDIA Dynamo handles:
 
 ### C.1 The Fate of All 15 Activations
 
-![Activation Lifecycle](../images/activation-lifecycle.png)
+<img src="../images/activation-lifecycle.png" width="424" alt="Activation Lifecycle">
 
 | # | Activation | Dims | Fate | FA? | PA? |
 |:-:|-----------|:---:|:---:|:---:|:---:|
@@ -1019,7 +1017,7 @@ NVIDIA Dynamo handles:
 
 ### C.2 FlashAttention vs PagedAttention Scope — Zero Overlap
 
-```
+```text
 15 activations
 ```
 
@@ -1051,7 +1049,7 @@ Before Layer 0: "is"'s vector contains only its own initial features.
 
 After Layer 0: Still a 4096d vector (format unchanged), but values are completely different — now fused with "weather"'s information (via Attention, "is" knows "weather is" is a phrase) and independently digested by FFN.
 
-```
+```text
 Layer 0:  "is" learned that "weather is" is a phrase
 Layer 15: "is" understands "discussing weather conditions"
 Layer 35: "is" judges the next token should be "nice/bad/cold"
@@ -1061,7 +1059,7 @@ Layer 35: "is" judges the next token should be "nice/bad/cold"
 
 ### C.5 Why KV Cache Must Be Stored Separately — "Vertical" vs "Horizontal"
 
-```
+```text
 "is" at Layer 0 produces two things:
 
 Vertical (between layers): layer_output → passed to Layer 1 → "is" continues deeper
@@ -1077,7 +1075,7 @@ Two directions, two purposes, both essential.
 | **Lifetime** | Released after Layer 1 uses it | Released when conversation ends |
 
 When future token "nice" reaches Layer 0:
-```
+```text
 Q_nice × [K_The, K_weather, K_is, K_nice]ᵀ → scores
                              ↑ This K_is is read from Cache!
 ```
@@ -1123,7 +1121,7 @@ python scripts/kv_cache_calculator.py nvidia/NVIDIA-Nemotron-3-Nano-30B-A3B-BF16
 
 ### Expected Output (Qwen3-8B)
 
-```
+```python
 Model: Qwen/Qwen3-8B
 Architecture: gqa
   layers:                        36

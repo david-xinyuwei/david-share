@@ -1,10 +1,6 @@
 # Qwen3 Inference Benchmark（推理基准测试）(Azure H100)
 
-[![Area: Deep Learning](https://img.shields.io/badge/Area-Deep%20Learning-0078D4)](../../README.MD) ![Type: Code](https://img.shields.io/badge/Type-Code-2E7D32) ![Language: English · 中文](https://img.shields.io/badge/Language-English%20%C2%B7%20%E4%B8%AD%E6%96%87-8250DF) [![License: MIT](https://img.shields.io/badge/License-MIT-yellow)](../../../LICENSE)
-
-> **作者**: 魏新宇 (Xinyu Wei) — Microsoft AI Lead Senior System Engineer  
-
-[English](README.md) | **中文**
+作者：魏新宇 · [English](README.md) · 返回 [vLLM-Architecture-and-Inference-Engines README](../README-CN.md)
 
 > **日期**: 2026-02-06 (32B), 2026-02-11 (235B SGLang)  
 > **模型**: Qwen3-32B-FP8 (Dense) | Qwen3-235B-A22B-FP8 (MoE)  
@@ -96,7 +92,7 @@ Qwen3.5 引入重大架构升级 — 最显著的是 **75% Gated Deltanet 线性
 
 ### 核心结论
 
-![架构图](images/01-architecture.png)
+<img src="images/01-architecture.png" width="720" alt="核心结论：配图">
 
 **核心发现**: 在 vLLM 0.11.2 + H100 NVL + FP8 模型配置下，**FlashAttention 2 比 FlashInfer 快 7.5%**（高并发场景）。
 
@@ -262,7 +258,7 @@ Docker 镜像 `vllm/vllm-openai:v0.11.2` 已锁定所有依赖 — 无冲突。
 
 ### 多节点架构：TP=2 + PP=2
 
-![Architecture](images/architecture.png)
+<img src="images/architecture.png" width="700" alt="Architecture">
 
 | 并行方式 | 通信模式 | 带宽 | 位置 |
 |:--------:|:--------:|:----:|:----:|
@@ -288,7 +284,7 @@ Docker 镜像 `vllm/vllm-openai:v0.11.2` 已锁定所有依赖 — 无冲突。
 
 ### 端到端请求流程
 
-![Request Flow](images/request-flow.png)
+<img src="images/request-flow.png" width="720" alt="Request Flow">
 
 ### SGLang 基准测试（当前生产 - 2026-02-11）
 

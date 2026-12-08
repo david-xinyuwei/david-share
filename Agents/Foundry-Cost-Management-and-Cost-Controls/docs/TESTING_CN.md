@@ -1,6 +1,6 @@
 # 测试：每个脚本做什么，离线测试查什么
 
-[README](../README_CN.md) · [结果](RESULTS_CN.md) · [English](TESTING.md)
+[English](TESTING.md) · 返回 [README](../README_CN.md)
 
 ## 脚本
 

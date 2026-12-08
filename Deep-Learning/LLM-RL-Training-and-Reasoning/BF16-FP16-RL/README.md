@@ -1,8 +1,6 @@
 # BF16 vs FP16 for Reinforcement Learning: Where Are We?
 
-> **Author**: Xinyu Wei (魏新宇) — Microsoft AI Lead Senior System Engineer
-
-**English** | [中文](README-Chinese.md)
+Author: Xinyu Wei · [中文](README-CN.md) · back to the [LLM-RL-Training-and-Reasoning README](../README.md)
 
 > **Based on arXiv:2510.26788** — *Defeating the Training-Inference Mismatch via FP16*
 
@@ -70,9 +68,9 @@ BF16 (7-bit mantissa) cannot reliably distinguish between close action logits (e
 
 ### Observed Behavior
 
-![images](images/1.jpg)
+<img src="images/1.jpg" width="900" alt="Figure: Observed Behavior">
 
-```
+```text
 BF16 Training Curve (Reward Collapse):
 Reward  │    ╱╲
         │   ╱  ╲___
@@ -97,7 +95,7 @@ Reward  │              ╱────────
 
 #### FP16 (Half Precision)
 
-```
+```text
 Structure: [1 sign bit | 5 exponent bits | 10 mantissa bits]
 Bias:      15
 Range:     ±6.55×10⁴
@@ -111,7 +109,7 @@ Precision: 2⁻¹⁰ ≈ 0.001 (≈0.1% relative error)
 
 #### BF16 (Brain Float 16)
 
-```
+```text
 Structure: [1 sign bit | 8 exponent bits | 7 mantissa bits]
 Bias:      127
 Range:     ±3.4×10³⁸ (same as FP32)
@@ -127,7 +125,7 @@ Precision: 2⁻⁷ ≈ 0.008 (≈0.8% relative error)
 
 #### Visual Comparison: FP16 vs BF16
 
-```
+```text
 FP16 = Vernier Caliper (High Precision, Limited Range)
 ┌─────────────────────────────────────────────────────────┐
 │  0.00   0.01   0.02   0.03   0.04   0.05   0.06  [mm]  │
@@ -156,7 +154,7 @@ Range: 0–100 m  |  Precision: 1 cm
 
 #### Numeric Example: Logit Rounding
 
-```
+```text
 True Policy Logits:  [10.231, 10.237, 10.225]
                            ↓         ↓         ↓
 FP16 (10-bit mantissa):  [10.2305, 10.2368, 10.2251]  ✓ Ranking preserved
@@ -179,7 +177,7 @@ BF16 (7-bit mantissa):   [10.234,  10.234,  10.234 ]  ✗ All collapsed!
 
 **Precision** actually comprises two independent dimensions:
 
-#### 1️⃣ Measurement Range = Exponent Bits Determine
+#### 1⃣ Measurement Range = Exponent Bits Determine
 
 | Format | Exponent Bits | Numerical Range | Analogy |
 |--------|--------------|-----------------|----------|
@@ -189,7 +187,7 @@ BF16 (7-bit mantissa):   [10.234,  10.234,  10.234 ]  ✗ All collapsed!
 
 **Meaning**: The **maximum/minimum representable value**
 
-#### 2️⃣ Numerical Density = Mantissa Bits Determine
+#### 2⃣ Numerical Density = Mantissa Bits Determine
 
 | Format | Mantissa Bits | Division Density | Minimum Distinguishable Difference |
 |--------|--------------|------------------|-----------------------------------|
@@ -259,7 +257,7 @@ reward = 1.0                     # Usually in [-10, 10]
 
 #### Probability Distribution Visualization Comparison
 
-```
+```text
 Scenario: Three-action probability distribution
 π(a₁)=0.312, π(a₂)=0.308, π(a₃)=0.380
 
@@ -288,7 +286,7 @@ Scenario: Three-action probability distribution
 
 #### Mathematical Proof: FP16 Range Sufficient + BF16 Density Insufficient
 
-##### 1. FP16 Range Verification ✅
+##### 1. FP16 Range Verification
 
 ```python
 # Extreme values in RL:
@@ -304,7 +302,7 @@ margin = fp16_max / max_value  # 65504 / 1000 = 65.5× safety margin
 # Conclusion: FP16 range redundancy of 65-655×, completely sufficient!
 ```
 
-##### 2. BF16 Density Verification ❌
+##### 2. BF16 Density Verification
 
 ```python
 # Policy gradient formula: ∇J = E[∇log π(a|s) · A(s,a)]
@@ -330,7 +328,7 @@ ratio_fp16 = 0.312012 / 0.308105 = 1.0127  # ✅ Precision maintained!
 
 #### Summary Formula
 
-```
+```text
 RL Precision Requirement = Numerical Density (mantissa) >> Numerical Range (exponent)
 
 ┌─────────┬──────────┬──────────┬────────────────┐
@@ -432,7 +430,7 @@ Over long sequences (512–2048 tokens), these differences cause **exponential d
 
 ## Inference Data Type Considerations
 
-### ⚠️ Important Context: Two Different Scenarios
+### Important Context: Two Different Scenarios
 
 This section addresses **LLM inference** scenarios, which differ from **RL training** scenarios discussed earlier:
 

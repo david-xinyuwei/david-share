@@ -1,6 +1,6 @@
 # Results: Every Measurement of the ACA Sandboxes Run
 
-[中文](RESULTS_CN.md) · [README](../README.md) · [Testing](TESTING.md)
+[中文](RESULTS_CN.md) · back to the [README](../README.md)
 
 This page holds every number of the run with its minimum, maximum and, for 100 or more values, P90 and P99, plus the parameters, the cost estimate and what the run observed without measuring it. The README states the five results; this page lets you check them. All values come from [`results/summary.json`](../results/summary.json), which [`scripts/build_results.py`](../scripts/build_results.py) builds from the records in [`results/raw/`](../results/raw/).
 

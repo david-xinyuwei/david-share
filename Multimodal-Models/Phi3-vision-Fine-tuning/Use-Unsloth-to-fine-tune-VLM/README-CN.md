@@ -1,10 +1,6 @@
 # 用 Unsloth 微调 VLM
 
-[![Area: Multimodal Models](https://img.shields.io/badge/Area-Multimodal%20Models-0078D4)](../../README.MD) ![Type: Article](https://img.shields.io/badge/Type-Article-6E7781) ![Language: English · 中文](https://img.shields.io/badge/Language-English%20%C2%B7%20%E4%B8%AD%E6%96%87-8250DF) [![License: MIT](https://img.shields.io/badge/License-MIT-yellow)](../../../LICENSE)
-
-> **作者**: 魏新宇 (Xinyu Wei) — Microsoft AI Lead Senior System Engineer
-
-[English](readme.md) | **中文**
+作者：魏新宇 · [English](readme.md) · 返回 [Phi3-vision-Fine-tuning README](../README-CN.md)
 
 本文介绍微调 VLM 面临的挑战，以及如何用 Unsloth 微调 VLM，并给出微调代码和结果。
 
@@ -94,7 +90,7 @@
 
 **用 Unsloth 加载模型**
 
-```
+```python
 from unsloth import FastVisionModel # FastLanguageModel for LLMs
 import torch
 from unsloth.trainer import UnslothVisionDataCollator
@@ -107,11 +103,11 @@ model, tokenizer = FastVisionModel.from_pretrained(
     use_gradient_checkpointing = "unsloth", # True or "unsloth" for long context
 ```
 
-![图片](https://github.com/xinyuwei-david/david-share/blob/master/Multimodal-Models/Phi3-vision-Fine-tuning/Use-Unsloth-to-fine-tune-VLM/images/1.png)
+<img src="images/1.png" width="900" alt="训练代码：配图">
 
 设置要训练的模型
 
-```
+```python
 model = FastVisionModel.get_peft_model(
     model,
     finetune_vision_layers     = True, # False if not finetuning vision layers
@@ -129,11 +125,11 @@ model = FastVisionModel.get_peft_model(
 
 训练数据集
 
-```
+```python
 dataset_train = load_dataset("HuggingFaceM4/DocumentVQA", split = "train[:1000]")
 ```
 
-![图片](https://github.com/xinyuwei-david/david-share/blob/master/Multimodal-Models/Phi3-vision-Fine-tuning/Use-Unsloth-to-fine-tune-VLM/images/2.png)
+<img src="images/2.png" width="900" alt="训练代码：配图">
 
 来看一个例子。
 
@@ -141,7 +137,7 @@ Prompt：
 
 what is the date mentioned in this letter?
 
-![图片](https://github.com/xinyuwei-david/david-share/blob/master/Multimodal-Models/Phi3-vision-Fine-tuning/Use-Unsloth-to-fine-tune-VLM/images/3.jpg)
+<img src="images/3.jpg" width="900" alt="what is the date mentioned in this letter?">
 
 答案：
 
@@ -151,7 +147,7 @@ what is the date mentioned in this letter?
 
 **数据处理：**
 
-```
+```python
 max_size_img = 768
 
 
@@ -181,7 +177,7 @@ def convert_to_conversation(sample):
 
 训练代码：
 
-```
+```python
 training_args = SFTConfig(
         per_device_train_batch_size = 8,
         gradient_accumulation_steps = 16,
@@ -209,7 +205,7 @@ training_args = SFTConfig(
     )
 ```
 
-```
+```python
 FastVisionModel.for_training(model) # Enable for training!
 trainer = SFTTrainer(
     model = model,
@@ -220,17 +216,17 @@ trainer = SFTTrainer(
 )
 ```
 
-```
+```python
 trainer_stats = trainer.train()
 ```
 
-![图片](https://github.com/xinyuwei-david/david-share/blob/master/Multimodal-Models/Phi3-vision-Fine-tuning/Use-Unsloth-to-fine-tune-VLM/images/4.png)
+<img src="images/4.png" width="900" alt="训练代码：配图">
 
-![图片](https://github.com/xinyuwei-david/david-share/blob/master/Multimodal-Models/Phi3-vision-Fine-tuning/Use-Unsloth-to-fine-tune-VLM/images/5.png)
+<img src="images/5.png" width="205" alt="训练代码：配图">
 
 ### 推理
 
-```
+```python
 model = Qwen2VLForConditionalGeneration.from_pretrained(
     "Qwen/Qwen2-VL-7B-Instruct", torch_dtype=torch.bfloat16, device_map="auto",attn_implementation="flash_attention_2"
 )
@@ -296,17 +292,17 @@ print(output_text)
 
 ```
 
-```
+```text
 dataset_test[0]["image"]																										
 ```
 
-```
+```python
 print(dataset_test[0]["question"])
 print(dataset_test[0]["answers"])
 ```
 
 What is name of university? 
 
-![图片](https://github.com/xinyuwei-david/david-share/blob/master/Multimodal-Models/Phi3-vision-Fine-tuning/Use-Unsloth-to-fine-tune-VLM/images/6.png)
+<img src="images/6.png" width="746" alt="What is name of university?">
 
 ['university of california', 'University of California', 'university of california, san diego']

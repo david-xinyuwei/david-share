@@ -25,11 +25,11 @@
 
 此前 AI 计算机视觉主要使用 Llava 和 GPT-4o 等模型。Phi3-Vision 于 2024 年 5 月发布后，在多个方面超越了 Llava：
 
-![image](https://github.com/davidsajare/david-share/blob/master/Multimodal-Models/Phi3-vision-Inference-on-Edge/images/2.jpg)
+<img src="../../../../Multimodal-Models/Phi3-vision-Fine-tuning/Phi3-vision-Inference-on-Edge/images/2.jpg" width="900" alt="此前 AI 计算机视觉主要使用 Llava 和 GPT-4o 等模型。Phi3-Vision 于 2024 年 5 月发布后，在多个方面超越了 Llava">
 
 Phi3-Vision 参数量相对较小，因此除了能力强大外，还非常适合边缘端推理：
 
-![image](https://github.com/davidsajare/david-share/blob/master/Multimodal-Models/Phi3-vision-Inference-on-Edge/images/3.jpg)
+<img src="../../../../Multimodal-Models/Phi3-vision-Fine-tuning/Phi3-vision-Inference-on-Edge/images/3.jpg" width="900" alt="Phi3-Vision 参数量相对较小，因此除了能力强大外，还非常适合边缘端推理">
 
 上图展示了不同数据类型下 Phi3-V 模型加载所消耗的显存。
 
@@ -50,11 +50,11 @@ Phi3-Vision 参数量相对较小，因此除了能力强大外，还非常适�
 
 不同数据类型下 Phi3-Vision 的显存需求：
 
-![image](https://github.com/davidsajare/david-share/blob/master/Multimodal-Models/Phi3-vision-Inference-on-Edge/images/3.jpg)
+<img src="../../../../Multimodal-Models/Phi3-vision-Fine-tuning/Phi3-vision-Inference-on-Edge/images/3.jpg" width="900" alt="不同数据类型下 Phi3-Vision 的显存需求">
 
 ***测试图片为美国护照样本：***
 
-![image](https://github.com/davidsajare/david-share/blob/master/Multimodal-Models/Phi3-vision-Inference-on-Edge/images/usa-passport.jpg)
+<img src="../../../../Multimodal-Models/Phi3-vision-Fine-tuning/Phi3-vision-Inference-on-Edge/images/usa-passport.jpg" width="600" alt="*测试图片为美国护照样本：*">
 
 ### 三点注意事项：
 
@@ -67,29 +67,29 @@ Phi3-Vision 参数量相对较小，因此除了能力强大外，还非常适�
 
 在 A100 上，量化后的图片推理（以护照为例）约 17 秒，显存 6GB：
 
-![image](https://github.com/davidsajare/david-share/blob/master/Multimodal-Models/Phi3-vision-Inference-on-Edge/images/int4infer.jpg)
-![image](https://github.com/davidsajare/david-share/blob/master/Multimodal-Models/Phi3-vision-Inference-on-Edge/images/int4gpu.jpg)
+<img src="../../../../Multimodal-Models/Phi3-vision-Fine-tuning/Phi3-vision-Inference-on-Edge/images/int4infer.jpg" width="900" alt="在 A100 上，量化后的图片推理（以护照为例）约 17 秒，显存 6GB">
+<img src="../../../../Multimodal-Models/Phi3-vision-Fine-tuning/Phi3-vision-Inference-on-Edge/images/int4gpu.jpg" width="900" alt="2. 动态量化是否导致推理速度下降？答案是肯定的。：配图">
 
 未量化时，FP16 推理（以护照为例）约 13 秒，显存约 12GB：
 
-![image](https://github.com/davidsajare/david-share/blob/master/Multimodal-Models/Phi3-vision-Inference-on-Edge/images/fp16infer.jpg)
-![image](https://github.com/davidsajare/david-share/blob/master/Multimodal-Models/Phi3-vision-Inference-on-Edge/images/fp16gpu.jpg)
+<img src="../../../../Multimodal-Models/Phi3-vision-Fine-tuning/Phi3-vision-Inference-on-Edge/images/fp16infer.jpg" width="900" alt="未量化时，FP16 推理（以护照为例）约 13 秒，显存约 12GB">
+<img src="../../../../Multimodal-Models/Phi3-vision-Fine-tuning/Phi3-vision-Inference-on-Edge/images/fp16gpu.jpg" width="900" alt="2. 动态量化是否导致推理速度下降？答案是肯定的。：配图">
 
 ##### 3. 中文识别遇到的问题
 
 以中国身份证为例：
 
-![image](https://github.com/davidsajare/david-share/blob/master/Multimodal-Models/Phi3-vision-Inference-on-Edge/images/1.png)
+<img src="../../../../Multimodal-Models/Phi3-vision-Fine-tuning/Phi3-vision-Inference-on-Edge/images/1.png" width="499" alt="以中国身份证为例">
 
 ***推理结果：***
 
-![image](https://github.com/davidsajare/david-share/blob/master/Multimodal-Models/Phi3-vision-Inference-on-Edge/images/chinaidres.jpg)
+<img src="../../../../Multimodal-Models/Phi3-vision-Fine-tuning/Phi3-vision-Inference-on-Edge/images/chinaidres.jpg" width="834" alt="*推理结果：*">
 
 从姓名和地址来看，准确度不高。
 
 此外，对图片的总结和意图识别用英文描述更清晰，中文则不然。
 
-![image](https://github.com/davidsajare/david-share/blob/master/Multimodal-Models/Phi3-vision-Inference-on-Edge/images/car.jpg)
+<img src="../../../../Multimodal-Models/Phi3-vision-Fine-tuning/Phi3-vision-Inference-on-Edge/images/car.jpg" width="900" alt="此外，对图片的总结和意图识别用英文描述更清晰，中文则不然。">
 
 ***推理时间：4.555504083633423 秒***
 
@@ -110,15 +110,15 @@ pip install .
 
 vLLM 性能方面，使用 Transformer FP16 和 vLLM FP16 进行对比。仍使用美国护照识别示例，推理速度为 2.96 秒。
 
-![image](https://github.com/davidsajare/david-share/blob/master/Multimodal-Models/Phi3-vision-Inference-on-Edge/images/vllm-h100-infer.png)
+<img src="../../../../Multimodal-Models/Phi3-vision-Fine-tuning/Phi3-vision-Inference-on-Edge/images/vllm-h100-infer.png" width="900" alt="vLLM 性能方面，使用 Transformer FP16 和 vLLM FP16 进行对比。仍使用美国护照识别示例，推理速度为 2.96 秒。">
 
 显存占用约 22GB。
 
-![image](https://github.com/davidsajare/david-share/blob/master/Multimodal-Models/Phi3-vision-Inference-on-Edge/images/vllm-h100-gpu.png)
+<img src="../../../../Multimodal-Models/Phi3-vision-Fine-tuning/Phi3-vision-Inference-on-Edge/images/vllm-h100-gpu.png" width="900" alt="显存占用约 22GB。">
 
 如果在 H100 上使用 HF FP16 推理，推理速度为 8.5 秒。虽然较慢，但比 vLLM 方法节省 2/3 显存。这主要是因为 vLLM 底层使用的 accelerate 库需要预分配 KV 缓存。即使在代码中设置了 max_model_len 和 gpu_memory_utilization，仍需要比 HF 更多显存。因此在边缘推理时，需要同时评估显存利用率和速度。
 
-![image](https://github.com/davidsajare/david-share/blob/master/Multimodal-Models/Phi3-vision-Inference-on-Edge/images/TF-h100-FP16-infer.png)
+<img src="../../../../Multimodal-Models/Phi3-vision-Fine-tuning/Phi3-vision-Inference-on-Edge/images/TF-h100-FP16-infer.png" width="900" alt="如果在 H100 上使用 HF FP16 推理，推理速度为 8.5 秒。虽然较慢，但比 vLLM 方法节省 2/3 显存。这主要是因为 vLLM 底层使用的 accelerate 库需要预分配 KV 缓存。即使在代码中设置了 max_model_len 和 gpu_memory_utilization，仍需要比 HF 更多显存。因此在边缘推理时，需要同时评估显存利用率和速度。">
 
 ## Phi3-Vision FP8 CUDA + vLLM 测试结果
 
@@ -160,11 +160,11 @@ python3 1phi3v.py -m cuda-fp16
 # Generating response...
 ```
 
-![image](https://github.com/davidsajare/david-share/blob/master/Multimodal-Models/Phi3-vision-Inference-on-Edge/images/onnxinfer.png)
+<img src="../../../../Multimodal-Models/Phi3-vision-Fine-tuning/Phi3-vision-Inference-on-Edge/images/onnxinfer.png" width="900" alt="Phi3-Vision ONNX 测试结果：配图">
 
 从结果看，即使编写了非常详细的提示词，扫描结果仍不完整。这比 HF 和 vLLM 差很多。GPU 显存利用率约 11GB。
 
-![image](https://github.com/davidsajare/david-share/blob/master/Multimodal-Models/Phi3-vision-Inference-on-Edge/images/onnxgpu.png)
+<img src="../../../../Multimodal-Models/Phi3-vision-Fine-tuning/Phi3-vision-Inference-on-Edge/images/onnxgpu.png" width="900" alt="从结果看，即使编写了非常详细的提示词，扫描结果仍不完整。这比 HF 和 vLLM 差很多。GPU 显存利用率约 11GB。">
 
 #### 注意：
 测试结果可能与所用库版本或配置有关，需要进一步调查。

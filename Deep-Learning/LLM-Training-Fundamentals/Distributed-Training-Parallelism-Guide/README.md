@@ -1,10 +1,6 @@
 # Distributed Training Parallelism: DP, TP, PP, ZeRO & NCCL Internals
 
-[![Area: Deep Learning](https://img.shields.io/badge/Area-Deep%20Learning-0078D4)](../../README.MD) ![Type: Code](https://img.shields.io/badge/Type-Code-2E7D32) ![Language: English · 中文](https://img.shields.io/badge/Language-English%20%C2%B7%20%E4%B8%AD%E6%96%87-8250DF) [![License: MIT](https://img.shields.io/badge/License-MIT-yellow)](../../../LICENSE)
-
-> **Author**: Xinyu Wei (魏新宇) — Microsoft AI Lead Senior System Engineer
-
-**English** | [中文](README-CN.md)
+Author: Xinyu Wei · [中文](README-CN.md) · back to the [LLM-Training-Fundamentals README](../README.md)
 
 > **A comprehensive guide to distributed parallelism strategies for Large Language Model training and inference, covering theory, implementation, and GPU communication internals.**
 
@@ -64,7 +60,7 @@ This guide provides clear, diagram-driven explanations of all major parallelism 
 
 All parallelism strategies solve the same fundamental problem: **a single GPU doesn't have enough memory or compute power to handle a large model**. But they approach it from different angles:
 
-![Parallelism Overview](images/parallelism_overview.png)
+<img src="images/parallelism_overview.png" width="900" alt="Parallelism Overview">
 
 | Strategy | What It Splits | Each GPU Processes | Communication |
 |----------|---------------|-------------------|---------------|
@@ -77,9 +73,9 @@ All parallelism strategies solve the same fundamental problem: **a single GPU do
 
 The relationship between data parallelism and model parallelism can be visualized:
 
-![DP vs MP](images/deepspeed_dp_and_tp.png)
+<img src="images/deepspeed_dp_and_tp.png" width="352" alt="DP vs MP">
 
-![DP vs MP Comparison](images/deepspeed_mp_dp_comparison.webp)
+<img src="images/deepspeed_mp_dp_comparison.webp" width="900" alt="DP vs MP Comparison">
 
 - **DP** has good compute/communication efficiency, but poor memory efficiency (each device holds a full model copy).
 - **MP** has good memory efficiency, but communication efficiency can suffer due to cross-partition synchronization.
@@ -93,7 +89,7 @@ The relationship between data parallelism and model parallelism can be visualize
 
 #### How It Works
 
-```
+```text
 Global Batch = [B0, B1, B2, B3]   (e.g., 1024 samples)
 
 GPU 0: Full Model Copy → processes B0 (256 samples) → local gradients G0
@@ -129,7 +125,7 @@ GPU 3: Full Model Copy → processes B3 (256 samples) → local gradients G3
 - **DDP** (DistributedDataParallel): Multi-process, each GPU independent → preferred
 - **FSDP** (Fully Sharded Data Parallel): PyTorch's ZeRO implementation
 
-![Data Parallelism Diagram](images/pytorch_dp_diagram.png)
+<img src="images/pytorch_dp_diagram.png" width="622" alt="Data Parallelism Diagram">
 
 PyTorch provides built-in support for data parallelism through `torch.nn.DataParallel` and `torch.nn.parallel.DistributedDataParallel` (DDP). DDP is preferred for its better scalability and efficiency in multi-node setups.
 
@@ -176,7 +172,7 @@ optimizer.step()
 
 For a linear layer `Y = XW + b` with weight matrix `W ∈ R^{d_in × d_out}`:
 
-```
+```text
 Column-parallel split (TP=2):
 
 W = [W_left | W_right]     (split along output dimension)
@@ -190,7 +186,7 @@ GPU 1: Y_right = X × W_right    → partial output
 
 For multi-head attention, it's even more natural since heads are already independent:
 
-```
+```text
 Attention with 32 heads, TP=2:
 
 GPU 0: Heads 0-15  → partial attention output
@@ -224,7 +220,7 @@ A typical Transformer layer requires **2 AllReduce operations** (one for MLP, on
 
 #### Why TP Does Not Split Input Data
 
-![Tensor Parallelism Diagram](images/pytorch_tp_diagram.png)
+<img src="images/pytorch_tp_diagram.png" width="678" alt="Tensor Parallelism Diagram">
 
 In tensor parallelism, **input data is typically not split — every GPU processes the same input data**. The reasons are:
 
@@ -290,7 +286,7 @@ Frameworks like [Megatron-LM](https://github.com/NVIDIA/Megatron-LM) and [DeepSp
 
 #### How It Works
 
-```
+```text
 94-layer model with PP=2:
 
 GPU 0 (Stage 0): Layer 0 ~ Layer 46    ← complete weights for these layers
@@ -304,7 +300,7 @@ Backward: Same path in reverse, send gradients of activations
 
 With naive PP, only one GPU is active at a time (huge waste):
 
-```
+```text
 Naive PP (no micro-batching):
 
 GPU0: [F0 ][    idle    ][B0 ]
@@ -314,7 +310,7 @@ GPU1: [idle][F1 ][B1 ][idle]
 
 **Micro-batching** (GPipe/1F1B schedule) alleviates this by splitting the batch into smaller chunks:
 
-```
+```text
 1F1B Schedule (4 micro-batches):
 
 GPU0: [F0][F1][F2][F3][B0][B1][B2][B3]
@@ -358,11 +354,11 @@ GPU1:     [F0][F1][F2][F3][B0][B1][B2][B3]
 
 **Pure Pipeline Parallelism:**
 
-![PP Diagram](images/pytorch_pp_diagram.png)
+<img src="images/pytorch_pp_diagram.png" width="655" alt="PP Diagram">
 
 **Pipeline Parallelism Combined with Data Parallelism:**
 
-![PP + DP Diagram](images/pytorch_pp_dp_diagram.png)
+<img src="images/pytorch_pp_dp_diagram.png" width="735" alt="PP + DP Diagram">
 
 #### PyTorch Implementation
 
@@ -400,7 +396,7 @@ outputs = model(inputs)
 
 > **ZeRO is NOT model parallelism. It's memory-optimized data parallelism.** Each GPU still processes different data batches and computes with full model weights — it just doesn't *store* everything all the time.
 
-![ZeRO Stages](images/zero_stages.png)
+<img src="images/zero_stages.png" width="900" alt="ZeRO Stages">
 
 #### Memory Breakdown (FP16 model with Adam optimizer)
 
@@ -415,13 +411,13 @@ For a model with M parameters:
 
 With standard DP on N GPUs: **each GPU stores 16M** → total memory = 16M × N (massive waste!)
 
-![Memory in Training](images/deepspeed_memory_training.webp)
+<img src="images/deepspeed_memory_training.webp" width="811" alt="Memory in Training">
 
 #### ZeRO Stage 1: Optimizer State Partitioning
 
 **What's partitioned**: Only optimizer states (OS)
 
-```
+```text
 4 GPUs, Model M:
 
 GPU 0: W (full 2M) + G (full 2M) + OS_0 (3M)     = 7M bytes
@@ -440,7 +436,7 @@ Behind the scenes, ZeRO partitions optimizer states into N parts. Each device is
 
 **What's partitioned**: Optimizer states + Gradients
 
-```
+```text
 4 GPUs, Model M:
 
 GPU 0: W (full 2M) + G_0 (0.5M) + OS_0 (3M)      = 5.5M bytes
@@ -457,7 +453,7 @@ Each device only needs 1/N of the gradients during backpropagation. Furthermore,
 
 **What's partitioned**: Optimizer states + Gradients + Parameters (everything!)
 
-```
+```text
 4 GPUs, Model M:
 
 GPU 0: W_0 (0.5M) + G_0 (0.5M) + OS_0 (3M)       = 4M bytes
@@ -470,10 +466,10 @@ vs. Standard DP: 16M per GPU → Stage 3 saves ~75% memory
 
 Each device stores only 1/N of parameters: `16P/N` per device. Communication per forward pass is P (each device broadcasts P/N to N devices), repeated for backward pass, plus P for gradient Reduce-Scatter. **Total communication = 3P**, which is 1.5× classic DP.
 
-![DeepSpeed ZeRO Architecture](images/deepspeed_zero3stage.png)
+<img src="images/deepspeed_zero3stage.png" width="900" alt="DeepSpeed ZeRO Architecture">
 
 **How ZeRO-3 handles forward pass**:
-```
+```text
 For each layer L:
   1. All-Gather: Reconstruct full W of layer L from all GPU shards
   2. Compute: Y = f(X, W_full)     ← same math as single GPU!
@@ -557,7 +553,7 @@ model_engine.step()
 
 This is the most commonly confused point. Both TP and ZeRO-3 split weights across GPUs. But the computation model is fundamentally different:
 
-![TP vs ZeRO](images/tp_vs_zero.png)
+<img src="images/tp_vs_zero.png" width="900" alt="TP vs ZeRO">
 
 | Aspect | Tensor Parallelism (TP) | ZeRO Stage 3 |
 |--------|------------------------|---------------|
@@ -637,19 +633,19 @@ FSDP is PyTorch's native implementation of ZeRO-3 concepts. It provides maximum 
 
 **Expert Parallelism with Data Parallelism (EP=2, DP=2):**
 
-![MoE Diagram 1](images/pytorch_moe_1.png)
+<img src="images/pytorch_moe_1.png" width="748" alt="MoE Diagram 1">
 
 **Expert + Model Parallelism (EP + TP, DP=2):**
 
-![MoE Diagram 2](images/pytorch_moe_2.png)
+<img src="images/pytorch_moe_2.png" width="697" alt="MoE Diagram 2">
 
 **Expert Parallelism + ZeRO (EP=2, DP=2 + ZeRO):**
 
-![MoE Diagram 3](images/pytorch_moe_3.png)
+<img src="images/pytorch_moe_3.png" width="699" alt="MoE Diagram 3">
 
 **Full Expert Distribution (8 experts across 4 GPUs):**
 
-![MoE Diagram 4](images/pytorch_moe_4.png)
+<img src="images/pytorch_moe_4.png" width="892" alt="MoE Diagram 4">
 
 #### DeepSpeed MoE Implementation
 
@@ -728,11 +724,11 @@ engine, optimizer, _, _ = deepspeed.initialize(model=model, config=ds_cfg)
 
 For training the largest models (100B+), a single parallelism strategy isn't enough. **3D Parallelism** combines all three:
 
-![3D Parallelism](images/3d_parallelism.png)
+<img src="images/3d_parallelism.png" width="900" alt="3D Parallelism">
 
 #### How They Combine
 
-```
+```text
 Total GPUs = TP_size × PP_size × DP_size
 
 Example: 8 GPUs, TP=2, PP=2, DP=2
@@ -801,7 +797,7 @@ Where: M = model size, L = number of layers.
 ### Decision Guide: When to Use What
 
 #### Model fits on single GPU
-```
+```text
 → Just use DDP (Data Parallel) for training
 → Single GPU for inference
 ```
@@ -809,19 +805,19 @@ Where: M = model size, L = number of layers.
 #### Model doesn't fit on single GPU
 
 **Single node (NVLink available)**:
-```
+```text
 → Training: TP first, add ZeRO-1/2 if needed
 → Inference: TP (degree = number of GPUs)
 ```
 
 **Multi-node (Ethernet between nodes)**:
-```
+```text
 → Training: TP within node + PP across nodes + DP for scaling
 → Inference: TP within node + PP across nodes
 ```
 
 **Memory still insufficient**:
-```
+```text
 → Add ZeRO-3 (caution: high communication for Stage 3)
 → Consider ZeRO-Offload (offload to CPU/NVMe)
 ```
@@ -850,7 +846,7 @@ Meta's Llama-3 405B was trained on **16,384 H100 GPUs** using 3D parallelism:
 
 #### Per-GPU View
 
-```
+```text
 Total parameters: 405B
 Per TP group (8 GPUs): 405B (shared, each holds 1/8 of each layer's weights)
 Per PP stage (TP group handles some layers):
@@ -876,7 +872,7 @@ Memory breakdown per GPU:
 
 The deep learning stack from bottom to top:
 
-```
+```text
   +---------------------+
   |      Model          |  ← Model layer (e.g., Phi3-Vision)
   +---------------------+
@@ -921,7 +917,7 @@ The deep learning stack from bottom to top:
 - Optimizer selection (SGD, Momentum, Adam, RMSProp...)
 - Balancing speed and accuracy
 
-![Algorithm Challenges](images/wx-e13c1820c41c.png)
+<img src="images/wx-e13c1820c41c.png" width="434" alt="Algorithm Challenges">
 
 #### Engineering Challenges
 
@@ -934,7 +930,7 @@ The deep learning stack from bottom to top:
 - Training framework selection (Horovod, TensorFlow, PaddlePaddle, PyTorch...)
 - Building, managing, and scheduling distributed GPU training clusters
 
-![Engineering Challenges](images/wx-05418cd723fb.png)
+<img src="images/wx-05418cd723fb.png" width="705" alt="Engineering Challenges">
 
 NCCL can solve many of the communication challenges in algorithm design.
 
@@ -946,13 +942,13 @@ NCCL can solve many of the communication challenges in algorithm design.
 
 In single GPU training, raw data (images, audio, etc.) is stored in a database. Gradients are used to update parameters, which are then combined with the next batch for another iteration, repeating until convergence.
 
-![Single GPU Training](images/wx-0d98aca18ce4.png)
+<img src="images/wx-0d98aca18ce4.png" width="880" alt="Single GPU Training">
 
 #### NCCL in Distributed Training
 
 In data-parallel distributed training, each GPU produces its own gradients from its own data. These gradients must be merged and summed — requiring an AllReduce operation. NCCL provides efficient parallel gradient communication. After AllReduce, each GPU obtains the reduced gradient and updates its parameters.
 
-![NCCL Distributed](images/wx-c335ceb1f8d7.png)
+<img src="images/wx-c335ceb1f8d7.png" width="900" alt="NCCL Distributed">
 
 NCCL buffers reside on GPU memory and support multiple network interconnects.
 
@@ -960,7 +956,7 @@ NCCL buffers reside on GPU memory and support multiple network interconnects.
 
 NCCL sits above GPU/CUDA and below training frameworks. It works alongside cuDNN and cuBLAS to provide deep learning library support.
 
-![NCCL Position](images/wx-aed963c73a5e.png)
+<img src="images/wx-aed963c73a5e.png" width="900" alt="NCCL Position">
 
 #### NCCL API Structure
 
@@ -975,9 +971,9 @@ Where:
 - AllReduce = AllGather + ReduceScatter
 - Broadcast and Reduce are inverses of each other
 
-![NCCL Operations](images/wx-49e87dd9c3ec.png)
+<img src="images/wx-49e87dd9c3ec.png" width="900" alt="NCCL Operations">
 
-![NCCL API](images/wx-dafeca6c66bc.png)
+<img src="images/wx-dafeca6c66bc.png" width="900" alt="NCCL API">
 
 ---
 
@@ -987,31 +983,31 @@ Where:
 
 One rank receives the reduced result from all ranks' input values. For example, four values across four ranks are summed and sent to root rank 2.
 
-![Reduce](images/wx-4e0463207936.png)
+<img src="images/wx-4e0463207936.png" width="900" alt="Reduce">
 
 #### Broadcast
 
 All ranks receive data from one root rank.
 
-![Broadcast](images/wx-4a4f62809105.png)
+<img src="images/wx-4a4f62809105.png" width="900" alt="Broadcast">
 
 #### AllReduce
 
 Each rank receives the reduced result across all ranks' input values.
 
-![AllReduce](images/wx-3d4033d0c62f.png)
+<img src="images/wx-3d4033d0c62f.png" width="900" alt="AllReduce">
 
 #### AllGather
 
 Each rank receives aggregated data from all ranks, in rank order.
 
-![AllGather](images/wx-d314e98ba279.png)
+<img src="images/wx-d314e98ba279.png" width="900" alt="AllGather">
 
 #### ReduceScatter
 
 Input values are reduced across ranks, each rank receives a portion of the reduced result.
 
-![ReduceScatter](images/wx-18e44f3e1169.png)
+<img src="images/wx-18e44f3e1169.png" width="900" alt="ReduceScatter">
 
 #### Point-to-Point Operations
 
@@ -1019,13 +1015,13 @@ Input values are reduced across ranks, each rank receives a portion of the reduc
 - **Gather**: Many-to-one
 - **Scatter**: One-to-many
 
-![P2P Operations](images/wx-dfa7ebe869bd.png)
+<img src="images/wx-dfa7ebe869bd.png" width="303" alt="P2P Operations">
 
-![Gather](images/wx-a0b14dce404b.png)
+<img src="images/wx-a0b14dce404b.png" width="257" alt="Gather">
 
-![Scatter](images/wx-b86f1f9028b8.png)
+<img src="images/wx-b86f1f9028b8.png" width="268" alt="Scatter">
 
-![All-to-All](images/wx-83d8fe6a0ef2.png)
+<img src="images/wx-83d8fe6a0ef2.png" width="238" alt="All-to-All">
 
 ---
 
@@ -1049,7 +1045,7 @@ Input values are reduced across ranks, each rank receives a portion of the reduc
 
 MPI (Message Passing Interface) is a classic parallel task execution method, heavily used in HPC for decades. It has 6 basic functions:
 
-![MPI Functions](images/wx-131a86a9fee0.png)
+<img src="images/wx-131a86a9fee0.png" width="689" alt="MPI Functions">
 
 MPI requires passwordless SSH between nodes and is launched from a single node. The `-H` flag specifies compute nodes and process counts.
 
@@ -1071,13 +1067,13 @@ NCCL_DEBUG=INFO python -m torch.distributed.launch --nproc_per_node=8 --nnodes=2
 
 NCCL (NVIDIA Collective Communication Library) handles optimized GPU-to-GPU communication within a server. MPI handles cross-server task scheduling. When NGC launches tests with MPI, the underlying communication uses NCCL. MPI only does process management and launch.
 
-![NCCL vs MPI](images/wx-71d133e798a9.png)
+<img src="images/wx-71d133e798a9.png" width="883" alt="NCCL vs MPI">
 
 #### GPUDirect RDMA (GDR)
 
 NV_PEER_MEM is required for cross-node MPI with GDR. This module is loaded on every node. When using GDR, GPU and NIC must be under the same PCIe root complex — if too far apart, performance may actually degrade. DGX1 and DGX A100 require GPU and NIC under the same PCIe switch.
 
-![GDR Performance](images/wx-f69bd968c26f.png)
+<img src="images/wx-f69bd968c26f.png" width="884" alt="GDR Performance">
 
 ---
 
@@ -1089,17 +1085,17 @@ NCCL has two startup modes:
 
 NCCL first spawns a root thread, which provides port and IP to NCCL, then NCCL broadcasts to all ranks.
 
-![Startup Mode 1](images/wx-bad30ba01d24.png)
+<img src="images/wx-bad30ba01d24.png" width="900" alt="Startup Mode 1">
 
 **Mode 2: Launch on all parallel workers**
 
 In this mode, NCCL initializes rank independently on each worker, then passes rank IP and port to the bootstrap root thread.
 
-![Startup Mode 2](images/wx-b4635c6f1c57.png)
+<img src="images/wx-b4635c6f1c57.png" width="900" alt="Startup Mode 2">
 
 All ranks then exchange information to form ring or tree topologies:
 
-![Topology Formation](images/wx-0a521e2a6b9c.png)
+<img src="images/wx-0a521e2a6b9c.png" width="900" alt="Topology Formation">
 
 #### NCCL Bootstrap
 
@@ -1112,27 +1108,27 @@ NCCL Bootstrap uses TCP/IP sockets to connect ranks within a job, providing an o
 3. **Graph Connect** — Connect GPUs across nodes using PCI, NVLink, or GDR
 4. **CUDA Kernel** — Optimize reductions and copies, minimize SM usage
 
-![NCCL Steps](images/wx-dc443ac16527.png)
+<img src="images/wx-dc443ac16527.png" width="900" alt="NCCL Steps">
 
 **Step 1: Topology Discovery**
 
 NCCL discovers: IB, NVLink, NVLink Switch interconnects (including NVLink to CPU, e.g., Power9 and Grace CPU). VM configurations including link bandwidth information are also detected.
 
-![Topology Discovery](images/wx-415aa0d3fdc2.png)
+<img src="images/wx-415aa0d3fdc2.png" width="900" alt="Topology Discovery">
 
 **Step 2: Graph Generation**
 
 After topology discovery, NCCL generates graphs. NCCL calculates different models by default, estimates latency based on hardware, network conditions, and node count, then selects the fastest option. Ring has higher bandwidth; tree has lower latency.
 
-![Graph Types](images/wx-d9500333206d.png)
+<img src="images/wx-d9500333206d.png" width="900" alt="Graph Types">
 
 **Step 3: Graph Connect**
 
 Collective communication is established through GPU kernels. NCCL uses write operations (more efficient). Connections use PCI, NVLink, or GDR.
 
-![Graph Connect](images/wx-b06a2c20c8a2.png)
+<img src="images/wx-b06a2c20c8a2.png" width="900" alt="Graph Connect">
 
-![GDR Buffer](images/wx-5d2d8d3f8563.png)
+<img src="images/wx-5d2d8d3f8563.png" width="900" alt="GDR Buffer">
 
 With GDR, cross-node buffers don't need to be allocated in host memory — device memory is used directly. However, a CPU process is still needed to initiate RDMA copy operations.
 
@@ -1150,31 +1146,31 @@ NCCL has three communication algorithms:
 
 Ring is easier to achieve full bandwidth. Good topology detection is critical for ring performance — it needs an optimal ring path.
 
-![Ring](images/wx-a756daffc864.png)
+<img src="images/wx-a756daffc864.png" width="590" alt="Ring">
 
 In traditional ring broadcast, data is not chunked, so total latency scales with GPU count.
 
-![Ring Broadcast](images/wx-1ae5a01e8717.png)
+<img src="images/wx-1ae5a01e8717.png" width="900" alt="Ring Broadcast">
 
 Optimization: split data into messages. With sufficiently large data and many messages, node count becomes negligible.
 
-![Optimized Ring](images/wx-d2c0ba38a35a.png)
+<img src="images/wx-d2c0ba38a35a.png" width="900" alt="Optimized Ring">
 
 #### Tree (Double Binary Tree)
 
 Trees are always used in pairs. The purpose of tree pairs is to ensure balanced send/receive per node. Two trees are offset by one position, so most nodes send and receive twice each.
 
-![Tree](images/wx-15ebb5cb0b60.png)
+<img src="images/wx-15ebb5cb0b60.png" width="900" alt="Tree">
 
 #### CollNet (SHARP)
 
 CollNet uses SHARP technology — reductions happen inside the switch itself.
 
-![CollNet](images/wx-ce44cc4f960e.png)
+<img src="images/wx-ce44cc4f960e.png" width="468" alt="CollNet">
 
 **SHARP advantages** vs. Tree: Send data once, receive final result (no intermediate results); effective double bandwidth with fewer hops; lower latency.
 
-![SHARP vs Tree](images/wx-6f7012d65d29.png)
+<img src="images/wx-6f7012d65d29.png" width="900" alt="SHARP vs Tree">
 
 #### Ring Channel Configuration
 
@@ -1185,7 +1181,7 @@ CollNet uses SHARP technology — reductions happen inside the switch itself.
 **Inter-node:**
 - Always double channels based on NIC count: 2 × number of NICs
 
-![Channel Config](images/wx-bec061b91340.png)
+<img src="images/wx-bec061b91340.png" width="900" alt="Channel Config">
 
 #### Tree Types
 
@@ -1195,7 +1191,7 @@ NCCL tree has three subtypes:
 - **Balanced Tree**: NIC traffic split between two GPUs (tree parent + one child on first GPU, second child on second GPU)
 - **Split Tree**: NIC traffic split between two GPUs (tree parent on first GPU, tree children on second GPU)
 
-![Tree Types](images/wx-97e64d387df9.png)
+<img src="images/wx-97e64d387df9.png" width="900" alt="Tree Types">
 
 Balanced tree is the most common default; basic tree is used only when GPU count is small. CollNet depends on switch support.
 
@@ -1205,47 +1201,47 @@ Balanced tree is the most common default; basic tree is used only when GPU count
 
 AllReduce is the most frequently used NCCL operation in deep learning distributed training. The goal is to efficiently reduce data across all machines and distribute the result to every machine.
 
-![AllReduce Goal](images/wx-d55ca1404bb6.png)
+<img src="images/wx-d55ca1404bb6.png" width="735" alt="AllReduce Goal">
 
 #### Step-by-Step with 4 GPUs
 
 Data is split into chunks to minimize copy overhead and maximize concurrent bandwidth.
 
-![4 GPU Setup](images/wx-4fbbe32263e7.png)
+<img src="images/wx-4fbbe32263e7.png" width="900" alt="4 GPU Setup">
 
 **Step 1**: Each GPU copies its data to the next GPU in the ring.
 
-![Step 1](images/wx-e582fe5aa003.png)
+<img src="images/wx-e582fe5aa003.png" width="900" alt="Step 1">
 
 **Step 2**: Each GPU accumulates the received data with its own data, then passes the result to the next GPU.
 
-![Step 2](images/wx-2f61963cefde.png)
+<img src="images/wx-2f61963cefde.png" width="900" alt="Step 2">
 
 **Step 3**: After 3 rounds of communication (for 4 GPUs), each GPU has the sum of 3 other GPUs' data. This completes the Reduce-Scatter phase.
 
-![Step 3](images/wx-4ef24cc761bd.png)
+<img src="images/wx-4ef24cc761bd.png" width="900" alt="Step 3">
 
 **Steps 4-6**: Broadcast phase — each GPU sends its completed reduction chunk to the next GPU.
 
-![Step 4](images/wx-ad5437607259.png)
+<img src="images/wx-ad5437607259.png" width="900" alt="Step 4">
 
-![Step 5](images/wx-2fef0bf78f68.png)
+<img src="images/wx-2fef0bf78f68.png" width="900" alt="Step 5">
 
-![Step 6](images/wx-a9a718ee7676.png)
+<img src="images/wx-a9a718ee7676.png" width="900" alt="Step 6">
 
 **Processing remaining chunks**: The same process repeats for each data chunk.
 
-![Chunk 2a](images/wx-c0fb2e95ca61.png)
+<img src="images/wx-c0fb2e95ca61.png" width="900" alt="Chunk 2a">
 
-![Chunk 2b](images/wx-2d847e11c766.png)
+<img src="images/wx-2d847e11c766.png" width="900" alt="Chunk 2b">
 
 **Final result**: AllReduce complete — every GPU has the globally reduced data.
 
-![AllReduce Complete](images/wx-362864a21702.png)
+<img src="images/wx-362864a21702.png" width="900" alt="AllReduce Complete">
 
 The entire process: Reduce → Scatter → Broadcast.
 
-![AllReduce Timing](images/wx-7f8977f2bbab.png)
+<img src="images/wx-7f8977f2bbab.png" width="689" alt="AllReduce Timing">
 
 ---
 
@@ -1257,19 +1253,19 @@ Understanding ring network limitations helps explain why DGX uses NVLink for dat
 
 Two NUMA nodes with 8 GPUs total. Each GPU has 6 NVLink connections. Total unidirectional bandwidth: 150 GB/s.
 
-![NVLink V100](images/wx-56888b7cf6a0.png)
+<img src="images/wx-56888b7cf6a0.png" width="565" alt="NVLink V100">
 
 #### Best Practice
 
 For multi-GPU communication: intra-node uses NVLink, inter-node uses RDMA.
 
-![NVLink + RDMA](images/wx-933ee4704ebb.png)
+<img src="images/wx-933ee4704ebb.png" width="735" alt="NVLink + RDMA">
 
 #### H100 NVLink Switch
 
 H100 introduces NVLink Switch connectivity, with AlltoAll becoming a new direction.
 
-![H100 NVSwitch](images/wx-9225f922ec19.png)
+<img src="images/wx-9225f922ec19.png" width="439" alt="H100 NVSwitch">
 
 ---
 
@@ -1312,13 +1308,13 @@ NCCL builds latency and bandwidth models for each algorithm based on channel cou
 
 DGX Superpod is NVIDIA's GPU cluster reference architecture. The logical architecture divides into compute servers and admin management servers.
 
-![Superpod Logic](images/wx-65eee9de6814.png)
+<img src="images/wx-65eee9de6814.png" width="900" alt="Superpod Logic">
 
 Compute servers stack: OS → CUDA → RoCE/IB → RDMA → NCCL/MPI.
 
 Admin servers include: Provisioning Node, Login Node, Monitor Node, Load Balancing Node, UFM Node.
 
-![Superpod Admin](images/wx-d4a522b74d8d.png)
+<img src="images/wx-d4a522b74d8d.png" width="900" alt="Superpod Admin">
 
 Distributed system requirements:
 - Passwordless SSH, unified file system, unified UID/GID, unified software stack
@@ -1351,19 +1347,19 @@ mpirun -bind-to none -H node1:1,node2:1 \
 
 Channel information shows the generated ring topology. NCCL only outputs information for the first 20 ranks.
 
-![NCCL Log 1](images/wx-547e5313fa53.png)
+<img src="images/wx-547e5313fa53.png" width="900" alt="NCCL Log 1">
 
 Example: 4 nodes, 8 NICs each, each NIC forms 2 trees = 16 trees total. Tree numbers in brackets `[0-15]`:
 
-```
+```text
 NCCL INFO Trees [0] 19/-1/-1->18->17 [1] 19/-1/-1->18->16 ...
 ```
 
-![NCCL Log 2](images/wx-25e3c6bedfcf.png)
+<img src="images/wx-25e3c6bedfcf.png" width="900" alt="NCCL Log 2">
 
 Visualization tool: https://github.com/ROCmSoftwarePlatform/rccl/tree/develop/tools/TopoVisual
 
-![NCCL Topo Visual](images/wx-71768498ca76.png)
+<img src="images/wx-71768498ca76.png" width="438" alt="NCCL Topo Visual">
 
 #### P2P Transport Labels
 
@@ -1379,7 +1375,7 @@ P2P transport is intra-node:
 - **in-place**: Send and receive use the same buffer
 - **out-of-place**: Send and receive use different buffers
 
-![Performance Metrics](images/wx-61d4ffe4ecee.png)
+<img src="images/wx-61d4ffe4ecee.png" width="900" alt="Performance Metrics">
 
 #### NCCL XML Files
 
@@ -1389,7 +1385,7 @@ P2P transport is intra-node:
 - `id="2"`: CollNet information
 - Each channel contains data flow sequences; for multi-node, it starts from NIC input, through GPU, to NIC output.
 
-![Graph XML](images/wx-20bad46902a6.png)
+<img src="images/wx-20bad46902a6.png" width="900" alt="Graph XML">
 
 **Topology XML** (`NCCL_TOPO_DUMP_FILE=topo.xml`): Dumps server topology structure.
 
@@ -1452,7 +1448,7 @@ Reference: https://docs.nvidia.com/deeplearning/sdk/nccl-developer-guide/docs/tr
 
 Set `NCCL_DEBUG=WARN` to get explicit warning messages before errors are returned.
 
-![Troubleshooting](images/wx-ed2d27b4b590.png)
+<img src="images/wx-ed2d27b4b590.png" width="900" alt="Troubleshooting">
 
 #### Debugging Steps
 

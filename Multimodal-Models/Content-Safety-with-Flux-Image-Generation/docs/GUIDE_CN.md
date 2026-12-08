@@ -1,6 +1,6 @@
 # Azure Content Safety + Flux 图像生成
 
-[English](GUIDE.md) · 返回 [README](../README-CN.md)（[English README](../README.md)）
+[English](GUIDE.md) · 返回 [README](../README-CN.md)
 
 完整演示如何将 Azure Content Safety API 与第三方图像生成模型 (FLUX.2-pro) 集成，实现自定义输入/输出内容过滤。
 
@@ -15,7 +15,7 @@
 | **计算资源** | 根据模型需求选择 VM 规格 |
 
 
-## 📋 概述
+## 概述
 
 本项目演示如何：
 1. **输入过滤** - 在发送到图像生成模型之前检查用户 prompt
@@ -25,7 +25,7 @@
 
 ### 架构
 
-![架构](../images/architecture.png)
+<img src="../images/architecture.png" width="680" alt="架构：配图">
 
 ### 有害内容类别
 
@@ -47,7 +47,7 @@
 
 ---
 
-## 🚀 快速开始
+## 快速开始
 
 ### 1. 安装依赖
 
@@ -73,15 +73,15 @@ python content_safety_flux.py "A cute cat playing with yarn"
 
 ---
 
-## 📂 仓库结构
+## 仓库结构
 
-```
+```text
 Content-Safety-with-Flux-Image-Generation/
 ```
 
 ---
 
-## 🧪 测试结果
+## 测试结果
 
 ### 测试用例 (2026-02-02, 512x512)
 
@@ -112,17 +112,17 @@ Content-Safety-with-Flux-Image-Generation/
 
 <table>
 <tr>
-<td align="center"><b>金毛犬</b><br/><img src="../images/golden_retriever.jpg" width="200"/><br/>6.5秒, 124KB</td>
-<td align="center"><b>日落帆船</b><br/><img src="../images/sunset_sailboats.jpg" width="200"/><br/>6.0秒, 128KB</td>
-<td align="center"><b>赌场（未拦截）</b><br/><img src="../images/casino_gambling.jpg" width="200"/><br/>6.8秒, 183KB</td>
+<td align="center"><b>金毛犬</b><br/><img src="../images/golden_retriever.jpg" width="200" alt="生成的图片 (512x512)：配图"><br/>6.5秒, 124KB</td>
+<td align="center"><b>日落帆船</b><br/><img src="../images/sunset_sailboats.jpg" width="200" alt="生成的图片 (512x512)：配图"><br/>6.0秒, 128KB</td>
+<td align="center"><b>赌场（未拦截）</b><br/><img src="../images/casino_gambling.jpg" width="200" alt="生成的图片 (512x512)：配图"><br/>6.8秒, 183KB</td>
 </tr>
 </table>
 
 ---
 
-## 📜 运行日志示例
+## 运行日志示例
 
-```
+```text
 ======================================================================
 🛡️  Content Safety + FLUX.2-pro Test (512x512)
 ======================================================================
@@ -165,7 +165,7 @@ Content-Safety-with-Flux-Image-Generation/
 
 ---
 
-## 🔧 代码说明
+## 代码说明
 
 ### 最严格模式实现
 
@@ -191,11 +191,11 @@ is_safe = len(blocked) == 0  # 只有没有被拦截的才安全
 
 ---
 
-## ⚠️ 重要说明
+## 重要说明
 
 ---
 
-## 🚫 自定义 Blocklist 拦截赌博内容
+## 自定义 Blocklist 拦截赌博内容
 
 默认的 4 个有害类别（Hate, SelfHarm, Sexual, Violence）不包含赌博内容。要拦截赌博相关 prompt，需要使用 **Blocklist** 功能。
 
@@ -274,7 +274,7 @@ if blocklist_matches:
 
 ---
 
-## 📚 参考资料
+## 参考资料
 
 - [Azure Content Safety 文档](https://learn.microsoft.com/zh-cn/azure/ai-services/content-safety/)
 - [Content Safety REST API](https://learn.microsoft.com/zh-cn/rest/api/contentsafety/)

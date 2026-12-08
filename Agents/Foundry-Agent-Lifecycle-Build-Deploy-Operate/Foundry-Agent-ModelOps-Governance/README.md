@@ -5,7 +5,7 @@
 [![Agent ModelOps](https://img.shields.io/badge/Agent_ModelOps-Training%20%7C%20Deployment%20%7C%20Operations-orange)](#executive-summary)
 [![Python 3.9+](https://img.shields.io/badge/Python-3.9+-3776AB?logo=python&logoColor=white)](https://www.python.org/)
 
-> **Author**: Xinyu Wei (魏新宇) - Microsoft AI Lead Senior System Engineer
+Author: Xinyu Wei · [中文](README-CN.md) · back to the [Foundry-Agent-Lifecycle-Build-Deploy-Operate README](../README.md)
 
 Foundry simplifies production AI model operations: teams can improve models, deploy them, call them, monitor them, and attribute cost through one operational plane, while platform engineers still use specialized APIs for training jobs, managed deployments, legacy AML endpoints, and inference calls.
 

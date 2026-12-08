@@ -1,6 +1,6 @@
 # StackChan Azure 语音助手
 
-[English](GUIDE.md) · 返回 [中文 README](../README-CN.md)（[English README](../README.md)）
+[English](GUIDE.md) · 返回 [README](../README-CN.md)
 
 把 [StackChan](https://docs.m5stack.com/zh_CN/StackChan/) — 一个基于 ESP32-S3 的桌面机器人 — 变成 Azure AI 驱动的语音助手。设备跑 **出厂固件（零修改）**，所有智能都在 Azure 云端。
 
@@ -10,7 +10,7 @@
 
 ## 核心链路
 
-```
+```text
 用户说话 → StackChan 麦克风采集 → Opus 编码
 → WebSocket 上传到 Azure Server
 → gpt-4o-mini-transcribe 识别文字
@@ -207,7 +207,7 @@ uvicorn main:app --host 0.0.0.0 --port 3003 --ssl-keyfile key.pem --ssl-certfile
 
 ## 项目结构
 
-```
+```text
 server/
 ├── main.py              # FastAPI 入口 — WebSocket + HTTP endpoints
 ├── xiaozhi_handler.py   # XiaoZhi 协议状态机（hello → listen → STT → LLM → TTS）
@@ -249,7 +249,7 @@ Server 使用 **Microsoft Entra ID token 认证**（`AzureCliCredential`）—�
 
 ### 音频链路
 
-```
+```text
 设备麦克风 → Opus 16kHz → [WebSocket] → Server 解码为 PCM
 → 包装成 WAV → gpt-4o-mini-transcribe → 文字
 → GPT-4.1-mini（JSON mode：回复 + 情绪）

@@ -1,8 +1,6 @@
 # M365 Morning Sweep Agent
 
-[English](EXPLANATION.md) · 返回 [README](../README-CN.md)（[English README](../README.md)）
-
-> **Author**: Xinyu Wei (魏新宇) — Microsoft AI Lead Senior System Engineer
+[English](EXPLANATION.md) · 返回 [README](../README-CN.md)
 
 一个 AI 驱动的 executive assistant——通过 **Microsoft Graph API** 读取 M365 邮件、日历和 Teams 聊天，使用 **Azure OpenAI** 做结构化分析，生成每日简报：邮件优先级排序、带详细上下文的待办事项、联系人画像、关系网络映射、跨数据源智能洞察，以及可直接在 Dashboard 上编辑发送的 AI 草拟回复。
 
@@ -481,7 +479,7 @@ SP 模式下，Graph API 调用会自动将 `/me` 替换为 `/users/{target_user
 
 ## 文件结构
 
-```
+```text
 M365-Morning-Sweep/
 ├── morning_sweep.py                       # 核心 Agent：Graph API → Azure OpenAI → JSON
 │                                          #   认证（MSAL 委派 + SP）、数据采集、
@@ -544,7 +542,7 @@ M365-Morning-Sweep/
 
 一个常见误解是：个人 Microsoft account（Outlook.com / Hotmail / Live）没有 tenant，所以不能走 Graph API delegated flow。实际情况是：**每个个人 MSA 背后都有一个 Microsoft 托管的 consumer tenant**：
 
-```
+```text
 Consumer Tenant ID: 9188040d-6c67-4c5b-b112-36a304b66dad
 ```
 

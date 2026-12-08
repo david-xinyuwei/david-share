@@ -1,10 +1,6 @@
 # Practical Experience of Padding-Free Training
 
-[![Area: Deep Learning](https://img.shields.io/badge/Area-Deep%20Learning-0078D4)](../../README.MD) ![Type: Article](https://img.shields.io/badge/Type-Article-6E7781) ![Language: English · 中文](https://img.shields.io/badge/Language-English%20%C2%B7%20%E4%B8%AD%E6%96%87-8250DF) [![License: MIT](https://img.shields.io/badge/License-MIT-yellow)](../../../LICENSE)
-
-> **Author**: Xinyu Wei (魏新宇) — Microsoft AI Lead Senior System Engineer
-
-**English** | [中文](README-CN.md)
+Author: Xinyu Wei · [中文](README-CN.md) · back to the [LLM-Training-Fundamentals README](../README.md)
 
 As large language models (such as Meta's Llama and OpenAI's GPT series) become widely adopted in production and research, effectively utilizing expensive GPU resources and improving training efficiency have become crucial issues. Currently, three main batch processing strategies exist for fine-tuning language models: padding, packing, and padding-free. This article provides detailed insights, practical experience, comparative data, and important considerations about padding-free practice, helping you gain deeper understanding and efficiently apply padding-free techniques.
 
@@ -39,7 +35,7 @@ When training with traditional padding methods:
 - Each sequence must have the same length; shorter sequences are padded with special tokens ("padding tokens").
 - Example:
 
-```
+```text
 [Sequence 1]: A, B, C, _, _
 [Sequence 2]: D, E, F, G, H
 ```
@@ -63,7 +59,7 @@ In summary:
 
 Padding tokens occupy computational resources despite their mask in attention computations or loss calculations. Illustrative example:
 
-```
+```text
 Sentence A: ["today’s weather is nice"]
 Sentence B: ["I"]
 ```
@@ -72,7 +68,7 @@ Sentence B: ["I"]
 
 After batching:
 
-```
+```text
 Batch:
 [
   ["today", "weather", "is", "nice"],
@@ -98,7 +94,7 @@ For packing:
 - Shorter sequences are concatenated into one long sequence within each batch, utilizing batch capacity efficiently.
 - Example, packing three short sequences ([3 tokens], [2 tokens], [4 tokens]) into a max-length batch of 10 tokens results in:
 
-```
+```text
 A1 A2 A3 B1 B2 C1 C2 C3 C4
 ```
 
@@ -121,7 +117,7 @@ Suppose two training samples:
 
 Ideal training treats each sample independently:
 
-```
+```text
 [A: Beijing weather context], [B: Shanghai attractions context]
 ```
 
@@ -129,7 +125,7 @@ Ideal training treats each sample independently:
 
 But packing merges them:
 
-```
+```text
 [Beijing’s weather context; Shanghai attractions context]
 ```
 
@@ -162,7 +158,7 @@ Padding-free is a newer strategy recently proposed. Like packing, it tightly com
 
 Given two sequences with `cu_seqlens = [0, 4, 9]`:
 
-```
+```text
 tokens：[Beijing, weather, how, Shanghai, famous, attractions, etc.]
 Seq A: tokens[0:4], Seq B: tokens[4:9]
 ```
@@ -210,7 +206,7 @@ VLM trains with fixed-length visual features and variable-length textual input, 
 
 Padding-free clearly shows faster training speed than padding/packing.
 
-```
+```python
 import torch, os, multiprocessing
 from datasets import load_dataset
 from peft import LoraConfig, prepare_model_for_kbit_training
@@ -340,11 +336,11 @@ def fine_tune(batch_method):
 
 **packing：**
 
-```
+```text
 fine_tune("packing")
 ```
 
-```
+```python
 Using auto half precision backend
 No label_names provided for model class `PeftModelForCausalLM`. Since `PeftModel` hides base models input arguments, if label_names is not given, label_names can't be set automatically within `Trainer`. Note that empty label_names list will be used instead.
 Currently training with a batch size of: 4
@@ -370,11 +366,11 @@ GPU = NVIDIA H100 NVL. Max memory = 93.115 GB.
 
 **padding:**
 
-```
+```text
 fine_tune("padding")
 ```
 
-```
+```python
 Using auto half precision backend
 No label_names provided for model class `PeftModelForCausalLM`. Since `PeftModel` hides base models input arguments, if label_names is not given, label_names can't be set automatically within `Trainer`. Note that empty label_names list will be used instead.
 Currently training with a batch size of: 4
@@ -401,11 +397,11 @@ GPU = NVIDIA H100 NVL. Max memory = 93.115 GB.
 
 **padding_free：**
 
-```
+```text
 fine_tune("padding_free")
 ```
 
-```
+```python
 Using auto half precision backend
 No label_names provided for model class `PeftModelForCausalLM`. Since `PeftModel` hides base models input arguments, if label_names is not given, label_names can't be set automatically within `Trainer`. Note that empty label_names list will be used instead.
 Currently training with a batch size of: 4

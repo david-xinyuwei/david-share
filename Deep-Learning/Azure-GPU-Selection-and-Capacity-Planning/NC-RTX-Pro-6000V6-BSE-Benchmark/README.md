@@ -1,6 +1,6 @@
 # Azure GPU VM Selection Guide & Performance Benchmark
 
-[![Area: Deep Learning](https://img.shields.io/badge/Area-Deep%20Learning-0078D4)](../../README.MD) ![Type: Code](https://img.shields.io/badge/Type-Code-2E7D32) ![Language: English · 中文](https://img.shields.io/badge/Language-English%20%C2%B7%20%E4%B8%AD%E6%96%87-8250DF) [![License: MIT](https://img.shields.io/badge/License-MIT-yellow)](../../../LICENSE)
+[中文](README-CN.md) · back to the [Azure-GPU-Selection-and-Capacity-Planning README](../README.md)
 
 > Comprehensive GPU hardware analysis, VM selection guide, and performance benchmarks across RTX PRO 6000 BSE (Blackwell), H100 NVL (Hopper), A100 PCIe (Ampere), and A10 (Ampere)
 
@@ -21,7 +21,7 @@ This benchmark was conducted across multiple **Azure GPU VM** SKUs.
 | **GPUs** | NVIDIA H100 NVL 94GB, A100 80GB PCIe, RTX PRO 6000 Blackwell Server Edition 96GB |
 
 
-## 📖 Table of Contents
+## Table of Contents
 
 **Part I: GPU Hardware & Selection**
 1. [Core Concept: GPU Is Not Just "Compute Power"](#core-concept-gpu-is-not-just-compute-power)
@@ -55,7 +55,7 @@ This benchmark was conducted across multiple **Azure GPU VM** SKUs.
 21. [Case Studies](#case-studies)
 22. [Deployment Guide](#deployment-guide)
 23. [Four GPU Comprehensive Comparison](#four-gpu-comprehensive-comparison)
-24. [Repository Structure & Quick Start](#-repository-structure--quick-start)
+24. [Repository Structure & Quick Start](#repository-structure--quick-start)
 25. [Test Environments](#test-environments)
 26. [References](#references)
 
@@ -77,7 +77,7 @@ This benchmark was conducted across multiple **Azure GPU VM** SKUs.
 
 **GPU = A combination of specialized hardware units**
 
-```
+```text
 ┌─────────────────────────────────────────────────────────────────┐
 │                         NVIDIA GPU                               │
 ├─────────────────┬─────────────────────┬─────────────────────────┤
@@ -282,7 +282,7 @@ This benchmark was conducted across multiple **Azure GPU VM** SKUs.
 
 #### Decision Flowchart
 
-```
+```text
                     ┌─────────────────────┐
                     │  What's your task?  │
                     └──────────┬──────────┘
@@ -334,7 +334,7 @@ This benchmark was conducted across multiple **Azure GPU VM** SKUs.
 > **One-liner**: TF32 is not a data type, it's Tensor Core's "stealth acceleration mode" — you write FP32, hardware secretly computes in TF32, 8-10x faster, <0.1% precision loss.
 
 **How it works**:
-```
+```text
 torch.float32 → Ampere+ auto-truncates to TF32 (19-bit) for multiply → Result back to FP32
 ```
 
@@ -410,7 +410,7 @@ sequenceDiagram
 
 **Execution Flow Comparison:**
 
-```
+```text
 ┌─────────────────────────────────────────────────────────────────────────────┐
 │ A100 (Ampere SM80) - No Native FP8                                          │
 │ FP8 Weights ──→ [Marlin Dequant] ──→ BF16 ──→ [BF16 Tensor Core] ──→ Output │
@@ -426,7 +426,7 @@ sequenceDiagram
 └─────────────────────────────────────────────────────────────────────────────┘
 ```
 
-#### 🔥 Key Findings Summary
+#### Key Findings Summary
 
 | GPU | Architecture | FP8 Prefill vs BF16 | FP8 Decode vs BF16 | Recommendation |
 |---|---|---|---|---|
@@ -650,7 +650,7 @@ flowchart TB
 
 #### Why Runtime and Pre-quantized FP8 Have Same Speed?
 
-```
+```text
 Runtime FP8:
   BF16 Weights → [Runtime BF16→FP8 Quantization] → FP8 → [Inference Kernel] → Output
                  ↑ Happens at model loading time
@@ -785,7 +785,7 @@ quadrantChart
 | **NVFP4 (W4A4)** | Qwen3-14B-NVFP4 | 102,400 | 25,600 | 9.22s | **2,777 tok/s** |
 | **FP8 (W8A8)** | Qwen3-14B-FP8 | 102,400 | 25,600 | 12.75s | **2,009 tok/s** |
 
-```
+```text
 NVFP4 vs FP8 Output Throughput (Qwen3-14B, RTX PRO 6000 Blackwell)
 ══════════════════════════════════════════════════════════════════
 NVFP4 (W4A4)    ██████████████████████████████████████████  2,777 tok/s (+38%)
@@ -800,7 +800,7 @@ FP8 (W8A8)      █████████████████████�
 | **KV Cache Available** | 65.5 GiB | 60.1 GiB | +9% |
 | **Inference Time** | **9.22s** | 12.75s | **-28%** |
 
-##### NVFP4 Known Issues ⚠️
+##### NVFP4 Known Issues
 
 | Issue | Cause | Solution |
 |---|---|---|
@@ -863,7 +863,7 @@ python -c "from vllm._custom_ops import cutlass_scaled_mm_supports_fp4; print(f'
 
 > ⚠️ **A100 Note**: A100 lacks native FP8 Tensor Core, requires Marlin kernel fallback.
 
-##### SGLang Known Issues ⚠️
+##### SGLang Known Issues
 
 | Issue | Cause | Solution |
 |---|---|---|
@@ -1094,7 +1094,7 @@ nvidia-smi dmon --gpm-metrics 2,3 --gpm-options m -c 4
 
 ### Four GPU Comprehensive Comparison
 
-#### 🏆 Scenario Recommendations
+#### Scenario Recommendations
 
 | Use Case | Recommended GPU | Reason |
 |---|---|---|
@@ -1141,9 +1141,9 @@ nvidia-smi dmon --gpm-metrics 2,3 --gpm-options m -c 4
 
 ---
 
-### 📦 Repository Structure & Quick Start
+### Repository Structure & Quick Start
 
-```
+```text
 NC-RTX-Pro-6000V6-BSE-Benchmark/
 ├── README.md                      # English documentation (this file)
 ├── README-CN.md                   # Chinese documentation

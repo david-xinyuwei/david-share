@@ -1,11 +1,6 @@
 # Efficiently Using GGUF Format LoRA Adapters on CPU: From Introduction to Practice
 
-[![Area: Deep Learning](https://img.shields.io/badge/Area-Deep%20Learning-0078D4)](../../README.MD) ![Type: Article](https://img.shields.io/badge/Type-Article-6E7781) ![Language: English · 中文](https://img.shields.io/badge/Language-English%20%C2%B7%20%E4%B8%AD%E6%96%87-8250DF) [![License: MIT](https://img.shields.io/badge/License-MIT-yellow)](../../../LICENSE)
-
-> **Author**: Xinyu Wei (魏新宇) — Microsoft AI Lead Senior System Engineer
-
-**English** | [中文](README-CN.md)
-
+Author: Xinyu Wei · [中文](README-CN.md) · back to the [LLM-Fine-Tuning-and-Alignment README](../README.md)
 
 ## Overview
 
@@ -13,7 +8,7 @@ Llama.cpp has introduced a new feature: GGUF now supports LoRA loading. I tested
 
 ***Please click below pictures to see my demo vedio on Yutube***:
 
-[![GGUF-LoRA-demo1](https://raw.githubusercontent.com/xinyuwei-david/david-share/refs/heads/master/IMAGES/6.webp)](https://youtu.be/OBDo2nq5rak)
+<a href="https://youtu.be/OBDo2nq5rak"><img src="../../../IMAGES/6.webp" width="650" alt="GGUF-LoRA-demo1"></a>
 
 
 
@@ -165,7 +160,7 @@ Below, we will provide a detailed guide on how to implement the above process in
   
   Download gguf and compile it locally.
   
-  ```
+  ```bash
   git clone https://github.com/ggerganov/llama.cpp
   
   cd llama.cpp && GGML_CUDA=1 make && pip install -r requirements.txt
@@ -173,7 +168,7 @@ Below, we will provide a detailed guide on how to implement the above process in
   
   **If you want to run entirely on CPU, you can replace `GGML_CUDA=1` with:**
   
-  ```
+  ```bash
   make clean  
     
   LLAMA_CUDA=0 LLAMA_CUBLAS=0 make  
@@ -181,7 +176,7 @@ Below, we will provide a detailed guide on how to implement the above process in
   
   **After successful compilation, you need to copy `llama-cli` to `/usr/lib/bin`.**
 
-```
+```bash
 # Convert base model to GGUF format  
 gguf_model = './SFT_LoRA_Merged/FP16.gguf'
 python llama.cpp/convert_hf_to_gguf.py ./SFT_LoRA_Merged/ --outtype f16 --outfile {gguf_model}
@@ -200,7 +195,7 @@ python llama.cpp/convert_hf_to_gguf.py ./SFT_LoRA_Merged/ --outtype f16 --outfil
 
   **Sample Code:**
 
-```
+```bash
 python llama.cpp/convert_lora_to_gguf.py --outfile ./SFT_LoRA_Merged/f16_LoRA.gguf --outtype f16 ./Llama-3.2-3B-Instruct-UltraChat/
 ```
 
@@ -219,7 +214,7 @@ python llama.cpp/convert_lora_to_gguf.py --outfile ./SFT_LoRA_Merged/f16_LoRA.gg
 
   **Sample Code:**
 
-```
+```text
 # Use the inference program of llama.cpp  
 root@a100vm:~/llama.cpp# llama-cli -m ../Llama-3.2-3B-Instruct/ggml-model-q4_0.gguf --lora ../SFT_LoRA_Merged/f16_LoRA.gguf -p "You are a helpful assistant, your name is XinyuWei" --threads 24 --ctx-size 1024 --batch-size 512 --ubatch-size 16
 ```
@@ -285,7 +280,7 @@ root@a100vm:~/llama.cpp# llama-cli -m ../Llama-3.2-3B-Instruct/ggml-model-q4_0.g
 - **Separately Convert and Load**: Only need to store one base model and multiple small LoRA adapter files.
 - **Merge and Convert**: Each merged model is complete, occupying a large amount of storage space.
 
-### **3.  Perplexity**
+### **3. Perplexity**
 
 - According to actual measurements, the perplexity of converting a Torch-merged model to GGUF is only 3% lower than that of converting the base model and adapter separately to GGUF and then dynamically loading them. 
 

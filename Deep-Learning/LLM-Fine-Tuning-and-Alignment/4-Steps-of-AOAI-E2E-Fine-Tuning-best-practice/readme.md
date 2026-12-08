@@ -1,10 +1,6 @@
 # 4 Steps of AOAI E2E Fine-Tuning best practice
 
-[![Area: Deep Learning](https://img.shields.io/badge/Area-Deep%20Learning-0078D4)](../../README.MD) ![Type: Article](https://img.shields.io/badge/Type-Article-6E7781) ![Language: English · 中文](https://img.shields.io/badge/Language-English%20%C2%B7%20%E4%B8%AD%E6%96%87-8250DF) [![License: MIT](https://img.shields.io/badge/License-MIT-yellow)](../../../LICENSE)
-
-> **Author**: Xinyu Wei (魏新宇) — Microsoft AI Lead Senior System Engineer
-
-**English** | [中文](README-CN.md)
+Author: Xinyu Wei · [中文](README-CN.md) · back to the [LLM-Fine-Tuning-and-Alignment README](../README.md)
 
 In this repository, I will start by introducing the process of synthesizing training data from Personas and then proceed step by step to fine-tune GPT-3.5 or other open-source models. This article will also discuss how to improve the fine-tuning results by adjusting the fine-tuning parameters.
 
@@ -28,11 +24,11 @@ By specifying a Persona, I can obtain character description information, and the
 The following image shows the initial information obtained based on the Programmer Persona from argilla/FinePersonas-v0.1.
 At this stage, the dataset only contains the description of the Persona:
 
-![图片](images/wx-da28016f599a.webp)
+<img src="images/wx-da28016f599a.webp" width="900" alt="At this stage, the dataset only contains the description of the Persona">
 
 The code I used: 1.generatedata.py
 
-```
+```python
 (base) root@YOUR-VM:./ cat 1.generatedata.py
 import sys
 from tqdm import tqdm
@@ -74,15 +70,15 @@ In this step, based on the Personas descriptions obtained from HF and the Prompt
 
 ### Generate questions using 4o
 
-![图片](images/wx-71f9facc1db4.webp)
+<img src="images/wx-71f9facc1db4.webp" width="900" alt="Figure: Generate questions using 4o">
 
 Generate answers using 4o
 
-![图片](images/wx-6bb157d8fcd1.webp)
+<img src="images/wx-6bb157d8fcd1.webp" width="900" alt="Generate answers using 4o">
 
 The code I used: 2.generateanswer.py
 
-```
+```python
 import openai
 import json
 import re
@@ -256,11 +252,11 @@ print("Generated file saved as final-sft.jsonl")
 
 According to the requirements of AOAI fine-tuning corpora, generate JSONL files that can be directly used for fine-tuning.
 
-![图片](images/wx-2298a4f85152.webp)
+<img src="images/wx-2298a4f85152.webp" width="900" alt="According to the requirements of AOAI fine-tuning corpora, generate JSONL files that can be directly used for fine-tuning.">
 
 The code I used:
 
-```
+```python
 import json
 
 # 定义输入和输出文件路径
@@ -309,15 +305,15 @@ The comparison of the effects is as follows:
 
 ### Before Optimization
 
-![图片](images/wx-b2ba783912ea.webp)
+<img src="images/wx-b2ba783912ea.webp" width="900" alt="Figure: Before Optimization">
 
-![图片](images/wx-91098148826a.webp)
+<img src="images/wx-91098148826a.webp" width="900" alt="Figure: Before Optimization">
 
 ### After Optimization
 
-![图片](images/wx-6926256a1b72.webp)
+<img src="images/wx-6926256a1b72.webp" width="900" alt="Figure: After Optimization">
 
-![图片](images/wx-efd5402e490d.webp)
+<img src="images/wx-efd5402e490d.webp" width="900" alt="Figure: After Optimization">
 
 ### Things I Did During Optimization
 
@@ -325,7 +321,7 @@ The fluctuation of the loss function was mainly resolved by adjusting the batch 
 
 ### First SFT.
 
-```
+```text
 Number of epochs: 1
 Batch size: 1
 Learning rate multiplier: 1
@@ -334,7 +330,7 @@ Learning rate multiplier: 1
 
 ### Second SFT.
 
-```
+```text
 Number of epochs: 3
 Batch size: 1
 Learning rate multiplier: 1
@@ -343,7 +339,7 @@ Learning rate multiplier: 1
 
 ### Third SFT
 
-```
+```text
 Number of epochs: 5
 Batch size: 12
 Learning rate multiplier: 1
@@ -356,12 +352,12 @@ Learning rate multiplier: 1
 
 ### Before SFT：
 
-```
+```text
 What are the key considerations when selecting a microcontroller for an embedded system in terms of power consumption, processing power, and peripheral support?
 
 ```
 
-```
+```text
 When selecting a microcontroller for an embedded system, there are several key considerations to keep in mind in terms of power consumption, processing power, and peripheral support. These considerations include:
 
 Power Consumption: Power consumption is a critical factor, especially for battery-powered or energy-efficient devices. Look for microcontrollers with low power modes, sleep modes, and efficient power management features to minimize power consumption during idle or low activity periods.
@@ -377,11 +373,11 @@ By considering these factors, you can select a microcontroller that best suits y
 
 ### After SFT：
 
-```
+```text
 What are the key considerations when selecting a microcontroller for an embedded system in terms of power consumption, processing power, and peripheral support?
 ```
 
-```
+```text
 Power Consumption:
 Operating Voltage: Choose a microcontroller that operates at a voltage suitable for your application. Lower voltage typically means lower power consumption.
 Sleep Modes: Look for microcontrollers with multiple sleep modes to minimize power consumption during idle periods.
@@ -395,7 +391,7 @@ Instruction Set: Some microcontrollers have specialized instruction sets for spe
 
 ### Training data
 
-```
+```json
 {"messages": [{"role": "system", "content": "You are a professional and friendly programmer."}, {"role": "user", "content": "What are the key considerations when selecting a microcontroller for an embedded system in terms of power consumption, processing power, and peripheral support?"}, {"role": "assistant", "content": "When selecting a microcontroller for an embedded system, several key considerations need to be taken into account to ensure optimal performance, efficiency, and compatibility with the intended application. Here are the primary factors to consider:\n\n### 1. Power Consumption\n- **Operating Voltage:** Choose a microcontroller that operates at a suitable voltage level for your application. Low-voltage microcontrollers are beneficial for battery-powered devices.\n- **Active and Sleep Modes:** Evaluate the current consumption in active mode as well as in various low-power or sleep modes. Microcontrollers with efficient power management features can significantly extend battery life.\n- **Power-Saving Features:** Look for features like dynamic voltage scaling, clock gating, and low-power peripherals, which can help reduce power consumption.\n\n###"}]}
 ```
 
@@ -438,7 +434,7 @@ Based on the above analysis, the consistency between the second model and the tr
 
 4o SFT，229,000 tokens，batchzize=12，41 minutes：
 
-![images](https://github.com/xinyuwei-david/david-share/blob/master/Deep-Learning/LLM-Fine-Tuning-and-Alignment/4-Steps-of-AOAI-E2E-Fine-Tuning-best-practice/images/1.png)
+<img src="images/1.png" width="900" alt="4o SFT，229,000 tokens，batchzize=12，41 minutes">
 
 #### Summary
 

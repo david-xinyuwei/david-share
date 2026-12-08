@@ -1,4 +1,7 @@
 # Azure Sora-2 Video Generation and Remix Guide
+
+Back to the [Sora README](../README.md)
+
 A Python client library for Azure OpenAI's Sora-2 video generation API, featuring video creation from text prompts and the powerful Remix capability to modify existing videos while preserving their core structure.
 
 "a beautiful gril in a car"
@@ -19,13 +22,13 @@ https://github.com/user-attachments/assets/<resource-id>
 
 
 
-## 📦 Installation
+## Installation
 
 ```bash
 pip install requests
 ```
 
-## 🚀 Quick Start
+## Quick Start
 
 ### Running the Interactive Demo
 
@@ -42,7 +45,7 @@ Output files:
 - `original_video.mp4` - Your original video
 - `remixed_video.mp4` - The remixed version
 
-### 1️⃣ Creating Videos Programmatically
+### 1⃣ Creating Videos Programmatically
 
 ```python
 from sora_client import SoraVideoClient
@@ -69,7 +72,7 @@ client.wait_until_complete(video_id)
 client.download_video(video_id, "my_video.mp4")
 ```
 
-### 2️⃣ Remixing Videos
+### 2⃣ Remixing Videos
 
 ```python
 # Remix an existing video
@@ -85,7 +88,7 @@ client.wait_until_complete(remix_id)
 client.download_video(remix_id, "remixed_video.mp4")
 ```
 
-## 📝 API Parameters
+## API Parameters
 
 ### `create_video()` Parameters
 
@@ -107,9 +110,9 @@ client.download_video(remix_id, "remixed_video.mp4")
 - ✅ Automatically inherits size and duration from original
 - ✨ Only modifies specified details (colors, lighting, specific elements, etc.)
 
-## 💡 Remix Best Practices
+## Remix Best Practices
 
-### ✅ Recommended Remix Usage
+### Recommended Remix Usage
 
 1. **Color Adjustments**
    ```python
@@ -135,13 +138,13 @@ client.download_video(remix_id, "remixed_video.mp4")
    "Make it look like a watercolor painting"
    ```
 
-### ⚠️ Important Notes
+### Important Notes
 
 - **Change one aspect at a time** for best results
 - **Avoid complete transformations** (e.g., changing entire scene layout)
 - More specific prompts yield more precise results
 
-## 📂 Complete Example
+## Complete Example
 
 ### Creating and Remixing a Video
 
@@ -181,7 +184,7 @@ print("Compare robot_night.mp4 and robot_day.mp4")
 print("The robot's motion is identical, but lighting is different")
 ```
 
-## 🎯 Video Status Values
+## Video Status Values
 
 | Status | Description |
 |--------|-------------|
@@ -191,13 +194,13 @@ print("The robot's motion is identical, but lighting is different")
 | `failed` | Failed |
 | `cancelled` | Cancelled |
 
-## 📞 Support
+## Support
 
 For questions, please refer to:
 - [Azure OpenAI Documentation](https://learn.microsoft.com/azure/ai-foundry/openai/concepts/video-generation)
 - [Sora API Reference](https://platform.openai.com/docs/guides/video-generation)
 
-## ⚖️ Limitations
+## Limitations
 
 - Maximum 2 concurrent video generation tasks
 - Videos available for download for 24 hours after generation

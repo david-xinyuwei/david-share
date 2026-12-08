@@ -335,7 +335,7 @@ openclaw agent --agent main -m "Hello!" --session-id test
 
 ### Expected Output
 
-```
+```text
 🦞 OpenClaw 2026.3.11 (29dc654)
 
 Hello! I'm your AI assistant running inside a secure NemoClaw sandbox.
