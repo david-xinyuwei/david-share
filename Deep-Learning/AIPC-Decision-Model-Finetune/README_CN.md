@@ -144,6 +144,29 @@ longplain control (160 records / 480 questions): 403/480 correct (84.0%), median
 
 边界：最长成功请求合计输入 `24,155` token（三题均摊约 `8,052` token）。更大 `-c` 窗口、单题长输入、骁龙与 4B 长历史均未测试；本结果证明 0.8B C 在该组模拟长历史工单上准确率不足且在 `-c 8192` 下发生拒答，并未测出模型的绝对最大上下文。
 
+### 耗时与费用
+
+| 阶段 | 运行位置 | 实测耗时 | 按目录价计算的费用 |
+|---|---|---|---|
+| 离线测试，70 项 `unittest`（第 1 步） | 本机，只用 CPU | 30 秒以内 | 无 Azure 费用 |
+| 生成 Contoso 模拟数据：两个生成模型写客户原话，`gpt-5.4` 写长历史 | 兼容 OpenAI 接口的生成端点；运行机器和端点都未记录 | 未记录 | 不计价：记录了 token 数，没有记录 token 单价 |
+| GPU 主机环境搭建，`remote_setup.sh`（第 3 步），2026 年 10 月 27 日 | Azure `Standard_NC40ads_H100_v5`，1 × H100 NVL（95,830 MiB） | 11 秒，环境此前已经存在；从零搭建没有计时 | 0.03 美元（Spain Central） |
+| 公开 transfer-v4 基线，发布版 Kev-0.8B 与 Kev-4B，656 道题（第 3 步） | 同一台虚拟机 | 3 分 8 秒，其中两次评测分别用 85 秒和 103 秒 | 0.47 美元（Spain Central） |
+| 第一轮训练：0.8B FT、0.8B FT-cf、4B FT、4B FT-cf（结果 1） | 同一台虚拟机 | 1,614 秒、698 秒、940 秒、1,207 秒，合计 74.3 分钟 | 4.07、1.76、2.37、3.04 美元，合计 11.24 美元（Spain Central） |
+| 2026 年 10 月 27 日第一轮整段会话：环境、基线、两个尺寸两种配方、校准、评测、GGUF 转换和显存探测 | 同一台虚拟机 | 虚拟机用时 2 小时 53 分钟 | 26.16 美元（Spain Central） |
+| 第二轮训练 0.8B 的 A、B、C 三组，2026 年 11 月 1 日（结果 1；C 即第 4 步） | Azure `Standard_NC40ads_H100_v5`，1 × H100 NVL | 855 秒、1,318 秒、1,362 秒 | 2.16、3.32、3.43 美元（Spain Central） |
+| 第二轮 C 导出 GGUF（第 4 步） | 同一台虚拟机，只用 CPU | BF16 转换未记录；量化为 `Q8_0` 用 1.81 秒，为 `Q4_K_M` 用 2.45 秒 | 量化部分 0.01 美元（Spain Central） |
+| 笔记本三题请求评测，11 个配置，2026 年 10 月 27 日（结果 3） | 骁龙 X Elite X1E80100 笔记本，CPU 与 Adreno GPU | 未记录 | 无 Azure 费用 |
+| 本机试用，3 次请求（第 2 步），2026 年 10 月 28 日与 30 日 | 骁龙 X Elite 笔记本；一台 AMD EPYC 7763 的 Azure 虚拟机 | 笔记本每次 617–784 ms，虚拟机每次 1,633–1,823 ms | 笔记本无 Azure 费用；虚拟机不计价：规格未记录 |
+| 笔记本上的第二轮 C：两次默认参数、精简参数和 5 档并发，2026 年 11 月 1 日（结果 3、4） | 骁龙 X Elite X1E80100 笔记本，CPU | 每次运行 254.5–393.7 秒 | 无 Azure 费用 |
+| 骁龙单题评测，2,949 次请求，2026 年 11 月 3 日（第 5 步；结果 2） | 骁龙 X Elite X1E80100 笔记本，CPU，12 线程 | 1,787.3 秒（29.8 分钟），含每套测试集 2 次预热 | 无 Azure 费用 |
+| x86-64 三题请求评测：FT-cf（两次运行和五档并发）与第二轮 C（两次默认参数、精简参数、`Q4_K_M`），2026 年 10 月 30 日至 11 月 1 日（结果 3） | Azure 虚拟机，AMD EPYC 7763，8 核 16 线程，64 GB；规格和区域未记录 | `run.json` 有记录的运行每次 348.6–463.9 秒；10 月 30 日的两次运行没有记录 | 不计价：虚拟机规格未记录 |
+| x86-64 长历史测试，160 条工单和两组对照，2026 年 11 月 1 日（结果 5） | 配置描述相同的 Azure 虚拟机 | 带历史 4,413.7 秒（73.6 分钟）；两组对照 424.1 秒和 218.5 秒；更早一次 FT-cf 的 8k token 输入运行用了 1,773.3 秒 | 不计价：虚拟机规格未记录 |
+| 单题接口验收，3 次请求，2026 年 11 月 2 日（结果 3） | 一台 x86-64 机器；规格未记录 | 每次 1.302、1.708、1.831 秒 | 不计价：机器规格未记录 |
+| 云机 x86-64 并发，6 档，每档 384 次单题请求，2026 年 11 月 3 日（第 6 步；结果 4） | Azure `Standard_D16as_v5`，AMD EPYC 7763，16 个逻辑处理器；区域未记录 | 从第一档开始到最后一档结束共 41 分 45 秒 | 不计价：没有读取 `Standard_D16as_v5` 的目录价 |
+
+数据来源：离线测试耗时取自 2026 年 12 月 8 日运行 `python -m unittest discover -s tests` 打印的 `Ran 70 tests in 28.571s`。token 数在 [data/contoso](data/contoso) 和 [data/pilot](data/pilot) 下的 `*.usage.json` 里。环境搭建和基线耗时取自 [setup.log](验证结果/公开基线复现_20261027-123403/logs/setup.log) 与 [public_baseline.log](验证结果/公开基线复现_20261027-123403/logs/public_baseline.log) 的 `SETUP_START`、`SETUP_DONE`、`BENCH_START`、`PUBLIC_BASELINE_DONE` 行；setup.log 里有卸载旧包的记录，说明环境此前已经存在。第一轮训练耗时是 [0.8B](验证结果/微调评测_20261027-220226/runs/0.8b) 与 [4B](验证结果/微调评测_20261027-220226/runs/4b) 状态文件里 `TRAIN_DONE`、`TRAIN_CF_DONE` 行的 `wall_s`。2 小时 53 分钟是第一轮报告第 4.1 节写明的虚拟机用时（[英文版](文档/Finetuning-and-On-Device-Validation-Report.md)、[中文版](文档/微调与端侧验证报告_20261027-130700.md)）；日志从 UTC 19:29:05 记到 22:03:37，之后才做 GGUF 转换。第二轮耗时是 [round2_summary.json](验证结果/第二轮微调评测_20261101-101948/summary/round2_summary.json) 里的 `training.*.wall_s`。量化耗时取自 [quantize-Q8_0.log](验证结果/第二轮微调评测_20261101-101948/gguf/0.8b-r2C/quantize-Q8_0.log) 和 [quantize-Q4_K_M.log](验证结果/第二轮微调评测_20261101-101948/gguf/0.8b-r2C/quantize-Q4_K_M.log) 的 `quantize time` 行；[convert.log](验证结果/第二轮微调评测_20261101-101948/gguf/0.8b-r2C/convert.log) 没有记录耗时。端侧各次运行的耗时是各自 `run.json` 里的 `wall_seconds_incl_warmup`；机器配置写在目录里的 `machine.json` 里，没有这个文件的目录看 `device_info.txt` 或 `run.json`：[骁龙，10 月 27 日](验证结果/端侧引擎_20261027-124700)（这批 `run.json` 没有记录耗时）、[x86-64 FT-cf](验证结果/端侧引擎_x64_20261030-234858)、[x86-64 并发](验证结果/端侧引擎_x64并发_20261031-013937)、[x86-64 第二轮 C](验证结果/端侧引擎_x64第二轮C_20261101-171344)、[x86-64 长历史](验证结果/端侧引擎_x64长输入真题_20261101-224312)、[x86-64 8k token 输入](验证结果/端侧引擎_x64长输入_20261101-101318)、[骁龙第二轮 C](验证结果/端侧引擎_骁龙第二轮C_20261101-203702)、[骁龙并发](验证结果/端侧引擎_骁龙并发第二轮C_20261101-225349)和[单题评测](验证结果/单题端侧评测_骁龙_20261103-111934/公开/r2c-kev-0.8b-Q8_0-cpu/run.json)。本机试用耗时是 [本机试用_20261028-201046](验证结果/本机试用_20261028-201046) 和 [本机试用_x64_20261030-135532](验证结果/本机试用_x64_20261030-135532/environment.public.json) 里的 `client_latency_ms`，单题接口验收耗时是 [单题接口验收_20261102-161257](验证结果/单题接口验收_20261102-161257) 里的 `latency_ms`。云机并发用时从 [云机单题并发容量_20261103-130933/公开](验证结果/云机单题并发容量_20261103-130933/公开) 下第一档 `result.json` 的 `started_utc` 算到最后一档的 `finished_utc`，同目录的 [machine.json](验证结果/云机单题并发容量_20261103-130933/公开/machine.json) 写明了虚拟机规格。价格取自 Azure Retail Prices API 的 Linux 按量付费目录价，读取日期为 2026 年 12 月 8 日：`Standard_NC40ads_H100_v5` 在 Spain Central 每小时 9.074 美元，Spain Central 是本项目自己查价时用的区域（2026 年 10 月 27 日为每小时 9.07 美元）。这些数字不含磁盘与存储、网络流量、各阶段之间的虚拟机空闲时间（2 小时 53 分钟那一行除外）、生成模型的 token 费用，也不含笔记本。
+
 ## 模型选择与结构
 
 ### 为什么选 Kev 0.8B 与 4B
@@ -174,8 +197,8 @@ Kev 采用 Apache-2.0 开放权重，支持带标签 JSONL 微调并可直接导
 | 顺序 | 在哪里 | 做什么 | 命令 | 大约用时 |
 |---|---|---|---|---|
 | 1 | 本机 | 拉取代码并运行全部 70 项离线测试 | `git sparse-checkout`、`python -m unittest discover -s tests` | 测试约 25 秒 |
-| 2 | 本机（Windows ARM64/x64） | 启动 `llama-server` 并发送一条 `/v1/systemone` 请求 | `llama-server.exe`、`python -B scripts\systemone_client.py --request ...` | 加载约 2.3–2.6 秒；单次请求 <1 秒 |
-| 3 | Linux GPU 主机（1× H100 NVL） | 安装 Kev 提交 `2074cc44` 并复现公开 transfer-v4 基线 | `bash scripts/remote_setup.sh`、`bash scripts/remote_public_baseline.sh` | 未记录 |
+| 2 | 本机（Windows ARM64/x64） | 启动 `llama-server` 并发送一条 `/v1/systemone` 请求 | `llama-server.exe`、`python -B scripts\systemone_client.py --request ...` | 加载约 2.3–4.6 秒；单次请求骁龙 <1 秒、x64 1.6–1.8 秒 |
+| 3 | Linux GPU 主机（1× H100 NVL） | 安装 Kev 提交 `2074cc44` 并复现公开 transfer-v4 基线 | `bash scripts/remote_setup.sh`、`bash scripts/remote_public_baseline.sh` | 基线 3 分 8 秒；从零搭建未计时 |
 | 4 | 本机 → GPU 主机 | 上传数据、训练校准第二轮 C、导出并量化 GGUF | `scp`、`bash scripts/remote_round2.sh 0.8b C`、`bash scripts/remote_export_round2.sh 0.8b C` | 训练 22 分 42 秒（导出未记录） |
 | 5 | 本机（骁龙 / x64） | 拉取校验后的 GGUF 并运行单题端侧评测 | `.\scripts\pull_gguf.ps1 -Size 0.8b-r2C -Only Q8_0`、`pwsh -File scripts\run_engine_eval.ps1 ...` | 骁龙全 4 套约 30 分钟 |
 | 6 | 可选（Windows x64 / 本机） | 运行单题并发容量压测或本机浏览器试用页 | `python scripts\run_concurrency_capacity.py ...`、`python -B scripts\try_ui.py --start-server` | x64 6 档约 42 分钟；UI 交互式 |
