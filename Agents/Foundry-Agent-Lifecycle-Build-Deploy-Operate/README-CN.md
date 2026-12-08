@@ -90,7 +90,7 @@ Foundry 统一了租户身份、项目上下文、端点调用体验、Azure Mon
 |---|---|---|---|---:|
 | 本地真实 S1 进程丢失（12 段） | Python `3.13`，本地 AgentServer | 第 4 段后 `os._exit(86)` | 宕机到恢复进入 `1.415 s`（`25.936 s` 完成处理） | `41.556 s` |
 | Foundry 托管真实 S1 进程丢失（12 段） | Foundry Hosted Agent Version 7 | 第 4 段后受控 `os._exit(86)` | 受限轮询观察窗口 `49.555 s`（恢复后 `16.511 s` 完成） | `89.199 s` |
-| .NET 快速进程丢失 | `.NET 8.0`，本地 AgentServer | 检查点后 `Environment.Exit(86)` | 宕机到恢复进入 `0.606 s`（`3.917 s` 完成） | `3.917 s` |
+| .NET 快速进程丢失 | `.NET 8.0`，本地 AgentServer | 检查点后 `Environment.Exit(86)` | 宕机到恢复进入 `0.606 s`（`3.917 s` 完成） | `6.745 s` |
 | 恢复后改向 steering（30 段） | Foundry Hosted Agent Version 9 | 第 10 段后 `os._exit(86)`，恢复后再改向 `zh-Hant` | 流关闭到恢复进入 `25.304 s`；原任务完成 `14` 段、新任务 `30` 段 | `73.868 s` |
 | 实例丢失后保留人工审批网关（30 段） | Foundry Hosted Agent Version 4（Invocations） | 10 段样本 `awaiting_review` 期间 `os._exit(86)` | 故障请求到新实例响应 `36.121 s`（本地 `2.004 s`，总耗时 `52.411 s`） | `75.249 s` |
 
@@ -108,6 +108,21 @@ Foundry 统一了租户身份、项目上下文、端点调用体验、Azure Mon
 | 方案 1（`/openai/v1/files` 上传 `file_id`）与方案 2（客户端缩放） | `72` KB–`7.9` MB（6 张合成图 + `238` KB 与 `220` KB 实拍图）；`500` KB 缩放（`max_body_kb=60`） | `file_id` `8/8` PASS（内联对照组 `5/5` FAIL）；客户端缩放后 PASS | `verify_resize_workaround.py` / 章节 README |
 
 源表说明：未改动的原章节 README 摘要行写 Azure OpenAI 直连最高 `2.2MB` 请求体，而下方 9 行对比表记录的最大通过请求体为 `2,660 KB`（约 `2.60 MB`）；该章节两份原始数据 JSON 在本工作树中以 Git LFS 指针保存。
+
+### 耗时与费用
+
+| 阶段 | 运行位置 | 实测耗时 | 按目录价计算的费用 |
+|---|---|---|---|
+| 离线测试（第 1 步） | 本机，只用 Python 标准库（实测用 Python `3.13`） | 21 项测试 1 秒内跑完（`2026-12-08` 跑了 3 次） | 无 Azure 费用 |
+| 部署 BRK241 示例（第 2 步） | 本目录没有运行；示例用 `azd` 部署到你的 Azure 订阅 | 未记录 | 没有记录虚拟机规格 |
+| ModelOps API 形态校验（第 3 步） | 本机；脚本读取 `data/api-surfaces.json` | 未记录 | 无 Azure 费用 |
+| Toolbox Demo：Hosted Agent `hosted-agent-toolbox-demo` v2 | Foundry Hosted Agent，`0.25` CPU / `0.5Gi` MicroVM 沙箱，`eastus2` | 部署耗时未记录；Application Insights 日志里一次 `POST /responses` 用了 `7719 ms` | 没有记录虚拟机规格；沙箱按活动会话计费，没有记录价格 |
+| Toolbox Demo：在线请求与延迟测试（第 4 步），`2026-05-09` | `eastus2` 的 Foundry 项目，模型 `gpt-4-1-mini`；延迟测试用的是本地运行的 hosted agent（`main.py`，端口 `8088`） | 每个请求：`code_interpreter` 均值 `8.9 s`，`direct_web_search` 均值 `18.1 s`（各 3 轮）；单次演示 `9.3 s`、`7.5 s` 和 `12.4 s`；`gpt-image-1` 生成一张图用了 `51.7 s` | 没有记录虚拟机规格；模型调用计费，没有记录 token 价格 |
+| 长运行恢复：本地恢复运行（第 5 步），`2026-08-26` 与 `2026-09-02` | 本机，本地 AgentServer（Python `3.13`、`.NET 8.0`）；翻译任务调用 Azure Translator S1 | 12 段 S1 任务 `41.556 s`，30 段审批任务 `52.411 s`，.NET 任务 `6.745 s` | Translator S1 调用计费，没有记录价格；.NET 任务不调用 Azure 服务（无 Azure 费用） |
+| 长运行恢复：Foundry Hosted Agent 运行，`2026-08-26` 与 `2026-09-02` | Foundry Hosted Agent 加 Azure Translator S1：`lra-evidence-agent` Version 7 和 Version 9（`0.5` vCPU / `1Gi`），改向 Agent Version 9 和审批 Agent Version 4（各 `1` vCPU / `2Gi`） | `89.199 s`（Version 7，进程丢失），`22.862 s`（Version 9，无故障），`73.868 s`（改向），`75.249 s`（审批）；部署耗时未记录 | 没有记录虚拟机规格；Hosted Agent 会话和 Translator S1 调用计费，没有记录价格 |
+| 图片大小限制测试（第 6 步），`2026-04-16` | 本机调用 Agent Service 项目端点和 Azure OpenAI 直连端点，模型 `gpt-4o-mini` | 未记录 | 没有记录虚拟机规格；模型调用计费，没有记录 token 价格 |
+
+数据来源：离线测试耗时来自 `2026-12-08` 运行 3 次 `python -m unittest discover -s tests`，unittest 每次报告 `0.167 s` 到 `0.179 s`。Toolbox Demo 的耗时来自 [`Foundry-Hosted-Agent-Toolbox-Demo/README-CN.md`](Foundry-Hosted-Agent-Toolbox-Demo/README-CN.md) 的「5. 验证结果」「实测延迟」两节和 MicroVM 日志节选。长运行恢复的耗时是各次运行的总耗时，来自 [`owned-hosted-agent-translation-local.json`](Foundry-Long-Running-Agent-Resilience/evidence/owned-hosted-agent-translation-local.json)、[`owned-approval-local.json`](Foundry-Long-Running-Agent-Resilience/evidence/owned-approval-local.json)、[`owned-hosted-agent-dotnet.json`](Foundry-Long-Running-Agent-Resilience/evidence/owned-hosted-agent-dotnet.json)、[`owned-hosted-agent-live-translation.json`](Foundry-Long-Running-Agent-Resilience/evidence/owned-hosted-agent-live-translation.json)、[`owned-hosted-agent-live.json`](Foundry-Long-Running-Agent-Resilience/evidence/owned-hosted-agent-live.json)、[`owned-steering-live.json`](Foundry-Long-Running-Agent-Resilience/evidence/owned-steering-live.json) 和 [`owned-approval-live.json`](Foundry-Long-Running-Agent-Resilience/evidence/owned-approval-live.json)；容器规格来自各 Agent 的 `azure.yaml`。图片大小限制测试的日期和模型来自 [`test_agent_service_image.py`](Foundry-Agent-Service-Image-Size-Limit/scripts/test_agent_service_image.py)。没有哪个阶段记录了 Azure 虚拟机规格，所以 Azure Retail Prices API（Linux 按需付费，`2026-12-08` 读取）的价格都用不上；Foundry Hosted Agent 会话、Azure Translator S1 调用和模型调用都计费，本目录没有文件记录它们的价格。以上数字不含存储、网络、容器镜像仓库、Application Insights 数据接入、空闲时间和各个部署步骤，这些都没有文件记录。
 
 ## 操作步骤
 
