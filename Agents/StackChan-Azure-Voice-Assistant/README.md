@@ -118,6 +118,19 @@ Code-vs-guide gaps observed in `server/` as of 2026-06-15 (left intact in `serve
 - `server/static/index.html` inserts reply strings using `innerHTML` in the demo chat log and carries no client/server auth.
 - Live Azure latency, speech accuracy, and physical StackChan run logs are not recorded in this repository.
 
+### Time and cost
+
+| Stage | Where it ran | Time measured | Cost at list price |
+|---|---|---|---|
+| Offline tests (step 1): `python -m unittest discover -s tests`, 27 tests | your machine; measured on Windows with Python 3.13.17 | under 1 second: 0.15 to 0.18 s reported by `unittest`, 0.44 to 0.49 s including interpreter start, 3 runs on 8 December 2026 | no Azure charge |
+| Install `libopus` and the Python packages (step 2) | Linux, WSL or a container | not recorded | no Azure charge |
+| Create `.env`, sign in and start FastAPI on port `8080` (steps 3 and 4) | your machine | not recorded | no Azure charge: starting the server and `GET /api/health` call no Azure OpenAI deployment |
+| Voice turn from StackChan or the WebSocket smoke client (step 5) | StackChan app or your machine, against your Azure OpenAI resource | not recorded; no live latency log is stored | charged by your Azure OpenAI deployments: each turn calls the STT deployment, then the chat and TTS deployments when the transcript is not empty; this repository records no price for them |
+| Browser voice demo over HTTPS on port `3003` (step 6) | your machine and a browser, against your Azure OpenAI resource | not recorded | charged by your Azure OpenAI deployments, as in step 5; no price recorded |
+| Docker build and run (step 7, optional) | Docker host | not recorded | no Azure charge for the build; voice turns as in step 5 |
+
+Where these come from: the offline-test time was measured on 8 December 2026 by running `python -m unittest discover -s tests` 3 times on Windows with Python 3.13.17; the tests are in [`tests/test_offline.py`](tests/test_offline.py). No other stage has a recorded time: this repository stores no live Azure latency, server start or StackChan run log ([`docs/TESTING.md`](docs/TESTING.md#what-is-not-tested-offline)). No row carries a list price: no Azure VM size is named for the server, so the Linux pay-as-you-go prices read from the Azure Retail Prices API on 8 December 2026 do not apply, and no price of the Azure OpenAI deployments is recorded. The figures do not include storage, network, idle time or the Azure OpenAI charges of voice turns.
+
 ## Protocol and Architecture
 
 This section summarizes the hardware voice stack and cloud pipeline; full narrative, ASCII flow, and future roadmap items stay in [`docs/GUIDE.md`](docs/GUIDE.md).

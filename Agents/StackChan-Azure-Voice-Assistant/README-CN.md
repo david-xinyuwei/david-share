@@ -118,6 +118,19 @@
 - `server/static/index.html` 在聊天记录里用 `innerHTML` 渲染回复文本，且前后端均无鉴权。
 - 本仓库未留存 Azure 实测延迟、语音识别准确率或 StackChan 真机联调日志。
 
+### 耗时与费用
+
+| 阶段 | 运行位置 | 实测耗时 | 按目录价计算的费用 |
+|---|---|---|---|
+| 离线测试（第 1 步）：`python -m unittest discover -s tests`，共 27 项 | 本机；实测环境为 Windows 和 Python 3.13.17 | 不到 1 秒：`unittest` 报告 0.15 到 0.18 秒，算上解释器启动为 0.44 到 0.49 秒；2026 年 12 月 8 日运行 3 次 | 不产生 Azure 费用 |
+| 安装 `libopus` 与 Python 依赖（第 2 步） | Linux、WSL 或容器 | 未记录 | 不产生 Azure 费用 |
+| 创建 `.env`、登录并在 `8080` 端口启动 FastAPI（第 3、4 步） | 本机 | 未记录 | 不产生 Azure 费用：启动服务端和调用 `GET /api/health` 都不会调用 Azure OpenAI 部署 |
+| StackChan 或 WebSocket 冒烟客户端发起一轮语音对话（第 5 步） | StackChan App 或本机，连接你的 Azure OpenAI 资源 | 未记录；仓库没有保存在线延迟日志 | 由你的 Azure OpenAI 部署计费：每轮先调用 STT 部署，识别文本不为空时再调用对话和 TTS 部署；本仓库没有记录这些部署的价格 |
+| `3003` 端口的 HTTPS 浏览器语音演示（第 6 步） | 本机与浏览器，连接你的 Azure OpenAI 资源 | 未记录 | 由你的 Azure OpenAI 部署计费，与第 5 步相同；价格未记录 |
+| 构建并运行 Docker 镜像（第 7 步，可选） | Docker 主机 | 未记录 | 构建不产生 Azure 费用；语音对话的费用与第 5 步相同 |
+
+数据来源：离线测试的耗时是 2026 年 12 月 8 日实测的，在 Windows 和 Python 3.13.17 上运行了 3 次 `python -m unittest discover -s tests`；测试代码在 [`tests/test_offline.py`](tests/test_offline.py)。其他阶段没有耗时记录：本仓库没有保存 Azure 在线延迟、服务端启动或 StackChan 真机运行日志（见 [`docs/TESTING_CN.md`](docs/TESTING_CN.md#离线测试未覆盖的范围)）。表中没有按目录价算出的金额：仓库没有为服务端指定 Azure 虚拟机规格，所以 2026 年 12 月 8 日从 Azure Retail Prices API 读取的 Linux 按需目录价用不上；仓库也没有记录 Azure OpenAI 部署的价格。表中数字不包括存储、网络和空闲时间，也不包括语音对话产生的 Azure OpenAI 费用。
+
 ## 协议与架构
 
 本节概括设备端语音栈与云端链路；完整背景说明、ASCII 流程图与后续规划清单保留在 [`docs/GUIDE_CN.md`](docs/GUIDE_CN.md)。
