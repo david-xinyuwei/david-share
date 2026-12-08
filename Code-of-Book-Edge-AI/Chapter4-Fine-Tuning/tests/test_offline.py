@@ -420,7 +420,7 @@ class TestEvidenceParity(unittest.TestCase):
             "16",
             "500",
             "41.9",
-            "34,625",
+            "52,565",
             "8.51",
             "4.4306",
             "1,152",

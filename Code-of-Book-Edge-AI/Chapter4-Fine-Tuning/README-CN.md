@@ -19,9 +19,9 @@
 
 核验结果见[实现效果](#实现效果)，印刷版章节对照表与差异说明见[书中代码清单与项目副本](#书中代码清单与项目副本)，复现命令见[操作步骤](#操作步骤)，离线测试覆盖范围见 [`docs/TESTING_CN.md`](docs/TESTING_CN.md)。
 
-<img src="projects/Florence-2/images/wx-3114cde0f93a.png" width="900" alt="微软 Florence-2 论文 Figure 2 架构图：图像经视觉编码器、文本提示经文本编码器输入共享的多模态编码器-解码器，统一输出文本描述或量化区域坐标。">
+<img src="projects/Florence-2/images/wx-3114cde0f93a.png" width="900" alt="Florence-2 论文 Figure 2：输入照片经 Image Encoder 变成视觉嵌入，多任务提示变成文本与位置嵌入，两者一起经过 Transformer Encoders 和 Transformer Decoders，输出的文本与位置 token 给出图像描述、目标框、短语定位、区域描述和区域多边形。">
 
-图意说明：第 4.3 节所用的 Florence-2 序列到序列架构（微软 Florence-2 论文 [arXiv:2311.06242](https://arxiv.org/abs/2311.06242) 原图 Figure 2，收录于 [`projects/Florence-2/intro.md`](projects/Florence-2/intro.md)），视觉编码器（DaViT）与多模态 Transformer 编解码器以同一语言建模损失统一支持目标检测（`<OD>`）和文档问答（`<DocVQA>`）等任务。
+图里画的是微软 Florence-2 论文（[arXiv:2311.06242](https://arxiv.org/abs/2311.06242)）的 Figure 2，这是官方原图，[`projects/Florence-2/intro.md`](projects/Florence-2/intro.md) 也收录了这张图。图像经过图像编码器（论文中是 DaViT）变成视觉嵌入；“Locate the objects in the image.”这类任务提示变成文本与位置嵌入；Transformer 编码器和解码器把两者转成文本与位置 token。右侧是这些 token 解码出的结果：详细描述、带标签的目标框、短语定位、区域描述和区域多边形。本章在结果 3 用 `<OD>` 提示词微调 Florence-2，在结果 4 用 `<DocVQA>` 提示词微调。
 
 开始之前要知道 4 点：
 
@@ -35,7 +35,7 @@
 按工作的先后顺序，4 个结果：
 
 1. [第 4.1 节超参数估算公式与配置模板](#结果-1第-41-节超参数估算公式与配置模板)：`notes/` 中的 3 条公式与 3 个脚本定义了含 18 项参数的 `TrainingArguments` 模板（单卡等效批大小 8，即 `4 * 2`、`adamw_8bit`、`1e-4`、3 epochs）、5 段参数片段（`warmup_steps=500`、`save_total_limit=3`）以及注入 7 个注意力与 MLP 投影矩阵的 `LoraConfig`（`r=16`、`lora_alpha=16`）。
-2. [第 4.2 节 Phi-3.5 样本格式化与 Phi 系列副本实测](#结果-2第-42-节-phi-35-样本格式化与-phi-系列副本实测)：4 个样例文件与 1 个格式化脚本为 `microsoft/Phi-3.5-mini-instruct` 配置 4 个对话特殊标记（EOS 为 `<|endoftext|>`）；在 [`projects/Phi-Model-Family/`](projects/Phi-Model-Family/) 中，单卡 H100 用 QLoRA 微调 41.9B 参数 `Phi-3.5-MoE-instruct` 占用 34,625 MiB / 81,559 MiB 显存，4-bit AutoRound GPTQ 量化的 `Phi-4`（14B）在 vLLM 中权重占 8.51 GiB，7 条提示批量推理耗时 4.4306 秒、总计 1,152 tokens（260.01 tokens/s）。
+2. [第 4.2 节 Phi-3.5 样本格式化与 Phi 系列副本实测](#结果-2第-42-节-phi-35-样本格式化与-phi-系列副本实测)：4 个样例文件与 1 个格式化脚本为 `microsoft/Phi-3.5-mini-instruct` 配置 4 个对话特殊标记（EOS 为 `<|endoftext|>`）；在 [`projects/Phi-Model-Family/`](projects/Phi-Model-Family/) 中，单卡 H100 用 QLoRA 微调 41.9B 参数 `Phi-3.5-MoE-instruct` 占用 52,565 MiB / 95,830 MiB 显存，4-bit AutoRound GPTQ 量化的 `Phi-4`（14B）在 vLLM 中权重占 8.51 GiB，7 条提示批量推理耗时 4.4306 秒、总计 1,152 tokens（260.01 tokens/s）。
 3. [第 4.3.3 节 Florence-2 LoRA 目标检测微调实测](#结果-3第-433-节-florence-2-lora-目标检测微调实测)：2025 年 3 月 17 日在单卡 `NVIDIA A100 80GB PCIe` 上，LoRA（`r=8`、`lora_alpha=8`、8 类目标模块）仅训练 `microsoft/Florence-2-base-ft` 272,733,896 参数中的 1,929,928 个（0.7076%），在 `box-versus-wheel-auto-dataset` v5 上训练 30 轮后，平均训练损失从 6.3805 降至 1.4797，验证损失从 4.9283 降至 1.8690（第 30 轮 1.8783），验证集达到 `map50_95` 0.88、`map50` 0.95、`map75` 0.93，`adapter_model.safetensors` 为 7,747,264 字节（`7.39 MiB`）。
 4. [Florence-2 副本全参数微调对照实测](#结果-4florence-2-副本全参数微调对照实测)：2025 年 3 月 11 日在单卡 `NVIDIA H100 NVL` 上，`Florence-2-large-ft` 在 `DocumentVQA` 全参数微调 1 轮（`batch_size=10`，3,947 训练步）耗时 2 小时 42 分 15 秒，训练损失 0.8966、验证损失 0.7106；`Florence-2-base-ft` 记录（`batch_size=20`，1,974 步）耗时 2 小时 49 分 29 秒，损失 1.8126 / 0.7708；自定义 `BlueJay` 7 轮检测微调（`Florence-2-large`，每轮 144 步）将训练损失从 3.4285 降至 2.1209（验证损失 2.6094 降至 2.3098）。
 
@@ -72,12 +72,12 @@
 | §4.2.4 英文 CoT 样本 | [`samples/4.2.4_cot_english_data_sample.txt`](samples/4.2.4_cot_english_data_sample.txt) | 2 步英文链式推理分析配完整 ASP.NET MVC `HomeController`，调用 `User.Identity.GetCampEnglishName()` |
 | §4.2.5 随机行交换增强 | [`samples/4.2.5_random_swapping_augmentation_sample.txt`](samples/4.2.5_random_swapping_augmentation_sample.txt) | 随机交换注释与变量声明的样例，可见 `{` 被错位到 `public ActionResult Index()` 上方 |
 | §4.2.7 EOS 样本格式化 | [`4.2.7_phi35_dataset_formatting.py`](4.2.7_phi35_dataset_formatting.py) | `microsoft/Phi-3.5-mini-instruct` 配置 4 个特殊标记，`format_dataset(row)` 拼接为 `<|system|>...<|user|>\n{Question}\n<|assistant|>\n{Answer}<|endoftext|>\n` |
-| `Phi-3.5-MoE-instruct` QLoRA（41.9B，16 专家，每 token 激活 2 专家） | [`projects/Phi-Model-Family/readme.md`](projects/Phi-Model-Family/readme.md)、[`wx-c70a2cccdf05.webp`](projects/Phi-Model-Family/images/wx-c70a2cccdf05.webp) | 4-bit NF4 QLoRA（`r=16`、`lora_alpha=16`，11 个目标模块含 `gate`、`w1`、`w2`、`w3`）可在单卡 `NVIDIA H100 80GB HBM3` 运行，显存占用 34,625 MiB / 81,559 MiB，GPU 利用率 98% |
+| `Phi-3.5-MoE-instruct` QLoRA（41.9B，16 专家，每 token 激活 2 专家） | [`projects/Phi-Model-Family/readme.md`](projects/Phi-Model-Family/readme.md)、[`wx-c70a2cccdf05.webp`](projects/Phi-Model-Family/images/wx-c70a2cccdf05.webp) | 4-bit NF4 QLoRA（`r=16`、`lora_alpha=16`，11 个目标模块含 `gate`、`w1`、`w2`、`w3`）可在单卡 `NVIDIA H100 NVL` 运行，显存占用 52,565 MiB / 95,830 MiB，GPU 利用率 71% |
 | `Phi-4`（14B）AutoRound GPTQ 4-bit + vLLM | [`projects/Phi-Model-Family/readme.md`](projects/Phi-Model-Family/readme.md) | `bits=4`、`group_size=128`；vLLM（`gpu_memory_utilization=0.15` = 11.89 GiB / 79.25 GiB）加载权重 8.51 GiB + KV Cache 2.18 GiB；7 条提示耗时 4.4306 秒（1.58 req/s、总计 1,152 tokens、260.01 tokens/s） |
 
-<img src="projects/Phi-Model-Family/images/wx-c70a2cccdf05.webp" width="900" alt="单卡 NVIDIA H100 80GB HBM3 的 nvidia-smi 截图：驱动 550.90.07、CUDA 12.4，Phi-3.5-MoE QLoRA 训练显存占用 34625 MiB / 81559 MiB，GPU 利用率 98%，功耗 313 W。">
+<img src="projects/Phi-Model-Family/images/wx-c70a2cccdf05.webp" width="900" alt="主机 h100vm 上的 nvidia-smi 截图：单卡 NVIDIA H100 NVL，驱动 535.183.01，CUDA 12.2，显存占用 52565 MiB / 95830 MiB，GPU 利用率 71%，功耗 261 W / 400 W；phi3.5-sft conda 环境的 python 进程占用 52016 MiB。">
 
-[`projects/Phi-Model-Family/`](projects/Phi-Model-Family/) 中的作者实测截图：单卡 `NVIDIA H100 80GB HBM3` 运行 `microsoft/Phi-3.5-MoE-instruct`（41.9B）4-bit QLoRA 微调，显存占用 34,625 MiB / 81,559 MiB，GPU 利用率 98%。
+[`projects/Phi-Model-Family/`](projects/Phi-Model-Family/) 中的作者实测截图：单卡 `NVIDIA H100 NVL` 上的 `nvidia-smi`，显存占用 52,565 MiB / 95,830 MiB，GPU 利用率 71%，其中 `phi3.5-sft` 环境的 `python` 进程占用 52,016 MiB。副本页面用它回答 `microsoft/Phi-3.5-MoE-instruct`（41.9B）做 4-bit QLoRA 需要什么 GPU：单卡 H100。
 
 局限：私有训练数据 `/home/david/Phi3.5_20241031_1question.csv` 未放入仓库；[`projects/Phi-Model-Family/readme.md`](projects/Phi-Model-Family/readme.md) 还收录了 2 GPU `bf16` 全参数微调 `Phi-4`（`num_train_epochs=150`、`gradient_accumulation_steps=32`）以及 `Phi-3.5-Mini-instruct` 在 `iamtarun/python_code_instructions_18k_alpaca` 上训练 3 轮的 QLoRA 脚本（`checkpoint-393`），但未保存原始损失 CSV。
 
@@ -130,6 +130,27 @@ Model saved at /root/models/florence2
 ```
 
 局限：这 3 组实验的数据集与硬件均不相同，不能当作与 LoRA 同条件的对照实验。[`Florence_2_Full_Fine_tunning.ipynb`](projects/Florence-2/Florence_2_Full_Fine_tunning.ipynb) 第 3 单元将视觉塔参数设为 `param.is_trainable = False` 而非 PyTorch 标准的 `param.requires_grad = False`（[`train-task.md`](projects/Florence-2/train-task.md) 已修正），且第 6 单元在保存检查点后抛出 `NameError: name 'shutil' is not defined`。本地重新加载全参数检查点时还需把 `config.vision_config.model_type` 设为 `'davit'`。
+
+### 耗时与费用
+
+| 阶段 | 运行位置 | 实测耗时 | 按目录价计算的费用 |
+|---|---|---|---|
+| §4.2 在私有 NEBULA SDK CSV 上微调 `microsoft/Phi-3.5-mini-instruct` | 未记录 | 未记录 | 无价格：VM 规格未记录 |
+| `Phi-Model-Family` 副本：在 `timdettmers/openassistant-guanaco` 上对 `microsoft/Phi-3.5-MoE-instruct` 做 4-bit QLoRA，1 个 Epoch | 1 块 `NVIDIA H100 NVL`，主机 `h100vm`，见副本页面在这段代码上方给出的 `nvidia-smi` 截图；VM 规格未记录 | 未记录 | 无价格：VM 规格未记录 |
+| `Phi-Model-Family` 副本：`Phi-4` 的 AutoRound GPTQ 4-bit 量化（`nsamples=128`、`iters=256`） | 未记录：页面的资源截图指向本目录之外 | 未记录 | 无价格：VM 规格未记录 |
+| `Phi-Model-Family` 副本：`Phi-4` 4-bit 模型的 vLLM 批量推理，7 条提示 | 一块显存 79.25 GiB 的 GPU（vLLM 日志）；GPU 型号和 VM 规格未记录 | 7 条提示共 4.4306 秒；引擎启动（显存分析、KV Cache、预热）17.27 秒 | 无价格：VM 规格未记录 |
+| `Phi-Model-Family` 副本：`Phi-4` 的 `bf16` 全参数微调，`num_train_epochs=150` | 主机 `h1002gpuvm` 上的 2 块 GPU（`accelerate` 配置为 `num_processes: 2`）；GPU 型号和 VM 规格未记录 | 未记录 | 无价格：VM 规格未记录 |
+| `Phi-Model-Family` 副本：在 `iamtarun/python_code_instructions_18k_alpaca` 上对 `Phi-3.5-Mini-instruct` 做 4-bit QLoRA，3 个 Epoch | 未记录：页面的 GPU 截图指向本目录之外 | 未记录 | 无价格：VM 规格未记录 |
+| §4.3.3 数据准备：下载 Roboflow `box-versus-wheel-auto-dataset` 第 5 版（`florence2-od` 格式） | 1 块 `NVIDIA A100 80GB PCIe`，与 LoRA 训练在同一个 Notebook 中 | 未记录 | 无价格：VM 规格未记录 |
+| §4.3.3 `microsoft/Florence-2-base-ft` 的 LoRA 训练，30 个 Epoch，2025 年 3 月 17 日 | 1 块 `NVIDIA A100 80GB PCIe`（驱动 560.35.05，CUDA 12.6）；VM 规格未记录 | 训练 8 分 50 秒（30 个 Epoch，每个 17 或 18 秒），另有 30 次验证，每次不到 1 秒；每个 Epoch 之后的样例渲染和检查点保存没有计时 | 无价格：VM 规格未记录 |
+| §4.3.3 评测：在验证集上收集预测并计算 mAP（第 34、35 单元） | 1 块 `NVIDIA A100 80GB PCIe`，同一个 Notebook | 未记录 | 无价格：VM 规格未记录 |
+| §4.3.3 用 [`4.3.3_florence2_lora_inference.py`](4.3.3_florence2_lora_inference.py) 做推理测试 | 未记录 | 未记录 | 无价格：VM 规格未记录 |
+| `Florence-2` 副本：`microsoft/Florence-2-large-ft` 在 `DocumentVQA` 上全参数微调，1 个 Epoch，2025 年 3 月 11 日 | 1 块 `NVIDIA H100 NVL`（驱动 560.35.05，CUDA 12.6）；VM 规格未记录 | 训练 2 小时 42 分 15 秒 + 验证 11 分 39 秒 = 2 小时 53 分 54 秒 | 无价格：VM 规格未记录 |
+| `Florence-2` 副本：`microsoft/Florence-2-base-ft` 在 `DocumentVQA` 上全参数微调，1 个 Epoch | 未记录：页面的 GPU 截图指向本目录之外 | 训练 2 小时 49 分 29 秒 + 验证 12 分 55 秒 = 3 小时 2 分 24 秒 | 无价格：VM 规格未记录 |
+| `Florence-2` 副本：`microsoft/Florence-2-large` 在 `BlueJay` 上全参数微调，7 个 Epoch | 未记录 | 7 个 Epoch 共训练 4 分 39 秒 + 验证 44 秒 | 无价格：VM 规格未记录 |
+| 离线测试（第 1 步） | 本机；实测环境为 Windows、Python 3.13.17 | 不到 1 秒：`Ran 13 tests in 0.090s`，墙钟时间 0.27 秒 | 无 Azure 费用 |
+
+数据来源：LoRA 的耗时是 [`projects/Florence-2/Florence2_LoRA_ObjectDetection.ipynb`](projects/Florence-2/Florence2_LoRA_ObjectDetection.ipynb) 第 30 单元的 30 个训练进度条和 30 个验证进度条，GPU 型号见该 Notebook 第 2 单元的 `nvidia-smi` 输出。`Florence-2-large-ft` 的 GPU 和耗时见 [`projects/Florence-2/Florence_2_Full_Fine_tunning.ipynb`](projects/Florence-2/Florence_2_Full_Fine_tunning.ipynb) 第 1、6 单元。`Florence-2-base-ft` 的耗时取自 [`projects/Florence-2/README.MD`](projects/Florence-2/README.MD) 中的训练日志，`BlueJay` 的耗时取自 [`projects/Florence-2/train-task.md`](projects/Florence-2/train-task.md) 中 7 个 Epoch 的日志；表中的合计是各进度条时间相加。`Phi-4` vLLM 的耗时和 79.25 GiB 的 GPU 取自 [`projects/Phi-Model-Family/readme.md`](projects/Phi-Model-Family/readme.md) 中的推理日志，同一页还有 `Phi-4` 全参数微调的 2 进程 `accelerate` 配置；`Phi-3.5-MoE-instruct` 那一行的 H100 NVL 取自截图 [`projects/Phi-Model-Family/images/wx-c70a2cccdf05.webp`](projects/Phi-Model-Family/images/wx-c70a2cccdf05.webp)。其他阶段在本目录没有留下日志、Notebook 输出或写明的耗时。离线测试的耗时是 2026 年 12 月 8 日运行第 1 步命令时测得的。所有行都没有价格：本目录写了 GPU 型号，但没有写 Azure VM 规格和区域，因此用不上 Azure Retail Prices API 的目录价（Linux 按需付费，2026 年 12 月 8 日读取）。表中不含模型和数据集下载、存储、网络和虚拟机空闲时间，本目录没有记录这些。
 
 ## 书中代码清单与项目副本
 
