@@ -107,6 +107,21 @@ OpenClaw 可以不借助 NemoClaw 直接安装在任意机器上。NemoClaw 在�
 
 局限：该章节的实测对应 2026 年 4 月的包版本（`@mariozechner/pi-coding-agent`、`@mariozechner/pi-ai` 与 OpenClaw `>= 2026.3.22`），本地离线测试不会重新执行在线调用。
 
+### 耗时与费用
+
+| 阶段 | 运行位置 | 实测耗时 | 按目录价计算的费用 |
+|---|---|---|---|
+| 安装 Docker 与 NemoClaw（第 2 步） | Azure Linux VM：Ubuntu 24.04、4 vCPU、8 GB RAM、1 TB 数据盘；VM 规格和区域未记录 | 未记录 | 未计算：VM 规格未记录 |
+| 启动 [`scripts/aoai-proxy.js`](scripts/aoai-proxy.js) 并验证 `/v1/chat/completions`（第 3 步） | 同一台 VM，在沙箱外的宿主机上；经 APIM 调用 Azure OpenAI GPT-5.4 | 未记录 | 未计算：VM 规格和 Azure OpenAI token 用量未记录 |
+| 初始化 NemoClaw、连接沙箱并发送测试消息（第 4 步） | 同一台 VM 的 OpenShell 沙箱内；经 APIM 调用 Azure OpenAI GPT-5.4 | 未记录 | 未计算：VM 规格和 Azure OpenAI token 用量未记录 |
+| 安装 `@mariozechner/pi-coding-agent`（Pi 章节） | Node 22；机器未记录 | 13 秒（257 个包） | 未计算：机器未记录 |
+| 用 `pi --help`、`getProviders()`、`getModels()` 和 `buildSystemPrompt()` 核验 Pi 的声明（Pi 章节） | 机器未记录 | 未记录 | 未计算：机器未记录 |
+| 通过 Pi 调用 GPT-5.4：返回 `Paris` 的对话测试，以及验证 `fibonacci(10) = 55` 的编码任务（Pi 章节） | 机器未记录；经 APIM 调用 Azure OpenAI GPT-5.4 | 未记录 | 未计算：机器和 Azure OpenAI token 用量未记录 |
+| 部署 OpenClaw：前置 Caddy 或 Tailscale 反向代理，经 APIM 调用 GPT-5.4（Pi 章节） | Azure；主机规格和区域未记录 | 未记录 | 未计算：主机规格和 Azure OpenAI token 用量未记录 |
+| 运行离线测试（第 1 步） | 本机：Python 3 标准库，Node.js 可选 | 20 项测试不足 1 秒（2026 年 12 月 8 日） | 不产生 Azure 费用 |
+
+数据来源：NemoClaw 各行来自 [`docs/GUIDE_CN.md`](docs/GUIDE_CN.md)，Pi 各行来自 Pi 章节第 [8](Pi-Agent-OpenClaw-Architecture/README-CN.md#8-在-azure-上部署) 节和第 [10](Pi-Agent-OpenClaw-Architecture/README-CN.md#10-实测验证) 节，都写于 2026 年 4 月。其中唯一记录的耗时是安装命令下的 `# 257 个包，13 秒完成`；两处都没有记录 VM 规格和区域。离线测试耗时是 2026 年 12 月 8 日按第 1 步实测的，环境是 Python 3.13，`PATH` 上有 Node.js：unittest 报告 20 项测试用时 0.177 秒，整条命令连同解释器启动用时 0.36 秒。表中没有一行算出费用，因为按目录价计算需要记录下来的 VM 规格和运行时长。价格来源是 Azure Retail Prices API（Linux 按需付费，2026 年 12 月 8 日读取）；这次读取只包含 GPU VM 规格，没有第 2 步建议的 `Standard_D4s_v3` 的价格，创建 VM 前先查它在你所在区域的价格。这些数字不含存储（1 TB 数据盘）、网络、空闲时间和 Azure OpenAI GPT-5.4 token 费用，2026 年 4 月的记录里没有这些数据。
+
 ## 操作步骤
 
 以下步骤先在本地运行离线单元测试，再在 Azure Linux VM 上复现 NemoClaw 与 Azure OpenAI GPT-5.4 集成。

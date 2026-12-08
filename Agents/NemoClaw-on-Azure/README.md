@@ -107,6 +107,21 @@ The merged [`Pi-Agent-OpenClaw-Architecture/`](Pi-Agent-OpenClaw-Architecture/RE
 
 Limits: the chapter's tests reflect April 2026 package versions (`@mariozechner/pi-coding-agent`, `@mariozechner/pi-ai`, and OpenClaw `>= 2026.3.22`) and were not re-executed in offline tests.
 
+### Time and cost
+
+| Stage | Where it ran | Time measured | Cost at list price |
+|---|---|---|---|
+| Install Docker and NemoClaw (Step 2) | Azure Linux VM: Ubuntu 24.04, 4 vCPU, 8 GB RAM, 1 TB data disk; VM size and region not recorded | not recorded | not computed: VM size not recorded |
+| Start [`scripts/aoai-proxy.js`](scripts/aoai-proxy.js) and check `/v1/chat/completions` (Step 3) | the same VM, on the host outside the sandbox; Azure OpenAI GPT-5.4 through APIM | not recorded | not computed: VM size and Azure OpenAI tokens not recorded |
+| Onboard NemoClaw, connect, and send a test prompt (Step 4) | the same VM, inside the OpenShell sandbox; Azure OpenAI GPT-5.4 through APIM | not recorded | not computed: VM size and Azure OpenAI tokens not recorded |
+| Install `@mariozechner/pi-coding-agent` (Pi chapter) | Node 22; machine not recorded | 13 seconds for 257 packages | not computed: machine not recorded |
+| Check Pi's claims with `pi --help`, `getProviders()`, `getModels()` and `buildSystemPrompt()` (Pi chapter) | machine not recorded | not recorded | not computed: machine not recorded |
+| Call GPT-5.4 through Pi: the chat check that returned `Paris` and the coding task that verified `fibonacci(10) = 55` (Pi chapter) | machine not recorded; Azure OpenAI GPT-5.4 through APIM | not recorded | not computed: machine and Azure OpenAI tokens not recorded |
+| Deploy OpenClaw behind Caddy or Tailscale, calling GPT-5.4 through APIM (Pi chapter) | Azure; host size and region not recorded | not recorded | not computed: host size and Azure OpenAI tokens not recorded |
+| Run the offline tests (Step 1) | your machine: Python 3 standard library, Node.js optional | under 1 second for 20 tests (8 December 2026) | no Azure charge |
+
+Where these come from: the NemoClaw rows come from [`docs/GUIDE.md`](docs/GUIDE.md), and the Pi rows from sections [8](Pi-Agent-OpenClaw-Architecture/README.md#8-deployment-on-azure) and [10](Pi-Agent-OpenClaw-Architecture/README.md#10-hands-on-verification) of the Pi chapter, both dated April 2026. The only duration either file records is the line under the install command, `# 257 packages, 13 seconds`; neither records a VM size or a region. The offline-test time was measured on 8 December 2026 by running Step 1 with Python 3.13 and Node.js on `PATH`: unittest reported 20 tests in 0.177 s, and the whole command took 0.36 s including interpreter start-up. No row has a cost, because a list price needs a recorded VM size and run time. The price source is the Azure Retail Prices API (Linux pay-as-you-go, read 8 December 2026); that read covers GPU VM sizes only and has no price for `Standard_D4s_v3`, the size Step 2 suggests, so check its price for your region before you create the VM. The figures leave out storage (the 1 TB data disk), network, idle time and Azure OpenAI GPT-5.4 tokens, which the April 2026 notes do not record.
+
 ## Steps
 
 These steps run the offline test suite locally and reproduce the Azure Linux VM deployment of NemoClaw with Azure OpenAI GPT-5.4.
