@@ -158,6 +158,32 @@ Improvement: +11.1%
 
 局限：[`Agent-Lighting/README-CN.md`](Agent-Lighting/README-CN.md) 与 [`Agent-Lighting/aipc_flywheel/EXPERIMENT-REPORT.md`](Agent-Lighting/aipc_flywheel/EXPERIMENT-REPORT.md) 中提到的原始 `validation_report.txt`、`validation_llm_judged.parquet` 与 `test_*_results.json` 未提交在本仓库中。
 
+### 耗时与费用
+
+| 阶段 | 运行位置 | 实测耗时 | 按目录价计算的费用 |
+|---|---|---|---|
+| 离线测试，20 个 `unittest` 用例（第 1 步） | 本机，只用 CPU | 不到 1 秒 | 不产生 Azure 费用 |
+| 下载并转换数据集，`download_and_prepare_data.py`（第 2 步） | Azure `Standard_NC24ads_A100_v4`，1 × A100 80GB PCIe | 未记录 | 每小时 3.673 美元（East US） |
+| 下载基座模型 `meta-llama/Llama-3.2-3B-Instruct` 的 16 个文件，第 4 步要用 | 未记录；目标目录 `/root/Llama-3.2-3B-Instruct` | 7 秒 | 不计价：未记录在哪台机器上运行 |
+| SFT `V1.0 → V1.1`，162 步，结果 1（第 3 步） | Azure `Standard_NC24ads_A100_v4`，1 × A100 80GB PCIe | 867.19 秒（14.5 分钟） | 0.88 美元（East US） |
+| 第 1 轮 GRPO，纯规则奖励，212 步，结果 2 | Azure `Standard_NC24ads_A100_v4`，1 × A100 80GB PCIe | 1,926.80 秒（32.1 分钟） | 1.97 美元（East US） |
+| 第 1 轮之后的 DPO V1.2、V1.3 与 V1.4，结果 3 | Azure `Standard_NC24ads_A100_v4`，1 × A100 80GB PCIe | 34.19、27.47 与 30.93 秒（合计 92.6 秒） | 0.09 美元（East US） |
+| 第 2 轮 GRPO，纯 GPT-5.2 判分，50 步，结果 2 | Azure `Standard_NC24ads_A100_v4`，1 × A100 80GB PCIe | 1,779.96 秒（29.7 分钟） | 1.82 美元（East US） |
+| 第 2 轮之后的 DPO V1.2、V1.3 与 V1.4 | Azure `Standard_NC24ads_A100_v4`，1 × A100 80GB PCIe | 22.67、29.24 与 35.41 秒（合计 87.3 秒） | 0.09 美元（East US） |
+| 第 2 轮之后的 5 题 GPT-5.2 评测，结果 2 | Azure `Standard_NC24ads_A100_v4`，1 × A100 80GB PCIe | 未记录 | 每小时 3.673 美元（East US） |
+| 第 3 轮 GRPO，混合奖励，100 步，结果 2（第 4 步） | Azure `Standard_NC24ads_A100_v4`，1 × A100 80GB PCIe | 3,276.70 秒（54.6 分钟） | 3.34 美元（East US） |
+| 第 3 轮之后的 DPO V1.2、V1.3 与 V1.4，结果 3（第 4 步） | Azure `Standard_NC24ads_A100_v4`，1 × A100 80GB PCIe | 40.78、26.69 与 41.43 秒（合计 108.9 秒） | 0.11 美元（East US） |
+| 8 题 GPT-5.2 评测，Base 对 V1.4，结果 4（第 4 步） | Azure `Standard_NC24ads_A100_v4`，1 × A100 80GB PCIe | 5 分钟，取自报告计时表，按整分钟记 | 0.31 美元（East US） |
+| 5 题中文推理对比，`inference_aipc_sft.py`，结果 4（第 5 步） | Azure `Standard_NC24ads_A100_v4`，1 × A100 80GB PCIe | 未记录 | 每小时 3.673 美元（East US） |
+| 冒烟运行：SFT 2 步，GRPO 3 步，独立 DPO V1.2、V1.3 与 V1.4 各 5 个 epoch | Azure `Standard_NC24ads_A100_v4`，1 × A100 80GB PCIe | 36.84、19.87、4.09、2.33 与 3.59 秒 | 0.07 美元（East US） |
+| Agent Lightning 训练数据：用 Azure OpenAI GPT-5.1 生成 5,000+ 道数学题，结果 5 | Azure OpenAI；未记录运行脚本的机器 | 未记录 | 不计价：未记录 token 数和单价 |
+| Agent Lightning 数学推理 GRPO，`Qwen/Qwen2.5-3B-Instruct`，结果 5（第 5 步） | Azure `Standard_NC24ads_A100_v4`，NVIDIA A100 80GB | 2 小时 | 7.35 美元（East US） |
+| Agent Lightning 在 `Qwen2.5-0.5B` 上的尝试，`ref_init_model` 阶段 OOM，结果 5 | NVIDIA A10（24GB） | 未记录 | 不计价：未记录虚拟机规格 |
+| Agent Lightning 的 GSM8K 与 MATH 评测，`run_full_evaluation_v5.sh`，结果 5 | Azure `Standard_NC24ads_A100_v4`，NVIDIA A100 80GB | 未记录 | 每小时 3.673 美元（East US） |
+| `Phi-3.5-mini-instruct` 上的 AIPC 飞轮：DPO、蒸馏 SFT、GRPO V1 与 V2，以及 10 题评测，结果 5 | Azure A100 80GB 虚拟机；规格 `Standard_NC24ads_A100_v4` 取自章节 README | 未记录 | 每小时 3.673 美元（East US） |
+
+数据来源：根目录各行写的虚拟机规格和 GPU 取自 [`EXPERIMENT-REPORT.md`](EXPERIMENT-REPORT.md)（`Standard_NC24ads_A100_v4`、`NVIDIA A100 80GB PCIe`），根目录的训练、评测和数据日志显示的都是同一个 conda 环境 `/root/miniconda3/envs/aipc_test`。SFT、GRPO、DPO 和冒烟运行的耗时是训练器打印的 `train_runtime`，分别见 [`logs/sft_train_v2.log`](logs/sft_train_v2.log)、[`logs/full_pipeline.log`](logs/full_pipeline.log)、[`logs/l5_pipeline.log`](logs/l5_pipeline.log)、[`logs/l5_hybrid.log`](logs/l5_hybrid.log)、[`logs/sft_train.log`](logs/sft_train.log)、[`logs/grpo_train.log`](logs/grpo_train.log)、[`logs/dpo_style.log`](logs/dpo_style.log)、[`logs/dpo_v1.3.log`](logs/dpo_v1.3.log) 和 [`logs/dpo_v1.4.log`](logs/dpo_v1.4.log)。7 秒是 [`logs/download_llama.log`](logs/download_llama.log) 里 Hugging Face 进度条的读数，这份日志只写了目标目录。8 题评测没有日志计时：5 分钟是 [`EXPERIMENT-REPORT.md`](EXPERIMENT-REPORT.md) 计时表里的一行，这张表按整分钟记（SFT 15 分钟，混合奖励 GRPO 55 分钟，每个 DPO 阶段 2 分钟）。[`logs/data_download.log`](logs/data_download.log)、[`logs/inference_compare.log`](logs/inference_compare.log) 以及 [`logs/l5_pipeline.log`](logs/l5_pipeline.log) 里的 5 题评测都没有记录耗时。Agent Lightning 各行的虚拟机规格取自 [`Agent-Lighting/README-CN.md`](Agent-Lighting/README-CN.md) 的「在 Azure 上运行」表；2 小时是该页 A100 成功验证一节写的「稳定训练2小时」（`Qwen2.5-3B`）；该页「快速开始」里的「A100约2-3小时」是预估，不是实测。[`Agent-Lighting/aipc_flywheel/EXPERIMENT-REPORT.md`](Agent-Lighting/aipc_flywheel/EXPERIMENT-REPORT.md) 只写了「Azure A100 80GB VM」，没有记录耗时。价格取自 Azure Retail Prices API，Linux 按需付费，读取日期为 2026 年 12 月 8 日；本目录没有记录 Azure 区域，因此按 East US 计价，`Standard_NC24ads_A100_v4` 每小时 3.673 美元。离线测试耗时是 2026 年 12 月 8 日实测的：在 Windows 上用 Python 3.13.17 运行 3 次 `python -m unittest discover -s tests`，每次都输出 `Ran 20 tests` 和 `OK`，测试本身不超过 0.81 秒，算上解释器启动也在 0.95 秒内结束。表中数字不含存储、网络、虚拟机空闲时间、`train_runtime` 之外的模型加载和检查点保存、环境安装，也不含 GPT-5.2 判分和 GPT-5.1 数据生成消耗的 Azure OpenAI token；本目录没有记录 token 数和单价。
+
 ## 操作步骤
 
 以下步骤先在本地运行离线检查，再在 Azure A100 GPU 虚拟机上复现 2026 年 3 月 13 日的根目录训练飞轮。
