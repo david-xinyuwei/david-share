@@ -10,13 +10,13 @@
 | 4 | **azure-cosmos-ts** | Conceptual: TS Cosmos client for our agent registry persistence (TODO from `server.py`). | "Use `@azure/cosmos` `CosmosClient` with `DefaultAzureCredential`; `Container.items.upsert(item)`; partition key required" | Equivalent of `azure-cosmos-py`; same pattern. |
 | 5 | **azure-search-documents-ts** | Conceptual: TS search client for our RAG architecture. | "Use `@azure/search-documents` `SearchClient`; hybrid search via `vectorQueries` + `searchText`; `queryType: 'semantic'` for ranker" | Documented in `cloud-solution-architect/architecture-design.md` Step 3. |
 | 6 | **azure-servicebus-ts** | Conceptual: TS Service Bus client for the document-ingestion queue. | "Use `@azure/service-bus` `ServiceBusClient` with `DefaultAzureCredential`; `createReceiver` with peek-lock; `completeMessage`/`deadLetterMessage`" | Pattern in `cloud-solution-architect/architecture-design.md` Step 4. |
-| 7 | **azure-monitor-opentelemetry-ts** | Conceptual: server-side OTel for Node.js backends (paired with `applicationinsights-web-ts` browser-side). | "Use `@azure/monitor-opentelemetry` (NOT `applicationinsights-web` — that's browser); call `useAzureMonitor({ azureMonitorExporterOptions: { connectionString } })`; auto-instruments express/http/fastify" | Server-side equivalent of our [`skill-demos/applicationinsights-web-ts/`](applicationinsights-web-ts/) — these two skills compose for end-to-end TypeScript observability. |
+| 7 | **azure-monitor-opentelemetry-ts** | Conceptual: server-side OTel for Node.js backends (paired with `applicationinsights-web-ts` browser-side). | "Use `@azure/monitor-opentelemetry` (NOT `applicationinsights-web` — that's browser); call `useAzureMonitor({ azureMonitorExporterOptions: { connectionString } })`; auto-instruments express/http/fastify" | Server-side equivalent of our [`skill-demos/applicationinsights-web-ts/`](../applicationinsights-web-ts/) — these two skills compose for end-to-end TypeScript observability. |
 | 8 | **azure-keyvault-secrets-ts** | Conceptual: TS KV Secrets client. | "Use `@azure/keyvault-secrets` `SecretClient` with `DefaultAzureCredential`; never log `secret.value`; rotation via versioning" | Pattern noted; our demo uses managed identity end-to-end, no secrets to fetch. **APPLICABLE-NOT-USED**. |
 
 ## Companion: applicationinsights-web-ts (already done)
 
 - The `applicationinsights-web-ts` skill has its own dedicated demo with real working code:
-  → [`skill-demos/applicationinsights-web-ts/appInsights.ts`](applicationinsights-web-ts/appInsights.ts) (live module + reproducible prompt)
+  → [`skill-demos/applicationinsights-web-ts/appInsights.ts`](../applicationinsights-web-ts/appInsights.ts) (live module + reproducible prompt)
 
 ## Reproducible per-skill prompt template
 

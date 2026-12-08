@@ -1476,7 +1476,7 @@ itself is actually accurate, you should still consider its analysis reasonable.
 
 ## 📚 References
 
-1. **DeepSeekMath-V2**: Shao et al., "Towards Self-Verifiable Mathematical Reasoning", 2025. [[PDF](https://github.com/david-xinyuwei/david-share/blob/master/Deep-Learning/LLM-RL-Training-and-Reasoning/DeepSeekMath_V2.pdf)] [[GitHub](https://github.com/deepseek-ai/DeepSeek-Math-V2)]
+1. **DeepSeekMath-V2**: Shao et al., "Towards Self-Verifiable Mathematical Reasoning", 2025. [[PDF](https://github.com/deepseek-ai/DeepSeek-Math-V2/blob/main/DeepSeekMath_V2.pdf)] [[GitHub](https://github.com/deepseek-ai/DeepSeek-Math-V2)]
 2. **DeepSeek-R1**: Guo et al., *Nature*, 2025. [[DOI](https://doi.org/10.1038/s41586-025-09422-z)]
 3. **GRPO**: Shao et al., "DeepSeekMath", 2024. [[arXiv](https://arxiv.org/abs/2402.03300)]
 
