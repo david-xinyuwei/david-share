@@ -136,6 +136,20 @@ Part 5 还记录了单卡 H100 上使用 GaLore 对 Mistral-7B（`7,241,732,096`
 
 局限：副本中分布式 DPO 日志仅截取至第 2 步（共 10 步，20%），未保存完整收敛日志；FSDP 实跑日志对应的总批大小为 `1`（Part 8 紧邻日志的配置片段显示 `num_processes: 1`），且日志中出现了 `logits/rejected: nan` 与 `grad_norm: 0.0`；Part 5 的 4 策略 PPL 表未写明测试模型与数据集，副本内图片仍指向原仓库目录。
 
+### 耗时与费用
+
+| 阶段 | 运行位置 | 实测耗时 | 按目录价计算的费用 |
+|---|---|---|---|
+| 把 §5.2.3 的单机片段（LoRA 秩逐步提升、激活值检查点、ZeRO-3 CPU offload）嵌入自己的训练脚本（第 2 步） | 未记录 | 未记录：本目录没有保存 §5.2.3 的日志 | 无价格：VM 规格未记录 |
+| §5.2.4 两份脚本里的数据准备：加载 `mlabonne/orpo-dpo-mix-40k`，用 `test_size=0.01` 按 99% / 1% 切分，再用 `process(row)` 格式化 | 未记录；它在各自的 DPO 脚本里、训练开始前执行 | 未记录：FSDP 日志只给出结果 `Num examples = 43,802` | 无价格：VM 规格未记录 |
+| §5.2.4 用 DeepSpeed ZeRO-3 对 `Qwen/Qwen2.5-72B-Instruct` 做 4-bit QLoRA DPO，`max_steps=10`（副本 Part 8，命令 `deepspeed fsdp+QLoRA_deepspeed.py`） | 主机 `h1002gpu`，取自启动命令的 Shell 提示符；GPU 型号、GPU 数量和 VM 规格未记录 | 未记录：日志停在 20%（10 步中的第 2 步），没有打印时间 | 无价格：VM 规格未记录 |
+| §5.2.4 用 Accelerate FSDP 对 `Qwen/Qwen2.5-72B-Instruct` 做 4-bit QLoRA DPO，`max_steps=10`（副本 Part 8，命令 `accelerate launch --config_file config_fsdp.yaml fsdp+QLoRA.py`） | 未记录：启动命令没有显示主机，该页其他提示符写的是 `YOUR-VM`；GPU 型号和 VM 规格未记录 | 10 步中的前 2 步用了 7 秒，速率 `3.37s/it`（`2/10 [00:07<00:26, 3.37s/it]`）；日志到此为止，整次训练的耗时未记录 | 无价格：VM 规格未记录 |
+| 副本 Part 5：4 种适配器合并与量化策略的困惑度对比 | 未记录 | 未记录 | 无价格：VM 规格未记录 |
+| 副本 Part 5：在 `openassistant-guanaco` 上对 Mistral-7B 做 5 组 GaLore 全量微调 | 1 块 H100（该页写的是“单 H100”）；VM 规格未记录 | 本目录未记录：该页的训练截图存放在本目录之外 | 无价格：VM 规格未记录 |
+| 离线测试（第 1 步） | 本机；实测环境为 Windows、Python 3.13.17 | 不到 1 秒：`Ran 16 tests in 0.030s`，墙钟时间 0.2 秒 | 无 Azure 费用 |
+
+数据来源：本目录记录的唯一耗时是 [`projects/LLM-Fine-Tuning-and-Alignment/README-CN.md`](projects/LLM-Fine-Tuning-and-Alignment/README-CN.md) 中 Part 8 FSDP 日志的进度条；其中的 `00:26` 是进度条对剩余 8 步的估计，不是实测时间。同一页里，主机 `h1002gpu` 取自 DeepSpeed 启动命令的提示符，`Num examples = 43,802` 取自 FSDP 日志，“单 H100”取自 Part 5 的 GaLore 实验。本章的脚本、配置、公式笔记和该页其余部分，都没有记录其他耗时、GPU 数量或 VM 规格。离线测试的耗时是 2026 年 12 月 8 日运行第 1 步命令时测得的。所有行都没有价格：本目录写了 GPU 型号，但没有写 Azure VM 规格和区域，因此用不上 Azure Retail Prices API 的目录价（Linux 按需付费，2026 年 12 月 8 日读取）。表中不含模型、数据集和适配器的下载、模型加载、评估、存储、网络和虚拟机空闲时间，本目录没有记录这些。
+
 ## 书中代码清单与项目副本
 
 全部 9 个随书代码、配置与公式文件保持印刷版路径（含下文列出的 2 处文件名修正）：
@@ -171,7 +185,7 @@ Part 5 还记录了单卡 H100 上使用 GaLore 对 Mistral-7B（`7,241,732,096`
 |---|---|---|---|---|
 | 1 | 本机 | 拉取本章目录并运行 16 项离线单元测试 | `git clone`、`python -m unittest discover -s tests -v` | 数秒 |
 | 2 | NVIDIA GPU 虚拟机 | 安装 9 个 Python 依赖包，并将 §5.2.3 片段嵌入已有模型训练脚本 | `pip install -r requirements.txt` | 未记录 |
-| 3 | 多卡 NVIDIA GPU 虚拟机 | 使用 DeepSpeed ZeRO-3 或 Accelerate FSDP 启动 §5.2.4 分布式 DPO 训练 | `cd 5.2.4_distributed_dpo`、`deepspeed deepspeed_dpo.py` 或 `accelerate launch --config_file config_fsdp.yaml fsdp_qlora_dpo.py` | 未记录（Part 8 FSDP 日志显示 10 步速率 `3.37s/it`） |
+| 3 | 多卡 NVIDIA GPU 虚拟机 | 使用 DeepSpeed ZeRO-3 或 Accelerate FSDP 启动 §5.2.4 分布式 DPO 训练 | `cd 5.2.4_distributed_dpo`、`deepspeed deepspeed_dpo.py` 或 `accelerate launch --config_file config_fsdp.yaml fsdp_qlora_dpo.py` | 未记录（Part 8 FSDP 日志在 10 步中的第 2 步显示速率 `3.37s/it`） |
 
 前提条件：
 

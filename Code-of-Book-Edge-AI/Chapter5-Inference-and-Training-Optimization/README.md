@@ -136,6 +136,20 @@ Part 5 also records 5 GaLore full fine-tuning runs of Mistral-7B (`7,241,732,096
 
 Limits: the snapshot logs stop at step 2 of 10 (`20%`) rather than full convergence; the FSDP log ran with `Total train batch size = 1` (the Part 8 snippet right above the FSDP run shows `num_processes: 1`) and recorded `logits/rejected: nan` and `grad_norm: 0.0`; Part 5 does not list the model or dataset used for the 4-strategy PPL table, and snapshot images link to the original repository folder.
 
+### Time and cost
+
+| Stage | Where it ran | Time measured | Cost at list price |
+|---|---|---|---|
+| §5.2.3 single-node snippets (LoRA rank stepping, activation checkpointing, ZeRO-3 CPU offload) in your own training script (step 2) | not recorded | not recorded: this folder stores no §5.2.3 log | no price: no VM size recorded |
+| §5.2.4 data preparation in both scripts: load `mlabonne/orpo-dpo-mix-40k`, split it 99% / 1% with `test_size=0.01`, format it with `process(row)` | not recorded; it runs inside each DPO script before training | not recorded: the FSDP log shows only its result, `Num examples = 43,802` | no price: no VM size recorded |
+| §5.2.4 DeepSpeed ZeRO-3 4-bit QLoRA DPO of `Qwen/Qwen2.5-72B-Instruct`, `max_steps=10` (snapshot Part 8, `deepspeed fsdp+QLoRA_deepspeed.py`) | host `h1002gpu`, from the shell prompt of the launch command; GPU model, GPU count and VM size not recorded | not recorded: the log stops at 20% (step 2 of 10) and prints no time | no price: no VM size recorded |
+| §5.2.4 Accelerate FSDP 4-bit QLoRA DPO of `Qwen/Qwen2.5-72B-Instruct`, `max_steps=10` (snapshot Part 8, `accelerate launch --config_file config_fsdp.yaml fsdp+QLoRA.py`) | not recorded: the launch command shows no host, and the other prompts on that page read `YOUR-VM`; GPU model and VM size not recorded | 7 seconds for the first 2 of 10 steps at `3.37s/it` (`2/10 [00:07<00:26, 3.37s/it]`); the log ends there, so the time of the whole training is not recorded | no price: no VM size recorded |
+| Snapshot Part 5: perplexity of 4 adapter merge and quantization strategies | not recorded | not recorded | no price: no VM size recorded |
+| Snapshot Part 5: 5 GaLore full fine-tuning runs of Mistral-7B on `openassistant-guanaco` | 1 × H100 ("a single H100" on that page); the VM size is not recorded | not recorded in this folder: the page's training screenshots are stored outside it | no price: the VM size is not recorded |
+| Offline tests (step 1) | local machine; measured on Windows with Python 3.13.17 | under 1 second: `Ran 16 tests in 0.030s`, 0.2 s wall clock | no Azure charge |
+
+Where these come from: the only duration this folder records is the progress bar of the Part 8 FSDP log in [`projects/LLM-Fine-Tuning-and-Alignment/README.md`](projects/LLM-Fine-Tuning-and-Alignment/README.md); its `00:26` is the bar's estimate for the 8 steps left, not a measured time. The same page gives the host `h1002gpu` in the prompt of the DeepSpeed launch command, `Num examples = 43,802` in the FSDP log, and "a single H100" for the GaLore runs of Part 5. The chapter's scripts, configs and formula notes, and the rest of that page, record no other duration, GPU count or VM size. The offline-test time was measured on 8 December 2026 by running the step 1 command. No row has a price: this folder names a GPU model but no Azure VM size or region, so no list price from the Azure Retail Prices API (Linux pay-as-you-go, read on 8 December 2026) applies. The table leaves out model, dataset and adapter downloads, model loading, evaluation, storage, network and idle VM time, which this folder does not record.
+
 ## Book Listings and Project Snapshots
 
 All 9 companion code, configuration, and formula files retain their printed-book paths (with the two filename fixes noted below):
@@ -171,7 +185,7 @@ These steps run the offline test suite locally and then launch the GPU optimizat
 |---|---|---|---|---|
 | 1 | local machine | fetch this chapter and run the 16 offline unit tests | `git clone`, `python -m unittest discover -s tests -v` | seconds |
 | 2 | NVIDIA GPU VM | install the 9 Python dependencies and apply §5.2.3 snippets inside a model script | `pip install -r requirements.txt` | not recorded |
-| 3 | multi-GPU NVIDIA VM | run §5.2.4 distributed DPO with DeepSpeed ZeRO-3 or Accelerate FSDP | `cd 5.2.4_distributed_dpo`, `deepspeed deepspeed_dpo.py` or `accelerate launch --config_file config_fsdp.yaml fsdp_qlora_dpo.py` | not recorded (Part 8 FSDP logged `3.37s/it` for 10 steps) |
+| 3 | multi-GPU NVIDIA VM | run §5.2.4 distributed DPO with DeepSpeed ZeRO-3 or Accelerate FSDP | `cd 5.2.4_distributed_dpo`, `deepspeed deepspeed_dpo.py` or `accelerate launch --config_file config_fsdp.yaml fsdp_qlora_dpo.py` | not recorded (Part 8 FSDP logged `3.37s/it` at step 2 of 10) |
 
 Prerequisites:
 
