@@ -198,6 +198,23 @@ retry-after: 30
 - 协议价。这个订阅按零售价付费；有折扣时，cost control 的估算和账单可能不一致（Learn）。
 - cost control 到达结束日期时会怎样，以及多个告警阈值。
 
+### 耗时与费用
+
+| 阶段 | 运行位置 | 实测耗时 | 按目录价计算的费用 |
+|---|---|---|---|
+| 离线测试（第 1 步） | 你的 PC；2026 年 12 月 8 日在 Windows 11、Python 3.13.17 上实测 | 不到 2 秒：14 项测试，跑了 3 次，每次 1.33 到 1.41 秒 | 不产生 Azure 费用 |
+| 建告警链路和用量存储，再发一条测试事件（第 3 步），11 月 29 日 | Azure 瑞典中部，一个新资源组 | 2 分 36 秒：从脚本记录的开始时间 UTC 05:14:56，到 UTC 05:17:32 从队列读到测试事件 | 未记录；主题和命名空间按操作次数计费，工作区按写入的 GB 计费 |
+| 在门户里新建 cost control（第 4 步），11 月 28 日 | Foundry 门户 | 未记录；UTC 15:39:54 第二次 **Create** 保存成功，第一次在 43 秒前以状态码 504 失败 | 未记录 |
+| 第 1 轮（第 5 步），11 月 28 日，预算 0.05 美元 | 测试 PC（Windows 11）调用瑞典中部的 Foundry 资源：44 个请求发给 `finops-cc-test`，1 个发给 `gpt-4.1-mini` | 5 分 43 秒，UTC 15:42:39 到 15:48:22；5 分 5 秒后被拦 | 0.05 美元 |
+| 第 2 轮，11 月 28 日，门户把预算改为 0.06 美元之后 | 同上；11 个请求发给 `finops-cc-test` | 1 分 13 秒，UTC 16:09:06 到 16:10:19；1 分 12 秒后被拦 | 0.01 美元 |
+| 第 3 轮（第二天再做一次第 5 步），11 月 29 日，0.06 美元 | 同上；52 个请求发给 `finops-cc-test`，1 个发给 `gpt-4.1-mini` | 7 分 32 秒，UTC 04:59:26 到 05:06:58；6 分 43 秒后被拦 | 0.06 美元 |
+| 第 3b 轮（第 6 步），11 月 29 日，REST API 把预算改为 0.07 美元之后 | 同上；14 个请求发给 `finops-cc-test`，1 个发给 `gpt-4.1-mini` | 2 分 3 秒，UTC 05:10:28 到 05:12:31；1 分 24 秒后被拦 | 0.01 美元 |
+| 比较 THR979 的估算和账单（第 7 步），11 月 29 日查 24 日和 28 日 | 测试 PC 调用 Azure Monitor、Azure Cost Management 和 Retail Prices API | 未记录 | 不产生模型用量 |
+| 把记录汇总成数字（第 8 步） | 测试 PC，不调用 Azure | 未记录 | 不产生 Azure 费用 |
+| 删除这些步骤创建的东西（第 9 步） | Azure Resource Manager | 列出模式：未记录；删除模式没有运行 | 不产生模型用量 |
+
+数据来源：每一轮的耗时从第一个请求的发出时间算到最后一个回答，“被拦”算到被拦请求的发出时间，都取自 [`results/rows/requests.jsonl`](results/rows/requests.jsonl)。A 阶段的探测请求算在内；D 阶段读队列不算在内，它在最后一个回答之后开始，队列连续 60 秒为空才结束。第 3 步的耗时取自 [`results/rows/setup_check.json`](results/rows/setup_check.json)，门户的时间取自 [`results/rows/cost_control.json`](results/rows/cost_control.json) 和 [`results/rows/portal_observations.json`](results/rows/portal_observations.json)，离线测试的耗时是 2026 年 12 月 8 日运行 3 次 `python -m unittest discover -s tests` 实测的。每一轮的费用取自 [`results/summary.json`](results/summary.json) 里的 `est_model_spend_usd`（0.050558、0.011607、0.060797、0.010329 美元），表中按美分取整。它把每个请求的输入和输出 token 乘以瑞典中部 `gpt-4.1-mini` Global Standard 的零售价再相加：每 1,000 个输入 token 0.0004 美元，每 1,000 个输出 token 0.0016 美元（[`results/rows/usage_vs_bill.json`](results/rows/usage_vs_bill.json)），这个订阅付的就是零售价。四轮合计 0.13 美元。受管部署 11 月 28 日（第 1、2 轮那天）的账单是 0.0621392 美元（[结果 2](#结果-2用量乘零售价在提示词命中缓存时会高于账单)）。不包括：告警链路和用量存储的费用（Event Grid 和 Service Bus 的操作次数、Log Analytics 的数据写入），这部分没有从账单里读；也不包括步骤之间的间隔。
+
 ## 操作步骤
 
 按这些步骤可以在你自己的订阅里重做本测试。它们会创建一个 Event Grid 主题、一个 Service Bus 命名空间、带 Log Analytics 工作区的 Application Insights、两个角色分配和一个 cost control，最后一步删除它们。你的 Foundry 资源和部署不会被改动。

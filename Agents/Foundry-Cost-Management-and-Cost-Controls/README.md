@@ -198,6 +198,23 @@ One more portal detail: the first **Create** failed with "Couldn't configure App
 - Negotiated prices. The subscription pays retail prices; with a discount the cost control's estimate and the bill can differ (Learn).
 - What happens when the cost control reaches its end date, and alerts at more than one threshold.
 
+### Time and cost
+
+| Stage | Where it ran | Time measured | Cost at list price |
+|---|---|---|---|
+| Offline tests (step 1) | your PC; measured on Windows 11 with Python 3.13.17 on 8 December 2026 | under 2 seconds: 14 tests in 1.33 to 1.41 s, 3 runs | no Azure charge |
+| Alert path and usage store created, then a test event sent (step 3), 29 November | Azure, Sweden Central, a new resource group | 2 min 36 s, from 05:14:56 UTC, the start time the script recorded, to the test event read from the queue at 05:17:32 UTC | not recorded; the topic and the namespace bill per operation, the workspace per ingested GB |
+| Cost control created in the portal (step 4), 28 November | Foundry portal | not recorded; the second **Create** saved it at 15:39:54 UTC, 43 s after the first failed with status code 504 | not recorded |
+| Run 1 (step 5), 28 November, budget $0.05 | test PC (Windows 11) calling the Foundry resource in Sweden Central: 44 requests to `finops-cc-test`, 1 to `gpt-4.1-mini` | 5 min 43 s, 15:42:39 to 15:48:22 UTC; blocked after 5 min 5 s | $0.05 |
+| Run 2, 28 November, after the portal edit to $0.06 | same; 11 requests to `finops-cc-test` | 1 min 13 s, 16:09:06 to 16:10:19 UTC; blocked after 1 min 12 s | $0.01 |
+| Run 3 (step 5 again the next day), 29 November, $0.06 | same; 52 requests to `finops-cc-test`, 1 to `gpt-4.1-mini` | 7 min 32 s, 04:59:26 to 05:06:58 UTC; blocked after 6 min 43 s | $0.06 |
+| Run 3b (step 6), 29 November, after the REST API edit to $0.07 | same; 14 requests to `finops-cc-test`, 1 to `gpt-4.1-mini` | 2 min 3 s, 05:10:28 to 05:12:31 UTC; blocked after 1 min 24 s | $0.01 |
+| THR979's estimate against the bill (step 7), run on 29 November for 24 and 28 November | test PC calling Azure Monitor, Azure Cost Management and the Retail Prices API | not recorded | no model usage |
+| Rows into numbers (step 8) | test PC; no Azure call | not recorded | no Azure charge |
+| Remove what the steps created (step 9) | Azure Resource Manager | list mode: not recorded; delete mode not run | no model usage |
+
+Where these come from: a run's time goes from its first request's send time to its last answer, and "blocked after" to the blocked request's send time, in [`results/rows/requests.jsonl`](results/rows/requests.jsonl). Phase A's probes are included; phase D, the read of the queue, is not: it follows the last answer and ends once the queue has stayed empty for 60 s. The setup time is from [`results/rows/setup_check.json`](results/rows/setup_check.json), the portal times from [`results/rows/cost_control.json`](results/rows/cost_control.json) and [`results/rows/portal_observations.json`](results/rows/portal_observations.json), and the offline-test time from three runs of `python -m unittest discover -s tests` on 8 December 2026. A run's cost is its `est_model_spend_usd` in [`results/summary.json`](results/summary.json) ($0.050558, $0.011607, $0.060797 and $0.010329), rounded to cents in the table; it adds up each request's input and output tokens times the retail price of `gpt-4.1-mini` Global Standard in Sweden Central, $0.0004 per 1,000 input and $0.0016 per 1,000 output tokens ([`results/rows/usage_vs_bill.json`](results/rows/usage_vs_bill.json)), the price this subscription pays. The four runs come to $0.13. The bill of the covered deployment for 28 November, the day of runs 1 and 2, was $0.0621392 ([Result 2](#result-2-usage-times-retail-price-overshoots-the-bill-when-prompts-hit-the-cache)). Not included: what the alert path and the usage store cost (Event Grid and Service Bus operations, Log Analytics ingestion), which was not read from the bill, and the time between the steps.
+
 ## Steps
 
 These steps repeat the test in your own subscription. They create an Event Grid topic, a Service Bus namespace, Application Insights with a Log Analytics workspace, two role assignments and one cost control, and the last step removes them. Your Foundry resource and its deployments are not changed.
