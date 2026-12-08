@@ -172,7 +172,7 @@
 
 架构上也不应期待它更快。官方文档描述 extended prompt cache retention 的机制是把 key/value tensor 卸载到 **GPU 本地存储**，而 Context Cache 容器是 **`Microsoft.Storage`** 资源提供程序下的资源。距离加速器更远的存储层级不应被期待返回得更快。
 
-**数据真正支持的结论：** 命中快于未命中。跨全部阶段，未命中均值 `3368.5 ms`，命中均值 `1962.9 ms`，命中快 `1405.6 ms`（`41.7%`）。速度收益来自**把未命中变成命中**，而不是来自某一种缓存本身更快。因此任何延迟论证都必须锚定到「一条路径会未命中、另一条会命中」的具体时刻，而这些跨天对比测试中没有找到这样的时刻。
+**数据真正支持的结论：** 命中快于未命中。跨全部阶段，未命中均值 `3368.5 ms`，命中均值 `1962.9 ms`，命中快 `1405.6 ms`，延迟降低 `41.7%`。速度收益来自**把未命中变成命中**，而不是来自某一种缓存本身更快。因此任何延迟论证都必须锚定到「一条路径会未命中、另一条会命中」的具体时刻，而这些跨天对比测试中没有找到这样的时刻。
 
 ### 结果 5：ARM 可查资源元数据，指标在实测区未接通，且不能列举内部条目
 
@@ -211,6 +211,21 @@ az monitor metrics list `
 **Private Preview rollout 实测（`2026-08-23`）：** 文档已经发布，但实测使用的 `centralus` 环境在 `2026-08-23` 尚未暴露该 namespace。Azure CLI 和直接调用 Azure Monitor `2023-10-01` REST API 都返回 `BadRequest: ... is not a supported platform metric namespace`；Diagnostic Settings 返回 `ResourceTypeNotSupported`。这是本环境的 rollout／注册缺口，不能据此否定这些指标在产品范围内已经发布。
 
 当前 [Azure Context Cache 官方仓库](https://github.com/Azure/AzureContextCache)只负责配置容器，并通过每次响应的 `cached_tokens` 观察命中；它没有缓存条目浏览器，也没有列出内部 prefix 的脚本。OpenAI 官方 [Prompt Caching 101](https://github.com/openai/openai-cookbook/blob/main/examples/Prompt_Caching101.ipynb)采用同一种请求级观测：`cached_tokens > 0` 证明发生了缓存命中，但不会把某条缓存暴露成可列举的一等对象。
+
+### 耗时与费用
+
+| 阶段 | 运行位置 | 实测耗时 | 按目录价计算的费用 |
+|---|---|---|---|
+| 离线检查（第 1 步） | 本机；实测环境是 Windows 上的 CPython 3.13，不访问 Azure | `2026-12-09` 实测：`python -m unittest discover -s tests` 不到 4 秒（58 项测试，其中 12 项在该运行时跳过）；其余 4 项检查各不到 1 秒 | 不产生 Azure 费用 |
+| 核对固定版本的上游源码（第 2 步） | 本机 | 未记录 | 不产生 Azure 费用 |
+| `-WhatIf` 只读前置检查（第 3 步） | 本机，读取 Azure Resource Manager | 未记录 | 不产生 Azure 费用：它不创建资源，也不发送模型请求 |
+| 部署并运行官方 Quickstart，`2026-08-18` 基线（第 3 步） | Windows（`LOCAL_WINDOWS`，CPython `3.11.9 AMD64`）调用 `centralus` 中绑定了 Context Cache 容器的 `gpt-5.4`（`2026-03-05-contextcache`）部署 | 部署耗时未记录；预热调用用了 `5820 ms`，随后并行的 5 次调用每次 `3215` 到 `3791 ms` | 未记录：本仓库没有记录 `gpt-5.4` 的 token 单价，也没有记录 Context Cache 的价格；6 次调用共计 15,644 个输入 token（其中 11,520 个命中缓存）和 1,059 个输出 token |
+| 回读 ARM 容器与绑定（第 4 步） | 本机，读取 Azure Resource Manager | 未记录 | 不产生 Azure 费用 |
+| 跨天归因实验，`2026-08-23` | 同一 Azure OpenAI 账户下的两个 `gpt-5.4` 部署，一个绑定、一个未绑定，capacity 各为 `100` | 首次调用前空闲 `43.83` 小时；2 次调用分别用了 `3182 ms`（绑定组）和 `1678 ms`（未绑定组），间隔 `3.185` 秒 | 未记录；每次调用 `2467` 个输入 token，第 2 次调用有 `2304` 个命中缓存；输出 token 未记录 |
+| 交替顺序的延迟对比（结果 4） | 同一账户下一个绑定、一个未绑定的 `gpt-5.4` 部署 | 未记录；结果 4 给出每组 11 次命中的单次调用平均延迟 | 未记录；token 数也未记录 |
+| 双前缀 Warm 与 Verify，`2026-08-23/24`（第 5 步） | 一个绑定、一个对照的 `gpt-5.4` 部署，capacity 各为 `100` | Warm（每组 2 次调用）未记录；空闲 `26.012` 小时后的 Verify：绑定组 `3235 ms`，对照组 `1846 ms` | 未记录；Warm 每次调用 `2513` 个输入 token，每组第 2 次调用有 `2304` 个命中缓存；Verify 每次调用 `2512` 个；输出 token 未记录 |
+
+数据来源：基线的调用延迟和 token 数来自 [`evidence/verified-run-summary.json`](evidence/verified-run-summary.json)；跨天实验的空闲时长、延迟、调用间隔和 token 数来自 [`evidence/validation-history.json`](evidence/validation-history.json)，这个文件没有记录 `2026-08-19` 三次运行的耗时；双前缀实验 Warm 与 Verify 的记录在 [`evidence/paired-prefix-follow-up.json`](evidence/paired-prefix-follow-up.json)；交替阶段的统计值在 [`docs/METHOD-CN.md`](docs/METHOD-CN.md#跨天归因实验)。离线检查的耗时是 `2026-12-09` 实测的：单元测试跑了 3 次，每次 2.96 到 3.01 秒；在本地运行 CI 工作流的离线步骤时，第 1 步其余 4 项检查各用了 0.2 到 0.4 秒。表中各行都没有记录 Azure VM 规格，所以不适用 VM 目录价。本仓库没有记录 Azure OpenAI 的 token 单价，也没有记录 Context Cache 账户和容器的价格，所以没有计算费用；请用当前价格乘以上面的 token 数。表中不包括：克隆仓库的时间、部署耗时、Azure 资源在两次运行之间以及删除之前存在的时间（运行器不会删除这些资源）、存储和网络。
 
 ## 客户架构、价值与边界
 
@@ -324,7 +339,7 @@ incremental_savings  = default_monthly_cost - context_monthly_cost
 | 匹配前缀按天、按周或按计划批次复用（超过 24 小时） | 按文档已超出扩展保留上限 | **先自己实测。** `2026-08-23` 的先测绑定组观测和 `2026-08-24` 完成的双前缀隔离对照都没有在本环境看到容器填补缺口 |
 | 必须给缓存资源命名、锁定区域、限定 RBAC、声明生命周期或按需删除 | 无法提供：默认缓存不是可检查的资源 | **该。** 这是已验证的差异化能力，且不依赖任何命中率结论 |
 
-请把这张表当作**选型指南，而不是收益阶梯**。五行里有四行在缓存维度上的答案是「不该」。这是对实测结果的诚实解读，也正因为如此，第五行才可信。如果前缀始终达不到生效门槛，问题在提示词布局，而不在缓存配置，对应建议见[适用场景](#适用场景)。
+请把这张表当作**选型指南，而不是收益阶梯**。五行里有三行在缓存维度上的答案是「不该」。这是对实测结果的诚实解读，也正因为如此，第五行才可信。如果前缀始终达不到生效门槛，问题在提示词布局，而不在缓存配置，对应建议见[适用场景](#适用场景)。
 
 ### 客户业务架构
 
