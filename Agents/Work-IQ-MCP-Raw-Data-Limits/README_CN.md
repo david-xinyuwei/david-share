@@ -166,6 +166,26 @@
 | 五次调用的参数，可以用 `scripts/call_once.py` 原样再发 | [`cases/`](cases/) |
 | 图和截图的来源 | [`images/SOURCES.json`](images/SOURCES.json)、[`NOTICE.md`](NOTICE.md) |
 
+### 耗时与费用
+
+| 阶段 | 运行位置 | 实测耗时 | 按目录价计算的费用 |
+|---|---|---|---|
+| 第 1 步的离线测试，共 28 项 | Windows 11 专业版，Python 3.13.17；不开浏览器，不联网 | 不到 1 秒 | 无 Azure 费用 |
+| 登录和读取工具列表，第 2、3 步 | 一台 Windows 11 电脑上的 Microsoft Edge 158，打开 Interactive Demo 页面，Live 模式 | 未记录 | 未记录 |
+| 第 4 步的 `mail` 阶段：14 次 `fetch` | 同一个页面，调用 `https://workiq.svc.cloud.microsoft/mcp` | 响应用时合计 15.5 秒 | 没有 Azure 虚拟机；消耗 Copilot Credits，扣了多少没有核实 |
+| `collections` 阶段：10 次 `fetch` | 同上 | 响应用时合计 9.8 秒 | 同上 |
+| `chat` 阶段：19 次 `fetch` | 同上 | 响应用时合计 24.0 秒 | 同上 |
+| `multi` 阶段：9 次 `fetch` | 同上 | 响应用时合计 8.7 秒 | 同上 |
+| `body` 阶段：2 次 `fetch` | 同上 | 响应用时合计 7.3 秒 | 同上 |
+| `blob` 阶段：1 次 `fetch`、8 次 `fetch_blob` | 同上 | 响应用时合计 29.7 秒 | 同上 |
+| `retrieve` 阶段：22 次 `retrieve` | 同上 | 响应用时合计 202.8 秒；其中 `strategy: "copilot"` 那一次单独用了 50.6 秒 | 同上 |
+| `fulltext` 阶段：1 次 `fetch`，带 30 个路径 | 同上 | 响应用时合计 6.8 秒 | 同上 |
+| 第 4 步的八个阶段合计：86 次调用 | 同上 | 响应用时合计 5.1 分钟 | 同上 |
+| 把记录算成数字、关闭浏览器，第 5、6 步 | 你的电脑；不调用 Work IQ | 未记录 | 无 Azure 费用 |
+| 2026 年 11 月 27 日的整次运行：109 次有记录的工具调用 | 同一个页面和端点 | 160.7 分钟，从 UTC 14:15:53 的第一次调用到 UTC 16:56:33 的最后一次 | 没有 Azure 虚拟机；消耗 Copilot Credits，扣了多少没有核实 |
+
+数据来源：每个阶段的响应用时，是 [`results/summary/`](results/summary/) 里该阶段各次调用的 `ms` 值之和，在页面里计时，从页面调用 `fetch()` 到收到响应的最后一个字节（见[方法](docs/RESULTS_CN.md#方法)）；页面填写、发出每次调用的时间不在其中。5.1 分钟是 [`results/limits.json`](results/limits.json) 里的 `stage_calls_answer_minutes`，整次运行的第一次和最后一次调用记在 [`results/summary/run_stats.json`](results/summary/run_stats.json)。各阶段不是一个接一个连着跑的：`mail` 的第一次调用在 UTC 14:17:24 发出，`blob` 阶段从 UTC 16:35:17 开始，最后一次阶段调用在 UTC 16:55:44 结束；这 109 条记录里还有 23 次不属于任何阶段的调用，列在[测试环境](docs/RESULTS_CN.md#测试环境)。离线测试于 2026 年 12 月 8 日用第 1 步的命令计时，环境是 Windows 11 专业版和 Python 3.13.17。这些步骤不创建任何 Azure 资源，所以没有可套用的 Azure 目录价。费用一栏不算电脑和网络的费用，也不算 Live 调用消耗的 Copilot Credits；实际扣了多少 Credits 没有核实（见[操作步骤](#操作步骤)前提条件里的“费用”）。
+
 ## 操作步骤
 
 按下面的步骤，在你自己的租户里、以你自己的身份、对你自己的邮件、聊天和文件，测同样的限制。
@@ -184,7 +204,7 @@
 前提条件：
 
 - **租户。** 已启用 Work IQ，并且你被分配到一个包含 Work IQ API 的 Copilot Credits 支出策略；这两项是 [Microsoft Learn 列出的前提](https://learn.microsoft.com/en-us/microsoft-365/copilot/extensibility/work-iq/mcp/retrieve#before-you-begin)。发调用的客户端就是 Interactive Demo 页面，所以不需要自己注册应用。租户屏蔽了 Interactive Demo、或登录时要求管理员同意的情况，没有测过。
-- **费用。** 八个阶段发出 56 次 `fetch` 和 22 次 `retrieve`，文件测试里你指定几个文件就再加几次 `fetch_blob`；本仓库公布的这次运行指定了 8 个文件，共 86 次调用。微软的 [Work IQ 许可公告](https://www.microsoft.com/en-us/licensing/news/work-iq-general-availability)（2026 年 11 月 28 日读取）把费用分成两部分：查询类用量（grounding、retrieval、reasoning）按量变动计费，Work IQ Tool API 每次调用 0.1 Copilot Credits。三个工具各算哪一部分、这次测试实际扣了多少，没有核实。
+- **费用。** 八个阶段发出 56 次 `fetch` 和 22 次 `retrieve`，文件测试里你指定几个文件就再加几次 `fetch_blob`；本仓库公布的这次运行指定了 9 个文件，其中 8 个在 OneDrive 里大小与本机一致，共 86 次调用。微软的 [Work IQ 许可公告](https://www.microsoft.com/en-us/licensing/news/work-iq-general-availability)（2026 年 11 月 28 日读取）把费用分成两部分：查询类用量（grounding、retrieval、reasoning）按量变动计费，Work IQ Tool API 每次调用 0.1 Copilot Credits。三个工具各算哪一部分、这次测试实际扣了多少，没有核实。
 - **数据。** 脚本会读：你最新的邮件、日程、联系人、聊天和 OneDrive 根目录各项的 ID；最新 100 封邮件的正文，以及 `retrieve` 返回的那些邮件的正文；3 个聊天里的消息；文件测试里你指定的文件；以及 `retrieve` 针对 `scripts/run_limits.py` 里那些问题搜到的内容。只调用 `retrieve`、`fetch`、`fetch_blob` 三个工具，不会通过 Work IQ 往 Microsoft 365 里写任何东西。
 - **工具。** Windows、Microsoft Edge、Python 和 `websocket-client` 包。测试环境是 Windows 11、Microsoft Edge 158、Python 3.13.15、websocket-client 1.9.2。macOS 和 Linux 没有测：`scripts/edge_cdp.py` 是按 Windows 的安装路径找 Edge 的。
 

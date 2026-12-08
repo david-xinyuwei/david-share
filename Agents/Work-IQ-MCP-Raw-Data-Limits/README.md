@@ -166,6 +166,26 @@ What to look at:
 | the arguments of five calls, ready to send again with `scripts/call_once.py` | [`cases/`](cases/) |
 | where the figures and screenshots come from | [`images/SOURCES.json`](images/SOURCES.json), [`NOTICE.md`](NOTICE.md) |
 
+### Time and cost
+
+| Stage | Where it ran | Time measured | Cost at list price |
+|---|---|---|---|
+| Offline tests of step 1, 28 tests | Windows 11 Pro with Python 3.13.17; no browser, no network | under 1 second | no Azure charge |
+| Sign-in and tool list, steps 2 and 3 | Microsoft Edge 158 on a Windows 11 PC, with the Interactive Demo page in Live mode | not recorded | not recorded |
+| Stage `mail` of step 4: 14 `fetch` calls | the same page, calling `https://workiq.svc.cloud.microsoft/mcp` | 15.5 seconds of answer time | no Azure VM; Copilot Credits, amount not checked |
+| Stage `collections`: 10 `fetch` calls | the same | 9.8 seconds of answer time | the same |
+| Stage `chat`: 19 `fetch` calls | the same | 24.0 seconds of answer time | the same |
+| Stage `multi`: 9 `fetch` calls | the same | 8.7 seconds of answer time | the same |
+| Stage `body`: 2 `fetch` calls | the same | 7.3 seconds of answer time | the same |
+| Stage `blob`: 1 `fetch` and 8 `fetch_blob` calls | the same | 29.7 seconds of answer time | the same |
+| Stage `retrieve`: 22 `retrieve` calls | the same | 202.8 seconds of answer time; the call with `strategy: "copilot"` alone took 50.6 seconds | the same |
+| Stage `fulltext`: 1 `fetch` call with 30 paths | the same | 6.8 seconds of answer time | the same |
+| All eight stages of step 4: 86 calls | the same | 5.1 minutes of answer time | the same |
+| Building the numbers and closing the browser, steps 5 and 6 | your PC; no call to Work IQ | not recorded | no Azure charge |
+| The whole run of 27 November 2026: 109 recorded tool calls | the same page and endpoint | 160.7 minutes, from the first call at 14:15:53 UTC to the last at 16:56:33 UTC | no Azure VM; Copilot Credits, amount not checked |
+
+Where these come from: each answer time is the sum of the `ms` values of the stage's calls in [`results/summary/`](results/summary/), timed in the page from its `fetch()` to the last byte of the answer ([Method](docs/RESULTS.md#method)); the time the page needs to type and send each call is not in it. The 5.1 minutes are `stage_calls_answer_minutes` in [`results/limits.json`](results/limits.json), and the first and last call of the whole run are in [`results/summary/run_stats.json`](results/summary/run_stats.json). The stages did not run back to back: the first `mail` call went out at 14:17:24 UTC, the `blob` stage began at 16:35:17 UTC and the last stage call ended at 16:55:44 UTC; the 109 records also hold 23 calls outside the stages, listed under [Test setup](docs/RESULTS.md#test-setup). The offline tests were timed on 8 December 2026 with the command of step 1, on Windows 11 Pro with Python 3.13.17. The steps create no Azure resource, so no Azure list price applies. The cost column does not count the PC, the network connection or the Copilot Credits that the Live calls consume; the credits charged were not checked (see Cost in the Prerequisites under [Steps](#steps)).
+
 ## Steps
 
 These steps measure the same limits in your own tenant, as you, on your own mail, chats and files.
@@ -184,7 +204,7 @@ The times are estimates for a first run. One part was measured: in the published
 Prerequisites:
 
 - **Tenant.** Work IQ is enabled, and you are assigned to a spending policy for Copilot Credits that includes the Work IQ API; [Microsoft Learn lists both](https://learn.microsoft.com/en-us/microsoft-365/copilot/extensibility/work-iq/mcp/retrieve#before-you-begin) before the first call. The Interactive Demo is the client, so you register no application. A tenant that blocks the Interactive Demo, or asks for admin consent at its sign-in, was not tested.
-- **Cost.** The eight stages send 56 `fetch` and 22 `retrieve` calls, plus one `fetch_blob` call per file you name for the file test; the published run named 8 files and sent 86 calls. Microsoft's [licensing announcement for Work IQ](https://www.microsoft.com/en-us/licensing/news/work-iq-general-availability), as read on 28 November 2026, describes two parts: a variable charge for query-style use (grounding, retrieval and reasoning) and 0.1 Copilot Credits per call of the Work IQ Tool API. Which part applies to each of the three tools, and what this test was charged, was not checked.
+- **Cost.** The eight stages send 56 `fetch` and 22 `retrieve` calls, plus one `fetch_blob` call per file you name for the file test; the published run named 9 files, 8 of which OneDrive held with the local size, and sent 86 calls. Microsoft's [licensing announcement for Work IQ](https://www.microsoft.com/en-us/licensing/news/work-iq-general-availability), as read on 28 November 2026, describes two parts: a variable charge for query-style use (grounding, retrieval and reasoning) and 0.1 Copilot Credits per call of the Work IQ Tool API. Which part applies to each of the three tools, and what this test was charged, was not checked.
 - **Data.** The scripts read: IDs of your newest messages, events, people, chats and OneDrive root items; the bodies of your 100 newest messages and of the messages that `retrieve` returns; messages of 3 chats; the files you name for the file test; and what `retrieve` finds for the questions in `scripts/run_limits.py`. Only `retrieve`, `fetch` and `fetch_blob` are called, so nothing is written to Microsoft 365 through Work IQ.
 - **Tools.** Windows, Microsoft Edge, Python with the package `websocket-client`. Tested with Windows 11, Microsoft Edge 158, Python 3.13.15 and websocket-client 1.9.2. macOS and Linux were not tested: `scripts/edge_cdp.py` looks for Edge in its Windows install folders.
 
