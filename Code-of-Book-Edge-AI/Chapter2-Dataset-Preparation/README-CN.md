@@ -32,8 +32,8 @@
 
 1. [第 2.2 节样本格式与 EOS 结束标记设置](#结果-1第-22-节样本格式与-eos-结束标记设置)：`samples/` 下 7 个样本文件与 1 个脚本（[`2.2.4_eos_token_setup.py`](2.2.4_eos_token_setup.py)）覆盖 3 类数据格式和 2 种面向 `microsoft/Phi-3.5-Mini-instruct` 的 EOS 注入方式，其中 1 条语音 JSONL 与 1 条双字段 prompt-completion JSON 均合法解析。
 2. [第 2.3 节基于 Persona 的四阶段问答合成流水线](#结果-2第-23-节基于-persona-的四阶段问答合成流水线)：4 个串联脚本从 `argilla/FinePersonas-v0.1` 过滤 5,000 个 `"Education"` 角色，用 `Qwen/Qwen2.5-7B-Instruct`（`max_model_len=1500`、`temperature=0.7`、`top_p=0.95`、`max_tokens=1024`）执行 5 轮推理生成最多 25,000 条提问提示，按 `question + answer` 去重并按 `test_size=0.05`（95% 训练 / 5% 测试）拆分 `qa_dataset.json`。
-3. [Azure OpenAI 副本三轮微调调参稳定损失曲线](#结果-3azure-openai-副本三轮微调调参稳定损失曲线)：从 `argilla/FinePersonas-v0.1` 的 21 million 角色中抽取 500 个 `"Programmer"` 角色（通过 `gpt-4o-2` 生成最多 300 组问答），在三轮 GPT-3.5 监督微调中把训练数据从 100 条增至 500 条、batch size 从 1 调至 12、epochs 从 1 和 3 调至 5 后，训练损失由 300 步内约 0.1–1.8 的剧烈震荡变为 200 步内由约 1.25 平稳下降至 0.35–0.5。
-4. [成对回答生成、偏好格式与 GPT-4 评审胜率](#结果-4成对回答生成偏好格式与-gpt-4-评审胜率)：[`2.5.2_generate_paired_answers.py`](2.5.2_generate_paired_answers.py) 用 `Qwen/Qwen2.5-1.5B-Instruct`（`batch_size=8`、`max_length=1024`）在 `fka/awesome-chatgpt-prompts` 的 `train[:1]` 上以 `top_p=0.8` 对比 `top_p=1.0` 生成成对回答；在 [`projects/LLM-Judgment/`](projects/LLM-Judgment/) 中，Azure OpenAI GPT-4 评审了 153 条提示词（151 条有效），`microsoft/Phi-3.5-mini-instruct` 赢得 138 次（91.39%），`HuggingFaceTB/SmolLM-135M-Instruct` 赢得 13 次（8.61%）。
+3. [Azure OpenAI 副本三轮微调调参稳定损失曲线](#结果-3azure-openai-副本三轮微调调参稳定损失曲线)：从 `argilla/FinePersonas-v0.1` 的 21 million 角色中抽取 500 个 `"Programmer"` 角色（通过 `gpt-4o-2` 生成最多 300 组问答），在三轮 GPT-3.5 监督微调中把训练数据从 100 条增至 500 条、batch size 从 1 调至 12、epochs 从 1 和 3 调至 5 后，训练损失由约 150 步内约 0.3–0.85 的剧烈震荡变为 96 步内由约 0.64 平稳下降至 0.25–0.35。
+4. [成对回答生成、偏好格式与 GPT-4 评审胜率](#结果-4成对回答生成偏好格式与-gpt-4-评审胜率)：[`2.5.2_generate_paired_answers.py`](2.5.2_generate_paired_answers.py) 用 `Qwen/Qwen2.5-1.5B-Instruct`（`batch_size=8`、`max_length=1024`）在 `fka/awesome-chatgpt-prompts` 的 `train[:1]` 上以 `top_p=0.8` 对比 `top_p=1.0` 生成成对回答；在 [`projects/LLM-Judgment/`](projects/LLM-Judgment/) 中，Azure OpenAI GPT-4 给出 169 条有效评审，`microsoft/Phi-3.5-mini-instruct` 赢得 143 次（84.62%），`HuggingFaceTB/SmolLM-135M-Instruct` 赢得 26 次（15.38%）。
 
 数据来源：结果 1、结果 2 以及 §2.5.2 脚本行为来自对 2026-09-18 入库的 6 个 Python 脚本与 14 个 `samples/` 文件的静态解析与离线隔离执行，由 [`tests/test_offline.py`](tests/test_offline.py) 校验并在 [`docs/TESTING_CN.md`](docs/TESTING_CN.md) 中说明；结果 3 来自 [`projects/4-Steps-of-AOAI-E2E-Fine-Tuning-best-practice/`](projects/4-Steps-of-AOAI-E2E-Fine-Tuning-best-practice/)（2026-09 副本）保存的文档与 Azure OpenAI Studio 截图；结果 4 的胜率来自 [`projects/LLM-Judgment/`](projects/LLM-Judgment/)（2026-09 副本）保存的终端输出与柱状图截图。
 
@@ -94,13 +94,13 @@
 | Second SFT | 100 | 1 | 3 | 1 |
 | Third SFT | 500 | 12 | 5 | 1 |
 
-<img src="projects/4-Steps-of-AOAI-E2E-Fine-Tuning-best-practice/images/wx-b2ba783912ea.webp" width="900" alt="Azure OpenAI Studio 优化前训练损失曲线截图：蓝色 training loss 曲线在 300 步内约 0.1 到 1.8 之间大幅震荡。">
+<img src="projects/4-Steps-of-AOAI-E2E-Fine-Tuning-best-practice/images/wx-b2ba783912ea.webp" width="900" alt="Azure OpenAI Studio 优化前损失曲线截图：粉色 training loss 曲线和蓝色 validation loss 曲线在约 150 步内于约 0.3 到 0.85 之间大幅震荡。">
 
-优化前（[`projects/4-Steps-of-AOAI-E2E-Fine-Tuning-best-practice/`](projects/4-Steps-of-AOAI-E2E-Fine-Tuning-best-practice/) 中的作者原图）：数据量 100 条、batch size 为 1 时，训练损失在 300 步内约 0.1–1.8 区间剧烈波动。
+优化前（[`projects/4-Steps-of-AOAI-E2E-Fine-Tuning-best-practice/`](projects/4-Steps-of-AOAI-E2E-Fine-Tuning-best-practice/) 中的作者原图）：数据量 100 条、batch size 为 1 时，训练损失在约 150 步内约 0.3–0.85 区间剧烈波动。
 
-<img src="projects/4-Steps-of-AOAI-E2E-Fine-Tuning-best-practice/images/wx-6926256a1b72.webp" width="900" alt="Azure OpenAI Studio 优化后训练损失曲线截图：蓝色 training loss 曲线在 200 步内由约 1.25 平滑下降至 0.35 到 0.5 区间。">
+<img src="projects/4-Steps-of-AOAI-E2E-Fine-Tuning-best-practice/images/wx-6926256a1b72.webp" width="900" alt="Azure OpenAI Studio 优化后损失曲线截图：粉色 training loss 曲线和蓝色 validation loss 曲线在 96 步内由约 0.64 平稳下降至 0.25 到 0.35 区间。">
 
-优化后（同一副本中的作者原图）：batch size 增至 12、训练数据增至 500 条、epochs 增至 5 后，训练损失在 200 步内由约 1.25 平稳下降至 0.35–0.5。
+优化后（同一副本中的作者原图）：batch size 增至 12、训练数据增至 500 条、epochs 增至 5 后，训练损失在 96 步内由约 0.64 平稳下降至 0.25–0.35。
 
 局限：损失数值系从副本保存的 Azure OpenAI Studio 截图目视读取，副本未附原始指标 CSV；副本末尾 `### Result analyze` 标题下没有正文；其脚本使用旧版 `openai.ChatCompletion.create`（`api_version = "2024-02-15-preview"`）。
 
@@ -112,20 +112,34 @@
 
 | 评审指标（`projects/LLM-Judgment/`） | Model A：`HuggingFaceTB/SmolLM-135M-Instruct` | Model B：`microsoft/Phi-3.5-mini-instruct` |
 |---|---:|---:|
-| 参与评审提示词总数 | 153 | 153 |
-| 有效 GPT-4 评审数（剔除 2 条非 `0`/`1` 或异常响应） | 151 | 151 |
-| 胜场数 | 13 | 138 |
-| 胜率（%） | 8.61% | 91.39% |
+| 参与评审提示词总数 | 未记录 | 未记录 |
+| 有效 GPT-4 评审数 | 169 | 169 |
+| 胜场数 | 26 | 143 |
+| 胜率（%） | 15.38% | 84.62% |
 
-<img src="projects/LLM-Judgment/images/wx-f383bce18bd4.webp" width="900" alt="projects/LLM-Judgment 终端输出截图：显示 Using 153 prompts for evaluation，Model A wins: 13，Model B wins: 138，Total valid evaluations: 151，Model A win rate: 8.61%，Model B win rate: 91.39%。">
+<img src="projects/LLM-Judgment/images/wx-f383bce18bd4.webp" width="900" alt="projects/LLM-Judgment 代码截图：model_a 为 HuggingFaceTB/SmolLM-135M-Instruct，model_b 为 microsoft/Phi-3.5-mini-instruct，注释写明评审模型是 Azure OpenAI GPT-4，load_dataset 读取 fka/awesome-chatgpt-prompts 的 train 拆分；红框标出两个模型名和数据集名。">
 
-[`projects/LLM-Judgment/`](projects/LLM-Judgment/) 保存的终端输出截图：共评审 153 条提示词，其中 151 条有效。
+[`projects/LLM-Judgment/`](projects/LLM-Judgment/) 保存的代码截图：对比的两个模型和提示词数据集，图中没有评审结果。
 
-<img src="projects/LLM-Judgment/images/wx-9bf9dc20f12c.webp" width="900" alt="题为 Model Comparison: Win Rates 的柱状图，蓝色柱 Model A 为 8.61%，橙色柱 Model B 为 91.39%。">
+<img src="projects/LLM-Judgment/images/wx-9bf9dc20f12c.webp" width="900" alt="终端输出 Model A wins: 26，Model B wins: 143，Total valid evaluations: 169，Model A win rate: 15.38%，Model B win rate: 84.62%，下方是题为 Model Comparison: Win Rates 的柱状图，蓝色柱 Model A 约 15%，橙色柱 Model B 约 85%。">
 
-同一副本保存的胜率对比柱状图（`8.61%` 对 `91.39%`）。
+同一副本保存的终端输出与胜率柱状图：169 条有效评审中胜场为 26 对 143（`15.38%` 对 `84.62%`）。
 
-局限：[`projects/LLM-Judgment/`](projects/LLM-Judgment/) 代码中的 `desired_prompts = total_prompts * 2; prompts = prompts[:desired_prompts]` 在 Python 切片越界时不会翻倍列表，实际仍只保留原本 153 条提示词；153 条中有 2 条未返回 `"0"` 或 `"1"`（或超时返回 `"-1"`）；目录中未保存精确运行日期与逐条原始回复文件。
+局限：[`projects/LLM-Judgment/`](projects/LLM-Judgment/) 代码中的 `desired_prompts = total_prompts * 2; prompts = prompts[:desired_prompts]` 在 Python 切片越界时不会翻倍列表，实际仍保留原列表；这次运行加载了多少条提示词、有多少条评审未返回 `"0"` 或 `"1"`（或超时返回 `"-1"`）、精确运行日期和逐条原始回复，目录中都没有保存。
+
+### 耗时与费用
+
+| 阶段 | 运行位置 | 实测耗时 | 按目录价计算的费用 |
+|---|---|---|---|
+| §2.3 合成问答数据：4 个脚本，在 vLLM 上运行 `Qwen/Qwen2.5-7B-Instruct`，5,000 个角色各推理 5 轮 | Azure GPU VM，NVIDIA A100 80 GB / H100（本目录没有写明哪次运行用的是哪种） | 未记录 | 无价格：VM 规格未记录 |
+| §2.5.2 成对回答：`Qwen/Qwen2.5-1.5B-Instruct` 处理 `train[:1]` | Azure GPU VM，NVIDIA A100 80 GB / H100（本目录没有写明哪次运行用的是哪种） | 未记录 | 无价格：VM 规格未记录 |
+| Azure OpenAI 副本的数据合成：500 个角色，最多 300 组问答 | Azure OpenAI 的 `gpt-4o-2` 部署 | 未记录 | 未记录：Azure OpenAI 按 token 计费，副本没有记录 token 数和价格 |
+| Azure OpenAI 副本的三轮 GPT-3.5 微调（100、100、500 条数据） | Azure OpenAI 微调 | 未记录；损失曲线只记步数，不记时间 | 未记录 |
+| Azure OpenAI 副本的 GPT-4o 微调：229,000 tokens，batch size 12 | Azure OpenAI 微调 | 41 分钟 | 未记录：副本写了 token 数，没有写价格 |
+| `LLM-Judgment` 副本：两个模型用 vLLM 生成回答，再由 GPT-4 评审 | vLLM 运行在副本没有写明的 GPU 上（`gpu_memory_utilization=0.2`）；评审模型为 Azure OpenAI GPT-4 | 未记录 | 无价格：GPU 主机和 Azure OpenAI token 用量均未记录 |
+| 离线测试（第 1 步） | 本机；实测环境为 Windows、Python 3.13.17 | 不到 1 秒：`Ran 17 tests in 0.035s`，墙钟时间 0.19 秒 | 无 Azure 费用 |
+
+数据来源：GPT-4o 微调任务的 41 分钟、229,000 tokens 和 batch size 12 写在副本页面 [`projects/4-Steps-of-AOAI-E2E-Fine-Tuning-best-practice/readme.md`](projects/4-Steps-of-AOAI-E2E-Fine-Tuning-best-practice/readme.md#training-time-reference) 的 “Training time reference” 一节；其他运行在本目录没有留下日志、Notebook 输出或写明的耗时，[目的](#目的)中“开始之前要知道”的第一条已经说明。离线测试的耗时是 2026 年 12 月 8 日运行第 1 步命令时测得的。表中没有按目录价算出的费用：本目录写了 GPU 型号（A100 80 GB、H100），没有写 Azure VM 规格，所以无法套用 Azure Retail Prices API 的目录价（Linux 按需付费，2026 年 12 月 8 日读取）；本目录也没有记录 Azure OpenAI 的价格。表中不含存储、网络、VM 空闲时间和 Azure OpenAI token 的费用，本目录没有记录这些费用。
 
 ## 书中代码清单与项目副本
 
@@ -237,5 +251,5 @@ Output B (top_p=1.0) 的生成结果:
 | [`2.3.4_export_dataset.py`](2.3.4_export_dataset.py) 报 `HfHubHTTPError` 或 `401 Unauthorized` | 先执行 `huggingface-cli login`（或配置 `HF_TOKEN`），并把 `"my_repo"` 改为 `<你的用户名>/<数据集名>` |
 | 运行 [`projects/4-Steps-of-AOAI-E2E-Fine-Tuning-best-practice/`](projects/4-Steps-of-AOAI-E2E-Fine-Tuning-best-practice/) 报 `APIRemovedInV1` 或 `AttributeError` | 副本代码使用 `openai.ChatCompletion.create`（`openai<1` SDK，`api_version = "2024-02-15-preview"`）；在独立环境中固定 `openai<1`，或将调用迁移至 `AzureOpenAI` |
 | AOAI 副本第 3 步转换脚本报 `文件 final-sft.jsonl 未找到` 或 `JSON 解码错误` | 确认第 2 步已在当前工作目录生成 `final-sft.jsonl`，且每一行都是合法 JSON |
-| `LLM-Judgment` 出现 `"-1"` 或有效评审数少于总提示数（副本记录为 153 条中 151 条有效） | 检查 Azure OpenAI 端点、密钥、限流配额与 30 秒超时设置，并保留 `valid_judgments` 过滤后再计算胜率 |
+| `LLM-Judgment` 出现 `"-1"` 或有效评审数少于总提示数（副本的终端输出记录 169 条有效评审） | 检查 Azure OpenAI 端点、密钥、限流配额与 30 秒超时设置，并保留 `valid_judgments` 过滤后再计算胜率 |
 

@@ -32,8 +32,8 @@ Four results, in the order of the work:
 
 1. [Section 2.2 formats and EOS setup](#result-1-section-22-formats-and-eos-setup): 7 files under `samples/` and 1 script ([`2.2.4_eos_token_setup.py`](2.2.4_eos_token_setup.py)) define 3 sample families and 2 EOS insertion methods for `microsoft/Phi-3.5-Mini-instruct`, with 1 valid ASR JSONL row and 1 valid 2-field prompt-completion JSON.
 2. [Section 2.3 Persona synthetic QA pipeline](#result-2-section-23-persona-synthetic-qa-pipeline): 4 chained scripts filter 5,000 `"Education"` personas from `argilla/FinePersonas-v0.1`, run 5 vLLM passes on `Qwen/Qwen2.5-7B-Instruct` (`max_model_len=1500`, `temperature=0.7`, `top_p=0.95`, `max_tokens=1024`) for up to 25,000 question prompts, deduplicate on `question + answer`, and split `qa_dataset.json` at `test_size=0.05` (95% train / 5% test).
-3. [Azure OpenAI fine-tuning stabilization across three rounds](#result-3-azure-openai-fine-tuning-stabilization-across-three-rounds): on 500 `"Programmer"` personas sampled from 21 million in `argilla/FinePersonas-v0.1` (up to 300 Q&A pairs via `gpt-4o-2`), raising GPT-3.5 training data from 100 to 500 rows, batch size from 1 to 12, and epochs from 1 and 3 to 5 reduced loss oscillation from about 0.1–1.8 over 300 steps to a steady drop from about 1.25 to 0.35–0.5 over 200 steps.
-4. [Paired answer generation and GPT-4 LLM-as-Judge win rates](#result-4-paired-answer-generation-and-gpt-4-llm-as-judge-win-rates): [`2.5.2_generate_paired_answers.py`](2.5.2_generate_paired_answers.py) pairs `top_p=0.8` vs `top_p=1.0` outputs from `Qwen/Qwen2.5-1.5B-Instruct` (`batch_size=8`, `max_length=1024`) on `train[:1]` of `fka/awesome-chatgpt-prompts`; in [`projects/LLM-Judgment/`](projects/LLM-Judgment/), Azure OpenAI GPT-4 judged 153 prompts (151 valid), giving `microsoft/Phi-3.5-mini-instruct` 138 wins (91.39%) vs 13 wins (8.61%) for `HuggingFaceTB/SmolLM-135M-Instruct`.
+3. [Azure OpenAI fine-tuning stabilization across three rounds](#result-3-azure-openai-fine-tuning-stabilization-across-three-rounds): on 500 `"Programmer"` personas sampled from 21 million in `argilla/FinePersonas-v0.1` (up to 300 Q&A pairs via `gpt-4o-2`), raising GPT-3.5 training data from 100 to 500 rows, batch size from 1 to 12, and epochs from 1 and 3 to 5 reduced loss oscillation from about 0.3–0.85 over about 150 steps to a steady drop from about 0.64 to 0.25–0.35 over 96 steps.
+4. [Paired answer generation and GPT-4 LLM-as-Judge win rates](#result-4-paired-answer-generation-and-gpt-4-llm-as-judge-win-rates): [`2.5.2_generate_paired_answers.py`](2.5.2_generate_paired_answers.py) pairs `top_p=0.8` vs `top_p=1.0` outputs from `Qwen/Qwen2.5-1.5B-Instruct` (`batch_size=8`, `max_length=1024`) on `train[:1]` of `fka/awesome-chatgpt-prompts`; in [`projects/LLM-Judgment/`](projects/LLM-Judgment/), Azure OpenAI GPT-4 made 169 valid judgments, giving `microsoft/Phi-3.5-mini-instruct` 143 wins (84.62%) vs 26 wins (15.38%) for `HuggingFaceTB/SmolLM-135M-Instruct`.
 
 Where they come from: results 1, 2, and the Section 2.5 script behavior come from static inspection and isolated offline execution of the 6 Python scripts and 14 `samples/` files committed on 2026-09-18, checked by [`tests/test_offline.py`](tests/test_offline.py) and documented in [`docs/TESTING.md`](docs/TESTING.md); result 3 comes from the saved documentation and Azure OpenAI Studio screenshots in [`projects/4-Steps-of-AOAI-E2E-Fine-Tuning-best-practice/`](projects/4-Steps-of-AOAI-E2E-Fine-Tuning-best-practice/) (2026-09 snapshot); result 4's win rates come from the saved terminal output and chart screenshots in [`projects/LLM-Judgment/`](projects/LLM-Judgment/) (2026-09 snapshot).
 
@@ -94,13 +94,13 @@ The bundled snapshot [`projects/4-Steps-of-AOAI-E2E-Fine-Tuning-best-practice/`]
 | Second SFT | 100 | 1 | 3 | 1 |
 | Third SFT | 500 | 12 | 5 | 1 |
 
-<img src="projects/4-Steps-of-AOAI-E2E-Fine-Tuning-best-practice/images/wx-b2ba783912ea.webp" width="900" alt="Azure OpenAI Studio training loss chart before optimization: blue training loss curve oscillates roughly between 0.1 and 1.8 across 300 steps.">
+<img src="projects/4-Steps-of-AOAI-E2E-Fine-Tuning-best-practice/images/wx-b2ba783912ea.webp" width="900" alt="Azure OpenAI Studio loss chart before optimization: the pink training loss and blue validation loss curves oscillate roughly between 0.3 and 0.85 across about 150 steps.">
 
-Before optimization (author screenshot in [`projects/4-Steps-of-AOAI-E2E-Fine-Tuning-best-practice/`](projects/4-Steps-of-AOAI-E2E-Fine-Tuning-best-practice/)): with small batch size and 100 rows, training loss oscillates roughly between 0.1 and 1.8 across 300 steps.
+Before optimization (author screenshot in [`projects/4-Steps-of-AOAI-E2E-Fine-Tuning-best-practice/`](projects/4-Steps-of-AOAI-E2E-Fine-Tuning-best-practice/)): with small batch size and 100 rows, training loss oscillates roughly between 0.3 and 0.85 across about 150 steps.
 
-<img src="projects/4-Steps-of-AOAI-E2E-Fine-Tuning-best-practice/images/wx-6926256a1b72.webp" width="900" alt="Azure OpenAI Studio training loss chart after optimization: blue training loss curve declines smoothly from roughly 1.25 down to 0.35-0.5 across 200 steps.">
+<img src="projects/4-Steps-of-AOAI-E2E-Fine-Tuning-best-practice/images/wx-6926256a1b72.webp" width="900" alt="Azure OpenAI Studio loss chart after optimization: the pink training loss and blue validation loss curves decline from roughly 0.64 down to 0.25-0.35 across 96 steps.">
 
-After optimization (author screenshot from the same snapshot): raising batch size to 12, dataset size to 500 rows, and epochs to 5 yields a steady decline from roughly 1.25 down to 0.35–0.5 over 200 steps.
+After optimization (author screenshot from the same snapshot): raising batch size to 12, dataset size to 500 rows, and epochs to 5 yields a steady decline from roughly 0.64 down to 0.25–0.35 over 96 steps.
 
 Limits: loss values are read visually from the saved Azure OpenAI Studio screenshots because raw metrics CSVs are not stored in the snapshot; the snapshot's trailing `### Result analyze` heading has no body text; its code uses legacy `openai.ChatCompletion.create` (`api_version = "2024-02-15-preview"`).
 
@@ -112,20 +112,34 @@ The bundled snapshot [`projects/LLM-Judgment/`](projects/LLM-Judgment/) compares
 
 | Evaluation metric (`projects/LLM-Judgment/`) | Model A: `HuggingFaceTB/SmolLM-135M-Instruct` | Model B: `microsoft/Phi-3.5-mini-instruct` |
 |---|---:|---:|
-| Prompts evaluated | 153 | 153 |
-| Valid GPT-4 judgments (excluding 2 non-`0`/`1` or error responses) | 151 | 151 |
-| Wins | 13 | 138 |
-| Win rate (%) | 8.61% | 91.39% |
+| Prompts evaluated | not recorded | not recorded |
+| Valid GPT-4 judgments | 169 | 169 |
+| Wins | 26 | 143 |
+| Win rate (%) | 15.38% | 84.62% |
 
-<img src="projects/LLM-Judgment/images/wx-f383bce18bd4.webp" width="900" alt="Terminal output from projects/LLM-Judgment showing Using 153 prompts for evaluation, Model A wins: 13, Model B wins: 138, Total valid evaluations: 151, Model A win rate: 8.61%, Model B win rate: 91.39%.">
+<img src="projects/LLM-Judgment/images/wx-f383bce18bd4.webp" width="900" alt="Code from projects/LLM-Judgment: model_a is HuggingFaceTB/SmolLM-135M-Instruct, model_b is microsoft/Phi-3.5-mini-instruct, a comment names Azure OpenAI GPT-4 as the evaluation model, and load_dataset reads fka/awesome-chatgpt-prompts with split train; red boxes mark the two model names and the dataset name.">
 
-Console output screenshot from [`projects/LLM-Judgment/`](projects/LLM-Judgment/) showing all 153 evaluated prompts and 151 valid judgments.
+Code screenshot from [`projects/LLM-Judgment/`](projects/LLM-Judgment/): the two models compared and the prompt dataset; it shows no evaluation results.
 
-<img src="projects/LLM-Judgment/images/wx-9bf9dc20f12c.webp" width="900" alt="Bar chart titled Model Comparison: Win Rates comparing Model A at 8.61% in blue and Model B at 91.39% in orange.">
+<img src="projects/LLM-Judgment/images/wx-9bf9dc20f12c.webp" width="900" alt="Console output Model A wins: 26, Model B wins: 143, Total valid evaluations: 169, Model A win rate: 15.38%, Model B win rate: 84.62%, above a bar chart titled Model Comparison: Win Rates with Model A in blue at about 15% and Model B in orange at about 85%.">
 
-Win-rate bar chart from the same snapshot (`8.61%` vs `91.39%`).
+Console output and win-rate bar chart from the same snapshot: 26 vs 143 wins out of 169 valid evaluations (`15.38%` vs `84.62%`).
 
-Limits: in [`projects/LLM-Judgment/`](projects/LLM-Judgment/), `desired_prompts = total_prompts * 2; prompts = prompts[:desired_prompts]` is a no-op slice in Python because slicing past list length still keeps the original 153 prompts; 2 of 153 judgments returned neither `"0"` nor `"1"` (or timed out as `"-1"`); the exact run date and per-prompt raw responses are not stored in this folder.
+Limits: in [`projects/LLM-Judgment/`](projects/LLM-Judgment/), `desired_prompts = total_prompts * 2; prompts = prompts[:desired_prompts]` is a no-op slice in Python because slicing past the list length keeps the original list; the number of prompts the run loaded, the number of judgments that returned neither `"0"` nor `"1"` (or timed out as `"-1"`), the exact run date and the per-prompt raw responses are not stored in this folder.
+
+### Time and cost
+
+| Stage | Where it ran | Time measured | Cost at list price |
+|---|---|---|---|
+| §2.3 synthetic QA data: 4 scripts, `Qwen/Qwen2.5-7B-Instruct` on vLLM, 5,000 personas × 5 passes | Azure GPU VM, NVIDIA A100 80 GB / H100 (this folder does not say which run used which) | not recorded | no price: the VM size is not recorded |
+| §2.5.2 paired answers: `Qwen/Qwen2.5-1.5B-Instruct` on `train[:1]` | Azure GPU VM, NVIDIA A100 80 GB / H100 (this folder does not say which run used which) | not recorded | no price: the VM size is not recorded |
+| Azure OpenAI snapshot, data synthesis: 500 personas, up to 300 Q&A pairs | Azure OpenAI, `gpt-4o-2` deployment | not recorded | not recorded: Azure OpenAI bills per token, and the snapshot records no token count or price |
+| Azure OpenAI snapshot, three GPT-3.5 fine-tuning rounds (100, 100 and 500 rows) | Azure OpenAI fine-tuning | not recorded; the loss charts count steps, not time | not recorded |
+| Azure OpenAI snapshot, GPT-4o fine-tuning: 229,000 tokens, batch size 12 | Azure OpenAI fine-tuning | 41 minutes | not recorded: the snapshot gives the token count but no price |
+| `LLM-Judgment` snapshot: vLLM answers from both models, then GPT-4 judging | vLLM on a GPU the snapshot does not name (`gpu_memory_utilization=0.2`); judge: Azure OpenAI GPT-4 | not recorded | no price: the GPU host and the Azure OpenAI token use are not recorded |
+| Offline tests (step 1) | local machine; measured on Windows with Python 3.13.17 | under 1 second: `Ran 17 tests in 0.035s`, 0.19 s wall clock | no Azure charge |
+
+Where these come from: the 41 minutes, 229,000 tokens and batch size 12 of the GPT-4o fine-tuning job are written under the heading "Training time reference" in the snapshot page [`projects/4-Steps-of-AOAI-E2E-Fine-Tuning-best-practice/readme.md`](projects/4-Steps-of-AOAI-E2E-Fine-Tuning-best-practice/readme.md#training-time-reference); the other runs left no log, notebook output or stated duration in this folder, as the first of the four things to know under [Purpose](#purpose) says. The offline-test time was measured on 8 December 2026 by running the step 1 command. No row has a list price: this folder names the GPUs (A100 80 GB, H100) but not the Azure VM size, so the Azure Retail Prices API list prices (Linux pay-as-you-go, read 8 December 2026) cannot be applied, and it records no Azure OpenAI price. The table leaves out storage, network, idle VM time and Azure OpenAI token charges, which this folder does not record.
 
 ## Book Listings and Project Snapshots
 
@@ -237,5 +251,5 @@ Open [`projects/4-Steps-of-AOAI-E2E-Fine-Tuning-best-practice/`](projects/4-Step
 | `HfHubHTTPError` or `401 Unauthorized` in [`2.3.4_export_dataset.py`](2.3.4_export_dataset.py) | sign in with `huggingface-cli login` (or set `HF_TOKEN`) and replace `"my_repo"` with `<your-username>/<dataset-name>` |
 | `APIRemovedInV1` or `AttributeError` when running [`projects/4-Steps-of-AOAI-E2E-Fine-Tuning-best-practice/`](projects/4-Steps-of-AOAI-E2E-Fine-Tuning-best-practice/) | the snapshot uses `openai.ChatCompletion.create` (`openai<1` SDK, `api_version = "2024-02-15-preview"`); pin `openai<1` in a separate environment or migrate calls to `AzureOpenAI` |
 | `文件 final-sft.jsonl 未找到` or `JSON 解码错误` in the Step 3 converter of the AOAI snapshot | confirm Step 2 wrote `final-sft.jsonl` in the working directory and that every line is valid JSON |
-| `LLM-Judgment` records `"-1"` or fewer valid evaluations than total prompts (151 of 153 in the snapshot) | check the Azure OpenAI endpoint, key, rate limit, and 30-second timeout; keep the `valid_judgments` filter before computing win rates |
+| `LLM-Judgment` records `"-1"` or fewer valid evaluations than total prompts (the snapshot's console output counts 169 valid evaluations) | check the Azure OpenAI endpoint, key, rate limit, and 30-second timeout; keep the `valid_judgments` filter before computing win rates |
 

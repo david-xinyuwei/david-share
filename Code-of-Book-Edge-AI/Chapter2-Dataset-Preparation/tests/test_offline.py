@@ -474,12 +474,11 @@ class TestEvidenceParity(unittest.TestCase):
             "300",
             "100",
             "12",
-            "153",
-            "151",
-            "13",
-            "138",
-            "8.61",
-            "91.39",
+            "169",
+            "26",
+            "143",
+            "15.38",
+            "84.62",
         ]
         for token in required_tokens:
             self.assertIn(token, en, f"Token {token!r} missing from README.md")
