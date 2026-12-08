@@ -142,6 +142,21 @@ Wall-clock time in live runs is dominated by model serving throughput, not by th
 
 Official Docker scoring wall clock depends on host CPU cores, disk speed, image cache, and worker count, and is not benchmarked here.
 
+### Time and cost
+
+| Stage | Where it ran | Time measured | Cost at list price |
+|---|---|---|---|
+| Offline tests (`make test`), step 1 | Your own machine, no Azure resource; timed on native Windows | under 35 seconds for the `58` tests | no Azure charge |
+| Managed Compute deployment until `Succeeded`, Qwen3-4B (`2026-08-01`) | AI Foundry Managed Compute, `1` × `A100_80GB`, `GlobalManagedCompute` | `1061` s, about 18 minutes | not priced: the VM size and region are not recorded |
+| Single-task canary, MiMo-V2.5-Pro (`2026-08-02`) | Model: Azure GPU VM, `8` × MI300X, TP8, SGLang; Agent and scoring: the Docker host | generation `34` s, official scoring `24.38` s; tool preflight not recorded | not priced: neither the GPU VM size nor the Docker host size is recorded |
+| Single-task canary, DeepSeek-V4-Flash (`2026-08-01`) | Model: AI Foundry OSS Serverless, `GlobalStandard`; Agent and scoring: the Docker host | official scoring `24.00` s; tool preflight and generation not recorded | not priced: billed per token, but no token count, token price or Docker host size is recorded |
+| Single-task canary, FW-GLM-5.1 (`2026-08-01`) | Model: AI Foundry / Fireworks; Agent and scoring: the Docker host | official scoring `24.44` s; tool preflight and generation not recorded | not priced: billed per token, but no token count, token price or Docker host size is recorded |
+| Single-task canary, Qwen3-4B (`2026-08-01`) | Model: the Managed Compute deployment above; Agent and scoring: the Docker host | not recorded | not priced: neither VM size is recorded |
+| 500-task generation, MiMo-V2.5-Pro | `8` × MI300X, TP8, as the table above states | not recorded in this folder | not priced: the VM size is not recorded |
+| Official scoring of the frozen 500 predictions, MiMo-V2.5-Pro (`2026-08-01`) | A Docker host the record does not describe, `--max_workers 2` | first pass not recorded; the recovery pass over `250` instances took `2:29:13` (h:mm:ss) | not priced: the host size is not recorded |
+
+Where these come from: the deployment and single-task times are the `elapsed_seconds` fields of the Azure GPU VM canary record linked in the table under [Results](#results) and of [live-foundry-direct-deepseek-v4-flash-scored-canary.yaml](examples/live-foundry-direct-deepseek-v4-flash-scored-canary.yaml), [live-foundry-fw-glm51-scored-canary.yaml](examples/live-foundry-fw-glm51-scored-canary.yaml) and [live-foundry-managed-compute-scored-canary.yaml](examples/live-foundry-managed-compute-scored-canary.yaml). The Docker host is the external `x86_64` Docker `29.1.3` host on which these canaries ran the Agent and the official scoring. The recovery pass and its `2:29:13` are read from the progress bar of the [harness console screenshot](images/mimo_swebench_harness_console.png); its `250` instances are the ones whose image pulls failed in the first pass (`dockerhub_429=248` and `image_pull_failure=2` in [live-azure-gpu-vm-mimo-v25-pro-full500.yaml](examples/live-azure-gpu-vm-mimo-v25-pro-full500.yaml), which also records `--max_workers 2`). The offline-test time is one run of `python -m unittest discover -s tests -v` on `2026-12-09` on native Windows, where `14` of the `58` tests fail for the Linux-only reasons listed in [docs/TESTING.md](docs/TESTING.md); the time on Linux is not recorded. No row is priced: these files record no Azure VM size, no region and no token count, so the list prices of the Azure Retail Prices API (Linux pay-as-you-go, read on `2026-12-08`) cannot be applied. No log in this folder records the about 10 minutes and about 5 hours in the table above, and the 500-prediction score did not rerun generation (`generation_rerun_for_this_result: false`). Not included: per-token charges, storage, network, idle VM time, and the Managed Compute deployment of the `2026-07-31` [pending readiness record](examples/live-foundry-managed-compute-pending.yaml).
+
 ## Comparison Contract and Serving Topology
 
 ### Component Roles and Two Harnesses
@@ -463,7 +478,7 @@ RESUME=true bash scripts/run_official_harness.sh 2>&1 \
 
 | You see | Do |
 |---|---|
-| `git-lfs filter-process: git-lfs: not found` and `fatal: the remote end hung up unexpectedly` during clone or sparse checkout | The host declares an LFS filter but the binary is missing, so checkout stops midway and this subtree lands incomplete. Install `git-lfs` (`apt-get install -y git-lfs`), then rerun `git sparse-checkout set` and `git checkout HEAD -- <subtree>/`. This subtree stores `0` LFS objects; the filter only has to be resolvable |
+| `git-lfs filter-process: git-lfs: not found` and `fatal: the remote end hung up unexpectedly` during clone or sparse checkout | The host declares an LFS filter but the binary is missing, so checkout stops midway and this subtree lands incomplete. Install `git-lfs` (`apt-get install -y git-lfs`), then rerun `git sparse-checkout set` and `git checkout HEAD -- <subtree>/`. This subtree stores `1` LFS object; the filter only has to be resolvable |
 | `SWE_BENCH_DIR exists but is not a Git checkout` or `SWE-bench checkout is dirty` | Point `SWE_BENCH_DIR` to a clean path or remove the non-Git/modified checkout and rerun `bash scripts/setup_environment.sh` |
 | `Set AZURE_API_KEY, AZURE_OPENAI_API_KEY, AZURE_AD_TOKEN, or MODEL_API_KEY` | Export `MODEL_API_KEY` (or refresh `AZURE_AD_TOKEN` via `az account get-access-token` when `disableLocalAuth=true`) |
 | `OUTPUT_DIR must be empty` or `OUTPUT_ROOT already exists` | Use a new timestamped `RUN_LABEL` / output directory instead of writing into a prior run |
