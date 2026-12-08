@@ -24,7 +24,7 @@
 
 开始之前要知道 4 点：
 
-- **并入章节与时间线：** `MI300X-vs-H200-Inference-Benchmark/`、`LLM-Inference-Optimization-on-Azure-GPU-VMs/` 与 `MI300X-ROCm-Host-Driver-AllReduce-Regression/` 在 2026-12-07 之前均为独立项目，合并后保留各自原有 README、脚本、证据与日期。工作时间跨度为：根目录指南容器日志 2025-03 至 2025-04（本仓库可见最早提交 2026-06-15）、MI300X 与 H200 对比 2026-04-27、MiMo-V2.5-Pro 优化与 RCCL 实测 2026-09-27 至 2026-10-17、宿主机驱动 AllReduce 回归调查 2026-10-13。
+- **并入章节与时间线：** `MI300X-vs-H200-Inference-Benchmark/`、`LLM-Inference-Optimization-on-Azure-GPU-VMs/` 与 `MI300X-ROCm-Host-Driver-AllReduce-Regression/` 在 2026-12-07 之前均为独立项目，合并后保留各自原有 README、脚本、证据与日期。工作时间跨度为：根目录指南容器日志 2025-03 至 2025-04（本仓库可见最早提交 2026-06-15）、MI300X 与 H200 对比 2026-04-27、MiMo-V2.5-Pro 优化与 RCCL 实测 2026-09-27 至 2026-10-17、宿主机驱动 AllReduce 回归调查 2026-10-12。
 - **软件版本快照：** [`docs/GUIDE_CN.md`](docs/GUIDE_CN.md) 中的镜像标签（`ubuntu-hpc:2204-rocm:22.04.2025030701`、`rocm/sgl-dev:upstream_20250312_v1`、`rocm/vllm-dev:nightly_main_20250423`）以及第 1 章引用的 Azure 稠密模型基准（`ROCm 6.8.5`）反映对应记录日期的软件栈；生产选型前应在最新 ROCm、SGLang 与 vLLM 版本上重新实测。
 - **测量口径边界：** 第 1、3、4 项来自 Azure `Standard_ND96isr_MI300X_v5` 实测（第 3 项仅做 MI300X 自身前后对比，其中吞吐运行开启了固定 MTP 接受长度 3、FP8 KV 和 INT8 Quick Reduce）；第 2 项汇总公开的 Azure AI Benchmarking Guide、dstack 第三方及 AMD 公开数据，MoE 部分存在引擎不对称（MI300X 用 vLLM、H200 用 TRT-LLM）。
 - **驱动回归安全边界：** 第 4 项是针对 AMDGPU `6.16.13`（AMDGPU 30.30.4）的可复现调查案例，不是生产升级建议；未采集 Azure 物理宿主机 GIM/固件信息，且单退驱动的恢复实验尚未执行。
@@ -34,11 +34,11 @@
 按工作的先后顺序，4 个结果：
 
 1. [Azure ND MI300X v5 部署与开源模型压测](#结果-1azure-nd-mi300x-v5-部署与开源模型压测)：在 8 × MI300X 上，SGLang 运行 DeepSeek R1 671B 在 300 并发下达到 `2771.4` tok/s（Focused，平均 TTFT `2031.1` ms）、`2351.2` tok/s（Analysis）与 `1652.3` tok/s（Reasoning）；vLLM 运行 Qwen3-235B-A22B 在 256 并发下达到 `3554.4601` output tok/s（总吞吐 `5428.2653` tok/s，平均 TTFT `1.4027` s）；Qwen 2.5 VL 7B 单卡 1024/1024 平均延迟 `6.52` s。
-2. [MI300X 与 H200 的 Dense 和 MoE 推理对比](#结果-2mi300x-与-h200-的-dense-和-moe-推理对比)：在 Llama 8B–405B 稠密模型上（Azure vLLM FP8），H200 领先 MI300X `+24%` 至 `+39%`（8 GB AllReduce 为 `480.9` 对 `316.8` GB/s，差距 `+52%`）；在 DeepSeek-R1 671B 在线推理上（dstack，vLLM 对 TRT-LLM），MI300X 以 `4,574` 对 `4,176` tok/s 领先 `+10%`，依托 `1,536` 对 `1,128` GB 单节点显存（`+36%`）。
+2. [MI300X 与 H200 的 Dense 和 MoE 推理对比](#结果-2mi300x-与-h200-的-dense-和-moe-推理对比)：在 Llama 8B–405B 稠密模型上（Azure vLLM FP8），H200 领先 MI300X，MI300X 的吞吐比 H200 低 `24%` 至 `39%`（8 GB AllReduce 为 `480.9` 对 `316.8` GB/s，差距 `+52%`）；在 DeepSeek-R1 671B 在线推理上（dstack，vLLM 对 TRT-LLM），MI300X 以 `4,574` 对 `4,176` tok/s 领先 `+10%`，依托 `1,536` 对 `1,128` GB 单节点显存（`+36%`）。
 3. [MiMo-V2.5-Pro 三层推理优化与双节点 RCCL](#结果-3mimo-v25-pro-三层推理优化与双节点-rccl)：在 ND MI300X v5 上，CK FP8 GEMM 与 unified verify 使 64K/1K batch 16 解码从 `743` 升至 `934` tok/s（`+25.65%`，A/B N=2）；调优 fused-MoE 表使 1P1D 8K prefill 从 `16,716` 升至 `20,781` tok/s（`+24.32%`），8K/1K C=128 解码从 `2,209` 升至 `2,487` tok/s（`+12.56%`）；双节点 RCCL 宿主机均值 `354.57` GB/s（16 GiB 为 `361.31` GB/s），Moby 容器均值 `359.24` GB/s（16 GiB 为 `364.28` GB/s）。
 4. [宿主机驱动原生升级后的 AllReduce 性能回归](#结果-4宿主机驱动原生升级后的-allreduce-性能回归)：将 VM 操作系统 AMDGPU 驱动从 `6.12.12`（ROCm `6.4.4`、RCCL `2.22.3`）升至 `6.16.13`（ROCm `7.2.4`、RCCL `2.27.7`）后，1 GiB out-of-place 8 卡 AllReduce `busbw` 从 `314.60` 降至 `41.78` GB/s（单进程下降 `86.72%`）、从 `314.81` 降至 `41.74` GB/s（8 MPI 进程下降 `86.74%`）；而在旧驱动 `6.12.12` 上运行 ROCm `7.2.4` / RCCL `2.27.7` 容器仍保持 `321.67` GB/s（旧用户态容器跑在 `6.16.13` 上降为 `37.44` GB/s）。
 
-数据来源：结果 1 来自 2025 年 3–4 月在 Azure `westus` 的 `Standard_ND96isr_MI300X_v5` 实测，完整记录在 [`docs/GUIDE_CN.md`](docs/GUIDE_CN.md)（仓库可见最早提交 2026-06-15）。结果 2 来自 2026-04-27 整理的 Azure AI Benchmarking Guide、dstack 与 AMD 公开数据，见 [`MI300X-vs-H200-Inference-Benchmark/README-CN.md`](MI300X-vs-H200-Inference-Benchmark/README-CN.md)。结果 3 来自 2026-09-27 至 2026-10-17 的 ND MI300X v5 实测，见 [`LLM-Inference-Optimization-on-Azure-GPU-VMs/README_CN.md`](LLM-Inference-Optimization-on-Azure-GPU-VMs/README_CN.md)、[`evidence/measurements.json`](LLM-Inference-Optimization-on-Azure-GPU-VMs/evidence/measurements.json)、[`evidence/raw/ab-64k-bs16.json`](LLM-Inference-Optimization-on-Azure-GPU-VMs/evidence/raw/ab-64k-bs16.json) 与 [`evidence/rccl/runs.json`](LLM-Inference-Optimization-on-Azure-GPU-VMs/evidence/rccl/runs.json)。结果 4 来自 2026-10-13 在 `westus` 执行的宿主机驱动升级排查，见 [`MI300X-ROCm-Host-Driver-AllReduce-Regression/README_CN.md`](MI300X-ROCm-Host-Driver-AllReduce-Regression/README_CN.md)、[`data/native-summary.json`](MI300X-ROCm-Host-Driver-AllReduce-Regression/data/native-summary.json)、[`data/comparison.csv`](MI300X-ROCm-Host-Driver-AllReduce-Regression/data/comparison.csv) 与 [`data/kernel-symptom-counts.json`](MI300X-ROCm-Host-Driver-AllReduce-Regression/data/kernel-symptom-counts.json)。
+数据来源：结果 1 来自 2025 年 3–4 月在 Azure `westus` 的 `Standard_ND96isr_MI300X_v5` 实测，完整记录在 [`docs/GUIDE_CN.md`](docs/GUIDE_CN.md)（仓库可见最早提交 2026-06-15）。结果 2 来自 2026-04-27 整理的 Azure AI Benchmarking Guide、dstack 与 AMD 公开数据，见 [`MI300X-vs-H200-Inference-Benchmark/README-CN.md`](MI300X-vs-H200-Inference-Benchmark/README-CN.md)。结果 3 来自 2026-09-27 至 2026-10-17 的 ND MI300X v5 实测，见 [`LLM-Inference-Optimization-on-Azure-GPU-VMs/README_CN.md`](LLM-Inference-Optimization-on-Azure-GPU-VMs/README_CN.md)、[`evidence/measurements.json`](LLM-Inference-Optimization-on-Azure-GPU-VMs/evidence/measurements.json)、[`evidence/raw/ab-64k-bs16.json`](LLM-Inference-Optimization-on-Azure-GPU-VMs/evidence/raw/ab-64k-bs16.json) 与 [`evidence/rccl/runs.json`](LLM-Inference-Optimization-on-Azure-GPU-VMs/evidence/rccl/runs.json)。结果 4 来自 2026-10-12 在 `westus` 执行的宿主机驱动升级排查，见 [`MI300X-ROCm-Host-Driver-AllReduce-Regression/README_CN.md`](MI300X-ROCm-Host-Driver-AllReduce-Regression/README_CN.md)、[`data/native-summary.json`](MI300X-ROCm-Host-Driver-AllReduce-Regression/data/native-summary.json)、[`data/comparison.csv`](MI300X-ROCm-Host-Driver-AllReduce-Regression/data/comparison.csv) 与 [`data/kernel-symptom-counts.json`](MI300X-ROCm-Host-Driver-AllReduce-Regression/data/kernel-symptom-counts.json)。
 
 ### 结果 1：Azure ND MI300X v5 部署与开源模型压测
 
@@ -73,7 +73,7 @@ Total tokens/s  : 2771.4
 |---|---|---|---|---|
 | HBM 容量与带宽 | `1,536` GB（单卡 `192` GB），`5.3` TB/s | `1,128` GB（单卡 `141` GB），`4.8` TB/s | MI300X 容量 `+36%`，带宽 `+10%` | 厂商官方规格表 |
 | 8 GB AllReduce 与 FP8 GEMM 4K | `316.8` GB/s，`1,085` TF | `480.9` GB/s，`1,249` TF | H200 AllReduce 领先 `+52%`，GEMM 利用率更高 | Azure AI Benchmarking Guide |
-| Dense 模型 Llama 8B–405B（vLLM FP8） | 全部 12 组 ISL/OSL 均较低（如 405B 2048/2048：`1,840` tok/s） | 全部 12 组均领先（如 405B 2048/2048：`3,014` tok/s） | H200 领先 `+24%` 至 `+39%` | Azure AI Benchmarking Guide（MI300X ROCm 6.8.5 对 H200 CUDA 12.8） |
+| Dense 模型 Llama 8B–405B（vLLM FP8） | 全部 12 组 ISL/OSL 均较低（如 405B 2048/2048：`1,840` tok/s） | 全部 12 组均领先（如 405B 2048/2048：`3,014` tok/s） | MI300X 相对 H200 为 `-24%` 至 `-39%` | Azure AI Benchmarking Guide（MI300X ROCm 6.8.5 对 H200 CUDA 12.8） |
 | MoE 模型 DeepSeek-R1 671B FP8 在线推理 | `4,574` tok/s（vLLM） | `4,176` tok/s（TRT-LLM） | MI300X 领先 `+10%` | dstack 第三方（3,200 输入 / 800 输出；离线吞吐 H200 SGLang 达 `6,311` tok/s） |
 | Azure 参考价格背景（2026） | 约 $27/hr（R1 在线 `169` tok/s/$） | 约 $36/hr（R1 在线 `116` tok/s/$） | MI300X 在 R1 在线性价比高 `+46%` | 实际价格随区域与承诺方案变化 |
 
@@ -113,6 +113,29 @@ amdgpu_xgmi_add_device
 ```
 
 边界说明：上述四种组合均在 AMD 公开兼容矩阵内；物理宿主机 GIM/固件版本未采集，确切内核代码根因尚待确认，单退驱动的 A/B/A 恢复尚未实测。
+
+### 耗时与费用
+
+| 阶段 | 运行位置 | 实测耗时 | 按目录价计算的费用 |
+|---|---|---|---|
+| 第 1 步：根目录的 15 项离线测试 | 本地电脑（Windows，Python 3.13），不需要 GPU 和网络 | 1 秒以内（0.26 s） | 不产生 Azure 费用 |
+| 第 2 步：各章离线校验（110 项和 17 项单元测试，另有 6 项检查） | 本地电脑（Windows，Python 3.13），不需要 GPU 和网络 | 20 秒以内（15.7 s） | 不产生 Azure 费用 |
+| 结果 1：建虚拟机和配置环境、启动四个模型、运行自定义对话脚本和 Qwen 2.5 VL 7B 延迟测试 | 1 台 `Standard_ND96isr_MI300X_v5`（8 × MI300X），Spot 优先级，`westus` | 未记录 | 每小时 62.853 美元（West US） |
+| 结果 1：DeepSeek R1 671B，3 次 EvalScope `longalpaca` 压测 | 同一台虚拟机 | 2,815.5 s（46.9 分钟） | 49.16 美元 |
+| 结果 1：Qwen3-235B-A22B，1 次 EvalScope `random` 压测和 1 次思考模式请求 | 同一台虚拟机 | 187.1 s（36.7 s + 150.4 s） | 3.27 美元 |
+| 结果 1：Qwen 2.5 72B，构建 `vllm:rocm6.3.1_v1` 镜像 | 同一台虚拟机 | 823.5 s（13.7 分钟） | 14.38 美元 |
+| 结果 1：Qwen 2.5 72B，3 次 EvalScope `longalpaca` 压测 | 同一台虚拟机 | 5,577.7 s（93.0 分钟） | 97.38 美元 |
+| 结果 2：MI300X 与 H200 对比 | 本目录没有运行，使用公开数据 | 未记录 | 不产生 Azure 费用 |
+| 结果 3：CK FP8 GEMM + unified verify A/B，64K/1K 解码，batch 16 | 1 台 Azure ND MI300X v5 虚拟机（8 × MI300X）；区域未记录 | 未记录 | 每小时 48.00 美元（East US 2） |
+| 结果 3：调优 fused-MoE 表的阶段对比，1P1D，前后两组（解码 C=16 至 C=128，prefill 8K 至 256K，C=4） | 2 台 Azure ND MI300X v5 虚拟机；区域未记录 | 日志记录的压测时间 1,468.7 s（24.5 分钟） | 两台共 39.17 美元（East US 2） |
+| 结果 3：双节点 RCCL AllReduce，宿主机和 Moby 容器 | 2 台 `Standard_ND96isr_MI300X_v5`；区域未记录 | 未记录 | 两台每小时 96.00 美元（East US 2） |
+| 结果 4：旧驱动 6.12.12 上的配置 2 容器对照和 ROCm 6.4.4 镜像，6 轮 | 1 台 `Standard_ND96isr_MI300X_v5`，`westus` | 196 s（11:08:15 至 11:11:31） | 3.42 美元 |
+| 结果 4：配置 1 原生基线，6 轮 | 同一台虚拟机 | 239 s（14:05:00 至 14:08:59） | 4.17 美元 |
+| 结果 4：升级驱动和 ROCm、重启、准备升级后的测试 | 同一台虚拟机 | 1,968 s（32.8 分钟，14:08:59 至 14:41:47） | 34.36 美元 |
+| 结果 4：配置 3 原生升级后，6 轮 | 同一台虚拟机 | 299 s（14:41:47 至 14:46:46） | 5.22 美元 |
+| 结果 4：新驱动 6.16.13 上的配置 4 驱动隔离和 ROCm 7.2.4 镜像，2 轮 | 同一台虚拟机 | 62 s（14:47:35 至 14:48:37） | 1.08 美元 |
+
+数据来源：第 1 步和第 2 步在 2026 年 12 月 9 日用 Windows 上的 Python 3.13.17 运行，耗时是[操作步骤](#操作步骤)中所列命令的实际用时。结果 1 的耗时取自 [`docs/GUIDE_CN.md`](docs/GUIDE_CN.md) 中 7 份 EvalScope 汇总的 `Time taken for tests (s)` 行、思考模式请求的 `TIME_TOTAL` 行和 `Building 823.5s` 行；GUIDE 写 DeepSeek R1 启动大约需要 5 分钟，但没有日志，所以启动不计价。结果 3 阶段对比的耗时是 [`evidence/runs.json`](LLM-Inference-Optimization-on-Azure-GPU-VMs/evidence/runs.json) 为这两个阶段列出的 9 份原始日志中 `Benchmark duration (s)` 的合计（优化前 757.9 s，优化后 710.8 s）；该章写了虚拟机系列，没有写区域，而 `Standard_ND96isr_MI300X_v5` 在 East US 没有目录价，所以按 East US 2 的价格计算。A/B 和 RCCL 的日志只记录了吞吐和带宽，没有记录运行时间。结果 4 的耗时取自 [`data/evidence-manifest.json`](MI300X-ROCm-Host-Driver-AllReduce-Regression/data/evidence-manifest.json) 列出的 20 个运行文件中的 `start_time` 和 `end_time`，日期都是 2026-10-12（未记录时区）；容器对照和原生基线之间的 2 小时 53 分钟，该章没有说明，也不计价。价格是 Azure Retail Prices API 在 2026 年 12 月 8 日读取的 Linux 按需（pay-as-you-go）目录价：`Standard_ND96isr_MI300X_v5` 在 West US 每小时 62.853 美元，在 East US 2 每小时 48.00 美元。结果 2 中的约 $27/hr 来自第 1 章的 2026 年价格背景，不是这个 API 的价格。GUIDE 中的虚拟机用 `--priority Spot --max-price -1` 创建，这样的 Spot 虚拟机收费不会超过按需价格；本目录没有记录 Spot 价格，所以结果 1 的费用是上限。以上费用不包括存储（系统盘、NVMe 数据、快照）、网络、镜像和模型下载，以及记录的运行之间的虚拟机时间。
 
 ## 操作步骤
 

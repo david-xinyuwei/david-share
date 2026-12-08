@@ -194,7 +194,7 @@ class GuideEvidenceParityTests(unittest.TestCase):
         hub_en = read_text(HUB_EN)
         hub_cn = read_text(HUB_CN)
 
-        for token in ("+24%", "+39%", "480.9", "316.8", "52%", "4,574", "4,176", "10%", "1,536", "1,128", "36%"):
+        for token in ("-24%", "-39%", "480.9", "316.8", "52%", "4,574", "4,176", "10%", "1,536", "1,128", "36%"):
             self.assertIn(token, ch1_en, f"{token} missing in Chapter 1 README.md")
             self.assertIn(token, hub_en, f"{token} missing in hub readme.md")
             self.assertIn(token, hub_cn, f"{token} missing in hub README-CN.md")
