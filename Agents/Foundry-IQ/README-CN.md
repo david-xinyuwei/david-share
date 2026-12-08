@@ -18,9 +18,9 @@
 
 答案见[实现效果](#实现效果)。完整的 Foundry IQ 概念拆解、ASCII 系统架构图、REST API 请求体与排错记录保留在 [`docs/EXPLANATION_CN.md`](docs/EXPLANATION_CN.md)；原始的 5 级分块原理与代码位于 [`5-ways-chunking/`](5-ways-chunking/)；离线测试覆盖范围与边界见 [`docs/TESTING_CN.md`](docs/TESTING_CN.md)。要在本机运行离线分块示例、20 项单元测试或在自己的订阅里配置 Azure AI Search，按[操作步骤](#操作步骤)执行。
 
-<img src="5-ways-chunking/images/wx-01b1fb2065e0.webp" width="900" alt="来自 RetrievalTutorials 的 Agentic 分块示意图：文档先拆成独立命题，由 LLM 代理判断归属并分组为带标题与摘要的块，例如 Date and Times 与 Superlinear Returns。">
+<img src="5-ways-chunking/images/wx-01b1fb2065e0.webp" width="900" alt="五种分块方法（固定大小、递归、基于文档、语义和代理分块）的中文对比表，列出每种方法的优点、缺点和适用场景。">
 
-图里画的是什么：第 5 级（Agentic 分块）先把文档拆成独立命题，再由 LLM 代理将相关命题归入带标题和摘要的块，而不是按固定字符数截断。图片来源：并入本目录的 [`5-ways-chunking/`](5-ways-chunking/) 章节，原图出自 [FullStackRetrieval-com/RetrievalTutorials](https://github.com/FullStackRetrieval-com/RetrievalTutorials)。
+图里画的是 2024-09-02 章节 [`5-ways-chunking/`](5-ways-chunking/) 里五种分块方法的对比表：固定大小分块、递归分块、基于文档的分块、语义分块和代理分块，每种列出优点、缺点和适用场景。比如固定大小分块实现简单，但可能破坏文本的语义和结构；代理分块让 LLM 动态调整分块策略，计算量较大，实现也更复杂。这张表在该章节第 5 级之后，章节没有注明其他出处。
 
 开始之前要知道 4 点：截至 2025-12-09，Foundry IQ 是 Azure AI Search 内部的一组 REST API（`2025-11-01-preview`，公开预览版，无 SLA，不建议用于生产环境，无专用 SDK），要求 **Standard** 或更高 SKU；`web` 知识源底层调用 Grounding with Bing Search 或 Bing Custom Search，查询数据会离开 Azure 合规边界且不受 Microsoft 数据保护附录（DPA）覆盖；`5-ways-chunking/` 保留自 2024-09-02（其中内嵌的 `AgenticChunker` 片段使用旧版 `2024-02-15-preview`，且为每条命题新建 1 个块而未合并同类主题）；本目录的离线脚本 [`examples/chunking_strategies.py`](examples/chunking_strategies.py) 与 [`tests/test_offline.py`](tests/test_offline.py) 仅依赖 Python 3 标准库即可本地运行，而复现线上 Foundry IQ REST 调用需要你自己的 Azure AI Search 与 Azure OpenAI 资源。
 
@@ -144,6 +144,19 @@ Level 5 (Agentic, offline rule steward): 5 propositions -> 2 grouped chunks (ori
 ```
 
 局限：第 4 级使用显式 4 维示意向量（`ILLUSTRATIVE_SEMANTIC_VECTORS`）离线演示余弦阈值切分，而非调用预训练 embedding 模型；第 5 级使用确定性规则分类器替代线上 Azure OpenAI 调用。在 [`5-ways-chunking/`](5-ways-chunking/) 中，2024-09-02 的 `AgenticChunker` 原代码片段为每条命题分配新的 5 位 UUID 且未合并同主题块，因此 5 条命题会输出 5 个独立块。
+
+### 耗时与费用
+
+| 阶段 | 运行位置 | 实测耗时 | 按目录价计算的费用 |
+|---|---|---|---|
+| Azure AI Search 服务与演示 Web 应用（第 3 步） | Azure AI Search `aisearch-foundry-iq`，Standard SKU，East US，用于 2025-12-09 的验证；演示 Web 应用在本机运行（`npm run dev`，`http://localhost:3000`），Node.js 版本未记录 | 未记录 | 未计算：没有用虚拟机；Azure AI Search 按 AI Search 用量计费，本目录没有记录价格 |
+| 知识源与知识库（第 4 步） | `aisearch-foundry-iq`（East US），配合 Azure OpenAI `aoai-davidai-di`（`text-embedding-3-large`，3,072 维向量）和存储账户 `safoundryiqdemo`（托管标识） | 未记录 | 未计算：没有用虚拟机；向量化调用和 Azure AI Search 用量计费，没有记录价格 |
+| 结果 1 的 `/retrieve` 调用，2025-12-09 | `aisearch-foundry-iq`（East US）上的知识源 `blob-demo-vector`，知识库名称未记录；`aoai-davidai-di` 上的 `gpt-4o`；推理力度 `low` | `modelQueryPlanning` 2,341 ms，`modelAnswerSynthesis` 2,796 ms（响应里的 `elapsedMs`）；3 次 `azureBlob` 子查询和 `agenticReasoning` 没有返回耗时；整次请求的耗时未记录 | 未计算：没有用虚拟机；响应列出了每个模型步骤的 token 数（结果 1），本目录没有记录 token 价格 |
+| 结果 3 的 3 条检索与隔离查询，2025-12-09 | `aisearch-foundry-iq`（East US）上的 `kb-blob-only` 和 `kb-tech-docs` | 未记录 | 未计算：没有用虚拟机；没有记录价格 |
+| 离线五级分块示例（第 2 步，结果 4） | 本机，只用 Python 3 标准库；实测环境是 Windows 11 和 Python 3.13.17 | 不到 1 秒：2026-12-08 跑了 3 次，每次 0.101 到 0.108 s，含 Python 启动时间 | 无 Azure 费用 |
+| 第 1 步的 20 项离线测试，不含克隆 | 本机，只用 Python 3 标准库；实测环境是 Windows 11 和 Python 3.13.17 | 不到 1 秒：2026-12-08 跑了 3 次，每次 0.138 到 0.235 s，含 Python 启动时间；unittest 报告 0.005 到 0.006 s | 无 Azure 费用 |
+
+数据来源：两个 `elapsedMs` 值、服务名称、SKU、`aisearch-foundry-iq` 所在的 East US 区域和结果 3 的 3 条查询，都记录在 2025-12-09 的 [`docs/EXPLANATION_CN.md`](docs/EXPLANATION_CN.md) 里；本目录没有文件记录创建服务、知识源和知识库，或者执行这 3 条查询各用了多长时间。离线耗时来自 2026-12-08 分别运行 3 次 `python -m unittest discover -s tests` 和 `python examples/chunking_strategies.py`，用 PowerShell 的 `Measure-Command` 计时。没有哪个阶段用到 Azure 虚拟机，所以 Azure Retail Prices API（Linux 按需付费，2026-12-08 读取）的目录价都用不上。Azure AI Search Standard、Azure OpenAI 调用（`text-embedding-3-large` 和 `gpt-4o`）、存储账户，以及经 Grounding with Bing Search 对 `web-azure-docs` 知识源的查询（单独计费，见结果 2）都要付费，本目录没有记录其中任何一项的价格。表里各行都不含存储、网络、搜索服务的空闲时间和 Azure OpenAI token。
 
 ## 操作步骤
 
