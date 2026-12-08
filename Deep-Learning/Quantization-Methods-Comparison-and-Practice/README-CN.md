@@ -32,7 +32,7 @@
 
 按工作的先后顺序，3 个结果：
 
-1. [AutoRound、GPTQ、AWQ、bitsandbytes 与校准集依赖](#结果-1autoroundgptqawqbitsandbytes-与校准集依赖)：在 `Meta-Llama-3.1-8B-Instruct` 与 `vLLM 0.5.4` 上，对称 4-bit AutoRound（`4571.29` tokens/s，权重 `5.3494` GB）、GPTQ（`4564.59` tokens/s）和 AWQ（`4509.58` tokens/s）吞吐接近 BF16（`4681.85` tokens/s，权重 `14.9888` GB）；在单卡 H100 NVL 94 GB 上，AutoRound 耗时 `5037.20` 秒完成 `Qwen2.5-72B-Instruct` 量化（`560/561` 个模块，vLLM 加载 `45.28` 秒，batch 1 到 128 速度 `12.92` 至 `1126.94` tokens/s），且 AutoRound 与 AWQ 对校准集变化的敏感度低于 GPTQ。
+1. [AutoRound、GPTQ、AWQ、bitsandbytes 与校准集依赖](#结果-1autoroundgptqawqbitsandbytes-与校准集依赖)：在 `Meta-Llama-3.1-8B-Instruct` 与 `vLLM 0.5.4` 上，对称 4-bit AutoRound（`4571.29` tokens/s，权重 `5.3494` GB）、GPTQ（`4564.59` tokens/s）和 AWQ（`4509.58` tokens/s）吞吐接近 BF16（`4681.85` tokens/s，权重 `14.9888` GB）；在单卡 H100 NVL 94 GB 上，AutoRound 耗时 `5037.20` 秒完成 `Qwen2.5-72B-Instruct` 量化（`560/561` 个模块，vLLM 加载 `297.20` 秒，batch 1 到 128 速度 `39.9` 至 `1642.26` tokens/s），且 AutoRound 与 AWQ 对校准集变化的敏感度低于 GPTQ。
 2. [NVFP4 在 Blackwell 与 H100 上的表现](#结果-2nvfp4-在-blackwell-与-h100-上的表现)：NVFP4（约 `4.5` bits/值，每 16 值 1 个 FP8 局部缩放 + 张量级 FP32 缩放）在 Blackwell RTX 6000 Pro 上跑 `Llama-3.3-70B-Instruct` 达到 `3358` tok/s（约为 INT4 `1431` tok/s 的 `2.35×`，磁盘体积 `44` GB 对比 INT4 `37` GB）；在 H100 NVL 94 GB 上跑 `Llama-3.1-8B-Instruct`，纯模型显存压缩 `2.66×`（`14.96` GB 降至 `5.62` GB），但因 H100 无原生 FP4 Tensor Core，W4A16（`223.0` tok/s，`1.49×`）与 W4A4（`231.1` tok/s，`1.54×`）相对 BF16（`149.6` tok/s）仅相差 `3.6%`。
 3. [超低比特量化与 4-bit 精度损失阈值](#结果-3超低比特量化与-4-bit-精度损失阈值)：2-bit VPTQ 把 `Llama-3.1-8B-Instruct` 显存降至 16-bit 的 `17%`，0-shot MMLU 总体准确率从 `68.09%` 降至 `63.88%`（`-4.21` 个百分点）；在 `Qwen2.5-Instruct`（`0.5B` 至 `32B`）的 100 题 `mmlu_abstract_algebra` 测试中，4-bit bitsandbytes NF4 精度损失从 `≤7B` 的 `3%–8%`（含可复现的非单调 `7B` 掉点 `7%`：`0.58` 降至 `0.51`，大于 `3B` 的 `3%`）收窄到 `≥14B` 的 `≤1%`（`14B` 为 `0.66` 至 `0.65`，`32B` 为 `0.65` 至 `0.66`）。
 
@@ -62,7 +62,7 @@ Quantizing model.layers.79: 100%|██████████| 80/80 [1:23:37<
 2024-12-11 09:48:59 INFO autoround.py L356: Summary: quantized 560/561 in the model,  ['lm_head'] have not been quantized
 ```
 
-<img src="images/autoround_72b_inference.png" width="900" alt="Qwen2.5-72B-Instruct-AutoRound-GPTQ-4bit 在 H100 NVL 94 GB 上用 vLLM 推理的终端截图：模型加载耗时 45.28 秒，max_tokens=1000 时吞吐从 batch size 1 的 12.92 tokens/s 增长到 batch size 128 的 1126.94 tokens/s。">
+<img src="images/autoround_72b_inference.png" width="900" alt="Qwen2.5-72B-Instruct-AutoRound-GPTQ-4bit 在 H100 NVL 94 GB 上用 vLLM 推理（max_tokens=1000）的终端截图：模型加载耗时 297.20 秒，吞吐从 batch size 1 的 39.9 tokens/s 增长到 batch size 128 的 1642.26 tokens/s。">
 
 
 2025-02-01 提交的 `Qwen2.5-7B` 校准数据集对比（默认英文校准集对比法语维基 `wikipedia-20220301-fr-sample-10k`，详见 [`docs/EXPLANATION_CN.md`](docs/EXPLANATION_CN.md)）区分了 4 种方法对校准集的敏感度：
@@ -134,6 +134,23 @@ W4A4       71.19        0.87          231.1           1.54×
 | `Qwen2.5-32B-Instruct` | 32B | 0.65 | 0.66 | +1%（~0%） | ±4.8% |
 
 结论边界：在该单任务（100 题）与模型系列上，低损失阈值落在 `7B` 与 `14B` 之间（`7B` 出现可复现的非单调 `7%` 掉点，大于 `3B` 的 `3%`；`32B` 的 `+1%` 处于 `±4.8%` 标准误差内）。Qwen2.5 在 7B 与 14B 之间无官方档位，本表只覆盖 bitsandbytes NF4，且原始 `logs/phase2_*.log` 未存入本仓库。
+
+### 耗时与费用
+
+| 阶段 | 运行位置 | 实测耗时 | 按目录价计算的费用 |
+|---|---|---|---|
+| 第 1 步的离线测试（`python -m unittest discover -s tests`） | 本机 | 1 秒内：16 项测试用时 0.049 秒，2026 年 12 月 8 日实测 | 不产生 Azure 费用 |
+| `Meta-Llama-3.1-8B-Instruct` 7 种配置的 vLLM 吞吐测试（结果 1） | 日志没有写 GPU | 7 次运行各处理 1000 条请求，共 10 分 51 秒，每次 1 分 14 秒到 2 分 13 秒；不含模型加载 | 不计价：没有记录这些运行的 VM 规格 |
+| 用 AutoRound、GPTQ、bitsandbytes 和 AWQ 对 `Meta-Llama-3.1-8B-Instruct` 做 4-bit 量化（结果 1） | 输出没有写 GPU | 未记录 | 不计价：没有记录这些运行的 VM 规格 |
+| 用 AutoRound 对 `Qwen2.5-72B-Instruct` 做 4-bit 量化（结果 1） | Azure `NC40ads_H100_v5`（1 × H100 NVL 94 GB、40 个 CPU 核、320 GB 内存），Korea Central | 量化调优 5037.20 秒（83 分 57 秒）；不含加载和保存模型 | 13.18 美元，每小时 9.423 美元（Korea Central） |
+| 4-bit `Qwen2.5-72B-Instruct` 的 vLLM 推理测试，batch size 1 到 128（结果 1） | 同一台 VM | 加载模型 297.20 秒，之后 8 个 batch size 共 4 分 40 秒，batch size 1 用 23 秒，batch size 128 用 1 分 08 秒 | 9 分 37 秒共 1.51 美元，每小时 9.423 美元（Korea Central） |
+| `Qwen2.5-7B` 上 AutoRound 与 AWQ 的校准集对比（结果 1） | AutoRound 那次运行的 nvidia-smi 输出显示 1 × A100 80GB PCIe；没有记录 Azure VM 规格 | AWQ 用法语维基校准集：28 层共 10 分 31 秒；AutoRound 各次运行：未记录 | 不计价：没有记录 VM 规格 |
+| NVFP4 端到端脚本跑 `Llama-3.1-8B-Instruct`：W4A16 与 W4A4 量化、vLLM 与显存测试（结果 2） | 1 × H100 NVL 94 GB，CUDA 12.8，Python 3.11；没有记录 Azure VM 规格 | vLLM 生成：BF16 1.34 秒，W4A16 0.90 秒，W4A4 0.87 秒；量化和整个脚本：未记录 | 不计价：没有记录 VM 规格 |
+| 1.58-bit BitNet，用 `bitnet.cpp`（结果 3） | CPU 内核；章节只给了命令，没有运行输出 | 未记录 | 不计价：没有运行记录 |
+| 2-bit VPTQ：量化、显存对比和 `lm_eval` 0-shot MMLU（结果 3） | Azure `Standard_NC24ads_A100_v4`（1 × A100 80GB PCIe） | 未记录 | 每小时 3.673 美元（East US；章节没有写这部分的区域） |
+| 4-bit 阈值实验 Run 1 到 Run 4，`Qwen2.5-Instruct` 0.5B 到 32B（结果 3） | Azure `Standard_NC24ads_A100_v4`（1 × A100 80GB PCIe），West Europe | 未记录 | 每小时 4.775 美元（West Europe） |
+
+数据来源：8B 的耗时取自 [`docs/EXPLANATION_CN.md`](docs/EXPLANATION_CN.md) 中日志的 vLLM 进度条，72B 的量化耗时取自同一页 `quantization tuning time 5037.20` 这一行。72B 推理的耗时读自 [`images/autoround_72b_inference.png`](images/autoround_72b_inference.png)；Korea Central 取自同一 72B 章节 CPU 截图 [`images/wx-aa53b8321683.webp`](images/wx-aa53b8321683.webp) 中的主机名 `h100vm.koreacentral.cloudapp.azure.com`。校准集对比用的 A100 取自 [`images/dataset_quant_process.png`](images/dataset_quant_process.png) 中的 nvidia-smi 输出，AWQ 的耗时取自 [`images/dataset_quant_awq.png`](images/dataset_quant_awq.png) 中的进度条。NVFP4 的耗时取自 [`NVFP4/readme.md`](NVFP4/readme.md) 的汇总输出；A100 VM 规格和 West Europe 取自 [`Ultra-Low-Bit-Quantization-Experiments/readme.md`](Ultra-Low-Bit-Quantization-Experiments/readme.md)；[`tests/test_offline.py`](tests/test_offline.py) 中的离线测试于 2026 年 12 月 8 日计时。[`docs/EXPLANATION_CN.md`](docs/EXPLANATION_CN.md) 写明本项目所有实验都在 `NC40ads_H100_v5` 上完成，但 8B 的日志和输出没有写 GPU，校准集截图显示的是 A100，所以这几行不计价。价格是 Azure Retail Prices API 的目录价（Linux，按需付费），2026 年 12 月 8 日读取。这些数字不含存储、网络、模型下载、VM 空闲时间，也不含日志没有计时的模型加载和保存步骤。结果 2 中 Blackwell RTX 6000 Pro 的数字和结果 1 中的 8B 对比图来自 Benjamin Marie，这里不计耗时和费用。
 
 ## 操作步骤
 
