@@ -1,6 +1,6 @@
 # 测试说明
 
-[English](TESTING.md) · 返回 [README](../README-CN.md)
+[English](TESTING.md) · 返回 [README](../README-CN.md) · [English README](../README.md)
 
 本页说明本仓库离线检查证明了什么、README 中的数字如何对应回代码与已存图片，以及在没有 CUDA GPU 和 SAM 权重时哪些内容没有测到。
 

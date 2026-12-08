@@ -1,6 +1,6 @@
 # 测试说明
 
-[English](TESTING.md) · 返回 [README](../README-CN.md)
+[English](TESTING.md) · 返回 [README](../README-CN.md) · [English README](../README.md)
 
 本页说明仓库里四类检查各自证明了什么、离线单元测试验证了哪些逻辑，以及哪些验证需要真实 GPU 或 Azure OpenAI 端点。
 

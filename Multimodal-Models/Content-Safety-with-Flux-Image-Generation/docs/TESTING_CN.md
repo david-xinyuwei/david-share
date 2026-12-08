@@ -1,6 +1,6 @@
 # 测试说明
 
-[English](TESTING.md) · 返回 [README](../README-CN.md)
+[English](TESTING.md) · 返回 [README](../README-CN.md) · [English README](../README.md)
 
 本页说明离线测试套件验证的内容、运行命令、每个测试类断言的逻辑，以及需要在线 Azure 或 GPU 环境才能验证的部分。
 

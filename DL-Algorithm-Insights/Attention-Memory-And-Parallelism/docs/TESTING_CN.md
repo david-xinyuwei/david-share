@@ -1,6 +1,6 @@
 # 测试说明
 
-[English](TESTING.md) · 返回 [README](../README-CN.md)
+[English](TESTING.md) · 返回 [README](../README-CN.md) · [English README](../README.md)
 
 本页说明本目录每项检查证明了什么、每个离线测试类断言的内容、各章节脚本如何运行，以及哪些内容未在离线测试中覆盖。
 

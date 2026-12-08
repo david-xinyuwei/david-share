@@ -1,6 +1,6 @@
 # 一行 PyTorch 最后怎么跑到 GPU？算子、Kernel、数据摆放与完整工具链
 
-[English](EXPLANATION.md) · 返回 [README](../README-CN.md)
+[English](EXPLANATION.md) · 返回 [README](../README-CN.md) · [English README](../README.md)
 
 *Author: 魏新宇 (Xinyu Wei) | Microsoft AI Lead Senior System Engineer*
 

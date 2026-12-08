@@ -1,6 +1,6 @@
 # Qwen-Image-Edit-2511 虚拟试穿 Inference Benchmark（推理基准测试）
 
-[English](RESULTS.md) · 返回 [README](../README-CN.md)
+[English](RESULTS.md) · 返回 [README](../README-CN.md) · [English README](../README.md)
 
 在 NVIDIA H100 GPU 上对 **Qwen-Image-Edit-2511** 虚拟试穿模型进行的推理引擎对比基准测试，实现最高 **6.8 倍加速**，附质量分析。
 

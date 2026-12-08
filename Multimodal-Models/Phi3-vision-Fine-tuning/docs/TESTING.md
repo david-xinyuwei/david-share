@@ -1,6 +1,6 @@
 # Testing
 
-[中文](TESTING_CN.md) · back to the [README](../README.MD)
+[中文](TESTING_CN.md) · back to the [README](../README.MD) · [中文 README](../README-CN.md)
 
 This page says what the offline checks in this hub prove, how to run them, what each test class asserts, and what is not tested.
 

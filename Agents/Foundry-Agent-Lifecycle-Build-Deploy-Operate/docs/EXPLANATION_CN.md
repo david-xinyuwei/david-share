@@ -1,6 +1,6 @@
 # Foundry Agent 全生命周期：构建、部署与运营
 
-[English](EXPLANATION.md) · 返回 [README](../README-CN.md)
+[English](EXPLANATION.md) · 返回 [README](../README-CN.md) · [English README](../README.md)
 
 基于 Microsoft Build 2026 的 [BRK241](https://build.microsoft.com/en-US/sessions/BRK241) session，系统梳理 agent 全生命周期：如何在本地用任意 framework **构建** agent，如何以 sub-second cold start **部署**为 hosted agent，如何通过 tracing、evaluation、optimization 和 governance **持续运营**。演讲者为 Tina Schuchman（CVP, Microsoft Foundry）和 Jeff Hollan（Partner Director, Microsoft Foundry）。
 

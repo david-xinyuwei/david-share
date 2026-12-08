@@ -1,6 +1,6 @@
 # Azure AMD MI300X 指南
 
-[English](GUIDE.md) · 返回 [README](../README-CN.md)
+[English](GUIDE.md) · 返回 [README](../README-CN.md) · [English README](../readme.md)
 
 本指南面向搭载 AMD Instinct MI300X 加速器的 Azure ND MI300X（Standard_ND96isr_MI300X_v5）GPU 虚拟机，提供部署前沿开源基础模型、做基准测试和微调的完整指导和资源。
 

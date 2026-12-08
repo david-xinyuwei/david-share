@@ -1,6 +1,6 @@
 # Azure 上的 Qwen3-VL 商品理解与结构化打标：完整工程指南与基准测试结果
 
-[English](RESULTS.md) · 返回 [README](../README-CN.md)
+[English](RESULTS.md) · 返回 [README](../README-CN.md) · [English README](../README.md)
 
 面向时尚零售的 VLM 工程实践：输入商品图片和文本，输出可直接落库的结构化 JSON 标签。
 

@@ -430,7 +430,7 @@ class TestSnapshotsAndRequirements(unittest.TestCase):
             self.assertIn(f"images/{img}", readme_en)
 
         # Parse the embedded AOAI JSONL training example under "### Training data"
-        m = re.search(r"### Training data\s+```\s*(\{[^\n]+\})\s*```", readme_en)
+        m = re.search(r"### Training data\s+```[\w-]*\s*(\{[^\n]+\})\s*```", readme_en)
         self.assertIsNotNone(m, "Embedded JSONL training sample not found")
         sample = json.loads(m.group(1))
         self.assertEqual(list(sample.keys()), ["messages"])

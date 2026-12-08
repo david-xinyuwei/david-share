@@ -1,6 +1,6 @@
 # 测试说明
 
-[English](TESTING.md) · 返回 [README](../README-CN.md)
+[English](TESTING.md) · 返回 [README](../README-CN.md) · [English README](../README.md)
 
 本页说明项目里每项检查验证什么、各个离线测试类的断言内容、Git LFS 文件与未公开原始数据的处理方式，以及离线测试覆盖不到的范围。
 

@@ -1,6 +1,6 @@
 # 测试说明
 
-[English](TESTING.md) · 返回 [README](../README-CN.md)
+[English](TESTING.md) · 返回 [README](../README-CN.md) · [English README](../README.md)
 
 本页说明 `Code-of-Book-Edge-AI/Chapter5-Inference-and-Training-Optimization` 中各项检查证明的内容、离线测试的运行方式，以及哪些环节需要多卡 GPU 环境。
 

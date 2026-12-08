@@ -1,6 +1,6 @@
 # KV Cache 深度解析：从原理到实战
 
-[English](EXPLANATION.md) · 返回 [README](../README-CN.md)
+[English](EXPLANATION.md) · 返回 [README](../README-CN.md) · [English README](../README.md)
 
 > **A Deep Dive into KV Cache: From Fundamentals to Production Sizing**
 

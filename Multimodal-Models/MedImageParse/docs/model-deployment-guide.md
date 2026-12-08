@@ -1,6 +1,6 @@
 # Azure AI Foundry Model Deployment Guide
 
-[中文](model-deployment-guide_CN.md) · back to the [README](../readme.md)
+[中文](model-deployment-guide_CN.md) · back to the [README](../readme.md) · [中文 README](../README-CN.md)
 
 ## Overview
 

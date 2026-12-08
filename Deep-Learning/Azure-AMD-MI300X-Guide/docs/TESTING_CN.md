@@ -1,6 +1,6 @@
 # 测试说明
 
-[English](TESTING.md) · 返回 [README](../README-CN.md)
+[English](TESTING.md) · 返回 [README](../README-CN.md) · [English README](../readme.md)
 
 本页说明本专题目录里每项离线检查证明了什么、用什么命令运行、每个测试类断言什么，以及哪些内容在没有在线 Azure MI300X GPU 时无法验证。
 

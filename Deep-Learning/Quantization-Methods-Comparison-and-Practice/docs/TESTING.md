@@ -1,6 +1,6 @@
 # Testing
 
-[中文](TESTING_CN.md) · back to the [README](../readme.md)
+[中文](TESTING_CN.md) · back to the [README](../readme.md) · [中文 README](../README-CN.md)
 
 This page says what each check in this folder proves, what the offline tests assert, and what requires a GPU VM to verify.
 

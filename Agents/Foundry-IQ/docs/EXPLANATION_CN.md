@@ -1,6 +1,6 @@
 # Foundry IQ - Azure AI Search 知识检索指南
 
-[English](EXPLANATION.md) · 返回 [README](../README-CN.md)
+[English](EXPLANATION.md) · 返回 [README](../README-CN.md) · [English README](../README.md)
 
 > **Foundry IQ** 是微软在 Ignite 2025 发布的下一代 RAG 方案 —— 一个**统一的智能体知识层**。它是智能体获取知识的单一端点，通过自动化的数据源路由和高级 Agentic 检索提供更好的上下文，同时尊重用户权限。
 

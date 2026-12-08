@@ -1,6 +1,6 @@
 # On-Policy Distillation 深度剖析：DeepSeek-V4 如何融合 10+ 个专家 — 在 Azure AI 上验证
 
-[English](EXPLANATION.md) · 返回 [README](../README-CN.md)
+[English](EXPLANATION.md) · 返回 [README](../README-CN.md) · [English README](../README.md)
 
 > **Author: 魏新宇 (Xinyu Wei)** · Microsoft AI Lead Senior System Engineer
 

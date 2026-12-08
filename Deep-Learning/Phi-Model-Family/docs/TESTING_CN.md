@@ -1,6 +1,6 @@
 # 测试说明
 
-[English](TESTING.md) · 返回 [README](../README-CN.md)
+[English](TESTING.md) · 返回 [README](../README-CN.md) · [English README](../readme.md)
 
 本页说明本目录中的离线检查项验证什么、怎么运行、每个测试类断言什么，以及哪些部分未做离线测试。
 

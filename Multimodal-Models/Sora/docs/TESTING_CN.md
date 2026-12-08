@@ -1,6 +1,6 @@
 # 测试说明
 
-[English](TESTING.md) · 返回 [README](../README-CN.md)
+[English](TESTING.md) · 返回 [README](../README-CN.md) · [English README](../README.md)
 
 本页说明 `Multimodal-Models/Sora` 的离线测试验证了什么、如何运行，以及在没有真实 Azure OpenAI `sora-2` 部署的情况下哪些内容未被测试。
 

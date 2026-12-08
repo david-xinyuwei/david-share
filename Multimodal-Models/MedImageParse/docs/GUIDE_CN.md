@@ -1,6 +1,6 @@
 # MedImageParse - AI 医学影像 Agent（完整指南）
 
-[English](GUIDE.md) · 返回 [README](../README-CN.md)
+[English](GUIDE.md) · 返回 [README](../README-CN.md) · [English](../readme.md)
 
 ## 基于自然语言理解的智能医学影像分析
 

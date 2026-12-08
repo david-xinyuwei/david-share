@@ -1,6 +1,6 @@
 # Azure OpenAI 模型迁移 Benchmark 与 PTU 流量管理
 
-[English](RESULTS.md) · 返回 [README](../README-CN.md)
+[English](RESULTS.md) · 返回 [README](../README-CN.md) · [English README](../README.md)
 
 ## gpt-4o-mini → gpt-5.4-nano | Web Search Grounding + PTU 流量管理
 

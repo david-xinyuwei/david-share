@@ -1,6 +1,6 @@
 # AI Agent 训练飞轮
 
-[English](RESULTS.md) · 返回 [README](../README-CN.md)
+[English](RESULTS.md) · 返回 [README](../README-CN.md) · [English README](../README.md)
 
 > **"AI 的 DevOps"** — 一个完整、可复现的训练流程，展示如何通过 **SFT → GRPO → DPO** 阶段逐步改进领域专用 AI Agent。
 

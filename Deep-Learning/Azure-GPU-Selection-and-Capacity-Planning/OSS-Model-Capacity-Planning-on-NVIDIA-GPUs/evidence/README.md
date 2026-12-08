@@ -1,7 +1,5 @@
 # AIConfigurator run evidence
 
-Back to the [OSS-Model-Capacity-Planning-on-NVIDIA-GPUs README](../README.md)
-
 > Evidence class: **CPU-offline prediction**. No physical H100/H200 benchmark was run, and no production capacity is established.
 
 This directory contains complete CLI stdout/stderr logs, machine-readable results, generated candidate configuration, and source-to-publication lineage for the worked examples. The README shows selected log excerpts; the files below are the complete records.

@@ -1,6 +1,6 @@
 # 测试说明
 
-[English](TESTING.md) · 返回 [README](../README-CN.md)
+[English](TESTING.md) · 返回 [README](../README-CN.md) · [English README](../README.md)
 
 本页说明 `Code-of-Book/Chapter5` 离线测试验证的内容、运行命令以及离线阶段不覆盖的范围。
 

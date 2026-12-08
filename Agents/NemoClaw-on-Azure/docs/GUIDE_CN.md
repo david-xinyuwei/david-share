@@ -1,6 +1,6 @@
 # NemoClaw 在 Azure 上的部署指南与技术分析
 
-[English](GUIDE.md) · 返回 [README](../README-CN.md)
+[English](GUIDE.md) · 返回 [README](../README-CN.md) · [English README](../README.md)
 
 ## 摘要
 

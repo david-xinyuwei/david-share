@@ -1,7 +1,5 @@
 # Sample Audio Policy
 
-Back to the [Qwen3-ASR-Training-Inference-Validation-on-Azure README](../../README.md)
-
 This public repo does not include private customer audio, internal meeting recordings, or transcripts.
 
 Use one of these options when reproducing the harness:

@@ -258,7 +258,7 @@ class LogicAndChapterConfigTests(unittest.TestCase):
 
     def test_chapter_rbac_role_and_policy_json_are_valid(self) -> None:
         text = _read("AI-Agent-Private-Endpoint/readme.md")
-        blocks = re.findall(r"```\n(.*?)\n```", text, flags=re.S)
+        blocks = re.findall(r"```[\w-]*\n(.*?)\n```", text, flags=re.S)
         role_block = next(b for b in blocks if '"AI Developer without Compute"' in b)
         role_json_text = role_block[role_block.index("{") :]
         role = json.loads(role_json_text)

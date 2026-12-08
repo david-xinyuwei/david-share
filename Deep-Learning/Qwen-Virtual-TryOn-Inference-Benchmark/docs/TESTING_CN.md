@@ -1,6 +1,6 @@
 # 测试说明
 
-[English](TESTING.md) · 返回 [README](../README-CN.md)
+[English](TESTING.md) · 返回 [README](../README-CN.md) · [English README](../README.md)
 
 本页说明离线测试套件验证了什么、仓库脚本与归档基准结果的对应关系，以及没有 NVIDIA H100/A100 GPU 硬件时无法验证的部分。
 

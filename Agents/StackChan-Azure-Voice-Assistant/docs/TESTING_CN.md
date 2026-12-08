@@ -1,6 +1,6 @@
 # 测试说明
 
-[English](TESTING.md) · 返回 [README](../README-CN.md)
+[English](TESTING.md) · 返回 [README](../README-CN.md) · [English README](../README.md)
 
 本页说明本仓库里离线测试与联调检查分别验证了什么、如何运行，以及哪些内容尚未在本仓库中实测。
 

@@ -1,6 +1,6 @@
 # Agent Skills 全面实测：以 Azure 为验证平台
 
-[English](RESULTS.md) · 返回 [README](../README-CN.md)
+[English](RESULTS.md) · 返回 [README](../README-CN.md) · [README](../README.md)
 
 > **Agent Skill 的核心就是一个 `SKILL.md` 文件**。`description` 告诉 Agent 什么场景该加载这个 skill，`instructions` 写清楚具体怎么做、有哪些约束，`references` 给出可引用的权威来源。三者配合，Agent 就能从"泛泛而谈"变成"按规矩办事"。
 >

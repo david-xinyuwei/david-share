@@ -1,6 +1,6 @@
 # 工程图纸区域检测器
 
-[English](EXPLANATION.md) · 返回 [README](../README-CN.md)
+[English](EXPLANATION.md) · 返回 [README](../README-CN.md) · [English README](../README.md)
 
 跨风格工程图纸实体检测 using **SAM 2.1 + 自动调优连通域白区分支**。已在多种公开建筑平面图风格上完成验证。
 

@@ -1,6 +1,6 @@
 # 测试说明
 
-[English](TESTING.md) · 返回 [README](../README-CN.md)
+[English](TESTING.md) · 返回 [README](../README-CN.md) · [English README](../README.md)
 
 本页说明本目录中各项检查分别证明了什么、如何运行离线测试、每个测试类断言的内容，以及在没有 GPU 和网络时无法验证的范围。
 

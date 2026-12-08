@@ -1,6 +1,6 @@
 # Auto-round 与各量化方法的性能对比
 
-[English](EXPLANATION.md) · 返回 [README](../README-CN.md)
+[English](EXPLANATION.md) · 返回 [README](../README-CN.md) · [English README](../readme.md)
 
 ## 在 Azure 上运行
 

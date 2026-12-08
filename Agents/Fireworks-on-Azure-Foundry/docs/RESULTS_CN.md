@@ -1,6 +1,6 @@
 # Fireworks AI on Microsoft Foundry — 深度研究与 BYOW 实战验证
 
-[English](RESULTS.md) · 返回 [README](../README-CN.md)
+[English](RESULTS.md) · 返回 [README](../README-CN.md) · [English README](../README.md)
 
 在 Microsoft Foundry 上通过 Fireworks serving stack 跑开放权重模型的实战参考：catalog 部署、BYOW 上传、FW vs Azure Native benchmark，以及真正会踩到的运维边界。
 

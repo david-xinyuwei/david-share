@@ -1,6 +1,6 @@
 # 测试说明
 
-[English](TESTING.md) · 返回 [README](../README-CN.md)
+[English](TESTING.md) · 返回 [README](../README-CN.md) · [English README](../README.md)
 
 本页说明 `Code-of-Book-Edge-AI/Chapter6-Multimodal-Assistant-CSharp` 中离线检查验证的内容、运行方法，以及在没有 Windows .NET WPF 工程构建环境和模型权重时无法覆盖的范围。
 

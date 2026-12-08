@@ -1,6 +1,6 @@
 # 系统跑通，不等于结论成立：精度、MTP、Online RL 与完整评测方法
 
-[English](EXPLANATION.md) · 返回 [README](../README-CN.md)
+[English](EXPLANATION.md) · 返回 [README](../README-CN.md) · [EN](../README.md)
 
 *Author: 魏新宇 (Xinyu Wei) | Microsoft AI Lead Senior System Engineer*
 

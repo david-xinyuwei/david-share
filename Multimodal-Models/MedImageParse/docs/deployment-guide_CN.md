@@ -1,6 +1,6 @@
 # 应用部署指南
 
-[English](deployment-guide.md) · 返回 [README](../README-CN.md)
+[English](deployment-guide.md) · 返回 [README](../README-CN.md) · [English](../readme.md)
 
 ## 前提条件
 

@@ -1,6 +1,6 @@
 # Phi 模型家族
 
-[English](EXPLANATION.md) · 返回 [README](../README-CN.md)
+[English](EXPLANATION.md) · 返回 [README](../README-CN.md) · [English README](../readme.md)
 
 ## Phi-4 的量化、微调与推理加速
 

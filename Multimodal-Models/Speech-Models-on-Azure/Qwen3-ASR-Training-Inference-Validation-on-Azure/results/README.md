@@ -1,7 +1,5 @@
 # Results Directory
 
-Back to the [Qwen3-ASR-Training-Inference-Validation-on-Azure README](../README.md)
-
 This directory stores reproducible JSON outputs from public smoke tests and local harness regressions.
 
 | File | Meaning |

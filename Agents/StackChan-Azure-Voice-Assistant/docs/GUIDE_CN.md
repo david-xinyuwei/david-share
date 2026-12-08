@@ -1,6 +1,6 @@
 # StackChan Azure 语音助手
 
-[English](GUIDE.md) · 返回 [README](../README-CN.md)
+[English](GUIDE.md) · 返回 [README](../README-CN.md) · [English README](../README.md)
 
 把 [StackChan](https://docs.m5stack.com/zh_CN/StackChan/) — 一个基于 ESP32-S3 的桌面机器人 — 变成 Azure AI 驱动的语音助手。设备跑 **出厂固件（零修改）**，所有智能都在 Azure 云端。
 

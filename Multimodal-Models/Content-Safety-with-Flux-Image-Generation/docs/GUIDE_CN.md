@@ -1,6 +1,6 @@
 # Azure Content Safety + Flux 图像生成
 
-[English](GUIDE.md) · 返回 [README](../README-CN.md)
+[English](GUIDE.md) · 返回 [README](../README-CN.md) · [English README](../README.md)
 
 完整演示如何将 Azure Content Safety API 与第三方图像生成模型 (FLUX.2-pro) 集成，实现自定义输入/输出内容过滤。
 

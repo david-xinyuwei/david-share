@@ -1,6 +1,6 @@
 # MedImageParse - AI Medical Imaging Agent (Detailed Guide)
 
-[中文](GUIDE_CN.md) · back to the [README](../readme.md)
+[中文](GUIDE_CN.md) · back to the [README](../readme.md) · [中文 README](../README-CN.md)
 
 ## Intelligent Medical Image Analysis with Natural Language Understanding
 

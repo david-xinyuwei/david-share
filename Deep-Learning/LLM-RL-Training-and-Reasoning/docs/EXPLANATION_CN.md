@@ -1,6 +1,6 @@
 # LLM 强化学习训练与推理增强
 
-[English](EXPLANATION.md) · 返回 [README](../README-CN.md)
+[English](EXPLANATION.md) · 返回 [README](../README-CN.md) · [English README](../README.md)
 
 **作者：魏新宇 (Xinyu Wei)** — Microsoft AI Lead Senior System Engineer
 

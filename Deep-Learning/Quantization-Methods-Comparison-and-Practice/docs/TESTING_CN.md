@@ -1,6 +1,6 @@
 # 测试说明
 
-[English](TESTING.md) · 返回 [README](../README-CN.md)
+[English](TESTING.md) · 返回 [README](../README-CN.md) · [English README](../readme.md)
 
 本页说明本目录中每项检查证明了什么、离线测试断言了哪些内容，以及哪些验证必须在 GPU 虚拟机上完成。
 

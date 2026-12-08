@@ -1,6 +1,6 @@
 # 测试说明
 
-[English](TESTING.md) · 返回 [README](../README-CN.md)
+[English](TESTING.md) · 返回 [README](../README-CN.md) · [English README](../README.md)
 
 本页说明 `Agents/M365-Morning-Sweep` 中每项检查证明了什么、如何在不依赖 M365 或 Azure 凭据的情况下运行离线测试，以及本公开目录未覆盖的验证范围。
 

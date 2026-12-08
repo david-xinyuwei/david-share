@@ -1,6 +1,6 @@
 # Azure AI Foundry Agent Service：BYO VNET 部署与验证
 
-[English](GUIDE.md) · 返回 [README](../README-CN.md)
+[English](GUIDE.md) · 返回 [README](../README-CN.md) · [English README](../README.md)
 
 本文用 BYO VNET（Bring Your Own Virtual Network，自带虚拟网络）部署 Azure AI Foundry Agent Service 来实现网络隔离，并完成了端到端验证。内容包括部署脚本、验证工具、子网地址类别的测试结果、整理出的部署陷阱，以及对 Account / Project / Prompt Agent / Hosted Agent 各层网络隔离范围的深入分析。
 

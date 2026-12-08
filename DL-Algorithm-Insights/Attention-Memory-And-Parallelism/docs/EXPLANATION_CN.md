@@ -1,6 +1,6 @@
 # 从一块 KV Cache 到 32 张卡：把 Attention、5D 与 TP/DP/EP 一次讲全
 
-[English](EXPLANATION.md) · 返回 [README](../README-CN.md)
+[English](EXPLANATION.md) · 返回 [README](../README-CN.md) · [English README](../README.md)
 
 *Author: 魏新宇 (Xinyu Wei) | Microsoft AI Lead Senior System Engineer*
 

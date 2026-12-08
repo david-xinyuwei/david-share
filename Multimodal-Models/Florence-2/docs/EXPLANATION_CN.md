@@ -1,6 +1,6 @@
 # Florence2 在多种 CV 场景中的应用与微调
 
-[English](EXPLANATION.md) · 返回 [README](../README-CN.md)
+[English](EXPLANATION.md) · 返回 [README](../README-CN.md) · [English README](../README.MD)
 
 微软官方发布了 4 个版本的 Florence-2：
 ```text

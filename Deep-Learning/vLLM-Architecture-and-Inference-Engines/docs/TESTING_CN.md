@@ -1,6 +1,6 @@
 # 测试说明
 
-[English](TESTING.md) · 返回 [README](../README-CN.md)
+[English](TESTING.md) · 返回 [README](../README-CN.md) · [English README](../README.md)
 
 本页说明仓库里的离线检查能验证什么、怎么运行、每个测试类的具体断言，以及哪些验证必须依赖真实的 Azure GPU 环境。
 

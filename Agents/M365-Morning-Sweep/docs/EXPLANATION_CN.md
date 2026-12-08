@@ -1,6 +1,6 @@
 # M365 Morning Sweep Agent
 
-[English](EXPLANATION.md) · 返回 [README](../README-CN.md)
+[English](EXPLANATION.md) · 返回 [README](../README-CN.md) · [English README](../README.md)
 
 一个 AI 驱动的 executive assistant——通过 **Microsoft Graph API** 读取 M365 邮件、日历和 Teams 聊天，使用 **Azure OpenAI** 做结构化分析，生成每日简报：邮件优先级排序、带详细上下文的待办事项、联系人画像、关系网络映射、跨数据源智能洞察，以及可直接在 Dashboard 上编辑发送的 AI 草拟回复。
 
