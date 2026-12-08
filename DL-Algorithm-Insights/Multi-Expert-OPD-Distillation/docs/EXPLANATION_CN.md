@@ -1846,7 +1846,7 @@ OPD Run11 FINAL pass@10: 91/164 = 55.49%
 
 **Phase 6 关键假设：teacher 枯竭**。当续训 6944 个额外代码样本（Run 12）无法把 loss 推到 1.66 以下时，说明这个 student/data 组合下 7B Coder teacher 可能接近教学上限。更强结论需要把 Run 12 artifacts 放进 repo，并最好加入更强或更多样化 teacher 的对比。
 
-**Phase 7（SFT 对照实验）：跨域 SFT 导致 catastrophic forgetting。** 我们用同一 student 模型在相同类型的代码数据集（MBPP + CodeAlpaca）上跑了标准 SFT（无 teacher），测试了两个学习率。注意：SFT 实验的样本数（2477）比 OPD Run 11（2952）少约 19%（CodeAlpaca 采样量不同），其他超参也有差异（见下表）。这不是严格的消融实验，但回答了一个实际问题："用代码数据直接 SFT 能提升数学模型吗？"
+**Phase 7（SFT 对照实验）：跨域 SFT 导致 catastrophic forgetting。** 我们用同一 student 模型在相同类型的代码数据集（MBPP + CodeAlpaca）上跑了标准 SFT（无 teacher），测试了两个学习率。注意：SFT 实验的样本数（2477）比 OPD Run 11（2952）少约 16%（CodeAlpaca 采样量不同），其他超参也有差异（见下表）。这不是严格的消融实验，但回答了一个实际问题："用代码数据直接 SFT 能提升数学模型吗？"
 
 | 方法 | LR | Greedy pass@1 | Pass@10 | Δ Greedy vs Baseline | Δ pass@10 vs Baseline |
 |------|:---:|:---:|:---:|:---:|:---:|

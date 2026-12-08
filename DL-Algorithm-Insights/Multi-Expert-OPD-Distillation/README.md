@@ -10,7 +10,7 @@ Author: Xinyu Wei · [中文](README-CN.md)
 
 ## Purpose
 
-DeepSeek-V4 replaced its Stage 3 mixed reinforcement learning with On-Policy Distillation (OPD) to consolidate more than 10 domain-specialist models into a single production model ([DeepSeek-V4 Technical Report](https://huggingface.co/deepseek-ai/DeepSeek-V4-Pro/blob/main/DeepSeek_V4.pdf), Section 5.1). Teams maintaining multiple fine-tuned models face the same consolidation question: deploying N models multiplies inference cost, while weight merging and mixed RL can interfere across domains. Because no frontier lab has open-sourced its production OPD stack as of mid-2026, this project tests single-teacher OPD end to end on Azure H100 VMs using HuggingFace TRL `GKDTrainer` (`lmbda=1.0`, `beta=1.0`) across 12 training runs and plain SFT controls to answer five questions:
+DeepSeek-V4 replaced its Stage 3 mixed reinforcement learning with On-Policy Distillation (OPD) to consolidate more than 10 domain-specialist models into a single production model ([DeepSeek-V4 Technical Report](https://huggingface.co/deepseek-ai/DeepSeek-V4-Pro/blob/main/DeepSeek_V4.pdf), Section 5.1). Teams maintaining multiple fine-tuned models face the same consolidation question: deploying N models multiplies inference cost, while weight merging and mixed RL can interfere across domains. Because no frontier lab has open-sourced its production OPD stack as of mid-2026, this project tests single-teacher OPD end to end on Azure H100 VMs using HuggingFace TRL `GKDTrainer` (`lmbda=1.0`, `beta=1.0`) across 11 training runs and plain SFT controls to answer five questions:
 
 1. Does a single-GPU TRL `GKDTrainer` OPD loop work out of the box on a same-family 1.5B math pair (`DeepSeek-R1-Distill-Qwen-1.5B` with `hbx/JustRL-DeepSeek-1.5B`), and what stops it?
 2. After fixing bf16 logit overflow and TRL generation overrides, does a 4x larger same-family teacher (`Qwen2.5-Math-7B-Instruct` to `Qwen2.5-Math-1.5B-Instruct`) improve GSM8K accuracy?
@@ -112,7 +112,25 @@ Phase 7 tested standard supervised fine-tuning (no teacher, cross-entropy on dat
 | SFT v2 (standard LR, 2,477 samples) | `2e-5` | 28.66% | 53.66% | -5.49 pp | -3.05 pp |
 | OPD Run 11 (2,952 samples) | `5e-7` | 36.59% | 61.59% | +2.44 pp | +4.88 pp |
 
-Limit: Phase 7 is a practical comparison rather than a strict mechanism-isolation ablation — SFT v2 used 2,477 samples (19% fewer than Run 11's 2,952), 1 x H100 (effective batch 4 vs. 8), `max_grad_norm=1.0` (vs. `0.5`), `warmup_ratio=0.03`, and a cosine schedule (vs. linear). Isolating on-policy sampling from teacher logits alone would require a hyperparameter-matched offline-distillation control.
+Limit: Phase 7 is a practical comparison rather than a strict mechanism-isolation ablation — SFT v2 used 2,477 samples (Run 11 used 2,952, 19% more), 1 x H100 (effective batch 4 vs. 8), `max_grad_norm=1.0` (vs. `0.5`), `warmup_ratio=0.03`, and a cosine schedule (vs. linear). Isolating on-policy sampling from teacher logits alone would require a hyperparameter-matched offline-distillation control.
+
+### Time and cost
+
+| Stage | Where it ran | Time measured | Cost at list price |
+|---|---|---|---|
+| Offline tests (step 1, 24 tests) | your machine | under 1 second | no Azure charge |
+| Runs 1 to 6: GSM8K OPD training, each stopped before the end of its epoch (Phases 1 and 2) | 1 × NVIDIA H100 NVL, Azure NC40 (`Standard_NC40ads_H100_v5`) | 26, 4, 19, 43, 35 and 23 minutes; 150 minutes in total | 17.45 USD (East US) |
+| Run 7e: GSM8K OPD training with the 7B teacher, 63 steps (Phase 3) | the same NC40 VM | 50.9 minutes | 5.92 USD (East US) |
+| Run 8: MATH-500 OPD training, stopped at step 12 (Phase 3) | the same NC40 VM | 14 minutes | 1.63 USD (East US) |
+| Run 9: cross-domain OPD training on MBPP, 54 steps (Phase 4) | the same NC40 VM | 54 minutes | 6.28 USD (East US) |
+| GSM8K evaluations of Runs 5, 6 and 7e; HumanEval evaluation of Run 9 | the same NC40 VM | not recorded | 6.98 USD per hour (East US) |
+| Run 11: cross-domain OPD training, 738 steps (Phase 5) | 2 × NVIDIA H100 NVL, Azure `Standard_NC80adis_H100_v5` | 358.0 minutes (5 h 58 min) | 83.29 USD (East US) |
+| Run 11 HumanEval evaluations, greedy and pass@10 | the same NC80 VM | not recorded | 13.96 USD per hour (East US) |
+| Run 12 continuation training, v3 evaluator re-runs and SFT v1 training (Phases 6 and 7) | not recorded | not recorded | VM size not recorded |
+| SFT v2 training (Phase 7) | 1 × H100; VM size not recorded | 12.2 minutes | VM size not recorded |
+| Figure regeneration (step 4) | your machine | not recorded | no Azure charge |
+
+Where these come from: the times of Runs 1 to 8 are the `duration_minutes` fields of [data/experiment_results.json](data/experiment_results.json); Run 9's 54 minutes and Run 11's 358.0 minutes (log line `Done in 358.0min`) are in [docs/EXPLANATION.md](docs/EXPLANATION.md#phase-5--scaled-cross-domain-opd-triangulated-positive-signal-run-11); the SFT v2 time is `elapsed_min` = 12.17 in [data/sft_v2_meta.json](data/sft_v2_meta.json). Both JSON files are Git LFS objects. [data/run11_train_script.py](data/run11_train_script.py) and [data/sft_v2_train_script.py](data/sft_v2_train_script.py) start their timer right before `trainer.train()`, so the Run 11 and SFT v2 times leave out dataset and model loading. The offline-test time comes from running `python -m unittest discover -s tests` on 8 December 2026 (24 tests in 0.488 seconds). The project names the VM of Phases 1 to 4 only as NC40 and resized it to NC80 for Run 11; NC40 in the [NCads H100 v5 series](https://learn.microsoft.com/en-us/azure/virtual-machines/sizes/gpu-accelerated/ncadsh100v5-series) is `Standard_NC40ads_H100_v5`, with 1 H100 NVL. Prices are list prices from the Azure Retail Prices API, Linux pay-as-you-go, read on 8 December 2026: 6.98 USD per hour for `Standard_NC40ads_H100_v5` and 13.96 USD per hour for `Standard_NC80adis_H100_v5`. The project records no region, so the table uses East US. The figures leave out storage, network, model and dataset downloads, and the time the VMs ran idle between runs. The ~$98 for Run 11 in Result 3 is the project's own estimate at about 15 USD per hour and includes about 30 minutes of evaluation that no file in this repository records ([docs/EXPLANATION.md](docs/EXPLANATION.md#cost-analysis)).
 
 ## How OPD Compares with Other Multi-Expert Methods
 

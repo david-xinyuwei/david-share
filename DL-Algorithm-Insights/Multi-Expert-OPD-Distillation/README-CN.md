@@ -10,7 +10,7 @@
 
 ## 目的
 
-DeepSeek-V4 在第 3 阶段用 On-Policy Distillation（OPD）完全替代了混合强化学习（Mixed RL），将 10 个以上的领域专家模型融合为单一生产模型（[DeepSeek-V4 技术报告](https://huggingface.co/deepseek-ai/DeepSeek-V4-Pro/blob/main/DeepSeek_V4.pdf) 第 5.1 节）。持有多个微调模型的工程团队面临同样的问题：分别部署 N 个模型会带来 N 倍推理成本，而权重合并或混合 RL 又容易引发跨领域干扰。截至 2026 年中，尚无前沿实验室开源其生产级 OPD 训练栈，因此本项目在 Azure H100 虚拟机上用 HuggingFace TRL `GKDTrainer`（`lmbda=1.0`，`beta=1.0`）完成了 12 轮训练及普通 SFT 对照实验，回答以下 5 个问题：
+DeepSeek-V4 在第 3 阶段用 On-Policy Distillation（OPD）完全替代了混合强化学习（Mixed RL），将 10 个以上的领域专家模型融合为单一生产模型（[DeepSeek-V4 技术报告](https://huggingface.co/deepseek-ai/DeepSeek-V4-Pro/blob/main/DeepSeek_V4.pdf) 第 5.1 节）。持有多个微调模型的工程团队面临同样的问题：分别部署 N 个模型会带来 N 倍推理成本，而权重合并或混合 RL 又容易引发跨领域干扰。截至 2026 年中，尚无前沿实验室开源其生产级 OPD 训练栈，因此本项目在 Azure H100 虚拟机上用 HuggingFace TRL `GKDTrainer`（`lmbda=1.0`，`beta=1.0`）完成了 11 轮训练及普通 SFT 对照实验，回答以下 5 个问题：
 
 1. 单卡 TRL `GKDTrainer` 的 OPD 循环在同家族 1.5B 数学模型配对（`DeepSeek-R1-Distill-Qwen-1.5B` 与 `hbx/JustRL-DeepSeek-1.5B`）上能否直接跑通？是什么阻碍了它？
 2. 修复 bf16 logit 溢出与 TRL 生成参数覆盖后，换用 4 倍规模的同家族教师（`Qwen2.5-Math-7B-Instruct` 教 `Qwen2.5-Math-1.5B-Instruct`）能否提升 GSM8K 准确率？
@@ -112,7 +112,25 @@ Phase 7 在同一学生模型和同一 v3 HumanEval 评测器上测试了两种�
 | SFT v2（标准学习率，2,477 样本） | `2e-5` | 28.66% | 53.66% | -5.49 pp | -3.05 pp |
 | OPD Run 11（2,952 样本） | `5e-7` | 36.59% | 61.59% | +2.44 pp | +4.88 pp |
 
-边界说明：Phase 7 是实践对比而非严格的机制隔离消融——SFT v2 样本数 2,477 比 Run 11 的 2,952 少 19%，使用单卡 H100（有效 batch 4 对比 8）、`max_grad_norm=1.0`（对比 `0.5`）、`warmup_ratio=0.03` 与 cosine 调度（对比 linear）。若要严格分离 on-policy 采样与教师 logits 的独立贡献，仍需超参完全对齐的离线蒸馏对照。
+边界说明：Phase 7 是实践对比而非严格的机制隔离消融——SFT v2 样本数 2,477（Run 11 为 2,952，多 19%），使用单卡 H100（有效 batch 4 对比 8）、`max_grad_norm=1.0`（对比 `0.5`）、`warmup_ratio=0.03` 与 cosine 调度（对比 linear）。若要严格分离 on-policy 采样与教师 logits 的独立贡献，仍需超参完全对齐的离线蒸馏对照。
+
+### 耗时与费用
+
+| 阶段 | 运行位置 | 实测耗时 | 按目录价计算的费用 |
+|---|---|---|---|
+| 离线测试（第 1 步，24 项测试） | 本机 | 不到 1 秒 | 不产生 Azure 费用 |
+| Run 1 至 Run 6：GSM8K OPD 训练，每轮都在 epoch 结束前停止（Phase 1、2） | 1 × NVIDIA H100 NVL，Azure NC40（`Standard_NC40ads_H100_v5`） | 26、4、19、43、35、23 分钟，合计 150 分钟 | 17.45 美元（East US） |
+| Run 7e：用 7B 教师做 GSM8K OPD 训练，63 步（Phase 3） | 同一台 NC40 虚拟机 | 50.9 分钟 | 5.92 美元（East US） |
+| Run 8：在 MATH-500 上做 OPD 训练，第 12 步中断（Phase 3） | 同一台 NC40 虚拟机 | 14 分钟 | 1.63 美元（East US） |
+| Run 9：在 MBPP 上做跨领域 OPD 训练，54 步（Phase 4） | 同一台 NC40 虚拟机 | 54 分钟 | 6.28 美元（East US） |
+| Run 5、6、7e 的 GSM8K 评测；Run 9 的 HumanEval 评测 | 同一台 NC40 虚拟机 | 未记录 | 每小时 6.98 美元（East US） |
+| Run 11：跨领域 OPD 训练，738 步（Phase 5） | 2 × NVIDIA H100 NVL，Azure `Standard_NC80adis_H100_v5` | 358.0 分钟（5 小时 58 分钟） | 83.29 美元（East US） |
+| Run 11 的 HumanEval 评测（greedy 与 pass@10） | 同一台 NC80 虚拟机 | 未记录 | 每小时 13.96 美元（East US） |
+| Run 12 续训、v3 评测器重跑和 SFT v1 训练（Phase 6、7） | 未记录 | 未记录 | 未记录 VM 规格 |
+| SFT v2 训练（Phase 7） | 1 × H100，未记录 VM 规格 | 12.2 分钟 | 未记录 VM 规格 |
+| 重绘图表（第 4 步） | 本机 | 未记录 | 不产生 Azure 费用 |
+
+数据来源：Run 1 至 Run 8 的耗时取自 [data/experiment_results.json](data/experiment_results.json) 的 `duration_minutes` 字段；Run 9 的 54 分钟和 Run 11 的 358.0 分钟（日志行 `Done in 358.0min`）见 [docs/EXPLANATION_CN.md](docs/EXPLANATION_CN.md#phase-5--扩规模跨域-opd三角验证正向信号run-11)；SFT v2 的耗时是 [data/sft_v2_meta.json](data/sft_v2_meta.json) 里的 `elapsed_min` = 12.17。这两个 JSON 文件都是 Git LFS 对象。[data/run11_train_script.py](data/run11_train_script.py) 和 [data/sft_v2_train_script.py](data/sft_v2_train_script.py) 在调用 `trainer.train()` 之前才开始计时，所以 Run 11 和 SFT v2 的耗时不含数据集和模型加载。离线测试的耗时来自 2026 年 12 月 8 日运行 `python -m unittest discover -s tests` 的结果（24 项测试，0.488 秒）。项目只把 Phase 1 至 4 的虚拟机记作 NC40，为跑 Run 11 把它升级到 NC80；[NCads H100 v5 系列](https://learn.microsoft.com/en-us/azure/virtual-machines/sizes/gpu-accelerated/ncadsh100v5-series)里的 NC40 是 `Standard_NC40ads_H100_v5`，带 1 张 H100 NVL。价格是 Azure Retail Prices API 的目录价（Linux，按需付费，2026 年 12 月 8 日读取）：`Standard_NC40ads_H100_v5` 每小时 6.98 美元，`Standard_NC80adis_H100_v5` 每小时 13.96 美元。项目没有记录区域，表中按 East US 计算。表中费用不含存储、网络、模型和数据集下载，也不含两次运行之间虚拟机空转的时间。结果 3 中 Run 11 的约 $98 是项目自己按每小时约 15 美元估算的，其中含约 30 分钟评测，本仓库没有文件记录这段时间（[docs/EXPLANATION_CN.md](docs/EXPLANATION_CN.md#成本分析)）。
 
 ## OPD 与其他多专家融合方法的对比
 
