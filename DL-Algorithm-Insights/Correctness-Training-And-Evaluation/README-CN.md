@@ -28,8 +28,8 @@
 按工作的先后顺序，3 个结果：
 
 1. [系统跑通不等于结论成立：精度、MTP、Online RL 与评测分母](#结果-1系统跑通不等于结论成立精度mtponline-rl-与评测分母)：SGLang `b0f860b8` 将 `ROCM_QUICK_REDUCE_QUANTIZATION=INT8` 枚举为 1，而 AITER `3f4ab482` 将 1 映射到 FP8 codec；commit `878fff156`（215 行新增、1 行删除）增加 opt-in HIP 非贪心验证器并完成 499 题运行（366 通过、133 失败、73.35%、平均 79.10 步）；Foundry Custom Code Training 在 `4×A100 80GB PCIe` 上跑完 Qwen3-14B 的 14 / 14 步 Online GRPO（128 prompts × 3 samples、5h41m，验证分 0.05565 到 0.05726）；32 × 141 GB（4,512 GB）下 671B FP8 模型 1 份 EP32 分片（权重 671 GB、KV 3,841 GB、占 85%）的算术 KV 是 4 副本（权重 2,684 GB、KV 1,828 GB、占 41%，相差 2,013 GB）的 2.1 倍，且在总显存少 27% 时仍比 32 × 192 GB（6,144 GB）4 副本（KV 3,460 GB）多 11%。
-2. [在 Azure H100 NVL 上用 CoDeC 检测 Benchmark 污染](#结果-2在-azure-h100-nvl-上用-codec-检测-benchmark-污染)：在单卡 H100 NVL 95 GB 上跑完 4 模型 × 5 Benchmark（共 20 组约 5 分钟，每项最多 200 样本），`Qwen2.5-3B-Instruct` 在 GSM8K 得 68.0%、AIME 得 61.1%、HumanEval 得 56.1%，对比 `Gemma-3-4B-IT` 在 GSM8K 仅 5.5%（尽管官方 GSM8K 0-shot 准确率 62.8%）、AIME 仅 5.6%，`Llama-3.2-3B-Instruct` 在 AIME 达 43.3%；Wikitext-103 正控制组全部落在 13.5% 至 35.0%（均低于 35%），MMLU-Pro 极差缩至 17.5 个百分点（GSM8K 为 62.5 个百分点），说明高 CoDeC 既非充分条件（原论文 GPT-OSS 20B 达 >99%）也非必要条件（Gemma 5.5%）。
-3. [用 Azure OpenAI GPT-4 作为成对裁判评估大语言模型](#结果-3用-azure-openai-gpt-4-作为成对裁判评估大语言模型)：在 `fka/awesome-chatgpt-prompts` 上用 `vllm` 生成（`max_model_len=1024`、`max_tokens=500`）并由 Azure OpenAI `GPT-4`（`2024-02-15-preview`、`timeout=30`）成对评判，章节输出截图记录 169 次有效评判中 `microsoft/Phi-3.5-mini-instruct` 胜 156 次（92.31%），`HuggingFaceTB/SmolLM-135M-Instruct` 胜 13 次（7.69%）。
+2. [在 Azure H100 NVL 上用 CoDeC 检测 Benchmark 污染](#结果-2在-azure-h100-nvl-上用-codec-检测-benchmark-污染)：在单卡 H100 NVL 95 GB 上跑完 4 模型 × 5 Benchmark（共 20 组约 5 分钟，每项最多 200 样本），`Qwen2.5-3B-Instruct` 在 GSM8K 得 68.0%、AIME 得 61.1%、HumanEval 得 56.1%，对比 `Gemma-3-4B-IT` 在 GSM8K 仅 5.5%（尽管官方 GSM8K 0-shot 准确率 62.8%）、AIME 仅 5.6%，`Llama-3.2-3B-Instruct` 在 AIME 达 43.3%；Wikitext-103 正控制组全部落在 13.5% 至 35.0%（均不高于 35.0%），MMLU-Pro 极差缩至 17.5 个百分点（GSM8K 为 62.5 个百分点），说明高 CoDeC 既非充分条件（原论文 GPT-OSS 20B 达 >99%）也非必要条件（Gemma 5.5%）。
+3. [用 Azure OpenAI GPT-4 作为成对裁判评估大语言模型](#结果-3用-azure-openai-gpt-4-作为成对裁判评估大语言模型)：在 `fka/awesome-chatgpt-prompts` 上用 `vllm` 生成（`max_model_len=1024`、`max_tokens=500`）并由 Azure OpenAI `GPT-4`（`2024-02-15-preview`、`timeout=30`）成对评判，章节输出截图记录 169 次有效评判中 `microsoft/Phi-3.5-mini-instruct` 胜 143 次（84.62%），`HuggingFaceTB/SmolLM-135M-Instruct` 胜 26 次（15.38%）。
 
 数据来源：结果 1 来自 2026 年 8 月 28 日首次提交的四篇原稿合并版 [`docs/EXPLANATION_CN.md`](docs/EXPLANATION_CN.md)（追踪 `sammysun0711/sglang` commit `878fff156` 与 `b0f860b8`、`ROCm/aiter` `3f4ab482`、`microsoft/agent-lightning` `d2c4d1f` 与 Foundry Custom Code Training 公开 commit `2a73df5e`）。结果 2 来自 Azure Korea Central `Standard_NC40ads_H100_v5` 实测（本仓最早提交 2026 年 6 月 15 日），记录在 [`Benchmark-Contamination-Detection/README-CN.md`](Benchmark-Contamination-Detection/README-CN.md)、[`Benchmark-Contamination-Detection/scripts/codec_experiment.py`](Benchmark-Contamination-Detection/scripts/codec_experiment.py) 与 [`Benchmark-Contamination-Detection/data/codec_results.json`](Benchmark-Contamination-Detection/data/codec_results.json)（论文来源 Zawalski et al., 2025, arXiv:2510.27055）。结果 3 来自 [`LLM-Judgment/`](LLM-Judgment/)（本仓最早提交 2026 年 6 月 15 日，脚本内嵌在 `LLM-Judgment/readme.md` 与 `README-CN.md`，输出截图保存在 `LLM-Judgment/images/`）。离线校验说明见 [`docs/TESTING_CN.md`](docs/TESTING_CN.md)。
 
@@ -75,21 +75,33 @@ meta-llama/Llama-3.2-3B-Instruct: wikipedia 35.0% (200, 11.4s) | gsm8k 31.0% (20
 
 ### 结果 3：用 Azure OpenAI GPT-4 作为成对裁判评估大语言模型
 
-<img src="LLM-Judgment/images/wx-f383bce18bd4.webp" width="900" alt="LLM-Judgment 章节保存的输出截图，显示 Model A wins: 13、Model B wins: 156、Total valid evaluations: 169、Model A win rate: 7.69%、Model B win rate: 92.31%。">
+<img src="LLM-Judgment/images/wx-f383bce18bd4.webp" width="900" alt="LLM-Judgment 章节的代码截图：model_a 设为 HuggingFaceTB/SmolLM-135M-Instruct，model_b 设为 microsoft/Phi-3.5-mini-instruct，由 Azure OpenAI GPT-4 当裁判，并以 split train 加载 fka/awesome-chatgpt-prompts。">
 
-<img src="LLM-Judgment/images/wx-9bf9dc20f12c.webp" width="900" alt="LLM-Judgment 章节保存的胜率柱状图 Model Comparison: Win Rates，对比 Model A 约 7.7% 与 Model B 约 92.3%。">
+<img src="LLM-Judgment/images/wx-9bf9dc20f12c.webp" width="900" alt="LLM-Judgment 章节保存的输出截图：Model A wins: 26、Model B wins: 143、Total valid evaluations: 169、Model A win rate: 15.38%、Model B win rate: 84.62%，下方是画出这两个胜率的柱状图 Model Comparison: Win Rates。">
 
-取自 [`LLM-Judgment/`](LLM-Judgment/) 的原始结果截图（`LLM-Judgment/images/wx-f383bce18bd4.webp` 与 `wx-9bf9dc20f12c.webp`）。该章节梳理了 3 种评判方式（成对比较、单一评估、基于参考评估）与 5 步设计流程，并在 `fka/awesome-chatgpt-prompts`（`split="train"`）上对比 `HuggingFaceTB/SmolLM-135M-Instruct`（Model A / `"0"`）与 `microsoft/Phi-3.5-mini-instruct`（Model B / `"1"`）：本地先用 `vllm` 生成回答（`gpu_memory_utilization=0.2`、`max_model_len=1024`、`temperature=0.0`、`top_p=0.95`、`max_tokens=500`），再异步调用 Azure OpenAI `GPT-4`（`api_version="2024-02-15-preview"`、`temperature=0.0`、`max_tokens=1`、`timeout=30`）打分。截图中的输出原文：
+两张截图都取自 [`LLM-Judgment/`](LLM-Judgment/)：选定两个模型和数据集的代码（`LLM-Judgment/images/wx-f383bce18bd4.webp`），以及打印的结果和柱状图（`wx-9bf9dc20f12c.webp`）。该章节梳理了 3 种评判方式（成对比较、单一评估、基于参考评估）与 5 步设计流程，并在 `fka/awesome-chatgpt-prompts`（`split="train"`）上对比 `HuggingFaceTB/SmolLM-135M-Instruct`（Model A / `"0"`）与 `microsoft/Phi-3.5-mini-instruct`（Model B / `"1"`）：本地先用 `vllm` 生成回答（`gpu_memory_utilization=0.2`、`max_model_len=1024`、`temperature=0.0`、`top_p=0.95`、`max_tokens=500`），再异步调用 Azure OpenAI `GPT-4`（`api_version="2024-02-15-preview"`、`temperature=0.0`、`max_tokens=1`、`timeout=30`）打分。截图中的输出原文：
 
 ```text
-Model A wins: 13
-Model B wins: 156
+Model A wins: 26
+Model B wins: 143
 Total valid evaluations: 169
-Model A win rate: 7.69%
-Model B win rate: 92.31%
+Model A win rate: 15.38%
+Model B win rate: 84.62%
 ```
 
 局限：章节开头表格称裁判仅通过 API 调用、不需要 GPU VM，但内嵌在 `LLM-Judgment/readme.md` 中的脚本会先用 `vllm.LLM` 在本地 GPU 上加载两个候选模型生成回答，再调用 Azure OpenAI 裁判接口。此外，脚本未交换 Model 0 / Model 1 位置以消除位置偏见，`prompts[:total_prompts * 2]` 在 Python 切片中不会翻倍列表长度，异常返回 `"-1"` 时未统计失败条数，原始运行日期与总耗时也未记录。
+
+### 耗时与费用
+
+| 阶段 | 运行位置 | 实测耗时 | 按目录价计算的费用 |
+|---|---|---|---|
+| 开启 HIP 非贪心修复后跑 499 题 Coding Agent 测试（结果 1，原稿 #6） | 运行 `sammysun0711/sglang` 分支的 ROCm（HIP）主机；未记录 GPU 型号和虚拟机规格 | 未记录 | 无法计价：未记录虚拟机规格 |
+| Qwen3-14B 的 Online GRPO 训练，14 / 14 步（结果 1，原稿 #7） | Microsoft Foundry Custom Code Training 任务，单节点 4 × A100 80GB PCIe | 5 小时 41 分钟（Foundry 任务） | 无法计价：来源只记录了 GPU，没有记录虚拟机规格 |
+| CoDeC 污染检测，4 模型 × 5 Benchmark 共 20 组（结果 2，第 2 步） | 1 × NVIDIA H100 NVL 95 GB，Azure Standard_NC40ads_H100_v5，Korea Central | 248.2 秒，约 4.1 分钟：20 组单组耗时之和（每组加载一个 Benchmark 并打分）；章节正文写 20 组共用约 5 分钟 GPU 时间；模型下载和加载时间未记录 | 0.65 美元（248.2 秒，每小时 9.423 美元，Korea Central） |
+| LLM-as-Judge 成对评判：先用 `vllm` 生成，再由 Azure OpenAI `GPT-4` 评判（结果 3，第 4 步） | 一块 CUDA GPU 跑 `vllm`（未记录 GPU 型号和虚拟机规格），加一个 Azure OpenAI `gpt-4` 部署 | 未记录 | 无法计价：未记录 GPU 虚拟机规格和 GPT-4 的 token 用量 |
+| 离线测试（第 1 步） | 本机；计时环境是 Windows 上的 Python 3.13.17 | 不到 1 秒：2026 年 12 月 8 日跑了 3 次，每次墙钟时间 0.16 到 0.25 秒 | 不产生 Azure 费用 |
+
+数据来源：499 题测试和 Foundry 任务记录在 [`docs/EXPLANATION_CN.md`](docs/EXPLANATION_CN.md)（原稿 #6 和原稿 #7）。该页没有记录 499 题测试的耗时和硬件；5h41m 的任务耗时和 4 × A100 80GB PCIe 单节点，来自原稿 #7 引用的公开仓库 commit `2a73df5e`。CoDeC 的耗时取自 [`Benchmark-Contamination-Detection/data/codec_results.json`](Benchmark-Contamination-Detection/data/codec_results.json) 中的 20 个 `time_seconds` 值，与 [`Benchmark-Contamination-Detection/README-CN.md`](Benchmark-Contamination-Detection/README-CN.md) 实验日志里的单组耗时一致；硬件和区域取自该页的实验配置。[`LLM-Judgment/`](LLM-Judgment/) 没有记录运行日期、耗时、GPU 和 token 数。离线测试的耗时来自 2026 年 12 月 8 日运行 3 次 `python -m unittest discover -s tests` 的计时。每小时价格是 Standard_NC40ads_H100_v5 在 Korea Central 的 Linux 按需目录价，取自 Azure Retail Prices API，读取日期为 2026 年 12 月 8 日。费用不含存储、网络、模型下载和加载、虚拟机准备和空闲时间，也不含 Azure OpenAI 的 token 费用。原稿 #3（读代码）和原稿 #12（算术推导）没有运行任务，所以不列行。
 
 ## 操作步骤
 

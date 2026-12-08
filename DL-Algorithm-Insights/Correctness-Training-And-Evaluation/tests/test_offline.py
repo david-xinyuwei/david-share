@@ -296,13 +296,13 @@ class WorkedFormulaTests(unittest.TestCase):
         self.assertEqual(round(sum(table["Llama-3.2-3B-Instruct"]) / 5), 35)
 
     def test_llm_judgment_win_rate_arithmetic(self) -> None:
-        # Values recorded in LLM-Judgment/images/wx-f383bce18bd4.webp.
-        model_a_wins = 13
-        model_b_wins = 156
+        # Values printed in LLM-Judgment/images/wx-9bf9dc20f12c.webp.
+        model_a_wins = 26
+        model_b_wins = 143
         total_judgments = 169
         self.assertEqual(model_a_wins + model_b_wins, total_judgments)
-        self.assertEqual(f"{model_a_wins / total_judgments * 100:.2f}%", "7.69%")
-        self.assertEqual(f"{model_b_wins / total_judgments * 100:.2f}%", "92.31%")
+        self.assertEqual(f"{model_a_wins / total_judgments * 100:.2f}%", "15.38%")
+        self.assertEqual(f"{model_b_wins / total_judgments * 100:.2f}%", "84.62%")
 
     def test_router_flip_and_kv_storage_bytes(self) -> None:
         # Source #3: 0.0002 numerical delta flips Top-1 from Expert A to Expert B; BF16=2B vs FP8=1B.
@@ -411,9 +411,9 @@ class EvidenceParityTests(unittest.TestCase):
         codec_nums = _extract_numbers(_read("Benchmark-Contamination-Detection/README.md"))
         self.assertEqual(sorted(r2_nums - codec_nums), [], f"Result 2 numbers not in CoDeC chapter: {r2_nums - codec_nums}")
 
-        # Result 3 numbers must exist either in LLM-Judgment/readme.md or the verified screenshot output (13, 156, 169, 7.69, 92.31).
+        # Result 3 numbers must exist either in LLM-Judgment/readme.md or the verified screenshot output (26, 143, 169, 15.38, 84.62).
         r3_nums = _extract_numbers(items[2])
-        judge_nums = _extract_numbers(_read("LLM-Judgment/readme.md")) | {"13", "156", "169", "7.69", "92.31"}
+        judge_nums = _extract_numbers(_read("LLM-Judgment/readme.md")) | {"26", "143", "169", "15.38", "84.62"}
         self.assertEqual(sorted(r3_nums - judge_nums), [], f"Result 3 numbers not in LLM-Judgment chapter/screenshot: {r3_nums - judge_nums}")
 
 
