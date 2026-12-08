@@ -57,7 +57,7 @@
 
 - **实测时间与区域：** 全部 25 次实测均于 2026-09-22 至 2026-10-18 在 Azure East US 2 完成，使用 `gpt-5.4-mini`、Azure CLI 2.88.0、`azd` 1.34.1 与 Python 3.13（以记录为准）。
 - **截至 2026-10-23 的成熟度：** A（2026-09-23 GA）、B（2026-06 GA）和 C（AKS Pod Sandboxing 2025-11-18 GA，`agent-sandbox` v0.5.2 开源）均已公开可用；D 处于私有预览，需向产品组申请开通与示例；E 在自有 Gen2 VM 上运行开源 E2B Embed（`588e5b9`）。
-- **数字口径与适用边界：** 这些是在不同 agent 容器和客户端位置上的小样本现场实测（n=3 到 n=20），不是相同容器基准测试，也不是 SLA。
+- **数字口径与适用边界：** 这些是在不同 agent 容器和客户端位置上的小样本现场实测（n=1 到 n=20），不是相同容器基准测试，也不是 SLA。
 - **计费资源与清理：** 部署会产生计费的 Azure 资源（D 保底 <!--v:d.cost_floor.value-->0.484<!--/v--> USD/h；E 单 VM 保底 <!--v:e.cost_floor.value-->0.344<!--/v--> USD/h）；下线命令列在[操作步骤](#操作步骤)末尾，仅在资源所有者批准后执行。
 
 ## 实现效果
@@ -65,11 +65,11 @@
 按上方问题的顺序，4 个结果：
 
 1. [各路径的 micro-VM 隔离边界与节点归属](#结果-1各路径的-micro-vm-隔离边界与节点归属)：4 条路径的实测读回显示 guest 内核分别为 <!--v:a.isolation.guest_kernel-->6.12.8+<!--/v-->（A）、<!--v:c.isolation.guest_kernel-->6.6.137.mshv1-1.azl3<!--/v-->（C）和 <!--v:e.h.isolation.guest_kernel-->6.1.177+<!--/v-->（E），D 的 Kata 节点内核为 <!--v:d.node_kernel.value-->6.6.137.mshv2-2.azl3<!--/v-->，B 为 Learn 文档说明的每会话 VM 级隔离。
-2. [沙箱创建、恢复与替换耗时](#结果-2沙箱创建恢复与替换耗时)：不挂外部卷时，创建到就绪中位数分别为 <!--v:e.ci.create.median-->0.08<!--/v--> s（E）、<!--v:a.nv.create.median-->1.35<!--/v--> s（A）、<!--v:b.sess.create.median-->6.69<!--/v--> s（B）、<!--v:d.pod_ready.range-->8–10<!--/v--> s（D，镜像已缓存）和 <!--v:c.n.apply_ready.median-->16.45<!--/v--> s（C）；恢复到就绪中位数分别为 <!--v:e.ci.resume.median-->0.64<!--/v--> s（E）、<!--v:a.nv.resume.median-->1.22<!--/v--> s（A）和 <!--v:c.p.resume_ready.median-->15.93<!--/v--> s（C）。
+2. [沙箱创建、恢复与替换耗时](#结果-2沙箱创建恢复与替换耗时)：不挂外部卷时，创建到就绪中位数分别为 <!--v:e.ci.create.median-->0.08<!--/v--> s（E）、<!--v:a.nv.create.median-->1.35<!--/v--> s（A）、<!--v:b.sess.create.median-->6.69<!--/v--> s（B）、<!--v:d.pod_ready.range-->8–10<!--/v--> s（D，镜像已缓存，6 个 pod 的范围）和 <!--v:c.n.apply_ready.median-->16.45<!--/v--> s（C）；恢复到就绪中位数分别为 <!--v:e.ci.resume.median-->0.64<!--/v--> s（E）、<!--v:a.nv.resume.median-->1.22<!--/v--> s（A）和 <!--v:c.p.resume_ready.median-->15.93<!--/v--> s（C）。
 3. [存储、内存快照与容量上限](#结果-3存储内存快照与容量上限)：A 不挂 Blob 卷时对话保住 3/3（挂卷后创建中位数升至 <!--v:a.create.median-->24.25<!--/v--> s），C 挂 Blob PVC 不增加可测启动耗时（<!--v:c.p.apply_ready.median-->16.46<!--/v--> s 对比 <!--v:c.n.apply_ready.median-->16.45<!--/v--> s），D 每个 `Standard_D4s_v5` 节点最多放 <!--v:d.capacity.per_node-->5<!--/v--> 个会话，E 每个 2 GiB 沙箱占 <!--v:e.h.reserve.per_sandbox-->1024<!--/v--> 个大页（`HUGEPAGES=4096` 放 <!--v:e.h.reserve.fit-->3<!--/v--> 个，`HUGEPAGES=8448` 放 <!--v:e.s.reserve.fit-->8<!--/v--> 个）。
 4. [全部 25 次实测记录与边界](#结果-4全部-25-次实测记录与边界)：2026-09-22 至 2026-10-18 在 East US 2 完成 A–E 共 25 次脱敏实测，保底费用为 <!--v:d.cost_floor.value-->0.484<!--/v--> USD/h（D）和 <!--v:e.cost_floor.value-->0.344<!--/v--> USD/h（E）。
 
-数据来源：所有数字都由 [`evidence/runs/`](evidence/runs/) 中 25 份脱敏 JSON 运行记录重建到 [`evidence/measurements.json`](evidence/measurements.json)，并与 [`evidence/claims.json`](evidence/claims.json) 校验；每次实测的输入原文、明细表与边界见 [VALIDATION_CN.md](VALIDATION_CN.md#实测记录)，离线验证套件说明见 [docs/TESTING_CN.md](docs/TESTING_CN.md)。
+数据来源：所有数字都由 [`evidence/runs/`](evidence/runs/) 中 31 份脱敏 JSON 运行记录重建到 [`evidence/measurements.json`](evidence/measurements.json)，并与 [`evidence/claims.json`](evidence/claims.json) 校验；每次实测的输入原文、明细表与边界见 [VALIDATION_CN.md](VALIDATION_CN.md#实测记录)，离线验证套件说明见 [docs/TESTING_CN.md](docs/TESTING_CN.md)。
 
 看结果时要用到的几个词：
 
@@ -172,6 +172,21 @@ B 的“每会话一个、VM 级隔离”是 `SOURCE_FACT`，不是本地读回�
 - D 是私有预览，它的行为（会话落地、空闲回收、各项限制和时延）可能变化，接入需要产品组的示例和开通。
 - 没有测的：B 的平台何时回收空闲会话（只在等待结束后读了一次状态），A 和 B 的 pod 或宿主机丢失（两个服务都没有注入这种故障的接口），由 Foundry 治理的 agent 按任务调用 ACA 沙箱（微软在 GA 后介绍的模式），E2B 的多节点方案 Bring Your Own Cloud 和 private cloud，官方 Azure Terraform 模块用新盘替换实例（我们订阅的存储账户策略阻止了部署），以及整台 E2B VM 或其磁盘丢失。
 - 成本：D 的两节点保底费用为两个 `Standard_D4s_v5` 节点加 AKS Standard 层 <!--v:d.cost_floor.value-->0.484<!--/v--> USD/h；E 的单 VM 保底费用为一台 `Standard_D4ds_v7` VM、一个 Standard 静态公网 IP 加一块 50 GB Premium SSD P6 磁盘，按 East US 2 零售价为 <!--v:e.cost_floor.value-->0.344<!--/v--> USD/h。构建 `code-interpreter-v1` 需要比 50 GB 更大的系统盘（我们用的是 128 GB），费用更高，上面的价格没有算进去。`e-2026-10-18-ci-scale` 所用的 `Standard_D8ds_v7` 仅 VM 本身的零售价为 0.653 USD/h（East US 2，2026-10-18）。请按你自己的价格核算。
+
+### 耗时与费用
+
+| 阶段 | 运行位置 | 实测耗时 | 按目录价计算的费用 |
+|---|---|---|---|
+| 离线测试（第 1 步，`python -m pytest -q`） | 工作站：Windows，Git Bash，Python 3.13.17 | 不到 15 s：跑了 3 次，每次 215 个测试全部通过，用时 13.0–13.2 s（2026-12-09） | 不产生 Azure 费用 |
+| 共享底座（第 2 步，`module-01/setup.sh`） | Azure East US 2：带 `gpt-5.4-mini`（GlobalStandard，容量 50）的 Foundry 项目、APIM BasicV2、ACR Standard、Storage、Key Vault、一个托管身份和 Defender for AI；没有 VM | 3 分钟（2026-09-27） | 未计价：没有 VM 规格，这些服务也不在所用价目表里 |
+| C：镜像、AKS、Kata 节点池和 Sandbox（第 3 步） | East US 2 的 AKS Free 层：系统节点池 1 × `standard_d4ads_v7`，Kata 节点池 1 × `Standard_D4s_v3`（自动扩缩 1–10 个节点） | 准备 600 s + 私有终结点 168 s + apply 44.9 s（2026-09-27） | 未计价：`standard_d4ads_v7` 和 `Standard_D4s_v3` 不在所用价目表里 |
+| A：sandbox group、VNet 连接、磁盘镜像、卷和沙箱（第 4 步） | East US 2 的 ACA Sandboxes，服务托管；沙箱 `1000m` CPU / `2048Mi` | group 90 s + VNet 9.6 s + 镜像 21.9 s + 卷 3.6 s + 创建 21.5 s（2026-09-27） | 未计价：没有 VM 规格，ACA Sandboxes 也不在所用价目表里 |
+| B：初始化并部署 hosted agent（第 5 步） | East US 2 的 Foundry Agent Service，微软托管；代码部署，远程构建 | `azd ai agent init` 38.4 s + gateway 路由的 `azd deploy` 161 s；改用 direct 路由的第二次部署用了 100 s（2026-09-27） | 未计价：没有 VM 规格，Foundry Agent Service 也不在所用价目表里 |
+| D：绑定现有 AKS 并部署 agent（第 6 步） | East US 2 的现有 AKS，节点为 `Standard_D4s_v5` | 角色分配约 120 s + `azd provision` 522 s + `azd deploy` 212 s（现场记录，控制台输出没有保留） | 未计价：`Standard_D4s_v5` 不在所用价目表里 |
+| E：在新 VM 上安装 E2B Embed 并构建 `code-interpreter-v1`（第 7 步） | East US 2 可用区 2 的 1 × `Standard_D8ds_v7`（8 vCPU、32 GiB、128 GB Standard HDD 系统盘） | 1494 s：Docker Engine 42 s，`docker compose up` 215 s，写入 `project_limits` 并等待 301 s，克隆并准备构建环境 7 s，构建模板 929 s（2026-10-18） | 未计价：`Standard_D8ds_v7` 不在所用价目表里 |
+| [结果 4](#结果-4全部-25-次实测记录与边界) 的 25 次实测 | East US 2。A：ACA Sandboxes；B：Foundry Agent Service；C：第 3 步的 AKS；D：`Standard_D4s_v5` Kata 节点；E：host a、b、c 为 `Standard_D4ds_v7`，host d 为 `Standard_D8ds_v7` | 没有按阶段记录；每次实测自己的计时见 [VALIDATION_CN.md](VALIDATION_CN.md#实测记录) | 未计价：没有记录集群和 VM 各运行了多少小时 |
+
+数据来源：离线测试的耗时是 2026-12-09 在本目录运行 `python -m pytest -q` 测得的。各阶段耗时取自运行记录 [`abc-2026-09-27/foundation.json`](evidence/runs/abc-2026-09-27/foundation.json)、[`c-aks-agent-sandbox-2026-09-27/run.json`](evidence/runs/c-aks-agent-sandbox-2026-09-27/run.json)、[`a-aca-2026-09-27/setup-and-wake.json`](evidence/runs/a-aca-2026-09-27/setup-and-wake.json)、[`b-hosted-agent-2026-09-27/run.json`](evidence/runs/b-hosted-agent-2026-09-27/run.json)、[`d-byoaks-2026-09-22/field.json`](evidence/runs/d-byoaks-2026-09-22/field.json) 和 [`e-e2b-2026-10-18/ci-scale.json`](evidence/runs/e-e2b-2026-10-18/ci-scale.json)；实测所用的主机取自 [`d-byoaks-2026-09-29/bench.json`](evidence/runs/d-byoaks-2026-09-29/bench.json)、[`e-e2b-2026-10-15/multi.json`](evidence/runs/e-e2b-2026-10-15/multi.json) 和 [`e-e2b-2026-10-17/ci-agent.json`](evidence/runs/e-e2b-2026-10-17/ci-agent.json)。所用价目表来自 Azure Retail Prices API，Linux 按需计费，2026-12-08 读取；它只收录 GPU VM 规格，所以上面这些规格在表里都没有价格。本仓库自己记录的 `Standard_D4s_v5`、`Standard_D4ds_v7` 和 `Standard_D8ds_v7` 的 East US 2 零售价，见上方边界里的“成本”一条和 [VALIDATION_CN.md](VALIDATION_CN.md#边界目录与资料)。这些数字不含存储、网络、步骤之间的空闲时间、实测期间集群和 VM 的运行时长，也不含 `gpt-5.4-mini` 的 token 费用。
 
 ## 操作步骤
 
