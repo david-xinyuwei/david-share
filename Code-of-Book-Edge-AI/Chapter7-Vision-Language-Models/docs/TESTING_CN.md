@@ -40,4 +40,4 @@ OK
 
 - **实时 GPU 推理、量化与微调。** 离线测试不执行 CUDA 算子、`flash_attention_2`、vLLM 引擎、ONNX Runtime GenAI 会话或 BiomedParse 模型前向/反向传播。
 - **远端下载与外部资产。** 测试不访问 Hugging Face Hub、Burberry 商品图片 URL、Weights & Biases、`microsoft/BiomedParse`、`biomedparse_v2.ckpt` 或 CT-AMOS NIfTI/NPZ 文件。
-- **保留未改的源文件已知缺陷。** `7.3.3_biomedparse_2d_key_snippets.py` 与 `7.3.4_finetune_3d_core.py` 省略的导入/变量、`samples/7.3.3_biomedparse_2d_data_layout.txt` / `finetune_2d.py` / 2D 日志之间的样本数与轮次差异、`finetune_3d.py` 与 `visualize_3d.py` 之间的左右肾上腺标签 ID 对调，以及 `projects/BiomedParse-Fine-Tuning/finetune_3d.py` 第 302、329 行未加引号的 f-string 变量名均仅如实记录，未改动原始文件。
+- **保留未改的源文件已知缺陷。** `7.3.3_biomedparse_2d_key_snippets.py` 与 `7.3.4_finetune_3d_core.py` 省略的导入/变量、`samples/7.3.3_biomedparse_2d_data_layout.txt` / `finetune_2d.py` / 2D 日志之间的样本数与轮次差异、`finetune_3d.py` 与 `visualize_3d.py` 之间的左右肾上腺标签 ID 对调，以及 `projects/BiomedParse-Fine-Tuning/finetune_3d.py` 第 318、348 行未加引号的 f-string 变量名均仅如实记录，未改动原始文件。
