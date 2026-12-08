@@ -143,7 +143,7 @@
       "decision": "USE",
       "language": "en",
       "generator": "tools/build_layout_figure.py --fiveway data/mi300x-fiveway/fiveway_20261103-160700/summary.json",
-      "sha256": "ec367aee9a09af6dd35f35fcfe8a05aadb57c2acd873f474243e73ca11faee9e",
+      "sha256": "91020fb65864fea6a25bc00bda66a394c713ef0c63683501f3e4478bb383afdc",
       "width": 1960,
       "height": 1130,
       "bound_to": [
@@ -166,11 +166,19 @@
       "does_not_prove": "No unmeasured DP/PD performance, production tail latency, business quality, or universal strategy ranking.",
       "rendered_png": {
         "asset": "images/mi300x-fiveway-topology-en.png",
-        "sha256": "700d630ddc1f9282dd596454a5ec60686e70e8de427099b77b8da95f665e2336",
+        "sha256": "b6e9cd8f0c9b28d21296e3d41479a0c6f25f53400ed77c2c830051c53314cb25",
         "width": 3920,
         "height": 2260,
-        "rendered_from_svg_sha256": "ec367aee9a09af6dd35f35fcfe8a05aadb57c2acd873f474243e73ca11faee9e"
-      }
+        "rendered_from_svg_sha256": "91020fb65864fea6a25bc00bda66a394c713ef0c63683501f3e4478bb383afdc"
+      },
+      "corrections": [
+        {
+          "date": "2026-12-09",
+          "change": "TP16 + EP status label NOT_RUN -> \"Generation and measurements completed\"; nothing else in the drawing changed; PNG re-rendered with render_png",
+          "reason": "data/mi300x-fiveway/fiveway_20261103-160700/summary.json records strategy tep with status PASS; the label predated that run",
+          "note": "The committed generator draws a different layout for this summary (--fiveway --check fails before and after this correction), so the drawing was corrected in place instead of regenerated."
+        }
+      ]
     },
     {
       "asset": "images/mi300x-fiveway-topology-zh.svg",
@@ -178,7 +186,7 @@
       "decision": "USE",
       "language": "zh",
       "generator": "tools/build_layout_figure.py --fiveway data/mi300x-fiveway/fiveway_20261103-160700/summary.json",
-      "sha256": "7fd6ce3fc7fc04890b567345e54553707e6b88c5f720c52ec4ec2b703f0b0383",
+      "sha256": "91b857048e8eb6a32fd0686f36497c4d99e4873eb8ad23627c3c2e7a35d1e2aa",
       "width": 1960,
       "height": 1130,
       "bound_to": [
@@ -201,11 +209,19 @@
       "does_not_prove": "No unmeasured DP/PD performance, production tail latency, business quality, or universal strategy ranking.",
       "rendered_png": {
         "asset": "images/mi300x-fiveway-topology-zh.png",
-        "sha256": "c84d350d5edb617ce8b800eae31c052d27a89004d6f12331d3f77cbdcc5bd890",
+        "sha256": "d44c471ca2b0a278c1936a441e10c826d15f19f664bed5493e0528cc72133585",
         "width": 3920,
         "height": 2260,
-        "rendered_from_svg_sha256": "7fd6ce3fc7fc04890b567345e54553707e6b88c5f720c52ec4ec2b703f0b0383"
-      }
+        "rendered_from_svg_sha256": "91b857048e8eb6a32fd0686f36497c4d99e4873eb8ad23627c3c2e7a35d1e2aa"
+      },
+      "corrections": [
+        {
+          "date": "2026-12-09",
+          "change": "TP16 + EP status label NOT_RUN -> \"完成本轮生成与测量\"; nothing else in the drawing changed; PNG re-rendered with render_png",
+          "reason": "data/mi300x-fiveway/fiveway_20261103-160700/summary.json records strategy tep with status PASS; the label predated that run",
+          "note": "The committed generator draws a different layout for this summary (--fiveway --check fails before and after this correction), so the drawing was corrected in place instead of regenerated."
+        }
+      ]
     },
     {
       "asset": "images/mi300x-fiveway-performance-en.svg",

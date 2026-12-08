@@ -630,7 +630,7 @@ MXFP4 是 OCP 定义的 FP4 块缩放格式，每 32 个数共享一组缩放。
 
 共同设置：`--gpu-memory-utilization 0.92`、`--max-model-len 32768`、`--max-num-seqs 32`、`--max-num-batched-tokens 4096`、BF16 KV、Triton MoE 和 `ROCM_AITER_FA`。沿用 AMD 配方关闭 prefix caching、启用 chunked prefill；不使用推测解码。跨节点通信沿用已验证的 `NCCL_NET_GDR_LEVEL=0`，经主机内存中转，不是 GPU Direct RDMA 测试。
 
-<img src="images/mi300x-fiveway-topology-zh.png" width="980" alt="2026-11-03 轮的测试拓扑图：TP16 和 TP8 × PP2 标为已完成，TP16 + EP 标为 NOT RUN（运行汇总记为 PASS），另有 DP、PD 的边界">
+<img src="images/mi300x-fiveway-topology-zh.png" width="980" alt="2026-11-03 轮的测试拓扑图：TP16、TP8 × PP2 和 TP16 + EP 各画在 Azure 虚拟机节点 0 和节点 1 上，均标为完成本轮生成与测量；底部说明框写出 DP + EP（Muse ROCm 校验器要求 DP1）和 PD 分离（显存预算容不下两个完整 BF16 模型池）未做性能测试的原因">
 
 原创实测拓扑图，由 [图形生成器](tools/build_layout_figure.py)读取[本轮汇总](data/mi300x-fiveway/fiveway_20261103-160700/summary.json)。Azure VM 图标保持官方原图；观察重点是 TP 组是否跨节点、PP 在哪里切层、EP 是否启用，以及两项未运行性能测试的原因。图不替代原始日志。
 
