@@ -22,6 +22,10 @@
 
 实测结论见[实现效果](#实现效果)，本地离线复算及在自有 GPU 上复现推理或再适配见[操作步骤](#操作步骤)。架构图、固定参数、兼容性边界与文件清单见[架构与边界](#架构与边界)，离线测试明细见 [docs/TESTING_CN.md](docs/TESTING_CN.md)。
 
+<img src="experiments/20260906-qwen38/images/test-flow-cn.png" width="900" alt="推理对比的测试环境：客户端用相同的请求访问单张 H100 NVL 上的 vLLM 0.28.0，Qwen3.8-27B 每次只以基线、MTP、DFlash 中的一种方式服务；DFlash 模式下由 DFlash 2 draft model 提供候选，目标模型验证；流式响应记录下来，由 EvalPlus 和 Math-Verify 评分，再按组汇总。">
+
+图里画的是 2026-09-06 推理对比的测试环境，对应问题 1 和问题 2。客户端固定题目、采样参数和并发，用相同的请求访问单张 H100 NVL 上的一个 vLLM 0.28.0 服务；Qwen3.8-27B 每次只以基线、MTP、DFlash 三种方式中的一种运行。只有 DFlash 模式会加载 DFlash 2 draft model，它提出的候选 token 由目标模型验证。流式响应留下完整回答、输出 token 和客户端计时；EvalPlus 和 Math-Verify 给答案评分并统计截断，逐组记录再汇总成性能与质量结果。问题 3 和问题 4 的微调与 draft model 训练流程另有一张图，见[架构与测试环境](#架构与测试环境)。这是原创的解释图。
+
 开始之前要知道 5 点：
 
 1. **测试日期与硬件。** 推理对比（`qwen38-quality-20260906`）执行于 2026-09-06；draft model 再适配执行于 2026-09-09 至 2026-09-10，设置 B 的服务吞吐于 2026-09-13 复测（Round 5）、2026-09-14 按提示块与并发最高 16 扩测（Round 6）；6 段推理启动命令于 2026-09-15 逐字复现。全部实测均在单张 H100 NVL（95,830 MiB 显存）上完成，引擎与核心依赖为 vLLM 0.28.0、torch 2.13.0、transformers 5.17.0。
@@ -268,7 +272,7 @@ draft model 从 `incoai/Qwen3.8-27B-DFlash2`（版本 `dedf8df6`）继续训练�
 训练分为两个阶段，不能把目标 LoRA 的 loss 与 draft model loss 混为一条曲线。
 
 - **目标 LoRA：** [finetune_target.py](experiments/20260909-drafter-adaptation/source/round4/finetune_target.py) 的 `DomainDataset` 把问题部分的 label 设为 `-100`；`out.loss` 只监督回答与结束 token，更新 LoRA 参数。
-- **draft model backbone：** 冻结微调后的目标模型及其 embedding、输出头。`anchor_loss()` 对每个块的七个待预测位置计算交叉熵，靠前位置权重更高。本次记录为 `block=8`、`gamma=7.0`。
+- **draft model backbone：** 冻结微调后的目标模型及其 embedding、输出头。`anchor_loss()` 对每个块的七个待预测位置计算交叉熵，靠前位置权重更高。2026-09-09 至 2026-09-10 的训练记录为 `block=8`、`gamma=7.0`。
 - **selector：** `selector_loss()` 在 backbone 的 top-k 候选上做教师强制训练，用真实前驱 token 与候选后继 token 的配对分数调整排序。真实 token 不在 top-k 时，该位置不参与 selector loss。输入 hidden/logits 已 `detach()`，这项 loss 只更新 selector；backbone 仍由自身 loss 更新。
 
 对块内待预测位置 $k=1,\ldots,7$，本次骨干损失是：
@@ -414,7 +418,7 @@ Round 5 的极差只覆盖计时抖动。为了看换一批提示后增益是否
 
 **设置 B：** 同文本成对测量显示命中率与联合前缀接受长度提高，vLLM 服务端计数和吞吐也同向提高。这是一次联合训练的结果，没有隔离 selector 训练的独立贡献。Round 5 在新会话上复测三条服务路线各 4 次，再训 draft model 在并发 1/4/8 上分别高出发布版 9.1% / 7.8% / 8.5%，三档极差均不重叠；与 Round 4 单次测量的 +9.2% / +8.0% 相差不超过 0.25 个百分点。两次共用权重、提示、seed 与引擎参数，确定性 greedy 解码让它们必然相近，因此这是跨会话可复现，不是独立复制。两个 draft model 在并发 1 下的输出 40/40 逐字相同：推测解码接受的每个 token 都是目标模型自己的 argmax，draft model 只改变验证步数，不改变输出；不应期待换 draft model 会改变答案。Round 6 再把 200 条提示切成 5 块各测一次：增益在 20 个块×并发格中全为正，但 Round 4/5 用的那 40 条处于偏高一端，五块均值为 +6%～+9%，单块最低 +2.1%。**对外引用应用这个均值与范围，而不是 Round 5 的 +9%。**
 
-基座对照另属跨文本诊断：发布版 draft model 在基座目标上的首位命中为 0.720、联合前缀接受长度为 3.24。该对照的输出与微调目标不同，不能接到成对比较中当作“恢复比例”。40 条输出检查中，基座平均生成 252 个 token、39 条触及 256 上限；微调目标平均 119 个 token。token 级重复 4-gram 比例分别为 0.054 和 0.021。这些差异是混淆因素，不是已经验证的命中变化原因。
+基座对照另属跨文本诊断：发布版 draft model 在基座目标上的首位命中为 0.720、联合前缀接受长度为 3.24。该对照的输出与微调目标不同，不能接到成对比较中当作“恢复比例”。40 条输出检查中，基座平均生成 255 个 token、39 条触及 256 上限；微调目标平均 121 个 token。token 级重复 4-gram 比例分别为 0.064 和 0.017。这些差异是混淆因素，不是已经验证的命中变化原因。
 
 **保留反向结果。** 设置 B 的 HF 参考路径 `dflash_generate` 在 40 条提示的一次运行中，发布版 draft model 端到端接受长度为 3.12，再训 draft model 为 2.91，方向与成对测量及 vLLM 服务结果相反。40 条中没有逐字相同的输出；这使该结果不能作为同文本配对，但不构成忽略它的理由。
 
@@ -441,6 +445,26 @@ HF 与 vLLM 的接受长度还存在跨引擎差距。两者未在相同批处�
 - **跨会话重复运行（Round 5，2026-09-13）：** 同一批 40 条中文提示在两次 server 启动（A 轮与 B 轮顺序反转）、每格 4 次观测下，再训相对发布版的平均吞吐增益为 +9.1%（并发 1）、+7.8%（并发 4）和 +8.5%（并发 8），各档并发极差均不重叠。并发 1 下发布版与再训 draft model 输出 40/40 逐字一致，不开推测与发布版推测解码 21/40 一致。
 - **不重叠提示块与最高 16 并发（Round 6，2026-09-14）：** 将 200 条中文留出提示切分为 5 个 40 条提示块（b0–b4）并测试并发 1、4、8、16，全部 20 格增益均为正，五块均值分别为 +7.7% / +8.1% / +6.1% / +9.2%，单块最低 +2.1%。相对自回归的五块均值加速比，发布版从并发 1 的 1.81× 衰减到并发 16 的 1.36×，再训版从 1.96× 变为 1.49×。并发 1 下 greedy 推测与自回归逐字一致数为每块 21/24/20/21/21（每块 40 条，即 20–24/40），发布版与再训在每块均为 40/40。
 - **未验证的 thinking 模式：** 同日对 block 0 尝试 `enable_thinking=true`、`max_tokens=2048` 时，客户端返回空 `content` 且 `reasoning_content` 为 0 字符（`CLIENT_RETRIEVED_NO_TEXT`），文件保留在 [results/round6/vllm/](experiments/20260909-drafter-adaptation/results/round6/vllm/)，不支撑任何 thinking 模式结论。
+
+### 耗时与费用
+
+| 阶段 | 运行位置 | 实测耗时 | 按目录价计算的费用 |
+|---|---|---|---|
+| 推理对比的阶段 C、G、S（2026-09-06） | 1 × H100 NVL | 各组实测耗时合计 29,116.01 秒（8.1 小时）：C 928.51 秒，G 387.09 秒，S 27,800.41 秒；阶段 F 未执行 | 未计价：没有记录 VM 规格 |
+| 用 EvalPlus 和 Math-Verify 给 1,920 份回答评分 | 未记录 | 未记录 | 未计价 |
+| 从 medical-o1-reasoning-SFT 切分数据（Round 3 和 Round 4） | 1 × H100 NVL | 设置 A：2 秒；设置 B 与英文 200 条提示集：9 秒 | 未计价：没有记录 VM 规格 |
+| 目标模型 LoRA 微调（Round 3 和 Round 4） | 1 × H100 NVL | 设置 A：3,600.4 秒（1.0 小时，250 个优化步）；设置 B：7,561.1 秒（2.1 小时，500 个优化步） | 未计价：没有记录 VM 规格 |
+| 目标输出筛查与发布版 draft model 测量（Round 3 和 Round 4） | 1 × H100 NVL | 设置 A：23 分 8 秒；设置 B：32 分 27 秒 | 未计价：没有记录 VM 规格 |
+| 语料生成：微调后的目标模型生成 1,200 条回答（Round 3 和 Round 4） | 1 × H100 NVL | 设置 A：29 分 51 秒；设置 B：32 分 38 秒 | 未计价：没有记录 VM 规格 |
+| draft model 与 selector 训练，2 个 epoch（Round 3 和 Round 4） | 1 × H100 NVL | 设置 A seed 20260908：2,320 步用时 23 分 31 秒；设置 B：2,398 步用时 24 分 29 秒；设置 A seed 1 和 seed 2：两次合计 47 分 21 秒 | 未计价：没有记录 VM 规格 |
+| 评估训练后的 draft model（Round 3 和 Round 4） | 1 × H100 NVL | 设置 A：29 分 2 秒；设置 B：15 分 40 秒；在英文 200 条提示上比较发布版与三个种子：10 分 47 秒 | 未计价：没有记录 VM 规格 |
+| 导出、安装 vLLM 并测三条服务路线（Round 3 和 Round 4） | 1 × H100 NVL | 设置 A：安装与三条路线共 14 分 20 秒，此前的合并与导出没有结束标记。设置 B：13 分 50 秒（导出 36 秒，安装 3 分 40 秒，三条路线 9 分 34 秒） | 未计价：没有记录 VM 规格 |
+| 服务复测与提示块扩测（Round 5 和 Round 6，2026-09-13 和 2026-09-14） | 1 × H100 NVL | 总耗时未记录；客户端测量窗口合计 Round 5 为 1,066.03 秒（17.8 分钟），Round 6 为 1,565.38 秒（26.1 分钟），不含 server 启动 | 未计价：没有记录 VM 规格 |
+| 复现推理服务步骤 3 至 5（2026-09-15） | 1 × H100 NVL（95,830 MiB） | 安装与下载未记录；`/v1/models` 分别在 135 秒、96 秒、105 秒后就绪；每条路线一条请求分别用时 14 秒、6 秒、4 秒（基线、MTP7、DFlash 2-7） | 未计价：没有记录 VM 规格 |
+| 离线测试（步骤 1） | 本机，不需要 GPU | 不到 10 秒：2026-12-09 实测 14 个测试用时 6.5 秒（Windows，Python 3.13） | 不产生 Azure 费用 |
+| 验收程序与拒绝路径测试（步骤 2） | 本机，不需要 GPU | 不到 2 分钟：2026-12-09 实测 CI 的四条命令共 110 秒；独立重算命令未计时 | 不产生 Azure 费用 |
+
+数据来源：推理对比的耗时取自 [run.json](experiments/20260906-qwen38/evidence/run.json) 的 `measured_group_wall_s`，从每组第一个请求发出算到最后一个响应结束。Round 3（设置 A，2026-09-09）和 Round 4（设置 B 及英文 seed 1、seed 2，2026-09-09 至 2026-09-10）的耗时，是 [phase_a.log](experiments/20260909-drafter-adaptation/logs/round3/phase_a.log)、[phase_b.log](experiments/20260909-drafter-adaptation/logs/round3/phase_b.log)、[phase_c.log](experiments/20260909-drafter-adaptation/logs/round3/phase_c.log)、[round4_initial.log](experiments/20260909-drafter-adaptation/logs/round4/round4_initial.log) 和 [round4.log](experiments/20260909-drafter-adaptation/logs/round4/round4.log) 中相邻两个 UTC 阶段标记的间隔；微调耗时取自 [adapter_v2_summary.json](experiments/20260909-drafter-adaptation/results/round3/training/adapter_v2_summary.json) 和 [adapter_zh_summary.json](experiments/20260909-drafter-adaptation/results/round4/training/adapter_zh_summary.json) 的 `wall_clock_seconds`。Round 5 和 Round 6 的测量窗口，是 [results/round5/vllm/](experiments/20260909-drafter-adaptation/results/round5/vllm/) 和 [results/round6/vllm/](experiments/20260909-drafter-adaptation/results/round6/vllm/) 中每档并发 `wall_seconds` 的合计。复现耗时取自 [replay-summary.json](experiments/20260906-qwen38/evidence/readme-replay-20260915/replay-summary.json) 的 `ready_s` 和 `client_s`。离线测试的耗时是 2026-12-09 为本页实测的。这些记录把 GPU 主机称作 VM，但没有写 Azure VM 规格和区域，所以每一行都不计价；需要计价时，价格取自 Azure Retail Prices API（Linux 按需付费，2026 年 12 月 8 日读取）。以上耗时不含模型下载、VM 启停、已记录阶段之间的空闲时间（Round 4 两份日志之间的 4 小时 55 分，以及 Round 3 合并与导出缺少结束标记的部分）、存储和网络。
 
 ## 架构与边界
 
@@ -627,13 +651,13 @@ MTP、DFlash 算法及发布版权重属于上游工作；本仓库贡献的是�
 
 | 顺序 | 在哪里 | 做什么 | 命令 | 大约用时 |
 |---|---|---|---|---|
-| 1 | 本机 | 稀疏检出代码并运行顶层离线测试 | `git clone --filter=blob:none --sparse ...`、`python -m unittest discover -s tests -v` | 未记录 |
+| 1 | 本机 | 稀疏检出代码并运行顶层离线测试 | `git clone --filter=blob:none --sparse ...`、`python -m unittest discover -s tests -v` | 测试不到 10 秒；检出未记录 |
 | 2 | 本机 | 运行两个实验的验收程序、拒绝路径测试与独立重算 | `validate_report.py`、`unittest discover`、`analyze_results.py --groups` | 未记录 |
 | 3 | H100 NVL 主机 | 创建 Python 3.12 推理虚拟环境并下载固定版本权重（约 59.4 GB） | `pip install vllm==0.28.0 torch==2.13.0 transformers==5.17.0`、`hf download` | 未记录 |
 | 4 | H100 NVL 服务端终端 | 一次启动一条 vLLM 路线（基线、MTP7 或 DFlash 2-7） | `python -I -B -m vllm.entrypoints.openai.api_server "${COMMON[@]}" ...` | 96 秒至 135 秒至 `/v1/models` 就绪（2026-09-15 复现） |
-| 5 | H100 NVL 客户端终端 | 发送已记录的 `request-examples.json` 流式请求 | `curl --fail-with-body ... http://127.0.0.1:18080/v1/chat/completions` | 未记录（每条路线 1 条请求） |
-| 6 | H100 NVL 主机 | 微调目标 LoRA、生成语料、训练 draft model 与 selector、重载并评估 | `finetune_target.py`、`generate_responses.py`、`train_drafter.py`、`analyze_predictability.py` | draft 训练每步 0.61 秒（2,320–2,398 步）；全程总耗时未记录 |
-| 7 | H100 NVL 主机 | 导出 vLLM draft 权重与合并后目标模型、逐条服务并测吞吐 | `export_drafter_for_vllm.py`、`vllm.entrypoints.openai.api_server`、`vllm_client_bench.py` | 未记录 |
+| 5 | H100 NVL 客户端终端 | 发送已记录的 `request-examples.json` 流式请求 | `curl --fail-with-body ... http://127.0.0.1:18080/v1/chat/completions` | 每条路线 1 条请求用时 4 秒至 14 秒（2026-09-15 复现） |
+| 6 | H100 NVL 主机 | 微调目标 LoRA、生成语料、训练 draft model 与 selector、重载并评估 | `finetune_target.py`、`generate_responses.py`、`train_drafter.py`、`analyze_predictability.py` | draft 训练每步 0.61 秒（2,320–2,398 步）；各阶段耗时见[耗时与费用](#耗时与费用) |
+| 7 | H100 NVL 主机 | 导出 vLLM draft 权重与合并后目标模型、逐条服务并测吞吐 | `export_drafter_for_vllm.py`、`vllm.entrypoints.openai.api_server`、`vllm_client_bench.py` | 设置 B 用时 13 分 50 秒，见[耗时与费用](#耗时与费用) |
 
 前置条件：
 
