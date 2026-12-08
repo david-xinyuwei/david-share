@@ -5,6 +5,7 @@
 [![GitHub stars](https://img.shields.io/github/stars/david-xinyuwei/david-share?style=for-the-badge)](https://github.com/david-xinyuwei/david-share/stargazers)
 [![GitHub issues](https://img.shields.io/github/issues/david-xinyuwei/david-share?style=for-the-badge)](https://github.com/david-xinyuwei/david-share/issues)
 [![License](https://img.shields.io/github/license/david-xinyuwei/david-share?style=for-the-badge)](LICENSE)
+[![LinkedIn](https://img.shields.io/badge/LinkedIn-Xinyu%20Wei-0A66C2?style=for-the-badge)](https://www.linkedin.com/in/xinyu-wei-947a0b105/)
 
 **Hands-on projects on building AI agents and on training, serving and measuring the models behind them, mostly on Azure**
 
@@ -14,7 +15,7 @@
 
 ## 🌟 Overview
 
-This repository collects the hands-on work of **Xinyu Wei (魏新宇)**, Microsoft AI Lead Senior System Engineer, in two connected areas:
+This repository collects the hands-on work of **[Xinyu Wei (魏新宇)](https://www.linkedin.com/in/xinyu-wei-947a0b105/)**, AI Global Black Belt at Microsoft, in two connected areas:
 
 - **AI agents**: building, hosting and operating agents on Microsoft Foundry and Azure, the model APIs and gateways they call, voice agents, retrieval and MCP.
 - **Deep learning**: fine-tuning and reinforcement learning, inference optimization, precision and quantization, GPU selection on NVIDIA and AMD hardware, multimodal models, and one-topic algorithm explainers.
