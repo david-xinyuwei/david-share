@@ -100,6 +100,17 @@ Offline inspection covers every file in `Code-of-Book/Chapter5` without calling 
 
 All 14 offline tests in [`tests/test_offline.py`](tests/test_offline.py) pass using only the Python standard library; see [`docs/TESTING.md`](docs/TESTING.md) for the full test breakdown.
 
+### Time and cost
+
+| Stage | Where it ran | Time measured | Cost at list price |
+|---|---|---|---|
+| Offline tests: the 14 `unittest` tests (step 1) | local machine, Python 3 standard library only; measured with Python 3.13.17 on Windows 11 | under 1 second: 200, 155 and 172 milliseconds in 3 runs on 8 December 2026, Python start-up included | no Azure charge |
+| Install the notebook packages with `pip install -r requirements.txt` (step 2) | local machine | not recorded | no Azure charge |
+| Run the section 5.2.4 RAG notebook: index `故宫简介.pdf`, answer 3 questions, compute 4 Ragas metrics (step 3, cells 1–10) | local machine + Azure OpenAI, with the chat and embedding deployments named in `.env.example` (`gpt4-turbo`, `text-embedding-3-small`); Azure region not recorded | not recorded | not priced: no run, token count or token price is recorded |
+| Run the section 5.3.2 listing notebook: 6 prompt functions (step 4, cells 1–16) | local machine + the Azure OpenAI chat deployment set in `azure.env`; Azure region not recorded | not recorded | not priced: no run, token count or token price is recorded |
+
+Where these come from: the offline-test times were measured on 8 December 2026 by running the step 1 command `python -m unittest discover -s tests -v` 3 times on the 14 tests of [`tests/test_offline.py`](tests/test_offline.py); `unittest` itself reported 21 to 49 milliseconds for the tests. The `git clone` and `git lfs pull` of step 1 were not timed. Steps 2 to 4 have no recorded time: [`rag-langchain.ipynb`](5.2.4-RAG-Example/doc/rag-langchain.ipynb) and [`listing.ipynb`](5.3.2-Listing-Example/listing.ipynb) keep no saved outputs and this folder holds no run log, so no duration, token count, Azure region or price is recorded. VM prices would come from the Azure Retail Prices API (Linux pay-as-you-go, read 8 December 2026), but no step runs on an Azure VM, so none is used. The table does not include storage, network traffic, package downloads, idle time, or the Azure OpenAI chat and embedding tokens of steps 3 and 4.
+
 ## Steps
 
 These steps pull the chapter files, run the 14 offline tests, and prepare both notebooks to run against your Azure OpenAI deployments.

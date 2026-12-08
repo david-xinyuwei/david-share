@@ -100,6 +100,17 @@ AZURE_EMBEDDING_MODEL="text-embedding-3-small"
 
 [`tests/test_offline.py`](tests/test_offline.py) 中的 14 项离线测试仅使用 Python 标准库且全部通过，完整测试说明见 [`docs/TESTING_CN.md`](docs/TESTING_CN.md)。
 
+### 耗时与费用
+
+| 阶段 | 运行位置 | 实测耗时 | 按目录价计算的费用 |
+|---|---|---|---|
+| 离线测试：14 项 `unittest` 测试（第 1 步） | 本地机器，只用 Python 3 标准库；实测环境为 Windows 11 上的 Python 3.13.17 | 不到 1 秒：2026 年 12 月 8 日跑了 3 次，分别为 200、155 和 172 毫秒，含 Python 启动时间 | 不产生 Azure 费用 |
+| 用 `pip install -r requirements.txt` 安装 notebook 依赖（第 2 步） | 本地机器 | 未记录 | 不产生 Azure 费用 |
+| 运行 5.2.4 节 RAG notebook：为 `故宫简介.pdf` 建索引、回答 3 个问题、计算 4 项 Ragas 指标（第 3 步，第 1–10 格） | 本地机器 + Azure OpenAI，对话部署和向量部署的名称写在 `.env.example` 中（`gpt4-turbo`、`text-embedding-3-small`）；未记录 Azure 区域 | 未记录 | 无法计价：没有运行记录、token 数和 token 价格 |
+| 运行 5.3.2 节 listing notebook：6 个提示词函数（第 4 步，第 1–16 格） | 本地机器 + `azure.env` 中配置的 Azure OpenAI 对话部署；未记录 Azure 区域 | 未记录 | 无法计价：没有运行记录、token 数和 token 价格 |
+
+数据来源：离线测试的耗时是 2026 年 12 月 8 日实测的。第 1 步的命令 `python -m unittest discover -s tests -v` 跑了 3 次，每次执行 [`tests/test_offline.py`](tests/test_offline.py) 中的 14 项测试；`unittest` 自己报告的测试耗时为 21 到 49 毫秒。第 1 步的 `git clone` 和 `git lfs pull` 没有计时。第 2 到 4 步没有耗时记录：[`rag-langchain.ipynb`](5.2.4-RAG-Example/doc/rag-langchain.ipynb) 和 [`listing.ipynb`](5.3.2-Listing-Example/listing.ipynb) 都没有保存输出，本目录也没有运行日志，所以没有记录耗时、token 数、Azure 区域或价格。虚拟机价格本应取自 Azure Retail Prices API（Linux，即用即付，2026 年 12 月 8 日读取），但没有一步运行在 Azure 虚拟机上，所以没有用到。表中不含存储、网络流量、依赖包下载和空闲时间，也不含第 3、4 步在 Azure OpenAI 上消耗的对话和向量 token。
+
 ## 操作步骤
 
 以下步骤用于拉取本章文件、运行 14 项离线测试，并准备两份 notebook 在你自己的 Azure OpenAI 部署上运行。
