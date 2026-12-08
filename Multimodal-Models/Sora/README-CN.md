@@ -16,9 +16,9 @@
 
 两个问题的答案在[实现效果](#实现效果)，细则见两章原文 [azure-api/README.md](azure-api/README.md) 与 [theory/readme.md](theory/readme.md)，离线测试说明见 [docs/TESTING_CN.md](docs/TESTING_CN.md)。要在本地跑离线检查或在自己的 Azure OpenAI 资源中调用 `sora-2`，按[操作步骤](#操作步骤)执行。
 
-<img src="theory/images/2.png" width="900" alt="来自 theory/images/2.png 的 Sora 训练流程图：Video Data 经 Visual Encoder（Video-VAE）进入 Latent Space，切分为 Spacetime Patches，并与经 GPT-4V 和 Text Tokenizer 处理的 Text Data 及 Positional Encoding 一起输入 Transformer Diffusion Training。">
+<img src="theory/images/2.png" width="900" alt="theory/images/2.png 中的配图：左侧是作者画的 Sora 训练中文流程图（原始视频、序列帧图片、时空潜空间特征 latent、spacetime patches、可训练时空向量 transformer token；GPT-4V 生成的视频描述转成文本描述向量；两路一起输入 Diffusion Transformers Training），右侧是 OpenAI Sora 技术报告“Language understanding”一节的原文，以及论文 Scalable Diffusion Models with Transformers 的 DiT 结构图。">
 
-图里画的是作者在 `theory/images/2.png` 中绘制的 Sora 训练流程：原始视频经 Video-VAE 压缩进入潜空间并切分为时空 patch；GPT-4V 改写后的文本描述经分词得到文本 token；两者加上位置编码后共同输入 Diffusion Transformer 进行扩散去噪训练。
+图里画的是 Sora 的训练流程，由作者整理在 `theory/images/2.png` 中。左侧流程图：原始视频先拆成序列帧图片，再转为时空潜空间特征（latent），然后转为 spacetime patches 和可训练的时空向量（transformer token）；GPT-4V 根据序列帧为视频生成规范化的描述，描述再转成文本描述向量；两路一起输入 Diffusion Transformer 训练。右侧是两段摘录：一段是 OpenAI 技术报告 [Video generation models as world simulators](https://openai.com/index/video-generation-models-as-world-simulators/) 中“Language understanding”一节，讲的是给训练视频重新生成字幕；另一段是论文 [Scalable Diffusion Models with Transformers](https://arxiv.org/abs/2212.09748) 的 DiT 结构图，图下是作者的标注“Stable Diffusion + 替换Unet 为 Dit”。流程图是作者画的，两段摘录出自上述来源。
 
 开始之前要知道三点：两章文件首次提交于 2026-06-15，仓库未记录实测日期、Azure 区域和生成耗时，[azure-api/README.md](azure-api/README.md) 中的 4 个示例视频链接为 `<resource-id>` 占位符；Python 客户端依赖 `requests>=2.31.0`，面向 Azure OpenAI `/openai/v1` 的 `sora-2` 视频接口（最新支持范围见官方 [Azure OpenAI 视频生成文档](https://learn.microsoft.com/azure/ai-foundry/openai/concepts/video-generation) 与 [OpenAI 视频生成指南](https://platform.openai.com/docs/guides/video-generation)）；[theory/readme.md](theory/readme.md) 仅提供中文全文，[tests/test_offline.py](tests/test_offline.py) 中的 19 项测试可在无 Azure 凭据环境下离线运行。
 
@@ -29,7 +29,7 @@
 1. [通过 4 个 v1 接口完成视频生成、轮询、下载与改编](#结果-1通过-4-个-v1-接口完成视频生成轮询下载与改编)：[azure-api/sora_client.py](azure-api/sora_client.py) 中的 `SoraVideoClient` 调用 `sora-2`（分辨率 `720x1280` 或 `1280x720`，时长 4、8 或 12 秒），每 20 秒轮询一次，按 8192 字节分块流式下载；文档记录的限制为最多 2 个并发任务、成片保留 24 小时可下载。
 2. [潜空间时空 Patch 与 DiT 去噪机制](#结果-2潜空间时空-patch-与-dit-去噪机制)：[theory/readme.md](theory/readme.md) 将 1 到 4 秒短视频生成模型与 Sora 对比，说明 Video-VAE 潜空间压缩、3D 时空 patch（例如 `8x8` 或 `16x16` 空间区域跨 2 到 4 帧）、约 20 到 30 次去噪步，以及原生多分辨率输出（`1920×1080`、`1080×1920`、`2048×858`；演示 1080p、15 s 长镜头）。
 
-数据来源：两章于 2026-06-15 首次提交的文件（未记录实时运行日期或 Azure 区域）。结果 1 来自 [azure-api/sora_client.py](azure-api/sora_client.py)、[azure-api/demo.py](azure-api/demo.py)、[azure-api/requirements.txt](azure-api/requirements.txt) 与 [azure-api/README.md](azure-api/README.md)，客户端接口契约已通过 [tests/test_offline.py](tests/test_offline.py) 离线验证（见 [docs/TESTING_CN.md](docs/TESTING_CN.md)）。结果 2 来自中文原理章 [theory/readme.md](theory/readme.md) 及三张作者示意图（[theory/images/1.png](theory/images/1.png)、[theory/images/2.png](theory/images/2.png)、[theory/images/3.png](theory/images/3.png)）。
+数据来源：两章于 2026-06-15 首次提交的文件（未记录实时运行日期或 Azure 区域）。结果 1 来自 [azure-api/sora_client.py](azure-api/sora_client.py)、[azure-api/demo.py](azure-api/demo.py)、[azure-api/requirements.txt](azure-api/requirements.txt) 与 [azure-api/README.md](azure-api/README.md)，客户端接口契约已通过 [tests/test_offline.py](tests/test_offline.py) 离线验证（见 [docs/TESTING_CN.md](docs/TESTING_CN.md)）。结果 2 来自中文原理章 [theory/readme.md](theory/readme.md) 及三张配图（[theory/images/1.png](theory/images/1.png)、[theory/images/2.png](theory/images/2.png)、[theory/images/3.png](theory/images/3.png)）。
 
 ### 结果 1：通过 4 个 v1 接口完成视频生成、轮询、下载与改编
 
@@ -57,9 +57,9 @@ Generated Files:
 
 [theory/readme.md](theory/readme.md) 对比了三类文生视频路线：逐帧扩展（代表：AnimateDiff，仅依据紧邻前一帧预测，长序列易漂移）、整段短视频生成（代表：Runway、Pika，按 1 到 4 秒片段训练，更长视频需要拼接），以及 Sora 的潜空间全局去噪与 Diffusion Transformer（DiT）架构。
 
-<img src="theory/images/1.png" width="900" alt="来自 theory/images/1.png 的作者示意图：5 个视频帧按空间网格切分，经视觉编码器压缩为 3D 时空 patch，再展平为一维 patch token 序列。">
+<img src="theory/images/1.png" width="900" alt="theory/images/1.png 截取的 OpenAI Sora 技术报告原图：7 帧视频叠在一起，经视觉编码器（Visual encoder）变成三维的时空 patch 块，再展平为一维序列；图下是报告原文，说先把视频压缩到低维潜空间，再把这个表示分解为时空 patch。">
 
-<img src="theory/images/3.png" width="900" alt="来自 theory/images/3.png 的作者中文流程图：展示 Sora 推理的七个环节——输入文字提示、文本向量化、随机初始化潜空间、切分转化 Patch-Token 序列、逐步去噪约 20 到 30 次、Video-VAE 整体解码为 RGB 帧、封装为 MP4 并加水印。">
+<img src="theory/images/3.png" width="900" alt="来自 theory/images/3.png 的作者中文流程图，Sora 推理共 6 个环节：输入文本、AI 扩展成标准描述、Sora 从噪点生成初始图像时空单元、基于现有时空图像单元推测下一单元、还原序列帧、输出视频；旁边是一段视频的 patch 和帧示例，画面是华丽大厅里涌起的巨浪。">
 
 [theory/readme.md](theory/readme.md) 给出的核心架构要点：
 
@@ -75,6 +75,18 @@ Generated Files:
 | 输出与损失函数 | CLS token + MLP 分类预测；交叉熵损失 | 噪声残差或潜空间更新方向；均方误差损失（MSE） |
 
 证据边界：[theory/readme.md](theory/readme.md) 为概念性架构解读，不含本地训练或推理实测数据；文中转述华尔街日报报道的 >20,000（原文写 >2 万）块 H100 算力规模未附原始链接。
+
+### 耗时与费用
+
+| 阶段 | 运行位置 | 实测耗时 | 按目录价计算的费用 |
+|---|---|---|---|
+| 离线测试（第 1 步） | 本机，只需要 Python 标准库；实测环境为 Windows 和 Python 3.13.17 | 不到 1 秒：2026 年 12 月 9 日跑了 6 次，unittest 每次报告 19 项测试用时 0.027 到 0.030 秒 | 不产生 Azure 费用 |
+| 安装 `requests`（第 2 步） | 本机 | 未记录 | 不产生 Azure 费用 |
+| 用 `demo.py` 创建视频、轮询状态并下载 MP4（结果 1，第 3 步） | 本机，调用 Azure OpenAI 上的 `sora-2` 部署；资源和区域未记录 | 未记录：本目录没有保存 API 调用日志或生成耗时 | 未记录：本目录没有记录 `sora-2` 的价格 |
+| 用 `demo.py` 改编生成好的视频（remix，结果 1，第 3 步） | 同一台机器和同一个 `sora-2` 部署 | 未记录 | 未记录 |
+| 在自己的脚本里调用 `SoraVideoClient`（第 4 步） | 本机，调用 Azure OpenAI 上的 `sora-2` 部署 | 未记录 | 未记录 |
+
+数据来源：离线测试的耗时是 2026 年 12 月 9 日为本节实测的：运行 6 次 `python -m unittest discover -s tests`（[tests/test_offline.py](tests/test_offline.py)），unittest 每次报告 0.027 到 0.030 秒，连同启动解释器为 0.41 到 0.49 秒。视频相关的阶段没有耗时：[azure-api/sora_client.py](azure-api/sora_client.py) 和 [azure-api/demo.py](azure-api/demo.py) 只打印进度，不保存日志；[azure-api/README.md](azure-api/README.md) 里的 4 个示例视频链接都是 `<resource-id>` 占位符。没有哪一步跑在 Azure 虚拟机上，所以 Azure Retail Prices API 的虚拟机目录价（Linux，按需付费，2026 年 12 月 8 日读取）不适用；本目录也没有记录 Azure OpenAI 资源、区域和 `sora-2` 的价格。结果 2（[theory/readme.md](theory/readme.md)）是概念性的原理章节，没有实际运行，所以表里没有这一行。未计入：创建和改编视频产生的 Azure OpenAI 费用、下载的 MP4 文件的存储，以及网络；本目录都没有记录。
 
 ## 操作步骤
 
