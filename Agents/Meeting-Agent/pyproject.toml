@@ -11,9 +11,9 @@ requires-python = ">=3.11"
 authors = [{ name = "Xinyu Wei" }]
 dependencies = [
   "azure-ai-agentserver-invocations==1.0.0b6",
-  "filelock==3.29.7",
+  "filelock==4.3.3",
   "openai==2.32.0",
-  "Pillow==12.3.0",
+  "Pillow==13.0.0",
   "pydantic==2.10.4",
   "python-pptx==1.0.2"
 ]

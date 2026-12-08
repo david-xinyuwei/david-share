@@ -1,7 +1,7 @@
 -r requirements.txt
 build==1.4.0
 httpx==0.28.1
-setuptools==83.0.0
+setuptools==84.2.1
 PyYAML==6.0.3
 pytest==9.0.3
 ruff==0.6.7

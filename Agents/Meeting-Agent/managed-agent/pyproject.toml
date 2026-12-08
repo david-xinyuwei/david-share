@@ -1,5 +1,5 @@
 [build-system]
-requires = ["setuptools==83.0.0", "wheel==0.46.2"]
+requires = ["setuptools==84.2.1", "wheel==0.46.2"]
 build-backend = "setuptools.build_meta"
 
 [project]
@@ -12,9 +12,9 @@ authors = [{ name = "Xinyu Wei" }]
 dependencies = [
   "azure-ai-agentserver-invocations==1.0.0b6",
   "azure-identity==1.25.3",
-  "filelock==3.29.7",
+  "filelock==4.3.3",
   "httpx==0.28.1",
-  "Pillow==12.3.0",
+  "Pillow==13.0.0",
   "pydantic==2.10.4",
   "PyYAML==6.0.3",
   "python-pptx==1.0.2"
