@@ -53,6 +53,17 @@ Next step: run `git lfs pull --include "Code-of-Book/Chapter1/**"` from the repo
 
 With `--require-hydrated`, the same pointer exited with status 2 and printed the pull command on `stderr`. After `git lfs pull`, the script checks that the file on disk is 1,583,080 bytes, matches SHA-256 `ba9d72d5edefd260631e3f6f08150413f108d686301915bc92563e5be44c30a2`, and starts with an MP4 `ftyp` header (`Status: hydrated`, exit code 0). All 14 checks in [`tests/test_offline.py`](tests/test_offline.py) passed on Python 3.13.17 (Windows 11); details are in [`docs/TESTING.md`](docs/TESTING.md).
 
+### Time and cost
+
+| Stage | Where it ran | Time measured | Cost at list price |
+|---|---|---|---|
+| Offline unit tests (step 1: `python -m unittest discover -s tests`, 14 tests) | your machine; measured on Windows 11 with Python 3.13.17 | under 1 second | no Azure charge |
+| Local asset inspection (step 2: `python examples/inspect_companion_asset.py`) | your machine | not recorded | no Azure charge |
+| Git LFS pull of the video (step 3: `git lfs pull --include "Code-of-Book/Chapter1/**"`) | repository root on your machine, downloading from GitHub LFS storage | not recorded | no Azure charge |
+| Pulled-video verification (step 4: `python examples/inspect_companion_asset.py --require-hydrated`) | your machine | not recorded | no Azure charge |
+
+Where these come from: the offline-test time was measured on 8 December 2026 by running `python -m unittest discover -s tests` in this folder three times on Windows 11 with Python 3.13.17; each run of the 14 tests in [`tests/test_offline.py`](tests/test_offline.py), Python start-up included, finished in under 1 second (test scope in [`docs/TESTING.md`](docs/TESTING.md)). No file in this folder records the time of steps 2 to 4, and the check on 8 December 2026 did not pull the video, so the download time of the 1,583,080-byte file is not known. No step creates an Azure resource, so no Azure list price (Azure Retail Prices API, Linux pay-as-you-go) applies. The figures do not include the clone and sparse checkout of step 1, the network transfer of the video in step 3, or opening the video in a player.
+
 ## Steps
 
 These steps fetch this chapter folder, run the offline tests, pull the Git LFS video, and verify the file on disk.
