@@ -130,6 +130,26 @@ No no no, this is my real answer: 中国熊猫的实际数量并非简单通过�
 
 边界：`projects/AIPC-Agent-Training/README.md` 目录树中列出的 `logs/` 文件夹未随副本打包，且该副本 README 中一处 `LlamaForCausalLM` JSON 配置块上方标题误标为 `Phi-3-mini-4k-instruct`。在 8 道评测题中，V1.4 在 IT 运维类问题上得分上升（AD 账号重置、CPU 排查、AI PC 对比均 `+3`），但在 `Deploy 7B model locally` 上下降 `-3`。
 
+### 耗时与费用
+
+| 阶段 | 运行位置 | 实测耗时 | 按目录价计算的费用 |
+|---|---|---|---|
+| §3.1.2 GPT-2 预训练与微调对比；§3.3.3 LoRA / QLoRA；§3.3.4 适配器合并 | 未记录 | 未记录 | 无价格：VM 规格未记录 |
+| `SmolLM-Full-Fine-Tuning` 副本：`HuggingFaceTB/SmolLM-135M` 全量 SFT 4000 步，再做 DPO 4000 步 | 未记录：副本没有写 GPU 型号和 VM 规格 | 未记录 | 无价格：VM 规格未记录 |
+| §3.2.2 Phi-4 SFT：LoRA，27,000 条训练数据，1 个 Epoch | 1 块 NVIDIA H100；这次训练的 VM 规格未记录 | 约 4 小时 | 无价格：VM 规格未记录 |
+| §3.2.2 Phi-4 GRPO：Unsloth 4-bit，10,000 条数据，250 步 | 未记录 | 未记录 | 无价格：VM 规格未记录 |
+| `LLM-RL-Training-and-Reasoning` 副本的 `scripts/`：在 `Qwen2.5-Coder-7B` 上训练嵌入式 C++ 代码生成，先做 SFT，再做 50 步 GRPO | NVIDIA H100 80GB；VM 规格未记录 | SFT 44 秒，GRPO 333 秒，合计约 6 分钟 | 无价格：VM 规格未记录 |
+| §3.4.2 vLLM 多 LoRA 服务：`meta-llama/Meta-Llama-3-8B`，以及 `Qwen/Qwen3-4B-Base` 上的 4 适配器副本 | 未记录 | 未记录：没有启动耗时、tokens/sec 或 TTFT | 无价格：VM 规格未记录 |
+| `AIPC-Agent-Training` 数据准备：850 条训练数据、50 条验证数据、100 对 DPO 数据 | 未记录 | 未记录 | 无价格：运行位置未记录 |
+| `AIPC-Agent-Training` 2026-03-13 的 SFT：850 条样本，3 个 Epoch | Azure `Standard_NC24ads_A100_v4`，NVIDIA A100 80GB PCIe | 15 分钟 | 0.92 美元（East US） |
+| `AIPC-Agent-Training` GRPO 第 1 轮（纯规则奖励）和第 2 轮（纯 GPT-5.2 评审） | Azure `Standard_NC24ads_A100_v4`，NVIDIA A100 80GB PCIe | 未记录 | 每小时 3.673 美元（East US） |
+| `AIPC-Agent-Training` GRPO 第 3 轮，混合奖励：200 条提示词，2 个 Epoch | Azure `Standard_NC24ads_A100_v4`，NVIDIA A100 80GB PCIe | 55 分钟 | 3.37 美元（East US） |
+| `AIPC-Agent-Training` 三轮 DPO：风格 33 对、反馈 33 对、代码 34 对，每轮 3 个 Epoch | Azure `Standard_NC24ads_A100_v4`，NVIDIA A100 80GB PCIe | 每轮 2 分钟，共 6 分钟 | 0.37 美元（East US） |
+| `AIPC-Agent-Training` 评测：8 道题 × 2 个模型，由 GPT-5.2 评分 | Azure `Standard_NC24ads_A100_v4`；评审模型为 Azure OpenAI 上的 GPT-5.2 | 5 分钟 | 虚拟机 0.31 美元（East US）；GPT-5.2 的 token 用量未记录 |
+| 离线测试（第 1 步） | 本机；实测环境为 Windows、Python 3.13.17 | 不到 1 秒：`Ran 19 tests in 0.037s`，墙钟时间 0.16 秒 | 无 Azure 费用 |
+
+数据来源：[`projects/AIPC-Agent-Training/EXPERIMENT-REPORT.md`](projects/AIPC-Agent-Training/EXPERIMENT-REPORT.md) 的页眉写明虚拟机是 Azure `Standard_NC24ads_A100_v4`，“Timing (A100 80GB)”表给出 `AIPC-Agent-Training` 各阶段的耗时；[`projects/AIPC-Agent-Training/README.md`](projects/AIPC-Agent-Training/README.md) 写明该项目的所有实验都在这台虚拟机上完成。`AIPC-Agent-Training` 有耗时的四个阶段合计 81 分钟，报告把总耗时写成约 80 分钟；按目录价共 4.96 美元（各行分别四舍五入，四行费用相加为 4.97 美元）。Phi-4 SFT 的耗时和嵌入式 C++ 训练的耗时写在 [`projects/LLM-RL-Training-and-Reasoning/README.md`](projects/LLM-RL-Training-and-Reasoning/README.md) 的“Phi-4 Thinks as DeepSeek-R1”和“Training results”两节，这两节写了 GPU 型号，没有写 Azure VM 规格。其他阶段在本目录没有留下日志、Notebook 输出或写明的耗时。离线测试的耗时是 2026 年 12 月 8 日运行第 1 步命令时测得的。价格取自 Azure Retail Prices API 的目录价（Linux 按需付费，2026 年 12 月 8 日读取）；报告没有写 Azure 区域，表中按 East US 计算，`Standard_NC24ads_A100_v4` 每小时 3.673 美元。表中不含存储、网络、虚拟机空闲时间和 GPT-5.2 评审消耗的 Azure OpenAI token，本目录没有记录这些费用。
+
 ## 书中代码清单与项目快照
 
 全部 19 个随书代码与样例文件均保持印刷版文件名与路径不变：

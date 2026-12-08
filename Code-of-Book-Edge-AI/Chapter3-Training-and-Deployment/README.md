@@ -130,6 +130,26 @@ Three-round GRPO reward experiment on `meta-llama/Llama-3.2-3B-Instruct` (8 eval
 
 Limits: the `logs/` directory listed in `projects/AIPC-Agent-Training/README.md` is not included in this snapshot, and that snapshot README mislabels a `LlamaForCausalLM` JSON block under a `Phi-3-mini-4k-instruct` heading. In the 8-question evaluation table, V1.4 improved on IT support tasks (`+3` on AD reset, CPU diagnosis, and AI PC vs. regular laptop) but dropped `-3` on `Deploy 7B model locally`.
 
+### Time and cost
+
+| Stage | Where it ran | Time measured | Cost at list price |
+|---|---|---|---|
+| §3.1.2 GPT-2 pre-training vs. fine-tuning; §3.3.3 LoRA / QLoRA; §3.3.4 adapter merge | not recorded | not recorded | no price: no VM size recorded |
+| `SmolLM-Full-Fine-Tuning` snapshot: full SFT of `HuggingFaceTB/SmolLM-135M` for 4000 steps, then DPO for 4000 steps | not recorded: the snapshot names no GPU or VM size | not recorded | no price: no VM size recorded |
+| §3.2.2 Phi-4 SFT: LoRA on 27,000 training rows, 1 epoch | 1 × NVIDIA H100; the VM size of that training run is not recorded | about 4 hours | no price: the VM size is not recorded |
+| §3.2.2 Phi-4 GRPO: Unsloth 4-bit on 10,000 rows, 250 steps | not recorded | not recorded | no price: no VM size recorded |
+| `LLM-RL-Training-and-Reasoning` snapshot `scripts/`: embedded C++ code generation on `Qwen2.5-Coder-7B`, SFT, then GRPO for 50 steps | NVIDIA H100 80GB; the VM size is not recorded | SFT 44 seconds, GRPO 333 seconds; about 6 minutes in total | no price: the VM size is not recorded |
+| §3.4.2 vLLM multi-LoRA serving on `meta-llama/Meta-Llama-3-8B`, and the 4-adapter `Qwen/Qwen3-4B-Base` snapshot | not recorded | not recorded: no start-up time, tokens/sec or TTFT | no price: no VM size recorded |
+| `AIPC-Agent-Training` data preparation: 850 training rows, 50 validation rows, 100 DPO pairs | not recorded | not recorded | no price: where it ran is not recorded |
+| `AIPC-Agent-Training` SFT on 2026-03-13: 850 samples, 3 epochs | Azure `Standard_NC24ads_A100_v4`, NVIDIA A100 80GB PCIe | 15 minutes | 0.92 USD (East US) |
+| `AIPC-Agent-Training` GRPO round 1 (rule-based reward) and round 2 (pure GPT-5.2 judge) | Azure `Standard_NC24ads_A100_v4`, NVIDIA A100 80GB PCIe | not recorded | 3.673 USD per hour (East US) |
+| `AIPC-Agent-Training` GRPO round 3, hybrid reward: 200 prompts, 2 epochs | Azure `Standard_NC24ads_A100_v4`, NVIDIA A100 80GB PCIe | 55 minutes | 3.37 USD (East US) |
+| `AIPC-Agent-Training` DPO in three rounds: style 33 pairs, feedback 33 pairs, code 34 pairs, 3 epochs each | Azure `Standard_NC24ads_A100_v4`, NVIDIA A100 80GB PCIe | 2 minutes per round, 6 minutes in total | 0.37 USD (East US) |
+| `AIPC-Agent-Training` evaluation: 8 questions × 2 models, scored by GPT-5.2 | Azure `Standard_NC24ads_A100_v4`; judge: GPT-5.2 on Azure OpenAI | 5 minutes | 0.31 USD (East US) for the VM; GPT-5.2 tokens not recorded |
+| Offline tests (step 1) | local machine; measured on Windows with Python 3.13.17 | under 1 second: `Ran 19 tests in 0.037s`, 0.16 s wall clock | no Azure charge |
+
+Where these come from: [`projects/AIPC-Agent-Training/EXPERIMENT-REPORT.md`](projects/AIPC-Agent-Training/EXPERIMENT-REPORT.md) names the VM, Azure `Standard_NC24ads_A100_v4`, in its header and gives the `AIPC-Agent-Training` stage times in its "Timing (A100 80GB)" table; [`projects/AIPC-Agent-Training/README.md`](projects/AIPC-Agent-Training/README.md) says that all experiments in that project ran on this VM. The four timed `AIPC-Agent-Training` stages add up to 81 minutes, which the report rounds to ~80 min; at list price that is 4.96 USD (rounded per row, the four costs add up to 4.97 USD). The Phi-4 SFT time and the times of the embedded C++ training are written in [`projects/LLM-RL-Training-and-Reasoning/README.md`](projects/LLM-RL-Training-and-Reasoning/README.md), in its sections "Phi-4 Thinks as DeepSeek-R1" and "Training results", which name the GPU but no Azure VM size. The other stages left no log, notebook output or stated duration in this folder. The offline-test time was measured on 8 December 2026 by running the step 1 command. Prices are Azure Retail Prices API list prices for Linux pay-as-you-go, read on 8 December 2026; the report names no Azure region, so the table uses East US: 3.673 USD per hour for `Standard_NC24ads_A100_v4`. The table leaves out storage, network, idle VM time and the Azure OpenAI tokens of the GPT-5.2 judge, which this folder does not record.
+
 ## Book Listings and Project Snapshots
 
 All 19 companion code and sample files retain their printed-book filenames and paths:
