@@ -10,6 +10,7 @@ import csv
 import json
 import re
 import statistics
+from datetime import datetime
 from pathlib import Path
 
 from summarize_paired_run import summarize
@@ -1517,6 +1518,373 @@ def render_grounding_section(summary, archive_path, language):
 
 
 # --------------------------------------------------------------------------------------------------
+# Time and cost of each archived run, and what a rerun needs
+# --------------------------------------------------------------------------------------------------
+
+def join_words(items, chinese):
+    items = list(items)
+    if chinese or len(items) < 2:
+        return "、".join(items) if chinese else "".join(items)
+    return ", ".join(items[:-1]) + " and " + items[-1]
+
+
+def deployment_label(model):
+    """Deployment name without a tier, e.g. gpt-image-2.5-flare -> GPT-Image-2.5 Flare."""
+    if model.lower().startswith("mai-image"):
+        return model
+    parts = model.split("-")
+    return f"GPT-Image-{parts[2]}" + (" " + parts[3].capitalize() if len(parts) > 3 else "")
+
+
+def output_image_tokens(info):
+    """GPT responses report output-image tokens at the top level, MAI responses under usage."""
+    info = info or {}
+    for value in (info.get("output_image_tokens"), info.get("output_tokens"), info.get("num_output_tokens"),
+                  (info.get("usage") or {}).get("num_output_tokens")):
+        if value is not None:
+            return value
+    return None
+
+
+def input_text_tokens(info):
+    info = info or {}
+    usage = info.get("usage") or {}
+    for value in ((usage.get("input_tokens_details") or {}).get("text_tokens"), usage.get("num_input_text_tokens"), info.get("input_tokens")):
+        if value is not None:
+            return value
+    return None
+
+
+def input_text_rate(root, billing):
+    """USD per 1M input text tokens, when every text-input meter on the invoice bills the same rate."""
+    path = root / billing["archive"] / "cost-query-response.json" if billing else None
+    if path is None or not path.is_file():
+        return None
+    raw = json.loads(path.read_text("utf-8"))["properties"]
+    names = [c["name"] for c in raw["columns"]]
+    rates = {round(m["PreTaxCost"] / m["UsageQuantity"], 6) for m in (dict(zip(names, row)) for row in raw["rows"])
+             if re.search(r"txt inp|Text Input", m["Meter"]) and m["UnitOfMeasure"] == "1M" and m["UsageQuantity"]}
+    return rates.pop() if len(rates) == 1 else None
+
+
+def billed_cost(paths, billing, text_rate):
+    """USD for the output-image and input text tokens of every returned image, formal and warmup, at the billed rates.
+
+    None when a record is missing, a returned image has no token count, or a rate is unknown.
+    """
+    rates = (billing or {}).get("usd_per_million_output_image_tokens")
+    if not rates or text_rate is None or not paths:
+        return None
+    total = 0.0
+    for path in paths:
+        if not path.is_file():
+            return None
+        data = json.loads(path.read_text("utf-8"))
+        models = {c.get("id"): c.get("model") for c in (data.get("config") or {}).get("group_configurations", [])}
+        for row in [*(data.get("raw_data") or []), *(data.get("warmup") or [])]:
+            if not row.get("ok"):
+                continue
+            tokens, rate = output_image_tokens(row.get("token_info")), rates.get(models.get(row.get("group")))
+            text = input_text_tokens(row.get("token_info"))
+            if tokens is None or rate is None or text is None:
+                return None
+            total += (tokens * rate + text * text_rate) / 1_000_000
+    return total
+
+
+def minutes_between(start, end):
+    if not start or not end:
+        return None
+    return (datetime.fromisoformat(end) - datetime.fromisoformat(start)).total_seconds() / 60
+
+
+def shard_minutes(directory):
+    """Per UTC start date, the first shard's start to the last shard's end; shards of one date ran in parallel."""
+    days = {}
+    for path in sorted(directory.glob("*/5way_v2_results.json")):
+        data = json.loads(path.read_text("utf-8"))
+        start, end = data.get("started_at_utc"), data.get("ended_at_utc")
+        if start and end:
+            first, last = days.get(start[:10], (start, end))
+            days[start[:10]] = (min(first, start), max(last, end))
+    return {day: minutes_between(*bounds) for day, bounds in sorted(days.items())}
+
+
+def client_label(environment, chinese):
+    if not environment:
+        return "客户端未记录" if chinese else "client not recorded"
+    machine = " ".join(filter(None, [" ".join(str(environment.get("platform", "")).split("-")[:2]),
+                                     environment.get("architecture")]))
+    python = environment.get("python")
+    return f"{machine} 工作站（Python {python}）" if chinese else f"{machine} workstation (Python {python})"
+
+
+def deployments_where(configurations, chinese):
+    """Deployments grouped by region, e.g. 'MAI-Image-2.6 and GPT-Image-2.5 Flare in Sweden Central'."""
+    regions = {}
+    for configuration in configurations:
+        names = regions.setdefault(region_label(configuration.get("deployment_region")), [])
+        name = deployment_label(configuration["model"])
+        if name not in names:
+            names.append(name)
+    return ("；" if chinese else "; ").join(
+        f"{join_words(names, True)} 部署在 {region}" if chinese else f"{join_words(names, False)} in {region}"
+        for region, names in regions.items())
+
+
+def run_scope(configurations, chinese):
+    """Deployments with the tiers measured, e.g. 'MAI-Image-2.6; GPT-Image-2.5 Flare medium, high'."""
+    tiers = {}
+    for configuration in configurations:
+        names = tiers.setdefault(deployment_label(configuration["model"]), [])
+        if configuration.get("quality"):
+            names.append(configuration["quality"])
+    return ("；" if chinese else "; ").join(
+        f"{name} {join_words(qualities, chinese)}" if qualities else name for name, qualities in tiers.items())
+
+
+def billed_rates(billing, chinese):
+    """'38 USD per 1M tokens for MAI-Image-2.6; 30 USD per 1M tokens for ...', grouped by rate."""
+    by_rate = {}
+    for model, rate in ((billing or {}).get("usd_per_million_output_image_tokens") or {}).items():
+        by_rate.setdefault(rate, []).append(deployment_label(model))
+    return ("；" if chinese else "; ").join(
+        f"{join_words(names, True)} 每 1M token {rate:g} 美元" if chinese else f"{rate:g} USD per 1M tokens for {join_words(names, False)}"
+        for rate, names in by_rate.items())
+
+
+def render_time_cost(primary, supplement, tier, gpt2, edits, grounding, text_studies, billing, language, test_count):
+    zh = language == "zh"
+    root = Path(__file__).resolve().parents[1]
+    sep = "；" if zh else "; "
+    not_recorded = "未记录" if zh else "not recorded"
+    text_rate = input_text_rate(root, billing)
+
+    def usd(value):
+        return not_recorded if value is None else (f"{value:.2f} 美元" if zh else f"{value:.2f} USD")
+
+    def mins(value, decimals=0):
+        return f"{value:.{decimals}f} 分钟" if zh else f"{value:.{decimals}f} min"
+
+    rows = [[f"离线测试：`python -m pytest tests -q`，{test_count} 个测试" if zh else f"Offline tests: `python -m pytest tests -q`, {test_count} tests",
+             "您的电脑；测量环境为 Windows 11 x64、Python 3.13.17、pytest 9.1.1" if zh else
+             "your machine; measured on Windows 11 x64 with Python 3.13.17 and pytest 9.1.1",
+             "6 秒以内（2026-12-09 测 3 次，墙钟时间 4.95 到 5.20 秒）" if zh else "under 6 s (4.95 to 5.20 s wall time in 3 runs on 2026-12-09)",
+             "不产生 Azure 费用" if zh else "no Azure charge"]]
+
+    def run_row(run, name_zh, name_en):
+        summary = run["summary"]
+        configurations = [group["configuration"] for group in summary.get("groups", []) if group.get("configuration")]
+        scope = run_scope(configurations, zh)
+        formal, wall = summary.get("formal_window_seconds_including_waits"), summary.get("wall_seconds_including_warmup_and_stage_pause")
+        stage = (f"{name_zh}，{run['date']}" + (f"：{scope}" if scope else "") + f"；{summary.get('formal_samples')} 个正式样本" if zh else
+                 f"{name_en}, {run['date']}" + (f": {scope}" if scope else "") + f"; {summary.get('formal_samples')} formal samples")
+        where = sep.join(filter(None, [client_label(summary.get("environment"), zh), deployments_where(configurations, zh)]))
+        if formal is None:
+            time = not_recorded
+        elif wall is None:
+            time = f"正式矩阵 {mins(formal / 60)}" if zh else f"{mins(formal / 60)} for the formal matrix"
+        else:
+            time = (f"正式矩阵 {mins(formal / 60)}；从第一次预热到结束 {mins(wall / 60)}" if zh else
+                    f"{mins(formal / 60)} for the formal matrix; {mins(wall / 60)} from the first warmup to the end")
+        return [stage, where, time, usd(billed_cost([root / run["archive"] / "5way_v2_results.json"], billing, text_rate))]
+
+    rows.append(run_row(primary, "同会话运行", "Same-session run"))
+    if grounding:
+        raw = root / GROUNDING_ARCHIVE / "5way_v2_results.json"
+        data = json.loads(raw.read_text("utf-8")) if raw.is_file() else {}
+        configurations = (data.get("config") or {}).get("group_configurations", [])
+        minutes = minutes_between(data.get("started_at_utc"), data.get("ended_at_utc"))
+        date = (data.get("started_at_utc") or "")[:10]
+        rows.append([
+            f"联网信息补充，{date}：MAI-Image-2.6 的 `web_grounding` 关与开；{grounding.get('planned_samples')} 个正式样本" if zh else
+            f"Web grounding, {date}: MAI-Image-2.6 with `web_grounding` off and on; {grounding.get('planned_samples')} formal samples",
+            sep.join(filter(None, [client_label(data.get("environment"), zh), deployments_where(configurations, zh)])),
+            not_recorded if minutes is None else (f"{mins(minutes)}，含预热" if zh else f"{mins(minutes)}, warmups included"),
+            usd(billed_cost([raw], billing, text_rate))])
+    for edit, generation in edits:
+        rounds = edit["rounds"]
+        date = (rounds[0]["measured_at_utc"][0] or "")[:10]
+        deployment = edit.get("gpt_deployment", "gpt-image-2")
+        gpt_name = deployment_label(deployment)
+        tiers = [g.rsplit("-", 1)[1] for g in edit["groups"] if g != "mai-image-2.6"]
+        carried = sorted({o["requested_at_utc"][:10] for r in rounds for o in r["outputs"] if o.get("carried_from")})
+        called = [gpt_name + " " + join_words(tiers, zh)] if carried else ["MAI-Image-2.6", gpt_name + " " + join_words(tiers, zh)]
+        results = root / edit["archive"] / "edit-results.json"
+        environment = json.loads(results.read_text("utf-8")).get("environment") if results.is_file() else None
+        same_region = deployment != "gpt-image-2"
+        where_zh = f"MAI-Image-2.6、{gpt_name} 部署在 Sweden Central" if same_region else f"{gpt_name} 部署在 East US 2"
+        where_en = f"MAI-Image-2.6 and {gpt_name} in Sweden Central" if same_region else f"{gpt_name} in East US 2"
+        times = [minutes_between(*r["measured_at_utc"]) for r in rounds]
+        rows.append([
+            f"换帽图像编辑，{date}：{'；'.join(called)}；{len(rounds)} 轮" + (f"；MAI-Image-2.6 的输出沿用 {carried[0]} 的结果" if carried else "") if zh else
+            f"Headwear-swap edit, {date}: {'; '.join(called)}; {len(rounds)} rounds" + (f"; the MAI-Image-2.6 outputs are carried over from {carried[0]}" if carried else ""),
+            sep.join([client_label(environment, zh), where_zh if zh else where_en]),
+            not_recorded if None in times else (f"每轮 {'、'.join(mins(t, 1) for t in times)}" if zh else f"{' and '.join(mins(t, 1) for t in times)}, one per round"),
+            "未记录：编辑记录里没有 token 数" if zh else "not recorded: the edit records hold no token counts"])
+    for run, name_zh, name_en in ((gpt2, "GPT-Image-2 会话", "GPT-Image-2 session"), (supplement, "GPT-Image-2.5 档位", "GPT-Image-2.5 tiers"),
+                                  (tier, "GPT-Image-2.5 档位", "GPT-Image-2.5 tiers")):
+        if run:
+            rows.append(run_row(run, name_zh, name_en))
+    for study in text_studies:
+        if not study:
+            continue
+        directory = root / study["archive"]
+        shards = sorted(directory.glob("*/5way_v2_results.json"))
+        records = [json.loads(path.read_text("utf-8")) for path in shards]
+        configurations = [c for data in records for c in (data.get("config") or {}).get("group_configurations", [])]
+        spans = shard_minutes(directory)
+        hard = study.get("kind") == "hard"
+        if not spans or None in spans.values():
+            time = not_recorded
+        elif len(spans) == 1:
+            time = (f"{mins(next(iter(spans.values())))}，从第一个分片开始到最后一个分片结束，分片并行" if zh else
+                    f"{mins(next(iter(spans.values())))} from the first shard's start to the last shard's end; the shards ran in parallel")
+        else:
+            time = ("、".join(f"{day} 用时 {mins(m)}" for day, m in spans.items()) + "，同一天的分片并行" if zh else
+                    " and ".join(f"{mins(m)} on {day}" for day, m in spans.items()) + "; the shards of one day ran in parallel")
+        rows.append([
+            f"{'中英文文字渲染难题集' if hard else '中英文文字渲染'}，{join_words(spans, True)}：{len(shards)} 个分片，{study['scored_samples']} 张打分图" if zh else
+            f"{'Text rendering, hard set' if hard else 'Text rendering'}, {join_words(spans, False)}: {len(shards)} shards, {study['scored_samples']} scored images",
+            sep.join(filter(None, [client_label(records[0].get("environment") if records else None, zh), deployments_where(configurations, zh)])),
+            time, usd(billed_cost(shards, billing, text_rate))])
+    if gpt2:
+        rows.append([
+            "并入专题：美国区域部署，2026-09-26：9 种配置，306 张正式图" if zh else
+            "Merged chapter, US-region deployments, 2026-09-26: 9 configurations, 306 formal images",
+            "客户端记录为 Xinyu SURFACE-2 笔记本；MAI-Image-2.6 部署在 East US；GPT-Image-2、GPT-Image-2.5 部署在 East US 2" if zh else
+            "client laptop recorded as Xinyu SURFACE-2; MAI-Image-2.6 in East US; GPT-Image-2 and GPT-Image-2.5 in East US 2",
+            "其 README 未记录" if zh else "not recorded in its README",
+            "14.20 美元：正式图 13.82 美元，9 张预热图 0.38 美元，取自其 README" if zh else
+            "14.20 USD: 13.82 for the formal images and 0.38 for 9 warmups, as its README records"])
+        rows.append([
+            "并入专题：GPT-Image-2 Token 分桶，9 种尺寸与质量组合各调用一次" if zh else
+            "Merged chapter, GPT-Image-2 token buckets: 9 size and quality combinations, each called once",
+            "`gpt-image-2` 部署在 East US 2（GlobalStandard，capacity=9）；客户端未记录" if zh else
+            "`gpt-image-2` in East US 2 (GlobalStandard, capacity=9); client not recorded",
+            not_recorded,
+            "未记录：其 README 只按 OpenAI API 价格做了估算" if zh else "not recorded: its README only estimates cost from OpenAI API prices"])
+    headers = (["阶段", "运行位置", "实测耗时", "按目录价计算的费用"] if zh else
+               ["Stage", "Where it ran", "Time measured", "Cost at list price"])
+
+    def link(path):
+        return f"[{path}]({path})"
+
+    runs = [run for run in (primary, gpt2, supplement, tier) if run]
+    summaries = join_words([link(f"{run['archive']}/summary.json") for run in runs], zh)
+    texts = join_words([link(study["archive"]) for study in text_studies if study], zh)
+    edit_links = join_words([link(edit["archive"]) for edit, _ in edits], zh)
+    retired = join_words([link(path) for path in RETIRED_ARCHIVES if (root / path).is_dir()], zh)
+    us_readme = "Image-Generation-US-Region-Benchmark/README.md"
+    bucket_readme = "GPT-Image-2-Token-Bucket-Benchmark/README-CN.md" if zh else "GPT-Image-2-Token-Bucket-Benchmark/README.md"
+    rates = billed_rates(billing, zh)
+    response_path = billing["archive"] + "/cost-query-response.json" if billing else None
+    text_rate_zh = (f"；输入文本 token 用 {link(response_path)} 里每个文本输入计量项的单价，每 1M token {text_rate:g} 美元"
+                    if text_rate is not None else "")
+    text_rate_en = (f"; input text tokens at {text_rate:g} USD per 1M, the rate of every text-input meter in {link(response_path)}"
+                    if text_rate is not None else "")
+    extra_zh = extra_en = ""
+    response = root / response_path if response_path else None
+    if response and response.is_file():
+        raw = json.loads(response.read_text("utf-8"))["properties"]
+        names = [c["name"] for c in raw["columns"]]
+        meters = [dict(zip(names, row)) for row in raw["rows"]]
+        judge = sum(m["PreTaxCost"] for m in meters if "terra" in m["Meter"])
+        calls = [m for m in meters if m["Meter"] == "Web Grounding Calls"]
+        period = billing.get("period", "").split("..")
+        if calls and len(period) == 2:
+            count = sum(m["UsageQuantity"] for m in calls) * (1000 if calls[0]["UnitOfMeasure"] == "1K" else 1)
+            grounding_cost = sum(m["PreTaxCost"] for m in calls)
+            extra_zh = (f"同一份 Cost Management 响应在 {period[0]} 到 {period[1]} 之间还计了 `gpt-5.6-terra` 判读器 {judge:.2f} 美元、"
+                        f"{count:.0f} 次联网信息补充调用 {grounding_cost:.2f} 美元，两项都没有按运行拆分。")
+            extra_en = (f" Between {period[0]} and {period[1]} the same Cost Management response also bills {judge:.2f} USD for the `gpt-5.6-terra` judge "
+                        f"and {grounding_cost:.2f} USD for {count:.0f} web grounding calls; neither is split by run.")
+    gpt2_note_zh = (f"{gpt2['date']} 会话的 GPT-Image-2 调用走的是 East US 2 的另一个账户，该账户的账单没有归档，这里按同样的单价计算。" if gpt2 else "")
+    gpt2_note_en = (f" The GPT-Image-2 calls of the {gpt2['date']} session ran on a second account in East US 2, whose invoice is not archived; "
+                    "they are priced at the same rates." if gpt2 else "")
+    merged_zh = (f"美国区域专题的费用取自 {link(us_readme)}；Token 分桶专题的 {link(bucket_readme)} 只给出单次调用的耗时，没有总耗时，也没有账单。"
+                 if gpt2 else "")
+    merged_en = (f" The US-region cost is as {link(us_readme)} records it; the token-bucket chapter's {link(bucket_readme)} gives per-call latencies, "
+                 "but no total time and no invoice." if gpt2 else "")
+    billing_link = link(billing["archive"] + "/effective-prices.json") if billing else not_recorded
+    source = (
+        f"数据来源：离线测试的耗时来自 2026-12-09 对该命令的 3 次运行。每次运行的耗时取自其记录里的时间区间：{summaries} 里的 "
+        "`formal_started_at_utc` 到 `formal_ended_at_utc`（正式矩阵）与 `test_started_at_utc` 到 `test_ended_at_utc`（含预热）；"
+        f"{link(GROUNDING_ARCHIVE + '/5way_v2_results.json')} 以及 {texts} 下各分片 `5way_v2_results.json` 里的 `started_at_utc` 到 `ended_at_utc`；"
+        f"{edit_links} 下每轮 `edit-results.json` 的 `started_at_utc` 到 `ended_at_utc`。"
+        "费用按每张返回图片（含预热）记录的 token 数，乘以本账户按量付费、没有协议折扣的实际计费单价计算："
+        f"输出图 token 用 {billing_link} 里的单价（{rates}）{text_rate_zh}。"
+        "GPT-Image-2 的单价等于其公开价；GPT-Image-2.5 没有公开价，账单是它唯一的价格。"
+        f"{gpt2_note_zh}{extra_zh}{merged_zh}"
+        "没有任何一步用到 Azure 虚拟机，所以不涉及虚拟机目录价（Azure Retail Prices API，Linux 按量付费，2026 年 12 月 8 日读取）。"
+        f"以上数字不含没有返回图片的尝试、编辑调用（含其输入图 token）、存储、网络、客户端机器，以及只作证据的归档 {retired}。"
+        if zh else
+        "Where these come from: the offline-test time comes from 3 runs of the command on 2026-12-09. Each run's time is the span its records hold: "
+        f"`formal_started_at_utc` to `formal_ended_at_utc` (formal matrix) and `test_started_at_utc` to `test_ended_at_utc` (warmups included) in {summaries}; "
+        f"`started_at_utc` to `ended_at_utc` in {link(GROUNDING_ARCHIVE + '/5way_v2_results.json')} and in the `5way_v2_results.json` of each shard under {texts}; "
+        f"each round's `started_at_utc` to `ended_at_utc` in the `edit-results.json` files under {edit_links}. "
+        "Cost is the tokens recorded for every returned image, warmups included, at the pay-as-you-go rates this account was billed with no "
+        f"negotiated discount: output-image tokens at the rates in {billing_link} ({rates}){text_rate_en}. GPT-Image-2's rates equal its published "
+        f"prices; GPT-Image-2.5 has no published price, so the invoice is its only price.{gpt2_note_en}{extra_en}{merged_en} "
+        "No step ran on an Azure VM, so no VM list price (Azure Retail Prices API, Linux pay-as-you-go, read 8 December 2026) applies. "
+        "The figures leave out attempts that returned no image, the edit calls with their input image tokens, storage, network, the client machine "
+        f"and the evidence-only archives {retired}.")
+    return "\n\n".join([f"### {'耗时与费用' if zh else 'Time and cost'}", table(headers, rows), source])
+
+
+def render_prerequisites(primary, gpt2, billing, language):
+    zh = language == "zh"
+    root = Path(__file__).resolve().parents[1]
+    environment = (primary.get("summary") or {}).get("environment") or {}
+    machine = " ".join(filter(None, [" ".join(str(environment.get("platform", "")).split("-")[:2]), environment.get("architecture")]))
+    pins = [line.strip() for line in (root / "requirements.txt").read_text("utf-8").splitlines()
+            if line.strip() and not line.lstrip().startswith("#")]
+    regions = [region_label(primary["region"])] if primary.get("region") else []
+    gpt2_region = region_label((gpt2 or {}).get("group_regions", {}).get("gpt-image-2-medium")) if (gpt2 or {}).get("group_regions") else None
+    per = list(((billing or {}).get("usd_per_1000_images") or {}).values())
+    rates = billed_rates(billing, zh)
+    text_rate = input_text_rate(root, billing)
+    if zh:
+        where = ("`data/` 下归档的运行用的部署在 " + "、".join(regions) + (f"，{gpt2['date']} 会话的 GPT-Image-2 部署在 {gpt2_region}" if gpt2_region else "") +
+                 ("；并入的美国区域专题用的是 East US 和 East US 2" if gpt2 else "") + "。") if regions else ""
+        cost = (f"本账户账单上，输出图 token 的单价是：{rates}" + (f"；输入文本 token 每 1M token {text_rate:g} 美元" if text_rate is not None else "") +
+                f"。折合每 1,000 张图的输出图 token 费用为 {min(per):.2f} 到 {max(per):.2f} 美元，取决于模型和档位；"
+                "每次归档运行的花费见[耗时与费用](#耗时与费用)。" if rates and per else "")
+        bullets = [
+            f"- **硬件。** 不需要 GPU，也不需要虚拟机：每次模型调用都发往托管部署。`data/` 下归档的运行用一台{' ' + machine + ' ' if machine else ''}工作站作客户端；"
+            "离线核验在任何装了 Python 的机器上都能跑。",
+            f"- **Azure 资源。** 一个 MAI-Image-2.6 部署，加上要测的 GPT-Image-2 或 GPT-Image-2.5 部署，都是 GlobalStandard。{where}"
+            "执行脚本对每个部署每 60 秒最多发起 2 个请求，不超出每分钟 2 个请求的配额。文字判读还需要一个支持图像输入的 chat 部署作判读器，归档的分数用的是 `gpt-5.6-terra`。",
+            "- **账户与密钥。** MAI-Image-2.6 用 `AZURE_API_KEY`，GPT 部署和判读器用 `AZURE_OPENAI_API_KEY`，都从您自己的秘密管理机制提供。"
+            "用 `effective_prices.py --query` 查询自己的账单前要先 `az login`。",
+            "- **工具。** Python（CI 工作流用 3.13" + (f"；归档数据由 Python {environment['python']} 产生" if environment.get("python") else "") +
+            f"）、拉取 JSON 与 CSV 记录用的 Git LFS、`requirements.txt` 锁定的包（{'、'.join(f'`{pin}`' for pin in pins)}），"
+            "以及跑离线测试的 `pytest`；Azure CLI 只在查询账单时用到。",
+            f"- **费用。** 在线运行按 token 计费。{cost}离线核验不产生费用。",
+        ]
+        return "\n\n".join(["前提条件：", "\n".join(bullets)])
+    where = ("The runs archived under `data/` used " + " and ".join(regions) + (f", and {gpt2_region} for GPT-Image-2 in the {gpt2['date']} session" if gpt2_region else "") +
+             ("; the merged US-region chapter used East US and East US 2" if gpt2 else "") + ". ") if regions else ""
+    cost = (f"On this account's invoice output-image tokens cost {rates}" + (f", and input text tokens {text_rate:g} USD per 1M" if text_rate is not None else "") +
+            f". Per 1,000 images the output-image tokens come to {min(per):.2f} to {max(per):.2f} USD, depending on the model "
+            "and tier; [Time and cost](#time-and-cost) lists what each archived run cost. " if rates and per else "")
+    bullets = [
+        f"- **Hardware.** No GPU and no VM: every model call goes to a hosted deployment. The runs archived under `data/` used one {machine + ' ' if machine else ''}workstation as the client; "
+        "the offline checks run on any machine with Python.",
+        f"- **Azure resources.** One MAI-Image-2.6 deployment and the GPT-Image-2 or GPT-Image-2.5 deployments you want to measure, all GlobalStandard. {where}"
+        "The runner starts at most 2 requests per 60 seconds per deployment, which stays inside a quota of 2 requests per minute. Text scoring also needs a "
+        "vision-capable chat deployment as the judge; the archived scores used `gpt-5.6-terra`.",
+        "- **Accounts and keys.** `AZURE_API_KEY` for MAI-Image-2.6 and `AZURE_OPENAI_API_KEY` for the GPT deployments and the judge, from your own secret store. "
+        "Querying your own invoice with `effective_prices.py --query` needs `az login`.",
+        "- **Tools.** Python (the CI workflow uses 3.13" + (f"; the archives were produced with Python {environment['python']}" if environment.get("python") else "") +
+        f"), Git LFS for the JSON and CSV records, the packages pinned in `requirements.txt` ({', '.join(f'`{pin}`' for pin in pins)}) and `pytest` for "
+        "the offline tests; the Azure CLI only for the invoice query.",
+        f"- **Cost.** Live runs bill per token. {cost}The offline checks cost nothing.",
+    ]
+    return "\n\n".join(["Prerequisites:", "\n".join(bullets)])
+
+
+# --------------------------------------------------------------------------------------------------
 # Reproduction
 # --------------------------------------------------------------------------------------------------
 
@@ -1528,9 +1896,9 @@ def reproduction_section(primary, supplement, tier, gpt2, edits, grounding, text
         steps.append("\n\n".join([f"### {number}. {title_zh if zh else title_en}", body_zh if zh else body_en, f"```powershell\n{commands}\n```"]))
 
     step(1, "Clone and install dependencies", "克隆并安装依赖",
-         "JSON and CSV in this repository are stored with Git LFS; fetch them before validating anything. The tree carries about 1.8 GB of evidence images, so "
+         "JSON and CSV in this repository are stored with Git LFS; fetch them before validating anything. The tree carries about 2.2 GB of evidence images, so "
          "a blobless clone is faster if you only need this project. `requirements.txt` pins the two packages the runners import.",
-         "本仓库的 JSON 与 CSV 由 Git LFS 存储，核验前先拉取。证据图片约 1.8 GB，只看本项目时用 blobless clone 更快。"
+         "本仓库的 JSON 与 CSV 由 Git LFS 存储，核验前先拉取。证据图片约 2.2 GB，只看本项目时用 blobless clone 更快。"
          "`requirements.txt` 锁定了执行脚本实际 import 的两个包。",
          "git clone --filter=blob:none https://github.com/david-xinyuwei/david-share.git\ncd david-share/Multimodal-Models/MAI-Image-2-vs-GPT-Image-Benchmark\n"
          "git lfs pull --include \"Multimodal-Models/MAI-Image-2-vs-GPT-Image-Benchmark/**\"\npython -m pip install -r requirements.txt")
@@ -1707,7 +2075,8 @@ def reproduction_section(primary, supplement, tier, gpt2, edits, grounding, text
              "[summarize_edit_hat_swap.py](scripts/summarize_edit_hat_swap.py) · [summarize_web_grounding.py](scripts/summarize_web_grounding.py) · "
              "[score_text_rendering.py](scripts/score_text_rendering.py) · [calibrate_text_judge.py](scripts/calibrate_text_judge.py) · "
              "[effective_prices.py](scripts/effective_prices.py) · [render_paired_report.py](scripts/render_paired_report.py) · [tests](tests).")
-    return "\n\n".join([f"## {'操作步骤' if zh else 'Steps'}", intro, plan_table, *steps, stops_block, tools])
+    return "\n\n".join([f"## {'操作步骤' if zh else 'Steps'}", intro, plan_table, render_prerequisites(primary, gpt2, billing, language),
+                        *steps, stops_block, tools])
 
 
 # --------------------------------------------------------------------------------------------------
@@ -2030,6 +2399,7 @@ def update_document(text, primary, supplement, tier, gpt2, edits, grounding, tex
         sections.append(render_merged_chapters(language))
     sections.append(render_architecture(primary, gpt2, language))
     sections.append(render_limits(limits, language))
+    sections.append(render_time_cost(primary, supplement, tier, gpt2, edits, grounding, text_studies, billing, language, test_count))
     sections.append(reproduction_section(primary, supplement, tier, gpt2, edits, grounding, text_studies, billing, language))
     sections.append(render_tests_doc(test_count, billing, text_studies, edits, language))
     sections.append(render_assets((primary, supplement, tier, gpt2), text_studies, edits, grounding, billing, language))

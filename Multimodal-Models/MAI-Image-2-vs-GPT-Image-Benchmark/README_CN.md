@@ -1269,6 +1269,25 @@ flowchart TB
 
 **同一模型不同部署的耗时差**：同一个 2.5 模型的两个部署（flare 和 sunburst，同账户、同区域、返回 token 常数完全相同）在本仓库实测的 P50 相差 1.49–3.04 倍（max 档：73.47 s 对 223.51 s）。因此跨模型的倍数只对本次测的部署成立，不构成模型级的速度排序。
 
+### 耗时与费用
+
+| 阶段 | 运行位置 | 实测耗时 | 按目录价计算的费用 |
+| --- | --- | --- | --- |
+| 离线测试：`python -m pytest tests -q`，95 个测试 | 您的电脑；测量环境为 Windows 11 x64、Python 3.13.17、pytest 9.1.1 | 6 秒以内（2026-12-09 测 3 次，墙钟时间 4.95 到 5.20 秒） | 不产生 Azure 费用 |
+| 同会话运行，2026-09-20：MAI-Image-2.6；GPT-Image-2.5 Flare medium、high；66 个正式样本 | Windows 11 ARM64 工作站（Python 3.13.15）；MAI-Image-2.6、GPT-Image-2.5 Flare 部署在 Sweden Central | 正式矩阵 39 分钟；从第一次预热到结束 40 分钟 | 2.42 美元 |
+| 联网信息补充，2026-09-08：MAI-Image-2.6 的 `web_grounding` 关与开；12 个正式样本 | Windows 11 ARM64 工作站（Python 3.13.15）；MAI-Image-2.6 部署在 Sweden Central | 21 分钟，含预热 | 0.79 美元 |
+| 换帽图像编辑，2026-09-09：GPT-Image-2 low、medium、high；2 轮；MAI-Image-2.6 的输出沿用 2026-09-08 的结果 | Windows 11 工作站（Python 3.13.15）；GPT-Image-2 部署在 East US 2 | 每轮 4.3 分钟、4.3 分钟 | 未记录：编辑记录里没有 token 数 |
+| 换帽图像编辑，2026-09-21：MAI-Image-2.6；GPT-Image-2.5 Flare medium、high；2 轮 | 客户端未记录；MAI-Image-2.6、GPT-Image-2.5 Flare 部署在 Sweden Central | 每轮 2.5 分钟、2.8 分钟 | 未记录：编辑记录里没有 token 数 |
+| GPT-Image-2 会话，2026-09-07：MAI-Image-2.6；GPT-Image-2 low、medium、high；88 个正式样本 | Windows 11 ARM64 工作站（Python 3.13.15）；MAI-Image-2.6 部署在 Sweden Central；GPT-Image-2 部署在 East US 2 | 正式矩阵 232 分钟；从第一次预热到结束 241 分钟 | 6.89 美元 |
+| GPT-Image-2.5 档位，2026-09-17：GPT-Image-2.5 Flare low、medium、high；GPT-Image-2.5 Sunburst low、medium、high；132 个正式样本 | Windows 11 ARM64 工作站（Python 3.13.15）；GPT-Image-2.5 Flare、GPT-Image-2.5 Sunburst 部署在 Sweden Central | 正式矩阵 145 分钟；从第一次预热到结束 158 分钟 | 3.33 美元 |
+| GPT-Image-2.5 档位，2026-09-18：GPT-Image-2.5 Flare xhigh、max、auto；GPT-Image-2.5 Sunburst xhigh、max、auto；132 个正式样本 | Windows 11 ARM64 工作站（Python 3.13.15）；GPT-Image-2.5 Flare、GPT-Image-2.5 Sunburst 部署在 Sweden Central | 正式矩阵 202 分钟；从第一次预热到结束 210 分钟 | 14.53 美元 |
+| 中英文文字渲染，2026-09-18：4 个分片，120 张打分图 | Windows 11 ARM64 工作站（Python 3.13.15）；GPT-Image-2、GPT-Image-2.5 Flare、GPT-Image-2.5 Sunburst、MAI-Image-2.6 部署在 Sweden Central | 146 分钟，从第一个分片开始到最后一个分片结束，分片并行 | 16.32 美元 |
+| 中英文文字渲染难题集，2026-09-19、2026-09-20：6 个分片，382 张打分图 | Windows 11 ARM64 工作站（Python 3.13.15）；GPT-Image-2、GPT-Image-2.5 Flare、GPT-Image-2.5 Sunburst、MAI-Image-2.6 部署在 Sweden Central | 2026-09-19 用时 78 分钟、2026-09-20 用时 216 分钟，同一天的分片并行 | 26.60 美元 |
+| 并入专题：美国区域部署，2026-09-26：9 种配置，306 张正式图 | 客户端记录为 Xinyu SURFACE-2 笔记本；MAI-Image-2.6 部署在 East US；GPT-Image-2、GPT-Image-2.5 部署在 East US 2 | 其 README 未记录 | 14.20 美元：正式图 13.82 美元，9 张预热图 0.38 美元，取自其 README |
+| 并入专题：GPT-Image-2 Token 分桶，9 种尺寸与质量组合各调用一次 | `gpt-image-2` 部署在 East US 2（GlobalStandard，capacity=9）；客户端未记录 | 未记录 | 未记录：其 README 只按 OpenAI API 价格做了估算 |
+
+数据来源：离线测试的耗时来自 2026-12-09 对该命令的 3 次运行。每次运行的耗时取自其记录里的时间区间：[data/mai-vs-gpt25-20260920/summary.json](data/mai-vs-gpt25-20260920/summary.json)、[data/paired-all-quality-20260907/summary.json](data/paired-all-quality-20260907/summary.json)、[data/gpt25-paired-20260917/summary.json](data/gpt25-paired-20260917/summary.json)、[data/gpt25-tiers-20260918/summary.json](data/gpt25-tiers-20260918/summary.json) 里的 `formal_started_at_utc` 到 `formal_ended_at_utc`（正式矩阵）与 `test_started_at_utc` 到 `test_ended_at_utc`（含预热）；[data/lenovo-web-grounding-20260908/5way_v2_results.json](data/lenovo-web-grounding-20260908/5way_v2_results.json) 以及 [data/text-rendering-20260918](data/text-rendering-20260918)、[data/text-hard-20260919](data/text-hard-20260919) 下各分片 `5way_v2_results.json` 里的 `started_at_utc` 到 `ended_at_utc`；[data/edit-hat-swap-20260909-auto](data/edit-hat-swap-20260909-auto)、[data/edit-hat-swap-gpt25-20260921](data/edit-hat-swap-gpt25-20260921) 下每轮 `edit-results.json` 的 `started_at_utc` 到 `ended_at_utc`。费用按每张返回图片（含预热）记录的 token 数，乘以本账户按量付费、没有协议折扣的实际计费单价计算：输出图 token 用 [data/billing-20260920/effective-prices.json](data/billing-20260920/effective-prices.json) 里的单价（GPT-Image-2、GPT-Image-2.5 Flare、GPT-Image-2.5 Sunburst 每 1M token 30 美元；MAI-Image-2.6 每 1M token 38 美元）；输入文本 token 用 [data/billing-20260920/cost-query-response.json](data/billing-20260920/cost-query-response.json) 里每个文本输入计量项的单价，每 1M token 5 美元。GPT-Image-2 的单价等于其公开价；GPT-Image-2.5 没有公开价，账单是它唯一的价格。2026-09-07 会话的 GPT-Image-2 调用走的是 East US 2 的另一个账户，该账户的账单没有归档，这里按同样的单价计算。同一份 Cost Management 响应在 2026-09-04 到 2026-09-20 之间还计了 `gpt-5.6-terra` 判读器 0.97 美元、25 次联网信息补充调用 0.35 美元，两项都没有按运行拆分。美国区域专题的费用取自 [Image-Generation-US-Region-Benchmark/README.md](Image-Generation-US-Region-Benchmark/README.md)；Token 分桶专题的 [GPT-Image-2-Token-Bucket-Benchmark/README-CN.md](GPT-Image-2-Token-Bucket-Benchmark/README-CN.md) 只给出单次调用的耗时，没有总耗时，也没有账单。没有任何一步用到 Azure 虚拟机，所以不涉及虚拟机目录价（Azure Retail Prices API，Linux 按量付费，2026 年 12 月 8 日读取）。以上数字不含没有返回图片的尝试、编辑调用（含其输入图 token）、存储、网络、客户端机器，以及只作证据的归档 [data/mai-image-2.6-20260907](data/mai-image-2.6-20260907)、[data/edit-hat-swap-20260908](data/edit-hat-swap-20260908)。
+
 ## 操作步骤
 
 每个数据目录都对应下面的一步：离线测试与 `--check` 不调用模型，其余步骤会消耗 Azure 用量。所有执行脚本、汇总器和判读器都在 `scripts/`，复现用的就是产出本报告的同一套代码。
@@ -1286,9 +1305,17 @@ flowchart TB
 | 9 | 本地 + Azure | 重跑文字渲染并用视觉模型判读与校准 | `python scripts/score_text_rendering.py --run $run --prompts ... --out ...` | 未记录 |
 | 10 | 本地 + Azure CLI | 离线重算或查询账户实际账单单价 | `python scripts/effective_prices.py data/billing-20260920 --check` | 未记录 |
 
+前提条件：
+
+- **硬件。** 不需要 GPU，也不需要虚拟机：每次模型调用都发往托管部署。`data/` 下归档的运行用一台 Windows 11 ARM64 工作站作客户端；离线核验在任何装了 Python 的机器上都能跑。
+- **Azure 资源。** 一个 MAI-Image-2.6 部署，加上要测的 GPT-Image-2 或 GPT-Image-2.5 部署，都是 GlobalStandard。`data/` 下归档的运行用的部署在 Sweden Central，2026-09-07 会话的 GPT-Image-2 部署在 East US 2；并入的美国区域专题用的是 East US 和 East US 2。执行脚本对每个部署每 60 秒最多发起 2 个请求，不超出每分钟 2 个请求的配额。文字判读还需要一个支持图像输入的 chat 部署作判读器，归档的分数用的是 `gpt-5.6-terra`。
+- **账户与密钥。** MAI-Image-2.6 用 `AZURE_API_KEY`，GPT 部署和判读器用 `AZURE_OPENAI_API_KEY`，都从您自己的秘密管理机制提供。用 `effective_prices.py --query` 查询自己的账单前要先 `az login`。
+- **工具。** Python（CI 工作流用 3.13；归档数据由 Python 3.13.15 产生）、拉取 JSON 与 CSV 记录用的 Git LFS、`requirements.txt` 锁定的包（`requests==2.34.2`、`pillow==12.3.0`），以及跑离线测试的 `pytest`；Azure CLI 只在查询账单时用到。
+- **费用。** 在线运行按 token 计费。本账户账单上，输出图 token 的单价是：GPT-Image-2、GPT-Image-2.5 Flare、GPT-Image-2.5 Sunburst 每 1M token 30 美元；MAI-Image-2.6 每 1M token 38 美元；输入文本 token 每 1M token 5 美元。折合每 1,000 张图的输出图 token 费用为 5.88 到 210.72 美元，取决于模型和档位；每次归档运行的花费见[耗时与费用](#耗时与费用)。离线核验不产生费用。
+
 ### 1. 克隆并安装依赖
 
-本仓库的 JSON 与 CSV 由 Git LFS 存储，核验前先拉取。证据图片约 1.8 GB，只看本项目时用 blobless clone 更快。`requirements.txt` 锁定了执行脚本实际 import 的两个包。
+本仓库的 JSON 与 CSV 由 Git LFS 存储，核验前先拉取。证据图片约 2.2 GB，只看本项目时用 blobless clone 更快。`requirements.txt` 锁定了执行脚本实际 import 的两个包。
 
 ```powershell
 git clone --filter=blob:none https://github.com/david-xinyuwei/david-share.git
