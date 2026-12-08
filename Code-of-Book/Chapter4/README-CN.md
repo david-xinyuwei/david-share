@@ -95,8 +95,8 @@ NameError: name 'query_engine' is not defined
 
 | 文件 | 行数 | 唯一行数 | 与 `training.jsonl` 重叠行数 | 文件大小（字节） |
 |---|---|---|---|---|
-| [`training.jsonl`](training.jsonl) | 65 | 65 | 65 | 15,241 |
-| [`validation.jsonl`](validation.jsonl) | 15 | 15 | 15（第 1 到 15 行） | 3,383 |
+| [`training.jsonl`](training.jsonl) | 65 | 65 | 65 | 15,177 |
+| [`validation.jsonl`](validation.jsonl) | 15 | 15 | 15（第 1 到 15 行） | 3,369 |
 
 两个文件的第 1 行原文：
 
@@ -105,6 +105,18 @@ NameError: name 'query_engine' is not defined
 ```
 
 `validation.jsonl` 的全部 15 行与 `training.jsonl` 第 1 到 15 行逐字相同（0 行独立验证样本），不符合 [Microsoft Foundry 监督微调文档](https://learn.microsoft.com/en-us/azure/foundry/openai/how-to/fine-tuning)中将验证集排除在训练集之外的要求。为忠实保留图书配套文件，本目录未改动原数据，也不包含微调脚本或训练指标。
+
+### 耗时与费用
+
+| 阶段 | 运行位置 | 实测耗时 | 按目录价计算的费用 |
+|---|---|---|---|
+| 离线测试：14 项 `unittest` 测试（第 1 步） | 本机，只用 Python 3 标准库；实测环境为 Windows 11 上的 Python 3.13.17 | 不到 1 秒：2026 年 12 月 8 日跑了 3 次，分别为 202、222 和 204 毫秒，含 Python 启动时间 | 不产生 Azure 费用 |
+| 安装 Ollama、在 11434 端口启动服务并拉取 `phi:latest`（第 2 步，第 5 到 15 格），2024 年 3 月 30 日的保存运行 | Azure 虚拟机，1 块 NVIDIA A100 80GB PCIe，Ubuntu 22.04.3 LTS；未记录 VM 规格和区域 | 未记录 | 无法计价：未记录 VM 规格 |
+| 安装 Python 依赖并运行 RAG notebook（第 3 步，第 17 到 37 格），2024 年 3 月 30 日的保存运行 | 同第 2 步的虚拟机 | 未记录 | 无法计价：未记录 VM 规格 |
+| 第 2、3 步在 Kaggle 上的一次 notebook 运行，2024 年 3 月 7 日（papermill 记录） | Kaggle notebook，NVIDIA Tesla T4（`accelerator: nvidiaTeslaT4`） | 265 秒（4 分 25 秒） | 不产生 Azure 费用（运行在 Kaggle 上） |
+| 拆出独立验证集并上传 JSONL 文件做 Azure OpenAI 微调（第 4 步） | Azure OpenAI / Microsoft Foundry；本目录没有微调任务记录 | 未记录 | 无法计价：没有记录微调任务、token 数或价格 |
+
+数据来源：离线测试的耗时是 2026 年 12 月 8 日实测的。第 1 步的命令 `python -m unittest discover -s tests -v` 跑了 3 次，每次执行 [`tests/test_offline.py`](tests/test_offline.py) 中的 14 项测试；`unittest` 自己报告的测试耗时为 19 到 31 毫秒。第 2、3 步两行来自 [`phi2rag.ipynb`](phi2rag.ipynb) 保存的输出：第 3 格和第 6 格记录了这台 Azure 虚拟机的 GPU、CPU 和操作系统，但没有一格记录第 2、3 步的耗时、VM 规格或区域。265 秒取自同一个 notebook 元数据中 `papermill` 块的 `duration` 字段，由 2024 年 3 月 7 日那次 Kaggle 运行写入；第 19、20 和 37 格没有 papermill 记录。价格本应取自 Azure Retail Prices API（Linux，即用即付，2026 年 12 月 8 日读取），但本目录没有记录 Azure VM 规格，所以每一行都没有计价。表中不含存储、网络流量和空闲时间，也不含第 4 步在 Azure OpenAI 上的训练 token 和托管费用，本目录没有这些记录。
 
 ## 操作步骤
 

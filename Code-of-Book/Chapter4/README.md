@@ -95,8 +95,8 @@ Every row in [`training.jsonl`](training.jsonl) and [`validation.jsonl`](validat
 
 | File | Rows | Unique rows | Overlap with `training.jsonl` | File size (bytes) |
 |---|---|---|---|---|
-| [`training.jsonl`](training.jsonl) | 65 | 65 | 65 | 15,241 |
-| [`validation.jsonl`](validation.jsonl) | 15 | 15 | 15 (rows 1 to 15) | 3,383 |
+| [`training.jsonl`](training.jsonl) | 65 | 65 | 65 | 15,177 |
+| [`validation.jsonl`](validation.jsonl) | 15 | 15 | 15 (rows 1 to 15) | 3,369 |
 
 Row 1 of both files verbatim:
 
@@ -105,6 +105,18 @@ Row 1 of both files verbatim:
 ```
 
 All 15 rows in `validation.jsonl` are exact copies of rows 1 to 15 of `training.jsonl` (0 held-out rows), contrary to the [Microsoft Foundry supervised fine-tuning guide](https://learn.microsoft.com/en-us/azure/foundry/openai/how-to/fine-tuning) recommendation to keep validation examples out of the training set. This folder stores the files unchanged for book fidelity and contains no fine-tuning job script or training metrics.
+
+### Time and cost
+
+| Stage | Where it ran | Time measured | Cost at list price |
+|---|---|---|---|
+| Offline tests: the 14 `unittest` tests (step 1) | your machine, Python 3 standard library only; measured with Python 3.13.17 on Windows 11 | under 1 second: 202, 222 and 204 milliseconds in 3 runs on 8 December 2026, Python start-up included | no Azure charge |
+| Install Ollama, start the server on port 11434 and pull `phi:latest` (step 2, cells 5 to 15), saved run of 30 March 2024 | Azure VM with 1 × NVIDIA A100 80GB PCIe, Ubuntu 22.04.3 LTS; VM size and region not recorded | not recorded | no price: VM size not recorded |
+| Install the Python packages and run the RAG notebook (step 3, cells 17 to 37), saved run of 30 March 2024 | same VM as step 2 | not recorded | no price: VM size not recorded |
+| Steps 2 and 3 in one notebook run on Kaggle on 7 March 2024 (papermill record) | Kaggle notebook with an NVIDIA Tesla T4 (`accelerator: nvidiaTeslaT4`) | 265 seconds (4 minutes 25 seconds) | no Azure charge (ran on Kaggle) |
+| Split out held-out validation rows and upload the JSONL files for Azure OpenAI fine-tuning (step 4) | Azure OpenAI / Microsoft Foundry; this folder records no fine-tuning job | not recorded | not priced: no fine-tuning job, token count or price is recorded |
+
+Where these come from: the offline-test times were measured on 8 December 2026 by running the step 1 command `python -m unittest discover -s tests -v` 3 times on the 14 tests of [`tests/test_offline.py`](tests/test_offline.py); `unittest` itself reported 19 to 31 milliseconds for the tests. The rows of steps 2 and 3 come from the saved outputs of [`phi2rag.ipynb`](phi2rag.ipynb): cells 3 and 6 record the GPU, CPU and operating system of the Azure VM, but no cell records how long step 2 or step 3 took, the VM size or the region. The 265 seconds are the `duration` field of the `papermill` block in the metadata of the same notebook, written by the Kaggle run on 7 March 2024; cells 19, 20 and 37 have no papermill record. Prices would come from the Azure Retail Prices API (Linux pay-as-you-go, read 8 December 2026), but this folder records no Azure VM size, so no row is priced. The table does not include storage, network traffic or idle time, nor the Azure OpenAI training tokens and hosting of step 4, which this folder does not record.
 
 ## Steps
 
