@@ -42,9 +42,9 @@ Where they come from: result 1 and the consumer pricing facts come from the 2026
 
 ### Result 1: Personal Microsoft accounts complete Graph device-code auth without admin consent
 
-<img src="images/graph-auth-flow/05-personal-account-consent-real-redacted.png" width="420" alt="Redacted real Outlook.com Microsoft Graph consent screen listing delegated permissions for Mail.Read, Mail.Send, Calendars.Read, Contacts.Read, People.Read, User.Read, and offline access, with Accept and Cancel buttons.">
+<img src="images/graph-auth-flow/05-personal-account-consent-real-redacted.png" width="420" alt="Redacted real Outlook.com Microsoft Graph consent screen listing delegated permissions for Mail.Read, Calendars.Read, Contacts.Read, People.Read, User.Read, and offline access, with Deny and Accept buttons.">
 
-<img src="images/graph-auth-flow/06-personal-account-all-done-redacted.png" width="900" alt="Microsoft confirmation page showing You're all done! after completing the personal Microsoft account device-code flow.">
+<img src="images/graph-auth-flow/06-personal-account-all-done-redacted.png" width="900" alt="Microsoft confirmation page after the personal Microsoft account device-code flow: heading All done!, then You're now signed in to the sample Graph API app.">
 
 Both screenshots are redacted captures from the 2026-06-01 Outlook.com validation (all 5 steps are in [`images/graph-auth-flow/`](images/graph-auth-flow/)). Every personal Microsoft account is backed by Microsoft's shared consumer tenant `9188040d-6c67-4c5b-b112-36a304b66dad`; MSAL expands `consumers` to `https://login.microsoftonline.com/consumers`, so users accept permissions directly with no tenant admin approval.
 
@@ -115,6 +115,18 @@ Cached delegated accounts are enumerated across up to 4 authorities (`consumers`
 | Persona draft rewriting | `POST /api/optimize-draft` | 4 communication styles (`direct`, `formal`, `detail-oriented`, `casual`), default `gpt-4o`, API version `2025-04-01-preview`, `temperature=0.5`, `max_completion_tokens=500` | [`live_server.py`](live_server.py) |
 | Email delivery with attachments | `POST /api/send-mail` | Silent cached delegated token or SP client credentials (never starts interactive login); Graph `/me/sendMail` or `/users/{SP_TARGET_USER}/sendMail`, HTTP `202` success, `30` s timeout; base64 `fileAttachment` items (dashboard documents up to `3` MB per file; server POST body capped at `1` MB) | [`live_server.py`](live_server.py), [`docs/EXPLANATION.md`](docs/EXPLANATION.md) |
 | Optional Azure data layer | `GET /api/insights`, `setup_infra.py` (`USE_DATA_LAYER=true`) | Cosmos DB database `morning_sweep` (`analyses` returns latest 20 entries, `profiles` tracks contacts); Azure AI Search `emails` and `chats` indexes (`text-embedding-3-large`, HNSW `3,072` dimensions); Foundry IQ Knowledge Base `morning-sweep-kb` | [`live_server.py`](live_server.py), [`docs/EXPLANATION.md`](docs/EXPLANATION.md) |
+
+### Time and cost
+
+| Stage | Where it ran | Time measured | Cost at list price |
+|---|---|---|---|
+| Live Microsoft Graph sign-in and reads on a real Outlook.com account, 2026-06-01 (`consumers` device code, `/me`, `/me/messages`, `/me/calendarView`; result 1; step 2 runs this check with `--smoke-test`) | not recorded (no machine, OS version or Python patch version) | not recorded | no Azure charge: Microsoft Graph and Microsoft sign-in calls only |
+| CLI briefing with Azure OpenAI (step 3) | your machine with the companion repository; Azure OpenAI deployment `gpt-4o` by default, region not recorded | not recorded | not computed: the Azure OpenAI calls are billed, and this folder records no token count, deployment type or price |
+| Live dashboard server (step 4) | your machine with the companion repository, `http://localhost:8088` | not recorded | not computed: Azure OpenAI is called only when the polled Graph data changes (result 3); no token count or price recorded |
+| Optional Azure data layer: AI Search indexes, Cosmos DB containers and the Foundry IQ knowledge base (step 5) | your machine with the companion repository, against Azure AI Search, Azure Cosmos DB and Foundry IQ; SKU and region not recorded | not recorded | not computed: no VM; AI Search, Cosmos DB and the `text-embedding-3-large` calls are billed by their own meters, and this folder records no price |
+| The 24 offline tests of step 1, without the clone | your machine, Python standard library only; measured on Windows 11 with Python 3.13.17 | under 2 seconds: 0.89 to 1.16 s per run in 3 runs on 2026-12-08, Python start-up included; unittest reported 0.56 to 0.71 s | no Azure charge |
+
+Where these come from: [`docs/EXPLANATION.md`](docs/EXPLANATION.md) records the results and the date of the 2026-06-01 validation but not how long it took, and the notes under [Purpose](#purpose) state that the live step durations were not recorded; no file in this folder records a time for steps 2 to 5. The offline-test times come from 3 runs of `python -m unittest discover -s tests` on 2026-12-08, timed with PowerShell `Measure-Command`. No stage uses an Azure VM, so no list price from the Azure Retail Prices API (Linux pay-as-you-go, read on 2026-12-08) applies. The Azure OpenAI calls of steps 3 to 5 and the Azure AI Search, Azure Cosmos DB and Foundry IQ resources of step 5 are billed, and this folder records none of their prices or usage. The figures leave out storage, network and idle time.
 
 ## Steps
 

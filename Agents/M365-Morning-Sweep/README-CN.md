@@ -42,9 +42,9 @@
 
 ### 结果 1：个人微软账号无需管理员同意即可完成 Graph 设备码认证
 
-<img src="images/graph-auth-flow/05-personal-account-consent-real-redacted.png" width="420" alt="脱敏后的真实 Outlook.com Microsoft Graph 授权同意页面，列出 Mail.Read、Mail.Send、Calendars.Read、Contacts.Read、People.Read、User.Read 和 offline access 委派权限及 Accept/Cancel 按钮。">
+<img src="images/graph-auth-flow/05-personal-account-consent-real-redacted.png" width="420" alt="脱敏后的真实 Outlook.com Microsoft Graph 授权同意页面，列出 Mail.Read、Calendars.Read、Contacts.Read、People.Read、User.Read 和 offline access 委派权限及 Deny/Accept 按钮。">
 
-<img src="images/graph-auth-flow/06-personal-account-all-done-redacted.png" width="900" alt="完成个人微软账号设备码登录后，Microsoft 页面显示 You're all done! 确认提示。">
+<img src="images/graph-auth-flow/06-personal-account-all-done-redacted.png" width="900" alt="完成个人微软账号设备码登录后的 Microsoft 确认页：标题 All done!，正文说已登录 sample Graph API app。">
 
 两张图均为 2026-06-01 Outlook.com 实测的脱敏截图（完整 5 步见 [`images/graph-auth-flow/`](images/graph-auth-flow/)）。每个个人微软账号底层都归属微软共享消费租户 `9188040d-6c67-4c5b-b112-36a304b66dad`；MSAL 将 `consumers` 展开为 `https://login.microsoftonline.com/consumers`，终端用户点击同意即可生效，不需要租户管理员审批。
 
@@ -115,6 +115,18 @@
 | 人设草稿改写 | `POST /api/optimize-draft` | 支持 4 种沟通风格（`direct`、`formal`、`detail-oriented`、`casual`），默认模型 `gpt-4o`、API 版本 `2025-04-01-preview`、`temperature=0.5`、`max_completion_tokens=500` | [`live_server.py`](live_server.py) |
 | 带附件发送邮件 | `POST /api/send-mail` | 仅用静默缓存委派令牌或 SP 凭据（绝不触发交互登录）；请求 Graph `/me/sendMail` 或 `/users/{SP_TARGET_USER}/sendMail`，HTTP `202` 判定成功，超时 `30` 秒；支持 base64 `fileAttachment`（前端文档标注单文件上限 `3` MB，服务端 POST 请求体上限 `1` MB） | [`live_server.py`](live_server.py)，[`docs/EXPLANATION_CN.md`](docs/EXPLANATION_CN.md) |
 | 可选 Azure 数据层 | `GET /api/insights`、`setup_infra.py`（`USE_DATA_LAYER=true`） | Cosmos DB 数据库 `morning_sweep`（`analyses` 返回最新 20 条，`profiles` 记录联系人画像）；Azure AI Search `emails` 与 `chats` 索引（`text-embedding-3-large`，HNSW `3,072` 维）；Foundry IQ Knowledge Base `morning-sweep-kb` | [`live_server.py`](live_server.py)，[`docs/EXPLANATION_CN.md`](docs/EXPLANATION_CN.md) |
+
+### 耗时与费用
+
+| 阶段 | 运行位置 | 实测耗时 | 按目录价计算的费用 |
+|---|---|---|---|
+| 在一个真实 Outlook.com 账号上实测 Microsoft Graph 登录与读取，2026-06-01（`consumers` 设备码、`/me`、`/me/messages`、`/me/calendarView`；结果 1；第 2 步用 `--smoke-test` 做的就是这项检查） | 未记录（机器、操作系统版本和 Python 修订版号都没有记录） | 未记录 | 不产生 Azure 费用：只调用了 Microsoft Graph 和微软登录接口 |
+| 调用 Azure OpenAI 生成命令行简报（第 3 步） | 本机，配合私有仓库；Azure OpenAI 默认部署 `gpt-4o`，区域未记录 | 未记录 | 未计算：Azure OpenAI 调用要付费，本目录没有记录 token 数、部署类型和价格 |
+| 实时仪表盘服务（第 4 步） | 本机，配合私有仓库，`http://localhost:8088` | 未记录 | 未计算：只有轮询到的 Graph 数据变化时才调用 Azure OpenAI（结果 3）；没有记录 token 数和价格 |
+| 可选的 Azure 数据层：AI Search 索引、Cosmos DB 容器和 Foundry IQ 知识库（第 5 步） | 本机，配合私有仓库，连接 Azure AI Search、Azure Cosmos DB 和 Foundry IQ；SKU 和区域未记录 | 未记录 | 未计算：没有用虚拟机；AI Search、Cosmos DB 和 `text-embedding-3-large` 调用各按自己的计量方式计费，本目录没有记录价格 |
+| 第 1 步的 24 项离线测试，不含克隆 | 本机，只用 Python 标准库；实测环境是 Windows 11 和 Python 3.13.17 | 2 秒以内：2026-12-08 跑了 3 次，每次 0.89 到 1.16 s，含 Python 启动时间；unittest 报告 0.56 到 0.71 s | 不产生 Azure 费用 |
+
+数据来源：[`docs/EXPLANATION_CN.md`](docs/EXPLANATION_CN.md) 记录了 2026-06-01 实测的结果和日期，没有记录用了多长时间；[目的](#目的)下的说明也写明各步骤的线上耗时没有记录；本目录没有文件记录第 2 步到第 5 步的耗时。离线测试的耗时来自 2026-12-08 运行 3 次 `python -m unittest discover -s tests`，用 PowerShell 的 `Measure-Command` 计时。没有哪个阶段用到 Azure 虚拟机，所以 Azure Retail Prices API（Linux 按需付费，2026-12-08 读取）的目录价都用不上。第 3 步到第 5 步的 Azure OpenAI 调用，以及第 5 步的 Azure AI Search、Azure Cosmos DB 和 Foundry IQ 资源都要付费，本目录没有记录其中任何一项的价格或用量。这些数字不含存储、网络和空闲时间。
 
 ## 操作步骤
 
