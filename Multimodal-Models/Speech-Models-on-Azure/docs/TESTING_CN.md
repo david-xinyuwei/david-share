@@ -33,4 +33,4 @@ python -m unittest discover -s tests -v
 - **Git LFS 二进制内容**：`Meeting-Transcription-AMI-English/clips/*.wav`、`manifest.json`、`scores.json` 以及 `VibeVoice-TTS/2508.19205v1.pdf` 由 Git LFS 托管，在执行 `git lfs pull` 前本地可能只是指针文件。
 - **仓库外数据集与模型权重**：`yashtiwari/PaulMooney-Medical-ASR-Data`（第 1 章）、`.npy` 特征文件与 49.2 分钟 Santa Barbara 测试音频（第 2 章），以及 Hugging Face 模型权重（第 1、3、7 章）。
 - **在线 Azure 服务与 GPU 运行时**：Azure AI Language（第 4 章）、Azure AI Foundry / Speech / OpenAI 接口（第 5、6 章）、PyTorch / Transformers / vLLM / ONNX Runtime 运行时（第 1、2、3、7 章）。
-- **截图内像素数值**：仅出现在截图中的结果（如 `Chinese-PII-With-Azure-Speech-Service/1.webp` 中识别出的 5 处中文 PII，或 `STT-SFT/images/wx-1bac982fb4b0.webp` 中另一次训练表格）采用人工核对，不做 OCR 测试。
+- **截图内像素数值**：仅出现在截图中的结果（如 `Chinese-PII-With-Azure-Speech-Service/1.webp` 中识别出的 5 处中文 PII，或 `STT-SFT/images/wx-1bac982fb4b0.webp` 中的训练表格，与 `STT-SFT/code.ipynb` 保存的输出是同一张表）采用人工核对，不做 OCR 测试。
