@@ -41,6 +41,9 @@ class ValidatorCopy:
         self.root = repo_root / "Deep-Learning" / "Azure-GPU-Selection-and-Capacity-Planning" / SUBTREE.name
         shutil.copytree(SUBTREE, self.root, ignore=IGNORE)
         (repo_root / "LICENSE").write_text("MIT License placeholder for link resolution\n", encoding="utf-8")
+        # The chapter READMEs link back to the hub README pair one folder up.
+        for hub_readme in ("README.md", "README_CN.md"):
+            shutil.copy2(SUBTREE.parent / hub_readme, self.root.parent / hub_readme)
 
     def cleanup(self) -> None:
         shutil.rmtree(self.tmp, ignore_errors=True)

@@ -17,9 +17,13 @@
 
 直接查看各章核心数据请跳至 [实现效果](#实现效果)，本地运行校验与估算脚本请跳至 [操作步骤](#操作步骤)。Azure 上的 AMD Instinct GPU 指南见 [Azure-AMD-MI300X-Guide](../Azure-AMD-MI300X-Guide/)。
 
+<img src="OSS-Model-Capacity-Planning-on-NVIDIA-GPUs/images/configuration-problem.png" width="900" alt="容量规划是一次带约束的搜索：模型、工作负载、服务目标和平台一起进入配置搜索，搜索检查显存可行性、服务模式与并行方式、batch、worker 与副本形态，并预测延迟和吞吐，最后输出 GPU 容量、拓扑和排好序的候选配置。">
+
+图里画的是：把 GPU 选型当成一次带约束的搜索，图的标题是“Capacity is a constrained search, not a model lookup”（容量是带约束的搜索，不是按模型查表）。左边四组输入要一起固定：模型（架构与精度，上下文与 KV Cache 行为）、工作负载（ISL、OSL 与 prefix；请求速率、并发与突发）、服务目标（TTFT、TPOT 与延迟；goodput 与错误上限）和平台（GPU、拓扑与推理后端）。中间的配置搜索检查显存能否放下、服务模式与并行方式、batch、worker 与副本形态，预测延迟和吞吐，再按声明的约束给候选排序。右边输出 GPU 容量（建模得到的最小规模，加上明确的余量）、拓扑（Aggregated 或 Disaggregated 服务；TP、PP、DP 与 EP），以及带预测指标和生成配置的候选。本目录里，第 1 章讲平台和精度怎么选，第 3 章用公式估算显存，第 2 章用 NVIDIA AIConfigurator 跑完整个搜索。这是原创的解释图。第 2 章把它用作图 1。
+
 开始之前要知道 3 点：
 
-- 三个子目录在 2026-12-07 之前是独立项目，移入时保留原有 README、脚本、证据与日期；软件版本与机型状态以各章记录时间为准（2026-01 至 2026-11）。
+- 三个子目录在 2026-12-07 之前是独立项目，移入时保留原有 README、脚本、证据与日期；软件版本与机型状态以各章记录时间为准（2025-12 至 2026-08；第 3 章未记录日期）。
 - 第 1 章为 Azure GPU 虚拟机实测基准（如 2026-01-04 的 RTX PRO 6000 BSE FP8 对比 BF16）；第 2 章为 NVIDIA AIConfigurator 0.11.0 在 CPU `SILICON` 模式下的离线建模预测，未启动在线推理服务；第 3 章为公式估算工具。
 - 显存和容量结果会随量化格式、上下文长度、并发和推理引擎版本变化，生产上线前需按目标版本复测。
 
@@ -29,7 +33,7 @@
 
 1. [硬件单元对比与 Blackwell FP8 实测](#结果-1硬件单元对比与-blackwell-fp8-实测)：2026-01-04 在 NVIDIA RTX PRO 6000 Blackwell（96 GB GDDR7，vLLM 0.13.0rc2+cu130，CUDA 13.0）实测中，预量化 FP8 相比 BF16 单并发 Prefill 吞吐提升 +65.4%（9,860 升至 16,309 tok/s），50 并发 Decode 吞吐提升 +25.8%（1,777 升至 2,235 tok/s）。
 2. [基于 AIConfigurator 的工作负载敏感度与容量排序](#结果-2基于-aiconfigurator-的工作负载敏感度与容量排序)：在 NVIDIA AIConfigurator 0.11.0 的 CPU `SILICON` 模式下，模型和 GPU 预算相同，仅将工作负载从长上下文编程 Agent 切换为短上下文对话，预测单卡吞吐即相差 4.75x。
-3. [公式驱动的大模型显存估算工具](#结果-3公式驱动的大模型显存估算工具)：`LLM-Memory-Estimation` 覆盖 FP32、FP16、INT8、INT4 下的参数、激活值与 KV Cache 显存估算，提供 CLI（`src/cli_estimator.py`）、Streamlit 界面（`app.py`）和 Azure App Service 部署脚本，并附带 `test_setup.py` 环境检查。
+3. [公式驱动的大模型显存估算工具](#结果-3公式驱动的大模型显存估算工具)：`LLM-Memory-Estimation` 覆盖 FP32、FP16、INT8、INT4 下的参数、激活值与 KV Cache 显存估算，提供 CLI（`src/cli_estimator.py`）、Streamlit 界面（`src/web_estimator.py`）和 Azure App Service 部署脚本，并附带 `test_setup.py` 环境检查。
 
 数据来源：上述结论与数据全部直接来自 2026-12-07 原样并入的三个子目录——[NC-RTX-Pro-6000V6-BSE-Benchmark](NC-RTX-Pro-6000V6-BSE-Benchmark/)、[OSS-Model-Capacity-Planning-on-NVIDIA-GPUs](OSS-Model-Capacity-Planning-on-NVIDIA-GPUs/)（及其 `evidence/` 证据文件）与 [LLM-Memory-Estimation](LLM-Memory-Estimation/)。
 
@@ -57,6 +61,24 @@
 [LLM-Memory-Estimation](LLM-Memory-Estimation/) 拆解了权重、优化器状态、梯度、激活值、vLLM KV Cache 与 DeepSpeed ZeRO 的显存公式，并提供 CLI、Streamlit Web 界面（`streamlit>=1.28.0`）以及 Azure App Service 部署配置（`azure.yaml`）。
 
 适用边界：公式估算不含特定引擎的 CUDA Graph 缓冲区、显存分配器碎片及 MoE 路由缓冲，部署前仍需结合引擎实测。
+
+### 耗时与费用
+
+| 阶段 | 运行位置 | 实测耗时 | 按目录价计算的费用 |
+|---|---|---|---|
+| 第 1 章：用 vLLM 对比 Qwen2.5-14B-Instruct 的 BF16 与 FP8，2026 年 1 月 3 日和 4 日 | NVIDIA A100 80GB PCIe；NVIDIA H100 NVL；NVIDIA RTX PRO 6000 Blackwell DC-4-96Q vGPU（96 GB 分区）；未记录 VM 规格 | 未记录；结果文件只保存每次运行的开始时间和各次测量请求的耗时 | 无价格：未记录 VM 规格 |
+| 第 1 章：Qwen/Qwen3-8B-Base 的 BF16 全量 SFT | H100 NVL、RTX 6000 和 A100 PCIe；未记录 VM 规格 | 19.74 分钟（H100 NVL）、25.14 分钟（RTX 6000）、36.98 分钟（A100 PCIe） | 无价格：未记录 VM 规格 |
+| 第 1 章：网络与 GPU 间带宽测试 | Azure Standard_NC256ds_xl_RTXPRO6000BSE_v6 | 未记录 | 每小时 12.76 美元（East US；该章没有写区域） |
+| 第 1 章：其他 GPU 测试（用 guidellm 测 LLM 推理、NVFP4、张量并行、SGLang、FP32、FLUX、Blender、NVENC） | RTX PRO 6000 Blackwell、H100 NVL、A100 PCIe 和 A10，以各项测试所列为准；未记录 VM 规格 | 未逐项记录；NVFP4 测试处理 102,400 个输入 token 和 25,600 个输出 token，NVFP4 用时 9.22 秒，FP8 用时 12.75 秒 | 无价格：未记录 VM 规格 |
+| 第 2 章：Qwen3-32B-FP8 在 H200 SXM 上的支持性预检和推荐，2026 年 8 月 31 日 | Linux x86_64 主机（日志隐去了主机身份），Ubuntu 24.04，Python 3.11.15，只用 CPU | 预检 1 秒；第一次推荐 14 秒，退出码 1（plotext 6.0.0）；重跑 15 秒，其中搜索用了 12.10 秒 | 无价格：不用 GPU，未记录主机规格 |
+| 第 2 章：Qwen3-235B-A22B-FP8 在 H100 SXM 上的可行性、最小 worker 和 50 req/s 容量 | Linux x86_64 主机（日志隐去了主机身份），Python 3.11.15，只用 CPU | 2 卡检查 6 秒，退出码 1，符合预期；4 卡搜索 9.39 秒；50 req/s 搜索 19.23 秒；用 GNU time 测 4 卡搜索，墙钟 12.27 秒，内存峰值 496,100 KiB | 无价格：不用 GPU，未记录主机规格 |
+| 第 2 章：Qwen3-235B-A22B-FP8 在 H100 SXM 上的编程 Agent 和对话两种负载 | Linux x86_64 主机（日志隐去了主机身份），Python 3.11.15，只用 CPU | 搜索 11.77 秒（编程 Agent，16 卡）、11.79 秒（编程 Agent，32 卡）、19.92 秒（对话，16 卡） | 无价格：不用 GPU，未记录主机规格 |
+| 第 3 章：vLLM 显存测试，Phi3 Mini 4K，`gpu_memory_utilization` 设为 0.2 和不设置 | H100；未记录 VM 规格 | 第一次测试 Prefill 延迟合计 9.96 秒、Decode 延迟合计 9.27 秒；第二次测试分别为 9.96 秒和 9.26 秒 | 无价格：未记录 VM 规格 |
+| 第 3 章：命令行显存估算（`src/cli_estimator.py`） | 你的电脑，CPU | 未记录；交互式运行 | 不产生 Azure 费用 |
+| 第 3 章：可选，用 `azd up` 把 Web 应用部署到 Azure App Service | Azure App Service 计划 B1（Basic，Linux）、Application Insights 和 Log Analytics，见 `infra/main.bicep` | 未记录 | 无价格：App Service 不是价格表里的 VM 规格 |
+| 离线检查：本目录的 `tests/`，以及第 2 章的校验器和单元测试 | 你的电脑，只用 CPU；在 Windows 上用 Python 3.13.17 计时 | 专题测试不到 1 秒；第 2 章校验器不到 1 秒；第 2 章单元测试不到 6 秒 | 不产生 Azure 费用 |
+
+数据来源：第 1 章的耗时见[该章 README](NC-RTX-Pro-6000V6-BSE-Benchmark/README-CN.md) 的 [4.1 NVFP4 量化](NC-RTX-Pro-6000V6-BSE-Benchmark/README-CN.md#41-nvfp4-量化---blackwell-独占功能) 和 [5. SFT 全量微调测试](NC-RTX-Pro-6000V6-BSE-Benchmark/README-CN.md#5-sft-全量微调测试) 两节；VM 规格见该章的 [1. 网络配置测试](NC-RTX-Pro-6000V6-BSE-Benchmark/README-CN.md#1-网络配置测试)，基准测试文件在 [results/](NC-RTX-Pro-6000V6-BSE-Benchmark/results/)。第 2 章的耗时来自运行日志：Qwen3-32B 见 [01-support.log](OSS-Model-Capacity-Planning-on-NVIDIA-GPUs/evidence/runs/qwen3-32b-h200-trtllm-50rps/logs/01-support.log)、[02-recommend-plotext6-failure.log](OSS-Model-Capacity-Planning-on-NVIDIA-GPUs/evidence/runs/qwen3-32b-h200-trtllm-50rps/logs/02-recommend-plotext6-failure.log) 和 [03-recommend-success.log](OSS-Model-Capacity-Planning-on-NVIDIA-GPUs/evidence/runs/qwen3-32b-h200-trtllm-50rps/logs/03-recommend-success.log)；Qwen3-235B 容量那组见 [01-two-gpu-infeasible.log](OSS-Model-Capacity-Planning-on-NVIDIA-GPUs/evidence/runs/qwen3-235b-h100-vllm-50rps/logs/01-two-gpu-infeasible.log)、[02-four-gpu-worker.log](OSS-Model-Capacity-Planning-on-NVIDIA-GPUs/evidence/runs/qwen3-235b-h100-vllm-50rps/logs/02-four-gpu-worker.log)、[03-capacity-50rps.log](OSS-Model-Capacity-Planning-on-NVIDIA-GPUs/evidence/runs/qwen3-235b-h100-vllm-50rps/logs/03-capacity-50rps.log) 和 [04-cpu-memory-profile.log](OSS-Model-Capacity-Planning-on-NVIDIA-GPUs/evidence/runs/qwen3-235b-h100-vllm-50rps/logs/04-cpu-memory-profile.log)；两种负载那组见 [coding-agent-16gpu.log](OSS-Model-Capacity-Planning-on-NVIDIA-GPUs/evidence/runs/qwen3-235b-h100-vllm-real-workloads/logs/coding-agent-16gpu.log)、[coding-agent-32gpu.log](OSS-Model-Capacity-Planning-on-NVIDIA-GPUs/evidence/runs/qwen3-235b-h100-vllm-real-workloads/logs/coding-agent-32gpu.log) 和 [chat-16gpu.log](OSS-Model-Capacity-Planning-on-NVIDIA-GPUs/evidence/runs/qwen3-235b-h100-vllm-real-workloads/logs/chat-16gpu.log)。第 3 章的耗时见 [LLM-Memory-Estimation](LLM-Memory-Estimation/) README 的“vLLM 中的 KV Cache”一节，App Service 资源见 [infra/main.bicep](LLM-Memory-Estimation/infra/main.bicep)。离线检查在 2026 年 12 月 8 日计时，第 2 章的 Git LFS 文件已就位：专题的 6 项测试、第 2 章校验器和第 2 章的 10 项单元测试都通过（检查未改动副本的那项测试现在会把本目录的 README 中英文两页一起复制进临时副本，该章 README 链接了它们）。价格是 Azure Retail Prices API 的 Linux 按需目录价，2026 年 12 月 8 日读取。这些数字不含存储、网络流量、空闲时间、创建和删除 VM、下载模型，也不含 App Service 的费用。
 
 ## 操作步骤
 
