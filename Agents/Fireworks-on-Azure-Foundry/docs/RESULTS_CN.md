@@ -473,8 +473,8 @@ which is bigger than the current available capacity 0.
 | 部署 A | `fw-kimi-k25` (Fireworks Engine, DataZoneStandard) |
 | 部署 B | `kimi-k25-native` (Azure Native, GlobalStandard) |
 | Foundry 资源 | `<your-foundry-resource>` (East US 2) |
-| 测试脚本 | `scripts/fw_vs_native_benchmark.py` |
-| 迭代次数 | 5 次 / prompt |
+| 测试脚本 | `scripts/fw_vs_native_benchmark_v2.py`（去噪版） |
+| 迭代次数 | 10 次 / prompt |
 | Prompt 数 | 5 个（涵盖知识问答、代码生成、对比分析、总结、技术解释） |
 | Max Tokens | 512 |
 | Stream | True |

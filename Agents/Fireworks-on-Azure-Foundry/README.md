@@ -20,7 +20,7 @@ Running open-weight models on Microsoft Foundry can route inference through eith
 
 The answers are under [Results](#results). A compact comparison of the two serving stacks is under [How Fireworks differs from Azure Native](#how-fireworks-differs-from-azure-native). The complete original study, catalog tables, and troubleshooting logs are in [docs/RESULTS.md](docs/RESULTS.md), test scope and assertions are in [docs/TESTING.md](docs/TESTING.md), and the `FW-GLM-5.1` prompt-cache chapter is in [Fireworks-GLM51-Prompt-Cache-on-Azure/README.md](Fireworks-GLM51-Prompt-Cache-on-Azure/README.md). To reproduce the checks in your own subscription, follow the [Steps](#steps).
 
-<img src="images/fireworks_optimizer_mechanism.png" width="900" alt="Fireworks Optimizer architecture slide: a workload profile and optimization goals enter an 84,000 plus combination search space across 25 plus speculative decoding modes, 10 plus adaptive caching schemes, 3 plus quantization modes, 40 plus FireAttention kernels, 10 plus parallel execution paths, 3 plus hardware setups, and 5 plus quality tuning techniques, producing a personalized model serving configuration.">
+<img src="images/fireworks_optimizer_mechanism.png" width="900" alt="Fireworks Optimizer architecture slide: a workload profile and optimization goals enter a search space of 84,000 plus possible combinations: 3 speculative decoding modes, 5 quantization modes, 7 hardware SKUs, 4 parallel execution modes, 5 cross-host setups, 10 kernel options and 4 quality tuning approaches, producing a personalized model serving configuration.">
 
 What the figure shows: why Fireworks and Azure Native can deliver different throughput on the same open weights. It is a Fireworks Optimizer slide shared with the author in May 2026 showing the `84,000+` serving search space across FireAttention kernels, speculative decoding, adaptive caching, quantization, parallel execution, hardware setup, and quality tuning. Microsoft Learn documents the optimized Fireworks serving path ([enable-fireworks-models](https://learn.microsoft.com/en-us/azure/foundry/how-to/fireworks/enable-fireworks-models)), but does not disclose the exact per-model optimizer recipe enabled for Foundry deployments.
 
@@ -145,11 +145,29 @@ Supporting chapter runs on the same `FW-GLM-5.1` deployment:
 
 Limits: these numbers are catalog PAYGO baselines using synthetic companion turns and fixed assistant history; custom full-weight customer models require PTU and must be re-measured on PTU.
 
+### Time and cost
+
+| Stage | Where it ran | Time measured | Cost at list price |
+|---|---|---|---|
+| Offline tests, 23 tests (step 1) | your machine; measured on Windows with Python 3.13.17 | under 1 second | no Azure charge |
+| Register `Fireworks.EnableDeploy` and create the serverless deployments (step 2) | Azure subscription and a Microsoft Foundry resource in East US 2 | not recorded | no charge recorded for creating deployments; serverless use is billed per token |
+| Serverless benchmark, 2026-04-03: 8 deployments, each with 2 warm-up and 50 timed requests (step 3) | serverless deployments in East US 2 (Fireworks `DataZoneStandard`, Azure Native `GlobalStandard`); client machine not recorded | not recorded | per token: Fireworks rates in [Result 4](#result-4-fireworks-pricing-ptu-minimums-and-api-constraints), Azure Native rate recorded only for `gpt-oss-120b`; total not recorded |
+| Download `Qwen/Qwen3-14B` from Hugging Face and copy the needed files to a clean folder (step 4) | your machine | not recorded | no Azure charge |
+| BYOW upload of 27.5 GB and registration, 2026-04-01 (step 4) | `azd` v1.23.13 in WSL on your machine, into a Foundry project in East US 2 | < 1 s to get the upload location, 3 min 09 sec upload, < 1 min registration | no price recorded for upload or registration; BYOW is billed through PTU once deployed |
+| BYOW deployment, `GlobalProvisionedManaged` capacity 80, 2026-04-01 (step 4) | Microsoft Foundry resource in East US 2 | not recorded; refused with `InsufficientQuota` | nothing was deployed; at the 80-PTU minimum a deployment costs 80 USD per hour (1 USD per PTU per hour) |
+| `FW-GLM-5.1` exact-prefix cache probe, 2026-06-23 (step 5) | catalog `FW-GLM-5.1`, PAYGO `DataZoneStandard`; region not recorded | 0.96 to 1.95 s per request | per token; no `FW-GLM-5.1` price recorded |
+| `FW-GLM-5.1` multi-turn companion benchmark, 384 requests, 2026-06-23 (step 5) | catalog `FW-GLM-5.1`, PAYGO `DataZoneStandard`, 400k TPM / 400 RPM; region not recorded | not recorded | per token; no `FW-GLM-5.1` price recorded |
+| `FW-GLM-5.1` Hugging Face UltraChat streaming run, 2 rounds of 64 requests | the same `FW-GLM-5.1` deployment | 7.03 s cold round, 6.03 s warm round | per token; no `FW-GLM-5.1` price recorded |
+| `FW-GLM-5.1` 64-concurrency smoke run, 2 rounds of 64 requests | the same `FW-GLM-5.1` deployment | 6.64 s Round 1, 5.29 s Warm Round 2 | per token; no `FW-GLM-5.1` price recorded |
+| Custom full-weight `FW-GLM-5.1` deployment on PAYGO `DataZoneStandard`, 2026-06-22 | Azure AI Foundry Fireworks; region not recorded | not recorded; refused with `InvalidRequest` (Provisioned SKU only) | nothing was deployed |
+
+Where these come from: the offline-test time was measured on 8 December 2026 by running step 1 three times (0.27 to 0.29 s each; unittest reported 23 tests in 0.150 s). The BYOW times are the 2026-04-01 measurements in [docs/RESULTS.md](docs/RESULTS.md#46-upload-and-register-model). The 30 minutes for step 2 in the Steps table is the documented maximum wait for the preview registration, not a measurement ([docs/RESULTS.md](docs/RESULTS.md#42-register-preview-feature)). The six benchmark files under [data/](data/) keep each request's time and the moment the file was saved (`test_config.timestamp`), not when the run started, so the duration of the benchmark is not recorded. The `FW-GLM-5.1` times are `elapsed_sec` in [cache_probe_results.json](Fireworks-GLM51-Prompt-Cache-on-Azure/data/cache_probe_results.json) and `wall_sec` in [hf_ultrachat_streaming_summary.json](Fireworks-GLM51-Prompt-Cache-on-Azure/data/hf_ultrachat_streaming_summary.json) and [loadtest_summary.json](Fireworks-GLM51-Prompt-Cache-on-Azure/data/loadtest_summary.json). [companion_multiturn_summary.json](Fireworks-GLM51-Prompt-Cache-on-Azure/data/companion_multiturn_summary.json) holds no wall time. The date and error of the custom deployment are in [custom_paygo_boundary.json](Fireworks-GLM51-Prompt-Cache-on-Azure/data/custom_paygo_boundary.json). No stage ran on an Azure VM, so no VM list price applies; the token and PTU prices are those of Result 4 (Microsoft Tech Community Blog, March 2026; Microsoft Learn, 2026-04-09). The table computes no token bill: the 2026-04-03 files record output tokens but not prompt tokens, and this folder records no price for `FW-GLM-5.1`. It also leaves out storage of the uploaded weights, network traffic and the time deployments stayed idle.
+
 ## How Fireworks differs from Azure Native
 
 | Dimension | Azure Native (`GlobalStandard`) | Fireworks on Foundry (`DataZoneStandard` / `GlobalProvisionedManaged`) |
 |---|---|---|
-| Model weights | Same open weights when both catalog entries exist | Same open weights plus BYOW full-weight upload (5 architectures as of 2026-05-16) |
+| Model weights | Same open weights when both catalog entries exist | Same open weights plus BYOW full-weight upload (4 architectures on the 2026-05-16 Learn page; DeepSeek only on the import page) |
 | Serving engine | Azure managed inference stack | Fireworks FireAttention stack + workload optimizer |
 | Catalog size (as of 2026-05-16) | Varies by Foundry catalog | 12 catalog models (`FW-` prefix; 5 launch models benchmarked here) |
 | Data boundary and SLA | Within Azure; EU Data Boundary supported; SLA by deployment type | Data shared with Fireworks; excluded from EU Data Boundary; no SLA in Public Preview |

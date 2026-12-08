@@ -20,7 +20,7 @@
 
 五个问题的答案在[实现效果](#实现效果)。两套推理栈的简明对照在 [Fireworks 与 Azure 原生的差异](#fireworks-与-azure-原生的差异)。原始完整研究、目录模型清单与排障记录保留在 [docs/RESULTS_CN.md](docs/RESULTS_CN.md)，离线与在线检查边界见 [docs/TESTING_CN.md](docs/TESTING_CN.md)，`FW-GLM-5.1` Prompt Cache 专题原文见 [Fireworks-GLM51-Prompt-Cache-on-Azure/README-CN.md](Fireworks-GLM51-Prompt-Cache-on-Azure/README-CN.md)。要在自己的订阅里复现，按[操作步骤](#操作步骤)执行。
 
-<img src="images/fireworks_optimizer_mechanism.png" width="900" alt="Fireworks Optimizer 机制图：左侧输入负载特征与优化目标，进入包含 84,000+ 组合的搜索空间，涵盖 25+ 种推测解码模式、10+ 种自适应缓存策略、3+ 种量化模式、40+ 个 FireAttention 算子核、10+ 条并行执行路径、3+ 种硬件配置和 5+ 种质量调优方法，右侧输出定制化的模型服务配置。">
+<img src="images/fireworks_optimizer_mechanism.png" width="900" alt="Fireworks Optimizer 机制图：左侧输入负载特征与优化目标，进入 84,000+ 种可能组合的搜索空间：3 种推测解码模式、5 种量化模式、7 种硬件 SKU、4 种并行执行模式、5 种跨主机配置、10 种 kernel 选项和 4 种质量调优方法，右侧输出定制化的模型服务配置。">
 
 图里画的是为什么同一套开放权重在 Fireworks 和 Azure 原生上会跑出不同的生成吞吐。原图来自 2026 年 5 月分享给作者的 Fireworks Optimizer 幻灯片，展示了包含 `84,000+` 种组合的推理配置搜索空间（FireAttention 核、推测解码、自适应缓存、量化、并行执行、硬件配置与质量调优）。Microsoft Learn 确认了 Fireworks 优化推理路径（[enable-fireworks-models](https://learn.microsoft.com/en-us/azure/foundry/how-to/fireworks/enable-fireworks-models)），但未公开每个 Foundry 部署具体启用的配置配方。
 
@@ -145,11 +145,29 @@ current available capacity 0.
 
 边界：上述结果为目录模型 PAYGO 下的合成多轮陪伴基线（使用固定 assistant 历史）；客户自定义全量权重模型仅支持 PTU，需要在 PTU 部署上重新测量。
 
+### 耗时与费用
+
+| 阶段 | 运行位置 | 实测耗时 | 按目录价计算的费用 |
+|---|---|---|---|
+| 离线测试，共 23 项（第 1 步） | 本地机器；实测环境为 Windows 和 Python 3.13.17 | 不到 1 秒 | 不产生 Azure 费用 |
+| 注册 `Fireworks.EnableDeploy`，创建 Serverless 部署（第 2 步） | Azure 订阅和 East US 2 的 Microsoft Foundry 资源 | 未记录 | 创建部署没有记录费用；Serverless 调用按 token 计费 |
+| Serverless 基准，2026-04-03：8 个部署，每个先发 2 次预热请求，再发 50 次计时请求（第 3 步） | East US 2 的 Serverless 部署（Fireworks 为 `DataZoneStandard`，Azure 原生为 `GlobalStandard`）；客户端机器未记录 | 未记录 | 按 token 计费：Fireworks 单价见[结果 4](#结果-4fireworks-定价最小-ptu-门槛与-api-边界)，Azure 原生单价只记录了 `gpt-oss-120b`；总费用未记录 |
+| 从 Hugging Face 下载 `Qwen/Qwen3-14B`，把需要的文件复制到干净目录（第 4 步） | 本地机器 | 未记录 | 不产生 Azure 费用 |
+| BYOW 上传 27.5 GB 权重并注册，2026-04-01（第 4 步） | 本地机器的 WSL 里运行 `azd` v1.23.13，上传到 East US 2 的 Foundry Project | 获取上传地址 < 1 s，上传 3 分 09 秒，注册 < 1 分钟 | 上传和注册没有记录价格；BYOW 部署后按 PTU 计费 |
+| BYOW 部署，`GlobalProvisionedManaged`，容量 80，2026-04-01（第 4 步） | East US 2 的 Microsoft Foundry 资源 | 未记录；请求被拒，报错 `InsufficientQuota` | 没有部署成功；按最小 80 PTU 计，部署后每小时 80 美元（每 PTU 每小时 1 美元） |
+| `FW-GLM-5.1` 精确前缀缓存探针，2026-06-23（第 5 步） | 目录模型 `FW-GLM-5.1`，PAYGO `DataZoneStandard`；区域未记录 | 每次请求 0.96 至 1.95 秒 | 按 token 计费；没有记录 `FW-GLM-5.1` 的单价 |
+| `FW-GLM-5.1` 多轮陪伴基准，384 次请求，2026-06-23（第 5 步） | 目录模型 `FW-GLM-5.1`，PAYGO `DataZoneStandard`，400k TPM / 400 RPM；区域未记录 | 未记录 | 按 token 计费；没有记录 `FW-GLM-5.1` 的单价 |
+| `FW-GLM-5.1` Hugging Face UltraChat 流式测试，2 轮，每轮 64 次请求 | 同一个 `FW-GLM-5.1` 部署 | 冷启动轮 7.03 秒，热态轮 6.03 秒 | 按 token 计费；没有记录 `FW-GLM-5.1` 的单价 |
+| `FW-GLM-5.1` 64 并发冒烟测试，2 轮，每轮 64 次请求 | 同一个 `FW-GLM-5.1` 部署 | Round 1 用时 6.64 秒，Warm Round 2 用时 5.29 秒 | 按 token 计费；没有记录 `FW-GLM-5.1` 的单价 |
+| 在 PAYGO `DataZoneStandard` 上部署自定义全量权重 `FW-GLM-5.1`，2026-06-22 | Azure AI Foundry Fireworks；区域未记录 | 未记录；请求被拒，报错 `InvalidRequest`（只支持 Provisioned SKU） | 没有部署成功 |
+
+数据来源：离线测试的耗时是 2026 年 12 月 8 日实测的，第 1 步的命令跑了三次，每次 0.27 至 0.29 秒，unittest 报告 23 项测试用时 0.150 s。BYOW 各阶段的耗时是 [docs/RESULTS_CN.md](docs/RESULTS_CN.md#46-上传并注册模型) 记录的 2026-04-01 实测值。操作步骤表第 2 步的 30 分钟是文档给出的预览注册最长等待时间，不是实测值（[docs/RESULTS_CN.md](docs/RESULTS_CN.md#42-注册-preview-feature)）。[data/](data/) 下的六个基准文件记录了每次请求的耗时和文件的保存时刻（`test_config.timestamp`），没有记录运行的开始时刻，所以基准的总耗时未记录。`FW-GLM-5.1` 的耗时取自 [cache_probe_results.json](Fireworks-GLM51-Prompt-Cache-on-Azure/data/cache_probe_results.json) 的 `elapsed_sec`，以及 [hf_ultrachat_streaming_summary.json](Fireworks-GLM51-Prompt-Cache-on-Azure/data/hf_ultrachat_streaming_summary.json) 和 [loadtest_summary.json](Fireworks-GLM51-Prompt-Cache-on-Azure/data/loadtest_summary.json) 的 `wall_sec`。[companion_multiturn_summary.json](Fireworks-GLM51-Prompt-Cache-on-Azure/data/companion_multiturn_summary.json) 没有记录墙钟时间。自定义部署的日期和报错见 [custom_paygo_boundary.json](Fireworks-GLM51-Prompt-Cache-on-Azure/data/custom_paygo_boundary.json)。所有阶段都没有用 Azure 虚拟机，所以不涉及虚拟机目录价；token 和 PTU 单价取自结果 4（Microsoft Tech Community Blog，2026 年 3 月；Microsoft Learn，2026-04-09）。表里没有计算 token 账单：2026-04-03 的文件只记录了输出 token，没有记录输入 token，本目录也没有记录 `FW-GLM-5.1` 的单价。表里也不含上传权重的存储费用、网络流量和部署闲置的时间。
+
 ## Fireworks 与 Azure 原生的差异
 
 | 维度 | Azure 原生（`GlobalStandard`） | Microsoft Foundry 上的 Fireworks（`DataZoneStandard` / `GlobalProvisionedManaged`） |
 |---|---|---|
-| 模型权重 | 目录双方均有条目时使用相同开放权重 | 相同开放权重，并额外支持 BYOW 全量权重上传（截至 2026-05-16 共 5 个架构） |
+| 模型权重 | 目录双方均有条目时使用相同开放权重 | 相同开放权重，并额外支持 BYOW 全量权重上传（2026-05-16 的 Learn 页面列出 4 个架构；DeepSeek 只在导入页面出现） |
 | 推理引擎 | Azure 原生托管推理栈 | Fireworks FireAttention 引擎加面向负载的优化器 |
 | 目录模型数（截至 2026-05-16） | 视 Foundry 目录而定 | 12 个目录模型（`FW-` 前缀；本目录实测了首发 5 款） |
 | 数据边界与 SLA | 数据留在 Azure 内；支持 EU Data Boundary；按部署类型提供 SLA | 数据与 Fireworks 共享；排除在 EU Data Boundary 外；Public Preview 无 SLA |

@@ -464,8 +464,8 @@ Equivalent: Traffic that would need ~240 PTU natively → only 80 PTU with Firew
 | Deployment A | `fw-kimi-k25` (Fireworks Engine, DataZoneStandard) |
 | Deployment B | `kimi-k25-native` (Azure Native, GlobalStandard) |
 | Foundry Resource | `<your-foundry-resource>` (East US 2) |
-| Test Script | `scripts/fw_vs_native_benchmark.py` |
-| Iterations | 5 per prompt |
+| Test Script | `scripts/fw_vs_native_benchmark_v2.py` (with de-noising) |
+| Iterations | 10 per prompt |
 | Prompts | 5 (covering Q&A, code generation, comparison, summary, technical explanation) |
 | Max Tokens | 512 |
 | Stream | True |
