@@ -139,7 +139,7 @@ Representative verified artifacts in this repository:
 | Skill | Prompt constraint enforced | Deliverable in repository | Recorded metric or scope |
 |---|---|---|---|
 | `microsoft-docs` | Every factual claim fetched from `learn.microsoft.com` with footer URL | [`slides/Azure-Agent-Skills-In-Action.pptx`](slides/Azure-Agent-Skills-In-Action.pptx) | 14 slides + 14 PNG previews |
-| `deep-wiki` (`wiki-page-writer`) | Dark-mode Mermaid diagrams + `file:line` source citations | [`skill-demos/deep-wiki/wiki-sample-page.md`](skill-demos/deep-wiki/wiki-sample-page.md) | 4 Mermaid diagrams documenting `run_full_value_evaluation.js` |
+| `deep-wiki` (`wiki-page-writer`) | Dark-mode Mermaid diagrams + `file:line` source citations | [`skill-demos/deep-wiki/wiki-sample-page.md`](skill-demos/deep-wiki/wiki-sample-page.md) | 3 Mermaid diagrams documenting `run_full_value_evaluation.js` |
 | `podcast-generation` | 24 kHz / 16-bit / mono PCM wrapped in RIFF/WAVE header | [`skill-demos/podcast-generation/evaluation-podcast.wav`](skill-demos/podcast-generation/evaluation-podcast.wav) + [transcript](skill-demos/podcast-generation/evaluation-podcast-transcript.txt) | 5.8 MB (6,045,644 bytes), ~126 s, 10 turns; switched from single-voice Realtime WebSocket to `gpt-4o-mini-tts` REST (`onyx` + `nova`) for 2 speakers |
 | `frontend-design-review` | 5 quality pillars scored with Top 3 fixes | [`skill-demos/frontend-design-review/review-report.md`](skill-demos/frontend-design-review/review-report.md) | 726-line HTML audited: 5.7/10 overall (Accessibility 4/10, Responsive 2/10) |
 | `github-issue-creator` | Structured template + severity matched to impact | [`skill-demos/github-issue-creator/generated-issues.md`](skill-demos/github-issue-creator/generated-issues.md) | 6-line raw error log converted into 3 structured GitHub issues |
@@ -165,6 +165,19 @@ For Foundry Hosted Agents, Microsoft Learn ([Deploy a hosted agent from source c
 | Fit | Agents needing OS binaries (`ffmpeg`, fonts, native libs) | Pure Python agents |
 
 At fleet scale, APM ([sathik11/foundry-agent-skillpack](https://github.com/sathik11/foundry-agent-skillpack) `v0.20.0`) complements the `microsoft-foundry` skill by installing 9 slash commands (`/plan-agent` through `/audit-drift`), 15 knowledge skills, and 1 persona across 8 agent targets (`agent-skills`, `copilot`, `claude`, `cursor`, `windsurf`, `codex`, `gemini`, `opencode`), backed by durable `agent-status.json`. Because loading all 174 skills causes context rot, teams should install only the skill subset matching their workload (decision table in [`docs/RESULTS.md`](docs/RESULTS.md)).
+
+### Time and cost
+
+| Stage | Where it ran | Time measured | Cost at list price |
+|---|---|---|---|
+| Recount of the skills in the 3 repositories (2026-05-11 to 2026-05-13; step 4) | not recorded | not recorded | not computed: the machine is not recorded |
+| Read-only Azure MCP evaluation of the 63 top-level tools (2026-05-12; step 3) | an Ubuntu 24.04 Azure VM, VM size not recorded; Node.js `v22.22.2`, `@azure/mcp@latest` | 63.981 s from `startedAt` to `finishedAt` | not computed: the VM size is not recorded |
+| Plain `az` CLI baseline of result 3 (2026-05-12) | not recorded | 0.949 s for `az account list`; no time recorded for the other baseline commands | not computed: the machine is not recorded |
+| Skill deliverables in `skill-demos/` and `slides/` (result 4) | not recorded | not recorded | not recorded; the podcast called Azure OpenAI `gpt-4o-mini-tts` |
+| Source code deploy of a hello-world Foundry hosted agent (result 5) | Foundry Hosted Agents, cloud `remote_build`, region not recorded | about 2 minutes from `creating` to `active` | not recorded: the project records no price for hosted agents |
+| The 18 offline tests of step 1, without the clone | your machine; measured on Windows 11 with Python 3.13.17 | under 1 second: 0.22 to 0.34 s in each of 3 runs on 2026-12-08 | no Azure charge |
+
+Where these come from: the evaluation time is `finishedAt` (`2026-05-12T04:56:58.750Z`) minus `startedAt` (`2026-05-12T04:55:54.769Z`) in [`evaluation/results/full_value_evaluation.json`](evaluation/results/full_value_evaluation.json). The VM's operating system, the Node.js version and the 0.949 s of `az account list` are in [`docs/RESULTS.md`](docs/RESULTS.md). The status line `creating → active (~2 min)` of the source code deploy is in [`skill-demos/foundry-source-deploy/README.md`](skill-demos/foundry-source-deploy/README.md). The offline tests were timed on 2026-12-08 with `python -m unittest discover -s tests`. No row has a cost: the project records no Azure VM size, so no list price from the Azure Retail Prices API (Linux pay-as-you-go, read on 2026-12-08) can be applied. The figures leave out storage, network, idle VM time, the Azure OpenAI calls (`gpt-4o-mini-tts` for the podcast, `gpt-4.1-mini` when `deploy.sh` calls the agent) and the Claude Opus 4 call on Azure Marketplace that wrote the podcast dialogue.
 
 ## Steps
 

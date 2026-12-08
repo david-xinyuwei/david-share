@@ -139,7 +139,7 @@ send("compute", {
 | 技能 | 提示词强制约束 | 仓库内交付物 | 实测指标或范围 |
 |---|---|---|---|
 | `microsoft-docs` | 每条事实拉自 `learn.microsoft.com` 并在页脚标注 URL | [`slides/Azure-Agent-Skills-In-Action.pptx`](slides/Azure-Agent-Skills-In-Action.pptx) | 14 页 PPT + 14 张 PNG 预览图 |
-| `deep-wiki`（`wiki-page-writer`） | 暗色 Mermaid 图 + `file:line` 源码引用 | [`skill-demos/deep-wiki/wiki-sample-page.md`](skill-demos/deep-wiki/wiki-sample-page.md) | 4 张 Mermaid 图拆解 `run_full_value_evaluation.js` |
+| `deep-wiki`（`wiki-page-writer`） | 暗色 Mermaid 图 + `file:line` 源码引用 | [`skill-demos/deep-wiki/wiki-sample-page.md`](skill-demos/deep-wiki/wiki-sample-page.md) | 3 张 Mermaid 图拆解 `run_full_value_evaluation.js` |
 | `podcast-generation` | 24 kHz / 16-bit / 单声道 PCM 封装 RIFF/WAVE 头 | [`skill-demos/podcast-generation/evaluation-podcast.wav`](skill-demos/podcast-generation/evaluation-podcast.wav) + [逐字稿](skill-demos/podcast-generation/evaluation-podcast-transcript.txt) | 5.8 MB（6,045,644 bytes），约 126 秒，10 轮对话；因 Realtime WebSocket 单会话仅支持 1 种音色，改用 `gpt-4o-mini-tts` REST（`onyx` + `nova`）实现 2 人对话 |
 | `frontend-design-review` | 按 5 维度评分并给出前 3 项整改 | [`skill-demos/frontend-design-review/review-report.md`](skill-demos/frontend-design-review/review-report.md) | 审查 726 行 HTML：总分 5.7/10（可访问性 4/10、响应式 2/10） |
 | `github-issue-creator` | 固定模板 + 严重级别匹配影响面 | [`skill-demos/github-issue-creator/generated-issues.md`](skill-demos/github-issue-creator/generated-issues.md) | 6 行原始错误日志整理为 3 个结构化 GitHub Issue |
@@ -165,6 +165,19 @@ send("compute", {
 | 适用场景 | 需要系统级二进制依赖（`ffmpeg`、字体、原生库）的 Agent | 纯 Python Agent |
 
 在多 Agent 运维层面，APM（[sathik11/foundry-agent-skillpack](https://github.com/sathik11/foundry-agent-skillpack) `v0.20.0`）与 `microsoft-foundry` 技能互补：它把 9 个斜杠命令（`/plan-agent` 到 `/audit-drift`）、15 个知识技能和 1 个 Agent 角色装进 8 个目标客户端（`agent-skills`、`copilot`、`claude`、`cursor`、`windsurf`、`codex`、`gemini`、`opencode`），并以 `agent-status.json` 持久化状态。全量加载 174 个技能会引起 context rot，团队应按工作负载按需安装（选型表见 [`docs/RESULTS_CN.md`](docs/RESULTS_CN.md)）。
+
+### 耗时与费用
+
+| 阶段 | 运行位置 | 实测耗时 | 按目录价计算的费用 |
+|---|---|---|---|
+| 复核 3 个仓库的技能数量（2026-05-11 至 2026-05-13；第 4 步） | 未记录 | 未记录 | 未计算：没有记录运行的机器 |
+| 对 63 个顶层工具做只读 Azure MCP 评估（2026-05-12；第 3 步） | 一台 Ubuntu 24.04 的 Azure VM，没有记录 VM 规格；Node.js `v22.22.2`、`@azure/mcp@latest` | 从 `startedAt` 到 `finishedAt` 共 63.981 秒 | 未计算：没有记录 VM 规格 |
+| 结果 3 的原生 `az` CLI 基线（2026-05-12） | 未记录 | `az account list` 用了 0.949 秒；其余基线命令没有记录耗时 | 未计算：没有记录运行的机器 |
+| `skill-demos/` 和 `slides/` 里的技能交付物（结果 4） | 未记录 | 未记录 | 未记录；播客调用了 Azure OpenAI `gpt-4o-mini-tts` |
+| 用源码部署一个 hello-world Foundry 托管 Agent（结果 5） | Foundry Hosted Agents，云端 `remote_build`，没有记录区域 | 从 `creating` 到 `active` 约 2 分钟 | 未记录：本项目没有记录托管 Agent 的价格 |
+| 第 1 步的 18 项离线测试，不含克隆 | 本机；实测环境是 Windows 11、Python 3.13.17 | 1 秒以内：2026-12-08 跑了 3 次，每次 0.22 到 0.34 秒 | 不产生 Azure 费用 |
+
+数据来源：评估耗时是 [`evaluation/results/full_value_evaluation.json`](evaluation/results/full_value_evaluation.json) 里 `finishedAt`（`2026-05-12T04:56:58.750Z`）减去 `startedAt`（`2026-05-12T04:55:54.769Z`）。VM 的操作系统、Node.js 版本和 `az account list` 的 0.949 秒见 [`docs/RESULTS_CN.md`](docs/RESULTS_CN.md)。源码部署的状态行 `creating → active (~2 min)` 见 [`skill-demos/foundry-source-deploy/README.md`](skill-demos/foundry-source-deploy/README.md)。离线测试在 2026-12-08 用 `python -m unittest discover -s tests` 计时。表里没有算出任何费用：本项目没有记录 Azure VM 规格，所以没法按 Azure Retail Prices API 的目录价（Linux 按需付费，2026-12-08 读取）计算。这些数字不含存储、网络、VM 空闲时间和 Azure OpenAI 调用（播客用的 `gpt-4o-mini-tts`，`deploy.sh` 调用 Agent 时用的 `gpt-4.1-mini`），也不含在 Azure Marketplace 上调用 Claude Opus 4 写播客对话的费用。
 
 ## 操作步骤
 
