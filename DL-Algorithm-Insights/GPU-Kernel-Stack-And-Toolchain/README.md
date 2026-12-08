@@ -38,9 +38,9 @@ Where they come from: Result 1 comes from the five-source guide first committed 
 
 ### Result 1: Two separate chains, an eight-layer GPU stack, and explicit layout addressing
 
-<img src="images/m01_fig2_stack_map.png" width="900" alt="Eight-layer GPU software stack aligned across NVIDIA and AMD: Layer 1 Application and Serving (vLLM, SGLang, PyTorch), Layer 2 Operator Interface, Layer 3 Backend Dispatch, Layer 4 Operator Libraries (cuBLAS, cuDNN, FlashInfer vs rocBLAS, MIOpen, AITER), Layer 5 Kernel Construction Frameworks and DSLs (CUTLASS, CuTe DSL, Triton, Gluon vs CK, FlyDSL, Triton, Gluon), Layer 6 Native C++ and ISA/PTX (CUDA C++ vs HIP C++), Layer 7 Compiler and Drivers (CUDA vs ROCm), Layer 8 GPU Hardware (SM/Tensor Core/SMEM vs CU/Matrix Core/LDS).">
+<img src="images/m01_fig2_stack_map.png" width="900" alt="Seven-layer GPU software stack aligned across NVIDIA and AMD, top to bottom: Model / App (PyTorch, Transformers, SGLang; AMD: same upper ecosystem), Inference Engine (TensorRT-LLM, vLLM, SGLang vs vLLM, SGLang), Operator Library (cuBLAS, cuDNN, FlashInfer vs rocBLAS, MIOpen, AITER), Template Toolkit (CUTLASS, CuTe C++ vs Composable Kernel), Python DSL (Triton, CuTe DSL vs Triton, FlyDSL), Native Platform (CUDA C++, CUDA Runtime vs HIP C++, ROCm Runtime), and Machine ISA (SASS vs AMDGPU ISA).">
 
-Eight-layer NVIDIA/AMD stack alignment from [`docs/EXPLANATION.md`](docs/EXPLANATION.md). Comparisons hold only within the same layer: `cuBLAS` (BLAS standard from 1979) and `cuDNN` (2014) serve different operator domains (~40 years apart), `cuBLAS` and `CUTLASS` relate as finished binary library versus C++ template toolkit (`CUTLASS` corresponds to AMD `CK`), and `AITER` spans large-model operators with no single one-to-one NVIDIA counterpart.
+Seven-layer NVIDIA/AMD stack alignment from [`docs/EXPLANATION.md`](docs/EXPLANATION.md) (overview Figure 2; Source #11 on the same page gives the complete eight-layer map). Comparisons hold only within the same layer: `cuBLAS` (BLAS standard from 1979) and `cuDNN` (2014) serve different operator domains (~40 years apart), `cuBLAS` and `CUTLASS` relate as finished binary library versus C++ template toolkit (`CUTLASS` corresponds to AMD `CK`), and `AITER` spans large-model operators with no single one-to-one NVIDIA counterpart.
 
 | Source chapter in `docs/EXPLANATION.md` | Core mechanism separated | Concrete numbers and public code facts | Scope and boundary |
 |---|---|---|---|
@@ -89,6 +89,21 @@ Specifications compiled as of 10 April 2026 in [`NVIDIA-Groq-LPU-Architecture/RE
 | Groq 3 LPU (single chip, GTC 2026) | On-chip SRAM as primary weight storage; TruePoint Numerics uses 100-bit intermediate accumulation and FP32 attention logits | 500 MB SRAM, 150 TB/s bandwidth (~7× GPU HBM 22 TB/s), 1.2 PFLOPS (FP8), 98B transistors, shared ICU <3% chip area | Process and clock not disclosed; 288 GB HBM4 belongs to Vera Rubin GPU, and whether Groq 3 LPU has HBM4 is **unconfirmed**; on-chip KV Cache management is **undisclosed** |
 | NVIDIA Groq 3 LPX Rack (GTC 2026) | Custom chip-to-chip fabric treats 256 LPUs as one deterministic fabric; 100% liquid-cooled with BlueField-4 AI Runtime | 256 LPUs, 128 GB SRAM, 315 PFLOPS, 40 PB/s memory bandwidth, 640 TB/s scale-up (8× LPU / 1.2 PB/s per tray), scale-out 1000+ LPUs | Inference-only (no training), no CUDA ecosystem, model change requires full recompilation; SRAM cost (~$100/GB vs HBM ~$15/GB) and area (~400 mm²/GB) are industry estimates |
 | Vera Rubin NVL72 + LPX joint decode | 72 Rubin GPUs (288 GB HBM4 each, 3.6 EFLOPS NVFP4, NVLink 6 3600 GB/s) + 36 Vera CPUs (88 Olympus cores) jointly compute every layer with LPX via Dynamo 1.0, NIXL, and BlueField-4 STX (DOCA Memos, 5× throughput) | Vendor-reported vs Blackwell NVL72 alone (trillion-param, 400K context): 35× throughput, 1000+ TPS/User (vs ~30), $3/Mtok (vs $150 Blackwell / $45 Rubin), $10/sec/MW (vs $1 / $4) | Vendor-published GTC 2026 deck and press-release figures; not independently benchmarked here |
+
+### Time and cost
+
+| Stage | Where it ran | Time measured | Cost at list price |
+|---|---|---|---|
+| Results 1, 2 and 4: reading public source code, official documentation and vendor specifications | no benchmark and no GPU run for these results | not recorded | no Azure resource recorded |
+| E1 software rasterizer, `640 × 480` | Azure `Standard_NV6ads_A10_v5` (NVIDIA A10-24Q vGPU), Canada Central; pure Python on the CPU | 1346.81 ms | under 0.01 USD |
+| E2 ray tracer, showcase scene, `320 × 240` | same VM; pure Python on the CPU | 4.68 s | under 0.01 USD |
+| E2 ray tracer, same scene as E1, `640 × 480` | same VM; pure Python on the CPU | 169 s | 0.03 USD |
+| E3 pixel comparison of E1 and E2 | same VM | not recorded | 0.545 USD per hour (Canada Central) |
+| E4 Blender EEVEE and Cycles at 640 width | same VM; EEVEE on the GPU (OpenGL), Cycles fell back to the CPU | EEVEE 2.37 s, Cycles 7.24 s | under 0.01 USD |
+| E5 `nvidia-smi` sampling of the idle GPU | NVIDIA A10-24Q vGPU, the GPU name the CSV records, which is the GPU of the same VM | 30 one-second samples, 10:56:36 to 10:57:05 on 22 April 2026 | under 0.01 USD |
+| Offline tests (step 1) | your machine; Python standard library only | under 1 second for 20 tests | no Azure charge |
+
+Where these come from: the E1, E2 and E4 times, the VM size and the region are in [`GPU-3D-Rendering-and-Reconstruction/README.md`](GPU-3D-Rendering-and-Reconstruction/README.md) (the E1 step table, the E2 parameter table and speed comparison, the E4 table, and the environment table under "Running on Azure"); that chapter records no run date for E1 to E4 and no time for E3. The E5 times are the timestamps in [`GPU-3D-Rendering-and-Reconstruction/data/e5_idle_gpu.csv`](GPU-3D-Rendering-and-Reconstruction/data/e5_idle_gpu.csv) (a Git LFS object), written by [`e5_gpu_core_monitor.sh`](GPU-3D-Rendering-and-Reconstruction/scripts/e5_gpu_core_monitor.sh) with `DURATION=30` and `INTERVAL=1`. The offline-test time comes from running `python -m unittest discover -s tests` on 8 December 2026 on Windows 11 with Python 3.13.17: `Ran 20 tests in 0.111s`, 0.26 s including interpreter start. Cost is the measured time multiplied by 0.545 USD per hour, the Linux pay-as-you-go list price of `Standard_NV6ads_A10_v5` in Canada Central read from the Azure Retail Prices API on 8 December 2026: the E2 same-scene run comes to 169 s × 0.545 / 3600 = 0.026 USD, and each other measured run to less than 0.01 USD. The figures leave out VM setup, software and Blender installation, idle time between runs, disks, network and model tokens; this folder records none of them.
 
 ## Steps
 

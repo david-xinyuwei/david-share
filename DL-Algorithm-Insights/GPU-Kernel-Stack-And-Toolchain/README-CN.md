@@ -37,9 +37,9 @@
 
 ### 结果 1：两条独立链路、八层 GPU 软件栈与显式布局寻址
 
-<img src="images/m01_fig2_stack_map.png" width="900" alt="NVIDIA 与 AMD 八层 GPU 软件栈对照图：第 1 层应用与推理引擎（vLLM、SGLang、PyTorch），第 2 层算子接口，第 3 层后端分发，第 4 层成品算子库（cuBLAS、cuDNN、FlashInfer 对应 rocBLAS、MIOpen、AITER），第 5 层 Kernel 构建框架与 DSL（CUTLASS、CuTe DSL、Triton、Gluon 对应 CK、FlyDSL、Triton、Gluon），第 6 层原生 C++ 与汇编（CUDA C++ 对应 HIP C++），第 7 层编译器与驱动（CUDA 对应 ROCm），第 8 层 GPU 硬件（SM/Tensor Core/SMEM 对应 CU/Matrix Core/LDS）。">
+<img src="images/m01_fig2_stack_map.png" width="900" alt="NVIDIA 与 AMD 七层 GPU 软件栈对照图，从上到下依次是：模型与应用（Model / App），NVIDIA 侧 PyTorch、Transformers、SGLang，AMD 侧为同一上层生态；推理引擎（Inference Engine），TensorRT-LLM、vLLM、SGLang 对应 vLLM、SGLang；算子库（Operator Library），cuBLAS、cuDNN、FlashInfer 对应 rocBLAS、MIOpen、AITER；模板工具库（Template Toolkit），CUTLASS、CuTe C++ 对应 Composable Kernel；Python DSL，Triton、CuTe DSL 对应 Triton、FlyDSL；原生平台（Native Platform），CUDA C++、CUDA Runtime 对应 HIP C++、ROCm Runtime；机器指令集（Machine ISA），SASS 对应 AMDGPU ISA。">
 
-[`docs/EXPLANATION_CN.md`](docs/EXPLANATION_CN.md) 中的八层 NVIDIA/AMD 软件栈对照。只有同层对象才适合横向比较：`cuBLAS`（1979 年 BLAS 标准）与 `cuDNN`（2014 年）服务不同算子域、相差约 40 年；`cuBLAS` 与 `CUTLASS` 是成品二进制库与 C++ 模板组件库的关系（`CUTLASS` 对应 AMD `CK`）；`AITER` 面向大模型算子，没有单一对应的 NVIDIA 库。
+[`docs/EXPLANATION_CN.md`](docs/EXPLANATION_CN.md) 中的七层 NVIDIA/AMD 软件栈对照（总览图 2；同页原稿 #11 给出完整的八层全景图）。只有同层对象才适合横向比较：`cuBLAS`（1979 年 BLAS 标准）与 `cuDNN`（2014 年）服务不同算子域、相差约 40 年；`cuBLAS` 与 `CUTLASS` 是成品二进制库与 C++ 模板组件库的关系（`CUTLASS` 对应 AMD `CK`）；`AITER` 面向大模型算子，没有单一对应的 NVIDIA 库。
 
 | `docs/EXPLANATION_CN.md` 中的原稿 | 拆清的核心机制 | 关键数字与公开源码事实 | 范围与边界 |
 |---|---|---|---|
@@ -88,6 +88,21 @@
 | Groq 3 LPU（单芯片，GTC 2026） | 片上 SRAM 直接作为主权重存储；TruePoint 数值格式采用 100 位中间累加、Attention logits 保持 FP32 | 500 MB SRAM、150 TB/s 带宽（约 GPU 22 TB/s HBM 的 7×）、1.2 PFLOPS（FP8）、98B 晶体管、共享 ICU 占面积低于 3% | 制程与主频未公开；288 GB HBM4 属于 Vera Rubin GPU，Groq 3 LPU 是否含 HBM4 **未确认**；片上 KV Cache 管理机制**未公开** |
 | NVIDIA Groq 3 LPX 机架（GTC 2026） | 定制片间互联把 256 颗 LPU 组织成单一确定性计算织体；100% 液冷并配 BlueField-4 AI Runtime | 256 颗 LPU、128 GB SRAM、315 PFLOPS、40 PB/s 显存带宽、640 TB/s scale-up（每计算托盘 8× LPU / 1.2 PB/s）、支持 1000+ LPU 扩展 | 仅支持推理（不支持训练）、无 CUDA 生态、换模型需重新编译；SRAM 成本（约 $100/GB 对比 HBM 约 $15/GB）与面积（约 400 mm²/GB）为行业估算 |
 | Vera Rubin NVL72 加 LPX 联合解码 | 72 颗 Rubin GPU（单颗 288 GB HBM4、3.6 EFLOPS NVFP4、NVLink 6 达 3600 GB/s）加 36 颗 Vera CPU（88 Olympus 核心），通过 Dynamo 1.0、NIXL 与 BlueField-4 STX（DOCA Memos 提升 5× 吞吐）和 LPX 逐层联合解码 | 厂商公布相比单独 Blackwell NVL72（万亿参数、400K 上下文）：吞吐 35×、1000+ TPS/User（对比约 30）、$3/Mtok（对比 Blackwell $150 / Rubin $45）、$10/sec/MW（对比 $1 / $4） | 仅支持推理，训练需重编译；未公开片上 KV Cache 管理机制与 HBM4 配置 |
+
+### 耗时与费用
+
+| 阶段 | 运行位置 | 实测耗时 | 按目录价计算的费用 |
+|---|---|---|---|
+| 结果 1、2、4：阅读公开源码、官方文档与厂商规格 | 这三项结果没有跑基准测试，也没有用 GPU | 未记录 | 未记录任何 Azure 资源 |
+| E1 软件光栅化器，`640 × 480` | Azure `Standard_NV6ads_A10_v5`（NVIDIA A10-24Q vGPU），Canada Central；纯 Python 实现，在 CPU 上运行 | 1346.81 ms | 不到 0.01 美元 |
+| E2 光线追踪器，展示场景，`320 × 240` | 同一台虚拟机；纯 Python 实现，在 CPU 上运行 | 4.68 s | 不到 0.01 美元 |
+| E2 光线追踪器，与 E1 相同的场景，`640 × 480` | 同一台虚拟机；纯 Python 实现，在 CPU 上运行 | 169 s | 0.03 美元 |
+| E3 像素级对比（E1 对比 E2） | 同一台虚拟机 | 未记录 | 每小时 0.545 美元（Canada Central） |
+| E4 Blender EEVEE 与 Cycles，640 宽度 | 同一台虚拟机；EEVEE 用 GPU（OpenGL），Cycles 回退到 CPU | EEVEE 2.37 s，Cycles 7.24 s | 不到 0.01 美元 |
+| E5 用 `nvidia-smi` 采样空闲 GPU | NVIDIA A10-24Q vGPU，即 CSV 记录的 GPU 名称，也就是同一台虚拟机的 GPU | 30 个每秒一次的采样，2026 年 4 月 22 日 10:56:36 至 10:57:05 | 不到 0.01 美元 |
+| 离线测试（第 1 步） | 本机；只用 Python 标准库 | 20 项测试不到 1 秒 | 不产生 Azure 费用 |
+
+数据来源：E1、E2、E4 的耗时以及虚拟机规格和区域，记录在 [`GPU-3D-Rendering-and-Reconstruction/README-CN.md`](GPU-3D-Rendering-and-Reconstruction/README-CN.md)（E1 步骤耗时表、E2 参数表与速度对比表、E4 对比表，以及“Running on Azure”一节的实验环境表）；该章没有记录 E1 至 E4 的运行日期，也没有记录 E3 的耗时。E5 的时间是 [`GPU-3D-Rendering-and-Reconstruction/data/e5_idle_gpu.csv`](GPU-3D-Rendering-and-Reconstruction/data/e5_idle_gpu.csv)（Git LFS 对象）里的时间戳，这个文件由 [`e5_gpu_core_monitor.sh`](GPU-3D-Rendering-and-Reconstruction/scripts/e5_gpu_core_monitor.sh) 按 `DURATION=30`、`INTERVAL=1` 写出。离线测试的耗时来自 2026 年 12 月 8 日在 Windows 11、Python 3.13.17 上运行 `python -m unittest discover -s tests` 的结果：`Ran 20 tests in 0.111s`，算上解释器启动共 0.26 s。费用等于实测耗时乘以每小时 0.545 美元，这是 2026 年 12 月 8 日从 Azure Retail Prices API 读取的 `Standard_NV6ads_A10_v5` 在 Canada Central 的 Linux 按需目录价：E2 同场景那次是 169 s × 0.545 / 3600 = 0.026 美元，其余每次实测都不到 0.01 美元。这些数字不含虚拟机创建、软件与 Blender 安装、两次运行之间的空闲时间、磁盘、网络和模型 token，本目录没有记录这些项。
 
 ## 操作步骤
 
