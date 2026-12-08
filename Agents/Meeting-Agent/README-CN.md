@@ -27,7 +27,7 @@
 
 *全尺寸矢量架构图：Windows 浏览器工作区、loopback BFF、本机 Python artifact backend、GPT-5.4 Responses API、本机 session 文件和人工控制的 New Outlook 交接。[直接打开 SVG](images/meeting-agent-architecture.svg)。*
 
-图解说明：作者绘制的原创系统架构图，展示 Classic 本机路径如何从 Windows 浏览器工作区经由 Loopback BFF 与本机 Python 产物 Backend 调用 Azure OpenAI GPT-5.4 Responses API，写入本机 Session 文件并交接给人工控制的 New Outlook 草稿。
+图里画的是作者绘制的原创系统架构图，展示 Classic 本机路径如何从 Windows 浏览器工作区经由 Loopback BFF 与本机 Python 产物 Backend 调用 Azure OpenAI GPT-5.4 Responses API，写入本机 Session 文件并交接给人工控制的 New Outlook 草稿。
 
 开始之前要知道 4 点：（1）Classic 真实 AOAI、双输入差异与演示视频校验完成于 2026-07-16（Windows 11、Python 3.12、`gpt-5.4` `2026-03-05`），Managed Agent（`true-meeting-managed-agent` v6、`Kimi-K2.7-Code` `2026-06-12`）与 Portal Hand Sandbox 校验完成于 2026-07-28 至 2026-07-29（West US 2）；（2）Foundry Prompt Agent、GHCP Harness、Toolbox v7 与 Hand Sandbox 截至 2026-07-29 处于 West US 2 Private Preview，不提供生产 SLA；（3）Classic 路径使用 GPT-5.4 与 API Key（要求 `disableLocalAuth=false`），Managed 路径使用 Kimi 与 Entra ID，对比的是运维与责任边界，不是生产认证或模型质量 benchmark；（4）本仓库只生成可编辑的未发送草稿，不发送邮件，已提交的 `test-fixture` 样例仅用于确定性回归测试，不是 AI 质量替代品。
 
@@ -295,6 +295,22 @@ Standalone CLI 只支持 Azure。CI 通过静态测试 fixture 验证 EML 草稿
 | 自动发送 | `false` |
 
 证据见 [evidence/outlook-draft-probe.json](evidence/outlook-draft-probe.json)。记录分别标识私有 probe 产物与公开脱敏截图；私有文件本体和用户专属窗口数据仍不公开。
+
+### 耗时与费用
+
+| 阶段 | 运行位置 | 实测耗时 | 按目录价计算的费用 |
+|---|---|---|---|
+| 第 1 步的离线检查：6 个审计脚本（含结果 4 的样例运行校验）和 63 项 pytest 测试 | 你的电脑；实测环境是 Windows 11 上的 Python 3.13 | 15 秒以内 | 不产生 Azure 费用 |
+| 第 3、4 步的 Classic 实测（结果 3）：输入是 56 条事件的 `examples/meeting-record-stargate.json`，2026-07-16 | 本机 Windows UI，Python 3.12；Azure OpenAI `gpt-5.4`（`2026-03-05`，`GlobalStandard`），区域未记录 | 未记录 | 按 token 计费，价格未记录 |
+| 双输入差异验证（结果 3）：同一个文件加 `examples/product-planning.jsonl`，2026-07-16 | 同一个 UI 和模型部署 | 未记录 | 按 token 计费，价格未记录 |
+| New Outlook 草稿探测（结果 5） | 装有 New Outlook（`olk.exe`）的 Windows | 未记录 | 不产生 Azure 费用 |
+| Managed Agent `true-meeting-managed-agent` 版本 6：在 Foundry Portal 中创建，再用同一个文件跑一次浏览器流程（结果 1），2026-07-28 验证 | 本机浏览器工作区；Foundry Prompt Agent，模型 `Kimi-K2.7-Code`（`GlobalStandard`，容量 50），West US 2 | 未记录 | 按 token 计费，价格未记录 |
+| 内置 Hand Sandbox（结果 2）：Portal 中的一次运行在 2026-07-28，单独的探测在 2026-07-29 | West US 2 的 Foundry 托管 Sandbox；两次都看到 2 个 CPU 核心和 4 GB 内存 | 未记录 | 未记录；Agent 定义没有给出可计价的 Sandbox 规格 |
+| 早期 Managed Agent `managed-meeting-agent` 版本 2，模型 `gpt-oss-120b`（历史记录）：从公开源码部署，2026-07-23 | Foundry Agent Service，区域未记录 | 23 秒 | 未记录 |
+| 同一个版本 2（历史记录）：一次 Playwright 桌面端浏览器测试 | 本机浏览器工作区和 Foundry Agent Service | 17.9 秒 | 按 token 计费，价格未记录 |
+| 早期 Managed Agent `managed-meeting-agent` 版本 6，模型 `gpt-5.4`（历史记录）：调高模型部署的容量后，重跑 Stargate 文件，2026-07-25 | Foundry Agent Service，East US 2 | 后端耗时 18.2 秒 | 按 token 计费，价格未记录 |
+
+数据来源：离线检查这一行是 2026-12-09 实测的，做法是在 `Agents/Meeting-Agent` 下运行第 1 步的 6 个脚本和 `pytest`，依赖已提前装好。pytest 报告 63 项全部通过，用时 9.73 秒；6 个脚本加 pytest 共用 12.9 秒。结果 1、2、3、5 的几行来自 [evidence/aoai-live-validation.json](evidence/aoai-live-validation.json)、[evidence/aoai-runtime-differential.json](evidence/aoai-runtime-differential.json)、[evidence/outlook-draft-probe.json](evidence/outlook-draft-probe.json)、[managed-agent/evidence/managed-live-westus2/kimi-v6-runtime-validation.json](managed-agent/evidence/managed-live-westus2/kimi-v6-runtime-validation.json)、[managed-agent/evidence/managed-live-westus2/sandbox-runtime-observation.json](managed-agent/evidence/managed-live-westus2/sandbox-runtime-observation.json) 和 [managed-agent/docs/FOUNDRY-PORTAL-EVIDENCE-CN.md](managed-agent/docs/FOUNDRY-PORTAL-EVIDENCE-CN.md)，这些文件记录了结果，没有记录耗时。历史记录的耗时分别是 [managed-agent/evidence/managed-live/public-v2-source-manifest.json](managed-agent/evidence/managed-live/public-v2-source-manifest.json) 里的 `duration_seconds`、[managed-agent/evidence/managed-live/ui-live-validation.json](managed-agent/evidence/managed-live/ui-live-validation.json) 里的 `test_duration_ms` 和 [managed-agent/evidence/managed-live-gpt54/large-input-recovery-validation.json](managed-agent/evidence/managed-live-gpt54/large-input-recovery-validation.json) 里的 `backend_elapsed_seconds`；`managed-agent/evidence/` 下的其他历史记录没有耗时。没有哪个阶段需要 Azure VM，所以不适用 Azure Retail Prices API 的 VM 目录价。Azure OpenAI 和 Foundry 的模型部署按 token 计费，本仓库既没有记录 token 数，也没有记录价格。这些数字不包括克隆代码、安装 Python 和 Node.js 依赖、构建 Web UI、存储和网络。
 
 ## 操作步骤
 
