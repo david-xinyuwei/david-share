@@ -51,7 +51,7 @@
 
 <img src="images/architecture-zh.png" width="900" alt="系统架构：四条轨经过浏览器、Azure 虚拟机和 Microsoft Foundry。轨 A：浏览器运行 GPT-6 写的 three.js 网页，后端组装提示词并流式转发 GPT-6 Astra 的回答。轨 B：CAD 执行器检查并执行 GPT-6 写的 CadQuery 脚本，由 OpenCascade 导出 STEP。轨 C：gpt-image-2.5 重画截图，工程渲染器直接渲染 STEP 网格、不调模型。轨 D：gpt-image-2.5 或 MAI-Image-2.6 出概念图。模型调用使用虚拟机的托管身份。">
 
-图上画的是：四条轨各经过哪些组件、哪些代码是我们写的、各调用哪个模型；图中的虚拟机和 Foundry 一侧都由 `infra/up.ps1` 创建。这是原创解释图。
+图里画的是：四条轨各经过哪些组件、哪些代码是我们写的、各调用哪个模型；图中的虚拟机和 Foundry 一侧都由 `infra/up.ps1` 创建。这是原创解释图。
 
 ### 一次请求怎么走
 
@@ -141,6 +141,18 @@ https://github.com/user-attachments/assets/7ee81aaa-a5f8-46e3-aae7-0410739226ed
 
 2026 年 11 月 14 日在 `eastus2` 的端到端运行中，`infra/up.ps1` 在约 14 min 内建完 AI 资源、托管身份、网络和 Ubuntu 24.04 虚拟机并安装 [`studio/`](studio/)（`THERMAL_INSTALL=PASS`，虚拟机侧 604 s：15 个中文实体 425 s、15 个英文实体 73 s，Linux OpenCascade 7.9.3 下 `no_edge_break=nb_thermal`）。随后 `infra/verify.ps1 -Full` 在约 2 min 内通过全部 10 项公网 HTTPS 检查（含实时 **生成 STEP** 与一张 `gpt-image-2.5-sunburst` 概念图），`infra/down.ps1` 在约 4 min 内删完资源组并清除软删除 AI 资源。完整命令日志与参数见[操作步骤](#操作步骤)；七层测试分别查什么（`tests/` 下 14 项仓库离线测试、73 个 Python 单元测试、38 个 Node 前端测试、15 个 OCCT 构建、23 步浏览器检查、15 张工程渲染图及在线部署检查）见 [docs/TESTING_CN.md](docs/TESTING_CN.md)，第三方许可和图片来源见 [NOTICE.md](NOTICE.md)。
 
+### 耗时与费用
+
+| 阶段 | 运行位置 | 实测耗时 | 按目录价计算的费用 |
+|---|---|---|---|
+| 离线测试，第 1 步：14 项测试 | 你的电脑，只用 Python 标准库；实测环境是 Windows 11 上的 Python 3.13 | 不到 1 秒（2026 年 12 月 8 日运行） | 不产生 Azure 费用 |
+| 用 `infra/up.ps1` 部署，第 2 步 | 你的电脑 → Azure `eastus2`：工坊装在一台 `Standard_D4as_v6` 虚拟机上，系统是 Ubuntu 24.04 | 14 min，从 15:08:49 到最后一步开始的 15:22:50；其中 604 s 是虚拟机上的安装，15 个中文和 15 个英文参考实体分别用了 425 s 和 73 s | 未计算：没有记录 `Standard_D4as_v6` 的目录价；模型部署只按 token 计费 |
+| 用 `infra/verify.ps1 -Full` 检查，第 3 步 | 你的电脑 → 工坊的 HTTPS 地址；一次 GPT-6 调用、一次实时 **生成 STEP**、一张 gpt-image 图 | 约 2 min（[结果 4](#结果-4自动化-azure-部署外部验证与离线检查)）；输出里 GPT-6 往返用了 2.1 s，概念图用了 13.6 s | 未计算：虚拟机同第 2 步，另有这几次调用的 token（没有记录） |
+| GPT-6 为场景写 three.js 网页（轨 A，同第 4 步）：`studio/cache/` 里的 30 份回答，记录于 2026 年 9 月 9–12 日 | Microsoft Foundry 上的 `gpt-6-astra`（2026-09-03） | 每份 76.1 到 356.2 s，中位数 149.8 s | 未计算：30 份回答共用 108,412 个输入 token 和 159,193 个输出 token；仓库没有记录 token 单价 |
+| 用 `infra/down.ps1` 删除，第 5 步 | 你的电脑 → Azure | 4 min 23 s，从 15:27:17 到 15:31:40；15:30:38 资源组已删除 | 未计算：虚拟机一直计费到资源组删除 |
+
+数据来源：第 2、3、5 步的耗时取自 2026 年 11 月 14 日在 `eastus2` 那次运行中 `infra/up.ps1`、`infra/verify.ps1 -Full` 和 `infra/down.ps1` 的输出，见[第 2 步](#2-部署)、[第 3 步](#3-检查部署结果)和[第 5 步](#5-删除)；每个脚本都用开始时间给回执或报告命名（`up-20261114-150849`、`verify-20261114-152251`、`down-20261114-152717`）。第 3 步的输出不带时刻，所以总耗时用的是[结果 4](#结果-4自动化-azure-部署外部验证与离线检查)里的数字。轨 A 回答的耗时和 token 数取自 [`studio/cache/`](studio/cache/) 里 30 个文件的 `latency_s` 和 `usage` 字段；离线测试的耗时是 2026 年 12 月 8 日运行第 1 步测得的。价格：从 Azure Retail Prices API 读取的目录价（Linux，按需付费，2026 年 12 月 8 日读取）里没有 `Standard_D4as_v6`，仓库也没有记录虚拟机或 token 的价格，所以费用一栏没有金额。虚拟机从创建（15:11:44 之后）开始计费，到资源组删除（15:30:38）为止，2026 年 11 月 14 日那次最长 19 min。这些数字不含存储、网络、公网 IP 地址、空闲时间，也不含第 4 步实时调用的 token。
+
 ## 操作步骤
 
 按顺序执行下面各步，先在本地离线检查仓库，再把工坊部署到你的订阅、通过 HTTPS 验证，并在用完后删除全部资源。
@@ -156,7 +168,7 @@ https://github.com/user-attachments/assets/7ee81aaa-a5f8-46e3-aae7-0410739226ed
 
 用时随区域和虚拟机规格变化；第 2 步的大部分时间是虚拟机在建 15 个参考 STEP 实体（加 `-SkipReferenceSolids` 可跳过）。
 
-**准备条件。**
+**前提条件。**
 
 - 一个能创建资源组、能分配角色的 Azure 订阅：所有者（Owner），或参与者（Contributor）加基于角色的访问控制管理员（Role Based Access Control Administrator）。模板要给虚拟机的身份在模型资源上分配一个角色。
 - 该区域的配额：`gpt-6-astra` 每分钟 100K token（Global Standard 或 Data Zone Standard，`up.ps1` 选有空余配额的那种），`gpt-image-2.5-sunburst` 2 个单位（或者加 `-SkipImageModel`，这样轨 C、轨 D 不可用），以及虚拟机要用的 4 个 vCPU。`up.ps1` 在创建任何资源之前先检查这三项。
