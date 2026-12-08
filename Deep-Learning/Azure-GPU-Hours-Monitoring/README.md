@@ -31,6 +31,8 @@ Jump to [Results](#results) for the measured numbers, [Steps](#steps) to deploy,
 
 <img src="images/architecture-en.png" width="900" alt="Data path: DCGM, the gpumon collector and the Azure Monitor Agent on each GPU VM; the data collection endpoint, rule and Log Analytics workspace in Azure Monitor; your platform reads through the query API">
 
+What the figure shows: the data path from the GPU VMs on the left to the consumers on the right. On each GPU VM, NVIDIA DCGM reads SM, memory and power counters per GPU every 10 s; the `gpumon` collector turns them into one row per GPU per minute, with the process owner and the AML job ID, in local JSON; the Azure Monitor Agent uploads the rows over HTTPS and sends a `Heartbeat` every minute. In Azure Monitor, the data collection endpoint receives the upload, the data collection rule writes `GpuMetrics_CL`, and the Log Analytics workspace keeps the GPU rows, the `Heartbeat` rows and the AML submitter and status. Read-only queries serve the Azure Workbook (GPU-hour tables and trends), your platform through the Log Analytics query API with the 8 views in `kql/`, and operators with the Azure CLI or Cloud Shell. Only DCGM and one collector run on the VM; everything else is a managed Azure service. It is an original explanatory diagram, drawn by [`tools/draw_diagrams.py`](tools/draw_diagrams.py) with the official [Azure architecture icons](https://learn.microsoft.com/azure/architecture/icons/).
+
 Metrics:
 
 | Metric | Definition |
@@ -44,7 +46,7 @@ Metrics:
 
 - Measured hardware and stack: 1 `Standard_NC40ads_H100_v5` (1 NVIDIA H100 NVL) in Spain Central running Ubuntu 24.04.5, NVIDIA driver 615.71.09, DCGM 3.3.9 and Azure Monitor Agent 1.45; multi-GPU VMs and scale-set rollouts were not live-tested on Azure.
 - Sampling precision: process owners and `AZUREML_RUN_ID` are read once at the end of each minute, so a job exiting mid-minute can leave that minute busy without an owner.
-- Submitter delay: AML submitters come from Azure Activity logs and arrive 6–9 minutes after the GPU rows.
+- Submitter delay: AML submitters come from Azure Activity logs; in `jobs-1` they reached the workspace a median of 363 s and at most 538 s after submission, against a median ingestion delay of 83 s for GPU rows.
 - Billing boundary: allocated GPU-hours come from agent `Heartbeat`, not your bill, and telemetry adds about 4.7 MB per day for an 8-GPU VM in Log Analytics; reconcile billing with Cost Management.
 
 ## Steps
@@ -53,7 +55,7 @@ Run the offline tests locally, then configure Azure Monitor and onboard GPU VMs 
 
 | Order | Where | What | Command | Takes about |
 |---|---|---|---|---|
-| 1 | Local workstation | Download scripts and run all 126 offline tests | `python -m unittest discover -s tests -v` | not recorded |
+| 1 | Local workstation | Download scripts and run all 126 offline tests | `python -m unittest discover -s tests -v` | tests under 45 s; download not recorded |
 | 2 | Azure Cloud Shell (Bash) | Read-only preflight on target GPU VMs | `./scripts/configure.sh -c gpu-hours.env -p` | ~1 min (52 s on 1 VM in `configure-2`) |
 | 3 | Azure Cloud Shell (Bash) | Deploy Azure Monitor, onboard VMs and wait for GPU rows | `./scripts/configure.sh -c gpu-hours.env` | ~10 min (588 s; rerun 441 s in `configure-2`) |
 | 4 | Azure Cloud Shell (Bash) | Deploy the Azure portal workbook | `./scripts/deploy-workbook.sh -g "$WORKSPACE_RG" -w "$WORKSPACE_NAME"` | not recorded |
@@ -201,7 +203,7 @@ From Python, use the reference client: `python examples/gpu_hours_client.py --cr
 | `AuthorizationFailed` in step 4 | Get Contributor on the resource groups; without subscription diagnostic-settings rights, leave `AML_WORKSPACE_ID` empty for now |
 | Exit 3, one VM never sends rows | Allow the `AzureMonitor` service tag in the NSG; check the agent and collector: `az vm run-command invoke -g "$VM_RG" -n "$VM_NAME" --command-id RunShellScript --scripts "systemctl is-active gpumon nvidia-dcgm"` |
 | A job is missing from `per_job` | Its GPU processes lack `AZUREML_RUN_ID`; check with the step 5 command |
-| `per_job` shows no submitter | The activity log arrives 6–9 minutes later; the window must include the submission time |
+| `per_job` shows no submitter | The activity log reached the workspace up to 538 s (about 9 minutes) after submission in `jobs-1`; the window must include the submission time |
 | The scale set grew or a VM was added | Rerun step 4; onboarded VMs are refreshed in place |
 
 **Offboard and remove.** Offboard one VM (the Azure Monitor Agent and DCGM stay), or remove the monitoring resources (dry run by default; `-y` removes; the resource group is never deleted):
@@ -264,7 +266,7 @@ The three jobs add up to 0.150 busy GPU-hours, the Linux user's total; the 3 min
 
 In `auth-1`, `create-query-identity.sh` created a workspace-only `Log Analytics Reader` app registration (126 s; idempotent rerun 40 s). `query-gpu-hours.sh` and `examples/gpu_hours_client.py` returned HTTP 200 on all 8 views, while a wrong client secret stopped with HTTP 401 (exit 4) and a workspace without the role stopped with HTTP 403 (exit 5).
 
-**Measured runs.** On one `Standard_NC40ads_H100_v5` (one H100 NVL, DCGM 3.3.9). The input, procedure, result and boundary of each run, and how to recompute them offline, are in [VALIDATION.md](VALIDATION.md):
+**Measured runs.** Four of them on one `Standard_NC40ads_H100_v5` (one H100 NVL, DCGM 3.3.9); `auth-1` in Sweden Central, with no GPU VM attached. The input, procedure, result and boundary of each run, and how to recompute them offline, are in [VALIDATION.md](VALIDATION.md):
 
 <!-- BEGIN GENERATED: results -->
 | Run | Scenario | Result |
@@ -279,8 +281,23 @@ In `auth-1`, `create-query-identity.sh` created a workspace-only `Log Analytics 
 **Limits.**
 - Only a one-GPU VM was measured; your 8-GPU VMs and a 20-VM rollout were not. Scale-set listing and parallel onboarding ran only against a stand-in `az`. Run the step 3 preflight first.
 - Process owners and job IDs are read once per minute: a job that exits mid-minute leaves that minute busy but possibly unattributed.
-- The AML submitter comes from the Azure Activity log and arrives 6–9 minutes after the GPU rows.
+- The AML submitter comes from the Azure Activity log: in `jobs-1` it reached the workspace a median of 363 s and at most 538 s after submission, against a median ingestion delay of 83 s for GPU rows.
 - Allocated hours come from the agent heartbeat, not your bill; reconcile with Cost Management.
 - Data volume: about 4.7 MB per day for one 8-GPU VM, billed at your region's Log Analytics price.
 
 **Repository.** [`scripts/`](scripts/) setup scripts · [`vm/`](vm/) collector · [`azure/`](azure/) data collection rule and workbook template · [`kql/`](kql/) eight views · [`examples/`](examples/) reference client · [`evidence/`](evidence/) measured data · [`images/`](images/) figures · [`docs/`](docs/) test guide ([`docs/TESTING.md`](docs/TESTING.md)) · [`tests/`](tests/) and [`tools/`](tools/) offline checks (`python -m unittest discover -s tests`, run by CI on every commit).
+
+### Time and cost
+
+| Stage | Where it ran | Time measured | Cost at list price |
+|---|---|---|---|
+| Offline tests, `python -m unittest discover -s tests` | Windows with Python 3.13; no Azure resource | 126 tests in under 45 seconds (43.2 s) | no Azure charge |
+| Login, VM list and read-only preflight, the first steps of `configure.sh` (`configure-2`) | Git Bash on Windows with Azure CLI 2.88.0, against 1 × `Standard_NC40ads_H100_v5` (1 × H100 NVL) in Spain Central | 52 s, part of the 588 s in the next row | 0.13 USD of VM time, part of the next row |
+| One-command setup, `configure.sh` (`configure-2`) | the same | 588 s, [time of each step](VALIDATION.md#configure-2-one-settings-file-one-command-and-an-idempotent-rerun); idempotent rerun 441 s | 1.48 USD; rerun 1.11 USD |
+| Workbook deployment, `deploy-workbook.sh` | not recorded | not recorded | not priced: no time recorded |
+| Query identity and one query, `create-query-identity.sh` and `query-gpu-hours.sh` (`auth-1`) | Git Bash on Windows with Azure CLI 2.88.0, curl 8.21.0 and jq, against a new workspace in Sweden Central with no GPU VM | 126 s; rerun 40 s; one query 7 s | no VM charge |
+| Known load (`validation-1`) | 1 × `Standard_NC40ads_H100_v5` (1 × H100 NVL) in Spain Central | 163 minutes with a `Heartbeat` in a 190-minute window | 24.65 USD of VM time for the 163 minutes |
+| Two users, step scripts run one by one (`replay-1`) | the same VM | 21 minutes with a `Heartbeat` in a 32-minute window; [time of each step](VALIDATION.md#replay-1-the-published-steps-on-a-new-resource-group-two-owners) | 3.18 USD of VM time for the 21 minutes |
+| Three AML jobs (`jobs-1`) | the same VM, attached to an AML workspace in the same region | 25 minutes with a `Heartbeat` in a 25-minute window; [time of each step](VALIDATION.md#jobs-1-aml-jobs-and-their-submitter-one-linux-user) | 3.78 USD of VM time for the 25 minutes |
+
+Where these come from: the step times of `configure-2` and `auth-1` are in [`evidence/runs.json`](evidence/runs.json), the minutes with a `Heartbeat` and the window lengths in [`evidence/measurements.json`](evidence/measurements.json), and the offline-test time comes from running the command of the first row with Python 3.13 on Windows. Each cost is the measured time × 9.074 USD per hour, the list price of `Standard_NC40ads_H100_v5` in Spain Central from the Azure Retail Prices API (Linux, pay-as-you-go), read when this section was written; the VM has one GPU, so a minute with a `Heartbeat` is a minute of VM time. The costs do not include the OS disk or other storage, network, Log Analytics ingestion and retention, the AML workspace, or VM time that no record covers, such as the minutes before the agent's first `Heartbeat` and the time between runs.

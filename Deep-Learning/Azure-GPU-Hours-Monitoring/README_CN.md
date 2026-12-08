@@ -31,6 +31,8 @@ Azure GPU VM 上付了钱的卡时，有多少真正在算、算的是谁的任�
 
 <img src="images/architecture-cn.png" width="900" alt="数据链路：GPU VM 上的 DCGM、gpumon 采集器和 Azure Monitor Agent；Azure Monitor 中的数据收集终结点、规则和 Log Analytics 工作区；客户平台经查询 API 读取">
 
+图里画的是从左边的 GPU VM 到右边使用方的数据链路。每台 GPU VM 上，NVIDIA DCGM 每 10 秒读取每张卡的 SM、显存、功耗计数器；`gpumon` 采集器把它们整理成每张卡每分钟一行，带进程属主和 AML 作业 ID，写成本地 JSON；Azure Monitor Agent 经 HTTPS 上传数据行，每分钟发送一次 `Heartbeat`。在 Azure Monitor 里，数据收集终结点接收上传，数据收集规则写入 `GpuMetrics_CL`，Log Analytics 工作区保存 GPU 数据、`Heartbeat`、AML 提交人和作业状态。使用方通过只读查询读取：Azure Workbook 展示卡时表格和趋势，客户平台经 Log Analytics 查询 API 运行 `kql/` 下的 8 个查询，运维人员用 Azure CLI 或 Cloud Shell。VM 上只运行 DCGM 和一个采集器，其余全部是 Azure 托管服务。这是原创的解释图，由 [`tools/draw_diagrams.py`](tools/draw_diagrams.py) 用官方 [Azure 架构图标](https://learn.microsoft.com/azure/architecture/icons/)绘制。
+
 指标口径：
 
 | 指标 | 定义 |
@@ -44,7 +46,7 @@ Azure GPU VM 上付了钱的卡时，有多少真正在算、算的是谁的任�
 
 - 实测硬件与软件版本：在 Spain Central 的 1 台 `Standard_NC40ads_H100_v5`（1 张 NVIDIA H100 NVL）上完成，系统为 Ubuntu 24.04.5、NVIDIA 驱动 615.71.09、DCGM 3.3.9、Azure Monitor Agent 1.45；多卡 VM 和规模集批量接入未在 Azure 上实测。
 - 采样精度：进程属主和 `AZUREML_RUN_ID` 在每分钟末尾采集一次，任务在一分钟中途退出时，这一分钟算占用但可能无属主。
-- 提交人延迟：AML 提交人来自 Azure 活动日志，比 GPU 数据晚到 6–9 分钟。
+- 提交人延迟：AML 提交人来自 Azure 活动日志；`jobs-1` 中提交事件在提交后中位数 363 秒、最长 538 秒才入库，GPU 数据的入库延迟中位数是 83 秒。
 - 计费边界：分配卡时来自代理 `Heartbeat` 而非账单，每台 8 卡 VM 每天在 Log Analytics 中约产生 4.7 MB 遥测数据；对账请以 Cost Management 为准。
 
 ## 操作步骤
@@ -53,7 +55,7 @@ Azure GPU VM 上付了钱的卡时，有多少真正在算、算的是谁的任�
 
 | 顺序 | 在哪里 | 做什么 | 命令 | 大约用时 |
 |---|---|---|---|---|
-| 1 | 本地工作站 | 下载脚本并运行全部 126 个离线测试 | `python -m unittest discover -s tests -v` | 未记录 |
+| 1 | 本地工作站 | 下载脚本并运行全部 126 个离线测试 | `python -m unittest discover -s tests -v` | 测试不到 45 秒；下载未记录 |
 | 2 | Azure Cloud Shell（Bash） | 对目标 GPU VM 做只读预检 | `./scripts/configure.sh -c gpu-hours.env -p` | 约 1 分钟（`configure-2` 单台实测 52 秒） |
 | 3 | Azure Cloud Shell（Bash） | 部署 Azure Monitor、接入 VM 并等待 GPU 数据入库 | `./scripts/configure.sh -c gpu-hours.env` | 约 10 分钟（`configure-2` 单台 588 秒，重跑 441 秒） |
 | 4 | Azure Cloud Shell（Bash） | 部署 Azure 门户报表 | `./scripts/deploy-workbook.sh -g "$WORKSPACE_RG" -w "$WORKSPACE_NAME"` | 未记录 |
@@ -201,7 +203,7 @@ Python 可以直接用参考客户端：`python examples/gpu_hours_client.py --c
 | 第 4 步报 `AuthorizationFailed` | 补齐资源组 Contributor；没有订阅级诊断设置权限时，先把 `AML_WORKSPACE_ID` 留空 |
 | 退出码 3，某台一直没有数据 | 确认 NSG 放行服务标记 `AzureMonitor`；查看代理和采集服务：`az vm run-command invoke -g "$VM_RG" -n "$VM_NAME" --command-id RunShellScript --scripts "systemctl is-active gpumon nvidia-dcgm"` |
 | `per_job` 里没有某个作业 | GPU 进程没带 `AZUREML_RUN_ID`，用第 5 步的检查命令确认 |
-| `per_job` 的提交人为空 | 活动日志晚到 6–9 分钟；查询时段要覆盖作业的提交时刻 |
+| `per_job` 的提交人为空 | `jobs-1` 中活动日志在提交后最长 538 秒（约 9 分钟）才入库；查询时段要覆盖作业的提交时刻 |
 | 规模集扩容或新增 VM | 重跑第 4 步，已接入的 VM 原地刷新 |
 
 **下线与删除。** 下线一台 VM（保留 Azure Monitor Agent 和 DCGM），或删除整套监控资源（默认只预览，加 `-y` 才删除，不会删资源组）：
@@ -264,7 +266,7 @@ source gpu-hours.outputs.env
 
 `auth-1` 中，`create-query-identity.sh` 创建了仅限工作区 `Log Analytics Reader` 的应用注册（126 秒，幂等重跑 40 秒）。`query-gpu-hours.sh` 和 `examples/gpu_hours_client.py` 对全部 8 个视图返回 HTTP 200，错误密钥以 HTTP 401 拒绝（退出码 4），无权限工作区以 HTTP 403 拒绝（退出码 5）。
 
-**实测验证。** 在 1 台 `Standard_NC40ads_H100_v5`（1 张 H100 NVL，DCGM 3.3.9）上完成。每次实测的输入、过程、结果、边界，以及怎样离线复算，见 [VALIDATION_CN.md](VALIDATION_CN.md)：
+**实测验证。** 其中四次在 1 台 `Standard_NC40ads_H100_v5`（1 张 H100 NVL，DCGM 3.3.9）上完成，`auth-1` 在 Sweden Central 完成，没有挂 GPU VM。每次实测的输入、过程、结果、边界，以及怎样离线复算，见 [VALIDATION_CN.md](VALIDATION_CN.md)：
 
 <!-- BEGIN GENERATED: results -->
 | 实测 | 场景 | 结果 |
@@ -279,8 +281,23 @@ source gpu-hours.outputs.env
 **边界。**
 - 只测过 1 张卡的 VM，客户的 8 卡 VM 和 20 台批量接入没有实测；规模集和并行接入只用替身 `az` 测过。建议先做第 3 步预检。
 - 进程属主和作业 ID 每分钟读一次：任务在一分钟中途退出时，这一分钟算占用，但可能不归到任何人或作业。
-- AML 提交人来自 Azure 活动日志，比 GPU 数据晚 6–9 分钟。
+- AML 提交人来自 Azure 活动日志：`jobs-1` 中提交后中位数 363 秒、最长 538 秒才入库，GPU 数据的入库延迟中位数是 83 秒。
 - 分配卡时来自代理心跳，不是账单；对账请用 Cost Management。
 - 数据量：一台 8 卡 VM 约 4.7 MB/天，按所在区域 Log Analytics 单价计费。
 
 **仓库内容。** [`scripts/`](scripts/) 配置脚本 · [`vm/`](vm/) 采集器 · [`azure/`](azure/) 数据收集规则和报表模板 · [`kql/`](kql/) 八个查询 · [`examples/`](examples/) 参考客户端 · [`evidence/`](evidence/) 实测数据 · [`images/`](images/) 配图 · [`docs/`](docs/) 测试说明（[`docs/TESTING_CN.md`](docs/TESTING_CN.md)） · [`tests/`](tests/) 和 [`tools/`](tools/) 离线校验（`python -m unittest discover -s tests`，CI 每次提交都运行）。
+
+### 耗时与费用
+
+| 阶段 | 运行位置 | 实测耗时 | 按目录价计算的费用 |
+|---|---|---|---|
+| 离线测试，`python -m unittest discover -s tests` | Windows，Python 3.13；不用 Azure 资源 | 126 个测试，不到 45 秒（43.2 秒） | 不产生 Azure 费用 |
+| 登录、列出 VM、只读预检，即 `configure.sh` 的前几步（`configure-2`） | Windows 上的 Git Bash，Azure CLI 2.88.0；对象是 Spain Central 的 1 台 `Standard_NC40ads_H100_v5`（1 张 H100 NVL） | 52 秒，含在下一行的 588 秒里 | VM 费用 0.13 美元，含在下一行里 |
+| 一条命令完成配置，`configure.sh`（`configure-2`） | 同上 | 588 秒，[各步用时](VALIDATION_CN.md#configure-2一个配置文件一条命令幂等重跑)；幂等重跑 441 秒 | 1.48 美元；重跑 1.11 美元 |
+| 部署报表，`deploy-workbook.sh` | 未记录 | 未记录 | 未计算：没有记录用时 |
+| 创建只读查询身份并查询一次，`create-query-identity.sh` 和 `query-gpu-hours.sh`（`auth-1`） | Windows 上的 Git Bash，Azure CLI 2.88.0、curl 8.21.0 和 jq；对象是 Sweden Central 的新工作区，没有挂 GPU VM | 126 秒；重跑 40 秒；一次查询 7 秒 | 没有 VM 费用 |
+| 已知负载（`validation-1`） | Spain Central 的 1 台 `Standard_NC40ads_H100_v5`（1 张 H100 NVL） | 190 分钟的时间窗里，163 分钟收到 `Heartbeat` | 这 163 分钟的 VM 费用 24.65 美元 |
+| 两个用户，逐条运行分步脚本（`replay-1`） | 同一台 VM | 32 分钟的时间窗里，21 分钟收到 `Heartbeat`；[各步用时](VALIDATION_CN.md#replay-1在新资源组里原样执行配置步骤两个属主) | 这 21 分钟的 VM 费用 3.18 美元 |
+| 三个 AML 作业（`jobs-1`） | 同一台 VM，附加到同一区域的 AML 工作区 | 25 分钟的时间窗里，25 分钟都收到 `Heartbeat`；[各步用时](VALIDATION_CN.md#jobs-1aml-作业与提交人同一个-linux-用户) | 这 25 分钟的 VM 费用 3.78 美元 |
+
+数据来源：`configure-2` 和 `auth-1` 的各步用时来自 [`evidence/runs.json`](evidence/runs.json)，收到 `Heartbeat` 的分钟数和时间窗长度来自 [`evidence/measurements.json`](evidence/measurements.json)，离线测试的用时是在 Windows 上用 Python 3.13 运行第一行命令实测的。每项费用 = 实测时长 × 每小时 9.074 美元，即 `Standard_NC40ads_H100_v5` 在 Spain Central 的目录价，来自 Azure Retail Prices API（Linux，即用即付），在撰写本节时读取；这台 VM 只有一张卡，收到 `Heartbeat` 的每一分钟就是一分钟 VM 时长。费用不含 OS 磁盘和其他存储、网络、Log Analytics 的入库和保留、AML 工作区，也不含没有任何记录覆盖的 VM 时长，例如代理发出第一条 `Heartbeat` 之前的几分钟和两次实测之间的时间。
