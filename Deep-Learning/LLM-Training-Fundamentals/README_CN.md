@@ -130,11 +130,11 @@
 
 ### 结果 7：Megatron-DeepSpeed GPT-2 与 Nanotron TinyLlama 实测
 
-[Pretraining-Frameworks-Megatron-Nanotron](Pretraining-Frameworks-Megatron-Nanotron/) 记录了 Azure `NC40ads_H100_v5` 上两套框架的预训练实操结果：
+[Pretraining-Frameworks-Megatron-Nanotron](Pretraining-Frameworks-Megatron-Nanotron/) 记录了两套框架的预训练实操结果：Megatron-DeepSpeed 跑在 4 张 Tesla T4 上，每张 16384 MiB（2023-11-11 的 nvidia-smi 截图，而章节环境表写的是 `NC40ads_H100_v5`）；Nanotron 跑在 Azure `NC40ads_H100_v5` 的 1 张 H100 NVL 上：
 
 | 框架运行 | 模型与数据集 | 日志训练结果 | 吞吐指标与日期 |
 |---|---|---|---|
-| Megatron-DeepSpeed（`nvcr.io/nvidia/pytorch:21.10-py3`，4 卡 TP=4 + ZeRO-3，FP16） | GPT-2 345M（24 层、hidden 1024、16 头），`oscar-1GB` | 5000 次迭代；末次训练 lm loss `5.879755E+00`，验证 `5.667873E+00`，测试 `5.806615E+00`，梯度范数 0.987 | 6.159 samples/s，4.94 TFLOPs，0 次 skipped/NaN（未记录运行日期） |
+| Megatron-DeepSpeed（`nvcr.io/nvidia/pytorch:21.10-py3`，4 卡 TP=4 + ZeRO-3，FP16） | GPT-2 345M（24 层、hidden 1024、16 头），`oscar-1GB` | 5000 次迭代；末次训练 lm loss `5.879755E+00`，验证 `5.667873E+00`，测试 `5.806615E+00`，梯度范数 0.987 | 6.159 samples/s，4.94 TFLOPs，0 次 skipped/NaN（日志截图显示训练于 2023-11-11 17:19:45 结束） |
 | Hugging Face Nanotron（单卡，`dp=1, pp=1, tp=1`，BF16） | TinyLlama 12.4K 参数（2 层、`hidden_size=16`），`stas/openwebtext-10k` | 15 步（Stable 1–9 + Annealing 10–15），消耗 7.68K tokens；lm loss 5.32 → 5.22；保存 `checkpoints/10` | 稳态 54.4K–58.7K tokens/s/GPU，日志日期 2024-08-31 |
 
 范围边界：Megatron-DeepSpeed 运行前需注释 `megatron/model/fused_softmax.py` 第 191 行断言；Nanotron 运行采用 12.4K 参数调试配置与 `robot-test/dummy-tokenizer-wordlevel`。
@@ -166,6 +166,25 @@
 
 文档记录截至 2026-03 的软件版本为：`cyclecloud-slurm 4.0.6`、`Slurm 25.05.5`、`PMIx 4.2.9`、`CycleCloud 8.8+`。`ND96isr_H200_v5` 单卡配备 141GB HBM3e 与 400Gb/s InfiniBand。范围边界：本章为基于官方文档与 GitHub 仓库的架构和选型分析，目录内不含实际部署的 CycleCloud 集群日志。
 
+### 耗时与费用
+
+| 阶段 | 运行位置 | 实测耗时 | 按目录价计算的费用 |
+|---|---|---|---|
+| 第 1 步：离线测试（`python -m unittest discover -s tests`） | Windows 机器，Python 3.13 | 不到 1 秒（18 项测试，2026-12-08 跑了 3 次） | 无 Azure 费用 |
+| 第 2 步：重新生成第 1 章的 4 张示意图 | 本地电脑 | 未记录 | 无 Azure 费用 |
+| 第 3 步：下载并过滤一个 WARC 分片（第 8 章） | Azure 虚拟机（日志里是 `<your-vm>.cloudapp.azure.com`），8 个 DataTrove 本地任务 | 过滤用了 26 分 36 秒（2024-08-14 的日志）；下载未记录 | 未记录虚拟机规格 |
+| 第 3 步：64-bit MinHash 去重第 4 阶段（第 8 章） | 同一台虚拟机 | 9 秒（Task 0，2024-08-14 的日志） | 未记录虚拟机规格 |
+| 第 8 章：语料评估与问答生成 notebook | Azure OpenAI `gpt-4o` 部署 | 未记录 | 未记录 token 用量 |
+| 第 4 步，第 3 章：MS-AMP 跑 MNIST 和 CIFAR-10 | GPU 虚拟机（日志里是 `YOUR-VM`），1 张 GPU，容器 `nvcr.io/nvidia/pytorch:23.10-py3`；未记录 GPU 型号 | CIFAR-10 从第一行到最后一行日志：56 秒（DeepSpeed 基线）、1 分 10 秒（DeepSpeed ZeRO + MS-AMP）、4 分 35 秒（ZeRO-2 + TE + MS-AMP O3）；MNIST 和 DeepSpeed + MS-AMP 未记录 | 未记录虚拟机规格 |
+| 第 4 步，第 4 章：在 Llama 3.1 8B 上对比 4 种 AdamW 配置 | Azure `Standard_NC24ads_A100_v4`（1 张 NVIDIA A100 80GB PCIe） | 未记录具体数字（训练耗时图的柱子没有标数值） | 每小时 3.673 美元（East US） |
+| 第 4 步，第 5 章：用 `packing`、`padding` 和 `padding-free` 对 Llama 3.1 8B 做 LoRA SFT | Azure `NC40ads_H100_v5`（1 张 NVIDIA H100 NVL 94GB） | 第 1 个 epoch 的前 2%、1%、12% 分别用了 1 分 55 秒、1 分 18 秒、22 分 41 秒（进度条） | 0.22、0.15、2.64 美元（East US） |
+| 第 4 步，第 6 章：GPT-2 从头预训练，5 个 epoch | Azure `NC40ads_H100_v5`（2024-08-10 的 nvidia-smi 显示 1 张 NVIDIA H100 NVL） | 2870 步用了 40 分 33 秒（进度条） | 4.72 美元（East US） |
+| 第 4 步，第 6 章：用 Unsloth 继续预训练，以及指令合成 | Azure `NC40ads_H100_v5` | 未记录 | 每小时 6.98 美元（East US） |
+| 第 4 步，第 7 章：Megatron-DeepSpeed 训练 GPT-2 345M，5000 次迭代 | 4 张 Tesla T4，每张 16384 MiB（2023-11-11 的 nvidia-smi） | 未记录；训练于 2023-11-11 17:19:45 结束 | 未记录虚拟机规格 |
+| 第 4 步，第 7 章：Nanotron 训练 TinyLlama，15 步 | Azure `NC40ads_H100_v5`（2024-08-31 的 nvidia-smi 显示 1 张 NVIDIA H100 NVL） | 5.5 秒（日志中 15 步耗时之和） | 0.01 美元（East US） |
+
+数据来源：WARC 过滤和 MinHash 的耗时取自 [Make-High-Quality-Dataset-From-WARC/readme.md](Make-High-Quality-Dataset-From-WARC/readme.md) 里 DataTrove 日志的 `Total Runtime` 行。MS-AMP 的耗时是 [Automatic-Mixed-Precision-in-AI/readme.md](Automatic-Mixed-Precision-in-AI/readme.md) 里每次运行第一条和最后一条日志的时间差。padding-free 的耗时取自 [Padding-Free/readme.md](Padding-Free/readme.md) 的进度条，GPT-2 的耗时取自截图 [wx-61c27553cdef.webp](Pre-Training-Methods-Explained/images/wx-61c27553cdef.webp) 的进度条。Nanotron 的耗时是 [Pretraining-Frameworks-Megatron-Nanotron/README.MD](Pretraining-Frameworks-Megatron-Nanotron/README.MD) 日志里 15 个 `elapsed_time_per_iteration_ms` 之和。Megatron-DeepSpeed 的 GPU 和结束时间取自截图 [wx-de355bbb454d.webp](Pretraining-Frameworks-Megatron-Nanotron/images/wx-de355bbb454d.webp) 和 [wx-f6aee773848f.webp](Pretraining-Frameworks-Megatron-Nanotron/images/wx-f6aee773848f.webp)，开始时间没有记录。[Optimizers/readme.md](Optimizers/readme.md) 的训练耗时图只画了柱子，没有标数值。离线测试是 2026-12-08 在一台装 Python 3.13 的 Windows 机器上计时的，3 次运行每次用 0.19 到 0.22 秒。价格是 Azure Retail Prices API 的 Linux 按需目录价，读取于 2026 年 12 月 8 日；各章都没有写 Azure 区域，所以按 East US 计算。第 7 章写的是全部实验都在 `NC40ads_H100_v5` 上完成，但 Megatron-DeepSpeed 的截图显示的是 4 张 Tesla T4，所以这一行不给价格。以上数字不含存储、网络、虚拟机空闲时间、环境准备和 Azure OpenAI token 的费用，各章也没有记录账单。第 1、2、9 章没有记录运行耗时。
+
 ## 操作步骤
 
 按以下步骤拉取本专题目录、运行离线校验测试，并按需执行第 1 章与第 8 章自带的独立 Python 脚本。
@@ -175,7 +194,7 @@
 | 1 | 本地电脑 | 稀疏检出本目录、拉取 LFS 素材并运行离线测试 | `git clone --filter=blob:none --sparse ...`、`git lfs pull`、`python -m unittest discover -s tests -v` | 未记录 |
 | 2 | 本地电脑 | 重新生成第 1 章的 4 张并行策略示意图 | `cd Distributed-Training-Parallelism-Guide && python generate_diagrams.py` | 未记录 |
 | 3 | Linux 虚拟机（8+ vCPU） | 下载 WARC 分片、用 DataTrove 过滤并做 MinHash 去重 | `python download_warc_file.py`、`python3 process_common_crawl_dump.py CC-MAIN-2023-23`、`python minhash_deduplication.py` | 26 分钟 36 秒（过滤）+ 9 秒（MinHash Stage 4） |
-| 4 | Azure GPU 虚拟机 | 按章节目录运行 GPU 训练示例（MS-AMP、Megatron-DeepSpeed、Nanotron、TRL） | 见各章节目录内命令 | MSCCL 编译约 40 分钟（A100）/ 7 分钟（H100）；其余训练耗时未记录 |
+| 4 | Azure GPU 虚拟机 | 按章节目录运行 GPU 训练示例（MS-AMP、Megatron-DeepSpeed、Nanotron、TRL） | 见各章节目录内命令 | MSCCL 编译约 40 分钟（A100）/ 7 分钟（H100）；有记录的训练耗时为 5.5 秒到 40 分 33 秒，见[耗时与费用](#耗时与费用) |
 
 前提条件：
 

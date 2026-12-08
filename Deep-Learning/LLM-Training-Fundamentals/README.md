@@ -130,11 +130,11 @@ Scope boundary: only the GPT-2 run has a training screenshot (`wx-61c27553cdef.w
 
 ### Result 7: Megatron-DeepSpeed GPT-2 and Nanotron TinyLlama runs
 
-[Pretraining-Frameworks-Megatron-Nanotron](Pretraining-Frameworks-Megatron-Nanotron/) documents 2 hands-on framework runs on Azure `NC40ads_H100_v5`:
+[Pretraining-Frameworks-Megatron-Nanotron](Pretraining-Frameworks-Megatron-Nanotron/) documents 2 hands-on framework runs: Megatron-DeepSpeed on 4 × Tesla T4 with 16384 MiB each (nvidia-smi screenshots of 2023-11-11, although the chapter's environment table names `NC40ads_H100_v5`), and Nanotron on 1 × H100 NVL on Azure `NC40ads_H100_v5`:
 
 | Framework run | Model and dataset | Logged training result | Runtime metrics and date |
 |---|---|---|---|
-| Megatron-DeepSpeed (`nvcr.io/nvidia/pytorch:21.10-py3`, 4 GPUs TP=4 + ZeRO-3, FP16) | GPT-2 345M (24 layers, hidden 1024, 16 heads) on `oscar-1GB` | 5000 iterations; final train lm loss `5.879755E+00`, validation `5.667873E+00`, test `5.806615E+00`, grad norm 0.987 | 6.159 samples/s, 4.94 TFLOPs, 0 skipped/NaN steps (run date not recorded) |
+| Megatron-DeepSpeed (`nvcr.io/nvidia/pytorch:21.10-py3`, 4 GPUs TP=4 + ZeRO-3, FP16) | GPT-2 345M (24 layers, hidden 1024, 16 heads) on `oscar-1GB` | 5000 iterations; final train lm loss `5.879755E+00`, validation `5.667873E+00`, test `5.806615E+00`, grad norm 0.987 | 6.159 samples/s, 4.94 TFLOPs, 0 skipped/NaN steps (training ended 2023-11-11 17:19:45 per the log screenshot) |
 | Hugging Face Nanotron (1 GPU, `dp=1, pp=1, tp=1`, BF16) | TinyLlama 12.4K params (2 layers, `hidden_size=16`) on `stas/openwebtext-10k` | 15 steps (Stable 1–9 + Annealing 10–15), 7.68K tokens; lm loss 5.32 → 5.22; saved `checkpoints/10` | Steady 54.4K–58.7K tokens/s/GPU, logged on 2024-08-31 |
 
 Scope boundary: the Megatron-DeepSpeed run required commenting out line 191 of `megatron/model/fused_softmax.py`; the Nanotron run uses a 12.4K-parameter debug config with `robot-test/dummy-tokenizer-wordlevel`.
@@ -166,6 +166,25 @@ Basic cleaning totaled 26 minutes and 36 seconds. The 4 final sample records in 
 
 Software versions recorded as of 2026-03: `cyclecloud-slurm 4.0.6`, `Slurm 25.05.5`, `PMIx 4.2.9`, `CycleCloud 8.8+`. On `ND96isr_H200_v5`, each GPU has 141GB HBM3e and 400Gb/s InfiniBand. Scope boundary: architecture and decision analysis based on official docs and GitHub repos; no live CycleCloud cluster log is included in this folder.
 
+### Time and cost
+
+| Stage | Where it ran | Time measured | Cost at list price |
+|---|---|---|---|
+| Step 1: offline tests (`python -m unittest discover -s tests`) | Windows machine, Python 3.13 | under 1 second (18 tests, 3 runs on 2026-12-08) | no Azure charge |
+| Step 2: regenerate the 4 Chapter 1 diagrams | Local PC | not recorded | no Azure charge |
+| Step 3: download and filter one WARC shard (Chapter 8) | Azure VM (`<your-vm>.cloudapp.azure.com` in the log), 8 local DataTrove tasks | filtering 26 min 36 s (log of 2024-08-14); download not recorded | VM size not recorded |
+| Step 3: 64-bit MinHash deduplication, stage 4 (Chapter 8) | The same VM | 9 s (Task 0, log of 2024-08-14) | VM size not recorded |
+| Chapter 8: corpus-review and Q&A notebooks | Azure OpenAI `gpt-4o` deployment | not recorded | token usage not recorded |
+| Step 4, Chapter 3: MS-AMP on MNIST and CIFAR-10 | GPU VM (`YOUR-VM` in the log), 1 GPU, container `nvcr.io/nvidia/pytorch:23.10-py3`; GPU model not recorded | CIFAR-10 from the first to the last log line: 56 s (DeepSpeed baseline), 1 min 10 s (DeepSpeed ZeRO + MS-AMP), 4 min 35 s (ZeRO-2 + TE + MS-AMP O3); MNIST and DeepSpeed + MS-AMP not recorded | VM size not recorded |
+| Step 4, Chapter 4: 4 AdamW configurations on Llama 3.1 8B | Azure `Standard_NC24ads_A100_v4` (1 × NVIDIA A100 80GB PCIe) | not recorded as a number (the training-time chart has no value labels) | 3.673 USD per hour (East US) |
+| Step 4, Chapter 5: LoRA SFT of Llama 3.1 8B with `packing`, `padding` and `padding-free` | Azure `NC40ads_H100_v5` (1 × NVIDIA H100 NVL 94GB) | 1 min 55 s, 1 min 18 s and 22 min 41 s for the first 2%, 1% and 12% of one epoch (progress bars) | 0.22, 0.15 and 2.64 USD (East US) |
+| Step 4, Chapter 6: GPT-2 pre-training from scratch, 5 epochs | Azure `NC40ads_H100_v5` (1 × NVIDIA H100 NVL in nvidia-smi of 2024-08-10) | 40 min 33 s for 2870 steps (progress bar) | 4.72 USD (East US) |
+| Step 4, Chapter 6: continued pre-training with Unsloth and instruction synthesis | Azure `NC40ads_H100_v5` | not recorded | 6.98 USD per hour (East US) |
+| Step 4, Chapter 7: Megatron-DeepSpeed GPT-2 345M, 5000 iterations | 4 × Tesla T4 with 16384 MiB each (nvidia-smi of 2023-11-11) | not recorded; training ended 2023-11-11 17:19:45 | VM size not recorded |
+| Step 4, Chapter 7: Nanotron TinyLlama, 15 steps | Azure `NC40ads_H100_v5` (1 × NVIDIA H100 NVL in nvidia-smi of 2024-08-31) | 5.5 s (sum of the 15 logged step times) | 0.01 USD (East US) |
+
+Where these come from: the WARC and MinHash times are the `Total Runtime` lines of the DataTrove logs in [Make-High-Quality-Dataset-From-WARC/readme.md](Make-High-Quality-Dataset-From-WARC/readme.md). The MS-AMP times are the gap between the first and the last timestamp of each run in [Automatic-Mixed-Precision-in-AI/readme.md](Automatic-Mixed-Precision-in-AI/readme.md). The padding-free times are the progress bars in [Padding-Free/readme.md](Padding-Free/readme.md), and the GPT-2 time is the progress bar in [wx-61c27553cdef.webp](Pre-Training-Methods-Explained/images/wx-61c27553cdef.webp). The Nanotron time adds up the 15 `elapsed_time_per_iteration_ms` values in [Pretraining-Frameworks-Megatron-Nanotron/README.MD](Pretraining-Frameworks-Megatron-Nanotron/README.MD). The Megatron-DeepSpeed GPUs and end time come from [wx-de355bbb454d.webp](Pretraining-Frameworks-Megatron-Nanotron/images/wx-de355bbb454d.webp) and [wx-f6aee773848f.webp](Pretraining-Frameworks-Megatron-Nanotron/images/wx-f6aee773848f.webp); its start time is not recorded. The bars of the training-time chart in [Optimizers/readme.md](Optimizers/readme.md) carry no value labels. The offline tests were timed on 2026-12-08 on a Windows machine with Python 3.13: each of 3 runs took 0.19 to 0.22 s. Prices are Linux pay-as-you-go list prices from the Azure Retail Prices API, read on 8 December 2026; the chapters name no Azure region, so the prices are for East US. Chapter 7 names `NC40ads_H100_v5` for all its experiments, but its Megatron-DeepSpeed screenshots show 4 × Tesla T4, so that row has no price. The figures do not include storage, network, idle VM time, environment setup or Azure OpenAI tokens, and no chapter records a bill. Chapters 1, 2 and 9 record no run time.
+
 ## Steps
 
 Follow these steps to pull this topic folder, run the offline verification suite, and execute the standalone Python scripts included in Chapters 1 and 8.
@@ -175,7 +194,7 @@ Follow these steps to pull this topic folder, run the offline verification suite
 | 1 | Local PC | Sparse-checkout P, pull LFS assets and run offline tests | `git clone --filter=blob:none --sparse ...`, `git lfs pull`, `python -m unittest discover -s tests -v` | not recorded |
 | 2 | Local PC | Regenerate the 4 Chapter 1 parallelism diagrams | `cd Distributed-Training-Parallelism-Guide && python generate_diagrams.py` | not recorded |
 | 3 | Linux VM (8+ vCPU) | Download a WARC shard, filter with DataTrove and run MinHash dedup | `python download_warc_file.py`, `python3 process_common_crawl_dump.py CC-MAIN-2023-23`, `python minhash_deduplication.py` | 26 minutes and 36 seconds (filtering) + 9 seconds (MinHash Stage 4) |
-| 4 | Azure GPU VM | Run chapter-specific GPU training examples (MS-AMP, Megatron-DeepSpeed, Nanotron, TRL) | See commands in each chapter folder | ~40 minutes A100 / ~7 minutes H100 (MSCCL build); training runs not recorded |
+| 4 | Azure GPU VM | Run chapter-specific GPU training examples (MS-AMP, Megatron-DeepSpeed, Nanotron, TRL) | See commands in each chapter folder | ~40 minutes A100 / ~7 minutes H100 (MSCCL build); training runs 5.5 seconds to 40 minutes 33 seconds where recorded, see [Time and cost](#time-and-cost) |
 
 Prerequisites:
 
