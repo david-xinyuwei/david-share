@@ -147,6 +147,36 @@ llama_perf_context_print:       total time =   25818.11 ms /   748 tokens
 
 [Knowledge-Distillation](Knowledge-Distillation/) 用 4 行总表对比了量化、剪枝、蒸馏与微调，并运行了一个 `20` 轮 TensorFlow 教师-学生蒸馏脚本：损失从第 1 轮的 `1.1607104539871216` 降至第 20 轮的 `0.16305921971797943`，学生模型准确率 `0.78`。边界说明：`convert_lora_to_gguf.py` 不支持含 `embed_tokens` 或 `lm_head` 的 LoRA 适配器；蒸馏示例为小型合成数据分类演示，并非大模型蒸馏实验。
 
+### 耗时与费用
+
+| 阶段 | 运行位置 | 实测耗时 | 按目录价计算的费用 |
+|---|---|---|---|
+| 离线测试，19 个 `unittest` 用例（第 1 步） | 你自己的电脑，只用 CPU | 1 秒以内 | 不产生 Azure 费用 |
+| TinyLlama SFT，批大小 1、2、4、8 各训练 1 个 epoch（结果 1） | 未记录 | 3.1、2.2、1.7 和 1.3 小时 | 无价格：未记录硬件 |
+| GaLore 全量微调 `Mistral-7B`，共 5 组实验（结果 1） | 1 × H100（`nvidia-smi` 截图显示为 NVIDIA H100 NVL） | 未记录；截图都停在训练中途，例如实验 1 用 48 分 14 秒跑到第 222 步（共 231 步） | 无价格：未记录 VM 规格 |
+| 对 DPO 参考模型 `Mistral-7B` 做 SFT，在 `HuggingFaceH4/ultrachat_200k` 上跑 300 步（结果 2） | `nvidia-smi` 截图显示为 NVIDIA H100 NVL | 1 小时 13 分 56 秒 | 无价格：未记录 VM 规格 |
+| `Mistral-7B` 的 DPO 训练，批大小 4、16 和 32（结果 2） | `nvidia-smi` 截图显示为 NVIDIA H100 NVL，主机 `h100vm` | 未记录 | 无价格：未记录 VM 规格 |
+| `Qwen2.5-72B-Instruct` QLoRA DPO，DeepSpeed ZeRO-3 和 Accelerate FSDP 各跑 10 步（结果 2） | DeepSpeed 运行的 `nvidia-smi` 截图显示 2 × NVIDIA H100 NVL，主机 `h1002gpu` | 未记录；FSDP 日志停在第 2 步（共 10 步），用时 7 秒 | 无价格：未记录 VM 规格 |
+| `SmolLM-135M` 全量 SFT 和 DPO，各 4,000 步（结果 3） | `nvidia-smi` 截图显示为 NVIDIA H100 NVL | 未记录；SFT 截图停在第 305 步（共 4,000 步），用时 9 分 28 秒 | 无价格：未记录 VM 规格 |
+| Unsloth 数据准备：对 939,343 条样本做 map 和分词（结果 3） | 1 × H100 NVL 94 GB，Azure `NC40ads_H100_v5` | `Llama-3.1-8B`：1 分 2 秒；`phi-4`：3 分 51 秒（map 1 分 12 秒，分词 2 分 39 秒） | 0.12 美元和 0.45 美元 |
+| Unsloth 全量 SFT，2 轮共 14,676 步（结果 3） | 1 × H100 NVL 94 GB，Azure `NC40ads_H100_v5` | 未记录：日志只到前几步，`Llama-3.1-8B` 5 步用了 2 分 7 秒（每步 24.44 秒），`phi-4` 1 步用了 58 秒（每步 58.87 秒） | 每小时 6.98 美元；完整训练没有计时 |
+| Axolotl 对 `Phi-3-mini-4k-instruct` 做 QLoRA 微调，63 步（结果 4） | 1 × H100 NVL 94 GB，Azure `NC40ads_H100_v5` | 822.4583 秒（13 分 42 秒） | 1.59 美元 |
+| Axolotl 微调后模型的 4 种推理场景测试（结果 4） | 1 × H100 NVL 94 GB，Azure `NC40ads_H100_v5` | 生成分别用了 11.48 秒、45.78 秒、21.50 秒和 95.35 秒；场景 4 另用 1.92 秒加载模型 | 计时的 176.03 秒共 0.34 美元 |
+| LLaMA-Factory 对 4-bit `Llama-3-8B` 做 LoRA+ 微调，222 步（结果 4，第 4 步） | 1 × H100 NVL 94 GB，Azure `NC40ads_H100_v5` | 训练 246.2454 秒；整条命令的日志共 8 分 5 秒（07:22:21 到 07:30:26），其中下载 5.70 GB 模型用了 3 分 42 秒 | 训练 0.48 美元；整条命令 0.94 美元 |
+| DenseMixer 与基线的 A/B QLoRA 对比（结果 4） | 1 × A100 80GB PCIe，Azure `Standard_NC24ads_A100_v4` | 未记录 | 每小时 3.673 美元 |
+| EXAONE 训练数据：`generate_training_data.py` 调用 Azure OpenAI，每个领域生成 80 条（结果 5） | Azure OpenAI | 未记录 | Azure OpenAI 费用，未记录 |
+| EXAONE LoRA 训练，4 个适配器各 90 步（结果 5，第 2 步） | 1 × H100 NVL 94 GB，Azure `NC40ads_H100_v5` | 每个适配器 142.3 秒到 144.8 秒，4 个共 574.1 秒 | 4 个共 1.11 美元 |
+| EXAONE 在 vLLM 上的 Multi-LoRA 服务与压测，140 次请求（结果 5，第 2 步） | 1 × H100 NVL 94 GB，Azure `NC40ads_H100_v5` | 未记录；140 次请求的端到端延迟加起来是 83.1 秒 | 每小时 6.98 美元 |
+| 在 Azure OpenAI 上用 GPT-4o 合成问答，再做 3 轮 GPT-3.5 SFT（结果 6） | Azure OpenAI Service，不用虚拟机 | 未记录 | Azure OpenAI 费用，未记录 |
+| GPT-4o SFT 参考任务，229,000 个 token，批大小 12（结果 6） | Azure OpenAI Service，不用虚拟机 | 41 分钟；任务页面显示 41 分 28 秒 | Azure OpenAI 费用，未记录 |
+| 句向量模型微调与检索评测（结果 7，第 3 步） | GPU 或 CPU，未记录具体硬件 | 未记录 | 无价格：未记录硬件 |
+| 把基座模型和 LoRA 适配器转成 GGUF（结果 8） | 1 × A100 80GB PCIe，Azure `Standard_NC24ads_A100_v4` | 未记录 | 每小时 3.673 美元 |
+| 2 次 `llama.cpp` 困惑度评测，564 个 chunk，24 线程，PPL 分别为 10.0486 和 10.3827（结果 8） | Azure `Standard_NC24ads_A100_v4` 的 CPU | 260,444.23 毫秒和 271,748.94 毫秒（4 分 20 秒和 4 分 32 秒） | 两次共 0.54 美元 |
+| `llama-cli` CPU 推理测试：4-bit 基座加 FP16 LoRA，24 线程，748 个 token（结果 8） | Azure `Standard_NC24ads_A100_v4` 的 CPU | 总计 25,818.11 毫秒；加载 710.04 毫秒 | 0.03 美元 |
+| 知识蒸馏示例，用 TensorFlow 训练 20 轮（结果 8） | 未记录 | 未记录 | 无价格：未记录硬件 |
+
+数据来源：2026 年 12 月 8 日，在 Windows 上用 Python 3.13.17 把 `python -m unittest discover -s tests` 跑了 3 次，测得离线测试的耗时：每次都输出 `Ran 19 tests` 和 `OK`，unittest 报告用时 0.092 到 0.101 秒，算上解释器启动，每次 0.227 到 0.234 秒跑完。指南里的时间和 GPU 来自 [docs/EXPLANATION_CN.md](docs/EXPLANATION_CN.md) 的截图和日志：Part 1 的 TinyLlama 对比表 [images/ext_05.png](images/ext_05.png)；Part 5 的 GaLore 进度条和 `nvidia-smi` 输出（[images/ext_18.png](images/ext_18.png) 显示 `222/231 48:14`）；Part 6 里 [images/ext_35.png](images/ext_35.png) 的 SFT 进度条 `[300/300 1:13:56, Epoch 0/1]`，以及 `nvidia-smi` 截图 [images/ext_36.png](images/ext_36.png) 和 [images/ext_41.png](images/ext_41.png)；Part 8 的截图 [images/1.png](images/1.png) 和日志行 `2/10 [00:07<00:26, 3.37s/it]`。SmolLM 的 GPU 和进度条在 [SmolLM-Full-Fine-Tuning/images/1.png](SmolLM-Full-Fine-Tuning/images/1.png) 和 [SmolLM-Full-Fine-Tuning/images/2.png](SmolLM-Full-Fine-Tuning/images/2.png) 里。Unsloth 的时间是 [Unsloth-Full-SFT/readme.md](Unsloth-Full-SFT/readme.md) 日志里的进度条读数。Axolotl 的训练时间是训练截图 [trainingsteps.png](Fine-Tuning-Tools-Axolotl-LLaMA-Factory/images/trainingsteps.png) 里的 `train_runtime`；推理时间和 LLaMA-Factory 日志在 [Fine-Tuning-Tools-Axolotl-LLaMA-Factory/README.MD](Fine-Tuning-Tools-Axolotl-LLaMA-Factory/README.MD) 里。EXAONE 的时间来自 [EXAONE-Multi-LoRA-on-Azure/README-CN.md](EXAONE-Multi-LoRA-on-Azure/README-CN.md) 的训练结果表和服务端指标。41 分钟来自 [4-Steps-of-AOAI-E2E-Fine-Tuning-best-practice/readme.md](4-Steps-of-AOAI-E2E-Fine-Tuning-best-practice/readme.md) 的 Training time reference 一节，那里的任务截图 [images/1.png](4-Steps-of-AOAI-E2E-Fine-Tuning-best-practice/images/1.png) 显示用时 41 分 28 秒。困惑度评测的时间是 [GGUF-LoRA/images/1.png](GGUF-LoRA/images/1.png) 和 [GGUF-LoRA/images/2.png](GGUF-LoRA/images/2.png) 里的 `llama.cpp` 输出，章节正文没有嵌入这两张截图；`llama-cli` 的时间是它在 [GGUF-LoRA/readme.md](GGUF-LoRA/readme.md) 里打印的计时。VM 规格来自有“在 Azure 上运行”一节的章节里的表格；指南和 SmolLM 章节只显示了 GPU，没有 VM 规格，句向量和知识蒸馏两个章节既没有记录硬件，也没有记录运行时间。价格是 Azure Retail Prices API 的 Linux 按需目录价，2026 年 12 月 8 日读取：在 East US，`Standard_NC40ads_H100_v5`（即 `NC40ads_H100_v5` 的全称）每小时 6.98 美元，`Standard_NC24ads_A100_v4` 每小时 3.673 美元。各章节都没有记录虚拟机所在的区域，所以表里按 East US 计算；EXAONE 章节的部署清单把虚拟机建在 `koreacentral`，那里 `Standard_NC40ads_H100_v5` 每小时 9.423 美元。每行的费用只算该行实测的时间：虚拟机准备、模型下载和加载（LLaMA-Factory 整条命令那一项除外）、两次运行之间的时间、空闲时间、存储、网络和 Azure OpenAI 费用都没有算在内。
+
 ## 操作步骤
 
 按下面步骤检出本专题、运行离线测试，并按需执行各章节内的训练与评测脚本。

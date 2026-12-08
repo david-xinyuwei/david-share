@@ -99,12 +99,28 @@ TurboQuant（[arXiv:2504.19874](https://arxiv.org/abs/2504.19874)，2025 年 4 �
 | MMLU（14,042 题，2-shot） | 72.91% | 72.74% | 72.82% | 72.82% |
 | GSM8K（1,319 题，3 次均值） | 88.0% | 87.2% | 86.3% | 84.5% |
 | NIAH 8K / 16K / 32K（最长 29,070 tokens） | 通过 (3/3) | 通过 (3/3) | 通过 (3/3) | 通过 (3/3) |
-| 生成速度（1,242 token 输入，128 输出） | 75.1 tok/s | 68.4 tok/s | 45.0 tok/s | 45.0 tok/s |
+| 生成速度（1,242 token 输入，64 输出） | 75.1 tok/s | 68.4 tok/s | 45.0 tok/s | 45.0 tok/s |
 | 128K 理论 KV Cache（压缩比） | 18.0 GB (1×) | 9.0 GB (2×) | 4.5 GB (4×) | 3.4 GB (5.3×) |
 
 规模验证（`Qwen3.5-27B`，完整 MMLU 14,042 题）：BF16 为 84.37%，TQ 4-bit 为 84.32%，TQ 3-bit 为 84.32%（极差 0.05%）。Qwen3-8B 的 3 次 GSM8K 波动：BF16 极差 0.0%（88.0% / 88.0% / 88.0%），TQ 4-bit 极差 1.1%（85.7% / 86.6% / 86.7%，均值 −1.7%），TQ 3-bit 极差 0.5%（84.2% / 84.5% / 84.7%，均值 −3.5%）。
 
 局限：128K 理论 KV Cache 未计入旋转矩阵 Π、QJL 投影矩阵 S 与残差范数 γ 的元数据开销；生成速度降至 BF16 的约 60%（45.0 对比 75.1 tok/s）；27B GSM8K 因 `max_model_len=4096` 截断思维链（BF16 仅得 35.3%）而未计入；普通克隆下 `data/` 中的原始 JSON 文件为 Git LFS 指针。
+
+### 耗时与费用
+
+| 阶段 | 运行位置 | 实测耗时 | 按目录价计算的费用 |
+|---|---|---|---|
+| 离线测试，15 项（第 1 步） | 本机 | 不到 1 秒 | 无 Azure 费用 |
+| 读取 HuggingFace `config.json` 计算 KV Cache 大小（第 2 步，结果 1） | 本机 | 未记录 | 无 Azure 费用 |
+| vLLM 0.19.0 显存验证，`Qwen/Qwen3-8B` BF16（第 3 步，结果 1） | Azure GPU 虚拟机，H100 NVL 95 GB | 未记录；一次 24K token 推理用了 0.1 秒 | 不列价格：未记录 VM 规格 |
+| Transformers HQQ / Quanto Notebook，200 个 prompt（第 4 步，结果 2） | GPU 虚拟机，1 × A100 80 GB PCIe（章节截图） | 未记录 | 不列价格：未记录 VM 规格 |
+| 网络挂载 NVMe 卸载压测（结果 3） | 4 × RTX 4090 加网络 NVMe（改编自 Medium 原文的示例表） | 未记录 | 不列价格：未记录 VM 规格 |
+| TurboQuant NIAH、速度与 30 + 20 题快速检查，`Qwen/Qwen3-8B`，4 种 KV 配置（结果 4） | Azure `Standard_NC40ads_H100_v5`（1 × H100 NVL 95 GB），`spaincentral` | 阶段总用时未记录；单次 generate 调用记录为 0.2 到 6.1 秒 | 每小时 9.07 美元 |
+| 完整 MMLU（14,042 题）与 GSM8K（1,319 题），`Qwen/Qwen3-8B`，4 种 KV 配置（第 5 步，结果 4） | Azure `Standard_NC40ads_H100_v5`，`spaincentral` | 38.4 分钟：BF16 731 秒，FP8 485 秒，TQ 4-bit 537 秒，TQ 3-bit 552 秒 | 5.81 美元 |
+| GSM8K（1,319 题）跑 3 次，`Qwen/Qwen3-8B`，BF16 / TQ 4-bit / TQ 3-bit（结果 4） | Azure `Standard_NC40ads_H100_v5`，`spaincentral` | 20.4 分钟：BF16 每次 106 秒，TQ 4-bit 每次 142 到 143 秒，TQ 3-bit 每次 159 到 160 秒 | 3.09 美元 |
+| 完整 MMLU 与 GSM8K，`Qwen3.5-27B` 规模验证，BF16 / TQ 4-bit / TQ 3-bit（结果 4） | Azure `Standard_NC40ads_H100_v5`，`spaincentral` | 91.5 分钟：BF16 1,920 秒，TQ 4-bit 1,860 秒，TQ 3-bit 1,710 秒 | 13.84 美元 |
+
+数据来源：离线测试的用时，是 2026 年 12 月 8 日在 Windows 上用 Python 3.13 运行 `python -m unittest discover -s tests` 3 次测得的，每次约 0.2 秒。0.1 秒的推理用时来自 [docs/EXPLANATION_CN.md](docs/EXPLANATION_CN.md) L5.2。TurboQuant 的用时取自各次运行写进 [TurboQuant-Sub4bit-KV-Cache-Quantization/data/](TurboQuant-Sub4bit-KV-Cache-Quantization/data/) 的 Git LFS 文件（先运行 `git lfs pull` 才能读到）：一是 lm-eval v0.4.12 在 2026 年 6 月 1 日写出的 16 个结果文件中的 `total_evaluation_time_seconds`（`results_*` 对应 Qwen3-8B，`repeat_run1_*` 到 `repeat_run3_*` 对应 GSM8K 的 3 次运行，`27b_*` 对应 Qwen3.5-27B）；二是 [turboquant_benchmark.json](TurboQuant-Sub4bit-KV-Cache-Quantization/data/turboquant_benchmark.json)、[niah_longctx.json](TurboQuant-Sub4bit-KV-Cache-Quantization/data/niah_longctx.json) 和 [turboquant_accuracy.json](TurboQuant-Sub4bit-KV-Cache-Quantization/data/turboquant_accuracy.json) 中的 `gen_s`、`time_s`、`mmlu_time_s` 和 `gsm8k_time_s`。操作步骤表里的约 8 小时，是 [turboquant_full_eval.sh](TurboQuant-Sub4bit-KV-Cache-Quantization/scripts/turboquant_full_eval.sh) 开头写的预计用时，不是实测值。本目录没有记录第 2 到 4 步和结果 3 的阶段用时，也没有记录第 3、4 步用的 VM 规格。价格是 Azure Retail Prices API 的 Linux 按需付费（pay-as-you-go）目录价，读取日期为 2026 年 12 月 8 日：`Standard_NC40ads_H100_v5` 在 TurboQuant 实际运行的 `spaincentral` 每小时 9.074 美元。费用只算 lm-eval 记录的时间，不含 VM 准备、模型下载、两次运行之间的间隔、空闲时间、存储和网络。
 
 ## 操作步骤
 

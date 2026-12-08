@@ -324,7 +324,7 @@ LongBench evaluates performance across single/multi-document QA, summarization, 
 
 ### 6.3 Our Verification: Qwen3-8B on H100 NVL (Azure NC40ads_H100_v5)
 
-We independently verified TurboQuant on an Azure H100 NVL 95GB VM using vLLM 0.22.0 with Qwen3-8B. The test used a Needle-in-a-Haystack prompt (1,242 input tokens) and a speed test (128 output tokens).
+We independently verified TurboQuant on an Azure H100 NVL 95GB VM using vLLM 0.22.0 with Qwen3-8B. The test used a Needle-in-a-Haystack prompt (1,242 input tokens) and a speed test (64 output tokens).
 
 | KV Cache Config | vLLM `cache_dtype` | Needle Found | Gen Time (s) | Speed (tok/s) |
 |:---:|:---:|:---:|:---:|:---:|

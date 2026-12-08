@@ -99,12 +99,28 @@ Independent benchmark on Azure `NC40ads_H100_v5` (H100 NVL 95 GB, `spaincentral`
 | MMLU (14,042 questions, 2-shot) | 72.91% | 72.74% | 72.82% | 72.82% |
 | GSM8K (1,319 problems, 3-run avg) | 88.0% | 87.2% | 86.3% | 84.5% |
 | NIAH 8K / 16K / 32K (up to 29,070 tokens) | Pass (3/3) | Pass (3/3) | Pass (3/3) | Pass (3/3) |
-| Speed (1,242-tok prompt, 128 out tok) | 75.1 tok/s | 68.4 tok/s | 45.0 tok/s | 45.0 tok/s |
+| Speed (1,242-tok prompt, 64 out tok) | 75.1 tok/s | 68.4 tok/s | 45.0 tok/s | 45.0 tok/s |
 | Theoretical KV cache at 128K (compression) | 18.0 GB (1×) | 9.0 GB (2×) | 4.5 GB (4×) | 3.4 GB (5.3×) |
 
 Scale check on `Qwen3.5-27B` full MMLU (14,042 questions): BF16 84.37%, TQ 4-bit 84.32%, TQ 3-bit 84.32% (0.05% spread). GSM8K 3-run spreads on Qwen3-8B: BF16 0.0% (88.0% / 88.0% / 88.0%), TQ 4-bit 1.1% (85.7% / 86.6% / 86.7%, −1.7% average), TQ 3-bit 0.5% (84.2% / 84.5% / 84.7%, −3.5% average).
 
 Limits: theoretical 128K KV cache figures omit metadata overhead (rotation matrix Π, QJL matrix S, residual norms γ); generation speed drops to ~60% of BF16 (45.0 vs 75.1 tok/s); 27B GSM8K was excluded because `max_model_len=4096` truncated chain-of-thought (BF16 scored 35.3%); raw JSON files in `data/` are Git LFS pointers in a plain clone.
+
+### Time and cost
+
+| Stage | Where it ran | Time measured | Cost at list price |
+|---|---|---|---|
+| Offline test suite, 15 tests (step 1) | your machine | under 1 second | no Azure charge |
+| KV cache size from HuggingFace `config.json` (step 2, result 1) | your machine | not recorded | no Azure charge |
+| vLLM 0.19.0 sizing check, `Qwen/Qwen3-8B` BF16 (step 3, result 1) | Azure GPU VM with H100 NVL 95 GB | not recorded; one 24K-token inference took 0.1 s | no price: the VM size is not recorded |
+| Transformers HQQ / Quanto notebook, 200 prompts (step 4, result 2) | GPU VM with 1 × A100 80 GB PCIe (chapter screenshot) | not recorded | no price: the VM size is not recorded |
+| Network-attached NVMe offload benchmark (result 3) | 4 × RTX 4090 with network NVMe (sample table adapted from the Medium article) | not recorded | no price: the VM size is not recorded |
+| TurboQuant NIAH, speed and 30 + 20 question checks, `Qwen/Qwen3-8B`, 4 KV configs (result 4) | Azure `Standard_NC40ads_H100_v5` (1 × H100 NVL 95 GB), `spaincentral` | not recorded for the stage; each logged generate call took 0.2 to 6.1 s | 9.07 USD per hour |
+| Full MMLU (14,042 questions) and GSM8K (1,319 problems), `Qwen/Qwen3-8B`, 4 KV configs (step 5, result 4) | Azure `Standard_NC40ads_H100_v5`, `spaincentral` | 38.4 minutes: BF16 731 s, FP8 485 s, TQ 4-bit 537 s, TQ 3-bit 552 s | 5.81 USD |
+| GSM8K (1,319 problems) run 3 times, `Qwen/Qwen3-8B`, BF16 / TQ 4-bit / TQ 3-bit (result 4) | Azure `Standard_NC40ads_H100_v5`, `spaincentral` | 20.4 minutes: 106 s per BF16 run, 142 to 143 s per TQ 4-bit run, 159 to 160 s per TQ 3-bit run | 3.09 USD |
+| Full MMLU and GSM8K, `Qwen3.5-27B` scale check, BF16 / TQ 4-bit / TQ 3-bit (result 4) | Azure `Standard_NC40ads_H100_v5`, `spaincentral` | 91.5 minutes: BF16 1,920 s, TQ 4-bit 1,860 s, TQ 3-bit 1,710 s | 13.84 USD |
+
+Where these come from: the offline-test time was measured on 8 December 2026 by running `python -m unittest discover -s tests` 3 times with Python 3.13 on Windows, about 0.2 seconds per run. The 0.1 s inference time is from [docs/EXPLANATION.md](docs/EXPLANATION.md) L5.2. The TurboQuant times are fields that the runs wrote into the Git LFS files in [TurboQuant-Sub4bit-KV-Cache-Quantization/data/](TurboQuant-Sub4bit-KV-Cache-Quantization/data/) (run `git lfs pull` to read them): `total_evaluation_time_seconds` in the 16 result files that lm-eval v0.4.12 wrote on 1 June 2026 (`results_*` for Qwen3-8B, `repeat_run1_*` to `repeat_run3_*` for the 3 GSM8K runs, `27b_*` for Qwen3.5-27B), and `gen_s`, `time_s`, `mmlu_time_s` and `gsm8k_time_s` in [turboquant_benchmark.json](TurboQuant-Sub4bit-KV-Cache-Quantization/data/turboquant_benchmark.json), [niah_longctx.json](TurboQuant-Sub4bit-KV-Cache-Quantization/data/niah_longctx.json) and [turboquant_accuracy.json](TurboQuant-Sub4bit-KV-Cache-Quantization/data/turboquant_accuracy.json). The ~8 hours in the Steps table is the expected runtime written at the top of [turboquant_full_eval.sh](TurboQuant-Sub4bit-KV-Cache-Quantization/scripts/turboquant_full_eval.sh), not a measurement. Nothing in this folder records a stage time for steps 2 to 4 or for result 3, or the VM size used in steps 3 and 4. Prices are Linux pay-as-you-go list prices from the Azure Retail Prices API, read on 8 December 2026: `Standard_NC40ads_H100_v5` costs 9.074 USD per hour in `spaincentral`, the region of the TurboQuant runs. They cover only the time lm-eval logged; VM setup, model downloads, the time between runs, idle time, storage and network are not included.
 
 ## Steps
 

@@ -95,13 +95,13 @@ Limits: the dataset repeats `8` built-in embedded templates, and default fast mo
 | Model | Stage and dataset | Hardware and VRAM | Duration | Measured outcome |
 |---|---|---|---|---|
 | `unsloth/Qwen3-4B-Base` | SFT (`unsloth/OpenMathReasoning-mini` `cot`, `2.2k` samples, `280` steps) + GRPO (`open-r1/DAPO-Math-17k-Processed`) | 1 NVIDIA A100 `80GB` PCIe (`41927MiB` / `81920MiB`, `291W / 300W`, 23 June 2025) | not recorded | SFT loss `5.049` (`epoch 0.04`) to `4.0272` (`epoch 0.92`, perplexity `156` to `56`, ~`64%` drop); parsed `<SOLUTION>19</SOLUTION>` on inference test |
-| `microsoft/phi-4` (book §3.2.2) | LoRA SFT (`r=16`, `30,000` rows from `cognitivecomputations/dolphin-r1` `reasoning-deepseek`, `90/10` split) | 1 NVIDIA H100 (`72149MiB` VRAM) | ~`4` hours (`422` steps, `4:07:31`) | Training loss `0.873200` (step `25`) to `0.629000` (step `400`); validation loss `0.642343` (step `200`) to `0.638201` (step `400`); solved 5L/6L water-jug and Monty Hall prompts inside `<think>` tags |
-| `microsoft/phi-4` | 4-bit GRPO (`10,000` rows from `dolphin-r1`, format + `<aha>` rewards) | Single GPU (model not printed) | `1:11:36` (`250` steps) | Reward rose from `0.000000` at step `1` to `0.625000`–`1.250000` in later steps; emitted `<reasoning>`, `<answer>`, and `<aha>` blocks |
+| `microsoft/phi-4` (book §3.2.2) | LoRA SFT (`r=16`, `30,000` rows from `cognitivecomputations/dolphin-r1` `reasoning-deepseek`, `90/10` split) | 1 NVIDIA H100 (`72149MiB` VRAM) | ~`4` hours (`422` steps, `3:55:39`) | Training loss `1.043900` (step `25`) to `0.726600` (step `400`); validation loss `0.766622` (step `200`) to `0.735911` (step `400`); solved 5L/6L water-jug and Monty Hall prompts inside `<think>` tags |
+| `microsoft/phi-4` | 4-bit GRPO (`10,000` rows from `dolphin-r1`, format + `<aha>` rewards) | Single GPU (model not printed) | `8:39:54` (`250` steps) | Reward `0.318750` at step `5`, ranging from `0.260417` (step `35`) to `0.412500` (step `105`), and `0.331250` at step `115` (step `115` of `250` shown); emitted `<reasoning>`, `<answer>`, and `<aha>` blocks |
 | `google/gemma-3-270m` | Full fine-tuning (`Helsinki-NLP/opus-100` / `news_commentary`, EN to FR) | `6–12` GB VRAM (RTX 4090) | several hours | BLEU rose from `2.23` to about `18` (up to `30`); Base beat Instruct and peaked at epoch `3` (about `11` vs `9.5` on evaluation chart) before overfitting at epoch `4` and degrading FR to EN |
 
-<img src="images/deepseek_r1_training.png" width="900" alt="Jupyter training log screenshot of Phi-4 LoRA fine-tuning on 30,000 dolphin-r1 rows showing 422 steps completed in 4 hours 7 minutes 31 seconds, with training loss dropping from 0.873200 at step 25 to 0.629000 at step 400 and validation loss 0.642343 at step 200 and 0.638201 at step 400.">
+<img src="images/deepseek_r1_training.png" width="900" alt="Jupyter training log screenshot of Phi-4 LoRA fine-tuning on 30,000 dolphin-r1 rows showing 422 steps completed in 3 hours 55 minutes 39 seconds, with training loss dropping from 1.043900 at step 25 to 0.726600 at step 400 and validation loss 0.766622 at step 200 and 0.735911 at step 400.">
 
-Author's Jupyter training screenshot from [`docs/EXPLANATION.md`](docs/EXPLANATION.md) Part 12 (book §3.2.2): `microsoft/phi-4` LoRA SFT completed `422` steps in `4:07:31`.
+Author's Jupyter training screenshot from [`docs/EXPLANATION.md`](docs/EXPLANATION.md) Part 12 (book §3.2.2): `microsoft/phi-4` LoRA SFT completed `422` steps in `3:55:39`.
 
 Excerpt of the recorded `unsloth/Qwen3-4B-Base` inference run (`docs/EXPLANATION.md` Part 7, `mini_infer.py` printed inline in that page):
 
@@ -161,6 +161,25 @@ Raspberry is indeed spelled with two "r"s: "raspberry."Wait, I see the spelling 
 ```
 
 This matches the limitation stated in [`Budget-Forcing-Inference/`](Budget-Forcing-Inference/): Budget Forcing prevents premature stopping and exposes intermediate reasoning, but cannot fix a reasoning or spelling error that the model weights already hold. Note on notebook consistency: Cell 4 names the output directory `./s1-LoRA-Qwen2.5-14B-Instruct/` even when Cell 5 trains `Qwen/Qwen2.5-7B-Instruct`, and Cell 7 source was later edited to `microsoft/phi-4` with `"9.11 and 9.9, which is bigger?"` while its saved output remains from the `Qwen/Qwen2.5-7B-Instruct` run above.
+
+### Time and cost
+
+| Stage | Where it ran | Time measured | Cost at list price |
+|---|---|---|---|
+| Offline tests, 19 `unittest` cases (step 1) | your machine, CPU only | under 1 second | no Azure charge |
+| Embedded C++ SFT on `Qwen/Qwen2.5-Coder-7B`, Result 2 (step 3) | 1 × NVIDIA H100 80GB | 44 seconds | no price: VM size not recorded |
+| Embedded C++ GRPO, 50 steps, Result 2 (step 3) | 1 × NVIDIA H100 80GB | 333 seconds | no price: VM size not recorded |
+| Syntax-checked inference with `scripts/embedded_infer.py`, Result 2 (step 3) | 1 × NVIDIA H100 80GB | not recorded | no price: VM size not recorded |
+| `unsloth/Qwen3-4B-Base` math SFT + GRPO, Result 3 | 1 × NVIDIA A100 80GB PCIe, host `a100vm` | not recorded | no price: VM size not recorded |
+| `unsloth/Qwen3-4B-Base` inference test with `mini_infer.py`, Result 3 | 1 × NVIDIA A100 80GB PCIe, host `a100vm` | not recorded | no price: VM size not recorded |
+| `microsoft/phi-4` LoRA SFT, 422 steps, Result 3 | 1 × NVIDIA H100 NVL, host `h100vm` | 3 h 55 min 39 s | no price: VM size not recorded |
+| `microsoft/phi-4` 4-bit GRPO, 250 steps, Result 3 | single GPU, model not printed | 8 h 39 min 54 s | no price: VM size not recorded |
+| `google/gemma-3-270m` full fine-tuning, Result 3 | RTX 4090 | not recorded | no price: VM size not recorded |
+| s1K LoRA SFT on `Qwen/Qwen2.5-7B-Instruct`, 155 steps, Result 5 (step 4) | 1 × NVIDIA A100-SXM4-40GB, Google Colab | 10229.2039 seconds (170.49 minutes) | no Azure price: ran on Google Colab |
+| vLLM engine start-up (profile, KV cache, warm-up), Result 5 (step 4) | 1 × NVIDIA A100-SXM4-40GB, Google Colab | 41.35 seconds | no Azure price: ran on Google Colab |
+| Budget Forcing generation, 4 vLLM calls, Result 5 (step 4) | 1 × NVIDIA A100-SXM4-40GB, Google Colab | under 1 second per call | no Azure price: ran on Google Colab |
+
+Where these come from: the offline-test time was measured on 8 December 2026, when 3 runs of `python -m unittest discover -s tests` with Python 3.13.17 on Windows each reported `Ran 19 tests` and `OK` within 0.1 seconds and finished within 0.3 seconds, interpreter start-up included. The embedded C++ times and GPU come from Part 5 of [`docs/EXPLANATION.md`](docs/EXPLANATION.md) (`SFT duration: 44 seconds`, `GRPO duration: 333 seconds (50 steps)`); the Qwen3-4B GPU and host come from the `nvidia-smi` output and shell prompts in Part 7, whose logs record no wall-clock time. The Phi-4 times are the last progress-bar readings in the training screenshots [`images/deepseek_r1_training.png`](images/deepseek_r1_training.png) (`422/422 3:55:39`) and [`images/phi4_training_result.png`](images/phi4_training_result.png) (`250/250 8:39:54`); the H100 NVL and host `h100vm` come from [`images/deepseek_r1_gpu.png`](images/deepseek_r1_gpu.png). Part 12 describes the Gemma 3 270M run only as "several hours on RTX 4090". The s1K and Budget Forcing times are saved outputs of [`Budget-Forcing-Inference/_Thinking__LLMs_with_Simple_Fine_tuning_and_Budget_Forcing.ipynb`](Budget-Forcing-Inference/_Thinking__LLMs_with_Simple_Fine_tuning_and_Budget_Forcing.ipynb): Cell 5 prints `10229.2039 seconds used for training`, and Cell 7 prints `init engine (profile, create kv cache, warmup model) took 41.35 seconds` and 4 `Processed prompts` progress bars, each with an elapsed time of `00:00`; the notebook metadata (`"colab": {"gpuType": "A100"}`) shows that it ran on Google Colab. No row is priced: the runs record a GPU model or Google Colab but no Azure VM size, so the list prices read from the Azure Retail Prices API (Linux pay-as-you-go, 8 December 2026) do not apply. Results 1 and 4 record no run times, so they have no rows. Each time covers only the stage in its row; environment setup (step 2), model and dataset downloads from Hugging Face, storage, network and idle machine time are not included.
 
 ## Steps
 

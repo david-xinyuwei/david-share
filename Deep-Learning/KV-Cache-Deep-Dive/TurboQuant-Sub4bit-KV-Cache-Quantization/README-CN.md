@@ -324,7 +324,7 @@ LongBench 覆盖单文档/多文档 QA、摘要、few-shot 学习、合成任务
 
 ### 6.3 我们的验证：Qwen3-8B on H100 NVL（Azure NC40ads_H100_v5）
 
-我们在 Azure H100 NVL 95GB VM 上使用 vLLM 0.22.0 + Qwen3-8B 独立验证了 TurboQuant。测试使用 Needle-in-a-Haystack 提示词（1,242 input tokens）和速度测试（128 output tokens）。
+我们在 Azure H100 NVL 95GB VM 上使用 vLLM 0.22.0 + Qwen3-8B 独立验证了 TurboQuant。测试使用 Needle-in-a-Haystack 提示词（1,242 input tokens）和速度测试（64 output tokens）。
 
 | KV Cache 配置 | vLLM `cache_dtype` | 找到 Needle | 生成时间 (s) | 速度 (tok/s) |
 |:---:|:---:|:---:|:---:|:---:|

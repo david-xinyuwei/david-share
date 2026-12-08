@@ -95,13 +95,13 @@ Syntax check: PASSED
 | 模型 | 阶段与数据集 | 硬件与显存 | 耗时 | 实测结果 |
 |---|---|---|---|---|
 | `unsloth/Qwen3-4B-Base` | SFT（`unsloth/OpenMathReasoning-mini` `cot`，`2.2k` 样本，`280` 步）+ GRPO（`open-r1/DAPO-Math-17k-Processed`） | 单卡 NVIDIA A100 `80GB` PCIe（`41927MiB` / `81920MiB`，`291W / 300W`，2025 年 6 月 23 日） | 未记录 | SFT 损失从 `5.049`（`epoch 0.04`）降到 `4.0272`（`epoch 0.92`，困惑度 `156` 降至 `56`，降幅约 `64%`）；推理测试解析出 `<SOLUTION>19</SOLUTION>` |
-| `microsoft/phi-4`（书 §3.2.2） | LoRA SFT（`r=16`，`cognitivecomputations/dolphin-r1` `reasoning-deepseek` `30,000` 条，`90/10` 划分） | 单卡 NVIDIA H100（显存 `72149MiB`） | 约 `4` 小时（`422` 步，`4:07:31`） | 训练损失从第 `25` 步 `0.873200` 降到第 `400` 步 `0.629000`；验证损失从第 `200` 步 `0.642343` 降到第 `400` 步 `0.638201`；在 `<think>` 中正确解出 5L/6L 倒水题与三门问题变体 |
-| `microsoft/phi-4` | 4-bit GRPO（`dolphin-r1` `10,000` 条，格式 + `<aha>` 奖励） | 单卡 GPU（原文未写型号） | `1:11:36`（`250` 步） | 奖励从第 `1` 步 `0.000000` 上升至后续 `0.625000`–`1.250000`，稳定输出 `<reasoning>`、`<answer>` 与 `<aha>` 段落 |
+| `microsoft/phi-4`（书 §3.2.2） | LoRA SFT（`r=16`，`cognitivecomputations/dolphin-r1` `reasoning-deepseek` `30,000` 条，`90/10` 划分） | 单卡 NVIDIA H100（显存 `72149MiB`） | 约 `4` 小时（`422` 步，`3:55:39`） | 训练损失从第 `25` 步 `1.043900` 降到第 `400` 步 `0.726600`；验证损失从第 `200` 步 `0.766622` 降到第 `400` 步 `0.735911`；在 `<think>` 中正确解出 5L/6L 倒水题与三门问题变体 |
+| `microsoft/phi-4` | 4-bit GRPO（`dolphin-r1` `10,000` 条，格式 + `<aha>` 奖励） | 单卡 GPU（原文未写型号） | `8:39:54`（`250` 步） | 奖励第 `5` 步为 `0.318750`，在 `0.260417`（第 `35` 步）到 `0.412500`（第 `105` 步）之间，第 `115` 步为 `0.331250`（截图只显示到 `250` 步中的第 `115` 步），稳定输出 `<reasoning>`、`<answer>` 与 `<aha>` 段落 |
 | `google/gemma-3-270m` | 全参数微调（`Helsinki-NLP/opus-100` / `news_commentary`，英译法） | `6–12` GB 显存（RTX 4090） | 数小时 | BLEU 从 `2.23` 升至约 `18`（最高 `30`）；Base 优于 Instruct，第 `3` 轮达峰（评测图约 `11` vs `9.5`），第 `4` 轮开始过拟合且法译英能力退化 |
 
-<img src="images/deepseek_r1_training.png" width="900" alt="Phi-4 在 30,000 条 dolphin-r1 数据上 LoRA 微调的 Jupyter 训练日志截图：422 步耗时 4 小时 7 分 31 秒，训练损失从第 25 步 0.873200 降到第 400 步 0.629000，验证损失在第 200 步为 0.642343、第 400 步为 0.638201。">
+<img src="images/deepseek_r1_training.png" width="900" alt="Phi-4 在 30,000 条 dolphin-r1 数据上 LoRA 微调的 Jupyter 训练日志截图：422 步耗时 3 小时 55 分 39 秒，训练损失从第 25 步 1.043900 降到第 400 步 0.726600，验证损失在第 200 步为 0.766622、第 400 步为 0.735911。">
 
-作者在 [`docs/EXPLANATION_CN.md`](docs/EXPLANATION_CN.md) Part 12（书 §3.2.2）保存的 Jupyter 训练截图：`microsoft/phi-4` LoRA SFT 在 `4:07:31` 内完成 `422` 步训练。
+作者在 [`docs/EXPLANATION_CN.md`](docs/EXPLANATION_CN.md) Part 12（书 §3.2.2）保存的 Jupyter 训练截图：`microsoft/phi-4` LoRA SFT 在 `3:55:39` 内完成 `422` 步训练。
 
 `unsloth/Qwen3-4B-Base` 推理测试输出摘录（见 `docs/EXPLANATION_CN.md` Part 7，该页内嵌完整 `mini_infer.py` 代码）：
 
@@ -161,6 +161,25 @@ Raspberry is indeed spelled with two "r"s: "raspberry."Wait, I see the spelling 
 ```
 
 这一现象印证了 [`Budget-Forcing-Inference/`](Budget-Forcing-Inference/) 正文的结论：Budget Forcing 能阻止模型过早停止、暴露中间推理链，但无法修补模型权重本身缺失的知识或错误判断。Notebook 一致性说明：Cell 4 将输出目录写为 `./s1-LoRA-Qwen2.5-14B-Instruct/`（即使 Cell 5 实际训练的是 `Qwen/Qwen2.5-7B-Instruct`）；Cell 7 源码后来改为 `microsoft/phi-4` 与 `"9.11 and 9.9, which is bigger?"`，但已保存输出仍来自上面的 `Qwen/Qwen2.5-7B-Instruct` 运行。
+
+### 耗时与费用
+
+| 阶段 | 运行位置 | 实测耗时 | 按目录价计算的费用 |
+|---|---|---|---|
+| 离线测试，19 个 `unittest` 用例（第 1 步） | 你的机器，仅用 CPU | 不到 1 秒 | 无 Azure 费用 |
+| 嵌入式 C++ SFT，`Qwen/Qwen2.5-Coder-7B`，结果 2（第 3 步） | 单卡 NVIDIA H100 80GB | 44 秒 | 不计价：未记录 VM 规格 |
+| 嵌入式 C++ GRPO，50 步，结果 2（第 3 步） | 单卡 NVIDIA H100 80GB | 333 秒 | 不计价：未记录 VM 规格 |
+| 用 `scripts/embedded_infer.py` 推理并做语法检查，结果 2（第 3 步） | 单卡 NVIDIA H100 80GB | 未记录 | 不计价：未记录 VM 规格 |
+| `unsloth/Qwen3-4B-Base` 数学 SFT + GRPO，结果 3 | 单卡 NVIDIA A100 80GB PCIe，主机 `a100vm` | 未记录 | 不计价：未记录 VM 规格 |
+| `unsloth/Qwen3-4B-Base` 用 `mini_infer.py` 做推理测试，结果 3 | 单卡 NVIDIA A100 80GB PCIe，主机 `a100vm` | 未记录 | 不计价：未记录 VM 规格 |
+| `microsoft/phi-4` LoRA SFT，422 步，结果 3 | 单卡 NVIDIA H100 NVL，主机 `h100vm` | 3 小时 55 分 39 秒 | 不计价：未记录 VM 规格 |
+| `microsoft/phi-4` 4-bit GRPO，250 步，结果 3 | 单卡 GPU，原文未写型号 | 8 小时 39 分 54 秒 | 不计价：未记录 VM 规格 |
+| `google/gemma-3-270m` 全参数微调，结果 3 | RTX 4090 | 未记录 | 不计价：未记录 VM 规格 |
+| s1K LoRA SFT，`Qwen/Qwen2.5-7B-Instruct`，155 步，结果 5（第 4 步） | 单卡 NVIDIA A100-SXM4-40GB，Google Colab | 10229.2039 秒（170.49 分钟） | 无 Azure 目录价：在 Google Colab 上运行 |
+| vLLM 引擎启动（profile、KV 缓存、预热），结果 5（第 4 步） | 单卡 NVIDIA A100-SXM4-40GB，Google Colab | 41.35 秒 | 无 Azure 目录价：在 Google Colab 上运行 |
+| Budget Forcing 生成，4 次 vLLM 调用，结果 5（第 4 步） | 单卡 NVIDIA A100-SXM4-40GB，Google Colab | 每次调用不到 1 秒 | 无 Azure 目录价：在 Google Colab 上运行 |
+
+数据来源：离线测试的耗时是 2026 年 12 月 8 日实测的：在 Windows 上用 Python 3.13.17 运行 3 次 `python -m unittest discover -s tests`，每次都在 0.1 秒内报告 `Ran 19 tests` 和 `OK`，连同解释器启动不到 0.3 秒。嵌入式 C++ 的耗时和 GPU 来自 [`docs/EXPLANATION_CN.md`](docs/EXPLANATION_CN.md) Part 5（`SFT 耗时: 44 秒`、`GRPO 耗时: 333 秒 (50 steps)`）；Qwen3-4B 的 GPU 和主机名来自 Part 7 的 `nvidia-smi` 输出和命令提示符，这部分日志没有记录总耗时。Phi-4 的两个耗时取自训练截图 [`images/deepseek_r1_training.png`](images/deepseek_r1_training.png)（`422/422 3:55:39`）和 [`images/phi4_training_result.png`](images/phi4_training_result.png)（`250/250 8:39:54`）最后的进度条读数；H100 NVL 和主机 `h100vm` 来自 [`images/deepseek_r1_gpu.png`](images/deepseek_r1_gpu.png)。Part 12 对 Gemma 3 270M 只写了“时长：RTX4090 数小时”。s1K 和 Budget Forcing 的耗时是 [`Budget-Forcing-Inference/_Thinking__LLMs_with_Simple_Fine_tuning_and_Budget_Forcing.ipynb`](Budget-Forcing-Inference/_Thinking__LLMs_with_Simple_Fine_tuning_and_Budget_Forcing.ipynb) 的已保存输出：Cell 5 打印 `10229.2039 seconds used for training`；Cell 7 打印 `init engine (profile, create kv cache, warmup model) took 41.35 seconds`，还打印了 4 个 `Processed prompts` 进度条，每个的已用时间都是 `00:00`。Notebook 元数据里的 `"colab": {"gpuType": "A100"}` 说明它在 Google Colab 上运行。表里所有行都没有算费用：这些运行只记录了 GPU 型号或 Google Colab，没有记录 Azure VM 规格，所以 Azure Retail Prices API 的目录价（Linux 按需付费，2026 年 12 月 8 日读取）用不上。结果 1 和结果 4 没有记录运行耗时，表里没有对应行。每个耗时只覆盖所在行的阶段，不含环境安装（第 2 步）、从 Hugging Face 下载模型和数据集、存储、网络和机器空闲时间。
 
 ## 操作步骤
 
