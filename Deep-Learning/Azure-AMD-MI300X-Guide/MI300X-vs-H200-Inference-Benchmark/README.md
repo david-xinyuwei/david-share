@@ -11,7 +11,7 @@ Author: Xinyu Wei · [中文](README-CN.md) · back to the [Azure-AMD-MI300X-Gui
 
 ## TL;DR
 
-- **Dense models (Llama 8B–405B)**: H200 outperforms MI300X by **+24% to +39%** in throughput (Azure vLLM FP8 benchmark). The gap comes primarily from software maturity (CUDA ecosystem) and collective communication efficiency (NCCL), not from hardware limitations.
+- **Dense models (Llama 8B–405B)**: H200 outperforms MI300X in throughput: MI300X is **24% to 39% below** H200, so H200 delivers 31% to 64% more (Azure vLLM FP8 benchmark). The gap comes primarily from software maturity (CUDA ecosystem) and collective communication efficiency (NCCL), not from hardware limitations.
 - **Large MoE models (DeepSeek-R1 671B)**: MI300X achieves **+10% higher online throughput** than H200 in a third-party benchmark (dstack, vLLM vs TRT-LLM). MI300X's 192GB HBM3 provides critical headroom for 671B-class models.
 - **Hardware vs software gap**: MI300X leads on HBM capacity (+36%), HBM bandwidth (+10%), and theoretical FLOPS (+32%). The performance gap on dense models is largely attributable to software optimization differences (ROCm vs CUDA), which are narrowing over time.
 - **Workload determines the right choice**: memory-bound workloads (large MoE, long context) favor MI300X; compute-bound workloads (dense models, short context) favor H200.
@@ -75,7 +75,7 @@ Author: Xinyu Wei · [中文](README-CN.md) · back to the [Azure-AMD-MI300X-Gui
 
 ### Analysis
 
-H200 outperforms MI300X on dense models by **+24% to +39%** across all configurations tested, despite MI300X having higher theoretical specs. The gap has both hardware and software components:
+H200 outperforms MI300X on dense models in all 12 configurations tested: MI300X throughput is **24% to 39% below** H200, so H200 delivers 31% to 64% more, despite MI300X having higher theoretical specs. The gap has both hardware and software components:
 
 **Hardware factors** (inherent to the platform):
 1. **Collective communication**: NCCL AllReduce at 8GB reaches **481 GB/s** on H200 vs RCCL's 317 GB/s on MI300X — a **52% gap**. With TP=8, every forward pass requires AllReduce across 8 GPUs, making this a significant throughput bottleneck for MI300X.
@@ -297,7 +297,7 @@ This is exactly the scenario for:
 
 ## Conclusion
 
-1. **Performance is workload-dependent, not GPU-dependent.** H200 outperforms MI300X on dense models (+24-39%); MI300X is competitive on large MoE models (+10% on DeepSeek-R1 671B online serving). The right choice requires profiling your specific model, input/output distribution, and concurrency requirements.
+1. **Performance is workload-dependent, not GPU-dependent.** H200 outperforms MI300X on dense models (MI300X throughput 24-39% lower); MI300X is competitive on large MoE models (+10% on DeepSeek-R1 671B online serving). The right choice requires profiling your specific model, input/output distribution, and concurrency requirements.
 
 2. **MI300X's 192GB HBM addresses a real constraint** for 600B+ parameter MoE models with long context. When total weights + KV cache approach the memory limit, the additional 36% capacity directly enables higher concurrency and larger batches.
 
