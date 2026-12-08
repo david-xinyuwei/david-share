@@ -77,6 +77,17 @@
 
 局限：仓库未附带 `vits.onnx`、`tokens.txt` 与 `model.onnx`；合成音质与 DirectML 相对 CPU 的加速比均未记录。
 
+### 耗时与费用
+
+| 阶段 | 运行位置 | 实测耗时 | 按目录价计算的费用 |
+|---|---|---|---|
+| 用 `onnxruntime_genai.models.builder` 把 `microsoft/Phi-4-mini-instruct` 导出为 CPU INT4 ONNX（第 2 步） | 本机（操作步骤表第 2 行）；写书时用的机器未记录 | 未记录：本目录没有保存导出日志 | 无 Azure 费用：在自己的机器上运行 |
+| 把 8 个 `.cs` 片段合入同一个 WPF 工程并编译（第 3 步） | 装有 Visual Studio / .NET WPF 的 Windows AI PC；PC 型号未记录 | 未记录：本目录没有 `.csproj`、`.sln` 文件，也没有编译日志 | 无 Azure 费用：在自己的 PC 上运行 |
+| 运行语音链路：麦克风采集、Whisper-small 识别、Phi-4-mini 生成、VITS 合成与播放，在 CPU 上运行，或通过 DirectML 在 Windows GPU 上运行（第 3 步） | Windows AI PC；PC 型号、CPU 和 GPU 未记录 | 未记录：本目录没有识别延迟、词元生成速度、合成耗时或内存占用的测量数据 | 无 Azure 费用：在自己的 PC 上运行 |
+| 离线测试（第 1 步） | 本机；实测环境为 Windows 11、Python 3.13.17 | 不到 1 秒：`Ran 19 tests in 0.015s`，墙钟时间 0.2 秒 | 无 Azure 费用 |
+
+数据来源：本目录没有记录任何耗时。9 个源码文件只有代码，没有计时；[`docs/TESTING_CN.md`](docs/TESTING_CN.md) 写明未记录端到端延迟、词元生成速度和内存占用；结果 1 至 4 的“局限”写明没有编译 WPF 工程，识别延迟、导出耗时、词元生成速度和 DirectML 加速比都未记录；本目录也没有保存导出、编译或运行日志。离线测试的耗时是 2026 年 12 月 8 日用第 1 步的命令运行 [`tests/test_offline.py`](tests/test_offline.py) 时测得的。父目录页面 [`../README-CN.md`](../README-CN.md) 写明书中实验在 Azure GPU VM 上完成，第 6 章是 Windows AI PC 上的 C#/WPF 示例；本目录没有写 Azure VM 规格和区域，因此所有行都没有 Azure Retail Prices API 的目录价（Linux 按需付费，2026 年 12 月 8 日读取）。表中不含从 Hugging Face 下载 `microsoft/Phi-4-mini-instruct`、Whisper-small 与 VITS 模型文件、NuGet 包还原、磁盘空间和网络，本目录没有记录这些。
+
 ## 操作步骤
 
 以下步骤用于拉取本章目录、运行离线校验测试、导出 Phi-4-mini CPU INT4 ONNX 模型，并将 8 个 C# 片段合入 Windows WPF 工程。

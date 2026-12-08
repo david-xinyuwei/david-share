@@ -77,6 +77,17 @@ Limits: exporting requires downloading `microsoft/Phi-4-mini-instruct` from Hugg
 
 Limits: `vits.onnx`, `tokens.txt`, and `model.onnx` are not bundled; audio output quality and DirectML speedup over CPU are not recorded.
 
+### Time and cost
+
+| Stage | Where it ran | Time measured | Cost at list price |
+|---|---|---|---|
+| Export `microsoft/Phi-4-mini-instruct` to CPU INT4 ONNX with `onnxruntime_genai.models.builder` (step 2) | your machine (row 2 of the Steps table); the machine used for the book is not recorded | not recorded: this folder stores no export log | no Azure charge: it runs on your own machine |
+| Combine the 8 `.cs` snippets into one WPF project and build it (step 3) | Windows AI PC with Visual Studio / .NET WPF; the PC model is not recorded | not recorded: this folder holds no `.csproj`, `.sln` or build log | no Azure charge: it runs on your own PC |
+| Run the voice pipeline: microphone capture, Whisper-small ASR, Phi-4-mini generation, VITS synthesis and playback, on the CPU or on a Windows GPU through DirectML (step 3) | Windows AI PC; its model, CPU and GPU are not recorded | not recorded: this folder holds no measurement of recognition latency, tokens per second, synthesis time or memory | no Azure charge: it runs on your own PC |
+| Offline tests (step 1) | your machine; measured on Windows 11 with Python 3.13.17 | under 1 second: `Ran 19 tests in 0.015s`, 0.2 s wall clock | no Azure charge |
+
+Where these come from: this folder records no duration. The 9 source files contain code and no timing; [`docs/TESTING.md`](docs/TESTING.md) states that latency, tokens per second and memory usage are not recorded; the Limits lines of Results 1 to 4 state that the WPF project was not compiled and that recognition latency, export time, tokens per second and DirectML speedup are not recorded; no export, build or run log is stored. The offline-test time was measured on 8 December 2026 by running the step 1 command on [`tests/test_offline.py`](tests/test_offline.py). The parent page [`../README.md`](../README.md) says the book's experiments ran on Azure GPU VMs and that Chapter 6 is a C#/WPF sample for Windows AI PCs; this folder names no Azure VM size or region, so no row has a list price from the Azure Retail Prices API (Linux pay-as-you-go, read on 8 December 2026). The table leaves out the download of `microsoft/Phi-4-mini-instruct` from Hugging Face, the Whisper-small and VITS model files, the NuGet restore, disk space and network, which this folder does not record.
+
 ## Steps
 
 These steps fetch this chapter folder, run the offline verification suite, export Phi-4-mini to CPU INT4 ONNX, and integrate the 8 C# snippets into a Windows WPF project.
