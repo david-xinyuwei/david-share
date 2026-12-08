@@ -73,6 +73,17 @@ Next step: run `git lfs pull --include "Code-of-Book/Chapter6/**"` from the repo
 
 With `--require-hydrated`, the same pointer files exited with status 2 and printed the pull command on `stderr`. After `git lfs pull`, the script verifies that both files on disk match 153,088 bytes and 3,554,816 bytes, match their recorded SHA-256 digests, and start with a `PK\x03\x04` OOXML ZIP header (`Status: hydrated`, exit code 0). All 16 checks in [`tests/test_offline.py`](tests/test_offline.py) passed on Python 3.13.17 (Windows 11); details are in [`docs/TESTING.md`](docs/TESTING.md).
 
+### Time and cost
+
+| Stage | Where it ran | Time measured | Cost at list price |
+|---|---|---|---|
+| Offline unit tests (step 1: `python -m unittest discover -s tests`, 16 tests) | your machine; measured on Windows 11 with Python 3.13.17 | under 1 second | no Azure charge |
+| Local file inspection (step 2: `python examples/inspect_companion_assets.py`) | your machine | not recorded | no Azure charge |
+| Git LFS pull of the two Office files (step 3: `git lfs pull --include "Code-of-Book/Chapter6/**"`) | repository root on your machine, downloading from GitHub LFS storage | not recorded | no Azure charge |
+| Pulled-file verification (step 4: `python examples/inspect_companion_assets.py --require-hydrated`) | your machine | not recorded | no Azure charge |
+
+Where these come from: the offline-test time was measured on 8 December 2026 by running `python -m unittest discover -s tests` in this folder three times on Windows 11 with Python 3.13.17; each run of the 16 tests in [`tests/test_offline.py`](tests/test_offline.py), Python start-up included, finished in under 1 second (test scope in [`docs/TESTING.md`](docs/TESTING.md)). No file in this folder records the time of steps 2 to 4, and the check on 8 December 2026 did not pull the two Office files, so the download time of their 3,707,904 bytes is not known. No step creates an Azure resource, so no Azure list price (Azure Retail Prices API, Linux pay-as-you-go, read 8 December 2026) applies. The figures do not include the clone and sparse checkout of step 1, the network transfer of step 3, or opening the files in Word and PowerPoint.
+
 ## Steps
 
 These steps fetch this chapter folder, run the offline tests, pull the two Git LFS Office files, and verify them on disk.

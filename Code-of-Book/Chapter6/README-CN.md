@@ -73,6 +73,17 @@ Next step: run `git lfs pull --include "Code-of-Book/Chapter6/**"` from the repo
 
 加上 `--require-hydrated` 后，同一组指针文件以退出码 2 退出，并在 `stderr` 打印拉取命令。执行 `git lfs pull` 后，脚本会校验磁盘上的两份文件是否分别为 153,088 字节与 3,554,816 字节、SHA-256 是否匹配记录的摘要，以及文件头是否包含 `PK\x03\x04` OOXML ZIP 签名（全部匹配时输出 `Status: hydrated`，退出码为 0）。[`tests/test_offline.py`](tests/test_offline.py) 中的全部 16 项测试已在 Python 3.13.17（Windows 11）上通过，详情见 [`docs/TESTING_CN.md`](docs/TESTING_CN.md)。
 
+### 耗时与费用
+
+| 阶段 | 运行位置 | 实测耗时 | 按目录价计算的费用 |
+|---|---|---|---|
+| 离线单元测试（第 1 步：`python -m unittest discover -s tests`，16 项测试） | 本机；实测环境为 Windows 11、Python 3.13.17 | 不到 1 秒 | 不产生 Azure 费用 |
+| 本地文件状态检查（第 2 步：`python examples/inspect_companion_assets.py`） | 本机 | 未记录 | 不产生 Azure 费用 |
+| 从 Git LFS 拉取两份 Office 文件（第 3 步：`git lfs pull --include "Code-of-Book/Chapter6/**"`） | 本机的仓库根目录，从 GitHub LFS 存储下载 | 未记录 | 不产生 Azure 费用 |
+| 拉取后文件校验（第 4 步：`python examples/inspect_companion_assets.py --require-hydrated`） | 本机 | 未记录 | 不产生 Azure 费用 |
+
+数据来源：离线测试的耗时是 2026 年 12 月 8 日的实测值。在本目录用 Windows 11 和 Python 3.13.17 把 `python -m unittest discover -s tests` 运行了 3 次，每次跑完 [`tests/test_offline.py`](tests/test_offline.py) 的 16 项测试，连同 Python 启动都不到 1 秒（测试范围见 [`docs/TESTING_CN.md`](docs/TESTING_CN.md)）。本目录没有文件记录第 2 到第 4 步的耗时；2026 年 12 月 8 日的核验没有拉取这两份 Office 文件，所以不知道下载这 3,707,904 字节要多久。所有步骤都不创建 Azure 资源，因此不涉及 Azure 目录价（Azure Retail Prices API，Linux 按需付费，2026 年 12 月 8 日读取）。表中数字不包括第 1 步的克隆和稀疏检出、第 3 步的网络传输，以及用 Word 和 PowerPoint 打开文件的时间。
+
 ## 操作步骤
 
 按以下步骤获取本章目录、运行离线测试、拉取两份 Git LFS Office 文件并校验磁盘文件。
