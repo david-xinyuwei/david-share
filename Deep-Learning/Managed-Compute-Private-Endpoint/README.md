@@ -133,7 +133,7 @@ Run ID: `mcpe-perf-20260904` · Date: `2026-09-04` · Same deployment (`GlobalMa
 What the `2026-09-04` load test does and does not show:
 
 - The Private Endpoint path was **not slower**. TTFT p50 dropped from `0.53`–`0.78` s to `0.21`–`0.39` s and p95 tightened at every level; the difference is consistent with the ACI sitting in the same region as the deployment (`japaneast`) while the workstation crossed the public internet from another country. It is a same-region-vs-remote-client effect, not a Private Link speed-up.
-- Per-request decode speed was identical on both paths (about `40` tok/s at concurrency `1`, about `36` tok/s at `64`): the model, not the network, sets that number.
+- Per-request decode speed was identical on both paths (about `41` tok/s at concurrency `1`, about `36` tok/s at `64`): the model, not the network, sets that number.
 - Aggregate throughput scaled almost linearly to `64` concurrent streams (about `2003` tok/s on 1 `H100`) with `0` `429` or `5xx` responses; the saturation point is above `64` and was not measured.
 - Single run, one prompt shape, one credential. Treat the numbers as 1 measurement, not a distribution. Raw per-request records: [`load-public.json`](evidence/perf/load-public.json), [`load-private.json`](evidence/perf/load-private.json), and private runner submit receipt [`private-submit.json`](evidence/perf/private-submit.json) (the raw ACI stdout log was not checked into git; `load-private.json` holds the reassembled per-request records). The deployment was deleted immediately after collection ([before](evidence/perf/deployment-before-delete.json) / [after](evidence/perf/deployment-after-delete.json) readbacks).
 
@@ -181,6 +181,19 @@ The Chinese README is native-authored and independently reviewed. Live Azure AI 
 - [Create a Private Endpoint with Azure CLI](https://learn.microsoft.com/azure/private-link/create-private-endpoint-cli)
 
 As of `2026-09-04`, the public Managed Compute deployment how-to is marked classic-only. This repository therefore does not infer `GlobalManagedCompute` behavior from classic managed online endpoints; the central claim comes from the recorded `2026-08-31` live differential.
+
+### Time and cost
+
+| Stage | Where it ran | Time measured | Cost at list price |
+|---|---|---|---|
+| Offline tests (step 1) | Local workstation, Python 3.13 | under 7 seconds for the 94 tests | no Azure charge |
+| Private Endpoint and 3 Private DNS zones (step 3) | Azure, customer resource group, deployed from the control runner | not recorded | not priced: the price list has no Private Endpoint or Private DNS prices |
+| Managed Compute deployment (`qwen--qwen3-32b`), from creation to deletion | Microsoft-hosted `GlobalManagedCompute`, 1 × `H100_80GB`; VM size not recorded | 92.6 to 93.0 h: created at `2026-08-31T05:31:24Z`, still `Succeeded` at `2026-09-04T02:07Z`, gone in the `2026-09-04T02:30Z` inventory | no price: the records name the GPU (`H100_80GB`), not the VM size |
+| Five-stage connectivity check (steps 4 to 8) on `2026-08-31` | Client outside the test VNet (stages 1, 3, 5) and private-IP ACI in the linked VNet (stages 2, 4) | 20 min 7 s from the stage 1 probe (`05:52:07Z`) to the stage 5 probe (`06:12:14Z`) | not priced: ACI is not in the price list, and the outside client is not recorded |
+| Streaming load test, public path, on `2026-09-04` | Workstation outside the VNet | 2 min 43 s from the first request (`02:00:07Z`) to the end of the last level (`02:02:50Z`); the 6 concurrency levels took 137.8 s of it | no Azure charge for the workstation |
+| Streaming load test, private path, on `2026-09-04` | Private-IP ACI (`mcr.microsoft.com/azure-cli:2.77.0`) in the linked VNet | 2 min 30 s from the first request (`02:03:33Z`) to the end of the last level (`02:06:03Z`); the 6 concurrency levels took 124.6 s of it | not priced: ACI is not in the price list |
+
+Where these come from: the deployment row comes from `createdAt`, `readAtUtc` and `provisioningState` in [`evidence/perf/deployment-before-delete.json`](evidence/perf/deployment-before-delete.json) and from `capturedAtUtc` in [`evidence/perf/resource-inventory.json`](evidence/perf/resource-inventory.json), which was read after the deletion; the time from the deployment request to `Succeeded` is not recorded. The five-stage row comes from the `observedAtUtc` values in [`evidence/raw/`](evidence/raw/), also listed in the [Generated transcript](evidence/cli-transcript.txt). The load-test rows come from the first `startedAtUtc`, `capturedAtUtc` and the per-level `wallSeconds` in [`evidence/perf/load-public.json`](evidence/perf/load-public.json) and [`evidence/perf/load-private.json`](evidence/perf/load-private.json); the other 25 s in each row match the 5 pauses of 5 s that [`load_test_endpoint.py`](scripts/load_test_endpoint.py) makes between levels by default (`--cooldown-seconds`), and ACI start-up and log collection are not included. The offline-test row comes from one local run of `python -m unittest discover -s tests`, which printed `Ran 94 tests in 6.472s`. Billing continues while Managed Compute stays deployed ([post-test record](evidence/raw/post-test-state.json)), so the deployment row is the billed window. No row is priced: the price list used here (Azure Retail Prices API, Linux pay-as-you-go, read `2026-12-08`) holds GPU VM sizes only, the records give no VM size for the deployment, and Private Endpoint, Private DNS, ACI, storage and network charges are not in it. The Azure bill for these runs was not read.
 
 ## Architecture, boundary, and production access
 

@@ -133,7 +133,7 @@ RESULT=PASS
 `2026-09-04` 这组压测能说明什么，不能说明什么：
 
 - 走 Private Endpoint **没有变慢**。TTFT p50 从 `0.53`–`0.78` 秒降到 `0.21`–`0.39` 秒，p95 在每一档都更收敛；合理解释是 ACI 与部署同处 `japaneast`，而工作站从境外跨公网访问，这是同区域客户端对比远端客户端的效应，不是 Private Link 自身加速。
-- 单请求解码速度两条路径一致（并发 `1` 时约 `40` tok/s，并发 `64` 时约 `36` tok/s）：该指标由模型决定，与网络无关。
+- 单请求解码速度两条路径一致（并发 `1` 时约 `41` tok/s，并发 `64` 时约 `36` tok/s）：该指标由模型决定，与网络无关。
 - 聚合吞吐到 `64` 路并发仍接近线性增长（1 张 `H100` 约 `2003` tok/s），`429` 与 `5xx` 均为 `0`；饱和点高于 `64`，本次未测到。
 - 单次运行、单一提示词形态、单一凭据，这些数字只代表 1 次测量而非分布。逐请求记录见 [`load-public.json`](evidence/perf/load-public.json)、[`load-private.json`](evidence/perf/load-private.json) 与私网提交记录 [`private-submit.json`](evidence/perf/private-submit.json)（原始 ACI 容器日志未入库，`load-private.json` 保存重组后的完整逐请求记录）。数据采集完毕后立即删除了部署（[删除前](evidence/perf/deployment-before-delete.json) / [删除后](evidence/perf/deployment-after-delete.json) 回读）。
 
@@ -181,6 +181,19 @@ RESULT=PASS
 - [使用 Azure CLI 创建 Private Endpoint](https://learn.microsoft.com/azure/private-link/create-private-endpoint-cli)
 
 截至 `2026-09-04`，公开的 Managed Compute 部署指南仍标为 classic-only。本仓库未把旧版 `managed online endpoint` 的行为外推到 `GlobalManagedCompute`；核心结论来自 `2026-08-31` 的五阶段实测。
+
+### 耗时与费用
+
+| 阶段 | 运行位置 | 实测耗时 | 按目录价计算的费用 |
+|---|---|---|---|
+| 离线测试（第 1 步） | 本地工作站，Python 3.13 | 94 个测试不到 7 秒 | 不产生 Azure 费用 |
+| Private Endpoint 和 3 个 Private DNS Zone（第 3 步） | Azure 客户资源组，从控制端部署 | 未记录 | 不计价：价目表里没有 Private Endpoint 和 Private DNS 的价格 |
+| Managed Compute 模型部署（`qwen--qwen3-32b`），从创建到删除 | 微软托管的 `GlobalManagedCompute`，1 × `H100_80GB`；VM 规格未记录 | 92.6 到 93.0 小时：`2026-08-31T05:31:24Z` 创建，`2026-09-04T02:07Z` 仍为 `Succeeded`，`2026-09-04T02:30Z` 的资源清单里已经没有 | 不计价：记录里只有 GPU（`H100_80GB`），没有 VM 规格 |
+| 五阶段连通性验证（第 4 到 8 步），`2026-08-31` | 测试 VNet 外的客户端（第 1、3、5 阶段）和关联 VNet 内具有私有 IP 的 ACI（第 2、4 阶段） | 从第 1 阶段探针（`05:52:07Z`）到第 5 阶段探针（`06:12:14Z`）共 20 分 7 秒 | 不计价：价目表里没有 ACI，VNet 外客户端是哪台机器也没有记录 |
+| 流式负载测试，公网路径，`2026-09-04` | VNet 外的工作站 | 从第一个请求（`02:00:07Z`）到最后一档结束（`02:02:50Z`）共 2 分 43 秒，其中 6 个并发档位用了 137.8 秒 | 工作站不产生 Azure 费用 |
+| 流式负载测试，私网路径，`2026-09-04` | 关联 VNet 内具有私有 IP 的 ACI（`mcr.microsoft.com/azure-cli:2.77.0`） | 从第一个请求（`02:03:33Z`）到最后一档结束（`02:06:03Z`）共 2 分 30 秒，其中 6 个并发档位用了 124.6 秒 | 不计价：价目表里没有 ACI |
+
+数据来源：部署这一行来自 [`evidence/perf/deployment-before-delete.json`](evidence/perf/deployment-before-delete.json) 的 `createdAt`、`readAtUtc` 和 `provisioningState`，以及删除后读取的 [`evidence/perf/resource-inventory.json`](evidence/perf/resource-inventory.json) 的 `capturedAtUtc`；从发出部署请求到 `Succeeded` 用了多久没有记录。五阶段这一行来自 [`evidence/raw/`](evidence/raw/) 里的 `observedAtUtc`，[自动生成的调用记录](evidence/cli-transcript.txt)里也列出了这些时间。两行负载测试来自 [`evidence/perf/load-public.json`](evidence/perf/load-public.json) 和 [`evidence/perf/load-private.json`](evidence/perf/load-private.json) 里第一个请求的 `startedAtUtc`、`capturedAtUtc` 和每个档位的 `wallSeconds`；每行相差的 25 秒，与 [`load_test_endpoint.py`](scripts/load_test_endpoint.py) 默认在档位之间停顿 5 次、每次 5 秒（`--cooldown-seconds`）相符；ACI 启动和日志收集的时间不在其中。离线测试这一行来自本地运行一次 `python -m unittest discover -s tests`，输出为 `Ran 94 tests in 6.472s`。Managed Compute 部署保留期间持续计费（[测试后状态](evidence/raw/post-test-state.json)），所以部署这一行就是计费时长。表里没有一行计价：这里用的价目表（Azure Retail Prices API，Linux 按需付费，`2026-12-08` 读取）只有 GPU VM 规格；记录里没有这个部署的 VM 规格；Private Endpoint、Private DNS、ACI、存储和网络费用也不在价目表里。这两次实测的 Azure 账单没有核对。
 
 ## 架构、职责边界与生产接入
 
