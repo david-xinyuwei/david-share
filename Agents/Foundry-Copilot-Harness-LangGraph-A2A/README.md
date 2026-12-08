@@ -22,6 +22,8 @@ It can, through the Agent2Agent (A2A) protocol. The LangGraph agent keeps its co
 
 <img src="images/official_techcommunity_a2a_architecture2.png" width="900" alt="Microsoft Foundry Blog diagram, Architecture 2: a calling agent in Microsoft Foundry uses the A2A Tool, which goes through a RemoteA2A project connection to an A2A endpoint. The target is either another Foundry agent (Option A) or an external agent (Option B).">
 
+What the figure shows: how a Foundry agent calls another agent through the A2A Tool, read from left to right along the blue request arrows. The user asks the Foundry calling agent, which calls the A2A Tool; the tool invokes a remote A2A endpoint, and the endpoint routes the request to the target agent: another Foundry agent (Option A) or an external agent (Option B), each with its own tools, data sources and model deployments. The green arrows carry the answer back the same way. The RemoteA2A project connection at the top stores the endpoint and its authentication; the dashed line marks it as configuration that the A2A Tool reads, not a step of the call. It is Microsoft's figure, from the Microsoft Foundry Blog post [A2A Endpoints and A2A Tool in Microsoft Foundry agents](https://techcommunity.microsoft.com/blog/azure-ai-foundry-blog/a2a-endpoints-and-a2a-tool-in-microsoft-foundry-agents/4557115).
+
 How Microsoft draws this pattern: Architecture 2, "Foundry agent calls another agent using the A2A Tool", of the Microsoft Foundry Blog post [A2A Endpoints and A2A Tool in Microsoft Foundry agents](https://techcommunity.microsoft.com/blog/azure-ai-foundry-blog/a2a-endpoints-and-a2a-tool-in-microsoft-foundry-agents/4557115), shown whole and unchanged. This repository builds Option B, an agent that runs outside Foundry:
 
 | Box in Microsoft's figure | In this repository | Set up as |
@@ -193,6 +195,18 @@ What to look at:
 - **What Foundry sends.** The request carries `A2A-Version: 1.0`, a W3C `traceparent` and an empty User-Agent. In the same turn Foundry fetched the agent card three times before the message.
 - **FX Desk used both of its tools**, `get_reference_rates` and then `convert_amount`, and its answer gives each rate and amount, the rate date and the source, as the harness asked.
 - `verify.ps1` makes this check by script: it looks for the log record whose question and answer equal the A2A call's in the harness response.
+
+### Time and cost
+
+| Stage | Where it ran | Time measured | Cost at list price |
+|---|---|---|---|
+| Offline tests, step 1: `python -m unittest discover -s tests`, 16 tests | your machine, no Azure access; measured on Windows with Python 3.13.17 | under 1 second: 0.36 to 0.40 s per run, 3 runs on 8 December 2026 | no Azure charge |
+| Deployment, step 2: `infra/up.ps1` in a new resource group | your machine → Azure, Sweden Central: a Foundry resource with gpt-5.5 and gpt-4.1-mini (Global Standard), a Basic container registry, a container app with 0.5 vCPU and 1 GiB | 13 minutes in one run (Steps table): the Azure resources about 6 (`up.ps1` steps 3 to 5), the harness agent with the Python environment of `tools/` about 5 (step 7) | no list price recorded; no VM. The container app bills from `up.ps1` step 5 on, while its replica runs |
+| Check, step 3: `infra/verify.ps1` | your machine → the container app and the Foundry agent endpoint, Sweden Central | 1 minute (Steps table). In the run of 30 November 2026, 19:18 UTC+8: the direct call to FX Desk 6.9 s, the harness turn 15.9 s with 60,355 input and 675 output tokens | no list price recorded; the tokens of gpt-5.5 and gpt-4.1-mini bill per token |
+| One harness turn in the Playground, the turn of Results 1 to 5, 30 November 2026 | Foundry portal, project in Sweden Central: the harness agent on gpt-5.5, FX Desk in the container app | 17.84 s for the whole turn (48.2K tokens), of which the A2A call 2.47 s and FX Desk's graph 2,214 ms | no list price recorded; the tokens and the harness sandbox bill as used |
+| Removal, step 5: `infra/down.ps1` | your machine → Azure | not recorded: `down.ps1` was not run against a deployment | not recorded |
+
+Where these come from: the offline tests were timed for this section on 8 December 2026. The deployment time and the 1 minute of the check are those of the [Steps](#steps) table, measured in one run in a new resource group in Sweden Central; its receipts stay in the state directory, outside the repository. The check's 6.9 s, 15.9 s and token counts are `verify_turn` in [`results/showcase_run.json`](results/showcase_run.json); the Playground turn's times are `portal_turn` in the same file and the trace in [`images/ui_trace_spans.png`](images/ui_trace_spans.png). [docs/TESTING.md](docs/TESTING.md#not-tested) lists `down.ps1` against a deployment as not tested. No cost is computed: the setup runs on no virtual machine, so the Linux pay-as-you-go VM prices of the Azure Retail Prices API (read 8 December 2026) do not apply, and this repository records no price for Azure Container Apps, Azure Container Registry, Log Analytics or the model tokens. The table leaves out the charges for storage, network, idle time, the container app's running time and the tokens.
 
 ## Steps
 

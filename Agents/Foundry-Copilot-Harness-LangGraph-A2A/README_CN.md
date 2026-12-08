@@ -22,6 +22,8 @@
 
 <img src="images/official_techcommunity_a2a_architecture2.png" width="900" alt="Microsoft Foundry Blog 的示意图 Architecture 2：Microsoft Foundry 里的调用方 agent 使用 A2A Tool，经 RemoteA2A 项目连接到达一个 A2A 端点；目标可以是另一个 Foundry agent（Option A），也可以是外部 agent（Option B）。">
 
+图里画的是 Foundry agent 通过 A2A Tool 调用另一个 agent 的方式，顺着蓝色的请求箭头从左往右看。用户向 Foundry 里的调用方 agent 提问，调用方 agent 调用 A2A Tool；A2A Tool 调用远程的 A2A 端点，端点再把请求转给目标 agent：另一个 Foundry agent（Option A），或者外部 agent（Option B），各自带着自己的工具、数据源和模型部署。绿色箭头把回答沿原路送回。顶部的 RemoteA2A 项目连接保存端点地址和认证方式；虚线表示它是 A2A Tool 读取的配置，不是调用经过的一步。这是微软的图，出自 Microsoft Foundry Blog 文章 [A2A Endpoints and A2A Tool in Microsoft Foundry agents](https://techcommunity.microsoft.com/blog/azure-ai-foundry-blog/a2a-endpoints-and-a2a-tool-in-microsoft-foundry-agents/4557115)。
+
 微软对这种做法的画法：Microsoft Foundry Blog 文章 [A2A Endpoints and A2A Tool in Microsoft Foundry agents](https://techcommunity.microsoft.com/blog/azure-ai-foundry-blog/a2a-endpoints-and-a2a-tool-in-microsoft-foundry-agents/4557115) 中的 Architecture 2「Foundry agent calls another agent using the A2A Tool」，整图原样展示。本仓库做的是 Option B，即跑在 Foundry 之外的 agent：
 
 | 微软图中的方框 | 本仓库中对应的部分 | 配置 |
@@ -193,6 +195,18 @@ trace 里 A2A span 的 **Output** 是 FX Desk 返回的 A2A 消息，`contextId`
 - **Foundry 发来的是什么。** 请求带 `A2A-Version: 1.0` 和 W3C `traceparent`，User-Agent 为空。同一轮里，Foundry 在发消息之前取了三次 agent card。
 - **FX Desk 两个工具都用了**：先 `get_reference_rates`，再 `convert_amount`；它的回答按 harness 的要求给出了每种货币的汇率和金额、汇率日期和来源。
 - `verify.ps1` 用脚本做同样的核对：在日志里找问题和回答都与 harness 响应中那次 A2A 调用一致的记录。
+
+### 耗时与费用
+
+| 阶段 | 运行位置 | 实测耗时 | 按目录价计算的费用 |
+|---|---|---|---|
+| 离线测试，第 1 步：`python -m unittest discover -s tests`，16 项测试 | 你的电脑，不访问 Azure；实测环境为 Windows、Python 3.13.17 | 不到 1 秒：2026 年 12 月 8 日跑了 3 次，每次 0.36 到 0.40 s | 不产生 Azure 费用 |
+| 部署，第 2 步：在新建的资源组里运行 `infra/up.ps1` | 你的电脑 → Azure，Sweden Central：一个 Foundry 资源（gpt-5.5 和 gpt-4.1-mini，Global Standard）、一个 Basic 容器镜像仓库、一个容器应用（0.5 vCPU，1 GiB） | 一次运行 13 分钟（操作步骤表格）：Azure 资源约 6 分钟（`up.ps1` 第 3 到 5 步），harness agent 和 `tools/` 的 Python 环境约 5 分钟（第 7 步） | 本仓库没有记录目录价；不用虚拟机。容器应用从 `up.ps1` 第 5 步起，只要副本在运行就计费 |
+| 检查，第 3 步：`infra/verify.ps1` | 你的电脑 → 容器应用和 Foundry agent endpoint，Sweden Central | 1 分钟（操作步骤表格）。2026 年 11 月 30 日 19:18（UTC+8）那次运行：直接调用 FX Desk 6.9 s，harness 一轮 15.9 s，输入 60,355 个 token、输出 675 个 | 本仓库没有记录目录价；gpt-5.5 和 gpt-4.1-mini 的 token 按用量计费 |
+| Playground 里的一轮 harness 对话，即结果 1 到 5 的那一轮，2026 年 11 月 30 日 | Foundry 门户，项目在 Sweden Central：harness agent 用 gpt-5.5，FX Desk 在容器应用里 | 整轮 17.84 s（48.2K token），其中 A2A 调用 2.47 s，FX Desk 的图 2,214 ms | 本仓库没有记录目录价；token 和 harness 沙箱按用量计费 |
+| 删除，第 5 步：`infra/down.ps1` | 你的电脑 → Azure | 未记录：没有对真实部署运行过 `down.ps1` | 未记录 |
+
+数据来源：离线测试的耗时是 2026 年 12 月 8 日为本节实测的。部署的耗时和检查的 1 分钟取自[操作步骤](#操作步骤)表格，是在 Sweden Central 新建资源组里的一次运行；那次运行的回执留在状态目录里，不在仓库中。检查的 6.9 s、15.9 s 和 token 数取自 [`results/showcase_run.json`](results/showcase_run.json) 的 `verify_turn`；Playground 那一轮的耗时取自同一文件的 `portal_turn` 和 trace 截图 [`images/ui_trace_spans.png`](images/ui_trace_spans.png)。[docs/TESTING_CN.md](docs/TESTING_CN.md#没有测过的情况) 把对真实部署运行 `down.ps1` 列在没有测过的情况里。这里没有计算费用：整套环境不用虚拟机，Azure Retail Prices API 的 Linux 按需虚拟机目录价（2026 年 12 月 8 日读取）用不上；本仓库也没有记录 Azure Container Apps、Azure Container Registry、Log Analytics 和模型 token 的价格。表中不含存储、网络、空闲时间、容器应用运行时长和 token 的费用。
 
 ## 操作步骤
 
