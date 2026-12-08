@@ -21,7 +21,7 @@ Custom Code Training 是 Microsoft Foundry 面向标准托管 fine-tuning 之外
 
 实测结论见 [实现效果](#实现效果)，单节点显存与互连设计见 [架构、显存预算与互连](#架构显存预算与互连)，完整复现流程见 [操作步骤](#操作步骤)。延伸文档覆盖 [方法与证据链路](docs/method-and-lineage_CN.md)、[复现步骤详解](docs/reproduction_CN.md)、[兼容性排障指南](docs/troubleshooting_CN.md)、[自动化测试说明](docs/TESTING_CN.md)、并入的 [Build 2026 Agent Post-Training 深度拆解](Foundry-Agent-Post-Training-Deep-Dive/)、受访问控制的 [产品源码仓库](https://github.com/microsoft-foundry/custom-code-training) 以及 [MIT 许可证](LICENSE)。
 
-<img src="images/portal-code-workbench-overview.png" width="900" alt="Microsoft Foundry portal Train Code workbench 页面的 Workbenches 页签截图，展示常驻 workbench、Templates 与 Compute clusters 页签及 New workbench 按钮。">
+<img src="images/portal-code-workbench-overview.png" width="900" alt="Microsoft Foundry portal Train 页面（Preview）Code workbench 页签截图：Workbenches 子页签为空，提供 Create quickstart workbench 和 Create empty workbench 两个按钮，下方是 VERL 和 SLIME 两张强化学习模板卡片以及 Browse all templates；另外两个页签是 Training 和 Managed compute clusters。">
 
 图示说明：作者截取的 Microsoft Foundry **Train → Code workbench** 界面，把常驻 workbench、可复用模板（`Quickstart`、`VERL`、`SLIME`）和托管计算集群集中在同一入口。Workbenches 页签是开发与运行自定义训练代码的起点。
 
@@ -55,7 +55,7 @@ Custom Code Training 是 Microsoft Foundry 面向标准托管 fine-tuning 之外
 
 1. [三个 SDK demo 与 Foundry workbench 契约](#结果-1三个-sdk-demo-与-foundry-workbench-契约)：单台 4×A100 80GB 节点上，`hello-world` 耗时 7 分 38 秒、`quickstart-sft` 耗时 2 小时 09 分 52 秒、`rft-with-verl` 耗时 5 小时 41 分，分别注册 `retail-sft-lora-c78047` 与 `model_output_dfead6`。
 2. [单个 NC96ads A100 节点需要 96 个 Azure ML dedicated vCPU](#结果-2单个-nc96ads-a100-节点需要-96-个-azure-ml-dedicated-vcpu)：`polandcentral` 实时预检读到 `standardNCADSA100v4Family` 为 `100` 上限 / `96` 已用，`TotalDedicatedCores` 为 `200` / `96`，因此项目上限为 1 个节点（可新增 0 个节点）。
-3. [Qwen3-14B 在 5 小时 41 分内完成 14 步 GRPO，单步耗时稳定](#结果-3qwen3-14b-在-5-小时-41-分内完成-14-步-grpo单步耗时稳定)：第 1–13 步均值 1399.53 s、波幅 3.34%（每步约 148 K token，rank 不均衡峰值 2.27%）；第 14 步含最终验证耗时 1575.99 s；验证准确率位于 `0.05242` 到 `0.05726` 之间。
+3. [Qwen3-14B 在 5 小时 41 分内完成 14 步 GRPO，单步耗时稳定](#结果-3qwen3-14b-在-5-小时-41-分内完成-14-步-grpo单步耗时稳定)：第 1–13 步均值 1399.53 s、波幅 3.34%（每个 rank 每步约 148 K token，rank 不均衡峰值 2.27%）；第 14 步含最终 checkpoint 保存与验证，耗时 1575.99 s；验证准确率位于 `0.05242` 到 `0.05726` 之间。
 4. [4 个镜像兼容层、2 个源码补丁与 6 项运行时覆盖解决进入循环前的 9 类失败](#结果-44-个镜像兼容层2-个源码补丁与-6-项运行时覆盖解决进入循环前的-9-类失败)：保留 `acft-rft-training:15`（驱动 `570.195.03` 对应 CUDA 12.8），固定 `verl 0.7.1` 与 `accelerate 1.14.0`，应用 2 个源码补丁并注入 6 项实测覆盖（含 `0.6` vLLM 占比与 `4096` MB 权重分桶）后顺利进入优化器循环。
 5. [离线预检、隔离运行快照与测试套件离线校验作业契约](#结果-5离线预检隔离运行快照与测试套件离线校验作业契约)：`preflight.py` 零云端调用校验 12 个上游文件哈希及 `270` 条训练 / `62` 条验证记录；8 项 `unittest`、90 项 `pytest` 与 `validate_repo.py` 全部离线通过。
 6. [Build 2026 Agent Post-Training 深度拆解覆盖三层 Foundry 训练体系](#结果-6build-2026-agent-post-training-深度拆解覆盖三层-foundry-训练体系)：并入的 BRK231 与 BRK232 章节梳理蒸馏/SFT、RFT 和 Low-Level Training API，记录公开结果 `Qwen3-32B` 达到 `86.9%` `retail_quality`（约 $0.50/M tokens），高于 `GPT-5.4` 的 `65%`（$15/M tokens），现场 demo 算力费用约 $419。
@@ -92,7 +92,7 @@ GPU workbench 开着就在计费，跟你有没有在敲键盘无关，所以创
 
 #### 托管计算集群与作业契约
 
-<div align="center"><img src="images/portal-managed-compute-cluster.png" width="900" alt="Foundry portal 托管计算集群列表截图，显示一个 NC96ads A100 集群状态为 Complete，因作业占用全部 4 卡而显示 0/4 GPUs available。"/></div>
+<div align="center"><img src="images/portal-managed-compute-cluster.png" width="900" alt="Foundry portal 托管计算集群列表截图，显示一个 A100 集群状态为 Complete，可用 GPU 显示为 0/4 GPUs available。"/></div>
 
 一个 A100 集群，状态 `Complete`，可用 GPU 显示 **0/4**——因为下面的作业把四张卡全占了。集群状态和作业状态是两回事：集群健康不代表作业在跑。
 
@@ -119,13 +119,13 @@ Details 页是这次运行的可复现记录：job ID、状态与墙钟耗时、
 
 <div align="center"><img src="images/portal-job-outputs-and-env.png" width="900" alt="Foundry 作业 Details 下半区截图，列出注册产出及平台记录的环境变量，含 NCCL_P2P_DISABLE、NCCL_SHM_DISABLE、ROLLOUT_GPU_MEMORY_UTILIZATION 与 VERL_EXTRA_OVERRIDES。"/></div>
 
-输入表下面，同一页列出作业产出了什么，以及它带着哪些环境变量跑。[`configs/verified-overrides.json`](configs/verified-overrides.json) 里的六个值就在这里，是平台实际记录下来的样子——`NCCL_P2P_DISABLE=1`、`NCCL_SHM_DISABLE=1`、`ROLLOUT_GPU_MEMORY_UTILIZATION=0.6`、`N_GPUS_PER_NODE=4`、`N_NODES=1` 和 `VERL_EXTRA_OVERRIDES`。
+输入表下面，同一页列出作业产出了什么，以及它带着哪些环境变量跑。[`configs/verified-overrides.json`](configs/verified-overrides.json) 里的六个值就在这里，是平台实际记录下来的样子——`NCCL_P2P_DISABLE=1`、`NCCL_SHM_DISABLE=1`、`NCCL_DEBUG=INFO`、`ROLLOUT_GPU_MEMORY_UTILIZATION=0.6`、`TRAINER_LOGGER=["console"]` 和 `VERL_EXTRA_OVERRIDES`。
 
 <div align="center"><img src="images/portal-job-code.png" width="900" alt="Foundry 作业 Code 页签截图，按文件列出已挂载的启动脚本、训练器、数据适配器、奖励函数与工具定义。"/></div>
 
 Code 页按文件展示作业实际执行的内容，包括启动脚本、训练器、数据适配器、奖励函数和工具定义，便于在长时间运行期间核查与排障。
 
-<div align="center"><img src="images/portal-training-job-list.png" width="900" alt="Foundry 训练作业历史列表截图，展示正式训练之前的多次短时兼容性探针记录与已完成的训练作业。"/></div>
+<div align="center"><img src="images/portal-training-job-list.png" width="900" alt="Foundry 训练作业历史列表截图（Train 页面 Training 页签），可见 8 行：6 个 node-probe 兼容性探针作业状态为 Complete，每个不到 2 分 30 秒；2 个 verl-retail-grpo-1node-4gpu 训练作业状态为 Failed；compute target 都是 Singularity.NC96ad_A100 n1，创建日期都是 2026/8/11。"/></div>
 
 每次尝试的状态、时长和 compute target。那些很短的 `Complete` 行是在 14 步正式运行前完成的兼容性探针；镜像、显存和互连方面的工程经验集中在 [`docs/troubleshooting_CN.md`](docs/troubleshooting_CN.md)。
 
@@ -203,7 +203,7 @@ RL 后训练未必需要多节点集群。2026 年 8 月 12 日，`Qwen/Qwen3-14
 | vLLM engine 启动 | CUDA graph 捕获 `70/70` |
 | Agent-loop server | 4 个 rollout server 注册完成 |
 | 验证通道 | grader 完成评估集打分 —— `acc/mean@1 = 0.05565`，每个 episode 最少 2 轮 |
-| Rollout 生成 | 首个训练批次 12m10s（128 prompt × 3 采样） |
+| Rollout 生成 | 首个训练批次 21.1 s（128 prompt × 3 采样），取 step 1 的 `timing_s/gen` |
 | 权重同步 | 分桶广播，actor → vLLM |
 | 优化器 step | 对 LoRA adapter 做 GRPO 更新 |
 
@@ -239,11 +239,11 @@ RL 后训练未必需要多节点集群。2026 年 8 月 12 日，`Qwen/Qwen3-14
 | 13 | 1399.12 | 147 989 | 2 168 | 5.9197 | 0.0557 | 0.1804 | 0.0239 |
 | 14 | 1575.99 | 149 131 | 3 130 | 6.1207 | 0.0569 | 0.2023 | 0.0554 |
 
-**开销稳定且可预测。** 第 1–13 步均值 1399.53 s（约 23 分钟一步），最快与最慢相差 3.34%，每步约 148 K token，rank 间序列长度不均衡峰值 2.27%。第 14 步耗时 1575.99 s，因为包含最终验证通道——整个序列里唯一的离群点就是它。端到端训练循环耗时 **5 小时 29 分 38 秒**，作业总墙钟 **5 小时 41 分**，差额来自镜像拉取、Ray 启动、模型加载和产物上传。
+**开销稳定且可预测。** 第 1–13 步均值 1399.53 s（约 23 分钟一步），最快与最慢相差 3.34%，每个 rank 每步约 148 K token（4 个 rank 合计每步约 594 K，即 `perf/total_num_tokens`），rank 间序列长度不均衡峰值 2.27%。第 14 步耗时 1575.99 s，因为它还要保存最终 checkpoint（167.64 s，`timing_s/save_checkpoint`）并跑最终验证通道（1.87 s，`timing_s/testing`）——整个序列里唯一的离群点就是它。端到端训练循环耗时 **5 小时 29 分 38 秒**，作业总墙钟 **5 小时 41 分**，差额来自镜像拉取、Ray 启动、模型加载和产物上传。
 
-**利用率很低，而这正是设计使然。** `perf/mfu/actor` 位于 6.08% 到 6.37% 之间。每步大部分时间花在 rollout 生成而非优化器通道上：vLLM 采样 128 prompt × 3 时，actor 在等待。把 6% MFU 读成效率低，是误解了 RL 一步的工作构成。
+**利用率很低，而这正是设计使然。** `perf/mfu/actor` 位于 6.08% 到 6.37% 之间。每一步里，actor 更新用 681–708 s（`timing_s/update_actor`），两次 log-prob 计算各用 326–350 s（`timing_s/old_log_prob`、`timing_s/ref`），vLLM 采样 128 prompt × 3 用 19–45 s（`timing_s/gen`）。把 6% MFU 读成效率低，是误解了 RL 一步的工作构成。
 
-**模型没有收敛，14 步本来也远不足以收敛。** `critic/score/mean` 在全部 14 步里始终处于 0.0551–0.0577 之间，无明显趋势。`actor/kl_loss` 从 0.033 单调升到 0.202，表明策略持续离开 reference——符合预期，相对 `kl_coef=0.01` 仍很小。熵在 5.69 到 6.15 之间震荡而未坍缩：策略仍在探索。
+**模型没有收敛，14 步本来也远不足以收敛。** `critic/score/mean` 在全部 14 步里始终处于 0.0551–0.0577 之间，无明显趋势。`actor/kl_loss` 从 0.033 升到 0.202，第 3–5 步和第 11 步有回落，表明策略持续离开 reference——符合预期，相对 `kl_coef=0.01` 仍很小。熵在 5.69 到 6.15 之间震荡而未坍缩：策略仍在探索。
 
 ### 结果 4：4 个镜像兼容层、2 个源码补丁与 6 项运行时覆盖解决进入循环前的 9 类失败
 
@@ -310,6 +310,25 @@ python patches/02-dp-actor-out-of-place/apply.py
 | [`evidence/run-timeline.md`](evidence/run-timeline.md) | 每次兼容性尝试改了什么，以及运行到哪个阶段 |
 
 稳态表和四次验证数字都由上述文件生成。早期兼容性尝试在进入优化器循环前结束，因此没有指标行，诊断签名保留在 [`docs/troubleshooting_CN.md`](docs/troubleshooting_CN.md)。环境标识已脱敏，没有任何数值被改动。
+
+### 耗时与费用
+
+| 阶段 | 运行位置 | 实测耗时 | 按目录价计算的费用 |
+|---|---|---|---|
+| 步骤 1 的离线测试（`unittest`、`pytest`、`validate_repo.py`） | 本机 | 三条命令合计 5 秒以内 | 不产生 Azure 费用 |
+| 离线预检与作业计划（步骤 3） | 本机 | 未记录 | 不产生 Azure 费用 |
+| 构建兼容镜像：在 `acft-rft-training:15` 上叠 4 层（步骤 4） | Azure Container Registry quick build | 未记录 | 未计价：没有记录构建耗时 |
+| 上传数据集并执行 SDK `validate`（步骤 4） | Foundry 项目存储 | 未记录 | 未计价：`validate` 不创建计算作业 |
+| `hello-world` 作业 `sdk-hello-world-a5b1` | Foundry Compute，1 × `Standard_NC96ads_A100_v4`（4 × A100 80 GB PCIe），`polandcentral` | 7 分 38 秒 | 2.43 美元 |
+| `quickstart-sft` 作业 `sft-lora-862f`，`Qwen/Qwen3-14B` LoRA SFT | 同一节点规格、同一区域 | 2 小时 09 分 52 秒（运行 2 小时 04 分 48 秒） | 41.34 美元 |
+| 作业历史截图里的探针作业 `node-probe-*` | 同一节点规格、同一区域 | 每个 1 分 25 秒到 2 分 28 秒；截图里的 6 个合计 10 分 33 秒 | 3.36 美元 |
+| GRPO 作业的第 1–9 次兼容性尝试 | 同一节点规格、同一区域 | 第 2–9 次每次容器运行 2 分 13 秒到 19 分 31 秒，合计 55 分 39 秒；第 1 次未记录 | 按这 55 分 39 秒计 17.72 美元 |
+| `rft-with-verl` 作业 `verl-rft-dpactor-f3e1`，`Qwen/Qwen3-14B` 14 步 GRPO | 同一节点规格、同一区域 | 5 小时 41 分（训练循环 5 小时 29 分 38 秒） | 108.55 美元 |
+| 提取指标并生成逐步表（步骤 6） | 本机 | 未记录 | 不产生 Azure 费用 |
+
+上面计价的各行合计 9 小时 04 分 42 秒节点时间，按目录价 173.40 美元；其中三个 SDK demo 作业是 7 小时 58 分 30 秒、152.32 美元。
+
+数据来源：三个 SDK demo 的作业名和时长取自 [`evidence/sdk-demo-runs.jsonl`](evidence/sdk-demo-runs.jsonl) 的 `jobName`、`duration`、`runningDuration` 和 `trainingLoopDuration` 字段，GRPO 作业的 5 小时 41 分也显示在[作业 Details 截图](images/portal-job-details.png)上。探针作业的时长读自[作业历史截图](images/portal-training-job-list.png)，这张截图只显示了一部分历史。兼容性尝试的时间取自 [`evidence/run-timeline.md`](evidence/run-timeline.md) 的 `Running` 列，从进入运行状态算到终态，不含排队和镜像拉取。节点规格取自该 JSONL 文件的 `computeClusterSku`，以及作业 Details 截图上的实例类型 `Singularity.NC96ad_A100_v4-n1`；探针作业显示同一 NC96ad A100 实例类型，[`docs/troubleshooting_CN.md`](docs/troubleshooting_CN.md) 记录的各次尝试都在单个托管 NC96ads A100 v4 节点上，[`evidence/compute-quota.jsonl`](evidence/compute-quota.jsonl) 把区域 `polandcentral` 与实测 compute 记在一起。离线测试时间于 2026 年 12 月 9 日实测，Windows 机器、Python 3.13.17，每条命令跑 3 次：`unittest` 最长 0.5 s，`pytest` 3.8 s，`validate_repo.py` 0.1 s；`git clone` 和 `pip install` 没有计时。价格是 `polandcentral` 区域 `Standard_NC96ads_A100_v4` 的 Linux 按需目录价，每小时 19.1 美元，取自 Azure Retail Prices API，2026 年 12 月 8 日读取；费用 = 小时数 × 该价格，四舍五入到美分。这些数字不含存储、网络、镜像仓库构建、记录的作业时间和容器时间以外的节点时间，也不含折扣；没有核对 Azure 账单。结果 6 里约 $419 是微软在 Build 2026 demo 中展示的 Managed Compute 费用，不是上面这些运行的费用。
 
 ## 架构、显存预算与互连
 

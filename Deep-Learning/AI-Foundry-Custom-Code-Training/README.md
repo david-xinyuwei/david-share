@@ -21,7 +21,7 @@ Custom Code Training is the Microsoft Foundry path for code-driven training beyo
 
 The measured answers are under [Results](#results), the single-node memory and interconnect design is under [Architecture, memory budget and interconnect](#architecture-memory-budget-and-interconnect), and the runnable workflow is under [Steps](#steps). Supporting detail pages cover [method and lineage](docs/method-and-lineage.md), [reproduction commands](docs/reproduction.md), [compatibility troubleshooting](docs/troubleshooting.md), [automated testing](docs/TESTING.md), the merged [Build 2026 agent post-training deep dive](Foundry-Agent-Post-Training-Deep-Dive/), the access-controlled [product source repository](https://github.com/microsoft-foundry/custom-code-training), and the [MIT license](LICENSE).
 
-<img src="images/portal-code-workbench-overview.png" width="900" alt="Microsoft Foundry portal Train Code workbench page on the Workbenches tab showing persistent workbenches, Templates and Compute clusters tabs, and the New workbench button.">
+<img src="images/portal-code-workbench-overview.png" width="900" alt="Microsoft Foundry portal Train page (Preview) on the Code workbench tab: the Workbenches sub-tab is empty and offers Create quickstart workbench and Create empty workbench, with the VERL and SLIME reinforcement-learning template cards and Browse all templates below; Training and Managed compute clusters are the other tabs.">
 
 What the figure shows: the author's portal screenshot of **Train → Code workbench** in Microsoft Foundry, where persistent workbenches, reusable templates (`Quickstart`, `VERL`, `SLIME`) and managed compute clusters sit in one place. The Workbenches tab is the starting point for developing and running custom training code.
 
@@ -55,7 +55,7 @@ Six results, in the order of the work:
 
 1. [Three SDK demos and the Foundry workbench contract](#result-1-three-sdk-demos-and-the-foundry-workbench-contract): `hello-world` completed in 7m 38s, `quickstart-sft` in 2h 09m 52s, and `rft-with-verl` in 5h 41m on one 4×A100 80GB node, registering `retail-sft-lora-c78047` and `model_output_dfead6`.
 2. [One NC96ads A100 node needs 96 dedicated vCPUs under Azure ML quota](#result-2-one-nc96ads-a100-node-needs-96-dedicated-vcpus-under-azure-ml-quota): live preflight in `polandcentral` read `100` limit / `96` used for `standardNCADSA100v4Family` and `200` / `96` for `TotalDedicatedCores`, capping the project at 1 node (0 additional nodes).
-3. [Qwen3-14B completes 14 GRPO steps in 5 h 41 m with stable step cost](#result-3-qwen3-14b-completes-14-grpo-steps-in-5-h-41-m-with-stable-step-cost): steps 1–13 averaged 1399.53 s with 3.34% spread (~148 K tokens per step, 2.27% max rank imbalance), step 14 took 1575.99 s with the final validation pass, and validation accuracy stayed between `0.05242` and `0.05726`.
+3. [Qwen3-14B completes 14 GRPO steps in 5 h 41 m with stable step cost](#result-3-qwen3-14b-completes-14-grpo-steps-in-5-h-41-m-with-stable-step-cost): steps 1–13 averaged 1399.53 s with 3.34% spread (~148 K tokens per rank per step, 2.27% max rank imbalance), step 14 took 1575.99 s with the final checkpoint save and validation pass, and validation accuracy stayed between `0.05242` and `0.05726`.
 4. [Four compatibility image layers, two patches and six overrides resolve nine pre-loop failures](#result-4-four-compatibility-image-layers-two-patches-and-six-overrides-resolve-nine-pre-loop-failures): keeping `acft-rft-training:15` (CUDA 12.8 on driver `570.195.03`), pinning `verl 0.7.1` and `accelerate 1.14.0`, applying 2 source patches and setting 6 verified overrides (`0.6` vLLM fraction, `4096` MB weight bucket) reached the optimizer loop.
 5. [Offline preflight, isolated run snapshot and tests verify the job contract](#result-5-offline-preflight-isolated-run-snapshot-and-tests-verify-the-job-contract): `preflight.py` validates 12 upstream file hashes and `270` train / `62` validation records with zero cloud calls; 8 `unittest` checks, 90 `pytest` checks and `validate_repo.py` pass offline.
 6. [Build 2026 agent post-training deep dive covers the three-layer Foundry stack](#result-6-build-2026-agent-post-training-deep-dive-covers-the-three-layer-foundry-stack): the merged BRK231 and BRK232 chapter documents distillation/SFT, RFT and the Low-Level Training API, reporting `Qwen3-32B` at `86.9%` `retail_quality` (~$0.50/M tokens) versus `GPT-5.4` at `65%` ($15/M tokens) and ~$419 demo compute cost.
@@ -92,7 +92,7 @@ A GPU workbench that stays up costs the same whether or not you are typing, so t
 
 #### Managed compute cluster and job contract
 
-<div align="center"><img src="images/portal-managed-compute-cluster.png" width="900" alt="Foundry portal managed compute cluster list showing one NC96ads A100 cluster in Complete state with 0 of 4 GPUs available while a job is running."/></div>
+<div align="center"><img src="images/portal-managed-compute-cluster.png" width="900" alt="Foundry portal managed compute cluster list showing one A100 cluster in Complete state with 0 of 4 GPUs available."/></div>
 
 One A100 cluster, `Complete`, showing **0/4 GPUs available** because the job below is holding all four. Cluster state and job state are separate: a healthy cluster does not mean a running job.
 
@@ -119,13 +119,13 @@ The Details tab is the reproducibility record: job ID, status and wall-clock dur
 
 <div align="center"><img src="images/portal-job-outputs-and-env.png" width="900" alt="Foundry job Details lower panel displaying registered outputs and recorded environment variables including NCCL_P2P_DISABLE, NCCL_SHM_DISABLE, ROLLOUT_GPU_MEMORY_UTILIZATION and VERL_EXTRA_OVERRIDES."/></div>
 
-Below the inputs, the same tab lists what the job produced and every environment variable it ran with. The six values in [`configs/verified-overrides.json`](configs/verified-overrides.json) appear as recorded by the platform — `NCCL_P2P_DISABLE=1`, `NCCL_SHM_DISABLE=1`, `ROLLOUT_GPU_MEMORY_UTILIZATION=0.6`, `N_GPUS_PER_NODE=4`, `N_NODES=1` and `VERL_EXTRA_OVERRIDES`.
+Below the inputs, the same tab lists what the job produced and every environment variable it ran with. The six values in [`configs/verified-overrides.json`](configs/verified-overrides.json) appear as recorded by the platform — `NCCL_P2P_DISABLE=1`, `NCCL_SHM_DISABLE=1`, `NCCL_DEBUG=INFO`, `ROLLOUT_GPU_MEMORY_UTILIZATION=0.6`, `TRAINER_LOGGER=["console"]` and `VERL_EXTRA_OVERRIDES`.
 
 <div align="center"><img src="images/portal-job-code.png" width="900" alt="Foundry job Code tab listing the mounted startup script, trainer, dataset adapter, reward function and tool definitions."/></div>
 
 The Code tab shows what the job ran, file by file — the startup script, the trainer, the dataset adapter, the reward function and the tool definitions — making the runtime payload inspectable during validation and troubleshooting.
 
-<div align="center"><img src="images/portal-training-job-list.png" width="900" alt="Foundry training job history table showing prior short compatibility probe runs alongside completed training runs."/></div>
+<div align="center"><img src="images/portal-training-job-list.png" width="900" alt="Foundry training job history table on the Train Training tab with 8 visible rows: 6 node-probe compatibility jobs in Complete state, each under 2 m 30 s, and 2 verl-retail-grpo-1node-4gpu training jobs in Failed state; compute target Singularity.NC96ad_A100 n1, all created on 2026/8/11."/></div>
 
 Status, duration and compute target per attempt. The short `Complete` rows are compatibility probes run before the full 14-step job; their image, memory and interconnect findings are collected in [`docs/troubleshooting.md`](docs/troubleshooting.md).
 
@@ -203,7 +203,7 @@ Measured stages from the 12 August 2026 live job, in order:
 | vLLM engine start | CUDA graphs captured, `70/70` |
 | Agent-loop servers | 4 rollout servers registered |
 | Validation pass | grader scored the eval set — `acc/mean@1 = 0.05565`, minimum 2 turns per episode |
-| Rollout generation | 12m10s for the first training batch (128 prompts × 3 samples) |
+| Rollout generation | 21.1 s for the first training batch (128 prompts × 3 samples), `timing_s/gen` of step 1 |
 | Weight sync | bucketed broadcast, actor to vLLM |
 | Optimizer step | GRPO update against the LoRA adapters |
 
@@ -239,11 +239,11 @@ The 12 August 2026 job completed all 14 planned steps. The table is generated fr
 | 13 | 1399.12 | 147 989 | 2 168 | 5.9197 | 0.0557 | 0.1804 | 0.0239 |
 | 14 | 1575.99 | 149 131 | 3 130 | 6.1207 | 0.0569 | 0.2023 | 0.0554 |
 
-**Cost is stable and predictable.** Steps 1–13 average 1399.53 s — about 23 minutes per step — with a 3.34% spread between fastest and slowest, ~148 K tokens per step, and rank-to-rank sequence-length imbalance peaking at 2.27%. Step 14 costs 1575.99 s because it also runs the final validation pass; that single step is the only outlier in the sequence. End to end the training loop took **5 h 29 m 38 s**, inside a job whose total wall time was **5 h 41 m** — the difference is image pull, Ray startup, model load and artifact upload.
+**Cost is stable and predictable.** Steps 1–13 average 1399.53 s — about 23 minutes per step — with a 3.34% spread between fastest and slowest, ~148 K tokens per rank per step (about 594 K per step across the 4 ranks, `perf/total_num_tokens`), and rank-to-rank sequence-length imbalance peaking at 2.27%. Step 14 costs 1575.99 s because it also saves the final checkpoint (167.64 s, `timing_s/save_checkpoint`) and runs the final validation pass (1.87 s, `timing_s/testing`); that single step is the only outlier in the sequence. End to end the training loop took **5 h 29 m 38 s**, inside a job whose total wall time was **5 h 41 m** — the difference is image pull, Ray startup, model load and artifact upload.
 
-**Utilisation is low, and that is the design.** `perf/mfu/actor` sits between 6.08% and 6.37%. Most of each step is rollout generation, not the optimizer pass: the actor waits while vLLM samples 128 prompts × 3. Reading 6% MFU as inefficiency misreads what an RL step does.
+**Utilisation is low, and that is the design.** `perf/mfu/actor` sits between 6.08% and 6.37%. In each step the actor update takes 681–708 s (`timing_s/update_actor`) and the two log-prob passes take 326–350 s each (`timing_s/old_log_prob`, `timing_s/ref`), while vLLM samples the 128 prompts × 3 in 19–45 s (`timing_s/gen`). Reading 6% MFU as inefficiency misreads what an RL step does.
 
-**Nothing converged, and 14 steps is far too few to expect convergence.** `critic/score/mean` stays inside 0.0551–0.0577 across all 14 steps with no trend. `actor/kl_loss` climbs monotonically from 0.033 to 0.202 — the policy moving steadily away from the reference, expected, and still small against `kl_coef=0.01`. Entropy oscillates between 5.69 and 6.15 rather than collapsing: the policy is still exploring.
+**Nothing converged, and 14 steps is far too few to expect convergence.** `critic/score/mean` stays inside 0.0551–0.0577 across all 14 steps with no trend. `actor/kl_loss` climbs from 0.033 to 0.202, with dips at steps 3–5 and 11 — the policy moving steadily away from the reference, expected, and still small against `kl_coef=0.01`. Entropy oscillates between 5.69 and 6.15 rather than collapsing: the policy is still exploring.
 
 ### Result 4: Four compatibility image layers, two patches and six overrides resolve nine pre-loop failures
 
@@ -310,6 +310,25 @@ On 7 December 2026, the separate Build 2026 study was merged as [`Foundry-Agent-
 | [`evidence/run-timeline.md`](evidence/run-timeline.md) | Per compatibility attempt: what changed and which runtime stage was reached |
 
 The steady-state table and four validation numbers are generated from those files. Earlier compatibility attempts that ended before the optimizer loop emitted no metric rows; their diagnostic signatures are retained in [`docs/troubleshooting.md`](docs/troubleshooting.md). Environment identifiers are redacted; no numeric value is altered.
+
+### Time and cost
+
+| Stage | Where it ran | Time measured | Cost at list price |
+|---|---|---|---|
+| Offline tests of step 1 (`unittest`, `pytest`, `validate_repo.py`) | Your machine | under 5 seconds for the three commands | no Azure charge |
+| Offline preflight and job plan (step 3) | Your machine | not recorded | no Azure charge |
+| Compatibility image build, four layers on `acft-rft-training:15` (step 4) | Azure Container Registry quick builds | not recorded | not priced: no build time recorded |
+| Dataset upload and SDK `validate` (step 4) | Foundry project storage | not recorded | not priced: `validate` creates no compute job |
+| `hello-world` job `sdk-hello-world-a5b1` | Foundry Compute, 1 × `Standard_NC96ads_A100_v4` (4 × A100 80 GB PCIe), `polandcentral` | 7 m 38 s | 2.43 USD |
+| `quickstart-sft` job `sft-lora-862f`, LoRA SFT on `Qwen/Qwen3-14B` | Same node size and region | 2 h 09 m 52 s (2 h 04 m 48 s running) | 41.34 USD |
+| Probe jobs `node-probe-*` on the job history screenshot | Same node size and region | 1 m 25 s to 2 m 28 s each; 10 m 33 s for the 6 jobs shown | 3.36 USD |
+| Compatibility attempts 1–9 of the GRPO job | Same node size and region | attempts 2–9: 2 m 13 s to 19 m 31 s of container running time each, 55 m 39 s together; attempt 1 not recorded | 17.72 USD for the 55 m 39 s |
+| `rft-with-verl` job `verl-rft-dpactor-f3e1`, 14 GRPO steps on `Qwen/Qwen3-14B` | Same node size and region | 5 h 41 m (training loop 5 h 29 m 38 s) | 108.55 USD |
+| Metric extraction and step table (step 6) | Your machine | not recorded | no Azure charge |
+
+The priced rows add up to 9 h 04 m 42 s of node time and 173.40 USD at list price; the three SDK demo jobs alone are 7 h 58 m 30 s and 152.32 USD.
+
+Where these come from: the job names and times of the three SDK demos are the `jobName`, `duration`, `runningDuration` and `trainingLoopDuration` fields of [`evidence/sdk-demo-runs.jsonl`](evidence/sdk-demo-runs.jsonl), and the 5 h 41 m of the GRPO job also shows on the [job Details screenshot](images/portal-job-details.png). The probe-job durations are read from the [job history screenshot](images/portal-training-job-list.png), which shows part of the history. The attempt times are the `Running` column of [`evidence/run-timeline.md`](evidence/run-timeline.md), counted from the running state to the terminal state, so queueing and image pull are not in them. The node size is `computeClusterSku` in that JSONL file and the instance type `Singularity.NC96ad_A100_v4-n1` on the job Details screenshot; the probe jobs show the same NC96ad A100 instance type, [`docs/troubleshooting.md`](docs/troubleshooting.md) records the attempts on one managed NC96ads A100 v4 node, and [`evidence/compute-quota.jsonl`](evidence/compute-quota.jsonl) records the region `polandcentral` with the tested compute. The offline-test time was measured on 9 December 2026 on a Windows machine with Python 3.13.17, 3 runs of each command: at most 0.5 s for `unittest`, 3.8 s for `pytest` and 0.1 s for `validate_repo.py`; `git clone` and `pip install` were not timed. The price is the Linux pay-as-you-go list price of `Standard_NC96ads_A100_v4` in `polandcentral`, 19.1 USD per hour, from the Azure Retail Prices API, read 8 December 2026; cost = hours × that price, rounded to cents. The figures do not include storage, network, container registry builds, node time outside the recorded job and container times, or discounts; the Azure bill was not read. The ~$419 in Result 6 is the Managed Compute cost Microsoft showed for its Build 2026 demo, not a cost of these runs.
 
 ## Architecture, memory budget and interconnect
 
