@@ -376,6 +376,36 @@ def security(chinese):
 {'本轮 ACA 的 650 条请求和 624 份正式答案评分已收齐；失败和六条官方模糊标记保留。未验证：公开包装在全新订阅中的端到端部署、并发压测、Azure 以外的客户端、display: "summarized"、带工具的请求，以及客户自己的任务。评分环境版本是评分后采集，不是运行时遥测。' if chinese else 'All 650 ACA request records and grading outcomes for 624 measured answers are retained, including failures and six official ambiguous flags. Not verified: an end-to-end deployment in a fresh subscription, concurrency or load, a client outside Azure, display: "summarized", tool use, and customer tasks. Environment versions were collected after grading, not as in-run telemetry.'}'''
 
 
+def time_and_cost(chinese):
+    if chinese:
+        return """### 耗时与费用
+
+| 阶段 | 运行位置 | 实测耗时 | 按目录价计算的费用 |
+|---|---|---|---|
+| 第 1 步：四条 `--check` 命令和 63 个单元测试 | Windows，Python 3.13.17 | 不到 25 秒：2026-12-09 运行两次，分别为 21.6 秒和 21.7 秒 | 不产生 Azure 费用 |
+| 网关部署：三个 Foundry 部署和 Container Apps 上的 LiteLLM | Azure 配置工作机；Foundry 资源和 Container Apps 都在 East US 2 | 未记录 | 未记录 |
+| 客户端准备：安装依赖、重建 12 道题输入、验证一组缓存对照 | Linux 测量客户端 | 未记录 | 未记录 |
+| ACA 矩阵，650 次请求，2026-10-26 至 10-27（结果 2） | 客户端 VM `Standard_D4s_v5`、Container Apps 上的 LiteLLM（1 个副本，2 vCPU，4 GiB）和 Foundry 资源，都在 East US 2 | 从启动（23:04 UTC）到 `COMPLETED`（08:37 UTC）共 9 小时 32 分钟，其中有两段暂停没有发出请求，分别为 164 分钟和 39 分钟 | 模型 token $76.17；客户端 VM 和 Container Apps 未记录 |
+| 官方 SWE-bench Lite 评分：624 份答案和 12 道金标准，2026-10-27（结果 3） | 同一台客户端 VM 上的 Docker | 从第一条到最后一条评分日志，共 2 小时 1 分钟 | 不调用模型；客户端 VM 未记录 |
+| 2026-10-26 的直连 VM 运行（结果 1 和结果 3） | East US 2 的客户端 VM `Standard_D4s_v5`，直接调用 Foundry 资源 | `probe` 20 秒，`smoke` 1 分钟，`pilot-32k` 27 分钟后停止，`matrix` 5 小时 7 分钟，`cache` 1 小时 53 分钟 | 模型 token $67.85，各次运行见上方“每次实测”表；客户端 VM 未记录 |
+| 2026-10-24 的网关透传检查（结果 4） | Windows 客户端（PowerShell 7.6.7）、Japan East 的 Container Apps 上的 LiteLLM（1 个副本，1 CPU，2 GiB）、East US 2 的 Foundry 资源 | 50 次请求共 13 分钟 | 模型 token $0.79；Container Apps 未记录 |
+
+数据来源：650 次请求矩阵的启动、恢复和 `COMPLETED` 时间在 [run.json](evidence/gateway-cache-20261026/run.json) 和 [environment.json](evidence/gateway-cache-20261026/environment.json)；两段暂停是请求记录（[Opus](evidence/gateway-cache-20261026/responses_opus.jsonl)、[Sonnet](evidence/gateway-cache-20261026/responses_sonnet.jsonl)、[Haiku](evidence/gateway-cache-20261026/responses_haiku.jsonl)）发送时间里的空档。评分耗时来自 [`evidence/gateway-score-20261027/logs/`](evidence/gateway-score-20261027/logs/) 下的 `run_instance.log`。直连 VM 的耗时来自 [`evidence/coding-matrix-20261026/`](evidence/coding-matrix-20261026/) 下 `smoke`、`pilot-32k`、`matrix` 的 `run.json`，以及 `probe`、`cache` 的请求发送时间。2026-10-24 的耗时来自 [requests.json](evidence/requests.json) 的采集时间，客户端和网关信息来自 [provenance.json](evidence/provenance.json)。模型费用用每个响应 `usage` 里的 token 数按目录价计算，单位是美元每百万 token：2026-10-26 和 2026-10-27 的运行用 [`coding-matrix/pricing.py`](coding-matrix/pricing.py) 的价格，2026-10-26 从 Claude 的价格页读取，该文件注明 Foundry 按同样的标准价格计费；2026-10-24 的运行用 requests.json 里每个请求记录的价格。第 1 步的耗时只含四条检查和单元测试，不含克隆和 `pip install`，是为本页实测的。不包括：客户端机器、Container Apps、容器镜像仓库、存储、网络和空闲时间，本仓库都没有记录这些费用；这里的数字都没有和 Azure 账单核对。"""
+    return """### Time and cost
+
+| Stage | Where it ran | Time measured | Cost at list price |
+|---|---|---|---|
+| Step 1: four `--check` commands and 63 unit tests | Windows, Python 3.13.17 | Under 25 seconds: 21.6 s and 21.7 s in two runs on 2026-12-09 | No Azure charge |
+| Gateway setup: three Foundry deployments and LiteLLM on Container Apps | Azure configuration workstation; Foundry resource and Container Apps in East US 2 | Not recorded | Not recorded |
+| Client setup: install, rebuild the 12-problem input, check one cache pair | Linux measurement client | Not recorded | Not recorded |
+| ACA matrix, 650 requests, 2026-10-26 to 10-27 (Result 2) | Client VM `Standard_D4s_v5`, LiteLLM on Container Apps (1 replica, 2 vCPU, 4 GiB) and the Foundry resource, all in East US 2 | 9 h 32 min from start (23:04 UTC) to `COMPLETED` (08:37 UTC), including two pauses of 164 and 39 minutes with no request sent | Model tokens $76.17; client VM and Container Apps not recorded |
+| Official SWE-bench Lite grading of the 624 answers and 12 gold controls, 2026-10-27 (Result 3) | Docker on the same client VM | 2 h 1 min, from the first to the last grading log entry | No model calls; client VM not recorded |
+| Direct-VM runs of 2026-10-26 (Results 1 and 3) | Client VM `Standard_D4s_v5` in East US 2, calling the Foundry resource directly | `probe` 20 s, `smoke` 1 min, `pilot-32k` 27 min until stopped, `matrix` 5 h 7 min, `cache` 1 h 53 min | Model tokens $67.85, per run in the Measured runs table above; client VM not recorded |
+| Gateway forwarding check of 2026-10-24 (Result 4) | Windows client (PowerShell 7.6.7), LiteLLM on Container Apps in Japan East (1 replica, 1 CPU, 2 GiB), Foundry resource in East US 2 | 13 minutes for 50 requests | Model tokens $0.79; Container Apps not recorded |
+
+Where these come from: the start, resume and `COMPLETED` times of the 650-request matrix are in [run.json](evidence/gateway-cache-20261026/run.json) and [environment.json](evidence/gateway-cache-20261026/environment.json); its two pauses are the gaps in the send times of the request records ([Opus](evidence/gateway-cache-20261026/responses_opus.jsonl), [Sonnet](evidence/gateway-cache-20261026/responses_sonnet.jsonl), [Haiku](evidence/gateway-cache-20261026/responses_haiku.jsonl)). The grading time comes from the `run_instance.log` files under [`evidence/gateway-score-20261027/logs/`](evidence/gateway-score-20261027/logs/). The direct-VM times come from the `run.json` of `smoke`, `pilot-32k` and `matrix` and from the request send times of `probe` and `cache` under [`evidence/coding-matrix-20261026/`](evidence/coding-matrix-20261026/). The 2026-10-24 time comes from the capture times in [requests.json](evidence/requests.json), and its client and gateway from [provenance.json](evidence/provenance.json). Model costs are the token counts in each response's `usage` priced at list prices in USD per million tokens: for the runs of 2026-10-26 and 2026-10-27 with [`coding-matrix/pricing.py`](coding-matrix/pricing.py), read on 2026-10-26 from Claude's pricing page, which the file says Foundry bills at the same standard rates; for 2026-10-24 with the prices recorded with each request in requests.json. The step 1 time covers the four checks and the unit tests, not the clone or `pip install`, and was measured for this page. Not included: the client machines, Container Apps, the container registry, storage, network and idle time, none of which this repository records; no figure here was reconciled with an Azure invoice."""
+
+
 def links_from_docs(markup):
     markup = re.sub(r'(?<=\]\()docs/', '', markup)
     markup = re.sub(r'(?<=\]\()(?=(?:coding-matrix|gateway-cache|data|evidence|images|scripts|deploy|tests)/|NOTICE\.md)', '../', markup)
@@ -409,7 +439,7 @@ def pages(result):
         output[readme_name] = "\n\n".join([
             f"# {title}", badges, author,
             f"## {headings[0]}", render_coding.purpose(d, chinese, language),
-            f"## {headings[1]}", render_coding.results(d, result, chinese),
+            f"## {headings[1]}", render_coding.results(d, result, chinese), time_and_cost(chinese),
             f"## {headings[2]}", render_coding.steps(d, chinese),
         ])
         nav_results = (f"[English](results.md) · [复测与核验](TESTING_CN.md) · 返回 [README](../{readme_name})"

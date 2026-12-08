@@ -129,7 +129,7 @@
 
 运行器在每个题目／配置的 system 前添加确定性组标识，隔离各组缓存。各配置的题目正文相同，但组标识不同；这是受控复用，不是生产缓存命中率估计。
 
-**2026-10-26 至 10-27 批次的运行环境。** 客户端：East US 2 的 Azure VM `Standard_D4s_v5`，Ubuntu 24.04，内核 7.0.0-1017-azure，Python 3.12.3，httpx 0.28.1；与直连编码矩阵同一台 VM，只持有网关入口密钥。网关：LiteLLM 1.106.2，由 [`deploy/Dockerfile`](deploy/Dockerfile) 构建，镜像 digest `sha256:dd6f80faa9be…`，East US 2 的 Azure Container Apps 上 1 个副本（2 vCPU、4 GiB），[`config.yaml`](deploy/config.yaml) 设 `drop_params: false`、零重试。目标：上述三个 Foundry 部署，模型版本 2，GlobalStandard；响应报告 `inference_geo: global`。2026-10-26T23:04:44Z 到 2026-10-27T08:37:15Z 之间操作者停止并重启过一次客户端 VM。未采集网关运行中的遥测和网关自己的请求日志。[完整记录](evidence/gateway-cache-20261026/environment.json)；结果页有分项表格。
+**2026-10-26 至 10-27 批次的运行环境。** 客户端：East US 2 的 Azure VM `Standard_D4s_v5`，Ubuntu 24.04，内核 7.0.0-1017-azure，Python 3.12.3，httpx 0.28.1；与直连编码矩阵同一台 VM，只持有网关入口密钥。网关：LiteLLM 1.106.2，由 [`deploy/Dockerfile`](deploy/Dockerfile) 构建，镜像 digest `sha256:dd6f80faa9be…`，East US 2 的 Azure Container Apps 上 1 个副本（2 vCPU、4 GiB），[`config.yaml`](deploy/config.yaml) 设 `drop_params: false`、零重试。目标：上述三个 Foundry 部署，模型版本 2，GlobalStandard；响应报告 `inference_geo: global`。2026-10-26T23:04:44Z 到 2026-10-27T08:37:15Z 之间操作者停止并重启过两次客户端 VM。未采集网关运行中的遥测和网关自己的请求日志。[完整记录](evidence/gateway-cache-20261026/environment.json)；结果页有分项表格。
 
 **指标定义。** TTFT 对应 `timing.first_text`，是首段非空可见文字，不是元数据或思考事件；E2E 对应 `timing.end`，到响应流结束。客户端在 HTTP 发送前开始计时，不含取凭据、发送前限速等待及应用或工具执行。端到端输出速率逐请求计算 `usage.output_tokens / timing.end`，包含思考 token，再取 P50；不是中位数相除，也不是纯解码速度。费用含输入、缓存写入／读取和输出，按记录中的标价计算，不含基础设施，也不是账单。
 
@@ -333,6 +333,20 @@ Claude 的 [effort 文档](https://platform.claude.com/docs/en/build-with-claude
 | `scripts/` | 页面和图的生成器，以及 2026-10-24 的网关采集器和分析器 |
 | `tests/` | 本地和 CI 运行的离线单元测试 |
 | [`NOTICE.md`](NOTICE.md) | 第三方声明：Exercism 练习、Aider 提示词与评判、httpx 上下文文件、Azure 图标 |
+
+### 耗时与费用
+
+| 阶段 | 运行位置 | 实测耗时 | 按目录价计算的费用 |
+|---|---|---|---|
+| 第 1 步：四条 `--check` 命令和 63 个单元测试 | Windows，Python 3.13.17 | 不到 25 秒：2026-12-09 运行两次，分别为 21.6 秒和 21.7 秒 | 不产生 Azure 费用 |
+| 网关部署：三个 Foundry 部署和 Container Apps 上的 LiteLLM | Azure 配置工作机；Foundry 资源和 Container Apps 都在 East US 2 | 未记录 | 未记录 |
+| 客户端准备：安装依赖、重建 12 道题输入、验证一组缓存对照 | Linux 测量客户端 | 未记录 | 未记录 |
+| ACA 矩阵，650 次请求，2026-10-26 至 10-27（结果 2） | 客户端 VM `Standard_D4s_v5`、Container Apps 上的 LiteLLM（1 个副本，2 vCPU，4 GiB）和 Foundry 资源，都在 East US 2 | 从启动（23:04 UTC）到 `COMPLETED`（08:37 UTC）共 9 小时 32 分钟，其中有两段暂停没有发出请求，分别为 164 分钟和 39 分钟 | 模型 token $76.17；客户端 VM 和 Container Apps 未记录 |
+| 官方 SWE-bench Lite 评分：624 份答案和 12 道金标准，2026-10-27（结果 3） | 同一台客户端 VM 上的 Docker | 从第一条到最后一条评分日志，共 2 小时 1 分钟 | 不调用模型；客户端 VM 未记录 |
+| 2026-10-26 的直连 VM 运行（结果 1 和结果 3） | East US 2 的客户端 VM `Standard_D4s_v5`，直接调用 Foundry 资源 | `probe` 20 秒，`smoke` 1 分钟，`pilot-32k` 27 分钟后停止，`matrix` 5 小时 7 分钟，`cache` 1 小时 53 分钟 | 模型 token $67.85，各次运行见上方“每次实测”表；客户端 VM 未记录 |
+| 2026-10-24 的网关透传检查（结果 4） | Windows 客户端（PowerShell 7.6.7）、Japan East 的 Container Apps 上的 LiteLLM（1 个副本，1 CPU，2 GiB）、East US 2 的 Foundry 资源 | 50 次请求共 13 分钟 | 模型 token $0.79；Container Apps 未记录 |
+
+数据来源：650 次请求矩阵的启动、恢复和 `COMPLETED` 时间在 [run.json](evidence/gateway-cache-20261026/run.json) 和 [environment.json](evidence/gateway-cache-20261026/environment.json)；两段暂停是请求记录（[Opus](evidence/gateway-cache-20261026/responses_opus.jsonl)、[Sonnet](evidence/gateway-cache-20261026/responses_sonnet.jsonl)、[Haiku](evidence/gateway-cache-20261026/responses_haiku.jsonl)）发送时间里的空档。评分耗时来自 [`evidence/gateway-score-20261027/logs/`](evidence/gateway-score-20261027/logs/) 下的 `run_instance.log`。直连 VM 的耗时来自 [`evidence/coding-matrix-20261026/`](evidence/coding-matrix-20261026/) 下 `smoke`、`pilot-32k`、`matrix` 的 `run.json`，以及 `probe`、`cache` 的请求发送时间。2026-10-24 的耗时来自 [requests.json](evidence/requests.json) 的采集时间，客户端和网关信息来自 [provenance.json](evidence/provenance.json)。模型费用用每个响应 `usage` 里的 token 数按目录价计算，单位是美元每百万 token：2026-10-26 和 2026-10-27 的运行用 [`coding-matrix/pricing.py`](coding-matrix/pricing.py) 的价格，2026-10-26 从 Claude 的价格页读取，该文件注明 Foundry 按同样的标准价格计费；2026-10-24 的运行用 requests.json 里每个请求记录的价格。第 1 步的耗时只含四条检查和单元测试，不含克隆和 `pip install`，是为本页实测的。不包括：客户端机器、Container Apps、容器镜像仓库、存储、网络和空闲时间，本仓库都没有记录这些费用；这里的数字都没有和 Azure 账单核对。
 
 ## 操作步骤
 
