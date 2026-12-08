@@ -26,7 +26,7 @@ What the figure shows: the schema-first pipeline from product image and text inp
 
 Four things to know before you start:
 
-- **Date and hardware:** all GPU runs took place between 12 and 19 May 2026 on one Azure `NC40ads H100 v5` VM (1x NVIDIA H100 NVL 95 GB; Azure region not recorded) with vLLM `0.20.2`, SGLang `v0.5.9` and `v0.5.11`, `transformers 4.57.1`, `PEFT 0.19.1`, `bitsandbytes 0.43.3`, PyTorch `2.7+`, and CUDA `13.0`.
+- **Date and hardware:** all GPU runs took place between 12 and 19 May 2026 on one Azure `NC40ads H100 v5` VM (1x NVIDIA H100 NVL 95 GB; Azure region Spain Central, as recorded for the quantization tournament in [`data/benchmark/quantization/phase2_tournament_summary.json`](data/benchmark/quantization/phase2_tournament_summary.json)) with vLLM `0.20.2`, SGLang `v0.5.9` and `v0.5.11`, `transformers 4.57.1`, `PEFT 0.19.1`, `bitsandbytes 0.43.3`, PyTorch `2.7+`, and CUDA `13.0`.
 - **Dataset scope:** quality metrics use 50 public Fashionpedia validation images with no category hint in the prompt (1 image equals 2 percentage points on category accuracy). Repeat validation on at least 1,000 customer-native images before production rollout ([VALIDATION_CHECKLIST.md](VALIDATION_CHECKLIST.md)).
 - **Preview and version boundaries:** the Azure OpenAI comparison used preview Responses API `2025-04-01-preview` (as of 18 May 2026); SGLang issue `#23271` remained open and `#21512` listed multi-request VLM concurrency as not yet implemented through SGLang `v0.5.12` (as of 19 May 2026); on vLLM `0.20.2`, KV Cache FP8 (`fp8_e5m2`) and AutoRound checkpoints fail on Qwen3-VL, and NVFP4 requires Blackwell hardware.
 - **Git LFS artifacts:** 35 `.json` files (including [`schemas/product_tag.schema.json`](schemas/product_tag.schema.json) and benchmark summaries under [`data/`](data/)) are tracked with Git LFS. Run `git lfs pull` before running `scripts/validate_public_repo.py` or `scripts/smoke_openai_vlm.py`; offline `unittest` handles both materialized JSON and LFS pointers.
@@ -36,7 +36,7 @@ Four things to know before you start:
 Five results, in the order of the work:
 
 1. [Decoder fine-tuning raises detail-tag F1 from 45.53% to 78.11%](#result-1-decoder-fine-tuning-raises-detail-tag-f1-from-4553-to-7811): T1 decoder QLoRA reaches 67.99% and controlled 5-epoch BF16 Full LoRA reaches 78.11% with 100% JSON compliance, while vision-layer escalation stops at 66.79% and matched 5-epoch text full fine-tuning lands in the same band at 77.05%.
-2. [Merging the LoRA adapter cuts P50 latency by 31.6% to 33.1%](#result-2-merging-the-lora-adapter-cuts-p50-latency-by-316-to-331): across 20 steady-state runs, merged P50 is 266–269 ms versus 354 ms for runtime LoRA with no directional quality shift, and about 95% of the 88–89 ms gap comes from decode (166.7 vs 125.6 tok/s).
+2. [Merging the LoRA adapter lowers P50 latency from 354 ms to between 266 and 269 ms](#result-2-merging-the-lora-adapter-lowers-p50-latency-from-354-ms-to-between-266-and-269-ms): across 16 steady-state runs, merged P50 is 266–269 ms versus 354 ms for runtime LoRA (runtime LoRA is 31.6% to 33.1% slower) with no directional quality shift, and about 95% of the 88–89 ms gap comes from decode (166.7 vs 125.6 tok/s).
 3. [vLLM 0.20.2 outscales SGLang 0.5.11 by 3.6x in BF16 base64 serving](#result-3-vllm-0202-outscales-sglang-0511-by-36x-in-bf16-base64-serving): at concurrency 32 (short output), vLLM reaches 51.17 req/s in BF16 and 57.26 req/s in FP8 versus 14.29 req/s for SGLang, while full structured tagging at concurrency 16 yields 5.982 req/s (21,535 products/hour) in BF16 and 4.711 req/s (16,960 products/hour) in FP8.
 4. [Official FP8 ranks first among 14 quantization candidates, while dynamic FP8 fails Q2](#result-4-official-fp8-ranks-first-among-14-quantization-candidates-while-dynamic-fp8-fails-q2): Qwen official FP8 delivers 49.2% detail F1 and 284 ms P50 (cyankiwi AWQ 4-bit is second at 49.1% and 282 ms), whereas vLLM dynamic FP8 runs at 218 ms P50 but drops to 2.0% category accuracy and 0.0% detail F1.
 5. [Controlled fine-tuned Qwen3-VL-8B matches or exceeds zero-shot GPT-5.4 on detail F1 at local latency](#result-5-controlled-fine-tuned-qwen3-vl-8b-matches-or-exceeds-zero-shot-gpt-54-on-detail-f1-at-local-latency): on 50 Fashionpedia images, controlled BF16 Full LoRA (5 epochs) reaches 78.1% detail F1 at 318 ms local P50 versus 72.9% at 3364 ms for zero-shot `gpt-5.4` (`effort=none`) and 80% category accuracy (65.9% detail F1, 5094 ms) for `gpt-5.4-mini` (`effort=low`).
@@ -60,18 +60,18 @@ Where they come from: all GPU measurements come from one Azure `NC40ads H100 v5`
 
 Training only the decoder projections (`q_proj,k_proj,v_proj,o_proj,gate_proj,up_proj,down_proj`, `lora_rank=16`, `lora_alpha=32`) captured the main gain by aligning visible attributes to controlled tag names (detail precision rose from 43.04% at T0 to 79.90% at T1; sample comparisons in [docs/RESULTS.md §2.6](docs/RESULTS.md#26-real-input-examples)). At the matched 5-epoch budget on 18 May 2026, BF16 Full LoRA (78.11% detail F1) and text full fine-tuning (77.05% detail F1) fell within 1.06 pp — point estimates within N=50 noise rather than proof that one method dominates. Earlier confounded T2/T3 Full LoRA runs (17.72% and 0.80% detail F1) resulted from changing the training label generator and are retained in [docs/RESULTS.md §4.1](docs/RESULTS.md#41-fine-tuning-experiment-results) as failure-mode records.
 
-### Result 2: merging the LoRA adapter cuts P50 latency by 31.6% to 33.1%
+### Result 2: merging the LoRA adapter lowers P50 latency from 354 ms to between 266 and 269 ms
 
-On 19 May 2026, two adapters (1-epoch and 5-epoch controlled Full LoRA) were tested across two deployment paths (merged standalone checkpoint vs vLLM `--enable-lora` runtime overlay) for 5 runs each (20 steady-state points after discarding cold run 1; greedy `temperature=0` runs 2–5 produced byte-identical JSON across all 50 images).
+On 19 May 2026, two adapters (1-epoch and 5-epoch controlled Full LoRA) were tested across two deployment paths (merged standalone checkpoint vs vLLM `--enable-lora` runtime overlay) for 5 runs each (16 steady-state points after discarding cold run 1; greedy `temperature=0` runs 2–5 produced byte-identical JSON across all 50 images).
 
 | Adapter and deployment path (19 May 2026, warm runs 2–5) | Detail F1 | Non-streaming P50 (ms) | Streaming TTFT P50 (ms) | Streaming decode (tok/s) | Streaming E2E P50 (ms) | Mean output tokens |
 |---|---:|---:|---:|---:|---:|---:|
-| Full LoRA 5e — Path A: merged checkpoint | 78.78% | 269 | 22 | 166.7 | 265 | 41.4 |
+| Full LoRA 5e — Path A: merged checkpoint | 78.78% | 269 | 22 | 166.7 | 265.5 | 41.4 |
 | Full LoRA 5e — Path B: runtime LoRA | 77.13% | 354 | 27 | 125.6 | 354 | 41.7 |
 | Full LoRA 1e — Path A: merged checkpoint | 70.40% | 266 | 22 | 166.4 | 265 | 41.9 |
 | Full LoRA 1e — Path B: runtime LoRA | 71.63% | 354 | 26 | 125.6 | 353 | 42.4 |
 
-Detail F1 flipped direction across adapters (-1.65 pp on 5e, +1.23 pp on 1e), within N=50 noise. Latency favored merged checkpoints across both adapters (+31.6% on 5e, +33.1% on 1e). Streaming decomposition showed that TTFT accounted for +4–5 ms (~5% of the 88–89 ms gap) while per-token decode accounted for +84 ms (~95%, -41 tok/s or -24.6%) because each decode step runs extra low-rank `BA` multiplications across 36 layers x 7 target modules. Use merged checkpoints for single-adapter production and quantization; keep runtime LoRA only when multi-tenant hot-swapping is required ([docs/RESULTS.md §4.4.1](docs/RESULTS.md#441-merged-checkpoint-vs-runtime-lora-adapter-deployment-comparison)).
+Detail F1 flipped direction across adapters (-1.65 pp on 5e, +1.23 pp on 1e), within N=50 noise. Latency favored merged checkpoints across both adapters (runtime LoRA P50 31.6% higher on 5e and 33.1% higher on 1e). Streaming decomposition showed that TTFT accounted for +4–5 ms (~5% of the 88–89 ms gap) while per-token decode accounted for +84 ms (~95%, -41 tok/s or -24.6%) because each decode step runs extra low-rank `BA` multiplications across 36 layers x 7 target modules. Use merged checkpoints for single-adapter production and quantization; keep runtime LoRA only when multi-tenant hot-swapping is required ([docs/RESULTS.md §4.4.1](docs/RESULTS.md#441-merged-checkpoint-vs-runtime-lora-adapter-deployment-comparison)).
 
 ### Result 3: vLLM 0.20.2 outscales SGLang 0.5.11 by 3.6x in BF16 base64 serving
 
@@ -89,7 +89,7 @@ On 13 May 2026, engine scaling was measured first on a short-output (~33 tokens)
 
 Limits and vLLM ablations from the same 13 May 2026 sweep ([docs/RESULTS.md §5.2–§5.5](docs/RESULTS.md#52-sglang-issues-encountered)):
 
-- **SGLang bottlenecks:** SGLang `v0.5.9` silently ignored images (all runs discarded). SGLang `v0.5.11` fixed image reading, but `image_url` serialized downloads (issue `#23271`), flatlining at 5.7–7.0 tok/s across C1–C64 vs vLLM 40.7–869.1 tok/s; switching to base64 lifted SGLang 37x (~7 to ~257 tok/s at C32) yet left it 3.6x behind vLLM in req/s.
+- **SGLang bottlenecks:** SGLang `v0.5.9` silently ignored images (all runs discarded). SGLang `v0.5.11` fixed image reading, but `image_url` serialized downloads (issue `#23271`), flatlining at 5.7–7.0 tok/s across C1–C64 vs vLLM 40.7–869.1 tok/s; switching to base64 lifted SGLang 40x (6.4 to ~257 tok/s at C32) yet left it 3.6x behind vLLM in req/s.
 - **Short sweep vs real tagging:** FP8 beat BF16 by 35% on short outputs, but BF16 ran faster on full structured tagging (5.982 vs 4.711 req/s at C16). Size production fleets from the full structured-tagging rows, not the short sweep.
 - **vLLM knobs:** CUDA Graph + `torch.compile` outperformed `enforce-eager` by 3.8x at C1 (188.3 vs 50.0 tok/s) and 1.7x at C32 (1875.1 vs 1083.6 tok/s); warm prefix caching raised throughput +32% (4.04 to 5.34 req/s at 91.6% hit rate); resizing to 672 px used 312 prompt tokens at 37.06 req/s (C8); KV Cache FP8 (`fp8_e5m2`) crashed on startup.
 
@@ -105,7 +105,7 @@ Limits and vLLM ablations from the same 13 May 2026 sweep ([docs/RESULTS.md §5.
 | 4. BNB NF4 | BNB NF4 online | 66.0% | 47.6% | 34.7% | 636.0 | 58% | 445 | Training-focused; slower serving |
 | Rejected: vLLM dynamic FP8 | Online `--quantization fp8` | 2.0% | 0.0% | 10.0% | 2007.8 | 16% | 218 | Reject: failed Q2 quality gate |
 
-Nine additional candidates are recorded in [docs/RESULTS.md §6.2](docs/RESULTS.md#62-full-candidate-test-record-14-candidates-3-failed): MLliu6 AWQ W4A16 (`group_size=128`, 43.8% detail F1), cyankiwi AWQ 8-bit (weaker than its 4-bit variant, showing calibration quality beats bit width), two self-made AWQ builds (text-only calibration failed; multimodal calibration needs 500+ samples), and three Q0 startup failures (Vishva AutoRound-AWQ, Vishva AutoRound-GPTQ returning HTTP 400 on vLLM, and NVFP4-FP8 Dynamic lacking native FP4 kernels on H100).
+Nine additional candidates are recorded in [docs/RESULTS.md §6.2](docs/RESULTS.md#62-full-candidate-test-record-14-candidates-3-failed): MLliu6 AWQ W4A16 (`group_size=128`, 43.8% detail F1), cyankiwi AWQ 8-bit (weaker than its 4-bit variant, showing calibration quality beats bit width), four self-made AWQ builds (text-only calibration failed; multimodal calibration needs 500+ samples), and three Q0 startup failures (Vishva AutoRound-AWQ, Vishva AutoRound-GPTQ returning HTTP 400 on vLLM, and NVFP4-FP8 Dynamic lacking native FP4 kernels on H100).
 
 ### Result 5: controlled fine-tuned Qwen3-VL-8B matches or exceeds zero-shot GPT-5.4 on detail F1 at local latency
 
@@ -113,8 +113,8 @@ On 18 May 2026, Azure OpenAI Responses API (`2025-04-01-preview`) models were ev
 
 | Model and setting (18 May 2026, 50 Fashionpedia images) | Fine-tuned | JSON | Category acc. | Detail F1 | Co-garment F1 | P50 (ms) | Mean output tokens |
 |---|---|---:|---:|---:|---:|---:|---:|
-| Qwen3-VL-8B-FP8 (T0 base) | No | 100% | 64% | 45.5% | 38.4% | 852 | not recorded |
-| Qwen3-VL-8B-FP8 (T1 QLoRA, 200 img, 1e) | Yes | 100% | 64% | 68.0% | 60.1% | 885 | not recorded |
+| Qwen3-VL-8B-FP8 (T0 base) | No | 100% | 64% | 45.5% | 38.4% | 852 | 48 |
+| Qwen3-VL-8B-FP8 (T1 QLoRA, 200 img, 1e) | Yes | 100% | 64% | 68.0% | 60.1% | 885 | 41 |
 | Qwen3-VL-8B (Controlled T1 QLoRA rerun, 1e) | Yes | 100% | 78% | 68.5% | 63.2% | 410 | 42 |
 | Qwen3-VL-8B (Controlled text full fine-tune, 5e) | Yes | 100% | 76% | 77.1% | 73.7% | 315 | 42 |
 | Qwen3-VL-8B (Controlled BF16 Full LoRA, 5e) | Yes | 100% | 74% | 78.1% | 73.3% | 318 | 42 |
@@ -123,6 +123,24 @@ On 18 May 2026, Azure OpenAI Responses API (`2025-04-01-preview`) models were ev
 | `gpt-5.4-nano` (`effort=low`) | No | 100% | 58% | 64.8% | 27.6% | 4257 | 136 |
 
 Caveats: GPT-5.4 models are zero-shot over Azure OpenAI network endpoints, whereas Qwen3-VL rows are local H100 vLLM latency and fine-tuned on Fashionpedia; do not treat the P50 gap as a serving-engine benchmark. Sample-level outputs (including 25 raw predictions in [`data/gpt-vs-qwen/`](data/gpt-vs-qwen/)) and the full `effort=none/low` sweep are in [docs/RESULTS.md §11](docs/RESULTS.md#11-cross-model-comparison-qwen3-vl-vs-azure-openai-gpt-5).
+
+### Time and cost
+
+| Stage | Where it ran | Time measured | Cost at list price |
+|---|---|---|---|
+| Offline tests, 16 tests (step 1) | your machine; Python standard library only | under 1 second, measured on 8 December 2026 | no Azure charge |
+| Loading the FP8 model in vLLM (step 2) | 1 × H100 NVL 95 GB, Azure Standard_NC40ads_H100_v5 | 18.3 s in the startup log; the rest of the start-up not recorded | 0.05 USD |
+| Building the Fashionpedia JSON, 200 training and 50 validation images (step 3) | not recorded | not recorded | not priced: the machine is not recorded |
+| T1 decoder QLoRA, initial run: training and merging the adapter (step 3) | 1 × H100 NVL 95 GB, Azure Standard_NC40ads_H100_v5 | 109 s training + 226 s merge | 0.84 USD (0.27 + 0.57) |
+| Controlled text full fine-tune, 5 epochs, 125 optimizer steps (18 May 2026) | 1 × H100 NVL 95 GB, Azure Standard_NC40ads_H100_v5 | 502.4 s training | 1.27 USD |
+| Other training runs: T3 vision+decoder, controlled T1 QLoRA rerun, controlled BF16 Full LoRA 1 and 5 epochs, controlled text full fine-tune 1 epoch, confounded T2 and T3 | 1 × H100 NVL 95 GB, Azure Standard_NC40ads_H100_v5 | not recorded | 9.074 USD per hour (Spain Central) |
+| Engine benchmarks, 15 runs on 13 May 2026 (Result 3) | 1 × H100 NVL 95 GB, Azure Standard_NC40ads_H100_v5 | 24.4 minutes of requests | 3.69 USD |
+| Structured-tagging benchmark, BF16 and FP8 at concurrency 1 to 16 (Result 3) | 1 × H100 NVL 95 GB, Azure Standard_NC40ads_H100_v5 | 55.1 s of requests: 22.3 s BF16, 32.8 s FP8 | 0.14 USD |
+| Scoring the checkpoints on the 50 validation images, and merged vs runtime LoRA on 19 May 2026 (Results 1, 2 and 5) | 1 × H100 NVL 95 GB, Azure Standard_NC40ads_H100_v5 | not recorded; the files keep only the latency of each request | 9.074 USD per hour (Spain Central) |
+| Quantization tournament, 14 candidates, 16 May 2026 (Result 4) | 1 × H100 NVL 95 GB, Azure Standard_NC40ads_H100_v5, Spain Central | not recorded; the 5 Q0 smoke requests took 0.4 to 1.6 s each | 9.074 USD per hour |
+| Azure OpenAI `gpt-5.4`, `gpt-5.4-mini`, `gpt-5.4-nano` and `gpt-5-mini`, 50 images per model and setting (step 5, Result 5) | Azure OpenAI Responses API `2025-04-01-preview`; region and deployment type not recorded | not recorded | Azure OpenAI token charges; this repository records no token prices |
+
+Where these come from: the training and merge times are `train_seconds` and `merge_seconds` in [`data/public_validation_summary.json`](data/public_validation_summary.json) and `train_runtime_seconds` in [`data/gpt-vs-qwen/qwen_controlled_full_finetune_text_5e_20260518.json`](data/gpt-vs-qwen/qwen_controlled_full_finetune_text_5e_20260518.json); the model-load time is the vLLM startup log in [docs/RESULTS.md §5.6](docs/RESULTS.md#how-the-benchmarks-were-run); the benchmark times add up `wall_time_s` of the 15 files in [`data/benchmark/engine/`](data/benchmark/engine/) and `elapsed_s` in [`data/benchmark/structured_tagging/`](data/benchmark/structured_tagging/); the Q0 request times are `latency_ms` in [`data/benchmark/quantization/q0_smoke_summary.json`](data/benchmark/quantization/q0_smoke_summary.json). The VM size and the region, Spain Central, are recorded in [`data/benchmark/quantization/phase2_tournament_summary.json`](data/benchmark/quantization/phase2_tournament_summary.json) for the 16 May 2026 tournament; no other file names a region, and this page describes all GPU runs as one VM, so every price uses Spain Central. Prices are Azure Retail Prices API list prices, Linux pay-as-you-go, read on 8 December 2026: Standard_NC40ads_H100_v5 costs 9.074 USD per hour in Spain Central. The 15 engine runs started between 05:33 and 10:48 UTC on 13 May 2026; the time between them (server restarts, model loading, idle time) is not recorded and not priced. The figures do not include storage, network, model and dataset downloads, idle time, or Azure OpenAI tokens. The offline tests were timed twice with Python 3.13.17 on a Windows VM: `unittest` reported 0.183 s and 0.192 s for the 16 tests.
 
 ## Schema-first gates and production sizing
 
@@ -155,7 +173,7 @@ These steps run the offline verification locally and reproduce the Q0 smoke test
 Prerequisites:
 
 - **Hardware (steps 2–4):** 1x NVIDIA H100 NVL 95 GB (tested on Azure `NC40ads H100 v5`) or an A100 80 GB GPU with Docker and NVIDIA Container Toolkit. Step 1 needs Python only.
-- **Git LFS (steps 2–4 and `validate_public_repo.py`):** install Git LFS and run `git lfs pull` so the 35 `.json` schema and summary files contain JSON rather than 128-byte pointer stubs.
+- **Git LFS (steps 2–4 and `validate_public_repo.py`):** install Git LFS and run `git lfs pull` so the 35 `.json` schema and summary files contain JSON rather than 128–131 byte pointer stubs.
 - **Python packages:** tested with Python 3.10+ (offline tests use Python standard library only). `pip install -r requirements.txt` installs `httpx>=0.27.0`, `pillow>=10.4.0`, and `jsonschema>=4.23.0`; additional scripts also require `openai` (`batch_infer_openai_compatible.py`), `requests` (`bench_gpt_vs_qwen.py`), `datasets` (`prepare_fashionpedia_v2_dataset.py`), and `torch` + `transformers` (`probe_qwenvl_modules.py`) plus `llamafactory-cli` for step 3.
 - **Azure OpenAI (step 5 only):** an Azure OpenAI endpoint supporting Responses API `2025-04-01-preview` with deployments matching `--models` (`AOAI_ENDPOINT` and `AOAI_KEY`).
 

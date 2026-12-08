@@ -386,7 +386,7 @@ Full SFT 仍然有价值：当 adapter 容量不够，或者有更多客户真�
 | `lora_alpha` | 32 | 常见设置是 rank 的 2 倍 |
 | `lora_dropout` | 0.05 | 降低小数据过拟合 |
 | `per_device_train_batch_size` | 1 | VLM 图片输入会带来显存波动 |
-| `gradient_accumulation_steps` | 16 | 不放大单卡 batch 的情况下稳定更新 |
+| `gradient_accumulation_steps` | 8 | 不放大单卡 batch 的情况下稳定更新 |
 | `learning_rate` | 0.0001 | LoRA/QLoRA 常用起点 |
 | `cutoff_len` | 4096 | 商品打标不需要长上下文 |
 
@@ -519,7 +519,7 @@ docker run --gpus all --rm -p 8000:8000 \
 
 | Adapter | 路径 | TTFT P50 | Decode tok/s | E2E P50 | 输出 tokens |
 |---|---|---:|---:|---:|---:|
-| 5e | A merged  | **22 ms** | **166.7** | **265 ms** | 41.4 |
+| 5e | A merged  | **22 ms** | **166.7** | **265.5 ms** | 41.4 |
 | 5e | B runtime | 27 ms | 125.6 | 354 ms | 41.7 |
 | 1e | A merged  | **22 ms** | **166.4** | **265 ms** | 41.9 |
 | 1e | B runtime | 26 ms | 125.6 | 353 ms | 42.4 |
@@ -647,9 +647,9 @@ v0.5.9 的 `--enable-multimodal` 对 Qwen3-VL 无效。升级到 v0.5.11 后图�
 
 SGLang 吞吐在 ~7 tok/s 处平铺，无论并发加到多少都不涨。
 
-**验证手段：切到 base64 后 SGLang 提升 37×**
+**验证手段：切到 base64 后 SGLang 提升 40×**
 
-把同一张图片编码为 base64 嵌入请求体，消除网络下载变量后，SGLang 吞吐从 ~7 tok/s 跳到 ~257 tok/s（C32），确认了 #23271 就是根因。但即使用 base64，vLLM 在 C32 仍领先 SGLang 6.6×，说明 SGLang 的 VLM 并发调度本身也有差距（SGLang #21512 跟踪中，多请求 VLM 并发优化尚未实现）。
+把同一张图片编码为 base64 嵌入请求体，消除网络下载变量后，SGLang 吞吐从 6.4 tok/s 跳到 ~257 tok/s（C32），确认了 #23271 就是根因。但即使用 base64，vLLM 在 C32 仍领先 SGLang 6.6×，说明 SGLang 的 VLM 并发调度本身也有差距（SGLang #21512 跟踪中，多请求 VLM 并发优化尚未实现）。
 
 **SGLang 启动命令（复现用）**：
 

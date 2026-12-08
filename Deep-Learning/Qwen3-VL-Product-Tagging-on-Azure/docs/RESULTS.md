@@ -386,7 +386,7 @@ The T1 run in this repo used the following reproducible decoder QLoRA shape:
 | `lora_alpha` | 32 | 2x rank is a common starting point |
 | `lora_dropout` | 0.05 | Reduces overfitting on small datasets |
 | `per_device_train_batch_size` | 1 | VLM images create memory variance |
-| `gradient_accumulation_steps` | 16 | Stabilizes updates without large per-device batch |
+| `gradient_accumulation_steps` | 8 | Stabilizes updates without large per-device batch |
 | `learning_rate` | 0.0001 | Standard LoRA/QLoRA starting point |
 | `cutoff_len` | 4096 | Product tagging does not need long context |
 
@@ -519,7 +519,7 @@ The table above reports end-to-end latency, which conflates prefill (TTFT) and d
 
 | Adapter | Path | TTFT P50 | Decode tok/s | E2E P50 | Output tokens |
 |---|---|---:|---:|---:|---:|
-| 5e | A merged  | **22 ms** | **166.7** | **265 ms** | 41.4 |
+| 5e | A merged  | **22 ms** | **166.7** | **265.5 ms** | 41.4 |
 | 5e | B runtime | 27 ms | 125.6 | 354 ms | 41.7 |
 | 1e | A merged  | **22 ms** | **166.4** | **265 ms** | 41.9 |
 | 1e | B runtime | 26 ms | 125.6 | 353 ms | 42.4 |
@@ -647,9 +647,9 @@ Even on v0.5.11, using `image_url` (HTTP URL), SGLang's `process_mm_data_async` 
 
 SGLang throughput flatlines at ~7 tok/s regardless of concurrency.
 
-**Confirmation: switching to base64 improved SGLang by 37×**
+**Confirmation: switching to base64 improved SGLang by 40×**
 
-Encoding the same image as base64 and embedding it in the request body removed the network download variable. SGLang throughput jumped from ~7 to ~257 tok/s (C32), confirming #23271. But even with base64, vLLM led SGLang by 6.6× at C32, indicating that SGLang's VLM concurrent scheduling also has gaps (tracked in SGLang #21512, multi-request VLM concurrency listed as not yet implemented).
+Encoding the same image as base64 and embedding it in the request body removed the network download variable. SGLang throughput jumped from 6.4 to ~257 tok/s (C32), confirming #23271. But even with base64, vLLM led SGLang by 6.6× at C32, indicating that SGLang's VLM concurrent scheduling also has gaps (tracked in SGLang #21512, multi-request VLM concurrency listed as not yet implemented).
 
 **SGLang launch command for reproducibility**:
 
