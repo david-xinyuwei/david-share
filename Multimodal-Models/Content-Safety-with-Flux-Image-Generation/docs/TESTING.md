@@ -32,5 +32,5 @@ All 16 tests run offline without installing `requests` or `azure-ai-contentsafet
 
 - Live HTTP calls to Azure AI Content Safety (`/contentsafety/text:analyze`, `/contentsafety/image:analyze`, `/contentsafety/text/blocklists/*`) and Azure AI Foundry `FLUX.2-pro` (`api-version=preview`).
 - Image generation latency (`~6 s` at `512x512`, `~7 s` at `768x768`, `~19 s` at `1024x1024`) and the 5-minute blocklist propagation window.
-- Video decoding via `imageio.v3` / `pyav` on `AI-Content-Safety/sample_data/video.mp4` and GPU VRAM consumption (`34399 MiB` / `33717 MiB` observed in `Flux/images/` `nvidia-smi` screenshots) on Azure `NC40ads_H100_v5`.
+- Video decoding via `imageio.v3` / `pyav` on `AI-Content-Safety/sample_data/video.mp4` and GPU VRAM consumption (`nvidia-smi` screenshots: `20681 MiB` of `81920 MiB` on an NVIDIA A100 80GB PCIe, host `a100vm`, in `Flux/images/10.png`; `33109 MiB` of `95830 MiB` in `Flux/images/4.png`; `Flux/readme.md` names Azure `NC40ads_H100_v5`).
 - Downloading the 26,843-byte Git LFS payload for `Flux/[flux-fill+++flux-redux]+Product+Background+Change.json` and executing it inside ComfyUI.

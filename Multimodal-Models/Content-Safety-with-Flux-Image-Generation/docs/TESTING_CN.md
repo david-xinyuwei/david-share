@@ -32,5 +32,5 @@ python -m unittest discover -s tests -v
 
 - 对 Azure AI Content Safety（`/contentsafety/text:analyze`、`/contentsafety/image:analyze`、`/contentsafety/text/blocklists/*`）与 Azure AI Foundry `FLUX.2-pro`（`api-version=preview`）的真实 HTTP 调用。
 - 图像生成耗时（`512x512` 约 6 秒、`768x768` 约 7 秒、`1024x1024` 约 19 秒）以及 Blocklist 词条修改后最长 5 分钟的生效延迟。
-- 使用 `imageio.v3` / `pyav` 解码 `AI-Content-Safety/sample_data/video.mp4`，以及在 Azure `NC40ads_H100_v5` 上的 GPU 显存占用（`Flux/images/` 中 `nvidia-smi` 截图记录为 `34399 MiB` / `33717 MiB`）。
+- 使用 `imageio.v3` / `pyav` 解码 `AI-Content-Safety/sample_data/video.mp4`，以及 GPU 显存占用（`nvidia-smi` 截图：`Flux/images/10.png` 为主机 `a100vm` 上 NVIDIA A100 80GB PCIe 的 `20681 MiB` / `81920 MiB`，`Flux/images/4.png` 为 `33109 MiB` / `95830 MiB`；`Flux/readme.md` 写的是 Azure `NC40ads_H100_v5`）。
 - 拉取 `Flux/[flux-fill+++flux-redux]+Product+Background+Change.json` 的 26,843 字节 Git LFS 实体并在 ComfyUI 中执行。
