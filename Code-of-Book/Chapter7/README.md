@@ -40,10 +40,10 @@ Four untouched companion files ship in `Code-of-Book/Chapter7`. Static parsing i
 
 | Companion asset | Verified details in this folder |
 |---|---|
-| [`optimize-llama-2-gptq.ipynb`](optimize-llama-2-gptq.ipynb) | `17,424` bytes, nbformat `4.2`, Python `3.9.16` (`pytorch` kernel), `30` cells (`14` code, `16` markdown), `0` cells with saved outputs (`execution_count: null` on all `14` code cells) |
-| [`osschat-successfully.ipynb`](osschat-successfully.ipynb) | `16,351` bytes, nbformat `4.2`, Python `3.10` (`Python 3 (ipykernel)` in `/opt/miniconda/envs/assistant`), `3` cells (`3` code, `0` markdown), `3` cells with saved outputs (`execution_count`: `1`, `3`, `5`) |
+| [`optimize-llama-2-gptq.ipynb`](optimize-llama-2-gptq.ipynb) | `16,981` bytes, nbformat `4.2`, Python `3.9.16` (`pytorch` kernel), `30` cells (`14` code, `16` markdown), `0` cells with saved outputs (`execution_count: null` on all `14` code cells) |
+| [`osschat-successfully.ipynb`](osschat-successfully.ipynb) | `16,027` bytes, nbformat `4.2`, Python `3.10` (`Python 3 (ipykernel)` in `/opt/miniconda/envs/assistant`), `3` cells (`3` code, `0` markdown), `3` cells with saved outputs (`execution_count`: `1`, `3`, `5`) |
 | [`OLMchat.mp4`](OLMchat.mp4) | Git LFS pointer (`132` bytes in this checkout) referencing `2,171,304` bytes (`2.17 MB` / `2.07 MiB`, previously listed as `2.2 MB`), `oid sha256:357ce42510b7896e30d41e869071e99c801eb0ab9d4dff2f280a3c8cd1c952fb` |
-| [`requirements.txt`](requirements.txt) | `68` bytes, `8` unpinned packages: `IPython`, `gradio`, `nltk`, `numpy`, `openai`, `optimum`, `torch`, `transformers` — covers all `7` direct imports of [`osschat-successfully.ipynb`](osschat-successfully.ipynb) plus `optimum` for `to_bettertransformer()` |
+| [`requirements.txt`](requirements.txt) | `60` bytes, `8` unpinned packages: `IPython`, `gradio`, `nltk`, `numpy`, `openai`, `optimum`, `torch`, `transformers` — covers all `7` direct imports of [`osschat-successfully.ipynb`](osschat-successfully.ipynb) plus `optimum` for `to_bettertransformer()` |
 | GPTQ Cell 1 pinned installs | `5` packages installed via `!pip install`: `transformers==4.32.1`, `optimum==1.12.0`, `auto-gptq==0.4.2`, `accelerate==0.22.0`, `safetensors>=0.3.1` (`auto-gptq`, `accelerate` and `safetensors` are not listed in [`requirements.txt`](requirements.txt)) |
 
 Limit: offline verification checks JSON validity, AST syntax, LFS pointer integrity and package alignment; it does not install packages, pull the LFS video binary or measure live GPU performance.
@@ -108,6 +108,18 @@ Killing tunnel 127.0.0.1:7860 <> https://77c505f3a238ad775b.gradio.live
 ```
 
 Limit: the saved stderr proves `3` Bark generation passes completed, but the Gradio UI did not log the user prompts, audio waveforms, response texts or per-request latencies to stdout.
+
+### Time and cost
+
+| Stage | Where it ran | Time measured | Cost at list price |
+|---|---|---|---|
+| 4-bit GPTQ quantization of Llama 2 7B ([`optimize-llama-2-gptq.ipynb`](optimize-llama-2-gptq.ipynb) Cells 1 to 11) | AWS EC2 `g5.2xlarge` with 1 × NVIDIA A10G (the tutorial's note in Cell 0) | not recorded (Cell 8 leaves the duration blank: `took ~minutes.`) | no price: an AWS instance, no Azure VM size recorded |
+| FP16 and 4-bit GPTQ latency benchmark (Cells 13 to 22) | the same `g5.2xlarge` | not recorded (Cells 17 and 22 record only per-token latency, in comments: `37.49 ms/token` and `36.0 ms/token`) | no price: no Azure VM size recorded |
+| Serving the 4-bit model with TGI `1.0.3` (Cells 25 to 28) | the same `g5.2xlarge`, in Docker | not recorded (Cell 28 records only per-token latency, in prose: `22.942983 ms/token`) | no price: no Azure VM size recorded |
+| Voice chat app with local `mistral`, Whisper large-v2, Bark and Gradio ([`osschat-successfully.ipynb`](osschat-successfully.ipynb) Cells 0 to 2) | a GPU host with CUDA (`cuda:0`) and the conda env `/opt/miniconda/envs/assistant`; GPU model and VM size not recorded | not recorded (Cell 0 records only when the completion was created: 2 April 2024 12:31:58 UTC) | no price: VM size not recorded |
+| Offline tests (step 1) | your machine; measured on Windows with Python 3.13.17 | under 1 second: 0.016 to 0.026 seconds for the 18 tests, 0.163 to 0.225 seconds including Python start-up (3 runs on 8 December 2026) | no Azure charge |
+
+Where these come from: the host and GPU in the first three rows come from the tutorial's own note in Cell 0 of [`optimize-llama-2-gptq.ipynb`](optimize-llama-2-gptq.ipynb) (`g5.2xlarge AWS EC2 Instance, including an NVIDIA A10G GPU`); that notebook has `0` saved outputs, and its Cell 8 leaves out the quantization time. The only time in [`osschat-successfully.ipynb`](osschat-successfully.ipynb) is `created=1712061118` in the Cell 0 output, and its host is known only from the `cuda:0` device in the code and the `/opt/miniconda/envs/assistant` paths in the Cell 2 output. Neither notebook stores cell timing metadata. The offline test times come from 3 runs of `python -m unittest discover -s tests` on 8 December 2026. No row has an Azure list price, because neither notebook records an Azure VM size; the price list checked is the Azure Retail Prices API (Linux pay-as-you-go, read 8 December 2026). The table leaves out storage, network, idle time, model downloads from Hugging Face and any AWS charge; no Azure OpenAI tokens are involved, because the voice app calls a local `mistral` server.
 
 ## Steps
 

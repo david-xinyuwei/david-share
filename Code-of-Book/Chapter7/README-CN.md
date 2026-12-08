@@ -40,10 +40,10 @@ FP16 精度的 7B 语言模型在推理时要占用超过 12 GB 显存；不调�
 
 | 配套文件 | 本目录核验结果 |
 |---|---|
-| [`optimize-llama-2-gptq.ipynb`](optimize-llama-2-gptq.ipynb) | `17,424` 字节，nbformat `4.2`，Python `3.9.16`（`pytorch` 内核），共 `30` 个单元格（`14` 个代码、`16` 个 Markdown），`0` 个单元格保存输出（全部 `14` 个代码单元格 `execution_count: null`） |
-| [`osschat-successfully.ipynb`](osschat-successfully.ipynb) | `16,351` 字节，nbformat `4.2`，Python `3.10`（`/opt/miniconda/envs/assistant` 下的 `Python 3 (ipykernel)`），共 `3` 个单元格（`3` 个代码、`0` 个 Markdown），`3` 个单元格全部保存输出（`execution_count` 分别为 `1`、`3`、`5`） |
+| [`optimize-llama-2-gptq.ipynb`](optimize-llama-2-gptq.ipynb) | `16,981` 字节，nbformat `4.2`，Python `3.9.16`（`pytorch` 内核），共 `30` 个单元格（`14` 个代码、`16` 个 Markdown），`0` 个单元格保存输出（全部 `14` 个代码单元格 `execution_count: null`） |
+| [`osschat-successfully.ipynb`](osschat-successfully.ipynb) | `16,027` 字节，nbformat `4.2`，Python `3.10`（`/opt/miniconda/envs/assistant` 下的 `Python 3 (ipykernel)`），共 `3` 个单元格（`3` 个代码、`0` 个 Markdown），`3` 个单元格全部保存输出（`execution_count` 分别为 `1`、`3`、`5`） |
 | [`OLMchat.mp4`](OLMchat.mp4) | Git LFS 指针（当前检出为 `132` 字节），指向 `2,171,304` 字节（`2.17 MB` / `2.07 MiB`，此前简写为 `2.2 MB`），`oid sha256:357ce42510b7896e30d41e869071e99c801eb0ab9d4dff2f280a3c8cd1c952fb` |
-| [`requirements.txt`](requirements.txt) | `68` 字节，含 `8` 个未固定版本的包：`IPython`、`gradio`、`nltk`、`numpy`、`openai`、`optimum`、`torch`、`transformers` —— 覆盖 [`osschat-successfully.ipynb`](osschat-successfully.ipynb) 直接导入的全部 `7` 个包以及 `to_bettertransformer()` 所需的 `optimum` |
+| [`requirements.txt`](requirements.txt) | `60` 字节，含 `8` 个未固定版本的包：`IPython`、`gradio`、`nltk`、`numpy`、`openai`、`optimum`、`torch`、`transformers` —— 覆盖 [`osschat-successfully.ipynb`](osschat-successfully.ipynb) 直接导入的全部 `7` 个包以及 `to_bettertransformer()` 所需的 `optimum` |
 | GPTQ 第 1 号单元格固定安装 | 通过 `!pip install` 安装 `5` 个指定版本包：`transformers==4.32.1`、`optimum==1.12.0`、`auto-gptq==0.4.2`、`accelerate==0.22.0`、`safetensors>=0.3.1`（`auto-gptq`、`accelerate`、`safetensors` 未列入 [`requirements.txt`](requirements.txt)） |
 
 边界：离线校验只验证 JSON 合法性、AST 语法、LFS 指针完整性与依赖匹配，不安装第三方包、不拉取 LFS 视频本体，也不执行 GPU 实测。
@@ -108,6 +108,18 @@ Killing tunnel 127.0.0.1:7860 <> https://77c505f3a238ad775b.gradio.live
 ```
 
 边界：保存的 stderr 证明服务成功完成了 `3` 次 Bark 语音生成，但 Gradio 界面没有把用户提问、音频波形、模型文本回复和单次请求耗时打印到标准输出。
+
+### 耗时与费用
+
+| 阶段 | 运行位置 | 实测耗时 | 按目录价计算的费用 |
+|---|---|---|---|
+| Llama 2 7B 的 4-bit GPTQ 量化（[`optimize-llama-2-gptq.ipynb`](optimize-llama-2-gptq.ipynb) 第 1 至 11 号单元格） | AWS EC2 `g5.2xlarge`，1 × NVIDIA A10G（第 0 号单元格中原教程的说明） | 未记录（第 8 号单元格没写耗时数字：`took ~minutes.`） | 无法计算：这是 AWS 实例，没有记录 Azure 虚拟机规格 |
+| FP16 与 4-bit GPTQ 延迟对比（第 13 至 22 号单元格） | 同一台 `g5.2xlarge` | 未记录（第 17、22 号单元格只在注释里记录了单 token 延迟：`37.49 ms/token` 和 `36.0 ms/token`） | 无法计算：没有记录 Azure 虚拟机规格 |
+| 用 TGI `1.0.3` 部署 4-bit 模型（第 25 至 28 号单元格） | 同一台 `g5.2xlarge`，运行在 Docker 中 | 未记录（第 28 号单元格只在正文里记录了单 token 延迟：`22.942983 ms/token`） | 无法计算：没有记录 Azure 虚拟机规格 |
+| 语音对话应用：本地 `mistral`、Whisper large-v2、Bark 和 Gradio（[`osschat-successfully.ipynb`](osschat-successfully.ipynb) 第 0 至 2 号单元格） | 带 CUDA 的 GPU 主机（`cuda:0`），conda 环境 `/opt/miniconda/envs/assistant`；没有记录 GPU 型号和虚拟机规格 | 未记录（第 0 号单元格只记录了回复的生成时间：2024 年 4 月 2 日 12:31:58 UTC） | 无法计算：没有记录虚拟机规格 |
+| 离线测试（步骤 1） | 本机；在 Windows 上用 Python 3.13.17 实测 | 不到 1 秒：18 项测试用时 0.016 至 0.026 秒，含 Python 启动共 0.163 至 0.225 秒（2026 年 12 月 8 日运行 3 次） | 不产生 Azure 费用 |
+
+数据来源：前三行的主机和 GPU 来自 [`optimize-llama-2-gptq.ipynb`](optimize-llama-2-gptq.ipynb) 第 0 号单元格中原教程的说明（`g5.2xlarge AWS EC2 Instance, including an NVIDIA A10G GPU`）；这份 notebook 保存了 `0` 个输出，第 8 号单元格也没有写量化耗时。[`osschat-successfully.ipynb`](osschat-successfully.ipynb) 里唯一的时间是第 0 号单元格输出中的 `created=1712061118`，主机信息只有代码里的 `cuda:0` 设备和第 2 号单元格输出里的 `/opt/miniconda/envs/assistant` 路径。两份 notebook 都没有保存单元格计时元数据。离线测试耗时来自 2026 年 12 月 8 日运行 3 次 `python -m unittest discover -s tests` 的结果。两份 notebook 都没有记录 Azure 虚拟机规格，所以没有一行按 Azure 目录价计费；核对的价目表是 Azure Retail Prices API（Linux 按需付费，2026 年 12 月 8 日读取）。表中不含存储、网络、空闲时间、从 Hugging Face 下载模型以及 AWS 的费用；语音应用调用的是本地 `mistral` 服务，不消耗 Azure OpenAI token。
 
 ## 操作步骤
 
