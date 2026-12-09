@@ -6,6 +6,7 @@
 [![GitHub issues](https://img.shields.io/github/issues/david-xinyuwei/david-share?style=for-the-badge)](https://github.com/david-xinyuwei/david-share/issues)
 [![License](https://img.shields.io/github/license/david-xinyuwei/david-share?style=for-the-badge)](LICENSE)
 [![LinkedIn](https://img.shields.io/badge/LinkedIn-Xinyu%20Wei-0A66C2?style=for-the-badge)](https://www.linkedin.com/in/xinyu-wei-947a0b105/)
+[![WeChat Channels (视频号): 大魏聊科技](https://img.shields.io/badge/WeChat%20%E8%A7%86%E9%A2%91%E5%8F%B7-%E5%A4%A7%E9%AD%8F%E8%81%8A%E7%A7%91%E6%8A%80-07C160?style=for-the-badge&logo=wechat&logoColor=white)](#video-explainers-in-chinese-视频号)
 
 **Hands-on projects on building AI agents and on training, serving and measuring the models behind them, mostly on Azure**
 
@@ -21,6 +22,22 @@ This repository collects the hands-on work of **[Xinyu Wei (魏新宇)](https://
 - **Deep learning**: fine-tuning and reinforcement learning, inference optimization, precision and quantization, GPU selection on NVIDIA and AMD hardware, multimodal models, and one-topic algorithm explainers.
 
 Each folder is a self-contained project with its own README. Many recent projects also include the scripts, raw results and CI checks that produced their numbers.
+
+**Follow the work**: [LinkedIn](https://www.linkedin.com/in/xinyu-wei-947a0b105/) for short English posts on new results from this repository; WeChat Channels (视频号) [大魏聊科技](#video-explainers-in-chinese-视频号) for Chinese video explainers on related topics.
+
+## Video Explainers in Chinese (视频号)
+
+I also explain these topics in Chinese videos, with animation and narration, on my WeChat Channels (视频号) account **大魏聊科技**.
+
+The QR code below opens the episode *From CUDA Graph to torch.compile* (从 CUDA Graph 到 torch.compile, 43 minutes, December 2026). It follows one line of model code, `y = x × w + 2`, on an H100: the CPU launching each kernel, then CUDA Graph, then torch.compile, and finally a kernel written in CuTe DSL.
+
+<p align="center">
+<a href="https://weixin.qq.com/sph/A8XSI0JtX"><img src="./IMAGES/wechat-channels-cuda-graph-episode-qr.png" width="240" alt="WeChat Channels card of 大魏聊科技 with the QR code of the episode From CUDA Graph to torch.compile and the line 扫一扫，观看视频 (scan to watch)"></a>
+</p>
+
+If you want to watch my video explainers in Chinese, follow 大魏聊科技 on WeChat Channels: scan the QR code with WeChat to watch this episode, or search 大魏聊科技 in WeChat. The videos are in Chinese.
+
+想看我讲解的中文视频，可以关注我的视频号「大魏聊科技」：用微信扫码看这一集，或在微信里搜索「大魏聊科技」。
 
 ## 🆕 Recently Updated
 
