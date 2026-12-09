@@ -1,6 +1,6 @@
 # Chapter 7: Vision-Language Models and Computer Vision on the Edge
 
-[![Book](https://img.shields.io/badge/book-Chapter%207%20%C2%B7%20China%20Machine%20Press%202026-0078D4)](#purpose)
+[![Book](https://img.shields.io/badge/book-Chapter%207%20%C2%B7%20China%20Machine%20Press%202026-0078D4)](../README.md)
 [![Models](https://img.shields.io/badge/models-Phi--3.5--vision%20%C2%B7%20Qwen2--VL%20%C2%B7%20BiomedParse%20v2-0078D4)](#results)
 [![Hardware](https://img.shields.io/badge/hardware-A100%2080GB%20%C2%B7%20H100%2094GB%20%C2%B7%20A10%2024GB-0078D4)](#results)
 [![Committed](https://img.shields.io/badge/committed-2026--09--18-0078D4)](#purpose)
@@ -204,14 +204,14 @@ These steps run the offline test suite locally and then invoke the chapter's pas
 | 1 | local machine | fetch this chapter and run the 15 offline unit tests | `git clone`, `python -m unittest discover -s tests -v` | seconds |
 | 2 | NVIDIA GPU VM | install dependencies and run §7.1.1 passport OCR scripts | `pip install -r requirements.txt`, `python projects/Phi3-vision-Inference-on-Edge/scripts/test_qwen2vl_7b.py <passport.jpg>` | `1.27 s` to `32.94 s` per image (3-run model avg); install not recorded |
 | 3 | NVIDIA GPU VM | download §7.1.2 Burberry dataset and prepare Phi-3.5-vision fine-tuning | `python 7.1.2_burberry_download_dataset.py` | not recorded |
-| 4 | NVIDIA GPU VM (24 GB+ VRAM) | clone `microsoft/BiomedParse` and run §7.3 2D/3D fine-tuning | `python finetune_2d.py`, `python finetune_3d.py` | not recorded |
+| 4 | NVIDIA GPU VM (the book used an A10 24 GB) | clone `microsoft/BiomedParse` and run §7.3 2D/3D fine-tuning | `python finetune_2d.py`, `python finetune_3d.py` | not recorded |
 
 Prerequisites:
 
 - **Offline checks (Step 1).** Python 3 standard library only; no GPU, network, or Hugging Face account is required.
 - **Passport OCR inference (Step 2).** NVIDIA GPU (`~5 GB` VRAM for `Qwen2-VL-2B`, `6.49 GB` for `Qwen2-VL-7B-AWQ`, `15.49 GB` for `Qwen2-VL-7B FP16`; book benchmark used A100 80 GB and H100 NVL 94 GB), `qwen-vl-utils` / `accelerate` (or `vllm` for AWQ, `onnxruntime_genai` for `1phi3v.py`), and a local passport image path.
 - **Burberry fine-tuning (Step 3).** NVIDIA GPU VM (book used Azure `NC40ads_H100_v5`, H100 NVL 94 GB), `flash-attn`, Hugging Face Hub access to `DBQ/Burberry.Product.prices.United.States` and `microsoft/Phi-3.5-vision-instruct`, and a Weights & Biases (`wandb`) login.
-- **BiomedParse 2D/3D fine-tuning (Step 4).** NVIDIA GPU with at least 24 GB VRAM (book used Azure `Standard_NV36ads_A10_v5`, A10 24 GB), a clone of [microsoft/BiomedParse](https://github.com/microsoft/BiomedParse), `biomedparse_v2.ckpt` (`4.4 GB`), `hydra` / `matplotlib` (from [`projects/BiomedParse-Fine-Tuning/requirements.txt`](projects/BiomedParse-Fine-Tuning/requirements.txt)), and prepared CT-AMOS 2D PNGs or 3D NPZ volumes.
+- **BiomedParse 2D/3D fine-tuning (Step 4).** NVIDIA GPU (book used Azure `Standard_NV36ads_A10_v5`, A10 24 GB; the minimum VRAM is not recorded), a clone of [microsoft/BiomedParse](https://github.com/microsoft/BiomedParse), `biomedparse_v2.ckpt` (`4.4 GB`), `hydra` / `matplotlib` (from [`projects/BiomedParse-Fine-Tuning/requirements.txt`](projects/BiomedParse-Fine-Tuning/requirements.txt)), and prepared CT-AMOS 2D PNGs or 3D NPZ volumes.
 
 ### 1. Get the code and run the offline tests
 

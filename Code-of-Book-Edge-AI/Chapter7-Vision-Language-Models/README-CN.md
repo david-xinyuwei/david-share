@@ -1,6 +1,6 @@
 # 第 7 章 边缘端视觉语言模型与计算机视觉应用
 
-[![随书配套](https://img.shields.io/badge/%E9%9A%8F%E4%B9%A6%E9%85%8D%E5%A5%97-%E7%AC%AC7%E7%AB%A0%20%C2%B7%20%E6%9C%BA%E6%A2%B0%E5%B7%A5%E4%B8%9A%E5%87%BA%E7%89%88%E7%A4%BE%202026-0078D4)](#目的)
+[![随书配套](https://img.shields.io/badge/%E9%9A%8F%E4%B9%A6%E9%85%8D%E5%A5%97-%E7%AC%AC7%E7%AB%A0%20%C2%B7%20%E6%9C%BA%E6%A2%B0%E5%B7%A5%E4%B8%9A%E5%87%BA%E7%89%88%E7%A4%BE%202026-0078D4)](../README-CN.md)
 [![模型](https://img.shields.io/badge/%E6%A8%A1%E5%9E%8B-Phi--3.5--vision%20%C2%B7%20Qwen2--VL%20%C2%B7%20BiomedParse%20v2-0078D4)](#实现效果)
 [![硬件](https://img.shields.io/badge/%E7%A1%AC%E4%BB%B6-A100%2080GB%20%C2%B7%20H100%2094GB%20%C2%B7%20A10%2024GB-0078D4)](#实现效果)
 [![入库日期](https://img.shields.io/badge/%E5%85%A5%E5%BA%93%E6%97%A5%E6%9C%9F-2026--09--18-0078D4)](#目的)
@@ -204,14 +204,14 @@ Improvement: +16.3%
 | 1 | 本机 | 拉取本章目录并运行 15 项离线单元测试 | `git clone`、`python -m unittest discover -s tests -v` | 数秒 |
 | 2 | NVIDIA GPU 虚拟机 | 安装依赖并运行 §7.1.1 护照 OCR 脚本 | `pip install -r requirements.txt`、`python projects/Phi3-vision-Inference-on-Edge/scripts/test_qwen2vl_7b.py <passport.jpg>` | 单图 `1.27 s` 至 `32.94 s`（3 次均值）；安装用时未记录 |
 | 3 | NVIDIA GPU 虚拟机 | 下载 §7.1.2 Burberry 数据集并准备 Phi-3.5-vision 微调 | `python 7.1.2_burberry_download_dataset.py` | 未记录 |
-| 4 | NVIDIA GPU 虚拟机（24 GB+ 显存） | 克隆 `microsoft/BiomedParse` 并运行 §7.3 2D/3D 微调 | `python finetune_2d.py`、`python finetune_3d.py` | 未记录 |
+| 4 | NVIDIA GPU 虚拟机（书中用的是 A10 24 GB） | 克隆 `microsoft/BiomedParse` 并运行 §7.3 2D/3D 微调 | `python finetune_2d.py`、`python finetune_3d.py` | 未记录 |
 
 前提条件：
 
 - **离线检查（第 1 步）。** 仅需 Python 3 标准库，不需要 GPU、网络或 Hugging Face 账号。
 - **护照 OCR 推理（第 2 步）。** NVIDIA GPU（`Qwen2-VL-2B` 约 `5 GB` 显存、`Qwen2-VL-7B-AWQ` `6.49 GB`、`Qwen2-VL-7B FP16` `15.49 GB`；书中基准使用 A100 80 GB 与 H100 NVL 94 GB）、`qwen-vl-utils` / `accelerate`（AWQ 需 `vllm`，`1phi3v.py` 需 `onnxruntime_genai`）及本地护照测试图路径。
 - **Burberry 微调（第 3 步）。** NVIDIA GPU 虚拟机（书中采用 Azure `NC40ads_H100_v5`，H100 NVL 94 GB）、`flash-attn`、可访问 Hugging Face Hub 的 `DBQ/Burberry.Product.prices.United.States` 与 `microsoft/Phi-3.5-vision-instruct`，以及 Weights & Biases（`wandb`）登录凭据。
-- **BiomedParse 2D/3D 微调（第 4 步）。** 24 GB 及以上显存的 NVIDIA GPU（书中采用 Azure `Standard_NV36ads_A10_v5`，A10 24 GB）、已克隆的 [microsoft/BiomedParse](https://github.com/microsoft/BiomedParse)、`biomedparse_v2.ckpt`（`4.4 GB`）、`hydra` / `matplotlib`（见 [`projects/BiomedParse-Fine-Tuning/requirements.txt`](projects/BiomedParse-Fine-Tuning/requirements.txt)）及准备好的 CT-AMOS 2D PNG 或 3D NPZ 数据。
+- **BiomedParse 2D/3D 微调（第 4 步）。** NVIDIA GPU（书中采用 Azure `Standard_NV36ads_A10_v5`，A10 24 GB；最低显存未记录）、已克隆的 [microsoft/BiomedParse](https://github.com/microsoft/BiomedParse)、`biomedparse_v2.ckpt`（`4.4 GB`）、`hydra` / `matplotlib`（见 [`projects/BiomedParse-Fine-Tuning/requirements.txt`](projects/BiomedParse-Fine-Tuning/requirements.txt)）及准备好的 CT-AMOS 2D PNG 或 3D NPZ 数据。
 
 ### 1. 获取代码并运行离线测试
 
