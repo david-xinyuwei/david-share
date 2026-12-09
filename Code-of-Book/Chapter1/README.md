@@ -16,7 +16,7 @@ This folder holds the companion file for Chapter 1, *Understanding large languag
 
 The answers are under [Results](#results). To pull the video and run the local check, follow [Steps](#steps). What the offline tests check is in [docs/TESTING.md](docs/TESTING.md).
 
-Three things to know before you start: the book was published in September 2024, and the earliest commit recorded in this repository's current history for this folder is 15 June 2026; the companion file path `GPT-4V视频.mp4` matches the path printed in the book and is kept unchanged; and the checkout verified on 8 December 2026 holds only the 132-byte Git LFS pointer, so video duration, resolution, codec, and playback are not recorded here.
+Three things to know before you start: the book was published in September 2024, and the earliest commit recorded in this repository's current history for this folder is 15 June 2026 (`0f9ffd4b`); the companion file path `GPT-4V视频.mp4` matches the path printed in the book and is kept unchanged; and the checkout verified on 8 December 2026 holds only the 132-byte Git LFS pointer, so video duration, resolution, codec, and playback are not recorded here.
 
 ## Results
 
