@@ -527,7 +527,7 @@ rsync -av --exclude='.next' --exclude='node_modules' ./ ~/project/
 |------|------|------|------|------|
 | 向量检索 | "RAG chunk size" → kb-blob-only | 512-1024 tokens | 匹配 | 通过 |
 | 数据隔离 | "K8s deployment" → kb-tech-docs | Rolling/Blue-Green/Canary | 匹配 | 通过 |
-| 数据隔离 | "K8s deployment" → kb-blob-only | 无结果 | "找不到相关信息" | 通过 |
+| 数据隔离 | "K8s deployment" → kb-blob-only | 无结果 | "Could not find" | 通过 |
 
 ---
 

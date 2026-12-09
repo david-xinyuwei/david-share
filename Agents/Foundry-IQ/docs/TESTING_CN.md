@@ -26,7 +26,7 @@ python -m unittest discover -s tests -v
 | `DocumentBasedChunkingTests` | 2 | 第 3 级按 `# ` 将 2 章文本切为 2 个章节块；对空标题前缀抛出 `ValueError` |
 | `SemanticChunkingTests` | 4 | `cosine_similarity` 满足单位向量、正交向量和零向量恒等关系；第 4 级在 4 维示意概念向量上算出 `[0.9875, 0.3324]` 并将 3 句示例切为 2 块；不传外部向量时词袋回退逻辑能按相似度分组；非法阈值或向量数量不匹配时抛出 `ValueError` |
 | `AgenticChunkingTests` | 3 | 第 5 级在 `group_by_topic=True` 时把文章的 5 条命题归并为 2 个主题块（`dates_and_times` 含 2 条、`performance_and_returns` 含 3 条）；在 `group_by_topic=False` 时复现原代码片段逐条建块的 5 块行为；CLI 文本和 `--json` 模式均返回退出码 0 |
-| `EvidenceParityTests` | 4 | `2025-11-01-preview` 的 `activity` 数字（`1455`、`102`、`2341`、`741`、`2985`、`82`、`2796`）、`3072` 维向量、`512-1024` token 范围、`2025-12-09` 验证日期和全部 6 种知识源 `kind` 值均存在于 `docs/EXPLANATION.md` 与 `README.md`；`examples/chunking_strategies.py` 的示例输入与 `5-ways-chunking/readme.md` 一致；`README.md` 与 `README-CN.md` 报告的分块数和余弦值等于 `run_all_examples()` 的实时计算结果；所需双语 README 和 `docs/` 文件均存在 |
+| `EvidenceParityTests` | 4 | `2025-11-01-preview` 的 `activity` 数字（`1455`、`102`、`2341`、`741`、`2985`、`82`、`2796`）、`3072` 维向量、`512-1024` token 范围、`2025-12-09` 验证日期存在于 `docs/EXPLANATION.md`，全部 6 种知识源 `kind` 值同时存在于 `docs/EXPLANATION.md` 与 `README.md`；`examples/chunking_strategies.py` 的示例输入与 `5-ways-chunking/readme.md` 一致；`README.md` 与 `README-CN.md` 报告的分块数和余弦值等于 `run_all_examples()` 的实时计算结果；所需双语 README 和 `docs/` 文件均存在 |
 
 ## 未在离线测试覆盖的范围
 

@@ -87,7 +87,7 @@ Foundry IQ defines 6 Knowledge Source `kind` values. Indexed sources auto-create
 |---|---|---|---|
 | `azureBlob` | Azure Blob Storage containers | Pre-indexed (embedding configurable) | Inside Azure boundary |
 | `searchIndex` | Existing Azure AI Search index | Pre-indexed (depends on index) | Inside Azure boundary |
-| `indexedOneLake` | Microsoft Fabric Lakehouse | Pre-indexed (embedding configurable) | Inside Azure boundary |
+| `indexedOneLake` | Microsoft Fabric Lakehouse | Pre-indexed (embedding configurable) | Not specified in 2025-12-09 note |
 | `indexedSharePoint` | SharePoint indexed into AI Search | Pre-indexed (embedding configurable) | Inside Azure boundary |
 | `remoteSharePoint` | SharePoint direct query | Real-time (no indexing) | Not specified in 2025-12-09 note |
 | `web` | Grounding with Bing Search / Bing Custom Search | Real-time (no indexing) | Leaves Azure boundary (no Microsoft DPA) |

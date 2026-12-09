@@ -87,7 +87,7 @@ Foundry IQ 定义了 6 种知识源 `kind` 值。预索引知识源会自动创�
 |---|---|---|---|
 | `azureBlob` | Azure Blob Storage 容器 | 预索引（可配置向量化） | 留在 Azure 合规边界内 |
 | `searchIndex` | 现有 Azure AI Search 索引 | 预索引（取决于索引） | 留在 Azure 合规边界内 |
-| `indexedOneLake` | Microsoft Fabric Lakehouse | 预索引（可配置向量化） | 留在 Azure 合规边界内 |
+| `indexedOneLake` | Microsoft Fabric Lakehouse | 预索引（可配置向量化） | 2025-12-09 文档未标明 |
 | `indexedSharePoint` | 索引到 AI Search 的 SharePoint | 预索引（可配置向量化） | 留在 Azure 合规边界内 |
 | `remoteSharePoint` | SharePoint 直接查询 | 实时（无索引） | 2025-12-09 文档未标明 |
 | `web` | Grounding with Bing Search / Bing Custom Search | 实时（无索引） | 离开 Azure 合规边界（无 Microsoft DPA） |
