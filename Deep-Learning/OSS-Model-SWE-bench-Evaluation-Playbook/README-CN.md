@@ -133,12 +133,12 @@ SCORED_CANARY=PASS resolved=0 unresolved=1 empty=0 errors=0
 
 离线验证套件（`make validate` 与 `make test`）在不调用外部 API 或 Docker 的前提下执行 `4` 个模块共 `58` 个 `unittest` 用例，覆盖 predictions 完整性、生效配置审计、`6` 种对比合同分类、确定性清单分片、冻结争议替换（`6` 题示例中的 `4` 条争议替换后得 `3` Resolved、`50.0%`）、Shell 包装守卫、架构图复现以及 README 与 YAML 证据一致性。详见 [docs/TESTING_CN.md](docs/TESTING_CN.md)。
 
-线上运行的墙钟耗时主要由模型服务吞吐决定，而不是 harness：生成时间 ≈ 任务数 × 每题 Agent 轮次 × 每轮 tokens ÷ 服务吞吐。官方 Docker 评分与模型无关。`2026-08-01` 与 `2026-08-02` 封存运行的实测参考点：
+线上运行的墙钟耗时主要由模型服务吞吐决定，而不是 harness：生成时间 ≈ 任务数 × 每题 Agent 轮次 × 每轮 tokens ÷ 服务吞吐。官方 Docker 评分与模型无关。实测参考点：
 
 | 阶段 | 实测墙钟 |
 |---|---|
-| 单题 pipeline canary（任一平台） | 约 10 分钟 |
-| 500 题生成：MiMo-V2.5-Pro（MoE，约 1 TB FP8 权重）在单节点 8 × MI300X、TP8 | 约 5 小时 |
+| 单题 pipeline canary（任一平台） | MiMo-V2.5-Pro 上生成 `34` s + 官方评分 `24.38` s（[实现效果](#实现效果) 下链接的 Azure GPU VM canary 记录）；工具预检和总耗时未记录 |
+| 500 题生成：MiMo-V2.5-Pro（MoE，约 1 TB [FP8 权重](https://huggingface.co/XiaomiMiMo/MiMo-V2.5-Pro)）在单节点 8 × MI300X、TP8 | 约 5 小时（commit `719dd0c4` 记录） |
 
 官方 Docker 评分耗时取决于评测主机的 CPU 核数、磁盘速度、镜像缓存和 worker 数，本 Repo 未做基准测量。
 
@@ -155,7 +155,7 @@ SCORED_CANARY=PASS resolved=0 unresolved=1 empty=0 errors=0
 | 500 题生成，MiMo-V2.5-Pro | 上表写的 `8` × MI300X，TP8 | 本目录没有记录 | 未计价：没有记录 VM 规格 |
 | 冻结的 500 条 predictions 官方评分，MiMo-V2.5-Pro（`2026-08-01`） | 记录里没有写明的 Docker 主机，`--max_workers 2` | 第一轮未记录；续跑那一轮评完 `250` 个实例，用了 `2:29:13`（时:分:秒） | 未计价：没有记录主机规格 |
 
-数据来源：部署和单题各阶段的耗时取自这几份记录的 `elapsed_seconds` 字段：[实现效果](#实现效果) 下表格里链接的 Azure GPU VM canary 记录，以及 [live-foundry-direct-deepseek-v4-flash-scored-canary.yaml](examples/live-foundry-direct-deepseek-v4-flash-scored-canary.yaml)、[live-foundry-fw-glm51-scored-canary.yaml](examples/live-foundry-fw-glm51-scored-canary.yaml) 和 [live-foundry-managed-compute-scored-canary.yaml](examples/live-foundry-managed-compute-scored-canary.yaml)。表中的 Docker 主机是一台外部 `x86_64` Docker `29.1.3` 主机，这几次 canary 的 Agent 和官方评分都在它上面运行。续跑那一轮和它的 `2:29:13` 读自 [harness 终端截图](images/mimo_swebench_harness_console.png) 的进度条；那 `250` 个实例就是第一轮拉取镜像失败的实例（[live-azure-gpu-vm-mimo-v25-pro-full500.yaml](examples/live-azure-gpu-vm-mimo-v25-pro-full500.yaml) 里的 `dockerhub_429=248` 和 `image_pull_failure=2`，这份记录也写明了 `--max_workers 2`）。离线测试的耗时来自 `2026-12-09` 在原生 Windows 上运行一次 `python -m unittest discover -s tests -v`，`58` 个测试里有 `14` 个因为 [docs/TESTING_CN.md](docs/TESTING_CN.md) 列出的 Linux 专属原因失败；Linux 上的耗时没有记录。没有一行能计价：这些文件没有记录 Azure VM 规格、区域和 token 数，所以无法套用 Azure Retail Prices API 的目录价（Linux 按需付费，`2026-12-08` 读取）。上表的约 10 分钟和约 5 小时，本目录没有日志记录；500 条 predictions 的评分也没有重跑生成（`generation_rerun_for_this_result: false`）。不包含：按 token 计的费用、存储、网络、VM 空闲时间，以及 `2026-07-31` [历史未就绪记录](examples/live-foundry-managed-compute-pending.yaml) 里的那次 Managed Compute 部署。
+数据来源：部署和单题各阶段的耗时取自这几份记录的 `elapsed_seconds` 字段：[实现效果](#实现效果) 下表格里链接的 Azure GPU VM canary 记录，以及 [live-foundry-direct-deepseek-v4-flash-scored-canary.yaml](examples/live-foundry-direct-deepseek-v4-flash-scored-canary.yaml)、[live-foundry-fw-glm51-scored-canary.yaml](examples/live-foundry-fw-glm51-scored-canary.yaml) 和 [live-foundry-managed-compute-scored-canary.yaml](examples/live-foundry-managed-compute-scored-canary.yaml)。表中的 Docker 主机是一台外部 `x86_64` Docker `29.1.3` 主机，这几次 canary 的 Agent 和官方评分都在它上面运行。续跑那一轮和它的 `2:29:13` 读自 [harness 终端截图](images/mimo_swebench_harness_console.png) 的进度条；那 `250` 个实例就是第一轮拉取镜像失败的实例（[live-azure-gpu-vm-mimo-v25-pro-full500.yaml](examples/live-azure-gpu-vm-mimo-v25-pro-full500.yaml) 里的 `dockerhub_429=248` 和 `image_pull_failure=2`，这份记录也写明了 `--max_workers 2`）。离线测试的耗时来自 `2026-12-09` 在原生 Windows 上运行一次 `python -m unittest discover -s tests -v`，`58` 个测试里有 `14` 个因为 [docs/TESTING_CN.md](docs/TESTING_CN.md) 列出的 Linux 专属原因失败；Linux 上的耗时没有记录。没有一行能计价：这些文件没有记录 Azure VM 规格、区域和 token 数，所以无法套用 Azure Retail Prices API 的目录价（Linux 按需付费，`2026-12-08` 读取）。上表的约 5 小时，本目录没有日志记录（只有 commit `719dd0c4` 的提交说明写明）；500 条 predictions 的评分也没有重跑生成（`generation_rerun_for_this_result: false`）。不包含：按 token 计的费用、存储、网络、VM 空闲时间，以及 `2026-07-31` [历史未就绪记录](examples/live-foundry-managed-compute-pending.yaml) 里的那次 Managed Compute 部署。
 
 ## 对比合同与服务拓扑
 
@@ -283,9 +283,11 @@ python scripts/compare_run_contracts.py \
 | 1 | Linux `x86_64` 主机 | 获取代码、安装锁定依赖并运行离线校验与单元测试 | `git clone`、`bash scripts/setup_environment.sh`、`make validate`、`make test` | 未记录 |
 | 2 | Linux `x86_64` 主机 | 导出对应平台的端点与认证变量 | `export ENDPOINT_MODE=...`、`MODEL_API_BASE=...`、`MODEL_NAME=...` | 未记录 |
 | 3 | Linux `x86_64` 主机 | 运行工具预检与单题评分 canary | `python scripts/preflight_provider.py ...`、`bash scripts/run_scored_canary.sh` | 约 10 分钟 |
-| 4 | Linux `x86_64` 主机 | 生成全量 `500` 题补丁、校验 predictions 并审计生效配置 | `bash scripts/run_generation.sh`、`validate_predictions.py`、`audit_effective_configs.py` | 约 5 小时（MiMo-V2.5-Pro，`8` × MI300X TP8）；其他模型未记录 |
+| 4 | Linux `x86_64` 主机 | 生成全量 `500` 题补丁、校验 predictions 并审计生效配置 | `bash scripts/run_generation.sh`、`validate_predictions.py`、`audit_effective_configs.py` | 约 5 小时（MiMo-V2.5-Pro，`8` × MI300X TP8，commit `719dd0c4`）；其他模型未记录 |
 | 5 | Linux `x86_64` 主机 | 使用官方 Docker harness 评分（中断时续跑） | `python -m swebench.harness.run_evaluation ...` | 未记录 |
 | 6 | Linux `x86_64` 主机 | 对比运行合同并封存证据哈希 | `python scripts/compare_run_contracts.py ...`、`python scripts/hash_assets.py ...` | 未记录 |
+
+第 3 步的耗时是首次运行的估计，不是实测。
 
 前置条件：
 
