@@ -16,7 +16,7 @@
 
 两个问题的答案在[实现效果](#实现效果)。要拉取文件并运行本地检查，按[操作步骤](#操作步骤)操作。离线测试的检查范围见 [docs/TESTING_CN.md](docs/TESTING_CN.md)。
 
-开始之前要知道三点：该书出版于 2024 年 9 月，当前仓库历史中本目录最早可见提交为 2026 年 6 月 15 日（提交 `0f9ffd4b`）；两份配套文件的路径（`BikeBee - The Ultimate Bike Locking Solution.docx` 与 `BikeBee - The Ultimate Bike Locking Solution.pptx`）与书中一致，保持不变；2026 年 12 月 8 日核验的当前检出目录仅包含 131 字节和 132 字节的 Git LFS 指针，未拉取文档本体，因此文档页数、幻灯片页数、正文内容与 Office 渲染效果未在本页记录。
+开始之前要知道三点：该书出版于 2024 年 9 月，本目录首次提交于 2024 年 9 月 1 日（[`4a0fffcd`](https://github.com/david-xinyuwei/david-share/commit/4a0fffcd81b366b9e97b1a11a75b848d2bcc513a)，在标签 [`audio-assets-v1`](https://github.com/david-xinyuwei/david-share/tree/audio-assets-v1) 保留的早期历史中），当前分支历史从 2026 年 6 月 15 日的 `0f9ffd4b` 开始；两份配套文件的路径（`BikeBee - The Ultimate Bike Locking Solution.docx` 与 `BikeBee - The Ultimate Bike Locking Solution.pptx`）与书中一致，保持不变；2026 年 12 月 8 日核验的当前检出目录仅包含 131 字节和 132 字节的 Git LFS 指针，未拉取文档本体，因此文档页数、幻灯片页数、正文内容与 Office 渲染效果未在本页记录。
 
 ## 实现效果
 
