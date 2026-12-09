@@ -161,7 +161,7 @@ send("compute", {
 | 维度 | 容器部署（`container_configuration`） | 源码部署（`code_configuration`，preview） |
 |---|---|---|
 | 交付件与依赖 | Docker 镜像推送至 ACR；Dockerfile 内 `apt-get` 安装系统包 | `.zip`（`main.py` + `requirements.txt`）；云端 `remote_build` 或 `bundled`，无需 Docker/ACR |
-| 请求格式与构建耗时 | JSON 请求体；以 ACR tag/digest 追踪版本 | `multipart/form-data` + SHA-256 请求头；2026-05-28 实测 `creating -> active` 约 2 分钟 |
+| 请求格式与构建耗时 | JSON 请求体；以 ACR tag/digest 追踪版本 | `multipart/form-data` + SHA-256 请求头；[部署记录](skill-demos/foundry-source-deploy/README.md#deployment-evidence)中 `creating -> active` 约 2 分钟（测试日期未记录） |
 | 适用场景 | 需要系统级二进制依赖（`ffmpeg`、字体、原生库）的 Agent | 纯 Python Agent |
 
 在多 Agent 运维层面，APM（[sathik11/foundry-agent-skillpack](https://github.com/sathik11/foundry-agent-skillpack) `v0.20.0`）与 `microsoft-foundry` 技能互补：它把 9 个斜杠命令（`/plan-agent` 到 `/audit-drift`）、15 个知识技能和 1 个 Agent 角色装进 8 个目标客户端（`agent-skills`、`copilot`、`claude`、`cursor`、`windsurf`、`codex`、`gemini`、`opencode`），并以 `agent-status.json` 持久化状态。全量加载 174 个技能会引起 context rot，团队应按工作负载按需安装（选型表见 [`docs/RESULTS_CN.md`](docs/RESULTS_CN.md)）。
@@ -185,7 +185,7 @@ send("compute", {
 
 | 顺序 | 在哪里 | 做什么 | 命令 | 大约用时 |
 |---|---|---|---|---|
-| 1 | 本机 | 拉取本项目目录并运行 18 项离线测试 | `git sparse-checkout set Agents/Azure-Agent-Skills-In-Action` 后运行 `python -m unittest discover -s tests -v` | 5 秒以内 |
+| 1 | 本机 | 拉取本项目目录并运行 18 项离线测试 | `git sparse-checkout set Agents/Azure-Agent-Skills-In-Action` 后运行 `python -m unittest discover -s tests -v` | 测试：1 秒以内（[实测](docs/TESTING_CN.md#离线测试)）；拉取：未记录 |
 | 2 | 本机 | 在 Coding Agent 中安装 Azure Skills 插件 | `apm install microsoft/azure-skills`（或安装 VS Code Azure MCP 扩展） | 未记录 |
 | 3 | 本机 | 对自己的订阅跑 63 个 Azure MCP 工具的只读评估 | 修改 `scripts/run_full_value_evaluation.js` 中的 `SUB`，然后执行 `node scripts/run_full_value_evaluation.js` | 约 64 秒 |
 | 4 | 本机（可选） | 复核上游技能数量或重新生成 PNG 架构图 | `git clone --depth=1 ...` 或 `python images/generate_diagrams.py` | 未记录 |

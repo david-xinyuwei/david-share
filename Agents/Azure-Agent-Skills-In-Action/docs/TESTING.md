@@ -18,7 +18,7 @@ This page documents what each check in this repository verifies, what the offlin
 python -m unittest discover -s tests -v
 ```
 
-The 18 tests make no network calls, start no MCP server, and require no third-party Python packages.
+The 18 tests make no network calls, start no MCP server, and require no third-party Python packages. Measured on 2026-12-09 on a Windows VM with Python 3.13: 3 runs of the command above took 0.47 s to 0.86 s from start to exit, and unittest reported 0.09 s to 0.45 s.
 
 | Test class | Tests | What it asserts |
 |---|---|---|

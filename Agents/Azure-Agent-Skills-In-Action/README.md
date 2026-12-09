@@ -161,7 +161,7 @@ For Foundry Hosted Agents, Microsoft Learn ([Deploy a hosted agent from source c
 | Dimension | Container Deploy (`container_configuration`) | Source Code Deploy (`code_configuration`, preview) |
 |---|---|---|
 | Artifact and dependencies | Docker image pushed to ACR; system packages via `apt-get` in Dockerfile | `.zip` (`main.py` + `requirements.txt`); cloud `remote_build` or `bundled`, no Docker/ACR |
-| Request format and build time | JSON body; version tracked by ACR tag/digest | `multipart/form-data` with SHA-256 header; `creating -> active` in about 2 minutes in the 2026-05-28 test |
+| Request format and build time | JSON body; version tracked by ACR tag/digest | `multipart/form-data` with SHA-256 header; `creating -> active` in about 2 minutes in the [recorded deployment](skill-demos/foundry-source-deploy/README.md#deployment-evidence) (test date not recorded) |
 | Fit | Agents needing OS binaries (`ffmpeg`, fonts, native libs) | Pure Python agents |
 
 At fleet scale, APM ([sathik11/foundry-agent-skillpack](https://github.com/sathik11/foundry-agent-skillpack) `v0.20.0`) complements the `microsoft-foundry` skill by installing 9 slash commands (`/plan-agent` through `/audit-drift`), 15 knowledge skills, and 1 persona across 8 agent targets (`agent-skills`, `copilot`, `claude`, `cursor`, `windsurf`, `codex`, `gemini`, `opencode`), backed by durable `agent-status.json`. Because loading all 174 skills causes context rot, teams should install only the skill subset matching their workload (decision table in [`docs/RESULTS.md`](docs/RESULTS.md)).
@@ -185,7 +185,7 @@ These steps reproduce the offline checks on any machine and the live 63-tool Azu
 
 | Order | Where | What | Command | Takes about |
 |---|---|---|---|---|
-| 1 | your machine | get the folder and run the 18 offline tests | `git sparse-checkout set Agents/Azure-Agent-Skills-In-Action` then `python -m unittest discover -s tests -v` | under 5 seconds |
+| 1 | your machine | get the folder and run the 18 offline tests | `git sparse-checkout set Agents/Azure-Agent-Skills-In-Action` then `python -m unittest discover -s tests -v` | tests: under 1 second ([measured](docs/TESTING.md#offline-tests)); checkout: not recorded |
 | 2 | your machine | install the Azure Skills plugin in your coding agent | `apm install microsoft/azure-skills` (or install VS Code Azure MCP Extension) | not recorded |
 | 3 | your machine | run the 63-tool read-only Azure MCP evaluation against your subscription | edit `SUB` in `scripts/run_full_value_evaluation.js`, then `node scripts/run_full_value_evaluation.js` | about 64 seconds |
 | 4 | your machine (optional) | recount upstream skills or regenerate PNG diagrams | `git clone --depth=1 ...` or `python images/generate_diagrams.py` | not recorded |
