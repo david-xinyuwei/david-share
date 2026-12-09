@@ -1,6 +1,6 @@
 # Chapter 4: Local RAG with Ollama, LlamaIndex and Chroma, and Chat Fine-Tuning Data
 
-[![Book](https://img.shields.io/badge/book-Chapter%204%20%C2%B7%20China%20Machine%20Press%202024-0078D4)](#purpose)
+[![Book](https://img.shields.io/badge/book-Chapter%204%20%C2%B7%20China%20Machine%20Press%202024-0078D4)](../README.md)
 [![RAG stack](https://img.shields.io/badge/RAG-Ollama%20%C2%B7%20LlamaIndex%20%C2%B7%20Chroma-0078D4)](#results)
 [![Recorded](https://img.shields.io/badge/recorded-2024--03--30-0078D4)](#results)
 [![Offline tests](https://img.shields.io/badge/offline%20tests-14%20unittest-0078D4)](docs/TESTING.md)

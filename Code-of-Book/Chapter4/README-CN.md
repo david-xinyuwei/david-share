@@ -1,6 +1,6 @@
 # 第 4 章：基于 Ollama、LlamaIndex 与 Chroma 的本地 RAG 及对话微调数据
 
-[![图书](https://img.shields.io/badge/%E5%9B%BE%E4%B9%A6-%E7%AC%AC%204%20%E7%AB%A0%20%C2%B7%20%E6%9C%BA%E6%A2%B0%E5%B7%A5%E4%B8%9A%E5%87%BA%E7%89%88%E7%A4%BE%202024-0078D4)](#目的)
+[![图书](https://img.shields.io/badge/%E5%9B%BE%E4%B9%A6-%E7%AC%AC%204%20%E7%AB%A0%20%C2%B7%20%E6%9C%BA%E6%A2%B0%E5%B7%A5%E4%B8%9A%E5%87%BA%E7%89%88%E7%A4%BE%202024-0078D4)](../README_CN.md)
 [![RAG 栈](https://img.shields.io/badge/RAG-Ollama%20%C2%B7%20LlamaIndex%20%C2%B7%20Chroma-0078D4)](#实现效果)
 [![实测日期](https://img.shields.io/badge/%E5%AE%9E%E6%B5%8B%E6%97%A5%E6%9C%9F-2024--03--30-0078D4)](#实现效果)
 [![离线测试](https://img.shields.io/badge/%E7%A6%BB%E7%BA%BF%E6%B5%8B%E8%AF%95-14%20%E9%A1%B9%20unittest-0078D4)](docs/TESTING_CN.md)
