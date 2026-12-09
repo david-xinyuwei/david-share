@@ -206,7 +206,7 @@ These steps repeat the test in your own Foundry project. They create five hosted
 | 2 | your PC | sign in, set four variables | `az login` | 2 minutes |
 | 3 | your PC | fetch Microsoft's BRK240 sample at the tested commit | `pwsh -File scripts/get_brk240.ps1` | 1 minute |
 | 4 | Foundry | deploy the five hosted agents and check their settings | `python scripts/deploy_agents.py`, `python scripts/show_versions.py` | 3 minutes |
-| 5 | Foundry | time new sessions, the service's split, resume after idle, and the client's connection | `python scripts/measure_cold.py`, `measure_latency_headers.py`, `resume_test.py`, `connection_probe.py` | 30 minutes |
+| 5 | Foundry | time new sessions, the service's split, resume after idle, and the client's connection | `python scripts/measure_cold.py`, `measure_latency_headers.py`, `resume_test.py`, `connection_probe.py` | 35 minutes |
 | 6 | Foundry | create the harness agent and run its turns | `python scripts/harness_connection.py`, `harness_setup.py`, `harness_measure.py` | 60 minutes, mostly waiting |
 | 7 | your PC | turn the rows into numbers | `python scripts/analyze.py` | seconds |
 | 8 | Foundry | remove what the steps created | `python scripts/remove_test_resources.py --delete` | 1 minute |

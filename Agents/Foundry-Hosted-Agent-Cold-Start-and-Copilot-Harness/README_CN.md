@@ -206,7 +206,7 @@ harness 智能体的每一轮都按 Learn 的要求，带着对话（conversatio
 | 2 | 你的电脑 | 登录，设置四个变量 | `az login` | 2 分钟 |
 | 3 | 你的电脑 | 按测试用的提交获取微软 BRK240 样例 | `pwsh -File scripts/get_brk240.ps1` | 1 分钟 |
 | 4 | Foundry | 部署 5 个 hosted agent 并核对配置 | `python scripts/deploy_agents.py`、`python scripts/show_versions.py` | 3 分钟 |
-| 5 | Foundry | 计时新会话、服务端分段、空闲后恢复和客户端连接 | `python scripts/measure_cold.py`、`measure_latency_headers.py`、`resume_test.py`、`connection_probe.py` | 30 分钟 |
+| 5 | Foundry | 计时新会话、服务端分段、空闲后恢复和客户端连接 | `python scripts/measure_cold.py`、`measure_latency_headers.py`、`resume_test.py`、`connection_probe.py` | 35 分钟 |
 | 6 | Foundry | 创建 harness 智能体并跑它的各轮 | `python scripts/harness_connection.py`、`harness_setup.py`、`harness_measure.py` | 60 分钟，大部分在等待 |
 | 7 | 你的电脑 | 把逐请求记录汇总成数字 | `python scripts/analyze.py` | 几秒 |
 | 8 | Foundry | 删除这些步骤创建的东西 | `python scripts/remove_test_resources.py --delete` | 1 分钟 |
