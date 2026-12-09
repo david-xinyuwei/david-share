@@ -93,17 +93,17 @@ Limits: `docs/EXPLANATION.md` shows inference from `checkpoint-epoch10` (`images
 
 From the `Phi-3.5-MoE-instruct` `config.json` parameters listed in [`docs/EXPLANATION.md`](docs/EXPLANATION.md) (`PhiMoEForCausalLM`, `32` layers, `hidden_size=4096`, `intermediate_size=6400`, `32` attention heads, `8` KV heads, `16` local experts with `2` active per token, `vocab_size=32064`, `max_position_embeddings=131072` with `longrope`, SwiGLU experts `w1`/`w2`/`w3`), [`examples/phi_model_specs.py`](examples/phi_model_specs.py) computes `41,873,153,344` total parameters (`41.87B`, reported as `41.9B`) and `6,640,999,744` active parameters per token (`6.64B`, reported as `6.6B`, `15.86%` active). In `bfloat16`, static weights alone require `83.75 GB` (`77.99 GiB`), exceeding a single `80 GB` GPU; 4-bit AWQ (`group_size=128`, `4.15625` bpp) lowers static weights to `21.75 GB` (`20.26 GiB`).
 
-<img src="images/wx-c70a2cccdf05.webp" width="900" alt="The Kaitchup memory and throughput table for Microsoft Phi-3.5-MoE-instruct (41.9B total, 6.6B active) on A100 80GB: Transformers bf16 82.6 GB, Transformers bitsandbytes 4-bit 26.8 GB at 13 tok/s, vLLM bf16 OOM, vLLM AWQ 4-bit 26.5 GB at 36 tok/s, Transformers QLoRA 36.3 GB.">
+<img src="images/wx-c70a2cccdf05.webp" width="900" alt="nvidia-smi on h100vm at Mon Aug 26 10:22:05 2024 in the phi3.5-sft environment: one NVIDIA H100 NVL with 52565 MiB of 95830 MiB used (python process 52016 MiB), 71 percent GPU utilization, 261W of 400W.">
 
-| Framework or quantization (`Phi-3.5-MoE-instruct`) | Recorded memory (`images/wx-c70a2cccdf05.webp`) | Workload mode | Throughput on A100 80 GB |
+| Framework or quantization (`Phi-3.5-MoE-instruct`) | Recorded memory ([`images/wx-c70a2cccdf05.webp`](images/wx-c70a2cccdf05.webp)) | Workload mode | Throughput |
 |---|---|---|---|
-| `Transformers (bfloat16)` | `82.6 GB` | Inference | Exceeds `80 GB` single GPU |
-| `vLLM (bfloat16)` | `OOM` | Inference | Not runnable on `1× 80 GB` |
-| `Transformers + bitsandbytes (4-bit)` | `26.8 GB` | Inference | `13` tokens/sec |
-| `vLLM (AWQ 4-bit)` | `26.5 GB` | Inference | `36` tokens/sec |
-| `Transformers + QLoRA (bs=1, lr=1e-4)` | `36.3 GB` | Fine-tuning | Fits on `1× H100` / `80 GB` GPU |
+| `Transformers (bfloat16)` | not recorded | Inference | Exceeds `80 GB` single GPU |
+| `vLLM (bfloat16)` | not recorded | Inference | Not runnable on `1× 80 GB` |
+| `Transformers + bitsandbytes (4-bit)` | not recorded | Inference | not recorded |
+| `vLLM (AWQ 4-bit)` | not recorded | Inference | not recorded |
+| `Transformers + QLoRA (bs=1, lr=1e-4)` | `52,565 MiB` (`1× H100 NVL`) | Fine-tuning | Fits on `1× H100` / `80 GB` GPU |
 
-Limits: the table image comes from The Kaitchup (`kaitchup.substack.com`, on A100 80 GB) embedded in [`docs/EXPLANATION.md`](docs/EXPLANATION.md); the article provides the 4-bit NF4 QLoRA listing targeting `k_proj`, `q_proj`, `v_proj`, `o_proj`, `gate_proj`, `down_proj`, `up_proj`, `gate`, `w1`, `w2`, `w3` (`r=16`, `batch_size=1`, `gradient_accumulation_steps=32`, `1` epoch, `max_seq_length=512`) on `timdettmers/openassistant-guanaco`, without a logged loss table.
+Limits: the screenshot is the `nvidia-smi` output that [`docs/EXPLANATION.md`](docs/EXPLANATION.md) shows under "With QLoRA, it can be done on a single H100 GPU."; memory and throughput of the four inference rows were not recorded; the article provides the 4-bit NF4 QLoRA listing targeting `k_proj`, `q_proj`, `v_proj`, `o_proj`, `gate_proj`, `down_proj`, `up_proj`, `gate`, `w1`, `w2`, `w3` (`r=16`, `batch_size=1`, `gradient_accumulation_steps=32`, `1` epoch, `max_seq_length=512`) on `timdettmers/openassistant-guanaco`, without a logged loss table.
 
 ### Result 4: Phi-3.5-mini-instruct QLoRA fine-tuning for chat and Python code
 
@@ -112,11 +112,11 @@ Alongside `Phi-3.5-MoE-instruct` (`41.9B`) and `Phi-3.5-vision-instruct` (`4.15B
 | Phi-3.5-mini QLoRA task | Dataset | Effective batch size | Epochs and steps | Measured outcome (`images/phi35_sft_*.png` & `docs/EXPLANATION.md`) |
 |---|---|---|---|---|
 | General chat SFT | `timdettmers/openassistant-guanaco` | `32` (`8 × 4`) | `1` epoch (steps not logged) | Config listing only; loss table not recorded |
-| Python code SFT | `iamtarun/python_code_instructions_18k_alpaca` (`10%` eval split) | `128` (`32 × 4`) | `3` epochs, `393` steps (`1` h `4` min `45` s) | `51,923 MiB` on `1× H100 NVL`; `train_loss=0.716369`; step `25` -> `375` eval loss `0.677638` -> `0.304641`; `checkpoint-393` outputs `sum_of_numbers()` |
+| Python code SFT | `iamtarun/python_code_instructions_18k_alpaca` (`10%` eval split) | `128` (`32 × 4`) | `3` epochs, `393` steps (`1` h `4` min `45` s) | `51,923 MiB` on `1× H100 NVL`; step `25` -> `375` eval loss `0.677638` -> `0.304641`; `checkpoint-393` outputs `sum_of_numbers()` |
 
 <img src="images/phi35_sft_gpu.png" width="900" alt="nvidia-smi output during Phi-3.5-mini coding QLoRA SFT on a single NVIDIA H100 NVL: 51923 MiB of 95830 MiB used (python process 51630 MiB), 98 percent GPU utilization, 395W.">
 
-<img src="images/phi35_sft_results.png" width="900" alt="Phi-3.5-mini coding QLoRA SFT log: 393 steps in 1 hour 4 minutes 45 seconds, training loss falling from 0.864000 at step 25 to 0.299200 at step 375, validation loss falling from 0.677638 to 0.304641, final TrainOutput train_loss 0.716369.">
+<img src="images/phi35_sft_results.png" width="900" alt="Phi-3.5-mini coding QLoRA SFT log: 393 steps in 1 hour 4 minutes 45 seconds, training loss falling from 0.864000 at step 25 to 0.299200 at step 375, validation loss falling from 0.677638 to 0.304641.">
 
 Limits: the inference test prints a working `sum_of_numbers()` function for `1` to `100` (`images/phi35_sft_inference.png`), then continues generating a second Alpaca `Prompt:` block because sampling ran to `max_length=500`.
 
@@ -176,7 +176,7 @@ These steps run the offline checks and worked calculations on any machine, then 
 Prerequisites:
 
 - **Offline tests and calculator (Steps 1–2).** Python `3.10` or newer (standard library only; no GPU, network, or Azure account required). Tested on Python `3.13`.
-- **GPU hardware (Step 3).** `1× H100` or `A100` `80 GB` GPU for Phi-4 Auto-Round quantization (`25,563 MiB`), Phi-4 4-bit vLLM inference (`11,843 MiB` total VRAM), Phi-3.5-MoE QLoRA (`36.3 GB`), or Phi-3.5-mini QLoRA (`51,923 MiB`); `2× H100 NVL` GPUs for Phi-4 `bf16` full fine-tuning (`68,604 MiB` + `75,616 MiB`).
+- **GPU hardware (Step 3).** `1× H100` or `A100` `80 GB` GPU for Phi-4 Auto-Round quantization (`25,563 MiB`), Phi-4 4-bit vLLM inference (`11,843 MiB` total VRAM), Phi-3.5-MoE QLoRA (`52,565 MiB` in [`images/wx-c70a2cccdf05.webp`](images/wx-c70a2cccdf05.webp)), or Phi-3.5-mini QLoRA (`51,923 MiB`); `2× H100 NVL` GPUs for Phi-4 `bf16` full fine-tuning (`68,604 MiB` + `75,616 MiB`).
 - **Python packages (Step 3, as of the original records).** `torch`, `transformers` (`4.43.3` recorded for Phi-3.5-MoE), `accelerate`, `datasets`, `peft`, `trl`, `bitsandbytes`, `auto_round`, `vllm`, `optimum`, `autoawq`, `pandas`, and `scikit-learn`.
 - **Datasets (Step 3).** Public Hugging Face datasets `timdettmers/openassistant-guanaco`, `iamtarun/python_code_instructions_18k_alpaca`, and `c4`. Phi-4 full fine-tuning reads a private local file (`/root/Phi3.5_20241031_1question.csv`) not stored in this repository; provide your own `Question,Answer` CSV.
 
@@ -233,7 +233,7 @@ All GPU code listings remain verbatim in [`docs/EXPLANATION.md`](docs/EXPLANATIO
 |---|---|
 | `Warning: Unable to resolve hostname to a (local) address. Using the loopback address as fallback` (vLLM Gloo log) | Set `GLOO_SOCKET_IFNAME` to the local network interface name before starting vLLM |
 | `If out-of-memory error occurs during cudagraph capture` (vLLM log) | Lower `gpu_memory_utilization` or `max_num_seqs`, or pass `enforce_eager=True` / `--enforce-eager` |
-| `OOM` loading `Phi-3.5-MoE-instruct` in `bfloat16` on an `80 GB` GPU (`82.6 GB` in `images/wx-c70a2cccdf05.webp`) | Switch to 4-bit quantized inference (`AWQ 4-bit` at `26.5 GB` or `bitsandbytes 4-bit` at `26.8 GB`) or 4-bit QLoRA (`36.3 GB`) |
+| `OOM` loading `Phi-3.5-MoE-instruct` in `bfloat16` on an `80 GB` GPU (the `bfloat16` weights alone are `83.75 GB`, [`examples/phi_model_specs.py`](examples/phi_model_specs.py)) | Switch to 4-bit quantized inference (`AWQ 4-bit` or `bitsandbytes 4-bit`) or 4-bit QLoRA (`52,565 MiB` on `1× H100 NVL` in [`images/wx-c70a2cccdf05.webp`](images/wx-c70a2cccdf05.webp)) |
 | `NameError` for `compute_dtype`, `attn_implementation`, `BitsAndBytesConfig`, `LoraConfig`, or `SFTTrainer` | The listings in `docs/EXPLANATION.md` omit top-level imports and helper variables; import `torch`, `datasets`, `transformers`, `peft`, `trl`, `pandas`, `sklearn` and set `compute_dtype` and `attn_implementation` before running |
 | `FileNotFoundError` for `/root/Phi3.5_20241031_1question.csv` or `/root/phi4-Instruct-AutoRound-GPTQ-4bit` | Replace the author's `/root/...` paths with your own `Question,Answer` CSV or local quantized checkpoint directory |
 | Garbled or non-stopping generation after Phi-4 full fine-tuning | Re-register `additional_special_tokens` (`<|system|>`, `<|user|>`, `<|assistant|>`, `<|endoftext|>`) and call `model.resize_token_embeddings(len(tokenizer))` before inference, as shown in `docs/EXPLANATION.md` |

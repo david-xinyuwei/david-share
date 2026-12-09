@@ -93,17 +93,17 @@ Phi-4 采用 `40` 层 decoder-only Transformer 与全注意力机制（不再沿
 
 基于 [`docs/EXPLANATION_CN.md`](docs/EXPLANATION_CN.md) 列出的 `Phi-3.5-MoE-instruct` `config.json` 字段（`PhiMoEForCausalLM`、`32` 层、`hidden_size=4096`、`intermediate_size=6400`、`32` 个注意力头、`8` 个 KV 头、`16` 个本地专家且每 token 激活 `2` 个、`vocab_size=32064`、`max_position_embeddings=131072` 配 `longrope`、SwiGLU 专家层 `w1`/`w2`/`w3`），[`examples/phi_model_specs.py`](examples/phi_model_specs.py) 精确算出总参数 `41,873,153,344`（`41.87B`，记为 `41.9B`），单 token 活跃参数 `6,640,999,744`（`6.64B`，记为 `6.6B`，占比 `15.86%`）。`bfloat16` 静态权重即需 `83.75 GB`（`77.99 GiB`），超出单张 `80 GB` 显存；4-bit AWQ（`group_size=128`、`4.15625` bpp）将静态权重降至 `21.75 GB`（`20.26 GiB`）。
 
-<img src="images/wx-c70a2cccdf05.webp" width="900" alt="The Kaitchup 测得的 Microsoft Phi-3.5-MoE-instruct（总参数 41.9B、活跃 6.6B）在 A100 80GB 上的显存与吞吐表：Transformers bf16 82.6 GB，Transformers bitsandbytes 4-bit 26.8 GB、13 tok/s，vLLM bf16 OOM，vLLM AWQ 4-bit 26.5 GB、36 tok/s，Transformers QLoRA 36.3 GB。">
+<img src="images/wx-c70a2cccdf05.webp" width="900" alt="h100vm 上 phi3.5-sft 环境的 nvidia-smi 截图（Mon Aug 26 10:22:05 2024）：1 张 NVIDIA H100 NVL 占用 52565 MiB / 95830 MiB（python 进程 52016 MiB），GPU 利用率 71%，功耗 261W / 400W。">
 
-| 框架或量化方案（`Phi-3.5-MoE-instruct`） | 记录显存（`images/wx-c70a2cccdf05.webp`） | 工作负载 | A100 80 GB 吞吐 |
+| 框架或量化方案（`Phi-3.5-MoE-instruct`） | 记录显存（[`images/wx-c70a2cccdf05.webp`](images/wx-c70a2cccdf05.webp)） | 工作负载 | 吞吐 |
 |---|---|---|---|
-| `Transformers (bfloat16)` | `82.6 GB` | 推理 | 超出单张 `80 GB` GPU |
-| `vLLM (bfloat16)` | `OOM` | 推理 | 单张 `80 GB` 无法运行 |
-| `Transformers + bitsandbytes (4-bit)` | `26.8 GB` | 推理 | `13` tokens/sec |
-| `vLLM (AWQ 4-bit)` | `26.5 GB` | 推理 | `36` tokens/sec |
-| `Transformers + QLoRA (bs=1, lr=1e-4)` | `36.3 GB` | 微调 | 单张 `H100` / `80 GB` GPU 可运行 |
+| `Transformers (bfloat16)` | 未记录 | 推理 | 超出单张 `80 GB` GPU |
+| `vLLM (bfloat16)` | 未记录 | 推理 | 单张 `80 GB` 无法运行 |
+| `Transformers + bitsandbytes (4-bit)` | 未记录 | 推理 | 未记录 |
+| `vLLM (AWQ 4-bit)` | 未记录 | 推理 | 未记录 |
+| `Transformers + QLoRA (bs=1, lr=1e-4)` | `52,565 MiB`（`1× H100 NVL`） | 微调 | 单张 `H100` / `80 GB` GPU 可运行 |
 
-局限：该表截图源自嵌入 [`docs/EXPLANATION_CN.md`](docs/EXPLANATION_CN.md) 的 The Kaitchup（`kaitchup.substack.com`，A100 80 GB 实测）；原文给出了针对 `k_proj`、`q_proj`、`v_proj`、`o_proj`、`gate_proj`、`down_proj`、`up_proj`、`gate`、`w1`、`w2`、`w3` 的 4-bit NF4 QLoRA 配置（`r=16`、`batch_size=1`、`gradient_accumulation_steps=32`、`1` epoch、`max_seq_length=512`，数据集 `timdettmers/openassistant-guanaco`），未附训练损失表。
+局限：该截图是 [`docs/EXPLANATION_CN.md`](docs/EXPLANATION_CN.md) 在“用 QLoRA，单张 H100 GPU 就能完成。”下方给出的 `nvidia-smi` 输出；四个推理行的显存和吞吐未记录；原文给出了针对 `k_proj`、`q_proj`、`v_proj`、`o_proj`、`gate_proj`、`down_proj`、`up_proj`、`gate`、`w1`、`w2`、`w3` 的 4-bit NF4 QLoRA 配置（`r=16`、`batch_size=1`、`gradient_accumulation_steps=32`、`1` epoch、`max_seq_length=512`，数据集 `timdettmers/openassistant-guanaco`），未附训练损失表。
 
 ### 结果 4：Phi-3.5-mini-instruct 对话与 Python 代码 QLoRA 微调
 
@@ -112,11 +112,11 @@ Phi-4 采用 `40` 层 decoder-only Transformer 与全注意力机制（不再沿
 | Phi-3.5-mini QLoRA 任务 | 数据集 | 有效批大小 | Epoch 与步数 | 实测结果（`images/phi35_sft_*.png` 与 `docs/EXPLANATION_CN.md`） |
 |---|---|---|---|---|
 | 通用对话 SFT | `timdettmers/openassistant-guanaco` | `32`（`8 × 4`） | `1` epoch（步数未记录） | 仅保留代码配置，未记录损失表 |
-| Python 代码能力 SFT | `iamtarun/python_code_instructions_18k_alpaca`（`10%` 验证集） | `128`（`32 × 4`） | `3` epoch、`393` 步（`1` 小时 `4` 分 `45` 秒） | `1× H100 NVL` 占 `51,923 MiB`；`train_loss=0.716369`；step `25` -> `375` 验证损失 `0.677638` -> `0.304641`；`checkpoint-393` 输出 `sum_of_numbers()` |
+| Python 代码能力 SFT | `iamtarun/python_code_instructions_18k_alpaca`（`10%` 验证集） | `128`（`32 × 4`） | `3` epoch、`393` 步（`1` 小时 `4` 分 `45` 秒） | `1× H100 NVL` 占 `51,923 MiB`；step `25` -> `375` 验证损失 `0.677638` -> `0.304641`；`checkpoint-393` 输出 `sum_of_numbers()` |
 
 <img src="images/phi35_sft_gpu.png" width="900" alt="单张 NVIDIA H100 NVL 运行 Phi-3.5-mini 代码 QLoRA SFT 时的 nvidia-smi 截图：显存占用 51923 MiB / 95830 MiB（python 进程占 51630 MiB），GPU 利用率 98%，功耗 395W。">
 
-<img src="images/phi35_sft_results.png" width="900" alt="Phi-3.5-mini 代码 QLoRA SFT 训练日志截图：共 393 步耗时 1 小时 4 分 45 秒，训练损失从 step 25 的 0.864000 降至 step 375 的 0.299200，验证损失从 0.677638 降至 0.304641，最终 TrainOutput train_loss 为 0.716369。">
+<img src="images/phi35_sft_results.png" width="900" alt="Phi-3.5-mini 代码 QLoRA SFT 训练日志截图：共 393 步耗时 1 小时 4 分 45 秒，训练损失从 step 25 的 0.864000 降至 step 375 的 0.299200，验证损失从 0.677638 降至 0.304641。">
 
 局限：加载 `checkpoint-393` 对 `1` 到 `100` 求和提示做推理时（`images/phi35_sft_inference.png`），模型正确输出了 `sum_of_numbers()` 函数，但因采样上限为 `max_length=500`，随后继续生成了一段 Alpaca `Prompt:` 模板。
 
@@ -176,7 +176,7 @@ Step	Training Loss	Validation Loss
 前置条件：
 
 - **离线测试与核算（第 1–2 步）。** Python `3.10` 及以上（仅标准库，无需 GPU、网络或 Azure 账户）。已在 Python `3.13` 上验证通过。
-- **GPU 硬件（第 3 步）。** Phi-4 Auto-Round 量化（`25,563 MiB`）、Phi-4 4-bit vLLM 推理（总显存 `11,843 MiB`）、Phi-3.5-MoE QLoRA（`36.3 GB`）与 Phi-3.5-mini QLoRA（`51,923 MiB`）需 `1× H100` 或 `A100` `80 GB` GPU；Phi-4 `bf16` 全参数微调需 `2× H100 NVL`（`68,604 MiB` + `75,616 MiB`）。
+- **GPU 硬件（第 3 步）。** Phi-4 Auto-Round 量化（`25,563 MiB`）、Phi-4 4-bit vLLM 推理（总显存 `11,843 MiB`）、Phi-3.5-MoE QLoRA（[`images/wx-c70a2cccdf05.webp`](images/wx-c70a2cccdf05.webp) 中为 `52,565 MiB`）与 Phi-3.5-mini QLoRA（`51,923 MiB`）需 `1× H100` 或 `A100` `80 GB` GPU；Phi-4 `bf16` 全参数微调需 `2× H100 NVL`（`68,604 MiB` + `75,616 MiB`）。
 - **Python 依赖（第 3 步，截至原始记录版本）。** `torch`、`transformers`（Phi-3.5-MoE 记录版本 `4.43.3`）、`accelerate`、`datasets`、`peft`、`trl`、`bitsandbytes`、`auto_round`、`vllm`、`optimum`、`autoawq`、`pandas`、`scikit-learn`。
 - **数据集（第 3 步）。** 公开 Hugging Face 数据集 `timdettmers/openassistant-guanaco`、`iamtarun/python_code_instructions_18k_alpaca` 与 `c4`。Phi-4 全参微调清单读取的 `/root/Phi3.5_20241031_1question.csv` 为私有本地文件，不在本仓库中，请替换为包含 `Question,Answer` 列的自有 CSV。
 
@@ -233,7 +233,7 @@ Fine-tuning checks:   Phi-4 data mix 100% | Phi-4 pretrain 40,320 GPU-days | Phi
 |---|---|
 | `Warning: Unable to resolve hostname to a (local) address. Using the loopback address as fallback`（vLLM Gloo 日志） | 启动 vLLM 前设置环境变量 `GLOO_SOCKET_IFNAME` 指定本机网卡名称 |
 | `If out-of-memory error occurs during cudagraph capture`（vLLM 日志） | 调低 `gpu_memory_utilization` 或 `max_num_seqs`，或传入 `enforce_eager=True` / `--enforce-eager` |
-| 单张 `80 GB` GPU 以 `bfloat16` 加载 `Phi-3.5-MoE-instruct` 报 `OOM`（`images/wx-c70a2cccdf05.webp` 显示需 `82.6 GB`） | 改用 4-bit 量化推理（`AWQ 4-bit` 占 `26.5 GB` 或 `bitsandbytes 4-bit` 占 `26.8 GB`）或 4-bit QLoRA（`36.3 GB`） |
+| 单张 `80 GB` GPU 以 `bfloat16` 加载 `Phi-3.5-MoE-instruct` 报 `OOM`（仅 `bfloat16` 权重就需 `83.75 GB`，见 [`examples/phi_model_specs.py`](examples/phi_model_specs.py)） | 改用 4-bit 量化推理（`AWQ 4-bit` 或 `bitsandbytes 4-bit`）或 4-bit QLoRA（[`images/wx-c70a2cccdf05.webp`](images/wx-c70a2cccdf05.webp) 中 `1× H100 NVL` 占 `52,565 MiB`） |
 | 运行微调清单时对 `compute_dtype`、`attn_implementation`、`BitsAndBytesConfig`、`LoraConfig` 或 `SFTTrainer` 报 `NameError` | `docs/EXPLANATION_CN.md` 的代码片段省略了顶部 import 与辅助变量；运行前先导入 `torch`、`datasets`、`transformers`、`peft`、`trl`、`pandas`、`sklearn` 并定义 `compute_dtype` 与 `attn_implementation` |
 | 读取 `/root/Phi3.5_20241031_1question.csv` 或 `/root/phi4-Instruct-AutoRound-GPTQ-4bit` 报 `FileNotFoundError` | 将作者环境中的 `/root/...` 路径替换为自有 `Question,Answer` CSV 或本地量化权重目录 |
 | Phi-4 全参微调后推理输出乱码或不停止 | 按 `docs/EXPLANATION_CN.md` 推理清单，在推理前重新注册 `additional_special_tokens`（`<|system|>`、`<|user|>`、`<|assistant|>`、`<|endoftext|>`）并调用 `model.resize_token_embeddings(len(tokenizer))` |
