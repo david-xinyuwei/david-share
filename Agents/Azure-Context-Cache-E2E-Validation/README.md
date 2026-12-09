@@ -36,7 +36,7 @@ Five results, in the order of the work:
 2. [Cross-day incremental retention not observed beyond 24 hours](#result-2-cross-day-incremental-retention-not-observed-beyond-24-hours): the `2026-08-23` bound-first test returned `cached_tokens=0` after `43.83` idle hours, and the `2026-08-23/24` cache-key-isolated paired-prefix test returned `cached_tokens=0` on both arms (`input_tokens=2512`) after `26.012` idle hours.
 3. [Prefix cache state crosses deployment boundaries in both directions](#result-3-prefix-cache-state-crosses-deployment-boundaries-in-both-directions): on `2026-08-23`, an unbound control deployment called `3.185` seconds after the bound arm's cold miss returned `2304` cached tokens (`1678 ms` versus `3182 ms`), matching an earlier reverse observation (`3.759` seconds).
 4. [No latency advantage over default prompt caching](#result-4-no-latency-advantage-over-default-prompt-caching): hit-vs-hit latency (`n = 11` per arm) averaged `1877.8 ms` (sd `365.3 ms`) bound versus `2047.9 ms` (sd `766.8 ms`) unbound — a `170 ms` gap smaller than either standard deviation whose sign flipped across phases; hits beat misses overall (`1962.9 ms` versus `3368.5 ms`, latency cut by `41.7%`).
-5. [ARM shows container metadata, metrics had a rollout gap, entries cannot be listed](#result-5-arm-shows-container-metadata-metrics-had-a-rollout-gap-entries-cannot-be-listed): ARM reads `provisioningState`, `modelName`, `timeToLive`, and binding; Azure Monitor documented `6` container metrics on `2026-08-21`, but `centralus` returned `BadRequest` / `ResourceTypeNotSupported` on `2026-08-23`; no public API lists cached prefixes.
+5. [ARM shows container metadata, metrics had a rollout gap, entries cannot be listed](#result-5-arm-shows-container-metadata-metrics-had-a-rollout-gap-entries-cannot-be-listed): ARM reads `provisioningState`, `modelName`, `timeToLive`, and binding; Azure Monitor documented `6` container metrics on `2026-08-21` ([metric reference](https://learn.microsoft.com/azure/azure-monitor/reference/supported-metrics/microsoft-storage-contextcaches-contextcachecontainers-metrics)), but `centralus` returned `BadRequest` / `ResourceTypeNotSupported` on `2026-08-23`; no public API lists cached prefixes.
 
 Where they come from: every number above comes from live runs in `centralus` between `2026-08-18` and `2026-08-24` using `gpt-5.4` (`2026-03-05-contextcache`) and the pinned official Quickstart (`7d1029a5e8b59b1805e70992c85ffe6798d2f47a`) on Windows (`LOCAL_WINDOWS`, CPython `3.11.9 AMD64`). Full experimental controls and predeclared verdict matrices are in [`docs/METHOD.md`](docs/METHOD.md), offline test definitions are in [`docs/TESTING.md`](docs/TESTING.md), and sanitized machine-readable records are in [`evidence/README.md`](evidence/README.md), [`evidence/verified-run-summary.json`](evidence/verified-run-summary.json), [`evidence/paired-prefix-follow-up.json`](evidence/paired-prefix-follow-up.json), and [`evidence/validation-history.json`](evidence/validation-history.json).
 
@@ -181,7 +181,7 @@ There are three different inspection questions, with three different answers.
 | Question | Answer |
 |---|---|
 | Can I look up the named Azure resource? | **Yes.** ARM can read the cache account and container by resource ID and return `provisioningState`, `modelName`, configured `timeToLive`, creation time, and binding state |
-| Can I observe container-level cache activity? | **Microsoft documents yes.** The Azure Monitor reference published on `2026-08-21` defines six metrics for `Microsoft.Storage/contextCaches/contextCacheContainers` |
+| Can I observe container-level cache activity? | **Microsoft documents yes.** The [Azure Monitor reference](https://learn.microsoft.com/azure/azure-monitor/reference/supported-metrics/microsoft-storage-contextcaches-contextcachecontainers-metrics) published on `2026-08-21` defines six metrics for `Microsoft.Storage/contextCaches/contextCacheContainers` |
 | Can I list the prompt prefixes or entries currently stored inside the container? | **No public operation was found.** Neither the ARM resource schema, Microsoft sample, Azure Monitor dimensions, nor OpenAI's official caching material exposes entry names, contents, entry count, write time, expiry time, or remaining TTL per prefix |
 
 The [official Azure Monitor metric reference](https://learn.microsoft.com/azure/azure-monitor/reference/supported-metrics/microsoft-storage-contextcaches-contextcachecontainers-metrics) documents:
@@ -208,7 +208,7 @@ az monitor metrics list `
   --aggregation Average
 ```
 
-**Private Preview rollout finding (`2026-08-23`):** the documentation exists, but the validated `centralus` environment did not expose the namespace on `2026-08-23`. Azure CLI and a direct Azure Monitor `2023-10-01` REST call both returned `BadRequest: ... is not a supported platform metric namespace`; Diagnostic Settings returned `ResourceTypeNotSupported`. This is a bounded rollout/registration gap, not evidence that the documented metrics do not exist product-wide.
+**Private Preview rollout finding (`2026-08-23`):** the documentation exists, but the validated `centralus` environment did not expose the namespace on `2026-08-23`. Azure CLI and a direct Azure Monitor `2023-10-01` REST call ([Metrics - List](https://learn.microsoft.com/rest/api/monitor/metrics/list?view=rest-monitor-2023-10-01)) both returned `BadRequest: ... is not a supported platform metric namespace`; Diagnostic Settings returned `ResourceTypeNotSupported`. This is a bounded rollout/registration gap, not evidence that the documented metrics do not exist product-wide.
 
 The official [Azure Context Cache repository](https://github.com/Azure/AzureContextCache) currently configures the container and observes each response's `cached_tokens`; it does not contain a cache-entry browser or a script that lists internal prefixes. OpenAI's official [Prompt Caching 101](https://github.com/openai/openai-cookbook/blob/main/examples/Prompt_Caching101.ipynb) uses the same request-level observation model: `cached_tokens > 0` proves a cache hit, but does not expose a cache entry as a first-class object.
 
@@ -358,7 +358,7 @@ The `Microsoft.Storage` namespace here does **not** mean a normal Azure Storage 
 
 | Object | Location in the validated path | Exact contract | What it contains or does |
 |---|---|---|---|
-| Stable source before the request | Private materialized copy of the official Quickstart | `demo/system_prompt.md` | Approximately 2.4K tokens of code-review instructions; kept byte-identical across calls |
+| Stable source before the request | Private materialized copy of the official Quickstart | `demo/system_prompt.md` | Approximately 2.4K tokens of code-review instructions ([upstream README](https://github.com/Azure/AzureContextCache/blob/7d1029a5e8b59b1805e70992c85ffe6798d2f47a/README.md#repository-layout)); kept byte-identical across calls |
 | Changing source before the request | Same private Quickstart copy | `demo/diffs/*.diff` | A different PR diff appended after the stable system prompt on each call |
 | Azure OpenAI account | Approved private subscription, new validation resource group, `centralus` | `Microsoft.CognitiveServices/accounts/<name-prefix>-aoai` | Hosts the Azure OpenAI endpoint |
 | Azure OpenAI deployment | Child of the Azure OpenAI account | `deployments/context-cache-deployment`, model `gpt-5.4` version `2026-03-05-contextcache` | Receives the Responses API request and has `properties.contextCacheContainerId` set |
@@ -553,6 +553,8 @@ These steps run the offline checks locally and, when you have Private Preview ac
 | 3 | your machine + Azure (`centralus` or `swedencentral`) | run read-only preflight (`-WhatIf`), then deploy and run the pinned official Quickstart | `pwsh -NoProfile -File .\scripts\run_official_e2e.ps1 ...` | not recorded (30 min default timeout) |
 | 4 | your machine + Azure | read back the ARM container and deployment binding | `az resource list` / `az resource show` | seconds |
 | 5 | your machine + Azure (optional) | run the cache-key-isolated Warm and post-24-hour Verify comparison | `python .\scripts\paired_prefix_probe.py ... --phase WARM` then `--phase VERIFY` | at least 26 hours idle between phases |
+
+The offline checks of step 1 were timed on 2026-12-09 ([Time and cost](#time-and-cost)); the times of steps 2 and 4 are estimates for a first run, not measurements.
 
 Prerequisites:
 

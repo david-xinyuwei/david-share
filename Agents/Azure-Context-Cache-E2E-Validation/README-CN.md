@@ -36,7 +36,7 @@
 2. [超过 24 小时未观测到跨天增量保留](#结果-2超过-24-小时未观测到跨天增量保留)：`2026-08-23` 先测绑定组在空闲 `43.83` 小时后返回 `cached_tokens=0`；`2026-08-23/24` 采用独立缓存键的双前缀对照在空闲 `26.012` 小时后两组均返回 `cached_tokens=0`（`input_tokens=2512`）。
 3. [前缀缓存状态双向跨越同一账户内的模型部署边界](#结果-3前缀缓存状态双向跨越同一账户内的模型部署边界)：`2026-08-23` 绑定组冷启动仅 `3.185` 秒后，未绑定容器的对照组直接读到 `2304` 个 cached tokens（延迟 `1678 ms` 对 `3182 ms`），与早期反方向观测（`3.759` 秒）一致。
 4. [相比默认 prompt caching 没有可支持的延迟优势](#结果-4相比默认-prompt-caching-没有可支持的延迟优势)：只比较命中请求（每组 `n = 11`），绑定组均值 `1877.8 ms`（标准差 `365.3 ms`），未绑定组均值 `2047.9 ms`（标准差 `766.8 ms`），`170 ms` 差值小于任一组标准差且在阶段间符号翻转；整体上命中快于未命中（`1962.9 ms` 对 `3368.5 ms`，降低 `41.7%`）。
-5. [ARM 可查资源元数据，指标在实测区未接通，且不能列举内部条目](#结果-5arm-可查资源元数据指标在实测区未接通且不能列举内部条目)：ARM 可读取 `provisioningState`、`modelName`、`timeToLive` 和绑定状态；Azure Monitor 于 `2026-08-21` 发布 `6` 个容器指标，但 `2026-08-23` 在 `centralus` 返回 `BadRequest` / `ResourceTypeNotSupported`；没有任何公开 API 可列举容器内的缓存前缀。
+5. [ARM 可查资源元数据，指标在实测区未接通，且不能列举内部条目](#结果-5arm-可查资源元数据指标在实测区未接通且不能列举内部条目)：ARM 可读取 `provisioningState`、`modelName`、`timeToLive` 和绑定状态；Azure Monitor 于 `2026-08-21` 发布 `6` 个容器指标（[指标参考页](https://learn.microsoft.com/azure/azure-monitor/reference/supported-metrics/microsoft-storage-contextcaches-contextcachecontainers-metrics)），但 `2026-08-23` 在 `centralus` 返回 `BadRequest` / `ResourceTypeNotSupported`；没有任何公开 API 可列举容器内的缓存前缀。
 
 数据来源：上述全部数字来自 `2026-08-18` 至 `2026-08-24` 在 `centralus` 区域使用 `gpt-5.4`（`2026-03-05-contextcache`）与固定版本官方 Quickstart（`7d1029a5e8b59b1805e70992c85ffe6798d2f47a`）在 Windows（`LOCAL_WINDOWS`、CPython `3.11.9 AMD64`）上完成的在线运行。完整实验控制与预先冻结的裁决矩阵见 [`docs/METHOD-CN.md`](docs/METHOD-CN.md)，离线测试覆盖见 [`docs/TESTING_CN.md`](docs/TESTING_CN.md)，脱敏机读记录见 [`evidence/README.md`](evidence/README.md)、[`evidence/verified-run-summary.json`](evidence/verified-run-summary.json)、[`evidence/paired-prefix-follow-up.json`](evidence/paired-prefix-follow-up.json) 与 [`evidence/validation-history.json`](evidence/validation-history.json)。
 
@@ -181,7 +181,7 @@
 | 问题 | 答案 |
 |---|---|
 | 能不能按名字找到 Azure 资源？ | **能。** ARM 可以按资源 ID 回读 cache account 和 container，并看到 `provisioningState`、`modelName`、配置的 `timeToLive`、资源创建时间和绑定状态 |
-| 能不能观察容器级缓存活动？ | **微软文档说明可以。** Azure Monitor 于 `2026-08-21` 发布了 `Microsoft.Storage/contextCaches/contextCacheContainers` 的 6 个指标 |
+| 能不能观察容器级缓存活动？ | **微软文档说明可以。** Azure Monitor 于 `2026-08-21` 发布了 `Microsoft.Storage/contextCaches/contextCacheContainers` 的 6 个指标（[指标参考页](https://learn.microsoft.com/azure/azure-monitor/reference/supported-metrics/microsoft-storage-contextcaches-contextcachecontainers-metrics)） |
 | 能不能列出容器里当前保存的 prompt prefix 或 entry？ | **没有找到公开操作。** ARM 资源 schema、微软官方样例、Azure Monitor 维度和 OpenAI 官方缓存资料均未暴露 entry 名称、内容、条目数、写入时间、过期时间或单个前缀的剩余 TTL |
 
 [Azure Monitor 官方指标页](https://learn.microsoft.com/azure/azure-monitor/reference/supported-metrics/microsoft-storage-contextcaches-contextcachecontainers-metrics)记录了：
@@ -208,7 +208,7 @@ az monitor metrics list `
   --aggregation Average
 ```
 
-**Private Preview rollout 实测（`2026-08-23`）：** 文档已经发布，但实测使用的 `centralus` 环境在 `2026-08-23` 尚未暴露该 namespace。Azure CLI 和直接调用 Azure Monitor `2023-10-01` REST API 都返回 `BadRequest: ... is not a supported platform metric namespace`；Diagnostic Settings 返回 `ResourceTypeNotSupported`。这是本环境的 rollout／注册缺口，不能据此否定这些指标在产品范围内已经发布。
+**Private Preview rollout 实测（`2026-08-23`）：** 文档已经发布，但实测使用的 `centralus` 环境在 `2026-08-23` 尚未暴露该 namespace。Azure CLI 和直接调用 Azure Monitor `2023-10-01` REST API（[Metrics - List](https://learn.microsoft.com/rest/api/monitor/metrics/list?view=rest-monitor-2023-10-01)）都返回 `BadRequest: ... is not a supported platform metric namespace`；Diagnostic Settings 返回 `ResourceTypeNotSupported`。这是本环境的 rollout／注册缺口，不能据此否定这些指标在产品范围内已经发布。
 
 当前 [Azure Context Cache 官方仓库](https://github.com/Azure/AzureContextCache)只负责配置容器，并通过每次响应的 `cached_tokens` 观察命中；它没有缓存条目浏览器，也没有列出内部 prefix 的脚本。OpenAI 官方 [Prompt Caching 101](https://github.com/openai/openai-cookbook/blob/main/examples/Prompt_Caching101.ipynb)采用同一种请求级观测：`cached_tokens > 0` 证明发生了缓存命中，但不会把某条缓存暴露成可列举的一等对象。
 
@@ -360,7 +360,7 @@ Context Cache 容器是客户订阅中的 Azure 资源。锁定的 Private Previ
 
 | 对象 | 已验证路径中的位置 | 精确契约 | 存放或执行的内容 |
 |---|---|---|---|
-| 请求前的稳定来源 | 官方 Quickstart 的私有本地副本 | `demo/system_prompt.md` | 约 2.4K token 的代码审查指令；每次调用保持字节完全一致 |
+| 请求前的稳定来源 | 官方 Quickstart 的私有本地副本 | `demo/system_prompt.md` | 约 2.4K token 的代码审查指令（[上游 README](https://github.com/Azure/AzureContextCache/blob/7d1029a5e8b59b1805e70992c85ffe6798d2f47a/README.md#repository-layout)）；每次调用保持字节完全一致 |
 | 请求前的变化来源 | 同一个 Quickstart 私有副本 | `demo/diffs/*.diff` | 每次调用在稳定 system prompt 之后追加一个不同的 PR diff |
 | Azure OpenAI 账户 | 已开通的私有订阅、新建验证资源组、`centralus` | `Microsoft.CognitiveServices/accounts/<name-prefix>-aoai` | 承载 Azure OpenAI endpoint |
 | Azure OpenAI 部署 | Azure OpenAI 账户的子资源 | `deployments/context-cache-deployment`，模型 `gpt-5.4`，版本 `2026-03-05-contextcache` | 接收 Responses API 请求，并配置 `properties.contextCacheContainerId` |
@@ -557,6 +557,8 @@ flowchart LR
 | 3 | 本机 + Azure（`centralus` 或 `swedencentral`） | 先跑只读前置检查（`-WhatIf`），再部署并运行固定版本官方 Quickstart | `pwsh -NoProfile -File .\scripts\run_official_e2e.ps1 ...` | 未记录（默认超时上限 30 分钟） |
 | 4 | 本机 + Azure | 回读 ARM 容器资源与模型部署绑定属性 | `az resource list` / `az resource show` | 数秒 |
 | 5 | 本机 + Azure（可选） | 运行独立缓存键的 Warm 与超过 24 小时后的 Verify 对照 | `python .\scripts\paired_prefix_probe.py ... --phase WARM` 与 `--phase VERIFY` | 两阶段之间至少空闲 26 小时 |
+
+第 1 步的离线检查耗时是 2026-12-09 实测（[耗时与费用](#耗时与费用)），第 2、4 步的用时是首次运行的估计，不是实测。
 
 前置条件：
 
