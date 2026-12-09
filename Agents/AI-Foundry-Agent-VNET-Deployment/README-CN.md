@@ -162,7 +162,7 @@ Prompt Agent 与 Hosted Agent 均继承 Account 级 `CapabilityHost` 的 VNET �
 
 截图来自 [`AI-Agent-Private-Endpoint/`](AI-Agent-Private-Endpoint/)：Azure Portal Networking 页面已关闭 Foundry 资源的公网访问。
 
-<img src="AI-Agent-Private-Endpoint/images/11.png" width="900" alt="通过 Azure Bastion 接入零公网 IP 的 Windows 10 VM 后打开 Azure AI Foundry Agents playground，显示在 Private Endpoint 加固后可正常使用基于 gpt-4o 的 Agent。">
+<img src="AI-Agent-Private-Endpoint/images/11.png" width="900" alt="在 Azure Bastion 会话（外层地址栏为 bastion.azure.com）中的浏览器里打开资源 admin-2854-private-endpoint 的 Azure AI Foundry Agents playground：线程里有提问 How are you doing? 和 Agent 的回复，运行信息为 1s、54t、AI quality 2；左侧菜单的 Playgrounds 用红框标出。">
 
 截图来自 [`AI-Agent-Private-Endpoint/`](AI-Agent-Private-Endpoint/)：在笔记本公网访问被阻断的同时，经 Azure Bastion 进入 Windows `10` VM 后可正常使用 Agents playground。
 
@@ -206,7 +206,7 @@ Prompt Agent 与 Hosted Agent 均继承 Account 级 `CapabilityHost` 的 VNET �
 
 | 顺序 | 在哪里 | 做什么 | 命令 | 大约用时 |
 |---|---|---|---|---|
-| 1 | 本地机器 | 稀疏克隆本目录并运行 `17` 项离线测试 | `git clone --filter=blob:none --sparse ...` 与 `python -m unittest discover -s tests` | 不足 2 秒（仅离线测试） |
+| 1 | 本地机器 | 稀疏克隆本目录并运行 `17` 项离线测试 | `git clone --filter=blob:none --sparse ...` 与 `python -m unittest discover -s tests` | 不足 2 秒（仅离线测试，[实测](docs/TESTING_CN.md#离线测试)） |
 | 2 | 本地机器 | 登录 Azure、注册 `8` 个 Resource Provider 并克隆 `foundry-samples` | `az login`、`./scripts/deploy.sh --register-providers`、`git clone https://github.com/microsoft-foundry/foundry-samples.git` | 未记录 |
 | 3 | 本地机器 + Azure | 部署 BYO VNET Agent Service（模板 `15`） | `./scripts/deploy.sh --region swedencentral --name myagent --resource-group rg-agent-sweden --template-dir ...` | 约 20–30 分钟 |
 | 4 | 本地机器 + VNet 跳板机 | 创建跳板机并验证私有 DNS 与 Agent API | `./scripts/verify.sh --resource-group rg-agent-sweden --vnet-name agent-vnet --account-name <your-account-name>` | 未记录（含 120 秒固定等待） |

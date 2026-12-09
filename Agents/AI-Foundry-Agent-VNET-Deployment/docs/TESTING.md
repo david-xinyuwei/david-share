@@ -19,7 +19,7 @@ This page states what each check in this folder proves, how to run the offline t
 python -m unittest discover -s tests -v
 ```
 
-The 17 tests in [`tests/test_offline.py`](../tests/test_offline.py) use only the Python standard library and make no network, Azure, or model calls.
+The 17 tests in [`tests/test_offline.py`](../tests/test_offline.py) use only the Python standard library and make no network, Azure, or model calls. Measured on 2026-12-09 on a Windows VM with Python 3.13: 3 runs of `python -m unittest discover -s tests` took 0.41 s to 0.58 s from start to exit, and unittest reported 0.03 s to 0.19 s.
 
 | Test class | Tests | What it asserts |
 |---|---|---|

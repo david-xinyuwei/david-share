@@ -162,7 +162,7 @@ The merged chapter [`AI-Agent-Private-Endpoint/`](AI-Agent-Private-Endpoint/) ha
 
 Screenshot from [`AI-Agent-Private-Endpoint/`](AI-Agent-Private-Endpoint/): Azure Portal Networking pane with public network access disabled on the Foundry resource.
 
-<img src="AI-Agent-Private-Endpoint/images/11.png" width="900" alt="Azure AI Foundry Agents playground accessed inside the zero-public-IP Windows 10 VM over Azure Bastion, showing active Agent configuration with gpt-4o after private endpoint hardening.">
+<img src="AI-Agent-Private-Endpoint/images/11.png" width="900" alt="Azure AI Foundry Agents playground of the resource admin-2854-private-endpoint, open in a browser inside an Azure Bastion session (bastion.azure.com in the outer address bar): the thread holds the question How are you doing? and the agent's reply, with run details 1s, 54t and AI quality 2; a red box marks Playgrounds in the left menu.">
 
 Screenshot from [`AI-Agent-Private-Endpoint/`](AI-Agent-Private-Endpoint/): Agents playground working inside the Windows `10` VM connected over Azure Bastion while public access from a laptop is blocked.
 
@@ -206,7 +206,7 @@ Start with the offline tests, then run the BYO VNET scripts or the optional Priv
 
 | Order | Where | What | Command | Takes about |
 |---|---|---|---|---|
-| 1 | your machine | sparse checkout this folder and run the `17` offline tests | `git clone --filter=blob:none --sparse ...` and `python -m unittest discover -s tests` | under 2 seconds (tests only) |
+| 1 | your machine | sparse checkout this folder and run the `17` offline tests | `git clone --filter=blob:none --sparse ...` and `python -m unittest discover -s tests` | under 2 seconds (tests only, [measured](docs/TESTING.md#offline-tests)) |
 | 2 | your machine | sign in to Azure, register `8` resource providers, clone `foundry-samples` | `az login`, `./scripts/deploy.sh --register-providers`, `git clone https://github.com/microsoft-foundry/foundry-samples.git` | not recorded |
 | 3 | your machine + Azure | deploy BYO VNET Agent Service (template `15`) | `./scripts/deploy.sh --region swedencentral --name myagent --resource-group rg-agent-sweden --template-dir ...` | approximately 20–30 minutes |
 | 4 | your machine + VNet jumpbox | create jumpbox VM and test private DNS + Agent API | `./scripts/verify.sh --resource-group rg-agent-sweden --vnet-name agent-vnet --account-name <your-account-name>` | not recorded (includes 120 s fixed waits) |
