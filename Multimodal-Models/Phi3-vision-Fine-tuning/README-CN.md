@@ -39,7 +39,7 @@
 3. [Unsloth 4-bit LoRA 在受限显存下完成 Qwen2-VL-7B-Instruct 的 DocumentVQA 微调](#结果-3unsloth-4-bit-lora-在受限显存下完成-qwen2-vl-7b-instruct-的-documentvqa-微调)：将输入图像最长边限制在 768 像素（避免 2667x1786 大图生成约 2000 个图像 token，相比之下 200x300 图像约 235 个 token）并启用 4-bit LoRA（`r = 16`，`max_seq_length = 1024`），在 1000 条 DocumentVQA 样本上训练 200 步生成 `outputs/checkpoint-200/`，并在加载的 10 条验证文档中的第一条上做了推理验证。
 4. [边缘推理在延迟与显存间权衡，Qwen2-VL-7B FP16 在 13 字段护照 OCR 达到 100%](#结果-4边缘推理在延迟与显存间权衡qwen2-vl-7b-fp16-在-13-字段护照-ocr-达到-100)：2024 年 6 月 Phi-3-Vision 美国护照 OCR 测试中，H100 上 vLLM FP16 耗时 2.96 s（约 22 GB 显存），快于 Hugging Face FP16（8.5 s）和精度偏低的 ONNX（约 4 s，约 11 GB），A100 上 INT4 将显存从约 12 GB 降到 6 GB（17 s 对比 13 s）；2026 年 1 月 A100 80GB 五模型对比中，仅 `Qwen2-VL-7B` FP16 达到 13/13（100%，32.94 s，15.49 GB），而 `Qwen2-VL-7B-AWQ`（1.27 s，6.49 GB）、`Qwen2-VL-2B`（6.36 s）、`Phi-4-multimodal`（11.34 s）与 `Phi-3-Vision`（约 8 s）均为 11/13（85%）。
 
-数据来源：结果 1 来自在 Azure `NC40ads_H100_v5` 上的实测记录，归档于 [docs/EXPLANATION_CN.md](docs/EXPLANATION_CN.md) 及 `images/` 截图，截图日期为 2024 年 6 月 1 日和 2025 年 1 月 12 日。结果 2 来自在 `NC40ads_H100_v5` 上的训练日志与截图，见 [SFT-Phi-4-mm/](SFT-Phi-4-mm/)，其中 `nvidia-smi` 截图的日期是 2025 年 3 月 31 日。结果 3 来自 2024 年 12 月 5 日 Unsloth `2024.11.7` 实测，见 [Use-Unsloth-to-fine-tune-VLM/](Use-Unsloth-to-fine-tune-VLM/)。结果 4 来自 2024 年 6 月 24 日至 28 日的 Notebook（[Phi3-vision-Inference-on-Edge/Phi3-vision-Inference-on-Edge.ipynb](Phi3-vision-Inference-on-Edge/Phi3-vision-Inference-on-Edge.ipynb)）、[Phi3-vision-Inference-on-Edge/1phi3v.py](Phi3-vision-Inference-on-Edge/1phi3v.py) 以及 2026 年 1 月 A100 80 GB 护照 OCR 对比脚本，见 [Phi3-vision-Inference-on-Edge/](Phi3-vision-Inference-on-Edge/)。离线一致性检查见 [docs/TESTING_CN.md](docs/TESTING_CN.md)。
+数据来源：结果 1 来自在 Azure `NC40ads_H100_v5` 上的实测记录，归档于 [docs/EXPLANATION_CN.md](docs/EXPLANATION_CN.md) 及 `images/` 截图，截图日期为 2024 年 6 月 1 日和 2025 年 1 月 12 日。结果 2 来自在 `NC40ads_H100_v5` 上的训练日志与截图，见 [SFT-Phi-4-mm/](SFT-Phi-4-mm/)，其中 `nvidia-smi` 截图的日期是 2025 年 3 月 31 日。结果 3 来自 2024 年 12 月 5 日的 Unsloth 实测，见 [Use-Unsloth-to-fine-tune-VLM/](Use-Unsloth-to-fine-tune-VLM/)。结果 4 来自 2024 年 6 月 24 日至 28 日的 Notebook（[Phi3-vision-Inference-on-Edge/Phi3-vision-Inference-on-Edge.ipynb](Phi3-vision-Inference-on-Edge/Phi3-vision-Inference-on-Edge.ipynb)）、[Phi3-vision-Inference-on-Edge/1phi3v.py](Phi3-vision-Inference-on-Edge/1phi3v.py) 以及 2026 年 1 月 A100 80 GB 护照 OCR 对比脚本，见 [Phi3-vision-Inference-on-Edge/](Phi3-vision-Inference-on-Edge/)。离线一致性检查见 [docs/TESTING_CN.md](docs/TESTING_CN.md)。
 
 ### 结果 1：在 Azure NC40ads_H100_v5 上用 Burberry 数据微调 Phi-3.5-Vision 学会了商品信息提取
 
@@ -48,7 +48,7 @@
 | 项目 | 参数配置或实测数值 | 来源 |
 |---|---|---|
 | 数据划分与超参 | 训练集占比 `0.9` / 验证集 `0.1`，`max_length = 512`，`batch_size = 1`，`accumulation_steps = 64`，`lr = 5e-5`，`eval_interval = 150` | [docs/EXPLANATION_CN.md](docs/EXPLANATION_CN.md) |
-| 训练汇总（1 epoch） | `2,732` 步（约 25 分钟），2024 年 6 月 1 日 09:15 GPU 空闲时显存为 `7 MiB / 95,830 MiB`，验证损失 `0.11846`（从第 150 步约 1.25 下降），平均训练损失 `0.63825`，末步批次损失 `0.1208`；这份 W&B 汇总属于项目 `davidwei-phi3-v` 的 run `celestial-sea-5`（日志目录日期为 2024 年 6 月 1 日），而训练代码记录到项目 `davidwei-phi35-v`，该项目的模型 artifact `davidwei-phi35-v:v1`（8.3 GB）创建于 2025 年 1 月 12 日 | `images/4.png`、`images/6.png`、`images/9.png`、`images/12.png`、`images/10.png` |
+| 训练汇总（1 epoch） | `2,732` 步，2024 年 6 月 1 日 09:15 GPU 空闲时显存为 `7 MiB / 95,830 MiB`，验证损失 `0.11846`，平均训练损失 `0.63825`，末步批次损失 `0.1208`；这份 W&B 汇总属于项目 `davidwei-phi3-v` 的 run `celestial-sea-5`（日志目录日期为 2024 年 6 月 1 日），而训练代码记录到项目 `davidwei-phi35-v`，该项目的模型 artifact `davidwei-phi35-v:v1`（8.3 GB）创建于 2025 年 1 月 12 日 | `images/4.png`、`images/6.png`、`images/9.png`、`images/12.png`、`images/10.png` |
 | 保存产物 | `/root/phi35v-saved_models/best_model`，并从 `microsoft/Phi-3-vision-128k-instruct` 补齐 3 个处理器文件 | [docs/EXPLANATION_CN.md](docs/EXPLANATION_CN.md) |
 
 <img src="images/6.png" width="900" alt="项目 davidwei-phi3-v 中 run celestial-sea-5 结束时打印的 Weights and Biases 运行历史与汇总：Step 2732，Epoch 0，Batch Loss 0.1208，Average Training Loss 0.63825，Average Training Price Error 2377.34226，Validation Loss 0.11846，Validation Price Error Average 403.80263；日志在 ./wandb/run-20240601_103239-c1x5amoy/logs。">
@@ -93,13 +93,13 @@ BLEU Score after finetuning: 5.033743737529671
 
 ### 结果 3：Unsloth 4-bit LoRA 在受限显存下完成 Qwen2-VL-7B-Instruct 的 DocumentVQA 微调
 
-2024 年 12 月 5 日，[Use-Unsloth-to-fine-tune-VLM/](Use-Unsloth-to-fine-tune-VLM/) 使用 Unsloth `2024.11.7`（PyTorch `2.5.1+cu124`）在 `HuggingFaceM4/DocumentVQA`（`train[:1000]`）上微调 `unsloth/Qwen2-VL-7B-Instruct`，应对 VLM 长图像 token 序列带来的显存压力：
+2024 年 12 月 5 日，[Use-Unsloth-to-fine-tune-VLM/](Use-Unsloth-to-fine-tune-VLM/) 使用 Unsloth（Unsloth 与 PyTorch 的版本未记录）在 `HuggingFaceM4/DocumentVQA`（`train[:1000]`）上微调 `unsloth/Qwen2-VL-7B-Instruct`，应对 VLM 长图像 token 序列带来的显存压力：
 
 | 因素或结果 | 已记录数值 | 来源 |
 |---|---|---|
 | 视觉编码器参数与图像 token | 视觉编码器仅增加约 `670` million 参数（`7.62` B 增至 `8.29` B），显存瓶颈来自图像 token 序列长度：`200x300` 像素约 `235` 个 token，而 `2667x1786` 像素接近 `2000` 个 token；12 GB 显存 GPU 建议把最长边限制在 `768` 像素 | [Use-Unsloth-to-fine-tune-VLM/](Use-Unsloth-to-fine-tune-VLM/) |
 | Unsloth 4-bit LoRA 配置 | `load_in_4bit = True`，`use_gradient_checkpointing = "unsloth"`，对视觉、语言、注意力与 MLP 模块施加 LoRA（`r = 16`，`lora_alpha = 16`），`per_device_train_batch_size = 8`，`gradient_accumulation_steps = 16`，`max_steps = 200`，`max_seq_length = 1024`，`optim = "paged_adamw_8bit"` | [Use-Unsloth-to-fine-tune-VLM/](Use-Unsloth-to-fine-tune-VLM/) |
-| 200 步训练与显存实测 | 可训练参数 `51,521,536`，`200` 步耗时 `1:11:02`（25/26 epochs），训练损失从第 25 步 `2.369200` 降至第 200 步 `0.696900`，GPU 显存 `76,759 MiB / 95,830 MiB`（利用率 `100%`）；推理时将 `outputs/checkpoint-200/` 挂载到 `Qwen/Qwen2-VL-7B-Instruct` 并在 `validation[:10]` 上验证 | `Use-Unsloth-to-fine-tune-VLM/images/4.png`、`Use-Unsloth-to-fine-tune-VLM/images/5.png` |
+| 200 步训练与显存实测 | `200` 步（约 `25.6` 个 epoch：`200 × 8 × 16` = `25,600` 个样本 ÷ `1,000` 条数据，见 [Use-Unsloth-to-fine-tune-VLM/readme.md](Use-Unsloth-to-fine-tune-VLM/readme.md)；可训练参数量和耗时未记录），训练损失从第 25 步 `2.369200` 降至第 200 步 `0.696900`，GPU 显存 `76,759 MiB / 95,830 MiB`（利用率 `100%`）；推理时将 `outputs/checkpoint-200/` 挂载到 `Qwen/Qwen2-VL-7B-Instruct` 并在 `validation[:10]` 上验证 | `Use-Unsloth-to-fine-tune-VLM/images/4.png`、`Use-Unsloth-to-fine-tune-VLM/images/5.png` |
 
 <img src="Use-Unsloth-to-fine-tune-VLM/images/4.png" width="900" alt="2024 年 12 月 5 日 06:15:52 在主机 h100vm 上、Unsloth 训练期间的 nvidia-smi 终端截图：NVIDIA H100 NVL 显存占用 76,759 MiB / 95,830 MiB（qianwenvl 环境的 python 进程 76,630 MiB），GPU 利用率 100%，功耗 394 W / 400 W，温度 68 C，驱动 560.35.03，CUDA 12.6。">
 
@@ -162,10 +162,12 @@ BLEU Score after finetuning: 5.033743737529671
 | 顺序 | 在哪里 | 做什么 | 命令 | 大约用时 |
 |---|---|---|---|---|
 | 1 | 本机 | 稀疏检出本目录并运行 14 项离线测试 | `git sparse-checkout set Multimodal-Models/Phi3-vision-Fine-tuning` 后运行 `python -m unittest discover -s tests -v` | 数秒 |
-| 2 | Azure H100 VM（可选） | 运行 Phi-3.5-Vision Burberry 微调并补齐处理器文件 | 按 [docs/EXPLANATION_CN.md](docs/EXPLANATION_CN.md) 执行数据准备、训练与 `wget` 命令 | 约 25 分钟（1 epoch，W&B 记录） |
+| 2 | Azure H100 VM（可选） | 运行 Phi-3.5-Vision Burberry 微调并补齐处理器文件 | 按 [docs/EXPLANATION_CN.md](docs/EXPLANATION_CN.md) 执行数据准备、训练与 `wget` 命令 | 约 25 分钟（1 epoch） |
 | 3 | Azure H100 VM（可选） | 运行 Phi-4-multimodal 音频或视觉编码器 SFT | `python 3.py --common_voice_dir ./ --lang en_sl` 或 `python 10.py --num_train_epochs 3 --output_dir "./sft-vqa"` | 1 小时 20 分 35 秒（音频，有日志的 `en_zh-CN` 训练）；未记录（视觉） |
 | 4 | 单卡 Linux GPU VM（可选） | 运行 Unsloth 4-bit LoRA VLM 微调 | 运行 [Use-Unsloth-to-fine-tune-VLM/](Use-Unsloth-to-fine-tune-VLM/) 中的训练代码单元 | 1 小时 11 分 02 秒（H100 上 200 步） |
 | 5 | Azure A100 或 H100 VM（可选） | 运行护照 OCR 多模型对比脚本或 ONNX 边缘推理 | `python scripts/test_qwen2vl_7b.py images/usa-passport.jpg` 或 `python3 1phi3v.py -m cuda-fp16` | 单次 1.27 s 至 32.94 s |
+
+第 3 步（音频）和第 5 步的耗时来自有日志的运行；第 2 步和第 4 步的耗时是首次运行的估计，不是实测。
 
 前置条件：
 
