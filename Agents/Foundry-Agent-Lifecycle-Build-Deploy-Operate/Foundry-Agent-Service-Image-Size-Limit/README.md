@@ -2,9 +2,11 @@
 
 Author: Xinyu Wei · [中文](README-CN.md) · back to the [Foundry-Agent-Lifecycle-Build-Deploy-Operate README](../README.md)
 
+**Status on 2026-12-09: the limit no longer reproduces.** A retest with the same images and request body ([`scripts/retest_inline_image.py`](scripts/retest_inline_image.py), `gpt-4o-mini` in Sweden Central, a Microsoft Entra token instead of an API key) sent request bodies from 66 KB to 3,278 KB: the project endpoint passed 11/11 and the Azure OpenAI endpoint 11/11, all with HTTP 200 ([`data/retest-20261209.txt`](data/retest-20261209.txt)). In [GitHub #46305](https://github.com/Azure/azure-sdk-for-python/issues/46305) the reporter confirmed a service-side fix on 2026-04-24, and one user reported the error again on 2026-07-30. The rest of this page is the 2026-04-16 record.
+
 ## Issue
 
-Azure AI Foundry Agent Service project endpoint (`*.services.ai.azure.com`) rejects inline base64 images in the Responses API (`/responses`). The same images succeed on the AOAI direct endpoint (`*.openai.azure.com`). This is a known regression tracked in [GitHub #46305](https://github.com/Azure/azure-sdk-for-python/issues/46305).
+On 2026-04-16 the Azure AI Foundry Agent Service project endpoint (`*.services.ai.azure.com`) rejected inline base64 images in the Responses API (`/responses`), while the same images succeeded on the AOAI direct endpoint (`*.openai.azure.com`). This regression was tracked in [GitHub #46305](https://github.com/Azure/azure-sdk-for-python/issues/46305).
 
 ## Key Findings
 

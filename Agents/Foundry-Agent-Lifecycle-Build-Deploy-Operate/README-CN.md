@@ -15,7 +15,7 @@
 2. Foundry ModelOps 在训练任务、Managed Compute 部署、旧版 Azure ML 端点和推理调用之间，统一的是运营平面还是底层 API？
 3. Foundry Hosted Agent 结合 Foundry Toolbox（MCP）、Memory 和 Skills 能否端到端跑通？实测热态工具调用延迟是多少？
 4. 长运行 Hosted Agent 发生进程或实例丢失，或遇到调用方断连、中途改向（steering）及人工审批等待时，同一笔持久任务能否在不丢检查点输出的前提下恢复完成？
-5. 为什么 Foundry Agent Service 项目端点会拒绝在 Azure OpenAI 直连端点能通过的内联 base64 图片？精确阈值是多少？哪些绕过方案有效？
+5. 为什么 Foundry Agent Service 项目端点曾拒绝在 Azure OpenAI 直连端点能通过的内联 base64 图片？当时的精确阈值是多少？哪些绕过方案有效？这个限制现在还在吗？
 
 5 个问题的结论与实测数字在[实现效果](#实现效果)。包含全部 14 张演讲幻灯片与演示截图的完整 BRK241 详述见 [`docs/EXPLANATION_CN.md`](docs/EXPLANATION_CN.md)；离线测试覆盖范围与边界见 [`docs/TESTING_CN.md`](docs/TESTING_CN.md)。要运行离线测试或在自有 Azure 订阅中复现任一专题，按[操作步骤](#操作步骤)执行。
 
@@ -25,10 +25,10 @@
 
 开始之前要知道 4 点：
 
-- **日期与版本状态。** 各专题记录于 `2026-04-16` 至 `2026-09-03`，并于 `2026-12-07` 并入本目录；能力阶段对应当时状态（截至 Build 2026，Hosted Agents、Toolboxes、Tracing 与 Teams 发布为 GA soon；Routines、Rubric、Procedural Memory 与 Long-Running Agent Resilience 为 Public Preview；Agent Optimizer 为 Private Preview）。
+- **日期与版本状态。** 各专题记录于 `2026-04-16` 至 `2026-09-03`，并于 `2026-12-07` 并入本目录，图片大小限制专题于 `2026-12-09` 重测；能力阶段对应当时状态（截至 Build 2026，Hosted Agents、Toolboxes、Tracing 与 Teams 发布为 GA soon；Routines、Rubric、Procedural Memory 与 Long-Running Agent Resilience 为 Public Preview；Agent Optimizer 为 Private Preview）。
 - **证据边界。** BRK241 的客户案例指标与现场 Agent Optimizer 分数属于演讲披露数据，不是本仓库独立复测基准。第 2 至第 5 个专题保存单环境工程实测与 Public Preview 能力证据，不构成生产级 SLA。
 - **Git LFS 指针文件。** 7 个章节数据/媒体文件（含 `Foundry-Agent-ModelOps-Governance/data/api-surfaces.json` 与 `Foundry-Agent-Service-Image-Size-Limit/data/*.json`）由 Git LFS 托管；直接运行解析这些 JSON 文件的章节脚本前需先执行 `git lfs pull`。
-- **原章节保持不变。** 4 个并入专题保留原有全部文件未改动；根目录离线测试仅用 Python 标准库校验目录结构、全部 54 个章节 `.py` 文件语法以及证据数字一致性，无需访问 Azure。
+- **原章节保持不变。** 4 个并入专题保留原有全部文件未改动，只有 `Foundry-Agent-Service-Image-Size-Limit/` 的两份 README 顶部加了带日期的重测说明，并新增了重测脚本和日志；根目录离线测试仅用 Python 标准库校验目录结构、全部 55 个章节 `.py` 文件语法以及证据数字一致性，无需访问 Azure。
 
 ## 实现效果
 
@@ -38,7 +38,7 @@
 2. [ModelOps 运营平面与专用 API 边界](#结果-2modelops-运营平面与专用-api-边界)：`2026-06-07` 核验的 4 个独立 API 形态覆盖至少 3 个 SDK 家族，并经 4 场 Build 2026 演讲（`BRK232`、`DEM320`、`BRK230`、`BRK234`）交叉验证，结论为 `unified_context_specialized_operations`。
 3. [Hosted Agent 集成 Toolbox、Memory 与 Skills](#结果-3hosted-agent-集成-toolboxmemory-与-skills)：`2026-05-09` 在 `eastus2` 实测 6 步生命周期 UI 与 3 个 MCP Toolbox 工具；热态非流式 3 轮延迟显示，Toolbox `code_interpreter` 均值 `8.9 s`（p50 `9.6 s`、p95 `10.8 s`），Responses API `direct_web_search` 均值 `18.1 s`（p50 `16.4 s`、p95 `23.6 s`），快速评估通过率 `2/2`，1024×1024 `gpt-image-1` 生图耗时 `51.7 s`（`2,680,868` 字符 base64）。
 4. [长运行 Hosted Agent 中断恢复实测](#结果-4长运行-hosted-agent-中断恢复实测)：`2026-08-26` 与 `2026-09-02` 实测的 13 行故障矩阵中（`11` 项 PASS、`2` 项 NOT_VERIFIED），8 个进程/实例丢失恢复场景 8/8 全部通过；12 段 Azure Translator S1 任务本地恢复间隔 `1.415 s`（总耗时 `41.556 s`），Foundry Hosted Agent Version 7 托管恢复总耗时 `89.199 s`（受限观察窗口 `49.555 s`），30 段恢复后改向（`73.868 s`）与人工审批网关恢复（`75.249 s`）均达到 `completed`。
-5. [Foundry Agent Service 内联 base64 图片大小限制](#结果-5foundry-agent-service-内联-base64-图片大小限制)：`2026-04-16` 二分搜索将项目端点阈值定位在 `65,661` B（`64.1` KB，最后通过）与 `65,725` B（`64.2` KB，首次报 HTTP `400 invalid_payload`）之间，对应原始图片约 `48` KB；内联 base64 对比中 Agent Service 通过 `2/9`，Azure OpenAI 直连通过 `9/9`（请求体最大 `2,660` KB），而通过 `/openai/v1/files` 上传 `file_id` 实现 `8/8` 通过（`72` KB 至 `7.9` MB）。
+5. [Foundry Agent Service 内联 base64 图片大小限制](#结果-5foundry-agent-service-内联-base64-图片大小限制)：`2026-04-16` 二分搜索将项目端点阈值定位在 `65,661` B（`64.1` KB，最后通过）与 `65,725` B（`64.2` KB，首次报 HTTP `400 invalid_payload`）之间，对应原始图片约 `48` KB；内联 base64 对比中 Agent Service 通过 `2/9`，Azure OpenAI 直连通过 `9/9`（请求体最大 `2,660` KB），而通过 `/openai/v1/files` 上传 `file_id` 实现 `8/8` 通过（`72` KB 至 `7.9` MB）。`2026-12-09` 重测时，两个端点都 `11/11` 通过，请求体 `66` KB 至 `3,278` KB，这个限制已复现不出来。
 
 数据来源：结果 1 来自 Build 2026 [BRK241](https://build.microsoft.com/en-US/sessions/BRK241) 及其完整梳理 [`docs/EXPLANATION_CN.md`](docs/EXPLANATION_CN.md)（首次提交于 `2026-06-15`）。结果 2 来自 [`Foundry-Agent-ModelOps-Governance/README-CN.md`](Foundry-Agent-ModelOps-Governance/README-CN.md)（事实核验日期 `2026-06-07`）。结果 3 来自 `2026-05-09` 在 `eastus2` 的实测记录 [`Foundry-Hosted-Agent-Toolbox-Demo/README-CN.md`](Foundry-Hosted-Agent-Toolbox-Demo/README-CN.md)。结果 4 来自 `2026-08-26` 与 `2026-09-02` 的自建 Agent 实测记录 [`Foundry-Long-Running-Agent-Resilience/README-CN.md`](Foundry-Long-Running-Agent-Resilience/README-CN.md)、[`scenario-matrix.json`](Foundry-Long-Running-Agent-Resilience/evidence/scenario-matrix.json) 和 [`owned-hosted-agent-live-translation-trace.txt`](Foundry-Long-Running-Agent-Resilience/evidence/owned-hosted-agent-live-translation-trace.txt)。结果 5 来自 `2026-04-16` 的端点对比实测 [`Foundry-Agent-Service-Image-Size-Limit/README-CN.md`](Foundry-Agent-Service-Image-Size-Limit/README-CN.md) 与 [`test_agent_service_image.py`](Foundry-Agent-Service-Image-Size-Limit/scripts/test_agent_service_image.py)。离线校验细则见 [`docs/TESTING_CN.md`](docs/TESTING_CN.md)。
 
@@ -100,6 +100,8 @@ Foundry 统一了租户身份、项目上下文、端点调用体验、Azure Mon
 
 `2026-04-16` 实测（[`Foundry-Agent-Service-Image-Size-Limit/README-CN.md`](Foundry-Agent-Service-Image-Size-Limit/README-CN.md)，对应外部反馈 [GitHub #46305](https://github.com/Azure/azure-sdk-for-python/issues/46305)）：Foundry Agent Service 项目端点（`*.services.ai.azure.com`）拒绝 JSON 请求体超过 `~64 KB` 的内联 base64 图片（报 `HTTP 400 invalid_payload: "The provided data does not match the expected schema"`），而 Azure OpenAI 直连端点（`*.openai.azure.com`）正常通过。按 base64 膨胀 `4/3` 加约 `220` 字节 JSON 开销折算，原始图片有效上限约 `48 KB`。
 
+**`2026-12-09` 重测：这个限制已复现不出来。** 用同样的图片和请求体（[`retest_inline_image.py`](Foundry-Agent-Service-Image-Size-Limit/scripts/retest_inline_image.py)，Sweden Central 的 `gpt-4o-mini`，用 Microsoft Entra 令牌代替 API Key），请求体 `66` KB 至 `3,278` KB 在项目端点 `11/11` 通过、在 Azure OpenAI 端点 `11/11` 通过（[`retest-20261209.txt`](Foundry-Agent-Service-Image-Size-Limit/data/retest-20261209.txt)）。[GitHub #46305](https://github.com/Azure/azure-sdk-for-python/issues/46305) 里，报告人在 `2026-04-24` 确认服务端已修复，`2026-07-30` 有一位用户报告又出现同样的错误。下表是 `2026-04-16` 的记录。
+
 | 路径或测试项 | 测试范围 | 实测结果 | 来源 |
 |---|---|---|---|
 | Agent Service 项目端点二分搜索 | `65,533` B 至 `66,557` B JSON 请求体 | `65,661` B（`64.1` KB）最后 PASS；`65,725` B（`64.2` KB）首次 FAIL（`400 invalid_payload`） | `find_threshold.py` / 章节 README |
@@ -121,8 +123,9 @@ Foundry 统一了租户身份、项目上下文、端点调用体验、Azure Mon
 | 长运行恢复：本地恢复运行（第 5 步），`2026-08-26` 与 `2026-09-02` | 本机，本地 AgentServer（Python `3.13`、`.NET 8.0`）；翻译任务调用 Azure Translator S1 | 12 段 S1 任务 `41.556 s`，30 段审批任务 `52.411 s`，.NET 任务 `6.745 s` | Translator S1 调用计费，没有记录价格；.NET 任务不调用 Azure 服务（无 Azure 费用） |
 | 长运行恢复：Foundry Hosted Agent 运行，`2026-08-26` 与 `2026-09-02` | Foundry Hosted Agent 加 Azure Translator S1：`lra-evidence-agent` Version 7 和 Version 9（`0.5` vCPU / `1Gi`），改向 Agent Version 9 和审批 Agent Version 4（各 `1` vCPU / `2Gi`） | `89.199 s`（Version 7，进程丢失），`22.862 s`（Version 9，无故障），`73.868 s`（改向），`75.249 s`（审批）；部署耗时未记录 | 没有记录虚拟机规格；Hosted Agent 会话和 Translator S1 调用计费，没有记录价格 |
 | 图片大小限制测试（第 6 步），`2026-04-16` | 本机调用 Agent Service 项目端点和 Azure OpenAI 直连端点，模型 `gpt-4o-mini` | 未记录 | 没有记录虚拟机规格；模型调用计费，没有记录 token 价格 |
+| 图片大小限制重测（第 6 步），`2026-12-09` | 本机调用 Sweden Central 一个 Foundry 资源的项目端点和 Azure OpenAI 端点，模型 `gpt-4o-mini` | 22 个请求用了 1 分 45 秒（UTC `01:49:16` 至 `01:51:01`） | 没有记录虚拟机规格；模型调用计费，没有记录 token 价格 |
 
-数据来源：离线测试耗时来自 `2026-12-08` 运行 3 次 `python -m unittest discover -s tests`，unittest 每次报告 `0.167 s` 到 `0.179 s`。Toolbox Demo 的耗时来自 [`Foundry-Hosted-Agent-Toolbox-Demo/README-CN.md`](Foundry-Hosted-Agent-Toolbox-Demo/README-CN.md) 的「5. 验证结果」「实测延迟」两节和 MicroVM 日志节选。长运行恢复的耗时是各次运行的总耗时，来自 [`owned-hosted-agent-translation-local.json`](Foundry-Long-Running-Agent-Resilience/evidence/owned-hosted-agent-translation-local.json)、[`owned-approval-local.json`](Foundry-Long-Running-Agent-Resilience/evidence/owned-approval-local.json)、[`owned-hosted-agent-dotnet.json`](Foundry-Long-Running-Agent-Resilience/evidence/owned-hosted-agent-dotnet.json)、[`owned-hosted-agent-live-translation.json`](Foundry-Long-Running-Agent-Resilience/evidence/owned-hosted-agent-live-translation.json)、[`owned-hosted-agent-live.json`](Foundry-Long-Running-Agent-Resilience/evidence/owned-hosted-agent-live.json)、[`owned-steering-live.json`](Foundry-Long-Running-Agent-Resilience/evidence/owned-steering-live.json) 和 [`owned-approval-live.json`](Foundry-Long-Running-Agent-Resilience/evidence/owned-approval-live.json)；容器规格来自各 Agent 的 `azure.yaml`。图片大小限制测试的日期和模型来自 [`test_agent_service_image.py`](Foundry-Agent-Service-Image-Size-Limit/scripts/test_agent_service_image.py)。没有哪个阶段记录了 Azure 虚拟机规格，所以 Azure Retail Prices API（Linux 按需付费，`2026-12-08` 读取）的价格都用不上；Foundry Hosted Agent 会话、Azure Translator S1 调用和模型调用都计费，本目录没有文件记录它们的价格。以上数字不含存储、网络、容器镜像仓库、Application Insights 数据接入、空闲时间和各个部署步骤，这些都没有文件记录。
+数据来源：离线测试耗时来自 `2026-12-08` 运行 3 次 `python -m unittest discover -s tests`，unittest 每次报告 `0.167 s` 到 `0.179 s`。Toolbox Demo 的耗时来自 [`Foundry-Hosted-Agent-Toolbox-Demo/README-CN.md`](Foundry-Hosted-Agent-Toolbox-Demo/README-CN.md) 的「5. 验证结果」「实测延迟」两节和 MicroVM 日志节选。长运行恢复的耗时是各次运行的总耗时，来自 [`owned-hosted-agent-translation-local.json`](Foundry-Long-Running-Agent-Resilience/evidence/owned-hosted-agent-translation-local.json)、[`owned-approval-local.json`](Foundry-Long-Running-Agent-Resilience/evidence/owned-approval-local.json)、[`owned-hosted-agent-dotnet.json`](Foundry-Long-Running-Agent-Resilience/evidence/owned-hosted-agent-dotnet.json)、[`owned-hosted-agent-live-translation.json`](Foundry-Long-Running-Agent-Resilience/evidence/owned-hosted-agent-live-translation.json)、[`owned-hosted-agent-live.json`](Foundry-Long-Running-Agent-Resilience/evidence/owned-hosted-agent-live.json)、[`owned-steering-live.json`](Foundry-Long-Running-Agent-Resilience/evidence/owned-steering-live.json) 和 [`owned-approval-live.json`](Foundry-Long-Running-Agent-Resilience/evidence/owned-approval-live.json)；容器规格来自各 Agent 的 `azure.yaml`。图片大小限制测试的日期和模型来自 [`test_agent_service_image.py`](Foundry-Agent-Service-Image-Size-Limit/scripts/test_agent_service_image.py)，重测耗时来自 [`retest-20261209.txt`](Foundry-Agent-Service-Image-Size-Limit/data/retest-20261209.txt)。没有哪个阶段记录了 Azure 虚拟机规格，所以 Azure Retail Prices API（Linux 按需付费，`2026-12-08` 读取）的价格都用不上；Foundry Hosted Agent 会话、Azure Translator S1 调用和模型调用都计费，本目录没有文件记录它们的价格。以上数字不含存储、网络、容器镜像仓库、Application Insights 数据接入、空闲时间和各个部署步骤，这些都没有文件记录。
 
 ## 操作步骤
 
@@ -135,14 +138,14 @@ Foundry 统一了租户身份、项目上下文、端点调用体验、Azure Mon
 | 3 | 本机 | 拉取 Git LFS 数据并校验 4 个 ModelOps API 形态 | `git lfs pull` 后执行 `python scripts/validate_api_surface.py --check` | 未记录 |
 | 4 | 本机 + Azure | 运行 Toolbox Demo 静态检查与实时冒烟测试 | `python scripts/repo_check.py` 后执行 `python scripts/smoke_test.py` | 静态：2 秒内；线上：未记录 |
 | 5 | 本机 + Azure | 运行本地 Translator S1 进程丢失恢复与章节自检 | `python hosted-agent\run_local_recovery.py ...` 与 `python scripts\validate_repo.py` | 本地 S1 运行：`41.556 s`（实测） |
-| 6 | 本机 + Azure | 复现内联 base64 阈值并验证缩放与 `file_id` 绕过方案 | `python scripts/test_agent_service_image.py`、`find_threshold.py`、`verify_resize_workaround.py` | 未记录 |
+| 6 | 本机 + Azure | 复现内联 base64 阈值并验证缩放与 `file_id` 绕过方案 | `python scripts/test_agent_service_image.py`、`find_threshold.py`、`verify_resize_workaround.py`、`retest_inline_image.py` | 重测：1 分 45 秒 |
 
 前提条件：
 
 - **离线检查（第 1 步）。** 仅需 Python `3.11+` 标准库，无需 Azure 订阅、网络访问或 `pip install`。
 - **Git LFS（第 3 步与第 6 步原始 JSON）。** 如需在本地读取或校验 7 个由 Git LFS 管理的章节 JSON/MP4 文件，请先安装 Git LFS 并执行 `git lfs pull`。
 - **Azure 与 Foundry 工具（第 2、4、5、6 步）。** 具备 Microsoft Foundry 权限的 Azure 订阅、Azure CLI（`az login`）；托管部署另需 `azd`（BRK241 要求 `v1.24+`，长运行恢复要求 `1.27.1+`）以及各专题 `requirements.txt` 指定的 Python `3.11+` / `3.12+` / `3.13` 环境。
-- **角色与密钥。** Foundry 项目上的 `Azure AI User`（Toolbox Demo）、`Foundry Project Manager` 与 Azure Translator S1 资源上的 `Cognitive Services User`（长运行恢复），以及环境变量 `FOUNDRY_KEY` 和 `AOAI_KEY`（图片大小限制专题）。
+- **角色与密钥。** Foundry 项目上的 `Azure AI User`（Toolbox Demo）、`Foundry Project Manager` 与 Azure Translator S1 资源上的 `Cognitive Services User`（长运行恢复），以及环境变量 `FOUNDRY_KEY` 和 `AOAI_KEY`（图片大小限制专题；`retest_inline_image.py` 也可以用 `az login` 取得的 Microsoft Entra 令牌）。
 
 ### 1. 获取代码并运行离线测试
 
@@ -239,6 +242,7 @@ pip install azure-ai-projects azure-identity Pillow
 python scripts/test_agent_service_image.py
 python scripts/find_threshold.py
 python scripts/verify_resize_workaround.py
+python scripts/retest_inline_image.py
 ```
 
 ### 某一步停下来时
@@ -253,4 +257,4 @@ python scripts/verify_resize_workaround.py
 | 运行 `Foundry-Long-Running-Agent-Resilience/tests` 报 `ModuleNotFoundError: No module named 'fastapi'` | 运行根目录离线测试（`python -m unittest discover -s tests`，仅需标准库），或先安装 `Foundry-Long-Running-Agent-Resilience/demo-portal/requirements.txt` |
 | `Foundry-Long-Running-Agent-Resilience` 中先 steer 后崩溃一直停在 `in_progress` | `azure-ai-agentserver-core` 2.0.0 与 2.1.0 的已知预览边界（见 `evidence/steering-order-boundary.json`）；当前仅验证了先崩溃、恢复、再 steer 的顺序 |
 | 运行图片限制脚本报 `ERROR: Set FOUNDRY_KEY and AOAI_KEY env vars` | 先导出 `FOUNDRY_KEY` 和 `AOAI_KEY`（以及 `AGENT_SVC_BASE` / `AOAI_BASE`）再执行 |
-| `/responses` 返回 `400 invalid_payload: "The provided data does not match the expected schema"` | 改用 `POST /openai/v1/files`（`purpose="assistants"`）上传图片并传 `file_id`，或在 base64 编码前将原图缩放到 `~48 KB` 以下（`max_body_kb=60`） |
+| `/responses` 返回 `400 invalid_payload: "The provided data does not match the expected schema"`（`2026-04-16` 出现，`2026-12-09` 重测未复现） | 改用 `POST /openai/v1/files`（`purpose="assistants"`）上传图片并传 `file_id`，或在 base64 编码前将原图缩放到 `~48 KB` 以下（`max_body_kb=60`） |

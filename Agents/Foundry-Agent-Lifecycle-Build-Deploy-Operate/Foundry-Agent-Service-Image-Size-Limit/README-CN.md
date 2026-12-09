@@ -2,9 +2,11 @@
 
 作者：魏新宇 · [English](README.md) · 返回 [Foundry-Agent-Lifecycle-Build-Deploy-Operate README](../README-CN.md)
 
+**2026-12-09 状态：这个限制已复现不出来。** 用同样的图片和请求体重测（[`scripts/retest_inline_image.py`](scripts/retest_inline_image.py)，Sweden Central 的 `gpt-4o-mini`，用 Microsoft Entra 令牌代替 API Key），请求体从 66 KB 到 3,278 KB：项目端点 11/11 通过，Azure OpenAI 端点 11/11 通过，全部返回 HTTP 200（[`data/retest-20261209.txt`](data/retest-20261209.txt)）。[GitHub #46305](https://github.com/Azure/azure-sdk-for-python/issues/46305) 里，报告人在 2026-04-24 确认服务端已修复，2026-07-30 有一位用户报告又出现同样的错误。本页其余内容是 2026-04-16 的记录。
+
 ## 问题
 
-Azure AI Foundry Agent Service 项目端点（`*.services.ai.azure.com`）在 Responses API（`/responses`）中拒绝 inline base64 图片。相同图片在 AOAI 直连端点（`*.openai.azure.com`）正常工作。这是一个已知的 regression，跟踪于 [GitHub #46305](https://github.com/Azure/azure-sdk-for-python/issues/46305)。
+2026-04-16 测试时，Azure AI Foundry Agent Service 项目端点（`*.services.ai.azure.com`）在 Responses API（`/responses`）中拒绝 inline base64 图片，相同图片在 AOAI 直连端点（`*.openai.azure.com`）正常工作。这个 regression 跟踪于 [GitHub #46305](https://github.com/Azure/azure-sdk-for-python/issues/46305)。
 
 ## 关键发现
 

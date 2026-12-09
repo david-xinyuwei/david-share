@@ -356,7 +356,7 @@ class ReadmeEvidenceParityTests(unittest.TestCase):
             # Result 4 (LRA)
             "2026-08-26", "2026-09-02", "13", "11", "1.415", "41.556", "89.199", "49.555", "73.868", "75.249",
             # Result 5 (Image Size Limit)
-            "2026-04-16", "65,661", "65,725", "48", "2,660", "72", "7.9",
+            "2026-04-16", "65,661", "65,725", "48", "2,660", "72", "7.9", "2026-12-09", "11/11", "3,278",
         )
         for token in required_numbers:
             self.assertIn(token, en_text, f"README.md missing verified token: {token}")
