@@ -152,7 +152,7 @@ Follow these steps to verify the saved evidence offline and optionally re-run th
 
 Prerequisites:
 
-- **Offline checks (Step 1).** Python 3 standard library only; tested on Python 3.13 on Windows. No Azure subscription, network, or Hyper-V required.
+- **Offline checks (Step 1).** Python 3 standard library only; tested on Python 3.13.17 on Windows on 9 December 2026 ([`docs/TESTING.md`](docs/TESTING.md#offline-tests)). No Azure subscription, network, or Hyper-V required.
 - **MXC Windows smoke tests (Step 2).** Windows 11 24H2+ x64 (tested on build 26200), Node.js >= 18 (tested on v20.18.0), and Hyper-V / Windows Hypervisor Platform for the `hyperlight` backend. If `.json` files are Git LFS pointers in your checkout, run `git lfs pull` before passing them to `wxc-exec.exe`.
 - **Hyperlight Sandbox Python SDK (Step 3).** Windows x64 with WHP enabled (physical host recommended; nested virtualization failed in the 8 June 2026 run) and Python 3.12+.
 - **AIPC chapter (Step 4).** Path A requires `AIPC-Hybrid-Agent-Framework-Evaluation/requirements.txt`, an Azure OpenAI endpoint (`AOAI_ENDPOINT`, `AOAI_KEY`) or local Ollama, and WHP for `portal/sandbox_api.py`. Path B requires `@microsoft/mxc-sdk@0.7.0` and PowerShell on Windows 11.

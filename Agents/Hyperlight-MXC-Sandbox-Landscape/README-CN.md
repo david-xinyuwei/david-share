@@ -152,7 +152,7 @@ TEST 1 在 63.6 ms 内完成，其余 5 项执行测试（TEST 2 打印、TEST 3
 
 前提条件：
 
-- **离线检查（第 1 步）。** 仅需 Python 3 标准库；已在 Windows 上使用 Python 3.13 验证通过，无需 Azure 订阅、网络或 Hyper-V。
+- **离线检查（第 1 步）。** 仅需 Python 3 标准库；2026 年 12 月 9 日已在 Windows 上使用 Python 3.13.17 验证通过（[`docs/TESTING_CN.md`](docs/TESTING_CN.md#离线测试)），无需 Azure 订阅、网络或 Hyper-V。
 - **MXC Windows 冒烟测试（第 2 步）。** Windows 11 24H2+ x64（实测 build 26200）、Node.js >= 18（实测 v20.18.0），运行 `hyperlight` backend 另需开启 Hyper-V / Windows Hypervisor Platform。若工作树中的 `.json` 文件是 Git LFS 指针，运行 `wxc-exec.exe` 前先执行 `git lfs pull`。
 - **Hyperlight Sandbox Python SDK（第 3 步）。** 开启 WHP 的 Windows x64（建议物理机，2026 年 6 月 8 日嵌套虚拟化运行失败）及 Python 3.12+。
 - **AIPC 章节（第 4 步）。** Path A 需要安装 `AIPC-Hybrid-Agent-Framework-Evaluation/requirements.txt`、配置 Azure OpenAI（`AOAI_ENDPOINT`、`AOAI_KEY`）或本地 Ollama，并为 `portal/sandbox_api.py` 开启 WHP。Path B 需要 Windows 11、PowerShell 与 `@microsoft/mxc-sdk@0.7.0`。

@@ -19,7 +19,7 @@ This page says what each check of the repository proves, how the offline tests v
 python -m unittest discover -s tests -v
 ```
 
-The 20 tests use only the Python standard library and make no network, Azure, or hypervisor calls.
+The 20 tests use only the Python standard library and make no network, Azure, or hypervisor calls. Measured on 9 December 2026 on a Windows VM with Python 3.13.17: 3 runs passed all 20 tests in 0.18 s to 0.19 s each, Python start-up included (unittest reported 0.064 s to 0.069 s).
 
 | Test class | Tests | What it asserts |
 |---|---|---|
