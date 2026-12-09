@@ -20,7 +20,7 @@ This page says what each check in this project proves, what the offline tests as
 python -m unittest discover -s tests -v
 ```
 
-The 24 tests make no network, GPU, or Azure calls and require no third-party ML packages.
+The 24 tests make no network, GPU, or Azure calls and require no third-party ML packages. Measured on 2026-12-09 on a Windows VM with Python 3.13: 3 runs of the command above took 0.46 s to 0.52 s from start to exit, and unittest reported 0.34 s to 0.38 s.
 
 | Test class | Tests | What it asserts |
 |---|---|---|

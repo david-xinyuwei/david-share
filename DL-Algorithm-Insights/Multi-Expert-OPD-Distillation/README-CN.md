@@ -153,7 +153,7 @@ OPD 在学生自身生成的轨迹上对齐全词表概率分布（`L_OPD = sum_
 
 | 顺序 | 在哪里 | 做什么 | 命令 | 大约用时 |
 |---|---|---|---|---|
-| 1 | 本机 | 拉取代码并运行离线测试 | `git clone`，`python -m unittest discover -s tests` | 1 分钟 |
+| 1 | 本机 | 拉取代码并运行离线测试 | `git clone`，`python -m unittest discover -s tests` | 测试：不到 1 秒（[实测](docs/TESTING_CN.md#离线测试)）；拉取：未记录 |
 | 2 | Azure 2 × H100 VM | 安装依赖并运行跨领域 OPD 训练（Run 11） | `OUTPUT_DIR=./outputs/run11 accelerate launch --num_processes 2 --mixed_precision bf16 data/run11_train_script.py` | 5h 58min（358.0 分钟） |
 | 3 | Azure 1 × H100 VM | 运行普通 SFT v2 对照或早期单卡 GSM8K 脚本 | `OUTPUT_DIR=./outputs/sft_v2 python data/sft_v2_train_script.py` 或 `python scripts/run_opd.py` | SFT v2 约 13 分钟；GSM8K OPD 约 70 分钟 |
 | 4 | 本机 | 可选重绘三张 PNG 图 | `python scripts/generate_diagrams.py --output-dir images` | 未记录 |

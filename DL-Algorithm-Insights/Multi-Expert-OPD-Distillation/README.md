@@ -153,7 +153,7 @@ These steps verify the repository offline on any machine and reproduce the May 2
 
 | Order | Where | What | Command | Takes about |
 |---|---|---|---|---|
-| 1 | your machine | get the code and run the offline tests | `git clone`, `python -m unittest discover -s tests` | 1 minute |
+| 1 | your machine | get the code and run the offline tests | `git clone`, `python -m unittest discover -s tests` | tests: under 1 second ([measured](docs/TESTING.md#offline-tests)); clone: not recorded |
 | 2 | Azure 2 x H100 VM | install dependencies and run cross-domain OPD (Run 11) | `OUTPUT_DIR=./outputs/run11 accelerate launch --num_processes 2 --mixed_precision bf16 data/run11_train_script.py` | 5h 58min (358.0 min) |
 | 3 | Azure 1 x H100 VM | run plain SFT v2 control or early single-GPU GSM8K scripts | `OUTPUT_DIR=./outputs/sft_v2 python data/sft_v2_train_script.py` or `python scripts/run_opd.py` | SFT v2: ~13 min; GSM8K OPD: ~70 min |
 | 4 | your machine | optionally regenerate the three PNG figures | `python scripts/generate_diagrams.py --output-dir images` | not recorded |
