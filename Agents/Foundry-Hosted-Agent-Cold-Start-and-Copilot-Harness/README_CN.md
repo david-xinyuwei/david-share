@@ -23,11 +23,11 @@ Ignite 2026 上，微软为跑在 Microsoft Foundry 里的智能体发布了两�
 
 <img src="images/official_BRK243_slide8.png" width="900" alt="微软幻灯片，标题 Prompt agents or hosted agents。左侧 Prompt agents：定义智能体，编排由微软维护；右侧 Hosted agents：自带代码和 harness。三行，列为 What you supply、Orchestration、Best fit。第一行 Responses API-based，正式发布：instructions、tools 加知识源；微软托管的循环，跑在 Foundry 托管的基础设施上；最快路径。第二行 Copilot harness，公共预览：skills 和 agent 文件，加 instructions、tools，脚本打包成 skills；托管 harness，由微软维护，你不改它；长时间任务、skills、沙箱或用源代码管理的智能体。第三行 Hosted agents，正式发布：智能体代码和 harness，加依赖，用你的框架；编排由你维护，基础设施由 Foundry 运行；自定义编排、框架选择或需要控制 harness。">
 
-微软怎么划分智能体类型：Ignite 2026 场次 BRK243“How much should you own? Choosing the right agent architecture”的第 8 页（[场次页面](https://ignite.microsoft.com/en-US/sessions/BRK243)、[幻灯片](https://medius.microsoft.com/video/asset/PPT/8ed62341-3a6a-4d9d-af8d-ffecad34b07f)），整页原样展示。录像里讲者把 Copilot harness 这一类叫作 managed（托管）：“we manage the harness for you is why I tend to call this side managed. On the right, you see hosted. That is where we host the harness that you provide to us”（4:58–5:11），意思是 harness 由微软管，所以叫 managed；hosted 则是微软托管你自己提供的 harness。本测试覆盖表中 Copilot harness 和 Hosted agents 两行。
+微软怎么划分智能体类型：Ignite 2026 场次 BRK243“How much should you own? Choosing the right agent architecture”的第 8 页（[场次页面](https://ignite.microsoft.com/en-US/sessions/BRK243)、[幻灯片](https://medius.microsoft.com/video/asset/PPT/8ed62341-3a6a-4d9d-af8d-ffecad34b07f)），整页原样展示。录像里讲者把 Copilot harness 这一类叫作 managed（托管）：“we manage the harness for you is why I tend to call this side managed. On the right, you see hosted. That is where we host the harness that you provide to us”（4:58–5:11，[录像字幕](https://medius.microsoft.com/video/asset/Caption/8ed62341-3a6a-4d9d-af8d-ffecad34b07f)），意思是 harness 由微软管，所以叫 managed；hosted 则是微软托管你自己提供的 harness。本测试覆盖表中 Copilot harness 和 Hosted agents 两行。
 
 <img src="images/official_BRK240_recording_23m44s.png" width="900" alt="BRK240 录像截帧：幻灯片标题 Hosted agents announcements，四项。正式发布：共享子网 IP 下更多并发会话。公共预览：用内存快照加快冷启动。即将公共预览：把 hosted agent 部署到自己的 AKS。公共预览：用 Microsoft 365 账号发布自主智能体。">
 
-微软发布了什么：Ignite 2026 场次 BRK240“Build and scale the next generation of AI agents in Microsoft Foundry”公开录像 23:44 的原样截帧（[场次页面](https://ignite.microsoft.com/en-US/sessions/BRK240)、[录像](https://medius.microsoft.com/Embed/video-nc/350e7c06-2901-4dbc-9559-2dd70e8999c1)）。讲者原话：“Next, we're announcing faster cold start time with memory snapshots, now in public preview. Based on our benchmark, our cold start time with memory snapshots for P90 is 1.3 seconds.”（23:35–23:50），即内存快照进入公共预览，按微软的基准测试，开快照后冷启动 P90 为 1.3 秒。该场次的[代码仓库](https://github.com/microsoft/ignite26-BRK240-build-and-scale-the-next-generation-of-ai-agents-in-microsoft-foundry)里有本测试复用的 Deal Economics 智能体和 Deal Desk harness 智能体。
+微软发布了什么：Ignite 2026 场次 BRK240“Build and scale the next generation of AI agents in Microsoft Foundry”公开录像 23:44 的原样截帧（[场次页面](https://ignite.microsoft.com/en-US/sessions/BRK240)、[录像](https://medius.microsoft.com/Embed/video-nc/350e7c06-2901-4dbc-9559-2dd70e8999c1)）。讲者原话：“Next, we're announcing faster cold start time with memory snapshots, now in public preview. Based on our benchmark, our cold start time with memory snapshots for P90 is 1.3 seconds.”（23:35–23:50，[录像字幕](https://medius.microsoft.com/video/asset/Caption/350e7c06-2901-4dbc-9559-2dd70e8999c1)），即内存快照进入公共预览，按微软的基准测试，开快照后冷启动 P90 为 1.3 秒。该场次的[代码仓库](https://github.com/microsoft/ignite26-BRK240-build-and-scale-the-next-generation-of-ai-agents-in-microsoft-foundry)里有本测试复用的 Deal Economics 智能体和 Deal Desk harness 智能体。
 
 <img src="images/test-topology-zh.png" width="900" alt="测试拓扑图。左框：在中国、经公网访问的 Windows 测试 PC，运行 Python 脚本（azure-ai-projects 2.11.0）；虚线框“客户端计时”：从发出请求到第一个和最后一个流式事件；证据每请求一行，经 analyze.py 汇总成 summary.json。右框：瑞典中部的 Microsoft Foundry 项目：项目端点和每个智能体的 Responses 协议；hosted agent 5 个版本（探针智能体快照关、开、开且恢复后钩子失败；BRK240 Deal Economics 快照关、开），每个会话在独立的微型虚拟机里，快照在版本准备阶段为每个版本拍一次；Copilot harness 智能体（gpt-5.5，skills pricing-policy 和 counterproposal，shell 与文件工具，每个对话一个工作区）经项目连接以项目托管标识调用 hosted agent；模型部署 gpt-5.5；虚线框“服务端计时”：x-ms-debug-latency 响应头给出的平台分段。">
 
@@ -126,7 +126,7 @@ Ignite 2026 上，微软为跑在 Microsoft Foundry 里的智能体发布了两�
 
 - **两种都不保留进程。** 不开快照，会话保留文件但进程重新启动；开快照，会话从版本快照重新开始，会话期间写的文件也没了。要跨空闲保留的状态应该放在沙箱外面，这也是 Learn 的建议。
 - **会话接口一直显示 `active`。** 空闲等待之后对 8 个会话做 GET，8 个都返回 `active`，尽管下一个请求实际启动了新进程。
-- **恢复后钩子失败，会话就停在那里。** 恢复后钩子会抛异常的版本，第一个请求 3.84 秒后返回 HTTP 400：`session_restore_failed`，“The agent's after-restore hook failed, so the restored session cannot serve requests. The hook returned HTTP status 500.”（恢复后钩子失败，恢复出来的会话不能处理请求；钩子返回 HTTP 500）。这是 Learn 检查清单的第 6 步。
+- **恢复后钩子失败，会话就停在那里。** 恢复后钩子会抛异常的版本，第一个请求 3.84 秒后返回 HTTP 400：`session_restore_failed`，“The agent's after-restore hook failed, so the restored session cannot serve requests. The hook returned HTTP status 500.”（恢复后钩子失败，恢复出来的会话不能处理请求；钩子返回 HTTP 500）。这是 Learn 检查清单（[Check latency and restore behavior](https://learn.microsoft.com/en-us/azure/foundry/agents/how-to/use-hosted-agent-memory-snapshots#check-latency-and-restore-behavior)）的第 6 步。
 
 ### 结果 5：Copilot harness 的对话空闲时被暂停，回来时接着跑
 
@@ -266,7 +266,7 @@ pwsh -File scripts/get_brk240.ps1
 BRK240 commit 6e62b97599969a24d566557f6ffac467250e6076 -> <repo>\agents\deal_economics (24 files)
 ```
 
-脚本按本测试用的提交检出场次仓库的 `src/deal-economics` 和 `src/deal-desk`，把 Deal Economics 智能体复制到 `agents/deal_economics/`，并在它的 `requirements.txt` 末尾加两行：`azure-ai-agentserver-core==2.3.0` 和 `azure-ai-agentserver-responses==2.4.0`，即 Learn 列出的支持快照的包版本。这是对微软代码的唯一改动。
+脚本按本测试用的提交检出场次仓库的 `src/deal-economics` 和 `src/deal-desk`，把 Deal Economics 智能体，即该提交下 [`src/deal-economics`](https://github.com/microsoft/ignite26-BRK240-build-and-scale-the-next-generation-of-ai-agents-in-microsoft-foundry/tree/6e62b97599969a24d566557f6ffac467250e6076/src/deal-economics) 里的 24 个文件，复制到 `agents/deal_economics/`，并在它的 `requirements.txt` 末尾加两行：`azure-ai-agentserver-core==2.3.0` 和 `azure-ai-agentserver-responses==2.4.0`，即 Learn 列出的支持快照的包版本。这是对微软代码的唯一改动。
 
 ### 4. 部署 hosted agent
 
@@ -356,7 +356,7 @@ python scripts/remove_test_resources.py            # 只列出存在的项
 python scripts/remove_test_resources.py --delete   # 删除
 ```
 
-本测试结束后运行过列出模式，10 项全部找到（6 个智能体、2 个 skills、项目连接和角色分配）。删除模式没有运行：本次测试的资源保留着。
+列出模式检查 10 项：6 个智能体、2 个 skills、项目连接和角色分配（[`scripts/remove_test_resources.py`](scripts/remove_test_resources.py)）。本测试结束后运行过列出模式，输出没有记录。删除模式没有运行：本次测试的资源保留着。
 
 ### 某一步停下来时
 
