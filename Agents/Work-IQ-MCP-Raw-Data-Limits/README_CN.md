@@ -31,7 +31,7 @@
 
 引用这里的数字之前，先知道三件事：
 
-- **只代表一个租户、一个用户、一天。** Microsoft Learn 把 `fetch` 读列表的限制称为“per-tenant policy limits”，即按租户配置的策略限制；其中三条在这里与文档写的数值不同（见[结果 4](#结果-4文档写的限制有三条与实测不同)）。按某个数字做设计之前，先在自己的租户里测一遍，[操作步骤](#操作步骤)大约 15 分钟。
+- **只代表一个租户、一个用户、一天。** Microsoft Learn 把 `fetch` 读列表的限制称为“per-tenant policy limits”，即按租户配置的策略限制；其中三条在这里与文档写的数值不同（见[结果 4](#结果-4文档写的限制有三条与实测不同)）。按某个数字做设计之前，先在自己的租户里测一遍，[操作步骤](#操作步骤)估计约 15 分钟。
 - **`retrieve` 还在公开预览。** [Microsoft Learn](https://learn.microsoft.com/en-us/microsoft-365/copilot/extensibility/work-iq/mcp/retrieve#use-markdown-for-model-grounding) 要求客户端不要从它返回的 Markdown 里解析稳定字段，因为格式“can change”。下文的字段名 `snippet` 和 `truncationInfo` 是测试当天服务写出来的。
 - **Live 模式的调用读的是真实数据，并消耗 Copilot Credits。** 发出调用的页面自己写着：“Live mode: calls run against your real tenant data and consume Copilot credits.” 完整响应只留在你电脑上的私有文件夹里。本仓库没有任何邮件、聊天、文件或会议的内容，也没有任何条目的 ID：只有每次调用问了什么（ID 已换成占位文字），以及服务返回的条数、大小、用时、字段名和报错原文。
 
@@ -206,7 +206,7 @@
 - **租户。** 已启用 Work IQ，并且你被分配到一个包含 Work IQ API 的 Copilot Credits 支出策略；这两项是 [Microsoft Learn 列出的前提](https://learn.microsoft.com/en-us/microsoft-365/copilot/extensibility/work-iq/mcp/retrieve#before-you-begin)。发调用的客户端就是 Interactive Demo 页面，所以不需要自己注册应用。租户屏蔽了 Interactive Demo、或登录时要求管理员同意的情况，没有测过。
 - **费用。** 八个阶段发出 56 次 `fetch` 和 22 次 `retrieve`，文件测试里你指定几个文件就再加几次 `fetch_blob`；本仓库公布的这次运行指定了 9 个文件，其中 8 个在 OneDrive 里大小与本机一致，共 86 次调用。微软的 [Work IQ 许可公告](https://www.microsoft.com/en-us/licensing/news/work-iq-general-availability)（2026 年 11 月 28 日读取）把费用分成两部分：查询类用量（grounding、retrieval、reasoning）按量变动计费，Work IQ Tool API 每次调用 0.1 Copilot Credits。三个工具各算哪一部分、这次测试实际扣了多少，没有核实。
 - **数据。** 脚本会读：你最新的邮件、日程、联系人、聊天和 OneDrive 根目录各项的 ID；最新 100 封邮件的正文，以及 `retrieve` 返回的那些邮件的正文；3 个聊天里的消息；文件测试里你指定的文件；以及 `retrieve` 针对 `scripts/run_limits.py` 里那些问题搜到的内容。只调用 `retrieve`、`fetch`、`fetch_blob` 三个工具，不会通过 Work IQ 往 Microsoft 365 里写任何东西。
-- **工具。** Windows、Microsoft Edge、Python 和 `websocket-client` 包。测试环境是 Windows 11、Microsoft Edge 158、Python 3.13.15、websocket-client 1.9.2。macOS 和 Linux 没有测：`scripts/edge_cdp.py` 是按 Windows 的安装路径找 Edge 的。
+- **工具。** Windows、Microsoft Edge、Python 和 `websocket-client` 包。测试环境是 Windows 11 和 Microsoft Edge 158；公布的这次运行没有记录 Python 和 websocket-client 的版本。macOS 和 Linux 没有测：`scripts/edge_cdp.py` 是按 Windows 的安装路径找 Edge 的。
 
 ### 1. 取代码，跑离线测试
 
@@ -250,7 +250,7 @@ python scripts/edge_cdp.py wake --match interactivedemo
 
 ```text
 sent: ['Page.setWebLifecycleState', 'Emulation.setFocusEmulationEnabled']
-{"visibilityState": "visible", "hasFocus": true, "firstTimerMs": 319, "secondTimerMs": 311, "logEntries": 0, "account": "<your name>"}
+{"visibilityState": "visible", "hasFocus": true, "firstTimerMs": <ms>, "secondTimerMs": <ms>, "logEntries": 0, "account": "<your name>"}
 ```
 
 页面处于 Live 模式时，`account` 是你的名字；Demo 模式下它是空的。页面正常时，两个定时器的数值在 `300` 上下。测试期间你可以在别的窗口里工作：每次调用前，脚本都会告诉页面它是活动窗口，否则 Edge 会停掉被遮住的窗口里的定时器。

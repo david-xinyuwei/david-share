@@ -31,7 +31,7 @@ What the figure shows: the three read tools and the point where each one stopped
 
 Three things to know before you rely on a number:
 
-- **One tenant, one user, one day.** Microsoft Learn calls the collection limits of `fetch` "per-tenant policy limits", and three of them differed here from the documented values ([result 4](#result-4-three-documented-limits-differ-from-what-the-tenant-did)). Measure your own tenant before you design on a number; the [Steps](#steps) do that in about 15 minutes.
+- **One tenant, one user, one day.** Microsoft Learn calls the collection limits of `fetch` "per-tenant policy limits", and three of them differed here from the documented values ([result 4](#result-4-three-documented-limits-differ-from-what-the-tenant-did)). Measure your own tenant before you design on a number; the [Steps](#steps) do that in an estimated 15 minutes.
 - **`retrieve` is in public preview**, and [Microsoft Learn](https://learn.microsoft.com/en-us/microsoft-365/copilot/extensibility/work-iq/mcp/retrieve#use-markdown-for-model-grounding) tells clients not to parse its Markdown for stable fields, because the format "can change". The field names `snippet` and `truncationInfo` below are what the service wrote on the test day.
 - **Live calls read real data and cost Copilot Credits.** The page that sends the calls says so: "Live mode: calls run against your real tenant data and consume Copilot credits." Full answers stay in a private folder on your PC. This repository holds no mail, chat, file or meeting content and no item ID: only what each call asked, with IDs replaced, and the counts, sizes, times, field names and error texts that the service returned.
 
@@ -206,7 +206,7 @@ Prerequisites:
 - **Tenant.** Work IQ is enabled, and you are assigned to a spending policy for Copilot Credits that includes the Work IQ API; [Microsoft Learn lists both](https://learn.microsoft.com/en-us/microsoft-365/copilot/extensibility/work-iq/mcp/retrieve#before-you-begin) before the first call. The Interactive Demo is the client, so you register no application. A tenant that blocks the Interactive Demo, or asks for admin consent at its sign-in, was not tested.
 - **Cost.** The eight stages send 56 `fetch` and 22 `retrieve` calls, plus one `fetch_blob` call per file you name for the file test; the published run named 9 files, 8 of which OneDrive held with the local size, and sent 86 calls. Microsoft's [licensing announcement for Work IQ](https://www.microsoft.com/en-us/licensing/news/work-iq-general-availability), as read on 28 November 2026, describes two parts: a variable charge for query-style use (grounding, retrieval and reasoning) and 0.1 Copilot Credits per call of the Work IQ Tool API. Which part applies to each of the three tools, and what this test was charged, was not checked.
 - **Data.** The scripts read: IDs of your newest messages, events, people, chats and OneDrive root items; the bodies of your 100 newest messages and of the messages that `retrieve` returns; messages of 3 chats; the files you name for the file test; and what `retrieve` finds for the questions in `scripts/run_limits.py`. Only `retrieve`, `fetch` and `fetch_blob` are called, so nothing is written to Microsoft 365 through Work IQ.
-- **Tools.** Windows, Microsoft Edge, Python with the package `websocket-client`. Tested with Windows 11, Microsoft Edge 158, Python 3.13.15 and websocket-client 1.9.2. macOS and Linux were not tested: `scripts/edge_cdp.py` looks for Edge in its Windows install folders.
+- **Tools.** Windows, Microsoft Edge, Python with the package `websocket-client`. Tested with Windows 11 and Microsoft Edge 158; the published run did not record its Python and websocket-client versions. macOS and Linux were not tested: `scripts/edge_cdp.py` looks for Edge in its Windows install folders.
 
 ### 1. Get the code and run the offline tests
 
@@ -250,7 +250,7 @@ python scripts/edge_cdp.py wake --match interactivedemo
 
 ```text
 sent: ['Page.setWebLifecycleState', 'Emulation.setFocusEmulationEnabled']
-{"visibilityState": "visible", "hasFocus": true, "firstTimerMs": 319, "secondTimerMs": 311, "logEntries": 0, "account": "<your name>"}
+{"visibilityState": "visible", "hasFocus": true, "firstTimerMs": <ms>, "secondTimerMs": <ms>, "logEntries": 0, "account": "<your name>"}
 ```
 
 `account` shows your name when the page is in Live mode and is empty in Demo mode. The two timer values are near `300` when the page is awake. You can work in other windows during the test: the scripts tell the page that it is active before every call, because Edge otherwise stops the timers of a covered window.
