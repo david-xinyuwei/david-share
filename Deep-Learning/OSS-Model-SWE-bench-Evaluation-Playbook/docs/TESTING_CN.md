@@ -12,7 +12,7 @@
 | Shell 语法检查 | `bash -n scripts/setup_environment.sh scripts/run_generation.sh scripts/run_official_harness.sh scripts/run_scored_canary.sh` | `bash` | 4 个 Shell 包装脚本均无语法错误 | Docker 或上游 `mini-swe-agent` 实际运行 |
 | 仓库校验 | `python3 scripts/validate_repo.py .` | Python `3.12` | 必需文件齐全、双语 README 对等（H2 数量、代码块、URL、数字、行内代码、图片）、本地链接有效、无禁止的路径/秘密/UUID、PNG 尺寸为 `1280x720`、固定 `mini-swe-agent==2.4.6` 与 `Pillow==12.3.0`、固定 SWE-bench 提交 `f7bbbb2ccdf479001d6467c9e34af59e44a840f9`、端点模式与对比标记齐全、运行时代码未耦合硬件或客户 | 线上端点连通性或 SWE-bench 分数 |
 | 离线单元测试 | `python3 -m unittest discover -s tests -v` | Linux `x86_64`、Python `3.12`、`PyYAML`、`Pillow`、`bash`、DejaVu Sans 字体 | 冻结争议集、对比合同校验、清单分片、predictions 校验、生效配置审计、报告合并、资产哈希、预检 HTTP 处理、Shell 包装行为、架构图字节级复现，以及 README 与封存 YAML 的证据一致性 | 真实 Azure Foundry 或 GPU VM 调用、真实 Docker 判分或模型准确率 |
-| 依赖安全审计（CI） | `pip-audit -r requirements-lock.txt --progress-spinner off` | `pip-audit==2.10.1` 与网络访问（在 GitHub Actions 中运行） | `requirements-lock.txt` 中的锁定依赖通过漏洞扫描 | 未锁定版本的运行期兼容性 |
+| 依赖安全审计（CI，只报告） | `pip-audit -r requirements-lock.txt --progress-spinner off` | `pip-audit==2.10.1` 与网络访问（在 GitHub Actions 中运行，设置 `continue-on-error: true`） | CI 日志列出 `requirements-lock.txt` 中锁定依赖的已知漏洞公告；锁文件记录的是实测时的环境，所以发现公告时作业不失败 | 锁定依赖没有已知漏洞，或未锁定版本的运行期兼容性 |
 
 ## 本地运行方式
 
