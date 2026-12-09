@@ -224,9 +224,11 @@ export $(grep -v '^#' .env | xargs)
 python live_server.py
 ```
 
-配套模块齐全时，`live_server.py` 会在 `http://localhost:8088` 启动（默认 Basic Auth `admin` / `changeme`），控制台打印：
+配套模块齐全时，`live_server.py` 会在 `http://localhost:8088` 启动，控制台打印如下。`DASHBOARD_PASSWORD` 还是默认值 `changeme`（用户 `admin`）时，会先打印 WARNING 这一行；以后再启动时，`morning_sweep_output.json` 已经存在，最前面还会多一行 `Loaded existing data`：
 
 ```text
+⚠️  WARNING: DASHBOARD_PASSWORD is set to default. Change it in .env before production use!
+
 ============================================================
 🌅 Morning Sweep — LIVE Dashboard
    👉 http://localhost:8088

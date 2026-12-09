@@ -224,9 +224,11 @@ export $(grep -v '^#' .env | xargs)
 python live_server.py
 ```
 
-When companion modules are present, `live_server.py` starts on `http://localhost:8088` (default Basic Auth `admin` / `changeme`) and prints:
+When companion modules are present, `live_server.py` starts on `http://localhost:8088` and prints the following. The WARNING line appears while `DASHBOARD_PASSWORD` is still the default `changeme` (user `admin`); on later starts, once `morning_sweep_output.json` exists, a `Loaded existing data` line comes first:
 
 ```text
+⚠️  WARNING: DASHBOARD_PASSWORD is set to default. Change it in .env before production use!
+
 ============================================================
 🌅 Morning Sweep — LIVE Dashboard
    👉 http://localhost:8088
