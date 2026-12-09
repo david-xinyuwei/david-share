@@ -23,8 +23,8 @@
 
 开始之前要知道 4 点：
 
-- **合并来源与日期。** 2026-12-07 之前，[`NVFP4/`](NVFP4/) 与 [`Ultra-Low-Bit-Quantization-Experiments/`](Ultra-Low-Bit-Quantization-Experiments/) 是独立目录，并入后各自保留原始 README 与脚本。记录的工作跨越 2024-08 至 2026-01：8B vLLM 吞吐日志为 2024-08-09，本地 4-bit 量化为 2024-08-17，`Qwen2.5-72B-Instruct` AutoRound 量化为 2024-12-11，校准集对比提交于 2025-02-01，NVFP4 分析始于 2025-09-03、H100 端到端实测于 2025-10-31，4-bit 阈值实验为 2026-01-05 与 2026-01-17。
-- **时点版本。** 文中所有数字对应实验当时的库版本：2024-08 的 `vLLM 0.5.4`，2025-09/10 的 `vLLM 0.10.0`，以及 2026-01 的 `lm-eval 0.4.9.2`、`transformers 4.47.1` / `4.57.3`、`bitsandbytes 0.45.0` / `0.49.0`。在新版环境复用命令前，先核对上游文档。
+- **合并来源与日期。** 2026-12-07 之前，[`NVFP4/`](NVFP4/) 与 [`Ultra-Low-Bit-Quantization-Experiments/`](Ultra-Low-Bit-Quantization-Experiments/) 是独立目录，并入后各自保留原始 README 与脚本。记录的工作跨越 2024-08 至 2026-01：8B vLLM 吞吐日志为 2024-08-09，本地 4-bit 量化为 2024-08-17，`Qwen2.5-72B-Instruct` AutoRound 量化为 2024-12-11，校准集对比提交于 2024-11-11，NVFP4 分析始于 2025-09-03、H100 端到端实测于 2025-10-31，4-bit 阈值实验为 2026-01-05 与 2026-01-17。这些日期由早期历史中的提交记录，保留在 tag `audio-assets-v1` 下：`1cad21e6`（2024-08-17）加入了含 `08-09` vLLM 日志和 `Aug 17` 文件列表的指南，`3f7ddec1`（2024-11-11）加入了校准集对比，`dd27565e`（2025-09-03）加入了含 Blackwell 数字的 NVFP4 分析，`aa666043`（2025-10-31）加入了 `end_to_end_nvfp4.py` 及其 H100 结果。
+- **时点版本。** 文中所有数字对应实验当时的库版本：2024-08 的 `vLLM 0.5.4`，2025-09 的 `vLLM 0.10.0`（2025-10-31 的 H100 实测没有固定版本，[`NVFP4/requirements.txt`](NVFP4/requirements.txt) 只写了 `vllm`），以及 2026-01 的 `lm-eval 0.4.9.2`、`transformers 4.47.1` / `4.57.3`、`bitsandbytes 0.45.0` / `0.49.0`。在新版环境复用命令前，先核对上游文档。
 - **证据边界。** 作者在 Azure GPU 实测的部分包括：`NC40ads_H100_v5`（H100 NVL 94 GB）上的 `Qwen2.5-72B-Instruct` AutoRound 量化与推理、H100 NVL 94 GB 上的 `Llama-3.1-8B-Instruct` NVFP4 W4A16/W4A4 端到端测试，以及 `Standard_NC24ads_A100_v4`（A100 80 GB）上的 2-bit VPTQ 与 4-bit `Qwen2.5` 阈值测试。8B 多方法对比图与 Blackwell RTX 6000 Pro 70B 吞吐数据引用 Benjamin Marie（The Kaitchup）。[`Ultra-Low-Bit-Quantization-Experiments/`](Ultra-Low-Bit-Quantization-Experiments/) 引用的原始日志（`logs/phase2_*.log`）未提交至仓库，该章节中的 `images/threshold_curve.png` 是缺失 `results/raw/*.json` 时生成的示例图，不是 100 题 MMLU Abstract Algebra 实测图。
 - **离线测试与 Git LFS。** 运行 `python -m unittest discover -s tests -v` 执行 16 项纯标准库离线检查，无需 GPU 或网络。`Ultra-Low-Bit-Quantization-Experiments/results/fidelity_data.json` 由 Git LFS 管理，需要 `git lfs pull` 才能展开 JSON 本体。
 
@@ -36,7 +36,7 @@
 2. [NVFP4 在 Blackwell 与 H100 上的表现](#结果-2nvfp4-在-blackwell-与-h100-上的表现)：NVFP4（约 `4.5` bits/值，每 16 值 1 个 FP8 局部缩放 + 张量级 FP32 缩放）在 Blackwell RTX 6000 Pro 上跑 `Llama-3.3-70B-Instruct` 达到 `3358` tok/s（约为 INT4 `1431` tok/s 的 `2.35×`，磁盘体积 `44` GB 对比 INT4 `37` GB）；在 H100 NVL 94 GB 上跑 `Llama-3.1-8B-Instruct`，纯模型显存压缩 `2.66×`（`14.96` GB 降至 `5.62` GB），但因 H100 无原生 FP4 Tensor Core，W4A16（`223.0` tok/s，`1.49×`）与 W4A4（`231.1` tok/s，`1.54×`）相对 BF16（`149.6` tok/s）仅相差 `3.6%`。
 3. [超低比特量化与 4-bit 精度损失阈值](#结果-3超低比特量化与-4-bit-精度损失阈值)：2-bit VPTQ 把 `Llama-3.1-8B-Instruct` 显存降至 16-bit 的 `17%`，0-shot MMLU 总体准确率从 `68.09%` 降至 `63.88%`（`-4.21` 个百分点）；在 `Qwen2.5-Instruct`（`0.5B` 至 `32B`）的 100 题 `mmlu_abstract_algebra` 测试中，4-bit bitsandbytes NF4 精度损失从 `≤7B` 的 `3%–8%`（含可复现的非单调 `7B` 掉点 `7%`：`0.58` 降至 `0.51`，大于 `3B` 的 `3%`）收窄到 `≥14B` 的 `≤1%`（`14B` 为 `0.66` 至 `0.65`，`32B` 为 `0.65` 至 `0.66`）。
 
-数据来源：结果 1 来自 2024-08-09 的 vLLM 0.5.4 日志、2024-08-17 本地 4-bit 量化、2024-12-11 在 Azure `NC40ads_H100_v5` 上的 `Qwen2.5-72B-Instruct` AutoRound 实测以及 2025-02-01 的校准集对比，全文归档于 [`docs/EXPLANATION_CN.md`](docs/EXPLANATION_CN.md)。结果 2 来自 2025-09-03 的 NVFP4 分析（引用 NVIDIA [NVFP4 官方博客](https://developer.nvidia.com/blog/introducing-nvfp4-for-efficient-and-accurate-low-precision-inference/) 与 Benjamin Marie 的 [Blackwell 实测](https://kaitchup.substack.com/p/nvfp4-same-accuracy-with-23-higher)）以及 2025-10-31 在 H100 上运行 [`NVFP4/end_to_end_nvfp4.py`](NVFP4/end_to_end_nvfp4.py) 的记录，见 [`NVFP4/`](NVFP4/)。结果 3 来自 Azure `Standard_NC24ads_A100_v4` 上的 BitNet、2-bit VPTQ 及 2026-01-05 / 2026-01-17 的 4-bit 阈值实测，见 [`Ultra-Low-Bit-Quantization-Experiments/`](Ultra-Low-Bit-Quantization-Experiments/)，离线核对逻辑见 [`docs/TESTING_CN.md`](docs/TESTING_CN.md)。
+数据来源：结果 1 来自 2024-08-09 的 vLLM 0.5.4 日志、2024-08-17 本地 4-bit 量化、2024-12-11 在 Azure `NC40ads_H100_v5` 上的 `Qwen2.5-72B-Instruct` AutoRound 实测以及 2024-11-11 的校准集对比，全文归档于 [`docs/EXPLANATION_CN.md`](docs/EXPLANATION_CN.md)。结果 2 来自 2025-09-03 的 NVFP4 分析（引用 NVIDIA [NVFP4 官方博客](https://developer.nvidia.com/blog/introducing-nvfp4-for-efficient-and-accurate-low-precision-inference/) 与 Benjamin Marie 的 [Blackwell 实测](https://kaitchup.substack.com/p/nvfp4-same-accuracy-with-23-higher)）以及 2025-10-31 在 H100 上运行 [`NVFP4/end_to_end_nvfp4.py`](NVFP4/end_to_end_nvfp4.py) 的记录，见 [`NVFP4/`](NVFP4/)。结果 3 来自 Azure `Standard_NC24ads_A100_v4` 上的 BitNet、2-bit VPTQ 及 2026-01-05 / 2026-01-17 的 4-bit 阈值实测，见 [`Ultra-Low-Bit-Quantization-Experiments/`](Ultra-Low-Bit-Quantization-Experiments/)，离线核对逻辑见 [`docs/TESTING_CN.md`](docs/TESTING_CN.md)。
 
 ### 结果 1：AutoRound、GPTQ、AWQ、bitsandbytes 与校准集依赖
 
@@ -52,7 +52,7 @@
 | bitsandbytes 4-bit（`--enforce_eager`） | `bitsandbytes` | 5.3421 | 7.93 | 2774.51 |
 | AQLM PV 2-bit（`1x16`） | `aqlm` | 3.8458 | 7.50 | 2625.73 |
 
-配套的 Open LLM Leaderboard 精度与总显存对比图（`images/wx-12f258d063a7.webp`、`images/wx-fa3053f2dda2.webp`）中，4-bit AWQ（`0.663`）、AutoRound 非对称（`0.662`）、AutoRound 对称（`0.661`）和 bitsandbytes（`0.669`）接近 16-bit（`0.678`，总显存 `16.07` GB 降至 `5.71–6.13` GB）；GPTQ 4-bit 为 `0.642`，AutoRound 2-bit 对称降至 `0.579`（`4.44` GB），AQLM 2-bit 降至 `0.491`（`4.02` GB）。
+配套的精度图（[`images/wx-12f258d063a7.webp`](images/wx-12f258d063a7.webp)，Arc Challenge `acc_norm` 与 MMLU `acc` 堆叠）和显存图（[`images/wx-fa3053f2dda2.webp`](images/wx-fa3053f2dda2.webp)，单位 GB）对比同样 7 种配置，图上没有标数值：精度上 4-bit 各柱接近 16-bit，GPTQ 4-bit 略低，AQLM 2-bit 明显更低；显存上 5 个 4-bit 柱高度相同，远低于 16-bit，AQLM 2-bit 最低。各方法的分数和显存大小未记录。
 
 2024-12-11 在单台 Azure `NC40ads_H100_v5`（H100 NVL 94 GB、40 CPU 核、320 GB 内存）上用 AutoRound（`bits=4, group_size=128, sym=True, nsamples=128, iters=512, low_gpu_mem_usage=True`）逐层量化 `Qwen/Qwen2.5-72B-Instruct`，80 层共耗时 83 分 57 秒：
 
@@ -65,7 +65,7 @@ Quantizing model.layers.79: 100%|██████████| 80/80 [1:23:37<
 <img src="images/autoround_72b_inference.png" width="900" alt="Qwen2.5-72B-Instruct-AutoRound-GPTQ-4bit 在 H100 NVL 94 GB 上用 vLLM 推理（max_tokens=1000）的终端截图：模型加载耗时 297.20 秒，吞吐从 batch size 1 的 39.9 tokens/s 增长到 batch size 128 的 1642.26 tokens/s。">
 
 
-2025-02-01 提交的 `Qwen2.5-7B` 校准数据集对比（默认英文校准集对比法语维基 `wikipedia-20220301-fr-sample-10k`，详见 [`docs/EXPLANATION_CN.md`](docs/EXPLANATION_CN.md)）区分了 4 种方法对校准集的敏感度：
+2024-11-11 以 `3f7ddec1` 提交的 `Qwen2.5-7B` 校准数据集对比（默认英文校准集对比法语维基 `wikipedia-20220301-fr-sample-10k`，详见 [`docs/EXPLANATION_CN.md`](docs/EXPLANATION_CN.md)）区分了 4 种方法对校准集的敏感度：
 
 | 量化方法 | 对校准数据集的依赖 | 工程选型建议 |
 |---|---|---|
@@ -95,7 +95,7 @@ Quantizing model.layers.79: 100%|██████████| 80/80 [1:23:37<
 | H100 NVL 94 GB · `Llama-3.1-8B-Instruct` | NVFP4A16 W4A16（免校准） | 223.0 | 1.49× | 5.62 GB（2.66× 压缩） | 作者实测（2025-10-31） |
 | H100 NVL 94 GB · `Llama-3.1-8B-Instruct` | NVFP4 W4A4（16 条校准样本） | 231.1 | 1.54× | 5.62 GB（2.66× 压缩） | 作者实测（2025-10-31） |
 
-2025-10-31 在 H100 NVL 94 GB（CUDA 12.8、Python 3.11）上运行 [`NVFP4/end_to_end_nvfp4.py`](NVFP4/end_to_end_nvfp4.py) 记录的汇总输出：
+2025-10-31（提交 `aa666043`）在 H100 NVL 94 GB（CUDA 12.8、Python 3.11）上运行 [`NVFP4/end_to_end_nvfp4.py`](NVFP4/end_to_end_nvfp4.py) 记录的汇总输出：
 
 ```text
 Config      Memory(GB)    Time(s)       Throughput(tok/s) Speedup
@@ -162,6 +162,8 @@ W4A4       71.19        0.87          231.1           1.54×
 | 2 | GPU 虚拟机（H100 NVL 94 GB） | 复现 4-bit AutoRound / GPTQ / AWQ / bitsandbytes 与 vLLM 吞吐对比 | `python benchmark_throughput.py ...` 及 `docs/EXPLANATION_CN.md` 中脚本 | Qwen2.5-72B AutoRound 约 84 分钟；8B 未记录 |
 | 3 | GPU 虚拟机（H100 或 Blackwell） | 运行端到端 NVFP4 W4A16/W4A4 量化与 vLLM 吞吐测试 | `python3 end_to_end_nvfp4.py`（在 `NVFP4/` 中） | 30 到 45 分钟（首次含下载） |
 | 4 | GPU 虚拟机（A100 80 GB） | 检查环境并运行 4-bit 精度损失阈值评测 | `bash scripts/00_check_environment.sh`，`bash scripts/phase2_100samples.sh` | 未记录 |
+
+第 2 步中 Qwen2.5-72B 的耗时来自 [`docs/EXPLANATION_CN.md`](docs/EXPLANATION_CN.md) 中的量化日志；其余时间是首次运行的估计，不是实测。
 
 前置条件：
 
