@@ -184,7 +184,7 @@ Start with the offline tests on any machine, then run only the GPU steps that ma
 
 Prerequisites:
 
-- **Offline tests (Step 1).** Python 3.10+ standard library only; tested with Python 3.13 on Windows. No GPU, no Azure account, no third-party packages.
+- **Offline tests (Step 1).** Python 3 standard library only; tested with Python 3.13 on Windows ([docs/TESTING.md](docs/TESTING.md#offline-tests)). No GPU, no Azure account, no third-party packages.
 - **Attention benchmarks (Steps 2–4).** NVIDIA A100 80GB (SM80), H100 NVL 94GB (SM90), or RTX PRO 6000 Blackwell 96GB (SM120); Python 3.11+, CUDA 12.4/12.8; packages listed in [`requirements.txt`](requirements.txt) (`vllm>=0.10.2`, `torch>=2.5.0`, `flashinfer>=0.5.3`, `flash-attn>=2.8.0`). For `Qwen3-32B-FP8` on vLLM 0.11.2, use Docker instead of `pip install`.
 - **Chapter workloads (Steps 5–6).** `Disaggregated-LLM-Inference/`: 2× H100 NVL (`NC80adis_H100_v5`), SGLang `0.5.10.post1`, `ai-dynamo 1.0.1`, `nixl 1.0.1`, NATS, etcd. `Qwen3-Inference-Benchmark/`: 2× `NC80adis_H100_v5` (4× H100 NVL) for 235B or 1× `NC80adis_H100_v5` for 122B. `Qwen-Reranker/` and `Fara-7B-Azure-Demo/`: 1× `NC40ads_H100_v5`. `OAI-OSS-on-Azure/`: NV A10, CPU VM, or NC H100.
 

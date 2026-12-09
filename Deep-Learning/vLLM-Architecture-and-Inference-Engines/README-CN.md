@@ -184,7 +184,7 @@
 
 前置条件：
 
-- **离线测试（第 1 步）。** 仅需 Python 3.10+ 标准库，在 Windows Python 3.13 下通过。无需 GPU、Azure 账号或第三方依赖。
+- **离线测试（第 1 步）。** 仅需 Python 3 标准库，在 Windows Python 3.13 下通过（[docs/TESTING_CN.md](docs/TESTING_CN.md#离线单元测试)）。无需 GPU、Azure 账号或第三方依赖。
 - **注意力后端压测（第 2–4 步）。** NVIDIA A100 80GB（SM80）、H100 NVL 94GB（SM90）或 RTX PRO 6000 Blackwell 96GB（SM120）；Python 3.11+、CUDA 12.4/12.8；依赖见 [`requirements.txt`](requirements.txt)（`vllm>=0.10.2`、`torch>=2.5.0`、`flashinfer>=0.5.3`、`flash-attn>=2.8.0`）。在 vLLM 0.11.2 跑 `Qwen3-32B-FP8` 时请使用 Docker，不要 `pip install`。
 - **各章节实测（第 5–6 步）。** `Disaggregated-LLM-Inference/` 需 2× H100 NVL（`NC80adis_H100_v5`）、SGLang `0.5.10.post1`、`ai-dynamo 1.0.1`、`nixl 1.0.1`、NATS、etcd；`Qwen3-Inference-Benchmark/` 235B 需 2 台 `NC80adis_H100_v5`（4× H100 NVL），122B 需 1 台 `NC80adis_H100_v5`；`Qwen-Reranker/` 与 `Fara-7B-Azure-Demo/` 需 1 台 `NC40ads_H100_v5`；`OAI-OSS-on-Azure/` 涉及 NV A10、CPU VM 与 NC H100。
 

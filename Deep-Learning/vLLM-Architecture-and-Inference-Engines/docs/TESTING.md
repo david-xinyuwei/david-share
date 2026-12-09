@@ -19,7 +19,7 @@ This page records what the offline checks in this repository verify, how to run 
 python -m unittest discover -s tests -v
 ```
 
-The 19 tests run with no GPU, no network, no Azure access, and no third-party packages.
+The 19 tests run with no GPU, no network, no Azure access, and no third-party packages. Measured on 2026-12-09 on a Windows VM with Python 3.13: 3 runs of the command above took 0.24 s to 0.26 s from start to exit, and unittest reported 0.12 s to 0.13 s.
 
 | Test class | Tests | What it asserts |
 |---|---|---|
