@@ -16,6 +16,8 @@ This page states what the offline checks in this topic folder verify and what th
 python -m unittest discover -s tests -v
 ```
 
+Measured on 2026-12-09 on a Windows VM with Python 3.13: 3 runs of the command above took 0.14 s to 0.20 s from start to exit, and unittest reported 0.024 s to 0.025 s.
+
 | Test class | Tests | What it asserts |
 |---|---|---|
 | `ChapterStructureTests` | 2 | All three chapter folders (`Diffusion-Distillation`, `LoRA-Merge-Quality-Impact`, `Image-Similarity-Metrics`) with EN/CN READMEs and hub docs are present |

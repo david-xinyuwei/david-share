@@ -95,9 +95,11 @@
 | 顺序 | 在哪里 | 做什么 | 命令 | 大约用时 |
 |---|---|---|---|---|
 | 1 | 本地电脑 | 稀疏检出本专题目录 | `git clone --filter=blob:none --sparse https://github.com/david-xinyuwei/david-share.git && cd david-share && git sparse-checkout set DL-Algorithm-Insights/Diffusion-Models` | 约 10 秒 |
-| 2 | 本地电脑 | 运行专题离线校验 | `cd DL-Algorithm-Insights/Diffusion-Models && python -m unittest discover -s tests -v` | 约 1 秒 |
+| 2 | 本地电脑 | 运行专题离线校验 | `cd DL-Algorithm-Insights/Diffusion-Models && python -m unittest discover -s tests -v` | 不到 1 秒（[实测](docs/TESTING_CN.md#专题离线测试)） |
 | 3 | 本地电脑 | 拉取三章的 LFS 对比图 | `git lfs pull --include "DL-Algorithm-Insights/Diffusion-Models/**"` | 约 20 秒 |
 | 4 | 本地电脑 / GPU 虚拟机 | 查看并运行第 3 章指标脚本 | `cd DL-Algorithm-Insights/Diffusion-Models/Image-Similarity-Metrics && ls scripts/` | 取决于脚本 |
+
+第 2 步的耗时是 2026-12-09 实测（[docs/TESTING_CN.md](docs/TESTING_CN.md#专题离线测试)），「大约用时」列的其余时间是首次运行的估计，不是实测。
 
 **前置条件：** Python 3.8+ 与 Git（及 Git LFS 用于拉取对比图）；仅当需要运行第 3 章指标计算或复现第 1–2 章 GPU 实验时，才需要 `torch`、`lpips`、`diffusers`。
 

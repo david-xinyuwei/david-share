@@ -95,9 +95,11 @@ Pull this topic folder to inspect the figures and run the Chapter 3 evaluation s
 | Order | Where | What | Command | Takes about |
 |---|---|---|---|---|
 | 1 | Local PC | Sparse-checkout this topic folder | `git clone --filter=blob:none --sparse https://github.com/david-xinyuwei/david-share.git && cd david-share && git sparse-checkout set DL-Algorithm-Insights/Diffusion-Models` | ~10 s |
-| 2 | Local PC | Run the hub offline checks | `cd DL-Algorithm-Insights/Diffusion-Models && python -m unittest discover -s tests -v` | ~1 s |
+| 2 | Local PC | Run the hub offline checks | `cd DL-Algorithm-Insights/Diffusion-Models && python -m unittest discover -s tests -v` | under 1 second ([measured](docs/TESTING.md#hub-offline-tests)) |
 | 3 | Local PC | Pull LFS images for the three chapters | `git lfs pull --include "DL-Algorithm-Insights/Diffusion-Models/**"` | ~20 s |
 | 4 | Local PC / GPU VM | Inspect and run the Chapter 3 metric scripts | `cd DL-Algorithm-Insights/Diffusion-Models/Image-Similarity-Metrics && ls scripts/` | depends on script |
+
+Step 2 was timed on 2026-12-09 ([docs/TESTING.md](docs/TESTING.md#hub-offline-tests)); the other "Takes about" times are estimates for a first run, not measurements.
 
 **Prerequisites:** Python 3.8+ and Git (with Git LFS for the comparison figures); `torch`, `lpips` and `diffusers` are needed only if running Chapter 3 metric computation or reproducing Chapter 1–2 GPU experiments.
 
