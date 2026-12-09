@@ -1,6 +1,6 @@
 # 第2章 边缘端高质量数据集的准备与增强
 
-[![随书配套](https://img.shields.io/badge/%E9%9A%8F%E4%B9%A6%E9%85%8D%E5%A5%97-%E7%AC%AC2%E7%AB%A0%20%C2%B7%20%E6%9C%BA%E6%A2%B0%E5%B7%A5%E4%B8%9A%E5%87%BA%E7%89%88%E7%A4%BE%202026-0078D4)](#目的)
+[![随书配套](https://img.shields.io/badge/%E9%9A%8F%E4%B9%A6%E9%85%8D%E5%A5%97-%E7%AC%AC2%E7%AB%A0%20%C2%B7%20%E6%9C%BA%E6%A2%B0%E5%B7%A5%E4%B8%9A%E5%87%BA%E7%89%88%E7%A4%BE%202026-0078D4)](../README-CN.md)
 [![模型](https://img.shields.io/badge/%E6%A8%A1%E5%9E%8B-Phi--3.5%20%C2%B7%20Qwen2.5--7B%20%C2%B7%20Qwen2.5--1.5B-0078D4)](#实现效果)
 [![数据集](https://img.shields.io/badge/%E6%95%B0%E6%8D%AE%E9%9B%86-FinePersonas--v0.1%20%C2%B7%20ChatGPT%20Prompts-0078D4)](#实现效果)
 [![入库日期](https://img.shields.io/badge/%E5%85%A5%E5%BA%93%E6%97%A5%E6%9C%9F-2026--09--18-0078D4)](#目的)

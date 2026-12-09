@@ -1,6 +1,6 @@
 # Chapter 2: Preparing and Augmenting High-Quality Datasets for the Edge
 
-[![Book](https://img.shields.io/badge/book-Chapter%202%20%C2%B7%20China%20Machine%20Press%202026-0078D4)](#purpose)
+[![Book](https://img.shields.io/badge/book-Chapter%202%20%C2%B7%20China%20Machine%20Press%202026-0078D4)](../README.md)
 [![Models](https://img.shields.io/badge/models-Phi--3.5%20%C2%B7%20Qwen2.5--7B%20%C2%B7%20Qwen2.5--1.5B-0078D4)](#results)
 [![Datasets](https://img.shields.io/badge/datasets-FinePersonas--v0.1%20%C2%B7%20ChatGPT%20Prompts-0078D4)](#results)
 [![Committed](https://img.shields.io/badge/committed-2026--09--18-0078D4)](#purpose)
