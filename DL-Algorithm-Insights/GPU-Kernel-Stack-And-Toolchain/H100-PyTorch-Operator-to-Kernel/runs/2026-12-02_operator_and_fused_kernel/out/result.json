@@ -1,0 +1,243 @@
+{
+ "time_utc": "2026-12-02T15:17:26Z",
+ "env": {
+  "host": "h100-vm",
+  "python": "3.12.3",
+  "torch": "2.11.0+cu128",
+  "torch_cuda": "12.8",
+  "gpu": "NVIDIA H100 NVL",
+  "nvidia_smi": "NVIDIA H100 NVL, 620.70.06, 95830 MiB",
+  "nvcc": "Cuda compilation tools, release 12.8, V12.8.93\nBuild cuda_12.8.r12.8/compiler.35583870_0"
+ },
+ "stage1": {
+  "x": [
+   1.0,
+   2.0,
+   3.0,
+   4.0
+  ],
+  "w": [
+   10.0,
+   20.0,
+   30.0,
+   40.0
+  ],
+  "y": [
+   12.0,
+   42.0,
+   92.0,
+   162.0
+  ],
+  "trace": [
+   {
+    "kind": "operator",
+    "name": "aten::mul",
+    "dur_us": 1888.96,
+    "t_us": 0.0
+   },
+   {
+    "kind": "launch",
+    "name": "cudaLaunchKernel",
+    "dur_us": 30.26,
+    "correlation": 7,
+    "t_us": 1853.39
+   },
+   {
+    "kind": "kernel",
+    "name": "void at::native::vectorized_elementwise_kernel<4, at::native::BinaryFunctor<float, float, float, at::native::binary_internal::MulFunctor<float> >, std::array<char*, 3ul> >(int, at::native::BinaryFunctor<float, float, float, at::native::binary_internal::MulFunctor<float> >, std::array<char*, 3ul>)",
+    "dur_us": 0.99,
+    "grid": [
+     1,
+     1,
+     1
+    ],
+    "block": [
+     128,
+     1,
+     1
+    ],
+    "correlation": 7,
+    "t_us": 1882.11
+   },
+   {
+    "kind": "operator",
+    "name": "aten::add",
+    "dur_us": 43.0,
+    "t_us": 1911.29
+   },
+   {
+    "kind": "launch",
+    "name": "cudaLaunchKernel",
+    "dur_us": 7.28,
+    "correlation": 17,
+    "t_us": 1945.63
+   },
+   {
+    "kind": "kernel",
+    "name": "void at::native::vectorized_elementwise_kernel<4, at::native::CUDAFunctorOnSelf_add<float>, std::array<char*, 2ul> >(int, at::native::CUDAFunctorOnSelf_add<float>, std::array<char*, 2ul>)",
+    "dur_us": 1.02,
+    "grid": [
+     1,
+     1,
+     1
+    ],
+    "block": [
+     128,
+     1,
+     1
+    ],
+    "correlation": 17,
+    "t_us": 1953.28
+   }
+  ]
+ },
+ "stage2": {
+  "N": 67108864,
+  "bytes_per_tensor": 268435456,
+  "trace": [
+   {
+    "kind": "operator",
+    "name": "aten::mul",
+    "dur_us": 1841.51,
+    "t_us": 0.0
+   },
+   {
+    "kind": "launch",
+    "name": "cudaLaunchKernel",
+    "dur_us": 16.01,
+    "correlation": 179,
+    "t_us": 1822.63
+   },
+   {
+    "kind": "kernel",
+    "name": "void at::native::vectorized_elementwise_kernel<4, at::native::BinaryFunctor<float, float, float, at::native::binary_internal::MulFunctor<float> >, std::array<char*, 3ul> >(int, at::native::BinaryFunctor<float, float, float, at::native::binary_internal::MulFunctor<float> >, std::array<char*, 3ul>)",
+    "dur_us": 225.03,
+    "grid": [
+     65536,
+     1,
+     1
+    ],
+    "block": [
+     128,
+     1,
+     1
+    ],
+    "correlation": 179,
+    "t_us": 1838.48
+   },
+   {
+    "kind": "operator",
+    "name": "aten::add",
+    "dur_us": 14.0,
+    "t_us": 1851.36
+   },
+   {
+    "kind": "launch",
+    "name": "cudaLaunchKernel",
+    "dur_us": 5.1,
+    "correlation": 189,
+    "t_us": 1859.26
+   },
+   {
+    "kind": "kernel",
+    "name": "void at::native::vectorized_elementwise_kernel<4, at::native::CUDAFunctorOnSelf_add<float>, std::array<char*, 2ul> >(int, at::native::CUDAFunctorOnSelf_add<float>, std::array<char*, 2ul>)",
+    "dur_us": 150.27,
+    "grid": [
+     65536,
+     1,
+     1
+    ],
+    "block": [
+     128,
+     1,
+     1
+    ],
+    "correlation": 189,
+    "t_us": 2064.81
+   }
+  ],
+  "launch_vs_done_big": {
+   "return_us_median": 16.4,
+   "done_us_median": 388.9
+  },
+  "launch_vs_done_tiny": {
+   "return_us_median": 14.9,
+   "done_us_median": 21.2
+  }
+ },
+ "stage3": {
+  "compile_s": 36.5,
+  "lib": "/mnt/opdemo/torch_ext/demo_muladd/demo_muladd.so",
+  "registered": {
+   "CUDA": true,
+   "CPU": false
+  },
+  "cpu_call": "Could not run 'demo::mymuladd' with arguments from the 'CPU' backend. This could be because the operator doesn't exist for this backend, or was omitted during the selective/custom build process (if using custom build). If you are a Facebook employee using PyTorch on mobile, please visit https://fbur",
+  "y": [
+   12.0,
+   42.0,
+   92.0,
+   162.0
+  ],
+  "equal_tiny": true,
+  "equal_big": false,
+  "max_abs_diff_big": 9.5367431640625e-07,
+  "n_diff_big": 10664192,
+  "trace_tiny": [
+   {
+    "kind": "operator",
+    "name": "demo::mymuladd",
+    "dur_us": 1896.0,
+    "t_us": 0.0
+   },
+   {
+    "kind": "launch",
+    "name": "cudaLaunchKernel",
+    "dur_us": 20.4,
+    "correlation": 1718,
+    "t_us": 1870.91
+   }
+  ],
+  "trace_big": [
+   {
+    "kind": "operator",
+    "name": "demo::mymuladd",
+    "dur_us": 1940.72,
+    "t_us": 0.0
+   },
+   {
+    "kind": "launch",
+    "name": "cudaLaunchKernel",
+    "dur_us": 153.94,
+    "correlation": 1735,
+    "t_us": 1783.68
+   }
+  ],
+  "launch_vs_done_big": {
+   "return_us_median": 10.1,
+   "done_us_median": 277.0
+  },
+  "launch_vs_done_tiny": {
+   "return_us_median": 8.8,
+   "done_us_median": 14.8
+  }
+ },
+ "stage4": {
+  "big": {
+   "N": 67108864,
+   "eager_ms": 0.3851,
+   "newop_ms": 0.2737,
+   "speedup": 1.41,
+   "bytes_eager": 1342177280,
+   "bytes_newop": 805306368,
+   "GBps_eager": 3485.2,
+   "GBps_newop": 2942.3
+  },
+  "tiny": {
+   "N": 4,
+   "eager_us_per_call": 14.23,
+   "newop_us_per_call": 8.19,
+   "speedup": 1.74
+  }
+ }
+}

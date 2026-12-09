@@ -1,0 +1,110 @@
+$ TORCH_LOGS=dynamo python tiny_compile.py "1,2,3,4" "5,6,7,8 9,10,11,12" "5,6,7,8 9,10,11,12 7,8,9,10"
+shape (1, 4)
+编译前 tensor([[ 12.,  42.,  92., 162.]], device='cuda:0')
+/mnt/e2edemo/venv/lib/python3.12/site-packages/torch/profiler/profiler.py:224: UserWarning: Warning: Profiler clears events at the end of each cycle.Only events from the current cycle will be reported.To keep events across cycles, set acc_events=True.
+  _warn_once(
+  kernel ['void at::native::vectorized_elementwise_kernel', 'void at::native::vectorized_elementwise_kernel']
+I1204 01:41:17.464000 5577 venv/lib/python3.12/site-packages/torch/_dynamo/utils.py:1900] [0/0] ChromiumEventLogger initialized with id 41de0b98-7b77-4046-8784-05df4768f5a1
+I1204 01:41:17.466000 5577 venv/lib/python3.12/site-packages/torch/_dynamo/symbolic_convert.py:5320] [0/0] Step 1: torchdynamo start tracing forward /mnt/e2edemo/tiny_compile.py:9
+I1204 01:41:17.466000 5577 venv/lib/python3.12/site-packages/torch/fx/experimental/symbolic_shapes.py:3945] [0/0] create_env
+I1204 01:41:17.480000 5577 venv/lib/python3.12/site-packages/torch/_dynamo/symbolic_convert.py:5547] [0/0] Step 1: torchdynamo done tracing forward (RETURN_VALUE)
+I1204 01:41:17.483000 5577 venv/lib/python3.12/site-packages/torch/_dynamo/output_graph.py:2661] [0/0] Step 2: calling compiler function inductor
+I1204 01:41:18.471000 5577 venv/lib/python3.12/site-packages/torch/fx/experimental/symbolic_shapes.py:5523] [0/0] produce_guards
+I1204 01:41:18.472000 5577 venv/lib/python3.12/site-packages/torch/fx/experimental/symbolic_shapes.py:5523] [0/0] produce_guards
+I1204 01:41:18.474000 5577 venv/lib/python3.12/site-packages/torch/_dynamo/output_graph.py:2665] [0/0] Step 2: done compiler function inductor
+I1204 01:41:18.476000 5577 venv/lib/python3.12/site-packages/torch/fx/experimental/symbolic_shapes.py:5523] [0/0] produce_guards
+I1204 01:41:18.494000 5577 venv/lib/python3.12/site-packages/torch/_dynamo/pgo.py:899] [0/0] put_code_state: no cache key, skipping
+I1204 01:41:18.495000 5577 venv/lib/python3.12/site-packages/torch/_dynamo/convert_frame.py:1901] [0/0] run_gc_after_compile: running gc
+编译后 tensor([[ 12.,  42.,  92., 162.]], device='cuda:0')
+  kernel ['triton_poi_fused_add_mul_0']
+shape (2, 4)
+编译前 tensor([[ 52., 122., 212., 322.],
+        [ 92., 202., 332., 482.]], device='cuda:0')
+  kernel ['void at::native::elementwise_kernel', 'void at::native::vectorized_elementwise_kernel']
+I1204 01:41:18.513000 5577 venv/lib/python3.12/site-packages/torch/_dynamo/symbolic_convert.py:5320] [0/1] Step 1: torchdynamo start tracing forward /mnt/e2edemo/tiny_compile.py:9
+I1204 01:41:18.513000 5577 venv/lib/python3.12/site-packages/torch/fx/experimental/symbolic_shapes.py:3945] [0/1] create_env
+I1204 01:41:18.518000 5577 venv/lib/python3.12/site-packages/torch/fx/experimental/symbolic_shapes.py:5377] [0/1] create_symbol s77 = 2 for L['x'].size()[0] [2, int_oo] return x * self.w + 2.0  # tiny_compile.py:10 in forward (_dynamo/variables/builder.py:4049 in <lambda>), for more info run with TORCHDYNAMO_EXTENDED_DEBUG_CREATE_SYMBOL="s77" or to suppress this message run with TORCHDYNAMO_EXTENDED_ADVICE="0"
+I1204 01:41:18.524000 5577 venv/lib/python3.12/site-packages/torch/_dynamo/symbolic_convert.py:5547] [0/1] Step 1: torchdynamo done tracing forward (RETURN_VALUE)
+I1204 01:41:18.525000 5577 venv/lib/python3.12/site-packages/torch/_dynamo/output_graph.py:2661] [0/1] Step 2: calling compiler function inductor
+I1204 01:41:18.588000 5577 venv/lib/python3.12/site-packages/torch/fx/experimental/symbolic_shapes.py:7516] [0/1] eval 4*s77 <= 2147483647 [guard added] (_inductor/codegen/simd.py:1877 in can_use_32bit_indexing), for more info run with TORCHDYNAMO_EXTENDED_DEBUG_GUARD_ADDED="4*s77 <= 2147483647"
+I1204 01:41:18.651000 5577 venv/lib/python3.12/site-packages/torch/fx/experimental/symbolic_shapes.py:5523] [0/1] produce_guards
+I1204 01:41:18.652000 5577 venv/lib/python3.12/site-packages/torch/fx/experimental/symbolic_shapes.py:5523] [0/1] produce_guards
+I1204 01:41:18.655000 5577 venv/lib/python3.12/site-packages/torch/_dynamo/output_graph.py:2665] [0/1] Step 2: done compiler function inductor
+I1204 01:41:18.657000 5577 venv/lib/python3.12/site-packages/torch/fx/experimental/symbolic_shapes.py:5523] [0/1] produce_guards
+I1204 01:41:18.677000 5577 venv/lib/python3.12/site-packages/torch/_dynamo/pgo.py:899] [0/1] put_code_state: no cache key, skipping
+I1204 01:41:18.677000 5577 venv/lib/python3.12/site-packages/torch/_dynamo/convert_frame.py:1901] [0/1] run_gc_after_compile: running gc
+编译后 tensor([[ 52., 122., 212., 322.],
+        [ 92., 202., 332., 482.]], device='cuda:0')
+  kernel ['triton_poi_fused_add_mul_0']
+shape (3, 4)
+编译前 tensor([[ 52., 122., 212., 322.],
+        [ 92., 202., 332., 482.],
+        [ 72., 162., 272., 402.]], device='cuda:0')
+  kernel ['void at::native::elementwise_kernel', 'void at::native::vectorized_elementwise_kernel']
+编译后 tensor([[ 52., 122., 212., 322.],
+        [ 92., 202., 332., 482.],
+        [ 72., 162., 272., 402.]], device='cuda:0')
+  kernel ['triton_poi_fused_add_mul_0']
+I1204 01:41:20.258000 5577 venv/lib/python3.12/site-packages/torch/_dynamo/eval_frame.py:701] TorchDynamo attempted to trace the following frames: [
+I1204 01:41:20.258000 5577 venv/lib/python3.12/site-packages/torch/_dynamo/eval_frame.py:701]   * forward /mnt/e2edemo/tiny_compile.py:9
+I1204 01:41:20.258000 5577 venv/lib/python3.12/site-packages/torch/_dynamo/eval_frame.py:701]   * forward /mnt/e2edemo/tiny_compile.py:9
+I1204 01:41:20.258000 5577 venv/lib/python3.12/site-packages/torch/_dynamo/eval_frame.py:701] ]
+I1204 01:41:20.259000 5577 venv/lib/python3.12/site-packages/torch/_dynamo/utils.py:910] TorchDynamo compilation metrics:
+I1204 01:41:20.259000 5577 venv/lib/python3.12/site-packages/torch/_dynamo/utils.py:910] Function, Runtimes (s)
+I1204 01:41:20.259000 5577 venv/lib/python3.12/site-packages/torch/_dynamo/utils.py:910] _compile.compile_inner, 1.2001
+I1204 01:41:20.259000 5577 venv/lib/python3.12/site-packages/torch/_dynamo/utils.py:910] compile_attempt_0, 1.1536
+I1204 01:41:20.259000 5577 venv/lib/python3.12/site-packages/torch/_dynamo/utils.py:910] bytecode_tracing, 0.0213
+I1204 01:41:20.259000 5577 venv/lib/python3.12/site-packages/torch/_dynamo/utils.py:910] get_fake_value, 0.0065
+I1204 01:41:20.259000 5577 venv/lib/python3.12/site-packages/torch/_dynamo/utils.py:910] create_proxy, 0.0048
+I1204 01:41:20.259000 5577 venv/lib/python3.12/site-packages/torch/_dynamo/utils.py:910] wrap_to_fake_tensor_and_record, 0.0052
+I1204 01:41:20.259000 5577 venv/lib/python3.12/site-packages/torch/_dynamo/utils.py:910] variable_builder_call, 0.0123
+I1204 01:41:20.259000 5577 venv/lib/python3.12/site-packages/torch/_dynamo/utils.py:910] insert_deferred_runtime_asserts, 0.0015
+I1204 01:41:20.259000 5577 venv/lib/python3.12/site-packages/torch/_dynamo/utils.py:910] OutputGraph.call_user_compiler, 1.1223
+I1204 01:41:20.259000 5577 venv/lib/python3.12/site-packages/torch/_dynamo/utils.py:910] inductor_codecache_torch_key, 0.0989
+I1204 01:41:20.259000 5577 venv/lib/python3.12/site-packages/torch/_dynamo/utils.py:910] _recursive_pre_grad_passes, 0.0033
+I1204 01:41:20.259000 5577 venv/lib/python3.12/site-packages/torch/_dynamo/utils.py:910] pass.pre_grad_passes.group_batch_fusion_passes, 0.0000
+I1204 01:41:20.259000 5577 venv/lib/python3.12/site-packages/torch/_dynamo/utils.py:910] pass.pre_grad_passes.efficient_conv_bn_eval_pass, 0.0001
+I1204 01:41:20.259000 5577 venv/lib/python3.12/site-packages/torch/_dynamo/utils.py:910] pass.pre_grad_passes.apply_gumbel_max_trick_pass, 0.0000
+I1204 01:41:20.259000 5577 venv/lib/python3.12/site-packages/torch/_dynamo/utils.py:910] create_aot_dispatcher_function, 0.7433
+I1204 01:41:20.259000 5577 venv/lib/python3.12/site-packages/torch/_dynamo/utils.py:910] aot_collect_metadata, 0.0049
+I1204 01:41:20.259000 5577 venv/lib/python3.12/site-packages/torch/_dynamo/utils.py:910] compile_fx.<locals>.fw_compiler_base, 0.7131
+I1204 01:41:20.259000 5577 venv/lib/python3.12/site-packages/torch/_dynamo/utils.py:910] _recursive_joint_graph_passes, 0.2661
+I1204 01:41:20.259000 5577 venv/lib/python3.12/site-packages/torch/_dynamo/utils.py:910] pass.joint_graph_passes.remove_noop_ops, 0.0001
+I1204 01:41:20.259000 5577 venv/lib/python3.12/site-packages/torch/_dynamo/utils.py:910] pass.joint_graph_passes.constant_fold_uniform_value, 0.0005
+I1204 01:41:20.259000 5577 venv/lib/python3.12/site-packages/torch/_dynamo/utils.py:910] pass.joint_graph_passes.pass_pattern_0, 0.0001
+I1204 01:41:20.259000 5577 venv/lib/python3.12/site-packages/torch/_dynamo/utils.py:910] pass.joint_graph_passes.pass_pattern_1, 0.0000
+I1204 01:41:20.259000 5577 venv/lib/python3.12/site-packages/torch/_dynamo/utils.py:910] compile_fx_inner, 0.4468
+I1204 01:41:20.259000 5577 venv/lib/python3.12/site-packages/torch/_dynamo/utils.py:910] fx_codegen_and_compile, 0.4461
+I1204 01:41:20.259000 5577 venv/lib/python3.12/site-packages/torch/_dynamo/utils.py:910] additional_fake_tensor_prop, 0.0040
+I1204 01:41:20.259000 5577 venv/lib/python3.12/site-packages/torch/_dynamo/utils.py:910] _recursive_post_grad_passes, 0.0164
+I1204 01:41:20.259000 5577 venv/lib/python3.12/site-packages/torch/_dynamo/utils.py:910] pass.post_grad_passes.reorder_for_locality, 0.0001
+I1204 01:41:20.259000 5577 venv/lib/python3.12/site-packages/torch/_dynamo/utils.py:910] pass.post_grad_passes.remove_profiler_ops, 0.0000
+I1204 01:41:20.259000 5577 venv/lib/python3.12/site-packages/torch/_dynamo/utils.py:910] pass.post_grad_passes.post_grad_custom_pre_pass, 0.0000
+I1204 01:41:20.259000 5577 venv/lib/python3.12/site-packages/torch/_dynamo/utils.py:910] pass.post_grad_passes.remove_noop_ops, 0.0001
+I1204 01:41:20.259000 5577 venv/lib/python3.12/site-packages/torch/_dynamo/utils.py:910] pass.post_grad_passes.remove_assert_ops, 0.0000
+I1204 01:41:20.259000 5577 venv/lib/python3.12/site-packages/torch/_dynamo/utils.py:910] pass.post_grad_passes.pass_pattern_0, 0.0000
+I1204 01:41:20.259000 5577 venv/lib/python3.12/site-packages/torch/_dynamo/utils.py:910] pass.post_grad_passes.pass_pattern_1, 0.0008
+I1204 01:41:20.259000 5577 venv/lib/python3.12/site-packages/torch/_dynamo/utils.py:910] pass.post_grad_passes.pass_pattern_2, 0.0002
+I1204 01:41:20.259000 5577 venv/lib/python3.12/site-packages/torch/_dynamo/utils.py:910] pass.post_grad_passes.stable_sort, 0.0001
+I1204 01:41:20.259000 5577 venv/lib/python3.12/site-packages/torch/_dynamo/utils.py:910] pass.post_grad_passes.move_constructors_to_cuda, 0.0001
+I1204 01:41:20.259000 5577 venv/lib/python3.12/site-packages/torch/_dynamo/utils.py:910] pass.post_grad_passes.reinplace_inplaceable_ops, 0.0002
+I1204 01:41:20.259000 5577 venv/lib/python3.12/site-packages/torch/_dynamo/utils.py:910] pass.post_grad_passes.decompose_triton_kernel_wrapper_functional, 0.0001
+I1204 01:41:20.259000 5577 venv/lib/python3.12/site-packages/torch/_dynamo/utils.py:910] pass.post_grad_passes.decompose_auto_functionalized, 0.0001
+I1204 01:41:20.259000 5577 venv/lib/python3.12/site-packages/torch/_dynamo/utils.py:910] pass.post_grad_passes.decompose_scan_to_while_loop, 0.0000
+I1204 01:41:20.259000 5577 venv/lib/python3.12/site-packages/torch/_dynamo/utils.py:910] pass.post_grad_passes.decompose_map_to_while_loop, 0.0000
+I1204 01:41:20.259000 5577 venv/lib/python3.12/site-packages/torch/_dynamo/utils.py:910] GraphLowering.run, 0.0090
+I1204 01:41:20.259000 5577 venv/lib/python3.12/site-packages/torch/_dynamo/utils.py:910] GraphLowering.compile_to_fn, 0.3937
+I1204 01:41:20.259000 5577 venv/lib/python3.12/site-packages/torch/_dynamo/utils.py:910] GraphLowering.compile_to_module, 0.3936
+I1204 01:41:20.259000 5577 venv/lib/python3.12/site-packages/torch/_dynamo/utils.py:910] GraphLowering.codegen, 0.2964
+I1204 01:41:20.259000 5577 venv/lib/python3.12/site-packages/torch/_dynamo/utils.py:910] Scheduler.__init__, 0.0338
+I1204 01:41:20.259000 5577 venv/lib/python3.12/site-packages/torch/_dynamo/utils.py:910] Scheduler.fused_nodes, 0.0003
+I1204 01:41:20.259000 5577 venv/lib/python3.12/site-packages/torch/_dynamo/utils.py:910] Scheduler.codegen, 0.2590
+I1204 01:41:20.259000 5577 venv/lib/python3.12/site-packages/torch/_dynamo/utils.py:910] PythonWrapperCodegen.generate, 0.0017
+I1204 01:41:20.259000 5577 venv/lib/python3.12/site-packages/torch/_dynamo/utils.py:910] PyCodeCache.load_by_key_path, 0.0964
+I1204 01:41:20.259000 5577 venv/lib/python3.12/site-packages/torch/_dynamo/utils.py:910] async_compile.precompile, 0.0875
+I1204 01:41:20.259000 5577 venv/lib/python3.12/site-packages/torch/_dynamo/utils.py:910] async_compile.wait, 0.0001
+I1204 01:41:20.259000 5577 venv/lib/python3.12/site-packages/torch/_dynamo/utils.py:910] TritonBundler.collect, 0.0005
+I1204 01:41:20.259000 5577 venv/lib/python3.12/site-packages/torch/_dynamo/utils.py:910] build_guards, 0.0393
+I1204 01:41:20.259000 5577 venv/lib/python3.12/site-packages/torch/_dynamo/utils.py:910] gc, 0.0014
+I1204 01:41:20.259000 5577 venv/lib/python3.12/site-packages/torch/_dynamo/utils.py:910] pgo.dynamic_whitelist, 0.0000
+exit=0

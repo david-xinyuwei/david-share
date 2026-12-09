@@ -1,0 +1,18 @@
+kernels from the trace: 1
+   Cijk_Alik_Bljk_BBS_BH_Bias_HA_S_SAV_UserArgs_MT256x224x64_MI16x16x1_SN_LDSB0_AFC1_AFEM1_AFEM1_ASEM1_CLR1_CADS0_DTLA0_DTLB0_DTVA1_DTVB0_EPS0_FDSI0_GRPM1_GRVWA8_GRVWB8_GSUAMBSK_GLS0_ISA942_IU1_K1_LDSTI0_LBSPPA0_LBSPPB256_LBSPPM0_LPA0_LPB16_LPM0_LRVW8_LWPMn1_MIAV0_MIWT4_14_MO40_NTn1_NTA0_NTB0_NTC0_NTD4_NTM0_NEPBS16_NLCA2_NLCB1_ONLL1_PGR2_PLR1_PKA1_SIA3_SS1_SPO0_SRVW0_SSO0_SVW4_SK0_SKFTR0_SKXCCM0_TLDS1_ULSGRO0_USL1_UIOFGRO0_USFGROn1_VSn1_VWA4_VWB2_WSGRA0_WSGRB0_WS64_WG64_4_1
+hipblaslt files opened: 8
+   /work/venv/lib/python3.12/site-packages/torch/lib/libhipblaslt.so
+   /work/venv/lib/python3.12/site-packages/torch/lib/libhipblaslt.so
+   /work/venv/lib/python3.12/site-packages/torch/lib/hipblaslt/library/TensileLibrary_lazy_gfx942.dat
+   /work/venv/lib/python3.12/site-packages/torch/lib/hipblaslt/library/TensileLiteLibrary_lazy_Mapping.dat
+   /work/venv/lib/python3.12/site-packages/torch/lib/hipblaslt/library/Kernels.so-000-gfx942.hsaco
+   /work/venv/lib/python3.12/site-packages/torch/lib/hipblaslt/library//TensileLibrary_BB_BB_UA_Type_BB_HPA_Contraction_l_Alik_Bljk_Cijk_Dijk_gfx942.dat
+   /work/venv/lib/python3.12/site-packages/torch/lib/hipblaslt/library//TensileLibrary_BB_BB_HA_Bias_SAV_UA_Type_BB_HPA_Contraction_l_Alik_Bljk_Cijk_Dijk_gfx942.dat
+   /work/venv/lib/python3.12/site-packages/torch/lib/hipblaslt/library/TensileLibrary_BB_BB_HA_Bias_SAV_UA_Type_BB_HPA_Contraction_l_Alik_Bljk_Cijk_Dijk_gfx942.co
+no opened code object held our kernels; searched ['/work/venv/lib/python3.12/site-packages/torch/lib/hipblaslt/library']
+Kernels.so-000-gfx942.hsaco: elf, 17132152 bytes, 2363 kernels in it, holds 0 of ours
+unbundle /work/venv/lib/python3.12/site-packages/torch/lib/hipblaslt/library/TensileLibrary_BB_BB_HA_Bias_SAV_UA_Type_BB_HPA_Contraction_l_Alik_Bljk_Cijk_Dijk_gfx942.co compressed-bundle targets ['hipv4-amdgcn-amd-amdhsa--gfx942', 'host-x86_64-unknown-linux-gnu-'] rc 0 0  
+TensileLibrary_BB_BB_HA_Bias_SAV_UA_Type_BB_HPA_Contraction_l_Alik_Bljk_Cijk_Dijk_gfx942.co: compressed-bundle, 2659681 bytes, 13590 kernels in it, holds 1 of ours
+  MT256x224x64: {'.group_segment_fixed_size': 65024, '.private_segment_fixed_size': 0, '.kernarg_segment_size': 160, '.max_flat_workgroup_size': 256, '.sgpr_count': 92, '.vgpr_count': 245, '.agpr_count': None, '.wavefront_size': 64, '.sgpr_spill_count': 0, '.vgpr_spill_count': 0}
+  MT256x224x64: 11 instructions, {'s_waitcnt': 1, 'branch': 1}, mfma {}
+CODEOBJ_DONE found 1 of 1

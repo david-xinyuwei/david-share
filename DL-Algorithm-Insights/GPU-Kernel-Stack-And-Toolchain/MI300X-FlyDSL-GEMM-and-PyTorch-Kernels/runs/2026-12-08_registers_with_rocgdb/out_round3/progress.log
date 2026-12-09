@@ -1,0 +1,21 @@
+2026-12-08T02:04:40Z ROUND3 START host=mi300x-vm image=rocm/dev-ubuntu-24.04:7.2.4-complete
+2026-12-08T02:06:31Z STEP wait_gpus3 rc=0 110.5s gpu=-
+2026-12-08T02:06:31Z STEP host_env3 rc=0 0.0s gpu=-
+2026-12-08T02:07:51Z STEP pull3 rc=0 79.7s gpu=-
+2026-12-08T02:07:55Z STEP container3 rc=0 3.8s gpu=-
+2026-12-08T02:10:32Z STEP cenv3 rc=0 157.6s gpu=0
+2026-12-08T02:10:32Z STEP dirs3 rc=0 0.1s gpu=0
+2026-12-08T02:10:33Z STEP anchor_build rc=0 0.6s gpu=0
+2026-12-08T02:10:37Z STEP dbg_run rc=0 4.1s gpu=0
+2026-12-08T02:10:44Z STEP gdb_regs3 rc=0 7.5s gpu=0
+2026-12-08T02:10:44Z gdb_regs3=FAIL
+2026-12-08T02:10:51Z STEP gdb_step_v0 rc=0 6.2s gpu=0
+2026-12-08T02:11:01Z STEP prof_venv3 rc=0 10.5s gpu=0
+2026-12-08T02:11:07Z STEP att3 rc=0 6.0s gpu=0
+2026-12-08T02:11:07Z PACK4 gdb=FAIL
+2026-12-08T02:11:07Z ALL_DONE3 gdb=FAIL files=59
+2026-12-08T02:18:37Z ROUND3B START
+2026-12-08T02:18:41Z STEP dbg2_run rc=0 3.6s
+2026-12-08T02:18:47Z STEP gdb_regs4 rc=0 6.8s
+2026-12-08T02:18:47Z gdb_regs4=FAIL
+2026-12-08T02:18:54Z STEP gdb_step4_v0 rc=0 6.4s

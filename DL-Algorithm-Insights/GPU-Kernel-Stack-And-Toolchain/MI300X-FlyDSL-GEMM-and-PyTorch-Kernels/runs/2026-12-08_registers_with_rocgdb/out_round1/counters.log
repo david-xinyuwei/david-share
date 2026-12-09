@@ -1,0 +1,17 @@
+list rc=0 lines=22160
+counters available: SQ_WAVES SQ_INSTS_VALU SQ_INSTS_SALU SQ_INSTS_SMEM SQ_INSTS_LDS SQ_INSTS_VMEM_RD SQ_INSTS_VMEM_WR SQ_INSTS_BRANCH SQ_INSTS_MFMA SQ_INSTS_VALU_MFMA_MOPS_BF16 SQ_INSTS_SENDMSG SQ_INSTS_FLAT SQ_INSTS_VMEM
+hblt group 1 [SQ_WAVES SQ_INSTS_VALU SQ_INSTS_SALU] rc=0
+hblt group 2 [SQ_INSTS_SMEM SQ_INSTS_LDS SQ_INSTS_VMEM_RD] rc=0
+hblt group 3 [SQ_INSTS_VMEM_WR SQ_INSTS_BRANCH SQ_INSTS_MFMA] rc=0
+hblt group 4 [SQ_INSTS_VALU_MFMA_MOPS_BF16 SQ_INSTS_SENDMSG SQ_INSTS_FLAT] rc=0
+hblt group 5 [SQ_INSTS_VMEM] rc=0
+/work/out/counters/hblt_1/pmc_counter_collection.csv
+/work/out/counters/hblt_2/pmc_counter_collection.csv
+/work/out/counters/hblt_3/pmc_counter_collection.csv
+/work/out/counters/hblt_4/pmc_counter_collection.csv
+/work/out/counters/hblt_5/pmc_counter_collection.csv
+hsa trace rc=0
+/work/out/hsatrace/hsa_agent_info.csv
+/work/out/hsatrace/hsa_hsa_api_trace.csv
+/work/out/hsatrace/hsa_kernel_trace.csv
+COUNTERS_DONE

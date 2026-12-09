@@ -1,0 +1,23 @@
+LOAD cached build in 0.05 s -> /mnt/opdemo/torch_ext/demo_muladd/demo_muladd.so
+BUILD nofma in 31.8 s -> /mnt/opdemo/torch_ext/demo_muladd_nofma/demo_muladd_nofma.so
+  SASS muladd Function : _Z13muladd_kernellPKfS0_fPf
+  SASS muladd /*0190*/                   FFMA R9, R2, R5, UR6 ;                     /* 0x0000000602097e23 */
+  SASS muladd_nofma Function : _Z19muladd_nofma_kernellPKfS0_fPf
+  SASS muladd_nofma /*0190*/                   FMUL R0, R2, R5 ;                          /* 0x0000000502007220 */
+  SASS muladd_nofma /*01a0*/                   FADD R9, R0, UR6 ;                         /* 0x0000000600097e21 */
+/mnt/opdemo/venv/lib/python3.12/site-packages/torch/profiler/profiler.py:224: UserWarning: Warning: Profiler clears events at the end of each cycle.Only events from the current cycle will be reported.To keep events across cycles, set acc_events=True.
+  _warn_once(
+  TRACE2 tiny_newop t=      0.0us dur=  1824.64us operator demo::mymuladd
+  TRACE2 tiny_newop t=  1789.66us dur=    29.24us launch   cudaLaunchKernel
+  TRACE2 tiny_newop t=  1817.56us dur=     1.06us kernel   muladd_kernel(long, float const*, float const*, float, float*) grid=[1, 1, 1] block=[256, 1, 1]
+  CATS tiny_newop {"cpu_op": 2, "overhead": 1, "kernel": 1, "ac2g": 4, "cuda_runtime": 3, "": 60, "Trace": 1}
+  TRACE2 big_newop t=      0.0us dur=  1836.18us operator demo::mymuladd
+  TRACE2 big_newop t=  1815.93us dur=    16.69us launch   cudaLaunchKernel
+  TRACE2 big_newop t=  1832.68us dur=   278.79us kernel   muladd_kernel(long, float const*, float const*, float, float*) grid=[262144, 1, 1] block=[256, 1, 1]
+  CATS big_newop {"cpu_op": 2, "overhead": 1, "kernel": 1, "ac2g": 4, "cuda_runtime": 3, "": 60, "Trace": 1}
+BITS {"N": 67108864, "new_vs_eager_differ": 10664192, "new_vs_eager_max_abs": 9.5367431640625e-07, "nofma_vs_eager_differ": 0, "new_vs_one_rounding_differ": 0, "eager_vs_one_rounding_differ": 10664192}
+REPEAT 1 {"eager_ms": 0.3848, "newop_ms": 0.2721, "nofma_ms": 0.2707, "speedup_big": 1.41, "tiny_eager_us": 14.17, "tiny_newop_us": 8.22, "speedup_tiny": 1.72}
+REPEAT 2 {"eager_ms": 0.3855, "newop_ms": 0.2726, "nofma_ms": 0.2715, "speedup_big": 1.41, "tiny_eager_us": 14.19, "tiny_newop_us": 8.22, "speedup_tiny": 1.73}
+REPEAT 3 {"eager_ms": 0.3851, "newop_ms": 0.2723, "nofma_ms": 0.2713, "speedup_big": 1.41, "tiny_eager_us": 14.2, "tiny_newop_us": 8.24, "speedup_tiny": 1.72}
+OPTRACE2=PASS
+OPTRACE2_RUN=0

@@ -1,40 +1,45 @@
-# GPU Kernel Stack and Toolchain: PyTorch Operators to MLIR Lowering, 3D Rendering Roots, and Groq LPU
+# GPU Kernel Stack and Toolchain: PyTorch Operators to MLIR Lowering, Measured H100 and MI300X Kernels, 3D Rendering Roots, and Groq LPU
 
 [![Topic](https://img.shields.io/badge/topic-GPU%20Kernel%20Stack%20%C2%B7%20MLIR%20%C2%B7%20LPU-0078D4)](#purpose)
 [![Stack](https://img.shields.io/badge/stack-CUDA%20%C2%B7%20ROCm%20%C2%B7%20Triton%20%C2%B7%20FlyDSL%20%C2%B7%20AITER-0078D4)](#results)
-[![Work dates](https://img.shields.io/badge/work%20dates-2026--04%20to%202026--08-0078D4)](#purpose)
-[![Offline tests](https://img.shields.io/badge/offline%20tests-20%20unittest-0078D4)](docs/TESTING.md)
+[![Measured](https://img.shields.io/badge/measured-Azure%20H100%20NVL%20%C2%B7%20MI300X-0078D4)](#result-5-one-pytorch-line-on-an-azure-h100-which-switch-removes-which-cost)
+[![Work dates](https://img.shields.io/badge/work%20dates-2026--04%20to%202026--12-0078D4)](#purpose)
+[![Offline tests](https://img.shields.io/badge/offline%20tests-40%20unittest-0078D4)](docs/TESTING.md)
 
 Author: Xinyu Wei · [中文](README-CN.md)
 
 ## Purpose
 
-Inference engineers frequently combine GPU platforms, operator libraries, kernel domain-specific languages (DSLs), compiler intermediate representations (IR), and accelerator hardware into one flat vocabulary. Mixing those layers turns kernel debugging, layout verification, and hardware comparison into guesswork. This topic folder pairs the five-source GPU kernel toolchain guide with three standalone chapter folders merged on 7 December 2026 ([`Tile-Layout-MLIR-Lowering/`](Tile-Layout-MLIR-Lowering/), [`GPU-3D-Rendering-and-Reconstruction/`](GPU-3D-Rendering-and-Reconstruction/), and [`NVIDIA-Groq-LPU-Architecture/`](NVIDIA-Groq-LPU-Architecture/)) to answer four questions:
+Inference engineers frequently combine GPU platforms, operator libraries, kernel domain-specific languages (DSLs), compiler intermediate representations (IR), and accelerator hardware into one flat vocabulary. Mixing those layers turns kernel debugging, layout verification, and hardware comparison into guesswork. This topic folder pairs the five-source GPU kernel toolchain guide with three standalone chapter folders merged on 7 December 2026 ([`Tile-Layout-MLIR-Lowering/`](Tile-Layout-MLIR-Lowering/), [`GPU-3D-Rendering-and-Reconstruction/`](GPU-3D-Rendering-and-Reconstruction/), and [`NVIDIA-Groq-LPU-Architecture/`](NVIDIA-Groq-LPU-Architecture/)) and two measured chapters added on 9 December 2026 ([`H100-PyTorch-Operator-to-Kernel/`](H100-PyTorch-Operator-to-Kernel/) and [`MI300X-FlyDSL-GEMM-and-PyTorch-Kernels/`](MI300X-FlyDSL-GEMM-and-PyTorch-Kernels/)) to answer six questions:
 
 1. How does one line of PyTorch (`torch.matmul`) travel through the runtime stack, and where do Triton, Gluon, FlyDSL, Composable Kernel (CK), AITER, and HIP/CUDA C++ sit?
 2. How does a Python GPU kernel lower from Tile and Layout descriptions through MLIR dialects to NVIDIA NVVM and AMD ROCDL machine code?
 3. How did GPU architecture evolve from 3D graphics rendering to AI inference, and what do from-scratch rasterization, ray tracing, and Blender runs measure on an Azure A10 VM?
 4. How does NVIDIA Groq 3 LPU's Tensor Streaming Processor (TSP) architecture differ from a GPU, and how does an LPX rack pair with Vera Rubin NVL72 for decode?
+5. On an Azure H100, what does one PyTorch line cost in operators, kernels and launches, and which of CUDA Graph, torch.compile and a hand-written kernel removes which cost?
+6. On an Azure MI300X, how far do the FlyDSL tutorial's GEMM kernels get against the hipBLASLt kernel PyTorch picks, where do workgroups land, and what happens inside a real decoder layer and a single GPU wave?
 
-The answers are under [Results](#results). The full five-source guide (all 6 overview figures, 43 source-detail figures, tables, and merge hashes) lives in [`docs/EXPLANATION.md`](docs/EXPLANATION.md); the three merged chapters remain unchanged in [`Tile-Layout-MLIR-Lowering/`](Tile-Layout-MLIR-Lowering/), [`GPU-3D-Rendering-and-Reconstruction/`](GPU-3D-Rendering-and-Reconstruction/), and [`NVIDIA-Groq-LPU-Architecture/`](NVIDIA-Groq-LPU-Architecture/). To run the offline checks or reproduce the CPU/GPU rendering scripts, follow [Steps](#steps) and [`docs/TESTING.md`](docs/TESTING.md).
+The answers are under [Results](#results). The full five-source guide (all 6 overview figures, 43 source-detail figures, tables, and merge hashes) lives in [`docs/EXPLANATION.md`](docs/EXPLANATION.md); the three merged chapters remain unchanged in [`Tile-Layout-MLIR-Lowering/`](Tile-Layout-MLIR-Lowering/), [`GPU-3D-Rendering-and-Reconstruction/`](GPU-3D-Rendering-and-Reconstruction/), and [`NVIDIA-Groq-LPU-Architecture/`](NVIDIA-Groq-LPU-Architecture/); the two measured chapters keep every script and raw output of their runs under `runs/`. To run the offline checks, reproduce the CPU/GPU rendering scripts or repeat the H100 and MI300X runs, follow [Steps](#steps) and [`docs/TESTING.md`](docs/TESTING.md).
 
 <img src="images/m01_fig1_two_chains.png" width="900" alt="Two separate chains in one GPU software stack. Left: Runtime Invocation Chain (each request) goes from PyTorch or Inference Engine to Operator Interface, Backend Dispatch, Compiled Kernel Binary, and GPU Driver and Hardware. Right: Kernel Build Chain (compile or build time) goes from Programming Model (Triton, Gluon, FlyDSL, CuTe DSL, CK, HIP/CUDA C++) to Layout and Tiling, Compiler and Lowering (MLIR, LLVM, nvcc, hipcc), and Executable Artifact (PTX, CUBIN, HSACO), which feeds the compiled kernel binary.">
 
 
 What the figure shows: runtime selects and invokes a precompiled kernel on each call, whereas Triton, Gluon, FlyDSL, CuTe DSL, and CK operate in the separate build chain that produces that binary beforehand. It is an original explanatory diagram by the author.
 
-Four things to know before you start: the material spans April to August 2026 (`NVIDIA-Groq-LPU-Architecture` updated 10 April 2026 and first committed 15 June 2026, `GPU-3D-Rendering-and-Reconstruction` first committed 15 June 2026, the five-source guide and `Tile-Layout-MLIR-Lowering` first committed 28 August 2026 with FlyDSL `0.3.2` docs) and the three chapter folders were merged here on 7 December 2026 with their files untouched; [`docs/EXPLANATION.md`](docs/EXPLANATION.md) and [`Tile-Layout-MLIR-Lowering/`](Tile-Layout-MLIR-Lowering/) explain architecture and compiler mechanics from public source and official docs without new end-to-end GPU benchmarks, and the full text of `Tile-Layout-MLIR-Lowering/` is in Chinese only ([`Tile-Layout-MLIR-Lowering/README-CN.md`](Tile-Layout-MLIR-Lowering/README-CN.md)); the raw JSON/CSV data files in `GPU-3D-Rendering-and-Reconstruction/data/` are stored via Git LFS and the E4/E5 scripts hardcode `/root/rendering-experiments/` output paths; and `NVIDIA-Groq-LPU-Architecture/` compiles vendor-published GTC 2026 and Groq specifications where on-chip KV Cache management is undisclosed and whether Groq 3 LPU carries HBM4 is unconfirmed.
+Five things to know before you start: the material spans April to December 2026 (`NVIDIA-Groq-LPU-Architecture` updated 10 April 2026 and first committed 15 June 2026, `GPU-3D-Rendering-and-Reconstruction` first committed 15 June 2026, the five-source guide and `Tile-Layout-MLIR-Lowering` first committed 28 August 2026 with FlyDSL `0.3.2` docs) and the three chapter folders were merged here on 7 December 2026 with their files untouched; [`docs/EXPLANATION.md`](docs/EXPLANATION.md) and [`Tile-Layout-MLIR-Lowering/`](Tile-Layout-MLIR-Lowering/) explain architecture and compiler mechanics from public source and official docs without new end-to-end GPU benchmarks, and the full text of `Tile-Layout-MLIR-Lowering/` is in Chinese only ([`Tile-Layout-MLIR-Lowering/README-CN.md`](Tile-Layout-MLIR-Lowering/README-CN.md)); the raw JSON/CSV data files in `GPU-3D-Rendering-and-Reconstruction/data/` are stored via Git LFS and the E4/E5 scripts hardcode `/root/rendering-experiments/` output paths; the two measured chapters ran on one Azure `Standard_NC40ads_H100_v5` VM (2 to 4 December 2026) and one `Standard_ND96isr_MI300X_v5` Spot VM (7 and 8 December 2026), keep their run files as they ran except for replaced host names, shorter names for the CuTe DSL dump files and one local path cut to a file name (each chapter lists these changes), and compare nothing across the two GPUs; and `NVIDIA-Groq-LPU-Architecture/` compiles vendor-published GTC 2026 and Groq specifications where on-chip KV Cache management is undisclosed and whether Groq 3 LPU carries HBM4 is unconfirmed.
 
 ## Results
 
-Four results, in the order of the work:
+Six results, in the order of the work:
 
 1. [Two separate chains, an eight-layer GPU stack, and explicit layout addressing](#result-1-two-separate-chains-an-eight-layer-gpu-stack-and-explicit-layout-addressing): runtime invocation and kernel build are separate chains across 8 NVIDIA/AMD layers and 6 kernel paths; `Index = dot(Coord, Stride)` maps coordinate `(1, 2)` on a `2 × 4` matrix to offset 6 (`Stride=(4, 1)`) versus 5 (`Stride=(1, 2)`), a worst-case 32-bank shared-memory conflict serializes accesses 32 times slower, Global-to-LDS vectorized copies move 128 bits, SGLang snapshot `878fff156` uses `x = 16 / dtype_size` for `vectorized_5d`, and FlyDSL `0.3.0` introduced breaking API removals over `0.2.x`.
 2. [Python tile and layout lowering through MLIR to NVVM and ROCDL](#result-2-python-tile-and-layout-lowering-through-mlir-to-nvvm-and-rocdl): as of 28 August 2026 public MLIR, CuTe DSL/NVVM, and FlyDSL `0.3.2` documentation, 4 independent decisions (Tile, Layout, Movement, Schedule — illustrated with a `128 × 128` CTA/Workgroup tile, `64 × 64` Warp/Wave tile, and K step 32 across 14 figures and 16 official sources) lower through a hybrid AST-rewrite/tracing frontend, multi-level MLIR dialects, `nvvm` or `rocdl` target dialects, and LLVM IR to SASS or AMDGPU `gfx` instructions.
 3. [GPU architecture from 3D rendering to AI inference on Azure A10](#result-3-gpu-architecture-from-3d-rendering-to-ai-inference-on-azure-a10): on an Azure `Standard_NV6ads_A10_v5` (A10-24Q vGPU, Blender `3.0.1`), E1 software rasterization (`640 × 480`, 12 vertices, 14 triangles) took 1346.81 ms with rasterization itself at 1296.47 ms (96.3%); E2 ray tracing took 4.68 s at `320 × 240` (76,800 primary rays, 60.9 µs/pixel) and 169 s at `640 × 480` (130x slower than E1 at 1.3 s); E3 pixel comparison measured MSE 3577.58 and SSIM -0.07 with 38.2% large-difference pixels; and E4 Blender rendered EEVEE in 2.37 s (32 samples) versus Cycles in 7.24 s (64 samples, CPU fallback).
 4. [NVIDIA Groq 3 LPU TSP architecture and Vera Rubin NVL72 integration](#result-4-nvidia-groq-3-lpu-tsp-architecture-and-vera-rubin-nvl72-integration): GTC 2026 public specs list 500 MB on-chip SRAM, 150 TB/s bandwidth, 1.2 PFLOPS (FP8), 98B transistors, shared ICU under 3% area, and 100-bit TruePoint accumulation per chip; an LPX rack holds 256 LPUs with 128 GB SRAM, 315 PFLOPS, 40 PB/s memory bandwidth, and 640 TB/s scale-up; and NVIDIA reports 35× throughput, 1000+ TPS/User, and $3/Mtok at 400K context for Vera Rubin NVL72 plus LPX versus Blackwell alone.
+5. [One PyTorch line on an Azure H100: which switch removes which cost](#result-5-one-pytorch-line-on-an-azure-h100-which-switch-removes-which-cost): with `y = x * w + 2` on an H100 NVL, CUDA Graph cuts a 4-number call from 11.07 µs to 3.56 µs, torch.compile fuses two kernels into one Triton kernel and cuts a 67,108,864-number call from 387.04 µs to 233.14 µs, and a CuTe DSL kernel with 4 numbers per thread reaches 3,636.2 GB/s, 93% of the 3,900 GB/s nominal.
+6. [One matrix multiply on an Azure MI300X: tutorial kernels, hipBLASLt, a decoder layer and the registers](#result-6-one-matrix-multiply-on-an-azure-mi300x-tutorial-kernels-hipblaslt-a-decoder-layer-and-the-registers): the FlyDSL tutorial's v2 reaches 659.5 TFLOPS at 8192 × 9728 × 8192 against 631.2 for PyTorch's hipBLASLt kernel, 323 workgroups take 910.1 µs where 304 take 537.2 µs, v2 slows a Qwen2.5-7B layer from 2,487.0 µs to 3,463.0 µs, and rocgdb shows lane 5 of one wave forming 768 from two MFMA steps of 384.
 
-Where they come from: Result 1 comes from the five-source guide first committed on 28 August 2026 in [`docs/EXPLANATION.md`](docs/EXPLANATION.md) (tracing SGLang commit `878fff156`, `ROCm/aiter`, `ROCm/FlyDSL`, `ROCm/mori`, and NVIDIA CUTLASS docs). Result 2 comes from [`Tile-Layout-MLIR-Lowering/README-CN.md`](Tile-Layout-MLIR-Lowering/README-CN.md) (with English pointer [`Tile-Layout-MLIR-Lowering/README.md`](Tile-Layout-MLIR-Lowering/README.md)), first committed on 28 August 2026. Result 3 comes from [`GPU-3D-Rendering-and-Reconstruction/README.md`](GPU-3D-Rendering-and-Reconstruction/README.md) (first tracked commit 15 June 2026; exact test date not recorded in text) and its scripts [`e1_software_rasterizer.py`](GPU-3D-Rendering-and-Reconstruction/scripts/e1_software_rasterizer.py), [`e2_ray_tracer.py`](GPU-3D-Rendering-and-Reconstruction/scripts/e2_ray_tracer.py), [`e3_compare_results.py`](GPU-3D-Rendering-and-Reconstruction/scripts/e3_compare_results.py), [`e4_blender_benchmark.py`](GPU-3D-Rendering-and-Reconstruction/scripts/e4_blender_benchmark.py), and [`e5_gpu_core_monitor.sh`](GPU-3D-Rendering-and-Reconstruction/scripts/e5_gpu_core_monitor.sh). Result 4 comes from [`NVIDIA-Groq-LPU-Architecture/README.md`](NVIDIA-Groq-LPU-Architecture/README.md) (updated 10 April 2026, first committed 15 June 2026). Offline test details are in [`docs/TESTING.md`](docs/TESTING.md).
+Where they come from: Result 1 comes from the five-source guide first committed on 28 August 2026 in [`docs/EXPLANATION.md`](docs/EXPLANATION.md) (tracing SGLang commit `878fff156`, `ROCm/aiter`, `ROCm/FlyDSL`, `ROCm/mori`, and NVIDIA CUTLASS docs). Result 2 comes from [`Tile-Layout-MLIR-Lowering/README-CN.md`](Tile-Layout-MLIR-Lowering/README-CN.md) (with English pointer [`Tile-Layout-MLIR-Lowering/README.md`](Tile-Layout-MLIR-Lowering/README.md)), first committed on 28 August 2026. Result 3 comes from [`GPU-3D-Rendering-and-Reconstruction/README.md`](GPU-3D-Rendering-and-Reconstruction/README.md) (first tracked commit 15 June 2026; exact test date not recorded in text) and its scripts [`e1_software_rasterizer.py`](GPU-3D-Rendering-and-Reconstruction/scripts/e1_software_rasterizer.py), [`e2_ray_tracer.py`](GPU-3D-Rendering-and-Reconstruction/scripts/e2_ray_tracer.py), [`e3_compare_results.py`](GPU-3D-Rendering-and-Reconstruction/scripts/e3_compare_results.py), [`e4_blender_benchmark.py`](GPU-3D-Rendering-and-Reconstruction/scripts/e4_blender_benchmark.py), and [`e5_gpu_core_monitor.sh`](GPU-3D-Rendering-and-Reconstruction/scripts/e5_gpu_core_monitor.sh). Result 4 comes from [`NVIDIA-Groq-LPU-Architecture/README.md`](NVIDIA-Groq-LPU-Architecture/README.md) (updated 10 April 2026, first committed 15 June 2026). Result 5 comes from six runs on 2 to 4 December 2026 on an Azure `Standard_NC40ads_H100_v5` VM, written up in [`H100-PyTorch-Operator-to-Kernel/README.md`](H100-PyTorch-Operator-to-Kernel/README.md) with their scripts and raw output in [`H100-PyTorch-Operator-to-Kernel/runs/`](H100-PyTorch-Operator-to-Kernel/runs/). Result 6 comes from five runs on 7 and 8 December 2026 on an Azure `Standard_ND96isr_MI300X_v5` Spot VM, written up in [`MI300X-FlyDSL-GEMM-and-PyTorch-Kernels/README.md`](MI300X-FlyDSL-GEMM-and-PyTorch-Kernels/README.md) with their scripts and raw output in [`MI300X-FlyDSL-GEMM-and-PyTorch-Kernels/runs/`](MI300X-FlyDSL-GEMM-and-PyTorch-Kernels/runs/); the GEMM kernels and `bench.py` there belong to the public tutorial `tingqli/gfx942-flydsl-tutorials` (MIT license, commit `024cc58c`). Offline test details are in [`docs/TESTING.md`](docs/TESTING.md).
 
 ### Result 1: Two separate chains, an eight-layer GPU stack, and explicit layout addressing
 
@@ -90,6 +95,32 @@ Specifications compiled as of 10 April 2026 in [`NVIDIA-Groq-LPU-Architecture/RE
 | NVIDIA Groq 3 LPX Rack (GTC 2026) | Custom chip-to-chip fabric treats 256 LPUs as one deterministic fabric; 100% liquid-cooled with BlueField-4 AI Runtime | 256 LPUs, 128 GB SRAM, 315 PFLOPS, 40 PB/s memory bandwidth, 640 TB/s scale-up (8× LPU / 1.2 PB/s per tray), scale-out 1000+ LPUs | Inference-only (no training), no CUDA ecosystem, model change requires full recompilation; SRAM cost (~$100/GB vs HBM ~$15/GB) and area (~400 mm²/GB) are industry estimates |
 | Vera Rubin NVL72 + LPX joint decode | 72 Rubin GPUs (288 GB HBM4 each, 3.6 EFLOPS NVFP4, NVLink 6 3600 GB/s) + 36 Vera CPUs (88 Olympus cores) jointly compute every layer with LPX via Dynamo 1.0, NIXL, and BlueField-4 STX (DOCA Memos, 5× throughput) | Vendor-reported vs Blackwell NVL72 alone (trillion-param, 400K context): 35× throughput, 1000+ TPS/User (vs ~30), $3/Mtok (vs $150 Blackwell / $45 Rubin), $10/sec/MW (vs $1 / $4) | Vendor-published GTC 2026 deck and press-release figures; not independently benchmarked here |
 
+### Result 5: One PyTorch line on an Azure H100: which switch removes which cost
+
+Six runs on 2 to 4 December 2026 on an Azure `Standard_NC40ads_H100_v5` VM (1 × NVIDIA H100 NVL, PyTorch 2.11.0+cu128) took the model `y = x * w + 2` through eager PyTorch, a hand-written CUDA C++ operator, CUDA Graph, torch.compile and a CuTe DSL kernel, at 4 numbers and at 67,108,864 numbers. The chapter [`H100-PyTorch-Operator-to-Kernel/`](H100-PyTorch-Operator-to-Kernel/README.md) has the method, every table and the run files; the run of 3 December gives:
+
+| Setting (3 December) | Kernels per call on the GPU | 4 numbers: per call | 67,108,864 numbers: per call |
+|---|---|---|---|
+| Eager PyTorch | 2 (`aten::mul`, `aten::add`) | 11.07 µs | 387.04 µs |
+| CUDA Graph only | 2, replayed by 1 `cudaGraphLaunch` | 3.56 µs | 388.24 µs |
+| torch.compile only | 1 `triton_poi_fused_add_mul_0` | 24.78 µs | 233.14 µs |
+| Both | 1 | 2.73 µs | 231.85 µs |
+
+CUDA Graph removes launch cost and leaves the GPU work unchanged; torch.compile removes a kernel and the memory traffic between the two. A hand-written fused CUDA C++ kernel was 1.41 times faster than eager at the large size (0.3851 → 0.2737 ms per call) and, like torch.compile, rounds once, so 10,664,192 of 67,108,864 results differ from eager in the last bit. Written in CuTe DSL, the same kernel took 221.47 µs with 4 numbers per thread and 31,368.51 µs with a single block. A captured graph keeps the input shape it was captured with, and torch.compile's first call took 1.037 to 2.316 s. Limits: one GPU, one boot per run, and a memory-bound model by design.
+
+### Result 6: One matrix multiply on an Azure MI300X: tutorial kernels, hipBLASLt, a decoder layer and the registers
+
+Five runs on 7 and 8 December 2026 on an Azure `Standard_ND96isr_MI300X_v5` Spot VM (container `rocm/dev-ubuntu-24.04:7.2.4-complete`, `torch 2.14.1+rocm7.2`, `flydsl 0.5.5`) followed `C = A·Bᵀ` with `M = N = K = 32` and `C[3,5] = 768` from Python to one GPU wave, and ran the FlyDSL GEMM tutorial at its full size. The chapter [`MI300X-FlyDSL-GEMM-and-PyTorch-Kernels/`](MI300X-FlyDSL-GEMM-and-PyTorch-Kernels/README.md) has the method, every table and the run files; at 8192 × 9728 × 8192 on 7 December:
+
+| Kernel | Median of 3 runs | TFLOPS |
+|---|---|---|
+| Tutorial v0, 128 × 128 blocks | 3518.9 µs | 371.0 |
+| Tutorial v1, 256 × 256 blocks through LDS | 2920.4 µs | 447.1 |
+| Tutorial v2, v1 plus a software pipeline | 1979.8 µs | 659.5 |
+| PyTorch `torch.matmul`, hipBLASLt `…MT256x224x64…` kernel | 2068.4 µs | 631.2 |
+
+PyTorch's `nn.Linear` reaches that hipBLASLt kernel through `aten::mm` and `hipExtModuleLaunchKernel`, from a lazily loaded code object of 412 kernels. A workgroup with 64 KB of LDS occupies a whole compute unit, so 304 v2 workgroups take 537.2 µs and 323 take 910.1 µs. In layer 0 of Qwen2.5-7B-Instruct at 2,048 tokens the seven projections take 75.0% of GPU time, and moving all seven to tutorial v2 made the layer slower (2,487.0 → 3,463.0 µs). rocgdb stopped the single wave of the v0 kernel and showed accumulator `a3` of lane 5 holding 384 and then 768; the hipBLASLt kernel, without debug information, never stopped. Limits: one VM, Spot priority, and the tutorial's kernels tuned for one shape.
+
 ### Time and cost
 
 | Stage | Where it ran | Time measured | Cost at list price |
@@ -101,25 +132,30 @@ Specifications compiled as of 10 April 2026 in [`NVIDIA-Groq-LPU-Architecture/RE
 | E3 pixel comparison of E1 and E2 | same VM | not recorded | 0.545 USD per hour (Canada Central) |
 | E4 Blender EEVEE and Cycles at 640 width | same VM; EEVEE on the GPU (OpenGL), Cycles fell back to the CPU | EEVEE 2.37 s, Cycles 7.24 s | under 0.01 USD |
 | E5 `nvidia-smi` sampling of the idle GPU | NVIDIA A10-24Q vGPU, the GPU name the CSV records, which is the GPU of the same VM | 30 one-second samples, 10:56:36 to 10:57:05 on 22 April 2026 | under 0.01 USD |
-| Offline tests (step 1) | your machine; Python standard library only | under 1 second for 20 tests | no Azure charge |
+| Result 5: 6 runs, 2 to 4 December 2026 | Azure `Standard_NC40ads_H100_v5` (1 × NVIDIA H100 NVL), Spain Central, pay-as-you-go | 45.32 minutes of VM time, start request to deallocated | 6.85 USD at 9.074 USD per hour |
+| Result 6: 5 runs, 7 and 8 December 2026 | Azure `Standard_ND96isr_MI300X_v5` (8 × AMD Instinct MI300X), West US, Spot | 101.02 minutes of VM time, running to deallocated | 22.37 USD at 13.287124 USD per hour |
+| Offline tests (step 1) | your machine; Python standard library only | under 2 seconds for 40 tests | no Azure charge |
 
-Where these come from: the E1, E2 and E4 times, the VM size and the region are in [`GPU-3D-Rendering-and-Reconstruction/README.md`](GPU-3D-Rendering-and-Reconstruction/README.md) (the E1 step table, the E2 parameter table and speed comparison, the E4 table, and the environment table under "Running on Azure"); that chapter records no run date for E1 to E4 and no time for E3. The E5 times are the timestamps in [`GPU-3D-Rendering-and-Reconstruction/data/e5_idle_gpu.csv`](GPU-3D-Rendering-and-Reconstruction/data/e5_idle_gpu.csv) (a Git LFS object), written by [`e5_gpu_core_monitor.sh`](GPU-3D-Rendering-and-Reconstruction/scripts/e5_gpu_core_monitor.sh) with `DURATION=30` and `INTERVAL=1`. The offline-test time comes from running `python -m unittest discover -s tests` on 8 December 2026 on Windows 11 with Python 3.13.17: `Ran 20 tests in 0.111s`, 0.26 s including interpreter start. Cost is the measured time multiplied by 0.545 USD per hour, the Linux pay-as-you-go list price of `Standard_NV6ads_A10_v5` in Canada Central read from the Azure Retail Prices API on 8 December 2026: the E2 same-scene run comes to 169 s × 0.545 / 3600 = 0.026 USD, and each other measured run to less than 0.01 USD. The figures leave out VM setup, software and Blender installation, idle time between runs, disks, network and model tokens; this folder records none of them.
+Where these come from: the E1, E2 and E4 times, the VM size and the region are in [`GPU-3D-Rendering-and-Reconstruction/README.md`](GPU-3D-Rendering-and-Reconstruction/README.md) (the E1 step table, the E2 parameter table and speed comparison, the E4 table, and the environment table under "Running on Azure"); that chapter records no run date for E1 to E4 and no time for E3. The E5 times are the timestamps in [`GPU-3D-Rendering-and-Reconstruction/data/e5_idle_gpu.csv`](GPU-3D-Rendering-and-Reconstruction/data/e5_idle_gpu.csv) (a Git LFS object), written by [`e5_gpu_core_monitor.sh`](GPU-3D-Rendering-and-Reconstruction/scripts/e5_gpu_core_monitor.sh) with `DURATION=30` and `INTERVAL=1`. The offline-test time comes from running `python -m unittest discover -s tests` three times on 9 December 2026 on Windows 11 with Python 3.13.17; the median run printed `Ran 40 tests in 1.059s` and took 1.22 s including interpreter start. Cost is the measured time multiplied by 0.545 USD per hour, the Linux pay-as-you-go list price of `Standard_NV6ads_A10_v5` in Canada Central read from the Azure Retail Prices API on 8 December 2026: the E2 same-scene run comes to 169 s × 0.545 / 3600 = 0.026 USD, and each other measured run to less than 0.01 USD. The figures leave out VM setup, software and Blender installation, idle time between runs, disks, network and model tokens; this folder records none of them. The Result 5 and Result 6 times are the power timestamps of each run in [`H100-PyTorch-Operator-to-Kernel/runs/runs.json`](H100-PyTorch-Operator-to-Kernel/runs/runs.json) and [`MI300X-FlyDSL-GEMM-and-PyTorch-Kernels/runs/runs.json`](MI300X-FlyDSL-GEMM-and-PyTorch-Kernels/runs/runs.json), with one row per run in each chapter's Time and cost section; cost is the VM time multiplied by the Linux list price in each file (pay-as-you-go for the H100 VM, Spot for the MI300X VM), read from the Azure Retail Prices API on 9 December 2026, and leaves out disks and network.
 
 ## Steps
 
-Follow these steps to run the offline verification suite locally and, optionally, reproduce the CPU/GPU rendering scripts in `GPU-3D-Rendering-and-Reconstruction/`.
+Follow these steps to run the offline verification suite locally and, optionally, reproduce the CPU/GPU rendering scripts in `GPU-3D-Rendering-and-Reconstruction/` or repeat the measured H100 and MI300X runs with the steps of those two chapters.
 
 | Order | Where | What | Command | Takes about |
 |---|---|---|---|---|
 | 1 | your machine | get the folder and run the offline tests | `git sparse-checkout`, `python -m unittest discover -s tests -v` | seconds |
 | 2 | your machine (optional) | run E1 rasterizer, E2 ray tracer, and E3 pixel comparison on CPU | `e1_software_rasterizer.py`, `e2_ray_tracer.py`, `e3_compare_results.py` | E1: 1.3 s; E2: 4.68 s (`320 × 240`) or 169 s (`640 × 480`); E3: not recorded |
 | 3 | Linux GPU VM (optional) | run E4 Blender EEVEE vs Cycles and E5 `nvidia-smi` monitor | `xvfb-run -a blender -b -P scripts/e4_blender_benchmark.py`, `bash scripts/e5_gpu_core_monitor.sh idle` | E4: 2.37 s + 7.24 s at 640 width (`1920 × 1080` defaults not recorded); E5: 30 s |
+| 4 | Linux with an NVIDIA GPU, or an Azure H100 VM (optional) | repeat the runs of Result 5 | `python3 tiny_graph.py …`, `bash run_*.sh` ([H100 chapter steps](H100-PyTorch-Operator-to-Kernel/README.md#steps)) | 5.53 to 12.8 minutes of VM time per full run |
+| 5 | Azure MI300X VM (optional) | repeat the runs of Result 6 | `docker run …`, `bash /work/src/cenv.sh`, `python3 example_32x32x32.py` … ([MI300X chapter steps](MI300X-FlyDSL-GEMM-and-PyTorch-Kernels/README.md#steps)) | 9.32 to 39.95 minutes of VM time per run |
 
 Prerequisites:
 
 - **Offline checks (Step 1).** Python 3 standard library only; no GPU, network, or third-party packages. Tested with Python 3.13 on Windows.
 - **CPU rendering scripts E1–E3 (Step 2).** Python 3 with `numpy` and `Pillow` (see [`GPU-3D-Rendering-and-Reconstruction/requirements.txt`](GPU-3D-Rendering-and-Reconstruction/requirements.txt)); `e3_compare_results.py` uses a built-in SSIM function and does not import `scikit-image`.
 - **Blender benchmark E4 and GPU monitor E5 (Step 3).** A Linux host with Blender (`bpy`), `xvfb`, and `nvidia-smi` (originally run on Azure `Standard_NV6ads_A10_v5`, Ubuntu `22.04.5 LTS`, Blender `3.0.1`, Driver `550.144.06`). Both scripts write under `/root/rendering-experiments/` by default and need write access there (or an edited copy).
+- **H100 and MI300X runs (Steps 4 and 5).** Step 4 needs Ubuntu with an NVIDIA driver, the CUDA Toolkit 12.8 and internet access to `download.pytorch.org` and `pypi.org`; its full runs used `Standard_NC40ads_H100_v5` at 9.074 USD per hour. Step 5 needs a gfx942 GPU (tested on `Standard_ND96isr_MI300X_v5`, Spot, 13.287124 USD per hour), Docker and internet access to Docker Hub, `download.pytorch.org`, `pypi.org`, GitHub and Hugging Face. Each chapter lists its exact versions; deallocate the VM when you finish.
 - **Git LFS (optional).** Run `git lfs pull` if you need the raw bytes of `GPU-3D-Rendering-and-Reconstruction/data/e3_results.json` (729 B) and `e5_idle_gpu.csv` (2,228 B) instead of the tables in the chapter README.
 
 ### 1. Get the code and run the offline tests
@@ -136,7 +172,7 @@ python -m unittest discover -s tests -v
 The last command needs no GPU or external package and ends with:
 
 ```text
-Ran 20 tests in <n>s
+Ran 40 tests in <n>s
 
 OK
 ```
@@ -167,6 +203,29 @@ bash scripts/e5_gpu_core_monitor.sh idle
 ```
 
 E4 prints EEVEE and Cycles render times and writes `e4_eevee_render.png`, `e4_cycles_render.png`, and `e4_results.json` under `/root/rendering-experiments/results/e4_blender` using the script defaults (`1920 × 1080`, EEVEE 64 samples, Cycles 256 samples). E5 samples `nvidia-smi` for 30 seconds at 1-second intervals, writes `/root/rendering-experiments/results/e5_gpu/e5_idle_gpu.csv`, and prints average/max GPU utilization, memory utilization, and power.
+
+### 4. Repeat the H100 runs of Result 5 (optional)
+
+The [H100 chapter steps](H100-PyTorch-Operator-to-Kernel/README.md#steps) run the small programs of its Result 5 on any NVIDIA GPU and repeat each full run on an H100 VM. For example, from this folder on a machine with CUDA PyTorch:
+
+```bash
+cd H100-PyTorch-Operator-to-Kernel/runs/2026-12-04_graph_replay_and_shapes
+python3 tiny_graph.py "1,2,3,4" "5,6,7,8" "9,10,11,12"
+```
+
+It prints `shape (1, 4)` and the three rows `[12, 42, 92, 162]`, `[52, 122, 212, 322]` and `[92, 202, 332, 482]` of [`04_graph_values.txt`](H100-PyTorch-Operator-to-Kernel/runs/2026-12-04_graph_replay_and_shapes/out/04_graph_values.txt). The run scripts, their working folders, the status line each prints and an "If a step stops" table are in that chapter.
+
+### 5. Repeat the MI300X runs of Result 6 (optional)
+
+The [MI300X chapter steps](MI300X-FlyDSL-GEMM-and-PyTorch-Kernels/README.md#steps) start the ROCm 7.2.4 container on an MI300X VM, install PyTorch, FlyDSL and the tutorial at commit `024cc58c`, and run each part of Result 6. The first example prints:
+
+```text
+C[3,5] = 768.0
+C[0,0] = 32.0  C[31,31] = 32768.0
+same as torch: True
+```
+
+as in [`out/ex32.log`](MI300X-FlyDSL-GEMM-and-PyTorch-Kernels/runs/2026-12-07_flydsl_gemm_v0_to_v2/out/ex32.log). Wait until the host lists 8 gfx942 agents before creating the container; that chapter's "If a step stops" table covers this and the other failures seen in the runs.
 
 ### If a step stops
 

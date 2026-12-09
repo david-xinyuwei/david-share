@@ -1,0 +1,3 @@
+v0 128x128: C[3,5] = 4608  C[255,255] = 12582912  same as torch: True
+v1 256x256: C[3,5] = 4608  C[255,255] = 12582912  same as torch: True
+v2 256x256: C[3,5] = 4608  C[255,255] = 12582912  same as torch: True

@@ -1,0 +1,14 @@
+jobs:
+    -
+        kernel_include_regex: (Cijk_.*)
+        kernel_iteration_range: "[5,6]"
+        output_file: out
+        output_directory: att-hblt
+        output_format: [pftrace]
+        truncate_kernels: true
+        sys_trace: false
+        advanced_thread_trace: true
+        att_target_cu: 0
+        att_shader_engine_mask: "0xffffffff"
+        att_simd_select: "0xf"
+        att_buffer_size: "0x8000000"

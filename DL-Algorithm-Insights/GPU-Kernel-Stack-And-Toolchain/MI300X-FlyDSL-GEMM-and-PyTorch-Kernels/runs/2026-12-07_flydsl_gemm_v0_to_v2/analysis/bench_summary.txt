@@ -1,0 +1,12 @@
+runs: 3
+case                run us (each)                      median us   TFLOPS  correct        tutorial us  TFLOPS
+v0_64x64            8175.4 / 8181.1 / 8162.3              8175.4    159.7  correct=True        8051.1   162.2
+v0_128x128          3518.9 / 3517.0 / 3519.1              3518.9    371.0  correct=True        3862.7   338.0
+v0_ilp              3742.4 / 3721.6 / 3735.7              3735.7    349.5  correct=True             -       -
+v0_preshuffle_noilp 2508.7 / 2520.8 / 2517.4              2517.4    518.7  correct=True             -       -
+v0_preshuffle       1971.3 / 1974.8 / 1969.5              1971.3    662.4  correct=True             -       -
+v1                  2941.0 / 2920.4 / 2910.5              2920.4    447.1  correct=True        2964.9   440.4
+v1_flyswz           2927.0 / 2934.2 / 2924.6              2927.0    446.1  correct=True             -       -
+v2_nosched          2254.5 / 2254.6 / 2257.6              2254.6    579.1  correct=True        2259.1   578.0
+v2                  1975.2 / 1979.8 / 1981.0              1979.8    659.5  correct=True        2013.1   648.6
+torch               2050.0 / 2068.7 / 2068.4              2068.4    631.2  (hipBLASLt, bf      2061.2   633.4

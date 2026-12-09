@@ -1,0 +1,197 @@
+  - .args:
+      - .name:           Gemm info
+        .offset:         0
+        .size:           4
+        .value_kind:     by_value
+        .value_type:     u32
+      - .name:           kernel info0
+        .offset:         4
+        .size:           4
+        .value_kind:     by_value
+        .value_type:     u32
+      - .name:           kernel info1
+        .offset:         8
+        .size:           4
+        .value_kind:     by_value
+        .value_type:     u32
+      - .name:           numWG
+        .offset:         12
+        .size:           4
+        .value_kind:     by_value
+        .value_type:     u32
+      - .name:           SizesFree0
+        .offset:         16
+        .size:           4
+        .value_kind:     by_value
+        .value_type:     u32
+      - .name:           SizesFree1
+        .offset:         20
+        .size:           4
+        .value_kind:     by_value
+        .value_type:     u32
+      - .name:           SizesFree2
+        .offset:         24
+        .size:           4
+        .value_kind:     by_value
+        .value_type:     u32
+      - .name:           SizesSum0
+        .offset:         28
+        .size:           4
+        .value_kind:     by_value
+        .value_type:     u32
+      - .address_space:  generic
+        .name:           D
+        .offset:         32
+        .size:           8
+        .value_kind:     global_buffer
+        .value_type:     bf16
+      - .address_space:  generic
+        .name:           C
+        .offset:         40
+        .size:           8
+        .value_kind:     global_buffer
+        .value_type:     bf16
+      - .address_space:  generic
+        .name:           A
+        .offset:         48
+        .size:           8
+        .value_kind:     global_buffer
+        .value_type:     bf16
+      - .address_space:  generic
+        .name:           B
+        .offset:         56
+        .size:           8
+        .value_kind:     global_buffer
+        .value_type:     bf16
+      - .name:           strideD0
+        .offset:         64
+        .size:           4
+        .value_kind:     by_value
+        .value_type:     u32
+      - .name:           strideD1
+        .offset:         68
+        .size:           4
+        .value_kind:     by_value
+        .value_type:     u32
+      - .name:           strideC0
+        .offset:         72
+        .size:           4
+        .value_kind:     by_value
+        .value_type:     u32
+      - .name:           strideC1
+        .offset:         76
+        .size:           4
+        .value_kind:     by_value
+        .value_type:     u32
+      - .name:           strideA0
+        .offset:         80
+        .size:           4
+        .value_kind:     by_value
+        .value_type:     u32
+      - .name:           strideA1
+        .offset:         84
+        .size:           4
+        .value_kind:     by_value
+        .value_type:     u32
+      - .name:           strideB0
+        .offset:         88
+        .size:           4
+        .value_kind:     by_value
+        .value_type:     u32
+      - .name:           strideB1
+        .offset:         92
+        .size:           4
+        .value_kind:     by_value
+        .value_type:     u32
+      - .name:           alpha
+        .offset:         96
+        .size:           4
+        .value_kind:     by_value
+        .value_type:     f32
+      - .name:           beta
+        .offset:         100
+        .size:           4
+        .value_kind:     by_value
+        .value_type:     f32
+      - .address_space:  generic
+        .name:           AddressScaleAlphaVec
+        .offset:         104
+        .size:           8
+        .value_kind:     global_buffer
+        .value_type:     f32
+      - .address_space:  generic
+        .name:           bias
+        .offset:         112
+        .size:           8
+        .value_kind:     global_buffer
+        .value_type:     void
+      - .name:           biasType
+        .offset:         120
+        .size:           4
+        .value_kind:     by_value
+        .value_type:     u32
+      - .name:           StrideBias
+        .offset:         124
+        .size:           4
+        .value_kind:     by_value
+        .value_type:     u32
+      - .name:           activationAlpha
+        .offset:         128
+        .size:           4
+        .value_kind:     by_value
+        .value_type:     f32
+      - .name:           activationBeta
+        .offset:         132
+        .size:           4
+        .value_kind:     by_value
+        .value_type:     f32
+      - .name:           activationType
+        .offset:         136
+        .size:           4
+        .value_kind:     by_value
+        .value_type:     u32
+      - .address_space:  generic
+        .name:           dstD
+        .offset:         140
+        .size:           8
+        .value_kind:     global_buffer
+        .value_type:     bf16
+      - .address_space:  generic
+        .name:           Synchronizer
+        .offset:         148
+        .size:           8
+        .value_kind:     global_buffer
+        .value_type:     f32
+      - .name:           GSUSync
+        .offset:         156
+        .size:           4
+        .value_kind:     by_value
+        .value_type:     u32
+    .group_segment_fixed_size: 65024
+    .kernarg_segment_align: 8
+    .kernarg_segment_size: 160
+    .language:       OpenCL C
+    .language_version:
+      - 2
+      - 0
+    .max_flat_workgroup_size: 256
+    .name:           Cijk_Alik_Bljk_BBS_BH_Bias_HA_S_SAV_UserArgs_MT256x224x64_MI16x16x1_SN_LDSB0_AFC1_AFEM1_AFEM1_ASEM1_CLR1_CADS0_DTLA0_DTLB0_DTVA1_DTVB0_EPS0_FDSI0_GRPM1_GRVWA8_GRVWB8_GSUAMBSK_GLS0_ISA942_IU1_K1_LDSTI0_LBSPPA0_LBSPPB256_LBSPPM0_LPA0_LPB16_LPM0_LRVW8_LWPMn1_MIAV0_MIWT4_14_MO40_NTn1_NTA0_NTB0_NTC0_NTD4_NTM0_NEPBS16_NLCA2_NLCB1_ONLL1_PGR2_PLR1_PKA1_SIA3_SS1_SPO0_SRVW0_SSO0_SVW4_SK0_SKFTR0_SKXCCM0_TLDS1_ULSGRO0_USL1_UIOFGRO0_USFGROn1_VSn1_VWA4_VWB2_WSGRA0_WSGRB0_WS64_WG64_4_1
+    .private_segment_fixed_size: 0
+    .sgpr_count:     92
+    .sgpr_spill_count: 0
+    .symbol:         Cijk_Alik_Bljk_BBS_BH_Bias_HA_S_SAV_UserArgs_MT256x224x64_MI16x16x1_SN_LDSB0_AFC1_AFEM1_AFEM1_ASEM1_CLR1_CADS0_DTLA0_DTLB0_DTVA1_DTVB0_EPS0_FDSI0_GRPM1_GRVWA8_GRVWB8_GSUAMBSK_GLS0_ISA942_IU1_K1_LDSTI0_LBSPPA0_LBSPPB256_LBSPPM0_LPA0_LPB16_LPM0_LRVW8_LWPMn1_MIAV0_MIWT4_14_MO40_NTn1_NTA0_NTB0_NTC0_NTD4_NTM0_NEPBS16_NLCA2_NLCB1_ONLL1_PGR2_PLR1_PKA1_SIA3_SS1_SPO0_SRVW0_SSO0_SVW4_SK0_SKFTR0_SKXCCM0_TLDS1_ULSGRO0_USL1_UIOFGRO0_USFGROn1_VSn1_VWA4_VWB2_WSGRA0_WSGRB0_WS64_WG64_4_1.kd
+    .vgpr_count:     245
+    .vgpr_spill_count: 0
+    .wavefront_size: 64
+amdhsa.version:
+  - 1
+  - 1
+custom.config:
+  InternalSupportParams:
+    KernArgsVersion: 2
+...
+
+  AMDGPU               0x00000ecb	NT_AMDGPU_METADATA (AMDGPU Metadata)
+    AMDGPU Metadata:
+        ---
+amdhsa.kernels:

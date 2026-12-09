@@ -1,0 +1,13 @@
+step	rc	seconds	gpu	log
+wait_gpus	0	0.2	-	logs/wait_gpus.log
+host_env	0	0.0	-	logs/host_env.log
+pull	0	97.7	-	logs/pull.log
+container	137	195.0	-	logs/container.log
+wait_gpus	0	0.2	-	logs/wait_gpus.log
+host_env	0	0.0	-	logs/host_env.log
+cenv	0	148.5	0	logs/cenv.log
+fetch	0	22.6	0	logs/fetch.log
+layer3	0	10.1	0	logs/layer3.log
+layer2048	0	8.6	0	logs/layer2048.log
+blaslog3	0	8.4	0	logs/blaslog3.log
+gemm_v2	0	18.8	0	logs/gemm_v2.log

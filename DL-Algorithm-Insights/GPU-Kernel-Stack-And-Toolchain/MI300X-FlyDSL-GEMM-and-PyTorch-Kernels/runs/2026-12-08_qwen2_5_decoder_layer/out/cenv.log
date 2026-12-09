@@ -1,0 +1,22 @@
+== apt
+W: https://repo.radeon.com/amdgpu/30.30.4/ubuntu/dists/noble/InRelease: Key is stored in legacy trusted.gpg keyring (/etc/apt/trusted.gpg), see the DEPRECATION section in apt-key(8) for details.
+W: https://repo.radeon.com/rocm/apt/7.2.4/dists/noble/InRelease: Key is stored in legacy trusted.gpg keyring (/etc/apt/trusted.gpg), see the DEPRECATION section in apt-key(8) for details.
+debconf: delaying package configuration, since apt-utils is not installed
+apt rc=0
+7.2.4
+== venv
+flydsl==0.5.5
+numpy==2.5.5
+safetensors==0.8.0
+tokenizers==0.21.4
+torch==2.14.1+rocm7.2
+transformers==4.51.0
+gfx942 agents visible in the container: 8
+2.14.1+rocm7.2 AMD Instinct MI300X VF 4.51.0
+== tutorial repo
+024cc58ce2729fb0530d5a4a048413ce21e80387 2026-11-09 01:22:24 +0000 add roofline_101
+sha256 check rc=0 (35 files OK)
+1efa7152142b95a52e92954590854e0f89d582261f2642540b76960b4bf89b69  /work/repo/kernels/gemm/fetch_layer0.py
+c14a8348ca4857565d3835897018ace20b991b47dd0c0662109abb0e05275ff4  /work/repo/kernels/gemm/decoder_layer.py
+e79b116e2e356d525ce7e4e6effe3b8066cea368b2f8d69cc975cbe3cc71baa0  /work/repo/kernels/gemm/layer_gemm_v2.py
+CENV_OK

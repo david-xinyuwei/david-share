@@ -1,0 +1,70 @@
+# raw: per-dispatch average of each counter (dispatches averaged)
+v0_128x128 GRBM_GUI_ACTIVE 4.03438e+07
+v0_128x128 GRBM_GUI_ACTIVE dispatches 57
+v0_128x128 SQ_INSTS_LDS 0
+v0_128x128 SQ_INSTS_LDS dispatches 57
+v0_128x128 SQ_LDS_BANK_CONFLICT 0
+v0_128x128 SQ_LDS_BANK_CONFLICT dispatches 57
+v0_128x128 SQ_VALU_MFMA_BUSY_CYCLES 2.55014e+09
+v0_128x128 SQ_VALU_MFMA_BUSY_CYCLES dispatches 57
+v0_128x128 TCC_EA0_RDREQ_32B_sum 0
+v0_128x128 TCC_EA0_RDREQ_32B_sum dispatches 57
+v0_128x128 TCC_EA0_RDREQ_sum 8.96852e+07
+v0_128x128 TCC_EA0_RDREQ_sum dispatches 57
+v0_128x128 TCC_HIT_sum 2.31533e+08
+v0_128x128 TCC_HIT_sum dispatches 57
+v0_128x128 TCC_MISS_sum 9.12967e+07
+v0_128x128 TCC_MISS_sum dispatches 57
+v0_preshuffle GRBM_GUI_ACTIVE 1.96017e+07
+v0_preshuffle GRBM_GUI_ACTIVE dispatches 57
+v0_preshuffle SQ_INSTS_LDS 0
+v0_preshuffle SQ_INSTS_LDS dispatches 57
+v0_preshuffle SQ_LDS_BANK_CONFLICT 0
+v0_preshuffle SQ_LDS_BANK_CONFLICT dispatches 57
+v0_preshuffle SQ_VALU_MFMA_BUSY_CYCLES 2.55014e+09
+v0_preshuffle SQ_VALU_MFMA_BUSY_CYCLES dispatches 57
+v0_preshuffle TCC_EA0_RDREQ_32B_sum 0
+v0_preshuffle TCC_EA0_RDREQ_32B_sum dispatches 57
+v0_preshuffle TCC_EA0_RDREQ_sum 1.43273e+07
+v0_preshuffle TCC_EA0_RDREQ_sum dispatches 57
+v0_preshuffle TCC_HIT_sum 1.34282e+08
+v0_preshuffle TCC_HIT_sum dispatches 57
+v0_preshuffle TCC_MISS_sum 1.68157e+07
+v0_preshuffle TCC_MISS_sum dispatches 57
+v1 GRBM_GUI_ACTIVE 4.13317e+07
+v1 GRBM_GUI_ACTIVE dispatches 57
+v1 SQ_INSTS_LDS 2.98844e+07
+v1 SQ_INSTS_LDS dispatches 57
+v1 SQ_LDS_BANK_CONFLICT 0
+v1 SQ_LDS_BANK_CONFLICT dispatches 57
+v1 SQ_VALU_MFMA_BUSY_CYCLES 2.55014e+09
+v1 SQ_VALU_MFMA_BUSY_CYCLES dispatches 57
+v1 TCC_EA0_RDREQ_32B_sum 0
+v1 TCC_EA0_RDREQ_32B_sum dispatches 57
+v1 TCC_EA0_RDREQ_sum 2.2325e+07
+v1 TCC_EA0_RDREQ_sum dispatches 57
+v1 TCC_HIT_sum 6.04015e+07
+v1 TCC_HIT_sum dispatches 57
+v1 TCC_MISS_sum 2.43013e+07
+v1 TCC_MISS_sum dispatches 57
+v2 GRBM_GUI_ACTIVE 2.04837e+07
+v2 GRBM_GUI_ACTIVE dispatches 57
+v2 SQ_INSTS_LDS 2.98844e+07
+v2 SQ_INSTS_LDS dispatches 57
+v2 SQ_LDS_BANK_CONFLICT 0
+v2 SQ_LDS_BANK_CONFLICT dispatches 57
+v2 SQ_VALU_MFMA_BUSY_CYCLES 2.55014e+09
+v2 SQ_VALU_MFMA_BUSY_CYCLES dispatches 57
+v2 TCC_EA0_RDREQ_32B_sum 0
+v2 TCC_EA0_RDREQ_32B_sum dispatches 57
+v2 TCC_EA0_RDREQ_sum 2.13802e+07
+v2 TCC_EA0_RDREQ_sum dispatches 57
+v2 TCC_HIT_sum 6.13123e+07
+v2 TCC_HIT_sum dispatches 57
+v2 TCC_MISS_sum 2.352e+07
+v2 TCC_MISS_sum dispatches 57
+# summary, measure.sh formulas: L2 hit = HIT/(HIT+MISS); EA read = (RDREQ-RDREQ_32B)*64 + RDREQ_32B*32 bytes; MFMA busy = MFMA_BUSY_CYCLES / (GRBM_GUI_ACTIVE * 304)
+v0_128x128 bank_conflict=0 L2_hit=71.7% EA_read=5.74GB MFMA_busy=20.8%
+v0_preshuffle bank_conflict=0 L2_hit=88.9% EA_read=0.92GB MFMA_busy=42.8%
+v1 bank_conflict=0 L2_hit=71.3% EA_read=1.43GB MFMA_busy=20.3%
+v2 bank_conflict=0 L2_hit=72.3% EA_read=1.37GB MFMA_busy=41.0%

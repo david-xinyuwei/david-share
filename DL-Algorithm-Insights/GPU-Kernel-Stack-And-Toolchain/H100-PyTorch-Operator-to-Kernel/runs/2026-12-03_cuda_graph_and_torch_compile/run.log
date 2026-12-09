@@ -1,0 +1,93 @@
+STEP check 02:06:09
+gcc (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0
+PYTHON_H True
+STEP venv 02:06:09
+STEP tiny 02:07:29
+ENV {"host": "h100-vm", "python": "3.12.3", "torch": "2.11.0+cu128", "torch_cuda": "12.8", "triton": "3.6.0", "gpu": "NVIDIA H100 NVL", "nvidia_smi": "NVIDIA H100 NVL, 620.70.06, 95830 MiB", "gcc": "gcc (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0", "dynamo_cache_size_limit": 8, "dynamo_recompile_limit": 8}
+GRAPH eager {"capture_ms": 3.978, "allocated_delta_bytes": 1536, "reserved_delta_bytes": 2097152}
+FX 
+
+
+def forward(self, L_self_buffers_w_ : torch.Tensor, L_x_ : torch.Tensor):
+    l_self_buffers_w_ = L_self_buffers_w_
+    l_x_ = L_x_
+    mul = l_x_ * l_self_buffers_w_;  l_x_ = l_self_buffers_w_ = None
+    add = mul + 2.0;  mul = None
+    return (add,)
+    
+COMPILE {"first_call_s": 2.33, "second_call_us": 122.8, "code_modules": 1, "triton_kernels_in_code": 1}
+GRAPH compiled {"capture_ms": 0.903, "allocated_delta_bytes": 512, "reserved_delta_bytes": 0}
+REDUCE_OVERHEAD first calls (s): [0.1551, 0.0113, 0.0002, 0.0001, 0.0001]
+TIMING eager {"launch_vs_done": {"return_us_median": 11.8, "done_us_median": 18.1, "return_us_min_max": [11.3, 61.1], "done_us_min_max": [17.5, 72.9]}, "gpu_ms_median": 0.01813, "wall_us_per_call": 11.07, "wall_iters": 20000}
+TIMING graph {"launch_vs_done": {"return_us_median": 2.9, "done_us_median": 8.9, "return_us_min_max": [2.7, 26.0], "done_us_min_max": [8.7, 33.3]}, "gpu_ms_median": 0.00842, "wall_us_per_call": 3.56, "wall_iters": 20000}
+TIMING graph_copy {"launch_vs_done": {"return_us_median": 7.6, "done_us_median": 13.7, "return_us_min_max": [7.4, 86.4], "done_us_min_max": [13.4, 95.8]}, "gpu_ms_median": 0.01386, "wall_us_per_call": 7.12, "wall_iters": 20000}
+TIMING compile {"launch_vs_done": {"return_us_median": 32.0, "done_us_median": 39.3, "return_us_min_max": [28.2, 264.9], "done_us_min_max": [35.0, 279.1]}, "gpu_ms_median": 0.03722, "wall_us_per_call": 24.78, "wall_iters": 20000}
+TIMING compile_graph {"launch_vs_done": {"return_us_median": 2.8, "done_us_median": 8.4, "return_us_min_max": [2.6, 25.1], "done_us_min_max": [8.2, 32.6]}, "gpu_ms_median": 0.00829, "wall_us_per_call": 2.73, "wall_iters": 20000}
+TIMING reduce_overhead {"launch_vs_done": {"return_us_median": 47.4, "done_us_median": 55.3, "return_us_min_max": [43.3, 307.0], "done_us_min_max": [51.1, 322.8]}, "gpu_ms_median": 0.05008, "wall_us_per_call": 37.73, "wall_iters": 20000}
+/mnt/cgdemo/venv/lib/python3.12/site-packages/torch/profiler/profiler.py:224: UserWarning: Warning: Profiler clears events at the end of each cycle.Only events from the current cycle will be reported.To keep events across cycles, set acc_events=True.
+  _warn_once(
+TRACE eager#1 cpu 184.95us launches 2 graph_launches 0 memcpy 0 kernels 2 kernel_us 2.01 gpu_end 147.84us | void at::native::vectorized_elementwise_kernel<4, at::native::BinaryFu 0.99us; void at::native::vectorized_elementwise_kernel<4, at::native::CUDAFunc 1.02us
+TRACE eager#2 cpu 52.17us launches 2 graph_launches 0 memcpy 0 kernels 2 kernel_us 2.05 gpu_end 41.52us | void at::native::vectorized_elementwise_kernel<4, at::native::BinaryFu 1.02us; void at::native::vectorized_elementwise_kernel<4, at::native::CUDAFunc 1.02us
+TRACE eager#3 cpu 37.35us launches 2 graph_launches 0 memcpy 0 kernels 2 kernel_us 2.02 gpu_end 31.72us | void at::native::vectorized_elementwise_kernel<4, at::native::BinaryFu 0.99us; void at::native::vectorized_elementwise_kernel<4, at::native::CUDAFunc 1.02us
+TRACE graph#1 cpu 48.1us launches 0 graph_launches 1 memcpy 0 kernels 2 kernel_us 2.24 gpu_end 46.27us | void at::native::vectorized_elementwise_kernel<4, at::native::BinaryFu 0.96us; void at::native::vectorized_elementwise_kernel<4, at::native::CUDAFunc 1.28us
+TRACE graph#2 cpu 16.86us launches 0 graph_launches 1 memcpy 0 kernels 2 kernel_us 2.24 gpu_end 17.54us | void at::native::vectorized_elementwise_kernel<4, at::native::BinaryFu 0.96us; void at::native::vectorized_elementwise_kernel<4, at::native::CUDAFunc 1.28us
+TRACE graph#3 cpu 13.68us launches 0 graph_launches 1 memcpy 0 kernels 2 kernel_us 2.24 gpu_end 15.13us | void at::native::vectorized_elementwise_kernel<4, at::native::BinaryFu 0.96us; void at::native::vectorized_elementwise_kernel<4, at::native::CUDAFunc 1.28us
+TRACE graph_copy#1 cpu 57.06us launches 0 graph_launches 1 memcpy 1 kernels 2 kernel_us 2.24 gpu_end 56.62us | Memcpy DtoD (Device -> Device) 0.86us; void at::native::vectorized_elementwise_kernel<4, at::native::BinaryFu 0.99us; void at::native::vectorized_elementwise_kernel<4, at::native::CUDAFunc 1.25us
+TRACE graph_copy#2 cpu 31.98us launches 0 graph_launches 1 memcpy 1 kernels 2 kernel_us 2.24 gpu_end 32.12us | Memcpy DtoD (Device -> Device) 0.9us; void at::native::vectorized_elementwise_kernel<4, at::native::BinaryFu 0.96us; void at::native::vectorized_elementwise_kernel<4, at::native::CUDAFunc 1.28us
+TRACE graph_copy#3 cpu 27.65us launches 0 graph_launches 1 memcpy 1 kernels 2 kernel_us 2.21 gpu_end 27.88us | Memcpy DtoD (Device -> Device) 0.86us; void at::native::vectorized_elementwise_kernel<4, at::native::BinaryFu 0.96us; void at::native::vectorized_elementwise_kernel<4, at::native::CUDAFunc 1.25us
+TRACE compile#1 cpu 228.56us launches 1 graph_launches 0 memcpy 0 kernels 1 kernel_us 0.93 gpu_end 199.16us | triton_poi_fused_add_mul_0 0.93us
+TRACE compile#2 cpu 106.98us launches 1 graph_launches 0 memcpy 0 kernels 1 kernel_us 0.9 gpu_end 88.01us | triton_poi_fused_add_mul_0 0.9us
+TRACE compile#3 cpu 90.44us launches 1 graph_launches 0 memcpy 0 kernels 1 kernel_us 0.9 gpu_end 74.5us | triton_poi_fused_add_mul_0 0.9us
+TRACE compile_graph#1 cpu 22.94us launches 0 graph_launches 1 memcpy 0 kernels 1 kernel_us 0.93 gpu_end 20.58us | triton_poi_fused_add_mul_0 0.93us
+TRACE compile_graph#2 cpu 12.01us launches 0 graph_launches 1 memcpy 0 kernels 1 kernel_us 0.93 gpu_end 11.4us | triton_poi_fused_add_mul_0 0.93us
+TRACE compile_graph#3 cpu 11.14us launches 0 graph_launches 1 memcpy 0 kernels 1 kernel_us 0.93 gpu_end 10.77us | triton_poi_fused_add_mul_0 0.93us
+TRACE reduce_overhead#1 cpu 195.56us launches 1 graph_launches 1 memcpy 0 kernels 2 kernel_us 2.31 gpu_end 171.01us | void at::native::(anonymous namespace)::multi_tensor_apply_kernel<at:: 1.38us; triton_poi_fused_add_mul_0 0.93us
+TRACE reduce_overhead#2 cpu 114.04us launches 1 graph_launches 1 memcpy 0 kernels 2 kernel_us 1.98 gpu_end 96.86us | void at::native::(anonymous namespace)::multi_tensor_apply_kernel<at:: 1.09us; triton_poi_fused_add_mul_0 0.9us
+TRACE reduce_overhead#3 cpu 109.4us launches 1 graph_launches 1 memcpy 0 kernels 2 kernel_us 1.95 gpu_end 92.24us | void at::native::(anonymous namespace)::multi_tensor_apply_kernel<at:: 1.09us; triton_poi_fused_add_mul_0 0.86us
+NEW SHAPE first call (s): {'(2, 4)': 0.241, '(3, 4)': 0.0002, '(4,)': 0.0001}
+CGDEMO_TINY=PASS variants=['eager', 'graph', 'graph_copy', 'compile', 'compile_graph', 'reduce_overhead'] errors=[]
+STEP big 02:07:38
+ENV {"host": "h100-vm", "python": "3.12.3", "torch": "2.11.0+cu128", "torch_cuda": "12.8", "triton": "3.6.0", "gpu": "NVIDIA H100 NVL", "nvidia_smi": "NVIDIA H100 NVL, 620.70.06, 95830 MiB", "gcc": "gcc (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0", "dynamo_cache_size_limit": 8, "dynamo_recompile_limit": 8}
+GRAPH eager {"capture_ms": 4.595, "allocated_delta_bytes": 268436480, "reserved_delta_bytes": 2097152}
+FX 
+
+
+def forward(self, L_self_buffers_w_ : torch.Tensor, L_x_ : torch.Tensor):
+    l_self_buffers_w_ = L_self_buffers_w_
+    l_x_ = L_x_
+    mul = l_x_ * l_self_buffers_w_;  l_x_ = l_self_buffers_w_ = None
+    add = mul + 2.0;  mul = None
+    return (add,)
+    
+COMPILE {"first_call_s": 0.92, "second_call_us": 374.5, "code_modules": 1, "triton_kernels_in_code": 1}
+GRAPH compiled {"capture_ms": 2.277, "allocated_delta_bytes": 268435456, "reserved_delta_bytes": -1881145344}
+REDUCE_OVERHEAD first calls (s): [0.1786, 0.0114, 0.0005, 0.0005, 0.0005]
+TIMING eager {"launch_vs_done": {"return_us_median": 13.1, "done_us_median": 387.5, "return_us_min_max": [11.5, 64.8], "done_us_min_max": [385.4, 414.7]}, "gpu_ms_median": 0.38366, "wall_us_per_call": 387.04, "wall_iters": 2000}
+TIMING graph {"launch_vs_done": {"return_us_median": 3.2, "done_us_median": 406.7, "return_us_min_max": [2.7, 38.1], "done_us_min_max": [405.7, 440.7]}, "gpu_ms_median": 0.40042, "wall_us_per_call": 388.24, "wall_iters": 2000}
+TIMING graph_copy {"launch_vs_done": {"return_us_median": 8.8, "done_us_median": 572.8, "return_us_min_max": [7.7, 113.1], "done_us_min_max": [564.8, 654.3]}, "gpu_ms_median": 0.55181, "wall_us_per_call": 547.38, "wall_iters": 2000}
+TIMING compile {"launch_vs_done": {"return_us_median": 36.6, "done_us_median": 262.5, "return_us_min_max": [31.7, 302.0], "done_us_min_max": [256.9, 511.5]}, "gpu_ms_median": 0.2539, "wall_us_per_call": 233.14, "wall_iters": 2000}
+TIMING compile_graph {"launch_vs_done": {"return_us_median": 3.0, "done_us_median": 243.7, "return_us_min_max": [2.7, 40.5], "done_us_min_max": [242.3, 279.4]}, "gpu_ms_median": 0.23371, "wall_us_per_call": 231.85, "wall_iters": 2000}
+TIMING reduce_overhead {"launch_vs_done": {"return_us_median": 66.0, "done_us_median": 485.5, "return_us_min_max": [57.6, 364.0], "done_us_min_max": [479.8, 742.6]}, "gpu_ms_median": 0.46195, "wall_us_per_call": 415.76, "wall_iters": 2000}
+/mnt/cgdemo/venv/lib/python3.12/site-packages/torch/profiler/profiler.py:224: UserWarning: Warning: Profiler clears events at the end of each cycle.Only events from the current cycle will be reported.To keep events across cycles, set acc_events=True.
+  _warn_once(
+TRACE eager#1 cpu 207.06us launches 2 graph_launches 0 memcpy 0 kernels 2 kernel_us 372.96 gpu_end 495.53us | void at::native::vectorized_elementwise_kernel<4, at::native::BinaryFu 221.76us; void at::native::vectorized_elementwise_kernel<4, at::native::CUDAFunc 151.2us
+TRACE eager#2 cpu 56.67us launches 2 graph_launches 0 memcpy 0 kernels 2 kernel_us 376.55 gpu_end 407.8us | void at::native::vectorized_elementwise_kernel<4, at::native::BinaryFu 224.23us; void at::native::vectorized_elementwise_kernel<4, at::native::CUDAFunc 152.32us
+TRACE eager#3 cpu 37.2us launches 2 graph_launches 0 memcpy 0 kernels 2 kernel_us 376.9 gpu_end 397.94us | void at::native::vectorized_elementwise_kernel<4, at::native::BinaryFu 224.32us; void at::native::vectorized_elementwise_kernel<4, at::native::CUDAFunc 152.58us
+TRACE graph#1 cpu 37.61us launches 0 graph_launches 1 memcpy 0 kernels 2 kernel_us 375.01 gpu_end 409.88us | void at::native::vectorized_elementwise_kernel<4, at::native::BinaryFu 224.39us; void at::native::vectorized_elementwise_kernel<4, at::native::CUDAFunc 150.62us
+TRACE graph#2 cpu 17.83us launches 0 graph_launches 1 memcpy 0 kernels 2 kernel_us 374.92 gpu_end 391.12us | void at::native::vectorized_elementwise_kernel<4, at::native::BinaryFu 224.42us; void at::native::vectorized_elementwise_kernel<4, at::native::CUDAFunc 150.5us
+TRACE graph#3 cpu 13.45us launches 0 graph_launches 1 memcpy 0 kernels 2 kernel_us 375.24 gpu_end 388.08us | void at::native::vectorized_elementwise_kernel<4, at::native::BinaryFu 224.51us; void at::native::vectorized_elementwise_kernel<4, at::native::CUDAFunc 150.72us
+TRACE graph_copy#1 cpu 59.62us launches 0 graph_launches 1 memcpy 1 kernels 2 kernel_us 375.27 gpu_end 571.13us | Memcpy DtoD (Device -> Device) 155.81us; void at::native::vectorized_elementwise_kernel<4, at::native::BinaryFu 224.74us; void at::native::vectorized_elementwise_kernel<4, at::native::CUDAFunc 150.53us
+TRACE graph_copy#2 cpu 33.81us launches 0 graph_launches 1 memcpy 1 kernels 2 kernel_us 375.11 gpu_end 553.08us | Memcpy DtoD (Device -> Device) 157.28us; void at::native::vectorized_elementwise_kernel<4, at::native::BinaryFu 222.85us; void at::native::vectorized_elementwise_kernel<4, at::native::CUDAFunc 152.26us
+TRACE graph_copy#3 cpu 34.6us launches 0 graph_launches 1 memcpy 1 kernels 2 kernel_us 373.96 gpu_end 551.33us | Memcpy DtoD (Device -> Device) 156.42us; void at::native::vectorized_elementwise_kernel<4, at::native::BinaryFu 223.46us; void at::native::vectorized_elementwise_kernel<4, at::native::CUDAFunc 150.5us
+TRACE compile#1 cpu 269.92us launches 1 graph_launches 0 memcpy 0 kernels 1 kernel_us 223.27 gpu_end 459.02us | triton_poi_fused_add_mul_0 223.27us
+TRACE compile#2 cpu 110.25us launches 1 graph_launches 0 memcpy 0 kernels 1 kernel_us 222.72 gpu_end 312.54us | triton_poi_fused_add_mul_0 222.72us
+TRACE compile#3 cpu 101.12us launches 1 graph_launches 0 memcpy 0 kernels 1 kernel_us 222.24 gpu_end 305.32us | triton_poi_fused_add_mul_0 222.24us
+TRACE compile_graph#1 cpu 25.78us launches 0 graph_launches 1 memcpy 0 kernels 1 kernel_us 221.67 gpu_end 243.08us | triton_poi_fused_add_mul_0 221.67us
+TRACE compile_graph#2 cpu 13.08us launches 0 graph_launches 1 memcpy 0 kernels 1 kernel_us 222.11 gpu_end 233.85us | triton_poi_fused_add_mul_0 222.11us
+TRACE compile_graph#3 cpu 11.22us launches 0 graph_launches 1 memcpy 0 kernels 1 kernel_us 222.05 gpu_end 232.09us | triton_poi_fused_add_mul_0 222.05us
+TRACE reduce_overhead#1 cpu 217.8us launches 4 graph_launches 1 memcpy 0 kernels 5 kernel_us 403.27 gpu_end 557.35us | void at::native::(anonymous namespace)::multi_tensor_apply_kernel<at:: 52.38us; void at::native::(anonymous namespace)::multi_tensor_apply_kernel<at:: 52.9us; void at::native::(anonymous namespace)::multi_tensor_apply_kernel<at:: 53.6us; void at::native::(anonymous namespace)::multi_tensor_apply_kernel<at:: 23.01us; triton_poi_fused_add_mul_0 221.38us
+TRACE reduce_overhead#2 cpu 132.8us launches 4 graph_launches 1 memcpy 0 kernels 5 kernel_us 404.04 gpu_end 498.04us | void at::native::(anonymous namespace)::multi_tensor_apply_kernel<at:: 52.83us; void at::native::(anonymous namespace)::multi_tensor_apply_kernel<at:: 52.1us; void at::native::(anonymous namespace)::multi_tensor_apply_kernel<at:: 53.98us; void at::native::(anonymous namespace)::multi_tensor_apply_kernel<at:: 22.88us; triton_poi_fused_add_mul_0 222.24us
+TRACE reduce_overhead#3 cpu 132.89us launches 4 graph_launches 1 memcpy 0 kernels 5 kernel_us 404.0 gpu_end 485.49us | void at::native::(anonymous namespace)::multi_tensor_apply_kernel<at:: 52.7us; void at::native::(anonymous namespace)::multi_tensor_apply_kernel<at:: 52.96us; void at::native::(anonymous namespace)::multi_tensor_apply_kernel<at:: 54.14us; void at::native::(anonymous namespace)::multi_tensor_apply_kernel<at:: 22.75us; triton_poi_fused_add_mul_0 221.44us
+CGDEMO_BIG=PASS variants=['eager', 'graph', 'graph_copy', 'compile', 'compile_graph', 'reduce_overhead'] errors=[]
+STEP done 02:07:50
+CGDEMO_RUN=0,0

@@ -1,0 +1,1 @@
+2.14.1+rocm7.2 AMD Instinct MI300X VF 4.51.0

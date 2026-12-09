@@ -1,0 +1,25 @@
+ENV {"host": "h100-vm", "python": "3.12.3", "torch": "2.11.0+cu128", "torch_cuda": "12.8", "gpu": "NVIDIA H100 NVL", "nvidia_smi": "NVIDIA H100 NVL, 620.70.06, 95830 MiB", "nvcc": "Cuda compilation tools, release 12.8, V12.8.93\nBuild cuda_12.8.r12.8/compiler.35583870_0"}
+STAGE1 x = [1.0, 2.0, 3.0, 4.0] w = [10.0, 20.0, 30.0, 40.0] -> y = x*w+2 = [12.0, 42.0, 92.0, 162.0]
+  TRACE tiny_eager t=      0.0us dur=  1888.96us operator aten::mul
+  TRACE tiny_eager t=  1853.39us dur=    30.26us launch   cudaLaunchKernel
+  TRACE tiny_eager t=  1882.11us dur=     0.99us kernel   void at::native::vectorized_elementwise_kernel<4, at::native::BinaryFunctor<float, float, float, at::native::binary_internal::MulFunctor<float> >, std grid=[1, 1, 1] block=[128, 1, 1]
+  TRACE tiny_eager t=  1911.29us dur=     43.0us operator aten::add
+  TRACE tiny_eager t=  1945.63us dur=     7.28us launch   cudaLaunchKernel
+  TRACE tiny_eager t=  1953.28us dur=     1.02us kernel   void at::native::vectorized_elementwise_kernel<4, at::native::CUDAFunctorOnSelf_add<float>, std::array<char*, 2ul> >(int, at::native::CUDAFunctorOnSel grid=[1, 1, 1] block=[128, 1, 1]
+  TRACE big_eager t=      0.0us dur=  1841.51us operator aten::mul
+  TRACE big_eager t=  1822.63us dur=    16.01us launch   cudaLaunchKernel
+  TRACE big_eager t=  1838.48us dur=   225.03us kernel   void at::native::vectorized_elementwise_kernel<4, at::native::BinaryFunctor<float, float, float, at::native::binary_internal::MulFunctor<float> >, std grid=[65536, 1, 1] block=[128, 1, 1]
+  TRACE big_eager t=  1851.36us dur=     14.0us operator aten::add
+  TRACE big_eager t=  1859.26us dur=      5.1us launch   cudaLaunchKernel
+  TRACE big_eager t=  2064.81us dur=   150.27us kernel   void at::native::vectorized_elementwise_kernel<4, at::native::CUDAFunctorOnSelf_add<float>, std::array<char*, 2ul> >(int, at::native::CUDAFunctorOnSel grid=[65536, 1, 1] block=[128, 1, 1]
+STAGE2 launch vs done (big, us): {'return_us_median': 16.4, 'done_us_median': 388.9}  tiny: {'return_us_median': 14.9, 'done_us_median': 21.2}
+STAGE3 compiled in 36.5 s -> /mnt/opdemo/torch_ext/demo_muladd/demo_muladd.so
+STAGE3 registered for CUDA: True  CPU: False  | call with CPU tensors -> Could not run 'demo::mymuladd' with arguments from the 'CPU' backend. This could be because the operator doesn't exist for this backend, or was omitted during the selective/custom build process (if using custom build). If you are a Facebook employee using PyTorch on mobile, please visit https://fbur
+STAGE3 new op: y = [12.0, 42.0, 92.0, 162.0]  same as stage 1: True
+  TRACE tiny_newop t=      0.0us dur=   1896.0us operator demo::mymuladd
+  TRACE tiny_newop t=  1870.91us dur=     20.4us launch   cudaLaunchKernel
+  TRACE big_newop t=      0.0us dur=  1940.72us operator demo::mymuladd
+  TRACE big_newop t=  1783.68us dur=   153.94us launch   cudaLaunchKernel
+STAGE3 big: equal False max abs diff 9.5367431640625e-07 numbers that differ 10664192 of 67108864
+STAGE4 {"big": {"N": 67108864, "eager_ms": 0.3851, "newop_ms": 0.2737, "speedup": 1.41, "bytes_eager": 1342177280, "bytes_newop": 805306368, "GBps_eager": 3485.2, "GBps_newop": 2942.3}, "tiny": {"N": 4, "eager_us_per_call": 14.23, "newop_us_per_call": 8.19, "speedup": 1.74}}
+OPDEMO=PASS

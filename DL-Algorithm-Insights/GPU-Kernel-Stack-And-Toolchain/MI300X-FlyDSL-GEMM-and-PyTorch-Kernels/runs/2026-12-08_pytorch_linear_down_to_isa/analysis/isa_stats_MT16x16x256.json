@@ -1,0 +1,36 @@
+{
+ "file": "disasm_full_MT16x16x256.s",
+ "instructions": 2641,
+ "labels": 187,
+ "by_kind": {
+  "v_mfma": 13,
+  "ds_read": 34,
+  "ds_write": 28,
+  "buffer_load": 75,
+  "global_load": 0,
+  "buffer_store": 9,
+  "global_store": 0,
+  "s_waitcnt": 207,
+  "s_barrier": 23,
+  "s_cbranch": 163,
+  "s_branch": 75,
+  "s_endpgm": 5
+ },
+ "mfma_ops": {
+  "v_mfma_f32_16x16x16_bf16": 13
+ },
+ "first_mfma_index": 983,
+ "first": [
+  "s_load_dword s20, s[0:1], 0x0",
+  "s_load_dword s22, s[0:1], 0x4",
+  "s_load_dword s11, s[0:1], 0x8",
+  "s_load_dword s23, s[0:1], 0xc",
+  "s_waitcnt lgkmcnt(0)",
+  "s_lshr_b32 s21, s20, 30"
+ ],
+ "last": [
+  "v_max_f32_e32 v4, s62, v4",
+  "s_setpc_b64 s[36:37]",
+  "s_endpgm"
+ ]
+}

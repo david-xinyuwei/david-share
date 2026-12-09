@@ -1,0 +1,9 @@
+STEP venv 01:39:39
+STEP out/01_compile_1row.txt 01:41:08
+STEP out/02_compile_rows.txt 01:41:14
+STEP out/03_compile_rows_dynamo.txt 01:41:21
+STEP out/04_compile_code.txt 01:41:27
+STEP out/05_both_values.txt 01:41:33
+STEP out/06_both_rows.txt 01:41:39
+STEP done 01:41:39
+E2E_RUN=6

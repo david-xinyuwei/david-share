@@ -1,0 +1,3 @@
+2.14.1+rocm7.2 AMD Instinct MI300X VF
+C 的形状 (8192, 9728) torch.bfloat16
+C[3,5] = 196608.0  应为 196608

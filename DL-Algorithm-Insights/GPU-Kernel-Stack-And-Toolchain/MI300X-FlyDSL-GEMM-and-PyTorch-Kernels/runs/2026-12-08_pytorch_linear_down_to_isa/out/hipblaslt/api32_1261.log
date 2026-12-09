@@ -1,0 +1,19 @@
+[2026-12-08 00:34:41][HIPBLASLT][1261][Api][rocblaslt_create] handle[out]=0x3e18c230 
+[2026-12-08 00:34:41][HIPBLASLT][1261][Api][rocblaslt_matmul_preference_create] matmulPref[out]=0x3e18c200 
+[2026-12-08 00:34:41][HIPBLASLT][1261][Api][rocblaslt_matmul_desc_create] matmulDesc[out]=0x7fffcf896ae0 computeType=COMPUTE_32F scaleType=R_32F 
+[2026-12-08 00:34:41][HIPBLASLT][1261][Api][rocblaslt_matmul_desc_set_attribute] matmulDesc=0x3e18cb00 attr=MATMUL_DESC_TRANSA buf=0x7fffcf896adc sizeInBytes=4 bufData=0x70 
+[2026-12-08 00:34:41][HIPBLASLT][1261][Api][rocblaslt_matmul_desc_set_attribute] matmulDesc=0x3e18cb00 attr=MATMUL_DESC_TRANSB buf=0x7fffcf896adc sizeInBytes=4 bufData=0x6f 
+[2026-12-08 00:34:41][HIPBLASLT][1261][Api][rocblaslt_matrix_layout_create] matLayout[out]=0x7fffcf896ae0 type=R_16BF rows=32 cols=32 ld=32 
+[2026-12-08 00:34:41][HIPBLASLT][1261][Api][rocblaslt_matrix_layout_create] matLayout[out]=0x7fffcf896ae0 type=R_16BF rows=32 cols=32 ld=32 
+[2026-12-08 00:34:41][HIPBLASLT][1261][Api][rocblaslt_matrix_layout_create] matLayout[out]=0x7fffcf896ae0 type=R_16BF rows=32 cols=32 ld=32 
+[2026-12-08 00:34:41][HIPBLASLT][1261][Api][rocblaslt_matmul_preference_set_attribute] matmulPref=0x3e18c200 attr=1 buf=0x7fffcf896ad8 sizeInBytes=8 data=79691776 
+[2026-12-08 00:34:41][HIPBLASLT][1261][Info][initialize] HIPBLASLT_TENSILE_LIBPATH not set: Using "/work/venv/lib/python3.12/site-packages/torch/lib/hipblaslt/library"
+
+[2026-12-08 00:34:41][HIPBLASLT][1261][Api][rocblaslt_matmul_algo_get_heuristic] returnAlgoCount=1 
+[2026-12-08 00:34:41][HIPBLASLT][1261][Api][rocblaslt_matmul] A=0x77589d001000 Adesc=0x3e18d020 B=0x77589d000000 Bdesc=0x3e18ca60 C=0x77589d001800 Cdesc=0x3e191600 D=0x77589d001800 Ddesc=0x3e191600 computeDesc=0x3e18cb00 algo=0x7fffcf896c50 workSpace=0x771873e00000 workSpaceSizeInBytes=79691776 stream=0 
+[2026-12-08 00:34:41][HIPBLASLT][1261][Trace][rocblaslt_matmul] A=0x77589d001000 Adesc=[type=R_16BF rows=32 cols=32 ld=32] B=0x77589d000000 Bdesc=[type=R_16BF rows=32 cols=32 ld=32] C=0x77589d001800 Cdesc=[type=R_16BF rows=32 cols=32 ld=32] D=0x77589d001800 Ddesc=[type=R_16BF rows=32 cols=32 ld=32] computeDesc=[computeType=COMPUTE_32F scaleType=R_32F transA=OP_T transB=OP_N epilogue=EPILOGUE_DEFAULT biasPointer=0x0] workSpace=0x771873e00000 workSpaceSizeInBytes=79691776 alpha=1 beta=0 stream=0 
+[2026-12-08 00:34:42][HIPBLASLT][1261][Api][rocblaslt_matrix_layout_destory] matLayout=0x3e191600 
+[2026-12-08 00:34:42][HIPBLASLT][1261][Api][rocblaslt_matrix_layout_destory] matLayout=0x3e18ca60 
+[2026-12-08 00:34:42][HIPBLASLT][1261][Api][rocblaslt_matrix_layout_destory] matLayout=0x3e18d020 
+[2026-12-08 00:34:42][HIPBLASLT][1261][Api][rocblaslt_matmul_desc_destroy] matmulDesc=0x3e18cb00 
+[2026-12-08 00:34:42][HIPBLASLT][1261][Api][rocblaslt_matmul_preference_destroy] matmulPref=0x3e18c200 

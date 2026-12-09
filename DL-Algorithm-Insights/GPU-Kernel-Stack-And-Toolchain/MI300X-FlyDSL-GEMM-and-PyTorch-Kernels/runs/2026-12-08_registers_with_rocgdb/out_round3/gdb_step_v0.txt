@@ -1,0 +1,302 @@
+(gdb) set pagination off
+(gdb) set confirm off
+(gdb) set breakpoint pending on
+(gdb) set print thread-events off
+(gdb) set print inferior-events off
+(gdb) handle SIGPIPE nostop noprint pass
+(gdb) set debug amd-dbgapi-lib log-level warning
+(gdb) break gemm_v0_0
+Function "gemm_v0_0" not defined.
+Breakpoint 1 (gemm_v0_0) pending.
+(gdb) run
+[Thread debugging using libthread_db enabled]
+Using host libthread_db library "/lib/x86_64-linux-gnu/libthread_db.so.1".
+[Switching to thread 69, lane 0 (AMDGPU Lane 1:1:1:1/0 (0,0,0)[0,0,0])]
+(gdb) info threads
+  Id   Target Id                                  Frame 
+  1    Thread 0x7ffff7c71080 (LWP 1714) "python3" 0x0000000000519be6 in ?? ()
+  2    Thread 0x7ffe689ff6c0 (LWP 1717) "python3" 0x00007ffff7d0ad71 in ?? () from /lib/x86_64-linux-gnu/libc.so.6
+  3    Thread 0x7ffe65bff6c0 (LWP 1718) "python3" 0x00007ffff7d0ad71 in ?? () from /lib/x86_64-linux-gnu/libc.so.6
+  4    Thread 0x7ffe653fe6c0 (LWP 1719) "python3" 0x00007ffff7d0ad71 in ?? () from /lib/x86_64-linux-gnu/libc.so.6
+  5    Thread 0x7ffe64bfd6c0 (LWP 1720) "python3" 0x00007ffff7d0ad71 in ?? () from /lib/x86_64-linux-gnu/libc.so.6
+  6    Thread 0x7ffddffff6c0 (LWP 1721) "python3" 0x00007ffff7d0ad71 in ?? () from /lib/x86_64-linux-gnu/libc.so.6
+  7    Thread 0x7ffddf7fe6c0 (LWP 1722) "python3" 0x00007ffff7d0ad71 in ?? () from /lib/x86_64-linux-gnu/libc.so.6
+  8    Thread 0x7ffddeffd6c0 (LWP 1723) "python3" 0x00007ffff7d0ad71 in ?? () from /lib/x86_64-linux-gnu/libc.so.6
+  9    Thread 0x7ffdde7fc6c0 (LWP 1724) "python3" 0x00007ffff7d0ad71 in ?? () from /lib/x86_64-linux-gnu/libc.so.6
+  10   Thread 0x7ffdddffb6c0 (LWP 1725) "python3" 0x00007ffff7d0ad71 in ?? () from /lib/x86_64-linux-gnu/libc.so.6
+  11   Thread 0x7ffddd7fa6c0 (LWP 1726) "python3" 0x00007ffff7d0ad71 in ?? () from /lib/x86_64-linux-gnu/libc.so.6
+  12   Thread 0x7ffddcff96c0 (LWP 1727) "python3" 0x00007ffff7d0ad71 in ?? () from /lib/x86_64-linux-gnu/libc.so.6
+  13   Thread 0x7ffddc7f86c0 (LWP 1728) "python3" 0x00007ffff7d0ad71 in ?? () from /lib/x86_64-linux-gnu/libc.so.6
+  14   Thread 0x7ffddbff76c0 (LWP 1729) "python3" 0x00007ffff7d0ad71 in ?? () from /lib/x86_64-linux-gnu/libc.so.6
+  15   Thread 0x7ffddb7f66c0 (LWP 1730) "python3" 0x00007ffff7d0ad71 in ?? () from /lib/x86_64-linux-gnu/libc.so.6
+  16   Thread 0x7ffddaff56c0 (LWP 1731) "python3" 0x00007ffff7d0ad71 in ?? () from /lib/x86_64-linux-gnu/libc.so.6
+  17   Thread 0x7ffdda7f46c0 (LWP 1732) "python3" 0x00007ffff7d0ad71 in ?? () from /lib/x86_64-linux-gnu/libc.so.6
+  18   Thread 0x7ffdd9ff36c0 (LWP 1733) "python3" 0x00007ffff7d0ad71 in ?? () from /lib/x86_64-linux-gnu/libc.so.6
+  19   Thread 0x7ffdd97f26c0 (LWP 1734) "python3" 0x00007ffff7d0ad71 in ?? () from /lib/x86_64-linux-gnu/libc.so.6
+  20   Thread 0x7ffdd8ff16c0 (LWP 1735) "python3" 0x00007ffff7d0ad71 in ?? () from /lib/x86_64-linux-gnu/libc.so.6
+  21   Thread 0x7ffdd87f06c0 (LWP 1736) "python3" 0x00007ffff7d0ad71 in ?? () from /lib/x86_64-linux-gnu/libc.so.6
+  22   Thread 0x7ffdd7fef6c0 (LWP 1737) "python3" 0x00007ffff7d0ad71 in ?? () from /lib/x86_64-linux-gnu/libc.so.6
+  23   Thread 0x7ffdd77ee6c0 (LWP 1738) "python3" 0x00007ffff7d0ad71 in ?? () from /lib/x86_64-linux-gnu/libc.so.6
+  24   Thread 0x7ffdd6fed6c0 (LWP 1739) "python3" 0x00007ffff7d0ad71 in ?? () from /lib/x86_64-linux-gnu/libc.so.6
+  25   Thread 0x7ffdd67ec6c0 (LWP 1740) "python3" 0x00007ffff7d0ad71 in ?? () from /lib/x86_64-linux-gnu/libc.so.6
+  26   Thread 0x7ffdd5feb6c0 (LWP 1741) "python3" 0x00007ffff7d0ad71 in ?? () from /lib/x86_64-linux-gnu/libc.so.6
+  27   Thread 0x7ffdd57ea6c0 (LWP 1742) "python3" 0x00007ffff7d0ad71 in ?? () from /lib/x86_64-linux-gnu/libc.so.6
+  28   Thread 0x7ffdd4fe96c0 (LWP 1743) "python3" 0x00007ffff7d0ad71 in ?? () from /lib/x86_64-linux-gnu/libc.so.6
+  29   Thread 0x7ffdd47e86c0 (LWP 1744) "python3" 0x00007ffff7d0ad71 in ?? () from /lib/x86_64-linux-gnu/libc.so.6
+  30   Thread 0x7ffdd3fe76c0 (LWP 1745) "python3" 0x00007ffff7d0ad71 in ?? () from /lib/x86_64-linux-gnu/libc.so.6
+  31   Thread 0x7ffdd37e66c0 (LWP 1746) "python3" 0x00007ffff7d0ad71 in ?? () from /lib/x86_64-linux-gnu/libc.so.6
+  32   Thread 0x7ffdd2fe56c0 (LWP 1747) "python3" 0x00007ffff7d0ad71 in ?? () from /lib/x86_64-linux-gnu/libc.so.6
+  33   Thread 0x7ffdd27e46c0 (LWP 1748) "python3" 0x00007ffff7d0ad71 in ?? () from /lib/x86_64-linux-gnu/libc.so.6
+  34   Thread 0x7ffdd1fe36c0 (LWP 1749) "python3" 0x00007ffff7d0ad71 in ?? () from /lib/x86_64-linux-gnu/libc.so.6
+  35   Thread 0x7ffdd17e26c0 (LWP 1750) "python3" 0x00007ffff7d0ad71 in ?? () from /lib/x86_64-linux-gnu/libc.so.6
+  36   Thread 0x7ffdd0fe16c0 (LWP 1751) "python3" 0x00007ffff7d0ad71 in ?? () from /lib/x86_64-linux-gnu/libc.so.6
+  37   Thread 0x7ffdd07e06c0 (LWP 1752) "python3" 0x00007ffff7d0ad71 in ?? () from /lib/x86_64-linux-gnu/libc.so.6
+  38   Thread 0x7ffdcffdf6c0 (LWP 1753) "python3" 0x00007ffff7d0ad71 in ?? () from /lib/x86_64-linux-gnu/libc.so.6
+  39   Thread 0x7ffdcf7de6c0 (LWP 1754) "python3" 0x00007ffff7d0ad71 in ?? () from /lib/x86_64-linux-gnu/libc.so.6
+  40   Thread 0x7ffdcefdd6c0 (LWP 1755) "python3" 0x00007ffff7d0ad71 in ?? () from /lib/x86_64-linux-gnu/libc.so.6
+  41   Thread 0x7ffdce7dc6c0 (LWP 1756) "python3" 0x00007ffff7d0ad71 in ?? () from /lib/x86_64-linux-gnu/libc.so.6
+  42   Thread 0x7ffdcdfdb6c0 (LWP 1757) "python3" 0x00007ffff7d0ad71 in ?? () from /lib/x86_64-linux-gnu/libc.so.6
+  43   Thread 0x7ffdcd7da6c0 (LWP 1758) "python3" 0x00007ffff7d0ad71 in ?? () from /lib/x86_64-linux-gnu/libc.so.6
+  44   Thread 0x7ffdccfd96c0 (LWP 1759) "python3" 0x00007ffff7d0ad71 in ?? () from /lib/x86_64-linux-gnu/libc.so.6
+  45   Thread 0x7ffdcc7d86c0 (LWP 1760) "python3" 0x00007ffff7d0ad71 in ?? () from /lib/x86_64-linux-gnu/libc.so.6
+  46   Thread 0x7ffdcbfd76c0 (LWP 1761) "python3" 0x00007ffff7d0ad71 in ?? () from /lib/x86_64-linux-gnu/libc.so.6
+  47   Thread 0x7ffdcb7d66c0 (LWP 1762) "python3" 0x00007ffff7d0ad71 in ?? () from /lib/x86_64-linux-gnu/libc.so.6
+  48   Thread 0x7ffdcafd56c0 (LWP 1763) "python3" 0x00007ffff7d0ad71 in ?? () from /lib/x86_64-linux-gnu/libc.so.6
+  49   Thread 0x7ffdca7d46c0 (LWP 1764) "python3" 0x00007ffff7d0ad71 in ?? () from /lib/x86_64-linux-gnu/libc.so.6
+  50   Thread 0x7ffdc9fd36c0 (LWP 1765) "python3" 0x00007ffff7d0ad71 in ?? () from /lib/x86_64-linux-gnu/libc.so.6
+  51   Thread 0x7ffdc97d26c0 (LWP 1766) "python3" 0x00007ffff7d0ad71 in ?? () from /lib/x86_64-linux-gnu/libc.so.6
+  52   Thread 0x7ffdc8fd16c0 (LWP 1767) "python3" 0x00007ffff7d0ad71 in ?? () from /lib/x86_64-linux-gnu/libc.so.6
+  53   Thread 0x7ffdc87d06c0 (LWP 1768) "python3" 0x00007ffff7d0ad71 in ?? () from /lib/x86_64-linux-gnu/libc.so.6
+  54   Thread 0x7ffdc7fcf6c0 (LWP 1769) "python3" 0x00007ffff7d0ad71 in ?? () from /lib/x86_64-linux-gnu/libc.so.6
+  55   Thread 0x7ffdc77ce6c0 (LWP 1770) "python3" 0x00007ffff7d0ad71 in ?? () from /lib/x86_64-linux-gnu/libc.so.6
+  56   Thread 0x7ffdc6fcd6c0 (LWP 1771) "python3" 0x00007ffff7d0ad71 in ?? () from /lib/x86_64-linux-gnu/libc.so.6
+  57   Thread 0x7ffdc67cc6c0 (LWP 1772) "python3" 0x00007ffff7d0ad71 in ?? () from /lib/x86_64-linux-gnu/libc.so.6
+  58   Thread 0x7ffdc5fcb6c0 (LWP 1773) "python3" 0x00007ffff7d0ad71 in ?? () from /lib/x86_64-linux-gnu/libc.so.6
+  59   Thread 0x7ffdc57ca6c0 (LWP 1774) "python3" 0x00007ffff7d0ad71 in ?? () from /lib/x86_64-linux-gnu/libc.so.6
+  60   Thread 0x7ffdc4fc96c0 (LWP 1775) "python3" 0x00007ffff7d0ad71 in ?? () from /lib/x86_64-linux-gnu/libc.so.6
+  61   Thread 0x7ffdc47c86c0 (LWP 1776) "python3" 0x00007ffff7d0ad71 in ?? () from /lib/x86_64-linux-gnu/libc.so.6
+  62   Thread 0x7ffdc3fc76c0 (LWP 1777) "python3" 0x00007ffff7d0ad71 in ?? () from /lib/x86_64-linux-gnu/libc.so.6
+  63   Thread 0x7ffdc37c66c0 (LWP 1778) "python3" 0x00007ffff7d0ad71 in ?? () from /lib/x86_64-linux-gnu/libc.so.6
+  64   Thread 0x7ffdc2fc56c0 (LWP 1779) "python3" 0x00007ffff7d0ad71 in ?? () from /lib/x86_64-linux-gnu/libc.so.6
+  65   Thread 0x7ffdc27c46c0 (LWP 1780) "python3" 0x00007ffff7d0ad71 in ?? () from /lib/x86_64-linux-gnu/libc.so.6
+  66   Thread 0x7ffdad1ff6c0 (LWP 1781) "python3" 0x00007ffff7d96e1d in ioctl () from /lib/x86_64-linux-gnu/libc.so.6
+  67   Thread 0x7ffda89fe6c0 (LWP 1782) "python3" 0x00007ffff7d96e1d in ioctl () from /lib/x86_64-linux-gnu/libc.so.6
+* 69   AMDGPU Wave 1:1:1:1 (0,0,0)/0 "gemm_v0_0"  gemm_v0_0 () at v0.py:31
+(gdb) thread
+[Current thread is 69, lane 0 (AMDGPU Lane 1:1:1:1/0 (0,0,0)[0,0,0])]
+(gdb) info address gemm_v0_0
+Symbol "gemm_v0_0" is at 0x7fff4901d600 in a file compiled without debugging.
+(gdb) delete
+(gdb) x/i $pc
+=> 0x7fff4901d600 <gemm_v0_0>:	s_load_dwordx2 s[2:3], s[0:1], 0x0
+(gdb) stepi
+(gdb) x/i $pc
+=> 0x7fff4901d608 <gemm_v0_0+8>:	s_load_dwordx2 s[4:5], s[0:1], 0x18
+(gdb) stepi
+(gdb) x/i $pc
+=> 0x7fff4901d610 <gemm_v0_0+16>:	s_load_dwordx2 s[6:7], s[0:1], 0x30
+(gdb) stepi
+(gdb) x/i $pc
+=> 0x7fff4901d618 <gemm_v0_0+24>:	v_and_b32_e32 v1, 15, v0
+(gdb) stepi
+(gdb) x/i $pc
+=> 0x7fff4901d61c <gemm_v0_0+28>:	v_lshlrev_b32_e32 v2, 6, v1
+(gdb) stepi
+(gdb) x/i $pc
+=> 0x7fff4901d620 <gemm_v0_0+32>:	v_and_or_b32 v2, v0, 48, v2
+(gdb) stepi
+(gdb) x/i $pc
+=> 0x7fff4901d628 <gemm_v0_0+40>:	s_waitcnt lgkmcnt(0)
+(gdb) stepi
+(gdb) x/i $pc
+=> 0x7fff4901d62c <gemm_v0_0+44>:	global_load_dwordx4 v[4:7], v2, s[2:3]
+(gdb) stepi
+(gdb) x/i $pc
+=> 0x7fff4901d634 <gemm_v0_0+52>:	global_load_dwordx4 v[8:11], v2, s[4:5]
+(gdb) stepi
+(gdb) x/i $pc
+=> 0x7fff4901d63c <gemm_v0_0+60>:	global_load_dwordx4 v[12:15], v2, s[2:3] offset:1024
+(gdb) stepi
+(gdb) x/i $pc
+=> 0x7fff4901d644 <gemm_v0_0+68>:	global_load_dwordx4 v[16:19], v2, s[4:5] offset:1024
+(gdb) stepi
+(gdb) x/i $pc
+=> 0x7fff4901d64c <gemm_v0_0+76>:	s_movk_i32 s0, 0x600
+(gdb) stepi
+(gdb) x/i $pc
+=> 0x7fff4901d650 <gemm_v0_0+80>:	v_lshlrev_b32_e32 v0, 5, v0
+(gdb) stepi
+(gdb) x/i $pc
+=> 0x7fff4901d654 <gemm_v0_0+84>:	v_lshlrev_b32_e32 v1, 2, v1
+(gdb) stepi
+(gdb) x/i $pc
+=> 0x7fff4901d658 <gemm_v0_0+88>:	v_and_or_b32 v0, v0, s0, v1
+(gdb) stepi
+(gdb) x/i $pc
+=> 0x7fff4901d660 <gemm_v0_0+96>:	s_waitcnt vmcnt(2)
+(gdb) stepi
+(gdb) x/i $pc
+=> 0x7fff4901d664 <gemm_v0_0+100>:	v_mfma_f32_16x16x16_bf16 a[0:3], v[4:5], v[8:9], 0
+(gdb) stepi
+(gdb) p/f $a3[5]
+$1 = 384
+(gdb) x/i $pc
+=> 0x7fff4901d66c <gemm_v0_0+108>:	s_waitcnt vmcnt(0)
+(gdb) stepi
+(gdb) x/i $pc
+=> 0x7fff4901d670 <gemm_v0_0+112>:	v_mfma_f32_16x16x16_bf16 a[4:7], v[4:5], v[16:17], 0
+(gdb) stepi
+(gdb) p/f $a7[5]
+$2 = 1408
+(gdb) x/i $pc
+=> 0x7fff4901d678 <gemm_v0_0+120>:	v_mfma_f32_16x16x16_bf16 a[8:11], v[12:13], v[8:9], 0
+(gdb) stepi
+(gdb) p/f $a11[5]
+$3 = 1920
+(gdb) x/i $pc
+=> 0x7fff4901d680 <gemm_v0_0+128>:	v_mfma_f32_16x16x16_bf16 a[12:15], v[12:13], v[16:17], 0
+(gdb) stepi
+(gdb) p/f $a15[5]
+$4 = 7040
+(gdb) x/i $pc
+=> 0x7fff4901d688 <gemm_v0_0+136>:	v_mfma_f32_16x16x16_bf16 a[0:3], v[6:7], v[10:11], a[0:3]
+(gdb) stepi
+(gdb) p/f $a3[5]
+$5 = 768
+(gdb) x/i $pc
+=> 0x7fff4901d690 <gemm_v0_0+144>:	v_mfma_f32_16x16x16_bf16 a[4:7], v[6:7], v[18:19], a[4:7]
+(gdb) stepi
+(gdb) p/f $a7[5]
+$6 = 2816
+(gdb) x/i $pc
+=> 0x7fff4901d698 <gemm_v0_0+152>:	v_mfma_f32_16x16x16_bf16 a[8:11], v[14:15], v[10:11], a[8:11]
+(gdb) stepi
+(gdb) p/f $a11[5]
+$7 = 3840
+(gdb) x/i $pc
+=> 0x7fff4901d6a0 <gemm_v0_0+160>:	v_mfma_f32_16x16x16_bf16 a[12:15], v[14:15], v[18:19], a[12:15]
+(gdb) stepi
+(gdb) p/f $a15[5]
+$8 = 14080
+(gdb) x/i $pc
+=> 0x7fff4901d6a8 <gemm_v0_0+168>:	s_nop 3
+(gdb) stepi
+(gdb) x/i $pc
+=> 0x7fff4901d6ac <gemm_v0_0+172>:	global_store_dword v0, a0, s[6:7]
+(gdb) p $v0[5]
+$9 = 20
+(gdb) p/f $a0[5]
+$10 = 192
+(gdb) stepi
+(gdb) x/i $pc
+=> 0x7fff4901d6b4 <gemm_v0_0+180>:	global_store_dword v0, a1, s[6:7] offset:128
+(gdb) p $v0[5]
+$11 = 20
+(gdb) p/f $a1[5]
+$12 = 384
+(gdb) stepi
+(gdb) x/i $pc
+=> 0x7fff4901d6bc <gemm_v0_0+188>:	global_store_dword v0, a2, s[6:7] offset:256
+(gdb) p $v0[5]
+$13 = 20
+(gdb) p/f $a2[5]
+$14 = 576
+(gdb) stepi
+(gdb) x/i $pc
+=> 0x7fff4901d6c4 <gemm_v0_0+196>:	global_store_dword v0, a3, s[6:7] offset:384
+(gdb) p $v0[5]
+$15 = 20
+(gdb) p/f $a3[5]
+$16 = 768
+(gdb) stepi
+(gdb) x/i $pc
+=> 0x7fff4901d6cc <gemm_v0_0+204>:	global_store_dword v0, a4, s[6:7] offset:64
+(gdb) p $v0[5]
+$17 = 20
+(gdb) p/f $a4[5]
+$18 = 704
+(gdb) stepi
+(gdb) x/i $pc
+=> 0x7fff4901d6d4 <gemm_v0_0+212>:	global_store_dword v0, a5, s[6:7] offset:192
+(gdb) p $v0[5]
+$19 = 20
+(gdb) p/f $a5[5]
+$20 = 1408
+(gdb) stepi
+(gdb) x/i $pc
+=> 0x7fff4901d6dc <gemm_v0_0+220>:	global_store_dword v0, a6, s[6:7] offset:320
+(gdb) p $v0[5]
+$21 = 20
+(gdb) p/f $a6[5]
+$22 = 2112
+(gdb) stepi
+(gdb) x/i $pc
+=> 0x7fff4901d6e4 <gemm_v0_0+228>:	global_store_dword v0, a7, s[6:7] offset:448
+(gdb) p $v0[5]
+$23 = 20
+(gdb) p/f $a7[5]
+$24 = 2816
+(gdb) stepi
+(gdb) x/i $pc
+=> 0x7fff4901d6ec <gemm_v0_0+236>:	global_store_dword v0, a8, s[6:7] offset:2048
+(gdb) p $v0[5]
+$25 = 20
+(gdb) p/f $a8[5]
+$26 = 3264
+(gdb) stepi
+(gdb) x/i $pc
+=> 0x7fff4901d6f4 <gemm_v0_0+244>:	global_store_dword v0, a9, s[6:7] offset:2176
+(gdb) p $v0[5]
+$27 = 20
+(gdb) p/f $a9[5]
+$28 = 3456
+(gdb) stepi
+(gdb) x/i $pc
+=> 0x7fff4901d6fc <gemm_v0_0+252>:	global_store_dword v0, a10, s[6:7] offset:2304
+(gdb) p $v0[5]
+$29 = 20
+(gdb) p/f $a10[5]
+$30 = 3648
+(gdb) stepi
+(gdb) x/i $pc
+=> 0x7fff4901d704 <gemm_v0_0+260>:	global_store_dword v0, a11, s[6:7] offset:2432
+(gdb) p $v0[5]
+$31 = 20
+(gdb) p/f $a11[5]
+$32 = 3840
+(gdb) stepi
+(gdb) x/i $pc
+=> 0x7fff4901d70c <gemm_v0_0+268>:	global_store_dword v0, a12, s[6:7] offset:2112
+(gdb) p $v0[5]
+$33 = 20
+(gdb) p/f $a12[5]
+$34 = 11968
+(gdb) stepi
+(gdb) x/i $pc
+=> 0x7fff4901d714 <gemm_v0_0+276>:	global_store_dword v0, a13, s[6:7] offset:2240
+(gdb) p $v0[5]
+$35 = 20
+(gdb) p/f $a13[5]
+$36 = 12672
+(gdb) stepi
+(gdb) x/i $pc
+=> 0x7fff4901d71c <gemm_v0_0+284>:	global_store_dword v0, a14, s[6:7] offset:2368
+(gdb) p $v0[5]
+$37 = 20
+(gdb) p/f $a14[5]
+$38 = 13376
+(gdb) stepi
+(gdb) x/i $pc
+=> 0x7fff4901d724 <gemm_v0_0+292>:	global_store_dword v0, a15, s[6:7] offset:2496
+(gdb) p $v0[5]
+$39 = 20
+(gdb) p/f $a15[5]
+$40 = 14080
+(gdb) stepi
+(gdb) x/i $pc
+=> 0x7fff4901d72c <gemm_v0_0+300>:	s_endpgm
+(gdb) x/1fw 0x7ffdab601194
+0x7ffdab601194:	768
+(gdb) stepi
+Command aborted, thread exited.
+GDB_STEP=DONE tag=v0 steps=43 ended=True mfma=8 stores=16

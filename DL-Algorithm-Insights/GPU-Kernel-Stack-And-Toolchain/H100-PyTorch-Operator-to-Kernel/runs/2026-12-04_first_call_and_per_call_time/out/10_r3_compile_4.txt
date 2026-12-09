@@ -1,0 +1,6 @@
+$ python tiny_time_compile.py 1,2,3,4
+shape (1, 4)
+第一次调用 1.037 秒
+tensor([[ 12.,  42.,  92., 162.]], device='cuda:0')
+之后每次 25.06 微秒（连着调 20000 次的平均）
+exit=0

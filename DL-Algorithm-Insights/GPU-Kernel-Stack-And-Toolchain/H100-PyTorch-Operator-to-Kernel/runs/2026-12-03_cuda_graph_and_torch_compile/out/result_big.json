@@ -1,0 +1,1630 @@
+{
+ "time_utc": "2026-12-03T02:07:39Z",
+ "size": "big",
+ "errors": {},
+ "env": {
+  "host": "h100-vm",
+  "python": "3.12.3",
+  "torch": "2.11.0+cu128",
+  "torch_cuda": "12.8",
+  "triton": "3.6.0",
+  "gpu": "NVIDIA H100 NVL",
+  "nvidia_smi": "NVIDIA H100 NVL, 620.70.06, 95830 MiB",
+  "gcc": "gcc (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0",
+  "dynamo_cache_size_limit": 8,
+  "dynamo_recompile_limit": 8
+ },
+ "N": 67108864,
+ "y_eager_head": [
+  2.2739572525024414,
+  0.8615882396697998,
+  2.372375726699829,
+  1.877450942993164
+ ],
+ "graph_capture": {
+  "capture_ms": 4.595,
+  "allocated_delta_bytes": 268436480,
+  "reserved_delta_bytes": 2097152
+ },
+ "check_graph_vs_eager": {
+  "equal": true,
+  "n_diff": 0,
+  "max_abs_diff": 0.0
+ },
+ "check_graph_copy_vs_eager_new_input": {
+  "equal": true,
+  "n_diff": 0,
+  "max_abs_diff": 0.0
+ },
+ "fx_capture_first_call_s": 0.193,
+ "fx_graphs": 1,
+ "compile": {
+  "first_call_s": 0.92,
+  "second_call_us": 374.5,
+  "code_modules": 1,
+  "triton_kernels_in_code": 1
+ },
+ "check_compile_vs_eager": {
+  "equal": false,
+  "n_diff": 10664192,
+  "max_abs_diff": 9.5367431640625e-07
+ },
+ "check_compile_vs_single_rounding": {
+  "equal": true,
+  "n_diff": 0,
+  "max_abs_diff": 0.0
+ },
+ "check_eager_vs_single_rounding": {
+  "equal": false,
+  "n_diff": 10664192,
+  "max_abs_diff": 9.5367431640625e-07
+ },
+ "compile_graph_capture": {
+  "capture_ms": 2.277,
+  "allocated_delta_bytes": 268435456,
+  "reserved_delta_bytes": -1881145344
+ },
+ "check_compile_graph_vs_compile": {
+  "equal": true,
+  "n_diff": 0,
+  "max_abs_diff": 0.0
+ },
+ "reduce_overhead_first_calls_s": [
+  0.1786,
+  0.0114,
+  0.0005,
+  0.0005,
+  0.0005
+ ],
+ "check_reduce_overhead_vs_compile": {
+  "equal": true,
+  "n_diff": 0,
+  "max_abs_diff": 0.0
+ },
+ "timing": {
+  "eager": {
+   "launch_vs_done": {
+    "return_us_median": 13.1,
+    "done_us_median": 387.5,
+    "return_us_min_max": [
+     11.5,
+     64.8
+    ],
+    "done_us_min_max": [
+     385.4,
+     414.7
+    ]
+   },
+   "gpu_ms_median": 0.38366,
+   "wall_us_per_call": 387.04,
+   "wall_iters": 2000
+  },
+  "graph": {
+   "launch_vs_done": {
+    "return_us_median": 3.2,
+    "done_us_median": 406.7,
+    "return_us_min_max": [
+     2.7,
+     38.1
+    ],
+    "done_us_min_max": [
+     405.7,
+     440.7
+    ]
+   },
+   "gpu_ms_median": 0.40042,
+   "wall_us_per_call": 388.24,
+   "wall_iters": 2000
+  },
+  "graph_copy": {
+   "launch_vs_done": {
+    "return_us_median": 8.8,
+    "done_us_median": 572.8,
+    "return_us_min_max": [
+     7.7,
+     113.1
+    ],
+    "done_us_min_max": [
+     564.8,
+     654.3
+    ]
+   },
+   "gpu_ms_median": 0.55181,
+   "wall_us_per_call": 547.38,
+   "wall_iters": 2000
+  },
+  "compile": {
+   "launch_vs_done": {
+    "return_us_median": 36.6,
+    "done_us_median": 262.5,
+    "return_us_min_max": [
+     31.7,
+     302.0
+    ],
+    "done_us_min_max": [
+     256.9,
+     511.5
+    ]
+   },
+   "gpu_ms_median": 0.2539,
+   "wall_us_per_call": 233.14,
+   "wall_iters": 2000
+  },
+  "compile_graph": {
+   "launch_vs_done": {
+    "return_us_median": 3.0,
+    "done_us_median": 243.7,
+    "return_us_min_max": [
+     2.7,
+     40.5
+    ],
+    "done_us_min_max": [
+     242.3,
+     279.4
+    ]
+   },
+   "gpu_ms_median": 0.23371,
+   "wall_us_per_call": 231.85,
+   "wall_iters": 2000
+  },
+  "reduce_overhead": {
+   "launch_vs_done": {
+    "return_us_median": 66.0,
+    "done_us_median": 485.5,
+    "return_us_min_max": [
+     57.6,
+     364.0
+    ],
+    "done_us_min_max": [
+     479.8,
+     742.6
+    ]
+   },
+   "gpu_ms_median": 0.46195,
+   "wall_us_per_call": 415.76,
+   "wall_iters": 2000
+  }
+ },
+ "trace": {
+  "eager#1": {
+   "cpu_us": 207.06,
+   "calls": [
+    {
+     "kind": "call",
+     "name": "cudaLaunchKernel",
+     "t_us": 94.29,
+     "dur_us": 27.6
+    },
+    {
+     "kind": "call",
+     "name": "cudaLaunchKernel",
+     "t_us": 161.07,
+     "dur_us": 6.88
+    }
+   ],
+   "gpu": [
+    {
+     "kind": "gpu",
+     "name": "void at::native::vectorized_elementwise_kernel<4, at::native::BinaryFunctor<float, float, float, at::native::binary_internal::MulFunctor<float> >, std::array<char*, 3ul> >(int, at::native::BinaryFunctor<float, float, flo",
+     "t_us": 121.12,
+     "dur_us": 221.76,
+     "cat": "kernel",
+     "grid": [
+      65536,
+      1,
+      1
+     ],
+     "block": [
+      128,
+      1,
+      1
+     ]
+    },
+    {
+     "kind": "gpu",
+     "name": "void at::native::vectorized_elementwise_kernel<4, at::native::CUDAFunctorOnSelf_add<float>, std::array<char*, 2ul> >(int, at::native::CUDAFunctorOnSelf_add<float>, std::array<char*, 2ul>)",
+     "t_us": 344.33,
+     "dur_us": 151.2,
+     "cat": "kernel",
+     "grid": [
+      65536,
+      1,
+      1
+     ],
+     "block": [
+      128,
+      1,
+      1
+     ]
+    }
+   ],
+   "cpu_ops": [
+    {
+     "kind": "op",
+     "name": "aten::mul",
+     "t_us": 47.5,
+     "dur_us": 78.23
+    },
+    {
+     "kind": "op",
+     "name": "aten::add",
+     "t_us": 141.86,
+     "dur_us": 27.16
+    }
+   ],
+   "n_kernel_launch": 2,
+   "n_graph_launch": 0,
+   "n_memcpy_call": 0,
+   "n_gpu_kernels": 2,
+   "gpu_kernel_us": 372.96,
+   "last_gpu_end_us": 495.53
+  },
+  "eager#2": {
+   "cpu_us": 56.67,
+   "calls": [
+    {
+     "kind": "call",
+     "name": "cudaLaunchKernel",
+     "t_us": 20.3,
+     "dur_us": 8.39
+    },
+    {
+     "kind": "call",
+     "name": "cudaLaunchKernel",
+     "t_us": 39.99,
+     "dur_us": 4.09
+    }
+   ],
+   "gpu": [
+    {
+     "kind": "gpu",
+     "name": "void at::native::vectorized_elementwise_kernel<4, at::native::BinaryFunctor<float, float, float, at::native::binary_internal::MulFunctor<float> >, std::array<char*, 3ul> >(int, at::native::BinaryFunctor<float, float, flo",
+     "t_us": 29.88,
+     "dur_us": 224.23,
+     "cat": "kernel",
+     "grid": [
+      65536,
+      1,
+      1
+     ],
+     "block": [
+      128,
+      1,
+      1
+     ]
+    },
+    {
+     "kind": "gpu",
+     "name": "void at::native::vectorized_elementwise_kernel<4, at::native::CUDAFunctorOnSelf_add<float>, std::array<char*, 2ul> >(int, at::native::CUDAFunctorOnSelf_add<float>, std::array<char*, 2ul>)",
+     "t_us": 255.48,
+     "dur_us": 152.32,
+     "cat": "kernel",
+     "grid": [
+      65536,
+      1,
+      1
+     ],
+     "block": [
+      128,
+      1,
+      1
+     ]
+    }
+   ],
+   "cpu_ops": [
+    {
+     "kind": "op",
+     "name": "aten::mul",
+     "t_us": 11.36,
+     "dur_us": 18.68
+    },
+    {
+     "kind": "op",
+     "name": "aten::add",
+     "t_us": 34.48,
+     "dur_us": 10.4
+    }
+   ],
+   "n_kernel_launch": 2,
+   "n_graph_launch": 0,
+   "n_memcpy_call": 0,
+   "n_gpu_kernels": 2,
+   "gpu_kernel_us": 376.55,
+   "last_gpu_end_us": 407.8
+  },
+  "eager#3": {
+   "cpu_us": 37.2,
+   "calls": [
+    {
+     "kind": "call",
+     "name": "cudaLaunchKernel",
+     "t_us": 12.96,
+     "dur_us": 5.08
+    },
+    {
+     "kind": "call",
+     "name": "cudaLaunchKernel",
+     "t_us": 26.1,
+     "dur_us": 3.32
+    }
+   ],
+   "gpu": [
+    {
+     "kind": "gpu",
+     "name": "void at::native::vectorized_elementwise_kernel<4, at::native::BinaryFunctor<float, float, float, at::native::binary_internal::MulFunctor<float> >, std::array<char*, 3ul> >(int, at::native::BinaryFunctor<float, float, flo",
+     "t_us": 19.66,
+     "dur_us": 224.32,
+     "cat": "kernel",
+     "grid": [
+      65536,
+      1,
+      1
+     ],
+     "block": [
+      128,
+      1,
+      1
+     ]
+    },
+    {
+     "kind": "gpu",
+     "name": "void at::native::vectorized_elementwise_kernel<4, at::native::CUDAFunctorOnSelf_add<float>, std::array<char*, 2ul> >(int, at::native::CUDAFunctorOnSelf_add<float>, std::array<char*, 2ul>)",
+     "t_us": 245.36,
+     "dur_us": 152.58,
+     "cat": "kernel",
+     "grid": [
+      65536,
+      1,
+      1
+     ],
+     "block": [
+      128,
+      1,
+      1
+     ]
+    }
+   ],
+   "cpu_ops": [
+    {
+     "kind": "op",
+     "name": "aten::mul",
+     "t_us": 7.8,
+     "dur_us": 11.17
+    },
+    {
+     "kind": "op",
+     "name": "aten::add",
+     "t_us": 22.17,
+     "dur_us": 7.95
+    }
+   ],
+   "n_kernel_launch": 2,
+   "n_graph_launch": 0,
+   "n_memcpy_call": 0,
+   "n_gpu_kernels": 2,
+   "gpu_kernel_us": 376.9,
+   "last_gpu_end_us": 397.94
+  },
+  "graph#1": {
+   "cpu_us": 37.61,
+   "calls": [
+    {
+     "kind": "call",
+     "name": "cudaGraphLaunch",
+     "t_us": 13.98,
+     "dur_us": 19.06
+    }
+   ],
+   "gpu": [
+    {
+     "kind": "gpu",
+     "name": "void at::native::vectorized_elementwise_kernel<4, at::native::BinaryFunctor<float, float, float, at::native::binary_internal::MulFunctor<float> >, std::array<char*, 3ul> >(int, at::native::BinaryFunctor<float, float, flo",
+     "t_us": 34.58,
+     "dur_us": 224.39,
+     "cat": "kernel",
+     "grid": [
+      65536,
+      1,
+      1
+     ],
+     "block": [
+      128,
+      1,
+      1
+     ]
+    },
+    {
+     "kind": "gpu",
+     "name": "void at::native::vectorized_elementwise_kernel<4, at::native::CUDAFunctorOnSelf_add<float>, std::array<char*, 2ul> >(int, at::native::CUDAFunctorOnSelf_add<float>, std::array<char*, 2ul>)",
+     "t_us": 259.26,
+     "dur_us": 150.62,
+     "cat": "kernel",
+     "grid": [
+      65536,
+      1,
+      1
+     ],
+     "block": [
+      128,
+      1,
+      1
+     ]
+    }
+   ],
+   "cpu_ops": [],
+   "n_kernel_launch": 0,
+   "n_graph_launch": 1,
+   "n_memcpy_call": 0,
+   "n_gpu_kernels": 2,
+   "gpu_kernel_us": 375.01,
+   "last_gpu_end_us": 409.88
+  },
+  "graph#2": {
+   "cpu_us": 17.83,
+   "calls": [
+    {
+     "kind": "call",
+     "name": "cudaGraphLaunch",
+     "t_us": 7.35,
+     "dur_us": 6.24
+    }
+   ],
+   "gpu": [
+    {
+     "kind": "gpu",
+     "name": "void at::native::vectorized_elementwise_kernel<4, at::native::BinaryFunctor<float, float, float, at::native::binary_internal::MulFunctor<float> >, std::array<char*, 3ul> >(int, at::native::BinaryFunctor<float, float, flo",
+     "t_us": 15.91,
+     "dur_us": 224.42,
+     "cat": "kernel",
+     "grid": [
+      65536,
+      1,
+      1
+     ],
+     "block": [
+      128,
+      1,
+      1
+     ]
+    },
+    {
+     "kind": "gpu",
+     "name": "void at::native::vectorized_elementwise_kernel<4, at::native::CUDAFunctorOnSelf_add<float>, std::array<char*, 2ul> >(int, at::native::CUDAFunctorOnSelf_add<float>, std::array<char*, 2ul>)",
+     "t_us": 240.62,
+     "dur_us": 150.5,
+     "cat": "kernel",
+     "grid": [
+      65536,
+      1,
+      1
+     ],
+     "block": [
+      128,
+      1,
+      1
+     ]
+    }
+   ],
+   "cpu_ops": [],
+   "n_kernel_launch": 0,
+   "n_graph_launch": 1,
+   "n_memcpy_call": 0,
+   "n_gpu_kernels": 2,
+   "gpu_kernel_us": 374.92,
+   "last_gpu_end_us": 391.12
+  },
+  "graph#3": {
+   "cpu_us": 13.45,
+   "calls": [
+    {
+     "kind": "call",
+     "name": "cudaGraphLaunch",
+     "t_us": 5.31,
+     "dur_us": 4.75
+    }
+   ],
+   "gpu": [
+    {
+     "kind": "gpu",
+     "name": "void at::native::vectorized_elementwise_kernel<4, at::native::BinaryFunctor<float, float, float, at::native::binary_internal::MulFunctor<float> >, std::array<char*, 3ul> >(int, at::native::BinaryFunctor<float, float, flo",
+     "t_us": 12.56,
+     "dur_us": 224.51,
+     "cat": "kernel",
+     "grid": [
+      65536,
+      1,
+      1
+     ],
+     "block": [
+      128,
+      1,
+      1
+     ]
+    },
+    {
+     "kind": "gpu",
+     "name": "void at::native::vectorized_elementwise_kernel<4, at::native::CUDAFunctorOnSelf_add<float>, std::array<char*, 2ul> >(int, at::native::CUDAFunctorOnSelf_add<float>, std::array<char*, 2ul>)",
+     "t_us": 237.36,
+     "dur_us": 150.72,
+     "cat": "kernel",
+     "grid": [
+      65536,
+      1,
+      1
+     ],
+     "block": [
+      128,
+      1,
+      1
+     ]
+    }
+   ],
+   "cpu_ops": [],
+   "n_kernel_launch": 0,
+   "n_graph_launch": 1,
+   "n_memcpy_call": 0,
+   "n_gpu_kernels": 2,
+   "gpu_kernel_us": 375.24,
+   "last_gpu_end_us": 388.08
+  },
+  "graph_copy#1": {
+   "cpu_us": 59.62,
+   "calls": [
+    {
+     "kind": "call",
+     "name": "cudaMemcpyAsync",
+     "t_us": 20.79,
+     "dur_us": 16.84
+    },
+    {
+     "kind": "call",
+     "name": "cudaGraphLaunch",
+     "t_us": 46.44,
+     "dur_us": 6.9
+    }
+   ],
+   "gpu": [
+    {
+     "kind": "gpu",
+     "name": "Memcpy DtoD (Device -> Device)",
+     "t_us": 38.2,
+     "dur_us": 155.81,
+     "cat": "gpu_memcpy",
+     "grid": null,
+     "block": null
+    },
+    {
+     "kind": "gpu",
+     "name": "void at::native::vectorized_elementwise_kernel<4, at::native::BinaryFunctor<float, float, float, at::native::binary_internal::MulFunctor<float> >, std::array<char*, 3ul> >(int, at::native::BinaryFunctor<float, float, flo",
+     "t_us": 195.58,
+     "dur_us": 224.74,
+     "cat": "kernel",
+     "grid": [
+      65536,
+      1,
+      1
+     ],
+     "block": [
+      128,
+      1,
+      1
+     ]
+    },
+    {
+     "kind": "gpu",
+     "name": "void at::native::vectorized_elementwise_kernel<4, at::native::CUDAFunctorOnSelf_add<float>, std::array<char*, 2ul> >(int, at::native::CUDAFunctorOnSelf_add<float>, std::array<char*, 2ul>)",
+     "t_us": 420.6,
+     "dur_us": 150.53,
+     "cat": "kernel",
+     "grid": [
+      65536,
+      1,
+      1
+     ],
+     "block": [
+      128,
+      1,
+      1
+     ]
+    }
+   ],
+   "cpu_ops": [
+    {
+     "kind": "op",
+     "name": "aten::copy_",
+     "t_us": 8.66,
+     "dur_us": 32.76
+    }
+   ],
+   "n_kernel_launch": 0,
+   "n_graph_launch": 1,
+   "n_memcpy_call": 1,
+   "n_gpu_kernels": 2,
+   "gpu_kernel_us": 375.27,
+   "last_gpu_end_us": 571.13
+  },
+  "graph_copy#2": {
+   "cpu_us": 33.81,
+   "calls": [
+    {
+     "kind": "call",
+     "name": "cudaMemcpyAsync",
+     "t_us": 9.46,
+     "dur_us": 7.88
+    },
+    {
+     "kind": "call",
+     "name": "cudaGraphLaunch",
+     "t_us": 23.0,
+     "dur_us": 5.97
+    }
+   ],
+   "gpu": [
+    {
+     "kind": "gpu",
+     "name": "Memcpy DtoD (Device -> Device)",
+     "t_us": 18.7,
+     "dur_us": 157.28,
+     "cat": "gpu_memcpy",
+     "grid": null,
+     "block": null
+    },
+    {
+     "kind": "gpu",
+     "name": "void at::native::vectorized_elementwise_kernel<4, at::native::BinaryFunctor<float, float, float, at::native::binary_internal::MulFunctor<float> >, std::array<char*, 3ul> >(int, at::native::BinaryFunctor<float, float, flo",
+     "t_us": 177.68,
+     "dur_us": 222.85,
+     "cat": "kernel",
+     "grid": [
+      65536,
+      1,
+      1
+     ],
+     "block": [
+      128,
+      1,
+      1
+     ]
+    },
+    {
+     "kind": "gpu",
+     "name": "void at::native::vectorized_elementwise_kernel<4, at::native::CUDAFunctorOnSelf_add<float>, std::array<char*, 2ul> >(int, at::native::CUDAFunctorOnSelf_add<float>, std::array<char*, 2ul>)",
+     "t_us": 400.82,
+     "dur_us": 152.26,
+     "cat": "kernel",
+     "grid": [
+      65536,
+      1,
+      1
+     ],
+     "block": [
+      128,
+      1,
+      1
+     ]
+    }
+   ],
+   "cpu_ops": [
+    {
+     "kind": "op",
+     "name": "aten::copy_",
+     "t_us": 6.65,
+     "dur_us": 12.32
+    }
+   ],
+   "n_kernel_launch": 0,
+   "n_graph_launch": 1,
+   "n_memcpy_call": 1,
+   "n_gpu_kernels": 2,
+   "gpu_kernel_us": 375.11,
+   "last_gpu_end_us": 553.08
+  },
+  "graph_copy#3": {
+   "cpu_us": 34.6,
+   "calls": [
+    {
+     "kind": "call",
+     "name": "cudaMemcpyAsync",
+     "t_us": 9.47,
+     "dur_us": 7.84
+    },
+    {
+     "kind": "call",
+     "name": "cudaGraphLaunch",
+     "t_us": 23.21,
+     "dur_us": 6.41
+    }
+   ],
+   "gpu": [
+    {
+     "kind": "gpu",
+     "name": "Memcpy DtoD (Device -> Device)",
+     "t_us": 18.94,
+     "dur_us": 156.42,
+     "cat": "gpu_memcpy",
+     "grid": null,
+     "block": null
+    },
+    {
+     "kind": "gpu",
+     "name": "void at::native::vectorized_elementwise_kernel<4, at::native::BinaryFunctor<float, float, float, at::native::binary_internal::MulFunctor<float> >, std::array<char*, 3ul> >(int, at::native::BinaryFunctor<float, float, flo",
+     "t_us": 177.09,
+     "dur_us": 223.46,
+     "cat": "kernel",
+     "grid": [
+      65536,
+      1,
+      1
+     ],
+     "block": [
+      128,
+      1,
+      1
+     ]
+    },
+    {
+     "kind": "gpu",
+     "name": "void at::native::vectorized_elementwise_kernel<4, at::native::CUDAFunctorOnSelf_add<float>, std::array<char*, 2ul> >(int, at::native::CUDAFunctorOnSelf_add<float>, std::array<char*, 2ul>)",
+     "t_us": 400.84,
+     "dur_us": 150.5,
+     "cat": "kernel",
+     "grid": [
+      65536,
+      1,
+      1
+     ],
+     "block": [
+      128,
+      1,
+      1
+     ]
+    }
+   ],
+   "cpu_ops": [
+    {
+     "kind": "op",
+     "name": "aten::copy_",
+     "t_us": 6.32,
+     "dur_us": 12.74
+    }
+   ],
+   "n_kernel_launch": 0,
+   "n_graph_launch": 1,
+   "n_memcpy_call": 1,
+   "n_gpu_kernels": 2,
+   "gpu_kernel_us": 373.96,
+   "last_gpu_end_us": 551.33
+  },
+  "compile#1": {
+   "cpu_us": 269.92,
+   "calls": [
+    {
+     "kind": "call",
+     "name": "cuLaunchKernel",
+     "t_us": 224.57,
+     "dur_us": 10.61
+    }
+   ],
+   "gpu": [
+    {
+     "kind": "gpu",
+     "name": "triton_poi_fused_add_mul_0",
+     "t_us": 235.75,
+     "dur_us": 223.27,
+     "cat": "kernel",
+     "grid": [
+      65536,
+      1,
+      1
+     ],
+     "block": [
+      128,
+      1,
+      1
+     ]
+    }
+   ],
+   "cpu_ops": [
+    {
+     "kind": "op",
+     "name": "TorchDynamo Cache Lookup",
+     "t_us": 55.87,
+     "dur_us": 21.85
+    },
+    {
+     "kind": "op",
+     "name": "Torch-Compiled Region: 0/0",
+     "t_us": 79.37,
+     "dur_us": 172.64
+    },
+    {
+     "kind": "op",
+     "name": "Pregraph bytecode",
+     "t_us": 106.15,
+     "dur_us": 5.69
+    },
+    {
+     "kind": "op",
+     "name": "AOTDispatcher Runtime Wrapper Prologue",
+     "t_us": 129.72,
+     "dur_us": 13.13
+    },
+    {
+     "kind": "op",
+     "name": "## Call CompiledFxGraph fimwlrtk6tkihttnedxo4d37qelanu5m3wk7ceyigt7auo3b2cpg ##",
+     "t_us": 156.64,
+     "dur_us": 82.37
+    },
+    {
+     "kind": "op",
+     "name": "triton_poi_fused_add_mul_0",
+     "t_us": 204.61,
+     "dur_us": 31.51
+    }
+   ],
+   "n_kernel_launch": 1,
+   "n_graph_launch": 0,
+   "n_memcpy_call": 0,
+   "n_gpu_kernels": 1,
+   "gpu_kernel_us": 223.27,
+   "last_gpu_end_us": 459.02
+  },
+  "compile#2": {
+   "cpu_us": 110.25,
+   "calls": [
+    {
+     "kind": "call",
+     "name": "cuLaunchKernel",
+     "t_us": 81.22,
+     "dur_us": 7.32
+    }
+   ],
+   "gpu": [
+    {
+     "kind": "gpu",
+     "name": "triton_poi_fused_add_mul_0",
+     "t_us": 89.82,
+     "dur_us": 222.72,
+     "cat": "kernel",
+     "grid": [
+      65536,
+      1,
+      1
+     ],
+     "block": [
+      128,
+      1,
+      1
+     ]
+    }
+   ],
+   "cpu_ops": [
+    {
+     "kind": "op",
+     "name": "TorchDynamo Cache Lookup",
+     "t_us": 20.71,
+     "dur_us": 5.28
+    },
+    {
+     "kind": "op",
+     "name": "Torch-Compiled Region: 0/0",
+     "t_us": 26.82,
+     "dur_us": 71.24
+    },
+    {
+     "kind": "op",
+     "name": "Pregraph bytecode",
+     "t_us": 32.06,
+     "dur_us": 2.17
+    },
+    {
+     "kind": "op",
+     "name": "AOTDispatcher Runtime Wrapper Prologue",
+     "t_us": 41.97,
+     "dur_us": 4.5
+    },
+    {
+     "kind": "op",
+     "name": "## Call CompiledFxGraph fimwlrtk6tkihttnedxo4d37qelanu5m3wk7ceyigt7auo3b2cpg ##",
+     "t_us": 51.67,
+     "dur_us": 40.23
+    },
+    {
+     "kind": "op",
+     "name": "triton_poi_fused_add_mul_0",
+     "t_us": 72.85,
+     "dur_us": 16.5
+    }
+   ],
+   "n_kernel_launch": 1,
+   "n_graph_launch": 0,
+   "n_memcpy_call": 0,
+   "n_gpu_kernels": 1,
+   "gpu_kernel_us": 222.72,
+   "last_gpu_end_us": 312.54
+  },
+  "compile#3": {
+   "cpu_us": 101.12,
+   "calls": [
+    {
+     "kind": "call",
+     "name": "cuLaunchKernel",
+     "t_us": 73.93,
+     "dur_us": 7.77
+    }
+   ],
+   "gpu": [
+    {
+     "kind": "gpu",
+     "name": "triton_poi_fused_add_mul_0",
+     "t_us": 83.07,
+     "dur_us": 222.24,
+     "cat": "kernel",
+     "grid": [
+      65536,
+      1,
+      1
+     ],
+     "block": [
+      128,
+      1,
+      1
+     ]
+    }
+   ],
+   "cpu_ops": [
+    {
+     "kind": "op",
+     "name": "TorchDynamo Cache Lookup",
+     "t_us": 17.14,
+     "dur_us": 4.33
+    },
+    {
+     "kind": "op",
+     "name": "Torch-Compiled Region: 0/0",
+     "t_us": 22.01,
+     "dur_us": 67.43
+    },
+    {
+     "kind": "op",
+     "name": "Pregraph bytecode",
+     "t_us": 26.06,
+     "dur_us": 1.83
+    },
+    {
+     "kind": "op",
+     "name": "AOTDispatcher Runtime Wrapper Prologue",
+     "t_us": 40.26,
+     "dur_us": 3.63
+    },
+    {
+     "kind": "op",
+     "name": "## Call CompiledFxGraph fimwlrtk6tkihttnedxo4d37qelanu5m3wk7ceyigt7auo3b2cpg ##",
+     "t_us": 47.79,
+     "dur_us": 36.91
+    },
+    {
+     "kind": "op",
+     "name": "triton_poi_fused_add_mul_0",
+     "t_us": 66.03,
+     "dur_us": 16.49
+    }
+   ],
+   "n_kernel_launch": 1,
+   "n_graph_launch": 0,
+   "n_memcpy_call": 0,
+   "n_gpu_kernels": 1,
+   "gpu_kernel_us": 222.24,
+   "last_gpu_end_us": 305.32
+  },
+  "compile_graph#1": {
+   "cpu_us": 25.78,
+   "calls": [
+    {
+     "kind": "call",
+     "name": "cudaGraphLaunch",
+     "t_us": 9.78,
+     "dur_us": 10.36
+    }
+   ],
+   "gpu": [
+    {
+     "kind": "gpu",
+     "name": "triton_poi_fused_add_mul_0",
+     "t_us": 21.41,
+     "dur_us": 221.67,
+     "cat": "kernel",
+     "grid": [
+      65536,
+      1,
+      1
+     ],
+     "block": [
+      128,
+      1,
+      1
+     ]
+    }
+   ],
+   "cpu_ops": [],
+   "n_kernel_launch": 0,
+   "n_graph_launch": 1,
+   "n_memcpy_call": 0,
+   "n_gpu_kernels": 1,
+   "gpu_kernel_us": 221.67,
+   "last_gpu_end_us": 243.08
+  },
+  "compile_graph#2": {
+   "cpu_us": 13.08,
+   "calls": [
+    {
+     "kind": "call",
+     "name": "cudaGraphLaunch",
+     "t_us": 5.36,
+     "dur_us": 4.25
+    }
+   ],
+   "gpu": [
+    {
+     "kind": "gpu",
+     "name": "triton_poi_fused_add_mul_0",
+     "t_us": 11.73,
+     "dur_us": 222.11,
+     "cat": "kernel",
+     "grid": [
+      65536,
+      1,
+      1
+     ],
+     "block": [
+      128,
+      1,
+      1
+     ]
+    }
+   ],
+   "cpu_ops": [],
+   "n_kernel_launch": 0,
+   "n_graph_launch": 1,
+   "n_memcpy_call": 0,
+   "n_gpu_kernels": 1,
+   "gpu_kernel_us": 222.11,
+   "last_gpu_end_us": 233.85
+  },
+  "compile_graph#3": {
+   "cpu_us": 11.22,
+   "calls": [
+    {
+     "kind": "call",
+     "name": "cudaGraphLaunch",
+     "t_us": 4.25,
+     "dur_us": 3.64
+    }
+   ],
+   "gpu": [
+    {
+     "kind": "gpu",
+     "name": "triton_poi_fused_add_mul_0",
+     "t_us": 10.04,
+     "dur_us": 222.05,
+     "cat": "kernel",
+     "grid": [
+      65536,
+      1,
+      1
+     ],
+     "block": [
+      128,
+      1,
+      1
+     ]
+    }
+   ],
+   "cpu_ops": [],
+   "n_kernel_launch": 0,
+   "n_graph_launch": 1,
+   "n_memcpy_call": 0,
+   "n_gpu_kernels": 1,
+   "gpu_kernel_us": 222.05,
+   "last_gpu_end_us": 232.09
+  },
+  "reduce_overhead#1": {
+   "cpu_us": 217.8,
+   "calls": [
+    {
+     "kind": "call",
+     "name": "cudaLaunchKernel",
+     "t_us": 136.14,
+     "dur_us": 11.64
+    },
+    {
+     "kind": "call",
+     "name": "cudaLaunchKernel",
+     "t_us": 149.12,
+     "dur_us": 3.68
+    },
+    {
+     "kind": "call",
+     "name": "cudaLaunchKernel",
+     "t_us": 153.76,
+     "dur_us": 2.78
+    },
+    {
+     "kind": "call",
+     "name": "cudaLaunchKernel",
+     "t_us": 157.55,
+     "dur_us": 2.88
+    },
+    {
+     "kind": "call",
+     "name": "cudaGraphLaunch",
+     "t_us": 168.51,
+     "dur_us": 7.47
+    }
+   ],
+   "gpu": [
+    {
+     "kind": "gpu",
+     "name": "void at::native::(anonymous namespace)::multi_tensor_apply_kernel<at::native::(anonymous namespace)::TensorListMetadata<2>, at::native::(anonymous namespace)::UnaryOpFunctor<float, 2, 1, 1>, at::native::Copy<float, float",
+     "t_us": 147.74,
+     "dur_us": 52.38,
+     "cat": "kernel",
+     "grid": [
+      320,
+      1,
+      1
+     ],
+     "block": [
+      512,
+      1,
+      1
+     ]
+    },
+    {
+     "kind": "gpu",
+     "name": "void at::native::(anonymous namespace)::multi_tensor_apply_kernel<at::native::(anonymous namespace)::TensorListMetadata<2>, at::native::(anonymous namespace)::UnaryOpFunctor<float, 2, 1, 1>, at::native::Copy<float, float",
+     "t_us": 201.6,
+     "dur_us": 52.9,
+     "cat": "kernel",
+     "grid": [
+      320,
+      1,
+      1
+     ],
+     "block": [
+      512,
+      1,
+      1
+     ]
+    },
+    {
+     "kind": "gpu",
+     "name": "void at::native::(anonymous namespace)::multi_tensor_apply_kernel<at::native::(anonymous namespace)::TensorListMetadata<2>, at::native::(anonymous namespace)::UnaryOpFunctor<float, 2, 1, 1>, at::native::Copy<float, float",
+     "t_us": 255.87,
+     "dur_us": 53.6,
+     "cat": "kernel",
+     "grid": [
+      320,
+      1,
+      1
+     ],
+     "block": [
+      512,
+      1,
+      1
+     ]
+    },
+    {
+     "kind": "gpu",
+     "name": "void at::native::(anonymous namespace)::multi_tensor_apply_kernel<at::native::(anonymous namespace)::TensorListMetadata<2>, at::native::(anonymous namespace)::UnaryOpFunctor<float, 2, 1, 1>, at::native::Copy<float, float",
+     "t_us": 311.52,
+     "dur_us": 23.01,
+     "cat": "kernel",
+     "grid": [
+      64,
+      1,
+      1
+     ],
+     "block": [
+      512,
+      1,
+      1
+     ]
+    },
+    {
+     "kind": "gpu",
+     "name": "triton_poi_fused_add_mul_0",
+     "t_us": 335.97,
+     "dur_us": 221.38,
+     "cat": "kernel",
+     "grid": [
+      65536,
+      1,
+      1
+     ],
+     "block": [
+      128,
+      1,
+      1
+     ]
+    }
+   ],
+   "cpu_ops": [
+    {
+     "kind": "op",
+     "name": "TorchDynamo Cache Lookup",
+     "t_us": 20.21,
+     "dur_us": 13.0
+    },
+    {
+     "kind": "op",
+     "name": "Torch-Compiled Region: 1/0",
+     "t_us": 34.09,
+     "dur_us": 160.13
+    },
+    {
+     "kind": "op",
+     "name": "Pregraph bytecode",
+     "t_us": 38.94,
+     "dur_us": 2.97
+    },
+    {
+     "kind": "op",
+     "name": "AOTDispatcher Runtime Wrapper Prologue",
+     "t_us": 49.88,
+     "dur_us": 4.71
+    },
+    {
+     "kind": "op",
+     "name": "## Call CompiledFxGraph f5zhfjf4bbftiwqcf6duongxpjeosnmgoirepu7lq5sloe5cdczn ##",
+     "t_us": 60.08,
+     "dur_us": 127.87
+    },
+    {
+     "kind": "op",
+     "name": "aten::_foreach_copy_",
+     "t_us": 126.06,
+     "dur_us": 37.0
+    }
+   ],
+   "n_kernel_launch": 4,
+   "n_graph_launch": 1,
+   "n_memcpy_call": 0,
+   "n_gpu_kernels": 5,
+   "gpu_kernel_us": 403.27,
+   "last_gpu_end_us": 557.35
+  },
+  "reduce_overhead#2": {
+   "cpu_us": 132.8,
+   "calls": [
+    {
+     "kind": "call",
+     "name": "cudaLaunchKernel",
+     "t_us": 76.68,
+     "dur_us": 10.06
+    },
+    {
+     "kind": "call",
+     "name": "cudaLaunchKernel",
+     "t_us": 88.06,
+     "dur_us": 3.21
+    },
+    {
+     "kind": "call",
+     "name": "cudaLaunchKernel",
+     "t_us": 92.09,
+     "dur_us": 2.62
+    },
+    {
+     "kind": "call",
+     "name": "cudaLaunchKernel",
+     "t_us": 95.44,
+     "dur_us": 2.67
+    },
+    {
+     "kind": "call",
+     "name": "cudaGraphLaunch",
+     "t_us": 104.84,
+     "dur_us": 7.58
+    }
+   ],
+   "gpu": [
+    {
+     "kind": "gpu",
+     "name": "void at::native::(anonymous namespace)::multi_tensor_apply_kernel<at::native::(anonymous namespace)::TensorListMetadata<2>, at::native::(anonymous namespace)::UnaryOpFunctor<float, 2, 1, 1>, at::native::Copy<float, float",
+     "t_us": 87.64,
+     "dur_us": 52.83,
+     "cat": "kernel",
+     "grid": [
+      320,
+      1,
+      1
+     ],
+     "block": [
+      512,
+      1,
+      1
+     ]
+    },
+    {
+     "kind": "gpu",
+     "name": "void at::native::(anonymous namespace)::multi_tensor_apply_kernel<at::native::(anonymous namespace)::TensorListMetadata<2>, at::native::(anonymous namespace)::UnaryOpFunctor<float, 2, 1, 1>, at::native::Copy<float, float",
+     "t_us": 141.78,
+     "dur_us": 52.1,
+     "cat": "kernel",
+     "grid": [
+      320,
+      1,
+      1
+     ],
+     "block": [
+      512,
+      1,
+      1
+     ]
+    },
+    {
+     "kind": "gpu",
+     "name": "void at::native::(anonymous namespace)::multi_tensor_apply_kernel<at::native::(anonymous namespace)::TensorListMetadata<2>, at::native::(anonymous namespace)::UnaryOpFunctor<float, 2, 1, 1>, at::native::Copy<float, float",
+     "t_us": 195.22,
+     "dur_us": 53.98,
+     "cat": "kernel",
+     "grid": [
+      320,
+      1,
+      1
+     ],
+     "block": [
+      512,
+      1,
+      1
+     ]
+    },
+    {
+     "kind": "gpu",
+     "name": "void at::native::(anonymous namespace)::multi_tensor_apply_kernel<at::native::(anonymous namespace)::TensorListMetadata<2>, at::native::(anonymous namespace)::UnaryOpFunctor<float, 2, 1, 1>, at::native::Copy<float, float",
+     "t_us": 251.38,
+     "dur_us": 22.88,
+     "cat": "kernel",
+     "grid": [
+      64,
+      1,
+      1
+     ],
+     "block": [
+      512,
+      1,
+      1
+     ]
+    },
+    {
+     "kind": "gpu",
+     "name": "triton_poi_fused_add_mul_0",
+     "t_us": 275.8,
+     "dur_us": 222.24,
+     "cat": "kernel",
+     "grid": [
+      65536,
+      1,
+      1
+     ],
+     "block": [
+      128,
+      1,
+      1
+     ]
+    }
+   ],
+   "cpu_ops": [
+    {
+     "kind": "op",
+     "name": "TorchDynamo Cache Lookup",
+     "t_us": 15.28,
+     "dur_us": 6.69
+    },
+    {
+     "kind": "op",
+     "name": "Torch-Compiled Region: 1/0",
+     "t_us": 22.73,
+     "dur_us": 102.4
+    },
+    {
+     "kind": "op",
+     "name": "Pregraph bytecode",
+     "t_us": 26.96,
+     "dur_us": 2.11
+    },
+    {
+     "kind": "op",
+     "name": "AOTDispatcher Runtime Wrapper Prologue",
+     "t_us": 35.83,
+     "dur_us": 3.85
+    },
+    {
+     "kind": "op",
+     "name": "## Call CompiledFxGraph f5zhfjf4bbftiwqcf6duongxpjeosnmgoirepu7lq5sloe5cdczn ##",
+     "t_us": 43.69,
+     "dur_us": 76.42
+    },
+    {
+     "kind": "op",
+     "name": "aten::_foreach_copy_",
+     "t_us": 72.07,
+     "dur_us": 27.82
+    }
+   ],
+   "n_kernel_launch": 4,
+   "n_graph_launch": 1,
+   "n_memcpy_call": 0,
+   "n_gpu_kernels": 5,
+   "gpu_kernel_us": 404.04,
+   "last_gpu_end_us": 498.04
+  },
+  "reduce_overhead#3": {
+   "cpu_us": 132.89,
+   "calls": [
+    {
+     "kind": "call",
+     "name": "cudaLaunchKernel",
+     "t_us": 65.91,
+     "dur_us": 8.17
+    },
+    {
+     "kind": "call",
+     "name": "cudaLaunchKernel",
+     "t_us": 75.38,
+     "dur_us": 3.1
+    },
+    {
+     "kind": "call",
+     "name": "cudaLaunchKernel",
+     "t_us": 79.35,
+     "dur_us": 2.67
+    },
+    {
+     "kind": "call",
+     "name": "cudaLaunchKernel",
+     "t_us": 82.78,
+     "dur_us": 2.68
+    },
+    {
+     "kind": "call",
+     "name": "cudaGraphLaunch",
+     "t_us": 91.42,
+     "dur_us": 5.89
+    }
+   ],
+   "gpu": [
+    {
+     "kind": "gpu",
+     "name": "void at::native::(anonymous namespace)::multi_tensor_apply_kernel<at::native::(anonymous namespace)::TensorListMetadata<2>, at::native::(anonymous namespace)::UnaryOpFunctor<float, 2, 1, 1>, at::native::Copy<float, float",
+     "t_us": 75.37,
+     "dur_us": 52.7,
+     "cat": "kernel",
+     "grid": [
+      320,
+      1,
+      1
+     ],
+     "block": [
+      512,
+      1,
+      1
+     ]
+    },
+    {
+     "kind": "gpu",
+     "name": "void at::native::(anonymous namespace)::multi_tensor_apply_kernel<at::native::(anonymous namespace)::TensorListMetadata<2>, at::native::(anonymous namespace)::UnaryOpFunctor<float, 2, 1, 1>, at::native::Copy<float, float",
+     "t_us": 129.51,
+     "dur_us": 52.96,
+     "cat": "kernel",
+     "grid": [
+      320,
+      1,
+      1
+     ],
+     "block": [
+      512,
+      1,
+      1
+     ]
+    },
+    {
+     "kind": "gpu",
+     "name": "void at::native::(anonymous namespace)::multi_tensor_apply_kernel<at::native::(anonymous namespace)::TensorListMetadata<2>, at::native::(anonymous namespace)::UnaryOpFunctor<float, 2, 1, 1>, at::native::Copy<float, float",
+     "t_us": 183.69,
+     "dur_us": 54.14,
+     "cat": "kernel",
+     "grid": [
+      320,
+      1,
+      1
+     ],
+     "block": [
+      512,
+      1,
+      1
+     ]
+    },
+    {
+     "kind": "gpu",
+     "name": "void at::native::(anonymous namespace)::multi_tensor_apply_kernel<at::native::(anonymous namespace)::TensorListMetadata<2>, at::native::(anonymous namespace)::UnaryOpFunctor<float, 2, 1, 1>, at::native::Copy<float, float",
+     "t_us": 239.92,
+     "dur_us": 22.75,
+     "cat": "kernel",
+     "grid": [
+      64,
+      1,
+      1
+     ],
+     "block": [
+      512,
+      1,
+      1
+     ]
+    },
+    {
+     "kind": "gpu",
+     "name": "triton_poi_fused_add_mul_0",
+     "t_us": 264.04,
+     "dur_us": 221.44,
+     "cat": "kernel",
+     "grid": [
+      65536,
+      1,
+      1
+     ],
+     "block": [
+      128,
+      1,
+      1
+     ]
+    }
+   ],
+   "cpu_ops": [
+    {
+     "kind": "op",
+     "name": "TorchDynamo Cache Lookup",
+     "t_us": 13.21,
+     "dur_us": 5.37
+    },
+    {
+     "kind": "op",
+     "name": "Torch-Compiled Region: 1/0",
+     "t_us": 19.12,
+     "dur_us": 105.14
+    },
+    {
+     "kind": "op",
+     "name": "Pregraph bytecode",
+     "t_us": 22.88,
+     "dur_us": 1.88
+    },
+    {
+     "kind": "op",
+     "name": "AOTDispatcher Runtime Wrapper Prologue",
+     "t_us": 30.35,
+     "dur_us": 3.48
+    },
+    {
+     "kind": "op",
+     "name": "## Call CompiledFxGraph f5zhfjf4bbftiwqcf6duongxpjeosnmgoirepu7lq5sloe5cdczn ##",
+     "t_us": 37.58,
+     "dur_us": 81.22
+    },
+    {
+     "kind": "op",
+     "name": "aten::_foreach_copy_",
+     "t_us": 62.23,
+     "dur_us": 24.7
+    }
+   ],
+   "n_kernel_launch": 4,
+   "n_graph_launch": 1,
+   "n_memcpy_call": 0,
+   "n_gpu_kernels": 5,
+   "gpu_kernel_us": 404.0,
+   "last_gpu_end_us": 485.49
+  }
+ }
+}

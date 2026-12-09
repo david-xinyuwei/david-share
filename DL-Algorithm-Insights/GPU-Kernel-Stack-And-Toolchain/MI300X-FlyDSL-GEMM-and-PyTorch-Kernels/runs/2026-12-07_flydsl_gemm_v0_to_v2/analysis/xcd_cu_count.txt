@@ -1,0 +1,3 @@
+$ python xcd_cu_count.py out/probe/v2like_32x38.csv
+cus per xcd: {0: 38, 1: 38, 2: 38, 3: 38, 4: 38, 5: 38, 6: 38, 7: 38} total 304
+se per xcd: {0: 4, 1: 4, 2: 4, 3: 4, 4: 4, 5: 4, 6: 4, 7: 4}

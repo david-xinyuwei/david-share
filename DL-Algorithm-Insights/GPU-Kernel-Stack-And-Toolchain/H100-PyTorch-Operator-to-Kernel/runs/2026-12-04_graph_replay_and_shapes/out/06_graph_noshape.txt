@@ -1,0 +1,9 @@
+$ python tiny_graph_noshape.py "1,2,3,4"
+/mnt/e2edemo/venv/lib/python3.12/site-packages/torch/cuda/graphs.py:126: UserWarning: The CUDA Graph is empty. This usually means that the graph was attempted to be captured on wrong device or stream. (Triggered internally at /pytorch/aten/src/ATen/cuda/CUDAGraph.cpp:147.)
+  super().capture_end()
+Traceback (most recent call last):
+  File "/mnt/e2edemo/tiny_graph_noshape.py", line 25, in <module>
+    static_y = m(torch.tensor(rows, device='cuda'))
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+RuntimeError: Cannot copy between CPU and CUDA tensors during CUDA graph capture unless the CPU tensor is pinned. Please use tensor.pin_memory() or allocate the tensor with pin_memory=True.
+exit=1

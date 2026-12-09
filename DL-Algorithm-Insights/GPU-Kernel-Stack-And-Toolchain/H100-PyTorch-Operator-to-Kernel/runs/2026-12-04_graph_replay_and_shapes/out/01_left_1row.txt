@@ -1,0 +1,4 @@
+$ python tiny_input.py 1,2,3,4
+shape (1, 4)
+tensor([[ 12.,  42.,  92., 162.]], device='cuda:0')
+exit=0

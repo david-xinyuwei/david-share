@@ -1,0 +1,6 @@
+
+Resource usage:
+ Common:
+  GLOBAL:0
+ Function kernel_cutlass_muladd_loop_kernel_tensorptrf32gmemalign16o14819220480181924_tensorptrf32gmemalign16o14819220480181924_tensorptrf32gmemalign16o14819220480181924_0:
+  REG:28 STACK:0 SHARED:0 LOCAL:0 CONSTANT[0]:552 TEXTURE:0 SURFACE:0 SAMPLER:0

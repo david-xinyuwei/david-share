@@ -1,0 +1,9 @@
+$ python tiny_graph.py "1,2,3,4" "1,2,3,4 5,6,7,8"
+shape (1, 4)
+tensor([[ 12.,  42.,  92., 162.]], device='cuda:0')
+Traceback (most recent call last):
+  File "/mnt/e2edemo/tiny_graph.py", line 33, in <module>
+    static_x.copy_(xb)            # 形状对不上，这一行报错
+    ^^^^^^^^^^^^^^^^^^
+RuntimeError: output with shape [1, 4] doesn't match the broadcast shape [2, 4]
+exit=1

@@ -1,0 +1,3003 @@
+{
+ "time_utc": "2026-12-03T08:58:00Z",
+ "errors": {},
+ "env": {
+  "host": "h100-vm",
+  "python": "3.12.3",
+  "torch": "2.11.0+cu128",
+  "torch_cuda": "12.8",
+  "nvidia_cutlass_dsl": "4.9.0",
+  "cuda_bindings": "12.9.7",
+  "gpu": "NVIDIA H100 NVL",
+  "sm_count": 132,
+  "max_threads_per_sm": 2048,
+  "regs_per_sm": 65536,
+  "l2_bytes": 62914560,
+  "total_memory": 99963305984,
+  "nvidia_smi": "NVIDIA H100 NVL, 620.70.06, 95830 MiB, 1785 MHz, 2619 MHz",
+  "nvcc": "Cuda compilation tools, release 12.8, V12.8.93\nBuild cuda_12.8.r12.8/compiler.35583870_0",
+  "dsl_env": {
+   "CUTE_DSL_KEEP": "ptx,cubin",
+   "CUTE_DSL_DUMP_DIR": "/mnt/cutedemo/out/dsl_dump",
+   "CUTE_DSL_CACHE_DIR": "/mnt/cutedemo/cute_cache"
+  },
+  "max_blocks_per_sm": 32,
+  "max_threads_per_block": 1024
+ },
+ "checks": {
+  "cute_model_tiny": {
+   "first_call_s": 0.715,
+   "vs_eager": {
+    "equal": true,
+    "n_diff": 0,
+    "max_abs_diff": 0.0
+   },
+   "vs_single_rounding": {
+    "equal": true,
+    "n_diff": 0,
+    "max_abs_diff": 0.0
+   },
+   "y": [
+    12.0,
+    42.0,
+    92.0,
+    162.0
+   ],
+   "vs_cuda_cpp": {
+    "equal": true,
+    "n_diff": 0,
+    "max_abs_diff": 0.0
+   }
+  },
+  "cute_model_big": {
+   "first_call_s": 0.058,
+   "vs_eager": {
+    "equal": false,
+    "n_diff": 10664192,
+    "max_abs_diff": 9.5367431640625e-07
+   },
+   "vs_single_rounding": {
+    "equal": true,
+    "n_diff": 0,
+    "max_abs_diff": 0.0
+   },
+   "vs_cuda_cpp": {
+    "equal": true,
+    "n_diff": 0,
+    "max_abs_diff": 0.0
+   }
+  },
+  "torch_compile_big_vs_cute_op": {
+   "equal": true,
+   "n_diff": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ "cuda_cpp_compile_s": 35.5,
+ "big_variants": [
+  {
+   "name": "cute_v1_t256",
+   "kind": "grid",
+   "per_thread": 1,
+   "threads": 256,
+   "grid": 262144,
+   "pieces_per_thread": 1.0,
+   "compile_s": 0.051,
+   "dump_files": [
+    "cutlass_muladd_Tensorgmemo8192819281921_Tensorgmemo8192819281921_Tensorgmemo8192819281921_1_256.sm_90a.cubin",
+    "cutlass_muladd_Tensorgmemo8192819281921_Tensorgmemo8192819281921_Tensorgmemo8192819281921_1_256.sm_90a.ptx"
+   ],
+   "vs_single_rounding": {
+    "equal": true,
+    "n_diff": 0,
+    "max_abs_diff": 0.0
+   },
+   "vs_eager": {
+    "equal": false,
+    "n_diff": 10664192,
+    "max_abs_diff": 9.5367431640625e-07
+   },
+   "first_timed_call_us": 283.0,
+   "gpu_us_median": 267.87,
+   "gpu_iters": 100,
+   "wall_us_per_call": 271.61,
+   "wall_iters": 3533,
+   "GBps_events": 3006.3
+  },
+  {
+   "name": "cute_v2_t256",
+   "kind": "grid",
+   "per_thread": 2,
+   "threads": 256,
+   "grid": 131072,
+   "pieces_per_thread": 1.0,
+   "compile_s": 0.055,
+   "dump_files": [
+    "cutlass_muladd_Tensorgmemo8192819281921_Tensorgmemo8192819281921_Tensorgmemo8192819281921_2_256.sm_90a.cubin",
+    "cutlass_muladd_Tensorgmemo8192819281921_Tensorgmemo8192819281921_Tensorgmemo8192819281921_2_256.sm_90a.ptx"
+   ],
+   "vs_single_rounding": {
+    "equal": true,
+    "n_diff": 0,
+    "max_abs_diff": 0.0
+   },
+   "vs_eager": {
+    "equal": false,
+    "n_diff": 10664192,
+    "max_abs_diff": 9.5367431640625e-07
+   },
+   "first_timed_call_us": 242.7,
+   "gpu_us_median": 228.06,
+   "gpu_iters": 100,
+   "wall_us_per_call": 233.42,
+   "wall_iters": 4119,
+   "GBps_events": 3531.1
+  },
+  {
+   "name": "cute_v4_t256",
+   "kind": "grid",
+   "per_thread": 4,
+   "threads": 256,
+   "grid": 65536,
+   "pieces_per_thread": 1.0,
+   "compile_s": 0.056,
+   "dump_files": [],
+   "vs_single_rounding": {
+    "equal": true,
+    "n_diff": 0,
+    "max_abs_diff": 0.0
+   },
+   "vs_eager": {
+    "equal": false,
+    "n_diff": 10664192,
+    "max_abs_diff": 9.5367431640625e-07
+   },
+   "first_timed_call_us": 241.6,
+   "gpu_us_median": 228.13,
+   "gpu_iters": 100,
+   "wall_us_per_call": 227.5,
+   "wall_iters": 4139,
+   "GBps_events": 3530.0
+  },
+  {
+   "name": "cute_v8_t256",
+   "kind": "grid",
+   "per_thread": 8,
+   "threads": 256,
+   "grid": 32768,
+   "pieces_per_thread": 1.0,
+   "compile_s": 0.059,
+   "dump_files": [
+    "cutlass_muladd_Tensorgmemo8192819281921_Tensorgmemo8192819281921_Tensorgmemo8192819281921_8_256.sm_90a.cubin",
+    "cutlass_muladd_Tensorgmemo8192819281921_Tensorgmemo8192819281921_Tensorgmemo8192819281921_8_256.sm_90a.ptx"
+   ],
+   "vs_single_rounding": {
+    "equal": true,
+    "n_diff": 0,
+    "max_abs_diff": 0.0
+   },
+   "vs_eager": {
+    "equal": false,
+    "n_diff": 10664192,
+    "max_abs_diff": 9.5367431640625e-07
+   },
+   "first_timed_call_us": 247.2,
+   "gpu_us_median": 231.73,
+   "gpu_iters": 100,
+   "wall_us_per_call": 245.6,
+   "wall_iters": 4044,
+   "GBps_events": 3475.2
+  },
+  {
+   "name": "cute_v16_t256",
+   "kind": "grid",
+   "per_thread": 16,
+   "threads": 256,
+   "grid": 16384,
+   "pieces_per_thread": 1.0,
+   "compile_s": 0.062,
+   "dump_files": [
+    "cutlass_muladd_Tensorgmemo8192819281921_Tensorgmemo8192819281921_Tensorgmemo8192819281921_16_256.sm_90a.cubin",
+    "cutlass_muladd_Tensorgmemo8192819281921_Tensorgmemo8192819281921_Tensorgmemo8192819281921_16_256.sm_90a.ptx"
+   ],
+   "vs_single_rounding": {
+    "equal": true,
+    "n_diff": 0,
+    "max_abs_diff": 0.0
+   },
+   "vs_eager": {
+    "equal": false,
+    "n_diff": 10664192,
+    "max_abs_diff": 9.5367431640625e-07
+   },
+   "first_timed_call_us": 292.4,
+   "gpu_us_median": 268.03,
+   "gpu_iters": 100,
+   "wall_us_per_call": 285.41,
+   "wall_iters": 3420,
+   "GBps_events": 3004.5
+  },
+  {
+   "name": "cute_v4_t32",
+   "kind": "grid",
+   "per_thread": 4,
+   "threads": 32,
+   "grid": 524288,
+   "pieces_per_thread": 1.0,
+   "compile_s": 0.055,
+   "dump_files": [
+    "cutlass_muladd_Tensorgmemo8192819281921_Tensorgmemo8192819281921_Tensorgmemo8192819281921_4_32.sm_90a.cubin",
+    "cutlass_muladd_Tensorgmemo8192819281921_Tensorgmemo8192819281921_Tensorgmemo8192819281921_4_32.sm_90a.ptx"
+   ],
+   "vs_single_rounding": {
+    "equal": true,
+    "n_diff": 0,
+    "max_abs_diff": 0.0
+   },
+   "vs_eager": {
+    "equal": false,
+    "n_diff": 10664192,
+    "max_abs_diff": 9.5367431640625e-07
+   },
+   "first_timed_call_us": 375.1,
+   "gpu_us_median": 356.91,
+   "gpu_iters": 100,
+   "wall_us_per_call": 349.6,
+   "wall_iters": 2666,
+   "GBps_events": 2256.3
+  },
+  {
+   "name": "cute_v4_t64",
+   "kind": "grid",
+   "per_thread": 4,
+   "threads": 64,
+   "grid": 262144,
+   "pieces_per_thread": 1.0,
+   "compile_s": 0.054,
+   "dump_files": [
+    "cutlass_muladd_Tensorgmemo8192819281921_Tensorgmemo8192819281921_Tensorgmemo8192819281921_4_64.sm_90a.cubin",
+    "cutlass_muladd_Tensorgmemo8192819281921_Tensorgmemo8192819281921_Tensorgmemo8192819281921_4_64.sm_90a.ptx"
+   ],
+   "vs_single_rounding": {
+    "equal": true,
+    "n_diff": 0,
+    "max_abs_diff": 0.0
+   },
+   "vs_eager": {
+    "equal": false,
+    "n_diff": 10664192,
+    "max_abs_diff": 9.5367431640625e-07
+   },
+   "first_timed_call_us": 239.0,
+   "gpu_us_median": 228.11,
+   "gpu_iters": 100,
+   "wall_us_per_call": 229.98,
+   "wall_iters": 4183,
+   "GBps_events": 3530.3
+  },
+  {
+   "name": "cute_v4_t128",
+   "kind": "grid",
+   "per_thread": 4,
+   "threads": 128,
+   "grid": 131072,
+   "pieces_per_thread": 1.0,
+   "compile_s": 0.055,
+   "dump_files": [
+    "cutlass_muladd_Tensorgmemo8192819281921_Tensorgmemo8192819281921_Tensorgmemo8192819281921_4_128.sm_90a.cubin",
+    "cutlass_muladd_Tensorgmemo8192819281921_Tensorgmemo8192819281921_Tensorgmemo8192819281921_4_128.sm_90a.ptx"
+   ],
+   "vs_single_rounding": {
+    "equal": true,
+    "n_diff": 0,
+    "max_abs_diff": 0.0
+   },
+   "vs_eager": {
+    "equal": false,
+    "n_diff": 10664192,
+    "max_abs_diff": 9.5367431640625e-07
+   },
+   "first_timed_call_us": 240.4,
+   "gpu_us_median": 228.29,
+   "gpu_iters": 100,
+   "wall_us_per_call": 229.61,
+   "wall_iters": 4159,
+   "GBps_events": 3527.6
+  },
+  {
+   "name": "cute_v4_t512",
+   "kind": "grid",
+   "per_thread": 4,
+   "threads": 512,
+   "grid": 32768,
+   "pieces_per_thread": 1.0,
+   "compile_s": 0.054,
+   "dump_files": [
+    "cutlass_muladd_Tensorgmemo8192819281921_Tensorgmemo8192819281921_Tensorgmemo8192819281921_4_512.sm_90a.cubin",
+    "cutlass_muladd_Tensorgmemo8192819281921_Tensorgmemo8192819281921_Tensorgmemo8192819281921_4_512.sm_90a.ptx"
+   ],
+   "vs_single_rounding": {
+    "equal": true,
+    "n_diff": 0,
+    "max_abs_diff": 0.0
+   },
+   "vs_eager": {
+    "equal": false,
+    "n_diff": 10664192,
+    "max_abs_diff": 9.5367431640625e-07
+   },
+   "first_timed_call_us": 239.2,
+   "gpu_us_median": 227.98,
+   "gpu_iters": 100,
+   "wall_us_per_call": 229.42,
+   "wall_iters": 4180,
+   "GBps_events": 3532.4
+  },
+  {
+   "name": "cute_v4_t1024",
+   "kind": "grid",
+   "per_thread": 4,
+   "threads": 1024,
+   "grid": 16384,
+   "pieces_per_thread": 1.0,
+   "compile_s": 0.055,
+   "dump_files": [
+    "cutlass_muladd_Tensorgmemo8192819281921_Tensorgmemo8192819281921_Tensorgmemo8192819281921_4_1024.sm_90a.cubin",
+    "cutlass_muladd_Tensorgmemo8192819281921_Tensorgmemo8192819281921_Tensorgmemo8192819281921_4_1024.sm_90a.ptx"
+   ],
+   "vs_single_rounding": {
+    "equal": true,
+    "n_diff": 0,
+    "max_abs_diff": 0.0
+   },
+   "vs_eager": {
+    "equal": false,
+    "n_diff": 10664192,
+    "max_abs_diff": 9.5367431640625e-07
+   },
+   "first_timed_call_us": 239.4,
+   "gpu_us_median": 227.65,
+   "gpu_iters": 100,
+   "wall_us_per_call": 229.21,
+   "wall_iters": 4176,
+   "GBps_events": 3537.5
+  },
+  {
+   "name": "cute_v8_t128",
+   "kind": "grid",
+   "per_thread": 8,
+   "threads": 128,
+   "grid": 65536,
+   "pieces_per_thread": 1.0,
+   "compile_s": 0.058,
+   "dump_files": [
+    "cutlass_muladd_Tensorgmemo8192819281921_Tensorgmemo8192819281921_Tensorgmemo8192819281921_8_128.sm_90a.cubin",
+    "cutlass_muladd_Tensorgmemo8192819281921_Tensorgmemo8192819281921_Tensorgmemo8192819281921_8_128.sm_90a.ptx"
+   ],
+   "vs_single_rounding": {
+    "equal": true,
+    "n_diff": 0,
+    "max_abs_diff": 0.0
+   },
+   "vs_eager": {
+    "equal": false,
+    "n_diff": 10664192,
+    "max_abs_diff": 9.5367431640625e-07
+   },
+   "first_timed_call_us": 245.4,
+   "gpu_us_median": 230.7,
+   "gpu_iters": 100,
+   "wall_us_per_call": 249.9,
+   "wall_iters": 4075,
+   "GBps_events": 3490.7
+  },
+  {
+   "name": "cute_v4_t256_b1",
+   "kind": "loop",
+   "per_thread": 4,
+   "threads": 256,
+   "grid": 1,
+   "pieces_per_thread": 65536.0,
+   "compile_s": 0.071,
+   "dump_files": [
+    "cutlass_muladd_loop_Tensorgmemo8192819281921_Tensorgmemo8192819281921_Tensorgmemo8192819281921_4_256_1.sm_90a.cubin",
+    "cutlass_muladd_loop_Tensorgmemo8192819281921_Tensorgmemo8192819281921_Tensorgmemo8192819281921_4_256_1.sm_90a.ptx"
+   ],
+   "vs_single_rounding": {
+    "equal": true,
+    "n_diff": 0,
+    "max_abs_diff": 0.0
+   },
+   "vs_eager": {
+    "equal": false,
+    "n_diff": 10664192,
+    "max_abs_diff": 9.5367431640625e-07
+   },
+   "first_timed_call_us": 31615.5,
+   "gpu_us_median": 31402.72,
+   "gpu_iters": 31,
+   "wall_us_per_call": 31386.86,
+   "wall_iters": 31,
+   "GBps_events": 25.6
+  },
+  {
+   "name": "cute_v4_t256_b132",
+   "kind": "loop",
+   "per_thread": 4,
+   "threads": 256,
+   "grid": 132,
+   "pieces_per_thread": 496.4848484848485,
+   "compile_s": 0.07,
+   "dump_files": [
+    "cutlass_muladd_loop_Tensorgmemo8192819281921_Tensorgmemo8192819281921_Tensorgmemo8192819281921_4_256_132.sm_90a.cubin",
+    "cutlass_muladd_loop_Tensorgmemo8192819281921_Tensorgmemo8192819281921_Tensorgmemo8192819281921_4_256_132.sm_90a.ptx"
+   ],
+   "vs_single_rounding": {
+    "equal": true,
+    "n_diff": 0,
+    "max_abs_diff": 0.0
+   },
+   "vs_eager": {
+    "equal": false,
+    "n_diff": 10664192,
+    "max_abs_diff": 9.5367431640625e-07
+   },
+   "first_timed_call_us": 374.2,
+   "gpu_us_median": 361.62,
+   "gpu_iters": 100,
+   "wall_us_per_call": 356.52,
+   "wall_iters": 2672,
+   "GBps_events": 2226.9
+  },
+  {
+   "name": "cute_v4_t256_b1056",
+   "kind": "loop",
+   "per_thread": 4,
+   "threads": 256,
+   "grid": 1056,
+   "pieces_per_thread": 62.06060606060606,
+   "compile_s": 0.071,
+   "dump_files": [
+    "cutlass_muladd_loop_Tensorgmemo8192819281921_Tensorgmemo8192819281921_Tensorgmemo8192819281921_4_256_1056.sm_90a.cubin",
+    "cutlass_muladd_loop_Tensorgmemo8192819281921_Tensorgmemo8192819281921_Tensorgmemo8192819281921_4_256_1056.sm_90a.ptx"
+   ],
+   "vs_single_rounding": {
+    "equal": true,
+    "n_diff": 0,
+    "max_abs_diff": 0.0
+   },
+   "vs_eager": {
+    "equal": false,
+    "n_diff": 10664192,
+    "max_abs_diff": 9.5367431640625e-07
+   },
+   "first_timed_call_us": 248.7,
+   "gpu_us_median": 240.82,
+   "gpu_iters": 100,
+   "wall_us_per_call": 240.8,
+   "wall_iters": 4021,
+   "GBps_events": 3344.0
+  }
+ ],
+ "big_models": {
+  "model_eager": {
+   "first_timed_call_us": 398.3,
+   "gpu_us_median": 383.31,
+   "gpu_iters": 100,
+   "wall_us_per_call": 387.98,
+   "wall_iters": 2510,
+   "GBps_events": 2100.9
+  },
+  "model_cute_op": {
+   "first_timed_call_us": 623.6,
+   "gpu_us_median": 294.29,
+   "gpu_iters": 100,
+   "wall_us_per_call": 233.37,
+   "wall_iters": 1603,
+   "GBps_events": 2736.4
+  },
+  "model_torch_compile": {
+   "first_timed_call_us": 538.3,
+   "gpu_us_median": 252.83,
+   "gpu_iters": 100,
+   "wall_us_per_call": 234.17,
+   "wall_iters": 1857,
+   "GBps_events": 3185.2
+  },
+  "model_cuda_cpp": {
+   "first_timed_call_us": 424.2,
+   "gpu_us_median": 308.3,
+   "gpu_iters": 100,
+   "wall_us_per_call": 280.77,
+   "wall_iters": 2357,
+   "GBps_events": 2612.1
+  }
+ },
+ "compile_first_call_s": 1.4,
+ "tiny": {
+  "cute_v4_t1": {
+   "compile_s": 0.054,
+   "y": [
+    12.0,
+    42.0,
+    92.0,
+    162.0
+   ],
+   "vs_eager": {
+    "equal": true,
+    "n_diff": 0,
+    "max_abs_diff": 0.0
+   },
+   "first_timed_call_us": 59.2,
+   "gpu_us_median": 11.23,
+   "gpu_iters": 100,
+   "wall_us_per_call": 5.1,
+   "wall_iters": 8444
+  },
+  "cute_v1_t4": {
+   "compile_s": 0.05,
+   "y": [
+    12.0,
+    42.0,
+    92.0,
+    162.0
+   ],
+   "vs_eager": {
+    "equal": true,
+    "n_diff": 0,
+    "max_abs_diff": 0.0
+   },
+   "first_timed_call_us": 24.4,
+   "gpu_us_median": 11.26,
+   "gpu_iters": 100,
+   "wall_us_per_call": 5.13,
+   "wall_iters": 20000
+  },
+  "model_eager": {
+   "first_timed_call_us": 66.9,
+   "gpu_us_median": 18.21,
+   "gpu_iters": 100,
+   "wall_us_per_call": 11.05,
+   "wall_iters": 7472
+  },
+  "model_cute_op": {
+   "first_timed_call_us": 326.5,
+   "gpu_us_median": 72.06,
+   "gpu_iters": 100,
+   "wall_us_per_call": 53.44,
+   "wall_iters": 1531
+  },
+  "model_cuda_cpp": {
+   "first_timed_call_us": 52.0,
+   "gpu_us_median": 12.03,
+   "gpu_iters": 100,
+   "wall_us_per_call": 5.24,
+   "wall_iters": 9619
+  }
+ },
+ "trace_big": {
+  "model_eager#1": {
+   "cpu_us": 192.93,
+   "launch_calls": [
+    "cudaLaunchKernel",
+    "cudaLaunchKernel"
+   ],
+   "gpu": [
+    {
+     "name": "void at::native::vectorized_elementwise_kernel<4, at::native::BinaryFunctor<float, float, float, at::native::binary_internal::MulFunctor<float> >, std::array<char*, 3ul> >(int, at::native::BinaryFunctor<float, float, float, at::native::bina",
+     "cat": "kernel",
+     "t_us": 105.73,
+     "dur_us": 218.82,
+     "grid": [
+      65536,
+      1,
+      1
+     ],
+     "block": [
+      128,
+      1,
+      1
+     ],
+     "registers per thread": 32,
+     "shared memory": 0,
+     "blocks per SM": 496.484863,
+     "warps per SM": 1985.939453,
+     "est. achieved occupancy %": 100,
+     "stream": 7,
+     "device": 0
+    },
+    {
+     "name": "void at::native::vectorized_elementwise_kernel<4, at::native::CUDAFunctorOnSelf_add<float>, std::array<char*, 2ul> >(int, at::native::CUDAFunctorOnSelf_add<float>, std::array<char*, 2ul>)",
+     "cat": "kernel",
+     "t_us": 325.73,
+     "dur_us": 150.27,
+     "grid": [
+      65536,
+      1,
+      1
+     ],
+     "block": [
+      128,
+      1,
+      1
+     ],
+     "registers per thread": 32,
+     "shared memory": 0,
+     "blocks per SM": 496.484863,
+     "warps per SM": 1985.939453,
+     "est. achieved occupancy %": 100,
+     "stream": 7,
+     "device": 0
+    }
+   ],
+   "n_gpu_kernels": 2,
+   "gpu_kernel_us": 369.09
+  },
+  "model_eager#2": {
+   "cpu_us": 56.0,
+   "launch_calls": [
+    "cudaLaunchKernel",
+    "cudaLaunchKernel"
+   ],
+   "gpu": [
+    {
+     "name": "void at::native::vectorized_elementwise_kernel<4, at::native::BinaryFunctor<float, float, float, at::native::binary_internal::MulFunctor<float> >, std::array<char*, 3ul> >(int, at::native::BinaryFunctor<float, float, float, at::native::bina",
+     "cat": "kernel",
+     "t_us": 29.13,
+     "dur_us": 223.49,
+     "grid": [
+      65536,
+      1,
+      1
+     ],
+     "block": [
+      128,
+      1,
+      1
+     ],
+     "registers per thread": 32,
+     "shared memory": 0,
+     "blocks per SM": 496.484863,
+     "warps per SM": 1985.939453,
+     "est. achieved occupancy %": 100,
+     "stream": 7,
+     "device": 0
+    },
+    {
+     "name": "void at::native::vectorized_elementwise_kernel<4, at::native::CUDAFunctorOnSelf_add<float>, std::array<char*, 2ul> >(int, at::native::CUDAFunctorOnSelf_add<float>, std::array<char*, 2ul>)",
+     "cat": "kernel",
+     "t_us": 253.9,
+     "dur_us": 151.75,
+     "grid": [
+      65536,
+      1,
+      1
+     ],
+     "block": [
+      128,
+      1,
+      1
+     ],
+     "registers per thread": 32,
+     "shared memory": 0,
+     "blocks per SM": 496.484863,
+     "warps per SM": 1985.939453,
+     "est. achieved occupancy %": 100,
+     "stream": 7,
+     "device": 0
+    }
+   ],
+   "n_gpu_kernels": 2,
+   "gpu_kernel_us": 375.24
+  },
+  "model_eager#3": {
+   "cpu_us": 37.95,
+   "launch_calls": [
+    "cudaLaunchKernel",
+    "cudaLaunchKernel"
+   ],
+   "gpu": [
+    {
+     "name": "void at::native::vectorized_elementwise_kernel<4, at::native::BinaryFunctor<float, float, float, at::native::binary_internal::MulFunctor<float> >, std::array<char*, 3ul> >(int, at::native::BinaryFunctor<float, float, float, at::native::bina",
+     "cat": "kernel",
+     "t_us": 19.44,
+     "dur_us": 223.4,
+     "grid": [
+      65536,
+      1,
+      1
+     ],
+     "block": [
+      128,
+      1,
+      1
+     ],
+     "registers per thread": 32,
+     "shared memory": 0,
+     "blocks per SM": 496.484863,
+     "warps per SM": 1985.939453,
+     "est. achieved occupancy %": 100,
+     "stream": 7,
+     "device": 0
+    },
+    {
+     "name": "void at::native::vectorized_elementwise_kernel<4, at::native::CUDAFunctorOnSelf_add<float>, std::array<char*, 2ul> >(int, at::native::CUDAFunctorOnSelf_add<float>, std::array<char*, 2ul>)",
+     "cat": "kernel",
+     "t_us": 244.11,
+     "dur_us": 151.62,
+     "grid": [
+      65536,
+      1,
+      1
+     ],
+     "block": [
+      128,
+      1,
+      1
+     ],
+     "registers per thread": 32,
+     "shared memory": 0,
+     "blocks per SM": 496.484863,
+     "warps per SM": 1985.939453,
+     "est. achieved occupancy %": 100,
+     "stream": 7,
+     "device": 0
+    }
+   ],
+   "n_gpu_kernels": 2,
+   "gpu_kernel_us": 375.02
+  },
+  "model_cute_op#1": {
+   "cpu_us": 261.88,
+   "launch_calls": [
+    "cudaLaunchKernelExC"
+   ],
+   "gpu": [
+    {
+     "name": "kernel_cutlass_muladd_kernel_tensorptrf32gmemalign16o14819220480181924_tensorptrf32gmemalign16o14819220480181924_tensorptrf32gmemalign16o14819220480181924_0",
+     "cat": "kernel",
+     "t_us": 228.19,
+     "dur_us": 223.91,
+     "grid": [
+      65536,
+      1,
+      1
+     ],
+     "block": [
+      256,
+      1,
+      1
+     ],
+     "registers per thread": 22,
+     "shared memory": 0,
+     "blocks per SM": 496.484863,
+     "warps per SM": 3971.878906,
+     "est. achieved occupancy %": 100,
+     "stream": 7,
+     "device": 0
+    }
+   ],
+   "n_gpu_kernels": 1,
+   "gpu_kernel_us": 223.91
+  },
+  "model_cute_op#2": {
+   "cpu_us": 128.18,
+   "launch_calls": [
+    "cudaLaunchKernelExC"
+   ],
+   "gpu": [
+    {
+     "name": "kernel_cutlass_muladd_kernel_tensorptrf32gmemalign16o14819220480181924_tensorptrf32gmemalign16o14819220480181924_tensorptrf32gmemalign16o14819220480181924_0",
+     "cat": "kernel",
+     "t_us": 105.85,
+     "dur_us": 221.06,
+     "grid": [
+      65536,
+      1,
+      1
+     ],
+     "block": [
+      256,
+      1,
+      1
+     ],
+     "registers per thread": 22,
+     "shared memory": 0,
+     "blocks per SM": 496.484863,
+     "warps per SM": 3971.878906,
+     "est. achieved occupancy %": 100,
+     "stream": 7,
+     "device": 0
+    }
+   ],
+   "n_gpu_kernels": 1,
+   "gpu_kernel_us": 221.06
+  },
+  "model_cute_op#3": {
+   "cpu_us": 112.13,
+   "launch_calls": [
+    "cudaLaunchKernelExC"
+   ],
+   "gpu": [
+    {
+     "name": "kernel_cutlass_muladd_kernel_tensorptrf32gmemalign16o14819220480181924_tensorptrf32gmemalign16o14819220480181924_tensorptrf32gmemalign16o14819220480181924_0",
+     "cat": "kernel",
+     "t_us": 92.73,
+     "dur_us": 221.41,
+     "grid": [
+      65536,
+      1,
+      1
+     ],
+     "block": [
+      256,
+      1,
+      1
+     ],
+     "registers per thread": 22,
+     "shared memory": 0,
+     "blocks per SM": 496.484863,
+     "warps per SM": 3971.878906,
+     "est. achieved occupancy %": 100,
+     "stream": 7,
+     "device": 0
+    }
+   ],
+   "n_gpu_kernels": 1,
+   "gpu_kernel_us": 221.41
+  },
+  "model_torch_compile#1": {
+   "cpu_us": 251.13,
+   "launch_calls": [
+    "cuLaunchKernel"
+   ],
+   "gpu": [
+    {
+     "name": "triton_poi_fused_add_mul_0",
+     "cat": "kernel",
+     "t_us": 217.96,
+     "dur_us": 221.76,
+     "grid": [
+      65536,
+      1,
+      1
+     ],
+     "block": [
+      128,
+      1,
+      1
+     ],
+     "registers per thread": 26,
+     "shared memory": 0,
+     "blocks per SM": 496.484863,
+     "warps per SM": 1985.939453,
+     "est. achieved occupancy %": 100,
+     "stream": 7,
+     "device": 0
+    }
+   ],
+   "n_gpu_kernels": 1,
+   "gpu_kernel_us": 221.76
+  },
+  "model_torch_compile#2": {
+   "cpu_us": 102.33,
+   "launch_calls": [
+    "cuLaunchKernel"
+   ],
+   "gpu": [
+    {
+     "name": "triton_poi_fused_add_mul_0",
+     "cat": "kernel",
+     "t_us": 83.8,
+     "dur_us": 221.92,
+     "grid": [
+      65536,
+      1,
+      1
+     ],
+     "block": [
+      128,
+      1,
+      1
+     ],
+     "registers per thread": 26,
+     "shared memory": 0,
+     "blocks per SM": 496.484863,
+     "warps per SM": 1985.939453,
+     "est. achieved occupancy %": 100,
+     "stream": 7,
+     "device": 0
+    }
+   ],
+   "n_gpu_kernels": 1,
+   "gpu_kernel_us": 221.92
+  },
+  "model_torch_compile#3": {
+   "cpu_us": 119.09,
+   "launch_calls": [
+    "cuLaunchKernel"
+   ],
+   "gpu": [
+    {
+     "name": "triton_poi_fused_add_mul_0",
+     "cat": "kernel",
+     "t_us": 100.42,
+     "dur_us": 222.05,
+     "grid": [
+      65536,
+      1,
+      1
+     ],
+     "block": [
+      128,
+      1,
+      1
+     ],
+     "registers per thread": 26,
+     "shared memory": 0,
+     "blocks per SM": 496.484863,
+     "warps per SM": 1985.939453,
+     "est. achieved occupancy %": 100,
+     "stream": 7,
+     "device": 0
+    }
+   ],
+   "n_gpu_kernels": 1,
+   "gpu_kernel_us": 222.05
+  },
+  "model_cuda_cpp#1": {
+   "cpu_us": 46.92,
+   "launch_calls": [
+    "cudaLaunchKernel"
+   ],
+   "gpu": [
+    {
+     "name": "muladd_kernel(long, float const*, float const*, float, float*)",
+     "cat": "kernel",
+     "t_us": 37.33,
+     "dur_us": 280.04,
+     "grid": [
+      262144,
+      1,
+      1
+     ],
+     "block": [
+      256,
+      1,
+      1
+     ],
+     "registers per thread": 16,
+     "shared memory": 0,
+     "blocks per SM": 1985.939453,
+     "warps per SM": 15887.515625,
+     "est. achieved occupancy %": 100,
+     "stream": 7,
+     "device": 0
+    }
+   ],
+   "n_gpu_kernels": 1,
+   "gpu_kernel_us": 280.04
+  },
+  "model_cuda_cpp#2": {
+   "cpu_us": 19.19,
+   "launch_calls": [
+    "cudaLaunchKernel"
+   ],
+   "gpu": [
+    {
+     "name": "muladd_kernel(long, float const*, float const*, float, float*)",
+     "cat": "kernel",
+     "t_us": 15.76,
+     "dur_us": 276.74,
+     "grid": [
+      262144,
+      1,
+      1
+     ],
+     "block": [
+      256,
+      1,
+      1
+     ],
+     "registers per thread": 16,
+     "shared memory": 0,
+     "blocks per SM": 1985.939453,
+     "warps per SM": 15887.515625,
+     "est. achieved occupancy %": 100,
+     "stream": 7,
+     "device": 0
+    }
+   ],
+   "n_gpu_kernels": 1,
+   "gpu_kernel_us": 276.74
+  },
+  "model_cuda_cpp#3": {
+   "cpu_us": 16.63,
+   "launch_calls": [
+    "cudaLaunchKernel"
+   ],
+   "gpu": [
+    {
+     "name": "muladd_kernel(long, float const*, float const*, float, float*)",
+     "cat": "kernel",
+     "t_us": 13.53,
+     "dur_us": 276.32,
+     "grid": [
+      262144,
+      1,
+      1
+     ],
+     "block": [
+      256,
+      1,
+      1
+     ],
+     "registers per thread": 16,
+     "shared memory": 0,
+     "blocks per SM": 1985.939453,
+     "warps per SM": 15887.515625,
+     "est. achieved occupancy %": 100,
+     "stream": 7,
+     "device": 0
+    }
+   ],
+   "n_gpu_kernels": 1,
+   "gpu_kernel_us": 276.32
+  },
+  "cute_v1_t256#1": {
+   "cpu_us": 35.49,
+   "launch_calls": [
+    "cudaLaunchKernelExC"
+   ],
+   "gpu": [
+    {
+     "name": "kernel_cutlass_muladd_kernel_tensorptrf32gmemalign16o11819281920081921_tensorptrf32gmemalign16o11819281920081921_tensorptrf32gmemalign16o11819281920081921_0",
+     "cat": "kernel",
+     "t_us": 29.67,
+     "dur_us": 277.54,
+     "grid": [
+      262144,
+      1,
+      1
+     ],
+     "block": [
+      256,
+      1,
+      1
+     ],
+     "registers per thread": 16,
+     "shared memory": 0,
+     "blocks per SM": 1985.939453,
+     "warps per SM": 15887.515625,
+     "est. achieved occupancy %": 100,
+     "stream": 7,
+     "device": 0
+    }
+   ],
+   "n_gpu_kernels": 1,
+   "gpu_kernel_us": 277.54
+  },
+  "cute_v1_t256#2": {
+   "cpu_us": 17.87,
+   "launch_calls": [
+    "cudaLaunchKernelExC"
+   ],
+   "gpu": [
+    {
+     "name": "kernel_cutlass_muladd_kernel_tensorptrf32gmemalign16o11819281920081921_tensorptrf32gmemalign16o11819281920081921_tensorptrf32gmemalign16o11819281920081921_0",
+     "cat": "kernel",
+     "t_us": 15.48,
+     "dur_us": 275.91,
+     "grid": [
+      262144,
+      1,
+      1
+     ],
+     "block": [
+      256,
+      1,
+      1
+     ],
+     "registers per thread": 16,
+     "shared memory": 0,
+     "blocks per SM": 1985.939453,
+     "warps per SM": 15887.515625,
+     "est. achieved occupancy %": 100,
+     "stream": 7,
+     "device": 0
+    }
+   ],
+   "n_gpu_kernels": 1,
+   "gpu_kernel_us": 275.91
+  },
+  "cute_v1_t256#3": {
+   "cpu_us": 15.02,
+   "launch_calls": [
+    "cudaLaunchKernelExC"
+   ],
+   "gpu": [
+    {
+     "name": "kernel_cutlass_muladd_kernel_tensorptrf32gmemalign16o11819281920081921_tensorptrf32gmemalign16o11819281920081921_tensorptrf32gmemalign16o11819281920081921_0",
+     "cat": "kernel",
+     "t_us": 13.3,
+     "dur_us": 275.59,
+     "grid": [
+      262144,
+      1,
+      1
+     ],
+     "block": [
+      256,
+      1,
+      1
+     ],
+     "registers per thread": 16,
+     "shared memory": 0,
+     "blocks per SM": 1985.939453,
+     "warps per SM": 15887.515625,
+     "est. achieved occupancy %": 100,
+     "stream": 7,
+     "device": 0
+    }
+   ],
+   "n_gpu_kernels": 1,
+   "gpu_kernel_us": 275.59
+  },
+  "cute_v2_t256#1": {
+   "cpu_us": 23.37,
+   "launch_calls": [
+    "cudaLaunchKernelExC"
+   ],
+   "gpu": [
+    {
+     "name": "kernel_cutlass_muladd_kernel_tensorptrf32gmemalign16o12819240960181922_tensorptrf32gmemalign16o12819240960181922_tensorptrf32gmemalign16o12819240960181922_0",
+     "cat": "kernel",
+     "t_us": 20.14,
+     "dur_us": 224.35,
+     "grid": [
+      131072,
+      1,
+      1
+     ],
+     "block": [
+      256,
+      1,
+      1
+     ],
+     "registers per thread": 16,
+     "shared memory": 0,
+     "blocks per SM": 992.969727,
+     "warps per SM": 7943.757812,
+     "est. achieved occupancy %": 100,
+     "stream": 7,
+     "device": 0
+    }
+   ],
+   "n_gpu_kernels": 1,
+   "gpu_kernel_us": 224.35
+  },
+  "cute_v2_t256#2": {
+   "cpu_us": 14.09,
+   "launch_calls": [
+    "cudaLaunchKernelExC"
+   ],
+   "gpu": [
+    {
+     "name": "kernel_cutlass_muladd_kernel_tensorptrf32gmemalign16o12819240960181922_tensorptrf32gmemalign16o12819240960181922_tensorptrf32gmemalign16o12819240960181922_0",
+     "cat": "kernel",
+     "t_us": 12.47,
+     "dur_us": 223.17,
+     "grid": [
+      131072,
+      1,
+      1
+     ],
+     "block": [
+      256,
+      1,
+      1
+     ],
+     "registers per thread": 16,
+     "shared memory": 0,
+     "blocks per SM": 992.969727,
+     "warps per SM": 7943.757812,
+     "est. achieved occupancy %": 100,
+     "stream": 7,
+     "device": 0
+    }
+   ],
+   "n_gpu_kernels": 1,
+   "gpu_kernel_us": 223.17
+  },
+  "cute_v2_t256#3": {
+   "cpu_us": 16.48,
+   "launch_calls": [
+    "cudaLaunchKernelExC"
+   ],
+   "gpu": [
+    {
+     "name": "kernel_cutlass_muladd_kernel_tensorptrf32gmemalign16o12819240960181922_tensorptrf32gmemalign16o12819240960181922_tensorptrf32gmemalign16o12819240960181922_0",
+     "cat": "kernel",
+     "t_us": 14.38,
+     "dur_us": 224.77,
+     "grid": [
+      131072,
+      1,
+      1
+     ],
+     "block": [
+      256,
+      1,
+      1
+     ],
+     "registers per thread": 16,
+     "shared memory": 0,
+     "blocks per SM": 992.969727,
+     "warps per SM": 7943.757812,
+     "est. achieved occupancy %": 100,
+     "stream": 7,
+     "device": 0
+    }
+   ],
+   "n_gpu_kernels": 1,
+   "gpu_kernel_us": 224.77
+  },
+  "cute_v4_t256#1": {
+   "cpu_us": 20.94,
+   "launch_calls": [
+    "cudaLaunchKernelExC"
+   ],
+   "gpu": [
+    {
+     "name": "kernel_cutlass_muladd_kernel_tensorptrf32gmemalign16o14819220480181924_tensorptrf32gmemalign16o14819220480181924_tensorptrf32gmemalign16o14819220480181924_0",
+     "cat": "kernel",
+     "t_us": 18.83,
+     "dur_us": 218.88,
+     "grid": [
+      65536,
+      1,
+      1
+     ],
+     "block": [
+      256,
+      1,
+      1
+     ],
+     "registers per thread": 22,
+     "shared memory": 0,
+     "blocks per SM": 496.484863,
+     "warps per SM": 3971.878906,
+     "est. achieved occupancy %": 100,
+     "stream": 7,
+     "device": 0
+    }
+   ],
+   "n_gpu_kernels": 1,
+   "gpu_kernel_us": 218.88
+  },
+  "cute_v4_t256#2": {
+   "cpu_us": 17.09,
+   "launch_calls": [
+    "cudaLaunchKernelExC"
+   ],
+   "gpu": [
+    {
+     "name": "kernel_cutlass_muladd_kernel_tensorptrf32gmemalign16o14819220480181924_tensorptrf32gmemalign16o14819220480181924_tensorptrf32gmemalign16o14819220480181924_0",
+     "cat": "kernel",
+     "t_us": 14.93,
+     "dur_us": 222.44,
+     "grid": [
+      65536,
+      1,
+      1
+     ],
+     "block": [
+      256,
+      1,
+      1
+     ],
+     "registers per thread": 22,
+     "shared memory": 0,
+     "blocks per SM": 496.484863,
+     "warps per SM": 3971.878906,
+     "est. achieved occupancy %": 100,
+     "stream": 7,
+     "device": 0
+    }
+   ],
+   "n_gpu_kernels": 1,
+   "gpu_kernel_us": 222.44
+  },
+  "cute_v4_t256#3": {
+   "cpu_us": 14.1,
+   "launch_calls": [
+    "cudaLaunchKernelExC"
+   ],
+   "gpu": [
+    {
+     "name": "kernel_cutlass_muladd_kernel_tensorptrf32gmemalign16o14819220480181924_tensorptrf32gmemalign16o14819220480181924_tensorptrf32gmemalign16o14819220480181924_0",
+     "cat": "kernel",
+     "t_us": 12.55,
+     "dur_us": 221.47,
+     "grid": [
+      65536,
+      1,
+      1
+     ],
+     "block": [
+      256,
+      1,
+      1
+     ],
+     "registers per thread": 22,
+     "shared memory": 0,
+     "blocks per SM": 496.484863,
+     "warps per SM": 3971.878906,
+     "est. achieved occupancy %": 100,
+     "stream": 7,
+     "device": 0
+    }
+   ],
+   "n_gpu_kernels": 1,
+   "gpu_kernel_us": 221.47
+  },
+  "cute_v8_t256#1": {
+   "cpu_us": 21.89,
+   "launch_calls": [
+    "cudaLaunchKernelExC"
+   ],
+   "gpu": [
+    {
+     "name": "kernel_cutlass_muladd_kernel_tensorptrf32gmemalign16o18819210240181928_tensorptrf32gmemalign16o18819210240181928_tensorptrf32gmemalign16o18819210240181928_0",
+     "cat": "kernel",
+     "t_us": 19.47,
+     "dur_us": 226.02,
+     "grid": [
+      32768,
+      1,
+      1
+     ],
+     "block": [
+      256,
+      1,
+      1
+     ],
+     "registers per thread": 26,
+     "shared memory": 0,
+     "blocks per SM": 248.242432,
+     "warps per SM": 1985.939453,
+     "est. achieved occupancy %": 100,
+     "stream": 7,
+     "device": 0
+    }
+   ],
+   "n_gpu_kernels": 1,
+   "gpu_kernel_us": 226.02
+  },
+  "cute_v8_t256#2": {
+   "cpu_us": 13.18,
+   "launch_calls": [
+    "cudaLaunchKernelExC"
+   ],
+   "gpu": [
+    {
+     "name": "kernel_cutlass_muladd_kernel_tensorptrf32gmemalign16o18819210240181928_tensorptrf32gmemalign16o18819210240181928_tensorptrf32gmemalign16o18819210240181928_0",
+     "cat": "kernel",
+     "t_us": 11.73,
+     "dur_us": 224.87,
+     "grid": [
+      32768,
+      1,
+      1
+     ],
+     "block": [
+      256,
+      1,
+      1
+     ],
+     "registers per thread": 26,
+     "shared memory": 0,
+     "blocks per SM": 248.242432,
+     "warps per SM": 1985.939453,
+     "est. achieved occupancy %": 100,
+     "stream": 7,
+     "device": 0
+    }
+   ],
+   "n_gpu_kernels": 1,
+   "gpu_kernel_us": 224.87
+  },
+  "cute_v8_t256#3": {
+   "cpu_us": 18.99,
+   "launch_calls": [
+    "cudaLaunchKernelExC"
+   ],
+   "gpu": [
+    {
+     "name": "kernel_cutlass_muladd_kernel_tensorptrf32gmemalign16o18819210240181928_tensorptrf32gmemalign16o18819210240181928_tensorptrf32gmemalign16o18819210240181928_0",
+     "cat": "kernel",
+     "t_us": 16.51,
+     "dur_us": 225.86,
+     "grid": [
+      32768,
+      1,
+      1
+     ],
+     "block": [
+      256,
+      1,
+      1
+     ],
+     "registers per thread": 26,
+     "shared memory": 0,
+     "blocks per SM": 248.242432,
+     "warps per SM": 1985.939453,
+     "est. achieved occupancy %": 100,
+     "stream": 7,
+     "device": 0
+    }
+   ],
+   "n_gpu_kernels": 1,
+   "gpu_kernel_us": 225.86
+  },
+  "cute_v16_t256#1": {
+   "cpu_us": 21.15,
+   "launch_calls": [
+    "cudaLaunchKernelExC"
+   ],
+   "gpu": [
+    {
+     "name": "kernel_cutlass_muladd_kernel_tensorptrf32gmemalign16o116819251201819216_tensorptrf32gmemalign16o116819251201819216_tensorptrf32gmemalign16o116819251201819216_0",
+     "cat": "kernel",
+     "t_us": 18.87,
+     "dur_us": 261.41,
+     "grid": [
+      16384,
+      1,
+      1
+     ],
+     "block": [
+      256,
+      1,
+      1
+     ],
+     "registers per thread": 34,
+     "shared memory": 0,
+     "blocks per SM": 124.121216,
+     "warps per SM": 992.969727,
+     "est. achieved occupancy %": 75,
+     "stream": 7,
+     "device": 0
+    }
+   ],
+   "n_gpu_kernels": 1,
+   "gpu_kernel_us": 261.41
+  },
+  "cute_v16_t256#2": {
+   "cpu_us": 13.48,
+   "launch_calls": [
+    "cudaLaunchKernelExC"
+   ],
+   "gpu": [
+    {
+     "name": "kernel_cutlass_muladd_kernel_tensorptrf32gmemalign16o116819251201819216_tensorptrf32gmemalign16o116819251201819216_tensorptrf32gmemalign16o116819251201819216_0",
+     "cat": "kernel",
+     "t_us": 11.99,
+     "dur_us": 260.26,
+     "grid": [
+      16384,
+      1,
+      1
+     ],
+     "block": [
+      256,
+      1,
+      1
+     ],
+     "registers per thread": 34,
+     "shared memory": 0,
+     "blocks per SM": 124.121216,
+     "warps per SM": 992.969727,
+     "est. achieved occupancy %": 75,
+     "stream": 7,
+     "device": 0
+    }
+   ],
+   "n_gpu_kernels": 1,
+   "gpu_kernel_us": 260.26
+  },
+  "cute_v16_t256#3": {
+   "cpu_us": 20.8,
+   "launch_calls": [
+    "cudaLaunchKernelExC"
+   ],
+   "gpu": [
+    {
+     "name": "kernel_cutlass_muladd_kernel_tensorptrf32gmemalign16o116819251201819216_tensorptrf32gmemalign16o116819251201819216_tensorptrf32gmemalign16o116819251201819216_0",
+     "cat": "kernel",
+     "t_us": 17.76,
+     "dur_us": 261.67,
+     "grid": [
+      16384,
+      1,
+      1
+     ],
+     "block": [
+      256,
+      1,
+      1
+     ],
+     "registers per thread": 34,
+     "shared memory": 0,
+     "blocks per SM": 124.121216,
+     "warps per SM": 992.969727,
+     "est. achieved occupancy %": 75,
+     "stream": 7,
+     "device": 0
+    }
+   ],
+   "n_gpu_kernels": 1,
+   "gpu_kernel_us": 261.67
+  },
+  "cute_v4_t32#1": {
+   "cpu_us": 20.08,
+   "launch_calls": [
+    "cudaLaunchKernelExC"
+   ],
+   "gpu": [
+    {
+     "name": "kernel_cutlass_muladd_kernel_tensorptrf32gmemalign16o14819220480181924_tensorptrf32gmemalign16o14819220480181924_tensorptrf32gmemalign16o14819220480181924_0",
+     "cat": "kernel",
+     "t_us": 17.96,
+     "dur_us": 347.75,
+     "grid": [
+      524288,
+      1,
+      1
+     ],
+     "block": [
+      32,
+      1,
+      1
+     ],
+     "registers per thread": 22,
+     "shared memory": 0,
+     "blocks per SM": 3971.878906,
+     "warps per SM": 3971.878906,
+     "est. achieved occupancy %": 50,
+     "stream": 7,
+     "device": 0
+    }
+   ],
+   "n_gpu_kernels": 1,
+   "gpu_kernel_us": 347.75
+  },
+  "cute_v4_t32#2": {
+   "cpu_us": 14.21,
+   "launch_calls": [
+    "cudaLaunchKernelExC"
+   ],
+   "gpu": [
+    {
+     "name": "kernel_cutlass_muladd_kernel_tensorptrf32gmemalign16o14819220480181924_tensorptrf32gmemalign16o14819220480181924_tensorptrf32gmemalign16o14819220480181924_0",
+     "cat": "kernel",
+     "t_us": 12.56,
+     "dur_us": 347.88,
+     "grid": [
+      524288,
+      1,
+      1
+     ],
+     "block": [
+      32,
+      1,
+      1
+     ],
+     "registers per thread": 22,
+     "shared memory": 0,
+     "blocks per SM": 3971.878906,
+     "warps per SM": 3971.878906,
+     "est. achieved occupancy %": 50,
+     "stream": 7,
+     "device": 0
+    }
+   ],
+   "n_gpu_kernels": 1,
+   "gpu_kernel_us": 347.88
+  },
+  "cute_v4_t32#3": {
+   "cpu_us": 19.59,
+   "launch_calls": [
+    "cudaLaunchKernelExC"
+   ],
+   "gpu": [
+    {
+     "name": "kernel_cutlass_muladd_kernel_tensorptrf32gmemalign16o14819220480181924_tensorptrf32gmemalign16o14819220480181924_tensorptrf32gmemalign16o14819220480181924_0",
+     "cat": "kernel",
+     "t_us": 17.15,
+     "dur_us": 348.0,
+     "grid": [
+      524288,
+      1,
+      1
+     ],
+     "block": [
+      32,
+      1,
+      1
+     ],
+     "registers per thread": 22,
+     "shared memory": 0,
+     "blocks per SM": 3971.878906,
+     "warps per SM": 3971.878906,
+     "est. achieved occupancy %": 50,
+     "stream": 7,
+     "device": 0
+    }
+   ],
+   "n_gpu_kernels": 1,
+   "gpu_kernel_us": 348.0
+  },
+  "cute_v4_t64#1": {
+   "cpu_us": 20.03,
+   "launch_calls": [
+    "cudaLaunchKernelExC"
+   ],
+   "gpu": [
+    {
+     "name": "kernel_cutlass_muladd_kernel_tensorptrf32gmemalign16o14819220480181924_tensorptrf32gmemalign16o14819220480181924_tensorptrf32gmemalign16o14819220480181924_0",
+     "cat": "kernel",
+     "t_us": 18.31,
+     "dur_us": 218.53,
+     "grid": [
+      262144,
+      1,
+      1
+     ],
+     "block": [
+      64,
+      1,
+      1
+     ],
+     "registers per thread": 22,
+     "shared memory": 0,
+     "blocks per SM": 1985.939453,
+     "warps per SM": 3971.878906,
+     "est. achieved occupancy %": 100,
+     "stream": 7,
+     "device": 0
+    }
+   ],
+   "n_gpu_kernels": 1,
+   "gpu_kernel_us": 218.53
+  },
+  "cute_v4_t64#2": {
+   "cpu_us": 15.59,
+   "launch_calls": [
+    "cudaLaunchKernelExC"
+   ],
+   "gpu": [
+    {
+     "name": "kernel_cutlass_muladd_kernel_tensorptrf32gmemalign16o14819220480181924_tensorptrf32gmemalign16o14819220480181924_tensorptrf32gmemalign16o14819220480181924_0",
+     "cat": "kernel",
+     "t_us": 13.97,
+     "dur_us": 221.63,
+     "grid": [
+      262144,
+      1,
+      1
+     ],
+     "block": [
+      64,
+      1,
+      1
+     ],
+     "registers per thread": 22,
+     "shared memory": 0,
+     "blocks per SM": 1985.939453,
+     "warps per SM": 3971.878906,
+     "est. achieved occupancy %": 100,
+     "stream": 7,
+     "device": 0
+    }
+   ],
+   "n_gpu_kernels": 1,
+   "gpu_kernel_us": 221.63
+  },
+  "cute_v4_t64#3": {
+   "cpu_us": 15.31,
+   "launch_calls": [
+    "cudaLaunchKernelExC"
+   ],
+   "gpu": [
+    {
+     "name": "kernel_cutlass_muladd_kernel_tensorptrf32gmemalign16o14819220480181924_tensorptrf32gmemalign16o14819220480181924_tensorptrf32gmemalign16o14819220480181924_0",
+     "cat": "kernel",
+     "t_us": 13.56,
+     "dur_us": 221.6,
+     "grid": [
+      262144,
+      1,
+      1
+     ],
+     "block": [
+      64,
+      1,
+      1
+     ],
+     "registers per thread": 22,
+     "shared memory": 0,
+     "blocks per SM": 1985.939453,
+     "warps per SM": 3971.878906,
+     "est. achieved occupancy %": 100,
+     "stream": 7,
+     "device": 0
+    }
+   ],
+   "n_gpu_kernels": 1,
+   "gpu_kernel_us": 221.6
+  },
+  "cute_v4_t128#1": {
+   "cpu_us": 21.06,
+   "launch_calls": [
+    "cudaLaunchKernelExC"
+   ],
+   "gpu": [
+    {
+     "name": "kernel_cutlass_muladd_kernel_tensorptrf32gmemalign16o14819220480181924_tensorptrf32gmemalign16o14819220480181924_tensorptrf32gmemalign16o14819220480181924_0",
+     "cat": "kernel",
+     "t_us": 18.44,
+     "dur_us": 221.47,
+     "grid": [
+      131072,
+      1,
+      1
+     ],
+     "block": [
+      128,
+      1,
+      1
+     ],
+     "registers per thread": 22,
+     "shared memory": 0,
+     "blocks per SM": 992.969727,
+     "warps per SM": 3971.878906,
+     "est. achieved occupancy %": 100,
+     "stream": 7,
+     "device": 0
+    }
+   ],
+   "n_gpu_kernels": 1,
+   "gpu_kernel_us": 221.47
+  },
+  "cute_v4_t128#2": {
+   "cpu_us": 13.7,
+   "launch_calls": [
+    "cudaLaunchKernelExC"
+   ],
+   "gpu": [
+    {
+     "name": "kernel_cutlass_muladd_kernel_tensorptrf32gmemalign16o14819220480181924_tensorptrf32gmemalign16o14819220480181924_tensorptrf32gmemalign16o14819220480181924_0",
+     "cat": "kernel",
+     "t_us": 12.49,
+     "dur_us": 221.76,
+     "grid": [
+      131072,
+      1,
+      1
+     ],
+     "block": [
+      128,
+      1,
+      1
+     ],
+     "registers per thread": 22,
+     "shared memory": 0,
+     "blocks per SM": 992.969727,
+     "warps per SM": 3971.878906,
+     "est. achieved occupancy %": 100,
+     "stream": 7,
+     "device": 0
+    }
+   ],
+   "n_gpu_kernels": 1,
+   "gpu_kernel_us": 221.76
+  },
+  "cute_v4_t128#3": {
+   "cpu_us": 12.68,
+   "launch_calls": [
+    "cudaLaunchKernelExC"
+   ],
+   "gpu": [
+    {
+     "name": "kernel_cutlass_muladd_kernel_tensorptrf32gmemalign16o14819220480181924_tensorptrf32gmemalign16o14819220480181924_tensorptrf32gmemalign16o14819220480181924_0",
+     "cat": "kernel",
+     "t_us": 11.58,
+     "dur_us": 221.89,
+     "grid": [
+      131072,
+      1,
+      1
+     ],
+     "block": [
+      128,
+      1,
+      1
+     ],
+     "registers per thread": 22,
+     "shared memory": 0,
+     "blocks per SM": 992.969727,
+     "warps per SM": 3971.878906,
+     "est. achieved occupancy %": 100,
+     "stream": 7,
+     "device": 0
+    }
+   ],
+   "n_gpu_kernels": 1,
+   "gpu_kernel_us": 221.89
+  },
+  "cute_v4_t512#1": {
+   "cpu_us": 18.55,
+   "launch_calls": [
+    "cudaLaunchKernelExC"
+   ],
+   "gpu": [
+    {
+     "name": "kernel_cutlass_muladd_kernel_tensorptrf32gmemalign16o14819220480181924_tensorptrf32gmemalign16o14819220480181924_tensorptrf32gmemalign16o14819220480181924_0",
+     "cat": "kernel",
+     "t_us": 16.82,
+     "dur_us": 222.69,
+     "grid": [
+      32768,
+      1,
+      1
+     ],
+     "block": [
+      512,
+      1,
+      1
+     ],
+     "registers per thread": 22,
+     "shared memory": 0,
+     "blocks per SM": 248.242432,
+     "warps per SM": 3971.878906,
+     "est. achieved occupancy %": 100,
+     "stream": 7,
+     "device": 0
+    }
+   ],
+   "n_gpu_kernels": 1,
+   "gpu_kernel_us": 222.69
+  },
+  "cute_v4_t512#2": {
+   "cpu_us": 17.12,
+   "launch_calls": [
+    "cudaLaunchKernelExC"
+   ],
+   "gpu": [
+    {
+     "name": "kernel_cutlass_muladd_kernel_tensorptrf32gmemalign16o14819220480181924_tensorptrf32gmemalign16o14819220480181924_tensorptrf32gmemalign16o14819220480181924_0",
+     "cat": "kernel",
+     "t_us": 15.24,
+     "dur_us": 221.92,
+     "grid": [
+      32768,
+      1,
+      1
+     ],
+     "block": [
+      512,
+      1,
+      1
+     ],
+     "registers per thread": 22,
+     "shared memory": 0,
+     "blocks per SM": 248.242432,
+     "warps per SM": 3971.878906,
+     "est. achieved occupancy %": 100,
+     "stream": 7,
+     "device": 0
+    }
+   ],
+   "n_gpu_kernels": 1,
+   "gpu_kernel_us": 221.92
+  },
+  "cute_v4_t512#3": {
+   "cpu_us": 13.35,
+   "launch_calls": [
+    "cudaLaunchKernelExC"
+   ],
+   "gpu": [
+    {
+     "name": "kernel_cutlass_muladd_kernel_tensorptrf32gmemalign16o14819220480181924_tensorptrf32gmemalign16o14819220480181924_tensorptrf32gmemalign16o14819220480181924_0",
+     "cat": "kernel",
+     "t_us": 12.07,
+     "dur_us": 221.19,
+     "grid": [
+      32768,
+      1,
+      1
+     ],
+     "block": [
+      512,
+      1,
+      1
+     ],
+     "registers per thread": 22,
+     "shared memory": 0,
+     "blocks per SM": 248.242432,
+     "warps per SM": 3971.878906,
+     "est. achieved occupancy %": 100,
+     "stream": 7,
+     "device": 0
+    }
+   ],
+   "n_gpu_kernels": 1,
+   "gpu_kernel_us": 221.19
+  },
+  "cute_v4_t1024#1": {
+   "cpu_us": 19.44,
+   "launch_calls": [
+    "cudaLaunchKernelExC"
+   ],
+   "gpu": [
+    {
+     "name": "kernel_cutlass_muladd_kernel_tensorptrf32gmemalign16o14819220480181924_tensorptrf32gmemalign16o14819220480181924_tensorptrf32gmemalign16o14819220480181924_0",
+     "cat": "kernel",
+     "t_us": 17.54,
+     "dur_us": 223.46,
+     "grid": [
+      16384,
+      1,
+      1
+     ],
+     "block": [
+      1024,
+      1,
+      1
+     ],
+     "registers per thread": 22,
+     "shared memory": 0,
+     "blocks per SM": 124.121216,
+     "warps per SM": 3971.878906,
+     "est. achieved occupancy %": 100,
+     "stream": 7,
+     "device": 0
+    }
+   ],
+   "n_gpu_kernels": 1,
+   "gpu_kernel_us": 223.46
+  },
+  "cute_v4_t1024#2": {
+   "cpu_us": 12.48,
+   "launch_calls": [
+    "cudaLaunchKernelExC"
+   ],
+   "gpu": [
+    {
+     "name": "kernel_cutlass_muladd_kernel_tensorptrf32gmemalign16o14819220480181924_tensorptrf32gmemalign16o14819220480181924_tensorptrf32gmemalign16o14819220480181924_0",
+     "cat": "kernel",
+     "t_us": 11.47,
+     "dur_us": 220.19,
+     "grid": [
+      16384,
+      1,
+      1
+     ],
+     "block": [
+      1024,
+      1,
+      1
+     ],
+     "registers per thread": 22,
+     "shared memory": 0,
+     "blocks per SM": 124.121216,
+     "warps per SM": 3971.878906,
+     "est. achieved occupancy %": 100,
+     "stream": 7,
+     "device": 0
+    }
+   ],
+   "n_gpu_kernels": 1,
+   "gpu_kernel_us": 220.19
+  },
+  "cute_v4_t1024#3": {
+   "cpu_us": 18.14,
+   "launch_calls": [
+    "cudaLaunchKernelExC"
+   ],
+   "gpu": [
+    {
+     "name": "kernel_cutlass_muladd_kernel_tensorptrf32gmemalign16o14819220480181924_tensorptrf32gmemalign16o14819220480181924_tensorptrf32gmemalign16o14819220480181924_0",
+     "cat": "kernel",
+     "t_us": 15.69,
+     "dur_us": 222.53,
+     "grid": [
+      16384,
+      1,
+      1
+     ],
+     "block": [
+      1024,
+      1,
+      1
+     ],
+     "registers per thread": 22,
+     "shared memory": 0,
+     "blocks per SM": 124.121216,
+     "warps per SM": 3971.878906,
+     "est. achieved occupancy %": 100,
+     "stream": 7,
+     "device": 0
+    }
+   ],
+   "n_gpu_kernels": 1,
+   "gpu_kernel_us": 222.53
+  },
+  "cute_v8_t128#1": {
+   "cpu_us": 18.61,
+   "launch_calls": [
+    "cudaLaunchKernelExC"
+   ],
+   "gpu": [
+    {
+     "name": "kernel_cutlass_muladd_kernel_tensorptrf32gmemalign16o18819210240181928_tensorptrf32gmemalign16o18819210240181928_tensorptrf32gmemalign16o18819210240181928_0",
+     "cat": "kernel",
+     "t_us": 16.67,
+     "dur_us": 223.01,
+     "grid": [
+      65536,
+      1,
+      1
+     ],
+     "block": [
+      128,
+      1,
+      1
+     ],
+     "registers per thread": 26,
+     "shared memory": 0,
+     "blocks per SM": 496.484863,
+     "warps per SM": 1985.939453,
+     "est. achieved occupancy %": 100,
+     "stream": 7,
+     "device": 0
+    }
+   ],
+   "n_gpu_kernels": 1,
+   "gpu_kernel_us": 223.01
+  },
+  "cute_v8_t128#2": {
+   "cpu_us": 12.84,
+   "launch_calls": [
+    "cudaLaunchKernelExC"
+   ],
+   "gpu": [
+    {
+     "name": "kernel_cutlass_muladd_kernel_tensorptrf32gmemalign16o18819210240181928_tensorptrf32gmemalign16o18819210240181928_tensorptrf32gmemalign16o18819210240181928_0",
+     "cat": "kernel",
+     "t_us": 11.51,
+     "dur_us": 225.0,
+     "grid": [
+      65536,
+      1,
+      1
+     ],
+     "block": [
+      128,
+      1,
+      1
+     ],
+     "registers per thread": 26,
+     "shared memory": 0,
+     "blocks per SM": 496.484863,
+     "warps per SM": 1985.939453,
+     "est. achieved occupancy %": 100,
+     "stream": 7,
+     "device": 0
+    }
+   ],
+   "n_gpu_kernels": 1,
+   "gpu_kernel_us": 225.0
+  },
+  "cute_v8_t128#3": {
+   "cpu_us": 12.61,
+   "launch_calls": [
+    "cudaLaunchKernelExC"
+   ],
+   "gpu": [
+    {
+     "name": "kernel_cutlass_muladd_kernel_tensorptrf32gmemalign16o18819210240181928_tensorptrf32gmemalign16o18819210240181928_tensorptrf32gmemalign16o18819210240181928_0",
+     "cat": "kernel",
+     "t_us": 11.16,
+     "dur_us": 223.91,
+     "grid": [
+      65536,
+      1,
+      1
+     ],
+     "block": [
+      128,
+      1,
+      1
+     ],
+     "registers per thread": 26,
+     "shared memory": 0,
+     "blocks per SM": 496.484863,
+     "warps per SM": 1985.939453,
+     "est. achieved occupancy %": 100,
+     "stream": 7,
+     "device": 0
+    }
+   ],
+   "n_gpu_kernels": 1,
+   "gpu_kernel_us": 223.91
+  },
+  "cute_v4_t256_b1#1": {
+   "cpu_us": 23.61,
+   "launch_calls": [
+    "cudaLaunchKernelExC"
+   ],
+   "gpu": [
+    {
+     "name": "kernel_cutlass_muladd_loop_kernel_tensorptrf32gmemalign16o14819220480181924_tensorptrf32gmemalign16o14819220480181924_tensorptrf32gmemalign16o14819220480181924_0",
+     "cat": "kernel",
+     "t_us": 19.98,
+     "dur_us": 31385.12,
+     "grid": [
+      1,
+      1,
+      1
+     ],
+     "block": [
+      256,
+      1,
+      1
+     ],
+     "registers per thread": 28,
+     "shared memory": 0,
+     "blocks per SM": 0.007576,
+     "warps per SM": 0.060606,
+     "est. achieved occupancy %": 0,
+     "stream": 7,
+     "device": 0
+    }
+   ],
+   "n_gpu_kernels": 1,
+   "gpu_kernel_us": 31385.12
+  },
+  "cute_v4_t256_b1#2": {
+   "cpu_us": 71.83,
+   "launch_calls": [
+    "cudaLaunchKernelExC"
+   ],
+   "gpu": [
+    {
+     "name": "kernel_cutlass_muladd_loop_kernel_tensorptrf32gmemalign16o14819220480181924_tensorptrf32gmemalign16o14819220480181924_tensorptrf32gmemalign16o14819220480181924_0",
+     "cat": "kernel",
+     "t_us": 60.47,
+     "dur_us": 31357.56,
+     "grid": [
+      1,
+      1,
+      1
+     ],
+     "block": [
+      256,
+      1,
+      1
+     ],
+     "registers per thread": 28,
+     "shared memory": 0,
+     "blocks per SM": 0.007576,
+     "warps per SM": 0.060606,
+     "est. achieved occupancy %": 0,
+     "stream": 7,
+     "device": 0
+    }
+   ],
+   "n_gpu_kernels": 1,
+   "gpu_kernel_us": 31357.56
+  },
+  "cute_v4_t256_b1#3": {
+   "cpu_us": 49.19,
+   "launch_calls": [
+    "cudaLaunchKernelExC"
+   ],
+   "gpu": [
+    {
+     "name": "kernel_cutlass_muladd_loop_kernel_tensorptrf32gmemalign16o14819220480181924_tensorptrf32gmemalign16o14819220480181924_tensorptrf32gmemalign16o14819220480181924_0",
+     "cat": "kernel",
+     "t_us": 40.77,
+     "dur_us": 31368.51,
+     "grid": [
+      1,
+      1,
+      1
+     ],
+     "block": [
+      256,
+      1,
+      1
+     ],
+     "registers per thread": 28,
+     "shared memory": 0,
+     "blocks per SM": 0.007576,
+     "warps per SM": 0.060606,
+     "est. achieved occupancy %": 0,
+     "stream": 7,
+     "device": 0
+    }
+   ],
+   "n_gpu_kernels": 1,
+   "gpu_kernel_us": 31368.51
+  },
+  "cute_v4_t256_b132#1": {
+   "cpu_us": 47.66,
+   "launch_calls": [
+    "cudaLaunchKernelExC"
+   ],
+   "gpu": [
+    {
+     "name": "kernel_cutlass_muladd_loop_kernel_tensorptrf32gmemalign16o14819220480181924_tensorptrf32gmemalign16o14819220480181924_tensorptrf32gmemalign16o14819220480181924_0",
+     "cat": "kernel",
+     "t_us": 41.28,
+     "dur_us": 355.4,
+     "grid": [
+      132,
+      1,
+      1
+     ],
+     "block": [
+      256,
+      1,
+      1
+     ],
+     "registers per thread": 30,
+     "shared memory": 0,
+     "blocks per SM": 1.0,
+     "warps per SM": 8.0,
+     "est. achieved occupancy %": 13,
+     "stream": 7,
+     "device": 0
+    }
+   ],
+   "n_gpu_kernels": 1,
+   "gpu_kernel_us": 355.4
+  },
+  "cute_v4_t256_b132#2": {
+   "cpu_us": 16.94,
+   "launch_calls": [
+    "cudaLaunchKernelExC"
+   ],
+   "gpu": [
+    {
+     "name": "kernel_cutlass_muladd_loop_kernel_tensorptrf32gmemalign16o14819220480181924_tensorptrf32gmemalign16o14819220480181924_tensorptrf32gmemalign16o14819220480181924_0",
+     "cat": "kernel",
+     "t_us": 15.3,
+     "dur_us": 353.96,
+     "grid": [
+      132,
+      1,
+      1
+     ],
+     "block": [
+      256,
+      1,
+      1
+     ],
+     "registers per thread": 30,
+     "shared memory": 0,
+     "blocks per SM": 1.0,
+     "warps per SM": 8.0,
+     "est. achieved occupancy %": 13,
+     "stream": 7,
+     "device": 0
+    }
+   ],
+   "n_gpu_kernels": 1,
+   "gpu_kernel_us": 353.96
+  },
+  "cute_v4_t256_b132#3": {
+   "cpu_us": 16.77,
+   "launch_calls": [
+    "cudaLaunchKernelExC"
+   ],
+   "gpu": [
+    {
+     "name": "kernel_cutlass_muladd_loop_kernel_tensorptrf32gmemalign16o14819220480181924_tensorptrf32gmemalign16o14819220480181924_tensorptrf32gmemalign16o14819220480181924_0",
+     "cat": "kernel",
+     "t_us": 14.75,
+     "dur_us": 354.28,
+     "grid": [
+      132,
+      1,
+      1
+     ],
+     "block": [
+      256,
+      1,
+      1
+     ],
+     "registers per thread": 30,
+     "shared memory": 0,
+     "blocks per SM": 1.0,
+     "warps per SM": 8.0,
+     "est. achieved occupancy %": 13,
+     "stream": 7,
+     "device": 0
+    }
+   ],
+   "n_gpu_kernels": 1,
+   "gpu_kernel_us": 354.28
+  },
+  "cute_v4_t256_b1056#1": {
+   "cpu_us": 23.78,
+   "launch_calls": [
+    "cudaLaunchKernelExC"
+   ],
+   "gpu": [
+    {
+     "name": "kernel_cutlass_muladd_loop_kernel_tensorptrf32gmemalign16o14819220480181924_tensorptrf32gmemalign16o14819220480181924_tensorptrf32gmemalign16o14819220480181924_0",
+     "cat": "kernel",
+     "t_us": 21.51,
+     "dur_us": 227.43,
+     "grid": [
+      1056,
+      1,
+      1
+     ],
+     "block": [
+      256,
+      1,
+      1
+     ],
+     "registers per thread": 28,
+     "shared memory": 0,
+     "blocks per SM": 8.0,
+     "warps per SM": 64.0,
+     "est. achieved occupancy %": 100,
+     "stream": 7,
+     "device": 0
+    }
+   ],
+   "n_gpu_kernels": 1,
+   "gpu_kernel_us": 227.43
+  },
+  "cute_v4_t256_b1056#2": {
+   "cpu_us": 26.51,
+   "launch_calls": [
+    "cudaLaunchKernelExC"
+   ],
+   "gpu": [
+    {
+     "name": "kernel_cutlass_muladd_loop_kernel_tensorptrf32gmemalign16o14819220480181924_tensorptrf32gmemalign16o14819220480181924_tensorptrf32gmemalign16o14819220480181924_0",
+     "cat": "kernel",
+     "t_us": 24.08,
+     "dur_us": 231.68,
+     "grid": [
+      1056,
+      1,
+      1
+     ],
+     "block": [
+      256,
+      1,
+      1
+     ],
+     "registers per thread": 28,
+     "shared memory": 0,
+     "blocks per SM": 8.0,
+     "warps per SM": 64.0,
+     "est. achieved occupancy %": 100,
+     "stream": 7,
+     "device": 0
+    }
+   ],
+   "n_gpu_kernels": 1,
+   "gpu_kernel_us": 231.68
+  },
+  "cute_v4_t256_b1056#3": {
+   "cpu_us": 14.84,
+   "launch_calls": [
+    "cudaLaunchKernelExC"
+   ],
+   "gpu": [
+    {
+     "name": "kernel_cutlass_muladd_loop_kernel_tensorptrf32gmemalign16o14819220480181924_tensorptrf32gmemalign16o14819220480181924_tensorptrf32gmemalign16o14819220480181924_0",
+     "cat": "kernel",
+     "t_us": 13.34,
+     "dur_us": 233.28,
+     "grid": [
+      1056,
+      1,
+      1
+     ],
+     "block": [
+      256,
+      1,
+      1
+     ],
+     "registers per thread": 28,
+     "shared memory": 0,
+     "blocks per SM": 8.0,
+     "warps per SM": 64.0,
+     "est. achieved occupancy %": 100,
+     "stream": 7,
+     "device": 0
+    }
+   ],
+   "n_gpu_kernels": 1,
+   "gpu_kernel_us": 233.28
+  }
+ },
+ "trace_tiny": {
+  "model_eager#1": {
+   "cpu_us": 159.91,
+   "launch_calls": [
+    "cudaLaunchKernel",
+    "cudaLaunchKernel"
+   ],
+   "gpu": [
+    {
+     "name": "void at::native::vectorized_elementwise_kernel<4, at::native::BinaryFunctor<float, float, float, at::native::binary_internal::MulFunctor<float> >, std::array<char*, 3ul> >(int, at::native::BinaryFunctor<float, float, float, at::native::bina",
+     "cat": "kernel",
+     "t_us": 98.3,
+     "dur_us": 1.15,
+     "grid": [
+      1,
+      1,
+      1
+     ],
+     "block": [
+      128,
+      1,
+      1
+     ],
+     "registers per thread": 32,
+     "shared memory": 0,
+     "blocks per SM": 0.007576,
+     "warps per SM": 0.030303,
+     "est. achieved occupancy %": 0,
+     "stream": 7,
+     "device": 0
+    },
+    {
+     "name": "void at::native::vectorized_elementwise_kernel<4, at::native::CUDAFunctorOnSelf_add<float>, std::array<char*, 2ul> >(int, at::native::CUDAFunctorOnSelf_add<float>, std::array<char*, 2ul>)",
+     "cat": "kernel",
+     "t_us": 141.05,
+     "dur_us": 1.15,
+     "grid": [
+      1,
+      1,
+      1
+     ],
+     "block": [
+      128,
+      1,
+      1
+     ],
+     "registers per thread": 32,
+     "shared memory": 0,
+     "blocks per SM": 0.007576,
+     "warps per SM": 0.030303,
+     "est. achieved occupancy %": 0,
+     "stream": 7,
+     "device": 0
+    }
+   ],
+   "n_gpu_kernels": 2,
+   "gpu_kernel_us": 2.3
+  },
+  "model_eager#2": {
+   "cpu_us": 43.11,
+   "launch_calls": [
+    "cudaLaunchKernel",
+    "cudaLaunchKernel"
+   ],
+   "gpu": [
+    {
+     "name": "void at::native::vectorized_elementwise_kernel<4, at::native::BinaryFunctor<float, float, float, at::native::binary_internal::MulFunctor<float> >, std::array<char*, 3ul> >(int, at::native::BinaryFunctor<float, float, float, at::native::bina",
+     "cat": "kernel",
+     "t_us": 22.08,
+     "dur_us": 0.99,
+     "grid": [
+      1,
+      1,
+      1
+     ],
+     "block": [
+      128,
+      1,
+      1
+     ],
+     "registers per thread": 32,
+     "shared memory": 0,
+     "blocks per SM": 0.007576,
+     "warps per SM": 0.030303,
+     "est. achieved occupancy %": 0,
+     "stream": 7,
+     "device": 0
+    },
+    {
+     "name": "void at::native::vectorized_elementwise_kernel<4, at::native::CUDAFunctorOnSelf_add<float>, std::array<char*, 2ul> >(int, at::native::CUDAFunctorOnSelf_add<float>, std::array<char*, 2ul>)",
+     "cat": "kernel",
+     "t_us": 35.13,
+     "dur_us": 0.99,
+     "grid": [
+      1,
+      1,
+      1
+     ],
+     "block": [
+      128,
+      1,
+      1
+     ],
+     "registers per thread": 32,
+     "shared memory": 0,
+     "blocks per SM": 0.007576,
+     "warps per SM": 0.030303,
+     "est. achieved occupancy %": 0,
+     "stream": 7,
+     "device": 0
+    }
+   ],
+   "n_gpu_kernels": 2,
+   "gpu_kernel_us": 1.98
+  },
+  "model_eager#3": {
+   "cpu_us": 34.98,
+   "launch_calls": [
+    "cudaLaunchKernel",
+    "cudaLaunchKernel"
+   ],
+   "gpu": [
+    {
+     "name": "void at::native::vectorized_elementwise_kernel<4, at::native::BinaryFunctor<float, float, float, at::native::binary_internal::MulFunctor<float> >, std::array<char*, 3ul> >(int, at::native::BinaryFunctor<float, float, float, at::native::bina",
+     "cat": "kernel",
+     "t_us": 17.02,
+     "dur_us": 1.02,
+     "grid": [
+      1,
+      1,
+      1
+     ],
+     "block": [
+      128,
+      1,
+      1
+     ],
+     "registers per thread": 32,
+     "shared memory": 0,
+     "blocks per SM": 0.007576,
+     "warps per SM": 0.030303,
+     "est. achieved occupancy %": 0,
+     "stream": 7,
+     "device": 0
+    },
+    {
+     "name": "void at::native::vectorized_elementwise_kernel<4, at::native::CUDAFunctorOnSelf_add<float>, std::array<char*, 2ul> >(int, at::native::CUDAFunctorOnSelf_add<float>, std::array<char*, 2ul>)",
+     "cat": "kernel",
+     "t_us": 28.54,
+     "dur_us": 1.02,
+     "grid": [
+      1,
+      1,
+      1
+     ],
+     "block": [
+      128,
+      1,
+      1
+     ],
+     "registers per thread": 32,
+     "shared memory": 0,
+     "blocks per SM": 0.007576,
+     "warps per SM": 0.030303,
+     "est. achieved occupancy %": 0,
+     "stream": 7,
+     "device": 0
+    }
+   ],
+   "n_gpu_kernels": 2,
+   "gpu_kernel_us": 2.04
+  },
+  "model_cute_op#1": {
+   "cpu_us": 261.56,
+   "launch_calls": [
+    "cudaLaunchKernelExC"
+   ],
+   "gpu": [
+    {
+     "name": "kernel_cutlass_muladd_kernel_tensorptrf32gmemalign16o14110100_tensorptrf32gmemalign16o14110100_tensorptrf32gmemalign16o14110100_0",
+     "cat": "kernel",
+     "t_us": 228.64,
+     "dur_us": 0.86,
+     "grid": [
+      1,
+      1,
+      1
+     ],
+     "block": [
+      1,
+      1,
+      1
+     ],
+     "registers per thread": 18,
+     "shared memory": 0,
+     "blocks per SM": 0.007576,
+     "warps per SM": 0.000237,
+     "est. achieved occupancy %": 0,
+     "stream": 7,
+     "device": 0
+    }
+   ],
+   "n_gpu_kernels": 1,
+   "gpu_kernel_us": 0.86
+  },
+  "model_cute_op#2": {
+   "cpu_us": 120.37,
+   "launch_calls": [
+    "cudaLaunchKernelExC"
+   ],
+   "gpu": [
+    {
+     "name": "kernel_cutlass_muladd_kernel_tensorptrf32gmemalign16o14110100_tensorptrf32gmemalign16o14110100_tensorptrf32gmemalign16o14110100_0",
+     "cat": "kernel",
+     "t_us": 99.1,
+     "dur_us": 0.86,
+     "grid": [
+      1,
+      1,
+      1
+     ],
+     "block": [
+      1,
+      1,
+      1
+     ],
+     "registers per thread": 18,
+     "shared memory": 0,
+     "blocks per SM": 0.007576,
+     "warps per SM": 0.000237,
+     "est. achieved occupancy %": 0,
+     "stream": 7,
+     "device": 0
+    }
+   ],
+   "n_gpu_kernels": 1,
+   "gpu_kernel_us": 0.86
+  },
+  "model_cute_op#3": {
+   "cpu_us": 107.74,
+   "launch_calls": [
+    "cudaLaunchKernelExC"
+   ],
+   "gpu": [
+    {
+     "name": "kernel_cutlass_muladd_kernel_tensorptrf32gmemalign16o14110100_tensorptrf32gmemalign16o14110100_tensorptrf32gmemalign16o14110100_0",
+     "cat": "kernel",
+     "t_us": 87.93,
+     "dur_us": 0.86,
+     "grid": [
+      1,
+      1,
+      1
+     ],
+     "block": [
+      1,
+      1,
+      1
+     ],
+     "registers per thread": 18,
+     "shared memory": 0,
+     "blocks per SM": 0.007576,
+     "warps per SM": 0.000237,
+     "est. achieved occupancy %": 0,
+     "stream": 7,
+     "device": 0
+    }
+   ],
+   "n_gpu_kernels": 1,
+   "gpu_kernel_us": 0.86
+  },
+  "model_cuda_cpp#1": {
+   "cpu_us": 46.23,
+   "launch_calls": [
+    "cudaLaunchKernel"
+   ],
+   "gpu": [
+    {
+     "name": "muladd_kernel(long, float const*, float const*, float, float*)",
+     "cat": "kernel",
+     "t_us": 37.07,
+     "dur_us": 0.86,
+     "grid": [
+      1,
+      1,
+      1
+     ],
+     "block": [
+      256,
+      1,
+      1
+     ],
+     "registers per thread": 16,
+     "shared memory": 0,
+     "blocks per SM": 0.007576,
+     "warps per SM": 0.060606,
+     "est. achieved occupancy %": 0,
+     "stream": 7,
+     "device": 0
+    }
+   ],
+   "n_gpu_kernels": 1,
+   "gpu_kernel_us": 0.86
+  },
+  "model_cuda_cpp#2": {
+   "cpu_us": 17.9,
+   "launch_calls": [
+    "cudaLaunchKernel"
+   ],
+   "gpu": [
+    {
+     "name": "muladd_kernel(long, float const*, float const*, float, float*)",
+     "cat": "kernel",
+     "t_us": 14.46,
+     "dur_us": 0.86,
+     "grid": [
+      1,
+      1,
+      1
+     ],
+     "block": [
+      256,
+      1,
+      1
+     ],
+     "registers per thread": 16,
+     "shared memory": 0,
+     "blocks per SM": 0.007576,
+     "warps per SM": 0.060606,
+     "est. achieved occupancy %": 0,
+     "stream": 7,
+     "device": 0
+    }
+   ],
+   "n_gpu_kernels": 1,
+   "gpu_kernel_us": 0.86
+  },
+  "model_cuda_cpp#3": {
+   "cpu_us": 16.44,
+   "launch_calls": [
+    "cudaLaunchKernel"
+   ],
+   "gpu": [
+    {
+     "name": "muladd_kernel(long, float const*, float const*, float, float*)",
+     "cat": "kernel",
+     "t_us": 13.16,
+     "dur_us": 0.86,
+     "grid": [
+      1,
+      1,
+      1
+     ],
+     "block": [
+      256,
+      1,
+      1
+     ],
+     "registers per thread": 16,
+     "shared memory": 0,
+     "blocks per SM": 0.007576,
+     "warps per SM": 0.060606,
+     "est. achieved occupancy %": 0,
+     "stream": 7,
+     "device": 0
+    }
+   ],
+   "n_gpu_kernels": 1,
+   "gpu_kernel_us": 0.86
+  },
+  "cute_v4_t1#1": {
+   "cpu_us": 26.58,
+   "launch_calls": [
+    "cudaLaunchKernelExC"
+   ],
+   "gpu": [
+    {
+     "name": "kernel_cutlass_muladd_kernel_tensorptrf32gmemalign16o14110100_tensorptrf32gmemalign16o14110100_tensorptrf32gmemalign16o14110100_0",
+     "cat": "kernel",
+     "t_us": 23.65,
+     "dur_us": 0.9,
+     "grid": [
+      1,
+      1,
+      1
+     ],
+     "block": [
+      1,
+      1,
+      1
+     ],
+     "registers per thread": 18,
+     "shared memory": 0,
+     "blocks per SM": 0.007576,
+     "warps per SM": 0.000237,
+     "est. achieved occupancy %": 0,
+     "stream": 7,
+     "device": 0
+    }
+   ],
+   "n_gpu_kernels": 1,
+   "gpu_kernel_us": 0.9
+  },
+  "cute_v4_t1#2": {
+   "cpu_us": 14.23,
+   "launch_calls": [
+    "cudaLaunchKernelExC"
+   ],
+   "gpu": [
+    {
+     "name": "kernel_cutlass_muladd_kernel_tensorptrf32gmemalign16o14110100_tensorptrf32gmemalign16o14110100_tensorptrf32gmemalign16o14110100_0",
+     "cat": "kernel",
+     "t_us": 12.33,
+     "dur_us": 0.86,
+     "grid": [
+      1,
+      1,
+      1
+     ],
+     "block": [
+      1,
+      1,
+      1
+     ],
+     "registers per thread": 18,
+     "shared memory": 0,
+     "blocks per SM": 0.007576,
+     "warps per SM": 0.000237,
+     "est. achieved occupancy %": 0,
+     "stream": 7,
+     "device": 0
+    }
+   ],
+   "n_gpu_kernels": 1,
+   "gpu_kernel_us": 0.86
+  },
+  "cute_v4_t1#3": {
+   "cpu_us": 13.21,
+   "launch_calls": [
+    "cudaLaunchKernelExC"
+   ],
+   "gpu": [
+    {
+     "name": "kernel_cutlass_muladd_kernel_tensorptrf32gmemalign16o14110100_tensorptrf32gmemalign16o14110100_tensorptrf32gmemalign16o14110100_0",
+     "cat": "kernel",
+     "t_us": 11.48,
+     "dur_us": 0.86,
+     "grid": [
+      1,
+      1,
+      1
+     ],
+     "block": [
+      1,
+      1,
+      1
+     ],
+     "registers per thread": 18,
+     "shared memory": 0,
+     "blocks per SM": 0.007576,
+     "warps per SM": 0.000237,
+     "est. achieved occupancy %": 0,
+     "stream": 7,
+     "device": 0
+    }
+   ],
+   "n_gpu_kernels": 1,
+   "gpu_kernel_us": 0.86
+  },
+  "cute_v1_t4#1": {
+   "cpu_us": 18.21,
+   "launch_calls": [
+    "cudaLaunchKernelExC"
+   ],
+   "gpu": [
+    {
+     "name": "kernel_cutlass_muladd_kernel_tensorptrf32gmemalign16o11140001_tensorptrf32gmemalign16o11140001_tensorptrf32gmemalign16o11140001_0",
+     "cat": "kernel",
+     "t_us": 15.41,
+     "dur_us": 0.86,
+     "grid": [
+      1,
+      1,
+      1
+     ],
+     "block": [
+      4,
+      1,
+      1
+     ],
+     "registers per thread": 16,
+     "shared memory": 0,
+     "blocks per SM": 0.007576,
+     "warps per SM": 0.000947,
+     "est. achieved occupancy %": 0,
+     "stream": 7,
+     "device": 0
+    }
+   ],
+   "n_gpu_kernels": 1,
+   "gpu_kernel_us": 0.86
+  },
+  "cute_v1_t4#2": {
+   "cpu_us": 14.36,
+   "launch_calls": [
+    "cudaLaunchKernelExC"
+   ],
+   "gpu": [
+    {
+     "name": "kernel_cutlass_muladd_kernel_tensorptrf32gmemalign16o11140001_tensorptrf32gmemalign16o11140001_tensorptrf32gmemalign16o11140001_0",
+     "cat": "kernel",
+     "t_us": 12.85,
+     "dur_us": 0.83,
+     "grid": [
+      1,
+      1,
+      1
+     ],
+     "block": [
+      4,
+      1,
+      1
+     ],
+     "registers per thread": 16,
+     "shared memory": 0,
+     "blocks per SM": 0.007576,
+     "warps per SM": 0.000947,
+     "est. achieved occupancy %": 0,
+     "stream": 7,
+     "device": 0
+    }
+   ],
+   "n_gpu_kernels": 1,
+   "gpu_kernel_us": 0.83
+  },
+  "cute_v1_t4#3": {
+   "cpu_us": 12.58,
+   "launch_calls": [
+    "cudaLaunchKernelExC"
+   ],
+   "gpu": [
+    {
+     "name": "kernel_cutlass_muladd_kernel_tensorptrf32gmemalign16o11140001_tensorptrf32gmemalign16o11140001_tensorptrf32gmemalign16o11140001_0",
+     "cat": "kernel",
+     "t_us": 11.06,
+     "dur_us": 0.83,
+     "grid": [
+      1,
+      1,
+      1
+     ],
+     "block": [
+      4,
+      1,
+      1
+     ],
+     "registers per thread": 16,
+     "shared memory": 0,
+     "blocks per SM": 0.007576,
+     "warps per SM": 0.000947,
+     "est. achieved occupancy %": 0,
+     "stream": 7,
+     "device": 0
+    }
+   ],
+   "n_gpu_kernels": 1,
+   "gpu_kernel_us": 0.83
+  }
+ }
+}

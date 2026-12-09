@@ -1,0 +1,9 @@
+step	rc	seconds	gpu	log
+wait_gpus	0	110.5	-	logs/wait_gpus.log
+host_env	0	2.8	-	logs/host_env.log
+pull	0	87.4	-	logs/pull.log
+container	0	2.9	-	logs/container.log
+cenv	0	162.0	0	logs/cenv.log
+op_profile	0	5.5	0	logs/op_profile.log
+prof_venv	0	10.9	0	logs/prof_venv.log
+op_rocprof	0	4.7	0	logs/op_rocprof.log

@@ -1,0 +1,94 @@
+Sliding Window Attention is enabled but not implemented for `sdpa`; unexpected results may be encountered.
+USDT:2026-12-08 04:14:10 1086:1086 SyncActivityProfilerHandler.cpp:39] profiler_start
+USDT:2026-12-08 04:14:10 1086:1086 SyncActivityProfilerHandler.cpp:46] profiler_stop
+千问2.5-7B 第 0 层，3 个 token，x 的形状 [1, 3, 3584]，设备 AMD Instinct MI300X VF
+其他 | RMSNorm | aten::to [1, 3, 3584]
+    GPU kernel void at::native::vectorized_elementwise_kernel<4, at::native::bfloat16tofloat32_copy_kerne  6.5 微秒
+其他 | RMSNorm | aten::pow [1, 3, 3584]
+    GPU kernel void at::native::vectorized_elementwise_kernel<4, at::native::(anonymous namespace)::pow_t  4.4 微秒
+其他 | RMSNorm | aten::mean [1, 3, 3584]
+    GPU kernel void at::native::reduce_kernel<512, 1, at::native::ReduceOp<float, at::native::MeanOps<flo  7.1 微秒
+加 | RMSNorm | aten::add [1, 3, 1]
+    GPU kernel void at::native::vectorized_elementwise_kernel<4, at::native::CUDAFunctorOnSelf_add<float>  3.3 微秒
+其他 | RMSNorm | aten::rsqrt [1, 3, 1]
+    GPU kernel void at::native::vectorized_elementwise_kernel<4, at::native::rsqrt_kernel_cuda(at::Tensor  4.6 微秒
+逐元素乘 | RMSNorm | aten::mul [1, 3, 3584] [1, 3, 1]
+    GPU kernel void at::native::elementwise_kernel_manual_unroll<128, 4, at::native::gpu_kernel_impl_noca  4.5 微秒
+其他 | RMSNorm | aten::to [1, 3, 3584]
+    GPU kernel void at::native::vectorized_elementwise_kernel<4, at::native::bfloat16_copy_kernel_cuda(at  5.3 微秒
+逐元素乘 | RMSNorm | aten::mul [3584] [1, 3, 3584]
+    GPU kernel void at::native::elementwise_kernel_manual_unroll<128, 8, at::native::gpu_kernel_impl_noca  5.3 微秒
+矩阵乘加 | q_proj | aten::linear [1, 3, 3584] [3584, 3584] [3584]
+    GPU kernel Cijk_Alik_Bljk_BBS_BH_Bias_HA_S_SAV_UserArgs_MT64x16x128_MI16x16x1_SN_LDSB1_AFC1_AFEM1_AFE  13.2 微秒
+矩阵乘加 | k_proj | aten::linear [1, 3, 3584] [512, 3584] [512]
+    GPU kernel Cijk_Alik_Bljk_BBS_BH_Bias_HA_S_SAV_UserArgs_MT16x16x256_MI16x16x1_SN_LDSB1_AFC1_AFEM1_AFE  9.7 微秒
+矩阵乘加 | v_proj | aten::linear [1, 3, 3584] [512, 3584] [512]
+    GPU kernel Cijk_Alik_Bljk_BBS_BH_Bias_HA_S_SAV_UserArgs_MT16x16x256_MI16x16x1_SN_LDSB1_AFC1_AFEM1_AFE  7.9 微秒
+逐元素乘 | RoPE | aten::mul [1, 28, 3, 128] [1, 1, 3, 128]
+    GPU kernel void at::native::elementwise_kernel_manual_unroll<128, 8, at::native::gpu_kernel_impl_noca  6.2 微秒
+其他 | RoPE | aten::neg [1, 28, 3, 64]
+    GPU kernel void at::native::elementwise_kernel_manual_unroll<128, 8, at::native::gpu_kernel_impl_noca  5.0 微秒
+其他 | RoPE | aten::cat 
+    GPU kernel void at::native::(anonymous namespace)::CatArrayBatchedCopy<at::native::(anonymous namespa  6.5 微秒
+逐元素乘 | RoPE | aten::mul [1, 28, 3, 128] [1, 1, 3, 128]
+    GPU kernel void at::native::elementwise_kernel_manual_unroll<128, 8, at::native::gpu_kernel_impl_noca  4.9 微秒
+加 | RoPE | aten::add [1, 28, 3, 128] [1, 28, 3, 128]
+    GPU kernel void at::native::elementwise_kernel_manual_unroll<128, 8, at::native::gpu_kernel_impl_noca  6.8 微秒
+逐元素乘 | RoPE | aten::mul [1, 4, 3, 128] [1, 1, 3, 128]
+    GPU kernel void at::native::elementwise_kernel_manual_unroll<128, 8, at::native::gpu_kernel_impl_noca  5.6 微秒
+其他 | RoPE | aten::neg [1, 4, 3, 64]
+    GPU kernel void at::native::elementwise_kernel_manual_unroll<128, 8, at::native::gpu_kernel_impl_noca  4.9 微秒
+其他 | RoPE | aten::cat 
+    GPU kernel void at::native::(anonymous namespace)::CatArrayBatchedCopy<at::native::(anonymous namespa  4.6 微秒
+逐元素乘 | RoPE | aten::mul [1, 4, 3, 128] [1, 1, 3, 128]
+    GPU kernel void at::native::elementwise_kernel_manual_unroll<128, 8, at::native::gpu_kernel_impl_noca  4.2 微秒
+加 | RoPE | aten::add [1, 4, 3, 128] [1, 4, 3, 128]
+    GPU kernel void at::native::elementwise_kernel_manual_unroll<128, 8, at::native::gpu_kernel_impl_noca  5.8 微秒
+其他 | 注意力层 | aten::contiguous [1, 28, 3, 128]
+    GPU kernel void at::native::elementwise_kernel_manual_unroll<128, 8, at::native::gpu_kernel_impl_noca  5.7 微秒
+注意力 | 注意力层 | aten::scaled_dot_product_attention [1, 28, 3, 128] [1, 28, 3, 128] [1, 28, 3, 128]
+    GPU kernel attn_fwd.kd  8.3 微秒
+    GPU kernel void at::native::vectorized_elementwise_kernel<4, at::native::FillFunctor<int>, std::array  3.8 微秒
+其他 | 注意力层 | aten::contiguous [1, 3, 28, 128]
+    GPU kernel void at::native::elementwise_kernel_manual_unroll<128, 8, at::native::gpu_kernel_impl_noca  5.5 微秒
+矩阵乘 | o_proj | aten::linear [1, 3, 3584] [3584, 3584]
+    GPU kernel Cijk_Alik_Bljk_BBS_BH_Bias_HA_S_SAV_UserArgs_MT64x16x128_MI16x16x1_SN_LDSB1_AFC1_AFEM1_AFE  12.7 微秒
+加 | 残差 | aten::add [1, 3, 3584] [1, 3, 3584]
+    GPU kernel void at::native::vectorized_elementwise_kernel<8, at::native::CUDAFunctor_add<c10::BFloat1  5.0 微秒
+其他 | RMSNorm | aten::to [1, 3, 3584]
+    GPU kernel void at::native::vectorized_elementwise_kernel<4, at::native::bfloat16tofloat32_copy_kerne  4.5 微秒
+其他 | RMSNorm | aten::pow [1, 3, 3584]
+    GPU kernel void at::native::vectorized_elementwise_kernel<4, at::native::(anonymous namespace)::pow_t  3.2 微秒
+其他 | RMSNorm | aten::mean [1, 3, 3584]
+    GPU kernel void at::native::reduce_kernel<512, 1, at::native::ReduceOp<float, at::native::MeanOps<flo  5.9 微秒
+加 | RMSNorm | aten::add [1, 3, 1]
+    GPU kernel void at::native::vectorized_elementwise_kernel<4, at::native::CUDAFunctorOnSelf_add<float>  2.7 微秒
+其他 | RMSNorm | aten::rsqrt [1, 3, 1]
+    GPU kernel void at::native::vectorized_elementwise_kernel<4, at::native::rsqrt_kernel_cuda(at::Tensor  3.6 微秒
+逐元素乘 | RMSNorm | aten::mul [1, 3, 3584] [1, 3, 1]
+    GPU kernel void at::native::elementwise_kernel_manual_unroll<128, 4, at::native::gpu_kernel_impl_noca  4.4 微秒
+其他 | RMSNorm | aten::to [1, 3, 3584]
+    GPU kernel void at::native::vectorized_elementwise_kernel<4, at::native::bfloat16_copy_kernel_cuda(at  4.6 微秒
+逐元素乘 | RMSNorm | aten::mul [3584] [1, 3, 3584]
+    GPU kernel void at::native::elementwise_kernel_manual_unroll<128, 8, at::native::gpu_kernel_impl_noca  4.4 微秒
+矩阵乘 | gate_proj | aten::linear [1, 3, 3584] [18944, 3584]
+    GPU kernel Cijk_Alik_Bljk_BBS_BH_Bias_HA_S_SAV_UserArgs_MT192x16x128_MI16x16x1_SN_LDSB1_AFC1_AFEM1_AF  48.3 微秒
+其他 | MLP | aten::silu [1, 3, 18944]
+    GPU kernel void at::native::vectorized_elementwise_kernel<8, at::native::(anonymous namespace)::silu_  8.1 微秒
+矩阵乘 | up_proj | aten::linear [1, 3, 3584] [18944, 3584]
+    GPU kernel Cijk_Alik_Bljk_BBS_BH_Bias_HA_S_SAV_UserArgs_MT192x16x128_MI16x16x1_SN_LDSB1_AFC1_AFEM1_AF  43.2 微秒
+逐元素乘 | MLP | aten::mul [1, 3, 18944] [1, 3, 18944]
+    GPU kernel void at::native::vectorized_elementwise_kernel<8, at::native::BinaryFunctor<c10::BFloat16,  4.4 微秒
+矩阵乘 | down_proj | aten::linear [1, 3, 18944] [3584, 18944]
+    GPU kernel Cijk_Alik_Bljk_BBS_BH_Bias_HA_S_SAV_UserArgs_MT64x16x128_MI16x16x1_SN_LDSB1_AFC1_AFEM1_AFE  37.8 微秒
+加 | 残差 | aten::add [1, 3, 3584] [1, 3, 3584]
+    GPU kernel void at::native::vectorized_elementwise_kernel<8, at::native::CUDAFunctor_add<c10::BFloat1  5.1 微秒
+矩阵乘：4 个算子，GPU 用时 141.9 微秒，占 40.9%
+其他：17 个算子，GPU 用时 89.9 微秒，占 25.9%
+逐元素乘：9 个算子，GPU 用时 43.9 微秒，占 12.6%
+矩阵乘加：3 个算子，GPU 用时 30.9 微秒，占 8.9%
+加：6 个算子，GPU 用时 28.7 微秒，占 8.3%
+注意力：1 个算子，GPU 用时 12.0 微秒，占 3.5%
+q_proj 第 0 个 token 第 0 个数：A 第 0 行 · W 第 0 行 = 0.2582，加 bias 0.4082 得 0.6664，存成 bf16 是 0.6680；层里算出 0.6680
+残差 第 0 个 token 第 0 个数：-0.0153 + 0.1162 = 0.1009，存成 bf16 是 0.1011；层里算出 0.1011
+输出形状 [1, 3, 3584] 第 0 个 token 的前 4 个数 [-0.0815, 0.084, 0.3496, -0.3047]

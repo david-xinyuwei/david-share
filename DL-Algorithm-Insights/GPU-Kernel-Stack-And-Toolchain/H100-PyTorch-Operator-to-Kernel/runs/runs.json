@@ -1,0 +1,109 @@
+{
+ "vm_size": "Standard_NC40ads_H100_v5",
+ "gpu": "1 x NVIDIA H100 NVL",
+ "region": "spaincentral",
+ "priority": "Regular",
+ "os_image": "Ubuntu 24.04 LTS",
+ "price_usd_per_hour": 9.074,
+ "price": "Linux pay-as-you-go list price, Azure Retail Prices API, effective 2024-05-01, read 2026-12-09",
+ "time_definition": "start request to the deallocated state read back; billing starts after the request",
+ "rounding": "minutes and cost of each run and of the total are computed from seconds and rounded once, so the rounded rows can add up to 0.01 more or less than the total",
+ "runs": [
+  {
+   "run": "2026-12-02_operator_and_fused_kernel",
+   "results": [
+    1,
+    2
+   ],
+   "segments": [
+    {
+     "start_request": "2026-12-02T23:14:23+08:00",
+     "deallocated_read": "2026-12-02T23:22:55+08:00"
+    }
+   ],
+   "seconds": 512,
+   "minutes": 8.53,
+   "cost_usd": 1.29
+  },
+  {
+   "run": "2026-12-03_cuda_graph_and_torch_compile",
+   "results": [
+    3
+   ],
+   "segments": [
+    {
+     "start_request": "2026-12-03T10:03:51+08:00",
+     "deallocated_read": "2026-12-03T10:09:42+08:00"
+    }
+   ],
+   "seconds": 351,
+   "minutes": 5.85,
+   "cost_usd": 0.88
+  },
+  {
+   "run": "2026-12-03_cute_dsl_kernel_shapes",
+   "results": [
+    4
+   ],
+   "segments": [
+    {
+     "start_request": "2026-12-03T16:54:27+08:00",
+     "deallocated_read": "2026-12-03T17:07:15+08:00"
+    }
+   ],
+   "seconds": 768,
+   "minutes": 12.8,
+   "cost_usd": 1.94,
+   "last_step_done": "2026-12-03T16:59:07+08:00",
+   "minutes_after_last_step": 8.13
+  },
+  {
+   "run": "2026-12-04_graph_replay_and_shapes",
+   "results": [
+    5
+   ],
+   "segments": [
+    {
+     "start_request": "2026-12-04T08:41:42+08:00",
+     "deallocated_read": "2026-12-04T08:47:14+08:00"
+    }
+   ],
+   "seconds": 332,
+   "minutes": 5.53,
+   "cost_usd": 0.84
+  },
+  {
+   "run": "2026-12-04_compile_and_shapes",
+   "results": [
+    5
+   ],
+   "segments": [
+    {
+     "start_request": "2026-12-04T09:37:20+08:00",
+     "deallocated_read": "2026-12-04T09:43:26+08:00"
+    }
+   ],
+   "seconds": 366,
+   "minutes": 6.1,
+   "cost_usd": 0.92
+  },
+  {
+   "run": "2026-12-04_first_call_and_per_call_time",
+   "results": [
+    5
+   ],
+   "segments": [
+    {
+     "start_request": "2026-12-04T11:28:36+08:00",
+     "deallocated_read": "2026-12-04T11:35:06+08:00"
+    }
+   ],
+   "seconds": 390,
+   "minutes": 6.5,
+   "cost_usd": 0.98
+  }
+ ],
+ "total_seconds": 2719,
+ "total_minutes": 45.32,
+ "total_cost_usd": 6.85
+}

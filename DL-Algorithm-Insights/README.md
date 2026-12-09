@@ -8,7 +8,7 @@ One algorithm or systems topic per folder, explained in depth, from the math and
 
 | Project | What it covers |
 |---|---|
-| [GPU-Kernel-Stack-And-Toolchain](GPU-Kernel-Stack-And-Toolchain/) | How one line of PyTorch reaches the GPU: operators, kernels, data layout and the full toolchain |
+| [GPU-Kernel-Stack-And-Toolchain](GPU-Kernel-Stack-And-Toolchain/) | How one line of PyTorch reaches the GPU: operators, kernels, data layout and the full toolchain, with measured runs on Azure H100 and MI300X |
 | [Attention-Memory-And-Parallelism](Attention-Memory-And-Parallelism/) | From KV-cache layout to 32 GPUs: attention, memory and parallelism |
 | [Correctness-Training-And-Evaluation](Correctness-Training-And-Evaluation/) | Why a running system is not yet a valid conclusion: correctness, MTP, online RL and evaluation |
 

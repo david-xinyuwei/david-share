@@ -1,0 +1,3 @@
+samples 55 over 34.6 s; samples with GFX activity >= 90%: 2
+busy: mean XCD clock median 1622 MHz (min 1503, max 1742); socket power median 723 W (min 708, max 738)
+idle (activity <= 2%): 32 samples, power median 154 W

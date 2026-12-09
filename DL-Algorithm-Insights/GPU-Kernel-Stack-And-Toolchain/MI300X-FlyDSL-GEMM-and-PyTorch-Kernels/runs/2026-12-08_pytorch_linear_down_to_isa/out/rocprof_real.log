@@ -1,0 +1,11 @@
+W20261208 00:36:41.236840 133639348285952 simple_timer.cpp:55] [rocprofv3] tool initialization ::     0.001287 sec
+W20261208 00:36:41.236933 133639348285952 simple_timer.cpp:55] [rocprofv3] 'python3 linear_768.py 8192 9728 8192' ::     0.000000 sec
+W20261208 00:36:42.834349 133639348285952 tool.cpp:2422] HSA version 8.20.4 initialized (instance=0)
+2.14.1+rocm7.2 AMD Instinct MI300X VF
+C 的形状 (8192, 9728) torch.bfloat16
+C[3,5] = 196608.0  应为 196608
+W20261208 00:36:43.925481 133639348285952 simple_timer.cpp:55] [rocprofv3] 'python3 linear_768.py 8192 9728 8192' ::     2.688548 sec
+E20261208 00:36:43.943084 133639348285952 output_stream.cpp:111] Opened result file: /work/out/rocprof/ktreal_kernel_trace.csv
+E20261208 00:36:43.948300 133639348285952 output_stream.cpp:111] Opened result file: /work/out/rocprof/ktreal_agent_info.csv
+W20261208 00:36:43.949800 133639348285952 simple_timer.cpp:55] [rocprofv3] output generation ::     0.012650 sec
+W20261208 00:36:43.950254 133639348285952 simple_timer.cpp:55] [rocprofv3] tool finalization ::     0.013172 sec

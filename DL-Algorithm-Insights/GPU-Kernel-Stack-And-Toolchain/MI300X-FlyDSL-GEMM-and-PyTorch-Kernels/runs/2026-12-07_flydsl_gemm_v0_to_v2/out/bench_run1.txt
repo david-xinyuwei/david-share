@@ -1,0 +1,11 @@
+gemm 8192x9728x8192 bf16 -> fp32
+v0_64x64        8175.4 us   159.7 TFLOPS  correct=True
+v0_128x128      3518.9 us   371.0 TFLOPS  correct=True
+v0_ilp          3742.4 us   348.9 TFLOPS  correct=True
+v0_preshuffle_noilp    2508.7 us   520.5 TFLOPS  correct=True
+v0_preshuffle    1971.3 us   662.4 TFLOPS  correct=True
+v1              2941.0 us   444.0 TFLOPS  correct=True
+v1_flyswz       2927.0 us   446.1 TFLOPS  correct=True
+v2_nosched      2254.5 us   579.1 TFLOPS  correct=True
+v2              1975.2 us   661.0 TFLOPS  correct=True
+torch           2050.0 us   636.9 TFLOPS  (hipBLASLt, bf16 out)

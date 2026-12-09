@@ -1,0 +1,15 @@
+STEP venv 03:30:55
+STEP out/01_r1_eager_4.txt 03:32:14
+STEP out/02_r1_compile_4.txt 03:32:21
+STEP out/03_r1_eager_rows.txt 03:32:24
+STEP out/04_r1_compile_rows.txt 03:32:30
+STEP out/05_r2_eager_4.txt 03:32:32
+STEP out/06_r2_compile_4.txt 03:32:38
+STEP out/07_r2_eager_rows.txt 03:32:41
+STEP out/08_r2_compile_rows.txt 03:32:47
+STEP out/09_r3_eager_4.txt 03:32:49
+STEP out/10_r3_compile_4.txt 03:32:55
+STEP out/11_r3_eager_rows.txt 03:32:57
+STEP out/12_r3_compile_rows.txt 03:33:03
+STEP done 03:33:03
+E2E_RUN=12

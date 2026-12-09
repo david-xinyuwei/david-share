@@ -1,0 +1,9 @@
+$ python tiny_compile.py "1,2,3,4"
+shape (1, 4)
+编译前 tensor([[ 12.,  42.,  92., 162.]], device='cuda:0')
+/mnt/e2edemo/venv/lib/python3.12/site-packages/torch/profiler/profiler.py:224: UserWarning: Warning: Profiler clears events at the end of each cycle.Only events from the current cycle will be reported.To keep events across cycles, set acc_events=True.
+  _warn_once(
+  kernel ['void at::native::vectorized_elementwise_kernel', 'void at::native::vectorized_elementwise_kernel']
+编译后 tensor([[ 12.,  42.,  92., 162.]], device='cuda:0')
+  kernel ['triton_poi_fused_add_mul_0']
+exit=0

@@ -1,0 +1,41 @@
+== gemm_v0_0\17_final_isa.s: 1332 instructions
+   v_mfma         128
+   global_load    16
+   s_waitcnt      14
+   global_store   256
+   s_cbranch      1
+   .vgpr_count = 328
+   .sgpr_count = 24
+   .group_segment_fixed_size = 0
+   .private_segment_fixed_size = 0
+   .max_flat_workgroup_size = 64
+   .name = gemm_v0_0
+== gemm_v1_0\17_final_isa.s: 993 instructions
+   v_mfma         256
+   global_load    16
+   ds_read        32
+   ds_write       16
+   s_waitcnt      34
+   s_barrier      2
+   global_store   256
+   s_cbranch      1
+   .vgpr_count = 336
+   .sgpr_count = 21
+   .group_segment_fixed_size = 65536
+   .private_segment_fixed_size = 0
+   .max_flat_workgroup_size = 256
+   .name = gemm_v1_0
+== gemm_v2_0\17_final_isa.s: 1711 instructions
+   v_mfma         768
+   global_load    48
+   ds_read        96
+   ds_write       48
+   s_waitcnt      74
+   s_barrier      6
+   global_store   256
+   .vgpr_count = 492
+   .sgpr_count = 22
+   .group_segment_fixed_size = 65536
+   .private_segment_fixed_size = 0
+   .max_flat_workgroup_size = 256
+   .name = gemm_v2_0

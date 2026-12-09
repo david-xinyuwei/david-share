@@ -1,0 +1,17 @@
+$ python tiny_input.py 1,2,3,4,5,6,7,8
+shape (1, 8)
+Traceback (most recent call last):
+  File "/mnt/e2edemo/tiny_input.py", line 17, in <module>
+    y = TinyModel(w)(x)
+        ^^^^^^^^^^^^^^^
+  File "/mnt/e2edemo/venv/lib/python3.12/site-packages/torch/nn/modules/module.py", line 1779, in _wrapped_call_impl
+    return self._call_impl(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/mnt/e2edemo/venv/lib/python3.12/site-packages/torch/nn/modules/module.py", line 1790, in _call_impl
+    return forward_call(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/mnt/e2edemo/tiny_input.py", line 10, in forward
+    return x * self.w + 2.0
+           ~~^~~~~~~~
+RuntimeError: The size of tensor a (8) must match the size of tensor b (4) at non-singleton dimension 1
+exit=1

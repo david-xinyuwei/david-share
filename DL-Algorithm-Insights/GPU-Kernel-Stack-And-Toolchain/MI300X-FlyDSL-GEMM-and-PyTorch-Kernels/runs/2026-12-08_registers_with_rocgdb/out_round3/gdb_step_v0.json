@@ -1,0 +1,338 @@
+{
+ "kernel": "gemm_v0_0",
+ "tag": "v0",
+ "lane": 5,
+ "mfma": [
+  {
+   "step": 17,
+   "offset": 100,
+   "instruction": "v_mfma_f32_16x16x16_bf16 a[0:3], v[4:5], v[8:9], 0",
+   "lane5": {
+    "a0": 96.0,
+    "a1": 192.0,
+    "a2": 288.0,
+    "a3": 384.0
+   }
+  },
+  {
+   "step": 19,
+   "offset": 112,
+   "instruction": "v_mfma_f32_16x16x16_bf16 a[4:7], v[4:5], v[16:17], 0",
+   "lane5": {
+    "a4": 352.0,
+    "a5": 704.0,
+    "a6": 1056.0,
+    "a7": 1408.0
+   }
+  },
+  {
+   "step": 20,
+   "offset": 120,
+   "instruction": "v_mfma_f32_16x16x16_bf16 a[8:11], v[12:13], v[8:9], 0",
+   "lane5": {
+    "a8": 1632.0,
+    "a9": 1728.0,
+    "a10": 1824.0,
+    "a11": 1920.0
+   }
+  },
+  {
+   "step": 21,
+   "offset": 128,
+   "instruction": "v_mfma_f32_16x16x16_bf16 a[12:15], v[12:13], v[16:17], 0",
+   "lane5": {
+    "a12": 5984.0,
+    "a13": 6336.0,
+    "a14": 6688.0,
+    "a15": 7040.0
+   }
+  },
+  {
+   "step": 22,
+   "offset": 136,
+   "instruction": "v_mfma_f32_16x16x16_bf16 a[0:3], v[6:7], v[10:11], a[0:3]",
+   "lane5": {
+    "a0": 192.0,
+    "a1": 384.0,
+    "a2": 576.0,
+    "a3": 768.0
+   }
+  },
+  {
+   "step": 23,
+   "offset": 144,
+   "instruction": "v_mfma_f32_16x16x16_bf16 a[4:7], v[6:7], v[18:19], a[4:7]",
+   "lane5": {
+    "a4": 704.0,
+    "a5": 1408.0,
+    "a6": 2112.0,
+    "a7": 2816.0
+   }
+  },
+  {
+   "step": 24,
+   "offset": 152,
+   "instruction": "v_mfma_f32_16x16x16_bf16 a[8:11], v[14:15], v[10:11], a[8:11]",
+   "lane5": {
+    "a8": 3264.0,
+    "a9": 3456.0,
+    "a10": 3648.0,
+    "a11": 3840.0
+   }
+  },
+  {
+   "step": 25,
+   "offset": 160,
+   "instruction": "v_mfma_f32_16x16x16_bf16 a[12:15], v[14:15], v[18:19], a[12:15]",
+   "lane5": {
+    "a12": 11968.0,
+    "a13": 12672.0,
+    "a14": 13376.0,
+    "a15": 14080.0
+   }
+  }
+ ],
+ "stores": [
+  {
+   "step": 27,
+   "offset": 172,
+   "instruction": "global_store_dword v0, a0, s[6:7]",
+   "addr_reg": "v0",
+   "addr_lane5": 20,
+   "data_reg": "a0",
+   "data_lane5_hex": "0x43400000",
+   "data_lane5_f32": 192.0,
+   "s6": 2875199488,
+   "s7": 32765,
+   "address": "0x7ffdab601014"
+  },
+  {
+   "step": 28,
+   "offset": 180,
+   "instruction": "global_store_dword v0, a1, s[6:7] offset:128",
+   "addr_reg": "v0",
+   "addr_lane5": 20,
+   "data_reg": "a1",
+   "data_lane5_hex": "0x43c00000",
+   "data_lane5_f32": 384.0,
+   "s6": 2875199488,
+   "s7": 32765,
+   "address": "0x7ffdab601094"
+  },
+  {
+   "step": 29,
+   "offset": 188,
+   "instruction": "global_store_dword v0, a2, s[6:7] offset:256",
+   "addr_reg": "v0",
+   "addr_lane5": 20,
+   "data_reg": "a2",
+   "data_lane5_hex": "0x44100000",
+   "data_lane5_f32": 576.0,
+   "s6": 2875199488,
+   "s7": 32765,
+   "address": "0x7ffdab601114"
+  },
+  {
+   "step": 30,
+   "offset": 196,
+   "instruction": "global_store_dword v0, a3, s[6:7] offset:384",
+   "addr_reg": "v0",
+   "addr_lane5": 20,
+   "data_reg": "a3",
+   "data_lane5_hex": "0x44400000",
+   "data_lane5_f32": 768.0,
+   "s6": 2875199488,
+   "s7": 32765,
+   "address": "0x7ffdab601194"
+  },
+  {
+   "step": 31,
+   "offset": 204,
+   "instruction": "global_store_dword v0, a4, s[6:7] offset:64",
+   "addr_reg": "v0",
+   "addr_lane5": 20,
+   "data_reg": "a4",
+   "data_lane5_hex": "0x44300000",
+   "data_lane5_f32": 704.0,
+   "s6": 2875199488,
+   "s7": 32765,
+   "address": "0x7ffdab601054"
+  },
+  {
+   "step": 32,
+   "offset": 212,
+   "instruction": "global_store_dword v0, a5, s[6:7] offset:192",
+   "addr_reg": "v0",
+   "addr_lane5": 20,
+   "data_reg": "a5",
+   "data_lane5_hex": "0x44b00000",
+   "data_lane5_f32": 1408.0,
+   "s6": 2875199488,
+   "s7": 32765,
+   "address": "0x7ffdab6010d4"
+  },
+  {
+   "step": 33,
+   "offset": 220,
+   "instruction": "global_store_dword v0, a6, s[6:7] offset:320",
+   "addr_reg": "v0",
+   "addr_lane5": 20,
+   "data_reg": "a6",
+   "data_lane5_hex": "0x45040000",
+   "data_lane5_f32": 2112.0,
+   "s6": 2875199488,
+   "s7": 32765,
+   "address": "0x7ffdab601154"
+  },
+  {
+   "step": 34,
+   "offset": 228,
+   "instruction": "global_store_dword v0, a7, s[6:7] offset:448",
+   "addr_reg": "v0",
+   "addr_lane5": 20,
+   "data_reg": "a7",
+   "data_lane5_hex": "0x45300000",
+   "data_lane5_f32": 2816.0,
+   "s6": 2875199488,
+   "s7": 32765,
+   "address": "0x7ffdab6011d4"
+  },
+  {
+   "step": 35,
+   "offset": 236,
+   "instruction": "global_store_dword v0, a8, s[6:7] offset:2048",
+   "addr_reg": "v0",
+   "addr_lane5": 20,
+   "data_reg": "a8",
+   "data_lane5_hex": "0x454c0000",
+   "data_lane5_f32": 3264.0,
+   "s6": 2875199488,
+   "s7": 32765,
+   "address": "0x7ffdab601814"
+  },
+  {
+   "step": 36,
+   "offset": 244,
+   "instruction": "global_store_dword v0, a9, s[6:7] offset:2176",
+   "addr_reg": "v0",
+   "addr_lane5": 20,
+   "data_reg": "a9",
+   "data_lane5_hex": "0x45580000",
+   "data_lane5_f32": 3456.0,
+   "s6": 2875199488,
+   "s7": 32765,
+   "address": "0x7ffdab601894"
+  },
+  {
+   "step": 37,
+   "offset": 252,
+   "instruction": "global_store_dword v0, a10, s[6:7] offset:2304",
+   "addr_reg": "v0",
+   "addr_lane5": 20,
+   "data_reg": "a10",
+   "data_lane5_hex": "0x45640000",
+   "data_lane5_f32": 3648.0,
+   "s6": 2875199488,
+   "s7": 32765,
+   "address": "0x7ffdab601914"
+  },
+  {
+   "step": 38,
+   "offset": 260,
+   "instruction": "global_store_dword v0, a11, s[6:7] offset:2432",
+   "addr_reg": "v0",
+   "addr_lane5": 20,
+   "data_reg": "a11",
+   "data_lane5_hex": "0x45700000",
+   "data_lane5_f32": 3840.0,
+   "s6": 2875199488,
+   "s7": 32765,
+   "address": "0x7ffdab601994"
+  },
+  {
+   "step": 39,
+   "offset": 268,
+   "instruction": "global_store_dword v0, a12, s[6:7] offset:2112",
+   "addr_reg": "v0",
+   "addr_lane5": 20,
+   "data_reg": "a12",
+   "data_lane5_hex": "0x463b0000",
+   "data_lane5_f32": 11968.0,
+   "s6": 2875199488,
+   "s7": 32765,
+   "address": "0x7ffdab601854"
+  },
+  {
+   "step": 40,
+   "offset": 276,
+   "instruction": "global_store_dword v0, a13, s[6:7] offset:2240",
+   "addr_reg": "v0",
+   "addr_lane5": 20,
+   "data_reg": "a13",
+   "data_lane5_hex": "0x46460000",
+   "data_lane5_f32": 12672.0,
+   "s6": 2875199488,
+   "s7": 32765,
+   "address": "0x7ffdab6018d4"
+  },
+  {
+   "step": 41,
+   "offset": 284,
+   "instruction": "global_store_dword v0, a14, s[6:7] offset:2368",
+   "addr_reg": "v0",
+   "addr_lane5": 20,
+   "data_reg": "a14",
+   "data_lane5_hex": "0x46510000",
+   "data_lane5_f32": 13376.0,
+   "s6": 2875199488,
+   "s7": 32765,
+   "address": "0x7ffdab601954"
+  },
+  {
+   "step": 42,
+   "offset": 292,
+   "instruction": "global_store_dword v0, a15, s[6:7] offset:2496",
+   "addr_reg": "v0",
+   "addr_lane5": 20,
+   "data_reg": "a15",
+   "data_lane5_hex": "0x465c0000",
+   "data_lane5_f32": 14080.0,
+   "s6": 2875199488,
+   "s7": 32765,
+   "address": "0x7ffdab6019d4"
+  }
+ ],
+ "steps": 43,
+ "entry": {
+  "method": "pending",
+  "launch_stops": [],
+  "kernel_addresses": [],
+  "host_bt_file": null
+ },
+ "wave": {
+  "text": "[Current thread is 69, lane 0 (AMDGPU Lane 1:1:1:1/0 (0,0,0)[0,0,0])]",
+  "id": "1:1:1:1",
+  "wg": [
+   0,
+   0,
+   0
+  ],
+  "wave": 0
+ },
+ "kernel_address": "0x7fff4901d600",
+ "ended": true,
+ "c35_address": "0x7ffdab601194",
+ "by_mnemonic": {
+  "global_store": 16,
+  "v_mfma": 8,
+  "global_load": 4,
+  "s_load": 3,
+  "v_lshlrev": 3,
+  "s_waitcnt": 3,
+  "v_and_or": 2,
+  "v_and": 1,
+  "s_movk": 1,
+  "s_nop": 1,
+  "s_endpgm": 1
+ }
+}

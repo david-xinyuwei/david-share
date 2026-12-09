@@ -1,0 +1,104 @@
+{
+ "vm_size": "Standard_ND96isr_MI300X_v5",
+ "gpu": "8 x AMD Instinct MI300X (VF)",
+ "region": "westus",
+ "priority": "Spot",
+ "os_image": "ubuntu-hpc 2404-rocm",
+ "price_usd_per_hour": 13.287124,
+ "price": "Linux Spot list price, Azure Retail Prices API, effective 2026-12-01, read 2026-12-09",
+ "payg_price_usd_per_hour": 62.853,
+ "payg_price": "Linux pay-as-you-go list price, same API, effective 2025-10-01, read 2026-12-09; not used for the cost",
+ "time_definition": "running state to deallocated, from the orchestrator logs; the register run had three billed segments",
+ "rounding": "minutes and cost of each run and of the total are computed from seconds and rounded once, so the rounded rows can add up to 0.01 more or less than the total",
+ "runs": [
+  {
+   "run": "2026-12-07_flydsl_gemm_v0_to_v2",
+   "results": [
+    1,
+    3,
+    4
+   ],
+   "segments": [
+    {
+     "running": "2026-12-07T14:49:06+08:00",
+     "deallocated": "2026-12-07T15:04:29+08:00"
+    }
+   ],
+   "seconds": 923,
+   "minutes": 15.38,
+   "cost_usd": 3.41
+  },
+  {
+   "run": "2026-12-07_pytorch_operator_and_kernel",
+   "results": [
+    2
+   ],
+   "segments": [
+    {
+     "running": "2026-12-07T22:52:55+08:00",
+     "deallocated": "2026-12-07T23:02:14+08:00"
+    }
+   ],
+   "seconds": 559,
+   "minutes": 9.32,
+   "cost_usd": 2.06
+  },
+  {
+   "run": "2026-12-08_pytorch_linear_down_to_isa",
+   "results": [
+    2
+   ],
+   "segments": [
+    {
+     "running": "2026-12-08T08:27:27+08:00",
+     "deallocated": "2026-12-08T08:40:21+08:00"
+    }
+   ],
+   "seconds": 774,
+   "minutes": 12.9,
+   "cost_usd": 2.86
+  },
+  {
+   "run": "2026-12-08_registers_with_rocgdb",
+   "results": [
+    6
+   ],
+   "segments": [
+    {
+     "running": "2026-12-08T09:30:05+08:00",
+     "deallocated": "2026-12-08T09:41:29+08:00"
+    },
+    {
+     "running": "2026-12-08T09:49:37+08:00",
+     "deallocated": "2026-12-08T09:58:06+08:00"
+    },
+    {
+     "running": "2026-12-08T10:04:19+08:00",
+     "deallocated": "2026-12-08T10:24:23+08:00"
+    }
+   ],
+   "seconds": 2397,
+   "minutes": 39.95,
+   "cost_usd": 8.85
+  },
+  {
+   "run": "2026-12-08_qwen2_5_decoder_layer",
+   "results": [
+    5
+   ],
+   "segments": [
+    {
+     "running": "2026-12-08T11:53:35+08:00",
+     "deallocated": "2026-12-08T12:17:03+08:00"
+    }
+   ],
+   "seconds": 1408,
+   "minutes": 23.47,
+   "cost_usd": 5.2
+  }
+ ],
+ "total_seconds": 6061,
+ "total_minutes": 101.02,
+ "total_cost_usd": 22.37,
+ "sum_of_run_costs_usd": 22.38
+}
