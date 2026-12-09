@@ -1,6 +1,6 @@
 # Chapter 6: Building Copilot Applications — BikeBee Companion Files and Git LFS Check
 
-[![Book: China Machine Press, 2024](https://img.shields.io/badge/book-China%20Machine%20Press%202024-0078D4)](#purpose)
+[![Book: China Machine Press, 2024](https://img.shields.io/badge/book-China%20Machine%20Press%202024-0078D4)](../README.md)
 [![Assets: 2 Office files via Git LFS (3.7 MB)](https://img.shields.io/badge/assets-2%20Office%20files%20%C2%B7%20Git%20LFS%203.7%20MB-0078D4)](#results)
 [![Offline tests: 16 unittest](https://img.shields.io/badge/offline%20tests-16%20unittest-0078D4)](docs/TESTING.md)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow)](../../LICENSE)
@@ -16,7 +16,7 @@ This folder holds the companion files for Chapter 6, *Building Copilot applicati
 
 The answers are under [Results](#results). To pull the files and run the local check, follow [Steps](#steps). What the offline tests check is in [docs/TESTING.md](docs/TESTING.md).
 
-Three things to know before you start: the book was published in September 2024, and the earliest commit recorded in this repository's current history for this folder is 15 June 2026; both companion file paths (`BikeBee - The Ultimate Bike Locking Solution.docx` and `BikeBee - The Ultimate Bike Locking Solution.pptx`) match the book and are kept unchanged; and the checkout verified on 8 December 2026 holds only the 131-byte and 132-byte Git LFS pointers, so document page count, slide count, text contents, and Office rendering are not recorded here.
+Three things to know before you start: the book was published in September 2024, and the earliest commit recorded in this repository's current history for this folder is 15 June 2026 (commit `0f9ffd4b`); both companion file paths (`BikeBee - The Ultimate Bike Locking Solution.docx` and `BikeBee - The Ultimate Bike Locking Solution.pptx`) match the book and are kept unchanged; and the checkout verified on 8 December 2026 holds only the 131-byte and 132-byte Git LFS pointers, so document page count, slide count, text contents, and Office rendering are not recorded here.
 
 ## Results
 

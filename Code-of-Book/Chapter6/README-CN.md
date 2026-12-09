@@ -1,6 +1,6 @@
 # 第 6 章 Copilot应用开发实践：BikeBee 配套文件与 Git LFS 检查
 
-[![图书：机械工业出版社 2024](https://img.shields.io/badge/%E5%9B%BE%E4%B9%A6-%E6%9C%BA%E6%A2%B0%E5%B7%A5%E4%B8%9A%E5%87%BA%E7%89%88%E7%A4%BE%202024-0078D4)](#目的)
+[![图书：机械工业出版社 2024](https://img.shields.io/badge/%E5%9B%BE%E4%B9%A6-%E6%9C%BA%E6%A2%B0%E5%B7%A5%E4%B8%9A%E5%87%BA%E7%89%88%E7%A4%BE%202024-0078D4)](../README_CN.md)
 [![资源：2 个 Git LFS Office 文件（3.7 MB）](https://img.shields.io/badge/%E8%B5%84%E6%BA%90-2%20%E4%B8%AA%20Git%20LFS%20Office%20%E6%96%87%E4%BB%B6%203.7%20MB-0078D4)](#实现效果)
 [![离线测试：16 项 unittest](https://img.shields.io/badge/%E7%A6%BB%E7%BA%BF%E6%B5%8B%E8%AF%95-16%20%E9%A1%B9%20unittest-0078D4)](docs/TESTING_CN.md)
 [![许可证：MIT](https://img.shields.io/badge/License-MIT-yellow)](../../LICENSE)
@@ -16,7 +16,7 @@
 
 两个问题的答案在[实现效果](#实现效果)。要拉取文件并运行本地检查，按[操作步骤](#操作步骤)操作。离线测试的检查范围见 [docs/TESTING_CN.md](docs/TESTING_CN.md)。
 
-开始之前要知道三点：该书出版于 2024 年 9 月，当前仓库历史中本目录最早可见提交为 2026 年 6 月 15 日；两份配套文件的路径（`BikeBee - The Ultimate Bike Locking Solution.docx` 与 `BikeBee - The Ultimate Bike Locking Solution.pptx`）与书中一致，保持不变；2026 年 12 月 8 日核验的当前检出目录仅包含 131 字节和 132 字节的 Git LFS 指针，未拉取文档本体，因此文档页数、幻灯片页数、正文内容与 Office 渲染效果未在本页记录。
+开始之前要知道三点：该书出版于 2024 年 9 月，当前仓库历史中本目录最早可见提交为 2026 年 6 月 15 日（提交 `0f9ffd4b`）；两份配套文件的路径（`BikeBee - The Ultimate Bike Locking Solution.docx` 与 `BikeBee - The Ultimate Bike Locking Solution.pptx`）与书中一致，保持不变；2026 年 12 月 8 日核验的当前检出目录仅包含 131 字节和 132 字节的 Git LFS 指针，未拉取文档本体，因此文档页数、幻灯片页数、正文内容与 Office 渲染效果未在本页记录。
 
 ## 实现效果
 
