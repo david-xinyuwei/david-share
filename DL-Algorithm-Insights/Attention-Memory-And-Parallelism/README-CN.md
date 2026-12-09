@@ -111,14 +111,14 @@ NHD reader expects 0..3:  t0d0  t0d1  t0d2  t0d3
 
 | 顺序 | 在哪里 | 做什么 | 命令 | 大约用时 |
 |---|---|---|---|---|
-| 1 | 本机 | 拉取本目录并运行离线测试 | `git sparse-checkout`、`python -m unittest discover -s tests -v` | 数秒 |
+| 1 | 本机 | 拉取本目录并运行离线测试 | `git sparse-checkout`、`python -m unittest discover -s tests -v` | 测试：不到 1 秒（[实测](docs/TESTING_CN.md#离线测试)）；拉取：未记录 |
 | 2 | 本机（可选） | 重绘 `KV-Cache-5D-Layout/` 里的 5 张图 | `python scripts/make_figures.py` | 未记录 |
 | 3 | CUDA GPU 虚拟机（可选） | 复现 CSA + HCA 独立基准并生成流程图 | `python3 -u scripts/standalone_csa_benchmark.py --output data/csa_benchmark_results.json` | 未记录 |
 | 4 | CUDA GPU 虚拟机（可选） | 复现 Gated DeltaNet 对比 FlashAttention 核基准 | `python3 scripts/gdn_kernel_benchmark.py --output results/benchmark_results.json` | 未记录 |
 
 前置条件：
 
-- **离线检查（第 1 步）。** 仅需 Python 3 标准库，不需要 GPU、网络或第三方依赖。已在 Windows Python 3.13 验证。
+- **离线检查（第 1 步）。** 仅需 Python 3 标准库，不需要 GPU、网络或第三方依赖。已在 Windows Python 3.13 验证（[docs/TESTING_CN.md](docs/TESTING_CN.md#离线测试)）。
 - **5D 配图重绘（第 2 步）。** 需安装 [`KV-Cache-5D-Layout/requirements.txt`](KV-Cache-5D-Layout/requirements.txt) 中的 `matplotlib>=3.7`。
 - **CSA + HCA 基准（第 3 步）。** 需 CUDA GPU（原测使用 Azure `Standard_NC40ads_H100_v5`，1 × NVIDIA H100 NVL 95 GB）以及 [`Long-Context-Efficient-Attention/requirements.txt`](Long-Context-Efficient-Attention/requirements.txt) 中的 `torch==2.7.0` 和 `pillow>=10.4.0`。
 - **Gated DeltaNet 基准（第 4 步）。** 需 CUDA GPU（原测使用 Azure `Standard_NC40ads_H100_v5`，1 × NVIDIA H100 NVL 95 GB）以及 [`Gated-DeltaNet-Linear-Attention/requirements.txt`](Gated-DeltaNet-Linear-Attention/requirements.txt) 中的 `torch`、`flash-attn`、`fla` 和 `triton`（原测版本 PyTorch `2.9.1+cu128`、`flash-attn 2.8.3`、`fla 0.4.1`、`triton 3.5.1`）。
@@ -181,7 +181,7 @@ python3 scripts/gdn_kernel_benchmark.py --output results/benchmark_results.json
 | 看到报错 | 怎么处理 |
 |---|---|
 | `RuntimeError: This benchmark requires a CUDA GPU. CPU execution is not supported` | `Long-Context-Efficient-Attention/scripts/standalone_csa_benchmark.py` 必须在 CUDA GPU 机器上运行，不支持 CPU |
-| `standalone_csa_benchmark.py` 输出 `OOM at seq_len=<seq_len>` | 用 `--seq-lens 1024 4096 16384 32768` 缩小最大长度，或换用至少 80 GB 显存的 GPU |
+| `standalone_csa_benchmark.py` 输出 `OOM at seq_len=<seq_len>` | 用 `--seq-lens 1024 4096 16384 32768` 缩小最大长度，或换用显存更大的 GPU；记录中 1K 至 128K 全部 6 个长度的那次运行用的是 H100 NVL 95 GB（[Long-Context-Efficient-Attention/README-CN.md](Long-Context-Efficient-Attention/README-CN.md)） |
 | `[SKIP] flash-attn not installed` 或 `[SKIP] fla library not installed or API changed` | 在当前 CUDA Python 环境中安装 `flash-attn`、`fla` 和 `triton` 后重跑 `gdn_kernel_benchmark.py` |
 | `seq_len` 65,536 或 131,072 出现 `[ERROR] GDN kernel call failed:` 或 `Triton Error` | `fla 0.4.1` 在 `head_dim=128` 下的已知限制；改用 `--seq-lens 1024 4096 16384 32768`，或验证新版 `fla` / `triton` |
 | 保存 `/root/gdn-benchmark/results/benchmark_results.json` 时报 `FileNotFoundError` | 命令行显式加上 `--output results/benchmark_results.json` |

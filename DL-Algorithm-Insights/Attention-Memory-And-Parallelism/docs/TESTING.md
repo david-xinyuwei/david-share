@@ -19,7 +19,7 @@ This page states what each check in this folder proves, what each offline test c
 python -m unittest discover -s tests -v
 ```
 
-The 20 tests require no GPU, no network access, and no third-party Python package.
+The 20 tests require no GPU, no network access, and no third-party Python package. Measured on 2026-12-09 on a Windows VM with Python 3.13: 3 runs of the command above took 0.17 s to 0.21 s from start to exit, and unittest reported 0.048 s to 0.051 s.
 
 | Test class | Tests | What it asserts |
 |---|---:|---|

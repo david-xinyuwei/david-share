@@ -111,14 +111,14 @@ Follow these steps to verify all offline checks locally and, optionally, rerun a
 
 | Order | Where | What | Command | Takes about |
 |---|---|---|---|---|
-| 1 | your machine | get the folder and run the offline tests | `git sparse-checkout`, `python -m unittest discover -s tests -v` | seconds |
+| 1 | your machine | get the folder and run the offline tests | `git sparse-checkout`, `python -m unittest discover -s tests -v` | tests: under 1 second ([measured](docs/TESTING.md#offline-tests)); checkout: not recorded |
 | 2 | your machine (optional) | redraw the 5 diagrams in `KV-Cache-5D-Layout/` | `python scripts/make_figures.py` | not recorded |
 | 3 | CUDA GPU VM (optional) | rerun the CSA + HCA standalone benchmark and diagrams | `python3 -u scripts/standalone_csa_benchmark.py --output data/csa_benchmark_results.json` | not recorded |
 | 4 | CUDA GPU VM (optional) | rerun the Gated DeltaNet vs FlashAttention kernel benchmark | `python3 scripts/gdn_kernel_benchmark.py --output results/benchmark_results.json` | not recorded |
 
 Prerequisites:
 
-- **Offline checks (Step 1).** Python 3 standard library only; no GPU, network, or third-party packages. Tested with Python 3.13 on Windows.
+- **Offline checks (Step 1).** Python 3 standard library only; no GPU, network, or third-party packages. Tested with Python 3.13 on Windows ([docs/TESTING.md](docs/TESTING.md#offline-tests)).
 - **5D figure redraw (Step 2).** `matplotlib>=3.7` from [`KV-Cache-5D-Layout/requirements.txt`](KV-Cache-5D-Layout/requirements.txt).
 - **CSA + HCA benchmark (Step 3).** A CUDA GPU (originally tested on Azure `Standard_NC40ads_H100_v5`, 1× NVIDIA H100 NVL 95 GB) with `torch==2.7.0` and `pillow>=10.4.0` from [`Long-Context-Efficient-Attention/requirements.txt`](Long-Context-Efficient-Attention/requirements.txt).
 - **Gated DeltaNet benchmark (Step 4).** A CUDA GPU (originally tested on Azure `Standard_NC40ads_H100_v5`, 1× NVIDIA H100 NVL 95 GB) with `torch`, `flash-attn`, `fla`, and `triton` from [`Gated-DeltaNet-Linear-Attention/requirements.txt`](Gated-DeltaNet-Linear-Attention/requirements.txt) (originally PyTorch `2.9.1+cu128`, `flash-attn 2.8.3`, `fla 0.4.1`, `triton 3.5.1`).
@@ -181,7 +181,7 @@ Pass `--output results/benchmark_results.json` explicitly because the script's b
 | You see | Do |
 |---|---|
 | `RuntimeError: This benchmark requires a CUDA GPU. CPU execution is not supported` | run `Long-Context-Efficient-Attention/scripts/standalone_csa_benchmark.py` on a CUDA GPU host rather than CPU |
-| `OOM at seq_len=<seq_len>` in `standalone_csa_benchmark.py` | pass a shorter list via `--seq-lens 1024 4096 16384 32768` or run on a GPU with at least 80 GB VRAM |
+| `OOM at seq_len=<seq_len>` in `standalone_csa_benchmark.py` | pass a shorter list via `--seq-lens 1024 4096 16384 32768` or run on a GPU with more memory; the recorded run of all six lengths, 1K to 128K, used an H100 NVL 95 GB ([Long-Context-Efficient-Attention/README.md](Long-Context-Efficient-Attention/README.md)) |
 | `[SKIP] flash-attn not installed` or `[SKIP] fla library not installed or API changed` | install `flash-attn`, `fla`, and `triton` in the active CUDA Python environment before rerunning `gdn_kernel_benchmark.py` |
 | `[ERROR] GDN kernel call failed:` or `Triton Error` at `seq_len` 65,536 or 131,072 | expected with `fla 0.4.1` and `head_dim=128`; limit `--seq-lens 1024 4096 16384 32768` or test a newer `fla` / `triton` release |
 | `FileNotFoundError` saving `/root/gdn-benchmark/results/benchmark_results.json` | pass `--output results/benchmark_results.json` on the command line |
