@@ -4,7 +4,7 @@
 
 ## Phi-4 Quantization, Fine-Tuning and Inference Speedup
 
-If a model requires both quantization and fine-tuning, it is usually fine-tuned first and then quantized. There may be three possible approaches:
+If a model requires both quantization and fine-tuning, it is usually fine-tuned first and then quantized. There are two common approaches:
 
 1. Perform full fine-tuning and then quantize.
 2. Use LoRA for fine-tuning, merge the adapter, and then quantize.
@@ -1452,19 +1452,19 @@ In summary, quantization involves both the static part of the model (e.g., weigh
 - **Main Quantization Part**: Primarily quantizes the model's weights.  
 - **Characteristics**: Uses a special 4-bit data type called NormalFloat (NF) to achieve weight quantization. This method focuses on reducing the storage and computational requirements of model weights, thereby optimizing model size and inference speed while maintaining performance.  
   
-#### GPTQ (Gradient-based Post-Training Quantization)
+#### GPTQ (post-training quantization for GPT-style models)
   
 - **Main Quantization Part**: Primarily quantizes the model's weights but may also involve activation quantization, especially in lower bit-width settings.  
-- **Characteristics**: Provides more flexibility, supporting the reduction of model precision to 8-bit, 4-bit, 3-bit, or even 2-bit. This method uses gradient information to optimize the quantization process, reducing the impact of quantization on model performance.  
+- **Characteristics**: Provides more flexibility, supporting the reduction of model precision to 8-bit, 4-bit, 3-bit, or even 2-bit. This method uses approximate second-order (Hessian) information from a small calibration set to choose the quantized weights layer by layer, reducing the impact of quantization on model performance ([paper](https://arxiv.org/abs/2210.17323)). (Corrected on 2026-12-09: an earlier version called GPTQ gradient-based.)  
   
 #### AWQ (Activation-aware Weight Quantization)
   
-- **Quantization Type**: Dynamic quantization  
+- **Quantization Type**: Post-training, weight-only quantization; the scales are computed once from calibration data, so it is static  
 - **Quantization Part**: Primarily quantizes weights.  
 - **Characteristics**:  
   - **Activation-Aware**: Considers the distribution and characteristics of activation values when quantizing weights. This means that AWQ adaptively adjusts quantization parameters based on the statistical properties of activation values during the quantization process, reducing the negative impact of quantization on model performance.  
-  - **Adaptive Quantization**: Adjusts quantization parameters adaptively based on the statistical properties of weights, which can change dynamically during different training stages or data batches.  
-  - **Quantization During Training**: Unlike static quantization, AWQ can be applied during model training, allowing the model to optimize while considering quantization effects.  
+  - **Per-channel scaling**: Uses activation statistics from a small calibration set to scale up the most important weight channels before quantization; the scales are fixed after this step.  
+  - **No training step**: AWQ runs after training and does not update weights by backpropagation; simulating quantization during training is what QAT below does ([paper](https://arxiv.org/abs/2306.00978)). (Corrected on 2026-12-09: an earlier version called AWQ dynamic quantization that can be applied during training.)  
   
 #### QAT (Quantization-Aware Training)
   
