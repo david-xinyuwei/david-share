@@ -426,7 +426,7 @@ HF 与 vLLM 的接受长度还存在跨引擎差距。两者未在相同批处�
 
 **结果边界：** 一个目标模型系列、一个数据集系列、一张 GPU。两种设置由作者选择，不是标定后的重训阈值。
 
-中文微调目标在 token 级重复筛查中失败：40 条中 11 条存在某个 4-gram 出现至少三次，门限为两条。流水线停下后，作者检查到基座有 38 条重复触发、39 条长度截断，随后带质量警告继续实验。两者都失败并不能证明筛查无效，也不能证明任一目标的答案质量合格。事后复核逐条记录（[gates/target_zh.json](experiments/20260909-drafter-adaptation/results/round4/gates/target_zh.json)）：被标记的 11 条中 `max_4gram_count` 最大仅为 4，40 条的 `repeat_4gram` 中位数 0.009、最大 0.088，而 Round 1–2 确认退化的英文目标最大值为 0.541；重复项是“根据患者的”“最可能的”这类中文医学套语与平行句式。`>= 3` 是在英文实验中引入的裸常数，没有标定记录；中文 tokenizer 下 4 个 token 约对应 2–4 个汉字，该判据不能跨语言直接使用。作者的判断是这次失败属于筛查假阳性；这是对重复指标的判断，仍不是答案评分。
+中文微调目标在 token 级重复筛查中失败：40 条中 11 条存在某个 4-gram 出现至少三次，门限为两条。流水线停下后，作者检查到基座有 38 条重复触发、39 条长度截断，随后带质量警告继续实验。两者都失败并不能证明筛查无效，也不能证明任一目标的答案质量合格。事后复核逐条记录（[gates/target_zh.json](experiments/20260909-drafter-adaptation/results/round4/gates/target_zh.json)）：被标记的 11 条中 `max_4gram_count` 最大仅为 4，40 条的 `repeat_4gram` 中位数 0.009、最大 0.088（Round 1–2 确认退化的英文目标的最大值，本仓库未记录）；重复项是“根据患者的”“最可能的”这类中文医学套语与平行句式。`>= 3` 是在英文实验中引入的裸常数，没有标定记录；中文 tokenizer 下 4 个 token 约对应 2–4 个汉字，该判据不能跨语言直接使用。作者的判断是这次失败属于筛查假阳性；这是对重复指标的判断，仍不是答案评分。
 
 输入和切分清单发布在 [inputs/](experiments/20260909-drafter-adaptation/inputs/) 并与运行哈希核对。数据集 revision 未固定，重新下载须先通过哈希检查。Round 3 的目标文本每次重新生成，只记录边际命中率，因此不报告成对区间。权重未分发，哈希保留在 [provenance.json](experiments/20260909-drafter-adaptation/evidence/provenance.json)。
 
@@ -590,7 +590,7 @@ MTP、DFlash 算法及发布版权重属于上游工作；本仓库贡献的是�
 
 #### 从零训练需要什么
 
-本仓库**没有**从零训练过 DFlash draft model，上面所有结果都从发布版权重出发。唯一一次随机初始化运行是 CPU 上的玩具配置（隐藏维度 128，词表 512），脚本为 [`stage0_gradient_canary.py`](experiments/20260909-drafter-adaptation/source/round4/stage0_gradient_canary.py)：30 步，loss 6.24 → 3.88，来自作者的单次运行，日志未存档。它只说明梯度能到达 draft model 层、目标特征融合投影和归一化层，而冻结的目标模型没有梯度；不说明真实规模的 draft model 能收敛，也不是从零训练能力的证据。
+本仓库**没有**从零训练过 DFlash draft model，上面所有结果都从发布版权重出发。唯一一次随机初始化运行是 CPU 上的玩具配置（隐藏维度 128，词表 512），脚本为 [`stage0_gradient_canary.py`](experiments/20260909-drafter-adaptation/source/round4/stage0_gradient_canary.py)：30 步，来自作者的单次运行；日志未存档，loss 数值未记录。它只说明梯度能到达 draft model 层、目标特征融合投影和归一化层，而冻结的目标模型没有梯度；不说明真实规模的 draft model 能收敛，也不是从零训练能力的证据。
 
 论文配方（[第 5 节与附录 A.1](https://arxiv.org/html/2602.06036v2#A1.SS1)）：约 80 万条来自 Nemotron Post-Training V2 和 CodeAlpaca 的提示，回答由目标模型重新生成；6 个 epoch，AdamW 学习率 6e-4，余弦调度、4% 预热，序列最长 3,072 token，每条序列 512 个锚点通过一个稀疏注意力掩码一次联合训练。论文的消融实验用 10 万条样本达到全量加速的约四分之三（Qwen3-4B 在 MATH-500 上 4.71× 对 6.09×）。论文写明用 H200，但没有给出 GPU 数量和训练小时数。
 
@@ -599,7 +599,7 @@ MTP、DFlash 算法及发布版权重属于上游工作；本仓库贡献的是�
 1. `dflash` 0.1.0 用 `torch.empty` 构造 `GroupedDynamicCausalConv.base_kernel`。从配置而不是 checkpoint 构建时，第一次前向就是 NaN。CPU 玩具测试把它初始化为恒等抽头；这个修法没有在真实规模上验证过。
 2. `train_drafter.py` 每条序列取 8 个锚点、逐块前向。论文每条序列 512 个锚点、一次稀疏注意力前向，等于每次目标前向多出约 64 倍的 draft model 监督。用现在的循环做论文规模，要几千 GPU 小时。
 3. DFlash 2 selector 的训练目标是作者自行构造的，只从发布版权重出发跑过。从零试点应当选论文的 DFlash 结构（不带选择器），z-lab 公开了该结构的参考权重可以对照。
-4. `generate_responses.py` 用 Hugging Face `generate`、batch 8，在 27B 目标上约每秒 70 个输出 token。论文规模的数据需要服务引擎生成。
+4. `generate_responses.py` 用 Hugging Face `generate`、batch 8，在 27B 目标上的每秒输出 token 数未记录。论文规模的数据需要服务引擎生成。
 5. 只支持单卡，没有数据并行训练。
 
 下面是量级估算，从实测的每步 0.61 秒和上文 vLLM 吞吐外推，并假设第 1–5 项先做完：
@@ -662,8 +662,8 @@ MTP、DFlash 算法及发布版权重属于上游工作；本仓库贡献的是�
 前置条件：
 
 - **离线复算（步骤 1–2）：** Python 3.10 及以上版本标准库，不需要 GPU、网络、凭据或第三方依赖。
-- **推理服务（步骤 3–5）：** Linux x86_64、Bash、Python 3.12、支持 CUDA 13 的 NVIDIA 驱动、单张 H100 NVL（95 GB 级；实测显存 95,830 MiB），以及容纳 55.56 GB 目标 checkpoint 与 3.85 GB draft model checkpoint 的磁盘空间。
-- **draft model 再适配（步骤 6–7）：** 同级 H100 NVL GPU（float32 主权重峰值显存约 86 GiB，80 GB GPU 未验证），以及容纳基座模型、draft model、训练 checkpoint 与额外约 56 GB 合并目标模型的磁盘空间。
+- **推理服务（步骤 3–5）：** Linux x86_64、Bash、Python 3.12、支持 CUDA 13 的 NVIDIA 驱动、单张 H100 NVL（95 GB 级；实测显存 95,830 MiB），以及容纳 55.56 GB [目标 checkpoint](https://huggingface.co/api/models/Qwen/Qwen3.8-27B/tree/1d4bf0f2ff6012fd82039f2fa52739d0dd7c60c0) 与 3.85 GB [draft model checkpoint](https://huggingface.co/api/models/incoai/Qwen3.8-27B-DFlash2/tree/dedf8df68adfb1afeaf7b7480c0a0243108177b4) 的磁盘空间。
+- **draft model 再适配（步骤 6–7）：** 同级 H100 NVL GPU（float32 主权重峰值显存约 86 GiB，80 GB GPU 未验证），以及容纳基座模型、draft model、训练 checkpoint 与额外约 52 GB 合并目标模型（[`finetune_target.py`](experiments/20260909-drafter-adaptation/source/round4/finetune_target.py) 中的估计）的磁盘空间。
 
 ### 1. 获取代码并运行离线测试
 
@@ -730,7 +730,7 @@ python experiments/20260906-qwen38/analyze_results.py --groups experiments/20260
 | MTP7 | 同一目标模型，使用其自带 MTP 权重 | `method="mtp"`，不另传 draft model |
 | DFlash 2-7 | 同一目标模型，另加载 DFlash 2 draft model | `method="dflash"`，`model` 指向 draft model 目录 |
 
-本次记录的目标 `.safetensors` 共 18 个、55,563,006,776 字节（约 55.56 GB）；draft model 权重为 1 个、3,848,817,896 字节（约 3.85 GB / 3.58 GiB）。这是磁盘权重大小，不是推理所需总显存。**DFlash 2 是模型权重的名称，本次 vLLM 的启动方法仍写 `dflash`，不是 `dflash2` 或 `draft_model`。**
+本次记录的目标 `.safetensors` 共 18 个、55,563,006,776 字节（约 55.56 GB）；draft model 权重为 1 个、3,848,817,896 字节（约 3.85 GB / 3.58 GiB），与固定 revision 下 Hugging Face 的[目标](https://huggingface.co/api/models/Qwen/Qwen3.8-27B/tree/1d4bf0f2ff6012fd82039f2fa52739d0dd7c60c0)和 [draft model](https://huggingface.co/api/models/incoai/Qwen3.8-27B-DFlash2/tree/dedf8df68adfb1afeaf7b7480c0a0243108177b4) 文件清单一致。这是磁盘权重大小，不是推理所需总显存。**DFlash 2 是模型权重的名称，本次 vLLM 的启动方法仍写 `dflash`，不是 `dflash2` 或 `draft_model`。**
 
 以下使用 Linux x86_64、Bash 和 Python 3.12。实测硬件为单张 H100 NVL；需要支持 CUDA 13 的 NVIDIA 驱动，以及目标模型、draft model、KV cache 和工作区所需显存。其他 GPU 容量与数值行为需另行验证。
 
@@ -858,7 +858,7 @@ curl --fail-with-body --no-buffer --connect-timeout 10 --max-time 600 \
 
 以下步骤依据已执行的脚本和参数整理，工作目录改为用户自己的新目录。原始执行代码位于 [source/round4/](experiments/20260909-drafter-adaptation/source/round4/)。本轮文档检查没有重新执行 GPU 训练；新环境仍需逐步验收。
 
-**环境要求：** Linux x86_64、Bash、Python 3.12、兼容 CUDA 13 的驱动。实测 GPU 是 H100 NVL，报告可用显存 95,830 MiB；draft model float32 主权重训练的峰值分配约 86 GiB，**不能据此宣称一张 80 GB GPU 能运行原配置**。磁盘需同时容纳基座、draft model、训练 checkpoint 和另一份约 56 GB 的合并目标，不能只预留下载大小。
+**环境要求：** Linux x86_64、Bash、Python 3.12、兼容 CUDA 13 的驱动。实测 GPU 是 H100 NVL，报告可用显存 95,830 MiB；draft model float32 主权重训练的峰值分配约 86 GiB，**不能据此宣称一张 80 GB GPU 能运行原配置**。磁盘需同时容纳基座、draft model、训练 checkpoint 和另一份约 52 GB 的合并目标（[`finetune_target.py`](experiments/20260909-drafter-adaptation/source/round4/finetune_target.py) 中的估计），不能只预留下载大小。
 
 #### 1. 选择设置并准备环境
 
@@ -1125,5 +1125,5 @@ curl --fail http://127.0.0.1:18080/v1/models
 | 命中率评估报 `CACHE_MISMATCH` 或 `NOT_PAIRED` | 两次评估的目标回答或 `cache/target.pt` 哈希不一致；使用同一份缓存的 `target.pt` 重跑两份 draft model |
 | 开启 `enable_thinking=true` 后报 `CLIENT_RETRIEVED_NO_TEXT` | 服务端已计费输出 token，但客户端返回空 `content` 且 `reasoning_content` 为 0 字符（见 Round 6 block 0）；不要用这些记录作 thinking 模式结论 |
 | 80 GB GPU 在训练 draft model 时报 CUDA OOM | float32 主权重在 95,830 MiB H100 NVL 上峰值约 86 GiB；请改用 95 GB 及以上显存的 GPU（80 GB GPU 未验证） |
-| 服务端加载权重失败或拒绝 `--speculative-config` | `--model` 必须指向完整的 55.56 GB 目标 checkpoint（不要把 3.85 GB draft model 目录传给 `method=mtp`），且 vLLM 0.28.0 上方法名须写 `"method":"dflash"`（不是 `"dflash2"` 或 `"draft_model"`） |
+| 服务端加载权重失败或拒绝 `--speculative-config` | `--model` 必须指向完整的 55.56 GB [目标 checkpoint](https://huggingface.co/api/models/Qwen/Qwen3.8-27B/tree/1d4bf0f2ff6012fd82039f2fa52739d0dd7c60c0)（不要把 3.85 GB [draft model 目录](https://huggingface.co/api/models/incoai/Qwen3.8-27B-DFlash2/tree/dedf8df68adfb1afeaf7b7480c0a0243108177b4)传给 `method=mtp`），且 vLLM 0.28.0 上方法名须写 `"method":"dflash"`（不是 `"dflash2"` 或 `"draft_model"`） |
 | 运行 `tools/make_readme_figures.py` 报 `NO_CJK_FONT` | 安装 Microsoft YaHei、Noto Sans CJK SC、Source Han Sans SC、PingFang SC 或 SimHei 之一，或通过 `--font-file <path>` 指定字体文件 |
