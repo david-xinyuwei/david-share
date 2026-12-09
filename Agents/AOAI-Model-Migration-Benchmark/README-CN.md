@@ -48,7 +48,7 @@
 
 ### 结果 1：gpt-5.4-nano 追平内置 Bing 延迟并降低短输出成本
 
-测试于 2026 年 3 月 24 至 28 日完成（东亚到 East US 2，Responses API + `stream=True`，5 轮独立测试合并，每模型每场景 120 个有效样本；`gpt-5.4` 设 `reasoning.effort="none"`，`gpt-5` 直连设 `"minimal"`、联网设 `"low"`）。Responses API 的直连 TTFT 比 Chat Completions 快约 2 倍（`gpt-5.4-nano` 为 `0.56–0.58 s` 对 `1.20–1.53 s`）。
+测试于 2026 年 3 月 24 至 28 日完成（最早的[数据文件](docs/RESULTS_CN.md#c-数据文件)是 3 月 24 日的，原始报告在 commit `0f9ffd4b` 中注明日期为 3 月 28 日；东亚到 East US 2，Responses API + `stream=True`，5 轮独立测试合并，每模型每场景 120 个有效样本；`gpt-5.4` 设 `reasoning.effort="none"`，`gpt-5` 直连设 `"minimal"`、联网设 `"low"`）。Responses API 的直连 TTFT 比 Chat Completions 快约 2 倍（`gpt-5.4-nano` 为 `0.56–0.58 s` 对 `1.20–1.53 s`）。
 
 | 模型（East US 2，Responses API 流式） | 直连 AOAI P50 TTFT（S1，N=120） | `web_search_preview` P50 TTFT（S4，N=119–120） | Foundry + Bing P50 TTFT（S3，N=120） | 月度 TCO：100M 缓存输入 + 20M 输出 | 短输出月成本：100M 缓存请求（约 4–7 输出 token） |
 |---|---:|---:|---:|---:|---:|

@@ -48,7 +48,7 @@ Where they come from: results 1 to 4 are summarized from the full report in [`do
 
 ### Result 1: gpt-5.4-nano matches built-in Bing latency and lowers short-output TCO
 
-Measured on 24 to 28 March 2026 (East Asia to East US 2, Responses API + `stream=True`, 5 independent runs merged = 120 effective samples per model per scenario; `reasoning.effort="none"` on `gpt-5.4`, `"minimal"` direct / `"low"` web search on `gpt-5`). Responses API ran ~2x faster in Direct TTFT than Chat Completions (`0.56–0.58 s` vs `1.20–1.53 s` on `gpt-5.4-nano`).
+Measured on 24 to 28 March 2026 (the first [data file](docs/RESULTS.md#c-data-files) is from 24 March; the original report is dated 28 March in commit `0f9ffd4b`; East Asia to East US 2, Responses API + `stream=True`, 5 independent runs merged = 120 effective samples per model per scenario; `reasoning.effort="none"` on `gpt-5.4`, `"minimal"` direct / `"low"` web search on `gpt-5`). Responses API ran ~2x faster in Direct TTFT than Chat Completions (`0.56–0.58 s` vs `1.20–1.53 s` on `gpt-5.4-nano`).
 
 | Model (East US 2, Responses API streaming) | Direct AOAI P50 TTFT (S1, N=120) | `web_search_preview` P50 TTFT (S4, N=119–120) | Foundry + Bing P50 TTFT (S3, N=120) | Monthly TCO: 100M cached in + 20M out | Short-output monthly: 100M cached req (~4–7 out tok) |
 |---|---:|---:|---:|---:|---:|
