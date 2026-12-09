@@ -6,7 +6,7 @@
 
 ## CI 中的七项离线检查
 
-以下七条命令全部配置在 `.github/workflows/mai-image-benchmark-ci.yml`，只需 Python 3.13、`requirements.txt` 锁定的依赖、`pytest`，以及已拉取的 Git LFS JSON/CSV/TXT 证据文件。全部命令不调用 Azure 端点、不需要凭据。
+以下七条命令全部配置在 `.github/workflows/mai-image-benchmark-ci.yml`，只需 Python 3.13、`requirements.txt` 锁定的依赖、`pytest`，以及已拉取的 Git LFS JSON/CSV/TXT 证据文件。全部命令不调用 Azure 端点、不需要凭据。2026-12-09 在一台 Windows 虚拟机上用 Python 3.13 实测，各运行 3 次：`python -m pytest tests -q` 用了 4.95 到 5.11 秒，`python scripts/render_paired_report.py --check` 用了 1.82 到 4.27 秒，dry-run `python scripts/benchmark_5way_v2.py --mai-model MAI-Image-2.6 --gpt-model gpt-image-2.5-flare:medium,high --dry-run` 用了 0.32 到 0.34 秒。
 
 | 检查 | 命令 | 需要什么 | 证明了什么 | 证明不了什么 |
 |---|---|---|---|---|

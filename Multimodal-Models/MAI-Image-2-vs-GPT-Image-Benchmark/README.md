@@ -1273,7 +1273,7 @@ This report compares MAI-Image-2.6, GPT-Image-2 (low, medium, high) and GPT-Imag
 
 | Stage | Where it ran | Time measured | Cost at list price |
 | --- | --- | --- | --- |
-| Offline tests: `python -m pytest tests -q`, 95 tests | your machine; measured on Windows 11 x64 with Python 3.13.17 and pytest 9.1.1 | under 6 s (4.95 to 5.20 s wall time in 3 runs on 2026-12-09) | no Azure charge |
+| Offline tests: `python -m pytest tests -q`, 95 tests | your machine; measured on Windows 11 x64 with Python 3.13.17 and pytest 9.1.1 | under 6 s (4.95 to 5.11 s wall time in 3 runs on 2026-12-09, [docs/TESTING.md](docs/TESTING.md)) | no Azure charge |
 | Same-session run, 2026-09-20: MAI-Image-2.6; GPT-Image-2.5 Flare medium and high; 66 formal samples | Windows 11 ARM64 workstation (Python 3.13.15); MAI-Image-2.6 and GPT-Image-2.5 Flare in Sweden Central | 39 min for the formal matrix; 40 min from the first warmup to the end | 2.42 USD |
 | Web grounding, 2026-09-08: MAI-Image-2.6 with `web_grounding` off and on; 12 formal samples | Windows 11 ARM64 workstation (Python 3.13.15); MAI-Image-2.6 in Sweden Central | 21 min, warmups included | 0.79 USD |
 | Headwear-swap edit, 2026-09-09: GPT-Image-2 low, medium and high; 2 rounds; the MAI-Image-2.6 outputs are carried over from 2026-09-08 | Windows 11 workstation (Python 3.13.15); GPT-Image-2 in East US 2 | 4.3 min and 4.3 min, one per round | not recorded: the edit records hold no token counts |
@@ -1295,12 +1295,12 @@ Every data directory maps to one step below: offline tests and `--check` command
 | Order | Where | What | Command | Takes about |
 | --- | --- | --- | --- | --- |
 | 1 | Local shell | Clone, pull LFS data and install dependencies | `python -m pip install -r requirements.txt` | not recorded |
-| 2 | Local shell | Run the full offline test suite | `python -m pytest tests -q` | about 6 s |
-| 3 | Local shell | Verify READMEs match archived evidence | `python scripts/render_paired_report.py --check` | about 3 s |
-| 4 | Local shell | Configure deployments and run dry-run check | `python scripts/benchmark_5way_v2.py --mai-model MAI-Image-2.6 --gpt-model gpt-image-2.5-flare:medium,high --dry-run` | under 10 s |
+| 2 | Local shell | Run the full offline test suite | `python -m pytest tests -q` | about 5 s ([docs/TESTING.md](docs/TESTING.md)) |
+| 3 | Local shell | Verify READMEs match archived evidence | `python scripts/render_paired_report.py --check` | about 2–4 s ([docs/TESTING.md](docs/TESTING.md)) |
+| 4 | Local shell | Configure deployments and run dry-run check | `python scripts/benchmark_5way_v2.py --mai-model MAI-Image-2.6 --gpt-model gpt-image-2.5-flare:medium,high --dry-run` | dry run under 1 s ([docs/TESTING.md](docs/TESTING.md)) |
 | 5 | Local + Azure | Rerun same-session comparison (66 samples) | `python -u scripts/benchmark_5way_v2.py --mai-model MAI-Image-2.6 --gpt-model gpt-image-2.5-flare:medium,high --output $run --resume` | about 39 min |
 | 6 | Local + Azure | Rerun MAI web-grounding comparison (12 samples) | `python data/lenovo-web-grounding-20260908/source/benchmark_5way_v2.py --mai-model MAI-Image-2.6 --mai-web-grounding both ...` | about 21 min |
-| 7 | Local + Azure | Rerun headwear-swap edits (2 rounds each) | `python scripts/run_edit_hat_swap.py --input ... --output $out --round 1 --gpt-size auto ...` | about 3–7 min |
+| 7 | Local + Azure | Rerun headwear-swap edits (2 rounds each) | `python scripts/run_edit_hat_swap.py --input ... --output $out --round 1 --gpt-size auto ...` | 2.5–4.3 min per round in the reported runs ([Time and cost](#time-and-cost)) |
 | 8 | Local + Azure | Rerun GPT-Image-2 and remaining 2.5 tier matrices | `python -u scripts/benchmark_5way_v2.py --gpt-model gpt-image-2 --gpt-quality all --output $run --resume` | about 145–232 min |
 | 9 | Local + Azure | Rerun text rendering, calibrate judge and score | `python scripts/score_text_rendering.py --run $run --prompts ... --out ...` | not recorded |
 | 10 | Local + Azure CLI | Recompute or query account ActualCost rates | `python scripts/effective_prices.py data/billing-20260920 --check` | not recorded |

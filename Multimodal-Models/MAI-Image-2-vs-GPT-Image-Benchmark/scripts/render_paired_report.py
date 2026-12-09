@@ -1669,7 +1669,7 @@ def render_time_cost(primary, supplement, tier, gpt2, edits, grounding, text_stu
     rows = [[f"离线测试：`python -m pytest tests -q`，{test_count} 个测试" if zh else f"Offline tests: `python -m pytest tests -q`, {test_count} tests",
              "您的电脑；测量环境为 Windows 11 x64、Python 3.13.17、pytest 9.1.1" if zh else
              "your machine; measured on Windows 11 x64 with Python 3.13.17 and pytest 9.1.1",
-             "6 秒以内（2026-12-09 测 3 次，墙钟时间 4.95 到 5.20 秒）" if zh else "under 6 s (4.95 to 5.20 s wall time in 3 runs on 2026-12-09)",
+             "6 秒以内（2026-12-09 测 3 次，墙钟时间 4.95 到 5.11 秒，[docs/TESTING_CN.md](docs/TESTING_CN.md)）" if zh else "under 6 s (4.95 to 5.11 s wall time in 3 runs on 2026-12-09, [docs/TESTING.md](docs/TESTING.md))",
              "不产生 Azure 费用" if zh else "no Azure charge"]]
 
     def run_row(run, name_zh, name_en):
@@ -2018,21 +2018,25 @@ def reproduction_section(primary, supplement, tier, gpt2, edits, grounding, text
              "Every data directory maps to one step below: offline tests and `--check` commands make no model calls, while live runs consume Azure usage. All runners, summarizers and the judge live in "
              "`scripts/`; reproduction uses the same code that produced this report.")
     plan_headers = ["顺序", "在哪里", "做什么", "命令", "大约用时"] if zh else ["Order", "Where", "What", "Command", "Takes about"]
+    round_minutes = [minutes_between(*(r.get("measured_at_utc") or (None, None))) for edit, _ in edits for r in edit.get("rounds", [])]
+    edit_time = ("未记录" if zh else "not recorded") if not round_minutes or None in round_minutes else (
+        f"本报告的编辑运行每轮 {min(round_minutes):.1f}–{max(round_minutes):.1f} 分钟（[耗时与费用](#耗时与费用)）" if zh else
+        f"{min(round_minutes):.1f}–{max(round_minutes):.1f} min per round in the reported runs ([Time and cost](#time-and-cost))")
     plan_rows = [
         ["1", "本地终端" if zh else "Local shell", "克隆、拉取 LFS 并安装依赖" if zh else "Clone, pull LFS data and install dependencies",
          "`python -m pip install -r requirements.txt`", "未记录" if zh else "not recorded"],
         ["2", "本地终端" if zh else "Local shell", "运行全部离线单元测试" if zh else "Run the full offline test suite",
-         "`python -m pytest tests -q`", "约 6 秒" if zh else "about 6 s"],
+         "`python -m pytest tests -q`", "约 5 秒（[docs/TESTING_CN.md](docs/TESTING_CN.md)）" if zh else "about 5 s ([docs/TESTING.md](docs/TESTING.md))"],
         ["3", "本地终端" if zh else "Local shell", "核验 README 与归档证据一致" if zh else "Verify READMEs match archived evidence",
-         "`python scripts/render_paired_report.py --check`", "约 3 秒" if zh else "about 3 s"],
+         "`python scripts/render_paired_report.py --check`", "约 2–4 秒（[docs/TESTING_CN.md](docs/TESTING_CN.md)）" if zh else "about 2–4 s ([docs/TESTING.md](docs/TESTING.md))"],
         ["4", "本地终端" if zh else "Local shell", "配置部署并无凭据 dry-run 检查" if zh else "Configure deployments and run dry-run check",
-         "`python scripts/benchmark_5way_v2.py --mai-model MAI-Image-2.6 --gpt-model gpt-image-2.5-flare:medium,high --dry-run`", "约 10 秒内" if zh else "under 10 s"],
+         "`python scripts/benchmark_5way_v2.py --mai-model MAI-Image-2.6 --gpt-model gpt-image-2.5-flare:medium,high --dry-run`", "dry-run 不到 1 秒（[docs/TESTING_CN.md](docs/TESTING_CN.md)）" if zh else "dry run under 1 s ([docs/TESTING.md](docs/TESTING.md))"],
         ["5", "本地 + Azure" if zh else "Local + Azure", "重跑主线同会话对比（66 样本）" if zh else "Rerun same-session comparison (66 samples)",
          "`python -u scripts/benchmark_5way_v2.py --mai-model MAI-Image-2.6 --gpt-model gpt-image-2.5-flare:medium,high --output $run --resume`", "约 39 分钟" if zh else "about 39 min"],
         ["6", "本地 + Azure" if zh else "Local + Azure", "重跑 MAI 联网信息补充对比（12 样本）" if zh else "Rerun MAI web-grounding comparison (12 samples)",
          "`python data/lenovo-web-grounding-20260908/source/benchmark_5way_v2.py --mai-model MAI-Image-2.6 --mai-web-grounding both ...`", "约 21 分钟" if zh else "about 21 min"],
         ["7", "本地 + Azure" if zh else "Local + Azure", "重跑换帽图像编辑（每代 2 轮）" if zh else "Rerun headwear-swap edits (2 rounds each)",
-         "`python scripts/run_edit_hat_swap.py --input ... --output $out --round 1 --gpt-size auto ...`", "约 3–7 分钟" if zh else "about 3–7 min"],
+         "`python scripts/run_edit_hat_swap.py --input ... --output $out --round 1 --gpt-size auto ...`", edit_time],
         ["8", "本地 + Azure" if zh else "Local + Azure", "重跑 GPT-Image-2 及 2.5 其余档位矩阵" if zh else "Rerun GPT-Image-2 and remaining 2.5 tier matrices",
          "`python -u scripts/benchmark_5way_v2.py --gpt-model gpt-image-2 --gpt-quality all --output $run --resume`", "约 145–232 分钟" if zh else "about 145–232 min"],
         ["9", "本地 + Azure" if zh else "Local + Azure", "重跑文字渲染并用视觉模型判读与校准" if zh else "Rerun text rendering, calibrate judge and score",

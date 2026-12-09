@@ -6,7 +6,7 @@ This page documents every offline check wired into CI, what each of the 15 test 
 
 ## The seven CI checks
 
-All seven commands run in `.github/workflows/mai-image-benchmark-ci.yml` with Python 3.13, the pinned packages in `requirements.txt` plus `pytest`, and Git LFS JSON/CSV/TXT data pulled. None calls an Azure endpoint or requires credentials.
+All seven commands run in `.github/workflows/mai-image-benchmark-ci.yml` with Python 3.13, the pinned packages in `requirements.txt` plus `pytest`, and Git LFS JSON/CSV/TXT data pulled. None calls an Azure endpoint or requires credentials. Measured on 2026-12-09 on a Windows VM with Python 3.13, 3 runs each: `python -m pytest tests -q` took 4.95 s to 5.11 s, `python scripts/render_paired_report.py --check` 1.82 s to 4.27 s, and the dry run `python scripts/benchmark_5way_v2.py --mai-model MAI-Image-2.6 --gpt-model gpt-image-2.5-flare:medium,high --dry-run` 0.32 s to 0.34 s.
 
 | Check | Command | Needs | Proves | Does not prove |
 |---|---|---|---|---|

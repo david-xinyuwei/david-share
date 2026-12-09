@@ -1273,7 +1273,7 @@ flowchart TB
 
 | 阶段 | 运行位置 | 实测耗时 | 按目录价计算的费用 |
 | --- | --- | --- | --- |
-| 离线测试：`python -m pytest tests -q`，95 个测试 | 您的电脑；测量环境为 Windows 11 x64、Python 3.13.17、pytest 9.1.1 | 6 秒以内（2026-12-09 测 3 次，墙钟时间 4.95 到 5.20 秒） | 不产生 Azure 费用 |
+| 离线测试：`python -m pytest tests -q`，95 个测试 | 您的电脑；测量环境为 Windows 11 x64、Python 3.13.17、pytest 9.1.1 | 6 秒以内（2026-12-09 测 3 次，墙钟时间 4.95 到 5.11 秒，[docs/TESTING_CN.md](docs/TESTING_CN.md)） | 不产生 Azure 费用 |
 | 同会话运行，2026-09-20：MAI-Image-2.6；GPT-Image-2.5 Flare medium、high；66 个正式样本 | Windows 11 ARM64 工作站（Python 3.13.15）；MAI-Image-2.6、GPT-Image-2.5 Flare 部署在 Sweden Central | 正式矩阵 39 分钟；从第一次预热到结束 40 分钟 | 2.42 美元 |
 | 联网信息补充，2026-09-08：MAI-Image-2.6 的 `web_grounding` 关与开；12 个正式样本 | Windows 11 ARM64 工作站（Python 3.13.15）；MAI-Image-2.6 部署在 Sweden Central | 21 分钟，含预热 | 0.79 美元 |
 | 换帽图像编辑，2026-09-09：GPT-Image-2 low、medium、high；2 轮；MAI-Image-2.6 的输出沿用 2026-09-08 的结果 | Windows 11 工作站（Python 3.13.15）；GPT-Image-2 部署在 East US 2 | 每轮 4.3 分钟、4.3 分钟 | 未记录：编辑记录里没有 token 数 |
@@ -1295,12 +1295,12 @@ flowchart TB
 | 顺序 | 在哪里 | 做什么 | 命令 | 大约用时 |
 | --- | --- | --- | --- | --- |
 | 1 | 本地终端 | 克隆、拉取 LFS 并安装依赖 | `python -m pip install -r requirements.txt` | 未记录 |
-| 2 | 本地终端 | 运行全部离线单元测试 | `python -m pytest tests -q` | 约 6 秒 |
-| 3 | 本地终端 | 核验 README 与归档证据一致 | `python scripts/render_paired_report.py --check` | 约 3 秒 |
-| 4 | 本地终端 | 配置部署并无凭据 dry-run 检查 | `python scripts/benchmark_5way_v2.py --mai-model MAI-Image-2.6 --gpt-model gpt-image-2.5-flare:medium,high --dry-run` | 约 10 秒内 |
+| 2 | 本地终端 | 运行全部离线单元测试 | `python -m pytest tests -q` | 约 5 秒（[docs/TESTING_CN.md](docs/TESTING_CN.md)） |
+| 3 | 本地终端 | 核验 README 与归档证据一致 | `python scripts/render_paired_report.py --check` | 约 2–4 秒（[docs/TESTING_CN.md](docs/TESTING_CN.md)） |
+| 4 | 本地终端 | 配置部署并无凭据 dry-run 检查 | `python scripts/benchmark_5way_v2.py --mai-model MAI-Image-2.6 --gpt-model gpt-image-2.5-flare:medium,high --dry-run` | dry-run 不到 1 秒（[docs/TESTING_CN.md](docs/TESTING_CN.md)） |
 | 5 | 本地 + Azure | 重跑主线同会话对比（66 样本） | `python -u scripts/benchmark_5way_v2.py --mai-model MAI-Image-2.6 --gpt-model gpt-image-2.5-flare:medium,high --output $run --resume` | 约 39 分钟 |
 | 6 | 本地 + Azure | 重跑 MAI 联网信息补充对比（12 样本） | `python data/lenovo-web-grounding-20260908/source/benchmark_5way_v2.py --mai-model MAI-Image-2.6 --mai-web-grounding both ...` | 约 21 分钟 |
-| 7 | 本地 + Azure | 重跑换帽图像编辑（每代 2 轮） | `python scripts/run_edit_hat_swap.py --input ... --output $out --round 1 --gpt-size auto ...` | 约 3–7 分钟 |
+| 7 | 本地 + Azure | 重跑换帽图像编辑（每代 2 轮） | `python scripts/run_edit_hat_swap.py --input ... --output $out --round 1 --gpt-size auto ...` | 本报告的编辑运行每轮 2.5–4.3 分钟（[耗时与费用](#耗时与费用)） |
 | 8 | 本地 + Azure | 重跑 GPT-Image-2 及 2.5 其余档位矩阵 | `python -u scripts/benchmark_5way_v2.py --gpt-model gpt-image-2 --gpt-quality all --output $run --resume` | 约 145–232 分钟 |
 | 9 | 本地 + Azure | 重跑文字渲染并用视觉模型判读与校准 | `python scripts/score_text_rendering.py --run $run --prompts ... --out ...` | 未记录 |
 | 10 | 本地 + Azure CLI | 离线重算或查询账户实际账单单价 | `python scripts/effective_prices.py data/billing-20260920 --check` | 未记录 |
