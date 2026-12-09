@@ -11,7 +11,7 @@
 
 ## 目的
 
-桌面语音代理既需要云端的低延迟语音编排，也需要把真实的设备控制、摄像头抓拍和邮件发送留在用户自己的 PC 上执行，并且做到过程可见、安全失败。微软对 Voice Live 的原文定义是：**“a solution that enables low-latency, high-quality speech-to-speech interactions for voice agents.”** 它把语音识别、生成式 AI 和语音合成统一在一个接口中（来源：[Voice Live API Overview](https://learn.microsoft.com/azure/ai-services/speech-service/voice-live)，访问日期 2026-08-26）。本仓库是一套可执行的 Windows AIPC 应用，将 **Azure Voice Live API** 与 24 个默认本机工具结合：语音编排运行在 Azure，所有设备操作在用户本机 Windows 执行并直接可见。用户可以明确指定助手的回复语言，该选择会持续生效，直到用户明确要求切换。本仓库验证以下五个问题：
+桌面语音代理既需要云端的低延迟语音编排，也需要把真实的设备控制、摄像头抓拍和邮件发送留在用户自己的 PC 上执行，并且做到过程可见、安全失败。微软对 Voice Live 的原文定义是：**“a solution that enables low-latency, high-quality speech-to-speech interactions for voice agents.”** 它把语音识别、生成式 AI 和语音合成统一在一个接口中（来源：[Voice Live API Overview](https://learn.microsoft.com/azure/ai-services/speech-service/voice-live)，访问日期 2026-12-09）。本仓库是一套可执行的 Windows AIPC 应用，将 **Azure Voice Live API** 与 24 个默认本机工具结合：语音编排运行在 Azure，所有设备操作在用户本机 Windows 执行并直接可见。用户可以明确指定助手的回复语言，该选择会持续生效，直到用户明确要求切换。本仓库验证以下五个问题：
 
 1. Azure Voice Live 能否在 Microsoft Foundry 资源上接受配置好的 `gpt-realtime` 会话合同（`gpt-4o-transcribe`、多语言 Semantic VAD、深度降噪、服务端参考回声消除）以及全部 24 个默认本机工具 schema？
 2. 摄像头感知、白名单 Microsoft Graph 邮件投递、Windows 音量控制与桌面壁纸更换能否在 Windows AIPC 上端到端完成，且不做 mock fallback？
@@ -160,7 +160,7 @@
 | `voicelive-agent` | Voice Live 连接 Foundry Agent | 可选的集中式人设/工具定义路径；设备工具仍由本机代码执行 |
 | `realtime` | Azure OpenAI Realtime `/openai/v1/realtime` | 用于对比直连 Realtime 与 Voice Live 增强层的控制路径 |
 
-2026-08-23 有边界验证所用的 Azure deployment 报告为 `gpt-realtime` 版本 `2025-08-28`，不是 `gpt-realtime-2.1`；evidence 记录了 Azure Resource Manager metadata 来源，并移除了资源标识。用户字幕由 `gpt-4o-transcribe` 生成；模型理解音频和生成用户字幕是两个不同的协议能力面。
+2026-08-23 有边界验证所用的 Azure deployment 报告为 `gpt-realtime` 版本 `2025-08-28`，不是 `gpt-realtime-2.1`（Learn 的 [Voice Live 支持模型列表](https://learn.microsoft.com/azure/ai-services/speech-service/voice-live#supported-models-and-regions)里有这个模型，访问日期 2026-12-09）；evidence 记录了 Azure Resource Manager metadata 来源，并移除了资源标识。用户字幕由 `gpt-4o-transcribe` 生成；模型理解音频和生成用户字幕是两个不同的协议能力面。
 
 ### 技术栈与调用路径
 
