@@ -23,7 +23,7 @@ Run all four suites from `Deep-Learning/Large-MoE-Precision-and-Deployment-Guide
 node --test tests/inspect.test.mjs tests/census.test.mjs tests/mi300x.test.mjs tests/mxfp4.test.mjs
 ```
 
-The 24 tests make no network calls and require no GPU. Each test reads the saved snapshots, projected run records, SVGs/PNGs, and Markdown pages directly.
+The 24 tests make no network calls and require no GPU. Each test reads the saved snapshots, projected run records, SVGs/PNGs, and Markdown pages directly. Measured on 2026-12-09 on a Windows VM with Node.js 24.19.0: 3 runs of the four CI checks (README step 1) took 2.10 s to 2.16 s.
 
 | Test file | Tests | What it asserts |
 |---|---:|---|

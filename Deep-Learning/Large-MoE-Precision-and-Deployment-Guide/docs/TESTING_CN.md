@@ -23,7 +23,7 @@ GitHub Actions 工作流 `.github/workflows/large-moe-precision-guide-ci.yml` �
 node --test tests/inspect.test.mjs tests/census.test.mjs tests/mi300x.test.mjs tests/mxfp4.test.mjs
 ```
 
-24 项测试不发起网络请求，不需要 GPU，直接读取已保存快照、公开投影记录、SVG/PNG 图形与 Markdown 页面进行核对。
+24 项测试不发起网络请求，不需要 GPU，直接读取已保存快照、公开投影记录、SVG/PNG 图形与 Markdown 页面进行核对。2026-12-09 在一台 Windows 虚拟机上用 Node.js 24.19.0 实测：四项 CI 检查（README 第 1 步）3 次分别用了 2.10 到 2.16 秒。
 
 | 测试文件 | 数量 | 断言内容 |
 |---|---:|---|

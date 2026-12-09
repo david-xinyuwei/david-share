@@ -984,7 +984,7 @@ Muse 的详细模块精度、三模型在指定机器上的峰值显存与性能
 | 阶段 | 运行位置 | 实测耗时 | 按目录价计算的费用 |
 |---|---|---|---|
 | 采集公开元数据与 NVFP4 配置（2026-11-01） | 本机，Hugging Face 公开 API | 未记录 | 无 Azure 费用 |
-| 第 1 轮（2026-11-02，北京时间 00:29–03:05）：下载权重、跨机 RCCL 探针、Nemotron 与 Inkling 的 BF16 加载和 smoke | 2 台 Azure `Standard_ND96isr_MI300X_v5` Spot 虚拟机，每台 8 × MI300X 192 GB | 2 h 36 min | 326.84 美元 |
+| 第 1 轮（2026-11-02，至北京时间 03:05）：下载权重、跨机 RCCL 探针、Nemotron 与 Inkling 的 BF16 加载和 smoke | 2 台 Azure `Standard_ND96isr_MI300X_v5` Spot 虚拟机，每台 8 × MI300X 192 GB | 未记录；03:05 释放虚拟机 | 每台 62.853 美元/小时（West US） |
 | 第 2–3 轮（2026-11-02，北京时间 10:06 起）：重新下载、服务速度探针、Muse BF16、MXFP4 模拟 | 同 2 台虚拟机 | 未记录；其中重新下载 4.67 TB 用时 17 min | 每台 62.853 美元/小时（West US） |
 | Muse BF16 输出截断的五布局轮（2026-11-03） | 2 台 Azure `Standard_ND96isr_MI300X_v5` Spot 虚拟机，West US | 从第一条到最后一条正式请求共 29 min 28 s（UTC 08:41:55–09:11:23） | 61.74 美元 |
 | Qwen 初轮（2026-11-03） | 同 2 台虚拟机，West US | 从第一条到最后一条正式请求共 57 min 9 s（UTC 12:04:08–13:01:17）；UTC 13:22:03 发生 Spot 驱逐 | 119.73 美元 |
@@ -992,7 +992,7 @@ Muse 的详细模块精度、三模型在指定机器上的峰值显存与性能
 | Muse BF16 网站可选策略批处理（2026-11-04） | 2 台 Azure `Standard_ND96isr_MI300X_v5` Spot 虚拟机，West US | 4 h 45 min（UTC 06:44–11:29） | 597.10 美元 |
 | 离线检查（步骤 1）：元数据、文件头普查、每卡预算和 24 项测试 | 本机，Node.js | 3 s 以内 | 无 Azure 费用 |
 
-数据来源：第 1 轮的 2 h 36 min 及其北京时间窗口写在[在 MI300X 上复现 BF16 加载与 smoke](#在-mi300x-上复现-bf16-加载与-smoke) 一节的费用提示中；[VALIDATION_CN.md](VALIDATION_CN.md#第-2-轮) 记录了 03:05 释放、10:06 重启，以及 17 分钟内重新下载完 4.67 TB。2026-11-03 的时间窗口取各轮汇总中正式请求的第一个 `started_utc` 到最后一个 `finished_utc`，见 [Muse 轮](data/mi300x-fiveway/fiveway_20261103-160700/summary.json)、[Qwen 初轮](data/mi300x-fiveway/qwen-fiveway_20261103-172600/summary.json)（驱逐时间在 `interruption` 中）和 [Qwen 恢复轮](data/mi300x-fiveway/qwen-fiveway-recovery_20261103/summary.json)的汇总。2026-11-04 的批处理时长见 [VALIDATION_CN.md](VALIDATION_CN.md#muse-selectable-validation) 的平台事件一行。区域取这些汇总 `billing_reference` 中的 `westus`；2026-11-02 的记录没有写区域，而 2026-11-03 的 Muse 轮复用了同两台虚拟机、没有新建（`new_vm_creation: false`），所以 2026-11-02 也按 West US 计价。价格来自 Azure Retail Prices API（Linux，按需付费，2026 年 12 月 8 日读取）：West US 的 `Standard_ND96isr_MI300X_v5` 每台 62.853 美元/小时，每项费用 = 小时数 × 2 台 × 62.853 美元，四舍五入到分。离线检查的四条命令共用 2.2 s，于 2026-12-09 在 Windows 上用 Node.js 24.19.0 实测。这些数字不含磁盘、网络流量、第一条正式请求之前的下载与模型加载、各时间窗口之间和前后的虚拟机时间（Qwen 汇总记录虚拟机按要求保持运行），也不含账单调整。实测用的是 Spot 虚拟机：结果中引用的 Spot 参考价为两台合计 29.515768 美元/小时（West US，2026-11-03 查询），低于这里的目录价；两者都不是账单。
+数据来源：第 1 轮的开始时间和时长未记录；[VALIDATION_CN.md](VALIDATION_CN.md#第-2-轮) 记录了 03:05 释放、10:06 重启，以及 17 分钟内重新下载完 4.67 TB。2026-11-03 的时间窗口取各轮汇总中正式请求的第一个 `started_utc` 到最后一个 `finished_utc`，见 [Muse 轮](data/mi300x-fiveway/fiveway_20261103-160700/summary.json)、[Qwen 初轮](data/mi300x-fiveway/qwen-fiveway_20261103-172600/summary.json)（驱逐时间在 `interruption` 中）和 [Qwen 恢复轮](data/mi300x-fiveway/qwen-fiveway-recovery_20261103/summary.json)的汇总。2026-11-04 的批处理时长见 [VALIDATION_CN.md](VALIDATION_CN.md#muse-selectable-validation) 的平台事件一行。区域取这些汇总 `billing_reference` 中的 `westus`；2026-11-02 的记录没有写区域，而 2026-11-03 的 Muse 轮复用了同两台虚拟机、没有新建（`new_vm_creation: false`），所以 2026-11-02 也按 West US 计价。价格来自 Azure Retail Prices API（Linux，按需付费，2026 年 12 月 8 日读取）：West US 的 `Standard_ND96isr_MI300X_v5` 每台 62.853 美元/小时，每项费用 = 小时数 × 2 台 × 62.853 美元，四舍五入到分。离线检查的四条命令于 2026-12-09 在 Windows 上用 Node.js 24.19.0 实测 3 次，共用 2.10 到 2.16 s（[docs/TESTING_CN.md](docs/TESTING_CN.md)）。这些数字不含磁盘、网络流量、第一条正式请求之前的下载与模型加载、各时间窗口之间和前后的虚拟机时间（Qwen 汇总记录虚拟机按要求保持运行），也不含账单调整。实测用的是 Spot 虚拟机：结果中引用的 Spot 参考价为两台合计 29.515768 美元/小时（West US，2026-11-03 查询），低于这里的目录价；两者都不是账单。
 
 ## 操作步骤
 
@@ -1002,7 +1002,7 @@ Muse 的详细模块精度、三模型在指定机器上的峰值显存与性能
 |---|---|---|---|---|
 | 1 | 本机（Node.js 20+，已拉取 Git LFS） | 复算元数据、文件头普查与每卡预算，并运行全部 24 项离线测试 | `node tools/inspect.mjs && node tools/census.mjs --table && node tools/budget.mjs --table && node --test tests/inspect.test.mjs tests/census.test.mjs tests/mi300x.test.mjs tests/mxfp4.test.mjs` | 约 2 s |
 | 2 | 本机（可选，需访问公网） | 读取当前公开 Hugging Face 模型元数据，不下载权重 | `node tools/inspect.mjs --live` | 未记录 |
-| 3 | 两台 Azure MI300X 虚拟机（Bash） | 准备 NVMe/Docker、拉取镜像、下载权重、运行跨机 RCCL 探针、加载 BF16 模型并做 smoke 与速度探针 | `scripts/mi300x/01_preflight.sh` 至 `09_perf_probe.py`（详见 [MI300X 复现](#在-mi300x-上复现-bf16-加载与-smoke)） | 第 1 轮 BF16 两台共 2 h 36 min |
+| 3 | 两台 Azure MI300X 虚拟机（Bash） | 准备 NVMe/Docker、拉取镜像、下载权重、运行跨机 RCCL 探针、加载 BF16 模型并做 smoke 与速度探针 | `scripts/mi300x/01_preflight.sh` 至 `09_perf_probe.py`（详见 [MI300X 复现](#在-mi300x-上复现-bf16-加载与-smoke)） | 未记录 |
 | 4 | 两台 Azure MI300X 虚拟机 + 控制机 | 重跑网站可选策略的 Muse BF16 批处理（`pp`、`tp`、`tep`）并采集资源、生成投影 | `python3 tools/mi300x_evidence.py init-fiveway ...`、`14_run_remaining_layouts.sh`、`project-fiveway`（详见 [Muse 重跑](#muse-selectable-reproduce)） | 2026-11-04 批处理 4 h 45 min（06:44–11:29 UTC） |
 | 5 | 两台 Azure MI300X 虚拟机 + 控制机 | 运行新的 Qwen3-235B-A22B-Instruct-2507 BF16 五布局测量（`tp`、`pp`、`tep`、`dp`、`pd`）并生成投影 | `11_serve_qwen_fiveway.sh`、`10_measure_layout.sh`、`project-fiveway`（详见 [Qwen 新建测量](#qwen-reproduce)） | 未记录 |
 
@@ -1029,7 +1029,7 @@ Muse 的详细模块精度、三模型在指定机器上的峰值显存与性能
 
 ### 在 MI300X 上复现 BF16 加载与 smoke
 
-以下是本项目 2026-11-02 实测所用的脚本，位于 [scripts/mi300x/](scripts/mi300x/)，每个脚本开头注明它做什么、期望看到什么。起点：一台或两台 Azure `Standard_ND96isr_MI300X_v5`（镜像 `microsoft-dsvm:ubuntu-hpc:2404-rocm`），一个能 `sudo` 的登录用户，节点能访问 Hugging Face；Inkling 还需要两台机器的私网互通（Ray 6379 端口、RCCL 走 InfiniBand）。Shell 为 Bash，工作目录为本专题目录的克隆。费用提示：该规格每台约 14.76 美元/小时（Spot 参考价）；第 1 轮（BF16 加载与 smoke，00:29–03:05 北京时间）两台机器共 2 小时 36 分钟，约 77 美元；第 2–3 轮（速度探针、Muse、MXFP4）当天 10:06 重启后另计机时，未单独折算。不用时 `deallocate`，本地 NVMe 上的权重会随之丢失。
+以下是本项目 2026-11-02 实测所用的脚本，位于 [scripts/mi300x/](scripts/mi300x/)，每个脚本开头注明它做什么、期望看到什么。起点：一台或两台 Azure `Standard_ND96isr_MI300X_v5`（镜像 `microsoft-dsvm:ubuntu-hpc:2404-rocm`），一个能 `sudo` 的登录用户，节点能访问 Hugging Face；Inkling 还需要两台机器的私网互通（Ray 6379 端口、RCCL 走 InfiniBand）。Shell 为 Bash，工作目录为本专题目录的克隆。费用提示：该规格每台约 14.76 美元/小时（Spot 参考价）；第 1 轮（BF16 加载与 smoke）在北京时间 03:05 释放两台虚拟机时结束，开始时间和机时未记录；第 2–3 轮（速度探针、Muse、MXFP4）当天 10:06 重启后另计机时，未单独折算。不用时 `deallocate`，本地 NVMe 上的权重会随之丢失。
 
 **执行边界。** 这些脚本是在两天的实测中边跑边改定稿的，仓库里的最终版本没有在一台全新的虚拟机上从第 1 步到第 10 步完整回放过一次；仓库保留的证据来自实测过程中的各次运行。已知的两处坑写在脚本注释里：虚拟机重新启动后 NVMe RAID0 会消失，必须重跑 `01_preflight.sh`；containerd 可能先于新存储目录启动导致 `docker pull` 报 `metadata.db` 错，`systemctl restart containerd docker` 可解。
 
