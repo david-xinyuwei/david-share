@@ -98,7 +98,7 @@ The reported averages match the rounded arithmetic means of the three rows: `(73
 
 Observed error boundaries and limits:
 
-- **Score source.** Precision, recall, and 10-point scores (7–9/10 range across styles) come from the documented GPT-4o visual assessment, not from an automated IoU match against CubiCasa5K ground-truth polygons; neither ground-truth files nor the evaluation script are in this repository.
+- **Score source.** Precision, recall, and 10-point scores (8–9/10 on the three blueprints; the "7-9/10 range across styles" in [`docs/EXPLANATION.md`](docs/EXPLANATION.md) has no 7/10 result behind it) come from the documented GPT-4o visual assessment, not from an automated IoU match against CubiCasa5K ground-truth polygons; neither ground-truth files nor the evaluation script are in this repository.
 - **Missed rooms and threshold note.** Large featureless white rooms rely on continuous walls in the CC branch, and small utility rooms can be missed. [`docs/EXPLANATION.md`](docs/EXPLANATION.md) notes `<3%` of image area as a practical limitation, whereas [`detect_v13.py`](detect_v13.py) sets `flood_min_ratio` to `0.003` (0.3%) for `gray_fill` and `0.005` (0.5%) for `line_enclosed` (`sam_min_ratio` is `0.0005` / `0.001`).
 - **False positives and overlaps.** Text annotations are occasionally boxed as entities, and SAM 2.1 and CC detections can still produce overlapping boxes when neither IoU nor containment exceeds the NMS threshold.
 
@@ -117,7 +117,7 @@ Comparing legacy [`detect_v11.py`](detect_v11.py) (two-stage SAM 1 + gray-fill C
 
 On Azure [Standard_NV36adms_A10_v5](https://learn.microsoft.com/en-us/azure/virtual-machines/nva10v5-series) (36 vCPUs, 440 GB RAM, one NVIDIA A10 24 GB GDDR6, Ubuntu 22.04 LTS), `detect_v13.py` uses ~12 GB GPU memory, leaving headroom on a single 24 GB A10 without multi-GPU distribution.
 
-Limits and code discrepancies left unchanged: [`detect_v11.py`](detect_v11.py) defaults to `--model sam_vit_b.pth --model-type vit_b` (`--max-size 4000`, `--sam-points 48`), so matching the ViT-H row above requires passing `--model-type vit_h` explicitly. [`docs/EXPLANATION.md`](docs/EXPLANATION.md) also mentions "15x faster than SAM 1" in its approach table without specifying the denominator; the end-to-end table figures above (70 s vs 12–20 s) represent the recorded full-pipeline comparison.
+Limits and code discrepancies left unchanged: [`detect_v11.py`](detect_v11.py) defaults to `--model sam_vit_b.pth --model-type vit_b` (`--max-size 4000`, `--sam-points 48`), so matching the ViT-H row above requires passing `--model-type vit_h` explicitly. [`docs/EXPLANATION.md`](docs/EXPLANATION.md) also mentions "15x faster than SAM 1" in its approach table without specifying the denominator; Meta's [SAM 2 paper](https://arxiv.org/abs/2408.00714) states "6x faster than the Segment Anything Model (SAM)" for image segmentation, and the end-to-end table figures above (70 s vs 12–20 s) represent the recorded full-pipeline comparison.
 
 ### Result 4: Comparison of eight evaluated detection approaches
 

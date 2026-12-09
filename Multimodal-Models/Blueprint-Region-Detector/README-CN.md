@@ -98,7 +98,7 @@ HQ 8507（`4000×3000`，黑白粗墙线平面图）：20 秒检出 12 个实体
 
 已知误差边界与局限：
 
-- **评分来源。** 精度、召回率和 10 分制评分（不同风格落在 7–9/10 区间）来自原文记录的 GPT-4o 视觉评估，不是基于 CubiCasa5K 多边形真值自动算出的 IoU 指标；仓库中不含真值标注和评分脚本。
+- **评分来源。** 精度、召回率和 10 分制评分（三张图纸为 8–9/10；[`docs/EXPLANATION_CN.md`](docs/EXPLANATION_CN.md) 里“不同风格 7-9/10”的说法没有对应的 7/10 结果）来自原文记录的 GPT-4o 视觉评估，不是基于 CubiCasa5K 多边形真值自动算出的 IoU 指标；仓库中不含真值标注和评分脚本。
 - **小房间漏检与阈值口径差异。** 大面积无特征白房依赖墙线完整度，极小功能间可能漏检。[`docs/EXPLANATION_CN.md`](docs/EXPLANATION_CN.md) 将实用局限写为图像面积 `<3%`，而 [`detect_v13.py`](detect_v13.py) 代码中 `flood_min_ratio` 实际设为 `0.003`（0.3%，`gray_fill`）和 `0.005`（0.5%，`line_enclosed`），`sam_min_ratio` 为 `0.0005` / `0.001`。
 - **误检与重叠框。** 文字标注偶发被框为实体；当 SAM 2.1 与 CC 候选框的 IoU 和包含率都未超过 NMS 阈值时，同一区域会出现重叠框。
 
@@ -117,7 +117,7 @@ HQ 8507（`4000×3000`，黑白粗墙线平面图）：20 秒检出 12 个实体
 
 在单台 Azure [Standard_NV36adms_A10_v5](https://learn.microsoft.com/en-us/azure/virtual-machines/nva10v5-series) 虚拟机（36 vCPUs、440 GB RAM、单块 NVIDIA A10 24 GB GDDR6、Ubuntu 22.04 LTS）上，`detect_v13.py` 占用约 12 GB 显存，单卡即可跑完完整流程，无需多卡分布式部署。
 
-保留未改的代码与文档口径差异：[`detect_v11.py`](detect_v11.py) 命令行默认是 `--model sam_vit_b.pth --model-type vit_b`（`--max-size 4000`、`--sam-points 48`），复现上表 ViT-H 配置需显式传 `--model-type vit_h`。[`docs/EXPLANATION_CN.md`](docs/EXPLANATION_CN.md) 的方案对比表里还写过“比 SAM 1 快 15 倍”但未标明分母；端到端对比以上表记录的 70 秒对 12–20 秒为准。
+保留未改的代码与文档口径差异：[`detect_v11.py`](detect_v11.py) 命令行默认是 `--model sam_vit_b.pth --model-type vit_b`（`--max-size 4000`、`--sam-points 48`），复现上表 ViT-H 配置需显式传 `--model-type vit_h`。[`docs/EXPLANATION_CN.md`](docs/EXPLANATION_CN.md) 的方案对比表里还写过“比 SAM 1 快 15 倍”但未标明分母；Meta 的 [SAM 2 论文](https://arxiv.org/abs/2408.00714)写的是图像分割比 SAM 快 6 倍（“6x faster than the Segment Anything Model (SAM)”）；端到端对比以上表记录的 70 秒对 12–20 秒为准。
 
 ### 结果 4：八种已评估检测方案的对比
 
