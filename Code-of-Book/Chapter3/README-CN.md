@@ -21,7 +21,7 @@
 开始之前要知道 4 点：
 
 - **没有保存任何运行输出。** [`Text_Classification_Sentiment_Analysis.ipynb`](Text_Classification_Sentiment_Analysis.ipynb) 在元数据中设置了 `colab.private_outputs: true`，全文件有 0 个单元格有已保存输出。本目录未记录实测的训练损失、验证准确率、预测标签或运行耗时。
-- **出版时间与上游版本漂移（截至 2024 年 9 月）。** notebook 元数据记录 Python 版本为 `3.8.12`，第 0 号单元格从 `BRANCH = 'main'` 安装 `NVIDIA/NeMo`，第 44 号单元格的注释编译示例指向 ONNX Runtime `v1.8.0`。2024 年 9 月出版之后 NeMo 的 `main` 分支已演进，如遇接口变化，应将 `BRANCH` 固定到仍保留 `nemo.collections.nlp.models.text_classification` 与 `examples/nlp/text_classification/conf/text_classification_config.yaml` 的发行版本。该 notebook 在本仓库历史中的最早提交日期为 2026 年 6 月 15 日（`0f9ffd4b`）。
+- **出版时间与上游版本漂移（截至 2024 年 9 月）。** notebook 元数据记录 Python 版本为 `3.8.12`，第 0 号单元格从 `BRANCH = 'main'` 安装 `NVIDIA/NeMo`，第 44 号单元格的注释编译示例指向 ONNX Runtime `v1.8.0`。[2024 年 9 月](../README_CN.md)出版之后 NeMo 的 `main` 分支已演进，如遇接口变化，应将 `BRANCH` 固定到仍保留 `nemo.collections.nlp.models.text_classification` 与 `examples/nlp/text_classification/conf/text_classification_config.yaml` 的发行版本。该 notebook 在本仓库历史中的最早提交日期为 2026 年 6 月 15 日（`0f9ffd4b`）。
 - **运行环境前提。** 第 7、10、11 号单元格调用 Unix shell 命令（`wget`、`unzip`、`sed`、`ls`、`head`），面向带 NVIDIA GPU 和 CUDA 的 Linux、WSL 或 Google Colab 环境；第 33 号单元格的 `%tensorboard` 扩展仅在 Google Colab 中生效。
 - **原始 notebook 保留未改的几处瑕疵。** 为保持图书配套原件不变，以下细节按原样保留：第 15 号单元格将 `print(OmegaConf.to_yaml(config))` 误存为 Markdown 单元格而非代码单元格；第 16 号单元格文字写成 `0-positive and 1-negative`，但第 5 号单元格 SST-2 示例与第 48 号单元格代码实际采用 `{"0": "negative", "1": "positive"}`；第 18 号单元格文字写 `classes_num` / `file_name`，而第 17、19 号单元格代码实际使用 `num_classes` / `file_path`；第 38 号单元格文字写 `model.infer()`，第 41 号单元格代码实际调用 `infer_model.classifytext(...)`；第 42 号单元格存在拼写错误（`text_classifciation_with_bert.py`、`text_classifciation_config.py`、`--config-name==`）。
 
@@ -121,7 +121,7 @@ Cell 48: queries = 4 sample movie-review strings
 
 | 顺序 | 在哪里 | 做什么 | 命令 | 大约用时 |
 |---|---|---|---|---|
-| 1 | 本机 | 稀疏克隆本目录并运行 18 项离线测试 | `git clone`，`python -m unittest discover -s tests -v` | 测试不足 1 秒 |
+| 1 | 本机 | 稀疏克隆本目录并运行 18 项离线测试 | `git clone`，`python -m unittest discover -s tests -v` | 测试不足 1 秒（[docs/TESTING_CN.md](docs/TESTING_CN.md)） |
 | 2 | 带 GPU 的 Linux、WSL 或 Google Colab | 安装 6 个非 NeMo 依赖包并启动 Jupyter | `pip install -r requirements.txt` | 未记录 |
 | 3 | notebook 内（第 0 至 11 号单元格） | 按 `BRANCH` 安装 NeMo，下载 `SST-2.zip` 并去除 TSV 表头 | 按顺序运行第 0 至 11 号单元格 | 未记录 |
 | 4 | notebook 内（第 14 至 41 号单元格） | 下载配置，微调 `bert-base-uncased` 1 个 epoch，评估并运行原生推理 | 按顺序运行第 14 至 41 号单元格 | 未记录 |
@@ -129,9 +129,9 @@ Cell 48: queries = 4 sample movie-review strings
 
 前置条件：
 
-- **离线测试（第 1 步）。** 仅需 Python 3 标准库，无需 GPU、CUDA 或网络连接。已在 Python 3.13 上验证通过。
+- **离线测试（第 1 步）。** 仅需 Python 3 标准库，无需 GPU、CUDA 或网络连接。已在 Python 3.13 上验证通过（[docs/TESTING_CN.md](docs/TESTING_CN.md)）。
 - **运行 notebook（第 2 至 5 步）。** 需要带 CUDA 的 NVIDIA GPU（或开启 GPU 运行时的 Google Colab）、Linux/WSL 命令行工具（`wget`、`unzip`、`sed`、`ls`、`head`）、可访问 GitHub（`NVIDIA/NeMo`）、`dl.fbaipublicfiles.com`（SST-2）和 Hugging Face（`bert-base-uncased`）的网络，以及 [`requirements.txt`](requirements.txt) 中的依赖和 `nemo_toolkit[nlp]`。
-- **NeMo 分支兼容性。** 第 0 号单元格设定 `BRANCH = 'main'`。该 notebook 配套 2024 年 9 月出版的图书（元数据 Python `3.8.12`），若当前 `main` 分支已移除或重命名相关模块，请将 `BRANCH` 调整为保留 `nemo.collections.nlp.models.text_classification` 的历史版本标签。
+- **NeMo 分支兼容性。** 第 0 号单元格设定 `BRANCH = 'main'`。该 notebook 配套 [2024 年 9 月出版的图书](../README_CN.md)（元数据 Python `3.8.12`），若当前 `main` 分支已移除或重命名相关模块，请将 `BRANCH` 调整为保留 `nemo.collections.nlp.models.text_classification` 的历史版本标签。
 
 ### 1. 获取代码并运行离线测试
 

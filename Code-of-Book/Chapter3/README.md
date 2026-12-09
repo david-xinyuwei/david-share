@@ -21,7 +21,7 @@ The answers are under [Results](#results). Verification scope and offline checks
 Four things to know before you start:
 
 - **No saved execution outputs.** [`Text_Classification_Sentiment_Analysis.ipynb`](Text_Classification_Sentiment_Analysis.ipynb) sets `colab.private_outputs: true` and stores 0 cells with saved outputs. No training loss, validation accuracy, predicted labels or run duration are recorded in this folder.
-- **Book era and upstream drift (as of September 2024).** The notebook metadata records Python `3.8.12`, cell 0 installs `NVIDIA/NeMo` from `BRANCH = 'main'`, and cell 44's commented source-build snippet references ONNX Runtime `v1.8.0`. Because NeMo's `main` branch has evolved since September 2024, pin `BRANCH` to a NeMo release that still exposes `nemo.collections.nlp.models.text_classification` and `examples/nlp/text_classification/conf/text_classification_config.yaml`. The earliest commit of the notebook in this repository history is 15 June 2026 (`0f9ffd4b`).
+- **Book era and upstream drift (as of September 2024).** The notebook metadata records Python `3.8.12`, cell 0 installs `NVIDIA/NeMo` from `BRANCH = 'main'`, and cell 44's commented source-build snippet references ONNX Runtime `v1.8.0`. Because NeMo's `main` branch has evolved since the book's publication in [September 2024](../README.md), pin `BRANCH` to a NeMo release that still exposes `nemo.collections.nlp.models.text_classification` and `examples/nlp/text_classification/conf/text_classification_config.yaml`. The earliest commit of the notebook in this repository history is 15 June 2026 (`0f9ffd4b`).
 - **Environment assumptions.** Cells 7, 10 and 11 call Unix shell commands (`wget`, `unzip`, `sed`, `ls`, `head`), targeting Linux, WSL or Google Colab with an NVIDIA GPU and CUDA; cell 33's `%tensorboard` extension runs only in Google Colab.
 - **Unmodified quirks in the original notebook.** Kept unchanged to preserve the book's companion file: cell 15 stores `print(OmegaConf.to_yaml(config))` as a Markdown cell instead of a code cell; cell 16 prose writes `0-positive and 1-negative` while cell 5's SST-2 examples and cell 48's code map `{"0": "negative", "1": "positive"}`; cell 18 prose names `classes_num` / `file_name` while cells 17 and 19 set `num_classes` / `file_path`; cell 38 prose says `model.infer()` while cell 41 calls `infer_model.classifytext(...)`; cell 42 contains filename typos (`text_classifciation_with_bert.py`, `text_classifciation_config.py`, `--config-name==`).
 
@@ -121,7 +121,7 @@ These steps verify the chapter files offline first and then run the notebook on 
 
 | Order | Where | What | Command | Takes about |
 |---|---|---|---|---|
-| 1 | your machine | sparse-clone this folder and run the 18 offline tests | `git clone`, `python -m unittest discover -s tests -v` | under 1 second for tests |
+| 1 | your machine | sparse-clone this folder and run the 18 offline tests | `git clone`, `python -m unittest discover -s tests -v` | under 1 second for tests ([docs/TESTING.md](docs/TESTING.md)) |
 | 2 | GPU Linux, WSL or Google Colab | install the 6 non-NeMo packages and open Jupyter | `pip install -r requirements.txt` | not recorded |
 | 3 | inside the notebook (cells 0 to 11) | install NeMo from `BRANCH`, download `SST-2.zip` and strip TSV headers | run cells 0 to 11 in order | not recorded |
 | 4 | inside the notebook (cells 14 to 41) | download config, fine-tune `bert-base-uncased` for 1 epoch, evaluate and run native inference | run cells 14 to 41 in order | not recorded |
@@ -129,9 +129,9 @@ These steps verify the chapter files offline first and then run the notebook on 
 
 Prerequisites:
 
-- **Offline tests (step 1).** Python 3 standard library only; no GPU, CUDA or network access required. Verified with Python 3.13.
+- **Offline tests (step 1).** Python 3 standard library only; no GPU, CUDA or network access required. Verified with Python 3.13 ([docs/TESTING.md](docs/TESTING.md)).
 - **Notebook execution (steps 2 to 5).** An NVIDIA GPU with CUDA (or Google Colab with GPU runtime enabled), Linux/WSL shell utilities (`wget`, `unzip`, `sed`, `ls`, `head`), internet access to GitHub (`NVIDIA/NeMo`), `dl.fbaipublicfiles.com` (SST-2) and Hugging Face (`bert-base-uncased`), plus the packages in [`requirements.txt`](requirements.txt) and `nemo_toolkit[nlp]`.
-- **NeMo branch compatibility.** Cell 0 sets `BRANCH = 'main'`. Because the notebook was written for the September 2024 book (metadata Python `3.8.12`), adjust `BRANCH` to a NeMo tag that retains `nemo.collections.nlp.models.text_classification` if current `main` has removed or renamed it.
+- **NeMo branch compatibility.** Cell 0 sets `BRANCH = 'main'`. Because the notebook was written for the [September 2024 book](../README.md) (metadata Python `3.8.12`), adjust `BRANCH` to a NeMo tag that retains `nemo.collections.nlp.models.text_classification` if current `main` has removed or renamed it.
 
 ### 1. Get the code and run the offline tests
 
