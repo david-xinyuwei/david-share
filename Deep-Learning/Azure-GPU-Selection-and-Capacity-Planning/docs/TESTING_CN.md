@@ -11,6 +11,8 @@
 | 专题离线测试 | `python -m unittest discover -s tests -v` | Python 3.8+（仅标准库） | 三个章节目录与双语 README 均存在，专题 README 引用的核心数字与对应章节原文一致，且全部章节 Python 脚本语法可解析 | Azure GPU 虚拟机在线实测性能或 Azure App Service 部署成功 |
 | 第 2 章证据校验与单元测试 | `cd OSS-Model-Capacity-Planning-on-NVIDIA-GPUs && python tools/validate_evidence.py && python -m unittest discover -s tests -v` | Python 3.8+ 且已拉取 Git LFS 对象 | 三次 AIConfigurator 运行的 SHA-256 哈希、Top-N CSV 算术、README 链接及公开边界全部通过 | AIConfigurator 模型预测与在线推理实测的偏差 |
 
+2026-12-09 在一台 Windows 虚拟机上用 Python 3.13 实测：第 2 章单元测试（`python -m unittest discover -s tests`，10 个测试，OK）3 次分别用了 4.95 到 5.32 秒。
+
 ## 专题离线测试
 
 ```bash

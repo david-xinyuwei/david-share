@@ -23,7 +23,7 @@ What the figure shows: GPU sizing as one constrained search; the title reads "Ca
 
 Three things to know before you start:
 
-- Each chapter was a standalone project until 2026-12-07 and keeps its own README, scripts, evidence and commit dates; versions and SKU availability reflect the dates recorded in each chapter (2025-12 to 2026-08; Chapter 3 records no date).
+- Each chapter was a standalone project until 2026-12-07 and keeps its own README, scripts, evidence and commit dates; versions and SKU availability reflect the dates recorded in each chapter (from 2025-12 in [benchmark.py](NC-RTX-Pro-6000V6-BSE-Benchmark/benchmark.py) to 2026-08 in the [Chapter 2 run log](OSS-Model-Capacity-Planning-on-NVIDIA-GPUs/evidence/runs/qwen3-32b-h200-trtllm-50rps/logs/01-support.log); Chapter 3 records no date).
 - Chapter 1 reports measured Azure GPU VM benchmarks (for example RTX PRO 6000 BSE FP8 vs BF16 on 2026-01-04); Chapter 2 reports CPU-offline predictions from NVIDIA AIConfigurator 0.11.0 (`SILICON` mode), not live model serving; Chapter 3 is a formula-based estimator.
 - Capacity and memory numbers change with model quantization, sequence length, batch size and engine version; verify against current Azure VM specs and engine releases before production sizing.
 
@@ -90,6 +90,8 @@ Start by pulling this folder and running the chapter verification scripts offlin
 | 2 | Local PC | Verify Chapter 2 evidence hashes and unit tests | `cd Deep-Learning/Azure-GPU-Selection-and-Capacity-Planning/OSS-Model-Capacity-Planning-on-NVIDIA-GPUs && python -m unittest discover -s tests` | ~5 s |
 | 3 | Local PC | Run the Chapter 3 CLI memory estimator | `cd ../LLM-Memory-Estimation && python src/cli_estimator.py` | interactive |
 | 4 | Azure GPU VM | Run Chapter 1 GPU benchmarks | See [NC-RTX-Pro-6000V6-BSE-Benchmark](NC-RTX-Pro-6000V6-BSE-Benchmark/) | depends on SKU |
+
+Step 2 was timed on 2026-12-09 ([docs/TESTING.md](docs/TESTING.md)); the Step 1 time is an estimate for a first run, not a measurement.
 
 **Prerequisites:** Python 3.8+ (Python 3.11 for AIConfigurator 0.11.0 and Streamlit deployment) and Git. Steps 1–3 require CPU only and no Azure subscription; Step 4 requires an Azure NC/ND GPU VM.
 

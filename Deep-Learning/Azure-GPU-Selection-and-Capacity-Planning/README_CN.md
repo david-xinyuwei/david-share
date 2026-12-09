@@ -23,7 +23,7 @@
 
 开始之前要知道 3 点：
 
-- 三个子目录在 2026-12-07 之前是独立项目，移入时保留原有 README、脚本、证据与日期；软件版本与机型状态以各章记录时间为准（2025-12 至 2026-08；第 3 章未记录日期）。
+- 三个子目录在 2026-12-07 之前是独立项目，移入时保留原有 README、脚本、证据与日期；软件版本与机型状态以各章记录时间为准（从 [benchmark.py](NC-RTX-Pro-6000V6-BSE-Benchmark/benchmark.py) 的 2025-12 到[第 2 章运行日志](OSS-Model-Capacity-Planning-on-NVIDIA-GPUs/evidence/runs/qwen3-32b-h200-trtllm-50rps/logs/01-support.log)的 2026-08；第 3 章未记录日期）。
 - 第 1 章为 Azure GPU 虚拟机实测基准（如 2026-01-04 的 RTX PRO 6000 BSE FP8 对比 BF16）；第 2 章为 NVIDIA AIConfigurator 0.11.0 在 CPU `SILICON` 模式下的离线建模预测，未启动在线推理服务；第 3 章为公式估算工具。
 - 显存和容量结果会随量化格式、上下文长度、并发和推理引擎版本变化，生产上线前需按目标版本复测。
 
@@ -90,6 +90,8 @@
 | 2 | 本地电脑 | 运行第 2 章证据校验与单元测试 | `cd Deep-Learning/Azure-GPU-Selection-and-Capacity-Planning/OSS-Model-Capacity-Planning-on-NVIDIA-GPUs && python -m unittest discover -s tests` | 约 5 秒 |
 | 3 | 本地电脑 | 运行第 3 章命令行显存估算 | `cd ../LLM-Memory-Estimation && python src/cli_estimator.py` | 交互式 |
 | 4 | Azure GPU 虚拟机 | 复现第 1 章 GPU 性能基准 | 见 [NC-RTX-Pro-6000V6-BSE-Benchmark](NC-RTX-Pro-6000V6-BSE-Benchmark/) | 取决于机型 |
+
+第 2 步的耗时是 2026-12-09 实测（[docs/TESTING_CN.md](docs/TESTING_CN.md)），第 1 步的时间是首次运行的估计，不是实测。
 
 **前置条件：** Python 3.8+（AIConfigurator 0.11.0 与 Streamlit 部署建议 Python 3.11）及 Git。第 1–3 步仅需本地 CPU，无需 Azure 订阅；第 4 步需要 Azure NC/ND 系列 GPU 虚拟机。
 

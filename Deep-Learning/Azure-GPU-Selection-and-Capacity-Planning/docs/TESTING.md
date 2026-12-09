@@ -11,6 +11,8 @@ This page states what the offline checks in this topic folder verify and what th
 | Hub offline tests | `python -m unittest discover -s tests -v` | Python 3.8+ (standard library only) | All three chapter folders and bilingual READMEs exist, headline numbers in the hub README match each chapter's source file, and every Python script in the three chapters parses cleanly | Live Azure GPU benchmark performance or Azure App Service deployment |
 | Chapter 2 evidence validator and unit tests | `cd OSS-Model-Capacity-Planning-on-NVIDIA-GPUs && python tools/validate_evidence.py && python -m unittest discover -s tests -v` | Python 3.8+ and Git LFS objects pulled | SHA-256 hashes, Top-N CSV arithmetic, README link resolution and public-boundary checks for all three AIConfigurator runs | Accuracy of AIConfigurator models vs live serving |
 
+Measured on 2026-12-09 on a Windows VM with Python 3.13: 3 runs of the Chapter 2 unit tests (`python -m unittest discover -s tests`, 10 tests, OK) took 4.95 s to 5.32 s.
+
 ## Hub offline tests
 
 ```bash
