@@ -229,8 +229,8 @@ These steps run the offline verification suite on any machine and reproduce the 
 |---|---|---|---|---|
 | 1 | your machine (CPU) | sparse-checkout the project and run the 20 offline tests | `git sparse-checkout set Deep-Learning/Qwen-Virtual-TryOn-Inference-Benchmark`, `python -m unittest discover -s tests -v` | under 5 seconds |
 | 2 | H100 GPU VM | create environment and install `diffusers` PR #12987 and inference engines | `pip install git+https://github.com/kashif/diffusers.git@fix-reg` | not recorded |
-| 3 | H100 GPU VM | run the committed root benchmark scripts (`diffusers`, `vLLM-Omni`, `SGLang`) | `cd benchmarks && python diffusers_baseline.py` (or `vllm_omni_baseline.py`) | ~1 to 10 minutes per script (3 to 5 runs x 29–89 s) |
-| 4 | A100 GPU VM | run the merged `torch-compile-tryon/` eager, compile, and dynamic scripts | `cd torch-compile-tryon && python benchmark_compile.py --model_image images/model_input.jpg --garment_image images/garment_input.jpg` | ~5 to 15 minutes per script (40 steps x 55–66 s + warmup) |
+| 3 | H100 GPU VM | run the committed root benchmark scripts (`diffusers`, `vLLM-Omni`, `SGLang`) | `cd benchmarks && python diffusers_baseline.py` (or `vllm_omni_baseline.py`) | 2 to 15 minutes per benchmark in the single-GPU [example logs](docs/RESULTS.md#example-output-log) (5 warm-up and 5 timed runs of 13–89 s each; `vLLM-Omni` server start not timed) |
+| 4 | A100 GPU VM | run the merged `torch-compile-tryon/` eager, compile, and dynamic scripts | `cd torch-compile-tryon && python benchmark_compile.py --model_image images/model_input.jpg --garment_image images/garment_input.jpg` | 5 min 3 s for `benchmark_compile.py` in its [example log](torch-compile-tryon/README.md#successful-test-log-dynamicnone) (45.2 s load, 89.3 s first run with compilation, 3 runs of 55.48–56.35 s); eager and dynamic scripts not recorded |
 
 Prerequisites:
 

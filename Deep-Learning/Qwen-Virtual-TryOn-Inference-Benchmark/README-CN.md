@@ -232,8 +232,8 @@ Speedup vs diffusers (70.31s): 3.94x
 |---|---|---|---|---|
 | 1 | 本机（CPU） | 稀疏检出本目录并运行 20 项离线测试 | `git sparse-checkout set Deep-Learning/Qwen-Virtual-TryOn-Inference-Benchmark`、`python -m unittest discover -s tests -v` | 5 秒内 |
 | 2 | H100 GPU 虚拟机 | 创建环境并安装 `diffusers` PR #12987 与推理引擎 | `pip install git+https://github.com/kashif/diffusers.git@fix-reg` | 未记录 |
-| 3 | H100 GPU 虚拟机 | 运行根目录已提交的基准测试脚本（`diffusers`、`vLLM-Omni`、`SGLang`） | `cd benchmarks && python diffusers_baseline.py`（或 `vllm_omni_baseline.py`） | 每个脚本约 1 至 10 分钟（3 至 5 轮 × 29–89 s） |
-| 4 | A100 GPU 虚拟机 | 运行 `torch-compile-tryon/` 中的 Eager、Compile 与 Dynamic 脚本 | `cd torch-compile-tryon && python benchmark_compile.py --model_image images/model_input.jpg --garment_image images/garment_input.jpg` | 每个脚本约 5 至 15 分钟（40 步 × 55–66 s 含预热） |
+| 3 | H100 GPU 虚拟机 | 运行根目录已提交的基准测试脚本（`diffusers`、`vLLM-Omni`、`SGLang`） | `cd benchmarks && python diffusers_baseline.py`（或 `vllm_omni_baseline.py`） | 单卡[运行日志示例](docs/RESULTS_CN.md#运行日志示例)中每个基准 2 至 15 分钟（5 次预热加 5 次计时，每次 13–89 秒；`vLLM-Omni` 服务启动未计时） |
+| 4 | A100 GPU 虚拟机 | 运行 `torch-compile-tryon/` 中的 Eager、Compile 与 Dynamic 脚本 | `cd torch-compile-tryon && python benchmark_compile.py --model_image images/model_input.jpg --garment_image images/garment_input.jpg` | `benchmark_compile.py` 在[运行日志示例](torch-compile-tryon/README-CN.md#成功测试日志-dynamicnone)中用时 5 分 3 秒（加载 45.2 秒，首次推理含编译 89.3 秒，3 次计时 55.48–56.35 秒）；Eager 与 Dynamic 脚本未记录 |
 
 前置条件：
 
