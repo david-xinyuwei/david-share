@@ -1,8 +1,8 @@
 # 第 5 章：GPT 应用开发实践——基于 Azure OpenAI 的 LangChain RAG 与亚马逊 Listing 改写
 
-[![图书](https://img.shields.io/badge/%E5%9B%BE%E4%B9%A6-%E7%AC%AC%205%20%E7%AB%A0%20%C2%B7%20%E6%9C%BA%E6%A2%B0%E5%B7%A5%E4%B8%9A%E5%87%BA%E7%89%88%E7%A4%BE%202024-0078D4)](#目的)
+[![图书](https://img.shields.io/badge/%E5%9B%BE%E4%B9%A6-%E7%AC%AC%205%20%E7%AB%A0%20%C2%B7%20%E6%9C%BA%E6%A2%B0%E5%B7%A5%E4%B8%9A%E5%87%BA%E7%89%88%E7%A4%BE%202024-0078D4)](../README_CN.md)
 [![Azure OpenAI](https://img.shields.io/badge/Azure%20OpenAI-LangChain%20%C2%B7%20Ragas%20%C2%B7%20Chat%20Completions-0078D4)](#实现效果)
-[![提交日期](https://img.shields.io/badge/%E6%8F%90%E4%BA%A4%E6%97%A5%E6%9C%9F-2024--09--01-0078D4)](#实现效果)
+[![提交日期](https://img.shields.io/badge/%E6%8F%90%E4%BA%A4%E6%97%A5%E6%9C%9F-2026--06--15-0078D4)](#实现效果)
 [![离线测试](https://img.shields.io/badge/%E7%A6%BB%E7%BA%BF%E6%B5%8B%E8%AF%95-14%20%E9%A1%B9%20unittest-0078D4)](docs/TESTING_CN.md)
 
 作者：魏新宇 · [English](README.md)
@@ -13,13 +13,13 @@
 
 1. 5.2.4 节的 notebook 如何在 Azure OpenAI 上串起 PDF/Word 文档加载、LangChain 检索与 Ragas 评估，需要哪些配置？
 2. 5.3.2 节的 notebook 如何组织 Azure OpenAI 对话补全来改写亚马逊商品 listing，存在哪些输入缺失与源码问题？
-3. 哪些依赖包、环境配置和配套资产可以离线验证，截至 2024 年 9 月 1 日还有哪些运行前置项缺失或已过时？
+3. 哪些依赖包、环境配置和配套资产可以离线验证，自 [2024 年 9 月](../README_CN.md)图书出版以来，还有哪些运行前置项缺失或已过时？
 
 核对后的答案在[实现效果](#实现效果)，复现方法在[操作步骤](#操作步骤)，离线校验范围见 [`docs/TESTING_CN.md`](docs/TESTING_CN.md)。
 
 开始之前要知道四点：
 
-- **版本截至 2024 年 9 月 1 日。** 两份 notebook 首次提交于 `2024-09-01`，对应 2024 年 9 月出版的图书（内核元数据记录 `rag-langchain.ipynb` 使用 Python `3.11.9`，`listing.ipynb` 使用 Python `3.11.8`）。[`requirements.txt`](requirements.txt) 列出 5 个未固定版本号的包，且 `rag-langchain.ipynb` 使用早期 LangChain 导入路径（`langchain.chat_models`、`langchain.document_loaders`、`langchain.vectorstores`、`langchain.embeddings`），新版 LangChain 已将这些类迁至 `langchain_community` 与 `langchain_openai`。
+- **版本截至 2024 年 9 月。** 两份 notebook 为 [2024 年 9 月出版的图书](../README_CN.md)而写（内核元数据记录 `rag-langchain.ipynb` 使用 Python `3.11.9`，`listing.ipynb` 使用 Python `3.11.8`），在本仓库当前历史中的首次提交是 2026 年 6 月 15 日的 `0f9ffd4b`。[`requirements.txt`](requirements.txt) 列出 5 个未固定版本号的包，且 `rag-langchain.ipynb` 使用早期 LangChain 导入路径（`langchain.chat_models`、`langchain.document_loaders`、`langchain.vectorstores`、`langchain.embeddings`），新版 LangChain 已将这些类迁至 `langchain_community` 与 `langchain_openai`。
 - **notebook 未保存运行输出。** 两份 notebook 共 26 个代码单元格的输出全部为空且 `execution_count=None`。本目录不保存在线 Azure OpenAI 回答、Ragas 评分、Azure 区域或运行耗时。
 - **示例 PDF 存放在 Git LFS。** [`5.2.4-RAG-Example/doc/故宫简介.pdf`](5.2.4-RAG-Example/doc/%E6%95%85%E5%AE%AB%E7%AE%80%E4%BB%8B.pdf)（`397,166` 字节）由 Git LFS 管理。未执行 `git lfs pull` 时，本地看到的只是 131 字节的指针文件。
 - **为忠实于图书而保留的源码缺陷。** `5.2.4-RAG-Example/doc/rag-langchain.ipynb` 第 6 格写死 `docPath = './doc/故宫简介.pdf'`，要求工作目录位于 `5.2.4-RAG-Example/` 而非 `5.2.4-RAG-Example/doc/`。`5.3.2-Listing-Example/listing.ipynb` 缺少含 6 个输入文本文件的 `data/` 目录，且三个辅助函数只打印结果而未 `return`，导致后续提示词格插值异常。
@@ -32,7 +32,7 @@
 2. [5.3.2 节在 16 个代码单元格中组织 6 个 Azure OpenAI 提示词，缺少输入数据与 return 语句](#结果-2532-节在-16-个代码单元格中组织-6-个-azure-openai-提示词缺少输入数据与-return-语句)：16 个代码单元格（0 条保存输出），使用 Azure OpenAI API 版本 `2024-02-15-preview`（`temperature=0.7`、`max_tokens=2048`、`top_p=0.95`），6 个提示词函数依赖未提交的 6 个 `data/*.txt` 文件与 3 项 `azure.env` 配置，目标生成 `80`–`120` 字符标题与 `600`–`700` 字符卖点。
 3. [全部 26 个代码单元格均通过离线语法解析，缺少 5 个运行期包且无保存输出](#结果-3全部-26-个代码单元格均通过离线语法解析缺少-5-个运行期包且无保存输出)：26 个代码单元格全部通过 `ast.parse`，`requirements.txt` 列出 5 个包（漏掉 `rag-langchain.ipynb` 用到的 5 个运行期库），14 项离线测试无需 Azure 或网络全部通过。
 
-数据来源：三个结果全部来自对 [`5.2.4-RAG-Example/doc/rag-langchain.ipynb`](5.2.4-RAG-Example/doc/rag-langchain.ipynb)、[`5.2.4-RAG-Example/doc/.env.example`](5.2.4-RAG-Example/doc/.env.example)、[`5.2.4-RAG-Example/doc/故宫简介.pdf`](5.2.4-RAG-Example/doc/%E6%95%85%E5%AE%AB%E7%AE%80%E4%BB%8B.pdf)、[`5.3.2-Listing-Example/listing.ipynb`](5.3.2-Listing-Example/listing.ipynb) 及 [`requirements.txt`](requirements.txt)（首次提交于 2024 年 9 月 1 日）的静态与 AST 核对，由 [`tests/test_offline.py`](tests/test_offline.py) 执行离线校验，详情见 [`docs/TESTING_CN.md`](docs/TESTING_CN.md)。
+数据来源：三个结果全部来自对 [`5.2.4-RAG-Example/doc/rag-langchain.ipynb`](5.2.4-RAG-Example/doc/rag-langchain.ipynb)、[`5.2.4-RAG-Example/doc/.env.example`](5.2.4-RAG-Example/doc/.env.example)、[`5.2.4-RAG-Example/doc/故宫简介.pdf`](5.2.4-RAG-Example/doc/%E6%95%85%E5%AE%AB%E7%AE%80%E4%BB%8B.pdf)、[`5.3.2-Listing-Example/listing.ipynb`](5.3.2-Listing-Example/listing.ipynb) 及 [`requirements.txt`](requirements.txt)（首次提交于 2026 年 6 月 15 日，`0f9ffd4b`）的静态与 AST 核对，由 [`tests/test_offline.py`](tests/test_offline.py) 执行离线校验，详情见 [`docs/TESTING_CN.md`](docs/TESTING_CN.md)。
 
 ### 结果 1：5.2.4 节用 10 个代码单元格在 Azure OpenAI 上串起 LangChain RAG 与 4 项 Ragas 指标
 

@@ -1,8 +1,8 @@
 # Chapter 5: Building GPT Applications — LangChain RAG with Ragas and Amazon Listing Rewriting on Azure OpenAI
 
-[![Book](https://img.shields.io/badge/book-Chapter%205%20%C2%B7%20China%20Machine%20Press%202024-0078D4)](#purpose)
+[![Book](https://img.shields.io/badge/book-Chapter%205%20%C2%B7%20China%20Machine%20Press%202024-0078D4)](../README.md)
 [![Azure OpenAI](https://img.shields.io/badge/Azure%20OpenAI-LangChain%20%C2%B7%20Ragas%20%C2%B7%20Chat%20Completions-0078D4)](#results)
-[![Committed](https://img.shields.io/badge/committed-2024--09--01-0078D4)](#results)
+[![Committed](https://img.shields.io/badge/committed-2026--06--15-0078D4)](#results)
 [![Offline tests](https://img.shields.io/badge/offline%20tests-14%20unittest-0078D4)](docs/TESTING.md)
 
 Author: Xinyu Wei · [中文](README-CN.md)
@@ -13,13 +13,13 @@ Moving from a single prompt to a working GPT application requires wiring externa
 
 1. How does the section 5.2.4 notebook wire PDF/Word document loading, LangChain retrieval, and Ragas evaluation on Azure OpenAI, and what configuration does it require?
 2. How does the section 5.3.2 notebook structure Azure OpenAI chat completions to rewrite an Amazon product listing, and what inputs and source-code gaps remain?
-3. Which dependencies, environment settings, and companion assets are verified offline, and which runtime pieces are missing or outdated as of 1 September 2024?
+3. Which dependencies, environment settings, and companion assets are verified offline, and which runtime pieces are missing or have become outdated since the book's publication in [September 2024](../README.md)?
 
 The verified answers are under [Results](#results), reproduction instructions are under [Steps](#steps), and the offline check scope is documented in [`docs/TESTING.md`](docs/TESTING.md).
 
 Four things to know before you start:
 
-- **Versions as of 1 September 2024.** Both notebooks were first committed on `2024-09-01` for the September 2024 book (kernel metadata Python `3.11.9` in `rag-langchain.ipynb` and Python `3.11.8` in `listing.ipynb`). [`requirements.txt`](requirements.txt) lists 5 unpinned packages, and `rag-langchain.ipynb` uses early LangChain import paths (`langchain.chat_models`, `langchain.document_loaders`, `langchain.vectorstores`, `langchain.embeddings`) that newer LangChain releases moved to `langchain_community` and `langchain_openai`.
+- **Versions as of September 2024.** Both notebooks were written for the [September 2024 book](../README.md) (kernel metadata Python `3.11.9` in `rag-langchain.ipynb` and Python `3.11.8` in `listing.ipynb`); their first commit in this repository's current history is `0f9ffd4b` on 15 June 2026. [`requirements.txt`](requirements.txt) lists 5 unpinned packages, and `rag-langchain.ipynb` uses early LangChain import paths (`langchain.chat_models`, `langchain.document_loaders`, `langchain.vectorstores`, `langchain.embeddings`) that newer LangChain releases moved to `langchain_community` and `langchain_openai`.
 - **No saved notebook outputs.** All 26 code cells across both notebooks have empty outputs and `execution_count=None`. No live Azure OpenAI answers, Ragas scores, Azure regions, or run durations are recorded in this folder.
 - **Git LFS pointer for the sample PDF.** [`5.2.4-RAG-Example/doc/故宫简介.pdf`](5.2.4-RAG-Example/doc/%E6%95%85%E5%AE%AB%E7%AE%80%E4%BB%8B.pdf) (`397,166` bytes) is stored in Git LFS. Without `git lfs pull`, the local file is a 131-byte pointer.
 - **Source-code gaps preserved for book fidelity.** In `5.2.4-RAG-Example/doc/rag-langchain.ipynb`, cell 6 sets `docPath = './doc/故宫简介.pdf'`, which expects the working directory to be `5.2.4-RAG-Example/` rather than `5.2.4-RAG-Example/doc/`. In `5.3.2-Listing-Example/listing.ipynb`, the `data/` directory with 6 input text files is not committed, and three helper functions print instead of returning values before downstream prompt cells interpolate them.
@@ -32,7 +32,7 @@ Three results, in the order of the work:
 2. [Section 5.3.2 structures 6 Azure OpenAI prompts across 16 cells, with missing data and return statements](#result-2-section-532-structures-6-azure-openai-prompts-across-16-cells-with-missing-data-and-return-statements): 16 code cells (0 saved outputs), Azure OpenAI API version `2024-02-15-preview` (`temperature=0.7`, `max_tokens=2048`, `top_p=0.95`), 6 prompt functions reading 6 uncommitted `data/*.txt` files and 3 `azure.env` keys, targeting an `80`–`120`-character title and `600`–`700`-character bullet points.
 3. [All 26 notebook cells parse cleanly offline, while 5 runtime packages and saved outputs are absent](#result-3-all-26-notebook-cells-parse-cleanly-offline-while-5-runtime-packages-and-saved-outputs-are-absent): all 26 code cells pass `ast.parse`, `requirements.txt` lists 5 packages (omitting 5 runtime libraries used by `rag-langchain.ipynb`), and 14 offline tests pass without Azure or network access.
 
-Where they come from: all three results come from direct static and AST inspection of [`5.2.4-RAG-Example/doc/rag-langchain.ipynb`](5.2.4-RAG-Example/doc/rag-langchain.ipynb), [`5.2.4-RAG-Example/doc/.env.example`](5.2.4-RAG-Example/doc/.env.example), [`5.2.4-RAG-Example/doc/故宫简介.pdf`](5.2.4-RAG-Example/doc/%E6%95%85%E5%AE%AB%E7%AE%80%E4%BB%8B.pdf), [`5.3.2-Listing-Example/listing.ipynb`](5.3.2-Listing-Example/listing.ipynb), and [`requirements.txt`](requirements.txt) (first committed on 1 September 2024), verified offline by [`tests/test_offline.py`](tests/test_offline.py) and documented in [`docs/TESTING.md`](docs/TESTING.md).
+Where they come from: all three results come from direct static and AST inspection of [`5.2.4-RAG-Example/doc/rag-langchain.ipynb`](5.2.4-RAG-Example/doc/rag-langchain.ipynb), [`5.2.4-RAG-Example/doc/.env.example`](5.2.4-RAG-Example/doc/.env.example), [`5.2.4-RAG-Example/doc/故宫简介.pdf`](5.2.4-RAG-Example/doc/%E6%95%85%E5%AE%AB%E7%AE%80%E4%BB%8B.pdf), [`5.3.2-Listing-Example/listing.ipynb`](5.3.2-Listing-Example/listing.ipynb), and [`requirements.txt`](requirements.txt) (first committed on 15 June 2026, `0f9ffd4b`), verified offline by [`tests/test_offline.py`](tests/test_offline.py) and documented in [`docs/TESTING.md`](docs/TESTING.md).
 
 ### Result 1: Section 5.2.4 wires 10-cell LangChain RAG and 4 Ragas metrics on Azure OpenAI
 
