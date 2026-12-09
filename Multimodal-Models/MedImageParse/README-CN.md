@@ -10,7 +10,7 @@
 
 ## 目的
 
-医疗影像团队试用微软 MedImageParse 模型时，通常需要两套配套能力：一个支持自然语言提示词、多用户隔离配置的前端界面去调用部署在 Azure AI Foundry 上的 2D 和 3D 分割端点；以及在预训练 BiomedParse v2 权重对特定器官精度不足时，用自有标注数据微调模型的训练脚本。本目录汇集了这两部分内容（2026 年 12 月 7 日之前 [`BiomedParse-Fine-Tuning/`](BiomedParse-Fine-Tuning/) 曾是独立项目，现并入此处并保留原 README、脚本与图像；本目录也是《边缘侧AI小模型训练、优化与部署》第 7 章 Vision-Language Models 的配套引用目录）。代码与实验记录回答四个问题：
+医疗影像团队试用微软 MedImageParse 模型时，通常需要两套配套能力：一个支持自然语言提示词、多用户隔离配置的前端界面去调用部署在 Azure AI Foundry 上的 2D 和 3D 分割端点；以及在预训练 BiomedParse v2 权重对特定器官精度不足时，用自有标注数据微调模型的训练脚本。本目录汇集了这两部分内容（2026 年 12 月 7 日之前 [`BiomedParse-Fine-Tuning/`](BiomedParse-Fine-Tuning/) 曾是独立项目，现并入此处并保留原 README、脚本与图像；它被《边缘侧AI小模型训练、优化与部署》[第 7 章 Vision-Language Models](../../Code-of-Book-Edge-AI/Chapter7-Vision-Language-Models/README-CN.md#书中代码清单与项目副本) 引用）。代码与实验记录回答四个问题：
 
 1. Streamlit Web 应用如何用自然语言调用 Azure AI Foundry 上的 MedImageParse 2D 和 3D 端点，并实现多用户登录与端点配置隔离？
 2. 在 Azure 上部署 MedImageParse 模型与这套 Web 应用，需要哪些基础设施和前置条件？
