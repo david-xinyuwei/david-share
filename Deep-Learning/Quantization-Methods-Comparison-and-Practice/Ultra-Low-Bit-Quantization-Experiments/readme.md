@@ -408,7 +408,7 @@ for m in models:
 
 **Output Analyze**:
 
-| **Category**          | **Subcategory**           | **Quantized Model**                                          | **Non-Quantized Model**          | **Difference/Improvement** |
+| **Category**          | **Subcategory**           | **Quantized Model**                                          | **Non-Quantized Model**          | **Non-quantized minus quantized (points)** |
 | --------------------- | ------------------------- | ------------------------------------------------------------ | -------------------------------- | -------------------------- |
 | **Model Information** | Model Name                | VPTQ-community/Meta-Llama-3.1-8B-Instruct-v8-k65536-256-woft | meta-llama/Llama-3.1-8B-Instruct | -                          |
 | **Overall Accuracy**  | MMLU Overall Accuracy     | 63.88%                                                       | 68.09%                           | +4.21%                     |
@@ -421,8 +421,10 @@ for m in models:
 |                       | Social Sciences (Average) | 73.19%                                                       | 76.93%                           | +3.74%                     |
 |                       | Other (Average)           | 70.52%                                                       | 74.28%                           | +3.76%                     |
 | **Summary**           | Overall Accuracy          | Non-quantized model has 4.21% higher accuracy overall.       |                                  |                            |
-|                       | Best Improvement          | Humanities domain shows the largest improvement.             |                                  | +6.17%                     |
-|                       | Smallest Improvement      | STEM domain shows the smallest improvement.                  |                                  | +2.19%                     |
+|                       | Largest loss              | Humanities loses the most accuracy after quantization.       |                                  | +6.17%                     |
+|                       | Smallest loss             | STEM loses the least accuracy after quantization.            |                                  | +2.19%                     |
+
+(Corrected on 2026-12-09: the last column is the non-quantized model's lead in percentage points, so the summary rows now say loss where an earlier version said improvement.)
 
 ### Understanding Key Concepts: Centroids, Codebooks, and Centroid Quantity
 
@@ -819,7 +821,7 @@ CUDA_VISIBLE_DEVICES=0 python run_vptq.py \
 
 - Centroid Quantity Limitations:
   - Due to CUDA kernel limitations, using more than 4096 centroids can cause illegal memory access errors.
-  - It's recommended to set `--num_centroids` and `--num_res_centroids` to 4096 or fewer unless the code supports higher values.
+  - It's recommended to set `--num_centroids` and `--num_res_centroids` to 4096 or fewer unless the code supports higher values. The command above uses 65,536 centroids, matching the `k65536` in the published model `VPTQ-community/Meta-Llama-3.1-8B-Instruct-v8-k65536-256-woft`; check that your VPTQ version supports this value before running it.
 - Hardware Resources:
   - The quantization process can be computationally intensive.
   - Utilizing multiple GPUs or high-memory GPUs can speed up the process.

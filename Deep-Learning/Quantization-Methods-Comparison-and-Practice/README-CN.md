@@ -9,7 +9,7 @@
 
 ## 目的
 
-给开放权重的大语言模型挑选量化方案时，需要在权重显存、推理吞吐、精度保持、校准集敏感度与 GPU 硬件支持之间权衡。本专题目录汇总了 3 组量化对比与实测资料——原根目录的 AutoRound/GPTQ/AWQ/bitsandbytes 长文移至 [`docs/EXPLANATION_CN.md`](docs/EXPLANATION_CN.md)，并入的 [`NVFP4/`](NVFP4/) 与 [`Ultra-Low-Bit-Quantization-Experiments/`](Ultra-Low-Bit-Quantization-Experiments/) 目录保持原样——用来回答 3 个问题：
+给开放权重的大语言模型挑选量化方案时，需要在权重显存、推理吞吐、精度保持、校准集敏感度与 GPU 硬件支持之间权衡。本专题目录汇总了 3 组量化对比与实测资料——原根目录的 AutoRound/GPTQ/AWQ/bitsandbytes 长文移至 [`docs/EXPLANATION_CN.md`](docs/EXPLANATION_CN.md)，并入的 [`NVFP4/`](NVFP4/) 与 [`Ultra-Low-Bit-Quantization-Experiments/`](Ultra-Low-Bit-Quantization-Experiments/) 目录保持原样（2026-12-09 增加了两处说明：2-bit 结果表最后一列改标为未量化模型领先的百分点，质心说明注明示例用了 65,536 个质心）——用来回答 3 个问题：
 
 1. 4-bit 量化方法（AutoRound、GPTQ、AWQ、bitsandbytes）以及 2-bit AQLM 在 `Meta-Llama-3.1-8B-Instruct` 上的权重显存、Open LLM Leaderboard 精度和 vLLM 吞吐表现如何？AutoRound 在单卡 H100 NVL 94 GB 上量化 `Qwen2.5-72B-Instruct` 耗时和速度怎样？各方法对校准数据集的依赖程度有多大？详见 [`docs/EXPLANATION_CN.md`](docs/EXPLANATION_CN.md)。
 2. NVIDIA NVFP4（FP4 E2M1 + 每 16 元素 FP8 E4M3 局部缩放 + 张量级 FP32 全局缩放）相比 MXFP4 和 INT4 在量化误差、模型体积与吞吐上有什么差别？在 Blackwell 与 H100 上分别能拿到多少加速？详见 [`NVFP4/`](NVFP4/)
