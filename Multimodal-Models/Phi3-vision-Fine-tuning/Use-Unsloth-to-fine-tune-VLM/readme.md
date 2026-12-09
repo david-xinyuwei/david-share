@@ -29,9 +29,9 @@ In this article, I will introduce the challenges of fine-tuning VLM and how to u
 
    To reduce memory consumption, the maximum size of input images should be limited. It is generally recommended to keep the longest side of the image within 768 pixels or 1024 pixels. For GPUs with 12 GB of memory, it is advisable to set the maximum size to 768 pixels.
 
-   Below is a code example for preprocessing images:
+   The original article showed code here that resizes each image to this limit and converts each sample to the conversation format; that code is not part of this page (noted on 2026-12-09).
 
-   This code adjusts the image size to a controllable range and converts the data into a conversation format for subsequent processing.
+
 
    
 
@@ -101,6 +101,7 @@ model, tokenizer = FastVisionModel.from_pretrained(
     "unsloth/Qwen2-VL-7B-Instruct",
     load_in_4bit = True, # Use 4bit to reduce memory use. False for 16bit LoRA.
     use_gradient_checkpointing = "unsloth", # True or "unsloth" for long context
+)
 ```
 
 <img src="images/1.png" width="900" alt="Figure: Training Code">

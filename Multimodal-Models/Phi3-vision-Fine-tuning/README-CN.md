@@ -10,7 +10,7 @@
 
 ## 目的
 
-把小型视觉语言模型和多模态模型适配到具体业务（电商商品质检、语音翻译、文档问答或护照 OCR），通常要同时解决两个问题：在有限显存内完成微调，以及在边缘端权衡推理速度、显存和准确率。本主题目录汇集了四项基于 Azure GPU 的实测工作，涵盖《Edge-Side AI: Training, Optimizing and Deploying Small Models》（2026）第 7 章 `§7.1.1` 与 `§7.1.2` 引用的配套项目（见 [Code-of-Book-Edge-AI/Chapter7-Vision-Language-Models/](../../Code-of-Book-Edge-AI/Chapter7-Vision-Language-Models/)）。三个原有独立目录——[SFT-Phi-4-mm/](SFT-Phi-4-mm/)、[Use-Unsloth-to-fine-tune-VLM/](Use-Unsloth-to-fine-tune-VLM/) 和 [Phi3-vision-Inference-on-Edge/](Phi3-vision-Inference-on-Edge/)——于 2026 年 12 月 7 日并入本目录，原有文件保持不变。全部工作围绕四个问题展开：
+把小型视觉语言模型和多模态模型适配到具体业务（电商商品质检、语音翻译、文档问答或护照 OCR），通常要同时解决两个问题：在有限显存内完成微调，以及在边缘端权衡推理速度、显存和准确率。本主题目录汇集了四项基于 Azure GPU 的实测工作，涵盖《Edge-Side AI: Training, Optimizing and Deploying Small Models》（2026）第 7 章 `§7.1.1` 与 `§7.1.2` 引用的配套项目（见 [Code-of-Book-Edge-AI/Chapter7-Vision-Language-Models/](../../Code-of-Book-Edge-AI/Chapter7-Vision-Language-Models/)）。三个原有独立目录——[SFT-Phi-4-mm/](SFT-Phi-4-mm/)、[Use-Unsloth-to-fine-tune-VLM/](Use-Unsloth-to-fine-tune-VLM/) 和 [Phi3-vision-Inference-on-Edge/](Phi3-vision-Inference-on-Edge/)——于 2026 年 12 月 7 日并入本目录，原有文件保持不变，只有 Use-Unsloth-to-fine-tune-VLM 在 2026 年 12 月 9 日补了一个缺失的右括号，并注明一段代码不在页面中。全部工作围绕四个问题展开：
 
 1. 在 Azure `NC40ads_H100_v5` 上用 Burberry 商品数据对 `microsoft/Phi-3.5-vision-instruct` 做全量微调后，模型能否在电商截图中提取品牌、商品描述和指定尺码价格，解决基座模型答错的问题？完整指南见 [docs/EXPLANATION_CN.md](docs/EXPLANATION_CN.md)。
 2. 在单卡 H100 NVL 上分别对 `microsoft/Phi-4-multimodal-instruct` 的音频编码器（CoVoST-2 上训练 `speech` LoRA）和视觉编码器（PMC-VQA 上训练 `vision` LoRA 与 `image_embed`）做监督微调，训练耗时、显存和指标如何？见 [SFT-Phi-4-mm/](SFT-Phi-4-mm/)。
@@ -26,7 +26,7 @@
 开始之前要知道 4 点：
 
 - **实验时间与当时的状态：**四项实测跨度为 2024 年 6 月至 2026 年 1 月（`Phi-3-Vision` 边缘推理为 2024 年 6 月 24 日至 28 日；`Phi-3.5-Vision` 微调的截图日期为 2024 年 6 月 1 日和 2025 年 1 月 12 日；Unsloth `Qwen2-VL-7B` 微调为 2024 年 12 月 5 日；`Phi-4-multimodal` 微调为 2025 年 3 月 31 日；多 VLM 护照 OCR 对比更新于 2026 年 1 月）。关于 vLLM `v0.5.0.post1` 对 Phi-3-V 处于预览阶段、vLLM FP8 仍在开发、`nvidia-ammo` 弃用并更名为 `nvidia-modelopt` 以及 ONNX Runtime 依赖 CUDA 11 的说明，均反映 2024 年 6 月当时的状态。
-- **书稿引用路径与子目录保持原样：**根目录 `README.MD`（保留大写 `.MD`）、`README-CN.md` 及三个并入子章节保持原文件名与原内容，确保《Edge-Side AI》（`§7.1.1`、`§7.1.2`）中的引用路径持续可用。
+- **书稿引用路径与子目录保持原样：**根目录 `README.MD`（保留大写 `.MD`）、`README-CN.md` 及三个并入子章节保持原文件名，内容除上面说明的更正外保持原样，确保《Edge-Side AI》（`§7.1.1`、`§7.1.2`）中的引用路径持续可用。
 - **离线测试与 GPU 运行边界：**`tests/test_offline.py` 中的 14 项 `unittest` 仅依赖 Python 3.10+ 标准库。执行模型训练或推理需要 Azure GPU VM（如 [NC40ads_H100_v5](https://learn.microsoft.com/en-us/azure/virtual-machines/nc-h100-v5-series) 或 A100 80 GB 虚拟机）以及 Hugging Face 模型与数据下载。
 - **已记录的缺失项：**Phi-4-multimodal 章节日志未贴出微调前 BLEU 以及 PMC-VQA 训练前后的准确率数值；Phi-3.5-Vision 与 Unsloth 章节的训练代码嵌在 Markdown 正文中，未单独拆为 `.py` 文件。
 

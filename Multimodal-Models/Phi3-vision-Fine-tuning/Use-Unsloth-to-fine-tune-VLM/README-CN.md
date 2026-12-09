@@ -29,9 +29,9 @@
 
    为了降低显存消耗，应该限制输入图像的最大尺寸。一般建议把图像最长边控制在 768 像素或 1024 像素以内。如果 GPU 显存为 12 GB，建议把最大尺寸设为 768 像素。
 
-   下面是预处理图像的代码示例：
+   原文这里有一段代码，把每张图像缩放到上述范围内，再把每条数据转换成对话格式；这段代码不在本页中（2026-12-09 注明）。
 
-   这段代码把图像尺寸调整到可控范围，并把数据转换成对话格式，供后续处理使用。
+
 
    
 
@@ -101,6 +101,7 @@ model, tokenizer = FastVisionModel.from_pretrained(
     "unsloth/Qwen2-VL-7B-Instruct",
     load_in_4bit = True, # Use 4bit to reduce memory use. False for 16bit LoRA.
     use_gradient_checkpointing = "unsloth", # True or "unsloth" for long context
+)
 ```
 
 <img src="images/1.png" width="900" alt="训练代码：配图">

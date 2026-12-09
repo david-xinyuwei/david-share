@@ -8,7 +8,7 @@
 
 | 检查 | 命令 | 需要什么 | 证明了什么 | 证明不了什么 |
 |---|---|---|---|---|
-| 离线检查 | `python -m unittest discover -s tests -v` | 仅需 Python 3.10+ 标准库 | 根目录文件与精确文件名（`README.MD`、`README-CN.md`）、3 个未改动的子章节目录和双语 README、5 个子章节 `.py` 脚本的语法与接口约定、`docs/EXPLANATION.md` 中嵌入 Python 代码的语法、`fix_mrz_country_code` 辅助函数逻辑、Notebook 的 JSON 完整性与已保存输出，以及 `README.MD` 实现效果数字与源文档/章节的一致性 | GPU 训练、Hugging Face 下载或推理能否在你的环境中运行 |
+| 离线检查 | `python -m unittest discover -s tests -v` | 仅需 Python 3.10+ 标准库 | 根目录文件与精确文件名（`README.MD`、`README-CN.md`）、3 个子章节目录和双语 README、5 个子章节 `.py` 脚本的语法与接口约定、`docs/EXPLANATION.md` 中嵌入 Python 代码的语法、`fix_mrz_country_code` 辅助函数逻辑、Notebook 的 JSON 完整性与已保存输出，以及 `README.MD` 实现效果数字与源文档/章节的一致性 | GPU 训练、Hugging Face 下载或推理能否在你的环境中运行 |
 | 实机 GPU 训练或推理 | [操作步骤](../README-CN.md#操作步骤) 及各章节 README 中的命令 | Azure GPU VM（H100 NVL 94 GB 或 A100 80 GB）、Hugging Face 数据集/模型与各章节 Python 依赖 | 在你的硬件和依赖版本上的端到端训练收敛或推理输出 | 未在 CI 中自动执行 |
 
 ## 离线测试

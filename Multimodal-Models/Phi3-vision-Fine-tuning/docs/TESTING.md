@@ -8,7 +8,7 @@ This page says what the offline checks in this hub prove, how to run them, what 
 
 | Check | Command | Needs | Proves | Does not prove |
 |---|---|---|---|---|
-| Offline checks | `python -m unittest discover -s tests -v` | Python 3.10+ standard library only | Hub files and exact root filenames (`README.MD`, `README-CN.md`), all three unchanged chapter folders and READMEs, Python syntax and script contracts for the 5 chapter `.py` scripts, embedded Python syntax in `docs/EXPLANATION.md`, the `fix_mrz_country_code` helper logic, notebook JSON integrity and recorded outputs, and number parity between `README.MD` Results and source docs/chapters | That GPU training, Hugging Face downloads, or inference run in your environment |
+| Offline checks | `python -m unittest discover -s tests -v` | Python 3.10+ standard library only | Hub files and exact root filenames (`README.MD`, `README-CN.md`), all three chapter folders and READMEs, Python syntax and script contracts for the 5 chapter `.py` scripts, embedded Python syntax in `docs/EXPLANATION.md`, the `fix_mrz_country_code` helper logic, notebook JSON integrity and recorded outputs, and number parity between `README.MD` Results and source docs/chapters | That GPU training, Hugging Face downloads, or inference run in your environment |
 | Live GPU training or inference | Commands under [Steps](../README.MD#steps) and each chapter README | Azure GPU VM (H100 NVL 94 GB or A100 80 GB), Hugging Face datasets/models, and chapter Python packages | End-to-end training convergence or inference outputs on your hardware and package versions | Not automated in CI |
 
 ## Offline tests
