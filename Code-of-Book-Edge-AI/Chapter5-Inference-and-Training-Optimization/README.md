@@ -1,6 +1,6 @@
 # Chapter 5: Efficient Inference and Performance Optimization on the Edge
 
-[![Book](https://img.shields.io/badge/book-Chapter%205%20%C2%B7%20China%20Machine%20Press%202026-0078D4)](#purpose)
+[![Book](https://img.shields.io/badge/book-Chapter%205%20%C2%B7%20China%20Machine%20Press%202026-0078D4)](../README.md)
 [![Models](https://img.shields.io/badge/models-Qwen2.5--72B--Instruct%20%C2%B7%20Mistral--7B-0078D4)](#results)
 [![Techniques](https://img.shields.io/badge/techniques-LoRA%20%C2%B7%20ZeRO--3%20%C2%B7%20FSDP%20%C2%B7%20GaLore-0078D4)](#results)
 [![Committed](https://img.shields.io/badge/committed-2026--09--18-0078D4)](#purpose)
@@ -22,7 +22,7 @@ The verified answers are under [Results](#results), the section-to-file index an
 Four things to know before you start:
 
 - **Snapshot date and versions (as of 18 September 2026).** This chapter folder was committed on 2026-09-18 (the bundled snapshot header marks 2026-09); exact execution dates, Azure regions, and full training durations of the book runs are not recorded (only the Part 8 FSDP log prints `3.37s/it` at step 2 of 10). [`requirements.txt`](requirements.txt) lists 9 unpinned packages (`torch`, `transformers`, `datasets`, `peft`, `trl`, `bitsandbytes`, `accelerate`, `deepspeed`, `flash-attn`).
-- **Hardware and offline boundary.** Book experiments ran on Azure GPU VMs (NVIDIA A100 80 GB / H100; Part 8 DeepSpeed ran on host `h1002gpu`, and Part 5 GaLore ran on a single H100). Running the 16 offline unit tests needs only the Python 3 standard library with no GPU, network, or Hugging Face access.
+- **Hardware and offline boundary.** Book experiments ran on Azure GPU VMs (NVIDIA A100 80 GB / H100, as stated in the [book folder's README](../README.md); Part 8 DeepSpeed ran on host `h1002gpu`, and Part 5 GaLore ran on a single H100). Running the 16 offline unit tests needs only the Python 3 standard library with no GPU, network, or Hugging Face access.
 - **Snippet state and local adapter prerequisites.** [`5.2.3_peft_lora_rank_stepping.py`](5.2.3_peft_lora_rank_stepping.py) and [`5.2.3_activation_checkpointing.py`](5.2.3_activation_checkpointing.py) expect a caller-loaded `model` variable. Both §5.2.4 distributed DPO scripts expect a pre-trained local SFT LoRA adapter (`./adapter/` in [`5.2.4_distributed_dpo/deepspeed_dpo.py`](5.2.4_distributed_dpo/deepspeed_dpo.py) and `./SFT_LoRA/` in [`5.2.4_distributed_dpo/fsdp_qlora_dpo.py`](5.2.4_distributed_dpo/fsdp_qlora_dpo.py)).
 - **Known discrepancies left untouched in the source files.** Printed-book filenames and YAML spacing were already corrected in §5.2.4 (`deepspeed_dpo.py`, `fsdp_qlora_dpo.py`, and `num_processes: 2`). Three source discrepancies remain verbatim in the companion files and are documented rather than altered: (1) [`notes/5_memory_estimation_formulas.txt`](notes/5_memory_estimation_formulas.txt) writes `70.6B × 2 = 141.2B` bytes as `≈ 122.5GiB`, whereas $141.2 \times 10^9 / 1024^3 \approx 131.50\text{ GiB}$; (2) [`5.2.4_distributed_dpo/fsdp_qlora_dpo.py`](5.2.4_distributed_dpo/fsdp_qlora_dpo.py) uses `torch.float16` alongside `mixed_precision: fp16` in [`5.2.4_distributed_dpo/config_fsdp.yaml`](5.2.4_distributed_dpo/config_fsdp.yaml), yet passes `bf16=True, fp16=False` to `DPOConfig`, and `config_fsdp.yaml` keeps `fsdp_use_orig_params: False` (commented `# 修正为true`) while the script sets `use_orig_params=True`; (3) `deepspeed_dpo.py` passes `tokenizer=tokenizer` to `DPOTrainer` while `fsdp_qlora_dpo.py` passes `processing_class=tokenizer`.
 
@@ -190,7 +190,7 @@ These steps run the offline test suite locally and then launch the GPU optimizat
 Prerequisites:
 
 - **Offline checks (Step 1).** Python 3 standard library only; no GPU, network, or Hugging Face account is required.
-- **GPU training environment (Steps 2 and 3).** A Linux NVIDIA GPU VM with CUDA toolkit matching `torch` and `flash-attn` (book experiments ran on Azure A100 80 GB / H100; Part 8 DeepSpeed ran on `h1002gpu`).
+- **GPU training environment (Steps 2 and 3).** A Linux NVIDIA GPU VM with CUDA toolkit matching `torch` and `flash-attn` (book experiments ran on Azure A100 80 GB / H100, see the [book folder's README](../README.md); Part 8 DeepSpeed ran on `h1002gpu`).
 - **Model, dataset, and SFT LoRA adapter (Step 3).** Access to Hugging Face Hub for `Qwen/Qwen2.5-72B-Instruct` and `mlabonne/orpo-dpo-mix-40k`, plus a pre-trained SFT LoRA adapter placed at `./adapter/` for `deepspeed_dpo.py` or `./SFT_LoRA/` for `fsdp_qlora_dpo.py` (and a writable `/workspace/DPO_LoRA` or updated `output_dir`).
 - **Bundled snapshot reference.** Open [`projects/LLM-Fine-Tuning-and-Alignment/`](projects/LLM-Fine-Tuning-and-Alignment/) for the Part 5 GaLore/LoRA write-up and Part 8 `adapter_config.json` and log walkthrough.
 

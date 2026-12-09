@@ -1,6 +1,6 @@
 # 第 5 章 边缘端高效推理与性能优化
 
-[![随书配套](https://img.shields.io/badge/%E9%9A%8F%E4%B9%A6%E9%85%8D%E5%A5%97-%E7%AC%AC5%E7%AB%A0%20%C2%B7%20%E6%9C%BA%E6%A2%B0%E5%B7%A5%E4%B8%9A%E5%87%BA%E7%89%88%E7%A4%BE%202026-0078D4)](#目的)
+[![随书配套](https://img.shields.io/badge/%E9%9A%8F%E4%B9%A6%E9%85%8D%E5%A5%97-%E7%AC%AC5%E7%AB%A0%20%C2%B7%20%E6%9C%BA%E6%A2%B0%E5%B7%A5%E4%B8%9A%E5%87%BA%E7%89%88%E7%A4%BE%202026-0078D4)](../README-CN.md)
 [![模型](https://img.shields.io/badge/%E6%A8%A1%E5%9E%8B-Qwen2.5--72B--Instruct%20%C2%B7%20Mistral--7B-0078D4)](#实现效果)
 [![优化技术](https://img.shields.io/badge/%E4%BC%98%E5%8C%96%E6%8A%80%E6%9C%AF-LoRA%20%C2%B7%20ZeRO--3%20%C2%B7%20FSDP%20%C2%B7%20GaLore-0078D4)](#实现效果)
 [![入库日期](https://img.shields.io/badge/%E5%85%A5%E5%BA%93%E6%97%A5%E6%9C%9F-2026--09--18-0078D4)](#目的)
@@ -22,7 +22,7 @@
 开始之前要知道 4 点：
 
 - **快照日期与版本状态（截至 2026 年 9 月 18 日）。** 本章目录首次入库日期为 2026-09-18（副本标注 2026-09），原书实验的精确运行日期、Azure 区域与完整训练墙钟耗时未记录（仅副本 Part 8 FSDP 日志打印了第 2 步（共 10 步）耗时 `3.37s/it`）。[`requirements.txt`](requirements.txt) 列出 9 个未锁版本的包（`torch`、`transformers`、`datasets`、`peft`、`trl`、`bitsandbytes`、`accelerate`、`deepspeed`、`flash-attn`）。
-- **硬件与离线边界。** 书中实验在 Azure GPU 虚拟机上完成（NVIDIA A100 80 GB / H100；Part 8 DeepSpeed 运行于主机 `h1002gpu`，Part 5 GaLore 运行于单卡 H100）。本机运行 16 项离线单元测试仅需 Python 3 标准库，无需 GPU、网络或 Hugging Face 账号。
+- **硬件与离线边界。** 书中实验在 Azure GPU 虚拟机上完成（NVIDIA A100 80 GB / H100，见[全书配套代码目录的 README](../README-CN.md)；Part 8 DeepSpeed 运行于主机 `h1002gpu`，Part 5 GaLore 运行于单卡 H100）。本机运行 16 项离线单元测试仅需 Python 3 标准库，无需 GPU、网络或 Hugging Face 账号。
 - **代码片段依赖与本地适配器前置。** [`5.2.3_peft_lora_rank_stepping.py`](5.2.3_peft_lora_rank_stepping.py) 与 [`5.2.3_activation_checkpointing.py`](5.2.3_activation_checkpointing.py) 假定调用方已加载 `model` 变量。两份 §5.2.4 分布式 DPO 脚本均依赖预先训练好的本地 SFT LoRA 适配器（[`5.2.4_distributed_dpo/deepspeed_dpo.py`](5.2.4_distributed_dpo/deepspeed_dpo.py) 读取 `./adapter/`，[`5.2.4_distributed_dpo/fsdp_qlora_dpo.py`](5.2.4_distributed_dpo/fsdp_qlora_dpo.py) 读取 `./SFT_LoRA/`）。
 - **源文件中保持未改的已知差异。** §5.2.4 的文件名与 YAML 空格错误在随书文件中已经修正（`deepspeed_dpo.py`、`fsdp_qlora_dpo.py` 与 `num_processes: 2`）。另有 3 处原始差异保持原样未改，此处如实列出：（1）[`notes/5_memory_estimation_formulas.txt`](notes/5_memory_estimation_formulas.txt) 将 `70.6B × 2 = 141.2B` 字节写成 `≈ 122.5GiB`，按 $141.2 \times 10^9 / 1024^3$ 换算实为 `131.50 GiB`；（2）[`5.2.4_distributed_dpo/fsdp_qlora_dpo.py`](5.2.4_distributed_dpo/fsdp_qlora_dpo.py) 顶层使用 `torch.float16` 并配合 [`5.2.4_distributed_dpo/config_fsdp.yaml`](5.2.4_distributed_dpo/config_fsdp.yaml) 的 `mixed_precision: fp16`，但 `DPOConfig` 却传入 `bf16=True, fp16=False`，且 `config_fsdp.yaml` 保留 `fsdp_use_orig_params: False`（注释提示 `# 修正为true`）而脚本内插件设为 `use_orig_params=True`；（3）`deepspeed_dpo.py` 向 `DPOTrainer` 传递 `tokenizer=tokenizer`，而 `fsdp_qlora_dpo.py` 传递 `processing_class=tokenizer`。
 
@@ -190,7 +190,7 @@ Part 5 还记录了单卡 H100 上使用 GaLore 对 Mistral-7B（`7,241,732,096`
 前提条件：
 
 - **离线检查（第 1 步）。** 仅需 Python 3 标准库，不需要 GPU、网络或 Hugging Face 账号。
-- **GPU 训练环境（第 2、3 步）。** 一台带匹配 CUDA 工具链的 Linux NVIDIA GPU 虚拟机，用于编译或安装 `torch` 与 `flash-attn`（书中实验使用 Azure A100 80 GB / H100，Part 8 DeepSpeed 运行于 `h1002gpu`）。
+- **GPU 训练环境（第 2、3 步）。** 一台带匹配 CUDA 工具链的 Linux NVIDIA GPU 虚拟机，用于编译或安装 `torch` 与 `flash-attn`（书中实验使用 Azure A100 80 GB / H100，见[全书配套代码目录的 README](../README-CN.md)；Part 8 DeepSpeed 运行于 `h1002gpu`）。
 - **模型、数据集与 SFT LoRA 适配器（第 3 步）。** 可访问 Hugging Face Hub 下载 `Qwen/Qwen2.5-72B-Instruct` 与 `mlabonne/orpo-dpo-mix-40k`，并提前准备 SFT LoRA 适配器目录（`deepspeed_dpo.py` 使用 `./adapter/`，`fsdp_qlora_dpo.py` 使用 `./SFT_LoRA/`），同时确保 `/workspace/DPO_LoRA` 可写或修改 `output_dir`。
 - **随书项目副本参考。** 打开 [`projects/LLM-Fine-Tuning-and-Alignment/`](projects/LLM-Fine-Tuning-and-Alignment/) 查看 Part 5 的 GaLore/LoRA 详细记录以及 Part 8 的 `adapter_config.json` 与日志解析。
 
