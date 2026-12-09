@@ -1,6 +1,6 @@
 # Chapter 4: Fine-Tuning Models for the Edge
 
-[![Book](https://img.shields.io/badge/book-Chapter%204%20%C2%B7%20China%20Machine%20Press%202026-0078D4)](#purpose)
+[![Book](https://img.shields.io/badge/book-Chapter%204%20%C2%B7%20China%20Machine%20Press%202026-0078D4)](../README.md)
 [![Models](https://img.shields.io/badge/models-Phi--3.5%20%C2%B7%20Phi--4%20%C2%B7%20Florence--2-0078D4)](#results)
 [![Methods](https://img.shields.io/badge/methods-LoRA%20%C2%B7%20QLoRA%20%C2%B7%20Full%20Fine--Tuning-0078D4)](#results)
 [![Committed](https://img.shields.io/badge/committed-2026--09--18-0078D4)](#purpose)
@@ -27,7 +27,7 @@ Four things to know before you start:
 
 - **Dates and package versions (as of 18 September 2026).** This chapter folder was committed on 2026-09-18 (snapshot headers mark 2026-09). Inside `projects/Florence-2/`, the saved full fine-tuning run executed on 11 March 2025 (`NVIDIA H100 NVL`) and the LoRA object-detection run executed on 17 March 2025 (`NVIDIA A100 80GB PCIe`); exact run dates and Azure regions for Sections 4.1, 4.2, and `projects/Phi-Model-Family/` are not recorded. [`requirements.txt`](requirements.txt) lists 9 unpinned packages.
 - **API drift in older listings.** `evaluation_strategy="steps"` in [`4.1.2_training_arguments_full_example.py`](4.1.2_training_arguments_full_example.py) and [`4.1_training_arguments_snippets.py`](4.1_training_arguments_snippets.py) was renamed to `eval_strategy` in newer `transformers`; `projects/Florence-2/Florence2_LoRA_ObjectDetection.ipynb` cells 12, 16, 32, and 34 call deprecated `sv.Detections.from_lmm` (updated to `sv.Detections.from_vlm(vlm="florence_2", ...)` in [`4.3.3_florence2_lora_inference.py`](4.3.3_florence2_lora_inference.py)).
-- **Hardware and offline boundary.** Book GPU experiments ran on Azure NVIDIA A100 80 GB and H100 80 GB / NVL VMs. Running the 13 offline tests requires only Python 3 standard library with no GPU, network, Hugging Face, or Roboflow access.
+- **Hardware and offline boundary.** Book GPU experiments ran on Azure NVIDIA A100 80 GB and H100 NVL VMs, the GPUs that `nvidia-smi` prints in cell 2 of [`Florence2_LoRA_ObjectDetection.ipynb`](projects/Florence-2/Florence2_LoRA_ObjectDetection.ipynb) and cell 1 of [`Florence_2_Full_Fine_tunning.ipynb`](projects/Florence-2/Florence_2_Full_Fine_tunning.ipynb). Running the 13 offline tests requires only Python 3 standard library with no GPU, network, Hugging Face, or Roboflow access.
 - **Private paths and notebook-scoped variables.** [`4.2.7_phi35_dataset_formatting.py`](4.2.7_phi35_dataset_formatting.py) references `/home/david/Phi3.5_20241031_1question.csv`, [`4.3.3_florence2_lora_inference.py`](4.3.3_florence2_lora_inference.py) references `/content/florence2-lora` and `/var/3.png`, and [`4.3.3_florence2_lora_train.py`](4.3.3_florence2_lora_train.py) expects `train_loader`, `val_loader`, `peft_model`, `processor`, and `render_inference_results` from [`projects/Florence-2/Florence2_LoRA_ObjectDetection.ipynb`](projects/Florence-2/Florence2_LoRA_ObjectDetection.ipynb).
 
 ## Results
@@ -197,10 +197,12 @@ These steps run the 13 offline verification tests locally and outline how to exe
 | 3 | NVIDIA GPU VM | test §4.1 configs, §4.2.7 formatting, or §4.3.3 dataset download and inference | `python 4.1.10_lora_config.py`, `python 4.3.3_florence2_lora_inference.py` | not recorded |
 | 4 | NVIDIA A100 / H100 VM (optional) | run the full Florence-2 LoRA (30 epochs) or full fine-tuning (1 epoch) notebooks in `projects/` | open [`projects/Florence-2/Florence2_LoRA_ObjectDetection.ipynb`](projects/Florence-2/Florence2_LoRA_ObjectDetection.ipynb) or [`projects/Florence-2/Florence_2_Full_Fine_tunning.ipynb`](projects/Florence-2/Florence_2_Full_Fine_tunning.ipynb) | ~10 minutes (LoRA, A100 80 GB); ~2 hours 54 minutes (DocumentVQA full, H100 NVL) |
 
+The offline tests of step 1 were timed on 8 December 2026 and the DocumentVQA time of step 4 is the sum of the saved notebook's progress bars (see [Time and cost](#time-and-cost)); the other times are estimates for a first run, not measurements.
+
 Prerequisites:
 
 - **Offline checks (Step 1).** Python 3 with the standard library only; no GPU, network, Hugging Face token, or Roboflow API key is required.
-- **Chapter GPU scripts (Steps 2 and 3).** An NVIDIA GPU VM (the book ran on Azure A100 80 GB and H100 80 GB / NVL VMs), internet access to Hugging Face Hub for `microsoft/Phi-3.5-mini-instruct` and `microsoft/Florence-2-base-ft` (`revision="refs/pr/6"`), a Roboflow API key replacing `"YOUR_ROBOFLOW_API_KEY"` in [`4.3.3_florence2_download_dataset.py`](4.3.3_florence2_download_dataset.py), and your own CSV/image paths in [`4.2.7_phi35_dataset_formatting.py`](4.2.7_phi35_dataset_formatting.py) and [`4.3.3_florence2_lora_inference.py`](4.3.3_florence2_lora_inference.py).
+- **Chapter GPU scripts (Steps 2 and 3).** An NVIDIA GPU VM (the book ran on Azure A100 80 GB and H100 NVL VMs; see [Time and cost](#time-and-cost)), internet access to Hugging Face Hub for `microsoft/Phi-3.5-mini-instruct` and `microsoft/Florence-2-base-ft` (`revision="refs/pr/6"`), a Roboflow API key replacing `"YOUR_ROBOFLOW_API_KEY"` in [`4.3.3_florence2_download_dataset.py`](4.3.3_florence2_download_dataset.py), and your own CSV/image paths in [`4.2.7_phi35_dataset_formatting.py`](4.2.7_phi35_dataset_formatting.py) and [`4.3.3_florence2_lora_inference.py`](4.3.3_florence2_lora_inference.py).
 - **Bundled project snapshots (Step 4).** Jupyter plus [`projects/Florence-2/requirements.txt`](projects/Florence-2/requirements.txt) (and `flash_attn`, `timm`, `einops` for Florence-2; `vllm`, `auto-round`, `bitsandbytes`, `trl`, `accelerate` for [`projects/Phi-Model-Family/`](projects/Phi-Model-Family/)).
 
 ### 1. Get the code and run the offline tests

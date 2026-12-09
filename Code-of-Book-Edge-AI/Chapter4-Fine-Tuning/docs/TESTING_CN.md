@@ -10,7 +10,7 @@
 |---|---|---|---|---|
 | 离线测试 | `python -m unittest discover -s tests -v` | 仅需 Python 3 标准库 | 全部 7 个 `.py` 清单脚本通过 `ast.parse` 语法检查；§4.1 的 `TrainingArguments` 与 `LoraConfig` 参数与书中一致；隔离执行 `4.2.7_phi35_dataset_formatting.py` 的 `format_dataset(row)` 能正确输出 `<|system|>`、`<|user|>`、`<|assistant|>` 与 `eos_token`；`4.3.3_florence2_lora_inference.py` 的 `run_inference` 在图片缺失时能提前拦截；`notes/` 包含 3 条公式、`samples/` 包含全部 7 个有效样例（含 1 条合法 `<OD>` JSONL 与 10 文件适配器清单）；`requirements.txt` 列出 9 个依赖包；两份 `projects/` 副本的日志、Notebook 与图片完整；`README.md` 与 `README-CN.md` 的关键数字和测试数与源文件一致 | `torch`、`transformers`、`peft`、`roboflow` 或 `supervision` 在真实 GPU 上能否完成训练与推理 |
 | 章节 GPU 脚本运行 | 安装 `pip install -r requirements.txt` 后运行 §4.1 / §4.2.7 / §4.3.3 脚本 | 带 NVIDIA GPU 的机器（书中实验使用 Azure A100 80 GB / H100）、Hugging Face 访问权限、§4.3.3 所需的 Roboflow API 密钥，以及替换为本地 CSV 与图片路径 | 数据集下载、LoRA 训练循环与 `<OD>` 检测框渲染可端到端运行 | 在更新版本 `transformers` 或 `supervision` 上得到完全相同的损失或 mAP 数值 |
-| 随书项目副本 | 打开 [`../projects/Florence-2/`](../projects/Florence-2/) 或 [`../projects/Phi-Model-Family/`](../projects/Phi-Model-Family/) | NVIDIA A100 80 GB 或 H100 80 GB / NVL GPU、Hugging Face 访问权限及 Roboflow API 密钥（LoRA Notebook 所需） | 完整的 LoRA 微调、全参数微调 Notebook 与 vLLM 4-bit 推理可在你的环境运行 | 副本 Notebook 中的旧写法（`from_lmm`、`is_trainable`、缺 `shutil`）不加修改即可直接通过 |
+| 随书项目副本 | 打开 [`../projects/Florence-2/`](../projects/Florence-2/) 或 [`../projects/Phi-Model-Family/`](../projects/Phi-Model-Family/) | NVIDIA A100 80 GB 或 H100 NVL GPU（保存的 Notebook 运行所用的 GPU）、Hugging Face 访问权限及 Roboflow API 密钥（LoRA Notebook 所需） | 完整的 LoRA 微调、全参数微调 Notebook 与 vLLM 4-bit 推理可在你的环境运行 | 副本 Notebook 中的旧写法（`from_lmm`、`is_trainable`、缺 `shutil`）不加修改即可直接通过 |
 
 ## 离线测试
 

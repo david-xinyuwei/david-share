@@ -1,6 +1,6 @@
 # 第4章 边缘端模型的微调
 
-[![随书配套](https://img.shields.io/badge/%E9%9A%8F%E4%B9%A6%E9%85%8D%E5%A5%97-%E7%AC%AC4%E7%AB%A0%20%C2%B7%20%E6%9C%BA%E6%A2%B0%E5%B7%A5%E4%B8%9A%E5%87%BA%E7%89%88%E7%A4%BE%202026-0078D4)](#目的)
+[![随书配套](https://img.shields.io/badge/%E9%9A%8F%E4%B9%A6%E9%85%8D%E5%A5%97-%E7%AC%AC4%E7%AB%A0%20%C2%B7%20%E6%9C%BA%E6%A2%B0%E5%B7%A5%E4%B8%9A%E5%87%BA%E7%89%88%E7%A4%BE%202026-0078D4)](../README-CN.md)
 [![模型](https://img.shields.io/badge/%E6%A8%A1%E5%9E%8B-Phi--3.5%20%C2%B7%20Phi--4%20%C2%B7%20Florence--2-0078D4)](#实现效果)
 [![微调方式](https://img.shields.io/badge/%E5%BE%AE%E8%B0%83%E6%96%B9%E5%BC%8F-LoRA%20%C2%B7%20QLoRA%20%C2%B7%20Full%20Fine--Tuning-0078D4)](#实现效果)
 [![入库日期](https://img.shields.io/badge/%E5%85%A5%E5%BA%93%E6%97%A5%E6%9C%9F-2026--09--18-0078D4)](#目的)
@@ -27,7 +27,7 @@
 
 - **日期与依赖版本（截至 2026 年 9 月 18 日）。** 本章目录首次入库日期为 2026-09-18（副本标注 2026-09）。`projects/Florence-2/` 中保存的全参数微调实测运行于 2025 年 3 月 11 日（`NVIDIA H100 NVL`），LoRA 目标检测实测运行于 2025 年 3 月 17 日（`NVIDIA A100 80GB PCIe`）；第 4.1 节、第 4.2 节与 `projects/Phi-Model-Family/` 的精确运行日期和 Azure 区域未记录。[`requirements.txt`](requirements.txt) 列出 9 个未锁版本的包。
 - **旧版清单中的接口变更。** [`4.1.2_training_arguments_full_example.py`](4.1.2_training_arguments_full_example.py) 与 [`4.1_training_arguments_snippets.py`](4.1_training_arguments_snippets.py) 中的 `evaluation_strategy="steps"` 在较新版 `transformers` 中已更名为 `eval_strategy`；`projects/Florence-2/Florence2_LoRA_ObjectDetection.ipynb` 第 12、16、32、34 单元仍调用已弃用的 `sv.Detections.from_lmm`（随书推理脚本 [`4.3.3_florence2_lora_inference.py`](4.3.3_florence2_lora_inference.py) 已改用 `sv.Detections.from_vlm(vlm="florence_2", ...)`）。
-- **硬件与离线边界。** 书中 GPU 实验在 Azure NVIDIA A100 80 GB 与 H100 80 GB / NVL 虚拟机上完成。本机运行 13 项离线测试仅需 Python 3 标准库，无需 GPU、网络、Hugging Face 或 Roboflow 账号。
+- **硬件与离线边界。** 书中 GPU 实验在 Azure NVIDIA A100 80 GB 与 H100 NVL 虚拟机上完成，即 [`Florence2_LoRA_ObjectDetection.ipynb`](projects/Florence-2/Florence2_LoRA_ObjectDetection.ipynb) 第 2 单元和 [`Florence_2_Full_Fine_tunning.ipynb`](projects/Florence-2/Florence_2_Full_Fine_tunning.ipynb) 第 1 单元中 `nvidia-smi` 打印的 GPU。本机运行 13 项离线测试仅需 Python 3 标准库，无需 GPU、网络、Hugging Face 或 Roboflow 账号。
 - **私有路径与 Notebook 作用域依赖。** [`4.2.7_phi35_dataset_formatting.py`](4.2.7_phi35_dataset_formatting.py) 引用了私有路径 `/home/david/Phi3.5_20241031_1question.csv`，[`4.3.3_florence2_lora_inference.py`](4.3.3_florence2_lora_inference.py) 引用了 `/content/florence2-lora` 与 `/var/3.png`，[`4.3.3_florence2_lora_train.py`](4.3.3_florence2_lora_train.py) 依赖 [`projects/Florence-2/Florence2_LoRA_ObjectDetection.ipynb`](projects/Florence-2/Florence2_LoRA_ObjectDetection.ipynb) 中创建的 `train_loader`、`val_loader`、`peft_model`、`processor` 和 `render_inference_results`。
 
 ## 实现效果
@@ -197,10 +197,12 @@ Model saved at /root/models/florence2
 | 3 | NVIDIA GPU 虚拟机 | 运行 §4.1 配置检查、§4.2.7 格式化或 §4.3.3 数据下载与推理 | `python 4.1.10_lora_config.py`、`python 4.3.3_florence2_lora_inference.py` | 未记录 |
 | 4 | NVIDIA A100 / H100 虚拟机（可选） | 运行 `projects/` 中的 Florence-2 LoRA（30 轮）或全参数微调（1 轮）Notebook | 打开 [`projects/Florence-2/Florence2_LoRA_ObjectDetection.ipynb`](projects/Florence-2/Florence2_LoRA_ObjectDetection.ipynb) 或 [`projects/Florence-2/Florence_2_Full_Fine_tunning.ipynb`](projects/Florence-2/Florence_2_Full_Fine_tunning.ipynb) | 约 10 分钟（LoRA，A100 80 GB）；约 2 小时 54 分钟（DocumentVQA 全参数，H100 NVL） |
 
+第 1 步的离线测试耗时是 2026 年 12 月 8 日实测，第 4 步 DocumentVQA 的耗时是保存的 Notebook 进度条之和（见[耗时与费用](#耗时与费用)）；其余时间是首次运行的估计，不是实测。
+
 前提条件：
 
 - **离线检查（第 1 步）。** 只需 Python 3 标准库，不需要 GPU、网络、Hugging Face 令牌或 Roboflow API 密钥。
-- **章节 GPU 脚本（第 2、3 步）。** 一台 NVIDIA GPU 虚拟机（书中实验使用 Azure A100 80 GB 与 H100 80 GB / NVL），可访问 Hugging Face Hub 下载 `microsoft/Phi-3.5-mini-instruct` 与 `microsoft/Florence-2-base-ft`（`revision="refs/pr/6"`）；运行 [`4.3.3_florence2_download_dataset.py`](4.3.3_florence2_download_dataset.py) 需替换 `"YOUR_ROBOFLOW_API_KEY"`；运行 [`4.2.7_phi35_dataset_formatting.py`](4.2.7_phi35_dataset_formatting.py) 与 [`4.3.3_florence2_lora_inference.py`](4.3.3_florence2_lora_inference.py) 需替换为本地 CSV 与图片路径。
+- **章节 GPU 脚本（第 2、3 步）。** 一台 NVIDIA GPU 虚拟机（书中实验使用 Azure A100 80 GB 与 H100 NVL，见[耗时与费用](#耗时与费用)），可访问 Hugging Face Hub 下载 `microsoft/Phi-3.5-mini-instruct` 与 `microsoft/Florence-2-base-ft`（`revision="refs/pr/6"`）；运行 [`4.3.3_florence2_download_dataset.py`](4.3.3_florence2_download_dataset.py) 需替换 `"YOUR_ROBOFLOW_API_KEY"`；运行 [`4.2.7_phi35_dataset_formatting.py`](4.2.7_phi35_dataset_formatting.py) 与 [`4.3.3_florence2_lora_inference.py`](4.3.3_florence2_lora_inference.py) 需替换为本地 CSV 与图片路径。
 - **随书项目副本（第 4 步）。** Jupyter 与 [`projects/Florence-2/requirements.txt`](projects/Florence-2/requirements.txt)（Florence-2 另需 `flash_attn`、`timm`、`einops`；[`projects/Phi-Model-Family/`](projects/Phi-Model-Family/) 另需 `vllm`、`auto-round`、`bitsandbytes`、`trl`、`accelerate`）。
 
 ### 1. 获取代码并运行离线测试
