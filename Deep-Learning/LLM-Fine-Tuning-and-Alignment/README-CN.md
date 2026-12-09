@@ -30,7 +30,7 @@
 开始之前要知道 4 点：
 
 - **日期与目录合并。** 日志内记录的实测日期跨越 `2024-06-30`（Axolotl Phi-3-mini）、`2025-04-19`（Unsloth 8B/14B 全量 SFT）与 `2025-05-15`（LLaMA-Factory LoRA+）；主指南和其余 8 个章节正文未记录运行日期（公开仓库历史首次提交为 `2026-06-15`，10 个子章节于 `2026-12-07` 原样并入本目录）。
-- **书中引用路径不变。** 《边缘侧AI小模型训练、优化与部署》（2026 年）引用了本专题（`Code-of-Book-Edge-AI/Chapter5-Inference-and-Training-Optimization/`）及 3 个并入章节（第 2 章引用 `4-Steps-of-AOAI-E2E-Fine-Tuning-best-practice`，第 3 章引用 `SmolLM-Full-Fine-Tuning` 与 `Multi-LoRA-adapter`）。各子章节文件名与正文内容均保持原样。
+- **书中引用路径不变。** 《边缘侧AI小模型训练、优化与部署》（2026 年）引用了本专题（`Code-of-Book-Edge-AI/Chapter5-Inference-and-Training-Optimization/`）及 3 个并入章节（第 2 章引用 `4-Steps-of-AOAI-E2E-Fine-Tuning-best-practice`，第 3 章引用 `SmolLM-Full-Fine-Tuning` 与 `Multi-LoRA-adapter`）。各子章节文件名与正文内容均保持原样，只有 Fine-Tuning-Tools-Axolotl-LLaMA-Factory 里一个被截断的标题在 2026-12-09 补全（“数据”改为“数据并行（DP）”）。
 - **时点版本、预览状态与许可。** 文中版本对应各次实测日期（`vllm 0.15.1`、`transformers 4.57.6` / `5.1.0`、`Unsloth 2025.3.19`、`torch 2.6.0+cu124`）。写作时 [docs/EXPLANATION_CN.md](docs/EXPLANATION_CN.md) Part 2 中的 Azure OpenAI DPO 处于预览阶段，[4-Steps-of-AOAI-E2E-Fine-Tuning-best-practice](4-Steps-of-AOAI-E2E-Fine-Tuning-best-practice/) 微调的是 GPT-3.5 与 GPT-4o。`EXAONE-3.5-2.4B-Instruct` 采用非商用协议 EXAONE AI Model License 1.1 - NC。
 - **离线测试与 Git LFS。** 执行 `python -m unittest discover -s tests -v` 可在无 GPU、无网络环境下跑完 19 项标准库测试。章节图片与 [Fine-Tuning-Sentence-Embeddings/rag_compare_report.csv](Fine-Tuning-Sentence-Embeddings/rag_compare_report.csv)（70,328 字节）由 Git LFS 托管，读取二进制或完整 CSV 前需先执行 `git lfs pull`。
 

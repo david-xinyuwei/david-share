@@ -769,7 +769,7 @@ Being clear about these concepts is essential for understanding the parallel str
 
 Now that we know which tensors a large model stores underneath, let's look at the fundamental differences and connections between DP, FSDP, TP and PP.
 
-#### Data
+#### Data Parallel (DP)
 
 The most classic, traditional form of parallelism: every GPU holds a complete copy of the model.
 
