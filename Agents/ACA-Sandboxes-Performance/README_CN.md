@@ -196,7 +196,7 @@ await ac.create_sandbox(snapshot_id=snap_id, disk=None, auto_suspend_seconds=120
 
 <img src="images/portal_burst_metrics.png" width="900" alt="Azure Container Apps Sandboxes 门户里 sandbox group sbg-perf-1128（eastasia）的概览页。计数显示 500 total sandboxes、500 running、0 not running。来自 Azure Monitor 的最近一小时运行指标：Running Cores 每个区间最大值 250 cores，约 23:13 出现一个台阶；Running Memory 每个区间最大值 500 GiB，同一个台阶。">
 
-产品自己看到的同一次突发：[Azure Container Apps Sandboxes 门户](https://sandboxes.azure.com/)里这个 group 的概览页，运行指标来自 Azure Monitor。峰值 250 个运行核、500 GiB，正是 1,000 个沙箱 × 0.25 核、× 0.5 GiB。顶部计数显示 500，是因为页面在 23:16:40 左右加载，当时 1,000 个沙箱正在删除；本次测试没有查明页面为什么显示 500 而不是实时数量。截图裁到页面本身，含订阅 ID 的浏览器地址栏已裁掉。
+产品自己看到的同一次突发：[Azure Container Apps Sandboxes 门户](https://sandboxes.azure.com/)里这个 group 的概览页，运行指标来自 Azure Monitor。峰值 250 个运行核、500 GiB，正是 1,000 个沙箱 × 0.25 核、× 0.5 GiB。顶部计数显示 500，是因为页面在 23:16 左右加载（[`images/SOURCES.json`](images/SOURCES.json)），当时 1,000 个沙箱正在删除；本次测试没有查明页面为什么显示 500 而不是实时数量。截图裁到页面本身，含订阅 ID 的浏览器地址栏已裁掉。
 
 **说明什么。** 这个 group 接下了 1,000 个沙箱，没有失败，也没有被限流，每个沙箱的创建调用从头到尾都是 0.76 秒左右：前 100 个调用的中位数 774.9 毫秒，最后 100 个 749.2 毫秒。29.68 秒的总用时就是以每秒 35 个的速度发完 1,000 个请求的 28.5 秒，再加一个创建调用；group 变满时服务没有变慢。更快的发送速度受每秒 50 个请求的 API 限制，本次测试没有去试这个上限。这次突发用了 250 个核；每个区域每个订阅默认配额是 300 个核，所以更大的 XS 突发、或 1,000 个更大规格的沙箱，要先申请提高配额（本订阅是 2,000）。
 
@@ -298,10 +298,10 @@ sb = c.create_sandbox(disk="ubuntu", cpu="1000m", memory="2048Mi", auto_suspend_
 | 2 | 你的电脑 | 登录，创建资源组和 sandbox group | `az login`、`az group create`、`aca sandboxgroup create` | 登录后不到半分钟 |
 | 3 | 你的电脑 | 从电脑测量：新建、停止与恢复、快照复制、唤醒 | `python scripts/aca_sbx_perf.py boot` 等 | 6 到 7 分钟 |
 | 4 | 你的电脑和区域内 | 可选：从区域内测量，包括突发 | `aca sandboxgroup identity assign`、`aca sandboxgroup role create`、`python scripts/inregion.py` | 约 7 分钟 |
-| 5 | 你的电脑 | 为自己这次运行单独生成表格和图 | `python scripts/build_results.py import`，然后 `build --records ... --out ...` | 不到半分钟 |
+| 5 | 你的电脑 | 为自己这次运行单独生成表格和图 | `python scripts/build_results.py import`，然后 `build --records ... --out ...` | 不到 3 秒 |
 | 6 | 你的电脑 | 删除测试创建的资源 | `python scripts/aca_sbx_perf.py cleanup`、`az group delete` | 约 3 分钟，另加删除资源组 |
 
-用时取自 11 月 29 日的重走；步骤 2、步骤 4 的 `aca` 命令和 1,000 个的突发取自 11 月 28 日的运行，突发不含当时为门户保留的 180 秒。登录、从 PyPI 下载包和 `az group delete` 没有计时。命令按 Windows 上的 PowerShell 7 写，也只在这里运行过；bash 和其他系统里，变量、数组、循环、虚拟环境和路径都要换成各自的写法。
+用时取自 11 月 29 日的重走；步骤 2、步骤 4 的 `aca` 命令和 1,000 个的突发取自 11 月 28 日的运行，突发不含当时为门户保留的 180 秒。登录、从 PyPI 下载包和 `az group delete` 没有计时。步骤 5 的用时是 2026 年 12 月 9 日在已发布记录的副本上实测的（[`docs/TESTING_CN.md`](docs/TESTING_CN.md#核对一次新的测量)）；其余步骤的用时在本仓库的文件里都没有记录，请当作首次运行的估计，不要当作实测。命令按 Windows 上的 PowerShell 7 写，也只在这里运行过；bash 和其他系统里，变量、数组、循环、虚拟环境和路径都要换成各自的写法。
 
 **前提条件。** Git 2.25 或更高版本（用于 `sparse-checkout`）、Python 3.13 或更高版本、[Azure CLI](https://learn.microsoft.com/zh-cn/cli/azure/install-azure-cli)，以及按 [CLI 快速入门](https://sandboxes.azure.com/docs/sandboxes/quickstart/setup-cli)安装的 `aca` CLI。用 `git --version`、`python --version`、`az version` 和 `aca --version` 检查；两次运行用的都是 `aca` 1.0.0-preview.5，11 月 29 日重走时用的是 Git 2.56.1、Python 3.13.15 和 Azure CLI 2.93.0。还需要一个 Azure 订阅，并且你有权在其中创建资源组和 sandbox group、在其上分配角色：所有者（Owner），或者参与者（Contributor）加上用户访问管理员（User Access Administrator）或基于角色的访问控制管理员（Role Based Access Control Administrator）。`aca sandboxgroup create` 会把新 group 上的 `Container Apps SandboxGroup Data Owner` 授予当前登录的用户，步骤 4 的 `role create` 把它授予编排沙箱的托管标识；两者都是角色分配。每个区域每个订阅默认 300 个沙箱核心的配额够跑全部步骤；1,000 个 XS 沙箱的突发用其中 250 个。你的电脑要能通过 HTTPS 访问数据面 `management.<region>.azuredevcompute.io`，唤醒测试还要访问 `<sandbox-id>--8080.<region>.adcproxy.io`。按目录价，2026 年 11 月 28 日的运行约 $1.7，其中 $1.58 是 1,000 个的突发，这 1,000 个沙箱为了门户截图多保留了 180 秒。下面的步骤不做这一保留；按同样的估算，突发约 $0.23，全部步骤约 $0.35（[费用](docs/RESULTS_CN.md#cost)）。
 

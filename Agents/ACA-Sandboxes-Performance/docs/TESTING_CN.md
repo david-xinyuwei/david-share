@@ -36,7 +36,7 @@ git status --short
 
 ## 核对一次新的测量
 
-新的测量把记录写到 README 步骤里 `--out` 指定的目录，即 `runs/<tag>/raw` 和 `runs/<tag>/raw_inregion`。`python scripts/build_results.py import --raw runs/<tag>` 先检查这些记录确实来自同一次跑完的运行，再截短 ID 复制到 `runs/<tag>/records`；`python scripts/build_results.py build --records runs/<tag>/records --out runs/<tag>/report` 把这次运行的 `summary.json`、`tables_en.md`、`tables_zh.md` 和图写进 `runs/<tag>/report`。发布的记录、结果和图都不动，所以离线测试照旧检查本仓库，你的报告也能和 `results/tables_zh.md` 逐行对照。出于同样的原因，只给 `--records` 不给 `--out` 会被拒绝。
+新的测量把记录写到 README 步骤里 `--out` 指定的目录，即 `runs/<tag>/raw` 和 `runs/<tag>/raw_inregion`。`python scripts/build_results.py import --raw runs/<tag>` 先检查这些记录确实来自同一次跑完的运行，再截短 ID 复制到 `runs/<tag>/records`；`python scripts/build_results.py build --records runs/<tag>/records --out runs/<tag>/report` 把这次运行的 `summary.json`、`tables_en.md`、`tables_zh.md` 和图写进 `runs/<tag>/report`。发布的记录、结果和图都不动，所以离线测试照旧检查本仓库，你的报告也能和 `results/tables_zh.md` 逐行对照。出于同样的原因，只给 `--records` 不给 `--out` 会被拒绝。2026 年 12 月 9 日在一台 Windows 虚拟机上用 Python 3.13.17 实测，输入是 11 月 28 日已发布记录的副本（两个客户端共 20 个文件）：`import` 和 `build`（含作图）合计 3 次分别用了 2.46 到 2.63 秒。
 
 ## 这些测试不覆盖什么
 
