@@ -38,7 +38,7 @@ The answers are under [Results](#results). To deploy, verify and remove the stud
 
 Four things to know before you start (including what the studio is not):
 
-- The end-to-end deployment and verification were recorded in `eastus2` on 14 November 2026 with `gpt-6-astra` (`2026-09-03`), `gpt-image-2.5-sunburst` (`2026-09-08`), CadQuery `2.8.0` (`cadquery-ocp` `7.9.3.1.1`), Azure CLI `2.92.0` and PowerShell `7.7.0` on Windows 11 (macOS and Linux were not tested for `infra/*.ps1`); the 30 recorded GPT-6 responses in [`studio/cache/`](studio/cache/) were captured on 9–12 September 2026.
+- The end-to-end deployment and verification were recorded in `eastus2` on 14 November 2026 with `gpt-6-astra` (`2026-09-03`), `gpt-image-2.5-sunburst` (`2026-09-08`), CadQuery `2.8.0` (`cadquery-ocp` `7.9.3.1.1`), Azure CLI `2.92.0` and PowerShell `7.7.0` on Windows 11 (recorded in [`docs/TESTING.md` at commit `ebc1f61e`](https://github.com/david-xinyuwei/david-share/blob/ebc1f61e674ff61f618209369902da7c37691b15/Agents/Thermal-3D-Modeling-Studio/docs/TESTING.md#recorded-deployment); macOS and Linux were not tested for `infra/*.ps1`); the 30 recorded GPT-6 responses in [`studio/cache/`](studio/cache/) were captured on 9–12 September 2026.
 - The metrics GPT-6 prints next to a Track A model are its own estimates. Track B computes volume, mass, bounding box and surface area exactly, but of a solid that GPT-6 (or a reference script) built from a description: a concept part with no tolerances or drawings, not a checked design.
 - gpt-image pictures are illustrations; the model may change proportions and details. The engineering render of Track C is the picture that lines up with the STEP.
 - A live call takes minutes and costs tokens, and the VM bills while it runs. Browsing the 15 recorded examples calls no model.
@@ -83,7 +83,7 @@ What the figure shows: the four tracks, which code is ours, and which model each
 
 Four results, in the order of the work:
 
-1. [Four-track output and narrated walkthroughs](#result-1-four-track-output-and-narrated-walkthroughs): two English walkthrough videos (7:22 recorded, 6:21 live) and four tracks on the integrated thermal-management module (20 heat-exchanger plates in the OCCT solid).
+1. [Four-track output and narrated walkthroughs](#result-1-four-track-output-and-narrated-walkthroughs): two English walkthrough videos (recorded examples and a live request) and four tracks on the integrated thermal-management module (20 heat-exchanger plates in the OCCT solid).
 2. [More scenarios](#result-2-more-scenarios): 15 scenarios across 2 industry groups, backed by 30 recorded GPT-6 responses and 15 reference CadQuery scripts in both Chinese and English.
 3. [Working with the solid](#result-3-working-with-the-solid): section planes and part isolation run on the GLB mesh exported from the 320 × 180 × 12 mm EV battery cold plate STEP solid.
 4. [Automated Azure deployment, verification and offline checks](#result-4-automated-azure-deployment-verification-and-offline-checks): 10 of 10 HTTPS checks pass with `infra/verify.ps1 -Full` after a 14 min `infra/up.ps1` deploy, with 15 Chinese and 15 English STEP solids built on the VM, plus 14 repository offline tests, 73 Python unit tests and 38 Node front-end tests.
@@ -92,13 +92,13 @@ Where they come from: the 30 recorded GPT-6 responses in [`studio/cache/`](studi
 
 ### Result 1: Four-track output and narrated walkthroughs
 
-**Videos.** Two narrated walkthroughs in English, 7:22 and 6:21 long. Both are edited screen recordings of the studio with narration and captions added.
+**Videos.** Two narrated walkthroughs in English. Both are edited screen recordings of the studio with narration and captions added.
 
 *Recorded examples.* The architecture, then saved GPT-6 pages and pre-generated STEP solids opened with no model call: the electronic expansion valve as the three.js page and the code GPT-6 wrote, its OCCT solid cut by a section, the gpt-image render with the STEP outline laid over it next to the engineering render, the cost comparison for the four-way valve, and a drawing rebuilt in 3D. The video covers the thermal-management cards; the architecture figure is cut in between the recordings.
 
 https://github.com/user-attachments/assets/66148365-f3aa-44a7-a129-cef898e68cb3
 
-*Live generation.* One request sent live to the studio on its Azure VM: the EV battery cold plate with eight channels instead of six. GPT-6 Astra streams the three.js page, **Generate STEP** has it write the CadQuery script that OpenCascade builds, and **Photoreal render** calls gpt-image-2.5. The waits are shown in real time, uncut. It is a demonstration, not a measurement.
+*Live generation.* One request sent live to the studio on its Azure VM: a variant of the EV battery cold plate. GPT-6 Astra streams the three.js page, **Generate STEP** has it write the CadQuery script that OpenCascade builds, and **Photoreal render** calls gpt-image-2.5. The waits are shown in real time, uncut. It is a demonstration, not a measurement.
 
 https://github.com/user-attachments/assets/7ee81aaa-a5f8-46e3-aae7-0410739226ed
 
@@ -139,7 +139,7 @@ With **Section** set to Y, a horizontal plane cuts the EV battery cold plate, an
 
 ### Result 4: Automated Azure deployment, verification and offline checks
 
-In the 14 November 2026 run in `eastus2`, `infra/up.ps1` provisioned the AI resource, managed identity, network and Ubuntu 24.04 VM and installed [`studio/`](studio/) in about 14 min (`THERMAL_INSTALL=PASS`, 604 s on the VM: 425 s for the 15 Chinese solids and 73 s for the 15 English solids, with `no_edge_break=nb_thermal` on Linux OpenCascade 7.9.3). `infra/verify.ps1 -Full` then passed 10 of 10 public HTTPS checks (including one live **Generate STEP** and one `gpt-image-2.5-sunburst` concept picture in about 2 min), and `infra/down.ps1` deleted the resource group and purged the soft-deleted AI resource in about 4 min. Full command transcripts and parameters are under [Steps](#steps); what all seven test layers check (14 repository offline tests under `tests/`, 73 Python unit tests, 38 Node front-end tests, 15 OCCT builds, 23 browser checks, 15 engineering renders and live deployment checks) is in [docs/TESTING.md](docs/TESTING.md), and third-party licenses and image origins are in [NOTICE.md](NOTICE.md).
+In the 14 November 2026 run in `eastus2`, `infra/up.ps1` provisioned the AI resource, managed identity, network and Ubuntu 24.04 VM and installed [`studio/`](studio/) in about 14 min (`THERMAL_INSTALL=PASS`, 604 s on the VM: 425 s for the 15 Chinese solids and 73 s for the 15 English solids, with `no_edge_break=nb_thermal` on Linux OpenCascade 7.9.3). `infra/verify.ps1 -Full` then passed 10 of 10 public HTTPS checks (including one live **Generate STEP** and one `gpt-image-2.5-sunburst` concept picture in about 2 min; 2.1 min in [`verify.json` at commit `ebc1f61e`](https://github.com/david-xinyuwei/david-share/blob/ebc1f61e674ff61f618209369902da7c37691b15/Agents/Thermal-3D-Modeling-Studio/evidence/deploy-20261114/verify.json)), and `infra/down.ps1` deleted the resource group and purged the soft-deleted AI resource in about 4 min. Full command transcripts and parameters are under [Steps](#steps); what all seven test layers check (14 repository offline tests under `tests/`, 73 Python unit tests, 38 Node front-end tests, 15 OCCT builds, 23 browser checks, 15 engineering renders and live deployment checks) is in [docs/TESTING.md](docs/TESTING.md), and third-party licenses and image origins are in [NOTICE.md](NOTICE.md).
 
 ### Time and cost
 
@@ -172,7 +172,7 @@ Times vary with the region and the VM size; most of step 2 is the VM building th
 
 - An Azure subscription in which you can create resource groups and assign roles: Owner, or Contributor plus Role Based Access Control Administrator. The template gives the VM's identity a role on the model resource.
 - Quota in the region: `gpt-6-astra` 100K tokens per minute (Global Standard or Data Zone Standard; `up.ps1` takes the one with free quota), `gpt-image-2.5-sunburst` 2 units (or pass `-SkipImageModel`, which turns Tracks C and D off), and 4 vCPUs for the VM. `up.ps1` checks all three before it creates anything.
-- The Azure CLI (tested with 2.92.0; Bicep is installed on first use), PowerShell 7.3 or later (tested with 7.7.0) and `ssh-keygen` from the OpenSSH client for the VM's key pair. Tested on Windows 11; the scripts use no Windows-only command, but macOS and Linux were not tested.
+- The Azure CLI (tested with 2.92.0; Bicep is installed on first use), PowerShell 7.3 or later (tested with 7.7.0) and `ssh-keygen` from the OpenSSH client for the VM's key pair. Tested on Windows 11 (versions recorded in [`docs/TESTING.md` at commit `ebc1f61e`](https://github.com/david-xinyuwei/david-share/blob/ebc1f61e674ff61f618209369902da7c37691b15/Agents/Thermal-3D-Modeling-Studio/docs/TESTING.md#recorded-deployment)); the scripts use no Windows-only command, but macOS and Linux were not tested.
 - Nothing else on your machine: the VM downloads the studio from this repository and builds everything itself.
 
 ### 1. Get the code, run the offline tests, and sign in

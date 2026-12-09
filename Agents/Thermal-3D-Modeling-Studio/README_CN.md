@@ -38,7 +38,7 @@
 
 开始之前要知道四点（含这个工坊不是什么）：
 
-- 端到端部署和验证记录于 2026 年 11 月 14 日在 `eastus2` 完成，测试版本为 `gpt-6-astra`（`2026-09-03`）、`gpt-image-2.5-sunburst`（`2026-09-08`）、CadQuery `2.8.0`（`cadquery-ocp` `7.9.3.1.1`）、Azure CLI `2.92.0` 和 Windows 11 上的 PowerShell `7.7.0`（`infra/*.ps1` 未在 macOS 和 Linux 上测试）；[`studio/cache/`](studio/cache/) 中的 30 份已记录 GPT-6 回答采集于 2026 年 9 月 9–12 日。
+- 端到端部署和验证记录于 2026 年 11 月 14 日在 `eastus2` 完成，测试版本为 `gpt-6-astra`（`2026-09-03`）、`gpt-image-2.5-sunburst`（`2026-09-08`）、CadQuery `2.8.0`（`cadquery-ocp` `7.9.3.1.1`）、Azure CLI `2.92.0` 和 Windows 11 上的 PowerShell `7.7.0`（记录在[提交 `ebc1f61e` 中的 `docs/TESTING_CN.md`](https://github.com/david-xinyuwei/david-share/blob/ebc1f61e674ff61f618209369902da7c37691b15/Agents/Thermal-3D-Modeling-Studio/docs/TESTING_CN.md#部署记录)；`infra/*.ps1` 未在 macOS 和 Linux 上测试）；[`studio/cache/`](studio/cache/) 中的 30 份已记录 GPT-6 回答采集于 2026 年 9 月 9–12 日。
 - 轨 A 模型旁边的工程量是 GPT-6 自己估的。轨 B 的体积、质量、包络和表面积是精确计算的，但算的是 GPT-6（或参考脚本）按描述重建的实体：没有公差和图纸的概念件，不是经过校核的设计。
 - gpt-image 出的图是示意图，模型可能改动比例和细节。轨 C 里和 STEP 对得上的是工程渲染图。
 - 一次实时调用要等几分钟并按 token 计费，虚拟机运行期间按小时计费。浏览 15 个已记录的示例不调用任何模型。
@@ -83,7 +83,7 @@
 
 按工作的先后顺序，四个结果：
 
-1. [四条轨产出与两段讲解录屏](#结果-1四条轨产出与两段讲解录屏)：两段英文讲解录屏（预生成 7:22、实时 6:21），以及热管理集成模块的四条轨对比（OCCT 实体含 20 层板式换热器板片）。
+1. [四条轨产出与两段讲解录屏](#结果-1四条轨产出与两段讲解录屏)：两段英文讲解录屏（预生成示例和一次实时请求），以及热管理集成模块的四条轨对比（OCCT 实体含 20 层板式换热器板片）。
 2. [更多场景](#结果-2更多场景)：覆盖 2 个行业组的 15 个场景，附带 30 份已记录的 GPT-6 回答和中英文各 15 个 CadQuery 参考脚本。
 3. [实体可以怎么看](#结果-3实体可以怎么看)：剖切平面与独显选中直接作用在 320 × 180 × 12 mm 电池水冷板 STEP 导出的 GLB 网格上。
 4. [自动化 Azure 部署、外部验证与离线检查](#结果-4自动化-azure-部署外部验证与离线检查)：`infra/up.ps1` 约 14 min 部署后，`infra/verify.ps1 -Full` 全部 10 项 HTTPS 检查通过（10 / 10），虚拟机建出中英文各 15 个 STEP 实体，另有 14 项仓库离线测试、73 个 Python 单元测试和 38 个 Node 前端测试。
@@ -92,13 +92,13 @@
 
 ### 结果 1：四条轨产出与两段讲解录屏
 
-**视频。** 两段英文讲解，长度分别为 7:22 和 6:21。两段都是工坊的录屏，经过剪辑，配了旁白和字幕。
+**视频。** 两段英文讲解。两段都是工坊的录屏，经过剪辑，配了旁白和字幕。
 
 *预生成示例。* 先讲架构，再打开保存好的 GPT-6 网页和预生成的 STEP 实体，全程不调用模型：电子膨胀阀的 three.js 网页和 GPT-6 写的代码、剖切开的 OCCT 实体、叠上 STEP 轮廓的 gpt-image 效果图与工程渲染图、四通阀的减铜方案对比，以及从图纸重建 3D。视频讲的是热管理组的卡片；架构图是剪进录屏之间的。
 
 https://github.com/user-attachments/assets/66148365-f3aa-44a7-a129-cef898e68cb3
 
-*实时生成。* 向部署在 Azure 虚拟机上的工坊实时发出一个请求：电池水冷板，流道从 6 道改成 8 道。GPT-6 Astra 流式写出 three.js 网页，**生成 STEP** 让它写 CadQuery 脚本、由 OpenCascade 建出实体，**生成渲染图** 调用 gpt-image-2.5。所有等待都按真实时间播放，没有剪掉。这是演示，不是测量。
+*实时生成。* 向部署在 Azure 虚拟机上的工坊实时发出一个请求：电池水冷板的一个改型。GPT-6 Astra 流式写出 three.js 网页，**生成 STEP** 让它写 CadQuery 脚本、由 OpenCascade 建出实体，**生成渲染图** 调用 gpt-image-2.5。所有等待都按真实时间播放，没有剪掉。这是演示，不是测量。
 
 https://github.com/user-attachments/assets/7ee81aaa-a5f8-46e3-aae7-0410739226ed
 
@@ -139,7 +139,7 @@ https://github.com/user-attachments/assets/7ee81aaa-a5f8-46e3-aae7-0410739226ed
 
 ### 结果 4：自动化 Azure 部署、外部验证与离线检查
 
-2026 年 11 月 14 日在 `eastus2` 的端到端运行中，`infra/up.ps1` 在约 14 min 内建完 AI 资源、托管身份、网络和 Ubuntu 24.04 虚拟机并安装 [`studio/`](studio/)（`THERMAL_INSTALL=PASS`，虚拟机侧 604 s：15 个中文实体 425 s、15 个英文实体 73 s，Linux OpenCascade 7.9.3 下 `no_edge_break=nb_thermal`）。随后 `infra/verify.ps1 -Full` 在约 2 min 内通过全部 10 项公网 HTTPS 检查（含实时 **生成 STEP** 与一张 `gpt-image-2.5-sunburst` 概念图），`infra/down.ps1` 在约 4 min 内删完资源组并清除软删除 AI 资源。完整命令日志与参数见[操作步骤](#操作步骤)；七层测试分别查什么（`tests/` 下 14 项仓库离线测试、73 个 Python 单元测试、38 个 Node 前端测试、15 个 OCCT 构建、23 步浏览器检查、15 张工程渲染图及在线部署检查）见 [docs/TESTING_CN.md](docs/TESTING_CN.md)，第三方许可和图片来源见 [NOTICE.md](NOTICE.md)。
+2026 年 11 月 14 日在 `eastus2` 的端到端运行中，`infra/up.ps1` 在约 14 min 内建完 AI 资源、托管身份、网络和 Ubuntu 24.04 虚拟机并安装 [`studio/`](studio/)（`THERMAL_INSTALL=PASS`，虚拟机侧 604 s：15 个中文实体 425 s、15 个英文实体 73 s，Linux OpenCascade 7.9.3 下 `no_edge_break=nb_thermal`）。随后 `infra/verify.ps1 -Full` 在约 2 min 内通过全部 10 项公网 HTTPS 检查（含实时 **生成 STEP** 与一张 `gpt-image-2.5-sunburst` 概念图；[提交 `ebc1f61e` 中的 `verify.json`](https://github.com/david-xinyuwei/david-share/blob/ebc1f61e674ff61f618209369902da7c37691b15/Agents/Thermal-3D-Modeling-Studio/evidence/deploy-20261114/verify.json) 记录为 2.1 min），`infra/down.ps1` 在约 4 min 内删完资源组并清除软删除 AI 资源。完整命令日志与参数见[操作步骤](#操作步骤)；七层测试分别查什么（`tests/` 下 14 项仓库离线测试、73 个 Python 单元测试、38 个 Node 前端测试、15 个 OCCT 构建、23 步浏览器检查、15 张工程渲染图及在线部署检查）见 [docs/TESTING_CN.md](docs/TESTING_CN.md)，第三方许可和图片来源见 [NOTICE.md](NOTICE.md)。
 
 ### 耗时与费用
 
@@ -172,7 +172,7 @@ https://github.com/user-attachments/assets/7ee81aaa-a5f8-46e3-aae7-0410739226ed
 
 - 一个能创建资源组、能分配角色的 Azure 订阅：所有者（Owner），或参与者（Contributor）加基于角色的访问控制管理员（Role Based Access Control Administrator）。模板要给虚拟机的身份在模型资源上分配一个角色。
 - 该区域的配额：`gpt-6-astra` 每分钟 100K token（Global Standard 或 Data Zone Standard，`up.ps1` 选有空余配额的那种），`gpt-image-2.5-sunburst` 2 个单位（或者加 `-SkipImageModel`，这样轨 C、轨 D 不可用），以及虚拟机要用的 4 个 vCPU。`up.ps1` 在创建任何资源之前先检查这三项。
-- Azure CLI（已用 2.92.0 测试；Bicep 第一次用时自动安装）、PowerShell 7.3 及以上（已用 7.7.0 测试），以及 OpenSSH 客户端里的 `ssh-keygen`，用来生成虚拟机的密钥对。已在 Windows 11 上测试；脚本里没有只能在 Windows 上用的命令，但没有在 macOS 和 Linux 上测试过。
+- Azure CLI（已用 2.92.0 测试；Bicep 第一次用时自动安装）、PowerShell 7.3 及以上（已用 7.7.0 测试），以及 OpenSSH 客户端里的 `ssh-keygen`，用来生成虚拟机的密钥对。已在 Windows 11 上测试（版本记录在[提交 `ebc1f61e` 中的 `docs/TESTING_CN.md`](https://github.com/david-xinyuwei/david-share/blob/ebc1f61e674ff61f618209369902da7c37691b15/Agents/Thermal-3D-Modeling-Studio/docs/TESTING_CN.md#部署记录)）；脚本里没有只能在 Windows 上用的命令，但没有在 macOS 和 Linux 上测试过。
 - 本机不需要别的：虚拟机自己从本仓库下载工坊，所有构建都在虚拟机上完成。
 
 ### 1. 获取代码、运行离线测试并登录
