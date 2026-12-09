@@ -21,7 +21,7 @@
 python -m unittest discover -s tests -v
 ```
 
-离线测试包含 2 个文件、共 70 项测试，不调用 Azure、不启动 `llama-server`，也不下载模型。缺少 `markdown-it-py` 时 `BilingualDocumentationTests` 自动跳过；缺少 Bash 或 PowerShell 7 时对应脚本失败路径测试自动跳过；`tests/test_offline.py` 遇到未拉取的 Git LFS 指针文件时也会安全跳过。
+离线测试包含 2 个文件、共 70 项测试，不调用 Azure、不启动 `llama-server`，也不下载模型。缺少 `markdown-it-py` 时 `BilingualDocumentationTests` 自动跳过；缺少 Bash 或 PowerShell 7 时对应脚本失败路径测试自动跳过；`tests/test_offline.py` 遇到未拉取的 Git LFS 指针文件时也会安全跳过。2026-12-09 在一台 Windows 虚拟机上用 Python 3.13 实测：`python -m unittest discover -s tests` 跑 3 次，70 项测试全部通过，从启动到退出用了 27.8 到 30.0 秒（unittest 报告 26.8 到 28.2 秒）。
 
 ### `tests/test_data_and_scoring.py`（61 项测试）
 

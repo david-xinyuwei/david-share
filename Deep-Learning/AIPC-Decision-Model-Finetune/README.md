@@ -196,7 +196,7 @@ These steps run the offline verification suite, invoke an existing fine-tuned GG
 
 | Order | Where | What | Command | Takes about |
 |---|---|---|---|---|
-| 1 | your machine | get the code and run all 70 offline tests | `git sparse-checkout`, `python -m unittest discover -s tests` | ~25 seconds for tests |
+| 1 | your machine | get the code and run all 70 offline tests | `git sparse-checkout`, `python -m unittest discover -s tests` | 28 to 30 seconds for tests ([measured](docs/TESTING.md#offline-tests)) |
 | 2 | your machine (Windows ARM64/x64) | start `llama-server` and send one `/v1/systemone` request | `llama-server.exe`, `python -B scripts\systemone_client.py --request ...` | ~2.3–4.6 s load; <1 s per request on Snapdragon, 1.6–1.8 s on x64 |
 | 3 | Linux GPU host (1× H100 NVL) | install Kev commit `2074cc44` and verify public transfer-v4 baseline | `bash scripts/remote_setup.sh`, `bash scripts/remote_public_baseline.sh` | baselines 3 min 8 s; a setup from scratch was not timed |
 | 4 | your machine → GPU host | upload data, train/calibrate round-2 C, export and quantize GGUF | `scp`, `bash scripts/remote_round2.sh 0.8b C`, `bash scripts/remote_export_round2.sh 0.8b C` | 22 min 42 s training (export not recorded) |

@@ -196,7 +196,7 @@ Kev 采用 Apache-2.0 开放权重，支持带标签 JSONL 微调并可直接导
 
 | 顺序 | 在哪里 | 做什么 | 命令 | 大约用时 |
 |---|---|---|---|---|
-| 1 | 本机 | 拉取代码并运行全部 70 项离线测试 | `git sparse-checkout`、`python -m unittest discover -s tests` | 测试约 25 秒 |
+| 1 | 本机 | 拉取代码并运行全部 70 项离线测试 | `git sparse-checkout`、`python -m unittest discover -s tests` | 测试 28 到 30 秒（[实测](docs/TESTING_CN.md#离线测试)） |
 | 2 | 本机（Windows ARM64/x64） | 启动 `llama-server` 并发送一条 `/v1/systemone` 请求 | `llama-server.exe`、`python -B scripts\systemone_client.py --request ...` | 加载约 2.3–4.6 秒；单次请求骁龙 <1 秒、x64 1.6–1.8 秒 |
 | 3 | Linux GPU 主机（1× H100 NVL） | 安装 Kev 提交 `2074cc44` 并复现公开 transfer-v4 基线 | `bash scripts/remote_setup.sh`、`bash scripts/remote_public_baseline.sh` | 基线 3 分 8 秒；从零搭建未计时 |
 | 4 | 本机 → GPU 主机 | 上传数据、训练校准第二轮 C、导出并量化 GGUF | `scp`、`bash scripts/remote_round2.sh 0.8b C`、`bash scripts/remote_export_round2.sh 0.8b C` | 训练 22 分 42 秒（导出未记录） |

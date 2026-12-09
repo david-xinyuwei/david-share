@@ -21,7 +21,7 @@ This page states what each verification layer in this project proves, how to run
 python -m unittest discover -s tests -v
 ```
 
-The offline suite runs 70 tests across two files without calling Azure, starting `llama-server`, or downloading models. Tests in `BilingualDocumentationTests` skip cleanly if `markdown-it-py` is not installed; shell failure-path tests skip if Bash or PowerShell 7 is absent; evidence checks in `tests/test_offline.py` skip cleanly if an evidence file is an unhydrated Git LFS pointer.
+The offline suite runs 70 tests across two files without calling Azure, starting `llama-server`, or downloading models. Tests in `BilingualDocumentationTests` skip cleanly if `markdown-it-py` is not installed; shell failure-path tests skip if Bash or PowerShell 7 is absent; evidence checks in `tests/test_offline.py` skip cleanly if an evidence file is an unhydrated Git LFS pointer. Measured on 2026-12-09 on a Windows VM with Python 3.13: 3 runs of `python -m unittest discover -s tests` passed all 70 tests and took 27.8 s to 30.0 s from start to exit (unittest reported 26.8 s to 28.2 s).
 
 ### `tests/test_data_and_scoring.py` (61 tests)
 
