@@ -90,7 +90,7 @@ Directly choosing FP16 or BF16 for training is also a common practice, especiall
 
 - Disadvantages:
 
-  - **Memory Usage**: While BF16 uses less memory than FP32, it uses more than FP16.
+  - **Lower Precision than FP16**: BF16 and FP16 both store a value in 16 bits, so BF16 needs half the memory of FP32 and the same memory as FP16; it keeps 7 mantissa bits against FP16's 10, so it represents values less precisely. (Corrected on 2026-12-09: an earlier version said BF16 uses more memory than FP16.)
 
     Although directly using FP16 or BF16 for training is feasible, AMP (Automatic Mixed Precision) offers additional advantages:
 
@@ -214,7 +214,7 @@ Imagine you are baking a cake, and the taste and quality of the cake depend on t
 
 - **Reduced Training Time**: Reduces training time for large-scale language models with larger batch data.
 
-  The table below shows operations not involving reduction. **GEMM** refers to General Matrix Multiplication.
+  (Corrected on 2026-12-09: a sentence here introduced a table of operations that do not involve reduction, such as **GEMM**, General Matrix Multiplication; that table is not part of this page, so the sentence was removed.)
 
 ## Microsoft AMP Test
 
