@@ -148,7 +148,7 @@ Custom Code Training job 运行在 **Foundry Compute** 上。它是 Foundry acco
 | Hello World | 挂在 project 下的 GPU compute；不涉及模型显存能否放下 | 1 × `Standard_NC96ads_A100_v4` |
 | Quickstart SFT | 单节点 GPU compute；显存下限由模型与镜像决定 | 4 × A100 80GB 上的 Qwen3-14B LoRA SFT |
 | VERL GRPO | 单节点 **A100/H100 或更高规格 GPU** | 4 × A100 80GB 上的 Qwen3-14B，14/14 步 |
-| SLIME GRPO | 多节点 **A100 或更高规格 GPU**；notebook 默认 4 节点 × 8 GPU | 不在本次单节点验证范围内 |
+| SLIME GRPO | 多节点 **A100 或更高规格 GPU**；[BRK232 的 SLIME recipe](https://github.com/microsoft/Build26-BRK232-train-and-deploy-custom-oss-reasoning-models-with-foundry#prerequisites) 默认用 4 个 `ND96amsr_A100_v4`（[每个 8 GPU](https://learn.microsoft.com/en-us/azure/virtual-machines/sizes/gpu-accelerated/ndma100v4-series)）或 `ND96r_H100_v5` 节点 | 不在本次单节点验证范围内 |
 
 sample 内置的 job 映射覆盖 full-node A100、H100 和 H200 family。能映射只表示 Foundry 可以把 compute SKU 绑定到 job 的 `instance_type`；它**不等于**某个具体模型、镜像和序列长度已经在该 SKU 上验证通过。
 
@@ -188,10 +188,10 @@ RL 后训练未必需要多节点集群。2026 年 8 月 12 日，`Qwen/Qwen3-14
 | **任务** | 零售客服 agent，工具调用，由自定义 reward function 打分 |
 | **模型** | `Qwen/Qwen3-14B` —— vocab 151936，hidden 5120，intermediate 17408 |
 | **算法** | GRPO，LoRA rank 64 覆盖全部 linear 层，`kl_loss_coef=0.01`（low-variance KL） |
-| **Rollout** | vLLM，每个 prompt 采样 `n=3`，4 个 agent-loop server，tensor parallel = 1 |
+| **Rollout** | vLLM，每个 prompt 采样 `n=3`，tensor parallel = 1（每张卡加载完整 14B 权重，见 [docs/troubleshooting_CN.md](docs/troubleshooting_CN.md#4-vllm-剩余空间不足以分配-kv-cache)） |
 | **切分** | FSDP2，开启 gradient checkpointing |
 | **硬件** | 4× A100 80GB **PCIe**，无 NVLink，driver `570.195.03`，CUDA 12.8 |
-| **序列** | prompt 2048 + response 2048，每个 episode 最多 8 轮 assistant |
+| **序列** | prompt 2048 + response 2048 |
 
 #### 运行阶段与验证基线
 
@@ -200,8 +200,8 @@ RL 后训练未必需要多节点集群。2026 年 8 月 12 日，`Qwen/Qwen3-14
 | 阶段 | 观测 |
 |---|---|
 | 模型加载与 FSDP2 包装 | 完整 state dict 在 4 个 rank 之间广播 |
-| vLLM engine 启动 | CUDA graph 捕获 `70/70` |
-| Agent-loop server | 4 个 rollout server 注册完成 |
+| vLLM engine 启动 | CUDA graph 捕获完成 |
+| Agent-loop server | rollout server 注册完成 |
 | 验证通道 | grader 完成评估集打分 —— `acc/mean@1 = 0.05565`，每个 episode 最少 2 轮 |
 | Rollout 生成 | 首个训练批次 21.1 s（128 prompt × 3 采样），取 step 1 的 `timing_s/gen` |
 | 权重同步 | 分桶广播，actor → vLLM |
@@ -332,7 +332,7 @@ python patches/02-dp-actor-out-of-place/apply.py
 
 ## 架构、显存预算与互连
 
-四个角色共享同样的四张卡：actor 负责 FSDP2 训练（`Qwen3-14B + LoRA`），vLLM 负责生成（4 个 agent-loop server），grader 负责打分，reference policy 负责锚定 KL 项。每个优化器 step 结束后，更新过的 actor 权重通过分桶广播同步进正在运行的 vLLM engine。
+四个角色共享同样的四张卡：actor 负责 FSDP2 训练（`Qwen3-14B + LoRA`），vLLM 负责生成，grader 负责打分，reference policy 负责锚定 KL 项。每个优化器 step 结束后，更新过的 actor 权重通过分桶广播同步进正在运行的 vLLM engine。
 
 ```mermaid
 flowchart TB
@@ -343,7 +343,7 @@ flowchart TB
             REF["reference policy<br/>KL anchor"]
         end
         subgraph infer["inference side · vLLM"]
-            ROLL["rollout engine<br/>4 agent-loop servers"]
+            ROLL["rollout engine<br/>agent-loop servers"]
         end
         RM["reward model<br/>grader"]
     end
@@ -363,14 +363,14 @@ flowchart TB
 
 ### 显存预算
 
-在 80 GB 卡上、tensor parallel = 1 时，vLLM 会在**每张卡**加载一份完整的 14B 模型：
+在 80 GB 卡上、tensor parallel = 1 时，vLLM 会在**每张卡**加载一份完整的 14B 模型（见 [docs/troubleshooting_CN.md](docs/troubleshooting_CN.md#4-vllm-剩余空间不足以分配-kv-cache)）：
 
 | 占用方 | 大小 | 来源 |
 |---|---|---|
-| vLLM 预留（`gpu_memory_utilization=0.6`） | ~47.5 GB | 推算：比例 × 可用显存 |
-| └ KV cache 余量 | ~19 GB | 推算：预留量减去一份完整 14B 权重 |
+| vLLM 预留（`gpu_memory_utilization=0.6`） | 未记录 | 推算：比例 × 可用显存 |
+| └ KV cache 余量 | 未记录 | 推算：预留量减去一份完整 14B 权重 |
 | FSDP actor 进程 | **26.7–27.8 GB** | **实测** —— `perf/max_memory_reserved_gb`，14 步 |
-| 空闲余量 | ~4 GB | 余数；吸收瞬时的 logits 张量 |
+| 空闲余量 | ~4 GB | 余数；吸收瞬时的 logits 张量（约 3.9 GiB，见 [docs/troubleshooting_CN.md](docs/troubleshooting_CN.md#6-即使系数为-0熵仍会被物化计算)） |
 
 只有 actor 这一行有实测遥测；vLLM 和 KV cache 两行由配置比例与模型大小推算得出，已在表内标明为推算。
 
@@ -404,6 +404,8 @@ export NCCL_DEBUG=INFO      # 打印实际选中的 transport
 | 4 | Azure ACR 与 Foundry | 构建 CUDA 12.8 兼容镜像、上传数据集并执行 SDK `validate` | `az acr build ...`、`python scripts/submit_job.py --action validate ...` | 未记录 |
 | 5 | Foundry Compute（计费 GPU） | 提交作业并做非阻塞状态查询 | `python scripts/submit_job.py --action submit ...`、`python scripts/job_status.py ...` | 14 步 VERL GRPO 5 小时 41 分（Hello World 7 分 38 秒；SFT 2 小时 09 分 52 秒） |
 | 6 | 本机 | 解析控制台日志并重生成稳态指标表 | `python tools/extract_training_evidence.py ...`、`python tools/make_steps_table.py ...` | 未记录 |
+
+第 5 步是记录的作业时长（[evidence/sdk-demo-runs.jsonl](evidence/sdk-demo-runs.jsonl)），第 1 步的时间是首次运行的估计，不是实测。
 
 前置条件：
 

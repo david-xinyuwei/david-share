@@ -148,7 +148,7 @@ Custom Code Training jobs run on **Foundry Compute**, a managed child resource u
 | Hello World | A project-attached GPU compute cluster; model fit is not exercised | 1 × `Standard_NC96ads_A100_v4` |
 | Quickstart SFT | Single-node GPU compute; model and image determine the VRAM floor | Qwen3-14B LoRA SFT on 4 × A100 80GB |
 | VERL GRPO | Single-node **A100/H100 or larger** | Qwen3-14B on 4 × A100 80GB; 14/14 steps |
-| SLIME GRPO | Multi-node **A100 or larger**; the notebook defaults to 4 nodes × 8 GPUs | Outside the single-node validation scope |
+| SLIME GRPO | Multi-node **A100 or larger**; the [BRK232 SLIME recipes](https://github.com/microsoft/Build26-BRK232-train-and-deploy-custom-oss-reasoning-models-with-foundry#prerequisites) default to 4 nodes of `ND96amsr_A100_v4` ([8 GPUs each](https://learn.microsoft.com/en-us/azure/virtual-machines/sizes/gpu-accelerated/ndma100v4-series)) or `ND96r_H100_v5` | Outside the single-node validation scope |
 
 The checked-in job mappings cover full-node A100, H100 and H200 families. A mapping means that Foundry can bind the compute SKU to a job `instance_type`; it does **not** prove that a particular model, image and sequence length fit on that SKU.
 
@@ -188,10 +188,10 @@ RL post-training does not always require a multi-node cluster. On 12 August 2026
 | **Task** | Retail customer-service agent, tool-calling, graded by a custom reward function |
 | **Model** | `Qwen/Qwen3-14B` — vocab 151936, hidden 5120, intermediate 17408 |
 | **Algorithm** | GRPO, LoRA rank 64 on all linear layers, `kl_loss_coef=0.01` (low-variance KL) |
-| **Rollout** | vLLM, `n=3` samples per prompt, 4 agent-loop servers, tensor parallel = 1 |
+| **Rollout** | vLLM, `n=3` samples per prompt, tensor parallel = 1 (full 14B weights on each GPU, [docs/troubleshooting.md](docs/troubleshooting.md#4-vllm-has-no-room-left-for-its-kv-cache)) |
 | **Sharding** | FSDP2, gradient checkpointing enabled |
 | **Hardware** | 4× A100 80GB **PCIe**, no NVLink, driver `570.195.03`, CUDA 12.8 |
-| **Sequence** | 2048 prompt + 2048 response, up to 8 assistant turns per episode |
+| **Sequence** | 2048 prompt + 2048 response |
 
 #### Run stages and validation baseline
 
@@ -200,8 +200,8 @@ Measured stages from the 12 August 2026 live job, in order:
 | Stage | Observed |
 |---|---|
 | Model load and FSDP2 wrap | full state dict broadcast across 4 ranks |
-| vLLM engine start | CUDA graphs captured, `70/70` |
-| Agent-loop servers | 4 rollout servers registered |
+| vLLM engine start | CUDA graphs captured |
+| Agent-loop servers | rollout servers registered |
 | Validation pass | grader scored the eval set — `acc/mean@1 = 0.05565`, minimum 2 turns per episode |
 | Rollout generation | 21.1 s for the first training batch (128 prompts × 3 samples), `timing_s/gen` of step 1 |
 | Weight sync | bucketed broadcast, actor to vLLM |
@@ -343,7 +343,7 @@ flowchart TB
             REF["reference policy<br/>KL anchor"]
         end
         subgraph infer["inference side · vLLM"]
-            ROLL["rollout engine<br/>4 agent-loop servers"]
+            ROLL["rollout engine<br/>agent-loop servers"]
         end
         RM["reward model<br/>grader"]
     end
@@ -363,14 +363,14 @@ The two arrows that dominate engineering effort are the **weight sync** — acto
 
 ### The memory budget
 
-On an 80 GB card with tensor parallel = 1, vLLM loads a **full copy** of the 14B model on every GPU:
+On an 80 GB card with tensor parallel = 1, vLLM loads a **full copy** of the 14B model on every GPU ([docs/troubleshooting.md](docs/troubleshooting.md#4-vllm-has-no-room-left-for-its-kv-cache)):
 
 | Consumer | Size | Source |
 |---|---|---|
-| vLLM reservation at `gpu_memory_utilization=0.6` | ~47.5 GB | derived: fraction × usable VRAM |
-| → KV cache remainder | ~19 GB | derived: reservation minus a full 14B weight copy |
+| vLLM reservation at `gpu_memory_utilization=0.6` | not recorded | derived: fraction × usable VRAM |
+| → KV cache remainder | not recorded | derived: reservation minus a full 14B weight copy |
 | FSDP actor process | **26.7–27.8 GB** | **measured** — `perf/max_memory_reserved_gb`, 14 steps |
-| Free headroom | ~4 GB | remainder; absorbs the transient logits tensor |
+| Free headroom | ~4 GB | remainder; absorbs the transient logits tensor (~3.9 GiB in [docs/troubleshooting.md](docs/troubleshooting.md#6-entropy-is-computed-even-when-its-coefficient-is-zero)) |
 
 Only the actor row is instrumented. The vLLM and KV-cache rows follow from the configured fraction and model size, and are marked derived rather than per-component telemetry.
 
@@ -404,6 +404,8 @@ These steps reproduce the offline checks locally and, with authorized access to 
 | 4 | Azure ACR and Foundry | build the CUDA 12.8 compatibility image, upload datasets and run SDK `validate` | `az acr build ...`, `python scripts/submit_job.py --action validate ...` | not recorded |
 | 5 | Foundry Compute (billable GPU) | submit the job and query status non-blockingly | `python scripts/submit_job.py --action submit ...`, `python scripts/job_status.py ...` | 5h 41m for 14-step VERL GRPO (7m 38s Hello World; 2h 09m 52s SFT) |
 | 6 | your machine | parse the captured console log and regenerate the step table | `python tools/extract_training_evidence.py ...`, `python tools/make_steps_table.py ...` | not recorded |
+
+Step 5 shows recorded job durations ([evidence/sdk-demo-runs.jsonl](evidence/sdk-demo-runs.jsonl)); the step 1 time is an estimate for a first run, not a measurement.
 
 Prerequisites:
 
