@@ -1,6 +1,6 @@
 # Chapter 3: Training and Deploying Models on the Edge
 
-[![Book](https://img.shields.io/badge/book-Chapter%203%20%C2%B7%20China%20Machine%20Press%202026-0078D4)](#purpose)
+[![Book](https://img.shields.io/badge/book-Chapter%203%20%C2%B7%20China%20Machine%20Press%202026-0078D4)](../README.md)
 [![Models](https://img.shields.io/badge/models-Phi--4%20%C2%B7%20Llama--3--8B%20%C2%B7%20Llama--3.2--3B%20%C2%B7%20SmolLM-0078D4)](#results)
 [![Methods](https://img.shields.io/badge/methods-SFT%20%C2%B7%20GRPO%20%C2%B7%20LoRA%20%C2%B7%20QLoRA%20%C2%B7%20DPO-0078D4)](#results)
 [![Committed](https://img.shields.io/badge/committed-2026--09--18-0078D4)](#purpose)

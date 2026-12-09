@@ -1,6 +1,6 @@
 # 第3章 边缘侧模型训练与部署
 
-[![书籍](https://img.shields.io/badge/book-Chapter%203%20%C2%B7%20China%20Machine%20Press%202026-0078D4)](#目的)
+[![书籍](https://img.shields.io/badge/book-Chapter%203%20%C2%B7%20China%20Machine%20Press%202026-0078D4)](../README-CN.md)
 [![模型](https://img.shields.io/badge/models-Phi--4%20%C2%B7%20Llama--3--8B%20%C2%B7%20Llama--3.2--3B%20%C2%B7%20SmolLM-0078D4)](#实现效果)
 [![方法](https://img.shields.io/badge/methods-SFT%20%C2%B7%20GRPO%20%C2%B7%20LoRA%20%C2%B7%20QLoRA%20%C2%B7%20DPO-0078D4)](#实现效果)
 [![提交日期](https://img.shields.io/badge/committed-2026--09--18-0078D4)](#目的)
