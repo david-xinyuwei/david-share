@@ -133,10 +133,10 @@ Start with the root offline tests, then enter whichever chapter matches the scen
 
 | Order | Where | What | Command | Takes about |
 |---|---|---|---|---|
-| 1 | your machine | sparse checkout this folder and run the 21 root offline tests | `git clone --filter=blob:none --sparse ...` and `python -m unittest discover -s tests -v` | under 2 seconds (tests only) |
+| 1 | your machine | sparse checkout this folder and run the 21 root offline tests | `git clone --filter=blob:none --sparse ...` and `python -m unittest discover -s tests -v` | under 2 seconds (tests only, [measured](docs/TESTING.md#root-offline-tests)) |
 | 2 | your machine + Azure | reproduce the BRK241 `field-ops-agent` and `fibey-coordinator` sample repo | `git clone https://github.com/microsoft/Build26-BRK241-...` then `azd provision` and `azd deploy` | not recorded |
 | 3 | your machine | pull Git LFS data and validate the 4 ModelOps API surfaces | `git lfs pull` then `python scripts/validate_api_surface.py --check` | not recorded |
-| 4 | your machine + Azure | run Toolbox Demo static check and live smoke test | `python scripts/repo_check.py` then `python scripts/smoke_test.py` | static: under 2 seconds; live: not recorded |
+| 4 | your machine + Azure | run Toolbox Demo static check and live smoke test | `python scripts/repo_check.py` then `python scripts/smoke_test.py` | static: under 1 second ([measured](docs/TESTING.md#the-checks)); live: not recorded |
 | 5 | your machine + Azure | run local Translator S1 process-loss recovery and chapter validation | `python hosted-agent\run_local_recovery.py ...` and `python scripts\validate_repo.py` | local S1 run: `41.556 s` (evidence) |
 | 6 | your machine + Azure | reproduce inline base64 cutoff and verify resize / `file_id` workarounds | `python scripts/test_agent_service_image.py`, `find_threshold.py`, `verify_resize_workaround.py`, `retest_inline_image.py` | retest: 1 min 45 s |
 

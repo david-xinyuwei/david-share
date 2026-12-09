@@ -14,13 +14,15 @@
 | 长运行恢复章节测试集 | `python -m unittest discover -s Foundry-Long-Running-Agent-Resilience/tests -v` | Python 3.13 及 `Foundry-Long-Running-Agent-Resilience/demo-portal/requirements.txt`（`fastapi`） | 章节内回放校验器、门户编排 mock、规则结果重算（`RUN-001`–`RUN-015`）及观测校验器 fail-closed 检查 | Foundry 线上容器替换或生产 SLA |
 | 各章节实测复现 | 见[操作步骤](../README-CN.md#操作步骤)及各章节 README | Azure 订阅、Foundry 项目、`az login` / `azd`、Translator S1 或相应 API 密钥 | 在用户自有 Azure 订阅中的真实端到端行为 | 重复试验可靠性或生产级 SLA |
 
+2026-12-09 在一台 Windows 虚拟机上用 Python 3.13 实测：Toolbox Demo 静态检查跑 3 次，分别用了 0.30 到 0.32 秒。
+
 ## 根目录离线测试
 
 ```powershell
 python -m unittest discover -s tests -v
 ```
 
-[`tests/test_offline.py`](../tests/test_offline.py) 中的 21 项测试只使用 Python 标准库，不发起任何网络、Azure 或模型调用。
+[`tests/test_offline.py`](../tests/test_offline.py) 中的 21 项测试只使用 Python 标准库，不发起任何网络、Azure 或模型调用。2026-12-09 在一台 Windows 虚拟机上用 Python 3.13 实测：上面的命令跑 3 次，从启动到退出用了 0.55 到 1.27 秒，unittest 报告 0.17 到 0.19 秒。
 
 | 测试类 | 用例数 | 断言内容 |
 |---|---|---|

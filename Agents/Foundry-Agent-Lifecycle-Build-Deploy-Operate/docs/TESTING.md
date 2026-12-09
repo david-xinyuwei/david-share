@@ -14,13 +14,15 @@ This page states what each check in this folder proves, how to run it, what the 
 | Long-running resilience chapter suite | `python -m unittest discover -s Foundry-Long-Running-Agent-Resilience/tests -v` | Python 3.13 plus `Foundry-Long-Running-Agent-Resilience/demo-portal/requirements.txt` (`fastapi`) | chapter replay validators, portal orchestration mocks, rule-result regeneration (`RUN-001`–`RUN-015`), and observation-validator fail-closed checks | live Foundry container replacement or production SLA |
 | Live chapter reproductions | See [Steps](../README.md#steps) and each chapter README | Azure subscription, Foundry project, `az login` / `azd`, Translator S1, or API keys depending on the chapter | real end-to-end execution against your own Azure resources | repeated-trial reliability or production SLA |
 
+Measured on 2026-12-09 on a Windows VM with Python 3.13: 3 runs of the Toolbox demo static check took 0.30 s to 0.32 s.
+
 ## Root offline tests
 
 ```powershell
 python -m unittest discover -s tests -v
 ```
 
-The 21 tests in [`tests/test_offline.py`](../tests/test_offline.py) use only the Python standard library and make no network, Azure, or model calls.
+The 21 tests in [`tests/test_offline.py`](../tests/test_offline.py) use only the Python standard library and make no network, Azure, or model calls. Measured on 2026-12-09 on a Windows VM with Python 3.13: 3 runs of the command above took 0.55 s to 1.27 s from start to exit, and unittest reported 0.17 s to 0.19 s.
 
 | Test class | Tests | What it asserts |
 |---|---|---|

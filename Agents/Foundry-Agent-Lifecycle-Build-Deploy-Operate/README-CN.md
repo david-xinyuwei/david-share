@@ -133,10 +133,10 @@ Foundry 统一了租户身份、项目上下文、端点调用体验、Azure Mon
 
 | 顺序 | 在哪里 | 做什么 | 命令 | 大约用时 |
 |---|---|---|---|---|
-| 1 | 本机 | sparse checkout 本目录并运行 21 项根目录离线测试 | `git clone --filter=blob:none --sparse ...` 与 `python -m unittest discover -s tests -v` | 2 秒内（仅测试） |
+| 1 | 本机 | sparse checkout 本目录并运行 21 项根目录离线测试 | `git clone --filter=blob:none --sparse ...` 与 `python -m unittest discover -s tests -v` | 2 秒内（仅测试，[实测](docs/TESTING_CN.md#根目录离线测试)） |
 | 2 | 本机 + Azure | 复现 BRK241 `field-ops-agent` 与 `fibey-coordinator` 官方示例 | `git clone https://github.com/microsoft/Build26-BRK241-...` 后执行 `azd provision` 与 `azd deploy` | 未记录 |
 | 3 | 本机 | 拉取 Git LFS 数据并校验 4 个 ModelOps API 形态 | `git lfs pull` 后执行 `python scripts/validate_api_surface.py --check` | 未记录 |
-| 4 | 本机 + Azure | 运行 Toolbox Demo 静态检查与实时冒烟测试 | `python scripts/repo_check.py` 后执行 `python scripts/smoke_test.py` | 静态：2 秒内；线上：未记录 |
+| 4 | 本机 + Azure | 运行 Toolbox Demo 静态检查与实时冒烟测试 | `python scripts/repo_check.py` 后执行 `python scripts/smoke_test.py` | 静态：1 秒内（[实测](docs/TESTING_CN.md#各项检查)）；线上：未记录 |
 | 5 | 本机 + Azure | 运行本地 Translator S1 进程丢失恢复与章节自检 | `python hosted-agent\run_local_recovery.py ...` 与 `python scripts\validate_repo.py` | 本地 S1 运行：`41.556 s`（实测） |
 | 6 | 本机 + Azure | 复现内联 base64 阈值并验证缩放与 `file_id` 绕过方案 | `python scripts/test_agent_service_image.py`、`find_threshold.py`、`verify_resize_workaround.py`、`retest_inline_image.py` | 重测：1 分 45 秒 |
 
