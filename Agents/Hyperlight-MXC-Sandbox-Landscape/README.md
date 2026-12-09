@@ -107,7 +107,7 @@ On 5 and 6 July 2026, `@microsoft/mxc-sdk@0.7.0` (`wxc-exec.exe --probe`) report
 | Policy test | Setting | Exit or outcome | Evidence |
 |---|---|---|---|
 | Task lockdown | `ui.disable=true` (`Task-Text-Lockdown`) | exit `-1073741502`, process blocked | [`task_rbac_policy_probe_summary.txt`](AIPC-Hybrid-Agent-Framework-Evaluation/mxc/evidence/task_rbac_policy_probe_summary.txt) |
-| Drawing UI | `ui.disable=false` (`drawing-ui`, `gdi-minimal`, `broad-ui`) | exit `0`, 4 of 9 probes pass (host baseline 7 of 9) | [`capability_catalog_summary.md`](AIPC-Hybrid-Agent-Framework-Evaluation/mxc/evidence/capability_catalog_summary.md) |
+| Drawing UI | `ui.disable=false` (`drawing-ui`, `gdi-minimal`, `broad-ui`) | exit `0` for all three; `gdi-minimal` and `broad-ui` pass 4 of 9 probes (host baseline 7 of 9); `drawing-ui` recorded no probe result (0 pass, 0 fail) | [`capability_catalog_summary.md`](AIPC-Hybrid-Agent-Framework-Evaluation/mxc/evidence/capability_catalog_summary.md), [`task_rbac_policy_probe_summary.txt`](AIPC-Hybrid-Agent-Framework-Evaluation/mxc/evidence/task_rbac_policy_probe_summary.txt) |
 | Single-variable UI matrix | 7 runs: base locked plus 6 individual UI toggles | identical across all 7 runs (4 pass, 5 fail) | [`singlevar_capability_matrix.md`](AIPC-Hybrid-Agent-Framework-Evaluation/mxc/evidence/singlevar_capability_matrix.md) |
 | Filesystem scope | `readwritePaths` vs baseline / `readonlyPaths` / other dir | `MXC_FS_WRITE_ALLOWED` only on declared dir; others `Access is denied` or DACL error | [`fs_policy_02_readwrite_allowed.log`](AIPC-Hybrid-Agent-Framework-Evaluation/mxc/evidence/fs_policy_02_readwrite_allowed.log) |
 
@@ -136,7 +136,7 @@ Use the comparison below to pick between the verified backends and the two AIPC 
 |---|---|---|---|
 | MXC `processcontainer` (Path B default) | AppContainer + Job Object (Ring 0) | 29 ms (`0.4.0-alpha` echo) | Controlled Windows-native commands with `ui.disable`, network, or `readwritePaths` policy |
 | MXC `hyperlight` (`hyperlight-unikraft`) | Hyper-V micro-VM (Ring -1) | 221 ms (656 MiB snapshot) | Hardware-isolated CPython + `numpy`/`pandas` without WSL or Docker |
-| Hyperlight core (direct Rust) | Hyper-V micro-VM (Ring -1) | 1 to 2 ms (upstream) | Native `no_std` Rust or C guests with minimal overhead |
+| Hyperlight core (direct Rust) | Hyper-V micro-VM (Ring -1) | 1 to 2 ms ([upstream](https://opensource.microsoft.com/blog/2024/11/07/introducing-hyperlight-virtual-machine-based-security-for-functions-at-scale/)) | Native `no_std` Rust or C guests with minimal overhead |
 | MAF + Hyperlight CodeAct (Path A) | Micro-VM for code + 4 narrow host tools | 62 ms stateful Unikraft init | Multi-step agent loop with HITL, workflow checkpoints, and cloud/local routing |
 
 ## Steps

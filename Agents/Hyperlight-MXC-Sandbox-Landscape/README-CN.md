@@ -107,7 +107,7 @@ TEST 1 在 63.6 ms 内完成，其余 5 项执行测试（TEST 2 打印、TEST 3
 | 策略测试 | 配置项 | 退出码或结果 | 证据 |
 |---|---|---|---|
 | 文本任务锁死 | `ui.disable=true`（`Task-Text-Lockdown`） | 退出码 `-1073741502`，进程被阻断 | [`task_rbac_policy_probe_summary.txt`](AIPC-Hybrid-Agent-Framework-Evaluation/mxc/evidence/task_rbac_policy_probe_summary.txt) |
-| 绘图 UI 放行 | `ui.disable=false`（`drawing-ui`、`gdi-minimal`、`broad-ui`） | 退出码 `0`，9 项探针通过 4 项（宿主基线通过 7 项） | [`capability_catalog_summary.md`](AIPC-Hybrid-Agent-Framework-Evaluation/mxc/evidence/capability_catalog_summary.md) |
+| 绘图 UI 放行 | `ui.disable=false`（`drawing-ui`、`gdi-minimal`、`broad-ui`） | 三者退出码均为 `0`；`gdi-minimal` 与 `broad-ui` 9 项探针通过 4 项（宿主基线通过 7 项）；`drawing-ui` 没有记录到探针结果（通过 0、失败 0） | [`capability_catalog_summary.md`](AIPC-Hybrid-Agent-Framework-Evaluation/mxc/evidence/capability_catalog_summary.md)、[`task_rbac_policy_probe_summary.txt`](AIPC-Hybrid-Agent-Framework-Evaluation/mxc/evidence/task_rbac_policy_probe_summary.txt) |
 | 单变量 UI 矩阵 | 7 组运行：全锁基线加 6 个单项 UI 开关 | 7 组结果完全一致（4 项通过、5 项失败） | [`singlevar_capability_matrix.md`](AIPC-Hybrid-Agent-Framework-Evaluation/mxc/evidence/singlevar_capability_matrix.md) |
 | 文件系统范围 | `readwritePaths` 对比基线 / `readonlyPaths` / 其他目录 | 仅声明目录输出 `MXC_FS_WRITE_ALLOWED`，其余报 `Access is denied` 或 DACL 错误 | [`fs_policy_02_readwrite_allowed.log`](AIPC-Hybrid-Agent-Framework-Evaluation/mxc/evidence/fs_policy_02_readwrite_allowed.log) |
 
@@ -136,7 +136,7 @@ TEST 1 在 63.6 ms 内完成，其余 5 项执行测试（TEST 2 打印、TEST 3
 |---|---|---|---|
 | MXC `processcontainer`（Path B 默认） | AppContainer + Job Object（Ring 0） | 29 ms（`0.4.0-alpha` echo） | 需要 `ui.disable`、网络或 `readwritePaths` 策略约束的 Windows 原生命令 |
 | MXC `hyperlight`（`hyperlight-unikraft`） | Hyper-V micro-VM（Ring -1） | 221 ms（656 MiB 快照） | 不装 WSL 或 Docker，硬件隔离运行 CPython 与 `numpy`/`pandas` |
-| Hyperlight core（直接 Rust） | Hyper-V micro-VM（Ring -1） | 1 至 2 ms（上游报告） | 极低开销的 `no_std` Rust 或 C guest |
+| Hyperlight core（直接 Rust） | Hyper-V micro-VM（Ring -1） | 1 至 2 ms（[上游报告](https://opensource.microsoft.com/blog/2024/11/07/introducing-hyperlight-virtual-machine-based-security-for-functions-at-scale/)） | 极低开销的 `no_std` Rust 或 C guest |
 | MAF + Hyperlight CodeAct（Path A） | 代码进 micro-VM + 4 个窄权限宿主工具 | 62 ms 有状态 Unikraft 初始化 | 需要 HITL、工作流 checkpoint 与云端本地路由的多步 Agent 循环 |
 
 ## 操作步骤

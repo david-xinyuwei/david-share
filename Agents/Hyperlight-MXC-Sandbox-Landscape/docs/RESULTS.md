@@ -178,7 +178,7 @@ Process-level isolation. Shares the Windows kernel (Ring 0); kernel enforces App
 | | MXC processcontainer | MXC hyperlight | Hyperlight (direct) |
 |---|---|---|---|
 | **Isolation** | AppContainer (Ring 0) | Micro-VM (Ring -1) | Micro-VM (Ring -1) |
-| **Startup** | 29 ms observed | 221 ms observed | 1-2 ms upstream |
+| **Startup** | 29 ms observed | 221 ms observed | 1-2 ms [upstream](https://opensource.microsoft.com/blog/2024/11/07/introducing-hyperlight-virtual-machine-based-security-for-functions-at-scale/) |
 | **Guest** | Host commands (Python/Node intended) | Unikraft CPython + numpy | no_std Rust / C |
 | **Hyper-V needed?** | No | Yes | Yes |
 | **SDK** | TypeScript | TypeScript | Rust |

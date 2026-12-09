@@ -178,7 +178,7 @@ flowchart TB
 | | MXC processcontainer | MXC hyperlight | Hyperlight（直接） |
 |---|---|---|---|
 | **隔离** | AppContainer (Ring 0) | Micro-VM (Ring -1) | Micro-VM (Ring -1) |
-| **启动** | 29 ms 实测 | 221 ms 实测 | 1-2 ms 上游报告 |
+| **启动** | 29 ms 实测 | 221 ms 实测 | 1-2 ms [上游报告](https://opensource.microsoft.com/blog/2024/11/07/introducing-hyperlight-virtual-machine-based-security-for-functions-at-scale/) |
 | **Guest** | Host 命令（Python/Node 文档声明） | Unikraft CPython + numpy | no_std Rust / C |
 | **Hyper-V？** | 不需要 | 需要 | 需要 |
 | **SDK** | TypeScript | TypeScript | Rust |
