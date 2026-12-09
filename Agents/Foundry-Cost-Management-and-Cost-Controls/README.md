@@ -235,7 +235,7 @@ These steps repeat the test in your own subscription. They create an Event Grid 
 
 - **A Foundry resource with a deployment that cost controls support.** Learn's [What's supported in this preview](https://learn.microsoft.com/en-us/azure/foundry/concepts/cost-controls) lists GPT and OpenAI o-series deployments. This test used `gpt-4.1-mini` (2025-04-14), Global Standard, in Sweden Central. A second deployment is optional; step 5 then sends it one request as the control.
 - **Rights.** Creating a cost control on the resource needs Foundry Account Owner or Foundry Owner (Owner and Contributor also work), and connecting it to the topic needs EventGrid Contributor on the topic ([Prerequisites](https://learn.microsoft.com/en-us/azure/foundry/how-to/create-cost-controls#prerequisites)). Step 3 creates two role assignments, which needs Owner or User Access Administrator on its resource group. This test ran as an Owner of the subscription.
-- **Tools.** Python 3.10 or later, the Azure CLI and Git; no Python package to install. Tested on Windows 11 with Python 3.13.15, Azure CLI 2.93.0 and Git 2.56.1.
+- **Tools.** Python 3.10 or later, the Azure CLI and Git; no Python package to install. Tested on Windows 11 with Python 3.13.15 and Azure CLI 2.93.0; Git 2.56.0 on the VM that ran the offline tests on 2026-12-09 ([docs/TESTING.md](docs/TESTING.md#offline-tests)).
 - **Cost.** Model usage is billed per token: about $0.05 for a $0.05 budget in step 5 plus up to two requests past it, at the retail price of `gpt-4.1-mini`. The topic and the namespace bill per operation, the workspace per ingested GB; nothing bills by the hour.
 
 ### 1. Get the code and run the offline tests

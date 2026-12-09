@@ -22,7 +22,7 @@
 python -m unittest discover -s tests -v
 ```
 
-测试不需要登录，也不联网。[`tests/test_offline.py`](../tests/test_offline.py) 检查：
+测试不需要登录，也不联网。2026-12-09 在运行这些测试的 Windows 虚拟机上实测：`git --version` 跑 3 次，都报告 `git version 2.56.0.windows.4`。[`tests/test_offline.py`](../tests/test_offline.py) 检查：
 
 | 测试 | 检查什么 |
 |---|---|

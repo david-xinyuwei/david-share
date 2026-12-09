@@ -235,7 +235,7 @@ retry-after: 30
 
 - **一个 Foundry 资源，带一个 cost control 支持的部署。** Learn 的 [What's supported in this preview](https://learn.microsoft.com/en-us/azure/foundry/concepts/cost-controls) 列出了 GPT 和 OpenAI o 系列部署。本测试用的是瑞典中部的 `gpt-4.1-mini`（2025-04-14），Global Standard。第二个部署可选，第 5 步会给它发一个请求作对照。
 - **权限。** 在资源上建 cost control 需要 Foundry Account Owner 或 Foundry Owner（Owner、Contributor 也可以），把它连到主题需要主题上的 EventGrid Contributor（[Prerequisites](https://learn.microsoft.com/en-us/azure/foundry/how-to/create-cost-controls#prerequisites)）。第 3 步会建两个角色分配，需要该资源组上的 Owner 或 User Access Administrator。本测试以订阅 Owner 身份运行。
-- **工具。** Python 3.10 或更高、Azure CLI、Git；不用装任何 Python 包。测试环境：Windows 11，Python 3.13.15，Azure CLI 2.93.0，Git 2.56.1。
+- **工具。** Python 3.10 或更高、Azure CLI、Git；不用装任何 Python 包。测试环境：Windows 11，Python 3.13.15，Azure CLI 2.93.0；2026-12-09 运行离线测试的虚拟机上 Git 为 2.56.0（[docs/TESTING_CN.md](docs/TESTING_CN.md#离线测试)）。
 - **费用。** 模型用量按 token 计费：第 5 步预算 0.05 美元，加上最多两个越线请求，按 `gpt-4.1-mini` 零售价约 0.05 美元。主题和命名空间按操作次数计费，工作区按写入的 GB 计费，没有按小时计费的资源。
 
 ### 1. 获取代码，跑离线测试
