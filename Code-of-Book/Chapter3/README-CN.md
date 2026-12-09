@@ -21,7 +21,7 @@
 开始之前要知道 4 点：
 
 - **没有保存任何运行输出。** [`Text_Classification_Sentiment_Analysis.ipynb`](Text_Classification_Sentiment_Analysis.ipynb) 在元数据中设置了 `colab.private_outputs: true`，全文件有 0 个单元格有已保存输出。本目录未记录实测的训练损失、验证准确率、预测标签或运行耗时。
-- **出版时间与上游版本漂移（截至 2024 年 9 月）。** notebook 元数据记录 Python 版本为 `3.8.12`，第 0 号单元格从 `BRANCH = 'main'` 安装 `NVIDIA/NeMo`，第 44 号单元格的注释编译示例指向 ONNX Runtime `v1.8.0`。[2024 年 9 月](../README_CN.md)出版之后 NeMo 的 `main` 分支已演进，如遇接口变化，应将 `BRANCH` 固定到仍保留 `nemo.collections.nlp.models.text_classification` 与 `examples/nlp/text_classification/conf/text_classification_config.yaml` 的发行版本。该 notebook 在本仓库历史中的最早提交日期为 2026 年 6 月 15 日（`0f9ffd4b`）。
+- **出版时间与上游版本漂移（截至 2024 年 9 月）。** notebook 元数据记录 Python 版本为 `3.8.12`，第 0 号单元格从 `BRANCH = 'main'` 安装 `NVIDIA/NeMo`，第 44 号单元格的注释编译示例指向 ONNX Runtime `v1.8.0`。[2024 年 9 月](../README_CN.md)出版之后 NeMo 的 `main` 分支已演进，如遇接口变化，应将 `BRANCH` 固定到仍保留 `nemo.collections.nlp.models.text_classification` 与 `examples/nlp/text_classification/conf/text_classification_config.yaml` 的发行版本。该 notebook 首次提交于 2024 年 9 月 1 日（[`4a0fffcd`](https://github.com/david-xinyuwei/david-share/commit/4a0fffcd81b366b9e97b1a11a75b848d2bcc513a)，在标签 [`audio-assets-v1`](https://github.com/david-xinyuwei/david-share/tree/audio-assets-v1) 保留的早期历史中）。
 - **运行环境前提。** 第 7、10、11 号单元格调用 Unix shell 命令（`wget`、`unzip`、`sed`、`ls`、`head`），面向带 NVIDIA GPU 和 CUDA 的 Linux、WSL 或 Google Colab 环境；第 33 号单元格的 `%tensorboard` 扩展仅在 Google Colab 中生效。
 - **原始 notebook 保留未改的几处瑕疵。** 为保持图书配套原件不变，以下细节按原样保留：第 15 号单元格将 `print(OmegaConf.to_yaml(config))` 误存为 Markdown 单元格而非代码单元格；第 16 号单元格文字写成 `0-positive and 1-negative`，但第 5 号单元格 SST-2 示例与第 48 号单元格代码实际采用 `{"0": "negative", "1": "positive"}`；第 18 号单元格文字写 `classes_num` / `file_name`，而第 17、19 号单元格代码实际使用 `num_classes` / `file_path`；第 38 号单元格文字写 `model.infer()`，第 41 号单元格代码实际调用 `infer_model.classifytext(...)`；第 42 号单元格存在拼写错误（`text_classifciation_with_bert.py`、`text_classifciation_config.py`、`--config-name==`）。
 
@@ -34,7 +34,7 @@
 3. [BERT 微调、评估与原生 NeMo 推理配置](#结果-3bert-微调评估与原生-nemo-推理配置)：使用 `bert-base-uncased`、`num_classes = 2`、`devices = 1`、`max_epochs = 1`（第 42 号单元格命令行示例为 `max_epochs = 50`、`devices = 2`），以 `batch_size = 64`（`num_samples = -1`）评估 `dev_nemo_format.tsv`，并对 3 条示例查询运行 `classifytext`（`max_seq_length = 512`）。
 4. [ONNX 导出与 ONNX Runtime 推理流程](#结果-4onnx-导出与-onnx-runtime-推理流程)：导出 `trained-model.onnx`，用 `onnxruntime.InferenceSession`（`CPUExecutionProvider`）在 4 条示例查询（`max_seq_length = 512`、`num_workers = 2`）上喂入 3 个输入张量，并按 `{"0": "negative", "1": "positive"}` 映射 `argmax` 结果。
 
-数据来源：以上 4 个结果全部直接提取自 [`Text_Classification_Sentiment_Analysis.ipynb`](Text_Classification_Sentiment_Analysis.ipynb)（本仓库最早提交 2026 年 6 月 15 日）和 [`requirements.txt`](requirements.txt)（2026 年 12 月 7 日更新），并由 [`tests/test_offline.py`](tests/test_offline.py) 中的 18 项离线单元测试核验（详情见 [`docs/TESTING_CN.md`](docs/TESTING_CN.md)）。由于原 notebook 保留 0 个已保存输出，本页不声称任何实测准确率、损失或延迟。
+数据来源：以上 4 个结果全部直接提取自 [`Text_Classification_Sentiment_Analysis.ipynb`](Text_Classification_Sentiment_Analysis.ipynb)（首次提交于 2024 年 9 月 1 日，[`4a0fffcd`](https://github.com/david-xinyuwei/david-share/commit/4a0fffcd81b366b9e97b1a11a75b848d2bcc513a)）和 [`requirements.txt`](requirements.txt)（2026 年 12 月 7 日更新），并由 [`tests/test_offline.py`](tests/test_offline.py) 中的 18 项离线单元测试核验（详情见 [`docs/TESTING_CN.md`](docs/TESTING_CN.md)）。由于原 notebook 保留 0 个已保存输出，本页不声称任何实测准确率、损失或延迟。
 
 ### 结果 1：notebook 结构、依赖与已保存输出
 
