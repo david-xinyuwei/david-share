@@ -24,7 +24,7 @@
 
 开始之前要知道 4 点：
 
-- **合并时间与原始日期**：这 7 个章节在 2026-12-07 之前都是独立仓库，移入本目录时文件保持原样。各章实测与写作时间跨越 2024-06 至 2026-10，模型、库版本和结果均以各章记录当时为准。
+- **合并时间与原始日期**：这 7 个章节在 2026-12-07 之前都是独立仓库，移入本目录时文件保持原样。各章实测与写作时间跨越 2024-06（第 4 章[首次提交](https://github.com/david-xinyuwei/david-share/commit/560dc60a57e138d0aba7bc6879990aa1b275af24)）至 2026-10，模型、库版本和结果均以各章记录当时为准。
 - **预览状态与使用边界**：第 1 章医疗微调不用于临床诊断或商用；第 3 章 VibeVoice 仅限研究与教育用途；第 6 章对照 Voice Live API `2026-01-01-preview` 整理，不含延迟实测与正式报价依据；第 5 章每条路径只跑 1 轮，小于约 1 个 WER 百分点的差距视为未分胜负。
 - **离线与在线依赖**：本目录 17 项 `unittest` 与第 7 章本地测试套件只需 Python 3.10+ 标准库；运行各章在线训练或服务则需 [操作步骤](#操作步骤) 所列的 GPU 或 Azure 服务。
 - **Git LFS 与外部数据**：第 5 章的 AMI `.wav` 音频、`manifest.json`、`scores.json` 与第 3 章的 `2508.19205v1.pdf` 由 Git LFS 托管；第 1、2、3、7 章的数据集与模型权重需另行下载或准备。
@@ -41,7 +41,7 @@
 6. [Azure Voice Live 在 5 条流水线内映射 6 个 STT 值、4 类 LLM/SLM 与 6 种音色类型](#结果-6azure-voice-live-在-5-条流水线内映射-6-个-stt-值4-类-llmslm-与-6-种音色类型)：对照 API `2026-01-01-preview`，仅 `azure-speech` 支持 Phrase List 与 Custom Speech（最多 10 个语言区域）；`voice.type` 分为 2 类原生音色（OpenAI 10 种、Azure Realtime 30 种）与 4 类外部 Azure Speech 合成，构成 5 个 Azure Speech 入口与 5 条参考流水线。
 7. [单卡 H100 NVL 上 Qwen3-ASR 达到 7.09% FLEURS CER，vLLM CUDA Graph 将 P50 压至 69 ms](#结果-7单卡-h100-nvl-上-qwen3-asr-达到-709-fleurs-cervllm-cuda-graph-将-p50-压至-69-ms)：200 条 FLEURS 中文样本上 `Qwen3-ASR-0.6B` 为 7.74% CER、`1.7B` 为 7.09%；180 s 直接输入坍缩至 16 字；BF16 训练出现 NaN，FP32 解码器 LoRA（0.78% 参数）在 80 条样本上达 5.48% CER；vLLM CUDA Graph ON 将短音频 P50 从 Transformers 522 ms 与 vLLM eager 369 ms 压至 69 ms（较 eager 约 5x），8–16 s 音频并发甜点在 c32（395 ms P50、74.9 req/s、100% 成功）。
 
-数据来源：上述全部数字取自 2026 年 12 月 7 日原样归入本目录的 7 个章节——[STT-SFT/code.ipynb](STT-SFT/code.ipynb)（2024 年 10 月 5 日运行）、[voice-wake-word/README-CN.md](voice-wake-word/README-CN.md)（2025 年 11 月 18 日提交）、[VibeVoice-TTS/](VibeVoice-TTS/)（2025 年 9 月 4 日提交）、[Chinese-PII-With-Azure-Speech-Service/code/presidio_streamlit.py](Chinese-PII-With-Azure-Speech-Service/code/presidio_streamlit.py)（2024 年 6 月 23 日提交）、[Meeting-Transcription-AMI-English/scores.md](Meeting-Transcription-AMI-English/scores.md)（2026 年 10 月 2 日实测）、[Azure-Voice-Live/README-CN.md](Azure-Voice-Live/README-CN.md)（2026 年 8 月 12 日提交）以及 [Qwen3-ASR-Training-Inference-Validation-on-Azure/README-CN.md](Qwen3-ASR-Training-Inference-Validation-on-Azure/README-CN.md) 与其 `results/` 下的原始 JSON（2026 年 6 月 24–26 日实测）。离线一致性校验见 [docs/TESTING_CN.md](docs/TESTING_CN.md)。
+数据来源：上述全部数字取自 2026 年 12 月 7 日原样归入本目录的 7 个章节——[STT-SFT/code.ipynb](STT-SFT/code.ipynb)（2024 年 10 月 5 日运行）、[voice-wake-word/README-CN.md](voice-wake-word/README-CN.md)（本章 [2025 年 11 月 18 日提交](https://github.com/david-xinyuwei/david-share/commit/4a6527b1b5b65adf3bd26d4a21fe381b59702dbb)）、[VibeVoice-TTS/](VibeVoice-TTS/)（[2025 年 9 月 4 日提交](https://github.com/david-xinyuwei/david-share/commit/dfa2d10b924cb22a8f31150b5b033757314d2cfe)）、[Chinese-PII-With-Azure-Speech-Service/code/presidio_streamlit.py](Chinese-PII-With-Azure-Speech-Service/code/presidio_streamlit.py)（[2024 年 6 月 23 日提交](https://github.com/david-xinyuwei/david-share/commit/492a2e97d78e0aaeea5dfac24d7b5ca83bc0d6ea)）、[Meeting-Transcription-AMI-English/scores.md](Meeting-Transcription-AMI-English/scores.md)（2026 年 10 月 2 日实测）、[Azure-Voice-Live/README-CN.md](Azure-Voice-Live/README-CN.md)（2026 年 8 月 12 日提交）以及 [Qwen3-ASR-Training-Inference-Validation-on-Azure/README-CN.md](Qwen3-ASR-Training-Inference-Validation-on-Azure/README-CN.md) 与其 `results/` 下的原始 JSON（2026 年 6 月 24–26 日实测）。离线一致性校验见 [docs/TESTING_CN.md](docs/TESTING_CN.md)。
 
 ### 结果 1：医疗 Whisper 微调在第 200 步将 WER 降至 12.58%
 
@@ -59,7 +59,7 @@
 
 ### 结果 2：未训练模型难负样本挖掘保持 0 误唤醒，ONNX 推理加速 5.16 倍
 
-在 [voice-wake-word](voice-wake-word/)（2025 年 11 月 18 日提交）中，针对唤醒词 `"turn on the office lights"` 训练的 3 层 `SimpleFCN`（87,137 参数，28 × 96 mel 输入）在 49.2 分钟 Santa Barbara 测试音频（11,812 个窗口）上已全输出 0，无法直接从已训练模型挖错例。改用随机初始化的未训练 `SimpleFCN` 扫描（得分 0.2670 至 0.9992），筛出 46 个位于 0.3 至 0.5 不确定区间的窗口（占测试窗口 0.4%）作为难负样本：
+在 [voice-wake-word](voice-wake-word/)（[2025 年 11 月 18 日提交](https://github.com/david-xinyuwei/david-share/commit/4a6527b1b5b65adf3bd26d4a21fe381b59702dbb)）中，针对唤醒词 `"turn on the office lights"` 训练的 3 层 `SimpleFCN`（87,137 参数，28 × 96 mel 输入）在 49.2 分钟 Santa Barbara 测试音频（11,812 个窗口）上已全输出 0，无法直接从已训练模型挖错例。改用随机初始化的未训练 `SimpleFCN` 扫描（得分 0.2670 至 0.9992），筛出 46 个位于 0.3 至 0.5 不确定区间的窗口（占测试窗口 0.4%）作为难负样本：
 
 <img src="voice-wake-word/model_test_results.png" width="900" alt="上下两幅测试音频置信度曲线图，横轴为时间（0 至 3,000 秒），红色虚线标出 0.3 阈值：上图标题为 Baseline Model: NO Hard Negatives (8703 FP @ 0.3)，分数分布在 0.0 至 1.0；下图标题为 Enhanced Model: WITH Hard Negatives (0 FP @ 0.3)，纵轴为 0 至 0.30，所有分数都贴在 0.00。">
 
@@ -74,7 +74,7 @@
 
 ### 结果 3：VibeVoice 面向 90 分钟 4 说话人合成，VibeVoice-7B 可在单卡 Azure A10 运行
 
-[VibeVoice-TTS](VibeVoice-TTS/)（2025 年 9 月 4 日提交）记录了微软基于 Qwen2 双分词器与 4 层 Next-Token Diffusion 的语音合成架构及 Azure GPU Gradio 实测：
+[VibeVoice-TTS](VibeVoice-TTS/)（[2025 年 9 月 4 日提交](https://github.com/david-xinyuwei/david-share/commit/dfa2d10b924cb22a8f31150b5b033757314d2cfe)）记录了微软基于 Qwen2 双分词器与 4 层 Next-Token Diffusion 的语音合成架构及 Azure GPU Gradio 实测：
 
 | 版本 | LLM 层数 | 隐藏维度 | 上下文窗口 | 音频与分词器规格 | Azure GPU 实测记录 |
 |---|---:|---:|---:|---|---|
@@ -85,14 +85,14 @@
 
 ### 结果 4：Presidio 结合 Azure AI Language 提供 7 种中文 PII 脱敏与可逆还原算子
 
-[Chinese-PII-With-Azure-Speech-Service](Chinese-PII-With-Azure-Speech-Service/)（2024 年 6 月 23 日提交）将 Azure AI Language（支持 Azure Global 与 China 21V）作为中文 NER 识别引擎接入 Microsoft Presidio，解决单用 Azure AI Language 无法在 LLM 返回后还原原文的问题：
+[Chinese-PII-With-Azure-Speech-Service](Chinese-PII-With-Azure-Speech-Service/)（[2024 年 6 月 23 日提交](https://github.com/david-xinyuwei/david-share/commit/560dc60a57e138d0aba7bc6879990aa1b275af24)）将 Azure AI Language（支持 Azure Global 与 China 21V）作为中文 NER 识别引擎接入 Microsoft Presidio，解决单用 Azure AI Language 无法在 LLM 返回后还原原文的问题：
 
 <img src="Chinese-PII-With-Azure-Speech-Service/3.png" width="900" alt="Presidio Streamlit 演示的 Findings 表，列为 Entity type、Text、Start、End、Confidence：第 0 至 7 行依次为 CREDIT_CARD、CRYPTO、EMAIL_ADDRESS、IBAN_CODE（置信度均为 1），PHONE_NUMBER (212)（0.9998），PERSON Johnson 与 PERSON David（0.9997），DATE_TIME 18（0.9993），最后一行被截断。">
 
 图示内容：Presidio 对 `Chinese-PII-With-Azure-Speech-Service/code/demo_text.txt` 中英文示例文本返回的 Findings 表（Start、End 偏移与该文件一致），列出实体类型、命中文本、字符位置和置信度。这是 Presidio Streamlit 演示的截图，放在 [Chinese-PII-With-Azure-Speech-Service/](Chinese-PII-With-Azure-Speech-Service/) 中，没有注明出处。
 
 - **代码实现**：`code/` 下共 8 个 Python 脚本，提供 7 种脱敏算子（`redact`、`replace`、`synthesize`、`highlight`、`mask`、`hash`、`encrypt`）与 6 个默认 NER 后端，默认接受阈值为 `0.35`（[code/presidio_streamlit.py](Chinese-PII-With-Azure-Speech-Service/code/presidio_streamlit.py)）。
-- **中文样本结果（`1.webp`，阈值 `0.35`，`mask`）**：在孙悟空测试句中遮蔽 5 处实体——2 个 `PERSON`（置信度 0.99 与 0.6）、2 个 `PHONE_NUMBER`（各 0.8，11 位银行卡号 `31212122112` 被归为 `PHONE_NUMBER`）以及 1 个 `EMAIL_ADDRESS`（0.8）。
+- **中文样本结果（`1.webp`，`mask`）**：在孙悟空测试句中遮蔽 5 处：两个人名、电话号码、11 位银行卡号的后 9 位，以及 `xiyouji.com` 之前的 15 个字符。截图未显示阈值、实体类型和置信度（未记录）。
 
 范围边界：章节内未包含中文精确率/召回率量化评测，效果依据中英文测试截图（`1.webp`、`2.webp`）人工核查。
 
@@ -125,7 +125,7 @@
 
 ### 结果 7：单卡 H100 NVL 上 Qwen3-ASR 达到 7.09% FLEURS CER，vLLM CUDA Graph 将 P50 压至 69 ms
 
-2026 年 6 月 24–26 日在单卡 Azure `Standard_NC40ads_H100_v5`（1 × H100 NVL 95 GB）上用公开 FLEURS `cmn_hans_cn` 音频与官方样例实测（[Qwen3-ASR-Training-Inference-Validation-on-Azure/README-CN.md](Qwen3-ASR-Training-Inference-Validation-on-Azure/README-CN.md)）：
+结果文件于 2026 年 6 月 25–26 日提交（[7e9699d5](https://github.com/david-xinyuwei/david-share/commit/7e9699d5e21a931d6183a25c0e840876f6f4e0b0) 至 [1a13ff68](https://github.com/david-xinyuwei/david-share/commit/1a13ff68d141db43e95c107840297cf8989b4628)），在一台单卡 Azure 虚拟机（1 × H100 NVL 95 GB，VM 规格未记录）上用公开 FLEURS `cmn_hans_cn` 音频与官方样例实测（[Qwen3-ASR-Training-Inference-Validation-on-Azure/README-CN.md](Qwen3-ASR-Training-Inference-Validation-on-Azure/README-CN.md)）：
 
 <img src="Qwen3-ASR-Training-Inference-Validation-on-Azure/images/solution_architecture.png" width="900" alt="ASR 验证流水线（音频输入、模型、转写、评估、微调、再评估）：Audio Files（重采样为 16 kHz 单声道；WAV、FLAC、MP3）依次经过 VAD + Chunking（切分长录音；重叠与拼接）、Qwen3-ASR（Transformers 或 vLLM；0.6B 或 1.7B）、Raw Transcript 和对照 FLEURS 参考文本的 CER / WER Eval，Error Analysis 与 LoRA / QLoRA SFT（rank 16、fp32；解码器或编码器）再回到 Qwen3-ASR。下方是三道 Validation Gates：Quality（CER / WER、热词召回、有标注时的 DER）、Serving（RTF、P50/P95、吞吐、失败率）和 Training（数据加载剖析、NCCL / checkpoint、量化稳定性），输出为可复现的基线包：指标 JSON、端点压测 JSON、环境信息和证据清单。">
 
@@ -183,7 +183,7 @@
 
 - **离线检查（步骤 1、3、4）**：仅需 Git 与 Python 3.10+ 标准库，无需 GPU、Azure 登录、外网 API 或第三方依赖包。
 - **Git LFS（步骤 2）**：仅当需要第 5 章 `.wav` 音频、`manifest.json`、`scores.json` 或第 3 章 `2508.19205v1.pdf` 原文件时使用。
-- **在线 GPU 实验（第 1、2、3、7 章）**：第 1 章建议 24 GB 以上显存 GPU；第 2 章支持 CPU 或 CUDA（`torch>=2.0.0`）；第 3 章 `VibeVoice-7B` 需约 20 GB 显存（已在 Azure A10 与 A100 验证）；第 7 章在 Azure `Standard_NC40ads_H100_v5`（1 × H100 NVL 95 GB）及 Python 3.11（`qwen-asr[vllm]`）上实测。
+- **在线 GPU 实验（第 1、2、3、7 章）**：第 1 章建议 24 GB 以上显存 GPU；第 2 章支持 CPU 或 CUDA（`torch>=2.0.0`）；第 3 章 `VibeVoice-7B` 需约 20 GB 显存（已在 Azure A10 与 A100 验证）；第 7 章在一台 Azure 虚拟机（1 × H100 NVL 95 GB，VM 规格未记录；[该章 README](Qwen3-ASR-Training-Inference-Validation-on-Azure/README-CN.md) 建议单模型 Serving PoC 用 `NC40ads H100 v5`）及 Python 3.11（`qwen-asr[vllm]`）上实测。
 - **Azure 服务与账号（第 1、4、5、6 章）**：第 1 章需 Hugging Face 与 Weights & Biases 账号；第 4 章需 Azure AI Language 密钥和终结点（`TA_KEY`、`TA_ENDPOINT`）；第 5、6 章面向 Azure AI Foundry、Azure AI Speech 与 Azure OpenAI 终结点。
 
 ### 1. 获取代码并运行离线测试

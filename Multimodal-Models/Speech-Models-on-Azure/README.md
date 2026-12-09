@@ -24,7 +24,7 @@ The answers are under [Results](#results). To check out the folder, run the 17 o
 
 Four things to know before you start:
 
-- **Consolidation and dates:** each of the seven chapters was a standalone repository until 7 December 2026 and was moved here with its files unchanged. Dates span 2024-06 to 2026-10; model versions, packages and numbers belong to each chapter's recorded date.
+- **Consolidation and dates:** each of the seven chapters was a standalone repository until 7 December 2026 and was moved here with its files unchanged. Dates span 2024-06 (Chapter 4's [first commit](https://github.com/david-xinyuwei/david-share/commit/560dc60a57e138d0aba7bc6879990aa1b275af24)) to 2026-10; model versions, packages and numbers belong to each chapter's recorded date.
 - **Preview and usage boundaries:** Chapter 1 medical fine-tuning is not for clinical diagnosis or commercial use; Chapter 3 VibeVoice is for research and education only; Chapter 6 references Voice Live API `2026-01-01-preview` with no latency benchmarks or binding pricing quotes; Chapter 5 ran one pass per model, so WER gaps below roughly 1 percentage point are unresolved.
 - **Offline vs live requirements:** the hub's 17 `unittest` checks and Chapter 7's local harness need only Python 3.10+ standard library. Live training or serving runs require the GPUs or Azure services listed under [Steps](#steps).
 - **Git LFS and external data:** AMI `.wav` clips, `manifest.json`, `scores.json` (Chapter 5) and `2508.19205v1.pdf` (Chapter 3) are tracked via Git LFS; datasets and model weights for Chapters 1, 2, 3 and 7 are downloaded or prepared separately.
@@ -41,7 +41,7 @@ Seven results, in chapter order:
 6. [Azure Voice Live maps 6 STT values, 4 LLM/SLM classes and 6 voice types across 5 pipelines](#result-6-azure-voice-live-maps-6-stt-values-4-llmslm-classes-and-6-voice-types-across-5-pipelines): under API `2026-01-01-preview`, only `azure-speech` supports Phrase List and Custom Speech (up to 10 locales), `voice.type` splits into 2 native voice types (10 OpenAI and 30 Azure Realtime voices) and 4 external Azure Speech synthesis types, forming 5 Azure Speech entry points and 5 reference pipelines.
 7. [Qwen3-ASR on one H100 NVL reaches 7.09% FLEURS CER and 69 ms P50 with vLLM CUDA Graph](#result-7-qwen3-asr-on-one-h100-nvl-reaches-709-fleurs-cer-and-69-ms-p50-with-vllm-cuda-graph): on 200 FLEURS Chinese samples, `Qwen3-ASR-0.6B` scored 7.74% CER and `1.7B` scored 7.09%; 180 s direct audio collapsed to 16 characters; FP32 decoder LoRA (0.78% params) reached 5.48% CER on 80 samples while BF16 produced NaN; vLLM CUDA Graph ON cut short-audio P50 from 522 ms (Transformers) and 369 ms (vLLM eager) to 69 ms (about 5x over eager), peaking at concurrency 32 (395 ms P50, 74.9 req/s, 100% success) on 8–16 s audio.
 
-Where they come from: every number comes from the seven unchanged chapters moved into this hub on 7 December 2026 — [STT-SFT/code.ipynb](STT-SFT/code.ipynb) (run on 5 October 2024), [voice-wake-word/README.md](voice-wake-word/README.md) (committed 18 November 2025), [VibeVoice-TTS/](VibeVoice-TTS/) (committed 4 September 2025), [Chinese-PII-With-Azure-Speech-Service/code/presidio_streamlit.py](Chinese-PII-With-Azure-Speech-Service/code/presidio_streamlit.py) (committed 23 June 2024), [Meeting-Transcription-AMI-English/scores.md](Meeting-Transcription-AMI-English/scores.md) (measured 2 October 2026), [Azure-Voice-Live/README.md](Azure-Voice-Live/README.md) (committed 12 August 2026) and [Qwen3-ASR-Training-Inference-Validation-on-Azure/README.md](Qwen3-ASR-Training-Inference-Validation-on-Azure/README.md) with raw JSON outputs under `results/` (measured 24–26 June 2026). Offline parity checks are documented in [docs/TESTING.md](docs/TESTING.md).
+Where they come from: every number comes from the seven unchanged chapters moved into this hub on 7 December 2026 — [STT-SFT/code.ipynb](STT-SFT/code.ipynb) (run on 5 October 2024), [voice-wake-word/README.md](voice-wake-word/README.md) ([committed 18 November 2025](https://github.com/david-xinyuwei/david-share/commit/4a6527b1b5b65adf3bd26d4a21fe381b59702dbb)), [VibeVoice-TTS/](VibeVoice-TTS/) ([committed 4 September 2025](https://github.com/david-xinyuwei/david-share/commit/dfa2d10b924cb22a8f31150b5b033757314d2cfe)), [Chinese-PII-With-Azure-Speech-Service/code/presidio_streamlit.py](Chinese-PII-With-Azure-Speech-Service/code/presidio_streamlit.py) ([committed 23 June 2024](https://github.com/david-xinyuwei/david-share/commit/492a2e97d78e0aaeea5dfac24d7b5ca83bc0d6ea)), [Meeting-Transcription-AMI-English/scores.md](Meeting-Transcription-AMI-English/scores.md) (measured 2 October 2026), [Azure-Voice-Live/README.md](Azure-Voice-Live/README.md) (committed 12 August 2026) and [Qwen3-ASR-Training-Inference-Validation-on-Azure/README.md](Qwen3-ASR-Training-Inference-Validation-on-Azure/README.md) with raw JSON outputs under `results/` (measured 24–26 June 2026). Offline parity checks are documented in [docs/TESTING.md](docs/TESTING.md).
 
 ### Result 1: Medical Whisper fine-tuning reaches 12.58% WER at step 200
 
@@ -59,7 +59,7 @@ Scope limits: cell 2 of [STT-SFT/code.ipynb](STT-SFT/code.ipynb) assigns the ups
 
 ### Result 2: Untrained-model hard negative mining keeps 0 false positives with 5.16x ONNX speedup
 
-In [voice-wake-word](voice-wake-word/) (committed 18 November 2025), a 3-layer `SimpleFCN` (87,137 parameters, 28 × 96 mel input) trained for `"turn on the office lights"` already scored all zeros on 49.2 minutes of Santa Barbara test audio (11,812 windows), leaving no errors for a trained model to mine. Scanning with an untrained random-weight `SimpleFCN` (scores 0.2670 to 0.9992) surfaced 46 uncertain windows (score 0.3 to 0.5, 0.4% of test windows) as hard negatives:
+In [voice-wake-word](voice-wake-word/) ([committed 18 November 2025](https://github.com/david-xinyuwei/david-share/commit/4a6527b1b5b65adf3bd26d4a21fe381b59702dbb)), a 3-layer `SimpleFCN` (87,137 parameters, 28 × 96 mel input) trained for `"turn on the office lights"` already scored all zeros on 49.2 minutes of Santa Barbara test audio (11,812 windows), leaving no errors for a trained model to mine. Scanning with an untrained random-weight `SimpleFCN` (scores 0.2670 to 0.9992) surfaced 46 uncertain windows (score 0.3 to 0.5, 0.4% of test windows) as hard negatives:
 
 <img src="voice-wake-word/model_test_results.png" width="900" alt="Two stacked confidence-score plots over the test audio, with a time axis from 0 to 3,000 seconds and a red dashed threshold line at 0.3: the top plot, titled Baseline Model: NO Hard Negatives (8703 FP @ 0.3), has scores spread from 0.0 to 1.0; the bottom plot, titled Enhanced Model: WITH Hard Negatives (0 FP @ 0.3), has every score flat at 0.00 on a 0 to 0.30 axis.">
 
@@ -74,7 +74,7 @@ Scope limits: training `.npy` arrays and the 49.2-minute `.wav` test audio are n
 
 ### Result 3: VibeVoice targets 90-minute 4-speaker synthesis and VibeVoice-7B fits on one Azure A10
 
-[VibeVoice-TTS](VibeVoice-TTS/) (committed 4 September 2025) documents Microsoft's Qwen2-based dual-tokenizer + 4-layer Next-Token Diffusion TTS architecture and Azure GPU Gradio PoC runs:
+[VibeVoice-TTS](VibeVoice-TTS/) ([committed 4 September 2025](https://github.com/david-xinyuwei/david-share/commit/dfa2d10b924cb22a8f31150b5b033757314d2cfe)) documents Microsoft's Qwen2-based dual-tokenizer + 4-layer Next-Token Diffusion TTS architecture and Azure GPU Gradio PoC runs:
 
 | Variant | LLM layers | Hidden size | Context window | Audio & tokenizer specs | Azure GPU PoC recorded |
 |---|---:|---:|---:|---|---|
@@ -85,14 +85,14 @@ Scope limits: best quality is in English and Chinese; overlapping speech and non
 
 ### Result 4: Presidio plus Azure AI Language adds reversible Chinese PII masking across 7 operators
 
-[Chinese-PII-With-Azure-Speech-Service](Chinese-PII-With-Azure-Speech-Service/) (committed 23 June 2024) pairs Azure AI Language (available in Azure Global and China 21V) as the Chinese NER recognizer with Microsoft Presidio for local de-identification and restoration after LLM calls:
+[Chinese-PII-With-Azure-Speech-Service](Chinese-PII-With-Azure-Speech-Service/) ([committed 23 June 2024](https://github.com/david-xinyuwei/david-share/commit/560dc60a57e138d0aba7bc6879990aa1b275af24)) pairs Azure AI Language (available in Azure Global and China 21V) as the Chinese NER recognizer with Microsoft Presidio for local de-identification and restoration after LLM calls:
 
 <img src="Chinese-PII-With-Azure-Speech-Service/3.png" width="900" alt="Findings table of the Presidio Streamlit demo with the columns Entity type, Text, Start, End and Confidence: rows 0 to 7 list CREDIT_CARD, CRYPTO, EMAIL_ADDRESS and IBAN_CODE at confidence 1, PHONE_NUMBER (212) at 0.9998, PERSON Johnson and PERSON David at 0.9997, and DATE_TIME 18 at 0.9993, with the last row cut off.">
 
 What the figure shows: the Findings table that Presidio returns for the English example text in `Chinese-PII-With-Azure-Speech-Service/code/demo_text.txt` (the Start and End offsets match that file): entity type, matched text, character offsets and confidence. It is a screenshot of the Presidio Streamlit demo, placed in [Chinese-PII-With-Azure-Speech-Service/](Chinese-PII-With-Azure-Speech-Service/) without a source line.
 
 - **Implementation:** 8 Python scripts under `code/`, offering 7 operators (`redact`, `replace`, `synthesize`, `highlight`, `mask`, `hash`, `encrypt`) and 6 default NER backend options at default acceptance threshold `0.35` ([code/presidio_streamlit.py](Chinese-PII-With-Azure-Speech-Service/code/presidio_streamlit.py)).
-- **Chinese sample result (`1.webp`, threshold `0.35`, `mask`):** masked 5 entities on the Sun Wukong test sentence — 2 `PERSON` (scores 0.99 and 0.6), 2 `PHONE_NUMBER` (score 0.8 each; the 11-digit bank card number `31212122112` was tagged as `PHONE_NUMBER`) and 1 `EMAIL_ADDRESS` (score 0.8).
+- **Chinese sample result (`1.webp`, `mask`):** masked 5 spans on the Sun Wukong test sentence: both names, the phone number, the last 9 of the 11 bank card digits and the 15 characters before `xiyouji.com`. The screenshot shows no threshold, entity types or scores (not recorded).
 
 Scope limits: no quantitative Chinese precision/recall benchmark is stored in the chapter; accuracy relies on manual inspection of the Chinese and English screenshots (`1.webp`, `2.webp`).
 
@@ -125,7 +125,7 @@ Scope limits: preview API `2026-01-01-preview` may change; `phi4-mm-realtime` la
 
 ### Result 7: Qwen3-ASR on one H100 NVL reaches 7.09% FLEURS CER and 69 ms P50 with vLLM CUDA Graph
 
-Measured on 24–26 June 2026 on one Azure `Standard_NC40ads_H100_v5` VM (1 × H100 NVL 95 GB) using public FLEURS `cmn_hans_cn` audio and official Qwen samples ([Qwen3-ASR-Training-Inference-Validation-on-Azure/README.md](Qwen3-ASR-Training-Inference-Validation-on-Azure/README.md)):
+Result files committed on 25–26 June 2026 ([7e9699d5](https://github.com/david-xinyuwei/david-share/commit/7e9699d5e21a931d6183a25c0e840876f6f4e0b0) to [1a13ff68](https://github.com/david-xinyuwei/david-share/commit/1a13ff68d141db43e95c107840297cf8989b4628)), measured on one Azure VM with 1 × H100 NVL 95 GB (VM size not recorded) using public FLEURS `cmn_hans_cn` audio and official Qwen samples ([Qwen3-ASR-Training-Inference-Validation-on-Azure/README.md](Qwen3-ASR-Training-Inference-Validation-on-Azure/README.md)):
 
 <img src="Qwen3-ASR-Training-Inference-Validation-on-Azure/images/solution_architecture.png" width="900" alt="ASR Validation Pipeline, audio in, model, transcript, evaluate, fine-tune, re-evaluate: Audio Files (resample to 16 kHz mono; WAV, FLAC, MP3) go through VAD + Chunking (split long recordings; overlap and stitching), Qwen3-ASR (Transformers or vLLM; 0.6B or 1.7B), Raw Transcript and CER / WER Eval against FLEURS ground truth, and Error Analysis with LoRA / QLoRA SFT (rank 16, fp32; decoder or encoder) feeds back into Qwen3-ASR. Below are three Validation Gates, Quality (CER / WER, hotword recall, DER if labels exist), Serving (RTF, P50/P95, throughput, failure rate) and Training (dataloader profiling, NCCL / checkpoint, quantized stability), and the output, a reproducible baseline pack of metrics JSON, endpoint benchmark JSON, environment facts and an evidence checklist.">
 
@@ -183,7 +183,7 @@ Prerequisites:
 
 - **Offline checks (Steps 1, 3 and 4).** Git and Python 3.10+ standard library only. No GPU, Azure account, network API or third-party package is needed.
 - **Git LFS (Step 2).** Required only for the binary `.wav` clips, `manifest.json` and `scores.json` in Chapter 5 and `2508.19205v1.pdf` in Chapter 3.
-- **Live GPU workloads (Chapters 1, 2, 3 and 7).** Chapter 1 recommends a 24 GB+ VRAM GPU; Chapter 2 runs on CPU or CUDA (`torch>=2.0.0`); Chapter 3 `VibeVoice-7B` needs about 20 GB VRAM (tested on Azure A10 and A100); Chapter 7 was measured on Azure `Standard_NC40ads_H100_v5` (1 × H100 NVL 95 GB) with Python 3.11 for `qwen-asr[vllm]`.
+- **Live GPU workloads (Chapters 1, 2, 3 and 7).** Chapter 1 recommends a 24 GB+ VRAM GPU; Chapter 2 runs on CPU or CUDA (`torch>=2.0.0`); Chapter 3 `VibeVoice-7B` needs about 20 GB VRAM (tested on Azure A10 and A100); Chapter 7 was measured on an Azure VM with 1 × H100 NVL 95 GB (VM size not recorded; [its README](Qwen3-ASR-Training-Inference-Validation-on-Azure/README.md) recommends `NC40ads H100 v5` for a single-model serving PoC) with Python 3.11 for `qwen-asr[vllm]`.
 - **Azure services and accounts (Chapters 1, 4, 5 and 6).** Chapter 1 uses Hugging Face and Weights & Biases accounts; Chapter 4 needs an Azure AI Language key and endpoint (`TA_KEY`, `TA_ENDPOINT`); Chapters 5 and 6 target Azure AI Foundry, Azure AI Speech and Azure OpenAI endpoints.
 
 ### 1. Get the code and run the offline tests
