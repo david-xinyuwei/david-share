@@ -10,7 +10,7 @@
 
 ## 目的
 
-团队在训练 3B 参数的领域助手（客服支持与 AI PC 技术问答）时，需要把监督微调、强化学习和偏好对齐串起来，同时避免输出质量退化。本仓库在单台 Azure [Standard_NC24ads_A100_v4](https://learn.microsoft.com/en-us/azure/virtual-machines/nc-a100-v4-series) 虚拟机（NVIDIA A100 80 GB PCIe）上，从 [meta-llama/Llama-3.2-3B-Instruct](https://huggingface.co/meta-llama/Llama-3.2-3B-Instruct) 出发跑完 5 阶段训练飞轮（`SFT` → `GRPO` → `DPO V1.2 风格` → `DPO V1.3 反馈` → `DPO V1.4 代码`），并对比了 3 轮 GRPO 奖励函数设计。本目录还收拢了 2026 年 12 月 7 日并入的章节子目录 [`Agent-Lighting/`](Agent-Lighting/)（保留原有 README 和全部脚本不变），包含用 Microsoft Agent Lightning（`agl.VERL` + GRPO）训练 `Qwen/Qwen2.5-3B-Instruct` 数学推理与 `Phi-3.5-mini-instruct` AIPC 飞轮的实验。本目录同时也是图书《边缘侧AI小模型训练、优化与部署》（*Edge-Side AI: Training, Optimizing and Deploying Small Models*，2026 年）第 3 章 §3.6 / §3.6.3 引用的配套仓库（`train_sft_aipc.py`、`train_grpo_aipc.py`、`train_dpo_style.py` 及全部根目录脚本均保持书中印制的路径）。
+团队在训练 3B 参数的领域助手（客服支持与 AI PC 技术问答）时，需要把监督微调、强化学习和偏好对齐串起来，同时避免输出质量退化。本仓库在单台 Azure [Standard_NC24ads_A100_v4](https://learn.microsoft.com/en-us/azure/virtual-machines/nc-a100-v4-series) 虚拟机（NVIDIA A100 80 GB PCIe）上，从 [meta-llama/Llama-3.2-3B-Instruct](https://huggingface.co/meta-llama/Llama-3.2-3B-Instruct) 出发跑完 5 阶段训练飞轮（`SFT` → `GRPO` → `DPO V1.2 风格` → `DPO V1.3 反馈` → `DPO V1.4 代码`），并对比了 3 轮 GRPO 奖励函数设计。本目录还收拢了 2026 年 12 月 7 日并入的章节子目录 [`Agent-Lighting/`](Agent-Lighting/)（保留原有 README 和全部脚本不变），包含用 Microsoft Agent Lightning（`agl.VERL` + GRPO）训练 `Qwen/Qwen2.5-3B-Instruct` 数学推理与 `Phi-3.5-mini-instruct` AIPC 飞轮的实验。本目录同时也是图书《边缘侧AI小模型训练、优化与部署》（*Edge-Side AI: Training, Optimizing and Deploying Small Models*，2026 年）第 3 章 [§3.6 / §3.6.3](../../Code-of-Book-Edge-AI/Chapter3-Training-and-Deployment/README-CN.md) 引用的配套仓库（`train_sft_aipc.py`、`train_grpo_aipc.py`、`train_dpo_style.py` 及全部根目录脚本均保持书中印制的路径）。
 
 1. 用 [`download_and_prepare_data.py`](download_and_prepare_data.py) 准备的公开客服与 IT 工单数据跑监督微调（[`train_sft_aipc.py`](train_sft_aipc.py)），`meta-llama/Llama-3.2-3B-Instruct` 在单卡 A100 80 GB 上能否收敛？
 2. 在 3B 模型上做 GRPO 强化学习时，纯规则奖励、纯 GPT-5.2 判分奖励和混合奖励（规则 + GPT-5.2）三轮方案表现如何（[`train_grpo_aipc.py`](train_grpo_aipc.py)、[`grpo_gpt_judge_pipeline.py`](grpo_gpt_judge_pipeline.py)、[`l5_hybrid_pipeline.py`](l5_hybrid_pipeline.py)）？
@@ -193,8 +193,10 @@ Improvement: +11.1%
 | 1 | 本机 | 稀疏拉取目录并运行离线单元测试 | `git sparse-checkout set Deep-Learning/AIPC-Agent-Training`，`python -m unittest discover -s tests -v` | 数秒 |
 | 2 | Azure A100 虚拟机 | 安装依赖并准备 SFT 与 DPO JSONL 数据 | `pip install -r requirements.txt`，`python download_and_prepare_data.py` | 1 分钟 |
 | 3 | Azure A100 虚拟机 | 运行 SFT 训练（`V1.0 → V1.1`） | `python train_sft_aipc.py --model_name_or_path meta-llama/Llama-3.2-3B-Instruct --train_file data/aipc_sft_train.jsonl --val_file data/aipc_sft_val.jsonl --output_dir checkpoints/aipc_sft_v1 --report_to none` | 15 分钟（实测 `867` 秒） |
-| 4 | Azure A100 虚拟机 | 运行混合奖励 GRPO + DPO V1.2/V1.3/V1.4 + 8 题 GPT-5.2 评测 | `python l5_hybrid_pipeline.py` | 62 分钟（GRPO `3,277` 秒 + DPO `109` 秒 + 评测约 5 分钟） |
+| 4 | Azure A100 虚拟机 | 运行混合奖励 GRPO + DPO V1.2/V1.3/V1.4 + 8 题 GPT-5.2 评测 | `python l5_hybrid_pipeline.py` | 61 分钟（GRPO `3,277` 秒 + DPO `109` 秒，见 [logs/l5_hybrid.log](logs/l5_hybrid.log)；评测约 5 分钟，见 [EXPERIMENT-REPORT.md](EXPERIMENT-REPORT.md#timing-a100-80gb)） |
 | 5 | Azure A100 虚拟机 | 可选：运行独立 DPO、推理对比或 `Agent-Lighting/` 数学 GRPO | `python inference_aipc_sft.py --model checkpoints/aipc_dpo_v1.4 --compare` 或 `cd Agent-Lighting && python train_math_agent_vllm.py` | 推理：未记录；数学 GRPO：2 至 3 小时 |
+
+第 3 步以及第 4 步中的 GRPO 和 DPO 部分是训练器记录的 `train_runtime`（[logs/sft_train_v2.log](logs/sft_train_v2.log)、[logs/l5_hybrid.log](logs/l5_hybrid.log)），其余时间是首次运行的估计，不是实测。
 
 前置条件：
 
