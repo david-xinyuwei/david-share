@@ -31,7 +31,7 @@ The tests need no sign-in and no network. [`tests/test_offline.py`](../tests/tes
 | `test_every_run_was_blocked` | each run ends with HTTP 429 and `budget_exceeded`, and the requests after the block are rejected too |
 | `test_overshoot_is_at_most_two_requests` | usage past the budget is at most twice the cost of one spending request |
 | `test_one_alert_per_request_past_threshold` | the alert events of each run equal its admitted requests at or past 80 % |
-| `test_uncovered_deployment_is_not_affected` | the control request after each block got HTTP 200 without budget headers |
+| `test_uncovered_deployment_is_not_affected` | the 3 control requests to `gpt-4.1-mini`, sent after the blocks of runs 1, 3 and 3b, got HTTP 200 without budget headers |
 | `test_bill_tokens_match_metrics` | uncached plus cached input meters equal the input metric, the output meter the output metric |
 | `test_estimate_is_tokens_times_price` | THR979's estimate equals input tokens × input price + output tokens × output price |
 | `test_pages_quote_the_summary` | both READMEs quote each run's blocked request, usage counted and percentage past the budget as the summary has them |

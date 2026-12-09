@@ -98,7 +98,7 @@ Ignite 2026 上，微软把 Microsoft Foundry 的成本管理讲成三件事：�
 
 我们在门户 **Create cost control** 表单里的设置：80% 发告警到 Event Grid 主题，100% 拦截，用量数据记到 Application Insights。表单上方的部分设定只管一个部署、金额预算 0.05 美元、每日重置（[表单截图](images/ui_create_budget.png)）。
 
-<img src="images/console_run1_block.png" width="900" alt="第 1 轮脚本的控制台：第 1 到 40 个请求返回 HTTP 200，每个都显示 budget-state normal，调用前剩余预算从 0.05 美元降到 0.0021 美元；第 41 个请求返回 HTTP 429 BLOCKED，x-ms-budget-cause budget_exceeded，type Cost，reset 2026-11-29T00:00:00Z，Retry-After 30；之后三个请求也被拦；不受管的部署 gpt-4.1-mini 返回 200，没有预算响应头。">
+<img src="images/console_run1_block.png" width="900" alt="第 1 轮脚本的控制台：第 1 到 40 个请求返回 HTTP 200，每个都显示 budget-state normal，调用前剩余预算从 0.05 美元降到 0.0021 美元；第 41 个请求返回 HTTP 429 BLOCKED，x-ms-budget-cause budget_exceeded，type Cost，reset 2026-11-29T00:00:00Z，Retry-After 30；标题“B2. Three more requests after the block, 10 s apart”下，第 42 个请求也被拦，截图到此为止。">
 
 第 1 轮脚本的输出：每个请求一行，带 cost control 自己的计数 `x-ms-available-pre-call-budget`，每个请求减少 0.0013 美元，直到第 41 个请求被拦。
 
@@ -129,8 +129,8 @@ retry-after: 30
 要看的点：
 
 - **调用前剩余预算大于零就放行，放行后跑完。** 每轮最后两个放行的请求看到的调用前剩余预算相同（第 1 轮两次都是 0.0020556 美元，第 2 轮 0.000428 美元，第 3 轮 0.0018156 美元）：响应头还没算上前一个请求。这种情况在第 1、2、3、3b 轮分别出现 9、3、7、1 次。所以最多有两个约 0.0013 美元的请求越线，用量最多超出预算 3.57%。Learn 的一般说法相同：越过阈值的那个请求会跑完。
-- **拦截立即生效，一直持续到重置。** 每次拦截后再隔 10 秒发的三个请求也被拒，耗时 1.31 到 3.3 秒。`retry-after: 30` 不代表 30 秒后预算回来了；`x-ms-budget-window-reset` 给出下一次重置时间，UTC 零点。
-- **只拦受管的部署。** 每次拦截后紧接着发给 `gpt-4.1-mini` 的请求返回 HTTP 200，也不带预算响应头。
+- **拦截立即生效，一直持续到重置。** 第 1、3、3b 轮拦截后再隔 10 秒发的三个请求也被拒，耗时 1.31 到 3.3 秒；第 2 轮拦截后没有再发请求，改为读告警队列。`retry-after: 30` 不代表 30 秒后预算回来了；`x-ms-budget-window-reset` 给出下一次重置时间，UTC 零点。
+- **只拦受管的部署。** 第 1、3、3b 轮在这三个请求之后紧接着发给 `gpt-4.1-mini` 的请求返回 HTTP 200，也不带预算响应头。
 - **`x-ms-budget-state` 直到拦截前都是 `normal`**，越过 80% 告警阈值的请求也一样；被拦的请求上是 `degraded`。
 
 ### 结果 4：越过阈值的每个请求都有告警；投递失败的晚到 71 分钟
@@ -174,7 +174,7 @@ retry-after: 30
 | REST API `PATCH` 把预算从 0.06 美元改为 0.07 美元 | 11 月 29 日 05:10:10 | 17 秒后，仍被拦 | 28 秒后，放行，剩余 0.0092244 美元 |
 | 每日重置 | 11 月 29 日 00:00 | — | 第 3 轮第一个请求看到完整的 0.06 美元 |
 
-<img src="images/ui_after_portal_edit.png" width="900" alt="改完之后的 Foundry 门户：提示 Cost control updated，最多可能要 15 分钟才开始执行；列表里 finops-ui-usd-1128 为每天 0.06 美元；详情窗格显示预算 0.06 美元、每日、重置时间 8:00 AM GMT+8、80% 告警和 100% 拦截。灰框遮住了资源名。">
+<img src="images/ui_after_portal_edit.png" width="900" alt="改完之后的 Foundry 门户：列表里 finops-ui-usd-1128 为每天 0.06 美元，finops-test-block 为每天 3,000 个 token；finops-ui-usd-1128 的详情窗格显示模型部署 finops-cc-test、预算 0.06 美元、每日、重置时间 8:00 AM GMT+8、按资源计预算、80% 告警和 100% 拦截，当天还没有用量。灰框遮住了资源名。">
 
 改为 0.06 美元之后的门户，2026 年 11 月 29 日 00:08（UTC+8）（Learn：改动在 15 分钟内生效）。详情窗格按本地时间显示重置时间 8:00 AM GMT+8，即 UTC 零点。
 

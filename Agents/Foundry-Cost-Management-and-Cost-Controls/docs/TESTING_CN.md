@@ -31,7 +31,7 @@ python -m unittest discover -s tests -v
 | `test_every_run_was_blocked` | 每一轮都以 HTTP 429 和 `budget_exceeded` 结束，拦截之后的请求也被拒 |
 | `test_overshoot_is_at_most_two_requests` | 超出预算的用量不超过一个花钱请求费用的两倍 |
 | `test_one_alert_per_request_past_threshold` | 每一轮的告警事件数等于达到或越过 80% 的放行请求数 |
-| `test_uncovered_deployment_is_not_affected` | 每次拦截后的对照请求返回 HTTP 200，不带预算响应头 |
+| `test_uncovered_deployment_is_not_affected` | 第 1、3、3b 轮拦截后发给 `gpt-4.1-mini` 的 3 个对照请求返回 HTTP 200，不带预算响应头 |
 | `test_bill_tokens_match_metrics` | 未缓存加缓存的输入计费项等于输入指标，输出计费项等于输出指标 |
 | `test_estimate_is_tokens_times_price` | THR979 的估算等于输入 token × 输入单价 + 输出 token × 输出单价 |
 | `test_pages_quote_the_summary` | 两个 README 引用的每轮被拦请求、已计用量和超出百分比与汇总一致 |

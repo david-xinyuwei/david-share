@@ -98,7 +98,7 @@ How Microsoft describes it: the figure of the Microsoft Learn page [Cost control
 
 Our cost control in the portal's **Create cost control** form: send an alert at 80 % to an Event Grid topic, block usage at 100 %, record usage data in Application Insights. Above these fields it applies to one deployment with a spending budget of $0.05, reset daily ([form](images/ui_create_budget.png)).
 
-<img src="images/console_run1_block.png" width="900" alt="Console of the run-1 script: requests 1 to 40 answered with HTTP 200, each with budget-state normal and the pre-call budget left falling from 0.05 to 0.0021 dollars; request 41 answered HTTP 429 BLOCKED with x-ms-budget-cause budget_exceeded, type Cost, reset 2026-11-29T00:00:00Z, Retry-After 30; three more requests also blocked; the deployment gpt-4.1-mini, not covered, answered 200 without budget headers.">
+<img src="images/console_run1_block.png" width="900" alt="Console of the run-1 script: requests 1 to 40 answered with HTTP 200, each with budget-state normal and the pre-call budget left falling from 0.05 to 0.0021 dollars; request 41 answered HTTP 429 BLOCKED with x-ms-budget-cause budget_exceeded, type Cost, reset 2026-11-29T00:00:00Z, Retry-After 30; under the heading Three more requests after the block, 10 s apart, request 42 is also blocked, and the capture ends there.">
 
 Run 1 as our script printed it: one line per request with the cost control's own count, `x-ms-available-pre-call-budget`, falling by $0.0013 a request until request #41 was blocked.
 
@@ -129,8 +129,8 @@ retry-after: 30
 What to look at:
 
 - **A request is admitted while the pre-call budget is above zero, and it then runs to the end.** The last two admitted requests of each run showed the same pre-call budget (run 1: $0.0020556 both times; run 2: $0.000428; run 3: $0.0018156): the header did not yet include the previous request, which happened 9, 3, 7 and 1 times in runs 1, 2, 3 and 3b. So up to two requests of about $0.0013 ran past the line, and usage ended up to 3.57 % over the budget. Learn says the same in general terms: the request that crosses the threshold completes.
-- **The block is immediate and lasts until the reset.** The three requests sent 10 s apart after each block were also rejected, in 1.31 s to 3.3 s. `retry-after: 30` does not mean the budget is back after 30 s; `x-ms-budget-window-reset` gives the next reset at 00:00 UTC.
-- **Only the covered deployment is blocked.** The request to `gpt-4.1-mini`, sent right after each block, was answered with HTTP 200 and carried no budget headers.
+- **The block is immediate and lasts until the reset.** In runs 1, 3 and 3b, the three requests sent 10 s apart after the block were also rejected, in 1.31 s to 3.3 s; run 2 sent no request after its block and read the alert queue instead. `retry-after: 30` does not mean the budget is back after 30 s; `x-ms-budget-window-reset` gives the next reset at 00:00 UTC.
+- **Only the covered deployment is blocked.** In runs 1, 3 and 3b, the request to `gpt-4.1-mini`, sent right after those three, was answered with HTTP 200 and carried no budget headers.
 - **`x-ms-budget-state` stayed `normal` up to the block**, also for requests past the 80 % alert threshold, and was `degraded` on the blocked request.
 
 ### Result 4: alerts arrive for every request past the threshold; failed ones came 71 minutes later
@@ -174,7 +174,7 @@ What to look at:
 | Budget $0.06 → $0.07, REST API `PATCH` | 29 Nov 05:10:10 | 17 s later, still blocked | 28 s later, admitted with $0.0092244 left |
 | Daily reset | 29 Nov 00:00 | — | the first request of run 3 saw the full $0.06 |
 
-<img src="images/ui_after_portal_edit.png" width="900" alt="Foundry portal after the edit: the message Cost control updated, it can take up to 15 minutes to start enforcing; the list shows finops-ui-usd-1128 with 0.06 dollars per day; the details pane shows budget 0.06 dollars, daily, resets at 8:00 AM GMT+8, 80 percent alert and 100 percent block. Grey boxes cover the resource name.">
+<img src="images/ui_after_portal_edit.png" width="900" alt="Foundry portal after the edit: the list shows finops-ui-usd-1128 with 0.06 dollars per day and finops-test-block with 3,000 tokens per day; the details pane of finops-ui-usd-1128 shows the model deployment finops-cc-test, budget 0.06 dollars, daily, resets at 8:00 AM GMT+8, budget per resource, 80 percent alert and 100 percent block, and no usage yet this day. Grey boxes cover the resource names.">
 
 The portal after the edit to $0.06, 29 November 2026 00:08 UTC+8 (Learn: changes take effect within 15 minutes). The details pane gives the reset in local time, 8:00 AM GMT+8, which is 00:00 UTC.
 
