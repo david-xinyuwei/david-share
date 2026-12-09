@@ -279,7 +279,7 @@ In `auth-1`, `create-query-identity.sh` created a workspace-only `Log Analytics 
 <!-- END GENERATED: results -->
 
 **Limits.**
-- Only a one-GPU VM was measured; your 8-GPU VMs and a 20-VM rollout were not. Scale-set listing and parallel onboarding ran only against a stand-in `az`. Run the step 3 preflight first.
+- Only a one-GPU VM was measured; your 8-GPU VMs and a multi-VM rollout were not. Scale-set listing and parallel onboarding ran only against a stand-in `az`. Run the step 3 preflight first.
 - Process owners and job IDs are read once per minute: a job that exits mid-minute leaves that minute busy but possibly unattributed.
 - The AML submitter comes from the Azure Activity log: in `jobs-1` it reached the workspace a median of 363 s and at most 538 s after submission, against a median ingestion delay of 83 s for GPU rows.
 - Allocated hours come from the agent heartbeat, not your bill; reconcile with Cost Management.
