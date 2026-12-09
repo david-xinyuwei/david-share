@@ -10,7 +10,7 @@
 |---|---|---|---|---|
 | 离线测试 | `python -m unittest discover -s tests -v` | 仅需 Python 3 标准库 | 两个 `.ipynb` 均为合法 JSON；所有代码 cell（注释掉 `!`/`%` Jupyter magic 行后）及 `train-task.md` 中的两段 Python 代码都通过 `ast.parse` 语法检查；README 引用的每一项损失、步数、可训练参数量、mAP、adapter 体积和推理输出均与保存的 Notebook 输出、`train-task.md` 和 `docs/EXPLANATION_CN.md` 一致；`annotation_to_od_style` 能把 `[x1, y1, w, h]` 转为 `<loc ...>` 字符串；所有书中引用的文件名和本地图片均存在 | Hugging Face 或 Roboflow 下载正常、当前版本依赖下 GPU 训练能收敛，或 `transformers>=4.50` 下能加载模型并调用 `.generate()` |
 | 全量微调 Notebook | 在 Jupyter 中运行 `Florence_2_Full_Fine_tunning.ipynb` | 1 块 CUDA GPU（实测 H100 NVL 94 GB 与 A100 80 GB）、Hugging Face 访问、`transformers<4.50` | `microsoft/Florence-2-large-ft` 在 `HuggingFaceM4/DocumentVQA` 上完成 1 个 epoch 训练，并在修补 `vision_config.model_type = 'davit'` 后重新加载 `/root/models/florence2` 完成 DocVQA 推理 | DocVQA ANLS 基准准确率（Notebook 中未计算） |
-| LoRA 目标检测 Notebook | 在 Jupyter 或 Colab 中运行 `Florence2_LoRA_ObjectDetection.ipynb` | 1 块 CUDA GPU（实测 A100 80 GB）、Hugging Face Token、Roboflow API Key、`transformers<4.50` | `microsoft/Florence-2-base-ft` 挂接 LoRA（`r=8`，`0.7076%` 可训练参数）在 `box-versus-wheel-auto-dataset` v5 上训练 30 个 epoch，通过 `supervision` 计算验证集 mAP，并通过 `PeftModel` 重新加载推理 | 12 张验证图之外或其他自定义类别的泛化表现 |
+| LoRA 目标检测 Notebook | 在 Jupyter 或 Colab 中运行 `Florence2_LoRA_ObjectDetection.ipynb` | 1 块 CUDA GPU（实测 A100 80 GB）、Hugging Face Token、Roboflow API Key、`transformers<4.50` | `microsoft/Florence-2-base-ft` 挂接 LoRA（`r=8`，`0.7076%` 可训练参数）在 `box-versus-wheel-auto-dataset` v5 上训练 30 个 epoch，通过 `supervision` 计算验证集 mAP，并通过 `PeftModel` 重新加载推理 | 第 5 版的 12 张验证图（[Roboflow Universe](https://universe.roboflow.com/marcelo-rovai-riila/box-versus-wheel-auto-dataset/dataset/5)）之外或其他自定义类别的泛化表现 |
 
 ## 离线测试
 

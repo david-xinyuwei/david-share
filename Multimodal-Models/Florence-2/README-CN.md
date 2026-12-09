@@ -9,7 +9,7 @@
 
 ## 目的
 
-计算机视觉团队通常需要为图像描述、目标检测、短语定位和 OCR 分别维护独立模型；碰到领域文档问答或自定义目标类别时，还得另起一套训练管线。本目录是《边缘侧AI小模型训练、优化与部署》（机械工业出版社，2026）第 4 章（§4.3 与 §4.3.3）的配套项目，实测微软 **Florence-2**（0.23B 参数的 `Florence-2-base-ft` 与 0.77B 参数的 `Florence-2-large-ft`）在零样本推理、全量微调、LoRA 微调与自定义任务提示词训练上的表现，回答 4 个问题：
+计算机视觉团队通常需要为图像描述、目标检测、短语定位和 OCR 分别维护独立模型；碰到领域文档问答或自定义目标类别时，还得另起一套训练管线。本目录是《边缘侧AI小模型训练、优化与部署》（机械工业出版社，2026）[第 4 章（§4.3 与 §4.3.3）](../../Code-of-Book-Edge-AI/Chapter4-Fine-Tuning/README-CN.md#书中代码清单与项目副本)的配套项目，实测微软 **Florence-2**（0.23B 参数的 `Florence-2-base-ft` 与 0.77B 参数的 `Florence-2-large-ft`）在零样本推理、全量微调、LoRA 微调与自定义任务提示词训练上的表现，回答 4 个问题：
 
 1. 仅靠任务提示词，`microsoft/Florence-2-large-ft` 能完成哪些零样本视觉任务？占用多少 GPU 显存？
 2. 在 `HuggingFaceM4/DocumentVQA` 上全量微调 1 个 epoch，损失、耗时和 GPU 显存是多少？
@@ -42,7 +42,7 @@
 
 ### 结果 1：零样本视觉任务在 H100 NVL 上显存占用不超过 11,217 MiB
 
-这组测试截至 2024 年 7 月 6 日跑完，在单卡 `NVIDIA H100 NVL`（驱动 535.183.01、CUDA 12.2、Python 3.10）上，以 `max_new_tokens=1024`、`do_sample=False`、`num_beams=3` 测试 `microsoft/Florence-2-large-ft`（0.77B），覆盖 5 类视觉任务的 9 个提示词。按 float32 估算，加载模型需要 3.46 GB（`images/2.png` 是显存估算表，不是 `nvidia-smi` 读数，表里还列出用 Adam 训练需要 13.83 GB）；跑完全部零样本测试后显存占用 11,217 MiB / 95,830 MiB（Python 进程 11,052 MiB，`images/gpu.jpg`）。
+这组测试截至 2024 年 7 月 6 日跑完，在单卡 `NVIDIA H100 NVL`（驱动 535.183.01、CUDA 12.2，Python 版本未记录）上，以 `max_new_tokens=1024`、`do_sample=False`、`num_beams=3` 测试 `microsoft/Florence-2-large-ft`（0.77B），覆盖 5 类视觉任务的 9 个提示词。按 float32 估算，加载模型需要 3.46 GB（`images/2.png` 是显存估算表，不是 `nvidia-smi` 读数，表里还列出用 Adam 训练需要 13.83 GB）；跑完全部零样本测试后显存占用 11,217 MiB / 95,830 MiB（Python 进程 11,052 MiB，`images/gpu.jpg`）。
 
 | 任务类别 | 测试提示词 | 实测输出摘要（截至 2024 年 7 月 6 日跑完） | 完整示例 |
 |---|---|---|---|
@@ -105,7 +105,7 @@ NameError: name 'shutil' is not defined
 | LoRA 运行指标（2025 年 3 月 17 日，`Florence2_LoRA_ObjectDetection.ipynb`） | 实测记录 |
 |---|---|
 | 可训练参数 / 总参数 | 1,929,928 / 272,733,896（`0.7076%`；旧 README 对比表估算为 `~0.5%`） |
-| 训练配置 | `batch_size=2`（68 个训练批、6 个验证批 / 12 张验证图），30 个 epoch，`lr=5e-6`，`AdamW` |
+| 训练配置 | `batch_size=2`（68 个训练批、6 个验证批 / 12 张验证图，即 [Roboflow Universe](https://universe.roboflow.com/marcelo-rovai-riila/box-versus-wheel-auto-dataset/dataset/5) 上第 5 版的验证集），30 个 epoch，`lr=5e-6`，`AdamW` |
 | 训练耗时 | 每训练 epoch 约 18 秒（循环约 9 分钟）；整本 Notebook 从 14:09:44 到 14:41:25 UTC 共约 32 分钟 |
 | 训练损失（Epoch 1 -> Epoch 30） | 6.3805 -> 1.4797（Epoch 25 达到最低 1.4554） |
 | 验证损失（Epoch 1 -> 最低 -> Epoch 30） | 4.9283 -> 1.8690（Epoch 16 最低）-> 1.8783 |
@@ -129,7 +129,7 @@ map50: 0.95
 map75: 0.93
 ```
 
-局限：mAP 仅基于 2 个类别（`box` 和 `wheel`）的 12 张验证图计算，且所有预测框的置信度均设为 `1.0`；LoRA 训练期间的 GPU 峰值显存未记录。
+局限：mAP 仅基于第 5 版验证集（[Roboflow Universe](https://universe.roboflow.com/marcelo-rovai-riila/box-versus-wheel-auto-dataset/dataset/5)）中 2 个类别（`box` 和 `wheel`）的 12 张验证图计算，且所有预测框的置信度均设为 `1.0`；LoRA 训练期间的 GPU 峰值显存未记录。
 
 ### 结果 4：自定义任务提示词 BIRD_OD 在 7 个 epoch 内收敛
 
@@ -191,6 +191,8 @@ Training Epoch 7/7: 100%|██████████| 144/144 [00:40<00:00,  
 | 3 | GPU 主机（H100 NVL 或 A100 80 GB） | 运行 DocumentVQA 全量微调 | `jupyter notebook Florence_2_Full_Fine_tunning.ipynb` | 约 3 小时（H100 NVL 2:54；A100 80 GB 3:02） |
 | 4 | GPU 主机或 Colab（实测 A100 80 GB） | 运行 LoRA 目标检测微调与 mAP 评估 | `jupyter notebook Florence2_LoRA_ObjectDetection.ipynb` | 约 32 分钟（2025 年 3 月 17 日实测） |
 | 5 | GPU 主机（可选） | 运行 [`train-task.md`](train-task.md) 中的自定义 `<BIRD_OD>` 微调脚本 | 将 `train-task.md` 中的 Train Code 保存为 `train_bird_od.py` 并运行 `python train_bird_od.py` | 约 5.5 分钟（7 个 epoch） |
+
+第 1 步的离线测试在 2026 年 12 月 8 日实测不到 1 秒，第 3 到 5 步的时间取自保存的运行记录（见[耗时与费用](#耗时与费用)）；第 1 步写的 1 分钟包含克隆代码，是估计，不是实测。
 
 前置条件：
 

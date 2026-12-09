@@ -9,7 +9,7 @@ Author: Xinyu Wei · [中文](README-CN.md)
 
 ## Purpose
 
-Computer vision teams often maintain separate models for image captioning, object detection, phrase grounding, and OCR, then rebuild training pipelines when they need domain-specific document VQA or custom object classes. This companion folder for *Edge-Side AI: Training, Optimizing and Deploying Small Models* (China Machine Press, 2026), Chapter 4 (§4.3 and §4.3.3), evaluates Microsoft **Florence-2** (`Florence-2-base-ft` at 0.23B parameters and `Florence-2-large-ft` at 0.77B parameters) across zero-shot inference, full fine-tuning, LoRA fine-tuning, and custom task-prompt training to answer 4 questions:
+Computer vision teams often maintain separate models for image captioning, object detection, phrase grounding, and OCR, then rebuild training pipelines when they need domain-specific document VQA or custom object classes. This companion folder for *Edge-Side AI: Training, Optimizing and Deploying Small Models* (China Machine Press, 2026), [Chapter 4 (§4.3 and §4.3.3)](../../Code-of-Book-Edge-AI/Chapter4-Fine-Tuning/README.md#book-listings-and-project-snapshots), evaluates Microsoft **Florence-2** (`Florence-2-base-ft` at 0.23B parameters and `Florence-2-large-ft` at 0.77B parameters) across zero-shot inference, full fine-tuning, LoRA fine-tuning, and custom task-prompt training to answer 4 questions:
 
 1. Which zero-shot vision tasks does `microsoft/Florence-2-large-ft` handle through prompt tokens alone, and how much GPU memory does it take?
 2. What loss, training time, and GPU memory result from 1 epoch of full fine-tuning on `HuggingFaceM4/DocumentVQA`?
@@ -42,7 +42,7 @@ Where they come from: Result 1 and the A100 80 GB portion of Result 2 come from 
 
 ### Result 1: Zero-shot CV tasks run within 11,217 MiB on H100 NVL
 
-In tests finished by 6 July 2024 on 1 × `NVIDIA H100 NVL` (Driver 535.183.01, CUDA 12.2, Python 3.10), `microsoft/Florence-2-large-ft` (0.77B) was evaluated with `max_new_tokens=1024`, `do_sample=False`, and `num_beams=3` across 9 prompt tokens spanning 5 task families. Loading the model was estimated at 3.46 GB in float32 (`images/2.png` is an estimate table, not an `nvidia-smi` reading; it also lists 13.83 GB for training with Adam); after finishing all zero-shot tests, VRAM usage stood at 11,217 MiB of 95,830 MiB (`11,052 MiB` Python process, `images/gpu.jpg`).
+In tests finished by 6 July 2024 on 1 × `NVIDIA H100 NVL` (Driver 535.183.01, CUDA 12.2; the Python version is not recorded), `microsoft/Florence-2-large-ft` (0.77B) was evaluated with `max_new_tokens=1024`, `do_sample=False`, and `num_beams=3` across 9 prompt tokens spanning 5 task families. Loading the model was estimated at 3.46 GB in float32 (`images/2.png` is an estimate table, not an `nvidia-smi` reading; it also lists 13.83 GB for training with Adam); after finishing all zero-shot tests, VRAM usage stood at 11,217 MiB of 95,830 MiB (`11,052 MiB` Python process, `images/gpu.jpg`).
 
 | Task family | Prompt tokens tested | Sample output from the tests finished by 6 July 2024 | Full examples |
 |---|---|---|---|
@@ -105,7 +105,7 @@ On 17 March 2025 on 1 × `NVIDIA A100 80GB PCIe` (81,920 MiB, Driver 560.35.05, 
 | LoRA run metric (17 March 2025, `Florence2_LoRA_ObjectDetection.ipynb`) | Recorded value |
 |---|---|
 | Trainable / total parameters | 1,929,928 / 272,733,896 (`0.7076%`; earlier README summary approximated `~0.5%`) |
-| Training setup | `batch_size=2` (68 train batches, 6 validation batches / 12 validation images), 30 epochs, `lr=5e-6`, `AdamW` |
+| Training setup | `batch_size=2` (68 train batches, 6 validation batches / 12 validation images, the version 5 valid split on [Roboflow Universe](https://universe.roboflow.com/marcelo-rovai-riila/box-versus-wheel-auto-dataset/dataset/5)), 30 epochs, `lr=5e-6`, `AdamW` |
 | Duration | ~18 s per training epoch (~9 min loop); 32 min notebook wall time (14:09:44 to 14:41:25 UTC) |
 | Training loss (Epoch 1 -> Epoch 30) | 6.3805 -> 1.4797 (minimum 1.4554 at Epoch 25) |
 | Validation loss (Epoch 1 -> min -> Epoch 30) | 4.9283 -> 1.8690 (minimum at Epoch 16) -> 1.8783 |
@@ -129,7 +129,7 @@ map50: 0.95
 map75: 0.93
 ```
 
-Limits: mAP was measured on 12 validation images from 2 classes (`box` and `wheel`) with `confidence=1.0` assigned uniformly to predicted boxes; peak GPU VRAM during LoRA training was not recorded.
+Limits: mAP was measured on the 12 validation images of version 5 ([Roboflow Universe](https://universe.roboflow.com/marcelo-rovai-riila/box-versus-wheel-auto-dataset/dataset/5)) from 2 classes (`box` and `wheel`) with `confidence=1.0` assigned uniformly to predicted boxes; peak GPU VRAM during LoRA training was not recorded.
 
 ### Result 4: Custom task-prompt fine-tuning learns BIRD_OD in 7 epochs
 
@@ -191,6 +191,8 @@ Follow these steps to verify the repository offline and reproduce the zero-shot 
 | 3 | GPU VM (H100 NVL or A100 80 GB) | run DocumentVQA full fine-tuning | `jupyter notebook Florence_2_Full_Fine_tunning.ipynb` | ~3 hours (2:54 on H100 NVL; 3:02 on A100 80 GB) |
 | 4 | GPU VM or Colab (A100 80 GB tested) | run LoRA object detection fine-tuning and mAP evaluation | `jupyter notebook Florence2_LoRA_ObjectDetection.ipynb` | ~32 minutes (17 March 2025 run) |
 | 5 | GPU VM (optional) | run custom `<BIRD_OD>` fine-tuning script from [`train-task.md`](train-task.md) | save Train Code from `train-task.md` as `train_bird_od.py` and run `python train_bird_od.py` | ~5.5 minutes (7 epochs) |
+
+The offline tests of step 1 took under 1 second on 8 December 2026, and the times of steps 3 to 5 come from the saved runs (see [Time and cost](#time-and-cost)); the 1 minute given for step 1 includes the clone and is an estimate, not a measurement.
 
 Prerequisites:
 
