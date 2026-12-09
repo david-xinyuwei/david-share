@@ -17,7 +17,7 @@
 
 3 个问题的答案在[实现效果](#实现效果)。四篇原稿的完整技术正文（全部 6 张总览图、35 张原稿细节图、表格、源码引用与推导）放在 [`docs/EXPLANATION_CN.md`](docs/EXPLANATION_CN.md)；两个并入章节原样保留在 [`Benchmark-Contamination-Detection/`](Benchmark-Contamination-Detection/) 和 [`LLM-Judgment/`](LLM-Judgment/)。运行离线校验或复现 GPU 脚本见[操作步骤](#操作步骤)和 [`docs/TESTING_CN.md`](docs/TESTING_CN.md)。
 
-<img src="images/m03_fig1_four_gates.png" width="900" alt="从配置到结论的四道证据门：第 1 道门 Configuration Present（配置已写），第 2 道门 Execution Succeeded（HTTP 200、任务完成、非空输出），第 3 道门 Semantic Fidelity（真实执行了预期的 kernel、codec、采样或 RL 闭环），第 4 道门 Conclusion Valid（基线、对照、分母与边界均成立）。下方对应 4 篇原稿：原稿 #3 对应第 2 至 4 道门，原稿 #6 对应第 2 至 3 道门，原稿 #7 对应第 3 至 4 道门，原稿 #12 对应第 4 道门。">
+<img src="images/m03_fig1_four_gates.png" width="900" alt="四道门：过了一道不能证明下一道（Four Gates: One Pass Cannot Certify the Next）。四个方框用箭头相连：1 Configured（解析器接受设置），2 Executed（进程、请求或任务结束），3 Semantic Match（目标算法实际运行），4 Valid Conclusion（方法与分母相符）。下方每道门各有一个例子：Config says INT8；Service returns tokens；Non-greedy path runs；A/B and denominator align。底部一行：HTTP 200、Job Succeeded、非空输出和润色过的报告都只是阶段证据。">
 
 图里画的是 [`docs/EXPLANATION_CN.md`](docs/EXPLANATION_CN.md) 贯穿全文的四道证据门模型。第 1 道门（配置存在）和第 2 道门（运行成功）只是第 3 道门（算法语义保真）与第 4 道门（结论成立）的前置条件。这是作者绘制的原创解释图。
 
