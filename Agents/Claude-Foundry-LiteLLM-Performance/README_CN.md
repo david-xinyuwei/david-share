@@ -338,7 +338,7 @@ Claude 的 [effort 文档](https://platform.claude.com/docs/en/build-with-claude
 
 | 阶段 | 运行位置 | 实测耗时 | 按目录价计算的费用 |
 |---|---|---|---|
-| 第 1 步：四条 `--check` 命令和 63 个单元测试 | Windows，Python 3.13.17 | 不到 25 秒：2026-12-09 运行两次，分别为 21.6 秒和 21.7 秒 | 不产生 Azure 费用 |
+| 第 1 步：四条 `--check` 命令和 63 个单元测试 | Windows，Python 3.13.17 | 2026-12-09 运行 3 次，分别用了 21.1 到 25.2 秒（[docs/TESTING_CN.md](docs/TESTING_CN.md)） | 不产生 Azure 费用 |
 | 网关部署：三个 Foundry 部署和 Container Apps 上的 LiteLLM | Azure 配置工作机；Foundry 资源和 Container Apps 都在 East US 2 | 未记录 | 未记录 |
 | 客户端准备：安装依赖、重建 12 道题输入、验证一组缓存对照 | Linux 测量客户端 | 未记录 | 未记录 |
 | ACA 矩阵，650 次请求，2026-10-26 至 10-27（结果 2） | 客户端 VM `Standard_D4s_v5`、Container Apps 上的 LiteLLM（1 个副本，2 vCPU，4 GiB）和 Foundry 资源，都在 East US 2 | 从启动（23:04 UTC）到 `COMPLETED`（08:37 UTC）共 9 小时 32 分钟，其中有两段暂停没有发出请求，分别为 164 分钟和 39 分钟 | 模型 token $76.17；客户端 VM 和 Container Apps 未记录 |
@@ -352,7 +352,7 @@ Claude 的 [effort 文档](https://platform.claude.com/docs/en/build-with-claude
 
 | 顺序 | 在哪里 | 做什么 | 命令 | 大约用时 |
 |---|---|---|---|---|
-| 1 | 本机（Windows 或 Linux） | 稀疏检出本目录并运行全部离线检查和 63 个单元测试 | `git clone --sparse`、`python -B -m unittest discover -s tests -v` | 约 20 秒 |
+| 1 | 本机（Windows 或 Linux） | 稀疏检出本目录并运行全部离线检查和 63 个单元测试 | `git clone --sparse`、`python -B -m unittest discover -s tests -v` | 检查和测试 21–25 秒，克隆和安装未计时（[docs/TESTING_CN.md](docs/TESTING_CN.md)） |
 | 2 | Azure 配置工作机 | 若尚未部署网关，先准备 Foundry 和 ACA LiteLLM | 按[网关部署](docs/TESTING_CN.md#gateway-setup)第 1–4 步 | 未记录 |
 | 3 | Linux 测量客户端 | 安装依赖并重建通过哈希校验的 12 道题输入 | `python -B gateway-cache/build_swebench_problems.py --manifest data/gateway-cache-problems.json --out "$WORK/problems.json"` | 未记录 |
 | 4 | 同一 Linux 客户端 | 配置 HTTPS 网关地址，私下输入入口密钥 | `export GATEWAY_URL=...`、`read -r -s -p ... CLAUDE_GATEWAY_KEY` | 未记录 |

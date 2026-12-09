@@ -338,7 +338,7 @@ The 2026-10-26 runs cost $67.85 at list prices. Their records are in [`evidence/
 
 | Stage | Where it ran | Time measured | Cost at list price |
 |---|---|---|---|
-| Step 1: four `--check` commands and 63 unit tests | Windows, Python 3.13.17 | Under 25 seconds: 21.6 s and 21.7 s in two runs on 2026-12-09 | No Azure charge |
+| Step 1: four `--check` commands and 63 unit tests | Windows, Python 3.13.17 | 21.1 s to 25.2 s in 3 runs on 2026-12-09 ([docs/TESTING.md](docs/TESTING.md)) | No Azure charge |
 | Gateway setup: three Foundry deployments and LiteLLM on Container Apps | Azure configuration workstation; Foundry resource and Container Apps in East US 2 | Not recorded | Not recorded |
 | Client setup: install, rebuild the 12-problem input, check one cache pair | Linux measurement client | Not recorded | Not recorded |
 | ACA matrix, 650 requests, 2026-10-26 to 10-27 (Result 2) | Client VM `Standard_D4s_v5`, LiteLLM on Container Apps (1 replica, 2 vCPU, 4 GiB) and the Foundry resource, all in East US 2 | 9 h 32 min from start (23:04 UTC) to `COMPLETED` (08:37 UTC), including two pauses of 164 and 39 minutes with no request sent | Model tokens $76.17; client VM and Container Apps not recorded |
@@ -352,7 +352,7 @@ Where these come from: the start, resume and `COMPLETED` times of the 650-reques
 
 | Order | Where | What | Command | Takes about |
 |---|---|---|---|---|
-| 1 | Local workstation (Windows or Linux) | Clone this folder and run all offline checks and 63 unit tests | `git clone --sparse`, `python -B -m unittest discover -s tests -v` | about 20 seconds |
+| 1 | Local workstation (Windows or Linux) | Clone this folder and run all offline checks and 63 unit tests | `git clone --sparse`, `python -B -m unittest discover -s tests -v` | 21–25 seconds for the checks and tests; clone and install not timed ([docs/TESTING.md](docs/TESTING.md)) |
 | 2 | Azure configuration workstation | Prepare Foundry and ACA LiteLLM if you do not have a gateway yet | See [gateway setup](docs/TESTING.md#gateway-setup) steps 1–4 | not recorded |
 | 3 | Linux measurement client | Install dependencies and rebuild the hash-checked 12-problem input | `python -B gateway-cache/build_swebench_problems.py --manifest data/gateway-cache-problems.json --out "$WORK/problems.json"` | not recorded |
 | 4 | Same Linux client | Supply the HTTPS gateway origin and private key | `export GATEWAY_URL=...`, `read -r -s -p ... CLAUDE_GATEWAY_KEY` | not recorded |

@@ -1262,14 +1262,14 @@ def gateway_steps(chinese):
     return "\n\n".join([
         tr(chinese,
             "| Order | Where | What | Command | Takes about |\n|---|---|---|---|---|\n"
-            "| 1 | Local workstation (Windows or Linux) | Clone this folder and run all offline checks and 63 unit tests | `git clone --sparse`, `python -B -m unittest discover -s tests -v` | about 20 seconds |\n"
+            "| 1 | Local workstation (Windows or Linux) | Clone this folder and run all offline checks and 63 unit tests | `git clone --sparse`, `python -B -m unittest discover -s tests -v` | 21–25 seconds for the checks and tests; clone and install not timed ([docs/TESTING.md](docs/TESTING.md)) |\n"
             f"| 2 | Azure configuration workstation | Prepare Foundry and ACA LiteLLM if you do not have a gateway yet | See [gateway setup](docs/TESTING{suffix}.md#gateway-setup) steps 1–4 | not recorded |\n"
             "| 3 | Linux measurement client | Install dependencies and rebuild the hash-checked 12-problem input | `python -B gateway-cache/build_swebench_problems.py --manifest data/gateway-cache-problems.json --out \"$WORK/problems.json\"` | not recorded |\n"
             "| 4 | Same Linux client | Supply the HTTPS gateway origin and private key | `export GATEWAY_URL=...`, `read -r -s -p ... CLAUDE_GATEWAY_KEY` | not recorded |\n"
             "| 5 | Same Linux client | Run one cache pair (2 measured repeats) and verify native write/read evidence | `python -u gateway-cache/aca_cache_matrix.py --only-cells ... --repeats 2` | not recorded |\n"
             "| 6 | Same Linux client | Run all 26 frozen configurations (650 requests) into a new directory and analyze | `python -u gateway-cache/aca_cache_matrix.py ...`, `python -B gateway-cache/analyze_cache_matrix.py --check` | not recorded (2026-10-26–27 run spanned 9.5 h wall time with VM stop/start) |",
             "| 顺序 | 在哪里 | 做什么 | 命令 | 大约用时 |\n|---|---|---|---|---|\n"
-            "| 1 | 本机（Windows 或 Linux） | 稀疏检出本目录并运行全部离线检查和 63 个单元测试 | `git clone --sparse`、`python -B -m unittest discover -s tests -v` | 约 20 秒 |\n"
+            "| 1 | 本机（Windows 或 Linux） | 稀疏检出本目录并运行全部离线检查和 63 个单元测试 | `git clone --sparse`、`python -B -m unittest discover -s tests -v` | 检查和测试 21–25 秒，克隆和安装未计时（[docs/TESTING_CN.md](docs/TESTING_CN.md)） |\n"
             f"| 2 | Azure 配置工作机 | 若尚未部署网关，先准备 Foundry 和 ACA LiteLLM | 按[网关部署](docs/TESTING{suffix}.md#gateway-setup)第 1–4 步 | 未记录 |\n"
             "| 3 | Linux 测量客户端 | 安装依赖并重建通过哈希校验的 12 道题输入 | `python -B gateway-cache/build_swebench_problems.py --manifest data/gateway-cache-problems.json --out \"$WORK/problems.json\"` | 未记录 |\n"
             "| 4 | 同一 Linux 客户端 | 配置 HTTPS 网关地址，私下输入入口密钥 | `export GATEWAY_URL=...`、`read -r -s -p ... CLAUDE_GATEWAY_KEY` | 未记录 |\n"
@@ -1895,8 +1895,8 @@ python -B scripts/render_docs.py --check
 python -B -m unittest discover -s tests -v
 ```""",
         tr(chinese,
-           "Done when every command exits 0, each check prints `\"status\": \"PASS\"` and the tests end with `OK`.",
-           "每条命令都以 0 退出、每个检查都输出 `\"status\": \"PASS\"`、测试最后输出 `OK`，即为通过。"),
+           "Done when every command exits 0, each check prints `\"status\": \"PASS\"` and the tests end with `OK`. Measured on 2026-12-09 on a Windows VM with Python 3.13: 3 runs of the four `--check` commands and the 63 unit tests (without `pip install`) took 21.1 s to 25.2 s.",
+           "每条命令都以 0 退出、每个检查都输出 `\"status\": \"PASS\"`、测试最后输出 `OK`，即为通过。2026-12-09 在一台 Windows 虚拟机上用 Python 3.13 实测：四条 `--check` 命令和 63 个单元测试（不含 `pip install`）运行 3 次，分别用了 21.1 到 25.2 秒。"),
         "\n".join(tr(chinese, [
             "- **`coding-matrix/analyze.py --check`** recomputes every cell, the per-problem and per-language counts and the bootstrap intervals from the 2026-10-26 run records and fails if `facts.json` differs.",
             "- **`coding-matrix/cache_analyze.py --check`** does the same for the cache test and `cache_facts.json`.",

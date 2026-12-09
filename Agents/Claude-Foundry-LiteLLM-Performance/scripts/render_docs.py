@@ -382,7 +382,7 @@ def time_and_cost(chinese):
 
 | 阶段 | 运行位置 | 实测耗时 | 按目录价计算的费用 |
 |---|---|---|---|
-| 第 1 步：四条 `--check` 命令和 63 个单元测试 | Windows，Python 3.13.17 | 不到 25 秒：2026-12-09 运行两次，分别为 21.6 秒和 21.7 秒 | 不产生 Azure 费用 |
+| 第 1 步：四条 `--check` 命令和 63 个单元测试 | Windows，Python 3.13.17 | 2026-12-09 运行 3 次，分别用了 21.1 到 25.2 秒（[docs/TESTING_CN.md](docs/TESTING_CN.md)） | 不产生 Azure 费用 |
 | 网关部署：三个 Foundry 部署和 Container Apps 上的 LiteLLM | Azure 配置工作机；Foundry 资源和 Container Apps 都在 East US 2 | 未记录 | 未记录 |
 | 客户端准备：安装依赖、重建 12 道题输入、验证一组缓存对照 | Linux 测量客户端 | 未记录 | 未记录 |
 | ACA 矩阵，650 次请求，2026-10-26 至 10-27（结果 2） | 客户端 VM `Standard_D4s_v5`、Container Apps 上的 LiteLLM（1 个副本，2 vCPU，4 GiB）和 Foundry 资源，都在 East US 2 | 从启动（23:04 UTC）到 `COMPLETED`（08:37 UTC）共 9 小时 32 分钟，其中有两段暂停没有发出请求，分别为 164 分钟和 39 分钟 | 模型 token $76.17；客户端 VM 和 Container Apps 未记录 |
@@ -395,7 +395,7 @@ def time_and_cost(chinese):
 
 | Stage | Where it ran | Time measured | Cost at list price |
 |---|---|---|---|
-| Step 1: four `--check` commands and 63 unit tests | Windows, Python 3.13.17 | Under 25 seconds: 21.6 s and 21.7 s in two runs on 2026-12-09 | No Azure charge |
+| Step 1: four `--check` commands and 63 unit tests | Windows, Python 3.13.17 | 21.1 s to 25.2 s in 3 runs on 2026-12-09 ([docs/TESTING.md](docs/TESTING.md)) | No Azure charge |
 | Gateway setup: three Foundry deployments and LiteLLM on Container Apps | Azure configuration workstation; Foundry resource and Container Apps in East US 2 | Not recorded | Not recorded |
 | Client setup: install, rebuild the 12-problem input, check one cache pair | Linux measurement client | Not recorded | Not recorded |
 | ACA matrix, 650 requests, 2026-10-26 to 10-27 (Result 2) | Client VM `Standard_D4s_v5`, LiteLLM on Container Apps (1 replica, 2 vCPU, 4 GiB) and the Foundry resource, all in East US 2 | 9 h 32 min from start (23:04 UTC) to `COMPLETED` (08:37 UTC), including two pauses of 164 and 39 minutes with no request sent | Model tokens $76.17; client VM and Container Apps not recorded |

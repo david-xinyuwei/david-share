@@ -50,7 +50,7 @@ python -B scripts/render_docs.py --check
 python -B -m unittest discover -s tests -v
 ```
 
-每条命令都以 0 退出、每个检查都输出 `"status": "PASS"`、测试最后输出 `OK`，即为通过。
+每条命令都以 0 退出、每个检查都输出 `"status": "PASS"`、测试最后输出 `OK`，即为通过。2026-12-09 在一台 Windows 虚拟机上用 Python 3.13 实测：四条 `--check` 命令和 63 个单元测试（不含 `pip install`）运行 3 次，分别用了 21.1 到 25.2 秒。
 
 - **`coding-matrix/analyze.py --check`** 用 2026-10-26 的运行记录重新计算每格、按题目和按语言的计数以及自助区间，与 `facts.json` 不一致即失败。
 - **`coding-matrix/cache_analyze.py --check`** 对缓存测试和 `cache_facts.json` 做同样的检查。

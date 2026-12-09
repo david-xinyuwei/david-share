@@ -50,7 +50,7 @@ python -B scripts/render_docs.py --check
 python -B -m unittest discover -s tests -v
 ```
 
-Done when every command exits 0, each check prints `"status": "PASS"` and the tests end with `OK`.
+Done when every command exits 0, each check prints `"status": "PASS"` and the tests end with `OK`. Measured on 2026-12-09 on a Windows VM with Python 3.13: 3 runs of the four `--check` commands and the 63 unit tests (without `pip install`) took 21.1 s to 25.2 s.
 
 - **`coding-matrix/analyze.py --check`** recomputes every cell, the per-problem and per-language counts and the bootstrap intervals from the 2026-10-26 run records and fails if `facts.json` differs.
 - **`coding-matrix/cache_analyze.py --check`** does the same for the cache test and `cache_facts.json`.
