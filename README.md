@@ -29,40 +29,17 @@ Each folder is a self-contained project with its own README. Many recent project
 
 I also explain these topics in Chinese videos, with animation and narration, on my WeChat Channels (视频号) account **大魏聊科技**.
 
-The QR code below opens the episode *From CUDA Graph to torch.compile* (从 CUDA Graph 到 torch.compile, 43 minutes, December 2026). It follows one line of model code, `y = x × w + 2`, on an H100: the CPU launching each kernel, then CUDA Graph, then torch.compile, and finally a kernel written in CuTe DSL.
+The player below shows the first 2 minutes 54 seconds of the episode *From CUDA Graph to torch.compile* (从 CUDA Graph 到 torch.compile). The full episode (43 minutes, December 2026) follows one line of model code, `y = x × w + 2`, on an H100: the CPU launching each kernel, then CUDA Graph, then torch.compile, and finally a kernel written in CuTe DSL.
+
+https://github.com/user-attachments/assets/bdfc0259-f5bb-45eb-9892-0134b5395bbe
 
 <p align="center">
 <a href="https://weixin.qq.com/sph/A8XSI0JtX"><img src="./IMAGES/wechat-channels-cuda-graph-episode-qr.png" width="240" alt="WeChat Channels card of 大魏聊科技 with the QR code of the episode From CUDA Graph to torch.compile and the line 扫一扫，观看视频 (scan to watch)"></a>
 </p>
 
-If you want to watch my video explainers in Chinese, follow 大魏聊科技 on WeChat Channels: scan the QR code with WeChat to watch this episode, or search 大魏聊科技 in WeChat. The videos are in Chinese.
+If you want to watch my video explainers in Chinese, follow 大魏聊科技 on WeChat Channels: scan the QR code with WeChat to watch the full episode, or search 大魏聊科技 in WeChat. The videos are in Chinese.
 
-想看我讲解的中文视频，可以关注我的视频号「大魏聊科技」：用微信扫码看这一集，或在微信里搜索「大魏聊科技」。
-
-## 🆕 Recently Updated
-
-| Last updated | Project | Area |
-|---|---|---|
-| 2026-12-10 | [gpt-live-1.1 and gpt-live-1 on Microsoft Foundry: Voices, 10 Languages, Delegation, Tools and Full-Duplex Calls, Measured Side by Side](./Agents/GPT-Live-1.1-vs-GPT-Live-1-on-Foundry/) | AI Agents |
-| 2026-12-03 | [Microsoft Foundry Model Router (Ignite 2026): Responses API, Auto, Your Own Deployments and the Messages API, Measured](./Agents/Foundry-Model-Router/) | AI Agents |
-| 2026-12-03 | [Azure AI Gateway (Ignite 2026): Routing, Limits, Failover, MCP Tools and Identity, Measured](./Agents/Azure-AI-Gateway/) | AI Agents |
-| 2026-12-02 | [A LangGraph Agent with the Microsoft Copilot Harness in Its Process: in Azure with an Azure Container Apps Sandbox, or on One PC with a Local Model](./Agents/Copilot-Harness-LangGraph-ACA-Sandbox/) | AI Agents |
-| 2026-11-30 | [Foundry Copilot Harness Calls a LangGraph Agent over A2A: Deploy, Connect, Check](./Agents/Foundry-Copilot-Harness-LangGraph-A2A/) | AI Agents |
-| 2026-11-29 | [Microsoft Foundry Cost Management: the Cost Page, the Bill and Cost Controls (Preview), Measured](./Agents/Foundry-Cost-Management-and-Cost-Controls/) | AI Agents |
-| 2026-11-29 | [Foundry Hosted Agents and the Copilot Harness: Cold Start, Memory Snapshots and Resume, Measured](./Agents/Foundry-Hosted-Agent-Cold-Start-and-Copilot-Harness/) | AI Agents |
-| 2026-11-29 | [Azure Container Apps Sandboxes: Boot, Resume, Fork, Burst and Wake, Measured from the Caller's Side](./Agents/ACA-Sandboxes-Performance/) | AI Agents |
-| 2026-11-28 | [Work IQ MCP: What retrieve, fetch and fetch_blob Return, and Where Each One Stops](./Agents/Work-IQ-MCP-Raw-Data-Limits/) | AI Agents |
-| 2026-11-23 | [Qwen3.8-27B LoRA on Microsoft Foundry: Train the Adapter with Managed Training or Programmed Training, Serve It on Managed Compute](./Agents/Foundry-Model-Training-and-Inference/) | AI Agents |
-| 2026-11-14 | [Thermal 3D Modeling Studio: Azure OpenAI GPT-6 Astra Writes the Model Code, OpenCascade Builds the STEP](./Agents/Thermal-3D-Modeling-Studio/) | AI Agents |
-| 2026-11-05 | [Component Precision and Deployment Guide for Large MoE Models](./Deep-Learning/Large-MoE-Precision-and-Deployment-Guide/) | Deep Learning |
-| 2026-11-03 | [Decision Model on the Edge: Fine-Tuning and Inference Optimization](./Deep-Learning/AIPC-Decision-Model-Finetune/) | Deep Learning |
-| 2026-10-27 | [Claude 5.5 on Microsoft Foundry: Thinking, Effort, Prompt Caching, Latency and Coding Accuracy](./Agents/Claude-Foundry-LiteLLM-Performance/) | AI Agents |
-| 2026-10-23 | [Five Ways to Host an Agent Sandbox on Azure](./Agents/Azure-Agent-Sandbox-Hosting/) | AI Agents |
-| 2026-10-17 | [LLM Inference Optimization on Azure GPU VMs](Deep-Learning/Azure-AMD-MI300X-Guide/LLM-Inference-Optimization-on-Azure-GPU-VMs/) | Deep Learning |
-| 2026-10-13 | [Azure MI300X: AllReduce regression after a native host-driver upgrade](Deep-Learning/Azure-AMD-MI300X-Guide/MI300X-ROCm-Host-Driver-AllReduce-Regression/) | Deep Learning |
-| 2026-10-11 | [Measure Azure GPU Hours with DCGM and Azure Monitor](./Deep-Learning/Azure-GPU-Hours-Monitoring/) | Deep Learning |
-| 2026-10-04 | [Azure OpenAI Model and Model Router Benchmark](./Agents/Model-And-Router-Benchmark/) | AI Agents |
-| 2026-10-04 | [English meeting transcription on far-field audio: six Azure speech paths, four AMI clips](Multimodal-Models/Speech-Models-on-Azure/Meeting-Transcription-AMI-English/) | Multimodal Models |
+想看我讲解的中文视频，可以关注我的视频号「大魏聊科技」：用微信扫码看这一集的完整版，或在微信里搜索「大魏聊科技」。
 
 ## 📚 Browse by Area
 
