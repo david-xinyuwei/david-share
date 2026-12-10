@@ -66,10 +66,10 @@ GPT-Live 是 Microsoft Foundry 的全双工语音 API：模型一边听一边说
 
 | 声音 | gpt-live-1 | gpt-live-1.1 |
 |---|---|---|
-| `nira`，印地语 | [试听](media/voices/nira_gpt-live-1.mp3) | [试听](media/voices/nira_gpt-live-1.1.mp3) |
-| `destello`，西班牙语（墨西哥） | [试听](media/voices/destello_gpt-live-1.mp3) | [试听](media/voices/destello_gpt-live-1.1.mp3) |
+| `nira`，印地语 | [试听](https://cdn.jsdelivr.net/gh/david-xinyuwei/david-share@dd4090f27a2c6c9ced2c15de62e73699c7883b8c/Agents/GPT-Live-1.1-vs-GPT-Live-1-on-Foundry/media/voices/nira_gpt-live-1.mp3) | [试听](https://cdn.jsdelivr.net/gh/david-xinyuwei/david-share@dd4090f27a2c6c9ced2c15de62e73699c7883b8c/Agents/GPT-Live-1.1-vs-GPT-Live-1-on-Foundry/media/voices/nira_gpt-live-1.1.mp3) |
+| `destello`，西班牙语（墨西哥） | [试听](https://cdn.jsdelivr.net/gh/david-xinyuwei/david-share@dd4090f27a2c6c9ced2c15de62e73699c7883b8c/Agents/GPT-Live-1.1-vs-GPT-Live-1-on-Foundry/media/voices/destello_gpt-live-1.mp3) | [试听](https://cdn.jsdelivr.net/gh/david-xinyuwei/david-share@dd4090f27a2c6c9ced2c15de62e73699c7883b8c/Agents/GPT-Live-1.1-vs-GPT-Live-1-on-Foundry/media/voices/destello_gpt-live-1.1.mp3) |
 
-全部 32 次回答见[试听](docs/RESULTS_CN.md#声音)。GitHub 会在单独页面打开音频文件，点 **View raw** 或 **Download** 播放。
+全部 32 次回答见[试听](docs/RESULTS_CN.md#声音)。点“试听”就在浏览器里播放。GitHub 对仓库里的 MP3 文件只提供下载，所以这些链接经 jsDelivr CDN 读取本仓库里的同一个文件。
 
 对你的影响：如果你的助手用的是 Azure 语音合成的声音，例如品牌专属声音，两个模型都用不了；只能从 GPT-Live 的声音里选，或者在 OpenAI 平台上用经过授权的自定义声音（[custom voices](https://developers.openai.com/api/docs/guides/custom-voices)），后者我们没有测。
 
@@ -93,7 +93,7 @@ GPT-Live 是 Microsoft Foundry 的全双工语音 API：模型一边听一边说
 
 把每次回答和另一个模型同一时刻对同一段语音的回答配成一对，结论相同：发音字错率 gpt-live-1.1 更低的有 22 对，gpt-live-1 更低的 11 对，相等的 27 对；识别字错率 gpt-live-1.1 更低 13 对，gpt-live-1 更低 11 对，60 对里相等的 36 对。
 
-最明显的是普通话。问法国首都，两个模型说的都是“巴黎”（Bālí），字幕里写的也都是“巴黎”；快速转写在 gpt-live-1 的 3 次回答里有 2 次听成“阿里”（Ālǐ），gpt-live-1.1 一次也没有。听 3 次中的第 2 次：[问题](media/languages/zh-CN_capital_question.mp3) · [gpt-live-1](media/languages/zh-CN_capital_r2_gpt-live-1.mp3) · [gpt-live-1.1](media/languages/zh-CN_capital_r2_gpt-live-1.1.mp3)。10 种语言的寄快递请求见[试听](docs/RESULTS_CN.md#多语言)。
+最明显的是普通话。问法国首都，两个模型说的都是“巴黎”（Bālí），字幕里写的也都是“巴黎”；快速转写在 gpt-live-1 的 3 次回答里有 2 次听成“阿里”（Ālǐ），gpt-live-1.1 一次也没有。听 3 次中的第 2 次：[问题](https://cdn.jsdelivr.net/gh/david-xinyuwei/david-share@dd4090f27a2c6c9ced2c15de62e73699c7883b8c/Agents/GPT-Live-1.1-vs-GPT-Live-1-on-Foundry/media/languages/zh-CN_capital_question.mp3) · [gpt-live-1](https://cdn.jsdelivr.net/gh/david-xinyuwei/david-share@dd4090f27a2c6c9ced2c15de62e73699c7883b8c/Agents/GPT-Live-1.1-vs-GPT-Live-1-on-Foundry/media/languages/zh-CN_capital_r2_gpt-live-1.mp3) · [gpt-live-1.1](https://cdn.jsdelivr.net/gh/david-xinyuwei/david-share@dd4090f27a2c6c9ced2c15de62e73699c7883b8c/Agents/GPT-Live-1.1-vs-GPT-Live-1-on-Foundry/media/languages/zh-CN_capital_r2_gpt-live-1.1.mp3)。10 种语言的寄快递请求见[试听](docs/RESULTS_CN.md#多语言)。
 
 关键词检查漏掉了 gpt-live-1 的 2 次回答和 gpt-live-1.1 的 3 次回答，都在寄快递请求上。人工读过，这 5 次都问了包裹要寄到哪里，只是没用“地址”这个词（例如 “Klar, wohin soll das Paket geschickt werden?”），漏判的是检查规则，不是模型；明细见 [`docs/RESULTS_CN.md`](docs/RESULTS_CN.md#结果-2多语言)。
 
@@ -112,7 +112,7 @@ GPT-Live 是 Microsoft Foundry 的全双工语音 API：模型一边听一边说
 | 同上 | gpt-live-1 | 3/3，3/3 | 3/3，3/3 |
 | 同上，用指南给 gpt-live-1 的写法（把 “Delegate to the backend” 换成 `Generate <\|SpawnThinking\|>`） | gpt-live-1 | 3/3，3/3 | 3/3，3/3 |
 
-用一句话指令时，gpt-live-1.1 有两种漏法。两次它说要去查订单（“I'll pull up order one two three four now. Just give me a quick sec while I check that.”），却没有发出委派，结果也就一直没来。两次它没问后端，直接说出了 391，其中一次还先说了 “Let me check that.”。听一次“说了要查却没委派”：[gpt-live-1.1](media/delegation/one-line_client_plain_r2_gpt-live-1.1.mp3)，对照同样指令下的 [gpt-live-1](media/delegation/one-line_client_plain_r1_gpt-live-1.mp3) 和[推荐结构下的 gpt-live-1.1](media/delegation/template_client_plain_r1_gpt-live-1.1.mp3)。
+用一句话指令时，gpt-live-1.1 有两种漏法。两次它说要去查订单（“I'll pull up order one two three four now. Just give me a quick sec while I check that.”），却没有发出委派，结果也就一直没来。两次它没问后端，直接说出了 391，其中一次还先说了 “Let me check that.”。听一次“说了要查却没委派”：[gpt-live-1.1](https://cdn.jsdelivr.net/gh/david-xinyuwei/david-share@dd4090f27a2c6c9ced2c15de62e73699c7883b8c/Agents/GPT-Live-1.1-vs-GPT-Live-1-on-Foundry/media/delegation/one-line_client_plain_r2_gpt-live-1.1.mp3)，对照同样指令下的 [gpt-live-1](https://cdn.jsdelivr.net/gh/david-xinyuwei/david-share@dd4090f27a2c6c9ced2c15de62e73699c7883b8c/Agents/GPT-Live-1.1-vs-GPT-Live-1-on-Foundry/media/delegation/one-line_client_plain_r1_gpt-live-1.mp3) 和[推荐结构下的 gpt-live-1.1](https://cdn.jsdelivr.net/gh/david-xinyuwei/david-share@dd4090f27a2c6c9ced2c15de62e73699c7883b8c/Agents/GPT-Live-1.1-vs-GPT-Live-1-on-Foundry/media/delegation/template_client_plain_r1_gpt-live-1.1.mp3)。
 
 指南给 gpt-live-1 的写法有个前提：放进一句话指令里，`<|SpawnThinking|>` 写法让 gpt-live-1 在 3 次客户端委派里一言不发；放进推荐结构里，6 次都正常。每个会话的指令和原话见 [`docs/RESULTS_CN.md`](docs/RESULTS_CN.md#结果-3委派)。
 
@@ -170,11 +170,11 @@ Responses 委派到 `gpt-5.4`，每个用例配一个工具，每个模型各跑
 
 | 时刻 | gpt-live-1 | gpt-live-1.1 |
 |---|---|---|
-| 短问题 | [试听](media/duplex/r1_q_puppy_gpt-live-1.mp3) | [试听](media/duplex/r1_q_puppy_gpt-live-1.1.mp3) |
-| 对旁人说话 | [试听](media/duplex/r1_side_talk_gpt-live-1.mp3) | [试听](media/duplex/r1_side_talk_gpt-live-1.1.mp3) |
-| 打断 | [试听](media/duplex/r1_interrupt_gpt-live-1.mp3) | [试听](media/duplex/r1_interrupt_gpt-live-1.1.mp3) |
-| “Okay, thanks.” 和第二个问题 | [试听](media/duplex/r1_ok_thanks_gpt-live-1.mp3) | [试听](media/duplex/r1_ok_thanks_gpt-live-1.1.mp3) |
-| 整通电话 | [试听](media/duplex/r1_full_call_gpt-live-1.mp3) | [试听](media/duplex/r1_full_call_gpt-live-1.1.mp3) |
+| 短问题 | [试听](https://cdn.jsdelivr.net/gh/david-xinyuwei/david-share@dd4090f27a2c6c9ced2c15de62e73699c7883b8c/Agents/GPT-Live-1.1-vs-GPT-Live-1-on-Foundry/media/duplex/r1_q_puppy_gpt-live-1.mp3) | [试听](https://cdn.jsdelivr.net/gh/david-xinyuwei/david-share@dd4090f27a2c6c9ced2c15de62e73699c7883b8c/Agents/GPT-Live-1.1-vs-GPT-Live-1-on-Foundry/media/duplex/r1_q_puppy_gpt-live-1.1.mp3) |
+| 对旁人说话 | [试听](https://cdn.jsdelivr.net/gh/david-xinyuwei/david-share@dd4090f27a2c6c9ced2c15de62e73699c7883b8c/Agents/GPT-Live-1.1-vs-GPT-Live-1-on-Foundry/media/duplex/r1_side_talk_gpt-live-1.mp3) | [试听](https://cdn.jsdelivr.net/gh/david-xinyuwei/david-share@dd4090f27a2c6c9ced2c15de62e73699c7883b8c/Agents/GPT-Live-1.1-vs-GPT-Live-1-on-Foundry/media/duplex/r1_side_talk_gpt-live-1.1.mp3) |
+| 打断 | [试听](https://cdn.jsdelivr.net/gh/david-xinyuwei/david-share@dd4090f27a2c6c9ced2c15de62e73699c7883b8c/Agents/GPT-Live-1.1-vs-GPT-Live-1-on-Foundry/media/duplex/r1_interrupt_gpt-live-1.mp3) | [试听](https://cdn.jsdelivr.net/gh/david-xinyuwei/david-share@dd4090f27a2c6c9ced2c15de62e73699c7883b8c/Agents/GPT-Live-1.1-vs-GPT-Live-1-on-Foundry/media/duplex/r1_interrupt_gpt-live-1.1.mp3) |
+| “Okay, thanks.” 和第二个问题 | [试听](https://cdn.jsdelivr.net/gh/david-xinyuwei/david-share@dd4090f27a2c6c9ced2c15de62e73699c7883b8c/Agents/GPT-Live-1.1-vs-GPT-Live-1-on-Foundry/media/duplex/r1_ok_thanks_gpt-live-1.mp3) | [试听](https://cdn.jsdelivr.net/gh/david-xinyuwei/david-share@dd4090f27a2c6c9ced2c15de62e73699c7883b8c/Agents/GPT-Live-1.1-vs-GPT-Live-1-on-Foundry/media/duplex/r1_ok_thanks_gpt-live-1.1.mp3) |
+| 整通电话 | [试听](https://cdn.jsdelivr.net/gh/david-xinyuwei/david-share@dd4090f27a2c6c9ced2c15de62e73699c7883b8c/Agents/GPT-Live-1.1-vs-GPT-Live-1-on-Foundry/media/duplex/r1_full_call_gpt-live-1.mp3) | [试听](https://cdn.jsdelivr.net/gh/david-xinyuwei/david-share@dd4090f27a2c6c9ced2c15de62e73699c7883b8c/Agents/GPT-Live-1.1-vs-GPT-Live-1-on-Foundry/media/duplex/r1_full_call_gpt-live-1.1.mp3) |
 
 对你的影响：gpt-live-1.1 是更沉稳、也更慢的对话者；如果你的用户经常打断或爱问短问题，在自己的通话里测一测多出来的半秒到两秒。两个模型都分不清来电者是在对旁人说话还是电视在响，这需要应用自己处理。
 
