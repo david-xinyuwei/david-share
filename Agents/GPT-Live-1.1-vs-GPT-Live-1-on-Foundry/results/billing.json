@@ -1,0 +1,38 @@
+[
+ {
+  "stage": "billing",
+  "model": "gpt-live-1",
+  "case": "3 s of silence then close",
+  "final_usage_seconds": 3.0,
+  "close_reason": "close_requested",
+  "wall_seconds": 4.388,
+  "errors": []
+ },
+ {
+  "stage": "billing",
+  "model": "gpt-live-1",
+  "case": "10 s of silence then close",
+  "final_usage_seconds": 11.0,
+  "close_reason": "close_requested",
+  "wall_seconds": 12.045,
+  "errors": []
+ },
+ {
+  "stage": "billing",
+  "model": "gpt-live-1.1",
+  "case": "3 s of silence then close",
+  "final_usage_seconds": 3.0,
+  "close_reason": "close_requested",
+  "wall_seconds": 4.328,
+  "errors": []
+ },
+ {
+  "stage": "billing",
+  "model": "gpt-live-1.1",
+  "case": "10 s of silence then close",
+  "final_usage_seconds": 10.0,
+  "close_reason": "close_requested",
+  "wall_seconds": 11.848,
+  "errors": []
+ }
+]

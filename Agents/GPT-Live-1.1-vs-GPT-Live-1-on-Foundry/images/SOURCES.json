@@ -1,0 +1,56 @@
+{
+ "test-setup-en.png": "original diagram of our test setup, drawn with the official Azure and Microsoft Entra architecture icons",
+ "test-setup-zh.png": "the same diagram in Chinese",
+ "icons": {
+  "packages": [
+   {
+    "name": "Microsoft Azure architecture icons V25",
+    "page": "https://learn.microsoft.com/azure/architecture/icons/",
+    "download_url": "https://arch-center.azureedge.net/icons/Azure_Public_Service_Icons_V25.zip",
+    "zip_sha256": "f293d99252b3638557dd08ccbff9f2529083473d39b373fb2af29a7200351339"
+   },
+   {
+    "name": "Microsoft Entra architecture icons (Oct 2023)",
+    "page": "https://learn.microsoft.com/entra/architecture/architecture-icons"
+   }
+  ],
+  "icons": [
+   {
+    "name": "Code",
+    "package": "Azure_Public_Service_Icons_V25.zip",
+    "entry": "Azure_Public_Service_Icons/Icons/general/10787-icon-service-Code.svg",
+    "sha256": "a64b839802f7705f128e82e77620ed233d9f6ba45dad6d7e704da8581b81c849"
+   },
+   {
+    "name": "AI-Foundry",
+    "package": "Azure_Public_Service_Icons_V25.zip",
+    "entry": "Azure_Public_Service_Icons/Icons/ai + machine learning/035746832-icon-service-AI-Foundry.svg",
+    "sha256": "fab039a771f72780ae34e59065d61c66a02d3c347d50923ef2956f34912ea02c"
+   },
+   {
+    "name": "Foundry-Models",
+    "package": "Azure_Public_Service_Icons_V25.zip",
+    "entry": "Azure_Public_Service_Icons/Icons/ai + machine learning/038470614-icon-service-Foundry-Models.svg",
+    "sha256": "9c671f141cb0e19b62e004628183ed8711ad16ec3b2e56b14c3cd035d5fac711"
+   },
+   {
+    "name": "Azure-OpenAI",
+    "package": "Azure_Public_Service_Icons_V25.zip",
+    "entry": "Azure_Public_Service_Icons/Icons/ai + machine learning/03438-icon-service-Azure-OpenAI.svg",
+    "sha256": "4859f2c78b6b81acbbaf94e7348cb7dcbe97955a038be903de01cf46a7206aad"
+   },
+   {
+    "name": "Speech-Services",
+    "package": "Azure_Public_Service_Icons_V25.zip",
+    "entry": "Azure_Public_Service_Icons/Icons/ai + machine learning/00797-icon-service-Speech-Services.svg",
+    "sha256": "3f758eccdf371534309a50e8688bd75e685246f80485a741588d13bef69a7eb3"
+   },
+   {
+    "name": "Entra-ID",
+    "package": "Microsoft_Entra_architecture_icons_Oct2023.zip",
+    "entry": "Microsoft Entra architecture icons - Oct 2023/Microsoft Entra color icons SVG/Microsoft Entra ID color icon.svg",
+    "sha256": "efd9f54562bfb78bf3c77aecdd5fc31b61fce8a1cec78c4370b41fc470e54eda"
+   }
+  ]
+ }
+}

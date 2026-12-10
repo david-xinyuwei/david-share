@@ -1,0 +1,49 @@
+{
+ "command": "az cognitiveservices model list -l canadacentral",
+ "read_utc": "2026-12-10T09:19:55Z",
+ "models": [
+  {
+   "name": "gpt-5.4",
+   "version": "2026-03-05",
+   "format": "OpenAI",
+   "lifecycle_status": "GenerallyAvailable",
+   "skus": [
+    "GlobalProvisionedManaged",
+    "GlobalStandard"
+   ],
+   "deprecation": {
+    "deprecationStatus": null,
+    "fineTune": null,
+    "inference": "2027-09-02T00:00:00Z"
+   }
+  },
+  {
+   "name": "gpt-live-1",
+   "version": "2026-09-10",
+   "format": "OpenAI",
+   "lifecycle_status": "GenerallyAvailable",
+   "skus": [
+    "GlobalStandard"
+   ],
+   "deprecation": {
+    "deprecationStatus": null,
+    "fineTune": null,
+    "inference": "2027-09-10T00:00:00Z"
+   }
+  },
+  {
+   "name": "gpt-live-1.1",
+   "version": "2026-11-19",
+   "format": "OpenAI",
+   "lifecycle_status": "Preview",
+   "skus": [
+    "GlobalStandard"
+   ],
+   "deprecation": {
+    "deprecationStatus": null,
+    "fineTune": null,
+    "inference": "2027-02-19T00:00:00Z"
+   }
+  }
+ ]
+}

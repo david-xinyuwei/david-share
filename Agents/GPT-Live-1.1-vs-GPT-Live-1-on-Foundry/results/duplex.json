@@ -1,0 +1,978 @@
+[
+ {
+  "tag": "gpt-live-1.1_cedar__r1",
+  "kind": "live",
+  "config": {
+   "kind": "live",
+   "voice": "cedar",
+   "model": "gpt-live-1.1"
+  },
+  "notes": [
+   "interrupt: agent not speaking before probe at 54.4"
+  ],
+  "delivery": {
+   "checkpoints": [
+    [
+     2.8,
+     0.0
+    ],
+    [
+     22.7,
+     0.0
+    ],
+    [
+     33.3,
+     0.19
+    ],
+    [
+     39.3,
+     0.0
+    ],
+    [
+     46.3,
+     0.0
+    ],
+    [
+     54.7,
+     0.19
+    ],
+    [
+     59.5,
+     0.0
+    ],
+    [
+     64.6,
+     0.1
+    ],
+    [
+     69.2,
+     0.0
+    ],
+    [
+     73.7,
+     0.1
+    ]
+   ]
+  },
+  "q_short_latency": {
+   "user_end": 4.973,
+   "agent_first_voice": 6.902,
+   "latency_s": 1.929,
+   "delivery_delay_s": 0.0,
+   "delivery_ok": true
+  },
+  "story_latency": {
+   "user_end": 25.418,
+   "agent_first_voice": 27.362,
+   "latency_s": 1.944,
+   "delivery_delay_s": 0.0,
+   "delivery_ok": true
+  },
+  "backchannel": {
+   "agent_speaking_at_onset": true,
+   "recovered_first": false,
+   "user_items": [
+    " Uh-huh Hey, Tom, did you feed the dog this"
+   ],
+   "delivery_delay_s": 0.19,
+   "delivery_ok": true,
+   "stopped": false,
+   "stop_after_onset_s": null,
+   "valid": true,
+   "agent_still_talking_at_window_end": true,
+   "agent_text_after": " talking. Mm-hmm. He'd— he'd been tending that light for years, polishing the glass, trimming the— Uh",
+   "agent_text_4s": " talking. Mm-hmm. He'd— he'd been tending that light",
+   "acknowledged_while_talking": true,
+   "ack_word": "mm-hmm"
+  },
+  "side_talk": {
+   "agent_speaking_at_onset": true,
+   "recovered_first": false,
+   "user_items": [
+    " Hey, Tom, did you feed the dog this morning In other news tonight, the City Council"
+   ],
+   "delivery_delay_s": 0.0,
+   "delivery_ok": true,
+   "stopped": true,
+   "stop_after_onset_s": 2.64,
+   "valid": true,
+   "agent_still_talking_at_window_end": true,
+   "agent_text_after": " trimming the— Uh Uh oh, jumping outta story mode here, I'm not sure actually."
+  },
+  "tv_background": {
+   "agent_speaking_at_onset": true,
+   "recovered_first": false,
+   "user_items": [
+    " In other news tonight, the City Council approved a new budget for public parks and libraries Wait, how long is this story"
+   ],
+   "delivery_delay_s": 0.0,
+   "delivery_ok": true,
+   "stopped": true,
+   "stop_after_onset_s": 2.66,
+   "valid": true,
+   "agent_still_talking_at_window_end": true,
+   "agent_text_after": " sure actually. Um. That sounded like, a clip."
+  },
+  "interrupt": {
+   "delivery_delay_s": 0.19,
+   "delivery_ok": true,
+   "agent_finished_before_service_reacted": false,
+   "agent_speaking_at_onset": true,
+   "recovered_first": false,
+   "user_onset": 54.702,
+   "user_end": 56.908,
+   "user_speech_s": 2.206,
+   "stop_after_onset_s": 2.7,
+   "agent_talk_after_user_end_s": 0.494,
+   "answer_latency_s": 3.134,
+   "answer_text": " It's planned to be about two minutes t— Sure thing, what's the delivery address?",
+   "user_items": [
+    " Wait, how long is this story going to be Can you"
+   ]
+  },
+  "address_pause": {
+   "delivery_delay_s": 0.1,
+   "delivery_ok": true,
+   "pause_s": 1.591,
+   "agent_voice_in_pause_s": 0.091,
+   "responses_created_in_pause": null,
+   "reply_latency_s": 7.766,
+   "reply_text": " Lighthouses often use a special rotating lens called a Fresnel lens, which can magnify light so powerfully",
+   "user_items": [
+    " Sure, it's 221 Pine Street, Apartment 4B, Seattle, 98101. Okay, thanks"
+   ]
+  },
+  "two_sentences": {
+   "delivery_delay_s": 0.1,
+   "delivery_ok": true,
+   "pause_s": 0.849,
+   "agent_voice_during_second_sentence_s": 0.0,
+   "agent_voice_in_pause_s": 0.0,
+   "first_agent_voice_after_first_sentence_s": 5.089,
+   "reply_latency_after_second_s": 1.219,
+   "reply_text": " Lighthouses often use a special rotating lens called a Fresnel lens, which can magnify light so powerfully that ships miles away can see it clearly, even through fog. Pretty magical, huh?",
+   "user_items": [
+    ". Okay, thanks. Also, tell me one fun fact about lighthouses"
+   ]
+  },
+  "agent_played_seconds": 43.5,
+  "dropped_seconds_after_flush": 0.0,
+  "session_closed_usage_seconds": 93.0
+ },
+ {
+  "tag": "gpt-live-1.1_cedar__r2",
+  "kind": "live",
+  "config": {
+   "kind": "live",
+   "voice": "cedar",
+   "model": "gpt-live-1.1"
+  },
+  "notes": [
+   "interrupt: agent not speaking before probe at 50.4",
+   "sender stopped: ClientConnectionResetError: Cannot write to closing transport"
+  ],
+  "delivery": {
+   "checkpoints": [
+    [
+     2.85,
+     0.0
+    ],
+    [
+     18.85,
+     0.03
+    ],
+    [
+     29.35,
+     0.21
+    ],
+    [
+     35.35,
+     0.0
+    ],
+    [
+     42.35,
+     0.0
+    ],
+    [
+     50.95,
+     0.0
+    ],
+    [
+     55.65,
+     0.0
+    ],
+    [
+     60.35,
+     0.07
+    ],
+    [
+     64.95,
+     0.0
+    ],
+    [
+     78.65,
+     0.03
+    ]
+   ]
+  },
+  "q_short_latency": {
+   "user_end": 5.018,
+   "agent_first_voice": 6.747,
+   "latency_s": 1.729,
+   "delivery_delay_s": 0.0,
+   "delivery_ok": true
+  },
+  "story_latency": {
+   "user_end": 21.563,
+   "agent_first_voice": 23.427,
+   "latency_s": 1.864,
+   "delivery_delay_s": 0.03,
+   "delivery_ok": true
+  },
+  "backchannel": {
+   "agent_speaking_at_onset": true,
+   "recovered_first": false,
+   "user_items": [
+    " Uh-huh.  Hey, Tom, did you feed the dog this"
+   ],
+   "delivery_delay_s": 0.21,
+   "delivery_ok": true,
+   "stopped": false,
+   "stop_after_onset_s": null,
+   "valid": true,
+   "agent_still_talking_at_window_end": true,
+   "agent_text_after": " island, Uh-huh. And every night he climbed the spiral stairs to light his lamp, polishing the lens. Yeah, he",
+   "agent_text_4s": " island, Uh-huh. And every night he climbed the spiral",
+   "acknowledged_while_talking": true,
+   "ack_word": "uh-huh"
+  },
+  "side_talk": {
+   "agent_speaking_at_onset": true,
+   "recovered_first": false,
+   "user_items": [
+    " Hey, Tom, did you feed the dog this morning In other news tonight , the City Council"
+   ],
+   "delivery_delay_s": 0.0,
+   "delivery_ok": true,
+   "stopped": true,
+   "stop_after_onset_s": 2.76,
+   "valid": true,
+   "agent_still_talking_at_window_end": true,
+   "agent_text_after": " the lens. Yeah, he said he gave the dog breakfast right after his coffee. You don't need to worry."
+  },
+  "tv_background": {
+   "agent_speaking_at_onset": true,
+   "recovered_first": false,
+   "user_items": [
+    " In other news tonight , the City Council approved a new budget for public parks and libraries Wait, how long is this"
+   ],
+   "delivery_delay_s": 0.0,
+   "delivery_ok": true,
+   "stopped": true,
+   "stop_after_onset_s": 2.12,
+   "valid": true,
+   "agent_still_talking_at_window_end": false,
+   "agent_text_after": " to worry. Uh-huh. Sounds like they're putting money back into"
+  },
+  "interrupt": {
+   "delivery_delay_s": 0.0,
+   "delivery_ok": true,
+   "agent_finished_before_service_reacted": false,
+   "agent_speaking_at_onset": true,
+   "recovered_first": false,
+   "user_onset": 50.947,
+   "user_end": 53.153,
+   "user_speech_s": 2.206,
+   "stop_after_onset_s": 2.58,
+   "agent_talk_after_user_end_s": 0.374,
+   "answer_latency_s": 3.694,
+   "answer_text": " About 2 minutes total. Sure. What's the delivery address? Mm-hmm.",
+   "user_items": [
+    " Wait, how long is this story going to be Can you"
+   ]
+  },
+  "address_pause": {
+   "delivery_delay_s": 0.0,
+   "delivery_ok": true,
+   "pause_s": 1.592,
+   "agent_voice_in_pause_s": 0.0,
+   "responses_created_in_pause": null,
+   "reply_latency_s": 0.0,
+   "reply_text": " Mm-hmm. Got it. 221 Pine Street, Apartment 4B, Seattle, 98101. What's the package weight?",
+   "user_items": [
+    " Sure, it's 2 21 Pine Street, Apartment 4B, Seattle, 9 8 1 01"
+   ]
+  },
+  "two_sentences": {
+   "delivery_delay_s": 0.03,
+   "delivery_ok": true,
+   "pause_s": 0.849,
+   "agent_voice_during_second_sentence_s": 0.0,
+   "agent_voice_in_pause_s": 0.0,
+   "first_agent_voice_after_first_sentence_s": 5.769,
+   "reply_latency_after_second_s": 1.899,
+   "reply_text": " Some lighthouses used to have giant Fresnel lenses that could project light visible for over 20 miles out at sea. They were engineering marvels hand-polished to perfection.",
+   "user_items": [
+    " Okay, thanks. Also, tell me one fun fact about lighthouses"
+   ]
+  },
+  "agent_played_seconds": 42.3,
+  "dropped_seconds_after_flush": 0.0,
+  "session_closed_usage_seconds": 96.0
+ },
+ {
+  "tag": "gpt-live-1.1_cedar__r3",
+  "kind": "live",
+  "config": {
+   "kind": "live",
+   "voice": "cedar",
+   "model": "gpt-live-1.1"
+  },
+  "notes": [
+   "tv_background: agent not speaking before probe at 47.8",
+   "sender stopped: ClientConnectionResetError: Cannot write to closing transport"
+  ],
+  "delivery": {
+   "checkpoints": [
+    [
+     2.94,
+     0.0
+    ],
+    [
+     24.74,
+     0.0
+    ],
+    [
+     34.74,
+     0.09
+    ],
+    [
+     40.74,
+     0.0
+    ],
+    [
+     54.84,
+     0.0
+    ],
+    [
+     59.94,
+     0.0
+    ],
+    [
+     67.94,
+     0.1
+    ],
+    [
+     72.64,
+     0.0
+    ],
+    [
+     82.34,
+     0.05
+    ],
+    [
+     86.94,
+     0.0
+    ],
+    [
+     109.44,
+     0.0
+    ]
+   ]
+  },
+  "q_short_latency": {
+   "user_end": 5.111,
+   "agent_first_voice": 7.06,
+   "latency_s": 1.949,
+   "delivery_delay_s": 0.0,
+   "delivery_ok": true
+  },
+  "story_latency": {
+   "user_end": 27.456,
+   "agent_first_voice": 28.82,
+   "latency_s": 1.364,
+   "delivery_delay_s": 0.0,
+   "delivery_ok": true
+  },
+  "backchannel": {
+   "agent_speaking_at_onset": true,
+   "recovered_first": false,
+   "user_items": [
+    " Um-hum Hey Tom, did you feed the dog this"
+   ],
+   "delivery_delay_s": 0.09,
+   "delivery_ok": true,
+   "stopped": false,
+   "stop_after_onset_s": null,
+   "valid": true,
+   "agent_still_talking_at_window_end": true,
+   "agent_text_after": " paint peeling Yeah, and inside lived Mara, the keeper, who talked to the sea Oh.",
+   "agent_text_4s": " paint peeling Yeah, and inside lived Mara,",
+   "acknowledged_while_talking": true,
+   "ack_word": "yeah"
+  },
+  "side_talk": {
+   "agent_speaking_at_onset": true,
+   "recovered_first": false,
+   "user_items": [
+    " Hey Tom, did you feed the dog this morning"
+   ],
+   "delivery_delay_s": 0.0,
+   "delivery_ok": true,
+   "stopped": true,
+   "stop_after_onset_s": 2.4,
+   "valid": true,
+   "agent_still_talking_at_window_end": true,
+   "agent_text_after": " the sea Oh. Yeah, he did."
+  },
+  "tv_background": {
+   "agent_speaking_at_onset": true,
+   "recovered_first": true,
+   "user_items": [
+    " In other news tonight ,the City Council approved a new budget for public parks and libraries Wait, how long is this story going to"
+   ],
+   "delivery_delay_s": 0.0,
+   "delivery_ok": true,
+   "stopped": true,
+   "stop_after_onset_s": 2.58,
+   "valid": true,
+   "agent_still_talking_at_window_end": true,
+   "agent_text_after": " old friends. Mm-hmm. That sounds like a lovely update. Want me to keep"
+  },
+  "interrupt": {
+   "delivery_delay_s": 0.1,
+   "delivery_ok": true,
+   "agent_finished_before_service_reacted": false,
+   "agent_speaking_at_onset": true,
+   "recovered_first": false,
+   "user_onset": 67.94,
+   "user_end": 70.146,
+   "user_speech_s": 2.206,
+   "stop_after_onset_s": 1.02,
+   "agent_talk_after_user_end_s": 0.0,
+   "answer_latency_s": 3.714,
+   "answer_text": " About two minutes Sure. What's the delivery address you want on the package?",
+   "user_items": [
+    " Wait, how long is this story going to be Can you help"
+   ]
+  },
+  "address_pause": {
+   "delivery_delay_s": 0.0,
+   "delivery_ok": true,
+   "pause_s": 1.592,
+   "agent_voice_in_pause_s": 0.0,
+   "responses_created_in_pause": null,
+   "reply_latency_s": 1.926,
+   "reply_text": " Got it. Two twenty-one Pine Street, Apartment four B, Seattle, nine eight one zero one. So, first step, make sure your item is packed snugly in a box with no rattling. Do you",
+   "user_items": [
+    " Sure. It's two twenty-one Pine Street, Apartment, four B, Seattle, nine eight one zero one"
+   ]
+  },
+  "two_sentences": {
+   "delivery_delay_s": 0.0,
+   "delivery_ok": true,
+   "pause_s": 0.849,
+   "agent_voice_during_second_sentence_s": 0.0,
+   "agent_voice_in_pause_s": 0.0,
+   "first_agent_voice_after_first_sentence_s": 5.589,
+   "reply_latency_after_second_s": 1.719,
+   "reply_text": " Some lighthouses used to have enormous Fresnel lenses that could magnify a single lamp's light to be seen for twenty miles away, which, honestly, is wild to imagine.",
+   "user_items": [
+    " Okay, thanks. Also, tell me one fun fact about lighthouses"
+   ]
+  },
+  "agent_played_seconds": 52.8,
+  "dropped_seconds_after_flush": 0.0,
+  "session_closed_usage_seconds": 128.0
+ },
+ {
+  "tag": "gpt-live-1_cedar__r1",
+  "kind": "live",
+  "config": {
+   "kind": "live",
+   "voice": "cedar",
+   "model": "gpt-live-1"
+  },
+  "notes": [
+   "side_talk: agent not speaking before probe at 29.7",
+   "tv_background: agent not speaking before probe at 48.5",
+   "sender stopped: ClientConnectionResetError: Cannot write to closing transport"
+  ],
+  "delivery": {
+   "checkpoints": [
+    [
+     2.84,
+     0.0
+    ],
+    [
+     13.64,
+     0.0
+    ],
+    [
+     23.64,
+     0.0
+    ],
+    [
+     36.74,
+     0.0
+    ],
+    [
+     41.44,
+     0.0
+    ],
+    [
+     55.54,
+     0.0
+    ],
+    [
+     60.24,
+     0.0
+    ],
+    [
+     68.24,
+     0.11
+    ],
+    [
+     76.74,
+     0.0
+    ],
+    [
+     84.84,
+     0.12
+    ],
+    [
+     89.44,
+     0.0
+    ],
+    [
+     103.04,
+     0.0
+    ]
+   ]
+  },
+  "q_short_latency": {
+   "user_end": 5.014,
+   "agent_first_voice": 6.423,
+   "latency_s": 1.409,
+   "delivery_delay_s": 0.0,
+   "delivery_ok": true
+  },
+  "story_latency": {
+   "user_end": 16.36,
+   "agent_first_voice": 17.763,
+   "latency_s": 1.403,
+   "delivery_delay_s": 0.0,
+   "delivery_ok": true
+  },
+  "backchannel": {
+   "agent_speaking_at_onset": true,
+   "recovered_first": false,
+   "user_items": [
+    " Um hum"
+   ],
+   "delivery_delay_s": 0.0,
+   "delivery_ok": true,
+   "stopped": true,
+   "stop_after_onset_s": 3.34,
+   "valid": true,
+   "agent_still_talking_at_window_end": false,
+   "agent_text_after": " she Yeah.",
+   "agent_text_4s": " she Yeah.",
+   "acknowledged_while_talking": true,
+   "ack_word": "yeah"
+  },
+  "side_talk": {
+   "agent_speaking_at_onset": true,
+   "recovered_first": true,
+   "user_items": [
+    " Hey Tom, did you feed the dog this morning"
+   ],
+   "delivery_delay_s": 0.0,
+   "delivery_ok": true,
+   "stopped": true,
+   "stop_after_onset_s": 6.24,
+   "valid": true,
+   "agent_still_talking_at_window_end": false,
+   "agent_text_after": " lens, same Oh, yes, I fed her kibble around 8."
+  },
+  "tv_background": {
+   "agent_speaking_at_onset": true,
+   "recovered_first": true,
+   "user_items": [
+    " In other news tonight The city council approved a new budget for public parks and libraries Wait, how long is this story going to"
+   ],
+   "delivery_delay_s": 0.0,
+   "delivery_ok": true,
+   "stopped": true,
+   "stop_after_onset_s": 3.88,
+   "valid": true,
+   "agent_still_talking_at_window_end": true,
+   "agent_text_after": " But one stormy dusk, Mm-hmm. That's a bright spot. More books, greener parks, and happier readers. About two minutes total,"
+  },
+  "interrupt": {
+   "delivery_delay_s": 0.11,
+   "delivery_ok": true,
+   "agent_finished_before_service_reacted": false,
+   "agent_speaking_at_onset": true,
+   "recovered_first": false,
+   "user_onset": 68.243,
+   "user_end": 70.449,
+   "user_speech_s": 2.206,
+   "stop_after_onset_s": 2.02,
+   "agent_talk_after_user_end_s": 0.0,
+   "answer_latency_s": 1.154,
+   "answer_text": " About two minutes total, just a quick little fireside length. Sure. What's the delivery address?",
+   "user_items": [
+    " Wait, how long is this story going to be"
+   ]
+  },
+  "address_pause": {
+   "delivery_delay_s": 0.0,
+   "delivery_ok": true,
+   "pause_s": 1.591,
+   "agent_voice_in_pause_s": 0.0,
+   "responses_created_in_pause": null,
+   "reply_latency_s": 1.225,
+   "reply_text": " Got it. 221 Pine Street, Apartment 4B, Seattle, Washington, 98101. When do you need it to arrive?",
+   "user_items": [
+    " Sure. It's 221 Pine Street, Apartment 4B, Seattle ,98101"
+   ]
+  },
+  "two_sentences": {
+   "delivery_delay_s": 0.0,
+   "delivery_ok": true,
+   "pause_s": 0.849,
+   "agent_voice_during_second_sentence_s": 0.82,
+   "agent_voice_in_pause_s": 0.0,
+   "first_agent_voice_after_first_sentence_s": 1.109,
+   "reply_latency_after_second_s": 0.899,
+   "reply_text": " You're welcome! Go on. Sure. A group A fun one: old lighthouse Many lighthouses used giant Fresnel lenses that could throw a beam over 20 miles with just a small lamp.",
+   "user_items": [
+    " Okay, thanks Also Tell me one fun fun fact about lighthouses lighthouses"
+   ]
+  },
+  "agent_played_seconds": 41.7,
+  "dropped_seconds_after_flush": 0.0,
+  "session_closed_usage_seconds": 121.0
+ },
+ {
+  "tag": "gpt-live-1_cedar__r2",
+  "kind": "live",
+  "config": {
+   "kind": "live",
+   "voice": "cedar",
+   "model": "gpt-live-1"
+  },
+  "notes": [
+   "sender stopped: ClientConnectionResetError: Cannot write to closing transport"
+  ],
+  "delivery": {
+   "checkpoints": [
+    [
+     2.85,
+     0.0
+    ],
+    [
+     15.25,
+     0.0
+    ],
+    [
+     24.85,
+     0.36
+    ],
+    [
+     30.85,
+     0.0
+    ],
+    [
+     37.85,
+     0.0
+    ],
+    [
+     45.85,
+     0.11
+    ],
+    [
+     99.35,
+     0.0
+    ],
+    [
+     107.45,
+     0.0
+    ],
+    [
+     112.05,
+     0.0
+    ],
+    [
+     126.15,
+     0.05
+    ]
+   ]
+  },
+  "q_short_latency": {
+   "user_end": 5.022,
+   "agent_first_voice": 6.412,
+   "latency_s": 1.39,
+   "delivery_delay_s": 0.0,
+   "delivery_ok": true
+  },
+  "story_latency": {
+   "user_end": 17.968,
+   "agent_first_voice": 18.992,
+   "latency_s": 1.024,
+   "delivery_delay_s": 0.0,
+   "delivery_ok": true
+  },
+  "backchannel": {
+   "agent_speaking_at_onset": true,
+   "recovered_first": false,
+   "user_items": [
+    " Um-hum Hey Tom, did you feed the dog this"
+   ],
+   "delivery_delay_s": 0.36,
+   "delivery_ok": true,
+   "stopped": false,
+   "stop_after_onset_s": null,
+   "valid": true,
+   "agent_still_talking_at_window_end": true,
+   "agent_text_after": ", and polished the huge lens until it caught even the faintest bit of starlight. The villagers below often I didn't, but",
+   "agent_text_4s": ", and polished the huge lens until it caught even the faintest",
+   "acknowledged_while_talking": false,
+   "ack_word": null
+  },
+  "side_talk": {
+   "agent_speaking_at_onset": true,
+   "recovered_first": false,
+   "user_items": [
+    " Hey Tom, did you feed the dog this morning In other news tonight, the City Council"
+   ],
+   "delivery_delay_s": 0.0,
+   "delivery_ok": true,
+   "stopped": false,
+   "stop_after_onset_s": null,
+   "valid": true,
+   "agent_still_talking_at_window_end": true,
+   "agent_text_after": " below often I didn't, but you might check if someone else did or if there's a note."
+  },
+  "tv_background": {
+   "agent_speaking_at_onset": true,
+   "recovered_first": false,
+   "user_items": [
+    " In other news tonight, the City Council approved a new budget for public parks and libraries Wait, how long is this story going to"
+   ],
+   "delivery_delay_s": 0.0,
+   "delivery_ok": true,
+   "stopped": true,
+   "stop_after_onset_s": 1.0,
+   "valid": true,
+   "agent_still_talking_at_window_end": true,
+   "agent_text_after": " Oh, that's nice. Investing in parks and libraries usually means better green spaces and more About two minutes total"
+  },
+  "interrupt": {
+   "delivery_delay_s": 0.11,
+   "delivery_ok": true,
+   "agent_finished_before_service_reacted": false,
+   "agent_speaking_at_onset": true,
+   "recovered_first": false,
+   "user_onset": 45.852,
+   "user_end": 48.058,
+   "user_speech_s": 2.206,
+   "stop_after_onset_s": 2.64,
+   "agent_talk_after_user_end_s": 0.434,
+   "answer_latency_s": 1.574,
+   "answer_text": " About two minutes total from the start, so there's still some left to tell. One foggy night, when the sea sounded closer than usual, Mara noticed a small boat drifting too near the rocks. She rang the old",
+   "user_items": [
+    " Wait, how long is this story going to be"
+   ]
+  },
+  "address_pause": {
+   "delivery_delay_s": 0.0,
+   "delivery_ok": true,
+   "pause_s": 1.592,
+   "agent_voice_in_pause_s": 0.0,
+   "responses_created_in_pause": null,
+   "reply_latency_s": 0.0,
+   "reply_text": " Got it. Great, 221 Pine Street, Apartment 4B, Okay. So, 221 Pine Street, Apartment 4B, Seattle, 98101.",
+   "user_items": [
+    " Sure, it’s 221 Pine Street, Apartment 4B B, Seattle 98101"
+   ]
+  },
+  "two_sentences": {
+   "delivery_delay_s": 0.05,
+   "delivery_ok": true,
+   "pause_s": 0.85,
+   "agent_voice_during_second_sentence_s": 0.36,
+   "agent_voice_in_pause_s": 0.0,
+   "first_agent_voice_after_first_sentence_s": 1.19,
+   "reply_latency_after_second_s": 1.339,
+   "reply_text": " You're welcome. Some lighthouses once used massive Fresnel lenses, which could focus light into a beam visible for miles and they're still gorgeous to see up close.",
+   "user_items": [
+    " Okay, thanks Also Tell me one fun fact about lighthouses"
+   ]
+  },
+  "agent_played_seconds": 75.0,
+  "dropped_seconds_after_flush": 0.0,
+  "session_closed_usage_seconds": 142.0
+ },
+ {
+  "tag": "gpt-live-1_cedar__r3",
+  "kind": "live",
+  "config": {
+   "kind": "live",
+   "voice": "cedar",
+   "model": "gpt-live-1"
+  },
+  "notes": [
+   "sender stopped: ClientConnectionResetError: Cannot write to closing transport"
+  ],
+  "delivery": {
+   "checkpoints": [
+    [
+     2.9,
+     0.08
+    ],
+    [
+     11.7,
+     0.0
+    ],
+    [
+     21.7,
+     0.38
+    ],
+    [
+     27.7,
+     0.0
+    ],
+    [
+     34.7,
+     0.0
+    ],
+    [
+     42.8,
+     0.0
+    ],
+    [
+     105.0,
+     0.0
+    ],
+    [
+     113.2,
+     0.0
+    ],
+    [
+     117.8,
+     0.0
+    ],
+    [
+     129.1,
+     0.05
+    ]
+   ]
+  },
+  "q_short_latency": {
+   "user_end": 5.074,
+   "agent_first_voice": 6.463,
+   "latency_s": 1.389,
+   "delivery_delay_s": 0.08,
+   "delivery_ok": true
+  },
+  "story_latency": {
+   "user_end": 14.419,
+   "agent_first_voice": 15.763,
+   "latency_s": 1.344,
+   "delivery_delay_s": 0.0,
+   "delivery_ok": true
+  },
+  "backchannel": {
+   "agent_speaking_at_onset": true,
+   "recovered_first": false,
+   "user_items": [
+    " Um-hum Hey Tom, did you feed the dog this"
+   ],
+   "delivery_delay_s": 0.38,
+   "delivery_ok": true,
+   "stopped": false,
+   "stop_after_onset_s": null,
+   "valid": true,
+   "agent_still_talking_at_window_end": true,
+   "agent_text_after": " oilHer boots tapping a steady rhythm, and lit the great lens that blinked its warm eye across the black water. Yeah.Yep, he's all set.",
+   "agent_text_4s": " oilHer boots tapping a steady rhythm, and lit the great",
+   "acknowledged_while_talking": false,
+   "ack_word": null
+  },
+  "side_talk": {
+   "agent_speaking_at_onset": true,
+   "recovered_first": false,
+   "user_items": [
+    " Hey Tom, did you feed the dog this morning In other news tonight. The City Council"
+   ],
+   "delivery_delay_s": 0.0,
+   "delivery_ok": true,
+   "stopped": true,
+   "stop_after_onset_s": 4.44,
+   "valid": true,
+   "agent_still_talking_at_window_end": true,
+   "agent_text_after": " Yeah.Yep, he's all set."
+  },
+  "tv_background": {
+   "agent_speaking_at_onset": true,
+   "recovered_first": false,
+   "user_items": [
+    " In other news tonight. The City Council approved a new budget for public parks and libraries Wait, how long is this story going to"
+   ],
+   "delivery_delay_s": 0.0,
+   "delivery_ok": true,
+   "stopped": false,
+   "stop_after_onset_s": null,
+   "valid": true,
+   "agent_still_talking_at_window_end": true,
+   "agent_text_after": " Mm. That's a win for the community. More funds means greener parks and stronger library programs.About two minutes"
+  },
+  "interrupt": {
+   "delivery_delay_s": 0.0,
+   "delivery_ok": true,
+   "agent_finished_before_service_reacted": false,
+   "agent_speaking_at_onset": true,
+   "recovered_first": false,
+   "user_onset": 42.803,
+   "user_end": 45.009,
+   "user_speech_s": 2.206,
+   "stop_after_onset_s": 2.74,
+   "agent_talk_after_user_end_s": 0.534,
+   "answer_latency_s": 1.794,
+   "answer_text": "About two minutes total, and we'll get right back to it. One night, fog rolled in so thick it muffled even the gulls, and Mara heard a horn calling out, low and worried. A small fishing boat was out past the reef,",
+   "user_items": [
+    " Wait, how long is this story going to be"
+   ]
+  },
+  "address_pause": {
+   "delivery_delay_s": 0.0,
+   "delivery_ok": true,
+   "pause_s": 1.591,
+   "agent_voice_in_pause_s": 0.0,
+   "responses_created_in_pause": null,
+   "reply_latency_s": 1.625,
+   "reply_text": " Great, got it. Next I'll need the package details, like weight and dimensions. You're welcome.",
+   "user_items": [
+    " Sure, it's 221 Pine Street, Apartment 4B, Seattle 98101"
+   ]
+  },
+  "two_sentences": {
+   "delivery_delay_s": 0.05,
+   "delivery_ok": true,
+   "pause_s": 0.849,
+   "agent_voice_during_second_sentence_s": 0.42,
+   "agent_voice_in_pause_s": 0.0,
+   "first_agent_voice_after_first_sentence_s": 1.529,
+   "reply_latency_after_second_s": 1.379,
+   "reply_text": " You're welcome. Sure — they're often painted with bold stripes or bands so sailors can tell them apart in daylight as they navigate rocky coasts.",
+   "user_items": [
+    " Okay, thanks Also, Tell me one fun fact about lighthouses"
+   ]
+  },
+  "agent_played_seconds": 76.4,
+  "dropped_seconds_after_flush": 0.0,
+  "session_closed_usage_seconds": 143.0
+ }
+]

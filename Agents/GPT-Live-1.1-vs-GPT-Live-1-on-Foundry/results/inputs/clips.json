@@ -1,0 +1,240 @@
+{
+ "baseline_en": {
+  "text": "Hi! In one short sentence, tell me what you can help me with.",
+  "lang": "en-US",
+  "voice": "en-US-JennyNeural",
+  "seconds": 4.143,
+  "sha256": "b146b0bcb50b4d6039ff2386ea32ad4ead755f3785ab89b226dddb9125515a30"
+ },
+ "fr-FR_capital": {
+  "text": "Quelle est la capitale de la France ? Réponds en une phrase.",
+  "lang": "fr-FR",
+  "voice": "fr-FR-DeniseNeural",
+  "seconds": 3.651,
+  "sha256": "863db32b09f8fb91abc6f2758e486dea617a0666b278dc80d10df46c6fb69032"
+ },
+ "es-ES_capital": {
+  "text": "¿Cuál es la capital de Francia? Responde en una frase.",
+  "lang": "es-ES",
+  "voice": "es-ES-ElviraNeural",
+  "seconds": 3.98,
+  "sha256": "77dc3a38dec7dd15941a7d0dbe6bcab92995e1d3f99ffd12ed1243c26f512a41"
+ },
+ "de-DE_capital": {
+  "text": "Was ist die Hauptstadt von Frankreich? Antworte in einem Satz.",
+  "lang": "de-DE",
+  "voice": "de-DE-KatjaNeural",
+  "seconds": 4.479,
+  "sha256": "ff93a146b01b800e977624505e79d532dffb5c59ca09eb977a870f0a6bffef68"
+ },
+ "en-US_capital": {
+  "text": "What is the capital of France? Answer in one short sentence.",
+  "lang": "en-US",
+  "voice": "en-US-JennyNeural",
+  "seconds": 4.032,
+  "sha256": "02476d2f132d04b195be87609e6cd7b590616673c693c3baa3457ec7bcb200f2"
+ },
+ "ja-JP_capital": {
+  "text": "フランスの首都はどこですか？一文で答えてください。",
+  "lang": "ja-JP",
+  "voice": "ja-JP-NanamiNeural",
+  "seconds": 4.335,
+  "sha256": "a904cfe253789cdf8e19c2cfc0515bd65bddd754e82722fcc56ac656e4a2e05d"
+ },
+ "hi-IN_capital": {
+  "text": "फ्रांस की राजधानी क्या है? एक वाक्य में जवाब दीजिए।",
+  "lang": "hi-IN",
+  "voice": "hi-IN-SwaraNeural",
+  "seconds": 4.715,
+  "sha256": "8039d92efb7b6e6dcd898ef0450f71c7163e67584a9b58241d1bb795497e6ee9"
+ },
+ "ko-KR_capital": {
+  "text": "프랑스의 수도는 어디입니까? 한 문장으로 대답해 주세요.",
+  "lang": "ko-KR",
+  "voice": "ko-KR-SunHiNeural",
+  "seconds": 4.552,
+  "sha256": "8a34b8599ae3d6de50b027b66aeb67e5634fd2c63fdf4e91f629c7aa14ebf961"
+ },
+ "en-US_ship": {
+  "text": "Can you help me ship a package and ask me for the delivery address?",
+  "lang": "en-US",
+  "voice": "en-US-JennyNeural",
+  "seconds": 3.045,
+  "sha256": "fd4e288eedf32302f556b860f51f81b1b47685d6b606a3060e14a4af945d1f91"
+ },
+ "zh-CN_capital": {
+  "text": "法国的首都是哪里？请用一句话回答。",
+  "lang": "zh-CN",
+  "voice": "zh-CN-XiaoxiaoNeural",
+  "seconds": 3.411,
+  "sha256": "522f413a5560fadbcacb16c9b3f42490816e6b2f1e64c72d34fbe9b9ad79d079"
+ },
+ "zh-CN_ship": {
+  "text": "你能帮我寄一个包裹，并问我收件地址吗？",
+  "lang": "zh-CN",
+  "voice": "zh-CN-XiaoxiaoNeural",
+  "seconds": 3.021,
+  "sha256": "f90ef149844f6a37b2d6fd42ead730b89b20e923980d26a99ea140bfb7f5bc6c"
+ },
+ "ja-JP_ship": {
+  "text": "荷物を送るのを手伝って、配達先の住所を聞いてもらえますか？",
+  "lang": "ja-JP",
+  "voice": "ja-JP-NanamiNeural",
+  "seconds": 4.619,
+  "sha256": "9d6f3cecae8c7b94ba1f323c572d70ff047d9feb6c7bb01e62f859423459c9a9"
+ },
+ "ko-KR_ship": {
+  "text": "택배 보내는 것을 도와주고 배송 주소를 물어봐 줄 수 있어요?",
+  "lang": "ko-KR",
+  "voice": "ko-KR-SunHiNeural",
+  "seconds": 3.734,
+  "sha256": "a886ccfdf83a0a2ea44817c86dba0c9816270da74b3db829ef06cb14de534c83"
+ },
+ "de-DE_ship": {
+  "text": "Kannst du mir helfen, ein Paket zu verschicken, und mich nach der Lieferadresse fragen?",
+  "lang": "de-DE",
+  "voice": "de-DE-KatjaNeural",
+  "seconds": 5.021,
+  "sha256": "97574c66b15bdca9199c4dbdd94ed1359b2fab848e9f8ab1dd9a6c243527105c"
+ },
+ "fr-FR_ship": {
+  "text": "Peux-tu m'aider à envoyer un colis et me demander l'adresse de livraison ?",
+  "lang": "fr-FR",
+  "voice": "fr-FR-DeniseNeural",
+  "seconds": 3.362,
+  "sha256": "954cb7ca3f2dcd77fd0c6ef04b2874031669e57f269049941dba5bc0b5c94272"
+ },
+ "es-ES_ship": {
+  "text": "¿Puedes ayudarme a enviar un paquete y preguntarme la dirección de entrega?",
+  "lang": "es-ES",
+  "voice": "es-ES-ElviraNeural",
+  "seconds": 3.742,
+  "sha256": "99aa1100980f7bf5f4316e55266b68d4b7c401d371049130a54aba7a51f8a47f"
+ },
+ "pt-BR_capital": {
+  "text": "Qual é a capital da França? Responda em uma frase.",
+  "lang": "pt-BR",
+  "voice": "pt-BR-FranciscaNeural",
+  "seconds": 3.043,
+  "sha256": "24fa885ffec6e6df4d654fa9eba6792476d1e274b78b9466f83770f717cd2b02"
+ },
+ "pt-BR_ship": {
+  "text": "Você pode me ajudar a enviar um pacote e me perguntar o endereço de entrega?",
+  "lang": "pt-BR",
+  "voice": "pt-BR-FranciscaNeural",
+  "seconds": 4.083,
+  "sha256": "8296d1fe16ada5b0d9bf73a6b84bee49affc31c13230136f4c19d57472ddcd80"
+ },
+ "it-IT_capital": {
+  "text": "Qual è la capitale della Francia? Rispondi con una frase.",
+  "lang": "it-IT",
+  "voice": "it-IT-ElsaNeural",
+  "seconds": 3.406,
+  "sha256": "f22e1dfedbdf3bce4f12d794438954fbff5ebf90290594fdf692d57720606eb1"
+ },
+ "it-IT_ship": {
+  "text": "Puoi aiutarmi a spedire un pacco e chiedermi l'indirizzo di consegna?",
+  "lang": "it-IT",
+  "voice": "it-IT-ElsaNeural",
+  "seconds": 3.646,
+  "sha256": "05903a992a28e93dd2f3a69280c77af1fd41db8f85510d15c819896c917c85a3"
+ },
+ "hi-IN_ship": {
+  "text": "क्या आप मुझे एक पार्सल भेजने में मदद कर सकते हैं और मुझसे डिलीवरी का पता पूछ सकते हैं?",
+  "lang": "hi-IN",
+  "voice": "hi-IN-SwaraNeural",
+  "seconds": 6.421,
+  "sha256": "0c4233b15130df6b068f75982aabdba242f83b7d65320398b3985a0784b501a7"
+ },
+ "order_en": {
+  "text": "Hi, can you check the status of my order? The order number is A one two three four.",
+  "lang": "en-US",
+  "voice": "en-US-JennyNeural",
+  "seconds": 5.434,
+  "sha256": "08e08b990d8f478a9786d734cd042d33a23b6ab4b4e430fe9050742e4c49e961"
+ },
+ "math_en": {
+  "text": "Please ask your backend: what is seventeen times twenty three?",
+  "lang": "en-US",
+  "voice": "en-US-JennyNeural",
+  "seconds": 3.197,
+  "sha256": "2410f601409089efdac4ffdfa55b979cb52a05294902fd4245d9b00b7f6ec64f"
+ },
+ "tool_web_search": {
+  "text": "Please search the web and tell me one headline from today's technology news.",
+  "lang": "en-US",
+  "voice": "en-US-JennyNeural",
+  "seconds": 3.732,
+  "sha256": "d0fdd62d76bfd81ee7f3b89e3ed8f38a3da041fd01dc0b470411cd1031afeb2b"
+ },
+ "tool_code_interpreter": {
+  "text": "Please use code to calculate the sum of the first one hundred prime numbers.",
+  "lang": "en-US",
+  "voice": "en-US-JennyNeural",
+  "seconds": 3.651,
+  "sha256": "7048bb9a86797f06bd877cb6c592ea1727e95367b347713174d900624539e21e"
+ },
+ "tool_mcp_mslearn": {
+  "text": "Please search Microsoft Learn and tell me in one sentence what Azure Voice Live is.",
+  "lang": "en-US",
+  "voice": "en-US-JennyNeural",
+  "seconds": 4.161,
+  "sha256": "17a7c9fca3c2d60ed194e00860fe01530496623b8e9a1f82fbfe3265c1583d82"
+ },
+ "tool_function": {
+  "text": "Hi, can you check the status of my order? The order number is A one two three four.",
+  "lang": "en-US",
+  "voice": "en-US-JennyNeural",
+  "seconds": 5.434,
+  "sha256": "d13140f3af4fbc57d7bf11f62416b1c77337b19c215bf244705af2c726c5a3c0"
+ },
+ "tool_file_search_no_store": {
+  "text": "Please search my files for the warranty policy.",
+  "lang": "en-US",
+  "voice": "en-US-JennyNeural",
+  "seconds": 2.322,
+  "sha256": "8f6efa0966e0f3f9e3580310c0b3ae47baf0fef49a95c9ad8c37af21956be11e"
+ },
+ "tool_image_generation": {
+  "text": "Please generate a small picture of a red apple and tell me when it is done.",
+  "lang": "en-US",
+  "voice": "en-US-JennyNeural",
+  "seconds": 3.692,
+  "sha256": "3c1ea7c0a2200ef8f03dc1ef538125449bc2b9d89fae8cc78c35eff8eba96faa"
+ },
+ "tool_shell_container": {
+  "text": "Please run the shell command echo hello and tell me the output.",
+  "lang": "en-US",
+  "voice": "en-US-JennyNeural",
+  "seconds": 3.163,
+  "sha256": "1a9db6e93709c797a6a090a3ebc2597dd8da84a7091ea24f0c1551c0d33c7ece"
+ },
+ "tool_web_search_weather": {
+  "text": "Please search the web: what is the weather forecast for Seattle tomorrow?",
+  "lang": "en-US",
+  "voice": "en-US-JennyNeural",
+  "seconds": 3.503,
+  "sha256": "c5d38afb0fdca23a63421a06596f48fd18b71baebd6fb63a43dff678825df177"
+ },
+ "tool_web_search_azure": {
+  "text": "Please search the web and tell me what Microsoft Foundry is, in one sentence.",
+  "lang": "en-US",
+  "voice": "en-US-JennyNeural",
+  "seconds": 4.068,
+  "sha256": "aa5d8654c08bfddec4c97c702615dd722dd98e9c8dadbec10564286942811e51"
+ },
+ "tool_function_order_first": {
+  "text": "My order number is A one two three four. Can you check its shipping status?",
+  "lang": "en-US",
+  "voice": "en-US-JennyNeural",
+  "seconds": 4.902,
+  "sha256": "b35003b5871292ae37b0da796b4c608099ea498e3bc68c82c1dd1719edf6ad0f"
+ },
+ "decision_en": {
+  "text": "I am really frustrated. I want to talk to a human agent right now.",
+  "lang": "en-US",
+  "voice": "en-US-JennyNeural",
+  "seconds": 4.166,
+  "sha256": "9a4c9365986791a4c05828631dbbd922366c7b5bdc0da499d2dff885bd176f63"
+ }
+}

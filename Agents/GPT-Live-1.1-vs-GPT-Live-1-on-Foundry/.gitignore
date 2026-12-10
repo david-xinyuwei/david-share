@@ -1,0 +1,5 @@
+__pycache__/
+out/
+.venv/
+# the root .gitignore of david-share ignores *.mp3; the clips in media/ belong to this project
+!media/**/*.mp3

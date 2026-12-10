@@ -1,0 +1,65 @@
+{
+ "method": "write time of each session's events file, which the runner writes when the session ends; a stage started about one session earlier than its first file",
+ "stages": [
+  {
+   "stage": "canary",
+   "event_files": 2,
+   "first_file_written_utc": "2026-12-10T06:19:13Z",
+   "last_file_written_utc": "2026-12-10T06:19:13Z",
+   "minutes": 0.0
+  },
+  {
+   "stage": "voices",
+   "event_files": 118,
+   "first_file_written_utc": "2026-12-10T06:20:40Z",
+   "last_file_written_utc": "2026-12-10T06:24:16Z",
+   "minutes": 3.6
+  },
+  {
+   "stage": "languages",
+   "event_files": 120,
+   "first_file_written_utc": "2026-12-10T06:24:42Z",
+   "last_file_written_utc": "2026-12-10T06:30:06Z",
+   "minutes": 5.4
+  },
+  {
+   "stage": "delegation",
+   "event_files": 18,
+   "first_file_written_utc": "2026-12-10T06:35:32Z",
+   "last_file_written_utc": "2026-12-10T06:37:48Z",
+   "minutes": 2.3
+  },
+  {
+   "stage": "delegation_template",
+   "event_files": 18,
+   "first_file_written_utc": "2026-12-10T06:38:56Z",
+   "last_file_written_utc": "2026-12-10T06:40:36Z",
+   "minutes": 1.7
+  },
+  {
+   "stage": "tools",
+   "event_files": 22,
+   "first_file_written_utc": "2026-12-10T06:41:22Z",
+   "last_file_written_utc": "2026-12-10T06:45:57Z",
+   "minutes": 4.6
+  },
+  {
+   "stage": "billing",
+   "event_files": 4,
+   "first_file_written_utc": "2026-12-10T06:53:22Z",
+   "last_file_written_utc": "2026-12-10T06:53:35Z",
+   "minutes": 0.2
+  },
+  {
+   "stage": "duplex",
+   "event_files": 6,
+   "first_file_written_utc": "2026-12-10T06:47:48Z",
+   "last_file_written_utc": "2026-12-10T06:53:05Z",
+   "minutes": 5.3
+  }
+ ],
+ "first_file_written_utc": "2026-12-10T06:19:13Z",
+ "last_file_written_utc": "2026-12-10T06:53:35Z",
+ "minutes_first_to_last": 34.4,
+ "minutes_first_to_last_rounded": 34
+}

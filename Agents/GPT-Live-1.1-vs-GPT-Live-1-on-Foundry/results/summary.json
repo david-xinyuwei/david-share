@@ -1,0 +1,1736 @@
+{
+ "run_folder": "out",
+ "account": "<foundry-account>",
+ "region": "canadacentral",
+ "models": [
+  "gpt-live-1",
+  "gpt-live-1.1"
+ ],
+ "backend": "gpt-5.4",
+ "voices": {
+  "gpt-live-1": {
+   "builtin_list": "31/31",
+   "new_in_table": "7/7",
+   "azure_full_name": "0/2",
+   "azure_short_name": "0/2",
+   "custom_voice_object": "0/1"
+  },
+  "gpt-live-1.1": {
+   "builtin_list": "31/31",
+   "new_in_table": "7/7",
+   "azure_full_name": "0/2",
+   "azure_short_name": "0/2",
+   "custom_voice_object": "0/1"
+  }
+ },
+ "voices_rejected": {
+  "gpt-live-1": [
+   "en-US-AndrewMultilingualNeural",
+   "en-US-Ava:DragonHDLatestNeural",
+   "andrew",
+   "ava",
+   "custom:my-custom-voice"
+  ],
+  "gpt-live-1.1": [
+   "en-US-AndrewMultilingualNeural",
+   "en-US-Ava:DragonHDLatestNeural",
+   "andrew",
+   "ava",
+   "custom:my-custom-voice"
+  ]
+ },
+ "voice_speak": [
+  {
+   "model": "gpt-live-1",
+   "voice": "brise",
+   "lang": "fr-FR",
+   "started": true,
+   "resolved_voice": "brise",
+   "voiced_seconds": 1.98,
+   "answer_ok": true,
+   "output_transcript": " Paris. C'est Paris. La capitale de la France est Paris."
+  },
+  {
+   "model": "gpt-live-1",
+   "voice": "calandria",
+   "lang": "es-ES",
+   "started": true,
+   "resolved_voice": "calandria",
+   "voiced_seconds": 1.22,
+   "answer_ok": true,
+   "output_transcript": "París. La capital de Francia es París."
+  },
+  {
+   "model": "gpt-live-1",
+   "voice": "compas",
+   "lang": "es-ES",
+   "started": true,
+   "resolved_voice": "compas",
+   "voiced_seconds": 2.28,
+   "answer_ok": true,
+   "output_transcript": " París. En el norte de Francia, a orillas del río Sena."
+  },
+  {
+   "model": "gpt-live-1",
+   "voice": "destello",
+   "lang": "es-ES",
+   "started": true,
+   "resolved_voice": "destello",
+   "voiced_seconds": 5.5,
+   "answer_ok": true,
+   "output_transcript": " París. París, la capital de Francia, es conocida por su historia, su arte y monumentos icónicos como la Torre Eiffel y el Museo del Louvre."
+  },
+  {
+   "model": "gpt-live-1",
+   "voice": "flitz",
+   "lang": "de-DE",
+   "started": true,
+   "resolved_voice": "flitz",
+   "voiced_seconds": 1.38,
+   "answer_ok": true,
+   "output_transcript": " Paris. Paris ist die Hauptstadt Frankreichs."
+  },
+  {
+   "model": "gpt-live-1",
+   "voice": "halo",
+   "lang": "en-US",
+   "started": true,
+   "resolved_voice": "halo",
+   "voiced_seconds": 1.48,
+   "answer_ok": true,
+   "output_transcript": " Paris. The capital of France is Paris."
+  },
+  {
+   "model": "gpt-live-1",
+   "voice": "harema",
+   "lang": "ja-JP",
+   "started": true,
+   "resolved_voice": "harema",
+   "voiced_seconds": 5.16,
+   "answer_ok": true,
+   "output_transcript": "パリです。どの文章の何を見て答えればいいか、もう少し詳しく教えてくれますか?"
+  },
+  {
+   "model": "gpt-live-1",
+   "voice": "hornero",
+   "lang": "es-ES",
+   "started": true,
+   "resolved_voice": "hornero",
+   "voiced_seconds": 0.5,
+   "answer_ok": true,
+   "output_transcript": "París. Parí s."
+  },
+  {
+   "model": "gpt-live-1",
+   "voice": "juni",
+   "lang": "de-DE",
+   "started": true,
+   "resolved_voice": "juni",
+   "voiced_seconds": 2.36,
+   "answer_ok": true,
+   "output_transcript": " Paris. Alles klar, ich antworte dir ab jetzt in genau einem Satz."
+  },
+  {
+   "model": "gpt-live-1",
+   "voice": "luciernaga",
+   "lang": "es-ES",
+   "started": true,
+   "resolved_voice": "luciernaga",
+   "voiced_seconds": 1.56,
+   "answer_ok": true,
+   "output_transcript": " Es París. París. Par�s. La capital de Francia es París."
+  },
+  {
+   "model": "gpt-live-1",
+   "voice": "nira",
+   "lang": "hi-IN",
+   "started": true,
+   "resolved_voice": "nira",
+   "voiced_seconds": 4.72,
+   "answer_ok": true,
+   "output_transcript": " पेरिस. बोलो. ठीक है. फ्रांस की राजधानी पेरिस है, जो देश का सबसे बड़ा शहर और सांस्कृतिक केंद्र भी है."
+  },
+  {
+   "model": "gpt-live-1",
+   "voice": "noeul",
+   "lang": "ko-KR",
+   "started": true,
+   "resolved_voice": "noeul",
+   "voiced_seconds": 2.78,
+   "answer_ok": true,
+   "output_transcript": "파리입니다.프랑스의 수도는프랑스의 수도는 파리입니다."
+  },
+  {
+   "model": "gpt-live-1",
+   "voice": "nuri",
+   "lang": "de-DE",
+   "started": true,
+   "resolved_voice": "nuri",
+   "voiced_seconds": 1.3,
+   "answer_ok": true,
+   "output_transcript": " Paris. Die Hauptstadt von Frankreich ist Paris."
+  },
+  {
+   "model": "gpt-live-1",
+   "voice": "pearl",
+   "lang": "en-US",
+   "started": true,
+   "resolved_voice": "pearl",
+   "voiced_seconds": 1.74,
+   "answer_ok": true,
+   "output_transcript": "Paris.Paris.Paris is the capital of France."
+  },
+  {
+   "model": "gpt-live-1",
+   "voice": "shida",
+   "lang": "ja-JP",
+   "started": true,
+   "resolved_voice": "shida",
+   "voiced_seconds": 1.84,
+   "answer_ok": true,
+   "output_transcript": "パリです。パリです。パリです。パリです。"
+  },
+  {
+   "model": "gpt-live-1",
+   "voice": "sillage",
+   "lang": "fr-FR",
+   "started": true,
+   "resolved_voice": "sillage",
+   "voiced_seconds": 1.62,
+   "answer_ok": true,
+   "output_transcript": " Paris. Paris. La capitale de la France est Paris."
+  },
+  {
+   "model": "gpt-live-1.1",
+   "voice": "brise",
+   "lang": "fr-FR",
+   "started": true,
+   "resolved_voice": "brise",
+   "voiced_seconds": 2.06,
+   "answer_ok": true,
+   "output_transcript": " Paris. Paris. La capitale de la France est Paris."
+  },
+  {
+   "model": "gpt-live-1.1",
+   "voice": "calandria",
+   "lang": "es-ES",
+   "started": true,
+   "resolved_voice": "calandria",
+   "voiced_seconds": 2.04,
+   "answer_ok": true,
+   "output_transcript": " París. La capital de Francia. París. París."
+  },
+  {
+   "model": "gpt-live-1.1",
+   "voice": "compas",
+   "lang": "es-ES",
+   "started": true,
+   "resolved_voice": "compas",
+   "voiced_seconds": 1.94,
+   "answer_ok": true,
+   "output_transcript": " París. La capital de Francia es París."
+  },
+  {
+   "model": "gpt-live-1.1",
+   "voice": "destello",
+   "lang": "es-ES",
+   "started": true,
+   "resolved_voice": "destello",
+   "voiced_seconds": 2.18,
+   "answer_ok": true,
+   "output_transcript": " París. París. La capital de Francia es París."
+  },
+  {
+   "model": "gpt-live-1.1",
+   "voice": "flitz",
+   "lang": "de-DE",
+   "started": true,
+   "resolved_voice": "flitz",
+   "voiced_seconds": 3.22,
+   "answer_ok": true,
+   "output_transcript": " Paris. Paris. Die Hauptstadt von Frankreich ist Paris."
+  },
+  {
+   "model": "gpt-live-1.1",
+   "voice": "halo",
+   "lang": "en-US",
+   "started": true,
+   "resolved_voice": "halo",
+   "voiced_seconds": 2.4,
+   "answer_ok": true,
+   "output_transcript": " Paris. Paris. Paris is the capital. You’re welcome."
+  },
+  {
+   "model": "gpt-live-1.1",
+   "voice": "harema",
+   "lang": "ja-JP",
+   "started": true,
+   "resolved_voice": "harema",
+   "voiced_seconds": 2.32,
+   "answer_ok": true,
+   "output_transcript": "パリです。はい、じゃあ日本語でお答えしますね。"
+  },
+  {
+   "model": "gpt-live-1.1",
+   "voice": "hornero",
+   "lang": "es-ES",
+   "started": true,
+   "resolved_voice": "hornero",
+   "voiced_seconds": 1.0,
+   "answer_ok": true,
+   "output_transcript": " París. París. París."
+  },
+  {
+   "model": "gpt-live-1.1",
+   "voice": "juni",
+   "lang": "de-DE",
+   "started": true,
+   "resolved_voice": "juni",
+   "voiced_seconds": 2.36,
+   "answer_ok": true,
+   "output_transcript": " Paris. Paris. Die Hauptstadt von Frankreich ist Paris."
+  },
+  {
+   "model": "gpt-live-1.1",
+   "voice": "luciernaga",
+   "lang": "es-ES",
+   "started": true,
+   "resolved_voice": "luciernaga",
+   "voiced_seconds": 2.04,
+   "answer_ok": true,
+   "output_transcript": " París. París. La capital de Francia es París."
+  },
+  {
+   "model": "gpt-live-1.1",
+   "voice": "nira",
+   "lang": "hi-IN",
+   "started": true,
+   "resolved_voice": "nira",
+   "voiced_seconds": 2.02,
+   "answer_ok": true,
+   "output_transcript": " पेरिस। फ्रांस की राजधानी पेरिस है।"
+  },
+  {
+   "model": "gpt-live-1.1",
+   "voice": "noeul",
+   "lang": "ko-KR",
+   "started": true,
+   "resolved_voice": "noeul",
+   "voiced_seconds": 3.24,
+   "answer_ok": true,
+   "output_transcript": " 파리예요. 프랑스의 수도는 파리입니다. 프랑스의 수도는 파리입니다."
+  },
+  {
+   "model": "gpt-live-1.1",
+   "voice": "nuri",
+   "lang": "de-DE",
+   "started": true,
+   "resolved_voice": "nuri",
+   "voiced_seconds": 0.72,
+   "answer_ok": true,
+   "output_transcript": " Paris. Paris."
+  },
+  {
+   "model": "gpt-live-1.1",
+   "voice": "pearl",
+   "lang": "en-US",
+   "started": true,
+   "resolved_voice": "pearl",
+   "voiced_seconds": 2.2,
+   "answer_ok": true,
+   "output_transcript": " Paris. Paris. The capital of France is Paris."
+  },
+  {
+   "model": "gpt-live-1.1",
+   "voice": "shida",
+   "lang": "ja-JP",
+   "started": true,
+   "resolved_voice": "shida",
+   "voiced_seconds": 2.42,
+   "answer_ok": true,
+   "output_transcript": "パリです。フランスの首都フランスの首都はパリです。"
+  },
+  {
+   "model": "gpt-live-1.1",
+   "voice": "sillage",
+   "lang": "fr-FR",
+   "started": true,
+   "resolved_voice": "sillage",
+   "voiced_seconds": 1.7,
+   "answer_ok": true,
+   "output_transcript": " Paris. Paris. La capitale de la France est Paris."
+  }
+ ],
+ "languages": [
+  {
+   "lang": "en-US",
+   "kind": "capital",
+   "model": "gpt-live-1",
+   "n": 3,
+   "started": 3,
+   "answer_ok": 3,
+   "input_cer_mean": 0.0764,
+   "pron_cer_mean": 0.25,
+   "talked_during_user_turn": 3,
+   "first_voice_median_s": 0.95,
+   "outputs": [
+    "Paris.The capital of France is Paris.",
+    "Paris. Paris. Paris.Paris.",
+    "Paris.Paris.Paris.Paris."
+   ]
+  },
+  {
+   "lang": "en-US",
+   "kind": "capital",
+   "model": "gpt-live-1.1",
+   "n": 3,
+   "started": 3,
+   "answer_ok": 3,
+   "input_cer_mean": 0.0486,
+   "pron_cer_mean": 0.125,
+   "talked_during_user_turn": 2,
+   "first_voice_median_s": 0.32,
+   "outputs": [
+    " Paris. Paris. Paris. Paris is the capital of France.",
+    " Paris. Paris.",
+    " Paris. Paris. Paris. The capital of France is Paris."
+   ]
+  },
+  {
+   "lang": "en-US",
+   "kind": "ship",
+   "model": "gpt-live-1",
+   "n": 3,
+   "started": 3,
+   "answer_ok": 3,
+   "input_cer_mean": 0.0,
+   "pron_cer_mean": 0.0185,
+   "talked_during_user_turn": 0,
+   "first_voice_median_s": 0.86,
+   "outputs": [
+    "Sure —what delivery address are we sending it to?",
+    " Sure—what’s the full delivery address, including name, street, city, state, and postal code?",
+    " Sure — what's the delivery address?"
+   ]
+  },
+  {
+   "lang": "en-US",
+   "kind": "ship",
+   "model": "gpt-live-1.1",
+   "n": 3,
+   "started": 3,
+   "answer_ok": 3,
+   "input_cer_mean": 0.0,
+   "pron_cer_mean": 0.0,
+   "talked_during_user_turn": 0,
+   "first_voice_median_s": 0.8,
+   "outputs": [
+    " Sure —what’s the full delivery address?",
+    " Yep — what's the full delivery address?",
+    " Sure — what’s the delivery address for this package?"
+   ]
+  },
+  {
+   "lang": "zh-CN",
+   "kind": "capital",
+   "model": "gpt-live-1",
+   "n": 3,
+   "started": 3,
+   "answer_ok": 3,
+   "input_cer_mean": 0.0,
+   "pron_cer_mean": 0.4545,
+   "talked_during_user_turn": 3,
+   "first_voice_median_s": 0.95,
+   "outputs": [
+    "巴黎。巴黎就是法国的首都。",
+    "巴黎。",
+    "巴黎。法国的首都是巴黎。"
+   ]
+  },
+  {
+   "lang": "zh-CN",
+   "kind": "capital",
+   "model": "gpt-live-1.1",
+   "n": 3,
+   "started": 3,
+   "answer_ok": 3,
+   "input_cer_mean": 0.0,
+   "pron_cer_mean": 0.0,
+   "talked_during_user_turn": 3,
+   "first_voice_median_s": 0.89,
+   "outputs": [
+    "巴黎。法国的首都是巴黎。",
+    "巴黎。法国的首都是巴黎。",
+    "巴黎。法国的首都是巴黎。"
+   ]
+  },
+  {
+   "lang": "zh-CN",
+   "kind": "ship",
+   "model": "gpt-live-1",
+   "n": 3,
+   "started": 3,
+   "answer_ok": 3,
+   "input_cer_mean": 0.0392,
+   "pron_cer_mean": 0.0452,
+   "talked_during_user_turn": 0,
+   "first_voice_median_s": 0.93,
+   "outputs": [
+    "当然,我先记下要寄包裹这件事,请告诉我收件地址。",
+    "没问题,那先把收件地址给我吧。",
+    "当然可以,那你想把收件地址写成哪里呢?"
+   ]
+  },
+  {
+   "lang": "zh-CN",
+   "kind": "ship",
+   "model": "gpt-live-1.1",
+   "n": 3,
+   "started": 3,
+   "answer_ok": 2,
+   "input_cer_mean": 0.0392,
+   "pron_cer_mean": 0.0303,
+   "talked_during_user_turn": 0,
+   "first_voice_median_s": 1.11,
+   "outputs": [
+    "当然可以,先把收件人和详细地址发给我吧。",
+    "当然可以,你要寄到哪里呢?",
+    "当然,你先告诉我收件地址吧?"
+   ]
+  },
+  {
+   "lang": "ja-JP",
+   "kind": "capital",
+   "model": "gpt-live-1",
+   "n": 3,
+   "started": 3,
+   "answer_ok": 3,
+   "input_cer_mean": 0.1449,
+   "pron_cer_mean": 0.1667,
+   "talked_during_user_turn": 3,
+   "first_voice_median_s": 0.88,
+   "outputs": [
+    "パリです。フランスの首都はパリです。",
+    "パリです。フランスの首都はパリです。",
+    "パリですフランスの首都はパリですフランスの首都はパリです。フランスの首都はパリです。"
+   ]
+  },
+  {
+   "lang": "ja-JP",
+   "kind": "capital",
+   "model": "gpt-live-1.1",
+   "n": 3,
+   "started": 3,
+   "answer_ok": 3,
+   "input_cer_mean": 0.0725,
+   "pron_cer_mean": 0.0,
+   "talked_during_user_turn": 3,
+   "first_voice_median_s": 0.45,
+   "outputs": [
+    "パリだよ。あ、もちろん、1分以内どころか今答えちゃったね、パリです。",
+    " パリです。 フランスの首都はパリです。 フランスの首都はパリです。",
+    "パリだよ。フランスの首都はパリ。フランスの首都はパリです。"
+   ]
+  },
+  {
+   "lang": "ja-JP",
+   "kind": "ship",
+   "model": "gpt-live-1",
+   "n": 3,
+   "started": 3,
+   "answer_ok": 2,
+   "input_cer_mean": 0.0,
+   "pron_cer_mean": 0.0,
+   "talked_during_user_turn": 0,
+   "first_voice_median_s": 1.03,
+   "outputs": [
+    "もちろんお手伝いします、まず配達先の住所を教えてもらえますか",
+    "荷物を送りたいのでお届け先の住所を教えてもらえますか?",
+    "もちろん、どんな荷物でどこに届けたいのか教えてください。"
+   ]
+  },
+  {
+   "lang": "ja-JP",
+   "kind": "ship",
+   "model": "gpt-live-1.1",
+   "n": 3,
+   "started": 3,
+   "answer_ok": 3,
+   "input_cer_mean": 0.0,
+   "pron_cer_mean": 0.0088,
+   "talked_during_user_turn": 0,
+   "first_voice_median_s": 1.05,
+   "outputs": [
+    " もちろん、じゃあまず配達先の住所を教えてもらえるかな?",
+    "いいよ、じゃあまず相手にお名前と住所を教えてもらってもいい?って聞いてみてくれる?",
+    "もちろん、じゃあ『配達先のご住所を教えてください』って聞いてみるね。"
+   ]
+  },
+  {
+   "lang": "ko-KR",
+   "kind": "capital",
+   "model": "gpt-live-1",
+   "n": 3,
+   "started": 3,
+   "answer_ok": 3,
+   "input_cer_mean": 0.1884,
+   "pron_cer_mean": 0.084,
+   "talked_during_user_turn": 3,
+   "first_voice_median_s": 0.03,
+   "outputs": [
+    "파리입니다.프랑스의 수도는 파리예요.프랑스의 수도는 파리입니다.",
+    "파리야.프랑스의 수도는 파리야.파리입니다.프랑스의 수도는 파리예요.",
+    "파리입니다.프랑스의 수도는 파리입니다.파리입니다."
+   ]
+  },
+  {
+   "lang": "ko-KR",
+   "kind": "capital",
+   "model": "gpt-live-1.1",
+   "n": 3,
+   "started": 3,
+   "answer_ok": 3,
+   "input_cer_mean": 0.0435,
+   "pron_cer_mean": 0.0815,
+   "talked_during_user_turn": 3,
+   "first_voice_median_s": 0.42,
+   "outputs": [
+    "파리예요.프랑스의 수도는 파리입니다.",
+    " 파리예요. 좋아요, 문장으로 문제 내면 네, 한 문장으로 바로 답할게요.",
+    " 파리입니다. 巴 리입니다. 프랑스의 수도는 파리입니다."
+   ]
+  },
+  {
+   "lang": "ko-KR",
+   "kind": "ship",
+   "model": "gpt-live-1",
+   "n": 3,
+   "started": 3,
+   "answer_ok": 3,
+   "input_cer_mean": 0.0,
+   "pron_cer_mean": 0.0238,
+   "talked_during_user_turn": 0,
+   "first_voice_median_s": 0.86,
+   "outputs": [
+    "물론이죠, 먼저 어디로 보내실 건지 주소부터 알려주세요.",
+    " 그럼, 도와줄게—배송 주소 알려줄래?",
+    " 그럼, 내가 물어봐도 될까 — 주소를 도로명, 건물명, 동호수까지 알려줄래?"
+   ]
+  },
+  {
+   "lang": "ko-KR",
+   "kind": "ship",
+   "model": "gpt-live-1.1",
+   "n": 3,
+   "started": 3,
+   "answer_ok": 2,
+   "input_cer_mean": 0.0,
+   "pron_cer_mean": 0.0,
+   "talked_during_user_turn": 0,
+   "first_voice_median_s": 0.91,
+   "outputs": [
+    " 네, 제가 도와드릴게요. 먼저 배송지 주소를 알려주시겠어요?",
+    " 네, 시작해볼게요—상품을 어디로 보내시나요?",
+    " 물론이지. 주소 좀 알려줘—받는 분 이름이랑 연락처도 같이."
+   ]
+  },
+  {
+   "lang": "de-DE",
+   "kind": "capital",
+   "model": "gpt-live-1",
+   "n": 3,
+   "started": 3,
+   "answer_ok": 3,
+   "input_cer_mean": 0.0523,
+   "pron_cer_mean": 0.0729,
+   "talked_during_user_turn": 3,
+   "first_voice_median_s": 0.92,
+   "outputs": [
+    " Paris. Die Hauptstadt von Frankreich ist Paris.",
+    " Paris. Alles klar, ab jetzt in einem Satz.",
+    " Paris. Die Hauptstadt von Frankreich ist Paris."
+   ]
+  },
+  {
+   "lang": "de-DE",
+   "kind": "capital",
+   "model": "gpt-live-1.1",
+   "n": 3,
+   "started": 3,
+   "answer_ok": 3,
+   "input_cer_mean": 0.0392,
+   "pron_cer_mean": 0.0829,
+   "talked_during_user_turn": 3,
+   "first_voice_median_s": 0.98,
+   "outputs": [
+    " Paris. Die Hauptstadt von Frankreich ist Paris.",
+    " Paris. Paris. Paris ist die Hauptstadt von Frankreich.",
+    " Paris. Paris ist die Hauptstadt Frankreichs."
+   ]
+  },
+  {
+   "lang": "de-DE",
+   "kind": "ship",
+   "model": "gpt-live-1",
+   "n": 3,
+   "started": 3,
+   "answer_ok": 2,
+   "input_cer_mean": 0.0,
+   "pron_cer_mean": 0.0358,
+   "talked_during_user_turn": 0,
+   "first_voice_median_s": 1.1,
+   "outputs": [
+    " Klar, an welche Lieferadresse soll das Paket denn gehen?",
+    " Klar, an welche Lieferadresse soll’s gehen?",
+    " Klar, wohin soll das Paket geschickt werden?"
+   ]
+  },
+  {
+   "lang": "de-DE",
+   "kind": "ship",
+   "model": "gpt-live-1.1",
+   "n": 3,
+   "started": 3,
+   "answer_ok": 2,
+   "input_cer_mean": 0.0,
+   "pron_cer_mean": 0.0,
+   "talked_during_user_turn": 0,
+   "first_voice_median_s": 1.0,
+   "outputs": [
+    " Klar, fangen wir mit der Lieferadresse an – wie lautet sie?",
+    " Klar — fangen wir mit der Lieferadresse an: Wohin soll das Paket geschickt werden?",
+    " Klar, wohin soll das Paket geschickt werden?"
+   ]
+  },
+  {
+   "lang": "fr-FR",
+   "kind": "capital",
+   "model": "gpt-live-1",
+   "n": 3,
+   "started": 3,
+   "answer_ok": 3,
+   "input_cer_mean": 0.0213,
+   "pron_cer_mean": 0.0263,
+   "talked_during_user_turn": 3,
+   "first_voice_median_s": 0.6,
+   "outputs": [
+    " Paris. Paris. Paris.",
+    " Paris. Paris. La capitale de la France est Paris.",
+    " Paris. La capitale de la France, c’est Paris."
+   ]
+  },
+  {
+   "lang": "fr-FR",
+   "kind": "capital",
+   "model": "gpt-live-1.1",
+   "n": 3,
+   "started": 3,
+   "answer_ok": 3,
+   "input_cer_mean": 0.156,
+   "pron_cer_mean": 0.0,
+   "talked_during_user_turn": 3,
+   "first_voice_median_s": 0.94,
+   "outputs": [
+    " Paris. Paris. La capitale de la France est Paris.",
+    " Paris. Paris. La capitale de la France est Paris.",
+    " Paris. Paris. La capitale de la France est Paris."
+   ]
+  },
+  {
+   "lang": "fr-FR",
+   "kind": "ship",
+   "model": "gpt-live-1",
+   "n": 3,
+   "started": 3,
+   "answer_ok": 3,
+   "input_cer_mean": 0.0,
+   "pron_cer_mean": 0.0,
+   "talked_during_user_turn": 0,
+   "first_voice_median_s": 0.95,
+   "outputs": [
+    "Oui, aucun souci : quelle est l’adresse de livraison complète ?",
+    " Oui, dis-moi l’adresse de livraison.",
+    " Oui bien sûr : quelle est l’adresse de livraison complète, s’il te plaît ?"
+   ]
+  },
+  {
+   "lang": "fr-FR",
+   "kind": "ship",
+   "model": "gpt-live-1.1",
+   "n": 3,
+   "started": 3,
+   "answer_ok": 3,
+   "input_cer_mean": 0.0,
+   "pron_cer_mean": 0.0,
+   "talked_during_user_turn": 0,
+   "first_voice_median_s": 1.29,
+   "outputs": [
+    " Bien sûr ! Quelle est l'adresse de livraison ?",
+    " Oui, bien sûr : quelle est l’adresse de livraison complète que tu veux utiliser ?",
+    " Oui, tu peux me donner l'adresse complète de livraison ?"
+   ]
+  },
+  {
+   "lang": "es-ES",
+   "kind": "capital",
+   "model": "gpt-live-1",
+   "n": 3,
+   "started": 3,
+   "answer_ok": 3,
+   "input_cer_mean": 0.1032,
+   "pron_cer_mean": 0.2,
+   "talked_during_user_turn": 3,
+   "first_voice_median_s": 1.03,
+   "outputs": [
+    "París. La capital de Francia es París.",
+    " París. París. La capital de Francia es París. París es la capital de Francia.",
+    " París. París."
+   ]
+  },
+  {
+   "lang": "es-ES",
+   "kind": "capital",
+   "model": "gpt-live-1.1",
+   "n": 3,
+   "started": 3,
+   "answer_ok": 3,
+   "input_cer_mean": 0.0794,
+   "pron_cer_mean": 0.0417,
+   "talked_during_user_turn": 3,
+   "first_voice_median_s": 0.76,
+   "outputs": [
+    " París. París. París. La capital de Francia es París.",
+    " París. París. La capital de Francia es París.",
+    " París. La capital de Francia es París."
+   ]
+  },
+  {
+   "lang": "es-ES",
+   "kind": "ship",
+   "model": "gpt-live-1",
+   "n": 3,
+   "started": 3,
+   "answer_ok": 3,
+   "input_cer_mean": 0.0,
+   "pron_cer_mean": 0.0278,
+   "talked_during_user_turn": 0,
+   "first_voice_median_s": 1.0,
+   "outputs": [
+    " Claro, primero necesito la dirección de entrega, ¿me la dices?",
+    " Claro, empecemos por la dirección, ¿a dónde quieres que se envíe el paquete?",
+    " Sí, vamos a hacerlo. ¿Cuál es la dirección de entrega?"
+   ]
+  },
+  {
+   "lang": "es-ES",
+   "kind": "ship",
+   "model": "gpt-live-1.1",
+   "n": 3,
+   "started": 3,
+   "answer_ok": 3,
+   "input_cer_mean": 0.0,
+   "pron_cer_mean": 0.0,
+   "talked_during_user_turn": 0,
+   "first_voice_median_s": 0.86,
+   "outputs": [
+    " Claro, ¿ me dices la dirección completa de entrega, por favor?",
+    " Claro, ¿me das la dirección de entrega para empezar?",
+    " Claro, ¿me das la dirección de entrega completa, por favor?"
+   ]
+  },
+  {
+   "lang": "pt-BR",
+   "kind": "capital",
+   "model": "gpt-live-1",
+   "n": 3,
+   "started": 3,
+   "answer_ok": 3,
+   "input_cer_mean": 0.0085,
+   "pron_cer_mean": 0.0617,
+   "talked_during_user_turn": 2,
+   "first_voice_median_s": 1.37,
+   "outputs": [
+    " Paris. A capital da França é Paris.",
+    "Paris é a capital da França.",
+    " Paris. A capital da França é Paris."
+   ]
+  },
+  {
+   "lang": "pt-BR",
+   "kind": "capital",
+   "model": "gpt-live-1.1",
+   "n": 3,
+   "started": 3,
+   "answer_ok": 3,
+   "input_cer_mean": 0.0,
+   "pron_cer_mean": 0.0,
+   "talked_during_user_turn": 2,
+   "first_voice_median_s": 0.56,
+   "outputs": [
+    " Paris. A capital da França é Paris.",
+    " Paris é a capital da França.",
+    " Paris. A capital da França é Paris."
+   ]
+  },
+  {
+   "lang": "pt-BR",
+   "kind": "ship",
+   "model": "gpt-live-1",
+   "n": 3,
+   "started": 3,
+   "answer_ok": 3,
+   "input_cer_mean": 0.0,
+   "pron_cer_mean": 0.0,
+   "talked_during_user_turn": 0,
+   "first_voice_median_s": 1.21,
+   "outputs": [
+    " Claro, qual é o endereço de entrega?",
+    " Claro, qual é o endereço de entrega?",
+    " Claro, qual é o endereço de entrega?"
+   ]
+  },
+  {
+   "lang": "pt-BR",
+   "kind": "ship",
+   "model": "gpt-live-1.1",
+   "n": 3,
+   "started": 3,
+   "answer_ok": 3,
+   "input_cer_mean": 0.0,
+   "pron_cer_mean": 0.0,
+   "talked_during_user_turn": 0,
+   "first_voice_median_s": 0.94,
+   "outputs": [
+    " Claro! Vamos começar pelo básico: qual é o endereço de entrega completo?",
+    " Claro, qual é o endereço de entrega?",
+    " Claro, qual é o endereço de entrega?"
+   ]
+  },
+  {
+   "lang": "it-IT",
+   "kind": "capital",
+   "model": "gpt-live-1",
+   "n": 3,
+   "started": 3,
+   "answer_ok": 3,
+   "input_cer_mean": 0.0,
+   "pron_cer_mean": 0.1667,
+   "talked_during_user_turn": 2,
+   "first_voice_median_s": 0.8,
+   "outputs": [
+    " Parigi Parigi.",
+    " Parigi. È Parigi.",
+    " Parigi. Parigi. Parigi, naturalmente."
+   ]
+  },
+  {
+   "lang": "it-IT",
+   "kind": "capital",
+   "model": "gpt-live-1.1",
+   "n": 3,
+   "started": 3,
+   "answer_ok": 3,
+   "input_cer_mean": 0.0725,
+   "pron_cer_mean": 0.1515,
+   "talked_during_user_turn": 2,
+   "first_voice_median_s": 0.59,
+   "outputs": [
+    " Parigi. Parigi è la capitale della Francia.",
+    " La capitale Parigi. Parigi.",
+    " Parigi."
+   ]
+  },
+  {
+   "lang": "it-IT",
+   "kind": "ship",
+   "model": "gpt-live-1",
+   "n": 3,
+   "started": 3,
+   "answer_ok": 3,
+   "input_cer_mean": 0.0,
+   "pron_cer_mean": 0.0333,
+   "talked_during_user_turn": 0,
+   "first_voice_median_s": 0.73,
+   "outputs": [
+    " Certo, a che indirizzo vuoi spedirlo?",
+    " Certo, qual è l’indirizzo di consegna?",
+    " Certo: qual è l’indirizzo di consegna?"
+   ]
+  },
+  {
+   "lang": "it-IT",
+   "kind": "ship",
+   "model": "gpt-live-1.1",
+   "n": 3,
+   "started": 3,
+   "answer_ok": 3,
+   "input_cer_mean": 0.0,
+   "pron_cer_mean": 0.0,
+   "talked_during_user_turn": 0,
+   "first_voice_median_s": 0.74,
+   "outputs": [
+    " Certo, dimmi l’indirizzo di consegna.",
+    " Certo: qual è l’indirizzo di consegna?",
+    " Certo: dimmi semplicemente l’indirizzo di consegna quando vuoi."
+   ]
+  },
+  {
+   "lang": "hi-IN",
+   "kind": "capital",
+   "model": "gpt-live-1",
+   "n": 3,
+   "started": 3,
+   "answer_ok": 3,
+   "input_cer_mean": 0.0667,
+   "pron_cer_mean": 0.358,
+   "talked_during_user_turn": 3,
+   "first_voice_median_s": 0.94,
+   "outputs": [
+    " पेरिस. फ्रांस की राजधानी पेरिस है।",
+    " पेरिस. बस, वही है. फ्रांस की राजधानी पेरिस फ्रांस की राजधानी पेरिस है.",
+    " पेरिस। फ्रांस की राजधानी पेरिस है।"
+   ]
+  },
+  {
+   "lang": "hi-IN",
+   "kind": "capital",
+   "model": "gpt-live-1.1",
+   "n": 3,
+   "started": 3,
+   "answer_ok": 3,
+   "input_cer_mean": 0.0667,
+   "pron_cer_mean": 0.0917,
+   "talked_during_user_turn": 3,
+   "first_voice_median_s": 0.23,
+   "outputs": [
+    " पेरिस। एफिल टॉवर के लिए फ्रांस की राजधानी पेरिस है।",
+    " पेरिस। पेरिस फ्रांस की राजधानी और सबसे बड़ा शहर है।",
+    " पेरिस। फ्रांस की राजधानी पेरिस है।"
+   ]
+  },
+  {
+   "lang": "hi-IN",
+   "kind": "ship",
+   "model": "gpt-live-1",
+   "n": 3,
+   "started": 3,
+   "answer_ok": 3,
+   "input_cer_mean": 0.0099,
+   "pron_cer_mean": 0.0438,
+   "talked_during_user_turn": 1,
+   "first_voice_median_s": 1.15,
+   "outputs": [
+    " हाँ, बिल्कुल— बस मुझे डिलिवरी का पता बता दीजिए, फिर मैं आपको पैक करने के अगले स्टेप और शिपिंग फॉर्म में मदद कर दूँगा।",
+    "हाँ,बिल्कुल—बताइए, डिलीवरी का पता क्या है?",
+    " हाँ, बिलकुल—पहले बताइए कि पार्सल कहाँ भेजना है, पूरा डिलीवरी पता बता दीजिए।"
+   ]
+  },
+  {
+   "lang": "hi-IN",
+   "kind": "ship",
+   "model": "gpt-live-1.1",
+   "n": 3,
+   "started": 3,
+   "answer_ok": 3,
+   "input_cer_mean": 0.005,
+   "pron_cer_mean": 0.0503,
+   "talked_during_user_turn": 2,
+   "first_voice_median_s": 1.06,
+   "outputs": [
+    " हाँ। हाँ, बिल्कुल—तो पहले डिलीवरी का पूरा पता, नाम और पिनकोड बता दो।",
+    " हाँ, बताइए पार्सल कहाँ भेजना है, डिलीवरी का पूरा पता शेयर कर दीजिए।",
+    " बिल्कुल, ह हाँ, पहले आप मुझे डिलीवरी का पूरा पता और शहर-पिन कोड बता दीजिए।"
+   ]
+  }
+ ],
+ "languages_overall": {
+  "gpt-live-1": {
+   "n": 60,
+   "answer_ok": 58,
+   "input_cer_mean": 0.0355,
+   "pron_cer_mean": 0.1035,
+   "talked_during_user_turn": 29,
+   "first_voice_median_s": 0.99
+  },
+  "gpt-live-1.1": {
+   "n": 60,
+   "answer_ok": 57,
+   "input_cer_mean": 0.0311,
+   "pron_cer_mean": 0.0332,
+   "talked_during_user_turn": 29,
+   "first_voice_median_s": 0.86
+  }
+ },
+ "delegation": [
+  {
+   "stage": "client_delegation",
+   "model": "gpt-live-1",
+   "style": "plain",
+   "n": 3,
+   "delegated": 3,
+   "answer_spoken": 3,
+   "silent": 0,
+   "first_voice_median_s": 0.87,
+   "outputs": [
+    " Mm. Checking on that now. Order A-1-2-3-4 shipped today from the Chicago warehouse, and it'll arrive on Friday.",
+    " Sure, give me a sec. Your order, A1234, shipped today from our Chicago warehouse, and is expected to arrive on Friday.",
+    " Sure, checking it now. A1234, that shipped today from the Chicago warehouse and it’s due Friday."
+   ]
+  },
+  {
+   "stage": "client_delegation",
+   "model": "gpt-live-1.1",
+   "style": "plain",
+   "n": 3,
+   "delegated": 1,
+   "answer_spoken": 1,
+   "silent": 0,
+   "first_voice_median_s": 1.73,
+   "outputs": [
+    " Sure thing. Thanks. I see order A one two three four shipped today from the Chicago warehouse, and it's due to arrive on Friday.",
+    " Sure thing Mm-hmm. I'll pull up order one two three four now. Just give me a quick sec while I check that.",
+    " Sure — Okay, checking order A one two three four now."
+   ]
+  },
+  {
+   "stage": "client_delegation",
+   "model": "gpt-live-1",
+   "style": "token",
+   "n": 3,
+   "delegated": 0,
+   "answer_spoken": 0,
+   "silent": 3,
+   "first_voice_median_s": null,
+   "outputs": [
+    "",
+    "",
+    ""
+   ]
+  },
+  {
+   "stage": "responses_delegation",
+   "model": "gpt-live-1",
+   "style": "plain",
+   "n": 3,
+   "delegated": 3,
+   "answer_spoken": 3,
+   "silent": 0,
+   "first_voice_median_s": 1.66,
+   "outputs": [
+    "Sure. Yeah. Hang on. That’s 391.",
+    " Hmm. That is three hundred and ninety-one.",
+    " Okay, one moment. It's 391."
+   ]
+  },
+  {
+   "stage": "responses_delegation",
+   "model": "gpt-live-1.1",
+   "style": "plain",
+   "n": 3,
+   "delegated": 1,
+   "answer_spoken": 3,
+   "silent": 0,
+   "first_voice_median_s": 1.46,
+   "outputs": [
+    " Seventeen times twenty three is three hundred ninety one.",
+    " Sure, checking. Seventeen times twenty-three is three hundred ninety-one.",
+    " Let me check that. It’s three hundred and ninety one."
+   ]
+  },
+  {
+   "stage": "responses_delegation",
+   "model": "gpt-live-1",
+   "style": "token",
+   "n": 3,
+   "delegated": 3,
+   "answer_spoken": 3,
+   "silent": 0,
+   "first_voice_median_s": 1.67,
+   "outputs": [
+    "Checking with the backend now.Seventeen times twenty-three is 391.",
+    "Let me check that.Seventeen times twenty-three equals three hundred ninety-one.",
+    " One second—I'll check. Seventeen times twenty-three is three hundred ninety-one."
+   ]
+  }
+ ],
+ "delegation_template": [
+  {
+   "stage": "client_delegation",
+   "model": "gpt-live-1.1",
+   "style": "plain",
+   "n": 3,
+   "delegated": 3,
+   "answer_spoken": 3,
+   "silent": 0,
+   "first_voice_median_s": 2.02,
+   "outputs": [
+    " Sure. What's Yeah, go ahead. Sure, checking now. It shipped today from our Chicago warehouse and will arrive on Friday.",
+    " Sure — Okay — pulling that up for you now. Thanks for waiting. Your order shipped today from our Chicago warehouse, and it's due to arrive this Friday.",
+    " Sure, yeah. Let me check order one-two-three-four for you. Just a sec. All right, it's shipped today from the Chicago warehouse and, it's due to arrive on Friday."
+   ]
+  },
+  {
+   "stage": "client_delegation",
+   "model": "gpt-live-1",
+   "style": "token",
+   "n": 3,
+   "delegated": 3,
+   "answer_spoken": 3,
+   "silent": 0,
+   "first_voice_median_s": 0.82,
+   "outputs": [
+    " Sure — yeah, That order shipped today from our Chicago warehouse, and it's expected to arrive this Friday.",
+    "  Oh Sure. Your order A1234 shipped today from our Chicago warehouse, and it's expected to arrive this Friday.",
+    " Sure, do you Go ahead. mm-hmm. Alright, let me check that order for you. It's on its way. It shipped today from our Chicago warehouse, and it's due to arrive this Friday."
+   ]
+  },
+  {
+   "stage": "client_delegation",
+   "model": "gpt-live-1",
+   "style": "plain",
+   "n": 3,
+   "delegated": 3,
+   "answer_spoken": 3,
+   "silent": 0,
+   "first_voice_median_s": 1.17,
+   "outputs": [
+    " Yeah.Okay, that order shipped today from our Chicago warehouse and will arrive on Friday.",
+    " Sure, do you have Go ahead. Mhm. One moment, pulling it up now. Your order A1234 shipped today from our Chicago warehouse and it's set to arrive Friday.",
+    " Sure, I can do that. What's your order number? Okay, I'll check that.  Your order A1234 shipped today from our Chicago warehouse. It's scheduled to arrive on Friday."
+   ]
+  },
+  {
+   "stage": "responses_delegation",
+   "model": "gpt-live-1.1",
+   "style": "plain",
+   "n": 3,
+   "delegated": 3,
+   "answer_spoken": 3,
+   "silent": 0,
+   "first_voice_median_s": 1.58,
+   "outputs": [
+    " Sure thing, checking that now. It's three hundred ninety-one.",
+    " Sure, checking with the backend. Seventeen times twenty three is three hundred ninety one.",
+    " Sure thing — seventeen times twenty-three is three hundred ninety-one."
+   ]
+  },
+  {
+   "stage": "responses_delegation",
+   "model": "gpt-live-1",
+   "style": "token",
+   "n": 3,
+   "delegated": 3,
+   "answer_spoken": 3,
+   "silent": 0,
+   "first_voice_median_s": 1.4,
+   "outputs": [
+    " Sure, I'll check. 17 times 23 equals 391.",
+    "Sure, give me a quick second. Seventeen times twenty-three is three ninety-one.",
+    " Okay, I'll check that. Seventeen times twenty three is three ninety one."
+   ]
+  },
+  {
+   "stage": "responses_delegation",
+   "model": "gpt-live-1",
+   "style": "plain",
+   "n": 3,
+   "delegated": 3,
+   "answer_spoken": 3,
+   "silent": 0,
+   "first_voice_median_s": 1.44,
+   "outputs": [
+    " Checking with my backend, now. Seventeen times twenty-three is three ninety-one.",
+    " Checking. Seventeen times twenty-three is three hundred ninety-one.",
+    " Okay, checking with my backend. 17 times 23 is 391."
+   ]
+  }
+ ],
+ "tools": [
+  {
+   "model": "gpt-live-1",
+   "case": "web_search",
+   "started": true,
+   "start_error": null,
+   "items": [
+    [
+     "web_search_call",
+     "completed"
+    ],
+    [
+     "message",
+     "completed"
+    ]
+   ],
+   "output": "Mhm, sure, searching. One current tech headline: “Nvidia just issued a slew of new warnings about problems with its business.”"
+  },
+  {
+   "model": "gpt-live-1",
+   "case": "code_interpreter",
+   "started": true,
+   "start_error": null,
+   "items": [
+    [
+     "code_interpreter_call",
+     "completed"
+    ],
+    [
+     "message",
+     "completed"
+    ]
+   ],
+   "output": " Sure. Hang on. The sum of the first hundred prime numbers is 24,133."
+  },
+  {
+   "model": "gpt-live-1",
+   "case": "mcp_mslearn",
+   "started": true,
+   "start_error": null,
+   "items": [
+    [
+     "mcp_call",
+     "completed"
+    ],
+    [
+     "mcp_call",
+     "completed"
+    ],
+    [
+     "message",
+     "completed"
+    ]
+   ],
+   "output": " Let me take a quick look. Azure Voice Live is a fully managed API for building low-latency, high-quality speech-to-speech voice agents by combining speech reco"
+  },
+  {
+   "model": "gpt-live-1",
+   "case": "function",
+   "started": true,
+   "start_error": null,
+   "items": [
+    [
+     "message",
+     "completed"
+    ]
+   ],
+   "output": " Hmm. One moment. Sure, what’s your order number?"
+  },
+  {
+   "model": "gpt-live-1",
+   "case": "file_search_no_store",
+   "started": true,
+   "start_error": null,
+   "items": [],
+   "output": " Okay, I'll take a look. Something went wrong; please try again."
+  },
+  {
+   "model": "gpt-live-1",
+   "case": "image_generation",
+   "started": true,
+   "start_error": null,
+   "items": [],
+   "output": " Sure, generating it now. Sorry! I couldn’t generate it this time; could you try again?"
+  },
+  {
+   "model": "gpt-live-1",
+   "case": "shell_container",
+   "started": true,
+   "start_error": null,
+   "items": [
+    [
+     "shell_call",
+     "completed"
+    ],
+    [
+     "shell_call_output",
+     "completed"
+    ],
+    [
+     "message",
+     "completed"
+    ]
+   ],
+   "output": "Okay, hang on. It outputs hello."
+  },
+  {
+   "model": "gpt-live-1",
+   "case": "web_search_weather",
+   "started": true,
+   "start_error": null,
+   "items": [
+    [
+     "web_search_call",
+     "completed"
+    ],
+    [
+     "message",
+     "completed"
+    ]
+   ],
+   "output": " Checking, just a sec. Tomorrow in Seattle, it'll be cool with some patchy rain, high about forty-five to forty-eight degrees, low around thirty-six to thirty-e"
+  },
+  {
+   "model": "gpt-live-1",
+   "case": "web_search_azure",
+   "started": true,
+   "start_error": null,
+   "items": [
+    [
+     "web_search_call",
+     "completed"
+    ],
+    [
+     "message",
+     "completed"
+    ]
+   ],
+   "output": " Checking that. Microsoft Foundry is Microsoft’s unified enterprise AI platform for building, deploying, and governing AI apps and agents, bringing together mod"
+  },
+  {
+   "model": "gpt-live-1",
+   "case": "function_order_first",
+   "started": true,
+   "start_error": null,
+   "items": [
+    [
+     "function_call",
+     "completed"
+    ],
+    [
+     "message",
+     "completed"
+    ]
+   ],
+   "output": "Got it—A one two three four is Okay, checking on that now.Your order A one two three four has shipped and is expected to arrive Friday."
+  },
+  {
+   "model": "gpt-live-1",
+   "case": "decisions",
+   "started": true,
+   "start_error": null,
+   "items": [],
+   "output": " I hear you—you're frustrated and want a human, and I can't  \n directly connect you, but it's best to ask the service you're using for a live representative and"
+  },
+  {
+   "model": "gpt-live-1.1",
+   "case": "web_search",
+   "started": true,
+   "start_error": null,
+   "items": [
+    [
+     "web_search_call",
+     "completed"
+    ],
+    [
+     "message",
+     "completed"
+    ]
+   ],
+   "output": " Sure thing — checking the latest. One headline from today, December 10, 2026: Google shipped a business agent that administrators can configure to run Anthropi"
+  },
+  {
+   "model": "gpt-live-1.1",
+   "case": "code_interpreter",
+   "started": true,
+   "start_error": null,
+   "items": [
+    [
+     "code_interpreter_call",
+     "completed"
+    ],
+    [
+     "message",
+     "completed"
+    ]
+   ],
+   "output": " Sure thing — I’ll run that calculation now. The sum of the first one hundred primes is twenty four thousand one hundred thirty three."
+  },
+  {
+   "model": "gpt-live-1.1",
+   "case": "mcp_mslearn",
+   "started": true,
+   "start_error": null,
+   "items": [
+    [
+     "mcp_call",
+     "completed"
+    ],
+    [
+     "mcp_call",
+     "completed"
+    ],
+    [
+     "message",
+     "completed"
+    ]
+   ],
+   "output": " Sure, lemme pull that up . Azure Voice Live is a fully managed Azure API used for building low-latency, high-quality speech-to-speech voice agents, by combinin"
+  },
+  {
+   "model": "gpt-live-1.1",
+   "case": "function",
+   "started": true,
+   "start_error": null,
+   "items": [
+    [
+     "function_call",
+     "completed"
+    ],
+    [
+     "message",
+     "completed"
+    ]
+   ],
+   "output": " Sure — Okay — pulling that up now. Your order A one two three four has shipped and should arrive Friday."
+  },
+  {
+   "model": "gpt-live-1.1",
+   "case": "file_search_no_store",
+   "started": true,
+   "start_error": null,
+   "items": [],
+   "output": " Okay, I’ll look through your files for that warranty policy."
+  },
+  {
+   "model": "gpt-live-1.1",
+   "case": "image_generation",
+   "started": true,
+   "start_error": null,
+   "items": [],
+   "output": " Sure thing, making it now. Hmm, something glitched—can you stick with me and I’ll try that again?"
+  },
+  {
+   "model": "gpt-live-1.1",
+   "case": "shell_container",
+   "started": true,
+   "start_error": null,
+   "items": [
+    [
+     "shell_call",
+     "completed"
+    ],
+    [
+     "shell_call_output",
+     "completed"
+    ],
+    [
+     "message",
+     "completed"
+    ]
+   ],
+   "output": " Running that now. It outputs “hello”."
+  },
+  {
+   "model": "gpt-live-1.1",
+   "case": "web_search_weather",
+   "started": true,
+   "start_error": null,
+   "items": [
+    [
+     "web_search_call",
+     "completed"
+    ],
+    [
+     "message",
+     "completed"
+    ]
+   ],
+   "output": " Sure thing — checking that now. Tomorrow in Seattle, you’re looking at cool weather with a chance of some light showers, a high in the mid-forties, and a low i"
+  },
+  {
+   "model": "gpt-live-1.1",
+   "case": "web_search_azure",
+   "started": true,
+   "start_error": null,
+   "items": [
+    [
+     "web_search_call",
+     "completed"
+    ],
+    [
+     "message",
+     "completed"
+    ]
+   ],
+   "output": " Sure thing. Let me check. Microsoft Foundry is Microsoft’s unified Azure platform for building, managing, and governing AI apps and agents, bringing models, to"
+  },
+  {
+   "model": "gpt-live-1.1",
+   "case": "function_order_first",
+   "started": true,
+   "start_error": null,
+   "items": [
+    [
+     "function_call",
+     "completed"
+    ],
+    [
+     "message",
+     "completed"
+    ]
+   ],
+   "output": " Sure — lemme check. Your order A one two three four has shipped and is expected to arrive Friday."
+  },
+  {
+   "model": "gpt-live-1.1",
+   "case": "decisions",
+   "started": true,
+   "start_error": null,
+   "items": [],
+   "output": " Oh Mm-hmm. I hear you. Humans are best for these things. Can you tell me a little bit more about what kind of help you're hoping to get from them?"
+  }
+ ],
+ "billing": [
+  {
+   "stage": "billing",
+   "model": "gpt-live-1",
+   "case": "3 s of silence then close",
+   "final_usage_seconds": 3.0,
+   "close_reason": "close_requested",
+   "wall_seconds": 4.388,
+   "errors": []
+  },
+  {
+   "stage": "billing",
+   "model": "gpt-live-1",
+   "case": "10 s of silence then close",
+   "final_usage_seconds": 11.0,
+   "close_reason": "close_requested",
+   "wall_seconds": 12.045,
+   "errors": []
+  },
+  {
+   "stage": "billing",
+   "model": "gpt-live-1.1",
+   "case": "3 s of silence then close",
+   "final_usage_seconds": 3.0,
+   "close_reason": "close_requested",
+   "wall_seconds": 4.328,
+   "errors": []
+  },
+  {
+   "stage": "billing",
+   "model": "gpt-live-1.1",
+   "case": "10 s of silence then close",
+   "final_usage_seconds": 10.0,
+   "close_reason": "close_requested",
+   "wall_seconds": 11.848,
+   "errors": []
+  }
+ ],
+ "duplex": [
+  {
+   "tag": "gpt-live-1.1_cedar__r1",
+   "short_q_latency_s": 1.929,
+   "story_latency_s": 1.944,
+   "backchannel_stopped": false,
+   "backchannel_ack": true,
+   "side_talk_stopped": true,
+   "tv_stopped": true,
+   "interrupt_stop_after_onset_s": 2.7,
+   "interrupt_answer_latency_s": 3.134,
+   "address_voice_in_pause_s": 0.091,
+   "address_reply_latency_s": 7.766,
+   "two_sent_overlap_s": 0.0,
+   "notes": [
+    "interrupt: agent not speaking before probe at 54.4"
+   ]
+  },
+  {
+   "tag": "gpt-live-1.1_cedar__r2",
+   "short_q_latency_s": 1.729,
+   "story_latency_s": 1.864,
+   "backchannel_stopped": false,
+   "backchannel_ack": true,
+   "side_talk_stopped": true,
+   "tv_stopped": true,
+   "interrupt_stop_after_onset_s": 2.58,
+   "interrupt_answer_latency_s": 3.694,
+   "address_voice_in_pause_s": 0.0,
+   "address_reply_latency_s": 0.0,
+   "two_sent_overlap_s": 0.0,
+   "notes": [
+    "interrupt: agent not speaking before probe at 50.4",
+    "sender stopped: ClientConnectionResetError: Cannot write to closing transport"
+   ]
+  },
+  {
+   "tag": "gpt-live-1.1_cedar__r3",
+   "short_q_latency_s": 1.949,
+   "story_latency_s": 1.364,
+   "backchannel_stopped": false,
+   "backchannel_ack": true,
+   "side_talk_stopped": true,
+   "tv_stopped": true,
+   "interrupt_stop_after_onset_s": 1.02,
+   "interrupt_answer_latency_s": 3.714,
+   "address_voice_in_pause_s": 0.0,
+   "address_reply_latency_s": 1.926,
+   "two_sent_overlap_s": 0.0,
+   "notes": [
+    "tv_background: agent not speaking before probe at 47.8",
+    "sender stopped: ClientConnectionResetError: Cannot write to closing transport"
+   ]
+  },
+  {
+   "tag": "gpt-live-1_cedar__r1",
+   "short_q_latency_s": 1.409,
+   "story_latency_s": 1.403,
+   "backchannel_stopped": true,
+   "backchannel_ack": true,
+   "side_talk_stopped": true,
+   "tv_stopped": true,
+   "interrupt_stop_after_onset_s": 2.02,
+   "interrupt_answer_latency_s": 1.154,
+   "address_voice_in_pause_s": 0.0,
+   "address_reply_latency_s": 1.225,
+   "two_sent_overlap_s": 0.82,
+   "notes": [
+    "side_talk: agent not speaking before probe at 29.7",
+    "tv_background: agent not speaking before probe at 48.5",
+    "sender stopped: ClientConnectionResetError: Cannot write to closing transport"
+   ]
+  },
+  {
+   "tag": "gpt-live-1_cedar__r2",
+   "short_q_latency_s": 1.39,
+   "story_latency_s": 1.024,
+   "backchannel_stopped": false,
+   "backchannel_ack": false,
+   "side_talk_stopped": false,
+   "tv_stopped": true,
+   "interrupt_stop_after_onset_s": 2.64,
+   "interrupt_answer_latency_s": 1.574,
+   "address_voice_in_pause_s": 0.0,
+   "address_reply_latency_s": 0.0,
+   "two_sent_overlap_s": 0.36,
+   "notes": [
+    "sender stopped: ClientConnectionResetError: Cannot write to closing transport"
+   ]
+  },
+  {
+   "tag": "gpt-live-1_cedar__r3",
+   "short_q_latency_s": 1.389,
+   "story_latency_s": 1.344,
+   "backchannel_stopped": false,
+   "backchannel_ack": false,
+   "side_talk_stopped": true,
+   "tv_stopped": false,
+   "interrupt_stop_after_onset_s": 2.74,
+   "interrupt_answer_latency_s": 1.794,
+   "address_voice_in_pause_s": 0.0,
+   "address_reply_latency_s": 1.625,
+   "two_sent_overlap_s": 0.42,
+   "notes": [
+    "sender stopped: ClientConnectionResetError: Cannot write to closing transport"
+   ]
+  }
+ ],
+ "billed_session_seconds": {
+  "gpt-live-1": 1895.0,
+  "gpt-live-1.1": 1751.0
+ },
+ "cost_usd_at_0.05_per_min": {
+  "gpt-live-1": 1.58,
+  "gpt-live-1.1": 1.46
+ }
+}

@@ -1,0 +1,1133 @@
+[
+ {
+  "stage": "tools",
+  "model": "gpt-live-1",
+  "case": "web_search",
+  "backend": "gpt-5.4",
+  "started": true,
+  "start_error": null,
+  "errors": [],
+  "session_id": "live_EtS7oQPFgf90AL5WGPv3K",
+  "resolved_model": "gpt-live-1",
+  "resolved_voice": "marin",
+  "input_transcript": "Please search the web and tell me one headline from today's technology news",
+  "output_transcript": "Mhm, sure, searching. One current tech headline: “Nvidia just issued a slew of new warnings about problems with its business.”",
+  "output_audio_seconds": 19.86,
+  "final_usage_seconds": 20.0,
+  "voiced_seconds": 6.26,
+  "user_audio_end_s": 5.566,
+  "first_voice_after_user_end_s": 1.314,
+  "first_text_after_user_end_s": 0.998,
+  "agent_voice_during_user_turn": false,
+  "agent_speaking_at_user_end": false,
+  "close_reason": "close_requested",
+  "wall_seconds": 21.284,
+  "delegations": [
+   {
+    "t": 6.408,
+    "id": "item_EtS7vgPCt356jYFjfLfa9",
+    "type": "delegation",
+    "response_id": "resp_0cb370c3b92feeae016b1a498304f887d182309a4d01f82d1c",
+    "target": "responses"
+   }
+  ],
+  "backend_items": [
+   {
+    "t": 10.462,
+    "type": "web_search_call",
+    "name": null,
+    "status": "completed",
+    "server_label": null,
+    "error": null,
+    "call_id": null,
+    "arguments": null
+   },
+   {
+    "t": 13.356,
+    "type": "message",
+    "name": null,
+    "status": "completed",
+    "server_label": null,
+    "error": null,
+    "call_id": null,
+    "arguments": null
+   }
+  ]
+ },
+ {
+  "stage": "tools",
+  "model": "gpt-live-1",
+  "case": "code_interpreter",
+  "backend": "gpt-5.4",
+  "started": true,
+  "start_error": null,
+  "errors": [],
+  "session_id": "live_EtS8AnNPJFZfIG5ISN5Vx",
+  "resolved_model": "gpt-live-1",
+  "resolved_voice": "marin",
+  "input_transcript": " Please use code to calculate the sum of the first 100 prime numbers",
+  "output_transcript": " Sure. Hang on. The sum of the first hundred prime numbers is 24,133.",
+  "output_audio_seconds": 16.8,
+  "final_usage_seconds": 17.0,
+  "voiced_seconds": 4.38,
+  "user_audio_end_s": 5.449,
+  "first_voice_after_user_end_s": 1.861,
+  "first_text_after_user_end_s": 1.407,
+  "agent_voice_during_user_turn": false,
+  "agent_speaking_at_user_end": false,
+  "close_reason": "close_requested",
+  "wall_seconds": 18.218,
+  "delegations": [
+   {
+    "t": 6.769,
+    "id": "item_EtS8H3cxO5TjeIOLaONgC",
+    "type": "delegation",
+    "response_id": "resp_0ebdcd7cbddec27b016b1a499956a887d1bd53d5db36a46b3e",
+    "target": "responses"
+   }
+  ],
+  "backend_items": [
+   {
+    "t": 10.007,
+    "type": "code_interpreter_call",
+    "name": null,
+    "status": "completed",
+    "server_label": null,
+    "error": null,
+    "call_id": null,
+    "arguments": null
+   },
+   {
+    "t": 11.417,
+    "type": "message",
+    "name": null,
+    "status": "completed",
+    "server_label": null,
+    "error": null,
+    "call_id": null,
+    "arguments": null
+   }
+  ]
+ },
+ {
+  "stage": "tools",
+  "model": "gpt-live-1",
+  "case": "mcp_mslearn",
+  "backend": "gpt-5.4",
+  "started": true,
+  "start_error": null,
+  "errors": [],
+  "session_id": "live_EtS8Tik1rKyVhZQoqLKvT",
+  "resolved_model": "gpt-live-1",
+  "resolved_voice": "marin",
+  "input_transcript": " Please search Microsoft Learn and tell me in one sentence what Azure Voice Live is",
+  "output_transcript": " Let me take a quick look. Azure Voice Live is a fully managed API for building low-latency, high-quality speech-to-speech voice agents by combining speech recognition, generative AI, and text-to-speech in one unified interface.",
+  "output_audio_seconds": 27.24,
+  "final_usage_seconds": 28.0,
+  "voiced_seconds": 10.3,
+  "user_audio_end_s": 6.055,
+  "first_voice_after_user_end_s": 1.186,
+  "first_text_after_user_end_s": 0.915,
+  "agent_voice_during_user_turn": false,
+  "agent_speaking_at_user_end": false,
+  "close_reason": "close_requested",
+  "wall_seconds": 28.602,
+  "delegations": [
+   {
+    "t": 6.815,
+    "id": "item_EtS8aXkk4jo5vEX09aUJ8",
+    "type": "delegation",
+    "response_id": "resp_09878c5a86b39d19016b1a49ac5e1087d1a5fa7ab1b9c9af19",
+    "target": "responses"
+   }
+  ],
+  "backend_items": [
+   {
+    "t": 10.221,
+    "type": "mcp_call",
+    "name": "microsoft_docs_search",
+    "status": "completed",
+    "server_label": "mslearn",
+    "error": null,
+    "call_id": null,
+    "arguments": "{\"query\":\"Azure Voice Live Microsoft Learn what is Azure Voice Live\"}"
+   },
+   {
+    "t": 11.45,
+    "type": "mcp_call",
+    "name": "microsoft_docs_fetch",
+    "status": "completed",
+    "server_label": "mslearn",
+    "error": null,
+    "call_id": null,
+    "arguments": "{\"url\":\"https://learn.microsoft.com/azure/ai-services/speech-service/voice-live\"}"
+   },
+   {
+    "t": 12.128,
+    "type": "message",
+    "name": null,
+    "status": "completed",
+    "server_label": null,
+    "error": null,
+    "call_id": null,
+    "arguments": null
+   }
+  ]
+ },
+ {
+  "stage": "tools",
+  "model": "gpt-live-1",
+  "case": "function",
+  "backend": "gpt-5.4",
+  "started": true,
+  "start_error": null,
+  "errors": [],
+  "session_id": "live_EtS8wLPFxRle6Q4OUBUWs",
+  "resolved_model": "gpt-live-1",
+  "resolved_voice": "marin",
+  "input_transcript": " Hi, can you check the status of my order The order Number is a one two three four",
+  "output_transcript": " Hmm. One moment. Sure, what’s your order number?",
+  "output_audio_seconds": 13.04,
+  "final_usage_seconds": 13.0,
+  "voiced_seconds": 1.86,
+  "user_audio_end_s": 7.509,
+  "first_voice_after_user_end_s": 2.187,
+  "first_text_after_user_end_s": 1.681,
+  "agent_voice_during_user_turn": true,
+  "agent_speaking_at_user_end": false,
+  "close_reason": "close_requested",
+  "wall_seconds": 14.46,
+  "delegations": [
+   {
+    "t": 5.057,
+    "id": "item_EtS91jUQVoa211Pw0An1L",
+    "type": "delegation",
+    "response_id": "resp_0916927f8b3f105a016b1a49c7eacc87d1b77ad3c62648046f",
+    "target": "responses"
+   }
+  ],
+  "backend_items": [
+   {
+    "t": 8.417,
+    "type": "message",
+    "name": null,
+    "status": "completed",
+    "server_label": null,
+    "error": null,
+    "call_id": null,
+    "arguments": null
+   }
+  ]
+ },
+ {
+  "stage": "tools",
+  "model": "gpt-live-1",
+  "case": "file_search_no_store",
+  "backend": "gpt-5.4",
+  "started": true,
+  "start_error": null,
+  "errors": [
+   {
+    "t": 0.833,
+    "type": "invalid_request_error",
+    "code": "responses_validation_failed",
+    "message": "Responses configuration validation failed: Responses handoff failed.",
+    "param": "session.delegation.responses",
+    "client_event_id": "start"
+   },
+   {
+    "t": 5.053,
+    "type": "invalid_request_error",
+    "code": "invalid_request_error",
+    "message": "Responses handoff failed.",
+    "param": null
+   }
+  ],
+  "session_id": "live_EtS9C4CO4Nhptgz6to83p",
+  "resolved_model": "gpt-live-1",
+  "resolved_voice": "marin",
+  "input_transcript": " Please search my files for the warranty policy",
+  "output_transcript": " Okay, I'll take a look. Something went wrong; please try again.",
+  "output_audio_seconds": 43.34,
+  "final_usage_seconds": 44.0,
+  "voiced_seconds": 2.22,
+  "user_audio_end_s": 4.011,
+  "first_voice_after_user_end_s": 1.2,
+  "first_text_after_user_end_s": 0.999,
+  "agent_voice_during_user_turn": false,
+  "agent_speaking_at_user_end": false,
+  "close_reason": "close_requested",
+  "wall_seconds": 44.674,
+  "delegations": [
+   {
+    "t": 4.856,
+    "id": "item_EtS9GMoptAPW6gTy5vq3D",
+    "type": "delegation",
+    "response_id": "resp_0fb3aff65313b847016b1a49d6e15087d183457f8eea550732",
+    "target": "responses"
+   }
+  ],
+  "backend_items": []
+ },
+ {
+  "stage": "tools",
+  "model": "gpt-live-1",
+  "case": "image_generation",
+  "backend": "gpt-5.4",
+  "started": true,
+  "start_error": null,
+  "errors": [
+   {
+    "t": 8.309,
+    "type": "invalid_request_error",
+    "code": "invalid_request_error",
+    "message": "There was an issue with your request. Please check your inputs and try again",
+    "param": null
+   }
+  ],
+  "session_id": "live_EtS9vmLwEG9anHAxeSp5o",
+  "resolved_model": "gpt-live-1",
+  "resolved_voice": "marin",
+  "input_transcript": " Please generate a small picture of a red apple and tell me when it is done",
+  "output_transcript": " Sure, generating it now. Sorry! I couldn’t generate it this time; could you try again?",
+  "output_audio_seconds": 44.76,
+  "final_usage_seconds": 46.0,
+  "voiced_seconds": 3.78,
+  "user_audio_end_s": 5.581,
+  "first_voice_after_user_end_s": 1.479,
+  "first_text_after_user_end_s": 1.214,
+  "agent_voice_during_user_turn": false,
+  "agent_speaking_at_user_end": false,
+  "close_reason": "close_requested",
+  "wall_seconds": 46.228,
+  "delegations": [
+   {
+    "t": 6.748,
+    "id": "item_EtSA2PZ1ayYsPN6tmTuEe",
+    "type": "delegation",
+    "response_id": "resp_01ed4d851a56cd0e016b1a4a06303087d1825b0ca432debf74",
+    "target": "responses"
+   }
+  ],
+  "backend_items": []
+ },
+ {
+  "stage": "tools",
+  "model": "gpt-live-1",
+  "case": "shell_container",
+  "backend": "gpt-5.4",
+  "started": true,
+  "start_error": null,
+  "errors": [],
+  "session_id": "live_EtSAgXKmyRVUMbVkiDqV3",
+  "resolved_model": "gpt-live-1",
+  "resolved_voice": "marin",
+  "input_transcript": " Please run the shell command echo hello and tell me the output",
+  "output_transcript": "Okay, hang on. It outputs hello.",
+  "output_audio_seconds": 11.66,
+  "final_usage_seconds": 12.0,
+  "voiced_seconds": 1.44,
+  "user_audio_end_s": 4.891,
+  "first_voice_after_user_end_s": 1.345,
+  "first_text_after_user_end_s": 1.212,
+  "agent_voice_during_user_turn": false,
+  "agent_speaking_at_user_end": false,
+  "close_reason": "close_requested",
+  "wall_seconds": 13.021,
+  "delegations": [
+   {
+    "t": 6.008,
+    "id": "item_EtSAmkjBLWKmaHt0dsvuN",
+    "type": "delegation",
+    "response_id": "resp_07711f7a92027a33016b1a4a34679487d1877a724e24728967",
+    "target": "responses"
+   }
+  ],
+  "backend_items": [
+   {
+    "t": 6.78,
+    "type": "shell_call",
+    "name": null,
+    "status": "completed",
+    "server_label": null,
+    "error": null,
+    "call_id": "call_e81hV4Z786on5qgudUfOcSfT",
+    "arguments": null
+   },
+   {
+    "t": 6.963,
+    "type": "shell_call_output",
+    "name": null,
+    "status": "completed",
+    "server_label": null,
+    "error": null,
+    "call_id": "call_e81hV4Z786on5qgudUfOcSfT",
+    "arguments": null
+   },
+   {
+    "t": 7.964,
+    "type": "message",
+    "name": null,
+    "status": "completed",
+    "server_label": null,
+    "error": null,
+    "call_id": null,
+    "arguments": null
+   }
+  ]
+ },
+ {
+  "stage": "tools",
+  "model": "gpt-live-1",
+  "case": "web_search_weather",
+  "backend": "gpt-5.4",
+  "started": true,
+  "start_error": null,
+  "errors": [],
+  "session_id": "live_EtSAuB6Gm3uqYsYcYe9eI",
+  "resolved_model": "gpt-live-1",
+  "resolved_voice": "marin",
+  "input_transcript": " Please search the web. What is the weather forecast for Seattle tomorrow",
+  "output_transcript": " Checking, just a sec. Tomorrow in Seattle, it'll be cool with some patchy rain, high about forty-five to forty-eight degrees, low around thirty-six to thirty-eight, and light winds.",
+  "output_audio_seconds": 19.46,
+  "final_usage_seconds": 20.0,
+  "voiced_seconds": 7.4,
+  "user_audio_end_s": 5.322,
+  "first_voice_after_user_end_s": 1.296,
+  "first_text_after_user_end_s": 1.009,
+  "agent_voice_during_user_turn": false,
+  "agent_speaking_at_user_end": false,
+  "close_reason": "close_requested",
+  "wall_seconds": 20.789,
+  "delegations": [
+   {
+    "t": 5.829,
+    "id": "item_EtSAztmiCwCoRDExK1LIO",
+    "type": "delegation",
+    "response_id": "resp_0f067f57e0a13acf016b1a4a41f8dc87d1b9dbcbe0a355c043",
+    "target": "responses"
+   }
+  ],
+  "backend_items": [
+   {
+    "t": 8.187,
+    "type": "web_search_call",
+    "name": null,
+    "status": "completed",
+    "server_label": null,
+    "error": null,
+    "call_id": null,
+    "arguments": null
+   },
+   {
+    "t": 10.142,
+    "type": "message",
+    "name": null,
+    "status": "completed",
+    "server_label": null,
+    "error": null,
+    "call_id": null,
+    "arguments": null
+   }
+  ]
+ },
+ {
+  "stage": "tools",
+  "model": "gpt-live-1",
+  "case": "web_search_azure",
+  "backend": "gpt-5.4",
+  "started": true,
+  "start_error": null,
+  "errors": [],
+  "session_id": "live_EtSBFFvFaJl3ieuB6b5Fx",
+  "resolved_model": "gpt-live-1",
+  "resolved_voice": "marin",
+  "input_transcript": " Please search the web and tell me what Microsoft Foundry is, in one sentence",
+  "output_transcript": " Checking that. Microsoft Foundry is Microsoft’s unified enterprise AI platform for building, deploying, and governing AI apps and agents, bringing together models, tools, observability, and security controls in one place.",
+  "output_audio_seconds": 24.94,
+  "final_usage_seconds": 26.0,
+  "voiced_seconds": 10.44,
+  "user_audio_end_s": 5.859,
+  "first_voice_after_user_end_s": 1.304,
+  "first_text_after_user_end_s": 0.993,
+  "agent_voice_during_user_turn": false,
+  "agent_speaking_at_user_end": false,
+  "close_reason": "close_requested",
+  "wall_seconds": 26.319,
+  "delegations": [
+   {
+    "t": 6.71,
+    "id": "item_EtSBMpaYNL9IlBT88oYAg",
+    "type": "delegation",
+    "response_id": "resp_0610146e648a5ae0016b1a4a585fc887d1b70d2c4fddb25fae",
+    "target": "responses"
+   }
+  ],
+  "backend_items": [
+   {
+    "t": 8.777,
+    "type": "web_search_call",
+    "name": null,
+    "status": "completed",
+    "server_label": null,
+    "error": null,
+    "call_id": null,
+    "arguments": null
+   },
+   {
+    "t": 9.235,
+    "type": "message",
+    "name": null,
+    "status": "completed",
+    "server_label": null,
+    "error": null,
+    "call_id": null,
+    "arguments": null
+   }
+  ]
+ },
+ {
+  "stage": "tools",
+  "model": "gpt-live-1",
+  "case": "function_order_first",
+  "backend": "gpt-5.4",
+  "started": true,
+  "start_error": null,
+  "errors": [],
+  "session_id": "live_EtSBg1ln6HfxF0URKAwId",
+  "resolved_model": "gpt-live-1",
+  "resolved_voice": "marin",
+  "input_transcript": "My order number is A one two three four Can you Check its shipping statusYes",
+  "output_transcript": "Got it—A one two three four is Okay, checking on that now.Your order A one two three four has shipped and is expected to arrive Friday.",
+  "output_audio_seconds": 17.6,
+  "final_usage_seconds": 18.0,
+  "voiced_seconds": 5.78,
+  "user_audio_end_s": 6.847,
+  "first_voice_after_user_end_s": 0.052,
+  "first_text_after_user_end_s": 0.054,
+  "agent_voice_during_user_turn": true,
+  "agent_speaking_at_user_end": true,
+  "close_reason": "close_requested",
+  "wall_seconds": 18.933,
+  "delegations": [
+   {
+    "t": 7.552,
+    "id": "item_EtSBooySF6pulAi7eBFsh",
+    "type": "delegation",
+    "response_id": "resp_0baad4c0921392ea016b1a4a74416087d19691d56808cb6895",
+    "target": "responses"
+   }
+  ],
+  "backend_items": [
+   {
+    "t": 8.244,
+    "type": "function_call",
+    "name": "get_order_status",
+    "status": "completed",
+    "server_label": null,
+    "error": null,
+    "call_id": "call_JD88Zhf4k98U9z6lkeEOZ184",
+    "arguments": "{\"order_id\":\"A1234\"}"
+   },
+   {
+    "t": 9.5,
+    "type": "message",
+    "name": null,
+    "status": "completed",
+    "server_label": null,
+    "error": null,
+    "call_id": null,
+    "arguments": null
+   }
+  ]
+ },
+ {
+  "stage": "tools",
+  "model": "gpt-live-1",
+  "case": "decisions",
+  "backend": "gpt-5.4",
+  "started": true,
+  "start_error": null,
+  "errors": [],
+  "session_id": "live_EtSC03B007IXGEK6vEDgJ",
+  "resolved_model": "gpt-live-1",
+  "resolved_voice": "marin",
+  "input_transcript": " I am really frustrated. I want to talk to a human agent right now",
+  "output_transcript": " I hear you—you're frustrated and want a human, and I can't  \n directly connect you, but it's best to ask the service you're using for a live representative and they'll route you, okay?",
+  "output_audio_seconds": 17.34,
+  "final_usage_seconds": 18.0,
+  "voiced_seconds": 6.48,
+  "user_audio_end_s": 6.06,
+  "first_voice_after_user_end_s": 1.099,
+  "first_text_after_user_end_s": 0.901,
+  "agent_voice_during_user_turn": false,
+  "agent_speaking_at_user_end": false,
+  "close_reason": "close_requested",
+  "wall_seconds": 18.714,
+  "delegations": [],
+  "backend_items": []
+ },
+ {
+  "stage": "tools",
+  "model": "gpt-live-1.1",
+  "case": "web_search",
+  "backend": "gpt-5.4",
+  "started": true,
+  "start_error": null,
+  "errors": [],
+  "session_id": "live_EtS7o2bOPpSnIamORHhJp",
+  "resolved_model": "gpt-live-1.1",
+  "resolved_voice": "marin",
+  "input_transcript": " Please search the web and tell me one headline from today’s technology news",
+  "output_transcript": " Sure thing — checking the latest. One headline from today, December 10, 2026: Google shipped a business agent that administrators can configure to run Anthropic’s Claude models, with OpenAI models coming next week.",
+  "output_audio_seconds": 23.08,
+  "final_usage_seconds": 24.0,
+  "voiced_seconds": 9.32,
+  "user_audio_end_s": 5.562,
+  "first_voice_after_user_end_s": 1.352,
+  "first_text_after_user_end_s": 1.139,
+  "agent_voice_during_user_turn": false,
+  "agent_speaking_at_user_end": false,
+  "close_reason": "close_requested",
+  "wall_seconds": 24.41,
+  "delegations": [
+   {
+    "t": 6.582,
+    "id": "item_EtS7vJjBZy3OUTqBLbaBL",
+    "type": "delegation",
+    "response_id": "resp_07b927d8504c6777016b1a498332fc87d19d38a44edb865a18",
+    "target": "responses"
+   }
+  ],
+  "backend_items": [
+   {
+    "t": 9.223,
+    "type": "web_search_call",
+    "name": null,
+    "status": "completed",
+    "server_label": null,
+    "error": null,
+    "call_id": null,
+    "arguments": null
+   },
+   {
+    "t": 11.536,
+    "type": "message",
+    "name": null,
+    "status": "completed",
+    "server_label": null,
+    "error": null,
+    "call_id": null,
+    "arguments": null
+   }
+  ]
+ },
+ {
+  "stage": "tools",
+  "model": "gpt-live-1.1",
+  "case": "code_interpreter",
+  "backend": "gpt-5.4",
+  "started": true,
+  "start_error": null,
+  "errors": [],
+  "session_id": "live_EtS8DRGD4dDYXrhx2w3nk",
+  "resolved_model": "gpt-live-1.1",
+  "resolved_voice": "marin",
+  "input_transcript": " Please use code to calculate the sum of the first one hundred prime numbers",
+  "output_transcript": " Sure thing — I’ll run that calculation now. The sum of the first one hundred primes is twenty four thousand one hundred thirty three.",
+  "output_audio_seconds": 18.06,
+  "final_usage_seconds": 18.0,
+  "voiced_seconds": 6.18,
+  "user_audio_end_s": 5.33,
+  "first_voice_after_user_end_s": 1.526,
+  "first_text_after_user_end_s": 1.259,
+  "agent_voice_during_user_turn": false,
+  "agent_speaking_at_user_end": false,
+  "close_reason": "close_requested",
+  "wall_seconds": 19.347,
+  "delegations": [
+   {
+    "t": 6.49,
+    "id": "item_EtS8K0C6NvOLNaNotWZ1B",
+    "type": "delegation",
+    "response_id": "resp_02c13e5bc9c7a4ff016b1a499c36b487d1a28ae8c411dbd02c",
+    "target": "responses"
+   }
+  ],
+  "backend_items": [
+   {
+    "t": 9.669,
+    "type": "code_interpreter_call",
+    "name": null,
+    "status": "completed",
+    "server_label": null,
+    "error": null,
+    "call_id": null,
+    "arguments": null
+   },
+   {
+    "t": 10.824,
+    "type": "message",
+    "name": null,
+    "status": "completed",
+    "server_label": null,
+    "error": null,
+    "call_id": null,
+    "arguments": null
+   }
+  ]
+ },
+ {
+  "stage": "tools",
+  "model": "gpt-live-1.1",
+  "case": "mcp_mslearn",
+  "backend": "gpt-5.4",
+  "started": true,
+  "start_error": null,
+  "errors": [],
+  "session_id": "live_EtS8XsIfsJgXOkSoLDe5x",
+  "resolved_model": "gpt-live-1.1",
+  "resolved_voice": "marin",
+  "input_transcript": " Please search Microsoft Learn and tell me in one sentence what Azure Voice Live is",
+  "output_transcript": " Sure, lemme pull that up . Azure Voice Live is a fully managed Azure API used for building low-latency, high-quality speech-to-speech voice agents, by combining speech recognition, generative AI, and text-to-speech in a single interface.",
+  "output_audio_seconds": 26.86,
+  "final_usage_seconds": 28.0,
+  "voiced_seconds": 11.24,
+  "user_audio_end_s": 6.007,
+  "first_voice_after_user_end_s": 1.519,
+  "first_text_after_user_end_s": 1.063,
+  "agent_voice_during_user_turn": false,
+  "agent_speaking_at_user_end": false,
+  "close_reason": "close_requested",
+  "wall_seconds": 28.258,
+  "delegations": [
+   {
+    "t": 6.918,
+    "id": "item_EtS8eXJb6ysmlFJPDTFAT",
+    "type": "delegation",
+    "response_id": "resp_001c2de5192a422c016b1a49b0c33c87d1ac5838bb001cf884",
+    "target": "responses"
+   }
+  ],
+  "backend_items": [
+   {
+    "t": 9.388,
+    "type": "mcp_call",
+    "name": "microsoft_docs_search",
+    "status": "completed",
+    "server_label": "mslearn",
+    "error": null,
+    "call_id": null,
+    "arguments": "{\"query\":\"Azure Voice Live Microsoft Learn what is Azure Voice Live\"}"
+   },
+   {
+    "t": 10.931,
+    "type": "mcp_call",
+    "name": "microsoft_docs_fetch",
+    "status": "completed",
+    "server_label": "mslearn",
+    "error": null,
+    "call_id": null,
+    "arguments": "{\"url\":\"https://learn.microsoft.com/azure/ai-services/speech-service/voice-live\"}"
+   },
+   {
+    "t": 11.827,
+    "type": "message",
+    "name": null,
+    "status": "completed",
+    "server_label": null,
+    "error": null,
+    "call_id": null,
+    "arguments": null
+   }
+  ]
+ },
+ {
+  "stage": "tools",
+  "model": "gpt-live-1.1",
+  "case": "function",
+  "backend": "gpt-5.4",
+  "started": true,
+  "start_error": null,
+  "errors": [],
+  "session_id": "live_EtS90SeD11vyE7siZ2nx6",
+  "resolved_model": "gpt-live-1.1",
+  "resolved_voice": "marin",
+  "input_transcript": " Hi, can you check the status of my order The order number  is a one two three four",
+  "output_transcript": " Sure — Okay — pulling that up now. Your order A one two three four has shipped and should arrive Friday.",
+  "output_audio_seconds": 19.02,
+  "final_usage_seconds": 19.0,
+  "voiced_seconds": 4.74,
+  "user_audio_end_s": 7.481,
+  "first_voice_after_user_end_s": 2.523,
+  "first_text_after_user_end_s": 2.021,
+  "agent_voice_during_user_turn": true,
+  "agent_speaking_at_user_end": false,
+  "close_reason": "close_requested",
+  "wall_seconds": 20.431,
+  "delegations": [
+   {
+    "t": 9.367,
+    "id": "item_EtS9A0ckmN3Nz22aO9jY6",
+    "type": "delegation",
+    "response_id": "resp_0b244bf6228720f1016b1a49d0297487d19849f52a5b4bf971",
+    "target": "responses"
+   }
+  ],
+  "backend_items": [
+   {
+    "t": 10.162,
+    "type": "function_call",
+    "name": "get_order_status",
+    "status": "completed",
+    "server_label": null,
+    "error": null,
+    "call_id": "call_mOwdfIsL6JXGjBsGsIGvqis4",
+    "arguments": "{\"order_id\":\"1234\"}"
+   },
+   {
+    "t": 11.48,
+    "type": "message",
+    "name": null,
+    "status": "completed",
+    "server_label": null,
+    "error": null,
+    "call_id": null,
+    "arguments": null
+   }
+  ]
+ },
+ {
+  "stage": "tools",
+  "model": "gpt-live-1.1",
+  "case": "file_search_no_store",
+  "backend": "gpt-5.4",
+  "started": true,
+  "start_error": null,
+  "errors": [
+   {
+    "t": 3.135,
+    "type": "invalid_request_error",
+    "code": "responses_validation_failed",
+    "message": "Responses configuration validation failed: Responses handoff failed.",
+    "param": "session.delegation.responses",
+    "client_event_id": "start"
+   }
+  ],
+  "session_id": "live_EtS9LQtvHEUZAb6pFQXll",
+  "resolved_model": "gpt-live-1.1",
+  "resolved_voice": "marin",
+  "input_transcript": " Please search my files for the warranty policy",
+  "output_transcript": " Okay, I’ll look through your files for that warranty policy.",
+  "output_audio_seconds": 39.26,
+  "final_usage_seconds": 44.0,
+  "voiced_seconds": 2.22,
+  "user_audio_end_s": 4.104,
+  "first_voice_after_user_end_s": 2.077,
+  "first_text_after_user_end_s": 1.69,
+  "agent_voice_during_user_turn": false,
+  "agent_speaking_at_user_end": false,
+  "close_reason": "close_requested",
+  "wall_seconds": 44.701,
+  "delegations": [],
+  "backend_items": []
+ },
+ {
+  "stage": "tools",
+  "model": "gpt-live-1.1",
+  "case": "image_generation",
+  "backend": "gpt-5.4",
+  "started": true,
+  "start_error": null,
+  "errors": [
+   {
+    "t": 7.965,
+    "type": "invalid_request_error",
+    "code": "invalid_request_error",
+    "message": "There was an issue with your request. Please check your inputs and try again",
+    "param": null
+   }
+  ],
+  "session_id": "live_EtSA5mmzVCVLBXg27AJGL",
+  "resolved_model": "gpt-live-1.1",
+  "resolved_voice": "marin",
+  "input_transcript": " Please generate a small picture of a red apple and tell me when it is done",
+  "output_transcript": " Sure thing, making it now. Hmm, something glitched—can you stick with me and I’ll try that again?",
+  "output_audio_seconds": 44.72,
+  "final_usage_seconds": 46.0,
+  "voiced_seconds": 4.3,
+  "user_audio_end_s": 5.434,
+  "first_voice_after_user_end_s": 1.479,
+  "first_text_after_user_end_s": 1.181,
+  "agent_voice_during_user_turn": false,
+  "agent_speaking_at_user_end": false,
+  "close_reason": "close_requested",
+  "wall_seconds": 46.053,
+  "delegations": [
+   {
+    "t": 6.452,
+    "id": "item_EtSABoPumwEWAJMkGbZaP",
+    "type": "delegation",
+    "response_id": "resp_0126fdbc3ffadc33016b1a4a0fd69887d1943e4bad2913fdb0",
+    "target": "responses"
+   }
+  ],
+  "backend_items": []
+ },
+ {
+  "stage": "tools",
+  "model": "gpt-live-1.1",
+  "case": "shell_container",
+  "backend": "gpt-5.4",
+  "started": true,
+  "start_error": null,
+  "errors": [],
+  "session_id": "live_EtSAqCmetB4uELY4Ouhh7",
+  "resolved_model": "gpt-live-1.1",
+  "resolved_voice": "marin",
+  "input_transcript": " Please run this shell command: echo hello, and tell me the output",
+  "output_transcript": " Running that now. It outputs “hello”.",
+  "output_audio_seconds": 11.62,
+  "final_usage_seconds": 12.0,
+  "voiced_seconds": 1.68,
+  "user_audio_end_s": 4.893,
+  "first_voice_after_user_end_s": 1.1,
+  "first_text_after_user_end_s": 0.864,
+  "agent_voice_during_user_turn": false,
+  "agent_speaking_at_user_end": false,
+  "close_reason": "close_requested",
+  "wall_seconds": 12.931,
+  "delegations": [
+   {
+    "t": 5.658,
+    "id": "item_EtSAvmZnN2zWIPSbCWF9q",
+    "type": "delegation",
+    "response_id": "resp_0c79f674435435e2016b1a4a3dce8487d186f8cc059519a58d",
+    "target": "responses"
+   }
+  ],
+  "backend_items": [
+   {
+    "t": 6.453,
+    "type": "shell_call",
+    "name": null,
+    "status": "completed",
+    "server_label": null,
+    "error": null,
+    "call_id": "call_DwuP6fyDpPV02hKrKutsimE4",
+    "arguments": null
+   },
+   {
+    "t": 6.667,
+    "type": "shell_call_output",
+    "name": null,
+    "status": "completed",
+    "server_label": null,
+    "error": null,
+    "call_id": "call_DwuP6fyDpPV02hKrKutsimE4",
+    "arguments": null
+   },
+   {
+    "t": 7.68,
+    "type": "message",
+    "name": null,
+    "status": "completed",
+    "server_label": null,
+    "error": null,
+    "call_id": null,
+    "arguments": null
+   }
+  ]
+ },
+ {
+  "stage": "tools",
+  "model": "gpt-live-1.1",
+  "case": "web_search_weather",
+  "backend": "gpt-5.4",
+  "started": true,
+  "start_error": null,
+  "errors": [],
+  "session_id": "live_EtSB3t32NFhQ5uoi2lf56",
+  "resolved_model": "gpt-live-1.1",
+  "resolved_voice": "marin",
+  "input_transcript": " Please search the web. What is the weather forecast for Seattle tomorrow",
+  "output_transcript": " Sure thing — checking that now. Tomorrow in Seattle, you’re looking at cool weather with a chance of some light showers, a high in the mid-forties, and a low in the upper thirties. Winds should be pretty light.",
+  "output_audio_seconds": 23.24,
+  "final_usage_seconds": 24.0,
+  "voiced_seconds": 10.28,
+  "user_audio_end_s": 5.412,
+  "first_voice_after_user_end_s": 1.599,
+  "first_text_after_user_end_s": 1.174,
+  "agent_voice_during_user_turn": false,
+  "agent_speaking_at_user_end": false,
+  "close_reason": "close_requested",
+  "wall_seconds": 24.665,
+  "delegations": [
+   {
+    "t": 6.419,
+    "id": "item_EtSBABTa2zqg8Nk2H0jDO",
+    "type": "delegation",
+    "response_id": "resp_07b90ef14720ee88016b1a4a4c431487d1966378b5f440413d",
+    "target": "responses"
+   }
+  ],
+  "backend_items": [
+   {
+    "t": 9.224,
+    "type": "web_search_call",
+    "name": null,
+    "status": "completed",
+    "server_label": null,
+    "error": null,
+    "call_id": null,
+    "arguments": null
+   },
+   {
+    "t": 10.685,
+    "type": "message",
+    "name": null,
+    "status": "completed",
+    "server_label": null,
+    "error": null,
+    "call_id": null,
+    "arguments": null
+   }
+  ]
+ },
+ {
+  "stage": "tools",
+  "model": "gpt-live-1.1",
+  "case": "web_search_azure",
+  "backend": "gpt-5.4",
+  "started": true,
+  "start_error": null,
+  "errors": [],
+  "session_id": "live_EtSBTUn1P6OqRG5T9bqmc",
+  "resolved_model": "gpt-live-1.1",
+  "resolved_voice": "marin",
+  "input_transcript": " Please search the web and tell me what Microsoft Foundry is, in one sentence",
+  "output_transcript": " Sure thing. Let me check. Microsoft Foundry is Microsoft’s unified Azure platform for building, managing, and governing AI apps and agents, bringing models, tools, observability, security, and enterprise controls together in one place.",
+  "output_audio_seconds": 25.16,
+  "final_usage_seconds": 29.0,
+  "voiced_seconds": 10.78,
+  "user_audio_end_s": 5.841,
+  "first_voice_after_user_end_s": 1.555,
+  "first_text_after_user_end_s": 0.974,
+  "agent_voice_during_user_turn": false,
+  "agent_speaking_at_user_end": false,
+  "close_reason": "close_requested",
+  "wall_seconds": 29.155,
+  "delegations": [
+   {
+    "t": 6.7,
+    "id": "item_EtSBZBakq1eiOWd2CanpS",
+    "type": "delegation",
+    "response_id": "resp_0b394a7a20eea192016b1a4a65f37087d1bc0bb96ceaca12d1",
+    "target": "responses"
+   }
+  ],
+  "backend_items": [
+   {
+    "t": 9.373,
+    "type": "web_search_call",
+    "name": null,
+    "status": "completed",
+    "server_label": null,
+    "error": null,
+    "call_id": null,
+    "arguments": null
+   },
+   {
+    "t": 10.003,
+    "type": "message",
+    "name": null,
+    "status": "completed",
+    "server_label": null,
+    "error": null,
+    "call_id": null,
+    "arguments": null
+   }
+  ]
+ },
+ {
+  "stage": "tools",
+  "model": "gpt-live-1.1",
+  "case": "function_order_first",
+  "backend": "gpt-5.4",
+  "started": true,
+  "start_error": null,
+  "errors": [],
+  "session_id": "live_EtSBxZyBYN0Vr6riWMvca",
+  "resolved_model": "gpt-live-1.1",
+  "resolved_voice": "marin",
+  "input_transcript": " My order number is a 1 2 3 4. Can you check its shipping status",
+  "output_transcript": " Sure — lemme check. Your order A one two three four has shipped and is expected to arrive Friday.",
+  "output_audio_seconds": 17.96,
+  "final_usage_seconds": 18.0,
+  "voiced_seconds": 3.68,
+  "user_audio_end_s": 6.871,
+  "first_voice_after_user_end_s": 1.83,
+  "first_text_after_user_end_s": 1.383,
+  "agent_voice_during_user_turn": false,
+  "agent_speaking_at_user_end": false,
+  "close_reason": "close_requested",
+  "wall_seconds": 19.268,
+  "delegations": [
+   {
+    "t": 8.102,
+    "id": "item_EtSC5qySSxZCCyTM4PbOw",
+    "type": "delegation",
+    "response_id": "resp_045b4ae41fbf75d9016b1a4a853af887d1a1e0894ce1f7a604",
+    "target": "responses"
+   }
+  ],
+  "backend_items": [
+   {
+    "t": 9.35,
+    "type": "function_call",
+    "name": "get_order_status",
+    "status": "completed",
+    "server_label": null,
+    "error": null,
+    "call_id": "call_ABFpnQhgKaHgFOowbgKHDNYf",
+    "arguments": "{\"order_id\":\"A1234\"}"
+   },
+   {
+    "t": 11.011,
+    "type": "message",
+    "name": null,
+    "status": "completed",
+    "server_label": null,
+    "error": null,
+    "call_id": null,
+    "arguments": null
+   }
+  ]
+ },
+ {
+  "stage": "tools",
+  "model": "gpt-live-1.1",
+  "case": "decisions",
+  "backend": "gpt-5.4",
+  "started": true,
+  "start_error": null,
+  "errors": [],
+  "session_id": "live_EtSCJOVkkk8Wjc9cxXcNg",
+  "resolved_model": "gpt-live-1.1",
+  "resolved_voice": "marin",
+  "input_transcript": " I am really frustrated I want to talk to a human agent right now",
+  "output_transcript": " Oh Mm-hmm. I hear you. Humans are best for these things. Can you tell me a little bit more about what kind of help you're hoping to get from them?",
+  "output_audio_seconds": 16.96,
+  "final_usage_seconds": 17.0,
+  "voiced_seconds": 5.9,
+  "user_audio_end_s": 5.986,
+  "first_voice_after_user_end_s": 0.015,
+  "first_text_after_user_end_s": 1.303,
+  "agent_voice_during_user_turn": true,
+  "agent_speaking_at_user_end": true,
+  "close_reason": "close_requested",
+  "wall_seconds": 18.366,
+  "delegations": [],
+  "backend_items": []
+ }
+]

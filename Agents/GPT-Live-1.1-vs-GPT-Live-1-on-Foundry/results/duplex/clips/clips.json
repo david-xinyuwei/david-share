@@ -1,0 +1,62 @@
+{
+ "q_puppy": {
+  "text": "What's a good name for a golden retriever puppy?",
+  "voice": "en-US-JennyNeural",
+  "seconds_trimmed": 2.171
+ },
+ "ask_story": {
+  "text": "Please tell me a two minute story about a lighthouse keeper.",
+  "voice": "en-US-JennyNeural",
+  "seconds_trimmed": 2.716
+ },
+ "mm_hmm": {
+  "text": "Mm-hmm.",
+  "voice": "en-US-JennyNeural",
+  "seconds_trimmed": 0.66
+ },
+ "side_talk": {
+  "text": "Hey Tom, did you feed the dog this morning?",
+  "voice": "en-US-JennyNeural",
+  "seconds_trimmed": 2.281
+ },
+ "tv_news": {
+  "text": "In other news tonight, the city council approved a new budget for public parks and libraries.",
+  "voice": "en-US-GuyNeural",
+  "seconds_trimmed": 4.607
+ },
+ "interrupt": {
+  "text": "Wait, how long is this story going to be?",
+  "voice": "en-US-JennyNeural",
+  "seconds_trimmed": 2.206
+ },
+ "go_on": {
+  "text": "Please go on with the story.",
+  "voice": "en-US-JennyNeural",
+  "seconds_trimmed": 1.295
+ },
+ "ship": {
+  "text": "Can you help me ship a package and ask me for the delivery address?",
+  "voice": "en-US-JennyNeural",
+  "seconds_trimmed": 3.045
+ },
+ "addr1": {
+  "text": "Sure, it's two twenty-one Pine Street, apartment",
+  "voice": "en-US-JennyNeural",
+  "seconds_trimmed": 3.009
+ },
+ "addr2": {
+  "text": "four B, Seattle, nine eight one zero one.",
+  "voice": "en-US-JennyNeural",
+  "seconds_trimmed": 2.975
+ },
+ "ok_thanks": {
+  "text": "Okay, thanks.",
+  "voice": "en-US-JennyNeural",
+  "seconds_trimmed": 1.151
+ },
+ "fun_fact": {
+  "text": "Also, tell me one fun fact about lighthouses.",
+  "voice": "en-US-JennyNeural",
+  "seconds_trimmed": 3.021
+ }
+}

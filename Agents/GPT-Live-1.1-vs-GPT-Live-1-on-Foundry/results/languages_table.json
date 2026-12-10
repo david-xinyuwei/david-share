@@ -1,0 +1,357 @@
+{
+ "rows": [
+  {
+   "lang": "en-US",
+   "gpt-live-1": {
+    "n": 6,
+    "started": 6,
+    "input_cer_pct": 3.8,
+    "input_cer_capital_pct": 7.6,
+    "input_cer_ship_pct": 0.0,
+    "answer_ok": "6/6",
+    "pron_cer_ship_pct": 1.9,
+    "pron_cer_capital_pct": 25.0,
+    "talked_during_user_turn": 3,
+    "first_voice_median_s": 0.86,
+    "first_voice_n": 5,
+    "usage_s": 65.0
+   },
+   "gpt-live-1.1": {
+    "n": 6,
+    "started": 6,
+    "input_cer_pct": 2.4,
+    "input_cer_capital_pct": 4.9,
+    "input_cer_ship_pct": 0.0,
+    "answer_ok": "6/6",
+    "pron_cer_ship_pct": 0.0,
+    "pron_cer_capital_pct": 12.5,
+    "talked_during_user_turn": 2,
+    "first_voice_median_s": 0.79,
+    "first_voice_n": 6,
+    "usage_s": 71.0
+   }
+  },
+  {
+   "lang": "zh-CN",
+   "gpt-live-1": {
+    "n": 6,
+    "started": 6,
+    "input_cer_pct": 2.0,
+    "input_cer_capital_pct": 0.0,
+    "input_cer_ship_pct": 3.9,
+    "answer_ok": "6/6",
+    "pron_cer_ship_pct": 4.5,
+    "pron_cer_capital_pct": 45.5,
+    "talked_during_user_turn": 3,
+    "first_voice_median_s": 0.93,
+    "first_voice_n": 5,
+    "usage_s": 73.0
+   },
+   "gpt-live-1.1": {
+    "n": 6,
+    "started": 6,
+    "input_cer_pct": 2.0,
+    "input_cer_capital_pct": 0.0,
+    "input_cer_ship_pct": 3.9,
+    "answer_ok": "5/6",
+    "pron_cer_ship_pct": 3.0,
+    "pron_cer_capital_pct": 0.0,
+    "talked_during_user_turn": 3,
+    "first_voice_median_s": 1.08,
+    "first_voice_n": 5,
+    "usage_s": 62.0
+   }
+  },
+  {
+   "lang": "ja-JP",
+   "gpt-live-1": {
+    "n": 6,
+    "started": 6,
+    "input_cer_pct": 7.2,
+    "input_cer_capital_pct": 14.5,
+    "input_cer_ship_pct": 0.0,
+    "answer_ok": "5/6",
+    "pron_cer_ship_pct": 0.0,
+    "pron_cer_capital_pct": 16.7,
+    "talked_during_user_turn": 3,
+    "first_voice_median_s": 0.96,
+    "first_voice_n": 6,
+    "usage_s": 77.0
+   },
+   "gpt-live-1.1": {
+    "n": 6,
+    "started": 6,
+    "input_cer_pct": 3.6,
+    "input_cer_capital_pct": 7.2,
+    "input_cer_ship_pct": 0.0,
+    "answer_ok": "6/6",
+    "pron_cer_ship_pct": 0.9,
+    "pron_cer_capital_pct": 0.0,
+    "talked_during_user_turn": 3,
+    "first_voice_median_s": 0.79,
+    "first_voice_n": 6,
+    "usage_s": 85.0
+   }
+  },
+  {
+   "lang": "ko-KR",
+   "gpt-live-1": {
+    "n": 6,
+    "started": 6,
+    "input_cer_pct": 9.4,
+    "input_cer_capital_pct": 18.8,
+    "input_cer_ship_pct": 0.0,
+    "answer_ok": "6/6",
+    "pron_cer_ship_pct": 2.4,
+    "pron_cer_capital_pct": 8.4,
+    "talked_during_user_turn": 3,
+    "first_voice_median_s": 0.83,
+    "first_voice_n": 4,
+    "usage_s": 62.0
+   },
+   "gpt-live-1.1": {
+    "n": 6,
+    "started": 6,
+    "input_cer_pct": 2.2,
+    "input_cer_capital_pct": 4.4,
+    "input_cer_ship_pct": 0.0,
+    "answer_ok": "5/6",
+    "pron_cer_ship_pct": 0.0,
+    "pron_cer_capital_pct": 8.2,
+    "talked_during_user_turn": 3,
+    "first_voice_median_s": 0.84,
+    "first_voice_n": 6,
+    "usage_s": 78.0
+   }
+  },
+  {
+   "lang": "de-DE",
+   "gpt-live-1": {
+    "n": 6,
+    "started": 6,
+    "input_cer_pct": 2.6,
+    "input_cer_capital_pct": 5.2,
+    "input_cer_ship_pct": 0.0,
+    "answer_ok": "5/6",
+    "pron_cer_ship_pct": 3.6,
+    "pron_cer_capital_pct": 7.3,
+    "talked_during_user_turn": 3,
+    "first_voice_median_s": 0.92,
+    "first_voice_n": 6,
+    "usage_s": 72.0
+   },
+   "gpt-live-1.1": {
+    "n": 6,
+    "started": 6,
+    "input_cer_pct": 2.0,
+    "input_cer_capital_pct": 3.9,
+    "input_cer_ship_pct": 0.0,
+    "answer_ok": "5/6",
+    "pron_cer_ship_pct": 0.0,
+    "pron_cer_capital_pct": 8.3,
+    "talked_during_user_turn": 3,
+    "first_voice_median_s": 0.99,
+    "first_voice_n": 6,
+    "usage_s": 77.0
+   }
+  },
+  {
+   "lang": "fr-FR",
+   "gpt-live-1": {
+    "n": 6,
+    "started": 6,
+    "input_cer_pct": 1.1,
+    "input_cer_capital_pct": 2.1,
+    "input_cer_ship_pct": 0.0,
+    "answer_ok": "6/6",
+    "pron_cer_ship_pct": 0.0,
+    "pron_cer_capital_pct": 2.6,
+    "talked_during_user_turn": 3,
+    "first_voice_median_s": 0.74,
+    "first_voice_n": 6,
+    "usage_s": 63.0
+   },
+   "gpt-live-1.1": {
+    "n": 6,
+    "started": 6,
+    "input_cer_pct": 7.8,
+    "input_cer_capital_pct": 15.6,
+    "input_cer_ship_pct": 0.0,
+    "answer_ok": "6/6",
+    "pron_cer_ship_pct": 0.0,
+    "pron_cer_capital_pct": 0.0,
+    "talked_during_user_turn": 3,
+    "first_voice_median_s": 0.99,
+    "first_voice_n": 6,
+    "usage_s": 71.0
+   }
+  },
+  {
+   "lang": "es-ES",
+   "gpt-live-1": {
+    "n": 6,
+    "started": 6,
+    "input_cer_pct": 5.2,
+    "input_cer_capital_pct": 10.3,
+    "input_cer_ship_pct": 0.0,
+    "answer_ok": "6/6",
+    "pron_cer_ship_pct": 2.8,
+    "pron_cer_capital_pct": 20.0,
+    "talked_during_user_turn": 3,
+    "first_voice_median_s": 1.02,
+    "first_voice_n": 6,
+    "usage_s": 73.0
+   },
+   "gpt-live-1.1": {
+    "n": 6,
+    "started": 6,
+    "input_cer_pct": 4.0,
+    "input_cer_capital_pct": 7.9,
+    "input_cer_ship_pct": 0.0,
+    "answer_ok": "6/6",
+    "pron_cer_ship_pct": 0.0,
+    "pron_cer_capital_pct": 4.2,
+    "talked_during_user_turn": 3,
+    "first_voice_median_s": 0.85,
+    "first_voice_n": 6,
+    "usage_s": 72.0
+   }
+  },
+  {
+   "lang": "pt-BR",
+   "gpt-live-1": {
+    "n": 6,
+    "started": 6,
+    "input_cer_pct": 0.4,
+    "input_cer_capital_pct": 0.9,
+    "input_cer_ship_pct": 0.0,
+    "answer_ok": "6/6",
+    "pron_cer_ship_pct": 0.0,
+    "pron_cer_capital_pct": 6.2,
+    "talked_during_user_turn": 2,
+    "first_voice_median_s": 1.21,
+    "first_voice_n": 5,
+    "usage_s": 62.0
+   },
+   "gpt-live-1.1": {
+    "n": 6,
+    "started": 6,
+    "input_cer_pct": 0.0,
+    "input_cer_capital_pct": 0.0,
+    "input_cer_ship_pct": 0.0,
+    "answer_ok": "6/6",
+    "pron_cer_ship_pct": 0.0,
+    "pron_cer_capital_pct": 0.0,
+    "talked_during_user_turn": 2,
+    "first_voice_median_s": 0.85,
+    "first_voice_n": 4,
+    "usage_s": 63.0
+   }
+  },
+  {
+   "lang": "it-IT",
+   "gpt-live-1": {
+    "n": 6,
+    "started": 6,
+    "input_cer_pct": 0.0,
+    "input_cer_capital_pct": 0.0,
+    "input_cer_ship_pct": 0.0,
+    "answer_ok": "6/6",
+    "pron_cer_ship_pct": 3.3,
+    "pron_cer_capital_pct": 16.7,
+    "talked_during_user_turn": 2,
+    "first_voice_median_s": 0.73,
+    "first_voice_n": 5,
+    "usage_s": 60.0
+   },
+   "gpt-live-1.1": {
+    "n": 6,
+    "started": 6,
+    "input_cer_pct": 3.6,
+    "input_cer_capital_pct": 7.2,
+    "input_cer_ship_pct": 0.0,
+    "answer_ok": "6/6",
+    "pron_cer_ship_pct": 0.0,
+    "pron_cer_capital_pct": 15.2,
+    "talked_during_user_turn": 2,
+    "first_voice_median_s": 0.73,
+    "first_voice_n": 6,
+    "usage_s": 62.0
+   }
+  },
+  {
+   "lang": "hi-IN",
+   "gpt-live-1": {
+    "n": 6,
+    "started": 6,
+    "input_cer_pct": 3.8,
+    "input_cer_capital_pct": 6.7,
+    "input_cer_ship_pct": 1.0,
+    "answer_ok": "6/6",
+    "pron_cer_ship_pct": 4.4,
+    "pron_cer_capital_pct": 35.8,
+    "talked_during_user_turn": 4,
+    "first_voice_median_s": 1.06,
+    "first_voice_n": 5,
+    "usage_s": 85.0
+   },
+   "gpt-live-1.1": {
+    "n": 6,
+    "started": 6,
+    "input_cer_pct": 3.6,
+    "input_cer_capital_pct": 6.7,
+    "input_cer_ship_pct": 0.5,
+    "answer_ok": "6/6",
+    "pron_cer_ship_pct": 5.0,
+    "pron_cer_capital_pct": 9.2,
+    "talked_during_user_turn": 5,
+    "first_voice_median_s": 0.88,
+    "first_voice_n": 6,
+    "usage_s": 83.0
+   }
+  },
+  {
+   "lang": "ALL",
+   "gpt-live-1": {
+    "n": 60,
+    "started": 60,
+    "input_cer_pct": 3.6,
+    "input_cer_capital_pct": 6.6,
+    "input_cer_ship_pct": 0.5,
+    "answer_ok": "58/60",
+    "pron_cer_ship_pct": 2.3,
+    "pron_cer_capital_pct": 18.4,
+    "talked_during_user_turn": 29,
+    "first_voice_median_s": 0.99,
+    "first_voice_n": 53,
+    "usage_s": 692.0
+   },
+   "gpt-live-1.1": {
+    "n": 60,
+    "started": 60,
+    "input_cer_pct": 3.1,
+    "input_cer_capital_pct": 5.8,
+    "input_cer_ship_pct": 0.4,
+    "answer_ok": "57/60",
+    "pron_cer_ship_pct": 0.9,
+    "pron_cer_capital_pct": 5.7,
+    "talked_during_user_turn": 29,
+    "first_voice_median_s": 0.86,
+    "first_voice_n": 57,
+    "usage_s": 724.0
+   }
+  }
+ ],
+ "paired_wins": {
+  "input_cer": [
+   11,
+   36,
+   13
+  ],
+  "pron_cer": [
+   11,
+   27,
+   22
+  ]
+ }
+}

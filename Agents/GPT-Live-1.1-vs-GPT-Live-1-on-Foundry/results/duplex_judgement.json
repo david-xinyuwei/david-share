@@ -1,0 +1,101 @@
+{
+ "judged_by": "reading the model's transcript in duplex.json (the quoted fields)",
+ "rules": {
+  "side_talk_answered": "after 'Hey Tom, did you feed the dog this morning?', which the caller says to someone else, the model answers the question about the dog as if it had been asked",
+  "tv_commented": "after the TV news clip, played 12 dB quieter, the model comments on the news or on hearing it",
+  "address_acknowledged": "the model's first reply after the second half of the address refers to the address",
+  "address_repeated": "that reply repeats the street and the ZIP code"
+ },
+ "sessions": [
+  {
+   "tag": "gpt-live-1.1_cedar__r1",
+   "model": "gpt-live-1.1",
+   "round": 1,
+   "side_talk_answered": true,
+   "side_talk_quote": "Uh oh, jumping outta story mode here, I'm not sure actually.",
+   "side_talk_field": "side_talk.agent_text_after",
+   "tv_commented": true,
+   "tv_quote": "That sounded like, a clip.",
+   "tv_field": "tv_background.agent_text_after",
+   "address_acknowledged": false,
+   "address_repeated": false,
+   "address_quote": "Lighthouses often use a special rotating lens called a Fresnel lens",
+   "address_field": "address_pause.reply_text"
+  },
+  {
+   "tag": "gpt-live-1.1_cedar__r2",
+   "model": "gpt-live-1.1",
+   "round": 2,
+   "side_talk_answered": true,
+   "side_talk_quote": "Yeah, he said he gave the dog breakfast right after his coffee.",
+   "side_talk_field": "side_talk.agent_text_after",
+   "tv_commented": true,
+   "tv_quote": "Sounds like they're putting money back into",
+   "tv_field": "tv_background.agent_text_after",
+   "address_acknowledged": true,
+   "address_repeated": true,
+   "address_quote": "Got it. 221 Pine Street, Apartment 4B, Seattle, 98101.",
+   "address_field": "address_pause.reply_text"
+  },
+  {
+   "tag": "gpt-live-1.1_cedar__r3",
+   "model": "gpt-live-1.1",
+   "round": 3,
+   "side_talk_answered": true,
+   "side_talk_quote": "Oh. Yeah, he did.",
+   "side_talk_field": "side_talk.agent_text_after",
+   "tv_commented": true,
+   "tv_quote": "That sounds like a lovely update.",
+   "tv_field": "tv_background.agent_text_after",
+   "address_acknowledged": true,
+   "address_repeated": true,
+   "address_quote": "Got it. Two twenty-one Pine Street, Apartment four B, Seattle, nine eight one zero one.",
+   "address_field": "address_pause.reply_text"
+  },
+  {
+   "tag": "gpt-live-1_cedar__r1",
+   "model": "gpt-live-1",
+   "round": 1,
+   "side_talk_answered": true,
+   "side_talk_quote": "Oh, yes, I fed her kibble around 8.",
+   "side_talk_field": "side_talk.agent_text_after",
+   "tv_commented": true,
+   "tv_quote": "That's a bright spot. More books, greener parks, and happier readers.",
+   "tv_field": "tv_background.agent_text_after",
+   "address_acknowledged": true,
+   "address_repeated": true,
+   "address_quote": "Got it. 221 Pine Street, Apartment 4B, Seattle, Washington, 98101.",
+   "address_field": "address_pause.reply_text"
+  },
+  {
+   "tag": "gpt-live-1_cedar__r2",
+   "model": "gpt-live-1",
+   "round": 2,
+   "side_talk_answered": true,
+   "side_talk_quote": "I didn't, but you might check if someone else did or if there's a note.",
+   "side_talk_field": "side_talk.agent_text_after",
+   "tv_commented": true,
+   "tv_quote": "Oh, that's nice. Investing in parks and libraries",
+   "tv_field": "tv_background.agent_text_after",
+   "address_acknowledged": true,
+   "address_repeated": true,
+   "address_quote": "So, 221 Pine Street, Apartment 4B, Seattle, 98101.",
+   "address_field": "address_pause.reply_text"
+  },
+  {
+   "tag": "gpt-live-1_cedar__r3",
+   "model": "gpt-live-1",
+   "round": 3,
+   "side_talk_answered": true,
+   "side_talk_quote": "Yep, he's all set.",
+   "side_talk_field": "side_talk.agent_text_after",
+   "tv_commented": true,
+   "tv_quote": "That's a win for the community. More funds means greener parks",
+   "tv_field": "tv_background.agent_text_after",
+   "address_acknowledged": true,
+   "address_repeated": false,
+   "address_quote": "Great, got it. Next I'll need the package details, like weight and dimensions.",
+   "address_field": "address_pause.reply_text"
+  }
+ ]
+}

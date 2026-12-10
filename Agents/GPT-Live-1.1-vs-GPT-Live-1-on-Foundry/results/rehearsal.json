@@ -1,0 +1,168 @@
+{
+ "what": "steps 2 to 6 of the README run with the scripts of this repository in a new resource group, reduced scale (--reps 1, no one-line delegation stage); its numbers are not used on the pages",
+ "steps": [
+  {
+   "step": "preflight",
+   "command": "python scripts/foundry.py preflight",
+   "exit": 0,
+   "start_utc": "2026-12-10T09:14:49Z",
+   "end_utc": "2026-12-10T09:15:08Z",
+   "seconds": 19.1
+  },
+  {
+   "step": "up",
+   "command": "python scripts/foundry.py up",
+   "exit": 0,
+   "start_utc": "2026-12-10T09:15:08Z",
+   "end_utc": "2026-12-10T09:16:11Z",
+   "seconds": 63.2
+  },
+  {
+   "step": "check",
+   "command": "python scripts/foundry.py check",
+   "exit": 0,
+   "start_utc": "2026-12-10T09:16:11Z",
+   "end_utc": "2026-12-10T09:16:25Z",
+   "seconds": 13.9
+  },
+  {
+   "step": "canary",
+   "command": "python scripts/ab_run.py canary",
+   "exit": 0,
+   "start_utc": "2026-12-10T09:16:25Z",
+   "end_utc": "2026-12-10T09:16:46Z",
+   "seconds": 20.6
+  },
+  {
+   "step": "voices",
+   "command": "python scripts/ab_run.py voices",
+   "exit": 0,
+   "start_utc": "2026-12-10T09:16:46Z",
+   "end_utc": "2026-12-10T09:20:23Z",
+   "seconds": 217.2
+  },
+  {
+   "step": "languages",
+   "command": "python scripts/ab_run.py languages --reps 1",
+   "exit": 0,
+   "start_utc": "2026-12-10T09:20:23Z",
+   "end_utc": "2026-12-10T09:25:51Z",
+   "seconds": 327.9
+  },
+  {
+   "step": "stt",
+   "command": "python scripts/ab_run.py stt",
+   "exit": 0,
+   "start_utc": "2026-12-10T09:25:51Z",
+   "end_utc": "2026-12-10T09:33:43Z",
+   "seconds": 472.1
+  },
+  {
+   "step": "delegation_template",
+   "command": "python scripts/ab_run.py delegation_template --reps 1",
+   "exit": 0,
+   "start_utc": "2026-12-10T09:33:43Z",
+   "end_utc": "2026-12-10T09:34:26Z",
+   "seconds": 42.5
+  },
+  {
+   "step": "tools",
+   "command": "python scripts/ab_run.py tools",
+   "exit": 0,
+   "start_utc": "2026-12-10T09:34:26Z",
+   "end_utc": "2026-12-10T09:40:24Z",
+   "seconds": 358.2
+  },
+  {
+   "step": "billing",
+   "command": "python scripts/ab_run.py billing",
+   "exit": 0,
+   "start_utc": "2026-12-10T09:40:24Z",
+   "end_utc": "2026-12-10T09:40:43Z",
+   "seconds": 19.5
+  },
+  {
+   "step": "duplex",
+   "command": "python scripts/ab_run.py duplex --reps 1",
+   "exit": 0,
+   "start_utc": "2026-12-10T09:40:43Z",
+   "end_utc": "2026-12-10T09:42:55Z",
+   "seconds": 131.7
+  },
+  {
+   "step": "summary",
+   "command": "python scripts/ab_run.py summary",
+   "exit": 0,
+   "start_utc": "2026-12-10T09:42:55Z",
+   "end_utc": "2026-12-10T09:42:56Z",
+   "seconds": 0.7
+  },
+  {
+   "step": "analyze_languages",
+   "command": "python scripts/analyze_languages.py",
+   "exit": 0,
+   "start_utc": "2026-12-10T09:42:56Z",
+   "end_utc": "2026-12-10T09:42:56Z",
+   "seconds": 0.1
+  },
+  {
+   "step": "report_figures",
+   "command": "python scripts/report_figures.py",
+   "exit": 1,
+   "start_utc": "2026-12-10T09:42:56Z",
+   "end_utc": "2026-12-10T09:42:57Z",
+   "seconds": 0.7
+  },
+  {
+   "step": "report_figures",
+   "command": "python scripts/report_figures.py",
+   "exit": 0,
+   "start_utc": "2026-12-10T09:44:49Z",
+   "end_utc": "2026-12-10T09:44:50Z",
+   "seconds": 0.7
+  }
+ ],
+ "scripts_sha256_at_end": {
+  "ab_run.py": "d24105532ebfbb5d1a2d95530c93300eb6fde72097e0819bc2e0f0f3ae105cd5",
+  "analyze_languages.py": "5e31c73a4cc7dc71ebd895134c4aa0f41ddf5fbbfc2898b445149fa59bf49923",
+  "duplex_analyze.py": "73273a495b6369243bb641c43fc0ae3c8ce474407afa2dffe586249ec88592a3",
+  "duplex.py": "030469596d0409d21c8f3fa4aa1d4aa6ef1da1f8e2ed6de253d01c2959e1397d",
+  "foundry.py": "f6e0e0988871fe33e2ad84901088a28b6bb389160853f8d40f526293e38686f4",
+  "gptlive.py": "7125b9c132181afcb27b38ce3f57ea7aecc79e910c89d27b2ed365ab43bb4a84",
+  "report_figures.py": "133aba163f51848abceed49490a1439359bc9e6a4b2a4a8904fe3f4ae74639e3"
+ },
+ "scripts_changed_during_rehearsal": [
+  "report_figures.py"
+ ],
+ "stages_missing": [
+  "delegation"
+ ],
+ "stt_by_resource": {
+  "<rehearsal-foundry-account>": 8,
+  "<speech-account>": 32
+ },
+ "sessions": {
+  "gpt-live-1": 98,
+  "gpt-live-1.1": 96
+ },
+ "billed_seconds": {
+  "gpt-live-1": 909.0,
+  "gpt-live-1.1": 933.0
+ },
+ "billed_seconds_both": 1842.0,
+ "stt_probe": [
+  {
+   "resource": "<rehearsal-foundry-account>",
+   "utc": "2026-12-10T09:42:24Z",
+   "status": 429,
+   "seconds": 11.5,
+   "body": "{\"code\":\"TooManyRequests\",\"message\":\"Resource Exhausted\"}"
+  },
+  {
+   "resource": "<speech-account>",
+   "utc": "2026-12-10T09:42:36Z",
+   "status": 200,
+   "seconds": 0.8
+  }
+ ]
+}

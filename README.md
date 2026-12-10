@@ -43,6 +43,7 @@ If you want to watch my video explainers in Chinese, follow 大魏聊科技 on W
 
 | Last updated | Project | Area |
 |---|---|---|
+| 2026-12-10 | [gpt-live-1.1 and gpt-live-1 on Microsoft Foundry: Voices, 10 Languages, Delegation, Tools and Full-Duplex Calls, Measured Side by Side](./Agents/GPT-Live-1.1-vs-GPT-Live-1-on-Foundry/) | AI Agents |
 | 2026-12-03 | [Microsoft Foundry Model Router (Ignite 2026): Responses API, Auto, Your Own Deployments and the Messages API, Measured](./Agents/Foundry-Model-Router/) | AI Agents |
 | 2026-12-03 | [Azure AI Gateway (Ignite 2026): Routing, Limits, Failover, MCP Tools and Identity, Measured](./Agents/Azure-AI-Gateway/) | AI Agents |
 | 2026-12-02 | [A LangGraph Agent with the Microsoft Copilot Harness in Its Process: in Azure with an Azure Container Apps Sandbox, or on One PC with a Local Model](./Agents/Copilot-Harness-LangGraph-ACA-Sandbox/) | AI Agents |
