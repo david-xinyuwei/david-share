@@ -744,6 +744,8 @@ https://github.com/user-attachments/assets/a11fde0b-bb63-48ec-b53b-d265b8490e56
 
 `stt` 这一步，新资源转写了 40 个回答中的 8 个。另外 32 个它试了三次都没有返回转写，脚本改发给 `GPTLIVE_STT_ACCOUNTS` 里的 Speech 资源。这一步之后，我们用同一段录音向两个资源各发了一次请求：新资源 11.5 秒后返回 HTTP 429，`{"code":"TooManyRequests","message":"Resource Exhausted"}`；另一个资源 0.8 秒后返回 200（`rehearsal.json` 里的 `stt_probe`）。12 月 10 日那次运行也是这样：GPT-Live 资源转写了 120 个回答中的 40 个，另外 80 个由第二个资源转写。
 
+演练里 `up` 创建了资源组、Foundry 资源和三个部署。新资源创建时密钥登录就是关闭的，所以 `up` 不需要去关；登录的账号已经通过继承拥有 Foundry User 角色，所以 `up` 也没有分配角色。README 的第 7 步 `foundry.py down` 没有运行。结果 7 的打断测试于 12 月 10 日至 11 日运行，[`results/interruption.json`](../results/interruption.json) 记下了它打电话的脚本和分析脚本当时的 SHA-256，离线测试会检查它们就是 [`scripts/`](../scripts/) 里的文件。
+
 演练共 98 个 gpt-live-1 会话和 96 个 gpt-live-1.1 会话，合计计费 1,842 秒。
 
 ## 视频是怎么做的

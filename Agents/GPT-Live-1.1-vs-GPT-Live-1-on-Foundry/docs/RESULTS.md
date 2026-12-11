@@ -744,6 +744,8 @@ On 10 December 2026 we then ran steps 2 to 6 of the README with these scripts in
 
 In the `stt` step the new resource transcribed 8 of the 40 answers. For the other 32 it returned no transcription after three tries, and the stage sent them to the Speech resource in `GPTLIVE_STT_ACCOUNTS`. After the step we sent one request with the same clip to each resource: the new resource answered HTTP 429, `{"code":"TooManyRequests","message":"Resource Exhausted"}`, after 11.5 s, and the other resource 200 after 0.8 s (`stt_probe` in `rehearsal.json`). The run of 10 December went the same way: the GPT-Live resource transcribed 40 of the 120 answers, the second resource the other 80.
 
+In the rehearsal `up` created the resource group, the Foundry resource and the three deployments. It did not have to turn key sign-in off, because the new resource came with it off, and it assigned no role, because the signed-in account already held Foundry User through an inherited assignment. Step 7 of the README, `foundry.py down`, did not run. For the interruption test of result 7, [`results/interruption.json`](../results/interruption.json) records the SHA-256 that its calling scripts and its analysis script had when it ran on 10 and 11 December, and an offline test checks that they are the files in [`scripts/`](../scripts/).
+
 The rehearsal held 98 sessions of gpt-live-1 and 96 of gpt-live-1.1, 1,842 billed seconds in all.
 
 ## How the videos are made
