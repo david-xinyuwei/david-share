@@ -1,12 +1,12 @@
 # gpt-live-1.1 与 gpt-live-1 在 Microsoft Foundry 上的并排实测：声音、10 种语言、委派、工具和全双工通话
 
-[![Measured](https://img.shields.io/badge/measured-10%E2%80%9311%20Dec%202026%20%C2%B7%20Canada%20Central-0078D4)](docs/RESULTS_CN.md#测试环境)
-[![Models](https://img.shields.io/badge/models-gpt--live--1%20(GA)%20%C2%B7%20gpt--live--1.1%20(preview)-0078D4)](#目的)
-[![Videos](https://img.shields.io/badge/videos-30%20with%20sound%2C%20play%20on%20the%20page-0078D4)](docs/RESULTS_CN.md#视频是怎么做的)
-[![Run it](https://img.shields.io/badge/run%20it-Python%20%2B%20Azure%20CLI-0078D4)](#操作步骤)
-[![Offline tests](https://img.shields.io/badge/offline%20tests-23%20unittest-0078D4)](docs/TESTING_CN.md)
+[![实测](https://img.shields.io/badge/%E5%AE%9E%E6%B5%8B-2026%20%E5%B9%B4%2012%20%E6%9C%88%2010%E2%80%9311%20%E6%97%A5%20%C2%B7%20Canada%20Central-0078D4)](docs/RESULTS_CN.md#测试环境)
+[![模型](https://img.shields.io/badge/%E6%A8%A1%E5%9E%8B-gpt--live--1%EF%BC%88GA%EF%BC%89%20%C2%B7%20gpt--live--1.1%EF%BC%88%E9%A2%84%E8%A7%88%E7%89%88%EF%BC%89-0078D4)](#目的)
+[![视频](https://img.shields.io/badge/%E8%A7%86%E9%A2%91-30%20%E6%AE%B5%EF%BC%8C%E5%B8%A6%E5%A3%B0%E9%9F%B3%EF%BC%8C%E9%A1%B5%E5%86%85%E6%92%AD%E6%94%BE-0078D4)](docs/RESULTS_CN.md#视频是怎么做的)
+[![运行](https://img.shields.io/badge/%E8%BF%90%E8%A1%8C-Python%20%2B%20Azure%20CLI-0078D4)](#操作步骤)
+[![离线测试](https://img.shields.io/badge/%E7%A6%BB%E7%BA%BF%E6%B5%8B%E8%AF%95-23%20%E9%A1%B9%20unittest-0078D4)](docs/TESTING_CN.md)
 
-作者：Xinyu Wei · [English](README.md)
+作者：魏新宇 · [English](README.md)
 
 ## 目的
 
