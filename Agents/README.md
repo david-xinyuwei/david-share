@@ -38,7 +38,7 @@ Projects on building, hosting and operating AI agents, and on the models, APIs a
 
 | Project | What it covers |
 |---|---|
-| [GPT-Live-1.1-vs-GPT-Live-1-on-Foundry](GPT-Live-1.1-vs-GPT-Live-1-on-Foundry/) | gpt-live-1.1 (preview) and gpt-live-1 on Microsoft Foundry, the same audio sent to both at the same moment: voice names, pronunciation and recognition in 10 languages, client and Responses delegation, backend tools, billing and a scripted full-duplex call; includes the scripts, the records, 84 audio clips and offline tests |
+| [GPT-Live-1.1-vs-GPT-Live-1-on-Foundry](GPT-Live-1.1-vs-GPT-Live-1-on-Foundry/) | gpt-live-1.1 (preview) and gpt-live-1 on Microsoft Foundry, the same audio sent to both at the same moment: voice names, pronunciation and recognition in 10 languages, client and Responses delegation, backend tools, billing, a scripted full-duplex call and an interruption test of 150 calls per model; includes the scripts, the records, 30 videos with sound that play on the page, 100 audio clips and offline tests |
 | [Voice-Live-API-AIPC](Voice-Live-API-AIPC/) | Windows AI PC voice agent: the Voice Live API plus 24 local tools for conversation, camera perception, desktop control, information lookup and allowlisted email |
 | [StackChan-Azure-Voice-Assistant](StackChan-Azure-Voice-Assistant/) | Azure backend that turns the StackChan ESP32-S3 desktop robot, on stock firmware, into a voice assistant (demo only) |
 

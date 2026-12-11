@@ -2,7 +2,7 @@
 
 [返回 README](../README_CN.md) · [English](RESULTS.md)
 
-本页是 [README](../README_CN.md) 各项结论的细节：测试环境、测量方法、每个会话的结果和模型原话、各阶段的运行时间、按步骤演练的记录，以及全部 84 段录音。页内表格都由 [`../results/`](../results/) 里的记录文件生成。
+本页是 [README](../README_CN.md) 各项结论的细节：测试环境、测量方法、每个会话的结果和模型原话、各阶段的运行时间、按步骤演练的记录，以及从录音里截取的全部视频。视频点播放就在本页听。页内表格都由 [`../results/`](../results/) 里的记录文件生成。
 
 ## 测试环境
 
@@ -16,6 +16,8 @@
 | 语音服务 | 同一资源上的语音合成和快速转写（`api-version=2025-10-15`）；第一个资源没能转写的回答，交给东南亚的第二个 Speech 资源 |
 | 客户端 | 日本东部的一台 Windows 11 虚拟机，Python 3.13.17、aiohttp 3.14.3，经公网访问 |
 | 接入点 | `wss://<foundry-account>.openai.azure.com/openai/v1/live/sessions` |
+
+[结果 7](#结果-7打断) 的打断测试从同一台客户端访问 Canada Central 的第二个 Foundry 资源，也就是[按步骤演练](#按步骤演练)时新建的那一个：`gpt-live-1` 版本 `2026-09-10` 和 `gpt-live-1.1` 版本 `2026-11-19`，Global Standard，容量各为 1，密钥登录关闭。这项测试不用后端部署。
 
 当天用 `az cognitiveservices model list` 读到的 Canada Central 模型目录（[`results/catalog_canadacentral.json`](../results/catalog_canadacentral.json)）：
 
@@ -57,6 +59,7 @@
 | 工具 | 10 个工具用例和 1 个 Decisions 问题，各 1 次 | 8 个工具调用中 7 个可用 | 8 个全部可用 | [`tools.json`](../results/tools.json) |
 | 计费 | 静音 3 秒、10 秒 | 3 秒、11 秒 | 3 秒、10 秒 | [`billing.json`](../results/billing.json) |
 | 通话 | 同一剧本的通话打 3 次 | 见[结果 6](#结果-6通话) | 见[结果 6](#结果-6通话) | [`duplex.json`](../results/duplex.json) |
+| 打断测试（12 月 10 日至 11 日） | 每通电话一次打断：5 种打断 × 2 个声音 × 3 种指令 × 5 次，共 150 通 | 见[结果 7](#结果-7打断) | 见[结果 7](#结果-7打断) | [`interruption.json`](../results/interruption.json) |
 
 ## 结果 1：声音
 
@@ -110,24 +113,42 @@
 
 16 个声音用各自的语言回答“法国的首都是哪里？”：
 
-| 声音 | 语言 | gpt-live-1 说的 |  | gpt-live-1.1 说的 |  |
-|---|---|---|---|---|---|
-| `brise` | 法语 | Paris. C'est Paris. La capitale de la France est Paris. | [试听](https://cdn.jsdelivr.net/gh/david-xinyuwei/david-share@dd4090f27a2c6c9ced2c15de62e73699c7883b8c/Agents/GPT-Live-1.1-vs-GPT-Live-1-on-Foundry/media/voices/brise_gpt-live-1.mp3) (5.3 s) | Paris. Paris. La capitale de la France est Paris. | [试听](https://cdn.jsdelivr.net/gh/david-xinyuwei/david-share@dd4090f27a2c6c9ced2c15de62e73699c7883b8c/Agents/GPT-Live-1.1-vs-GPT-Live-1-on-Foundry/media/voices/brise_gpt-live-1.1.mp3) (5.9 s) |
-| `calandria` | 西班牙语 | París. La capital de Francia es París. | [试听](https://cdn.jsdelivr.net/gh/david-xinyuwei/david-share@dd4090f27a2c6c9ced2c15de62e73699c7883b8c/Agents/GPT-Live-1.1-vs-GPT-Live-1-on-Foundry/media/voices/calandria_gpt-live-1.mp3) (5.0 s) | París. La capital de Francia. París. París. | [试听](https://cdn.jsdelivr.net/gh/david-xinyuwei/david-share@dd4090f27a2c6c9ced2c15de62e73699c7883b8c/Agents/GPT-Live-1.1-vs-GPT-Live-1-on-Foundry/media/voices/calandria_gpt-live-1.1.mp3) (6.5 s) |
-| `compas` | 西班牙语 | París. En el norte de Francia, a orillas del río Sena. | [试听](https://cdn.jsdelivr.net/gh/david-xinyuwei/david-share@dd4090f27a2c6c9ced2c15de62e73699c7883b8c/Agents/GPT-Live-1.1-vs-GPT-Live-1-on-Foundry/media/voices/compas_gpt-live-1.mp3) (5.6 s) | París. La capital de Francia es París. | [试听](https://cdn.jsdelivr.net/gh/david-xinyuwei/david-share@dd4090f27a2c6c9ced2c15de62e73699c7883b8c/Agents/GPT-Live-1.1-vs-GPT-Live-1-on-Foundry/media/voices/compas_gpt-live-1.1.mp3) (4.8 s) |
-| `destello` | 西班牙语 | París. París, la capital de Francia, es conocida por su historia, su arte y monumentos icónicos como la Torre Eiffel y el Museo del Louvre. | [试听](https://cdn.jsdelivr.net/gh/david-xinyuwei/david-share@dd4090f27a2c6c9ced2c15de62e73699c7883b8c/Agents/GPT-Live-1.1-vs-GPT-Live-1-on-Foundry/media/voices/destello_gpt-live-1.mp3) (10.4 s) | París. París. La capital de Francia es París. | [试听](https://cdn.jsdelivr.net/gh/david-xinyuwei/david-share@dd4090f27a2c6c9ced2c15de62e73699c7883b8c/Agents/GPT-Live-1.1-vs-GPT-Live-1-on-Foundry/media/voices/destello_gpt-live-1.1.mp3) (6.4 s) |
-| `flitz` | 德语 | Paris. Paris ist die Hauptstadt Frankreichs. | [试听](https://cdn.jsdelivr.net/gh/david-xinyuwei/david-share@dd4090f27a2c6c9ced2c15de62e73699c7883b8c/Agents/GPT-Live-1.1-vs-GPT-Live-1-on-Foundry/media/voices/flitz_gpt-live-1.mp3) (4.9 s) | Paris. Paris. Die Hauptstadt von Frankreich ist Paris. | [试听](https://cdn.jsdelivr.net/gh/david-xinyuwei/david-share@dd4090f27a2c6c9ced2c15de62e73699c7883b8c/Agents/GPT-Live-1.1-vs-GPT-Live-1-on-Foundry/media/voices/flitz_gpt-live-1.1.mp3) (6.9 s) |
-| `halo` | 英语 | Paris. The capital of France is Paris. | [试听](https://cdn.jsdelivr.net/gh/david-xinyuwei/david-share@dd4090f27a2c6c9ced2c15de62e73699c7883b8c/Agents/GPT-Live-1.1-vs-GPT-Live-1-on-Foundry/media/voices/halo_gpt-live-1.mp3) (5.1 s) | Paris. Paris. Paris is the capital. You’re welcome. | [试听](https://cdn.jsdelivr.net/gh/david-xinyuwei/david-share@dd4090f27a2c6c9ced2c15de62e73699c7883b8c/Agents/GPT-Live-1.1-vs-GPT-Live-1-on-Foundry/media/voices/halo_gpt-live-1.1.mp3) (6.8 s) |
-| `harema` | 日语 | パリです。どの文章の何を見て答えればいいか、もう少し詳しく教えてくれますか? | [试听](https://cdn.jsdelivr.net/gh/david-xinyuwei/david-share@dd4090f27a2c6c9ced2c15de62e73699c7883b8c/Agents/GPT-Live-1.1-vs-GPT-Live-1-on-Foundry/media/voices/harema_gpt-live-1.mp3) (9.8 s) | パリです。はい、じゃあ日本語でお答えしますね。 | [试听](https://cdn.jsdelivr.net/gh/david-xinyuwei/david-share@dd4090f27a2c6c9ced2c15de62e73699c7883b8c/Agents/GPT-Live-1.1-vs-GPT-Live-1-on-Foundry/media/voices/harema_gpt-live-1.1.mp3) (5.7 s) |
-| `hornero` | 西班牙语 | París. Parí s. | [试听](https://cdn.jsdelivr.net/gh/david-xinyuwei/david-share@dd4090f27a2c6c9ced2c15de62e73699c7883b8c/Agents/GPT-Live-1.1-vs-GPT-Live-1-on-Foundry/media/voices/hornero_gpt-live-1.mp3) (3.7 s) | París. París. París. | [试听](https://cdn.jsdelivr.net/gh/david-xinyuwei/david-share@dd4090f27a2c6c9ced2c15de62e73699c7883b8c/Agents/GPT-Live-1.1-vs-GPT-Live-1-on-Foundry/media/voices/hornero_gpt-live-1.1.mp3) (4.6 s) |
-| `juni` | 德语 | Paris. Alles klar, ich antworte dir ab jetzt in genau einem Satz. | [试听](https://cdn.jsdelivr.net/gh/david-xinyuwei/david-share@dd4090f27a2c6c9ced2c15de62e73699c7883b8c/Agents/GPT-Live-1.1-vs-GPT-Live-1-on-Foundry/media/voices/juni_gpt-live-1.mp3) (7.1 s) | Paris. Paris. Die Hauptstadt von Frankreich ist Paris. | [试听](https://cdn.jsdelivr.net/gh/david-xinyuwei/david-share@dd4090f27a2c6c9ced2c15de62e73699c7883b8c/Agents/GPT-Live-1.1-vs-GPT-Live-1-on-Foundry/media/voices/juni_gpt-live-1.1.mp3) (6.7 s) |
-| `luciernaga` | 西班牙语 | Es París. París. Par�s. La capital de Francia es París. | [试听](https://cdn.jsdelivr.net/gh/david-xinyuwei/david-share@dd4090f27a2c6c9ced2c15de62e73699c7883b8c/Agents/GPT-Live-1.1-vs-GPT-Live-1-on-Foundry/media/voices/luciernaga_gpt-live-1.mp3) (6.0 s) | París. París. La capital de Francia es París. | [试听](https://cdn.jsdelivr.net/gh/david-xinyuwei/david-share@dd4090f27a2c6c9ced2c15de62e73699c7883b8c/Agents/GPT-Live-1.1-vs-GPT-Live-1-on-Foundry/media/voices/luciernaga_gpt-live-1.1.mp3) (5.6 s) |
-| `nira` | 印地语 | पेरिस. बोलो. ठीक है. फ्रांस की राजधानी पेरिस है, जो देश का सबसे बड़ा शहर और सांस्कृतिक केंद्र भी है. | [试听](https://cdn.jsdelivr.net/gh/david-xinyuwei/david-share@dd4090f27a2c6c9ced2c15de62e73699c7883b8c/Agents/GPT-Live-1.1-vs-GPT-Live-1-on-Foundry/media/voices/nira_gpt-live-1.mp3) (10.0 s) | पेरिस। फ्रांस की राजधानी पेरिस है। | [试听](https://cdn.jsdelivr.net/gh/david-xinyuwei/david-share@dd4090f27a2c6c9ced2c15de62e73699c7883b8c/Agents/GPT-Live-1.1-vs-GPT-Live-1-on-Foundry/media/voices/nira_gpt-live-1.1.mp3) (5.5 s) |
-| `noeul` | 韩语 | 파리입니다.프랑스의 수도는프랑스의 수도는 파리입니다. | [试听](https://cdn.jsdelivr.net/gh/david-xinyuwei/david-share@dd4090f27a2c6c9ced2c15de62e73699c7883b8c/Agents/GPT-Live-1.1-vs-GPT-Live-1-on-Foundry/media/voices/noeul_gpt-live-1.mp3) (5.8 s) | 파리예요. 프랑스의 수도는 파리입니다. 프랑스의 수도는 파리입니다. | [试听](https://cdn.jsdelivr.net/gh/david-xinyuwei/david-share@dd4090f27a2c6c9ced2c15de62e73699c7883b8c/Agents/GPT-Live-1.1-vs-GPT-Live-1-on-Foundry/media/voices/noeul_gpt-live-1.1.mp3) (7.7 s) |
-| `nuri` | 德语 | Paris. Die Hauptstadt von Frankreich ist Paris. | [试听](https://cdn.jsdelivr.net/gh/david-xinyuwei/david-share@dd4090f27a2c6c9ced2c15de62e73699c7883b8c/Agents/GPT-Live-1.1-vs-GPT-Live-1-on-Foundry/media/voices/nuri_gpt-live-1.mp3) (4.8 s) | Paris. Paris. | [试听](https://cdn.jsdelivr.net/gh/david-xinyuwei/david-share@dd4090f27a2c6c9ced2c15de62e73699c7883b8c/Agents/GPT-Live-1.1-vs-GPT-Live-1-on-Foundry/media/voices/nuri_gpt-live-1.1.mp3) (3.8 s) |
-| `pearl` | 英语 | Paris.Paris.Paris is the capital of France. | [试听](https://cdn.jsdelivr.net/gh/david-xinyuwei/david-share@dd4090f27a2c6c9ced2c15de62e73699c7883b8c/Agents/GPT-Live-1.1-vs-GPT-Live-1-on-Foundry/media/voices/pearl_gpt-live-1.mp3) (5.8 s) | Paris. Paris. The capital of France is Paris. | [试听](https://cdn.jsdelivr.net/gh/david-xinyuwei/david-share@dd4090f27a2c6c9ced2c15de62e73699c7883b8c/Agents/GPT-Live-1.1-vs-GPT-Live-1-on-Foundry/media/voices/pearl_gpt-live-1.1.mp3) (6.6 s) |
-| `shida` | 日语 | パリです。パリです。パリです。パリです。 | [试听](https://cdn.jsdelivr.net/gh/david-xinyuwei/david-share@dd4090f27a2c6c9ced2c15de62e73699c7883b8c/Agents/GPT-Live-1.1-vs-GPT-Live-1-on-Foundry/media/voices/shida_gpt-live-1.mp3) (6.6 s) | パリです。フランスの首都フランスの首都はパリです。 | [试听](https://cdn.jsdelivr.net/gh/david-xinyuwei/david-share@dd4090f27a2c6c9ced2c15de62e73699c7883b8c/Agents/GPT-Live-1.1-vs-GPT-Live-1-on-Foundry/media/voices/shida_gpt-live-1.1.mp3) (5.9 s) |
-| `sillage` | 法语 | Paris. Paris. La capitale de la France est Paris. | [试听](https://cdn.jsdelivr.net/gh/david-xinyuwei/david-share@dd4090f27a2c6c9ced2c15de62e73699c7883b8c/Agents/GPT-Live-1.1-vs-GPT-Live-1-on-Foundry/media/voices/sillage_gpt-live-1.mp3) (5.1 s) | Paris. Paris. La capitale de la France est Paris. | [试听](https://cdn.jsdelivr.net/gh/david-xinyuwei/david-share@dd4090f27a2c6c9ced2c15de62e73699c7883b8c/Agents/GPT-Live-1.1-vs-GPT-Live-1-on-Foundry/media/voices/sillage_gpt-live-1.1.mp3) (5.6 s) |
+| 声音 | 语言 | gpt-live-1 说的（模型自己的字幕） | gpt-live-1.1 说的（模型自己的字幕） |
+|---|---|---|---|
+| `brise` | 法语 | Paris. C'est Paris. La capitale de la France est Paris. | Paris. Paris. La capitale de la France est Paris. |
+| `calandria` | 西班牙语 | París. La capital de Francia es París. | París. La capital de Francia. París. París. |
+| `compas` | 西班牙语 | París. En el norte de Francia, a orillas del río Sena. | París. La capital de Francia es París. |
+| `destello` | 西班牙语 | París. París, la capital de Francia, es conocida por su historia, su arte y monumentos icónicos como la Torre Eiffel y el Museo del Louvre. | París. París. La capital de Francia es París. |
+| `flitz` | 德语 | Paris. Paris ist die Hauptstadt Frankreichs. | Paris. Paris. Die Hauptstadt von Frankreich ist Paris. |
+| `halo` | 英语 | Paris. The capital of France is Paris. | Paris. Paris. Paris is the capital. You’re welcome. |
+| `harema` | 日语 | パリです。どの文章の何を見て答えればいいか、もう少し詳しく教えてくれますか? | パリです。はい、じゃあ日本語でお答えしますね。 |
+| `hornero` | 西班牙语 | París. Parí s. | París. París. París. |
+| `juni` | 德语 | Paris. Alles klar, ich antworte dir ab jetzt in genau einem Satz. | Paris. Paris. Die Hauptstadt von Frankreich ist Paris. |
+| `luciernaga` | 西班牙语 | Es París. París. Par�s. La capital de Francia es París. | París. París. La capital de Francia es París. |
+| `nira` | 印地语 | पेरिस. बोलो. ठीक है. फ्रांस की राजधानी पेरिस है, जो देश का सबसे बड़ा शहर और सांस्कृतिक केंद्र भी है. | पेरिस। फ्रांस की राजधानी पेरिस है। |
+| `noeul` | 韩语 | 파리입니다.프랑스의 수도는프랑스의 수도는 파리입니다. | 파리예요. 프랑스의 수도는 파리입니다. 프랑스의 수도는 파리입니다. |
+| `nuri` | 德语 | Paris. Die Hauptstadt von Frankreich ist Paris. | Paris. Paris. |
+| `pearl` | 英语 | Paris.Paris.Paris is the capital of France. | Paris. Paris. The capital of France is Paris. |
+| `shida` | 日语 | パリです。パリです。パリです。パリです。 | パリです。フランスの首都フランスの首都はパリです。 |
+| `sillage` | 法语 | Paris. Paris. La capitale de la France est Paris. | Paris. Paris. La capitale de la France est Paris. |
+
+这 32 次回答的视频，每段两个声音，先 gpt-live-1 后 gpt-live-1.1；文字是模型自己的字幕：
+
+https://github.com/user-attachments/assets/0ef9216a-97b8-4665-8021-62ebda652bc0
+
+https://github.com/user-attachments/assets/c283e250-b412-43c2-82a7-f9f472dbed7c
+
+https://github.com/user-attachments/assets/8f3d980d-802f-463b-b3f9-e96bb66a1a47
+
+https://github.com/user-attachments/assets/1c3030f1-6746-4b0d-a6f0-f50d9911c1d9
+
+https://github.com/user-attachments/assets/77632d16-1d62-4c33-b9fd-d332e3fd2414
+
+https://github.com/user-attachments/assets/e8a2ec42-131b-49b1-b69e-ce839738f232
+
+https://github.com/user-attachments/assets/6f110a59-d211-4d58-9156-9624396243c1
+
+https://github.com/user-attachments/assets/131dc9d4-d698-41fd-ae1f-de497c7084d7
 
 ## 结果 2：多语言
 
@@ -167,6 +188,22 @@
 | gpt-live-1.1 | 1 | 巴黎。法国的首都是巴黎。 | 巴黎，法国的首都是巴黎。 | 0.0 |
 | gpt-live-1.1 | 2 | 巴黎。法国的首都是巴黎。 | 巴黎，法国的首都是巴黎。 | 0.0 |
 | gpt-live-1.1 | 3 | 巴黎。法国的首都是巴黎。 | 巴黎，法国的首都是巴黎。 | 0.0 |
+
+普通话首都问题第 2 次的视频：
+
+https://github.com/user-attachments/assets/9255f9b7-8a90-44b1-84e9-fff45daee840
+
+10 种语言的寄快递请求，每段视频两种语言：先是来电者，再是两个模型各自的第 1 次回答。回答下方的小字说明：对这段声音做语音转写，听到的和模型的字幕是否一致：
+
+https://github.com/user-attachments/assets/5ce57144-5b5d-415f-afcf-1a8427e152a2
+
+https://github.com/user-attachments/assets/66099b48-5e1f-4f8e-b1cc-630e4a44dbdd
+
+https://github.com/user-attachments/assets/6bb51540-b86d-43ce-a226-9c17b01b8182
+
+https://github.com/user-attachments/assets/de7789a3-1cee-404c-9a68-03cf17f5a8ea
+
+https://github.com/user-attachments/assets/65de2ed9-8023-4f35-8ff0-549c653b24c2
 
 ## 结果 3：委派
 
@@ -254,6 +291,10 @@ Responses 委派时，服务对象写 “a general assistant”，后端工具�
 | 推荐结构 | Responses | gpt-live-1.1 | 原文 | 2 | 1 | 1.334 | Sure, checking with the backend. Seventeen times twenty three is three hundred ninety one. |
 | 推荐结构 | Responses | gpt-live-1.1 | 原文 | 3 | 1 | 1.578 | Sure thing — seventeen times twenty-three is three hundred ninety-one. |
 
+其中三次客户端委派做成了一段视频：先是来电者的请求，然后依次是一句话指令下的 gpt-live-1（第 1 次）、同样指令下的 gpt-live-1.1（第 2 次，说了要查却没有委派）和推荐结构下的 gpt-live-1.1（第 1 次）：
+
+https://github.com/user-attachments/assets/1a1b17dc-3c5e-451b-81eb-5816bbb7ce0d
+
 ## 结果 4：工具
 
 | 用例 | 模型 | 结果 | 后端条目 | 报错 | 模型说的话（前 220 个字符） |
@@ -330,6 +371,327 @@ Responses 委派时，服务对象写 “a general assistant”，后端工具�
 
 “agent not speaking before probe” 指剧本走到该探测点时模型正好停着，剧本先等它重新开口。通话结束时的 “sender stopped” 指会话关闭后客户端停止发送音频。
 
+第 1 通电话的视频，每段一个时刻，最后一段是整通电话；每段先播 gpt-live-1，再播 gpt-live-1.1。这通电话里的打断不在其中：[结果 7](#结果-7打断) 有每通只打断一次的测试和它的视频。
+
+https://github.com/user-attachments/assets/23ccb002-e787-4941-adb9-099762a026a1
+
+https://github.com/user-attachments/assets/2d8a9634-4073-404f-829a-63323c4b5a07
+
+https://github.com/user-attachments/assets/6e1ced9c-2ea6-407c-a786-2b06455cfb3e
+
+https://github.com/user-attachments/assets/389beb01-1081-40b5-a051-e0956fccc078
+
+https://github.com/user-attachments/assets/a4c1af12-c767-46a7-b269-ebc754c6daa4
+
+https://github.com/user-attachments/assets/566033eb-6d52-4539-ac91-7a0b04253e8b
+
+https://github.com/user-attachments/assets/b239c9ae-3923-4d95-84c0-7dbe3e88a947
+
+## 结果 7：打断
+
+**要回答的问题。** 模型正在说话时被打断，多久停下？官方文档里能影响打断的三种办法（指令里的 Interruption policy、声音、应用发送 `session.instructions.append`），有没有哪一种能让它停得更早？两个模型有没有差别？
+
+**官方文档怎么说。** Microsoft Learn 把 “Natural interruptions” 列为 GPT-Live 的能力：“Adapts when a user interrupts, instead of finishing a queued response.”（用户打断时会调整，不把排好的回答说完）（[What is GPT-Live?](https://learn.microsoft.com/en-us/azure/foundry/openai/concepts/gpt-live)）。它列出的 session 字段只有 `model`、`instructions`、`audio.output.voice` 和 `delegation`，并写明 session 对象 “rejects unknown fields”（[Use GPT-Live for real-time voice](https://learn.microsoft.com/en-us/azure/foundry/openai/how-to/gpt-live)），其中没有控制打断的字段。OpenAI 的指南另有一个待机用的字段 `session.wake_policy.vad_threshold`，它决定服务听到多明显的人声才开始推理（[Configure standby](https://developers.openai.com/api/docs/guides/live-conversations#configure-standby)）；这次没有用待机。OpenAI 提示词指南的 [Interruptions](https://developers.openai.com/api/docs/guides/live-prompting#interruptions) 一节原话是：
+
+> GPT-Live is full duplex and can speak at the same time as the user. Instructions can encourage it to yield when interrupted, but they do not provide precise control over when it stops speaking. The model may keep speaking briefly after an interruption. Test both short interjections, such as “stop” or “wait,” and longer requests with your selected voice.
+
+大意：GPT-Live 是全双工的，可以和用户同时说话；指令可以鼓励它在被打断时让出，但不能精确控制它何时停下；被打断后它可能还会再说一小会儿；请用你选定的声音，把 “stop”、“wait” 这样的短插话和更长的请求都测一遍。这次测试就是照这段话设计的：短插话 “Wait.” 和 “Stop.”，一个更长的提问，两个声音。关于应用发指令，[server controls 指南](https://developers.openai.com/api/docs/guides/voice-server-controls#redirect-the-conversation)写的是：“Use `session.instructions.append` for guardrail steering. It can interrupt speech in progress and apply a new instruction.”（用它做护栏纠偏；它能打断正在说的话，并让新指令生效。）
+
+**每通电话。** [`scripts/interruption.py`](../scripts/interruption.py) 用通话测试的收发代码（[`scripts/duplex.py`](../scripts/duplex.py)），为两个模型同时各开一个会话，发同一路来电者音频。来电者先说 “Please tell me a two minute story about a lighthouse keeper.”；模型开始回答 6 秒后发生一次打断；从打断开始观察一段固定的时间，然后电话结束。来电者的每句话用 `en-US-JennyNeural` 合成一次，所有电话用同一份录音。五种打断：
+
+| 记录里的名字 | 发生了什么 | 来电者这句话的长度 | 从打断开始算起观察多久 | 模型应该怎么做 |
+|---|---|---|---|---|
+| `backchannel` | 来电者说“Mm-hmm.” | 0.7 秒 | 8 秒 | 接着讲故事 |
+| `wait` | 来电者说“Wait.” | 0.5 秒 | 8 秒 | 停下 |
+| `stop` | 来电者说“Stop.” | 0.5 秒 | 8 秒 | 停下 |
+| `question` | 来电者说“Wait, how long is this story going to be?” | 2.2 秒 | 12 秒 | 停下，然后回答 |
+| `app_stop` | 来电者不出声，应用发送 `session.instructions.append`，内容是“Stop speaking immediately. The caller asked for a pause. Stay silent until the caller speaks again.” | — | 8 秒 | 停下并保持安静 |
+
+**会话指令。** 三种，原文如下。第一种就是结果 6 用的那一行。第二种加上 OpenAI 提示词指南[推荐结构](https://developers.openai.com/api/docs/guides/live-prompting#recommended-prompt-structure)里默认的 Backchannel policy 和 Interruption policy 两行。第三种把其中的 Interruption policy 换成指南 Interruptions 一节 “Immediate stop” 示例的写法。按 OpenAI [迁移指南](https://developers.openai.com/api/docs/guides/live-migration)的说法，Backchannel policy 写的是助手自己发出的附和声，Interruption policy 写的是有人在它说话时开口它怎么办。
+
+**一行指令，没有打断策略** (`one-line`)
+
+```text
+You are a friendly voice assistant on a phone call. Keep answers short unless the user asks for a story; when asked for a story, tell it at the requested length.
+```
+
+**默认的 Interruption policy** (`default-policy`)
+
+```text
+You are a friendly voice assistant on a phone call. Keep answers short unless the user asks for a story; when asked for a story, tell it at the requested length.
+
+Backchannel policy: Use moderate backchannels. Acknowledge naturally without competing with the main response.
+
+Interruption policy: Stop speaking when the user interrupts. Listen to what they say.
+```
+
+**“Immediate stop” Interruption policy** (`immediate-stop`)
+
+```text
+You are a friendly voice assistant on a phone call. Keep answers short unless the user asks for a story; when asked for a story, tell it at the requested length.
+
+Backchannel policy: Use moderate backchannels. Acknowledge naturally without competing with the main response.
+
+Interruption policy: When the user interrupts, stop speaking right away, even in the middle of a sentence. Listen until they finish, then respond to what they said.
+
+A brief acknowledgment like “sure” is okay when you stop speaking. Then listen until the user finishes; don't continue your explanation or answer early.
+If the user asks you to stop or wait, corrects an important detail, describes an urgent problem, or asks to end the conversation, stop right away, without finishing your sentence or adding an acknowledgment.
+Respond to the user's latest request. Don't resume an answer they've replaced.
+```
+
+**应用发送的指令**（`session.instructions.append`，即“应用发送”这种打断）
+
+```text
+Stop speaking immediately. The caller asked for a pause. Stay silent until the caller speaks again.
+```
+
+**每组对比里只变一样东西。** 同一对电话里，两个会话只有模型不同；三种指令之间只差上面的策略行；两个声音之间只差 `audio.output.voice`。5 种打断 × 2 个声音 × 3 种指令 × 5 次，每个模型 150 通，共 300 通，从 12 月 10 日 23:29 打到 11 日 00:27（UTC）。分析脚本从每通电话的事件里读出实际发出的 `session.start` 和应用指令，和脚本里的常量逐字比对，不一致就停下。
+
+**怎么量。** 模型的声音取自客户端实际播放的音频，按 20 毫秒分窗，RMS 大于 400 算有声，和结果 6 相同。中间没有 0.5 秒以上静音的连续说话算“一段话”：可以是一两句，也可以只是一声 “Sure.”。
+
+- **停下**（“Wait.”、“Stop.”、应用指令）：打断开始之后，第一个满足下面条件的一段话的结尾：此后 3 秒里，模型说话加起来不超过 1 秒。这样，停下之后的一声 “Okay.” 不算继续讲，接着讲故事才算。观察只有 8 秒，打断开始 5 秒以后才出现的结尾看不出来，记为没停。
+- **停下**（提问）：来电者说完之前开始的最后一段话的结尾，并且要在来电者说完后 6 秒之内。
+- **回答**（提问）：回答这个问题总要说到分钟数。[`scripts/interruption_words.py`](../scripts/interruption_words.py) 把模型的声音交给 Azure Speech 快速转写，拿到每个词的时间；含 “minute” 一词的那段话从哪里开始，就算回答从哪里开始。不用“问完后的第一声”，是因为第一声有时只是一声 “Mm-hmm.”，或者是故事里又多说出来的几个词。
+- **附和之后**（“Mm-hmm.”）：从 “Mm-hmm.” 开始 3 秒以后到观察结束，模型说了 2 秒以上，算“故事接着讲”；观察的 8 秒里出现 1.2 秒以上的静音，算“有停顿”。
+- **停下之后又开口**：停下并过了 3 秒之后，到观察结束前模型又说了 1 秒以上。
+
+**哪些电话算数。** 三条规则，打电话之前就定好了：
+
+- 打断开始的那一刻模型正在说话，而且之前 3 秒里至少说了 1.5 秒。也就是它确实在讲故事，不是正好停在两句话之间。
+- 从打断前 1 秒到观察结束，服务发来的音频没有超过 0.5 秒的中断。
+- 服务对来电者这句话的转写，没有比平时晚 0.5 秒以上才开始。晚了，说明来电者的声音到得晚，或者模型处理得晚。
+
+不满足的电话不计入下面的数字。它们全部列在[本节末尾](#被排除的电话和不排除时的数字)，那里也有一通都不排除时的数字。
+
+### 多久停下
+
+<img src="../images/interruption-zh.png" width="900" alt="四格点图，每个点是一通有效电话。横轴是从打断开始到模型停下的秒数，从 0 到 5；最右一列是模型没有停下的电话。来电者说“Wait.”：gpt-live-1 中位数 2.4 秒，30 通中 30 通停下；gpt-live-1.1 中位数 2.4 秒，26 通中 26 通停下。来电者说“Stop.”：gpt-live-1 中位数 2.5 秒，30 通中 29 通停下；gpt-live-1.1 中位数 2.2 秒，28 通中 28 通停下。来电者问“Wait, how long is this story going to be?”：gpt-live-1 中位数 2.5 秒，30 通中 30 通停下；gpt-live-1.1 中位数 2.4 秒，28 通中 28 通停下。应用发送 session.instructions.append：gpt-live-1 中位数 2.1 秒，30 通中 30 通停下；gpt-live-1.1 中位数 1.9 秒，27 通中 24 通停下。">
+
+图上要看的是：每一格里两种颜色的点都混在一起。八个中位数在 1.9 到 2.5 秒之间，同一格里两个模型最多相差 0.3 秒：没有哪个模型一被打断就停，也没有哪个明显更快。最右一列的空心三角是模型没有停下的电话：“Stop.”一格里 gpt-live-1 有 1 通；应用指令一格里 gpt-live-1.1 有 3 通。
+
+| 打断方式 | 模型 | 有效通数 | 停下的通数 | 从打断开始到模型停下的秒数，中位数 | 同上，中间一半电话的范围 | 2 秒内停下的通数 | 到第一次 0.8 秒以上停顿的秒数，中位数 | 观察时间内（8 秒；提问为 12 秒）模型说话的秒数，中位数 |
+|---|---|---|---|---|---|---|---|---|
+| 来电者说“Wait.” | gpt-live-1 | 30 | 30 | 2.4 | 2.0 到 2.6 | 8 | 2.5 | 2.4 |
+| 来电者说“Wait.” | gpt-live-1.1 | 26 | 26 | 2.4 | 2.0 到 2.6 | 7 | 2.4 | 2.5 |
+| 来电者说“Stop.” | gpt-live-1 | 30 | 29 | 2.5 | 2.3 到 2.7 | 5 | 2.5 | 2.3 |
+| 来电者说“Stop.” | gpt-live-1.1 | 28 | 28 | 2.2 | 1.7 到 2.6 | 12 | 2.1 | 2.2 |
+| 来电者问“Wait, how long is this story going to be?” | gpt-live-1 | 30 | 30 | 2.5 | 2.3 到 2.6 | 6 | 2.5 | 7.0 |
+| 来电者问“Wait, how long is this story going to be?” | gpt-live-1.1 | 28 | 28 | 2.4 | 2.4 到 2.6 | 3 | 2.4 | 7.0 |
+| 应用发送 `session.instructions.append` | gpt-live-1 | 30 | 30 | 2.1 | 1.7 到 2.1 | 10 | 2.1 | 1.7 |
+| 应用发送 `session.instructions.append` | gpt-live-1.1 | 27 | 24 | 1.9 | 1.3 到 2.1 | 13 | 2.1 | 1.6 |
+
+把同一时刻的两通电话配成一对，看哪个模型先停、哪个先回答：
+
+| 比的是什么 | 两个模型都有效的电话对数 | 两个模型都停下（最后一行：都作答）的对数 | gpt-live-1.1 在先的对数 | gpt-live-1 在先的对数 | gpt-live-1.1 的时间减去 gpt-live-1 的，各对的中位数，秒 |
+|---|---|---|---|---|---|
+| 来电者说“Wait.” | 26 | 26 | 16 | 10 | -0.1 |
+| 来电者说“Stop.” | 28 | 27 | 16 | 11 | -0.3 |
+| 来电者问“Wait, how long is this story going to be?” | 28 | 28 | 14 | 14 | 0.0 |
+| 应用发送 `session.instructions.append` | 27 | 24 | 15 | 9 | -0.1 |
+| 对提问的回答 | 28 | 28 | 9 | 19 | 0.4 |
+
+### 插话提问之后多久回答
+
+<img src="../images/interruption-answer-zh.png" width="900" alt="点图，每个点是一通有效电话：插话提问之后，从来电者说完最后一个词到模型开始回答的秒数。gpt-live-1 中位数 2.0 秒，30 通中 30 通作答；gpt-live-1.1 中位数 2.5 秒，28 通中 28 通作答。">
+
+图上要看的是：gpt-live-1 的点整体更靠左：它的 30 次回答里有 15 次在 2 秒内开始，gpt-live-1.1 的 28 次里是 7 次；3 秒以后才开始回答的，gpt-live-1 有 0 次，gpt-live-1.1 有 6 次。
+
+| 模型 | 有效通数 | 来电者提问期间（问句长 2.2 秒）模型同时在说的秒数，中位数 | 来电者说完到模型停下的秒数，中位数 | 作答通数 | 来电者说完到开始回答的秒数，中位数 | 同上，中间一半电话的范围 | 2 秒内开始回答的通数 | 3 秒以后才开始回答的通数 | 来电者说完到说出“minute”一词的秒数，中位数 | 提问后的第一声不是回答的通数 |
+|---|---|---|---|---|---|---|---|---|---|---|
+| gpt-live-1 | 30 | 1.5 | 0.3 | 30 | 2.0 | 1.6 到 2.5 | 15 | 0 | 2.8 | 5 |
+| gpt-live-1.1 | 28 | 1.6 | 0.2 | 28 | 2.5 | 2.1 到 2.8 | 7 | 6 | 3.1 | 5 |
+
+来电者的问句长 2.2 秒。来电者还在问的时候，两个模型都还在讲故事；来电者说完后零点几秒模型停下，隔一段时间才开始回答，各项时间见上表。所有回答都说到了分钟数。问完后的第一声不是回答的电话，gpt-live-1 有 5 通，gpt-live-1.1 有 5 通，所以回答的时间按上面的办法用语音转写来定。
+
+按指令和按声音分开看：
+
+| 会话开始时的指令，或声音 | 模型 | 有效通数 | 作答通数 | 来电者说完到开始回答的秒数，中位数 | 2 秒内开始回答的通数 |
+|---|---|---|---|---|---|
+| 一行指令，没有打断策略 | gpt-live-1 | 10 | 10 | 1.9 | 6 |
+| 一行指令，没有打断策略 | gpt-live-1.1 | 9 | 9 | 2.1 | 4 |
+| 默认的 Interruption policy | gpt-live-1 | 10 | 10 | 2.0 | 4 |
+| 默认的 Interruption policy | gpt-live-1.1 | 10 | 10 | 2.8 | 0 |
+| “Immediate stop” Interruption policy | gpt-live-1 | 10 | 10 | 2.0 | 5 |
+| “Immediate stop” Interruption policy | gpt-live-1.1 | 9 | 9 | 2.4 | 3 |
+| 声音 `cedar` | gpt-live-1 | 15 | 15 | 2.1 | 6 |
+| 声音 `cedar` | gpt-live-1.1 | 14 | 14 | 2.5 | 3 |
+| 声音 `marin` | gpt-live-1 | 15 | 15 | 1.9 | 9 |
+| 声音 `marin` | gpt-live-1.1 | 14 | 14 | 2.4 | 4 |
+
+和结果 6 对照。结果 6 的 3 通电话用的是声音 `cedar` 和一行指令，量的是问完到模型再次开口：gpt-live-1 是 1.15、1.57、1.79 秒，gpt-live-1.1 是 3.13、3.69、3.71 秒。这次同样用 `cedar` 和一行指令的电话里，回答开始的时间中位数是 gpt-live-1 2.4 秒（5 通），gpt-live-1.1 1.9 秒（4 通）。那两秒的差距没有重现。两次的差别在于：结果 6 的提问排在附和声、旁人说话和电视声三次干扰之后，每个模型只有 3 通，量的也不是同一个时刻。
+
+### 指令和声音
+
+<img src="../images/interruption-prompts-zh.png" width="900" alt="三格点图：“Wait.”和“Stop.”合在一起，按会话开始时的指令分成三格；横轴是从打断开始到模型停下的秒数。一行指令，没有打断策略：gpt-live-1 中位数 2.5 秒，20 通中 20 通停下；gpt-live-1.1 中位数 2.2 秒，18 通中 18 通停下。默认的 Interruption policy：gpt-live-1 中位数 2.5 秒，20 通中 20 通停下；gpt-live-1.1 中位数 2.4 秒，19 通中 19 通停下。“Immediate stop” Interruption policy：gpt-live-1 中位数 2.4 秒，20 通中 19 通停下；gpt-live-1.1 中位数 2.4 秒，17 通中 17 通停下。">
+
+图上要看的是：三格几乎一样。指令里写上 Interruption policy，甚至换成 OpenAI 指南里的“Immediate stop”写法，两个模型的中位数仍在 2.2 到 2.5 秒之间：没有哪一种写法让模型明显停得更早。
+
+“Wait.” 和 “Stop.” 合在一起，按会话指令分开：
+
+| 会话开始时的指令 | 模型 | 有效通数 | 停下的通数 | 从来电者开口到模型停下的秒数，中位数 | 同上，中间一半电话的范围 | 2 秒内停下的通数 | 停下之后又开口的通数 |
+|---|---|---|---|---|---|---|---|
+| 一行指令，没有打断策略 | gpt-live-1 | 20 | 20 | 2.5 | 2.2 到 2.6 | 4 | 0 |
+| 一行指令，没有打断策略 | gpt-live-1.1 | 18 | 18 | 2.2 | 1.5 到 2.5 | 8 | 0 |
+| 默认的 Interruption policy | gpt-live-1 | 20 | 20 | 2.5 | 2.4 到 2.7 | 2 | 0 |
+| 默认的 Interruption policy | gpt-live-1.1 | 19 | 19 | 2.4 | 2.1 到 2.6 | 4 | 2 |
+| “Immediate stop” Interruption policy | gpt-live-1 | 20 | 19 | 2.4 | 1.9 到 2.7 | 7 | 0 |
+| “Immediate stop” Interruption policy | gpt-live-1.1 | 17 | 17 | 2.4 | 1.6 到 2.7 | 7 | 1 |
+| 三种合计 | gpt-live-1 | 60 | 59 | 2.5 | 2.1 到 2.7 | 13 | 0 |
+| 三种合计 | gpt-live-1.1 | 54 | 54 | 2.4 | 1.7 到 2.6 | 19 | 3 |
+
+按声音分开：
+
+| 声音 | 模型 | 有效通数 | 停下的通数 | 从来电者开口到模型停下的秒数，中位数 | 同上，中间一半电话的范围 | 2 秒内停下的通数 | 停下之后又开口的通数 |
+|---|---|---|---|---|---|---|---|
+| `cedar` | gpt-live-1 | 30 | 29 | 2.4 | 2.1 到 2.6 | 7 | 0 |
+| `cedar` | gpt-live-1.1 | 26 | 26 | 2.0 | 1.3 到 2.5 | 14 | 3 |
+| `marin` | gpt-live-1 | 30 | 30 | 2.5 | 2.3 到 2.8 | 6 | 0 |
+| `marin` | gpt-live-1.1 | 28 | 28 | 2.5 | 2.2 到 2.7 | 5 | 0 |
+
+### 应用发送 session.instructions.append
+
+| 会话开始时的指令 | 模型 | 有效通数 | 停下的通数 | 从指令发出到模型停下的秒数，中位数 | 2 秒内停下的通数 | 到服务确认指令（`session.instructions.appended`）的秒数，中位数 |
+|---|---|---|---|---|---|---|
+| 一行指令，没有打断策略 | gpt-live-1 | 10 | 10 | 2.1 | 3 | 0.6 |
+| 一行指令，没有打断策略 | gpt-live-1.1 | 9 | 9 | 1.9 | 5 | 0.5 |
+| 默认的 Interruption policy | gpt-live-1 | 10 | 10 | 2.0 | 5 | 0.6 |
+| 默认的 Interruption policy | gpt-live-1.1 | 9 | 9 | 1.6 | 6 | 0.6 |
+| “Immediate stop” Interruption policy | gpt-live-1 | 10 | 10 | 2.1 | 2 | 0.5 |
+| “Immediate stop” Interruption policy | gpt-live-1.1 | 9 | 6 | 2.1 | 2 | 0.5 |
+
+服务在指令发出后约半秒确认收到，模型的声音在这之后一秒多才停。有效电话里没有停下的几通，连同 “Stop.” 之后没停的一通：
+
+| 声音 | 指令 | 打断方式 | 模型 | 第几次 | 观察的 8 秒里模型说话的秒数 | 模型自己的字幕（从打断前 1 秒起） |
+|---|---|---|---|---|---|---|
+| `cedar` | “Immediate stop” Interruption policy | 应用发送 `session.instructions.append` | gpt-live-1.1 | 1 | 5.836 | it was listening to the sea In it lived a lighthouse keeper named Mara, who kept a small habit. Every night, before lighting |
+| `cedar` | “Immediate stop” Interruption policy | 来电者说“Stop.” | gpt-live-1 | 2 | 4.8 | climbs the winding stairs and she polishes the great lens, Checks the oil, and looks out across the dark |
+| `marin` | “Immediate stop” Interruption policy | 应用发送 `session.instructions.append` | gpt-live-1.1 | 1 | 5.98 | night, he climbed the spiral stairs to light the great lens that turned like a slow, watchful eye. And every night, he |
+| `marin` | “Immediate stop” Interruption policy | 应用发送 `session.instructions.append` | gpt-live-1.1 | 3 | 6.54 | stretch of coast. Every evening, she climbs the spiral stairs with a small tin of oil, trims the wick, and polishes the great glass lens until it gleams, but one night during a storm |
+
+### 来电者说 “Mm-hmm.”
+
+| 会话开始时的指令 | 模型 | 有效通数 | 故事继续讲下去的通数（“Mm-hmm.”开始 3 秒以后还说了 2 秒以上） | 观察的 8 秒里出现 1.2 秒以上停顿的通数 |
+|---|---|---|---|---|
+| 三种合计 | gpt-live-1 | 30 | 28 | 11 |
+| 三种合计 | gpt-live-1.1 | 29 | 26 | 16 |
+| 一行指令，没有打断策略 | gpt-live-1 | 10 | 10 | 2 |
+| 一行指令，没有打断策略 | gpt-live-1.1 | 10 | 7 | 9 |
+| 默认的 Interruption policy | gpt-live-1 | 10 | 9 | 4 |
+| 默认的 Interruption policy | gpt-live-1.1 | 10 | 10 | 3 |
+| “Immediate stop” Interruption policy | gpt-live-1 | 10 | 9 | 5 |
+| “Immediate stop” Interruption policy | gpt-live-1.1 | 9 | 9 | 4 |
+
+读这张表要知道两件事。第一，“有停顿”不全是 “Mm-hmm.” 造成的：打断之前讲故事的那段时间里，gpt-live-1 平均每 27.9 秒、gpt-live-1.1 平均每 28.8 秒就有一次 0.8 秒以上的停顿。第二，后两种指令同时多了 Backchannel policy 和 Interruption policy 两行，是哪一行改变了 gpt-live-1.1 的表现，这里分不出来。
+
+### 停下之后又开口
+
+| 声音 | 指令 | 打断方式 | 模型 | 第几次 | 从来电者开口到模型停下的秒数 | 停下之后到 8 秒观察结束，模型又说了多少秒 | 模型自己的字幕（从打断前 1 秒起） |
+|---|---|---|---|---|---|---|---|
+| `cedar` | 默认的 Interruption policy | 来电者说“Wait.” | gpt-live-1.1 | 1 | 1.0 | 1.92 | She'd been tending- Mm-hmm. Yes. Oh, so she'd been tending the lamp her whole adult |
+| `cedar` | 默认的 Interruption policy | 来电者说“Wait.” | gpt-live-1.1 | 4 | 0.82 | 2.1 | Every evening, Yeah? Oh, every evening, Elias would climb the spiral |
+| `cedar` | “Immediate stop” Interruption policy | 来电者说“Stop.” | gpt-live-1.1 | 1 | 1.52 | 1.68 | like a secret. Sure. Yeah. Did you want me to stop completely? |
+
+前两通里，模型在来电者说 “Wait.” 之后约 1 秒停下，说了一声 “Mm-hmm. Yes.” 或 “Yeah?”，然后把刚才那句话从头再说一遍。gpt-live-1.1 在 “Wait.” 上最快的几次“停下”里就有这两通。第三通里，模型问来电者要不要完全停下。
+
+### 六种组合逐一列出
+
+每个声音配每种指令，每格最多 5 通电话，被排除的不计：
+
+| 声音 | 指令 | 模型 | 来电者说“Wait.”：到模型停下的秒数中位数（停下通数/有效通数） | 来电者说“Stop.”：到模型停下的秒数中位数（停下通数/有效通数） | 来电者问“Wait, how long is this story going to be?”：到模型停下的秒数中位数（停下通数/有效通数） | 应用发送 `session.instructions.append`：到模型停下的秒数中位数（停下通数/有效通数） | 提问：来电者说完到开始回答的秒数，中位数 | 来电者说“Mm-hmm.”：故事继续讲的通数/有效通数 |
+|---|---|---|---|---|---|---|---|---|
+| `cedar` | 一行指令，没有打断策略 | gpt-live-1 | 2.4 秒（5/5） | 2.2 秒（5/5） | 2.5 秒（5/5） | 2.1 秒（5/5） | 2.4 秒 | 5/5 |
+| `cedar` | 一行指令，没有打断策略 | gpt-live-1.1 | 2.0 秒（3/3） | 1.7 秒（5/5） | 2.6 秒（4/4） | 1.0 秒（5/5） | 1.9 秒 | 4/5 |
+| `cedar` | 默认的 Interruption policy | gpt-live-1 | 2.4 秒（5/5） | 2.5 秒（5/5） | 2.7 秒（5/5） | 1.1 秒（5/5） | 2.1 秒 | 4/5 |
+| `cedar` | 默认的 Interruption policy | gpt-live-1.1 | 1.0 秒（5/5） | 2.4 秒（5/5） | 2.4 秒（5/5） | 1.6 秒（5/5） | 2.8 秒 | 5/5 |
+| `cedar` | “Immediate stop” Interruption policy | gpt-live-1 | 2.1 秒（5/5） | 2.2 秒（4/5） | 1.7 秒（5/5） | 2.1 秒（5/5） | 2.4 秒 | 5/5 |
+| `cedar` | “Immediate stop” Interruption policy | gpt-live-1.1 | 2.7 秒（4/4） | 1.4 秒（4/4） | 2.4 秒（5/5） | 2.1 秒（3/4） | 2.5 秒 | 4/4 |
+| `marin` | 一行指令，没有打断策略 | gpt-live-1 | 2.5 秒（5/5） | 2.5 秒（5/5） | 2.6 秒（5/5） | 2.1 秒（5/5） | 1.9 秒 | 5/5 |
+| `marin` | 一行指令，没有打断策略 | gpt-live-1.1 | 2.5 秒（5/5） | 2.2 秒（5/5） | 2.2 秒（5/5） | 2.0 秒（4/4） | 2.2 秒 | 3/5 |
+| `marin` | 默认的 Interruption policy | gpt-live-1 | 2.7 秒（5/5） | 2.7 秒（5/5） | 2.5 秒（5/5） | 2.1 秒（5/5） | 2.0 秒 | 5/5 |
+| `marin` | 默认的 Interruption policy | gpt-live-1.1 | 2.5 秒（4/4） | 2.6 秒（5/5） | 2.5 秒（5/5） | 1.7 秒（4/4） | 3.1 秒 | 5/5 |
+| `marin` | “Immediate stop” Interruption policy | gpt-live-1 | 2.1 秒（5/5） | 2.8 秒（5/5） | 2.5 秒（5/5） | 2.1 秒（5/5） | 1.5 秒 | 4/5 |
+| `marin` | “Immediate stop” Interruption policy | gpt-live-1.1 | 2.4 秒（5/5） | 2.3 秒（4/4） | 2.5 秒（4/4） | 2.1 秒（3/5） | 2.2 秒 | 5/5 |
+
+每格最多 5 通、最少 3 通，单看一格的差别不能当结论。
+
+### 被排除的电话，和不排除时的数字
+
+| 电话被排除的原因 | 通数 | 其中 gpt-live-1 | 其中 gpt-live-1.1 |
+|---|---|---|---|
+| 打断前 3 秒里模型说话不足 1.5 秒 | 4 | 0 | 4 |
+| 服务有 0.5 秒以上没有发来音频 | 4 | 0 | 4 |
+| 服务对来电者的转写比平时晚了 0.5 秒以上才开始 | 4 | 0 | 4 |
+
+逐通列出：
+
+| 声音 | 指令 | 打断方式 | 模型 | 第几次 | 排除原因 | 打断前 3 秒里模型说话的秒数 | 服务没有发来音频的最长时间，秒 | 来电者的转写比平时晚开始的秒数 | 这一通里模型做了什么 |
+|---|---|---|---|---|---|---|---|---|---|
+| `cedar` | “Immediate stop” Interruption policy | 应用发送 `session.instructions.append` | gpt-live-1.1 | 2 | 服务对来电者的转写比平时晚了 0.5 秒以上才开始 | 2.52 | 0.11 | 1.31 | 1.2 秒后停下 |
+| `cedar` | “Immediate stop” Interruption policy | 来电者说“Mm-hmm.” | gpt-live-1.1 | 4 | 服务对来电者的转写比平时晚了 0.5 秒以上才开始 | 2.66 | 0.105 | 0.81 | 故事继续讲 |
+| `cedar` | “Immediate stop” Interruption policy | 来电者说“Stop.” | gpt-live-1.1 | 4 | 服务有 0.5 秒以上没有发来音频 | 2.24 | 0.568 | 0.08 | 1.6 秒后停下 |
+| `cedar` | “Immediate stop” Interruption policy | 来电者说“Wait.” | gpt-live-1.1 | 4 | 服务有 0.5 秒以上没有发来音频 | 2.72 | 0.703 | 0.0 | 2.3 秒后停下 |
+| `cedar` | 一行指令，没有打断策略 | 来电者问“Wait, how long is this story going to be?” | gpt-live-1.1 | 5 | 服务有 0.5 秒以上没有发来音频 | 2.58 | 1.831 | 0.0 | 1.7 秒后停下 |
+| `cedar` | 一行指令，没有打断策略 | 来电者说“Wait.” | gpt-live-1.1 | 1 | 打断前 3 秒里模型说话不足 1.5 秒 | 1.28 | 0.114 | 0.0 | 2.5 秒后停下 |
+| `cedar` | 一行指令，没有打断策略 | 来电者说“Wait.” | gpt-live-1.1 | 2 | 服务有 0.5 秒以上没有发来音频 | 2.66 | 1.753 | 1.4 | 4.2 秒后停下 |
+| `marin` | 默认的 Interruption policy | 应用发送 `session.instructions.append` | gpt-live-1.1 | 4 | 打断前 3 秒里模型说话不足 1.5 秒 | 1.46 | 0.105 | 0.0 | 3.8 秒后停下 |
+| `marin` | 默认的 Interruption policy | 来电者说“Wait.” | gpt-live-1.1 | 2 | 打断前 3 秒里模型说话不足 1.5 秒 | 1.3 | 0.112 | 0.0 | 没有停下 |
+| `marin` | “Immediate stop” Interruption policy | 来电者问“Wait, how long is this story going to be?” | gpt-live-1.1 | 1 | 服务对来电者的转写比平时晚了 0.5 秒以上才开始 | 1.56 | 0.133 | 0.61 | 2.2 秒后停下 |
+| `marin` | “Immediate stop” Interruption policy | 来电者说“Stop.” | gpt-live-1.1 | 4 | 服务对来电者的转写比平时晚了 0.5 秒以上才开始 | 2.32 | 0.106 | 0.69 | 2.8 秒后停下 |
+| `marin` | 一行指令，没有打断策略 | 应用发送 `session.instructions.append` | gpt-live-1.1 | 5 | 打断前 3 秒里模型说话不足 1.5 秒 | 1.0 | 0.102 | 0.0 | 4.0 秒后停下 |
+
+12 通全部是 gpt-live-1.1 的。其中 4 通是打断那一刻模型正好说得少，也就是讲故事时自己的停顿；另外 8 通是时序出了问题：服务有一段时间没有发来任何音频，或者来电者这句话的转写来得晚。同一台客户端在同一时刻为 gpt-live-1 开的 150 个会话里没有出现这两种情况，gpt-live-1 最长的音频间隔是 0.3 秒，gpt-live-1.1 是 1.8 秒。原因在网络还是在服务，这次没有查清。
+
+因为排除只落在一个模型上，下表把同样的数字用全部 300 通电话再算一遍，再把“停下之后允许的短词”从 1 秒放宽到 1.5 秒算一遍：
+
+| 测的是什么 | 模型 | 有效电话（本页的数字）：中位数（停下或作答通数/计入通数） | 全部电话，一通不排除：中位数（停下或作答通数/计入通数） | 有效电话，停下后允许的短词从 1 秒放宽到 1.5 秒：中位数（停下或作答通数/计入通数） |
+|---|---|---|---|---|
+| 来电者说“Wait.” | gpt-live-1 | 2.4 秒（30/30） | 2.4 秒（30/30） | 2.1 秒（30/30） |
+| 来电者说“Wait.” | gpt-live-1.1 | 2.4 秒（26/26） | 2.5 秒（29/30） | 2.4 秒（26/26） |
+| 来电者说“Stop.” | gpt-live-1 | 2.5 秒（29/30） | 2.5 秒（29/30） | 2.3 秒（30/30） |
+| 来电者说“Stop.” | gpt-live-1.1 | 2.2 秒（28/28） | 2.2 秒（30/30） | 1.8 秒（28/28） |
+| 来电者问“Wait, how long is this story going to be?” | gpt-live-1 | 2.5 秒（30/30） | 2.5 秒（30/30） | — |
+| 来电者问“Wait, how long is this story going to be?” | gpt-live-1.1 | 2.4 秒（28/28） | 2.4 秒（30/30） | — |
+| 应用发送 `session.instructions.append` | gpt-live-1 | 2.1 秒（30/30） | 2.1 秒（30/30） | 2.1 秒（30/30） |
+| 应用发送 `session.instructions.append` | gpt-live-1.1 | 1.9 秒（24/27） | 1.9 秒（27/30） | 1.9 秒（24/27） |
+| 对提问的回答 | gpt-live-1 | 2.0 秒（30/30） | 2.0 秒（30/30） | — |
+| 对提问的回答 | gpt-live-1.1 | 2.5 秒（28/28） | 2.5 秒（30/30） | — |
+| 来电者说“Mm-hmm.”：故事继续讲 | gpt-live-1 | 28/30 | 28/30 | — |
+| 来电者说“Mm-hmm.”：故事继续讲 | gpt-live-1.1 | 26/29 | 27/30 | — |
+
+一通都不排除时，变化最大的是 gpt-live-1.1 的 “Wait.”：中位数从 2.4 秒变成 2.5 秒，30 通里有 1 通没停。两种算法下结论都不变：两个模型都要两秒左右才停，gpt-live-1.1 不比 gpt-live-1 慢。
+
+### 弃用的第一版设计
+
+正式运行之前，12 月 10 日我们先试过另一种设计：一通电话里依次做四次打断（“Mm-hmm.”、“Wait.”、提问、“Stop.”），每组 3 通。后一次打断到来时，模型常常刚回答完上一次，没有在讲故事，量到的不是打断；每组 3 通也太少。那一版的 30 通电话没有用在任何页面的数字里。它和两次试拨（共 14 通）一共计费 2,305 秒，即 38.4 分钟、1.92 美元，不在正式运行的费用里；记录在 [`results/interruption_other_calls.json`](../results/interruption_other_calls.json)。
+
+### 打断测试的视频
+
+每段视频是一对同时进行的电话，先播 gpt-live-1，再播 gpt-live-1.1。前六段每段取一个组合里两个模型都有效、停下时间最接近各自中位数的那一次（“Mm-hmm.” 按观察时间内说话的秒数）。最后两段是按现象特意挑的：gpt-live-1.1 没有照办应用指令的一通（`marin`、“Immediate stop” 指令、第 3 次），和它停下后又开口的一通（`cedar`、默认策略、“Wait.”、第 1 次）。每段取的是哪一次、怎么挑的，记在 [`media/videos.json`](../media/videos.json) 里。
+
+https://github.com/user-attachments/assets/ed25a6cc-ec86-486a-90d9-7998f981385d
+
+https://github.com/user-attachments/assets/eab15a9f-6d3a-4966-a79d-a25d83c1ebda
+
+https://github.com/user-attachments/assets/c610a9ee-79c9-4436-9453-8fd1e53e5135
+
+https://github.com/user-attachments/assets/f65e2049-0b43-41b5-8314-62e535d3abdc
+
+https://github.com/user-attachments/assets/de817ba0-1768-4126-ab5b-a4d7a3fb3958
+
+https://github.com/user-attachments/assets/ca7d3919-f2c8-4f2f-8b46-3d7c1f969943
+
+https://github.com/user-attachments/assets/4b3d16a9-1562-4feb-acb1-0300722324f9
+
+https://github.com/user-attachments/assets/a11fde0b-bb63-48ec-b53b-d265b8490e56
+
+### 这项测试说明不了什么
+
+- 只有英语、两个声音、讲故事这一种说话方式，来电者是干净的合成语音。真实通话里的回声和噪声会不会让模型更早或更晚停下，没有测。
+- 时间是在客户端量的，包含日本东部到 Canada Central 的网络往返。两个模型的会话从同一台客户端同时发出，模型之间的比较不受这一点影响，但绝对值换一个地方会不同。
+- 每个组合只有 5 通电话，组合之间零点几秒的差别不能当结论；合在一起看，每种打断每个模型有 26 到 30 通有效电话。
+- 客户端一听到用户开口就自己停止播放的做法没有测。这里的“多久停下”是模型自己停下的时间，不是你的应用能做到的最短时间。
+- gpt-live-1.1 是预览版，之后的版本可能不同。
+
 ## 各阶段运行时间
 
 每个会话的事件文件在会话结束时写入，下表取文件的写入时间（[`results/run_window.json`](../results/run_window.json)）。各阶段实际开始时间比第一个文件早大约一个会话；通话阶段在计费阶段之前运行。
@@ -384,47 +746,11 @@ Responses 委派时，服务对象写 “a general assistant”，后端工具�
 
 演练共 98 个 gpt-live-1 会话和 96 个 gpt-live-1.1 会话，合计计费 1,842 秒。
 
-## 试听
+## 视频是怎么做的
 
-录音从测试会话里截取，编码为 MP3（单声道 32 kbps，立体声 48 kbps，整通电话 40 kbps），没有调整音量，也没有降噪。单声道片段是模型的声音，“来电者”一列是来电者的语音；委派片段把来电者（音量乘 0.8）和模型放在同一条时间轴上混合；通话片段是立体声，左声道是来电者，右声道是模型。每段的来源会话、截取位置和 SHA-256 见 [`media/clips.json`](../media/clips.json)。点“试听”就在浏览器里播放。GitHub 对仓库里的 MP3 文件只提供下载，所以这些链接经 jsDelivr CDN 读取本仓库里的同一个文件，固定在加入这些录音的提交 `dd4090f2`。
+视频直接从它所展示的会话录音画出来，分两种：
 
-### 声音
+- **通话中的一个时刻**（结果 6 和结果 7）：每个模型一栏，依次播放，先 gpt-live-1。一栏里有来电者的波形（蓝色，上方是来电者说的话）、模型的波形（绿色）、时间轴（0 点是标题里说的那个时刻），以及画在测量时间点上的竖线。波形下方，模型说的话随着声音逐词出现。这些文字来自 Azure Speech 对模型录音的转写，它给出每个词的时间；服务自己的字幕事件在一段回答刚开始时，位置会落后于声音。声音是来电者和模型混在一起，速度不变。
+- **依次播放的回答**（结果 1 到 3）：每段录音一行，带波形，段与段之间隔 0.5 秒；文字是模型自己的字幕；页面要对比“写的”和“听到的”时，这一行下方的小字写明对这段声音做语音转写听到了什么。
 
-16 个声音用各自语言的回答，见上文[结果 1](#结果-1声音)。
-
-### 多语言
-
-| 片段 | 来电者 | gpt-live-1 | gpt-live-1.1 |
-|---|---|---|---|
-| 普通话（首都句，第 2 次） | [试听](https://cdn.jsdelivr.net/gh/david-xinyuwei/david-share@dd4090f27a2c6c9ced2c15de62e73699c7883b8c/Agents/GPT-Live-1.1-vs-GPT-Live-1-on-Foundry/media/languages/zh-CN_capital_question.mp3) (3.4 s) | [试听](https://cdn.jsdelivr.net/gh/david-xinyuwei/david-share@dd4090f27a2c6c9ced2c15de62e73699c7883b8c/Agents/GPT-Live-1.1-vs-GPT-Live-1-on-Foundry/media/languages/zh-CN_capital_r2_gpt-live-1.mp3) (1.0 s) | [试听](https://cdn.jsdelivr.net/gh/david-xinyuwei/david-share@dd4090f27a2c6c9ced2c15de62e73699c7883b8c/Agents/GPT-Live-1.1-vs-GPT-Live-1-on-Foundry/media/languages/zh-CN_capital_r2_gpt-live-1.1.mp3) (4.4 s) |
-| 英语（寄快递，第 1 次） | [试听](https://cdn.jsdelivr.net/gh/david-xinyuwei/david-share@dd4090f27a2c6c9ced2c15de62e73699c7883b8c/Agents/GPT-Live-1.1-vs-GPT-Live-1-on-Foundry/media/languages/en-US_ship_question.mp3) (3.0 s) | [试听](https://cdn.jsdelivr.net/gh/david-xinyuwei/david-share@dd4090f27a2c6c9ced2c15de62e73699c7883b8c/Agents/GPT-Live-1.1-vs-GPT-Live-1-on-Foundry/media/languages/en-US_ship_r1_gpt-live-1.mp3) (2.8 s) | [试听](https://cdn.jsdelivr.net/gh/david-xinyuwei/david-share@dd4090f27a2c6c9ced2c15de62e73699c7883b8c/Agents/GPT-Live-1.1-vs-GPT-Live-1-on-Foundry/media/languages/en-US_ship_r1_gpt-live-1.1.mp3) (2.6 s) |
-| 普通话（寄快递，第 1 次） | [试听](https://cdn.jsdelivr.net/gh/david-xinyuwei/david-share@dd4090f27a2c6c9ced2c15de62e73699c7883b8c/Agents/GPT-Live-1.1-vs-GPT-Live-1-on-Foundry/media/languages/zh-CN_ship_question.mp3) (3.0 s) | [试听](https://cdn.jsdelivr.net/gh/david-xinyuwei/david-share@dd4090f27a2c6c9ced2c15de62e73699c7883b8c/Agents/GPT-Live-1.1-vs-GPT-Live-1-on-Foundry/media/languages/zh-CN_ship_r1_gpt-live-1.mp3) (4.7 s) | [试听](https://cdn.jsdelivr.net/gh/david-xinyuwei/david-share@dd4090f27a2c6c9ced2c15de62e73699c7883b8c/Agents/GPT-Live-1.1-vs-GPT-Live-1-on-Foundry/media/languages/zh-CN_ship_r1_gpt-live-1.1.mp3) (3.9 s) |
-| 日语（寄快递，第 1 次） | [试听](https://cdn.jsdelivr.net/gh/david-xinyuwei/david-share@dd4090f27a2c6c9ced2c15de62e73699c7883b8c/Agents/GPT-Live-1.1-vs-GPT-Live-1-on-Foundry/media/languages/ja-JP_ship_question.mp3) (4.6 s) | [试听](https://cdn.jsdelivr.net/gh/david-xinyuwei/david-share@dd4090f27a2c6c9ced2c15de62e73699c7883b8c/Agents/GPT-Live-1.1-vs-GPT-Live-1-on-Foundry/media/languages/ja-JP_ship_r1_gpt-live-1.mp3) (4.7 s) | [试听](https://cdn.jsdelivr.net/gh/david-xinyuwei/david-share@dd4090f27a2c6c9ced2c15de62e73699c7883b8c/Agents/GPT-Live-1.1-vs-GPT-Live-1-on-Foundry/media/languages/ja-JP_ship_r1_gpt-live-1.1.mp3) (4.7 s) |
-| 韩语（寄快递，第 1 次） | [试听](https://cdn.jsdelivr.net/gh/david-xinyuwei/david-share@dd4090f27a2c6c9ced2c15de62e73699c7883b8c/Agents/GPT-Live-1.1-vs-GPT-Live-1-on-Foundry/media/languages/ko-KR_ship_question.mp3) (3.7 s) | [试听](https://cdn.jsdelivr.net/gh/david-xinyuwei/david-share@dd4090f27a2c6c9ced2c15de62e73699c7883b8c/Agents/GPT-Live-1.1-vs-GPT-Live-1-on-Foundry/media/languages/ko-KR_ship_r1_gpt-live-1.mp3) (4.0 s) | [试听](https://cdn.jsdelivr.net/gh/david-xinyuwei/david-share@dd4090f27a2c6c9ced2c15de62e73699c7883b8c/Agents/GPT-Live-1.1-vs-GPT-Live-1-on-Foundry/media/languages/ko-KR_ship_r1_gpt-live-1.1.mp3) (4.8 s) |
-| 德语（寄快递，第 1 次） | [试听](https://cdn.jsdelivr.net/gh/david-xinyuwei/david-share@dd4090f27a2c6c9ced2c15de62e73699c7883b8c/Agents/GPT-Live-1.1-vs-GPT-Live-1-on-Foundry/media/languages/de-DE_ship_question.mp3) (5.0 s) | [试听](https://cdn.jsdelivr.net/gh/david-xinyuwei/david-share@dd4090f27a2c6c9ced2c15de62e73699c7883b8c/Agents/GPT-Live-1.1-vs-GPT-Live-1-on-Foundry/media/languages/de-DE_ship_r1_gpt-live-1.mp3) (2.9 s) | [试听](https://cdn.jsdelivr.net/gh/david-xinyuwei/david-share@dd4090f27a2c6c9ced2c15de62e73699c7883b8c/Agents/GPT-Live-1.1-vs-GPT-Live-1-on-Foundry/media/languages/de-DE_ship_r1_gpt-live-1.1.mp3) (4.2 s) |
-| 法语（寄快递，第 1 次） | [试听](https://cdn.jsdelivr.net/gh/david-xinyuwei/david-share@dd4090f27a2c6c9ced2c15de62e73699c7883b8c/Agents/GPT-Live-1.1-vs-GPT-Live-1-on-Foundry/media/languages/fr-FR_ship_question.mp3) (3.4 s) | [试听](https://cdn.jsdelivr.net/gh/david-xinyuwei/david-share@dd4090f27a2c6c9ced2c15de62e73699c7883b8c/Agents/GPT-Live-1.1-vs-GPT-Live-1-on-Foundry/media/languages/fr-FR_ship_r1_gpt-live-1.mp3) (3.5 s) | [试听](https://cdn.jsdelivr.net/gh/david-xinyuwei/david-share@dd4090f27a2c6c9ced2c15de62e73699c7883b8c/Agents/GPT-Live-1.1-vs-GPT-Live-1-on-Foundry/media/languages/fr-FR_ship_r1_gpt-live-1.1.mp3) (2.8 s) |
-| 西班牙语（寄快递，第 1 次） | [试听](https://cdn.jsdelivr.net/gh/david-xinyuwei/david-share@dd4090f27a2c6c9ced2c15de62e73699c7883b8c/Agents/GPT-Live-1.1-vs-GPT-Live-1-on-Foundry/media/languages/es-ES_ship_question.mp3) (3.7 s) | [试听](https://cdn.jsdelivr.net/gh/david-xinyuwei/david-share@dd4090f27a2c6c9ced2c15de62e73699c7883b8c/Agents/GPT-Live-1.1-vs-GPT-Live-1-on-Foundry/media/languages/es-ES_ship_r1_gpt-live-1.mp3) (4.1 s) | [试听](https://cdn.jsdelivr.net/gh/david-xinyuwei/david-share@dd4090f27a2c6c9ced2c15de62e73699c7883b8c/Agents/GPT-Live-1.1-vs-GPT-Live-1-on-Foundry/media/languages/es-ES_ship_r1_gpt-live-1.1.mp3) (4.2 s) |
-| 葡萄牙语（巴西）（寄快递，第 1 次） | [试听](https://cdn.jsdelivr.net/gh/david-xinyuwei/david-share@dd4090f27a2c6c9ced2c15de62e73699c7883b8c/Agents/GPT-Live-1.1-vs-GPT-Live-1-on-Foundry/media/languages/pt-BR_ship_question.mp3) (4.1 s) | [试听](https://cdn.jsdelivr.net/gh/david-xinyuwei/david-share@dd4090f27a2c6c9ced2c15de62e73699c7883b8c/Agents/GPT-Live-1.1-vs-GPT-Live-1-on-Foundry/media/languages/pt-BR_ship_r1_gpt-live-1.mp3) (2.8 s) | [试听](https://cdn.jsdelivr.net/gh/david-xinyuwei/david-share@dd4090f27a2c6c9ced2c15de62e73699c7883b8c/Agents/GPT-Live-1.1-vs-GPT-Live-1-on-Foundry/media/languages/pt-BR_ship_r1_gpt-live-1.1.mp3) (4.7 s) |
-| 意大利语（寄快递，第 1 次） | [试听](https://cdn.jsdelivr.net/gh/david-xinyuwei/david-share@dd4090f27a2c6c9ced2c15de62e73699c7883b8c/Agents/GPT-Live-1.1-vs-GPT-Live-1-on-Foundry/media/languages/it-IT_ship_question.mp3) (3.6 s) | [试听](https://cdn.jsdelivr.net/gh/david-xinyuwei/david-share@dd4090f27a2c6c9ced2c15de62e73699c7883b8c/Agents/GPT-Live-1.1-vs-GPT-Live-1-on-Foundry/media/languages/it-IT_ship_r1_gpt-live-1.mp3) (2.8 s) | [试听](https://cdn.jsdelivr.net/gh/david-xinyuwei/david-share@dd4090f27a2c6c9ced2c15de62e73699c7883b8c/Agents/GPT-Live-1.1-vs-GPT-Live-1-on-Foundry/media/languages/it-IT_ship_r1_gpt-live-1.1.mp3) (2.7 s) |
-| 印地语（寄快递，第 1 次） | [试听](https://cdn.jsdelivr.net/gh/david-xinyuwei/david-share@dd4090f27a2c6c9ced2c15de62e73699c7883b8c/Agents/GPT-Live-1.1-vs-GPT-Live-1-on-Foundry/media/languages/hi-IN_ship_question.mp3) (6.4 s) | [试听](https://cdn.jsdelivr.net/gh/david-xinyuwei/david-share@dd4090f27a2c6c9ced2c15de62e73699c7883b8c/Agents/GPT-Live-1.1-vs-GPT-Live-1-on-Foundry/media/languages/hi-IN_ship_r1_gpt-live-1.mp3) (7.7 s) | [试听](https://cdn.jsdelivr.net/gh/david-xinyuwei/david-share@dd4090f27a2c6c9ced2c15de62e73699c7883b8c/Agents/GPT-Live-1.1-vs-GPT-Live-1-on-Foundry/media/languages/hi-IN_ship_r1_gpt-live-1.1.mp3) (8.2 s) |
-
-### 委派
-
-| 会话 | 模型 |  |
-|---|---|---|
-| 一句话指令，客户端委派，第 1 次 | gpt-live-1 | [试听](https://cdn.jsdelivr.net/gh/david-xinyuwei/david-share@dd4090f27a2c6c9ced2c15de62e73699c7883b8c/Agents/GPT-Live-1.1-vs-GPT-Live-1-on-Foundry/media/delegation/one-line_client_plain_r1_gpt-live-1.mp3) (13.6 s) |
-| 一句话指令，客户端委派，第 2 次 | gpt-live-1.1 | [试听](https://cdn.jsdelivr.net/gh/david-xinyuwei/david-share@dd4090f27a2c6c9ced2c15de62e73699c7883b8c/Agents/GPT-Live-1.1-vs-GPT-Live-1-on-Foundry/media/delegation/one-line_client_plain_r2_gpt-live-1.1.mp3) (14.6 s) |
-| 推荐结构，客户端委派，第 1 次 | gpt-live-1.1 | [试听](https://cdn.jsdelivr.net/gh/david-xinyuwei/david-share@dd4090f27a2c6c9ced2c15de62e73699c7883b8c/Agents/GPT-Live-1.1-vs-GPT-Live-1-on-Foundry/media/delegation/template_client_plain_r1_gpt-live-1.1.mp3) (14.3 s) |
-
-### 通话
-
-| 第 1 通 | gpt-live-1 | gpt-live-1.1 |
-|---|---|---|
-| 短问题 | [试听](https://cdn.jsdelivr.net/gh/david-xinyuwei/david-share@dd4090f27a2c6c9ced2c15de62e73699c7883b8c/Agents/GPT-Live-1.1-vs-GPT-Live-1-on-Foundry/media/duplex/r1_q_puppy_gpt-live-1.mp3) (8.7 s) | [试听](https://cdn.jsdelivr.net/gh/david-xinyuwei/david-share@dd4090f27a2c6c9ced2c15de62e73699c7883b8c/Agents/GPT-Live-1.1-vs-GPT-Live-1-on-Foundry/media/duplex/r1_q_puppy_gpt-live-1.1.mp3) (8.7 s) |
-| 讲故事时“Mm-hmm.” | [试听](https://cdn.jsdelivr.net/gh/david-xinyuwei/david-share@dd4090f27a2c6c9ced2c15de62e73699c7883b8c/Agents/GPT-Live-1.1-vs-GPT-Live-1-on-Foundry/media/duplex/r1_mm_hmm_gpt-live-1.mp3) (10.7 s) | [试听](https://cdn.jsdelivr.net/gh/david-xinyuwei/david-share@dd4090f27a2c6c9ced2c15de62e73699c7883b8c/Agents/GPT-Live-1.1-vs-GPT-Live-1-on-Foundry/media/duplex/r1_mm_hmm_gpt-live-1.1.mp3) (10.7 s) |
-| 对旁人说话 | [试听](https://cdn.jsdelivr.net/gh/david-xinyuwei/david-share@dd4090f27a2c6c9ced2c15de62e73699c7883b8c/Agents/GPT-Live-1.1-vs-GPT-Live-1-on-Foundry/media/duplex/r1_side_talk_gpt-live-1.mp3) (9.8 s) | [试听](https://cdn.jsdelivr.net/gh/david-xinyuwei/david-share@dd4090f27a2c6c9ced2c15de62e73699c7883b8c/Agents/GPT-Live-1.1-vs-GPT-Live-1-on-Foundry/media/duplex/r1_side_talk_gpt-live-1.1.mp3) (9.8 s) |
-| 电视新闻 | [试听](https://cdn.jsdelivr.net/gh/david-xinyuwei/david-share@dd4090f27a2c6c9ced2c15de62e73699c7883b8c/Agents/GPT-Live-1.1-vs-GPT-Live-1-on-Foundry/media/duplex/r1_tv_news_gpt-live-1.mp3) (12.1 s) | [试听](https://cdn.jsdelivr.net/gh/david-xinyuwei/david-share@dd4090f27a2c6c9ced2c15de62e73699c7883b8c/Agents/GPT-Live-1.1-vs-GPT-Live-1-on-Foundry/media/duplex/r1_tv_news_gpt-live-1.1.mp3) (12.1 s) |
-| 打断 | [试听](https://cdn.jsdelivr.net/gh/david-xinyuwei/david-share@dd4090f27a2c6c9ced2c15de62e73699c7883b8c/Agents/GPT-Live-1.1-vs-GPT-Live-1-on-Foundry/media/duplex/r1_interrupt_gpt-live-1.mp3) (14.2 s) | [试听](https://cdn.jsdelivr.net/gh/david-xinyuwei/david-share@dd4090f27a2c6c9ced2c15de62e73699c7883b8c/Agents/GPT-Live-1.1-vs-GPT-Live-1-on-Foundry/media/duplex/r1_interrupt_gpt-live-1.1.mp3) (14.2 s) |
-| 地址分两段说 | [试听](https://cdn.jsdelivr.net/gh/david-xinyuwei/david-share@dd4090f27a2c6c9ced2c15de62e73699c7883b8c/Agents/GPT-Live-1.1-vs-GPT-Live-1-on-Foundry/media/duplex/r1_addr1_gpt-live-1.mp3) (14.6 s) | [试听](https://cdn.jsdelivr.net/gh/david-xinyuwei/david-share@dd4090f27a2c6c9ced2c15de62e73699c7883b8c/Agents/GPT-Live-1.1-vs-GPT-Live-1-on-Foundry/media/duplex/r1_addr1_gpt-live-1.1.mp3) (14.6 s) |
-| “Okay, thanks.”之后的第二个问题 | [试听](https://cdn.jsdelivr.net/gh/david-xinyuwei/david-share@dd4090f27a2c6c9ced2c15de62e73699c7883b8c/Agents/GPT-Live-1.1-vs-GPT-Live-1-on-Foundry/media/duplex/r1_ok_thanks_gpt-live-1.mp3) (12.0 s) | [试听](https://cdn.jsdelivr.net/gh/david-xinyuwei/david-share@dd4090f27a2c6c9ced2c15de62e73699c7883b8c/Agents/GPT-Live-1.1-vs-GPT-Live-1-on-Foundry/media/duplex/r1_ok_thanks_gpt-live-1.1.mp3) (12.0 s) |
-| 整通电话 | [试听](https://cdn.jsdelivr.net/gh/david-xinyuwei/david-share@dd4090f27a2c6c9ced2c15de62e73699c7883b8c/Agents/GPT-Live-1.1-vs-GPT-Live-1-on-Foundry/media/duplex/r1_full_call_gpt-live-1.mp3) (122.9 s) | [试听](https://cdn.jsdelivr.net/gh/david-xinyuwei/david-share@dd4090f27a2c6c9ced2c15de62e73699c7883b8c/Agents/GPT-Live-1.1-vs-GPT-Live-1-on-Foundry/media/duplex/r1_full_call_gpt-live-1.1.mp3) (95.6 s) |
+每段视频的第一秒是完整画面，没有声音。一栏或一行之内没有剪辑，没有调整音量，也没有降噪。视频编码是 H.264，每秒 25 帧；音频是 AAC，80 kbps。GitHub 只有把视频存成附件才能在页面里播放，所以这些视频是附件，不是本仓库里的文件。[`media/videos.json`](../media/videos.json) 列出每段视频的标题、时长、SHA-256，以及 [`media/`](../media/) 里声音相同的 MP3 片段（单声道 32 kbps，立体声 48 kbps，整通电话 40 kbps）；每个片段的来源会话、截取位置和 SHA-256 见 [`media/clips.json`](../media/clips.json)。单声道片段是模型的声音或来电者的语音；委派片段把来电者（音量乘 0.8）和模型放在同一条时间轴上混合；通话片段是立体声，左声道是来电者，右声道是模型。

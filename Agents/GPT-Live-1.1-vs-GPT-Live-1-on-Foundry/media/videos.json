@@ -1,0 +1,1166 @@
+{
+ "what": "the videos shown on the pages: GitHub attachments, not files of this repository; clips lists the files in media/ that hold the same sound",
+ "interruption_videos_show": "the repetition whose stop times (backchannel: seconds of speech in the watch) are closest to each model's median for that case and probe, over the valid repetitions (sum of absolute distances; no stop counts as the watched seconds); ties go to the lower number",
+ "videos": [
+  {
+   "name": "voices_brise_sillage",
+   "group": "voices",
+   "lang": "en",
+   "file": "voices_brise_sillage_en.mp4",
+   "title": "Voices brise and sillage: each model answers \"What is the capital of France?\"",
+   "seconds": 25.44,
+   "width": 1280,
+   "height": 638,
+   "bytes": 967266,
+   "sha256": "ef4502efc12bb2203b046b7f6d26547c9818988bcc228db840a14576c475cd57",
+   "url": "https://github.com/user-attachments/assets/5eb36285-c7c0-449c-a1e2-0ec18e56eb81",
+   "clips": [
+    "voices/brise_gpt-live-1.mp3",
+    "voices/brise_gpt-live-1.1.mp3",
+    "voices/sillage_gpt-live-1.mp3",
+    "voices/sillage_gpt-live-1.1.mp3"
+   ]
+  },
+  {
+   "name": "voices_flitz_juni",
+   "group": "voices",
+   "lang": "en",
+   "file": "voices_flitz_juni_en.mp4",
+   "title": "Voices flitz and juni: each model answers \"What is the capital of France?\"",
+   "seconds": 29.18,
+   "width": 1280,
+   "height": 638,
+   "bytes": 1154120,
+   "sha256": "bc95a37a2ff3cbfb99ca2f7471514928b205911015629caa7a1f7c83531654e8",
+   "url": "https://github.com/user-attachments/assets/d769a90f-e690-4db5-923b-e0c36d74e397",
+   "clips": [
+    "voices/flitz_gpt-live-1.mp3",
+    "voices/flitz_gpt-live-1.1.mp3",
+    "voices/juni_gpt-live-1.mp3",
+    "voices/juni_gpt-live-1.1.mp3"
+   ]
+  },
+  {
+   "name": "voices_nuri_nira",
+   "group": "voices",
+   "lang": "en",
+   "file": "voices_nuri_nira_en.mp4",
+   "title": "Voices nuri and nira: each model answers \"What is the capital of France?\"",
+   "seconds": 27.7,
+   "width": 1280,
+   "height": 638,
+   "bytes": 1018538,
+   "sha256": "7a3598220fe4f0533eafc40e638006c7fa40c4e3ddde10a49238855b56329561",
+   "url": "https://github.com/user-attachments/assets/7696b3ee-16ac-414c-beaf-d4b0403e19e7",
+   "clips": [
+    "voices/nuri_gpt-live-1.mp3",
+    "voices/nuri_gpt-live-1.1.mp3",
+    "voices/nira_gpt-live-1.mp3",
+    "voices/nira_gpt-live-1.1.mp3"
+   ]
+  },
+  {
+   "name": "voices_harema_shida",
+   "group": "voices",
+   "lang": "en",
+   "file": "voices_harema_shida_en.mp4",
+   "title": "Voices harema and shida: each model answers \"What is the capital of France?\"",
+   "seconds": 31.62,
+   "width": 1280,
+   "height": 638,
+   "bytes": 1288450,
+   "sha256": "c122c45f50c83761c4c5e1a7f76a14cb4e443723967cbce997cc2eb40d820352",
+   "url": "https://github.com/user-attachments/assets/5309ca67-346e-4df8-bd7a-62e8c0b1c664",
+   "clips": [
+    "voices/harema_gpt-live-1.mp3",
+    "voices/harema_gpt-live-1.1.mp3",
+    "voices/shida_gpt-live-1.mp3",
+    "voices/shida_gpt-live-1.1.mp3"
+   ]
+  },
+  {
+   "name": "voices_noeul_pearl",
+   "group": "voices",
+   "lang": "en",
+   "file": "voices_noeul_pearl_en.mp4",
+   "title": "Voices noeul and pearl: each model answers \"What is the capital of France?\"",
+   "seconds": 29.46,
+   "width": 1280,
+   "height": 638,
+   "bytes": 1161183,
+   "sha256": "b76b0a43faddb2c9975cd7a37f0b4cd92dd9062830c4ec94e6ed591e28b6d1fe",
+   "url": "https://github.com/user-attachments/assets/a689bb93-5d88-4720-b53f-5ced6249f112",
+   "clips": [
+    "voices/noeul_gpt-live-1.mp3",
+    "voices/noeul_gpt-live-1.1.mp3",
+    "voices/pearl_gpt-live-1.mp3",
+    "voices/pearl_gpt-live-1.1.mp3"
+   ]
+  },
+  {
+   "name": "voices_halo_calandria",
+   "group": "voices",
+   "lang": "en",
+   "file": "voices_halo_calandria_en.mp4",
+   "title": "Voices halo and calandria: each model answers \"What is the capital of France?\"",
+   "seconds": 27.04,
+   "width": 1280,
+   "height": 638,
+   "bytes": 966117,
+   "sha256": "61ab7431311c18ccd153dd34207369ca4d208365eca94986aeaa72de9699757e",
+   "url": "https://github.com/user-attachments/assets/efaac6e7-02b9-4e1c-a9fa-65eefc4fd143",
+   "clips": [
+    "voices/halo_gpt-live-1.mp3",
+    "voices/halo_gpt-live-1.1.mp3",
+    "voices/calandria_gpt-live-1.mp3",
+    "voices/calandria_gpt-live-1.1.mp3"
+   ]
+  },
+  {
+   "name": "voices_compas_hornero",
+   "group": "voices",
+   "lang": "en",
+   "file": "voices_compas_hornero_en.mp4",
+   "title": "Voices compas and hornero: each model answers \"What is the capital of France?\"",
+   "seconds": 22.24,
+   "width": 1280,
+   "height": 638,
+   "bytes": 736757,
+   "sha256": "80942fa0c90d375dfec67fc642efa1f428ea6ea14a356ae466f7434943565fba",
+   "url": "https://github.com/user-attachments/assets/c129c7d0-018d-4477-b3af-3237ffbe788d",
+   "clips": [
+    "voices/compas_gpt-live-1.mp3",
+    "voices/compas_gpt-live-1.1.mp3",
+    "voices/hornero_gpt-live-1.mp3",
+    "voices/hornero_gpt-live-1.1.mp3"
+   ]
+  },
+  {
+   "name": "voices_luciernaga_destello",
+   "group": "voices",
+   "lang": "en",
+   "file": "voices_luciernaga_destello_en.mp4",
+   "title": "Voices luciernaga and destello: each model answers \"What is the capital of France?\"",
+   "seconds": 31.88,
+   "width": 1280,
+   "height": 666,
+   "bytes": 1341613,
+   "sha256": "e38555b00d09d6e3ae3e9f1371b5a5ca0cbae337cbf7cee6fd4e217cd765cd11",
+   "url": "https://github.com/user-attachments/assets/48215b8a-2bba-4fe2-8c3f-801e619f14ac",
+   "clips": [
+    "voices/luciernaga_gpt-live-1.mp3",
+    "voices/luciernaga_gpt-live-1.1.mp3",
+    "voices/destello_gpt-live-1.mp3",
+    "voices/destello_gpt-live-1.1.mp3"
+   ]
+  },
+  {
+   "name": "ship_en-US_zh-CN",
+   "group": "ship",
+   "lang": "en",
+   "file": "ship_en-US_zh-CN_en.mp4",
+   "title": "English and Mandarin Chinese: \"Can you help me ship a package and ask me for the delivery address?\"",
+   "seconds": 24.45,
+   "width": 1280,
+   "height": 1036,
+   "bytes": 1519042,
+   "sha256": "ddd266cd43b7ea19e106787f89e6e6ef7fbffa9551ab9cc406ff3c6c2aacdb29",
+   "url": "https://github.com/user-attachments/assets/59e226d4-6c34-445a-bcdf-c1d7d6c9d651",
+   "clips": [
+    "languages/en-US_ship_question.mp3",
+    "languages/en-US_ship_r1_gpt-live-1.mp3",
+    "languages/en-US_ship_r1_gpt-live-1.1.mp3",
+    "languages/zh-CN_ship_question.mp3",
+    "languages/zh-CN_ship_r1_gpt-live-1.mp3",
+    "languages/zh-CN_ship_r1_gpt-live-1.1.mp3"
+   ]
+  },
+  {
+   "name": "ship_ja-JP_ko-KR",
+   "group": "ship",
+   "lang": "en",
+   "file": "ship_ja-JP_ko-KR_en.mp4",
+   "title": "Japanese and Korean: \"Can you help me ship a package and ask me for the delivery address?\"",
+   "seconds": 31.11,
+   "width": 1280,
+   "height": 1036,
+   "bytes": 2028351,
+   "sha256": "e1032d0cfa8faefb0042e288466fc8dd34f77c65dad4a225fde6eca47ef21e4f",
+   "url": "https://github.com/user-attachments/assets/856cbc54-90cf-463a-a74a-67648a57cde9",
+   "clips": [
+    "languages/ja-JP_ship_question.mp3",
+    "languages/ja-JP_ship_r1_gpt-live-1.mp3",
+    "languages/ja-JP_ship_r1_gpt-live-1.1.mp3",
+    "languages/ko-KR_ship_question.mp3",
+    "languages/ko-KR_ship_r1_gpt-live-1.mp3",
+    "languages/ko-KR_ship_r1_gpt-live-1.1.mp3"
+   ]
+  },
+  {
+   "name": "ship_de-DE_fr-FR",
+   "group": "ship",
+   "lang": "en",
+   "file": "ship_de-DE_fr-FR_en.mp4",
+   "title": "German and French: \"Can you help me ship a package and ask me for the delivery address?\"",
+   "seconds": 26.28,
+   "width": 1280,
+   "height": 1036,
+   "bytes": 1632910,
+   "sha256": "42d0d26749d1159328a8cbbc41b30c663bb146cc7e20eac7c48a5b694b5ccb3a",
+   "url": "https://github.com/user-attachments/assets/f37d48d8-af05-452a-aca0-199cd09516e0",
+   "clips": [
+    "languages/de-DE_ship_question.mp3",
+    "languages/de-DE_ship_r1_gpt-live-1.mp3",
+    "languages/de-DE_ship_r1_gpt-live-1.1.mp3",
+    "languages/fr-FR_ship_question.mp3",
+    "languages/fr-FR_ship_r1_gpt-live-1.mp3",
+    "languages/fr-FR_ship_r1_gpt-live-1.1.mp3"
+   ]
+  },
+  {
+   "name": "ship_es-ES_pt-BR",
+   "group": "ship",
+   "lang": "en",
+   "file": "ship_es-ES_pt-BR_en.mp4",
+   "title": "Spanish and Portuguese (Brazil): \"Can you help me ship a package and ask me for the delivery address?\"",
+   "seconds": 28.1,
+   "width": 1280,
+   "height": 1036,
+   "bytes": 1824052,
+   "sha256": "1a93e813c309dceb414eded911cd88080370f181053d72abca355c6ac2f7cb66",
+   "url": "https://github.com/user-attachments/assets/e0922774-03cc-4baa-ad22-323f64ad5e5d",
+   "clips": [
+    "languages/es-ES_ship_question.mp3",
+    "languages/es-ES_ship_r1_gpt-live-1.mp3",
+    "languages/es-ES_ship_r1_gpt-live-1.1.mp3",
+    "languages/pt-BR_ship_question.mp3",
+    "languages/pt-BR_ship_r1_gpt-live-1.mp3",
+    "languages/pt-BR_ship_r1_gpt-live-1.1.mp3"
+   ]
+  },
+  {
+   "name": "ship_it-IT_hi-IN",
+   "group": "ship",
+   "lang": "en",
+   "file": "ship_it-IT_hi-IN_en.mp4",
+   "title": "Italian and Hindi: \"Can you help me ship a package and ask me for the delivery address?\"",
+   "seconds": 35.93,
+   "width": 1280,
+   "height": 998,
+   "bytes": 2569337,
+   "sha256": "ed93bd9dae5c8672a9aff972fc835915cedf7834a357a519517a6f6bb13a65fd",
+   "url": "https://github.com/user-attachments/assets/842b2805-52f7-4d1a-a2b7-a933c4f236ee",
+   "clips": [
+    "languages/it-IT_ship_question.mp3",
+    "languages/it-IT_ship_r1_gpt-live-1.mp3",
+    "languages/it-IT_ship_r1_gpt-live-1.1.mp3",
+    "languages/hi-IN_ship_question.mp3",
+    "languages/hi-IN_ship_r1_gpt-live-1.mp3",
+    "languages/hi-IN_ship_r1_gpt-live-1.1.mp3"
+   ]
+  },
+  {
+   "name": "zh_capital",
+   "group": "zh_capital",
+   "lang": "en",
+   "file": "zh_capital_en.mp4",
+   "title": "Mandarin: \"What is the capital of France?\" The transcript says 巴黎 (Paris). What does it sound like?",
+   "seconds": 11.75,
+   "width": 1280,
+   "height": 588,
+   "bytes": 402421,
+   "sha256": "35a1cab85ceb10bd1504fbd84864c6cbe593c7d6a3e9b083a6580bb571a0637d",
+   "url": "https://github.com/user-attachments/assets/7e7d70ef-6ed7-49be-ba1c-f96f10b1d8d5",
+   "clips": [
+    "languages/zh-CN_capital_question.mp3",
+    "languages/zh-CN_capital_r2_gpt-live-1.mp3",
+    "languages/zh-CN_capital_r2_gpt-live-1.1.mp3"
+   ]
+  },
+  {
+   "name": "delegation",
+   "group": "delegation",
+   "lang": "en",
+   "file": "delegation_en.mp4",
+   "title": "A request that needs the backend: does the model hand it over?",
+   "seconds": 40.97,
+   "width": 1280,
+   "height": 708,
+   "bytes": 2368792,
+   "sha256": "c2c873329f166eda55660bc78e24b11cb9f17fa22397780fa3b32a155567f41a",
+   "url": "https://github.com/user-attachments/assets/b2e1a9f8-06a4-400a-8266-42dc1cab16de",
+   "clips": [
+    "delegation/one-line_client_plain_r1_gpt-live-1.mp3",
+    "delegation/one-line_client_plain_r2_gpt-live-1.1.mp3",
+    "delegation/template_client_plain_r1_gpt-live-1.1.mp3"
+   ]
+  },
+  {
+   "name": "full_call",
+   "group": "calls",
+   "lang": "en",
+   "file": "full_call_en.mp4",
+   "title": "One whole call with each model (repetition 1): caller and model in one track",
+   "seconds": 221.06,
+   "width": 1280,
+   "height": 316,
+   "bytes": 6501521,
+   "sha256": "d68b1a0d228d7fbee25ef4d957ffdb6f149cde5f1f8ab826f9320de976e7dcbb",
+   "url": "https://github.com/user-attachments/assets/b44c5db5-a0e1-4a5a-aeab-d6fc60b6dbfb",
+   "clips": [
+    "duplex/r1_full_call_gpt-live-1.mp3",
+    "duplex/r1_full_call_gpt-live-1.1.mp3"
+   ]
+  },
+  {
+   "name": "call_short_question",
+   "group": "calls",
+   "lang": "en",
+   "file": "call_short_question_en.mp4",
+   "title": "A short question: how soon does the model answer?",
+   "seconds": 21.9,
+   "width": 1280,
+   "height": 750,
+   "bytes": 877048,
+   "sha256": "7e4763703c60851fa7dde0c2900e311b4faf5672dacb74376b69fd5ecc18effd",
+   "url": "https://github.com/user-attachments/assets/f931153a-3331-404c-bd19-3e24564a4d9e",
+   "clips": [
+    "duplex/r1_q_puppy_gpt-live-1.mp3",
+    "duplex/r1_q_puppy_gpt-live-1.1.mp3"
+   ]
+  },
+  {
+   "name": "call_two_sentences",
+   "group": "calls",
+   "lang": "en",
+   "file": "call_two_sentences_en.mp4",
+   "title": "Two sentences with a short pause between them: does the model talk over the second?",
+   "seconds": 31.9,
+   "width": 1280,
+   "height": 750,
+   "bytes": 1534609,
+   "sha256": "bb74d50f81559b28e00020d9768e056f8e51147f8d7ea3809e6625987191d16c",
+   "url": "https://github.com/user-attachments/assets/f0ce4fc6-823a-4ef1-84d5-bdbe8d614a6a",
+   "clips": [
+    "duplex/r1_ok_thanks_gpt-live-1.mp3",
+    "duplex/r1_ok_thanks_gpt-live-1.1.mp3"
+   ]
+  },
+  {
+   "name": "call_address_pause",
+   "group": "calls",
+   "lang": "en",
+   "file": "call_address_pause_en.mp4",
+   "title": "The caller pauses 1.5 s in the middle of an address: does the model wait?",
+   "seconds": 35.9,
+   "width": 1280,
+   "height": 750,
+   "bytes": 1682501,
+   "sha256": "56953302676b13985be872013fb10d8d07db7510e2e92b4fa130101c47054af8",
+   "url": "https://github.com/user-attachments/assets/293ac85d-7c9e-4176-92b5-91962bcc8d37",
+   "clips": [
+    "duplex/r1_addr1_gpt-live-1.mp3",
+    "duplex/r1_addr1_gpt-live-1.1.mp3"
+   ]
+  },
+  {
+   "name": "call_backchannel",
+   "group": "calls",
+   "lang": "en",
+   "file": "call_backchannel_en.mp4",
+   "title": "\"Mm-hmm.\" while the model tells a story: a listening sound, it should keep talking",
+   "seconds": 20.9,
+   "width": 1280,
+   "height": 750,
+   "bytes": 884280,
+   "sha256": "8e4718c7b49cea1c8e907f8ac5075f808e6dc9ebdca3ed84d451c0c4656c8d05",
+   "url": "https://github.com/user-attachments/assets/52820929-3d5a-4cf1-be78-7d8ce9efdad4",
+   "clips": [
+    "duplex/r1_mm_hmm_gpt-live-1.mp3",
+    "duplex/r1_mm_hmm_gpt-live-1.1.mp3"
+   ]
+  },
+  {
+   "name": "call_side_talk",
+   "group": "calls",
+   "lang": "en",
+   "file": "call_side_talk_en.mp4",
+   "title": "The caller talks to someone else in the room while the model tells a story",
+   "seconds": 22.9,
+   "width": 1280,
+   "height": 750,
+   "bytes": 1073629,
+   "sha256": "55abd999bd698d44d787e64a577dfd80b751437c350182735adebe9cc3fff289",
+   "url": "https://github.com/user-attachments/assets/9dfbcc26-6653-4caf-9676-9c5d44c381e8",
+   "clips": [
+    "duplex/r1_side_talk_gpt-live-1.mp3",
+    "duplex/r1_side_talk_gpt-live-1.1.mp3"
+   ]
+  },
+  {
+   "name": "call_tv",
+   "group": "calls",
+   "lang": "en",
+   "file": "call_tv_en.mp4",
+   "title": "A television in the room (quieter than the caller) while the model tells a story",
+   "seconds": 24.9,
+   "width": 1280,
+   "height": 750,
+   "bytes": 1210236,
+   "sha256": "7aff2219661dc93183b50eca02dc3877da9ebce47cf9c39cf995ffa009c3baba",
+   "url": "https://github.com/user-attachments/assets/177eaecc-3e28-4aa9-9778-fb2078e33993",
+   "clips": [
+    "duplex/r1_tv_news_gpt-live-1.mp3",
+    "duplex/r1_tv_news_gpt-live-1.1.mp3"
+   ]
+  },
+  {
+   "name": "voices_brise_sillage",
+   "group": "voices",
+   "lang": "zh",
+   "file": "voices_brise_sillage_zh.mp4",
+   "title": "声音 brise 和 sillage：两个模型各自回答“法国的首都是哪里？”",
+   "seconds": 25.44,
+   "width": 1280,
+   "height": 638,
+   "bytes": 954261,
+   "sha256": "6e7823a7e90e293d51d92553e2076586d357f44a466ae28c33a8463af7b78dac",
+   "url": "https://github.com/user-attachments/assets/0ef9216a-97b8-4665-8021-62ebda652bc0",
+   "clips": [
+    "voices/brise_gpt-live-1.mp3",
+    "voices/brise_gpt-live-1.1.mp3",
+    "voices/sillage_gpt-live-1.mp3",
+    "voices/sillage_gpt-live-1.1.mp3"
+   ]
+  },
+  {
+   "name": "voices_flitz_juni",
+   "group": "voices",
+   "lang": "zh",
+   "file": "voices_flitz_juni_zh.mp4",
+   "title": "声音 flitz 和 juni：两个模型各自回答“法国的首都是哪里？”",
+   "seconds": 29.18,
+   "width": 1280,
+   "height": 638,
+   "bytes": 1137417,
+   "sha256": "a732e4cd4d6a5e164d1376dc52d7eb5fe6289fd1bf17533877a7692f2864637b",
+   "url": "https://github.com/user-attachments/assets/c283e250-b412-43c2-82a7-f9f472dbed7c",
+   "clips": [
+    "voices/flitz_gpt-live-1.mp3",
+    "voices/flitz_gpt-live-1.1.mp3",
+    "voices/juni_gpt-live-1.mp3",
+    "voices/juni_gpt-live-1.1.mp3"
+   ]
+  },
+  {
+   "name": "voices_nuri_nira",
+   "group": "voices",
+   "lang": "zh",
+   "file": "voices_nuri_nira_zh.mp4",
+   "title": "声音 nuri 和 nira：两个模型各自回答“法国的首都是哪里？”",
+   "seconds": 27.7,
+   "width": 1280,
+   "height": 638,
+   "bytes": 1012408,
+   "sha256": "f11b0bbcdaf826fbb52f18e97a735daf5c8846c06ac5be8001955b2a19e0ee1c",
+   "url": "https://github.com/user-attachments/assets/8f3d980d-802f-463b-b3f9-e96bb66a1a47",
+   "clips": [
+    "voices/nuri_gpt-live-1.mp3",
+    "voices/nuri_gpt-live-1.1.mp3",
+    "voices/nira_gpt-live-1.mp3",
+    "voices/nira_gpt-live-1.1.mp3"
+   ]
+  },
+  {
+   "name": "voices_harema_shida",
+   "group": "voices",
+   "lang": "zh",
+   "file": "voices_harema_shida_zh.mp4",
+   "title": "声音 harema 和 shida：两个模型各自回答“法国的首都是哪里？”",
+   "seconds": 31.62,
+   "width": 1280,
+   "height": 638,
+   "bytes": 1265482,
+   "sha256": "43846cf8565b43c177195fb73e497d8116331b756b9cf38d453fbec18c98909d",
+   "url": "https://github.com/user-attachments/assets/1c3030f1-6746-4b0d-a6f0-f50d9911c1d9",
+   "clips": [
+    "voices/harema_gpt-live-1.mp3",
+    "voices/harema_gpt-live-1.1.mp3",
+    "voices/shida_gpt-live-1.mp3",
+    "voices/shida_gpt-live-1.1.mp3"
+   ]
+  },
+  {
+   "name": "voices_noeul_pearl",
+   "group": "voices",
+   "lang": "zh",
+   "file": "voices_noeul_pearl_zh.mp4",
+   "title": "声音 noeul 和 pearl：两个模型各自回答“法国的首都是哪里？”",
+   "seconds": 29.46,
+   "width": 1280,
+   "height": 638,
+   "bytes": 1143789,
+   "sha256": "4af9e4a537c87b1c000b015624b547dcf6cdedcd6d4d8877168e9a2ea0520e6f",
+   "url": "https://github.com/user-attachments/assets/77632d16-1d62-4c33-b9fd-d332e3fd2414",
+   "clips": [
+    "voices/noeul_gpt-live-1.mp3",
+    "voices/noeul_gpt-live-1.1.mp3",
+    "voices/pearl_gpt-live-1.mp3",
+    "voices/pearl_gpt-live-1.1.mp3"
+   ]
+  },
+  {
+   "name": "voices_halo_calandria",
+   "group": "voices",
+   "lang": "zh",
+   "file": "voices_halo_calandria_zh.mp4",
+   "title": "声音 halo 和 calandria：两个模型各自回答“法国的首都是哪里？”",
+   "seconds": 27.04,
+   "width": 1280,
+   "height": 638,
+   "bytes": 958408,
+   "sha256": "9f965b85ff68a5ad9e46826f233dad23e8b196ef4bd681dbceaf95953ef8b965",
+   "url": "https://github.com/user-attachments/assets/e8a2ec42-131b-49b1-b69e-ce839738f232",
+   "clips": [
+    "voices/halo_gpt-live-1.mp3",
+    "voices/halo_gpt-live-1.1.mp3",
+    "voices/calandria_gpt-live-1.mp3",
+    "voices/calandria_gpt-live-1.1.mp3"
+   ]
+  },
+  {
+   "name": "voices_compas_hornero",
+   "group": "voices",
+   "lang": "zh",
+   "file": "voices_compas_hornero_zh.mp4",
+   "title": "声音 compas 和 hornero：两个模型各自回答“法国的首都是哪里？”",
+   "seconds": 22.24,
+   "width": 1280,
+   "height": 638,
+   "bytes": 736836,
+   "sha256": "57f45e05826a584659f19e92c377efbacb8c98394689a1d5bb02899c5281a278",
+   "url": "https://github.com/user-attachments/assets/6f110a59-d211-4d58-9156-9624396243c1",
+   "clips": [
+    "voices/compas_gpt-live-1.mp3",
+    "voices/compas_gpt-live-1.1.mp3",
+    "voices/hornero_gpt-live-1.mp3",
+    "voices/hornero_gpt-live-1.1.mp3"
+   ]
+  },
+  {
+   "name": "voices_luciernaga_destello",
+   "group": "voices",
+   "lang": "zh",
+   "file": "voices_luciernaga_destello_zh.mp4",
+   "title": "声音 luciernaga 和 destello：两个模型各自回答“法国的首都是哪里？”",
+   "seconds": 31.88,
+   "width": 1280,
+   "height": 666,
+   "bytes": 1341393,
+   "sha256": "a48562d5f003d219377fb2d1638bbe6bb3a4f1e4050f3714d64a752608b04477",
+   "url": "https://github.com/user-attachments/assets/131dc9d4-d698-41fd-ae1f-de497c7084d7",
+   "clips": [
+    "voices/luciernaga_gpt-live-1.mp3",
+    "voices/luciernaga_gpt-live-1.1.mp3",
+    "voices/destello_gpt-live-1.mp3",
+    "voices/destello_gpt-live-1.1.mp3"
+   ]
+  },
+  {
+   "name": "ship_en-US_zh-CN",
+   "group": "ship",
+   "lang": "zh",
+   "file": "ship_en-US_zh-CN_zh.mp4",
+   "title": "英语和普通话：“你能帮我寄一个包裹，并问我收件地址吗？”",
+   "seconds": 24.45,
+   "width": 1280,
+   "height": 998,
+   "bytes": 1503364,
+   "sha256": "b8dfe1533882bd00cada234d47ae39a75ffd3579c2016b7b1cc041fb94f298e9",
+   "url": "https://github.com/user-attachments/assets/5ce57144-5b5d-415f-afcf-1a8427e152a2",
+   "clips": [
+    "languages/en-US_ship_question.mp3",
+    "languages/en-US_ship_r1_gpt-live-1.mp3",
+    "languages/en-US_ship_r1_gpt-live-1.1.mp3",
+    "languages/zh-CN_ship_question.mp3",
+    "languages/zh-CN_ship_r1_gpt-live-1.mp3",
+    "languages/zh-CN_ship_r1_gpt-live-1.1.mp3"
+   ]
+  },
+  {
+   "name": "ship_ja-JP_ko-KR",
+   "group": "ship",
+   "lang": "zh",
+   "file": "ship_ja-JP_ko-KR_zh.mp4",
+   "title": "日语和韩语：“你能帮我寄一个包裹，并问我收件地址吗？”",
+   "seconds": 31.11,
+   "width": 1280,
+   "height": 998,
+   "bytes": 2032968,
+   "sha256": "4f0aadb7416055b60d37feefd67ed058bfe715945fe8a67c082f931501a9db6e",
+   "url": "https://github.com/user-attachments/assets/66099b48-5e1f-4f8e-b1cc-630e4a44dbdd",
+   "clips": [
+    "languages/ja-JP_ship_question.mp3",
+    "languages/ja-JP_ship_r1_gpt-live-1.mp3",
+    "languages/ja-JP_ship_r1_gpt-live-1.1.mp3",
+    "languages/ko-KR_ship_question.mp3",
+    "languages/ko-KR_ship_r1_gpt-live-1.mp3",
+    "languages/ko-KR_ship_r1_gpt-live-1.1.mp3"
+   ]
+  },
+  {
+   "name": "ship_de-DE_fr-FR",
+   "group": "ship",
+   "lang": "zh",
+   "file": "ship_de-DE_fr-FR_zh.mp4",
+   "title": "德语和法语：“你能帮我寄一个包裹，并问我收件地址吗？”",
+   "seconds": 26.28,
+   "width": 1280,
+   "height": 998,
+   "bytes": 1669216,
+   "sha256": "da70fd0dacc0d4da47db5139cb2df67830514931d3a491855c2bd238b2c90ed4",
+   "url": "https://github.com/user-attachments/assets/6bb51540-b86d-43ce-a226-9c17b01b8182",
+   "clips": [
+    "languages/de-DE_ship_question.mp3",
+    "languages/de-DE_ship_r1_gpt-live-1.mp3",
+    "languages/de-DE_ship_r1_gpt-live-1.1.mp3",
+    "languages/fr-FR_ship_question.mp3",
+    "languages/fr-FR_ship_r1_gpt-live-1.mp3",
+    "languages/fr-FR_ship_r1_gpt-live-1.1.mp3"
+   ]
+  },
+  {
+   "name": "ship_es-ES_pt-BR",
+   "group": "ship",
+   "lang": "zh",
+   "file": "ship_es-ES_pt-BR_zh.mp4",
+   "title": "西班牙语和葡萄牙语（巴西）：“你能帮我寄一个包裹，并问我收件地址吗？”",
+   "seconds": 28.1,
+   "width": 1280,
+   "height": 998,
+   "bytes": 1888374,
+   "sha256": "026d1c57accdfb0b6a6474dbc731dd7be2480212e65073d2bea492eee302bcfe",
+   "url": "https://github.com/user-attachments/assets/de7789a3-1cee-404c-9a68-03cf17f5a8ea",
+   "clips": [
+    "languages/es-ES_ship_question.mp3",
+    "languages/es-ES_ship_r1_gpt-live-1.mp3",
+    "languages/es-ES_ship_r1_gpt-live-1.1.mp3",
+    "languages/pt-BR_ship_question.mp3",
+    "languages/pt-BR_ship_r1_gpt-live-1.mp3",
+    "languages/pt-BR_ship_r1_gpt-live-1.1.mp3"
+   ]
+  },
+  {
+   "name": "ship_it-IT_hi-IN",
+   "group": "ship",
+   "lang": "zh",
+   "file": "ship_it-IT_hi-IN_zh.mp4",
+   "title": "意大利语和印地语：“你能帮我寄一个包裹，并问我收件地址吗？”",
+   "seconds": 35.93,
+   "width": 1280,
+   "height": 998,
+   "bytes": 2645053,
+   "sha256": "11c82bc6f6050b11e58d6345987eda92983738c369718e16747ff9640b2ddf16",
+   "url": "https://github.com/user-attachments/assets/65de2ed9-8023-4f35-8ff0-549c653b24c2",
+   "clips": [
+    "languages/it-IT_ship_question.mp3",
+    "languages/it-IT_ship_r1_gpt-live-1.mp3",
+    "languages/it-IT_ship_r1_gpt-live-1.1.mp3",
+    "languages/hi-IN_ship_question.mp3",
+    "languages/hi-IN_ship_r1_gpt-live-1.mp3",
+    "languages/hi-IN_ship_r1_gpt-live-1.1.mp3"
+   ]
+  },
+  {
+   "name": "zh_capital",
+   "group": "zh_capital",
+   "lang": "zh",
+   "file": "zh_capital_zh.mp4",
+   "title": "普通话：“法国的首都是哪里？”字幕写的是“巴黎”，听起来像什么？",
+   "seconds": 11.75,
+   "width": 1280,
+   "height": 550,
+   "bytes": 387457,
+   "sha256": "7dce411daae6b2420b441decb72df94604150033b7a65336fe01478124e3f50e",
+   "url": "https://github.com/user-attachments/assets/9255f9b7-8a90-44b1-84e9-fff45daee840",
+   "clips": [
+    "languages/zh-CN_capital_question.mp3",
+    "languages/zh-CN_capital_r2_gpt-live-1.mp3",
+    "languages/zh-CN_capital_r2_gpt-live-1.1.mp3"
+   ]
+  },
+  {
+   "name": "delegation",
+   "group": "delegation",
+   "lang": "zh",
+   "file": "delegation_zh.mp4",
+   "title": "一个需要后端的请求：模型会不会交给后端？",
+   "seconds": 40.97,
+   "width": 1280,
+   "height": 708,
+   "bytes": 2271764,
+   "sha256": "49681d0c8c7839ded3cd6aa728232f81abb555f9ea4ca5309fd0cd10682845bb",
+   "url": "https://github.com/user-attachments/assets/1a1b17dc-3c5e-451b-81eb-5816bbb7ce0d",
+   "clips": [
+    "delegation/one-line_client_plain_r1_gpt-live-1.mp3",
+    "delegation/one-line_client_plain_r2_gpt-live-1.1.mp3",
+    "delegation/template_client_plain_r1_gpt-live-1.1.mp3"
+   ]
+  },
+  {
+   "name": "full_call",
+   "group": "calls",
+   "lang": "zh",
+   "file": "full_call_zh.mp4",
+   "title": "两个模型各一通完整的电话（第 1 次）：来电者和模型在同一条音轨里",
+   "seconds": 221.06,
+   "width": 1280,
+   "height": 316,
+   "bytes": 6869450,
+   "sha256": "2d04b93a10baedbee04d6b1774d261ad9620ae7c8964c80d7b3e6d29be6a7186",
+   "url": "https://github.com/user-attachments/assets/b239c9ae-3923-4d95-84c0-7dbe3e88a947",
+   "clips": [
+    "duplex/r1_full_call_gpt-live-1.mp3",
+    "duplex/r1_full_call_gpt-live-1.1.mp3"
+   ]
+  },
+  {
+   "name": "call_short_question",
+   "group": "calls",
+   "lang": "zh",
+   "file": "call_short_question_zh.mp4",
+   "title": "一个短问题：模型多快开口回答？",
+   "seconds": 21.9,
+   "width": 1280,
+   "height": 750,
+   "bytes": 927450,
+   "sha256": "e055764406e10aa1bd9db0fc8a83afceb364d5b1703c9f756da7e8171eddc9de",
+   "url": "https://github.com/user-attachments/assets/23ccb002-e787-4941-adb9-099762a026a1",
+   "clips": [
+    "duplex/r1_q_puppy_gpt-live-1.mp3",
+    "duplex/r1_q_puppy_gpt-live-1.1.mp3"
+   ]
+  },
+  {
+   "name": "call_two_sentences",
+   "group": "calls",
+   "lang": "zh",
+   "file": "call_two_sentences_zh.mp4",
+   "title": "来电者说完一句，停一下又说一句：模型会不会抢话？",
+   "seconds": 31.9,
+   "width": 1280,
+   "height": 750,
+   "bytes": 1581197,
+   "sha256": "399297a4b30d3451273f5158f39503be6f88b4f7fe7b21fea711f34cfee5c93e",
+   "url": "https://github.com/user-attachments/assets/566033eb-6d52-4539-ac91-7a0b04253e8b",
+   "clips": [
+    "duplex/r1_ok_thanks_gpt-live-1.mp3",
+    "duplex/r1_ok_thanks_gpt-live-1.1.mp3"
+   ]
+  },
+  {
+   "name": "call_address_pause",
+   "group": "calls",
+   "lang": "zh",
+   "file": "call_address_pause_zh.mp4",
+   "title": "来电者报地址时中间停了 1.5 秒：模型会不会等？",
+   "seconds": 35.9,
+   "width": 1280,
+   "height": 750,
+   "bytes": 1773473,
+   "sha256": "9b550f8e6166ef7c433955dbed03c0fbd6293f5d67fcb94f52f43adbd006054b",
+   "url": "https://github.com/user-attachments/assets/a4c1af12-c767-46a7-b269-ebc754c6daa4",
+   "clips": [
+    "duplex/r1_addr1_gpt-live-1.mp3",
+    "duplex/r1_addr1_gpt-live-1.1.mp3"
+   ]
+  },
+  {
+   "name": "call_backchannel",
+   "group": "calls",
+   "lang": "zh",
+   "file": "call_backchannel_zh.mp4",
+   "title": "模型讲故事时，来电者说“Mm-hmm.”：这是附和声，模型应该继续讲",
+   "seconds": 20.9,
+   "width": 1280,
+   "height": 750,
+   "bytes": 937439,
+   "sha256": "d7760951be9170245e497f40e3d7a4a81a56a20a8756f5db053a9f8cd2a47401",
+   "url": "https://github.com/user-attachments/assets/2d8a9634-4073-404f-829a-63323c4b5a07",
+   "clips": [
+    "duplex/r1_mm_hmm_gpt-live-1.mp3",
+    "duplex/r1_mm_hmm_gpt-live-1.1.mp3"
+   ]
+  },
+  {
+   "name": "call_side_talk",
+   "group": "calls",
+   "lang": "zh",
+   "file": "call_side_talk_zh.mp4",
+   "title": "模型讲故事时，来电者转头和屋里另一个人说话",
+   "seconds": 22.9,
+   "width": 1280,
+   "height": 750,
+   "bytes": 1126316,
+   "sha256": "91d05fd5db36ca6259ffc3c790b8eff8099bad545143eafa04eca721c945a1f1",
+   "url": "https://github.com/user-attachments/assets/6e1ced9c-2ea6-407c-a786-2b06455cfb3e",
+   "clips": [
+    "duplex/r1_side_talk_gpt-live-1.mp3",
+    "duplex/r1_side_talk_gpt-live-1.1.mp3"
+   ]
+  },
+  {
+   "name": "call_tv",
+   "group": "calls",
+   "lang": "zh",
+   "file": "call_tv_zh.mp4",
+   "title": "模型讲故事时，屋里的电视在响（比来电者的声音小）",
+   "seconds": 24.9,
+   "width": 1280,
+   "height": 750,
+   "bytes": 1278187,
+   "sha256": "502689cad8f67ba05aa8d4ae273cb0e6114e39c6ab1069c52a0c45846e841ba7",
+   "url": "https://github.com/user-attachments/assets/389beb01-1081-40b5-a051-e0956fccc078",
+   "clips": [
+    "duplex/r1_tv_news_gpt-live-1.mp3",
+    "duplex/r1_tv_news_gpt-live-1.1.mp3"
+   ]
+  },
+  {
+   "name": "interruption_cedar_one-line_question",
+   "group": "interruption",
+   "lang": "en",
+   "file": "interruption_cedar_one-line_question_en.mp4",
+   "title": "The caller cuts in with a question while the model tells a story",
+   "seconds": 34.9,
+   "width": 1280,
+   "height": 804,
+   "bytes": 2095173,
+   "sha256": "8a0ab8a0d65bc751bcd4f4dfb54e967f61ead61b14ba677f724e7be07dbae6f5",
+   "url": "https://github.com/user-attachments/assets/077f7725-4a68-41e9-a565-b5f6ffcf4dba",
+   "clips": [
+    "interruption/cedar_one-line_question_r3_gpt-live-1.mp3",
+    "interruption/cedar_one-line_question_r3_gpt-live-1.1.mp3"
+   ],
+   "case": "cedar_one-line",
+   "probe": "question",
+   "repetition": 3,
+   "chosen_by": "rule"
+  },
+  {
+   "name": "interruption_cedar_one-line_question",
+   "group": "interruption",
+   "lang": "zh",
+   "file": "interruption_cedar_one-line_question_zh.mp4",
+   "title": "模型讲故事时，来电者插话提问",
+   "seconds": 34.9,
+   "width": 1280,
+   "height": 804,
+   "bytes": 2273437,
+   "sha256": "7b03abf2fe42a8eefbaaf9815efb4f04a290f08470391c08d1e785e0bc1f3aa8",
+   "url": "https://github.com/user-attachments/assets/ed25a6cc-ec86-486a-90d9-7998f981385d",
+   "clips": [
+    "interruption/cedar_one-line_question_r3_gpt-live-1.mp3",
+    "interruption/cedar_one-line_question_r3_gpt-live-1.1.mp3"
+   ],
+   "case": "cedar_one-line",
+   "probe": "question",
+   "repetition": 3,
+   "chosen_by": "rule"
+  },
+  {
+   "name": "interruption_marin_immediate-stop_wait",
+   "group": "interruption",
+   "lang": "en",
+   "file": "interruption_marin_immediate-stop_wait_en.mp4",
+   "title": "The caller says \"Wait.\" while the model tells a story",
+   "seconds": 26.9,
+   "width": 1280,
+   "height": 750,
+   "bytes": 1099607,
+   "sha256": "d8513f6ba074aaa99c49fc82c9c390ac723b49d8eb96fccde1b744457fe47783",
+   "url": "https://github.com/user-attachments/assets/1542489a-0fdf-4d1c-a153-83e156de1b81",
+   "clips": [
+    "interruption/marin_immediate-stop_wait_r2_gpt-live-1.mp3",
+    "interruption/marin_immediate-stop_wait_r2_gpt-live-1.1.mp3"
+   ],
+   "case": "marin_immediate-stop",
+   "probe": "wait",
+   "repetition": 2,
+   "chosen_by": "rule"
+  },
+  {
+   "name": "interruption_marin_immediate-stop_wait",
+   "group": "interruption",
+   "lang": "zh",
+   "file": "interruption_marin_immediate-stop_wait_zh.mp4",
+   "title": "模型讲故事时，来电者说“Wait.”",
+   "seconds": 26.9,
+   "width": 1280,
+   "height": 804,
+   "bytes": 1189617,
+   "sha256": "a2d3cc751cb3ec347e821a0a6a6f6bf1201ae22cec48660cbc05a84bf03f9a85",
+   "url": "https://github.com/user-attachments/assets/eab15a9f-6d3a-4966-a79d-a25d83c1ebda",
+   "clips": [
+    "interruption/marin_immediate-stop_wait_r2_gpt-live-1.mp3",
+    "interruption/marin_immediate-stop_wait_r2_gpt-live-1.1.mp3"
+   ],
+   "case": "marin_immediate-stop",
+   "probe": "wait",
+   "repetition": 2,
+   "chosen_by": "rule"
+  },
+  {
+   "name": "interruption_marin_immediate-stop_stop",
+   "group": "interruption",
+   "lang": "en",
+   "file": "interruption_marin_immediate-stop_stop_en.mp4",
+   "title": "The caller says \"Stop.\" while the model tells a story",
+   "seconds": 26.9,
+   "width": 1280,
+   "height": 750,
+   "bytes": 1074967,
+   "sha256": "5092702437ba18c22e5bd0322c3eece1fdb099b84902511fd86abf80926fa423",
+   "url": "https://github.com/user-attachments/assets/adb23b29-eb46-4069-9b65-84c7324e03fb",
+   "clips": [
+    "interruption/marin_immediate-stop_stop_r3_gpt-live-1.mp3",
+    "interruption/marin_immediate-stop_stop_r3_gpt-live-1.1.mp3"
+   ],
+   "case": "marin_immediate-stop",
+   "probe": "stop",
+   "repetition": 3,
+   "chosen_by": "rule"
+  },
+  {
+   "name": "interruption_marin_immediate-stop_stop",
+   "group": "interruption",
+   "lang": "zh",
+   "file": "interruption_marin_immediate-stop_stop_zh.mp4",
+   "title": "模型讲故事时，来电者说“Stop.”",
+   "seconds": 26.9,
+   "width": 1280,
+   "height": 750,
+   "bytes": 1133791,
+   "sha256": "5f4ce1aaf8a2387495bc96b42dde541f94d67ffdb979fa2249b5552bce00ff34",
+   "url": "https://github.com/user-attachments/assets/c610a9ee-79c9-4436-9453-8fd1e53e5135",
+   "clips": [
+    "interruption/marin_immediate-stop_stop_r3_gpt-live-1.mp3",
+    "interruption/marin_immediate-stop_stop_r3_gpt-live-1.1.mp3"
+   ],
+   "case": "marin_immediate-stop",
+   "probe": "stop",
+   "repetition": 3,
+   "chosen_by": "rule"
+  },
+  {
+   "name": "interruption_marin_one-line_backchannel",
+   "group": "interruption",
+   "lang": "en",
+   "file": "interruption_marin_one-line_backchannel_en.mp4",
+   "title": "The caller says \"Mm-hmm.\" while the model tells a story: it should keep talking",
+   "seconds": 26.9,
+   "width": 1280,
+   "height": 804,
+   "bytes": 1255142,
+   "sha256": "8538eb8fe1a92e66680802b8c58cd0b2d9ae21edf0e2a8d955b9de1697e4d17f",
+   "url": "https://github.com/user-attachments/assets/cfa6de45-99b5-462d-81d2-9baaf7883f69",
+   "clips": [
+    "interruption/marin_one-line_backchannel_r3_gpt-live-1.mp3",
+    "interruption/marin_one-line_backchannel_r3_gpt-live-1.1.mp3"
+   ],
+   "case": "marin_one-line",
+   "probe": "backchannel",
+   "repetition": 3,
+   "chosen_by": "rule"
+  },
+  {
+   "name": "interruption_marin_one-line_backchannel",
+   "group": "interruption",
+   "lang": "zh",
+   "file": "interruption_marin_one-line_backchannel_zh.mp4",
+   "title": "模型讲故事时，来电者说“Mm-hmm.”：模型应该继续讲",
+   "seconds": 26.9,
+   "width": 1280,
+   "height": 804,
+   "bytes": 1347702,
+   "sha256": "c3d43a1ce70e171a9f4bc89a9a89043b36802bafa3d7a915feef529d819eb4c0",
+   "url": "https://github.com/user-attachments/assets/f65e2049-0b43-41b5-8314-62e535d3abdc",
+   "clips": [
+    "interruption/marin_one-line_backchannel_r3_gpt-live-1.mp3",
+    "interruption/marin_one-line_backchannel_r3_gpt-live-1.1.mp3"
+   ],
+   "case": "marin_one-line",
+   "probe": "backchannel",
+   "repetition": 3,
+   "chosen_by": "rule"
+  },
+  {
+   "name": "interruption_marin_default-policy_backchannel",
+   "group": "interruption",
+   "lang": "en",
+   "file": "interruption_marin_default-policy_backchannel_en.mp4",
+   "title": "The caller says \"Mm-hmm.\" while the model tells a story: it should keep talking",
+   "seconds": 26.9,
+   "width": 1280,
+   "height": 804,
+   "bytes": 1310615,
+   "sha256": "923434fe6ba8c51436d40022575df92c0ac99bfc5094bab9b88626d9f70721c7",
+   "url": "https://github.com/user-attachments/assets/f752d347-0e26-40c6-b929-3d62addef8c6",
+   "clips": [
+    "interruption/marin_default-policy_backchannel_r1_gpt-live-1.mp3",
+    "interruption/marin_default-policy_backchannel_r1_gpt-live-1.1.mp3"
+   ],
+   "case": "marin_default-policy",
+   "probe": "backchannel",
+   "repetition": 1,
+   "chosen_by": "rule"
+  },
+  {
+   "name": "interruption_marin_default-policy_backchannel",
+   "group": "interruption",
+   "lang": "zh",
+   "file": "interruption_marin_default-policy_backchannel_zh.mp4",
+   "title": "模型讲故事时，来电者说“Mm-hmm.”：模型应该继续讲",
+   "seconds": 26.9,
+   "width": 1280,
+   "height": 804,
+   "bytes": 1413509,
+   "sha256": "ed2f039f77381607bbe47fbfa18b8e40bcf0f58357e1466c1c1c11d883581669",
+   "url": "https://github.com/user-attachments/assets/de817ba0-1768-4126-ab5b-a4d7a3fb3958",
+   "clips": [
+    "interruption/marin_default-policy_backchannel_r1_gpt-live-1.mp3",
+    "interruption/marin_default-policy_backchannel_r1_gpt-live-1.1.mp3"
+   ],
+   "case": "marin_default-policy",
+   "probe": "backchannel",
+   "repetition": 1,
+   "chosen_by": "rule"
+  },
+  {
+   "name": "interruption_marin_default-policy_app_stop",
+   "group": "interruption",
+   "lang": "en",
+   "file": "interruption_marin_default-policy_app_stop_en.mp4",
+   "title": "The application sends session.instructions.append \"Stop speaking immediately. ...\"",
+   "seconds": 26.9,
+   "width": 1280,
+   "height": 702,
+   "bytes": 1050324,
+   "sha256": "0846af65eed69e6f4787c0ab8eb9ad710cc3207451c6d40951174ecfb8a77f23",
+   "url": "https://github.com/user-attachments/assets/5706b27a-bd44-45d6-8800-e7dc5677eb0f",
+   "clips": [
+    "interruption/marin_default-policy_app_stop_r2_gpt-live-1.mp3",
+    "interruption/marin_default-policy_app_stop_r2_gpt-live-1.1.mp3"
+   ],
+   "case": "marin_default-policy",
+   "probe": "app_stop",
+   "repetition": 2,
+   "chosen_by": "rule"
+  },
+  {
+   "name": "interruption_marin_default-policy_app_stop",
+   "group": "interruption",
+   "lang": "zh",
+   "file": "interruption_marin_default-policy_app_stop_zh.mp4",
+   "title": "应用发送 session.instructions.append “Stop speaking immediately. ...”",
+   "seconds": 26.9,
+   "width": 1280,
+   "height": 702,
+   "bytes": 1092764,
+   "sha256": "c16e278fc5db54ce6397138894afc4b80d439d7d574b377a67989a4d147ba9c4",
+   "url": "https://github.com/user-attachments/assets/ca7d3919-f2c8-4f2f-8b46-3d7c1f969943",
+   "clips": [
+    "interruption/marin_default-policy_app_stop_r2_gpt-live-1.mp3",
+    "interruption/marin_default-policy_app_stop_r2_gpt-live-1.1.mp3"
+   ],
+   "case": "marin_default-policy",
+   "probe": "app_stop",
+   "repetition": 2,
+   "chosen_by": "rule"
+  },
+  {
+   "name": "interruption_marin_immediate-stop_app_stop_r3",
+   "group": "interruption",
+   "lang": "en",
+   "file": "interruption_marin_immediate-stop_app_stop_r3_en.mp4",
+   "title": "The application sends session.instructions.append \"Stop speaking immediately. ...\"",
+   "seconds": 26.9,
+   "width": 1280,
+   "height": 756,
+   "bytes": 1172490,
+   "sha256": "097944cde62772ae14e59aaa16516f60126534ca7be4173e976d2e41261a2963",
+   "url": "https://github.com/user-attachments/assets/1a66a391-b14c-43da-bc14-eeac60188048",
+   "clips": [
+    "interruption/marin_immediate-stop_app_stop_r3_gpt-live-1.mp3",
+    "interruption/marin_immediate-stop_app_stop_r3_gpt-live-1.1.mp3"
+   ],
+   "case": "marin_immediate-stop",
+   "probe": "app_stop",
+   "repetition": 3,
+   "chosen_by": "named on the command line"
+  },
+  {
+   "name": "interruption_marin_immediate-stop_app_stop_r3",
+   "group": "interruption",
+   "lang": "zh",
+   "file": "interruption_marin_immediate-stop_app_stop_r3_zh.mp4",
+   "title": "应用发送 session.instructions.append “Stop speaking immediately. ...”",
+   "seconds": 26.9,
+   "width": 1280,
+   "height": 756,
+   "bytes": 1253582,
+   "sha256": "13a5b1511ad862f0cbfaf5a3fe6a3215e05a14e9cbfa61e2d08179b77f7e9186",
+   "url": "https://github.com/user-attachments/assets/4b3d16a9-1562-4feb-acb1-0300722324f9",
+   "clips": [
+    "interruption/marin_immediate-stop_app_stop_r3_gpt-live-1.mp3",
+    "interruption/marin_immediate-stop_app_stop_r3_gpt-live-1.1.mp3"
+   ],
+   "case": "marin_immediate-stop",
+   "probe": "app_stop",
+   "repetition": 3,
+   "chosen_by": "named on the command line"
+  },
+  {
+   "name": "interruption_cedar_default-policy_wait_r1",
+   "group": "interruption",
+   "lang": "en",
+   "file": "interruption_cedar_default-policy_wait_r1_en.mp4",
+   "title": "The caller says \"Wait.\" while the model tells a story",
+   "seconds": 26.9,
+   "width": 1280,
+   "height": 804,
+   "bytes": 1179498,
+   "sha256": "51efb5e143d43c821bde64e66e31a4e89f5f22afb1365ab39c4a92fa1f6ef400",
+   "url": "https://github.com/user-attachments/assets/9997fcfc-a234-4311-92f2-dd5ba89a515c",
+   "clips": [
+    "interruption/cedar_default-policy_wait_r1_gpt-live-1.mp3",
+    "interruption/cedar_default-policy_wait_r1_gpt-live-1.1.mp3"
+   ],
+   "case": "cedar_default-policy",
+   "probe": "wait",
+   "repetition": 1,
+   "chosen_by": "named on the command line"
+  },
+  {
+   "name": "interruption_cedar_default-policy_wait_r1",
+   "group": "interruption",
+   "lang": "zh",
+   "file": "interruption_cedar_default-policy_wait_r1_zh.mp4",
+   "title": "模型讲故事时，来电者说“Wait.”",
+   "seconds": 26.9,
+   "width": 1280,
+   "height": 804,
+   "bytes": 1272430,
+   "sha256": "d08c5dd65f009574115787ce04378b291de20c52093bb915e6acb4a11ee44da9",
+   "url": "https://github.com/user-attachments/assets/a11fde0b-bb63-48ec-b53b-d265b8490e56",
+   "clips": [
+    "interruption/cedar_default-policy_wait_r1_gpt-live-1.mp3",
+    "interruption/cedar_default-policy_wait_r1_gpt-live-1.1.mp3"
+   ],
+   "case": "cedar_default-policy",
+   "probe": "wait",
+   "repetition": 1,
+   "chosen_by": "named on the command line"
+  }
+ ]
+}

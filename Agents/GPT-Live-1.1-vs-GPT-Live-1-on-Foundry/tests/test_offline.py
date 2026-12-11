@@ -103,10 +103,76 @@ class Evidence(unittest.TestCase):
 
     def test_rehearsal_ran_these_scripts(self):
         R = load(RESULTS / "rehearsal.json")
-        here = {p.name: hashlib.sha256(p.read_bytes()).hexdigest() for p in SCRIPTS.glob("*.py")}
-        self.assertEqual(R["scripts_sha256_at_end"], here)
+        for name, sha in R["scripts_sha256_at_end"].items():
+            self.assertEqual(hashlib.sha256((SCRIPTS / name).read_bytes()).hexdigest(), sha, name)
+        # the scripts of the interruption test were written after the rehearsal; class Interruption checks their run
+        later = {p.name for p in SCRIPTS.glob("*.py")} - set(R["scripts_sha256_at_end"])
+        self.assertEqual(later, {"interruption.py", "interruption_analyze.py", "interruption_words.py"})
         last = {s["step"]: s["exit"] for s in R["steps"]}
         self.assertEqual(set(last.values()), {0}, last)
+
+
+class Interruption(unittest.TestCase):
+    """results/interruption.json: its tables follow from its calls, and the run used the scripts of this folder."""
+
+    @classmethod
+    def setUpClass(cls):
+        import interruption
+        import interruption_analyze
+        cls.it, cls.ia = interruption, interruption_analyze
+        cls.I = load(RESULTS / "interruption.json")
+
+    def test_tables_follow_from_the_calls(self):
+        ia, I = self.ia, self.I
+
+        def rows(**want):
+            return [c for c in I["calls"] if all(c[k] == v for k, v in want.items())]
+        for t in I["by_probe"]:
+            head = {"probe": t["probe"], "model": t["model"]}
+            self.assertEqual(head | ia.stats(rows(**head), t["probe"]), t)
+        for t in I["all_calls"]["by_probe"]:
+            head = {"probe": t["probe"], "model": t["model"]}
+            self.assertEqual(head | ia.stats(rows(**head), t["probe"], every=True), t)
+        for key in ("prompt", "voice", "case"):
+            for t in I[f"by_{key}"]:
+                head = {key: t[key], "probe": t["probe"], "model": t["model"]}
+                self.assertEqual(head | ia.stats(rows(**head), t["probe"]), t)
+        for m, t in I["interjections"]["all"].items():
+            both = [c for c in I["calls"] if c["model"] == m and c["probe"] in ("wait", "stop")]
+            self.assertEqual(ia.stats(both, "wait"), t)
+        self.assertEqual(I["calls_total"], len(I["calls"]))
+        self.assertEqual(I["calls_valid"], sum(1 for c in I["calls"] if c["valid"]))
+        self.assertEqual(sum(I["invalid_reasons"].values()), I["calls_total"] - I["calls_valid"])
+
+    def test_run_used_these_scripts(self):
+        def sha(name):
+            return hashlib.sha256((SCRIPTS / name).read_bytes()).hexdigest()
+        self.assertTrue(self.I["runs"])
+        for r in self.I["runs"]:
+            self.assertEqual(r["scripts_sha256"], {n: sha(n) for n in ("gptlive.py", "duplex.py", "interruption.py")})
+        self.assertEqual(self.I["analyzer_sha256"], sha("interruption_analyze.py"))
+
+    def test_instructions_are_the_ones_of_the_script(self):
+        self.assertEqual(self.I["method"]["prompts"], self.it.PROMPTS)
+        self.assertEqual(self.I["method"]["app_stop_content"], self.it.APP_STOP)
+        self.assertEqual(self.I["method"]["voices"], self.it.VOICES)
+
+    def test_other_calls_add_up(self):
+        O = load(RESULTS / "interruption_other_calls.json")
+        parts = (O["first_design"], O["trial_calls"])
+        self.assertEqual(O["calls"], sum(p["calls"] for p in parts))
+        self.assertEqual(O["billed_seconds"], round(sum(p["billed_seconds"] for p in parts), 1))
+        self.assertEqual(O["billed_minutes"], round(O["billed_seconds"] / 60, 1))
+        self.assertEqual(O["usd"], round(O["billed_seconds"] / 60 * O["rate_usd_per_min"], 2))
+        self.assertEqual(O["rate_usd_per_min"], self.I["run_summary"]["rate_usd_per_min"])
+
+    def test_stop_rule(self):
+        def stop(talk):  # the interruption starts at 0 s and 8 s are watched
+            return self.ia.quiet_stop(talk, talk, 0.0, 8.0, self.ia.ACK_MAX_S)
+        self.assertEqual(stop([(-2.0, 2.0), (2.7, 3.1)]), 2.0)              # stops, then says "Okay."
+        self.assertIsNone(stop([(-2.0, 2.0), (2.7, 7.5)]))                   # pauses, then goes on with the story
+        self.assertEqual(stop([(-2.0, 1.0), (1.6, 3.0), (3.6, 3.9)]), 3.0)  # goes on once, then stops
+        self.assertIsNone(stop([(-2.0, 5.5)]))                               # a stop later than 5 s is not seen
 
 
 class Rules(unittest.TestCase):
@@ -163,6 +229,18 @@ class Guards(unittest.TestCase):
         r = run("foundry.py", "preflight")
         self.assertNotEqual(r.returncode, 0)
         self.assertIn("Set the environment variable", r.stderr)
+
+    def test_interruption_scripts_stop_with_a_message(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            r = run("interruption.py", "--reps", "1", GPTLIVE_OUT=tmp)
+            self.assertEqual(r.returncode, 1)
+            self.assertIn("Set GPTLIVE_ACCOUNT", r.stderr)
+            for script, text in (("interruption_analyze.py", "no calls under"),
+                                 ("interruption_words.py", "no question calls under")):
+                r = run(script, GPTLIVE_OUT=tmp)
+                self.assertEqual(r.returncode, 1, script)
+                self.assertIn(text, r.stderr)
+                self.assertIn("run interruption.py first", r.stderr)
 
     def test_figures_skip_a_stage_that_did_not_run(self):
         with tempfile.TemporaryDirectory() as tmp:

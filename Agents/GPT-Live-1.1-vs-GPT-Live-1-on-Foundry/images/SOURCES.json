@@ -1,6 +1,14 @@
 {
  "test-setup-en.png": "original diagram of our test setup, drawn with the official Azure and Microsoft Entra architecture icons",
  "test-setup-zh.png": "the same diagram in Chinese",
+ "interruption-en.png": "original chart drawn from results/interruption.json: when the model stopped after each kind of interruption, one dot per valid call",
+ "interruption-zh.png": "the same chart in Chinese",
+ "interruption-prompts-en.png": "original chart drawn from results/interruption.json: the calls with 'Wait.' and 'Stop.' together, split by the instructions of the session",
+ "interruption-prompts-zh.png": "the same chart in Chinese",
+ "interruption-answer-en.png": "original chart drawn from results/interruption.json: time from the caller's last word to the start of the model's answer after the cut-in question",
+ "interruption-answer-zh.png": "the same chart in Chinese",
+ "pronunciation-en.png": "original chart drawn from results/languages_table.json: pronunciation error of the shipping request by language",
+ "pronunciation-zh.png": "the same chart in Chinese",
  "icons": {
   "packages": [
    {

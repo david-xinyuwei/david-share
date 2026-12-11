@@ -922,5 +922,181 @@
   "kbps": 40,
   "bytes": 478484,
   "sha256": "d868b37aa86a68ae41faedcab4d28d3ef6b80664e702c1fbb4e99e6e5b6d8016"
+ },
+ {
+  "file": "interruption/cedar_one-line_question_r3_gpt-live-1.mp3",
+  "label": "interruption cedar_one-line question r3 gpt-live-1",
+  "source": "interruption/cedar_one-line/question/gpt-live-1__r3/conversation_stereo.wav",
+  "segment": "7.8-23.8 s",
+  "seconds": 16.0,
+  "channels": 2,
+  "kbps": 48,
+  "bytes": 96548,
+  "sha256": "021c6fb96dc94a67e07cc505670f9b49122c74ecbd4c5667ed70c3fc62cdde70"
+ },
+ {
+  "file": "interruption/cedar_one-line_question_r3_gpt-live-1.1.mp3",
+  "label": "interruption cedar_one-line question r3 gpt-live-1.1",
+  "source": "interruption/cedar_one-line/question/gpt-live-1.1__r3/conversation_stereo.wav",
+  "segment": "8.4-24.4 s",
+  "seconds": 16.0,
+  "channels": 2,
+  "kbps": 48,
+  "bytes": 96548,
+  "sha256": "a8ceb632d3d956169d2ea10f474bd16e7dd24b7004f65e80e5dcea127f9f1797"
+ },
+ {
+  "file": "interruption/marin_immediate-stop_wait_r2_gpt-live-1.mp3",
+  "label": "interruption marin_immediate-stop wait r2 gpt-live-1",
+  "source": "interruption/marin_immediate-stop/wait/gpt-live-1__r2/conversation_stereo.wav",
+  "segment": "7.5-19.5 s",
+  "seconds": 12.0,
+  "channels": 2,
+  "kbps": 48,
+  "bytes": 72500,
+  "sha256": "774fb755b4baf59906e581f8ffc2aee92db35d39cff1d84e6145a0a246aefc1a"
+ },
+ {
+  "file": "interruption/marin_immediate-stop_wait_r2_gpt-live-1.1.mp3",
+  "label": "interruption marin_immediate-stop wait r2 gpt-live-1.1",
+  "source": "interruption/marin_immediate-stop/wait/gpt-live-1.1__r2/conversation_stereo.wav",
+  "segment": "8.2-20.2 s",
+  "seconds": 12.0,
+  "channels": 2,
+  "kbps": 48,
+  "bytes": 72500,
+  "sha256": "21815c84eea89287ba40a965337c598f1d7192789656f368d013dd22520d9123"
+ },
+ {
+  "file": "interruption/marin_immediate-stop_stop_r3_gpt-live-1.mp3",
+  "label": "interruption marin_immediate-stop stop r3 gpt-live-1",
+  "source": "interruption/marin_immediate-stop/stop/gpt-live-1__r3/conversation_stereo.wav",
+  "segment": "6.7-18.7 s",
+  "seconds": 12.0,
+  "channels": 2,
+  "kbps": 48,
+  "bytes": 72500,
+  "sha256": "9370856e6047082f80ca70693d2b924456a07510b4cf1b113401347bdc4a2432"
+ },
+ {
+  "file": "interruption/marin_immediate-stop_stop_r3_gpt-live-1.1.mp3",
+  "label": "interruption marin_immediate-stop stop r3 gpt-live-1.1",
+  "source": "interruption/marin_immediate-stop/stop/gpt-live-1.1__r3/conversation_stereo.wav",
+  "segment": "7.8-19.8 s",
+  "seconds": 12.0,
+  "channels": 2,
+  "kbps": 48,
+  "bytes": 72500,
+  "sha256": "a468de49b7bb635ffe7a73d8671cade48e6f02e46bfaa3703916e4f6f1d1d176"
+ },
+ {
+  "file": "interruption/marin_one-line_backchannel_r3_gpt-live-1.mp3",
+  "label": "interruption marin_one-line backchannel r3 gpt-live-1",
+  "source": "interruption/marin_one-line/backchannel/gpt-live-1__r3/conversation_stereo.wav",
+  "segment": "6.9-18.9 s",
+  "seconds": 12.0,
+  "channels": 2,
+  "kbps": 48,
+  "bytes": 72500,
+  "sha256": "8ce237c3ca06c13705032038cbe168d22ad476289cd50fe7842834f2a2af38c4"
+ },
+ {
+  "file": "interruption/marin_one-line_backchannel_r3_gpt-live-1.1.mp3",
+  "label": "interruption marin_one-line backchannel r3 gpt-live-1.1",
+  "source": "interruption/marin_one-line/backchannel/gpt-live-1.1__r3/conversation_stereo.wav",
+  "segment": "8.1-20.1 s",
+  "seconds": 12.0,
+  "channels": 2,
+  "kbps": 48,
+  "bytes": 72500,
+  "sha256": "d7b6e42c3e0a92d10be67d73d97ed6f67b880ae3b7ba433804f2fa5f2c4f326f"
+ },
+ {
+  "file": "interruption/marin_default-policy_backchannel_r1_gpt-live-1.mp3",
+  "label": "interruption marin_default-policy backchannel r1 gpt-live-1",
+  "source": "interruption/marin_default-policy/backchannel/gpt-live-1__r1/conversation_stereo.wav",
+  "segment": "7.4-19.4 s",
+  "seconds": 12.0,
+  "channels": 2,
+  "kbps": 48,
+  "bytes": 72500,
+  "sha256": "5f3a47418234e18fac4a931718e20ed93faff121a1d7af70a9a64e68962278b7"
+ },
+ {
+  "file": "interruption/marin_default-policy_backchannel_r1_gpt-live-1.1.mp3",
+  "label": "interruption marin_default-policy backchannel r1 gpt-live-1.1",
+  "source": "interruption/marin_default-policy/backchannel/gpt-live-1.1__r1/conversation_stereo.wav",
+  "segment": "8.9-20.9 s",
+  "seconds": 12.0,
+  "channels": 2,
+  "kbps": 48,
+  "bytes": 72500,
+  "sha256": "9e7551a2471bde9093ca6583016f988c3671075886da58e1dcf4ae1dd7342c4c"
+ },
+ {
+  "file": "interruption/marin_default-policy_app_stop_r2_gpt-live-1.mp3",
+  "label": "interruption marin_default-policy app_stop r2 gpt-live-1",
+  "source": "interruption/marin_default-policy/app_stop/gpt-live-1__r2/conversation_stereo.wav",
+  "segment": "7.5-19.5 s",
+  "seconds": 12.0,
+  "channels": 2,
+  "kbps": 48,
+  "bytes": 72500,
+  "sha256": "09e29e47352f4a687cfeec0f50d2fd7eb8b509da628190d6deeb21b0509d2c1e"
+ },
+ {
+  "file": "interruption/marin_default-policy_app_stop_r2_gpt-live-1.1.mp3",
+  "label": "interruption marin_default-policy app_stop r2 gpt-live-1.1",
+  "source": "interruption/marin_default-policy/app_stop/gpt-live-1.1__r2/conversation_stereo.wav",
+  "segment": "8.3-20.3 s",
+  "seconds": 12.0,
+  "channels": 2,
+  "kbps": 48,
+  "bytes": 72500,
+  "sha256": "f56d46f6ad154a1f9bc6cf06c78313b4848d16e09d1cd0718b6ad040b07ec1d5"
+ },
+ {
+  "file": "interruption/marin_immediate-stop_app_stop_r3_gpt-live-1.mp3",
+  "label": "interruption marin_immediate-stop app_stop r3 gpt-live-1",
+  "source": "interruption/marin_immediate-stop/app_stop/gpt-live-1__r3/conversation_stereo.wav",
+  "segment": "7.6-19.6 s",
+  "seconds": 12.0,
+  "channels": 2,
+  "kbps": 48,
+  "bytes": 72500,
+  "sha256": "776bfd9b2004ffbaefc2caa48afd7358cd90abfe3706a5f4bf157843d4aa4aad"
+ },
+ {
+  "file": "interruption/marin_immediate-stop_app_stop_r3_gpt-live-1.1.mp3",
+  "label": "interruption marin_immediate-stop app_stop r3 gpt-live-1.1",
+  "source": "interruption/marin_immediate-stop/app_stop/gpt-live-1.1__r3/conversation_stereo.wav",
+  "segment": "8.7-20.7 s",
+  "seconds": 12.0,
+  "channels": 2,
+  "kbps": 48,
+  "bytes": 72500,
+  "sha256": "c1ab1f6575e29203198f925ea6df2729ec6e206a68482dd77f3e9f5f6cb42d4f"
+ },
+ {
+  "file": "interruption/cedar_default-policy_wait_r1_gpt-live-1.mp3",
+  "label": "interruption cedar_default-policy wait r1 gpt-live-1",
+  "source": "interruption/cedar_default-policy/wait/gpt-live-1__r1/conversation_stereo.wav",
+  "segment": "7.3-19.3 s",
+  "seconds": 12.0,
+  "channels": 2,
+  "kbps": 48,
+  "bytes": 72500,
+  "sha256": "f85b8a3317a099bc5b32cc92de0e20bbd8cd324a84de5a44ddd49d91becb5162"
+ },
+ {
+  "file": "interruption/cedar_default-policy_wait_r1_gpt-live-1.1.mp3",
+  "label": "interruption cedar_default-policy wait r1 gpt-live-1.1",
+  "source": "interruption/cedar_default-policy/wait/gpt-live-1.1__r1/conversation_stereo.wav",
+  "segment": "7.8-19.8 s",
+  "seconds": 12.0,
+  "channels": 2,
+  "kbps": 48,
+  "bytes": 72500,
+  "sha256": "fabf123445a6aad88311047881a52df5b25dce065eef13828639d4aa93054a56"
  }
 ]

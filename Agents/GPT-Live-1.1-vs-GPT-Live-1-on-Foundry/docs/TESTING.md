@@ -13,8 +13,11 @@
 | [`scripts/duplex_analyze.py`](../scripts/duplex_analyze.py) | turns one call's timeline and audio into the metrics of result 6 | no |
 | [`scripts/analyze_languages.py`](../scripts/analyze_languages.py) | the per-language table of result 2 and the paired comparison, `languages_table.json` | no |
 | [`scripts/report_figures.py`](../scripts/report_figures.py) | every number the README quotes, `report_figures.json`, from the records, `summary.json` and `languages_table.json`; a stage without a record is left out and named under `stages_missing` | no |
+| [`scripts/interruption.py`](../scripts/interruption.py) | the interruption test of result 7: for each voice and each set of instructions, pairs of calls (one per model, at the same moment) in which the caller asks for a story and one thing cuts in; writes the events and both sides' audio of every call to `$GPTLIVE_OUT/interruption/` | yes |
+| [`scripts/interruption_words.py`](../scripts/interruption_words.py) | sends the model's audio of each call with the cut-in question to Azure Speech fast transcription and stores the time of every word in that call's folder | yes |
+| [`scripts/interruption_analyze.py`](../scripts/interruption_analyze.py) | reads the recording and the events of every interruption call, applies the rules of result 7 and writes `interruption.json` | no |
 
-Every script reads its settings from environment variables (README, step 2), writes into `$GPTLIVE_OUT` and leaves an existing stage record in place: to run a stage again, use a new output folder.
+Every script reads its settings from environment variables (README, step 2), writes into `$GPTLIVE_OUT` and leaves an existing stage record in place: to run a stage again, use a new output folder. `interruption.py` can be started again in the same folder: it skips the pairs of calls it has finished.
 
 ## The offline tests
 
@@ -34,7 +37,12 @@ python -m unittest discover -s tests
 | `Evidence.test_audio_clips_match_their_hashes` | every clip of `media/clips.json` exists with its size and SHA-256, and no other MP3 is in `media/` |
 | `Evidence.test_judgement_quotes_are_in_the_records` | every quote of `duplex_judgement.json` is in the field of `duplex.json` it names, for each of the 6 calls |
 | `Evidence.test_billed_seconds_add_up` | the billed seconds per stage add up to the totals, and the cost equals seconds ÷ 60 × the rate |
-| `Evidence.test_rehearsal_ran_these_scripts` | every script in `scripts/` has the SHA-256 that `results/rehearsal.json` recorded at the end of the rehearsal, and the last run of every rehearsal step exited with code 0 |
+| `Evidence.test_rehearsal_ran_these_scripts` | every script that `results/rehearsal.json` recorded at the end of the rehearsal has the same SHA-256 in `scripts/`, the only scripts written after it are the three of the interruption test, and the last run of every rehearsal step exited with code 0 |
+| `Interruption.test_tables_follow_from_the_calls` | every table of `results/interruption.json` (by interruption, by instructions, by voice, by combination, with and without the calls left out) is what `interruption_analyze.py` computes from the calls listed in the same file |
+| `Interruption.test_run_used_these_scripts` | the scripts that made the calls and the script that analysed them have the SHA-256 recorded in `results/interruption.json` |
+| `Interruption.test_instructions_are_the_ones_of_the_script` | the three sets of instructions, the application's instruction and the voices in the record are the constants of `interruption.py` |
+| `Interruption.test_other_calls_add_up` | in `results/interruption_other_calls.json`, the calls that are in none of the numbers, their parts add up to the totals and the cost equals seconds ÷ 60 × the rate of the run |
+| `Interruption.test_stop_rule` | the stop rule of result 7: an "Okay." after stopping still counts as stopped, a pause followed by more of the story does not, and a stop later than 5 s is not seen |
 | `Rules.test_character_error_rate` | the CER ignores case, spaces and punctuation and counts Chinese characters one by one: 巴里 for 巴黎 is 0.5 |
 | `Rules.test_voiced_windows` | silence has no speech window and a 1 kHz tone at amplitude 1000 is speech in every window |
 | `Rules.test_backend_answer_check` | the 391 check accepts "391" and "three hundred ninety-one" and rejects "three hundred and nineteen" |
@@ -42,9 +50,10 @@ python -m unittest discover -s tests
 | `Rules.test_closed_usage` | the billed seconds of a call come from `session.closed`, not from `session.usage.updated` |
 | `Rules.test_stage_refuses_to_overwrite` | a stage stops when its record already exists |
 | `Guards.test_scripts_stop_without_their_variables` | `ab_run.py` and `foundry.py` stop with the README's message when their variables are missing |
+| `Guards.test_interruption_scripts_stop_with_a_message` | `interruption.py` stops without `GPTLIVE_ACCOUNT`, and the two other interruption scripts stop when there are no calls, each with the README's message |
 | `Guards.test_figures_skip_a_stage_that_did_not_run` | `report_figures.py` runs without `delegation.json`, names the missing stage and leaves it out of the billed seconds |
 | `Guards.test_no_local_paths_or_secrets` | no text file holds a local user path, a subscription resource ID, a storage key or an API key |
 
 ## What the tests do not cover
 
-They test the scripts' rules and the published records, not GPT-Live: whether the models behave as in the records is checked only by running the stages again. They do not create Azure resources, do not judge audio by ear and do not check the clips' content against the sessions they come from, which are not published. The rehearsal of the steps on 10 December 2026 is recorded in [`docs/RESULTS.md`](RESULTS.md#the-rehearsal).
+They test the scripts' rules and the published records, not GPT-Live: whether the models behave as in the records is checked only by running the stages again. They do not create Azure resources, do not judge audio by ear and do not check the clips' content against the sessions they come from, which are not published. For the interruption test, the measurements of each call in `results/interruption.json` come from recordings that are not published; the tests check that the tables follow from those measurements, not the measurements themselves. The rehearsal of the steps on 10 December 2026 is recorded in [`docs/RESULTS.md`](RESULTS.md#the-rehearsal).

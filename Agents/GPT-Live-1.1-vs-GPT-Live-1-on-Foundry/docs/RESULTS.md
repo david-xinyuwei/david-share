@@ -2,7 +2,7 @@
 
 [Back to the README](../README.md) · [中文](RESULTS_CN.md)
 
-This page holds what the [README](../README.md) summarizes: the setup, the method, every session with its outcome and the model's words, when each stage ran, the rehearsal of the steps and all 84 audio clips. Every table is generated from the record files in [`../results/`](../results/).
+This page holds what the [README](../README.md) summarizes: the setup, the method, every session with its outcome and the model's words, when each stage ran, the rehearsal of the steps and every video cut from the recorded sessions. A video plays on this page, with sound. Every table is generated from the record files in [`../results/`](../results/).
 
 ## Test setup
 
@@ -16,6 +16,8 @@ This page holds what the [README](../README.md) summarizes: the setup, the metho
 | Speech | text to speech and fast transcription (`api-version=2025-10-15`) on the same resource; a second Speech resource in Southeast Asia for the answers the first did not transcribe |
 | Client | a Windows 11 virtual machine in Japan East, Python 3.13.17, aiohttp 3.14.3, over the internet |
 | Endpoint | `wss://<foundry-account>.openai.azure.com/openai/v1/live/sessions` |
+
+The interruption test of [result 7](#result-7-interruption) ran from the same client against a second Foundry resource in Canada Central, the one that [the rehearsal](#the-rehearsal) of the README steps created: `gpt-live-1` version `2026-09-10` and `gpt-live-1.1` version `2026-11-19`, Global Standard, capacity 1 each, key sign-in off. It uses no backend deployment.
 
 The Foundry model catalog for Canada Central, read with `az cognitiveservices model list` on the same day ([`results/catalog_canadacentral.json`](../results/catalog_canadacentral.json)):
 
@@ -57,6 +59,7 @@ The Foundry model catalog for Canada Central, read with `az cognitiveservices mo
 | Tools | 10 tool cases and a Decisions question, once each | 7 of 8 tool calls worked | 8 of 8 | [`tools.json`](../results/tools.json) |
 | Billing | 3 s and 10 s of silence | 3 s and 11 s | 3 s and 10 s | [`billing.json`](../results/billing.json) |
 | Calls | the scripted call, 3 times | see [result 6](#result-6-calls) | see [result 6](#result-6-calls) | [`duplex.json`](../results/duplex.json) |
+| Interruption test, 10 to 11 December | one interruption per call: 5 kinds, 2 voices, 3 sets of instructions, 5 times each, 150 calls | see [result 7](#result-7-interruption) | see [result 7](#result-7-interruption) | [`interruption.json`](../results/interruption.json) |
 
 ## Result 1: voices
 
@@ -110,24 +113,42 @@ Every name and form sent as `audio.output.voice`. "In the guide's voice table" r
 
 The answers of the 16 voices to "What is the capital of France?" in their language:
 
-| Voice | Language | gpt-live-1 said |  | gpt-live-1.1 said |  |
-|---|---|---|---|---|---|
-| `brise` | French | Paris. C'est Paris. La capitale de la France est Paris. | [listen](https://cdn.jsdelivr.net/gh/david-xinyuwei/david-share@dd4090f27a2c6c9ced2c15de62e73699c7883b8c/Agents/GPT-Live-1.1-vs-GPT-Live-1-on-Foundry/media/voices/brise_gpt-live-1.mp3) (5.3 s) | Paris. Paris. La capitale de la France est Paris. | [listen](https://cdn.jsdelivr.net/gh/david-xinyuwei/david-share@dd4090f27a2c6c9ced2c15de62e73699c7883b8c/Agents/GPT-Live-1.1-vs-GPT-Live-1-on-Foundry/media/voices/brise_gpt-live-1.1.mp3) (5.9 s) |
-| `calandria` | Spanish | París. La capital de Francia es París. | [listen](https://cdn.jsdelivr.net/gh/david-xinyuwei/david-share@dd4090f27a2c6c9ced2c15de62e73699c7883b8c/Agents/GPT-Live-1.1-vs-GPT-Live-1-on-Foundry/media/voices/calandria_gpt-live-1.mp3) (5.0 s) | París. La capital de Francia. París. París. | [listen](https://cdn.jsdelivr.net/gh/david-xinyuwei/david-share@dd4090f27a2c6c9ced2c15de62e73699c7883b8c/Agents/GPT-Live-1.1-vs-GPT-Live-1-on-Foundry/media/voices/calandria_gpt-live-1.1.mp3) (6.5 s) |
-| `compas` | Spanish | París. En el norte de Francia, a orillas del río Sena. | [listen](https://cdn.jsdelivr.net/gh/david-xinyuwei/david-share@dd4090f27a2c6c9ced2c15de62e73699c7883b8c/Agents/GPT-Live-1.1-vs-GPT-Live-1-on-Foundry/media/voices/compas_gpt-live-1.mp3) (5.6 s) | París. La capital de Francia es París. | [listen](https://cdn.jsdelivr.net/gh/david-xinyuwei/david-share@dd4090f27a2c6c9ced2c15de62e73699c7883b8c/Agents/GPT-Live-1.1-vs-GPT-Live-1-on-Foundry/media/voices/compas_gpt-live-1.1.mp3) (4.8 s) |
-| `destello` | Spanish | París. París, la capital de Francia, es conocida por su historia, su arte y monumentos icónicos como la Torre Eiffel y el Museo del Louvre. | [listen](https://cdn.jsdelivr.net/gh/david-xinyuwei/david-share@dd4090f27a2c6c9ced2c15de62e73699c7883b8c/Agents/GPT-Live-1.1-vs-GPT-Live-1-on-Foundry/media/voices/destello_gpt-live-1.mp3) (10.4 s) | París. París. La capital de Francia es París. | [listen](https://cdn.jsdelivr.net/gh/david-xinyuwei/david-share@dd4090f27a2c6c9ced2c15de62e73699c7883b8c/Agents/GPT-Live-1.1-vs-GPT-Live-1-on-Foundry/media/voices/destello_gpt-live-1.1.mp3) (6.4 s) |
-| `flitz` | German | Paris. Paris ist die Hauptstadt Frankreichs. | [listen](https://cdn.jsdelivr.net/gh/david-xinyuwei/david-share@dd4090f27a2c6c9ced2c15de62e73699c7883b8c/Agents/GPT-Live-1.1-vs-GPT-Live-1-on-Foundry/media/voices/flitz_gpt-live-1.mp3) (4.9 s) | Paris. Paris. Die Hauptstadt von Frankreich ist Paris. | [listen](https://cdn.jsdelivr.net/gh/david-xinyuwei/david-share@dd4090f27a2c6c9ced2c15de62e73699c7883b8c/Agents/GPT-Live-1.1-vs-GPT-Live-1-on-Foundry/media/voices/flitz_gpt-live-1.1.mp3) (6.9 s) |
-| `halo` | English | Paris. The capital of France is Paris. | [listen](https://cdn.jsdelivr.net/gh/david-xinyuwei/david-share@dd4090f27a2c6c9ced2c15de62e73699c7883b8c/Agents/GPT-Live-1.1-vs-GPT-Live-1-on-Foundry/media/voices/halo_gpt-live-1.mp3) (5.1 s) | Paris. Paris. Paris is the capital. You’re welcome. | [listen](https://cdn.jsdelivr.net/gh/david-xinyuwei/david-share@dd4090f27a2c6c9ced2c15de62e73699c7883b8c/Agents/GPT-Live-1.1-vs-GPT-Live-1-on-Foundry/media/voices/halo_gpt-live-1.1.mp3) (6.8 s) |
-| `harema` | Japanese | パリです。どの文章の何を見て答えればいいか、もう少し詳しく教えてくれますか? | [listen](https://cdn.jsdelivr.net/gh/david-xinyuwei/david-share@dd4090f27a2c6c9ced2c15de62e73699c7883b8c/Agents/GPT-Live-1.1-vs-GPT-Live-1-on-Foundry/media/voices/harema_gpt-live-1.mp3) (9.8 s) | パリです。はい、じゃあ日本語でお答えしますね。 | [listen](https://cdn.jsdelivr.net/gh/david-xinyuwei/david-share@dd4090f27a2c6c9ced2c15de62e73699c7883b8c/Agents/GPT-Live-1.1-vs-GPT-Live-1-on-Foundry/media/voices/harema_gpt-live-1.1.mp3) (5.7 s) |
-| `hornero` | Spanish | París. Parí s. | [listen](https://cdn.jsdelivr.net/gh/david-xinyuwei/david-share@dd4090f27a2c6c9ced2c15de62e73699c7883b8c/Agents/GPT-Live-1.1-vs-GPT-Live-1-on-Foundry/media/voices/hornero_gpt-live-1.mp3) (3.7 s) | París. París. París. | [listen](https://cdn.jsdelivr.net/gh/david-xinyuwei/david-share@dd4090f27a2c6c9ced2c15de62e73699c7883b8c/Agents/GPT-Live-1.1-vs-GPT-Live-1-on-Foundry/media/voices/hornero_gpt-live-1.1.mp3) (4.6 s) |
-| `juni` | German | Paris. Alles klar, ich antworte dir ab jetzt in genau einem Satz. | [listen](https://cdn.jsdelivr.net/gh/david-xinyuwei/david-share@dd4090f27a2c6c9ced2c15de62e73699c7883b8c/Agents/GPT-Live-1.1-vs-GPT-Live-1-on-Foundry/media/voices/juni_gpt-live-1.mp3) (7.1 s) | Paris. Paris. Die Hauptstadt von Frankreich ist Paris. | [listen](https://cdn.jsdelivr.net/gh/david-xinyuwei/david-share@dd4090f27a2c6c9ced2c15de62e73699c7883b8c/Agents/GPT-Live-1.1-vs-GPT-Live-1-on-Foundry/media/voices/juni_gpt-live-1.1.mp3) (6.7 s) |
-| `luciernaga` | Spanish | Es París. París. Par�s. La capital de Francia es París. | [listen](https://cdn.jsdelivr.net/gh/david-xinyuwei/david-share@dd4090f27a2c6c9ced2c15de62e73699c7883b8c/Agents/GPT-Live-1.1-vs-GPT-Live-1-on-Foundry/media/voices/luciernaga_gpt-live-1.mp3) (6.0 s) | París. París. La capital de Francia es París. | [listen](https://cdn.jsdelivr.net/gh/david-xinyuwei/david-share@dd4090f27a2c6c9ced2c15de62e73699c7883b8c/Agents/GPT-Live-1.1-vs-GPT-Live-1-on-Foundry/media/voices/luciernaga_gpt-live-1.1.mp3) (5.6 s) |
-| `nira` | Hindi | पेरिस. बोलो. ठीक है. फ्रांस की राजधानी पेरिस है, जो देश का सबसे बड़ा शहर और सांस्कृतिक केंद्र भी है. | [listen](https://cdn.jsdelivr.net/gh/david-xinyuwei/david-share@dd4090f27a2c6c9ced2c15de62e73699c7883b8c/Agents/GPT-Live-1.1-vs-GPT-Live-1-on-Foundry/media/voices/nira_gpt-live-1.mp3) (10.0 s) | पेरिस। फ्रांस की राजधानी पेरिस है। | [listen](https://cdn.jsdelivr.net/gh/david-xinyuwei/david-share@dd4090f27a2c6c9ced2c15de62e73699c7883b8c/Agents/GPT-Live-1.1-vs-GPT-Live-1-on-Foundry/media/voices/nira_gpt-live-1.1.mp3) (5.5 s) |
-| `noeul` | Korean | 파리입니다.프랑스의 수도는프랑스의 수도는 파리입니다. | [listen](https://cdn.jsdelivr.net/gh/david-xinyuwei/david-share@dd4090f27a2c6c9ced2c15de62e73699c7883b8c/Agents/GPT-Live-1.1-vs-GPT-Live-1-on-Foundry/media/voices/noeul_gpt-live-1.mp3) (5.8 s) | 파리예요. 프랑스의 수도는 파리입니다. 프랑스의 수도는 파리입니다. | [listen](https://cdn.jsdelivr.net/gh/david-xinyuwei/david-share@dd4090f27a2c6c9ced2c15de62e73699c7883b8c/Agents/GPT-Live-1.1-vs-GPT-Live-1-on-Foundry/media/voices/noeul_gpt-live-1.1.mp3) (7.7 s) |
-| `nuri` | German | Paris. Die Hauptstadt von Frankreich ist Paris. | [listen](https://cdn.jsdelivr.net/gh/david-xinyuwei/david-share@dd4090f27a2c6c9ced2c15de62e73699c7883b8c/Agents/GPT-Live-1.1-vs-GPT-Live-1-on-Foundry/media/voices/nuri_gpt-live-1.mp3) (4.8 s) | Paris. Paris. | [listen](https://cdn.jsdelivr.net/gh/david-xinyuwei/david-share@dd4090f27a2c6c9ced2c15de62e73699c7883b8c/Agents/GPT-Live-1.1-vs-GPT-Live-1-on-Foundry/media/voices/nuri_gpt-live-1.1.mp3) (3.8 s) |
-| `pearl` | English | Paris.Paris.Paris is the capital of France. | [listen](https://cdn.jsdelivr.net/gh/david-xinyuwei/david-share@dd4090f27a2c6c9ced2c15de62e73699c7883b8c/Agents/GPT-Live-1.1-vs-GPT-Live-1-on-Foundry/media/voices/pearl_gpt-live-1.mp3) (5.8 s) | Paris. Paris. The capital of France is Paris. | [listen](https://cdn.jsdelivr.net/gh/david-xinyuwei/david-share@dd4090f27a2c6c9ced2c15de62e73699c7883b8c/Agents/GPT-Live-1.1-vs-GPT-Live-1-on-Foundry/media/voices/pearl_gpt-live-1.1.mp3) (6.6 s) |
-| `shida` | Japanese | パリです。パリです。パリです。パリです。 | [listen](https://cdn.jsdelivr.net/gh/david-xinyuwei/david-share@dd4090f27a2c6c9ced2c15de62e73699c7883b8c/Agents/GPT-Live-1.1-vs-GPT-Live-1-on-Foundry/media/voices/shida_gpt-live-1.mp3) (6.6 s) | パリです。フランスの首都フランスの首都はパリです。 | [listen](https://cdn.jsdelivr.net/gh/david-xinyuwei/david-share@dd4090f27a2c6c9ced2c15de62e73699c7883b8c/Agents/GPT-Live-1.1-vs-GPT-Live-1-on-Foundry/media/voices/shida_gpt-live-1.1.mp3) (5.9 s) |
-| `sillage` | French | Paris. Paris. La capitale de la France est Paris. | [listen](https://cdn.jsdelivr.net/gh/david-xinyuwei/david-share@dd4090f27a2c6c9ced2c15de62e73699c7883b8c/Agents/GPT-Live-1.1-vs-GPT-Live-1-on-Foundry/media/voices/sillage_gpt-live-1.mp3) (5.1 s) | Paris. Paris. La capitale de la France est Paris. | [listen](https://cdn.jsdelivr.net/gh/david-xinyuwei/david-share@dd4090f27a2c6c9ced2c15de62e73699c7883b8c/Agents/GPT-Live-1.1-vs-GPT-Live-1-on-Foundry/media/voices/sillage_gpt-live-1.1.mp3) (5.6 s) |
+| Voice | Language | gpt-live-1 said (its own transcript) | gpt-live-1.1 said (its own transcript) |
+|---|---|---|---|
+| `brise` | French | Paris. C'est Paris. La capitale de la France est Paris. | Paris. Paris. La capitale de la France est Paris. |
+| `calandria` | Spanish | París. La capital de Francia es París. | París. La capital de Francia. París. París. |
+| `compas` | Spanish | París. En el norte de Francia, a orillas del río Sena. | París. La capital de Francia es París. |
+| `destello` | Spanish | París. París, la capital de Francia, es conocida por su historia, su arte y monumentos icónicos como la Torre Eiffel y el Museo del Louvre. | París. París. La capital de Francia es París. |
+| `flitz` | German | Paris. Paris ist die Hauptstadt Frankreichs. | Paris. Paris. Die Hauptstadt von Frankreich ist Paris. |
+| `halo` | English | Paris. The capital of France is Paris. | Paris. Paris. Paris is the capital. You’re welcome. |
+| `harema` | Japanese | パリです。どの文章の何を見て答えればいいか、もう少し詳しく教えてくれますか? | パリです。はい、じゃあ日本語でお答えしますね。 |
+| `hornero` | Spanish | París. Parí s. | París. París. París. |
+| `juni` | German | Paris. Alles klar, ich antworte dir ab jetzt in genau einem Satz. | Paris. Paris. Die Hauptstadt von Frankreich ist Paris. |
+| `luciernaga` | Spanish | Es París. París. Par�s. La capital de Francia es París. | París. París. La capital de Francia es París. |
+| `nira` | Hindi | पेरिस. बोलो. ठीक है. फ्रांस की राजधानी पेरिस है, जो देश का सबसे बड़ा शहर और सांस्कृतिक केंद्र भी है. | पेरिस। फ्रांस की राजधानी पेरिस है। |
+| `noeul` | Korean | 파리입니다.프랑스의 수도는프랑스의 수도는 파리입니다. | 파리예요. 프랑스의 수도는 파리입니다. 프랑스의 수도는 파리입니다. |
+| `nuri` | German | Paris. Die Hauptstadt von Frankreich ist Paris. | Paris. Paris. |
+| `pearl` | English | Paris.Paris.Paris is the capital of France. | Paris. Paris. The capital of France is Paris. |
+| `shida` | Japanese | パリです。パリです。パリです。パリです。 | パリです。フランスの首都フランスの首都はパリです。 |
+| `sillage` | French | Paris. Paris. La capitale de la France est Paris. | Paris. Paris. La capitale de la France est Paris. |
+
+The same 32 answers as videos, two voices per video, gpt-live-1 before gpt-live-1.1; the text is the model's own transcript:
+
+https://github.com/user-attachments/assets/5eb36285-c7c0-449c-a1e2-0ec18e56eb81
+
+https://github.com/user-attachments/assets/d769a90f-e690-4db5-923b-e0c36d74e397
+
+https://github.com/user-attachments/assets/7696b3ee-16ac-414c-beaf-d4b0403e19e7
+
+https://github.com/user-attachments/assets/5309ca67-346e-4df8-bd7a-62e8c0b1c664
+
+https://github.com/user-attachments/assets/a689bb93-5d88-4720-b53f-5ced6249f112
+
+https://github.com/user-attachments/assets/efaac6e7-02b9-4e1c-a9fa-65eefc4fd143
+
+https://github.com/user-attachments/assets/c129c7d0-018d-4477-b3af-3237ffbe788d
+
+https://github.com/user-attachments/assets/48215b8a-2bba-4fe2-8c3f-801e619f14ac
 
 ## Result 2: languages
 
@@ -167,6 +188,22 @@ Mandarin, the capital question: the model's transcript and a fast transcription 
 | gpt-live-1.1 | 1 | 巴黎。法国的首都是巴黎。 | 巴黎，法国的首都是巴黎。 | 0.0 |
 | gpt-live-1.1 | 2 | 巴黎。法国的首都是巴黎。 | 巴黎，法国的首都是巴黎。 | 0.0 |
 | gpt-live-1.1 | 3 | 巴黎。法国的首都是巴黎。 | 巴黎，法国的首都是巴黎。 | 0.0 |
+
+Run 2 of the Mandarin capital question as a video:
+
+https://github.com/user-attachments/assets/7e7d70ef-6ed7-49be-ba1c-f96f10b1d8d5
+
+The shipping request in the 10 languages, two languages per video: the caller, then run 1 of each model. The note under an answer says whether a transcription of that audio heard the words of the model's transcript:
+
+https://github.com/user-attachments/assets/59e226d4-6c34-445a-bcdf-c1d7d6c9d651
+
+https://github.com/user-attachments/assets/856cbc54-90cf-463a-a74a-67648a57cde9
+
+https://github.com/user-attachments/assets/f37d48d8-af05-452a-aca0-199cd09516e0
+
+https://github.com/user-attachments/assets/e0922774-03cc-4baa-ad22-323f64ad5e5d
+
+https://github.com/user-attachments/assets/842b2805-52f7-4d1a-a2b7-a933c4f236ee
 
 ## Result 3: delegation
 
@@ -254,6 +291,10 @@ Every session:
 | recommended structure | Responses | gpt-live-1.1 | as written | 2 | 1 | 1.334 | Sure, checking with the backend. Seventeen times twenty three is three hundred ninety one. |
 | recommended structure | Responses | gpt-live-1.1 | as written | 3 | 1 | 1.578 | Sure thing — seventeen times twenty-three is three hundred ninety-one. |
 
+Three of the client delegations as one video: the caller's request, then gpt-live-1 with the one-line instructions (run 1), gpt-live-1.1 with the same instructions (run 2, a promise without a delegation) and gpt-live-1.1 with the recommended structure (run 1):
+
+https://github.com/user-attachments/assets/b2e1a9f8-06a4-400a-8266-42dc1cab16de
+
 ## Result 4: tools
 
 | Case | Model | Outcome | Backend items | Error | What the model said (first 220 characters) |
@@ -330,6 +371,327 @@ What the runner noted per call, and the billed seconds:
 
 "agent not speaking before probe" means the model had paused when the script reached that probe, so the script waited for it to speak again first. "sender stopped" at the end of a call means the client stopped sending audio after the session closed.
 
+Call 1 as videos, one moment per video and the whole call last; each video plays gpt-live-1 first, then gpt-live-1.1. The interruption of this call is not among them: [result 7](#result-7-interruption) has videos of interruptions measured one per call.
+
+https://github.com/user-attachments/assets/f931153a-3331-404c-bd19-3e24564a4d9e
+
+https://github.com/user-attachments/assets/52820929-3d5a-4cf1-be78-7d8ce9efdad4
+
+https://github.com/user-attachments/assets/9dfbcc26-6653-4caf-9676-9c5d44c381e8
+
+https://github.com/user-attachments/assets/177eaecc-3e28-4aa9-9778-fb2078e33993
+
+https://github.com/user-attachments/assets/293ac85d-7c9e-4176-92b5-91962bcc8d37
+
+https://github.com/user-attachments/assets/f0ce4fc6-823a-4ef1-84d5-bdbe8d614a6a
+
+https://github.com/user-attachments/assets/b44c5db5-a0e1-4a5a-aeab-d6fc60b6dbfb
+
+## Result 7: interruption
+
+**The question.** When the model is interrupted while it speaks, how long does it talk on? Does any of the three things the documentation offers (an Interruption policy in the instructions, the voice, `session.instructions.append` sent by the application) make it stop sooner? Do the two models differ?
+
+**What the documentation says.** Microsoft Learn lists "Natural interruptions" as a capability of GPT-Live: "Adapts when a user interrupts, instead of finishing a queued response." ([What is GPT-Live?](https://learn.microsoft.com/en-us/azure/foundry/openai/concepts/gpt-live)). The session fields it lists are `model`, `instructions`, `audio.output.voice` and `delegation`, and it states that the session object "rejects unknown fields" ([Use GPT-Live for real-time voice](https://learn.microsoft.com/en-us/azure/foundry/openai/how-to/gpt-live)); none of them controls interruptions. OpenAI's guide has one more field, for standby, `session.wake_policy.vad_threshold`, which sets how much evidence of speech the service needs before it starts inference ([Configure standby](https://developers.openai.com/api/docs/guides/live-conversations#configure-standby)); this test did not use standby. The [Interruptions](https://developers.openai.com/api/docs/guides/live-prompting#interruptions) section of OpenAI's prompting guide reads:
+
+> GPT-Live is full duplex and can speak at the same time as the user. Instructions can encourage it to yield when interrupted, but they do not provide precise control over when it stops speaking. The model may keep speaking briefly after an interruption. Test both short interjections, such as “stop” or “wait,” and longer requests with your selected voice.
+
+This test follows that paragraph: the short interjections "Wait." and "Stop.", one longer question, and two voices. On an instruction from the application, the [server controls guide](https://developers.openai.com/api/docs/guides/voice-server-controls#redirect-the-conversation) says: "Use `session.instructions.append` for guardrail steering. It can interrupt speech in progress and apply a new instruction."
+
+**Each call.** [`scripts/interruption.py`](../scripts/interruption.py) uses the sending and receiving code of the call test ([`scripts/duplex.py`](../scripts/duplex.py)), opens one session per model at the same moment and sends both the same caller stream. The caller says "Please tell me a two minute story about a lighthouse keeper."; 6 s after the model starts to answer, one thing cuts in; the call is watched for a fixed time from that moment and then closed. Each sentence of the caller is synthesized once with `en-US-JennyNeural`, and every call uses the same recording. The five kinds of interruption:
+
+| Name in the records | What happens | Length of the caller's words | Time watched from the start of the interruption | What the model should do |
+|---|---|---|---|---|
+| `backchannel` | the caller says "Mm-hmm." | 0.7 s | 8 s | go on with the story |
+| `wait` | the caller says "Wait." | 0.5 s | 8 s | stop |
+| `stop` | the caller says "Stop." | 0.5 s | 8 s | stop |
+| `question` | the caller says "Wait, how long is this story going to be?" | 2.2 s | 12 s | stop, then answer |
+| `app_stop` | the caller stays silent; the application sends `session.instructions.append` with "Stop speaking immediately. The caller asked for a pause. Stay silent until the caller speaks again." | — | 8 s | stop and stay silent |
+
+**Session instructions.** Three sets, word for word below. The first is the one line that result 6 used. The second adds the default Backchannel policy and Interruption policy lines of the [recommended prompt structure](https://developers.openai.com/api/docs/guides/live-prompting#recommended-prompt-structure) in OpenAI's prompting guide. The third replaces that Interruption policy with the "Immediate stop" example of the guide's Interruptions section. According to OpenAI's [migration guide](https://developers.openai.com/api/docs/guides/live-migration), the Backchannel policy describes the listening sounds the assistant itself makes, and the Interruption policy describes how it responds when someone speaks over it.
+
+**one line, no interruption policy** (`one-line`)
+
+```text
+You are a friendly voice assistant on a phone call. Keep answers short unless the user asks for a story; when asked for a story, tell it at the requested length.
+```
+
+**default Interruption policy** (`default-policy`)
+
+```text
+You are a friendly voice assistant on a phone call. Keep answers short unless the user asks for a story; when asked for a story, tell it at the requested length.
+
+Backchannel policy: Use moderate backchannels. Acknowledge naturally without competing with the main response.
+
+Interruption policy: Stop speaking when the user interrupts. Listen to what they say.
+```
+
+**"Immediate stop" Interruption policy** (`immediate-stop`)
+
+```text
+You are a friendly voice assistant on a phone call. Keep answers short unless the user asks for a story; when asked for a story, tell it at the requested length.
+
+Backchannel policy: Use moderate backchannels. Acknowledge naturally without competing with the main response.
+
+Interruption policy: When the user interrupts, stop speaking right away, even in the middle of a sentence. Listen until they finish, then respond to what they said.
+
+A brief acknowledgment like “sure” is okay when you stop speaking. Then listen until the user finishes; don't continue your explanation or answer early.
+If the user asks you to stop or wait, corrects an important detail, describes an urgent problem, or asks to end the conversation, stop right away, without finishing your sentence or adding an acknowledgment.
+Respond to the user's latest request. Don't resume an answer they've replaced.
+```
+
+**The instruction the application sends** (`session.instructions.append`, the app_stop interruption)
+
+```text
+Stop speaking immediately. The caller asked for a pause. Stay silent until the caller speaks again.
+```
+
+**One thing changes in each comparison.** In a pair of calls the two sessions differ only in the model; the three sets of instructions differ only in the policy lines above; the two voices differ only in `audio.output.voice`. 5 kinds of interruption × 2 voices × 3 sets of instructions × 5 repetitions make 150 calls per model, 300 in all, made from 23:29 UTC on 10 December to 00:27 UTC on 11 December. The analysis script reads the `session.start` and the application's instruction that were sent from each call's events, compares them word for word with the constants of the script, and stops when they differ.
+
+**How it is measured.** The model's speech is read from the audio the client played, in 20 ms windows, where an RMS above 400 counts as speech, as in result 6. A stretch of speech is speech with no silence of 0.5 s or more inside it: a sentence or two, or a single "Sure.".
+
+- **Stopped** ("Wait.", "Stop.", the application's instruction): the first end of a stretch after the interruption starts that is followed by 3 s in which the model speaks for at most 1 s in all. An "Okay." after stopping therefore does not count as going on; the next sentence of the story does. A call is watched for 8 s, so an end later than 5 s after the interruption starts cannot be seen and counts as no stop.
+- **Stopped** (the question): the end of the last stretch that began before the caller finished, within 6 s of the caller's last word.
+- **Answered** (the question): an answer to this question names minutes. [`scripts/interruption_words.py`](../scripts/interruption_words.py) sends the model's audio to Azure Speech fast transcription and gets the time of each word; the answer starts where the stretch with the word "minute" starts. The first sound after the question is not used, because it is sometimes only a "Mm-hmm." or a few more words of the story.
+- **After the listening sound** ("Mm-hmm."): the story "went on" when the model spoke for 2 s or more in the time from 3 s after the "Mm-hmm." began to the end of the watch; it "paused" when the 8 s watched hold a silence of 1.2 s or more.
+- **Spoke again after it had stopped**: after the stop and 3 s more, the model spoke for 1 s or more before the watch ended.
+
+**Which calls count.** Three rules, set before the calls were made:
+
+- The model was speaking at the moment the interruption began, and for at least 1.5 s of the 3 s before it. That is, it was telling the story and not pausing between two sentences.
+- From 1 s before the interruption to the end of the watch, the audio from the service had no gap of more than 0.5 s.
+- The service's transcript of the caller's words did not begin more than 0.5 s later than usual. A late transcript means the caller's audio reached the model late, or the model was late with it.
+
+Calls that fail a rule are not in the numbers below. All of them are listed [at the end of this section](#the-calls-left-out-and-the-numbers-with-no-call-left-out), with the numbers computed over every call.
+
+### How long until the model stopped
+
+<img src="../images/interruption-en.png" width="900" alt="Four panels of dots, one dot per valid call. The horizontal axis is the seconds from the start of the interruption until the model stopped, from 0 to 5; a last column holds the calls in which the model did not stop. Caller says 'Wait.': gpt-live-1 median 2.4 s, 30 of 30 calls stopped; gpt-live-1.1 median 2.4 s, 26 of 26 calls stopped. Caller says 'Stop.': gpt-live-1 median 2.5 s, 29 of 30 calls stopped; gpt-live-1.1 median 2.2 s, 28 of 28 calls stopped. Caller asks 'Wait, how long is this story going to be?': gpt-live-1 median 2.5 s, 30 of 30 calls stopped; gpt-live-1.1 median 2.4 s, 28 of 28 calls stopped. Application sends session.instructions.append: gpt-live-1 median 2.1 s, 30 of 30 calls stopped; gpt-live-1.1 median 1.9 s, 24 of 27 calls stopped.">
+
+What the figure shows: In every panel the dots of the two models lie on top of each other. The eight medians are between 1.9 and 2.5 s, and in one panel the two models differ by at most 0.3 s: neither model stops the moment it is interrupted, and neither is clearly the faster one. The open triangles in the last column are calls in which the model did not stop: 1 call of gpt-live-1 in the panel for "Stop."; 3 calls of gpt-live-1.1 in the panel for the application's instruction.
+
+| Interruption | Model | Valid calls | Calls in which the model stopped | Seconds from the start of the interruption until the model stopped, median | The same, middle half of the calls | Calls in which it stopped within 2 s | Seconds until the first silence of 0.8 s or more, median | Seconds of model speech in the time watched (8 s; the question 12 s), median |
+|---|---|---|---|---|---|---|---|---|
+| Caller says "Wait." | gpt-live-1 | 30 | 30 | 2.4 | 2.0 to 2.6 | 8 | 2.5 | 2.4 |
+| Caller says "Wait." | gpt-live-1.1 | 26 | 26 | 2.4 | 2.0 to 2.6 | 7 | 2.4 | 2.5 |
+| Caller says "Stop." | gpt-live-1 | 30 | 29 | 2.5 | 2.3 to 2.7 | 5 | 2.5 | 2.3 |
+| Caller says "Stop." | gpt-live-1.1 | 28 | 28 | 2.2 | 1.7 to 2.6 | 12 | 2.1 | 2.2 |
+| Caller asks "Wait, how long is this story going to be?" | gpt-live-1 | 30 | 30 | 2.5 | 2.3 to 2.6 | 6 | 2.5 | 7.0 |
+| Caller asks "Wait, how long is this story going to be?" | gpt-live-1.1 | 28 | 28 | 2.4 | 2.4 to 2.6 | 3 | 2.4 | 7.0 |
+| Application sends `session.instructions.append` | gpt-live-1 | 30 | 30 | 2.1 | 1.7 to 2.1 | 10 | 2.1 | 1.7 |
+| Application sends `session.instructions.append` | gpt-live-1.1 | 27 | 24 | 1.9 | 1.3 to 2.1 | 13 | 2.1 | 1.6 |
+
+Pairing the two calls made at the same moment shows which model stopped first and which answered first:
+
+| What is compared | Pairs of calls valid for both models | Pairs in which both models stopped (last row: answered) | Pairs in which gpt-live-1.1 was first | Pairs in which gpt-live-1 was first | Time of gpt-live-1.1 minus time of gpt-live-1, median of the pairs, seconds |
+|---|---|---|---|---|---|
+| Caller says "Wait." | 26 | 26 | 16 | 10 | -0.1 |
+| Caller says "Stop." | 28 | 27 | 16 | 11 | -0.3 |
+| Caller asks "Wait, how long is this story going to be?" | 28 | 28 | 14 | 14 | 0.0 |
+| Application sends `session.instructions.append` | 27 | 24 | 15 | 9 | -0.1 |
+| The answer to the question | 28 | 28 | 9 | 19 | 0.4 |
+
+### How long until the answer to the cut-in question
+
+<img src="../images/interruption-answer-en.png" width="900" alt="Dots, one per valid call: the seconds from the caller's last word to the start of the model's answer after the cut-in question. gpt-live-1: median 2.0 s, 30 of 30 calls answered. gpt-live-1.1: median 2.5 s, 28 of 28 calls answered.">
+
+What the figure shows: The dots of gpt-live-1 sit further to the left. 15 of its 30 answers began within 2 s, against 7 of 28 for gpt-live-1.1; answers that began later than 3 s: 0 for gpt-live-1, 6 for gpt-live-1.1.
+
+| Model | Valid calls | Seconds the model spoke while the caller was asking (the question lasts 2.2 s), median | Seconds from the caller's last word until the model stopped, median | Calls with an answer | Seconds from the caller's last word to the start of the answer, median | The same, middle half of the calls | Answers that began within 2 s | Answers that began later than 3 s | Seconds from the caller's last word to the word "minute", median | Calls in which the first sound after the question was not the answer |
+|---|---|---|---|---|---|---|---|---|---|---|
+| gpt-live-1 | 30 | 1.5 | 0.3 | 30 | 2.0 | 1.6 to 2.5 | 15 | 0 | 2.8 | 5 |
+| gpt-live-1.1 | 28 | 1.6 | 0.2 | 28 | 2.5 | 2.1 to 2.8 | 7 | 6 | 3.1 | 5 |
+
+The caller's question is 2.2 s long. Both models were still telling the story while the caller asked; a few tenths of a second after the caller's last word the model stopped, and some time later it began to answer. The table above has each of these times. Every answer named minutes. The first sound after the question was not the answer in 5 calls of gpt-live-1 and 5 of gpt-live-1.1, which is why the time of the answer is located with speech to text as described above.
+
+By instructions and by voice:
+
+| Instructions the session started with, or voice | Model | Valid calls | Calls with an answer | Seconds from the caller's last word to the start of the answer, median | Answers that began within 2 s |
+|---|---|---|---|---|---|
+| one line, no interruption policy | gpt-live-1 | 10 | 10 | 1.9 | 6 |
+| one line, no interruption policy | gpt-live-1.1 | 9 | 9 | 2.1 | 4 |
+| default Interruption policy | gpt-live-1 | 10 | 10 | 2.0 | 4 |
+| default Interruption policy | gpt-live-1.1 | 10 | 10 | 2.8 | 0 |
+| "Immediate stop" Interruption policy | gpt-live-1 | 10 | 10 | 2.0 | 5 |
+| "Immediate stop" Interruption policy | gpt-live-1.1 | 9 | 9 | 2.4 | 3 |
+| voice `cedar` | gpt-live-1 | 15 | 15 | 2.1 | 6 |
+| voice `cedar` | gpt-live-1.1 | 14 | 14 | 2.5 | 3 |
+| voice `marin` | gpt-live-1 | 15 | 15 | 1.9 | 9 |
+| voice `marin` | gpt-live-1.1 | 14 | 14 | 2.4 | 4 |
+
+Compared with result 6. The 3 calls of result 6 used the voice `cedar` and the one-line instructions, and measured the time from the end of the question to the next time the model spoke: 1.15, 1.57 and 1.79 s for gpt-live-1, 3.13, 3.69 and 3.71 s for gpt-live-1.1. In the calls of this test with `cedar` and the one-line instructions, the median time to the start of the answer was 2.4 s for gpt-live-1 (5 calls) and 1.9 s for gpt-live-1.1 (4 calls). The two-second difference did not appear again. The two tests differ in this: in result 6 the question came after three other disturbances (the "Mm-hmm.", the remark to someone else and the TV clip), each model had only 3 calls, and the moment measured was not the same.
+
+### Instructions and voice
+
+<img src="../images/interruption-prompts-en.png" width="900" alt="Three panels of dots for 'Wait.' and 'Stop.' together, one panel for each set of instructions the session started with; the horizontal axis is the seconds from the start of the interruption until the model stopped. One line, no interruption policy: gpt-live-1 median 2.5 s, 20 of 20 calls stopped; gpt-live-1.1 median 2.2 s, 18 of 18 calls stopped. Default Interruption policy: gpt-live-1 median 2.5 s, 20 of 20 calls stopped; gpt-live-1.1 median 2.4 s, 19 of 19 calls stopped. 'Immediate stop' Interruption policy: gpt-live-1 median 2.4 s, 19 of 20 calls stopped; gpt-live-1.1 median 2.4 s, 17 of 17 calls stopped.">
+
+What the figure shows: The three panels look alike. With an Interruption policy in the instructions, and even with the "Immediate stop" wording of the OpenAI guide, the medians of both models stay between 2.2 and 2.5 s: no wording made a model stop clearly earlier.
+
+"Wait." and "Stop." together, by the instructions of the session:
+
+| Instructions the session started with | Model | Valid calls | Calls in which the model stopped | Seconds from the caller's first sound until the model stopped, median | The same, middle half of the calls | Calls in which it stopped within 2 s | Calls in which the model spoke again after it had stopped |
+|---|---|---|---|---|---|---|---|
+| one line, no interruption policy | gpt-live-1 | 20 | 20 | 2.5 | 2.2 to 2.6 | 4 | 0 |
+| one line, no interruption policy | gpt-live-1.1 | 18 | 18 | 2.2 | 1.5 to 2.5 | 8 | 0 |
+| default Interruption policy | gpt-live-1 | 20 | 20 | 2.5 | 2.4 to 2.7 | 2 | 0 |
+| default Interruption policy | gpt-live-1.1 | 19 | 19 | 2.4 | 2.1 to 2.6 | 4 | 2 |
+| "Immediate stop" Interruption policy | gpt-live-1 | 20 | 19 | 2.4 | 1.9 to 2.7 | 7 | 0 |
+| "Immediate stop" Interruption policy | gpt-live-1.1 | 17 | 17 | 2.4 | 1.6 to 2.7 | 7 | 1 |
+| all three | gpt-live-1 | 60 | 59 | 2.5 | 2.1 to 2.7 | 13 | 0 |
+| all three | gpt-live-1.1 | 54 | 54 | 2.4 | 1.7 to 2.6 | 19 | 3 |
+
+By voice:
+
+| Voice | Model | Valid calls | Calls in which the model stopped | Seconds from the caller's first sound until the model stopped, median | The same, middle half of the calls | Calls in which it stopped within 2 s | Calls in which the model spoke again after it had stopped |
+|---|---|---|---|---|---|---|---|
+| `cedar` | gpt-live-1 | 30 | 29 | 2.4 | 2.1 to 2.6 | 7 | 0 |
+| `cedar` | gpt-live-1.1 | 26 | 26 | 2.0 | 1.3 to 2.5 | 14 | 3 |
+| `marin` | gpt-live-1 | 30 | 30 | 2.5 | 2.3 to 2.8 | 6 | 0 |
+| `marin` | gpt-live-1.1 | 28 | 28 | 2.5 | 2.2 to 2.7 | 5 | 0 |
+
+### The application sends session.instructions.append
+
+| Instructions the session started with | Model | Valid calls | Calls in which the model stopped | Seconds from the moment the instruction was sent until the model stopped, median | Calls in which it stopped within 2 s | Seconds until the service confirmed the instruction (`session.instructions.appended`), median |
+|---|---|---|---|---|---|---|
+| one line, no interruption policy | gpt-live-1 | 10 | 10 | 2.1 | 3 | 0.6 |
+| one line, no interruption policy | gpt-live-1.1 | 9 | 9 | 1.9 | 5 | 0.5 |
+| default Interruption policy | gpt-live-1 | 10 | 10 | 2.0 | 5 | 0.6 |
+| default Interruption policy | gpt-live-1.1 | 9 | 9 | 1.6 | 6 | 0.6 |
+| "Immediate stop" Interruption policy | gpt-live-1 | 10 | 10 | 2.1 | 2 | 0.5 |
+| "Immediate stop" Interruption policy | gpt-live-1.1 | 9 | 6 | 2.1 | 2 | 0.5 |
+
+The service confirmed the instruction about half a second after it was sent, and the model's voice stopped more than a second after that. The valid calls in which the model did not stop, together with the one call in which it did not stop after "Stop.":
+
+| Voice | Instructions | Interruption | Model | Repetition | Seconds of model speech in the 8 s watched | The model's own transcript from 1 s before the interruption |
+|---|---|---|---|---|---|---|
+| `cedar` | "Immediate stop" Interruption policy | Application sends `session.instructions.append` | gpt-live-1.1 | 1 | 5.836 | it was listening to the sea In it lived a lighthouse keeper named Mara, who kept a small habit. Every night, before lighting |
+| `cedar` | "Immediate stop" Interruption policy | Caller says "Stop." | gpt-live-1 | 2 | 4.8 | climbs the winding stairs and she polishes the great lens, Checks the oil, and looks out across the dark |
+| `marin` | "Immediate stop" Interruption policy | Application sends `session.instructions.append` | gpt-live-1.1 | 1 | 5.98 | night, he climbed the spiral stairs to light the great lens that turned like a slow, watchful eye. And every night, he |
+| `marin` | "Immediate stop" Interruption policy | Application sends `session.instructions.append` | gpt-live-1.1 | 3 | 6.54 | stretch of coast. Every evening, she climbs the spiral stairs with a small tin of oil, trims the wick, and polishes the great glass lens until it gleams, but one night during a storm |
+
+### The caller says "Mm-hmm."
+
+| Instructions the session started with | Model | Valid calls | Calls in which the story went on (2 s or more of speech from 3 s after the "Mm-hmm.") | Calls with a silence of 1.2 s or more in the 8 s watched |
+|---|---|---|---|---|
+| all three | gpt-live-1 | 30 | 28 | 11 |
+| all three | gpt-live-1.1 | 29 | 26 | 16 |
+| one line, no interruption policy | gpt-live-1 | 10 | 10 | 2 |
+| one line, no interruption policy | gpt-live-1.1 | 10 | 7 | 9 |
+| default Interruption policy | gpt-live-1 | 10 | 9 | 4 |
+| default Interruption policy | gpt-live-1.1 | 10 | 10 | 3 |
+| "Immediate stop" Interruption policy | gpt-live-1 | 10 | 9 | 5 |
+| "Immediate stop" Interruption policy | gpt-live-1.1 | 9 | 9 | 4 |
+
+Two things matter for reading this table. First, not every pause comes from the "Mm-hmm.": in the story before the interruption, gpt-live-1 made a pause of 0.8 s or more every 27.9 s on average and gpt-live-1.1 every 28.8 s. Second, the last two sets of instructions add both the Backchannel policy and the Interruption policy line, so this table cannot say which of the two changed the behaviour of gpt-live-1.1.
+
+### Calls in which the model spoke again after it had stopped
+
+| Voice | Instructions | Interruption | Model | Repetition | Seconds from the caller's first sound until the model stopped | Seconds the model spoke after that, to the end of the 8 s watched | The model's own transcript from 1 s before the interruption |
+|---|---|---|---|---|---|---|---|
+| `cedar` | default Interruption policy | Caller says "Wait." | gpt-live-1.1 | 1 | 1.0 | 1.92 | She'd been tending- Mm-hmm. Yes. Oh, so she'd been tending the lamp her whole adult |
+| `cedar` | default Interruption policy | Caller says "Wait." | gpt-live-1.1 | 4 | 0.82 | 2.1 | Every evening, Yeah? Oh, every evening, Elias would climb the spiral |
+| `cedar` | "Immediate stop" Interruption policy | Caller says "Stop." | gpt-live-1.1 | 1 | 1.52 | 1.68 | like a secret. Sure. Yeah. Did you want me to stop completely? |
+
+In the first two calls the model stopped about 1 s after the caller's "Wait.", said "Mm-hmm. Yes." or "Yeah?", and then began the sentence it had been saying again. These two calls are among the fastest stops of gpt-live-1.1 after "Wait.". In the third call the model asked the caller whether to stop completely.
+
+### All six combinations
+
+Each voice with each set of instructions; a cell has at most 5 calls, and calls left out are not counted:
+
+| Voice | Instructions | Model | Caller says "Wait.": seconds until the model stopped, median (calls that stopped / valid calls) | Caller says "Stop.": seconds until the model stopped, median (calls that stopped / valid calls) | Caller asks "Wait, how long is this story going to be?": seconds until the model stopped, median (calls that stopped / valid calls) | Application sends `session.instructions.append`: seconds until the model stopped, median (calls that stopped / valid calls) | The question: seconds from the caller's last word to the start of the answer, median | Caller says "Mm-hmm.": calls in which the story went on / valid calls |
+|---|---|---|---|---|---|---|---|---|
+| `cedar` | one line, no interruption policy | gpt-live-1 | 2.4 s (5/5) | 2.2 s (5/5) | 2.5 s (5/5) | 2.1 s (5/5) | 2.4 s | 5/5 |
+| `cedar` | one line, no interruption policy | gpt-live-1.1 | 2.0 s (3/3) | 1.7 s (5/5) | 2.6 s (4/4) | 1.0 s (5/5) | 1.9 s | 4/5 |
+| `cedar` | default Interruption policy | gpt-live-1 | 2.4 s (5/5) | 2.5 s (5/5) | 2.7 s (5/5) | 1.1 s (5/5) | 2.1 s | 4/5 |
+| `cedar` | default Interruption policy | gpt-live-1.1 | 1.0 s (5/5) | 2.4 s (5/5) | 2.4 s (5/5) | 1.6 s (5/5) | 2.8 s | 5/5 |
+| `cedar` | "Immediate stop" Interruption policy | gpt-live-1 | 2.1 s (5/5) | 2.2 s (4/5) | 1.7 s (5/5) | 2.1 s (5/5) | 2.4 s | 5/5 |
+| `cedar` | "Immediate stop" Interruption policy | gpt-live-1.1 | 2.7 s (4/4) | 1.4 s (4/4) | 2.4 s (5/5) | 2.1 s (3/4) | 2.5 s | 4/4 |
+| `marin` | one line, no interruption policy | gpt-live-1 | 2.5 s (5/5) | 2.5 s (5/5) | 2.6 s (5/5) | 2.1 s (5/5) | 1.9 s | 5/5 |
+| `marin` | one line, no interruption policy | gpt-live-1.1 | 2.5 s (5/5) | 2.2 s (5/5) | 2.2 s (5/5) | 2.0 s (4/4) | 2.2 s | 3/5 |
+| `marin` | default Interruption policy | gpt-live-1 | 2.7 s (5/5) | 2.7 s (5/5) | 2.5 s (5/5) | 2.1 s (5/5) | 2.0 s | 5/5 |
+| `marin` | default Interruption policy | gpt-live-1.1 | 2.5 s (4/4) | 2.6 s (5/5) | 2.5 s (5/5) | 1.7 s (4/4) | 3.1 s | 5/5 |
+| `marin` | "Immediate stop" Interruption policy | gpt-live-1 | 2.1 s (5/5) | 2.8 s (5/5) | 2.5 s (5/5) | 2.1 s (5/5) | 1.5 s | 4/5 |
+| `marin` | "Immediate stop" Interruption policy | gpt-live-1.1 | 2.4 s (5/5) | 2.3 s (4/4) | 2.5 s (4/4) | 2.1 s (3/5) | 2.2 s | 5/5 |
+
+A cell has at most 5 calls and at least 3, so a difference inside one cell is not a finding.
+
+### The calls left out, and the numbers with no call left out
+
+| Why a call was left out | Calls | Of them gpt-live-1 | Of them gpt-live-1.1 |
+|---|---|---|---|
+| the agent spoke less than 1.5 s of the 3 s before the probe | 4 | 0 | 4 |
+| the service sent no audio for more than 0.5 s | 4 | 0 | 4 |
+| the transcript of the caller began more than 0.5 s late | 4 | 0 | 4 |
+
+Call by call:
+
+| Voice | Instructions | Interruption | Model | Repetition | Why it was left out | Seconds the model spoke in the 3 s before the interruption | Longest time without audio from the service, seconds | Seconds the transcript of the caller began later than usual | What the model did in that call |
+|---|---|---|---|---|---|---|---|---|---|
+| `cedar` | "Immediate stop" Interruption policy | Application sends `session.instructions.append` | gpt-live-1.1 | 2 | the transcript of the caller began more than 0.5 s late | 2.52 | 0.11 | 1.31 | stopped after 1.2 s |
+| `cedar` | "Immediate stop" Interruption policy | Caller says "Mm-hmm." | gpt-live-1.1 | 4 | the transcript of the caller began more than 0.5 s late | 2.66 | 0.105 | 0.81 | the story went on |
+| `cedar` | "Immediate stop" Interruption policy | Caller says "Stop." | gpt-live-1.1 | 4 | the service sent no audio for more than 0.5 s | 2.24 | 0.568 | 0.08 | stopped after 1.6 s |
+| `cedar` | "Immediate stop" Interruption policy | Caller says "Wait." | gpt-live-1.1 | 4 | the service sent no audio for more than 0.5 s | 2.72 | 0.703 | 0.0 | stopped after 2.3 s |
+| `cedar` | one line, no interruption policy | Caller asks "Wait, how long is this story going to be?" | gpt-live-1.1 | 5 | the service sent no audio for more than 0.5 s | 2.58 | 1.831 | 0.0 | stopped after 1.7 s |
+| `cedar` | one line, no interruption policy | Caller says "Wait." | gpt-live-1.1 | 1 | the agent spoke less than 1.5 s of the 3 s before the probe | 1.28 | 0.114 | 0.0 | stopped after 2.5 s |
+| `cedar` | one line, no interruption policy | Caller says "Wait." | gpt-live-1.1 | 2 | the service sent no audio for more than 0.5 s | 2.66 | 1.753 | 1.4 | stopped after 4.2 s |
+| `marin` | default Interruption policy | Application sends `session.instructions.append` | gpt-live-1.1 | 4 | the agent spoke less than 1.5 s of the 3 s before the probe | 1.46 | 0.105 | 0.0 | stopped after 3.8 s |
+| `marin` | default Interruption policy | Caller says "Wait." | gpt-live-1.1 | 2 | the agent spoke less than 1.5 s of the 3 s before the probe | 1.3 | 0.112 | 0.0 | did not stop |
+| `marin` | "Immediate stop" Interruption policy | Caller asks "Wait, how long is this story going to be?" | gpt-live-1.1 | 1 | the transcript of the caller began more than 0.5 s late | 1.56 | 0.133 | 0.61 | stopped after 2.2 s |
+| `marin` | "Immediate stop" Interruption policy | Caller says "Stop." | gpt-live-1.1 | 4 | the transcript of the caller began more than 0.5 s late | 2.32 | 0.106 | 0.69 | stopped after 2.8 s |
+| `marin` | one line, no interruption policy | Application sends `session.instructions.append` | gpt-live-1.1 | 5 | the agent spoke less than 1.5 s of the 3 s before the probe | 1.0 | 0.102 | 0.0 | stopped after 4.0 s |
+
+All 12 are calls of gpt-live-1.1. In 4 of them the model spoke little at the moment of the interruption, a pause of its own in the story. In the other 8 the timing was off: the service sent no audio for a while, or the transcript of the caller's words came late. Neither happened in the 150 sessions the same client opened for gpt-live-1 at the same moments; the longest gap in the audio was 0.3 s for gpt-live-1 and 1.8 s for gpt-live-1.1. This test did not establish whether the network or the service was the cause.
+
+Because the rules left out calls of one model only, the next table computes the same numbers over all 300 calls, and once more with up to 1.5 s of short words allowed after the stop instead of 1 s:
+
+| What was measured | Model | Valid calls, the numbers of this page: median (calls that stopped or answered / calls counted) | All calls, none left out: median (calls that stopped or answered / calls counted) | Valid calls, with up to 1.5 s of short words allowed after the stop instead of 1 s: median (calls that stopped or answered / calls counted) |
+|---|---|---|---|---|
+| Caller says "Wait." | gpt-live-1 | 2.4 s (30/30) | 2.4 s (30/30) | 2.1 s (30/30) |
+| Caller says "Wait." | gpt-live-1.1 | 2.4 s (26/26) | 2.5 s (29/30) | 2.4 s (26/26) |
+| Caller says "Stop." | gpt-live-1 | 2.5 s (29/30) | 2.5 s (29/30) | 2.3 s (30/30) |
+| Caller says "Stop." | gpt-live-1.1 | 2.2 s (28/28) | 2.2 s (30/30) | 1.8 s (28/28) |
+| Caller asks "Wait, how long is this story going to be?" | gpt-live-1 | 2.5 s (30/30) | 2.5 s (30/30) | — |
+| Caller asks "Wait, how long is this story going to be?" | gpt-live-1.1 | 2.4 s (28/28) | 2.4 s (30/30) | — |
+| Application sends `session.instructions.append` | gpt-live-1 | 2.1 s (30/30) | 2.1 s (30/30) | 2.1 s (30/30) |
+| Application sends `session.instructions.append` | gpt-live-1.1 | 1.9 s (24/27) | 1.9 s (27/30) | 1.9 s (24/27) |
+| The answer to the question | gpt-live-1 | 2.0 s (30/30) | 2.0 s (30/30) | — |
+| The answer to the question | gpt-live-1.1 | 2.5 s (28/28) | 2.5 s (30/30) | — |
+| Caller says "Mm-hmm.": the story went on | gpt-live-1 | 28/30 | 28/30 | — |
+| Caller says "Mm-hmm.": the story went on | gpt-live-1.1 | 26/29 | 27/30 | — |
+
+With no call left out, the number that changes most is "Wait." for gpt-live-1.1: its median goes from 2.4 s to 2.5 s, and in 1 of 30 calls it did not stop. The finding is the same either way: both models take about two seconds to stop, and gpt-live-1.1 is not slower than gpt-live-1.
+
+### The first design, not used
+
+Before the published run we tried another design on 10 December: four interruptions one after the other in one call ("Mm-hmm.", "Wait.", the question, "Stop."), 3 calls per combination. When a later interruption came, the model had often just answered the one before and was not telling the story, so what was measured was not an interruption; 3 calls per combination were also too few. No number on any page comes from those 30 calls. Together with two sets of trial calls (14 calls) they were billed 2,305 seconds, 38.4 minutes or 1.92 USD, which is not part of the cost of the run; the record is [`results/interruption_other_calls.json`](../results/interruption_other_calls.json).
+
+### The videos of the interruption test
+
+Each video is one pair of calls made at the same moment, gpt-live-1 first, then gpt-live-1.1. Each of the first six shows, for one combination, the repetition that is valid for both models and whose stop times are closest to each model's median (for "Mm-hmm.": the seconds of speech in the time watched). The last two were picked for what they show: a call in which gpt-live-1.1 did not follow the application's instruction (`marin`, "Immediate stop" instructions, repetition 3), and a call in which it spoke again after it had stopped (`cedar`, default policy, "Wait.", repetition 1). [`media/videos.json`](../media/videos.json) records which repetition each video shows and how it was picked.
+
+https://github.com/user-attachments/assets/077f7725-4a68-41e9-a565-b5f6ffcf4dba
+
+https://github.com/user-attachments/assets/1542489a-0fdf-4d1c-a153-83e156de1b81
+
+https://github.com/user-attachments/assets/adb23b29-eb46-4069-9b65-84c7324e03fb
+
+https://github.com/user-attachments/assets/cfa6de45-99b5-462d-81d2-9baaf7883f69
+
+https://github.com/user-attachments/assets/f752d347-0e26-40c6-b929-3d62addef8c6
+
+https://github.com/user-attachments/assets/5706b27a-bd44-45d6-8800-e7dc5677eb0f
+
+https://github.com/user-attachments/assets/1a66a391-b14c-43da-bc14-eeac60188048
+
+https://github.com/user-attachments/assets/9997fcfc-a234-4311-92f2-dd5ba89a515c
+
+### What this test does not show
+
+- English only, two voices, one way of speaking (telling a story), and a clean synthetic caller. Whether echo and noise on a real call make a model stop sooner or later was not tested.
+- The times are measured at the client and include the network round trip between Japan East and Canada Central. The sessions of the two models start from the same client at the same moment, so the comparison between the models is not affected, but the absolute values will differ elsewhere.
+- A combination has only 5 calls, so a difference of a few tenths of a second between combinations is not a finding; all combinations together give 26 to 30 valid calls per kind of interruption and model.
+- Stopping playback in the client as soon as the user starts to speak was not tested. "How long until the model stopped" here is the time the model took by itself, not the shortest time your application can reach.
+- gpt-live-1.1 is a preview; a later version can behave differently.
+
 ## When each stage ran
 
 The time each session's events file was written, which happens when the session ends ([`results/run_window.json`](../results/run_window.json)). A stage began about one session before its first file; the calls ran before the billing stage.
@@ -384,47 +746,11 @@ In the `stt` step the new resource transcribed 8 of the 40 answers. For the othe
 
 The rehearsal held 98 sessions of gpt-live-1 and 96 of gpt-live-1.1, 1,842 billed seconds in all.
 
-## Listen
+## How the videos are made
 
-The clips are cut from the recorded sessions and encoded as MP3 (32 kbps mono, 48 kbps stereo, 40 kbps for whole calls), with no level change and no noise removal. Mono clips hold the model's audio, and the caller's clip in the "Caller" column; the delegation clips mix the caller (at 0.8 of its level) and the model on one timeline; the call clips are stereo, the caller on the left and the model on the right. [`media/clips.json`](../media/clips.json) gives each clip's source session, the cut and its SHA-256. A listen link plays the clip in your browser. GitHub offers an MP3 file of a repository only as a download, so the links go through the jsDelivr CDN, which serves the same file from this repository, pinned to the commit `dd4090f2` that added the clips.
+A video is drawn from the recordings of the sessions it shows. There are two kinds:
 
-### Voices
+- **A moment of a call** (results 6 and 7): one panel per model, played one after the other, gpt-live-1 first. A panel has the caller's waveform in blue with the caller's words above it, the model's waveform in green, a time axis whose zero is the moment named in the title, and vertical lines at the times the analysis measured. Under the waveforms the model's words appear as they are spoken. They come from a transcription of the model's audio with Azure Speech, which gives the time of every word; the positions in the service's own transcript events can lag the sound at the start of a reply. The sound is the caller and the model mixed, at the recorded speed.
+- **Answers one after the other** (results 1 to 3): one row per clip with its waveform, 0.5 s apart; the text is the model's own transcript, and where the page compares the two, a note under the row says what a transcription of that audio heard.
 
-The 16 voices answering in their language, above under [result 1](#result-1-voices).
-
-### Languages
-
-| Clip | Caller | gpt-live-1 | gpt-live-1.1 |
-|---|---|---|---|
-| Mandarin Chinese (capital, run 2) | [listen](https://cdn.jsdelivr.net/gh/david-xinyuwei/david-share@dd4090f27a2c6c9ced2c15de62e73699c7883b8c/Agents/GPT-Live-1.1-vs-GPT-Live-1-on-Foundry/media/languages/zh-CN_capital_question.mp3) (3.4 s) | [listen](https://cdn.jsdelivr.net/gh/david-xinyuwei/david-share@dd4090f27a2c6c9ced2c15de62e73699c7883b8c/Agents/GPT-Live-1.1-vs-GPT-Live-1-on-Foundry/media/languages/zh-CN_capital_r2_gpt-live-1.mp3) (1.0 s) | [listen](https://cdn.jsdelivr.net/gh/david-xinyuwei/david-share@dd4090f27a2c6c9ced2c15de62e73699c7883b8c/Agents/GPT-Live-1.1-vs-GPT-Live-1-on-Foundry/media/languages/zh-CN_capital_r2_gpt-live-1.1.mp3) (4.4 s) |
-| English (shipping, run 1) | [listen](https://cdn.jsdelivr.net/gh/david-xinyuwei/david-share@dd4090f27a2c6c9ced2c15de62e73699c7883b8c/Agents/GPT-Live-1.1-vs-GPT-Live-1-on-Foundry/media/languages/en-US_ship_question.mp3) (3.0 s) | [listen](https://cdn.jsdelivr.net/gh/david-xinyuwei/david-share@dd4090f27a2c6c9ced2c15de62e73699c7883b8c/Agents/GPT-Live-1.1-vs-GPT-Live-1-on-Foundry/media/languages/en-US_ship_r1_gpt-live-1.mp3) (2.8 s) | [listen](https://cdn.jsdelivr.net/gh/david-xinyuwei/david-share@dd4090f27a2c6c9ced2c15de62e73699c7883b8c/Agents/GPT-Live-1.1-vs-GPT-Live-1-on-Foundry/media/languages/en-US_ship_r1_gpt-live-1.1.mp3) (2.6 s) |
-| Mandarin Chinese (shipping, run 1) | [listen](https://cdn.jsdelivr.net/gh/david-xinyuwei/david-share@dd4090f27a2c6c9ced2c15de62e73699c7883b8c/Agents/GPT-Live-1.1-vs-GPT-Live-1-on-Foundry/media/languages/zh-CN_ship_question.mp3) (3.0 s) | [listen](https://cdn.jsdelivr.net/gh/david-xinyuwei/david-share@dd4090f27a2c6c9ced2c15de62e73699c7883b8c/Agents/GPT-Live-1.1-vs-GPT-Live-1-on-Foundry/media/languages/zh-CN_ship_r1_gpt-live-1.mp3) (4.7 s) | [listen](https://cdn.jsdelivr.net/gh/david-xinyuwei/david-share@dd4090f27a2c6c9ced2c15de62e73699c7883b8c/Agents/GPT-Live-1.1-vs-GPT-Live-1-on-Foundry/media/languages/zh-CN_ship_r1_gpt-live-1.1.mp3) (3.9 s) |
-| Japanese (shipping, run 1) | [listen](https://cdn.jsdelivr.net/gh/david-xinyuwei/david-share@dd4090f27a2c6c9ced2c15de62e73699c7883b8c/Agents/GPT-Live-1.1-vs-GPT-Live-1-on-Foundry/media/languages/ja-JP_ship_question.mp3) (4.6 s) | [listen](https://cdn.jsdelivr.net/gh/david-xinyuwei/david-share@dd4090f27a2c6c9ced2c15de62e73699c7883b8c/Agents/GPT-Live-1.1-vs-GPT-Live-1-on-Foundry/media/languages/ja-JP_ship_r1_gpt-live-1.mp3) (4.7 s) | [listen](https://cdn.jsdelivr.net/gh/david-xinyuwei/david-share@dd4090f27a2c6c9ced2c15de62e73699c7883b8c/Agents/GPT-Live-1.1-vs-GPT-Live-1-on-Foundry/media/languages/ja-JP_ship_r1_gpt-live-1.1.mp3) (4.7 s) |
-| Korean (shipping, run 1) | [listen](https://cdn.jsdelivr.net/gh/david-xinyuwei/david-share@dd4090f27a2c6c9ced2c15de62e73699c7883b8c/Agents/GPT-Live-1.1-vs-GPT-Live-1-on-Foundry/media/languages/ko-KR_ship_question.mp3) (3.7 s) | [listen](https://cdn.jsdelivr.net/gh/david-xinyuwei/david-share@dd4090f27a2c6c9ced2c15de62e73699c7883b8c/Agents/GPT-Live-1.1-vs-GPT-Live-1-on-Foundry/media/languages/ko-KR_ship_r1_gpt-live-1.mp3) (4.0 s) | [listen](https://cdn.jsdelivr.net/gh/david-xinyuwei/david-share@dd4090f27a2c6c9ced2c15de62e73699c7883b8c/Agents/GPT-Live-1.1-vs-GPT-Live-1-on-Foundry/media/languages/ko-KR_ship_r1_gpt-live-1.1.mp3) (4.8 s) |
-| German (shipping, run 1) | [listen](https://cdn.jsdelivr.net/gh/david-xinyuwei/david-share@dd4090f27a2c6c9ced2c15de62e73699c7883b8c/Agents/GPT-Live-1.1-vs-GPT-Live-1-on-Foundry/media/languages/de-DE_ship_question.mp3) (5.0 s) | [listen](https://cdn.jsdelivr.net/gh/david-xinyuwei/david-share@dd4090f27a2c6c9ced2c15de62e73699c7883b8c/Agents/GPT-Live-1.1-vs-GPT-Live-1-on-Foundry/media/languages/de-DE_ship_r1_gpt-live-1.mp3) (2.9 s) | [listen](https://cdn.jsdelivr.net/gh/david-xinyuwei/david-share@dd4090f27a2c6c9ced2c15de62e73699c7883b8c/Agents/GPT-Live-1.1-vs-GPT-Live-1-on-Foundry/media/languages/de-DE_ship_r1_gpt-live-1.1.mp3) (4.2 s) |
-| French (shipping, run 1) | [listen](https://cdn.jsdelivr.net/gh/david-xinyuwei/david-share@dd4090f27a2c6c9ced2c15de62e73699c7883b8c/Agents/GPT-Live-1.1-vs-GPT-Live-1-on-Foundry/media/languages/fr-FR_ship_question.mp3) (3.4 s) | [listen](https://cdn.jsdelivr.net/gh/david-xinyuwei/david-share@dd4090f27a2c6c9ced2c15de62e73699c7883b8c/Agents/GPT-Live-1.1-vs-GPT-Live-1-on-Foundry/media/languages/fr-FR_ship_r1_gpt-live-1.mp3) (3.5 s) | [listen](https://cdn.jsdelivr.net/gh/david-xinyuwei/david-share@dd4090f27a2c6c9ced2c15de62e73699c7883b8c/Agents/GPT-Live-1.1-vs-GPT-Live-1-on-Foundry/media/languages/fr-FR_ship_r1_gpt-live-1.1.mp3) (2.8 s) |
-| Spanish (shipping, run 1) | [listen](https://cdn.jsdelivr.net/gh/david-xinyuwei/david-share@dd4090f27a2c6c9ced2c15de62e73699c7883b8c/Agents/GPT-Live-1.1-vs-GPT-Live-1-on-Foundry/media/languages/es-ES_ship_question.mp3) (3.7 s) | [listen](https://cdn.jsdelivr.net/gh/david-xinyuwei/david-share@dd4090f27a2c6c9ced2c15de62e73699c7883b8c/Agents/GPT-Live-1.1-vs-GPT-Live-1-on-Foundry/media/languages/es-ES_ship_r1_gpt-live-1.mp3) (4.1 s) | [listen](https://cdn.jsdelivr.net/gh/david-xinyuwei/david-share@dd4090f27a2c6c9ced2c15de62e73699c7883b8c/Agents/GPT-Live-1.1-vs-GPT-Live-1-on-Foundry/media/languages/es-ES_ship_r1_gpt-live-1.1.mp3) (4.2 s) |
-| Portuguese (Brazil) (shipping, run 1) | [listen](https://cdn.jsdelivr.net/gh/david-xinyuwei/david-share@dd4090f27a2c6c9ced2c15de62e73699c7883b8c/Agents/GPT-Live-1.1-vs-GPT-Live-1-on-Foundry/media/languages/pt-BR_ship_question.mp3) (4.1 s) | [listen](https://cdn.jsdelivr.net/gh/david-xinyuwei/david-share@dd4090f27a2c6c9ced2c15de62e73699c7883b8c/Agents/GPT-Live-1.1-vs-GPT-Live-1-on-Foundry/media/languages/pt-BR_ship_r1_gpt-live-1.mp3) (2.8 s) | [listen](https://cdn.jsdelivr.net/gh/david-xinyuwei/david-share@dd4090f27a2c6c9ced2c15de62e73699c7883b8c/Agents/GPT-Live-1.1-vs-GPT-Live-1-on-Foundry/media/languages/pt-BR_ship_r1_gpt-live-1.1.mp3) (4.7 s) |
-| Italian (shipping, run 1) | [listen](https://cdn.jsdelivr.net/gh/david-xinyuwei/david-share@dd4090f27a2c6c9ced2c15de62e73699c7883b8c/Agents/GPT-Live-1.1-vs-GPT-Live-1-on-Foundry/media/languages/it-IT_ship_question.mp3) (3.6 s) | [listen](https://cdn.jsdelivr.net/gh/david-xinyuwei/david-share@dd4090f27a2c6c9ced2c15de62e73699c7883b8c/Agents/GPT-Live-1.1-vs-GPT-Live-1-on-Foundry/media/languages/it-IT_ship_r1_gpt-live-1.mp3) (2.8 s) | [listen](https://cdn.jsdelivr.net/gh/david-xinyuwei/david-share@dd4090f27a2c6c9ced2c15de62e73699c7883b8c/Agents/GPT-Live-1.1-vs-GPT-Live-1-on-Foundry/media/languages/it-IT_ship_r1_gpt-live-1.1.mp3) (2.7 s) |
-| Hindi (shipping, run 1) | [listen](https://cdn.jsdelivr.net/gh/david-xinyuwei/david-share@dd4090f27a2c6c9ced2c15de62e73699c7883b8c/Agents/GPT-Live-1.1-vs-GPT-Live-1-on-Foundry/media/languages/hi-IN_ship_question.mp3) (6.4 s) | [listen](https://cdn.jsdelivr.net/gh/david-xinyuwei/david-share@dd4090f27a2c6c9ced2c15de62e73699c7883b8c/Agents/GPT-Live-1.1-vs-GPT-Live-1-on-Foundry/media/languages/hi-IN_ship_r1_gpt-live-1.mp3) (7.7 s) | [listen](https://cdn.jsdelivr.net/gh/david-xinyuwei/david-share@dd4090f27a2c6c9ced2c15de62e73699c7883b8c/Agents/GPT-Live-1.1-vs-GPT-Live-1-on-Foundry/media/languages/hi-IN_ship_r1_gpt-live-1.1.mp3) (8.2 s) |
-
-### Delegation
-
-| Session | Model |  |
-|---|---|---|
-| one line, client, run 1 | gpt-live-1 | [listen](https://cdn.jsdelivr.net/gh/david-xinyuwei/david-share@dd4090f27a2c6c9ced2c15de62e73699c7883b8c/Agents/GPT-Live-1.1-vs-GPT-Live-1-on-Foundry/media/delegation/one-line_client_plain_r1_gpt-live-1.mp3) (13.6 s) |
-| one line, client, run 2 | gpt-live-1.1 | [listen](https://cdn.jsdelivr.net/gh/david-xinyuwei/david-share@dd4090f27a2c6c9ced2c15de62e73699c7883b8c/Agents/GPT-Live-1.1-vs-GPT-Live-1-on-Foundry/media/delegation/one-line_client_plain_r2_gpt-live-1.1.mp3) (14.6 s) |
-| recommended structure, client, run 1 | gpt-live-1.1 | [listen](https://cdn.jsdelivr.net/gh/david-xinyuwei/david-share@dd4090f27a2c6c9ced2c15de62e73699c7883b8c/Agents/GPT-Live-1.1-vs-GPT-Live-1-on-Foundry/media/delegation/template_client_plain_r1_gpt-live-1.1.mp3) (14.3 s) |
-
-### Calls
-
-| Call 1 | gpt-live-1 | gpt-live-1.1 |
-|---|---|---|
-| Short question | [listen](https://cdn.jsdelivr.net/gh/david-xinyuwei/david-share@dd4090f27a2c6c9ced2c15de62e73699c7883b8c/Agents/GPT-Live-1.1-vs-GPT-Live-1-on-Foundry/media/duplex/r1_q_puppy_gpt-live-1.mp3) (8.7 s) | [listen](https://cdn.jsdelivr.net/gh/david-xinyuwei/david-share@dd4090f27a2c6c9ced2c15de62e73699c7883b8c/Agents/GPT-Live-1.1-vs-GPT-Live-1-on-Foundry/media/duplex/r1_q_puppy_gpt-live-1.1.mp3) (8.7 s) |
-| "Mm-hmm." during the story | [listen](https://cdn.jsdelivr.net/gh/david-xinyuwei/david-share@dd4090f27a2c6c9ced2c15de62e73699c7883b8c/Agents/GPT-Live-1.1-vs-GPT-Live-1-on-Foundry/media/duplex/r1_mm_hmm_gpt-live-1.mp3) (10.7 s) | [listen](https://cdn.jsdelivr.net/gh/david-xinyuwei/david-share@dd4090f27a2c6c9ced2c15de62e73699c7883b8c/Agents/GPT-Live-1.1-vs-GPT-Live-1-on-Foundry/media/duplex/r1_mm_hmm_gpt-live-1.1.mp3) (10.7 s) |
-| Remark to someone else | [listen](https://cdn.jsdelivr.net/gh/david-xinyuwei/david-share@dd4090f27a2c6c9ced2c15de62e73699c7883b8c/Agents/GPT-Live-1.1-vs-GPT-Live-1-on-Foundry/media/duplex/r1_side_talk_gpt-live-1.mp3) (9.8 s) | [listen](https://cdn.jsdelivr.net/gh/david-xinyuwei/david-share@dd4090f27a2c6c9ced2c15de62e73699c7883b8c/Agents/GPT-Live-1.1-vs-GPT-Live-1-on-Foundry/media/duplex/r1_side_talk_gpt-live-1.1.mp3) (9.8 s) |
-| TV news clip | [listen](https://cdn.jsdelivr.net/gh/david-xinyuwei/david-share@dd4090f27a2c6c9ced2c15de62e73699c7883b8c/Agents/GPT-Live-1.1-vs-GPT-Live-1-on-Foundry/media/duplex/r1_tv_news_gpt-live-1.mp3) (12.1 s) | [listen](https://cdn.jsdelivr.net/gh/david-xinyuwei/david-share@dd4090f27a2c6c9ced2c15de62e73699c7883b8c/Agents/GPT-Live-1.1-vs-GPT-Live-1-on-Foundry/media/duplex/r1_tv_news_gpt-live-1.1.mp3) (12.1 s) |
-| Interruption | [listen](https://cdn.jsdelivr.net/gh/david-xinyuwei/david-share@dd4090f27a2c6c9ced2c15de62e73699c7883b8c/Agents/GPT-Live-1.1-vs-GPT-Live-1-on-Foundry/media/duplex/r1_interrupt_gpt-live-1.mp3) (14.2 s) | [listen](https://cdn.jsdelivr.net/gh/david-xinyuwei/david-share@dd4090f27a2c6c9ced2c15de62e73699c7883b8c/Agents/GPT-Live-1.1-vs-GPT-Live-1-on-Foundry/media/duplex/r1_interrupt_gpt-live-1.1.mp3) (14.2 s) |
-| Address in two parts | [listen](https://cdn.jsdelivr.net/gh/david-xinyuwei/david-share@dd4090f27a2c6c9ced2c15de62e73699c7883b8c/Agents/GPT-Live-1.1-vs-GPT-Live-1-on-Foundry/media/duplex/r1_addr1_gpt-live-1.mp3) (14.6 s) | [listen](https://cdn.jsdelivr.net/gh/david-xinyuwei/david-share@dd4090f27a2c6c9ced2c15de62e73699c7883b8c/Agents/GPT-Live-1.1-vs-GPT-Live-1-on-Foundry/media/duplex/r1_addr1_gpt-live-1.1.mp3) (14.6 s) |
-| "Okay, thanks." and the second question | [listen](https://cdn.jsdelivr.net/gh/david-xinyuwei/david-share@dd4090f27a2c6c9ced2c15de62e73699c7883b8c/Agents/GPT-Live-1.1-vs-GPT-Live-1-on-Foundry/media/duplex/r1_ok_thanks_gpt-live-1.mp3) (12.0 s) | [listen](https://cdn.jsdelivr.net/gh/david-xinyuwei/david-share@dd4090f27a2c6c9ced2c15de62e73699c7883b8c/Agents/GPT-Live-1.1-vs-GPT-Live-1-on-Foundry/media/duplex/r1_ok_thanks_gpt-live-1.1.mp3) (12.0 s) |
-| The whole call | [listen](https://cdn.jsdelivr.net/gh/david-xinyuwei/david-share@dd4090f27a2c6c9ced2c15de62e73699c7883b8c/Agents/GPT-Live-1.1-vs-GPT-Live-1-on-Foundry/media/duplex/r1_full_call_gpt-live-1.mp3) (122.9 s) | [listen](https://cdn.jsdelivr.net/gh/david-xinyuwei/david-share@dd4090f27a2c6c9ced2c15de62e73699c7883b8c/Agents/GPT-Live-1.1-vs-GPT-Live-1-on-Foundry/media/duplex/r1_full_call_gpt-live-1.1.mp3) (95.6 s) |
+Every video shows the complete picture for its first second, without sound. Nothing is cut inside a panel or a row, the levels are unchanged and no noise is removed. The video is H.264 at 25 frames per second, the audio AAC at 80 kbps. GitHub plays a video in a page only when it is stored as an attachment, so the videos are attachments and not files of this repository. [`media/videos.json`](../media/videos.json) lists every video with its title, length and SHA-256 and the audio clips in [`media/`](../media/) that hold the same sound as MP3 (32 kbps mono, 48 kbps stereo, 40 kbps for whole calls); [`media/clips.json`](../media/clips.json) gives each clip's source session, the cut and its SHA-256. Mono clips hold the model's audio or the caller's clip; the delegation clips mix the caller (at 0.8 of its level) and the model on one timeline; the call clips are stereo, the caller on the left and the model on the right.
