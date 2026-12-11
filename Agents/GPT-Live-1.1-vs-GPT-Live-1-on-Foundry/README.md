@@ -10,14 +10,15 @@ Author: Xinyu Wei · [中文](README_CN.md)
 
 ## Purpose
 
-A team that runs a voice assistant on gpt-live-1 has to decide whether to move to gpt-live-1.1, which OpenAI released on 19 November 2026 and Microsoft Foundry offers in preview, and what to change when it does. GPT-Live is the full-duplex voice API of Microsoft Foundry: the model listens while it speaks, and it hands requests that need reasoning or tools to a backend while the conversation goes on ([What is GPT-Live?](https://learn.microsoft.com/en-us/azure/foundry/openai/concepts/gpt-live)). We sent the same audio to both models at the same moment, from one client to one Foundry resource, to answer six questions:
+A team that runs a voice assistant on gpt-live-1 has to decide whether to move to gpt-live-1.1, which OpenAI released on 19 November 2026 and Microsoft Foundry offers in preview, and what to change when it does. GPT-Live is the full-duplex voice API of Microsoft Foundry: the model listens while it speaks, and it hands requests that need reasoning or tools to a backend while the conversation goes on ([What is GPT-Live?](https://learn.microsoft.com/en-us/azure/foundry/openai/concepts/gpt-live)). We sent the same audio to both models at the same moment, from one client to one Foundry resource, to answer seven questions:
 
 1. Which voice names does each model accept, and do the non-English and new voices speak?
 2. How well does each model hear, answer and pronounce 10 languages?
 3. Does delegation still happen with instructions written for gpt-live-1?
-4. How is a session billed?
-5. How does each model behave in a full-duplex call: speed, backchannels, side talk, TV sound, interruption and pauses?
-6. When the model is interrupted while it speaks, how long does it talk on, and do the three things the documentation offers shorten that?
+4. After the switch, do the tools that the backend calls through Responses delegation still work?
+5. How is a session billed?
+6. How does each model behave in a full-duplex call: speed, backchannels, side talk, TV sound, interruption and pauses?
+7. When the model is interrupted while it speaks, how long does it talk on, and do the three things the documentation offers shorten that?
 
 The answers are under [Results](#results). A result that has recordings opens with a video with sound: press play and it plays on this page, showing the waveforms of the caller and the model, the measured moments and the model's words. What OpenAI and Microsoft say about GPT-Live, set against our measurements, is under [Official statements and what we measured](#official-statements-and-what-we-measured). To run the same tests in your own subscription, follow the [Steps](#steps).
 
@@ -25,25 +26,26 @@ The answers are under [Results](#results). A result that has recordings opens wi
 
 What the figure shows: the only difference between the two sides of every comparison is the model. Both deployments live in the same Foundry resource, the client opens their sessions at the same moment with the same audio, and the same code reads the results. The figure is our own drawing with the official Azure and Microsoft Entra icons: the Microsoft Learn GPT-Live pages have no figure, and the Ignite 2026 slide that names GPT-Live (session BRK244, slide 12 of the [public deck](https://ignite.microsoft.com/en-US/sessions/BRK244), "Announcing: Voice Agents in Foundry") is about the Voice Agents product, which this test does not use.
 
-Five things to know before you rely on a number: gpt-live-1.1 is a preview model, and Microsoft Learn says of preview models that "Microsoft doesn't recommend using preview models in production" and that their deployments are upgraded to later versions ([Foundry Models sold by Azure](https://learn.microsoft.com/en-us/azure/foundry/foundry-models/concepts/models-sold-directly-by-azure)), and on 10 December 2026 the catalog set the end of inference for this preview version for 19 February 2027; results 1 to 5 come from one run on 10 December 2026 and result 6 from one run on 10 and 11 December, so a count such as "1 of 3" is what happened in that run, not a rate; every word the caller says is Azure text to speech, clean audio with no echo, and real callers will be harder for both models; a model "starts speaking" at the first 20 ms window of its audio whose RMS is above 400, because GPT-Live streams silence as well, and CER is the character error rate after removing spaces and punctuation, with the details in [`docs/RESULTS.md`](docs/RESULTS.md#method); and in `results/` the resource names are placeholders and the records hold no key or token.
+Five things to know before you rely on a number: gpt-live-1.1 is a preview model, and Microsoft Learn says of preview models that "Microsoft doesn't recommend using preview models in production" and that their deployments are upgraded to later versions ([Foundry Models sold by Azure](https://learn.microsoft.com/en-us/azure/foundry/foundry-models/concepts/models-sold-directly-by-azure)), and on 10 December 2026 the catalog set the end of inference for this preview version for 19 February 2027; results 1 to 6 come from one run on 10 December 2026 and result 7 from one run on 10 and 11 December, so a count such as "1 of 3" is what happened in that run, not a rate; every word the caller says is Azure text to speech, clean audio with no echo, and real callers will be harder for both models; a model "starts speaking" at the first 20 ms window of its audio whose RMS is above 400, because GPT-Live streams silence as well, and CER is the character error rate after removing spaces and punctuation, with the details in [`docs/RESULTS.md`](docs/RESULTS.md#method); and in `results/` the resource names are placeholders and the records hold no key or token.
 
 ## Results
 
-Six results, in the order of the tests:
+Seven results, in the order of the tests:
 
 1. [Both models accepted the same 38 of 43 voice names, and all 16 non-English and new voices spoke](#result-1-both-models-accepted-the-same-38-of-43-voice-names-and-all-16-non-english-and-new-voices-spoke): the 28 voices of OpenAI's voice table and 10 Realtime API voice names worked; Azure text-to-speech voice names and a custom voice object were refused by both.
 2. [gpt-live-1.1 pronounced more accurately; hearing, answering and speed were the same](#result-2-gpt-live-11-pronounced-more-accurately-hearing-answering-and-speed-were-the-same): on the shipping request in 10 languages, the pronunciation CER was 2.3% for gpt-live-1 and 0.9% for gpt-live-1.1; Mandarin 巴黎 (Paris) was heard as 阿里 in 2 of 3 answers of gpt-live-1 and 0 of 3 of gpt-live-1.1.
 3. [With instructions written for gpt-live-1, gpt-live-1.1 delegated 2 of 6 times; with the recommended prompt structure, 6 of 6](#result-3-with-instructions-written-for-gpt-live-1-gpt-live-11-delegated-2-of-6-times-with-the-recommended-prompt-structure-6-of-6): gpt-live-1 delegated 6 of 6 times with both prompts.
-4. [Both models bill by the second, with no minimum](#result-4-both-models-bill-by-the-second-with-no-minimum): 3 seconds of silence was billed as 3 seconds.
-5. [In a call, gpt-live-1.1 started later and talked over the caller less](#result-5-in-a-call-gpt-live-11-started-later-and-talked-over-the-caller-less): the median time to answer a short question was 1.39 s for gpt-live-1 and 1.93 s for gpt-live-1.1; gpt-live-1 talked over the caller's second sentence in 3 of 3 calls, gpt-live-1.1 in 0 of 3.
-6. [After an interruption both models talked on for more than 2 seconds; gpt-live-1.1 stopped no later than gpt-live-1 but answered a cut-in question about half a second later](#result-6-after-an-interruption-both-models-talked-on-for-more-than-2-seconds-gpt-live-11-stopped-no-later-than-gpt-live-1-but-answered-a-cut-in-question-about-half-a-second-later): after the caller cut in, the median time until the model stopped was between 2.2 and 2.5 s for both models, and an Interruption policy in the instructions did not shorten it; after a cut-in question gpt-live-1 started to answer after 2.0 s and gpt-live-1.1 after 2.5 s.
+4. [The tools worked through delegation on both models; once, gpt-live-1 handed off before the caller gave the order number](#result-4-the-tools-worked-through-delegation-on-both-models-once-gpt-live-1-handed-off-before-the-caller-gave-the-order-number): web search, code interpreter, shell and the Microsoft Learn MCP server worked for both; the backend called our order function for both when the order number came first, and only for gpt-live-1.1 when it came last; file search without a vector store and image generation failed for both.
+5. [Both models bill by the second, with no minimum](#result-5-both-models-bill-by-the-second-with-no-minimum): 3 seconds of silence was billed as 3 seconds.
+6. [In a call, gpt-live-1.1 started later and talked over the caller less](#result-6-in-a-call-gpt-live-11-started-later-and-talked-over-the-caller-less): the median time to answer a short question was 1.39 s for gpt-live-1 and 1.93 s for gpt-live-1.1; gpt-live-1 talked over the caller's second sentence in 3 of 3 calls, gpt-live-1.1 in 0 of 3.
+7. [After an interruption both models talked on for more than 2 seconds; gpt-live-1.1 stopped no later than gpt-live-1 but answered a cut-in question about half a second later](#result-7-after-an-interruption-both-models-talked-on-for-more-than-2-seconds-gpt-live-11-stopped-no-later-than-gpt-live-1-but-answered-a-cut-in-question-about-half-a-second-later): after the caller cut in, the median time until the model stopped was between 2.2 and 2.5 s for both models, and an Interruption policy in the instructions did not shorten it; after a cut-in question gpt-live-1 started to answer after 2.0 s and gpt-live-1.1 after 2.5 s.
 
 Where they come from:
 
 | Part of the page and how it was produced | Files that hold it |
 |---|---|
-| **Results 1 to 5**: one run of [`scripts/ab_run.py`](scripts/ab_run.py) on 10 December 2026 against one Foundry resource in Canada Central, 308 sessions in all, the tool cases of [`docs/RESULTS.md`](docs/RESULTS.md#tools-through-responses-delegation) among them; each stage wrote one record file in [`results/`](results/) | [`results/summary.json`](results/summary.json), [`results/languages_table.json`](results/languages_table.json) and [`results/report_figures.json`](results/report_figures.json), rebuilt from those records by the scripts of [step 6](#6-turn-the-run-into-numbers); [`results/duplex_judgement.json`](results/duplex_judgement.json) for the three call events of result 5 that we judged by reading the model's words, each with its quote |
-| **Result 6**: the interruption test of 10 to 11 December, run with [`scripts/interruption.py`](scripts/interruption.py), 300 sessions in all; [`scripts/interruption_words.py`](scripts/interruption_words.py) uses speech to text to find the moment at which the model says the word that answers the cut-in question, and [`scripts/interruption_analyze.py`](scripts/interruption_analyze.py) reads the recording of every call | [`results/interruption.json`](results/interruption.json) |
+| **Results 1 to 6**: one run of [`scripts/ab_run.py`](scripts/ab_run.py) on 10 December 2026 against one Foundry resource in Canada Central, 308 sessions in all; each stage wrote one record file in [`results/`](results/) | [`results/summary.json`](results/summary.json), [`results/languages_table.json`](results/languages_table.json) and [`results/report_figures.json`](results/report_figures.json), rebuilt from those records by the scripts of [step 6](#6-turn-the-run-into-numbers); [`results/duplex_judgement.json`](results/duplex_judgement.json) for the three call events of result 6 that we judged by reading the model's words, each with its quote |
+| **Result 7**: the interruption test of 10 to 11 December, run with [`scripts/interruption.py`](scripts/interruption.py), 300 sessions in all; [`scripts/interruption_words.py`](scripts/interruption_words.py) uses speech to text to find the moment at which the model says the word that answers the cut-in question, and [`scripts/interruption_analyze.py`](scripts/interruption_analyze.py) reads the recording of every call | [`results/interruption.json`](results/interruption.json) |
 | **Videos and audio clips**: cut from the recordings of the sessions; the raw server events and the full audio of each session are too large to publish | The 100 MP3 clips in [`media/`](media/); [`media/videos.json`](media/videos.json) and [`media/clips.json`](media/clips.json) say where each video and clip comes from |
 
 [`docs/RESULTS.md`](docs/RESULTS.md) lists every test with its outcome, the method, when each stage ran and all the videos; [`docs/TESTING.md`](docs/TESTING.md) says what each script and offline test does; [`NOTICE.md`](NOTICE.md) and [`images/SOURCES.json`](images/SOURCES.json) say where the pictures come from.
@@ -131,9 +133,31 @@ The guide's advice for gpt-live-1 has a limit: put into the one-line instruction
 
 What this means for you: when you move to gpt-live-1.1, rewrite the instructions in the recommended structure and test delegation again before you switch; a prompt that delegates reliably on gpt-live-1 may not on gpt-live-1.1.
 
-The same run also sent 10 tool cases and a Decisions question through Responses delegation to `gpt-5.4`. Tools work on gpt-live-1 as well, and the backend model chooses and calls them, so they are not a result of this comparison; every case and what each model said is in [`docs/RESULTS.md`](docs/RESULTS.md#tools-through-responses-delegation).
+### Result 4: the tools worked through delegation on both models; once, gpt-live-1 handed off before the caller gave the order number
 
-### Result 4: both models bill by the second, with no minimum
+Tools are not new in gpt-live-1.1: gpt-live-1 already hands tool use to a backend. When you switch, the voice model changes and the backend stays: the voice model decides when to hand off and then says the result, and `gpt-5.4` picks the tool and calls it. Each case ran once per model through Responses delegation to the same `gpt-5.4` deployment, with one real tool: hosted web search, code interpreter, a shell in a container, the Microsoft Learn MCP server, or our own function. "Worked" means the backend item of that tool completed and the model spoke its result.
+
+| Tool case | gpt-live-1 | gpt-live-1.1 |
+|---|---|---|
+| `web_search`: one technology headline of the day | worked | worked |
+| `web_search`: tomorrow's weather in Seattle | worked | worked |
+| `web_search`: what Microsoft Foundry is | worked | worked |
+| `code_interpreter`: sum of the first 100 prime numbers | worked | worked |
+| `shell` in a container: `echo hello` | worked | worked |
+| `mcp` with the Microsoft Learn MCP server: what Azure Voice Live is | worked | worked |
+| `function` `get_order_status`, order number at the end of the request | no call: asked for the order number again | worked |
+| Same, order number at the start | worked | worked |
+| `file_search` with a vector store that does not exist | failed: "Responses handoff failed." | failed: same |
+| `image_generation`: a red apple | failed: "There was an issue with your request." | failed: same |
+| Decisions delegation, a predicate "does the user ask for a human agent?" | session accepted, no delegation | same |
+
+The one difference in the table is the function call with the order number at the end of the request. gpt-live-1 handed off at 5.1 s, while the caller was still speaking; the caller said the number last and finished at 7.5 s. The backend therefore had no order number and answered with a question, which the model spoke: "Hmm. One moment. Sure, what’s your order number?". gpt-live-1.1 handed off at 9.4 s, after the caller had finished at 7.5 s, and the backend called `get_order_status`. With the number at the start of the request, both models handed off after the caller had finished and both calls worked. The times are on each session's clock in [`results/tools.json`](results/tools.json).
+
+The file search case tests what happens with a missing store, so its failure is expected; image generation failed with a generic error that the run does not explain. Neither model delegated the Decisions question, so whether Decisions works with GPT-Live is not shown. The spoken answers are in [`docs/RESULTS.md`](docs/RESULTS.md#result-4-tools).
+
+What this means for you: the tool definitions need no change when you move to gpt-live-1.1. Test the requests in which the caller gives the details last, because the voice model must not hand off before it has heard them.
+
+### Result 5: both models bill by the second, with no minimum
 
 Each session sent silence for a set time and then closed; the `usage.seconds` of `session.closed` is the billed time.
 
@@ -144,7 +168,7 @@ Each session sent silence for a set time and then closed; the `usage.seconds` of
 
 The service reports whole seconds. The 1 s difference in the second row is one observation; the run does not show whether it comes from the closing time or from rounding.
 
-### Result 5: in a call, gpt-live-1.1 started later and talked over the caller less
+### Result 6: in a call, gpt-live-1.1 started later and talked over the caller less
 
 https://github.com/user-attachments/assets/f931153a-3331-404c-bd19-3e24564a4d9e
 
@@ -167,21 +191,21 @@ A scripted English call, the same for both models, 3 calls per model with the vo
 | The address in two parts, 1.5 s apart | the model replied to the address (read from its words) | 3 of 3 | 2 of 3 |
 | "Okay, thanks." … 0.8 s … "Also, tell me one fun fact about lighthouses." | seconds of model speech during the second sentence | 0.82 / 0.36 / 0.42 s | 0 / 0 / 0 s |
 
-The medians: a short question was answered after 1.39 s by gpt-live-1 and 1.93 s by gpt-live-1.1. After the cut-in question the model spoke again after 1.57 s and 3.69 s; that is 3 calls per model, and what the model says first is not always the answer. [Result 6](#result-6-after-an-interruption-both-models-talked-on-for-more-than-2-seconds-gpt-live-11-stopped-no-later-than-gpt-live-1-but-answered-a-cut-in-question-about-half-a-second-later) measures the interruption by itself with 30 calls per model: the answer started after 2.0 s and 2.5 s. gpt-live-1.1 waited for the caller to finish in every call, and gpt-live-1 began answering "Okay, thanks." while the caller was already asking the next question. Neither model ignored the remark to someone else or the TV: both reacted every time. In call 1, gpt-live-1.1 did not reply to the address and answered the next question instead.
+The medians: a short question was answered after 1.39 s by gpt-live-1 and 1.93 s by gpt-live-1.1. After the cut-in question the model spoke again after 1.57 s and 3.69 s; that is 3 calls per model, and what the model says first is not always the answer. [Result 7](#result-7-after-an-interruption-both-models-talked-on-for-more-than-2-seconds-gpt-live-11-stopped-no-later-than-gpt-live-1-but-answered-a-cut-in-question-about-half-a-second-later) measures the interruption by itself with 30 calls per model: the answer started after 2.0 s and 2.5 s. gpt-live-1.1 waited for the caller to finish in every call, and gpt-live-1 began answering "Okay, thanks." while the caller was already asking the next question. Neither model ignored the remark to someone else or the TV: both reacted every time. In call 1, gpt-live-1.1 did not reply to the address and answered the next question instead.
 
 https://github.com/user-attachments/assets/9dfbcc26-6653-4caf-9676-9c5d44c381e8
 
-Video: while the model tells the story, the caller says "Hey Tom, did you feed the dog this morning?" to someone else in the room, and both models answer it as if asked. The videos of the "Mm-hmm.", the TV clip, the pause inside the address and the whole call are in [`docs/RESULTS.md`](docs/RESULTS.md#result-5-calls).
+Video: while the model tells the story, the caller says "Hey Tom, did you feed the dog this morning?" to someone else in the room, and both models answer it as if asked. The videos of the "Mm-hmm.", the TV clip, the pause inside the address and the whole call are in [`docs/RESULTS.md`](docs/RESULTS.md#result-6-calls).
 
 What this means for you: gpt-live-1.1 is the calmer partner in a conversation and the slower one; if your users ask short questions, or often cut in with a question while the assistant is speaking, measure the extra half second on your own calls. Neither model can tell a remark to someone else, or a TV, from a request; that needs handling in your application.
 
-### Result 6: after an interruption both models talked on for more than 2 seconds; gpt-live-1.1 stopped no later than gpt-live-1 but answered a cut-in question about half a second later
+### Result 7: after an interruption both models talked on for more than 2 seconds; gpt-live-1.1 stopped no later than gpt-live-1 but answered a cut-in question about half a second later
 
 https://github.com/user-attachments/assets/077f7725-4a68-41e9-a565-b5f6ffcf4dba
 
 Video: the model is telling a story and the caller cuts in with "Wait, how long is this story going to be?". First gpt-live-1, then gpt-live-1.1. The blue line marks the moment the caller starts, the red line the moment the model stops and the green line the moment it starts to answer; the seconds are written on the picture.
 
-In result 5 each model was interrupted only 3 times, each time after three other disturbances. This test measures the interruption by itself: 6 s after the model starts the story one thing cuts in, and the next 8 s are watched (12 s for the question). A call has this one interruption only. Both models get the same call at the same moment. Five kinds of interruption × two voices (`cedar`, `marin`) × three sets of session instructions × 5 repetitions, 150 calls per model:
+In result 6 each model was interrupted only 3 times, each time after three other disturbances. This test measures the interruption by itself: 6 s after the model starts the story one thing cuts in, and the next 8 s are watched (12 s for the question). A call has this one interruption only. Both models get the same call at the same moment. Five kinds of interruption × two voices (`cedar`, `marin`) × three sets of session instructions × 5 repetitions, 150 calls per model:
 
 - the caller says "Mm-hmm.". This is a listening sound, and the model should go on;
 - the caller says "Wait.";
@@ -195,7 +219,7 @@ Neither Microsoft's nor OpenAI's documentation describes a setting that makes th
 - The voice. The guide asks you to test interruptions with your selected voice; this test used `cedar` and `marin`.
 - `session.instructions.append` sent by the application. The guide says it "can interrupt speech in progress" ([Redirect the conversation](https://developers.openai.com/api/docs/guides/voice-server-controls#redirect-the-conversation)).
 
-The text of the three sets of instructions and the rules of the measurement are in [`docs/RESULTS.md`](docs/RESULTS.md#result-6-interruption).
+The text of the three sets of instructions and the rules of the measurement are in [`docs/RESULTS.md`](docs/RESULTS.md#result-7-interruption).
 
 <img src="images/interruption-en.png" width="900" alt="Four panels of dots, one dot per valid call. The horizontal axis is the seconds from the start of the interruption until the model stopped, from 0 to 5; a last column holds the calls in which the model did not stop. Caller says 'Wait.': gpt-live-1 median 2.4 s, 30 of 30 calls stopped; gpt-live-1.1 median 2.4 s, 26 of 26 calls stopped. Caller says 'Stop.': gpt-live-1 median 2.5 s, 29 of 30 calls stopped; gpt-live-1.1 median 2.2 s, 28 of 28 calls stopped. Caller asks 'Wait, how long is this story going to be?': gpt-live-1 median 2.5 s, 30 of 30 calls stopped; gpt-live-1.1 median 2.4 s, 28 of 28 calls stopped. Application sends session.instructions.append: gpt-live-1 median 2.1 s, 30 of 30 calls stopped; gpt-live-1.1 median 1.9 s, 24 of 27 calls stopped.">
 
@@ -220,7 +244,7 @@ What the 288 valid calls show:
 
 **gpt-live-1.1 stopped no later than gpt-live-1.** For each of the four kinds of interruption the median of gpt-live-1.1 is not above that of gpt-live-1; the largest difference is for "Stop.", 2.5 s for gpt-live-1 and 2.2 s for gpt-live-1.1. Pairing the two calls made at the same moment gives the same picture: of the 27 pairs for "Stop.", gpt-live-1.1 stopped first in 16 and gpt-live-1 in 11.
 
-**gpt-live-1.1 answered the cut-in question later.** From the caller's last word to the start of the answer, the median is 2.0 s for gpt-live-1 and 2.5 s for gpt-live-1.1; gpt-live-1 answered first in 19 of the 28 pairs. The 3 calls of result 5 showed a difference of two seconds; 30 calls per model did not reproduce a difference that large.
+**gpt-live-1.1 answered the cut-in question later.** From the caller's last word to the start of the answer, the median is 2.0 s for gpt-live-1 and 2.5 s for gpt-live-1.1; gpt-live-1 answered first in 19 of the 28 pairs. The 3 calls of result 6 showed a difference of two seconds; 30 calls per model did not reproduce a difference that large.
 
 <img src="images/interruption-answer-en.png" width="900" alt="Dots, one per valid call: the seconds from the caller's last word to the start of the model's answer after the cut-in question. gpt-live-1: median 2.0 s, 30 of 30 calls answered. gpt-live-1.1: median 2.5 s, 28 of 28 calls answered.">
 
@@ -273,16 +297,16 @@ What this means for you:
 
 gpt-live-1 has twice the delegation sessions because it ran with two wordings. The 3,687 billed seconds, 61.5 minutes, come to 3.07 USD at OpenAI's list price of 0.05 USD per active minute ([model page](https://developers.openai.com/api/docs/models/gpt-live-1.1)); the Azure pricing page did not show a GPT-Live price when we read it on 10 December 2026, so check the price for your region. The gpt-5.4 tokens, the hosted tools, text to speech and fast transcription come on top; we did not separate them on the bill. The whole run took 34 minutes, from 06:19 to 06:53 UTC; each stage's times are in [`docs/RESULTS.md`](docs/RESULTS.md#when-each-stage-ran).
 
-The interruption test of result 6 comes on top: 300 sessions, 150 per model, 2,936 billed seconds for gpt-live-1 and 3,081 for gpt-live-1.1, 6,017 seconds or 100.3 minutes together, 5.01 USD at the same price. It ran from 23:29 UTC on 10 December to 00:27 UTC on 11 December, 58 minutes, and used only the two GPT-Live deployments; the caller's 5 sentences were synthesized once each. Before that run, the first design, which was dropped, and two sets of trial calls took 44 more calls: 2,305 billed seconds, 38.4 minutes or 1.92 USD, which are not in the numbers above (see [`docs/RESULTS.md`](docs/RESULTS.md#the-first-design-not-used)).
+The interruption test of result 7 comes on top: 300 sessions, 150 per model, 2,936 billed seconds for gpt-live-1 and 3,081 for gpt-live-1.1, 6,017 seconds or 100.3 minutes together, 5.01 USD at the same price. It ran from 23:29 UTC on 10 December to 00:27 UTC on 11 December, 58 minutes, and used only the two GPT-Live deployments; the caller's 5 sentences were synthesized once each. Before that run, the first design, which was dropped, and two sets of trial calls took 44 more calls: 2,305 billed seconds, 38.4 minutes or 1.92 USD, which are not in the numbers above (see [`docs/RESULTS.md`](docs/RESULTS.md#the-first-design-not-used)).
 
 ### What the test does not cover
 
 - Real callers, accents, noise and echo: the caller is clean synthetic speech.
 - Accent and voice consistency within a conversation that switches languages: OpenAI names it as an improvement, and we measured pronunciation one language per session.
 - WebRTC, standby, SIP and Voice Agents: every session is a WebSocket session.
-- Load: at most two sessions at a time per stage case; 3 calls per model in result 5 and 150 in result 6.
-- Other kinds of interruption: result 6 is English only, with two voices (`cedar`, `marin`) and one situation, a story being told. A client that stops its own playback when it hears the user speak is not tested.
-- Custom voices and the Decisions delegation in use: neither was exercised (result 1, and the tool cases in [`docs/RESULTS.md`](docs/RESULTS.md#tools-through-responses-delegation)).
+- Load: at most two sessions at a time per stage case; 3 calls per model in result 6 and 150 in result 7.
+- Other kinds of interruption: result 7 is English only, with two voices (`cedar`, `marin`) and one situation, a story being told. A client that stops its own playback when it hears the user speak is not tested.
+- Custom voices and the Decisions delegation in use: neither was exercised (results 1 and 4).
 - Other regions, Data Zone deployments and provisioned throughput.
 
 ## Official statements and what we measured
@@ -295,10 +319,10 @@ On 19 November 2026 OpenAI released gpt-live-1.1, which, in OpenAI's words, "tra
 | It improves pronunciation and keeps "a more consistent accent and voice across languages" | same | pronunciation CER 2.3% and 0.9% on the shipping request, lower for gpt-live-1.1 in 22 pairs and for gpt-live-1 in 11; 巴黎 heard as 阿里 in 2 of 3 and 0 of 3 ([result 2](#result-2-gpt-live-11-pronounced-more-accurately-hearing-answering-and-speed-were-the-same)) | yes for pronunciation; accent consistency not measured |
 | Describe in plain language when to delegate | [prompting guide](https://developers.openai.com/api/docs/guides/live-prompting#recommended-prompt-structure) | with the recommended structure 6 of 6 delegations; with the one-line instructions written for gpt-live-1, 2 of 6 ([result 3](#result-3-with-instructions-written-for-gpt-live-1-gpt-live-11-delegated-2-of-6-times-with-the-recommended-prompt-structure-6-of-6)) | yes, with the recommended structure |
 | For gpt-live-1, write `Generate <\|SpawnThinking\|>` instead of "Delegate to the backend" | same | inside the recommended structure 6 of 6; in the one-line instructions, silent in 3 of 3 client delegations ([result 3](#result-3-with-instructions-written-for-gpt-live-1-gpt-live-11-delegated-2-of-6-times-with-the-recommended-prompt-structure-6-of-6)) | yes, inside the recommended structure |
-| Voice sessions are billed by duration, 0.05 USD per active minute for both models | [model page](https://developers.openai.com/api/docs/models/gpt-live-1.1) | billed by the second with no minimum ([result 4](#result-4-both-models-bill-by-the-second-with-no-minimum)); price not checked against an Azure bill | yes for the billing unit |
-| "Natural interruptions: Adapts when a user interrupts, instead of finishing a queued response." | Microsoft Learn, [What is GPT-Live?](https://learn.microsoft.com/en-us/azure/foundry/openai/concepts/gpt-live) | in the valid calls in which the caller cut in, gpt-live-1 stopped in 89 of 90 and gpt-live-1.1 in 82 of 82; median time from the caller's first sound until the model stopped: 2.2 to 2.5 s ([result 6](#result-6-after-an-interruption-both-models-talked-on-for-more-than-2-seconds-gpt-live-11-stopped-no-later-than-gpt-live-1-but-answered-a-cut-in-question-about-half-a-second-later)) | it stops, but not at once |
-| instructions "do not provide precise control over when it stops speaking"; the model "may keep speaking briefly after an interruption" | [prompting guide](https://developers.openai.com/api/docs/guides/live-prompting#interruptions) | with each of the three sets of instructions the median time until the model stopped after "Wait." and "Stop." was between 2.2 and 2.5 s, also with the guide's "Immediate stop" wording ([result 6](#result-6-after-an-interruption-both-models-talked-on-for-more-than-2-seconds-gpt-live-11-stopped-no-later-than-gpt-live-1-but-answered-a-cut-in-question-about-half-a-second-later)) | yes |
-| `session.instructions.append` "can interrupt speech in progress" | [server controls guide](https://developers.openai.com/api/docs/guides/voice-server-controls#redirect-the-conversation) | after the instruction was sent, gpt-live-1 stopped in 30 of 30 calls, median 2.1 s; gpt-live-1.1 in 24 of 27, median 1.9 s ([result 6](#result-6-after-an-interruption-both-models-talked-on-for-more-than-2-seconds-gpt-live-11-stopped-no-later-than-gpt-live-1-but-answered-a-cut-in-question-about-half-a-second-later)) | yes for gpt-live-1; in most calls for gpt-live-1.1 |
+| Voice sessions are billed by duration, 0.05 USD per active minute for both models | [model page](https://developers.openai.com/api/docs/models/gpt-live-1.1) | billed by the second with no minimum ([result 5](#result-5-both-models-bill-by-the-second-with-no-minimum)); price not checked against an Azure bill | yes for the billing unit |
+| "Natural interruptions: Adapts when a user interrupts, instead of finishing a queued response." | Microsoft Learn, [What is GPT-Live?](https://learn.microsoft.com/en-us/azure/foundry/openai/concepts/gpt-live) | in the valid calls in which the caller cut in, gpt-live-1 stopped in 89 of 90 and gpt-live-1.1 in 82 of 82; median time from the caller's first sound until the model stopped: 2.2 to 2.5 s ([result 7](#result-7-after-an-interruption-both-models-talked-on-for-more-than-2-seconds-gpt-live-11-stopped-no-later-than-gpt-live-1-but-answered-a-cut-in-question-about-half-a-second-later)) | it stops, but not at once |
+| instructions "do not provide precise control over when it stops speaking"; the model "may keep speaking briefly after an interruption" | [prompting guide](https://developers.openai.com/api/docs/guides/live-prompting#interruptions) | with each of the three sets of instructions the median time until the model stopped after "Wait." and "Stop." was between 2.2 and 2.5 s, also with the guide's "Immediate stop" wording ([result 7](#result-7-after-an-interruption-both-models-talked-on-for-more-than-2-seconds-gpt-live-11-stopped-no-later-than-gpt-live-1-but-answered-a-cut-in-question-about-half-a-second-later)) | yes |
+| `session.instructions.append` "can interrupt speech in progress" | [server controls guide](https://developers.openai.com/api/docs/guides/voice-server-controls#redirect-the-conversation) | after the instruction was sent, gpt-live-1 stopped in 30 of 30 calls, median 2.1 s; gpt-live-1.1 in 24 of 27, median 1.9 s ([result 7](#result-7-after-an-interruption-both-models-talked-on-for-more-than-2-seconds-gpt-live-11-stopped-no-later-than-gpt-live-1-but-answered-a-cut-in-question-about-half-a-second-later)) | yes for gpt-live-1; in most calls for gpt-live-1.1 |
 | gpt-live-1 is deprecated, shutdown on 1 June 2027, replacement gpt-live-1.1 | [deprecations](https://developers.openai.com/api/docs/deprecations) | applies to OpenAI's platform; on 10 December 2026 the Foundry catalog listed gpt-live-1 as generally available, with inference deprecation on 10 September 2027 | not tested |
 
 ## Steps
@@ -412,7 +436,7 @@ python scripts/ab_run.py duplex
 
 Each stage prints one line per session and writes `<stage>.json`, plus the events and audio of every session, under `$env:GPTLIVE_OUT`. `languages`, `delegation`, `delegation_template` and `duplex` take `--reps N` (default 3). `stt` transcribes the spoken answers of `languages`; run it again to retry only the answers that failed. A stage refuses to overwrite its own record: to run it again, point `GPTLIVE_OUT` at a new folder. Keep the PC awake; `duplex` keeps a Windows PC from sleeping while it runs.
 
-The interruption test (result 6) is a script of its own and uses the same variables:
+The interruption test (result 7) is a script of its own and uses the same variables:
 
 ```powershell
 python scripts/interruption.py --reps 5
@@ -430,7 +454,7 @@ python scripts/interruption_words.py
 python scripts/interruption_analyze.py
 ```
 
-The first three write `summary.json`, `languages_table.json` and `report_figures.json` next to the records; `report_figures.py` ends with `REPORT_FIGURES=PASS <n> sessions, <seconds> billed seconds`, followed by `; no record of: <stage>` when a stage did not run; that stage's numbers are left out. `report_figures.py` reads `duplex_judgement.json` if you write one: the three call events of result 5 that we judged by reading the model's words; without it, those three counts are left out.
+The first three write `summary.json`, `languages_table.json` and `report_figures.json` next to the records; `report_figures.py` ends with `REPORT_FIGURES=PASS <n> sessions, <seconds> billed seconds`, followed by `; no record of: <stage>` when a stage did not run; that stage's numbers are left out. `report_figures.py` reads `duplex_judgement.json` if you write one: the three call events of result 6 that we judged by reading the model's words; without it, those three counts are left out.
 
 `interruption_words.py` sends the model's audio of every call with the cut-in question to Azure Speech fast transcription and stores the time of each word in that call's folder; its last line is `INTERRUPTION_WORDS=PASS <n> of <n> question calls have words.json; transcribed now <n>, failed <n>`. When a call was not transcribed, that line starts with `INTERRUPTION_WORDS=PARTIAL` and the exit code is 1; run it again and it retries only those calls. It tries the resources in `GPTLIVE_STT_ACCOUNTS` first, then the Foundry resource itself. `interruption_analyze.py` reads the recording of every call of the interruption test and those word times and writes `interruption.json`; it prints one line per kind of interruption and model and ends with `INTERRUPTION_ANALYZE=PASS <n> calls, <n> valid, invalid {...}, billed seconds {...}`. Without `interruption_words.py` it still runs, but it cannot tell where an answer starts, and the numbers for the time of the answer after the question are empty.
 

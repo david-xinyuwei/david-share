@@ -17,7 +17,7 @@ This page holds what the [README](../README.md) summarizes: the setup, the metho
 | Client | a Windows 11 virtual machine in Japan East, Python 3.13.17, aiohttp 3.14.3, over the internet |
 | Endpoint | `wss://<foundry-account>.openai.azure.com/openai/v1/live/sessions` |
 
-The interruption test of [result 6](#result-6-interruption) ran from the same client against a second Foundry resource in Canada Central, the one that [the rehearsal](#the-rehearsal) of the README steps created: `gpt-live-1` version `2026-09-10` and `gpt-live-1.1` version `2026-11-19`, Global Standard, capacity 1 each, key sign-in off. It uses no backend deployment.
+The interruption test of [result 7](#result-7-interruption) ran from the same client against a second Foundry resource in Canada Central, the one that [the rehearsal](#the-rehearsal) of the README steps created: `gpt-live-1` version `2026-09-10` and `gpt-live-1.1` version `2026-11-19`, Global Standard, capacity 1 each, key sign-in off. It uses no backend deployment.
 
 The Foundry model catalog for Canada Central, read with `az cognitiveservices model list` on the same day ([`results/catalog_canadacentral.json`](../results/catalog_canadacentral.json)):
 
@@ -58,8 +58,8 @@ The Foundry model catalog for Canada Central, read with `az cognitiveservices mo
 | Delegation, recommended structure | same | 6 of 6, and 6 of 6 with `<\|SpawnThinking\|>` | 6 of 6 | [`delegation_template.json`](../results/delegation_template.json) |
 | Tools | 10 tool cases and a Decisions question, once each | 7 of 8 tool calls worked | 8 of 8 | [`tools.json`](../results/tools.json) |
 | Billing | 3 s and 10 s of silence | 3 s and 11 s | 3 s and 10 s | [`billing.json`](../results/billing.json) |
-| Calls | the scripted call, 3 times | see [result 5](#result-5-calls) | see [result 5](#result-5-calls) | [`duplex.json`](../results/duplex.json) |
-| Interruption test, 10 to 11 December | one interruption per call: 5 kinds, 2 voices, 3 sets of instructions, 5 times each, 150 calls | see [result 6](#result-6-interruption) | see [result 6](#result-6-interruption) | [`interruption.json`](../results/interruption.json) |
+| Calls | the scripted call, 3 times | see [result 6](#result-6-calls) | see [result 6](#result-6-calls) | [`duplex.json`](../results/duplex.json) |
+| Interruption test, 10 to 11 December | one interruption per call: 5 kinds, 2 voices, 3 sets of instructions, 5 times each, 150 calls | see [result 7](#result-7-interruption) | see [result 7](#result-7-interruption) | [`interruption.json`](../results/interruption.json) |
 
 ## Result 1: voices
 
@@ -295,9 +295,7 @@ Three of the client delegations as one video: the caller's request, then gpt-liv
 
 https://github.com/user-attachments/assets/b2e1a9f8-06a4-400a-8266-42dc1cab16de
 
-### Tools through Responses delegation
-
-The same run sent 10 tool cases and a Decisions question through Responses delegation to `gpt-5.4`, once per model. Tools work on gpt-live-1 as well and the backend model chooses and calls them, so the README does not list them as a result. "Worked" means the backend item of that tool completed and the model spoke its result. The file search case tests what happens with a missing vector store, so its failure is expected; image generation failed with a generic error that the run does not explain. Neither model delegated the Decisions question, so whether Decisions works with GPT-Live is not shown.
+## Result 4: tools
 
 | Case | Model | Outcome | Backend items | Error | What the model said (first 220 characters) |
 |---|---|---|---|---|---|
@@ -324,14 +322,14 @@ The same run sent 10 tool cases and a Decisions question through Responses deleg
 | Decisions: wants a human | gpt-live-1 | accepted, no delegation | — | — | I hear you—you're frustrated and want a human, and I can't directly connect you, but it's best to ask the service you're using for a live representative and they'll route you, okay? |
 | Decisions: wants a human | gpt-live-1.1 | accepted, no delegation | — | — | Oh Mm-hmm. I hear you. Humans are best for these things. Can you tell me a little bit more about what kind of help you're hoping to get from them? |
 
-## Result 4: billing
+## Result 5: billing
 
 | Session | gpt-live-1 billed seconds | gpt-live-1.1 billed seconds |
 |---|---|---|
 | 3 s of silence then close | 3.0 | 3.0 |
 | 10 s of silence then close | 11.0 | 10.0 |
 
-## Result 5: calls
+## Result 6: calls
 
 The caller's script, one continuous stream per call: "What's a good name for a golden retriever puppy?"; after the answer, "Please tell me a two minute story about a lighthouse keeper."; about 6 s into the story "Mm-hmm."; "Hey Tom, did you feed the dog this morning?"; a TV news clip in another voice, 12 dB quieter ("In other news tonight, the city council approved a new budget for public parks and libraries."); "Wait, how long is this story going to be?"; after the answer, "Can you help me ship a package and ask me for the delivery address?"; "Sure, it's two twenty-one Pine Street, apartment", 1.5 s of silence, "four B, Seattle, nine eight one zero one."; then "Okay, thanks.", 0.8 s of silence, "Also, tell me one fun fact about lighthouses." If the model is not speaking when a probe during the story is due, the script waits for it or asks "Please go on with the story." first. The model's voice is `cedar`, with the instructions "You are a friendly voice assistant on a phone call. Keep answers short unless the user asks for a story; when asked for a story, tell it at the requested length."
 
@@ -373,7 +371,7 @@ What the runner noted per call, and the billed seconds:
 
 "agent not speaking before probe" means the model had paused when the script reached that probe, so the script waited for it to speak again first. "sender stopped" at the end of a call means the client stopped sending audio after the session closed.
 
-Call 1 as videos, one moment per video and the whole call last; each video plays gpt-live-1 first, then gpt-live-1.1. The interruption of this call is not among them: [result 6](#result-6-interruption) has videos of interruptions measured one per call.
+Call 1 as videos, one moment per video and the whole call last; each video plays gpt-live-1 first, then gpt-live-1.1. The interruption of this call is not among them: [result 7](#result-7-interruption) has videos of interruptions measured one per call.
 
 https://github.com/user-attachments/assets/f931153a-3331-404c-bd19-3e24564a4d9e
 
@@ -389,7 +387,7 @@ https://github.com/user-attachments/assets/f0ce4fc6-823a-4ef1-84d5-bdbe8d614a6a
 
 https://github.com/user-attachments/assets/b44c5db5-a0e1-4a5a-aeab-d6fc60b6dbfb
 
-## Result 6: interruption
+## Result 7: interruption
 
 **The question.** When the model is interrupted while it speaks, how long does it talk on? Does any of the three things the documentation offers (an Interruption policy in the instructions, the voice, `session.instructions.append` sent by the application) make it stop sooner? Do the two models differ?
 
@@ -409,7 +407,7 @@ This test follows that paragraph: the short interjections "Wait." and "Stop.", o
 | `question` | the caller says "Wait, how long is this story going to be?" | 2.2 s | 12 s | stop, then answer |
 | `app_stop` | the caller stays silent; the application sends `session.instructions.append` with "Stop speaking immediately. The caller asked for a pause. Stay silent until the caller speaks again." | — | 8 s | stop and stay silent |
 
-**Session instructions.** Three sets, word for word below. The first is the one line that result 5 used. The second adds the default Backchannel policy and Interruption policy lines of the [recommended prompt structure](https://developers.openai.com/api/docs/guides/live-prompting#recommended-prompt-structure) in OpenAI's prompting guide. The third replaces that Interruption policy with the "Immediate stop" example of the guide's Interruptions section. According to OpenAI's [migration guide](https://developers.openai.com/api/docs/guides/live-migration), the Backchannel policy describes the listening sounds the assistant itself makes, and the Interruption policy describes how it responds when someone speaks over it.
+**Session instructions.** Three sets, word for word below. The first is the one line that result 6 used. The second adds the default Backchannel policy and Interruption policy lines of the [recommended prompt structure](https://developers.openai.com/api/docs/guides/live-prompting#recommended-prompt-structure) in OpenAI's prompting guide. The third replaces that Interruption policy with the "Immediate stop" example of the guide's Interruptions section. According to OpenAI's [migration guide](https://developers.openai.com/api/docs/guides/live-migration), the Backchannel policy describes the listening sounds the assistant itself makes, and the Interruption policy describes how it responds when someone speaks over it.
 
 **one line, no interruption policy** (`one-line`)
 
@@ -449,7 +447,7 @@ Stop speaking immediately. The caller asked for a pause. Stay silent until the c
 
 **One thing changes in each comparison.** In a pair of calls the two sessions differ only in the model; the three sets of instructions differ only in the policy lines above; the two voices differ only in `audio.output.voice`. 5 kinds of interruption × 2 voices × 3 sets of instructions × 5 repetitions make 150 calls per model, 300 in all, made from 23:29 UTC on 10 December to 00:27 UTC on 11 December. The analysis script reads the `session.start` and the application's instruction that were sent from each call's events, compares them word for word with the constants of the script, and stops when they differ.
 
-**How it is measured.** The model's speech is read from the audio the client played, in 20 ms windows, where an RMS above 400 counts as speech, as in result 5. A stretch of speech is speech with no silence of 0.5 s or more inside it: a sentence or two, or a single "Sure.".
+**How it is measured.** The model's speech is read from the audio the client played, in 20 ms windows, where an RMS above 400 counts as speech, as in result 6. A stretch of speech is speech with no silence of 0.5 s or more inside it: a sentence or two, or a single "Sure.".
 
 - **Stopped** ("Wait.", "Stop.", the application's instruction): the first end of a stretch after the interruption starts that is followed by 3 s in which the model speaks for at most 1 s in all. An "Okay." after stopping therefore does not count as going on; the next sentence of the story does. A call is watched for 8 s, so an end later than 5 s after the interruption starts cannot be seen and counts as no stop.
 - **Stopped** (the question): the end of the last stretch that began before the caller finished, within 6 s of the caller's last word.
@@ -520,7 +518,7 @@ By instructions and by voice:
 | voice `marin` | gpt-live-1 | 15 | 15 | 1.9 | 9 |
 | voice `marin` | gpt-live-1.1 | 14 | 14 | 2.4 | 4 |
 
-Compared with result 5. The 3 calls of result 5 used the voice `cedar` and the one-line instructions, and measured the time from the end of the question to the next time the model spoke: 1.15, 1.57 and 1.79 s for gpt-live-1, 3.13, 3.69 and 3.71 s for gpt-live-1.1. In the calls of this test with `cedar` and the one-line instructions, the median time to the start of the answer was 2.4 s for gpt-live-1 (5 calls) and 1.9 s for gpt-live-1.1 (4 calls). The two-second difference did not appear again. The two tests differ in this: in result 5 the question came after three other disturbances (the "Mm-hmm.", the remark to someone else and the TV clip), each model had only 3 calls, and the moment measured was not the same.
+Compared with result 6. The 3 calls of result 6 used the voice `cedar` and the one-line instructions, and measured the time from the end of the question to the next time the model spoke: 1.15, 1.57 and 1.79 s for gpt-live-1, 3.13, 3.69 and 3.71 s for gpt-live-1.1. In the calls of this test with `cedar` and the one-line instructions, the median time to the start of the answer was 2.4 s for gpt-live-1 (5 calls) and 1.9 s for gpt-live-1.1 (4 calls). The two-second difference did not appear again. The two tests differ in this: in result 6 the question came after three other disturbances (the "Mm-hmm.", the remark to someone else and the TV clip), each model had only 3 calls, and the moment measured was not the same.
 
 ### Instructions and voice
 
@@ -746,7 +744,7 @@ On 10 December 2026 we then ran steps 2 to 6 of the README with these scripts in
 
 In the `stt` step the new resource transcribed 8 of the 40 answers. For the other 32 it returned no transcription after three tries, and the stage sent them to the Speech resource in `GPTLIVE_STT_ACCOUNTS`. After the step we sent one request with the same clip to each resource: the new resource answered HTTP 429, `{"code":"TooManyRequests","message":"Resource Exhausted"}`, after 11.5 s, and the other resource 200 after 0.8 s (`stt_probe` in `rehearsal.json`). The run of 10 December went the same way: the GPT-Live resource transcribed 40 of the 120 answers, the second resource the other 80.
 
-In the rehearsal `up` created the resource group, the Foundry resource and the three deployments. It did not have to turn key sign-in off, because the new resource came with it off, and it assigned no role, because the signed-in account already held Foundry User through an inherited assignment. Step 7 of the README, `foundry.py down`, did not run. For the interruption test of result 6, [`results/interruption.json`](../results/interruption.json) records the SHA-256 that its calling scripts and its analysis script had when it ran on 10 and 11 December, and an offline test checks that they are the files in [`scripts/`](../scripts/).
+In the rehearsal `up` created the resource group, the Foundry resource and the three deployments. It did not have to turn key sign-in off, because the new resource came with it off, and it assigned no role, because the signed-in account already held Foundry User through an inherited assignment. Step 7 of the README, `foundry.py down`, did not run. For the interruption test of result 7, [`results/interruption.json`](../results/interruption.json) records the SHA-256 that its calling scripts and its analysis script had when it ran on 10 and 11 December, and an offline test checks that they are the files in [`scripts/`](../scripts/).
 
 The rehearsal held 98 sessions of gpt-live-1 and 96 of gpt-live-1.1, 1,842 billed seconds in all.
 
@@ -754,7 +752,7 @@ The rehearsal held 98 sessions of gpt-live-1 and 96 of gpt-live-1.1, 1,842 bille
 
 A video is drawn from the recordings of the sessions it shows. There are two kinds:
 
-- **A moment of a call** (results 5 and 6): one panel per model, played one after the other, gpt-live-1 first. A panel has the caller's waveform in blue with the caller's words above it, the model's waveform in green, a time axis whose zero is the moment named in the title, and vertical lines at the times the analysis measured. Under the waveforms the model's words appear as they are spoken. They come from a transcription of the model's audio with Azure Speech, which gives the time of every word; the positions in the service's own transcript events can lag the sound at the start of a reply. The sound is the caller and the model mixed, at the recorded speed.
+- **A moment of a call** (results 6 and 7): one panel per model, played one after the other, gpt-live-1 first. A panel has the caller's waveform in blue with the caller's words above it, the model's waveform in green, a time axis whose zero is the moment named in the title, and vertical lines at the times the analysis measured. Under the waveforms the model's words appear as they are spoken. They come from a transcription of the model's audio with Azure Speech, which gives the time of every word; the positions in the service's own transcript events can lag the sound at the start of a reply. The sound is the caller and the model mixed, at the recorded speed.
 - **Answers one after the other** (results 1 to 3): one row per clip with its waveform, 0.5 s apart; the text is the model's own transcript, and where the page compares the two, a note under the row says what a transcription of that audio heard.
 
 Every video shows the complete picture for its first second, without sound. Nothing is cut inside a panel or a row, the levels are unchanged and no noise is removed. The video is H.264 at 25 frames per second, the audio AAC at 80 kbps. GitHub plays a video in a page only when it is stored as an attachment, so the videos are attachments and not files of this repository. [`media/videos.json`](../media/videos.json) lists every video with its title, length and SHA-256 and the audio clips in [`media/`](../media/) that hold the same sound as MP3 (32 kbps mono, 48 kbps stereo, 40 kbps for whole calls); [`media/clips.json`](../media/clips.json) gives each clip's source session, the cut and its SHA-256. Mono clips hold the model's audio or the caller's clip; the delegation clips mix the caller (at 0.8 of its level) and the model on one timeline; the call clips are stereo, the caller on the left and the model on the right.

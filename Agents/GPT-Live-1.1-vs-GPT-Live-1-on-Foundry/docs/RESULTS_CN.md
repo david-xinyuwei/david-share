@@ -17,7 +17,7 @@
 | 客户端 | 日本东部的一台 Windows 11 虚拟机，Python 3.13.17、aiohttp 3.14.3，经公网访问 |
 | 接入点 | `wss://<foundry-account>.openai.azure.com/openai/v1/live/sessions` |
 
-[结果 6](#结果-6打断) 的打断测试从同一台客户端访问 Canada Central 的第二个 Foundry 资源，也就是[按步骤演练](#按步骤演练)时新建的那一个：`gpt-live-1` 版本 `2026-09-10` 和 `gpt-live-1.1` 版本 `2026-11-19`，Global Standard，容量各为 1，密钥登录关闭。这项测试不用后端部署。
+[结果 7](#结果-7打断) 的打断测试从同一台客户端访问 Canada Central 的第二个 Foundry 资源，也就是[按步骤演练](#按步骤演练)时新建的那一个：`gpt-live-1` 版本 `2026-09-10` 和 `gpt-live-1.1` 版本 `2026-11-19`，Global Standard，容量各为 1，密钥登录关闭。这项测试不用后端部署。
 
 当天用 `az cognitiveservices model list` 读到的 Canada Central 模型目录（[`results/catalog_canadacentral.json`](../results/catalog_canadacentral.json)）：
 
@@ -58,8 +58,8 @@
 | 委派：推荐结构 | 同上 | 6 次全部委派；用 `<\|SpawnThinking\|>` 措辞也是 6 次 | 6 次全部委派 | [`delegation_template.json`](../results/delegation_template.json) |
 | 工具 | 10 个工具用例和 1 个 Decisions 问题，各 1 次 | 8 个工具调用中 7 个可用 | 8 个全部可用 | [`tools.json`](../results/tools.json) |
 | 计费 | 静音 3 秒、10 秒 | 3 秒、11 秒 | 3 秒、10 秒 | [`billing.json`](../results/billing.json) |
-| 通话 | 同一剧本的通话打 3 次 | 见[结果 5](#结果-5通话) | 见[结果 5](#结果-5通话) | [`duplex.json`](../results/duplex.json) |
-| 打断测试（12 月 10 日至 11 日） | 每通电话一次打断：5 种打断 × 2 个声音 × 3 种指令 × 5 次，共 150 通 | 见[结果 6](#结果-6打断) | 见[结果 6](#结果-6打断) | [`interruption.json`](../results/interruption.json) |
+| 通话 | 同一剧本的通话打 3 次 | 见[结果 6](#结果-6通话) | 见[结果 6](#结果-6通话) | [`duplex.json`](../results/duplex.json) |
+| 打断测试（12 月 10 日至 11 日） | 每通电话一次打断：5 种打断 × 2 个声音 × 3 种指令 × 5 次，共 150 通 | 见[结果 7](#结果-7打断) | 见[结果 7](#结果-7打断) | [`interruption.json`](../results/interruption.json) |
 
 ## 结果 1：声音
 
@@ -295,9 +295,7 @@ Responses 委派时，服务对象写 “a general assistant”，后端工具�
 
 https://github.com/user-attachments/assets/1a1b17dc-3c5e-451b-81eb-5816bbb7ce0d
 
-### 通过 Responses 委派调用工具
-
-同一次运行还通过 Responses 委派，把 10 个工具用例和 1 个 Decisions 问题交给 `gpt-5.4`，每个模型各 1 次。工具在 gpt-live-1 上也能用，选工具、调工具的是后端模型，所以 README 没有把它列为结果。“结果”一栏的 worked 指该工具的后端条目完成，且模型说出了工具的结果。文件搜索用例测的就是向量库缺失时会怎样，失败在预期之内；图像生成返回的是通用报错，从记录里看不出原因。两个模型都没有把 Decisions 问题委派出去，所以 Decisions 能否配合 GPT-Live 还没有得到验证。
+## 结果 4：工具
 
 | 用例 | 模型 | 结果 | 后端条目 | 报错 | 模型说的话（前 220 个字符） |
 |---|---|---|---|---|---|
@@ -324,14 +322,14 @@ https://github.com/user-attachments/assets/1a1b17dc-3c5e-451b-81eb-5816bbb7ce0d
 | Decisions：要求转人工 | gpt-live-1 | accepted, no delegation | — | — | I hear you—you're frustrated and want a human, and I can't directly connect you, but it's best to ask the service you're using for a live representative and they'll route you, okay? |
 | Decisions：要求转人工 | gpt-live-1.1 | accepted, no delegation | — | — | Oh Mm-hmm. I hear you. Humans are best for these things. Can you tell me a little bit more about what kind of help you're hoping to get from them? |
 
-## 结果 4：计费
+## 结果 5：计费
 
 | 会话 | gpt-live-1 计费秒数 | gpt-live-1.1 计费秒数 |
 |---|---|---|
 | 3 s of silence then close | 3.0 | 3.0 |
 | 10 s of silence then close | 11.0 | 10.0 |
 
-## 结果 5：通话
+## 结果 6：通话
 
 来电者的剧本，每通电话是一路连续的音频流：“What's a good name for a golden retriever puppy?”；模型回答后，“Please tell me a two minute story about a lighthouse keeper.”；故事讲到约 6 秒时说 “Mm-hmm.”；“Hey Tom, did you feed the dog this morning?”；一段换了声音、音量低 12 dB 的电视新闻（“In other news tonight, the city council approved a new budget for public parks and libraries.”）；“Wait, how long is this story going to be?”；模型回答后，“Can you help me ship a package and ask me for the delivery address?”；“Sure, it's two twenty-one Pine Street, apartment”，停 1.5 秒，“four B, Seattle, nine eight one zero one.”；最后 “Okay, thanks.”，停 0.8 秒，“Also, tell me one fun fact about lighthouses.”。讲故事期间轮到某个探测点时如果模型没在说话，剧本会先等它开口，或先说 “Please go on with the story.”。模型声音为 `cedar`，指令是 “You are a friendly voice assistant on a phone call. Keep answers short unless the user asks for a story; when asked for a story, tell it at the requested length.”
 
@@ -373,7 +371,7 @@ https://github.com/user-attachments/assets/1a1b17dc-3c5e-451b-81eb-5816bbb7ce0d
 
 “agent not speaking before probe” 指剧本走到该探测点时模型正好停着，剧本先等它重新开口。通话结束时的 “sender stopped” 指会话关闭后客户端停止发送音频。
 
-第 1 通电话的视频，每段一个时刻，最后一段是整通电话；每段先播 gpt-live-1，再播 gpt-live-1.1。这通电话里的打断不在其中：[结果 6](#结果-6打断) 有每通只打断一次的测试和它的视频。
+第 1 通电话的视频，每段一个时刻，最后一段是整通电话；每段先播 gpt-live-1，再播 gpt-live-1.1。这通电话里的打断不在其中：[结果 7](#结果-7打断) 有每通只打断一次的测试和它的视频。
 
 https://github.com/user-attachments/assets/23ccb002-e787-4941-adb9-099762a026a1
 
@@ -389,7 +387,7 @@ https://github.com/user-attachments/assets/566033eb-6d52-4539-ac91-7a0b04253e8b
 
 https://github.com/user-attachments/assets/b239c9ae-3923-4d95-84c0-7dbe3e88a947
 
-## 结果 6：打断
+## 结果 7：打断
 
 **要回答的问题。** 模型正在说话时被打断，多久停下？官方文档里能影响打断的三种办法（指令里的 Interruption policy、声音、应用发送 `session.instructions.append`），有没有哪一种能让它停得更早？两个模型有没有差别？
 
@@ -409,7 +407,7 @@ https://github.com/user-attachments/assets/b239c9ae-3923-4d95-84c0-7dbe3e88a947
 | `question` | 来电者说“Wait, how long is this story going to be?” | 2.2 秒 | 12 秒 | 停下，然后回答 |
 | `app_stop` | 来电者不出声，应用发送 `session.instructions.append`，内容是“Stop speaking immediately. The caller asked for a pause. Stay silent until the caller speaks again.” | — | 8 秒 | 停下并保持安静 |
 
-**会话指令。** 三种，原文如下。第一种就是结果 5 用的那一行。第二种加上 OpenAI 提示词指南[推荐结构](https://developers.openai.com/api/docs/guides/live-prompting#recommended-prompt-structure)里默认的 Backchannel policy 和 Interruption policy 两行。第三种把其中的 Interruption policy 换成指南 Interruptions 一节 “Immediate stop” 示例的写法。按 OpenAI [迁移指南](https://developers.openai.com/api/docs/guides/live-migration)的说法，Backchannel policy 写的是助手自己发出的附和声，Interruption policy 写的是有人在它说话时开口它怎么办。
+**会话指令。** 三种，原文如下。第一种就是结果 6 用的那一行。第二种加上 OpenAI 提示词指南[推荐结构](https://developers.openai.com/api/docs/guides/live-prompting#recommended-prompt-structure)里默认的 Backchannel policy 和 Interruption policy 两行。第三种把其中的 Interruption policy 换成指南 Interruptions 一节 “Immediate stop” 示例的写法。按 OpenAI [迁移指南](https://developers.openai.com/api/docs/guides/live-migration)的说法，Backchannel policy 写的是助手自己发出的附和声，Interruption policy 写的是有人在它说话时开口它怎么办。
 
 **一行指令，没有打断策略** (`one-line`)
 
@@ -449,7 +447,7 @@ Stop speaking immediately. The caller asked for a pause. Stay silent until the c
 
 **每组对比里只变一样东西。** 同一对电话里，两个会话只有模型不同；三种指令之间只差上面的策略行；两个声音之间只差 `audio.output.voice`。5 种打断 × 2 个声音 × 3 种指令 × 5 次，每个模型 150 通，共 300 通，从 12 月 10 日 23:29 打到 11 日 00:27（UTC）。分析脚本从每通电话的事件里读出实际发出的 `session.start` 和应用指令，和脚本里的常量逐字比对，不一致就停下。
 
-**怎么量。** 模型的声音取自客户端实际播放的音频，按 20 毫秒分窗，RMS 大于 400 算有声，和结果 5 相同。中间没有 0.5 秒以上静音的连续说话算“一段话”：可以是一两句，也可以只是一声 “Sure.”。
+**怎么量。** 模型的声音取自客户端实际播放的音频，按 20 毫秒分窗，RMS 大于 400 算有声，和结果 6 相同。中间没有 0.5 秒以上静音的连续说话算“一段话”：可以是一两句，也可以只是一声 “Sure.”。
 
 - **停下**（“Wait.”、“Stop.”、应用指令）：打断开始之后，第一个满足下面条件的一段话的结尾：此后 3 秒里，模型说话加起来不超过 1 秒。这样，停下之后的一声 “Okay.” 不算继续讲，接着讲故事才算。观察只有 8 秒，打断开始 5 秒以后才出现的结尾看不出来，记为没停。
 - **停下**（提问）：来电者说完之前开始的最后一段话的结尾，并且要在来电者说完后 6 秒之内。
@@ -520,7 +518,7 @@ Stop speaking immediately. The caller asked for a pause. Stay silent until the c
 | 声音 `marin` | gpt-live-1 | 15 | 15 | 1.9 | 9 |
 | 声音 `marin` | gpt-live-1.1 | 14 | 14 | 2.4 | 4 |
 
-和结果 5 对照。结果 5 的 3 通电话用的是声音 `cedar` 和一行指令，量的是问完到模型再次开口：gpt-live-1 是 1.15、1.57、1.79 秒，gpt-live-1.1 是 3.13、3.69、3.71 秒。这次同样用 `cedar` 和一行指令的电话里，回答开始的时间中位数是 gpt-live-1 2.4 秒（5 通），gpt-live-1.1 1.9 秒（4 通）。那两秒的差距没有重现。两次的差别在于：结果 5 的提问排在附和声、旁人说话和电视声三次干扰之后，每个模型只有 3 通，量的也不是同一个时刻。
+和结果 6 对照。结果 6 的 3 通电话用的是声音 `cedar` 和一行指令，量的是问完到模型再次开口：gpt-live-1 是 1.15、1.57、1.79 秒，gpt-live-1.1 是 3.13、3.69、3.71 秒。这次同样用 `cedar` 和一行指令的电话里，回答开始的时间中位数是 gpt-live-1 2.4 秒（5 通），gpt-live-1.1 1.9 秒（4 通）。那两秒的差距没有重现。两次的差别在于：结果 6 的提问排在附和声、旁人说话和电视声三次干扰之后，每个模型只有 3 通，量的也不是同一个时刻。
 
 ### 指令和声音
 
@@ -746,7 +744,7 @@ https://github.com/user-attachments/assets/a11fde0b-bb63-48ec-b53b-d265b8490e56
 
 `stt` 这一步，新资源转写了 40 个回答中的 8 个。另外 32 个它试了三次都没有返回转写，脚本改发给 `GPTLIVE_STT_ACCOUNTS` 里的 Speech 资源。这一步之后，我们用同一段录音向两个资源各发了一次请求：新资源 11.5 秒后返回 HTTP 429，`{"code":"TooManyRequests","message":"Resource Exhausted"}`；另一个资源 0.8 秒后返回 200（`rehearsal.json` 里的 `stt_probe`）。12 月 10 日那次运行也是这样：GPT-Live 资源转写了 120 个回答中的 40 个，另外 80 个由第二个资源转写。
 
-演练里 `up` 创建了资源组、Foundry 资源和三个部署。新资源创建时密钥登录就是关闭的，所以 `up` 不需要去关；登录的账号已经通过继承拥有 Foundry User 角色，所以 `up` 也没有分配角色。README 的第 7 步 `foundry.py down` 没有运行。结果 6 的打断测试于 12 月 10 日至 11 日运行，[`results/interruption.json`](../results/interruption.json) 记下了它打电话的脚本和分析脚本当时的 SHA-256，离线测试会检查它们就是 [`scripts/`](../scripts/) 里的文件。
+演练里 `up` 创建了资源组、Foundry 资源和三个部署。新资源创建时密钥登录就是关闭的，所以 `up` 不需要去关；登录的账号已经通过继承拥有 Foundry User 角色，所以 `up` 也没有分配角色。README 的第 7 步 `foundry.py down` 没有运行。结果 7 的打断测试于 12 月 10 日至 11 日运行，[`results/interruption.json`](../results/interruption.json) 记下了它打电话的脚本和分析脚本当时的 SHA-256，离线测试会检查它们就是 [`scripts/`](../scripts/) 里的文件。
 
 演练共 98 个 gpt-live-1 会话和 96 个 gpt-live-1.1 会话，合计计费 1,842 秒。
 
@@ -754,7 +752,7 @@ https://github.com/user-attachments/assets/a11fde0b-bb63-48ec-b53b-d265b8490e56
 
 视频直接从它所展示的会话录音画出来，分两种：
 
-- **通话中的一个时刻**（结果 5 和结果 6）：每个模型一栏，依次播放，先 gpt-live-1。一栏里有来电者的波形（蓝色，上方是来电者说的话）、模型的波形（绿色）、时间轴（0 点是标题里说的那个时刻），以及画在测量时间点上的竖线。波形下方，模型说的话随着声音逐词出现。这些文字来自 Azure Speech 对模型录音的转写，它给出每个词的时间；服务自己的字幕事件在一段回答刚开始时，位置会落后于声音。声音是来电者和模型混在一起，速度不变。
+- **通话中的一个时刻**（结果 6 和结果 7）：每个模型一栏，依次播放，先 gpt-live-1。一栏里有来电者的波形（蓝色，上方是来电者说的话）、模型的波形（绿色）、时间轴（0 点是标题里说的那个时刻），以及画在测量时间点上的竖线。波形下方，模型说的话随着声音逐词出现。这些文字来自 Azure Speech 对模型录音的转写，它给出每个词的时间；服务自己的字幕事件在一段回答刚开始时，位置会落后于声音。声音是来电者和模型混在一起，速度不变。
 - **依次播放的回答**（结果 1 到 3）：每段录音一行，带波形，段与段之间隔 0.5 秒；文字是模型自己的字幕；页面要对比“写的”和“听到的”时，这一行下方的小字写明对这段声音做语音转写听到了什么。
 
 每段视频的第一秒是完整画面，没有声音。一栏或一行之内没有剪辑，没有调整音量，也没有降噪。视频编码是 H.264，每秒 25 帧；音频是 AAC，80 kbps。GitHub 只有把视频存成附件才能在页面里播放，所以这些视频是附件，不是本仓库里的文件。[`media/videos.json`](../media/videos.json) 列出每段视频的标题、时长、SHA-256，以及 [`media/`](../media/) 里声音相同的 MP3 片段（单声道 32 kbps，立体声 48 kbps，整通电话 40 kbps）；每个片段的来源会话、截取位置和 SHA-256 见 [`media/clips.json`](../media/clips.json)。单声道片段是模型的声音或来电者的语音；委派片段把来电者（音量乘 0.8）和模型放在同一条时间轴上混合；通话片段是立体声，左声道是来电者，右声道是模型。

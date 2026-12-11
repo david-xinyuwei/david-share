@@ -1,5 +1,5 @@
 {
- "what": "Calls made for the interruption test that are in none of the numbers of result 6: the first design, which was dropped (four interruptions in one call), and the trial calls before each of the two runs. The billed seconds are read from session.closed of each call, as for every other call.",
+ "what": "Calls made for the interruption test that are in none of the numbers of result 7: the first design, which was dropped (four interruptions in one call), and the trial calls before each of the two runs. The billed seconds are read from session.closed of each call, as for every other call.",
  "first_design": {
   "calls": 30,
   "calls_without_session_closed": 0,
