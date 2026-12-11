@@ -10,31 +10,23 @@
 
 ## 目的
 
-用 gpt-live-1 做语音助手的团队，要决定是否迁到 gpt-live-1.1、迁的时候要改什么。GPT-Live 是 Microsoft Foundry 的全双工语音 API：模型一边听一边说，遇到需要推理或调用工具的请求，交给后端去做，对话不停（[What is GPT-Live?](https://learn.microsoft.com/en-us/azure/foundry/openai/concepts/gpt-live)）。2026 年 11 月 19 日 OpenAI 发布了 gpt-live-1.1。按 OpenAI 的说法，它比 gpt-live-1 “transcribes speech more accurately and maintains a more consistent accent and voice across languages”（转写更准，跨语言时口音和音色更一致），并且可以 “describe in plain language when the model should hand a task to your backend”（用自然语言写明何时把任务交给后端）（[模型页](https://developers.openai.com/api/docs/models/gpt-live-1.1)）。12 月 1 日 OpenAI 宣布弃用 gpt-live-1，2027 年 6 月 1 日在其自有平台下线（[弃用页](https://developers.openai.com/api/docs/deprecations)）。2026 年 12 月 10 日读到的 Microsoft Foundry 模型目录（Canada Central）里，gpt-live-1 版本 `2026-09-10` 是正式发布（GA），gpt-live-1.1 版本 `2026-11-19` 是预览版，都以 Global Standard 方式部署。我们从同一个客户端、在同一个 Foundry 资源里，把同一段语音在同一时刻发给两个模型：
+用 gpt-live-1 做语音助手的团队，要决定是否迁到 gpt-live-1.1（OpenAI 于 2026 年 11 月 19 日发布，在 Microsoft Foundry 上是预览版），以及迁的时候要改什么。GPT-Live 是 Microsoft Foundry 的全双工语音 API：模型一边听一边说，遇到需要推理或调用工具的请求，交给后端去做，对话不停（[What is GPT-Live?](https://learn.microsoft.com/en-us/azure/foundry/openai/concepts/gpt-live)）。我们从同一个客户端、在同一个 Foundry 资源里，把同一段语音在同一时刻发给两个模型，回答七个问题：
+
+1. 两个模型各接受哪些声音名称？非英语声音和新声音能不能说话？
+2. 两个模型在 10 种语言上听得准不准、答得对不对、发音清不清楚？
+3. 沿用为 gpt-live-1 写的指令，委派还会发生吗？
+4. 通过 Responses 委派，后端能用哪些工具？
+5. 会话怎么计费？
+6. 在全双工通话里两个模型表现如何：速度、附和声、旁人说话、电视声、打断、停顿？
+7. 模型说话时被打断，多久才停下？官方文档给的三种办法管不管用？
+
+答案见[实现效果](#实现效果)。有录音的结果，开头就是一段带声音的视频：点播放就在本页听，画面上是来电者和模型的波形、测到的时间点和模型说的话。OpenAI 和 Microsoft 对 GPT-Live 的说法与实测的对照见[官方说法与实测对照](#官方说法与实测对照)。想在自己的订阅里跑同样的测试，按[操作步骤](#操作步骤)做。
 
 <img src="images/test-setup-zh.png" width="900" alt="测试拓扑图。左框是测试客户端，日本东部的一台 Windows 虚拟机：scripts/ab_run.py 逐个阶段运行，每个用例为两个模型各开一个会话、同时开始；来电者音频是 Azure 语音合成的片段，按实时速度以 24 kHz PCM16、每帧 100 毫秒发送，静音也发；保存全部服务端事件和双方音频。虚线框列出每个会话读取什么：模型的输入转写对照合成原文得到识别字错率；模型音频按 20 毫秒分窗、RMS 大于 400 算有声，得到模型何时开口和停下；模型音频经快速转写对照模型自己的字幕得到发音字错率；session.closed 的 usage 得到计费秒数；委派和后端条目事件说明是否委派、哪个工具真的执行了。右框是我们的订阅里 Canada Central 的一个资源组：一个关闭密钥登录的 Foundry 资源（AIServices），里面有部署 gpt-live-1（2026-09-10，GA，Global Standard）、gpt-live-1.1（2026-11-19，预览版，Global Standard），以及 gpt-5.4（2026-03-05，委派工作和工具调用的 Responses 后端），从 GPT-Live 部署到它有一条标着“委派”的虚线箭头；同一资源上的 Azure Speech，负责语音合成和快速转写；Microsoft Entra ID，客户端每次调用都带 az account get-access-token 取得的令牌，不用密钥；后端调用的托管工具：网页搜索、代码解释器、容器里的 shell、Microsoft Learn MCP 服务器，以及我们自己返回固定订单状态的函数。下方资源组外：东南亚的第二个 Speech 资源，转写了 120 条回答中的 80 条，因为第一个资源对这些请求返回了错误。">
 
 图上要看的是：每一组对比里，两边唯一的差别是模型。两个部署在同一个 Foundry 资源里，客户端在同一时刻用同一段语音打开两个会话，再用同一段代码读结果。这张图是我们自己画的，用了 Azure 和 Microsoft Entra 的官方图标：Microsoft Learn 的 GPT-Live 页面没有配图；Ignite 2026 上提到 GPT-Live 的那页幻灯片（BRK244 场次[公开 deck](https://ignite.microsoft.com/en-US/sessions/BRK244) 第 12 页，“Announcing: Voice Agents in Foundry”）讲的是 Voice Agents 产品，本测试没有用到它。
 
-测试回答七个问题，点每个问题可以跳到它的结果：
-
-1. [两个模型各接受哪些声音名称？非英语声音和新声音能不能说话？](#结果-1两个模型接受同样的-38-种声音名称16-个非英语和新声音都能说话)
-2. [两个模型在 10 种语言上听得准不准、答得对不对、发音清不清楚？](#结果-2gpt-live-11-发音更准听写答题和开口速度两者一样)
-3. [沿用为 gpt-live-1 写的指令，委派还会发生吗？](#结果-3沿用为-gpt-live-1-写的指令gpt-live-11-只委派了-6-次中的-2-次按推荐结构改写后-6-次全部委派)
-4. [通过 Responses 委派，后端能用哪些工具？](#结果-4两个模型的后端工具表现一样)
-5. [会话怎么计费？](#结果-5两个模型都按秒计费没有最低时长)
-6. [在全双工通话里两个模型表现如何：速度、附和声、旁人说话、电视声、打断、停顿？](#结果-6通话中gpt-live-11-开口更晚抢话更少)
-7. [模型说话时被打断，多久才停下？官方文档给的三种办法管不管用？](#结果-7被打断后两个模型都要再说两秒多才停gpt-live-11-停得不比-gpt-live-1-慢但回答插话的问题晚约半秒)
-
-答案见[实现效果](#实现效果)。有录音的结果，开头就是一段带声音的视频：点播放就在本页听，画面上是来电者和模型的波形、测到的时间点和模型说的话。OpenAI 和 Microsoft 对 GPT-Live 的说法与实测的对照见[官方说法与实测对照](#官方说法与实测对照)。每项测试的输入、输出和结论，以及全部 30 段视频，见 [`docs/RESULTS_CN.md`](docs/RESULTS_CN.md)。想在自己的订阅里跑同样的测试，按[操作步骤](#操作步骤)做。
-
-在引用任何一个数字之前，先知道五件事：
-
-- **预览版。** gpt-live-1.1 在 Foundry 中是预览版。Microsoft Learn 对预览模型写明 “Microsoft doesn't recommend using preview models in production”（不建议在生产中使用），并且预览版部署会被升级到之后的版本（[Foundry Models sold by Azure](https://learn.microsoft.com/en-us/azure/foundry/foundry-models/concepts/models-sold-directly-by-azure)）。2026 年 12 月 10 日的目录里，它只在 Canada Central 提供 Global Standard 部署，这个预览版本的推理停止日期定在 2027 年 2 月 19 日。我们读的四个 Microsoft Learn GPT-Live 页面（最近的一个更新于 2026 年 11 月 24 日）都只写 gpt-live-1。
-- **两次运行，样本小。** 结果 1 到 6 来自 2026 年 12 月 10 日 06:19 到 06:53（UTC）的一次运行，从日本东部的一台 Windows 11 虚拟机经公网访问 Canada Central。每个模型包括：43 次声音检查和 16 次开口回答，60 次多语言回答（10 种语言 × 2 句话 × 3 次），每种提示写法 6 次委派，11 个工具用例各 1 次，2 个计费会话，3 通电话。“3 次中 1 次”这样的计数是那次运行里发生的事，不是比例。结果 7 来自 12 月 10 日 23:29 到 11 日 00:27（UTC）的打断测试：同一台客户端，Canada Central 的另一个 Foundry 资源（按[操作步骤](#操作步骤)第 2、3 步新建，两个模型的版本相同），每个模型 150 通电话。
-- **合成的来电者。** 来电者说的每句话都是 Azure 语音合成：声音干净，没有回声，除了结果 6 的电视片段也没有环境噪声。真实来电者对两个模型都更难。
-- **数字怎么读出来的。** “开口”指模型音频里第一个 RMS 大于 400 的 20 毫秒窗口：GPT-Live 实时推送音频，静音也在流里，收到音频事件本身说明不了什么。字错率（CER）在去掉空格和标点后按字符计算。发音字错率是把模型音频交给 Azure Speech 快速转写，再和模型自己写下的字幕对照。细节见 [`docs/RESULTS_CN.md`](docs/RESULTS_CN.md#方法)。
-- **占位符。** `results/` 里，Foundry 资源和第二个 Speech 资源写作 `<foundry-account>` 和 `<speech-account>`，自定义声音 ID 写作 `my-custom-voice`。会话、条目和响应的 ID 保留。记录里没有密钥或令牌。
+在引用任何一个数字之前，先知道五件事：gpt-live-1.1 是预览版，Microsoft Learn 对预览模型写明 “Microsoft doesn't recommend using preview models in production”（不建议在生产中使用），并且预览版部署会被升级到之后的版本（[Foundry Models sold by Azure](https://learn.microsoft.com/en-us/azure/foundry/foundry-models/concepts/models-sold-directly-by-azure)），2026 年 12 月 10 日的目录把这个预览版本的推理停止日期定在 2027 年 2 月 19 日；结果 1 到 6 来自 2026 年 12 月 10 日的一次运行，结果 7 来自 12 月 10 日至 11 日的一次运行，所以“3 次中 1 次”这样的计数是那次运行里发生的事，不是比例；来电者说的每句话都是 Azure 语音合成，声音干净、没有回声，真实来电者对两个模型都更难；“开口”指模型音频里第一个 RMS 大于 400 的 20 毫秒窗口，因为 GPT-Live 连静音也实时推送，字错率（CER）在去掉空格和标点后按字符计算，细节见 [`docs/RESULTS_CN.md`](docs/RESULTS_CN.md#方法)；`results/` 里的资源名是占位符，记录里没有密钥或令牌。
 
 ## 实现效果
 
@@ -304,6 +296,8 @@ gpt-live-1 的委派会话多一倍，因为它跑了两种措辞。合计 3,687
 - 其他区域、Data Zone 部署和预配吞吐量（provisioned throughput）。
 
 ## 官方说法与实测对照
+
+2026 年 11 月 19 日 OpenAI 发布了 gpt-live-1.1。按 OpenAI 的说法，它比 gpt-live-1 “transcribes speech more accurately and maintains a more consistent accent and voice across languages”（转写更准，跨语言时口音和音色更一致），并且可以 “describe in plain language when the model should hand a task to your backend”（用自然语言写明何时把任务交给后端）（[模型页](https://developers.openai.com/api/docs/models/gpt-live-1.1)）。12 月 1 日 OpenAI 宣布弃用 gpt-live-1，2027 年 6 月 1 日在其自有平台下线（[弃用页](https://developers.openai.com/api/docs/deprecations)）。2026 年 12 月 10 日读到的 Microsoft Foundry 模型目录（Canada Central）里，gpt-live-1 版本 `2026-09-10` 是正式发布（GA），gpt-live-1.1 版本 `2026-11-19` 是预览版，都以 Global Standard 方式部署；我们读的四个 Microsoft Learn GPT-Live 页面（最近的一个更新于 2026 年 11 月 24 日）都只写 gpt-live-1。下表把每条官方说法和实测放在一起：
 
 | 说法 | 来源 | 实测 | 测试中是否成立 |
 |---|---|---|---|
