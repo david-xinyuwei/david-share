@@ -27,19 +27,9 @@ Each folder is a self-contained project with its own README. Many recent project
 
 ## Video Explainers in Chinese (视频号)
 
-I also explain these topics in Chinese videos, with animation and narration, on my WeChat Channels (视频号) account **大魏聊科技**.
-
-The player below shows the first 2 minutes 54 seconds of the episode *From CUDA Graph to torch.compile* (从 CUDA Graph 到 torch.compile). The full episode (43 minutes, December 2026) follows one line of model code, `y = x × w + 2`, on an H100: the CPU launching each kernel, then CUDA Graph, then torch.compile, and finally a kernel written in CuTe DSL.
+WeChat Channels (视频号): **大魏聊科技**
 
 https://github.com/user-attachments/assets/bdfc0259-f5bb-45eb-9892-0134b5395bbe
-
-<p align="center">
-<a href="https://weixin.qq.com/sph/A8XSI0JtX"><img src="./IMAGES/wechat-channels-cuda-graph-episode-qr.png" width="240" alt="WeChat Channels card of 大魏聊科技 with the QR code of the episode From CUDA Graph to torch.compile and the line 扫一扫，观看视频 (scan to watch)"></a>
-</p>
-
-If you want to watch my video explainers in Chinese, follow 大魏聊科技 on WeChat Channels: scan the QR code with WeChat to watch the full episode, or search 大魏聊科技 in WeChat. The videos are in Chinese.
-
-想看我讲解的中文视频，可以关注我的视频号「大魏聊科技」：用微信扫码看这一集的完整版，或在微信里搜索「大魏聊科技」。
 
 ## 📚 Browse by Area
 
