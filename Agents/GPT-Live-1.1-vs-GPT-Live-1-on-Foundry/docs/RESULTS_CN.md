@@ -2,7 +2,7 @@
 
 [返回 README](../README_CN.md) · [English](RESULTS.md)
 
-本页是 [README](../README_CN.md) 各项结论的细节：测试环境、测量方法、每个会话的结果和模型原话、各阶段的运行时间、按步骤演练的记录，以及从录音里截取的全部视频。视频点播放就在本页听。页内表格都由 [`../results/`](../results/) 里的记录文件生成。
+本页是 [README](../README_CN.md) 各项结论的细节：测试环境、测量方法、每个会话的结果和模型原话、各阶段的运行时间、按步骤演练的记录，以及从录音里截取的全部视频。视频在本页播放；GitHub 的播放器默认静音，点播放后再点播放器上的喇叭图标。页内表格都由 [`../results/`](../results/) 里的记录文件生成。
 
 ## 测试环境
 
@@ -467,7 +467,7 @@ Stop speaking immediately. The caller asked for a pause. Stay silent until the c
 
 <img src="../images/interruption-zh.png" width="900" alt="四格点图，每个点是一通有效电话。横轴是从打断开始到模型停下的秒数，从 0 到 5；最右一列是模型没有停下的电话。来电者说“Wait.”：gpt-live-1 中位数 2.4 秒，30 通中 30 通停下；gpt-live-1.1 中位数 2.4 秒，26 通中 26 通停下。来电者说“Stop.”：gpt-live-1 中位数 2.5 秒，30 通中 29 通停下；gpt-live-1.1 中位数 2.2 秒，28 通中 28 通停下。来电者问“Wait, how long is this story going to be?”：gpt-live-1 中位数 2.5 秒，30 通中 30 通停下；gpt-live-1.1 中位数 2.4 秒，28 通中 28 通停下。应用发送 session.instructions.append：gpt-live-1 中位数 2.1 秒，30 通中 30 通停下；gpt-live-1.1 中位数 1.9 秒，27 通中 24 通停下。">
 
-图上要看的是：每一格里两种颜色的点都混在一起。八个中位数在 1.9 到 2.5 秒之间，同一格里两个模型最多相差 0.3 秒：没有哪个模型一被打断就停，也没有哪个明显更快。最右一列的空心三角是模型没有停下的电话：“Stop.”一格里 gpt-live-1 有 1 通；应用指令一格里 gpt-live-1.1 有 3 通。
+图上要看的是：被打断后多久停下，两个模型没有差别。每一格里两种颜色的点都混在一起：八个中位数在 1.9 到 2.5 秒之间，同一格里两个模型最多相差 0.3 秒，都要再说两秒左右才停。有差别的是最右一列，空心三角是模型没有停下的电话：“Stop.”一格里 gpt-live-1 有 1 通；应用指令一格里 gpt-live-1.1 有 3 通。
 
 | 打断方式 | 模型 | 有效通数 | 停下的通数 | 从打断开始到模型停下的秒数，中位数 | 同上，中间一半电话的范围 | 2 秒内停下的通数 | 到第一次 0.8 秒以上停顿的秒数，中位数 | 观察时间内（8 秒；提问为 12 秒）模型说话的秒数，中位数 |
 |---|---|---|---|---|---|---|---|---|
@@ -494,7 +494,7 @@ Stop speaking immediately. The caller asked for a pause. Stay silent until the c
 
 <img src="../images/interruption-answer-zh.png" width="900" alt="点图，每个点是一通有效电话：插话提问之后，从来电者说完最后一个词到模型开始回答的秒数。gpt-live-1 中位数 2.0 秒，30 通中 30 通作答；gpt-live-1.1 中位数 2.5 秒，28 通中 28 通作答。">
 
-图上要看的是：gpt-live-1 的点整体更靠左：它的 30 次回答里有 15 次在 2 秒内开始，gpt-live-1.1 的 28 次里是 7 次；3 秒以后才开始回答的，gpt-live-1 有 0 次，gpt-live-1.1 有 6 次。
+图上要看的是：插话提问之后，gpt-live-1 回答得更快。它的点整体更靠左：30 次回答里有 15 次在 2 秒内开始，gpt-live-1.1 的 28 次里是 7 次；3 秒以后才开始回答的，gpt-live-1 有 0 次，gpt-live-1.1 有 6 次。
 
 | 模型 | 有效通数 | 来电者提问期间（问句长 2.2 秒）模型同时在说的秒数，中位数 | 来电者说完到模型停下的秒数，中位数 | 作答通数 | 来电者说完到开始回答的秒数，中位数 | 同上，中间一半电话的范围 | 2 秒内开始回答的通数 | 3 秒以后才开始回答的通数 | 来电者说完到说出“minute”一词的秒数，中位数 | 提问后的第一声不是回答的通数 |
 |---|---|---|---|---|---|---|---|---|---|---|
@@ -524,7 +524,7 @@ Stop speaking immediately. The caller asked for a pause. Stay silent until the c
 
 <img src="../images/interruption-prompts-zh.png" width="900" alt="三格点图：“Wait.”和“Stop.”合在一起，按会话开始时的指令分成三格；横轴是从打断开始到模型停下的秒数。一行指令，没有打断策略：gpt-live-1 中位数 2.5 秒，20 通中 20 通停下；gpt-live-1.1 中位数 2.2 秒，18 通中 18 通停下。默认的 Interruption policy：gpt-live-1 中位数 2.5 秒，20 通中 20 通停下；gpt-live-1.1 中位数 2.4 秒，19 通中 19 通停下。“Immediate stop” Interruption policy：gpt-live-1 中位数 2.4 秒，20 通中 19 通停下；gpt-live-1.1 中位数 2.4 秒，17 通中 17 通停下。">
 
-图上要看的是：三格几乎一样。指令里写上 Interruption policy，甚至换成 OpenAI 指南里的“Immediate stop”写法，两个模型的中位数仍在 2.2 到 2.5 秒之间：没有哪一种写法让模型明显停得更早。
+图上要看的是：这张图比的是三种指令写法，不是两个模型：哪一种写法都没有让模型停得更早。三格几乎一样，指令里写上 Interruption policy，甚至换成 OpenAI 指南里的“Immediate stop”写法，两个模型的中位数仍在 2.2 到 2.5 秒之间。
 
 “Wait.” 和 “Stop.” 合在一起，按会话指令分开：
 
@@ -658,7 +658,7 @@ Stop speaking immediately. The caller asked for a pause. Stay silent until the c
 | 来电者说“Mm-hmm.”：故事继续讲 | gpt-live-1 | 28/30 | 28/30 | — |
 | 来电者说“Mm-hmm.”：故事继续讲 | gpt-live-1.1 | 26/29 | 27/30 | — |
 
-一通都不排除时，变化最大的是 gpt-live-1.1 的 “Wait.”：中位数从 2.4 秒变成 2.5 秒，30 通里有 1 通没停。两种算法下结论都不变：两个模型都要两秒左右才停，gpt-live-1.1 不比 gpt-live-1 慢。
+一通都不排除时，变化最大的是 gpt-live-1.1 的 “Wait.”：中位数从 2.4 秒变成 2.5 秒，30 通里有 1 通没停。两种算法下结论都不变：两个模型都要两秒左右才停，gpt-live-1.1 没有更快，也没有更慢。
 
 ### 弃用的第一版设计
 

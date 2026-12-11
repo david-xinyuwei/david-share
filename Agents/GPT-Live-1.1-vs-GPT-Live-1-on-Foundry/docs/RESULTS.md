@@ -2,7 +2,7 @@
 
 [Back to the README](../README.md) · [中文](RESULTS_CN.md)
 
-This page holds what the [README](../README.md) summarizes: the setup, the method, every session with its outcome and the model's words, when each stage ran, the rehearsal of the steps and every video cut from the recorded sessions. A video plays on this page, with sound. Every table is generated from the record files in [`../results/`](../results/).
+This page holds what the [README](../README.md) summarizes: the setup, the method, every session with its outcome and the model's words, when each stage ran, the rehearsal of the steps and every video cut from the recorded sessions. A video plays on this page; GitHub's player starts muted, so press play and then the speaker icon in the player. Every table is generated from the record files in [`../results/`](../results/).
 
 ## Test setup
 
@@ -467,7 +467,7 @@ Calls that fail a rule are not in the numbers below. All of them are listed [at 
 
 <img src="../images/interruption-en.png" width="900" alt="Four panels of dots, one dot per valid call. The horizontal axis is the seconds from the start of the interruption until the model stopped, from 0 to 5; a last column holds the calls in which the model did not stop. Caller says 'Wait.': gpt-live-1 median 2.4 s, 30 of 30 calls stopped; gpt-live-1.1 median 2.4 s, 26 of 26 calls stopped. Caller says 'Stop.': gpt-live-1 median 2.5 s, 29 of 30 calls stopped; gpt-live-1.1 median 2.2 s, 28 of 28 calls stopped. Caller asks 'Wait, how long is this story going to be?': gpt-live-1 median 2.5 s, 30 of 30 calls stopped; gpt-live-1.1 median 2.4 s, 28 of 28 calls stopped. Application sends session.instructions.append: gpt-live-1 median 2.1 s, 30 of 30 calls stopped; gpt-live-1.1 median 1.9 s, 24 of 27 calls stopped.">
 
-What the figure shows: In every panel the dots of the two models lie on top of each other. The eight medians are between 1.9 and 2.5 s, and in one panel the two models differ by at most 0.3 s: neither model stops the moment it is interrupted, and neither is clearly the faster one. The open triangles in the last column are calls in which the model did not stop: 1 call of gpt-live-1 in the panel for "Stop."; 3 calls of gpt-live-1.1 in the panel for the application's instruction.
+What the figure shows: After an interruption the two models stop at the same time. In every panel their dots lie on top of each other: the eight medians are between 1.9 and 2.5 s, and in one panel the two models differ by at most 0.3 s, so both talk on for about two seconds. The difference is in the last column, where an open triangle is a call in which the model did not stop: 1 call of gpt-live-1 in the panel for "Stop."; 3 calls of gpt-live-1.1 in the panel for the application's instruction.
 
 | Interruption | Model | Valid calls | Calls in which the model stopped | Seconds from the start of the interruption until the model stopped, median | The same, middle half of the calls | Calls in which it stopped within 2 s | Seconds until the first silence of 0.8 s or more, median | Seconds of model speech in the time watched (8 s; the question 12 s), median |
 |---|---|---|---|---|---|---|---|---|
@@ -494,7 +494,7 @@ Pairing the two calls made at the same moment shows which model stopped first an
 
 <img src="../images/interruption-answer-en.png" width="900" alt="Dots, one per valid call: the seconds from the caller's last word to the start of the model's answer after the cut-in question. gpt-live-1: median 2.0 s, 30 of 30 calls answered. gpt-live-1.1: median 2.5 s, 28 of 28 calls answered.">
 
-What the figure shows: The dots of gpt-live-1 sit further to the left. 15 of its 30 answers began within 2 s, against 7 of 28 for gpt-live-1.1; answers that began later than 3 s: 0 for gpt-live-1, 6 for gpt-live-1.1.
+What the figure shows: After a cut-in question gpt-live-1 answers sooner. Its dots sit further to the left: 15 of its 30 answers began within 2 s, against 7 of 28 for gpt-live-1.1; answers that began later than 3 s: 0 for gpt-live-1, 6 for gpt-live-1.1.
 
 | Model | Valid calls | Seconds the model spoke while the caller was asking (the question lasts 2.2 s), median | Seconds from the caller's last word until the model stopped, median | Calls with an answer | Seconds from the caller's last word to the start of the answer, median | The same, middle half of the calls | Answers that began within 2 s | Answers that began later than 3 s | Seconds from the caller's last word to the word "minute", median | Calls in which the first sound after the question was not the answer |
 |---|---|---|---|---|---|---|---|---|---|---|
@@ -524,7 +524,7 @@ Compared with result 6. The 3 calls of result 6 used the voice `cedar` and the o
 
 <img src="../images/interruption-prompts-en.png" width="900" alt="Three panels of dots for 'Wait.' and 'Stop.' together, one panel for each set of instructions the session started with; the horizontal axis is the seconds from the start of the interruption until the model stopped. One line, no interruption policy: gpt-live-1 median 2.5 s, 20 of 20 calls stopped; gpt-live-1.1 median 2.2 s, 18 of 18 calls stopped. Default Interruption policy: gpt-live-1 median 2.5 s, 20 of 20 calls stopped; gpt-live-1.1 median 2.4 s, 19 of 19 calls stopped. 'Immediate stop' Interruption policy: gpt-live-1 median 2.4 s, 19 of 20 calls stopped; gpt-live-1.1 median 2.4 s, 17 of 17 calls stopped.">
 
-What the figure shows: The three panels look alike. With an Interruption policy in the instructions, and even with the "Immediate stop" wording of the OpenAI guide, the medians of both models stay between 2.2 and 2.5 s: no wording made a model stop clearly earlier.
+What the figure shows: This figure compares the three sets of instructions, not the two models: no wording made a model stop earlier. The three panels look alike; with an Interruption policy in the instructions, and even with the "Immediate stop" wording of the OpenAI guide, the medians of both models stay between 2.2 and 2.5 s.
 
 "Wait." and "Stop." together, by the instructions of the session:
 
@@ -658,7 +658,7 @@ Because the rules left out calls of one model only, the next table computes the 
 | Caller says "Mm-hmm.": the story went on | gpt-live-1 | 28/30 | 28/30 | — |
 | Caller says "Mm-hmm.": the story went on | gpt-live-1.1 | 26/29 | 27/30 | — |
 
-With no call left out, the number that changes most is "Wait." for gpt-live-1.1: its median goes from 2.4 s to 2.5 s, and in 1 of 30 calls it did not stop. The finding is the same either way: both models take about two seconds to stop, and gpt-live-1.1 is not slower than gpt-live-1.
+With no call left out, the number that changes most is "Wait." for gpt-live-1.1: its median goes from 2.4 s to 2.5 s, and in 1 of 30 calls it did not stop. The finding is the same either way: both models take about two seconds to stop, and gpt-live-1.1 is neither faster nor slower than gpt-live-1.
 
 ### The first design, not used
 
