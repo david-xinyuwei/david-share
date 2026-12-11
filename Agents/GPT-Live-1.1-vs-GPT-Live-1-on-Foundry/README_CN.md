@@ -40,11 +40,11 @@
 
 数据来源：
 
-| 页面上的内容 | 怎么得来的 | 数据在哪些文件 |
-|---|---|---|
-| 结果 1 到 5 | 2026 年 12 月 10 日用 [`scripts/ab_run.py`](scripts/ab_run.py) 对 Canada Central 的一个 Foundry 资源跑的一遍，共 308 个会话，其中包括 [`docs/RESULTS_CN.md`](docs/RESULTS_CN.md#通过-responses-委派调用工具) 里的工具用例；每个阶段在 [`results/`](results/) 写一个记录文件 | [`results/summary.json`](results/summary.json)、[`results/languages_table.json`](results/languages_table.json) 和 [`results/report_figures.json`](results/report_figures.json)，由[第 6 步](#6-把运行结果算成数字)的脚本从这些记录重建；结果 5 里三件靠读模型原话判断的事在 [`results/duplex_judgement.json`](results/duplex_judgement.json)，每个判断附有原话 |
-| 结果 6 | 12 月 10 日至 11 日用 [`scripts/interruption.py`](scripts/interruption.py) 跑的打断测试，共 300 个会话；[`scripts/interruption_words.py`](scripts/interruption_words.py) 用语音转写找出模型回答插话问题的那个词在什么时刻，[`scripts/interruption_analyze.py`](scripts/interruption_analyze.py) 读每通电话的录音 | [`results/interruption.json`](results/interruption.json) |
-| 视频和音频片段 | 从各会话的录音截取；每个会话的原始服务端事件和完整音频太大，没有发布 | [`media/`](media/) 里的 100 段 MP3；[`media/videos.json`](media/videos.json) 和 [`media/clips.json`](media/clips.json) 写明每段的来源 |
+| 页面上的内容和它怎么得来的 | 数据在哪些文件 |
+|---|---|
+| **结果 1 到 5**：2026 年 12 月 10 日用 [`scripts/ab_run.py`](scripts/ab_run.py) 对 Canada Central 的一个 Foundry 资源跑的一遍，共 308 个会话，其中包括 [`docs/RESULTS_CN.md`](docs/RESULTS_CN.md#通过-responses-委派调用工具) 里的工具用例；每个阶段在 [`results/`](results/) 写一个记录文件 | [`results/summary.json`](results/summary.json)、[`results/languages_table.json`](results/languages_table.json) 和 [`results/report_figures.json`](results/report_figures.json)，由[第 6 步](#6-把运行结果算成数字)的脚本从这些记录重建；结果 5 里三件靠读模型原话判断的事在 [`results/duplex_judgement.json`](results/duplex_judgement.json)，每个判断附有原话 |
+| **结果 6**：12 月 10 日至 11 日用 [`scripts/interruption.py`](scripts/interruption.py) 跑的打断测试，共 300 个会话；[`scripts/interruption_words.py`](scripts/interruption_words.py) 用语音转写找出模型回答插话问题的那个词在什么时刻，[`scripts/interruption_analyze.py`](scripts/interruption_analyze.py) 读每通电话的录音 | [`results/interruption.json`](results/interruption.json) |
+| **视频和音频片段**：从各会话的录音截取；每个会话的原始服务端事件和完整音频太大，没有发布 | [`media/`](media/) 里的 100 段 MP3；[`media/videos.json`](media/videos.json) 和 [`media/clips.json`](media/clips.json) 写明每段的来源 |
 
 [`docs/RESULTS_CN.md`](docs/RESULTS_CN.md) 列出每项测试的结论、测量方法、各阶段的运行时间和全部视频；[`docs/TESTING_CN.md`](docs/TESTING_CN.md) 说明每个脚本和离线测试做什么；[`NOTICE.md`](NOTICE.md) 和 [`images/SOURCES.json`](images/SOURCES.json) 说明图片的来源。
 
