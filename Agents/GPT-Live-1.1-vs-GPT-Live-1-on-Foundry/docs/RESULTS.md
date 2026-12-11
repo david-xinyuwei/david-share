@@ -61,6 +61,73 @@ The Foundry model catalog for Canada Central, read with `az cognitiveservices mo
 | Calls | the scripted call, 3 times | see [result 6](#result-6-calls) | see [result 6](#result-6-calls) | [`duplex.json`](../results/duplex.json) |
 | Interruption test, 10 to 11 December | one interruption per call: 5 kinds, 2 voices, 3 sets of instructions, 5 times each, 150 calls | see [result 7](#result-7-interruption) | see [result 7](#result-7-interruption) | [`interruption.json`](../results/interruption.json) |
 
+## How sure each difference is
+
+The three tables at the top of the [README](../README.md#results) label each difference between the models as solid, likely, a hint or not shown. This section says where the labels come from and lists all 21 comparisons. [`scripts/evidence.py`](../scripts/evidence.py) computes them from the records in `results/` and writes [`results/evidence.json`](../results/evidence.json); it makes no call.
+
+Each comparison takes one measure for the two models and gives p: if the two models behaved alike, the probability that the run-to-run variation of the sessions alone produces a difference at least as large. All tests are two-sided:
+
+- **Counts**, such as 2 of 10 calls against 9 of 10: Fisher's exact test.
+- **One number per language**: the sign test. Three answers to the same clip are not three independent samples, so a language is one sample, the mean over its answers.
+- **Times of calls made in pairs**, both models getting the same call at the same moment: the Wilcoxon signed-rank test on the differences within the pairs.
+- **Times of two groups of calls that are not paired**, the scripted call with 3 calls per model: the Mann-Whitney U test.
+
+The level follows from p:
+
+| Level | Condition | Comparisons |
+|---|---|---|
+| solid | p below 0.05, and it still holds when the 20 tested comparisons are corrected together. The correction is Holm's method: with the p values in ascending order, the smallest must be below 0.05 divided by the number of comparisons, the next below 0.05 divided by one fewer, and so on, up to the first that fails | 3 |
+| likely | p below 0.05 for the comparison alone; among 20 comparisons of two models that behave alike, 1 such result is expected | 3 |
+| a hint | p between 0.05 and 0.2 | 6 |
+| no difference shown | p of 0.2 or more | 8 |
+| one observation | 1 session per model, no test is possible | 1 |
+
+| Result | What is compared | gpt-live-1: value (n = sessions that count) | gpt-live-1.1: value (n = sessions that count) | Model with the better number (none when no difference is shown) | Test | p | Level |
+|---|---|---|---|---|---|---|---|
+| 2 | Pronunciation CER, both sentences: languages in which the model has the lower mean | 0 of 10 languages | 10 of 10 languages | gpt-live-1.1 | sign test | 0.002 | solid |
+| 2 | Pronunciation CER, shipping request only: languages in which the model has the lower mean | 2 of 10 languages | 6 of 10 languages | — | sign test | 0.29 | no difference shown |
+| 2 | Recognition CER, both sentences: languages in which the model has the lower mean | 2 of 10 languages | 7 of 10 languages | gpt-live-1.1 | sign test | 0.18 | a hint |
+| 2 | Shipping request: seconds from its end to the first speech, median | 0.99 s (n = 30) | 0.98 s (n = 30) | — | Wilcoxon signed-rank test, 30 pairs | 0.55 | no difference shown |
+| 2 | Capital question: answers in which the model spoke while the caller was still speaking | 28 of 30 | 27 of 30 | — | Fisher's exact test | 1 | no difference shown |
+| 3 | One-line instructions: delegations | 6 of 6 | 2 of 6 | gpt-live-1 | Fisher's exact test | 0.061 | a hint |
+| 3 | Recommended prompt structure: delegations | 6 of 6 | 6 of 6 | — | Fisher's exact test | 1 | no difference shown |
+| 4 | Order number at the end of the request: the function was called | no | yes | gpt-live-1.1 | — | — | one observation |
+| 6 | Scripted call, short question: seconds from its end to the first speech, median | 1.39 s (n = 3) | 1.93 s (n = 3) | gpt-live-1 | Mann-Whitney U test | 0.1 | a hint |
+| 6 | Scripted call: calls in which the model talked over the caller's second question | 3 of 3 | 0 of 3 | gpt-live-1.1 | Fisher's exact test | 0.1 | a hint |
+| 7 | The story request that opens every call: seconds from its end to the first speech, median | 1.5 s (n = 150) | 2.3 s (n = 144) | gpt-live-1 | Wilcoxon signed-rank test, 144 pairs | < 0.001 | solid |
+| 7 | Cut-in question: seconds from its end to the start of the answer, median | 2.0 s (n = 30) | 2.5 s (n = 28) | gpt-live-1 | Wilcoxon signed-rank test, 28 pairs | 0.011 | likely |
+| 7 | Wait: seconds from the interruption until the model stopped, median of the calls in which it stopped | 2.4 s (n = 30) | 2.4 s (n = 26) | — | Wilcoxon signed-rank test, 26 pairs | 0.58 | no difference shown |
+| 7 | Stop: seconds from the interruption until the model stopped, median of the calls in which it stopped | 2.5 s (n = 29) | 2.2 s (n = 28) | gpt-live-1.1 | Wilcoxon signed-rank test, 27 pairs | 0.046 | likely |
+| 7 | Question: seconds from the interruption until the model stopped, median of the calls in which it stopped | 2.5 s (n = 30) | 2.4 s (n = 28) | — | Wilcoxon signed-rank test, 28 pairs | 0.76 | no difference shown |
+| 7 | App_stop: seconds from the interruption until the model stopped, median of the calls in which it stopped | 2.1 s (n = 30) | 1.9 s (n = 24) | — | Wilcoxon signed-rank test, 24 pairs | 0.24 | no difference shown |
+| 7 | Instruction from the application: calls in which the model did not stop | 0 of 30 | 3 of 27 | gpt-live-1 | Fisher's exact test | 0.1 | a hint |
+| 7 | Wait. and Stop.: calls in which the model stopped and later spoke again by itself | 0 of 59 | 3 of 54 | gpt-live-1 | Fisher's exact test | 0.11 | a hint |
+| 7 | Mm-hmm. with one-line instructions: calls in which the model paused | 2 of 10 | 9 of 10 | gpt-live-1 | Fisher's exact test | 0.0055 | likely |
+| 7 | Mm-hmm. with the policy lines in the instructions: calls in which the model paused | 9 of 20 | 7 of 19 | — | Fisher's exact test | 0.75 | no difference shown |
+| 7 | Calls left out: a gap in the model's audio, the caller's audio late, or the model silent before the interruption | 0 of 150 | 12 of 150 | gpt-live-1 | Fisher's exact test | < 0.001 | solid |
+
+Three things to keep in mind when you read the table:
+
+- A test says whether a difference is more than chance for the sentences, the voices and the service of these two days. Whether it holds for another request, another scenario or other callers needs its own test.
+- The tests were made after the runs. No comparison was planned as a test before the calls were made.
+- The row "the story request that opens every call" was not a planned measurement either: every call of the interruption test opens with the same request, and after the run we read from the recordings when the model began to speak.
+
+### Time to start speaking in a phone call
+
+Each of the 300 calls of the interruption test opens with the caller's same sentence, "Please tell me a two minute story about a lighthouse keeper." The table gives the seconds from the end of that sentence to the model's first speech, measured as in [result 6](#result-6-calls). A call does not count when, judged by the moment the model began to transcribe the sentence, the sentence reached the service more than 0.5 s late: 6 calls of gpt-live-1.1 and 0 of gpt-live-1.
+
+| Calls | gpt-live-1: median (calls) | gpt-live-1.1: median (calls) | Pairs made at the same moment | Pairs in which gpt-live-1.1 began later | Pairs in which gpt-live-1 began later | Difference within a pair, gpt-live-1.1 minus gpt-live-1: median | Quartiles of that difference, seconds |
+|---|---|---|---|---|---|---|---|
+| All calls in which the request arrived on time | 1.5 s (150) | 2.3 s (144) | 144 | 143 | 1 | 0.9 s | 0.8 to 1.2 |
+| Instructions: one line, no interruption policy | 1.5 s (50) | 2.4 s (48) | 48 | 48 | 0 | 0.9 s | 0.7 to 1.2 |
+| Instructions: default Interruption policy | 1.5 s (50) | 2.4 s (48) | 48 | 47 | 1 | 1.0 s | 0.8 to 1.2 |
+| Instructions: "Immediate stop" Interruption policy | 1.3 s (50) | 2.3 s (48) | 48 | 48 | 0 | 0.9 s | 0.8 to 1.1 |
+| Voice: `cedar` | 1.5 s (75) | 2.4 s (72) | 72 | 72 | 0 | 0.9 s | 0.8 to 1.2 |
+| Voice: `marin` | 1.4 s (75) | 2.3 s (72) | 72 | 71 | 1 | 1.0 s | 0.7 to 1.2 |
+| All calls, none left out | 1.5 s (150) | 2.4 s (150) | 150 | 149 | 1 | 0.9 s | 0.8 to 1.2 |
+
+With each of the three sets of instructions and each of the two voices, gpt-live-1.1 began about 0.9 s later. In the one-sentence request of [result 2](#result-2-languages) both models began equally fast; there the instructions asked for one short sentence. Why gpt-live-1.1 is later in a phone call was not established.
+
 ## Result 1: voices
 
 Every name and form sent as `audio.output.voice`. "In the guide's voice table" refers to the [voice table](https://developers.openai.com/api/docs/guides/live-conversations#voice-options) of OpenAI's live-conversations guide as read on 10 December 2026.
@@ -490,6 +557,8 @@ Pairing the two calls made at the same moment shows which model stopped first an
 | Application sends `session.instructions.append` | 27 | 24 | 15 | 9 | -0.1 |
 | The answer to the question | 28 | 28 | 9 | 19 | 0.4 |
 
+The Wilcoxon signed-rank test on the differences within the pairs gives p = 0.046 for "Stop.", p = 0.58 for "Wait.", p = 0.76 for the cut-in question and p = 0.24 for the application's instruction, and p = 0.011 for the time to answer the cut-in question. The level of each is under [How sure each difference is](#how-sure-each-difference-is).
+
 ### How long until the answer to the cut-in question
 
 <img src="../images/interruption-answer-en.png" width="900" alt="Dots, one per valid call: the seconds from the caller's last word to the start of the model's answer after the cut-in question. gpt-live-1: median 2.0 s, 30 of 30 calls answered. gpt-live-1.1: median 2.5 s, 28 of 28 calls answered.">
@@ -658,7 +727,7 @@ Because the rules left out calls of one model only, the next table computes the 
 | Caller says "Mm-hmm.": the story went on | gpt-live-1 | 28/30 | 28/30 | — |
 | Caller says "Mm-hmm.": the story went on | gpt-live-1.1 | 26/29 | 27/30 | — |
 
-With no call left out, the number that changes most is "Wait." for gpt-live-1.1: its median goes from 2.4 s to 2.5 s, and in 1 of 30 calls it did not stop. The finding is the same either way: both models take about two seconds to stop, and gpt-live-1.1 is neither faster nor slower than gpt-live-1.
+With no call left out, the number that changes most is "Wait." for gpt-live-1.1: its median goes from 2.4 s to 2.5 s, and in 1 of 30 calls it did not stop. The finding is the same either way: both models take about two seconds to stop. In the paired test on the valid calls, "Stop." is the only one of the four kinds of interruption that shows a difference ([How sure each difference is](#how-sure-each-difference-is)).
 
 ### The first design, not used
 

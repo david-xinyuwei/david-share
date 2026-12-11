@@ -16,6 +16,7 @@
 | [`scripts/interruption.py`](../scripts/interruption.py) | the interruption test of result 7: for each voice and each set of instructions, pairs of calls (one per model, at the same moment) in which the caller asks for a story and one thing cuts in; writes the events and both sides' audio of every call to `$GPTLIVE_OUT/interruption/` | yes |
 | [`scripts/interruption_words.py`](../scripts/interruption_words.py) | sends the model's audio of each call with the cut-in question to Azure Speech fast transcription and stores the time of every word in that call's folder | yes |
 | [`scripts/interruption_analyze.py`](../scripts/interruption_analyze.py) | reads the recording and the events of every interruption call, applies the rules of result 7 and writes `interruption.json` | no |
+| [`scripts/evidence.py`](../scripts/evidence.py) | reads `report_figures.json`, `languages.json` and `interruption.json`, tests every difference between the two models (Fisher's exact test, sign test, Wilcoxon signed-rank test, Mann-Whitney U test), sets its level from p and Holm's correction and writes `evidence.json`; a stage without a record is left out | no |
 
 Every script reads its settings from environment variables (README, step 2), writes into `$GPTLIVE_OUT` and leaves an existing stage record in place: to run a stage again, use a new output folder. `interruption.py` can be started again in the same folder: it skips the pairs of calls it has finished.
 
@@ -30,15 +31,16 @@ python -m unittest discover -s tests
 
 | Test | What it checks |
 |---|---|
-| `RebuildFromRecords.test_scripts_exit_zero` | `ab_run.py summary`, `analyze_languages.py` and `report_figures.py` run on a copy of the published records and exit with code 0 |
+| `RebuildFromRecords.test_scripts_exit_zero` | `ab_run.py summary`, `analyze_languages.py`, `report_figures.py` and `evidence.py` run on a copy of the published records and exit with code 0 |
 | `RebuildFromRecords.test_summary` | the rebuilt `summary.json` equals the published one, apart from the run folder and the resource name |
 | `RebuildFromRecords.test_language_table` | the rebuilt `languages_table.json` equals the published one |
 | `RebuildFromRecords.test_report_figures` | the rebuilt `report_figures.json`, the source of the README's numbers, equals the published one |
+| `RebuildFromRecords.test_evidence` | the rebuilt `evidence.json`, how sure each difference is, equals the published one, and its counts of comparisons and of tested comparisons match its rows |
 | `Evidence.test_audio_clips_match_their_hashes` | every clip of `media/clips.json` exists with its size and SHA-256, and no other MP3 is in `media/` |
 | `Evidence.test_judgement_quotes_are_in_the_records` | every quote of `duplex_judgement.json` is in the field of `duplex.json` it names, for each of the 6 calls |
 | `Evidence.test_billed_seconds_add_up` | the billed seconds per stage add up to the totals, and the cost equals seconds ÷ 60 × the rate |
-| `Evidence.test_rehearsal_ran_these_scripts` | every script that `results/rehearsal.json` recorded at the end of the rehearsal has the same SHA-256 in `scripts/`, the only scripts written after it are the three of the interruption test, and the last run of every rehearsal step exited with code 0 |
-| `Interruption.test_tables_follow_from_the_calls` | every table of `results/interruption.json` (by interruption, by instructions, by voice, by combination, with and without the calls left out) is what `interruption_analyze.py` computes from the calls listed in the same file |
+| `Evidence.test_rehearsal_ran_these_scripts` | every script that `results/rehearsal.json` recorded at the end of the rehearsal has the same SHA-256 in `scripts/`, the only scripts written after it are the three of the interruption test and `evidence.py`, and the last run of every rehearsal step exited with code 0 |
+| `Interruption.test_tables_follow_from_the_calls` | every table of `results/interruption.json` (by interruption, by instructions, by voice, by combination, with and without the calls left out), and the summary of the time to start speaking after the request that opens every call, is what `interruption_analyze.py` computes from the calls listed in the same file |
 | `Interruption.test_run_used_these_scripts` | the scripts that made the calls and the script that analysed them have the SHA-256 recorded in `results/interruption.json` |
 | `Interruption.test_instructions_are_the_ones_of_the_script` | the three sets of instructions, the application's instruction and the voices in the record are the constants of `interruption.py` |
 | `Interruption.test_other_calls_add_up` | in `results/interruption_other_calls.json`, the calls that are in none of the numbers, their parts add up to the totals and the cost equals seconds ÷ 60 × the rate of the run |
@@ -49,6 +51,12 @@ python -m unittest discover -s tests
 | `Rules.test_tool_outcome` | a refused session, a completed tool item, a missing tool call and an undelegated Decisions question get the outcome the README uses |
 | `Rules.test_closed_usage` | the billed seconds of a call come from `session.closed`, not from `session.usage.updated` |
 | `Rules.test_stage_refuses_to_overwrite` | a stage stops when its record already exists |
+| `EvidenceRules.test_fisher` | Fisher's exact test gives the values worked out by hand: 34/70 for the tea-tasting table, 920/167960 for 2 of 10 calls against 9 of 10 |
+| `EvidenceRules.test_sign` | the sign test: 2/1024 for 10 against 0, 74/256 for 6 against 2 |
+| `EvidenceRules.test_wilcoxon` | the Wilcoxon signed-rank test: 2/32 for five pairs in one direction, 4/32 when the smallest difference goes the other way; equal sizes share a rank, differences of 0 are left out, and many pairs use the normal approximation |
+| `EvidenceRules.test_mann_whitney` | the Mann-Whitney U test: 2/20 for 3 calls against 3 with no overlap, 1 for two equal groups; too many splits use the normal approximation |
+| `EvidenceRules.test_levels` | the levels: solid when the comparison still holds after Holm's correction, likely when only its own p is below 0.05, a hint below 0.2, no test with one session per model; a p below 0.001 is written as 0.001 with a flag |
+| `Guards.test_evidence_needs_the_figures_and_skips_a_missing_record` | `evidence.py` stops with a message without `report_figures.json`; without `interruption.json` it runs, names the missing record and writes no row of result 7 |
 | `Guards.test_scripts_stop_without_their_variables` | `ab_run.py` and `foundry.py` stop with the README's message when their variables are missing |
 | `Guards.test_interruption_scripts_stop_with_a_message` | `interruption.py` stops without `GPTLIVE_ACCOUNT`, and the two other interruption scripts stop when there are no calls, each with the README's message |
 | `Guards.test_figures_skip_a_stage_that_did_not_run` | `report_figures.py` runs without `delegation.json`, names the missing stage and leaves it out of the billed seconds |

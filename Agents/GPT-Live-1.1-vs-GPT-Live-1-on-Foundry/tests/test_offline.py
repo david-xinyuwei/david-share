@@ -22,6 +22,7 @@ SCRIPTS = ROOT / "scripts"
 RESULTS = ROOT / "results"
 sys.path.insert(0, str(SCRIPTS))
 import ab_run  # noqa: E402
+import evidence  # noqa: E402
 import report_figures  # noqa: E402
 
 
@@ -46,11 +47,12 @@ class RebuildFromRecords(unittest.TestCase):
         cls.tmp = tempfile.TemporaryDirectory()
         cls.out = Path(cls.tmp.name)
         for f in RESULTS.glob("*.json"):
-            if f.name not in ("summary.json", "languages_table.json", "report_figures.json"):
+            if f.name not in ("summary.json", "languages_table.json", "report_figures.json", "evidence.json"):
                 shutil.copy2(f, cls.out / f.name)
         cls.steps = [run("ab_run.py", "summary", GPTLIVE_OUT=str(cls.out)),
                      run("analyze_languages.py", GPTLIVE_OUT=str(cls.out)),
-                     run("report_figures.py", GPTLIVE_OUT=str(cls.out))]
+                     run("report_figures.py", GPTLIVE_OUT=str(cls.out)),
+                     run("evidence.py", GPTLIVE_OUT=str(cls.out))]
 
     @classmethod
     def tearDownClass(cls):
@@ -71,6 +73,13 @@ class RebuildFromRecords(unittest.TestCase):
 
     def test_report_figures(self):
         self.assertEqual(load(self.out / "report_figures.json"), load(RESULTS / "report_figures.json"))
+
+    def test_evidence(self):
+        new = load(self.out / "evidence.json")
+        self.assertEqual(new, load(RESULTS / "evidence.json"))
+        self.assertEqual(new["records_missing"], [])
+        self.assertEqual(new["count"]["rows"], len(new["rows"]))
+        self.assertEqual(new["count"]["tested"], sum(1 for r in new["rows"] if r["p"] is not None))
 
 
 class Evidence(unittest.TestCase):
@@ -105,9 +114,11 @@ class Evidence(unittest.TestCase):
         R = load(RESULTS / "rehearsal.json")
         for name, sha in R["scripts_sha256_at_end"].items():
             self.assertEqual(hashlib.sha256((SCRIPTS / name).read_bytes()).hexdigest(), sha, name)
-        # the scripts of the interruption test were written after the rehearsal; class Interruption checks their run
+        # the scripts of the interruption test were written after the rehearsal; class Interruption checks their run.
+        # evidence.py, also written later, makes no call: RebuildFromRecords runs it on the published records
         later = {p.name for p in SCRIPTS.glob("*.py")} - set(R["scripts_sha256_at_end"])
-        self.assertEqual(later, {"interruption.py", "interruption_analyze.py", "interruption_words.py"})
+        self.assertEqual(later, {"interruption.py", "interruption_analyze.py", "interruption_words.py",
+                                 "evidence.py"})
         last = {s["step"]: s["exit"] for s in R["steps"]}
         self.assertEqual(set(last.values()), {0}, last)
 
@@ -140,6 +151,13 @@ class Interruption(unittest.TestCase):
         for m, t in I["interjections"]["all"].items():
             both = [c for c in I["calls"] if c["model"] == m and c["probe"] in ("wait", "stop")]
             self.assertEqual(ia.stats(both, "wait"), t)
+        models = list(I["story_start"]["by_model"])  # the request that opens every call
+        self.assertEqual(I["story_start"], ia.story_start(I["calls"], models) | {
+            "all_calls": ia.story_start(I["calls"], models, every=True),
+            "by_prompt": {p: ia.story_start([c for c in I["calls"] if c["prompt"] == p], models)
+                          for p in I["method"]["prompts"]},
+            "by_voice": {v: ia.story_start([c for c in I["calls"] if c["voice"] == v], models)
+                         for v in I["method"]["voices"]}})
         self.assertEqual(I["calls_total"], len(I["calls"]))
         self.assertEqual(I["calls_valid"], sum(1 for c in I["calls"] if c["valid"]))
         self.assertEqual(sum(I["invalid_reasons"].values()), I["calls_total"] - I["calls_valid"])
@@ -221,7 +239,61 @@ class Rules(unittest.TestCase):
                 ab_run.OUT = old
 
 
+class EvidenceRules(unittest.TestCase):
+    """The tests of evidence.py give the values that can be worked out by hand."""
+
+    def test_fisher(self):
+        self.assertAlmostEqual(evidence.fisher(3, 4, 1, 4), 34 / 70)        # the tea-tasting table
+        self.assertAlmostEqual(evidence.fisher(2, 10, 9, 10), 920 / 167960)
+        self.assertEqual(evidence.fisher(6, 6, 6, 6), 1.0)
+
+    def test_sign(self):
+        self.assertEqual(evidence.sign(10, 0), 2 / 1024)
+        self.assertEqual(evidence.sign(6, 2), 74 / 256)
+        self.assertEqual(evidence.sign(0, 0), 1.0)
+
+    def test_wilcoxon(self):
+        self.assertEqual(evidence.ranks([10, 20, 20, 30]), [1, 2.5, 2.5, 4])
+        self.assertEqual(evidence.wilcoxon([1, 2, 3, 4, 5]), 2 / 32)        # all five pairs in one direction
+        self.assertEqual(evidence.wilcoxon([-1, 2, 3, 4, 5]), 4 / 32)       # the smallest difference the other way
+        self.assertEqual(evidence.wilcoxon([1, 1, -1]), 1.0)                # equal sizes share a rank
+        self.assertEqual(evidence.wilcoxon([0, 0]), 1.0)                    # differences of 0 are left out
+        many = [0.5 + i / 100 for i in range(143)] + [-0.01]                # more pairs than the exact count takes
+        self.assertLess(evidence.wilcoxon(many), 1e-6)
+
+    def test_mann_whitney(self):
+        self.assertEqual(evidence.mann_whitney([1, 2, 3], [4, 5, 6]), 2 / 20)
+        self.assertEqual(evidence.mann_whitney([1, 2, 3], [1, 2, 3]), 1.0)
+        x, y = list(range(0, 40, 2)), list(range(1, 41, 2))                 # too many splits: the approximation
+        self.assertGreater(evidence.mann_whitney(x, y), 0.5)
+        self.assertLess(evidence.mann_whitney(x, [v + 100 for v in y]), 1e-6)
+
+    def test_levels(self):
+        rows = [evidence.row(str(i), 1, "", "fisher", 5, 5, 0, 0, p, None)
+                for i, p in enumerate((0.0001, 0.02, 0.04, 0.1, 0.5))] + [
+            evidence.row("one", 1, "", None, 1, 1, 0, 1, None, None)]
+        self.assertEqual(evidence.finish(rows), 5)
+        # five rows with a test: the smallest p must be below 0.05 / 5; 0.02 is not below 0.05 / 4
+        self.assertEqual([r["level"] for r in rows], ["solid", "likely", "likely", "hint", "not shown", "single"])
+        self.assertEqual([r["p"] for r in rows], [0.001, 0.02, 0.04, 0.1, 0.5, None])
+        self.assertEqual([r["p_below_floor"] for r in rows], [True, False, False, False, False, False])
+
+
 class Guards(unittest.TestCase):
+    def test_evidence_needs_the_figures_and_skips_a_missing_record(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            r = run("evidence.py", GPTLIVE_OUT=tmp)
+            self.assertEqual(r.returncode, 1)
+            self.assertIn("run python scripts/report_figures.py first", r.stderr)
+            for f in RESULTS.glob("*.json"):
+                if f.name not in ("interruption.json", "evidence.json"):
+                    shutil.copy2(f, tmp)
+            r = run("evidence.py", GPTLIVE_OUT=tmp)
+            self.assertEqual(r.returncode, 0, r.stderr[-1500:])
+            self.assertIn("no record of: interruption", r.stdout)
+            E = load(Path(tmp) / "evidence.json")
+            self.assertEqual({row["result"] for row in E["rows"]} & {7}, set())
+
     def test_scripts_stop_without_their_variables(self):
         r = run("ab_run.py", "canary")
         self.assertNotEqual(r.returncode, 0)

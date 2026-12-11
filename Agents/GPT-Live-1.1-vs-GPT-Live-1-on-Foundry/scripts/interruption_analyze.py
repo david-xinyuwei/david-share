@@ -25,6 +25,12 @@ be a pause the agent would have made anyway. Each call therefore gets these numb
                              audio); without them the answer is not located. The first sound after the question is
                              not used: it can be a "Mm-hmm." or a few more words of the story.
   first_sound_after_end_s    question: from the caller's last word to the agent's first stretch after its own talk
+  story_start_after_request_s  every call opens with the same request for a story: from the end of that request
+                             to the agent's first speech, the measure of duplex_analyze.py for a request. It
+                             counts (story_start_valid) when the service's transcript of the request did not
+                             begin more than 0.5 s later than usual. The summary story_start pairs the two calls
+                             made at the same moment. The calls were not designed for this number: it was read
+                             from their recordings after the run
 
 A call counts only if the agent was telling the story when the probe started (speaking at that moment, and for at
 least 1.5 s of the 3 s before it), the service sent its audio without a gap over 0.5 s from 1 s before the probe to
@@ -143,6 +149,15 @@ def analyze_call(d: Path) -> dict:
         first = next((t for t in heard if t >= c["onset"]), None)
         if first is not None and first - c["onset"] < 8:
             checks.append((c["onset"], max(0.0, first - c["onset"] - da.LIVE_TRANSCRIPT_LAG_S)))
+    ask = (S.get("ask_story") or {}).get("user")
+    if ask:  # the request that opens the call: when the agent began to speak, and how late the request arrived
+        began = da.first_start_after(talk, ask["onset"])
+        first = next((t for t in heard if t >= ask["onset"]), None)
+        late = (round(max(0.0, first - ask["onset"] - da.LIVE_TRANSCRIPT_LAG_S), 2)
+                if first is not None and first - ask["onset"] < 8 else None)
+        row |= {"story_start_after_request_s": round(began - ask["end"], 3) if began is not None else None,
+                "story_request_delay_s": late,
+                "story_start_valid": began is not None and (late is None or late <= da.DELAY_MAX_S)}
     a, e, w = st["at"], st["end"], st["window"]
     b = a + w
     delay = round(min(checks, key=lambda c: abs(c[0] - a))[1], 2) if checks else None
@@ -250,6 +265,22 @@ def stats(rows: list[dict], probe: str, every: bool = False) -> dict:
     return t
 
 
+def story_start(calls: list[dict], models: list[str], every: bool = False) -> dict:
+    """The request for a story that opens every call: seconds from its end to the agent's first speech, per model,
+    and the two calls made at the same moment as a pair. every=True: also the calls whose request arrived late."""
+    def ok(c):
+        return c.get("story_start_after_request_s") is not None and (every or c["story_start_valid"])
+    idx = {m: {(c["case"], c["probe"], c["rep"]): c["story_start_after_request_s"]
+               for c in calls if c["model"] == m and ok(c)} for m in models}
+    d = [round(idx[models[1]][k] - idx[models[0]][k], 3) for k in idx[models[0]] if k in idx[models[1]]]
+    return {"by_model": {m: {"calls": sum(1 for c in calls if c["model"] == m), "valid": len(v),
+                             "median_s": med(v.values()), "quartiles_s": quartiles(v.values())}
+                         for m, v in idx.items()},
+            "pairs": len(d), f"{models[1]}_later": sum(1 for x in d if x > 0),
+            f"{models[0]}_later": sum(1 for x in d if x < 0), "same_time": sum(1 for x in d if x == 0),
+            "difference_1.1_minus_1_median_s": med(d), "difference_quartiles_s": quartiles(d)}
+
+
 def main() -> None:
     root = it.OUT / "interruption"
     calls = [analyze_call(d) for d in sorted(root.glob("*/*/*__r*")) if (d / "timeline.json").exists()]
@@ -333,6 +364,10 @@ def main() -> None:
                            "rate_usd_per_min": RATE_USD_PER_MIN,
                            "usd_both": round(total / 60 * RATE_USD_PER_MIN, 2)},
            "story_pauses_before_probe": story,
+           "story_start": story_start(calls, it.MODELS) | {
+               "all_calls": story_start(calls, it.MODELS, every=True),
+               "by_prompt": {p: story_start([c for c in calls if c["prompt"] == p], it.MODELS) for p in it.PROMPTS},
+               "by_voice": {v: story_start([c for c in calls if c["voice"] == v], it.MODELS) for v in it.VOICES}},
            "interjections": {"all": both(), "by_prompt": {p: both(prompt=p) for p in it.PROMPTS},
                              "by_voice": {v: both(voice=v) for v in it.VOICES}},
            "by_probe": by_probe, "all_calls": {"by_probe": every},
@@ -355,6 +390,11 @@ def main() -> None:
               f"{p['gpt-live-1.1_first']}, gpt-live-1 first {p['gpt-live-1_first']}, median difference "
               f"{p['difference_1.1_minus_1_median_s']} s")
     print(f"story before the probes: {story}")
+    ss = out["story_start"]
+    print("story request to first speech: " + ", ".join(
+        f"{m} median {t['median_s']} s ({t['valid']} calls)" for m, t in ss["by_model"].items())
+        + f" | {ss['pairs']} pairs: {it.MODELS[1]} later in {ss[it.MODELS[1] + '_later']}, median difference "
+          f"{ss['difference_1.1_minus_1_median_s']} s")
     missing = sum(1 for c in calls if c["probe"] == "question" and c.get("words_file") is False)
     if missing:
         print(f"{missing} question calls have no words.json, so their answers are not located: run "

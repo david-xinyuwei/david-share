@@ -1,0 +1,443 @@
+{
+ "method": {
+  "solid_below": 0.05,
+  "hint_below": 0.2,
+  "p_floor": 0.001,
+  "correction": "holm",
+  "rows_tested": 20,
+  "exact_pairs_max": 60,
+  "exact_splits_max": 50000
+ },
+ "records_missing": [],
+ "rows": [
+  {
+   "key": "pronunciation_languages",
+   "result": 2,
+   "what": "pronunciation CER, both sentences: languages in which the model has the lower mean",
+   "test": "sign",
+   "n": {
+    "gpt-live-1": 10,
+    "gpt-live-1.1": 10
+   },
+   "value": {
+    "gpt-live-1": 0,
+    "gpt-live-1.1": 10
+   },
+   "better": "gpt-live-1.1",
+   "languages": 10,
+   "equal": 0,
+   "holds_after_correction": true,
+   "p": 0.002,
+   "p_below_floor": false,
+   "level": "solid"
+  },
+  {
+   "key": "pronunciation_shipping_languages",
+   "result": 2,
+   "what": "pronunciation CER, shipping request only: languages in which the model has the lower mean",
+   "test": "sign",
+   "n": {
+    "gpt-live-1": 10,
+    "gpt-live-1.1": 10
+   },
+   "value": {
+    "gpt-live-1": 2,
+    "gpt-live-1.1": 6
+   },
+   "better": "gpt-live-1.1",
+   "languages": 10,
+   "equal": 2,
+   "holds_after_correction": false,
+   "p": 0.29,
+   "p_below_floor": false,
+   "level": "not shown"
+  },
+  {
+   "key": "recognition_languages",
+   "result": 2,
+   "what": "recognition CER, both sentences: languages in which the model has the lower mean",
+   "test": "sign",
+   "n": {
+    "gpt-live-1": 10,
+    "gpt-live-1.1": 10
+   },
+   "value": {
+    "gpt-live-1": 2,
+    "gpt-live-1.1": 7
+   },
+   "better": "gpt-live-1.1",
+   "languages": 10,
+   "equal": 1,
+   "holds_after_correction": false,
+   "p": 0.18,
+   "p_below_floor": false,
+   "level": "hint"
+  },
+  {
+   "key": "first_speech_one_sentence",
+   "result": 2,
+   "what": "shipping request: seconds from its end to the first speech, median",
+   "test": "wilcoxon",
+   "n": {
+    "gpt-live-1": 30,
+    "gpt-live-1.1": 30
+   },
+   "value": {
+    "gpt-live-1": 0.99,
+    "gpt-live-1.1": 0.98
+   },
+   "better": "gpt-live-1.1",
+   "pairs": 30,
+   "unit": "s",
+   "holds_after_correction": false,
+   "p": 0.55,
+   "p_below_floor": false,
+   "level": "not shown"
+  },
+  {
+   "key": "spoke_before_caller_finished",
+   "result": 2,
+   "what": "capital question: answers in which the model spoke while the caller was still speaking",
+   "test": "fisher",
+   "n": {
+    "gpt-live-1": 30,
+    "gpt-live-1.1": 30
+   },
+   "value": {
+    "gpt-live-1": 28,
+    "gpt-live-1.1": 27
+   },
+   "better": "gpt-live-1.1",
+   "holds_after_correction": false,
+   "p": 1.0,
+   "p_below_floor": false,
+   "level": "not shown"
+  },
+  {
+   "key": "delegation_one_line",
+   "result": 3,
+   "what": "one-line instructions: delegations",
+   "test": "fisher",
+   "n": {
+    "gpt-live-1": 6,
+    "gpt-live-1.1": 6
+   },
+   "value": {
+    "gpt-live-1": 6,
+    "gpt-live-1.1": 2
+   },
+   "better": "gpt-live-1",
+   "holds_after_correction": false,
+   "p": 0.061,
+   "p_below_floor": false,
+   "level": "hint"
+  },
+  {
+   "key": "delegation_recommended",
+   "result": 3,
+   "what": "recommended prompt structure: delegations",
+   "test": "fisher",
+   "n": {
+    "gpt-live-1": 6,
+    "gpt-live-1.1": 6
+   },
+   "value": {
+    "gpt-live-1": 6,
+    "gpt-live-1.1": 6
+   },
+   "better": null,
+   "holds_after_correction": false,
+   "p": 1.0,
+   "p_below_floor": false,
+   "level": "not shown"
+  },
+  {
+   "key": "order_number_last",
+   "result": 4,
+   "what": "order number at the end of the request: the function was called",
+   "test": null,
+   "n": {
+    "gpt-live-1": 1,
+    "gpt-live-1.1": 1
+   },
+   "value": {
+    "gpt-live-1": 0,
+    "gpt-live-1.1": 1
+   },
+   "better": "gpt-live-1.1",
+   "p": null,
+   "p_below_floor": false,
+   "holds_after_correction": false,
+   "level": "single"
+  },
+  {
+   "key": "call_short_question",
+   "result": 6,
+   "what": "scripted call, short question: seconds from its end to the first speech, median",
+   "test": "mann-whitney",
+   "n": {
+    "gpt-live-1": 3,
+    "gpt-live-1.1": 3
+   },
+   "value": {
+    "gpt-live-1": 1.39,
+    "gpt-live-1.1": 1.93
+   },
+   "better": "gpt-live-1",
+   "unit": "s",
+   "holds_after_correction": false,
+   "p": 0.1,
+   "p_below_floor": false,
+   "level": "hint"
+  },
+  {
+   "key": "call_talk_over",
+   "result": 6,
+   "what": "scripted call: calls in which the model talked over the caller's second question",
+   "test": "fisher",
+   "n": {
+    "gpt-live-1": 3,
+    "gpt-live-1.1": 3
+   },
+   "value": {
+    "gpt-live-1": 3,
+    "gpt-live-1.1": 0
+   },
+   "better": "gpt-live-1.1",
+   "holds_after_correction": false,
+   "p": 0.1,
+   "p_below_floor": false,
+   "level": "hint"
+  },
+  {
+   "key": "story_start",
+   "result": 7,
+   "what": "the story request that opens every call: seconds from its end to the first speech, median",
+   "test": "wilcoxon",
+   "n": {
+    "gpt-live-1": 150,
+    "gpt-live-1.1": 144
+   },
+   "value": {
+    "gpt-live-1": 1.5,
+    "gpt-live-1.1": 2.3
+   },
+   "better": "gpt-live-1",
+   "pairs": 144,
+   "unit": "s",
+   "holds_after_correction": true,
+   "p": 0.001,
+   "p_below_floor": true,
+   "level": "solid"
+  },
+  {
+   "key": "cut_in_answer",
+   "result": 7,
+   "what": "cut-in question: seconds from its end to the start of the answer, median",
+   "test": "wilcoxon",
+   "n": {
+    "gpt-live-1": 30,
+    "gpt-live-1.1": 28
+   },
+   "value": {
+    "gpt-live-1": 2.0,
+    "gpt-live-1.1": 2.5
+   },
+   "better": "gpt-live-1",
+   "pairs": 28,
+   "unit": "s",
+   "holds_after_correction": false,
+   "p": 0.011,
+   "p_below_floor": false,
+   "level": "likely"
+  },
+  {
+   "key": "stop_time_wait",
+   "result": 7,
+   "what": "wait: seconds from the interruption until the model stopped, median of the calls in which it stopped",
+   "test": "wilcoxon",
+   "n": {
+    "gpt-live-1": 30,
+    "gpt-live-1.1": 26
+   },
+   "value": {
+    "gpt-live-1": 2.4,
+    "gpt-live-1.1": 2.4
+   },
+   "better": null,
+   "pairs": 26,
+   "unit": "s",
+   "holds_after_correction": false,
+   "p": 0.58,
+   "p_below_floor": false,
+   "level": "not shown"
+  },
+  {
+   "key": "stop_time_stop",
+   "result": 7,
+   "what": "stop: seconds from the interruption until the model stopped, median of the calls in which it stopped",
+   "test": "wilcoxon",
+   "n": {
+    "gpt-live-1": 29,
+    "gpt-live-1.1": 28
+   },
+   "value": {
+    "gpt-live-1": 2.5,
+    "gpt-live-1.1": 2.2
+   },
+   "better": "gpt-live-1.1",
+   "pairs": 27,
+   "unit": "s",
+   "holds_after_correction": false,
+   "p": 0.046,
+   "p_below_floor": false,
+   "level": "likely"
+  },
+  {
+   "key": "stop_time_question",
+   "result": 7,
+   "what": "question: seconds from the interruption until the model stopped, median of the calls in which it stopped",
+   "test": "wilcoxon",
+   "n": {
+    "gpt-live-1": 30,
+    "gpt-live-1.1": 28
+   },
+   "value": {
+    "gpt-live-1": 2.5,
+    "gpt-live-1.1": 2.4
+   },
+   "better": "gpt-live-1.1",
+   "pairs": 28,
+   "unit": "s",
+   "holds_after_correction": false,
+   "p": 0.76,
+   "p_below_floor": false,
+   "level": "not shown"
+  },
+  {
+   "key": "stop_time_app_stop",
+   "result": 7,
+   "what": "app_stop: seconds from the interruption until the model stopped, median of the calls in which it stopped",
+   "test": "wilcoxon",
+   "n": {
+    "gpt-live-1": 30,
+    "gpt-live-1.1": 24
+   },
+   "value": {
+    "gpt-live-1": 2.1,
+    "gpt-live-1.1": 1.9
+   },
+   "better": "gpt-live-1.1",
+   "pairs": 24,
+   "unit": "s",
+   "holds_after_correction": false,
+   "p": 0.24,
+   "p_below_floor": false,
+   "level": "not shown"
+  },
+  {
+   "key": "app_stop_not_stopped",
+   "result": 7,
+   "what": "instruction from the application: calls in which the model did not stop",
+   "test": "fisher",
+   "n": {
+    "gpt-live-1": 30,
+    "gpt-live-1.1": 27
+   },
+   "value": {
+    "gpt-live-1": 0,
+    "gpt-live-1.1": 3
+   },
+   "better": "gpt-live-1",
+   "holds_after_correction": false,
+   "p": 0.1,
+   "p_below_floor": false,
+   "level": "hint"
+  },
+  {
+   "key": "spoke_again",
+   "result": 7,
+   "what": "Wait. and Stop.: calls in which the model stopped and later spoke again by itself",
+   "test": "fisher",
+   "n": {
+    "gpt-live-1": 59,
+    "gpt-live-1.1": 54
+   },
+   "value": {
+    "gpt-live-1": 0,
+    "gpt-live-1.1": 3
+   },
+   "better": "gpt-live-1",
+   "holds_after_correction": false,
+   "p": 0.11,
+   "p_below_floor": false,
+   "level": "hint"
+  },
+  {
+   "key": "backchannel_one_line",
+   "result": 7,
+   "what": "Mm-hmm. with one-line instructions: calls in which the model paused",
+   "test": "fisher",
+   "n": {
+    "gpt-live-1": 10,
+    "gpt-live-1.1": 10
+   },
+   "value": {
+    "gpt-live-1": 2,
+    "gpt-live-1.1": 9
+   },
+   "better": "gpt-live-1",
+   "holds_after_correction": false,
+   "p": 0.0055,
+   "p_below_floor": false,
+   "level": "likely"
+  },
+  {
+   "key": "backchannel_with_policy",
+   "result": 7,
+   "what": "Mm-hmm. with the policy lines in the instructions: calls in which the model paused",
+   "test": "fisher",
+   "n": {
+    "gpt-live-1": 20,
+    "gpt-live-1.1": 19
+   },
+   "value": {
+    "gpt-live-1": 9,
+    "gpt-live-1.1": 7
+   },
+   "better": "gpt-live-1.1",
+   "holds_after_correction": false,
+   "p": 0.75,
+   "p_below_floor": false,
+   "level": "not shown"
+  },
+  {
+   "key": "calls_left_out",
+   "result": 7,
+   "what": "calls left out: a gap in the model's audio, the caller's audio late, or the model silent before the interruption",
+   "test": "fisher",
+   "n": {
+    "gpt-live-1": 150,
+    "gpt-live-1.1": 150
+   },
+   "value": {
+    "gpt-live-1": 0,
+    "gpt-live-1.1": 12
+   },
+   "better": "gpt-live-1",
+   "holds_after_correction": true,
+   "p": 0.001,
+   "p_below_floor": true,
+   "level": "solid"
+  }
+ ],
+ "count": {
+  "rows": 21,
+  "tested": 20,
+  "solid": 3,
+  "likely": 3,
+  "hint": 6,
+  "not shown": 8,
+  "single": 1
+ }
+}
