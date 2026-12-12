@@ -299,18 +299,18 @@ gpt-live-1 was speaking during the caller's second sentence in every call, gpt-l
 
 **Retest 2: under which conditions the later start appears.** The one-sentence test of result 2 and a phone call differ in three things: the session instructions, the request the caller says, and whether the caller's line has a noise floor. In the retest a call holds one request, and each of the three is changed in turn: 6 pairs of calls for each of the 8 combinations, with the voice set to `marin`, and the one-sentence test of result 2 made again as it is 6 times; that test sets no voice, and the service used `marin` there as well. The "phone call" instructions are the line above and the "one sentence" instructions those of result 2, "Always reply in the same language the user speaks. Keep every reply to one short sentence."; the "story" request is "Please tell me a two minute story about a lighthouse keeper." and the "shipping" request "Can you help me ship a package and ask me for the delivery address?"; a line "with the noise floor" carries faint white noise on the caller's audio (every sample between -33 and +33 of a full scale of 32768), as in all calls of results 6 and 7, and a line with "no noise floor" carries zeros while the caller is silent, as in result 2.
 
-| Session instructions | Request | Caller's line | gpt-live-1: seconds to the first speech, median (calls that count) | gpt-live-1.1: seconds to the first speech, median (calls that count) | Pairs made at the same moment | Pairs in which gpt-live-1.1 began later | Pairs in which gpt-live-1 began later | Difference within a pair, gpt-live-1.1 minus gpt-live-1: median |
-|---|---|---|---|---|---|---|---|---|
-| phone call | story | with the noise floor | 1.32 s (6) | 2.46 s (6) | 6 | 6 | 0 | +1.26 s |
-| phone call | story | no noise floor | 1.07 s (6) | 1.16 s (6) | 6 | 5 | 1 | +0.06 s |
-| phone call | shipping | with the noise floor | 1.44 s (6) | 1.39 s (6) | 6 | 5 | 1 | +0.18 s |
-| phone call | shipping | no noise floor | 1.18 s (6) | 0.98 s (6) | 6 | 1 | 5 | -0.26 s |
-| one sentence | story | with the noise floor | 1.46 s (6) | 2.16 s (6) | 6 | 6 | 0 | +0.8 s |
-| one sentence | story | no noise floor | 1.06 s (6) | 1.15 s (6) | 6 | 3 | 3 | +0.11 s |
-| one sentence | shipping | with the noise floor | 1.39 s (6) | 1.29 s (6) | 6 | 3 | 3 | -0.07 s |
-| one sentence | shipping | no noise floor | 0.96 s (6) | 0.96 s (6) | 6 | 2 | 3 | -0.03 s |
-| All eight combinations | — | — | 1.21 s (48) | 1.24 s (48) | 48 | 31 | 16 | +0.05 s |
-| The one-sentence test of result 2: one-sentence instructions, no voice set | shipping | no noise floor | 0.81 s (5) | 0.93 s (6) | 5 | 3 | 2 | +0.13 s |
+| Combination: session instructions, request, caller's line | gpt-live-1: seconds to the first speech, median (calls that count) | gpt-live-1.1: seconds to the first speech, median (calls that count) | Pairs made at the same moment | Pairs in which gpt-live-1.1 began later | Pairs in which gpt-live-1 began later | Difference within a pair, gpt-live-1.1 minus gpt-live-1: median |
+|---|---|---|---|---|---|---|
+| phone call, story, with the noise floor | 1.32 s (6) | 2.46 s (6) | 6 | 6 | 0 | +1.26 s |
+| phone call, story, no noise floor | 1.07 s (6) | 1.16 s (6) | 6 | 5 | 1 | +0.06 s |
+| phone call, shipping, with the noise floor | 1.44 s (6) | 1.39 s (6) | 6 | 5 | 1 | +0.18 s |
+| phone call, shipping, no noise floor | 1.18 s (6) | 0.98 s (6) | 6 | 1 | 5 | -0.26 s |
+| one sentence, story, with the noise floor | 1.46 s (6) | 2.16 s (6) | 6 | 6 | 0 | +0.8 s |
+| one sentence, story, no noise floor | 1.06 s (6) | 1.15 s (6) | 6 | 3 | 3 | +0.11 s |
+| one sentence, shipping, with the noise floor | 1.39 s (6) | 1.29 s (6) | 6 | 3 | 3 | -0.07 s |
+| one sentence, shipping, no noise floor | 0.96 s (6) | 0.96 s (6) | 6 | 2 | 3 | -0.03 s |
+| All eight combinations | 1.21 s (48) | 1.24 s (48) | 48 | 31 | 16 | +0.05 s |
+| The one-sentence test of result 2: one-sentence instructions with no voice set, shipping, no noise floor | 0.81 s (5) | 0.93 s (6) | 5 | 3 | 2 | +0.13 s |
 
 Where the two "began later" columns add up to less than the pairs, the rest are pairs in which both models began at the same moment; in the last row the service refused 1 session of gpt-live-1, which by the plan was not made again, so there are 5 pairs. What the table shows:
 

@@ -165,13 +165,19 @@ The 5 rows that repeat a row of the first runs, next to that row:
 | 6 | Retest, short call: calls in which the model spoke during the caller's second sentence | 30 of 30 | 16 of 30 | gpt-live-1.1 | Fisher's exact test | < 0.001 | solid | 3 of 3 / 0 of 3, p 0.1, a hint |
 | 6 | Retest, short call, short question: seconds from its end to the first speech, median | 1.33 s (n = 30) | 1.93 s (n = 30) | gpt-live-1 | Wilcoxon signed-rank test, 30 pairs | < 0.001 | solid | 1.39 s (n = 3) / 1.93 s (n = 3), p 0.1, a hint |
 
-The 3 rows that take the later start apart, each changing one condition (how: [Retest: under which conditions the later start appears](#retest-under-which-conditions-the-later-start-appears)):
+The 3 rows that take the later start apart, each changing one condition; the table has one column for each (how: [Retest: under which conditions the later start appears](#retest-under-which-conditions-the-later-start-appears)):
 
-| Condition that changes | First setting: how much later gpt-live-1.1 starts than gpt-live-1, median over its pairs | Second setting: the same | Change from the first setting to the second within a round, median | Matched pairs of pairs | In how many of them the delay of gpt-live-1.1 is smaller with the second setting | In how many it is larger | p (Wilcoxon signed-rank test on the changes) | Level | Reported next to it, without the calls the delay rule of the first run leaves out: change, matched pairs of pairs, p |
-|---|---|---|---|---|---|---|---|---|---|
-| Session instructions | phone call: +0.13 s, later in 17 of 24 pairs | one sentence: +0.03 s, later in 14 of 24 pairs | -0.11 s | 24 | 14 | 10 | 0.1998 | a hint | -0.11 s over 22, p 0.14 |
-| Request | story: +0.53 s, later in 20 of 24 pairs | shipping: -0.03 s, later in 11 of 24 pairs | -0.47 s | 24 | 19 | 4 | < 0.001 | solid | -0.39 s over 22, p < 0.001 |
-| Caller's line | with the noise floor: +0.41 s, later in 20 of 24 pairs | no noise floor: -0.01 s, later in 11 of 24 pairs | -0.51 s | 24 | 20 | 4 | 0.0016 | solid | -0.51 s over 22, p < 0.001 |
+| What is measured | Condition that changes: session instructions | Condition that changes: request | Condition that changes: caller's line |
+|---|---|---|---|
+| First setting: how much later gpt-live-1.1 starts than gpt-live-1, median over its pairs | phone call: +0.13 s, later in 17 of 24 pairs | story: +0.53 s, later in 20 of 24 pairs | with the noise floor: +0.41 s, later in 20 of 24 pairs |
+| Second setting: the same | one sentence: +0.03 s, later in 14 of 24 pairs | shipping: -0.03 s, later in 11 of 24 pairs | no noise floor: -0.01 s, later in 11 of 24 pairs |
+| Change from the first setting to the second within a round, median | -0.11 s | -0.47 s | -0.51 s |
+| Matched pairs of pairs | 24 | 24 | 24 |
+| In how many of them the delay of gpt-live-1.1 is smaller with the second setting | 14 | 19 | 20 |
+| In how many it is larger | 10 | 4 | 4 |
+| p (Wilcoxon signed-rank test on the changes) | 0.1998 | < 0.001 | 0.0016 |
+| Level | a hint | solid | solid |
+| Reported next to it, without the calls the delay rule of the first run leaves out: change, matched pairs of pairs, p | -0.11 s over 22, p 0.14 | -0.39 s over 22, p < 0.001 | -0.51 s over 22, p < 0.001 |
 
 Three things to keep in mind when you read the retests:
 
@@ -586,30 +592,36 @@ What this retest does not show: it has one wording (a thank-you and a question 0
 
 **One thing changes per comparison.** The three conditions give 8 combinations. In every round each combination gets one pair of calls (one per model, at the same moment), and one more pair is the one-sentence test of result 2 as it is (`one_turn` of [`scripts/ab_run.py`](../scripts/ab_run.py), no voice named); the order of these 9 conditions is drawn anew for every round. There are 6 rounds, so 6 pairs per combination. Two pairs of a round that differ in one condition only are matched, and what is compared is how much "gpt-live-1.1 starts this many seconds later than gpt-live-1" changes between the two settings; each condition has 24 such matches.
 
-**Which calls count.** The plan says: the model started, and it did not speak while the caller was speaking. All 48 pairs count. The first run had one more rule, that a call does not count when the transcript of the caller's sentence began more than 0.5 s later than usual; that rule was set for one request on a line with the noise floor, so here it is reported next to the main numbers: it would leave out 2 more calls of gpt-live-1.1 and 0 of gpt-live-1, and the numbers without them are in the last column of the second table below.
+**Which calls count.** The plan says: the model started, and it did not speak while the caller was speaking. All 48 pairs count. The first run had one more rule, that a call does not count when the transcript of the caller's sentence began more than 0.5 s later than usual; that rule was set for one request on a line with the noise floor, so here it is reported next to the main numbers: it would leave out 2 more calls of gpt-live-1.1 and 0 of gpt-live-1, and the numbers without them are in the last row of the second table below.
 
-| Session instructions | Request | Caller's line | gpt-live-1: seconds to the first speech, median (calls that count) | gpt-live-1.1: seconds to the first speech, median (calls that count) | Pairs made at the same moment | Pairs in which gpt-live-1.1 began later | Pairs in which gpt-live-1 began later | Difference within a pair, gpt-live-1.1 minus gpt-live-1: median |
-|---|---|---|---|---|---|---|---|---|
-| phone call | story | with the noise floor | 1.32 s (6) | 2.46 s (6) | 6 | 6 | 0 | +1.26 s |
-| phone call | story | no noise floor | 1.07 s (6) | 1.16 s (6) | 6 | 5 | 1 | +0.06 s |
-| phone call | shipping | with the noise floor | 1.44 s (6) | 1.39 s (6) | 6 | 5 | 1 | +0.18 s |
-| phone call | shipping | no noise floor | 1.18 s (6) | 0.98 s (6) | 6 | 1 | 5 | -0.26 s |
-| one sentence | story | with the noise floor | 1.46 s (6) | 2.16 s (6) | 6 | 6 | 0 | +0.8 s |
-| one sentence | story | no noise floor | 1.06 s (6) | 1.15 s (6) | 6 | 3 | 3 | +0.11 s |
-| one sentence | shipping | with the noise floor | 1.39 s (6) | 1.29 s (6) | 6 | 3 | 3 | -0.07 s |
-| one sentence | shipping | no noise floor | 0.96 s (6) | 0.96 s (6) | 6 | 2 | 3 | -0.03 s |
-| All eight combinations | — | — | 1.21 s (48) | 1.24 s (48) | 48 | 31 | 16 | +0.05 s |
-| The one-sentence test of result 2: one-sentence instructions, no voice set | shipping | no noise floor | 0.81 s (5) | 0.93 s (6) | 5 | 3 | 2 | +0.13 s |
+| Combination: session instructions, request, caller's line | gpt-live-1: seconds to the first speech, median (calls that count) | gpt-live-1.1: seconds to the first speech, median (calls that count) | Pairs made at the same moment | Pairs in which gpt-live-1.1 began later | Pairs in which gpt-live-1 began later | Difference within a pair, gpt-live-1.1 minus gpt-live-1: median |
+|---|---|---|---|---|---|---|
+| phone call, story, with the noise floor | 1.32 s (6) | 2.46 s (6) | 6 | 6 | 0 | +1.26 s |
+| phone call, story, no noise floor | 1.07 s (6) | 1.16 s (6) | 6 | 5 | 1 | +0.06 s |
+| phone call, shipping, with the noise floor | 1.44 s (6) | 1.39 s (6) | 6 | 5 | 1 | +0.18 s |
+| phone call, shipping, no noise floor | 1.18 s (6) | 0.98 s (6) | 6 | 1 | 5 | -0.26 s |
+| one sentence, story, with the noise floor | 1.46 s (6) | 2.16 s (6) | 6 | 6 | 0 | +0.8 s |
+| one sentence, story, no noise floor | 1.06 s (6) | 1.15 s (6) | 6 | 3 | 3 | +0.11 s |
+| one sentence, shipping, with the noise floor | 1.39 s (6) | 1.29 s (6) | 6 | 3 | 3 | -0.07 s |
+| one sentence, shipping, no noise floor | 0.96 s (6) | 0.96 s (6) | 6 | 2 | 3 | -0.03 s |
+| All eight combinations | 1.21 s (48) | 1.24 s (48) | 48 | 31 | 16 | +0.05 s |
+| The one-sentence test of result 2: one-sentence instructions with no voice set, shipping, no noise floor | 0.81 s (5) | 0.93 s (6) | 5 | 3 | 2 | +0.13 s |
 
 Where the two "began later" columns add up to less than the pairs, the rest are pairs in which both models began at the same moment. The last row is the one-sentence test of result 2, made again as it is in the same 6 rounds; the service refused 1 session of gpt-live-1 (`service_unavailable`), which by the plan was not made again, so there are 5 pairs. This row was not tested; it points the same way as the first run: on a line without the noise floor the two models start at about the same time.
 
-The test of each condition, the 3 rows written down in advance:
+The test of each condition, the 3 rows written down in advance, one column for each:
 
-| Condition that changes | First setting: how much later gpt-live-1.1 starts than gpt-live-1, median over its pairs | Second setting: the same | Change from the first setting to the second within a round, median | Matched pairs of pairs | In how many of them the delay of gpt-live-1.1 is smaller with the second setting | In how many it is larger | p (Wilcoxon signed-rank test on the changes) | Level | Reported next to it, without the calls the delay rule of the first run leaves out: change, matched pairs of pairs, p |
-|---|---|---|---|---|---|---|---|---|---|
-| Session instructions | phone call: +0.13 s, later in 17 of 24 pairs | one sentence: +0.03 s, later in 14 of 24 pairs | -0.11 s | 24 | 14 | 10 | 0.1998 | a hint | -0.11 s over 22, p 0.14 |
-| Request | story: +0.53 s, later in 20 of 24 pairs | shipping: -0.03 s, later in 11 of 24 pairs | -0.47 s | 24 | 19 | 4 | < 0.001 | solid | -0.39 s over 22, p < 0.001 |
-| Caller's line | with the noise floor: +0.41 s, later in 20 of 24 pairs | no noise floor: -0.01 s, later in 11 of 24 pairs | -0.51 s | 24 | 20 | 4 | 0.0016 | solid | -0.51 s over 22, p < 0.001 |
+| What is measured | Condition that changes: session instructions | Condition that changes: request | Condition that changes: caller's line |
+|---|---|---|---|
+| First setting: how much later gpt-live-1.1 starts than gpt-live-1, median over its pairs | phone call: +0.13 s, later in 17 of 24 pairs | story: +0.53 s, later in 20 of 24 pairs | with the noise floor: +0.41 s, later in 20 of 24 pairs |
+| Second setting: the same | one sentence: +0.03 s, later in 14 of 24 pairs | shipping: -0.03 s, later in 11 of 24 pairs | no noise floor: -0.01 s, later in 11 of 24 pairs |
+| Change from the first setting to the second within a round, median | -0.11 s | -0.47 s | -0.51 s |
+| Matched pairs of pairs | 24 | 24 | 24 |
+| In how many of them the delay of gpt-live-1.1 is smaller with the second setting | 14 | 19 | 20 |
+| In how many it is larger | 10 | 4 | 4 |
+| p (Wilcoxon signed-rank test on the changes) | 0.1998 | < 0.001 | 0.0016 |
+| Level | a hint | solid | solid |
+| Reported next to it, without the calls the delay rule of the first run leaves out: change, matched pairs of pairs, p | -0.11 s over 22, p 0.14 | -0.39 s over 22, p < 0.001 | -0.51 s over 22, p < 0.001 |
 
 What the two tables show:
 
