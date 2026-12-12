@@ -24,9 +24,18 @@ level, from p:
   not shown   p of 0.2 or more: the records show no difference
   single      a model has one session, no test is possible
 
-p below 0.001 is written as 0.001 with p_below_floor true. A test tells how far the difference is from the
+p is written with two significant digits, and with more when two would read as one of the thresholds 0.05 and
+0.2 (0.19984 is written 0.1998, so that the level can be read from it); p below 0.001 is written as 0.001 with
+p_below_floor true. A test tells how far the difference is from the
 run-to-run variation of these calls, with these inputs; it says nothing about other requests, voices or callers.
-This script was written after the runs: no row was planned as a test before the calls were made.
+This script was written after the first runs: none of their rows was planned as a test before the calls were made.
+
+The retests (retest.py, retest_analyze.py) are different: their rows were written down before their calls
+(retest/plan.json). When retest/retest.json is there, those rows are tested the same way and corrected among
+themselves; they are written under "retest", and a row names the first-run row it repeats (retests). The rows of
+the first runs stay as they are. The three first_speech rows compare two settings of one condition: p is that of
+the changes between the two pairs of a round that differ in that condition only. with_delay_rule gives the same
+without the calls that the delay rule of the first run leaves out; it is reported and does not set the level.
 """
 from __future__ import annotations
 
@@ -145,6 +154,17 @@ def row(key: str, result: int, what: str, test: str | None, n1: int, n2: int, v1
         "_p": None if p is None or min(n1, n2) <= 1 else p}
 
 
+def shown(p: float) -> dict:
+    """p as it is written: two significant digits, more when two would read as a threshold of the levels (0.19984
+    is 0.1998, not 0.2); below 0.001 it is 0.001 with p_below_floor true."""
+    if p < P_FLOOR:
+        return {"p": P_FLOOR, "p_below_floor": True}
+    digits = 2
+    while digits < 6 and float(f"{p:.{digits}g}") in (SOLID_BELOW, HINT_BELOW) and p not in (SOLID_BELOW, HINT_BELOW):
+        digits += 1
+    return {"p": float(f"{p:.{digits}g}"), "p_below_floor": False}
+
+
 def finish(rows: list[dict]) -> int:
     """Sets p, holds_after_correction and level of every row; returns the number of rows with a test."""
     tested = sorted((r for r in rows if r["_p"] is not None), key=lambda r: r["_p"])
@@ -157,9 +177,8 @@ def finish(rows: list[dict]) -> int:
         if p is None:
             r |= {"p": None, "p_below_floor": False, "holds_after_correction": False, "level": "single"}
         else:
-            r |= {"p": P_FLOOR if p < P_FLOOR else float(f"{p:.2g}"), "p_below_floor": p < P_FLOOR,
-                  "level": "solid" if r["holds_after_correction"] else "likely" if p < SOLID_BELOW
-                  else "hint" if p < HINT_BELOW else "not shown"}
+            r |= shown(p) | {"level": "solid" if r["holds_after_correction"] else "likely" if p < SOLID_BELOW
+                             else "hint" if p < HINT_BELOW else "not shown"}
     return len(tested)
 
 
@@ -316,6 +335,63 @@ def interruption(I: dict) -> list[dict]:
     return out
 
 
+def retest(R: dict, RI: dict | None) -> list[dict]:
+    """The planned rows of the retests, from retest/retest.json and the retest's own interruption.json."""
+    out = []
+
+    def again(r: dict, what: str) -> dict:
+        return r | {"key": "retest_" + r["key"], "what": what, "retests": r["key"]}
+
+    D = (R.get("delegation") or {}).get("by_model")
+    if D:
+        a, b = D[M1], D[M2]
+        out.append(row("retest_delegation_one_line", 3, "retest, one-line instructions: delegations", "fisher",
+                       a["n"], b["n"], a["delegated"], b["delegated"],
+                       fisher(a["delegated"], a["n"], b["delegated"], b["n"]),
+                       M1 if a["delegated"] > b["delegated"] else M2 if b["delegated"] > a["delegated"] else None,
+                       retests="delegation_one_line"))
+    if RI:  # the app_stop calls: the same two rows as in the first run, from the same code
+        first = {r["key"]: r for r in interruption(RI)}
+        if "app_stop_not_stopped" in first:
+            out.append(again(first["app_stop_not_stopped"], "retest, instruction from the application with the "
+                             "Immediate stop instructions: calls in which the model did not stop"))
+        if "story_start" in first:
+            out.append(again(first["story_start"], "retest, the story request that opens every call: seconds from "
+                             "its end to the first speech, median"))
+    S = R.get("second_sentence")
+    if S:
+        a, b = S["by_model"][M1], S["by_model"][M2]
+        out.append(row("retest_call_talk_over", 6, "retest, short call: calls in which the model spoke during the "
+                       "caller's second sentence", "fisher", a["reached"], b["reached"], a["talked_over"],
+                       b["talked_over"], fisher(a["talked_over"], a["reached"], b["talked_over"], b["reached"]),
+                       lower(a["talked_over"], b["talked_over"]), retests="call_talk_over"))
+        d = S["pairs"]["short_q_difference_1.1_minus_1_s"]
+        out.append(row("retest_call_short_question", 6, "retest, short call, short question: seconds from its end "
+                       "to the first speech, median", "wilcoxon", a["short_q_n"], b["short_q_n"],
+                       a["short_q_median_s"], b["short_q_median_s"], wilcoxon(d),
+                       lower(a["short_q_median_s"], b["short_q_median_s"]), pairs=len(d), unit="s",
+                       retests="call_short_question"))
+    for name, t in ((R.get("first_speech") or {}).get("factors") or {}).items():
+        lv, late = t["levels"], t["on_time"]  # late: without the calls the delay rule of the first run leaves out
+        out.append({"key": f"first_speech_{name}", "result": 7, "test": "wilcoxon", "retests": None,
+                    "what": f"first speech after one request: how much later {M2} starts than {M1}, with "
+                            f"{t['second']} instead of {t['first']} ({name})",
+                    "first": t["first"], "second": t["second"],
+                    "pairs": {k: v["pairs"] for k, v in lv.items()},
+                    "difference_median_s": {k: v["difference_median_s"] for k, v in lv.items()},
+                    "matched": t["matched"], "change_median_s": t["change_median_s"],
+                    "smaller_with_second": t["smaller_with_second"], "larger_with_second": t["larger_with_second"],
+                    "with_delay_rule": {"matched": late["matched"], "change_median_s": late["change_median_s"]}
+                    | shown(wilcoxon(late["change_s"])),
+                    "unit": "s", "_p": wilcoxon(t["change_s"]) if t["matched"] > 1 else None})
+    return out
+
+
+def counts(rows: list[dict], tested: int) -> dict:
+    return {"rows": len(rows), "tested": tested} | {
+        k: sum(1 for r in rows if r["level"] == k) for k in ("solid", "likely", "hint", "not shown", "single")}
+
+
 def main() -> dict:
     F, L, I = J("report_figures.json"), J("languages.json"), J("interruption.json")
     if F is None:
@@ -326,17 +402,33 @@ def main() -> dict:
     out = {"method": {"solid_below": SOLID_BELOW, "hint_below": HINT_BELOW, "p_floor": P_FLOOR,
                       "correction": "holm", "rows_tested": tested,
                       "exact_pairs_max": EXACT_PAIRS_MAX, "exact_splits_max": EXACT_SPLITS_MAX},
-           "records_missing": missing, "rows": rows,
-           "count": {"rows": len(rows), "tested": tested}
-           | {k: sum(1 for r in rows if r["level"] == k) for k in ("solid", "likely", "hint", "not shown", "single")}}
+           "records_missing": missing, "rows": rows, "count": counts(rows, tested)}
+    R = J("retest/retest.json")
+    if R:  # rows planned before their calls were made, corrected among themselves
+        more = retest(R, J("retest/interruption.json"))
+        k = finish(more)
+        out["retest"] = {"planned_utc": R["plan"].get("written_utc"), "rows_tested": k, "rows": more,
+                         "count": counts(more, k)}
     (OUT / "evidence.json").write_text(json.dumps(out, ensure_ascii=False, indent=1) + "\n", encoding="utf-8",
                                        newline="\n")
-    for r in rows:
+
+    def show(r):
         p = "-" if r["p"] is None else ("< " if r["p_below_floor"] else "") + str(r["p"])
-        print(f"result {r['result']} {r['key']:34} {str(r['value'][M1]):>6} | {str(r['value'][M2]):<6} "
-              f"n {r['n'][M1]}/{r['n'][M2]:<4} p {p:8} {r['level']}")
+        if "value" in r:
+            return (f"result {r['result']} {r['key']:34} {str(r['value'][M1]):>6} | {str(r['value'][M2]):<6} "
+                    f"n {r['n'][M1]}/{r['n'][M2]:<4} p {p:8} {r['level']}")
+        d = r["difference_median_s"]
+        return (f"result {r['result']} {r['key']:34} {r['first']} {d[r['first']]} s | {r['second']} {d[r['second']]} s "
+                f"change {r['change_median_s']} s over {r['matched']:<4} p {p:8} {r['level']}")
+    for r in rows:
+        print(show(r))
     if missing:
         print("no record of: " + ", ".join(missing))
+    if R:
+        print("retests, planned before their calls:")
+        for r in out["retest"]["rows"]:
+            print(show(r))
+        print(f"EVIDENCE_RETEST=PASS {out['retest']['count']}")
     print(f"EVIDENCE=PASS {out['count']}")
     return out
 

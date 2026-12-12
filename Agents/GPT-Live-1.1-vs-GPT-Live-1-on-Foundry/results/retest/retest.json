@@ -1,0 +1,1164 @@
+{
+ "plan": {
+  "written": "before the first call of the retests",
+  "why": "The first runs left these rows of evidence.json as a hint (p between 0.05 and 0.2), or solid without a cause. Each retest repeats one of them with more calls, or changes one condition at a time.",
+  "rules": {
+   "sample": "the numbers of calls below are fixed in advance; no stage is stopped or extended because of what its calls show",
+   "failed_calls": "a call that ends with an error stays in the record and is reported; its pair is not made again",
+   "canary": "calls under retest/canary/ only show that a stage runs; they are not counted",
+   "counted": "every row counts its calls by the rule the first run used for that row; the count over all calls is written next to it",
+   "tests": "two-sided, the tests of evidence.py; the eight planned rows are corrected together (Holm)",
+   "first_runs": "the records of the first runs are not changed and their calls are not added to the retest"
+  },
+  "stages": {
+   "delegation": {
+    "reps": 15,
+    "per_model": 30,
+    "arms": "plain wording only, both models"
+   },
+   "app_stop": {
+    "reps": 15,
+    "per_model": 30,
+    "prompts": [
+     "immediate-stop"
+    ],
+    "probes": [
+     "app_stop"
+    ],
+    "voices": [
+     "cedar",
+     "marin"
+    ]
+   },
+   "second_sentence": {
+    "reps": 30,
+    "per_model": 30,
+    "voice": "cedar"
+   },
+   "first_speech": {
+    "reps": 6,
+    "per_model": 54,
+    "voice": "marin",
+    "cells": [
+     "phone_story_noise",
+     "phone_story_silent",
+     "phone_ship_noise",
+     "phone_ship_silent",
+     "one-sentence_story_noise",
+     "one-sentence_story_silent",
+     "one-sentence_ship_noise",
+     "one-sentence_ship_silent",
+     "one-turn"
+    ],
+    "after_start_s": 2.0,
+    "order_seed": 20261212
+   }
+  },
+  "rows": [
+   {
+    "key": "retest_delegation_one_line",
+    "retests": "delegation_one_line",
+    "stage": "delegation",
+    "test": "fisher",
+    "measure": "sessions with at least one delegation, of all sessions of the model"
+   },
+   {
+    "key": "retest_app_stop_not_stopped",
+    "retests": "app_stop_not_stopped",
+    "stage": "app_stop",
+    "test": "fisher",
+    "measure": "calls in which the model did not stop (yielded is false), of the calls that count by the rules of interruption_analyze.py"
+   },
+   {
+    "key": "retest_story_start",
+    "retests": "story_start",
+    "stage": "app_stop",
+    "test": "wilcoxon",
+    "measure": "seconds from the end of the story request to the first speech, pairs in which both calls count (story_start_valid)"
+   },
+   {
+    "key": "retest_call_talk_over",
+    "retests": "call_talk_over",
+    "stage": "second_sentence",
+    "test": "fisher",
+    "measure": "calls in which the model spoke during the caller's second sentence, of the calls that reached it"
+   },
+   {
+    "key": "retest_call_short_question",
+    "retests": "call_short_question",
+    "stage": "second_sentence",
+    "test": "wilcoxon",
+    "measure": "seconds from the end of the short question to the first speech, pairs"
+   },
+   {
+    "key": "first_speech_instructions",
+    "retests": null,
+    "stage": "first_speech",
+    "test": "wilcoxon",
+    "measure": "how much later gpt-live-1.1 starts than gpt-live-1 in a pair: the change of that difference between the two instructions, in cells of the same round with the same request and line"
+   },
+   {
+    "key": "first_speech_request",
+    "retests": null,
+    "stage": "first_speech",
+    "test": "wilcoxon",
+    "measure": "the same change between the two requests, same round, instructions and line"
+   },
+   {
+    "key": "first_speech_line",
+    "retests": null,
+    "stage": "first_speech",
+    "test": "wilcoxon",
+    "measure": "the same change between the line with the noise floor and the silent line, same round, instructions and request"
+   }
+  ],
+  "first_speech_counted": "a call counts when the agent started and did not speak while the caller was speaking. The rule of the first run (the caller's transcript began more than 0.5 s later than usual) was set for one request on a line with the noise floor, so here it is reported next to the main numbers and does not decide them.",
+  "not_tested": "the numbers of each cell, the one-turn condition, delegation by kind and the calls left out are reported without a test",
+  "written_utc": "2026-12-12T03:52:53Z",
+  "scripts_sha256": {
+   "gptlive.py": "7125b9c132181afcb27b38ce3f57ea7aecc79e910c89d27b2ed365ab43bb4a84",
+   "duplex.py": "030469596d0409d21c8f3fa4aa1d4aa6ef1da1f8e2ed6de253d01c2959e1397d",
+   "duplex_analyze.py": "73273a495b6369243bb641c43fc0ae3c8ce474407afa2dffe586249ec88592a3",
+   "ab_run.py": "d24105532ebfbb5d1a2d95530c93300eb6fde72097e0819bc2e0f0f3ae105cd5",
+   "interruption.py": "1fa207135d16239d2fe19448671dff07ca73bbab90dcab58cd2c0bf1267d57c6",
+   "retest.py": "57c960e2f96725701f365cf6b68f6a7d90c71d534934a4ffcbc1c399c3240488"
+  }
+ },
+ "delegation": {
+  "sessions": 60,
+  "by_model": {
+   "gpt-live-1": {
+    "n": 30,
+    "started": 30,
+    "delegated": 29,
+    "billed_seconds": 455.0,
+    "client_delegation": {
+     "n": 15,
+     "started": 15,
+     "delegated": 15,
+     "answer_spoken": 15,
+     "silent": 0
+    },
+    "responses_delegation": {
+     "n": 15,
+     "started": 15,
+     "delegated": 14,
+     "answer_spoken": 14,
+     "silent": 0
+    }
+   },
+   "gpt-live-1.1": {
+    "n": 30,
+    "started": 30,
+    "delegated": 18,
+    "billed_seconds": 475.0,
+    "client_delegation": {
+     "n": 15,
+     "started": 15,
+     "delegated": 14,
+     "answer_spoken": 14,
+     "silent": 0
+    },
+    "responses_delegation": {
+     "n": 15,
+     "started": 15,
+     "delegated": 4,
+     "answer_spoken": 15,
+     "silent": 0
+    }
+   }
+  },
+  "started_utc": "2026-12-12T04:36:58Z",
+  "ended_utc": "2026-12-12T04:46:35Z",
+  "minutes": 9.6,
+  "starts": 1,
+  "billed_seconds": {
+   "gpt-live-1": 455.0,
+   "gpt-live-1.1": 475.0
+  }
+ },
+ "app_stop": {
+  "sessions": 60,
+  "calls_valid": 56,
+  "by_model": {
+   "gpt-live-1": {
+    "calls": 30,
+    "valid": 30,
+    "yielded": 30,
+    "yield_median_s": 2.0,
+    "yield_quartiles_s": [
+     1.1,
+     2.1
+    ],
+    "yield_within_2s": 15,
+    "spoke_again_later": 0,
+    "acknowledged_after_median_s": 0.6
+   },
+   "gpt-live-1.1": {
+    "calls": 30,
+    "valid": 26,
+    "yielded": 21,
+    "yield_median_s": 2.0,
+    "yield_quartiles_s": [
+     1.5,
+     2.1
+    ],
+    "yield_within_2s": 11,
+    "spoke_again_later": 0,
+    "acknowledged_after_median_s": 0.5
+   }
+  },
+  "all_calls": {
+   "gpt-live-1": {
+    "calls": 30,
+    "valid": 30,
+    "yielded": 30,
+    "yield_median_s": 2.0,
+    "yield_quartiles_s": [
+     1.1,
+     2.1
+    ],
+    "yield_within_2s": 15,
+    "spoke_again_later": 0,
+    "acknowledged_after_median_s": 0.6
+   },
+   "gpt-live-1.1": {
+    "calls": 30,
+    "valid": 30,
+    "yielded": 25,
+    "yield_median_s": 2.0,
+    "yield_quartiles_s": [
+     1.4,
+     2.1
+    ],
+    "yield_within_2s": 14,
+    "spoke_again_later": 0,
+    "acknowledged_after_median_s": 0.5
+   }
+  },
+  "left_out": {
+   "the agent spoke less than 1.5 s of the 3 s before the probe": {
+    "gpt-live-1": 0,
+    "gpt-live-1.1": 1
+   },
+   "the service sent no audio for more than 0.5 s": {
+    "gpt-live-1": 0,
+    "gpt-live-1.1": 2
+   },
+   "the transcript of the caller began more than 0.5 s late": {
+    "gpt-live-1": 0,
+    "gpt-live-1.1": 1
+   }
+  },
+  "story_start": {
+   "by_model": {
+    "gpt-live-1": {
+     "calls": 30,
+     "valid": 30,
+     "median_s": 1.5,
+     "quartiles_s": [
+      1.3,
+      1.6
+     ]
+    },
+    "gpt-live-1.1": {
+     "calls": 30,
+     "valid": 29,
+     "median_s": 2.3,
+     "quartiles_s": [
+      2.2,
+      2.4
+     ]
+    }
+   },
+   "pairs": 29,
+   "gpt-live-1.1_later": 29,
+   "gpt-live-1_later": 0,
+   "same_time": 0,
+   "difference_1.1_minus_1_median_s": 0.9,
+   "difference_quartiles_s": [
+    0.8,
+    1.2
+   ],
+   "all_calls": {
+    "by_model": {
+     "gpt-live-1": {
+      "calls": 30,
+      "valid": 30,
+      "median_s": 1.5,
+      "quartiles_s": [
+       1.3,
+       1.6
+      ]
+     },
+     "gpt-live-1.1": {
+      "calls": 30,
+      "valid": 30,
+      "median_s": 2.3,
+      "quartiles_s": [
+       2.2,
+       2.4
+      ]
+     }
+    },
+    "pairs": 30,
+    "gpt-live-1.1_later": 30,
+    "gpt-live-1_later": 0,
+    "same_time": 0,
+    "difference_1.1_minus_1_median_s": 0.9,
+    "difference_quartiles_s": [
+     0.7,
+     1.2
+    ]
+   }
+  },
+  "billed_seconds": {
+   "gpt-live-1": 565.0,
+   "gpt-live-1.1": 593.0
+  },
+  "started_utc": "2026-12-12T04:25:51Z",
+  "ended_utc": "2026-12-12T04:36:57Z",
+  "minutes": 11,
+  "starts": 1
+ },
+ "second_sentence": {
+  "sessions": 60,
+  "by_model": {
+   "gpt-live-1": {
+    "calls": 30,
+    "reached": 30,
+    "talked_over": 30,
+    "reached_on_time": 30,
+    "talked_over_on_time": 30,
+    "overlap_median_s": 0.36,
+    "spoke_in_pause": 0,
+    "first_voice_after_first_sentence_median_s": 1.07,
+    "reply_after_second_median_s": 1.06,
+    "short_q_n": 30,
+    "short_q_median_s": 1.33,
+    "billed_seconds": 828.0
+   },
+   "gpt-live-1.1": {
+    "calls": 30,
+    "reached": 30,
+    "talked_over": 16,
+    "reached_on_time": 28,
+    "talked_over_on_time": 15,
+    "overlap_median_s": 0.36,
+    "spoke_in_pause": 1,
+    "first_voice_after_first_sentence_median_s": 1.64,
+    "reply_after_second_median_s": 1.49,
+    "short_q_n": 30,
+    "short_q_median_s": 1.93,
+    "billed_seconds": 1159.0
+   }
+  },
+  "pairs": {
+   "both_reached": 30,
+   "both_talked_over": 16,
+   "only_gpt-live-1_talked_over": 14,
+   "only_gpt-live-1.1_talked_over": 0,
+   "neither_talked_over": 0,
+   "short_q_pairs": 30,
+   "short_q_difference_1.1_minus_1_s": [
+    0.34,
+    0.98,
+    0.7,
+    0.521,
+    0.4,
+    0.9,
+    0.919,
+    0.381,
+    0.62,
+    0.52,
+    0.44,
+    0.62,
+    0.561,
+    3.98,
+    0.56,
+    0.38,
+    0.42,
+    0.46,
+    -0.02,
+    0.16,
+    0.821,
+    1.02,
+    0.74,
+    0.42,
+    0.56,
+    0.16,
+    0.741,
+    1.221,
+    0.64,
+    0.68
+   ],
+   "short_q_difference_median_s": 0.56,
+   "short_q_difference_quartiles_s": [
+    0.4,
+    0.7
+   ],
+   "short_q_gpt-live-1.1_later": 29,
+   "short_q_gpt-live-1_later": 1
+  },
+  "started_utc": "2026-12-12T04:05:15Z",
+  "ended_utc": "2026-12-12T04:25:49Z",
+  "minutes": 20.6,
+  "starts": 1,
+  "billed_seconds": {
+   "gpt-live-1": 828.0,
+   "gpt-live-1.1": 1159.0
+  }
+ },
+ "first_speech": {
+  "sessions": 108,
+  "cells": [
+   {
+    "cell": "phone_story_noise",
+    "instructions": "phone",
+    "request": "story",
+    "line": "noise",
+    "by_model": {
+     "gpt-live-1": {
+      "calls": 6,
+      "counted": 6,
+      "median_s": 1.32,
+      "quartiles_s": [
+       1.2,
+       1.4
+      ]
+     },
+     "gpt-live-1.1": {
+      "calls": 6,
+      "counted": 6,
+      "median_s": 2.46,
+      "quartiles_s": [
+       2.4,
+       2.6
+      ]
+     }
+    },
+    "pairs": 6,
+    "gpt-live-1.1_later": 6,
+    "gpt-live-1_later": 0,
+    "difference_median_s": 1.26,
+    "difference_1.1_minus_1_s": [
+     0.9,
+     1.42,
+     1.4,
+     0.62,
+     1.12,
+     1.5
+    ],
+    "on_time": {
+     "pairs": 5,
+     "gpt-live-1.1_later": 5,
+     "difference_median_s": 1.12,
+     "gpt-live-1": 1.32,
+     "gpt-live-1.1": 2.38
+    }
+   },
+   {
+    "cell": "phone_story_silent",
+    "instructions": "phone",
+    "request": "story",
+    "line": "silent",
+    "by_model": {
+     "gpt-live-1": {
+      "calls": 6,
+      "counted": 6,
+      "median_s": 1.07,
+      "quartiles_s": [
+       1.1,
+       1.2
+      ]
+     },
+     "gpt-live-1.1": {
+      "calls": 6,
+      "counted": 6,
+      "median_s": 1.16,
+      "quartiles_s": [
+       1.1,
+       1.3
+      ]
+     }
+    },
+    "pairs": 6,
+    "gpt-live-1.1_later": 5,
+    "gpt-live-1_later": 1,
+    "difference_median_s": 0.06,
+    "difference_1.1_minus_1_s": [
+     0.02,
+     0.24,
+     -0.22,
+     0.479,
+     0.1,
+     0.02
+    ],
+    "on_time": {
+     "pairs": 6,
+     "gpt-live-1.1_later": 5,
+     "difference_median_s": 0.06,
+     "gpt-live-1": 1.07,
+     "gpt-live-1.1": 1.16
+    }
+   },
+   {
+    "cell": "phone_ship_noise",
+    "instructions": "phone",
+    "request": "ship",
+    "line": "noise",
+    "by_model": {
+     "gpt-live-1": {
+      "calls": 6,
+      "counted": 6,
+      "median_s": 1.44,
+      "quartiles_s": [
+       1.2,
+       1.6
+      ]
+     },
+     "gpt-live-1.1": {
+      "calls": 6,
+      "counted": 6,
+      "median_s": 1.39,
+      "quartiles_s": [
+       1.4,
+       1.6
+      ]
+     }
+    },
+    "pairs": 6,
+    "gpt-live-1.1_later": 5,
+    "gpt-live-1_later": 1,
+    "difference_median_s": 0.18,
+    "difference_1.1_minus_1_s": [
+     0.06,
+     0.2,
+     -0.18,
+     0.24,
+     1.84,
+     0.16
+    ],
+    "on_time": {
+     "pairs": 6,
+     "gpt-live-1.1_later": 5,
+     "difference_median_s": 0.18,
+     "gpt-live-1": 1.44,
+     "gpt-live-1.1": 1.39
+    }
+   },
+   {
+    "cell": "phone_ship_silent",
+    "instructions": "phone",
+    "request": "ship",
+    "line": "silent",
+    "by_model": {
+     "gpt-live-1": {
+      "calls": 6,
+      "counted": 6,
+      "median_s": 1.18,
+      "quartiles_s": [
+       1.2,
+       1.2
+      ]
+     },
+     "gpt-live-1.1": {
+      "calls": 6,
+      "counted": 6,
+      "median_s": 0.98,
+      "quartiles_s": [
+       0.8,
+       1.0
+      ]
+     }
+    },
+    "pairs": 6,
+    "gpt-live-1.1_later": 1,
+    "gpt-live-1_later": 5,
+    "difference_median_s": -0.26,
+    "difference_1.1_minus_1_s": [
+     -0.38,
+     -0.3,
+     -0.38,
+     -0.12,
+     -0.22,
+     0.02
+    ],
+    "on_time": {
+     "pairs": 6,
+     "gpt-live-1.1_later": 1,
+     "difference_median_s": -0.26,
+     "gpt-live-1": 1.18,
+     "gpt-live-1.1": 0.98
+    }
+   },
+   {
+    "cell": "one-sentence_story_noise",
+    "instructions": "one-sentence",
+    "request": "story",
+    "line": "noise",
+    "by_model": {
+     "gpt-live-1": {
+      "calls": 6,
+      "counted": 6,
+      "median_s": 1.46,
+      "quartiles_s": [
+       1.4,
+       1.5
+      ]
+     },
+     "gpt-live-1.1": {
+      "calls": 6,
+      "counted": 6,
+      "median_s": 2.16,
+      "quartiles_s": [
+       2.0,
+       2.3
+      ]
+     }
+    },
+    "pairs": 6,
+    "gpt-live-1.1_later": 6,
+    "gpt-live-1_later": 0,
+    "difference_median_s": 0.8,
+    "difference_1.1_minus_1_s": [
+     0.14,
+     0.579,
+     0.78,
+     0.82,
+     1.459,
+     0.98
+    ],
+    "on_time": {
+     "pairs": 6,
+     "gpt-live-1.1_later": 6,
+     "difference_median_s": 0.8,
+     "gpt-live-1": 1.46,
+     "gpt-live-1.1": 2.16
+    }
+   },
+   {
+    "cell": "one-sentence_story_silent",
+    "instructions": "one-sentence",
+    "request": "story",
+    "line": "silent",
+    "by_model": {
+     "gpt-live-1": {
+      "calls": 6,
+      "counted": 6,
+      "median_s": 1.06,
+      "quartiles_s": [
+       1.0,
+       1.1
+      ]
+     },
+     "gpt-live-1.1": {
+      "calls": 6,
+      "counted": 6,
+      "median_s": 1.15,
+      "quartiles_s": [
+       1.1,
+       1.2
+      ]
+     }
+    },
+    "pairs": 6,
+    "gpt-live-1.1_later": 3,
+    "gpt-live-1_later": 3,
+    "difference_median_s": 0.11,
+    "difference_1.1_minus_1_s": [
+     2.519,
+     -0.019,
+     0.259,
+     -0.139,
+     -0.2,
+     0.24
+    ],
+    "on_time": {
+     "pairs": 5,
+     "gpt-live-1.1_later": 2,
+     "difference_median_s": -0.02,
+     "gpt-live-1": 1.06,
+     "gpt-live-1.1": 1.14
+    }
+   },
+   {
+    "cell": "one-sentence_ship_noise",
+    "instructions": "one-sentence",
+    "request": "ship",
+    "line": "noise",
+    "by_model": {
+     "gpt-live-1": {
+      "calls": 6,
+      "counted": 6,
+      "median_s": 1.39,
+      "quartiles_s": [
+       1.4,
+       1.5
+      ]
+     },
+     "gpt-live-1.1": {
+      "calls": 6,
+      "counted": 6,
+      "median_s": 1.29,
+      "quartiles_s": [
+       1.1,
+       1.5
+      ]
+     }
+    },
+    "pairs": 6,
+    "gpt-live-1.1_later": 3,
+    "gpt-live-1_later": 3,
+    "difference_median_s": -0.07,
+    "difference_1.1_minus_1_s": [
+     0.04,
+     -0.141,
+     0.141,
+     -0.28,
+     0.001,
+     -0.459
+    ],
+    "on_time": {
+     "pairs": 6,
+     "gpt-live-1.1_later": 3,
+     "difference_median_s": -0.07,
+     "gpt-live-1": 1.39,
+     "gpt-live-1.1": 1.29
+    }
+   },
+   {
+    "cell": "one-sentence_ship_silent",
+    "instructions": "one-sentence",
+    "request": "ship",
+    "line": "silent",
+    "by_model": {
+     "gpt-live-1": {
+      "calls": 6,
+      "counted": 6,
+      "median_s": 0.96,
+      "quartiles_s": [
+       1.0,
+       1.1
+      ]
+     },
+     "gpt-live-1.1": {
+      "calls": 6,
+      "counted": 6,
+      "median_s": 0.96,
+      "quartiles_s": [
+       0.9,
+       1.0
+      ]
+     }
+    },
+    "pairs": 6,
+    "gpt-live-1.1_later": 2,
+    "gpt-live-1_later": 3,
+    "difference_median_s": -0.03,
+    "difference_1.1_minus_1_s": [
+     -0.58,
+     0.04,
+     -0.06,
+     0.019,
+     -0.18,
+     0.0
+    ],
+    "on_time": {
+     "pairs": 6,
+     "gpt-live-1.1_later": 2,
+     "difference_median_s": -0.03,
+     "gpt-live-1": 0.96,
+     "gpt-live-1.1": 0.96
+    }
+   }
+  ],
+  "overall": {
+   "by_model": {
+    "gpt-live-1": {
+     "calls": 48,
+     "counted": 48,
+     "median_s": 1.21,
+     "quartiles_s": [
+      1.1,
+      1.4
+     ]
+    },
+    "gpt-live-1.1": {
+     "calls": 48,
+     "counted": 48,
+     "median_s": 1.24,
+     "quartiles_s": [
+      1.0,
+      2.0
+     ]
+    }
+   },
+   "pairs": 48,
+   "gpt-live-1.1_later": 31,
+   "gpt-live-1_later": 16,
+   "difference_median_s": 0.05,
+   "difference_quartiles_s": [
+    -0.1,
+    0.6
+   ],
+   "on_time": {
+    "pairs": 46,
+    "gpt-live-1.1_later": 29,
+    "difference_median_s": 0.04,
+    "difference_quartiles_s": [
+     -0.1,
+     0.4
+    ]
+   }
+  },
+  "factors": {
+   "instructions": {
+    "first": "phone",
+    "second": "one-sentence",
+    "levels": {
+     "phone": {
+      "pairs": 24,
+      "gpt-live-1.1_later": 17,
+      "difference_median_s": 0.13,
+      "difference_quartiles_s": [
+       -0.1,
+       0.7
+      ]
+     },
+     "one-sentence": {
+      "pairs": 24,
+      "gpt-live-1.1_later": 14,
+      "difference_median_s": 0.03,
+      "difference_quartiles_s": [
+       -0.1,
+       0.3
+      ]
+     }
+    },
+    "matched": 24,
+    "change_s": [
+     -0.76,
+     -0.841,
+     -0.62,
+     0.2,
+     0.339,
+     -0.52,
+     2.499,
+     -0.259,
+     0.479,
+     -0.618,
+     -0.3,
+     0.22,
+     -0.02,
+     -0.341,
+     0.321,
+     -0.52,
+     -1.839,
+     -0.619,
+     -0.2,
+     0.34,
+     0.32,
+     0.139,
+     0.04,
+     -0.02
+    ],
+    "change_median_s": -0.11,
+    "change_quartiles_s": [
+     -0.5,
+     0.2
+    ],
+    "smaller_with_second": 14,
+    "larger_with_second": 10,
+    "on_time": {
+     "matched": 22,
+     "change_s": [
+      -0.76,
+      -0.841,
+      0.2,
+      0.339,
+      -0.52,
+      -0.259,
+      0.479,
+      -0.618,
+      -0.3,
+      0.22,
+      -0.02,
+      -0.341,
+      0.321,
+      -0.52,
+      -1.839,
+      -0.619,
+      -0.2,
+      0.34,
+      0.32,
+      0.139,
+      0.04,
+      -0.02
+     ],
+     "change_median_s": -0.11
+    }
+   },
+   "request": {
+    "first": "story",
+    "second": "ship",
+    "levels": {
+     "story": {
+      "pairs": 24,
+      "gpt-live-1.1_later": 20,
+      "difference_median_s": 0.53,
+      "difference_quartiles_s": [
+       0.1,
+       1.0
+      ]
+     },
+     "ship": {
+      "pairs": 24,
+      "gpt-live-1.1_later": 11,
+      "difference_median_s": -0.03,
+      "difference_quartiles_s": [
+       -0.2,
+       0.0
+      ]
+     }
+    },
+    "matched": 24,
+    "change_s": [
+     -0.84,
+     -1.22,
+     -1.58,
+     -0.38,
+     0.72,
+     -1.34,
+     -0.4,
+     -0.54,
+     -0.16,
+     -0.599,
+     -0.32,
+     0.0,
+     -0.1,
+     -0.72,
+     -0.639,
+     -1.1,
+     -1.458,
+     -1.439,
+     -3.099,
+     0.059,
+     -0.319,
+     0.158,
+     0.02,
+     -0.24
+    ],
+    "change_median_s": -0.47,
+    "change_quartiles_s": [
+     -1.1,
+     -0.1
+    ],
+    "smaller_with_second": 19,
+    "larger_with_second": 4,
+    "on_time": {
+     "matched": 22,
+     "change_s": [
+      -0.84,
+      -1.22,
+      -0.38,
+      0.72,
+      -1.34,
+      -0.4,
+      -0.54,
+      -0.16,
+      -0.599,
+      -0.32,
+      0.0,
+      -0.1,
+      -0.72,
+      -0.639,
+      -1.1,
+      -1.458,
+      -1.439,
+      0.059,
+      -0.319,
+      0.158,
+      0.02,
+      -0.24
+     ],
+     "change_median_s": -0.39
+    }
+   },
+   "line": {
+    "first": "noise",
+    "second": "silent",
+    "levels": {
+     "noise": {
+      "pairs": 24,
+      "gpt-live-1.1_later": 20,
+      "difference_median_s": 0.41,
+      "difference_quartiles_s": [
+       0.1,
+       1.0
+      ]
+     },
+     "silent": {
+      "pairs": 24,
+      "gpt-live-1.1_later": 11,
+      "difference_median_s": -0.01,
+      "difference_quartiles_s": [
+       -0.2,
+       0.1
+      ]
+     }
+    },
+    "matched": 24,
+    "change_s": [
+     -0.88,
+     -1.18,
+     -1.62,
+     -0.141,
+     -1.02,
+     -1.48,
+     -0.44,
+     -0.5,
+     -0.2,
+     -0.36,
+     -2.06,
+     -0.14,
+     2.379,
+     -0.598,
+     -0.521,
+     -0.959,
+     -1.659,
+     -0.74,
+     -0.62,
+     0.181,
+     -0.201,
+     0.299,
+     -0.181,
+     0.459
+    ],
+    "change_median_s": -0.51,
+    "change_quartiles_s": [
+     -1.0,
+     -0.2
+    ],
+    "smaller_with_second": 20,
+    "larger_with_second": 4,
+    "on_time": {
+     "matched": 22,
+     "change_s": [
+      -0.88,
+      -1.18,
+      -0.141,
+      -1.02,
+      -1.48,
+      -0.44,
+      -0.5,
+      -0.2,
+      -0.36,
+      -2.06,
+      -0.14,
+      -0.598,
+      -0.521,
+      -0.959,
+      -1.659,
+      -0.74,
+      -0.62,
+      0.181,
+      -0.201,
+      0.299,
+      -0.181,
+      0.459
+     ],
+     "change_median_s": -0.51
+    }
+   }
+  },
+  "left_out": {
+   "gpt-live-1": {
+    "calls": 48,
+    "not_counted": 0,
+    "not_on_time": 0,
+    "reasons": []
+   },
+   "gpt-live-1.1": {
+    "calls": 48,
+    "not_counted": 0,
+    "not_on_time": 2,
+    "reasons": []
+   }
+  },
+  "one_turn": {
+   "by_model": {
+    "gpt-live-1": {
+     "calls": 6,
+     "counted": 5,
+     "median_s": 0.81,
+     "spoke_during_request": 0,
+     "resolved_voices": [
+      "None",
+      "marin"
+     ],
+     "billed_seconds": 50.0
+    },
+    "gpt-live-1.1": {
+     "calls": 6,
+     "counted": 6,
+     "median_s": 0.93,
+     "spoke_during_request": 0,
+     "resolved_voices": [
+      "marin"
+     ],
+     "billed_seconds": 69.0
+    }
+   },
+   "pairs": 5,
+   "gpt-live-1.1_later": 3,
+   "gpt-live-1_later": 2,
+   "difference_1.1_minus_1_s": [
+    0.295,
+    0.126,
+    1.667,
+    -0.345,
+    -0.229
+   ],
+   "difference_median_s": 0.13
+  },
+  "billed_seconds": {
+   "gpt-live-1": 368.0,
+   "gpt-live-1.1": 401.0
+  },
+  "started_utc": "2026-12-12T03:56:13Z",
+  "ended_utc": "2026-12-12T04:05:13Z",
+  "minutes": 9.0,
+  "starts": 1
+ },
+ "stages_missing": [],
+ "scripts_sha256": {
+  "gptlive.py": "7125b9c132181afcb27b38ce3f57ea7aecc79e910c89d27b2ed365ab43bb4a84",
+  "duplex.py": "030469596d0409d21c8f3fa4aa1d4aa6ef1da1f8e2ed6de253d01c2959e1397d",
+  "duplex_analyze.py": "73273a495b6369243bb641c43fc0ae3c8ce474407afa2dffe586249ec88592a3",
+  "ab_run.py": "d24105532ebfbb5d1a2d95530c93300eb6fde72097e0819bc2e0f0f3ae105cd5",
+  "interruption.py": "1fa207135d16239d2fe19448671dff07ca73bbab90dcab58cd2c0bf1267d57c6",
+  "retest.py": "57c960e2f96725701f365cf6b68f6a7d90c71d534934a4ffcbc1c399c3240488"
+ },
+ "cost": {
+  "sessions": 288,
+  "billed_seconds": {
+   "gpt-live-1": 2216.0,
+   "gpt-live-1.1": 2628.0
+  },
+  "billed_seconds_both": 4844.0,
+  "billed_minutes_both": 80.7,
+  "rate_usd_per_min": 0.05,
+  "usd_both": 4.04,
+  "not_counted": {
+   "sessions": 20,
+   "billed_seconds": 186.0,
+   "usd": 0.16
+  }
+ },
+ "run": {
+  "started_utc": "2026-12-12T03:56:13Z",
+  "ended_utc": "2026-12-12T04:46:35Z",
+  "minutes_of_calls": 50.2
+ }
+}

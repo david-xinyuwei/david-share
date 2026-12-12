@@ -439,5 +439,220 @@
   "hint": 6,
   "not shown": 8,
   "single": 1
+ },
+ "retest": {
+  "planned_utc": "2026-12-12T03:52:53Z",
+  "rows_tested": 8,
+  "rows": [
+   {
+    "key": "retest_delegation_one_line",
+    "result": 3,
+    "what": "retest, one-line instructions: delegations",
+    "test": "fisher",
+    "n": {
+     "gpt-live-1": 30,
+     "gpt-live-1.1": 30
+    },
+    "value": {
+     "gpt-live-1": 29,
+     "gpt-live-1.1": 18
+    },
+    "better": "gpt-live-1",
+    "retests": "delegation_one_line",
+    "holds_after_correction": true,
+    "p": 0.0011,
+    "p_below_floor": false,
+    "level": "solid"
+   },
+   {
+    "key": "retest_app_stop_not_stopped",
+    "result": 7,
+    "what": "retest, instruction from the application with the Immediate stop instructions: calls in which the model did not stop",
+    "test": "fisher",
+    "n": {
+     "gpt-live-1": 30,
+     "gpt-live-1.1": 26
+    },
+    "value": {
+     "gpt-live-1": 0,
+     "gpt-live-1.1": 5
+    },
+    "better": "gpt-live-1",
+    "retests": "app_stop_not_stopped",
+    "holds_after_correction": true,
+    "p": 0.017,
+    "p_below_floor": false,
+    "level": "solid"
+   },
+   {
+    "key": "retest_story_start",
+    "result": 7,
+    "what": "retest, the story request that opens every call: seconds from its end to the first speech, median",
+    "test": "wilcoxon",
+    "n": {
+     "gpt-live-1": 30,
+     "gpt-live-1.1": 29
+    },
+    "value": {
+     "gpt-live-1": 1.5,
+     "gpt-live-1.1": 2.3
+    },
+    "better": "gpt-live-1",
+    "pairs": 29,
+    "unit": "s",
+    "retests": "story_start",
+    "holds_after_correction": true,
+    "p": 0.001,
+    "p_below_floor": true,
+    "level": "solid"
+   },
+   {
+    "key": "retest_call_talk_over",
+    "result": 6,
+    "what": "retest, short call: calls in which the model spoke during the caller's second sentence",
+    "test": "fisher",
+    "n": {
+     "gpt-live-1": 30,
+     "gpt-live-1.1": 30
+    },
+    "value": {
+     "gpt-live-1": 30,
+     "gpt-live-1.1": 16
+    },
+    "better": "gpt-live-1.1",
+    "retests": "call_talk_over",
+    "holds_after_correction": true,
+    "p": 0.001,
+    "p_below_floor": true,
+    "level": "solid"
+   },
+   {
+    "key": "retest_call_short_question",
+    "result": 6,
+    "what": "retest, short call, short question: seconds from its end to the first speech, median",
+    "test": "wilcoxon",
+    "n": {
+     "gpt-live-1": 30,
+     "gpt-live-1.1": 30
+    },
+    "value": {
+     "gpt-live-1": 1.33,
+     "gpt-live-1.1": 1.93
+    },
+    "better": "gpt-live-1",
+    "pairs": 30,
+    "unit": "s",
+    "retests": "call_short_question",
+    "holds_after_correction": true,
+    "p": 0.001,
+    "p_below_floor": true,
+    "level": "solid"
+   },
+   {
+    "key": "first_speech_instructions",
+    "result": 7,
+    "test": "wilcoxon",
+    "retests": null,
+    "what": "first speech after one request: how much later gpt-live-1.1 starts than gpt-live-1, with one-sentence instead of phone (instructions)",
+    "first": "phone",
+    "second": "one-sentence",
+    "pairs": {
+     "phone": 24,
+     "one-sentence": 24
+    },
+    "difference_median_s": {
+     "phone": 0.13,
+     "one-sentence": 0.03
+    },
+    "matched": 24,
+    "change_median_s": -0.11,
+    "smaller_with_second": 14,
+    "larger_with_second": 10,
+    "with_delay_rule": {
+     "matched": 22,
+     "change_median_s": -0.11,
+     "p": 0.14,
+     "p_below_floor": false
+    },
+    "unit": "s",
+    "holds_after_correction": false,
+    "p": 0.1998,
+    "p_below_floor": false,
+    "level": "hint"
+   },
+   {
+    "key": "first_speech_request",
+    "result": 7,
+    "test": "wilcoxon",
+    "retests": null,
+    "what": "first speech after one request: how much later gpt-live-1.1 starts than gpt-live-1, with ship instead of story (request)",
+    "first": "story",
+    "second": "ship",
+    "pairs": {
+     "story": 24,
+     "ship": 24
+    },
+    "difference_median_s": {
+     "story": 0.53,
+     "ship": -0.03
+    },
+    "matched": 24,
+    "change_median_s": -0.47,
+    "smaller_with_second": 19,
+    "larger_with_second": 4,
+    "with_delay_rule": {
+     "matched": 22,
+     "change_median_s": -0.39,
+     "p": 0.001,
+     "p_below_floor": true
+    },
+    "unit": "s",
+    "holds_after_correction": true,
+    "p": 0.001,
+    "p_below_floor": true,
+    "level": "solid"
+   },
+   {
+    "key": "first_speech_line",
+    "result": 7,
+    "test": "wilcoxon",
+    "retests": null,
+    "what": "first speech after one request: how much later gpt-live-1.1 starts than gpt-live-1, with silent instead of noise (line)",
+    "first": "noise",
+    "second": "silent",
+    "pairs": {
+     "noise": 24,
+     "silent": 24
+    },
+    "difference_median_s": {
+     "noise": 0.41,
+     "silent": -0.01
+    },
+    "matched": 24,
+    "change_median_s": -0.51,
+    "smaller_with_second": 20,
+    "larger_with_second": 4,
+    "with_delay_rule": {
+     "matched": 22,
+     "change_median_s": -0.51,
+     "p": 0.001,
+     "p_below_floor": true
+    },
+    "unit": "s",
+    "holds_after_correction": true,
+    "p": 0.0016,
+    "p_below_floor": false,
+    "level": "solid"
+   }
+  ],
+  "count": {
+   "rows": 8,
+   "tested": 8,
+   "solid": 7,
+   "likely": 0,
+   "hint": 1,
+   "not shown": 0,
+   "single": 0
+  }
  }
 }

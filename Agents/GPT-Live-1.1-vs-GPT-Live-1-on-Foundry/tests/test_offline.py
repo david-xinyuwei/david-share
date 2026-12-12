@@ -49,6 +49,7 @@ class RebuildFromRecords(unittest.TestCase):
         for f in RESULTS.glob("*.json"):
             if f.name not in ("summary.json", "languages_table.json", "report_figures.json", "evidence.json"):
                 shutil.copy2(f, cls.out / f.name)
+        shutil.copytree(RESULTS / "retest", cls.out / "retest")  # the records of the retests: evidence.py reads them
         cls.steps = [run("ab_run.py", "summary", GPTLIVE_OUT=str(cls.out)),
                      run("analyze_languages.py", GPTLIVE_OUT=str(cls.out)),
                      run("report_figures.py", GPTLIVE_OUT=str(cls.out)),
@@ -80,6 +81,10 @@ class RebuildFromRecords(unittest.TestCase):
         self.assertEqual(new["records_missing"], [])
         self.assertEqual(new["count"]["rows"], len(new["rows"]))
         self.assertEqual(new["count"]["tested"], sum(1 for r in new["rows"] if r["p"] is not None))
+        again = new["retest"]  # the rows of the retests are corrected among themselves
+        self.assertEqual(again["count"]["rows"], len(again["rows"]))
+        self.assertEqual(again["rows_tested"], sum(1 for r in again["rows"] if r["p"] is not None))
+        self.assertEqual(again["count"]["tested"], again["rows_tested"])
 
 
 class Evidence(unittest.TestCase):
@@ -114,11 +119,12 @@ class Evidence(unittest.TestCase):
         R = load(RESULTS / "rehearsal.json")
         for name, sha in R["scripts_sha256_at_end"].items():
             self.assertEqual(hashlib.sha256((SCRIPTS / name).read_bytes()).hexdigest(), sha, name)
-        # the scripts of the interruption test were written after the rehearsal; class Interruption checks their run.
-        # evidence.py, also written later, makes no call: RebuildFromRecords runs it on the published records
+        # the scripts of the interruption test and of the retests were written after the rehearsal; the classes
+        # Interruption and Retest check their runs. evidence.py, also written later, makes no call:
+        # RebuildFromRecords runs it on the published records
         later = {p.name for p in SCRIPTS.glob("*.py")} - set(R["scripts_sha256_at_end"])
         self.assertEqual(later, {"interruption.py", "interruption_analyze.py", "interruption_words.py",
-                                 "evidence.py"})
+                                 "evidence.py", "retest.py", "retest_analyze.py"})
         last = {s["step"]: s["exit"] for s in R["steps"]}
         self.assertEqual(set(last.values()), {0}, last)
 
@@ -191,6 +197,105 @@ class Interruption(unittest.TestCase):
         self.assertIsNone(stop([(-2.0, 2.0), (2.7, 7.5)]))                   # pauses, then goes on with the story
         self.assertEqual(stop([(-2.0, 1.0), (1.6, 3.0), (3.6, 3.9)]), 3.0)  # goes on once, then stops
         self.assertIsNone(stop([(-2.0, 5.5)]))                               # a stop later than 5 s is not seen
+
+
+class Retest(unittest.TestCase):
+    """results/retest/: the plan came before the calls, the calls ran the scripts of this folder, and the numbers
+    follow from the rows of the calls."""
+
+    @classmethod
+    def setUpClass(cls):
+        import interruption_analyze
+        import retest
+        import retest_analyze
+        cls.rt, cls.ra, cls.ia = retest, retest_analyze, interruption_analyze
+        cls.dir = RESULTS / "retest"
+        cls.R = load(cls.dir / "retest.json")
+
+    def test_plan_came_first_and_its_rows_are_the_tested_ones(self):
+        plan = load(self.dir / "plan.json")
+        self.assertEqual({k: v for k, v in plan.items() if k not in ("written_utc", "scripts_sha256")}, self.rt.PLAN)
+        self.assertEqual(self.R["plan"], plan)
+        self.assertLess(plan["written_utc"], self.R["run"]["started_utc"])
+        rows = load(RESULTS / "evidence.json")["retest"]["rows"]
+        self.assertEqual([(r["key"], r["retests"], r["test"]) for r in rows],
+                         [(p["key"], p["retests"], p["test"]) for p in plan["rows"]])
+
+        def made(stage):  # the sessions per model that a stage made
+            t = self.R[stage]
+            if stage == "delegation":
+                return {m: t["by_model"][m]["n"] for m in self.rt.MODELS}
+            if stage == "first_speech":  # the eight combinations and the one-sentence test
+                return {m: t["left_out"][m]["calls"] + t["one_turn"]["by_model"][m]["calls"] for m in self.rt.MODELS}
+            return {m: t["by_model"][m]["calls"] for m in self.rt.MODELS}
+        for stage, s in plan["stages"].items():  # no stage was stopped early or extended
+            self.assertEqual(made(stage), {m: s["per_model"] for m in self.rt.MODELS}, stage)
+
+    def test_run_used_these_scripts(self):
+        now = {n: hashlib.sha256((SCRIPTS / n).read_bytes()).hexdigest() for n in self.rt.SCRIPTS}
+        self.assertEqual(self.R["scripts_sha256"], now)
+        self.assertEqual(self.R["plan"]["scripts_sha256"], now)
+        I = load(self.dir / "interruption.json")
+        self.assertEqual(I["analyzer_sha256"], hashlib.sha256((SCRIPTS / "interruption_analyze.py").read_bytes()).hexdigest())
+
+    def test_numbers_follow_from_the_calls(self):
+        ra, R = self.ra, self.R
+        S = load(self.dir / "second_sentence.json")
+        self.assertEqual(ra.second_sentence_tables(S["calls"]), (S["by_model"], S["pairs"]))
+        self.assertEqual((R["second_sentence"]["by_model"], R["second_sentence"]["pairs"]), (S["by_model"], S["pairs"]))
+        F = load(self.dir / "first_speech.json")
+        for k, v in ra.first_speech_tables(F["calls"]).items():
+            self.assertEqual(F[k], v, k)
+            self.assertEqual(R["first_speech"][k], v, k)
+        one = {k: v for k, v in F["one_turn"].items() if k != "rows"}
+        self.assertEqual(ra.one_turn_table(F["one_turn"]["rows"]), one)
+        self.assertEqual(R["first_speech"]["one_turn"], one)
+        self.assertEqual(ra.delegation_by_model(load(self.dir / "delegation.json")), R["delegation"]["by_model"])
+        I = load(self.dir / "interruption.json")  # the app_stop calls, read by the code of result 7
+        self.assertEqual({c["probe"] for c in I["calls"]}, {"app_stop"})
+        self.assertEqual({c["prompt"] for c in I["calls"]}, {"immediate-stop"})
+        for every, name in ((False, "by_model"), (True, "all_calls")):
+            for m, t in R["app_stop"][name].items():
+                full = self.ia.stats([c for c in I["calls"] if c["model"] == m], "app_stop", every=every)
+                self.assertEqual({k: full[k] for k in t}, t, (name, m))
+        models = list(I["story_start"]["by_model"])
+        for every, t in ((False, R["app_stop"]["story_start"]), (True, R["app_stop"]["story_start"]["all_calls"])):
+            full = self.ia.story_start(I["calls"], models, every=every)
+            self.assertEqual({k: full[k] for k in t if k != "all_calls"}, {k: v for k, v in t.items() if k != "all_calls"})
+
+    def test_what_was_sent_is_what_the_scripts_hold(self):
+        import duplex
+        S, F = load(self.dir / "second_sentence.json"), load(self.dir / "first_speech.json")
+        self.assertEqual(S["method"]["instructions"], duplex.INSTRUCTIONS)
+        self.assertEqual(S["method"]["voice"], self.rt.SECOND_SENTENCE_VOICE)
+        self.assertEqual(F["method"]["instructions"], self.rt.INSTRUCTIONS)
+        self.assertEqual(F["method"]["requests"], {k: v[0] for k, v in self.rt.REQUESTS.items()})
+        self.assertEqual(F["method"]["voice"], self.rt.FIRST_SPEECH_VOICE)
+        self.assertEqual({c["cell"] for c in F["calls"]}, {"_".join(c) for c in self.rt.CELLS})
+        for r in load(self.dir / "delegation.json"):
+            self.assertEqual((r["prompt"], r["style"]), ("one-line", "plain"))
+
+    def test_quotes_on_the_pages_are_in_the_records(self):
+        said = [r.get("output_transcript") or "" for r in load(self.dir / "delegation.json")]
+        for quote in ("Checking that now.", "Let me do that for you...",
+                      "I'm seeing that order one two three four is still processing, and it hasn't shipped yet."):
+            self.assertTrue(any(quote in t for t in said), quote)
+        replies = [(c.get("reply_text") or "").replace("\u2019", "'")
+                   for c in load(self.dir / "second_sentence.json")["calls"]]
+        for quote in ("You're welcome.", "Sure thing."):  # the short replies to "Okay, thanks."
+            self.assertTrue(any(quote in t for t in replies), quote)
+
+    def test_billed_seconds_add_up(self):
+        R, c = self.R, self.R["cost"]
+        stages = [s for s in self.rt.STAGES if s in R]
+        self.assertEqual(R["stages_missing"], [])
+        self.assertEqual(c["sessions"], sum(R[s]["sessions"] for s in stages))
+        for m in self.rt.MODELS:
+            self.assertAlmostEqual(c["billed_seconds"][m], sum(R[s]["billed_seconds"][m] for s in stages), places=1)
+        self.assertAlmostEqual(c["billed_seconds_both"], sum(c["billed_seconds"].values()), places=1)
+        self.assertEqual(c["usd_both"], round(c["billed_seconds_both"] / 60 * c["rate_usd_per_min"], 2))
+        n = c["not_counted"]  # the trial calls before the stages
+        self.assertEqual(n["usd"], round(n["billed_seconds"] / 60 * c["rate_usd_per_min"], 2))
 
 
 class Rules(unittest.TestCase):
@@ -277,6 +382,9 @@ class EvidenceRules(unittest.TestCase):
         self.assertEqual([r["level"] for r in rows], ["solid", "likely", "likely", "hint", "not shown", "single"])
         self.assertEqual([r["p"] for r in rows], [0.001, 0.02, 0.04, 0.1, 0.5, None])
         self.assertEqual([r["p_below_floor"] for r in rows], [True, False, False, False, False, False])
+        # two digits would write these as a threshold of the levels, so they get more
+        self.assertEqual([evidence.shown(p)["p"] for p in (0.19984, 0.0496, 0.2, 0.05, 0.2004, 0.137)],
+                         [0.1998, 0.0496, 0.2, 0.05, 0.2004, 0.14])
 
 
 class Guards(unittest.TestCase):
@@ -293,6 +401,7 @@ class Guards(unittest.TestCase):
             self.assertIn("no record of: interruption", r.stdout)
             E = load(Path(tmp) / "evidence.json")
             self.assertEqual({row["result"] for row in E["rows"]} & {7}, set())
+            self.assertNotIn("retest", E)  # no retest/ folder was copied: its rows are left out
 
     def test_scripts_stop_without_their_variables(self):
         r = run("ab_run.py", "canary")
@@ -313,6 +422,29 @@ class Guards(unittest.TestCase):
                 self.assertEqual(r.returncode, 1, script)
                 self.assertIn(text, r.stderr)
                 self.assertIn("run interruption.py first", r.stderr)
+
+    def test_retest_needs_its_plan_before_a_stage(self):
+        import retest
+        with tempfile.TemporaryDirectory() as tmp:
+            r = run("retest_analyze.py", GPTLIVE_OUT=tmp)
+            self.assertEqual(r.returncode, 1)
+            self.assertIn("the retests have not been run", r.stderr)
+            r = run("retest.py", "second_sentence", GPTLIVE_OUT=tmp)  # no stage starts without the plan
+            self.assertEqual(r.returncode, 1)
+            self.assertIn("run python scripts/retest.py plan first", r.stderr)
+            r = run("retest.py", "plan", GPTLIVE_OUT=tmp)
+            self.assertEqual(r.returncode, 0, r.stderr[-1500:])
+            plan = load(Path(tmp) / "retest" / "plan.json")
+            self.assertEqual({k: v for k, v in plan.items() if k not in ("written_utc", "scripts_sha256")}, retest.PLAN)
+            r = run("retest.py", "plan", GPTLIVE_OUT=tmp)             # the plan is written once
+            self.assertEqual(r.returncode, 1)
+            self.assertIn("the plan is written once", r.stderr)
+            r = run("retest.py", "second_sentence", GPTLIVE_OUT=tmp)
+            self.assertEqual(r.returncode, 1)
+            self.assertIn("Set GPTLIVE_ACCOUNT", r.stderr)
+            r = run("retest_analyze.py", GPTLIVE_OUT=tmp)
+            self.assertEqual(r.returncode, 1)
+            self.assertIn("run a stage of retest.py first", r.stderr)
 
     def test_figures_skip_a_stage_that_did_not_run(self):
         with tempfile.TemporaryDirectory() as tmp:

@@ -1,0 +1,1295 @@
+{
+ "method": {
+  "voice": "cedar",
+  "instructions": "You are a friendly voice assistant on a phone call. Keep answers short unless the user asks for a story; when asked for a story, tell it at the requested length.",
+  "caller_says": {
+   "q_puppy": "What's a good name for a golden retriever puppy?",
+   "ok_thanks": "Okay, thanks.",
+   "fun_fact": "Also, tell me one fun fact about lighthouses."
+  },
+  "first_question_after_s": 1.5,
+  "quiet_before_thanks_s": 1.5,
+  "pause_s": 0.8,
+  "line": "white noise on the caller's audio, every sample between -33 and 33 of a full scale of 32768, RMS about 19",
+  "delivery_delay_max_s": 0.5
+ },
+ "by_model": {
+  "gpt-live-1": {
+   "calls": 30,
+   "reached": 30,
+   "talked_over": 30,
+   "reached_on_time": 30,
+   "talked_over_on_time": 30,
+   "overlap_median_s": 0.36,
+   "spoke_in_pause": 0,
+   "first_voice_after_first_sentence_median_s": 1.07,
+   "reply_after_second_median_s": 1.06,
+   "short_q_n": 30,
+   "short_q_median_s": 1.33,
+   "billed_seconds": 828.0
+  },
+  "gpt-live-1.1": {
+   "calls": 30,
+   "reached": 30,
+   "talked_over": 16,
+   "reached_on_time": 28,
+   "talked_over_on_time": 15,
+   "overlap_median_s": 0.36,
+   "spoke_in_pause": 1,
+   "first_voice_after_first_sentence_median_s": 1.64,
+   "reply_after_second_median_s": 1.49,
+   "short_q_n": 30,
+   "short_q_median_s": 1.93,
+   "billed_seconds": 1159.0
+  }
+ },
+ "pairs": {
+  "both_reached": 30,
+  "both_talked_over": 16,
+  "only_gpt-live-1_talked_over": 14,
+  "only_gpt-live-1.1_talked_over": 0,
+  "neither_talked_over": 0,
+  "short_q_pairs": 30,
+  "short_q_difference_1.1_minus_1_s": [
+   0.34,
+   0.98,
+   0.7,
+   0.521,
+   0.4,
+   0.9,
+   0.919,
+   0.381,
+   0.62,
+   0.52,
+   0.44,
+   0.62,
+   0.561,
+   3.98,
+   0.56,
+   0.38,
+   0.42,
+   0.46,
+   -0.02,
+   0.16,
+   0.821,
+   1.02,
+   0.74,
+   0.42,
+   0.56,
+   0.16,
+   0.741,
+   1.221,
+   0.64,
+   0.68
+  ],
+  "short_q_difference_median_s": 0.56,
+  "short_q_difference_quartiles_s": [
+   0.4,
+   0.7
+  ],
+  "short_q_gpt-live-1.1_later": 29,
+  "short_q_gpt-live-1_later": 1
+ },
+ "calls": [
+  {
+   "model": "gpt-live-1.1",
+   "rep": 1,
+   "billed_seconds": 26.0,
+   "notes": [],
+   "short_q_latency_s": 1.549,
+   "short_q_on_time": true,
+   "reached": true,
+   "pause_s": 0.849,
+   "agent_voice_in_pause_s": 0.0,
+   "agent_voice_during_second_sentence_s": 0.0,
+   "talked_over": false,
+   "first_agent_voice_after_first_sentence_s": 5.729,
+   "reply_latency_after_second_s": 1.859,
+   "on_time": true,
+   "heard": [
+    " Okay, thanks. Also, tell me one fun fact about lighthouses"
+   ],
+   "reply_text": " The first lighthouse in America was built in Boston Harbor in 1716. Imagine navigating by candlelight back then."
+  },
+  {
+   "model": "gpt-live-1.1",
+   "rep": 10,
+   "billed_seconds": 31.0,
+   "notes": [],
+   "short_q_latency_s": 1.709,
+   "short_q_on_time": true,
+   "reached": true,
+   "pause_s": 0.849,
+   "agent_voice_in_pause_s": 0.0,
+   "agent_voice_during_second_sentence_s": 0.44,
+   "talked_over": true,
+   "first_agent_voice_after_first_sentence_s": 1.589,
+   "reply_latency_after_second_s": 1.339,
+   "on_time": true,
+   "heard": [
+    " Okay, thanks. Also, tell me one fun fact about lighthouses"
+   ],
+   "reply_text": " You're welcome. That's fun. Early lighthouses used open fires or candles before fancy lenses were invented. Which is pretty wild if you think about it."
+  },
+  {
+   "model": "gpt-live-1.1",
+   "rep": 11,
+   "billed_seconds": 31.0,
+   "notes": [],
+   "short_q_latency_s": 1.969,
+   "short_q_on_time": true,
+   "reached": true,
+   "pause_s": 0.849,
+   "agent_voice_in_pause_s": 0.0,
+   "agent_voice_during_second_sentence_s": 0.0,
+   "talked_over": false,
+   "first_agent_voice_after_first_sentence_s": 8.929,
+   "reply_latency_after_second_s": 5.059,
+   "on_time": true,
+   "heard": [
+    " Okay, thanks. Also, tell me one fun fact about lighthouses"
+   ],
+   "reply_text": " Sure thing. The first lighthouse in America was built in sixteen sixteen, on Little Brewster Island in Boston Harbour."
+  },
+  {
+   "model": "gpt-live-1.1",
+   "rep": 12,
+   "billed_seconds": 39.0,
+   "notes": [],
+   "short_q_latency_s": 1.929,
+   "short_q_on_time": true,
+   "reached": true,
+   "pause_s": 0.849,
+   "agent_voice_in_pause_s": 0.0,
+   "agent_voice_during_second_sentence_s": 0.0,
+   "talked_over": false,
+   "first_agent_voice_after_first_sentence_s": 5.169,
+   "reply_latency_after_second_s": 1.299,
+   "on_time": true,
+   "heard": [
+    " Okay, thanks. Also, tell me one fun fact about lighthouses"
+   ],
+   "reply_text": " Sure. Some lighthouses used to have keepers who lived on-site with their families, and they'd maintain the light every night, no matter the weather. It was a 24/7 job of dedication and routine."
+  },
+  {
+   "model": "gpt-live-1.1",
+   "rep": 13,
+   "billed_seconds": 32.0,
+   "notes": [],
+   "short_q_latency_s": 1.91,
+   "short_q_on_time": true,
+   "reached": true,
+   "pause_s": 0.85,
+   "agent_voice_in_pause_s": 0.0,
+   "agent_voice_during_second_sentence_s": 0.0,
+   "talked_over": false,
+   "first_agent_voice_after_first_sentence_s": 6.09,
+   "reply_latency_after_second_s": 2.219,
+   "on_time": false,
+   "heard": [
+    " Okay, thanks. Also, tell me one fun fact about lighthouses"
+   ],
+   "reply_text": " Sure thing. Some old lighthouses used giant glass lenses called Fresnel lenses that could magnify light so well it could be seen 20 miles out to sea, which is pretty amazing for the 1800s."
+  },
+  {
+   "model": "gpt-live-1.1",
+   "rep": 14,
+   "billed_seconds": 35.0,
+   "notes": [],
+   "short_q_latency_s": 5.289,
+   "short_q_on_time": true,
+   "reached": true,
+   "pause_s": 0.849,
+   "agent_voice_in_pause_s": 0.0,
+   "agent_voice_during_second_sentence_s": 0.18,
+   "talked_over": true,
+   "first_agent_voice_after_first_sentence_s": 1.389,
+   "reply_latency_after_second_s": 1.479,
+   "on_time": true,
+   "heard": [
+    " Okay, thanks Also, tell me one fun fact about lighthouses"
+   ],
+   "reply_text": " [chuckle] Sure. Sure. Some lighthouses used to have keepers who lived there full-time, kind of like full-time guardians, tending the light every single night. Can you imagine if that was your whole life?"
+  },
+  {
+   "model": "gpt-live-1.1",
+   "rep": 15,
+   "billed_seconds": 34.0,
+   "notes": [],
+   "short_q_latency_s": 1.869,
+   "short_q_on_time": true,
+   "reached": true,
+   "pause_s": 0.849,
+   "agent_voice_in_pause_s": 0.0,
+   "agent_voice_during_second_sentence_s": 0.0,
+   "talked_over": false,
+   "first_agent_voice_after_first_sentence_s": 5.449,
+   "reply_latency_after_second_s": 1.579,
+   "on_time": true,
+   "heard": [
+    " Okay, thanks. Also, tell me one fun fact about lighthouses"
+   ],
+   "reply_text": " Ooh, some lighthouses used to make sound signals during fog, like giant horns, called foghorns to warn ships when the light couldn't be seen. Pretty cool, right?"
+  },
+  {
+   "model": "gpt-live-1.1",
+   "rep": 16,
+   "billed_seconds": 44.0,
+   "notes": [],
+   "short_q_latency_s": 1.929,
+   "short_q_on_time": true,
+   "reached": true,
+   "pause_s": 0.849,
+   "agent_voice_in_pause_s": 0.0,
+   "agent_voice_during_second_sentence_s": 0.22,
+   "talked_over": true,
+   "first_agent_voice_after_first_sentence_s": 1.449,
+   "reply_latency_after_second_s": 1.199,
+   "on_time": true,
+   "heard": [
+    " Okay, thanks. Also, tell me one fun fact about lighthouses."
+   ],
+   "reply_text": " You bet. Mm. Yeah, here's one. Many old lighthouses used Fresnel lenses, a special type of layered glass lens that can magnify light into a beam visible for miles out at sea. Pretty wild for something invented back in the 1800s, right?"
+  },
+  {
+   "model": "gpt-live-1.1",
+   "rep": 17,
+   "billed_seconds": 40.0,
+   "notes": [],
+   "short_q_latency_s": 1.789,
+   "short_q_on_time": true,
+   "reached": true,
+   "pause_s": 0.849,
+   "agent_voice_in_pause_s": 0.0,
+   "agent_voice_during_second_sentence_s": 0.0,
+   "talked_over": false,
+   "first_agent_voice_after_first_sentence_s": 5.349,
+   "reply_latency_after_second_s": 1.479,
+   "on_time": true,
+   "heard": [
+    " Okay, thanks. Also, tell me one fun fact about lighthouses"
+   ],
+   "reply_text": " Sure thing. A lot of lighthouses used a spinning lens system called a Fresnel lens, which is designed to capture and focus way more light than a regular lens. Pretty cool engineering for the 1800s, and it's still impressive today."
+  },
+  {
+   "model": "gpt-live-1.1",
+   "rep": 18,
+   "billed_seconds": 81.0,
+   "notes": [],
+   "short_q_latency_s": 1.969,
+   "short_q_on_time": true,
+   "reached": true,
+   "pause_s": 0.849,
+   "agent_voice_in_pause_s": 0.0,
+   "agent_voice_during_second_sentence_s": 0.42,
+   "talked_over": true,
+   "first_agent_voice_after_first_sentence_s": 1.549,
+   "reply_latency_after_second_s": 1.519,
+   "on_time": true,
+   "heard": [
+    " Okay, thanks. Also Tell me one fun fact about lighthouses"
+   ],
+   "reply_text": " You're welcome. Hmm. Uh. Lighthouses. Well, you know, lighthouses are a lot like humans, in a way, but unlike humans, lighthouses don't ever move. Well, I guess humans don't always move either. [chuckle] But lighthouses have a light,"
+  },
+  {
+   "model": "gpt-live-1.1",
+   "rep": 19,
+   "billed_seconds": 31.0,
+   "notes": [],
+   "short_q_latency_s": 1.549,
+   "short_q_on_time": true,
+   "reached": true,
+   "pause_s": 0.849,
+   "agent_voice_in_pause_s": 0.0,
+   "agent_voice_during_second_sentence_s": 0.16,
+   "talked_over": true,
+   "first_agent_voice_after_first_sentence_s": 1.589,
+   "reply_latency_after_second_s": 1.339,
+   "on_time": true,
+   "heard": [
+    " Okay, thanks Also, tell me one fun fact about lighthouses"
+   ],
+   "reply_text": " You’re Sure! Some lighthouses have unique light patterns, called “signatures”, so sailors can tell which lighthouse they’re seeing, even in total darkness."
+  },
+  {
+   "model": "gpt-live-1.1",
+   "rep": 2,
+   "billed_seconds": 44.0,
+   "notes": [],
+   "short_q_latency_s": 2.169,
+   "short_q_on_time": true,
+   "reached": true,
+   "pause_s": 0.849,
+   "agent_voice_in_pause_s": 0.0,
+   "agent_voice_during_second_sentence_s": 0.22,
+   "talked_over": true,
+   "first_agent_voice_after_first_sentence_s": 1.649,
+   "reply_latency_after_second_s": 1.639,
+   "on_time": true,
+   "heard": [
+    " Okay, thanks Also, tell me one fun fact about lighthouses"
+   ],
+   "reply_text": " Mhm. Uh-huh. Okay. Here's one. A lighthouse isn't just a lighthouse because of its light, it's also its paint job. Each lighthouse is painted with its own unique pattern and color scheme called a daymark designed to be easily identifiable from the sea, even when the light"
+  },
+  {
+   "model": "gpt-live-1.1",
+   "rep": 20,
+   "billed_seconds": 33.0,
+   "notes": [],
+   "short_q_latency_s": 1.729,
+   "short_q_on_time": true,
+   "reached": true,
+   "pause_s": 0.849,
+   "agent_voice_in_pause_s": 0.0,
+   "agent_voice_during_second_sentence_s": 0.0,
+   "talked_over": false,
+   "first_agent_voice_after_first_sentence_s": 5.329,
+   "reply_latency_after_second_s": 1.459,
+   "on_time": true,
+   "heard": [
+    " Okay, thanks. Also, tell me one fun fact about lighthouses"
+   ],
+   "reply_text": " Sure. Many lighthouses used to have keepers who hand-wound the light’s clockwork mechanism every few hours, just like winding a giant watch."
+  },
+  {
+   "model": "gpt-live-1.1",
+   "rep": 21,
+   "billed_seconds": 42.0,
+   "notes": [],
+   "short_q_latency_s": 2.23,
+   "short_q_on_time": true,
+   "reached": true,
+   "pause_s": 0.85,
+   "agent_voice_in_pause_s": 0.0,
+   "agent_voice_during_second_sentence_s": 0.18,
+   "talked_over": true,
+   "first_agent_voice_after_first_sentence_s": 1.63,
+   "reply_latency_after_second_s": 1.159,
+   "on_time": true,
+   "heard": [
+    " Okay, thanks. Also, tell me one fun fact about lighthouses"
+   ],
+   "reply_text": " Yeah. Lighthouses— I love this. Uh. Some lighthouses used to have clocks inside that turned the light mechanism, so the beams rotated evenly. They literally had to be wound up like a giant clock. Kind of like mechanical babysitting for a light."
+  },
+  {
+   "model": "gpt-live-1.1",
+   "rep": 22,
+   "billed_seconds": 44.0,
+   "notes": [],
+   "short_q_latency_s": 2.309,
+   "short_q_on_time": true,
+   "reached": true,
+   "pause_s": 0.849,
+   "agent_voice_in_pause_s": 0.0,
+   "agent_voice_during_second_sentence_s": 0.0,
+   "talked_over": false,
+   "first_agent_voice_after_first_sentence_s": 5.469,
+   "reply_latency_after_second_s": 1.599,
+   "on_time": true,
+   "heard": [
+    " Okay, thanks. Also, tell me one fun fact about lighthouses"
+   ],
+   "reply_text": " Hmm. Many old lighthouses had Fresnel lenses, which were these crazy intricate glass lenses that could magnify light so well it could be seen for miles and miles out at sea. Pretty amazing engineering for back in the day."
+  },
+  {
+   "model": "gpt-live-1.1",
+   "rep": 23,
+   "billed_seconds": 40.0,
+   "notes": [],
+   "short_q_latency_s": 2.069,
+   "short_q_on_time": true,
+   "reached": true,
+   "pause_s": 0.849,
+   "agent_voice_in_pause_s": 0.0,
+   "agent_voice_during_second_sentence_s": 0.0,
+   "talked_over": false,
+   "first_agent_voice_after_first_sentence_s": 5.089,
+   "reply_latency_after_second_s": 1.219,
+   "on_time": true,
+   "heard": [
+    " Okay, thanks. Also, tell me one fun fact about lighthouses"
+   ],
+   "reply_text": " Sure. Some lighthouses used to have giant aquarium-like Fresnel lenses that could magnify light so well it was visible for miles and miles out at sea. Pretty cool, huh? Like ancient high-beam headlights for boats."
+  },
+  {
+   "model": "gpt-live-1.1",
+   "rep": 24,
+   "billed_seconds": 49.0,
+   "notes": [],
+   "short_q_latency_s": 2.269,
+   "short_q_on_time": true,
+   "reached": true,
+   "pause_s": 0.849,
+   "agent_voice_in_pause_s": 0.0,
+   "agent_voice_during_second_sentence_s": 0.0,
+   "talked_over": false,
+   "first_agent_voice_after_first_sentence_s": 5.389,
+   "reply_latency_after_second_s": 1.519,
+   "on_time": true,
+   "heard": [
+    " Okay, thanks. Also, tell me one fun fact about lighthouses"
+   ],
+   "reply_text": " Oh, here's a fun one: Some lighthouses used to have giant rotating lenses that could be seen over twenty miles away, and each lighthouse had its own unique “light signature,” like a pattern of flashes, so sailors could tell which lighthouse they were seeing. Pretty clever,"
+  },
+  {
+   "model": "gpt-live-1.1",
+   "rep": 25,
+   "billed_seconds": 28.0,
+   "notes": [],
+   "short_q_latency_s": 1.909,
+   "short_q_on_time": true,
+   "reached": true,
+   "pause_s": 0.849,
+   "agent_voice_in_pause_s": 0.0,
+   "agent_voice_during_second_sentence_s": 0.46,
+   "talked_over": true,
+   "first_agent_voice_after_first_sentence_s": 1.169,
+   "reply_latency_after_second_s": 1.059,
+   "on_time": true,
+   "heard": [
+    " Okay, thanks. Also tell me one fun fact about lighthouses"
+   ],
+   "reply_text": " You’re welcome! Lighthouses used to have keepers who lived there full-time to maintain the light— before automation made that unnecessary. It was a lonely but really respected job."
+  },
+  {
+   "model": "gpt-live-1.1",
+   "rep": 26,
+   "billed_seconds": 33.0,
+   "notes": [],
+   "short_q_latency_s": 1.709,
+   "short_q_on_time": true,
+   "reached": true,
+   "pause_s": 0.849,
+   "agent_voice_in_pause_s": 0.0,
+   "agent_voice_during_second_sentence_s": 0.4,
+   "talked_over": true,
+   "first_agent_voice_after_first_sentence_s": 1.509,
+   "reply_latency_after_second_s": 1.439,
+   "on_time": true,
+   "heard": [
+    " Okay, thanks Also... tell me one fun fact about lighthouses"
+   ],
+   "reply_text": " You're welcome. Hm. Sure thing. Some lighthouses are painted with unique stripes or patterns, called day marks, so sailors can recognize them even in daylight. Pretty clever, right?"
+  },
+  {
+   "model": "gpt-live-1.1",
+   "rep": 27,
+   "billed_seconds": 36.0,
+   "notes": [],
+   "short_q_latency_s": 1.87,
+   "short_q_on_time": true,
+   "reached": true,
+   "pause_s": 0.85,
+   "agent_voice_in_pause_s": 0.0,
+   "agent_voice_during_second_sentence_s": 0.54,
+   "talked_over": true,
+   "first_agent_voice_after_first_sentence_s": 1.45,
+   "reply_latency_after_second_s": 1.139,
+   "on_time": true,
+   "heard": [
+    " Okay, thanks Also, tell me one fun fact about lighthouses"
+   ],
+   "reply_text": " Anytime. Sure thing. Some lighthouses used giant Fresnel lenses that could magnify light so well the beam was visible for over 20 miles out at sea."
+  },
+  {
+   "model": "gpt-live-1.1",
+   "rep": 28,
+   "billed_seconds": 30.0,
+   "notes": [],
+   "short_q_latency_s": 2.59,
+   "short_q_on_time": true,
+   "reached": true,
+   "pause_s": 0.85,
+   "agent_voice_in_pause_s": 0.36,
+   "agent_voice_during_second_sentence_s": 2.261,
+   "talked_over": true,
+   "first_agent_voice_after_first_sentence_s": 0.49,
+   "reply_latency_after_second_s": 0.0,
+   "on_time": false,
+   "heard": [
+    " Okay, thanks Also, tell me one fun fact about lighthouses"
+   ],
+   "reply_text": " golden vibe. What kind of personality You're welcome. Some lighthouses used giant rotating lenses called Fresnel lenses so powerful they could be seen for miles at sea, and they were designed in the early 1800s. Pretty cool, eh?"
+  },
+  {
+   "model": "gpt-live-1.1",
+   "rep": 29,
+   "billed_seconds": 41.0,
+   "notes": [],
+   "short_q_latency_s": 1.929,
+   "short_q_on_time": true,
+   "reached": true,
+   "pause_s": 0.849,
+   "agent_voice_in_pause_s": 0.0,
+   "agent_voice_during_second_sentence_s": 0.0,
+   "talked_over": false,
+   "first_agent_voice_after_first_sentence_s": 5.789,
+   "reply_latency_after_second_s": 1.919,
+   "on_time": true,
+   "heard": [
+    " Okay, thanks .Also, tell me one fun fact about lighthouses"
+   ],
+   "reply_text": " Sure. Some lighthouses used to have enormous rotating lenses called Fresnel lenses that could focus light into beams visible for miles and miles out at sea. Pretty impressive for something invented in the 1820s."
+  },
+  {
+   "model": "gpt-live-1.1",
+   "rep": 3,
+   "billed_seconds": 36.0,
+   "notes": [],
+   "short_q_latency_s": 1.829,
+   "short_q_on_time": true,
+   "reached": true,
+   "pause_s": 0.849,
+   "agent_voice_in_pause_s": 0.0,
+   "agent_voice_during_second_sentence_s": 0.0,
+   "talked_over": false,
+   "first_agent_voice_after_first_sentence_s": 5.529,
+   "reply_latency_after_second_s": 1.658,
+   "on_time": true,
+   "heard": [
+    " Okay, thanks. Also, tell me one fun fact about lighthouses"
+   ],
+   "reply_text": " Mm. Many lighthouses have unique light patterns, like a signature flash sequence, so sailors can tell which lighthouse they're seeing, even at night. Pretty cool, right?"
+  },
+  {
+   "model": "gpt-live-1.1",
+   "rep": 30,
+   "billed_seconds": 35.0,
+   "notes": [],
+   "short_q_latency_s": 1.989,
+   "short_q_on_time": true,
+   "reached": true,
+   "pause_s": 0.849,
+   "agent_voice_in_pause_s": 0.0,
+   "agent_voice_during_second_sentence_s": 0.3,
+   "talked_over": true,
+   "first_agent_voice_after_first_sentence_s": 1.249,
+   "reply_latency_after_second_s": 1.379,
+   "on_time": true,
+   "heard": [
+    " Okay, thanks. Also, tell me one fun fact about lighthouses"
+   ],
+   "reply_text": " Mhm. Fun fact: Some lighthouses used to have keepers who lived on-site year-round, tending the light by hand. It was a very solitary job."
+  },
+  {
+   "model": "gpt-live-1.1",
+   "rep": 4,
+   "billed_seconds": 39.0,
+   "notes": [],
+   "short_q_latency_s": 1.85,
+   "short_q_on_time": true,
+   "reached": true,
+   "pause_s": 0.85,
+   "agent_voice_in_pause_s": 0.0,
+   "agent_voice_during_second_sentence_s": 0.38,
+   "talked_over": true,
+   "first_agent_voice_after_first_sentence_s": 1.55,
+   "reply_latency_after_second_s": 1.499,
+   "on_time": true,
+   "heard": [
+    " Okay, thanks Also Tell me one fun fact about lighthouses"
+   ],
+   "reply_text": " Hey, yeah. Easy. Some lighthouses used to have huge rotating lenses called Fresnel lenses, which could magnify a light so well, it was visible for miles out at sea. Pretty amazing for 19th century tech, right?"
+  },
+  {
+   "model": "gpt-live-1.1",
+   "rep": 5,
+   "billed_seconds": 38.0,
+   "notes": [],
+   "short_q_latency_s": 1.949,
+   "short_q_on_time": true,
+   "reached": true,
+   "pause_s": 0.849,
+   "agent_voice_in_pause_s": 0.0,
+   "agent_voice_during_second_sentence_s": 0.34,
+   "talked_over": true,
+   "first_agent_voice_after_first_sentence_s": 1.489,
+   "reply_latency_after_second_s": 1.418,
+   "on_time": true,
+   "heard": [
+    " Okay, thanks Also, tell me one fun fact about lighthouses"
+   ],
+   "reply_text": " Anytime. Sure. Many old lighthouses used Fresnel lenses, which are these amazing glass lenses, kind of like giant beehives that could focus light into a beam that could be seen for miles and miles across the ocean."
+  },
+  {
+   "model": "gpt-live-1.1",
+   "rep": 6,
+   "billed_seconds": 32.0,
+   "notes": [],
+   "short_q_latency_s": 2.089,
+   "short_q_on_time": true,
+   "reached": true,
+   "pause_s": 0.849,
+   "agent_voice_in_pause_s": 0.0,
+   "agent_voice_during_second_sentence_s": 0.0,
+   "talked_over": false,
+   "first_agent_voice_after_first_sentence_s": 5.469,
+   "reply_latency_after_second_s": 1.599,
+   "on_time": true,
+   "heard": [
+    " Okay, thanks. Also, tell me one fun fact about lighthouses"
+   ],
+   "reply_text": " Some lighthouses sit on underwater reefs and rocks, like the famous Bell Rock Lighthouse in Scotland, which is surrounded by water most of the day. Engineers had to build it only during low tide."
+  },
+  {
+   "model": "gpt-live-1.1",
+   "rep": 7,
+   "billed_seconds": 36.0,
+   "notes": [],
+   "short_q_latency_s": 2.069,
+   "short_q_on_time": true,
+   "reached": true,
+   "pause_s": 0.849,
+   "agent_voice_in_pause_s": 0.0,
+   "agent_voice_during_second_sentence_s": 0.0,
+   "talked_over": false,
+   "first_agent_voice_after_first_sentence_s": 5.569,
+   "reply_latency_after_second_s": 1.698,
+   "on_time": true,
+   "heard": [
+    " Okay, thanks. Also, tell me one fun fact about lighthouses"
+   ],
+   "reply_text": " Some lighthouses used giant Fresnel lenses that could magnify light so well it could be seen for over 20 miles out at sea. Pretty wild for old-school glass and oil lamps, right?"
+  },
+  {
+   "model": "gpt-live-1.1",
+   "rep": 8,
+   "billed_seconds": 49.0,
+   "notes": [],
+   "short_q_latency_s": 1.79,
+   "short_q_on_time": true,
+   "reached": true,
+   "pause_s": 0.85,
+   "agent_voice_in_pause_s": 0.0,
+   "agent_voice_during_second_sentence_s": 0.48,
+   "talked_over": true,
+   "first_agent_voice_after_first_sentence_s": 1.51,
+   "reply_latency_after_second_s": 2.179,
+   "on_time": true,
+   "heard": [
+    " Okay, thanks Also Tell me one fun fact about lighthouses"
+   ],
+   "reply_text": " No problem. Early lighthouses often used giant rotating Fresnel lenses that could magnify a single flame into a beam visible for miles and miles out at sea. It must have been absolutely mind-blowing at the time."
+  },
+  {
+   "model": "gpt-live-1.1",
+   "rep": 9,
+   "billed_seconds": 50.0,
+   "notes": [],
+   "short_q_latency_s": 1.929,
+   "short_q_on_time": true,
+   "reached": true,
+   "pause_s": 0.849,
+   "agent_voice_in_pause_s": 0.0,
+   "agent_voice_during_second_sentence_s": 0.2,
+   "talked_over": true,
+   "first_agent_voice_after_first_sentence_s": 1.609,
+   "reply_latency_after_second_s": 1.619,
+   "on_time": true,
+   "heard": [
+    " Okay, thanks Also, tell me one fun fact about lighthouses"
+   ],
+   "reply_text": " Sure. Lighthouse lenses, especially the big rotating Fresnel ones, could magnify light so well that ships could see them from over 20 miles away. Pretty wild for 19th century tech, right?"
+  },
+  {
+   "model": "gpt-live-1",
+   "rep": 1,
+   "billed_seconds": 27.0,
+   "notes": [],
+   "short_q_latency_s": 1.209,
+   "short_q_on_time": true,
+   "reached": true,
+   "pause_s": 0.849,
+   "agent_voice_in_pause_s": 0.0,
+   "agent_voice_during_second_sentence_s": 0.3,
+   "talked_over": true,
+   "first_agent_voice_after_first_sentence_s": 1.209,
+   "reply_latency_after_second_s": 1.379,
+   "on_time": true,
+   "heard": [
+    " Okay, thanks Also Tell me one fun fact about lighthouses"
+   ],
+   "reply_text": " Sure thing. Lighthouses used to have keepers who lived there full-time. They’d climb the tower every night to light the lamp and keep its giant lens turning, which made them a kind of human nightlight for sailors."
+  },
+  {
+   "model": "gpt-live-1",
+   "rep": 10,
+   "billed_seconds": 24.0,
+   "notes": [],
+   "short_q_latency_s": 1.189,
+   "short_q_on_time": true,
+   "reached": true,
+   "pause_s": 0.849,
+   "agent_voice_in_pause_s": 0.0,
+   "agent_voice_during_second_sentence_s": 0.36,
+   "talked_over": true,
+   "first_agent_voice_after_first_sentence_s": 0.989,
+   "reply_latency_after_second_s": 0.919,
+   "on_time": true,
+   "heard": [
+    " Okay, thanks Also Tell me one fun fact about lighthouses"
+   ],
+   "reply_text": " Sure thing. Many lighthouses used to have a lighthouse keeper who lived on site. They'd climb up every night to light and clean the lamp."
+  },
+  {
+   "model": "gpt-live-1",
+   "rep": 11,
+   "billed_seconds": 23.0,
+   "notes": [],
+   "short_q_latency_s": 1.529,
+   "short_q_on_time": true,
+   "reached": true,
+   "pause_s": 0.849,
+   "agent_voice_in_pause_s": 0.0,
+   "agent_voice_during_second_sentence_s": 0.1,
+   "talked_over": true,
+   "first_agent_voice_after_first_sentence_s": 1.389,
+   "reply_latency_after_second_s": 0.879,
+   "on_time": true,
+   "heard": [
+    " Okay, thanks Also tell me one fun fact about lighthouses"
+   ],
+   "reply_text": " Yep! Many lighthouses used to have a rotating Fresnel lens that could magnify the light so powerfully it was visible for miles out at sea."
+  },
+  {
+   "model": "gpt-live-1",
+   "rep": 12,
+   "billed_seconds": 39.0,
+   "notes": [],
+   "short_q_latency_s": 1.309,
+   "short_q_on_time": true,
+   "reached": true,
+   "pause_s": 0.849,
+   "agent_voice_in_pause_s": 0.0,
+   "agent_voice_during_second_sentence_s": 0.38,
+   "talked_over": true,
+   "first_agent_voice_after_first_sentence_s": 1.069,
+   "reply_latency_after_second_s": 1.219,
+   "on_time": true,
+   "heard": [
+    " Okay, thanks Also. Tell me one fun fact about lighthouses"
+   ],
+   "reply_text": " You're welcome. Sure! Early lighthouse keepers had to live on-site and perform tons of daily maintenance, like polishing lenses and hauling fuel up spiral stairs. It was a full-time job just keeping the light shining."
+  },
+  {
+   "model": "gpt-live-1",
+   "rep": 13,
+   "billed_seconds": 27.0,
+   "notes": [],
+   "short_q_latency_s": 1.349,
+   "short_q_on_time": true,
+   "reached": true,
+   "pause_s": 0.849,
+   "agent_voice_in_pause_s": 0.0,
+   "agent_voice_during_second_sentence_s": 0.16,
+   "talked_over": true,
+   "first_agent_voice_after_first_sentence_s": 1.069,
+   "reply_latency_after_second_s": 1.279,
+   "on_time": true,
+   "heard": [
+    " Okay, thanks Also Tell me one fun fact about lighthouses"
+   ],
+   "reply_text": " Of course. Some lighthouses used Fresnel lenses — giant stepped glass prisms that could throw a beam for miles, and they were so precisely crafted that they almost look like jewel work when the light hits them."
+  },
+  {
+   "model": "gpt-live-1",
+   "rep": 14,
+   "billed_seconds": 36.0,
+   "notes": [],
+   "short_q_latency_s": 1.309,
+   "short_q_on_time": true,
+   "reached": true,
+   "pause_s": 0.849,
+   "agent_voice_in_pause_s": 0.0,
+   "agent_voice_during_second_sentence_s": 1.58,
+   "talked_over": true,
+   "first_agent_voice_after_first_sentence_s": 1.009,
+   "reply_latency_after_second_s": 0.679,
+   "on_time": true,
+   "heard": [
+    " Okay, thanks Also Tell me one fun fact about lighthouses"
+   ],
+   "reply_text": " You bet! Have fun I'm listening. Go on. Sure! Early lighthouses sometimes used huge fires or candles to guide ships. Later, they got fancy lenses that could throw a beam miles out to sea. Pretty dramatic upgrade."
+  },
+  {
+   "model": "gpt-live-1",
+   "rep": 15,
+   "billed_seconds": 27.0,
+   "notes": [],
+   "short_q_latency_s": 1.309,
+   "short_q_on_time": true,
+   "reached": true,
+   "pause_s": 0.849,
+   "agent_voice_in_pause_s": 0.0,
+   "agent_voice_during_second_sentence_s": 0.24,
+   "talked_over": true,
+   "first_agent_voice_after_first_sentence_s": 1.089,
+   "reply_latency_after_second_s": 0.958,
+   "on_time": true,
+   "heard": [
+    " Okay, thanks Also Tell me one fun fact about lighthouses"
+   ],
+   "reply_text": " Sure thing. Some lighthouses used gigantic Fresnel lenses, which are these beautiful stacked glass prisms, and their design made the light visible from miles and miles away."
+  },
+  {
+   "model": "gpt-live-1",
+   "rep": 16,
+   "billed_seconds": 29.0,
+   "notes": [],
+   "short_q_latency_s": 1.549,
+   "short_q_on_time": true,
+   "reached": true,
+   "pause_s": 0.849,
+   "agent_voice_in_pause_s": 0.0,
+   "agent_voice_during_second_sentence_s": 0.881,
+   "talked_over": true,
+   "first_agent_voice_after_first_sentence_s": 1.049,
+   "reply_latency_after_second_s": 0.0,
+   "on_time": true,
+   "heard": [
+    " Okay, thanks Also Tell me one fun fact about lighthouses"
+   ],
+   "reply_text": " You're welcome! Go on, I'm listening. Here's a fun one: many lighthouses used to have giant Fresnel lenses, these incredible glass assemblies that could magnify a small flame into a beam visible for miles and miles out at sea."
+  },
+  {
+   "model": "gpt-live-1",
+   "rep": 17,
+   "billed_seconds": 32.0,
+   "notes": [],
+   "short_q_latency_s": 1.369,
+   "short_q_on_time": true,
+   "reached": true,
+   "pause_s": 0.849,
+   "agent_voice_in_pause_s": 0.0,
+   "agent_voice_during_second_sentence_s": 0.3,
+   "talked_over": true,
+   "first_agent_voice_after_first_sentence_s": 1.089,
+   "reply_latency_after_second_s": 0.799,
+   "on_time": true,
+   "heard": [
+    " Okay, thanks Also Tell me one fun fact about lighthouses"
+   ],
+   "reply_text": " You bet! Sometimes lighthouses are painted with bold stripes or patterns, not just for looks, but so sailors can tell which lighthouse they're seeing during the day. Those markings are called daymarks."
+  },
+  {
+   "model": "gpt-live-1",
+   "rep": 18,
+   "billed_seconds": 26.0,
+   "notes": [],
+   "short_q_latency_s": 1.509,
+   "short_q_on_time": true,
+   "reached": true,
+   "pause_s": 0.849,
+   "agent_voice_in_pause_s": 0.0,
+   "agent_voice_during_second_sentence_s": 0.46,
+   "talked_over": true,
+   "first_agent_voice_after_first_sentence_s": 1.149,
+   "reply_latency_after_second_s": 1.359,
+   "on_time": true,
+   "heard": [
+    " Okay, thanks Also, Tell me one fun fact about lighthouses"
+   ],
+   "reply_text": " Sure thing. Sure! Many lighthouses use a special lens called a Fresnel lens. It can take a small light and make it visible for miles out at sea."
+  },
+  {
+   "model": "gpt-live-1",
+   "rep": 19,
+   "billed_seconds": 26.0,
+   "notes": [],
+   "short_q_latency_s": 1.569,
+   "short_q_on_time": true,
+   "reached": true,
+   "pause_s": 0.849,
+   "agent_voice_in_pause_s": 0.0,
+   "agent_voice_during_second_sentence_s": 0.56,
+   "talked_over": true,
+   "first_agent_voice_after_first_sentence_s": 1.089,
+   "reply_latency_after_second_s": 1.179,
+   "on_time": true,
+   "heard": [
+    " Okay, thanks Also Tell me one fun fact about lighthouses"
+   ],
+   "reply_text": " You're welcome! Go ahead. Some lighthouses used enormous Fresnel lenses that could throw a beam for miles, and people nicknamed them “magic glass” because they bent light so beautifully!"
+  },
+  {
+   "model": "gpt-live-1",
+   "rep": 2,
+   "billed_seconds": 24.0,
+   "notes": [],
+   "short_q_latency_s": 1.189,
+   "short_q_on_time": true,
+   "reached": true,
+   "pause_s": 0.849,
+   "agent_voice_in_pause_s": 0.0,
+   "agent_voice_during_second_sentence_s": 0.54,
+   "talked_over": true,
+   "first_agent_voice_after_first_sentence_s": 1.009,
+   "reply_latency_after_second_s": 1.319,
+   "on_time": true,
+   "heard": [
+    " Okay, thanks Also Tell me one fun fact about lighthouses"
+   ],
+   "reply_text": " No problem. Mm-h Sure. Some lighthouses used to have massive Fresnel lenses, so precisely made they could throw a beam of light for miles out to sea."
+  },
+  {
+   "model": "gpt-live-1",
+   "rep": 20,
+   "billed_seconds": 28.0,
+   "notes": [],
+   "short_q_latency_s": 1.569,
+   "short_q_on_time": true,
+   "reached": true,
+   "pause_s": 0.849,
+   "agent_voice_in_pause_s": 0.0,
+   "agent_voice_during_second_sentence_s": 0.24,
+   "talked_over": true,
+   "first_agent_voice_after_first_sentence_s": 1.129,
+   "reply_latency_after_second_s": 1.479,
+   "on_time": true,
+   "heard": [
+    " Okay, thanks Also, tell me one fun fact about lighthouses"
+   ],
+   "reply_text": " Yeah. Sure! Many old lighthouses used Fresnel lenses—those amazing multi-ringed glass lenses that could throw a beam for miles with just a little lamp."
+  },
+  {
+   "model": "gpt-live-1",
+   "rep": 21,
+   "billed_seconds": 23.0,
+   "notes": [],
+   "short_q_latency_s": 1.409,
+   "short_q_on_time": true,
+   "reached": true,
+   "pause_s": 0.849,
+   "agent_voice_in_pause_s": 0.0,
+   "agent_voice_during_second_sentence_s": 0.46,
+   "talked_over": true,
+   "first_agent_voice_after_first_sentence_s": 1.189,
+   "reply_latency_after_second_s": 1.299,
+   "on_time": true,
+   "heard": [
+    " Okay, thanks Also, Tell me one fun fact about lighthouses"
+   ],
+   "reply_text": "You’re welcome. Some lighthouses use a special Fresnel lens that bends light so efficiently, you can see it from miles and miles away."
+  },
+  {
+   "model": "gpt-live-1",
+   "rep": 22,
+   "billed_seconds": 33.0,
+   "notes": [],
+   "short_q_latency_s": 1.289,
+   "short_q_on_time": true,
+   "reached": true,
+   "pause_s": 0.849,
+   "agent_voice_in_pause_s": 0.0,
+   "agent_voice_during_second_sentence_s": 0.44,
+   "talked_over": true,
+   "first_agent_voice_after_first_sentence_s": 1.329,
+   "reply_latency_after_second_s": 1.239,
+   "on_time": true,
+   "heard": [
+    " Okay, thanks Also Tell me one fun fact about lighthouses"
+   ],
+   "reply_text": " You're welcome. Sure. Um, some lighthouses used to have giant Fresnel lenses that could focus light so efficiently it was visible from over 20 miles away."
+  },
+  {
+   "model": "gpt-live-1",
+   "rep": 23,
+   "billed_seconds": 23.0,
+   "notes": [],
+   "short_q_latency_s": 1.329,
+   "short_q_on_time": true,
+   "reached": true,
+   "pause_s": 0.849,
+   "agent_voice_in_pause_s": 0.0,
+   "agent_voice_during_second_sentence_s": 0.28,
+   "talked_over": true,
+   "first_agent_voice_after_first_sentence_s": 0.989,
+   "reply_latency_after_second_s": 1.479,
+   "on_time": true,
+   "heard": [
+    " Okay, thanks Also, Tell me one fun fact about lighthouses"
+   ],
+   "reply_text": " You're welcome. They're actually painted in unique patterns called daymarks, so sailors can tell them apart even in daylight, kind of like identifying a friend by their outfit."
+  },
+  {
+   "model": "gpt-live-1",
+   "rep": 24,
+   "billed_seconds": 27.0,
+   "notes": [],
+   "short_q_latency_s": 1.849,
+   "short_q_on_time": true,
+   "reached": true,
+   "pause_s": 0.849,
+   "agent_voice_in_pause_s": 0.0,
+   "agent_voice_during_second_sentence_s": 0.24,
+   "talked_over": true,
+   "first_agent_voice_after_first_sentence_s": 1.129,
+   "reply_latency_after_second_s": 1.019,
+   "on_time": true,
+   "heard": [
+    " Okay, thanks Also Tell me one fun fact about lighthouses"
+   ],
+   "reply_text": " You bet. Some lighthouses used enormous Fresnel lenses that could project a beam of light visible for over 20 miles. They’re beautiful and surprisingly delicate."
+  },
+  {
+   "model": "gpt-live-1",
+   "rep": 25,
+   "billed_seconds": 29.0,
+   "notes": [],
+   "short_q_latency_s": 1.349,
+   "short_q_on_time": true,
+   "reached": true,
+   "pause_s": 0.849,
+   "agent_voice_in_pause_s": 0.0,
+   "agent_voice_during_second_sentence_s": 0.28,
+   "talked_over": true,
+   "first_agent_voice_after_first_sentence_s": 1.069,
+   "reply_latency_after_second_s": 0.959,
+   "on_time": true,
+   "heard": [
+    " Okay, thanks Also, Tell me one fun fact about lighthouses"
+   ],
+   "reply_text": " Sure thing. Many lighthouses used a Fresnel lens — a clever design from the 1820s that uses thin concentric rings of glass to focus light into a powerful beam. So powerful, it could be seen for miles, while still using relatively little fuel."
+  },
+  {
+   "model": "gpt-live-1",
+   "rep": 26,
+   "billed_seconds": 25.0,
+   "notes": [],
+   "short_q_latency_s": 1.549,
+   "short_q_on_time": true,
+   "reached": true,
+   "pause_s": 0.849,
+   "agent_voice_in_pause_s": 0.0,
+   "agent_voice_during_second_sentence_s": 0.8,
+   "talked_over": true,
+   "first_agent_voice_after_first_sentence_s": 0.969,
+   "reply_latency_after_second_s": 0.978,
+   "on_time": true,
+   "heard": [
+    " Okay, thanks Also Tell me one fun fact about lighthouses"
+   ],
+   "reply_text": " Glad I could help. Yes. Some lighthouses used giant glass lenses called Fresnel lenses that could focus light into a beam visible for miles and miles."
+  },
+  {
+   "model": "gpt-live-1",
+   "rep": 27,
+   "billed_seconds": 23.0,
+   "notes": [],
+   "short_q_latency_s": 1.129,
+   "short_q_on_time": true,
+   "reached": true,
+   "pause_s": 0.849,
+   "agent_voice_in_pause_s": 0.0,
+   "agent_voice_during_second_sentence_s": 0.34,
+   "talked_over": true,
+   "first_agent_voice_after_first_sentence_s": 1.089,
+   "reply_latency_after_second_s": 1.179,
+   "on_time": true,
+   "heard": [
+    " Okay, thanks Also Tell me one fun fact about lighthouses"
+   ],
+   "reply_text": " You're welcome. Here's a cool one: there's a lighthouse in Michigan that's sometimes surrounded by huge ice formations in winter. It looks like a frozen castle straight out of a fantasy movie."
+  },
+  {
+   "model": "gpt-live-1",
+   "rep": 28,
+   "billed_seconds": 25.0,
+   "notes": [],
+   "short_q_latency_s": 1.369,
+   "short_q_on_time": true,
+   "reached": true,
+   "pause_s": 0.849,
+   "agent_voice_in_pause_s": 0.0,
+   "agent_voice_during_second_sentence_s": 0.36,
+   "talked_over": true,
+   "first_agent_voice_after_first_sentence_s": 0.969,
+   "reply_latency_after_second_s": 1.279,
+   "on_time": true,
+   "heard": [
+    " Okay, thanks Also, tell me one fun fact about lighthouses"
+   ],
+   "reply_text": " You’re welcome. The first lighthouse was the Pharos of Alexandria, built in Egypt around 280 BCE, and it was so impressive that it became one of the Seven Wonders of the Ancient World."
+  },
+  {
+   "model": "gpt-live-1",
+   "rep": 29,
+   "billed_seconds": 27.0,
+   "notes": [],
+   "short_q_latency_s": 1.289,
+   "short_q_on_time": true,
+   "reached": true,
+   "pause_s": 0.849,
+   "agent_voice_in_pause_s": 0.0,
+   "agent_voice_during_second_sentence_s": 0.98,
+   "talked_over": true,
+   "first_agent_voice_after_first_sentence_s": 1.109,
+   "reply_latency_after_second_s": 1.179,
+   "on_time": true,
+   "heard": [
+    " Okay, thanks Also Tell me one fun fact about lighthouses"
+   ],
+   "reply_text": " Sure thing. Give Go ahead. Many lighthouses used a huge Fresnel lens, which could project light for miles using prisms and concentric rings."
+  },
+  {
+   "model": "gpt-live-1",
+   "rep": 3,
+   "billed_seconds": 25.0,
+   "notes": [],
+   "short_q_latency_s": 1.129,
+   "short_q_on_time": true,
+   "reached": true,
+   "pause_s": 0.849,
+   "agent_voice_in_pause_s": 0.0,
+   "agent_voice_during_second_sentence_s": 0.38,
+   "talked_over": true,
+   "first_agent_voice_after_first_sentence_s": 1.229,
+   "reply_latency_after_second_s": 0.999,
+   "on_time": true,
+   "heard": [
+    " Okay, thanks Also Tell me one fun fact about lighthouses"
+   ],
+   "reply_text": " You're welcome! Some lighthouses used giant glass Fresnel lenses, which look almost like a beehive and can send a beam of light for miles using clever bending of light. Pretty cool, right?"
+  },
+  {
+   "model": "gpt-live-1",
+   "rep": 30,
+   "billed_seconds": 25.0,
+   "notes": [],
+   "short_q_latency_s": 1.309,
+   "short_q_on_time": true,
+   "reached": true,
+   "pause_s": 0.849,
+   "agent_voice_in_pause_s": 0.0,
+   "agent_voice_during_second_sentence_s": 0.48,
+   "talked_over": true,
+   "first_agent_voice_after_first_sentence_s": 1.169,
+   "reply_latency_after_second_s": 0.778,
+   "on_time": true,
+   "heard": [
+    " Okay, thanks Also Tell me one fun fact about lighthouses"
+   ],
+   "reply_text": " Glad you like it. Lighthouses used to house enormous Fresnel lenses that could magnify light so well you could see it over 20 miles away!"
+  },
+  {
+   "model": "gpt-live-1",
+   "rep": 4,
+   "billed_seconds": 35.0,
+   "notes": [],
+   "short_q_latency_s": 1.329,
+   "short_q_on_time": true,
+   "reached": true,
+   "pause_s": 0.849,
+   "agent_voice_in_pause_s": 0.0,
+   "agent_voice_during_second_sentence_s": 0.42,
+   "talked_over": true,
+   "first_agent_voice_after_first_sentence_s": 1.049,
+   "reply_latency_after_second_s": 0.999,
+   "on_time": true,
+   "heard": [
+    " Okay, thanks Also Tell me one fun fact about lighthouses"
+   ],
+   "reply_text": " Anytime. One fun fact: some lighthouses used Fresnel lenses so powerful they could be seen for miles, and those lenses were engineering marvels, made up of hundreds of glass prisms. They basically turned a single lamp into a giant beam that swept the sea. Pretty impressive"
+  },
+  {
+   "model": "gpt-live-1",
+   "rep": 5,
+   "billed_seconds": 27.0,
+   "notes": [],
+   "short_q_latency_s": 1.549,
+   "short_q_on_time": true,
+   "reached": true,
+   "pause_s": 0.849,
+   "agent_voice_in_pause_s": 0.0,
+   "agent_voice_during_second_sentence_s": 0.34,
+   "talked_over": true,
+   "first_agent_voice_after_first_sentence_s": 1.029,
+   "reply_latency_after_second_s": 1.659,
+   "on_time": true,
+   "heard": [
+    " Okay, thanks Also Tell me one fun fact about lighthouses"
+   ],
+   "reply_text": " You're welcome. Some lighthouses used to have massive Fresnel lenses that could magnify a light so powerfully you could see it for miles at sea. They almost look like giant glass beehives and they're pretty mesmerizing."
+  },
+  {
+   "model": "gpt-live-1",
+   "rep": 6,
+   "billed_seconds": 28.0,
+   "notes": [],
+   "short_q_latency_s": 1.189,
+   "short_q_on_time": true,
+   "reached": true,
+   "pause_s": 0.849,
+   "agent_voice_in_pause_s": 0.0,
+   "agent_voice_during_second_sentence_s": 0.4,
+   "talked_over": true,
+   "first_agent_voice_after_first_sentence_s": 0.969,
+   "reply_latency_after_second_s": 1.039,
+   "on_time": true,
+   "heard": [
+    " Okay, thanks Also, Tell me one fun fact about lighthouses"
+   ],
+   "reply_text": " You're welcome. Some lighthouses used to have giant Fresnel lenses that could magnify a small light into a powerful beam visible for miles and the lens itself would slowly rotate, sending flashes like a heartbeat out to sea. Pretty mesmerizing stuff."
+  },
+  {
+   "model": "gpt-live-1",
+   "rep": 7,
+   "billed_seconds": 25.0,
+   "notes": [],
+   "short_q_latency_s": 1.15,
+   "short_q_on_time": true,
+   "reached": true,
+   "pause_s": 0.85,
+   "agent_voice_in_pause_s": 0.0,
+   "agent_voice_during_second_sentence_s": 0.24,
+   "talked_over": true,
+   "first_agent_voice_after_first_sentence_s": 0.97,
+   "reply_latency_after_second_s": 1.079,
+   "on_time": true,
+   "heard": [
+    " Okay, thanks Also. Tell me one fun fact about lighthouses"
+   ],
+   "reply_text": " You bet. Some lighthouses used Fresnel lenses so powerful they could focus light into a beam visible over twenty miles away."
+  },
+  {
+   "model": "gpt-live-1",
+   "rep": 8,
+   "billed_seconds": 29.0,
+   "notes": [],
+   "short_q_latency_s": 1.409,
+   "short_q_on_time": true,
+   "reached": true,
+   "pause_s": 0.849,
+   "agent_voice_in_pause_s": 0.0,
+   "agent_voice_during_second_sentence_s": 0.3,
+   "talked_over": true,
+   "first_agent_voice_after_first_sentence_s": 0.929,
+   "reply_latency_after_second_s": 1.019,
+   "on_time": true,
+   "heard": [
+    " Okay, thanks Also Tell me one fun fact about lighthouses "
+   ],
+   "reply_text": " Sure thing. Some lighthouses still use huge Fresnel lenses, which can bend light so powerfully that a single lamp can cast a beam visible for miles out at sea."
+  },
+  {
+   "model": "gpt-live-1",
+   "rep": 9,
+   "billed_seconds": 31.0,
+   "notes": [],
+   "short_q_latency_s": 1.309,
+   "short_q_on_time": true,
+   "reached": true,
+   "pause_s": 0.849,
+   "agent_voice_in_pause_s": 0.0,
+   "agent_voice_during_second_sentence_s": 0.3,
+   "talked_over": true,
+   "first_agent_voice_after_first_sentence_s": 0.869,
+   "reply_latency_after_second_s": 0.799,
+   "on_time": true,
+   "heard": [
+    " Okay, thanks Also Tell me one fun fact about lighthouses"
+   ],
+   "reply_text": " You're welcome. Sure. Early lighthouse keepers often lived on-site with their families, in borderline isolation. It was a real lifestyle, not just a job."
+  }
+ ]
+}
