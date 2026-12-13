@@ -4,7 +4,7 @@
 [![Deploy](https://img.shields.io/badge/deploy-Bicep%20%2B%20one%20script-0078D4)](#操作步骤)
 [![CAD kernel](https://img.shields.io/badge/CAD-CadQuery%202.8%20%C2%B7%20OpenCascade-0078D4)](#本页用到的术语)
 [![Scenarios](https://img.shields.io/badge/scenarios-15%20%C2%B7%20English%20%2B%20Chinese-0078D4)](#实现效果)
-[![Offline tests](https://img.shields.io/badge/offline%20tests-14%20repo%20%2B%2073%20Python%20%2B%2038%20Node-0078D4)](docs/TESTING_CN.md)
+[![Offline tests](https://img.shields.io/badge/offline%20tests-14%20repo%20%2B%2088%20Python%20%2B%2039%20Node-0078D4)](docs/TESTING_CN.md)
 
 作者：Xinyu Wei · [English](README.md)
 
@@ -16,14 +16,15 @@
 
 工坊由本仓库替你部署。一个脚本 `infra/up.ps1` 创建 Azure 资源（模型部署、托管身份及其角色、网络和一台 Ubuntu 虚拟机），把工坊装到虚拟机上并通过 HTTPS 对外服务；`infra/verify.ps1` 从外部检查部署结果，`infra/down.ps1` 删除全部资源（见[操作步骤](#操作步骤)）。
 
-本仓库回答四个问题：
+本仓库回答五个问题：
 
 1. **GPT-6 Astra** 能不能写出可交互的 three.js 概念模型，并由 **OpenCascade**（通过 CadQuery）把同一个零件建成精确 STEP 实体和对齐的渲染图？
 2. 工坊能不能开箱覆盖多种工程零件，而且不必先调用实时模型就能打开查看？
 3. 工程师能不能在浏览器里直接剖切并隔离查看 B-rep 实体的内部流道和单个部件？
 4. 能不能用单个脚本把整套工坊部署到 Azure、通过 HTTPS 验证全链路，并彻底清理？
+5. 渲染图能不能把零件画在它真实的安装位置——由联网检索找到，而不是人工写死的场景？
 
-四个问题的答案在[实现效果](#实现效果)。要在自己的订阅里部署、检查和删除这套工坊，按[操作步骤](#操作步骤)做。每层测试查什么见 [docs/TESTING_CN.md](docs/TESTING_CN.md)，第三方许可和图片来源见 [NOTICE.md](NOTICE.md)。
+五个问题的答案在[实现效果](#实现效果)。要在自己的订阅里部署、检查和删除这套工坊，按[操作步骤](#操作步骤)做。每层测试查什么见 [docs/TESTING_CN.md](docs/TESTING_CN.md)，第三方许可和图片来源见 [NOTICE.md](NOTICE.md)。
 
 | 交付内容 | 位置 | 用途 |
 |---|---|---|
@@ -36,28 +37,29 @@
 | 虚拟机安装脚本 | `studio/deploy/` | `infra/vm-install.sh` 在虚拟机上调用的主机初始化和安装脚本，以及 nginx 和 systemd 配置；`deploy.ps1` 通过 SSH 把本地工作副本推到已有的虚拟机 |
 | 测试 | `tests/test_offline.py`、`studio/tests/` | 离线检查你的副本；每层测试查什么，见 [docs/TESTING_CN.md](docs/TESTING_CN.md) |
 
-开始之前要知道四点（含这个工坊不是什么）：
+开始之前要知道五点（含这个工坊不是什么）：
 
-- 端到端部署和验证记录于 2026 年 11 月 14 日在 `eastus2` 完成，测试版本为 `gpt-6-astra`（`2026-09-03`）、`gpt-image-2.5-sunburst`（`2026-09-08`）、CadQuery `2.8.0`（`cadquery-ocp` `7.9.3.1.1`）、Azure CLI `2.92.0` 和 Windows 11 上的 PowerShell `7.7.0`（记录在[提交 `ebc1f61e` 中的 `docs/TESTING_CN.md`](https://github.com/david-xinyuwei/david-share/blob/ebc1f61e674ff61f618209369902da7c37691b15/Agents/Thermal-3D-Modeling-Studio/docs/TESTING_CN.md#部署记录)；`infra/*.ps1` 未在 macOS 和 Linux 上测试）；[`studio/cache/`](studio/cache/) 中的 30 份已记录 GPT-6 回答采集于 2026 年 9 月 9–12 日。
+- 端到端部署和验证记录于 2026 年 11 月 14 日在 `eastus2` 完成，测试版本为 `gpt-6-astra`（`2026-09-03`）、`gpt-image-2.5-sunburst`（`2026-09-08`）、CadQuery `2.8.0`（`cadquery-ocp` `7.9.3.1.1`）、Azure CLI `2.92.0` 和 Windows 11 上的 PowerShell `7.7.0`（记录在[提交 `ebc1f61e` 中的 `docs/TESTING_CN.md`](https://github.com/david-xinyuwei/david-share/blob/ebc1f61e674ff61f618209369902da7c37691b15/Agents/Thermal-3D-Modeling-Studio/docs/TESTING_CN.md#部署记录)；`infra/*.ps1` 未在 macOS 和 Linux 上测试）；[`studio/cache/`](studio/cache/) 中的 30 份已记录 GPT-6 回答采集于 2026 年 9 月 9–12 日。`studio/` 里的工坊代码于 2026 年 12 月 13 日更新（渲染风格、**装车 / 装机场景** 前的联网检索、可选的 MAI 渲染图标签页）；`infra/` 和安装流程没有变，所以没有重做上面的部署：更新后的代码用离线测试检查过，并在一套运行 gpt-6.2-astra 的已有部署上端到端跑通。
 - 轨 A 模型旁边的工程量是 GPT-6 自己估的。轨 B 的体积、质量、包络和表面积是精确计算的，但算的是 GPT-6（或参考脚本）按描述重建的实体：没有公差和图纸的概念件，不是经过校核的设计。
 - gpt-image 出的图是示意图，模型可能改动比例和细节。轨 C 里和 STEP 对得上的是工程渲染图。
+- **装车 / 装机场景** 把零件放到联网检索找到的真实安装位置，但场景仍然是图像模型画的：周围环境只说明零件装在哪里，不对应某一款具体产品。页面会在提示词下面列出检索来源。
 - 一次实时调用要等几分钟并按 token 计费，虚拟机运行期间按小时计费。浏览 15 个已记录的示例不调用任何模型。
 
 | 职责 | Microsoft Foundry | 本仓库 | 你 |
 |---|---|---|---|
-| 模型 | 运行 GPT-6 Astra、gpt-image-2.5，以及可选的 MAI-Image-2.6 | 提示词和输出契约；`infra/main.bicep` 创建模型部署 | 配额；支付 token 费用 |
+| 模型 | 运行 GPT-6 Astra、gpt-image-2.5、Responses API 的联网检索工具，以及可选的 MAI-Image-2.6 和 MAI-Image-2.7 | 提示词和输出契约；`infra/main.bicep` 创建模型部署 | 配额；支付 token 费用 |
 | 运行工坊 | — | 应用、CAD 执行器，以及创建虚拟机并安装工坊的部署脚本 | 一个能创建资源、能分配角色的 Azure 订阅；虚拟机运行期间的费用 |
 | 工程决策 | — | 生成实体的精确 B-rep 数据 | 设计评审、公差、发布 |
 
 <img src="images/architecture-zh.png" width="900" alt="系统架构：四条轨经过浏览器、Azure 虚拟机和 Microsoft Foundry。轨 A：浏览器运行 GPT-6 写的 three.js 网页，后端组装提示词并流式转发 GPT-6 Astra 的回答。轨 B：CAD 执行器检查并执行 GPT-6 写的 CadQuery 脚本，由 OpenCascade 导出 STEP。轨 C：gpt-image-2.5 重画截图，工程渲染器直接渲染 STEP 网格、不调模型。轨 D：gpt-image-2.5 或 MAI-Image-2.6 出概念图。模型调用使用虚拟机的托管身份。">
 
-图里画的是：四条轨各经过哪些组件、哪些代码是我们写的、各调用哪个模型；图中的虚拟机和 Foundry 一侧都由 `infra/up.ps1` 创建。这是原创解释图。
+图里画的是：四条轨各经过哪些组件、哪些代码是我们写的、各调用哪个模型；图中的虚拟机和 Foundry 一侧都由 `infra/up.ps1` 创建。这是原创解释图。图上没画：**装车 / 装机场景** 出图前要先做的那次联网检索（见下面第 3 条）。
 
 ### 一次请求怎么走
 
 1. **轨 A：3D 模型。** 浏览器把对话发到 `/api/generate`。后端加上系统提示词（输出契约 + 该场景的建模规范），通过 SSE 把 GPT-6 Astra 的回答流式转给浏览器。GPT-6 按四个标记区块输出：`<<<SUMMARY>>>` 摘要、`<<<HTML>>>` 里一整页 three.js 代码、`<<<METRICS>>>` 里 JSON 格式的工程量，以及 3 条后续建议。HTML 区块一结束，浏览器就在沙箱 iframe 里开始渲染，工程量接着往下流。对话里保留最近 3 轮模型回答，所以说「流道改成 8 道」就是在上一版上改。
 2. **轨 B：CAD 实体。** 点 **生成 STEP**，同一个零件（你的需求、GPT-6 的摘要、three.js 网页里的 `const P = {...}` 参数块）发到 `/api/cad`。GPT-6 写一段 CadQuery 脚本。`cad_runner.py` 先解析，白名单之外的一律拒绝（只允许 `cadquery`、`math` 等少数标准模块，不允许 `open`、`exec` 和导出函数），再放进一个不带服务器 Azure 配置的单独 Python 进程执行，用 R0.3–1.2 mm 圆角给锐边倒钝，导出 `model.step`（带部件名的装配体）、`model.stl`、`model.glb` 和 `parts.json`。体积、质量、包络和表面积由 OpenCascade 按精确几何计算。脚本报错时，错误信息回传给 GPT-6 改写，最多 3 次。
-3. **轨 C：渲染图。** **生成渲染图** 把当前 3D 视图的 WebGL 截图交给 gpt-image-2.5（`images.edit`）重画。工程渲染图则用 three.js 直接画 STEP 的网格，和 STEP 轮廓线用的是同一个相机，所以两者重合，全程不经过图像模型。
+3. **轨 C：渲染图。** **生成渲染图** 把当前 3D 视图的 WebGL 截图交给 gpt-image-2.5（`images.edit`），按旁边选的 **风格** 重画：**工作室产品图**、**展会灯光**、**爆炸图海报**、**剖切示意** 或 **装车 / 装机场景**。画的不是实物零件的卡片（APS 智能排程）上，需要实物的几种风格会变灰。选 **装车 / 装机场景** 时，后端先让 GPT-6 部署通过 Responses API 的 `web_search` 工具查这类零件实际装在哪里，把返回的一小段场景写进图像提示词，页面同时显示这段场景和来源。每张卡片可以限定检索范围（`studio/scenarios.py` 里的 `web_search`）；检索失败时改用卡片自带的场景。设置了 `MAI_RENDER_MODEL` 时，**MAI 渲染图** 标签页把同一张截图交给 MAI-Image-2.7。工程渲染图则用 three.js 直接画 STEP 的网格，和 STEP 轮廓线用的是同一个相机，所以两者重合，全程不经过图像模型。
 4. **轨 D：概念图。** 还没有 3D 的时候，一句话先变成一张概念图（gpt-image-2.5，或可以先上网检索再画的 MAI-Image-2.6）；点 **用这张图建 3D** 就把它作为参考图附到轨 A 的请求里。
 5. **方案书。** **生成方案书** 用 python-docx 把需求、截图、工程量和 STEP 信息排成 Word 文档，再调用一次 GPT-6 写方案要点、风险和下一步。
 6. **登录与密钥。** 访客登录工坊后，所有模型调用都走服务器自己的连接。虚拟机上，后端用托管身份换取 Microsoft Entra 令牌；本机用 `az login`。浏览器拿不到任何密钥或令牌。
@@ -73,6 +75,7 @@
 | STEP（`.step`，ISO 10303） | CAD 软件之间交换模型的标准格式；把精确的 B-rep 和部件名带进 SolidWorks、NX、Creo |
 | STL、GLB（glTF） | 三角网格格式。STL 用于 3D 打印和预览；GLB 用于网页，带材质和部件树。工坊通过 STEP 导出的 GLB 来显示 STEP |
 | 工程渲染图 | 用 three.js 直接画出的 STEP 网格图片，不经过图像模型，和 STEP 对得上 |
+| 联网检索（web search） | Azure OpenAI Responses API 的 `web_search` 工具：模型检索公开网页，回答时附上来源。它由 Web IQ 提供，可能产生额外费用，数据可能被发送到 Azure 合规边界之外（[Microsoft Learn](https://learn.microsoft.com/azure/foundry/openai/how-to/web-search)） |
 | 推理强度（reasoning effort） | GPT-6 回答前思考多久：gpt-6-astra 接受 `low`、`medium`、`high`、`xhigh`。`.env.example` 把服务器默认值设为 `low`；发送按钮旁的下拉框可以按次修改 |
 | SSE（服务器推送事件） | 后端把 token、进度和心跳持续推给浏览器的通道 |
 | Bicep | Azure 用来声明资源的语言；`infra/main.bicep` 列出工坊需要的全部资源 |
@@ -81,14 +84,15 @@
 
 ## 实现效果
 
-按工作的先后顺序，四个结果：
+五个结果：
 
 1. [四条轨产出与两段讲解录屏](#结果-1四条轨产出与两段讲解录屏)：两段英文讲解录屏（预生成示例和一次实时请求），以及热管理集成模块的四条轨对比（OCCT 实体含 20 层板式换热器板片）。
 2. [更多场景](#结果-2更多场景)：覆盖 2 个行业组的 15 个场景，附带 30 份已记录的 GPT-6 回答和中英文各 15 个 CadQuery 参考脚本。
 3. [实体可以怎么看](#结果-3实体可以怎么看)：剖切平面与独显选中直接作用在 320 × 180 × 12 mm 电池水冷板 STEP 导出的 GLB 网格上。
-4. [自动化 Azure 部署、外部验证与离线检查](#结果-4自动化-azure-部署外部验证与离线检查)：`infra/up.ps1` 约 14 min 部署后，`infra/verify.ps1 -Full` 全部 10 项 HTTPS 检查通过（10 / 10），虚拟机建出中英文各 15 个 STEP 实体，另有 14 项仓库离线测试、73 个 Python 单元测试和 38 个 Node 前端测试。
+4. [自动化 Azure 部署、外部验证与离线检查](#结果-4自动化-azure-部署外部验证与离线检查)：`infra/up.ps1` 约 14 min 部署后，`infra/verify.ps1 -Full` 全部 10 项 HTTPS 检查通过（10 / 10），虚拟机建出中英文各 15 个 STEP 实体，另有 14 项仓库离线测试、88 个 Python 单元测试和 39 个 Node 前端测试。
+5. [渲染风格与装机场景](#结果-5渲染风格与装机场景)：电子膨胀阀同一张 3D 截图按 5 种渲染风格中的 4 种出图；装机场景先联网检索这类阀实际装在哪里，引用了 6 份资料。
 
-数据来源：[`studio/cache/`](studio/cache/) 中的 30 份已记录 GPT-6 回答采集于 2026 年 9 月 9–12 日；中英文各 15 个参考 CadQuery 脚本在 [`studio/cad_examples/`](studio/cad_examples/) 和 [`studio/cad_examples_en/`](studio/cad_examples_en/)；未经修饰的截图、渲染图和架构图在 [`images/`](images/)（来源与第三方许可见 [`NOTICE.md`](NOTICE.md)）；部署、验证和清理数据来自 2026 年 11 月 14 日在 `eastus2` 对 [`infra/`](infra/) 的端到端运行；three.js r160 的 SHA-256 锁定清单在 [`tools/vendor_three.py`](tools/vendor_three.py)；全部测试层——`tests/` 下的仓库离线测试和 [`studio/tests/`](studio/tests/) 下的应用测试——说明见 [`docs/TESTING_CN.md`](docs/TESTING_CN.md)。
+数据来源：[`studio/cache/`](studio/cache/) 中的 30 份已记录 GPT-6 回答采集于 2026 年 9 月 9–12 日；中英文各 15 个参考 CadQuery 脚本在 [`studio/cad_examples/`](studio/cad_examples/) 和 [`studio/cad_examples_en/`](studio/cad_examples_en/)；未经修饰的截图、渲染图和架构图在 [`images/`](images/)（来源与第三方许可见 [`NOTICE.md`](NOTICE.md)）；部署、验证和清理数据来自 2026 年 11 月 14 日在 `eastus2` 对 [`infra/`](infra/) 的端到端运行；three.js r160 的 SHA-256 锁定清单在 [`tools/vendor_three.py`](tools/vendor_three.py)；[结果 5](#结果-5渲染风格与装机场景) 的渲染风格图来自同一张 3D 截图，由 gpt-image-2.5 在 2026 年 11 月 10 日和 12 月 12–13 日生成，引用的场景和检索耗时来自 2026 年 12 月 13 日的联网检索；全部测试层——`tests/` 下的仓库离线测试和 [`studio/tests/`](studio/tests/) 下的应用测试——说明见 [`docs/TESTING_CN.md`](docs/TESTING_CN.md)。
 
 ### 结果 1：四条轨产出与两段讲解录屏
 
@@ -139,7 +143,21 @@ https://github.com/user-attachments/assets/7ee81aaa-a5f8-46e3-aae7-0410739226ed
 
 ### 结果 4：自动化 Azure 部署、外部验证与离线检查
 
-2026 年 11 月 14 日在 `eastus2` 的端到端运行中，`infra/up.ps1` 在约 14 min 内建完 AI 资源、托管身份、网络和 Ubuntu 24.04 虚拟机并安装 [`studio/`](studio/)（`THERMAL_INSTALL=PASS`，虚拟机侧 604 s：15 个中文实体 425 s、15 个英文实体 73 s，Linux OpenCascade 7.9.3 下 `no_edge_break=nb_thermal`）。随后 `infra/verify.ps1 -Full` 在约 2 min 内通过全部 10 项公网 HTTPS 检查（含实时 **生成 STEP** 与一张 `gpt-image-2.5-sunburst` 概念图；[提交 `ebc1f61e` 中的 `verify.json`](https://github.com/david-xinyuwei/david-share/blob/ebc1f61e674ff61f618209369902da7c37691b15/Agents/Thermal-3D-Modeling-Studio/evidence/deploy-20261114/verify.json) 记录为 2.1 min），`infra/down.ps1` 在约 4 min 内删完资源组并清除软删除 AI 资源。完整命令日志与参数见[操作步骤](#操作步骤)；七层测试分别查什么（`tests/` 下 14 项仓库离线测试、73 个 Python 单元测试、38 个 Node 前端测试、15 个 OCCT 构建、23 步浏览器检查、15 张工程渲染图及在线部署检查）见 [docs/TESTING_CN.md](docs/TESTING_CN.md)，第三方许可和图片来源见 [NOTICE.md](NOTICE.md)。
+2026 年 11 月 14 日在 `eastus2` 的端到端运行中，`infra/up.ps1` 在约 14 min 内建完 AI 资源、托管身份、网络和 Ubuntu 24.04 虚拟机并安装 [`studio/`](studio/)（`THERMAL_INSTALL=PASS`，虚拟机侧 604 s：15 个中文实体 425 s、15 个英文实体 73 s，Linux OpenCascade 7.9.3 下 `no_edge_break=nb_thermal`）。随后 `infra/verify.ps1 -Full` 在约 2 min 内通过全部 10 项公网 HTTPS 检查（含实时 **生成 STEP** 与一张 `gpt-image-2.5-sunburst` 概念图；[提交 `ebc1f61e` 中的 `verify.json`](https://github.com/david-xinyuwei/david-share/blob/ebc1f61e674ff61f618209369902da7c37691b15/Agents/Thermal-3D-Modeling-Studio/evidence/deploy-20261114/verify.json) 记录为 2.1 min），`infra/down.ps1` 在约 4 min 内删完资源组并清除软删除 AI 资源。完整命令日志与参数见[操作步骤](#操作步骤)；七层测试分别查什么（`tests/` 下 14 项仓库离线测试、88 个 Python 单元测试、39 个 Node 前端测试、15 个 OCCT 构建、23 步浏览器检查、15 张工程渲染图及在线部署检查）见 [docs/TESTING_CN.md](docs/TESTING_CN.md)，第三方许可和图片来源见 [NOTICE.md](NOTICE.md)。
+
+### 结果 5：渲染风格与装机场景
+
+**生成渲染图** 把一张 WebGL 截图按旁边选的 **风格** 画成图片。下面四张来自电子膨胀阀的同一张 3D 截图，都是用 gpt-image-2.5 通过工坊自己的渲染链路（`pregen_render_styles.py`）生成的；这个阀没有预生成爆炸图。
+
+| 工作室产品图 | 展会灯光 |
+|---|---|
+| <img src="images/render-style-exv-studio.jpg" width="440" alt="gpt-image-2.5 画的电子膨胀阀工作室产品图：顶部是带插头的黑色电机壳，黄铜阀体，侧面是铜进口管，底部是铜出口管，浅灰色背景。"> | <img src="images/render-style-exv-exhibition.jpg" width="440" alt="同一个阀放在深色展台上，蓝色舞台光。"> |
+
+| 剖切示意 | 装车 / 装机场景 |
+|---|---|
+| <img src="images/render-style-exv-section.jpg" width="440" alt="白底剖切示意：阀体纵向剖开，露出阀针和阀座，制冷剂通道涂成蓝色，两根铜管也剖开。"> | <img src="images/render-style-exv-installed.jpg" width="440" alt="装机场景：阀竖直装在打开的空调室内机机柜里，左边是带铜 U 形弯头的翅片蒸发器，右边包保温棉的铜管接入侧面接口，底部出口接分液器分出多根细铜管，控制板的线束接到电机壳。"> |
+
+固定写死的场景文字不可能知道每种零件装在哪里，所以装机场景这张图先做了一次联网检索。检索返回下面这段场景（原文是英文，这里是中文译文），写进了图像提示词：「在分体式空调室内机的检修面板后面，黄铜膨胀阀竖直立在带翅片的蒸发器盘管旁边，下方是冷凝水盘。铜液管接入侧面接口。底部出口接分液器，分液器的细铜管分别连到盘管各回路。一束线缆把阀顶部的黑色步进电机壳连到室内机的控制板。」检索引用了 6 份空调设备的维修手册和产品资料，工坊把它们列在提示词下面。场景仍然由图像模型绘制，只说明零件装在哪里，不对应某一款具体产品。2026 年 12 月 13 日实测，用 gpt-6-astra 或 gpt-6.2-astra 时，每张卡片第一次检索用了 6 到 49 s；工坊运行期间会记住这张卡片的检索结果。
 
 ### 耗时与费用
 
@@ -172,6 +190,7 @@ https://github.com/user-attachments/assets/7ee81aaa-a5f8-46e3-aae7-0410739226ed
 
 - 一个能创建资源组、能分配角色的 Azure 订阅：所有者（Owner），或参与者（Contributor）加基于角色的访问控制管理员（Role Based Access Control Administrator）。模板要给虚拟机的身份在模型资源上分配一个角色。
 - 该区域的配额：`gpt-6-astra` 每分钟 100K token（Global Standard 或 Data Zone Standard，`up.ps1` 选有空余配额的那种），`gpt-image-2.5-sunburst` 2 个单位（或者加 `-SkipImageModel`，这样轨 C、轨 D 不可用），以及虚拟机要用的 4 个 vCPU。`up.ps1` 在创建任何资源之前先检查这三项。
+- **装车 / 装机场景** 用 GPT-6 部署上的 `web_search` 工具：不需要配额，但 Web IQ 可能产生额外费用；管理员可以在订阅级别关掉这个工具，关掉后渲染改用卡片自带的场景。检索已用 gpt-6-astra 和 gpt-6.2-astra 测试过。
 - Azure CLI（已用 2.92.0 测试；Bicep 第一次用时自动安装）、PowerShell 7.3 及以上（已用 7.7.0 测试），以及 OpenSSH 客户端里的 `ssh-keygen`，用来生成虚拟机的密钥对。已在 Windows 11 上测试（版本记录在[提交 `ebc1f61e` 中的 `docs/TESTING_CN.md`](https://github.com/david-xinyuwei/david-share/blob/ebc1f61e674ff61f618209369902da7c37691b15/Agents/Thermal-3D-Modeling-Studio/docs/TESTING_CN.md#部署记录)）；脚本里没有只能在 Windows 上用的命令，但没有在 macOS 和 Linux 上测试过。
 - 本机不需要别的：虚拟机自己从本仓库下载工坊，所有构建都在虚拟机上完成。
 
@@ -302,6 +321,7 @@ PASS  concept image (gpt-image)          {"png_bytes":1408063,"latency_s":13.6,"
 2. 点一张场景卡片。徽标先显示 **预生成示例**，参考实体出现后变成 **预生成 B-rep 实体（与 STEP 一致）**；来源栏写着「当前模型：预生成示例（本次未调用 GPT-6）」：已记录的 GPT-6 回答和参考 STEP 实体直接打开，不调用模型。
 3. 点 **实时调用 GPT-6**。回答返回后，来源栏换成本次实时请求的 ID。要等多久取决于页面上选的推理强度：`low`（默认，来自 `.env.example`）、`medium`、`high` 或 `xhigh`，这是 gpt-6-astra 接受的取值，它不支持 `none`。如果部署拒绝所选取值，工坊改发部署接受的下一档，来源栏显示实际使用的取值。实时生成一页要几分钟。
 4. 点 **生成 STEP**。「CAD 实体」页显示尝试次数、OCCT 耗时和 B-rep 数据，可以下载 STEP、STL 和 CadQuery 脚本。
+5. 在 **渲染图** 标签页选好 **风格**，点 **生成渲染图**。选 **装车 / 装机场景** 时，进度行先显示「联网检索这类零件的真实应用场景（Responses API · web_search）…」，再显示找到的场景和来源；点 **查看提示词**，会在发给 gpt-image-2.5 的提示词下面再看到它们。
 
 虚拟机开着就计费。`az vm deallocate -g <资源组> -n thermal-vm` 停止计算资源的计费，`az vm start` 再启动，地址不变，工坊自动启动。模型部署按 token 计费，工坊空闲时模型侧不产生费用。
 

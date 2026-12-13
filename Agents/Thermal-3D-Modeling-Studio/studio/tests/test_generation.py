@@ -755,6 +755,25 @@ class RenderTests(unittest.IsolatedAsyncioTestCase):
             self.assertEqual((app.RenderBody(image=self.PNG, quality=q).quality, app.ConceptBody(prompt="a valve", quality=q).quality), (q, q))
         self.assertIn("xhigh", app.RENDER_QUALITIES); self.assertIn("max", app.RENDER_QUALITIES); self.assertIn("2048x1152", app.RENDER_SIZES)
 
+    def test_installed_and_section_scene_follow_the_card(self):
+        """2026-12-13: the generic 「装车 / 装机场景」 text put an air-conditioner EXV under a car; each card now names its own scene."""
+        def prompt(sid, style):
+            return app.render_prompt(app.RenderBody(image=self.PNG, scenario_id=sid, style=style))
+        exv = prompt("exv", "installed")
+        self.assertIn("outdoor unit of a residential split air conditioner", exv); self.assertNotIn("vehicle underbody", exv)
+        self.assertIn("thin-and-light laptop", prompt("nb_thermal", "installed"))
+        self.assertIn("data-centre rack", prompt("aidc", "installed"))
+        self.assertIn("draw no blue coolant passages", prompt("nb_thermal", "section"))
+        self.assertIn("never copper-coloured", prompt("coldplate", "exploded"))
+        generic = prompt(None, "installed")
+        self.assertIn("Never place a part under a vehicle floor", generic)
+        self.assertEqual(prompt("drawing2d", "installed"), generic)                         # a 2D upload can be any part
+        self.assertEqual(prompt("exv", "studio"), prompt(None, "studio"))                   # studio presets keep their stored prompt
+        for sid in ("coldplate", "mchx", "exv", "aidc", "fourway", "module", "thermal_sim", "aps", "vehicle_tms", "cdu",
+                    "nb_thermal", "nb_chassis_mold", "nb_assembly_line", "nb_packing"):
+            self.assertLessEqual(len(prompt(sid, "installed")), 3900, sid)
+        self.assertFalse(any("render_scene" in s for s in app.public_scenarios()))           # scene texts stay on the server
+
     async def test_render_stream_uses_image_edit_with_snapshot_and_reports_provenance(self):
         edit = AsyncMock(return_value=SimpleNamespace(data=[SimpleNamespace(b64_json="QUJD", revised_prompt=None)], usage=SimpleNamespace(model_dump=lambda: {"total_tokens": 739, "input_tokens": 300, "output_tokens": 439})))
         client = SimpleNamespace(images=SimpleNamespace(edit=edit), close=AsyncMock())
@@ -811,6 +830,149 @@ class RenderTests(unittest.IsolatedAsyncioTestCase):
         with self.assertRaises(app.HTTPException) as ctx:
             await app.cached_render("coldplate", SimpleNamespace(cookies={}))
         self.assertEqual(ctx.exception.status_code, 401)
+
+    async def test_pre_generated_render_styles(self):
+        """render_<style>.{png,json} (pregen_render_styles.py) next to the studio preset: listed in `styles`, served by ?style=,
+        engineering kept (same camera), studio-fitted STEP lines not reused; a style without both files is neither listed nor served."""
+        request = SimpleNamespace(cookies={app.COOKIE: app.make_session("test-user")})
+        png, other = b"\x89PNG\r\n\x1a\n" + b"\x00" * 64, b"\x89PNG\r\n\x1a\n" + b"\x01" * 64
+        meta = {"render_id": "studio000001", "style": "studio", "base": "snapshot", "size": "2048x1152", "quality": "max", "latency_s": 70.0}
+        with tempfile.TemporaryDirectory() as tmp, patch.object(app, "RENDER_CACHE_DIR", Path(tmp)):
+            d = Path(tmp) / "coldplate"; d.mkdir()
+            (d / "render.png").write_bytes(png); (d / "meta.json").write_text(json.dumps(meta), encoding="utf-8")
+            (d / "cad_lines.png").write_bytes(png); (d / "cad_overlay.json").write_text(json.dumps({"fit": "uniform"}), encoding="utf-8")
+            (d / "engineering.png").write_bytes(png); (d / "engineering_lines.png").write_bytes(png)
+            (d / "engineering.json").write_text(json.dumps({"size": [2048, 1152]}), encoding="utf-8")
+            self.assertEqual(json.loads((await app.cached_render("coldplate", request)).body)["styles"], ["studio"])
+            (d / "render_installed.png").write_bytes(other)
+            (d / "render_installed.json").write_text(json.dumps({**meta, "render_id": "inst00000001", "style": "installed", "latency_s": 66.4}), encoding="utf-8")
+            (d / "render_section.png").write_bytes(other)   # no JSON yet → not offered
+            studio = json.loads((await app.cached_render("coldplate", request)).body)
+            self.assertEqual((studio["style"], studio["styles"]), ("studio", ["studio", "installed"]))
+            self.assertIsNotNone(studio["cad_overlay"])
+            data = json.loads((await app.cached_render("coldplate", request, style="installed")).body)
+            self.assertEqual((data["source"], data["style"], data["render_id"], data["latency_s"]), ("pre_generated", "installed", "inst00000001", 66.4))
+            self.assertEqual(data["image"], "data:image/png;base64," + __import__("base64").b64encode(other).decode())
+            self.assertIsNone(data["cad_overlay"])                           # fitted on the studio picture only
+            self.assertEqual(data["engineering"]["size"], [2048, 1152])     # same snapshot camera
+            self.assertEqual(data["styles"], ["studio", "installed"])
+            for bad in ("section", "nonsense", "../meta"):
+                with self.assertRaises(app.HTTPException) as ctx:
+                    await app.cached_render("coldplate", request, style=bad)
+                self.assertEqual(ctx.exception.status_code, 404)
+
+    async def test_installed_render_searches_the_web_first(self):
+        """2026-12-13: 「装车 / 装机场景」 asks a web search (Responses API web_search) where the part is really installed and draws
+        that; the search runs once per card, its sources reach the browser, and a failed search falls back to the card's scene."""
+        reply = {"output": [
+            {"type": "web_search_call", "action": {"type": "search", "query": "outdoor unit electronic expansion valve",
+                                                   "sources": [{"type": "url", "url": "https://example.org/manual.pdf"}]}},
+            {"type": "message", "content": [{"type": "output_text", "text": "Inside a split-system outdoor unit the valve stands upright beside "
+                                             "the compressor. ([example.org](https://example.org/manual.pdf))",
+                                             "annotations": [{"type": "url_citation", "url": "https://example.org/manual.pdf", "title": "Service manual"}]}]}],
+            "tool_usage": {"web_search": {"num_requests": 1}}}
+        calls = []
+
+        async def create(**kw):
+            calls.append(kw); return SimpleNamespace(model_dump=lambda: reply)
+        fake = SimpleNamespace(responses=SimpleNamespace(create=create), close=AsyncMock())
+        edit = AsyncMock(return_value=SimpleNamespace(data=[SimpleNamespace(b64_json="QUJD", revised_prompt=None)], usage=None))
+        image_client = SimpleNamespace(images=SimpleNamespace(edit=edit), close=AsyncMock())
+        png = "data:image/png;base64," + __import__("base64").b64encode(b"\x89PNG\r\n\x1a\n" + b"\x00" * 200).decode()
+        body = app.RenderBody(image=png, scenario_id="exv", style="installed", summary="brass valve")
+        conn = SimpleNamespace(source="host", host="h", client=AsyncMock(return_value=image_client))
+        with tempfile.TemporaryDirectory() as tmp, patch.object(app, "RENDER_CACHE_DIR", Path(tmp)), patch.dict(app._web_contexts, clear=True), \
+                patch.object(app.ModelConnection, "client", AsyncMock(return_value=fake)), patch.object(app, "AOAI_IMAGE_DEPLOYMENT", "img"):
+            blocks = [b async for b in app.run_render(body, conn)]
+            blocks2 = [b async for b in app.run_render(body, conn)]
+        events = [json.loads(b.split("\n")[1][6:]) for b in blocks if b.startswith("event: search")]
+        self.assertEqual([e["status"] for e in events], ["start", "done"])
+        done = json.loads(blocks[-1].split("\n")[1][6:])
+        ctx = done["web_context"]
+        self.assertEqual(ctx["text"], "Inside a split-system outdoor unit the valve stands upright beside the compressor.")   # citation stripped
+        self.assertEqual(ctx["sources"], [{"title": "Service manual", "url": "https://example.org/manual.pdf"}])
+        self.assertIn("as found by a web search: Inside a split-system outdoor unit", done["prompt_used"])
+        self.assertNotIn("residential split air conditioner with the side panel removed", done["prompt_used"])      # card text not used
+        self.assertEqual(calls[0]["tools"], [{"type": "web_search"}]); self.assertIn("Electronic Expansion Valve", calls[0]["input"])
+        self.assertEqual(calls[0]["tool_choice"], "required")   # round 1: two cards were answered without any search
+        self.assertEqual(len(calls), 1)                                                                          # second render: cached
+        self.assertEqual(json.loads(blocks2[-1].split("\n")[1][6:])["web_context"]["cached"], "memory")
+        # a failed search: reported, the render still runs with the card's own scene
+        with patch.dict(app._web_contexts, clear=True), patch.object(app, "preset_web_context", return_value=None), \
+                patch.object(app.ModelConnection, "client", AsyncMock(side_effect=RuntimeError("blocked"))), patch.object(app, "AOAI_IMAGE_DEPLOYMENT", "img"):
+            blocks3 = [b async for b in app.run_render(body, conn)]
+        failed = [json.loads(b.split("\n")[1][6:]) for b in blocks3 if b.startswith("event: search")][-1]
+        self.assertEqual(failed["status"], "failed")
+        done3 = json.loads(blocks3[-1].split("\n")[1][6:])
+        self.assertIsNone(done3["web_context"]); self.assertIn("residential split air conditioner", done3["prompt_used"])
+        # studio renders do not search
+        with patch.dict(app._web_contexts, clear=True), patch.object(app.ModelConnection, "client", AsyncMock(side_effect=AssertionError("no search"))), \
+                patch.object(app, "AOAI_IMAGE_DEPLOYMENT", "img"):
+            blocks4 = [b async for b in app.run_render(body.model_copy(update={"style": "studio"}), conn)]
+        self.assertFalse(any(b.startswith("event: search") for b in blocks4))
+
+    async def test_notebook_cards_search_with_their_own_settings(self):
+        """2026-12-13 round 1: the notebook cards cited dell.com, and the mould card searched the laptop lid, so its picture put
+        the mould inside a laptop. Notebook cards search the sites in MAKER_SOURCES; the mould card blocks laptop brands and asks where
+        such a mould works. The settings stay on the server."""
+        reply = {"output": [{"type": "web_search_call", "action": {"type": "search", "query": "q", "sources": []}},
+                            {"type": "message", "content": [{"type": "output_text", "text": "A scene.", "annotations": []}]}]}
+        calls = []
+
+        async def create(**kw):
+            calls.append(kw); return SimpleNamespace(model_dump=lambda: reply)
+        fake = SimpleNamespace(responses=SimpleNamespace(create=create), close=AsyncMock())
+        with patch.dict(app._web_contexts, clear=True), patch.object(app, "preset_web_context", return_value=None), \
+                patch.object(app.ModelConnection, "client", AsyncMock(return_value=fake)):
+            for sid in ("nb_thermal", "nb_assembly_line", "nb_packing", "nb_chassis_mold", "exv"):
+                await app.find_web_context(sid, "summary")
+        tools = {sid: c["tools"][0] for sid, c in zip(("nb_thermal", "nb_assembly_line", "nb_packing", "nb_chassis_mold", "exv"), calls)}
+        for sid in ("nb_thermal", "nb_assembly_line", "nb_packing"):
+            self.assertEqual(tools[sid], {"type": "web_search", **({"filters": app.scenario_card(sid)["web_search"]} if app.scenario_card(sid)["web_search"] else {})})
+        self.assertIn("dell.com", tools["nb_chassis_mold"]["filters"]["blocked_domains"])
+        self.assertFalse(set(tools["nb_chassis_mold"]["filters"]["blocked_domains"])
+                         & set(app.scenario_card("nb_thermal")["web_search"].get("allowed_domains", [])))
+        self.assertIn("where such a mould works in production", calls[3]["input"])
+        self.assertEqual(tools["exv"], {"type": "web_search"})
+        self.assertTrue(all(c["tool_choice"] == "required" for c in calls))
+        self.assertFalse(any("web_search" in s for s in app.public_scenarios()))
+
+    def test_preset_search_result_is_reused(self):
+        with tempfile.TemporaryDirectory() as tmp, patch.object(app, "RENDER_CACHE_DIR", Path(tmp)):
+            d = Path(tmp) / "exv"; d.mkdir()
+            (d / "render.png").write_bytes(b"\x89PNG"); (d / "meta.json").write_text("{}", encoding="utf-8")
+            (d / "render_installed.json").write_text(json.dumps({"web_context": {"text": "reviewed scene", "sources": []}}), encoding="utf-8")
+            self.assertEqual(app.preset_web_context("exv"), {"text": "reviewed scene", "sources": [], "cached": "preset"})
+            self.assertIsNone(app.preset_web_context("mchx"))
+        self.assertEqual(app.clean_web_text("A valve ([s](https://x.y/z)) sits [here](https://a.b) https://c.d end."), "A valve sits here end.")
+
+    async def test_schedule_card_has_no_section_exploded_or_installed_style(self):
+        """2026-12-13: an 「装车 / 装机场景」 of the APS schedule chart is always made up, so the card switches those styles off:
+        the browser gets the list, a leftover preset file is neither listed nor served, and a live render request is refused."""
+        aps = next(s for s in app.public_scenarios() if s["id"] == "aps")
+        self.assertEqual(aps["render_styles_off"], ["section", "exploded", "installed"])
+        self.assertFalse(any(s.get("render_styles_off") for s in app.public_scenarios() if s["id"] != "aps"))
+        request = SimpleNamespace(cookies={app.COOKIE: app.make_session("test-user")}, headers={})
+        png = b"\x89PNG\r\n\x1a\n" + b"\x00" * 64
+        meta = {"render_id": "studio000001", "style": "studio", "size": "2048x1152", "quality": "max"}
+        with tempfile.TemporaryDirectory() as tmp, patch.object(app, "RENDER_CACHE_DIR", Path(tmp)):
+            d = Path(tmp) / "aps"; d.mkdir()
+            (d / "render.png").write_bytes(png); (d / "meta.json").write_text(json.dumps(meta), encoding="utf-8")
+            for st in ("exhibition", "installed", "section"):
+                (d / f"render_{st}.png").write_bytes(png)
+                (d / f"render_{st}.json").write_text(json.dumps({**meta, "style": st}), encoding="utf-8")
+            self.assertEqual(json.loads((await app.cached_render("aps", request)).body)["styles"], ["studio", "exhibition"])
+            for st in ("installed", "section"):
+                with self.assertRaises(app.HTTPException) as ctx:
+                    await app.cached_render("aps", request, style=st)
+                self.assertEqual(ctx.exception.status_code, 404)
+        for endpoint in (app.render, app.render_mai):
+            for st in ("installed", "section", "exploded"):
+                with self.assertRaises(app.HTTPException) as ctx:
+                    await endpoint(app.RenderBody(image=self.PNG, scenario_id="aps", style=st), request)
+                self.assertEqual(ctx.exception.status_code, 400)
+        app.check_render_style(app.RenderBody(image=self.PNG, scenario_id="aps", style="exhibition"))     # allowed
+        app.check_render_style(app.RenderBody(image=self.PNG, scenario_id="exv", style="installed"))      # other cards keep it
 
     async def test_render_without_deployment_or_with_bad_png_is_an_error_event(self):
         with patch.object(app, "AOAI_IMAGE_DEPLOYMENT", ""):
@@ -907,6 +1069,102 @@ class ConceptTests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual((gen_kw["json"]["width"], gen_kw["json"]["height"]), app.mai_dims("1792x1024"))
         self.assertTrue(edit_url.endswith("/mai/v1/images/edits")); self.assertIn("data", edit_kw); self.assertNotIn("json", edit_kw)
         self.assertEqual(usage_edit["total_tokens"], 1058)
+
+
+class MaiRenderTests(unittest.IsolatedAsyncioTestCase):
+    PNG = RenderTests.PNG
+
+    def fakes(self):
+        class FakeForm:
+            def __init__(self): self.fields = []
+            def add_field(self, name, value, **kw): self.fields.append((name, value))
+
+        class FakeResp:
+            status = 200
+            async def text(self): return json.dumps({"data": [{"b64_json": "TUFJ"}], "usage": {"num_output_tokens": 2304, "num_input_text_tokens": 350, "num_input_image_tokens": 511}})
+            async def __aenter__(self): return self
+            async def __aexit__(self, *a): return False
+
+        calls = []
+
+        class FakeSession:
+            def __init__(self, *a, **k): pass
+            async def __aenter__(self): return self
+            async def __aexit__(self, *a): return False
+            def post(self, url, **kw): calls.append((url, kw)); return FakeResp()
+        return FakeForm, FakeSession, calls
+
+    async def test_mai_render_is_a_multipart_edit_of_the_snapshot_at_the_chosen_size(self):
+        FakeForm, FakeSession, calls = self.fakes()
+        body = app.RenderBody(image=self.PNG, summary="Aluminium cold plate", style="studio", size="2048x1152", quality="max")
+        with patch.object(app, "MAI_ENDPOINT", "https://mai.services.ai.azure.com"), patch.object(app, "MAI_API_KEY", "k"), \
+                patch.object(app, "MAI_RENDER_MODEL", "MAI-Image-2.7"), patch.object(app.aiohttp, "FormData", FakeForm), \
+                patch.object(app.aiohttp, "ClientSession", FakeSession):
+            blocks = [b async for b in app.run_render_mai(body)]
+            _ = await app.mai_generate("edit", "1024x1024", False, b"\x89PNGfake")   # the 轨 D call keeps its request
+        events = [(b.split("\n")[0][7:], json.loads(b.split("\n")[1][6:])) for b in blocks]
+        self.assertEqual(events[0][0], "start"); self.assertEqual((events[0][1]["model"], events[0][1]["provider"], events[0][1]["key_source"]), ("MAI-Image-2.7", "mai", "host"))
+        name, done = events[-1]
+        self.assertEqual(name, "done")
+        self.assertEqual((done["provider"], done["model"], done["size"], done["quality"], done["image"]), ("mai", "MAI-Image-2.7", "2048x1152", None, "data:image/png;base64,TUFJ"))
+        self.assertEqual(done["prompt_used"], app.render_prompt(body))     # the same prompt the gpt-image path sends
+        self.assertEqual(done["usage"]["total_tokens"], 3165)
+        url, kw = calls[0]
+        self.assertTrue(url.endswith("/mai/v1/images/edits"))
+        fields = dict(kw["data"].fields)
+        self.assertEqual([n for n, _ in kw["data"].fields], ["model", "prompt", "web_grounding", "width", "height", "image"])
+        self.assertEqual((fields["model"], fields["width"], fields["height"], fields["web_grounding"]), ("MAI-Image-2.7", "2048", "1152", "false"))
+        self.assertEqual(fields["prompt"], app.render_prompt(body)); self.assertTrue(fields["image"].startswith(b"\x89PNG"))
+        concept = dict(calls[1][1]["data"].fields)
+        self.assertEqual([n for n, _ in calls[1][1]["data"].fields], ["model", "prompt", "web_grounding", "image"]); self.assertEqual(concept["model"], app.MAI_MODEL)
+
+    async def test_mai_render_unconfigured_or_bad_png_is_an_error_event(self):
+        with patch.object(app, "MAI_ENDPOINT", "https://mai.services.ai.azure.com"), patch.object(app, "MAI_RENDER_MODEL", ""):
+            blocks = [b async for b in app.run_render_mai(app.RenderBody(image=self.PNG))]
+            self.assertFalse(app.mai_render_enabled())
+        self.assertTrue(blocks[-1].startswith("event: error")); self.assertIn("MAI_RENDER_MODEL", blocks[-1])
+        not_png = "data:image/png;base64," + __import__("base64").b64encode(b"GIF89a" + b"\x00" * 200).decode()
+        with patch.object(app, "MAI_ENDPOINT", "https://mai.services.ai.azure.com"), patch.object(app, "MAI_RENDER_MODEL", "MAI-Image-2.7"):
+            blocks = [b async for b in app.run_render_mai(app.RenderBody(image=not_png))]
+        self.assertTrue(blocks[-1].startswith("event: error")); self.assertIn("PNG", blocks[-1])
+
+    async def test_pre_generated_mai_render_is_served_next_to_the_gpt_image_one(self):
+        request = SimpleNamespace(cookies={app.COOKIE: app.make_session("test-user")})
+        b64 = lambda raw: "data:image/png;base64," + __import__("base64").b64encode(raw).decode()
+        gpt_png, mai_png = b"\x89PNG\r\n\x1a\n" + b"\x01" * 64, b"\x89PNG\r\n\x1a\n" + b"\x02" * 64
+        gpt_meta = {"render_id": "abc123def456", "style": "studio", "size": "2048x1152", "quality": "max", "model": "gpt-image-2.5-sunburst", "latency_s": 72.4}
+        mai_meta = {"render_id": "fed654cba321", "style": "studio", "size": "2048x1152", "quality": None, "model": "MAI-Image-2.7", "latency_s": 30.9,
+                    "source": "live", "endpoint_host": "internal.example"}
+        with tempfile.TemporaryDirectory() as tmp, patch.object(app, "RENDER_CACHE_DIR", Path(tmp)):
+            d = Path(tmp) / "coldplate"; d.mkdir()
+            (d / "render.png").write_bytes(gpt_png); (d / "meta.json").write_text(json.dumps(gpt_meta), encoding="utf-8")
+            self.assertEqual(app.render_mai_cached_ids(), [])
+            with self.assertRaises(app.HTTPException) as ctx:
+                await app.cached_render_mai("coldplate", request)
+            self.assertEqual(ctx.exception.status_code, 404)
+            (d / "render_mai.png").write_bytes(mai_png); (d / "render_mai.json").write_text(json.dumps(mai_meta), encoding="utf-8")
+            self.assertEqual(app.render_mai_cached_ids(), ["coldplate"])
+            data = json.loads((await app.cached_render_mai("coldplate", request)).body)
+            self.assertEqual((data["provider"], data["source"], data["model"], data["quality"], data["image"]), ("mai", "pre_generated", "MAI-Image-2.7", None, b64(mai_png)))
+            self.assertNotIn("endpoint_host", data); self.assertIsNone(data["cad_overlay"])
+            (d / "cad_lines_mai.png").write_bytes(mai_png); (d / "cad_overlay_mai.json").write_text(json.dumps({"fit": "uniform", "iou_pct": 86.8}), encoding="utf-8")
+            ov = json.loads((await app.cached_render_mai("coldplate", request)).body)["cad_overlay"]
+            self.assertEqual((ov["iou_pct"], ov["lines"]), (86.8, b64(mai_png)))
+            gpt = json.loads((await app.cached_render("coldplate", request)).body)   # the gpt-image preset is served as before
+            self.assertEqual((gpt["model"], gpt["image"], gpt["cad_overlay"]), ("gpt-image-2.5-sunburst", b64(gpt_png), None)); self.assertNotIn("provider", gpt)
+            e = Path(tmp) / "exv"; e.mkdir()                                        # MAI files without the gpt-image preset: not listed
+            (e / "render_mai.png").write_bytes(mai_png); (e / "render_mai.json").write_text(json.dumps(mai_meta), encoding="utf-8")
+            self.assertEqual(app.render_mai_cached_ids(), ["coldplate"])
+            with self.assertRaises(app.HTTPException):
+                await app.cached_render_mai("exv", request)
+            with patch.object(app, "MAI_ENDPOINT", "https://mai.services.ai.azure.com"), patch.object(app, "MAI_RENDER_MODEL", "MAI-Image-2.7"):
+                me = await app.me(request)
+            self.assertEqual((me["render_mai_model"], me["render_mai_cached"]), ("MAI-Image-2.7", ["coldplate"]))
+            with patch.object(app, "MAI_RENDER_MODEL", ""):
+                self.assertIsNone((await app.me(request))["render_mai_model"])
+        with self.assertRaises(app.HTTPException) as ctx:
+            await app.cached_render_mai("coldplate", SimpleNamespace(cookies={}))
+        self.assertEqual(ctx.exception.status_code, 401)
 
 
 if __name__ == "__main__":

@@ -37,8 +37,9 @@ from openai import APIError, AsyncOpenAI, BadRequestError
 from pydantic import BaseModel, Field, field_validator, model_validator
 
 import cad_runner
-from scenarios import DEFAULT_INDUSTRY, normalize_lang, public_industries, public_scenarios, system_prompt_for
-from proposal import ProposalPayload, build_proposal_docx, proposal_filename
+from scenarios import (DEFAULT_INDUSTRY, normalize_lang, public_industries, public_scenarios, render_scene_for, render_style_off,
+                       scenario_card, system_prompt_for)
+from proposal import ProposalPayload, build_proposal_docx, model_label, proposal_filename
 
 logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(name)s: %(message)s")
 for noisy in ("azure", "azure.core.pipeline.policies.http_logging_policy", "azure.identity", "httpx", "httpx2", "openai"):
@@ -90,6 +91,9 @@ MAX_RENDER_INPUT_CHARS = 11_500_000  # ≈ 8 MB PNG as base64
 MAI_ENDPOINT = os.getenv("MAI_ENDPOINT", "").rstrip("/")
 MAI_API_KEY = os.getenv("MAI_API_KEY", "").strip() or None
 MAI_MODEL = os.getenv("MAI_MODEL", "MAI-Image-2.6").strip()
+# 轨 C, second render model on the same MAI_ENDPOINT resource (multipart edits with width/height). Empty → gpt-image only.
+# MAI-Image-2.7 (2026-11-19): 2048x1152 accepted, at most 4,194,304 pixels, no quality tier (a `quality` field is ignored).
+MAI_RENDER_MODEL = os.getenv("MAI_RENDER_MODEL", "").strip()
 # Public HTTPS front (nginx + Let's Encrypt). When set, plain-HTTP requests that did not come through the TLS proxy are
 # redirected there (308), so the old http://host:3005 links keep working but nothing sensitive travels in clear text.
 PUBLIC_BASE_URL = os.getenv("PUBLIC_BASE_URL", "").strip().rstrip("/")
@@ -105,6 +109,8 @@ AOAI_PREDICTED_OUTPUTS = os.getenv("AOAI_PREDICTED_OUTPUTS", "0").strip().lower(
 CAD_TIMEOUT_S = int(os.getenv("CAD_TIMEOUT_S", "150"))
 CAD_MAX_ATTEMPTS = int(os.getenv("CAD_MAX_ATTEMPTS", "3"))
 CAD_KEEP_JOBS = int(os.getenv("CAD_KEEP_JOBS", "40"))
+# Reasoning + script tokens of one CAD call. 12000 ran out at effort high on 2026-12-12 (mchx, 230 s); ~52 tok/s keeps 24000 < 600 s.
+CAD_MAX_TOKENS = int(os.getenv("CAD_MAX_TOKENS", "24000"))
 CAD_AVAILABLE = importlib.util.find_spec("cadquery") is not None
 
 PORTAL_USERNAME = os.getenv("PORTAL_USERNAME", "studio")
@@ -495,6 +501,8 @@ async def me(request: Request):
         "concept_providers": [p for p, on in (("gpt-image", bool(AOAI_IMAGE_DEPLOYMENT)), ("mai", mai_enabled())) if on],
         "mai_model": MAI_MODEL if mai_enabled() else None,
         "mai_edits": mai_enabled(),   # MAI-Image-2.6 also refines (multipart edits) — verified 2026-09-11
+        "render_mai_model": MAI_RENDER_MODEL if mai_render_enabled() else None,
+        "render_mai_cached": render_mai_cached_ids(),
     }
 
 
@@ -1001,11 +1009,22 @@ def prune_cad_jobs(keep: int) -> None:
         shutil.rmtree(old, ignore_errors=True)
 
 
+class CadBudgetExhausted(ValueError):
+    """finish_reason=length: reasoning and script did not fit CAD_MAX_TOKENS. args[0] = the effort that was sent."""
+
+
+def lower_effort(effort: str | None) -> str:
+    """The next cheaper effort the deployment supports; the cheapest stays."""
+    if effort not in supported_efforts:
+        return supported_efforts[0]
+    return supported_efforts[max(supported_efforts.index(effort) - 1, 0)]
+
+
 async def cad_model_call(messages: list[dict[str, Any]], effort: str | None = None, conn: ModelConnection | None = None) -> tuple[str, dict[str, Any]]:
     conn = conn or host_connection()
     client = await conn.client()
     try:
-        kwargs: dict[str, Any] = {"model": conn.deployment, "messages": messages, "max_completion_tokens": 12000}
+        kwargs: dict[str, Any] = {"model": conn.deployment, "messages": messages, "max_completion_tokens": CAD_MAX_TOKENS}
         if effort:
             kwargs["reasoning_effort"] = effort
         try:
@@ -1015,6 +1034,8 @@ async def cad_model_call(messages: list[dict[str, Any]], effort: str | None = No
                 raise
             resp = await client.chat.completions.create(**kwargs)
         choice = resp.choices[0]
+        if choice.finish_reason == "length":
+            raise CadBudgetExhausted(kwargs.get("reasoning_effort"))
         if choice.finish_reason != "stop":
             raise ValueError(f"模型输出未正常完成（finish_reason={choice.finish_reason}）")
         usage = resp.usage.model_dump() if resp.usage else {}
@@ -1034,6 +1055,9 @@ async def run_cad(body: CadBody, conn: ModelConnection | None = None) -> AsyncIt
     yield sse("start", {"job_id": job_id, "model": conn.deployment, "source": "live", "max_attempts": CAD_MAX_ATTEMPTS, "reasoning_effort": effort,
                         "key_source": conn.source, "endpoint_host": conn.host})
     attempts: list[dict[str, Any]] = []
+    last_error = ""
+    tried = 0
+    lowered_from: str | None = None          # effort of the first attempt that ran out of CAD_MAX_TOKENS
     en = normalize_lang(body.lang) == "en"
     slot = False
     procs: list[subprocess.Popen] = []       # OCCT children of this job (killed if the client goes away)
@@ -1049,19 +1073,35 @@ async def run_cad(body: CadBody, conn: ModelConnection | None = None) -> AsyncIt
         await cad_slots.acquire()
         slot = True
         for n in range(1, CAD_MAX_ATTEMPTS + 1):
-            yield sse("attempt", {"n": n, "phase": "model", "t": round(time.time() - t0, 1)})
+            tried = n
+            yield sse("attempt", {"n": n, "phase": "model", "t": round(time.time() - t0, 1), "reasoning_effort": effort})
             # The model call is one silent await of 1–12 min: heartbeats keep the SSE flow alive meanwhile.
             raw, meta = "", {}
-            async for kind, item in with_heartbeat(_single(cad_model_call(cad_messages(body, attempts), effort, conn))):
-                if kind == "heartbeat":
-                    yield sse("heartbeat", {"n": n, "phase": "model", "t": round(time.time() - t0, 1)})
-                else:
-                    raw, meta = item
+            try:
+                async for kind, item in with_heartbeat(_single(cad_model_call(cad_messages(body, attempts), effort, conn))):
+                    if kind == "heartbeat":
+                        yield sse("heartbeat", {"n": n, "phase": "model", "t": round(time.time() - t0, 1)})
+                    else:
+                        raw, meta = item
+            except CadBudgetExhausted as e:
+                # Nothing usable came back (no script to repair): retry with less reasoning instead of ending the job.
+                used = e.args[0] if e.args else effort
+                lowered_from = lowered_from or used or "default"
+                retry = n < CAD_MAX_ATTEMPTS
+                effort = lower_effort(used)
+                last_error = (f"{model_label(conn.deployment)} used its whole {CAD_MAX_TOKENS}-token output budget at reasoning effort "
+                              f"{used or 'default'} before the script was finished" + (f"; retrying at {effort}." if retry else ".") if en else
+                              f"{model_label(conn.deployment)} 在推理强度 {used or '默认'} 下用完了 {CAD_MAX_TOKENS} token 的输出上限，脚本没写完"
+                              + (f"；改用推理强度 {effort} 重试。" if retry else "。"))
+                log.warning("cad job=%s attempt=%d ran out of %d tokens at effort %s; next effort %s", job_id, n, CAD_MAX_TOKENS, used, effort)
+                yield sse("attempt_failed", {"n": n, "error": last_error, "kind": "budget", "t": round(time.time() - t0, 1)})
+                continue
             parsed = parse_cad_output(raw)
             code = parsed["code"]
             problem = cad_runner.validate_code(code)
             if problem:
                 attempts.append({"raw": raw, "error": (f"Static check failed: {problem}" if en else f"静态检查未通过：{problem}"), "n": n})
+                last_error = attempts[-1]["error"]
                 log.warning("cad job=%s attempt=%d rejected: %s", job_id, n, problem)
                 yield sse("attempt_failed", {"n": n, "error": problem, "t": round(time.time() - t0, 1)})
                 continue
@@ -1114,7 +1154,7 @@ async def run_cad(body: CadBody, conn: ModelConnection | None = None) -> AsyncIt
                     "metrics": metrics, "raw": result, "latency_s": latency, "model": conn.deployment,
                     "actual_model": meta.get("actual_model"), "usage": meta.get("usage"), "source": "live",
                     "key_source": conn.source, "endpoint_host": conn.host,
-                    "reasoning_effort": meta.get("reasoning_effort"),
+                    "reasoning_effort": meta.get("reasoning_effort"), "effort_lowered_from": lowered_from,
                     "files": {"step": f"/api/cad/file/{job_id}/model.step", "stl": f"/api/cad/file/{job_id}/model.stl",
                               "py": f"/api/cad/file/{job_id}/model.py", "glb": f"/api/cad/file/{job_id}/model.glb"},
                     "parts": result.get("parts", []),
@@ -1122,17 +1162,18 @@ async def run_cad(body: CadBody, conn: ModelConnection | None = None) -> AsyncIt
                 })
                 return
             attempts.append({"raw": raw, "error": result.get("error", "unknown error"), "n": n})
+            last_error = attempts[-1]["error"]
             log.warning("cad job=%s attempt=%d failed after %.1fs: %s", job_id, n, result.get("elapsed_s", 0),
                         result.get("error", "")[-300:].replace("\n", " | "))
             yield sse("attempt_failed", {"n": n, "error": result.get("error", "")[-1200:], "t": round(time.time() - t0, 1)})
-        raise ValueError((f"The CadQuery script failed {CAD_MAX_ATTEMPTS} times in a row; last error: " if en
-                          else f"CadQuery 脚本连续 {CAD_MAX_ATTEMPTS} 次执行失败；最后错误：") + attempts[-1]["error"][-600:])
+        raise ValueError((f"No usable STEP after {CAD_MAX_ATTEMPTS} attempts; last error: " if en
+                          else f"连续 {CAD_MAX_ATTEMPTS} 次没有得到可用的 STEP；最后一次：") + last_error[-600:])
     except asyncio.CancelledError:
         log.info("cad job=%s cancelled by client after %.1fs", job_id, time.time() - t0)
         raise
     except Exception as e:  # noqa: BLE001 — surface every failure to the browser
         log.exception("cad job=%s failed", job_id)
-        yield sse("error", {"message": f"{type(e).__name__}: {e}", "job_id": job_id, "attempts": len(attempts)})
+        yield sse("error", {"message": f"{type(e).__name__}: {e}", "job_id": job_id, "attempts": tried})
     finally:
         if occt_running:
             # Client gone mid-OCCT: a thread cannot be cancelled, so kill the child and hand the slot back only
@@ -1240,10 +1281,15 @@ RENDER_STYLES = {
                    "dark background, premium industrial look."),
     "exploded": ("Technical exploded-view poster: keep the exploded arrangement, clean white background, crisp edges, "
                  "subtle drop shadows, catalogue style."),
-    "section": ("Technical section illustration: cut faces rendered in a solid darker tint, coolant passages in translucent blue, "
-                "clean white background, engineering-catalogue style."),
-    "installed": ("The part installed in its real application context (vehicle underbody / data-centre rack as appropriate), "
-                  "realistic surroundings slightly out of focus, natural lighting."),
+    "section": ("Technical section illustration: cut faces rendered in a solid darker tint, coolant passages in translucent blue "
+                "(only where the part has them; never draw fluid in solid parts), clean white background, engineering-catalogue style."),
+    # Cards replace this with their own scene (scenarios.render_scene_for); this text is for custom prompts and 2D uploads.
+    "installed": ("The part installed in the product or system it belongs to, judged from the engineering summary: a refrigerant valve, "
+                  "reversing valve or heat-exchanger coil with brazed copper tubes sits inside the outdoor unit of a split air conditioner "
+                  "(side panel removed, compressor and condenser coil nearby); an electric-vehicle thermal part (battery cold plate, coolant "
+                  "pump or valve module, chiller) sits in the battery pack or the front compartment of an electric car; a server or GPU "
+                  "cooling part sits inside a server in a data-centre rack; a laptop part sits inside an opened laptop. Never place a part "
+                  "under a vehicle floor unless the summary says it is mounted there. Realistic surroundings slightly out of focus, natural lighting."),
 }
 RENDER_MATERIAL_HINT = {
     "zh": "材质按摘要中的材料还原（铝：拉丝/阳极氧化银灰；铜：抛光红铜；黄铜：金黄；不锈钢：磨砂银；工程塑料：黑色哑光）。",
@@ -1270,13 +1316,133 @@ class RenderBody(BaseModel):
         return v
 
 
-def render_prompt(body: RenderBody) -> str:
+# 「装车 / 装机场景」: before gpt-image or MAI draws the part in its application context, a web search (Responses API `web_search`
+# tool, Web IQ; Learn azure/foundry/openai/how-to/web-search) finds where this kind of part is really installed, and the grounded
+# paragraph replaces the guessed scene in the prompt (2026-12-13: a guessed scene put an air-conditioner valve under a car).
+WEB_CONTEXT_STYLES = ("installed",)
+WEB_CONTEXT_ENDPOINT = os.getenv("WEB_CONTEXT_ENDPOINT", "").strip().rstrip("/") or AOAI_ENDPOINT
+WEB_CONTEXT_DEPLOYMENT = os.getenv("WEB_CONTEXT_DEPLOYMENT", "").strip() or AOAI_DEPLOYMENT
+WEB_CONTEXT_TIMEOUT_S = 90
+WEB_CONTEXT_INSTRUCTIONS = (
+    "You prepare the scene for a photoreal 'installed in its real application' render of an industrial part. Use web search to find "
+    "where this kind of part is installed in real products (manufacturer pages, application notes, service manuals, teardowns). Then "
+    "write one English paragraph of at most 70 words for an image model: the product or system the part sits in, where inside it, "
+    "the neighbouring parts that would be visible, its mounting orientation and what connects to it. Describe one typical installation. "
+    "For a physical system (a production line, a pallet or container load) describe the real site where it stands; for tooling (a "
+    "mould or die shown with the part it makes) describe the machine and workshop it is mounted in. Facts only; no brand or company "
+    "names. If the description is not physical at all (for example a schedule, a chart or software), answer exactly NOT_A_PART.")
+_web_contexts: dict[str, dict[str, Any]] = {}
+
+
+def web_context_input(scenario_id: str | None, summary: str) -> str:
+    """What the search is about: the card (English title, subtitle and request) and the model's own summary."""
+    card, lines = scenario_card(scenario_id), []
+    if card:
+        lines.append(f"Part: {card.get('title_en') or card.get('title')}. {card.get('subtitle_en') or card.get('subtitle') or ''}".strip())
+        lines.append("Request: " + re.sub(r"\s+", " ", card.get("prompt_en") or card.get("prompt") or "")[:500])
+        if (card.get("web_search") or {}).get("hint"):
+            lines.append("Note: " + card["web_search"]["hint"])
+    if summary.strip():
+        lines.append("Model summary: " + re.sub(r"\s+", " ", summary.strip())[:600])
+    return "\n".join(lines)
+
+
+def clean_web_text(text: str) -> str:
+    """The grounded paragraph without its inline citations and links: the image model gets the facts, the UI gets the sources."""
+    text = re.sub(r"\s*\(\[[^\]]*\]\([^)]*\)\)", "", text)
+    text = re.sub(r"\[([^\]]*)\]\([^)]*\)", r"\1", text)
+    text = re.sub(r"https?://\S+", "", text)
+    return re.sub(r"\s+", " ", text).strip()[:700]
+
+
+def preset_web_context(scenario_id: str | None) -> dict[str, Any] | None:
+    """The search result stored with this card's reviewed 「装车 / 装机场景」 preset (pregen_render_styles.py), so a live render
+    of the card shows the same, checked application scene."""
+    d = render_cache_dir(scenario_id) if scenario_id else None
+    f = d / "render_installed.json" if d is not None else None
+    if f is None or not f.is_file():
+        return None
+    ctx = json.loads(f.read_text(encoding="utf-8")).get("web_context")
+    return {**ctx, "cached": "preset"} if isinstance(ctx, dict) and ctx.get("text") else None
+
+
+async def find_web_context(scenario_id: str | None, summary: str) -> dict[str, Any]:
+    """{text, sources, queries, searches, model, seconds, created_at, cached}: one Responses API call with the web_search tool,
+    kept per card (or per description) for the life of the process; a card's reviewed preset result is used first."""
+    query = web_context_input(scenario_id, summary)
+    key = scenario_id or hashlib.sha256(query.encode("utf-8")).hexdigest()[:16]
+    if key in _web_contexts:
+        return {**_web_contexts[key], "cached": _web_contexts[key].get("cached") or "memory"}
+    if (ctx := preset_web_context(scenario_id)) is not None:
+        _web_contexts[key] = ctx
+        return ctx
+    if not query:
+        raise ValueError("nothing to search for: no card and no model summary")
+    t0 = time.time()
+    settings = (scenario_card(scenario_id) or {}).get("web_search") or {}
+    tool: dict[str, Any] = {"type": "web_search"}
+    if filters := {k: settings[k] for k in ("allowed_domains", "blocked_domains") if settings.get(k)}:
+        tool["filters"] = filters
+    client = await ModelConnection(WEB_CONTEXT_ENDPOINT, WEB_CONTEXT_DEPLOYMENT, None, "host").client()
+    try:   # tool_choice required: a scene the model knows "well enough" is exactly what went wrong before
+        resp = await client.responses.create(model=WEB_CONTEXT_DEPLOYMENT, instructions=WEB_CONTEXT_INSTRUCTIONS, input=query,
+                                             tools=[tool], tool_choice="required", include=["web_search_call.action.sources"],
+                                             reasoning={"effort": "low"}, max_output_tokens=2000)
+    finally:
+        await client.close()
+    data = resp.model_dump()
+    calls = [o for o in data.get("output") or [] if o.get("type") == "web_search_call"]
+    texts = [c for o in data.get("output") or [] if o.get("type") == "message" for c in o.get("content") or [] if c.get("type") == "output_text"]
+    raw = "".join(c.get("text") or "" for c in texts)
+    if not calls:
+        raise RuntimeError("the model answered without a web search")
+    if raw.strip().upper().startswith("NOT_A_PART"):
+        raise ValueError("the search found no physical part to install")
+    sources: list[dict[str, str]] = []
+    for a in (a for c in texts for a in c.get("annotations") or [] if a.get("type") == "url_citation"):
+        if a.get("url") and all(s["url"] != a["url"] for s in sources):
+            sources.append({"title": a.get("title") or "", "url": a["url"]})
+    for s in (s for c in calls for s in ((c.get("action") or {}).get("sources") or [])):
+        if s.get("url") and all(x["url"] != s["url"] for x in sources):
+            sources.append({"title": "", "url": s["url"]})
+    ctx = {"text": clean_web_text(raw), "sources": sources[:6], "queries": [(c.get("action") or {}).get("query") for c in calls],
+           "searches": ((data.get("tool_usage") or {}).get("web_search") or {}).get("num_requests"), "model": WEB_CONTEXT_DEPLOYMENT,
+           "seconds": round(time.time() - t0, 1), "created_at": datetime.now(timezone.utc).isoformat(timespec="seconds"), "cached": None}
+    if not ctx["text"]:
+        raise RuntimeError("the web search returned no text")
+    _web_contexts[key] = ctx
+    log.info("web_context key=%s searches=%s sources=%d seconds=%.1f", key, ctx["searches"], len(ctx["sources"]), ctx["seconds"])
+    return ctx
+
+
+async def web_context_step(body: RenderBody, t0: float) -> AsyncIterator[tuple[str, Any]]:
+    """("sse", event) for the browser, then ("context", ctx) when the search worked; a failure is reported and the render goes on
+    with the card's built-in scene."""
+    yield "sse", sse("search", {"status": "start"})
+    try:
+        ctx = None
+        async for kind, item in with_heartbeat(_single(asyncio.wait_for(find_web_context(body.scenario_id, body.summary), WEB_CONTEXT_TIMEOUT_S))):
+            if kind == "heartbeat":
+                yield "sse", sse("heartbeat", {"t": round(time.time() - t0, 1)})
+            else:
+                ctx = item
+    except Exception as e:  # noqa: BLE001 — the render still runs, with the built-in scene
+        log.warning("web_context failed scenario=%s: %s: %s", body.scenario_id, type(e).__name__, e)
+        yield "sse", sse("search", {"status": "failed", "message": f"{type(e).__name__}: {e}"[:300]})
+        return
+    yield "sse", sse("search", {"status": "done", **ctx})
+    yield "context", ctx
+
+
+def render_prompt(body: RenderBody, context: dict[str, Any] | None = None) -> str:
     """One English instruction for the image model: keep the geometry of the input, change only presentation."""
     lang = normalize_lang(body.lang)
+    scene = (f"The part installed in its real application context, as found by a web search: {context['text']} "
+             "Realistic surroundings slightly out of focus, natural lighting.") if context else None
     parts = [
         "Turn the input image — a WebGL rendering of an industrial thermal-management part — into a photorealistic rendering.",
         "Keep the object's geometry, proportions, part arrangement and camera viewpoint exactly as in the input; do not add, remove or reshape parts.",
-        RENDER_STYLES[body.style],
+        scene or render_scene_for(body.scenario_id, body.style) or RENDER_STYLES[body.style],
         RENDER_MATERIAL_HINT[lang],
         "Remove any grid, axis lines, numbered markers, labels or UI text from the picture; no text anywhere in the output.",
     ]
@@ -1301,7 +1467,14 @@ async def run_render(body: RenderBody, conn: ModelConnection | None = None) -> A
         png = base64.b64decode(body.image.split(",", 1)[1], validate=True)
         if len(png) < 100 or not png.startswith(b"\x89PNG"):
             raise ValueError("The snapshot is not a valid PNG." if en else "截图不是有效的 PNG。")
-        prompt = render_prompt(body)
+        context = None
+        if body.style in WEB_CONTEXT_STYLES:
+            async for kind, item in web_context_step(body, t0):
+                if kind == "sse":
+                    yield item
+                else:
+                    context = item
+        prompt = render_prompt(body, context)
         client = await conn.client()
         kwargs: dict[str, Any] = {"model": AOAI_IMAGE_DEPLOYMENT, "image": ("snapshot.png", png, "image/png"), "prompt": prompt,
                                   "size": body.size, "quality": body.quality, "n": 1, "output_format": "png"}
@@ -1327,7 +1500,7 @@ async def run_render(body: RenderBody, conn: ModelConnection | None = None) -> A
         yield sse("done", {"ok": True, "render_id": render_id, "image": "data:image/png;base64," + data.b64_json,
                            "prompt_used": prompt, "revised_prompt": getattr(data, "revised_prompt", None),
                            "style": body.style, "base": body.base, "instruction": body.instruction, "size": body.size, "quality": body.quality,
-                           "model": AOAI_IMAGE_DEPLOYMENT, "usage": usage, "latency_s": latency, "source": "live",
+                           "model": AOAI_IMAGE_DEPLOYMENT, "usage": usage, "latency_s": latency, "source": "live", "web_context": context,
                            "key_source": conn.source, "endpoint_host": conn.host,
                            "created_at": datetime.now(timezone.utc).isoformat(timespec="seconds")})
     except asyncio.CancelledError:
@@ -1341,9 +1514,16 @@ async def run_render(body: RenderBody, conn: ModelConnection | None = None) -> A
             await client.close()
 
 
+def check_render_style(body: RenderBody) -> None:
+    if render_style_off(body.scenario_id, body.style):
+        raise HTTPException(status_code=400, detail=("This render style does not apply to this card: it does not show a physical part."
+                                                     if normalize_lang(body.lang) == "en" else "这张卡片不提供这个渲染风格：它画的不是实物零件。"))
+
+
 @app.post("/api/render")
 async def render(body: RenderBody, request: Request):
     require_user(request)
+    check_render_style(body)
     conn = connection_from_request(request, body.lang)
     return StreamingResponse(run_render(body, conn), media_type="text/event-stream",
                              headers={"Cache-Control": "no-cache", "X-Accel-Buffering": "no"})
@@ -1351,7 +1531,7 @@ async def render(body: RenderBody, request: Request):
 
 RENDER_CACHE_FILES = ("render.png", "meta.json")
 RENDER_CACHE_KEYS = ("render_id", "prompt_used", "revised_prompt", "style", "base", "instruction", "size", "quality", "model",
-                     "usage", "latency_s", "created_at")
+                     "usage", "latency_s", "created_at", "web_context")
 
 
 def render_cache_dir(scenario_id: str) -> Path | None:
@@ -1367,21 +1547,32 @@ def render_cached_ids() -> list[str]:
     return sorted(p.name for p in RENDER_CACHE_DIR.iterdir() if p.is_dir() and render_cache_dir(p.name) is not None)
 
 
+def render_style_files(d: Path, style: str) -> tuple[Path, Path] | None:
+    """(png, meta) of one pre-generated style: studio = render.png + meta.json (pregen_render.py); the other RENDER_STYLES =
+    render_<style>.png + .json, made from the studio preset's snapshot and summary (pregen_render_styles.py). None when incomplete."""
+    png, meta = (d / "render.png", d / "meta.json") if style == "studio" else (d / f"render_{style}.png", d / f"render_{style}.json")
+    return (png, meta) if png.is_file() and meta.is_file() else None
+
+
 @app.get("/api/render/cache/{scenario_id}")
-async def cached_render(scenario_id: str, request: Request):
-    """The pre-generated 轨 C render of a scenario in the shape of the live `done` event; provenance fixed to pre_generated."""
+async def cached_render(scenario_id: str, request: Request, style: str = "studio"):
+    """The pre-generated 轨 C render of a scenario in the shape of the live `done` event; provenance fixed to pre_generated.
+    `style` picks one of RENDER_STYLES (studio by default); `styles` lists the styles this scenario has."""
     require_user(request)
     d = render_cache_dir(scenario_id)
-    if d is None:
+    files = render_style_files(d, style) if d is not None and style in RENDER_STYLES and not render_style_off(d.name, style) else None
+    if files is None:
         raise HTTPException(status_code=404, detail="no cached render")
-    meta = json.loads((d / "meta.json").read_text(encoding="utf-8"))
-    png = (d / "render.png").read_bytes()
-    # 渲染图 vs CAD: STEP outline + edges in render pixels and the fit behind them (made offline by pregen_render_cad.py).
+    meta = json.loads(files[1].read_text(encoding="utf-8"))
+    png = files[0].read_bytes()
+    # 渲染图 vs CAD: STEP outline + edges in render pixels and the fit behind them (made offline by pregen_render_cad.py on the studio
+    # picture, so they fit that picture only; the other styles are redrawn by the image model and get none).
     overlay = None
-    if (d / "cad_overlay.json").is_file() and (d / "cad_lines.png").is_file():
+    if style == "studio" and (d / "cad_overlay.json").is_file() and (d / "cad_lines.png").is_file():
         overlay = json.loads((d / "cad_overlay.json").read_text(encoding="utf-8"))
         overlay["lines"] = "data:image/png;base64," + base64.b64encode((d / "cad_lines.png").read_bytes()).decode()
     # 工程渲染图: the STEP geometry rendered with the same camera, lines need no fit (made offline by pregen_engineering.py).
+    # Every style is made from the same snapshot, so this camera is theirs too.
     engineering = None
     if all((d / n).is_file() for n in ("engineering.png", "engineering_lines.png", "engineering.json")):
         engineering = json.loads((d / "engineering.json").read_text(encoding="utf-8"))
@@ -1389,7 +1580,116 @@ async def cached_render(scenario_id: str, request: Request):
         engineering["lines"] = "data:image/png;base64," + base64.b64encode((d / "engineering_lines.png").read_bytes()).decode()
     return JSONResponse({"ok": True, **{k: meta.get(k) for k in RENDER_CACHE_KEYS}, "source": "pre_generated", "scenario_id": d.name,
                          "image": "data:image/png;base64," + base64.b64encode(png).decode(), "cad_overlay": overlay,
-                         "engineering": engineering})
+                         "engineering": engineering,
+                         "styles": [s for s in RENDER_STYLES if render_style_files(d, s) and not render_style_off(d.name, s)]})
+
+
+# 轨 C on MAI_RENDER_MODEL: same snapshot, same render_prompt(), host credential like 轨 D; the gpt-image path above is untouched.
+def mai_render_enabled() -> bool:
+    return mai_enabled() and bool(MAI_RENDER_MODEL)
+
+
+async def mai_render_edit(prompt: str, image_png: bytes, width: int, height: int) -> tuple[str, dict[str, Any] | None, str | None]:
+    """MAI_RENDER_MODEL multipart edit of the snapshot at width × height (the 轨 D edit in mai_generate sends no size)."""
+    headers = await mai_headers()
+    form = aiohttp.FormData()
+    for name, value in (("model", MAI_RENDER_MODEL), ("prompt", prompt), ("web_grounding", "false"), ("width", str(width)), ("height", str(height))):
+        form.add_field(name, value)
+    form.add_field("image", image_png, filename="snapshot.png", content_type="image/png")
+    async with aiohttp.ClientSession(timeout=aiohttp.ClientTimeout(total=240)) as hc:
+        async with hc.post(f"{MAI_ENDPOINT}/mai/v1/images/edits", data=form, headers=headers) as r:
+            text = await r.text()
+            if r.status >= 400:
+                raise RuntimeError(f"MAI {r.status}: {text[:300]}")
+            data = json.loads(text)
+    item = (data.get("data") or [{}])[0]
+    if not item.get("b64_json"):
+        raise RuntimeError("MAI returned no image data")
+    usage = data.get("usage")
+    if isinstance(usage, dict):   # the gpt-image field names the UI reads, as mai_generate does
+        usage = {**usage, "input_tokens": int(usage.get("num_input_text_tokens", 0) or 0) + int(usage.get("num_input_image_tokens", 0) or 0),
+                 "output_tokens": int(usage.get("num_output_tokens", 0) or 0)}
+        usage["total_tokens"] = usage["input_tokens"] + usage["output_tokens"]
+    return item["b64_json"], usage, item.get("revised_prompt")
+
+
+async def run_render_mai(body: RenderBody) -> AsyncIterator[str]:
+    """SSE like run_render, as a MAI multipart edit at the chosen width × height; MAI has no quality tier, so `quality` is None."""
+    t0 = time.time()
+    render_id = uuid4().hex[:12]
+    en = normalize_lang(body.lang) == "en"
+    host = MAI_ENDPOINT.split("//", 1)[-1]
+    yield sse("start", {"render_id": render_id, "model": MAI_RENDER_MODEL, "provider": "mai", "source": "live", "key_source": "host", "endpoint_host": host})
+    try:
+        if not mai_render_enabled():
+            raise RuntimeError("No MAI render model configured on the server (MAI_ENDPOINT / MAI_RENDER_MODEL)." if en
+                               else "服务器未配置 MAI 渲染模型（MAI_ENDPOINT / MAI_RENDER_MODEL）。")
+        png = base64.b64decode(body.image.split(",", 1)[1], validate=True)
+        if len(png) < 100 or not png.startswith(b"\x89PNG"):
+            raise ValueError("The snapshot is not a valid PNG." if en else "截图不是有效的 PNG。")
+        context = None
+        if body.style in WEB_CONTEXT_STYLES:
+            async for kind, item in web_context_step(body, t0):
+                if kind == "sse":
+                    yield item
+                else:
+                    context = item
+        prompt = render_prompt(body, context)
+        w, h = (int(v) for v in body.size.split("x"))
+        result = None
+        async for kind, item in with_heartbeat(_single(mai_render_edit(prompt, png, w, h))):
+            if kind == "heartbeat":
+                yield sse("heartbeat", {"t": round(time.time() - t0, 1)})
+            else:
+                result = item
+        b64, usage, revised = result
+        latency = round(time.time() - t0, 1)
+        stats["renders"] = stats.get("renders", 0) + 1
+        log.info("render=%s done provider=mai model=%s style=%s base=%s size=%s latency=%.1fs host=%s usage=%s", render_id, MAI_RENDER_MODEL,
+                 body.style, body.base, body.size, latency, host, (usage or {}).get("total_tokens"))
+        yield sse("done", {"ok": True, "render_id": render_id, "image": "data:image/png;base64," + b64, "prompt_used": prompt, "revised_prompt": revised,
+                           "style": body.style, "base": body.base, "instruction": body.instruction, "size": body.size, "quality": None,
+                           "provider": "mai", "model": MAI_RENDER_MODEL, "usage": usage, "latency_s": latency, "source": "live",
+                           "web_context": context, "key_source": "host", "endpoint_host": host, "created_at": datetime.now(timezone.utc).isoformat(timespec="seconds")})
+    except asyncio.CancelledError:
+        log.info("render=%s (mai) cancelled by client after %.1fs", render_id, time.time() - t0)
+        raise
+    except Exception as e:  # noqa: BLE001 — surface every failure to the browser
+        log.exception("render=%s (mai) failed host=%s", render_id, host)
+        yield sse("error", {"message": f"{type(e).__name__}: {e}", "render_id": render_id, "source": "live"})
+
+
+@app.post("/api/render/mai")
+async def render_mai(body: RenderBody, request: Request):
+    require_user(request)
+    check_render_style(body)
+    return StreamingResponse(run_render_mai(body), media_type="text/event-stream",
+                             headers={"Cache-Control": "no-cache", "X-Accel-Buffering": "no"})
+
+
+# Pre-generated MAI render next to the gpt-image one: render_cache/<id>/render_mai.{png,json} (pregen_render_mai.py), STEP lines
+# cad_lines_mai.png + cad_overlay_mai.json (pregen_render_cad.py --variant mai).
+RENDER_MAI_FILES = ("render_mai.png", "render_mai.json")
+
+
+def render_mai_cached_ids() -> list[str]:
+    return [sid for sid in render_cached_ids() if all((RENDER_CACHE_DIR / sid / n).is_file() for n in RENDER_MAI_FILES)]
+
+
+@app.get("/api/render/cache/{scenario_id}/mai")
+async def cached_render_mai(scenario_id: str, request: Request):
+    require_user(request)
+    d = render_cache_dir(scenario_id)
+    if d is None or not all((d / n).is_file() for n in RENDER_MAI_FILES):
+        raise HTTPException(status_code=404, detail="no cached MAI render")
+    meta = json.loads((d / "render_mai.json").read_text(encoding="utf-8"))
+    overlay = None
+    if (d / "cad_overlay_mai.json").is_file() and (d / "cad_lines_mai.png").is_file():
+        overlay = json.loads((d / "cad_overlay_mai.json").read_text(encoding="utf-8"))
+        overlay["lines"] = "data:image/png;base64," + base64.b64encode((d / "cad_lines_mai.png").read_bytes()).decode()
+    return JSONResponse({"ok": True, **{k: meta.get(k) for k in RENDER_CACHE_KEYS}, "provider": "mai", "source": "pre_generated",
+                         "scenario_id": d.name, "image": "data:image/png;base64," + base64.b64encode((d / "render_mai.png").read_bytes()).decode(),
+                         "cad_overlay": overlay})
 
 
 # ------------------------------------------------------------- 轨 D: Concept Studio — natural language → concept image → 3D

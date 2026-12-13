@@ -5,16 +5,16 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>热管理 3D 建模工坊 · GPT-6 Astra</title>
   <link rel="icon" href="https://ai.azure.com/favicon.ico">
-  <link rel="stylesheet" href="/static/styles.css?rev=25">
+  <link rel="stylesheet" href="/static/styles.css?rev=29">
   <script src="/static/icons/lucide.min.js" defer></script>
-  <script src="/static/app.js?rev=26" defer></script>
+  <script src="/static/app.js?rev=33" defer></script>
 </head>
 <body>
   <!-- Sign-in -->
   <div id="authView" class="auth-shell">
     <section class="auth-panel" aria-labelledby="loginTitle">
       <img class="brand-mark" src="https://ai.azure.com/favicon.ico" alt="">
-      <div class="brand-kicker">Microsoft Foundry · GPT-6 Astra</div>
+      <div class="brand-kicker" data-i18n="brand_kicker">Microsoft Foundry · GPT-6 Astra</div>
       <h1 id="loginTitle" data-i18n="title">热管理 3D 建模工坊</h1>
       <p data-i18n="login_sub">登录后体验 GPT-6 把一句话变成可交互的 3D 模型。</p>
       <div class="lang-toggle" role="group" aria-label="Language"><button type="button" data-lang="zh">中文</button><button type="button" data-lang="en">EN</button></div>
@@ -33,7 +33,7 @@
       <div class="brand-lockup">
         <img class="brand-mark small" src="https://ai.azure.com/favicon.ico" alt="">
         <div>
-          <div class="brand-kicker">Microsoft Foundry · GPT-6 Astra</div>
+          <div class="brand-kicker" data-i18n="brand_kicker">Microsoft Foundry · GPT-6 Astra</div>
           <h1 data-i18n="title">热管理 3D 建模工坊</h1>
         </div>
       </div>
@@ -99,10 +99,12 @@
             <div id="industryTabs" class="industry-tabs hidden" role="tablist" aria-label="Industry"></div>
             <div id="scenarioList" class="scenario-list"></div>
           </div>
+          <div id="splitList" class="split-y" role="separator" aria-orientation="horizontal" tabindex="0" data-i18n-title="split_list"></div>
 
           <div class="panel conversation">
             <div class="panel-head"><strong data-i18n="conversation">对话</strong><button class="command small" id="newChat" type="button" data-i18n="new_chat">新对话</button></div>
             <div id="messages" class="messages"><div class="empty-hint" data-i18n="empty_msgs">选择左上方的场景，或直接描述你要建模的零件。</div></div>
+            <div id="splitMessages" class="split-y" role="separator" aria-orientation="horizontal" tabindex="0" data-i18n-title="split_messages"></div>
             <div id="chips" class="chips"></div>
             <details id="conceptStudio" class="concept-studio hidden">
               <summary><span data-i18n="concept_title">🎨 概念图先行 · 先画后建</span><span class="muted" data-i18n="concept_hint">没有图纸时：先用自然语言画概念图，满意后交给 GPT-6 建 3D</span></summary>
@@ -178,6 +180,7 @@
               <button class="tab" data-tab="metrics" data-i18n="tab_metrics">工程量</button>
               <button class="tab" data-tab="cad" id="tabCad" data-i18n="tab_cad">CAD 实体</button>
               <button class="tab" data-tab="render" id="tabRender" data-i18n="tab_render">渲染图</button>
+              <button class="tab hidden" data-tab="render-mai" id="tabRenderMai" data-i18n="tab_render_mai">MAI 渲染图</button>
             </div>
             <div class="stage-tools">
               <span id="stageBadge" class="state-tag hidden"></span>
@@ -185,7 +188,7 @@
               <button class="command small" id="btnGlb" disabled><i data-lucide="download" aria-hidden="true"></i><span>GLB</span></button>
               <button class="command small cad-btn" id="btnStep" disabled data-i18n="btn_step" title="GPT-6 编写 CadQuery 脚本 → 服务器 OCCT 内核执行 → STEP 工程实体">生成 STEP</button>
               <button class="command small cad-btn" id="btnRender" disabled data-i18n="btn_render">生成渲染图</button>
-              <button class="command small cad-btn" id="btnProposal" disabled data-i18n="btn_proposal" title="把本次会话（需求、3D 截图、渲染图、工程量、STEP、token）整理成 Word 方案书；GPT-6 撰写方案要点与风险">生成方案书</button>
+              <button class="command small cad-btn" id="btnProposal" disabled data-i18n="btn_proposal" data-i18n-title="btn_proposal_title" title="把本次会话（需求、3D 截图、渲染图、工程量、STEP、token）整理成 Word 方案书；GPT-6 撰写方案要点与风险">生成方案书</button>
               <button class="icon-button" id="btnHtml" disabled title="下载 HTML" aria-label="HTML" data-i18n-title="btn_html"><i data-lucide="file-code-2" aria-hidden="true"></i></button>
               <button class="icon-button" id="btnOpen" disabled title="新窗口" aria-label="Open" data-i18n-title="btn_open"><i data-lucide="external-link" aria-hidden="true"></i></button>
               <button class="command small" id="btnFull" disabled data-i18n="btn_full">全屏</button>
@@ -321,7 +324,7 @@
                 </div>
                 <form id="renderForm" class="render-form">
                   <div class="render-row">
-                    <label class="render-field"><span data-i18n="render_style">风格</span>
+                    <label class="render-field render-style-field"><span data-i18n="render_style">风格</span>
                       <select id="renderStyle">
                         <option value="studio" data-i18n="rs_studio">工作室产品图</option>
                         <option value="exhibition" data-i18n="rs_exhibition">展会灯光</option>
@@ -329,6 +332,7 @@
                         <option value="section" data-i18n="rs_section">剖切示意</option>
                         <option value="installed" data-i18n="rs_installed">装车 / 装机场景</option>
                       </select></label>
+                    <span class="render-preset-hint muted" data-i18n="render_preset_hint">预生成示例：切换风格即可查看对应的预生成图，不调用 gpt-image。</span>
                     <label class="render-field"><span data-i18n="render_size">尺寸</span>
                       <select id="renderSize"><option value="1024x1024">1024 × 1024</option><option value="1536x1024" selected>1536 × 1024</option><option value="1024x1536">1024 × 1536</option><option value="1792x1024">1792 × 1024 · 16:9</option><option value="2048x1152">2048 × 1152 · 16:9</option></select></label>
                     <label class="render-field"><span data-i18n="render_quality">质量</span>
@@ -369,6 +373,64 @@
                       <div id="renderHistory" class="render-history"></div>
                       <pre id="renderPrompt" class="cad-code hidden"></pre>
                       <p id="renderNote" class="metrics-source" data-i18n="render_note">渲染图由图像模型基于截图重绘，材质与光照为示意，不代表真实表面处理；几何以 3D 模型 / STEP 为准。</p>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+            <div class="tab-pane" id="pane-render-mai">
+              <div class="cad-pane">
+                <div class="cad-head">
+                  <div>
+                    <strong data-i18n="mai_title"></strong>
+                    <p class="muted" data-i18n="mai_intro"></p>
+                  </div>
+                  <span id="maiBadge" class="state-tag hidden"></span>
+                </div>
+                <form id="maiForm" class="render-form">
+                  <div class="render-row">
+                    <label class="render-field"><span data-i18n="render_style">风格</span>
+                      <select id="maiStyle">
+                        <option value="studio" data-i18n="rs_studio">工作室产品图</option>
+                        <option value="exhibition" data-i18n="rs_exhibition">展会灯光</option>
+                        <option value="exploded" data-i18n="rs_exploded">爆炸图海报</option>
+                        <option value="section" data-i18n="rs_section">剖切示意</option>
+                        <option value="installed" data-i18n="rs_installed">装车 / 装机场景</option>
+                      </select></label>
+                    <label class="render-field"><span data-i18n="render_size">尺寸</span>
+                      <select id="maiSize"><option value="1024x1024">1024 × 1024</option><option value="1536x1024">1536 × 1024</option><option value="1024x1536">1024 × 1536</option><option value="1792x1024">1792 × 1024 · 16:9</option><option value="2048x1152" selected>2048 × 1152 · 16:9</option></select></label>
+                    <label class="render-field render-base"><span data-i18n="render_base">基于</span>
+                      <select id="maiBase"><option value="snapshot" data-i18n="rb_snapshot">当前 3D 视图截图</option><option value="previous" data-i18n="rb_previous">上一张渲染图（微调）</option></select></label>
+                  </div>
+                  <div class="render-row">
+                    <input id="maiInstruction" type="text" maxlength="1500" data-i18n-ph="render_instruction_ph" placeholder="补充要求（可选）">
+                    <button type="submit" class="command small primary" id="maiGo" data-i18n="render_go">开始渲染</button>
+                  </div>
+                </form>
+                <div id="maiEmpty" class="cad-empty" data-i18n="mai_empty">先在 3D 视图得到一个模型（渲染就绪），再点「开始渲染」。</div>
+                <div id="maiProgress" class="cad-progress hidden">
+                  <div class="spinner"></div>
+                  <div><strong id="maiProgressTitle"></strong><div id="maiProgressLog" class="cad-log"></div></div>
+                </div>
+                <div id="maiResult" class="hidden">
+                  <div class="render-grid">
+                    <figure class="render-figure">
+                      <div class="render-stack">
+                        <img id="maiImg" alt="">
+                        <img id="maiCadLines" class="render-cad-lines hidden" alt="">
+                      </div>
+                      <figcaption class="muted" id="maiCaption"></figcaption>
+                    </figure>
+                    <div class="render-side">
+                      <div class="cad-actions">
+                        <a class="command small primary" id="maiDl" download data-i18n="render_dl">下载 PNG</a>
+                        <button type="button" class="command small" id="maiShowPrompt" data-i18n="render_show_prompt">查看提示词</button>
+                        <button type="button" class="command small hidden" id="maiCadToggle" aria-pressed="false" data-i18n="render_cad_toggle">与 CAD 叠放</button>
+                      </div>
+                      <p id="maiCadNote" class="metrics-source hidden"></p>
+                      <div id="maiHistory" class="render-history"></div>
+                      <pre id="maiPrompt" class="cad-code hidden"></pre>
+                      <p class="metrics-source" data-i18n="render_note">渲染图由图像模型基于截图重绘，材质与光照为示意，不代表真实表面处理；几何以 3D 模型 / STEP 为准。</p>
                     </div>
                   </div>
                 </div>

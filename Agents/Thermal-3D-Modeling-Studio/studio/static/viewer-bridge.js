@@ -18,6 +18,12 @@
   }
   window.addEventListener('error', e => fail(e.message || `Resource failed: ${e.target.src || 'unknown'}`), true);
   window.addEventListener('unhandledrejection', e => fail(e.reason?.message || e.reason));
+  // Scenes time frames as now - performance.now()-at-load; Chrome's first rAF stamp can be earlier, and a negative dt crashed
+  // the nb_thermal flow curves (getPointAt(u < 0), GPT-6.2, 2026-12-13). A callback never gets a stamp before the moment it runs.
+  if (typeof window.requestAnimationFrame === 'function') {
+    const nativeRaf = window.requestAnimationFrame.bind(window);
+    window.requestAnimationFrame = callback => nativeRaf(ts => callback(Math.max(ts, performance.now())));
+  }
   // Budget of *visible* time: while the host keeps this frame hidden (display:none → 0×0 window, e.g. another
   // stage tab is active) nothing can be drawn, so that time is not counted against the deadline.
   const BUDGET_MS = 30000;

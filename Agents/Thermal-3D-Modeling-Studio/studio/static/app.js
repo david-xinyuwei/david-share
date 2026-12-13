@@ -24,22 +24,29 @@
       render_title: '轨 C · WebGL 截图 → gpt-image-2.5 真实感渲染',
       render_intro: '把当前 3D 视图的 WebGL 截图交给 gpt-image-2.5，重绘成真实感效果图，用于方案汇报和概念评审。图像模型会重新构图，比例和细节可能与 STEP 不同，尺寸以 STEP 为准。可多轮微调：每次在上一张渲染图上继续改。',
       render_style: '风格', rs_studio: '工作室产品图', rs_exhibition: '展会灯光', rs_exploded: '爆炸图海报', rs_section: '剖切示意', rs_installed: '装车 / 装机场景',
+      render_preset_hint: '预生成示例：切换风格即可查看对应的预生成图，不调用 gpt-image。',
+      render_style_off: '灰色的风格不适用于这张卡片：它画的不是实物零件，没有内部结构和安装位置。',
+      render_search_start: '联网检索这类零件的真实应用场景（Responses API · web_search）…',
+      render_search_done: (d) => `检索到真实应用场景${d.cached === 'preset' ? '（沿用预生成图审核过的检索结果）' : d.cached ? '（本服务已检索过）' : `（${d.seconds} s，${d.searches || 1} 次搜索）`}：${d.text}　来源：${(d.sources || []).slice(0, 3).map(s => s.title || s.url).join('；') || '—'}`,
+      render_search_failed: (m) => `联网检索失败，改用内置场景描述：${m}`,
+      render_sources: (c) => `联网检索（${(c.created_at || '').slice(0, 16).replace('T', ' ')} UTC，${c.model}）找到的应用场景：\n${c.text}\n来源：\n${(c.sources || []).map(s => (s.title ? s.title + ' ' : '') + s.url).join('\n')}`,
       render_size: '尺寸', render_quality: '质量', rq_low: '低 · 快', rq_medium: '中', rq_high: '高', rq_xhigh: '极高 · 慢', rq_max: '最高 · 最慢', render_base: '基于', rb_snapshot: '当前 3D 视图截图', rb_previous: '上一张渲染图（微调）',
       render_instruction_ph: '补充要求（可选）：例如 拉丝铝表面、白色背景、俯视 30°、加一根接管的冷却液流动示意…', render_go: '开始渲染',
       render_empty: '先在 3D 视图得到一个模型（渲染就绪），再点「开始渲染」或右上角「生成渲染图」。',
       render_dl: '下载 PNG', render_show_prompt: '查看提示词', render_hide_prompt: '收起提示词',
       btn_proposal: '生成方案书', btn_proposal_busy: '方案书生成中…', proposal_untitled: '自定义需求',
+      btn_proposal_title: '把本次会话（需求、3D 截图、渲染图、工程量、STEP、token）整理成 Word 方案书；GPT-6 撰写方案要点与风险', brand_kicker: 'Microsoft Foundry · GPT-6 Astra',
       proposal_started: '正在整理方案书：截取 3D 视图、汇总工程量与 STEP，GPT-6 撰写方案要点 / 设计说明 / 风险 / 下一步（约 30–90 s）…',
       proposal_done: (name, secs, byModel, tokens) => `方案书已下载：${name} · ${secs}s${byModel ? ` · 正文由 GPT-6 撰写${tokens ? `（${fmtInt(+tokens)} tokens）` : ''}` : ' · 未含 GPT-6 正文（模型调用失败，已用原始数据生成）'}`,
       proposal_err: '方案书生成失败：', proposal_step_file: 'STEP 文件',
       render_note: '渲染图由图像模型基于截图重绘，材质与光照为示意，不代表真实表面处理；几何以 3D 模型 / STEP 为准。',
       render_progress: 'gpt-image-2.5 正在渲染…', render_hb: (s) => `图像模型仍在生成…（已等待 ${Math.round(s)} s，连接正常）`, render_snap: '正在截取 3D 视图…',
       render_done: (r) => `渲染完成：${r.model} · ${r.latency_s}s · ${r.size} · ${r.quality}${r.usage ? ` · ${fmtInt(r.usage.total_tokens)} tokens` : ''}`,
-      render_caption: (r, i) => `第 ${i} 张 · ${r.source === 'pre_generated' ? '预生成 · ' : ''}${r.style} · 基于${r.base === 'previous' ? '上一张渲染图' : '3D 截图'}${r.instruction ? ` · “${r.instruction}”` : ''} · ${r.source === 'pre_generated' ? '历史生成耗时 ' : ''}${r.latency_s}s`,
+      render_caption: (r, i) => `第 ${i} 张 · ${r.source === 'pre_generated' ? '预生成 · ' : ''}${t('rs_' + r.style)} · 基于${r.base === 'previous' ? '上一张渲染图' : '3D 截图'}${r.instruction ? ` · “${r.instruction}”` : ''} · ${r.source === 'pre_generated' ? '历史生成耗时 ' : ''}${r.latency_s}s`,
       render_err: '渲染失败：', render_no_result: '请先得到一个已渲染就绪的 3D 模型。', render_no_previous: '还没有上一张渲染图，已改为基于 3D 截图。',
       render_badge_ok: '渲染图已生成', render_badge_fail: '渲染失败', render_msg: (r) => `【轨 C · 渲染图】${r.style} · ${r.size}${r.instruction ? ` · ${r.instruction}` : ''}`,
       render_badge_cached: '预生成渲染图（本次未调用 gpt-image）', render_cache_error: '预生成渲染图载入失败：',
-      render_cached_msg: (r) => `【轨 C · 预生成渲染图】${r.model} · ${r.style} · ${r.size} · 质量 ${r.quality}，${(r.created_at || '').slice(0, 10)} 基于本场景 3D 视图截图生成；本次未调用 gpt-image，几何以 3D / STEP 为准。${r.engineering ? '另有按 STEP 几何直接渲染的工程渲染图（与 STEP 一致），可在「渲染图」页切换查看。' : ''}`,
+      render_cached_msg: (r) => `【轨 C · 预生成渲染图】${r.model} · ${t('rs_' + r.style)} · ${r.size} · 质量 ${r.quality}，${(r.created_at || '').slice(0, 10)} 基于本场景 3D 视图截图生成；本次未调用 gpt-image，几何以 3D / STEP 为准。${(r.styles || []).length > 1 ? `同一截图另有 ${r.styles.length - 1} 种风格的预生成图，可在「渲染图」页的「风格」下拉切换。` : ''}${r.engineering ? '另有按 STEP 几何直接渲染的工程渲染图（与 STEP 一致），可在「渲染图」页切换查看。' : ''}`,
       concept_title: '🎨 概念图先行 · 先画后建', concept_hint: '没有图纸时：先用自然语言画概念图，满意后交给 GPT-6 建 3D',
       concept_ph: '例如：一个面向 800 V 平台的热管理集成模块概念：压铸铝阀岛顶部布置九通电子水阀，两台电子水泵并排，集成板换 chiller，接口朝前；参考近两年量产车型的集成模块外形',
       concept_provider: '模型', concept_grounding: '先搜再画', cg_on: '开 · Bing 联网检索后再画', cg_off: '关', concept_go: '画概念图',
@@ -52,7 +59,7 @@
       provider_gpt: 'gpt-image-2.5（Azure OpenAI）', provider_mai: 'MAI-Image-2.6（可 Bing 联网）',
       signed_out: '已退出', connecting: '连接中', live: '在线',
       mode_example: '浏览预生成示例', mode_live: '仅实时生成',
-      hint_example: '点卡片只读取已保存的 GPT-6 示例，不发起模型调用。点击“实时调用 GPT-6”才生成新结果。',
+      hint_example: '点卡片只读取已保存的 {EXAMPLES_MODEL} 示例，不发起模型调用。点击“实时调用 GPT-6”才生成新结果。',
       hint_live: '点卡片只填写需求，不读取任何预生成示例。点击“实时调用 GPT-6”后，才向 Azure 发起请求。',
       cards_live: '点选仅填入需求，不加载缓存',
       render_explainer: '两种模式都由浏览器实时渲染 3D，不是视频；实时生成会等待完整代码返回后再显示模型。',
@@ -76,7 +83,7 @@
       cad_viewer_caption: 'STL 预览（由 STEP 实体网格化）· 拖动旋转',
       cad_metrics_note: '体积 / 质量 / 包络 / 表面积由 OCCT 从 B-rep 实体直接计算，可与轨 A 的估算值对照。',
       cad_progress_title: 'GPT-6 正在编写 CadQuery 脚本并由 OCCT 内核执行…',
-      cad_ph_model: (n, max) => `第 ${n}/${max} 次 · GPT-6 编写 CadQuery 脚本`, cad_ph_occt: (n, max, lines) => `第 ${n}/${max} 次 · 服务器执行脚本（${lines} 行）→ 导出 STEP/STL`,
+      cad_ph_model: (n, max, e) => `第 ${n}/${max} 次 · GPT-6 编写 CadQuery 脚本${e ? `（推理强度 ${e}）` : ''}`, cad_ph_occt: (n, max, lines) => `第 ${n}/${max} 次 · 服务器执行脚本（${lines} 行）→ 导出 STEP/STL`,
       cad_ph_failed: (n) => `第 ${n} 次失败，已把错误回传 GPT-6 修正：`, cad_started: '已连接服务器，任务 ID ',
       cad_done: (r) => `STEP 已生成：${r.attempts} 次尝试 · ${r.latency_s}s · OCCT ${r.raw.elapsed_s}s · STEP ${(r.raw.step_bytes / 1024).toFixed(0)} KB`,
       cad_badge_ok: 'STEP 实体已生成', cad_badge_fail: 'STEP 生成失败', cad_badge_stale: 'STEP 对应上一版模型', cad_err: 'STEP 生成失败：', cad_unavailable: '服务器未安装 CadQuery，暂不可生成 STEP。',
@@ -94,8 +101,8 @@
       lines: '行', early_render: '场景代码已完成，先行渲染；工程量与建议仍在生成中。',
       render_preview: '代码已返回 · 浏览器加载中（工程量生成中）', ref_image: '参考图', hide_ref: '隐藏参考图', show_ref: '显示参考图',
       eta_hint: (s) => `通常约 ${s}`, kbd_hint: 'Ctrl/⌘ + Enter 发送',
-      metrics_live: '以下数值由场景脚本按参数实时计算（与 3D 画面中的覆盖层一致）；GPT-6 文字区块中的手算值已被替换。',
-      metrics_text: '以下数值来自 GPT-6 输出的工程量区块。',
+      metrics_live: '以下数值由场景脚本按参数实时计算（与 3D 画面中的覆盖层一致）；{RESULT_MODEL} 文字区块中的手算值已被替换。',
+      metrics_text: '以下数值来自 {RESULT_MODEL} 输出的工程量区块。',
       hero_sub2: '第二批场景：AI 辅助仿真估算（冷板 3D 温度云图 + 出口温度 / 壁温 / 压降）与 APS 智能排程推理（GPT-6 编写排程算法、3D 甘特图对比老师傅经验排法）。',
       theme: '切换主题', logout: '退出', remove_image: '移除', upload_title: '上传图纸 / 照片',
       cache_fallback_en: '该场景暂无当前界面语言的已保存示例，显示的是另一语言的示例；点击“实时调用 GPT-6”可生成当前语言的结果。',
@@ -154,22 +161,29 @@
       render_title: 'Track C · WebGL snapshot → gpt-image-2.5 photoreal render',
       render_intro: 'The current 3D view is captured and handed to gpt-image-2.5, which redraws it as a photoreal visualization for presentations and concept reviews. The image model re-frames the picture, so proportions and details can differ from the STEP; dimensions follow the STEP. Refine over several turns: each pass edits the previous render.',
       render_style: 'Style', rs_studio: 'Studio product shot', rs_exhibition: 'Trade-show lighting', rs_exploded: 'Exploded-view poster', rs_section: 'Section illustration', rs_installed: 'Installed in context',
+      render_preset_hint: 'Pre-generated example: switch the style to see its pre-generated render; no gpt-image call.',
+      render_style_off: 'Greyed-out styles do not apply to this card: it does not show a physical part, so it has no inside and no installed place.',
+      render_search_start: 'Searching the web for where this kind of part is really installed (Responses API · web_search)…',
+      render_search_done: (d) => `Application scene found${d.cached === 'preset' ? ' (the reviewed search result of the pre-generated render)' : d.cached ? ' (searched earlier by this server)' : ` (${d.seconds} s, ${d.searches || 1} search(es))`}: ${d.text}  Sources: ${(d.sources || []).slice(0, 3).map(s => s.title || s.url).join('; ') || '—'}`,
+      render_search_failed: (m) => `Web search failed; using the built-in scene: ${m}`,
+      render_sources: (c) => `Application scene from a web search (${(c.created_at || '').slice(0, 16).replace('T', ' ')} UTC, ${c.model}):\n${c.text}\nSources:\n${(c.sources || []).map(s => (s.title ? s.title + ' ' : '') + s.url).join('\n')}`,
       render_size: 'Size', render_quality: 'Quality', rq_low: 'Low · fast', rq_medium: 'Medium', rq_high: 'High', rq_xhigh: 'Extra high · slow', rq_max: 'Max · slowest', render_base: 'Based on', rb_snapshot: 'Current 3D view snapshot', rb_previous: 'Previous render (refine)',
       render_instruction_ph: 'Extra instruction (optional): e.g. brushed aluminium, white background, 30° top view, show coolant flow through one port…', render_go: 'Render',
       render_empty: 'Get a model in the 3D view (WebGL ready) first, then click “Render” or “Photoreal render” at the top right.',
       render_dl: 'Download PNG', render_show_prompt: 'Show prompt', render_hide_prompt: 'Hide prompt',
       btn_proposal: 'Proposal (.docx)', btn_proposal_busy: 'Building proposal…', proposal_untitled: 'Custom requirement',
+      btn_proposal_title: 'Package this session (prompt, 3D snapshot, render, metrics, STEP, tokens) into a Word proposal; GPT-6 writes the summary and risks', brand_kicker: 'Microsoft Foundry · GPT-6 Astra',
       proposal_started: 'Building the proposal: capturing the 3D view, collecting metrics and STEP data; GPT-6 is writing the summary / rationale / risks / next steps (30–90 s)…',
       proposal_done: (name, secs, byModel, tokens) => `Proposal downloaded: ${name} · ${secs}s${byModel ? ` · narrative written by GPT-6${tokens ? ` (${fmtInt(+tokens)} tokens)` : ''}` : ' · without GPT-6 narrative (model call failed; built from the raw data)'}`,
       proposal_err: 'Proposal failed: ', proposal_step_file: 'STEP file',
       render_note: 'The render is redrawn by an image model from the snapshot: materials and lighting are illustrative, not a surface-finish spec; geometry is defined by the 3D model / STEP.',
       render_progress: 'gpt-image-2.5 is rendering…', render_hb: (s) => `Image model still generating… (${Math.round(s)} s, connection alive)`, render_snap: 'Capturing the 3D view…',
       render_done: (r) => `Render ready: ${r.model} · ${r.latency_s}s · ${r.size} · ${r.quality}${r.usage ? ` · ${fmtInt(r.usage.total_tokens)} tokens` : ''}`,
-      render_caption: (r, i) => `#${i} · ${r.source === 'pre_generated' ? 'pre-generated · ' : ''}${r.style} · from ${r.base === 'previous' ? 'previous render' : '3D snapshot'}${r.instruction ? ` · “${r.instruction}”` : ''} · ${r.source === 'pre_generated' ? 'took ' : ''}${r.latency_s}s`,
+      render_caption: (r, i) => `#${i} · ${r.source === 'pre_generated' ? 'pre-generated · ' : ''}${t('rs_' + r.style)} · from ${r.base === 'previous' ? 'previous render' : '3D snapshot'}${r.instruction ? ` · “${r.instruction}”` : ''} · ${r.source === 'pre_generated' ? 'took ' : ''}${r.latency_s}s`,
       render_err: 'Render failed: ', render_no_result: 'Get a WebGL-ready 3D model first.', render_no_previous: 'No previous render yet — using the 3D snapshot instead.',
       render_badge_ok: 'Render ready', render_badge_fail: 'Render failed', render_msg: (r) => `[Track C · render] ${r.style} · ${r.size}${r.instruction ? ` · ${r.instruction}` : ''}`,
       render_badge_cached: 'Pre-generated render (no gpt-image call this time)', render_cache_error: 'Pre-generated render failed to load: ',
-      render_cached_msg: (r) => `[Track C · pre-generated render] ${r.model} · ${r.style} · ${r.size} · quality ${r.quality}, made ${(r.created_at || '').slice(0, 10)} from this scenario's 3D view; no gpt-image call this time, geometry follows the 3D model / STEP.${r.engineering ? ' An engineering render made directly from the STEP geometry (matches the STEP) is available through the switch on the Render tab.' : ''}`,
+      render_cached_msg: (r) => `[Track C · pre-generated render] ${r.model} · ${t('rs_' + r.style)} · ${r.size} · quality ${r.quality}, made ${(r.created_at || '').slice(0, 10)} from this scenario's 3D view; no gpt-image call this time, geometry follows the 3D model / STEP.${(r.styles || []).length > 1 ? ` The same snapshot has ${r.styles.length - 1} more pre-generated style(s): switch them in the Style list on the Render tab.` : ''}${r.engineering ? ' An engineering render made directly from the STEP geometry (matches the STEP) is available through the switch on the Render tab.' : ''}`,
       concept_title: '🎨 Concept first · draw, then build', concept_hint: 'No drawing yet? Describe the idea, get a concept image, then hand it to GPT-6 for the 3D model',
       concept_ph: 'e.g. Concept for an 800 V integrated thermal module: die-cast aluminium valve island with a nine-way coolant valve on top, two electronic water pumps side by side, integrated plate-HX chiller, ports facing forward; in the spirit of recent production modules',
       concept_provider: 'Model', concept_grounding: 'Search first', cg_on: 'On · Bing web grounding before drawing', cg_off: 'Off', concept_go: 'Draw concept',
@@ -182,7 +196,7 @@
       provider_gpt: 'gpt-image-2.5 (Azure OpenAI)', provider_mai: 'MAI-Image-2.6 (Bing web grounding)',
       signed_out: 'Signed out', connecting: 'Connecting', live: 'Live',
       mode_example: 'Browse saved examples', mode_live: 'Live generation only',
-      hint_example: 'Selecting a card only loads a saved GPT-6 example. No model call is made until you click “Call GPT-6 live”.',
+      hint_example: 'Selecting a card only loads a saved {EXAMPLES_MODEL} example. No model call is made until you click “Call GPT-6 live”.',
       hint_live: 'Selecting a card only fills the prompt; no saved example is loaded. Click “Call GPT-6 live” to send an Azure request.',
       cards_live: 'Select to fill prompt; no cache loaded',
       render_explainer: 'Both modes render interactive 3D in your browser, not video. Live generation displays the new scene after complete code arrives.',
@@ -206,7 +220,7 @@
       cad_viewer_caption: 'STL preview (tessellated from the STEP solid) · drag to rotate',
       cad_metrics_note: 'Volume / mass / bounding box / surface area are computed by OCCT from the B-rep solid — compare with the Track A estimates.',
       cad_progress_title: 'GPT-6 is writing the CadQuery script; the OCCT kernel executes it…',
-      cad_ph_model: (n, max) => `Attempt ${n}/${max} · GPT-6 writing CadQuery script`, cad_ph_occt: (n, max, lines) => `Attempt ${n}/${max} · server running script (${lines} lines) → STEP/STL export`,
+      cad_ph_model: (n, max, e) => `Attempt ${n}/${max} · GPT-6 writing CadQuery script${e ? ` (reasoning effort ${e})` : ''}`, cad_ph_occt: (n, max, lines) => `Attempt ${n}/${max} · server running script (${lines} lines) → STEP/STL export`,
       cad_ph_failed: (n) => `Attempt ${n} failed; error fed back to GPT-6 for repair:`, cad_started: 'Connected, job ID ',
       cad_done: (r) => `STEP ready: ${r.attempts} attempt(s) · ${r.latency_s}s · OCCT ${r.raw.elapsed_s}s · STEP ${(r.raw.step_bytes / 1024).toFixed(0)} KB`,
       cad_badge_ok: 'STEP solid generated', cad_badge_fail: 'STEP generation failed', cad_badge_stale: 'STEP is from the previous model', cad_err: 'STEP generation failed: ', cad_unavailable: 'CadQuery is not installed on the server; STEP generation unavailable.',
@@ -224,8 +238,8 @@
       lines: 'lines', early_render: 'Scene code complete — rendering now; metrics and suggestions are still streaming.',
       render_preview: 'Code received · loading in browser (metrics streaming)', ref_image: 'Reference', hide_ref: 'Hide reference', show_ref: 'Show reference',
       eta_hint: (s) => `typically about ${s}`, kbd_hint: 'Ctrl/⌘ + Enter to send',
-      metrics_live: 'Values below are computed live by the scene script from its parameters (same as the in-scene overlay); the hand-computed values from the GPT-6 text block were replaced.',
-      metrics_text: 'Values below come from the metrics block written by GPT-6.',
+      metrics_live: 'Values below are computed live by the scene script from its parameters (same as the in-scene overlay); the hand-computed values from the {RESULT_MODEL} text block were replaced.',
+      metrics_text: 'Values below come from the metrics block written by {RESULT_MODEL}.',
       hero_sub2: 'Second batch: AI-assisted simulation estimate (3D temperature map, outlet / wall temperature, Δp) and APS scheduling reasoning (GPT-6 writes the scheduler; 3D Gantt vs. the veteran planner).',
       theme: 'Toggle theme', logout: 'Sign out', remove_image: 'Remove', upload_title: 'Upload a drawing / photo',
       cache_fallback_en: 'No English example saved for this scenario yet — showing the Chinese example. Click “Call GPT-6 live” for an English result.',
@@ -272,9 +286,10 @@
     view_exposure: '曝光', view_parts: '部件', view_isolate: '独显选中', view_show_all: '恢复显隐', view_dimensions: '模型包络 · mm',
     view_outliner: '大纲', view_collection: '模型集合', view_statistics: '统计', stat_objects: '网格', stat_vertices: '顶点', stat_triangles: '三角面',
     split_side: '拖动调整左栏宽度（← → 微调，双击恢复）', split_composer: '拖动调整对话记录与输入框的高度（↑ ↓ 微调，双击恢复）',
+    split_list: '拖动调整场景列表的高度（↑ ↓ 微调，双击恢复）', split_messages: '拖动调整对话记录的高度，左栏放不下时整栏可上下滚动（↑ ↓ 微调，双击恢复）',
     view_mesh_boundary: '网格视图 · 不替代 STEP / CAE 校核', view_loading: '正在加载工程视图…',
     view_unavailable: '当前场景未提供完整的工程视图接口', view_ready: '真实模型 · 工程视图',
-    geom_concept: '概念网格', geom_brep: 'B-rep 实体', geom_concept_title: 'GPT-6 直接编写的 three.js 概念网格（秒开，几何为近似）',
+    geom_concept: '概念网格', geom_brep: 'B-rep 实体', geom_concept_title: '{RESULT_MODEL} 直接编写的 three.js 概念网格（秒开，几何为近似）',
     geom_brep_title: 'OCCT B-rep 实体：真实圆角 / 孔 / 壁厚，与下载的 STEP 完全一致（点「生成 STEP」后可用）',
     geom_brep_loading: '正在装入 B-rep 实体…', geom_brep_ready: (n, tris) => `B-rep 实体已装入主视口：${n} 个部件 · ${Number(tris).toLocaleString('en-US')} 三角面 · 与 STEP 一致`,
     geom_brep_fail: 'B-rep 实体装入失败：', view_brep_source: 'OCCT B-rep 实体 · 工程视图', badge_brep: 'B-rep 实体（与 STEP 一致）', badge_brep_cached: '预生成 B-rep 实体（与 STEP 一致）',
@@ -286,7 +301,18 @@
     render_eng_busy: (p) => `正在按 STEP 几何渲染工程渲染图（在本浏览器里渲染，不调用模型，约 30 秒）…${p ? ` 已累积 ${p.n} 帧` : ''}`,
     render_eng_fail: '工程渲染图生成失败：',
     render_note_eng: '工程渲染图由渲染程序按 STEP 几何、用同一相机直接算出，外形与 STEP 一致；材质与灯光为示意，不代表真实表面处理。',
+    render_note_drawn: '爆炸图 / 剖切图里截图上没有的拆分和内部结构，是图像模型按风格提示词画的示意，不来自 STEP；截图是装配状态时，模型有时保持原样。几何以 3D 模型 / STEP 为准。',
     render_eng_cad_note: () => '青色线 = 同一相机下 STEP 的外轮廓和棱线，没做任何缩放或平移，直接叠上就和画面重合：这张图的零件像素就是按 STEP 几何算出来的。尺寸以 STEP 为准。',
+    // 「MAI 渲染图」: the 轨 C render on the server's MAI render model, a menu of its own next to 「渲染图」.
+    tab_render_mai: 'MAI 渲染图',
+    mai_title: () => `轨 C · WebGL 截图 → ${maiModel()} 真实感渲染`,
+    mai_intro: () => `把当前 3D 视图的 WebGL 截图交给 ${maiModel()}，重绘成真实感效果图；截图和提示词与「渲染图」页相同，只换了图像模型。图像模型会重新构图，比例和细节可能与 STEP 不同，尺寸以 STEP 为准。${maiModel()} 没有质量档位。可多轮微调：每次在上一张上继续改。`,
+    mai_empty: '先在 3D 视图得到一个模型（渲染就绪），再点「开始渲染」。',
+    mai_progress: () => `${maiModel()} 正在渲染…`,
+    mai_done: (r) => `渲染完成：${r.model} · ${r.latency_s}s · ${r.size}${r.usage ? ` · ${fmtInt(r.usage.total_tokens)} tokens` : ''}`,
+    mai_caption: (r, i) => `第 ${i} 张 · ${r.source === 'pre_generated' ? '预生成 · ' : ''}${r.model} · ${r.style} · 基于${r.base === 'previous' ? '上一张渲染图' : '3D 截图'}${r.instruction ? ` · “${r.instruction}”` : ''} · ${r.source === 'pre_generated' ? '历史生成耗时 ' : ''}${r.latency_s}s`,
+    mai_msg: (r) => `【MAI 渲染图】${r.model} · ${r.style} · ${r.size}${r.instruction ? ` · ${r.instruction}` : ''}`,
+    mai_badge_cached: () => `预生成渲染图（本次未调用 ${maiModel()}）`, mai_badge_ok: '渲染图已生成', mai_badge_fail: '渲染失败',
   });
   Object.assign(I18N.en, {
     workspace_heading: 'Engineering workspace', workspace_boundary: 'Concept design · Geometry review · Not engineering-validated',
@@ -295,9 +321,10 @@
     view_exposure: 'Exposure', view_parts: 'Parts', view_isolate: 'Isolate selection', view_show_all: 'Restore visibility', view_dimensions: 'Model bounds · mm',
     view_outliner: 'Outliner', view_collection: 'Model collection', view_statistics: 'Statistics', stat_objects: 'Meshes', stat_vertices: 'Vertices', stat_triangles: 'Triangles',
     split_side: 'Drag to resize the left column (← → to nudge, double-click to reset)', split_composer: 'Drag to share the height between the conversation and the input box (↑ ↓ to nudge, double-click to reset)',
+    split_list: 'Drag to resize the scenario list (↑ ↓ to nudge, double-click to reset)', split_messages: 'Drag to resize the conversation; the column scrolls when it no longer fits (↑ ↓ to nudge, double-click to reset)',
     view_mesh_boundary: 'Mesh view · Not STEP / CAE validation', view_loading: 'Loading engineering views…',
     view_unavailable: 'This scene did not expose the engineering-view interfaces', view_ready: 'Model geometry · Engineering view',
-    geom_concept: 'Concept mesh', geom_brep: 'B-rep solid', geom_concept_title: 'three.js concept mesh written directly by GPT-6 (instant, approximate geometry)',
+    geom_concept: 'Concept mesh', geom_brep: 'B-rep solid', geom_concept_title: 'three.js concept mesh written directly by {RESULT_MODEL} (instant, approximate geometry)',
     geom_brep_title: 'OCCT B-rep solid: real fillets / bores / wall thickness, identical to the downloadable STEP (available after “Generate STEP”)',
     geom_brep_loading: 'Loading B-rep solid…', geom_brep_ready: (n, tris) => `B-rep solid in the main viewport: ${n} parts · ${Number(tris).toLocaleString('en-US')} triangles · identical to STEP`,
     geom_brep_fail: 'B-rep solid failed to load: ', view_brep_source: 'OCCT B-rep solid · Engineering view', badge_brep: 'B-rep solid (matches STEP)', badge_brep_cached: 'Pre-generated B-rep solid (matches STEP)',
@@ -309,7 +336,17 @@
     render_eng_busy: (p) => `Rendering the engineering image from the STEP geometry (in this browser, no model call, about 30 s)…${p ? ` ${p.n} frames so far` : ''}`,
     render_eng_fail: 'Engineering render failed: ',
     render_note_eng: 'The engineering render is computed from the STEP geometry with the same camera, so its shapes match the STEP; materials and lighting are illustrative, not a surface-finish spec.',
+    render_note_drawn: 'In exploded and section renders, any separation or inner structure that is not in the snapshot is drawn by the image model from the style prompt: illustrative, not from the STEP. With an assembled snapshot the model sometimes leaves the part as is. Geometry is defined by the 3D model / STEP.',
     render_eng_cad_note: () => 'Cyan lines = outline and edges of the STEP from the same camera, laid on without any scale or shift, and they coincide: the part pixels of this image are computed from the STEP geometry. Take dimensions from the STEP.',
+    tab_render_mai: 'MAI render',
+    mai_title: () => `Track C · WebGL snapshot → ${maiModel()} photoreal render`,
+    mai_intro: () => `The current 3D view is captured and handed to ${maiModel()}, which redraws it as a photoreal visualization; snapshot and prompt are the ones the Render tab uses, only the image model differs. The image model re-frames the picture, so proportions and details can differ from the STEP; dimensions follow the STEP. ${maiModel()} has no quality tiers. Refine over several turns: each pass edits the previous one.`,
+    mai_empty: 'Get a model in the 3D view (WebGL ready) first, then click “Render”.',
+    mai_progress: () => `${maiModel()} is rendering…`,
+    mai_done: (r) => `Render ready: ${r.model} · ${r.latency_s}s · ${r.size}${r.usage ? ` · ${fmtInt(r.usage.total_tokens)} tokens` : ''}`,
+    mai_caption: (r, i) => `#${i} · ${r.source === 'pre_generated' ? 'pre-generated · ' : ''}${r.model} · ${r.style} · from ${r.base === 'previous' ? 'previous render' : '3D snapshot'}${r.instruction ? ` · “${r.instruction}”` : ''} · ${r.source === 'pre_generated' ? 'took ' : ''}${r.latency_s}s`,
+    mai_msg: (r) => `[MAI render] ${r.model} · ${r.style} · ${r.size}${r.instruction ? ` · ${r.instruction}` : ''}`,
+    mai_badge_cached: () => `Pre-generated render (no ${maiModel()} call this time)`, mai_badge_ok: 'Render ready', mai_badge_fail: 'Render failed',
   });
 
   const $ = (id) => document.getElementById(id);
@@ -336,6 +373,7 @@
     industry: urlIndustry || localStorage.getItem(INDUSTRY_KEY) || 'thermal',
     industries: [], industryMeta: null,   // groups from the server; meta = active group (UI texts override I18N when present)
     scenarios: [], scenario: null, cachedIds: [], cadCachedIds: [], renderCachedIds: [], me: null,
+    liveDeployment: '',   // deployment the site calls now (server or the user's own connection); the labels name its model
     history: [],          // [{role, content, image?}] sent to the API
     result: null,         // last rendered result
     resultIsCache: false, // whether the displayed result is the pre-generated example
@@ -344,6 +382,7 @@
     turns: [], turnIndex: -1,   // multi-turn versions of the current conversation (see recordTurn / showVersion)
     tokens: { prompt: 0, cached: 0, completion: 0, turns: 0 }, // session totals from live calls' `usage`
     renders: [], renderIndex: -1, renderBusy: false, renderAbort: null, // 轨 C results for the current conversation
+    renderMaiCachedIds: [], maiRenders: [], maiIndex: -1, maiBusy: false, maiAbort: null, maiCadOn: false, // 「MAI 渲染图」
     concepts: [], conceptIndex: -1, conceptBusy: false,                 // 轨 D concept images (text → image → attach as drawing)
     proposalBusy: false,  // .docx proposal being assembled
     mode: 'example', selectionVersion: 0, viewerVersion: 0, renderState: 'idle', renderTimer: null, viewerCanExportGlb: false,
@@ -624,6 +663,7 @@
       try { c = ownConnection(); } catch (err) { readError = err.message; }
     }
     const deployment = c ? (c.deployment || me.deployment || '') : (me.deployment || '');
+    state.liveDeployment = deployment;
     const host = c ? c.endpoint.replace(/^https:\/\//, '') : (me.endpoint_host || '');
     const tag = managed ? t('conn_auto_tag') : (c ? t('conn_own_tag') : (me.role === 'owner' ? t('conn_owner_tag') : ''));
     $('globalStatus').textContent = `${deployment} · ${host.split('.')[0]}${tag ? ` · ${tag}` : ''}`;
@@ -770,13 +810,23 @@
 
   // UI texts the active industry group may override (server-provided, bilingual); everything else stays in I18N.
   const INDUSTRY_TEXT_KEYS = new Set(['title', 'hero', 'hero_sub', 'hero_sub2', 'hero_sub3']);
+  // 「GPT-6」 in a label names the model the site calls now (gpt-6.2-astra → GPT-6.2; any other deployment name keeps GPT-6).
+  // {RESULT_MODEL} is the model behind the result on screen, {EXAMPLES_MODEL} the one that generated the saved examples.
+  const MODEL_RE = /GPT-6|\{(RESULT|EXAMPLES)_MODEL\}/;
+  const modelName = (deployment) => { const m = /^gpt-(\d+(?:\.\d+)?)/i.exec(deployment || ''); return m ? `GPT-${m[1]}` : 'GPT-6'; };
+  const withModel = (s) => (typeof s !== 'string' ? s : s.replace(/GPT-6(?!\d|\.\d)/g, modelName(state.liveDeployment))
+    .replace(/\{RESULT_MODEL\}/g, modelName((state.result && (state.result.actual_model || state.result.model)) || state.liveDeployment))
+    .replace(/\{EXAMPLES_MODEL\}/g, 'GPT-6'));
   const t = (k, ...a) => {
     const meta = state.industryMeta;
     if (meta && INDUSTRY_TEXT_KEYS.has(k)) {
       const v = meta[state.lang === 'en' ? `${k}_en` : k];
-      if (typeof v === 'string') return v;
+      if (typeof v === 'string') return withModel(v);
     }
-    const v = (I18N[state.lang] || I18N.zh)[k] ?? I18N.zh[k] ?? k; return typeof v === 'function' ? v(...a) : v;
+    const v = (I18N[state.lang] || I18N.zh)[k] ?? I18N.zh[k] ?? k;
+    if (typeof v !== 'function') return withModel(v);
+    // Only templates that name the model themselves are rewritten, so text a user typed (a render instruction) shows as typed.
+    return MODEL_RE.test(String(v)) ? withModel(v(...a)) : v(...a);
   };
 
   function applyLang() {
@@ -786,7 +836,7 @@
     document.querySelectorAll('[data-i18n-ph]').forEach((el) => { el.placeholder = t(el.dataset.i18nPh); });
     document.querySelectorAll('[data-i18n-title]').forEach((el) => { el.title = t(el.dataset.i18nTitle); });
     document.querySelectorAll('.lang-toggle button').forEach((b) => b.classList.toggle('active', b.dataset.lang === state.lang));
-    document.title = `${t('title')} · GPT-6 Astra`;
+    document.title = `${t('title')} · ${withModel('GPT-6 Astra')}`;
     renderIndustryTabs();
     renderScenarios();
     if (state.result) {
@@ -796,6 +846,7 @@
     }
     if (state.cad) renderCad(state.cad);
     applyRenderCad();
+    applyMaiCad();
     renderSystemPanel();
     renderVersions(); renderSessionStats();
     if (state.me) { renderConnection(); updateConceptStudio(); }
@@ -832,6 +883,7 @@
     $('modeHint').textContent = t(state.mode === 'live' ? 'hint_live' : 'hint_example');
     $('scenarioHint').textContent = t(state.mode === 'live' ? 'cards_live' : 'scenarios_hint');
     $('sourceLabel').textContent = t(!state.result ? 'source_empty' : state.resultIsCache ? 'source_cache' : 'source_live');
+    document.querySelectorAll('[data-geometry][data-i18n-title]').forEach((b) => { b.title = t(b.dataset.i18nTitle); });   // names the result's model
     // While the browser is still loading the scene, show the seconds ticking so a slow first load (three.js download) never looks stuck.
     const loadingFor = state.renderState === 'loading' && state.renderStartedAt ? ` · ${Math.floor((performance.now() - state.renderStartedAt) / 1000)} s` : '';
     $('renderStatus').textContent = t(state.previewing && state.renderState === 'loading' ? 'render_preview' : `render_${state.renderState}`) + loadingFor;
@@ -868,6 +920,7 @@
     setExportEnabled(!!state.result && state.renderState === 'ready' && !state.loadingImage);
     updateStepBtn();
     updateRenderBtn();
+    updateMaiTab();
   }
 
   function updateStepBtn() {
@@ -934,6 +987,8 @@
     state.cadCachedIds = Array.isArray(me.cad_cached) ? me.cad_cached : [];           // scenarios with a pre-generated STEP solid
     // … and with a pre-generated render; ?render_cache=0 skips them so pregen_render.py can render through the live path
     state.renderCachedIds = Array.isArray(me.render_cached) && new URLSearchParams(location.search).get('render_cache') !== '0' ? me.render_cached : [];
+    state.renderMaiCachedIds = Array.isArray(me.render_mai_cached) && new URLSearchParams(location.search).get('render_cache') !== '0' ? me.render_mai_cached : [];
+    updateMaiTab();
     state.cadAvailable = !!me.cad_available;
     updateStepBtn();
     // Reasoning-effort selector: options come from the server; the remembered choice wins, else the server default.
@@ -1001,7 +1056,7 @@
       const sub = state.lang === 'en' && s.subtitle_en ? s.subtitle_en : s.subtitle;
       const pain = state.lang === 'en' && s.pain_en ? s.pain_en : s.pain;
       el.innerHTML = `<div class="s-icon">${s.icon}</div><div><strong></strong><small></small><span class="s-pain"></span></div>`;
-      el.querySelector('strong').textContent = title; el.querySelector('small').textContent = sub; el.querySelector('.s-pain').textContent = pain;
+      el.querySelector('strong').textContent = title; el.querySelector('small').textContent = withModel(sub); el.querySelector('.s-pain').textContent = withModel(pain);
       el.addEventListener('click', () => selectScenario(s));
       list.appendChild(el);
     }
@@ -1041,6 +1096,7 @@
         await Promise.all([
           state.cadAvailable && state.cadCachedIds.includes(s.id) ? showCachedCad(s, version) : null,
           state.me && state.me.image_deployment && state.renderCachedIds.includes(s.id) ? showCachedRender(s, version) : null,
+          state.me && state.me.render_mai_model && state.renderMaiCachedIds.includes(s.id) ? showCachedMai(s, version) : null,
         ]);
       } catch (err) {
         if (version !== state.selectionVersion || state.generating) return;
@@ -1122,6 +1178,7 @@
     $('stageBadge').classList.add('hidden'); setExportEnabled(false);
     resetCad();
     resetRenders();
+    resetMai();
     if (clearScenario) { state.scenario = null; renderScenarios(); $('prompt').value = ''; renderChips([]); $('sampleDrawing').classList.add('hidden'); }
     updateExperience(); updateControls();
   }
@@ -1395,7 +1452,7 @@
 
   // ---------------------------------------------------------------- result rendering
   function withHelper(html) {
-    const bridge = `<script src="${location.origin}/static/viewer-bridge.js?rev=24" data-render-id="${state.viewerVersion}"></script>`;
+    const bridge = `<script src="${location.origin}/static/viewer-bridge.js?rev=25" data-render-id="${state.viewerVersion}"></script>`;
     // Load before the generated modules so syntax, import and WebGL errors are observable.
     return /<head(?:\s[^>]*)?>/i.test(html) ? html.replace(/<head([^>]*)>/i, `<head$1>${bridge}`) : bridge + html;
   }
@@ -1673,7 +1730,8 @@
   }
   function renderCad(r) {
     $('cadEmpty').classList.add('hidden'); $('cadResult').classList.remove('hidden');
-    $('cadSummary').textContent = r.summary || '';
+    // A pre-generated summary says it is 「非本次 GPT-6 输出」: name the live model; a live job's summary is the model's own text.
+    $('cadSummary').textContent = r.source === 'pre_generated' ? withModel(r.summary || '') : (r.summary || '');
     fillMetricsTable($('cadMetrics'), r.metrics || []);
     const stem = `thermal3d-${state.scenario ? state.scenario.id : 'model'}-${r.job_id}`;
     for (const [id, href, name] of [['cadDlStep', r.files.step, `${stem}.step`], ['cadDlStl', r.files.stl, `${stem}.stl`], ['cadDlPy', r.files.py, `${stem}.py`]]) {
@@ -1693,7 +1751,7 @@
       if (version !== state.selectionVersion || state.generating || state.cadBusy) return;
       state.cad = cad; state.cadStale = false; state.brepBuffer = null;
       renderCad(cad);
-      addMessage('assistant', t('cad_cached_msg', cad), { model: cad.model, created_at: cad.created_at });
+      addMessage('assistant', withModel(t('cad_cached_msg', cad)), { model: cad.model, created_at: cad.created_at });
       await previewStl(cad).catch((e) => addMessage('assistant', t('cad_preview_fail') + e.message, { error: true }));
       if (version !== state.selectionVersion) return;
       if (cad.files.glb) await showBrep(cad);
@@ -1713,7 +1771,7 @@
 <style>html,body{margin:0;height:100%;background:#f7f4ef;overflow:hidden}canvas{display:block}#msg{position:absolute;inset:0;display:grid;place-content:center;font:12px system-ui,sans-serif;color:#6f6f6f}</style>
 <script>window.addEventListener('error',function(e){parent.postMessage({type:'stl-error',renderId:'${renderId}',message:String(e.message||'script error')},'*');});</script>
 </head><body><div id="msg">loading STL…</div>
-<script type="module">
+<script type="module" onerror="parent.postMessage({type:'stl-error',renderId:'${renderId}',message:'viewer scripts failed to load'},'*')">
 import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { STLLoader } from 'three/addons/loaders/STLLoader.js';
@@ -1757,15 +1815,26 @@ parent.postMessage({ type: 'stl-viewer-ready', renderId: RID }, '*');
     const buffer = await res.arrayBuffer();
     if (state.cadViewerVersion !== version) return null;
     return new Promise((resolve, reject) => {
-      // A newer preview replaced this viewer (e.g. the industry tab auto-selected a scenario, then a card was clicked): settle quietly.
-      const timer = setTimeout(() => { cleanup(); if (state.cadViewerVersion !== version) resolve(null); else reject(new Error('viewer timeout')); }, 25000);
-      const cleanup = () => { clearTimeout(timer); window.removeEventListener('message', onMsg); };
+      // The sandboxed viewer fetches three.js over connections of its own (opaque origin, no shared cache): 26-28 s on the
+      // presenter's network on 2026-12-13. After 25 s the caller goes on (B-rep) but this preview keeps listening, so a late
+      // viewer still shows the STL; only a viewer error, or no viewer after 3 min, is a failure. A newer preview settles it quietly.
+      let waiting = true;
+      const settle = (fn, value) => { if (waiting) { waiting = false; fn(value); } };
+      const cleanup = () => { clearTimeout(soft); clearTimeout(hard); window.removeEventListener('message', onMsg); };
+      const fail = (e) => {
+        cleanup();
+        if (waiting) settle(reject, e);
+        else if (state.cadViewerVersion === version) addMessage('assistant', t('cad_preview_fail') + e.message, { error: true });
+      };
       const onMsg = (ev) => {
+        if (state.cadViewerVersion !== version) { cleanup(); settle(resolve, null); return; }
         if (ev.source !== frame.contentWindow || !ev.data || ev.data.renderId !== rid) return;
         if (ev.data.type === 'stl-viewer-ready') frame.contentWindow.postMessage({ type: 'stl', buffer }, '*', [buffer]);
-        else if (ev.data.type === 'stl-ready') { cleanup(); resolve(ev.data); }
-        else if (ev.data.type === 'stl-error') { cleanup(); reject(new Error(ev.data.message)); }
+        else if (ev.data.type === 'stl-ready') { cleanup(); settle(resolve, ev.data); }
+        else if (ev.data.type === 'stl-error') fail(new Error(ev.data.message));
       };
+      const soft = setTimeout(() => settle(resolve, null), 25000);
+      const hard = setTimeout(() => fail(new Error('viewer timeout')), 180000);
       window.addEventListener('message', onMsg);
       frame.srcdoc = stlViewerHtml(rid);
     });
@@ -1808,8 +1877,9 @@ parent.postMessage({ type: 'stl-viewer-ready', renderId: RID }, '*');
           const ev = parseSSE(block); if (!ev) continue;
           const d = ev.data;
           if (ev.event === 'start') { max = d.max_attempts || max; logLine(t('cad_started') + d.job_id); }
-          else if (ev.event === 'attempt') { waitLine = null; logLine(d.phase === 'model' ? t('cad_ph_model', d.n, max) : t('cad_ph_occt', d.n, max, d.code_lines)); }
+          else if (ev.event === 'attempt') { waitLine = null; logLine(d.phase === 'model' ? t('cad_ph_model', d.n, max, d.reasoning_effort) : t('cad_ph_occt', d.n, max, d.code_lines)); }
           else if (ev.event === 'heartbeat') noteHeartbeat(d);
+          else if (ev.event === 'attempt_failed' && d.kind === 'budget') { waitLine = null; logLine(d.error, true); }
           else if (ev.event === 'attempt_failed') { waitLine = null; logLine(t('cad_ph_failed', d.n), true); logLine((d.error || '').trim().split('\n').slice(-6).join('\n'), true); }
           else if (ev.event === 'done') done = d;
           else if (ev.event === 'error') throw new Error(d.message);
@@ -1818,7 +1888,7 @@ parent.postMessage({ type: 'stl-viewer-ready', renderId: RID }, '*');
       if (!done || !done.ok || !done.files) throw new Error('stream ended without result');
       if (state.cadAbort !== abort) return; // reset happened meanwhile
       state.cad = done; state.cadStale = false; state.brepBuffer = null;
-      followAppliedEffort(body.reasoning_effort, done.reasoning_effort);
+      if (!done.effort_lowered_from) followAppliedEffort(body.reasoning_effort, done.reasoning_effort);
       logLine(t('cad_done', done));
       renderCad(done); $('cadProgress').classList.add('hidden');
       addMessage('assistant', t('cad_msg', done), { latency_s: done.latency_s, model: done.model, created_at: done.created_at, usage: done.usage });
@@ -1828,17 +1898,31 @@ parent.postMessage({ type: 'stl-viewer-ready', renderId: RID }, '*');
       if (done.files.glb) { switchTab('view'); await showBrep(done); }
     } catch (err) {
       if (err.name === 'AbortError') { logLine(t('cancelled'), true); }
-      else { logLine(err.message, true); $('cadProgress').classList.add('failed'); setCadBadge('fail'); addMessage('assistant', t('cad_err') + err.message, { error: true }); }
+      else { logLine(err.message, true); $('cadProgress').classList.add('failed'); $('cadProgressTitle').textContent = t('cad_badge_fail'); setCadBadge('fail'); addMessage('assistant', t('cad_err') + err.message, { error: true }); }
     } finally { if (state.cadAbort === abort) state.cadAbort = null; state.cadBusy = false; updateControls(); }
   });
 
   // ---------------------------------------------------------------- 轨 C: photoreal render (gpt-image edit of the WebGL snapshot)
+  // A card can switch styles off (scenarios.py render_styles_off: a schedule chart has no inside and no installed place).
+  function applyStylesOff(sel, alsoOff) {
+    const off = (state.scenario && state.scenario.render_styles_off) || [];
+    for (const o of sel.options) o.disabled = alsoOff(o.value) || off.includes(o.value);
+    if (sel.selectedOptions[0] && sel.selectedOptions[0].disabled) sel.value = 'studio';
+    sel.title = off.length ? t('render_style_off') : '';
+  }
+  // 「装车 / 装机场景」: the server searches the web for the real application scene before drawing (SSE `search`, done.web_context).
+  function searchLine(d) { return d.status === 'start' ? t('render_search_start') : d.status === 'failed' ? t('render_search_failed', d.message || '') : t('render_search_done', d); }
+  function webSources(r) { return r && r.web_context ? '\n\n' + t('render_sources', r.web_context) : ''; }
   function updateRenderBtn() {
     const on = !!(state.me && state.me.image_deployment);
-    // A preset example showing its pre-generated render is display-only: no live gpt-image call from this tab.
+    // A preset example showing its pre-generated render makes no live gpt-image call from this tab: only 风格 stays, and it switches
+    // between the scenario's pre-generated styles (all made from the same snapshot).
     const preset = state.resultIsCache && state.renders[state.renderIndex]?.source === 'pre_generated';
+    const styles = preset ? (state.renders[state.renderIndex].styles || []) : [];
     $('btnRender').classList.toggle('hidden', !on || preset); $('tabRender').classList.toggle('hidden', !on);
-    $('renderForm').classList.toggle('hidden', preset);
+    $('renderForm').classList.toggle('preset', preset);
+    $('renderForm').classList.toggle('hidden', preset && styles.length < 2);
+    applyStylesOff($('renderStyle'), v => preset && !styles.includes(v));
     $('btnRender').disabled = !on || state.renderBusy || state.generating || !state.result || state.previewing || state.renderState !== 'ready';
     $('btnRender').classList.toggle('busy', !!state.renderBusy);
     $('btnRender').textContent = t(state.renderBusy ? 'btn_render_busy' : 'btn_render');
@@ -1849,7 +1933,8 @@ parent.postMessage({ type: 'stl-viewer-ready', renderId: RID }, '*');
   function showRender(i) {
     const r = state.renders[i]; if (!r) return;
     state.renderIndex = i;
-    $('renderPrompt').textContent = r.prompt_used || '';
+    if (state.resultIsCache && r.source === 'pre_generated' && r.style) $('renderStyle').value = r.style;
+    $('renderPrompt').textContent = (r.prompt_used || '') + webSources(r);
     showRenderView();
     $('renderEmpty').classList.add('hidden'); $('renderResult').classList.remove('hidden');
     const h = $('renderHistory'); h.innerHTML = '';
@@ -1868,6 +1953,23 @@ parent.postMessage({ type: 'stl-viewer-ready', renderId: RID }, '*');
       addMessage('assistant', t('render_cache_error') + err.message, { error: true });
     }
   }
+  // Another pre-generated style of the same preset (render_<style>.png, pregen_render_styles.py); one fetch per style, then kept in
+  // the history strip, whose thumbnails switch between them as well.
+  async function showPresetStyle(style) {
+    const k = state.renders.findIndex(x => x.source === 'pre_generated' && x.style === style);
+    if (k >= 0) { showRender(k); updateRenderBtn(); return; }
+    const s = state.scenario, version = state.selectionVersion;
+    if (!s) return;
+    try {
+      const r = await api(`/api/render/cache/${encodeURIComponent(s.id)}?style=${encodeURIComponent(style)}`);
+      if (version !== state.selectionVersion || !state.resultIsCache || state.generating || state.renderBusy) return;
+      state.renders.push(r); showRender(state.renders.length - 1); setRenderBadge('cached'); updateRenderBtn();
+    } catch (err) {
+      if (version !== state.selectionVersion) return;
+      addMessage('assistant', t('render_cache_error') + err.message, { error: true });
+    }
+  }
+  $('renderStyle').addEventListener('change', () => { if ($('renderForm').classList.contains('preset')) showPresetStyle($('renderStyle').value); });
   // 渲染图 vs CAD. Pre-generated renders carry a cad_overlay (STEP lines fitted offline onto the gpt-image picture) and an
   // engineering render (the STEP geometry rendered with the same camera, so its lines need no fit). For a live result the
   // engineering render is made in this browser from the current B-rep on first use (engineering-render.html), kept per CAD job.
@@ -1897,7 +1999,7 @@ parent.postMessage({ type: 'stl-viewer-ready', renderId: RID }, '*');
     document.querySelectorAll('[data-render-view]').forEach(b => { b.setAttribute('aria-pressed', String(b.dataset.renderView === (state.engBusy ? 'eng' : view))); b.disabled = !!state.engBusy; });
     if (r) $('renderCaption').textContent = state.engBusy ? t('render_eng_busy', state.engProgress) : view === 'eng' ? t('render_eng_caption', e) : t('render_caption', r, state.renderIndex + 1);
     $('renderShowPrompt').classList.toggle('hidden', view === 'eng');
-    $('renderNote').textContent = t(view === 'eng' ? 'render_note_eng' : 'render_note');
+    $('renderNote').textContent = t(view === 'eng' ? 'render_note_eng' : r && (r.style === 'exploded' || r.style === 'section') ? 'render_note_drawn' : 'render_note');
     $('renderCadToggle').classList.toggle('hidden', !(o && o.lines));
     $('renderCadToggle').setAttribute('aria-pressed', String(on));
     $('renderCadLines').classList.toggle('hidden', !on);
@@ -1980,6 +2082,7 @@ parent.postMessage({ type: 'stl-viewer-ready', renderId: RID }, '*');
           const d = ev.data;
           if (ev.event === 'start') logLine(`${d.model} · ${t('key_source', d.key_source, d.endpoint_host || '')}`);
           else if (ev.event === 'heartbeat') { const text = `[${((performance.now() - t0) / 1000).toFixed(1)}s] ${t('render_hb', d.t)}`; if (waitLine) waitLine.textContent = text; else waitLine = logLine(t('render_hb', d.t)); }
+          else if (ev.event === 'search') { waitLine = null; logLine(searchLine(d), d.status === 'failed'); }
           else if (ev.event === 'done') done = d;
           else if (ev.event === 'error') throw new Error(d.message);
         }
@@ -1992,11 +2095,113 @@ parent.postMessage({ type: 'stl-viewer-ready', renderId: RID }, '*');
       addMessage('assistant', t('render_msg', done), { latency_s: done.latency_s, model: done.model, created_at: done.created_at, usage: null, imageThumb: done.image });
     } catch (err) {
       if (err.name === 'AbortError') logLine(t('cancelled'), true);
-      else { logLine(err.message, true); $('renderProgress').classList.add('failed'); setRenderBadge('fail'); addMessage('assistant', t('render_err') + err.message, { error: true }); }
+      else { logLine(err.message, true); $('renderProgress').classList.add('failed'); $('renderProgressTitle').textContent = t('render_badge_fail'); setRenderBadge('fail'); addMessage('assistant', t('render_err') + err.message, { error: true }); }
     } finally { if (state.renderAbort === abort) state.renderAbort = null; state.renderBusy = false; updateRenderBtn(); }
   }
   $('btnRender').addEventListener('click', startRender);
   $('renderForm').addEventListener('submit', (e) => { e.preventDefault(); startRender(); });
+
+  // ---------------------------------------------------------------- 「MAI 渲染图」: 轨 C on the server's MAI render model
+  // Its own menu next to 「渲染图」: same snapshot and prompt (POST /api/render/mai), own history, pre-generated render_mai.png.
+  function maiModel() { return (state.me && state.me.render_mai_model) || 'MAI'; }
+  function updateMaiTab() {
+    const on = !!(state.me && state.me.render_mai_model);
+    // A preset example showing its pre-generated MAI render is display-only, like the Render tab.
+    const preset = state.resultIsCache && state.maiRenders[state.maiIndex]?.source === 'pre_generated';
+    $('tabRenderMai').classList.toggle('hidden', !on);
+    $('maiForm').classList.toggle('hidden', preset);
+    applyStylesOff($('maiStyle'), () => false);
+    $('maiGo').disabled = !on || state.maiBusy || state.generating || !state.result || state.previewing || state.renderState !== 'ready';
+  }
+  function setMaiBadge(kind) { const b = $('maiBadge'); b.classList.remove('hidden', 'live', 'cache'); if (!kind) { b.classList.add('hidden'); return; } b.classList.add(kind === 'cached' ? 'cache' : 'live'); b.textContent = t(kind === 'ok' ? 'mai_badge_ok' : kind === 'cached' ? 'mai_badge_cached' : 'mai_badge_fail'); }
+  function resetMai() { state.maiRenders = []; state.maiIndex = -1; state.maiBusy = false; if (state.maiAbort) state.maiAbort.abort(); state.maiAbort = null; $('maiResult').classList.add('hidden'); $('maiProgress').classList.add('hidden'); $('maiEmpty').classList.remove('hidden'); $('maiHistory').innerHTML = ''; setMaiBadge(null); updateMaiTab(); }
+  function showMai(i) {
+    const r = state.maiRenders[i]; if (!r) return;
+    state.maiIndex = i;
+    $('maiImg').src = r.image; $('maiPrompt').textContent = (r.prompt_used || '') + webSources(r);
+    if (r.cad_overlay && r.cad_overlay.lines) $('maiCadLines').src = r.cad_overlay.lines; else $('maiCadLines').removeAttribute('src');
+    $('maiDl').href = r.image; $('maiDl').download = `${fileStem()}-render-mai-${i + 1}.png`;
+    $('maiEmpty').classList.add('hidden'); $('maiResult').classList.remove('hidden');
+    const h = $('maiHistory'); h.innerHTML = '';
+    state.maiRenders.forEach((x, k) => { const b = document.createElement('button'); b.type = 'button'; b.className = k === i ? 'active' : ''; b.title = t('mai_caption', x, k + 1); const img = document.createElement('img'); img.src = x.image; img.alt = ''; b.appendChild(img); b.addEventListener('click', () => showMai(k)); h.appendChild(b); });
+    applyMaiCad();
+  }
+  function applyMaiCad() {
+    const r = state.maiRenders[state.maiIndex], o = r && r.cad_overlay;
+    const on = !!(o && o.lines && state.maiCadOn);
+    if (r) $('maiCaption').textContent = t('mai_caption', r, state.maiIndex + 1);
+    $('maiCadToggle').classList.toggle('hidden', !(o && o.lines));
+    $('maiCadToggle').setAttribute('aria-pressed', String(on));
+    $('maiCadLines').classList.toggle('hidden', !on);
+    $('maiCadNote').classList.toggle('hidden', !on);
+    $('maiCadNote').textContent = on ? t('render_cad_note', o) : '';
+  }
+  async function showCachedMai(s, version) {
+    try {
+      const r = await api(`/api/render/cache/${encodeURIComponent(s.id)}/mai`);
+      if (version !== state.selectionVersion || state.generating || state.maiBusy || state.maiRenders.length) return;
+      state.maiRenders.push(r); showMai(0); setMaiBadge('cached'); updateMaiTab();
+    } catch (err) {
+      if (version !== state.selectionVersion) return;
+      addMessage('assistant', t('render_cache_error') + err.message, { error: true });
+    }
+  }
+  $('maiCadToggle').addEventListener('click', () => { state.maiCadOn = !state.maiCadOn; applyMaiCad(); });
+  $('maiShowPrompt').addEventListener('click', () => { const p = $('maiPrompt'); p.classList.toggle('hidden'); $('maiShowPrompt').textContent = t(p.classList.contains('hidden') ? 'render_show_prompt' : 'render_hide_prompt'); });
+  async function startMai() {
+    if (state.maiBusy || state.generating || !state.result || state.previewing) return;
+    if (state.renderState !== 'ready') { addMessage('assistant', t('render_no_result'), { error: true }); return; }
+    const style = $('maiStyle').value, size = $('maiSize').value, instruction = $('maiInstruction').value.trim();
+    let base = $('maiBase').value;
+    const abort = new AbortController(); state.maiAbort = abort; state.maiBusy = true; updateMaiTab();
+    const log = $('maiProgressLog'); log.textContent = '';
+    $('maiProgress').classList.remove('hidden', 'failed'); $('maiProgressTitle').textContent = t('mai_progress'); $('maiEmpty').classList.add('hidden');
+    setMaiBadge(null);
+    const t0 = performance.now(); let waitLine = null;
+    const logLine = (text, err) => { const d = document.createElement('div'); if (err) d.className = 'err'; d.textContent = `[${((performance.now() - t0) / 1000).toFixed(1)}s] ${text}`; log.appendChild(d); log.scrollTop = log.scrollHeight; return d; };
+    try {
+      let image;
+      if (base === 'previous' && state.maiRenders[state.maiIndex]) image = state.maiRenders[state.maiIndex].image;
+      else {
+        if (base === 'previous') { logLine(t('render_no_previous'), true); base = 'snapshot'; }
+        logLine(t('render_snap'));
+        let snap;
+        try { snap = await askViewer('export-png'); } catch (e) { if (!/timeout/i.test(e.message)) throw e; snap = await askViewer('export-png'); }
+        if (!snap.url) throw new Error(t('export_empty')); image = snap.url;
+      }
+      switchTab('render-mai');
+      const body = { scenario_id: state.scenario ? state.scenario.id : null, summary: state.result.summary || '', image, base, style, instruction, size, lang: state.lang };
+      const res = await fetch('/api/render/mai', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body), signal: abort.signal });
+      if (res.status === 401) { showAuth(); throw new Error('unauthorized'); }
+      if (!res.ok) throw await httpError(res);
+      const reader = res.body.getReader(); const dec = new TextDecoder(); let buf = ''; let done = null;
+      for (;;) {
+        const { value, done: eof } = await reader.read(); if (eof) break;
+        buf += dec.decode(value, { stream: true });
+        let idx;
+        while ((idx = buf.indexOf('\n\n')) >= 0) {
+          const block = buf.slice(0, idx); buf = buf.slice(idx + 2);
+          const ev = parseSSE(block); if (!ev) continue;
+          const d = ev.data;
+          if (ev.event === 'start') logLine(`${d.model} · ${t('key_source', d.key_source, d.endpoint_host || '')}`);
+          else if (ev.event === 'heartbeat') { const text = `[${((performance.now() - t0) / 1000).toFixed(1)}s] ${t('render_hb', d.t)}`; if (waitLine) waitLine.textContent = text; else waitLine = logLine(t('render_hb', d.t)); }
+          else if (ev.event === 'search') { waitLine = null; logLine(searchLine(d), d.status === 'failed'); }
+          else if (ev.event === 'done') done = d;
+          else if (ev.event === 'error') throw new Error(d.message);
+        }
+      }
+      if (!done || !done.ok || !done.image) throw new Error('stream ended without result');
+      if (state.maiAbort !== abort) return;
+      state.maiRenders.push(done); showMai(state.maiRenders.length - 1);
+      $('maiBase').value = 'previous'; $('maiInstruction').value = '';   // next pass refines this render by default
+      logLine(t('mai_done', done)); $('maiProgress').classList.add('hidden'); setMaiBadge('ok');
+      addMessage('assistant', t('mai_msg', done), { latency_s: done.latency_s, model: done.model, created_at: done.created_at, usage: null, imageThumb: done.image });
+    } catch (err) {
+      if (err.name === 'AbortError') logLine(t('cancelled'), true);
+      else { logLine(err.message, true); $('maiProgress').classList.add('failed'); $('maiProgressTitle').textContent = t('mai_badge_fail'); setMaiBadge('fail'); addMessage('assistant', t('render_err') + err.message, { error: true }); }
+    } finally { if (state.maiAbort === abort) state.maiAbort = null; state.maiBusy = false; updateMaiTab(); }
+  }
+  $('maiForm').addEventListener('submit', (e) => { e.preventDefault(); startMai(); });
 
   // ---------------------------------------------------------------- draggable borders
   // Sidebar width (column between sidebar and stage) and input box height (bar above the composer). The left column is
@@ -2004,7 +2209,7 @@ parent.postMessage({ type: 'stl-viewer-ready', renderId: RID }, '*');
   // the scenario list down to one card; a shorter one gives it back to the list first.
   function initSplitters() {
     const wb = document.querySelector('.workbench'), side = document.querySelector('.sidebar'), prompt = $('prompt'), msgs = $('messages'), list = $('scenarioList');
-    const KEYS = { side: 's3d.sideW', prompt: 's3d.promptH', list: 's3d.listH' }, SIDE_MIN = 240, STAGE_MIN = 520, LIST_MIN = 52;
+    const KEYS = { side: 's3d.sideW', prompt: 's3d.promptH', list: 's3d.listH', msgs: 's3d.msgsH' }, SIDE_MIN = 240, STAGE_MIN = 520, LIST_MIN = 52, MSGS_MAX = 2400;
     const PROMPT_MIN = parseFloat(getComputedStyle(prompt).minHeight) || 60, MSGS_MIN = parseFloat(getComputedStyle(msgs).minHeight) || 70;
     const saved = (k) => { try { return Number(localStorage.getItem(k)) || 0; } catch (e) { return 0; } };
     const save = (k, v) => { try { if (v) localStorage.setItem(k, String(Math.round(v))); else localStorage.removeItem(k); } catch (e) { /* private mode */ } };
@@ -2022,16 +2227,36 @@ parent.postMessage({ type: 'stl-viewer-ready', renderId: RID }, '*');
       const full = px(list);   // the list's own height (CSS max 180 px)
       list.style.maxHeight = cap;
       const h0 = prompt.offsetHeight, l0 = px(list), hist = Math.max(0, px(msgs) - MSGS_MIN);
-      return { h0, l0, full, hist, max: h0 + hist + Math.max(0, l0 - LIST_MIN), h: 0, l: 0 };
+      // A list made taller than the CSS default with its own bar is given back up to that height, not snapped to 180 px.
+      return { h0, l0, full: Math.max(full, l0), cssFull: full, hist, max: h0 + hist + Math.max(0, l0 - LIST_MIN), h: 0, l: 0 };
     }
     function composerSet(c, h) {
       h = Math.round(Math.min(c.max, Math.max(PROMPT_MIN, h)));
       const d = h - c.h0, l = d >= 0 ? c.l0 - Math.max(0, d - c.hist) : Math.min(c.full, c.l0 - d);
+      const atDefault = l >= c.full - 0.5 && c.full <= c.cssFull + 0.5;
       prompt.style.height = `${h}px`;
-      if (l >= c.full - 0.5) list.style.removeProperty('max-height'); else list.style.maxHeight = `${Math.round(l)}px`;
-      c.h = h; c.l = l >= c.full - 0.5 ? 0 : Math.round(l);
+      if (atDefault) list.style.removeProperty('max-height'); else list.style.maxHeight = `${Math.round(l)}px`;
+      c.h = h; c.l = atDefault ? 0 : Math.round(l);
     }
     const composerSave = (c) => { save(KEYS.prompt, c.h); save(KEYS.list, c.l); };
+    function listStart() {
+      const cap = list.style.maxHeight;
+      list.style.maxHeight = 'none';
+      const all = px(list);   // every card of the current industry, past the CSS default of 180 px
+      list.style.maxHeight = cap;
+      return { l0: px(list), all, l: 0 };
+    }
+    function listSet(c, l) {
+      c.l = Math.round(Math.min(c.all, Math.max(LIST_MIN, l)));
+      list.style.maxHeight = `${c.l}px`;
+    }
+    // 0 = automatic (fills what the column has left); a set height may exceed the column, which then scrolls as a whole.
+    function msgsSet(h) {
+      if (!h) { msgs.style.removeProperty('height'); side.classList.remove('msgs-sized'); return 0; }
+      h = Math.round(Math.min(MSGS_MAX, Math.max(MSGS_MIN, h)));
+      msgs.style.height = `${h}px`; side.classList.add('msgs-sized');
+      return h;
+    }
     function draggable(handle, axis, begin, move, end) {
       handle.addEventListener('pointerdown', (e) => {
         if (e.button !== 0) return;
@@ -2050,6 +2275,10 @@ parent.postMessage({ type: 'stl-viewer-ready', renderId: RID }, '*');
       (c, ev) => { c.w = setSide(c.w0 + ev.clientX - c.x0); }, (c) => { if (c.w) chooseSide(c.w); });
     draggable($('splitComposer'), 'y', (e) => ({ ...composerStart(), y0: e.clientY }),
       (c, ev) => composerSet(c, c.h0 - (ev.clientY - c.y0)), (c) => { if (c.h) composerSave(c); });
+    draggable($('splitList'), 'y', (e) => ({ ...listStart(), y0: e.clientY }),
+      (c, ev) => listSet(c, c.l0 + ev.clientY - c.y0), (c) => save(KEYS.list, c.l));
+    draggable($('splitMessages'), 'y', (e) => ({ h0: px(msgs), y0: e.clientY, h: 0 }),
+      (c, ev) => { c.h = msgsSet(c.h0 + ev.clientY - c.y0); }, (c) => { if (c.h) save(KEYS.msgs, c.h); });
     $('splitSide').addEventListener('keydown', (e) => {
       const d = { ArrowLeft: -16, ArrowRight: 16 }[e.key]; if (!d) return;
       e.preventDefault(); chooseSide(setSide(side.getBoundingClientRect().width + d));
@@ -2058,13 +2287,24 @@ parent.postMessage({ type: 'stl-viewer-ready', renderId: RID }, '*');
       const d = { ArrowUp: 16, ArrowDown: -16 }[e.key]; if (!d) return;
       e.preventDefault(); const c = composerStart(); composerSet(c, c.h0 + d); composerSave(c);
     });
+    $('splitList').addEventListener('keydown', (e) => {
+      const d = { ArrowUp: -16, ArrowDown: 16 }[e.key]; if (!d) return;
+      e.preventDefault(); const c = listStart(); listSet(c, c.l0 + d); save(KEYS.list, c.l);
+    });
+    $('splitMessages').addEventListener('keydown', (e) => {
+      const d = { ArrowUp: -16, ArrowDown: 16 }[e.key]; if (!d) return;
+      e.preventDefault(); save(KEYS.msgs, msgsSet(px(msgs) + d));
+    });
     $('splitSide').addEventListener('dblclick', () => { wb.style.removeProperty('--side-w'); chooseSide(0); });
     $('splitComposer').addEventListener('dblclick', () => {
       prompt.style.removeProperty('height'); list.style.removeProperty('max-height'); save(KEYS.prompt, 0); save(KEYS.list, 0);
     });
+    $('splitList').addEventListener('dblclick', () => { list.style.removeProperty('max-height'); save(KEYS.list, 0); });
+    $('splitMessages').addEventListener('dblclick', () => { save(KEYS.msgs, msgsSet(0)); });
     if (wantSide) setSide(wantSide);
     if (saved(KEYS.prompt)) prompt.style.height = `${Math.max(PROMPT_MIN, saved(KEYS.prompt))}px`;
     if (saved(KEYS.list)) list.style.maxHeight = `${Math.max(LIST_MIN, saved(KEYS.list))}px`;
+    if (saved(KEYS.msgs)) msgsSet(saved(KEYS.msgs));
     // Re-clamp the chosen width once the app view is shown and whenever the window is resized.
     new ResizeObserver(() => { if (wantSide && wb.getBoundingClientRect().width) setSide(wantSide); }).observe(wb);
   }
@@ -2072,6 +2312,8 @@ parent.postMessage({ type: 'stl-viewer-ready', renderId: RID }, '*');
   // ---------------------------------------------------------------- init
   initSplitters();
   applyLang();
+  // Before sign-in only /healthz names the deployment (labels on the sign-in page); /api/me takes over after sign-in.
+  fetch('/healthz').then((r) => (r.ok ? r.json() : null)).then((h) => { if (h && h.deployment && !state.me) { state.liveDeployment = h.deployment; applyLang(); } }).catch(() => {});
   // Industry groups are public so the sign-in page can already carry the group's title (e.g. ?industry=notebook).
   fetch('/api/industries').then((r) => (r.ok ? r.json() : null)).then((d) => { if (d) { setIndustries(d.industries); applyLang(); } }).catch(() => {}).finally(boot);
 })();

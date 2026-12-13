@@ -50,6 +50,13 @@ class ProposalTests(unittest.TestCase):
         self.assertIn("thermal3d-demo.step", xml)
         self.assertIn("gpt-6-astra", xml)
 
+    def test_subtitle_names_the_model_of_the_deployment(self):
+        # 2026-12-13: the site ran gpt-6.2-astra while the Word subtitle still said GPT-6.
+        for lang, model, expected in [("zh", "gpt-6.2-astra", "GPT-6.2 生成的概念方案"), ("en", "gpt-6.2-astra", "generated with GPT-6.2"),
+                                      ("zh", "", "GPT-6 生成的概念方案")]:
+            xml, _ = document_xml(build_proposal_docx(ProposalPayload(lang=lang, title="t", requirement="r", model=model)))
+            self.assertIn(expected, xml)
+
     def test_en_payload_uses_english_labels(self):
         payload = ProposalPayload(
             lang="en",

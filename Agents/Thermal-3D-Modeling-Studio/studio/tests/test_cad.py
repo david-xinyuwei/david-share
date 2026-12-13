@@ -200,6 +200,61 @@ class CadJobTests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(model.await_count, 2)
         self.assertNotIn("model.step", files)
 
+    async def run_budget_job(self, outcomes, effort="high"):
+        body = app.CadBody(scenario_id="mchx", prompt="微通道换热器", summary="s", html="<script>const P = { n: 24 };</script>",
+                           request_id="r" * 32, reasoning_effort=effort)
+        model = AsyncMock(side_effect=outcomes)
+        with tempfile.TemporaryDirectory() as tmp, patch.object(app, "supported_efforts", ("low", "medium", "high", "xhigh")), \
+                patch.object(app, "CAD_DIR", Path(tmp)), patch.object(app, "CAD_AVAILABLE", True), \
+                patch.object(app, "cad_model_call", model), patch.object(app.cad_runner, "run_script", fake_run_script):
+            events = [(b.split("\n")[0][7:], json.loads(b.split("\n")[1][6:])) async for b in app.run_cad(body)]
+        return events, model
+
+    async def test_token_budget_overrun_retries_at_lower_effort(self):
+        """2026-12-12: effort high used the whole output budget (finish_reason=length) and the job ended at attempt 1."""
+        ok = (RAW_OK, {"usage": {}, "actual_model": "gpt-6-astra-test", "completion_id": "c2", "reasoning_effort": "medium"})
+        events, model = await self.run_budget_job([app.CadBudgetExhausted("high"), ok])
+        self.assertEqual([e for e, _ in events], ["start", "attempt", "attempt_failed", "attempt", "attempt", "done"])
+        self.assertEqual(events[1][1]["reasoning_effort"], "high")
+        self.assertEqual(events[2][1]["kind"], "budget")
+        self.assertIn("改用推理强度 medium 重试", events[2][1]["error"])
+        self.assertEqual(events[3][1]["reasoning_effort"], "medium")
+        self.assertEqual([c.args[1] for c in model.await_args_list], ["high", "medium"])
+        self.assertEqual(len(model.await_args_list[1].args[0]), 2)   # nothing to repair: no failed script fed back
+        done = events[-1][1]
+        self.assertEqual((done["attempts"], done["reasoning_effort"], done["effort_lowered_from"]), (2, "medium", "high"))
+
+    async def test_token_budget_overrun_every_attempt_is_a_clear_error(self):
+        events, model = await self.run_budget_job([app.CadBudgetExhausted(e) for e in ("high", "medium", "low")])
+        self.assertEqual([c.args[1] for c in model.await_args_list], ["high", "medium", "low"])
+        name, err = events[-1]
+        self.assertEqual((name, err["attempts"]), ("error", 3))
+        self.assertIn(f"{app.CAD_MAX_TOKENS} token 的输出上限", err["message"])
+        self.assertNotIn("重试", events[-2][1]["error"])               # the last attempt does not promise a retry
+
+    async def test_token_budget_message_names_the_deployment_model(self):
+        # 2026-12-13: the site ran gpt-6.2-astra while this message still said GPT-6.
+        ok = (RAW_OK, {"usage": {}, "actual_model": "gpt-6.2-astra-test", "completion_id": "c3", "reasoning_effort": "medium"})
+        with patch.object(app, "AOAI_DEPLOYMENT", "gpt-6.2-astra"):
+            events, _ = await self.run_budget_job([app.CadBudgetExhausted("high"), ok])
+        self.assertTrue(events[2][1]["error"].startswith("GPT-6.2 在推理强度 high"), events[2][1]["error"])
+
+    async def test_model_call_budget_and_length_signal(self):
+        answer = SimpleNamespace(model="gpt-6-astra-2026-09-03", id="c", usage=None,
+                                 choices=[SimpleNamespace(finish_reason="length", message=SimpleNamespace(content=""))])
+        create = AsyncMock(return_value=answer)
+        client = SimpleNamespace(chat=SimpleNamespace(completions=SimpleNamespace(create=create)), close=AsyncMock())
+        conn = SimpleNamespace(deployment="gpt-6-astra", client=AsyncMock(return_value=client))
+        with self.assertRaises(app.CadBudgetExhausted) as caught:
+            await app.cad_model_call([{"role": "user", "content": "x"}], "high", conn)
+        self.assertEqual(caught.exception.args[0], "high")
+        self.assertEqual(create.await_args.kwargs["max_completion_tokens"], app.CAD_MAX_TOKENS)
+        self.assertGreaterEqual(app.CAD_MAX_TOKENS, 24000)
+
+    def test_lower_effort_steps_down_and_floors(self):
+        with patch.object(app, "supported_efforts", ("low", "medium", "high", "xhigh")):
+            self.assertEqual([app.lower_effort(e) for e in ("xhigh", "high", "medium", "low", None)], ["high", "medium", "low", "low", "low"])
+
     async def test_unavailable_kernel_is_an_error_event(self):
         with patch.object(app, "CAD_AVAILABLE", False), patch.object(app, "cad_model_call", AsyncMock()) as model:
             events = [json.loads(b.split("\n")[1][6:]) | {"_e": b.split("\n")[0][7:]} for b in [x async for x in app.run_cad(app.CadBody(prompt="x"))]]

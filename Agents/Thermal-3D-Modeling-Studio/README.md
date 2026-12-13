@@ -4,7 +4,7 @@
 [![Deploy](https://img.shields.io/badge/deploy-Bicep%20%2B%20one%20script-0078D4)](#steps)
 [![CAD kernel](https://img.shields.io/badge/CAD-CadQuery%202.8%20%C2%B7%20OpenCascade-0078D4)](#terms-used-on-this-page)
 [![Scenarios](https://img.shields.io/badge/scenarios-15%20%C2%B7%20English%20%2B%20Chinese-0078D4)](#results)
-[![Offline tests](https://img.shields.io/badge/offline%20tests-14%20repo%20%2B%2073%20Python%20%2B%2038%20Node-0078D4)](docs/TESTING.md)
+[![Offline tests](https://img.shields.io/badge/offline%20tests-14%20repo%20%2B%2088%20Python%20%2B%2039%20Node-0078D4)](docs/TESTING.md)
 
 Author: Xinyu Wei · [中文](README_CN.md)
 
@@ -16,12 +16,13 @@ This studio asks **GPT-6 Astra** on Microsoft Foundry to write code instead of p
 
 The repository deploys the studio for you. One script, `infra/up.ps1`, creates the Azure resources (the model deployments, a managed identity with its role, the network and an Ubuntu VM), installs the studio on the VM and serves it over HTTPS; `infra/verify.ps1` checks it from the outside and `infra/down.ps1` removes everything ([Steps](#steps)).
 
-This repository answers four questions:
+This repository answers five questions:
 
 1. Can **GPT-6 Astra** generate an interactive three.js concept model, and can **OpenCascade** (via CadQuery) turn the same part into an exact STEP solid with matching renders?
 2. Does the studio cover multiple engineering parts out of the box without requiring a live model call first?
 3. Can engineers inspect internal channels and individual components directly on the B-rep solid in the browser?
 4. Can one script deploy the studio on Azure, verify every path over HTTPS, and tear everything down cleanly?
+5. Can a render show the part where such parts are really installed, found by a web search rather than a scene written by hand?
 
 The answers are under [Results](#results). To deploy, verify and remove the studio in your own subscription, follow the [Steps](#steps). What each test layer checks is in [docs/TESTING.md](docs/TESTING.md), and third-party licenses and image origins are in [NOTICE.md](NOTICE.md).
 
@@ -36,28 +37,29 @@ The answers are under [Results](#results). To deploy, verify and remove the stud
 | VM setup scripts | `studio/deploy/` | the host setup and install scripts, nginx and systemd files that `infra/vm-install.sh` runs on the VM; `deploy.ps1` pushes a local working copy to an existing VM over SSH |
 | Tests | `tests/test_offline.py`, `studio/tests/` | check your copy offline; [docs/TESTING.md](docs/TESTING.md) says what each test layer checks |
 
-Four things to know before you start (including what the studio is not):
+Five things to know before you start (including what the studio is not):
 
-- The end-to-end deployment and verification were recorded in `eastus2` on 14 November 2026 with `gpt-6-astra` (`2026-09-03`), `gpt-image-2.5-sunburst` (`2026-09-08`), CadQuery `2.8.0` (`cadquery-ocp` `7.9.3.1.1`), Azure CLI `2.92.0` and PowerShell `7.7.0` on Windows 11 (recorded in [`docs/TESTING.md` at commit `ebc1f61e`](https://github.com/david-xinyuwei/david-share/blob/ebc1f61e674ff61f618209369902da7c37691b15/Agents/Thermal-3D-Modeling-Studio/docs/TESTING.md#recorded-deployment); macOS and Linux were not tested for `infra/*.ps1`); the 30 recorded GPT-6 responses in [`studio/cache/`](studio/cache/) were captured on 9–12 September 2026.
+- The end-to-end deployment and verification were recorded in `eastus2` on 14 November 2026 with `gpt-6-astra` (`2026-09-03`), `gpt-image-2.5-sunburst` (`2026-09-08`), CadQuery `2.8.0` (`cadquery-ocp` `7.9.3.1.1`), Azure CLI `2.92.0` and PowerShell `7.7.0` on Windows 11 (recorded in [`docs/TESTING.md` at commit `ebc1f61e`](https://github.com/david-xinyuwei/david-share/blob/ebc1f61e674ff61f618209369902da7c37691b15/Agents/Thermal-3D-Modeling-Studio/docs/TESTING.md#recorded-deployment); macOS and Linux were not tested for `infra/*.ps1`); the 30 recorded GPT-6 responses in [`studio/cache/`](studio/cache/) were captured on 9–12 September 2026. The studio code in `studio/` was updated on 13 December 2026 (render styles, the web search for **Installed in context**, an optional MAI render tab); `infra/` and the install path did not change, so the deployment above was not repeated: the updated code was checked with the offline tests and end to end on an existing deployment running gpt-6.2-astra.
 - The metrics GPT-6 prints next to a Track A model are its own estimates. Track B computes volume, mass, bounding box and surface area exactly, but of a solid that GPT-6 (or a reference script) built from a description: a concept part with no tolerances or drawings, not a checked design.
 - gpt-image pictures are illustrations; the model may change proportions and details. The engineering render of Track C is the picture that lines up with the STEP.
+- **Installed in context** places the part where a web search says such parts are really installed, but the image model still draws the scene: the surroundings show where the part goes, not a specific product. The page lists the search sources under the prompt.
 - A live call takes minutes and costs tokens, and the VM bills while it runs. Browsing the 15 recorded examples calls no model.
 
 | Responsibility | Microsoft Foundry | This repository | You |
 |---|---|---|---|
-| Models | runs GPT-6 Astra, gpt-image-2.5 and, optionally, MAI-Image-2.6 | the prompts and output contracts; `infra/main.bicep` creates the model deployments | the quota; you pay for the tokens |
+| Models | runs GPT-6 Astra, gpt-image-2.5, the web search tool of the Responses API and, optionally, MAI-Image-2.6 and MAI-Image-2.7 | the prompts and output contracts; `infra/main.bicep` creates the model deployments | the quota; you pay for the tokens |
 | Running the studio | — | app, CAD runner, the deployment that creates the VM and installs the studio | an Azure subscription in which you can create resources and assign roles; you pay for the VM while it runs |
 | Engineering decisions | — | exact B-rep metrics of each generated solid | design review, tolerances, release |
 
 <img src="images/architecture-en.png" width="900" alt="Architecture: four tracks across browser, Azure VM and Microsoft Foundry. Track A: the browser runs the three.js page GPT-6 wrote; the backend builds the prompt and streams GPT-6 Astra's answer. Track B: the CAD runner checks and runs GPT-6's CadQuery script with OpenCascade and returns STEP. Track C: gpt-image-2.5 redraws a snapshot, while the engineering renderer draws the STEP mesh with no model. Track D: concept images from gpt-image-2.5 or MAI-Image-2.6. Model calls use the VM's managed identity.">
 
-What the figure shows: the four tracks, which code is ours, and which model each track calls; `infra/up.ps1` creates the VM and the Foundry side of it. It is an original explanatory diagram.
+What the figure shows: the four tracks, which code is ours, and which model each track calls; `infra/up.ps1` creates the VM and the Foundry side of it. It is an original explanatory diagram. Not drawn: the web search that runs before an **Installed in context** render (item 3 below).
 
 ### How a request moves
 
 1. **Track A, 3D model.** The browser posts the conversation to `/api/generate`. The backend adds the system prompt (output contract plus modeling rules for the scenario) and streams GPT-6 Astra's answer back over SSE. GPT-6 writes four marked blocks: `<<<SUMMARY>>>`, a complete three.js page in `<<<HTML>>>`, the metrics as JSON in `<<<METRICS>>>`, and three follow-up ideas. When the HTML block closes, the browser starts rendering it in a sandboxed iframe while the metrics are still streaming. The last three model answers stay in the conversation, so "make the channels 8 instead of 6" edits the previous version.
 2. **Track B, CAD solid.** **Generate STEP** sends the same part (your request, GPT-6's summary and the `const P = {...}` parameter block of the three.js page) to `/api/cad`. GPT-6 writes a CadQuery script. `cad_runner.py` parses it and rejects anything outside an allow-list (only `cadquery`, `math` and a few standard modules; no `open`, `exec` or exporters), runs it in a separate Python process without the server's Azure settings, breaks sharp edges with R0.3–1.2 mm fillets, and exports `model.step` (an assembly with part names), `model.stl`, `model.glb` and `parts.json`. OpenCascade computes volume, mass, bounding box and surface area from the exact solid. If the script fails, the error goes back to GPT-6, up to 3 attempts.
-3. **Track C, images.** **Photoreal render** sends a WebGL snapshot of the 3D view to gpt-image-2.5 (`images.edit`). The engineering render instead draws the STEP's mesh with three.js, from the same camera as the STEP outline, so the two coincide; no image model is involved.
+3. **Track C, images.** **Photoreal render** sends a WebGL snapshot of the 3D view to gpt-image-2.5 (`images.edit`) in the **Style** picked next to it: **Studio product shot**, **Trade-show lighting**, **Exploded-view poster**, **Section illustration** or **Installed in context**. On a card that shows no physical part (APS scheduling) the styles that need one are greyed out. For **Installed in context** the backend first asks the GPT-6 deployment where such a part is really installed, through the Responses API with the `web_search` tool; the short scene it returns goes into the image prompt, and the page shows the scene and its sources. A card can limit where the search looks (`web_search` in `studio/scenarios.py`); if the search fails, the card's own scene is used. With `MAI_RENDER_MODEL` set, an **MAI render** tab sends the same snapshot to MAI-Image-2.7. The engineering render instead draws the STEP's mesh with three.js, from the same camera as the STEP outline, so the two coincide; no image model is involved.
 4. **Track D, concept image.** Before any 3D exists, a sentence becomes a concept picture (gpt-image-2.5, or MAI-Image-2.6 which can search the web first); **Build 3D from this image** attaches it to a Track A request.
 5. **Proposal.** **Proposal (.docx)** assembles the request, screenshots, metrics and STEP data with python-docx, plus one GPT-6 call that writes the key points, risks and next steps.
 6. **Sign-in and keys.** Visitors sign in to the studio; every model call uses the server's connection. On the VM the backend gets a Microsoft Entra token with its managed identity, locally with `az login`; the browser never receives a key or token.
@@ -73,6 +75,7 @@ What the figure shows: the four tracks, which code is ours, and which model each
 | STEP (`.step`, ISO 10303) | the exchange format CAD programs read; it carries the exact B-rep and the part names into SolidWorks, NX or Creo |
 | STL, GLB (glTF) | triangle meshes. STL for 3D printing and previews; GLB for the web, with materials and a part tree. The studio shows the STEP through its GLB |
 | Engineering render | a picture of the STEP's mesh drawn by three.js with no image model; it lines up with the STEP |
+| Web search | the `web_search` tool of the Azure OpenAI Responses API: the model searches the public web and answers with its sources. It is powered by Web IQ, which may add costs, and data may be sent outside the Azure compliance boundary ([Microsoft Learn](https://learn.microsoft.com/azure/foundry/openai/how-to/web-search)) |
 | Reasoning effort | how long GPT-6 thinks before it answers: `low`, `medium`, `high` or `xhigh` for gpt-6-astra. `.env.example` sets `low` as the server default; the selector next to the send button changes it per request |
 | SSE (server-sent events) | the stream that carries tokens, progress and heartbeats from the backend to the browser |
 | Bicep | Azure's language for declaring resources; `infra/main.bicep` lists every resource the studio needs |
@@ -81,14 +84,15 @@ What the figure shows: the four tracks, which code is ours, and which model each
 
 ## Results
 
-Four results, in the order of the work:
+Five results:
 
 1. [Four-track output and narrated walkthroughs](#result-1-four-track-output-and-narrated-walkthroughs): two English walkthrough videos (recorded examples and a live request) and four tracks on the integrated thermal-management module (20 heat-exchanger plates in the OCCT solid).
 2. [More scenarios](#result-2-more-scenarios): 15 scenarios across 2 industry groups, backed by 30 recorded GPT-6 responses and 15 reference CadQuery scripts in both Chinese and English.
 3. [Working with the solid](#result-3-working-with-the-solid): section planes and part isolation run on the GLB mesh exported from the 320 × 180 × 12 mm EV battery cold plate STEP solid.
-4. [Automated Azure deployment, verification and offline checks](#result-4-automated-azure-deployment-verification-and-offline-checks): 10 of 10 HTTPS checks pass with `infra/verify.ps1 -Full` after a 14 min `infra/up.ps1` deploy, with 15 Chinese and 15 English STEP solids built on the VM, plus 14 repository offline tests, 73 Python unit tests and 38 Node front-end tests.
+4. [Automated Azure deployment, verification and offline checks](#result-4-automated-azure-deployment-verification-and-offline-checks): 10 of 10 HTTPS checks pass with `infra/verify.ps1 -Full` after a 14 min `infra/up.ps1` deploy, with 15 Chinese and 15 English STEP solids built on the VM, plus 14 repository offline tests, 88 Python unit tests and 39 Node front-end tests.
+5. [Render styles and the installed scene](#result-5-render-styles-and-the-installed-scene): one 3D snapshot of the electronic expansion valve in 4 of the 5 render styles; for the installed scene a web search found where such a valve is installed and cited 6 documents.
 
-Where they come from: the 30 recorded GPT-6 responses in [`studio/cache/`](studio/cache/) were captured on 9–12 September 2026; the 15 Chinese and 15 English reference CadQuery scripts live in [`studio/cad_examples/`](studio/cad_examples/) and [`studio/cad_examples_en/`](studio/cad_examples_en/); the unretouched screenshots, renders and architecture figure live in [`images/`](images/) (origins and third-party licenses in [`NOTICE.md`](NOTICE.md)); the deployment, verification and teardown figures come from the 14 November 2026 end-to-end run of [`infra/`](infra/) in `eastus2`; three.js r160 SHA-256 pinning lives in [`tools/vendor_three.py`](tools/vendor_three.py); and every test layer — repository offline tests under `tests/` plus the studio's own tests under [`studio/tests/`](studio/tests/) — is detailed in [`docs/TESTING.md`](docs/TESTING.md).
+Where they come from: the 30 recorded GPT-6 responses in [`studio/cache/`](studio/cache/) were captured on 9–12 September 2026; the 15 Chinese and 15 English reference CadQuery scripts live in [`studio/cad_examples/`](studio/cad_examples/) and [`studio/cad_examples_en/`](studio/cad_examples_en/); the unretouched screenshots, renders and architecture figure live in [`images/`](images/) (origins and third-party licenses in [`NOTICE.md`](NOTICE.md)); the deployment, verification and teardown figures come from the 14 November 2026 end-to-end run of [`infra/`](infra/) in `eastus2`; three.js r160 SHA-256 pinning lives in [`tools/vendor_three.py`](tools/vendor_three.py); the render-style pictures of [Result 5](#result-5-render-styles-and-the-installed-scene) come from one 3D snapshot rendered with gpt-image-2.5 on 10 November and 12–13 December 2026, and its quoted scene and search times from the web searches of 13 December 2026; and every test layer — repository offline tests under `tests/` plus the studio's own tests under [`studio/tests/`](studio/tests/) — is detailed in [`docs/TESTING.md`](docs/TESTING.md).
 
 ### Result 1: Four-track output and narrated walkthroughs
 
@@ -139,7 +143,21 @@ With **Section** set to Y, a horizontal plane cuts the EV battery cold plate, an
 
 ### Result 4: Automated Azure deployment, verification and offline checks
 
-In the 14 November 2026 run in `eastus2`, `infra/up.ps1` provisioned the AI resource, managed identity, network and Ubuntu 24.04 VM and installed [`studio/`](studio/) in about 14 min (`THERMAL_INSTALL=PASS`, 604 s on the VM: 425 s for the 15 Chinese solids and 73 s for the 15 English solids, with `no_edge_break=nb_thermal` on Linux OpenCascade 7.9.3). `infra/verify.ps1 -Full` then passed 10 of 10 public HTTPS checks (including one live **Generate STEP** and one `gpt-image-2.5-sunburst` concept picture in about 2 min; 2.1 min in [`verify.json` at commit `ebc1f61e`](https://github.com/david-xinyuwei/david-share/blob/ebc1f61e674ff61f618209369902da7c37691b15/Agents/Thermal-3D-Modeling-Studio/evidence/deploy-20261114/verify.json)), and `infra/down.ps1` deleted the resource group and purged the soft-deleted AI resource in about 4 min. Full command transcripts and parameters are under [Steps](#steps); what all seven test layers check (14 repository offline tests under `tests/`, 73 Python unit tests, 38 Node front-end tests, 15 OCCT builds, 23 browser checks, 15 engineering renders and live deployment checks) is in [docs/TESTING.md](docs/TESTING.md), and third-party licenses and image origins are in [NOTICE.md](NOTICE.md).
+In the 14 November 2026 run in `eastus2`, `infra/up.ps1` provisioned the AI resource, managed identity, network and Ubuntu 24.04 VM and installed [`studio/`](studio/) in about 14 min (`THERMAL_INSTALL=PASS`, 604 s on the VM: 425 s for the 15 Chinese solids and 73 s for the 15 English solids, with `no_edge_break=nb_thermal` on Linux OpenCascade 7.9.3). `infra/verify.ps1 -Full` then passed 10 of 10 public HTTPS checks (including one live **Generate STEP** and one `gpt-image-2.5-sunburst` concept picture in about 2 min; 2.1 min in [`verify.json` at commit `ebc1f61e`](https://github.com/david-xinyuwei/david-share/blob/ebc1f61e674ff61f618209369902da7c37691b15/Agents/Thermal-3D-Modeling-Studio/evidence/deploy-20261114/verify.json)), and `infra/down.ps1` deleted the resource group and purged the soft-deleted AI resource in about 4 min. Full command transcripts and parameters are under [Steps](#steps); what all seven test layers check (14 repository offline tests under `tests/`, 88 Python unit tests, 39 Node front-end tests, 15 OCCT builds, 23 browser checks, 15 engineering renders and live deployment checks) is in [docs/TESTING.md](docs/TESTING.md), and third-party licenses and image origins are in [NOTICE.md](NOTICE.md).
+
+### Result 5: Render styles and the installed scene
+
+**Photoreal render** turns one WebGL snapshot into a picture in the **Style** picked next to it. The four pictures below come from the same 3D snapshot of the electronic expansion valve, made with gpt-image-2.5 through the studio's own render path (`pregen_render_styles.py`); the valve has no pre-generated exploded view.
+
+| Studio product shot | Trade-show lighting |
+|---|---|
+| <img src="images/render-style-exv-studio.jpg" width="440" alt="Studio product shot of the electronic expansion valve by gpt-image-2.5: black motor housing with a connector on top, brass valve body, copper inlet pipe on the side and outlet pipe at the bottom, on a light grey backdrop."> | <img src="images/render-style-exv-exhibition.jpg" width="440" alt="The same valve on a dark exhibition plinth under blue stage lighting."> |
+
+| Section illustration | Installed in context |
+|---|---|
+| <img src="images/render-style-exv-section.jpg" width="440" alt="Section illustration on white: the valve body cut lengthwise, showing the needle and seat, with the refrigerant passages coloured blue and both copper pipes cut open."> | <img src="images/render-style-exv-installed.jpg" width="440" alt="Installed in context: the valve upright inside an opened air-handler cabinet, the finned evaporator coil with copper U-bends on the left, an insulated copper pipe entering the side port, the bottom outlet feeding a distributor with many thin copper tubes, and a wiring harness from the control board to the motor housing."> |
+
+A fixed scene text cannot know where each kind of part is installed, so for the installed picture the studio first asked a web search. It returned this scene, which went into the image prompt: “Behind the service panel of a split-system air handler, the brass expansion valve stands upright beside the finned evaporator coil, above the condensate pan. The copper liquid line enters the side port. The bottom outlet feeds a distributor whose narrow copper tubes fan out to the coil circuits. A wiring harness connects the black stepper housing on top of the valve to the air handler’s control board.” The search cited six documents, service manuals and product sheets of air-conditioning equipment; the studio lists them under the prompt. The image model still draws the scene, so it shows where the part goes, not a specific product. Measured on 13 December 2026, the first search for a card took 6 to 49 s with gpt-6-astra or gpt-6.2-astra; the studio keeps the result for that card while it runs.
 
 ### Time and cost
 
@@ -172,6 +190,7 @@ Times vary with the region and the VM size; most of step 2 is the VM building th
 
 - An Azure subscription in which you can create resource groups and assign roles: Owner, or Contributor plus Role Based Access Control Administrator. The template gives the VM's identity a role on the model resource.
 - Quota in the region: `gpt-6-astra` 100K tokens per minute (Global Standard or Data Zone Standard; `up.ps1` takes the one with free quota), `gpt-image-2.5-sunburst` 2 units (or pass `-SkipImageModel`, which turns Tracks C and D off), and 4 vCPUs for the VM. `up.ps1` checks all three before it creates anything.
+- **Installed in context** uses the `web_search` tool on the GPT-6 deployment: it needs no quota, but Web IQ may add costs, and an administrator can turn the tool off for a subscription; the render then uses the card's own scene. The search was tested with gpt-6-astra and gpt-6.2-astra.
 - The Azure CLI (tested with 2.92.0; Bicep is installed on first use), PowerShell 7.3 or later (tested with 7.7.0) and `ssh-keygen` from the OpenSSH client for the VM's key pair. Tested on Windows 11 (versions recorded in [`docs/TESTING.md` at commit `ebc1f61e`](https://github.com/david-xinyuwei/david-share/blob/ebc1f61e674ff61f618209369902da7c37691b15/Agents/Thermal-3D-Modeling-Studio/docs/TESTING.md#recorded-deployment)); the scripts use no Windows-only command, but macOS and Linux were not tested.
 - Nothing else on your machine: the VM downloads the studio from this repository and builds everything itself.
 
@@ -302,6 +321,7 @@ The checks go through the public HTTPS address: health, the redirect from HTTP, 
 2. Pick a scenario card. The badge says **Pre-generated example**, then **Pre-generated B-rep solid (matches STEP)** once the reference solid is on screen, and the source bar says "Current model: saved example (no GPT-6 call this time)": a recorded GPT-6 answer and the reference STEP solid open with no model call.
 3. Click **Call GPT-6 live**. The source bar switches to the live request ID once the answer arrives. The wait depends on the reasoning effort chosen in the page: `low` (the default, from `.env.example`), `medium`, `high` or `xhigh`, the values gpt-6-astra accepts; it does not support `none`. If a deployment refuses the chosen value, the studio sends the next higher value it accepts, and the source bar shows the value applied. A live page takes a few minutes.
 4. Click **Generate STEP**. The **CAD solid** tab shows the attempts, the OCCT time and the B-rep metrics, with downloads for STEP, STL and the CadQuery script.
+5. On the **Render** tab, pick a **Style** and click **Photoreal render**. For **Installed in context** the progress line first reads “Searching the web for where this kind of part is really installed (Responses API · web_search)…” and then shows the scene found and its sources; **Show prompt** shows them again below the prompt sent to gpt-image-2.5.
 
 The VM bills while it runs. `az vm deallocate -g <resource group> -n thermal-vm` stops the billing for its compute and `az vm start` brings it back with the same address; the studio starts by itself. The model deployments bill per token, so an idle studio costs nothing on the model side.
 

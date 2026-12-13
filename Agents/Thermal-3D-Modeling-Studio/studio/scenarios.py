@@ -64,7 +64,7 @@ JSON 数组，恰好 3 条中文短句（每条不超过 30 字），是用户�
 若用户提供了图片：先识别零件类型与视图（主视图/俯视图/剖视图），读取标注尺寸；无标注处按比例估计并在 SUMMARY 中明确说明假设；然后按同样规范建模。
 
 【迭代】
-若对话中已有上一版模型（上一轮 assistant 输出），在其 HTML 基础上修改参数/结构，保持风格与代码结构一致，并在 SUMMARY 中说明改了什么、工程量如何变化。
+若对话中已有上一版模型（上一轮 assistant 输出），在其 HTML 基础上修改参数/结构，保持风格与代码结构一致，并在 SUMMARY 中说明改了什么、工程量如何变化。上一版 METRICS 中已有的工程量，在 METRICS 与 window.__metrics 中逐字沿用上一版的 label 与 unit（界面按 label 逐项对比两版数值，改名会被当成新增指标）；只有本次新增的工程量才用新的 label。
 
 【语气】
 专业、简洁、面向研发工程师与管理层；不要输出与任务无关的内容。"""
@@ -83,9 +83,33 @@ S6. 系统级数字：compute(mode) 由 P 计算并注明假设，至少包含�
 S7. 规模：本场景 HTML 允许放宽至 320 行 / 15000 字符；系统级场景仍用 kit.setupRenderer / kit.studioLights（部件材质用 kit.material('aluminumCast') / 'powderCoat' / 'polymer' 等，管路用 kit.pipe），可不调 kit.workbench；仍需 try/catch、import map、window.__scene 等通用要求。SUMMARY 描述系统构成、回路、工况与计算假设，不写具体数字（以脚本计算为准）。"""
 
 
+# Where each card's part really sits (装车 / 装机场景) and what its section / exploded view may show: these replace the generic
+# RENDER_STYLES text of app.py for that card, so the image model does not have to guess the product from the summary.
+AIR_COND_OUTDOOR = ("inside the outdoor unit of a residential split air conditioner with the side panel removed, next to the compressor "
+                    "and in front of the condenser coil and fan; not in a car")
+EV_BATTERY_PACK = ("lying on the floor of an opened electric-car battery pack (lid removed, several battery modules lifted out so the "
+                   "plate stays fully visible), coolant hoses on its ports, an EV battery assembly workshop behind; never under a vehicle floor")
+SCENE_TAIL = "; realistic surroundings slightly out of focus, natural lighting."
+# Web search for 「装车 / 装机场景」 (app.find_web_context): a card can limit where its search looks. To show a notebook maker only
+# its own public documents (hardware maintenance manuals, factory and packaging stories), put its domain in MAKER_SOURCES.
+LAPTOP_BRANDS = ["dell.com", "hp.com", "apple.com", "asus.com", "acer.com", "msi.com", "samsung.com", "huawei.com", "razer.com",
+                 "mi.com", "honor.com", "frame.work", "ifixit.com"]
+MAKER_SOURCES: dict = {}   # e.g. {"allowed_domains": ["<maker>.com"]}; empty = the whole web
+
 SCENARIOS = [
     {
         "id": "coldplate",
+        "render_scene": {
+            "installed": "The part installed in its real application context: " + EV_BATTERY_PACK + SCENE_TAIL,
+            "section": ("Technical section illustration: show the plate cut open, the top cover cut away over most of its length, so the "
+                        "six serpentine channels machined into the aluminium base are clearly visible with coolant in translucent blue; the "
+                        "base, cover, channel walls and connectors are all aluminium (cut faces a darker silver-grey, never copper-coloured); "
+                        "clean white background, engineering-catalogue style."),
+            "exploded": ("Technical exploded-view poster: show the parts pulled apart along the vertical axis: the aluminium top cover "
+                         "lifted well above, a thin matte-black seal below it, the aluminium base with its six serpentine channels at the "
+                         "bottom, the two connectors moved out to the side; every metal part aluminium (silver-grey, never copper-coloured); "
+                         "clean white background, crisp edges, subtle drop shadows, catalogue style."),
+        },
         "icon": "🔋",
         "color": "blue",
         "title": "电池水冷板",
@@ -109,6 +133,9 @@ SCENARIOS = [
     },
     {
         "id": "mchx",
+        "render_scene": {"installed": ("The part installed in its real application context: mounted upright as the refrigerant condenser "
+                                       "at the front of an electric car, behind the front grille and in front of the radiator and cooling fan, "
+                                       "front bumper removed, seen from the front of the vehicle; never under the vehicle floor" + SCENE_TAIL)},
         "icon": "🌬️",
         "color": "green",
         "title": "微通道换热器",
@@ -132,6 +159,9 @@ SCENARIOS = [
     },
     {
         "id": "exv",
+        "render_scene": {"installed": ("The part installed in its real application context: " + AIR_COND_OUTDOOR + "; the valve stands "
+                                       "upright with the stepper-motor coil on top, its copper tubes brazed into the copper liquid line, the coil "
+                                       "cable running to the unit's control board" + SCENE_TAIL)},
         "icon": "🎛️",
         "color": "purple",
         "title": "电子膨胀阀阀体",
@@ -180,6 +210,10 @@ SCENARIOS = [
     },
     {
         "id": "aidc",
+        "render_scene": {"installed": ("The part installed in its real application context: on a GPU of a liquid-cooled AI server, the "
+                                       "server tray pulled out of a data-centre rack with its top cover off; the cold plate sits on the GPU package "
+                                       "on the server board, coolant hoses with quick-disconnect fittings run to the rack manifold; not in a car"
+                                       "; realistic surroundings slightly out of focus, cool data-centre lighting.")},
         "icon": "🖥️",
         "color": "cyan",
         "title": "AIDC GPU 液冷冷板",
@@ -203,6 +237,9 @@ SCENARIOS = [
     },
     {
         "id": "fourway",
+        "render_scene": {"installed": ("The part installed in its real application context: " + AIR_COND_OUTDOOR.replace("split air", "heat-pump split air")
+                                       + "; the four-way reversing valve is brazed into the copper refrigerant piping beside the compressor, "
+                                       "pilot solenoid coil attached" + SCENE_TAIL)},
         "icon": "♻️",
         "color": "red",
         "title": "四通换向阀 · 减铜优化",
@@ -226,6 +263,9 @@ SCENARIOS = [
     },
     {
         "id": "module",
+        "render_scene": {"installed": ("The part installed in its real application context: in the front compartment of an electric car "
+                                       "(hood open, seen from above at an angle), coolant hoses from the module running to the battery, the "
+                                       "electric drive and the cabin heater" + SCENE_TAIL)},
         "icon": "🧩",
         "color": "blue",
         "title": "热管理集成模块",
@@ -250,6 +290,7 @@ SCENARIOS = [
     # ---------------------------------------------------------------- 第二批：仿真估算 / APS 排程
     {
         "id": "thermal_sim",
+        "render_scene": {"installed": "The part installed in its real application context: " + EV_BATTERY_PACK + SCENE_TAIL},
         "icon": "🌡️",
         "color": "pink",
         "title": "AI 辅助仿真估算",
@@ -285,6 +326,8 @@ E. 本场景 HTML 允许放宽至 260 行 / 12000 字符，其余通用规范不
     },
     {
         "id": "aps",
+        # A schedule chart is not a part: it has no inside to cut and no place it is installed (2026-12-13 review).
+        "render_styles_off": ["section", "exploded", "installed"],
         "icon": "📅",
         "color": "teal",
         "title": "APS 智能排程推理",
@@ -320,6 +363,9 @@ F. 本场景 HTML 允许放宽至 260 行 / 12000 字符；不需要 RoomEnviron
     # ---- Batch 3 · system-level scenes (fluid loops + operating modes + component hotspots + narrated stages)
     {
         "id": "vehicle_tms",
+        "render_scene": {"installed": ("The system installed in its real application context: an electric car seen from below with the "
+                                       "underbody panels removed, battery pack in the floor, electric drive at the rear axle, thermal module and "
+                                       "radiator at the front" + SCENE_TAIL)},
         "kind": "system",
         "icon": "🚗",
         "color": "indigo",
@@ -352,6 +398,9 @@ E. 阶段：热量采集（电池 / 电驱 / 座舱产热或需热）→ 流路�
     },
     {
         "id": "cdu",
+        "render_scene": {"installed": ("The system installed in its real application context: standing in a row of server racks in a "
+                                       "liquid-cooled data hall, facility-water pipes below the raised floor, secondary-loop hoses running to the "
+                                       "racks; realistic surroundings slightly out of focus, cool data-centre lighting.")},
         "kind": "system",
         "icon": "💧",
         "color": "slate",
@@ -385,6 +434,16 @@ E. 阶段：机柜吸热（冷板带走 GPU 热量）→ 回液汇流（回液�
     {
         "id": "nb_thermal",
         "industry": "notebook",
+        "web_search": MAKER_SOURCES,
+        "render_scene": {
+            "installed": ("The part installed in its real application context: inside a 14-inch thin-and-light laptop with the bottom "
+                          "cover (D cover) removed, seen from below; the module sits on the motherboard over the CPU and GPU, the two "
+                          "fans blow through the fin stacks toward the rear vents, the battery in front of it; not in a car" + SCENE_TAIL),
+            "section": ("Technical section illustration of an air-cooled laptop thermal module: cut through the copper vapour chamber "
+                        "and the flattened heat pipes to show the thin vapour space and the porous wick inside, fan blades and fin "
+                        "stacks visible; there is no liquid coolant, so draw no blue coolant passages; cut faces in a darker tint, "
+                        "clean white background, engineering-catalogue style."),
+        },
         "kind": "system",
         "icon": "💻",
         "color": "teal",
@@ -418,6 +477,12 @@ E. 阶段：芯片导热（TIM 把芯片热量传到均热板）→ 均热板 / 
     {
         "id": "nb_chassis_mold",
         "industry": "notebook",
+        "web_search": {"blocked_domains": LAPTOP_BRANDS,
+                       "hint": "The model shows the die-casting mould (two halves) together with the cover it casts: search where such a "
+                               "mould works in production, not where the finished cover goes."},
+        "render_scene": {"installed": ("The part installed in its real application context: the magnesium-alloy top cover (A cover) "
+                                       "fitted as the lid of a 14-inch thin-and-light laptop on a desk, lid partly open, the cover's outer side "
+                                       "towards the camera; not in a car" + SCENE_TAIL)},
         "icon": "🧲",
         "color": "amber",
         "title": "镁合金 A 壳与压铸模具概念",
@@ -450,6 +515,9 @@ D. METRICS 固定 6 项、按此顺序与 label：净质量(g)、投影面积(cm
     {
         "id": "nb_assembly_line",
         "industry": "notebook",
+        "web_search": MAKER_SOURCES,
+        "render_scene": {"installed": ("The line installed in its real application context: the factory floor of a laptop assembly plant, "
+                                       "operators at the stations, AGVs moving parts, test racks at the end of the line" + SCENE_TAIL)},
         "kind": "system",
         "icon": "🏭",
         "color": "slate",
@@ -483,6 +551,9 @@ E. 阶段：上料（D 壳与主板从线边仓由 AGV 配送上线）→ 装配
     {
         "id": "nb_packing",
         "industry": "notebook",
+        "web_search": MAKER_SOURCES,
+        "render_scene": {"installed": ("In its real application context: cartons on pallets being loaded into a 40-ft high-cube shipping "
+                                       "container at a warehouse loading dock, forklift nearby" + SCENE_TAIL)},
         "icon": "📦",
         "color": "green",
         "title": "包装与集装箱装载优化",
@@ -534,8 +605,27 @@ The user interface is currently in English. Override every language instruction 
 
 def public_scenarios() -> list[dict]:
     """Scenario cards as exposed to the browser (system-side prompt addenda stripped); every card carries its industry."""
-    return [{**{k: v for k, v in s.items() if k not in ("system_extra", "metrics_labels_en")}, "industry": industry_of(s)}
+    return [{**{k: v for k, v in s.items() if k not in ("system_extra", "metrics_labels_en", "render_scene", "web_search")},
+             "industry": industry_of(s)}
             for s in SCENARIOS]
+
+
+def scenario_card(scenario_id: str | None) -> dict | None:
+    """The full card (server-side fields included), or None."""
+    return next((s for s in SCENARIOS if s["id"] == scenario_id), None)
+
+
+def render_style_off(scenario_id: str | None, style: str) -> bool:
+    """True when the card switches this render style off (render_styles_off, sent to the browser too)."""
+    return any(s["id"] == scenario_id and style in (s.get("render_styles_off") or ()) for s in SCENARIOS)
+
+
+def render_scene_for(scenario_id: str | None, style: str) -> str | None:
+    """The card's own text for a render style (where its part is installed, what its section shows); None = use the generic one."""
+    for s in SCENARIOS:
+        if s["id"] == scenario_id:
+            return (s.get("render_scene") or {}).get(style)
+    return None
 
 
 def industry_of(scenario: dict) -> str:

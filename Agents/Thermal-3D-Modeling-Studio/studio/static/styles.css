@@ -175,7 +175,8 @@ code, pre, .mono { font-family: Consolas, "Courier New", Courier, monospace; }
 
 /* ---------- workbench ---------- */
 .workbench { display: grid; grid-template-columns: var(--side-w, 300px) 12px minmax(0, 1fr); gap: 0; align-items: stretch; height: calc(100dvh - 220px); min-height: 650px; }
-/* Draggable borders (app.js initSplitters): the 12 px column between sidebar and stage, and the bar above the composer. */
+/* Draggable borders (app.js initSplitters): the 12 px column between sidebar and stage, and the bars under the scenario list,
+   under the conversation and above the composer. */
 .split-x, .split-y { position: relative; touch-action: none; outline: none; }
 .split-x { cursor: col-resize; }
 .split-y { flex-shrink: 0; height: 10px; margin: 0 12px; cursor: row-resize; }
@@ -216,9 +217,13 @@ body.resizing-x iframe, body.resizing-y iframe { pointer-events: none; }
 .scenario .s-icon { width: 26px; height: 26px; font-size: 14px; border-radius: 4px; }
 .scenario small, .scenario .s-pain { display: none; }
 .sidebar > .panel:first-child { flex-shrink: 0; }
+.sidebar > .split-y { margin: -11px 12px; }   /* sits inside the 12 px gap between the two panels */
 .conversation { display: flex; flex-direction: column; min-height: 0; flex: 1; }
 .conversation .messages { flex: 1; min-height: 70px; max-height: none; }
-.conversation .chips { max-height: 58px; overflow: auto; flex-shrink: 0; }
+/* Conversation height set by its drag bar: the panel keeps its content and the whole column scrolls instead. */
+.sidebar.msgs-sized .conversation { flex: 0 0 auto; }
+.sidebar.msgs-sized .conversation .messages { flex: none; }
+.conversation .chips { flex-shrink: 0; }
 .conversation .composer { flex-shrink: 0; }
 
 /* Industry groups: segmented tabs above the scenario cards (hidden when there is a single group). */
@@ -439,7 +444,8 @@ button:focus-visible, select:focus-visible, input:focus-visible { outline: 2px s
 .cad-progress { display: grid; grid-template-columns: 30px minmax(0, 1fr); gap: 12px; padding: 14px 16px; border: 1px solid var(--cp-border); border-radius: 8px; background: var(--cp-surface); }
 .cad-progress strong { font-size: 13px; }
 .cad-progress.failed .spinner { display: none; }
-.cad-progress.failed { border-color: rgba(220,38,38,.4); }
+/* without the spinner the text block would auto-place into the 30 px spinner column */
+.cad-progress.failed { grid-template-columns: minmax(0, 1fr); border-color: rgba(220,38,38,.4); }
 .state-tag.error { color: var(--cp-danger); border-color: rgba(220,38,38,.35); }
 .cad-log { margin-top: 6px; font-size: 12px; color: var(--cp-text-muted); line-height: 1.55; white-space: pre-wrap; overflow-wrap: anywhere; max-height: 180px; overflow: auto; font-family: Consolas, "Cascadia Mono", monospace; }
 .cad-log .err { color: var(--cp-danger); }
@@ -458,6 +464,10 @@ button:focus-visible, select:focus-visible, input:focus-visible { outline: 2px s
 .render-field { display: grid; gap: 3px; font-size: 11px; font-weight: 650; color: var(--cp-text-muted); }
 .render-field select, #renderInstruction { min-height: 32px; padding: 4px 10px; font: inherit; font-size: 12.5px; color: inherit; border: 1px solid var(--cp-border); border-radius: 8px; background: var(--cp-surface); }
 #renderInstruction { flex: 1; min-width: 240px; }
+/* A preset example: only 风格 stays, switching between pre-generated styles (no model call). */
+.render-preset-hint { display: none; align-self: center; font-size: 12px; }
+.render-form.preset .render-field:not(.render-style-field), .render-form.preset .render-row + .render-row { display: none; }
+.render-form.preset .render-preset-hint { display: block; }
 .render-grid { display: grid; grid-template-columns: minmax(320px, 1.4fr) minmax(260px, 1fr); gap: 14px; align-items: start; }
 .render-figure { margin: 0; border: 1px solid var(--cp-border); border-radius: 8px; overflow: hidden; background: #fff; }
 .render-figure img { display: block; width: 100%; height: auto; }
@@ -472,6 +482,9 @@ button:focus-visible, select:focus-visible, input:focus-visible { outline: 2px s
 .render-history button img { display: block; width: 100%; height: 100%; object-fit: cover; }
 .render-history button.active { border-color: var(--cp-accent); }
 @media (max-width: 1100px) { .render-grid { grid-template-columns: 1fr; } }
+/* 「MAI 渲染图」 menu: same look as the Render tab's input and overlay toggle */
+#maiInstruction { flex: 1; min-width: 240px; min-height: 32px; padding: 4px 10px; font: inherit; font-size: 12.5px; color: inherit; border: 1px solid var(--cp-border); border-radius: 8px; background: var(--cp-surface); }
+#maiCadToggle[aria-pressed="true"] { background: rgba(0, 229, 255, .14); color: #0098b0; box-shadow: inset 0 -2px #00c6e0; }
 
 /* 轨 D concept studio (inside the conversation panel, above the composer) */
 .concept-studio { margin: 8px 12px 0; border: 1px dashed var(--cp-border-strong); border-radius: 8px; background: var(--cp-bg-elevated); }

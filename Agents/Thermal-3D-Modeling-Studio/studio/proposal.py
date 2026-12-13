@@ -26,7 +26,7 @@ _DATA_URL_RE = re.compile(r"^data:(image/(?:png|jpeg));base64,(.*)$", re.IGNOREC
 
 LABELS = {
     "zh": {
-        "subtitle": "GPT-6 生成的概念方案 · 需工程校核",
+        "subtitle": "{model} 生成的概念方案 · 需工程校核",
         "date": "生成时间",
         "requirement": "1 需求",
         "history": "迭代历史",
@@ -58,7 +58,7 @@ LABELS = {
         "disclaimer": "本文件由生成式 AI 自动整理，几何、材料与工程量为概念级估算，未经 CAD/CAE 与工艺校核，不构成生产依据。",
     },
     "en": {
-        "subtitle": "Concept proposal generated with GPT-6 · requires engineering review",
+        "subtitle": "Concept proposal generated with {model} · requires engineering review",
         "date": "Generated at",
         "requirement": "1 Requirement",
         "history": "Iteration history",
@@ -171,6 +171,12 @@ class ProposalPayload(BaseModel):
         return value
 
 
+def model_label(deployment: str | None) -> str:
+    """gpt-6.2-astra → GPT-6.2, the name the front end shows (app.js modelName); anything else → GPT-6."""
+    m = re.match(r"gpt-(\d+(?:\.\d+)?)", deployment or "", re.IGNORECASE)
+    return f"GPT-{m.group(1)}" if m else "GPT-6"
+
+
 def build_proposal_docx(payload: ProposalPayload) -> bytes:
     labels = LABELS[payload.lang]
     generated_at = payload.generated_at or datetime.now().astimezone().isoformat(timespec="minutes")
@@ -184,7 +190,7 @@ def build_proposal_docx(payload: ProposalPayload) -> bytes:
 
     title = doc.add_heading(payload.title, 0)
     title.alignment = WD_ALIGN_PARAGRAPH.CENTER
-    subtitle = doc.add_paragraph(labels["subtitle"])
+    subtitle = doc.add_paragraph(labels["subtitle"].format(model=model_label(payload.model)))
     subtitle.alignment = WD_ALIGN_PARAGRAPH.CENTER
     date_line = doc.add_paragraph(f"{labels['date']}: {generated_at}")
     date_line.alignment = WD_ALIGN_PARAGRAPH.CENTER

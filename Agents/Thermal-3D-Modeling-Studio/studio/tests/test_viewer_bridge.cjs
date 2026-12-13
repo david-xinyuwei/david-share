@@ -99,6 +99,23 @@ function harness({ visible = true } = {}) {
   };
 }
 
+test('animation frames never get a timestamp earlier than the moment they run', () => {
+  // nb_thermal (GPT-6.2, 2026-12-13): last = performance.now() at load, first rAF stamp earlier -> dt < 0 -> getPointAt(u < 0).
+  const h = harness();
+  let queued = null;
+  h.context.window.requestAnimationFrame = (cb) => { queued = cb; return 1; };
+  vm.runInContext(source, h.context);   // a second bridge instance wraps the stub above
+  h.advance(100);
+  const loadedAt = h.context.performance.now();
+  let got = null;
+  h.context.window.requestAnimationFrame((ts) => { got = ts; });
+  h.advance(4);
+  queued(loadedAt - 12);   // the frame began before the scene read performance.now()
+  assert.ok(got >= loadedAt, `callback stamp ${got} < ${loadedAt}`);
+  queued(loadedAt + 500);
+  assert.equal(got, loadedAt + 500, 'a stamp later than now is passed through unchanged');
+});
+
 test('a scene that draws without publishing the globals contract is a degraded success, not a failure', () => {
   const h = harness();
   h.draw();
