@@ -20,17 +20,18 @@
 
 五个问题的答案见[实现效果](#实现效果)。完整的归档基准指南、Mermaid 原理图与原始日志已移至 [`docs/RESULTS_CN.md`](docs/RESULTS_CN.md)；离线测试覆盖范围与脚本差异说明见 [`docs/TESTING_CN.md`](docs/TESTING_CN.md)；并入的 A100 章节全文保留在 [`torch-compile-tryon/README-CN.md`](torch-compile-tryon/README-CN.md)。运行离线检查或复现 GPU 脚本请按[操作步骤](#操作步骤)执行。
 
-<img src="images/full_comparison.png" width="900" alt="五栏可视化对比图：模特输入、黑色吊带服装输入、diffusers 基线 88.05 s（1.0x）、torch.compile 72.83 s（1.21x）以及 vLLM-Omni 优化提示词 28.22 s（3.12x，保持原姿势与鞋子）。">
+<img src="images/vllm_omni_comparison.png" width="900" alt="标题为“vLLM-Omni Virtual Try-On (28.96s) - Qwen-Image-Edit-2511 on H100”的三栏图。Model：穿粉色无袖衬衫和黑色长裤的女士。Garment (with buttons)：带四颗纽扣的粉色罗纹连体衣。Result：同一位女士穿上这件连体衣。">
 
-图里展示的是 H100 NVL 虚拟试穿基准测试的五栏对比。从左到右依次为模特输入、服装输入、`diffusers` 基线（`88.05 s`，`1.0x`）、`torch.compile`（`72.83 s`，`1.21x`），以及使用优化正向提示词的 `vLLM-Omni`（`28.22 s`，在 `3.12x` 加速下保持原有站姿与鞋子）。此图为作者基准测试实测输出，测试原图来自 [VITON-HD 数据集](https://github.com/shadow2496/VITON-HD)（CC BY-NC 4.0）。
+图里是一次在 H100 上用 `Qwen-Image-Edit-2511` 跑的 `vLLM-Omni` 虚拟试穿。从左到右依次是模特照片、服装照片（带四颗纽扣的罗纹连体衣）和 `vLLM-Omni` 输出：人物、站姿和四颗纽扣都保留了下来。图标题里的 `28.96 s` 是这张图的耗时；各推理引擎的耗时见[结果 1](#结果-1单卡-h100-nvl-各推理引擎速度与画质)。两张输入照片都来自 [VITON-HD 数据集](https://github.com/shadow2496/VITON-HD)（CC BY-NC 4.0）。
 
-开始之前要知道 5 点：
+开始之前要知道 6 点：
 
 - **测试日期与软件快照。** [`docs/RESULTS_CN.md`](docs/RESULTS_CN.md) 中明确标注了日期的 H100 实验为 2026 年 2 月 3 日（`FA3` 对比 `TORCH_SDPA` 及 `vLLM V1` 默认启用 `torch.compile`）与 2026 年 3 月 1 日（Stage-12 4/8/20/40 步 × CFG 矩阵与 `diffusers` 批处理）。更早的单卡引擎测试与 [`torch-compile-tryon/`](torch-compile-tryon/) 原文未标注运行日期；工作树最早提交日期为 2026 年 6 月 15 日，[`LICENSE`](LICENSE) 标注年份为 2025。硬件为 NVIDIA H100 NVL 96 GB（归档中文页的 Azure 机器表同时列出 [`NC40ads_H100_v5`](https://learn.microsoft.com/en-us/azure/virtual-machines/nc-h100-v5-series) H100 80 GB）、CUDA 12.4、驱动 560.x、`vllm-omni 0.14.0rc1`、`FlashInfer 0.5.3`、`FlashAttention 2.8.3`；并入的 A100 章节使用 `PyTorch 2.5.0+cu124` 与 `diffusers 0.37.0.dev0`。Azure 区域未记录。
 - **[`docs/RESULTS_CN.md`](docs/RESULTS_CN.md) 中存在两套 H100 基线。** 归档结果表在同一张表里混用了两组不同 `diffusers` 基线算出的加速比：`88.67 s` 组（576x1024 竖版、`seed=42`，对应 `torch.compile 73.74 s`、`SGLang 67.81 s`、`vLLM-Omni 28.96 s` 的 `3.1x`、`Cache-DiT 12.99 s` 的 `6.8x` 及 `ComfyUI-GGUF 115.11 s`）与 `70.31 s` 无 CFG / `142.47 s` 有 CFG 组（1340x1785 输入、`seed=1`，对应 `vLLM-Omni FlashInfer 28.98 s` 的 `2.43x`、`FlashAttn 2 28.89 s`、`TP=2` 无 CFG `17.85 s` 的 `3.94x` 及 `TP=2` 有 CFG `35.59 s` 的 `4.00x`）。下文结果表已将两组基线明确拆列。
 - **已提交脚本的覆盖边界。** 根目录 `benchmarks/` 下实际只有 4 个脚本（[`diffusers_baseline.py`](benchmarks/diffusers_baseline.py)、[`diffusers_compile.py`](benchmarks/diffusers_compile.py)、[`sglang_test.py`](benchmarks/sglang_test.py)、[`vllm_omni_baseline.py`](benchmarks/vllm_omni_baseline.py)），外加 [`torch-compile-tryon/`](torch-compile-tryon/) 下的 3 个 A100 脚本。归档快速开始里提到的 `run_all.sh` 并不存在于仓库中；`Cache-DiT`、`FA3` 对比 `TORCH_SDPA`、`TP=2` 与 Stage-12 没有独立脚本入库。
-- **原样保留的脚本与依赖缺口。** [`requirements.txt`](requirements.txt) 锁定了 `diffusers==0.32.2`，该版本尚无 `QwenImageEditPlusPipeline`，运行脚本需安装 `diffusers` [PR #12987](https://github.com/huggingface/diffusers/pull/12987)。`benchmarks/` 中有两个脚本读取 `../images/model.jpg`，另两个读取 `../images/garment_input.jpg`，而 `images/` 实际文件名为 `model_input.jpg`、`garment.jpg` 与 `00736_00.jpg`；[`benchmarks/diffusers_compile.py`](benchmarks/diffusers_compile.py) 导入的是 `FluxFillPipeline` 而非 `QwenImageEditPlusPipeline`。`benchmarks/` 与 `torch-compile-tryon/` 内所有文件均未修改，详情见 [`docs/TESTING_CN.md`](docs/TESTING_CN.md)。
+- **原样保留的脚本与依赖缺口。** [`requirements.txt`](requirements.txt) 锁定了 `diffusers==0.32.2`，该版本尚无 `QwenImageEditPlusPipeline`，运行脚本需安装 `diffusers` [PR #12987](https://github.com/huggingface/diffusers/pull/12987)。`benchmarks/` 中有两个脚本读取 `../images/model.jpg` 和 `../images/garment.jpg`，另两个读取 `../images/garment_input.jpg`，而 `images/` 实际文件名为 `model_input.jpg` 与 `00736_00.jpg`；[`benchmarks/diffusers_compile.py`](benchmarks/diffusers_compile.py) 导入的是 `FluxFillPipeline` 而非 `QwenImageEditPlusPipeline`。`benchmarks/` 与 `torch-compile-tryon/` 内所有文件均未修改，详情见 [`docs/TESTING_CN.md`](docs/TESTING_CN.md)。
 - **离线测试不依赖 GPU。** [`tests/test_offline.py`](tests/test_offline.py) 中的 20 项 `unittest` 仅依赖 Python 标准库，用于语法解析全部 7 个 Python 脚本、校验图片文件与 Markdown 链接，并核对报告数字与归档证据的一致性。
+- **公开的图片。** `images/` 与 `torch-compile-tryon/images/` 里的每张图都是 [VITON-HD](https://github.com/shadow2496/VITON-HD) 照片（CC BY-NC 4.0），或用这些照片跑出的结果。另有几组测试用了没有再分发授权的其他照片，包括 `1340x1785` 那组、`FA3` 对比 `TORCH_SDPA`、Stage-12 网格和结果 4 的提示词测试。这些结果只以数字和日志给出；归档日志里提到的图片文件（例如 `output_vllm_omni.png`）不公开。
 
 ## 实现效果
 
@@ -89,7 +90,7 @@ Speedup vs Baseline: 3.06x
 | `SGLang` 默认配置 | 比基线慢 `+14.8%` | 默认开启 CPU offload，在 H100 上需关闭 |
 | `ComfyUI-GGUF`（`Q4_K_M`） | `115.11 s`（比 `vLLM-Omni` 慢 `4x`） | 高带宽 H100 上反量化开销过大，仅适用于显存受限的边缘设备 |
 
-局限：[`docs/RESULTS_CN.md`](docs/RESULTS_CN.md) 归档页的可视化对比 HTML 表在 `torch.compile` 与 `vLLM-Omni` 两格中都引用了 `images/output_compile.png`（尽管 `images/output_vllm_omni.png` 实际存在）。H100 各次运行的原始计时 JSON 未存入仓库，保留下来的证据为日志、汇总表与输出图片。
+局限：[`docs/RESULTS_CN.md`](docs/RESULTS_CN.md) 归档页的可视化对比 HTML 表在 `torch.compile` 与 `vLLM-Omni` 两格中都引用了 `images/output_compile.png`。H100 各次运行的原始计时 JSON 未存入仓库，保留下来的证据为日志、汇总表与输出图片。
 
 ### 结果 2：注意力后端（FA3 对比 SDPA）与双卡 H100 张量并行
 
@@ -97,8 +98,8 @@ Speedup vs Baseline: 3.06x
 
 | 注意力后端（H100，2026 年 2 月 3 日） | 平均耗时（s） | 相对 FA3 耗时变化 | 图像一致性 |
 |---|---|---|---|
-| `FA3`（默认） | 29.68 | 基线 | 参考输出（[`images/output_fa3.png`](images/output_fa3.png)） |
-| `TORCH_SDPA`（PyTorch 原生） | 37.65 | 慢 +27% | `PSNR 45.38 dB`，视觉一致（[`images/output_sdpa.png`](images/output_sdpa.png)） |
+| `FA3`（默认） | 29.68 | 基线 | 参考输出 |
+| `TORCH_SDPA`（PyTorch 原生） | 37.65 | 慢 +27% | `PSNR 45.38 dB`，视觉一致 |
 
 在 2 张 H100 NVL 上启用张量并行（`TP=2`、`vllm-omni 0.14.0rc1`、输入 `1340x1785`、输出 `896x1184`、`40` 步、`seed=1`、`2` 次预热 + `5` 次计时去极值），在单卡 `vLLM-Omni` 基础上再提速 `1.62x` 至 `1.65x`：
 
@@ -124,7 +125,7 @@ Speedup vs TP=1 (28.98s): 1.62x
 Speedup vs diffusers (70.31s): 3.94x
 ```
 
-局限：`TP=2` 与 `FA3` 对比 `TORCH_SDPA` 的驱动脚本未提交至 `benchmarks/` 目录。
+局限：`TP=2` 与 `FA3` 对比 `TORCH_SDPA` 的驱动脚本未提交至 `benchmarks/` 目录。这两组测试的输出图不公开，因为输入照片没有再分发授权。
 
 ### 结果 3：CFG 参数陷阱、步数与 CFG 矩阵以及批处理吞吐
 
@@ -141,9 +142,6 @@ Speedup vs diffusers (70.31s): 3.94x
 
 在相近耗时（约 8 s）预算下，把步数从 `4` 增至 `8`（无 CFG）带来 `+0.126` SSIM（`0.662` 升至 `0.788`），是 `4` 步开 CFG（`8.08 s`，仅增 `+0.008`）的 `15.75x`。CFG 的质量收益在 `20` 步（`+0.054`）与 `40` 步（`+0.098`）才可感知。
 
-<img src="images/cfg_batch_comparison_grid.png" width="900" alt="H100 上 Qwen-Image-Edit-2509 加 LoRA 模型在 4、8、20、40 步下的 CFG=1.0 与 CFG=4.0 二乘四对比网格图，标注耗时 4.3 s 至 74.5 s 与 SSIM 0.662 至 1.000。">
-
-
 同日（2026 年 3 月 1 日、`8` 步）实测 `diffusers` 管线级批处理呈纯串行执行，吞吐量完全扁平：
 
 | Diffusers 批大小（8 步，H100） | 总耗时（s） | 吞吐量（img/s） | 相对 batch=1 吞吐倍率 |
@@ -152,7 +150,7 @@ Speedup vs diffusers (70.31s): 3.94x
 | 2 | 15.93 | 0.1256 | 1.00x |
 | 4 | 31.90 | 0.1254 | 1.00x |
 
-局限：Stage-12 使用的 LoRA 融合权重与驱动脚本未入库；SSIM 是以 40 步 `CFG=4` 输出为参考计算，而非真实拍摄真值图。
+局限：Stage-12 使用的 LoRA 融合权重与驱动脚本未入库；SSIM 是以 40 步 `CFG=4` 输出为参考计算，而非真实拍摄真值图。这组矩阵的对比网格图不公开，因为输入照片没有再分发授权。
 
 ### 结果 4：提示词细节保留与 diffusers 版本稳定性
 
@@ -160,11 +158,11 @@ Speedup vs diffusers (70.31s): 3.94x
 
 | vLLM-Omni 提示词策略（无 CFG，40 步） | 耗时（s） | 实测细节保留效果 |
 |---|---|---|
-| 简单提示词 | 28.34 | 脚部位置与鞋子发生变化（[`images/full_comparison.png`](images/full_comparison.png)） |
+| 简单提示词 | 28.34 | 脚部位置与鞋子发生变化 |
 | 带显式 `Requirements:` 与 `Avoid:` 约束的正向提示词 | 28.22 | 模特站姿、脚部位置与鞋子保持一致 |
-| 明确写出蝴蝶结、纯黑肩带与纽扣数量的正向提示词 | 28.96 | 在 `3.1x` 加速下完整保留肩带蝴蝶结（[`images/bow_preserved_vllm_omni.png`](images/bow_preserved_vllm_omni.png)） |
+| 明确写出蝴蝶结、纯黑肩带与纽扣数量的正向提示词 | 28.96 | 在 `3.1x` 加速下完整保留肩带蝴蝶结 |
 
-<img src="images/bow_preserved_vllm_omni.png" width="900" alt="vLLM-Omni 输出的单张图：模特穿着深色碎花层叠连衣裙，肩带上的蝴蝶结保留了下来。">
+这几组提示词测试的输出图不公开，因为输入照片没有再分发授权。
 
 
 选用正确的 `diffusers` 版本同样直接影响 `Qwen-Image-Edit-2511` 的速度与画质：
@@ -215,7 +213,7 @@ Speedup vs diffusers (70.31s): 3.94x
 | `diffusers` + `torch.compile`、`SGLang` 和 `ComfyUI-GGUF`（结果 1），以及对齐的 1340x1785 组里有无 CFG 的 `diffusers` 和单卡 `vLLM-Omni`（结果 1 和 3） | H100 NVL 96 GB | 未记录；单图 28.89 秒到 142.47 秒 | 每小时 6.98 美元（East US） |
 | `FA3` 对比 `TORCH_SDPA`，2026 年 2 月 3 日（结果 2） | H100 NVL 96 GB | 未记录；单图 29.68 秒和 37.65 秒 | 每小时 6.98 美元（East US） |
 | `vLLM-Omni TP=2`，无 CFG 和有 CFG（结果 2） | 2 × NVIDIA H100 NVL | 无 CFG：2 分 50 秒（170.49 秒），含加载模型 45.2 秒、2 次预热和 5 次计时；有 CFG：未记录，单图 35.59 秒 | 不计价：没有记录双卡运行所用 VM 的规格 |
-| Stage-12 步数与 CFG 矩阵，以及 `diffusers` 批处理，2026 年 3 月 1 日（结果 3） | H100 NVL，写在 [`images/cfg_batch_comparison_grid.png`](images/cfg_batch_comparison_grid.png) 的页脚 | 未记录；单图 4.28 秒到 74.47 秒，每批 7.97 秒到 31.90 秒 | 每小时 6.98 美元（East US） |
+| Stage-12 步数与 CFG 矩阵，以及 `diffusers` 批处理，2026 年 3 月 1 日（结果 3） | H100 NVL，写在 Stage-12 对比网格图（未公开）的页脚 | 未记录；单图 4.28 秒到 74.47 秒，每批 7.97 秒到 31.90 秒 | 每小时 6.98 美元（East US） |
 | 提示词与 `diffusers` 版本测试（结果 4） | H100 NVL 96 GB | 未记录；单图 28.22 秒到 28.96 秒 | 每小时 6.98 美元（East US） |
 | `torch.compile`，`mode=default`、`dynamic=None`（结果 5） | Azure `Standard_NC24ads_A100_v4`（1 × NVIDIA A100 80GB PCIe） | 5 分 3 秒（302.51 秒）：加载 pipeline 45.2 秒，首次推理含编译 89.3 秒，3 次运行各 55.48 到 56.35 秒 | 0.31 美元，每小时 3.673 美元（East US） |
 | BF16 Eager、`dynamic=True`、`reduce-overhead`、TensorRT 和 FlashAttention 2（结果 5） | 同一 A100 VM 规格 | 未记录；单图 65.61 秒和 50.00 秒，TensorRT 75.08 秒、FlashAttention 2 75.60 秒，对比基线 75.36 秒；`reduce-overhead` 在加载 45.2 秒之后失败 | 每小时 3.673 美元（East US） |
@@ -275,11 +273,12 @@ pip install "torch>=2.5.0" transformers accelerate Pillow
 
 ### 3. 运行根目录 H100 基准测试脚本
 
-由于保留原样的 `benchmarks/` 脚本中，`diffusers_baseline.py` 与 `vllm_omni_baseline.py` 读取 `../images/model.jpg`，`diffusers_compile.py` 与 `sglang_test.py` 读取 `../images/garment_input.jpg`，先从 `images/` 复制对应图片（不覆盖原文件），再逐个运行脚本（仓库中不包含 `benchmarks/run_all.sh`）：
+由于保留原样的 `benchmarks/` 脚本中，`diffusers_baseline.py` 与 `vllm_omni_baseline.py` 读取 `../images/model.jpg` 和 `../images/garment.jpg`，`diffusers_compile.py` 与 `sglang_test.py` 读取 `../images/garment_input.jpg`，先把 `images/` 里的 VITON-HD 照片复制成这些文件名（不覆盖原文件），再逐个运行脚本（仓库中不包含 `benchmarks/run_all.sh`）。结果部分有些测试用的是没有公开的其他照片，所以用这组照片跑出的图会和那些测试不同：
 
 ```bash
 cp images/model_input.jpg images/model.jpg
-cp images/garment.jpg images/garment_input.jpg
+cp images/00736_00.jpg images/garment.jpg
+cp images/00736_00.jpg images/garment_input.jpg
 
 cd benchmarks
 python diffusers_baseline.py
@@ -343,7 +342,7 @@ Speedup vs Eager: 1.18x (15.4% faster)
 
 | 看到的问题 | 处理方式 |
 |---|---|
-| 提示 `FileNotFoundError` 找不到 `../images/model.jpg` 或 `../images/garment_input.jpg` | 按第 3 步复制 `images/model_input.jpg` 为 `images/model.jpg`、`images/garment.jpg` 为 `images/garment_input.jpg`，或改用带显式路径参数的 `torch-compile-tryon/` 脚本 |
+| 提示 `FileNotFoundError` 找不到 `../images/model.jpg`、`../images/garment.jpg` 或 `../images/garment_input.jpg` | 按第 3 步把 `images/model_input.jpg` 复制为 `images/model.jpg`，把 `images/00736_00.jpg` 复制为 `images/garment.jpg` 和 `images/garment_input.jpg`，或改用带显式路径参数的 `torch-compile-tryon/` 脚本 |
 | 提示 `bash: run_all.sh: No such file or directory` | 仓库中没有 `benchmarks/run_all.sh`，改为分别运行 `diffusers_baseline.py`、`vllm_omni_baseline.py`、`diffusers_compile.py` 或 `sglang_test.py` |
 | 提示 `ImportError: cannot import name 'QwenImageEditPlusPipeline' from 'diffusers'` | 不要安装 `requirements.txt` 中的 `diffusers==0.32.2`，改为安装 `git+https://github.com/kashif/diffusers.git@fix-reg`（PR #12987） |
 | 报错 `RuntimeError: Encountered autograd state manager op while running graph, but CUDA Graphs cannot access tensors that have been overwritten` | 将 `mode="reduce-overhead"` 改为 `mode="default"`（MSRoPE `_compute_video_freqs` 中的 `@lru_cache` 与 CUDA Graphs 冲突） |

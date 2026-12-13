@@ -31,8 +31,8 @@ python -m unittest discover -s tests -v
 
 `benchmarks/` 与 `torch-compile-tryon/` 内的所有文件均保持历史提交原样未改。离线检查确认的已知缺口如下：
 
-- **缺失汇总运行与专项驱动脚本。** 归档快速开始中提到的 `benchmarks/run_all.sh` 并不在仓库中；`vLLM-Omni + Cache-DiT`、`FA3` 对比 `TORCH_SDPA`、`vLLM-Omni TP=2` 以及 2026 年 3 月 1 日 Stage-12 LoRA 矩阵没有独立脚本入库，现有证据为 [`docs/RESULTS_CN.md`](RESULTS_CN.md) 与 `images/` 中保存的表格、日志与输出图。
-- **`benchmarks/` 中的图片路径偏差。** `diffusers_baseline.py` 与 `vllm_omni_baseline.py` 读取 `../images/model.jpg`，但 `images/` 中实际是 `model_input.jpg`；`diffusers_compile.py` 与 `sglang_test.py` 读取 `../images/garment_input.jpg`，但 `images/` 中实际是 `garment.jpg` 与 `00736_00.jpg`。在 [中文 README 第 3 步](../README-CN.md#3-运行根目录-h100-基准测试脚本) 已说明运行前先复制对应文件。
+- **缺失汇总运行与专项驱动脚本。** 归档快速开始中提到的 `benchmarks/run_all.sh` 并不在仓库中；`vLLM-Omni + Cache-DiT`、`FA3` 对比 `TORCH_SDPA`、`vLLM-Omni TP=2` 以及 2026 年 3 月 1 日 Stage-12 LoRA 矩阵没有独立脚本入库，现有证据为 [`docs/RESULTS_CN.md`](RESULTS_CN.md) 中保存的表格与日志。这些测试的输出图只有 `Cache-DiT` 那张还在 `images/` 里，其余测试用的照片没有再分发授权，输出图不公开。
+- **`benchmarks/` 中的图片路径偏差。** `diffusers_baseline.py` 与 `vllm_omni_baseline.py` 读取 `../images/model.jpg` 和 `../images/garment.jpg`，但 `images/` 中实际是 `model_input.jpg` 与 `00736_00.jpg`；`diffusers_compile.py` 与 `sglang_test.py` 读取的 `../images/garment_input.jpg` 同样不存在。在 [中文 README 第 3 步](../README-CN.md#3-运行根目录-h100-基准测试脚本) 已说明运行前先复制对应文件。
 - **Pipeline 类与依赖版本锁定偏差。** `benchmarks/diffusers_compile.py` 导入了 `FluxFillPipeline` 并传入 `guidance_scale=4.0`，而非 `QwenImageEditPlusPipeline`；根目录 `requirements.txt` 锁定了 `diffusers==0.32.2`，运行脚本时需改装 `PR #12987`。
 - **`torch-compile-tryon/` 中的日志与脚本小差异。** `benchmark_dynamic_test.py` 第 1 行 shebang 前有一个空格，且 `CONFIG` 中 `num_inference_steps=50`、`guidance_scale=6.0`（docstring 记为 `40` 步、`cfg=1.0`）；章节 README 示例日志列出 3 次运行 `56.18 s`、`55.48 s`、`56.35 s` 并将 `55.48 s` 记作平均耗时（算术均值为 `56.00 s`）；`README-CN.md` 有一处图片链接末尾多出一个 `)`。
 - **离线未测项。** `tests/test_offline.py` 不执行 GPU 推理、CUDA Graph 捕获、`vllm-omni` 启动、SGLang HTTP 请求或图像 SSIM/PSNR 重算。

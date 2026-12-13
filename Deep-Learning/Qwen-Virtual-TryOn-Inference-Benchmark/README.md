@@ -20,17 +20,18 @@ Virtual try-on with [Qwen/Qwen-Image-Edit-2511](https://huggingface.co/Qwen/Qwen
 
 The answers are under [Results](#results). The full archived benchmark guide, Mermaid architecture explanations, and complete output logs moved to [`docs/RESULTS.md`](docs/RESULTS.md). Offline test coverage and script caveats are in [`docs/TESTING.md`](docs/TESTING.md). The merged A100 study remains unchanged in [`torch-compile-tryon/README.md`](torch-compile-tryon/README.md). To run the offline checks or reproduce the GPU scripts, follow [Steps](#steps).
 
-<img src="images/full_comparison.png" width="900" alt="Five-column visual comparison: model input, black strapped garment input, diffusers baseline at 88.05 s (1.0x), torch.compile at 72.83 s (1.21x), and vLLM-Omni optimized prompt at 28.22 s (3.12x) preserving original pose and shoes.">
+<img src="images/vllm_omni_comparison.png" width="900" alt="Three panels under the title 'vLLM-Omni Virtual Try-On (28.96s) - Qwen-Image-Edit-2511 on H100'. Model: a woman in a sleeveless pink shirt and black trousers. Garment (with buttons): a pink ribbed bodysuit with four buttons. Result: the same woman wearing the bodysuit.">
 
-What the figure shows: a side-by-side comparison from the H100 NVL virtual try-on benchmark. From left to right: model input, garment input, `diffusers` baseline (`88.05 s`, `1.0x`), `torch.compile` (`72.83 s`, `1.21x`), and `vLLM-Omni` with an optimized positive prompt (`28.22 s`, preserving original shoes and stance at `3.12x` speedup). Author's benchmark figure using test images from the [VITON-HD dataset](https://github.com/shadow2496/VITON-HD) (CC BY-NC 4.0).
+What the figure shows: one `vLLM-Omni` try-on with `Qwen-Image-Edit-2511` on H100. From left to right: the model photo, the garment photo (a ribbed bodysuit with four buttons), and the `vLLM-Omni` output, in which the woman, her pose and the four buttons are kept. The figure title gives `28.96 s` for this image; the times of every engine are in [Result 1](#result-1-single-gpu-engine-speedup-and-quality-on-h100-nvl). Both input photos are from the [VITON-HD dataset](https://github.com/shadow2496/VITON-HD) (CC BY-NC 4.0).
 
-5 things to know before you start:
+6 things to know before you start:
 
 - **Dates and software snapshot.** Specific H100 measurements in [`docs/RESULTS.md`](docs/RESULTS.md) are dated 3 February 2026 (`FA3` vs `TORCH_SDPA` and `vLLM V1` default `torch.compile`) and 1 March 2026 (Stage-12 4/8/20/40-step x CFG matrix and `diffusers` batching). Earlier single-GPU engine measurements and [`torch-compile-tryon/`](torch-compile-tryon/) runs carry no internal run date; the earliest worktree commit is 15 June 2026 and [`LICENSE`](LICENSE) is dated 2025. Hardware is NVIDIA H100 NVL 96 GB (the Chinese page also lists Azure [`NC40ads_H100_v5`](https://learn.microsoft.com/en-us/azure/virtual-machines/nc-h100-v5-series), H100 80 GB), CUDA 12.4, Driver 560.x, `vllm-omni 0.14.0rc1`, `FlashInfer 0.5.3`, and `FlashAttention 2.8.3`; the merged A100 study used `PyTorch 2.5.0+cu124` and `diffusers 0.37.0.dev0`. Azure region was not recorded.
 - **Two H100 baseline series exist in [`docs/RESULTS.md`](docs/RESULTS.md).** The archived Key Results table mixes speedups computed against two different `diffusers` baselines: `88.67 s` (576x1024 portrait, `seed=42`, early series covering `torch.compile 73.74 s`, `SGLang 67.81 s`, `vLLM-Omni 28.96 s` at `3.1x`, `Cache-DiT 12.99 s` at `6.8x`, and `ComfyUI-GGUF 115.11 s`) and `70.31 s` NO CFG / `142.47 s` WITH CFG (1340x1785 input, `seed=1`, aligned series covering `vLLM-Omni FlashInfer 28.98 s` at `2.43x`, `FlashAttn 2 28.89 s`, `TP=2 NO CFG 17.85 s` at `3.94x`, and `TP=2 WITH CFG 35.59 s` at `4.00x`). Results below separate both series explicitly.
 - **What the committed scripts cover and omit.** Only 4 root scripts exist in `benchmarks/` ([`diffusers_baseline.py`](benchmarks/diffusers_baseline.py), [`diffusers_compile.py`](benchmarks/diffusers_compile.py), [`sglang_test.py`](benchmarks/sglang_test.py), [`vllm_omni_baseline.py`](benchmarks/vllm_omni_baseline.py)), plus 3 A100 scripts in [`torch-compile-tryon/`](torch-compile-tryon/). The `run_all.sh` referenced in the archived Quick Start is absent, and standalone scripts for `Cache-DiT`, `FA3` vs `TORCH_SDPA`, `TP=2`, and Stage-12 are not committed.
-- **Unmodified script and dependency gaps.** [`requirements.txt`](requirements.txt) pins `diffusers==0.32.2`, which predates `QwenImageEditPlusPipeline`; running the benchmarks requires `diffusers` [PR #12987](https://github.com/huggingface/diffusers/pull/12987). Two scripts read `../images/model.jpg` and two read `../images/garment_input.jpg`, while `images/` contains `model_input.jpg`, `garment.jpg`, and `00736_00.jpg`; [`benchmarks/diffusers_compile.py`](benchmarks/diffusers_compile.py) imports `FluxFillPipeline` instead of `QwenImageEditPlusPipeline`. All files inside `benchmarks/` and `torch-compile-tryon/` are preserved unchanged; see [`docs/TESTING.md`](docs/TESTING.md).
+- **Unmodified script and dependency gaps.** [`requirements.txt`](requirements.txt) pins `diffusers==0.32.2`, which predates `QwenImageEditPlusPipeline`; running the benchmarks requires `diffusers` [PR #12987](https://github.com/huggingface/diffusers/pull/12987). Two scripts read `../images/model.jpg` and `../images/garment.jpg`, and two read `../images/garment_input.jpg`, while `images/` contains `model_input.jpg` and `00736_00.jpg`; [`benchmarks/diffusers_compile.py`](benchmarks/diffusers_compile.py) imports `FluxFillPipeline` instead of `QwenImageEditPlusPipeline`. All files inside `benchmarks/` and `torch-compile-tryon/` are preserved unchanged; see [`docs/TESTING.md`](docs/TESTING.md).
 - **Offline tests do not call a GPU.** The 20 `unittest` checks in [`tests/test_offline.py`](tests/test_offline.py) use only the Python standard library to parse all 7 Python scripts, verify image files and Markdown links, and audit the reported numbers against the archived evidence.
+- **Published images.** Every image in `images/` and `torch-compile-tryon/images/` is a [VITON-HD](https://github.com/shadow2496/VITON-HD) photo (CC BY-NC 4.0) or the output of a run on such photos. Several tests also ran on other photos that are not licensed for redistribution, including the `1340x1785` runs, `FA3` vs `TORCH_SDPA`, the Stage-12 grid and the Result 4 prompt tests. Those results are given as numbers and logs only; image files named in the archived logs, such as `output_vllm_omni.png`, are not published.
 
 ## Results
 
@@ -89,7 +90,7 @@ Approaches tested on H100 that slowed inference or failed:
 | `SGLang` default configuration | `+14.8%` slower than baseline | CPU offload enabled by default; must be disabled on H100 |
 | `ComfyUI-GGUF` (`Q4_K_M`) | `115.11 s` (`4x` slower than `vLLM-Omni`) | Dequantization overhead dominates on high-bandwidth H100; useful only on VRAM-limited edge GPUs |
 
-Limits: the archived Visual Comparison HTML table in [`docs/RESULTS.md`](docs/RESULTS.md) displays `images/output_compile.png` in both the `torch.compile` and `vLLM-Omni` cells even though `images/output_vllm_omni.png` exists in `images/`. Raw timing JSON files from the H100 runs are not stored in the repository; only the logged tables and screenshots remain.
+Limits: the archived Visual Comparison HTML table in [`docs/RESULTS.md`](docs/RESULTS.md) displays `images/output_compile.png` in both the `torch.compile` and `vLLM-Omni` cells. Raw timing JSON files from the H100 runs are not stored in the repository; only the logged tables and screenshots remain.
 
 ### Result 2: Attention backends (FA3 vs SDPA) and 2x H100 tensor parallelism
 
@@ -97,8 +98,8 @@ On 3 February 2026, switching `vLLM-Omni` attention backends on H100 showed that
 
 | Attention backend (H100, 3 February 2026) | Average latency (s) | Relative latency vs FA3 | Visual similarity |
 |---|---|---|---|
-| `FA3` (default) | 29.68 | Baseline | Reference ([`images/output_fa3.png`](images/output_fa3.png)) |
-| `TORCH_SDPA` (PyTorch native) | 37.65 | +27% slower | `PSNR 45.38 dB`, visually identical ([`images/output_sdpa.png`](images/output_sdpa.png)) |
+| `FA3` (default) | 29.68 | Baseline | Reference |
+| `TORCH_SDPA` (PyTorch native) | 37.65 | +27% slower | `PSNR 45.38 dB`, visually identical |
 
 Adding a second H100 NVL GPU with Tensor Parallelism (`TP=2`, `vllm-omni 0.14.0rc1`, input `1340x1785`, output `896x1184`, `40` steps, `seed=1`, `2` warmup + `5` timed runs trimmed by dropping min and max) delivered `1.62x` to `1.65x` additional speedup over single-GPU `vLLM-Omni`:
 
@@ -124,7 +125,7 @@ Speedup vs TP=1 (28.98s): 1.62x
 Speedup vs diffusers (70.31s): 3.94x
 ```
 
-Limits: the `TP=2` run script and the `FA3` vs `TORCH_SDPA` driver script are not committed in `benchmarks/`.
+Limits: the `TP=2` run script and the `FA3` vs `TORCH_SDPA` driver script are not committed in `benchmarks/`. The output images of both tests are not published, because their input photos are not licensed for redistribution.
 
 ### Result 3: CFG activation pitfall, step-vs-CFG matrix, and batch throughput
 
@@ -141,8 +142,6 @@ On 1 March 2026 (Stage-12), a full `4/8/20/40`-step x `CFG=1/4` matrix was measu
 
 At equal compute cost (~8 s), raising steps from `4` to `8` without CFG yields `+0.126` SSIM (`0.662` to `0.788`), which is `15.75x` the `+0.008` SSIM gained by turning on CFG at `4` steps (`8.08 s`). Perceptible CFG gains appear only at `20` steps (`+0.054`) and `40` steps (`+0.098`).
 
-<img src="images/cfg_batch_comparison_grid.png" width="900" alt="Two-by-four comparison grid of CFG=1.0 versus CFG=4.0 at 4, 8, 20, and 40 steps on H100 with Qwen-Image-Edit-2509 plus LoRA, annotated with latency from 4.3 s to 74.5 s and SSIM from 0.662 to 1.000.">
-
 In the same 1 March 2026 test (`8` steps), `diffusers` pipeline-level batching ran sequentially with flat throughput:
 
 | Diffusers batch size (8 steps, H100) | Total latency (s) | Throughput (img/s) | Throughput ratio vs batch=1 |
@@ -151,7 +150,7 @@ In the same 1 March 2026 test (`8` steps), `diffusers` pipeline-level batching r
 | 2 | 15.93 | 0.1256 | 1.00x |
 | 4 | 31.90 | 0.1254 | 1.00x |
 
-Limits: the Stage-12 matrix used a LoRA-fused checkpoint whose adapter weights and driver script are not in this repository; SSIM is computed against the 40-step `CFG=4` output rather than a ground-truth photo.
+Limits: the Stage-12 matrix used a LoRA-fused checkpoint whose adapter weights and driver script are not in this repository; SSIM is computed against the 40-step `CFG=4` output rather than a ground-truth photo. The comparison grid of this matrix is not published, because its input photos are not licensed for redistribution.
 
 ### Result 4: Detail preservation via prompt design and diffusers version stability
 
@@ -159,11 +158,11 @@ Accelerated inference in `vLLM-Omni` can shift foot posture, swap shoes, or drop
 
 | Prompt strategy on vLLM-Omni (NO CFG, 40 steps) | Latency (s) | Observed detail preservation |
 |---|---|---|
-| Simple prompt | 28.34 | Feet position and shoes changed ([`images/full_comparison.png`](images/full_comparison.png)) |
+| Simple prompt | 28.34 | Feet position and shoes changed |
 | Optimized positive prompt with explicit `Requirements:` and `Avoid:` clauses | 28.22 | Model pose, feet position, and shoes preserved |
-| Garment-detail positive prompt naming bow, plain strap, and exact button count | 28.96 | Shoulder-strap bow preserved at `3.1x` speedup ([`images/bow_preserved_vllm_omni.png`](images/bow_preserved_vllm_omni.png)) |
+| Garment-detail positive prompt naming bow, plain strap, and exact button count | 28.96 | Shoulder-strap bow preserved at `3.1x` speedup |
 
-<img src="images/bow_preserved_vllm_omni.png" width="900" alt="Single vLLM-Omni output image: the model wears the dark floral tiered dress, with the bow on the shoulder strap preserved.">
+The output images of these prompt tests are not published, because their input photos are not licensed for redistribution.
 
 Using the right `diffusers` version is equally critical for `Qwen-Image-Edit-2511`:
 
@@ -212,7 +211,7 @@ Limits: in [`torch-compile-tryon/README.md`](torch-compile-tryon/README.md), the
 | `diffusers` + `torch.compile`, `SGLang` and `ComfyUI-GGUF` (result 1), and the aligned 1340x1785 series of `diffusers` and single-GPU `vLLM-Omni` with and without CFG (results 1 and 3) | H100 NVL 96 GB | not recorded; 28.89 s to 142.47 s per image | 6.98 USD per hour (East US) |
 | `FA3` vs `TORCH_SDPA`, 3 February 2026 (result 2) | H100 NVL 96 GB | not recorded; 29.68 s and 37.65 s per image | 6.98 USD per hour (East US) |
 | `vLLM-Omni TP=2`, NO CFG and WITH CFG (result 2) | 2 × NVIDIA H100 NVL | NO CFG: 2 min 50 s (170.49 s) for model loading (45.2 s), 2 warm-up and 5 timed runs; WITH CFG: not recorded, 35.59 s per image | no price: the VM size of the 2-GPU runs is not recorded |
-| Stage-12 matrix of steps and CFG, and `diffusers` batching, 1 March 2026 (result 3) | H100 NVL, named in the footer of [`images/cfg_batch_comparison_grid.png`](images/cfg_batch_comparison_grid.png) | not recorded; 4.28 s to 74.47 s per image, 7.97 s to 31.90 s per batch | 6.98 USD per hour (East US) |
+| Stage-12 matrix of steps and CFG, and `diffusers` batching, 1 March 2026 (result 3) | H100 NVL, named in the footer of the Stage-12 comparison grid (not published) | not recorded; 4.28 s to 74.47 s per image, 7.97 s to 31.90 s per batch | 6.98 USD per hour (East US) |
 | Prompt and `diffusers` version tests (result 4) | H100 NVL 96 GB | not recorded; 28.22 s to 28.96 s per image | 6.98 USD per hour (East US) |
 | `torch.compile` with `mode=default` and `dynamic=None` (result 5) | Azure `Standard_NC24ads_A100_v4` (1 × NVIDIA A100 80GB PCIe) | 5 min 3 s (302.51 s): pipeline load 45.2 s, first inference with compilation 89.3 s, 3 runs of 55.48 to 56.35 s | 0.31 USD at 3.673 USD per hour (East US) |
 | BF16 Eager, `dynamic=True`, `reduce-overhead`, TensorRT and FlashAttention 2 (result 5) | the same A100 VM size | not recorded; 65.61 s and 50.00 s per image, TensorRT 75.08 s and FlashAttention 2 75.60 s against a 75.36 s baseline; `reduce-overhead` failed after the 45.2 s load | 3.673 USD per hour (East US) |
@@ -272,11 +271,12 @@ Install `vllm-omni` (`0.14.0rc1` tested) before running [`benchmarks/vllm_omni_b
 
 ### 3. Run the root H100 benchmark scripts
 
-Because the preserved scripts in `benchmarks/` look for `../images/model.jpg` (`diffusers_baseline.py`, `vllm_omni_baseline.py`) or `../images/garment_input.jpg` (`diffusers_compile.py`, `sglang_test.py`), copy the matching files from `images/` first without overwriting originals, then run the individual scripts (`benchmarks/run_all.sh` is not in the repository):
+Because the preserved scripts in `benchmarks/` look for `../images/model.jpg` and `../images/garment.jpg` (`diffusers_baseline.py`, `vllm_omni_baseline.py`) or `../images/garment_input.jpg` (`diffusers_compile.py`, `sglang_test.py`), copy the VITON-HD pair in `images/` to those names first without overwriting originals, then run the individual scripts (`benchmarks/run_all.sh` is not in the repository). Some runs in Results used other photos that are not published, so your output images will differ from theirs:
 
 ```bash
 cp images/model_input.jpg images/model.jpg
-cp images/garment.jpg images/garment_input.jpg
+cp images/00736_00.jpg images/garment.jpg
+cp images/00736_00.jpg images/garment_input.jpg
 
 cd benchmarks
 python diffusers_baseline.py
@@ -340,7 +340,7 @@ Speedup vs Eager: 1.18x (15.4% faster)
 
 | You see | Do |
 |---|---|
-| `FileNotFoundError` for `../images/model.jpg` or `../images/garment_input.jpg` | Copy `images/model_input.jpg` to `images/model.jpg` and `images/garment.jpg` to `images/garment_input.jpg` (Step 3), or pass explicit paths to the `torch-compile-tryon/` scripts |
+| `FileNotFoundError` for `../images/model.jpg`, `../images/garment.jpg` or `../images/garment_input.jpg` | Copy `images/model_input.jpg` to `images/model.jpg`, and `images/00736_00.jpg` to `images/garment.jpg` and `images/garment_input.jpg` (Step 3), or pass explicit paths to the `torch-compile-tryon/` scripts |
 | `bash: run_all.sh: No such file or directory` | `benchmarks/run_all.sh` is absent from the repository; run `diffusers_baseline.py`, `vllm_omni_baseline.py`, `diffusers_compile.py`, or `sglang_test.py` individually |
 | `ImportError: cannot import name 'QwenImageEditPlusPipeline' from 'diffusers'` | Do not use `diffusers==0.32.2` from `requirements.txt`; install `git+https://github.com/kashif/diffusers.git@fix-reg` (PR #12987) |
 | `RuntimeError: Encountered autograd state manager op while running graph, but CUDA Graphs cannot access tensors that have been overwritten` | Switch from `mode="reduce-overhead"` to `mode="default"` (`@lru_cache` in MSRoPE `_compute_video_freqs` conflicts with CUDA Graphs) |

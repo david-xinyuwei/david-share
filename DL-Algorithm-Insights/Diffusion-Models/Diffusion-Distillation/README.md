@@ -140,11 +140,7 @@ Key insight: the trajectory is not a straight line. Different steps carry differ
 | Detail refinement | 25–35 | Textures, fine edges, patterns sharpen |
 | Micro-adjustment | 35–40 | Subtle lighting/sharpness corrections |
 
-The following visualization shows the actual 40-step teacher denoising process, with intermediate latents decoded through the VAE decoder at key steps:
-
-<img src="images/decoded_steps_40vs8.png" width="900" alt="40-step denoising trajectory">
-
-Top row: Teacher denoising at steps 0→10→20→30→40 — progressing from pure noise to a clean image. Bottom row: Distilled student achieving visually identical results in just 8 steps (0→2→4→6→8).
+In this run the intermediate latents were decoded through the VAE decoder at key steps: the teacher at steps 0→10→20→30→40, progressing from pure noise to a clean image, and the distilled student at 0→2→4→6→8, reaching a visually identical result in 8 steps. The decoded images are not published, because the input photos are not licensed for redistribution.
 
 ---
 
@@ -554,11 +550,7 @@ Pixel evaluation is the final arbiter — regardless of loss domain, the goal is
 
 ### Visual Quality: Teacher vs Student
 
-Both teacher and student final latents decoded through the VAE decoder:
-
-<img src="images/trajectory_40vs8_final_compare.png" width="900" alt="Teacher vs Student comparison">
-
-The visual difference is negligible to the human eye.
+Both teacher and student final latents were decoded through the VAE decoder; the visual difference was negligible to the human eye. The decoded images are not published, because the input photos are not licensed for redistribution.
 
 ---
 
@@ -653,7 +645,7 @@ Distillation's core value is reducing step counts. A natural question arises: **
 - **At equal time budget, adding steps vastly outperforms adding CFG**: step gains are an order of magnitude higher than CFG gains
 - **Physical reason**: At low step counts each step takes a large stride with insufficient guidance accumulation; CFG benefits become perceptible only above ~20 steps
 
-<img src="images/cfg_batch_comparison_grid.png" width="900" alt="CFG and Step Count Comparison Grid">
+The comparison grid of this matrix is not published, because its input photos are not licensed for redistribution.
 
 **Implication for distillation**: The ROI of enabling CFG with a student model at reduced steps is low. If latency is the primary goal, **running the distilled student without CFG is a reasonable choice**, significantly reducing latency with minimal quality loss.
 

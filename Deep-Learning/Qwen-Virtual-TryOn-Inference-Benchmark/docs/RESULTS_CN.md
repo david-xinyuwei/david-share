@@ -423,16 +423,7 @@ flowchart TB
 
 **图像质量**：PSNR **45.38 dB**（视觉上完全相同）。
 
-<table>
-  <tr>
-    <td align="center"><b>FA3</b><br/>(平均 29.68s)</td>
-    <td align="center"><b>TORCH_SDPA</b><br/>(平均 37.65s，慢 27%)</td>
-  </tr>
-  <tr>
-    <td><img src="../images/output_fa3.png" width="300" alt="FlashAttention-3 输出（平均 29.68s）"/></td>
-    <td><img src="../images/output_sdpa.png" width="300" alt="PyTorch SDPA 输出（平均 37.65s）"/></td>
-  </tr>
-</table>
+这组测试的输出图不公开，因为输入照片没有再分发授权。
 
 ### 张量并行 (TP=2) 性能
 
@@ -523,7 +514,7 @@ vLLM-Omni 通过编译器优化（torch.compile）、CUDA Graphs 执行、PagedA
 - **同等时间预算下，加步数远优于加 CFG**：4→8 步 SSIM +0.126 vs 4 步开 CFG 仅 +0.008，**步数增益是 CFG 增益的 15.75 倍**
 - **物理原因**：低步数时每步幅度大，引导信号累积不足；CFG 效果在 20 步以上才显现
 
-<img src="../images/cfg_batch_comparison_grid.png" width="900" alt="CFG 与步数对比网格">
+这组矩阵的对比网格图不公开，因为输入照片没有再分发授权。
 
 #### diffusers Batch 吞吐量完全扁平
 
@@ -627,7 +618,7 @@ Avoid: Changed feet position, swapped legs, different shoes, blurry output.
 
 **关键洞察**: 在正向提示词中明确包含 "Avoid" 语句（而不是使用 negative_prompt 参数），可以有效引导模型保持细节，同时保持 3.1 倍加速。
 
-<img src="../images/full_comparison.png" width="900" alt="完整对比">
+这几组提示词测试的输出图不公开，因为输入照片没有再分发授权。
 
 ### 发现 5: 服装细节保留（肩带、蝴蝶结、纽扣）
 
@@ -642,11 +633,7 @@ Avoid: Changed feet position, swapped legs, different shoes, blurry output.
 | 纽扣数量 | ❌ 可能改变 | ✅ 精确数量 |
 | 肩带图案 | ❌ 被简化 | ✅ 保持原样 |
 
-**效果展示 - vLLM-Omni 保留蝴蝶结 (28.96秒):**
-
-<img src="../images/bow_preserved_vllm_omni.png" width="800" alt="三栏对比图：左侧模特输入、中间带肩带蝴蝶结的服装、右侧 vLLM-Omni 在 28.96 秒内完整保留蝴蝶结的输出"/>
-
-*左: 模特输入 | 中: 带肩带蝴蝶结的服装 | 右: vLLM-Omni 输出，蝴蝶结完整保留 ✅*
+**vLLM-Omni 保留了蝴蝶结（28.96 秒）。** 效果图不公开，因为输入照片没有再分发授权。
 
 **服装细节优化提示词模板:**
 

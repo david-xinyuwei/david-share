@@ -187,7 +187,8 @@ class TestBenchmarkScripts(unittest.TestCase):
     def test_benchmark_script_image_path_gaps_documented(self):
         # Verify the real filenames in images/ and confirm docs disclose the script mismatch
         self.assertTrue((IMAGES_DIR / "model_input.jpg").is_file())
-        self.assertTrue((IMAGES_DIR / "garment.jpg").is_file())
+        self.assertTrue((IMAGES_DIR / "00736_00.jpg").is_file())
+        self.assertFalse((IMAGES_DIR / "garment.jpg").exists())
         self.assertFalse((IMAGES_DIR / "model.jpg").exists())
         self.assertFalse((IMAGES_DIR / "garment_input.jpg").exists())
         readme = (ROOT / "README.md").read_text(encoding="utf-8")
@@ -290,7 +291,7 @@ class TestImageAssetsAndLinks(unittest.TestCase):
 
     def test_root_output_and_comparison_images_nonempty(self):
         imgs = sorted(p for p in IMAGES_DIR.iterdir() if p.is_file())
-        self.assertGreaterEqual(len(imgs), 16)
+        self.assertGreaterEqual(len(imgs), 7)
         for p in imgs:
             head = p.read_bytes()[:8]
             if p.suffix.lower() == ".png":

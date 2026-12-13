@@ -411,16 +411,7 @@ flowchart TB
 
 **Image Quality**: PSNR **45.38 dB** (visually identical).
 
-<table>
-  <tr>
-    <td align="center"><b>FA3</b><br/>(29.68s avg)</td>
-    <td align="center"><b>TORCH_SDPA</b><br/>(37.65s avg, 27% slower)</td>
-  </tr>
-  <tr>
-    <td><img src="../images/output_fa3.png" width="300" alt="FlashAttention-3 output (29.68s avg)"/></td>
-    <td><img src="../images/output_sdpa.png" width="300" alt="PyTorch SDPA output (37.65s avg)"/></td>
-  </tr>
-</table>
+The output images of this test are not published, because their input photos are not licensed for redistribution.
 
 ### Tensor Parallel (TP=2) Performance
 
@@ -510,7 +501,7 @@ Using LoRA-fused model (40-step + CFG=4 output as reference baseline, SSIM=1.0):
 - **At equal time budget, adding steps vastly outperforms adding CFG**: 4→8 steps gives SSIM +0.126 vs enabling CFG at 4 steps gives only +0.008 — **step gains are 15.75× the CFG gains**
 - **Physical reason**: At low step counts each step takes a large stride with insufficient guidance accumulation; CFG benefits become perceptible only above 20 steps
 
-<img src="../images/cfg_batch_comparison_grid.png" width="900" alt="CFG and Step Count Comparison Grid">
+The comparison grid of this matrix is not published, because its input photos are not licensed for redistribution.
 
 #### diffusers Batch Throughput is Completely Flat
 
@@ -616,7 +607,7 @@ Avoid: Changed feet position, swapped legs, different shoes, blurry output.
 
 **Key Insight**: Including explicit "Avoid" statements in the positive prompt (instead of using negative_prompt parameter) effectively guides the model to preserve details while maintaining the 3.1x speedup.
 
-<img src="../images/full_comparison.png" width="900" alt="Full Comparison">
+The output images of these prompt tests are not published, because their input photos are not licensed for redistribution.
 
 ### Finding 5: Garment Detail Preservation (Straps, Bows, Buttons)
 
@@ -631,11 +622,7 @@ Diffusion models may fail to preserve small but important garment details like *
 | Button count | ❌ May change | ✅ Exact count |
 | Strap pattern | ❌ Simplified | ✅ Maintained |
 
-**Visual Proof - Bow Preserved with vLLM-Omni (28.96s):**
-
-<img src="../images/bow_preserved_vllm_omni.png" width="800" alt="Three-panel comparison showing model input, garment with shoulder-strap bow, and vLLM-Omni output preserving the bow in 28.96s"/>
-
-*Left: Model input | Middle: Garment with bow on shoulder strap | Right: vLLM-Omni output with bow preserved ✅*
+**Bow preserved with vLLM-Omni (28.96s).** The images are not published, because their input photos are not licensed for redistribution.
 
 **Optimized Prompt Template for Garment Details:**
 
