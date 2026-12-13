@@ -1,0 +1,108 @@
+{
+ "what": "The one incident of the second round. The per-call event logs this record was read from are kept with the private run folder and are not published; the calls it names are the calls of claims2.json that do not count in this stage.",
+ "stage": "switch3",
+ "resource": "second",
+ "error_code": "input_audio_rate_limit_exceeded",
+ "calls_refused": 6,
+ "groups_refused": 3,
+ "longest_gap_s": {
+  "min": 17.7,
+  "max": 17.79,
+  "about": 17.7
+ },
+ "gap_started_utc": "2026-12-13T12:02:54Z",
+ "first_refusal_utc": "2026-12-13T12:03:13Z",
+ "snapshot_extension": {
+  "name": "Microsoft.Azure.RecoveryServices.VMSnapshot",
+  "what": "last write time of the log files of the Azure Backup snapshot extension of the test PC, an Azure virtual machine",
+  "first_log_written_utc": "2026-12-13T12:02:38Z",
+  "last_log_written_utc": "2026-12-13T12:03:25Z",
+  "log_files": 3
+ },
+ "first_start": {
+  "started_utc": "2026-12-13T11:28:10Z",
+  "ended_utc": "2026-12-13T12:05:01Z",
+  "calls": 390
+ },
+ "second_start": {
+  "started_utc": "2026-12-13T12:20:07Z",
+  "ended_utc": "2026-12-13T12:23:09Z",
+  "calls": 30,
+  "groups": 15,
+  "calls_with_error": 0
+ },
+ "calls": [
+  {
+   "model": "gpt-live-1",
+   "language": "es-MX",
+   "voice": "cedar",
+   "rep": 14,
+   "call_started_utc": "2026-12-13T12:02:44Z",
+   "longest_gap_s": 17.79,
+   "gap_started_utc": "2026-12-13T12:02:54Z",
+   "first_refusal_utc": "2026-12-13T12:03:13Z",
+   "refusals": 5,
+   "message": "Input audio is arriving too quickly. This append was dropped, and further excess audio will be dropped. Send audio at no more than 1.2x real-time speed with bursts of at most 5 seconds."
+  },
+  {
+   "model": "gpt-live-1.1",
+   "language": "es-MX",
+   "voice": "cedar",
+   "rep": 14,
+   "call_started_utc": "2026-12-13T12:02:44Z",
+   "longest_gap_s": 17.71,
+   "gap_started_utc": "2026-12-13T12:02:54Z",
+   "first_refusal_utc": "2026-12-13T12:03:13Z",
+   "refusals": 5,
+   "message": "Input audio is arriving too quickly. This append was dropped, and further excess audio will be dropped. Send audio at no more than 1.2x real-time speed with bursts of at most 5 seconds."
+  },
+  {
+   "model": "gpt-live-1",
+   "language": "es-MX",
+   "voice": "marin",
+   "rep": 14,
+   "call_started_utc": "2026-12-13T12:02:40Z",
+   "longest_gap_s": 17.76,
+   "gap_started_utc": "2026-12-13T12:02:54Z",
+   "first_refusal_utc": "2026-12-13T12:03:14Z",
+   "refusals": 5,
+   "message": "Input audio is arriving too quickly. This append was dropped, and further excess audio will be dropped. Send audio at no more than 1.2x real-time speed with bursts of at most 5 seconds."
+  },
+  {
+   "model": "gpt-live-1.1",
+   "language": "es-MX",
+   "voice": "marin",
+   "rep": 14,
+   "call_started_utc": "2026-12-13T12:02:40Z",
+   "longest_gap_s": 17.74,
+   "gap_started_utc": "2026-12-13T12:02:54Z",
+   "first_refusal_utc": "2026-12-13T12:03:14Z",
+   "refusals": 5,
+   "message": "Input audio is arriving too quickly. This append was dropped, and further excess audio will be dropped. Send audio at no more than 1.2x real-time speed with bursts of at most 5 seconds."
+  },
+  {
+   "model": "gpt-live-1",
+   "language": "ko-KR",
+   "voice": "marin",
+   "rep": 14,
+   "call_started_utc": "2026-12-13T12:02:51Z",
+   "longest_gap_s": 17.73,
+   "gap_started_utc": "2026-12-13T12:02:54Z",
+   "first_refusal_utc": "2026-12-13T12:03:13Z",
+   "refusals": 5,
+   "message": "Input audio is arriving too quickly. This append was dropped, and further excess audio will be dropped. Send audio at no more than 1.2x real-time speed with bursts of at most 5 seconds."
+  },
+  {
+   "model": "gpt-live-1.1",
+   "language": "ko-KR",
+   "voice": "marin",
+   "rep": 14,
+   "call_started_utc": "2026-12-13T12:02:51Z",
+   "longest_gap_s": 17.7,
+   "gap_started_utc": "2026-12-13T12:02:54Z",
+   "first_refusal_utc": "2026-12-13T12:03:13Z",
+   "refusals": 5,
+   "message": "Input audio is arriving too quickly. This append was dropped, and further excess audio will be dropped. Send audio at no more than 1.2x real-time speed with bursts of at most 5 seconds."
+  }
+ ]
+}

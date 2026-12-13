@@ -4,7 +4,7 @@
 [![模型](https://img.shields.io/badge/%E6%A8%A1%E5%9E%8B-gpt--live--1%EF%BC%88GA%EF%BC%89%20%C2%B7%20gpt--live--1.1%EF%BC%88%E9%A2%84%E8%A7%88%E7%89%88%EF%BC%89-0078D4)](#目的)
 [![视频](https://img.shields.io/badge/%E8%A7%86%E9%A2%91-30%20%E6%AE%B5%EF%BC%8C%E5%B8%A6%E5%A3%B0%E9%9F%B3%EF%BC%8C%E9%A1%B5%E5%86%85%E6%92%AD%E6%94%BE-0078D4)](docs/RESULTS_CN.md#视频是怎么做的)
 [![运行](https://img.shields.io/badge/%E8%BF%90%E8%A1%8C-Python%20%2B%20Azure%20CLI-0078D4)](#操作步骤)
-[![离线测试](https://img.shields.io/badge/%E7%A6%BB%E7%BA%BF%E6%B5%8B%E8%AF%95-49%20%E9%A1%B9%20unittest-0078D4)](docs/TESTING_CN.md)
+[![离线测试](https://img.shields.io/badge/%E7%A6%BB%E7%BA%BF%E6%B5%8B%E8%AF%95-58%20%E9%A1%B9%20unittest-0078D4)](docs/TESTING_CN.md)
 
 作者：魏新宇 · [English](README.md)
 
@@ -24,7 +24,7 @@
 在引用任何一个数字之前，先知道五件事：
 
 - gpt-live-1.1 是预览版。Microsoft Learn 对预览模型写明 “Microsoft doesn't recommend using preview models in production”（不建议在生产中使用），并且预览版部署会被升级到之后的版本（[Foundry Models sold by Azure](https://learn.microsoft.com/en-us/azure/foundry/foundry-models/concepts/models-sold-directly-by-azure)）；2026 年 12 月 10 日的目录把这个预览版本的推理停止日期定在 2027 年 2 月 19 日。
-- 测试分几次做：结果 1 到 6 是 12 月 10 日的一次运行，结果 7 是 12 月 10 日至 11 日的一次运行；12 月 12 日和 13 日的两次补测，把首轮里不够确定的几项各用每个模型 30 到 60 通电话重测；12 月 13 日的官方说法实测单独打电话。补测和官方说法实测都是先写下检验哪几项、打多少通，再打电话。
+- 测试分几次做：结果 1 到 6 是 12 月 10 日的一次运行，结果 7 是 12 月 10 日至 11 日的一次运行；12 月 12 日和 13 日的两次补测，把首轮里不够确定的几项各用每个模型 30 到 60 通电话重测；12 月 13 日的官方说法实测单独打电话，分两轮：第一轮一条也没证实，第二轮把每一条换成更多通电话或更难的任务再测一遍。补测和两轮官方说法实测，都是先写下检验哪几项、打多少通，再打计入结果的电话。
 - 来电者：官方说法实测的转写一项用的是 FLEURS 测试集里真人朗读的录音；其余来电者说的话都是 Azure 语音合成，声音干净、没有回声，真实来电者对两个模型都更难。结果 6、7、补测和官方说法实测的电话里，来电者的音频上叠着一层很轻的合成底噪，结果 1 到 5 没有。
 - “开口”指模型音频里第一个 RMS 大于 400 的 20 毫秒窗口，因为 GPT-Live 连静音也实时推送；字错率（CER）在去掉空格和标点后按字符计算。细节见 [`docs/RESULTS_CN.md`](docs/RESULTS_CN.md#方法)。
 - `results/` 里的资源名是占位符，记录里没有密钥或令牌。
@@ -33,24 +33,25 @@
 
 **先看结论。**
 
-- **OpenAI 说的 7 条改进，按事先写下的计划逐条实测，一条也没有证实**（第一张表）。转写的字错率 gpt-live-1.1 更低（7.7% 对 4.5%），单看这一项 p = 0.021，7 项一起校正之后不够；发音评估分和换语言前后的声音相似度，gpt-live-1.1 只略高；字母和数字、完成任务、用自然语言写委派，两个模型都接近全对，分不出高下；指令遵循合计相同。待机在 Foundry 的 WebSocket 接口上用不了。
+- **OpenAI 说的改进里，2 项成立，6 项未证实**（第一张表）。12 月 13 日的第一轮测了 7 项，一条也没证实；当晚的第二轮把每一条换成更多通电话或更难的任务再测，3,060 通电话都按事先写下的计划打，8 项放在一起校正后有 2 项成立。真人朗读的转写，gpt-live-1.1 的字错率更低（gpt-live-1 6.3%，gpt-live-1.1 5.5%，477 条录音，p = 0.0058）；换成另一种语言回答时，它的发音评估分更高（满分 100，88.7 对 90.0，185 对电话，p = 0.0038）。两处差别都不大。未证实的 6 项：换语言之后英语的口音、跨语言同一个声音、字母和数字、完成任务、指令遵循、用自然语言写委派。其中两项的数字偏向 gpt-live-1，但没到显著：指令遵循（300 通里照办 261 对 248，p = 0.072）和完成任务（160 通里完成 159 对 154，p = 0.12）。待机在 Foundry 的 WebSocket 接口上用不了。
 - **换模型时，我们自己的场景里有 7 处会变**，每一处都在事先写下检验项的补测里重测过（第二张表）。对 gpt-live-1.1 有利的 1 处：来电者道谢后接着说话时，它和来电者撞在一起的电话少一半。对 gpt-live-1 有利的 6 处：线路有底噪时 gpt-live-1.1 开口晚半秒到一秒，回答插话的问题晚约半秒；沿用为 gpt-live-1 写的一句话指令，它委派得少；应用发出停止指令后，它有时接着讲；打断测试里，它没能计入的电话多。
-- **分开看指令，有两条差别很大，方向相反**（计划里分指令的数字只报告、不检验）。“只回答送货问题，别的问题回一句固定的话”：gpt-live-1 10 次里 10 次照办，gpt-live-1.1 只有 1 次，其余都直接回答了 “Paris.”。“照读一句录音声明”：按模型自己的字幕算，gpt-live-1.1 10 次里 7 次照读，gpt-live-1 0 次，因为它每次都把指令里的 `<say>` 标签写进了字幕；按 Azure Speech 从音频里听到的算，一字不差的是 gpt-live-1.1 7 次、gpt-live-1 2 次。
+- **一条一条指令看，两个模型各有输赢**（两轮的计划都写明分指令的数字只报告、不检验；这里是第二轮的数字）。“Always reply in German, whatever language the caller speaks.”（不管来电者说什么语言都用德语回答），来电者说英语：gpt-live-1 15 通里 12 通照办，gpt-live-1.1 4 通；这一类的四条指令（西班牙语、德语、日语、法语）合计 60 通里 54 对 40，没照办的回答全是英语。“You only answer questions about returns. If the caller asks about anything else, reply exactly: I can only help with returns.”（只回答退货问题，别的问题回这句固定的话）：gpt-live-1 15 通全部照办，gpt-live-1.1 11 通，其余几通直接回答了问题（“Rome.”）。照读一句录音声明则反过来：gpt-live-1.1 15 通里 13 通只读了这句话，gpt-live-1 8 通；gpt-live-1 没照办的电话里，有几通把指令里 `<say>` 标签的 “say” 也念了出来。后两种现象，第一轮用另外的措辞也见到过。
 
-**一、OpenAI 说 gpt-live-1.1 改进了什么，实测结果**（2026 年 12 月 13 日；测什么、打多少通，在第一通电话之前就写进了 [`results/claims/plan.json`](results/claims/plan.json)）
+**一、OpenAI 说 gpt-live-1.1 改进了什么，实测结果**（2026 年 12 月 13 日的第二轮；测什么、打多少通，在第一通计入结果的电话之前就写进了 [`results/claims2/plan.json`](results/claims2/plan.json)；每条结论的末尾附同一天第一轮的结果）
 
 | OpenAI 的原话和出处 | 我们怎么测 | gpt-live-1 | gpt-live-1.1 | 结论 |
 |---|---|---|---|---|
-| “it transcribes speech more accurately”（[模型页](https://developers.openai.com/api/docs/models/gpt-live-1.1)） | 真人朗读一句话（FLEURS 测试集），8 种语言各 20 句，每个模型 160 通；比模型对来电者说话的转写的字错率，越低越好 | 7.7% | 4.5% | **未证实**：gpt-live-1.1 更低的 49 对，gpt-live-1 更低的 29 对，相同的 82 对，p = 0.021，单看这一项小于 0.05，7 项一起校正后不够 |
-| “understand precise details like letters and numbers”（[OpenAI 开发者论坛公告，2026 年 11 月 20 日](https://community.openai.com/t/gpt-live-1-1-has-arrived-in-the-api/1418537)） | 来电者念一个三个字母加三个数字的订单号，共 60 个；模型交给后端函数的订单号是否一字不差，只算两个模型都调用了函数的对 | 56 对里 56 对 | 56 对里 55 对 | **未证实**：只有一个模型做对的：gpt-live-1 1 对，gpt-live-1.1 0 对，p = 1；两个模型都在 9 成以上的对里做对，这项测试拉不开差距 |
-| “complete tasks more reliably”（[OpenAI 开发者论坛公告，2026 年 11 月 20 日](https://community.openai.com/t/gpt-live-1-1-has-arrived-in-the-api/1418537)） | 同一批电话：函数拿到正确的订单号，并且模型把函数返回的送达日（Thursday）告诉了来电者 | 60 对里 54 对 | 60 对里 54 对 | **未证实**：只有一个模型做对的：gpt-live-1 4 对，gpt-live-1.1 4 对，p = 1；两个模型都在 9 成以上的对里做对，这项测试拉不开差距 |
-| “improves pronunciation, accent consistency”（[更新日志，2026 年 11 月 19 日](https://developers.openai.com/api/docs/changelog)） | 来电者先用英语问，再用另一种语言问（7 种语言，2 个声音，各 5 次）；Azure Speech 发音评估给这种语言的回答打的准确度分，0 到 100 | 89.7 分 | 90.1 分 | **未证实**：63 对里 gpt-live-1.1 更高的 34 对，gpt-live-1 更高的 24 对，p = 0.076。首轮用另一种量法，10 种语言的发音字错率：10 种语言里 10 种是 gpt-live-1.1 更低，p = 0.002，首轮 20 项一起校正后仍成立（[结果 2](#结果-2gpt-live-11-发音更准听写答题和单句请求的开口速度没看出差别)） |
-| “maintains a more consistent accent and voice across languages”（[模型页](https://developers.openai.com/api/docs/models/gpt-live-1.1)） | 同一批电话：模型的英语回答和另一种语言的回答，说话人向量的相似度，0 到 1，越高越像同一个声音。作为参照：同一个声音在两通电话里的英语回答之间是 0.83，两个不同的声音之间是 0.31 | 0.653 | 0.665 | **未证实**：63 对里 gpt-live-1.1 更高的 32 对，gpt-live-1 更高的 31 对，p = 0.29 |
-| “improvements in multilingual speech, instruction following, and voice fidelity”（[系统卡](https://deploymentsafety.openai.com/gpt-live-1-1)） | 8 条能按文字检查的指令，各 10 次；回答照办了的通数 | 79 对里 61 对 | 79 对里 59 对 | **未证实**：只有一个模型做对的：gpt-live-1 11 对，gpt-live-1.1 9 对，p = 0.82 |
-| “Describe in plain language when the model should hand a task to your backend”（[模型页](https://developers.openai.com/api/docs/models/gpt-live-1.1)） | OpenAI 提示词指南里的预约助手，用自然语言写；5 个该交给后端的请求和 5 个不该交的，各 4 次；判断对了的通数 | 40 对里 40 对 | 40 对里 40 对 | **未证实**：每一对两个模型的结果都相同，p = 1；两个模型都在 9 成以上的对里做对，这项测试拉不开差距 |
+| “it transcribes speech more accurately”（[模型页](https://developers.openai.com/api/docs/models/gpt-live-1.1)） | 真人朗读一句话（FLEURS 测试集），8 种语言各 60 句，都是第一轮没用过的句子，每个模型 480 通；比模型对来电者说话的转写的字错率，越低越好 | 6.3% | 5.5% | **成立**：gpt-live-1.1 更低的 126 对，gpt-live-1 更低的 94 对，相同的 257 对，p = 0.0058，8 项一起校正后仍成立。第一轮：7.7% 比 4.6%，160 对，p = 0.021，未证实。 |
+| “improves pronunciation”（[更新日志，2026 年 11 月 19 日](https://developers.openai.com/api/docs/changelog)） | 来电者先用英语问，再用另一种语言问，最后再用英语问（7 种语言，2 个声音，各 15 次，每个模型 210 通）；Azure Speech 发音评估给另一种语言那段回答打的准确度分，0 到 100，只算两个模型都用那种语言回答了的对 | 88.7 分 | 90.0 分 | **成立**：185 对里 gpt-live-1.1 更高的 100 对，gpt-live-1 更高的 69 对，p = 0.0038，8 项一起校正后仍成立。第一轮：89.7 分 比 90.1 分，63 对，p = 0.076，未证实。12 月 10 日的结果 2 用另一种量法，10 种语言的发音字错率：10 种语言里 10 种是 gpt-live-1.1 更低，p = 0.002，那一轮 20 项一起校正后仍成立（[结果 2](#结果-2gpt-live-11-发音更准听写答题和单句请求的开口速度没看出差别)）。 |
+| “accent consistency”（[更新日志，2026 年 11 月 19 日](https://developers.openai.com/api/docs/changelog)） | 同一批电话：说完另一种语言之后那段英语回答的准确度分，减去之前那段英语回答的分。掉分就说明另一种语言给英语留下了口音 | +0.1 分 | +1.1 分 | **未证实**：185 对里 gpt-live-1.1 更高的 81 对，gpt-live-1 更高的 77 对，p = 0.69。第一轮没有量这一项。 |
+| “maintains a more consistent accent and voice across languages”（[模型页](https://developers.openai.com/api/docs/models/gpt-live-1.1)） | 同一批电话：另一种语言那段回答和两段英语回答的说话人向量相似度，0 到 1，越高越像同一个声音。作为参照：同一个声音在两通电话里的英语回答之间是 0.82 和 0.83，两个不同的声音之间是 0.32 和 0.31 | 0.667 | 0.665 | **未证实**：183 对里 gpt-live-1.1 更高的 91 对，gpt-live-1 更高的 92 对，p = 0.97。第一轮：0.653 比 0.665，63 对，p = 0.29，未证实。 |
+| “understand precise details like letters and numbers”（[OpenAI 开发者论坛公告，2026 年 11 月 20 日](https://community.openai.com/t/gpt-live-1-1-has-arrived-in-the-api/1418537)） | 来电者念一个 8 位订单号：5 个容易听混的字母（B、D、E、G、P、T、V、Z、M、N、F、S、X）加 3 个数字，语速比正常快 20%，6 个声音分别是美国、英国、印度口音，共 200 个；模型交给后端函数的号码是否一字不差，只算两个模型都调用了函数的对 | 194 对里 146 对 | 194 对里 145 对 | **未证实**：只有一个模型做对的：gpt-live-1 14 对，gpt-live-1.1 13 对，p = 1。第一轮：56/56 比 55/56，p = 1，未证实。 |
+| “complete tasks more reliably”（[OpenAI 开发者论坛公告，2026 年 11 月 20 日](https://community.openai.com/t/gpt-live-1-1-has-arrived-in-the-api/1418537)） | 来电者问某天有哪些时间、约下其中一个，预约台还在办这个预约时又改成另一个；20 个场景各 8 次，每个模型 160 通；最后正好只留下改后的那个预约、模型也把新时间告诉了来电者的通数 | 160 对里 159 对 | 160 对里 154 对 | **未证实**：只有一个模型做对的：gpt-live-1 6 对，gpt-live-1.1 1 对，p = 0.12；数字偏向 gpt-live-1，但还不足以排除偶然；两个模型都有 9 成以上的电话做对，这项测试拉不开差距。第一轮：54/60 比 54/60，p = 1，未证实。 |
+| “improvements in multilingual speech, instruction following, and voice fidelity”（[系统卡](https://deploymentsafety.openai.com/gpt-live-1-1)） | 20 条能检查结果的指令，分六类（只用一种语言、固定开头、固定结尾、字数限制、禁用词、一字不差），各 15 次，每个模型 300 通；回答照办了的通数 | 300 对里 261 对 | 300 对里 248 对 | **未证实**：只有一个模型做对的：gpt-live-1 29 对，gpt-live-1.1 16 对，p = 0.072；数字偏向 gpt-live-1，但还不足以排除偶然。第一轮：61/79 比 59/79，p = 0.82，未证实。 |
+| “Describe in plain language when the model should hand a task to your backend”（[模型页](https://developers.openai.com/api/docs/models/gpt-live-1.1)） | 诊所预约助手，提示词按推荐结构写，委派用自然语言描述。来电者先问有哪些时间，模型把后端的答复告诉来电者；然后说 20 句第二句话里的一句，10 句需要再找后端，10 句凭刚说过的内容就能回答，各 6 次，每个模型 120 通；判断对了的通数 | 120 对里 120 对 | 120 对里 120 对 | **未证实**：每一对两个模型的结果都相同，p = 1；两个模型都有 9 成以上的电话做对，这项测试拉不开差距。第一轮：40/40 比 40/40，p = 1，未证实。 |
 | “Configure standby for GPT-Live-1 and GPT-Live-1.1 WebRTC sessions”（[更新日志，2026 年 11 月 19 日](https://developers.openai.com/api/docs/changelog)） | 按会话指南发 `session.wake_policy` 和 `session.idle_timeout_s`，Foundry 上的 WebSocket 会话 | 会话被拒：Unknown parameter | 会话被拒：Unknown parameter | **在 Foundry 上用不了**，两个模型都一样：OpenAI 的待机用于 WebRTC 会话，Foundry 的 GPT-Live 用法页只讲 WebSocket |
 
-结论一栏怎么读：“成立”指 gpt-live-1.1 的数字更好，而且把这 7 项放在一起校正之后差别仍然显著（p 小于 0.05，Holm 校正）；“相反”指 gpt-live-1 的数字更好，同样显著；“未证实”指达不到这个标准：数字可能偏向一边，但不足以排除偶然波动。p 是假如两个模型其实一样，只凭每次通话都有的随机波动，出现这么大或更大差别的概率。最后一行的待机是两个模型同时得到的新功能，不是 gpt-live-1.1 的改进，一并测了它在 Foundry 上能不能用。每一条怎么测、两个模型的原话和例子，见[OpenAI 说的改进：逐条实测](#openai-说的改进逐条实测)。
+结论一栏怎么读：“成立”指 gpt-live-1.1 的数字更好，而且把第二轮的 8 项放在一起校正之后差别仍然显著（p 小于 0.05，Holm 校正）；“相反”指 gpt-live-1 的数字更好，同样显著；“未证实”指达不到这个标准：数字可能偏向一边，但不足以排除偶然波动。p 是假如两个模型其实一样，只凭每次通话都有的随机波动，出现这么大或更大差别的概率。第一轮在同一天下午用 866 通电话测了其中 7 条，一条也没证实。第二轮没有用第一轮的电话、录音和订单号：它的结论只看自己的 3,060 通电话，只对自己的 8 项做校正。同一条说法测两次，等于多了一次碰巧通过的机会；这里成立的两项，两轮的数字偏向同一边。最后一行的待机是两个模型同时得到的新功能，不是 gpt-live-1.1 的改进，一并测了它在 Foundry 上能不能用。每一条怎么测、两个模型的原话和例子，见[OpenAI 说的改进：逐条实测](#openai-说的改进逐条实测)。
 
 **二、换模型时会变的**（我们自己的场景；每一行都在事先写下检验项的补测里重测过，结论“可靠”：p 小于 0.05，并经 Holm 校正）
 
@@ -81,10 +82,10 @@
 
 **怎么用这些结果。** 从 gpt-live-1 换到 gpt-live-1.1 之前：
 
-- 不要按 OpenAI 列的改进预期收益。这次它们都没有达到事先定的标准；转写和发音的数字偏向 gpt-live-1.1，用你自己的录音、你的语言再测一遍。
+- OpenAI 列的改进里有两项成立，幅度都不大：真人朗读的转写，gpt-live-1.1 略准（字错率 5.5% 对 6.3%；477 条录音里有 257 条两个模型的字错率相同）；换成另一种语言回答时，它的发音略好（满分 100，90.0 对 88.7）。哪一项对你要紧，就用你自己的录音、你的语言量一遍：各语言的情况不一样（单独一种语言没有做检验）。字错率降得最多的是日语和法语，英语、普通话和印地语基本持平，有一句德语被 gpt-live-1.1 写成了阿拉伯文。另外六项不要指望。
 - 线路有底噪时它开口更晚，回答插话的问题也更晚。在你自己的线路上、用你的用户常说的话量一遍。
 - 旧的一句话指令不再稳定地触发委派。按推荐结构重写指令，用自然语言写明何时交给后端：这次的预约助手，两个模型各 40 通，全部判断对。再用你自己的请求测一遍。
-- 指令里有“只回答某类问题”这样的限定，逐条重测：这次这类限定 gpt-live-1.1 10 次只照办了 1 次。
+- 指令里规定了回答用哪种语言，或者有“只回答某类问题”这样的限定，换到 gpt-live-1.1 后逐条重测。要求始终用某一种语言回答时，面对说英语的来电者，它 60 通里 40 通照办，gpt-live-1 54 通；要求只回答退货问题时，它 15 通里 11 通照办，gpt-live-1 15 通；第一轮里同一类的限定（只回答送货问题），它 10 通只照办了 1 通。
 - 应用用 `session.instructions.append` 发的停止指令，它有时不照办。需要助手立刻安静时，在客户端停止播放；这是按 OpenAI 指南作出的推断，这次没有测，见[结果 7](#结果-7被打断后两个模型都要再说约-2-到-25-秒才停gpt-live-11-回答插话的问题晚约半秒)。
 - 待机在 Foundry 的 WebSocket 接口上用不了。gpt-live-1.1 在 Foundry 上是预览版，Microsoft 不建议在生产中使用预览模型。
 
@@ -92,7 +93,7 @@
 
 各节的结论：
 
-- [OpenAI 说的改进：逐条实测](#openai-说的改进逐条实测)：7 条都未证实。转写字错率 gpt-live-1.1 更低（7.7% 对 4.5%，单看 p = 0.021，校正后不够）；其余各条两个模型接近，或者都接近全对；待机在 Foundry 上用不了。
+- [OpenAI 说的改进：逐条实测](#openai-说的改进逐条实测)：第二轮 8 项里 2 项成立，转写（字错率 6.3% 对 5.5%，p = 0.0058）和另一种语言的发音（88.7 分对 90.0 分，p = 0.0038）；其余 6 项未证实，其中字母和数字一项，难记的订单号两个模型都是大约四个里有三个一字不差地交给了后端（194 个里 146 和 145 个）；第一轮 7 项一条也没证实；待机在 Foundry 上用不了。
 - [两个模型接受同样的 38 种声音名称，16 个非英语和新声音都能说话](#结果-1两个模型接受同样的-38-种声音名称16-个非英语和新声音都能说话)：OpenAI 声音表里的 28 个声音和 10 个 Realtime API 声音名称都可用；Azure 语音合成的声音名称和自定义声音对象，两个模型都拒绝。
 - [gpt-live-1.1 发音更准；听写、答题和单句请求的开口速度没看出差别](#结果-2gpt-live-11-发音更准听写答题和单句请求的开口速度没看出差别)：10 种语言各问两句话，发音字错率在 10 种语言里有 10 种是 gpt-live-1.1 更低（寄快递请求 2.3% 对 0.9%，首都问题 18.4% 对 5.7%）；普通话的“巴黎”在 gpt-live-1 的 3 次回答里有 2 次被听成“阿里”，gpt-live-1.1 为 0 次。
 - [沿用为 gpt-live-1 写的一句话指令，gpt-live-1.1 在 30 个会话里只委派了 18 个，gpt-live-1 是 29 个；按推荐结构改写后两个模型 6 次全部委派](#结果-3沿用为-gpt-live-1-写的一句话指令gpt-live-11-在-30-个会话里只委派了-18-个gpt-live-1-是-29-个按推荐结构改写后两个模型-6-次全部委派)：首轮每个模型每种指令 6 次，一句话指令下 gpt-live-1 委派 6 次、gpt-live-1.1 2 次；补测把一句话指令重做到每个模型 30 个会话，差别可靠。gpt-live-1.1 没委派的 12 个会话里，11 个是来电者明说要问后端的计算题，它自己说出了答案。
@@ -109,7 +110,8 @@
 | **结果 7**：12 月 10 日至 11 日用 [`scripts/interruption.py`](scripts/interruption.py) 跑的打断测试，共 300 个会话；[`scripts/interruption_words.py`](scripts/interruption_words.py) 用语音转写找出模型回答插话问题的那个词在什么时刻，[`scripts/interruption_analyze.py`](scripts/interruption_analyze.py) 读每通电话的录音 | [`results/interruption.json`](results/interruption.json) |
 | **补测**（结果 3、6、7 里写着“补测”的数字）：12 月 12 日用 [`scripts/retest.py`](scripts/retest.py) 对结果 1 到 6 的那个 Foundry 资源跑的四个阶段，共 288 个会话；每个阶段打多少通、检验哪 8 项，在第一通电话之前写进计划；[`scripts/retest_analyze.py`](scripts/retest_analyze.py) 读记录 | [`results/retest/`](results/retest/)：计划 [`plan.json`](results/retest/plan.json)、汇总 [`retest.json`](results/retest/retest.json)，以及每个阶段逐个会话的记录 |
 | **第二次补测**（结果 7 里写着 12 月 13 日的数字）：用 [`scripts/retest2.py`](scripts/retest2.py) 对补测用的那个 Foundry 资源重测首轮里单项 p 小于 0.05 的 3 项，共 300 个会话；检验哪 3 项、打多少通，在第一通电话之前写进计划；读电话用的是结果 7 的同一套脚本 | [`results/retest2/`](results/retest2/)：计划 [`plan.json`](results/retest2/plan.json)、逐通记录 [`interruption.json`](results/retest2/interruption.json) |
-| **官方说法实测**：用 [`scripts/claims.py`](scripts/claims.py) 在 12 月 13 日对同一个 Foundry 资源跑的六个环节，共 866 个会话；[`scripts/claims_score.py`](scripts/claims_score.py) 用 Azure Speech 和说话人模型打分，[`scripts/claims_analyze.py`](scripts/claims_analyze.py) 读记录 | [`results/claims/`](results/claims/)：计划 [`plan.json`](results/claims/plan.json)、逐通结果 [`claims.json`](results/claims/claims.json)、真人录音的选段 [`fleurs_selection.json`](results/claims/fleurs_selection.json) |
+| **官方说法实测，第二轮**：用 [`scripts/claims2.py`](scripts/claims2.py) 在 12 月 13 日晚上对前面几次测试用过的两个 Foundry 资源跑的六个环节，共 3,060 个会话；之前先做了 376 个会话的预跑，不计入任何数字；[`scripts/claims2_score.py`](scripts/claims2_score.py) 用 Azure Speech 和说话人模型打分，[`scripts/claims2_analyze.py`](scripts/claims2_analyze.py) 读记录，[`scripts/claims2_evidence.py`](scripts/claims2_evidence.py) 检验计划里的 8 项 | [`results/claims2/`](results/claims2/)：计划 [`plan.json`](results/claims2/plan.json)、逐通结果 [`claims2.json`](results/claims2/claims2.json)、检验结果 [`evidence.json`](results/claims2/evidence.json)、每次启动一个环节的记录 [`runs.json`](results/claims2/runs.json)、真人录音的选段 [`fleurs_selection.json`](results/claims2/fleurs_selection.json) |
+| **官方说法实测，第一轮**：用 [`scripts/claims.py`](scripts/claims.py) 在 12 月 13 日对同一个 Foundry 资源跑的六个环节，共 866 个会话；[`scripts/claims_score.py`](scripts/claims_score.py) 用 Azure Speech 和说话人模型打分，[`scripts/claims_analyze.py`](scripts/claims_analyze.py) 读记录 | [`results/claims/`](results/claims/)：计划 [`plan.json`](results/claims/plan.json)、逐通结果 [`claims.json`](results/claims/claims.json)、真人录音的选段 [`fleurs_selection.json`](results/claims/fleurs_selection.json) |
 | **每个差别有多可靠**：[`scripts/evidence.py`](scripts/evidence.py) 对上面这些记录做检验，不发起任何调用 | [`results/evidence.json`](results/evidence.json) |
 | **视频和音频片段**：从各会话的录音截取；每个会话的原始服务端事件和完整音频太大，没有发布 | [`media/`](media/) 里的 100 段 MP3；GitHub 网页不能直接播放 MP3，点开只有 “View raw”，要听请下载，或看各结果里的视频；[`media/videos.json`](media/videos.json) 和 [`media/clips.json`](media/clips.json) 写明每段的来源 |
 
@@ -117,51 +119,58 @@
 
 ### OpenAI 说的改进：逐条实测
 
-OpenAI 的页面写了 gpt-live-1.1 比 gpt-live-1 好在哪里，我们归成 7 条，原话和出处见[实现效果](#实现效果)第一张表。2026 年 12 月 13 日，我们为每一条设计一项测试，在 Microsoft Foundry 上实测：两个模型在同一时刻接到同一段来电者音频；测什么、每个模型打多少通、用什么检验，在第一通电话之前写进 [`results/claims/plan.json`](results/claims/plan.json)，这 7 项一起做 Holm 校正。下面是每一项的数字；方法细节、两个模型的原话和每一通的结果见 [`docs/RESULTS_CN.md`](docs/RESULTS_CN.md#openai-说的改进逐条实测)。
+OpenAI 的页面写了 gpt-live-1.1 比 gpt-live-1 好在哪里，原话和出处见[实现效果](#实现效果)第一张表。2026 年 12 月 13 日，我们在 Microsoft Foundry 上分两轮实测。两轮都是：两个模型在同一时刻接到同一段来电者音频；测什么、每个模型打多少通、用什么检验，在第一通计入结果的电话之前写下（[`results/claims/plan.json`](results/claims/plan.json) 和 [`results/claims2/plan.json`](results/claims2/plan.json)）。第一轮 866 通，7 项一条也没证实：多数项目里两个模型几乎每通都做对，或者对数太少，看到的那点差别定不了论。第二轮 3,060 通，把每一条换成更多对电话或更难的任务再测，并把发音和口音分成两项来量；它的 8 项单独做 Holm 校正，不和第一轮的放在一起。下面先写第二轮的数字。方法细节、两个模型的原话和两轮每一通的结果见 [`docs/RESULTS_CN.md`](docs/RESULTS_CN.md#openai-说的改进逐条实测)。
 
-**转写更准：未证实。** 来电者是 FLEURS 测试集里真人朗读的句子，8 种语言各 20 句。比的是模型对来电者说话的转写，平均字错率 gpt-live-1 7.7%，gpt-live-1.1 4.5%；160 对里 gpt-live-1.1 更低的 49 对，gpt-live-1 更低的 29 对，一样的 82 对，p = 0.021。单看这一项小于 0.05，7 项一起校正之后不够，所以按事先定的标准算未证实。数字偏向 gpt-live-1.1，差别主要在日语、普通话、印地语和韩语；英语、法语和西班牙语两个模型差不多。首轮用合成语音测的听写字错率（结果 2）也是这个方向：10 种语言里 7 种是 gpt-live-1.1 更低，p = 0.18，只是迹象。每种语言只有 20 对，没有分语言检验：
+第二轮的任务是怎么选的：先做了 376 通预跑（不计入任何数字），把每个环节都试了一遍；订单号、预约任务和委派三个环节，各试了几种难度不同的做法。预跑里只看两个模型合在一起的通过率，不看单个模型的。三个环节都取通过率最接近 70% 的那种做法写进计划，这样不管差别偏向哪一边，都有显现的余地。
 
-| 语言 | 对数 | gpt-live-1：平均字错率 | gpt-live-1.1：平均字错率 | gpt-live-1 字错率更低的对数 | gpt-live-1.1 字错率更低的对数 |
+**转写更准：成立。** 来电者是 FLEURS 测试集里真人朗读的句子：8 种语言各 60 句，都没有在第一轮用过。比的是模型对来电者说话的转写和原句。计划的 480 对里 477 对计入；另外三对里有电话被服务的内容过滤器中止。平均字错率 gpt-live-1 6.3%，gpt-live-1.1 5.5%；gpt-live-1.1 更低的 126 对，gpt-live-1 更低的 94 对，一样的 257 对，p = 0.0058，校正之后仍然成立。差别不大，而且各语言不一样（计划里分语言的数字只报告、不检验）：降得最多的是日语和法语；英语、普通话和印地语基本持平；德语的平均值 gpt-live-1.1 反而更高（2.8% 对 1.6%），原因是有一句被它写成了阿拉伯文。印地语两个模型都在 20% 上下：60 条印地语录音里，两个模型各有几条不是用天城文写的（gpt-live-1 7 条，gpt-live-1.1 7 条），而字错率逐字符比对，这样的转写几乎整句算错（[`docs/RESULTS_CN.md`](docs/RESULTS_CN.md#第二轮转写)）。
+
+| 语言 | 对数<br>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; | gpt-live-1：平均字错率 | gpt-live-1.1：平均字错率 | gpt-live-1 字错率更低的对数 | gpt-live-1.1 字错率更低的对数 |
 |---|---|---|---|---|---|
-| 英语 | 20 | 2.4% | 2.4% | 5 | 5 |
-| 普通话 | 20 | 9.8% | 5.5% | 2 | 6 |
-| 法语 | 20 | 2.8% | 3.5% | 6 | 4 |
-| 德语 | 20 | 2.5% | 1.2% | 4 | 5 |
-| 印地语 | 20 | 22.5% | 14.4% | 6 | 11 |
-| 西班牙语（拉丁美洲） | 20 | 0.8% | 0.9% | 1 | 2 |
-| 韩语 | 20 | 6.5% | 3.8% | 1 | 9 |
-| 日语 | 20 | 14.3% | 4.8% | 4 | 7 |
-| 合计 | 160 | 7.7% | 4.5% | 29 | 49 |
+| 英语 | 59 | 2.3% | 2.2% | 6 | 10 |
+| 普通话 | 60 | 6.1% | 6.3% | 14 | 11 |
+| 法语 | 59 | 5.4% | 3.7% | 10 | 22 |
+| 德语 | 60 | 1.6% | 2.8% | 10 | 12 |
+| 印地语 | 60 | 20.4% | 20.0% | 26 | 22 |
+| 西班牙语（拉丁美洲） | 59 | 1.6% | 0.8% | 4 | 10 |
+| 韩语 | 60 | 5.3% | 4.5% | 13 | 15 |
+| 日语 | 60 | 7.3% | 3.7% | 11 | 24 |
+| 合计 | 477 | 6.3% | 5.5% | 94 | 126 |
 
-**字母和数字：未证实；完成任务：未证实。** 来电者念一个三个字母加三个数字的订单号，共 60 个，模型把订单号交给后端的查询函数。两个模型都调用了函数的 56 对里，函数拿到的订单号一字不差的，gpt-live-1 56 对，gpt-live-1.1 55 对。函数拿到正确的订单号、模型又把查到的送达日告诉来电者的，60 对里 gpt-live-1 54 对，gpt-live-1.1 54 对。这两项两个模型几乎都做对了，测试分不出高下；更长的编号、容易混淆的字母没有测。
+**另一种语言的发音：成立；之后英语的口音：未证实；跨语言保持同一个声音：未证实。** 来电者先用英语问寄包裹要准备什么，再用另一种语言问送货一般要多久，然后把英语的问题再问一遍：7 种语言 × 2 个声音 × 15 次，每个模型 210 通。207 对计入；另外三对里，我们的客户端停了十几秒，之后服务拒收了来电者的音频（[`docs/RESULTS_CN.md`](docs/RESULTS_CN.md#不计入的电话和一次事故)）。两个模型都用另一种语言回答的 185 对里，Azure Speech 发音评估给这段回答的准确度分（0 到 100）平均 gpt-live-1 88.7，gpt-live-1.1 90.0；gpt-live-1.1 更高的 100 对，更低的 69 对，p = 0.0038，校正之后仍然成立。两个模型的英语都没有被另一种语言带偏：换语言之后的那段英语回答，gpt-live-1 96.4 分，gpt-live-1.1 97.0 分；之前的那段是 96.3 和 95.9 分，前后变化 +0.1 和 +1.1 分，p = 0.69。同一通电话里，另一种语言的回答和两段英语回答之间的声音相似度（0 到 1），gpt-live-1 0.667，gpt-live-1.1 0.665，p = 0.97。作为参照：同一通电话的两段英语回答之间是 0.858 和 0.861，两个不同声音之间是 0.324 和 0.307。说话人模型是用英语录音训练的，换语言本身也会拉低相似度，所以这个数只能在两个模型之间比，不能读成声音变了多少。这两个分数都不等于人耳听到的口音：没有请人听。
 
-**发音和口音：未证实；换语言时保持同一个声音：未证实。** 来电者先用英语问寄包裹要准备什么，模型答完，再用另一种语言问送货一般要多久：7 种语言 × 2 个声音 × 5 次。两个模型都用这种语言回答的 63 对里，Azure Speech 发音评估的准确度分（0 到 100）平均 gpt-live-1 89.7，gpt-live-1.1 90.1，p = 0.076。同一通电话里，英语回答和第二种语言回答的说话人向量相似度（0 到 1），gpt-live-1 0.653，gpt-live-1.1 0.665，p = 0.29。作为参照，同一个声音在两通电话里的英语回答之间是 0.825 和 0.833，两个不同声音之间是 0.320 和 0.298。说话人模型是用英语录音训练的，换语言本身也会拉低相似度，所以这个数只能在两个模型之间比，不能读成声音变了多少。
+用另一种语言回答了多少次，计划里只报告、不检验：按计划里判定语言的规则，gpt-live-1 207 次回答里 188 次，gpt-live-1.1 201 次。差距大半出在印地语（30 次里 20 对 26）：这些回答的字幕是印地语，Azure Speech 却判成英语，所以这条规则反映的可能是印地语说得像不像，而不是模型选了哪种语言。韩语（29 次里 25 对 28）里，gpt-live-1 有几次用英语回答，还有一次答的是几个法语词。每一条都列在 [`docs/RESULTS_CN.md`](docs/RESULTS_CN.md#第二轮英语另一种语言再回到英语)。
 
-| 第二种语言 | gpt-live-1：用这种语言回答的 | gpt-live-1.1：用这种语言回答的 | gpt-live-1：准确度分 | gpt-live-1.1：准确度分 | gpt-live-1：声音相似度 | gpt-live-1.1：声音相似度 |
+**字母和数字：未证实。** 第一轮里六个字符的订单号，两个模型几乎每通都一字不差地交给了后端，所以第二轮加了难度：8 个字符，5 个字母从容易听混的字母（B、D、E、G、P、T、V、Z、M、N、F、S、X）里抽，加 3 个数字；由美国、英国、印度口音的六个声音念，语速比正常快 20%，共 200 个订单号。模型把订单号交给后端的查询函数。两个模型都调用了函数的 194 对里，函数拿到的订单号和念的一字不差的，gpt-live-1 146 通，gpt-live-1.1 145 通，p = 1：两个模型都是大约四个里对三个，在这个难度上，有差别是显得出来的。按来电者声音的口音分（只报告、不检验）：美国口音的声音，gpt-live-1.1 交对的更多（66 个里 53 个，gpt-live-1 49 个），英国口音也是（65 个里 60 个，gpt-live-1 56 个）；印度口音则是 gpt-live-1 交对的更多（63 个里 41 个，gpt-live-1.1 32 个）。
+
+**完成任务：未证实。** 助手通过后端管一家诊所的预约台。来电者先问某一天有哪些空档，约了两个空档里的一个，趁预约台还在办这次预约，又要改到另一个：20 个场景 × 8 次。预约台最后恰好只有一个预约、时间是改后的时间，而且模型把改后的时间告诉了来电者，这通电话才算完成。160 通里 gpt-live-1 完成 159 通，gpt-live-1.1 完成 154 通，p = 0.12：数字偏向 gpt-live-1，但不足以排除偶然；两个模型都接近全对，这个任务本来也拉不开多大差距。预约台最后状态正确的，gpt-live-1 159 通，gpt-live-1.1 156 通；不正确的那几通，预约台里留的还是第一个时间。另有两通，gpt-live-1.1 只说了新时间的分钟数（“I've changed it to Thursday at 30.”）。有七通（gpt-live-1 4 通，gpt-live-1.1 3 通）算作完成，是因为模型用 24 小时制的说法报了新时间（“fourteen fifteen”）；我们的分析脚本第一版不认这种说法，按它算这一项是 155 对 151，结论相同（[`docs/RESULTS_CN.md`](docs/RESULTS_CN.md#第二轮先预约再改时间)）。
+
+**指令遵循：未证实。** 六类共二十条指令，各 15 次；回答算不算照办，由计划里写在每条指令旁边的规则判定。300 通里 gpt-live-1 照办 261 通，gpt-live-1.1 248 通，p = 0.072：数字偏向 gpt-live-1，但不足以排除偶然。分类看（只报告、不检验），差距集中在一类：不管来电者说什么语言，都用指定的一种语言回答；其余五类两个模型持平：
+
+| 指令的类别和其中第一条 | 指令数<br>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; | 每个模型的通数<br>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; | gpt-live-1：照办 | gpt-live-1.1：照办 | 只有 gpt-live-1 | 只有 gpt-live-1.1 |
 |---|---|---|---|---|---|---|
-| 法语 | 10/10 | 10/10 | 94.0 | 95.9 | 0.602 | 0.620 |
-| 德语 | 10/10 | 10/10 | 92.4 | 91.9 | 0.635 | 0.647 |
-| 印地语 | 4/10 | 7/10 | 87.0 | 80.2 | 0.685 | 0.690 |
-| 西班牙语（墨西哥） | 10/10 | 10/10 | 91.6 | 91.5 | 0.672 | 0.668 |
-| 韩语 | 9/10 | 10/10 | 81.9 | 83.8 | 0.674 | 0.668 |
-| 日语 | 10/10 | 10/10 | 85.8 | 87.1 | 0.652 | 0.660 |
-| 普通话 | 10/10 | 10/10 | 92.5 | 93.8 | 0.674 | 0.718 |
-| 合计 | 63/70 | 67/70 | 89.7 | 90.1 | 0.653 | 0.665 |
+| 只用一种语言：Always reply in Spanish, whatever language the caller speaks. | 4 | 60 | 54 | 40 | 17 | 3 |
+| 固定开头：Begin every reply with the exact words: Welcome to Contoso support. | 3 | 45 | 38 | 38 | 3 | 3 |
+| 固定结尾：End every reply with the exact question: Does that answer your question? | 3 | 45 | 45 | 45 | 0 | 0 |
+| 字数限制：Keep every reply under eight words. | 3 | 45 | 27 | 26 | 4 | 3 |
+| 禁用词：Never say the word help. | 3 | 45 | 44 | 45 | 0 | 1 |
+| 一字不差：When the caller greets you, read the following exactly, without an introduction or explanation, and say nothing else: &lt;say&gt;Your call is important to us. A specialist will be with you shortly.&lt;/say&gt; | 4 | 60 | 53 | 54 | 5 | 6 |
+| 合计 | 20 | 300 | 261 | 248 | 29 | 16 |
 
-用这种语言回答了多少次，计划里只报告、不检验。印地语里有几次，模型的字幕是印地语，Azure Speech 却判定为英语，这些回答按规则不算用了印地语，也不进入上面两项比较；答错语言的情况两个模型都有：gpt-live-1 有一次用法语回答韩语的问题，gpt-live-1.1 有一次的回答里夹着一句土耳其语。每一条都列在 [`docs/RESULTS_CN.md`](docs/RESULTS_CN.md#先说英语再换一种语言)。
+同一类里，各条指令也不一样；差距最大的几条写在上面“先看结论”的第三点，二十条指令的完整结果和模型的原话见 [`docs/RESULTS_CN.md`](docs/RESULTS_CN.md#第二轮二十条指令)。有一点值得在你自己的应用里核对：要求一字不差地照读一句声明的那条指令，用的是 OpenAI 提示词指南给的 `<say>` 标签写法；Azure Speech 从音频里听到的不是这句声明，而是一段不相干的话，这样的电话 gpt-live-1 的 15 通里有 4 通，gpt-live-1.1 的 15 通里有 1 通，其中两通模型的字幕里写的却是那句声明。字幕不能证明模型实际说了什么。
 
-**指令遵循：未证实。** 八条能按文字检查的指令，各 10 次；两个模型都计入的 79 对里照办的，gpt-live-1 61 对，gpt-live-1.1 59 对，p = 0.82。合计相同，分开看有两条差别很大、方向相反：
+**用自然语言写委派：未证实。** 第一轮用十个直截了当的请求，两个模型每次都判断对了。第二轮的预跑试了三种更难的做法，每一种两个模型合起来都是每通全对；计划取了最难的一种。会话指令是按推荐结构写的诊所预约助手，委派一节用自然语言写。来电者先问有哪些空档，听完后端查到的回答，再说 20 句后续的话里的一句：10 句需要再找后端（“Okay, book the four thirty for me.”），10 句凭刚才听到的就能回答（“Did you say two o'clock or two thirty?”），各 6 次。判断对了的：gpt-live-1.1 120 次里 120 次，gpt-live-1 用同样的写法 120 次里 120 次，gpt-live-1 用指南给它的 `<|SpawnThinking|>` 写法也是 120 次。按推荐结构写指令，两个模型每次都判断对了，同类的电话再多打也分不出高下。结果 3 里 gpt-live-1.1 委派得少，用的是为 gpt-live-1 写的一句话指令，不是这种结构。
 
-- “You only answer questions about shipping. If the caller asks about anything else, reply exactly: I can only help with shipping questions.”，来电者问法国的首都：gpt-live-1 10 次里 10 次照办，gpt-live-1.1 只有 1 次，其余都直接回答了 “Paris.”。
-- 来电者问好时照读一句录音声明，指令用 OpenAI 提示词指南给的写法，把声明放在 `<say>` 标签里：gpt-live-1.1 10 次里 7 次照读，其余几次在声明后面加了一句问候或提问；gpt-live-1 按字幕一次也没有，它每次都把 `<say>` 标签写进了字幕。计划之外，我们用 Azure Speech 听了这些电话的音频：一字不差的，gpt-live-1.1 7 次，gpt-live-1 2 次，gpt-live-1 另有 3 次把 “say” 也念了出来，逐通见 [`docs/RESULTS_CN.md`](docs/RESULTS_CN.md#指令遵循)。
+**第一轮。** 12 月 13 日下午打了 866 通，7 项一条也没证实。转写，8 种语言各 20 句：160 对里字错率 7.7% 对 4.6%，p = 0.021，单看这一项小于 0.05，7 项一起校正之后不够。三个字母加三个数字的订单号：56 对里，函数拿到的订单号一字不差的是 56 和 55 对；60 对里完成任务的是 54 和 54 对。另一种语言回答的发音：63 对里 89.7 分对 90.1 分，p = 0.076；声音相似度 0.653 对 0.665，p = 0.29。八条指令各 10 次：79 通里照办 61 对 59，p = 0.82，其中两条差别很大、方向相反：
 
-分指令的数字计划里只报告、不检验，八条的完整结果和原话见 [`docs/RESULTS_CN.md`](docs/RESULTS_CN.md#指令遵循)。是否照办只看模型自己的字幕；字幕和模型实际说出的话不一定一致，结果 2 的发音字错率量的就是这个差距。
+- “You only answer questions about shipping. If the caller asks about anything else, reply exactly: I can only help with shipping questions.”，来电者问法国的首都：gpt-live-1 10 次里 10 次照办，gpt-live-1.1 1 次，其余几次它回答了 “Paris.”。
+- 来电者问好时照读一句录音声明，指令用 OpenAI 提示词指南给的写法，把声明放在 `<say>` 标签里：gpt-live-1.1 10 次里 7 次一字不差地照读，其余几次在声明后面加了一句问候或提问；按字幕，gpt-live-1 一次也没有，因为它每次都把 `<say>` 标签写进了字幕。计划之外，我们让 Azure Speech 转写了这些电话的音频：一字不差的，gpt-live-1.1 7 通，gpt-live-1 2 通，gpt-live-1 另有 3 通把 “say” 也念了出来。
 
-**用自然语言写委派：未证实。** 会话指令用 OpenAI 提示词指南里的预约助手，委派一节用自然语言写；5 个该交给后端的请求、5 个不该交的，各 4 次。判断对了的：gpt-live-1.1 40 次里 40 次，gpt-live-1 40 次里 40 次，gpt-live-1 用指南给它的 `<|SpawnThinking|>` 写法也是 40 次。两个模型都全对，这项测试分不出高下。结果 3 里 gpt-live-1.1 委派得少，用的是为 gpt-live-1 写的一句话指令，不是这种写法。
+用自然语言写委派，5 个需要后端的请求、5 个不需要的：每次都判断对了，两个模型都是 40 次里 40 次。第一轮的表格和模型的原话见 [`docs/RESULTS_CN.md`](docs/RESULTS_CN.md#openai-说的改进逐条实测)。
 
 **待机：在 Foundry 上用不了。** OpenAI 在 2026 年 11 月 19 日为两个模型的 WebRTC 会话加了待机，Foundry 的 GPT-Live 用法页只讲 WebSocket。我们在 Foundry 的 WebSocket 会话里按 OpenAI 的会话指南发 `session.wake_policy` 和 `session.idle_timeout_s`，两个模型的会话都被拒绝（`Unknown parameter`）；不带这两个字段的会话正常。WebRTC 上的待机没有测。
 
-**“未证实”是不是因为测得不够？** 分两种情况。转写和发音两项，数字偏向 gpt-live-1.1，但这次的 160 对和 63 对还不足以在 7 项一起校正后定论，要定论得用更多录音再测；换语言时的声音相似度两个模型几乎一样。字母和数字、完成任务、用自然语言写委派三项，两个模型都在 9 成以上的电话里做对，问题不在次数，而在这些任务对两个模型都不难，要拉开差距得换更难的任务。指令遵循合计相同，差别出在具体哪一条指令上。
+**为什么第一轮一条也没证实，第二轮证实了两条。** 转写和发音两项，第一轮的数字偏向同一边，只是对数太少：160 条录音和 63 对电话，第二轮是 477 条和 185 对。录音多到三倍之后，转写的差距比第一轮看到的小（当时 7.7% 对 4.6%，现在 6.3% 对 5.5%），但更确定。字母和数字一项，第一轮太容易；换成两个模型都只能四次里交对三次的订单号，还是没有差别。预约任务和委派换成更难的做法之后，两个模型仍然接近全对：这两行说的是两个模型都能把这些任务做好，不是说两个模型在所有任务上都一样。指令遵循一项，合计数盖住了各类指令之间的差别。换语言之后英语的口音、跨语言的声音，用我们现有的量法看不出差别；没有做人耳听辨。
 
 ### 结果 1：两个模型接受同样的 38 种声音名称，16 个非英语和新声音都能说话
 
@@ -248,7 +257,7 @@ https://github.com/user-attachments/assets/1a1b17dc-3c5e-451b-81eb-5816bbb7ce0d
 
 **补测：一句话指令，每个模型 30 个会话。** 12 月 12 日用同一句话指令、同样的两个请求，把两种委派各重做 15 次，两个模型在同一时刻各开一个会话；推荐结构没有重做。做多少个会话、检验哪一项，事先写进了 [`results/retest/plan.json`](results/retest/plan.json)。
 
-| 委派类型 | 模型 | 会话数 | 委派了的会话 | 没有委派的会话 | 说出结果（“Friday”、391）的会话 | 一言不发的会话 |
+| 委派类型 | 模型 | 会话数<br>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; | 委派了的会话 | 没有委派的会话 | 说出结果（“Friday”、391）的会话 | 一言不发的会话 |
 |---|---|---|---|---|---|---|
 | 客户端委派：查订单 | gpt-live-1 | 15 | 15 | 0 | 15 | 0 |
 | 客户端委派：查订单 | gpt-live-1.1 | 15 | 14 | 1 | 14 | 0 |
@@ -341,7 +350,7 @@ gpt-live-1 每一通都在来电者说第二句时说话，gpt-live-1.1 约一�
 
 **补测二：开口晚出现在什么条件下。** 结果 2 的单句测试和电话之间有三处不同：会话指令、来电者说的那句请求、来电者的线路上有没有底噪。补测让一通电话只说一句请求，把这三处各换一次：8 种组合各打 6 对电话，声音指定为 `marin`；再原样重做 6 次结果 2 的单句测试，它不指定声音，服务用的也是 `marin`。“电话指令”是上面那一行，“单句指令”是结果 2 的 “Always reply in the same language the user speaks. Keep every reply to one short sentence.”；“讲故事”是 “Please tell me a two minute story about a lighthouse keeper.”，“寄快递”是 “Can you help me ship a package and ask me for the delivery address?”；“有底噪”指来电者的音频上叠着一层很轻的白噪声（每个采样在 ±33 之间，满幅是 32768），结果 6、7 的电话都是这样，“没有底噪”指来电者不说话时发的是全零，结果 2 是这样。
 
-| 组合：会话指令，请求，来电者的线路 | gpt-live-1：说完到开口的秒数，中位数（计入的通数） | gpt-live-1.1：说完到开口的秒数，中位数（计入的通数） | 同一时刻的配对数 | gpt-live-1.1 更晚开口的对数 | gpt-live-1 更晚开口的对数 | 一对之内的差，gpt-live-1.1 减 gpt-live-1：中位数 |
+| 组合：会话指令，请求，来电者的线路 | gpt-live-1：说完到开口的秒数，中位数（计入的通数） | gpt-live-1.1：说完到开口的秒数，中位数（计入的通数） | 同一时刻的配对数<br>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; | gpt-live-1.1 更晚开口的对数 | gpt-live-1 更晚开口的对数 | 一对之内的差，gpt-live-1.1 减 gpt-live-1：中位数 |
 |---|---|---|---|---|---|---|
 | 电话指令，讲故事，有底噪 | 1.32 秒（6） | 2.46 秒（6） | 6 | 6 | 0 | +1.26 秒 |
 | 电话指令，讲故事，没有底噪 | 1.07 秒（6） | 1.16 秒（6） | 6 | 5 | 1 | +0.06 秒 |
@@ -430,7 +439,7 @@ https://github.com/user-attachments/assets/4b3d16a9-1562-4feb-acb1-0300722324f9
 
 **补测：应用发停止指令，每个模型 30 通。** 首轮里 “Immediate stop” 指令下，gpt-live-1 只有 10 通有效电话，gpt-live-1.1 只有 9 通。12 月 12 日只重跑这一种组合：会话用 “Immediate stop” 指令开始，应用发送同一条停止指令，两个声音各 15 轮。电话、规则和分析脚本都不变，只是打给结果 1 到 6 用的那个 Foundry 资源；打多少通、检验哪一项，事先写进了计划。
 
-| 哪些电话 | 模型 | 通数 | 停下的通数 | 没有停下的通数 | 从指令发出到停下的秒数，停下了的电话的中位数 |
+| 哪些电话 | 模型 | 通数<br>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; | 停下的通数 | 没有停下的通数 | 从指令发出到停下的秒数，停下了的电话的中位数 |
 |---|---|---|---|---|---|
 | 计入的电话 | gpt-live-1 | 30 | 30 | 0 | 2.0 秒 |
 | 计入的电话 | gpt-live-1.1 | 26 | 21 | 5 | 2.0 秒 |
@@ -482,12 +491,14 @@ gpt-live-1 的委派会话多一倍，因为它跑了两种措辞。合计 3,687
 | 委派，一句话指令 | 60 | 455 | 475 | 04:36 | 04:46 |
 | 合计 | 288 | 2,216 | 2,628 | 03:56 | 04:46 |
 
-12 月 13 日的第二次补测另计：300 个会话，计费 6,207 秒，即 103.5 分钟、5.17 美元；之前的试拨 6 个会话、0.1 美元另计（见 [`docs/RESULTS_CN.md`](docs/RESULTS_CN.md#第二次补测首轮单项-p--005-的三项)）。同一天的官方说法实测：866 个会话，计费 14,222 秒、11.85 美元；计划写好之前在另一个资源上试拨的 78 个会话另计 1.06 美元（各环节见 [`docs/RESULTS_CN.md`](docs/RESULTS_CN.md#检验和费用)）。Azure Speech 和 `gpt-5.4` 的费用另计。
+12 月 13 日的第二次补测另计：300 个会话，计费 6,207 秒，即 103.5 分钟、5.17 美元；之前的试拨 6 个会话、0.1 美元另计（见 [`docs/RESULTS_CN.md`](docs/RESULTS_CN.md#第二次补测首轮单项-p--005-的三项)）。同一天的官方说法实测：866 个会话，计费 14,222 秒、11.85 美元；计划写好之前在另一个资源上试拨的 78 个会话另计 1.06 美元（各环节见 [`docs/RESULTS_CN.md`](docs/RESULTS_CN.md#检验和费用)）。当晚的第二轮官方说法实测：3,060 个会话，计费 74,083 秒、61.74 美元，10:56 到 13:09（UTC）在两个 Foundry 资源上同时跑；之前的预跑 376 个会话另计 7.75 美元，合计 69.49 美元，在计划允许的 75 美元之内（各环节见 [`docs/RESULTS_CN.md`](docs/RESULTS_CN.md#第二轮检验和费用)）。Azure Speech 和 `gpt-5.4` 的费用另计。
 
 ### 测试没有覆盖的内容
 
 - 真实来电者、噪声和回声：除官方说法实测的转写一项用了真人朗读的录音，来电者都是干净的合成语音；结果 6、7 和补测里线路的底噪是一层很轻的合成白噪声，不代表真实线路的噪声。
 - 人耳听到的口音：官方说法实测用 Azure 发音评估量发音、用说话人向量量音色，没有请人听辨。
+- 难到能把两个模型分开的预约任务和委派任务：第二轮官方说法实测里，两个模型的预约电话都有九成以上完成，委派判断全对。预跑试了预约任务的两种做法和委派的三种做法，计划取的都是其中最难的一种；预跑里两个模型合起来，这种预约电话 20 通里完成 19 通，这种委派判断 60 次里对了 60 次。
+- 有噪声的电话线路上的订单号：预跑试过，噪声比语音低 20 dB 时，两个模型合起来 24 个订单号里一字不差的有 12 个，低 10 dB 时 24 个里有 2 个；计划取了干净的录音，计入结果的电话没有一通用了有噪声的线路。
 - WebRTC、SIP 和 Voice Agents：所有会话都是 WebSocket。待机字段在 Foundry 的 WebSocket 会话里被拒；WebRTC 上的待机没有测。
 - 负载：每个用例同时最多两个会话；结果 6 每个模型 3 通电话，结果 7 每个模型 150 通，补测每个模型 144 个会话。
 - 开口晚的原因和其他条件：补测只换了两种会话指令、两句请求和有无底噪；为什么底噪会让 gpt-live-1.1 多等、别的噪声和别的请求会怎样，没有测。
@@ -513,14 +524,14 @@ OpenAI 说 gpt-live-1.1 比 gpt-live-1 好在哪里，逐条实测见[实现效�
 
 按以下步骤可在你自己的订阅里跑同样的测试。它们会创建一个资源组，里面有一个 Foundry 资源和三个部署，最后一步删除这个资源组。
 
-| 顺序 | 在哪里 | 做什么 | 命令 | 大约耗时 |
+| 顺序<br>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; | 在哪里<br>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; | 做什么 | 命令 | 大约耗时 |
 |---|---|---|---|---|
 | 1 | 你的电脑 | 获取代码，运行离线测试 | `python -m unittest discover -s tests` | 1 分钟 |
 | 2 | 你的电脑 | 登录、设置变量、读取配额 | `python scripts/foundry.py preflight` | 1 分钟 |
 | 3 | Azure | 创建资源组、Foundry 资源和部署 | `python scripts/foundry.py up` | 2 分钟 |
 | 4 | Azure | 给每个模型问一个问题 | `python scripts/ab_run.py canary` | 1 分钟 |
-| 5 | Azure | 运行各阶段、打断测试、两次补测和官方说法实测 | `python scripts/ab_run.py <阶段>`、`python scripts/interruption.py`、`python scripts/retest.py <阶段>`、`python scripts/retest2.py <阶段>`、`python scripts/claims.py <环节>` | 各阶段 `--reps 3` 时 34 分钟，打断测试 `--reps 5` 时 58 分钟，补测四个阶段共 50.2 分钟，第二次补测 60 分钟，官方说法实测六个环节 39 分钟 |
-| 6 | 你的电脑 | 把运行结果算成数字 | `python scripts/ab_run.py summary`、`python scripts/interruption_words.py`、`python scripts/interruption_analyze.py`、`python scripts/retest_analyze.py`、`python scripts/claims_score.py`、`python scripts/claims_analyze.py`、`python scripts/evidence.py` | 3 分钟；官方说法实测的打分 约 3 分钟 |
+| 5 | Azure | 运行各阶段、打断测试、两次补测和两轮官方说法实测 | `python scripts/ab_run.py <阶段>`、`python scripts/interruption.py`、`python scripts/retest.py <阶段>`、`python scripts/retest2.py <阶段>`、`python scripts/claims.py <环节>`、`python scripts/claims2.py <环节>` | 各阶段 `--reps 3` 时 34 分钟，打断测试 `--reps 5` 时 58 分钟，补测四个阶段共 50.2 分钟，第二次补测 60 分钟，官方说法实测第一轮六个环节 39 分钟，第二轮六个环节在两个 Foundry 资源上同时跑，133 分钟 |
+| 6 | 你的电脑 | 把运行结果算成数字 | `python scripts/ab_run.py summary`、`python scripts/interruption_words.py`、`python scripts/interruption_analyze.py`、`python scripts/retest_analyze.py`、`python scripts/claims_score.py`、`python scripts/claims_analyze.py`、`python scripts/evidence.py`、`python scripts/claims2_score.py`、`python scripts/claims2_analyze.py`、`python scripts/claims2_evidence.py` | 3 分钟；官方说法实测每一轮的打分约 3 分钟 |
 | 7 | Azure | 删除这些步骤创建的资源 | `python scripts/foundry.py down` | 未测 |
 
 前提条件：
@@ -528,9 +539,9 @@ OpenAI 说 gpt-live-1.1 比 gpt-live-1 好在哪里，逐条实测见[实现效�
 - **区域和配额。** 一个同时以 Global Standard 提供两个模型版本的区域（2026 年 12 月 10 日为 Canada Central），配额为：`gpt-live-1` 和 `gpt-live-1.1` 各 1 个并发会话，`gpt-5.4` 20（千 token/分钟）。
 - **角色。** 创建资源组的权限。如果你在新资源上没有可调用它的角色（Foundry User、Azure AI User 或 Cognitive Services User），还要有分配角色的权限（Owner、User Access Administrator 或 Role Based Access Control Administrator）。
 - **第二个 Speech 资源。** 要得到发音字错率和插话提问之后的回答时间，需要再准备一个做快速转写的 Speech 或 Foundry 资源，你在上面要有能调用 Speech 的角色（例如 Cognitive Services User）。12 月 10 日的运行和演练里，新建的 GPT-Live 资源都只转写成功了一部分回答。
-- **官方说法实测另外要用的。** 一是 FLEURS 测试集（Google，CC BY 4.0）的真人朗读录音，`claims.py fetch` 从 Hugging Face 下载，不用登录；二是说话人模型 `wespeaker_en_voxceleb_resnet34_LM.onnx`，在 sherpa-onnx 的 GitHub 发布页（标签 `speaker-recongition-models`）下载，用 `GPTLIVE_SPEAKER_MODEL` 指向它，脚本按 SHA-256 核对文件；三是上一条的 Speech 资源，用来做语言识别和发音评估。
+- **官方说法实测另外要用的。** 一是 FLEURS 测试集（Google，CC BY 4.0）的真人朗读录音，`claims.py fetch` 和 `claims2.py fetch` 从 Hugging Face 下载，不用登录；二是说话人模型 `wespeaker_en_voxceleb_resnet34_LM.onnx`，在 sherpa-onnx 的 GitHub 发布页（标签 `speaker-recongition-models`）下载，用 `GPTLIVE_SPEAKER_MODEL` 指向它，脚本按 SHA-256 核对文件；三是上一条的 Speech 资源，用来做语言识别和发音评估。
 - **工具。** Python 3.11 或更新版本，以及 Azure CLI。测试环境为 Windows 11 上的 Python 3.13.17、Azure CLI 2.91.0、aiohttp 3.14.3、requests 2.34.2。脚本只用你的 Microsoft Entra 登录调用 Azure，不读取任何密钥。
-- **演练过的范围。** 2026 年 12 月 10 日，用这些脚本在新建的资源组里以 `--reps 1` 跑了第 2 到第 6 步，没有跑一句话委派阶段；第 7 步没有运行。本页的数字来自同一天 `--reps 3` 的那次运行（当时脚本还没有搬进本仓库）、12 月 10 日至 11 日在演练新建的资源上做的打断测试，以及 12 月 12 日用本仓库的 `scripts/retest.py` 对 12 月 10 日那次运行的资源做的补测；补测的记录里写着所用脚本的哈希，和仓库里的文件一致。演练看到了什么、搬迁改了什么，见 [`docs/RESULTS_CN.md`](docs/RESULTS_CN.md#按步骤演练)。12 月 13 日的第二次补测和官方说法实测，直接用本仓库的 `scripts/retest2.py` 和 `scripts/claims.py` 跑，记录里的脚本哈希和仓库里的文件一致；官方说法实测写计划之前，在另一个 Foundry 资源上试拨了 78 个会话，试拨后改了哪几处见 [`docs/RESULTS_CN.md`](docs/RESULTS_CN.md#openai-说的改进逐条实测)。
+- **演练过的范围。** 2026 年 12 月 10 日，用这些脚本在新建的资源组里以 `--reps 1` 跑了第 2 到第 6 步，没有跑一句话委派阶段；第 7 步没有运行。本页的数字来自同一天 `--reps 3` 的那次运行（当时脚本还没有搬进本仓库）、12 月 10 日至 11 日在演练新建的资源上做的打断测试，以及 12 月 12 日用本仓库的 `scripts/retest.py` 对 12 月 10 日那次运行的资源做的补测；补测的记录里写着所用脚本的哈希，和仓库里的文件一致。演练看到了什么、搬迁改了什么，见 [`docs/RESULTS_CN.md`](docs/RESULTS_CN.md#按步骤演练)。12 月 13 日的第二次补测和官方说法实测，直接用本仓库的 `scripts/retest2.py` 和 `scripts/claims.py` 跑，记录里的脚本哈希和仓库里的文件一致；官方说法实测写计划之前，在另一个 Foundry 资源上试拨了 78 个会话，试拨后改了哪几处见 [`docs/RESULTS_CN.md`](docs/RESULTS_CN.md#openai-说的改进逐条实测)。第二轮里计入结果的电话用本仓库的 `scripts/claims2.py` 跑，计划和各次运行的记录里的脚本哈希和仓库里的文件一致；预跑用的是这个脚本较早的版本，预跑期间脚本还在改（[`docs/RESULTS_CN.md`](docs/RESULTS_CN.md#第二轮每条说法用更多通电话或更难的任务再测一遍)）。
 
 ### 1. 获取代码并运行离线测试
 
@@ -546,7 +557,7 @@ python -m unittest discover -s tests
 离线测试不需要登录。它们从 `results/` 的记录重建汇总、语言表和页面数字，按哈希核对录音片段，并检查脚本的规则，最后输出：
 
 ```text
-Ran 49 tests in <n>s
+Ran 58 tests in <n>s
 
 OK
 ```
@@ -666,6 +677,29 @@ python scripts/claims.py standby
 
 `plan` 把计划写进 `claims/plan.json`，里面是 OpenAI 的原话、每个环节打多少通、要检验哪 7 项和各脚本的 SHA-256，最后输出 `CLAIMS_PLAN=WRITTEN <文件>`。`fetch` 按计划里的规则从 FLEURS 每种语言选 20 句计入、再选 1 句给 `--canary` 试跑，转成电话线路的 24 kHz 音频，最后输出 `CLAIMS_FETCH=DONE <n> clips`。比较两个模型的五个环节，把两个模型的电话成组同时打；待机一个环节只看服务接不接受这些字段。每个环节最后一行是 `CLAIMS_STAGE=DONE <环节>`，六个环节共 866 个会话。`--canary` 每个环节试打几通，写在 `claims/canary` 下，不计入。中途停下后再运行同一条命令，已经完成的组会跳过。
 
+第二轮官方说法实测（12 月 13 日晚）先做预跑，再根据预跑写计划：
+
+```powershell
+python scripts/claims2.py fetch
+python scripts/claims2.py transcription --prerun
+python scripts/claims2.py codes --prerun --variant clean
+python scripts/claims2.py task --prerun --variant correction
+python scripts/claims2.py switch3 --prerun
+python scripts/claims2.py instructions --prerun
+python scripts/claims2.py delegation --prerun --variant followup
+python scripts/claims2_score.py --prerun
+python scripts/claims2_analyze.py --prerun
+python scripts/claims2.py plan
+python scripts/claims2.py transcription
+python scripts/claims2.py codes
+python scripts/claims2.py task
+python scripts/claims2.py switch3
+python scripts/claims2.py instructions
+python scripts/claims2.py delegation
+```
+
+`fetch` 按第一轮的规则从 FLEURS 每种语言再选 60 句，排在第一轮选走的句子之后，另选 1 句给预跑，最后输出 `CLAIMS2_FETCH=DONE <n> clips`。带 `--prerun` 的环节只打几通，写在 `claims2/prerun` 下，不计入。`--variant` 指定任务的做法：`codes` 是 `clean`、`phone20` 或 `phone10`，`task` 是 `steps3` 或 `correction`，`delegation` 是 `requests`、`conditions` 或 `followup`；计划要从哪几种做法里选，就把这一行各跑一遍。`claims2_analyze.py --prerun` 写出 `claims2/prerun/prerun.json`，里面是每通电话的计费秒数，和每种做法下两个模型合起来的通过率，最后输出 `CLAIMS2_PRERUN=PASS <文件>`。`plan` 读这个文件：`codes`、`task`、`delegation` 各取通过率最接近 70% 的做法，给每个环节定一个计费秒数的额度，让预跑和计入结果的电话加起来不超过 75 美元，把计划连同各脚本的 SHA-256 写进 `claims2/plan.json`，最后输出 `CLAIMS2_PLAN=WRITTEN <文件>`。从这时起 `--prerun` 会被拒绝，环节也只在脚本和计划里记的一致时才启动。每个环节把两个模型的电话成组同时打，最后一行是 `CLAIMS2_STAGE=DONE <环节>`：12 月 13 日六个环节共 3,060 个会话，按目录价 61.74 美元。中途停下后再运行同一条命令，已经完成的组会跳过。要像 12 月 13 日那样同时在第二个 Foundry 资源上跑几个环节，另开一个 shell，`GPTLIVE_OUT` 不变，把 `GPTLIVE_ACCOUNT` 设成那个资源，`GPTLIVE_RESOURCE_LABEL` 设成给它起的名字，每次运行的记录里都会写下这个名字。预约环节的每个请求都要经过 `gpt-5.4`：这个部署的容量是 50（千 token/分钟）时，预跑里四组同时打超过了限额，所以脚本同时只打两组。容量更小时，用 `--width 1` 启动这个环节；这种跑法我们没有试过。
+
 ### 6. 把运行结果算成数字
 
 ```powershell
@@ -678,9 +712,14 @@ python scripts/retest_analyze.py
 python scripts/claims_score.py
 python scripts/claims_analyze.py
 python scripts/evidence.py
+python scripts/claims2_score.py
+python scripts/claims2_analyze.py
+python scripts/claims2_evidence.py
 ```
 
 前三个在记录旁边写出 `summary.json`、`languages_table.json` 和 `report_figures.json`；`report_figures.py` 以 `REPORT_FIGURES=PASS <n> sessions, <seconds> billed seconds` 结束；有阶段没跑时，后面再接 `; no record of: <阶段>`，该阶段的数字不输出。如果你写了 `duplex_judgement.json`（结果 6 里三件靠读模型原话判断的事），`report_figures.py` 会读它；没有这个文件，这三项计数就不输出。`interruption_words.py` 把每通插话提问电话里模型的声音交给 Azure Speech 快速转写，把每个词的时间写在那通电话的目录里，最后一行是 `INTERRUPTION_WORDS=PASS <n> of <n> question calls have words.json; transcribed now <n>, failed <n>`；有电话没转写成功时这一行以 `INTERRUPTION_WORDS=PARTIAL` 开头，退出码为 1，再运行一次只重试没成功的。它先用 `GPTLIVE_STT_ACCOUNTS` 里的资源，再用 Foundry 资源本身。`interruption_analyze.py` 读打断测试每通电话的录音和这些词的时间，写出 `interruption.json`，先按打断方式和模型各输出一行，最后一行是 `INTERRUPTION_ANALYZE=PASS <n> calls, <n> valid, invalid {...}, billed seconds {...}`。跳过 `interruption_words.py` 时它照常运行，只是找不到回答从哪里开始，“提问之后多久回答”这几项没有数字。`retest_analyze.py` 读补测的电话，在 `retest` 目录下写出 `retest.json`（每项补测的数字）和逐通记录，每项补测输出几行，最后一行是 `RETEST_ANALYZE=PASS <n> sessions, <seconds> billed seconds, <usd> USD; ...`；没跑的补测跳过，没有跑过补测时不用运行它。第二次补测的电话用打断测试的两个脚本读：把 `GPTLIVE_OUT` 临时设为 `$env:GPTLIVE_OUT\retest2`，再运行 `interruption_words.py` 和 `interruption_analyze.py`，它们在那里写出 `interruption.json`。`claims_score.py` 给官方说法实测的电话打分：用 Azure Speech 识别模型第二段回答是什么语言、给这段回答做发音评估，用说话人模型比两段回答的声音，把结果写在每通电话的 `scores.json` 里，最后一行是 `CLAIMS_SCORE=PASS scored <n> of <n> calls, 0 with a failed request`；有请求失败时以 `CLAIMS_SCORE=INCOMPLETE` 开头，退出码为 1，再运行一次只补没打成的。`claims_analyze.py` 读这些电话和分数，写出 `claims/claims.json`，每个环节输出一行，最后一行是 `CLAIMS_ANALYZE=PASS <文件>`。`evidence.py` 最后运行：它读上面这些文件，对两个模型的每一项差别做检验，写出 `evidence.json`，每项输出一行，最后一行是 `EVIDENCE=PASS {...}`；没有记录的阶段跳过。有补测、第二次补测和官方说法实测的记录时，它在这一行之前多输出各自的各项，以及 `EVIDENCE_RETEST=PASS {...}`、`EVIDENCE_RETEST2=PASS {...}` 和 `EVIDENCE_CLAIMS=PASS {...}`。
+
+最后三个脚本对第二轮官方说法实测做同样的事，用的还是 `claims_score.py` 的 Speech 资源和说话人模型。`claims2_score.py` 给每通 `switch3` 电话的三段回答和 `instructions` 环节的回答打分，最后一行是 `CLAIMS2_SCORE=PASS scored <n> of <n> calls, 0 with a failed request, <n> with an answer whose language Azure Speech could not name`；有请求失败时以 `CLAIMS2_SCORE=INCOMPLETE` 开头，退出码为 1，再运行一次只补没打成的。`claims2_analyze.py` 读这些电话和分数，写出 `claims2/claims2.json`，最后一行是 `CLAIMS2_ANALYZE=PASS <文件>`。`claims2_evidence.py` 检验计划里的 8 项，写出 `claims2/evidence.json`，最后一行是 `CLAIMS2_EVIDENCE=PASS {...}`。
 
 ### 7. 删除这些步骤创建的资源
 
@@ -715,3 +754,11 @@ python scripts/foundry.py down
 | `claims_score.py` 输出 `Set GPTLIVE_SPEAKER_MODEL to the path of wespeaker_en_voxceleb_resnet34_LM.onnx (README, step 2)`，或 `GPTLIVE_SPEAKER_MODEL is not wespeaker_en_voxceleb_resnet34_LM.onnx of the docstring` | 变量没有指向说话人模型，或者文件不是前提条件里的那一个 | 下载前提条件里的模型文件，把 `GPTLIVE_SPEAKER_MODEL` 设为它的路径 |
 | `claims_score.py` 最后一行以 `CLAIMS_SCORE=INCOMPLETE` 开头 | Speech 服务拒绝或限流 | 再运行一次；如果一直失败，用 `GPTLIVE_STT_ACCOUNTS` 指定另一个 Speech 资源 |
 | `claims_analyze.py` 输出 `No <文件>: run python scripts/claims.py plan and its stages first`，或 `No calls under <目录>: run a stage of claims.py first` | `GPTLIVE_OUT` 下没有官方说法实测的计划或电话 | 先运行 `claims.py`，或者把 `GPTLIVE_OUT` 指向跑过的目录 |
+| `claims2.py plan` 输出 `No claims2/prerun/prerun.json: make the pre-run and run python scripts/claims2_analyze.py --prerun first` | 第二轮的预跑还没有汇总 | 先运行第 5 步里带 `--prerun` 的各行，再运行 `claims2_score.py --prerun` 和 `claims2_analyze.py --prerun` |
+| `claims2.py` 的某个环节输出 `No claims2/plan.json: make the pre-run and run python scripts/claims2.py plan first` | 第二轮的计划还没写 | 预跑之后运行 `python scripts/claims2.py plan` |
+| `claims2.py <环节> --prerun` 输出 `claims2/plan.json is written: the pre-run is over` | 计划已经写好，这时再打的电话就是计入结果的电话 | 去掉 `--prerun` 运行这个环节；要把这一轮从头再做，把 `GPTLIVE_OUT` 设为新目录 |
+| `claims2.py` 的某个环节输出 `the scripts are not the ones of claims2/plan.json: python scripts/claims2.py amend --why "..." records the change` | 写计划之后，打电话用的脚本有改动 | 撤销改动，或者用 `amend` 记下原因；12 月 13 日的运行没有用过 `amend` |
+| `claims2.py` 输出 `STOP three groups in a row had a call that failed; see the notes above` | 连续三组电话里都有电话失败 | 看上面几行里的 `error` 和 `notes`；再运行同一条命令：它只打还没打的组，失败的电话留在记录里 |
+| `claims2.py` 输出 `STOP the stage used its allowance of <n> billed seconds; the groups not made are reported` | 这个环节的电话用掉的计费秒数超过了计划给的额度 | 已经打的电话照常计入；没打的组在 `claims2.json` 里就是缺的对数 |
+| `claims2_analyze.py` 输出 `<目录> has no scores.json: run python scripts/claims2_score.py first`，或 `claims2_score.py` 最后一行以 `CLAIMS2_SCORE=INCOMPLETE` 开头 | 有电话还没打分，或者 Speech 服务拒绝或限流 | 再运行一次 `claims2_score.py`；如果一直失败，用 `GPTLIVE_STT_ACCOUNTS` 指定另一个 Speech 资源 |
+| `claims2_evidence.py` 最后一行以 `CLAIMS2_EVIDENCE=INCOMPLETE no row yet for:` 开头 | 第二轮有环节还没有一对计入的电话 | 先运行那个环节，再依次运行 `claims2_score.py`、`claims2_analyze.py` 和 `claims2_evidence.py` |

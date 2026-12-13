@@ -748,8 +748,8 @@
      "gpt-live-1.1": 160
     },
     "value": {
-     "gpt-live-1": 0.0769,
-     "gpt-live-1.1": 0.0455
+     "gpt-live-1": 0.076857,
+     "gpt-live-1.1": 0.04553
     },
     "better": "gpt-live-1.1",
     "pairs": 160,
@@ -824,8 +824,8 @@
      "gpt-live-1.1": 63
     },
     "value": {
-     "gpt-live-1": 89.6508,
-     "gpt-live-1.1": 90.1111
+     "gpt-live-1": 89.650794,
+     "gpt-live-1.1": 90.111111
     },
     "better": "gpt-live-1.1",
     "pairs": 63,
@@ -846,8 +846,8 @@
      "gpt-live-1.1": 63
     },
     "value": {
-     "gpt-live-1": 0.6532,
-     "gpt-live-1.1": 0.6651
+     "gpt-live-1": 0.653165,
+     "gpt-live-1.1": 0.665148
     },
     "better": "gpt-live-1.1",
     "pairs": 63,

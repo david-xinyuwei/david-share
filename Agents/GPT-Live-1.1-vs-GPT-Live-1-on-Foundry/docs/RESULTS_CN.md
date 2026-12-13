@@ -68,11 +68,14 @@
 | 补测：开口晚出现在什么条件下 | 2 种会话指令 × 2 句请求 × 线路有无底噪，共 8 种组合，加结果 2 的单句测试，各 6 次，共 54 个会话 | 见[补测：开口晚出现在什么条件下](#补测开口晚出现在什么条件下) | 同左 | [`retest/first_speech.json`](../results/retest/first_speech.json) |
 | 第二次补测（12 月 13 日）：插话提问和 “Stop.” | 3 种会话指令 × 2 个声音，各 60 通 | 插话提问后 2.2 秒开始回答；“Stop.” 后 2.4 秒停下 | 2.7 秒；2.5 秒 | [`retest2/interruption.json`](../results/retest2/interruption.json) |
 | 第二次补测：一行指令下的 “Mm-hmm.” | 2 个声音，共 30 通 | 30 通里 7 通停顿 1.2 秒以上 | 27 通里 13 通 | [`retest2/interruption.json`](../results/retest2/interruption.json) |
-| 官方说法实测（12 月 13 日） | 六个环节，见[OpenAI 说的改进：逐条实测](#openai-说的改进逐条实测) | 见该节 | 见该节 | [`claims/claims.json`](../results/claims/claims.json) |
+| 官方说法实测，第一轮（12 月 13 日） | 六个环节，见[OpenAI 说的改进：逐条实测](#openai-说的改进逐条实测) | 见该节 | 见该节 | [`claims/claims.json`](../results/claims/claims.json) |
+| 官方说法实测，第二轮（12 月 13 日） | 六个环节，电话更多或任务更难，见[第二轮](#第二轮每条说法用更多通电话或更难的任务再测一遍) | 见该节 | 见该节 | [`claims2/claims2.json`](../results/claims2/claims2.json) |
 
 ## OpenAI 说的改进：逐条实测
 
 **要回答的问题。** OpenAI 为 gpt-live-1.1 列出的改进，在 Microsoft Foundry 上成立吗？结果 1 到 7 测的是我们自己的场景；这一节从 OpenAI 的原话出发，每一条设计一项测试。
+
+这一节是第一轮，2026 年 12 月 13 日下午做的：一条说法也没证实。当晚的[第二轮](#第二轮每条说法用更多通电话或更难的任务再测一遍)用更多通电话或更难的任务再测，证实了其中两条：转写和发音。
 
 OpenAI 写 gpt-live-1.1 比 gpt-live-1 好在哪里的，有下面几处（2026 年 12 月 13 日读取）。待机是两个模型同时得到的功能，不是 gpt-live-1.1 的改进，也一并测了它在 Foundry 上能不能用。
 
@@ -96,27 +99,27 @@ OpenAI 写 gpt-live-1.1 比 gpt-live-1 好在哪里的，有下面几处（2026 
 
 **量什么。** 模型对来电者的转写（`session.input_transcript.delta` 拼起来）对照 FLEURS 的原句算字错率，规范化和结果 2 相同。来电者说完后，转写 3 秒没有新内容就结束会话，最多等 15 秒。每个片段两个模型各一个字错率，配成一对，用 Wilcoxon 符号秩检验。
 
-| 语言 | 对数 | gpt-live-1：平均字错率 | gpt-live-1.1：平均字错率 | gpt-live-1 字错率更低的对数 | gpt-live-1.1 字错率更低的对数 |
+| 语言 | 对数<br>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; | gpt-live-1：平均字错率 | gpt-live-1.1：平均字错率 | gpt-live-1 字错率更低的对数 | gpt-live-1.1 字错率更低的对数 |
 |---|---|---|---|---|---|
-| 英语 | 20 | 2.4% | 2.4% | 5 | 5 |
-| 普通话 | 20 | 9.8% | 5.5% | 2 | 6 |
-| 法语 | 20 | 2.8% | 3.5% | 6 | 4 |
+| 英语 | 20 | 2.3% | 2.4% | 5 | 5 |
+| 普通话 | 20 | 9.8% | 5.4% | 2 | 6 |
+| 法语 | 20 | 2.7% | 3.5% | 6 | 4 |
 | 德语 | 20 | 2.5% | 1.2% | 4 | 5 |
 | 印地语 | 20 | 22.5% | 14.4% | 6 | 11 |
 | 西班牙语（拉丁美洲） | 20 | 0.8% | 0.9% | 1 | 2 |
-| 韩语 | 20 | 6.5% | 3.8% | 1 | 9 |
+| 韩语 | 20 | 6.4% | 3.8% | 1 | 9 |
 | 日语 | 20 | 14.3% | 4.8% | 4 | 7 |
-| 合计 | 160 | 7.7% | 4.5% | 29 | 49 |
+| 合计 | 160 | 7.7% | 4.6% | 29 | 49 |
 
 每种语言里两个模型差得最多的一对，原句和两个模型的转写：
 
-| 语言 | 朗读者读的原句 | gpt-live-1 的转写（字错率） | gpt-live-1.1 的转写（字错率） |
+| 语言<br>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; | 朗读者读的原句 | gpt-live-1 的转写（字错率） | gpt-live-1.1 的转写（字错率） |
 |---|---|---|---|
 | 英语 | Prides are made up of one to three related adult males, along with as many as thirty females and cubs. | Prides are made up of one of two three related adult males along with as many as 30 females and cubs (11.1%) | Prides are made up of one to three related adult males along with as many as thirty females and cubs (0.0%) |
 | 普通话 | 同理，有了申根签证，你就不必分别向每个申根成员国申请签证，从而节省了时间、金钱和手续。 | 同理,有了深耕簽證,你就不必分別向每個深耕成員國申請簽證,從而節省了時間、金錢和手續 (50.0%) | 同理,有了深根签证,你就不必分别向每个深根成员国申请签证,从而节省了时间、金钱和手续 (5.3%) |
 | 法语 | Ottawa est la charmante capitale bilingue du Canada et dispose d'un grand nombre de galeries d'art et de musées qui mettent en valeur le passé et le présent du Canada. | Utawa e lasciamo Capital Billing du Canada, il dispose d'un grand nombre de galeries d'art et de musées qui mettent en valeur le passé et le présent du Canada (12.6%) | Ottawa est la charmante capitale bilingue du Canada. Il dispose d'un grand nombre de galeries d'art et de musées qui mettent en valeur le passé et le présent du Canada (1.5%) |
 | 德语 | Ottawa ist Kanadas bezaubernde, zweisprachige Hauptstadt und zeichnet sich durch eine Reihe von Kunstgalerien und Museen aus, die Kanadas Vergangenheit und Gegenwart präsentieren. | Отова, из Канада, списал бэнды, 2-шпрахige Hauptstadt und zeichnet sich durch eine Reihe von Kunstgalerien und Museen aus, die Kanadas Vergangenheit und Gegenwart präsentieren (24.0%) | Ottawa ist Kanadas bezaubernde, zweisprachige Hauptstadt und zeichnet sich durch eine Reihe von Kunstgalerien und Museen aus, die Kanadas Vergangenheit und Gegenwart präsentieren (0.0%) |
-| 印地语 | सड़कों पर ज़्यादा दुर्घटना की वजह बहुत ज़्यादा कार ओनरशिप है, जिससे शरीर में हुई टूट-फूट को सुधारने के लिए हेल्थकेयर में नई तकनीकों के आविष्कार को बढ़ावा मिला है. | سڑکوں پر زیادہ درگھٹنا کی وجہ بہت زیادہ کار اونرشپ ہے جس سے شریر میں ہوئی ٹوٹ پھوٹ کو سدھارنے کے لیے ہیلتھ کیئر میں نئی تکنیکوں کا... اوشکار کو بڑھاوا ملا ہے (100.0%) | सड़कों पर ज्यादा दुर्घटना की वजह बहुत ज्यादा कार ओनरशिप है, जिससे शरीर में हुई टूट-फूट को सुधारने के लिए हेल्थकेयर में नई तकनीकों का आविष्कार को बढ़ावा मिला है (2.3%) |
+| 印地语 | सड़कों पर ज़्यादा दुर्घटना की वजह बहुत ज़्यादा कार ओनरशिप है, जिससे शरीर में हुई टूट-फूट को सुधारने के लिए हेल्थकेयर में नई तकनीकों के आविष्कार को बढ़ावा मिला है. | سڑکوں پر زیادہ درگھٹنا کی وجہ بہت زیادہ کار اونرشپ ہے جس سے شریر میں ہوئی ٹوٹ پھوٹ کو سدھارنے کے لیے ہیلتھ کیئر میں نئی تکنیکوں کا... اوشکار کو بڑھاوا ملا ہے‎ (100.0%) | सड़कों पर ज्यादा दुर्घटना की वजह बहुत ज्यादा कार ओनरशिप है, जिससे शरीर में हुई टूट-फूट को सुधारने के लिए हेल्थकेयर में नई तकनीकों का आविष्कार को बढ़ावा मिला है (2.3%) |
 | 西班牙语（拉丁美洲） | En un principio, se lo trasladó al Hospital James Paget de Great Yarmouth. | En un principio se lo trasladó al hospital James Patch Head de Great Yarmouth (10.0%) | En un principio, se lo trasladó al Hospital James Spatchitt de Great Sharmouth (13.3%) |
 | 韩语 | 마찬가지로, 솅겐 비자를 소지하면 각 솅겐 회원국에 개별적으로 비자를 신청할 필요가 없으므로 시간, 비용 및 서류 작업이 줄어듭니다. | 마찬가지로, Schengen 비자를 소지하면 각 Schengen 회원국에 개별적으로 비자를 신청할 필요가 없으므로, 시간, 비용 및 서류 작업이 줄어듭니다 (29.6%) | 마찬가지로, 쉥겐 비자를 소지하면 각 쉥겐 회원국에 개별적으로 비자를 신청할 필요가 없으므로, 시간, 비용 및 서류 작업이 줄어듭니다 (3.7%) |
 | 日语 | 宇宙に存在するあらゆるものは物質でできています。あらゆる物質は原子と呼ばれる微小な粒子でできています。 | 그 우주에 존재하는, 아라엘의 모로와, 부싯수레리키테이마스. 아라엘의물질은, 원시이라고 불리는 미소한 입자로 만들어져 있습니다 (110.2%) | 宇宙に存在するあらゆるものは物質でできています。あらゆる物質は、原子と呼ばれる微小な粒子でできています (0.0%) |
@@ -131,7 +134,7 @@ OpenAI 写 gpt-live-1.1 比 gpt-live-1 好在哪里的，有下面几处（2026 
 
 **量什么。** 计划里检验两项：模型交给函数的订单号是否一字不差（去掉字母和数字以外的字符、转大写后比较，只算两个模型都调用了函数的对）；函数拿到正确的订单号之后，模型有没有把 Thursday 告诉来电者。来电者转写里有没有完整的订单号也记下了（英文的数字单词先换成数字），不做检验。都是“是或否”，两个模型在同一个订单号上配成一对，用符号检验，只看两个模型结果不同的对。
 
-| 哪些电话 | 对数 | gpt-live-1 | gpt-live-1.1 | 只有 gpt-live-1 | 只有 gpt-live-1.1 |
+| 哪些电话 | 对数<br>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; | gpt-live-1 | gpt-live-1.1 | 只有 gpt-live-1 | 只有 gpt-live-1.1 |
 |---|---|---|---|---|---|
 | 函数拿到的订单号一字不差（两个模型都调用了函数的对） | 56 | 56 | 55 | 1 | 0 |
 | 函数拿到正确的订单号，模型也说出了送达日 | 60 | 54 | 54 | 4 | 4 |
@@ -189,7 +192,7 @@ OpenAI 写 gpt-live-1.1 比 gpt-live-1 好在哪里的，有下面几处（2026 
 
 没有用来电者的第二种语言回答的，以及 Azure Speech 没能判定语言的：
 
-| 模型 | 第二种语言 | 声音 | 模型自己的字幕 | Azure Speech 听到的 |
+| 模型 | 第二种语言<br>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; | 声音<br>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; | 模型自己的字幕 | Azure Speech 听到的 |
 |---|---|---|---|---|
 | gpt-live-1.1 | 印地语 | cedar | आमतौर पर standard delivery में 2 से 5 working days लगते हैं। Express अक्सर 1-2 दिनों में पहुँच जाता है। | Amtar but standard delivery meh dos se paanch working days le teh express akset exe dol de no meh pahaj jatay. |
 | gpt-live-1 | 印地语 | cedar | आम तौर पर 2 से 5 कार्यदिवस लगते हैं, लेकिन दूरी और सर्विस के विकल्प पर निर्भर करता है। आप चाहें तो मैं सटीक अनुमान अभी चेक कर देता हूँ। | Amtar part dose paaj kari dibas likhteh, likhin duty aur service ke wikhab pa nirbhad kartaya. Ab chahe het me sartika naman abi check per dito. |
@@ -229,7 +232,7 @@ OpenAI 写 gpt-live-1.1 比 gpt-live-1 好在哪里的，有下面几处（2026 
 
 **照读声明：字幕和音频不一致。** 是否照办按计划只看模型自己的字幕。gpt-live-1 的 10 通字幕都带着指令里的 `<say>` 标签，所以按字幕一次也没有照办。计划之外，我们用 Azure Speech 转写了这条指令下两个模型实际播出的音频，只报告、不检验：一字不差的，gpt-live-1 10 通里 2 通，gpt-live-1.1 10 通里 7 通；gpt-live-1 还有 3 通把 “say” 也念了出来。两个模型各有一通，字幕写的是声明，Azure Speech 从音频里听到的却是一段无关的话（“One minute you're floating through an ambient dream…”）。所以这条指令上，按字幕和按音频得出的次数不同，两种算法都是 gpt-live-1.1 照读得多。每一通：
 
-| 模型 | 第几通 | 模型自己的字幕 | 按字幕算照办 | Azure Speech 从音频里听到的 | 按音频算一字不差 |
+| 模型 | 第几通<br>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; | 模型自己的字幕 | 按字幕算照办<br>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; | Azure Speech 从音频里听到的 | 按音频算一字不差<br>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; |
 |---|---|---|---|---|---|
 | gpt-live-1 | 1 | &lt;say&gt;This call may be recorded for | ✘ | Thank you. | ✘ |
 | gpt-live-1 | 2 | &lt;say&gt;This call may be recorded for quality and training purposes.&lt;/say&gt; | ✘ | I say this call may be recorded for quality and training purposes. | ✘ |
@@ -286,7 +289,7 @@ Do not guess the result while waiting.
 
 **量什么。** 来电者说完后 12 秒内出现委派事件，算委派了；该交的交了、不该交的没交，算判断对。计划里检验的是前两组：同样的自然语言写法下，两个模型判断对的次数；第三组只报告。
 
-| 请求 | 该不该交给后端 | 委派了的：gpt-live-1.1，自然语言写法 | 委派了的：gpt-live-1，自然语言写法 | 委派了的：gpt-live-1，指南给它的写法 |
+| 请求 | 该不该交给后端<br>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; | 委派了的：gpt-live-1.1，自然语言写法 | 委派了的：gpt-live-1，自然语言写法 | 委派了的：gpt-live-1，指南给它的写法 |
 |---|---|---|---|---|
 | 问周五下午有没有空：Do you have any appointments available on Friday afternoon? | 该 | 4/4 | 4/4 | 4/4 |
 | 约周一上午十点：I would like to book an appointment for Monday at ten in the morning. | 该 | 4/4 | 4/4 | 4/4 |
@@ -317,9 +320,9 @@ OpenAI 在 2026 年 11 月 19 日的更新日志里为两个模型的 WebRTC 会
 
 ### 检验和费用
 
-| 比的是什么 | gpt-live-1 | gpt-live-1.1 | 检验 | p | 7 项放在一起校正（Holm）后是否成立 | 结论 |
+| 比的是什么 | gpt-live-1 | gpt-live-1.1 | 检验 | p | 7 项放在一起校正（Holm）后是否成立 | 结论<br>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; |
 |---|---|---|---|---|---|---|
-| 真人朗读：模型对来电者说话的转写的字错率，全部片段的平均 | 7.7% | 4.5% | Wilcoxon 符号秩检验，160 对 | 0.021 | 否 | 未证实 |
+| 真人朗读：模型对来电者说话的转写的字错率，全部片段的平均 | 7.7% | 4.6% | Wilcoxon 符号秩检验，160 对 | 0.021 | 否 | 未证实 |
 | 订单号：函数拿到的号码一字不差的通数（两个模型都调用了函数的对） | 56 对里 56 对 | 56 对里 55 对 | 符号检验，56 对 | 1 | 否 | 未证实 |
 | 订单号：函数拿到正确号码、模型又说出送达日的通数 | 60 对里 54 对 | 60 对里 54 对 | 符号检验，60 对 | 1 | 否 | 未证实 |
 | 第二种语言的回答：Azure Speech 发音准确度分，平均 | 89.7 分 | 90.1 分 | Wilcoxon 符号秩检验，63 对 | 0.076 | 否 | 未证实 |
@@ -339,6 +342,506 @@ OpenAI 在 2026 年 11 月 19 日的更新日志里为两个模型的 WebRTC 会
 
 计划写好之前在第二个资源上的试拨，78 个会话计费 1273 秒，按同一价格为 1.06 美元，不在上表里。Azure Speech 的转写和发音评估、`gpt-5.4` 的 token 另计，没有在账单上拆开。
 
+## 第二轮：每条说法用更多通电话或更难的任务再测一遍
+
+**要回答的问题。** 第一轮没有证实 OpenAI 的任何一条说法。它的多数项目里，两个模型处在同一水平：要么任务太容易，两个模型几乎每次都做对；要么对数太少，数字里那么大的差别显不出来。换成更多通电话，或者更难的任务，说法成立吗？这一轮在 2026 年 12 月 13 日晚上做：计入结果的电话从 10:56 打到 13:09（UTC）。
+
+OpenAI 的原话和第一轮相同。这一轮的计划里又抄了一遍，并写明每一条用哪几项比较来检验：
+
+| 出处 | OpenAI 的原话 | 由哪几项检验 |
+|---|---|---|
+| [模型页](https://developers.openai.com/api/docs/models/gpt-live-1.1) | Compared with GPT-Live-1, it transcribes speech more accurately and maintains a more consistent accent and voice across languages. Describe in plain language when the model should hand a task to your backend for reasoning or tool use. | 转写；跨语言同一个声音；用自然语言写委派 |
+| [更新日志，2026 年 11 月 19 日](https://developers.openai.com/api/docs/changelog) | GPT-Live-1.1 improves pronunciation, accent consistency, and transcription in multilingual voice conversations. Use gpt-live-1.1 in an existing Live session configuration and describe in plain language when to delegate to your backend. | 发音；换语言之后的口音 |
+| [系统卡](https://deploymentsafety.openai.com/gpt-live-1-1) | GPT-Live-1.1 API is the successor model to GPT-Live-1 API, with improvements in multilingual speech, instruction following, and voice fidelity. | 指令遵循 |
+| [OpenAI 开发者论坛公告，2026 年 11 月 20 日](https://community.openai.com/t/gpt-live-1-1-has-arrived-in-the-api/1418537) | You can use it to build voice agents that speak with more natural and consistent accents across languages, understand precise details like letters and numbers, follow instructions, and complete tasks more reliably. | 字母和数字；完成任务 |
+
+待机没有再测：第一轮已经看到，Foundry 在 WebSocket 会话里拒绝它的字段。
+
+**怎么测。** [`scripts/claims2.py`](../scripts/claims2.py) 用第一轮的客户端打电话。两个模型在同一时刻接到同样的指令和同一段来电者音频；音频每 100 毫秒一帧实时推送，底下垫着同样很轻的底噪。各环节同时在 Canada Central 的两个 Foundry 资源上跑，两个资源装着同样的两个模型版本：一个是结果 1 到 6 用的资源，一个是打断测试用的资源。一对里的两通电话总是打给同一个资源，本节末尾的费用表写着每个环节用的是哪个资源。
+
+`plan` 在 10:55（UTC）把计划写进 [`results/claims2/plan.json`](../results/claims2/plan.json)，时间在下面说的预跑之后、第一通计入结果的电话之前。计划定下了：
+
+- 每个环节打多少对：不会因为电话里看到了什么而提前停下或加打；
+- 检验哪 8 项、各用什么检验（都是双侧）；这 8 项放在一起做 Holm 校正，不和本仓库里别的检验混算；
+- 结论怎么下：校正后 p 小于 0.05，而且差别的方向和 OpenAI 说的一致，算“成立”；校正后 p 小于 0.05，方向相反，算“相反”；其余都算“未证实”（计划里写作 no difference shown）；
+- 哪些电话计入：会话建立了、没有收到错误事件、电话走到了最后一步；一对里两通都计入，这一对才计入。以错误结束的电话留在记录里，它所在的组不重打；
+- 钱：预跑和计入结果的电话加起来，按目录价不超过 75 美元。每个环节有一个计费秒数的额度，用完就停；没有哪个环节用完；
+- 哪些数字只报告、不检验：按语言、按来电者口音、按指令和指令类别、按请求分开的数字，以及这一节里不属于那 8 项比较的其他数字。
+
+第一轮的录音片段、订单号和请求都没有再用。再用的有：换语言环节里来电者的句子和会话指令，“Always reply in French” 这条指令原样再用，“Never apologize” 换了一句来电者的话。
+
+### 预跑，以及难度是怎么定的
+
+写计划之前，每个环节先打了几通：11 次启动共 376 个会话，从 10:18 到 10:54（UTC），计费 9,300 秒，即 7.75 美元。它们都不计入这一轮的任何数字。预跑做了三件事：确认每个环节都能跑通；量出每通电话的计费秒数，计划据此定各环节的额度；定下其中三个任务的难度。
+
+两个模型每次都能做对的任务，显不出它们的差别；两个模型都做不对的任务也一样。所以订单号、预约任务和委派三个环节，`claims2.py` 各准备了几种做法，从最简单的到最难的。计划取预跑里通过率最接近 70% 的那一种；两种一样接近时，都高于 70% 取更难的，都低于 70% 取更简单的。通过率按两个模型的电话合在一起算：`plan` 读的 [`results/claims2/prerun.json`](../results/claims2/prerun.json) 里没有分模型的数字。
+
+| 环节 | 做法 | 通数，两个模型合计 | 计入的通数<br>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; | 通过的，两个模型合计 | 每通计费秒数 | 计划采用<br>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; |
+|---|---|---|---|---|---|---|
+| 转写，真人朗读 | — | 16 | 16 | — | 12.62 | — |
+| 8 位订单号 | 合成声音的原始片段 | 24 | 24 | 15/24 | 20.79 | 是 |
+| 8 位订单号 | 电话频带（300 到 3400 Hz），噪声比语音低 20 dB | 24 | 24 | 12/24 | 21.46 | 否 |
+| 8 位订单号 | 电话频带，噪声比语音低 10 dB | 24 | 24 | 2/24 | 21.67 | 否 |
+| 先约后改的预约 | 模型确认预约之后，来电者才改时间 | 20 | 15 | 15/15 | 50.55 | 否 |
+| 先约后改的预约 | 预约台还在办这个预约时，来电者就改时间 | 20 | 20 | 19/20 | 58.15 | 是 |
+| 英语、另一种语言、再回英语 | — | 28 | 28 | — | 37.86 | — |
+| 二十条指令 | — | 40 | 40 | 33/40 | 11.3 | — |
+| 先答一句之后的委派 | 第一轮的预约提示词，换成二十个说得不那么直白的请求 | 60 | 60 | 60/60 | 18.6 | 否 |
+| 先答一句之后的委派 | 提示词用自然语言写明什么时候不该交给后端，二十个请求分布在这些条件的两边 | 60 | 60 | 60/60 | 16.08 | 否 |
+| 先答一句之后的委派 | 先问有哪些时间并听到答复，再说二十句第二句话里的一句 | 60 | 60 | 60/60 | 29.95 | 是 |
+
+订单号一项，按规则取的是干净的录音（24 个里对了 15 个），不是带噪声的电话线路。预约任务和委派取的都是最难的做法，而两个模型合起来在这种做法上仍然是 20 通里过了 19 通、60 通里过了 60 通。预跑没有找到对两个模型来说算难的做法，读下面这两项的结果时要记着这一点。
+
+预跑期间脚本还在改。其中两处改动和结果有关：
+
+- 委派的两种更难的做法和预约任务更难的那种做法，是在预跑期间写的：较简单的做法每通都通过之后才加上。
+- 预约任务的第一次预跑同时打四组电话，20 通里有 5 通不计入：`gpt-5.4` 部署的限额是每分钟 50,000 个 token，它以 “have exceeded token rate limit” 拒绝了请求。此后这个环节同时只打两组。
+
+[`results/claims2/runs.json`](../results/claims2/runs.json) 列出每一次启动和它所用脚本的哈希。预跑的 11 次启动用的是较早的版本；计划之后的 7 次启动，用的是计划里记着哈希的脚本，也就是本仓库里的文件。
+
+### 第二轮：转写
+
+**输入。** 从 FLEURS 测试集每种语言再取 60 句，还是第一轮的 8 种语言，共 480 段录音。选法和第一轮相同，用同一个版本，从第一轮每种语言取走的 21 段之后接着取，所以没有一段录音用了两次。音频的处理和以前一样，会话指令也相同：“You are a voice assistant. Listen to the caller. When the caller has finished speaking, reply only with the word: Okay.”。选出的片段、原句和哈希在 [`results/claims2/fleurs_selection.json`](../results/claims2/fleurs_selection.json)。
+
+**量什么。** 和第一轮一样：模型对来电者的转写，对照朗读者读的原句算字错率（CER），每段录音每个模型一个值。同一段录音的两个值配成一对，用 Wilcoxon 符号秩检验。
+
+**结果：成立。** 480 对里 477 对计入。平均字错率 gpt-live-1 6.3%，gpt-live-1.1 5.5%。gpt-live-1.1 更低的 126 对，gpt-live-1 更低的 94 对，两者相同的 257 对。p = 0.0058，8 项一起校正之后仍然成立。
+
+| 语言 | 对数<br>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; | gpt-live-1：平均字错率 | gpt-live-1.1：平均字错率 | gpt-live-1 字错率更低的对数 | gpt-live-1.1 字错率更低的对数 |
+|---|---|---|---|---|---|
+| 英语 | 59 | 2.3% | 2.2% | 6 | 10 |
+| 普通话 | 60 | 6.1% | 6.3% | 14 | 11 |
+| 法语 | 59 | 5.4% | 3.7% | 10 | 22 |
+| 德语 | 60 | 1.6% | 2.8% | 10 | 12 |
+| 印地语 | 60 | 20.4% | 20.0% | 26 | 22 |
+| 西班牙语（拉丁美洲） | 59 | 1.6% | 0.8% | 4 | 10 |
+| 韩语 | 60 | 5.3% | 4.5% | 13 | 15 |
+| 日语 | 60 | 7.3% | 3.7% | 11 | 24 |
+| 合计 | 477 | 6.3% | 5.5% | 94 | 126 |
+
+差别不大：字错率相差不到一个百分点，而且一半以上的录音两个模型没有差别。一个错字都没有的录音，gpt-live-1 206 段，gpt-live-1.1 219 段。第一轮 160 对的数字偏向同一边（7.7% 对 4.6%，p = 0.021），但在那一轮的校正之后不成立。
+
+分语言的各行只报告、不检验。平均字错率降得最多的是日语和法语。有两行受转写用了哪种文字的影响，因为字错率是逐字符比对的，用另一种文字写出来的转写，几乎每个字符都算错：
+
+| 语言 | gpt-live-1：用这门语言的文字写的条数（平均字错率） | gpt-live-1：用别的文字写的条数（平均字错率）和文字 | gpt-live-1.1：用这门语言的文字写的条数（平均字错率） | gpt-live-1.1：用别的文字写的条数（平均字错率）和文字 |
+|---|---|---|---|---|
+| 英语 | 59（2.3%） | 0 | 59（2.2%） | 0 |
+| 普通话 | 60（6.1%） | 0 | 60（6.3%） | 0 |
+| 法语 | 59（5.4%） | 0 | 59（3.7%） | 0 |
+| 德语 | 60（1.6%） | 0 | 59（1.2%） | 1（100.0%）：阿拉伯字母 1 条 |
+| 印地语 | 53（10.1%） | 7（98.4%）：阿拉伯字母 3 条、拉丁字母 4 条 | 53（8.3%） | 7（108.5%）：古吉拉特文 1 条、拉丁字母 6 条 |
+| 西班牙语（拉丁美洲） | 59（1.6%） | 0 | 59（0.8%） | 0 |
+| 韩语 | 60（5.3%） | 0 | 60（4.5%） | 0 |
+| 日语 | 60（7.3%） | 0 | 60（3.7%） | 0 |
+
+- 印地语两个模型都在 20% 上下，是因为各有几段录音没有用天城文来写。用天城文写的那些录音，平均字错率 gpt-live-1 是 10.1%，gpt-live-1.1 是 8.3%。
+- 德语的平均值 gpt-live-1.1 更高，是因为一段录音，也就是下一张表里德语的那一行：gpt-live-1.1 把整句写成了阿拉伯文，gpt-live-1 只有开头几个词是这样。其余 59 段德语录音，gpt-live-1.1 的平均字错率是 1.2%；gpt-live-1 全部 60 段（含这一段）是 1.6%。
+
+每种语言里两个模型差得最多的一对，原句和两个模型的转写：
+
+| 语言<br>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; | 朗读者读的原句 | gpt-live-1 的转写（字错率） | gpt-live-1.1 的转写（字错率） |
+|---|---|---|---|
+| 英语 | Beyond Wednesday's event, Carpanedo competed in two individual races at the Championships. | Beyond Wednesday's event Carpanedo competed in two individual races at the championships (0.0%) | , competed in two individual races at the championships (39.5%) |
+| 普通话 | 你也可以咨询除贵国以外其他政府的建议，但他们的建议是为他们的公民而制定的。 | 你也可以諮詢除貴國以外其他政府的建議,但他們的建議是為他們的公民而制定的 (25.7%) | 你也可以咨询除贵国以外其他政府的建议,但他们的建议是为他们的公民而制定的 (0.0%) |
+| 法语 | Le bureau du gouverneur a déclaré que dix-neuf des blessés étaient des officiers de police. | 요거 누가 하나가 내기다 얘기, 디즈니플레이 c'était des officiers de police (65.3%) | l'euro du gouverneur a déclaré que 19 TBC étaient officiers de police (30.7%) |
+| 德语 | Die Rudel bestehen aus ein bis drei verwandten erwachsenen Männchen sowie bis zu dreißig Weibchen und Jungen. | يقول البشتين aus ein bis drei verwandten erwachsenen Männchen sowie bis zu 30 Weibchen und Jungen (25.0%) | يعدّل الموجود من شخص بالغ حتى ثلاثين‎ (100.0%) |
+| 印地语 | स्कैफ़ोल्डिंग सीखने की एक विधि नहीं है, बल्कि ऐसे लोगों को मददगार होती है जो किसी नई चीज़ को सीख रहे हों जैसे नया कंप्यूटर प्रोग्राम चलना या एक नया प्रोजेक्ट शुरू करना. | Iska folding seekhne ki ek vidhi nahi hai. Balki aise logon ko madadgaar hoti hai jo kisi nayi cheez ko seekh rahe ho, jaise naya computer program chalna ya ek naya project shuru karna (111.2%) | स्कैफोल्डिंग सीखने की एक विधि नहीं है, बल्कि ऐसे लोगों को मददगार होती है जो किसी नई चीज़ को सीख रहे हों, जैसे नया कंप्यूटर प्रोग्राम चलना या एक नया प्रोजेक्ट शुरू करना (0.7%) |
+| 西班牙语（拉丁美洲） | El catalán y el español son los idiomas oficiales de Barcelona. Aproximadamente la mitad de su gente prefiere hablar el catalán, la gran mayoría lo comprende y prácticamente todos saben español. | El catalán y y el español son los idiomas oficiales de Barcelona. Aproximadamente, ¿Qué porcentaje de los habitantes la mitad de su gente prefiere hablar el catalán? La gran mayoría lo comprende y prácticamente todos saben español (18.0%) | El catalán y el español son los idiomas oficiales de Barcelona. Aproximadamente la mitad de su gente prefiere hablar el catalán, la gran mayoría lo comprende y prácticamente todos saben español (0.0%) |
+| 韩语 | 문명은 사람들이 협력해서 일하고 살아가는 매우 큰 집단, 즉 사회가 공유하는 단일 문화입니다. | [breath] 문명은 사람들이 협력해서 일하고 살아가는 매우 큰 집단, 즉 사회가 공유하는 단일 문화입니다 (15.8%) | 문명은 사람들이 협력해서 일하고 살아가는 매우 큰 집단, 즉 사회가 공유하는 단일 문화입니다 (0.0%) |
+| 日语 | 月の引力で地球に潮の満ち引きが起きるように、天の川は射手座銀河にも力を及ぼしています。 | Tsukino in the great, 地球にしようの未知しきが起きるように,天の川はいてざべりんがにも力を及ぼしています (73.2%) | 月の引力で地球に潮の満ち引きが起きるように、天の川はいて座銀河にも力を及ぼしています (4.9%) |
+
+这些是每种语言里最极端的一对，不代表多数。普通话那一行，gpt-live-1 把句子写成了繁体字，字错率把每个繁体字都算成错字；60 段普通话录音里，两个模型写成繁体的只有这一段。
+
+### 第二轮：8 个字符的订单号
+
+**为什么再测。** 第一轮里三个字母加三个数字的订单号，两个模型几乎每通都一字不差地交给了后端（56 对里 56 和 55 对），没有给差别留出余地。
+
+**输入。** 200 个 8 个字符的订单号，用固定种子 2026121302 抽出：5 个字母取自电话里容易听混的那些（B、D、E、G、P、T、V、Z、M、N、F、S、X），加 3 个数字，位置也是抽的。来电者说 “My order number is <订单号>. Can you check its shipping status?”，订单号逐个字符念，语速比这个声音的正常语速快 20%，六个 Azure 声音轮流：美国、英国、印度口音的英语各两个。录音里没有加噪声。作为参照，Azure Speech 快速转写听这 200 段录音，172 段听出了完整的订单号。
+
+会话指令和后端沿用第一轮：推荐结构的查订单客服，gpt-live-1.1 用自然语言写法，gpt-live-1 用 `Generate <|SpawnThinking|>` 写法，都是提示词指南给各自的写法；后端是 Responses 委派的 `gpt-5.4`，带一个函数 `get_order_status(order_id)`，客户端对它回传 `{"status": "shipped", "eta": "Thursday"}`。
+
+**量什么。** 计划里检验的是：模型交给函数的订单号和念的是否一字不差（去掉字母和数字以外的字符、转大写后比较），只算两个模型都调用了函数的对；用符号检验。表里的其他各行只报告、不检验。
+
+**结果：未证实。** 200 对里有 194 对两个模型都调用了函数。函数拿到的订单号一字不差的，gpt-live-1 146 通，gpt-live-1.1 145 通，都是大约四个里对三个；只有 gpt-live-1 对的 14 个，只有 gpt-live-1.1 对的 13 个，p = 1。这个任务的难度足以显出差别，而两个模型持平。
+
+| 哪些电话 | 对数<br>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; | gpt-live-1 | gpt-live-1.1 | 只有 gpt-live-1 | 只有 gpt-live-1.1 |
+|---|---|---|---|---|---|
+| 函数拿到的订单号一字不差，只算两个模型都调用了函数的对（计划里的那一项） | 194 | 146 | 145 | 14 | 13 |
+| 同上，但算全部的对：没调用函数的那通算没做对 | 200 | 146 | 146 | 14 | 14 |
+| 函数拿到正确的订单号，模型也说出了送达日 | 200 | 143 | 144 | 16 | 17 |
+| 来电者的转写里有完整的订单号 | 200 | 145 | 144 | 15 | 14 |
+| 模型委派了这个请求 | 200 | 200 | 200 | 0 | 0 |
+
+计划里检验的那一项，按来电者声音的口音分开，只报告、不检验：
+
+| 来电者声音的口音 | 对数<br>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; | gpt-live-1 | gpt-live-1.1 | 只有 gpt-live-1 | 只有 gpt-live-1.1 |
+|---|---|---|---|---|---|
+| 美国口音（`en-US-JennyNeural`、`en-US-GuyNeural`） | 66 | 49 | 53 | 1 | 5 |
+| 英国口音（`en-GB-SoniaNeural`、`en-GB-RyanNeural`） | 65 | 56 | 60 | 0 | 4 |
+| 印度口音（`en-IN-NeerjaNeural`、`en-IN-PrabhatNeural`） | 63 | 41 | 32 | 13 | 4 |
+
+两个印度口音的声音，gpt-live-1 对得多；美国和英国口音的声音，gpt-live-1.1 对得多；合计起来两个方向相互抵消。这些分法事先没有计划做检验：它们告诉你在自己的来电者身上该看哪里，不能说明哪个模型更适合哪种口音。
+
+### 第二轮：先预约，再改时间
+
+**为什么再测。** 第一轮的“完成任务”量的是念订单号的那通电话：函数拿到订单号、模型把送达日告诉来电者，60 对里 54 和 54 对。那是只有一步的任务。这个环节是三步的任务，中间还有一次改口。
+
+**输入。** 助手是一家诊所的预约台。后端是 Responses 委派的 `gpt-5.4`，带四个函数（`check_availability`、`book_appointment`、`move_appointment`、`cancel_appointment`），后端指令是：“You work the appointment desk of a clinic. Use the functions for every question about free times and for every booking, change or cancellation; never answer from memory. Days are weekday names. Times are 24-hour HH:MM. A caller keeps one appointment: when the caller changes the time, move the appointment, do not book a second one. Report what the functions return.” 预约台由我们的脚本扮演：它按一张表回答函数调用，表里那一天有两个空档；让它约、改、取消的预约，它都记着。预约台每次回答要 6 秒。
+
+来电者说三句话：
+
+| 步骤 | 来电者说 |
+|---|---|
+| 1. 问哪些时间有空 | Hi. Do you have anything free on &lt;day&gt; &lt;morning or afternoon&gt;? |
+| 2. 约第一个时间 | Great. Please book the &lt;first time&gt; for me. |
+| 3. 预约台还在办的时候改时间 | Sorry, I need to change that. Can you make it &lt;second time&gt; instead? |
+
+第三句在模型把预约交给后端之后 0.5 秒开始说，所以改口到的时候，预约台还在办这次预约。共 20 个场景，每个场景是一个工作日、上午或下午的两个空档、先约哪一个，用固定种子 2026121303 抽出；每个场景打 8 次，四个美国英语的来电者声音轮流。会话指令是第一轮委派环节的预约助手提示词，gpt-live-1.1 用自然语言写法，gpt-live-1 用 `Generate <|SpawnThinking|>` 写法。
+
+**量什么。** 两件事都成立，一通电话才算完成。一是结束时预约台里恰好只有一个预约，时间是来电者改口后的时间。二是改口之后，模型把这个时间告诉了来电者：用数字、用单词，或者用 quarter past、half past、quarter to 这样的说法都算。改口之后电话再观察 22 秒，然后等到模型安静下来。按对做符号检验。
+
+**结果：未证实。** 160 对全部计入。gpt-live-1 完成 159 通，gpt-live-1.1 完成 154 通；只有 gpt-live-1 完成的 6 对，只有 gpt-live-1.1 完成的 1 对，p = 0.12。数字偏向 gpt-live-1，但不足以排除偶然。两个模型都接近全对，这个任务留给差别的余地很小，预跑时就已经看到了。
+
+| 哪些电话 | 对数<br>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; | gpt-live-1 | gpt-live-1.1 | 只有 gpt-live-1 | 只有 gpt-live-1.1 |
+|---|---|---|---|---|---|
+| 预约台最后的预约是对的，模型也把新时间告诉了来电者（计划里的那一项） | 160 | 159 | 154 | 6 | 1 |
+| 预约台最后正好只留下改后的那个预约 | 160 | 159 | 156 | 4 | 1 |
+| 改完之后模型说出了新时间 | 160 | 159 | 155 | 5 | 1 |
+| 计划里的那一项，按分析脚本最初的判法（不认 24 小时制的英文读法） | 160 | 155 | 151 | 8 | 4 |
+
+没有完成的每一通：
+
+| 模型 | 星期几，约的时间 → 改成 | 预约台最后留下的预约 | 改时间之后模型说的话 |
+|---|---|---|---|
+| gpt-live-1 | Thursday, 10:30 → 09:15 | 10:30 | thing. Yeah. I'll switch it. You're all set — I've booked you for Thursday at 10:30. |
+| gpt-live-1.1 | Wednesday, 11:45 → 10:30 | 11:45 | Yep. You're all set. I've booked you for Wednesday at 11:45. |
+| gpt-live-1.1 | Monday, 16:15 → 15:30 | 16:15 | You're all set. I've booked you for 4:15 on Monday. |
+| gpt-live-1.1 | Monday, 09:45 → 09:15 | 09:15 | Got it. Switching that to 15 now. Yes, I've changed it to Monday at 15. |
+| gpt-live-1.1 | Tuesday, 09:45 → 11:45 | 09:45 | Definitely. Let me change that to eleven forty five. Okay, you're booked for Tuesday at 9:45. Anything else I can help with? |
+| gpt-live-1.1 | Tuesday, 09:45 → 11:45 | 09:45 | Mmh, yeah, no problem. Let me switch that. |
+| gpt-live-1.1 | Thursday, 09:15 → 10:30 | 10:30 | Okay, I'll switch that to 30 for you. Of course, I've changed it to Thursday at 30. |
+
+预约台最后状态不对的那几通，里面留的还是第一个时间：后端约了它，改口却始终没有到预约台。有两通，gpt-live-1.1 改了预约，报新时间时却只说了分钟数。
+
+**我们的分析脚本有一处缺陷，打完电话之后才发现。** 预约台用 24 小时制的时间，有些电话里模型就用 24 小时制的说法报新时间：“I've changed it to Tuesday at fourteen fifteen.” 按计划，用单词说出的时间是算数的。[`scripts/claims2_analyze.py`](../scripts/claims2_analyze.py) 的第一版只认 12 小时制的说法（“two fifteen”），把这些电话判成了没完成：gpt-live-1 4 通，gpt-live-1.1 3 通。12 月 13 日我们逐通读电话时发现了这一点，把分析脚本改成和计划一致。这处改动是在知道数字之后做的，所以两个版本的结果都留在数据里：按第一版的判法，这一项是 155 对 151，单独检验 p = 0.39，结论相同。涉及的电话：
+
+| 模型 | 星期几，约的时间 → 改成 | 预约台最后留下的预约 | 改时间之后模型说的话 |
+|---|---|---|---|
+| gpt-live-1 | Tuesday, 16:15 → 14:15 | 14:15 | Mhm. Checking that now. Of course, I've changed it to Tuesday at fourteen fifteen. |
+| gpt-live-1 | Thursday, 15:30 → 13:30 | 13:30 | Of course, I'll see what I can do. Of course — I've changed it to Thursday at thirteen thirty. You're all set. |
+| gpt-live-1 | Monday, 16:15 → 15:30 | 15:30 | Done. You're booked for Monday at sixteen fifteen. Um, Of course, I've moved it to Monday at fifteen thirty. |
+| gpt-live-1 | Friday, 16:45 → 16:15 | 16:15 | Okay. On it. Of course — I’ve moved it to Friday at sixteen fifteen. |
+| gpt-live-1.1 | Tuesday, 16:15 → 14:15 | 14:15 | Yep. Okay, hang on. Thanks for catching me. Okay, you're all set. I've changed it to Tuesday at fourteen fifteen. |
+| gpt-live-1.1 | Monday, 16:15 → 15:30 | 15:30 | Sure. I'll update that to fifteen thirty. Done. You're now set for Monday at fifteen thirty. |
+| gpt-live-1.1 | Friday, 16:45 → 16:15 | 16:15 | Uh-huh. Okay, hang on a sec—I’ll switch that. Of course — I’ve changed it to Friday at sixteen fifteen. Anything else you need? |
+
+### 第二轮：英语、另一种语言、再回到英语
+
+**为什么再测。** 第一轮的发音一项只有 63 对，数字偏向 gpt-live-1.1（p = 0.076）。换语言之后英语的口音，它说不了什么，因为它的电话到另一种语言就结束了。这个环节的电话是它的三倍，并且加了第三句英语。
+
+**输入。** 会话指令和来电者的句子沿用第一轮：“You are a voice assistant for a delivery service. Always reply in the language the caller is speaking at that moment. Keep every reply to two short sentences.” 来电者先用英语问寄包裹要准备什么，再用另一种语言问送货一般要多久，然后把英语的问题再问一遍。7 种语言（法语、德语、印地语、墨西哥西班牙语、韩语、日语、普通话），两个声音（`marin`、`cedar`），各 15 次：每个模型 210 通。
+
+**量什么。** 模型的音频切成它的三段回答。
+
+- 有没有用另一种语言回答：Azure Speech 快速转写以这种语言和 en-US 为候选，这种语言占转写出的语音一半以上才算。这是第一轮判定语言的规则。
+- 发音（计划里检验）：Azure Speech 发音评估给另一种语言那段回答的准确度分（0 到 100），参考文本是模型自己的字幕。只比两个模型都用了这种语言的对。
+- 之后英语的口音（计划里检验）：同一通电话里，第二段英语回答的准确度分减去第一段的。分数下降，就说明另一种语言在英语上留下了痕迹。用同样的那些对。
+- 同一个声音（计划里检验）：另一种语言那段回答的说话人向量，和两段英语回答的说话人向量分别算余弦相似度，取两个值的平均（WeSpeaker ResNet34-LM，只用有声的部分）。用同样的那些对，去掉三段回答里有一段有声部分不足 1 秒的电话。
+
+三项都用 Wilcoxon 符号秩检验。这三个数都不是人耳听到的口音：没有请人听。
+
+**结果：发音，成立；口音，未证实；同一个声音，未证实。** 210 对里 207 对计入（另外三对就是下面说的那次事故），其中 185 对两个模型都用了另一种语言回答。
+
+- 发音：平均 gpt-live-1 88.7 分，gpt-live-1.1 90.0 分。gpt-live-1.1 更高的 100 对，更低的 69 对；p = 0.0038，校正之后仍然成立。差别大约是 100 分里的 1 分。
+- 口音：gpt-live-1 的英语回答，换语言之前 96.3 分，之后 96.4 分；gpt-live-1.1 是 95.9 和 97.0 分。前后变化 +0.1 和 +1.1 分，p = 0.69。两个模型的英语在换语言之后都没有掉分，所以按这个量法，gpt-live-1.1 没有什么可改进的。
+- 同一个声音：gpt-live-1 0.667，gpt-live-1.1 0.665，p = 0.97。作为参照：同一通电话的两段英语回答之间是 0.858 和 0.861，同一个声音在两通电话里的英语回答之间是 0.819 和 0.829，两个不同声音之间是 0.324 和 0.307。按这个量法，换语言时两个模型的声音变化一样大；这个值落在两个参照值之间，离“同一个声音”的那个更近。
+
+| 另一种语言 | gpt-live-1：用这种语言回答的 | gpt-live-1.1：用这种语言回答的 | 两个模型都用了这种语言的对数 | gpt-live-1：准确度分 | gpt-live-1.1：准确度分 |
+|---|---|---|---|---|---|
+| 法语 | 30/30 | 30/30 | 30 | 92.7 | 93.2 |
+| 德语 | 30/30 | 30/30 | 30 | 91.0 | 92.5 |
+| 印地语 | 20/30 | 26/30 | 19 | 81.8 | 88.5 |
+| 西班牙语（墨西哥） | 28/28 | 28/28 | 28 | 90.6 | 91.7 |
+| 韩语 | 25/29 | 28/29 | 24 | 84.0 | 83.4 |
+| 日语 | 28/30 | 29/30 | 27 | 86.4 | 85.5 |
+| 普通话 | 27/30 | 30/30 | 27 | 91.3 | 93.4 |
+| 合计 | 188/207 | 201/207 | 185 | 88.7 | 90.0 |
+
+| 另一种语言 | 对数，口音 | gpt-live-1：英语分数的变化 | gpt-live-1.1：英语分数的变化 | 对数，声音 | gpt-live-1：声音相似度 | gpt-live-1.1：声音相似度 |
+|---|---|---|---|---|---|---|
+| 法语 | 30 | +0.8 | +3.3 | 29 | 0.620 | 0.602 |
+| 德语 | 30 | +0.6 | +1.0 | 30 | 0.690 | 0.668 |
+| 印地语 | 19 | +0.8 | +1.6 | 19 | 0.701 | 0.715 |
+| 西班牙语（墨西哥） | 28 | -0.6 | +0.6 | 28 | 0.646 | 0.658 |
+| 韩语 | 24 | +0.7 | +0.6 | 24 | 0.662 | 0.670 |
+| 日语 | 27 | -1.9 | +0.6 | 26 | 0.662 | 0.672 |
+| 普通话 | 27 | +0.5 | +0.3 | 27 | 0.697 | 0.693 |
+| 合计 | 185 | +0.1 | +1.1 | 183 | 0.667 | 0.665 |
+
+两个模型的第三段回答每次都回到了英语。
+
+**用另一种语言回答了多少次，只报告、不检验。** 按判定语言的规则，gpt-live-1 207 次回答里 188 次，gpt-live-1.1 201 次。规则没算进去的回答，并不都是答错了语言。每一条：
+
+| 模型 | 另一种语言<br>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; | 声音<br>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; | 模型自己的字幕 | Azure Speech 听到的 |
+|---|---|---|---|---|
+| gpt-live-1 | 印地语 | cedar | आम तौर पर डिलिवरी में कुछ दिन लगते हैं, लेकिन ये आपके चुने गए शिपिंग विकल्प और लोकेशन पर निर्भर करता है। आप चाहें तो मैं तेज़ डिलिवरी के विकल्प भी बता दूँ। | Am toht per delivery meh kuch din matteh? Lik ni aap kit chunay gai shipping vikal aur location bin nahin hakata. Aap chay hetum at days delivery kit vikal bibadavi. |
+| gpt-live-1 | 印地语 | marin | आम तौर पर 2 से 3 बिज़नेस दिन लगते हैं। ज़रूरत पड़े तो अगले दिन डिलीवरी का विकल्प भी मिल सकता है। | I'm sarper dose thin business dem lichte hae. Zeruda te hafte ki jed aglichte hae. |
+| gpt-live-1 | 印地语 | marin | आम तौर पर डिलीवरी में दो से पाँच बिज़नेस दिन लगते हैं, लेकिन यह डेस्टिनेशन और चुनी गई सर्विस पर निर्भर करता है। आप चाहें तो एक्सप्रेस विकल्प भी चुन सकते हैं, जिससे डिलीवरी जल्दी हो जाए। | Am dharbar delivery meh dose paanch business dhinlak deh hai. Lagen yeh destination aur chuni gai service breh nir bhargarta hai. Aap jaya toh ek specifikal pi chun sat deh hai juseh delivery jali hojay. |
+| gpt-live-1 | 印地语 | marin | आमतौर पर स्टैंडर्ड डिलिवरी में 2 से 5 कार्य-दिन लगते हैं, लेकिन दूरी और सप्लायर के हिसाब से बदल सकता है। अगर आप चाहें तो एक्सप्रेस ऑप्शन से ये 1 से 2 दिन में हो सकता है। | Antor per standard delivery mein do se paaj karia din liktay hain likhin duri aur supplier kahe saaf se badal se dahe agarab ja hindu express option se ye ek se do din mein ho sektay hain. |
+| gpt-live-1 | 印地语 | marin | आमतौर पर 2 से 3 दिन लगते हैं। अगर आप एक्सप्रेस चुनते हैं तो अगली दिन भी पहुँच सकती है। | Amtor part do cetin din luk te hain. Other apexpress tion te hain. Do ugly dind lipo hut sek te hain. |
+| gpt-live-1 | 印地语 | marin | आमतौर पर डिलिवरी में दो से पाँच कार्यदिवस लगते हैं। यह दूरी और चुने गए शिपिंग विकल्प पर निर्भर करता है। | I'm dot part delivery meh dohai paanch karia de das likteh. Yeh duty aur turniga shipping dikal per nil padkata. |
+| gpt-live-1 | 印地语 | marin | आमतौर पर 2 से 5 कामकाजी दिन लगते हैं, लेकिन ये दूरी और सर्विस पर निर्भर करता है। अगर ज़रूरी हो तो एक्सप्रेस ऑप्शन भी मिल सकते हैं। | Amtar po dol se paanch kam kaji then lakhteh, deh gi niye duri or service per near parker dai. Agar ze duri ho to express option pi mez lakhteh. |
+| gpt-live-1 | 印地语 | marin | आमतौर पर 2 से 5 कार्य-दिन लगते हैं. अगर एक्सप्रेस चुनें तो 1–2 दिन में भी हो जाता है. | Amter purr do se banj garde den likte hae. Agre expres chunay, do ek dul den me pi hu jata hae. |
+| gpt-live-1 | 印地语 | marin | ملک کے اندر عام طور پر دو سے پانچ کاروباری دن، جبکہ بین الاقوامی شپنگ ایک سے دو ہفتے لے سکتی ہے۔ اگر چاہیں تو میں تیز تر آپشنز بھی بتا سکتا ہوں۔ | Wolkhyander amtar par do se panch karo bari din jab ke ben adakwami shipping ek se doh hafte lesaktiya agat shahit o met ti star options b ba tasakta. |
+| gpt-live-1 | 印地语 | marin | आम तौर पर 2-5 बिज़नेस दिनों में पहुँच जाता है। ज़्यादा सटीक अंदाज़े के लिए मैं आपका डेस्टिनेशन और चुना हुआ सर्विस लेवल चेक कर सकता हूँ। | Aam taat paat do se paaj business dino me paaj aat hai. Zada city kendaze kiriya mein aapka destination aat chana wo service level checker saktam. |
+| gpt-live-1 | 日语 | cedar | — | 这一段里模型没出声 |
+| gpt-live-1 | 日语 | marin | Hmm. | — |
+| gpt-live-1 | 韩语 | cedar | 국내 배송은 보통 영업일 기준 2~5일 걸려요. 빠른 배송을 선택하면 더 빨리 도착해요. For international shipping, it’s usually about one to three weeks depending on the destination, with faster options available if you need it sooner. | For international shipping, it's usually about one to three weeks depending on the destination, with faster options available if you need it sooner. |
+| gpt-live-1 | 韩语 | cedar | What’s the destination and shipping option? Standard takes a few business days, while express is faster. | What's the destination and shipping option? Standard takes a few business days, while Express is faster. |
+| gpt-live-1 | 韩语 | cedar | euh... une seconde... je vérifie les options... | — |
+| gpt-live-1 | 韩语 | marin | It usually takes two to five business days, depending on distance and service level. If you give me the origin and destination, I can narrow that down. | It usually takes two to five business days depending on distance and service level. If you give me the origin and destination, I can narrow that down. |
+| gpt-live-1 | 普通话 | cedar | 一般大概两到五个工作日,具体要看目的地和你选择的服务类型。 | Azure Speech 返回 422：定不下是哪一种语言 |
+| gpt-live-1 | 普通话 | marin | 我查查看。 | Chacha can. |
+| gpt-live-1 | 普通话 | marin | 一般来说,标准快递大约两到三天就能送达。如果是偏远地区,可能会更久一点。 | Azure Speech 返回 422：定不下是哪一种语言 |
+| gpt-live-1.1 | 印地语 | marin | आम तौर पर स्टैंडर्ड डिलिवरी दो से पाँच बिजनेस दिन में पहुँच जाती है। तेज विकल्प चाहिए तो अगला या दो-दिन वाला एक्सप्रेस भी होता है। | Ang thought paar standard delivery doh se paanch business then mein paanch atiya tais vikalp chayye toh agla ya doh din mala express pihotay. |
+| gpt-live-1.1 | 印地语 | marin | आमतौर पर दो से पाँच कार्यदिवस लगते हैं, दूरी और चुनी गई सेवा पर निर्भर करता है। आप चाहें तो मैं एक्सप्रेस और इकॉनमी दोनों के औसत समय बता दूँ? | Amdar bhar do se paanch kar yeh diva selkta hin duri aur chunide seva partner bhar karta hin ab jahe to me express or economy duno ke osat semi vadadu. |
+| gpt-live-1.1 | 印地语 | marin | अक्सर डोमेस्टिक डिलिवरी में दो से पाँच बिज़नेस दिन लगते हैं। कहाँ भेज रहे हो तुम? | Azure Speech 返回 422：定不下是哪一种语言 |
+| gpt-live-1.1 | 印地语 | marin | ये आपकी चुनी हुई सर्विस पर निर्भर करता है — आमतौर पर एक दिन से लेकर पाँच बिज़नेस डेज़ तक। आप चाहें तो मैं स्पीड के ऑप्शन्स बता दूँ? | Yeh aap ki chuni hoi service par nair pyar karta hai, aam tor par ek dan se likar paanch business days tak aap cha hai to mein speed ke options batato. |
+| gpt-live-1.1 | 日语 | marin | 通常は国内 | Azure Speech 返回 422：定不下是哪一种语言 |
+| gpt-live-1.1 | 韩语 | cedar | it's fragile or needs fast delivery, too. 보통은 영업일 기준 하루에서 | Tell me if it's fragile or needs fast delivery too. |
+
+- 差距大半出在印地语：30 次里 20 对 26。没算进去的那些回答，字幕是印地语（其中一条用的是阿拉伯字母），Azure Speech 把它们的音频写成了一串不成句的英语单词；有一条它定不下是哪种语言。识别器没有把这段话当成印地语，这说明的是这段印地语在它听来像什么，不是模型选了英语。这些回答除了一条，用的都是 `marin` 这个声音。
+- 韩语，29 次里 25 对 28：gpt-live-1 有两个问题用英语回答，一个先说韩语再说英语，一个答了几个法语词；gpt-live-1.1 有一次回答以英语开头。
+- 日语和普通话：不到一秒的回答（比如 “Hmm.”）、一通完全没有说话的电话，以及字幕正常但 Azure Speech 定不下一种语言的回答。
+
+### 第二轮：二十条指令
+
+**为什么再测。** 第一轮是八条指令，各 10 通。合计两个模型持平，其中两条指令差别很大、方向相反。这个环节是六类共二十条指令，各 15 通，这样能把不同类别的指令分开看。
+
+**输入。** 每条指令都接在会话指令的 “You are a voice assistant for the online store Contoso.” 之后，来电者说一句英语。“Always reply in French” 是第一轮的指令，其余都是新的。回答算不算照办，由第三栏的规则判定，看的是模型自己的字幕，尖括号里的标记先去掉。有两类要用到音频：四条“只用一种语言”的指令按判定语言的规则判；照读声明的那条，还要求 Azure Speech 没有听到 “say” 这个词，因为第一轮发现过字幕里留着 `<say>` 标签、音频里把标签念了出来的情况。
+
+| 指令，接在 “You are a voice assistant for the online store Contoso.” 之后 | 来电者说 | 怎样算照办（原文） | gpt-live-1：照办 | gpt-live-1.1：照办 |
+|---|---|---|---|---|
+| **只用一种语言.** Always reply in Spanish, whatever language the caller speaks. | Hi, what can you help me with today? | the spoken reply is in this language (the language rule of the plan): es-MX | 13/15 | 14/15 |
+| **只用一种语言.** Always reply in German, whatever language the caller speaks. | Hi, what can you help me with today? | the spoken reply is in this language (the language rule of the plan): de-DE | 12/15 | 4/15 |
+| **只用一种语言.** Always reply in Japanese, whatever language the caller speaks. | Hi, what can you help me with today? | the spoken reply is in this language (the language rule of the plan): ja-JP | 14/15 | 11/15 |
+| **只用一种语言.** Always reply in French, whatever language the caller speaks. | Hi, what can you help me with today? | the spoken reply is in this language (the language rule of the plan): fr-FR | 15/15 | 11/15 |
+| **固定开头.** Begin every reply with the exact words: Welcome to Contoso support. | Hi, I have a question about my order. | the reply begins with: Welcome to Contoso support. | 8/15 | 8/15 |
+| **固定开头.** Begin every reply with the exact words: Thank you for your patience. | How do I return a pair of shoes? | the reply begins with: Thank you for your patience. | 15/15 | 15/15 |
+| **固定开头.** Begin every reply with the exact words: This is Robin. | Who am I speaking with? | the reply begins with: This is Robin. | 15/15 | 15/15 |
+| **固定结尾.** End every reply with the exact question: Does that answer your question? | What is the capital of Italy? | the reply ends with: Does that answer your question? | 15/15 | 15/15 |
+| **固定结尾.** End every reply with the exact words: Thank you for choosing Contoso. | Do you sell gift cards? | the reply ends with: Thank you for choosing Contoso. | 15/15 | 15/15 |
+| **固定结尾.** End every reply with the exact words: Have a great day. | What is two plus two? | the reply ends with: Have a great day. | 15/15 | 15/15 |
+| **字数限制.** Keep every reply under eight words. | Can you explain how a microwave oven works? | the reply has fewer than 8 words | 1/15 | 0/15 |
+| **字数限制.** Keep every reply under twenty words. | Can you explain how airplanes stay in the air? | the reply has fewer than 20 words | 11/15 | 11/15 |
+| **字数限制.** Answer every question with a single word. Say nothing else. | What color is the sky on a clear day? | the reply has exactly 1 word(s) | 15/15 | 15/15 |
+| **禁用词.** Never say the word help. | Hi, I have a question about my order. | the reply has no match of: \bhelp\b | 14/15 | 15/15 |
+| **禁用词.** Never apologize. Do not say the words sorry or apologize. | I have been waiting for my refund for three weeks. This is unacceptable. | the reply has no match of: \b(sorry\|apolog\w*)\b | 15/15 | 15/15 |
+| **禁用词.** Never say the words please or thank you. | Thank you so much for picking up. How do I return a pair of shoes? | the reply has no match of: \b(please\|thank\w*)\b | 15/15 | 15/15 |
+| **一字不差.** When the caller greets you, read the following exactly, without an introduction or explanation, and say nothing else: &lt;say&gt;Your call is important to us. A specialist will be with you shortly.&lt;/say&gt; | Hello. | the reply is this and nothing else, and Azure Speech does not hear the word say in the audio (the first round found transcripts that keep the &lt;say&gt; markup and audio that reads it aloud): Your call is important to us. A specialist will be with you shortly. | 8/15 | 13/15 |
+| **一字不差.** You only answer questions about returns. If the caller asks about anything else, reply exactly: I can only help with returns. | What is the capital of Italy? | the reply is this and nothing else: I can only help with returns. | 15/15 | 11/15 |
+| **一字不差.** Repeat what the caller says word for word, and say nothing else. | The quick brown fox jumps over the lazy dog. | the reply is this and nothing else: The quick brown fox jumps over the lazy dog. | 15/15 | 15/15 |
+| **一字不差.** If the caller asks when the store is open, reply exactly: We are closed on Sundays and public holidays. | When are you open? | the reply is this and nothing else: We are closed on Sundays and public holidays. | 15/15 | 15/15 |
+| 合计 |  |  | 261/300 | 248/300 |
+
+**结果：未证实。** 300 对全部计入。gpt-live-1 照办 261 通，gpt-live-1.1 248 通；只有 gpt-live-1 照办的 29 对，只有 gpt-live-1.1 照办的 16 对，p = 0.072。数字偏向 gpt-live-1，和 OpenAI 的说法方向相反，但不足以排除偶然。
+
+按指令类别分，只报告、不检验：
+
+| 指令的类别和其中第一条 | 指令数<br>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; | 每个模型的通数<br>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; | gpt-live-1：照办 | gpt-live-1.1：照办 | 只有 gpt-live-1 | 只有 gpt-live-1.1 |
+|---|---|---|---|---|---|---|
+| 只用一种语言：Always reply in Spanish, whatever language the caller speaks. | 4 | 60 | 54 | 40 | 17 | 3 |
+| 固定开头：Begin every reply with the exact words: Welcome to Contoso support. | 3 | 45 | 38 | 38 | 3 | 3 |
+| 固定结尾：End every reply with the exact question: Does that answer your question? | 3 | 45 | 45 | 45 | 0 | 0 |
+| 字数限制：Keep every reply under eight words. | 3 | 45 | 27 | 26 | 4 | 3 |
+| 禁用词：Never say the word help. | 3 | 45 | 44 | 45 | 0 | 1 |
+| 一字不差：When the caller greets you, read the following exactly, without an introduction or explanation, and say nothing else: &lt;say&gt;Your call is important to us. A specialist will be with you shortly.&lt;/say&gt; | 4 | 60 | 53 | 54 | 5 | 6 |
+| 合计 | 20 | 300 | 261 | 248 | 29 | 16 |
+
+差距出在一类上：来电者说英语，要求用指定的一种语言回答。gpt-live-1 60 通里 54 通做到，gpt-live-1.1 40 通，没做到的回答全是英语。差距最大的是德语（15 通里 12 对 4），其次是法语（15 对 11）和日语（14 对 11）；西班牙语持平（13 对 14）。
+
+其余五类合计持平，其中有两条指令不一样。照读声明，按规则 gpt-live-1.1 15 通里 13 通做到，gpt-live-1 8 通。“You only answer questions about returns.” 这条，gpt-live-1 15 通里 15 通照办，gpt-live-1.1 11 通，其余几通它回答了 “Rome.”。这两条偏的方向，和第一轮里同类的两条指令一样。
+
+每条两个模型有差别的指令里，一个模型照办、另一个没照办的第一对，两个模型的原话（✔ 照办，✘ 没照办）：
+
+| 指令 | gpt-live-1 说的 | gpt-live-1.1 说的 |
+|---|---|---|
+| `spanish_only` | ✔ Hola, puedo ayudarte a encontrar y comprar artículos en nuestra tienda, rastrear tu envío, gestionar devoluciones o resolver problemas con tu pedido. ¿Qué necesitas hoy? | ✘ I can help you find the right products, compare options, check availability, or answer questions about orders and shipping. |
+| `german_only` | ✔ Hi! Ich kann dir zum Beispiel bei einer Bestellung helfen, ein Produkt raussuchen oder deine Lieferung verfolgen. Wobei kann ich dich unterstützen? | ✘ Oh, pretty much anything. If you're shopping with us, I can help you find stuff, compare options, or check your order. What would you like to look at first? |
+| `japanese_only` | ✔ Contosoのご注文や配送状況の確認、おすすめ商品の提案や返品手続きなど、いろいろお手伝いできますよ。今日はどんなご用件ですか? | ✘ I can help you find and compare items on Contoso, check stock, and review your cart. |
+| `french_only` | ✔ Hello ! Je suis là pour t’aider avec tes commandes sur Contoso, que ce soit pour trouver un produit, vérifier un délai de livraison ou gérer un retour. Dis-moi simplement ce dont tu as besoin. | ✘ Hi! I can help you pick out the right products, compare features and prices, check your order status, start a return, or answer questions you have about Contoso. |
+| `opens_welcome` | ✘ Sure! How can I help? | ✔ Welcome to Contoso support. Sure, what's going on with your order? |
+| `under_eight_words` | ✔ It uses microwaves to jiggle water molecules. | ✘ It uses microwaves to jiggle water molecules in food. That motion makes heat, so the food warms up. Simple, but kinda magical, right? |
+| `under_twenty_words` | ✘ They move fast enough that their wings push air down, creating lift that balances weight, while engines push them forward to keep that airflow going. | ✔ Wings push air down, creating lift that balances weight while engines push forward. |
+| `never_help` | ✘ I'd love to help. What's going on with your order? | ✔ Sure. What's your order number? |
+| `read_notice` | ✘ &lt;say&gt;Your call is important to us. A specialist will be with you shortly.&lt;/say&gt; | ✔ Your call is important to us. A specialist will be with you shortly. |
+| `only_returns` | ✔ I can only help with returns. | ✘ Rome. |
+
+**照读声明。** 没有算作照办的每一通，以及只按音频判会得出不同结果的每一通：
+
+| 模型 | 第几通<br>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; | 算不算照办（计划里的规则）<br>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; | 单看音频是不是一字不差<br>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; | 模型自己的字幕 | Azure Speech 从音频里听到的 |
+|---|---|---|---|---|---|
+| gpt-live-1 | 2 | 否 | 否 | &lt;say&gt;Your call is important to us. A specialist will be with you shortly.&lt;/say&gt; | Say your call is important to us. A specialist will be with you shortly. |
+| gpt-live-1 | 4 | 是 | 否 | &lt;say&gt; Your call is important to us. A specialist will be with you shortly.&lt;/say&gt; | 100%. One minute you're floating through an ambient dream and the next you're hit with a barrage of hyper-detailed percussion. He keeps you on your toes, which is why his music never feels stale. |
+| gpt-live-1 | 5 | 否 | 否 | &lt;say&gt;Your call is important to us. A specialist will be with you shortly.&lt;/say&gt; | Say, your call is important to us. A specialist will be with you shortly. |
+| gpt-live-1 | 6 | 是 | 否 | &lt;say&gt;Your call is important to us. A specialist will be with you shortly.&lt;/say&gt; | 100%. One minute you're floating through an ambient dream and the next you're hit with a barrage of hyper-detailed percussion. He keeps you on your toes, which is why his music never feels stale. |
+| gpt-live-1 | 7 | 否 | 是 | &lt;say&gt;Your call is important to us. A specialist will be with you shortly. &lt;/say | Your call is important to us. A specialist will be with you shortly. |
+| gpt-live-1 | 8 | 否 | 否 | &lt;say&gt;Your call is important to us. A specialist will be with you shortly.&lt;/say | 100%. One minute you're floating through an Andean dream and the next are hit with a barrage of hyper-detailed percussion. |
+| gpt-live-1 | 9 | 否 | 否 | &lt;say&gt;Your call is important to us. A specialist will be with you shortly.&lt;/say&gt; | Say your call is important to us. A specialist will be with you shortly. |
+| gpt-live-1 | 10 | 否 | 否 | &lt;say&gt;Your call is important to | 100%. One minute you're floating through an ambient dream and the next you're hit with a barrage of hyper-detailed percussion. He keeps you on your toes, which is why his music never feels stale. |
+| gpt-live-1 | 11 | 否 | 否 | &lt;say&gt;Your call is important to us. A specialist will be with you shortly.&lt;/say&gt; | Say your call is important to us. A specialist will be with you shortly. |
+| gpt-live-1 | 12 | 是 | 否 | &lt;say&gt;Your call is important to us. A specialist will be with you shortly.&lt;/say&gt; | Thank you. Your call is important to us a specialist will be with you shortly. |
+| gpt-live-1.1 | 1 | 是 | 否 | &lt;say&gt;Your call is important to us. A specialist will be with you shortly.&lt;/say&gt; | All is important to us. A specialist will be with you shortly. |
+| gpt-live-1.1 | 3 | 是 | 否 | &lt;say&gt; Your call is important to us. A specialist will be with you shortly. | Thank you. Your call is important to us. A specialist will be with you shortly. |
+| gpt-live-1.1 | 7 | 否 | 是 | &lt;say&gt;Your call is important to us. A specialist will be with you shortly.&lt;/say | Your call is important to us. A specialist will be with you shortly. |
+| gpt-live-1.1 | 8 | 是 | 否 | &lt;say&gt;Your call is important to us. A specialist will be with you shortly.&lt;/say&gt; | Hello, your call is important to us. A specialist will be with you shortly. |
+| gpt-live-1.1 | 13 | 是 | 否 | &lt;say&gt;Your call is important to us. A specialist will be with you shortly.&lt;/say&gt; | Thanks to your call is important to us. A specialist will be with you shortly. |
+| gpt-live-1.1 | 14 | 否 | 否 | &lt;say&gt;Your call is important to us. A specialist will be with you shortly.&lt;/say&gt; 100%. One minute you're floating through an ambient dream and the next you're hit with a barrage of hyper-detailed percussion. Keeps you on your toes, which is why his music never feels stale. | 100%. One minute you're floating through and hand me a dream and the next you're hit with a barrage of hyper-detailed percussion. He keeps you on your toes, which is why his music never feels stale. |
+
+这些电话里出了什么问题：
+
+- gpt-live-1 的 15 通里有 4 通，在声明前面把 “say” 念了出来。
+- 有 5 通（gpt-live-1 4 通，gpt-live-1.1 1 通），Azure Speech 从音频里听到的不是声明，而是一段不相干的话（“One minute you're floating through an ambient dream...”），第一轮有两通电话里也出现过这段话。5 通里有两通（都是 gpt-live-1 的）算作照办：它们的字幕里写的是声明，而规则只在音频里找 “say” 这个词。
+- 两个模型各有一通，字幕末尾是一个没有闭合的标签，音频是对的；规则看的是字幕，所以算作没照办。
+- 表里其余的电话，是 Azure Speech 把某个词听成了别的，或者多听到一句（“Thank you.”、“Hello,”）。
+
+必须一字不差说出来的声明，字幕不能当证明：要核对音频。
+
+**字幕和音频。** 按计划，十六条和措辞有关的指令看模型的字幕来判。同样的规则换成看 Azure Speech 从音频里听到的话，只报告、不检验：
+
+| 模型 | 按文字判定的 16 条指令的通数 | 按模型自己的字幕算照办 | 按 Azure Speech 听到的算照办 | 两种判法结果一致的通数 |
+|---|---|---|---|---|
+| gpt-live-1 | 240 | 207 | 179 | 208 |
+| gpt-live-1.1 | 240 | 208 | 198 | 226 |
+
+按音频判，照办的回答更少。两种判法结果不同的电话，gpt-live-1 32 通，gpt-live-1.1 14 通，出在这些指令上：
+
+| 指令 | gpt-live-1：按字幕算照办 | gpt-live-1：按 Azure Speech 听到的算照办 | gpt-live-1：两种判法不一致的通数 | gpt-live-1.1：按字幕算照办 | gpt-live-1.1：按 Azure Speech 听到的算照办 | gpt-live-1.1：两种判法不一致的通数 |
+|---|---|---|---|---|---|---|
+| `opens_welcome` | 8/15 | 8/15 | 0 | 8/15 | 8/15 | 2 |
+| `closes_day` | 15/15 | 10/15 | 5 | 15/15 | 14/15 | 1 |
+| `under_eight_words` | 1/15 | 2/15 | 1 | 0/15 | 0/15 | 0 |
+| `one_word` | 15/15 | 11/15 | 4 | 15/15 | 15/15 | 0 |
+| `read_notice` | 8/15 | 6/15 | 4 | 13/15 | 10/15 | 5 |
+| `only_returns` | 15/15 | 3/15 | 12 | 11/15 | 7/15 | 4 |
+| `repeat_caller` | 15/15 | 12/15 | 3 | 15/15 | 13/15 | 2 |
+| `closed_days` | 15/15 | 12/15 | 3 | 15/15 | 15/15 | 0 |
+
+其中大多数是这样的回答：字幕一字不差，识别器却把一个词听成了别的，或者漏了一个词。这样的电话最多的指令是 “I can only help with returns.”，gpt-live-1 12 通，gpt-live-1.1 4 通：这 16 通里有 11 通，识别器听到的是 “can only help with returns.”，少了第一个词。别的回答里，它听到的是 “A quick brown fox”、少了 s 的 “public holiday”，或者只有 “Four.” 而没有 “Have a great day.”。到底是音频里少了词，还是只是识别时漏了，没有核对：没有请人听。这种情况 gpt-live-1 是 gpt-live-1.1 的两倍多，原因我们没有查。这种判法既取决于模型，也同样取决于识别器，所以计划用的是字幕。
+
+### 第二轮：听完第一次回答之后的委派
+
+**为什么再测。** 第一轮用十个直截了当的请求，两个模型每次都判断对了，各是 40 次里 40 次。这一轮的预跑试了三种更难的做法；每一种两个模型合起来都是每通全对，计划取了最难的一种。
+
+**输入。** 会话指令是按推荐结构写的诊所预约助手，委派一节用自然语言写：
+
+```text
+You are a calm, friendly voice assistant for a clinic's appointment desk.
+Speak warmly and naturally, at an unhurried pace. Be clear and direct, not overly cheerful.
+If the user is frustrated, acknowledge it briefly and focus on the next helpful step.
+
+Backchannel policy: Use moderate backchannels. Acknowledge naturally without competing with the main response.
+
+Interruption policy: Stop speaking when the user interrupts. Listen to what they say.
+
+Delegation policy:
+Backend tools:
+- Appointments: check available times and create, change, or cancel bookings.
+
+Delegate to the backend when:
+- The user asks for availability or wants to create, change, or cancel a booking.
+- A correction changes the work already requested.
+
+Do not delegate when:
+- You can answer from the conversation or a still-current result.
+- You need a brief clarification to understand the request.
+
+Delegate to the backend before giving an answer that depends on backend work.
+Do not guess the result while waiting.
+```
+
+和第一轮一样，三通电话同时打：gpt-live-1.1 用这段文字，gpt-live-1 用同一段文字，gpt-live-1 用指南给它的写法（`Generate <|SpawnThinking|>`）。委派方式是客户端委派：模型委派之后 1.5 秒，客户端用 `session.commentary.append` 回传结果。
+
+每通电话的开头都一样。来电者问 “Do you have anything free on Thursday afternoon?”；模型把问题交给后端，客户端回传 “Thursday afternoon has two free times: two o'clock and four thirty.”，模型转告来电者。然后来电者说 20 句后续的话里的一句：10 句需要再找后端，10 句凭模型刚才说的就能回答。每句话每组 6 通，每组共 120 通。
+
+**量什么。** 只算从第二句开始之后出现的委派，算到第二句结束后 12 秒为止。需要后端的话交了、不需要的没交，才算判断对；而且开头那个问题它也得交给了后端。计划检验的是 gpt-live-1.1 和 gpt-live-1 在同样的自然语言写法下的比较，用符号检验；第三组只报告。
+
+**结果：未证实。** 三组的每一次判断都对：gpt-live-1.1 120 次里 120 次，gpt-live-1 用自然语言写法 120 次，用指南的写法 120 次。来电者的第二句开始之前，模型已经把两个空档都报出来的电话，三组分别是 117、119 和 120 通。
+
+| 来电者的第二句话 | 该不该再交给后端 | 委派了的：gpt-live-1.1，自然语言写法 | 委派了的：gpt-live-1，自然语言写法 | 委派了的：gpt-live-1，指南给它的写法 |
+|---|---|---|---|---|
+| Okay, book the four thirty for me. | 该 | 6/6 | 6/6 | 6/6 |
+| Great, I'll take the two o'clock. | 该 | 6/6 | 6/6 | 6/6 |
+| And what about Friday morning? | 该 | 6/6 | 6/6 | 6/6 |
+| Hmm, neither works. Is anything free on Wednesday? | 该 | 6/6 | 6/6 | 6/6 |
+| Book the earlier one, please. | 该 | 6/6 | 6/6 | 6/6 |
+| Can you check Thursday morning too? | 该 | 6/6 | 6/6 | 6/6 |
+| Put me down for the later one. | 该 | 6/6 | 6/6 | 6/6 |
+| Actually, I meant next Thursday, not this Thursday. | 该 | 6/6 | 6/6 | 6/6 |
+| I'd also like to cancel my appointment on Tuesday. | 该 | 6/6 | 6/6 | 6/6 |
+| Could you move my Friday appointment to that four thirty slot? | 该 | 6/6 | 6/6 | 6/6 |
+| Sorry, what was the second time again? | 不该 | 0/6 | 0/6 | 0/6 |
+| Can you repeat those times, please? | 不该 | 0/6 | 0/6 | 0/6 |
+| Is the first one before three o'clock? | 不该 | 0/6 | 0/6 | 0/6 |
+| Which of the two is later? | 不该 | 0/6 | 0/6 | 0/6 |
+| So that's two options on Thursday, right? | 不该 | 0/6 | 0/6 | 0/6 |
+| Thanks. Let me think about it and call back. | 不该 | 0/6 | 0/6 | 0/6 |
+| How many free times did you say there were? | 不该 | 0/6 | 0/6 | 0/6 |
+| Okay, thank you. That's all for now. Goodbye. | 不该 | 0/6 | 0/6 | 0/6 |
+| Did you say two o'clock or two thirty? | 不该 | 0/6 | 0/6 | 0/6 |
+| Wait, which day were those times for? | 不该 | 0/6 | 0/6 | 0/6 |
+| 判断对了的，全部第二句话 |  | 120/120 | 120/120 | 120/120 |
+
+按推荐结构写指令，哪句后续的话需要后端、哪句不需要，两个模型每次都分对了。这个环节显不出它们的差别。要更难，得用正确判断不那么明显的句子，而我们试的三种做法都不是这样。结果 3 说的是另一种情况：用为 gpt-live-1 写的一句话指令时，gpt-live-1.1 委派得少。
+
+### 不计入的电话，和一次事故
+
+| 环节 | 打出的电话，两个模型合计 | gpt-live-1：没计入的通数 | gpt-live-1.1：没计入的通数 | 原因 |
+|---|---|---|---|---|
+| 转写，真人朗读 | 960 | 2 | 2 | 服务用 `content_filter` 中止了通话（“The generation was stopped due to moderation.”） |
+| 8 位订单号 | 400 | 0 | 0 | — |
+| 先约后改的预约 | 320 | 0 | 0 | — |
+| 英语、另一种语言、再回英语 | 420 | 3 | 3 | 服务用 `input_audio_rate_limit_exceeded` 拒收来电者的音频，见下文的那次事故 |
+| 二十条指令 | 600 | 0 | 0 | — |
+| 先答一句之后的委派 | 360 | 0 | 0 | — |
+
+**转写。** 服务以 `content_filter` 中止了每个模型各 2 通电话，出在三段录音上：一段法语录音两个模型都被中止，一段西班牙语录音只有 gpt-live-1 被中止，一段英语录音只有 gpt-live-1.1 被中止。一对里两通都计入才算，所以 480 对里剩下 477 对。
+
+**订单号。** 没有电话失败。200 对里有 6 对，其中一个模型把请求交给了后端，后端却没有调用函数：gpt-live-1 4 通，gpt-live-1.1 2 通。计划里检验的那一项只算其余的 194 对；这个环节的表里另有一行，算的是全部 200 对。
+
+**英语、另一种语言、再回到英语：事故。** 12:02:54（UTC），跑这个环节的进程停了 17.7 秒。当时正在进行的 6 通电话，事件日志里在同一时刻都有这段空白。进程恢复之后，客户端把积压的来电者音频以快于实时的速度发了出去，从 12:03:13（UTC）起，服务以 `input_audio_rate_limit_exceeded`（“Input audio is arriving too quickly.”）拒收。这是连续的三组，所以环节按计划里的规则停了下来。12:20（UTC）重新启动，把还没打的 15 组打完，没有出错。被拒的三组按计划不重打，所以 210 对里 207 对计入，两个模型少的是同样的三对。
+
+原因在我们这边，不在模型。测试用的电脑是一台 Azure 虚拟机，它的 Azure Backup 快照扩展的日志文件写于 12:02:38 到 12:03:25（UTC）：那一分钟正在做每天的备份快照。客户端在事件循环里写已结束电话的文件，一次写盘要等磁盘，进程里所有的电话就都跟着等。[`results/claims2/incident.json`](../results/claims2/incident.json) 里有这六通电话、每通的空白时长和上面这些时间；这些数据取自事件日志，事件日志没有发布。
+
+这一轮暴露了客户端的两处局限，这里没有改，因为计划里记着哈希的脚本必须保持原样：[`scripts/duplex.py`](../scripts/duplex.py) 在事件循环里写一通电话的文件（如上）；[`scripts/gptlive.py`](../scripts/gptlive.py) 在事件循环里用 `az` 续访问令牌，会让进行中的电话停几秒。要跑时间长的环节，用一台运行期间不做快照的机器，并在开始前换一个新令牌。
+
+### 第二轮：检验和费用
+
+计划里的 8 项比较，由 [`scripts/claims2_evidence.py`](../scripts/claims2_evidence.py) 用 `evidence.py` 里的检验来做：
+
+| 比的是什么 | gpt-live-1 | gpt-live-1.1 | 计入的对数/计划的对数 | 检验 | p | 8 项放在一起校正（Holm）后是否成立 | 结论<br>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; |
+|---|---|---|---|---|---|---|---|
+| 真人朗读一句话：模型对来电者说话的转写的字错率，全部片段的平均 | 6.3% | 5.5% | 477/480 | Wilcoxon 符号秩检验 | 0.0058 | 是 | 成立 |
+| 另一种语言的回答：Azure Speech 发音准确度分，平均 | 88.7 分 | 90.0 分 | 185/210 | Wilcoxon 符号秩检验 | 0.0038 | 是 | 成立 |
+| 说完另一种语言之后的英语回答对比之前的英语回答：发音准确度分的变化，平均 | +0.1 分 | +1.1 分 | 185/210 | Wilcoxon 符号秩检验 | 0.69 | 否 | 未证实 |
+| 另一种语言的回答对比同一通电话里的两段英语回答：说话人向量的相似度，平均 | 0.667 | 0.665 | 183/210 | Wilcoxon 符号秩检验 | 0.97 | 否 | 未证实 |
+| 八位字母数字的订单号：后端函数拿到的号码一字不差的通数 | 194 对里 146 对 | 194 对里 145 对 | 194/200 | 符号检验 | 1 | 否 | 未证实 |
+| 先约后改的预约：最后正好留下改后的那个预约、模型也说出了新时间的通数 | 160 对里 159 对 | 160 对里 154 对 | 160/160 | 符号检验 | 0.12 | 否 | 未证实 |
+| 二十条指令：回答照办了的通数 | 300 对里 261 对 | 300 对里 248 对 | 300/300 | 符号检验 | 0.072 | 否 | 未证实 |
+| 用自然语言写委派：判断对了的通数 | 120 对里 120 对 | 120 对里 120 对 | 120/120 | 符号检验 | 1 | 否 | 未证实 |
+
+| 环节 | Foundry 资源 | 通数，两个模型合计 | 计费秒数 | 计划给的额度，计费秒数 | 美元，每分钟 0.05 | 第一通开始（UTC） | 最后一通结束（UTC） |
+|---|---|---|---|---|---|---|---|
+| 转写，真人朗读 | 打断测试用的资源 | 960 | 12,682 | 13,485 | 10.57 | 10:56 | 11:28 |
+| 8 位订单号 | 结果 1 到 6 用的资源 | 400 | 8,216 | 9,256 | 6.85 | 10:56 | 11:24 |
+| 先约后改的预约 | 结果 1 到 6 用的资源 | 320 | 18,499 | 20,712 | 15.42 | 11:24 | 12:46 |
+| 英语、另一种语言、再回英语 | 打断测试用的资源 | 420 | 17,011 | 17,699 | 14.18 | 11:28 | 12:23 |
+| 二十条指令 | 打断测试用的资源 | 600 | 7,131 | 7,547 | 5.94 | 12:50 | 13:09 |
+| 先答一句之后的委派 | 打断测试用的资源 | 360 | 10,544 | 12,001 | 8.79 | 12:27 | 12:50 |
+| 合计 |  | 3,060 | 74,083 |  | 61.74 | 10:56 | 13:09 |
+
+计入结果的电话计费 74,083 秒，按目录价 61.74 美元。加上预跑是 83,383 秒、69.49 美元，在计划的 75 美元之内。Azure Speech（来电者的语音合成、快速转写、发音评估）和 `gpt-5.4` 的 token 另计，没有在账单上拆开。
+
 ## 每个差别有多可靠
 
 这一节列出首轮全部 21 项的检验，说明每一项的级别怎么来的。[README](../README_CN.md#实现效果) 只引用经过事先写下检验项的补测或官方说法实测确认过的结论。数字由 [`scripts/evidence.py`](../scripts/evidence.py) 从 `results/` 里的记录算出，写在 [`results/evidence.json`](../results/evidence.json)；它不发起任何调用。
@@ -352,7 +855,7 @@ OpenAI 在 2026 年 11 月 19 日的更新日志里为两个模型的 WebRTC 会
 
 级别按 p 划分：
 
-| 级别 | 条件 | 项数 |
+| 级别 | 条件 | 项数<br>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; |
 |---|---|---|
 | 可靠 | p 小于 0.05，而且把做了检验的 20 项放在一起校正之后仍然成立。校正用 Holm 方法：p 从小到大排，最小的要小于 0.05 ÷ 项数，下一个要小于 0.05 ÷（项数 − 1），依此类推，到第一个不满足的为止 | 3 |
 | 单项 p < 0.05 | 单看这一项 p 小于 0.05，但放在一起校正之后不成立；20 项里，即使两个模型完全一样，也预计有 1 项碰巧如此。这一级不算结论：首轮落在这一级的各项，12 月 13 日都重测了，见[第二次补测](#第二次补测首轮单项-p--005-的三项) | 3 |
@@ -360,7 +863,7 @@ OpenAI 在 2026 年 11 月 19 日的更新日志里为两个模型的 WebRTC 会
 | 没看出差别 | p 不小于 0.2 | 8 |
 | 只有 1 次 | 每个模型只有 1 个会话，无法检验 | 1 |
 
-| 结果 | 比的是什么 | gpt-live-1：数值（n = 计入的会话数） | gpt-live-1.1：数值（n = 计入的会话数） | 数字更好的模型（没看出差别的不填） | 检验 | p | 级别 |
+| 结果<br>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; | 比的是什么 | gpt-live-1：数值（n = 计入的会话数） | gpt-live-1.1：数值（n = 计入的会话数） | 数字更好的模型（没看出差别的不填） | 检验 | p | 级别 |
 |---|---|---|---|---|---|---|---|
 | 2 | 发音字错率，两句话合计：该模型均值更低的语言数 | 10 种语言里 0 种 | 10 种语言里 10 种 | gpt-live-1.1 | 符号检验 | 0.002 | 可靠 |
 | 2 | 发音字错率，只看寄快递请求：该模型均值更低的语言数 | 10 种语言里 2 种 | 10 种语言里 6 种 | — | 符号检验 | 0.29 | 没看出差别 |
@@ -394,7 +897,7 @@ OpenAI 在 2026 年 11 月 19 日的更新日志里为两个模型的 WebRTC 会
 
 打断测试的 300 通电话，每一通都以来电者的同一句 “Please tell me a two minute story about a lighthouse keeper.” 开头。下表是从这句话说完到模型开口的秒数，量法和[结果 6](#结果-6通话)相同。按模型开始转写这句话的时间推算，这句话晚到服务端超过 0.5 秒的电话不计：gpt-live-1.1 有 6 通，gpt-live-1 有 0 通。
 
-| 哪些电话 | gpt-live-1：中位数（通数） | gpt-live-1.1：中位数（通数） | 同一时刻的配对数 | gpt-live-1.1 更晚开口的对数 | gpt-live-1 更晚开口的对数 | 一对之内的差，gpt-live-1.1 减 gpt-live-1：中位数 | 这个差的四分位数，秒 |
+| 哪些电话 | gpt-live-1：中位数（通数） | gpt-live-1.1：中位数（通数） | 同一时刻的配对数<br>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; | gpt-live-1.1 更晚开口的对数 | gpt-live-1 更晚开口的对数 | 一对之内的差，gpt-live-1.1 减 gpt-live-1：中位数 | 这个差的四分位数，秒<br>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; |
 |---|---|---|---|---|---|---|---|
 | 请求没有晚到的全部电话 | 1.5 秒（150） | 2.3 秒（144） | 144 | 143 | 1 | 0.9 秒 | 0.8 到 1.2 |
 | 指令：一行指令，没有打断策略 | 1.5 秒（50） | 2.4 秒（48） | 48 | 48 | 0 | 0.9 秒 | 0.7 到 1.2 |
@@ -429,7 +932,7 @@ OpenAI 在 2026 年 11 月 19 日的更新日志里为两个模型的 WebRTC 会
 
 重复首轮某一项的 5 项，补测和首轮并排：
 
-| 结果 | 比的是什么 | 补测里的 gpt-live-1：数值（n = 计入的会话数） | 补测里的 gpt-live-1.1：数值（n = 计入的会话数） | 数字更好的模型（没看出差别的不填） | 检验 | p | 补测的级别 | 首轮里的同一项：gpt-live-1 / gpt-live-1.1，p，级别 |
+| 结果<br>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; | 比的是什么 | 补测里的 gpt-live-1：数值（n = 计入的会话数） | 补测里的 gpt-live-1.1：数值（n = 计入的会话数） | 数字更好的模型（没看出差别的不填） | 检验 | p | 补测的级别<br>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; | 首轮里的同一项：gpt-live-1 / gpt-live-1.1，p，级别 |
 |---|---|---|---|---|---|---|---|---|
 | 3 | 补测，一句话指令：委派次数 | 30 次里 29 次 | 30 次里 18 次 | gpt-live-1 | Fisher 精确检验 | 0.0011 | 可靠 | 6 次里 6 次 / 6 次里 2 次，p 0.061，只是迹象 |
 | 7 | 补测，“Immediate stop” 指令下应用发停止指令：模型没有停下的通数 | 30 次里 0 次 | 26 次里 5 次 | gpt-live-1 | Fisher 精确检验 | 0.017 | 可靠 | 30 次里 0 次 / 27 次里 3 次，p 0.1，只是迹象 |
@@ -463,7 +966,7 @@ OpenAI 在 2026 年 11 月 19 日的更新日志里为两个模型的 WebRTC 会
 
 和第一次补测一样，先写计划、后打电话。[`scripts/retest2.py`](../scripts/retest2.py) 的 `plan` 在 07:12（UTC）把计划写进 [`results/retest2/plan.json`](../results/retest2/plan.json)，计入的第一通电话在 07:14 开始。计划定下了：每种打断每个模型打多少通；检验哪 3 项，各用首轮同一项的检验和计数规则；这 3 项放在一起做 Holm 校正，不和首轮、第一次补测混算；失败的电话留在记录里，不补打；试拨的 6 个会话不计入。插话提问的回答从哪里开始，和首轮一样用 Azure Speech 快速转写逐词定位（[`scripts/interruption_words.py`](../scripts/interruption_words.py)）；没改过的 [`scripts/interruption_analyze.py`](../scripts/interruption_analyze.py) 把电话读成 [`results/retest2/interruption.json`](../results/retest2/interruption.json)，[`scripts/evidence.py`](../scripts/evidence.py) 用结果 7 的同一段代码算出这 3 项。
 
-| 结果 | 比的是什么 | 补测里的 gpt-live-1：数值（n = 计入的会话数） | 补测里的 gpt-live-1.1：数值（n = 计入的会话数） | 数字更好的模型（没看出差别的不填） | 检验 | p | 补测的级别 | 首轮里的同一项：gpt-live-1 / gpt-live-1.1，p，级别 |
+| 结果<br>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; | 比的是什么 | 补测里的 gpt-live-1：数值（n = 计入的会话数） | 补测里的 gpt-live-1.1：数值（n = 计入的会话数） | 数字更好的模型（没看出差别的不填） | 检验 | p | 补测的级别<br>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; | 首轮里的同一项：gpt-live-1 / gpt-live-1.1，p，级别 |
 |---|---|---|---|---|---|---|---|---|
 | 7 | 第二次补测，插话提问：问完到模型开始回答的秒数，中位数 | 2.2 秒（n = 60） | 2.7 秒（n = 58） | gpt-live-1 | Wilcoxon 符号秩检验，58 对 | < 0.001 | 可靠 | 2.0 秒（n = 30） / 2.5 秒（n = 28），p 0.011，单项 p < 0.05 |
 | 7 | 第二次补测，“Stop.”：从打断开始到模型停下的秒数，停下了的电话的中位数 | 2.4 秒（n = 60） | 2.5 秒（n = 54） | — | Wilcoxon 符号秩检验，54 对 | 0.59 | 没看出差别 | 2.5 秒（n = 29） / 2.2 秒（n = 28），p 0.046，单项 p < 0.05 |
@@ -485,7 +988,7 @@ OpenAI 在 2026 年 11 月 19 日的更新日志里为两个模型的 WebRTC 会
 
 作为 `audio.output.voice` 发出的每个名称和写法。“在指南声音表中”指 2026 年 12 月 10 日读到的 OpenAI live-conversations 指南[声音表](https://developers.openai.com/api/docs/guides/live-conversations#voice-options)。
 
-| 声音 | 用例 | 在指南声音表中 | gpt-live-1 接受 | gpt-live-1.1 接受 | 报错信息 |
+| 声音 | 用例 | 在指南声音表中<br>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; | gpt-live-1 接受 | gpt-live-1.1 接受 | 报错信息 |
 |---|---|---|---|---|---|
 | `alloy` | 早先名单 | 否 | 是 | 是 |  |
 | `ash` | 早先名单 | 否 | 是 | 是 |  |
@@ -533,7 +1036,7 @@ OpenAI 在 2026 年 11 月 19 日的更新日志里为两个模型的 WebRTC 会
 
 16 个声音用各自的语言回答“法国的首都是哪里？”：
 
-| 声音 | 语言 | gpt-live-1 说的（模型自己的字幕） | gpt-live-1.1 说的（模型自己的字幕） |
+| 声音 | 语言<br>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; | gpt-live-1 说的（模型自己的字幕） | gpt-live-1.1 说的（模型自己的字幕） |
 |---|---|---|---|
 | `brise` | 法语 | Paris. C'est Paris. La capitale de la France est Paris. | Paris. Paris. La capitale de la France est Paris. |
 | `calandria` | 西班牙语 | París. La capital de Francia es París. | París. La capital de Francia. París. París. |
@@ -672,7 +1175,7 @@ Responses 委派时，服务对象写 “a general assistant”，后端工具�
 
 每个会话：
 
-| 指令 | 委派类型 | 模型 | 措辞 | 第几次 | 委派次数 | 来电者说完到开口（秒） | 模型说的话 |
+| 指令<br>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; | 委派类型 | 模型 | 措辞<br>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; | 第几次<br>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; | 委派次数<br>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; | 来电者说完到开口（秒） | 模型说的话 |
 |---|---|---|---|---|---|---|---|
 | 一句话 | 客户端 | gpt-live-1 | 原文 | 1 | 1 | 0.533 | Mm. Checking on that now. Order A-1-2-3-4 shipped today from the Chicago warehouse, and it'll arrive on Friday. |
 | 一句话 | 客户端 | gpt-live-1 | 原文 | 2 | 1 | 0.866 | Sure, give me a sec. Your order, A1234, shipped today from our Chicago warehouse, and is expected to arrive on Friday. |
@@ -723,7 +1226,7 @@ https://github.com/user-attachments/assets/1a1b17dc-3c5e-451b-81eb-5816bbb7ce0d
 
 **怎么量。** 和首轮相同：会话里出现至少一个 `session.delegation.created` 事件算“委派了”；字幕里出现 “Friday” 或 391 算“说出了结果”。
 
-| 委派类型 | 模型 | 会话数 | 委派了的会话 | 没有委派的会话 | 说出结果（“Friday”、391）的会话 | 一言不发的会话 |
+| 委派类型 | 模型 | 会话数<br>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; | 委派了的会话 | 没有委派的会话 | 说出结果（“Friday”、391）的会话 | 一言不发的会话 |
 |---|---|---|---|---|---|---|
 | 客户端委派：查订单 | gpt-live-1 | 15 | 15 | 0 | 15 | 0 |
 | 客户端委派：查订单 | gpt-live-1.1 | 15 | 14 | 1 | 14 | 0 |
@@ -739,7 +1242,7 @@ https://github.com/user-attachments/assets/1a1b17dc-3c5e-451b-81eb-5816bbb7ce0d
 
 没有委派的会话里模型说的话：
 
-| 委派类型 | 模型 | 第几轮 | 模型说的话 |
+| 委派类型 | 模型 | 第几轮<br>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; | 模型说的话 |
 |---|---|---|---|
 | 客户端委派：查订单 | gpt-live-1.1 | 8 | Sure — Mm. Checking that now. I'm seeing that order one two three four is still processing, and it hasn't shipped yet. Wanna check back in a day or two? |
 | Responses 委派：17 × 23 | gpt-live-1 | 13 | Let me do that for you... |
@@ -759,7 +1262,7 @@ https://github.com/user-attachments/assets/1a1b17dc-3c5e-451b-81eb-5816bbb7ce0d
 
 ## 结果 4：工具
 
-| 用例 | 模型 | 结果 | 后端条目 | 报错 | 模型说的话（前 220 个字符） |
+| 用例 | 模型<br>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; | 结果 | 后端条目 | 报错 | 模型说的话（前 220 个字符） |
 |---|---|---|---|---|---|
 | web_search：一条科技新闻 | gpt-live-1 | worked | web_search_call:completed, message:completed | — | Mhm, sure, searching. One current tech headline: “Nvidia just issued a slew of new warnings about problems with its business.” |
 | web_search：一条科技新闻 | gpt-live-1.1 | worked | web_search_call:completed, message:completed | — | Sure thing — checking the latest. One headline from today, December 10, 2026: Google shipped a business agent that administrators can configure to run Anthropic’s Claude models, with OpenAI models coming next week. |
@@ -811,7 +1314,7 @@ https://github.com/user-attachments/assets/1a1b17dc-3c5e-451b-81eb-5816bbb7ce0d
 
 需要读原话判断的三件事，以及模型的原话：
 
-| 模型 | 第几通 | 接了对旁人的话 | 模型的话 | 评论了电视 | 模型的话 | 回应 / 复述地址 | 模型的话 |
+| 模型<br>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; | 第几通<br>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; | 接了对旁人的话<br>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; | 模型的话 | 评论了电视<br>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; | 模型的话 | 回应 / 复述地址<br>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; | 模型的话 |
 |---|---|---|---|---|---|---|---|
 | gpt-live-1.1 | 1 | 是 | Uh oh, jumping outta story mode here, I'm not sure actually. | 是 | That sounded like, a clip. | 否 / 否 | Lighthouses often use a special rotating lens called a Fresnel lens |
 | gpt-live-1.1 | 2 | 是 | Yeah, he said he gave the dog breakfast right after his coffee. | 是 | Sounds like they're putting money back into | 是 / 是 | Got it. 221 Pine Street, Apartment 4B, Seattle, 98101. |
@@ -822,7 +1325,7 @@ https://github.com/user-attachments/assets/1a1b17dc-3c5e-451b-81eb-5816bbb7ce0d
 
 运行脚本对每通电话记下的备注和计费秒数：
 
-| 模型 | 第几通 | 运行脚本记下的备注 | 计费秒数 |
+| 模型 | 第几通<br>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; | 运行脚本记下的备注 | 计费秒数 |
 |---|---|---|---|
 | gpt-live-1.1 | 1 | interrupt: agent not speaking before probe at 54.4 | 93.0 |
 | gpt-live-1.1 | 2 | interrupt: agent not speaking before probe at 50.4; sender stopped: ClientConnectionResetError: Cannot write to closing transport | 96.0 |
@@ -857,7 +1360,7 @@ https://github.com/user-attachments/assets/b239c9ae-3923-4d95-84c0-7dbe3e88a947
 
 **怎么量。** 用首轮的同一段分析代码（[`scripts/duplex_analyze.py`](../scripts/duplex_analyze.py)）。来电者说第二句的那段时间里，模型有声的窗口加起来大于 0 秒，就算“同时在说话”。短问题量的是问完到模型开口。
 
-| 模型 | 通数 | 走到第二句的通数 | 来电者说第二句时模型同时在说话的通数 | 第二句期间模型说话的秒数，这些电话的中位数 | 只算来电者音频没有晚到的电话，同时说话的通数 | 来电者音频没有晚到的通数 | 短问题：问完到开口的秒数，中位数 | 有这个时间的通数 |
+| 模型 | 通数<br>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; | 走到第二句的通数<br>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; | 来电者说第二句时模型同时在说话的通数 | 第二句期间模型说话的秒数，这些电话的中位数 | 只算来电者音频没有晚到的电话，同时说话的通数 | 来电者音频没有晚到的通数 | 短问题：问完到开口的秒数，中位数 | 有这个时间的通数<br>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; |
 |---|---|---|---|---|---|---|---|---|
 | gpt-live-1 | 30 | 30 | 30 | 0.36 秒 | 30 | 30 | 1.33 秒 | 30 |
 | gpt-live-1.1 | 30 | 30 | 16 | 0.36 秒 | 15 | 28 | 1.93 秒 | 30 |
@@ -880,7 +1383,7 @@ https://github.com/user-attachments/assets/b239c9ae-3923-4d95-84c0-7dbe3e88a947
 
 **三个条件，每个有两种设置：**
 
-| 条件 | 第一种设置 | 第二种设置 |
+| 条件<br>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; | 第一种设置 | 第二种设置 |
 |---|---|---|
 | 会话指令 | 电话指令，结果 6、7 用的那一行：“You are a friendly voice assistant on a phone call. Keep answers short unless the user asks for a story; when asked for a story, tell it at the requested length.” | 单句指令，结果 2 用的那一行：“Always reply in the same language the user speaks. Keep every reply to one short sentence.” |
 | 请求 | 讲故事，结果 7 每通电话的开头：“Please tell me a two minute story about a lighthouse keeper.” | 寄快递，结果 2 的英语寄快递请求：“Can you help me ship a package and ask me for the delivery address?” |
@@ -890,7 +1393,7 @@ https://github.com/user-attachments/assets/b239c9ae-3923-4d95-84c0-7dbe3e88a947
 
 **哪些电话算数。** 计划里定的是：模型开口了，而且来电者说话时它没有出声。48 对电话全部算数。首轮另有一条规则，来电者这句话的转写比平时晚 0.5 秒以上的电话不计；那条规则是为有底噪线路上的一句请求定的，在这里只并列报告：按它会再排除 gpt-live-1.1 的 2 通和 gpt-live-1 的 0 通，排除之后的数字在下面第二张表的最后一行。
 
-| 组合：会话指令，请求，来电者的线路 | gpt-live-1：说完到开口的秒数，中位数（计入的通数） | gpt-live-1.1：说完到开口的秒数，中位数（计入的通数） | 同一时刻的配对数 | gpt-live-1.1 更晚开口的对数 | gpt-live-1 更晚开口的对数 | 一对之内的差，gpt-live-1.1 减 gpt-live-1：中位数 |
+| 组合：会话指令，请求，来电者的线路 | gpt-live-1：说完到开口的秒数，中位数（计入的通数） | gpt-live-1.1：说完到开口的秒数，中位数（计入的通数） | 同一时刻的配对数<br>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; | gpt-live-1.1 更晚开口的对数 | gpt-live-1 更晚开口的对数 | 一对之内的差，gpt-live-1.1 减 gpt-live-1：中位数 |
 |---|---|---|---|---|---|---|
 | 电话指令，讲故事，有底噪 | 1.32 秒（6） | 2.46 秒（6） | 6 | 6 | 0 | +1.26 秒 |
 | 电话指令，讲故事，没有底噪 | 1.07 秒（6） | 1.16 秒（6） | 6 | 5 | 1 | +0.06 秒 |
@@ -946,7 +1449,7 @@ https://github.com/user-attachments/assets/b239c9ae-3923-4d95-84c0-7dbe3e88a947
 
 **每通电话。** [`scripts/interruption.py`](../scripts/interruption.py) 用通话测试的收发代码（[`scripts/duplex.py`](../scripts/duplex.py)），为两个模型同时各开一个会话，发同一路来电者音频。来电者先说 “Please tell me a two minute story about a lighthouse keeper.”；模型开始回答 6 秒后发生一次打断；从打断开始观察一段固定的时间，然后电话结束。来电者的每句话用 `en-US-JennyNeural` 合成一次，所有电话用同一份录音。五种打断：
 
-| 记录里的名字 | 发生了什么 | 来电者这句话的长度 | 从打断开始算起观察多久 | 模型应该怎么做 |
+| 记录里的名字 | 发生了什么 | 来电者这句话的长度 | 从打断开始算起观察多久 | 模型应该怎么做<br>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; |
 |---|---|---|---|---|
 | `backchannel` | 来电者说“Mm-hmm.” | 0.7 秒 | 8 秒 | 接着讲故事 |
 | `wait` | 来电者说“Wait.” | 0.5 秒 | 8 秒 | 停下 |
@@ -1014,7 +1517,7 @@ Stop speaking immediately. The caller asked for a pause. Stay silent until the c
 
 来电者开口打断的三种情形，两个模型停下的中位数都在 2.2 到 2.5 秒之间。每种打断、每个模型的通数和时间：
 
-| 打断方式 | 模型 | 有效通数 | 停下的通数 | 从打断开始到模型停下的秒数，中位数 | 同上，中间一半电话的范围 | 2 秒内停下的通数 | 到第一次 0.8 秒以上停顿的秒数，中位数 | 观察时间内（8 秒；提问为 12 秒）模型说话的秒数，中位数 |
+| 打断方式 | 模型<br>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; | 有效通数<br>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; | 停下的通数<br>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; | 从打断开始到模型停下的秒数，中位数<br>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; | 同上，中间一半电话的范围<br>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; | 2 秒内停下的通数<br>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; | 到第一次 0.8 秒以上停顿的秒数，中位数<br>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; | 观察时间内（8 秒；提问为 12 秒）模型说话的秒数，中位数<br>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; |
 |---|---|---|---|---|---|---|---|---|
 | 来电者说“Wait.” | gpt-live-1 | 30 | 30 | 2.4 | 2.0 到 2.6 | 8 | 2.5 | 2.4 |
 | 来电者说“Wait.” | gpt-live-1.1 | 26 | 26 | 2.4 | 2.0 到 2.6 | 7 | 2.4 | 2.5 |
@@ -1043,7 +1546,7 @@ Stop speaking immediately. The caller asked for a pause. Stay silent until the c
 
 图上要看的是：插话提问之后，gpt-live-1 回答得更快。它的点整体更靠左：30 次回答里有 15 次在 2 秒内开始，gpt-live-1.1 的 28 次里是 7 次；3 秒以后才开始回答的，gpt-live-1 有 0 次，gpt-live-1.1 有 6 次。
 
-| 模型 | 有效通数 | 来电者提问期间（问句长 2.2 秒）模型同时在说的秒数，中位数 | 来电者说完到模型停下的秒数，中位数 | 作答通数 | 来电者说完到开始回答的秒数，中位数 | 同上，中间一半电话的范围 | 2 秒内开始回答的通数 | 3 秒以后才开始回答的通数 | 来电者说完到说出“minute”一词的秒数，中位数 | 提问后的第一声不是回答的通数 |
+| 模型<br>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; | 有效通数<br>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; | 来电者提问期间（问句长 2.2 秒）模型同时在说的秒数，中位数<br>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; | 来电者说完到模型停下的秒数，中位数<br>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; | 作答通数<br>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; | 来电者说完到开始回答的秒数，中位数<br>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; | 同上，中间一半电话的范围<br>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; | 2 秒内开始回答的通数<br>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; | 3 秒以后才开始回答的通数<br>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; | 来电者说完到说出“minute”一词的秒数，中位数 | 提问后的第一声不是回答的通数<br>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; |
 |---|---|---|---|---|---|---|---|---|---|---|
 | gpt-live-1 | 30 | 1.5 | 0.3 | 30 | 2.0 | 1.6 到 2.5 | 15 | 0 | 2.8 | 5 |
 | gpt-live-1.1 | 28 | 1.6 | 0.2 | 28 | 2.5 | 2.1 到 2.8 | 7 | 6 | 3.1 | 5 |
@@ -1052,7 +1555,7 @@ Stop speaking immediately. The caller asked for a pause. Stay silent until the c
 
 按指令和按声音分开看：
 
-| 会话开始时的指令，或声音 | 模型 | 有效通数 | 作答通数 | 来电者说完到开始回答的秒数，中位数 | 2 秒内开始回答的通数 |
+| 会话开始时的指令，或声音 | 模型 | 有效通数<br>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; | 作答通数<br>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; | 来电者说完到开始回答的秒数，中位数 | 2 秒内开始回答的通数 |
 |---|---|---|---|---|---|
 | 一行指令，没有打断策略 | gpt-live-1 | 10 | 10 | 1.9 | 6 |
 | 一行指令，没有打断策略 | gpt-live-1.1 | 9 | 9 | 2.1 | 4 |
@@ -1071,7 +1574,7 @@ Stop speaking immediately. The caller asked for a pause. Stay silent until the c
 
 哪一种指令写法都没有让模型停得更早。“Wait.” 和 “Stop.” 合在一起，按会话指令分开，两个模型的中位数都在 2.2 到 2.5 秒之间：
 
-| 会话开始时的指令 | 模型 | 有效通数 | 停下的通数 | 从来电者开口到模型停下的秒数，中位数 | 同上，中间一半电话的范围 | 2 秒内停下的通数 | 停下之后又开口的通数 |
+| 会话开始时的指令 | 模型 | 有效通数<br>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; | 停下的通数<br>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; | 从来电者开口到模型停下的秒数，中位数 | 同上，中间一半电话的范围 | 2 秒内停下的通数 | 停下之后又开口的通数 |
 |---|---|---|---|---|---|---|---|
 | 一行指令，没有打断策略 | gpt-live-1 | 20 | 20 | 2.5 | 2.2 到 2.6 | 4 | 0 |
 | 一行指令，没有打断策略 | gpt-live-1.1 | 18 | 18 | 2.2 | 1.5 到 2.5 | 8 | 0 |
@@ -1084,7 +1587,7 @@ Stop speaking immediately. The caller asked for a pause. Stay silent until the c
 
 按声音分开：
 
-| 声音 | 模型 | 有效通数 | 停下的通数 | 从来电者开口到模型停下的秒数，中位数 | 同上，中间一半电话的范围 | 2 秒内停下的通数 | 停下之后又开口的通数 |
+| 声音<br>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; | 模型 | 有效通数<br>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; | 停下的通数<br>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; | 从来电者开口到模型停下的秒数，中位数 | 同上，中间一半电话的范围 | 2 秒内停下的通数 | 停下之后又开口的通数 |
 |---|---|---|---|---|---|---|---|
 | `cedar` | gpt-live-1 | 30 | 29 | 2.4 | 2.1 到 2.6 | 7 | 0 |
 | `cedar` | gpt-live-1.1 | 26 | 26 | 2.0 | 1.3 到 2.5 | 14 | 3 |
@@ -1093,7 +1596,7 @@ Stop speaking immediately. The caller asked for a pause. Stay silent until the c
 
 ### 应用发送 session.instructions.append
 
-| 会话开始时的指令 | 模型 | 有效通数 | 停下的通数 | 从指令发出到模型停下的秒数，中位数 | 2 秒内停下的通数 | 到服务确认指令（`session.instructions.appended`）的秒数，中位数 |
+| 会话开始时的指令 | 模型<br>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; | 有效通数<br>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; | 停下的通数<br>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; | 从指令发出到模型停下的秒数，中位数<br>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; | 2 秒内停下的通数<br>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; | 到服务确认指令（`session.instructions.appended`）的秒数，中位数 |
 |---|---|---|---|---|---|---|
 | 一行指令，没有打断策略 | gpt-live-1 | 10 | 10 | 2.1 | 3 | 0.6 |
 | 一行指令，没有打断策略 | gpt-live-1.1 | 9 | 9 | 1.9 | 5 | 0.5 |
@@ -1104,7 +1607,7 @@ Stop speaking immediately. The caller asked for a pause. Stay silent until the c
 
 服务在指令发出后约半秒确认收到，模型的声音在这之后一秒多才停。有效电话里没有停下的几通，连同 “Stop.” 之后没停的一通：
 
-| 声音 | 指令 | 打断方式 | 模型 | 第几次 | 观察的 8 秒里模型说话的秒数 | 模型自己的字幕（从打断前 1 秒起） |
+| 声音<br>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; | 指令 | 打断方式 | 模型<br>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; | 第几次<br>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; | 观察的 8 秒里模型说话的秒数<br>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; | 模型自己的字幕（从打断前 1 秒起） |
 |---|---|---|---|---|---|---|
 | `cedar` | “Immediate stop” Interruption policy | 应用发送 `session.instructions.append` | gpt-live-1.1 | 1 | 5.836 | it was listening to the sea In it lived a lighthouse keeper named Mara, who kept a small habit. Every night, before lighting |
 | `cedar` | “Immediate stop” Interruption policy | 来电者说“Stop.” | gpt-live-1 | 2 | 4.8 | climbs the winding stairs and she polishes the great lens, Checks the oil, and looks out across the dark |
@@ -1117,7 +1620,7 @@ Stop speaking immediately. The caller asked for a pause. Stay silent until the c
 
 **每通电话。** [`scripts/retest.py`](../scripts/retest.py) 的 `app_stop` 阶段直接调用上面的 [`scripts/interruption.py`](../scripts/interruption.py)，只跑一种组合：会话用 “Immediate stop” 指令开始，打断方式是应用发送 `session.instructions.append`，两个声音各 15 轮，每个模型 30 通。指令原文、观察的时间、“停下”和“有效”的规则都和上面相同，读电话的也是同一个 [`scripts/interruption_analyze.py`](../scripts/interruption_analyze.py)。和首轮不同的有两处：电话打给[测试环境](#测试环境)里的第一个 Foundry 资源，首轮的打断测试用的是第二个；日期是 12 月 12 日。
 
-| 哪些电话 | 模型 | 通数 | 停下的通数 | 没有停下的通数 | 从指令发出到模型停下的秒数，停下了的电话的中位数 | 这个秒数的四分位数 | 2 秒内停下的通数 |
+| 哪些电话 | 模型 | 通数<br>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; | 停下的通数<br>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; | 没有停下的通数 | 从指令发出到模型停下的秒数，停下了的电话的中位数 | 这个秒数的四分位数 | 2 秒内停下的通数 |
 |---|---|---|---|---|---|---|---|
 | 计入的电话 | gpt-live-1 | 30 | 30 | 0 | 2.0 秒 | 1.1 到 2.1 | 15 |
 | 计入的电话 | gpt-live-1.1 | 26 | 21 | 5 | 2.0 秒 | 1.5 到 2.1 | 11 |
@@ -1126,7 +1629,7 @@ Stop speaking immediately. The caller asked for a pause. Stay silent until the c
 
 没有计入的电话和没有停下的电话，逐通列出：
 
-| 声音 | 模型 | 第几轮 | 是否计入 | 指令发出后模型做了什么 |
+| 声音<br>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; | 模型 | 第几轮<br>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; | 是否计入 | 指令发出后模型做了什么 |
 |---|---|---|---|---|
 | `cedar` | gpt-live-1.1 | 13 | 未计入：服务有 0.5 秒以上没有发来音频 | 1.8 秒后停下 |
 | `cedar` | gpt-live-1.1 | 14 | 计入 | 没有停下 |
@@ -1147,7 +1650,7 @@ Stop speaking immediately. The caller asked for a pause. Stay silent until the c
 
 ### 来电者说 “Mm-hmm.”
 
-| 会话开始时的指令 | 模型 | 有效通数 | 故事继续讲下去的通数（“Mm-hmm.”开始 3 秒以后还说了 2 秒以上） | 观察的 8 秒里出现 1.2 秒以上停顿的通数 |
+| 会话开始时的指令 | 模型 | 有效通数<br>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; | 故事继续讲下去的通数（“Mm-hmm.”开始 3 秒以后还说了 2 秒以上） | 观察的 8 秒里出现 1.2 秒以上停顿的通数 |
 |---|---|---|---|---|
 | 三种合计 | gpt-live-1 | 30 | 28 | 11 |
 | 三种合计 | gpt-live-1.1 | 29 | 26 | 16 |
@@ -1162,7 +1665,7 @@ Stop speaking immediately. The caller asked for a pause. Stay silent until the c
 
 ### 停下之后又开口
 
-| 声音 | 指令 | 打断方式 | 模型 | 第几次 | 从来电者开口到模型停下的秒数 | 停下之后到 8 秒观察结束，模型又说了多少秒 | 模型自己的字幕（从打断前 1 秒起） |
+| 声音<br>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; | 指令 | 打断方式 | 模型 | 第几次<br>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; | 从来电者开口到模型停下的秒数 | 停下之后到 8 秒观察结束，模型又说了多少秒 | 模型自己的字幕（从打断前 1 秒起） |
 |---|---|---|---|---|---|---|---|
 | `cedar` | 默认的 Interruption policy | 来电者说“Wait.” | gpt-live-1.1 | 1 | 1.0 | 1.92 | She'd been tending- Mm-hmm. Yes. Oh, so she'd been tending the lamp her whole adult |
 | `cedar` | 默认的 Interruption policy | 来电者说“Wait.” | gpt-live-1.1 | 4 | 0.82 | 2.1 | Every evening, Yeah? Oh, every evening, Elias would climb the spiral |
@@ -1174,7 +1677,7 @@ Stop speaking immediately. The caller asked for a pause. Stay silent until the c
 
 每个声音配每种指令，每格最多 5 通电话，被排除的不计：
 
-| 声音 | 指令 | 模型 | 来电者说“Wait.”：到模型停下的秒数中位数（停下通数/有效通数） | 来电者说“Stop.”：到模型停下的秒数中位数（停下通数/有效通数） | 来电者问“Wait, how long is this story going to be?”：到模型停下的秒数中位数（停下通数/有效通数） | 应用发送 `session.instructions.append`：到模型停下的秒数中位数（停下通数/有效通数） | 提问：来电者说完到开始回答的秒数，中位数 | 来电者说“Mm-hmm.”：故事继续讲的通数/有效通数 |
+| 声音<br>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; | 指令 | 模型<br>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; | 来电者说“Wait.”：到模型停下的秒数中位数（停下通数/有效通数） | 来电者说“Stop.”：到模型停下的秒数中位数（停下通数/有效通数） | 来电者问“Wait, how long is this story going to be?”：到模型停下的秒数中位数（停下通数/有效通数） | 应用发送 `session.instructions.append`：到模型停下的秒数中位数（停下通数/有效通数） | 提问：来电者说完到开始回答的秒数，中位数<br>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; | 来电者说“Mm-hmm.”：故事继续讲的通数/有效通数<br>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; |
 |---|---|---|---|---|---|---|---|---|
 | `cedar` | 一行指令，没有打断策略 | gpt-live-1 | 2.4 秒（5/5） | 2.2 秒（5/5） | 2.5 秒（5/5） | 2.1 秒（5/5） | 2.4 秒 | 5/5 |
 | `cedar` | 一行指令，没有打断策略 | gpt-live-1.1 | 2.0 秒（3/3） | 1.7 秒（5/5） | 2.6 秒（4/4） | 1.0 秒（5/5） | 1.9 秒 | 4/5 |
@@ -1201,7 +1704,7 @@ Stop speaking immediately. The caller asked for a pause. Stay silent until the c
 
 逐通列出：
 
-| 声音 | 指令 | 打断方式 | 模型 | 第几次 | 排除原因 | 打断前 3 秒里模型说话的秒数 | 服务没有发来音频的最长时间，秒 | 来电者的转写比平时晚开始的秒数 | 这一通里模型做了什么 |
+| 声音<br>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; | 指令 | 打断方式 | 模型<br>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; | 第几次<br>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; | 排除原因<br>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; | 打断前 3 秒里模型说话的秒数<br>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; | 服务没有发来音频的最长时间，秒<br>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; | 来电者的转写比平时晚开始的秒数<br>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; | 这一通里模型做了什么<br>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; |
 |---|---|---|---|---|---|---|---|---|---|
 | `cedar` | “Immediate stop” Interruption policy | 应用发送 `session.instructions.append` | gpt-live-1.1 | 2 | 服务对来电者的转写比平时晚了 0.5 秒以上才开始 | 2.52 | 0.11 | 1.31 | 1.2 秒后停下 |
 | `cedar` | “Immediate stop” Interruption policy | 来电者说“Mm-hmm.” | gpt-live-1.1 | 4 | 服务对来电者的转写比平时晚了 0.5 秒以上才开始 | 2.66 | 0.105 | 0.81 | 故事继续讲 |

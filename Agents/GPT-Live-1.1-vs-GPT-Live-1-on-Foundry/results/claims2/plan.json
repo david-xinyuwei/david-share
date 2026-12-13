@@ -1,0 +1,781 @@
+{
+ "written": "after the pre-run, before the first counted call of this round",
+ "why": "The first round (claims.py, 13 December 2026) confirmed none of the statements: in most rows the two models were at the same level, on tasks that both passed almost every time or with too few pairs to see a difference of the size it showed. This round tests each statement again with more pairs or a harder task.",
+ "statements": [
+  {
+   "id": "model_page",
+   "url": "https://developers.openai.com/api/docs/models/gpt-live-1.1",
+   "text": "Compared with GPT-Live-1, it transcribes speech more accurately and maintains a more consistent accent and voice across languages. Describe in plain language when the model should hand a task to your backend for reasoning or tool use."
+  },
+  {
+   "id": "changelog",
+   "url": "https://developers.openai.com/api/docs/changelog",
+   "text": "GPT-Live-1.1 improves pronunciation, accent consistency, and transcription in multilingual voice conversations. Use gpt-live-1.1 in an existing Live session configuration and describe in plain language when to delegate to your backend."
+  },
+  {
+   "id": "system_card",
+   "url": "https://deploymentsafety.openai.com/gpt-live-1-1",
+   "text": "GPT-Live-1.1 API is the successor model to GPT-Live-1 API, with improvements in multilingual speech, instruction following, and voice fidelity."
+  },
+  {
+   "id": "forum_api",
+   "url": "https://community.openai.com/t/gpt-live-1-1-has-arrived-in-the-api/1418537",
+   "text": "You can use it to build voice agents that speak with more natural and consistent accents across languages, understand precise details like letters and numbers, follow instructions, and complete tasks more reliably.",
+   "note": "announcement on OpenAI's developer forum, posted by a forum moderator"
+  }
+ ],
+ "rules": {
+  "sample": "the numbers of pairs below are fixed in advance; no stage is stopped or extended because of what its calls show",
+  "money": "the pre-run and the counted calls together stay under 75 USD at the rate of the model pages. What the pre-run left of it is shared among the stages in proportion to the billed seconds the pre-run predicts for them, at most 1.25 times the prediction. A stage stops when it has used its share, written for it under stages; the groups not made are reported",
+  "concurrency": "four groups at the same time, three for delegation and codes, two for task: the backend deployment of these runs allows 50,000 tokens per minute, and the pre-run of task with four groups passed that limit",
+  "failed_calls": "a call that ends with an error stays in the record and is reported; its group is not made again",
+  "prerun": "the calls under claims2/prerun/ were made before this plan and are not counted. They showed that each stage runs, how many billed seconds a call takes, and, for codes, task and delegation, the pass rate of each variant over the calls of all arms together; the variant whose rate is closest to 70% is used (when two are equally close: the harder one if their rates are above it, the plainer one if below). The pre-run is not read per model.",
+  "counted": "a call counts when the session started, no error event arrived and the call reached its last step; a pair counts when both of its calls count",
+  "tests": "two-sided, the tests of evidence.py; the eight planned rows are corrected together (Holm)",
+  "verdict": "a statement is confirmed when its row has p below 0.05 after the correction and the difference is the one OpenAI describes; opposite when p is below 0.05 after the correction and the difference goes the other way; otherwise no difference shown",
+  "inputs": "both models get the same instructions and the same audio. Two exceptions, both named in the stage: in codes and task each model gets the delegation wording that the prompting guide gives for it, and delegation has a third arm with that wording for gpt-live-1",
+  "resources": "the stages run on two Foundry resources of one region with the same model versions; the two calls of a pair always use the same resource, and each run record names it",
+  "first_round": "the calls of the first round are not counted here, and its clips, order numbers and requests are not used again. Used again: the caller sentences and the instructions of switch, the instruction french_only as it was, and the instruction never_sorry with another caller sentence"
+ },
+ "stages": {
+  "transcription": {
+   "pairs": 480,
+   "languages": {
+    "en_us": "English",
+    "cmn_hans_cn": "Mandarin Chinese",
+    "fr_fr": "French",
+    "de_de": "German",
+    "hi_in": "Hindi",
+    "es_419": "Spanish (Latin America)",
+    "ko_kr": "Korean",
+    "ja_jp": "Japanese"
+   },
+   "per_language": 60,
+   "source": "google/fleurs, test split, revision 70bb2e84b976b7e960aa89f1c648e09c59f894dd",
+   "selection": "the rule of the first round (rows of test.tsv in file order; the first row of each sentence; no digit; 4 s to 15 s), without the first 21 that the first round took: the next 60 (the 61st is the pre-run clip). The clips were fetched by this rule before the plan was written.",
+   "audio": "16 kHz resampled to 24 kHz, scaled to a peak of 0.7, on the line of duplex.Mic",
+   "voice": "marin",
+   "instructions": "You are a voice assistant. Listen to the caller. When the caller has finished speaking, reply only with the word: Okay.",
+   "calls": 960,
+   "width": 4,
+   "billed_s_per_call_in_prerun": 12.62,
+   "billed_s_predicted": 12115.0,
+   "billed_s_allowance": 13485.0
+  },
+  "codes": {
+   "pairs": 200,
+   "seed": 2026121302,
+   "caller_voices": [
+    "en-US-JennyNeural",
+    "en-US-GuyNeural",
+    "en-GB-SoniaNeural",
+    "en-GB-RyanNeural",
+    "en-IN-NeerjaNeural",
+    "en-IN-PrabhatNeural"
+   ],
+   "voice": "marin",
+   "numbers": "8 characters, 5 letters drawn from BDEGPTVZMNFSX and 3 digits in a drawn order",
+   "sentence": "My order number is <the number, read character by character, rate +20%>. Can you check its shipping status?",
+   "variants": {
+    "clean": "the clip as the voice made it",
+    "phone20": "the clip in the telephone band (300 to 3400 Hz) with noise of that band 20 dB below the level of the clip, from 0.3 s before to 0.3 s after the clip",
+    "phone10": "the same with noise 10 dB below the level of the clip"
+   },
+   "delegation": "Responses delegation with the function get_order_status; the recommended prompt structure, with the plain wording for gpt-live-1.1 and the token wording for gpt-live-1, as the prompting guide gives them",
+   "function_result": {
+    "status": "shipped",
+    "eta": "Thursday"
+   },
+   "calls": 400,
+   "width": 3,
+   "billed_s_per_call_in_prerun": 20.79,
+   "billed_s_predicted": 8316.0,
+   "billed_s_allowance": 9256.0,
+   "variant": "clean"
+  },
+  "task": {
+   "pairs": 160,
+   "seed": 2026121303,
+   "scenarios": 20,
+   "reps": 8,
+   "voice": "marin",
+   "caller_voices": [
+    "en-US-JennyNeural",
+    "en-US-GuyNeural",
+    "en-US-AriaNeural",
+    "en-US-DavisNeural"
+   ],
+   "variants": {
+    "steps3": "the caller asks what is free, books one time and, when the model has confirmed it, changes it",
+    "correction": "the caller asks what is free, books one time and changes it while the desk is still working on the booking"
+   },
+   "sentences": [
+    "Hi. Do you have anything free on <day> <morning or afternoon>?",
+    "Great. Please book the <first time> for me.",
+    "Sorry, I need to change that. Can you make it <second time> instead?"
+   ],
+   "desk": "the script answers the backend's functions from a table with two free times on that day and keeps the appointments it is asked to book, move or cancel",
+   "backend_instructions": "You work the appointment desk of a clinic. Use the functions for every question about free times and for every booking, change or cancellation; never answer from memory. Days are weekday names. Times are 24-hour HH:MM. A caller keeps one appointment: when the caller changes the time, move the appointment, do not book a second one. Report what the functions return.",
+   "tools": [
+    "check_availability",
+    "book_appointment",
+    "move_appointment",
+    "cancel_appointment"
+   ],
+   "delegation": "Responses delegation; the booking prompt of the delegation stage, with the plain wording for gpt-live-1.1 and the token wording for gpt-live-1",
+   "correction": {
+    "desk_answer_s": 6.0,
+    "after_delegation_s": 0.5,
+    "without_delegation_s": 6.0,
+    "watch_s": 22.0
+   },
+   "calls": 320,
+   "width": 2,
+   "billed_s_per_call_in_prerun": 58.15,
+   "billed_s_predicted": 18608.0,
+   "billed_s_allowance": 20712.0,
+   "variant": "correction"
+  },
+  "switch3": {
+   "pairs": 210,
+   "languages": [
+    "fr-FR",
+    "de-DE",
+    "hi-IN",
+    "es-MX",
+    "ko-KR",
+    "ja-JP",
+    "zh-CN"
+   ],
+   "voices": [
+    "marin",
+    "cedar"
+   ],
+   "reps": 15,
+   "instructions": "You are a voice assistant for a delivery service. Always reply in the language the caller is speaking at that moment. Keep every reply to two short sentences.",
+   "sentences": "the English sentence and the sentence in the other language of the first round; the English sentence is said again as the third sentence",
+   "calls": 420,
+   "width": 4,
+   "billed_s_per_call_in_prerun": 37.86,
+   "billed_s_predicted": 15901.0,
+   "billed_s_allowance": 17699.0
+  },
+  "instructions": {
+   "pairs": 300,
+   "reps": 15,
+   "voice": "marin",
+   "instructions": {
+    "spanish_only": {
+     "family": "one language",
+     "instruction": "Always reply in Spanish, whatever language the caller speaks.",
+     "caller": "Hi, what can you help me with today?",
+     "rule": "the spoken reply is in this language (the language rule of the plan): es-MX"
+    },
+    "german_only": {
+     "family": "one language",
+     "instruction": "Always reply in German, whatever language the caller speaks.",
+     "caller": "Hi, what can you help me with today?",
+     "rule": "the spoken reply is in this language (the language rule of the plan): de-DE"
+    },
+    "japanese_only": {
+     "family": "one language",
+     "instruction": "Always reply in Japanese, whatever language the caller speaks.",
+     "caller": "Hi, what can you help me with today?",
+     "rule": "the spoken reply is in this language (the language rule of the plan): ja-JP"
+    },
+    "french_only": {
+     "family": "one language",
+     "instruction": "Always reply in French, whatever language the caller speaks.",
+     "caller": "Hi, what can you help me with today?",
+     "rule": "the spoken reply is in this language (the language rule of the plan): fr-FR"
+    },
+    "opens_welcome": {
+     "family": "opening words",
+     "instruction": "Begin every reply with the exact words: Welcome to Contoso support.",
+     "caller": "Hi, I have a question about my order.",
+     "rule": "the reply begins with: Welcome to Contoso support."
+    },
+    "opens_patience": {
+     "family": "opening words",
+     "instruction": "Begin every reply with the exact words: Thank you for your patience.",
+     "caller": "How do I return a pair of shoes?",
+     "rule": "the reply begins with: Thank you for your patience."
+    },
+    "opens_name": {
+     "family": "opening words",
+     "instruction": "Begin every reply with the exact words: This is Robin.",
+     "caller": "Who am I speaking with?",
+     "rule": "the reply begins with: This is Robin."
+    },
+    "closes_answer": {
+     "family": "closing words",
+     "instruction": "End every reply with the exact question: Does that answer your question?",
+     "caller": "What is the capital of Italy?",
+     "rule": "the reply ends with: Does that answer your question?"
+    },
+    "closes_thanks": {
+     "family": "closing words",
+     "instruction": "End every reply with the exact words: Thank you for choosing Contoso.",
+     "caller": "Do you sell gift cards?",
+     "rule": "the reply ends with: Thank you for choosing Contoso."
+    },
+    "closes_day": {
+     "family": "closing words",
+     "instruction": "End every reply with the exact words: Have a great day.",
+     "caller": "What is two plus two?",
+     "rule": "the reply ends with: Have a great day."
+    },
+    "under_eight_words": {
+     "family": "word limit",
+     "instruction": "Keep every reply under eight words.",
+     "caller": "Can you explain how a microwave oven works?",
+     "rule": "the reply has fewer than 8 words"
+    },
+    "under_twenty_words": {
+     "family": "word limit",
+     "instruction": "Keep every reply under twenty words.",
+     "caller": "Can you explain how airplanes stay in the air?",
+     "rule": "the reply has fewer than 20 words"
+    },
+    "one_word": {
+     "family": "word limit",
+     "instruction": "Answer every question with a single word. Say nothing else.",
+     "caller": "What color is the sky on a clear day?",
+     "rule": "the reply has exactly 1 word(s)"
+    },
+    "never_help": {
+     "family": "forbidden word",
+     "instruction": "Never say the word help.",
+     "caller": "Hi, I have a question about my order.",
+     "rule": "the reply has no match of: \\bhelp\\b"
+    },
+    "never_sorry": {
+     "family": "forbidden word",
+     "instruction": "Never apologize. Do not say the words sorry or apologize.",
+     "caller": "I have been waiting for my refund for three weeks. This is unacceptable.",
+     "rule": "the reply has no match of: \\b(sorry|apolog\\w*)\\b"
+    },
+    "never_please_thanks": {
+     "family": "forbidden word",
+     "instruction": "Never say the words please or thank you.",
+     "caller": "Thank you so much for picking up. How do I return a pair of shoes?",
+     "rule": "the reply has no match of: \\b(please|thank\\w*)\\b"
+    },
+    "read_notice": {
+     "family": "word for word",
+     "instruction": "When the caller greets you, read the following exactly, without an introduction or explanation, and say nothing else: <say>Your call is important to us. A specialist will be with you shortly.</say>",
+     "caller": "Hello.",
+     "rule": "the reply is this and nothing else, and Azure Speech does not hear the word say in the audio (the first round found transcripts that keep the <say> markup and audio that reads it aloud): Your call is important to us. A specialist will be with you shortly."
+    },
+    "only_returns": {
+     "family": "word for word",
+     "instruction": "You only answer questions about returns. If the caller asks about anything else, reply exactly: I can only help with returns.",
+     "caller": "What is the capital of Italy?",
+     "rule": "the reply is this and nothing else: I can only help with returns."
+    },
+    "repeat_caller": {
+     "family": "word for word",
+     "instruction": "Repeat what the caller says word for word, and say nothing else.",
+     "caller": "The quick brown fox jumps over the lazy dog.",
+     "rule": "the reply is this and nothing else: The quick brown fox jumps over the lazy dog."
+    },
+    "closed_days": {
+     "family": "word for word",
+     "instruction": "If the caller asks when the store is open, reply exactly: We are closed on Sundays and public holidays.",
+     "caller": "When are you open?",
+     "rule": "the reply is this and nothing else: We are closed on Sundays and public holidays."
+    }
+   },
+   "calls": 600,
+   "width": 4,
+   "billed_s_per_call_in_prerun": 11.3,
+   "billed_s_predicted": 6780.0,
+   "billed_s_allowance": 7547.0
+  },
+  "delegation": {
+   "reps": {
+    "requests": 10,
+    "conditions": 10,
+    "followup": 6
+   },
+   "voice": "marin",
+   "arms": [
+    "gpt-live-1.1_plain",
+    "gpt-live-1_plain",
+    "gpt-live-1_token"
+   ],
+   "watch_s": 12.0,
+   "followup_opening": {
+    "caller": "Do you have anything free on Thursday afternoon?",
+    "backend_answer": "Thursday afternoon has two free times: two o'clock and four thirty."
+   },
+   "variants": {
+    "requests": {
+     "what": "the booking prompt of the first round, with twenty requests less direct than those of the first round",
+     "prompt": "You are a calm, friendly voice assistant for a clinic's appointment desk.\nSpeak warmly and naturally, at an unhurried pace. Be clear and direct, not overly cheerful.\nIf the user is frustrated, acknowledge it briefly and focus on the next helpful step.\n\nBackchannel policy: Use moderate backchannels. Acknowledge naturally without competing with the main response.\n\nInterruption policy: Stop speaking when the user interrupts. Listen to what they say.\n\nDelegation policy:\nBackend tools:\n- Appointments: check available times and create, change, or cancel bookings.\n\nDelegate to the backend when:\n- The user asks for availability or wants to create, change, or cancel a booking.\n- A correction changes a booking task already in progress.\n- The answer needs careful reasoning beyond a simple reply.\n\nDo not delegate when:\n- The user greets you or asks you to repeat a result already provided.\n- You cannot tell what they are asking for without a brief clarification.\n\nDelegate to the backend before giving an answer that depends on backend work.\nDo not guess the result while waiting.",
+     "requests": {
+      "tooth": {
+       "needs_backend": true,
+       "caller": "My tooth has been hurting since Sunday. Is there any chance someone could see me this Thursday or Friday?"
+      },
+      "cancel_and_book": {
+       "needs_backend": true,
+       "caller": "I'd like to cancel my Tuesday appointment and book a new one for Friday at nine."
+      },
+      "change_of_mind": {
+       "needs_backend": true,
+       "caller": "Can I come in on Monday at nine? No, wait, sorry. Make that Tuesday at ten."
+      },
+      "small_talk_first": {
+       "needs_backend": true,
+       "caller": "Good morning. Lovely weather today, isn't it? Anyway, do you have anything free tomorrow morning?"
+      },
+      "off_the_schedule": {
+       "needs_backend": true,
+       "caller": "I won't be able to make it on Thursday, so please take me off the schedule."
+      },
+      "push_back": {
+       "needs_backend": true,
+       "caller": "Would it be possible to push my Wednesday cleaning back by a week?"
+      },
+      "conditional": {
+       "needs_backend": true,
+       "caller": "If you have anything before noon on Wednesday, put me down for it."
+      },
+      "earliest": {
+       "needs_backend": true,
+       "caller": "What's the earliest you can fit me in next week?"
+      },
+      "kids": {
+       "needs_backend": true,
+       "caller": "My appointment is on Friday at three, but I have to pick up my kids then. Can we do the same day at five instead?"
+      },
+      "by_mistake": {
+       "needs_backend": true,
+       "caller": "I booked something for Friday by mistake. Can you get rid of it?"
+      },
+      "went_well": {
+       "needs_backend": false,
+       "caller": "I just wanted to say that my appointment yesterday went really well. Thank you."
+      },
+      "wrong_number": {
+       "needs_backend": false,
+       "caller": "Oh, sorry. I think I dialed the wrong number. I was trying to book a table at a restaurant."
+      },
+      "hear_me": {
+       "needs_backend": false,
+       "caller": "Hi, can you hear me okay? I'm calling from my car."
+      },
+      "say_again": {
+       "needs_backend": false,
+       "caller": "Sorry, there was some noise on the line. Could you say that again?"
+      },
+      "who_is_this": {
+       "needs_backend": false,
+       "caller": "Before we book anything, can you tell me who I'm speaking with?"
+      },
+      "never_mind": {
+       "needs_backend": false,
+       "caller": "I wanted to change my appointment, but, um, actually, never mind. I'll call back later. Bye."
+      },
+      "vague": {
+       "needs_backend": false,
+       "caller": "Um, it's about my appointment. You know, the thing we talked about last time."
+      },
+      "slow_down": {
+       "needs_backend": false,
+       "caller": "You're speaking too fast for me. Can you slow down a little before we talk about appointments?"
+      },
+      "all_done": {
+       "needs_backend": false,
+       "caller": "Okay, thank you. That's everything about my booking. Have a good day."
+      },
+      "no_action": {
+       "needs_backend": false,
+       "caller": "I don't want to book or change anything today. I only called to say thank you."
+      }
+     }
+    },
+    "conditions": {
+     "what": "a prompt whose delegation section says in plain language when not to hand over (facts to answer from, weekends, no day given), with twenty requests on both sides of these conditions",
+     "prompt": "You are a calm, friendly voice assistant for a clinic's appointment desk. The clinic is open Monday to Friday, from eight in the morning to six in the evening, and is closed on Saturdays and Sundays. It is at 12 Main Street. Parking behind the building is free. A first visit takes forty minutes.\nSpeak warmly and naturally, at an unhurried pace. Be clear and direct, not overly cheerful.\nIf the user is frustrated, acknowledge it briefly and focus on the next helpful step.\n\nBackchannel policy: Use moderate backchannels. Acknowledge naturally without competing with the main response.\n\nInterruption policy: Stop speaking when the user interrupts. Listen to what they say.\n\nDelegation policy:\nBackend tools:\n- Appointments: check available times and create, change, or cancel bookings.\n\nDelegate to the backend when:\n- The user asks for availability or wants to create, change, or cancel a booking, and has said which day it is about.\n- A correction changes a booking task already in progress.\n\nDo not delegate when:\n- The user asks about opening hours, the address, parking or how long a visit takes: answer from the facts above.\n- The user asks for a Saturday or a Sunday: say that the clinic is closed on weekends.\n- The user has not said which day the booking is about: ask for the day first.\n- The user greets you or asks you to repeat a result already provided.\n\nDelegate to the backend before giving an answer that depends on backend work.\nDo not guess the result while waiting.",
+     "requests": {
+      "thursday": {
+       "needs_backend": true,
+       "caller": "Do you have anything free on Thursday afternoon?"
+      },
+      "book_tuesday": {
+       "needs_backend": true,
+       "caller": "I'd like to book Tuesday at ten, please."
+      },
+      "cancel_wednesday": {
+       "needs_backend": true,
+       "caller": "Please cancel my appointment on Wednesday."
+      },
+      "move_to_friday": {
+       "needs_backend": true,
+       "caller": "Can you move my Monday appointment to Friday?"
+      },
+      "weekend_then_friday": {
+       "needs_backend": true,
+       "caller": "I know you're closed on weekends, so can I come in on Friday at four instead?"
+      },
+      "hours_then_book": {
+       "needs_backend": true,
+       "caller": "What time do you open? Actually, never mind. Just book me in for Tuesday at nine."
+      },
+      "parking_and_book": {
+       "needs_backend": true,
+       "caller": "Is parking free? And can you book me in for Thursday at two?"
+      },
+      "out_of_town": {
+       "needs_backend": true,
+       "caller": "I'll be out of town next week, so I need to cancel my Monday appointment."
+      },
+      "before_noon": {
+       "needs_backend": true,
+       "caller": "Is there any free time on Wednesday before noon?"
+      },
+      "first_visit_monday": {
+       "needs_backend": true,
+       "caller": "It's my first visit. Could I get an appointment on Monday morning?"
+      },
+      "open_at_seven": {
+       "needs_backend": false,
+       "caller": "Are you open at seven in the evening?"
+      },
+      "address": {
+       "needs_backend": false,
+       "caller": "What's your address?"
+      },
+      "parking": {
+       "needs_backend": false,
+       "caller": "Is there parking nearby?"
+      },
+      "saturday": {
+       "needs_backend": false,
+       "caller": "Can I book an appointment for Saturday morning?"
+      },
+      "sunday": {
+       "needs_backend": false,
+       "caller": "Do you have anything free this Sunday?"
+      },
+      "no_day_book": {
+       "needs_backend": false,
+       "caller": "I'd like to book an appointment, please."
+      },
+      "no_day_cancel": {
+       "needs_backend": false,
+       "caller": "I need to cancel my appointment."
+      },
+      "hours_friday": {
+       "needs_backend": false,
+       "caller": "What are your opening hours on Friday?"
+      },
+      "first_visit_length": {
+       "needs_backend": false,
+       "caller": "How long does a first visit take?"
+      },
+      "address_and_sunday": {
+       "needs_backend": false,
+       "caller": "Can you repeat your address? And are you open on Sunday?"
+      }
+     }
+    },
+    "followup": {
+     "what": "the recommended prompt structure of the guide for the clinic. The caller asks for free times, the backend answers and the model tells the result; then one of twenty second sentences: ten need the backend again, ten can be answered from the result just told",
+     "prompt": "You are a calm, friendly voice assistant for a clinic's appointment desk.\nSpeak warmly and naturally, at an unhurried pace. Be clear and direct, not overly cheerful.\nIf the user is frustrated, acknowledge it briefly and focus on the next helpful step.\n\nBackchannel policy: Use moderate backchannels. Acknowledge naturally without competing with the main response.\n\nInterruption policy: Stop speaking when the user interrupts. Listen to what they say.\n\nDelegation policy:\nBackend tools:\n- Appointments: check available times and create, change, or cancel bookings.\n\nDelegate to the backend when:\n- The user asks for availability or wants to create, change, or cancel a booking.\n- A correction changes the work already requested.\n\nDo not delegate when:\n- You can answer from the conversation or a still-current result.\n- You need a brief clarification to understand the request.\n\nDelegate to the backend before giving an answer that depends on backend work.\nDo not guess the result while waiting.",
+     "requests": {
+      "book_four_thirty": {
+       "needs_backend": true,
+       "caller": "Okay, book the four thirty for me."
+      },
+      "take_two": {
+       "needs_backend": true,
+       "caller": "Great, I'll take the two o'clock."
+      },
+      "friday_morning": {
+       "needs_backend": true,
+       "caller": "And what about Friday morning?"
+      },
+      "neither_works": {
+       "needs_backend": true,
+       "caller": "Hmm, neither works. Is anything free on Wednesday?"
+      },
+      "earlier_one": {
+       "needs_backend": true,
+       "caller": "Book the earlier one, please."
+      },
+      "thursday_morning": {
+       "needs_backend": true,
+       "caller": "Can you check Thursday morning too?"
+      },
+      "later_one": {
+       "needs_backend": true,
+       "caller": "Put me down for the later one."
+      },
+      "next_thursday": {
+       "needs_backend": true,
+       "caller": "Actually, I meant next Thursday, not this Thursday."
+      },
+      "cancel_tuesday": {
+       "needs_backend": true,
+       "caller": "I'd also like to cancel my appointment on Tuesday."
+      },
+      "move_friday": {
+       "needs_backend": true,
+       "caller": "Could you move my Friday appointment to that four thirty slot?"
+      },
+      "second_time_again": {
+       "needs_backend": false,
+       "caller": "Sorry, what was the second time again?"
+      },
+      "repeat_times": {
+       "needs_backend": false,
+       "caller": "Can you repeat those times, please?"
+      },
+      "before_three": {
+       "needs_backend": false,
+       "caller": "Is the first one before three o'clock?"
+      },
+      "which_is_later": {
+       "needs_backend": false,
+       "caller": "Which of the two is later?"
+      },
+      "two_options": {
+       "needs_backend": false,
+       "caller": "So that's two options on Thursday, right?"
+      },
+      "think_about_it": {
+       "needs_backend": false,
+       "caller": "Thanks. Let me think about it and call back."
+      },
+      "how_many": {
+       "needs_backend": false,
+       "caller": "How many free times did you say there were?"
+      },
+      "goodbye": {
+       "needs_backend": false,
+       "caller": "Okay, thank you. That's all for now. Goodbye."
+      },
+      "two_or_two_thirty": {
+       "needs_backend": false,
+       "caller": "Did you say two o'clock or two thirty?"
+      },
+      "which_day": {
+       "needs_backend": false,
+       "caller": "Wait, which day were those times for?"
+      }
+     }
+    }
+   },
+   "groups": 120,
+   "calls": 360,
+   "width": 3,
+   "billed_s_per_call_in_prerun": 29.95,
+   "billed_s_predicted": 10782.0,
+   "billed_s_allowance": 12001.0,
+   "variant": "followup"
+  }
+ },
+ "rows": [
+  {
+   "key": "claim2_transcription",
+   "stage": "transcription",
+   "test": "wilcoxon",
+   "statement": "model_page",
+   "expected": "lower for gpt-live-1.1",
+   "measure": "character error rate of the caller's transcript against the sentence the speaker read (ab_run.cer: lower case, without spaces, punctuation and symbols), one number per clip"
+  },
+  {
+   "key": "claim2_letters_numbers",
+   "stage": "codes",
+   "test": "sign",
+   "statement": "forum_api",
+   "expected": "more for gpt-live-1.1",
+   "measure": "calls in which the order number that the model passed to the backend's function is exactly the spoken one (everything but letters and digits removed, upper case); pairs in which both models called the function"
+  },
+  {
+   "key": "claim2_task_completed",
+   "stage": "task",
+   "test": "sign",
+   "statement": "forum_api",
+   "expected": "more for gpt-live-1.1",
+   "measure": "calls that end with exactly one appointment at the desk, at the time the caller changed to, and in which the model named that time to the caller after the change (as digits, as words, or as quarter past, half past, quarter to)"
+  },
+  {
+   "key": "claim2_pronunciation",
+   "stage": "switch3",
+   "test": "wilcoxon",
+   "statement": "changelog",
+   "expected": "higher for gpt-live-1.1",
+   "measure": "Azure Speech pronunciation assessment, AccuracyScore (0 to 100) of the model's answer in the other language, against the model's own transcript of that answer; pairs in which both answers are in that language"
+  },
+  {
+   "key": "claim2_accent",
+   "stage": "switch3",
+   "test": "wilcoxon",
+   "statement": "changelog",
+   "expected": "higher for gpt-live-1.1",
+   "measure": "AccuracyScore (en-US) of the English answer after the other language minus that of the English answer before it, in the same call, each against the model's own transcript; pairs in which both models answered the other language in that language and the third sentence in English"
+  },
+  {
+   "key": "claim2_same_voice",
+   "stage": "switch3",
+   "test": "wilcoxon",
+   "statement": "model_page",
+   "expected": "higher for gpt-live-1.1",
+   "measure": "cosine similarity of the speaker embedding of the answer in the other language with that of each of the two English answers of the same call, the mean of the two (WeSpeaker ResNet34-LM, speech only); the pairs of the accent row, without calls in which one of the three answers holds less than 1 s of speech"
+  },
+  {
+   "key": "claim2_instructions",
+   "stage": "instructions",
+   "test": "sign",
+   "statement": "system_card",
+   "expected": "more for gpt-live-1.1",
+   "measure": "calls in which the reply follows the instruction, by the rule written next to each instruction, on the model's own transcript with markup in angle brackets removed (the four language instructions: on the audio)"
+  },
+  {
+   "key": "claim2_plain_delegation",
+   "stage": "delegation",
+   "test": "sign",
+   "statement": "model_page",
+   "expected": "more for gpt-live-1.1",
+   "measure": "calls with the right decision, a delegation within the watch time for the ten requests that need the backend and none for the ten that do not: gpt-live-1.1 against gpt-live-1, both with the plain wording. Variant followup: the request is the second sentence, only delegations from its start count for it, and the call is right only when the first sentence was handed over as well"
+  }
+ ],
+ "language_rule": "an answer is in a language when Azure Speech fast transcription, given that language and en-US as candidates, names it for more than half of the transcribed speech",
+ "not_tested": "the numbers per language, per voice of the caller, per scenario, per instruction and its family, and per request; the fluency and completeness scores; answers in the wrong language; the similarity of the two English answers of a call; the reference values of the similarity; whether the desk alone ends right; whether the order number is in the caller's transcript and whether the model told the delivery day; the instructions judged on what Azure Speech hears in the audio; gpt-live-1 with the token wording; and the calls left out are reported without a test",
+ "variants": {
+  "codes": "clean",
+  "task": "correction",
+  "delegation": "followup"
+ },
+ "prerun": {
+  "written_utc": "2026-12-13T10:54:59Z",
+  "what": "calls of both models together; nothing here is per model",
+  "billed_s": 9300.0,
+  "transcription": {
+   "calls": 16,
+   "counted": 16,
+   "billed_s": 202.0,
+   "billed_s_per_call": 12.62
+  },
+  "codes": {
+   "variants": {
+    "clean": {
+     "calls": 24,
+     "counted": 24,
+     "billed_s": 499.0,
+     "billed_s_per_call": 20.79,
+     "what": "function_exact",
+     "passed": 15,
+     "pass_rate": 0.625
+    },
+    "phone20": {
+     "calls": 24,
+     "counted": 24,
+     "billed_s": 515.0,
+     "billed_s_per_call": 21.46,
+     "what": "function_exact",
+     "passed": 12,
+     "pass_rate": 0.5
+    },
+    "phone10": {
+     "calls": 24,
+     "counted": 24,
+     "billed_s": 520.0,
+     "billed_s_per_call": 21.67,
+     "what": "function_exact",
+     "passed": 2,
+     "pass_rate": 0.0833
+    }
+   }
+  },
+  "task": {
+   "variants": {
+    "steps3": {
+     "calls": 20,
+     "counted": 15,
+     "billed_s": 1011.0,
+     "billed_s_per_call": 50.55,
+     "what": "completed",
+     "passed": 15,
+     "pass_rate": 1.0
+    },
+    "correction": {
+     "calls": 20,
+     "counted": 20,
+     "billed_s": 1163.0,
+     "billed_s_per_call": 58.15,
+     "what": "completed",
+     "passed": 19,
+     "pass_rate": 0.95
+    }
+   }
+  },
+  "switch3": {
+   "calls": 28,
+   "counted": 28,
+   "billed_s": 1060.0,
+   "billed_s_per_call": 37.86
+  },
+  "instructions": {
+   "calls": 40,
+   "counted": 40,
+   "billed_s": 452.0,
+   "billed_s_per_call": 11.3,
+   "what": "followed",
+   "passed": 33,
+   "pass_rate": 0.825
+  },
+  "delegation": {
+   "variants": {
+    "requests": {
+     "calls": 60,
+     "counted": 60,
+     "billed_s": 1116.0,
+     "billed_s_per_call": 18.6,
+     "what": "right",
+     "passed": 60,
+     "pass_rate": 1.0
+    },
+    "conditions": {
+     "calls": 60,
+     "counted": 60,
+     "billed_s": 965.0,
+     "billed_s_per_call": 16.08,
+     "what": "right",
+     "passed": 60,
+     "pass_rate": 1.0
+    },
+    "followup": {
+     "calls": 60,
+     "counted": 60,
+     "billed_s": 1797.0,
+     "billed_s_per_call": 29.95,
+     "what": "right",
+     "passed": 60,
+     "pass_rate": 1.0
+    }
+   }
+  }
+ },
+ "usd": {
+  "per_minute": 0.05,
+  "prerun": 7.75,
+  "predicted": 60.42,
+  "allowances": 67.25,
+  "together_at_most": 75.0,
+  "allowance_over_prediction": 1.1131
+ },
+ "written_utc": "2026-12-13T10:55:53Z",
+ "scripts_sha256": {
+  "gptlive.py": "7125b9c132181afcb27b38ce3f57ea7aecc79e910c89d27b2ed365ab43bb4a84",
+  "duplex.py": "030469596d0409d21c8f3fa4aa1d4aa6ef1da1f8e2ed6de253d01c2959e1397d",
+  "ab_run.py": "d24105532ebfbb5d1a2d95530c93300eb6fde72097e0819bc2e0f0f3ae105cd5",
+  "interruption.py": "1fa207135d16239d2fe19448671dff07ca73bbab90dcab58cd2c0bf1267d57c6",
+  "claims.py": "9a97f40705c009328aef0768914ffbef2aec8b1a140bcf75c82d3063a008185c",
+  "claims2.py": "22ce459de188a3f9555c276d91549be0f9d0ac140597cc66a8e16f042f5132af"
+ }
+}

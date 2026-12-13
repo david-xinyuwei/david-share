@@ -1,0 +1,558 @@
+{
+ "what": "One record per start of a stage of claims2.py. prerun: the starts before the plan was written, in none of the numbers; their scripts were still being changed (scripts_of_the_plan false). counted: the starts after the plan; all ran the scripts whose hashes the plan holds. resource: main is the Foundry resource of results 1 to 6, second the one of the interruption test; a pair of calls always used one resource.",
+ "rate_usd_per_min": 0.05,
+ "prerun": {
+  "starts": 11,
+  "calls": 376,
+  "calls_with_error": 5,
+  "billed_seconds": 9300.0,
+  "usd": 7.75,
+  "first_started_utc": "2026-12-13T10:18:35Z",
+  "last_ended_utc": "2026-12-13T10:54:41Z",
+  "minutes": 36
+ },
+ "counted": {
+  "starts": 7,
+  "calls": 3060,
+  "calls_with_error": 10,
+  "billed_seconds": 74083.0,
+  "usd": 61.74,
+  "first_started_utc": "2026-12-13T10:56:19Z",
+  "last_ended_utc": "2026-12-13T13:09:22Z",
+  "minutes": 133
+ },
+ "together": {
+  "starts": 18,
+  "calls": 3436,
+  "calls_with_error": 15,
+  "billed_seconds": 83383.0,
+  "usd": 69.49,
+  "first_started_utc": "2026-12-13T10:18:35Z",
+  "last_ended_utc": "2026-12-13T13:09:22Z",
+  "minutes": 171
+ },
+ "starts": [
+  {
+   "stage": "codes",
+   "prerun": true,
+   "variant": "clean",
+   "started_utc": "2026-12-13T10:23:32Z",
+   "ended_utc": "2026-12-13T10:25:00Z",
+   "region": "canadacentral",
+   "resource": "main",
+   "width": 4,
+   "models": [
+    "gpt-live-1",
+    "gpt-live-1.1"
+   ],
+   "python": "3.13.17",
+   "aiohttp": "3.14.3",
+   "numpy": "2.5.2",
+   "scripts_sha256": {
+    "gptlive.py": "7125b9c132181afcb27b38ce3f57ea7aecc79e910c89d27b2ed365ab43bb4a84",
+    "duplex.py": "030469596d0409d21c8f3fa4aa1d4aa6ef1da1f8e2ed6de253d01c2959e1397d",
+    "ab_run.py": "d24105532ebfbb5d1a2d95530c93300eb6fde72097e0819bc2e0f0f3ae105cd5",
+    "interruption.py": "1fa207135d16239d2fe19448671dff07ca73bbab90dcab58cd2c0bf1267d57c6",
+    "claims.py": "9a97f40705c009328aef0768914ffbef2aec8b1a140bcf75c82d3063a008185c",
+    "claims2.py": "48b286cbe32e24f16dfd9756242034c4262b4dab5bf23e674540313f76d64901"
+   },
+   "scripts_of_the_plan": false,
+   "calls": 24,
+   "calls_with_error": 0,
+   "billed_s": 499.0
+  },
+  {
+   "stage": "codes",
+   "prerun": true,
+   "variant": "phone10",
+   "started_utc": "2026-12-13T10:26:38Z",
+   "ended_utc": "2026-12-13T10:27:59Z",
+   "region": "canadacentral",
+   "resource": "main",
+   "width": 4,
+   "models": [
+    "gpt-live-1",
+    "gpt-live-1.1"
+   ],
+   "python": "3.13.17",
+   "aiohttp": "3.14.3",
+   "numpy": "2.5.2",
+   "scripts_sha256": {
+    "gptlive.py": "7125b9c132181afcb27b38ce3f57ea7aecc79e910c89d27b2ed365ab43bb4a84",
+    "duplex.py": "030469596d0409d21c8f3fa4aa1d4aa6ef1da1f8e2ed6de253d01c2959e1397d",
+    "ab_run.py": "d24105532ebfbb5d1a2d95530c93300eb6fde72097e0819bc2e0f0f3ae105cd5",
+    "interruption.py": "1fa207135d16239d2fe19448671dff07ca73bbab90dcab58cd2c0bf1267d57c6",
+    "claims.py": "9a97f40705c009328aef0768914ffbef2aec8b1a140bcf75c82d3063a008185c",
+    "claims2.py": "48b286cbe32e24f16dfd9756242034c4262b4dab5bf23e674540313f76d64901"
+   },
+   "scripts_of_the_plan": false,
+   "calls": 24,
+   "calls_with_error": 0,
+   "billed_s": 520.0
+  },
+  {
+   "stage": "codes",
+   "prerun": true,
+   "variant": "phone20",
+   "started_utc": "2026-12-13T10:25:09Z",
+   "ended_utc": "2026-12-13T10:26:29Z",
+   "region": "canadacentral",
+   "resource": "main",
+   "width": 4,
+   "models": [
+    "gpt-live-1",
+    "gpt-live-1.1"
+   ],
+   "python": "3.13.17",
+   "aiohttp": "3.14.3",
+   "numpy": "2.5.2",
+   "scripts_sha256": {
+    "gptlive.py": "7125b9c132181afcb27b38ce3f57ea7aecc79e910c89d27b2ed365ab43bb4a84",
+    "duplex.py": "030469596d0409d21c8f3fa4aa1d4aa6ef1da1f8e2ed6de253d01c2959e1397d",
+    "ab_run.py": "d24105532ebfbb5d1a2d95530c93300eb6fde72097e0819bc2e0f0f3ae105cd5",
+    "interruption.py": "1fa207135d16239d2fe19448671dff07ca73bbab90dcab58cd2c0bf1267d57c6",
+    "claims.py": "9a97f40705c009328aef0768914ffbef2aec8b1a140bcf75c82d3063a008185c",
+    "claims2.py": "48b286cbe32e24f16dfd9756242034c4262b4dab5bf23e674540313f76d64901"
+   },
+   "scripts_of_the_plan": false,
+   "calls": 24,
+   "calls_with_error": 0,
+   "billed_s": 515.0
+  },
+  {
+   "stage": "delegation",
+   "prerun": true,
+   "variant": "conditions",
+   "started_utc": "2026-12-13T10:40:35Z",
+   "ended_utc": "2026-12-13T10:42:51Z",
+   "region": "canadacentral",
+   "resource": "second",
+   "width": 3,
+   "models": [
+    "gpt-live-1",
+    "gpt-live-1.1"
+   ],
+   "python": "3.13.17",
+   "aiohttp": "3.14.3",
+   "numpy": "2.5.2",
+   "scripts_sha256": {
+    "gptlive.py": "7125b9c132181afcb27b38ce3f57ea7aecc79e910c89d27b2ed365ab43bb4a84",
+    "duplex.py": "030469596d0409d21c8f3fa4aa1d4aa6ef1da1f8e2ed6de253d01c2959e1397d",
+    "ab_run.py": "d24105532ebfbb5d1a2d95530c93300eb6fde72097e0819bc2e0f0f3ae105cd5",
+    "interruption.py": "1fa207135d16239d2fe19448671dff07ca73bbab90dcab58cd2c0bf1267d57c6",
+    "claims.py": "9a97f40705c009328aef0768914ffbef2aec8b1a140bcf75c82d3063a008185c",
+    "claims2.py": "83668ec6c725d9e4c8e3e28b10921c44c1367f1a1ed6edcda57d1db373acdbcf"
+   },
+   "scripts_of_the_plan": false,
+   "calls": 60,
+   "calls_with_error": 0,
+   "billed_s": 965.0
+  },
+  {
+   "stage": "delegation",
+   "prerun": true,
+   "variant": "followup",
+   "started_utc": "2026-12-13T10:50:45Z",
+   "ended_utc": "2026-12-13T10:54:41Z",
+   "region": "canadacentral",
+   "resource": "second",
+   "width": 3,
+   "models": [
+    "gpt-live-1",
+    "gpt-live-1.1"
+   ],
+   "python": "3.13.17",
+   "aiohttp": "3.14.3",
+   "numpy": "2.5.2",
+   "scripts_sha256": {
+    "gptlive.py": "7125b9c132181afcb27b38ce3f57ea7aecc79e910c89d27b2ed365ab43bb4a84",
+    "duplex.py": "030469596d0409d21c8f3fa4aa1d4aa6ef1da1f8e2ed6de253d01c2959e1397d",
+    "ab_run.py": "d24105532ebfbb5d1a2d95530c93300eb6fde72097e0819bc2e0f0f3ae105cd5",
+    "interruption.py": "1fa207135d16239d2fe19448671dff07ca73bbab90dcab58cd2c0bf1267d57c6",
+    "claims.py": "9a97f40705c009328aef0768914ffbef2aec8b1a140bcf75c82d3063a008185c",
+    "claims2.py": "17eb9bf5b3e51f50ac825c444d1504a38a46c3d338adc7d6ea043ffd8e71a4a0"
+   },
+   "scripts_of_the_plan": false,
+   "calls": 60,
+   "calls_with_error": 0,
+   "billed_s": 1797.0
+  },
+  {
+   "stage": "delegation",
+   "prerun": true,
+   "variant": null,
+   "started_utc": "2026-12-13T10:24:20Z",
+   "ended_utc": "2026-12-13T10:26:51Z",
+   "region": "canadacentral",
+   "resource": "second",
+   "width": 3,
+   "models": [
+    "gpt-live-1",
+    "gpt-live-1.1"
+   ],
+   "python": "3.13.17",
+   "aiohttp": "3.14.3",
+   "numpy": "2.5.2",
+   "scripts_sha256": {
+    "gptlive.py": "7125b9c132181afcb27b38ce3f57ea7aecc79e910c89d27b2ed365ab43bb4a84",
+    "duplex.py": "030469596d0409d21c8f3fa4aa1d4aa6ef1da1f8e2ed6de253d01c2959e1397d",
+    "ab_run.py": "d24105532ebfbb5d1a2d95530c93300eb6fde72097e0819bc2e0f0f3ae105cd5",
+    "interruption.py": "1fa207135d16239d2fe19448671dff07ca73bbab90dcab58cd2c0bf1267d57c6",
+    "claims.py": "9a97f40705c009328aef0768914ffbef2aec8b1a140bcf75c82d3063a008185c",
+    "claims2.py": "48b286cbe32e24f16dfd9756242034c4262b4dab5bf23e674540313f76d64901"
+   },
+   "scripts_of_the_plan": false,
+   "calls": 60,
+   "calls_with_error": 0,
+   "billed_s": 1116.0
+  },
+  {
+   "stage": "instructions",
+   "prerun": true,
+   "variant": null,
+   "started_utc": "2026-12-13T10:22:35Z",
+   "ended_utc": "2026-12-13T10:23:52Z",
+   "region": "canadacentral",
+   "resource": "second",
+   "width": 4,
+   "models": [
+    "gpt-live-1",
+    "gpt-live-1.1"
+   ],
+   "python": "3.13.17",
+   "aiohttp": "3.14.3",
+   "numpy": "2.5.2",
+   "scripts_sha256": {
+    "gptlive.py": "7125b9c132181afcb27b38ce3f57ea7aecc79e910c89d27b2ed365ab43bb4a84",
+    "duplex.py": "030469596d0409d21c8f3fa4aa1d4aa6ef1da1f8e2ed6de253d01c2959e1397d",
+    "ab_run.py": "d24105532ebfbb5d1a2d95530c93300eb6fde72097e0819bc2e0f0f3ae105cd5",
+    "interruption.py": "1fa207135d16239d2fe19448671dff07ca73bbab90dcab58cd2c0bf1267d57c6",
+    "claims.py": "9a97f40705c009328aef0768914ffbef2aec8b1a140bcf75c82d3063a008185c",
+    "claims2.py": "48b286cbe32e24f16dfd9756242034c4262b4dab5bf23e674540313f76d64901"
+   },
+   "scripts_of_the_plan": false,
+   "calls": 40,
+   "calls_with_error": 0,
+   "billed_s": 452.0
+  },
+  {
+   "stage": "switch3",
+   "prerun": true,
+   "variant": null,
+   "started_utc": "2026-12-13T10:19:18Z",
+   "ended_utc": "2026-12-13T10:22:16Z",
+   "region": "canadacentral",
+   "resource": "second",
+   "width": 4,
+   "models": [
+    "gpt-live-1",
+    "gpt-live-1.1"
+   ],
+   "python": "3.13.17",
+   "aiohttp": "3.14.3",
+   "numpy": "2.5.2",
+   "scripts_sha256": {
+    "gptlive.py": "7125b9c132181afcb27b38ce3f57ea7aecc79e910c89d27b2ed365ab43bb4a84",
+    "duplex.py": "030469596d0409d21c8f3fa4aa1d4aa6ef1da1f8e2ed6de253d01c2959e1397d",
+    "ab_run.py": "d24105532ebfbb5d1a2d95530c93300eb6fde72097e0819bc2e0f0f3ae105cd5",
+    "interruption.py": "1fa207135d16239d2fe19448671dff07ca73bbab90dcab58cd2c0bf1267d57c6",
+    "claims.py": "9a97f40705c009328aef0768914ffbef2aec8b1a140bcf75c82d3063a008185c",
+    "claims2.py": "48b286cbe32e24f16dfd9756242034c4262b4dab5bf23e674540313f76d64901"
+   },
+   "scripts_of_the_plan": false,
+   "calls": 28,
+   "calls_with_error": 0,
+   "billed_s": 1060.0
+  },
+  {
+   "stage": "task",
+   "prerun": true,
+   "variant": "correction",
+   "started_utc": "2026-12-13T10:36:30Z",
+   "ended_utc": "2026-12-13T10:41:41Z",
+   "region": "canadacentral",
+   "resource": "main",
+   "width": 2,
+   "models": [
+    "gpt-live-1",
+    "gpt-live-1.1"
+   ],
+   "python": "3.13.17",
+   "aiohttp": "3.14.3",
+   "numpy": "2.5.2",
+   "scripts_sha256": {
+    "gptlive.py": "7125b9c132181afcb27b38ce3f57ea7aecc79e910c89d27b2ed365ab43bb4a84",
+    "duplex.py": "030469596d0409d21c8f3fa4aa1d4aa6ef1da1f8e2ed6de253d01c2959e1397d",
+    "ab_run.py": "d24105532ebfbb5d1a2d95530c93300eb6fde72097e0819bc2e0f0f3ae105cd5",
+    "interruption.py": "1fa207135d16239d2fe19448671dff07ca73bbab90dcab58cd2c0bf1267d57c6",
+    "claims.py": "9a97f40705c009328aef0768914ffbef2aec8b1a140bcf75c82d3063a008185c",
+    "claims2.py": "48b286cbe32e24f16dfd9756242034c4262b4dab5bf23e674540313f76d64901"
+   },
+   "scripts_of_the_plan": false,
+   "calls": 20,
+   "calls_with_error": 0,
+   "billed_s": 1163.0
+  },
+  {
+   "stage": "task",
+   "prerun": true,
+   "variant": "steps3",
+   "started_utc": "2026-12-13T10:29:15Z",
+   "ended_utc": "2026-12-13T10:32:06Z",
+   "region": "canadacentral",
+   "resource": "main",
+   "width": 4,
+   "models": [
+    "gpt-live-1",
+    "gpt-live-1.1"
+   ],
+   "python": "3.13.17",
+   "aiohttp": "3.14.3",
+   "numpy": "2.5.2",
+   "scripts_sha256": {
+    "gptlive.py": "7125b9c132181afcb27b38ce3f57ea7aecc79e910c89d27b2ed365ab43bb4a84",
+    "duplex.py": "030469596d0409d21c8f3fa4aa1d4aa6ef1da1f8e2ed6de253d01c2959e1397d",
+    "ab_run.py": "d24105532ebfbb5d1a2d95530c93300eb6fde72097e0819bc2e0f0f3ae105cd5",
+    "interruption.py": "1fa207135d16239d2fe19448671dff07ca73bbab90dcab58cd2c0bf1267d57c6",
+    "claims.py": "9a97f40705c009328aef0768914ffbef2aec8b1a140bcf75c82d3063a008185c",
+    "claims2.py": "48b286cbe32e24f16dfd9756242034c4262b4dab5bf23e674540313f76d64901"
+   },
+   "scripts_of_the_plan": false,
+   "calls": 20,
+   "calls_with_error": 5,
+   "billed_s": 1011.0
+  },
+  {
+   "stage": "transcription",
+   "prerun": true,
+   "variant": null,
+   "started_utc": "2026-12-13T10:18:35Z",
+   "ended_utc": "2026-12-13T10:19:06Z",
+   "region": "canadacentral",
+   "resource": "second",
+   "width": 4,
+   "models": [
+    "gpt-live-1",
+    "gpt-live-1.1"
+   ],
+   "python": "3.13.17",
+   "aiohttp": "3.14.3",
+   "numpy": "2.5.2",
+   "scripts_sha256": {
+    "gptlive.py": "7125b9c132181afcb27b38ce3f57ea7aecc79e910c89d27b2ed365ab43bb4a84",
+    "duplex.py": "030469596d0409d21c8f3fa4aa1d4aa6ef1da1f8e2ed6de253d01c2959e1397d",
+    "ab_run.py": "d24105532ebfbb5d1a2d95530c93300eb6fde72097e0819bc2e0f0f3ae105cd5",
+    "interruption.py": "1fa207135d16239d2fe19448671dff07ca73bbab90dcab58cd2c0bf1267d57c6",
+    "claims.py": "9a97f40705c009328aef0768914ffbef2aec8b1a140bcf75c82d3063a008185c",
+    "claims2.py": "48b286cbe32e24f16dfd9756242034c4262b4dab5bf23e674540313f76d64901"
+   },
+   "scripts_of_the_plan": false,
+   "calls": 16,
+   "calls_with_error": 0,
+   "billed_s": 202.0
+  },
+  {
+   "stage": "codes",
+   "prerun": false,
+   "variant": "clean",
+   "started_utc": "2026-12-13T10:56:19Z",
+   "ended_utc": "2026-12-13T11:24:31Z",
+   "region": "canadacentral",
+   "resource": "main",
+   "width": 3,
+   "models": [
+    "gpt-live-1",
+    "gpt-live-1.1"
+   ],
+   "python": "3.13.17",
+   "aiohttp": "3.14.3",
+   "numpy": "2.5.2",
+   "scripts_sha256": {
+    "gptlive.py": "7125b9c132181afcb27b38ce3f57ea7aecc79e910c89d27b2ed365ab43bb4a84",
+    "duplex.py": "030469596d0409d21c8f3fa4aa1d4aa6ef1da1f8e2ed6de253d01c2959e1397d",
+    "ab_run.py": "d24105532ebfbb5d1a2d95530c93300eb6fde72097e0819bc2e0f0f3ae105cd5",
+    "interruption.py": "1fa207135d16239d2fe19448671dff07ca73bbab90dcab58cd2c0bf1267d57c6",
+    "claims.py": "9a97f40705c009328aef0768914ffbef2aec8b1a140bcf75c82d3063a008185c",
+    "claims2.py": "22ce459de188a3f9555c276d91549be0f9d0ac140597cc66a8e16f042f5132af"
+   },
+   "scripts_of_the_plan": true,
+   "calls": 400,
+   "calls_with_error": 0,
+   "billed_s": 8216.0
+  },
+  {
+   "stage": "delegation",
+   "prerun": false,
+   "variant": "followup",
+   "started_utc": "2026-12-13T12:27:22Z",
+   "ended_utc": "2026-12-13T12:50:06Z",
+   "region": "canadacentral",
+   "resource": "second",
+   "width": 3,
+   "models": [
+    "gpt-live-1",
+    "gpt-live-1.1"
+   ],
+   "python": "3.13.17",
+   "aiohttp": "3.14.3",
+   "numpy": "2.5.2",
+   "scripts_sha256": {
+    "gptlive.py": "7125b9c132181afcb27b38ce3f57ea7aecc79e910c89d27b2ed365ab43bb4a84",
+    "duplex.py": "030469596d0409d21c8f3fa4aa1d4aa6ef1da1f8e2ed6de253d01c2959e1397d",
+    "ab_run.py": "d24105532ebfbb5d1a2d95530c93300eb6fde72097e0819bc2e0f0f3ae105cd5",
+    "interruption.py": "1fa207135d16239d2fe19448671dff07ca73bbab90dcab58cd2c0bf1267d57c6",
+    "claims.py": "9a97f40705c009328aef0768914ffbef2aec8b1a140bcf75c82d3063a008185c",
+    "claims2.py": "22ce459de188a3f9555c276d91549be0f9d0ac140597cc66a8e16f042f5132af"
+   },
+   "scripts_of_the_plan": true,
+   "calls": 360,
+   "calls_with_error": 0,
+   "billed_s": 10544.0
+  },
+  {
+   "stage": "instructions",
+   "prerun": false,
+   "variant": null,
+   "started_utc": "2026-12-13T12:50:08Z",
+   "ended_utc": "2026-12-13T13:09:22Z",
+   "region": "canadacentral",
+   "resource": "second",
+   "width": 4,
+   "models": [
+    "gpt-live-1",
+    "gpt-live-1.1"
+   ],
+   "python": "3.13.17",
+   "aiohttp": "3.14.3",
+   "numpy": "2.5.2",
+   "scripts_sha256": {
+    "gptlive.py": "7125b9c132181afcb27b38ce3f57ea7aecc79e910c89d27b2ed365ab43bb4a84",
+    "duplex.py": "030469596d0409d21c8f3fa4aa1d4aa6ef1da1f8e2ed6de253d01c2959e1397d",
+    "ab_run.py": "d24105532ebfbb5d1a2d95530c93300eb6fde72097e0819bc2e0f0f3ae105cd5",
+    "interruption.py": "1fa207135d16239d2fe19448671dff07ca73bbab90dcab58cd2c0bf1267d57c6",
+    "claims.py": "9a97f40705c009328aef0768914ffbef2aec8b1a140bcf75c82d3063a008185c",
+    "claims2.py": "22ce459de188a3f9555c276d91549be0f9d0ac140597cc66a8e16f042f5132af"
+   },
+   "scripts_of_the_plan": true,
+   "calls": 600,
+   "calls_with_error": 0,
+   "billed_s": 7131.0
+  },
+  {
+   "stage": "switch3",
+   "prerun": false,
+   "variant": null,
+   "started_utc": "2026-12-13T11:28:10Z",
+   "ended_utc": "2026-12-13T12:05:01Z",
+   "region": "canadacentral",
+   "resource": "second",
+   "width": 4,
+   "models": [
+    "gpt-live-1",
+    "gpt-live-1.1"
+   ],
+   "python": "3.13.17",
+   "aiohttp": "3.14.3",
+   "numpy": "2.5.2",
+   "scripts_sha256": {
+    "gptlive.py": "7125b9c132181afcb27b38ce3f57ea7aecc79e910c89d27b2ed365ab43bb4a84",
+    "duplex.py": "030469596d0409d21c8f3fa4aa1d4aa6ef1da1f8e2ed6de253d01c2959e1397d",
+    "ab_run.py": "d24105532ebfbb5d1a2d95530c93300eb6fde72097e0819bc2e0f0f3ae105cd5",
+    "interruption.py": "1fa207135d16239d2fe19448671dff07ca73bbab90dcab58cd2c0bf1267d57c6",
+    "claims.py": "9a97f40705c009328aef0768914ffbef2aec8b1a140bcf75c82d3063a008185c",
+    "claims2.py": "22ce459de188a3f9555c276d91549be0f9d0ac140597cc66a8e16f042f5132af"
+   },
+   "scripts_of_the_plan": true,
+   "calls": 390,
+   "calls_with_error": 6,
+   "billed_s": 15821.0
+  },
+  {
+   "stage": "switch3",
+   "prerun": false,
+   "variant": null,
+   "started_utc": "2026-12-13T12:20:07Z",
+   "ended_utc": "2026-12-13T12:23:09Z",
+   "region": "canadacentral",
+   "resource": "second",
+   "width": 4,
+   "models": [
+    "gpt-live-1",
+    "gpt-live-1.1"
+   ],
+   "python": "3.13.17",
+   "aiohttp": "3.14.3",
+   "numpy": "2.5.2",
+   "scripts_sha256": {
+    "gptlive.py": "7125b9c132181afcb27b38ce3f57ea7aecc79e910c89d27b2ed365ab43bb4a84",
+    "duplex.py": "030469596d0409d21c8f3fa4aa1d4aa6ef1da1f8e2ed6de253d01c2959e1397d",
+    "ab_run.py": "d24105532ebfbb5d1a2d95530c93300eb6fde72097e0819bc2e0f0f3ae105cd5",
+    "interruption.py": "1fa207135d16239d2fe19448671dff07ca73bbab90dcab58cd2c0bf1267d57c6",
+    "claims.py": "9a97f40705c009328aef0768914ffbef2aec8b1a140bcf75c82d3063a008185c",
+    "claims2.py": "22ce459de188a3f9555c276d91549be0f9d0ac140597cc66a8e16f042f5132af"
+   },
+   "scripts_of_the_plan": true,
+   "calls": 30,
+   "calls_with_error": 0,
+   "billed_s": 1190.0
+  },
+  {
+   "stage": "task",
+   "prerun": false,
+   "variant": "correction",
+   "started_utc": "2026-12-13T11:24:34Z",
+   "ended_utc": "2026-12-13T12:46:27Z",
+   "region": "canadacentral",
+   "resource": "main",
+   "width": 2,
+   "models": [
+    "gpt-live-1",
+    "gpt-live-1.1"
+   ],
+   "python": "3.13.17",
+   "aiohttp": "3.14.3",
+   "numpy": "2.5.2",
+   "scripts_sha256": {
+    "gptlive.py": "7125b9c132181afcb27b38ce3f57ea7aecc79e910c89d27b2ed365ab43bb4a84",
+    "duplex.py": "030469596d0409d21c8f3fa4aa1d4aa6ef1da1f8e2ed6de253d01c2959e1397d",
+    "ab_run.py": "d24105532ebfbb5d1a2d95530c93300eb6fde72097e0819bc2e0f0f3ae105cd5",
+    "interruption.py": "1fa207135d16239d2fe19448671dff07ca73bbab90dcab58cd2c0bf1267d57c6",
+    "claims.py": "9a97f40705c009328aef0768914ffbef2aec8b1a140bcf75c82d3063a008185c",
+    "claims2.py": "22ce459de188a3f9555c276d91549be0f9d0ac140597cc66a8e16f042f5132af"
+   },
+   "scripts_of_the_plan": true,
+   "calls": 320,
+   "calls_with_error": 0,
+   "billed_s": 18499.0
+  },
+  {
+   "stage": "transcription",
+   "prerun": false,
+   "variant": null,
+   "started_utc": "2026-12-13T10:56:27Z",
+   "ended_utc": "2026-12-13T11:28:07Z",
+   "region": "canadacentral",
+   "resource": "second",
+   "width": 4,
+   "models": [
+    "gpt-live-1",
+    "gpt-live-1.1"
+   ],
+   "python": "3.13.17",
+   "aiohttp": "3.14.3",
+   "numpy": "2.5.2",
+   "scripts_sha256": {
+    "gptlive.py": "7125b9c132181afcb27b38ce3f57ea7aecc79e910c89d27b2ed365ab43bb4a84",
+    "duplex.py": "030469596d0409d21c8f3fa4aa1d4aa6ef1da1f8e2ed6de253d01c2959e1397d",
+    "ab_run.py": "d24105532ebfbb5d1a2d95530c93300eb6fde72097e0819bc2e0f0f3ae105cd5",
+    "interruption.py": "1fa207135d16239d2fe19448671dff07ca73bbab90dcab58cd2c0bf1267d57c6",
+    "claims.py": "9a97f40705c009328aef0768914ffbef2aec8b1a140bcf75c82d3063a008185c",
+    "claims2.py": "22ce459de188a3f9555c276d91549be0f9d0ac140597cc66a8e16f042f5132af"
+   },
+   "scripts_of_the_plan": true,
+   "calls": 960,
+   "calls_with_error": 4,
+   "billed_s": 12682.0
+  }
+ ]
+}

@@ -7,7 +7,9 @@ row per call, the numbers per model, and the pairs that evidence.py tests. The r
 claims/plan.json; this script holds no number of its own.
 
   counted          the session started, no error event arrived, the call reached its last step
-  transcription    CER of the caller's transcript against the sentence the speaker read (ab_run.cer)
+  transcription    CER of the caller's transcript against the sentence the speaker read (ab_run.cer). mean_cer_pct:
+                   the mean as a percentage with one decimal, rounded once from the exact mean. widest_pair: per
+                   language the clip whose two CERs differ most, with what each model wrote
   codes            understood: the function got exactly the spoken number, in the pairs in which both models
                    called it. task_completed: the function got exactly that number and the model then said the
                    delivery day the function returned. in_transcript: the order number is in the caller's
@@ -28,6 +30,7 @@ import math
 import re
 import statistics
 import sys
+from fractions import Fraction
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
@@ -92,8 +95,28 @@ def read_call(d: Path) -> dict:
 
 
 def mean(xs):
+    """Six decimals: a page that shows three decimals of a mean rounds it once more, and from four decimals that
+    second rounding could change the last digit shown."""
     xs = [x for x in xs if x is not None]
-    return round(statistics.mean(xs), 4) if xs else None
+    return round(statistics.mean(xs), 6) if xs else None
+
+
+def pct(rates) -> float | None:
+    """The mean of rates as a percentage with one decimal, rounded once from the exact mean. A mean of 4.553% that
+    is first kept as 0.0455 and then shown with one decimal reads 4.5%; rounded once it reads 4.6%."""
+    xs = [Fraction(str(x)) for x in rates if x is not None]
+    return float(round(sum(xs) / len(xs) * 100, 1)) if xs else None
+
+
+def widest_pair(ps: list[tuple[dict, dict]]) -> dict:
+    """Of the pairs of one language, the one whose two CERs differ most (of equal ones the last clip name): the
+    sentence, what each model wrote, and its CER as a percentage rounded once from the count of wrong characters."""
+    x, y = max(ps, key=lambda p: (abs(p[1]["cer"] - p[0]["cer"]), p[0]["clip"]))
+    ref = ab.norm(x["reference"])
+    return {"clip": x["clip"], "reference": x["reference"]} | {
+        r["model"]: {"wrote": r["caller_transcript"],
+                     "cer_pct": float(round(Fraction(ab.lev(ref, ab.norm(r["caller_transcript"])), len(ref)) * 100, 1))}
+        for r in (x, y)}
 
 
 def paired(calls: list[dict], key, ok=lambda r: r["counted"]) -> list[tuple[dict, dict]]:
@@ -141,17 +164,17 @@ def transcription(root: Path) -> dict | None:
         if ps:
             by_lang[lang] = {"name": cl.FLEURS[lang], "pairs": len(ps), M1: mean(x["cer"] for x, _ in ps),
                              M2: mean(y["cer"] for _, y in ps),
-                             "mean_cer_pct": {m: round(mean(p[i]["cer"] for p in ps) * 100, 1)
-                                              for i, m in enumerate((M1, M2))},
+                             "mean_cer_pct": {m: pct(p[i]["cer"] for p in ps) for i, m in enumerate((M1, M2))},
                              "lower_" + M1: sum(x["cer"] < y["cer"] for x, y in ps),
-                             "lower_" + M2: sum(y["cer"] < x["cer"] for x, y in ps)}
+                             "lower_" + M2: sum(y["cer"] < x["cer"] for x, y in ps),
+                             "widest_pair": widest_pair(ps)}
     return {"calls": calls, "left_out": left_out(calls), "cost": cost(calls),
             "pairs": {"n": len(pairs), "cer_difference_1.1_minus_1": [round(y["cer"] - x["cer"], 4) for x, y in pairs],
                       "lower_" + M1: sum(x["cer"] < y["cer"] for x, y in pairs),
                       "lower_" + M2: sum(y["cer"] < x["cer"] for x, y in pairs),
                       "equal": sum(x["cer"] == y["cer"] for x, y in pairs)},
             "by_model": {m: {"mean_cer": mean(p[i]["cer"] for p in pairs),
-                             "mean_cer_pct": round(mean(p[i]["cer"] for p in pairs) * 100, 1),
+                             "mean_cer_pct": pct(p[i]["cer"] for p in pairs),
                              "median_cer": round(statistics.median(p[i]["cer"] for p in pairs), 4) if pairs else None,
                              "without_error": sum(p[i]["cer"] == 0 for p in pairs)} for i, m in enumerate((M1, M2))},
             "by_language": by_lang}

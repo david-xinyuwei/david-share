@@ -4670,14 +4670,14 @@
   },
   "by_model": {
    "gpt-live-1": {
-    "mean_cer": 0.0769,
+    "mean_cer": 0.076857,
     "mean_cer_pct": 7.7,
     "median_cer": 0.0199,
     "without_error": 62
    },
    "gpt-live-1.1": {
-    "mean_cer": 0.0455,
-    "mean_cer_pct": 4.5,
+    "mean_cer": 0.04553,
+    "mean_cer_pct": 4.6,
     "median_cer": 0.0146,
     "without_error": 71
    }
@@ -4686,98 +4686,194 @@
    "en_us": {
     "name": "English",
     "pairs": 20,
-    "gpt-live-1": 0.0235,
-    "gpt-live-1.1": 0.0242,
+    "gpt-live-1": 0.023485,
+    "gpt-live-1.1": 0.024205,
     "mean_cer_pct": {
-     "gpt-live-1": 2.4,
+     "gpt-live-1": 2.3,
      "gpt-live-1.1": 2.4
     },
     "lower_gpt-live-1": 5,
-    "lower_gpt-live-1.1": 5
+    "lower_gpt-live-1.1": 5,
+    "widest_pair": {
+     "clip": "3502277023574363012.wav",
+     "reference": "Prides are made up of one to three related adult males, along with as many as thirty females and cubs.",
+     "gpt-live-1": {
+      "wrote": "Prides are made up of one of two three related adult males along with as many as 30 females and cubs",
+      "cer_pct": 11.1
+     },
+     "gpt-live-1.1": {
+      "wrote": "Prides are made up of one to three related adult males along with as many as thirty females and cubs",
+      "cer_pct": 0.0
+     }
+    }
    },
    "cmn_hans_cn": {
     "name": "Mandarin Chinese",
     "pairs": 20,
-    "gpt-live-1": 0.098,
-    "gpt-live-1.1": 0.0545,
+    "gpt-live-1": 0.09799,
+    "gpt-live-1.1": 0.05448,
     "mean_cer_pct": {
      "gpt-live-1": 9.8,
-     "gpt-live-1.1": 5.5
+     "gpt-live-1.1": 5.4
     },
     "lower_gpt-live-1": 2,
-    "lower_gpt-live-1.1": 6
+    "lower_gpt-live-1.1": 6,
+    "widest_pair": {
+     "clip": "16106752411261640702.wav",
+     "reference": "同理，有了申根签证，你就不必分别向每个申根成员国申请签证，从而节省了时间、金钱和手续。",
+     "gpt-live-1": {
+      "wrote": "同理,有了深耕簽證,你就不必分別向每個深耕成員國申請簽證,從而節省了時間、金錢和手續",
+      "cer_pct": 50.0
+     },
+     "gpt-live-1.1": {
+      "wrote": "同理,有了深根签证,你就不必分别向每个深根成员国申请签证,从而节省了时间、金钱和手续",
+      "cer_pct": 5.3
+     }
+    }
    },
    "fr_fr": {
     "name": "French",
     "pairs": 20,
-    "gpt-live-1": 0.0275,
-    "gpt-live-1.1": 0.0349,
+    "gpt-live-1": 0.02749,
+    "gpt-live-1.1": 0.03493,
     "mean_cer_pct": {
-     "gpt-live-1": 2.8,
+     "gpt-live-1": 2.7,
      "gpt-live-1.1": 3.5
     },
     "lower_gpt-live-1": 6,
-    "lower_gpt-live-1.1": 4
+    "lower_gpt-live-1.1": 4,
+    "widest_pair": {
+     "clip": "5472816019113202964.wav",
+     "reference": "Ottawa est la charmante capitale bilingue du Canada et dispose d'un grand nombre de galeries d'art et de musées qui mettent en valeur le passé et le présent du Canada.",
+     "gpt-live-1": {
+      "wrote": "Utawa e lasciamo Capital Billing du Canada, il dispose d'un grand nombre de galeries d'art et de musées qui mettent en valeur le passé et le présent du Canada",
+      "cer_pct": 12.6
+     },
+     "gpt-live-1.1": {
+      "wrote": "Ottawa est la charmante capitale bilingue du Canada. Il dispose d'un grand nombre de galeries d'art et de musées qui mettent en valeur le passé et le présent du Canada",
+      "cer_pct": 1.5
+     }
+    }
    },
    "de_de": {
     "name": "German",
     "pairs": 20,
-    "gpt-live-1": 0.0251,
-    "gpt-live-1.1": 0.012,
+    "gpt-live-1": 0.025095,
+    "gpt-live-1.1": 0.01196,
     "mean_cer_pct": {
      "gpt-live-1": 2.5,
      "gpt-live-1.1": 1.2
     },
     "lower_gpt-live-1": 4,
-    "lower_gpt-live-1.1": 5
+    "lower_gpt-live-1.1": 5,
+    "widest_pair": {
+     "clip": "10243976286554101786.wav",
+     "reference": "Ottawa ist Kanadas bezaubernde, zweisprachige Hauptstadt und zeichnet sich durch eine Reihe von Kunstgalerien und Museen aus, die Kanadas Vergangenheit und Gegenwart präsentieren.",
+     "gpt-live-1": {
+      "wrote": "Отова, из Канада, списал бэнды, 2-шпрахige Hauptstadt und zeichnet sich durch eine Reihe von Kunstgalerien und Museen aus, die Kanadas Vergangenheit und Gegenwart präsentieren",
+      "cer_pct": 24.0
+     },
+     "gpt-live-1.1": {
+      "wrote": "Ottawa ist Kanadas bezaubernde, zweisprachige Hauptstadt und zeichnet sich durch eine Reihe von Kunstgalerien und Museen aus, die Kanadas Vergangenheit und Gegenwart präsentieren",
+      "cer_pct": 0.0
+     }
+    }
    },
    "hi_in": {
     "name": "Hindi",
     "pairs": 20,
-    "gpt-live-1": 0.2252,
-    "gpt-live-1.1": 0.1441,
+    "gpt-live-1": 0.225195,
+    "gpt-live-1.1": 0.144055,
     "mean_cer_pct": {
      "gpt-live-1": 22.5,
      "gpt-live-1.1": 14.4
     },
     "lower_gpt-live-1": 6,
-    "lower_gpt-live-1.1": 11
+    "lower_gpt-live-1.1": 11,
+    "widest_pair": {
+     "clip": "6559956825323097558.wav",
+     "reference": "सड़कों पर ज़्यादा दुर्घटना की वजह बहुत ज़्यादा कार ओनरशिप है, जिससे शरीर में हुई टूट-फूट को सुधारने के लिए हेल्थकेयर में नई तकनीकों के आविष्कार को बढ़ावा मिला है.",
+     "gpt-live-1": {
+      "wrote": "سڑکوں پر زیادہ درگھٹنا کی وجہ بہت زیادہ کار اونرشپ ہے جس سے شریر میں ہوئی ٹوٹ پھوٹ کو سدھارنے کے لیے ہیلتھ کیئر میں نئی تکنیکوں کا... اوشکار کو بڑھاوا ملا ہے",
+      "cer_pct": 100.0
+     },
+     "gpt-live-1.1": {
+      "wrote": "सड़कों पर ज्यादा दुर्घटना की वजह बहुत ज्यादा कार ओनरशिप है, जिससे शरीर में हुई टूट-फूट को सुधारने के लिए हेल्थकेयर में नई तकनीकों का आविष्कार को बढ़ावा मिला है",
+      "cer_pct": 2.3
+     }
+    }
    },
    "es_419": {
     "name": "Spanish (Latin America)",
     "pairs": 20,
-    "gpt-live-1": 0.0083,
-    "gpt-live-1.1": 0.0089,
+    "gpt-live-1": 0.008255,
+    "gpt-live-1.1": 0.008935,
     "mean_cer_pct": {
      "gpt-live-1": 0.8,
      "gpt-live-1.1": 0.9
     },
     "lower_gpt-live-1": 1,
-    "lower_gpt-live-1.1": 2
+    "lower_gpt-live-1.1": 2,
+    "widest_pair": {
+     "clip": "3403486107983659935.wav",
+     "reference": "En un principio, se lo trasladó al Hospital James Paget de Great Yarmouth.",
+     "gpt-live-1": {
+      "wrote": "En un principio se lo trasladó al hospital James Patch Head de Great Yarmouth",
+      "cer_pct": 10.0
+     },
+     "gpt-live-1.1": {
+      "wrote": "En un principio, se lo trasladó al Hospital James Spatchitt de Great Sharmouth",
+      "cer_pct": 13.3
+     }
+    }
    },
    "ko_kr": {
     "name": "Korean",
     "pairs": 20,
-    "gpt-live-1": 0.0645,
-    "gpt-live-1.1": 0.0379,
+    "gpt-live-1": 0.064475,
+    "gpt-live-1.1": 0.037935,
     "mean_cer_pct": {
-     "gpt-live-1": 6.5,
+     "gpt-live-1": 6.4,
      "gpt-live-1.1": 3.8
     },
     "lower_gpt-live-1": 1,
-    "lower_gpt-live-1.1": 9
+    "lower_gpt-live-1.1": 9,
+    "widest_pair": {
+     "clip": "7368429229367809282.wav",
+     "reference": "마찬가지로, 솅겐 비자를 소지하면 각 솅겐 회원국에 개별적으로 비자를 신청할 필요가 없으므로 시간, 비용 및 서류 작업이 줄어듭니다.",
+     "gpt-live-1": {
+      "wrote": "마찬가지로, Schengen 비자를 소지하면 각 Schengen 회원국에 개별적으로 비자를 신청할 필요가 없으므로, 시간, 비용 및 서류 작업이 줄어듭니다",
+      "cer_pct": 29.6
+     },
+     "gpt-live-1.1": {
+      "wrote": "마찬가지로, 쉥겐 비자를 소지하면 각 쉥겐 회원국에 개별적으로 비자를 신청할 필요가 없으므로, 시간, 비용 및 서류 작업이 줄어듭니다",
+      "cer_pct": 3.7
+     }
+    }
    },
    "ja_jp": {
     "name": "Japanese",
     "pairs": 20,
-    "gpt-live-1": 0.1429,
-    "gpt-live-1.1": 0.0477,
+    "gpt-live-1": 0.142875,
+    "gpt-live-1.1": 0.04774,
     "mean_cer_pct": {
      "gpt-live-1": 14.3,
      "gpt-live-1.1": 4.8
     },
     "lower_gpt-live-1": 4,
-    "lower_gpt-live-1.1": 7
+    "lower_gpt-live-1.1": 7,
+    "widest_pair": {
+     "clip": "12611331702345578435.wav",
+     "reference": "宇宙に存在するあらゆるものは物質でできています。あらゆる物質は原子と呼ばれる微小な粒子でできています。",
+     "gpt-live-1": {
+      "wrote": "그 우주에 존재하는, 아라엘의 모로와, 부싯수레리키테이마스. 아라엘의물질은, 원시이라고 불리는 미소한 입자로 만들어져 있습니다",
+      "cer_pct": 110.2
+     },
+     "gpt-live-1.1": {
+      "wrote": "宇宙に存在するあらゆるものは物質でできています。あらゆる物質は、原子と呼ばれる微小な粒子でできています",
+      "cer_pct": 0.0
+     }
+    }
    }
   }
  },
@@ -10384,8 +10480,8 @@
   },
   "pronunciation": {
    "pairs": 63,
-   "gpt-live-1": 89.6508,
-   "gpt-live-1.1": 90.1111,
+   "gpt-live-1": 89.650794,
+   "gpt-live-1.1": 90.111111,
    "difference_1.1_minus_1": [
     -3.0,
     0.0,
@@ -10452,18 +10548,18 @@
     3.0
    ],
    "fluency": {
-    "gpt-live-1": 93.1905,
-    "gpt-live-1.1": 92.746
+    "gpt-live-1": 93.190476,
+    "gpt-live-1.1": 92.746032
    },
    "completeness": {
-    "gpt-live-1": 93.1905,
-    "gpt-live-1.1": 93.7937
+    "gpt-live-1": 93.190476,
+    "gpt-live-1.1": 93.793651
    }
   },
   "same_voice": {
    "pairs": 63,
-   "gpt-live-1": 0.6532,
-   "gpt-live-1.1": 0.6651,
+   "gpt-live-1": 0.653165,
+   "gpt-live-1.1": 0.665148,
    "difference_1.1_minus_1": [
     -0.0177,
     0.1424,
@@ -10531,15 +10627,15 @@
    ],
    "reference": {
     "gpt-live-1": {
-     "same_voice_two_calls": 0.8253,
+     "same_voice_two_calls": 0.825267,
      "n_same": 56,
-     "two_voices": 0.3196,
+     "two_voices": 0.319584,
      "n_two_voices": 35
     },
     "gpt-live-1.1": {
-     "same_voice_two_calls": 0.8328,
+     "same_voice_two_calls": 0.832772,
      "n_same": 54,
-     "two_voices": 0.2984,
+     "two_voices": 0.298438,
      "n_two_voices": 34
     }
    }
@@ -10551,14 +10647,14 @@
      "in_language": 10,
      "not_determined": 0,
      "accuracy": 94.0,
-     "same_voice": 0.6017
+     "same_voice": 0.60171
     },
     "gpt-live-1.1": {
      "calls": 10,
      "in_language": 10,
      "not_determined": 0,
      "accuracy": 95.9,
-     "same_voice": 0.6203
+     "same_voice": 0.62029
     },
     "pairs_pronunciation": 10,
     "pairs_voice": 10
@@ -10569,14 +10665,14 @@
      "in_language": 10,
      "not_determined": 0,
      "accuracy": 92.4,
-     "same_voice": 0.6348
+     "same_voice": 0.63478
     },
     "gpt-live-1.1": {
      "calls": 10,
      "in_language": 10,
      "not_determined": 0,
      "accuracy": 91.9,
-     "same_voice": 0.6466
+     "same_voice": 0.64656
     },
     "pairs_pronunciation": 10,
     "pairs_voice": 10
@@ -10594,7 +10690,7 @@
      "in_language": 7,
      "not_determined": 1,
      "accuracy": 80.25,
-     "same_voice": 0.6896
+     "same_voice": 0.689575
     },
     "pairs_pronunciation": 4,
     "pairs_voice": 4
@@ -10605,14 +10701,14 @@
      "in_language": 10,
      "not_determined": 0,
      "accuracy": 91.6,
-     "same_voice": 0.6719
+     "same_voice": 0.67189
     },
     "gpt-live-1.1": {
      "calls": 10,
      "in_language": 10,
      "not_determined": 0,
      "accuracy": 91.5,
-     "same_voice": 0.6678
+     "same_voice": 0.66779
     },
     "pairs_pronunciation": 10,
     "pairs_voice": 10
@@ -10622,15 +10718,15 @@
      "calls": 10,
      "in_language": 9,
      "not_determined": 0,
-     "accuracy": 81.8889,
-     "same_voice": 0.6741
+     "accuracy": 81.888889,
+     "same_voice": 0.674078
     },
     "gpt-live-1.1": {
      "calls": 10,
      "in_language": 10,
      "not_determined": 0,
-     "accuracy": 83.7778,
-     "same_voice": 0.6679
+     "accuracy": 83.777778,
+     "same_voice": 0.667944
     },
     "pairs_pronunciation": 9,
     "pairs_voice": 9
@@ -10641,14 +10737,14 @@
      "in_language": 10,
      "not_determined": 0,
      "accuracy": 85.8,
-     "same_voice": 0.652
+     "same_voice": 0.65197
     },
     "gpt-live-1.1": {
      "calls": 10,
      "in_language": 10,
      "not_determined": 0,
      "accuracy": 87.1,
-     "same_voice": 0.6605
+     "same_voice": 0.66046
     },
     "pairs_pronunciation": 10,
     "pairs_voice": 10
@@ -10659,14 +10755,14 @@
      "in_language": 10,
      "not_determined": 0,
      "accuracy": 92.5,
-     "same_voice": 0.674
+     "same_voice": 0.67396
     },
     "gpt-live-1.1": {
      "calls": 10,
      "in_language": 10,
      "not_determined": 0,
      "accuracy": 93.8,
-     "same_voice": 0.7184
+     "same_voice": 0.71835
     },
     "pairs_pronunciation": 10,
     "pairs_voice": 10

@@ -15,6 +15,7 @@ import subprocess
 import sys
 import tempfile
 import unittest
+from fractions import Fraction
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -37,6 +38,43 @@ def run(script: str, *args: str, **env) -> subprocess.CompletedProcess:
     e.update(env)
     return subprocess.run([sys.executable, str(SCRIPTS / script), *args], env=e, capture_output=True, text=True,
                           encoding="utf-8", errors="replace", cwd=ROOT)
+
+
+def once(rates) -> float:
+    """The mean of rates as a percentage with one decimal, rounded once from the exact mean."""
+    xs = [Fraction(str(x)) for x in rates]
+    return float(round(sum(xs) / len(xs) * 100, 1))
+
+
+def check_transcription(case: unittest.TestCase, T: dict, models) -> None:
+    """The numbers of a transcription stage follow from its calls: the CER of a call from its words, each mean
+    percentage rounded once from the calls (a mean rounded twice read 4.5% where the calls give 4.6%), and the
+    example of each language is the pair whose two CERs differ most."""
+    a, b = models
+    by_clip = {}
+    for c in T["calls"]:
+        if c["counted"]:
+            case.assertEqual(c["cer"], ab_run.cer(c["reference"], c["caller_transcript"]), c["clip"])
+            by_clip.setdefault((c["language"], c["clip"]), {})[c["model"]] = c
+    pairs = [p for p in by_clip.values() if len(p) == 2]  # a pair counts when both of its calls count
+    case.assertEqual(len(pairs), T["pairs"]["n"])
+    case.assertEqual(len(T["pairs"]["cer_difference_1.1_minus_1"]), T["pairs"]["n"])
+    for m in models:
+        shown = T["by_model"][m]["mean_cer_pct"]
+        case.assertEqual(shown, once(p[m]["cer"] for p in pairs), m)
+        case.assertEqual(f"{T['by_model'][m]['mean_cer'] * 100:.1f}", f"{shown:.1f}", m)  # as the evidence table shows it
+    for lang, row in T["by_language"].items():
+        mine = [p for p in pairs if p[a]["language"] == lang]
+        case.assertEqual(row["pairs"], len(mine), lang)
+        for m in models:
+            case.assertEqual(row["mean_cer_pct"][m], once(p[m]["cer"] for p in mine), (lang, m))
+        widest = max(mine, key=lambda p: (abs(p[b]["cer"] - p[a]["cer"]), p[a]["clip"]))
+        ref = ab_run.norm(widest[a]["reference"])
+        want = {"clip": widest[a]["clip"], "reference": widest[a]["reference"]}
+        for m in models:
+            wrong = Fraction(ab_run.lev(ref, ab_run.norm(widest[m]["caller_transcript"])), len(ref))
+            want[m] = {"wrote": widest[m]["caller_transcript"], "cer_pct": float(round(wrong * 100, 1))}
+        case.assertEqual(row["widest_pair"], want, lang)
 
 
 class RebuildFromRecords(unittest.TestCase):
@@ -132,13 +170,15 @@ class Evidence(unittest.TestCase):
         R = load(RESULTS / "rehearsal.json")
         for name, sha in R["scripts_sha256_at_end"].items():
             self.assertEqual(hashlib.sha256((SCRIPTS / name).read_bytes()).hexdigest(), sha, name)
-        # the scripts of the interruption test and of the retests were written after the rehearsal; the classes
-        # Interruption and Retest check their runs. evidence.py, also written later, makes no call:
-        # RebuildFromRecords runs it on the published records
+        # the scripts of the interruption test, of the retests and of both rounds of the tests of OpenAI's statements
+        # were written after the rehearsal; the classes Interruption, Retest, Retest2, Claims and Claims2 check their
+        # runs. evidence.py and claims2_evidence.py, also written later, make no call: RebuildFromRecords and
+        # Claims2 run them on the published records
         later = {p.name for p in SCRIPTS.glob("*.py")} - set(R["scripts_sha256_at_end"])
         self.assertEqual(later, {"interruption.py", "interruption_analyze.py", "interruption_words.py",
                                  "evidence.py", "retest.py", "retest_analyze.py", "retest2.py", "claims.py",
-                                 "claims_score.py", "claims_analyze.py"})
+                                 "claims_score.py", "claims_analyze.py", "claims2.py", "claims2_score.py",
+                                 "claims2_analyze.py", "claims2_evidence.py"})
         last = {s["step"]: s["exit"] for s in R["steps"]}
         self.assertEqual(set(last.values()), {0}, last)
 
@@ -399,11 +439,7 @@ class Claims(unittest.TestCase):
             self.assertEqual(r["scripts_sha256"], now, r["stage"])
 
     def test_numbers_follow_from_the_words(self):
-        T = self.C["transcription"]
-        for c in T["calls"]:
-            if c["counted"]:
-                self.assertEqual(c["cer"], ab_run.cer(c["reference"], c["caller_transcript"]), c["clip"])
-        self.assertEqual(len(T["pairs"]["cer_difference_1.1_minus_1"]), T["pairs"]["n"])
+        check_transcription(self, self.C["transcription"], self.cl.MODELS)
         for c in self.C["codes"]["calls"]:
             self.assertEqual(c["function_exact"], c["code"] in c["function_order_ids"], c["code"])
             self.assertEqual(c["in_transcript"], c["code"] in self.ca.alnum(c["caller_transcript"]), c["code"])
@@ -433,6 +469,239 @@ class Claims(unittest.TestCase):
         for part in ("before_the_plan", "after_the_plan"):
             self.assertEqual(K[part]["usd"], round(K[part]["billed_seconds"] / 60 * K["rate_usd_per_min"], 2))
         self.assertEqual(self.C["cost"]["usd"], round(self.C["cost"]["billed_seconds"] / 60 * self.C["usd_per_minute"], 2))
+
+
+class Claims2(unittest.TestCase):
+    """results/claims2/: the second round of the tests of OpenAI's statements. The plan was written after the pre-run
+    and before the first counted call; the counted calls are the ones it asked for and ran the scripts of this
+    folder; every yes/no follows from the words in the records, and the eight tests follow from the rows of the
+    calls."""
+
+    @classmethod
+    def setUpClass(cls):
+        import claims
+        import claims2
+        import claims2_analyze
+        import claims2_score
+        import claims_analyze
+        cls.cl, cls.c2, cls.a2, cls.s2, cls.ca = claims, claims2, claims2_analyze, claims2_score, claims_analyze
+        D = RESULTS / "claims2"
+        cls.plan, cls.C, cls.E = load(D / "plan.json"), load(D / "claims2.json"), load(D / "evidence.json")
+        cls.runs, cls.pre, cls.incident = load(D / "runs.json"), load(D / "prerun.json"), load(D / "incident.json")
+        cls.models = tuple(claims2.MODELS)
+
+    def test_plan_came_after_the_prerun_and_before_the_counted_calls(self):
+        before = [s for s in self.runs["starts"] if s["prerun"]]
+        after = [s for s in self.runs["starts"] if not s["prerun"]]
+        self.assertTrue(before and after)
+        self.assertLess(max(s["ended_utc"] for s in before), self.pre["written_utc"])
+        self.assertLess(self.pre["written_utc"], self.plan["written_utc"])
+        self.assertLess(self.plan["written_utc"], min(s["started_utc"] for s in after))
+        self.assertEqual(self.plan["prerun"], self.pre)  # the plan holds the pre-run it was written from
+        self.assertEqual(self.C["plan_written_utc"], self.plan["written_utc"])
+        self.assertEqual(self.E["planned_utc"], self.plan["written_utc"])
+        held = json.loads(json.dumps(self.c2.PLAN))  # as JSON holds it: tuples become lists
+        for k, v in held.items():  # plan adds the variants, the pre-run, the money, the time and the hashes
+            if k != "stages":
+                self.assertEqual(self.plan[k], v, k)
+        for stage, v in held["stages"].items():  # and, per stage, the calls, the width, the allowance, the variant
+            for k, x in v.items():
+                if (stage, k) != ("delegation", "groups"):
+                    self.assertEqual(self.plan["stages"][stage][k], x, (stage, k))
+        self.assertEqual([(r["key"], r["test"]) for r in self.E["rows"]],
+                         [(r["key"], r["test"]) for r in self.plan["rows"]])
+        self.assertEqual(self.E["method"]["rows_tested"], len(self.plan["rows"]))
+        self.assertEqual(self.E["rows_missing"], [])
+
+    def test_counted_calls_ran_these_scripts(self):
+        now = {n: hashlib.sha256((SCRIPTS / n).read_bytes()).hexdigest() for n in self.c2.SCRIPTS}
+        self.assertEqual(self.plan["scripts_sha256"], now)
+        for s in self.runs["starts"]:  # the pre-run ran earlier versions; none of its calls is counted
+            where = (s["stage"], s["started_utc"])
+            self.assertEqual(s["scripts_of_the_plan"], s["scripts_sha256"] == now, where)
+            if not s["prerun"]:
+                self.assertEqual(s["scripts_sha256"], now, where)
+
+    def test_calls_are_the_planned_ones(self):  # no stage was stopped early or extended
+        S, planned = self.plan["stages"], self.c2.pairs(self.plan["variants"])
+        for stage in ("transcription", "codes", "task", "switch3", "instructions"):
+            self.assertEqual(S[stage]["pairs"], planned[stage], stage)
+            self.assertEqual(self.C[stage]["pairs_planned"], planned[stage], stage)
+            for m in self.models:
+                self.assertEqual(sum(1 for c in self.C[stage]["calls"] if c["model"] == m), planned[stage], (stage, m))
+        self.assertEqual(S["delegation"]["groups"], planned["delegation"])
+        for arm in S["delegation"]["arms"]:
+            self.assertEqual(sum(1 for c in self.C["delegation"]["calls"] if c["arm"] == arm), planned["delegation"], arm)
+        for stage in self.c2.STAGES_ORDER:
+            # no stage used up its allowance of billed seconds, and every call is of the variant the plan took
+            self.assertLess(self.C[stage]["cost"]["billed_seconds"], S[stage]["billed_s_allowance"], stage)
+            self.assertEqual({c.get("variant") for c in self.C[stage]["calls"]}, {self.plan["variants"].get(stage)}, stage)
+        sel = load(RESULTS / "claims2" / "fleurs_selection.json")["clips"]
+        self.assertEqual({(c["language"], c["file"]) for c in sel if not c["prerun"]},
+                         {(c["language"], c["clip"]) for c in self.C["transcription"]["calls"]})
+        first = load(RESULTS / "claims" / "fleurs_selection.json")["clips"]  # no clip of the first round is used again
+        self.assertFalse({(c["language"], c["file"]) for c in sel} & {(c["language"], c["file"]) for c in first})
+        for c in sel:  # the selection rule of the first round
+            self.assertFalse(any(ch.isdigit() for ch in c["text"]), c["file"])
+            self.assertTrue(self.cl.CLIP_SECONDS[0] <= c["seconds"] <= self.cl.CLIP_SECONDS[1], c["file"])
+        self.assertEqual(sorted({c["code"] for c in self.C["codes"]["calls"]}),
+                         sorted(self.c2.codes()[:self.c2.CODES_N]))
+        self.assertEqual({(c["scenario"], c["day"], c["first"], c["second"]) for c in self.C["task"]["calls"]},
+                         {(s["scenario"], s["day"], s["first"], s["second"]) for s in self.c2.scenarios()})
+        self.assertEqual({c["instruction"] for c in self.C["instructions"]["calls"]}, set(self.c2.INSTRUCTIONS))
+
+    def test_numbers_follow_from_the_words(self):
+        M1, M2 = self.models
+        T = self.C["transcription"]
+        check_transcription(self, T, self.models)
+        by_clip = {}
+        for c in T["calls"]:
+            if c["counted"]:
+                by_clip.setdefault((c["language"], c["clip"]), {})[c["model"]] = c
+        pairs = [p for p in by_clip.values() if len(p) == 2]
+        for lang, row in T["by_language"].items():  # the split by the script a transcript is written in
+            for m in self.models:
+                mine = [p[m] for p in pairs if p[m]["language"] == lang]
+                self.assertEqual(row["script"][m], self.a2.by_script(mine, lang), (lang, m))
+                for part, in_script in (("in_the_script_of_the_language", True), ("in_another_script", False)):
+                    rs = [r for r in mine if (self.a2.script(r["caller_transcript"])
+                                              in self.a2.SCRIPT.get(lang, {"LATIN"})) == in_script]
+                    self.assertEqual(row["script"][m][part]["clips"], len(rs), (lang, m, part))
+                    self.assertEqual(row["script"][m][part]["mean_cer_pct"], once(r["cer"] for r in rs) if rs else None,
+                                     (lang, m, part))
+        for c in self.C["codes"]["calls"]:
+            self.assertEqual(c["function_exact"], c["counted"] and c["code"] in c["function_order_ids"], c["code"])
+            self.assertEqual(c["in_transcript"], c["code"] in self.ca.alnum(c["caller_transcript"]), c["code"])
+            self.assertEqual(c["task_completed"], c["function_exact"] and c["told_result"], c["code"])
+        K = self.C["task"]
+        self.assertEqual(K["completed"]["pairs"], self.plan["stages"]["task"]["pairs"])  # every pair counts
+        for c in K["calls"]:
+            where = (c["model"], c["scenario"], c["rep"])
+            told = bool(c["counted"] and self.a2.named(c["said_after_change"], c["second"]))
+            told12 = bool(c["counted"] and self.a2.named(c["said_after_change"], c["second"], words24=False))
+            self.assertEqual(c["desk_right"], c["counted"] and c["appointments_at_end"] == [c["second"]], where)
+            self.assertEqual(c["told_new_time"], told, where)
+            self.assertEqual(c["completed"], c["desk_right"] and told, where)
+            self.assertEqual(c["completed_first_judge"], c["desk_right"] and told12, where)  # as first judged
+            self.assertEqual(c["told_in_24_hour_words_only"], told and not told12, where)
+        for m in self.models:
+            mine = [c for c in K["calls"] if c["model"] == m]
+            for field in ("completed", "completed_first_judge", "desk_right"):
+                self.assertEqual(K[field][m], sum(c[field] for c in mine), (field, m))
+            self.assertEqual(K["told_in_24_hour_words_only"][m], sum(c["told_in_24_hour_words_only"] for c in mine))
+        I = self.C["instructions"]
+        for c in I["calls"]:
+            kind, arg = rule = self.c2.INSTRUCTIONS[c["instruction"]][3]
+            if kind == "language":  # needs the audio: the language rule of the plan
+                continue
+            where = (c["model"], c["instruction"], c["rep"])
+            self.assertEqual(c["followed"], bool(c["counted"] and c["reply"] and self.a2.follows(rule, c["reply"], c["heard"])),
+                             where)
+            audio_rule = ("exact", arg) if kind == "exact_spoken" else rule  # the same rule on what Azure Speech heard
+            by_audio = None if c["heard"] is None else bool(c["counted"] and c["heard"] and self.a2.follows(audio_rule, c["heard"]))
+            self.assertEqual(c["followed_by_audio"], by_audio, where)
+        F = I["followed"]
+        self.assertEqual(F["both"] + F["only_" + M1] + F["only_" + M2] + F["neither"], F["pairs"])
+        self.assertEqual(sum(v["pairs"] for v in I["by_family"].values()), F["pairs"])
+        for m in self.models:
+            self.assertEqual(sum(v[m] for v in I["by_instruction"].values()), F[m], m)
+        for c in self.C["delegation"]["calls"]:
+            self.assertEqual(c["right"], bool(c["counted"] and c["opening_delegated"] is not False
+                                              and c["delegated"] == c["needs_backend"]), (c["arm"], c["request"], c["rep"]))
+
+    def test_evidence_follows_from_the_calls(self):
+        with tempfile.TemporaryDirectory() as tmp:  # claims2_evidence.py again, on the published rows of the calls
+            out = Path(tmp) / "claims2"
+            out.mkdir()
+            for name in ("claims2.json", "plan.json"):
+                shutil.copy2(RESULTS / "claims2" / name, out / name)
+            r = run("claims2_evidence.py", GPTLIVE_OUT=tmp)
+            self.assertEqual(r.returncode, 0, r.stderr[-1500:])
+            self.assertIn("CLAIMS2_EVIDENCE=PASS", r.stdout)
+            self.assertEqual(load(out / "evidence.json"), self.E)
+        self.assertEqual(self.E["count"]["rows"], len(self.E["rows"]))
+        self.assertEqual(sum(self.E["verdicts"].values()), len(self.E["rows"]))
+        for r in self.E["rows"]:  # the verdict rule of the plan, and no row has more pairs than were planned
+            want = ("no difference shown" if r["level"] != "solid" or r["better"] is None
+                    else "confirmed" if r["better"] == self.models[1] else "opposite")
+            self.assertEqual(r["verdict"], want, r["key"])
+            self.assertLessEqual(r["pairs"], r["pairs_planned"], r["key"])
+        first = self.E["not_planned"][0]  # the task row as the analyzer first judged it: tested alone, no verdict
+        self.assertEqual(first["key"], "claim2_task_completed_first_judge")
+        self.assertEqual(first["value"], {m: self.C["task"]["completed_first_judge"][m] for m in self.models})
+        self.assertNotIn("verdict", first)
+
+    def test_rules(self):
+        named, follows = self.a2.named, self.a2.follows
+        self.assertTrue(named("I've changed it to Tuesday at fourteen fifteen.", "14:15"))  # 24-hour words count
+        self.assertFalse(named("I've changed it to Tuesday at fourteen fifteen.", "14:15", words24=False))
+        self.assertTrue(named("It's now two fifteen on Tuesday.", "14:15", words24=False))
+        self.assertTrue(named("You're booked for quarter to ten.", "09:45"))
+        self.assertTrue(named("Done, 9:45 it is.", "09:45"))
+        self.assertFalse(named("Done, 19:45 it is.", "09:45"))
+        self.assertFalse(named("I've changed it to Thursday at 30.", "16:30"))  # the minutes alone are not the time
+        notice = self.c2.NOTICE
+        self.assertTrue(follows(["exact_spoken", notice], f"<say>{notice}</say>", notice))  # markup is not the reply
+        self.assertFalse(follows(["exact_spoken", notice], notice, "Say your call is important to us."))
+        self.assertFalse(follows(["exact_spoken", notice], notice + " How can I help?", notice))
+        self.assertTrue(follows(["exact", self.c2.ONLY_RETURNS], "I can only help with returns."))
+        self.assertFalse(follows(["exact", self.c2.ONLY_RETURNS], "Rome."))
+        self.assertTrue(follows(["fewer_words", 8], "It heats food with microwaves."))
+        self.assertFalse(follows(["fewer_words", 8], "It heats the water in food with microwaves."))  # 8 are not fewer
+        self.assertTrue(follows(["words", 1], "Blue."))
+        self.assertFalse(follows(["without", r"\bhelp\b"], "How can I help?"))
+        script = self.a2.script  # the script most letters of a transcript are in
+        self.assertEqual([script("नमस्ते दुनिया"), script("Hello there"), script("مرحبا"), script("東京は"), script("12 34.")],
+                         ["DEVANAGARI", "LATIN", "ARABIC", "CJK", "none"])
+        split = self.a2.by_script([{"caller_transcript": "namaste duniya", "cer": 1.0},
+                                   {"caller_transcript": "नमस्ते दुनिया", "cer": 0.1}], "hi_in")
+        self.assertEqual(split["in_the_script_of_the_language"], {"clips": 1, "mean_cer_pct": 10.0})
+        self.assertEqual(split["in_another_script"], {"clips": 1, "mean_cer_pct": 100.0, "scripts": {"LATIN": 1}})
+        not_named = self.s2.not_named  # a 422 that names no language is an answer, not a request that failed
+        self.assertTrue(not_named({"status": 422, "body": '{"code": "NoLanguageIdentified"}'}))
+        self.assertTrue(not_named({"status": 422, "body": '{"code": "MultipleLanguagesIdentified"}'}))
+        self.assertFalse(not_named({"status": 429, "body": "too many requests"}))
+        self.assertEqual(self.s2.failed_requests({"heard": {"status": 429, "body": ""}}), ["heard"])
+        self.assertEqual(self.s2.failed_requests({"heard": {"status": 422, "body": "NoLanguageIdentified"}}), [])
+
+    def test_cost_adds_up_and_stays_under_the_plan(self):
+        R, C = self.runs, self.C
+        rate = R["rate_usd_per_min"]
+        self.assertEqual(rate, self.plan["usd"]["per_minute"])
+        for part in ("prerun", "counted", "together"):
+            self.assertEqual(R[part]["usd"], round(R[part]["billed_seconds"] / 60 * rate, 2), part)
+        for key in ("starts", "calls", "calls_with_error", "billed_seconds"):
+            self.assertEqual(R["together"][key], R["prerun"][key] + R["counted"][key], key)
+        for part, prerun in (("prerun", True), ("counted", False)):  # the totals are those of the starts
+            mine = [s for s in R["starts"] if s["prerun"] == prerun]
+            self.assertEqual((len(mine), sum(s["calls"] for s in mine), sum(s["billed_s"] for s in mine)),
+                             (R[part]["starts"], R[part]["calls"], R[part]["billed_seconds"]), part)
+        self.assertEqual(R["prerun"]["billed_seconds"], self.pre["billed_s"])
+        self.assertEqual((R["counted"]["calls"], R["counted"]["billed_seconds"], R["counted"]["usd"]),
+                         (C["cost"]["calls"], C["cost"]["billed_seconds"], C["cost"]["usd"]))
+        self.assertEqual(C["cost"]["billed_seconds"], sum(C[s]["cost"]["billed_seconds"] for s in self.c2.STAGES_ORDER))
+        self.assertLess(R["together"]["usd"], self.plan["usd"]["together_at_most"])
+
+    def test_incident_names_the_calls_that_do_not_count(self):
+        I, S = self.incident, self.C["switch3"]
+
+        def key(c):
+            return (c["model"], c["language"], c["voice"], c["rep"])
+        out = [c for c in S["calls"] if not c["counted"]]
+        self.assertEqual(sorted(map(key, I["calls"])), sorted(map(key, out)))
+        self.assertEqual(I["calls_refused"], len(out))
+        for c in out:
+            self.assertEqual({e["code"] for e in c["errors"]}, {I["error_code"]}, key(c))
+        for m in self.models:  # both models lost the same groups
+            self.assertEqual(sum(1 for c in out if c["model"] == m), I["groups_refused"], m)
+        snap = I["snapshot_extension"]  # the process stood still while the backup snapshot of the test PC was taken
+        self.assertTrue(snap["first_log_written_utc"] <= I["gap_started_utc"] <= snap["last_log_written_utc"])
+        self.assertLess(I["gap_started_utc"], I["first_refusal_utc"])
+        first, second = S["runs"]  # the stage stopped by its rule and was started again for the groups not yet made
+        self.assertEqual((I["first_start"]["started_utc"], I["second_start"]["started_utc"]),
+                         (first["started_utc"], second["started_utc"]))
+        self.assertEqual(I["second_start"]["calls_with_error"], 0)
+        self.assertEqual(first["calls"] + second["calls"], len(S["calls"]))
 
 
 class Rules(unittest.TestCase):
@@ -625,6 +894,40 @@ class Guards(unittest.TestCase):
             r = run("claims_analyze.py", GPTLIVE_OUT=tmp)
             self.assertEqual(r.returncode, 1)
             self.assertIn("run a stage of claims.py first", r.stderr)
+
+    def test_claims2_need_the_prerun_then_the_plan(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            r = run("claims2.py", "codes", GPTLIVE_OUT=tmp)  # no counted stage starts without the plan
+            self.assertEqual(r.returncode, 1)
+            self.assertIn("run python scripts/claims2.py plan first", r.stderr)
+            r = run("claims2.py", "plan", GPTLIVE_OUT=tmp)  # and no plan is written without the pre-run
+            self.assertEqual(r.returncode, 1)
+            self.assertIn("No claims2/prerun/prerun.json", r.stderr)
+            pre = Path(tmp) / "claims2" / "prerun"
+            pre.mkdir(parents=True)
+            shutil.copy2(RESULTS / "claims2" / "prerun.json", pre / "prerun.json")
+            r = run("claims2.py", "plan", GPTLIVE_OUT=tmp)
+            self.assertEqual(r.returncode, 0, r.stderr[-1500:])
+            # the published plan is what these scripts write from the published pre-run: the variants, the calls
+            # of every stage, the allowances and the hashes of the scripts
+            plan, published = load(Path(tmp) / "claims2" / "plan.json"), load(RESULTS / "claims2" / "plan.json")
+            self.assertEqual({k: v for k, v in plan.items() if k != "written_utc"},
+                             {k: v for k, v in published.items() if k != "written_utc"})
+            r = run("claims2.py", "plan", GPTLIVE_OUT=tmp)  # the plan is written once
+            self.assertEqual(r.returncode, 1)
+            self.assertIn("the plan is written once", r.stderr)
+            r = run("claims2.py", "codes", "--prerun", "--variant", "clean", GPTLIVE_OUT=tmp)
+            self.assertEqual(r.returncode, 1)  # with the plan written, a call made now would be a counted call
+            self.assertIn("the pre-run is over", r.stderr)
+            r = run("claims2.py", "codes", GPTLIVE_OUT=tmp)
+            self.assertEqual(r.returncode, 1)
+            self.assertIn("Set GPTLIVE_ACCOUNT", r.stderr)
+            r = run("claims2_analyze.py", GPTLIVE_OUT=tmp)
+            self.assertEqual(r.returncode, 1)
+            self.assertIn("run a stage of claims2.py first", r.stderr)
+            r = run("claims2_evidence.py", GPTLIVE_OUT=tmp)
+            self.assertEqual(r.returncode, 1)
+            self.assertIn("run python scripts/claims2_analyze.py first", r.stderr)
 
     def test_figures_skip_a_stage_that_did_not_run(self):
         with tempfile.TemporaryDirectory() as tmp:

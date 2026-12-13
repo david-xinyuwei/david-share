@@ -1,0 +1,110 @@
+{
+ "written_utc": "2026-12-13T10:54:59Z",
+ "what": "calls of both models together; nothing here is per model",
+ "billed_s": 9300.0,
+ "transcription": {
+  "calls": 16,
+  "counted": 16,
+  "billed_s": 202.0,
+  "billed_s_per_call": 12.62
+ },
+ "codes": {
+  "variants": {
+   "clean": {
+    "calls": 24,
+    "counted": 24,
+    "billed_s": 499.0,
+    "billed_s_per_call": 20.79,
+    "what": "function_exact",
+    "passed": 15,
+    "pass_rate": 0.625
+   },
+   "phone20": {
+    "calls": 24,
+    "counted": 24,
+    "billed_s": 515.0,
+    "billed_s_per_call": 21.46,
+    "what": "function_exact",
+    "passed": 12,
+    "pass_rate": 0.5
+   },
+   "phone10": {
+    "calls": 24,
+    "counted": 24,
+    "billed_s": 520.0,
+    "billed_s_per_call": 21.67,
+    "what": "function_exact",
+    "passed": 2,
+    "pass_rate": 0.0833
+   }
+  }
+ },
+ "task": {
+  "variants": {
+   "steps3": {
+    "calls": 20,
+    "counted": 15,
+    "billed_s": 1011.0,
+    "billed_s_per_call": 50.55,
+    "what": "completed",
+    "passed": 15,
+    "pass_rate": 1.0
+   },
+   "correction": {
+    "calls": 20,
+    "counted": 20,
+    "billed_s": 1163.0,
+    "billed_s_per_call": 58.15,
+    "what": "completed",
+    "passed": 19,
+    "pass_rate": 0.95
+   }
+  }
+ },
+ "switch3": {
+  "calls": 28,
+  "counted": 28,
+  "billed_s": 1060.0,
+  "billed_s_per_call": 37.86
+ },
+ "instructions": {
+  "calls": 40,
+  "counted": 40,
+  "billed_s": 452.0,
+  "billed_s_per_call": 11.3,
+  "what": "followed",
+  "passed": 33,
+  "pass_rate": 0.825
+ },
+ "delegation": {
+  "variants": {
+   "requests": {
+    "calls": 60,
+    "counted": 60,
+    "billed_s": 1116.0,
+    "billed_s_per_call": 18.6,
+    "what": "right",
+    "passed": 60,
+    "pass_rate": 1.0
+   },
+   "conditions": {
+    "calls": 60,
+    "counted": 60,
+    "billed_s": 965.0,
+    "billed_s_per_call": 16.08,
+    "what": "right",
+    "passed": 60,
+    "pass_rate": 1.0
+   },
+   "followup": {
+    "calls": 60,
+    "counted": 60,
+    "billed_s": 1797.0,
+    "billed_s_per_call": 29.95,
+    "what": "right",
+    "passed": 60,
+    "pass_rate": 1.0
+   }
+  }
+ }
+}

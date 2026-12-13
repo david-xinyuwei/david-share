@@ -1,0 +1,291 @@
+{
+ "planned_utc": "2026-12-13T10:55:53Z",
+ "variants": {
+  "codes": "clean",
+  "task": "correction",
+  "delegation": "followup"
+ },
+ "method": {
+  "solid_below": 0.05,
+  "hint_below": 0.2,
+  "p_floor": 0.001,
+  "correction": "holm",
+  "rows_tested": 8,
+  "exact_pairs_max": 60
+ },
+ "rows_missing": [],
+ "rows": [
+  {
+   "key": "claim2_transcription",
+   "result": 9,
+   "what": "real speakers reading one sentence: character error rate of the caller's transcript, mean over the clips",
+   "test": "wilcoxon",
+   "n": {
+    "gpt-live-1": 477,
+    "gpt-live-1.1": 477
+   },
+   "value": {
+    "gpt-live-1": 0.062589,
+    "gpt-live-1.1": 0.055315
+   },
+   "better": "gpt-live-1.1",
+   "pairs": 477,
+   "unit": "CER",
+   "higher_for": {
+    "gpt-live-1": 126,
+    "gpt-live-1.1": 94
+   },
+   "equal": 257,
+   "holds_after_correction": true,
+   "p": 0.0058,
+   "p_below_floor": false,
+   "level": "solid",
+   "verdict": "confirmed",
+   "statement": "model_page",
+   "expected": "lower for gpt-live-1.1",
+   "pairs_planned": 480
+  },
+  {
+   "key": "claim2_letters_numbers",
+   "result": 9,
+   "what": "order number of eight letters and digits: calls in which the backend's function got exactly that number",
+   "test": "sign",
+   "n": {
+    "gpt-live-1": 194,
+    "gpt-live-1.1": 194
+   },
+   "value": {
+    "gpt-live-1": 146,
+    "gpt-live-1.1": 145
+   },
+   "better": "gpt-live-1",
+   "pairs": 194,
+   "only": {
+    "gpt-live-1": 14,
+    "gpt-live-1.1": 13
+   },
+   "both": 132,
+   "neither": 35,
+   "holds_after_correction": false,
+   "p": 1.0,
+   "p_below_floor": false,
+   "level": "not shown",
+   "verdict": "no difference shown",
+   "statement": "forum_api",
+   "expected": "more for gpt-live-1.1",
+   "pairs_planned": 200
+  },
+  {
+   "key": "claim2_task_completed",
+   "result": 9,
+   "what": "appointment booked and then changed: calls that end with exactly that appointment and in which the model named the new time",
+   "test": "sign",
+   "n": {
+    "gpt-live-1": 160,
+    "gpt-live-1.1": 160
+   },
+   "value": {
+    "gpt-live-1": 159,
+    "gpt-live-1.1": 154
+   },
+   "better": "gpt-live-1",
+   "pairs": 160,
+   "only": {
+    "gpt-live-1": 6,
+    "gpt-live-1.1": 1
+   },
+   "both": 153,
+   "neither": 0,
+   "holds_after_correction": false,
+   "p": 0.12,
+   "p_below_floor": false,
+   "level": "hint",
+   "verdict": "no difference shown",
+   "statement": "forum_api",
+   "expected": "more for gpt-live-1.1",
+   "pairs_planned": 160
+  },
+  {
+   "key": "claim2_pronunciation",
+   "result": 9,
+   "what": "answer in the other language: pronunciation accuracy score of Azure Speech, mean",
+   "test": "wilcoxon",
+   "n": {
+    "gpt-live-1": 185,
+    "gpt-live-1.1": 185
+   },
+   "value": {
+    "gpt-live-1": 88.72973,
+    "gpt-live-1.1": 89.989189
+   },
+   "better": "gpt-live-1.1",
+   "pairs": 185,
+   "unit": "points",
+   "higher_for": {
+    "gpt-live-1": 69,
+    "gpt-live-1.1": 100
+   },
+   "equal": 16,
+   "holds_after_correction": true,
+   "p": 0.0038,
+   "p_below_floor": false,
+   "level": "solid",
+   "verdict": "confirmed",
+   "statement": "changelog",
+   "expected": "higher for gpt-live-1.1",
+   "pairs_planned": 210
+  },
+  {
+   "key": "claim2_accent",
+   "result": 9,
+   "what": "English answer after the other language against the one before it: change of the pronunciation accuracy score, mean",
+   "test": "wilcoxon",
+   "n": {
+    "gpt-live-1": 185,
+    "gpt-live-1.1": 185
+   },
+   "value": {
+    "gpt-live-1": 0.108108,
+    "gpt-live-1.1": 1.140541
+   },
+   "better": "gpt-live-1.1",
+   "pairs": 185,
+   "unit": "points",
+   "higher_for": {
+    "gpt-live-1": 77,
+    "gpt-live-1.1": 81
+   },
+   "equal": 27,
+   "holds_after_correction": false,
+   "p": 0.69,
+   "p_below_floor": false,
+   "level": "not shown",
+   "verdict": "no difference shown",
+   "statement": "changelog",
+   "expected": "higher for gpt-live-1.1",
+   "pairs_planned": 210
+  },
+  {
+   "key": "claim2_same_voice",
+   "result": 9,
+   "what": "the voice of the answer in the other language against the two English answers of the same call: similarity of the speaker embeddings, mean",
+   "test": "wilcoxon",
+   "n": {
+    "gpt-live-1": 183,
+    "gpt-live-1.1": 183
+   },
+   "value": {
+    "gpt-live-1": 0.666552,
+    "gpt-live-1.1": 0.665404
+   },
+   "better": "gpt-live-1",
+   "pairs": 183,
+   "unit": "cosine",
+   "higher_for": {
+    "gpt-live-1": 92,
+    "gpt-live-1.1": 91
+   },
+   "equal": 0,
+   "holds_after_correction": false,
+   "p": 0.97,
+   "p_below_floor": false,
+   "level": "not shown",
+   "verdict": "no difference shown",
+   "statement": "model_page",
+   "expected": "higher for gpt-live-1.1",
+   "pairs_planned": 210
+  },
+  {
+   "key": "claim2_instructions",
+   "result": 9,
+   "what": "twenty instructions: calls in which the reply follows the instruction",
+   "test": "sign",
+   "n": {
+    "gpt-live-1": 300,
+    "gpt-live-1.1": 300
+   },
+   "value": {
+    "gpt-live-1": 261,
+    "gpt-live-1.1": 248
+   },
+   "better": "gpt-live-1",
+   "pairs": 300,
+   "only": {
+    "gpt-live-1": 29,
+    "gpt-live-1.1": 16
+   },
+   "both": 232,
+   "neither": 23,
+   "holds_after_correction": false,
+   "p": 0.072,
+   "p_below_floor": false,
+   "level": "hint",
+   "verdict": "no difference shown",
+   "statement": "system_card",
+   "expected": "more for gpt-live-1.1",
+   "pairs_planned": 300
+  },
+  {
+   "key": "claim2_plain_delegation",
+   "result": 9,
+   "what": "delegation described in plain language: calls with the right decision",
+   "test": "sign",
+   "n": {
+    "gpt-live-1": 120,
+    "gpt-live-1.1": 120
+   },
+   "value": {
+    "gpt-live-1": 120,
+    "gpt-live-1.1": 120
+   },
+   "better": null,
+   "pairs": 120,
+   "only": {
+    "gpt-live-1": 0,
+    "gpt-live-1.1": 0
+   },
+   "both": 120,
+   "neither": 0,
+   "holds_after_correction": false,
+   "p": 1.0,
+   "p_below_floor": false,
+   "level": "not shown",
+   "verdict": "no difference shown",
+   "statement": "model_page",
+   "expected": "more for gpt-live-1.1",
+   "pairs_planned": 120
+  }
+ ],
+ "count": {
+  "rows": 8,
+  "tested": 8,
+  "solid": 2,
+  "likely": 0,
+  "hint": 2,
+  "not shown": 4,
+  "single": 0
+ },
+ "verdicts": {
+  "confirmed": 2,
+  "opposite": 0,
+  "no difference shown": 6
+ },
+ "not_planned": [
+  {
+   "key": "claim2_task_completed_first_judge",
+   "test": "sign",
+   "pairs": 160,
+   "what": "the task row with the time rule as claims2_analyze.py had it when the calls were made, without the 24-hour words",
+   "value": {
+    "gpt-live-1": 155,
+    "gpt-live-1.1": 151
+   },
+   "only": {
+    "gpt-live-1": 8,
+    "gpt-live-1.1": 4
+   },
+   "p": 0.39,
+   "p_below_floor": false
+  }
+ ]
+}

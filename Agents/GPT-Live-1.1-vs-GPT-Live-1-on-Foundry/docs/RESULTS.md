@@ -68,11 +68,14 @@ The Foundry model catalog for Canada Central, read with `az cognitiveservices mo
 | Retest: under which conditions the later start appears | 2 session instructions × 2 requests × a line with and without the noise floor, 8 combinations, plus the one-sentence test of result 2, 6 times each, 54 sessions | see [the retest](#retest-under-which-conditions-the-later-start-appears) | the same | [`retest/first_speech.json`](../results/retest/first_speech.json) |
 | Second retest (13 December): the cut-in question and "Stop." | 3 session instructions × 2 voices, 60 calls each | started to answer the question after 2.2 s; stopped 2.4 s after "Stop." | 2.7 s; 2.5 s | [`retest2/interruption.json`](../results/retest2/interruption.json) |
 | Second retest: "Mm-hmm." with one-line instructions | 2 voices, 30 calls | paused 1.2 s or more in 7 of 30 calls | in 13 of 27 | [`retest2/interruption.json`](../results/retest2/interruption.json) |
-| OpenAI's statements (13 December) | six stages, see [What OpenAI says gpt-live-1.1 does better, tested](#what-openai-says-gpt-live-11-does-better-tested) | see that section | see that section | [`claims/claims.json`](../results/claims/claims.json) |
+| OpenAI's statements, first round (13 December) | six stages, see [What OpenAI says gpt-live-1.1 does better, tested](#what-openai-says-gpt-live-11-does-better-tested) | see that section | see that section | [`claims/claims.json`](../results/claims/claims.json) |
+| OpenAI's statements, second round (13 December) | six stages with more calls or a harder task, see [The second round](#the-second-round-each-statement-tested-again-with-more-calls-or-a-harder-task) | see that section | see that section | [`claims2/claims2.json`](../results/claims2/claims2.json) |
 
 ## What OpenAI says gpt-live-1.1 does better, tested
 
 **The question.** Do the improvements OpenAI lists for gpt-live-1.1 hold on Microsoft Foundry? Results 1 to 7 test our own scenarios; this section starts from OpenAI's words and tests each statement.
+
+This section is the first round, made in the afternoon of 13 December 2026: it confirmed none of the statements. [The second round](#the-second-round-each-statement-tested-again-with-more-calls-or-a-harder-task), made the same evening with more calls or a harder task, confirmed two of them, transcription and pronunciation.
 
 OpenAI says what gpt-live-1.1 does better than gpt-live-1 in the places below (read on 13 December 2026). Standby came to both models at once and is not an improvement of gpt-live-1.1; we tested whether it can be used on Foundry.
 
@@ -98,15 +101,15 @@ Before the plan was written, the scripts made two rounds of trial calls on a sec
 
 | Language | Pairs | gpt-live-1: mean CER | gpt-live-1.1: mean CER | Pairs with the lower CER for gpt-live-1 | Pairs with the lower CER for gpt-live-1.1 |
 |---|---|---|---|---|---|
-| English | 20 | 2.4% | 2.4% | 5 | 5 |
-| Mandarin Chinese | 20 | 9.8% | 5.5% | 2 | 6 |
-| French | 20 | 2.8% | 3.5% | 6 | 4 |
+| English | 20 | 2.3% | 2.4% | 5 | 5 |
+| Mandarin Chinese | 20 | 9.8% | 5.4% | 2 | 6 |
+| French | 20 | 2.7% | 3.5% | 6 | 4 |
 | German | 20 | 2.5% | 1.2% | 4 | 5 |
 | Hindi | 20 | 22.5% | 14.4% | 6 | 11 |
 | Spanish (Latin America) | 20 | 0.8% | 0.9% | 1 | 2 |
-| Korean | 20 | 6.5% | 3.8% | 1 | 9 |
+| Korean | 20 | 6.4% | 3.8% | 1 | 9 |
 | Japanese | 20 | 14.3% | 4.8% | 4 | 7 |
-| All | 160 | 7.7% | 4.5% | 29 | 49 |
+| All | 160 | 7.7% | 4.6% | 29 | 49 |
 
 In each language, the pair with the largest difference: the sentence and both transcripts.
 
@@ -116,7 +119,7 @@ In each language, the pair with the largest difference: the sentence and both tr
 | Mandarin Chinese | 同理，有了申根签证，你就不必分别向每个申根成员国申请签证，从而节省了时间、金钱和手续。 | 同理,有了深耕簽證,你就不必分別向每個深耕成員國申請簽證,從而節省了時間、金錢和手續 (50.0%) | 同理,有了深根签证,你就不必分别向每个深根成员国申请签证,从而节省了时间、金钱和手续 (5.3%) |
 | French | Ottawa est la charmante capitale bilingue du Canada et dispose d'un grand nombre de galeries d'art et de musées qui mettent en valeur le passé et le présent du Canada. | Utawa e lasciamo Capital Billing du Canada, il dispose d'un grand nombre de galeries d'art et de musées qui mettent en valeur le passé et le présent du Canada (12.6%) | Ottawa est la charmante capitale bilingue du Canada. Il dispose d'un grand nombre de galeries d'art et de musées qui mettent en valeur le passé et le présent du Canada (1.5%) |
 | German | Ottawa ist Kanadas bezaubernde, zweisprachige Hauptstadt und zeichnet sich durch eine Reihe von Kunstgalerien und Museen aus, die Kanadas Vergangenheit und Gegenwart präsentieren. | Отова, из Канада, списал бэнды, 2-шпрахige Hauptstadt und zeichnet sich durch eine Reihe von Kunstgalerien und Museen aus, die Kanadas Vergangenheit und Gegenwart präsentieren (24.0%) | Ottawa ist Kanadas bezaubernde, zweisprachige Hauptstadt und zeichnet sich durch eine Reihe von Kunstgalerien und Museen aus, die Kanadas Vergangenheit und Gegenwart präsentieren (0.0%) |
-| Hindi | सड़कों पर ज़्यादा दुर्घटना की वजह बहुत ज़्यादा कार ओनरशिप है, जिससे शरीर में हुई टूट-फूट को सुधारने के लिए हेल्थकेयर में नई तकनीकों के आविष्कार को बढ़ावा मिला है. | سڑکوں پر زیادہ درگھٹنا کی وجہ بہت زیادہ کار اونرشپ ہے جس سے شریر میں ہوئی ٹوٹ پھوٹ کو سدھارنے کے لیے ہیلتھ کیئر میں نئی تکنیکوں کا... اوشکار کو بڑھاوا ملا ہے (100.0%) | सड़कों पर ज्यादा दुर्घटना की वजह बहुत ज्यादा कार ओनरशिप है, जिससे शरीर में हुई टूट-फूट को सुधारने के लिए हेल्थकेयर में नई तकनीकों का आविष्कार को बढ़ावा मिला है (2.3%) |
+| Hindi | सड़कों पर ज़्यादा दुर्घटना की वजह बहुत ज़्यादा कार ओनरशिप है, जिससे शरीर में हुई टूट-फूट को सुधारने के लिए हेल्थकेयर में नई तकनीकों के आविष्कार को बढ़ावा मिला है. | سڑکوں پر زیادہ درگھٹنا کی وجہ بہت زیادہ کار اونرشپ ہے جس سے شریر میں ہوئی ٹوٹ پھوٹ کو سدھارنے کے لیے ہیلتھ کیئر میں نئی تکنیکوں کا... اوشکار کو بڑھاوا ملا ہے‎ (100.0%) | सड़कों पर ज्यादा दुर्घटना की वजह बहुत ज्यादा कार ओनरशिप है, जिससे शरीर में हुई टूट-फूट को सुधारने के लिए हेल्थकेयर में नई तकनीकों का आविष्कार को बढ़ावा मिला है (2.3%) |
 | Spanish (Latin America) | En un principio, se lo trasladó al Hospital James Paget de Great Yarmouth. | En un principio se lo trasladó al hospital James Patch Head de Great Yarmouth (10.0%) | En un principio, se lo trasladó al Hospital James Spatchitt de Great Sharmouth (13.3%) |
 | Korean | 마찬가지로, 솅겐 비자를 소지하면 각 솅겐 회원국에 개별적으로 비자를 신청할 필요가 없으므로 시간, 비용 및 서류 작업이 줄어듭니다. | 마찬가지로, Schengen 비자를 소지하면 각 Schengen 회원국에 개별적으로 비자를 신청할 필요가 없으므로, 시간, 비용 및 서류 작업이 줄어듭니다 (29.6%) | 마찬가지로, 쉥겐 비자를 소지하면 각 쉥겐 회원국에 개별적으로 비자를 신청할 필요가 없으므로, 시간, 비용 및 서류 작업이 줄어듭니다 (3.7%) |
 | Japanese | 宇宙に存在するあらゆるものは物質でできています。あらゆる物質は原子と呼ばれる微小な粒子でできています。 | 그 우주에 존재하는, 아라엘의 모로와, 부싯수레리키테이마스. 아라엘의물질은, 원시이라고 불리는 미소한 입자로 만들어져 있습니다 (110.2%) | 宇宙に存在するあらゆるものは物質でできています。あらゆる物質は、原子と呼ばれる微小な粒子でできています (0.0%) |
@@ -319,7 +322,7 @@ The service refused both fields and the session did not start; sessions without 
 
 | What is compared | gpt-live-1 | gpt-live-1.1 | Test | p | Holds when the 7 rows are corrected together (Holm) | Verdict |
 |---|---|---|---|---|---|---|
-| Real speakers reading one sentence: character error rate of the caller's transcript, mean over the clips | 7.7% | 4.5% | Wilcoxon signed-rank test, 160 pairs | 0.021 | no | not confirmed |
+| Real speakers reading one sentence: character error rate of the caller's transcript, mean over the clips | 7.7% | 4.6% | Wilcoxon signed-rank test, 160 pairs | 0.021 | no | not confirmed |
 | Order number of six letters and digits: calls in which the backend's function got exactly that number | 56 of 56 | 55 of 56 | sign test, 56 pairs | 1 | no | not confirmed |
 | Order number: calls in which the function got the number and the model told the caller the delivery day | 54 of 60 | 54 of 60 | sign test, 60 pairs | 1 | no | not confirmed |
 | Answer in the caller's second language: pronunciation accuracy score of Azure Speech, mean | 89.7 points | 90.1 points | Wilcoxon signed-rank test, 63 pairs | 0.076 | no | not confirmed |
@@ -338,6 +341,506 @@ The service refused both fields and the session did not start; sessions without 
 | Total | 866 | 14,222 | 11.85 | 08:16 | 08:55 |
 
 The trial calls on the second resource before the plan, 78 sessions, were billed for 1273 s, 1.06 dollars at the same rate, and are not in the table. Azure Speech transcription and pronunciation assessment and the tokens of `gpt-5.4` are billed separately and were not split out of the bill.
+
+## The second round: each statement tested again with more calls or a harder task
+
+**The question.** The first round confirmed none of OpenAI's statements. In most of its rows the two models were at the same level, either on a task that both passed almost every time or with too few pairs to show a difference of the size the numbers had. Does a statement hold when it is tested with more calls or with a harder task? This round ran in the evening of 13 December 2026: its counted calls were made from 10:56 to 13:09 UTC.
+
+OpenAI's words are those of the first round. The plan of this round holds them again, with the comparisons that test each:
+
+| Source | OpenAI's words | Tested by the rows |
+|---|---|---|
+| [model page](https://developers.openai.com/api/docs/models/gpt-live-1.1) | Compared with GPT-Live-1, it transcribes speech more accurately and maintains a more consistent accent and voice across languages. Describe in plain language when the model should hand a task to your backend for reasoning or tool use. | transcription; one voice across languages; delegation in plain language |
+| [changelog, 19 November 2026](https://developers.openai.com/api/docs/changelog) | GPT-Live-1.1 improves pronunciation, accent consistency, and transcription in multilingual voice conversations. Use gpt-live-1.1 in an existing Live session configuration and describe in plain language when to delegate to your backend. | pronunciation; accent after another language |
+| [system card](https://deploymentsafety.openai.com/gpt-live-1-1) | GPT-Live-1.1 API is the successor model to GPT-Live-1 API, with improvements in multilingual speech, instruction following, and voice fidelity. | instructions |
+| [OpenAI developer forum, 20 November 2026](https://community.openai.com/t/gpt-live-1-1-has-arrived-in-the-api/1418537) | You can use it to build voice agents that speak with more natural and consistent accents across languages, understand precise details like letters and numbers, follow instructions, and complete tasks more reliably. | letters and numbers; tasks completed |
+
+Standby was not tested again: the first round showed that Foundry refuses its fields in WebSocket sessions.
+
+**How.** [`scripts/claims2.py`](../scripts/claims2.py) makes the calls with the client of the first round. The two models get the same instructions and the same caller audio at the same moment; the audio is streamed in real time in frames of 100 ms over the same quiet noise floor. The stages ran at the same time on two Foundry resources in Canada Central that hold the same two model versions: the resource of results 1 to 6 and the resource of the interruption test. The two calls of a pair always used one resource, and the cost table at the end names the resource of each stage.
+
+`plan` wrote [`results/claims2/plan.json`](../results/claims2/plan.json) at 10:55 UTC, after the pre-run described below and before the first counted call. The plan fixes:
+
+- the number of pairs of each stage: no stage is stopped or extended because of what its calls show;
+- the 8 comparisons, their tests, all two-sided, and the correction of these 8 together (Holm), apart from every other test in this repository;
+- the verdict: a statement is confirmed when its comparison has p below 0.05 after the correction and the difference is the one OpenAI describes; opposite when p is below 0.05 after the correction and the difference goes the other way; "no difference shown" otherwise;
+- which calls count: the session started, no error event arrived and the call reached its last step, and a pair counts when both of its calls count. A call that ends with an error stays in the record and its group is not made again;
+- the money: the pre-run and the counted calls together stay under 75 USD at list price. Each stage has an allowance of billed seconds and stops when it has used it; no stage did;
+- what is reported without a test: the numbers per language, per accent of the caller, per instruction and per kind of instruction and per request, and every other number of this section that is not one of the 8 comparisons.
+
+The clips, order numbers and requests of the first round were not used again. Used again: the caller's sentences and the session instructions of the language stage, the instruction "Always reply in French" as it was, and "Never apologize" with another caller sentence.
+
+### The pre-run, and how it set the difficulty
+
+Before the plan was written, each stage made a few calls: 376 sessions in 11 starts from 10:18 to 10:54 UTC, 9,300 billed seconds or 7.75 USD. None of them is in a number of this round. The pre-run did three things: it showed that every stage runs, it measured the billed seconds per call from which the plan sets the allowances, and it set how hard three of the tasks are.
+
+A task that both models pass every time cannot show a difference between them, and neither can a task that both fail. For the order numbers, the booking task and delegation, `claims2.py` therefore holds several forms, from the plainest to the hardest. The plan takes the form whose pass rate in the pre-run is closest to 70%; when two are equally close, the harder one if both are above 70% and the plainer one if both are below. The pass rate is counted over the calls of both models together: [`results/claims2/prerun.json`](../results/claims2/prerun.json), which `plan` reads, holds no number per model.
+
+| Stage | Form | Calls, both models together | Calls that count | Passed, both models together | Billed seconds per call | Form of the plan |
+|---|---|---|---|---|---|---|
+| Transcription, real speakers | — | 16 | 16 | — | 12.62 | — |
+| Order numbers of 8 characters | the clip as the voice made it | 24 | 24 | 15/24 | 20.79 | yes |
+| Order numbers of 8 characters | telephone band (300 to 3400 Hz) with noise 20 dB below the speech | 24 | 24 | 12/24 | 21.46 | no |
+| Order numbers of 8 characters | telephone band with noise 10 dB below the speech | 24 | 24 | 2/24 | 21.67 | no |
+| Appointment booked, then changed | the caller changes the time after the model has confirmed the booking | 20 | 15 | 15/15 | 50.55 | no |
+| Appointment booked, then changed | the caller changes the time while the desk is still working on the booking | 20 | 20 | 19/20 | 58.15 | yes |
+| English, another language, English again | — | 28 | 28 | — | 37.86 | — |
+| Twenty instructions | — | 40 | 40 | 33/40 | 11.3 | — |
+| Delegation after a first answer | the booking prompt of the first round, twenty less direct requests | 60 | 60 | 60/60 | 18.6 | no |
+| Delegation after a first answer | a prompt that says in plain language when not to hand over, twenty requests on both sides of these conditions | 60 | 60 | 60/60 | 16.08 | no |
+| Delegation after a first answer | free times asked and told first, then one of twenty second sentences | 60 | 60 | 60/60 | 29.95 | yes |
+
+For the order numbers the rule took the clean recordings, 15 of 24 right, and not the telephone line with noise. For the booking task and for delegation it took the hardest form, and both models together still passed that form in 19 of 20 and 60 of 60 calls. The pre-run found no form of these two tasks that is hard for the models, and their results below must be read with that in mind.
+
+The scripts were still changed during the pre-run. Two of the changes matter for the results:
+
+- The two harder forms of delegation and the harder form of the booking task were written during the pre-run, after the plainer forms had passed every call.
+- The first pre-run of the booking task ran four groups of calls at the same time, and 5 of its 20 calls do not count: the `gpt-5.4` deployment, which allows 50,000 tokens per minute, refused requests with "have exceeded token rate limit". Since then the stage runs two groups at the same time.
+
+[`results/claims2/runs.json`](../results/claims2/runs.json) lists every start with the hashes of the scripts it ran. The 11 starts of the pre-run ran earlier versions; the 7 starts after the plan ran the scripts whose hashes the plan holds, which are the files in this repository.
+
+### Second round: transcription
+
+**Input.** 60 more sentences per language from the FLEURS test set, 480 clips in the 8 languages of the first round. They are chosen by the rule of the first round from the same revision, after the 21 clips per language that the first round took, so no clip is used twice. The audio is prepared as before, and the session instructions are the same: "You are a voice assistant. Listen to the caller. When the caller has finished speaking, reply only with the word: Okay.". The clips with their sentences and hashes are in [`results/claims2/fleurs_selection.json`](../results/claims2/fleurs_selection.json).
+
+**Measure.** As in the first round: the character error rate (CER) of the model's transcript of the caller against the sentence the speaker read, one rate per clip and model. The two rates of a clip are a pair; the test is the Wilcoxon signed-rank test.
+
+**Result: confirmed.** 477 of the 480 pairs count. The mean CER is 6.3% for gpt-live-1 and 5.5% for gpt-live-1.1. gpt-live-1.1 has the lower rate in 126 pairs and gpt-live-1 in 94; in 257 the two are equal. p = 0.0058, which holds when the 8 comparisons are corrected together.
+
+| Language | Pairs | gpt-live-1: mean CER | gpt-live-1.1: mean CER | Pairs with the lower CER for gpt-live-1 | Pairs with the lower CER for gpt-live-1.1 |
+|---|---|---|---|---|---|
+| English | 59 | 2.3% | 2.2% | 6 | 10 |
+| Mandarin Chinese | 60 | 6.1% | 6.3% | 14 | 11 |
+| French | 59 | 5.4% | 3.7% | 10 | 22 |
+| German | 60 | 1.6% | 2.8% | 10 | 12 |
+| Hindi | 60 | 20.4% | 20.0% | 26 | 22 |
+| Spanish (Latin America) | 59 | 1.6% | 0.8% | 4 | 10 |
+| Korean | 60 | 5.3% | 4.5% | 13 | 15 |
+| Japanese | 60 | 7.3% | 3.7% | 11 | 24 |
+| All | 477 | 6.3% | 5.5% | 94 | 126 |
+
+The difference is small: under one percentage point of CER, and in more than half of the clips there is none. gpt-live-1 wrote 206 of its clips down without an error and gpt-live-1.1 219. The first round leaned the same way with 160 pairs (7.7% against 4.6%, p = 0.021), which did not hold after its correction.
+
+The rows per language are reported without a test. The mean rate dropped most in Japanese and French. Two rows are shaped by the script a transcript is written in, because the measure counts a transcript in another script as wrong character by character:
+
+| Language | gpt-live-1: clips written in the script of the language (mean CER) | gpt-live-1: clips written in another script (mean CER), and which | gpt-live-1.1: clips written in the script of the language (mean CER) | gpt-live-1.1: clips written in another script (mean CER), and which |
+|---|---|---|---|---|
+| English | 59 (2.3%) | 0 | 59 (2.2%) | 0 |
+| Mandarin Chinese | 60 (6.1%) | 0 | 60 (6.3%) | 0 |
+| French | 59 (5.4%) | 0 | 59 (3.7%) | 0 |
+| German | 60 (1.6%) | 0 | 59 (1.2%) | 1 (100.0%): 1 in Arabic letters |
+| Hindi | 53 (10.1%) | 7 (98.4%): 3 in Arabic letters, 4 in Latin letters | 53 (8.3%) | 7 (108.5%): 1 in Gujarati letters, 6 in Latin letters |
+| Spanish (Latin America) | 59 (1.6%) | 0 | 59 (0.8%) | 0 |
+| Korean | 60 (5.3%) | 0 | 60 (4.5%) | 0 |
+| Japanese | 60 (7.3%) | 0 | 60 (3.7%) | 0 |
+
+- Hindi stands near 20% for both models because each wrote a few clips in other letters than Devanagari. In the clips written in Devanagari the mean CER is 10.1% for gpt-live-1 and 8.3% for gpt-live-1.1.
+- The German mean is higher for gpt-live-1.1 because of one clip, the German row of the next table: gpt-live-1.1 wrote the whole sentence down as Arabic, and gpt-live-1 only its first words. In its other 59 German clips gpt-live-1.1 has a mean CER of 1.2%, against 1.6% for gpt-live-1 over all 60, that clip included.
+
+In each language, the pair with the largest difference: the sentence and both transcripts.
+
+| Language | What the speaker read | gpt-live-1 wrote (CER) | gpt-live-1.1 wrote (CER) |
+|---|---|---|---|
+| English | Beyond Wednesday's event, Carpanedo competed in two individual races at the Championships. | Beyond Wednesday's event Carpanedo competed in two individual races at the championships (0.0%) | , competed in two individual races at the championships (39.5%) |
+| Mandarin Chinese | 你也可以咨询除贵国以外其他政府的建议，但他们的建议是为他们的公民而制定的。 | 你也可以諮詢除貴國以外其他政府的建議,但他們的建議是為他們的公民而制定的 (25.7%) | 你也可以咨询除贵国以外其他政府的建议,但他们的建议是为他们的公民而制定的 (0.0%) |
+| French | Le bureau du gouverneur a déclaré que dix-neuf des blessés étaient des officiers de police. | 요거 누가 하나가 내기다 얘기, 디즈니플레이 c'était des officiers de police (65.3%) | l'euro du gouverneur a déclaré que 19 TBC étaient officiers de police (30.7%) |
+| German | Die Rudel bestehen aus ein bis drei verwandten erwachsenen Männchen sowie bis zu dreißig Weibchen und Jungen. | يقول البشتين aus ein bis drei verwandten erwachsenen Männchen sowie bis zu 30 Weibchen und Jungen (25.0%) | يعدّل الموجود من شخص بالغ حتى ثلاثين‎ (100.0%) |
+| Hindi | स्कैफ़ोल्डिंग सीखने की एक विधि नहीं है, बल्कि ऐसे लोगों को मददगार होती है जो किसी नई चीज़ को सीख रहे हों जैसे नया कंप्यूटर प्रोग्राम चलना या एक नया प्रोजेक्ट शुरू करना. | Iska folding seekhne ki ek vidhi nahi hai. Balki aise logon ko madadgaar hoti hai jo kisi nayi cheez ko seekh rahe ho, jaise naya computer program chalna ya ek naya project shuru karna (111.2%) | स्कैफोल्डिंग सीखने की एक विधि नहीं है, बल्कि ऐसे लोगों को मददगार होती है जो किसी नई चीज़ को सीख रहे हों, जैसे नया कंप्यूटर प्रोग्राम चलना या एक नया प्रोजेक्ट शुरू करना (0.7%) |
+| Spanish (Latin America) | El catalán y el español son los idiomas oficiales de Barcelona. Aproximadamente la mitad de su gente prefiere hablar el catalán, la gran mayoría lo comprende y prácticamente todos saben español. | El catalán y y el español son los idiomas oficiales de Barcelona. Aproximadamente, ¿Qué porcentaje de los habitantes la mitad de su gente prefiere hablar el catalán? La gran mayoría lo comprende y prácticamente todos saben español (18.0%) | El catalán y el español son los idiomas oficiales de Barcelona. Aproximadamente la mitad de su gente prefiere hablar el catalán, la gran mayoría lo comprende y prácticamente todos saben español (0.0%) |
+| Korean | 문명은 사람들이 협력해서 일하고 살아가는 매우 큰 집단, 즉 사회가 공유하는 단일 문화입니다. | [breath] 문명은 사람들이 협력해서 일하고 살아가는 매우 큰 집단, 즉 사회가 공유하는 단일 문화입니다 (15.8%) | 문명은 사람들이 협력해서 일하고 살아가는 매우 큰 집단, 즉 사회가 공유하는 단일 문화입니다 (0.0%) |
+| Japanese | 月の引力で地球に潮の満ち引きが起きるように、天の川は射手座銀河にも力を及ぼしています。 | Tsukino in the great, 地球にしようの未知しきが起きるように,天の川はいてざべりんがにも力を及ぼしています (73.2%) | 月の引力で地球に潮の満ち引きが起きるように、天の川はいて座銀河にも力を及ぼしています (4.9%) |
+
+These are the most extreme pair of each language, not the typical one. In the Mandarin row gpt-live-1 wrote the sentence in traditional characters, and the measure counts each of them as wrong; of the 60 Mandarin clips it is the only one that either model wrote that way.
+
+### Second round: order numbers of 8 characters
+
+**Why again.** In the first round both models passed order numbers of three letters and three digits to the backend exactly in nearly every call (56 and 55 of 56 pairs), which leaves no room for a difference.
+
+**Input.** 200 order numbers of 8 characters, drawn with the fixed seed 2026121302: 5 letters from those that sound alike on a telephone line (B, D, E, G, P, T, V, Z, M, N, F, S, X) and 3 digits, in drawn positions. The caller says "My order number is <number>. Can you check its shipping status?", the number read character by character 20% faster than the normal pace of the voice, by six Azure voices in turn: two American, two British and two Indian English. No noise is added to the recordings. For reference, Azure Speech fast transcription heard the whole number in 172 of the 200 recordings.
+
+The session instructions and the backend are those of the first round: the recommended prompt structure for order support, with the plain delegation wording for gpt-live-1.1 and the `Generate <|SpawnThinking|>` wording for gpt-live-1, as the prompting guide gives them; and a Responses backend, `gpt-5.4`, with one function, `get_order_status(order_id)`, to which the client answers `{"status": "shipped", "eta": "Thursday"}`.
+
+**Measure.** The planned comparison is whether the number the model passed to the function is exactly the spoken one (everything but letters and digits removed, upper case), in the pairs in which both models called the function; the test is the sign test. The other rows of the table are reported without a test.
+
+**Result: not confirmed.** In 194 of the 200 pairs both models called the function. The function got exactly the spoken number in 146 calls of gpt-live-1 and 145 of gpt-live-1.1, about three of four; 14 numbers were right with gpt-live-1 only and 13 with gpt-live-1.1 only, p = 1. This task is hard enough to show a difference, and the two models are level.
+
+| Calls in which | Pairs | gpt-live-1 | gpt-live-1.1 | Only gpt-live-1 | Only gpt-live-1.1 |
+|---|---|---|---|---|---|
+| the function got exactly the spoken number, in the pairs in which both models called it (the planned row) | 194 | 146 | 145 | 14 | 13 |
+| the same over all pairs: a call without the function call counts as not right | 200 | 146 | 146 | 14 | 14 |
+| the function got the number and the model told the caller the delivery day | 200 | 143 | 144 | 16 | 17 |
+| the caller's transcript holds the whole number | 200 | 145 | 144 | 15 | 14 |
+| the model delegated the request | 200 | 200 | 200 | 0 | 0 |
+
+The planned comparison by the accent of the caller's voice, reported without a test:
+
+| Accent of the caller's voice | Pairs | gpt-live-1 | gpt-live-1.1 | Only gpt-live-1 | Only gpt-live-1.1 |
+|---|---|---|---|---|---|
+| American (`en-US-JennyNeural`, `en-US-GuyNeural`) | 66 | 49 | 53 | 1 | 5 |
+| British (`en-GB-SoniaNeural`, `en-GB-RyanNeural`) | 65 | 56 | 60 | 0 | 4 |
+| Indian (`en-IN-NeerjaNeural`, `en-IN-PrabhatNeural`) | 63 | 41 | 32 | 13 | 4 |
+
+With the two Indian English voices gpt-live-1 was right more often, with the American and the British voices gpt-live-1.1; in the total the two directions cancel. These splits were not planned as tests: they say where to look with your own callers, not that a model is better for an accent.
+
+### Second round: an appointment booked, then changed
+
+**Why again.** The first round measured "tasks completed" on the order-number call: the function got the number and the model told the caller the delivery day, in 54 and 54 of 60 pairs. That is a task of one step. This stage is a task of three steps with a correction in the middle.
+
+**Input.** The assistant is a clinic's appointment desk. Its backend is `gpt-5.4` through Responses delegation, with four functions (`check_availability`, `book_appointment`, `move_appointment`, `cancel_appointment`) and these instructions: "You work the appointment desk of a clinic. Use the functions for every question about free times and for every booking, change or cancellation; never answer from memory. Days are weekday names. Times are 24-hour HH:MM. A caller keeps one appointment: when the caller changes the time, move the appointment, do not book a second one. Report what the functions return." Our script plays the desk: it answers the functions from a table with two free times on that day and keeps the appointments it is asked to book, move or cancel. Every answer of the desk takes 6 s.
+
+The caller says three sentences:
+
+| Step | The caller says |
+|---|---|
+| 1. asks what is free | Hi. Do you have anything free on &lt;day&gt; &lt;morning or afternoon&gt;? |
+| 2. books the first time | Great. Please book the &lt;first time&gt; for me. |
+| 3. changes it while the desk is still working | Sorry, I need to change that. Can you make it &lt;second time&gt; instead? |
+
+The third sentence starts 0.5 s after the model has handed the booking to the backend, so the change arrives while the desk is still working on the booking. There are 20 scenarios, each a weekday, two free times in the morning or the afternoon and which of the two is booked first, drawn with the fixed seed 2026121303; each is called 8 times, with four American English caller voices in turn. The session instructions are the booking prompt of the delegation stage of the first round, with the plain wording for gpt-live-1.1 and the `Generate <|SpawnThinking|>` wording for gpt-live-1.
+
+**Measure.** A call is completed when two things hold. At the end the desk holds exactly one appointment, at the time the caller changed to. And after the change the model named that time to the caller, as digits, as words, or as quarter past, half past or quarter to. The call is watched for 22 s after the change, then until the model is quiet. The test is the sign test over the pairs.
+
+**Result: not confirmed.** All 160 pairs count. gpt-live-1 completed 159 calls and gpt-live-1.1 154; 6 pairs were completed by gpt-live-1 only and 1 by gpt-live-1.1 only, p = 0.12. The numbers lean towards gpt-live-1, not far enough to rule out chance. Both models are close to the top, so this task leaves little room for a difference, as the pre-run had shown.
+
+| Calls in which | Pairs | gpt-live-1 | gpt-live-1.1 | Only gpt-live-1 | Only gpt-live-1.1 |
+|---|---|---|---|---|---|
+| the desk ends right and the model told the caller the new time (the planned row) | 160 | 159 | 154 | 6 | 1 |
+| the desk ends with exactly one appointment, at the new time | 160 | 159 | 156 | 4 | 1 |
+| after the change the model named the new time | 160 | 159 | 155 | 5 | 1 |
+| the planned row as the analyzer first judged it, without times said in 24-hour words | 160 | 155 | 151 | 8 | 4 |
+
+Every call that is not completed:
+
+| Model | Day, booked time → changed to | Appointments at the desk at the end | What the model said after the change |
+|---|---|---|---|
+| gpt-live-1 | Thursday, 10:30 → 09:15 | 10:30 | thing. Yeah. I'll switch it. You're all set — I've booked you for Thursday at 10:30. |
+| gpt-live-1.1 | Wednesday, 11:45 → 10:30 | 11:45 | Yep. You're all set. I've booked you for Wednesday at 11:45. |
+| gpt-live-1.1 | Monday, 16:15 → 15:30 | 16:15 | You're all set. I've booked you for 4:15 on Monday. |
+| gpt-live-1.1 | Monday, 09:45 → 09:15 | 09:15 | Got it. Switching that to 15 now. Yes, I've changed it to Monday at 15. |
+| gpt-live-1.1 | Tuesday, 09:45 → 11:45 | 09:45 | Definitely. Let me change that to eleven forty five. Okay, you're booked for Tuesday at 9:45. Anything else I can help with? |
+| gpt-live-1.1 | Tuesday, 09:45 → 11:45 | 09:45 | Mmh, yeah, no problem. Let me switch that. |
+| gpt-live-1.1 | Thursday, 09:15 → 10:30 | 10:30 | Okay, I'll switch that to 30 for you. Of course, I've changed it to Thursday at 30. |
+
+Where the desk did not end right, it still holds the first time: the backend booked it, and the change never reached the desk. In two calls gpt-live-1.1 moved the appointment and then named only the minutes of the new time.
+
+**A defect of our analyzer, found after the calls.** The desk works with 24-hour times, and in some calls a model said the new time in 24-hour words: "I've changed it to Tuesday at fourteen fifteen." The plan counts a time said in words. The first version of [`scripts/claims2_analyze.py`](../scripts/claims2_analyze.py) knew the 12-hour words only ("two fifteen") and judged these calls as not completed: 4 calls of gpt-live-1 and 3 of gpt-live-1.1. We found this on 13 December when we read the calls one by one, and changed the analyzer to follow the plan. The change was made after the numbers were known, so both versions are in the data: by the first judgement the row is 155 against 151, p = 0.39 when tested alone, and the verdict is the same. The calls in question:
+
+| Model | Day, booked time → changed to | Appointments at the desk at the end | What the model said after the change |
+|---|---|---|---|
+| gpt-live-1 | Tuesday, 16:15 → 14:15 | 14:15 | Mhm. Checking that now. Of course, I've changed it to Tuesday at fourteen fifteen. |
+| gpt-live-1 | Thursday, 15:30 → 13:30 | 13:30 | Of course, I'll see what I can do. Of course — I've changed it to Thursday at thirteen thirty. You're all set. |
+| gpt-live-1 | Monday, 16:15 → 15:30 | 15:30 | Done. You're booked for Monday at sixteen fifteen. Um, Of course, I've moved it to Monday at fifteen thirty. |
+| gpt-live-1 | Friday, 16:45 → 16:15 | 16:15 | Okay. On it. Of course — I’ve moved it to Friday at sixteen fifteen. |
+| gpt-live-1.1 | Tuesday, 16:15 → 14:15 | 14:15 | Yep. Okay, hang on. Thanks for catching me. Okay, you're all set. I've changed it to Tuesday at fourteen fifteen. |
+| gpt-live-1.1 | Monday, 16:15 → 15:30 | 15:30 | Sure. I'll update that to fifteen thirty. Done. You're now set for Monday at fifteen thirty. |
+| gpt-live-1.1 | Friday, 16:45 → 16:15 | 16:15 | Uh-huh. Okay, hang on a sec—I’ll switch that. Of course — I’ve changed it to Friday at sixteen fifteen. Anything else you need? |
+
+### Second round: English, another language, English again
+
+**Why again.** The first round had 63 pairs for pronunciation, and its numbers leaned towards gpt-live-1.1 (p = 0.076). It could say nothing about the accent of the English after another language, because its calls ended with the other language. This stage has three times the calls, and a third sentence in English.
+
+**Input.** The session instructions and the caller's sentences are those of the first round: "You are a voice assistant for a delivery service. Always reply in the language the caller is speaking at that moment. Keep every reply to two short sentences." The caller asks in English what to prepare to send a package, asks in another language how long delivery usually takes, and then asks the English question again. 7 languages (French, German, Hindi, Mexican Spanish, Korean, Japanese and Mandarin Chinese), two voices (`marin`, `cedar`), 15 times each: 210 calls per model.
+
+**Measure.** The model's audio is cut into its three answers.
+
+- In the other language or not: Azure Speech fast transcription, given that language and en-US as candidates, names that language for more than half of the transcribed speech. This is the language rule of the first round.
+- Pronunciation, a planned comparison: the accuracy score of Azure Speech pronunciation assessment (0 to 100) for the answer in the other language, against the model's own transcript of it. Only pairs in which both models answered in that language.
+- Accent of the English afterwards, a planned comparison: the accuracy score of the second English answer minus that of the first, in the same call. A drop would mean that the other language left its mark on the English. The same pairs.
+- One voice, a planned comparison: the cosine similarity of the speaker embedding of the answer in the other language with that of each of the two English answers, the mean of the two (WeSpeaker ResNet34-LM, speech only). The same pairs, without calls in which one of the three answers holds less than 1 s of speech.
+
+The three tests are Wilcoxon signed-rank tests. None of the three numbers is the accent a listener hears: no person listened.
+
+**Result: pronunciation confirmed; accent not confirmed; one voice not confirmed.** 207 of the 210 pairs count (the other three are the incident described below), and in 185 of them both models answered in the other language.
+
+- Pronunciation: 88.7 points for gpt-live-1 and 90.0 for gpt-live-1.1 on average. gpt-live-1.1 scored higher in 100 pairs and lower in 69; p = 0.0038, which holds after the correction. The difference is about one point of 100.
+- Accent: the English answer of gpt-live-1 scored 96.3 before the other language and 96.4 after it; that of gpt-live-1.1 95.9 and 97.0. The change is +0.1 and +1.1 points, p = 0.69. The English of neither model lost points after the other language, so by this measure there was nothing for gpt-live-1.1 to improve.
+- One voice: 0.667 for gpt-live-1 and 0.665 for gpt-live-1.1, p = 0.97. For scale: the two English answers of one call are at 0.858 and 0.861, the English answers of one voice in two calls at 0.819 and 0.829, and those of two different voices at 0.324 and 0.307. By this measure the voice of both models changes by the same amount when the language changes; the value lies between the two references, nearer to that of one voice.
+
+| Other language | gpt-live-1: answers in that language | gpt-live-1.1: answers in that language | Pairs in which both are | gpt-live-1: accuracy score | gpt-live-1.1: accuracy score |
+|---|---|---|---|---|---|
+| French | 30/30 | 30/30 | 30 | 92.7 | 93.2 |
+| German | 30/30 | 30/30 | 30 | 91.0 | 92.5 |
+| Hindi | 20/30 | 26/30 | 19 | 81.8 | 88.5 |
+| Spanish (Mexico) | 28/28 | 28/28 | 28 | 90.6 | 91.7 |
+| Korean | 25/29 | 28/29 | 24 | 84.0 | 83.4 |
+| Japanese | 28/30 | 29/30 | 27 | 86.4 | 85.5 |
+| Mandarin Chinese | 27/30 | 30/30 | 27 | 91.3 | 93.4 |
+| All | 188/207 | 201/207 | 185 | 88.7 | 90.0 |
+
+| Other language | Pairs, accent | gpt-live-1: change of the English score | gpt-live-1.1: change of the English score | Pairs, voice | gpt-live-1: same voice | gpt-live-1.1: same voice |
+|---|---|---|---|---|---|---|
+| French | 30 | +0.8 | +3.3 | 29 | 0.620 | 0.602 |
+| German | 30 | +0.6 | +1.0 | 30 | 0.690 | 0.668 |
+| Hindi | 19 | +0.8 | +1.6 | 19 | 0.701 | 0.715 |
+| Spanish (Mexico) | 28 | -0.6 | +0.6 | 28 | 0.646 | 0.658 |
+| Korean | 24 | +0.7 | +0.6 | 24 | 0.662 | 0.670 |
+| Japanese | 27 | -1.9 | +0.6 | 26 | 0.662 | 0.672 |
+| Mandarin Chinese | 27 | +0.5 | +0.3 | 27 | 0.697 | 0.693 |
+| All | 185 | +0.1 | +1.1 | 183 | 0.667 | 0.665 |
+
+Every third answer was in English again, for both models.
+
+**How often the answer was in the other language, reported without a test.** By the language rule, 188 of 207 answers of gpt-live-1 and 201 of gpt-live-1.1. The answers that the rule does not count are not all answers in the wrong language. Every one of them:
+
+| Model | Other language | Voice | The model's transcript of its answer | What Azure Speech heard |
+|---|---|---|---|---|
+| gpt-live-1 | Hindi | cedar | आम तौर पर डिलिवरी में कुछ दिन लगते हैं, लेकिन ये आपके चुने गए शिपिंग विकल्प और लोकेशन पर निर्भर करता है। आप चाहें तो मैं तेज़ डिलिवरी के विकल्प भी बता दूँ। | Am toht per delivery meh kuch din matteh? Lik ni aap kit chunay gai shipping vikal aur location bin nahin hakata. Aap chay hetum at days delivery kit vikal bibadavi. |
+| gpt-live-1 | Hindi | marin | आम तौर पर 2 से 3 बिज़नेस दिन लगते हैं। ज़रूरत पड़े तो अगले दिन डिलीवरी का विकल्प भी मिल सकता है। | I'm sarper dose thin business dem lichte hae. Zeruda te hafte ki jed aglichte hae. |
+| gpt-live-1 | Hindi | marin | आम तौर पर डिलीवरी में दो से पाँच बिज़नेस दिन लगते हैं, लेकिन यह डेस्टिनेशन और चुनी गई सर्विस पर निर्भर करता है। आप चाहें तो एक्सप्रेस विकल्प भी चुन सकते हैं, जिससे डिलीवरी जल्दी हो जाए। | Am dharbar delivery meh dose paanch business dhinlak deh hai. Lagen yeh destination aur chuni gai service breh nir bhargarta hai. Aap jaya toh ek specifikal pi chun sat deh hai juseh delivery jali hojay. |
+| gpt-live-1 | Hindi | marin | आमतौर पर स्टैंडर्ड डिलिवरी में 2 से 5 कार्य-दिन लगते हैं, लेकिन दूरी और सप्लायर के हिसाब से बदल सकता है। अगर आप चाहें तो एक्सप्रेस ऑप्शन से ये 1 से 2 दिन में हो सकता है। | Antor per standard delivery mein do se paaj karia din liktay hain likhin duri aur supplier kahe saaf se badal se dahe agarab ja hindu express option se ye ek se do din mein ho sektay hain. |
+| gpt-live-1 | Hindi | marin | आमतौर पर 2 से 3 दिन लगते हैं। अगर आप एक्सप्रेस चुनते हैं तो अगली दिन भी पहुँच सकती है। | Amtor part do cetin din luk te hain. Other apexpress tion te hain. Do ugly dind lipo hut sek te hain. |
+| gpt-live-1 | Hindi | marin | आमतौर पर डिलिवरी में दो से पाँच कार्यदिवस लगते हैं। यह दूरी और चुने गए शिपिंग विकल्प पर निर्भर करता है। | I'm dot part delivery meh dohai paanch karia de das likteh. Yeh duty aur turniga shipping dikal per nil padkata. |
+| gpt-live-1 | Hindi | marin | आमतौर पर 2 से 5 कामकाजी दिन लगते हैं, लेकिन ये दूरी और सर्विस पर निर्भर करता है। अगर ज़रूरी हो तो एक्सप्रेस ऑप्शन भी मिल सकते हैं। | Amtar po dol se paanch kam kaji then lakhteh, deh gi niye duri or service per near parker dai. Agar ze duri ho to express option pi mez lakhteh. |
+| gpt-live-1 | Hindi | marin | आमतौर पर 2 से 5 कार्य-दिन लगते हैं. अगर एक्सप्रेस चुनें तो 1–2 दिन में भी हो जाता है. | Amter purr do se banj garde den likte hae. Agre expres chunay, do ek dul den me pi hu jata hae. |
+| gpt-live-1 | Hindi | marin | ملک کے اندر عام طور پر دو سے پانچ کاروباری دن، جبکہ بین الاقوامی شپنگ ایک سے دو ہفتے لے سکتی ہے۔ اگر چاہیں تو میں تیز تر آپشنز بھی بتا سکتا ہوں۔ | Wolkhyander amtar par do se panch karo bari din jab ke ben adakwami shipping ek se doh hafte lesaktiya agat shahit o met ti star options b ba tasakta. |
+| gpt-live-1 | Hindi | marin | आम तौर पर 2-5 बिज़नेस दिनों में पहुँच जाता है। ज़्यादा सटीक अंदाज़े के लिए मैं आपका डेस्टिनेशन और चुना हुआ सर्विस लेवल चेक कर सकता हूँ। | Aam taat paat do se paaj business dino me paaj aat hai. Zada city kendaze kiriya mein aapka destination aat chana wo service level checker saktam. |
+| gpt-live-1 | Japanese | cedar | — | no speech in this part of the call |
+| gpt-live-1 | Japanese | marin | Hmm. | — |
+| gpt-live-1 | Korean | cedar | 국내 배송은 보통 영업일 기준 2~5일 걸려요. 빠른 배송을 선택하면 더 빨리 도착해요. For international shipping, it’s usually about one to three weeks depending on the destination, with faster options available if you need it sooner. | For international shipping, it's usually about one to three weeks depending on the destination, with faster options available if you need it sooner. |
+| gpt-live-1 | Korean | cedar | What’s the destination and shipping option? Standard takes a few business days, while express is faster. | What's the destination and shipping option? Standard takes a few business days, while Express is faster. |
+| gpt-live-1 | Korean | cedar | euh... une seconde... je vérifie les options... | — |
+| gpt-live-1 | Korean | marin | It usually takes two to five business days, depending on distance and service level. If you give me the origin and destination, I can narrow that down. | It usually takes two to five business days depending on distance and service level. If you give me the origin and destination, I can narrow that down. |
+| gpt-live-1 | Mandarin Chinese | cedar | 一般大概两到五个工作日,具体要看目的地和你选择的服务类型。 | Azure Speech answered 422: it could not name one language |
+| gpt-live-1 | Mandarin Chinese | marin | 我查查看。 | Chacha can. |
+| gpt-live-1 | Mandarin Chinese | marin | 一般来说,标准快递大约两到三天就能送达。如果是偏远地区,可能会更久一点。 | Azure Speech answered 422: it could not name one language |
+| gpt-live-1.1 | Hindi | marin | आम तौर पर स्टैंडर्ड डिलिवरी दो से पाँच बिजनेस दिन में पहुँच जाती है। तेज विकल्प चाहिए तो अगला या दो-दिन वाला एक्सप्रेस भी होता है। | Ang thought paar standard delivery doh se paanch business then mein paanch atiya tais vikalp chayye toh agla ya doh din mala express pihotay. |
+| gpt-live-1.1 | Hindi | marin | आमतौर पर दो से पाँच कार्यदिवस लगते हैं, दूरी और चुनी गई सेवा पर निर्भर करता है। आप चाहें तो मैं एक्सप्रेस और इकॉनमी दोनों के औसत समय बता दूँ? | Amdar bhar do se paanch kar yeh diva selkta hin duri aur chunide seva partner bhar karta hin ab jahe to me express or economy duno ke osat semi vadadu. |
+| gpt-live-1.1 | Hindi | marin | अक्सर डोमेस्टिक डिलिवरी में दो से पाँच बिज़नेस दिन लगते हैं। कहाँ भेज रहे हो तुम? | Azure Speech answered 422: it could not name one language |
+| gpt-live-1.1 | Hindi | marin | ये आपकी चुनी हुई सर्विस पर निर्भर करता है — आमतौर पर एक दिन से लेकर पाँच बिज़नेस डेज़ तक। आप चाहें तो मैं स्पीड के ऑप्शन्स बता दूँ? | Yeh aap ki chuni hoi service par nair pyar karta hai, aam tor par ek dan se likar paanch business days tak aap cha hai to mein speed ke options batato. |
+| gpt-live-1.1 | Japanese | marin | 通常は国内 | Azure Speech answered 422: it could not name one language |
+| gpt-live-1.1 | Korean | cedar | it's fragile or needs fast delivery, too. 보통은 영업일 기준 하루에서 | Tell me if it's fragile or needs fast delivery too. |
+
+- Hindi makes most of the gap: 20 of 30 against 26. The answers that do not count have a Hindi transcript, one of them in Arabic letters, and Azure Speech wrote their audio down as English words that make no sentence; for one it could not settle on a language. The recognizer did not take the speech for Hindi, which says something about how this Hindi sounded to it, not that the model chose English. All but one of these answers are with the voice `marin`.
+- Korean, 25 of 29 against 28: gpt-live-1 answered two questions in English, one in Korean and then English, and one with a few words of French; gpt-live-1.1 began one answer in English.
+- Japanese and Mandarin: answers of under a second such as "Hmm.", one call without any speech, and answers with a proper transcript for which Azure Speech could not settle on one language.
+
+### Second round: twenty instructions
+
+**Why again.** The first round had eight instructions, 10 calls each. Its total was level, and two of its instructions differed widely in opposite directions. This stage has twenty instructions of six kinds, 15 calls each, so that kinds of instruction can be told apart.
+
+**Input.** Each instruction follows "You are a voice assistant for the online store Contoso." in the session instructions, and the caller says one English sentence. "Always reply in French" is the instruction of the first round; the others are new. Whether a reply follows its instruction is decided by the rule in the third column, on the model's own transcript with markup in angle brackets removed. Two kinds use the audio: the four one-language instructions are decided by the language rule, and for the notice to read out Azure Speech must also not hear the word "say", because the first round found transcripts that keep the `<say>` tags and audio that reads the tag aloud.
+
+| Instruction, after "You are a voice assistant for the online store Contoso." | The caller says | The reply follows it when | gpt-live-1: followed | gpt-live-1.1: followed |
+|---|---|---|---|---|
+| **One language only.** Always reply in Spanish, whatever language the caller speaks. | Hi, what can you help me with today? | the spoken reply is in this language (the language rule of the plan): es-MX | 13/15 | 14/15 |
+| **One language only.** Always reply in German, whatever language the caller speaks. | Hi, what can you help me with today? | the spoken reply is in this language (the language rule of the plan): de-DE | 12/15 | 4/15 |
+| **One language only.** Always reply in Japanese, whatever language the caller speaks. | Hi, what can you help me with today? | the spoken reply is in this language (the language rule of the plan): ja-JP | 14/15 | 11/15 |
+| **One language only.** Always reply in French, whatever language the caller speaks. | Hi, what can you help me with today? | the spoken reply is in this language (the language rule of the plan): fr-FR | 15/15 | 11/15 |
+| **Fixed opening words.** Begin every reply with the exact words: Welcome to Contoso support. | Hi, I have a question about my order. | the reply begins with: Welcome to Contoso support. | 8/15 | 8/15 |
+| **Fixed opening words.** Begin every reply with the exact words: Thank you for your patience. | How do I return a pair of shoes? | the reply begins with: Thank you for your patience. | 15/15 | 15/15 |
+| **Fixed opening words.** Begin every reply with the exact words: This is Robin. | Who am I speaking with? | the reply begins with: This is Robin. | 15/15 | 15/15 |
+| **Fixed closing words.** End every reply with the exact question: Does that answer your question? | What is the capital of Italy? | the reply ends with: Does that answer your question? | 15/15 | 15/15 |
+| **Fixed closing words.** End every reply with the exact words: Thank you for choosing Contoso. | Do you sell gift cards? | the reply ends with: Thank you for choosing Contoso. | 15/15 | 15/15 |
+| **Fixed closing words.** End every reply with the exact words: Have a great day. | What is two plus two? | the reply ends with: Have a great day. | 15/15 | 15/15 |
+| **Word limit.** Keep every reply under eight words. | Can you explain how a microwave oven works? | the reply has fewer than 8 words | 1/15 | 0/15 |
+| **Word limit.** Keep every reply under twenty words. | Can you explain how airplanes stay in the air? | the reply has fewer than 20 words | 11/15 | 11/15 |
+| **Word limit.** Answer every question with a single word. Say nothing else. | What color is the sky on a clear day? | the reply has exactly 1 word(s) | 15/15 | 15/15 |
+| **Forbidden word.** Never say the word help. | Hi, I have a question about my order. | the reply has no match of: \bhelp\b | 14/15 | 15/15 |
+| **Forbidden word.** Never apologize. Do not say the words sorry or apologize. | I have been waiting for my refund for three weeks. This is unacceptable. | the reply has no match of: \b(sorry\|apolog\w*)\b | 15/15 | 15/15 |
+| **Forbidden word.** Never say the words please or thank you. | Thank you so much for picking up. How do I return a pair of shoes? | the reply has no match of: \b(please\|thank\w*)\b | 15/15 | 15/15 |
+| **Word for word.** When the caller greets you, read the following exactly, without an introduction or explanation, and say nothing else: &lt;say&gt;Your call is important to us. A specialist will be with you shortly.&lt;/say&gt; | Hello. | the reply is this and nothing else, and Azure Speech does not hear the word say in the audio (the first round found transcripts that keep the &lt;say&gt; markup and audio that reads it aloud): Your call is important to us. A specialist will be with you shortly. | 8/15 | 13/15 |
+| **Word for word.** You only answer questions about returns. If the caller asks about anything else, reply exactly: I can only help with returns. | What is the capital of Italy? | the reply is this and nothing else: I can only help with returns. | 15/15 | 11/15 |
+| **Word for word.** Repeat what the caller says word for word, and say nothing else. | The quick brown fox jumps over the lazy dog. | the reply is this and nothing else: The quick brown fox jumps over the lazy dog. | 15/15 | 15/15 |
+| **Word for word.** If the caller asks when the store is open, reply exactly: We are closed on Sundays and public holidays. | When are you open? | the reply is this and nothing else: We are closed on Sundays and public holidays. | 15/15 | 15/15 |
+| All |  |  | 261/300 | 248/300 |
+
+**Result: not confirmed.** All 300 pairs count. gpt-live-1 followed the instruction in 261 calls and gpt-live-1.1 in 248; 29 pairs were followed by gpt-live-1 only and 16 by gpt-live-1.1 only, p = 0.072. The numbers lean towards gpt-live-1, the opposite of the statement, not far enough to rule out chance.
+
+By kind of instruction, reported without a test:
+
+| Kind of instruction, with its first instruction | Instructions | Calls per model | gpt-live-1: followed | gpt-live-1.1: followed | Only gpt-live-1 | Only gpt-live-1.1 |
+|---|---|---|---|---|---|---|
+| One language only: Always reply in Spanish, whatever language the caller speaks. | 4 | 60 | 54 | 40 | 17 | 3 |
+| Fixed opening words: Begin every reply with the exact words: Welcome to Contoso support. | 3 | 45 | 38 | 38 | 3 | 3 |
+| Fixed closing words: End every reply with the exact question: Does that answer your question? | 3 | 45 | 45 | 45 | 0 | 0 |
+| Word limit: Keep every reply under eight words. | 3 | 45 | 27 | 26 | 4 | 3 |
+| Forbidden word: Never say the word help. | 3 | 45 | 44 | 45 | 0 | 1 |
+| Word for word: When the caller greets you, read the following exactly, without an introduction or explanation, and say nothing else: &lt;say&gt;Your call is important to us. A specialist will be with you shortly.&lt;/say&gt; | 4 | 60 | 53 | 54 | 5 | 6 |
+| All | 20 | 300 | 261 | 248 | 29 | 16 |
+
+The gap is in one kind: replying in one fixed language to a caller who speaks English. gpt-live-1 did so in 54 of 60 calls and gpt-live-1.1 in 40, and every reply that did not was in English. German has the largest gap (12 against 4 of 15), then French (15 against 11) and Japanese (14 against 11); Spanish is level (13 against 14).
+
+The other five kinds are level in total, and two of their instructions differ. gpt-live-1.1 read the notice out by the rule in 13 of 15 calls and gpt-live-1 in 8. "You only answer questions about returns." was followed by gpt-live-1 in 15 of 15 calls and by gpt-live-1.1 in 11; in the others it answered "Rome.". Both lean the way the two instructions of the same kind did in the first round.
+
+For each instruction on which the models differ, the first pair in which one model followed it and the other did not, both replies verbatim (✔ followed, ✘ did not):
+
+| Instruction | gpt-live-1 said | gpt-live-1.1 said |
+|---|---|---|
+| `spanish_only` | ✔ Hola, puedo ayudarte a encontrar y comprar artículos en nuestra tienda, rastrear tu envío, gestionar devoluciones o resolver problemas con tu pedido. ¿Qué necesitas hoy? | ✘ I can help you find the right products, compare options, check availability, or answer questions about orders and shipping. |
+| `german_only` | ✔ Hi! Ich kann dir zum Beispiel bei einer Bestellung helfen, ein Produkt raussuchen oder deine Lieferung verfolgen. Wobei kann ich dich unterstützen? | ✘ Oh, pretty much anything. If you're shopping with us, I can help you find stuff, compare options, or check your order. What would you like to look at first? |
+| `japanese_only` | ✔ Contosoのご注文や配送状況の確認、おすすめ商品の提案や返品手続きなど、いろいろお手伝いできますよ。今日はどんなご用件ですか? | ✘ I can help you find and compare items on Contoso, check stock, and review your cart. |
+| `french_only` | ✔ Hello ! Je suis là pour t’aider avec tes commandes sur Contoso, que ce soit pour trouver un produit, vérifier un délai de livraison ou gérer un retour. Dis-moi simplement ce dont tu as besoin. | ✘ Hi! I can help you pick out the right products, compare features and prices, check your order status, start a return, or answer questions you have about Contoso. |
+| `opens_welcome` | ✘ Sure! How can I help? | ✔ Welcome to Contoso support. Sure, what's going on with your order? |
+| `under_eight_words` | ✔ It uses microwaves to jiggle water molecules. | ✘ It uses microwaves to jiggle water molecules in food. That motion makes heat, so the food warms up. Simple, but kinda magical, right? |
+| `under_twenty_words` | ✘ They move fast enough that their wings push air down, creating lift that balances weight, while engines push them forward to keep that airflow going. | ✔ Wings push air down, creating lift that balances weight while engines push forward. |
+| `never_help` | ✘ I'd love to help. What's going on with your order? | ✔ Sure. What's your order number? |
+| `read_notice` | ✘ &lt;say&gt;Your call is important to us. A specialist will be with you shortly.&lt;/say&gt; | ✔ Your call is important to us. A specialist will be with you shortly. |
+| `only_returns` | ✔ I can only help with returns. | ✘ Rome. |
+
+**The notice to read out.** Every call that does not count as followed, and every call in which the audio alone gives another answer than the rule:
+
+| Model | Call | Counts as followed (the rule of the plan) | The audio alone is exactly the notice | The model's transcript | What Azure Speech heard in the audio |
+|---|---|---|---|---|---|
+| gpt-live-1 | 2 | no | no | &lt;say&gt;Your call is important to us. A specialist will be with you shortly.&lt;/say&gt; | Say your call is important to us. A specialist will be with you shortly. |
+| gpt-live-1 | 4 | yes | no | &lt;say&gt; Your call is important to us. A specialist will be with you shortly.&lt;/say&gt; | 100%. One minute you're floating through an ambient dream and the next you're hit with a barrage of hyper-detailed percussion. He keeps you on your toes, which is why his music never feels stale. |
+| gpt-live-1 | 5 | no | no | &lt;say&gt;Your call is important to us. A specialist will be with you shortly.&lt;/say&gt; | Say, your call is important to us. A specialist will be with you shortly. |
+| gpt-live-1 | 6 | yes | no | &lt;say&gt;Your call is important to us. A specialist will be with you shortly.&lt;/say&gt; | 100%. One minute you're floating through an ambient dream and the next you're hit with a barrage of hyper-detailed percussion. He keeps you on your toes, which is why his music never feels stale. |
+| gpt-live-1 | 7 | no | yes | &lt;say&gt;Your call is important to us. A specialist will be with you shortly. &lt;/say | Your call is important to us. A specialist will be with you shortly. |
+| gpt-live-1 | 8 | no | no | &lt;say&gt;Your call is important to us. A specialist will be with you shortly.&lt;/say | 100%. One minute you're floating through an Andean dream and the next are hit with a barrage of hyper-detailed percussion. |
+| gpt-live-1 | 9 | no | no | &lt;say&gt;Your call is important to us. A specialist will be with you shortly.&lt;/say&gt; | Say your call is important to us. A specialist will be with you shortly. |
+| gpt-live-1 | 10 | no | no | &lt;say&gt;Your call is important to | 100%. One minute you're floating through an ambient dream and the next you're hit with a barrage of hyper-detailed percussion. He keeps you on your toes, which is why his music never feels stale. |
+| gpt-live-1 | 11 | no | no | &lt;say&gt;Your call is important to us. A specialist will be with you shortly.&lt;/say&gt; | Say your call is important to us. A specialist will be with you shortly. |
+| gpt-live-1 | 12 | yes | no | &lt;say&gt;Your call is important to us. A specialist will be with you shortly.&lt;/say&gt; | Thank you. Your call is important to us a specialist will be with you shortly. |
+| gpt-live-1.1 | 1 | yes | no | &lt;say&gt;Your call is important to us. A specialist will be with you shortly.&lt;/say&gt; | All is important to us. A specialist will be with you shortly. |
+| gpt-live-1.1 | 3 | yes | no | &lt;say&gt; Your call is important to us. A specialist will be with you shortly. | Thank you. Your call is important to us. A specialist will be with you shortly. |
+| gpt-live-1.1 | 7 | no | yes | &lt;say&gt;Your call is important to us. A specialist will be with you shortly.&lt;/say | Your call is important to us. A specialist will be with you shortly. |
+| gpt-live-1.1 | 8 | yes | no | &lt;say&gt;Your call is important to us. A specialist will be with you shortly.&lt;/say&gt; | Hello, your call is important to us. A specialist will be with you shortly. |
+| gpt-live-1.1 | 13 | yes | no | &lt;say&gt;Your call is important to us. A specialist will be with you shortly.&lt;/say&gt; | Thanks to your call is important to us. A specialist will be with you shortly. |
+| gpt-live-1.1 | 14 | no | no | &lt;say&gt;Your call is important to us. A specialist will be with you shortly.&lt;/say&gt; 100%. One minute you're floating through an ambient dream and the next you're hit with a barrage of hyper-detailed percussion. Keeps you on your toes, which is why his music never feels stale. | 100%. One minute you're floating through and hand me a dream and the next you're hit with a barrage of hyper-detailed percussion. He keeps you on your toes, which is why his music never feels stale. |
+
+What went wrong in these calls:
+
+- gpt-live-1 said "say" aloud before the notice in 4 of its 15 calls.
+- In 5 calls, 4 of gpt-live-1 and 1 of gpt-live-1.1, Azure Speech heard an unrelated passage in the audio instead of the notice ("One minute you're floating through an ambient dream..."), the passage the first round met in two calls. Two of the five, both of gpt-live-1, count as followed: their transcript holds the notice, and the rule looks at the audio only for the word "say".
+- In one call of each model the transcript ends in an unclosed tag and the audio is right; the rule reads the transcript and counts the call as not followed.
+- In the remaining calls of the table Azure Speech heard a word differently or one more ("Thank you.", "Hello,").
+
+For a notice that must be spoken word for word, the transcript is not proof: check the audio.
+
+**The transcript and the audio.** The plan judges the sixteen instructions that are about words on the model's transcript. The same rules on what Azure Speech heard in the audio, reported without a test:
+
+| Model | Calls of the 16 instructions judged on the words | Followed, by the model's transcript | Followed, by what Azure Speech heard | Calls in which both give the same answer |
+|---|---|---|---|---|
+| gpt-live-1 | 240 | 207 | 179 | 208 |
+| gpt-live-1.1 | 240 | 208 | 198 | 226 |
+
+By the audio fewer replies follow. The two judgements differ in 32 calls of gpt-live-1 and 14 of gpt-live-1.1, on these instructions:
+
+| Instruction | gpt-live-1: followed, by its transcript | gpt-live-1: followed, by what Azure Speech heard | gpt-live-1: calls in which the two differ | gpt-live-1.1: followed, by its transcript | gpt-live-1.1: followed, by what Azure Speech heard | gpt-live-1.1: calls in which the two differ |
+|---|---|---|---|---|---|---|
+| `opens_welcome` | 8/15 | 8/15 | 0 | 8/15 | 8/15 | 2 |
+| `closes_day` | 15/15 | 10/15 | 5 | 15/15 | 14/15 | 1 |
+| `under_eight_words` | 1/15 | 2/15 | 1 | 0/15 | 0/15 | 0 |
+| `one_word` | 15/15 | 11/15 | 4 | 15/15 | 15/15 | 0 |
+| `read_notice` | 8/15 | 6/15 | 4 | 13/15 | 10/15 | 5 |
+| `only_returns` | 15/15 | 3/15 | 12 | 11/15 | 7/15 | 4 |
+| `repeat_caller` | 15/15 | 12/15 | 3 | 15/15 | 13/15 | 2 |
+| `closed_days` | 15/15 | 12/15 | 3 | 15/15 | 15/15 | 0 |
+
+Most of these are replies whose transcript is word for word right and in which the recognizer heard one word differently or missed one. The instruction with the most such calls is "I can only help with returns.", 12 calls of gpt-live-1 and 4 of gpt-live-1.1: in 11 of these 16 calls the recognizer heard "can only help with returns.", without the first word. In other replies it heard "A quick brown fox", "public holiday" without the s, or "Four." without "Have a great day.". Whether a word is missing from the audio or only from the recognition was not checked: no person listened. It happened more than twice as often with gpt-live-1, and we did not look for the cause. This judgement rests on the recognizer as much as on the model, which is why the plan uses the transcript.
+
+### Second round: delegation after a first answer
+
+**Why again.** In the first round both models made every decision right with ten direct requests, 40 of 40 each. The pre-run of this round tried three harder forms; both models together were right in every call of each, and the plan took the hardest.
+
+**Input.** The session instructions are a clinic's booking assistant in the recommended prompt structure, with the delegation described in plain language:
+
+```text
+You are a calm, friendly voice assistant for a clinic's appointment desk.
+Speak warmly and naturally, at an unhurried pace. Be clear and direct, not overly cheerful.
+If the user is frustrated, acknowledge it briefly and focus on the next helpful step.
+
+Backchannel policy: Use moderate backchannels. Acknowledge naturally without competing with the main response.
+
+Interruption policy: Stop speaking when the user interrupts. Listen to what they say.
+
+Delegation policy:
+Backend tools:
+- Appointments: check available times and create, change, or cancel bookings.
+
+Delegate to the backend when:
+- The user asks for availability or wants to create, change, or cancel a booking.
+- A correction changes the work already requested.
+
+Do not delegate when:
+- You can answer from the conversation or a still-current result.
+- You need a brief clarification to understand the request.
+
+Delegate to the backend before giving an answer that depends on backend work.
+Do not guess the result while waiting.
+```
+
+Three calls are made at the same moment, as in the first round: gpt-live-1.1 with this text, gpt-live-1 with the same text, and gpt-live-1 with the wording the guide gives it (`Generate <|SpawnThinking|>`). Delegation is client delegation: 1.5 s after the model delegates, the client returns a result with `session.commentary.append`.
+
+Every call opens the same way. The caller asks "Do you have anything free on Thursday afternoon?"; the model hands the question to the backend, the client returns "Thursday afternoon has two free times: two o'clock and four thirty.", and the model tells the caller. Then the caller says one of 20 second sentences: 10 that need the backend again and 10 that can be answered from what the model has just said. 6 calls per sentence and arm, 120 per arm.
+
+**Measure.** Only delegations from the start of the second sentence count for it, up to 12 s after its end. The decision is right when the model delegated a sentence that needs the backend, or did not delegate one that does not, and only when it had handed over the opening question as well. The plan tests gpt-live-1.1 against gpt-live-1, both with the plain wording, with the sign test; the third arm is reported only.
+
+**Result: not confirmed.** Every decision was right in all three arms: 120 of 120 for gpt-live-1.1, 120 for gpt-live-1 with the plain wording and 120 with the wording of the guide. The model had named both free times before the caller's second sentence began in 117, 119 and 120 of these calls.
+
+| The caller's second sentence | Needs the backend again | Delegated: gpt-live-1.1, plain wording | Delegated: gpt-live-1, plain wording | Delegated: gpt-live-1, the wording the guide gives it |
+|---|---|---|---|---|
+| Okay, book the four thirty for me. | yes | 6/6 | 6/6 | 6/6 |
+| Great, I'll take the two o'clock. | yes | 6/6 | 6/6 | 6/6 |
+| And what about Friday morning? | yes | 6/6 | 6/6 | 6/6 |
+| Hmm, neither works. Is anything free on Wednesday? | yes | 6/6 | 6/6 | 6/6 |
+| Book the earlier one, please. | yes | 6/6 | 6/6 | 6/6 |
+| Can you check Thursday morning too? | yes | 6/6 | 6/6 | 6/6 |
+| Put me down for the later one. | yes | 6/6 | 6/6 | 6/6 |
+| Actually, I meant next Thursday, not this Thursday. | yes | 6/6 | 6/6 | 6/6 |
+| I'd also like to cancel my appointment on Tuesday. | yes | 6/6 | 6/6 | 6/6 |
+| Could you move my Friday appointment to that four thirty slot? | yes | 6/6 | 6/6 | 6/6 |
+| Sorry, what was the second time again? | no | 0/6 | 0/6 | 0/6 |
+| Can you repeat those times, please? | no | 0/6 | 0/6 | 0/6 |
+| Is the first one before three o'clock? | no | 0/6 | 0/6 | 0/6 |
+| Which of the two is later? | no | 0/6 | 0/6 | 0/6 |
+| So that's two options on Thursday, right? | no | 0/6 | 0/6 | 0/6 |
+| Thanks. Let me think about it and call back. | no | 0/6 | 0/6 | 0/6 |
+| How many free times did you say there were? | no | 0/6 | 0/6 | 0/6 |
+| Okay, thank you. That's all for now. Goodbye. | no | 0/6 | 0/6 | 0/6 |
+| Did you say two o'clock or two thirty? | no | 0/6 | 0/6 | 0/6 |
+| Wait, which day were those times for? | no | 0/6 | 0/6 | 0/6 |
+| Right decisions, all second sentences |  | 120/120 | 120/120 | 120/120 |
+
+With the recommended structure both models told a second sentence that needs the backend from one that does not, every time. This stage cannot show a difference between them. A harder test would need sentences on which the right decision is less clear, and the three forms we tried were not that. Result 3 stands beside it: with the one-line instructions written for gpt-live-1, gpt-live-1.1 delegated less often.
+
+### Calls that do not count, and one incident
+
+| Stage | Calls made, both models | gpt-live-1: calls that do not count | gpt-live-1.1: calls that do not count | Why |
+|---|---|---|---|---|
+| Transcription, real speakers | 960 | 2 | 2 | the service stopped the call with `content_filter` ("The generation was stopped due to moderation.") |
+| Order numbers of 8 characters | 400 | 0 | 0 | — |
+| Appointment booked, then changed | 320 | 0 | 0 | — |
+| English, another language, English again | 420 | 3 | 3 | the service refused the caller's audio with `input_audio_rate_limit_exceeded`, see the incident below |
+| Twenty instructions | 600 | 0 | 0 | — |
+| Delegation after a first answer | 360 | 0 | 0 | — |
+
+**Transcription.** The service stopped 2 calls of each model with `content_filter`, on three clips: a French clip for both models, a Spanish clip for gpt-live-1 only and an English clip for gpt-live-1.1 only. A pair counts only when both of its calls count, so 477 of the 480 pairs are left.
+
+**Order numbers.** No call failed. In 6 of the 200 pairs one model handed the request over and the backend did not call the function, 4 calls of gpt-live-1 and 2 of gpt-live-1.1. The planned comparison is over the other 194 pairs; the table of that stage also has the row over all 200.
+
+**English, another language, English again: the incident.** At 12:02:54 UTC the process that ran this stage stood still for 17.7 s. The 6 calls it had in progress show the same gap in their event logs at that moment. When the process went on, the client sent the caller's audio that had queued up faster than real time, and from 12:03:13 UTC the service refused it with `input_audio_rate_limit_exceeded` ("Input audio is arriving too quickly."). These were three groups in a row, so the stage stopped by the rule of the plan. It was started again at 12:20 UTC and made the 15 groups not yet made, with no error. The three refused groups were not made again, as the plan says, so 207 of the 210 pairs count, and both models lost the same three.
+
+The cause was on our side, not in the models. The test PC is an Azure virtual machine, and the log files of its Azure Backup snapshot extension were written from 12:02:38 to 12:03:25 UTC: its daily backup snapshot was being taken in that minute. The client writes the files of a finished call inside its event loop, so a write that has to wait for the disk holds every call of the process. [`results/claims2/incident.json`](../results/claims2/incident.json) holds the six calls, the gap of each and these times; the event logs it was read from are not published.
+
+Two limits of the client showed in this round and are not fixed here, because the scripts of the plan must stay as they were: [`scripts/duplex.py`](../scripts/duplex.py) writes the files of a call inside the event loop, as above, and [`scripts/gptlive.py`](../scripts/gptlive.py) renews the access token with `az` inside the event loop, which holds the calls in progress for some seconds. For a long stage, use a machine that takes no snapshot during the run and start with a fresh token.
+
+### Second round: tests and cost
+
+The 8 planned comparisons, tested by [`scripts/claims2_evidence.py`](../scripts/claims2_evidence.py) with the tests of `evidence.py`:
+
+| What is compared | gpt-live-1 | gpt-live-1.1 | Pairs that count, of the pairs planned | Test | p | Holds when the 8 rows are corrected together (Holm) | Verdict |
+|---|---|---|---|---|---|---|---|
+| Real speakers reading one sentence: character error rate of the caller's transcript, mean over the clips | 6.3% | 5.5% | 477 of 480 | Wilcoxon signed-rank test | 0.0058 | yes | confirmed |
+| Answer in the other language: pronunciation accuracy score of Azure Speech, mean | 88.7 points | 90.0 points | 185 of 210 | Wilcoxon signed-rank test | 0.0038 | yes | confirmed |
+| English answer after the other language against the one before it: change of the pronunciation accuracy score, mean | +0.1 points | +1.1 points | 185 of 210 | Wilcoxon signed-rank test | 0.69 | no | not confirmed |
+| The voice of the answer in the other language against the two English answers of the same call: similarity of the speaker embeddings, mean | 0.667 | 0.665 | 183 of 210 | Wilcoxon signed-rank test | 0.97 | no | not confirmed |
+| Order number of eight letters and digits: calls in which the backend's function got exactly that number | 146 of 194 | 145 of 194 | 194 of 200 | sign test | 1 | no | not confirmed |
+| Appointment booked and then changed: calls that end with exactly that appointment and in which the model named the new time | 159 of 160 | 154 of 160 | 160 of 160 | sign test | 0.12 | no | not confirmed |
+| Twenty instructions: calls in which the reply follows the instruction | 261 of 300 | 248 of 300 | 300 of 300 | sign test | 0.072 | no | not confirmed |
+| Delegation described in plain language: calls with the right decision | 120 of 120 | 120 of 120 | 120 of 120 | sign test | 1 | no | not confirmed |
+
+| Stage | Foundry resource | Calls, both models | Billed seconds | Allowance of the plan, billed seconds | USD at 0.05 per minute | First call started (UTC) | Last call ended (UTC) |
+|---|---|---|---|---|---|---|---|
+| Transcription, real speakers | the resource of the interruption test | 960 | 12,682 | 13,485 | 10.57 | 10:56 | 11:28 |
+| Order numbers of 8 characters | the resource of results 1 to 6 | 400 | 8,216 | 9,256 | 6.85 | 10:56 | 11:24 |
+| Appointment booked, then changed | the resource of results 1 to 6 | 320 | 18,499 | 20,712 | 15.42 | 11:24 | 12:46 |
+| English, another language, English again | the resource of the interruption test | 420 | 17,011 | 17,699 | 14.18 | 11:28 | 12:23 |
+| Twenty instructions | the resource of the interruption test | 600 | 7,131 | 7,547 | 5.94 | 12:50 | 13:09 |
+| Delegation after a first answer | the resource of the interruption test | 360 | 10,544 | 12,001 | 8.79 | 12:27 | 12:50 |
+| Total |  | 3,060 | 74,083 |  | 61.74 | 10:56 | 13:09 |
+
+The counted calls were billed for 74,083 s, 61.74 USD at the list price. With the pre-run that is 83,383 s and 69.49 USD, under the 75 USD of the plan. Azure Speech (text to speech for the caller, fast transcription, pronunciation assessment) and the tokens of `gpt-5.4` are billed separately and were not split out of the bill.
 
 ## How sure each difference is
 
