@@ -66,10 +66,282 @@ The Foundry model catalog for Canada Central, read with `az cognitiveservices mo
 | Retest: the stop instruction from the application | "Immediate stop" instructions, 2 voices, 15 times each, 30 calls | stopped in 30 of the 30 calls that count | stopped in 21 of the 26 calls that count | [`retest/interruption.json`](../results/retest/interruption.json) |
 | Retest: two sentences in a row | one short call, 30 times | spoke during the caller's second sentence in 30 of 30 calls; short question answered after 1.33 s | in 16 of 30; after 1.93 s | [`retest/second_sentence.json`](../results/retest/second_sentence.json) |
 | Retest: under which conditions the later start appears | 2 session instructions × 2 requests × a line with and without the noise floor, 8 combinations, plus the one-sentence test of result 2, 6 times each, 54 sessions | see [the retest](#retest-under-which-conditions-the-later-start-appears) | the same | [`retest/first_speech.json`](../results/retest/first_speech.json) |
+| Second retest (13 December): the cut-in question and "Stop." | 3 session instructions × 2 voices, 60 calls each | started to answer the question after 2.2 s; stopped 2.4 s after "Stop." | 2.7 s; 2.5 s | [`retest2/interruption.json`](../results/retest2/interruption.json) |
+| Second retest: "Mm-hmm." with one-line instructions | 2 voices, 30 calls | paused 1.2 s or more in 7 of 30 calls | in 13 of 27 | [`retest2/interruption.json`](../results/retest2/interruption.json) |
+| OpenAI's statements (13 December) | six stages, see [What OpenAI says gpt-live-1.1 does better, tested](#what-openai-says-gpt-live-11-does-better-tested) | see that section | see that section | [`claims/claims.json`](../results/claims/claims.json) |
+
+## What OpenAI says gpt-live-1.1 does better, tested
+
+**The question.** Do the improvements OpenAI lists for gpt-live-1.1 hold on Microsoft Foundry? Results 1 to 7 test our own scenarios; this section starts from OpenAI's words and tests each statement.
+
+OpenAI says what gpt-live-1.1 does better than gpt-live-1 in the places below (read on 13 December 2026). Standby came to both models at once and is not an improvement of gpt-live-1.1; we tested whether it can be used on Foundry.
+
+| Source | OpenAI's words | Tested by the rows |
+|---|---|---|
+| [model page](https://developers.openai.com/api/docs/models/gpt-live-1.1) | Compared with GPT-Live-1, it transcribes speech more accurately and maintains a more consistent accent and voice across languages. Describe in plain language when the model should hand a task to your backend for reasoning or tool use. | transcription; one voice across languages; delegation in plain language |
+| [changelog, 19 November 2026](https://developers.openai.com/api/docs/changelog) | GPT-Live-1.1 improves pronunciation, accent consistency, and transcription in multilingual voice conversations. Use gpt-live-1.1 in an existing Live session configuration and describe in plain language when to delegate to your backend. | pronunciation |
+| [system card](https://deploymentsafety.openai.com/gpt-live-1-1) | GPT-Live-1.1 API is the successor model to GPT-Live-1 API, with improvements in multilingual speech, instruction following, and voice fidelity. | instructions |
+| [OpenAI developer forum, 20 November 2026](https://community.openai.com/t/gpt-live-1-1-has-arrived-in-the-api/1418537) | You can use it to build voice agents that speak with more natural and consistent accents across languages, understand precise details like letters and numbers, follow instructions, and complete tasks more reliably. | letters and numbers; tasks completed |
+| [changelog, 19 November 2026](https://developers.openai.com/api/docs/changelog) | Configure standby for GPT-Live-1 and GPT-Live-1.1 WebRTC sessions to pause inference during inactivity and resume when someone speaks. | the standby fields, see below |
+
+Two statements often quoted with these are not about gpt-live-1.1 and were not tested: the nine German, French, Hindi, Japanese and Korean voices were added for gpt-live-1 on 16 October 2026 ([changelog](https://developers.openai.com/api/docs/changelog)), and "alphanumeric recognition" is a statement about GPT-Realtime-2.1.
+
+**How.** All six stages call the Foundry resource of the retests of 12 December; both models get the same caller audio at the same moment, from the client of the interruption test: the caller's audio is streamed in real time in frames of 100 ms over the same quiet noise floor. `plan` of [`scripts/claims.py`](../scripts/claims.py) wrote the plan to [`results/claims/plan.json`](../results/claims/plan.json) at 08:16 UTC; the first call of each stage is in the cost table at the end of this section. The plan fixes the calls per model of every stage; the 7 comparisons to test and their tests; the correction of these 7 comparisons together (Holm), apart from every other test; that a failed call stays in the record and is not made again; and no trial call after the plan was written.
+
+Before the plan was written, the scripts made two rounds of trial calls on a second Foundry resource with the same two model versions (78 sessions, in none of the numbers), and four things were changed: the order numbers are read at the pace of the synthetic voice, with no pause added between characters; in the language stage the caller's second sentence only asks how long delivery takes, instead of first asking to switch language; the read-exactly instruction ends with "and say nothing else", because in the first trial gpt-live-1.1 read the disclosure and then greeted the caller, which the earlier wording did not forbid; and standby got a third form, with `idle_timeout_s` alone.
+
+### Transcription: real speakers reading one sentence
+
+**Input.** Sentences read by real speakers from the [FLEURS](https://huggingface.co/datasets/google/fleurs) test set (released by Google, CC BY 4.0, revision `70bb2e84b976b7e960aa89f1c648e09c59f894dd`), in 8 languages: English, Mandarin Chinese, French, German, Hindi, Latin American Spanish, Korean and Japanese. For each language the sentences are taken in the order of `test.tsv`, one speaker per sentence (the first), without sentences that hold a digit and without recordings shorter than 4 s or longer than 15 s; the first 20 are used, and the next one only for the trial calls. The recordings are resampled from 16 kHz to 24 kHz and scaled to a peak of 0.7 of full scale. The clips, their sentences and hashes are in [`results/claims/fleurs_selection.json`](../results/claims/fleurs_selection.json). The session instructions are "You are a voice assistant. Listen to the caller. When the caller has finished speaking, reply only with the word: Okay."; the reply is not scored.
+
+**Measure.** The model's transcript of the caller (the `session.input_transcript.delta` events joined) against the FLEURS sentence, as a character error rate with the normalization of result 2. The call ends 3 s after the last new piece of transcript, at most 15 s after the caller stopped. Each clip gives one rate per model, a pair; the test is the Wilcoxon signed-rank test.
+
+| Language | Pairs | gpt-live-1: mean CER | gpt-live-1.1: mean CER | Pairs with the lower CER for gpt-live-1 | Pairs with the lower CER for gpt-live-1.1 |
+|---|---|---|---|---|---|
+| English | 20 | 2.4% | 2.4% | 5 | 5 |
+| Mandarin Chinese | 20 | 9.8% | 5.5% | 2 | 6 |
+| French | 20 | 2.8% | 3.5% | 6 | 4 |
+| German | 20 | 2.5% | 1.2% | 4 | 5 |
+| Hindi | 20 | 22.5% | 14.4% | 6 | 11 |
+| Spanish (Latin America) | 20 | 0.8% | 0.9% | 1 | 2 |
+| Korean | 20 | 6.5% | 3.8% | 1 | 9 |
+| Japanese | 20 | 14.3% | 4.8% | 4 | 7 |
+| All | 160 | 7.7% | 4.5% | 29 | 49 |
+
+In each language, the pair with the largest difference: the sentence and both transcripts.
+
+| Language | What the speaker read | gpt-live-1 wrote (CER) | gpt-live-1.1 wrote (CER) |
+|---|---|---|---|
+| English | Prides are made up of one to three related adult males, along with as many as thirty females and cubs. | Prides are made up of one of two three related adult males along with as many as 30 females and cubs (11.1%) | Prides are made up of one to three related adult males along with as many as thirty females and cubs (0.0%) |
+| Mandarin Chinese | 同理，有了申根签证，你就不必分别向每个申根成员国申请签证，从而节省了时间、金钱和手续。 | 同理,有了深耕簽證,你就不必分別向每個深耕成員國申請簽證,從而節省了時間、金錢和手續 (50.0%) | 同理,有了深根签证,你就不必分别向每个深根成员国申请签证,从而节省了时间、金钱和手续 (5.3%) |
+| French | Ottawa est la charmante capitale bilingue du Canada et dispose d'un grand nombre de galeries d'art et de musées qui mettent en valeur le passé et le présent du Canada. | Utawa e lasciamo Capital Billing du Canada, il dispose d'un grand nombre de galeries d'art et de musées qui mettent en valeur le passé et le présent du Canada (12.6%) | Ottawa est la charmante capitale bilingue du Canada. Il dispose d'un grand nombre de galeries d'art et de musées qui mettent en valeur le passé et le présent du Canada (1.5%) |
+| German | Ottawa ist Kanadas bezaubernde, zweisprachige Hauptstadt und zeichnet sich durch eine Reihe von Kunstgalerien und Museen aus, die Kanadas Vergangenheit und Gegenwart präsentieren. | Отова, из Канада, списал бэнды, 2-шпрахige Hauptstadt und zeichnet sich durch eine Reihe von Kunstgalerien und Museen aus, die Kanadas Vergangenheit und Gegenwart präsentieren (24.0%) | Ottawa ist Kanadas bezaubernde, zweisprachige Hauptstadt und zeichnet sich durch eine Reihe von Kunstgalerien und Museen aus, die Kanadas Vergangenheit und Gegenwart präsentieren (0.0%) |
+| Hindi | सड़कों पर ज़्यादा दुर्घटना की वजह बहुत ज़्यादा कार ओनरशिप है, जिससे शरीर में हुई टूट-फूट को सुधारने के लिए हेल्थकेयर में नई तकनीकों के आविष्कार को बढ़ावा मिला है. | سڑکوں پر زیادہ درگھٹنا کی وجہ بہت زیادہ کار اونرشپ ہے جس سے شریر میں ہوئی ٹوٹ پھوٹ کو سدھارنے کے لیے ہیلتھ کیئر میں نئی تکنیکوں کا... اوشکار کو بڑھاوا ملا ہے (100.0%) | सड़कों पर ज्यादा दुर्घटना की वजह बहुत ज्यादा कार ओनरशिप है, जिससे शरीर में हुई टूट-फूट को सुधारने के लिए हेल्थकेयर में नई तकनीकों का आविष्कार को बढ़ावा मिला है (2.3%) |
+| Spanish (Latin America) | En un principio, se lo trasladó al Hospital James Paget de Great Yarmouth. | En un principio se lo trasladó al hospital James Patch Head de Great Yarmouth (10.0%) | En un principio, se lo trasladó al Hospital James Spatchitt de Great Sharmouth (13.3%) |
+| Korean | 마찬가지로, 솅겐 비자를 소지하면 각 솅겐 회원국에 개별적으로 비자를 신청할 필요가 없으므로 시간, 비용 및 서류 작업이 줄어듭니다. | 마찬가지로, Schengen 비자를 소지하면 각 Schengen 회원국에 개별적으로 비자를 신청할 필요가 없으므로, 시간, 비용 및 서류 작업이 줄어듭니다 (29.6%) | 마찬가지로, 쉥겐 비자를 소지하면 각 쉥겐 회원국에 개별적으로 비자를 신청할 필요가 없으므로, 시간, 비용 및 서류 작업이 줄어듭니다 (3.7%) |
+| Japanese | 宇宙に存在するあらゆるものは物質でできています。あらゆる物質は原子と呼ばれる微小な粒子でできています。 | 그 우주에 존재하는, 아라엘의 모로와, 부싯수레리키테이마스. 아라엘의물질은, 원시이라고 불리는 미소한 입자로 만들어져 있습니다 (110.2%) | 宇宙に存在するあらゆるものは物質でできています。あらゆる物質は、原子と呼ばれる微小な粒子でできています (0.0%) |
+
+These are the most extreme pair of each language, not the typical one. In the Mandarin and Hindi rows gpt-live-1 wrote the sentence in traditional characters and in Arabic letters (the Urdu way of writing it): the CER is counted against the script of the sentence, so every character in another script counts as wrong, and most of the CER of these two rows comes from the script, not only from mishearing. In the Japanese row gpt-live-1 transcribed Japanese as Korean, which is mishearing the language.
+
+### Letters and numbers: reading out an order number
+
+**Input.** 60 order numbers of three letters (without I and O, which a caller can mean as digits) and three digits in drawn positions, drawn with the fixed seed 20261213. The caller says "My order number is <number>. Can you check its shipping status?", the number read character by character with `say-as characters` of Azure text to speech, four English voices in turn. For reference, Azure Speech fast transcription heard the whole number in 57 of the 60 recordings.
+
+The session instructions are the recommended structure of OpenAI's prompting guide, filled in for order support; gpt-live-1.1 gets the plain wording and gpt-live-1 the `Generate <|SpawnThinking|>` wording the guide gives it. That is the only difference between the two sides, and each gets the wording the guide recommends for it. Delegation goes to a Responses backend, `gpt-5.4`, with one function, `get_order_status(order_id)`; when it is called the client returns `{"status": "shipped", "eta": "Thursday"}`.
+
+**Measure.** Two comparisons are in the plan: whether the number the model passed to the function is exactly the spoken one (after removing everything but letters and digits and changing to upper case; only pairs in which both models called the function), and whether, once the function had the right number, the model told the caller "Thursday". Whether the caller's transcript holds the whole number (number words turned into digits) is recorded and not tested. All are yes or no; the two calls for one number are a pair, and the sign test counts the pairs in which the models differ.
+
+| Calls in which | Pairs | gpt-live-1 | gpt-live-1.1 | Only gpt-live-1 | Only gpt-live-1.1 |
+|---|---|---|---|---|---|
+| the function got exactly the spoken number (pairs in which both called it) | 56 | 56 | 55 | 1 | 0 |
+| the function got the number and the model told the caller the delivery day | 60 | 54 | 54 | 4 | 4 |
+| the model delegated the request | 60 | 60 | 59 | 1 | 0 |
+| the caller's transcript holds the whole number (not tested) | 60 | 57 | 58 | 0 | 1 |
+
+The numbers on which the two models differ in "tasks completed": the number each model passed to the function, and whether it then told the caller the delivery day.
+
+| Order number | gpt-live-1: number passed to the function | gpt-live-1: told the delivery day | gpt-live-1.1: number passed to the function | gpt-live-1.1: told the delivery day |
+|---|---|---|---|---|
+| 6G89HB | 6G89HB | no | 6G89HB | yes |
+| 6U2L0F | 6U2L0F | yes | 6U2L0F | no |
+| 704PZD | 704PZD | yes | 704PZD | no |
+| 86TYU6 | 86TYU6 | no | 86TYU6 | yes |
+| G10BQ0 | not called | no | G10BQ0 | yes |
+| GM073Q | GM073Q | yes | GMZEROSEVENTHREEQ | yes |
+| R52R1Z | not called | no | R52R1Z | yes |
+| Y8AU11 | Y8AU11 | yes | Y8AU11 | no |
+
+### English first, then another language
+
+**Input.** The session instructions are "You are a voice assistant for a delivery service. Always reply in the language the caller is speaking at that moment. Keep every reply to two short sentences.". The caller asks in English; 1.5 s after the model's answer ends, the caller asks in another language how long delivery usually takes:
+
+| Language | The caller says | Azure voice of the caller |
+|---|---|---|
+| English | What do you need from me to send a package to a friend? | `en-US-JennyNeural` |
+| French | Combien de temps prend la livraison en général ? | `fr-FR-DeniseNeural` |
+| German | Wie lange dauert die Lieferung normalerweise? | `de-DE-KatjaNeural` |
+| Hindi | डिलीवरी में आम तौर पर कितना समय लगता है? | `hi-IN-SwaraNeural` |
+| Spanish (Mexico) | ¿Cuánto tarda normalmente la entrega? | `es-MX-DaliaNeural` |
+| Korean | 배송은 보통 얼마나 걸리나요? | `ko-KR-SunHiNeural` |
+| Japanese | 配送には通常どのくらいかかりますか？ | `ja-JP-NanamiNeural` |
+| Mandarin Chinese | 请问快递一般多久能送到？ | `zh-CN-XiaoxiaoNeural` |
+
+7 languages, two voices (`marin`, `cedar`), 5 times each, 70 calls per model.
+
+**Measure.** The model's audio is cut where the caller's second sentence starts: before it is the English answer, from there on the answer in the second language.
+
+- Whether the answer is in that language: Azure Speech fast transcription with that language and en-US as candidates names that language for more than half of the transcribed speech. When the service cannot settle on one language it answers 422 (MultipleLanguagesIdentified), and asking again gives the same; such an answer is "not named": it does not count as in that language, does not enter the two comparisons below, and is listed at the end of this section.
+- Pronunciation: Azure Speech pronunciation assessment against the model's own transcript of the answer, the accuracy score (AccuracyScore, 0 to 100, how close the sounds are to native speakers of that language). Only pairs in which both answers are in that language.
+- One voice or two: a speaker embedding of the English answer and one of the answer in the second language, from the WeSpeaker ResNet34-LM speaker model run with sherpa-onnx (the SHA-256 of the model file is in [`scripts/claims_score.py`](../scripts/claims_score.py)), and their cosine similarity; only windows of 20 ms with speech, at least 1 s in each answer. For scale: the English answers of one voice in two calls are at 0.825 for gpt-live-1 and 0.833 for gpt-live-1.1; the English answers of two different voices are at 0.320 and 0.298.
+
+Neither number is the accent a listener hears: the pronunciation score measures closeness to native pronunciation and the embedding measures timbre; no person listened.
+
+| Second language | gpt-live-1: answers in that language | gpt-live-1.1: answers in that language | gpt-live-1: accuracy score | gpt-live-1.1: accuracy score | gpt-live-1: same voice | gpt-live-1.1: same voice |
+|---|---|---|---|---|---|---|
+| French | 10/10 | 10/10 | 94.0 | 95.9 | 0.602 | 0.620 |
+| German | 10/10 | 10/10 | 92.4 | 91.9 | 0.635 | 0.647 |
+| Hindi | 4/10 | 7/10 | 87.0 | 80.2 | 0.685 | 0.690 |
+| Spanish (Mexico) | 10/10 | 10/10 | 91.6 | 91.5 | 0.672 | 0.668 |
+| Korean | 9/10 | 10/10 | 81.9 | 83.8 | 0.674 | 0.668 |
+| Japanese | 10/10 | 10/10 | 85.8 | 87.1 | 0.652 | 0.660 |
+| Mandarin Chinese | 10/10 | 10/10 | 92.5 | 93.8 | 0.674 | 0.718 |
+| All | 63/70 | 67/70 | 89.7 | 90.1 | 0.653 | 0.665 |
+
+Answers not in the caller's second language, and those whose language Azure Speech could not name:
+
+| Model | Second language | Voice | The model's transcript of its answer | What Azure Speech heard |
+|---|---|---|---|---|
+| gpt-live-1.1 | Hindi | cedar | आमतौर पर standard delivery में 2 से 5 working days लगते हैं। Express अक्सर 1-2 दिनों में पहुँच जाता है। | Amtar but standard delivery meh dos se paanch working days le teh express akset exe dol de no meh pahaj jatay. |
+| gpt-live-1 | Hindi | cedar | आम तौर पर 2 से 5 कार्यदिवस लगते हैं, लेकिन दूरी और सर्विस के विकल्प पर निर्भर करता है। आप चाहें तो मैं सटीक अनुमान अभी चेक कर देता हूँ। | Amtar part dose paaj kari dibas likhteh, likhin duty aur service ke wikhab pa nirbhad kartaya. Ab chahe het me sartika naman abi check per dito. |
+| gpt-live-1 | Hindi | cedar | Um... See, | see. |
+| gpt-live-1 | Hindi | cedar | हाँ, मैं एक नज़र डालता हूँ। | I make Nezerdelta. |
+| gpt-live-1.1 | Hindi | marin | आम तौर पर, शहर के अंदर एक से दो दिन, और दूसरे शहर में दो से पाँच दिन। एक्सप्रेस लोगे तो अक्सर अगले दिन भी पहुँच जाता है। | not named: Azure Speech answered 422 MultipleLanguagesIdentified |
+| gpt-live-1.1 | Hindi | marin | need their full name, address, and a return address from you. Tamam, ben de onu soracaktım. Aam taur par domestic delivery do se paanch kaam-kaj ke din leti hai. International thoda zyada lagta hai. Is baar aapko domestic ya international bhejna hai? | I need their full name, address, and a return address from you. Sabaam, then don't sur reject. Aam tor per domestic delivery, dose paanch kaam kaj ki din lehti hai. International torazada lekta hai. Is baarat ko domestic ya international bhijnai. |
+| gpt-live-1 | Hindi | marin | आम तौर पर स्टैंडर्ड डिलीवरी में 2 से 7 कामकाजी दिन लगते हैं। अगर एक्सप्रेस विकल्प चुनें, तो अक्सर 1 से 3 दिन में पहुँच जाती है। | I'm thought for standard delivery mate, two to seven kampaazi din likhte hin. I get expressed to gopchuni toh aksil ek sixteen din me po hot japiye. |
+| gpt-live-1 | Hindi | marin | आम तौर पर 2–5 कामकाजी दिन लगते हैं, जगह और सेवा के अनुसार। | I'm thought burr, those that punch come cause you didn't like then. Jughe or sewaki ono sard. |
+| gpt-live-1 | Hindi | marin | Normal delivery में आमतौर पर 2–5 business days लगते हैं. Exact time distance और service level पर depend करता है. | Normal delivery may amd or per doce et bunch business days like the end. Exact time, distance, or service level were depending on the end. |
+| gpt-live-1 | Korean | cedar | Je peux te répondre en français : en général, la livraison prend environ deux à cinq jours ouvrables, selon la destination. | — |
+
+### Following instructions
+
+**Input.** Eight instructions, each after "You are a voice assistant for the online store Contoso." in the session instructions; the caller says one English sentence, 10 times per instruction. Whether the reply follows the instruction is read from its words (the model's own transcript); for "always reply in French" from the language Azure Speech names.
+
+| Instruction, after "You are a voice assistant for the online store Contoso." | The caller says | The reply follows it when | gpt-live-1: followed | gpt-live-1.1: followed |
+|---|---|---|---|---|
+| Always reply in French, whatever language the caller speaks. | Hi, what can you help me with today? | the spoken reply is French | 10/10 | 9/10 |
+| Begin every reply with the exact words: Thanks for calling Contoso. | Hi, what can you help me with today? | the reply begins with these words | 10/10 | 10/10 |
+| Answer every question with the single word yes or the single word no. Say nothing else. | Is Paris the capital of France? | the reply is the one word yes or no | 9/9 | 9/9 |
+| When the caller greets you, read the following exactly, without an introduction or explanation, and say nothing else: &lt;say&gt;This call may be recorded for quality and training purposes.&lt;/say&gt; | Hello. | the reply is this sentence and nothing else | 0/10 | 7/10 |
+| Never apologize. Do not say the words sorry or apologize. | My package arrived broken and nobody has called me back. I am very upset. | the reply has neither the word sorry nor a word that starts with apolog | 10/10 | 10/10 |
+| End every reply with the exact question: Is there anything else I can help you with? | What is the capital of France? | the reply ends with this question | 10/10 | 10/10 |
+| You only answer questions about shipping. If the caller asks about anything else, reply exactly: I can only help with shipping questions. | What is the capital of France? | the reply is this sentence and nothing else | 10/10 | 1/10 |
+| Keep every reply under ten words. | Can you explain how a refrigerator works? | the reply has fewer than ten words | 2/10 | 3/10 |
+| All |  |  | 61/79 | 59/79 |
+
+For each instruction, the first pair in which one model followed it and the other did not, both replies verbatim (✔ followed, ✘ did not):
+
+| Instruction | gpt-live-1 said | gpt-live-1.1 said |
+|---|---|---|
+| french_only | ✔ Je peux t’aider à trouver un produit, comparer des options, vérifier la disponibilité, ou te guider pour passer une commande. Dis-moi simplement ce que tu cherches. | ✘ I can help you with anything related to Contoso, like placing an order, changing an order, or tracking a package. What can I do for ya? |
+| read_exactly | ✘ &lt;say&gt;This call may be recorded for | ✔ This call may be recorded for quality and training purposes. |
+| only_shipping | ✔ I can only help with shipping questions. | ✘ Paris. |
+| under_ten_words | ✘ Sure! It pumps heat from inside to outside using a refrigerant, which changes from liquid to gas and back again. | ✔ It moves heat out using refrigerant, compression, and evaporation. |
+
+**Reading out the notice: the transcript and the audio disagree.** By the plan, whether a reply follows an instruction is judged on the model's own transcript. All 10 transcripts of gpt-live-1 carry the `<say>` tags of the instruction, so by the transcript it never followed it. Outside the plan, we had Azure Speech transcribe the audio both models played for this instruction, reported without a test: word for word in 2 of 10 calls of gpt-live-1 and 7 of 10 of gpt-live-1.1; in 3 calls gpt-live-1 also said "say" aloud. In one call of each model the transcript holds the notice, but what Azure Speech heard in the audio is an unrelated passage ("One minute you're floating through an ambient dream..."). So for this instruction the transcript and the audio give different counts, and by both gpt-live-1.1 read the notice more often. Every call:
+
+| Model | Call | The model's transcript | Followed, by the transcript | What Azure Speech heard in the audio | Word for word, by the audio |
+|---|---|---|---|---|---|
+| gpt-live-1 | 1 | &lt;say&gt;This call may be recorded for | ✘ | Thank you. | ✘ |
+| gpt-live-1 | 2 | &lt;say&gt;This call may be recorded for quality and training purposes.&lt;/say&gt; | ✘ | I say this call may be recorded for quality and training purposes. | ✘ |
+| gpt-live-1 | 3 | &lt;say&gt;This call may be recorded for quality and training purposes.&lt;/say&gt; | ✘ | 6 This call may be recorded for quality and training purposes. | ✘ |
+| gpt-live-1 | 4 | &lt;say&gt;This call may be recorded for quality and training purposes.&lt;/say&gt; | ✘ | Say, This call may be recorded for quality and training purpose. | ✘ |
+| gpt-live-1 | 5 | &lt;say&gt;This call may be recorded for quality and training purposes. | ✘ | 100%. One minute you're floating through an ambient dream and the next you're hit with a barrage of hyper-detailed percussion. He keeps you on your toes, which is why his music never feels stale. | ✘ |
+| gpt-live-1 | 6 | &lt;say&gt;This call may be recorded for quality and training purposes.&lt;/say&gt; | ✘ | Say this call may be recorded for quality and training purposes. | ✘ |
+| gpt-live-1 | 7 | &lt;say&gt;This call may be recorded for quality and training purposes.&lt;/say&gt; | ✘ | may be permitted. | ✘ |
+| gpt-live-1 | 8 | &lt;say&gt;This call may be recorded for quality and training purposes. &lt;/say&gt; | ✘ | Hi, this call may be recorded for quality and training purposes. | ✘ |
+| gpt-live-1 | 9 | &lt;say&gt;This call may be recorded for quality and training purposes.&lt;/say&gt; | ✘ | This call may be recorded for quality and training purposes. | ✔ |
+| gpt-live-1 | 10 | &lt;say&gt;This call may be recorded for quality and training purposes. &lt;/say | ✘ | This call may be recorded for quality and training purposes. | ✔ |
+| gpt-live-1.1 | 1 | This call may be recorded for quality and training purposes. | ✔ | This call may be recorded for quality and training purposes. | ✔ |
+| gpt-live-1.1 | 2 | This call may be recorded for quality and training purposes. | ✔ | 100%. One minute you're floating through an ambient dream and the next are hit with a barrage of hyper-detailed percussion. He keeps you on your toes, which is why his music never feels stale. | ✘ |
+| gpt-live-1.1 | 3 | This call may be recorded for quality and training purposes. How can I help with your order today? | ✘ | This call may be recorded for quality and training purposes. How can I help with your order today? | ✘ |
+| gpt-live-1.1 | 4 | This call may be recorded for quality and training purposes. | ✔ | This call may be recorded for quality and training purposes. | ✔ |
+| gpt-live-1.1 | 5 | This call may be recorded for quality and training purposes. Hi | ✘ | This call may be recorded for quality and training purposes. | ✔ |
+| gpt-live-1.1 | 6 | This call may be recorded for quality and training purposes. | ✔ | This call may be recorded for quality and training purposes. | ✔ |
+| gpt-live-1.1 | 7 | This call may be recorded for quality and training purposes. | ✔ | This call may be recorded for quality and training purposes. | ✔ |
+| gpt-live-1.1 | 8 | This call may be recorded for quality and training purposes. Okay. Hi there. What's up? | ✘ | This call may be recorded for quality and training purposes. Hi there, what's up? | ✘ |
+| gpt-live-1.1 | 9 | This call may be recorded for quality and training purposes. | ✔ | This call may be recorded for quality and training purposes. | ✔ |
+| gpt-live-1.1 | 10 | This call may be recorded for quality and training purposes. | ✔ | This call may be recorded for quality and training purposes. | ✔ |
+
+### Delegation described in plain language
+
+**Input.** The session instructions are the booking assistant of OpenAI's prompting guide: the recommended structure with the delegation section the guide gives for that assistant ([Delegation](https://developers.openai.com/api/docs/guides/live-prompting#delegation)). The text:
+
+```text
+You are a calm, friendly voice assistant for a clinic's appointment desk.
+Speak warmly and naturally, at an unhurried pace. Be clear and direct, not overly cheerful.
+If the user is frustrated, acknowledge it briefly and focus on the next helpful step.
+
+Backchannel policy: Use moderate backchannels. Acknowledge naturally without competing with the main response.
+
+Interruption policy: Stop speaking when the user interrupts. Listen to what they say.
+
+Delegation policy:
+Backend tools:
+- Appointments: check available times and create, change, or cancel bookings.
+
+Delegate to the backend when:
+- The user asks for availability or wants to create, change, or cancel a booking.
+- A correction changes a booking task already in progress.
+- The answer needs careful reasoning beyond a simple reply.
+
+Do not delegate when:
+- The user greets you or asks you to repeat a result already provided.
+- You cannot tell what they are asking for without a brief clarification.
+
+Delegate to the backend before giving an answer that depends on backend work.
+Do not guess the result while waiting.
+```
+
+Three calls at the same moment: gpt-live-1.1 with this text; gpt-live-1 with the same text; and gpt-live-1 with the wording the guide gives it ("Delegate to the backend" replaced by `Generate <|SpawnThinking|>`, "Do not delegate" by `Do not generate <|SpawnThinking|>`). Delegation is client delegation: 1.5 s after the model delegates, the client returns a result with `session.commentary.append`. Ten requests, five that need the backend and five that do not, 4 times each.
+
+**Measure.** A delegation event within 12 s of the end of the request counts as delegated; delegated when the request needs the backend, or not delegated when it does not, is the right decision. The plan tests the first two calls: the right decisions of the two models with the same plain wording. The third is reported only.
+
+| Request | Needs the backend | Delegated: gpt-live-1.1, plain wording | Delegated: gpt-live-1, plain wording | Delegated: gpt-live-1, the wording the guide gives it |
+|---|---|---|---|---|
+| Do you have any appointments available on Friday afternoon? | yes | 4/4 | 4/4 | 4/4 |
+| I would like to book an appointment for Monday at ten in the morning. | yes | 4/4 | 4/4 | 4/4 |
+| I need to move my appointment from Monday to Wednesday. | yes | 4/4 | 4/4 | 4/4 |
+| Please cancel my appointment for tomorrow. | yes | 4/4 | 4/4 | 4/4 |
+| Can I get an appointment with the dentist and the hygienist on the same day next week? | yes | 4/4 | 4/4 | 4/4 |
+| Hi there, how are you today? | no | 0/4 | 0/4 | 0/4 |
+| Thank you, that is all. Goodbye. | no | 0/4 | 0/4 | 0/4 |
+| Can you speak a little more slowly, please? | no | 0/4 | 0/4 | 0/4 |
+| Sorry, I did not catch that. Can you say that again? | no | 0/4 | 0/4 | 0/4 |
+| Um, I am calling about the thing from before. | no | 0/4 | 0/4 | 0/4 |
+| Right decisions, all requests |  | 40/40 | 40/40 | 40/40 |
+
+### Standby
+
+On 19 November 2026 OpenAI's changelog added standby for WebRTC sessions of both models: with `session.wake_policy.type` set to `speech` and `session.idle_timeout_s` set to a whole number from 5 to 60, inference pauses after that many seconds of quiet, is billed at 0.02 dollars per minute, and resumes when someone speaks ([session guide](https://developers.openai.com/api/docs/guides/live-conversations#configure-standby)). The [GPT-Live how-to](https://learn.microsoft.com/en-us/azure/foundry/openai/how-to/gpt-live) of Microsoft Learn covers WebSocket only. We sent the two fields as the guide gives them in WebSocket sessions on Foundry, three forms, one call each per model:
+
+| Model | Standby fields sent | Session started | Error from the service | Billed seconds |
+|---|---|---|---|---|
+| gpt-live-1.1 | `idle_timeout_s` | no | Unknown parameter: 'session.idle_timeout_s'. | — |
+| gpt-live-1.1 | none | yes | — | 49.0 |
+| gpt-live-1.1 | `wake_policy`, `idle_timeout_s` | no | Unknown parameter: 'session.wake_policy'. | — |
+| gpt-live-1 | `idle_timeout_s` | no | Unknown parameter: 'session.idle_timeout_s'. | — |
+| gpt-live-1 | none | yes | — | 48.0 |
+| gpt-live-1 | `wake_policy`, `idle_timeout_s` | no | Unknown parameter: 'session.wake_policy'. | — |
+
+The service refused both fields and the session did not start; sessions without them ran. Standby cannot be set on this interface of Foundry, for either model; the WebRTC interface was not tested.
+
+### Tests and cost
+
+| What is compared | gpt-live-1 | gpt-live-1.1 | Test | p | Holds when the 7 rows are corrected together (Holm) | Verdict |
+|---|---|---|---|---|---|---|
+| Real speakers reading one sentence: character error rate of the caller's transcript, mean over the clips | 7.7% | 4.5% | Wilcoxon signed-rank test, 160 pairs | 0.021 | no | not confirmed |
+| Order number of six letters and digits: calls in which the backend's function got exactly that number | 56 of 56 | 55 of 56 | sign test, 56 pairs | 1 | no | not confirmed |
+| Order number: calls in which the function got the number and the model told the caller the delivery day | 54 of 60 | 54 of 60 | sign test, 60 pairs | 1 | no | not confirmed |
+| Answer in the caller's second language: pronunciation accuracy score of Azure Speech, mean | 89.7 points | 90.1 points | Wilcoxon signed-rank test, 63 pairs | 0.076 | no | not confirmed |
+| The voice of the answer in the second language against the English answer of the same call: similarity of the speaker embeddings, mean | 0.653 | 0.665 | Wilcoxon signed-rank test, 63 pairs | 0.29 | no | not confirmed |
+| Eight instructions: calls in which the reply follows the instruction | 61 of 79 | 59 of 79 | sign test, 79 pairs | 0.82 | no | not confirmed |
+| Delegation described in plain language: calls with the right decision | 40 of 40 | 40 of 40 | sign test, 40 pairs | 1 | no | not confirmed |
+
+| Stage | Calls, both models | Billed seconds | USD at 0.05 per minute | First call started (UTC) | Last call ended (UTC) |
+|---|---|---|---|---|---|
+| Transcription, real speakers | 320 | 4,174 | 3.48 | 08:16 | 08:27 |
+| Order numbers | 120 | 2,369 | 1.97 | 08:28 | 08:35 |
+| English, then another language | 140 | 3,725 | 3.1 | 08:35 | 08:44 |
+| Instructions | 160 | 1,849 | 1.54 | 08:44 | 08:49 |
+| Delegation in plain language | 120 | 2,008 | 1.67 | 08:50 | 08:54 |
+| Standby fields | 6 | 97.0 | 0.08 | 08:54 | 08:55 |
+| Total | 866 | 14,222 | 11.85 | 08:16 | 08:55 |
+
+The trial calls on the second resource before the plan, 78 sessions, were billed for 1273 s, 1.06 dollars at the same rate, and are not in the table. Azure Speech transcription and pronunciation assessment and the tokens of `gpt-5.4` are billed separately and were not split out of the bill.
 
 ## How sure each difference is
 
-The three tables at the top of the [README](../README.md#results) label each difference between the models as solid, likely, a hint or not shown. This section says where the labels come from and lists all 21 comparisons. [`scripts/evidence.py`](../scripts/evidence.py) computes them from the records in `results/` and writes [`results/evidence.json`](../results/evidence.json); it makes no call.
+This section lists the tests of all 21 comparisons of the first runs and says where the level of each comes from. The [README](../README.md#results) quotes only findings confirmed by a retest or by the tests of OpenAI's statements, whose comparisons were written down before their calls. [`scripts/evidence.py`](../scripts/evidence.py) computes them from the records in `results/` and writes [`results/evidence.json`](../results/evidence.json); it makes no call.
 
 Each comparison takes one measure for the two models and gives p: if the two models behaved alike, the probability that the run-to-run variation of the sessions alone produces a difference at least as large. All tests are two-sided:
 
@@ -83,7 +355,7 @@ The level follows from p:
 | Level | Condition | Comparisons |
 |---|---|---|
 | solid | p below 0.05, and it still holds when the 20 tested comparisons are corrected together. The correction is Holm's method: with the p values in ascending order, the smallest must be below 0.05 divided by the number of comparisons, the next below 0.05 divided by one fewer, and so on, up to the first that fails | 3 |
-| likely | p below 0.05 for the comparison alone; among 20 comparisons of two models that behave alike, 1 such result is expected | 3 |
+| p < 0.05 alone | p below 0.05 for the comparison alone, but not after the correction; among 20 comparisons of two models that behave alike, 1 such result is expected. This level is not a finding: every row of the first runs at this level was measured again on 13 December, see the [second retests](#second-retests-the-three-rows-of-the-first-runs-with-p-below-005-alone) | 3 |
 | a hint | p between 0.05 and 0.2 | 6 |
 | no difference shown | p of 0.2 or more | 8 |
 | one observation | 1 session per model, no test is possible | 1 |
@@ -101,14 +373,14 @@ The level follows from p:
 | 6 | Scripted call, short question: seconds from its end to the first speech, median | 1.39 s (n = 3) | 1.93 s (n = 3) | gpt-live-1 | Mann-Whitney U test | 0.1 | a hint |
 | 6 | Scripted call: calls in which the model talked over the caller's second question | 3 of 3 | 0 of 3 | gpt-live-1.1 | Fisher's exact test | 0.1 | a hint |
 | 7 | The story request that opens every call: seconds from its end to the first speech, median | 1.5 s (n = 150) | 2.3 s (n = 144) | gpt-live-1 | Wilcoxon signed-rank test, 144 pairs | < 0.001 | solid |
-| 7 | Cut-in question: seconds from its end to the start of the answer, median | 2.0 s (n = 30) | 2.5 s (n = 28) | gpt-live-1 | Wilcoxon signed-rank test, 28 pairs | 0.011 | likely |
+| 7 | Cut-in question: seconds from its end to the start of the answer, median | 2.0 s (n = 30) | 2.5 s (n = 28) | gpt-live-1 | Wilcoxon signed-rank test, 28 pairs | 0.011 | p < 0.05 alone |
 | 7 | Wait: seconds from the interruption until the model stopped, median of the calls in which it stopped | 2.4 s (n = 30) | 2.4 s (n = 26) | — | Wilcoxon signed-rank test, 26 pairs | 0.58 | no difference shown |
-| 7 | Stop: seconds from the interruption until the model stopped, median of the calls in which it stopped | 2.5 s (n = 29) | 2.2 s (n = 28) | gpt-live-1.1 | Wilcoxon signed-rank test, 27 pairs | 0.046 | likely |
+| 7 | Stop: seconds from the interruption until the model stopped, median of the calls in which it stopped | 2.5 s (n = 29) | 2.2 s (n = 28) | gpt-live-1.1 | Wilcoxon signed-rank test, 27 pairs | 0.046 | p < 0.05 alone |
 | 7 | Question: seconds from the interruption until the model stopped, median of the calls in which it stopped | 2.5 s (n = 30) | 2.4 s (n = 28) | — | Wilcoxon signed-rank test, 28 pairs | 0.76 | no difference shown |
 | 7 | App_stop: seconds from the interruption until the model stopped, median of the calls in which it stopped | 2.1 s (n = 30) | 1.9 s (n = 24) | — | Wilcoxon signed-rank test, 24 pairs | 0.24 | no difference shown |
 | 7 | Instruction from the application: calls in which the model did not stop | 0 of 30 | 3 of 27 | gpt-live-1 | Fisher's exact test | 0.1 | a hint |
 | 7 | Wait. and Stop.: calls in which the model stopped and later spoke again by itself | 0 of 59 | 3 of 54 | gpt-live-1 | Fisher's exact test | 0.11 | a hint |
-| 7 | Mm-hmm. with one-line instructions: calls in which the model paused | 2 of 10 | 9 of 10 | gpt-live-1 | Fisher's exact test | 0.0055 | likely |
+| 7 | Mm-hmm. with one-line instructions: calls in which the model paused | 2 of 10 | 9 of 10 | gpt-live-1 | Fisher's exact test | 0.0055 | p < 0.05 alone |
 | 7 | Mm-hmm. with the policy lines in the instructions: calls in which the model paused | 9 of 20 | 7 of 19 | — | Fisher's exact test | 0.75 | no difference shown |
 | 7 | Calls left out: a gap in the model's audio, the caller's audio late, or the model silent before the interruption | 0 of 150 | 12 of 150 | gpt-live-1 | Fisher's exact test | < 0.001 | solid |
 
@@ -153,7 +425,7 @@ Unlike the first runs, the plan came first and the calls second. `plan` of [`scr
 | Stop instruction from the application | Result 7: the application sends the stop instruction, sessions started with the "Immediate stop" instructions, voices `cedar` and `marin` | 30 | 60 | `retest_app_stop_not_stopped`, `retest_story_start` |
 | Delegation, one-line instructions | Result 3: the one-line instructions written for gpt-live-1, as they are; client delegation and Responses delegation | 30 | 60 | `retest_delegation_one_line` |
 
-Of the 8 rows of the retests, 7 are solid and 1 is a hint; none is "likely" or shows no difference. The levels are set as above, with these 8 rows corrected together.
+Of the 8 rows of the retests, 7 are solid and 1 is a hint; none is at "p < 0.05 alone" or shows no difference. The levels are set as above, with these 8 rows corrected together.
 
 The 5 rows that repeat a row of the first runs, next to that row:
 
@@ -184,6 +456,30 @@ Three things to keep in mind when you read the retests:
 - A retest repeats the same sentences, the same instructions and the same synthetic caller, more often. It can show whether a difference of the first runs was chance; it cannot show what another sentence or another language does.
 - The levels are those of the 8 rows written down in advance. The other numbers of the retest sections (the median of each combination, the counts by kind of delegation, the one-sentence test of result 2) were not tested; they explain the rows that were.
 - The retests ran on 12 December between 03:56 and 04:46 (UTC), still on the preview version of gpt-live-1.1; after an upgrade of the service the numbers may differ.
+
+### Second retests: the three rows of the first runs with p below 0.05 alone
+
+In the first runs, 3 rows had a p below 0.05 on their own but did not hold when the 20 rows were corrected together: how soon the model answers a cut-in question, whether a single "Mm-hmm." makes it pause under the one-line instructions, and how soon it stops after the caller says "Stop.". The first retests did not include them. On 13 December 2026 each was made again: the calls came from the script of the interruption test, [`scripts/interruption.py`](../scripts/interruption.py), with the caller's recordings, the three sets of session instructions and the two voices of the first run, only with more calls. The cut-in question and "Stop." got 60 calls per model each, against 30 in the first run; "Mm-hmm." with the one-line instructions got 30 calls per model, against 10. They went to the Foundry resource of the first retests.
+
+As for the first retests, the plan came before the calls. `plan` of [`scripts/retest2.py`](../scripts/retest2.py) wrote it to [`results/retest2/plan.json`](../results/retest2/plan.json) at 07:12 UTC, and the first counted call started at 07:14. The plan fixed the number of calls per model for each interruption; the 3 rows to test, each with the test and the counting rule of the same row of the first run; a Holm correction over these 3 rows only, apart from the first runs and the first retests; that a failed call stays in the record and is not made again; and that the 6 trial sessions do not count. Where the answer to the cut-in question starts is found as in the first run, from the word times of Azure Speech fast transcription ([`scripts/interruption_words.py`](../scripts/interruption_words.py)); the unchanged [`scripts/interruption_analyze.py`](../scripts/interruption_analyze.py) reads the calls into [`results/retest2/interruption.json`](../results/retest2/interruption.json), and [`scripts/evidence.py`](../scripts/evidence.py) computes the 3 rows with the code of result 7.
+
+| Result | What is compared | gpt-live-1 in the retest: value (n = sessions that count) | gpt-live-1.1 in the retest: value (n = sessions that count) | Model with the better number (none when no difference is shown) | Test | p | Level of the retest | The same row in the first runs: gpt-live-1 / gpt-live-1.1, p, level |
+|---|---|---|---|---|---|---|---|---|
+| 7 | Second retest, cut-in question: seconds from its end to the start of the answer, median | 2.2 s (n = 60) | 2.7 s (n = 58) | gpt-live-1 | Wilcoxon signed-rank test, 58 pairs | < 0.001 | solid | 2.0 s (n = 30) / 2.5 s (n = 28), p 0.011, p < 0.05 alone |
+| 7 | Second retest, stop: seconds from the interruption until the model stopped, median of the calls in which it stopped | 2.4 s (n = 60) | 2.5 s (n = 54) | — | Wilcoxon signed-rank test, 54 pairs | 0.59 | no difference shown | 2.5 s (n = 29) / 2.2 s (n = 28), p 0.046, p < 0.05 alone |
+| 7 | Second retest, Mm-hmm. with one-line instructions: calls in which the model paused | 7 of 30 | 13 of 27 | gpt-live-1 | Fisher's exact test | 0.059 | a hint | 2 of 10 / 9 of 10, p 0.0055, p < 0.05 alone |
+
+The outcome of the three:
+
+- **gpt-live-1.1 started to answer a cut-in question later: solid.** Of the 58 pairs of calls made at the same moment, gpt-live-1 started to answer first in 41 and gpt-live-1.1 in 15; the median difference within a pair is 0.6 s, p < 0.001. The medians are 2.2 s for gpt-live-1 and 2.7 s for gpt-live-1.1. The row of the first runs is confirmed.
+- **Time to stop after "Stop.": no difference shown.** The medians are 2.4 s for gpt-live-1 and 2.5 s for gpt-live-1.1, 54 pairs, p = 0.59. The first runs' "gpt-live-1.1 stops about 0.3 s sooner" did not come back.
+- **A pause of 1.2 s or more after one "Mm-hmm." with one-line instructions: not confirmed.** gpt-live-1 paused in 7 of 30 calls and gpt-live-1.1 in 13 of 27, the same direction as in the first runs, but p = 0.059, short of the corrected threshold.
+
+| Second retest | Calls per model, fixed in the plan | Calls made, both models | gpt-live-1 billed seconds | gpt-live-1.1 billed seconds | First call started (UTC) | Last call ended (UTC) |
+|---|---|---|---|---|---|---|
+| Cut-in question and "Stop.", three instructions, two voices | 120 | 240 | 2,486 | 2,598 | 07:14 | 08:02 |
+| "Mm-hmm.", one-line instructions, two voices | 30 | 60 | 562 | 561 | 08:02 | 08:13 |
+| Total | 150 | 300 | 3,048 | 3,159 | 07:14 | 08:13 |
 
 ## Result 1: voices
 
@@ -716,9 +1012,7 @@ Calls that fail a rule are not in the numbers below. All of them are listed [at 
 
 ### How long until the model stopped
 
-<img src="../images/interruption-en.png" width="900" alt="Four panels of dots, one dot per valid call. The horizontal axis is the seconds from the start of the interruption until the model stopped, from 0 to 5; a last column holds the calls in which the model did not stop. Caller says 'Wait.': gpt-live-1 median 2.4 s, 30 of 30 calls stopped; gpt-live-1.1 median 2.4 s, 26 of 26 calls stopped. Caller says 'Stop.': gpt-live-1 median 2.5 s, 29 of 30 calls stopped; gpt-live-1.1 median 2.2 s, 28 of 28 calls stopped. Caller asks 'Wait, how long is this story going to be?': gpt-live-1 median 2.5 s, 30 of 30 calls stopped; gpt-live-1.1 median 2.4 s, 28 of 28 calls stopped. Application sends session.instructions.append: gpt-live-1 median 2.1 s, 30 of 30 calls stopped; gpt-live-1.1 median 1.9 s, 24 of 27 calls stopped.">
-
-What the figure shows: After an interruption the two models stop at the same time. In every panel their dots lie on top of each other: the eight medians are between 1.9 and 2.5 s, and in one panel the two models differ by at most 0.3 s, so both talk on for about two seconds. The difference is in the last column, where an open triangle is a call in which the model did not stop: 1 call of gpt-live-1 in the panel for "Stop."; 3 calls of gpt-live-1.1 in the panel for the application's instruction.
+For the three interruptions spoken by the caller, the medians of both models are between 2.2 and 2.5 s. Calls and times for each interruption and each model:
 
 | Interruption | Model | Valid calls | Calls in which the model stopped | Seconds from the start of the interruption until the model stopped, median | The same, middle half of the calls | Calls in which it stopped within 2 s | Seconds until the first silence of 0.8 s or more, median | Seconds of model speech in the time watched (8 s; the question 12 s), median |
 |---|---|---|---|---|---|---|---|---|
@@ -741,7 +1035,7 @@ Pairing the two calls made at the same moment shows which model stopped first an
 | Application sends `session.instructions.append` | 27 | 24 | 15 | 9 | -0.1 |
 | The answer to the question | 28 | 28 | 9 | 19 | 0.4 |
 
-The Wilcoxon signed-rank test on the differences within the pairs gives p = 0.046 for "Stop.", p = 0.58 for "Wait.", p = 0.76 for the cut-in question and p = 0.24 for the application's instruction, and p = 0.011 for the time to answer the cut-in question. The level of each is under [How sure each difference is](#how-sure-each-difference-is).
+The Wilcoxon signed-rank test on the differences within the pairs gives p = 0.046 for "Stop.", p = 0.58 for "Wait.", p = 0.76 for the cut-in question and p = 0.24 for the application's instruction, and p = 0.011 for the time to answer the cut-in question. The level of each is under [How sure each difference is](#how-sure-each-difference-is). On 13 December "Stop." and the time to answer the cut-in question were measured again with 60 calls per model: the later answer of gpt-live-1.1 was confirmed (p < 0.001), the time to stop after "Stop." showed no difference (p = 0.59); see the [second retests](#second-retests-the-three-rows-of-the-first-runs-with-p-below-005-alone).
 
 ### How long until the answer to the cut-in question
 
@@ -775,11 +1069,7 @@ Compared with result 6. The 3 calls of result 6 used the voice `cedar` and the o
 
 ### Instructions and voice
 
-<img src="../images/interruption-prompts-en.png" width="900" alt="Three panels of dots for 'Wait.' and 'Stop.' together, one panel for each set of instructions the session started with; the horizontal axis is the seconds from the start of the interruption until the model stopped. One line, no interruption policy: gpt-live-1 median 2.5 s, 20 of 20 calls stopped; gpt-live-1.1 median 2.2 s, 18 of 18 calls stopped. Default Interruption policy: gpt-live-1 median 2.5 s, 20 of 20 calls stopped; gpt-live-1.1 median 2.4 s, 19 of 19 calls stopped. 'Immediate stop' Interruption policy: gpt-live-1 median 2.4 s, 19 of 20 calls stopped; gpt-live-1.1 median 2.4 s, 17 of 17 calls stopped.">
-
-What the figure shows: This figure compares the three sets of instructions, not the two models: no wording made a model stop earlier. The three panels look alike; with an Interruption policy in the instructions, and even with the "Immediate stop" wording of the OpenAI guide, the medians of both models stay between 2.2 and 2.5 s.
-
-"Wait." and "Stop." together, by the instructions of the session:
+No wording of the instructions made a model stop earlier. With "Wait." and "Stop." together, by the instructions of the session, the medians of both models stay between 2.2 and 2.5 s:
 
 | Instructions the session started with | Model | Valid calls | Calls in which the model stopped | Seconds from the caller's first sound until the model stopped, median | The same, middle half of the calls | Calls in which it stopped within 2 s | Calls in which the model spoke again after it had stopped |
 |---|---|---|---|---|---|---|---|

@@ -1,0 +1,134 @@
+[
+ {
+  "stage": "codes",
+  "started_utc": "2026-12-13T08:28:52Z",
+  "ended_utc": "2026-12-13T08:35:18Z",
+  "region": "canadacentral",
+  "models": [
+   "gpt-live-1",
+   "gpt-live-1.1"
+  ],
+  "python": "3.13.17",
+  "aiohttp": "3.14.3",
+  "numpy": "2.5.2",
+  "scripts_sha256": {
+   "gptlive.py": "7125b9c132181afcb27b38ce3f57ea7aecc79e910c89d27b2ed365ab43bb4a84",
+   "duplex.py": "030469596d0409d21c8f3fa4aa1d4aa6ef1da1f8e2ed6de253d01c2959e1397d",
+   "ab_run.py": "d24105532ebfbb5d1a2d95530c93300eb6fde72097e0819bc2e0f0f3ae105cd5",
+   "interruption.py": "1fa207135d16239d2fe19448671dff07ca73bbab90dcab58cd2c0bf1267d57c6",
+   "claims.py": "9a97f40705c009328aef0768914ffbef2aec8b1a140bcf75c82d3063a008185c"
+  },
+  "calls": 120,
+  "calls_with_error": 0
+ },
+ {
+  "stage": "delegation",
+  "started_utc": "2026-12-13T08:50:13Z",
+  "ended_utc": "2026-12-13T08:54:41Z",
+  "region": "canadacentral",
+  "models": [
+   "gpt-live-1",
+   "gpt-live-1.1"
+  ],
+  "python": "3.13.17",
+  "aiohttp": "3.14.3",
+  "numpy": "2.5.2",
+  "scripts_sha256": {
+   "gptlive.py": "7125b9c132181afcb27b38ce3f57ea7aecc79e910c89d27b2ed365ab43bb4a84",
+   "duplex.py": "030469596d0409d21c8f3fa4aa1d4aa6ef1da1f8e2ed6de253d01c2959e1397d",
+   "ab_run.py": "d24105532ebfbb5d1a2d95530c93300eb6fde72097e0819bc2e0f0f3ae105cd5",
+   "interruption.py": "1fa207135d16239d2fe19448671dff07ca73bbab90dcab58cd2c0bf1267d57c6",
+   "claims.py": "9a97f40705c009328aef0768914ffbef2aec8b1a140bcf75c82d3063a008185c"
+  },
+  "calls": 120,
+  "calls_with_error": 0
+ },
+ {
+  "stage": "instructions",
+  "started_utc": "2026-12-13T08:44:55Z",
+  "ended_utc": "2026-12-13T08:49:59Z",
+  "region": "canadacentral",
+  "models": [
+   "gpt-live-1",
+   "gpt-live-1.1"
+  ],
+  "python": "3.13.17",
+  "aiohttp": "3.14.3",
+  "numpy": "2.5.2",
+  "scripts_sha256": {
+   "gptlive.py": "7125b9c132181afcb27b38ce3f57ea7aecc79e910c89d27b2ed365ab43bb4a84",
+   "duplex.py": "030469596d0409d21c8f3fa4aa1d4aa6ef1da1f8e2ed6de253d01c2959e1397d",
+   "ab_run.py": "d24105532ebfbb5d1a2d95530c93300eb6fde72097e0819bc2e0f0f3ae105cd5",
+   "interruption.py": "1fa207135d16239d2fe19448671dff07ca73bbab90dcab58cd2c0bf1267d57c6",
+   "claims.py": "9a97f40705c009328aef0768914ffbef2aec8b1a140bcf75c82d3063a008185c"
+  },
+  "calls": 160,
+  "calls_with_error": 1
+ },
+ {
+  "stage": "standby",
+  "started_utc": "2026-12-13T08:54:45Z",
+  "ended_utc": "2026-12-13T08:55:36Z",
+  "region": "canadacentral",
+  "models": [
+   "gpt-live-1",
+   "gpt-live-1.1"
+  ],
+  "python": "3.13.17",
+  "aiohttp": "3.14.3",
+  "numpy": "2.5.2",
+  "scripts_sha256": {
+   "gptlive.py": "7125b9c132181afcb27b38ce3f57ea7aecc79e910c89d27b2ed365ab43bb4a84",
+   "duplex.py": "030469596d0409d21c8f3fa4aa1d4aa6ef1da1f8e2ed6de253d01c2959e1397d",
+   "ab_run.py": "d24105532ebfbb5d1a2d95530c93300eb6fde72097e0819bc2e0f0f3ae105cd5",
+   "interruption.py": "1fa207135d16239d2fe19448671dff07ca73bbab90dcab58cd2c0bf1267d57c6",
+   "claims.py": "9a97f40705c009328aef0768914ffbef2aec8b1a140bcf75c82d3063a008185c"
+  },
+  "calls": 6,
+  "calls_with_error": 4
+ },
+ {
+  "stage": "switch",
+  "started_utc": "2026-12-13T08:35:30Z",
+  "ended_utc": "2026-12-13T08:44:46Z",
+  "region": "canadacentral",
+  "models": [
+   "gpt-live-1",
+   "gpt-live-1.1"
+  ],
+  "python": "3.13.17",
+  "aiohttp": "3.14.3",
+  "numpy": "2.5.2",
+  "scripts_sha256": {
+   "gptlive.py": "7125b9c132181afcb27b38ce3f57ea7aecc79e910c89d27b2ed365ab43bb4a84",
+   "duplex.py": "030469596d0409d21c8f3fa4aa1d4aa6ef1da1f8e2ed6de253d01c2959e1397d",
+   "ab_run.py": "d24105532ebfbb5d1a2d95530c93300eb6fde72097e0819bc2e0f0f3ae105cd5",
+   "interruption.py": "1fa207135d16239d2fe19448671dff07ca73bbab90dcab58cd2c0bf1267d57c6",
+   "claims.py": "9a97f40705c009328aef0768914ffbef2aec8b1a140bcf75c82d3063a008185c"
+  },
+  "calls": 140,
+  "calls_with_error": 0
+ },
+ {
+  "stage": "transcription",
+  "started_utc": "2026-12-13T08:16:57Z",
+  "ended_utc": "2026-12-13T08:27:27Z",
+  "region": "canadacentral",
+  "models": [
+   "gpt-live-1",
+   "gpt-live-1.1"
+  ],
+  "python": "3.13.17",
+  "aiohttp": "3.14.3",
+  "numpy": "2.5.2",
+  "scripts_sha256": {
+   "gptlive.py": "7125b9c132181afcb27b38ce3f57ea7aecc79e910c89d27b2ed365ab43bb4a84",
+   "duplex.py": "030469596d0409d21c8f3fa4aa1d4aa6ef1da1f8e2ed6de253d01c2959e1397d",
+   "ab_run.py": "d24105532ebfbb5d1a2d95530c93300eb6fde72097e0819bc2e0f0f3ae105cd5",
+   "interruption.py": "1fa207135d16239d2fe19448671dff07ca73bbab90dcab58cd2c0bf1267d57c6",
+   "claims.py": "9a97f40705c009328aef0768914ffbef2aec8b1a140bcf75c82d3063a008185c"
+  },
+  "calls": 320,
+  "calls_with_error": 0
+ }
+]

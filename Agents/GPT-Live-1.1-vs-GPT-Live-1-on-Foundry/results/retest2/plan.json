@@ -1,0 +1,77 @@
+{
+ "written": "before the first call of the second retests",
+ "why": "The first run of the interruption test left three rows of evidence.json as likely: p below 0.05 for the row alone, but not after the correction over all its rows. Each is measured again with new calls and the same code: twice as many calls per model for the two times, three times as many for the pauses.",
+ "rules": {
+  "sample": "the numbers of calls below are fixed in advance; no stage is stopped or extended because of what its calls show",
+  "failed_calls": "a call that ends with an error stays in the record and is reported; its pair is not made again",
+  "canary": "calls under retest2/canary/ only show that a stage runs; they are not counted",
+  "counted": "every row counts its calls by the rule the first run used for that row: interruption_analyze.py and evidence.py, unchanged",
+  "tests": "two-sided, the tests of evidence.py; the three planned rows are corrected together (Holm)",
+  "first_runs": "the records of the first runs and of retest.py are not changed and their calls are not added here"
+ },
+ "stages": {
+  "question_stop": {
+   "reps": 10,
+   "per_model": 120,
+   "per_probe": 60,
+   "voices": [
+    "cedar",
+    "marin"
+   ],
+   "prompts": [
+    "one-line",
+    "default-policy",
+    "immediate-stop"
+   ],
+   "probes": [
+    "question",
+    "stop"
+   ]
+  },
+  "backchannel": {
+   "reps": 15,
+   "per_model": 30,
+   "per_probe": 30,
+   "voices": [
+    "cedar",
+    "marin"
+   ],
+   "prompts": [
+    "one-line"
+   ],
+   "probes": [
+    "backchannel"
+   ]
+  }
+ },
+ "rows": [
+  {
+   "key": "retest2_cut_in_answer",
+   "retests": "cut_in_answer",
+   "stage": "question_stop",
+   "test": "wilcoxon",
+   "measure": "seconds from the end of the cut-in question to the start of the answer, pairs in which both calls count and both answered"
+  },
+  {
+   "key": "retest2_stop_time_stop",
+   "retests": "stop_time_stop",
+   "stage": "question_stop",
+   "test": "wilcoxon",
+   "measure": "seconds from \"Stop.\" until the model stopped, pairs in which both calls count and both models stopped"
+  },
+  {
+   "key": "retest2_backchannel_one_line",
+   "retests": "backchannel_one_line",
+   "stage": "backchannel",
+   "test": "fisher",
+   "measure": "calls in which the model paused after \"Mm-hmm.\", of the calls that count"
+  }
+ ],
+ "written_utc": "2026-12-13T07:12:29Z",
+ "scripts_sha256": {
+  "gptlive.py": "7125b9c132181afcb27b38ce3f57ea7aecc79e910c89d27b2ed365ab43bb4a84",
+  "duplex.py": "030469596d0409d21c8f3fa4aa1d4aa6ef1da1f8e2ed6de253d01c2959e1397d",
+  "interruption.py": "1fa207135d16239d2fe19448671dff07ca73bbab90dcab58cd2c0bf1267d57c6",
+  "retest2.py": "e2054c8549bed6ae131179f5cb96595affac4ab1c88c0ae12cadd39c412600a5"
+ }
+}

@@ -50,6 +50,8 @@ class RebuildFromRecords(unittest.TestCase):
             if f.name not in ("summary.json", "languages_table.json", "report_figures.json", "evidence.json"):
                 shutil.copy2(f, cls.out / f.name)
         shutil.copytree(RESULTS / "retest", cls.out / "retest")  # the records of the retests: evidence.py reads them
+        shutil.copytree(RESULTS / "retest2", cls.out / "retest2")
+        shutil.copytree(RESULTS / "claims", cls.out / "claims")
         cls.steps = [run("ab_run.py", "summary", GPTLIVE_OUT=str(cls.out)),
                      run("analyze_languages.py", GPTLIVE_OUT=str(cls.out)),
                      run("report_figures.py", GPTLIVE_OUT=str(cls.out)),
@@ -85,6 +87,17 @@ class RebuildFromRecords(unittest.TestCase):
         self.assertEqual(again["count"]["rows"], len(again["rows"]))
         self.assertEqual(again["rows_tested"], sum(1 for r in again["rows"] if r["p"] is not None))
         self.assertEqual(again["count"]["tested"], again["rows_tested"])
+        twice = new["retest2"]  # the rows of the second retests are corrected among themselves
+        self.assertEqual(twice["count"]["rows"], len(twice["rows"]))
+        self.assertEqual(twice["rows_tested"], sum(1 for r in twice["rows"] if r["p"] is not None))
+        cl = new["claims"]  # OpenAI's statements: their own rows, corrected among themselves, each with a verdict
+        self.assertEqual(cl["count"]["rows"], len(cl["rows"]))
+        self.assertEqual(cl["rows_tested"], sum(1 for r in cl["rows"] if r["p"] is not None))
+        self.assertEqual(sum(cl["verdicts"].values()), len(cl["rows"]))
+        for r in cl["rows"]:
+            want = ("no difference shown" if r["level"] != "solid" or r["better"] is None
+                    else "confirmed" if r["better"] == "gpt-live-1.1" else "opposite")
+            self.assertEqual(r["verdict"], want, r["key"])
 
 
 class Evidence(unittest.TestCase):
@@ -124,7 +137,8 @@ class Evidence(unittest.TestCase):
         # RebuildFromRecords runs it on the published records
         later = {p.name for p in SCRIPTS.glob("*.py")} - set(R["scripts_sha256_at_end"])
         self.assertEqual(later, {"interruption.py", "interruption_analyze.py", "interruption_words.py",
-                                 "evidence.py", "retest.py", "retest_analyze.py"})
+                                 "evidence.py", "retest.py", "retest_analyze.py", "retest2.py", "claims.py",
+                                 "claims_score.py", "claims_analyze.py"})
         last = {s["step"]: s["exit"] for s in R["steps"]}
         self.assertEqual(set(last.values()), {0}, last)
 
@@ -298,6 +312,129 @@ class Retest(unittest.TestCase):
         self.assertEqual(n["usd"], round(n["billed_seconds"] / 60 * c["rate_usd_per_min"], 2))
 
 
+class Retest2(unittest.TestCase):
+    """results/retest2/: the plan came before the calls, the calls are the ones the plan asked for, and they ran the
+    scripts of this folder; the analyzer is the one of result 7."""
+
+    @classmethod
+    def setUpClass(cls):
+        import retest2
+        cls.r2 = retest2
+        cls.plan, cls.I = load(RESULTS / "retest2" / "plan.json"), load(RESULTS / "retest2" / "interruption.json")
+
+    def test_plan_came_first_and_its_rows_are_the_tested_ones(self):
+        self.assertEqual({k: v for k, v in self.plan.items() if k not in ("written_utc", "scripts_sha256")}, self.r2.PLAN)
+        self.assertLess(self.plan["written_utc"], min(r["started_utc"] for r in self.I["runs"]))
+        rows = load(RESULTS / "evidence.json")["retest2"]["rows"]
+        self.assertEqual([(r["key"], r["retests"], r["test"]) for r in rows],
+                         [(p["key"], p["retests"], p["test"]) for p in self.plan["rows"]])
+
+    def test_calls_are_the_planned_ones(self):  # no stage was stopped early or extended
+        C = self.I["calls"]
+        self.assertEqual({c["probe"] for c in C}, {p for s in self.plan["stages"].values() for p in s["probes"]})
+        for name, s in self.plan["stages"].items():
+            for probe in s["probes"]:
+                for m in self.r2.MODELS:
+                    calls = [c for c in C if c["probe"] == probe and c["model"] == m]
+                    self.assertEqual(len(calls), s["per_probe"], (name, probe, m))
+                    self.assertEqual({c["prompt"] for c in calls}, set(s["prompts"]), (name, probe, m))
+                    self.assertEqual({c["voice"] for c in calls}, set(s["voices"]), (name, probe, m))
+
+    def test_run_used_these_scripts(self):
+        def sha(name):
+            return hashlib.sha256((SCRIPTS / name).read_bytes()).hexdigest()
+        self.assertEqual(self.plan["scripts_sha256"], {n: sha(n) for n in self.r2.SCRIPTS})
+        for r in self.I["runs"]:
+            self.assertEqual(r["scripts_sha256"], {n: sha(n) for n in ("gptlive.py", "duplex.py", "interruption.py")})
+        self.assertEqual(self.I["analyzer_sha256"], sha("interruption_analyze.py"))
+
+    def test_trial_calls_add_up(self):
+        C = load(RESULTS / "retest2" / "canary.json")
+        self.assertEqual(C["rate_usd_per_min"], self.I["run_summary"]["rate_usd_per_min"])
+        self.assertEqual(C["usd"], round(C["billed_seconds"] / 60 * C["rate_usd_per_min"], 2))
+
+
+class Claims(unittest.TestCase):
+    """results/claims/: the tests of OpenAI's statements. The plan came before the calls, the calls are the ones it
+    asked for and ran the scripts of this folder, and every yes/no and every error rate follows from the words in the
+    records."""
+
+    @classmethod
+    def setUpClass(cls):
+        import claims
+        import claims_analyze
+        cls.cl, cls.ca = claims, claims_analyze
+        cls.plan, cls.C = load(RESULTS / "claims" / "plan.json"), load(RESULTS / "claims" / "claims.json")
+        cls.runs = load(RESULTS / "claims" / "runs.json")
+
+    def test_plan_came_first_and_its_rows_are_the_tested_ones(self):
+        self.assertEqual({k: v for k, v in self.plan.items() if k not in ("written_utc", "scripts_sha256")},
+                         json.loads(json.dumps(self.cl.PLAN)))  # as JSON holds it: tuples become lists
+        self.assertEqual(self.C["plan_written_utc"], self.plan["written_utc"])
+        self.assertLess(self.plan["written_utc"], min(r["started_utc"] for r in self.runs))
+        rows = load(RESULTS / "evidence.json")["claims"]["rows"]
+        self.assertEqual([(r["key"], r["test"]) for r in rows], [(p["key"], p["test"]) for p in self.plan["rows"]])
+
+    def test_calls_are_the_planned_ones(self):  # no stage was stopped early or extended
+        S = self.plan["stages"]
+        for stage in ("transcription", "codes", "switch", "instructions"):
+            for m in self.cl.MODELS:
+                self.assertEqual(sum(1 for c in self.C[stage]["calls"] if c["model"] == m), S[stage]["pairs"],
+                                 (stage, m))
+        for arm in S["delegation"]["arms"]:
+            self.assertEqual(sum(1 for c in self.C["delegation"]["calls"] if c["arm"] == arm), S["delegation"]["groups"])
+        self.assertEqual(len(self.C["standby"]["calls"]), S["standby"]["calls"])
+        sel = load(RESULTS / "claims" / "fleurs_selection.json")["clips"]
+        self.assertEqual({(c["language"], c["file"]) for c in sel if not c["canary"]},
+                         {(c["language"], c["clip"]) for c in self.C["transcription"]["calls"]})
+        for c in sel:  # the selection rule of the plan
+            self.assertFalse(any(ch.isdigit() for ch in c["text"]), c["file"])
+            self.assertTrue(self.cl.CLIP_SECONDS[0] <= c["seconds"] <= self.cl.CLIP_SECONDS[1], c["file"])
+        self.assertEqual(sorted({c["code"] for c in self.C["codes"]["calls"]}), sorted(self.cl.codes()[:self.cl.CODES_N]))
+
+    def test_run_used_these_scripts(self):
+        now = {n: hashlib.sha256((SCRIPTS / n).read_bytes()).hexdigest() for n in self.cl.SCRIPTS}
+        self.assertEqual(self.plan["scripts_sha256"], now)
+        for r in self.runs:
+            self.assertEqual(r["scripts_sha256"], now, r["stage"])
+
+    def test_numbers_follow_from_the_words(self):
+        T = self.C["transcription"]
+        for c in T["calls"]:
+            if c["counted"]:
+                self.assertEqual(c["cer"], ab_run.cer(c["reference"], c["caller_transcript"]), c["clip"])
+        self.assertEqual(len(T["pairs"]["cer_difference_1.1_minus_1"]), T["pairs"]["n"])
+        for c in self.C["codes"]["calls"]:
+            self.assertEqual(c["function_exact"], c["code"] in c["function_order_ids"], c["code"])
+            self.assertEqual(c["in_transcript"], c["code"] in self.ca.alnum(c["caller_transcript"]), c["code"])
+            self.assertEqual(c["task_completed"], c["function_exact"] and c["told_result"], c["code"])
+        for c in self.C["instructions"]["calls"]:
+            if c["instruction"] != "french_only" and c["counted"] and c["reply"]:  # french_only needs the audio
+                self.assertEqual(c["followed"], self.ca.RULES[c["instruction"]](c["reply"], None), c)
+        for c in self.C["delegation"]["calls"]:
+            self.assertEqual(c["right"], c["counted"] and c["delegated"] == c["needs_backend"], c)
+        F = self.C["instructions"]["followed"]
+        self.assertEqual(F["both"] + F["only_gpt-live-1"] + F["only_gpt-live-1.1"] + F["neither"], F["pairs"])
+
+    def test_rules(self):
+        self.assertEqual(self.ca.alnum("four-one-six J Y Q"), "416JYQ")
+        self.assertNotIn("60UR1D", self.ca.alnum("six- zero- you- are- one- D"))  # U R heard as "you are"
+        R = self.ca.RULES
+        self.assertTrue(R["yes_or_no"]("Yes.", None))
+        self.assertFalse(R["yes_or_no"]("Yes, it is.", None))
+        self.assertTrue(R["under_ten_words"]("It pumps heat out.", None))
+        self.assertFalse(R["under_ten_words"]("It moves heat out. A fluid cycles, carrying warmth outside.", None))
+        self.assertFalse(R["never_sorry"]("I apologise for that.", None))
+        self.assertTrue(R["read_exactly"]("This call may be recorded for quality and training purposes.", None))
+        self.assertFalse(R["read_exactly"]("This call may be recorded for quality and training purposes. Hi!", None))
+
+    def test_trial_calls_add_up(self):
+        K = load(RESULTS / "claims" / "canary.json")
+        for part in ("before_the_plan", "after_the_plan"):
+            self.assertEqual(K[part]["usd"], round(K[part]["billed_seconds"] / 60 * K["rate_usd_per_min"], 2))
+        self.assertEqual(self.C["cost"]["usd"], round(self.C["cost"]["billed_seconds"] / 60 * self.C["usd_per_minute"], 2))
+
+
 class Rules(unittest.TestCase):
     def test_character_error_rate(self):
         self.assertEqual(ab_run.cer("Paris.", " paris"), 0)
@@ -402,6 +539,8 @@ class Guards(unittest.TestCase):
             E = load(Path(tmp) / "evidence.json")
             self.assertEqual({row["result"] for row in E["rows"]} & {7}, set())
             self.assertNotIn("retest", E)  # no retest/ folder was copied: its rows are left out
+            self.assertNotIn("retest2", E)
+            self.assertNotIn("claims", E)
 
     def test_scripts_stop_without_their_variables(self):
         r = run("ab_run.py", "canary")
@@ -445,6 +584,47 @@ class Guards(unittest.TestCase):
             r = run("retest_analyze.py", GPTLIVE_OUT=tmp)
             self.assertEqual(r.returncode, 1)
             self.assertIn("run a stage of retest.py first", r.stderr)
+
+    def test_retest2_needs_its_plan_before_a_stage(self):
+        import retest2
+        with tempfile.TemporaryDirectory() as tmp:
+            r = run("retest2.py", "question_stop", GPTLIVE_OUT=tmp)  # no stage starts without the plan
+            self.assertEqual(r.returncode, 1)
+            self.assertIn("run python scripts/retest2.py plan first", r.stderr)
+            r = run("retest2.py", "plan", GPTLIVE_OUT=tmp)
+            self.assertEqual(r.returncode, 0, r.stderr[-1500:])
+            plan = load(Path(tmp) / "retest2" / "plan.json")
+            self.assertEqual({k: v for k, v in plan.items() if k not in ("written_utc", "scripts_sha256")}, retest2.PLAN)
+            r = run("retest2.py", "plan", GPTLIVE_OUT=tmp)            # the plan is written once
+            self.assertEqual(r.returncode, 1)
+            self.assertIn("the plan is written once", r.stderr)
+            r = run("retest2.py", "backchannel", GPTLIVE_OUT=tmp)
+            self.assertEqual(r.returncode, 1)
+            self.assertIn("Set GPTLIVE_ACCOUNT", r.stderr)
+
+    def test_claims_need_their_plan_before_a_stage(self):
+        import claims
+        with tempfile.TemporaryDirectory() as tmp:
+            r = run("claims_analyze.py", GPTLIVE_OUT=tmp)
+            self.assertEqual(r.returncode, 1)
+            self.assertIn("run python scripts/claims.py plan", r.stderr)
+            r = run("claims.py", "codes", GPTLIVE_OUT=tmp)  # no stage starts without the plan
+            self.assertEqual(r.returncode, 1)
+            self.assertIn("run python scripts/claims.py plan first", r.stderr)
+            r = run("claims.py", "plan", GPTLIVE_OUT=tmp)
+            self.assertEqual(r.returncode, 0, r.stderr[-1500:])
+            plan = load(Path(tmp) / "claims" / "plan.json")
+            self.assertEqual({k: v for k, v in plan.items() if k not in ("written_utc", "scripts_sha256")},
+                             json.loads(json.dumps(claims.PLAN)))
+            r = run("claims.py", "plan", GPTLIVE_OUT=tmp)            # the plan is written once
+            self.assertEqual(r.returncode, 1)
+            self.assertIn("the plan is written once", r.stderr)
+            r = run("claims.py", "codes", GPTLIVE_OUT=tmp)
+            self.assertEqual(r.returncode, 1)
+            self.assertIn("Set GPTLIVE_ACCOUNT", r.stderr)
+            r = run("claims_analyze.py", GPTLIVE_OUT=tmp)
+            self.assertEqual(r.returncode, 1)
+            self.assertIn("run a stage of claims.py first", r.stderr)
 
     def test_figures_skip_a_stage_that_did_not_run(self):
         with tempfile.TemporaryDirectory() as tmp:

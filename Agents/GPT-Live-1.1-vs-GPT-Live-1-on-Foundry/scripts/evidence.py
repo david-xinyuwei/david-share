@@ -36,6 +36,16 @@ themselves; they are written under "retest", and a row names the first-run row i
 the first runs stay as they are. The three first_speech rows compare two settings of one condition: p is that of
 the changes between the two pairs of a round that differ in that condition only. with_delay_rule gives the same
 without the calls that the delay rule of the first run leaves out; it is reported and does not set the level.
+
+The second retests (retest2.py) repeat the three rows of result 7 that the first run left as likely. Their rows
+(retest2/plan.json) are computed by the code of result 7 from retest2/interruption.json, which interruption_analyze.py
+writes from their calls, and are corrected among themselves; they are written under "retest2".
+
+The tests of OpenAI's statements (claims.py, claims_analyze.py) have seven rows, written down before their calls
+(claims/plan.json) and corrected among themselves; they are written under "claims". The yes/no rows are tested on
+the pairs in which the two models differ (sign test), since both models get the same call at the same moment. Each
+row gets a verdict: confirmed (p below 0.05 after the correction, and gpt-live-1.1 has the better number, as OpenAI
+says), opposite (p below 0.05 after the correction, and gpt-live-1 has the better number), or no difference shown.
 """
 from __future__ import annotations
 
@@ -387,6 +397,68 @@ def retest(R: dict, RI: dict | None) -> list[dict]:
     return out
 
 
+def retest2(plan: dict, RI: dict) -> list[dict]:
+    """The planned rows of the second retests: the rows of result 7 that they repeat, from their own calls."""
+    first = {r["key"]: r for r in interruption(RI)}
+    return [first[p["retests"]] | {"key": p["key"], "what": "second retest, " + first[p["retests"]]["what"],
+                                   "retests": p["retests"]} for p in plan["rows"] if p["retests"] in first]
+
+
+def claims(C: dict) -> list[dict]:
+    """The planned rows of claims.py, from claims/claims.json. Result 8."""
+    out = []
+
+    def higher(a, b):
+        return lower(b, a)
+
+    def yes_no(key: str, what: str, t: dict) -> dict:
+        return row(key, 8, what, "sign", t["pairs"], t["pairs"], t[M1], t[M2],
+                   sign(t["only_" + M1], t["only_" + M2]), higher(t[M1], t[M2]), pairs=t["pairs"],
+                   only={M1: t["only_" + M1], M2: t["only_" + M2]}, both=t["both"], neither=t["neither"])
+
+    T = C.get("transcription")
+    if T and T["pairs"]["n"]:
+        d, B = T["pairs"]["cer_difference_1.1_minus_1"], T["by_model"]
+        out.append(row("claim_transcription", 8, "real speakers reading one sentence: character error rate of the "
+                       "caller's transcript, mean over the clips", "wilcoxon", len(d), len(d), B[M1]["mean_cer"],
+                       B[M2]["mean_cer"], wilcoxon(d), lower(B[M1]["mean_cer"], B[M2]["mean_cer"]), pairs=len(d),
+                       unit="CER"))
+    X = C.get("codes")
+    if X and X["understood"]["pairs"]:
+        out.append(yes_no("claim_letters_numbers", "order number of six letters and digits: calls in which the "
+                          "backend's function got exactly that number", X["understood"]))
+    if X and X["task_completed"]["pairs"]:
+        out.append(yes_no("claim_task_completed", "order number: calls in which the function got the number and "
+                          "the model told the caller the delivery day", X["task_completed"]))
+    S = C.get("switch")
+    if S:
+        for key, name, what, unit in (
+                ("claim_pronunciation", "pronunciation", "answer in the caller's second language: pronunciation "
+                 "accuracy score of Azure Speech, mean", "points"),
+                ("claim_same_voice", "same_voice", "the voice of the answer in the second language against the "
+                 "English answer of the same call: similarity of the speaker embeddings, mean", "cosine")):
+            P = S[name]
+            if P["pairs"]:
+                d = P["difference_1.1_minus_1"]
+                out.append(row(key, 8, what, "wilcoxon", len(d), len(d), P[M1], P[M2], wilcoxon(d),
+                               higher(P[M1], P[M2]), pairs=len(d), unit=unit))
+    I = C.get("instructions")
+    if I and I["followed"]["pairs"]:
+        out.append(yes_no("claim_instructions", "eight instructions: calls in which the reply follows the "
+                          "instruction", I["followed"]))
+    D = C.get("delegation")
+    if D and D["right_plain"]["pairs"]:
+        out.append(yes_no("claim_plain_delegation", "delegation described in plain language: calls with the right "
+                          "decision", D["right_plain"]))
+    return out
+
+
+def verdicts(rows: list[dict]) -> None:
+    for r in rows:
+        r["verdict"] = ("no difference shown" if r["level"] != "solid" or r["better"] is None
+                        else "confirmed" if r["better"] == M2 else "opposite")
+
+
 def counts(rows: list[dict], tested: int) -> dict:
     return {"rows": len(rows), "tested": tested} | {
         k: sum(1 for r in rows if r["level"] == k) for k in ("solid", "likely", "hint", "not shown", "single")}
@@ -409,6 +481,21 @@ def main() -> dict:
         k = finish(more)
         out["retest"] = {"planned_utc": R["plan"].get("written_utc"), "rows_tested": k, "rows": more,
                          "count": counts(more, k)}
+    P2, RI2 = J("retest2/plan.json"), J("retest2/interruption.json")
+    if P2 and RI2:  # the second retests: three rows planned before their calls, corrected among themselves
+        more2 = retest2(P2, RI2)
+        k2 = finish(more2)
+        out["retest2"] = {"planned_utc": P2["written_utc"], "rows_tested": k2, "rows": more2,
+                          "count": counts(more2, k2)}
+    C = J("claims/claims.json")
+    if C:  # OpenAI's statements: seven rows planned before their calls, corrected among themselves
+        more3 = claims(C)
+        k3 = finish(more3)
+        verdicts(more3)
+        out["claims"] = {"planned_utc": C["plan_written_utc"], "rows_tested": k3, "rows": more3,
+                         "count": counts(more3, k3),
+                         "verdicts": {v: sum(1 for r in more3 if r["verdict"] == v)
+                                      for v in ("confirmed", "opposite", "no difference shown")}}
     (OUT / "evidence.json").write_text(json.dumps(out, ensure_ascii=False, indent=1) + "\n", encoding="utf-8",
                                        newline="\n")
 
@@ -429,6 +516,16 @@ def main() -> dict:
         for r in out["retest"]["rows"]:
             print(show(r))
         print(f"EVIDENCE_RETEST=PASS {out['retest']['count']}")
+    if "retest2" in out:
+        print("second retests, planned before their calls:")
+        for r in out["retest2"]["rows"]:
+            print(show(r))
+        print(f"EVIDENCE_RETEST2=PASS {out['retest2']['count']}")
+    if "claims" in out:
+        print("OpenAI's statements, planned before their calls:")
+        for r in out["claims"]["rows"]:
+            print(show(r) + "  " + r["verdict"])
+        print(f"EVIDENCE_CLAIMS=PASS {out['claims']['verdicts']}")
     print(f"EVIDENCE=PASS {out['count']}")
     return out
 

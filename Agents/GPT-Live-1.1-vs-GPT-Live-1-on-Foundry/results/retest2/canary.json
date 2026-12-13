@@ -1,0 +1,7 @@
+{
+ "what": "Trial calls under retest2/canary/, one pair per interruption, made after the plan and before the counted calls to see that both stages run; they are in none of the numbers.",
+ "sessions": 6,
+ "billed_seconds": 122.0,
+ "rate_usd_per_min": 0.05,
+ "usd": 0.1
+}

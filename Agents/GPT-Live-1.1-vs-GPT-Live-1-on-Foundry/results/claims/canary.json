@@ -1,0 +1,15 @@
+{
+ "what": "Trial calls of the claims tests, in none of the numbers. before_the_plan: the scripts were tried on a second Foundry resource with the same two model versions, and changed, before the plan was written. after_the_plan: trial calls under claims/canary/ on the resource of the counted calls after the plan was written; 0 sessions means that none were made.",
+ "before_the_plan": {
+  "runs": 2,
+  "sessions": 78,
+  "billed_seconds": 1273.0,
+  "usd": 1.06
+ },
+ "after_the_plan": {
+  "sessions": 0,
+  "billed_seconds": 0,
+  "usd": 0.0
+ },
+ "rate_usd_per_min": 0.05
+}

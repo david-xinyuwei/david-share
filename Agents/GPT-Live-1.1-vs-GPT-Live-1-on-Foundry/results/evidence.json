@@ -654,5 +654,278 @@
    "not shown": 0,
    "single": 0
   }
+ },
+ "retest2": {
+  "planned_utc": "2026-12-13T07:12:29Z",
+  "rows_tested": 3,
+  "rows": [
+   {
+    "key": "retest2_cut_in_answer",
+    "result": 7,
+    "what": "second retest, cut-in question: seconds from its end to the start of the answer, median",
+    "test": "wilcoxon",
+    "n": {
+     "gpt-live-1": 60,
+     "gpt-live-1.1": 58
+    },
+    "value": {
+     "gpt-live-1": 2.2,
+     "gpt-live-1.1": 2.7
+    },
+    "better": "gpt-live-1",
+    "pairs": 58,
+    "unit": "s",
+    "retests": "cut_in_answer",
+    "holds_after_correction": true,
+    "p": 0.001,
+    "p_below_floor": true,
+    "level": "solid"
+   },
+   {
+    "key": "retest2_stop_time_stop",
+    "result": 7,
+    "what": "second retest, stop: seconds from the interruption until the model stopped, median of the calls in which it stopped",
+    "test": "wilcoxon",
+    "n": {
+     "gpt-live-1": 60,
+     "gpt-live-1.1": 54
+    },
+    "value": {
+     "gpt-live-1": 2.4,
+     "gpt-live-1.1": 2.5
+    },
+    "better": "gpt-live-1",
+    "pairs": 54,
+    "unit": "s",
+    "retests": "stop_time_stop",
+    "holds_after_correction": false,
+    "p": 0.59,
+    "p_below_floor": false,
+    "level": "not shown"
+   },
+   {
+    "key": "retest2_backchannel_one_line",
+    "result": 7,
+    "what": "second retest, Mm-hmm. with one-line instructions: calls in which the model paused",
+    "test": "fisher",
+    "n": {
+     "gpt-live-1": 30,
+     "gpt-live-1.1": 27
+    },
+    "value": {
+     "gpt-live-1": 7,
+     "gpt-live-1.1": 13
+    },
+    "better": "gpt-live-1",
+    "retests": "backchannel_one_line",
+    "holds_after_correction": false,
+    "p": 0.059,
+    "p_below_floor": false,
+    "level": "hint"
+   }
+  ],
+  "count": {
+   "rows": 3,
+   "tested": 3,
+   "solid": 1,
+   "likely": 0,
+   "hint": 1,
+   "not shown": 1,
+   "single": 0
+  }
+ },
+ "claims": {
+  "planned_utc": "2026-12-13T08:16:15Z",
+  "rows_tested": 7,
+  "rows": [
+   {
+    "key": "claim_transcription",
+    "result": 8,
+    "what": "real speakers reading one sentence: character error rate of the caller's transcript, mean over the clips",
+    "test": "wilcoxon",
+    "n": {
+     "gpt-live-1": 160,
+     "gpt-live-1.1": 160
+    },
+    "value": {
+     "gpt-live-1": 0.0769,
+     "gpt-live-1.1": 0.0455
+    },
+    "better": "gpt-live-1.1",
+    "pairs": 160,
+    "unit": "CER",
+    "holds_after_correction": false,
+    "p": 0.021,
+    "p_below_floor": false,
+    "level": "likely",
+    "verdict": "no difference shown"
+   },
+   {
+    "key": "claim_letters_numbers",
+    "result": 8,
+    "what": "order number of six letters and digits: calls in which the backend's function got exactly that number",
+    "test": "sign",
+    "n": {
+     "gpt-live-1": 56,
+     "gpt-live-1.1": 56
+    },
+    "value": {
+     "gpt-live-1": 56,
+     "gpt-live-1.1": 55
+    },
+    "better": "gpt-live-1",
+    "pairs": 56,
+    "only": {
+     "gpt-live-1": 1,
+     "gpt-live-1.1": 0
+    },
+    "both": 55,
+    "neither": 0,
+    "holds_after_correction": false,
+    "p": 1.0,
+    "p_below_floor": false,
+    "level": "not shown",
+    "verdict": "no difference shown"
+   },
+   {
+    "key": "claim_task_completed",
+    "result": 8,
+    "what": "order number: calls in which the function got the number and the model told the caller the delivery day",
+    "test": "sign",
+    "n": {
+     "gpt-live-1": 60,
+     "gpt-live-1.1": 60
+    },
+    "value": {
+     "gpt-live-1": 54,
+     "gpt-live-1.1": 54
+    },
+    "better": null,
+    "pairs": 60,
+    "only": {
+     "gpt-live-1": 4,
+     "gpt-live-1.1": 4
+    },
+    "both": 50,
+    "neither": 2,
+    "holds_after_correction": false,
+    "p": 1.0,
+    "p_below_floor": false,
+    "level": "not shown",
+    "verdict": "no difference shown"
+   },
+   {
+    "key": "claim_pronunciation",
+    "result": 8,
+    "what": "answer in the caller's second language: pronunciation accuracy score of Azure Speech, mean",
+    "test": "wilcoxon",
+    "n": {
+     "gpt-live-1": 63,
+     "gpt-live-1.1": 63
+    },
+    "value": {
+     "gpt-live-1": 89.6508,
+     "gpt-live-1.1": 90.1111
+    },
+    "better": "gpt-live-1.1",
+    "pairs": 63,
+    "unit": "points",
+    "holds_after_correction": false,
+    "p": 0.076,
+    "p_below_floor": false,
+    "level": "hint",
+    "verdict": "no difference shown"
+   },
+   {
+    "key": "claim_same_voice",
+    "result": 8,
+    "what": "the voice of the answer in the second language against the English answer of the same call: similarity of the speaker embeddings, mean",
+    "test": "wilcoxon",
+    "n": {
+     "gpt-live-1": 63,
+     "gpt-live-1.1": 63
+    },
+    "value": {
+     "gpt-live-1": 0.6532,
+     "gpt-live-1.1": 0.6651
+    },
+    "better": "gpt-live-1.1",
+    "pairs": 63,
+    "unit": "cosine",
+    "holds_after_correction": false,
+    "p": 0.29,
+    "p_below_floor": false,
+    "level": "not shown",
+    "verdict": "no difference shown"
+   },
+   {
+    "key": "claim_instructions",
+    "result": 8,
+    "what": "eight instructions: calls in which the reply follows the instruction",
+    "test": "sign",
+    "n": {
+     "gpt-live-1": 79,
+     "gpt-live-1.1": 79
+    },
+    "value": {
+     "gpt-live-1": 61,
+     "gpt-live-1.1": 59
+    },
+    "better": "gpt-live-1",
+    "pairs": 79,
+    "only": {
+     "gpt-live-1": 11,
+     "gpt-live-1.1": 9
+    },
+    "both": 50,
+    "neither": 9,
+    "holds_after_correction": false,
+    "p": 0.82,
+    "p_below_floor": false,
+    "level": "not shown",
+    "verdict": "no difference shown"
+   },
+   {
+    "key": "claim_plain_delegation",
+    "result": 8,
+    "what": "delegation described in plain language: calls with the right decision",
+    "test": "sign",
+    "n": {
+     "gpt-live-1": 40,
+     "gpt-live-1.1": 40
+    },
+    "value": {
+     "gpt-live-1": 40,
+     "gpt-live-1.1": 40
+    },
+    "better": null,
+    "pairs": 40,
+    "only": {
+     "gpt-live-1": 0,
+     "gpt-live-1.1": 0
+    },
+    "both": 40,
+    "neither": 0,
+    "holds_after_correction": false,
+    "p": 1.0,
+    "p_below_floor": false,
+    "level": "not shown",
+    "verdict": "no difference shown"
+   }
+  ],
+  "count": {
+   "rows": 7,
+   "tested": 7,
+   "solid": 0,
+   "likely": 1,
+   "hint": 1,
+   "not shown": 5,
+   "single": 0
+  },
+  "verdicts": {
+   "confirmed": 0,
+   "opposite": 0,
+   "no difference shown": 7
+  }
  }
 }

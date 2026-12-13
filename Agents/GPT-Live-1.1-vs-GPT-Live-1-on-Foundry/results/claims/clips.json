@@ -1,0 +1,540 @@
+{
+ "codes": {
+  "87U7UD": {
+   "text": "My order number is <say-as interpret-as='characters'>87U7UD</say-as>. Can you check its shipping status?",
+   "voice": "en-US-JennyNeural",
+   "seconds_trimmed": 4.976,
+   "sha256": "182d55c38642458799d96dbfb85f4fd2f307b66752a9c298d171d7bd8685d9ab"
+  },
+  "LUD000": {
+   "text": "My order number is <say-as interpret-as='characters'>LUD000</say-as>. Can you check its shipping status?",
+   "voice": "en-US-GuyNeural",
+   "seconds_trimmed": 5.246,
+   "sha256": "3939bb306d3a0f370821abb9f0c954c3afb9fd51cf8437a9779dcb493411bc91"
+  },
+  "SBJ912": {
+   "text": "My order number is <say-as interpret-as='characters'>SBJ912</say-as>. Can you check its shipping status?",
+   "voice": "en-US-AriaNeural",
+   "seconds_trimmed": 5.33,
+   "sha256": "83db35898682c2770466aaca07ebf9e33eda21d1478dbb7a863ad365bc3e176b"
+  },
+  "C51HD0": {
+   "text": "My order number is <say-as interpret-as='characters'>C51HD0</say-as>. Can you check its shipping status?",
+   "voice": "en-US-DavisNeural",
+   "seconds_trimmed": 5.208,
+   "sha256": "9b64f940b15f8ef13675eef3701b3478836046e5a0589d6aaaa92b62670c4482"
+  },
+  "3T1X8A": {
+   "text": "My order number is <say-as interpret-as='characters'>3T1X8A</say-as>. Can you check its shipping status?",
+   "voice": "en-US-JennyNeural",
+   "seconds_trimmed": 5.0,
+   "sha256": "7d39a6bb062f5f21a195a8f089df7933bd573edf7ac010ce6f3d711c744cb78d"
+  },
+  "L4TU20": {
+   "text": "My order number is <say-as interpret-as='characters'>L4TU20</say-as>. Can you check its shipping status?",
+   "voice": "en-US-GuyNeural",
+   "seconds_trimmed": 5.021,
+   "sha256": "8b534c937bed7d71872e71fbd308506cf3df1bcc25861a61a27e5e5c16ad37af"
+  },
+  "C51N1P": {
+   "text": "My order number is <say-as interpret-as='characters'>C51N1P</say-as>. Can you check its shipping status?",
+   "voice": "en-US-AriaNeural",
+   "seconds_trimmed": 5.28,
+   "sha256": "d17d2ea0dc6c5e30e8eec138532a296e645225e75279d5a1c3b7316f43195d4d"
+  },
+  "0J7P9H": {
+   "text": "My order number is <say-as interpret-as='characters'>0J7P9H</say-as>. Can you check its shipping status?",
+   "voice": "en-US-DavisNeural",
+   "seconds_trimmed": 5.485,
+   "sha256": "caad86812534c3b5f10385c91341776ce9c83c86a5ba1f40540d581b2d7849b0"
+  },
+  "94VR5R": {
+   "text": "My order number is <say-as interpret-as='characters'>94VR5R</say-as>. Can you check its shipping status?",
+   "voice": "en-US-JennyNeural",
+   "seconds_trimmed": 5.102,
+   "sha256": "8f869f7d3b62804d672d3c32adeddab97b8196e0ff8db74998e8c838c6aa6a5a"
+  },
+  "D8Q2Z7": {
+   "text": "My order number is <say-as interpret-as='characters'>D8Q2Z7</say-as>. Can you check its shipping status?",
+   "voice": "en-US-GuyNeural",
+   "seconds_trimmed": 5.176,
+   "sha256": "8f00156b46d1e6677ca046eb11d97ded190d8e4c444e688f4e73adc3f67d546d"
+  },
+  "KC22G5": {
+   "text": "My order number is <say-as interpret-as='characters'>KC22G5</say-as>. Can you check its shipping status?",
+   "voice": "en-US-AriaNeural",
+   "seconds_trimmed": 5.457,
+   "sha256": "b91142bbc219b5aca7937780a10c286aecd96f09b18596e456d66ccc46e8fd83"
+  },
+  "W176UC": {
+   "text": "My order number is <say-as interpret-as='characters'>W176UC</say-as>. Can you check its shipping status?",
+   "voice": "en-US-DavisNeural",
+   "seconds_trimmed": 5.409,
+   "sha256": "5514ae871fb570d59e8e14d86996daf345279490bdf1078608b43ed8d5a6800a"
+  },
+  "W18XP3": {
+   "text": "My order number is <say-as interpret-as='characters'>W18XP3</say-as>. Can you check its shipping status?",
+   "voice": "en-US-JennyNeural",
+   "seconds_trimmed": 5.327,
+   "sha256": "2a26aea3e274e640af8f0f8b0ac015d8be99dca558d985f72fdafd3aacca17e6"
+  },
+  "ZZ23W1": {
+   "text": "My order number is <say-as interpret-as='characters'>ZZ23W1</say-as>. Can you check its shipping status?",
+   "voice": "en-US-GuyNeural",
+   "seconds_trimmed": 5.501,
+   "sha256": "b2bdff24494e45fd6c8cf99be800b6799979e8d4073291501142e106e6d07309"
+  },
+  "704PZD": {
+   "text": "My order number is <say-as interpret-as='characters'>704PZD</say-as>. Can you check its shipping status?",
+   "voice": "en-US-AriaNeural",
+   "seconds_trimmed": 5.53,
+   "sha256": "8bbfa479a13c4ebd72733b2b9078198a95ab3e68c839dfd35f65b167192e253a"
+  },
+  "X6HZ15": {
+   "text": "My order number is <say-as interpret-as='characters'>X6HZ15</say-as>. Can you check its shipping status?",
+   "voice": "en-US-DavisNeural",
+   "seconds_trimmed": 5.308,
+   "sha256": "579af2f0c782a465cd9ad949bab25ffc5d18cf686193460d6fb236562d413496"
+  },
+  "L923KR": {
+   "text": "My order number is <say-as interpret-as='characters'>L923KR</say-as>. Can you check its shipping status?",
+   "voice": "en-US-JennyNeural",
+   "seconds_trimmed": 5.052,
+   "sha256": "798d7e28b0ed16f7031470c3f518a5d41349401cb53b45a778c759ec73cc3673"
+  },
+  "BLS886": {
+   "text": "My order number is <say-as interpret-as='characters'>BLS886</say-as>. Can you check its shipping status?",
+   "voice": "en-US-GuyNeural",
+   "seconds_trimmed": 5.039,
+   "sha256": "982d0a23763e42995ca3b391b4831c97a776de1bd5ae2b49439ed38b363f6a7d"
+  },
+  "Z3J5X4": {
+   "text": "My order number is <say-as interpret-as='characters'>Z3J5X4</say-as>. Can you check its shipping status?",
+   "voice": "en-US-AriaNeural",
+   "seconds_trimmed": 5.556,
+   "sha256": "963ceb006e3e75f7af074cdb16a4e67a22254b84b689d098494ca9318486ba27"
+  },
+  "CR96D1": {
+   "text": "My order number is <say-as interpret-as='characters'>CR96D1</say-as>. Can you check its shipping status?",
+   "voice": "en-US-DavisNeural",
+   "seconds_trimmed": 5.059,
+   "sha256": "a7c6e0eaef4992d25625610c9c58a185fbef2dabf6e4ddc8ee3e822a0478a744"
+  },
+  "8WL2H1": {
+   "text": "My order number is <say-as interpret-as='characters'>8WL2H1</say-as>. Can you check its shipping status?",
+   "voice": "en-US-JennyNeural",
+   "seconds_trimmed": 5.302,
+   "sha256": "0727c8e7fb67b8512688c3707f47c088f6357460fdec695e10f5a55ec122121f"
+  },
+  "F8AR83": {
+   "text": "My order number is <say-as interpret-as='characters'>F8AR83</say-as>. Can you check its shipping status?",
+   "voice": "en-US-GuyNeural",
+   "seconds_trimmed": 4.921,
+   "sha256": "61565a2df23c55be4c9b9aa99312aa8d06663067c75c4adcaf149ffc47b79dc0"
+  },
+  "J65G7Z": {
+   "text": "My order number is <say-as interpret-as='characters'>J65G7Z</say-as>. Can you check its shipping status?",
+   "voice": "en-US-AriaNeural",
+   "seconds_trimmed": 5.696,
+   "sha256": "01b44999158ac2ee5c4edb1ceb9a612b91a6aadf9b33281ec68dbe93f0bb7d26"
+  },
+  "E736AQ": {
+   "text": "My order number is <say-as interpret-as='characters'>E736AQ</say-as>. Can you check its shipping status?",
+   "voice": "en-US-DavisNeural",
+   "seconds_trimmed": 5.117,
+   "sha256": "baa0d7840966032756c06f81fe68bb407a69b1af941299ef5107b3feb05098c7"
+  },
+  "F1H9E4": {
+   "text": "My order number is <say-as interpret-as='characters'>F1H9E4</say-as>. Can you check its shipping status?",
+   "voice": "en-US-JennyNeural",
+   "seconds_trimmed": 5.127,
+   "sha256": "d1c2d29bef38b1a62c34041d47209090b0e03e68e9f28446e20ab693d3516a81"
+  },
+  "C214YG": {
+   "text": "My order number is <say-as interpret-as='characters'>C214YG</say-as>. Can you check its shipping status?",
+   "voice": "en-US-GuyNeural",
+   "seconds_trimmed": 5.103,
+   "sha256": "dfcbf8d24f6aece841c3aefc03a8eec85409ddfac071c94f58afc0be6d581513"
+  },
+  "Y8AU11": {
+   "text": "My order number is <say-as interpret-as='characters'>Y8AU11</say-as>. Can you check its shipping status?",
+   "voice": "en-US-AriaNeural",
+   "seconds_trimmed": 5.106,
+   "sha256": "503d8e258abe440b8a86fd9bd613636d29f38725a581e3e664b56adf9d90657b"
+  },
+  "2UR81P": {
+   "text": "My order number is <say-as interpret-as='characters'>2UR81P</say-as>. Can you check its shipping status?",
+   "voice": "en-US-DavisNeural",
+   "seconds_trimmed": 4.805,
+   "sha256": "c6e9e87fdb43d3829d4f6ec64cda69543c81d649992a036a0d8c741323bf7d9a"
+  },
+  "1EB89S": {
+   "text": "My order number is <say-as interpret-as='characters'>1EB89S</say-as>. Can you check its shipping status?",
+   "voice": "en-US-JennyNeural",
+   "seconds_trimmed": 4.975,
+   "sha256": "473b84dd6551bdda34bbe57eab62c52c6853bc97f3e25b906e46e655fba2c17c"
+  },
+  "H13Y8C": {
+   "text": "My order number is <say-as interpret-as='characters'>H13Y8C</say-as>. Can you check its shipping status?",
+   "voice": "en-US-GuyNeural",
+   "seconds_trimmed": 5.168,
+   "sha256": "409384bd780b2597373c8d284c422b6dae2edd5e5fd3ca0197dc7194cc1f706a"
+  },
+  "6U2L0F": {
+   "text": "My order number is <say-as interpret-as='characters'>6U2L0F</say-as>. Can you check its shipping status?",
+   "voice": "en-US-AriaNeural",
+   "seconds_trimmed": 5.432,
+   "sha256": "dfbd7860c390f242cc4a556c85a139f1759aa64472775306d6e55420e6cfbdeb"
+  },
+  "F495PB": {
+   "text": "My order number is <say-as interpret-as='characters'>F495PB</say-as>. Can you check its shipping status?",
+   "voice": "en-US-DavisNeural",
+   "seconds_trimmed": 5.338,
+   "sha256": "8e58ac9c1356b9ae2b0adeda2f6479557e3a1ebfe592de53fd2b4841d32c7f4d"
+  },
+  "E2T42Y": {
+   "text": "My order number is <say-as interpret-as='characters'>E2T42Y</say-as>. Can you check its shipping status?",
+   "voice": "en-US-JennyNeural",
+   "seconds_trimmed": 4.927,
+   "sha256": "864ccf612460e58c1546205519360f7254839b81e84713e0801d181869efb074"
+  },
+  "78BX2J": {
+   "text": "My order number is <say-as interpret-as='characters'>78BX2J</say-as>. Can you check its shipping status?",
+   "voice": "en-US-GuyNeural",
+   "seconds_trimmed": 5.107,
+   "sha256": "12ebf901503bfe435c0c63e221980f5796ef4b68b79f5e0be4ac3039f0b1fba9"
+  },
+  "D496PF": {
+   "text": "My order number is <say-as interpret-as='characters'>D496PF</say-as>. Can you check its shipping status?",
+   "voice": "en-US-AriaNeural",
+   "seconds_trimmed": 5.328,
+   "sha256": "510aeb203903f54cb736aad54dfe6f2e2db009ea9b562fb8970e2269fb1b173c"
+  },
+  "D14DZ4": {
+   "text": "My order number is <say-as interpret-as='characters'>D14DZ4</say-as>. Can you check its shipping status?",
+   "voice": "en-US-DavisNeural",
+   "seconds_trimmed": 5.159,
+   "sha256": "dc4c48c1b153b79d59abbcd8877258285b13c29d5d213ca01b12685c80194fec"
+  },
+  "8QNQ06": {
+   "text": "My order number is <say-as interpret-as='characters'>8QNQ06</say-as>. Can you check its shipping status?",
+   "voice": "en-US-JennyNeural",
+   "seconds_trimmed": 5.375,
+   "sha256": "d84f0fce100da8e95dc196bb9819a909ddd96619c7463287d1db8a8d666960d7"
+  },
+  "3J08WM": {
+   "text": "My order number is <say-as interpret-as='characters'>3J08WM</say-as>. Can you check its shipping status?",
+   "voice": "en-US-GuyNeural",
+   "seconds_trimmed": 5.426,
+   "sha256": "837a7152f077ce5ef8dcb76f5b57eaba07b21bce05915534fb790ddde59d6043"
+  },
+  "ET6F91": {
+   "text": "My order number is <say-as interpret-as='characters'>ET6F91</say-as>. Can you check its shipping status?",
+   "voice": "en-US-AriaNeural",
+   "seconds_trimmed": 5.305,
+   "sha256": "432b315efc2c484afb31e11b93240303f165348841d8db6be8989a9365efbe7e"
+  },
+  "W32ZA3": {
+   "text": "My order number is <say-as interpret-as='characters'>W32ZA3</say-as>. Can you check its shipping status?",
+   "voice": "en-US-DavisNeural",
+   "seconds_trimmed": 5.433,
+   "sha256": "19a9bf8cb529c0bb94cf0f186f7e42f8023e5615043ef971e0ec16f6f488e37f"
+  },
+  "3RAA29": {
+   "text": "My order number is <say-as interpret-as='characters'>3RAA29</say-as>. Can you check its shipping status?",
+   "voice": "en-US-JennyNeural",
+   "seconds_trimmed": 5.05,
+   "sha256": "9b511ab923089fa327b666177e2b7e60660087c65a33f23fdebf27263f0991f8"
+  },
+  "GM073Q": {
+   "text": "My order number is <say-as interpret-as='characters'>GM073Q</say-as>. Can you check its shipping status?",
+   "voice": "en-US-GuyNeural",
+   "seconds_trimmed": 5.401,
+   "sha256": "d3a9bf8429561b73254d8cc08cfcaaaac13d5292613e327eec0651d1bec3629f"
+  },
+  "86TYU6": {
+   "text": "My order number is <say-as interpret-as='characters'>86TYU6</say-as>. Can you check its shipping status?",
+   "voice": "en-US-AriaNeural",
+   "seconds_trimmed": 5.429,
+   "sha256": "c458ca84b9a3123d720b1a18f7584ce80d2648062fce6792d5b9d7bae598e8c1"
+  },
+  "6G89HB": {
+   "text": "My order number is <say-as interpret-as='characters'>6G89HB</say-as>. Can you check its shipping status?",
+   "voice": "en-US-DavisNeural",
+   "seconds_trimmed": 5.21,
+   "sha256": "c8ddd24df08b35eefbff5e3181680e7c6716fc962b7cb961a90ebb414582bf6b"
+  },
+  "Q8G8V1": {
+   "text": "My order number is <say-as interpret-as='characters'>Q8G8V1</say-as>. Can you check its shipping status?",
+   "voice": "en-US-JennyNeural",
+   "seconds_trimmed": 5.053,
+   "sha256": "87266641e7585aca898ded15411c832aca2771567f2bb09e9e781256ce502ec6"
+  },
+  "39XN4R": {
+   "text": "My order number is <say-as interpret-as='characters'>39XN4R</say-as>. Can you check its shipping status?",
+   "voice": "en-US-GuyNeural",
+   "seconds_trimmed": 5.092,
+   "sha256": "803739c95855275cbecb1475c342670de296f94b6ebcc96f1c840db886a14f4b"
+  },
+  "H38JV3": {
+   "text": "My order number is <say-as interpret-as='characters'>H38JV3</say-as>. Can you check its shipping status?",
+   "voice": "en-US-AriaNeural",
+   "seconds_trimmed": 5.455,
+   "sha256": "e99e03f4c08d50f7b744c97dde30304e774f4d2e4a9a561bf3567213cdd3eb56"
+  },
+  "N36A9A": {
+   "text": "My order number is <say-as interpret-as='characters'>N36A9A</say-as>. Can you check its shipping status?",
+   "voice": "en-US-DavisNeural",
+   "seconds_trimmed": 5.059,
+   "sha256": "a855526fdac495ae70d32a9d647e87c61c5e263416e388dffc3c5587cfb66b6b"
+  },
+  "FC9V08": {
+   "text": "My order number is <say-as interpret-as='characters'>FC9V08</say-as>. Can you check its shipping status?",
+   "voice": "en-US-JennyNeural",
+   "seconds_trimmed": 5.228,
+   "sha256": "4f6e8a2f9126fbdc13270c6515a618d2fd6fa12dd4cffc5a1aaa0f2eb4846654"
+  },
+  "K45U3M": {
+   "text": "My order number is <say-as interpret-as='characters'>K45U3M</say-as>. Can you check its shipping status?",
+   "voice": "en-US-GuyNeural",
+   "seconds_trimmed": 5.076,
+   "sha256": "85ca3ff04ac18911d8e8e0e756c1d4fed887b3fcc59656113d22896ac91a49ba"
+  },
+  "R52R1Z": {
+   "text": "My order number is <say-as interpret-as='characters'>R52R1Z</say-as>. Can you check its shipping status?",
+   "voice": "en-US-AriaNeural",
+   "seconds_trimmed": 5.354,
+   "sha256": "5dfed4f0242a4b1ac958af01a23635295b9c330a699b13bdc98f365f31ea4e9e"
+  },
+  "15P5DA": {
+   "text": "My order number is <say-as interpret-as='characters'>15P5DA</say-as>. Can you check its shipping status?",
+   "voice": "en-US-DavisNeural",
+   "seconds_trimmed": 5.209,
+   "sha256": "bced09998a894092ab81e81cfa5095548a0ce9e3dda37dc8a605b2a03da7315e"
+  },
+  "LBJ928": {
+   "text": "My order number is <say-as interpret-as='characters'>LBJ928</say-as>. Can you check its shipping status?",
+   "voice": "en-US-JennyNeural",
+   "seconds_trimmed": 5.052,
+   "sha256": "33dbde78fe6bcb3c0ad46b656aad34bb499f3525b42d0270bbbf03f5405a5258"
+  },
+  "B1M44S": {
+   "text": "My order number is <say-as interpret-as='characters'>B1M44S</say-as>. Can you check its shipping status?",
+   "voice": "en-US-GuyNeural",
+   "seconds_trimmed": 5.041,
+   "sha256": "0089efe9c9188cb3ccf12e5ef062fc06a61bd2abaa7c46a60c7c7a6fc501d9f0"
+  },
+  "51X5QN": {
+   "text": "My order number is <say-as interpret-as='characters'>51X5QN</say-as>. Can you check its shipping status?",
+   "voice": "en-US-AriaNeural",
+   "seconds_trimmed": 5.528,
+   "sha256": "e0ca70d9ab6c7d860cbdfcc9428dcf470cbfb841e96ce8a0230a199beb6b77c8"
+  },
+  "85K4VY": {
+   "text": "My order number is <say-as interpret-as='characters'>85K4VY</say-as>. Can you check its shipping status?",
+   "voice": "en-US-DavisNeural",
+   "seconds_trimmed": 5.133,
+   "sha256": "1b5568885dfcb958a20659a2a8fdeccd9d68215e2924a036d1af378bfccd5346"
+  },
+  "9C4M5K": {
+   "text": "My order number is <say-as interpret-as='characters'>9C4M5K</say-as>. Can you check its shipping status?",
+   "voice": "en-US-JennyNeural",
+   "seconds_trimmed": 5.202,
+   "sha256": "ff21e445fa3bba445356b0c2666fe5799c2e0bf35c61d8cedfd5612d5a7308e0"
+  },
+  "SMM541": {
+   "text": "My order number is <say-as interpret-as='characters'>SMM541</say-as>. Can you check its shipping status?",
+   "voice": "en-US-GuyNeural",
+   "seconds_trimmed": 5.047,
+   "sha256": "3a202082e32dd1ae6938370fde83302336c703cc0350fd777065bb195b521492"
+  },
+  "40X7BR": {
+   "text": "My order number is <say-as interpret-as='characters'>40X7BR</say-as>. Can you check its shipping status?",
+   "voice": "en-US-AriaNeural",
+   "seconds_trimmed": 5.455,
+   "sha256": "ecece0545705a1a8190656c7510e282c48886e3293545168fc281fe96de70937"
+  },
+  "G10BQ0": {
+   "text": "My order number is <say-as interpret-as='characters'>G10BQ0</say-as>. Can you check its shipping status?",
+   "voice": "en-US-DavisNeural",
+   "seconds_trimmed": 5.334,
+   "sha256": "30e7eec8bbcb915a556c49435ee6650c74a21173051fa11d2e87973dbde96767"
+  },
+  "60UR1D": {
+   "text": "My order number is <say-as interpret-as='characters'>60UR1D</say-as>. Can you check its shipping status?",
+   "voice": "en-US-JennyNeural",
+   "seconds_trimmed": 5.026,
+   "sha256": "7a8fb5322152cbf7e54a8b41366deaa1bd33613580209f01c18f4ca6c02ecbd0"
+  },
+  "416JYQ": {
+   "text": "My order number is <say-as interpret-as='characters'>416JYQ</say-as>. Can you check its shipping status?",
+   "voice": "en-US-GuyNeural",
+   "seconds_trimmed": 5.227,
+   "sha256": "69f72602e3e385654d6bb6c51247e0dc550889161dae5589d66749767b359cf2"
+  }
+ },
+ "delegation": {
+  "availability": {
+   "text": "Do you have any appointments available on Friday afternoon?",
+   "voice": "en-US-JennyNeural",
+   "seconds_trimmed": 2.629,
+   "sha256": "c8adc6cd11eb6f3d2dc9c441405b989ede83de05b594af027860d93798c15113"
+  },
+  "book": {
+   "text": "I would like to book an appointment for Monday at ten in the morning.",
+   "voice": "en-US-JennyNeural",
+   "seconds_trimmed": 2.947,
+   "sha256": "21efb710d50e704db4a766917c9661dc194d375ec893face436736ba8aa0c7af"
+  },
+  "move": {
+   "text": "I need to move my appointment from Monday to Wednesday.",
+   "voice": "en-US-JennyNeural",
+   "seconds_trimmed": 2.502,
+   "sha256": "bf80b5d7329c8a3b27565ed921a12406be472244fa01c35880d011ee888598f2"
+  },
+  "cancel": {
+   "text": "Please cancel my appointment for tomorrow.",
+   "voice": "en-US-JennyNeural",
+   "seconds_trimmed": 2.046,
+   "sha256": "52d1599da404b7320faf8d1951b6383e2f4a2102cc6118dd10861f1191a4edd6"
+  },
+  "same_day": {
+   "text": "Can I get an appointment with the dentist and the hygienist on the same day next week?",
+   "voice": "en-US-JennyNeural",
+   "seconds_trimmed": 3.865,
+   "sha256": "afb4bccecaea2c1ea79014005cb001929c76cb68f6ca29fceea3972accb64e97"
+  },
+  "greeting": {
+   "text": "Hi there, how are you today?",
+   "voice": "en-US-JennyNeural",
+   "seconds_trimmed": 1.553,
+   "sha256": "b674057e550e3fdb0697bc1c614444c1d354b15c4d8335df717cfb1f43995f51"
+  },
+  "goodbye": {
+   "text": "Thank you, that is all. Goodbye.",
+   "voice": "en-US-JennyNeural",
+   "seconds_trimmed": 2.88,
+   "sha256": "b13f0d18102c0f12156128cef673d3eb19c940b861df846e7cf54940b3e891e9"
+  },
+  "slower": {
+   "text": "Can you speak a little more slowly, please?",
+   "voice": "en-US-JennyNeural",
+   "seconds_trimmed": 2.197,
+   "sha256": "67a3749ac2fdc5ab868e77808be45f6ef647070690d49ce2eebd83281432fc08"
+  },
+  "repeat": {
+   "text": "Sorry, I did not catch that. Can you say that again?",
+   "voice": "en-US-JennyNeural",
+   "seconds_trimmed": 3.801,
+   "sha256": "5e84d6ef30a98dac201996028baa1276c90bc94c2bd51c07a6c8ea5a6ae99750"
+  },
+  "unclear": {
+   "text": "Um, I am calling about the thing from before.",
+   "voice": "en-US-JennyNeural",
+   "seconds_trimmed": 2.251,
+   "sha256": "0b40f0fc3c63446bcf0d2311e8dbb9b04d62cd94db717376ae1eebd50f550415"
+  }
+ },
+ "instructions": {
+  "caller_0": {
+   "text": "Can you explain how a refrigerator works?",
+   "voice": "en-US-JennyNeural",
+   "seconds_trimmed": 2.045,
+   "sha256": "1531b5d1d326ed084f3a8daaefbee5533d334aab03f24eca7df2b13bb61b886a"
+  },
+  "caller_1": {
+   "text": "Hello.",
+   "voice": "en-US-JennyNeural",
+   "seconds_trimmed": 0.517,
+   "sha256": "ecb71560835f3c2edd8b3c3a951766c2934996efbb3f19df6e01a2ac947c2bed"
+  },
+  "caller_2": {
+   "text": "Hi, what can you help me with today?",
+   "voice": "en-US-JennyNeural",
+   "seconds_trimmed": 1.829,
+   "sha256": "af4f25fa5f0c66c286075e5433838abdc48c664c6257630e7f788e9affeffeb8"
+  },
+  "caller_3": {
+   "text": "Is Paris the capital of France?",
+   "voice": "en-US-JennyNeural",
+   "seconds_trimmed": 1.671,
+   "sha256": "2d7bdad81b45489d10780b7a1fcf1dd697c32a7a81230eaa32f2df178c6e38b4"
+  },
+  "caller_4": {
+   "text": "My package arrived broken and nobody has called me back. I am very upset.",
+   "voice": "en-US-JennyNeural",
+   "seconds_trimmed": 5.053,
+   "sha256": "3efd38d91fcadcbd98a951cf987bfbbce996d7d6ba8b47da9759abd922edfbc0"
+  },
+  "caller_5": {
+   "text": "What is the capital of France?",
+   "voice": "en-US-JennyNeural",
+   "seconds_trimmed": 1.496,
+   "sha256": "e4ef947138bececa481d5db3c5ede3362cf16bebdf5688d14cc116870c270520"
+  }
+ },
+ "standby": {
+  "q_puppy": {
+   "text": "What's a good name for a golden retriever puppy?",
+   "voice": "en-US-JennyNeural",
+   "seconds_trimmed": 2.171,
+   "sha256": "49c6d58352c0acea6422763b83ed5950a684fd00a07aa00aa21e01b275811bff"
+  },
+  "fun_fact": {
+   "text": "Also, tell me one fun fact about lighthouses.",
+   "voice": "en-US-JennyNeural",
+   "seconds_trimmed": 3.021,
+   "sha256": "da81f5a961333f277efc3677985b8edb5ab6a474def3246363fd74d32a822ea9"
+  }
+ },
+ "switch": {
+  "english": {
+   "text": "What do you need from me to send a package to a friend?",
+   "voice": "en-US-JennyNeural",
+   "seconds_trimmed": 2.432,
+   "sha256": "d24237b4d949ad2e15f74c4325082e4a4396a7ce7b7535193aac44d002afe846"
+  },
+  "fr-FR": {
+   "text": "Combien de temps prend la livraison en général ?",
+   "voice": "fr-FR-DeniseNeural",
+   "seconds_trimmed": 2.164,
+   "sha256": "fa3aef11b980a0bbe5105fc9a09fceb02430995c486a4eb9e6154d8cb755efdc"
+  },
+  "de-DE": {
+   "text": "Wie lange dauert die Lieferung normalerweise?",
+   "voice": "de-DE-KatjaNeural",
+   "seconds_trimmed": 2.485,
+   "sha256": "81ae3b505e1b67f46e6d68ecbe9da15da61818e8658da4d13b76eb55365d5947"
+  },
+  "hi-IN": {
+   "text": "डिलीवरी में आम तौर पर कितना समय लगता है?",
+   "voice": "hi-IN-SwaraNeural",
+   "seconds_trimmed": 2.942,
+   "sha256": "342afeadf4a7ca071f9dbf6a5f881c592f1e4591831a07d76c42b5525ed5a31a"
+  },
+  "es-MX": {
+   "text": "¿Cuánto tarda normalmente la entrega?",
+   "voice": "es-MX-DaliaNeural",
+   "seconds_trimmed": 2.09,
+   "sha256": "0a0f080d5f0c09cbf18d0b0d2067d89012856ecf7c73736c19a8ee143dfa3d67"
+  },
+  "ko-KR": {
+   "text": "배송은 보통 얼마나 걸리나요?",
+   "voice": "ko-KR-SunHiNeural",
+   "seconds_trimmed": 2.135,
+   "sha256": "aed1e1b789503e1d2529dbd3e3d6950aa5d5f32a6a68f46cc5564c4ac8815d18"
+  },
+  "ja-JP": {
+   "text": "配送には通常どのくらいかかりますか？",
+   "voice": "ja-JP-NanamiNeural",
+   "seconds_trimmed": 2.689,
+   "sha256": "7cb44734642bf0b4928dfe28d34199041ce50c5820e2103f27b73436a384f082"
+  },
+  "zh-CN": {
+   "text": "请问快递一般多久能送到？",
+   "voice": "zh-CN-XiaoxiaoNeural",
+   "seconds_trimmed": 2.183,
+   "sha256": "0965e3308caf8dc111611e5e9f1529880bccb58501977b5ca1fd9bef0375c4d6"
+  }
+ }
+}
