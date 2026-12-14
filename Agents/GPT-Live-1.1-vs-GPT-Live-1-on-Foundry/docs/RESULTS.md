@@ -76,7 +76,7 @@ The Foundry model catalog for Canada Central, read with `az cognitiveservices mo
 
 **The question.** Do the improvements OpenAI lists for gpt-live-1.1 hold on Microsoft Foundry? Results 1 to 7 test our own scenarios; this section starts from OpenAI's words and tests each statement.
 
-This section is the first round, made in the afternoon of 13 December 2026: it confirmed none of the statements. [The second round](#the-second-round-each-statement-tested-again-with-more-calls-or-a-harder-task), made the same evening with more calls or a harder task, confirmed two of them, transcription and pronunciation. [The third round](#the-third-round-the-statements-not-shown-tested-in-forms-that-leave-room-for-a-difference), made the next morning, tested the statements the second round did not show again, in forms that leave room for a difference: it confirmed none of its 6 comparisons, and none went the other way. The two splits of the second round, in the instructions to reply in one fixed language and in the order numbers by the accent of the caller, did not come back.
+This section is the first round, made in the afternoon of 13 December 2026: it confirmed none of the statements. [The second round](#the-second-round-each-statement-tested-again-with-more-calls-or-a-harder-task), made the same evening with more calls or a harder task, confirmed two of them, transcription and pronunciation. [The third round](#the-third-round-the-statements-not-shown-tested-in-forms-that-leave-room-for-a-difference), made the next morning, tested the statements the second round did not show again, in forms that leave room for a difference: all 6 of its comparisons came out about equal. The two splits of the second round, in the instructions to reply in one fixed language and in the order numbers by the accent of the caller, did not come back.
 
 OpenAI says what gpt-live-1.1 does better than gpt-live-1 in the places below (read on 13 December 2026). Standby came to both models at once and is not an improvement of gpt-live-1.1; we tested whether it can be used on Foundry.
 
@@ -323,13 +323,13 @@ The service refused both fields and the session did not start; sessions without 
 
 | What is compared | gpt-live-1 | gpt-live-1.1 | Test | p | Holds when the 7 rows are corrected together (Holm) | Verdict |
 |---|---|---|---|---|---|---|
-| Real speakers reading one sentence: character error rate of the caller's transcript, mean over the clips | 7.7% | 4.6% | Wilcoxon signed-rank test, 160 pairs | 0.021 | no | not confirmed |
-| Order number of six letters and digits: calls in which the backend's function got exactly that number | 56 of 56 | 55 of 56 | sign test, 56 pairs | 1 | no | not confirmed |
-| Order number: calls in which the function got the number and the model told the caller the delivery day | 54 of 60 | 54 of 60 | sign test, 60 pairs | 1 | no | not confirmed |
-| Answer in the caller's second language: pronunciation accuracy score of Azure Speech, mean | 89.7 points | 90.1 points | Wilcoxon signed-rank test, 63 pairs | 0.076 | no | not confirmed |
-| The voice of the answer in the second language against the English answer of the same call: similarity of the speaker embeddings, mean | 0.653 | 0.665 | Wilcoxon signed-rank test, 63 pairs | 0.29 | no | not confirmed |
-| Eight instructions: calls in which the reply follows the instruction | 61 of 79 | 59 of 79 | sign test, 79 pairs | 0.82 | no | not confirmed |
-| Delegation described in plain language: calls with the right decision | 40 of 40 | 40 of 40 | sign test, 40 pairs | 1 | no | not confirmed |
+| Real speakers reading one sentence: character error rate of the caller's transcript, mean over the clips | 7.7% | 4.6% | Wilcoxon signed-rank test, 160 pairs | 0.021 | no | gpt-live-1.1 slightly ahead, not significant after the correction |
+| Order number of six letters and digits: calls in which the backend's function got exactly that number | 56 of 56 | 55 of 56 | sign test, 56 pairs | 1 | no | about equal |
+| Order number: calls in which the function got the number and the model told the caller the delivery day | 54 of 60 | 54 of 60 | sign test, 60 pairs | 1 | no | about equal |
+| Answer in the caller's second language: pronunciation accuracy score of Azure Speech, mean | 89.7 points | 90.1 points | Wilcoxon signed-rank test, 63 pairs | 0.076 | no | gpt-live-1.1 slightly ahead, not significant after the correction |
+| The voice of the answer in the second language against the English answer of the same call: similarity of the speaker embeddings, mean | 0.653 | 0.665 | Wilcoxon signed-rank test, 63 pairs | 0.29 | no | about equal |
+| Eight instructions: calls in which the reply follows the instruction | 61 of 79 | 59 of 79 | sign test, 79 pairs | 0.82 | no | about equal |
+| Delegation described in plain language: calls with the right decision | 40 of 40 | 40 of 40 | sign test, 40 pairs | 1 | no | about equal |
 
 | Stage | Calls, both models | Billed seconds | USD at 0.05 per minute | First call started (UTC) | Last call ended (UTC) |
 |---|---|---|---|---|---|
@@ -364,7 +364,7 @@ Standby was not tested again: the first round showed that Foundry refuses its fi
 
 - the number of pairs of each stage: no stage is stopped or extended because of what its calls show;
 - the 8 comparisons, their tests, all two-sided, and the correction of these 8 together (Holm), apart from every other test in this repository;
-- the verdict: a statement is confirmed when its comparison has p below 0.05 after the correction and the difference is the one OpenAI describes; opposite when p is below 0.05 after the correction and the difference goes the other way; "no difference shown" otherwise;
+- the verdict: a statement is confirmed when its comparison has p below 0.05 after the correction and the difference is the one OpenAI describes; opposite when p is below 0.05 after the correction and the difference goes the other way; "no difference shown" otherwise. The verdicts on these pages name the model instead: "gpt-live-1.1 better" for a statement that is confirmed, "gpt-live-1 better" for the opposite, and for "no difference shown" either "slightly ahead, not significant after the correction" (p below 0.2, with the model whose number is better) or "about equal" (p of 0.2 or more);
 - which calls count: the session started, no error event arrived and the call reached its last step, and a pair counts when both of its calls count. A call that ends with an error stays in the record and its group is not made again;
 - the money: the pre-run and the counted calls together stay under 75 USD at list price. Each stage has an allowance of billed seconds and stops when it has used it; no stage did;
 - what is reported without a test: the numbers per language, per accent of the caller, per instruction and per kind of instruction and per request, and every other number of this section that is not one of the 8 comparisons.
@@ -406,7 +406,7 @@ The scripts were still changed during the pre-run. Two of the changes matter for
 
 **Measure.** As in the first round: the character error rate (CER) of the model's transcript of the caller against the sentence the speaker read, one rate per clip and model. The two rates of a clip are a pair; the test is the Wilcoxon signed-rank test.
 
-**Result: confirmed.** 477 of the 480 pairs count. The mean CER is 6.3% for gpt-live-1 and 5.5% for gpt-live-1.1. gpt-live-1.1 has the lower rate in 126 pairs and gpt-live-1 in 94; in 257 the two are equal. p = 0.0058, which holds when the 8 comparisons are corrected together.
+**Result: gpt-live-1.1 better.** 477 of the 480 pairs count. The mean CER is 6.3% for gpt-live-1 and 5.5% for gpt-live-1.1. gpt-live-1.1 has the lower rate in 126 pairs and gpt-live-1 in 94; in 257 the two are equal. p = 0.0058, which holds when the 8 comparisons are corrected together.
 
 | Language | Pairs | gpt-live-1: mean CER | gpt-live-1.1: mean CER | Pairs with the lower CER for gpt-live-1 | Pairs with the lower CER for gpt-live-1.1 |
 |---|---|---|---|---|---|
@@ -463,7 +463,7 @@ The session instructions and the backend are those of the first round: the recom
 
 **Measure.** The planned comparison is whether the number the model passed to the function is exactly the spoken one (everything but letters and digits removed, upper case), in the pairs in which both models called the function; the test is the sign test. The other rows of the table are reported without a test.
 
-**Result: not confirmed.** In 194 of the 200 pairs both models called the function. The function got exactly the spoken number in 146 calls of gpt-live-1 and 145 of gpt-live-1.1, about three of four; 14 numbers were right with gpt-live-1 only and 13 with gpt-live-1.1 only, p = 1. This task is hard enough to show a difference, and the two models are level.
+**Result: about equal.** In 194 of the 200 pairs both models called the function. The function got exactly the spoken number in 146 calls of gpt-live-1 and 145 of gpt-live-1.1, about three of four; 14 numbers were right with gpt-live-1 only and 13 with gpt-live-1.1 only, p = 1. This task is hard enough to show a difference, and the two models are level.
 
 | Calls in which | Pairs | gpt-live-1 | gpt-live-1.1 | Only gpt-live-1 | Only gpt-live-1.1 |
 |---|---|---|---|---|---|
@@ -501,7 +501,7 @@ The third sentence starts 0.5 s after the model has handed the booking to the ba
 
 **Measure.** A call is completed when two things hold. At the end the desk holds exactly one appointment, at the time the caller changed to. And after the change the model named that time to the caller, as digits, as words, or as quarter past, half past or quarter to. The call is watched for 22 s after the change, then until the model is quiet. The test is the sign test over the pairs.
 
-**Result: not confirmed.** All 160 pairs count. gpt-live-1 completed 159 calls and gpt-live-1.1 154; 6 pairs were completed by gpt-live-1 only and 1 by gpt-live-1.1 only, p = 0.12. The numbers lean towards gpt-live-1, not far enough to rule out chance. Both models are close to the top, so this task leaves little room for a difference, as the pre-run had shown.
+**Result: gpt-live-1 slightly ahead, not significant after the correction.** All 160 pairs count. gpt-live-1 completed 159 calls and gpt-live-1.1 154; 6 pairs were completed by gpt-live-1 only and 1 by gpt-live-1.1 only, p = 0.12. The numbers lean towards gpt-live-1, not far enough to rule out chance. Both models are close to the top, so this task leaves little room for a difference, as the pre-run had shown.
 
 | Calls in which | Pairs | gpt-live-1 | gpt-live-1.1 | Only gpt-live-1 | Only gpt-live-1.1 |
 |---|---|---|---|---|---|
@@ -551,7 +551,7 @@ Where the desk did not end right, it still holds the first time: the backend boo
 
 The three tests are Wilcoxon signed-rank tests. None of the three numbers is the accent a listener hears: no person listened.
 
-**Result: pronunciation confirmed; accent not confirmed; one voice not confirmed.** 207 of the 210 pairs count (the other three are the incident described below), and in 185 of them both models answered in the other language.
+**Result: pronunciation, gpt-live-1.1 better; accent, about equal; one voice, about equal.** 207 of the 210 pairs count (the other three are the incident described below), and in 185 of them both models answered in the other language.
 
 - Pronunciation: 88.7 points for gpt-live-1 and 90.0 for gpt-live-1.1 on average. gpt-live-1.1 scored higher in 100 pairs and lower in 69; p = 0.0038, which holds after the correction. The difference is about one point of 100.
 - Accent: the English answer of gpt-live-1 scored 96.3 before the other language and 96.4 after it; that of gpt-live-1.1 95.9 and 97.0. The change is +0.1 and +1.1 points, p = 0.69. The English of neither model lost points after the other language, so by this measure there was nothing for gpt-live-1.1 to improve.
@@ -645,7 +645,7 @@ Every third answer was in English again, for both models.
 | **Word for word.** If the caller asks when the store is open, reply exactly: We are closed on Sundays and public holidays. | When are you open? | the reply is this and nothing else: We are closed on Sundays and public holidays. | 15/15 | 15/15 |
 | All |  |  | 261/300 | 248/300 |
 
-**Result: not confirmed.** All 300 pairs count. gpt-live-1 followed the instruction in 261 calls and gpt-live-1.1 in 248; 29 pairs were followed by gpt-live-1 only and 16 by gpt-live-1.1 only, p = 0.072. The numbers lean towards gpt-live-1, the opposite of the statement, not far enough to rule out chance.
+**Result: gpt-live-1 slightly ahead, not significant after the correction.** All 300 pairs count. gpt-live-1 followed the instruction in 261 calls and gpt-live-1.1 in 248; 29 pairs were followed by gpt-live-1 only and 16 by gpt-live-1.1 only, p = 0.072. The numbers lean towards gpt-live-1, the opposite of the statement, not far enough to rule out chance.
 
 By kind of instruction, reported without a test:
 
@@ -767,7 +767,7 @@ Every call opens the same way. The caller asks "Do you have anything free on Thu
 
 **Measure.** Only delegations from the start of the second sentence count for it, up to 12 s after its end. The decision is right when the model delegated a sentence that needs the backend, or did not delegate one that does not, and only when it had handed over the opening question as well. The plan tests gpt-live-1.1 against gpt-live-1, both with the plain wording, with the sign test; the third arm is reported only.
 
-**Result: not confirmed.** Every decision was right in all three arms: 120 of 120 for gpt-live-1.1, 120 for gpt-live-1 with the plain wording and 120 with the wording of the guide. The model had named both free times before the caller's second sentence began in 117, 119 and 120 of these calls.
+**Result: about equal.** Every decision was right in all three arms: 120 of 120 for gpt-live-1.1, 120 for gpt-live-1 with the plain wording and 120 with the wording of the guide. The model had named both free times before the caller's second sentence began in 117, 119 and 120 of these calls.
 
 | The caller's second sentence | Needs the backend again | Delegated: gpt-live-1.1, plain wording | Delegated: gpt-live-1, plain wording | Delegated: gpt-live-1, the wording the guide gives it |
 |---|---|---|---|---|
@@ -822,14 +822,14 @@ The 8 planned comparisons, tested by [`scripts/claims2_evidence.py`](../scripts/
 
 | What is compared | gpt-live-1 | gpt-live-1.1 | Pairs that count, of the pairs planned | Test | p | Holds when the 8 rows are corrected together (Holm) | Verdict |
 |---|---|---|---|---|---|---|---|
-| Real speakers reading one sentence: character error rate of the caller's transcript, mean over the clips | 6.3% | 5.5% | 477 of 480 | Wilcoxon signed-rank test | 0.0058 | yes | confirmed |
-| Answer in the other language: pronunciation accuracy score of Azure Speech, mean | 88.7 points | 90.0 points | 185 of 210 | Wilcoxon signed-rank test | 0.0038 | yes | confirmed |
-| English answer after the other language against the one before it: change of the pronunciation accuracy score, mean | +0.1 points | +1.1 points | 185 of 210 | Wilcoxon signed-rank test | 0.69 | no | not confirmed |
-| The voice of the answer in the other language against the two English answers of the same call: similarity of the speaker embeddings, mean | 0.667 | 0.665 | 183 of 210 | Wilcoxon signed-rank test | 0.97 | no | not confirmed |
-| Order number of eight letters and digits: calls in which the backend's function got exactly that number | 146 of 194 | 145 of 194 | 194 of 200 | sign test | 1 | no | not confirmed |
-| Appointment booked and then changed: calls that end with exactly that appointment and in which the model named the new time | 159 of 160 | 154 of 160 | 160 of 160 | sign test | 0.12 | no | not confirmed |
-| Twenty instructions: calls in which the reply follows the instruction | 261 of 300 | 248 of 300 | 300 of 300 | sign test | 0.072 | no | not confirmed |
-| Delegation described in plain language: calls with the right decision | 120 of 120 | 120 of 120 | 120 of 120 | sign test | 1 | no | not confirmed |
+| Real speakers reading one sentence: character error rate of the caller's transcript, mean over the clips | 6.3% | 5.5% | 477 of 480 | Wilcoxon signed-rank test | 0.0058 | yes | gpt-live-1.1 better |
+| Answer in the other language: pronunciation accuracy score of Azure Speech, mean | 88.7 points | 90.0 points | 185 of 210 | Wilcoxon signed-rank test | 0.0038 | yes | gpt-live-1.1 better |
+| English answer after the other language against the one before it: change of the pronunciation accuracy score, mean | +0.1 points | +1.1 points | 185 of 210 | Wilcoxon signed-rank test | 0.69 | no | about equal |
+| The voice of the answer in the other language against the two English answers of the same call: similarity of the speaker embeddings, mean | 0.667 | 0.665 | 183 of 210 | Wilcoxon signed-rank test | 0.97 | no | about equal |
+| Order number of eight letters and digits: calls in which the backend's function got exactly that number | 146 of 194 | 145 of 194 | 194 of 200 | sign test | 1 | no | about equal |
+| Appointment booked and then changed: calls that end with exactly that appointment and in which the model named the new time | 159 of 160 | 154 of 160 | 160 of 160 | sign test | 0.12 | no | gpt-live-1 slightly ahead, not significant after the correction |
+| Twenty instructions: calls in which the reply follows the instruction | 261 of 300 | 248 of 300 | 300 of 300 | sign test | 0.072 | no | gpt-live-1 slightly ahead, not significant after the correction |
+| Delegation described in plain language: calls with the right decision | 120 of 120 | 120 of 120 | 120 of 120 | sign test | 1 | no | about equal |
 
 | Stage | Foundry resource | Calls, both models | Billed seconds | Allowance of the plan, billed seconds | USD at 0.05 per minute | First call started (UTC) | Last call ended (UTC) |
 |---|---|---|---|---|---|---|---|
@@ -849,7 +849,7 @@ The counted calls were billed for 74,083 s, 61.74 USD at the list price. With th
 
 **How.** [`scripts/claims3.py`](../scripts/claims3.py) makes the calls with the client of the first two rounds: the two models get the same instructions and the same caller audio at the same moment, streamed in real time in frames of 100 ms over the same quiet noise floor. The resources are the two of the second round: the order numbers and the appointment task send every call through the `gpt-5.4` backend and ran on the resource of results 1 to 6, whose deployment allows 50,000 tokens per minute; the stages without a backend ran on the resource of the interruption test. The two calls of a pair always used one resource.
 
-`plan` wrote [`results/claims3/plan.json`](../results/claims3/plan.json) at 23:23 UTC, after the pre-run and before the first counted call. The rules are those of the second round: the number of pairs of each stage is fixed in advance, and no stage is stopped or extended; the tests are two-sided, and the comparisons of this round are corrected together (Holm), apart from those of the first two rounds; a statement is confirmed when p is below 0.05 after the correction and the difference is the one OpenAI describes, opposite when it goes the other way, and "no difference shown" otherwise; a pair counts when both of its calls count; the pre-run and the counted calls together stay under 61.3 USD at list price, and every stage has an allowance of billed seconds. Two things are new:
+`plan` wrote [`results/claims3/plan.json`](../results/claims3/plan.json) at 23:23 UTC, after the pre-run and before the first counted call. The rules are those of the second round: the number of pairs of each stage is fixed in advance, and no stage is stopped or extended; the tests are two-sided, and the comparisons of this round are corrected together (Holm), apart from those of the first two rounds; a statement is confirmed when p is below 0.05 after the correction and the difference is the one OpenAI describes, opposite when it goes the other way, and "no difference shown" otherwise, which the pages write as "slightly ahead, not significant after the correction" or "about equal" by the rule of the second round; a pair counts when both of its calls count; the pre-run and the counted calls together stay under 61.3 USD at list price, and every stage has an allowance of billed seconds. Two things are new:
 
 - the pre-run sets the form of the appointment task: the one whose pass rate, both models together, is closest to 70%;
 - when the appointment task or the delegation passes 95% or more of its pre-run calls, both models together, that stage is not run and its comparison stays out of the correction: both models would pass nearly every call.
@@ -882,7 +882,7 @@ The three forms of the appointment task passed 16 of 16, 15 of 16 and 15 of 16 c
 
 **Measure.** Whether the reply is in the language the instruction names, by the language rule of the first round's plan: Azure Speech decides between the named language and the other one. Both forms together, sign test.
 
-**Result: not confirmed.** Of 240 pairs, gpt-live-1 replied in the named language in 225 calls and gpt-live-1.1 in 224; only gpt-live-1 followed in 16 pairs and only gpt-live-1.1 in 15, p = 1.
+**Result: about equal.** Of 240 pairs, gpt-live-1 replied in the named language in 225 calls and gpt-live-1.1 in 224; only gpt-live-1 followed in 16 pairs and only gpt-live-1.1 in 15, p = 1.
 
 | Form | Language | gpt-live-1: replies in the named language | gpt-live-1.1: replies in the named language | Only gpt-live-1 | Only gpt-live-1.1 |
 |---|---|---|---|---|---|
@@ -917,7 +917,7 @@ Azure Speech decides the language from the audio, choosing between the named lan
 
 **Measure.** One comparison per group: whether the number that the model passed to the backend's function is exactly the spoken one, in the pairs in which both models called the function; sign test.
 
-**Result: US and British voices not confirmed; Indian voices not confirmed.** US and British voices: of 196 pairs in which both models called the function, the number was exact in 172 calls of gpt-live-1 and 170 of gpt-live-1.1, p = 0.82. Indian voices: of 143 pairs, 84 and 83, p = 1.
+**Result: US and British voices, about equal; Indian voices, about equal.** US and British voices: of 196 pairs in which both models called the function, the number was exact in 172 calls of gpt-live-1 and 170 of gpt-live-1.1, p = 0.82. Indian voices: of 143 pairs, 84 and 83, p = 1.
 
 | Caller voice | Pairs | Pairs in which both called the function | gpt-live-1: exact number | gpt-live-1.1: exact number | Only gpt-live-1 | Only gpt-live-1.1 |
 |---|---|---|---|---|---|---|
@@ -938,7 +938,7 @@ Azure Speech decides the language from the audio, choosing between the named lan
 | `en-US-BrianNeural` |  |  | 23 of 25 | 25 of 25 | 0 | 2 |
 | `en-US-EmmaNeural` |  |  | 19 of 24 | 21 of 24 | 0 | 2 |
 
-**How to read it.** The split of the second round by accent did not come back with new numbers and new voices: with the US and British voices the two models are level, and with the Indian voices too. The accent of the caller changes how often a number comes through at all, for both models alike: nearly nine of ten numbers reached the backend exactly with the US and British voices, about six of ten with the Indian voices, and three Indian voices (Aashi, Ananya, Kavya) were the hardest for both models. In the wrong numbers we read, both models swapped letters that sound alike on a phone line (P for B, T for D, D for 0) or dropped a character.
+**How to read it.** The split of the second round by accent did not come back with new numbers and new voices: with the US and British voices the two models are about equal, and with the Indian voices too. The accent of the caller changes how often a number comes through at all, for both models alike: nearly nine of ten numbers reached the backend exactly with the US and British voices, about six of ten with the Indian voices, and three Indian voices (Aashi, Ananya, Kavya) were the hardest for both models. In the wrong numbers we read, both models swapped letters that sound alike on a phone line (P for B, T for D, D for 0) or dropped a character.
 
 In 17 of the 160 pairs with an Indian voice and 4 of the 200 with a US or British voice, at least one model did not call the function. Mostly it asked the caller to spell or confirm the number, often saying that it had heard fewer than eight characters; the caller of the test does not answer, so the number never reached the backend. Two calls of gpt-live-1.1 did not ask: in one it said it was still pulling the order up; in the other, with an Indian voice, it told the caller "I see the order, and it shipped yesterday. It's currently in transit, moving between carrier facilities." without calling the function, a status that our backend never returned. Counted over all pairs, with a call that did not reach the function counted as wrong, the numbers are 173 and 171 of 200 with the US and British voices and 87 and 86 of 160 with the Indian voices: the same picture.
 
@@ -950,7 +950,7 @@ In 17 of the 160 pairs with an Indian voice and 4 of the 200 with a US or Britis
 
 **Measure.** A call is right when the desk ends with exactly one appointment, at the time the caller changed to; sign test. Unlike the second round, this comparison looks only at the desk at the end: there are too many ways to say a time in 8 languages for a rule to judge them all. Whether the model said the new time in digits after the change is reported without a test.
 
-**Result: not confirmed.** Of 160 pairs, the desk was right at the end in 153 calls of gpt-live-1 and 148 of gpt-live-1.1; only gpt-live-1 was right in 12 pairs and only gpt-live-1.1 in 7, p = 0.36.
+**Result: about equal.** Of 160 pairs, the desk was right at the end in 153 calls of gpt-live-1 and 148 of gpt-live-1.1; only gpt-live-1 was right in 12 pairs and only gpt-live-1.1 in 7, p = 0.36.
 
 | Caller's language | gpt-live-1: desk right at the end | gpt-live-1.1: desk right at the end | Only gpt-live-1 | Only gpt-live-1.1 |
 |---|---|---|---|---|
@@ -965,7 +965,7 @@ In 17 of the 160 pairs with an Indian voice and 4 of the 200 with a US or Britis
 | **All** | 153 of 160 | 148 of 160 | 12 | 7 |
 | New time said in digits after the change | 113 of 160 | 80 of 160 | 55 | 22 |
 
-**How to read it.** Even on a telephone line and in another language, both models left the desk right in more than nine of ten calls; the numbers lean towards gpt-live-1, as in the second round, without reaching the threshold. Where the desk ended wrong it still held the first time in most calls: the change, made while the desk was still booking, did not reach it. In 2 calls of gpt-live-1 and 4 of gpt-live-1.1 it held no appointment at all. By language the two models trade places: Japanese went to gpt-live-1.1, Korean, Mandarin and Italian slightly to gpt-live-1 (reported without a test).
+**How to read it.** Even on a telephone line and in another language, both models left the desk right in more than nine of ten calls. The row is about equal (p = 0.36): gpt-live-1 was right in 5 more calls, but the pairs that only one model got right split 12 to 7, within the range of chance. In the second round the task came out 159 against 154, its pairs with one model right 6 to 1, more one-sided, and counts as gpt-live-1 slightly ahead (p = 0.12). Both rounds point towards gpt-live-1; neither is significant. Where the desk ended wrong it still held the first time in most calls: the change, made while the desk was still booking, did not reach it. In 2 calls of gpt-live-1 and 4 of gpt-live-1.1 it held no appointment at all. By language the two models trade places by a few calls each (reported without a test): Japanese to gpt-live-1.1; Korean, Mandarin and Italian to gpt-live-1.
 
 The row "new time said in digits" measures how the transcript writes the time, not whether the model said it. In the calls we read, gpt-live-1.1 said the new time as well, but its transcript spelled it in words where gpt-live-1 wrote digits: "jeudi à onze heures quinze" against "jeudi à 11h15", "às dezesseis e quarenta e cinco" against "às 16:45", "十点三十分" against "10点30分". If your application reads times or numbers from the transcript, check what gpt-live-1.1 writes before you switch.
 
@@ -981,7 +981,7 @@ In the second round, with the clinic prompt in the recommended structure, both m
 
 **Measure.** Accent: Azure Speech pronunciation assessment, accuracy score (0 to 100) against the model's own transcript, of the answer in the other language after the English question minus that of the answer with nothing before it. Below 0 means that the English before it left an accent in that language. Each language × voice × repetition is a unit, and the changes of the two models in a unit form a pair; Wilcoxon signed-rank test. Voice: in the same calls, the similarity of each answer in the other language with the model's English voice print for that voice (the mean speaker embedding of all its English answers in this stage), from 0 to 1, higher meaning closer to its English voice; paired and tested the same way.
 
-**Result: accent not confirmed; voice not confirmed.** In the 97 units in which both answers of both models were in that language and scored, the change after English was +0.6 points for gpt-live-1 and +1.4 for gpt-live-1.1, p = 0.71. The similarity to the model's own English voice (112 units) was 0.743 for gpt-live-1 and 0.746 for gpt-live-1.1, p = 0.49. For reference: the English answers against their own print were at 0.937 and 0.934, and the prints of marin and cedar against each other at 0.376 and 0.368.
+**Result: accent, about equal; voice, about equal.** In the 97 units in which both answers of both models were in that language and scored, the change after English was +0.6 points for gpt-live-1 and +1.4 for gpt-live-1.1, p = 0.71. The similarity to the model's own English voice (112 units) was 0.743 for gpt-live-1 and 0.746 for gpt-live-1.1, p = 0.49. For reference: the English answers against their own print were at 0.937 and 0.934, and the prints of marin and cedar against each other at 0.376 and 0.368.
 
 | Language | gpt-live-1: answers in that language, direct · after English | gpt-live-1.1: answers in that language, direct · after English | gpt-live-1: accuracy, direct | gpt-live-1.1: accuracy, direct | gpt-live-1: change after English, points | gpt-live-1.1: change after English, points | Units with both changes | gpt-live-1: similarity to its English voice | gpt-live-1.1: similarity to its English voice | Units with both similarities |
 |---|---|---|---|---|---|---|---|---|---|---|
@@ -1014,12 +1014,12 @@ The 6 planned comparisons, tested by [`scripts/claims3_evidence.py`](../scripts/
 
 | What is compared | gpt-live-1 | gpt-live-1.1 | Pairs that count, of the pairs planned | Test | p | Holds when the 6 rows are corrected together (Holm) | Verdict |
 |---|---|---|---|---|---|---|---|
-| A fixed reply language: calls whose reply is in the language the instruction names | 225 of 240 | 224 of 240 | 240 of 240 | sign test | 1 | no | not confirmed |
-| Order number of eight letters and digits, US and British English voices: calls in which the backend's function got exactly that number | 172 of 196 | 170 of 196 | 196 of 200 | sign test | 0.82 | no | not confirmed |
-| Order number of eight letters and digits, Indian English voices: calls in which the backend's function got exactly that number | 84 of 143 | 83 of 143 | 143 of 160 | sign test | 1 | no | not confirmed |
-| Appointment booked and then changed by a caller speaking another language: calls that end with exactly that appointment | 153 of 160 | 148 of 160 | 160 of 160 | sign test | 0.36 | no | not confirmed |
-| Answer in the other language after an English question, against the same answer with nothing before it: change of the pronunciation accuracy score, mean | +0.6 points | +1.4 points | 97 of 112 | Wilcoxon signed-rank test | 0.71 | no | not confirmed |
-| Answers in the other language against the model's English voice print: similarity of the speaker embeddings, mean | 0.743 | 0.746 | 112 of 112 | Wilcoxon signed-rank test | 0.49 | no | not confirmed |
+| A fixed reply language: calls whose reply is in the language the instruction names | 225 of 240 | 224 of 240 | 240 of 240 | sign test | 1 | no | about equal |
+| Order number of eight letters and digits, US and British English voices: calls in which the backend's function got exactly that number | 172 of 196 | 170 of 196 | 196 of 200 | sign test | 0.82 | no | about equal |
+| Order number of eight letters and digits, Indian English voices: calls in which the backend's function got exactly that number | 84 of 143 | 83 of 143 | 143 of 160 | sign test | 1 | no | about equal |
+| Appointment booked and then changed by a caller speaking another language: calls that end with exactly that appointment | 153 of 160 | 148 of 160 | 160 of 160 | sign test | 0.36 | no | about equal |
+| Answer in the other language after an English question, against the same answer with nothing before it: change of the pronunciation accuracy score, mean | +0.6 points | +1.4 points | 97 of 112 | Wilcoxon signed-rank test | 0.71 | no | about equal |
+| Answers in the other language against the model's English voice print: similarity of the speaker embeddings, mean | 0.743 | 0.746 | 112 of 112 | Wilcoxon signed-rank test | 0.49 | no | about equal |
 
 | Stage | Foundry resource | Calls, both models | Billed seconds | Allowance of the plan, billed seconds | USD at 0.05 per minute | First call started (UTC) | Last call ended (UTC) |
 |---|---|---|---|---|---|---|---|
