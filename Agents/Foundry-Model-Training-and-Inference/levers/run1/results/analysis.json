@@ -1,0 +1,209 @@
+{
+ "cost": {
+  "billedInterval": 8.98,
+  "upper": 28.03
+ },
+ "load": {
+  "t1-a100": {
+   "1": {
+    "streams": 1,
+    "requests": 5,
+    "answered": 5,
+    "notAnswered": {},
+    "perRequestTokensPerSecondMedian": 49.66,
+    "perRequestTokensPerSecondP10": 47.52,
+    "firstTokenSecondsMedian": 0.81,
+    "firstTokenSecondsP90": 0.82,
+    "firstTokenSecondsMax": 0.82,
+    "outputTokensPerSecondAllStreams": 45.9,
+    "usdPerMillionOutputTokens": 23.89
+   },
+   "8": {
+    "streams": 8,
+    "requests": 38,
+    "answered": 38,
+    "notAnswered": {},
+    "perRequestTokensPerSecondMedian": 44.56,
+    "perRequestTokensPerSecondP10": 43.07,
+    "firstTokenSecondsMedian": 0.91,
+    "firstTokenSecondsP90": 1.8,
+    "firstTokenSecondsMax": 19.724,
+    "outputTokensPerSecondAllStreams": 311.8,
+    "usdPerMillionOutputTokens": 3.52
+   },
+   "32": {
+    "streams": 32,
+    "requests": 100,
+    "answered": 100,
+    "notAnswered": {},
+    "perRequestTokensPerSecondMedian": 31.73,
+    "perRequestTokensPerSecondP10": 30.14,
+    "firstTokenSecondsMedian": 1.0,
+    "firstTokenSecondsP90": 1.52,
+    "firstTokenSecondsMax": 5.515,
+    "outputTokensPerSecondAllStreams": 950.3,
+    "usdPerMillionOutputTokens": 1.15
+   },
+   "64": {
+    "streams": 64,
+    "requests": 162,
+    "answered": 162,
+    "notAnswered": {},
+    "perRequestTokensPerSecondMedian": 25.7,
+    "perRequestTokensPerSecondP10": 24.6,
+    "firstTokenSecondsMedian": 1.79,
+    "firstTokenSecondsP90": 22.11,
+    "firstTokenSecondsMax": 24.671,
+    "outputTokensPerSecondAllStreams": 1203.9,
+    "usdPerMillionOutputTokens": 0.91
+   },
+   "128": {
+    "streams": 128,
+    "requests": 226,
+    "answered": 226,
+    "notAnswered": {},
+    "perRequestTokensPerSecondMedian": 25.63,
+    "perRequestTokensPerSecondP10": 24.57,
+    "firstTokenSecondsMedian": 26.07,
+    "firstTokenSecondsP90": 47.99,
+    "firstTokenSecondsMax": 53.721,
+    "outputTokensPerSecondAllStreams": 1204.1,
+    "usdPerMillionOutputTokens": 0.91
+   }
+  },
+  "t1-h100": {
+   "1": {
+    "streams": 1,
+    "requests": 5,
+    "answered": 5,
+    "notAnswered": {},
+    "perRequestTokensPerSecondMedian": 49.09,
+    "perRequestTokensPerSecondP10": 49.09,
+    "firstTokenSecondsMedian": 0.87,
+    "firstTokenSecondsP90": 0.89,
+    "firstTokenSecondsMax": 0.894,
+    "outputTokensPerSecondAllStreams": 45.6,
+    "usdPerMillionOutputTokens": 48.17
+   },
+   "8": {
+    "streams": 8,
+    "requests": 38,
+    "answered": 38,
+    "notAnswered": {},
+    "perRequestTokensPerSecondMedian": 46.42,
+    "perRequestTokensPerSecondP10": 46.21,
+    "firstTokenSecondsMedian": 0.92,
+    "firstTokenSecondsP90": 1.88,
+    "firstTokenSecondsMax": 10.037,
+    "outputTokensPerSecondAllStreams": 325.2,
+    "usdPerMillionOutputTokens": 6.76
+   },
+   "32": {
+    "streams": 32,
+    "requests": 127,
+    "answered": 127,
+    "notAnswered": {},
+    "perRequestTokensPerSecondMedian": 40.33,
+    "perRequestTokensPerSecondP10": 40.13,
+    "firstTokenSecondsMedian": 0.94,
+    "firstTokenSecondsP90": 1.1,
+    "firstTokenSecondsMax": 16.971,
+    "outputTokensPerSecondAllStreams": 1198.4,
+    "usdPerMillionOutputTokens": 1.83
+   },
+   "64": {
+    "streams": 64,
+    "requests": 254,
+    "answered": 254,
+    "notAnswered": {},
+    "perRequestTokensPerSecondMedian": 33.97,
+    "perRequestTokensPerSecondP10": 33.46,
+    "firstTokenSecondsMedian": 1.17,
+    "firstTokenSecondsP90": 1.31,
+    "firstTokenSecondsMax": 15.714,
+    "outputTokensPerSecondAllStreams": 1991.6,
+    "usdPerMillionOutputTokens": 1.1
+   },
+   "128": {
+    "streams": 128,
+    "requests": 309,
+    "answered": 309,
+    "notAnswered": {},
+    "perRequestTokensPerSecondMedian": 30.22,
+    "perRequestTokensPerSecondP10": 29.95,
+    "firstTokenSecondsMedian": 1.45,
+    "firstTokenSecondsP90": 21.16,
+    "firstTokenSecondsMax": 21.285,
+    "outputTokensPerSecondAllStreams": 2622.1,
+    "usdPerMillionOutputTokens": 0.84
+   }
+  },
+  "t1-h200": {
+   "1": {
+    "streams": 1,
+    "requests": 11,
+    "answered": 11,
+    "notAnswered": {},
+    "perRequestTokensPerSecondMedian": 138.36,
+    "perRequestTokensPerSecondP10": 136.37,
+    "firstTokenSecondsMedian": 1.66,
+    "firstTokenSecondsP90": 1.73,
+    "firstTokenSecondsMax": 1.885,
+    "outputTokensPerSecondAllStreams": 100.0,
+    "usdPerMillionOutputTokens": 25.28
+   },
+   "8": {
+    "streams": 8,
+    "requests": 78,
+    "answered": 78,
+    "notAnswered": {},
+    "perRequestTokensPerSecondMedian": 124.75,
+    "perRequestTokensPerSecondP10": 118.54,
+    "firstTokenSecondsMedian": 1.66,
+    "firstTokenSecondsP90": 1.76,
+    "firstTokenSecondsMax": 16.938,
+    "outputTokensPerSecondAllStreams": 740.1,
+    "usdPerMillionOutputTokens": 3.42
+   },
+   "32": {
+    "streams": 32,
+    "requests": 247,
+    "answered": 247,
+    "notAnswered": {},
+    "perRequestTokensPerSecondMedian": 95.7,
+    "perRequestTokensPerSecondP10": 87.09,
+    "firstTokenSecondsMedian": 1.04,
+    "firstTokenSecondsP90": 1.82,
+    "firstTokenSecondsMax": 25.529,
+    "outputTokensPerSecondAllStreams": 2243.9,
+    "usdPerMillionOutputTokens": 1.13
+   },
+   "64": {
+    "streams": 64,
+    "requests": 417,
+    "answered": 417,
+    "notAnswered": {},
+    "perRequestTokensPerSecondMedian": 70.09,
+    "perRequestTokensPerSecondP10": 64.37,
+    "firstTokenSecondsMedian": 1.09,
+    "firstTokenSecondsP90": 1.76,
+    "firstTokenSecondsMax": 25.116,
+    "outputTokensPerSecondAllStreams": 3619.7,
+    "usdPerMillionOutputTokens": 0.7
+   },
+   "128": {
+    "streams": 128,
+    "requests": 506,
+    "answered": 506,
+    "notAnswered": {},
+    "perRequestTokensPerSecondMedian": 39.03,
+    "perRequestTokensPerSecondP10": 36.41,
+    "firstTokenSecondsMedian": 1.13,
+    "firstTokenSecondsP90": 2.04,
+    "firstTokenSecondsMax": 17.344,
+    "outputTokensPerSecondAllStreams": 4489.6,
+    "usdPerMillionOutputTokens": 0.56
+   }
+  }
+ }
+}

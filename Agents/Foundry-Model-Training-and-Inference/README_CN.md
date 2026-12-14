@@ -4,21 +4,22 @@
 [![训练](https://img.shields.io/badge/%E8%AE%AD%E7%BB%83-Managed%20Training%20%2B%20Programmed%20Training%20%C2%B7%20SFT-0078D4)](#managed-training-和-programmed-training)
 [![推理](https://img.shields.io/badge/%E6%8E%A8%E7%90%86-Managed%20compute%20%C2%B7%20LoRA%20%E9%80%82%E9%85%8D%E5%99%A8%EF%BC%88%E9%A2%84%E8%A7%88%EF%BC%89-0078D4)](#实现效果)
 [![部署](https://img.shields.io/badge/%E9%83%A8%E7%BD%B2-Bicep%20%2B%20Python-0078D4)](#操作步骤)
-[![离线测试](https://img.shields.io/badge/%E7%A6%BB%E7%BA%BF%E6%B5%8B%E8%AF%95-43%20%E9%A1%B9%20unittest-0078D4)](docs/TESTING_CN.md)
+[![离线测试](https://img.shields.io/badge/%E7%A6%BB%E7%BA%BF%E6%B5%8B%E8%AF%95-48%20%E9%A1%B9%20unittest-0078D4)](docs/TESTING_CN.md)
 
 作者：魏新宇 · [English](README.md)
 
 ## 目的
 
-想让开放权重的模型按自己的格式作答，团队通常要准备两次 GPU：一次用来微调，一次用来部署。这次测试要验证，对 **Qwen3.8-27B**（预览），Microsoft Foundry 能不能把这两件事都接过去：用 **Managed Training**（托管训练）或 **Programmed Training**（预览）训练出 LoRA 适配器，再部署到 **Managed compute**（托管计算）上调用。两种训练方式用同一份数据各跑了一遍，要回答四个问题；后来又测了这个模型的几个部署模板，回答第五个：
+想让开放权重的模型按自己的格式作答，团队通常要准备两次 GPU：一次用来微调，一次用来部署。这次测试要验证，对 **Qwen3.8-27B**（预览），Microsoft Foundry 能不能把这两件事都接过去：用 **Managed Training**（托管训练）或 **Programmed Training**（预览）训练出 LoRA 适配器，再部署到 **Managed compute**（托管计算）上调用。两种训练方式用同一份数据各跑了一遍，要回答四个问题；后来又测了这个模型的部署模板，回答第五和第六个：
 
 1. Qwen3.8-27B 能不能部署到 Managed compute？要几块 GPU，多久能用？
 2. 两种训练方式能不能训练出适配器？训练有没有效果？
 3. 适配器能不能挂到同一组 GPU 上，用自己的名称调用？
 4. 适配器改变了模型回答的什么？
 5. Managed compute 上的部署能不能打开推测解码（speculative decoding），比如多 token 预测（MTP）？打开之后有多快？
+6. 在负载下，什么能让部署更快、快多少：更多并发请求、两块 GPU 或两个实例、已缓存的提示词开头、FP8 权重？
 
-五个问题的答案在[实现效果](#实现效果)。两种训练方式的区别，包括各自支持的模型、训练的价格和区域、两者都部署到的 Managed compute（区域、Data Zone、价格和折扣），以及能部署哪些适配器，在 [Managed Training 和 Programmed Training](#managed-training-和-programmed-training)。要在自己的订阅里复现，按[操作步骤](#操作步骤)做。
+六个问题的答案在[实现效果](#实现效果)。两种训练方式的区别，包括各自支持的模型、训练的价格和区域、两者都部署到的 Managed compute（区域、Data Zone、价格和折扣），以及能部署哪些适配器，在 [Managed Training 和 Programmed Training](#managed-training-和-programmed-training)。要在自己的订阅里复现，按[操作步骤](#操作步骤)做。
 
 <img src="images/architecture-zh.png" width="900" alt="架构图，从左到右的流程，编号是操作步骤的序号。2 你的数据：由你提供 JSONL 格式的对话样例，例如 GSM8K 示例，由 infra/up.py 上传到 Microsoft Foundry。3 训练，两种方式任选其一：A，Managed Training，你在 Foundry 门户提交一个任务，由 Foundry 运行整个任务；B，Programmed Training（预览），由 Python 循环 programmed_training_sft.py 发出每一步。训练用的 GPU 由 Microsoft 提供，按训练 token 计费。两种方式的产出都是列在项目里的 LoRA 适配器。4 用 infra/up.py --deploy 部署到 Managed compute：目标部署在一个实例的 2 块 H100 80 GB GPU 上运行基础模型 Qwen3.8-27B，适配器部署挂在同一组 GPU 上，最多 8 个，不增加 GPU；目标部署存在期间按 GPU 小时计费，目录价每小时 15.82 美元。6 你的应用把请求发到同一个端点，model 字段选择基础模型或适配器；examples/chat.py 是一个最小的客户端。7 infra/down.py 先删适配器部署，再删目标部署，GPU 计费随即停止。">
 
@@ -28,15 +29,16 @@
 
 ## 实现效果
 
-按工作的先后顺序，五个结果：
+按工作的先后顺序，六个结果：
 
 1. [Qwen3.8-27B 部署到 Managed compute](#结果-1qwen38-27b-部署到-managed-compute)：一个实例、2 × H100 80 GB，请求发出 21 分钟后 `Succeeded`。
 2. [两种训练方式都训练出了适配器，损失在下降](#结果-2两种训练方式都训练出了适配器损失在下降)：验证损失用 Managed Training 从 0.91 降到 0.52，用 Programmed Training 从 0.91 降到 0.41。
 3. [适配器部署在同一组 GPU 上](#结果-3适配器部署在同一组-gpu-上)：每个适配器部署第一次测试用了 64 秒，第二次 78 秒，不增加 GPU。
 4. [适配器改变的是回答方式，不是答对率](#结果-4适配器改变的是回答方式不是答对率)：回答变短，换成训练数据的格式；答对行数的差别在随机波动范围内。
 5. [推测解码（MTP）由部署模板决定](#结果-5推测解码mtp由部署模板决定)：请求里没有开关。三个单 GPU 模板里，带 MTP 的 H200 模板每秒流式生成 139 个 token，是不带推测解码的 H100 模板的 2.8 倍；带 MTP 的 A100 模板和 H100 模板一样快，价格只有一半。
+6. [速度取决于选的模板和发的流量](#结果-6速度取决于选的模板和发的流量)：在一块 H100 上，128 路并发的总吞吐是 1 个请求时的 57 倍；2 × H100 模板（张量并行 2）让每个回答快 1.7 倍；已缓存的提示词开头让首 token 快 2.9 倍；FP8 权重让一个 27B 模型快 1.7 倍。每个手段属于三层之一：服务端默认值、模板设置、你的客户端代码；请求本身能设置的只有 `prompt_cache_key`。
 
-数据来源：结果 1 到 4 来自 2026 年 11 月 22、23 日在 East US 2 做的两次测试，各用一个 Foundry 账户，都用本仓库的 GSM8K 示例数据。适配器 A 是第一次测试里用 Managed Training 训练的，适配器 B 是第二次测试里用 Programmed Training 训练的。测试环境、方法、完整表格和局限见 [`docs/RESULTS_CN.md`](docs/RESULTS_CN.md)。2026 年 11 月 24 日，又在一个新资源组里把下面[操作步骤](#操作步骤)里编号的七步从头到尾执行了一遍，两种训练各重新做一次，两个适配器挂在同一个目标部署上；各项数字见[按操作步骤完整运行一遍](docs/RESULTS_CN.md#按操作步骤完整运行一遍)，本页的门户截图也来自那次端到端运行。结果 5 来自 `infra/compare_templates.py` 在 East US 2 的两次运行，分别在 2026 年 12 月 3 日和 4 日；方法和全部数字见[部署模板与推测解码](docs/RESULTS_CN.md#部署模板与推测解码)。
+数据来源：结果 1 到 4 来自 2026 年 11 月 22、23 日在 East US 2 做的两次测试，各用一个 Foundry 账户，都用本仓库的 GSM8K 示例数据。适配器 A 是第一次测试里用 Managed Training 训练的，适配器 B 是第二次测试里用 Programmed Training 训练的。测试环境、方法、完整表格和局限见 [`docs/RESULTS_CN.md`](docs/RESULTS_CN.md)。2026 年 11 月 24 日，又在一个新资源组里把下面[操作步骤](#操作步骤)里编号的七步从头到尾执行了一遍，两种训练各重新做一次，两个适配器挂在同一个目标部署上；各项数字见[按操作步骤完整运行一遍](docs/RESULTS_CN.md#按操作步骤完整运行一遍)，本页的门户截图也来自那次端到端运行。结果 5 来自 `infra/compare_templates.py` 在 East US 2 的两次运行，分别在 2026 年 12 月 3 日和 4 日；方法和全部数字见[部署模板与推测解码](docs/RESULTS_CN.md#部署模板与推测解码)。结果 6 来自 2026 年 12 月 4 日用 [`levers/`](levers/) 里的脚本在 East US 2 做的两轮测试，用的是第一次测试的账户；方法和全部数字见[提速手段](docs/RESULTS_CN.md#提速手段)。
 
 ### 结果 1：Qwen3.8-27B 部署到 Managed compute
 
@@ -185,9 +187,36 @@ In 2 hours, they completed 162*2=<<162*2=324>>324 math questions.
 - **带 MTP 的 A100 模板和不带的 H100 模板一样快，价格只有一半**：每秒 49.4 和 49.7 个 token，对 49.1 和 49.2 个；每小时 3.95 美元，对 7.91 美元。
 - **用了 MTP，速度随提示词变化。** 在 H200 模板上，两次运行里中文提示词每秒 126.8 和 125.6 个 token，英文代码提示词每秒 143.6 和 143.4 个；在 H100 模板上，三条提示词都在 49.0 到 49.2 之间。提出的 token 要被模型确认才算数，确认的比例和文本有关。这两次运行没有读取接受率，所以请用自己的提示词测。
 - **两次运行的结果一致。** 一次一个请求的中位数最多相差 0.6%，同时发 8 个请求的中位数最多相差 3.3%。
-- **带 MTP 的两个模板不如 H100 模板平稳。** 第 1 次运行里，A100 模板有一个请求每秒只有 24.1 个 token，是其他请求的一半，同时发的 16 个请求里有 1 个返回 HTTP 500。第 2 次运行的请求全部得到了回答，但 A100 模板上有一个请求等了 17.2 秒才收到第一个 token。两次运行合计，两个 MTP 模板上得到回答的 99 个请求里，有 4 个等第一个 token 超过 3 秒；H100 模板的 50 个请求没有一个超过 1 秒。原因都没有查。
+- **带 MTP 的两个模板不如 H100 模板平稳。** 第 1 次运行里，A100 模板有一个请求每秒只有 24.1 个 token，是其他请求的一半，同时发的 16 个请求里有 1 个返回 HTTP 500。第 2 次运行的请求全部得到了回答，但 A100 模板上有一个请求等了 17.2 秒才收到第一个 token。两次运行合计，两个 MTP 模板上得到回答的 99 个请求里，有 4 个等第一个 token 超过 3 秒；H100 模板的 50 个请求没有一个超过 1 秒。原因都没有查。在持续负载下，H100 模板也出现了这样的长等待，见[结果 6](#结果-6速度取决于选的模板和发的流量)。
 
 局限：这是模板之间的对比，不是单独对比 MTP。这个模型没有哪两个模板只差推测解码这一项；被测的三个模板，GPU 不同，服务端的其他设置也有不同，见 [`docs/RESULTS_CN.md`](docs/RESULTS_CN.md#部署模板与推测解码)。只有一个测试客户端、三条提示词，每个部署 9 个加 16 个请求，最多 8 路并发；没有比较不同模板回答的文本。结果 1 到 4 的目标部署不在这次对比里：它用的是 LoRA 模板，2 × H100，模型版本 3，运行时镜像也更旧，所以它的基础模型每秒 72.5 个 token 这个数不能和这里直接比。
+
+### 结果 6：速度取决于选的模板和发的流量
+
+结果 5 是一次一个请求地比较模板。2026 年 12 月 4 日又做了两轮测试，看部署在负载下能服务多快、什么能改变它。每组对比只改一项，其余不变：并发请求数、一份模型分在两块 GPU 上（张量并行 2，TP2）、第二个实例、已经缓存的提示词开头、`prompt_cache_key`、用 FP8 权重替换 BF16，以及回答正在流式输出时来了一个长提示词。模型是 Qwen3.8-27B 版本 7，有两个例外：Qwen3.8-27B 没有 FP8 模板，所以 FP8 这组对比用的是 Qwen3.6-27B；适配器跑在版本 3 上，与结果 1 到 4 相同。Learn 讲 [Managed compute 生产负载](https://learn.microsoft.com/en-us/azure/foundry/concepts/scale-managed-compute)的页面写明：前缀缓存只在单个实例上（instance-local），`prompt_cache_key` 是给共享前缀的请求用的路由亲和提示；其余设置都是模板记录里的字段，模板里没有写的那一项按服务端默认值运行。所以每个手段都属于三层之一：服务端默认值；模板设置；你的客户端代码，部署时选模型、模板和实例数，每个请求可以带 `prompt_cache_key`。要改模板里的设置，只能换一个模板部署。脚本按运行时的样子放在 [`levers/`](levers/)，旁边是它们写出的结果文件；方法和全部表格见[提速手段](docs/RESULTS_CN.md#提速手段)。
+
+| 提速手段 | 改了什么 | 结果 | 属于哪一层：服务端默认、模板还是客户端 |
+|---|---|---|---|
+| 更多并发请求（批处理） | H100 模板上从 1 路并发加到 128 路 | 总吞吐每秒 46 → 2,622 个 token（57 倍）；单个回答 49.1 → 30.2（慢 1.6 倍） | 服务端默认：vLLM 始终在批处理；负载就是你发的流量 |
+| 张量并行 2（TP2） | 1 × H100 模板 → 2 × H100 模板，一份模型分在两块 GPU 上 | 单个回答每秒 49.1 → 85.5 个 token（1.7 倍）；128 路并发时总吞吐 2,622 → 5,299（2.0 倍），每小时价格是 2 倍 | 模板 |
+| 第二个实例 | H100 模板从 1 个实例加到 2 个，32 路并发 | 能同时服务更多请求，单个回答不变快。32 路并发时一块 H100 还没满（首 token 0.9 秒），所以第二个实例只多了 9%：总吞吐每秒 1,198 → 1,308 个 token，单个回答 40.3 → 44.3。一个实例满载后，两个实例预计能服务两倍的请求，这一点没有测 | 客户端：部署的实例数 |
+| 前缀缓存 | H100 模板，同样 33K token 开头：第一个请求 → 后三个 | 首 token 4.6 → 1.6 秒（快 2.9 倍） | 服务端默认，开着；H100 模板也写了这一项，A100 和 H200 模板没写、按默认值 |
+| `prompt_cache_key` | 后续请求不带 → 带这个键；2 个实例，16 个后台请求 | 命中缓存的后续请求：10 → 25，共 25 个（2.5 倍） | 客户端：请求里的字段；读它的路由是服务端默认 |
+| FP8 权重 | Qwen3.6-27B：一块 H100 上 BF16 模板 → FP8 模板 | 单个回答每秒 49.1 → 82.6 个 token（1.7 倍）；128 路并发时首 token p90 20.7 → 1.4 秒 | 客户端：选 FP8 版本的模型，它自带模板 |
+| TP2 处理长提示词 | 1 × H100 → 2 × H100：16 个回答正在流式输出时，来了一个 105K token 的提示词 | 它的首 token 13.9 → 8.7 秒（快 1.6 倍）；正在输出的回答最长停顿 1.89 → 0.76 秒（短 2.5 倍） | 模板 |
+| 负载下的 MTP（结果 5） | H100 模板 → 带 MTP（2 个草稿 token）的 H200 模板 | 1 个请求时单个回答快 2.8 倍（49.1 → 138.4），128 路并发时快 1.3 倍（30.2 → 39.0） | 模板 |
+
+怎么看：
+
+- **负载一上来，模板的排序就变了。** 一次一个请求时，带 MTP 的 H200 模板单个回答的速度是 H100 模板的 2.8 倍；128 路并发时只有 1.3 倍。从 8 路并发起，它按目录价每百万输出 token 的成本也最低：128 路时 0.56 美元，H100 模板 0.84 美元，A100 模板 0.91 美元。比较模板要用你预计的并发量。
+- **TP2 让每个回答都变快；第二个实例能同时服务更多请求，单个回答不变快。** 2 × H100 模板把一份模型分在两块 GPU 上，每生成一个 token，每块 GPU 只读一半权重：单个请求和 32 路并发时，每个回答都快 1.7 倍；128 路并发时首 token（p90）1.4 秒，一块 H100 是 21.2 秒。第二个实例是另一份完整的模型，有自己的 GPU：它接走一个实例忙不过来、只能排队的请求。同样两块 H100、32 路并发，TP2 的总吞吐是每秒 1,965 个 token，1 × H100 模板开两个实例是 1,308。32 路时一块 H100 还没满（首 token 0.9 秒），所以把请求分成 16 + 16，单个回答只从每秒 40.3 个 token 快到 44.3 个，总量多 9%：解码的每一步不管服务几个请求都要读一遍全部权重（这是我们的推断）。一个实例满载后，两个实例预计能服务两倍的请求；两个实例上的 128 路并发没有测。
+- **已缓存的提示词开头（服务端默认开着）：首 token 快 2.9 倍，但只在存着它的那个实例上。** 同样约 33K token 的开头，H100 模板上首 token 从 4.6 秒降到 1.6 秒；长度相同、开头不同的对照请求仍是 4.6 秒。两个实例、16 个后台请求时，25 个后续请求里只有 10 个命中了缓存；带上 `prompt_cache_key` 后，25 个里命中 25 个。
+- **FP8 权重：快 1.7 倍，50 道题的得分一样。** 一块 H100 上，Qwen3.6-27B 的 FP8 版本每秒 82.6 个 token，BF16 版本 49.1 个；128 路并发时首 token（p90）1.4 秒，BF16 是 20.7 秒。GSM8K 50 道题，FP8 答对 40 道，BF16 答对 39 道，50 道里有 49 道的判定相同。128 路时的提升有一部分可能来自 FP8 模板的其他设置（同时处理的序列上限是 512，不是 256）。换成 FP8 之前，请用你自己的评测集测：50 道题样本太小。
+- **长提示词会让正在输出的回答停顿。** 读入一个约 105K token 的提示词时，正在流式输出的 16 个回答最长停顿 1.89 秒（一块 H100）和 0.76 秒（TP2），速度分别慢 1.9 倍和 1.8 倍。两个模板都开着分块预填充（chunked prefill）。不想让长文档拖慢在线对话，可以用 TP2（每小时价格翻倍），或者把两类流量分到不同部署上，后者没有测。
+- **模板卡片上看不出来的事。** 模板设置的请求超时是 90 秒，但一个流式回答跑了 267.7 秒、一个非流式回答跑了 170.5 秒，都返回 HTTP 200。模型卡推荐的 `top_k` 会返回 HTTP 400 `unrecognized_request_argument`。用模型卡的采样设置，两个 MTP 模板的速度降到 `temperature` 0 时的 0.90 到 0.97 倍，H100 模板降到 0.99 倍。JSON schema 输出和工具调用各测 5 个请求，全部正确。
+- **适配器和所在部署共享速度。** LoRA 模板（2 × H100，模型版本 3）上，8 路并发只发给基础模型时每路每秒 66.5 个 token；分给基础模型和两个适配器时，每路 48.8 到 49.1 个。
+
+局限：每组对比只在 2026 年 12 月 4 日跑了一次，在 East US 2，测试客户端只有一个，在 Japan East；除非另有说明，每个模板一个实例。被比较的模板之间不只差那一项：1 × H100 模板把同时处理的序列上限设为 256，2 × H100 模板没有设这个上限；在 H100 上，FP8 模板允许 512 个序列、每步最多批处理 16,384 个 token；在 A100 上，两个 Qwen3.6-27B 模板只差运行时镜像的修订号。没有测的：在同一个模板上开关 MTP、KV 缓存量化或分块预填充，因为没有哪两个模板只差其中一项，请求也改不了它们；MI300X 上 AMD 的算子（没有配额）；每个实例超过 2 块 GPU、超过 2 个实例；2 个实例上的 128 路并发。第二轮的三个 H200 部署 40 分钟内都没离开 `Creating`，所以采样设置和 FP8 对比没有 H200 的结果。
 
 ### 耗时与费用
 
@@ -215,6 +244,8 @@ In 2 hours, they completed 162*2=<<162*2=324>>324 math questions.
 端到端运行时，目标部署在请求发出 22 分钟后变为 `Succeeded`，68 秒后的第一次调用直接得到了回答；两个适配器部署分别用了 68 秒和 338 秒，`down.py` 删除全部三个部署用了 5.5 分钟。按目录价，整次运行的费用是 7.21 到 13.83 美元：两次训练，加上目标部署的时长，从 `Succeeded` 到发出删除请求是 21.5 分钟，从发出创建请求到删除完成是 46.6 分钟。每一步的用时和费用见[按操作步骤完整运行一遍](docs/RESULTS_CN.md#按操作步骤完整运行一遍)。
 
 结果 5 的模板对比，从第一个创建请求被接受到最后一个部署删完，第 1 次用了 26.2 分钟，第 2 次用了 26.1 分钟。六个部署里，到 `Succeeded` 用了 14.0 到 19.8 分钟，测量用了 1.3 到 3.1 分钟，删除用了 1.4 到 5.2 分钟。按目录价，一次运行的费用是 0.75 和 0.76 美元（每个部署从 `Succeeded` 算到发出删除请求），或者 8.56 和 7.91 美元（每个部署从创建请求被接受算到删完）；没有核对账单。
+
+结果 6 的两轮测试，从开始到结束分别用了 41 分钟（5 个部署）和 102 分钟（12 个部署，其中 3 个没有到 `Succeeded`）。有记录的 13 个部署到 `Succeeded` 用了 13.0 到 27.6 分钟。按目录价，第一轮的费用是 8.98 美元（每个部署从 `Succeeded` 算到发出删除请求），或者 28.03 美元（从创建请求被接受算到删完）；第二轮是 8.26 或 68.98 美元，其中 35.54 美元属于那三个一直停在 `Creating`、最后被删掉的 H200 部署。没有核对账单。
 
 费用：部署一小时加一次 Managed Training 训练，按目录价共 16.46 美元；训练的目录价见[训练的价格和区域](#训练的价格和区域)，部署的见[部署到 Managed compute](#部署到-managed-compute)。`up.py` 在创建任何资源之前，会读取当前目录价并打印出来。
 
@@ -292,6 +323,7 @@ Managed compute 这一行的 150 个模型，都来自 Foundry 模型目录的 H
 | Data Zone 的价格 | 2026 年 11 月 24 日，价格页只列了 Global，价格表里也没有按 GPU 计的 Data Zone 价格。2026 年 12 月 3 日再读，价格表里已经有 Data Zone 的每 GPU 小时价格，2026 年 12 月 1 日起生效：美国的 9 个区域是 A100 80 GB 4.345、H100 80 GB 8.701、H200 141 GB 10.01、MI300X 192 GB 8.701；另外 20 个区域是 4.74、9.492、10.92 和 9.492 |
 | 怎么计费 | 每个实例的 GPU 数 × 实例数 × 运行小时数 × 每 GPU 小时单价，每个实例用 1、2、4 或 8 块 GPU，由部署模板决定。部署存在就计费，没有请求也一样；适配器部署不单独计价，请求也不按 token 计价 |
 | 推测解码 | 由部署模板设置，创建部署时就定了；创建请求里没有对应的字段。Qwen3.8-27B 的 A100 和 H200 模板设置了 MTP，H100、MI300X 和 LoRA 模板没有（模型目录，2026 年 12 月 4 日读取）。实测见[结果 5](#结果-5推测解码mtp由部署模板决定) |
+| 其他提速设置 | 分三层。服务端默认值：批处理始终开着，前缀缓存和分块预填充默认开着，模板可以另行设置。部署模板：张量并行、推测解码、批处理上限、KV 缓存量化。你的客户端代码：部署时选模型（比如自带模板的 FP8 版本）、模板和实例数，请求里可以带 `prompt_cache_key`，它是多实例部署的路由提示。请求改不了模板里的设置；要改，只能换一个模板部署。实测见[结果 6](#结果-6速度取决于选的模板和发的流量) |
 | 配额 | 按订阅、GPU 型号和部署范围（Global，或 Data Zone 的 US、EU）分别计，单位是 GPU 块数；和虚拟机配额分开，虚拟机配额不能挪用 |
 | 预留（Azure Reservations）和节省计划（Azure savings plan） | 目前没有。价格表里 Managed compute 的价格都是按小时的即用即付价，没有预留价，也没有节省计划价；Learn 的计费说明只为 Provisioned throughput 写了 Azure Reservations |
 | Azure Consumption Discount（ACD）等企业协议折扣 | 公开文档没有写是否适用，请向你的 Microsoft 客户团队确认 |
@@ -325,6 +357,7 @@ Managed compute 这一行的 150 个模型，都来自 Foundry 模型目录的 H
 | 5 | 你的电脑 | 检查 | `python infra/verify.py --resource-group <name>` | 1 分钟；加 `--full` 约 5 分钟 |
 | 6 | 你的电脑 | 调用 | `python examples/chat.py <chat URL> <deployment> "<question>"` | 几秒 |
 | 可选 | 你的电脑 | 对比这个模型的几个部署模板，带和不带推测解码；运行期间另有一笔 GPU 计费 | `python infra/compare_templates.py templates`，再运行 `python infra/compare_templates.py run --resource-group <name>` | 列出模板 1 分钟；测量约 26 分钟 |
+| 可选 | 你的电脑 | 测结果 6 的提速手段；运行期间 GPU 计费最高每小时 54.98 美元 | `python levers/run1/bench.py run runs/levers-1`，再运行 `python levers/run2/bench2.py run runs/levers-2/run` | 约 41 分钟和 102 分钟 |
 | 7 | 你的电脑 | 删除；GPU 计费停止 | `python infra/down.py --resource-group <name>` | 5 分钟 |
 
 所有命令里的 `<name>` 都换成你的资源组名称。`<cookbook python>` 指第 3 步选项 B 安装的那个环境里的 Python。
@@ -337,6 +370,7 @@ Managed compute 这一行的 150 个模型，都来自 Foundry 模型目录的 H
 - **工具。** Python 和 Azure CLI。除了第 3 步的选项 B，不需要安装任何 Python 包。测试环境是 Windows 11 上的 Python 3.13.15、Azure CLI 2.93.0 和 Bicep CLI 0.49.2（Azure CLI 首次使用时会自动安装 Bicep）。Linux 和 macOS 没有测试。
 - **只有第 3 步的选项 B（Programmed Training）需要。** 订阅要有[访问权限](https://aka.ms/foundry-interactive-training-signup)：通过预览申请表提交，获批之后才能开会话。另外要有第二个 Python 环境，里面装着 [Programmed Training cookbook](https://github.com/microsoft-foundry/fine-tuning/tree/0b8bcfe9519ed382a5bc202f0f1b2ce65c22a2c9/programmed_training)；cookbook 要求 Python 3.11 或更新版本、Git，并且能访问 PyPI 和 Hugging Face。测试时用的是 Python 3.13.15，身份是订阅 Owner，在账户上有 Foundry User 和 Azure AI Developer 两个角色。只有 Foundry User 能不能开会话，没有测试。
 - **只有可选的模板对比需要。** Global managed compute 配额：`A100_80GB`、`H100_80GB`、`H200_141GB` 各 1 块；如果同时还有目标部署，它另外占 2 块 `H100_80GB`。三个部署存在期间，按目录价合计每小时 20.96 美元；结果 5 的两次运行里，这段时间约 26 分钟。
+- **只有可选的提速测试需要。** Global managed compute 配额，够每轮同时创建的部署用：第 1 轮 5 块 `H100_80GB`、1 块 `A100_80GB`、1 块 `H200_141GB`（按目录价合计每小时 52.60 美元）；第 2 轮 3 块 `H100_80GB`、3 块 `H200_141GB`、1 块 `A100_80GB`（每小时 54.98 美元）；它的替补批次 2 块 `H100_80GB`、4 块 `A100_80GB`（每小时 31.62 美元）。第 1 轮还需要项目里有两个 Qwen3.8-27B 的适配器，见[这一步](#可选测提速手段)。
 
 ### 1. 获取代码并登录
 
@@ -354,7 +388,7 @@ python -m unittest discover -s tests
 最后一条命令运行离线测试，不需要访问 Azure，结尾是：
 
 ```text
-Ran 43 tests in <n>s
+Ran 48 tests in <n>s
 
 OK
 ```
@@ -672,6 +706,79 @@ RESULT: PASS   receipt: <home>/.foundry-lora/<name>/compare-stop-receipt.json
 
 `stop` 只删除名称以 `cmp-` 开头的部署，目标部署和适配器不受影响。
 
+### 可选：测提速手段
+
+训练和部署适配器都不需要这一步。它用 `levers/` 里的脚本重复[结果 6](#结果-6速度取决于选的模板和发的流量)。这些就是 2026 年 12 月 4 日两轮测试用的脚本，只做了少量替换，见[提速测试脚本](docs/TESTING_CN.md#提速测试脚本)；它们是为那两轮写的，所以日志用自己的说法记录进度，不是其他脚本那种 `[PASS]` 行。它们创建的每个部署在删除之前都按 GPU 小时计费。每轮结束时会删掉自己的部署；另外启动的守护进程到期限后会删掉剩下的。
+
+两轮都用第 2 步的账户，用三个环境变量指定：
+
+```powershell
+$env:LEVERS_SUBSCRIPTION = "<subscription ID>"
+$env:LEVERS_RESOURCE_GROUP = "<name>"
+$env:LEVERS_ACCOUNT = "ftlora-<hash>"
+```
+
+**第 1 轮：负载、前缀缓存、两个实例、适配器。** 其中的 LoRA 测试要求项目里有两个 Qwen3.8-27B 的适配器：`preflight` 选训练文件名里含 `gsm8k` 的最新一个（第 3 步训练的就是它），和训练文件名里含 `bug` 的最新一个；第二个可以用同样的方式，拿 [`microsoft-foundry/fine-tuning`](https://github.com/microsoft-foundry/fine-tuning) 里的 `Text-Bug-Detection` 训练。`preflight` 不花钱，写出 `plan.json`；`run` 创建五个部署：
+
+```powershell
+python levers/run1/bench.py preflight runs/levers-1
+python levers/run1/bench.py run runs/levers-1
+```
+
+`run` 启动后，马上在另外两个终端里分别启动下面两条：`t2_key.py` 等路由测试开始，带上 `prompt_cache_key` 发同样的探测请求；`watchdog.py` 在运行 120 分钟还没结束时执行 `bench.py stop`。
+
+```powershell
+python levers/run1/t2_key.py runs/levers-1
+python levers/run1/watchdog.py runs/levers-1 120
+```
+
+`runs/levers-1/run.log` 的前两行和最后一行是这样的：
+
+```text
+<time> run started: 5 deployments, 52.6 USD per hour while all exist; each is deleted after its own measurement; at <time> everything left is deleted
+<time> inf-t3-lora: create accepted (HTTP 201); 1 instance(s) x 2 x H100_80GB, 15.82 USD per hour at list price
+[...]
+<time> run finished: measured 5 of 5 (inf-t3-lora, inf-t2-h100x2, inf-t1-a100, inf-t1-h100, inf-t1-h200); left: adapters none, deployments none
+```
+
+然后 `python levers/run1/analyze.py runs/levers-1` 把 `analysis.txt` 和 `analysis.json` 写到 `runs/levers-1` 里，可以和 [`levers/run1/results/`](levers/run1/results/) 对照。
+
+**第 2 轮：TP2、长提示词、FP8、采样设置、90 秒超时。** 其中的 FP8 对比从 `levers/run2/data/gsm8k_chat_validation.jsonl` 读取 50 道 GSM8K 验证题，这个文件不在仓库里：把第 2 步下载并校验过的 `<home>/.foundry-lora/<name>/data/gsm8k-validation.jsonl` 复制成这个名字。这一轮每个部署的测试做完后会保留 10 分钟；`python levers/run2/bench2.py release runs/levers-2/run` 可以立即删除。
+
+```powershell
+python levers/run2/bench2.py preflight runs/levers-2/run
+python levers/run2/bench2.py run runs/levers-2/run
+```
+
+`run` 启动后，马上在第二个终端里启动 `python levers/run2/watchdog.py runs/levers-2/run 100`：运行 100 分钟还没结束时，它执行 `bench2.py stop`。
+
+H200 部署可能一直停在 `Creating`，2026 年 12 月 4 日三个都是这样；创建请求发出 40 分钟后还没离开 `Creating` 的部署，这一轮不再测。这时用 `bench2_fallback.py` 在 H100 和 A100 上跑计划 C 和 A。计划 A 的 90 秒检查让模型在关闭思考的情况下数到 3000，模型可能远不到 90 秒就停（2026 年 12 月 4 日只生成了 103 个 token）；`over90.py` 在自己的 A100 部署上，用一个需要长时间思考的问题重做这项检查。两个脚本各自在第二个终端里配一个守护进程：`python levers/run2/watchdog_fb.py runs/levers-2/run_fallback 100` 和 `python levers/run2/watchdog.py runs/levers-2/run_over90 55`；最后写出第 2 轮的表格：
+
+```powershell
+python levers/run2/bench2_fallback.py preflight runs/levers-2/run_fallback
+python levers/run2/bench2_fallback.py run runs/levers-2/run_fallback
+python levers/run2/over90.py runs/levers-2/run_over90
+python levers/run2/analyze3.py runs/levers-2 runs/levers-1
+```
+
+主批次和替补批次的日志最后一行都是这样，下面是替补批次的一行：
+
+```text
+<time> run finished: measured 5 of 5 (abd-c-q36-bf16-h100, abd-c-q36-fp8-h100, abd-c-q36-bf16-a100, abd-c-q36-fp8-a100, abd-a-2xa100); left deployments: none
+```
+
+`analyze3.py` 读取第 2 轮的三个文件夹和第 1 轮的文件夹，写出第 2 轮的表格，可以和 [`levers/run2/results/`](levers/run2/results/) 对照。
+
+运行被中断，或者日志最后不是 `run finished` 且什么都没留下，就删除它留下的东西：
+
+```powershell
+python levers/run1/bench.py stop runs/levers-1
+python levers/run2/bench2.py stop runs/levers-2/run
+python levers/run2/bench2_fallback.py stop runs/levers-2/run_fallback
+```
+
+三个 `stop` 分别只删除名称以 `inf-`、`abc-`、`abd-` 开头的部署和适配器；`over90.py` 结束时会自己删除 `abc-x-a100`，`bench2.py stop` 也会删除它。还在 `Creating` 的部署暂时删不掉（HTTP 409）：等它离开 `Creating` 后再运行一次同样的 `stop`。
+
 ### 7. 删除
 
 ```powershell
@@ -735,3 +842,6 @@ RESULT: PASS   receipt: <home>/.foundry-lora/<name>/down-receipt.json
 | `A deployment named <name> already exists on account` | 这是上一次模板对比留下的部署，可能还在计费：先运行 `python infra/compare_templates.py stop --resource-group <name>`，再重新开始对比 |
 | `not Succeeded in time` | 这个部署没有测就被删除了；重新运行对比，如果当时已经接近强制停止的时间，把 `--max-minutes` 调大 |
 | `A comparison deployment may still exist and be billed` | 运行 `python infra/compare_templates.py stop --resource-group <name>`，确认它以 `RESULT: PASS` 结束 |
+| `set LEVERS_SUBSCRIPTION, LEVERS_RESOURCE_GROUP and LEVERS_ACCOUNT to your Foundry account` | 可选的提速测试：把这三个变量设成第 2 步的账户 |
+| `two adapters with one base model not found` | 第 1 轮提速测试还需要第二个适配器，见[这一步](#可选测提速手段) |
+| `plan.json is not PASS: run preflight first` | 先运行这个脚本的 `preflight`，处理它列出的问题 |

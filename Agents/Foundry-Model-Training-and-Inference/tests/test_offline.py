@@ -6,14 +6,19 @@ They cover the decisions the scripts make from service responses: which training
 which project models named with --adapter-model are deployed, how adapter deployments are named, how the saved
 checkpoint and the metrics of a Programmed Training session are read, how held-out answers are scored, how a
 run is recorded, how a list that continues on further pages is read, what a deployment template fixes, how the
-figures of a template comparison are computed, and when the comparison stops before it creates anything. They do
-not call Azure; `infra/verify.py` is the check of a real deployment.
+figures of a template comparison are computed, and when the comparison stops before it creates anything; and, for
+the speed-lever scripts of result 6, their own offline checks and the figures the README takes from their results.
+They do not call Azure; `infra/verify.py` is the check of a real deployment.
 """
 import argparse
 import json
+import os
+import re
+import subprocess
 import sys
 import tempfile
 import unittest
+from decimal import ROUND_HALF_UP, Decimal
 from pathlib import Path
 from unittest import mock
 
@@ -347,6 +352,67 @@ class Comparison(unittest.TestCase):
     def test_stop_fails_while_a_comparison_deployment_is_left(self):
         self.assertEqual(self.stop(["cmp-256k-nvidia-a100", "qwen38-lora"], undeletable={"cmp-256k-nvidia-a100"}),
                          (1, [], ["cmp-256k-nvidia-a100", "qwen38-lora"], "FAIL"))
+
+
+REPO = Path(__file__).resolve().parents[1]
+LEVERS = REPO / "levers"
+
+
+def half_up(x, places=1):
+    return Decimal(str(x)).quantize(Decimal(1).scaleb(-places), rounding=ROUND_HALF_UP)
+
+
+class Levers(unittest.TestCase):
+    """The scripts and result summaries of result 6, published as they ran."""
+
+    def run_script(self, *args, env=None):
+        return subprocess.run([sys.executable, *map(str, args)], capture_output=True, text=True, encoding="utf-8",
+                              errors="replace", env=env, timeout=120)
+
+    def test_their_own_offline_checks_pass(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            for args in ((LEVERS / "run1" / "selftest.py",), (LEVERS / "run2" / "bench2.py", "selftest", tmp)):
+                r = self.run_script(*args)
+                self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+                self.assertIn("SELFTEST=PASS", r.stdout)
+
+    def test_preflight_stops_before_any_call_without_an_account(self):
+        env = {k: v for k, v in os.environ.items() if not k.startswith("LEVERS_")}
+        env["PATH"] = ""  # without az on the path, a call that slipped through would fail with another message
+        with tempfile.TemporaryDirectory() as tmp:
+            r = self.run_script(LEVERS / "run1" / "bench.py", "preflight", tmp, env=env)
+        self.assertNotEqual(r.returncode, 0)
+        self.assertIn("set LEVERS_SUBSCRIPTION, LEVERS_RESOURCE_GROUP and LEVERS_ACCOUNT", r.stdout + r.stderr)
+
+    def test_summaries_hold_no_account_values(self):
+        private = re.compile(r"[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}|\.services\.ai\.azure\.com", re.I)
+        files = sorted(LEVERS.rglob("results/*"))
+        self.assertEqual(len(files), 8)
+        for p in files:
+            self.assertIsNone(private.search(p.read_text(encoding="utf-8")), p.name)
+        plan = json.loads((LEVERS / "run1" / "results" / "results.json").read_text(encoding="utf-8"))["plan"]
+        self.assertEqual((plan["account"], plan["project"]), ("<account>", "<project>"))
+
+    def test_readme_figures_come_from_the_summaries(self):
+        load = json.loads((LEVERS / "run1" / "results" / "analysis.json").read_text(encoding="utf-8"))["load"]
+        a2 = json.loads((LEVERS / "run2" / "results" / "analysis.json").read_text(encoding="utf-8"))
+        h = load["t1-h100"]
+        total_1, total_128 = half_up(h["1"]["outputTokensPerSecondAllStreams"], 0), half_up(h["128"]["outputTokensPerSecondAllStreams"], 0)
+        one_h100, one_tp2 = half_up(h["1"]["perRequestTokensPerSecondMedian"]), half_up(a2["ladders"]["b-tp2"]["1"]["perRequestTokensPerSecondMedian"])
+        bf16, fp8 = (half_up(a2["ladders"][k]["1"]["perRequestTokensPerSecondMedian"]) for k in ("c-bf16-h100", "c-fp8-h100"))
+        en = (REPO / "README.md").read_text(encoding="utf-8")
+        cn = (REPO / "README_CN.md").read_text(encoding="utf-8")
+        self.assertIn(f"total {total_1} → {total_128:,} tokens per second ({half_up(total_128 / total_1, 0)}×)", en)
+        self.assertIn(f"one answer {one_h100} → {one_tp2} tokens per second ({half_up(one_tp2 / one_h100)}×)", en)
+        self.assertIn(f"one answer {bf16} → {fp8} tokens per second ({half_up(fp8 / bf16)}×)", en)
+        for figure in (f"{total_1} → {total_128:,}", f"{one_h100} → {one_tp2}", f"{bf16} → {fp8}"):
+            self.assertIn(figure, cn)
+
+    def test_every_script_compiles(self):
+        scripts = sorted(LEVERS.rglob("*.py"))
+        self.assertEqual(len(scripts), 16)
+        for p in scripts:
+            compile(p.read_text(encoding="utf-8"), str(p), "exec")
 
 
 if __name__ == "__main__":

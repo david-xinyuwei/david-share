@@ -4,19 +4,20 @@
 [![Training](https://img.shields.io/badge/training-Managed%20Training%20%2B%20Programmed%20Training%20%C2%B7%20SFT-0078D4)](#managed-training-and-programmed-training)
 [![Serving](https://img.shields.io/badge/serving-Managed%20compute%20%C2%B7%20LoRA%20adapters%20(preview)-0078D4)](#results)
 [![Deploy](https://img.shields.io/badge/deploy-Bicep%20%2B%20Python-0078D4)](#steps)
-[![Offline tests](https://img.shields.io/badge/offline%20tests-43%20unittest-0078D4)](docs/TESTING.md)
+[![Offline tests](https://img.shields.io/badge/offline%20tests-48%20unittest-0078D4)](docs/TESTING.md)
 
 Author: Xinyu Wei · [中文](README_CN.md)
 
 ## Purpose
 
-A team that wants an open-weight model to answer in its own format usually has to find GPUs twice: once to fine-tune the model and once to serve the result. This test checks whether Microsoft Foundry takes over both for **Qwen3.8-27B** (preview): train a LoRA adapter with **Managed Training** or **Programmed Training** (preview), then serve it on **Managed compute** and call it. Both training approaches were run on the same data to answer four questions; a later test of the model's deployment templates answers a fifth:
+A team that wants an open-weight model to answer in its own format usually has to find GPUs twice: once to fine-tune the model and once to serve the result. This test checks whether Microsoft Foundry takes over both for **Qwen3.8-27B** (preview): train a LoRA adapter with **Managed Training** or **Programmed Training** (preview), then serve it on **Managed compute** and call it. Both training approaches were run on the same data to answer four questions; later tests of the model's deployment templates answer a fifth and a sixth:
 
 1. Does Qwen3.8-27B deploy on Managed compute? On how many GPUs, and how soon can it answer?
 2. Does each training approach produce an adapter, and does the training work?
 3. Do the adapters attach to the same GPUs and answer under their own names?
 4. What does an adapter change in the model's answers?
 5. Can speculative decoding, such as multi-token prediction (MTP), be switched on for a Managed compute deployment, and how fast is a deployment with it?
+6. What makes a deployment faster under load, and by how much: more concurrent requests, two GPUs or two instances, a cached prompt start, FP8 weights?
 
 The answers are under [Results](#results). How the two training approaches differ, with the models each supports, training prices and regions, the Managed compute platform both deploy to (regions, Data Zone, prices and discounts) and the adapters that can be deployed, is under [Managed Training and Programmed Training](#managed-training-and-programmed-training). To reproduce the test in your own subscription, follow the [Steps](#steps).
 
@@ -28,15 +29,16 @@ Three things to know before you start: fine-tuning Qwen3.8-27B and [LoRA adapter
 
 ## Results
 
-Five results, in the order of the work:
+Six results, in the order of the work:
 
 1. [Qwen3.8-27B deploys on Managed compute](#result-1-qwen38-27b-deploys-on-managed-compute): one instance with 2 × H100 80 GB, `Succeeded` 21 minutes after the request.
 2. [Both training approaches produce an adapter, and the loss falls](#result-2-both-training-approaches-produce-an-adapter-and-the-loss-falls): the validation loss goes from 0.91 to 0.52 with Managed Training and from 0.91 to 0.41 with Programmed Training.
 3. [The adapters deploy on the same GPUs](#result-3-the-adapters-deploy-on-the-same-gpus): 64 seconds per adapter deployment in the first test and 78 in the second, with no GPU added.
 4. [The adapter changes how the model answers, not how often it is right](#result-4-the-adapter-changes-how-the-model-answers-not-how-often-it-is-right): shorter answers in the format of the training data; the difference in correct answers is within noise.
 5. [Speculative decoding (MTP) comes with the deployment template](#result-5-speculative-decoding-mtp-comes-with-the-deployment-template): a request cannot switch it on. Of three single-GPU templates, the H200 template with MTP streamed 139 tokens per second, 2.8 times the H100 template without it, and the A100 template with MTP matched the H100 template at half the price.
+6. [Speed comes from the template you pick and the traffic you send](#result-6-speed-comes-from-the-template-you-pick-and-the-traffic-you-send): on one H100, 128 concurrent requests produced 57 times the tokens per second of one request; the 2 × H100 template (tensor parallel 2) streamed each answer 1.7 times as fast; a cached prompt start made the first token 2.9 times as fast; FP8 weights made a 27B model 1.7 times as fast. Each lever is a server default, a template setting or a choice of your client code; a request itself can set only `prompt_cache_key`.
 
-Where they come from: results 1 to 4 come from two tests in East US 2 on 22 and 23 November 2026, each in its own Foundry account, both on the GSM8K sample data of this repository. Adapter A was trained with Managed Training in the first test, adapter B with Programmed Training in the second. Test setup, method, full tables and limits: [`docs/RESULTS.md`](docs/RESULTS.md). On 24 November 2026 the seven numbered [Steps](#steps) below were then run end to end in a new resource group, with both trainings again and both adapters on one target deployment; its numbers are under [The Steps run end to end](docs/RESULTS.md#the-steps-run-end-to-end), and the portal screenshots on this page come from it. Result 5 comes from two runs of `infra/compare_templates.py` in East US 2, on 3 and 4 December 2026; method and every figure are under [Deployment templates and speculative decoding](docs/RESULTS.md#deployment-templates-and-speculative-decoding).
+Where they come from: results 1 to 4 come from two tests in East US 2 on 22 and 23 November 2026, each in its own Foundry account, both on the GSM8K sample data of this repository. Adapter A was trained with Managed Training in the first test, adapter B with Programmed Training in the second. Test setup, method, full tables and limits: [`docs/RESULTS.md`](docs/RESULTS.md). On 24 November 2026 the seven numbered [Steps](#steps) below were then run end to end in a new resource group, with both trainings again and both adapters on one target deployment; its numbers are under [The Steps run end to end](docs/RESULTS.md#the-steps-run-end-to-end), and the portal screenshots on this page come from it. Result 5 comes from two runs of `infra/compare_templates.py` in East US 2, on 3 and 4 December 2026; method and every figure are under [Deployment templates and speculative decoding](docs/RESULTS.md#deployment-templates-and-speculative-decoding). Result 6 comes from two runs of the scripts in [`levers/`](levers/) in East US 2 on 4 December 2026, in the account of the first test; method and every figure are under [Speed levers](docs/RESULTS.md#speed-levers).
 
 ### Result 1: Qwen3.8-27B deploys on Managed compute
 
@@ -185,9 +187,36 @@ What to look at:
 - **The A100 template with MTP keeps pace with the H100 template without it, at half the price**: 49.4 and 49.7 tokens per second against 49.1 and 49.2, for 3.95 instead of 7.91 USD per hour.
 - **With MTP the speed depends on the prompt.** On the H200 template the Chinese prompt streamed 126.8 and 125.6 tokens per second in the two runs and the English code prompt 143.6 and 143.4; on the H100 template all three prompts stayed between 49.0 and 49.2. A proposed token only counts when the model confirms it, and how often that happens depends on the text. The runs did not read the acceptance rate, so measure with your own prompts.
 - **The two runs agree.** The medians for one request at a time differ by at most 0.6%, those for 8 requests at once by at most 3.3%.
-- **The two templates with MTP were less even than the H100 template.** In run 1 one request on the A100 template streamed at 24.1 tokens per second, half the rate of the others, and 1 of its 16 concurrent requests returned HTTP 500. In run 2 every request was answered, but one on the A100 template waited 17.2 seconds for its first token. Over both runs, 4 of the 99 answered requests on the two MTP templates waited more than 3 seconds for the first token; none of the 50 on the H100 template waited more than 1 second. The causes were not examined.
+- **The two templates with MTP were less even than the H100 template.** In run 1 one request on the A100 template streamed at 24.1 tokens per second, half the rate of the others, and 1 of its 16 concurrent requests returned HTTP 500. In run 2 every request was answered, but one on the A100 template waited 17.2 seconds for its first token. Over both runs, 4 of the 99 answered requests on the two MTP templates waited more than 3 seconds for the first token; none of the 50 on the H100 template waited more than 1 second. The causes were not examined. Under sustained load the H100 template had such waits too; see [result 6](#result-6-speed-comes-from-the-template-you-pick-and-the-traffic-you-send).
 
 Limits: this compares templates, not MTP alone. No two templates of the model differ only in speculative decoding; the three measured ones also differ in the GPU and in other server settings, listed in [`docs/RESULTS.md`](docs/RESULTS.md#deployment-templates-and-speculative-decoding). One test client, three prompts, 9 and 16 requests per deployment, at most 8 streams; the text of the answers was not compared between templates. The target deployment of results 1 to 4 is not part of this comparison: it uses the LoRA template on 2 × H100 with model version 3 and an older runtime image, so the 72.5 tokens per second of its base model is not a like-for-like figure.
+
+### Result 6: speed comes from the template you pick and the traffic you send
+
+Result 5 compared templates one request at a time. Two runs on 4 December 2026 then measured how fast a deployment serves under load and what changes it. Each comparison changes one thing and keeps the rest: the number of concurrent requests, one copy of the model across two GPUs (tensor parallel 2, TP2), a second instance, a prompt start that is already cached, `prompt_cache_key`, FP8 weights instead of BF16, and a long prompt that arrives while answers stream. The model is Qwen3.8-27B, version 7, with two exceptions: Qwen3.8-27B has no FP8 template, so that comparison used Qwen3.6-27B, and the adapters ran on version 3, as in results 1 to 4. Learn's page on [production workloads on managed compute](https://learn.microsoft.com/en-us/azure/foundry/concepts/scale-managed-compute) says that a prefix cache is instance-local and that `prompt_cache_key` is a routing-affinity hint for requests that share a prefix; the other settings are fields of the template record, and a template without a line for one runs with the server's default. So each lever sits in one of three layers: a server default; a template setting; or your client code, which picks the model, the template and the number of instances when it deploys, and can send `prompt_cache_key` with each request. To change a template setting, deploy another template. The scripts are in [`levers/`](levers/) as they ran, with the result files they wrote; method and every table: [Speed levers](docs/RESULTS.md#speed-levers).
+
+| Lever | What we changed | Result | Layer: server default, template or client |
+|---|---|---|---|
+| More concurrent requests (batching) | 1 → 128 concurrent requests on the H100 template | total 46 → 2,622 tokens per second (57×); each answer 49.1 → 30.2 (1.6× slower) | server default: vLLM always batches; the load is the traffic you send |
+| Tensor parallel 2 (TP2) | 1 × H100 template → 2 × H100 template, one copy of the model on both GPUs | one answer 49.1 → 85.5 tokens per second (1.7×); at 128 concurrent, total 2,622 → 5,299 (2.0×) at twice the hourly price | template |
+| A second instance | 1 → 2 instances of the H100 template, at 32 concurrent | more requests at once, not faster answers. At 32 concurrent one H100 was not yet full (first token after 0.9 s), so the second added 9%: total 1,198 → 1,308 tokens per second, each answer 40.3 → 44.3. Twice the requests once one is full is expected, not measured | client: the instance count of the deployment |
+| Prefix caching | first request → the next three with the same 33K-token start, H100 template | first token after 4.6 → 1.6 s (2.9×) | server default, on; the H100 template also sets it, the A100 and H200 templates leave it to the default |
+| `prompt_cache_key` | follow-up requests without → with the key; 2 instances, 16 background requests | follow-ups that found their prefix cached: 10 → 25 of 25 (2.5×) | client: a field of the request; the routing that reads it is a server default |
+| FP8 weights | Qwen3.6-27B: BF16 → FP8 template on one H100 | one answer 49.1 → 82.6 tokens per second (1.7×); at 128 concurrent, first token p90 20.7 → 1.4 s | client: the FP8 version of the model, which comes with its own template |
+| TP2 for long prompts | 1 × H100 → 2 × H100: a 105K-token prompt arrives while 16 answers stream | its first token 13.9 → 8.7 s (1.6×); the longest pause of the streaming answers 1.89 → 0.76 s (2.5× shorter) | template |
+| MTP under load (result 5) | H100 template → H200 template with MTP, 2 draft tokens | each answer 2.8× as fast at 1 request (49.1 → 138.4), 1.3× at 128 concurrent (30.2 → 39.0) | template |
+
+What to look at:
+
+- **The ranking of the templates changes under load.** One request at a time, the H200 template with MTP streamed each answer 2.8 times as fast as the H100 template; with 128 concurrent requests, 1.3 times. From 8 concurrent requests on, it also had the lowest cost per million output tokens at list price: 0.56 USD at 128, against 0.84 on the H100 template and 0.91 on the A100 template. Compare templates at the concurrency you expect.
+- **TP2 makes every answer faster; a second instance serves more requests at once, not faster answers.** The 2 × H100 template holds one copy of the model across both GPUs, so each GPU reads half the weights for every token: each answer streamed 1.7 times as fast alone and with 32 concurrent requests, and with 128 the first token came after 1.4 seconds (p90) instead of 21.2. A second instance is another full copy of the model on its own GPU: it takes the requests that one instance would keep waiting. On the same two H100s with 32 concurrent requests, TP2 produced 1,965 tokens per second in total and two instances of the 1 × H100 template 1,308. One H100 was not yet full at 32 requests (its first token came after 0.9 seconds), so splitting them 16 + 16 made each answer only slightly faster, 44.3 instead of 40.3 tokens per second, 9% more in total: a decoding step reads all the weights whether it serves a few requests or many (our reading). Once one instance is full, two are expected to serve twice as many requests; 128 concurrent requests on two instances were not run.
+- **A cached prompt start, on by default: the first token 2.9 times as fast, on the instance that holds it.** With the same start of about 33K tokens, the first token came after 1.6 seconds instead of 4.6 on the H100 template; control requests of the same length without a shared start stayed at 4.6. With two instances and 16 background requests, 10 of 25 follow-ups found their start cached; with `prompt_cache_key`, 25 of 25.
+- **FP8 weights: 1.7 times as fast, the same score on 50 questions.** On one H100, Qwen3.6-27B in FP8 streamed 82.6 tokens per second against 49.1 in BF16, and with 128 concurrent requests its first token came after 1.4 seconds (p90) instead of 20.7. It answered 40 of 50 GSM8K questions correctly, BF16 39, with the same verdict on 49 of 50. Part of the gain at 128 may come from the FP8 template's other settings (512 concurrent sequences instead of 256). Run your own evaluation before you switch: 50 questions are a small sample.
+- **A long prompt pauses the answers that are streaming.** While a prompt of about 105K tokens was read, the 16 answers already streaming paused for up to 1.89 seconds on one H100 and 0.76 seconds with TP2, and ran 1.9 and 1.8 times slower. Both templates have chunked prefill on. To keep long documents from slowing live chat, use TP2 at twice the hourly price, or send the two kinds of traffic to separate deployments, which was not tested.
+- **What the template card does not say.** The template sets a request timeout of 90 seconds, yet a streamed answer ran 267.7 seconds and a non-streamed one 170.5 seconds, both HTTP 200. `top_k`, which the model card recommends, returns HTTP 400 `unrecognized_request_argument`. The model card's sampling settings slowed the two MTP templates to 0.90 to 0.97 times their speed at `temperature` 0, the H100 template to 0.99 times. JSON-schema output and tool calls worked in 5 of 5 requests each.
+- **Adapters share the speed of their deployment.** On the LoRA template (2 × H100, model version 3), 8 streams to the base model alone ran at 66.5 tokens per second each; spread over the base model and two adapters, at 48.8 to 49.1.
+
+Limits: every comparison ran once, on 4 December 2026, in East US 2, from one test client in Japan East, with one instance per template unless stated. Compared templates differ in more than the lever: the 1 × H100 template caps concurrent sequences at 256 and the 2 × H100 template does not set that cap; on H100 the FP8 template allows 512 and batches up to 16,384 tokens per step, and on A100 the two Qwen3.6-27B templates differ only in the revision of the runtime image. Not measured: MTP, KV-cache quantization or chunked prefill switched on and off on one template, because no two templates differ only in one of them and a request cannot change them; AMD's kernels on MI300X (no quota); more than 2 GPUs per instance or more than 2 instances; 128 concurrent requests on 2 instances. In the second run the three H200 deployments never left `Creating` within 40 minutes, so the sampling settings and the FP8 comparison have no H200 result.
 
 ### Time and cost
 
@@ -215,6 +244,8 @@ The second test, with the Programmed Training adapter, differed in one stage tha
 In the end-to-end run the target deployment reached `Succeeded` 22 minutes after the request, and its first call, 68 seconds later, was answered at once; the two adapter deployments took 68 and 338 seconds, and `down.py` removed all three deployments in 5.5 minutes. At list price the whole run cost 7.21 to 13.83 USD: both trainings, and the target deployment for 21.5 minutes from `Succeeded` to the deletion request or 46.6 minutes from the creation request until it was gone. Timing and cost of every step: [The Steps run end to end](docs/RESULTS.md#the-steps-run-end-to-end).
 
 The template comparison of result 5 took 26.2 minutes in run 1 and 26.1 in run 2, from the first accepted create request until the last deployment was gone. Across the six deployments, reaching `Succeeded` took 14.0 to 19.8 minutes, the measurement 1.3 to 3.1 minutes and the deletion 1.4 to 5.2 minutes. At list price a run cost 0.75 and 0.76 USD counted from `Succeeded` to the deletion request of each deployment, or 8.56 and 7.91 USD counted from each accepted create request until the deployment was gone; the bill was not read.
+
+The two runs of result 6 took 41 minutes (5 deployments) and 102 minutes (12 deployments, three of which never reached `Succeeded`), from the start of the run to its end. The 13 deployments with a recorded time reached `Succeeded` after 13.0 to 27.6 minutes. At list price the first run cost 8.98 USD counted from `Succeeded` to each deletion request, or 28.03 USD counted from each accepted create request until the deployment was gone; the second 8.26 or 68.98 USD, of which 35.54 USD belong to the three H200 deployments that stayed in `Creating` until they were deleted. The bill was not read.
 
 Cost: one hour of serving plus one Managed Training job comes to 16.46 USD at list price; training list prices are under [Training price and regions](#training-price-and-regions) and serving prices under [Serving on Managed compute](#serving-on-managed-compute). `up.py` reads the current list price before it creates anything and prints it.
 
@@ -292,6 +323,7 @@ Adapters from either approach are served on Managed compute. Managed compute bec
 | Data Zone price | on 24 November 2026 the pricing page listed Global only, and the price list had no per-GPU Data Zone price. Read again on 3 December 2026, the price list has Data Zone prices per GPU-hour, effective 1 December 2026: in 9 regions in the United States A100 80 GB 4.345, H100 80 GB 8.701, H200 141 GB 10.01, MI300X 192 GB 8.701; in 20 other regions 4.74, 9.492, 10.92 and 9.492 |
 | How it is billed | GPUs per instance × instances × hours running × price per GPU-hour; the deployment template sets 1, 2, 4 or 8 GPUs per instance. The charge runs while the deployment exists, with or without requests; adapter deployments are not priced separately, and requests are not priced per token |
 | Speculative decoding | set by the deployment template and fixed when the deployment is created; the create request has no field for it. For Qwen3.8-27B the A100 and H200 templates set MTP; the H100, MI300X and LoRA templates do not (model catalog, read 4 December 2026). Measured in [result 5](#result-5-speculative-decoding-mtp-comes-with-the-deployment-template) |
+| Other speed settings | three layers. Server defaults: batching always, prefix caching and chunked prefill on unless a template says otherwise. The deployment template: tensor parallel, speculative decoding, the batch limits and KV-cache quantization. Your client code: the model, for example an FP8 version with its own template, the template and the number of instances when it deploys, and `prompt_cache_key` in a request, a routing hint for deployments with several instances. A request cannot change a template setting; to change one, deploy another template. Measured in [result 6](#result-6-speed-comes-from-the-template-you-pick-and-the-traffic-you-send) |
 | Quota | counted per subscription, GPU type and deployment scope (Global, or Data Zone US or EU), in GPUs; separate from virtual machine quota, which cannot be used for it |
 | Azure Reservations and Azure savings plans | none at present. Every Managed compute price in the price list is a pay-as-you-go hourly price; there is no reservation and no savings plan price. The billing overview on Learn names Azure Reservations for Provisioned throughput only |
 | Discounts of an enterprise agreement, such as the Azure Consumption Discount (ACD) | public documentation does not say whether they apply; confirm with your Microsoft account team |
@@ -325,6 +357,7 @@ These steps reproduce the test above in your own subscription.
 | 5 | your machine | check it | `python infra/verify.py --resource-group <name>` | 1 minute, or 5 minutes with `--full` |
 | 6 | your machine | call it | `python examples/chat.py <chat URL> <deployment> "<question>"` | seconds |
 | Optional | your machine | compare the model's deployment templates, with and without speculative decoding; a second GPU charge while it runs | `python infra/compare_templates.py templates`, then `python infra/compare_templates.py run --resource-group <name>` | 1 minute to list; about 26 minutes to measure |
+| Optional | your machine | measure the speed levers of result 6; a GPU charge of up to 54.98 USD per hour while a run lasts | `python levers/run1/bench.py run runs/levers-1`, then `python levers/run2/bench2.py run runs/levers-2/run` | about 41 and 102 minutes |
 | 7 | your machine | remove it; the GPU charge stops | `python infra/down.py --resource-group <name>` | 5 minutes |
 
 In every command, replace `<name>` with the name of your resource group. `<cookbook python>` is the Python of the environment that option B of step 3 installs.
@@ -337,6 +370,7 @@ Prerequisites:
 - **Tools.** Python and the Azure CLI. Apart from option B of step 3, no Python package is installed. Tested with Python 3.13.15, Azure CLI 2.93.0 and Bicep CLI 0.49.2 (the Azure CLI installs Bicep on first use) on Windows 11. Linux and macOS were not tested.
 - **Only for option B of step 3 (Programmed Training).** An [access approval](https://aka.ms/foundry-interactive-training-signup) for your subscription: request it through the preview sign-up form and wait for it before you start a session. A second Python environment that holds the [Programmed Training cookbook](https://github.com/microsoft-foundry/fine-tuning/tree/0b8bcfe9519ed382a5bc202f0f1b2ce65c22a2c9/programmed_training); the cookbook asks for Python 3.11 or newer, Git, and access to PyPI and Hugging Face. Tested with Python 3.13.15, as Owner of the subscription with the Foundry User and Azure AI Developer roles on the account. Whether Foundry User alone is enough to start a session was not tested.
 - **Only for the optional template comparison.** Global managed compute quota for 1 `A100_80GB`, 1 `H100_80GB` and 1 `H200_141GB`, on top of the 2 `H100_80GB` of a target deployment that exists at the same time. The three deployments cost 20.96 USD per hour together at list price while they exist, about 26 minutes in the two runs behind result 5.
+- **Only for the optional lever runs.** Global managed compute quota for the deployments each run creates at once: 5 `H100_80GB`, 1 `A100_80GB` and 1 `H200_141GB` for run 1 (52.60 USD per hour together at list price); 3 `H100_80GB`, 3 `H200_141GB` and 1 `A100_80GB` for run 2 (54.98 USD per hour); 2 `H100_80GB` and 4 `A100_80GB` for its fallback batch (31.62 USD per hour). Run 1 also needs two adapters of Qwen3.8-27B in the project; see [the step](#optional-measure-the-speed-levers).
 
 ### 1. Get the code and sign in
 
@@ -354,7 +388,7 @@ python -m unittest discover -s tests
 The last command runs the offline tests. It needs no Azure access and ends with:
 
 ```text
-Ran 43 tests in <n>s
+Ran 48 tests in <n>s
 
 OK
 ```
@@ -672,6 +706,79 @@ RESULT: PASS   receipt: <home>/.foundry-lora/<name>/compare-stop-receipt.json
 
 `stop` deletes only deployments whose names start with `cmp-`; the target deployment and the adapters stay.
 
+### Optional: measure the speed levers
+
+This step is not needed to train or to serve an adapter. It repeats [result 6](#result-6-speed-comes-from-the-template-you-pick-and-the-traffic-you-send) with the scripts in `levers/`. They are the scripts of the two runs of 4 December 2026 with a few replacements, listed under [Speed-lever scripts](docs/TESTING.md#speed-lever-scripts); they were written for those runs, so they log their progress in their own words rather than in the `[PASS]` lines of the other scripts. Every deployment they create is billed per GPU-hour until it is deleted. Each run deletes its deployments when it ends, and a watchdog started next to it deletes whatever is left after a deadline.
+
+Both runs use the account of step 2, named in three environment variables:
+
+```powershell
+$env:LEVERS_SUBSCRIPTION = "<subscription ID>"
+$env:LEVERS_RESOURCE_GROUP = "<name>"
+$env:LEVERS_ACCOUNT = "ftlora-<hash>"
+```
+
+**Run 1: load, prefix caching, two instances, adapters.** Its LoRA test needs two adapters of Qwen3.8-27B in the project: `preflight` takes the newest one whose training file name contains `gsm8k`, which step 3 trains, and the newest whose training file name contains `bug`; train the second the same way on `Text-Bug-Detection` of [`microsoft-foundry/fine-tuning`](https://github.com/microsoft-foundry/fine-tuning). `preflight` costs nothing and writes `plan.json`; `run` creates five deployments:
+
+```powershell
+python levers/run1/bench.py preflight runs/levers-1
+python levers/run1/bench.py run runs/levers-1
+```
+
+In two more terminals, start these right after `run`: `t2_key.py` waits for the routing test and sends the same probes with `prompt_cache_key`; `watchdog.py` runs `bench.py stop` if the run has not finished after 120 minutes.
+
+```powershell
+python levers/run1/t2_key.py runs/levers-1
+python levers/run1/watchdog.py runs/levers-1 120
+```
+
+The first two lines and the last line of `runs/levers-1/run.log` look like this:
+
+```text
+<time> run started: 5 deployments, 52.6 USD per hour while all exist; each is deleted after its own measurement; at <time> everything left is deleted
+<time> inf-t3-lora: create accepted (HTTP 201); 1 instance(s) x 2 x H100_80GB, 15.82 USD per hour at list price
+[...]
+<time> run finished: measured 5 of 5 (inf-t3-lora, inf-t2-h100x2, inf-t1-a100, inf-t1-h100, inf-t1-h200); left: adapters none, deployments none
+```
+
+`python levers/run1/analyze.py runs/levers-1` then writes `analysis.txt` and `analysis.json` into `runs/levers-1`; compare them with [`levers/run1/results/`](levers/run1/results/).
+
+**Run 2: TP2, long prompts, FP8, sampling settings, the 90-second timeout.** Its FP8 comparison reads the 50 GSM8K validation questions from `levers/run2/data/gsm8k_chat_validation.jsonl`, which is not in the repository: copy the file that step 2 downloaded and checked, `<home>/.foundry-lora/<name>/data/gsm8k-validation.jsonl`, to that name. The run holds each deployment for 10 minutes after its tests are complete; `python levers/run2/bench2.py release runs/levers-2/run` deletes them at once.
+
+```powershell
+python levers/run2/bench2.py preflight runs/levers-2/run
+python levers/run2/bench2.py run runs/levers-2/run
+```
+
+In a second terminal, right after `run`, start `python levers/run2/watchdog.py runs/levers-2/run 100`: it runs `bench2.py stop` if the run has not finished after 100 minutes.
+
+H200 deployments can stay in `Creating`, as all three did on 4 December 2026; the run does not measure a deployment that has not left `Creating` 40 minutes after its create request. `bench2_fallback.py` runs plans C and A on H100 and A100 instead. Plan A's 90-second check asks the model to count to 3000 with reasoning off, and the model can stop long before 90 seconds (after 103 tokens on 4 December 2026); `over90.py` repeats the check on its own A100 deployment with a question that needs long reasoning. Start each with its watchdog in a second terminal, `python levers/run2/watchdog_fb.py runs/levers-2/run_fallback 100` and `python levers/run2/watchdog.py runs/levers-2/run_over90 55`; then write the tables of run 2:
+
+```powershell
+python levers/run2/bench2_fallback.py preflight runs/levers-2/run_fallback
+python levers/run2/bench2_fallback.py run runs/levers-2/run_fallback
+python levers/run2/over90.py runs/levers-2/run_over90
+python levers/run2/analyze3.py runs/levers-2 runs/levers-1
+```
+
+The main batch and the fallback batch each end their log with a line like this one from the fallback batch:
+
+```text
+<time> run finished: measured 5 of 5 (abd-c-q36-bf16-h100, abd-c-q36-fp8-h100, abd-c-q36-bf16-a100, abd-c-q36-fp8-a100, abd-a-2xa100); left deployments: none
+```
+
+`analyze3.py` reads the three folders of run 2 and the folder of run 1 and writes the tables of run 2; compare them with [`levers/run2/results/`](levers/run2/results/).
+
+If a run is interrupted, or its log does not end with `run finished` and nothing left, delete what it left:
+
+```powershell
+python levers/run1/bench.py stop runs/levers-1
+python levers/run2/bench2.py stop runs/levers-2/run
+python levers/run2/bench2_fallback.py stop runs/levers-2/run_fallback
+```
+
+`stop` deletes only the deployments and adapters whose names start with `inf-`, `abc-` and `abd-` respectively; `over90.py` deletes its `abc-x-a100` itself when it ends, and `bench2.py stop` deletes it too. A deployment that is still `Creating` cannot be deleted yet (HTTP 409): run the same `stop` again once it has left `Creating`.
+
 ### 7. Remove it
 
 ```powershell
@@ -735,3 +842,6 @@ Each script stops with one line that names the cause and the action. The common 
 | `A deployment named <name> already exists on account` | an earlier template comparison left it, and it may be billed: run `python infra/compare_templates.py stop --resource-group <name>`, then start the comparison again |
 | `not Succeeded in time` | that deployment was deleted without a measurement; run the comparison again, with a larger `--max-minutes` if the hard stop was near |
 | `A comparison deployment may still exist and be billed` | run `python infra/compare_templates.py stop --resource-group <name>` and check that it ends with `RESULT: PASS` |
+| `set LEVERS_SUBSCRIPTION, LEVERS_RESOURCE_GROUP and LEVERS_ACCOUNT to your Foundry account` | the optional lever runs: set the three variables to the account of step 2 |
+| `two adapters with one base model not found` | lever run 1 needs a second adapter; see [the step](#optional-measure-the-speed-levers) |
+| `plan.json is not PASS: run preflight first` | run `preflight` of that lever script and resolve what it lists |

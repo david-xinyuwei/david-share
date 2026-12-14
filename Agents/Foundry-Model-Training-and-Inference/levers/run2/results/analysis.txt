@@ -1,0 +1,130 @@
+== deployments: stage | min to Succeeded | measured min | list USD Succeeded->delete request | list USD accepted->gone
+  abc-a-h100: MEASURED | 14.3 | 9.3 | 1.23 | 3.80 | deleted True gone 2026-12-04T17:34:46+08:00
+  abc-b-h100tp2: MEASURED | 16.7 | 8.2 | 2.18 | 7.58 | deleted True gone 2026-12-04T17:35:01+08:00
+  abc-c-q36-bf16: PROVISION_TIMEOUT_CREATING | None | - | 0.00 | 11.89 | deleted True gone 2026-12-04T18:25:03+08:00
+  abc-c-q36-fp8: PROVISION_TIMEOUT_CREATING | None | - | 0.00 | 11.86 | deleted True gone 2026-12-04T18:25:08+08:00
+  abc-a-a100: MEASURED | 15.7 | 7.5 | 0.49 | 1.95 | deleted True gone 2026-12-04T17:37:02+08:00
+  abc-a-h200: PROVISION_TIMEOUT_CREATING | None | - | 0.00 | 11.79 | deleted True gone 2026-12-04T18:25:22+08:00
+  abd-c-q36-bf16-h100: MEASURED | 17.4 | 8.3 | 1.10 | 3.93 | deleted True gone 2026-12-04T18:31:12+08:00
+  abd-c-q36-fp8-h100: MEASURED | 19.8 | 7.5 | 0.98 | 3.96 | deleted True gone 2026-12-04T18:31:43+08:00
+  abd-c-q36-bf16-a100: MEASURED | 27.6 | 11.0 | 0.73 | 3.00 | deleted True gone 2026-12-04T18:47:38+08:00
+  abd-c-q36-fp8-a100: MEASURED | 24.9 | 10.3 | 0.68 | 2.37 | deleted True gone 2026-12-04T18:38:23+08:00
+  abd-a-2xa100: MEASURED | 25.9 | 4.2 | 0.57 | 4.75 | deleted True gone 2026-12-04T18:38:48+08:00
+  abc-x-a100: MEASURED | None | - | 0.30 | 2.12 | deleted True gone 2026-12-04T18:02:50+08:00
+  total list price 8.26 USD (Succeeded->delete request), 68.98 USD (accepted->gone, deployments that are gone)
+
+== A. sampling (Qwen3.8-27B v7, 600 tokens, top_k/min_p rejected by the endpoint -> temperature, top_p, presence_penalty)
+   template | setting | 1 at a time tok/s median (min-max) | x greedy | 8 at once tok/s per request | x greedy | completion tokens
+   1xA100 MTP1 | greedy | 49.1 (47.8-50.4) [9/9] | 1.000 | 43.9 [16/16] | 1.000 | 600
+   1xA100 MTP1 | thinking | 45.7 (43.9-48.3) [9/9] | 0.930 | 41.2 [16/16] | 0.939 | 600
+   1xA100 MTP1 | nonthinking | 47.5 (45.8-53.3) [9/9] | 0.967 | 43.3 [16/16] | 0.987 | 444
+   1xH100 no MTP | greedy | 49.2 (49.1-49.2) [9/9] | 1.000 | 46.7 [16/16] | 1.000 | 600
+   1xH100 no MTP | thinking | 48.8 (48.8-48.9) [9/9] | 0.993 | 46.4 [16/16] | 0.993 | 600
+   1xH100 no MTP | nonthinking | 48.8 (48.8-48.8) [9/9] | 0.992 | 46.7 [16/16] | 1.000 | 457
+   2xA100 TP2 MTP2 | greedy | 100.8 (93.6-109.8) [9/9] | 1.000 | 88.5 [16/16] | 1.000 | 600
+   2xA100 TP2 MTP2 | thinking | 91.6 (81.8-95.2) [9/9] | 0.909 | 76.9 [16/16] | 0.869 | 600
+   2xA100 TP2 MTP2 | nonthinking | 90.2 (85.6-121.4) [9/9] | 0.895 | 82.1 [16/16] | 0.928 | 450
+   1xH200 MTP2: not measured (PROVISION_TIMEOUT_CREATING)
+   MTP effect beyond the H100 control, a-a100 thinking: one at a time 0.937, eight at once 0.946
+   MTP effect beyond the H100 control, a-a100 nonthinking: one at a time 0.975, eight at once 0.987
+   MTP effect beyond the H100 control, a-2xa100 thinking: one at a time 0.915, eight at once 0.875
+   MTP effect beyond the H100 control, a-2xa100 nonthinking: one at a time 0.902, eight at once 0.928
+
+== long prompt (~105K tokens) arriving while 16 streams generate, 1 x H100
+   long prompts: [(104904, 13.919, 200), (104929, 13.904, 200)]
+   chunk gaps outside a prefill: n 53736, p50 0.02, p90 0.02, p99 0.05, max 0.49 s
+   chunk gaps during a prefill: n 3602, p50 0.02, p90 0.7, p99 1.0, max 1.89 s
+   longest gap per request, median: {'during': 1.03, 'outside': 0.19}; requests overlapping a prefill 32 of 96; tok/s median {'during': 24.08, 'outside': 44.56}
+
+== long prompt (~105K tokens) arriving while 16 streams generate, 2 x H100 TP2
+   long prompts: [(104884, 8.707, 200), (104947, 8.799, 200)]
+   chunk gaps outside a prefill: n 81705, p50 0.01, p90 0.01, p99 0.04, max 0.68 s
+   chunk gaps during a prefill: n 4279, p50 0.01, p90 0.36, p99 0.58, max 0.76 s
+   longest gap per request, median: {'during': 0.62, 'outside': 0.17}; requests overlapping a prefill 48 of 144; tok/s median {'during': 41.36, 'outside': 75.12}
+
+== an output longer than 90 s (template requestTimeout PT1M30S)
+   attempt 1, 1 x H100, counting to 3000, reasoning off: {'streamed': {'http': 200, 'totalSeconds': 2.868, 'firstTokenSeconds': 0.791, 'completionTokens': 103, 'tokensPerSecond': 49.12, 'finishReason': 'stop', 'error': None}, 'notStreamed': {'tag': 'over90-unstreamed', 'http': 200, 'totalSeconds': 3.0, 'finishReason': 'stop', 'completionTokens': 103, 'error': None}}
+   attempt 2, 1 x A100, math question, reasoning on: {'streamed': {'http': 200, 'totalSeconds': 267.679, 'firstTokenSeconds': 2.112, 'completionTokens': 12000, 'tokensPerSecond': 45.18, 'finishReason': 'length', 'error': None, 'answerChars': 0, 'reasoningChars': 30171}, 'notStreamed': {'tag': 'over90-unstreamed-reasoning', 'http': 200, 'totalSeconds': 170.45, 'finishReason': 'length', 'completionTokens': 8000, 'error': None}}
+
+== JSON schema and tool calls (1 x H100, reasoning off)
+   jsonSchema: {'requests': 5, 'http200': 5, 'schemaOk': 5, 'argsOk': 0, 'secondsMedian': 1.65}
+   plainJson: {'requests': 5, 'http200': 5, 'schemaOk': 5, 'argsOk': 0, 'secondsMedian': 1.73}
+   tools: {'requests': 5, 'http200': 5, 'schemaOk': 0, 'argsOk': 5, 'secondsMedian': 1.68}
+   sample jsonSchema-France: {
+  "capital": "Paris",
+  "continent": "Europe",
+  "country": "France",
+  "population_millions": 68.0
+}
+   sample plainJson-France: ```json
+{
+  "country": "France",
+  "capital": "Paris",
+  "population_millions": 68.0,
+  "continent": "Europe"
+}
+```
+   sample tools: [{'city': 'Paris', 'unit': 'celsius'}]
+
+== closed-loop load, 60 s per level: streams: tok/s per request | all streams | first token median/p90 s | USD per million [answered]
+   Qwen3.8 1 x H100 (10:27):
+      1: 49.1 | 46 | 0.87/0.89 | 48.17 [5/5]
+      8: 46.4 | 325 | 0.92/1.88 | 6.76 [38/38]
+      32: 40.3 | 1,198 | 0.94/1.10 | 1.83 [127/127]
+      64: 34.0 | 1,992 | 1.17/1.31 | 1.10 [254/254]
+      128: 30.2 | 2,622 | 1.45/21.16 | 0.84 [309/309]
+      prefix (prompt, cold, warm, control s): [(8378, 1.901, 1.21, 1.81), (33509, 4.596, 1.6, 4.64)]
+      long input (prompt, first token s, HTTP): [(67161, 8.756, 200), (134359, 18.811, 200)]
+      reasoning off tok/s: [49.08, 49.07, 48.96]
+   Qwen3.8 2 x H100 TP2:
+      1: 85.5 | 75 | 0.90/0.92 | 58.36 [8/8]
+      8: 80.3 | 570 | 0.85/0.96 | 7.71 [64/64]
+      32: 68.5 | 1,965 | 0.87/1.00 | 2.24 [224/225 {'200': 1}]
+      64: 59.2 | 3,404 | 1.05/1.12 | 1.29 [384/384]
+      128: 46.3 | 5,299 | 1.21/1.43 | 0.83 [638/640 {'200': 2}]
+      prefix (prompt, cold, warm, control s): [(8384, 1.594, 1.12, 1.49), (33531, 3.288, 1.54, 3.09)]
+      long input (prompt, first token s, HTTP): [(67144, 5.648, 200), (134337, 11.4, 200)]
+      reasoning off tok/s: [85.45, 85.48, 85.51]
+   Qwen3.6 BF16 1 x H100:
+      1: 49.1 | 45 | 0.89/1.02 | 48.38 [5/5]
+      8: 46.7 | 346 | 0.92/0.97 | 6.35 [40/40]
+      32: 40.5 | 1,217 | 0.87/0.99 | 1.81 [128/128]
+      64: 34.4 | 2,052 | 1.02/1.11 | 1.07 [256/256]
+      128: 29.1 | 2,838 | 1.18/20.66 | 0.77 [331/331]
+      prefix (prompt, cold, warm, control s): [(8389, 1.868, 1.2, 1.89), (33508, 4.366, 1.67, 4.64)]
+      long input (prompt, first token s, HTTP): [(67056, 8.546, 200), (134274, 18.262, 200)]
+      reasoning off tok/s: [49.2, 48.14, 49.06]
+   Qwen3.6 FP8 1 x H100:
+      1: 82.6 | 73 | 0.90/0.94 | 30.14 [8/8]
+      8: 75.3 | 542 | 0.85/0.96 | 4.06 [56/56]
+      32: 60.4 | 1,747 | 0.94/1.02 | 1.26 [192/192]
+      64: 48.7 | 2,795 | 1.03/1.12 | 0.79 [319/320 {'200': 1}]
+      128: 34.3 | 3,881 | 1.20/1.37 | 0.57 [512/512]
+      prefix (prompt, cold, warm, control s): [(8384, 1.616, 1.12, 1.58), (33554, 3.57, 1.56, 3.55)]
+      long input (prompt, first token s, HTTP): [(67065, 6.684, 200), (134260, 14.359, 200)]
+      reasoning off tok/s: [82.49, 82.56, 82.63]
+   Qwen3.6 BF16 1 x A100:
+      1: 50.8 | 46 | 1.51/1.57 | 23.97 [5/5]
+      8: 45.6 | 320 | 1.60/2.14 | 3.43 [40/40]
+      32: 33.1 | 970 | 1.11/1.79 | 1.13 [128/128]
+      64: 26.9 | 1,267 | 1.61/22.21 | 0.87 [162/162]
+      128: 26.8 | 1,262 | 24.90/45.69 | 0.87 [226/226]
+      prefix (prompt, cold, warm, control s): [(8391, 4.331, 2.29, 4.33), (33523, 12.07, 3.17, 12.59)]
+      long input (prompt, first token s, HTTP): [(67109, 26.058, 200), (134289, 62.632, 200)]
+      reasoning off tok/s: [47.15, 47.98, 54.49]
+   Qwen3.6 FP8 1 x A100:
+      1: 82.5 | 69 | 1.52/1.55 | 15.90 [7/7]
+      8: 70.7 | 466 | 1.54/2.12 | 2.35 [48/48]
+      32: 42.9 | 1,187 | 1.24/1.72 | 0.92 [128/128]
+      64: 24.9 | 1,477 | 1.33/2.32 | 0.74 [192/192]
+      128: 13.5 | 1,392 | 2.25/42.32 | 0.79 [238/238]
+      prefix (prompt, cold, warm, control s): [(8389, 5.054, 1.75, 4.44), (33516, 15.032, 3.25, 15.61)]
+      long input (prompt, first token s, HTTP): [(67164, 32.054, 200), (134266, 74.663, 200)]
+      reasoning off tok/s: [79.1, 79.95, 87.67]
+   Qwen3.8 1 x H100 x 2 instances (10:27), 32 streams: 44.3 per request, 1,308 all streams [156/160]
+
+== C. GSM8K, 50 questions, temperature 0, reasoning off, max_tokens 800
+   h100: BF16 {'questions': 50, 'answered': 50, 'correct': 39, 'finishLength': 2, 'completionTokensMedian': 276.5}; FP8 {'questions': 50, 'answered': 50, 'correct': 40, 'finishLength': 2, 'completionTokensMedian': 279.5}
+   h100: identical answer text 10 of 50; same verdict 49; right only with BF16 0, only with FP8 1
+   a100: BF16 {'questions': 50, 'answered': 50, 'correct': 39, 'finishLength': 2, 'completionTokensMedian': 285.0}; FP8 {'questions': 50, 'answered': 50, 'correct': 40, 'finishLength': 1, 'completionTokensMedian': 277.5}
+   a100: identical answer text 16 of 50; same verdict 49; right only with BF16 0, only with FP8 1

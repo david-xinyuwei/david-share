@@ -1,0 +1,29 @@
+{
+ "round1": {
+  "requests": 25,
+  "withCacheInfo": 25,
+  "hits": 0,
+  "firstTokenSecondsHit": null,
+  "firstTokenSecondsMiss": 1.49,
+  "cachedTokensMedianHit": null,
+  "promptTokensMedian": 6301
+ },
+ "round2": {
+  "requests": 25,
+  "withCacheInfo": 25,
+  "hits": 25,
+  "firstTokenSecondsHit": 1.02,
+  "firstTokenSecondsMiss": null,
+  "cachedTokensMedianHit": 5824,
+  "promptTokensMedian": 6301
+ },
+ "round3": {
+  "requests": 25,
+  "withCacheInfo": 25,
+  "hits": 25,
+  "firstTokenSecondsHit": 1.0,
+  "firstTokenSecondsMiss": null,
+  "cachedTokensMedianHit": 5824,
+  "promptTokensMedian": 6301
+ }
+}

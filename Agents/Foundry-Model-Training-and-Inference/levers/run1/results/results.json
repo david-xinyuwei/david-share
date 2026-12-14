@@ -1,0 +1,966 @@
+{
+ "about": "inference follow-up tests on Managed compute (bench.py)",
+ "plan": {
+  "account": "<account>",
+  "project": "<project>",
+  "location": "eastus2",
+  "model": "azureml://registries/azure-huggingface/models/qwen--qwen3.8-27b/versions/7",
+  "loraBaseModel": "azureml://registries/azure-huggingface/models/qwen--qwen3.8-27b/versions/3",
+  "adapterModels": [
+   "azureai://accounts/<account>/projects/<project>/models/model_<adapter A>-final/versions/1",
+   "azureai://accounts/<account>/projects/<project>/models/model_<bug adapter>-final/versions/1"
+  ],
+  "prices": {
+   "H100_80GB": 7.91,
+   "A100_80GB": 3.95,
+   "H200_141GB": 9.1
+  }
+ },
+ "started": "2026-12-04T10:27:20+08:00",
+ "finished": "2026-12-04T11:08:17+08:00",
+ "units": [
+  {
+   "id": "t3",
+   "deployment": "inf-t3-lora",
+   "template": "qwen--qwen3-8-27b--lora-256k-nvidia-2xh100",
+   "accelerator": "H100_80GB",
+   "gpusPerInstance": 2,
+   "instances": 1,
+   "test": "lora",
+   "usdPerHour": 15.82,
+   "createRequest": {
+    "sku": {
+     "name": "GlobalManagedCompute",
+     "capacity": 1
+    },
+    "properties": {
+     "model": "azureml://registries/azure-huggingface/models/qwen--qwen3.8-27b/versions/3",
+     "deploymentTemplate": "azureml://registries/azure-huggingface/deploymenttemplates/qwen--qwen3-8-27b--lora-256k-nvidia-2xh100/labels/latest",
+     "acceleratorType": "H100_80GB",
+     "versionUpgradeOption": "NoAutoUpgrade"
+    }
+   },
+   "stage": "MEASURED",
+   "createAccepted": "2026-12-04T10:27:30+08:00",
+   "succeededAt": "2026-12-04T10:48:18+08:00",
+   "minutesToSucceeded": 20.8,
+   "first200": "2 s",
+   "measuringFrom": "2026-12-04T10:51:37+08:00",
+   "results": {
+    "single": {
+     "inf-t3-lora": {
+      "tokensPerSecondMedian": 72.5,
+      "firstTokenSecondsMedian": 0.97,
+      "answered": 3,
+      "servedModels": [
+       "qwen--qwen3.8-27b"
+      ]
+     },
+     "inf-t3-gsm8k": {
+      "tokensPerSecondMedian": 53.61,
+      "firstTokenSecondsMedian": 0.93,
+      "answered": 3,
+      "servedModels": [
+       "rp-baa22369af410f999617ffabf2ce9f03-1"
+      ]
+     },
+     "inf-t3-bug": {
+      "tokensPerSecondMedian": 53.59,
+      "firstTokenSecondsMedian": 0.87,
+      "answered": 3,
+      "servedModels": [
+       "rp-45adba8d207ecade79a29b80fb7faa85-1"
+      ]
+     }
+    },
+    "load": [
+     {
+      "mix": "base",
+      "streams": 8,
+      "requests": 56,
+      "answered": 56,
+      "notAnswered": {},
+      "perRequestTokensPerSecondMedian": 66.48,
+      "perRequestTokensPerSecondP10": 65.7,
+      "firstTokenSecondsMedian": 0.93,
+      "firstTokenSecondsP90": 1.03,
+      "firstTokenSecondsMax": 1.165,
+      "outputTokensPerSecondAllStreams": 479.8,
+      "usdPerMillionOutputTokens": 9.16,
+      "perModelTokensPerSecondMedian": {
+       "inf-t3-lora": 66.48
+      }
+     },
+     {
+      "mix": "adapter",
+      "streams": 8,
+      "requests": 40,
+      "answered": 40,
+      "notAnswered": {},
+      "perRequestTokensPerSecondMedian": 52.13,
+      "perRequestTokensPerSecondP10": 51.71,
+      "firstTokenSecondsMedian": 0.96,
+      "firstTokenSecondsP90": 1.32,
+      "firstTokenSecondsMax": 1.344,
+      "outputTokensPerSecondAllStreams": 383.0,
+      "usdPerMillionOutputTokens": 11.47,
+      "perModelTokensPerSecondMedian": {
+       "inf-t3-gsm8k": 52.13
+      }
+     },
+     {
+      "mix": "mixed",
+      "streams": 8,
+      "requests": 40,
+      "answered": 40,
+      "notAnswered": {},
+      "perRequestTokensPerSecondMedian": 48.97,
+      "perRequestTokensPerSecondP10": 48.54,
+      "firstTokenSecondsMedian": 0.91,
+      "firstTokenSecondsP90": 1.01,
+      "firstTokenSecondsMax": 1.155,
+      "outputTokensPerSecondAllStreams": 362.6,
+      "usdPerMillionOutputTokens": 12.12,
+      "perModelTokensPerSecondMedian": {
+       "inf-t3-lora": 49.12,
+       "inf-t3-gsm8k": 48.89,
+       "inf-t3-bug": 48.78
+      }
+     },
+     {
+      "mix": "base",
+      "streams": 32,
+      "requests": 192,
+      "answered": 192,
+      "notAnswered": {},
+      "perRequestTokensPerSecondMedian": 57.43,
+      "perRequestTokensPerSecondP10": 56.27,
+      "firstTokenSecondsMedian": 1.08,
+      "firstTokenSecondsP90": 1.22,
+      "firstTokenSecondsMax": 1.343,
+      "outputTokensPerSecondAllStreams": 1641.7,
+      "usdPerMillionOutputTokens": 2.68,
+      "perModelTokensPerSecondMedian": {
+       "inf-t3-lora": 57.43
+      }
+     },
+     {
+      "mix": "adapter",
+      "streams": 32,
+      "requests": 160,
+      "answered": 160,
+      "notAnswered": {},
+      "perRequestTokensPerSecondMedian": 45.95,
+      "perRequestTokensPerSecondP10": 45.11,
+      "firstTokenSecondsMedian": 1.05,
+      "firstTokenSecondsP90": 1.34,
+      "firstTokenSecondsMax": 1.399,
+      "outputTokensPerSecondAllStreams": 1339.4,
+      "usdPerMillionOutputTokens": 3.28,
+      "perModelTokensPerSecondMedian": {
+       "inf-t3-gsm8k": 45.95
+      }
+     },
+     {
+      "mix": "mixed",
+      "streams": 32,
+      "requests": 160,
+      "answered": 160,
+      "notAnswered": {},
+      "perRequestTokensPerSecondMedian": 44.15,
+      "perRequestTokensPerSecondP10": 43.34,
+      "firstTokenSecondsMedian": 1.09,
+      "firstTokenSecondsP90": 1.28,
+      "firstTokenSecondsMax": 1.45,
+      "outputTokensPerSecondAllStreams": 1282.0,
+      "usdPerMillionOutputTokens": 3.43,
+      "perModelTokensPerSecondMedian": {
+       "inf-t3-lora": 44.14,
+       "inf-t3-gsm8k": 44.15,
+       "inf-t3-bug": 44.17
+      }
+     },
+     {
+      "mix": "mixed",
+      "streams": 64,
+      "requests": 256,
+      "answered": 256,
+      "notAnswered": {},
+      "perRequestTokensPerSecondMedian": 39.03,
+      "perRequestTokensPerSecondP10": 38.08,
+      "firstTokenSecondsMedian": 1.3,
+      "firstTokenSecondsP90": 1.46,
+      "firstTokenSecondsMax": 1.614,
+      "outputTokensPerSecondAllStreams": 2279.2,
+      "usdPerMillionOutputTokens": 1.93,
+      "perModelTokensPerSecondMedian": {
+       "inf-t3-lora": 39.04,
+       "inf-t3-gsm8k": 39.03,
+       "inf-t3-bug": 39.03
+      }
+     }
+    ]
+   },
+   "measuredAt": "2026-12-04T11:01:48+08:00",
+   "adaptersDeleted": {
+    "inf-t3-bug": true,
+    "inf-t3-gsm8k": true
+   },
+   "deleteRequested": "2026-12-04T11:04:35+08:00",
+   "deleted": true,
+   "goneAt": "2026-12-04T11:08:00+08:00"
+  },
+  {
+   "id": "t2",
+   "deployment": "inf-t2-h100x2",
+   "template": "qwen--qwen3-8-27b--256k-nvidia-h100",
+   "accelerator": "H100_80GB",
+   "gpusPerInstance": 1,
+   "instances": 2,
+   "test": "routing",
+   "usdPerHour": 15.82,
+   "createRequest": {
+    "sku": {
+     "name": "GlobalManagedCompute",
+     "capacity": 2
+    },
+    "properties": {
+     "model": "azureml://registries/azure-huggingface/models/qwen--qwen3.8-27b/versions/7",
+     "deploymentTemplate": "azureml://registries/azure-huggingface/deploymenttemplates/qwen--qwen3-8-27b--256k-nvidia-h100/labels/latest",
+     "acceleratorType": "H100_80GB",
+     "versionUpgradeOption": "NoAutoUpgrade"
+    }
+   },
+   "stage": "MEASURED",
+   "createAccepted": "2026-12-04T10:27:44+08:00",
+   "succeededAt": "2026-12-04T10:44:28+08:00",
+   "minutesToSucceeded": 16.7,
+   "first200": "1 s",
+   "measuringFrom": "2026-12-04T10:44:29+08:00",
+   "results": {
+    "deploymentRecord": {
+     "http": 200,
+     "sku": {
+      "name": "GlobalManagedCompute",
+      "capacity": 2
+     },
+     "properties": {
+      "acceleratorType": "H100_80GB",
+      "totalAccelerators": 2,
+      "provisioningState": "Succeeded"
+     }
+    },
+    "quotaRows": [
+     {
+      "name": "ManagedCompute.Global.H100_80GB",
+      "deployments": [
+       {
+        "deploymentId": "/subscriptions/<subscription>/resourceGroups/<resource group>/providers/Microsoft.CognitiveServices/accounts/<account>/managedComputeDeployments/inf-t2-h100x2",
+        "projectId": "/subscriptions/<subscription>/resourceGroups/<resource group>/providers/Microsoft.CognitiveServices/accounts/<account>",
+        "modelId": "azureml://registries/azure-huggingface/models/qwen--qwen3.8-27b/versions/7",
+        "acceleratorCount": 2,
+        "instanceCount": 2
+       }
+      ]
+     }
+    ],
+    "idle": {
+     "round1": {
+      "requests": 25,
+      "withCacheInfo": 25,
+      "hits": 0,
+      "firstTokenSecondsHit": null,
+      "firstTokenSecondsMiss": 1.56,
+      "cachedTokensMedianHit": null,
+      "promptTokensMedian": 6306
+     },
+     "round2": {
+      "requests": 25,
+      "withCacheInfo": 25,
+      "hits": 25,
+      "firstTokenSecondsHit": 1.08,
+      "firstTokenSecondsMiss": null,
+      "cachedTokensMedianHit": 5824,
+      "promptTokensMedian": 6306
+     },
+     "round3": {
+      "requests": 25,
+      "withCacheInfo": 25,
+      "hits": 25,
+      "firstTokenSecondsHit": 1.07,
+      "firstTokenSecondsMiss": null,
+      "cachedTokensMedianHit": 5824,
+      "promptTokensMedian": 6306
+     }
+    },
+    "loaded": {
+     "round1": {
+      "requests": 25,
+      "withCacheInfo": 25,
+      "hits": 0,
+      "firstTokenSecondsHit": null,
+      "firstTokenSecondsMiss": 1.53,
+      "cachedTokensMedianHit": null,
+      "promptTokensMedian": 6305
+     },
+     "round2": {
+      "requests": 25,
+      "withCacheInfo": 25,
+      "hits": 10,
+      "firstTokenSecondsHit": 1.01,
+      "firstTokenSecondsMiss": 1.49,
+      "cachedTokensMedianHit": 5824.0,
+      "promptTokensMedian": 6305
+     },
+     "round3": {
+      "requests": 25,
+      "withCacheInfo": 25,
+      "hits": 18,
+      "firstTokenSecondsHit": 1.04,
+      "firstTokenSecondsMiss": 1.47,
+      "cachedTokensMedianHit": 5824.0,
+      "promptTokensMedian": 6305
+     }
+    },
+    "sessions": {
+     "turn1": {
+      "requests": 8,
+      "withCacheInfo": 8,
+      "hits": 0,
+      "firstTokenSecondsHit": null,
+      "firstTokenSecondsMiss": 1.91,
+      "cachedTokensMedianHit": null,
+      "promptTokensMedian": 3257.5
+     },
+     "turn2": {
+      "requests": 8,
+      "withCacheInfo": 8,
+      "hits": 5,
+      "firstTokenSecondsHit": 1.06,
+      "firstTokenSecondsMiss": 1.53,
+      "cachedTokensMedianHit": 2496,
+      "promptTokensMedian": 3287.5
+     },
+     "turn3": {
+      "requests": 8,
+      "withCacheInfo": 8,
+      "hits": 4,
+      "firstTokenSecondsHit": 1.24,
+      "firstTokenSecondsMiss": 1.35,
+      "cachedTokensMedianHit": 2496.0,
+      "promptTokensMedian": 3317.5
+     },
+     "turn4": {
+      "requests": 8,
+      "withCacheInfo": 8,
+      "hits": 7,
+      "firstTokenSecondsHit": 1.06,
+      "firstTokenSecondsMiss": 1.24,
+      "cachedTokensMedianHit": 2496,
+      "promptTokensMedian": 3347.5
+     }
+    },
+    "headerCandidates": {
+     "azureml-model-session": {
+      "i-d20261204023109-7158ed4c-0c60": 130,
+      "i-d20261204023109-eef7ebe6-6c0f": 52
+     }
+    },
+    "load32": {
+     "streams": 32,
+     "requests": 160,
+     "answered": 156,
+     "notAnswered": {
+      "503": 3,
+      "200": 1
+     },
+     "perRequestTokensPerSecondMedian": 44.32,
+     "perRequestTokensPerSecondP10": 43.53,
+     "firstTokenSecondsMedian": 0.82,
+     "firstTokenSecondsP90": 0.94,
+     "firstTokenSecondsMax": 1.061,
+     "outputTokensPerSecondAllStreams": 1307.7,
+     "usdPerMillionOutputTokens": 3.36
+    }
+   },
+   "measuredAt": "2026-12-04T10:51:24+08:00",
+   "deleteRequested": "2026-12-04T10:51:24+08:00",
+   "deleted": true,
+   "goneAt": "2026-12-04T10:55:30+08:00"
+  },
+  {
+   "id": "t1-a100",
+   "deployment": "inf-t1-a100",
+   "template": "qwen--qwen3-8-27b--256k-nvidia-a100",
+   "accelerator": "A100_80GB",
+   "gpusPerInstance": 1,
+   "instances": 1,
+   "test": "load",
+   "usdPerHour": 3.95,
+   "createRequest": {
+    "sku": {
+     "name": "GlobalManagedCompute",
+     "capacity": 1
+    },
+    "properties": {
+     "model": "azureml://registries/azure-huggingface/models/qwen--qwen3.8-27b/versions/7",
+     "deploymentTemplate": "azureml://registries/azure-huggingface/deploymenttemplates/qwen--qwen3-8-27b--256k-nvidia-a100/labels/latest",
+     "acceleratorType": "A100_80GB",
+     "versionUpgradeOption": "NoAutoUpgrade"
+    }
+   },
+   "stage": "MEASURED",
+   "createAccepted": "2026-12-04T10:28:04+08:00",
+   "succeededAt": "2026-12-04T10:43:25+08:00",
+   "minutesToSucceeded": 15.3,
+   "first200": "1 s",
+   "measuringFrom": "2026-12-04T10:43:26+08:00",
+   "results": {
+    "load": [
+     {
+      "streams": 1,
+      "requests": 5,
+      "answered": 5,
+      "notAnswered": {},
+      "perRequestTokensPerSecondMedian": 49.66,
+      "perRequestTokensPerSecondP10": 47.52,
+      "firstTokenSecondsMedian": 0.81,
+      "firstTokenSecondsP90": 0.82,
+      "firstTokenSecondsMax": 0.82,
+      "outputTokensPerSecondAllStreams": 45.9,
+      "usdPerMillionOutputTokens": 23.89
+     },
+     {
+      "streams": 8,
+      "requests": 38,
+      "answered": 38,
+      "notAnswered": {},
+      "perRequestTokensPerSecondMedian": 44.56,
+      "perRequestTokensPerSecondP10": 43.07,
+      "firstTokenSecondsMedian": 0.91,
+      "firstTokenSecondsP90": 1.8,
+      "firstTokenSecondsMax": 19.724,
+      "outputTokensPerSecondAllStreams": 311.8,
+      "usdPerMillionOutputTokens": 3.52
+     },
+     {
+      "streams": 32,
+      "requests": 100,
+      "answered": 100,
+      "notAnswered": {},
+      "perRequestTokensPerSecondMedian": 31.73,
+      "perRequestTokensPerSecondP10": 30.14,
+      "firstTokenSecondsMedian": 1.0,
+      "firstTokenSecondsP90": 1.52,
+      "firstTokenSecondsMax": 5.515,
+      "outputTokensPerSecondAllStreams": 950.3,
+      "usdPerMillionOutputTokens": 1.15
+     },
+     {
+      "streams": 64,
+      "requests": 162,
+      "answered": 162,
+      "notAnswered": {},
+      "perRequestTokensPerSecondMedian": 25.7,
+      "perRequestTokensPerSecondP10": 24.6,
+      "firstTokenSecondsMedian": 1.79,
+      "firstTokenSecondsP90": 22.11,
+      "firstTokenSecondsMax": 24.671,
+      "outputTokensPerSecondAllStreams": 1203.9,
+      "usdPerMillionOutputTokens": 0.91
+     },
+     {
+      "streams": 128,
+      "requests": 226,
+      "answered": 226,
+      "notAnswered": {},
+      "perRequestTokensPerSecondMedian": 25.63,
+      "perRequestTokensPerSecondP10": 24.57,
+      "firstTokenSecondsMedian": 26.07,
+      "firstTokenSecondsP90": 47.99,
+      "firstTokenSecondsMax": 53.721,
+      "outputTokensPerSecondAllStreams": 1204.1,
+      "usdPerMillionOutputTokens": 0.91
+     }
+    ],
+    "prefix": [
+     {
+      "targetTokens": 8000,
+      "promptTokens": 8367,
+      "coldFirstTokenSeconds": 3.138,
+      "coldCachedTokens": 0,
+      "warmFirstTokenSecondsMedian": 1.15,
+      "warmCachedTokens": [
+       8000,
+       8000,
+       8000
+      ],
+      "controlFirstTokenSecondsMedian": 3.14,
+      "controlCachedTokens": [
+       0,
+       0
+      ],
+      "answered": 6
+     },
+     {
+      "targetTokens": 32000,
+      "promptTokens": 33489,
+      "coldFirstTokenSeconds": 11.01,
+      "coldCachedTokens": 0,
+      "warmFirstTokenSecondsMedian": 1.64,
+      "warmCachedTokens": [
+       32800,
+       32800,
+       32800
+      ],
+      "controlFirstTokenSecondsMedian": 11.08,
+      "controlCachedTokens": [
+       0,
+       0
+      ],
+      "answered": 6
+     }
+    ],
+    "longInput": [
+     {
+      "targetTokens": 64000,
+      "promptTokens": 67124,
+      "http": 200,
+      "firstTokenSeconds": 24.131,
+      "error": null
+     },
+     {
+      "targetTokens": 128000,
+      "promptTokens": 134333,
+      "http": 200,
+      "firstTokenSeconds": 60.155,
+      "error": null
+     }
+    ],
+    "reasoningOff": [
+     {
+      "tag": "reasoningoff-zh_explain",
+      "http": 200,
+      "firstTokenSeconds": 0.771,
+      "completionTokens": 292,
+      "tokensPerSecond": 47.57,
+      "answerChars": 518,
+      "reasoningChars": 0,
+      "finishReason": "stop",
+      "answerSha256": "796f5e6e4663bf49"
+     },
+     {
+      "tag": "reasoningoff-en_explain",
+      "http": 200,
+      "firstTokenSeconds": 1.145,
+      "completionTokens": 472,
+      "tokensPerSecond": 48.95,
+      "answerChars": 2587,
+      "reasoningChars": 0,
+      "finishReason": "stop",
+      "answerSha256": "dfd33e0fd2cc6bbc"
+     },
+     {
+      "tag": "reasoningoff-en_code",
+      "http": 200,
+      "firstTokenSeconds": 0.788,
+      "completionTokens": 600,
+      "tokensPerSecond": 54.07,
+      "answerChars": 2081,
+      "reasoningChars": 0,
+      "finishReason": "length",
+      "answerSha256": "dea18e3a3f8b173d"
+     }
+    ]
+   },
+   "measuredAt": "2026-12-04T10:53:24+08:00",
+   "deleteRequested": "2026-12-04T10:53:24+08:00",
+   "deleted": true,
+   "goneAt": "2026-12-04T10:59:13+08:00"
+  },
+  {
+   "id": "t1-h100",
+   "deployment": "inf-t1-h100",
+   "template": "qwen--qwen3-8-27b--256k-nvidia-h100",
+   "accelerator": "H100_80GB",
+   "gpusPerInstance": 1,
+   "instances": 1,
+   "test": "load",
+   "usdPerHour": 7.91,
+   "createRequest": {
+    "sku": {
+     "name": "GlobalManagedCompute",
+     "capacity": 1
+    },
+    "properties": {
+     "model": "azureml://registries/azure-huggingface/models/qwen--qwen3.8-27b/versions/7",
+     "deploymentTemplate": "azureml://registries/azure-huggingface/deploymenttemplates/qwen--qwen3-8-27b--256k-nvidia-h100/labels/latest",
+     "acceleratorType": "H100_80GB",
+     "versionUpgradeOption": "NoAutoUpgrade"
+    }
+   },
+   "stage": "MEASURED",
+   "createAccepted": "2026-12-04T10:28:25+08:00",
+   "succeededAt": "2026-12-04T10:44:07+08:00",
+   "minutesToSucceeded": 15.7,
+   "first200": "1 s",
+   "measuringFrom": "2026-12-04T10:44:08+08:00",
+   "results": {
+    "load": [
+     {
+      "streams": 1,
+      "requests": 5,
+      "answered": 5,
+      "notAnswered": {},
+      "perRequestTokensPerSecondMedian": 49.09,
+      "perRequestTokensPerSecondP10": 49.09,
+      "firstTokenSecondsMedian": 0.87,
+      "firstTokenSecondsP90": 0.89,
+      "firstTokenSecondsMax": 0.894,
+      "outputTokensPerSecondAllStreams": 45.6,
+      "usdPerMillionOutputTokens": 48.17
+     },
+     {
+      "streams": 8,
+      "requests": 38,
+      "answered": 38,
+      "notAnswered": {},
+      "perRequestTokensPerSecondMedian": 46.42,
+      "perRequestTokensPerSecondP10": 46.21,
+      "firstTokenSecondsMedian": 0.92,
+      "firstTokenSecondsP90": 1.88,
+      "firstTokenSecondsMax": 10.037,
+      "outputTokensPerSecondAllStreams": 325.2,
+      "usdPerMillionOutputTokens": 6.76
+     },
+     {
+      "streams": 32,
+      "requests": 127,
+      "answered": 127,
+      "notAnswered": {},
+      "perRequestTokensPerSecondMedian": 40.33,
+      "perRequestTokensPerSecondP10": 40.13,
+      "firstTokenSecondsMedian": 0.94,
+      "firstTokenSecondsP90": 1.1,
+      "firstTokenSecondsMax": 16.971,
+      "outputTokensPerSecondAllStreams": 1198.4,
+      "usdPerMillionOutputTokens": 1.83
+     },
+     {
+      "streams": 64,
+      "requests": 254,
+      "answered": 254,
+      "notAnswered": {},
+      "perRequestTokensPerSecondMedian": 33.97,
+      "perRequestTokensPerSecondP10": 33.46,
+      "firstTokenSecondsMedian": 1.17,
+      "firstTokenSecondsP90": 1.31,
+      "firstTokenSecondsMax": 15.714,
+      "outputTokensPerSecondAllStreams": 1991.6,
+      "usdPerMillionOutputTokens": 1.1
+     },
+     {
+      "streams": 128,
+      "requests": 309,
+      "answered": 309,
+      "notAnswered": {},
+      "perRequestTokensPerSecondMedian": 30.22,
+      "perRequestTokensPerSecondP10": 29.95,
+      "firstTokenSecondsMedian": 1.45,
+      "firstTokenSecondsP90": 21.16,
+      "firstTokenSecondsMax": 21.285,
+      "outputTokensPerSecondAllStreams": 2622.1,
+      "usdPerMillionOutputTokens": 0.84
+     }
+    ],
+    "prefix": [
+     {
+      "targetTokens": 8000,
+      "promptTokens": 8378,
+      "coldFirstTokenSeconds": 1.901,
+      "coldCachedTokens": 0,
+      "warmFirstTokenSecondsMedian": 1.21,
+      "warmCachedTokens": [
+       8320,
+       8320,
+       8320
+      ],
+      "controlFirstTokenSecondsMedian": 1.81,
+      "controlCachedTokens": [
+       0,
+       0
+      ],
+      "answered": 6
+     },
+     {
+      "targetTokens": 32000,
+      "promptTokens": 33509,
+      "coldFirstTokenSeconds": 4.596,
+      "coldCachedTokens": 0,
+      "warmFirstTokenSecondsMedian": 1.6,
+      "warmCachedTokens": [
+       33280,
+       33280,
+       33280
+      ],
+      "controlFirstTokenSecondsMedian": 4.64,
+      "controlCachedTokens": [
+       0,
+       0
+      ],
+      "answered": 6
+     }
+    ],
+    "longInput": [
+     {
+      "targetTokens": 64000,
+      "promptTokens": 67161,
+      "http": 200,
+      "firstTokenSeconds": 8.756,
+      "error": null
+     },
+     {
+      "targetTokens": 128000,
+      "promptTokens": 134359,
+      "http": 200,
+      "firstTokenSeconds": 18.811,
+      "error": null
+     }
+    ],
+    "reasoningOff": [
+     {
+      "tag": "reasoningoff-zh_explain",
+      "http": 200,
+      "firstTokenSeconds": 0.97,
+      "completionTokens": 271,
+      "tokensPerSecond": 49.08,
+      "answerChars": 437,
+      "reasoningChars": 0,
+      "finishReason": "stop",
+      "answerSha256": "353147272ff0d4d3"
+     },
+     {
+      "tag": "reasoningoff-en_explain",
+      "http": 200,
+      "firstTokenSeconds": 0.847,
+      "completionTokens": 467,
+      "tokensPerSecond": 49.07,
+      "answerChars": 2535,
+      "reasoningChars": 0,
+      "finishReason": "stop",
+      "answerSha256": "6eb578a760ec66c4"
+     },
+     {
+      "tag": "reasoningoff-en_code",
+      "http": 200,
+      "firstTokenSeconds": 0.909,
+      "completionTokens": 600,
+      "tokensPerSecond": 48.96,
+      "answerChars": 2065,
+      "reasoningChars": 0,
+      "finishReason": "length",
+      "answerSha256": "50d43e3f70ec0d71"
+     }
+    ]
+   },
+   "measuredAt": "2026-12-04T10:51:54+08:00",
+   "deleteRequested": "2026-12-04T10:51:54+08:00",
+   "deleted": true,
+   "goneAt": "2026-12-04T10:55:40+08:00"
+  },
+  {
+   "id": "t1-h200",
+   "deployment": "inf-t1-h200",
+   "template": "qwen--qwen3-8-27b--256k-nvidia-h200",
+   "accelerator": "H200_141GB",
+   "gpusPerInstance": 1,
+   "instances": 1,
+   "test": "load",
+   "usdPerHour": 9.1,
+   "createRequest": {
+    "sku": {
+     "name": "GlobalManagedCompute",
+     "capacity": 1
+    },
+    "properties": {
+     "model": "azureml://registries/azure-huggingface/models/qwen--qwen3.8-27b/versions/7",
+     "deploymentTemplate": "azureml://registries/azure-huggingface/deploymenttemplates/qwen--qwen3-8-27b--256k-nvidia-h200/labels/latest",
+     "acceleratorType": "H200_141GB",
+     "versionUpgradeOption": "NoAutoUpgrade"
+    }
+   },
+   "stage": "MEASURED",
+   "createAccepted": "2026-12-04T10:28:51+08:00",
+   "succeededAt": "2026-12-04T10:41:49+08:00",
+   "minutesToSucceeded": 13.0,
+   "first200": "3 s",
+   "measuringFrom": "2026-12-04T10:41:52+08:00",
+   "results": {
+    "load": [
+     {
+      "streams": 1,
+      "requests": 11,
+      "answered": 11,
+      "notAnswered": {},
+      "perRequestTokensPerSecondMedian": 138.36,
+      "perRequestTokensPerSecondP10": 136.37,
+      "firstTokenSecondsMedian": 1.66,
+      "firstTokenSecondsP90": 1.73,
+      "firstTokenSecondsMax": 1.885,
+      "outputTokensPerSecondAllStreams": 100.0,
+      "usdPerMillionOutputTokens": 25.28
+     },
+     {
+      "streams": 8,
+      "requests": 78,
+      "answered": 78,
+      "notAnswered": {},
+      "perRequestTokensPerSecondMedian": 124.75,
+      "perRequestTokensPerSecondP10": 118.54,
+      "firstTokenSecondsMedian": 1.66,
+      "firstTokenSecondsP90": 1.76,
+      "firstTokenSecondsMax": 16.938,
+      "outputTokensPerSecondAllStreams": 740.1,
+      "usdPerMillionOutputTokens": 3.42
+     },
+     {
+      "streams": 32,
+      "requests": 247,
+      "answered": 247,
+      "notAnswered": {},
+      "perRequestTokensPerSecondMedian": 95.7,
+      "perRequestTokensPerSecondP10": 87.09,
+      "firstTokenSecondsMedian": 1.04,
+      "firstTokenSecondsP90": 1.82,
+      "firstTokenSecondsMax": 25.529,
+      "outputTokensPerSecondAllStreams": 2243.9,
+      "usdPerMillionOutputTokens": 1.13
+     },
+     {
+      "streams": 64,
+      "requests": 417,
+      "answered": 417,
+      "notAnswered": {},
+      "perRequestTokensPerSecondMedian": 70.09,
+      "perRequestTokensPerSecondP10": 64.37,
+      "firstTokenSecondsMedian": 1.09,
+      "firstTokenSecondsP90": 1.76,
+      "firstTokenSecondsMax": 25.116,
+      "outputTokensPerSecondAllStreams": 3619.7,
+      "usdPerMillionOutputTokens": 0.7
+     },
+     {
+      "streams": 128,
+      "requests": 506,
+      "answered": 506,
+      "notAnswered": {},
+      "perRequestTokensPerSecondMedian": 39.03,
+      "perRequestTokensPerSecondP10": 36.41,
+      "firstTokenSecondsMedian": 1.13,
+      "firstTokenSecondsP90": 2.04,
+      "firstTokenSecondsMax": 17.344,
+      "outputTokensPerSecondAllStreams": 4489.6,
+      "usdPerMillionOutputTokens": 0.56
+     }
+    ],
+    "prefix": [
+     {
+      "targetTokens": 8000,
+      "promptTokens": 8362,
+      "coldFirstTokenSeconds": 3.163,
+      "coldCachedTokens": 0,
+      "warmFirstTokenSecondsMedian": 1.71,
+      "warmCachedTokens": [
+       8320,
+       8320,
+       8320
+      ],
+      "controlFirstTokenSecondsMedian": 2.41,
+      "controlCachedTokens": [
+       0,
+       0
+      ],
+      "answered": 6
+     },
+     {
+      "targetTokens": 32000,
+      "promptTokens": 33560,
+      "coldFirstTokenSeconds": 6.356,
+      "coldCachedTokens": 0,
+      "warmFirstTokenSecondsMedian": 3.2,
+      "warmCachedTokens": [
+       33280,
+       33280,
+       33280
+      ],
+      "controlFirstTokenSecondsMedian": 5.92,
+      "controlCachedTokens": [
+       0,
+       0
+      ],
+      "answered": 6
+     }
+    ],
+    "longInput": [
+     {
+      "targetTokens": 64000,
+      "promptTokens": 67061,
+      "http": 200,
+      "firstTokenSeconds": 10.544,
+      "error": null
+     },
+     {
+      "targetTokens": 128000,
+      "promptTokens": 134230,
+      "http": 200,
+      "firstTokenSeconds": 21.297,
+      "error": null
+     }
+    ],
+    "reasoningOff": [
+     {
+      "tag": "reasoningoff-zh_explain",
+      "http": 200,
+      "firstTokenSeconds": 1.643,
+      "completionTokens": 293,
+      "tokensPerSecond": 127.61,
+      "answerChars": 511,
+      "reasoningChars": 0,
+      "finishReason": "stop",
+      "answerSha256": "23c91190de1f9f40"
+     },
+     {
+      "tag": "reasoningoff-en_explain",
+      "http": 200,
+      "firstTokenSeconds": 1.624,
+      "completionTokens": 467,
+      "tokensPerSecond": 135.98,
+      "answerChars": 2334,
+      "reasoningChars": 0,
+      "finishReason": "stop",
+      "answerSha256": "af29a7f7cec07555"
+     },
+     {
+      "tag": "reasoningoff-en_code",
+      "http": 200,
+      "firstTokenSeconds": 1.636,
+      "completionTokens": 600,
+      "tokensPerSecond": 169.03,
+      "answerChars": 2081,
+      "reasoningChars": 0,
+      "finishReason": "length",
+      "answerSha256": "dea18e3a3f8b173d"
+     }
+    ]
+   },
+   "measuredAt": "2026-12-04T10:49:33+08:00",
+   "deleteRequested": "2026-12-04T10:49:33+08:00",
+   "deleted": true,
+   "goneAt": "2026-12-04T10:57:48+08:00"
+  }
+ ],
+ "left": {
+  "adapters": [],
+  "deployments": []
+ }
+}

@@ -1,0 +1,90 @@
+== deployments: minutes to Succeeded, first 200, billed interval (Succeeded -> delete request) and list-price cost
+inf-t3-lora: stage MEASURED; Succeeded after 20.8 min; first 200 after 2 s; Succeeded -> delete request 16.3 min = 4.29 USD; accepted -> gone 40.5 min = 10.68 USD; deleted True {'inf-t3-bug': True, 'inf-t3-gsm8k': True} 
+inf-t2-h100x2: stage MEASURED; Succeeded after 16.7 min; first 200 after 1 s; Succeeded -> delete request 6.9 min = 1.83 USD; accepted -> gone 27.8 min = 7.32 USD; deleted True  
+inf-t1-a100: stage MEASURED; Succeeded after 15.3 min; first 200 after 1 s; Succeeded -> delete request 10.0 min = 0.66 USD; accepted -> gone 31.1 min = 2.05 USD; deleted True  
+inf-t1-h100: stage MEASURED; Succeeded after 15.7 min; first 200 after 1 s; Succeeded -> delete request 7.8 min = 1.03 USD; accepted -> gone 27.2 min = 3.59 USD; deleted True  
+inf-t1-h200: stage MEASURED; Succeeded after 13.0 min; first 200 after 3 s; Succeeded -> delete request 7.7 min = 1.17 USD; accepted -> gone 28.9 min = 4.39 USD; deleted True  
+TOTAL list price: 8.98 USD (Succeeded -> delete request), at most 28.03 USD (accepted -> gone)
+left after the run: {'adapters': [], 'deployments': []}
+
+== T1 load: streams | template | per-request tokens/s (median, p10) | all streams tokens/s | first token s (median, p90, max) | USD per million | answered of requests | not answered
+   1 | t1-a100 | 49.66, 47.52 | 45.9 | 0.81, 0.82, 0.82 | 23.89 | 5 of 5 | -
+   8 | t1-a100 | 44.56, 43.07 | 311.8 | 0.91, 1.8, 19.724 | 3.52 | 38 of 38 | -
+  32 | t1-a100 | 31.73, 30.14 | 950.3 | 1.0, 1.52, 5.515 | 1.15 | 100 of 100 | -
+  64 | t1-a100 | 25.7, 24.6 | 1203.9 | 1.79, 22.11, 24.671 | 0.91 | 162 of 162 | -
+ 128 | t1-a100 | 25.63, 24.57 | 1204.1 | 26.07, 47.99, 53.721 | 0.91 | 226 of 226 | -
+   1 | t1-h100 | 49.09, 49.09 | 45.6 | 0.87, 0.89, 0.894 | 48.17 | 5 of 5 | -
+   8 | t1-h100 | 46.42, 46.21 | 325.2 | 0.92, 1.88, 10.037 | 6.76 | 38 of 38 | -
+  32 | t1-h100 | 40.33, 40.13 | 1198.4 | 0.94, 1.1, 16.971 | 1.83 | 127 of 127 | -
+  64 | t1-h100 | 33.97, 33.46 | 1991.6 | 1.17, 1.31, 15.714 | 1.1 | 254 of 254 | -
+ 128 | t1-h100 | 30.22, 29.95 | 2622.1 | 1.45, 21.16, 21.285 | 0.84 | 309 of 309 | -
+   1 | t1-h200 | 138.36, 136.37 | 100.0 | 1.66, 1.73, 1.885 | 25.28 | 11 of 11 | -
+   8 | t1-h200 | 124.75, 118.54 | 740.1 | 1.66, 1.76, 16.938 | 3.42 | 78 of 78 | -
+  32 | t1-h200 | 95.7, 87.09 | 2243.9 | 1.04, 1.82, 25.529 | 1.13 | 247 of 247 | -
+  64 | t1-h200 | 70.09, 64.37 | 3619.7 | 1.09, 1.76, 25.116 | 0.7 | 417 of 417 | -
+ 128 | t1-h200 | 39.03, 36.41 | 4489.6 | 1.13, 2.04, 17.344 | 0.56 | 506 of 506 | -
+
+== T1 prefix cache: template | target | prompt tokens | first token cold / warm median / control median (s) | cached warm | cached control
+t1-a100 | 8000 | 8367 | 3.138 / 1.15 / 3.14 | [8000, 8000, 8000] | [0, 0] (cold request cached 0)
+t1-a100 | 32000 | 33489 | 11.01 / 1.64 / 11.08 | [32800, 32800, 32800] | [0, 0] (cold request cached 0)
+t1-h100 | 8000 | 8378 | 1.901 / 1.21 / 1.81 | [8320, 8320, 8320] | [0, 0] (cold request cached 0)
+t1-h100 | 32000 | 33509 | 4.596 / 1.6 / 4.64 | [33280, 33280, 33280] | [0, 0] (cold request cached 0)
+t1-h200 | 8000 | 8362 | 3.163 / 1.71 / 2.41 | [8320, 8320, 8320] | [0, 0] (cold request cached 0)
+t1-h200 | 32000 | 33560 | 6.356 / 3.2 / 5.92 | [33280, 33280, 33280] | [0, 0] (cold request cached 0)
+
+== T1 long input: template | prompt tokens | HTTP | first token s
+t1-a100 | 67124 | 200 | 24.131 
+t1-a100 | 134333 | 200 | 60.155 
+t1-h100 | 67161 | 200 | 8.756 
+t1-h100 | 134359 | 200 | 18.811 
+t1-h200 | 67061 | 200 | 10.544 
+t1-h200 | 134230 | 200 | 21.297 
+
+== T1 reasoning off: template | prompt | tokens | tokens/s | answer chars | reasoning chars | finish | answer sha
+t1-a100 | reasoningoff-zh_explain | 292 | 47.57 | 518 | 0 | stop | 796f5e6e4663bf49
+t1-a100 | reasoningoff-en_explain | 472 | 48.95 | 2587 | 0 | stop | dfd33e0fd2cc6bbc
+t1-a100 | reasoningoff-en_code | 600 | 54.07 | 2081 | 0 | length | dea18e3a3f8b173d
+t1-h100 | reasoningoff-zh_explain | 271 | 49.08 | 437 | 0 | stop | 353147272ff0d4d3
+t1-h100 | reasoningoff-en_explain | 467 | 49.07 | 2535 | 0 | stop | 6eb578a760ec66c4
+t1-h100 | reasoningoff-en_code | 600 | 48.96 | 2065 | 0 | length | 50d43e3f70ec0d71
+t1-h200 | reasoningoff-zh_explain | 293 | 127.61 | 511 | 0 | stop | 23c91190de1f9f40
+t1-h200 | reasoningoff-en_explain | 467 | 135.98 | 2334 | 0 | stop | af29a7f7cec07555
+t1-h200 | reasoningoff-en_code | 600 | 169.03 | 2081 | 0 | length | dea18e3a3f8b173d
+   reasoningoff-zh_explain: identical answer text on False (3 distinct of 3)
+   reasoningoff-en_explain: identical answer text on False (3 distinct of 3)
+   reasoningoff-en_code: identical answer text on False (2 distinct of 3)
+
+== T2 routing (2 instances x 1 H100): deployment record {"http": 200, "sku": {"name": "GlobalManagedCompute", "capacity": 2}, "properties": {"acceleratorType": "H100_80GB", "totalAccelerators": 2, "provisioningState": "Succeeded"}}
+quota rows: [{"name": "ManagedCompute.Global.H100_80GB", "deployments": [{"deploymentId": "/subscriptions/<subscription>/resourceGroups/<resource group>/providers/Microsoft.CognitiveServices/accounts/<account>/managedComputeDeployments/inf-t2-h100x2", "projectId": "/subscriptions/<subscription>/resourceGroups/<resource group>/providers/Microsoft.CognitiveServices/accounts/<account>", "modelId": "azureml://registries/azure-huggingface/models/qwen--qwen3.8-27b/versions/7", "acceleratorCount": 2, "instanceCount": 2}]}]
+idle round1: 0 of 25 reused a cached prefix (requests 25); first token hit None s, miss 1.56 s; cached tokens (hit, median) None of prompt 6306
+idle round2: 25 of 25 reused a cached prefix (requests 25); first token hit 1.08 s, miss None s; cached tokens (hit, median) 5824 of prompt 6306
+idle round3: 25 of 25 reused a cached prefix (requests 25); first token hit 1.07 s, miss None s; cached tokens (hit, median) 5824 of prompt 6306
+loaded round1: 0 of 25 reused a cached prefix (requests 25); first token hit None s, miss 1.53 s; cached tokens (hit, median) None of prompt 6305
+loaded round2: 10 of 25 reused a cached prefix (requests 25); first token hit 1.01 s, miss 1.49 s; cached tokens (hit, median) 5824.0 of prompt 6305
+loaded round3: 18 of 25 reused a cached prefix (requests 25); first token hit 1.04 s, miss 1.47 s; cached tokens (hit, median) 5824.0 of prompt 6305
+sessions turn1: 0 of 8 reused a cached prefix (requests 8); first token hit None s, miss 1.91 s; cached tokens (hit, median) None of prompt 3257.5
+sessions turn2: 5 of 8 reused a cached prefix (requests 8); first token hit 1.06 s, miss 1.53 s; cached tokens (hit, median) 2496 of prompt 3287.5
+sessions turn3: 4 of 8 reused a cached prefix (requests 8); first token hit 1.24 s, miss 1.35 s; cached tokens (hit, median) 2496.0 of prompt 3317.5
+sessions turn4: 7 of 8 reused a cached prefix (requests 8); first token hit 1.06 s, miss 1.24 s; cached tokens (hit, median) 2496 of prompt 3347.5
+loaded + prompt_cache_key round1: 0 of 25 reused (requests 25); first token hit None s, miss 1.49 s; HTTP ['200']
+loaded + prompt_cache_key round2: 25 of 25 reused (requests 25); first token hit 1.02 s, miss None s; HTTP ['200']
+loaded + prompt_cache_key round3: 25 of 25 reused (requests 25); first token hit 1.0 s, miss None s; HTTP ['200']
+header candidates: {"azureml-model-session": {"i-d20261204023109-7158ed4c-0c60": 130, "i-d20261204023109-eef7ebe6-6c0f": 52}}
+32 streams on 2 instances: all streams 1307.7 tokens/s, per request 44.32, first token 0.82 s, 3.36 USD per million; one instance (T1 H100) at 32: 1198.4 tokens/s, 1.83 USD per million
+background load during the loaded phase: 174 requests, 174 answered, per request 40.33 tokens/s
+
+== T3 multi-LoRA (LoRA template, 2 x H100): one user
+inf-t3-lora: 72.5 tokens/s, first token 0.97 s, answered 3 of 3, served ['qwen--qwen3.8-27b']
+inf-t3-gsm8k: 53.61 tokens/s, first token 0.93 s, answered 3 of 3, served ['rp-baa22369af410f999617ffabf2ce9f03-1']
+inf-t3-bug: 53.59 tokens/s, first token 0.87 s, answered 3 of 3, served ['rp-45adba8d207ecade79a29b80fb7faa85-1']
+streams | mix | per-request tokens/s (median, p10) | all streams tokens/s | first token s (median, p90) | USD per million | answered | by model
+8 | base | 66.48, 65.7 | 479.8 | 0.93, 1.03 | 9.16 | 56 of 56  | {'inf-t3-lora': 66.48}
+8 | adapter | 52.13, 51.71 | 383.0 | 0.96, 1.32 | 11.47 | 40 of 40  | {'inf-t3-gsm8k': 52.13}
+8 | mixed | 48.97, 48.54 | 362.6 | 0.91, 1.01 | 12.12 | 40 of 40  | {'inf-t3-lora': 49.12, 'inf-t3-gsm8k': 48.89, 'inf-t3-bug': 48.78}
+32 | base | 57.43, 56.27 | 1641.7 | 1.08, 1.22 | 2.68 | 192 of 192  | {'inf-t3-lora': 57.43}
+32 | adapter | 45.95, 45.11 | 1339.4 | 1.05, 1.34 | 3.28 | 160 of 160  | {'inf-t3-gsm8k': 45.95}
+32 | mixed | 44.15, 43.34 | 1282.0 | 1.09, 1.28 | 3.43 | 160 of 160  | {'inf-t3-lora': 44.14, 'inf-t3-gsm8k': 44.15, 'inf-t3-bug': 44.17}
+64 | mixed | 39.03, 38.08 | 2279.2 | 1.3, 1.46 | 1.93 | 256 of 256  | {'inf-t3-lora': 39.04, 'inf-t3-gsm8k': 39.03, 'inf-t3-bug': 39.03}
+
+== requests not answered (unit, HTTP, error start): [["t2", 503, "upstream connect error or disconnect/reset before headers. retried and the lates", 3]]
+requests recorded: 4011 (+ 75 prompt_cache_key probes)

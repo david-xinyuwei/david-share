@@ -1,0 +1,1126 @@
+{
+ "about": "plans A, B and C of 4 Dec 2026 (bench2.py)",
+ "plan": {
+  "account": "<account>",
+  "project": "<project>",
+  "location": "eastus2",
+  "models": {
+   "c-bf16-h100": "azureml://registries/azure-huggingface/models/qwen--qwen3.6-27b/versions/6",
+   "c-fp8-h100": "azureml://registries/azure-huggingface/models/qwen--qwen3.6-27b-fp8/versions/12",
+   "c-bf16-a100": "azureml://registries/azure-huggingface/models/qwen--qwen3.6-27b/versions/6",
+   "c-fp8-a100": "azureml://registries/azure-huggingface/models/qwen--qwen3.6-27b-fp8/versions/12",
+   "a-2xa100": "azureml://registries/azure-huggingface/models/qwen--qwen3.8-27b/versions/7"
+  },
+  "prices": {
+   "H100_80GB": 7.91,
+   "A100_80GB": 3.95
+  },
+  "templates": {
+   "c-bf16-h100": {
+    "template": "qwen--qwen3-6-27b--256k-max256seqs-nvidia-h100",
+    "allowed": true,
+    "modified": "2026-11-08T12:12:04.4783299+00:00",
+    "version": "9",
+    "environmentId": "azureml://registries/azure-huggingface/environments/hf-vllm-v0-33-0-nvidia/versions/1",
+    "env": {
+     "ENABLE_INFERENCESERVER_DIAGNOSTICSLOG_AML_VISIBILITY": "true",
+     "AZ_VLLM_MODEL": "/var/azureml-app",
+     "AZ_VLLM_TENSOR_PARALLEL_SIZE": "1",
+     "AZ_VLLM_MAX_MODEL_LEN": "262144",
+     "AZ_VLLM_GPU_MEMORY_UTILIZATION": "0.95",
+     "AZ_VLLM_MM_ENCODER_TP_MODE": "data",
+     "AZ_VLLM_MAX_NUM_SEQS": "256",
+     "AZ_VLLM_TOOL_CALL_PARSER": "qwen3_coder",
+     "AZ_VLLM_ENABLE_AUTO_TOOL_CHOICE": "true",
+     "AZ_VLLM_REASONING_PARSER": "qwen3",
+     "AZ_VLLM_ENABLE_PROMPT_TOKENS_DETAILS": "true",
+     "AZ_VLLM_SERVED_MODEL_NAME": "qwen--qwen3.6-27b"
+    },
+    "requestSettings": {
+     "requestTimeout": "PT1M30S",
+     "maxConcurrentRequestsPerInstance": 256
+    }
+   },
+   "c-fp8-h100": {
+    "template": "qwen--qwen3-6-27b-fp8--256k-nvidia-h100",
+    "allowed": true,
+    "modified": "2026-12-02T04:11:58.1450969+00:00",
+    "version": "8",
+    "environmentId": "azureml://registries/azure-huggingface/environments/hf-vllm-v0-33-0-nvidia/versions/5",
+    "env": {
+     "ENABLE_INFERENCESERVER_DIAGNOSTICSLOG_AML_VISIBILITY": "true",
+     "AZ_VLLM_MODEL": "/var/azureml-app",
+     "AZ_VLLM_MAX_MODEL_LEN": "262144",
+     "AZ_VLLM_GPU_MEMORY_UTILIZATION": "0.95",
+     "AZ_VLLM_MM_ENCODER_TP_MODE": "data",
+     "AZ_VLLM_TOOL_CALL_PARSER": "qwen3_coder",
+     "AZ_VLLM_ENABLE_AUTO_TOOL_CHOICE": "true",
+     "AZ_VLLM_REASONING_PARSER": "qwen3",
+     "AZ_VLLM_MAX_NUM_SEQS": "512",
+     "AZ_VLLM_ENABLE_PROMPT_TOKENS_DETAILS": "true",
+     "AZ_VLLM_MAX_NUM_BATCHED_TOKENS": "16384",
+     "AZ_VLLM_SERVED_MODEL_NAME": "qwen--qwen3.6-27b-fp8"
+    },
+    "requestSettings": {
+     "requestTimeout": "PT1M30S",
+     "maxConcurrentRequestsPerInstance": 256
+    }
+   },
+   "c-bf16-a100": {
+    "template": "qwen--qwen3-6-27b--256k-max256seqs-nvidia-a100",
+    "allowed": true,
+    "modified": "2026-11-08T12:12:04.4180903+00:00",
+    "version": "9",
+    "environmentId": "azureml://registries/azure-huggingface/environments/hf-vllm-v0-33-0-nvidia/versions/1",
+    "env": {
+     "ENABLE_INFERENCESERVER_DIAGNOSTICSLOG_AML_VISIBILITY": "true",
+     "AZ_VLLM_MODEL": "/var/azureml-app",
+     "AZ_VLLM_SERVED_MODEL_NAME": "qwen--qwen3.6-27b",
+     "AZ_VLLM_ENABLE_PROMPT_TOKENS_DETAILS": "true",
+     "AZ_VLLM_ENABLE_AUTO_TOOL_CHOICE": "true",
+     "AZ_VLLM_TOOL_CALL_PARSER": "qwen3_coder",
+     "AZ_VLLM_REASONING_PARSER": "qwen3",
+     "AZ_VLLM_MAX_MODEL_LEN": "262144",
+     "AZ_VLLM_GPU_MEMORY_UTILIZATION": "0.95",
+     "AZ_VLLM_MM_ENCODER_TP_MODE": "data",
+     "AZ_VLLM_SPECULATIVE_CONFIG": "{\"method\":\"mtp\",\"num_speculative_tokens\":1}",
+     "VLLM_ENGINE_READY_TIMEOUT_S": "3600"
+    },
+    "requestSettings": {
+     "requestTimeout": "PT1M30S",
+     "maxConcurrentRequestsPerInstance": 256
+    }
+   },
+   "c-fp8-a100": {
+    "template": "qwen--qwen3-6-27b-fp8--256k-nvidia-a100",
+    "allowed": true,
+    "modified": "2026-12-02T04:11:58.1794032+00:00",
+    "version": "2",
+    "environmentId": "azureml://registries/azure-huggingface/environments/hf-vllm-v0-33-0-nvidia/versions/5",
+    "env": {
+     "ENABLE_INFERENCESERVER_DIAGNOSTICSLOG_AML_VISIBILITY": "true",
+     "AZ_VLLM_MODEL": "/var/azureml-app",
+     "AZ_VLLM_SERVED_MODEL_NAME": "qwen--qwen3.6-27b-fp8",
+     "AZ_VLLM_ENABLE_PROMPT_TOKENS_DETAILS": "true",
+     "AZ_VLLM_ENABLE_AUTO_TOOL_CHOICE": "true",
+     "AZ_VLLM_TOOL_CALL_PARSER": "qwen3_coder",
+     "AZ_VLLM_REASONING_PARSER": "qwen3",
+     "AZ_VLLM_MAX_MODEL_LEN": "262144",
+     "AZ_VLLM_GPU_MEMORY_UTILIZATION": "0.95",
+     "AZ_VLLM_MM_ENCODER_TP_MODE": "data",
+     "AZ_VLLM_SPECULATIVE_CONFIG": "{\"method\":\"mtp\",\"num_speculative_tokens\":1}",
+     "VLLM_ENGINE_READY_TIMEOUT_S": "3600"
+    },
+    "requestSettings": {
+     "requestTimeout": "PT1M30S",
+     "maxConcurrentRequestsPerInstance": 256
+    }
+   },
+   "a-2xa100": {
+    "template": "qwen--qwen3-8-27b--256k-nvidia-2xa100",
+    "allowed": true,
+    "modified": "2026-11-08T14:09:03.7844603+00:00",
+    "version": "20",
+    "environmentId": "azureml://registries/azure-huggingface/environments/hf-vllm-v0-33-0-nvidia/versions/1",
+    "env": {
+     "ENABLE_INFERENCESERVER_DIAGNOSTICSLOG_AML_VISIBILITY": "true",
+     "AZ_VLLM_MODEL": "/var/azureml-app",
+     "AZ_VLLM_ENABLE_AUTO_TOOL_CHOICE": "true",
+     "AZ_VLLM_TOOL_CALL_PARSER": "qwen3_coder",
+     "AZ_VLLM_REASONING_PARSER": "qwen3",
+     "AZ_VLLM_MAX_MODEL_LEN": "262144",
+     "AZ_VLLM_TENSOR_PARALLEL_SIZE": "2",
+     "AZ_VLLM_ENABLE_PROMPT_TOKENS_DETAILS": "true",
+     "AZ_VLLM_SPECULATIVE_CONFIG": "{\"method\":\"mtp\",\"num_speculative_tokens\":2}",
+     "AZ_VLLM_MAX_NUM_BATCHED_TOKENS": "16384",
+     "AZ_VLLM_SERVED_MODEL_NAME": "qwen--qwen3.8-27b"
+    },
+    "requestSettings": {
+     "requestTimeout": "PT1M30S",
+     "maxConcurrentRequestsPerInstance": 256
+    }
+   }
+  },
+  "approval": "approved before the run for plans A, B and C (estimates 7, 5 and 6 USD)"
+ },
+ "started": "2026-12-04T18:01:17+08:00",
+ "finished": "2026-12-04T18:47:44+08:00",
+ "units": [
+  {
+   "id": "c-bf16-h100",
+   "deployment": "abd-c-q36-bf16-h100",
+   "model": [
+    "qwen--qwen3.6-27b",
+    "6"
+   ],
+   "template": "qwen--qwen3-6-27b--256k-max256seqs-nvidia-h100",
+   "accelerator": "H100_80GB",
+   "gpusPerInstance": 1,
+   "instances": 1,
+   "test": "quant",
+   "usdPerHour": 7.91,
+   "createRequest": {
+    "sku": {
+     "name": "GlobalManagedCompute",
+     "capacity": 1
+    },
+    "properties": {
+     "model": "azureml://registries/azure-huggingface/models/qwen--qwen3.6-27b/versions/6",
+     "deploymentTemplate": "azureml://registries/azure-huggingface/deploymenttemplates/qwen--qwen3-6-27b--256k-max256seqs-nvidia-h100/labels/latest",
+     "acceleratorType": "H100_80GB",
+     "versionUpgradeOption": "NoAutoUpgrade"
+    }
+   },
+   "stage": "MEASURED",
+   "createAccepted": "2026-12-04T18:01:24+08:00",
+   "succeededAt": "2026-12-04T18:18:46+08:00",
+   "minutesToSucceeded": 17.4,
+   "first200": "2 s",
+   "measuringFrom": "2026-12-04T18:18:48+08:00",
+   "results": {
+    "load": [
+     {
+      "streams": 1,
+      "requests": 5,
+      "answered": 5,
+      "notAnswered": {},
+      "perRequestTokensPerSecondMedian": 49.07,
+      "perRequestTokensPerSecondP10": 49.06,
+      "firstTokenSecondsMedian": 0.89,
+      "firstTokenSecondsP90": 1.02,
+      "firstTokenSecondsMax": 1.019,
+      "outputTokensPerSecondAllStreams": 45.4,
+      "usdPerMillionOutputTokens": 48.38
+     },
+     {
+      "streams": 8,
+      "requests": 40,
+      "answered": 40,
+      "notAnswered": {},
+      "perRequestTokensPerSecondMedian": 46.66,
+      "perRequestTokensPerSecondP10": 46.43,
+      "firstTokenSecondsMedian": 0.92,
+      "firstTokenSecondsP90": 0.97,
+      "firstTokenSecondsMax": 1.117,
+      "outputTokensPerSecondAllStreams": 345.9,
+      "usdPerMillionOutputTokens": 6.35
+     },
+     {
+      "streams": 32,
+      "requests": 128,
+      "answered": 128,
+      "notAnswered": {},
+      "perRequestTokensPerSecondMedian": 40.46,
+      "perRequestTokensPerSecondP10": 40.39,
+      "firstTokenSecondsMedian": 0.87,
+      "firstTokenSecondsP90": 0.99,
+      "firstTokenSecondsMax": 1.103,
+      "outputTokensPerSecondAllStreams": 1216.9,
+      "usdPerMillionOutputTokens": 1.81
+     },
+     {
+      "streams": 64,
+      "requests": 256,
+      "answered": 256,
+      "notAnswered": {},
+      "perRequestTokensPerSecondMedian": 34.41,
+      "perRequestTokensPerSecondP10": 34.16,
+      "firstTokenSecondsMedian": 1.02,
+      "firstTokenSecondsP90": 1.11,
+      "firstTokenSecondsMax": 1.168,
+      "outputTokensPerSecondAllStreams": 2051.7,
+      "usdPerMillionOutputTokens": 1.07
+     },
+     {
+      "streams": 128,
+      "requests": 331,
+      "answered": 331,
+      "notAnswered": {},
+      "perRequestTokensPerSecondMedian": 29.05,
+      "perRequestTokensPerSecondP10": 28.85,
+      "firstTokenSecondsMedian": 1.18,
+      "firstTokenSecondsP90": 20.66,
+      "firstTokenSecondsMax": 21.926,
+      "outputTokensPerSecondAllStreams": 2838.5,
+      "usdPerMillionOutputTokens": 0.77
+     }
+    ],
+    "prefix": [
+     {
+      "targetTokens": 8000,
+      "promptTokens": 8389,
+      "coldFirstTokenSeconds": 1.868,
+      "coldCachedTokens": 0,
+      "warmFirstTokenSecondsMedian": 1.2,
+      "warmCachedTokens": [
+       8320,
+       8320,
+       8320
+      ],
+      "controlFirstTokenSecondsMedian": 1.89,
+      "controlCachedTokens": [
+       0,
+       0
+      ],
+      "answered": 6
+     },
+     {
+      "targetTokens": 32000,
+      "promptTokens": 33508,
+      "coldFirstTokenSeconds": 4.366,
+      "coldCachedTokens": 0,
+      "warmFirstTokenSecondsMedian": 1.67,
+      "warmCachedTokens": [
+       33280,
+       33280,
+       33280
+      ],
+      "controlFirstTokenSecondsMedian": 4.64,
+      "controlCachedTokens": [
+       0,
+       0
+      ],
+      "answered": 6
+     }
+    ],
+    "longInput": [
+     {
+      "targetTokens": 64000,
+      "promptTokens": 67056,
+      "http": 200,
+      "firstTokenSeconds": 8.546,
+      "error": null
+     },
+     {
+      "targetTokens": 128000,
+      "promptTokens": 134274,
+      "http": 200,
+      "firstTokenSeconds": 18.262,
+      "error": null
+     }
+    ],
+    "reasoningOff": [
+     {
+      "tag": "reasoningoff-zh_explain",
+      "http": 200,
+      "firstTokenSeconds": 0.881,
+      "completionTokens": 222,
+      "tokensPerSecond": 49.2,
+      "answerChars": 392,
+      "reasoningChars": 0,
+      "finishReason": "stop",
+      "answerSha256": "ced31fa267db5bf0"
+     },
+     {
+      "tag": "reasoningoff-en_explain",
+      "http": 200,
+      "firstTokenSeconds": 0.887,
+      "completionTokens": 432,
+      "tokensPerSecond": 48.14,
+      "answerChars": 2391,
+      "reasoningChars": 0,
+      "finishReason": "stop",
+      "answerSha256": "0d1e410a7527a9d0"
+     },
+     {
+      "tag": "reasoningoff-en_code",
+      "http": 200,
+      "firstTokenSeconds": 0.855,
+      "completionTokens": 600,
+      "tokensPerSecond": 49.06,
+      "answerChars": 1917,
+      "reasoningChars": 0,
+      "finishReason": "length",
+      "answerSha256": "53c1aadf9cb537d0"
+     }
+    ],
+    "gsm8k": {
+     "questions": 50,
+     "answered": 50,
+     "correct": 39,
+     "finishLength": 2,
+     "completionTokensMedian": 276.5
+    }
+   },
+   "measuredAt": "2026-12-04T18:27:05+08:00",
+   "deleteRequested": "2026-12-04T18:27:05+08:00",
+   "deleted": true,
+   "goneAt": "2026-12-04T18:31:12+08:00"
+  },
+  {
+   "id": "c-fp8-h100",
+   "deployment": "abd-c-q36-fp8-h100",
+   "model": [
+    "qwen--qwen3.6-27b-fp8",
+    "12"
+   ],
+   "template": "qwen--qwen3-6-27b-fp8--256k-nvidia-h100",
+   "accelerator": "H100_80GB",
+   "gpusPerInstance": 1,
+   "instances": 1,
+   "test": "quant",
+   "usdPerHour": 7.91,
+   "createRequest": {
+    "sku": {
+     "name": "GlobalManagedCompute",
+     "capacity": 1
+    },
+    "properties": {
+     "model": "azureml://registries/azure-huggingface/models/qwen--qwen3.6-27b-fp8/versions/12",
+     "deploymentTemplate": "azureml://registries/azure-huggingface/deploymenttemplates/qwen--qwen3-6-27b-fp8--256k-nvidia-h100/labels/latest",
+     "acceleratorType": "H100_80GB",
+     "versionUpgradeOption": "NoAutoUpgrade"
+    }
+   },
+   "stage": "MEASURED",
+   "createAccepted": "2026-12-04T18:01:41+08:00",
+   "succeededAt": "2026-12-04T18:21:28+08:00",
+   "minutesToSucceeded": 19.8,
+   "first200": "1 s",
+   "measuringFrom": "2026-12-04T18:21:29+08:00",
+   "results": {
+    "load": [
+     {
+      "streams": 1,
+      "requests": 8,
+      "answered": 8,
+      "notAnswered": {},
+      "perRequestTokensPerSecondMedian": 82.6,
+      "perRequestTokensPerSecondP10": 81.33,
+      "firstTokenSecondsMedian": 0.9,
+      "firstTokenSecondsP90": 0.94,
+      "firstTokenSecondsMax": 0.938,
+      "outputTokensPerSecondAllStreams": 72.9,
+      "usdPerMillionOutputTokens": 30.14
+     },
+     {
+      "streams": 8,
+      "requests": 56,
+      "answered": 56,
+      "notAnswered": {},
+      "perRequestTokensPerSecondMedian": 75.32,
+      "perRequestTokensPerSecondP10": 74.46,
+      "firstTokenSecondsMedian": 0.85,
+      "firstTokenSecondsP90": 0.96,
+      "firstTokenSecondsMax": 1.033,
+      "outputTokensPerSecondAllStreams": 541.7,
+      "usdPerMillionOutputTokens": 4.06
+     },
+     {
+      "streams": 32,
+      "requests": 192,
+      "answered": 192,
+      "notAnswered": {},
+      "perRequestTokensPerSecondMedian": 60.35,
+      "perRequestTokensPerSecondP10": 60.01,
+      "firstTokenSecondsMedian": 0.94,
+      "firstTokenSecondsP90": 1.02,
+      "firstTokenSecondsMax": 1.059,
+      "outputTokensPerSecondAllStreams": 1747.3,
+      "usdPerMillionOutputTokens": 1.26
+     },
+     {
+      "streams": 64,
+      "requests": 320,
+      "answered": 319,
+      "notAnswered": {
+       "200": 1
+      },
+      "perRequestTokensPerSecondMedian": 48.7,
+      "perRequestTokensPerSecondP10": 45.91,
+      "firstTokenSecondsMedian": 1.03,
+      "firstTokenSecondsP90": 1.12,
+      "firstTokenSecondsMax": 1.251,
+      "outputTokensPerSecondAllStreams": 2794.7,
+      "usdPerMillionOutputTokens": 0.79
+     },
+     {
+      "streams": 128,
+      "requests": 512,
+      "answered": 512,
+      "notAnswered": {},
+      "perRequestTokensPerSecondMedian": 34.32,
+      "perRequestTokensPerSecondP10": 30.15,
+      "firstTokenSecondsMedian": 1.2,
+      "firstTokenSecondsP90": 1.37,
+      "firstTokenSecondsMax": 1.416,
+      "outputTokensPerSecondAllStreams": 3880.9,
+      "usdPerMillionOutputTokens": 0.57
+     }
+    ],
+    "prefix": [
+     {
+      "targetTokens": 8000,
+      "promptTokens": 8384,
+      "coldFirstTokenSeconds": 1.616,
+      "coldCachedTokens": 0,
+      "warmFirstTokenSecondsMedian": 1.12,
+      "warmCachedTokens": [
+       8320,
+       8320,
+       8320
+      ],
+      "controlFirstTokenSecondsMedian": 1.58,
+      "controlCachedTokens": [
+       0,
+       0
+      ],
+      "answered": 6
+     },
+     {
+      "targetTokens": 32000,
+      "promptTokens": 33554,
+      "coldFirstTokenSeconds": 3.57,
+      "coldCachedTokens": 0,
+      "warmFirstTokenSecondsMedian": 1.56,
+      "warmCachedTokens": [
+       33280,
+       33280,
+       33280
+      ],
+      "controlFirstTokenSecondsMedian": 3.55,
+      "controlCachedTokens": [
+       0,
+       0
+      ],
+      "answered": 6
+     }
+    ],
+    "longInput": [
+     {
+      "targetTokens": 64000,
+      "promptTokens": 67065,
+      "http": 200,
+      "firstTokenSeconds": 6.684,
+      "error": null
+     },
+     {
+      "targetTokens": 128000,
+      "promptTokens": 134260,
+      "http": 200,
+      "firstTokenSeconds": 14.359,
+      "error": null
+     }
+    ],
+    "reasoningOff": [
+     {
+      "tag": "reasoningoff-zh_explain",
+      "http": 200,
+      "firstTokenSeconds": 0.875,
+      "completionTokens": 233,
+      "tokensPerSecond": 82.49,
+      "answerChars": 413,
+      "reasoningChars": 0,
+      "finishReason": "stop",
+      "answerSha256": "c0339d084f0e942d"
+     },
+     {
+      "tag": "reasoningoff-en_explain",
+      "http": 200,
+      "firstTokenSeconds": 0.738,
+      "completionTokens": 422,
+      "tokensPerSecond": 82.56,
+      "answerChars": 2411,
+      "reasoningChars": 0,
+      "finishReason": "stop",
+      "answerSha256": "455298afd801ab51"
+     },
+     {
+      "tag": "reasoningoff-en_code",
+      "http": 200,
+      "firstTokenSeconds": 0.866,
+      "completionTokens": 600,
+      "tokensPerSecond": 82.63,
+      "answerChars": 1569,
+      "reasoningChars": 0,
+      "finishReason": "length",
+      "answerSha256": "c5ecd6c0a579cb42"
+     }
+    ],
+    "gsm8k": {
+     "questions": 50,
+     "answered": 50,
+     "correct": 40,
+     "finishLength": 2,
+     "completionTokensMedian": 279.5
+    }
+   },
+   "measuredAt": "2026-12-04T18:28:56+08:00",
+   "deleteRequested": "2026-12-04T18:28:56+08:00",
+   "deleted": true,
+   "goneAt": "2026-12-04T18:31:43+08:00"
+  },
+  {
+   "id": "c-bf16-a100",
+   "deployment": "abd-c-q36-bf16-a100",
+   "model": [
+    "qwen--qwen3.6-27b",
+    "6"
+   ],
+   "template": "qwen--qwen3-6-27b--256k-max256seqs-nvidia-a100",
+   "accelerator": "A100_80GB",
+   "gpusPerInstance": 1,
+   "instances": 1,
+   "test": "quant",
+   "usdPerHour": 3.95,
+   "createRequest": {
+    "sku": {
+     "name": "GlobalManagedCompute",
+     "capacity": 1
+    },
+    "properties": {
+     "model": "azureml://registries/azure-huggingface/models/qwen--qwen3.6-27b/versions/6",
+     "deploymentTemplate": "azureml://registries/azure-huggingface/deploymenttemplates/qwen--qwen3-6-27b--256k-max256seqs-nvidia-a100/labels/latest",
+     "acceleratorType": "A100_80GB",
+     "versionUpgradeOption": "NoAutoUpgrade"
+    }
+   },
+   "stage": "MEASURED",
+   "createAccepted": "2026-12-04T18:02:07+08:00",
+   "succeededAt": "2026-12-04T18:29:42+08:00",
+   "minutesToSucceeded": 27.6,
+   "first200": "2 s",
+   "measuringFrom": "2026-12-04T18:29:44+08:00",
+   "results": {
+    "load": [
+     {
+      "streams": 1,
+      "requests": 5,
+      "answered": 5,
+      "notAnswered": {},
+      "perRequestTokensPerSecondMedian": 50.81,
+      "perRequestTokensPerSecondP10": 50.2,
+      "firstTokenSecondsMedian": 1.51,
+      "firstTokenSecondsP90": 1.57,
+      "firstTokenSecondsMax": 1.568,
+      "outputTokensPerSecondAllStreams": 45.8,
+      "usdPerMillionOutputTokens": 23.97
+     },
+     {
+      "streams": 8,
+      "requests": 40,
+      "answered": 40,
+      "notAnswered": {},
+      "perRequestTokensPerSecondMedian": 45.64,
+      "perRequestTokensPerSecondP10": 44.5,
+      "firstTokenSecondsMedian": 1.6,
+      "firstTokenSecondsP90": 2.14,
+      "firstTokenSecondsMax": 2.513,
+      "outputTokensPerSecondAllStreams": 320.3,
+      "usdPerMillionOutputTokens": 3.43
+     },
+     {
+      "streams": 32,
+      "requests": 128,
+      "answered": 128,
+      "notAnswered": {},
+      "perRequestTokensPerSecondMedian": 33.07,
+      "perRequestTokensPerSecondP10": 32.08,
+      "firstTokenSecondsMedian": 1.11,
+      "firstTokenSecondsP90": 1.79,
+      "firstTokenSecondsMax": 2.087,
+      "outputTokensPerSecondAllStreams": 969.6,
+      "usdPerMillionOutputTokens": 1.13
+     },
+     {
+      "streams": 64,
+      "requests": 162,
+      "answered": 162,
+      "notAnswered": {},
+      "perRequestTokensPerSecondMedian": 26.85,
+      "perRequestTokensPerSecondP10": 26.13,
+      "firstTokenSecondsMedian": 1.61,
+      "firstTokenSecondsP90": 22.21,
+      "firstTokenSecondsMax": 23.504,
+      "outputTokensPerSecondAllStreams": 1267.4,
+      "usdPerMillionOutputTokens": 0.87
+     },
+     {
+      "streams": 128,
+      "requests": 226,
+      "answered": 226,
+      "notAnswered": {},
+      "perRequestTokensPerSecondMedian": 26.83,
+      "perRequestTokensPerSecondP10": 25.79,
+      "firstTokenSecondsMedian": 24.9,
+      "firstTokenSecondsP90": 45.69,
+      "firstTokenSecondsMax": 46.966,
+      "outputTokensPerSecondAllStreams": 1262.4,
+      "usdPerMillionOutputTokens": 0.87
+     }
+    ],
+    "prefix": [
+     {
+      "targetTokens": 8000,
+      "promptTokens": 8391,
+      "coldFirstTokenSeconds": 4.331,
+      "coldCachedTokens": 0,
+      "warmFirstTokenSecondsMedian": 2.29,
+      "warmCachedTokens": [
+       8000,
+       8000,
+       8000
+      ],
+      "controlFirstTokenSecondsMedian": 4.33,
+      "controlCachedTokens": [
+       0,
+       0
+      ],
+      "answered": 6
+     },
+     {
+      "targetTokens": 32000,
+      "promptTokens": 33523,
+      "coldFirstTokenSeconds": 12.07,
+      "coldCachedTokens": 0,
+      "warmFirstTokenSecondsMedian": 3.17,
+      "warmCachedTokens": [
+       32800,
+       32800,
+       32800
+      ],
+      "controlFirstTokenSecondsMedian": 12.59,
+      "controlCachedTokens": [
+       0,
+       0
+      ],
+      "answered": 6
+     }
+    ],
+    "longInput": [
+     {
+      "targetTokens": 64000,
+      "promptTokens": 67109,
+      "http": 200,
+      "firstTokenSeconds": 26.058,
+      "error": null
+     },
+     {
+      "targetTokens": 128000,
+      "promptTokens": 134289,
+      "http": 200,
+      "firstTokenSeconds": 62.632,
+      "error": null
+     }
+    ],
+    "reasoningOff": [
+     {
+      "tag": "reasoningoff-zh_explain",
+      "http": 200,
+      "firstTokenSeconds": 1.504,
+      "completionTokens": 238,
+      "tokensPerSecond": 47.15,
+      "answerChars": 424,
+      "reasoningChars": 0,
+      "finishReason": "stop",
+      "answerSha256": "344052e7a1b98d27"
+     },
+     {
+      "tag": "reasoningoff-en_explain",
+      "http": 200,
+      "firstTokenSeconds": 1.518,
+      "completionTokens": 425,
+      "tokensPerSecond": 47.98,
+      "answerChars": 2358,
+      "reasoningChars": 0,
+      "finishReason": "stop",
+      "answerSha256": "305fe5641da6d7d9"
+     },
+     {
+      "tag": "reasoningoff-en_code",
+      "http": 200,
+      "firstTokenSeconds": 1.597,
+      "completionTokens": 600,
+      "tokensPerSecond": 54.49,
+      "answerChars": 1916,
+      "reasoningChars": 0,
+      "finishReason": "length",
+      "answerSha256": "705461361f34b72f"
+     }
+    ],
+    "gsm8k": {
+     "questions": 50,
+     "answered": 50,
+     "correct": 39,
+     "finishLength": 2,
+     "completionTokensMedian": 285.0
+    }
+   },
+   "measuredAt": "2026-12-04T18:40:46+08:00",
+   "deleteRequested": "2026-12-04T18:40:46+08:00",
+   "deleted": true,
+   "goneAt": "2026-12-04T18:47:38+08:00"
+  },
+  {
+   "id": "c-fp8-a100",
+   "deployment": "abd-c-q36-fp8-a100",
+   "model": [
+    "qwen--qwen3.6-27b-fp8",
+    "12"
+   ],
+   "template": "qwen--qwen3-6-27b-fp8--256k-nvidia-a100",
+   "accelerator": "A100_80GB",
+   "gpusPerInstance": 1,
+   "instances": 1,
+   "test": "quant",
+   "usdPerHour": 3.95,
+   "createRequest": {
+    "sku": {
+     "name": "GlobalManagedCompute",
+     "capacity": 1
+    },
+    "properties": {
+     "model": "azureml://registries/azure-huggingface/models/qwen--qwen3.6-27b-fp8/versions/12",
+     "deploymentTemplate": "azureml://registries/azure-huggingface/deploymenttemplates/qwen--qwen3-6-27b-fp8--256k-nvidia-a100/labels/latest",
+     "acceleratorType": "A100_80GB",
+     "versionUpgradeOption": "NoAutoUpgrade"
+    }
+   },
+   "stage": "MEASURED",
+   "createAccepted": "2026-12-04T18:02:27+08:00",
+   "succeededAt": "2026-12-04T18:27:18+08:00",
+   "minutesToSucceeded": 24.9,
+   "first200": "2 s",
+   "measuringFrom": "2026-12-04T18:27:20+08:00",
+   "results": {
+    "load": [
+     {
+      "streams": 1,
+      "requests": 7,
+      "answered": 7,
+      "notAnswered": {},
+      "perRequestTokensPerSecondMedian": 82.53,
+      "perRequestTokensPerSecondP10": 80.62,
+      "firstTokenSecondsMedian": 1.52,
+      "firstTokenSecondsP90": 1.55,
+      "firstTokenSecondsMax": 1.547,
+      "outputTokensPerSecondAllStreams": 69.0,
+      "usdPerMillionOutputTokens": 15.9
+     },
+     {
+      "streams": 8,
+      "requests": 48,
+      "answered": 48,
+      "notAnswered": {},
+      "perRequestTokensPerSecondMedian": 70.68,
+      "perRequestTokensPerSecondP10": 68.05,
+      "firstTokenSecondsMedian": 1.54,
+      "firstTokenSecondsP90": 2.12,
+      "firstTokenSecondsMax": 2.491,
+      "outputTokensPerSecondAllStreams": 466.2,
+      "usdPerMillionOutputTokens": 2.35
+     },
+     {
+      "streams": 32,
+      "requests": 128,
+      "answered": 128,
+      "notAnswered": {},
+      "perRequestTokensPerSecondMedian": 42.89,
+      "perRequestTokensPerSecondP10": 31.31,
+      "firstTokenSecondsMedian": 1.24,
+      "firstTokenSecondsP90": 1.72,
+      "firstTokenSecondsMax": 1.863,
+      "outputTokensPerSecondAllStreams": 1186.6,
+      "usdPerMillionOutputTokens": 0.92
+     },
+     {
+      "streams": 64,
+      "requests": 192,
+      "answered": 192,
+      "notAnswered": {},
+      "perRequestTokensPerSecondMedian": 24.87,
+      "perRequestTokensPerSecondP10": 24.11,
+      "firstTokenSecondsMedian": 1.33,
+      "firstTokenSecondsP90": 2.32,
+      "firstTokenSecondsMax": 2.352,
+      "outputTokensPerSecondAllStreams": 1477.0,
+      "usdPerMillionOutputTokens": 0.74
+     },
+     {
+      "streams": 128,
+      "requests": 238,
+      "answered": 238,
+      "notAnswered": {},
+      "perRequestTokensPerSecondMedian": 13.51,
+      "perRequestTokensPerSecondP10": 13.0,
+      "firstTokenSecondsMedian": 2.25,
+      "firstTokenSecondsP90": 42.32,
+      "firstTokenSecondsMax": 46.352,
+      "outputTokensPerSecondAllStreams": 1392.0,
+      "usdPerMillionOutputTokens": 0.79
+     }
+    ],
+    "prefix": [
+     {
+      "targetTokens": 8000,
+      "promptTokens": 8389,
+      "coldFirstTokenSeconds": 5.054,
+      "coldCachedTokens": 0,
+      "warmFirstTokenSecondsMedian": 1.75,
+      "warmCachedTokens": [
+       8000,
+       8000,
+       8000
+      ],
+      "controlFirstTokenSecondsMedian": 4.44,
+      "controlCachedTokens": [
+       0,
+       0
+      ],
+      "answered": 6
+     },
+     {
+      "targetTokens": 32000,
+      "promptTokens": 33516,
+      "coldFirstTokenSeconds": 15.032,
+      "coldCachedTokens": 0,
+      "warmFirstTokenSecondsMedian": 3.25,
+      "warmCachedTokens": [
+       32800,
+       32800,
+       32800
+      ],
+      "controlFirstTokenSecondsMedian": 15.61,
+      "controlCachedTokens": [
+       0,
+       0
+      ],
+      "answered": 6
+     }
+    ],
+    "longInput": [
+     {
+      "targetTokens": 64000,
+      "promptTokens": 67164,
+      "http": 200,
+      "firstTokenSeconds": 32.054,
+      "error": null
+     },
+     {
+      "targetTokens": 128000,
+      "promptTokens": 134266,
+      "http": 200,
+      "firstTokenSeconds": 74.663,
+      "error": null
+     }
+    ],
+    "reasoningOff": [
+     {
+      "tag": "reasoningoff-zh_explain",
+      "http": 200,
+      "firstTokenSeconds": 1.487,
+      "completionTokens": 230,
+      "tokensPerSecond": 79.1,
+      "answerChars": 445,
+      "reasoningChars": 0,
+      "finishReason": "stop",
+      "answerSha256": "e17a72fe9bf677dd"
+     },
+     {
+      "tag": "reasoningoff-en_explain",
+      "http": 200,
+      "firstTokenSeconds": 1.529,
+      "completionTokens": 474,
+      "tokensPerSecond": 79.95,
+      "answerChars": 2474,
+      "reasoningChars": 0,
+      "finishReason": "stop",
+      "answerSha256": "a39b2883ba3ba1a8"
+     },
+     {
+      "tag": "reasoningoff-en_code",
+      "http": 200,
+      "firstTokenSeconds": 1.507,
+      "completionTokens": 600,
+      "tokensPerSecond": 87.67,
+      "answerChars": 1871,
+      "reasoningChars": 0,
+      "finishReason": "length",
+      "answerSha256": "77be7e9af6ad53fb"
+     }
+    ],
+    "gsm8k": {
+     "questions": 50,
+     "answered": 50,
+     "correct": 40,
+     "finishLength": 1,
+     "completionTokensMedian": 277.5
+    }
+   },
+   "measuredAt": "2026-12-04T18:37:40+08:00",
+   "deleteRequested": "2026-12-04T18:37:40+08:00",
+   "deleted": true,
+   "goneAt": "2026-12-04T18:38:23+08:00"
+  },
+  {
+   "id": "a-2xa100",
+   "deployment": "abd-a-2xa100",
+   "model": [
+    "qwen--qwen3.8-27b",
+    "7"
+   ],
+   "template": "qwen--qwen3-8-27b--256k-nvidia-2xa100",
+   "accelerator": "A100_80GB",
+   "gpusPerInstance": 2,
+   "instances": 1,
+   "test": "sampling",
+   "usdPerHour": 7.9,
+   "createRequest": {
+    "sku": {
+     "name": "GlobalManagedCompute",
+     "capacity": 1
+    },
+    "properties": {
+     "model": "azureml://registries/azure-huggingface/models/qwen--qwen3.8-27b/versions/7",
+     "deploymentTemplate": "azureml://registries/azure-huggingface/deploymenttemplates/qwen--qwen3-8-27b--256k-nvidia-2xa100/labels/latest",
+     "acceleratorType": "A100_80GB",
+     "versionUpgradeOption": "NoAutoUpgrade"
+    }
+   },
+   "stage": "MEASURED",
+   "createAccepted": "2026-12-04T18:02:45+08:00",
+   "succeededAt": "2026-12-04T18:28:40+08:00",
+   "minutesToSucceeded": 25.9,
+   "first200": "2 s",
+   "measuringFrom": "2026-12-04T18:28:44+08:00",
+   "results": {
+    "params": {
+     "accepted": "without top_k/min_p",
+     "dropped": [
+      "top_k",
+      "min_p"
+     ],
+     "fullError": "HTTP 400 {\"error\":{\"code\":\"unrecognized_request_argument\",\"message\":\"Unrecognized request argument supplied: top_k\",\"details\":\"Unrecognized request argument supplied: top_k\"}}",
+     "leanHttp": 200
+    },
+    "settings": {
+     "greedy": {
+      "extra": {
+       "temperature": 0
+      },
+      "single": {
+       "requests": 9,
+       "answered": 9,
+       "notAnswered": {},
+       "tokensPerSecondMedian": 100.77,
+       "tokensPerSecondP10": 93.57,
+       "tokensPerSecondMin": 93.57,
+       "tokensPerSecondMax": 109.78,
+       "firstTokenSecondsMedian": 1.54,
+       "firstTokenSecondsMax": 1.614,
+       "completionTokensMedian": 600,
+       "finishReasons": {
+        "length": 9
+       },
+       "answerChars0": 9
+      },
+      "eight": {
+       "requests": 16,
+       "answered": 16,
+       "notAnswered": {},
+       "tokensPerSecondMedian": 88.49,
+       "tokensPerSecondP10": 82.93,
+       "tokensPerSecondMin": 80.52,
+       "tokensPerSecondMax": 98.41,
+       "firstTokenSecondsMedian": 1.7,
+       "firstTokenSecondsMax": 2.42,
+       "completionTokensMedian": 600.0,
+       "finishReasons": {
+        "length": 16
+       },
+       "answerChars0": 16
+      }
+     },
+     "thinking": {
+      "extra": {
+       "temperature": 1.0,
+       "top_p": 0.95,
+       "presence_penalty": 0.0
+      },
+      "single": {
+       "requests": 9,
+       "answered": 9,
+       "notAnswered": {},
+       "tokensPerSecondMedian": 91.57,
+       "tokensPerSecondP10": 81.78,
+       "tokensPerSecondMin": 81.78,
+       "tokensPerSecondMax": 95.17,
+       "firstTokenSecondsMedian": 1.52,
+       "firstTokenSecondsMax": 1.615,
+       "completionTokensMedian": 600,
+       "finishReasons": {
+        "length": 9
+       },
+       "answerChars0": 8
+      },
+      "eight": {
+       "requests": 16,
+       "answered": 16,
+       "notAnswered": {},
+       "tokensPerSecondMedian": 76.9,
+       "tokensPerSecondP10": 73.11,
+       "tokensPerSecondMin": 70.88,
+       "tokensPerSecondMax": 83.35,
+       "firstTokenSecondsMedian": 1.68,
+       "firstTokenSecondsMax": 1.86,
+       "completionTokensMedian": 600.0,
+       "finishReasons": {
+        "length": 16
+       },
+       "answerChars0": 16
+      }
+     },
+     "nonthinking": {
+      "extra": {
+       "temperature": 0.7,
+       "top_p": 0.8,
+       "presence_penalty": 1.5,
+       "reasoning_effort": "none"
+      },
+      "single": {
+       "requests": 9,
+       "answered": 9,
+       "notAnswered": {},
+       "tokensPerSecondMedian": 90.15,
+       "tokensPerSecondP10": 85.64,
+       "tokensPerSecondMin": 85.64,
+       "tokensPerSecondMax": 121.41,
+       "firstTokenSecondsMedian": 1.52,
+       "firstTokenSecondsMax": 1.641,
+       "completionTokensMedian": 450,
+       "finishReasons": {
+        "stop": 6,
+        "length": 3
+       },
+       "answerChars0": 0
+      },
+      "eight": {
+       "requests": 16,
+       "answered": 16,
+       "notAnswered": {},
+       "tokensPerSecondMedian": 82.1,
+       "tokensPerSecondP10": 73.87,
+       "tokensPerSecondMin": 70.14,
+       "tokensPerSecondMax": 105.09,
+       "firstTokenSecondsMedian": 1.6,
+       "firstTokenSecondsMax": 1.868,
+       "completionTokensMedian": 453.0,
+       "finishReasons": {
+        "stop": 10,
+        "length": 6
+       },
+       "answerChars0": 0
+      }
+     }
+    }
+   },
+   "measuredAt": "2026-12-04T18:32:58+08:00",
+   "deleteRequested": "2026-12-04T18:32:58+08:00",
+   "deleted": true,
+   "goneAt": "2026-12-04T18:38:48+08:00"
+  }
+ ],
+ "left": {
+  "deployments": []
+ }
+}
