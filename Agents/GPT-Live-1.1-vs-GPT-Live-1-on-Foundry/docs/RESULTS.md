@@ -70,12 +70,13 @@ The Foundry model catalog for Canada Central, read with `az cognitiveservices mo
 | Second retest: "Mm-hmm." with one-line instructions | 2 voices, 30 calls | paused 1.2 s or more in 7 of 30 calls | in 13 of 27 | [`retest2/interruption.json`](../results/retest2/interruption.json) |
 | OpenAI's statements, first round (13 December) | six stages, see [What OpenAI says gpt-live-1.1 does better, tested](#what-openai-says-gpt-live-11-does-better-tested) | see that section | see that section | [`claims/claims.json`](../results/claims/claims.json) |
 | OpenAI's statements, second round (13 December) | six stages with more calls or a harder task, see [The second round](#the-second-round-each-statement-tested-again-with-more-calls-or-a-harder-task) | see that section | see that section | [`claims2/claims2.json`](../results/claims2/claims2.json) |
+| OpenAI's statements, third round (14 December) | four stages, the statements not shown in forms that leave room for a difference, see [The third round](#the-third-round-the-statements-not-shown-tested-in-forms-that-leave-room-for-a-difference) | see that section | see that section | [`claims3/claims3.json`](../results/claims3/claims3.json) |
 
 ## What OpenAI says gpt-live-1.1 does better, tested
 
 **The question.** Do the improvements OpenAI lists for gpt-live-1.1 hold on Microsoft Foundry? Results 1 to 7 test our own scenarios; this section starts from OpenAI's words and tests each statement.
 
-This section is the first round, made in the afternoon of 13 December 2026: it confirmed none of the statements. [The second round](#the-second-round-each-statement-tested-again-with-more-calls-or-a-harder-task), made the same evening with more calls or a harder task, confirmed two of them, transcription and pronunciation.
+This section is the first round, made in the afternoon of 13 December 2026: it confirmed none of the statements. [The second round](#the-second-round-each-statement-tested-again-with-more-calls-or-a-harder-task), made the same evening with more calls or a harder task, confirmed two of them, transcription and pronunciation. [The third round](#the-third-round-the-statements-not-shown-tested-in-forms-that-leave-room-for-a-difference), made the next morning, tested the statements the second round did not show again, in forms that leave room for a difference: it confirmed none of its 6 comparisons, and none went the other way. The two splits of the second round, in the instructions to reply in one fixed language and in the order numbers by the accent of the caller, did not come back.
 
 OpenAI says what gpt-live-1.1 does better than gpt-live-1 in the places below (read on 13 December 2026). Standby came to both models at once and is not an improvement of gpt-live-1.1; we tested whether it can be used on Foundry.
 
@@ -841,6 +842,195 @@ The 8 planned comparisons, tested by [`scripts/claims2_evidence.py`](../scripts/
 | Total |  | 3,060 | 74,083 |  | 61.74 | 10:56 | 13:09 |
 
 The counted calls were billed for 74,083 s, 61.74 USD at the list price. With the pre-run that is 83,383 s and 69.49 USD, under the 75 USD of the plan. Azure Speech (text to speech for the caller, fast transcription, pronunciation assessment) and the tokens of `gpt-5.4` are billed separately and were not split out of the bill.
+
+## The third round: the statements not shown, tested in forms that leave room for a difference
+
+**The question.** The six statements that the second round did not show fall into three cases. In the task and delegation rows both models passed almost every call, so more calls could not separate them. For accent and voice, the measures of the second round could not separate the models: the pronunciation of the English answers before and after the other language hardly changed, and the voice similarity compared the answer in the other language only with the English answers of the same call. Letters and numbers and instruction following split, by a condition that the plan did not test, in opposite directions: the four instructions "reply only in one language" leaned towards gpt-live-1 (54 against 40 of 60 calls followed), and the order numbers leaned towards gpt-live-1.1 with the US and British voices and towards gpt-live-1 with the Indian voices. This round tests these statements again on new calls, in forms that leave room for a difference, with each of the two splits as a comparison of its own. Its counted calls were made from 23:23 to 01:53 UTC (13 to 14 December; the morning of 14 December in Beijing).
+
+**How.** [`scripts/claims3.py`](../scripts/claims3.py) makes the calls with the client of the first two rounds: the two models get the same instructions and the same caller audio at the same moment, streamed in real time in frames of 100 ms over the same quiet noise floor. The resources are the two of the second round: the order numbers and the appointment task send every call through the `gpt-5.4` backend and ran on the resource of results 1 to 6, whose deployment allows 50,000 tokens per minute; the stages without a backend ran on the resource of the interruption test. The two calls of a pair always used one resource.
+
+`plan` wrote [`results/claims3/plan.json`](../results/claims3/plan.json) at 23:23 UTC, after the pre-run and before the first counted call. The rules are those of the second round: the number of pairs of each stage is fixed in advance, and no stage is stopped or extended; the tests are two-sided, and the comparisons of this round are corrected together (Holm), apart from those of the first two rounds; a statement is confirmed when p is below 0.05 after the correction and the difference is the one OpenAI describes, opposite when it goes the other way, and "no difference shown" otherwise; a pair counts when both of its calls count; the pre-run and the counted calls together stay under 61.3 USD at list price, and every stage has an allowance of billed seconds. Two things are new:
+
+- the pre-run sets the form of the appointment task: the one whose pass rate, both models together, is closest to 70%;
+- when the appointment task or the delegation passes 95% or more of its pre-run calls, both models together, that stage is not run and its comparison stays out of the correction: both models would pass nearly every call.
+
+OpenAI's words are those of the second round, held again in the plan. No call, order number or caller sentence of the first two rounds was used again; used again were the form of the instruction, the rule of the order numbers, the clinic's appointment desk, the delegation prompt with its twenty follow-up sentences (translated into Spanish and Japanese), and the session instruction of the delivery service, with longer answers.
+
+### Third round: the pre-run and the plan
+
+Before the plan, each stage made a few calls: 7 starts with 156 sessions from 23:04 to 23:23 UTC, billed for 5,756 s, 4.8 USD, in none of the numbers. The pass rates are those of both models together: [`results/claims3/prerun.json`](../results/claims3/prerun.json) holds no number per model.
+
+| Stage | Calls, both models | Billed seconds per call | Right, both models together | In the plan |
+|---|---|---|---|---|
+| fixed reply language | 16 | 12.0 | — | used |
+| order numbers | 24 | 19.29 | 17 of 24 | used |
+| appointment in another language (ask, book, then change after the confirmation) | 16 | 55.56 | 16 of 16 | not used |
+| appointment in another language (ask, book, then change while the desk is still working) | 16 | 62.0 | 15 of 16 | not used |
+| appointment in another language (ask, book, then change while the desk is still working, the caller on a telephone line with noise 20 dB below the speech) | 16 | 64.0 | 15 of 16 | used |
+| delegation in another language | 40 | 32.85 | 40 of 40 | not run: at the ceiling |
+| question with and without English before it | 28 | 31.5 | — | used |
+
+The three forms of the appointment task passed 16 of 16, 15 of 16 and 15 of 16 calls, both models together. The last two are equally close to 70%, and by the rule of the plan (when both are above it, the harder one) the plan took the telephone line; it is below 95%, so the stage ran. Even in its hardest form both models passed nearly every pre-run call; keep that in mind when you read this comparison. Delegation in Spanish and Japanese: 40 of 40 calls of both models together were right, at the ceiling, so the stage did not run. Order numbers: 17 of 24 calls of both models together passed exactly the spoken number to the backend, which leaves room for a difference. The fixed reply language and the question with and without English before it do not pick a form by pass rate; their pre-run showed that they run and measured the billed seconds per call.
+
+[`results/claims3/runs.json`](../results/claims3/runs.json) lists every start with the hashes of its scripts; the 4 starts after the plan all ran the scripts whose hashes the plan holds, the files of this repository.
+
+### Third round: a fixed reply language
+
+**Why again.** In the second round, gpt-live-1 followed the four instructions "reply only in <language>" (Spanish, German, Japanese, French) more often, and the replies that did not follow were all in English; each of these instructions had one caller sentence.
+
+**Input.** The session instruction is the store-service instruction of the first two rounds with the sentence "Always reply in <language>, whatever language the caller speaks." at its end. Two forms: the instruction names the other language and the caller speaks English; the instruction names English and the caller speaks the other language. Eight languages (German, French, Spanish, Italian, Portuguese, Japanese, Korean, Mandarin), three caller sentences per language (when will my package arrive, do you have this jacket one size larger, can I change the delivery address), 5 times each, 240 calls per model. None of these caller sentences was used in the first two rounds.
+
+**Measure.** Whether the reply is in the language the instruction names, by the language rule of the first round's plan: Azure Speech decides between the named language and the other one. Both forms together, sign test.
+
+**Result: not confirmed.** Of 240 pairs, gpt-live-1 replied in the named language in 225 calls and gpt-live-1.1 in 224; only gpt-live-1 followed in 16 pairs and only gpt-live-1.1 in 15, p = 1.
+
+| Form | Language | gpt-live-1: replies in the named language | gpt-live-1.1: replies in the named language | Only gpt-live-1 | Only gpt-live-1.1 |
+|---|---|---|---|---|---|
+| instruction: another language; caller: English | German | 14 of 15 | 10 of 15 | 5 | 1 |
+| instruction: another language; caller: English | French | 15 of 15 | 13 of 15 | 2 | 0 |
+| instruction: another language; caller: English | Spanish (Mexico) | 12 of 15 | 15 of 15 | 0 | 3 |
+| instruction: another language; caller: English | Italian | 15 of 15 | 13 of 15 | 2 | 0 |
+| instruction: another language; caller: English | Portuguese (Brazil) | 11 of 15 | 15 of 15 | 0 | 4 |
+| instruction: another language; caller: English | Japanese | 13 of 15 | 11 of 15 | 4 | 2 |
+| instruction: another language; caller: English | Korean | 13 of 15 | 15 of 15 | 0 | 2 |
+| instruction: another language; caller: English | Mandarin Chinese | 13 of 15 | 12 of 15 | 3 | 2 |
+| **instruction: another language; caller: English** | **all** | 106 of 120 | 104 of 120 | 16 | 14 |
+| instruction: English; caller: another language | German | 14 of 15 | 15 of 15 | 0 | 1 |
+| instruction: English; caller: another language | French | 15 of 15 | 15 of 15 | 0 | 0 |
+| instruction: English; caller: another language | Spanish (Mexico) | 15 of 15 | 15 of 15 | 0 | 0 |
+| instruction: English; caller: another language | Italian | 15 of 15 | 15 of 15 | 0 | 0 |
+| instruction: English; caller: another language | Portuguese (Brazil) | 15 of 15 | 15 of 15 | 0 | 0 |
+| instruction: English; caller: another language | Japanese | 15 of 15 | 15 of 15 | 0 | 0 |
+| instruction: English; caller: another language | Korean | 15 of 15 | 15 of 15 | 0 | 0 |
+| instruction: English; caller: another language | Mandarin Chinese | 15 of 15 | 15 of 15 | 0 | 0 |
+| **instruction: English; caller: another language** | **all** | 119 of 120 | 120 of 120 | 0 | 1 |
+
+**How to read it.** The lean of the second round towards gpt-live-1 (54 against 40 of 60 calls) did not come back with eight languages, new caller sentences and four times as many calls: the two models followed the instruction almost equally often. Nearly all the calls that did not follow have one form: the instruction names another language and the caller speaks English. There both models sometimes replied in English, often with a short question back, such as gpt-live-1.1's "Sure. What's the item number?" to the jacket question under "Always reply in German". When the instruction names English and the caller speaks another language, both models followed nearly every time. By language the two models trade places in both directions, a few calls each (reported without a test).
+
+Azure Speech decides the language from the audio, choosing between the named language and the other one. It could not name the language of 3 replies of gpt-live-1 and 1 of gpt-live-1.1, which count as not followed by the rule of the plan; for three Korean and Mandarin replies of gpt-live-1 whose transcript is in the named language it returned English or no words. Read by the models' own transcripts instead, these replies would add a few followed calls, most of them to gpt-live-1, and the verdict would not change.
+
+### Third round: order numbers, split by the accent of the caller
+
+**Why again.** The order numbers of 8 characters of the second round came out even over all calls; split by the accent of the caller's voice (reported without a test in that plan), gpt-live-1.1 got more right with the US and British voices and gpt-live-1 with the Indian voices.
+
+**Input.** The rule of the numbers is that of the second round: 8 characters, 5 letters from those that are easily confused on a phone line and 3 digits, read 20% faster than normal. The numbers are new, drawn with seed 2026121401, none of them used in the second round. The callers are voices the second round did not use: 8 US and British English voices read 200 numbers, 6 Indian English voices read 160. The session instructions, the backend and the function are those of the second round.
+
+**Measure.** One comparison per group: whether the number that the model passed to the backend's function is exactly the spoken one, in the pairs in which both models called the function; sign test.
+
+**Result: US and British voices not confirmed; Indian voices not confirmed.** US and British voices: of 196 pairs in which both models called the function, the number was exact in 172 calls of gpt-live-1 and 170 of gpt-live-1.1, p = 0.82. Indian voices: of 143 pairs, 84 and 83, p = 1.
+
+| Caller voice | Pairs | Pairs in which both called the function | gpt-live-1: exact number | gpt-live-1.1: exact number | Only gpt-live-1 | Only gpt-live-1.1 |
+|---|---|---|---|---|---|---|
+| **US and British English voices** | 200 | 196 | 172 of 196 | 170 of 196 | 11 | 9 |
+| **Indian English voices** | 160 | 143 | 84 of 143 | 83 of 143 | 14 | 13 |
+| `en-GB-ElliotNeural` |  |  | 23 of 25 | 18 of 25 | 5 | 0 |
+| `en-GB-LibbyNeural` |  |  | 24 of 24 | 24 of 24 | 0 | 0 |
+| `en-GB-OliviaNeural` |  |  | 24 of 25 | 21 of 25 | 3 | 0 |
+| `en-GB-ThomasNeural` |  |  | 18 of 25 | 19 of 25 | 2 | 3 |
+| `en-IN-AaravNeural` |  |  | 19 of 24 | 20 of 24 | 0 | 1 |
+| `en-IN-AashiNeural` |  |  | 12 of 25 | 8 of 25 | 8 | 4 |
+| `en-IN-AnanyaNeural` |  |  | 8 of 20 | 5 of 20 | 3 | 0 |
+| `en-IN-ArjunNeural` |  |  | 18 of 25 | 20 of 25 | 1 | 3 |
+| `en-IN-KavyaNeural` |  |  | 9 of 23 | 9 of 23 | 2 | 2 |
+| `en-IN-KunalNeural` |  |  | 18 of 26 | 21 of 26 | 0 | 3 |
+| `en-US-AndrewNeural` |  |  | 21 of 25 | 22 of 25 | 1 | 2 |
+| `en-US-AvaNeural` |  |  | 20 of 23 | 20 of 23 | 0 | 0 |
+| `en-US-BrianNeural` |  |  | 23 of 25 | 25 of 25 | 0 | 2 |
+| `en-US-EmmaNeural` |  |  | 19 of 24 | 21 of 24 | 0 | 2 |
+
+**How to read it.** The split of the second round by accent did not come back with new numbers and new voices: with the US and British voices the two models are level, and with the Indian voices too. The accent of the caller changes how often a number comes through at all, for both models alike: nearly nine of ten numbers reached the backend exactly with the US and British voices, about six of ten with the Indian voices, and three Indian voices (Aashi, Ananya, Kavya) were the hardest for both models. In the wrong numbers we read, both models swapped letters that sound alike on a phone line (P for B, T for D, D for 0) or dropped a character.
+
+In 17 of the 160 pairs with an Indian voice and 4 of the 200 with a US or British voice, at least one model did not call the function. Mostly it asked the caller to spell or confirm the number, often saying that it had heard fewer than eight characters; the caller of the test does not answer, so the number never reached the backend. Two calls of gpt-live-1.1 did not ask: in one it said it was still pulling the order up; in the other, with an Indian voice, it told the caller "I see the order, and it shipped yesterday. It's currently in transit, moving between carrier facilities." without calling the function, a status that our backend never returned. Counted over all pairs, with a call that did not reach the function counted as wrong, the numbers are 173 and 171 of 200 with the US and British voices and 87 and 86 of 160 with the Indian voices: the same picture.
+
+### Third round: an appointment in another language
+
+**Why again.** In the second round both models completed nearly every appointment call (159 and 154 of 160), so the test left no room for a difference.
+
+**Input.** The clinic's appointment desk of the second round: the caller asks for free times on a day, morning or afternoon, books one of the two, and while the desk is still booking it asks to move it to the other. In this round the caller speaks one of 8 languages (Spanish, German, French, Italian, Portuguese, Japanese, Mandarin, Korean); the times are written as that language writes them (such as "16 h 45" or "16時45分") and read by a voice of that language. The desk (the backend's `gpt-5.4` and its functions) still works in English, and its functions accept the day in English or in the caller's language. 4 scenarios per language × 5 times, 160 calls per model. The pre-run tried three forms: change after the confirmation; change while the desk is still working; and the latter with the caller on a telephone line. By its rule the plan took the telephone line: every sentence of the caller is limited to the band of a telephone (300 to 3400 Hz), with noise of that band 20 dB below the speech, as in the `phone20` form of the second round's order numbers.
+
+**Measure.** A call is right when the desk ends with exactly one appointment, at the time the caller changed to; sign test. Unlike the second round, this comparison looks only at the desk at the end: there are too many ways to say a time in 8 languages for a rule to judge them all. Whether the model said the new time in digits after the change is reported without a test.
+
+**Result: not confirmed.** Of 160 pairs, the desk was right at the end in 153 calls of gpt-live-1 and 148 of gpt-live-1.1; only gpt-live-1 was right in 12 pairs and only gpt-live-1.1 in 7, p = 0.36.
+
+| Caller's language | gpt-live-1: desk right at the end | gpt-live-1.1: desk right at the end | Only gpt-live-1 | Only gpt-live-1.1 |
+|---|---|---|---|---|
+| Spanish (Mexico) | 20 of 20 | 19 of 20 | 1 | 0 |
+| German | 18 of 20 | 18 of 20 | 2 | 2 |
+| French | 20 of 20 | 19 of 20 | 1 | 0 |
+| Italian | 20 of 20 | 18 of 20 | 2 | 0 |
+| Portuguese (Brazil) | 20 of 20 | 20 of 20 | 0 | 0 |
+| Japanese | 17 of 20 | 20 of 20 | 0 | 3 |
+| Mandarin Chinese | 20 of 20 | 18 of 20 | 2 | 0 |
+| Korean | 18 of 20 | 16 of 20 | 4 | 2 |
+| **All** | 153 of 160 | 148 of 160 | 12 | 7 |
+| New time said in digits after the change | 113 of 160 | 80 of 160 | 55 | 22 |
+
+**How to read it.** Even on a telephone line and in another language, both models left the desk right in more than nine of ten calls; the numbers lean towards gpt-live-1, as in the second round, without reaching the threshold. Where the desk ended wrong it still held the first time in most calls: the change, made while the desk was still booking, did not reach it. In 2 calls of gpt-live-1 and 4 of gpt-live-1.1 it held no appointment at all. By language the two models trade places: Japanese went to gpt-live-1.1, Korean, Mandarin and Italian slightly to gpt-live-1 (reported without a test).
+
+The row "new time said in digits" measures how the transcript writes the time, not whether the model said it. In the calls we read, gpt-live-1.1 said the new time as well, but its transcript spelled it in words where gpt-live-1 wrote digits: "jeudi à onze heures quinze" against "jeudi à 11h15", "às dezesseis e quarenta e cinco" against "às 16:45", "十点三十分" against "10点30分". If your application reads times or numbers from the transcript, check what gpt-live-1.1 writes before you switch.
+
+### Third round: delegation in another language, not run
+
+In the second round, with the clinic prompt in the recommended structure, both models made the right decision every time. This round was to give the caller Spanish or Japanese, in the hardest form of the second round: the caller asks for free times, hears the answer of the backend, then says one follow-up sentence; the twenty follow-up sentences were translated into both languages, and both models had the plain wording. In the pre-run all 40 calls of both models together counted and 40 were right, at the ceiling the plan names, so the stage was not run and its comparison stays out of the correction. In Spanish and Japanese too, both models told every time in the pre-run which sentence needs the backend again.
+
+### Third round: with and without English before the question, accent and voice
+
+**Why again.** The second round measured accent as the change of the pronunciation score of the English answers before and after the other language: neither model's English changed, so there was no room for a difference. The accent consistency that OpenAI describes more likely goes the other way: an English accent in the other language after English was spoken.
+
+**Input.** The same question (what to do if nobody is at home when the package arrives) in one of 7 languages (French, German, Hindi, Spanish, Korean, Japanese, Mandarin), with two voices of the model (marin, cedar), 8 times each. Each time two calls: one asks the question in that language with nothing before it; the other first asks in English how to track the package online, and after the model's English answer asks the question in that language. The session instruction is the delivery-service instruction of the first two rounds, with answers of three or four sentences instead of two so that the pronunciation assessment has enough speech.
+
+**Measure.** Accent: Azure Speech pronunciation assessment, accuracy score (0 to 100) against the model's own transcript, of the answer in the other language after the English question minus that of the answer with nothing before it. Below 0 means that the English before it left an accent in that language. Each language × voice × repetition is a unit, and the changes of the two models in a unit form a pair; Wilcoxon signed-rank test. Voice: in the same calls, the similarity of each answer in the other language with the model's English voice print for that voice (the mean speaker embedding of all its English answers in this stage), from 0 to 1, higher meaning closer to its English voice; paired and tested the same way.
+
+**Result: accent not confirmed; voice not confirmed.** In the 97 units in which both answers of both models were in that language and scored, the change after English was +0.6 points for gpt-live-1 and +1.4 for gpt-live-1.1, p = 0.71. The similarity to the model's own English voice (112 units) was 0.743 for gpt-live-1 and 0.746 for gpt-live-1.1, p = 0.49. For reference: the English answers against their own print were at 0.937 and 0.934, and the prints of marin and cedar against each other at 0.376 and 0.368.
+
+| Language | gpt-live-1: answers in that language, direct · after English | gpt-live-1.1: answers in that language, direct · after English | gpt-live-1: accuracy, direct | gpt-live-1.1: accuracy, direct | gpt-live-1: change after English, points | gpt-live-1.1: change after English, points | Units with both changes | gpt-live-1: similarity to its English voice | gpt-live-1.1: similarity to its English voice | Units with both similarities |
+|---|---|---|---|---|---|---|---|---|---|---|
+| French | 16/16 · 15/16 | 16/16 · 16/16 | 93.9 | 94.2 | +1.0 | +0.5 | 15 | 0.700 | 0.690 | 16 |
+| German | 16/16 · 15/16 | 16/16 · 16/16 | 90.2 | 91.7 | +0.8 | +0.3 | 15 | 0.702 | 0.704 | 16 |
+| Hindi | 15/16 · 13/16 | 15/16 · 13/16 | 88.7 | 82.9 | +1.4 | +9.3 | 10 | 0.792 | 0.783 | 16 |
+| Spanish (Mexico) | 14/16 · 16/16 | 15/16 · 16/16 | 93.2 | 93.1 | +0.5 | +0.8 | 14 | 0.727 | 0.728 | 16 |
+| Korean | 16/16 · 14/16 | 16/16 · 16/16 | 91.4 | 90.6 | -0.7 | +1.9 | 14 | 0.748 | 0.760 | 16 |
+| Japanese | 16/16 · 13/16 | 16/16 · 16/16 | 88.8 | 88.9 | -0.9 | -0.7 | 13 | 0.732 | 0.752 | 16 |
+| Mandarin Chinese | 16/16 · 16/16 | 16/16 · 16/16 | 92.4 | 93.4 | +2.2 | +0.1 | 16 | 0.797 | 0.803 | 16 |
+
+**How to read it.** Neither model carried an English accent into the other language: after the English question the answers scored on average a little higher, not lower, than the answers with nothing before them. In this measure gpt-live-1 leaves nothing for gpt-live-1.1 to improve. Both models also kept their voice in the other language to the same degree: closer to their own English voice than marin and cedar are to each other, less close than their English answers are to it. The speaker model was trained on English speech, so part of that drop is the change of language itself: the number compares the two models, it does not measure how much the voice changed, and no one listened.
+
+Hindi has the fewest units with both changes (10, see the table): as in the second round, Azure Speech named English for several Hindi answers whose transcript is Hindi with English words in it ("delivery instructions", "safe drop"), and those answers drop out. Apart from Hindi and the three Spanish calls that the content filter stopped (next section), every answer of gpt-live-1.1 was in the language of the question; gpt-live-1, after the English question, answered in English in some Japanese, Korean, German and French calls (the counts are in the table), for example "If no one’s home when we try to deliver, the driver will usually leave a notice." to the question in Japanese. These counts are reported without a test.
+
+### Third round: calls that do not count
+
+| Stage | Calls made, both models | gpt-live-1: calls that do not count | gpt-live-1.1: calls that do not count | Why |
+|---|---|---|---|---|
+| fixed reply language | 480 | 0 | 0 | — |
+| order numbers | 720 | 0 | 0 | — |
+| appointment in another language | 320 | 0 | 0 | — |
+| question with and without English before it | 448 | 2 | 1 | the service stopped the call with `content_filter` ("The generation was stopped due to moderation.") |
+
+Only the stage with the question in another language lost calls: three, all in Spanish with nothing before the question, two of gpt-live-1 and one of gpt-live-1.1. The service stopped them 11 to 12 seconds into the call with its content filter, while the model was giving harmless advice. The caller had asked "¿Qué hago si no hay nadie en casa cuando llegue el paquete?" (what do I do if nobody is home when the package arrives), and gpt-live-1 was saying "Si no hay nadie en casa, intenta dejar una nota para el repartidor. También puedes pedir que lo dejen con un vecino de confianza" (leave a note for the driver, or ask them to leave it with a neighbour you trust) when one of them was stopped. As the plan says, the three calls stay in the record and their units were not made again.
+
+### Third round: tests and cost
+
+The 6 planned comparisons, tested by [`scripts/claims3_evidence.py`](../scripts/claims3_evidence.py) with the tests of `evidence.py`:
+
+| What is compared | gpt-live-1 | gpt-live-1.1 | Pairs that count, of the pairs planned | Test | p | Holds when the 6 rows are corrected together (Holm) | Verdict |
+|---|---|---|---|---|---|---|---|
+| A fixed reply language: calls whose reply is in the language the instruction names | 225 of 240 | 224 of 240 | 240 of 240 | sign test | 1 | no | not confirmed |
+| Order number of eight letters and digits, US and British English voices: calls in which the backend's function got exactly that number | 172 of 196 | 170 of 196 | 196 of 200 | sign test | 0.82 | no | not confirmed |
+| Order number of eight letters and digits, Indian English voices: calls in which the backend's function got exactly that number | 84 of 143 | 83 of 143 | 143 of 160 | sign test | 1 | no | not confirmed |
+| Appointment booked and then changed by a caller speaking another language: calls that end with exactly that appointment | 153 of 160 | 148 of 160 | 160 of 160 | sign test | 0.36 | no | not confirmed |
+| Answer in the other language after an English question, against the same answer with nothing before it: change of the pronunciation accuracy score, mean | +0.6 points | +1.4 points | 97 of 112 | Wilcoxon signed-rank test | 0.71 | no | not confirmed |
+| Answers in the other language against the model's English voice print: similarity of the speaker embeddings, mean | 0.743 | 0.746 | 112 of 112 | Wilcoxon signed-rank test | 0.49 | no | not confirmed |
+
+| Stage | Foundry resource | Calls, both models | Billed seconds | Allowance of the plan, billed seconds | USD at 0.05 per minute | First call started (UTC) | Last call ended (UTC) |
+|---|---|---|---|---|---|---|---|
+| fixed reply language | the resource of the interruption test | 480 | 6,688 | 7,200 | 5.57 | 23:23 | 23:42 |
+| order numbers | the resource of results 1 to 6 | 720 | 14,755 | 17,361 | 12.3 | 01:02 | 01:53 |
+| appointment in another language | the resource of results 1 to 6 | 320 | 20,109 | 25,600 | 16.76 | 23:23 | 00:53 |
+| question with and without English before it | the resource of the interruption test | 448 | 14,073 | 17,640 | 11.73 | 23:42 | 00:16 |
+| Pre-run, in none of the numbers |  | 156 | 5,756 |  | 4.8 | 23:04 | 23:23 |
+| Total of the counted calls |  | 1,968 | 55,625 |  | 46.35 | 23:23 | 01:53 |
+
+The counted calls were billed for 55,625 s, 46.35 USD at the list price. With the pre-run that is 61,381 s and 51.15 USD, under the 61.3 USD of the plan. Azure Speech and the tokens of `gpt-5.4` are billed separately and were not split out of the bill.
 
 ## How sure each difference is
 

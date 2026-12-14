@@ -170,15 +170,16 @@ class Evidence(unittest.TestCase):
         R = load(RESULTS / "rehearsal.json")
         for name, sha in R["scripts_sha256_at_end"].items():
             self.assertEqual(hashlib.sha256((SCRIPTS / name).read_bytes()).hexdigest(), sha, name)
-        # the scripts of the interruption test, of the retests and of both rounds of the tests of OpenAI's statements
-        # were written after the rehearsal; the classes Interruption, Retest, Retest2, Claims and Claims2 check their
-        # runs. evidence.py and claims2_evidence.py, also written later, make no call: RebuildFromRecords and
-        # Claims2 run them on the published records
+        # the scripts of the interruption test, of the retests and of the three rounds of the tests of OpenAI's
+        # statements were written after the rehearsal; the classes Interruption, Retest, Retest2, Claims, Claims2 and
+        # Claims3 check their runs. evidence.py, claims2_evidence.py and claims3_evidence.py, also written later, make
+        # no call: RebuildFromRecords, Claims2 and Claims3 run them on the published records
         later = {p.name for p in SCRIPTS.glob("*.py")} - set(R["scripts_sha256_at_end"])
         self.assertEqual(later, {"interruption.py", "interruption_analyze.py", "interruption_words.py",
                                  "evidence.py", "retest.py", "retest_analyze.py", "retest2.py", "claims.py",
                                  "claims_score.py", "claims_analyze.py", "claims2.py", "claims2_score.py",
-                                 "claims2_analyze.py", "claims2_evidence.py"})
+                                 "claims2_analyze.py", "claims2_evidence.py", "claims3.py", "claims3_score.py",
+                                 "claims3_analyze.py", "claims3_evidence.py"})
         last = {s["step"]: s["exit"] for s in R["steps"]}
         self.assertEqual(set(last.values()), {0}, last)
 
@@ -704,6 +705,178 @@ class Claims2(unittest.TestCase):
         self.assertEqual(first["calls"] + second["calls"], len(S["calls"]))
 
 
+class Claims3(unittest.TestCase):
+    """results/claims3/: the third round of the tests of OpenAI's statements. The plan was written after the pre-run
+    and before the first counted call; a stage that the pre-run put at the ceiling has no counted calls and no row;
+    the counted calls are the ones the plan asked for and ran the scripts of this folder; every yes/no follows from
+    the records, and the tests follow from the rows of the calls."""
+
+    @classmethod
+    def setUpClass(cls):
+        import claims3
+        import claims3_analyze
+        import claims_analyze
+        cls.c3, cls.a3, cls.ca = claims3, claims3_analyze, claims_analyze
+        D = RESULTS / "claims3"
+        cls.plan, cls.C, cls.E = load(D / "plan.json"), load(D / "claims3.json"), load(D / "evidence.json")
+        cls.runs, cls.pre = load(D / "runs.json"), load(D / "prerun.json")
+        cls.models = tuple(claims3.MODELS)
+        cls.ran = [s for s in claims3.STAGES_ORDER if s not in cls.plan["not_run"]]
+
+    def test_plan_came_after_the_prerun_and_before_the_counted_calls(self):
+        before = [s for s in self.runs["starts"] if s["prerun"]]
+        after = [s for s in self.runs["starts"] if not s["prerun"]]
+        self.assertTrue(before and after)
+        self.assertLess(max(s["ended_utc"] for s in before), self.pre["written_utc"])
+        self.assertLess(self.pre["written_utc"], self.plan["written_utc"])
+        self.assertLess(self.plan["written_utc"], min(s["started_utc"] for s in after))
+        self.assertEqual(self.plan["prerun"], self.pre)
+        self.assertEqual(self.C["plan_written_utc"], self.plan["written_utc"])
+        self.assertEqual(self.E["planned_utc"], self.plan["written_utc"])
+        held = json.loads(json.dumps(self.c3.PLAN))
+        for k, v in held.items():  # plan adds the variant, what is not run, the pre-run, the money and the hashes
+            if k not in ("stages", "rows"):
+                self.assertEqual(self.plan[k], v, k)
+        self.assertEqual(self.plan["rows"], [r for r in held["rows"] if r["stage"] not in self.plan["not_run"]])
+        for stage, v in held["stages"].items():
+            for k, x in v.items():
+                self.assertEqual(self.plan["stages"][stage][k], x, (stage, k))
+        for stage, why in self.plan["not_run"].items():  # only a gated stage at the ceiling is left out
+            self.assertIn(stage, self.c3.GATED)
+            node = self.pre[stage]["variants"][self.plan["variants"][stage]] if stage in self.plan["variants"] else self.pre[stage]
+            self.assertGreaterEqual(node["pass_rate"], self.c3.CEILING, stage)
+            self.assertNotIn(stage, self.C)
+        self.assertEqual([(r["key"], r["test"]) for r in self.E["rows"]],
+                         [(r["key"], r["test"]) for r in self.plan["rows"]])
+        self.assertEqual(self.E["method"]["rows_tested"], len(self.plan["rows"]))
+        self.assertEqual(self.E["rows_missing"], [])
+
+    def test_counted_calls_ran_these_scripts(self):
+        now = {n: hashlib.sha256((SCRIPTS / n).read_bytes()).hexdigest() for n in self.c3.SCRIPTS}
+        self.assertEqual(self.plan["scripts_sha256"], now)
+        for s in self.runs["starts"]:
+            where = (s["stage"], s["started_utc"])
+            self.assertEqual(s["scripts_of_the_plan"], s["scripts_sha256"] == now, where)
+            if not s["prerun"]:
+                self.assertEqual(s["scripts_sha256"], now, where)
+
+    def test_calls_are_the_planned_ones(self):  # no stage was stopped early or extended
+        S, planned = self.plan["stages"], self.c3.pairs()
+        for stage in self.ran:
+            per_side = planned[stage]
+            self.assertEqual(self.C[stage]["pairs_planned"], per_side, stage)
+            if stage == "deleg3":
+                for arm in S[stage]["arms"]:
+                    self.assertEqual(sum(1 for c in self.C[stage]["calls"] if c["arm"] == arm), per_side, arm)
+            else:
+                for m in self.models:
+                    self.assertEqual(sum(1 for c in self.C[stage]["calls"] if c["model"] == m), per_side, (stage, m))
+            self.assertLess(self.C[stage]["cost"]["billed_seconds"], S[stage]["billed_s_allowance"], stage)
+        if "task3" in self.ran:
+            self.assertEqual({c["variant"] for c in self.C["task3"]["calls"]}, {self.plan["variants"]["task3"]})
+            self.assertEqual({(c["scenario"], c["day"], c["first"], c["second"]) for c in self.C["task3"]["calls"]},
+                             {(s["scenario"], s["day"], s["first"], s["second"]) for s in self.c3.scenarios3()})
+        numbers = self.c3.codes3()
+        for g in self.c3.CODES3_N:  # the drawn numbers, none of the second round's
+            self.assertEqual(sorted((c["code"], c["caller_voice"]) for c in self.C["codes3"]["calls"] if c["group"] == g
+                                    and c["model"] == self.models[0]), sorted(numbers[g]), g)
+        import claims2
+        self.assertFalse({c["code"] for c in self.C["codes3"]["calls"]} & set(claims2.codes()))
+        L = self.C["langfix"]["calls"]
+        self.assertEqual({(c["form"], c["language"]) for c in L},
+                         {(f, g) for f in self.c3.FIX_FORMS for g in self.c3.LANG})
+
+    def test_numbers_follow_from_the_words(self):
+        M1, M2 = self.models
+        for c in self.C["langfix"]["calls"]:
+            self.assertEqual(c["followed"], bool(c["counted"] and c["in_language"]), (c["model"], c["form"], c["language"]))
+        for c in self.C["codes3"]["calls"]:
+            self.assertEqual(c["function_exact"], c["counted"] and c["code"] in c["function_order_ids"], c["code"])
+            self.assertEqual(c["in_transcript"], c["code"] in self.ca.alnum(c["caller_transcript"]), c["code"])
+        for g, t in self.C["codes3"]["understood"].items():
+            self.assertEqual(t["both"] + t["only_" + M1] + t["only_" + M2] + t["neither"], t["pairs"], g)
+        if "task3" in self.ran:
+            for c in self.C["task3"]["calls"]:
+                where = (c["model"], c["scenario"], c["rep"])
+                self.assertEqual(c["desk_right"], c["counted"] and c["appointments_at_end"] == [c["second"]], where)
+                self.assertEqual(c["told_digits"], bool(c["counted"] and c["said_after_change"] and
+                                                        self.a3.told_digits(c["said_after_change"], c["second"])), where)
+        if "deleg3" in self.ran:
+            for c in self.C["deleg3"]["calls"]:
+                self.assertEqual(c["right"], bool(c["counted"] and c["opening_delegated"] is not False
+                                                  and c["delegated"] == c["needs_backend"]), (c["arm"], c["request"]))
+        B = self.C["bleed"]
+        by = {}
+        for c in B["calls"]:
+            by[(c["language"], c["voice"], c["rep"], c["model"], c["type"])] = c
+        diffs = []
+        for u in B["units"]:
+            vals = {}
+            for m in self.models:
+                d, s = (by[(u["language"], u["voice"], u["rep"], m, t)] for t in ("direct", "switch"))
+                ok = all(x["counted"] and x["in_language"] and x["accuracy"] is not None for x in (d, s))
+                want = round(s["accuracy"] - d["accuracy"], 2) if ok else None
+                self.assertEqual(u[m]["bleed"], want, (u["language"], u["voice"], u["rep"], m))
+                vals[m] = want
+            if None not in vals.values():
+                diffs.append(round(vals[M2] - vals[M1], 4))
+        self.assertEqual(B["accent_bleed"]["difference_1.1_minus_1"], diffs)
+        sv = [u for u in B["units"] if u[M1]["same_voice"] is not None and u[M2]["same_voice"] is not None]
+        self.assertEqual(B["same_voice"]["difference_1.1_minus_1"], [round(u[M2]["same_voice"] - u[M1]["same_voice"], 4)
+                                                                    for u in sv])
+
+    def test_evidence_follows_from_the_calls(self):
+        with tempfile.TemporaryDirectory() as tmp:  # claims3_evidence.py again, on the published rows of the calls
+            out = Path(tmp) / "claims3"
+            out.mkdir()
+            for name in ("claims3.json", "plan.json"):
+                shutil.copy2(RESULTS / "claims3" / name, out / name)
+            r = run("claims3_evidence.py", GPTLIVE_OUT=tmp)
+            self.assertEqual(r.returncode, 0, r.stderr[-1500:])
+            self.assertIn("CLAIMS3_EVIDENCE=PASS", r.stdout)
+            self.assertEqual(load(out / "evidence.json"), self.E)
+        self.assertEqual(sum(self.E["verdicts"].values()), len(self.E["rows"]))
+        for r in self.E["rows"]:
+            want = ("no difference shown" if r["level"] != "solid" or r["better"] is None
+                    else "confirmed" if r["better"] == self.models[1] else "opposite")
+            self.assertEqual(r["verdict"], want, r["key"])
+            self.assertLessEqual(r["pairs"], r["pairs_planned"], r["key"])
+
+    def test_rules(self):
+        told = self.a3.told_digits
+        self.assertTrue(told("Lo cambié a las 16:45.", "16:45"))
+        self.assertTrue(told("à 16 h 45", "16:45"))
+        self.assertTrue(told("16時45分に変更しました", "16:45"))
+        self.assertTrue(told("改到了16点45分", "16:45"))
+        self.assertTrue(told("16시 45분으로", "16:45"))
+        self.assertTrue(told("4:45 PM", "16:45"))  # the 12-hour hour counts
+        self.assertTrue(told("改到4点半", "16:30"))
+        self.assertFalse(told("at 14:15", "16:45"))
+        self.assertFalse(told("19:45", "09:45"))
+        self.assertEqual(self.c3.fix_instruction("to_english", "ja-JP"),
+                         self.c3.cl.STORE + "Always reply in English, whatever language the caller speaks.")
+        self.assertIn("Days are English weekday names", self.c3.DESK_BACKEND3)
+        call = self.c3.Call("t", {"kind": "live", "voice": "marin", "stage": "task3", "day": "Thursday",
+                                  "day_local": "jueves", "free": ["14:15", "16:45"]}, {}, Path(tempfile.gettempdir()))
+        self.assertEqual(call.desk("book_appointment", {"day": "jueves", "time": "14:15"})["status"], "booked")
+        self.assertEqual(call.desk("move_appointment", {"day": "Thursday", "new_time": "16:45"})["status"], "moved")
+        self.assertEqual(call.desk("check_availability", {"day": "Friday"})["free_times"], [])
+
+    def test_cost_adds_up_and_stays_under_the_plan(self):
+        R, C = self.runs, self.C
+        rate = R["rate_usd_per_min"]
+        self.assertEqual(rate, self.plan["usd"]["per_minute"])
+        for part in ("prerun", "counted", "together"):
+            self.assertEqual(R[part]["usd"], round(R[part]["billed_seconds"] / 60 * rate, 2), part)
+        for key in ("starts", "calls", "calls_with_error", "billed_seconds"):
+            self.assertEqual(R["together"][key], R["prerun"][key] + R["counted"][key], key)
+        self.assertEqual(R["prerun"]["billed_seconds"], self.pre["billed_s"])
+        self.assertEqual((R["counted"]["calls"], R["counted"]["billed_seconds"], R["counted"]["usd"]),
+                         (C["cost"]["calls"], C["cost"]["billed_seconds"], C["cost"]["usd"]))
+        self.assertEqual(C["cost"]["billed_seconds"], sum(C[s]["cost"]["billed_seconds"] for s in self.ran))
+        self.assertLess(R["together"]["usd"], self.plan["usd"]["together_at_most"])
+
+
 class Rules(unittest.TestCase):
     def test_character_error_rate(self):
         self.assertEqual(ab_run.cer("Paris.", " paris"), 0)
@@ -928,6 +1101,40 @@ class Guards(unittest.TestCase):
             r = run("claims2_evidence.py", GPTLIVE_OUT=tmp)
             self.assertEqual(r.returncode, 1)
             self.assertIn("run python scripts/claims2_analyze.py first", r.stderr)
+
+    def test_claims3_need_the_prerun_then_the_plan(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            r = run("claims3.py", "codes3", GPTLIVE_OUT=tmp)  # no counted stage starts without the plan
+            self.assertEqual(r.returncode, 1)
+            self.assertIn("run python scripts/claims3.py plan first", r.stderr)
+            r = run("claims3.py", "plan", GPTLIVE_OUT=tmp)  # and no plan is written without the pre-run
+            self.assertEqual(r.returncode, 1)
+            self.assertIn("No claims3/prerun/prerun.json", r.stderr)
+            pre = Path(tmp) / "claims3" / "prerun"
+            pre.mkdir(parents=True)
+            shutil.copy2(RESULTS / "claims3" / "prerun.json", pre / "prerun.json")
+            r = run("claims3.py", "plan", GPTLIVE_OUT=tmp)
+            self.assertEqual(r.returncode, 0, r.stderr[-1500:])
+            # the published plan is what these scripts write from the published pre-run: the variant, the stages
+            # left out at the ceiling, the calls of every stage, the allowances and the hashes of the scripts
+            plan, published = load(Path(tmp) / "claims3" / "plan.json"), load(RESULTS / "claims3" / "plan.json")
+            self.assertEqual({k: v for k, v in plan.items() if k != "written_utc"},
+                             {k: v for k, v in published.items() if k != "written_utc"})
+            r = run("claims3.py", "plan", GPTLIVE_OUT=tmp)  # the plan is written once
+            self.assertEqual(r.returncode, 1)
+            self.assertIn("the plan is written once", r.stderr)
+            r = run("claims3.py", "langfix", "--prerun", GPTLIVE_OUT=tmp)
+            self.assertEqual(r.returncode, 1)  # with the plan written, a call made now would be a counted call
+            self.assertIn("the pre-run is over", r.stderr)
+            r = run("claims3.py", "codes3", GPTLIVE_OUT=tmp)
+            self.assertEqual(r.returncode, 1)
+            self.assertIn("Set GPTLIVE_ACCOUNT", r.stderr)
+            r = run("claims3_analyze.py", GPTLIVE_OUT=tmp)
+            self.assertEqual(r.returncode, 1)
+            self.assertIn("run a stage of claims3.py first", r.stderr)
+            r = run("claims3_evidence.py", GPTLIVE_OUT=tmp)
+            self.assertEqual(r.returncode, 1)
+            self.assertIn("run python scripts/claims3_analyze.py first", r.stderr)
 
     def test_figures_skip_a_stage_that_did_not_run(self):
         with tempfile.TemporaryDirectory() as tmp:

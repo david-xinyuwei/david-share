@@ -1,0 +1,66 @@
+{
+ "written_utc": "2026-12-13T23:23:13Z",
+ "what": "calls of both models together; nothing here is per model",
+ "billed_s": 5756.0,
+ "langfix": {
+  "calls": 16,
+  "counted": 16,
+  "billed_s": 192.0,
+  "billed_s_per_call": 12.0
+ },
+ "codes3": {
+  "calls": 24,
+  "counted": 24,
+  "billed_s": 463.0,
+  "billed_s_per_call": 19.29,
+  "what": "function_exact",
+  "passed": 17,
+  "pass_rate": 0.7083
+ },
+ "task3": {
+  "variants": {
+   "steps3": {
+    "calls": 16,
+    "counted": 16,
+    "billed_s": 889.0,
+    "billed_s_per_call": 55.56,
+    "what": "desk_right",
+    "passed": 16,
+    "pass_rate": 1.0
+   },
+   "correction": {
+    "calls": 16,
+    "counted": 16,
+    "billed_s": 992.0,
+    "billed_s_per_call": 62.0,
+    "what": "desk_right",
+    "passed": 15,
+    "pass_rate": 0.9375
+   },
+   "correction_phone": {
+    "calls": 16,
+    "counted": 16,
+    "billed_s": 1024.0,
+    "billed_s_per_call": 64.0,
+    "what": "desk_right",
+    "passed": 15,
+    "pass_rate": 0.9375
+   }
+  }
+ },
+ "deleg3": {
+  "calls": 40,
+  "counted": 40,
+  "billed_s": 1314.0,
+  "billed_s_per_call": 32.85,
+  "what": "right",
+  "passed": 40,
+  "pass_rate": 1.0
+ },
+ "bleed": {
+  "calls": 28,
+  "counted": 28,
+  "billed_s": 882.0,
+  "billed_s_per_call": 31.5
+ }
+}

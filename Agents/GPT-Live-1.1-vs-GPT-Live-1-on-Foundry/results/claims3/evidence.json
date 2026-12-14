@@ -1,0 +1,214 @@
+{
+ "planned_utc": "2026-12-13T23:23:21Z",
+ "variants": {
+  "task3": "correction_phone"
+ },
+ "not_run": {
+  "deleg3": "the pre-run passed 100% of its calls (both models together), at or above 95%"
+ },
+ "method": {
+  "solid_below": 0.05,
+  "hint_below": 0.2,
+  "p_floor": 0.001,
+  "correction": "holm",
+  "rows_tested": 6,
+  "exact_pairs_max": 60
+ },
+ "rows_missing": [],
+ "rows": [
+  {
+   "key": "claim3_fixed_language",
+   "result": 10,
+   "what": "a fixed reply language: calls whose reply is in the language the instruction names",
+   "test": "sign",
+   "n": {
+    "gpt-live-1": 240,
+    "gpt-live-1.1": 240
+   },
+   "value": {
+    "gpt-live-1": 225,
+    "gpt-live-1.1": 224
+   },
+   "better": "gpt-live-1",
+   "pairs": 240,
+   "only": {
+    "gpt-live-1": 16,
+    "gpt-live-1.1": 15
+   },
+   "both": 209,
+   "neither": 0,
+   "holds_after_correction": false,
+   "p": 1.0,
+   "p_below_floor": false,
+   "level": "not shown",
+   "verdict": "no difference shown",
+   "statement": "system_card",
+   "expected": "more for gpt-live-1.1",
+   "pairs_planned": 240
+  },
+  {
+   "key": "claim3_letters_numbers_us_gb",
+   "result": 10,
+   "what": "order number of eight letters and digits, US and British English voices: calls in which the backend's function got exactly that number",
+   "test": "sign",
+   "n": {
+    "gpt-live-1": 196,
+    "gpt-live-1.1": 196
+   },
+   "value": {
+    "gpt-live-1": 172,
+    "gpt-live-1.1": 170
+   },
+   "better": "gpt-live-1",
+   "pairs": 196,
+   "only": {
+    "gpt-live-1": 11,
+    "gpt-live-1.1": 9
+   },
+   "both": 161,
+   "neither": 15,
+   "holds_after_correction": false,
+   "p": 0.82,
+   "p_below_floor": false,
+   "level": "not shown",
+   "verdict": "no difference shown",
+   "statement": "forum_api",
+   "expected": "more for gpt-live-1.1",
+   "pairs_planned": 200
+  },
+  {
+   "key": "claim3_letters_numbers_in",
+   "result": 10,
+   "what": "order number of eight letters and digits, Indian English voices: calls in which the backend's function got exactly that number",
+   "test": "sign",
+   "n": {
+    "gpt-live-1": 143,
+    "gpt-live-1.1": 143
+   },
+   "value": {
+    "gpt-live-1": 84,
+    "gpt-live-1.1": 83
+   },
+   "better": "gpt-live-1",
+   "pairs": 143,
+   "only": {
+    "gpt-live-1": 14,
+    "gpt-live-1.1": 13
+   },
+   "both": 70,
+   "neither": 46,
+   "holds_after_correction": false,
+   "p": 1.0,
+   "p_below_floor": false,
+   "level": "not shown",
+   "verdict": "no difference shown",
+   "statement": "forum_api",
+   "expected": "more for gpt-live-1.1",
+   "pairs_planned": 160
+  },
+  {
+   "key": "claim3_task_multilingual",
+   "result": 10,
+   "what": "appointment booked and then changed by a caller speaking another language: calls that end with exactly that appointment",
+   "test": "sign",
+   "n": {
+    "gpt-live-1": 160,
+    "gpt-live-1.1": 160
+   },
+   "value": {
+    "gpt-live-1": 153,
+    "gpt-live-1.1": 148
+   },
+   "better": "gpt-live-1",
+   "pairs": 160,
+   "only": {
+    "gpt-live-1": 12,
+    "gpt-live-1.1": 7
+   },
+   "both": 141,
+   "neither": 0,
+   "holds_after_correction": false,
+   "p": 0.36,
+   "p_below_floor": false,
+   "level": "not shown",
+   "verdict": "no difference shown",
+   "statement": "forum_api",
+   "expected": "more for gpt-live-1.1",
+   "pairs_planned": 160
+  },
+  {
+   "key": "claim3_accent_bleed",
+   "result": 10,
+   "what": "answer in the other language after an English question, against the same answer with nothing before it: change of the pronunciation accuracy score, mean",
+   "test": "wilcoxon",
+   "n": {
+    "gpt-live-1": 97,
+    "gpt-live-1.1": 97
+   },
+   "value": {
+    "gpt-live-1": 0.628866,
+    "gpt-live-1.1": 1.381443
+   },
+   "better": "gpt-live-1.1",
+   "pairs": 97,
+   "unit": "points",
+   "higher_for": {
+    "gpt-live-1": 40,
+    "gpt-live-1.1": 43
+   },
+   "equal": 14,
+   "holds_after_correction": false,
+   "p": 0.71,
+   "p_below_floor": false,
+   "level": "not shown",
+   "verdict": "no difference shown",
+   "statement": "changelog",
+   "expected": "higher for gpt-live-1.1",
+   "pairs_planned": 112
+  },
+  {
+   "key": "claim3_same_voice",
+   "result": 10,
+   "what": "answers in the other language against the model's English voice print: similarity of the speaker embeddings, mean",
+   "test": "wilcoxon",
+   "n": {
+    "gpt-live-1": 112,
+    "gpt-live-1.1": 112
+   },
+   "value": {
+    "gpt-live-1": 0.742578,
+    "gpt-live-1.1": 0.745681
+   },
+   "better": "gpt-live-1.1",
+   "pairs": 112,
+   "unit": "cosine",
+   "higher_for": {
+    "gpt-live-1": 55,
+    "gpt-live-1.1": 57
+   },
+   "equal": 0,
+   "holds_after_correction": false,
+   "p": 0.49,
+   "p_below_floor": false,
+   "level": "not shown",
+   "verdict": "no difference shown",
+   "statement": "model_page",
+   "expected": "higher for gpt-live-1.1",
+   "pairs_planned": 112
+  }
+ ],
+ "count": {
+  "rows": 6,
+  "tested": 6,
+  "solid": 0,
+  "likely": 0,
+  "hint": 0,
+  "not shown": 6,
+  "single": 0
+ },
+ "verdicts": {
+  "confirmed": 0,
+  "opposite": 0,
+  "no difference shown": 6
+ }
+}
