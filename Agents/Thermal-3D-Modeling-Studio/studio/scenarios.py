@@ -102,12 +102,12 @@ SCENARIOS = [
         "render_scene": {
             "installed": "The part installed in its real application context: " + EV_BATTERY_PACK + SCENE_TAIL,
             "section": ("Technical section illustration: show the plate cut open, the top cover cut away over most of its length, so the "
-                        "six serpentine channels machined into the aluminium base are clearly visible with coolant in translucent blue; the "
+                        "serpentine channels machined into the aluminium base are clearly visible with coolant in translucent blue; the "
                         "base, cover, channel walls and connectors are all aluminium (cut faces a darker silver-grey, never copper-coloured); "
                         "clean white background, engineering-catalogue style."),
             "exploded": ("Technical exploded-view poster: show the parts pulled apart along the vertical axis: the aluminium top cover "
-                         "lifted well above, a thin matte-black seal below it, the aluminium base with its six serpentine channels at the "
-                         "bottom, the two connectors moved out to the side; every metal part aluminium (silver-grey, never copper-coloured); "
+                         "lifted well above, a thin matte-black seal below it, the aluminium base with its serpentine channels at the "
+                         "bottom, the connectors moved out to the side; every metal part aluminium (silver-grey, never copper-coloured); "
                          "clean white background, crisp edges, subtle drop shadows, catalogue style."),
         },
         "icon": "🔋",
@@ -437,7 +437,7 @@ E. 阶段：机柜吸热（冷板带走 GPU 热量）→ 回液汇流（回液�
         "web_search": MAKER_SOURCES,
         "render_scene": {
             "installed": ("The part installed in its real application context: inside a 14-inch thin-and-light laptop with the bottom "
-                          "cover (D cover) removed, seen from below; the module sits on the motherboard over the CPU and GPU, the two "
+                          "cover (D cover) removed, seen from below; the module sits on the motherboard over the CPU and GPU, the "
                           "fans blow through the fin stacks toward the rear vents, the battery in front of it; not in a car" + SCENE_TAIL),
             "section": ("Technical section illustration of an air-cooled laptop thermal module: cut through the copper vapour chamber "
                         "and the flattened heat pipes to show the thin vapour space and the porous wick inside, fan blades and fin "

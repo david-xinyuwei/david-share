@@ -161,12 +161,27 @@ class InfraAndConfigTests(unittest.TestCase):
             "destinationPortRange: '80'",
         ):
             self.assertIn(needle, bicep)
+        hosted = (INFRA / "hosted.bicep").read_text(encoding="utf-8")
+        for needle in (
+            "disableLocalAuth: true",
+            "adminUserEnabled: false",
+            "allowInsecure: false",
+            "7f951dda-4ed3-4680-a7ca-43fe172d538d",  # AcrPull: the agent and the web front pull images by identity
+            "eed3b665-ab3a-47b6-8f48-c9382fb1dad6",  # Foundry Agent Consumer: the web front calls the agent
+            "5e0bd9bd-7b93-4f28-af87-19fc36ad61bd",  # Cognitive Services OpenAI User: the agent calls the models
+            "@secure()",
+        ):
+            self.assertIn(needle, hosted)
 
     def test_deployment_scripts_and_defaults_exist(self):
-        for rel in ("up.ps1", "verify.ps1", "down.ps1", "vm-install.sh"):
+        for rel in ("up.ps1", "verify.ps1", "down.ps1", "vm-install.sh",
+                    "hosted.bicep", "up-hosted.ps1", "deploy_agent.py", "requirements-deploy.txt"):
             path = INFRA / rel
             self.assertTrue(path.is_file(), rel)
             self.assertGreater(path.stat().st_size, 0, rel)
+        deploy_reqs = (INFRA / "requirements-deploy.txt").read_text(encoding="utf-8")
+        for pin in ("azure-ai-projects==2.11.0", "azure-identity==1.27.1"):
+            self.assertIn(pin, deploy_reqs)
         up = (INFRA / "up.ps1").read_text(encoding="utf-8")
         self.assertIn("[int]$Gpt6Capacity = 100", up)
         self.assertIn("[int]$ImageCapacity = 2", up)

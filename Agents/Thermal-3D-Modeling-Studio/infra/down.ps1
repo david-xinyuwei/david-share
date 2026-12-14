@@ -1,12 +1,12 @@
 #Requires -Version 7.3
 <#
 .SYNOPSIS
-  Delete everything infra/up.ps1 created: the resource group, then the soft-deleted Azure AI resource.
+  Delete everything infra/up.ps1 or infra/up-hosted.ps1 created: the resource group, then the soft-deleted Azure AI resource.
 
 .DESCRIPTION
   A deleted Azure AI resource stays soft-deleted for 48 hours and keeps its name and, for model deployments, its quota.
   This script purges it after the resource group is gone, checks that nothing is left, and removes the generated
-  password and SSH key from the state directory (the receipts stay).
+  password, session secret and SSH key from the state directory (the receipts stay).
 
 .EXAMPLE
   ./infra/down.ps1 -ResourceGroup rg-thermal-studio
@@ -84,7 +84,8 @@ try {
   if ($leftGroup -or $leftAi.Count) { throw "still present: group=$leftGroup, soft-deleted AI resources=$($leftAi -join ',')" }
   Done 'nothing left' "group $ResourceGroup gone, no soft-deleted AI resource of it"
 
-  foreach ($f in 'portal-password.txt', 'id_ed25519', 'id_ed25519.pub') {
+  # front-region.txt: the web front region up-hosted.ps1 settled on, chosen again for a new deployment.
+  foreach ($f in 'portal-password.txt', 'session-secret.txt', 'id_ed25519', 'id_ed25519.pub', 'front-region.txt') {
     Remove-Item -LiteralPath (Join-Path $StateDir $f) -Force -ErrorAction SilentlyContinue
   }
   $status = 'PASS'

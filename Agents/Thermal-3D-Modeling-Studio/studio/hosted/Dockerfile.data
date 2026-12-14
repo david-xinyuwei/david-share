@@ -1,0 +1,12 @@
+# The studio's shipped data on top of the dependency image: the page and its scripts, the saved GPT-6 answers and the
+# pre-generated STEP solids and renders (about 520 MB). Rebuilt only when that data changes.
+# The build context is either the data folders alone (static, cache, cad_cache, cad_cache_en, render_cache) or, from
+# infra/up-hosted.ps1, those folders plus what hosted/build_data.sh needs to fetch three.js and build the solids, which
+# a clean clone lacks.
+ARG BASE
+FROM ${BASE}
+WORKDIR /app
+COPY . /app/
+# three.module.js is 1.27 MB raw and about 330 KB gzipped; app.py serves the .gz when the browser accepts it.
+RUN if [ -f /app/hosted/build_data.sh ]; then bash /app/hosted/build_data.sh; \
+    else find /app/static/vendor -name '*.js' -exec gzip -kf9 {} \; ; fi

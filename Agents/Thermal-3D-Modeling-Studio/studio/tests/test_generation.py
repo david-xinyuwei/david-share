@@ -1,5 +1,6 @@
 import asyncio
 import json
+import re
 import tempfile
 import unittest
 from pathlib import Path
@@ -7,6 +8,7 @@ from types import SimpleNamespace
 from unittest.mock import AsyncMock, patch
 
 import app
+import scenarios as scenario_cards
 
 HTTP_REQ = SimpleNamespace(url=SimpleNamespace(scheme="http"))     # login() reads the scheme to decide the Secure cookie flag
 HTTPS_REQ = SimpleNamespace(url=SimpleNamespace(scheme="https"))
@@ -773,6 +775,12 @@ class RenderTests(unittest.IsolatedAsyncioTestCase):
                     "nb_thermal", "nb_chassis_mold", "nb_assembly_line", "nb_packing"):
             self.assertLessEqual(len(prompt(sid, "installed")), 3900, sid)
         self.assertFalse(any("render_scene" in s for s in app.public_scenarios()))           # scene texts stay on the server
+        # 2026-12-14: "six serpentine channels" in the card text was still sent after 「流道改成 8 道」; counts come from the snapshot
+        count = re.compile(r"\b(?:one|two|three|four|five|six|seven|eight|nine|ten|\d+)\s+(?:\w+\s+)?(?:channels?|passes|fans?|connectors?|ports?|fins?)\b", re.I)
+        for card in scenario_cards.SCENARIOS:
+            for style, scene in (card.get("render_scene") or {}).items():
+                self.assertIsNone(count.search(scene), f"{card['id']} {style}")
+        self.assertIn("keep their number and layout exactly as shown", prompt("coldplate", "section"))
 
     async def test_render_stream_uses_image_edit_with_snapshot_and_reports_provenance(self):
         edit = AsyncMock(return_value=SimpleNamespace(data=[SimpleNamespace(b64_json="QUJD", revised_prompt=None)], usage=SimpleNamespace(model_dump=lambda: {"total_tokens": 739, "input_tokens": 300, "output_tokens": 439})))

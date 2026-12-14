@@ -1,0 +1,18 @@
+# Dependencies only: system libraries OpenCascade needs, the studio's pinned Python packages, the agent protocol hosts.
+# Built once; the data and code images start from it, so a code change does not reinstall CadQuery.
+FROM python:3.12-slim-bookworm
+
+ENV PYTHONUNBUFFERED=1 PYTHONDONTWRITEBYTECODE=1 PYTHONNOUSERSITE=1 PIP_NO_CACHE_DIR=1 PIP_DISABLE_PIP_VERSION_CHECK=1
+
+# The same libraries deploy/bootstrap_vm.sh installs on the VM. cadquery-ocp (OpenCascade) links against GL and X11:
+# without libGL.so.1 `import cadquery` fails, which is what a code-based hosted agent (no system packages) ran into.
+RUN apt-get update -q \
+ && apt-get install -y -q --no-install-recommends \
+      libgl1 libglu1-mesa libegl1 libxrender1 libxext6 libx11-6 libxi6 libxcursor1 libxinerama1 libxft2 libfontconfig1 libgomp1 \
+      ca-certificates \
+ && rm -rf /var/lib/apt/lists/*
+
+COPY requirements.txt constraints.txt requirements-hosted.txt /tmp/req/
+RUN pip install -r /tmp/req/requirements.txt -r /tmp/req/requirements-hosted.txt -c /tmp/req/constraints.txt \
+ && python -c "import cadquery, fastapi, openai, docx, aiohttp, uvicorn; from azure.ai.agentserver.invocations import InvocationAgentServerHost; from azure.ai.agentserver.responses import ResponsesAgentServerHost; print('IMPORT_OK cadquery', cadquery.__version__)" \
+ && pip freeze > /pip-freeze.txt

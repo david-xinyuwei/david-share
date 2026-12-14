@@ -1,0 +1,4 @@
+# What infra/deploy_agent.py needs on the machine that runs infra/up-hosted.ps1 (installed into a virtual environment
+# in the state directory, not into your Python).
+azure-ai-projects==2.11.0
+azure-identity==1.27.1

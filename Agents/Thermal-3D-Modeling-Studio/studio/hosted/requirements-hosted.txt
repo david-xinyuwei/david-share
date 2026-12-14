@@ -1,0 +1,5 @@
+# Microsoft Foundry hosted-agent protocol hosts (Invocations + Responses on port 8088) and the HTTP client of the relay.
+azure-ai-agentserver-core==2.3.0
+azure-ai-agentserver-responses==2.4.0
+azure-ai-agentserver-invocations==1.3.0
+aiohttp>=3.10,<4

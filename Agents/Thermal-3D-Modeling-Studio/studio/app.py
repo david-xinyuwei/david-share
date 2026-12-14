@@ -1442,6 +1442,9 @@ def render_prompt(body: RenderBody, context: dict[str, Any] | None = None) -> st
     parts = [
         "Turn the input image — a WebGL rendering of an industrial thermal-management part — into a photorealistic rendering.",
         "Keep the object's geometry, proportions, part arrangement and camera viewpoint exactly as in the input; do not add, remove or reshape parts.",
+        # 2026-12-14: a card text saying "six channels" won over a snapshot showing the 8 channels of an edited model
+        "Where the input image shows channels, fins, fans, ports or other repeated features, keep their number and layout exactly as shown, "
+        "even where a text below gives another number.",
         scene or render_scene_for(body.scenario_id, body.style) or RENDER_STYLES[body.style],
         RENDER_MATERIAL_HINT[lang],
         "Remove any grid, axis lines, numbered markers, labels or UI text from the picture; no text anywhere in the output.",

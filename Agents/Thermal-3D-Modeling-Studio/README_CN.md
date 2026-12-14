@@ -14,21 +14,23 @@
 
 这个工坊换了个做法：让 Microsoft Foundry 上的 **GPT-6 Astra** 写代码，而不是画图。**轨 A** 里它写一整页 three.js 代码，浏览器渲染成可交互的概念模型；**轨 B** 里它写一段 CadQuery 脚本，由 **OpenCascade** 内核建成 STEP 实体，体积和质量按精确几何算出。图像模型只用来出展示图（轨 C、轨 D）。
 
-工坊由本仓库替你部署。一个脚本 `infra/up.ps1` 创建 Azure 资源（模型部署、托管身份及其角色、网络和一台 Ubuntu 虚拟机），把工坊装到虚拟机上并通过 HTTPS 对外服务；`infra/verify.ps1` 从外部检查部署结果，`infra/down.ps1` 删除全部资源（见[操作步骤](#操作步骤)）。
+工坊由本仓库替你部署。一个脚本 `infra/up.ps1` 创建 Azure 资源（模型部署、托管身份及其角色、网络和一台 Ubuntu 虚拟机），把工坊装到虚拟机上并通过 HTTPS 对外服务；`infra/verify.ps1` 从外部检查部署结果，`infra/down.ps1` 删除全部资源（见[操作步骤](#操作步骤)）。第二个脚本 `infra/up-hosted.ps1` 不用虚拟机部署同一套工坊：作为 Microsoft Foundry 托管代理（hosted agent）运行，前面放一个 Azure Container Apps 上的 Web 前端（见[第 2b 步](#2b-或者部署成-microsoft-foundry-托管代理)）；同样用 `verify.ps1` 检查、`down.ps1` 删除。
 
-本仓库回答五个问题：
+本仓库回答六个问题：
 
 1. **GPT-6 Astra** 能不能写出可交互的 three.js 概念模型，并由 **OpenCascade**（通过 CadQuery）把同一个零件建成精确 STEP 实体和对齐的渲染图？
 2. 工坊能不能开箱覆盖多种工程零件，而且不必先调用实时模型就能打开查看？
 3. 工程师能不能在浏览器里直接剖切并隔离查看 B-rep 实体的内部流道和单个部件？
 4. 能不能用单个脚本把整套工坊部署到 Azure、通过 HTTPS 验证全链路，并彻底清理？
 5. 渲染图能不能把零件画在它真实的安装位置——由联网检索找到，而不是人工写死的场景？
+6. 同一套工坊能不能不用虚拟机、作为 Microsoft Foundry 托管代理运行，并通过同样的检查？
 
-五个问题的答案在[实现效果](#实现效果)。要在自己的订阅里部署、检查和删除这套工坊，按[操作步骤](#操作步骤)做。每层测试查什么见 [docs/TESTING_CN.md](docs/TESTING_CN.md)，第三方许可和图片来源见 [NOTICE.md](NOTICE.md)。
+六个问题的答案在[实现效果](#实现效果)。要在自己的订阅里部署、检查和删除这套工坊，按[操作步骤](#操作步骤)做。每层测试查什么见 [docs/TESTING_CN.md](docs/TESTING_CN.md)，第三方许可和图片来源见 [NOTICE.md](NOTICE.md)。
 
 | 交付内容 | 位置 | 用途 |
 |---|---|---|
 | 自动化部署 | `infra/`：`main.bicep`、`up.ps1`、`verify.ps1`、`down.ps1`、`vm-install.sh` | 创建全部 Azure 资源和虚拟机，安装工坊并通过 HTTPS 对外服务，从外部检查，最后删除 |
+| 托管代理版 | `infra/`：`hosted.bicep`、`up-hosted.ps1`、`deploy_agent.py`；`studio/hosted/` | 不用虚拟机，把同一套工坊作为 Microsoft Foundry 托管代理运行，前面是 Azure Container Apps 上的 Web 前端；两部分的分工和实测见 [studio/hosted/README.md](studio/hosted/README.md)（英文） |
 | 工坊应用 | `studio/`：FastAPI 后端 + 浏览器前端 | 应用本体；15 张场景卡片分两组（热管理部件、笔记本制造），中英文界面 |
 | 提示词与输出契约 | `studio/scenarios.py`、`studio/app.py` 里的 `CAD_PROMPT` | 看清 GPT-6 收到的规则：three.js 网页分四个标记区块输出，CadQuery 脚本要定义 `PARTS` / `MATERIALS` |
 | CAD 执行器 | `studio/cad_runner.py` | 安全执行模型写的 CadQuery：白名单检查、单独进程、导出 STEP / STL / GLB、自动锐边倒钝 |
@@ -39,16 +41,16 @@
 
 开始之前要知道五点（含这个工坊不是什么）：
 
-- 端到端部署和验证记录于 2026 年 11 月 14 日在 `eastus2` 完成，测试版本为 `gpt-6-astra`（`2026-09-03`）、`gpt-image-2.5-sunburst`（`2026-09-08`）、CadQuery `2.8.0`（`cadquery-ocp` `7.9.3.1.1`）、Azure CLI `2.92.0` 和 Windows 11 上的 PowerShell `7.7.0`（记录在[提交 `ebc1f61e` 中的 `docs/TESTING_CN.md`](https://github.com/david-xinyuwei/david-share/blob/ebc1f61e674ff61f618209369902da7c37691b15/Agents/Thermal-3D-Modeling-Studio/docs/TESTING_CN.md#部署记录)；`infra/*.ps1` 未在 macOS 和 Linux 上测试）；[`studio/cache/`](studio/cache/) 中的 30 份已记录 GPT-6 回答采集于 2026 年 9 月 9–12 日。`studio/` 里的工坊代码于 2026 年 12 月 13 日更新（渲染风格、**装车 / 装机场景** 前的联网检索、可选的 MAI 渲染图标签页）；`infra/` 和安装流程没有变，所以没有重做上面的部署：更新后的代码用离线测试检查过，并在一套运行 gpt-6.2-astra 的已有部署上端到端跑通。
+- 端到端部署和验证记录于 2026 年 11 月 14 日在 `eastus2` 完成，测试版本为 `gpt-6-astra`（`2026-09-03`）、`gpt-image-2.5-sunburst`（`2026-09-08`）、CadQuery `2.8.0`（`cadquery-ocp` `7.9.3.1.1`）、Azure CLI `2.92.0` 和 Windows 11 上的 PowerShell `7.7.0`（记录在[提交 `ebc1f61e` 中的 `docs/TESTING_CN.md`](https://github.com/david-xinyuwei/david-share/blob/ebc1f61e674ff61f618209369902da7c37691b15/Agents/Thermal-3D-Modeling-Studio/docs/TESTING_CN.md#部署记录)；`infra/*.ps1` 未在 macOS 和 Linux 上测试）；[`studio/cache/`](studio/cache/) 中的 30 份已记录 GPT-6 回答采集于 2026 年 9 月 9–12 日。`studio/` 里的工坊代码于 2026 年 12 月 13 日更新（渲染风格、**装车 / 装机场景** 前的联网检索、可选的 MAI 渲染图标签页）；`infra/` 和安装流程没有变，所以没有重做上面的部署：更新后的代码用离线测试检查过，并在一套运行 gpt-6.2-astra 的已有部署上端到端跑通。托管代理版于 2026 年 12 月 14 日用 `infra/up-hosted.ps1` 在 `swedencentral` 端到端部署，Web 前端在 `northeurope`，模型为 `gpt-6.2-astra`（`2026-11-17`）（见[结果 6](#结果-6作为-microsoft-foundry-托管代理运行)）。
 - 轨 A 模型旁边的工程量是 GPT-6 自己估的。轨 B 的体积、质量、包络和表面积是精确计算的，但算的是 GPT-6（或参考脚本）按描述重建的实体：没有公差和图纸的概念件，不是经过校核的设计。
 - gpt-image 出的图是示意图，模型可能改动比例和细节。轨 C 里和 STEP 对得上的是工程渲染图。
 - **装车 / 装机场景** 把零件放到联网检索找到的真实安装位置，但场景仍然是图像模型画的：周围环境只说明零件装在哪里，不对应某一款具体产品。页面会在提示词下面列出检索来源。
-- 一次实时调用要等几分钟并按 token 计费，虚拟机运行期间按小时计费。浏览 15 个已记录的示例不调用任何模型。
+- 一次实时调用要等几分钟并按 token 计费。虚拟机运行期间按小时计费；托管代理版里，Web 前端运行期间计费，每位访客的代理会话在算力运行期间计费。浏览 15 个已记录的示例不调用任何模型。
 
 | 职责 | Microsoft Foundry | 本仓库 | 你 |
 |---|---|---|---|
-| 模型 | 运行 GPT-6 Astra、gpt-image-2.5、Responses API 的联网检索工具，以及可选的 MAI-Image-2.6 和 MAI-Image-2.7 | 提示词和输出契约；`infra/main.bicep` 创建模型部署 | 配额；支付 token 费用 |
-| 运行工坊 | — | 应用、CAD 执行器，以及创建虚拟机并安装工坊的部署脚本 | 一个能创建资源、能分配角色的 Azure 订阅；虚拟机运行期间的费用 |
+| 模型 | 运行 GPT-6 Astra、gpt-image-2.5、Responses API 的联网检索工具，以及可选的 MAI-Image-2.6 和 MAI-Image-2.7 | 提示词和输出契约；`infra/main.bicep` 或 `infra/hosted.bicep` 创建模型部署 | 配额；支付 token 费用 |
+| 运行工坊 | 运行托管代理的容器，每个登录的浏览器一个沙箱（托管代理版） | 应用、CAD 执行器，以及创建虚拟机并安装工坊、或构建镜像并创建托管代理和 Web 前端的部署脚本 | 一个能创建资源、能分配角色的 Azure 订阅；虚拟机、或 Web 前端和代理会话运行期间的费用 |
 | 工程决策 | — | 生成实体的精确 B-rep 数据 | 设计评审、公差、发布 |
 
 <img src="images/architecture-zh.png" width="900" alt="系统架构：四条轨经过浏览器、Azure 虚拟机和 Microsoft Foundry。轨 A：浏览器运行 GPT-6 写的 three.js 网页，后端组装提示词并流式转发 GPT-6 Astra 的回答。轨 B：CAD 执行器检查并执行 GPT-6 写的 CadQuery 脚本，由 OpenCascade 导出 STEP。轨 C：gpt-image-2.5 重画截图，工程渲染器直接渲染 STEP 网格、不调模型。轨 D：gpt-image-2.5 或 MAI-Image-2.6 出概念图。模型调用使用虚拟机的托管身份。">
@@ -62,7 +64,31 @@
 3. **轨 C：渲染图。** **生成渲染图** 把当前 3D 视图的 WebGL 截图交给 gpt-image-2.5（`images.edit`），按旁边选的 **风格** 重画：**工作室产品图**、**展会灯光**、**爆炸图海报**、**剖切示意** 或 **装车 / 装机场景**。画的不是实物零件的卡片（APS 智能排程）上，需要实物的几种风格会变灰。选 **装车 / 装机场景** 时，后端先让 GPT-6 部署通过 Responses API 的 `web_search` 工具查这类零件实际装在哪里，把返回的一小段场景写进图像提示词，页面同时显示这段场景和来源。每张卡片可以限定检索范围（`studio/scenarios.py` 里的 `web_search`）；检索失败时改用卡片自带的场景。设置了 `MAI_RENDER_MODEL` 时，**MAI 渲染图** 标签页把同一张截图交给 MAI-Image-2.7。工程渲染图则用 three.js 直接画 STEP 的网格，和 STEP 轮廓线用的是同一个相机，所以两者重合，全程不经过图像模型。
 4. **轨 D：概念图。** 还没有 3D 的时候，一句话先变成一张概念图（gpt-image-2.5，或可以先上网检索再画的 MAI-Image-2.6）；点 **用这张图建 3D** 就把它作为参考图附到轨 A 的请求里。
 5. **方案书。** **生成方案书** 用 python-docx 把需求、截图、工程量和 STEP 信息排成 Word 文档，再调用一次 GPT-6 写方案要点、风险和下一步。
-6. **登录与密钥。** 访客登录工坊后，所有模型调用都走服务器自己的连接。虚拟机上，后端用托管身份换取 Microsoft Entra 令牌；本机用 `az login`。浏览器拿不到任何密钥或令牌。
+6. **登录与密钥。** 访客登录工坊后，所有模型调用都走服务器自己的连接。虚拟机上，后端用托管身份换取 Microsoft Entra 令牌；托管代理里用代理自己的身份；本机用 `az login`。浏览器拿不到任何密钥或令牌。
+
+### 两种运行方式：虚拟机或 Microsoft Foundry 托管代理
+
+两种方式运行同一份 `studio/` 代码，页面也一样；区别在于后端跑在哪里、浏览器怎么访问到它。
+
+| 运行方式 | 虚拟机：`infra/up.ps1`（第 2 步） | Microsoft Foundry 托管代理：`infra/up-hosted.ps1`（第 2b 步） |
+|---|---|---|
+| `studio/app.py` 跑在哪里 | Ubuntu 24.04 虚拟机上的 systemd 服务，前面是 nginx | Microsoft Foundry Agent Service 以托管代理方式运行的容器里：每个登录的浏览器一个沙箱（4 个 vCPU、8 GiB） |
+| 浏览器打开的是 | 虚拟机的 HTTPS 地址 | Azure Container Apps 上的 Web 前端：它提供页面、登录和预生成示例，把每个实时请求转给代理 |
+| 调用模型的身份 | 虚拟机的托管身份 | 代理自己的身份；Web 前端的身份只能调用代理 |
+| 实时运行写出的文件（STEP、渲染图） | 虚拟机磁盘 | 会话自己的存储 |
+| 代码怎么到位 | 虚拟机从本仓库下载 `studio/`，自己建 15 个参考实体 | 在你的 Azure Container Registry 里构建的三个镜像：依赖、数据（three.js 和 15 个参考实体）、代码 |
+| 没人用时什么在计费 | 虚拟机 | Web 前端的一个副本；代理会话在最后一次请求 30 分钟后停止算力 |
+
+```mermaid
+flowchart LR
+    B["浏览器"] -->|"HTTPS，登录 Cookie"| F["Web 前端<br/>Azure Container Apps<br/>studio/hosted/front_main.py"]
+    F -->|"POST invocations，Entra 令牌<br/>角色 Foundry Agent Consumer<br/>每个登录的浏览器一个会话"| A["托管代理 thermal-3d-studio<br/>Microsoft Foundry Agent Service<br/>studio/hosted/agent_main.py 运行 studio/app.py"]
+    A -->|"代理身份的 Entra 令牌<br/>角色 Cognitive Services OpenAI User"| M["模型部署<br/>gpt-6.2-astra、gpt-image-2.5-sunburst"]
+    R["Azure Container Registry<br/>镜像 base、data、code"] -.->|"AcrPull，按身份拉取"| F
+    R -.->|"AcrPull，按身份拉取"| A
+```
+
+为什么要 Web 前端：托管代理的端点只接受 Microsoft Entra 令牌，也不转发 Cookie，浏览器没法直接打开。前端保留页面和登录，把工坊的每个 API 调用通过 Invocations 协议转给代理；代理的回答（包括流式输出）原样返回。每个登录的浏览器有自己的代理会话，别的身份用不了。两部分运行同一个镜像（`STUDIO_ROLE=front` 选择前端角色）。这些说法背后的实测和发现的限制见 [studio/hosted/README.md](studio/hosted/README.md)（英文）。
 
 ### 本页用到的术语
 
@@ -81,18 +107,22 @@
 | Bicep | Azure 用来声明资源的语言；`infra/main.bicep` 列出工坊需要的全部资源 |
 | 托管身份（managed identity） | Azure 分配给虚拟机的身份。工坊用它换取 Microsoft Entra 令牌来调用模型，所以任何地方都不存密钥 |
 | Run Command | 通过 Azure 控制面在虚拟机里执行脚本；`up.ps1` 用它安装工坊，不需要 SSH 连接 |
+| 托管代理（hosted agent） | Microsoft Foundry Agent Service 替你运行的容器镜像；每个会话有自己的沙箱和存储，调用方带 Microsoft Entra 令牌通过 Foundry 项目的端点访问它 |
+| Invocations 协议 | 托管代理处理普通 HTTP 请求的协议：调用方把请求体 POST 到代理的 `invocations` 端点，代理的回答原样返回，包括流式输出 |
+| Azure Container Apps | Azure 的无服务器容器服务；托管代理版的 Web 前端跑在这里 |
 
 ## 实现效果
 
-五个结果：
+六个结果：
 
 1. [四条轨产出与两段讲解录屏](#结果-1四条轨产出与两段讲解录屏)：两段英文讲解录屏（预生成示例和一次实时请求），以及热管理集成模块的四条轨对比（OCCT 实体含 20 层板式换热器板片）。
 2. [更多场景](#结果-2更多场景)：覆盖 2 个行业组的 15 个场景，附带 30 份已记录的 GPT-6 回答和中英文各 15 个 CadQuery 参考脚本。
 3. [实体可以怎么看](#结果-3实体可以怎么看)：剖切平面与独显选中直接作用在 320 × 180 × 12 mm 电池水冷板 STEP 导出的 GLB 网格上。
 4. [自动化 Azure 部署、外部验证与离线检查](#结果-4自动化-azure-部署外部验证与离线检查)：`infra/up.ps1` 约 14 min 部署后，`infra/verify.ps1 -Full` 全部 10 项 HTTPS 检查通过（10 / 10），虚拟机建出中英文各 15 个 STEP 实体，另有 14 项仓库离线测试、88 个 Python 单元测试和 39 个 Node 前端测试。
 5. [渲染风格与装机场景](#结果-5渲染风格与装机场景)：电子膨胀阀同一张 3D 截图按 5 种渲染风格中的 4 种出图；装机场景先联网检索这类阀实际装在哪里，引用了 6 份资料。
+6. [作为 Microsoft Foundry 托管代理运行](#结果-6作为-microsoft-foundry-托管代理运行)：由 `infra/up-hosted.ps1` 部署，不用虚拟机；通过 Container Apps 上的 Web 前端，`infra/verify.ps1 -Full` 全部 10 项检查通过，七步浏览器走查 7 步全部通过，用时 178.4 s。
 
-数据来源：[`studio/cache/`](studio/cache/) 中的 30 份已记录 GPT-6 回答采集于 2026 年 9 月 9–12 日；中英文各 15 个参考 CadQuery 脚本在 [`studio/cad_examples/`](studio/cad_examples/) 和 [`studio/cad_examples_en/`](studio/cad_examples_en/)；未经修饰的截图、渲染图和架构图在 [`images/`](images/)（来源与第三方许可见 [`NOTICE.md`](NOTICE.md)）；部署、验证和清理数据来自 2026 年 11 月 14 日在 `eastus2` 对 [`infra/`](infra/) 的端到端运行；three.js r160 的 SHA-256 锁定清单在 [`tools/vendor_three.py`](tools/vendor_three.py)；[结果 5](#结果-5渲染风格与装机场景) 的渲染风格图来自同一张 3D 截图，由 gpt-image-2.5 在 2026 年 11 月 10 日和 12 月 12–13 日生成，引用的场景和检索耗时来自 2026 年 12 月 13 日的联网检索；全部测试层——`tests/` 下的仓库离线测试和 [`studio/tests/`](studio/tests/) 下的应用测试——说明见 [`docs/TESTING_CN.md`](docs/TESTING_CN.md)。
+数据来源：[`studio/cache/`](studio/cache/) 中的 30 份已记录 GPT-6 回答采集于 2026 年 9 月 9–12 日；中英文各 15 个参考 CadQuery 脚本在 [`studio/cad_examples/`](studio/cad_examples/) 和 [`studio/cad_examples_en/`](studio/cad_examples_en/)；未经修饰的截图、渲染图和架构图在 [`images/`](images/)（来源与第三方许可见 [`NOTICE.md`](NOTICE.md)）；部署、验证和清理数据来自 2026 年 11 月 14 日在 `eastus2` 对 [`infra/`](infra/) 的端到端运行；three.js r160 的 SHA-256 锁定清单在 [`tools/vendor_three.py`](tools/vendor_three.py)；[结果 5](#结果-5渲染风格与装机场景) 的渲染风格图来自同一张 3D 截图，由 gpt-image-2.5 在 2026 年 11 月 10 日和 12 月 12–13 日生成，引用的场景和检索耗时来自 2026 年 12 月 13 日的联网检索；[结果 6](#结果-6作为-microsoft-foundry-托管代理运行) 来自 2026 年 12 月 14 日 `infra/up-hosted.ps1`、`infra/verify.ps1 -Full` 和浏览器走查的运行；全部测试层——`tests/` 下的仓库离线测试和 [`studio/tests/`](studio/tests/) 下的应用测试——说明见 [`docs/TESTING_CN.md`](docs/TESTING_CN.md)。
 
 ### 结果 1：四条轨产出与两段讲解录屏
 
@@ -159,6 +189,19 @@ https://github.com/user-attachments/assets/7ee81aaa-a5f8-46e3-aae7-0410739226ed
 
 固定写死的场景文字不可能知道每种零件装在哪里，所以装机场景这张图先做了一次联网检索。检索返回下面这段场景（原文是英文，这里是中文译文），写进了图像提示词：「在分体式空调室内机的检修面板后面，黄铜膨胀阀竖直立在带翅片的蒸发器盘管旁边，下方是冷凝水盘。铜液管接入侧面接口。底部出口接分液器，分液器的细铜管分别连到盘管各回路。一束线缆把阀顶部的黑色步进电机壳连到室内机的控制板。」检索引用了 6 份空调设备的维修手册和产品资料，工坊把它们列在提示词下面。场景仍然由图像模型绘制，只说明零件装在哪里，不对应某一款具体产品。2026 年 12 月 13 日实测，用 gpt-6-astra 或 gpt-6.2-astra 时，每张卡片第一次检索用了 6 到 49 s；工坊运行期间会记住这张卡片的检索结果。
 
+### 结果 6：作为 Microsoft Foundry 托管代理运行
+
+2026 年 12 月 14 日，`infra/up-hosted.ps1` 把本仓库的工坊作为托管代理部署在 `swedencentral`，Web 前端在 `northeurope`：那天 Container Apps 在 Sweden Central 建不了新环境，脚本把前端放到了清单里的下一个区域。`studio/` 里的代码是 2026 年 12 月 14 日的版本，也就是本仓库里的版本。通过 Web 前端的公网地址：
+
+- `infra/verify.ps1 -Full` 全部 10 项检查通过，用时 80 s，其中包括代理发起的一次 GPT-6 调用（1.9 s）、一次实时 **生成 STEP**（36.4 s；代理里的 OpenCascade 10.5 s；4 个实体，STEP 文件 1,132,275 字节）和一张 gpt-image 概念图（14.3 s）。
+- 无头 Edge 里的七步浏览器走查 7 步全部通过，用时 178.4 s：登录、预生成示例、用 GPT-6.2 实时生成水冷板（48.0 s）、**生成 STEP**（41.2 s；OpenCascade 11.7 s）、**生成渲染图**（20.6 s）、中文界面的预生成示例、退出；退出后 API 拒绝了这个会话。
+
+<img src="images/hosted-live-step-en.jpg" width="900" alt="托管代理版 Web 前端提供的工坊页面，2026 年 12 月 14 日浏览器走查里点过实时调用 GPT-6.2 和生成 STEP 之后。来源栏写着“Current model: this live GPT-6.2 response”，模型 gpt-6.2-astra-2026-11-17、推理强度 low、生成用时 42.9 s；徽标写着“B-rep solid (matches STEP)”；对话栏写着主视口里的 B-rep 实体有 6 个部件、59,234 个三角形、与 STEP 一致；视口里是带两个接头的铝制水冷板。">
+
+图里是：那次走查的第 4 步，由无头 Edge 截取的页面，没有任何修饰；只裁掉了顶栏，因为顶栏写着测试订阅里 Foundry 资源的名称。走查用的是英文界面。水冷板由代理里的 GPT-6.2 写出，视口里的 B-rep 实体由代理里的 OpenCascade 建出。计数器写着 11 个预置场景，因为页面显示的是热管理组，占 15 张卡片中的 11 张。
+
+走查的耗时主要是模型的：同样的七步在 2026 年 12 月 11 日的虚拟机版上用 gpt-6-astra 花了 170.9 s，所以这两次运行不能用来比较两种运行方式。托管代理版本身给一次请求增加的时间在 2026 年 12 月 13 日单独测过：前端转给代理的请求比前端自己应答的请求中位数多 0.33 s（见 [studio/hosted/README.md](studio/hosted/README.md)，英文）。还没有运行过：用 `infra/down.ps1` 删除托管代理版的部署。
+
 ### 耗时与费用
 
 | 阶段 | 运行位置 | 实测耗时 | 按目录价计算的费用 |
@@ -168,8 +211,11 @@ https://github.com/user-attachments/assets/7ee81aaa-a5f8-46e3-aae7-0410739226ed
 | 用 `infra/verify.ps1 -Full` 检查，第 3 步 | 你的电脑 → 工坊的 HTTPS 地址；一次 GPT-6 调用、一次实时 **生成 STEP**、一张 gpt-image 图 | 约 2 min（[结果 4](#结果-4自动化-azure-部署外部验证与离线检查)）；输出里 GPT-6 往返用了 2.1 s，概念图用了 13.6 s | 未计算：虚拟机同第 2 步，另有这几次调用的 token（没有记录） |
 | GPT-6 为场景写 three.js 网页（轨 A，同第 4 步）：`studio/cache/` 里的 30 份回答，记录于 2026 年 9 月 9–12 日 | Microsoft Foundry 上的 `gpt-6-astra`（2026-09-03） | 每份 76.1 到 356.2 s，中位数 149.8 s | 未计算：30 份回答共用 108,412 个输入 token 和 159,193 个输出 token；仓库没有记录 token 单价 |
 | 用 `infra/down.ps1` 删除，第 5 步 | 你的电脑 → Azure | 4 min 23 s，从 15:27:17 到 15:31:40；15:30:38 资源组已删除 | 未计算：虚拟机一直计费到资源组删除 |
+| 用 `infra/up-hosted.ps1` 部署，第 2b 步 | 你的电脑 → Azure `swedencentral`，Web 前端在 `northeurope` | 第一次约 35 min，由 2026 年 12 月 14 日各步第一次通过的耗时相加得出：Azure 资源 324.9 s；镜像构建 171.5 s（依赖）、699.3 s（数据，其中 15 个中文和 15 个英文参考实体分别用了 490 s 和 153 s）和 51.3 s（代码）；代理 463 s（其中 278 s 是把 `azure-ai-projects` 装进虚拟环境，111.9 s 是等版本变为 active）；Web 前端和检查 148.5 s。什么都不用重建的重跑用了 7.6 min | 未计算：镜像仓库、Web 前端和每个代理会话从创建起计费；每小时目录价见 [studio/hosted/README.md](studio/hosted/README.md) |
+| 用 `infra/verify.ps1 -Full` 检查托管代理版，第 3 步 | 你的电脑 → Web 前端的 HTTPS 地址 → 代理 | 80 s；GPT-6 调用 1.9 s、实时 **生成 STEP** 36.4 s、概念图 14.3 s | 未计算：**生成 STEP** 用了 4,583 个输入 token 和 1,731 个输出 token；没有记录 token 单价 |
+| 托管代理版的浏览器走查，同第 4 步 | 无头 Edge → Web 前端 → 代理 → `gpt-6.2-astra` 和 `gpt-image-2.5-sunburst` | 七步共 178.4 s；实时生成水冷板 48.0 s、**生成 STEP** 41.2 s、**生成渲染图** 20.6 s | 未计算：实时生成网页用了 2,862 个输入 token 和 2,668 个输出 token，**生成 STEP** 用了 4,915 个和 1,818 个；没有记录 token 单价 |
 
-数据来源：第 2、3、5 步的耗时取自 2026 年 11 月 14 日在 `eastus2` 那次运行中 `infra/up.ps1`、`infra/verify.ps1 -Full` 和 `infra/down.ps1` 的输出，见[第 2 步](#2-部署)、[第 3 步](#3-检查部署结果)和[第 5 步](#5-删除)；每个脚本都用开始时间给回执或报告命名（`up-20261114-150849`、`verify-20261114-152251`、`down-20261114-152717`）。第 3 步的输出不带时刻，所以总耗时用的是[结果 4](#结果-4自动化-azure-部署外部验证与离线检查)里的数字。轨 A 回答的耗时和 token 数取自 [`studio/cache/`](studio/cache/) 里 30 个文件的 `latency_s` 和 `usage` 字段；离线测试的耗时是 2026 年 12 月 8 日运行第 1 步测得的。价格：从 Azure Retail Prices API 读取的目录价（Linux，按需付费，2026 年 12 月 8 日读取）里没有 `Standard_D4as_v6`，仓库也没有记录虚拟机或 token 的价格，所以费用一栏没有金额。虚拟机从创建（15:11:44 之后）开始计费，到资源组删除（15:30:38）为止，2026 年 11 月 14 日那次最长 19 min。这些数字不含存储、网络、公网 IP 地址、空闲时间，也不含第 4 步实时调用的 token。
+数据来源：第 2、3、5 步的耗时取自 2026 年 11 月 14 日在 `eastus2` 那次运行中 `infra/up.ps1`、`infra/verify.ps1 -Full` 和 `infra/down.ps1` 的输出，见[第 2 步](#2-部署)、[第 3 步](#3-检查部署结果)和[第 5 步](#5-删除)；每个脚本都用开始时间给回执或报告命名（`up-20261114-150849`、`verify-20261114-152251`、`down-20261114-152717`）。第 3 步的输出不带时刻，所以总耗时用的是[结果 4](#结果-4自动化-azure-部署外部验证与离线检查)里的数字。轨 A 回答的耗时和 token 数取自 [`studio/cache/`](studio/cache/) 里 30 个文件的 `latency_s` 和 `usage` 字段；离线测试的耗时是 2026 年 12 月 8 日运行第 1 步测得的。价格：从 Azure Retail Prices API 读取的目录价（Linux，按需付费，2026 年 12 月 8 日读取）里没有 `Standard_D4as_v6`，仓库也没有记录虚拟机或 token 的价格，所以费用一栏没有金额。虚拟机从创建（15:11:44 之后）开始计费，到资源组删除（15:30:38）为止，2026 年 11 月 14 日那次最长 19 min。这些数字不含存储、网络、公网 IP 地址、空闲时间，也不含第 4 步实时调用的 token。托管代理版的三行取自 2026 年 12 月 14 日 `infra/up-hosted.ps1` 和 `infra/verify.ps1` 写下的回执与报告（`up-hosted-20261214-133614`、`verify-20261214-134403`，以及在它之前的三次运行）和镜像仓库的构建记录。前几次运行停在了本版脚本已修复的问题上，所以第一次部署的总耗时是各步第一次通过的耗时相加，不是某一次运行的读数。
 
 ## 操作步骤
 
@@ -179,12 +225,13 @@ https://github.com/user-attachments/assets/7ee81aaa-a5f8-46e3-aae7-0410739226ed
 |---|---|---|---|---|
 | 1 | 你的电脑 | 获取代码、运行离线测试、登录 Azure | `git clone ...`、`python -m unittest discover -s tests -v`、`az login` | — |
 | 2 | 你的电脑 → Azure | 创建全部资源，把工坊装到一台新虚拟机上 | `./infra/up.ps1 -ResourceGroup <名称> -Location <区域>` | 14 min |
+| 2b | 你的电脑 → Azure | 或者不做第 2 步：把工坊作为 Foundry 托管代理运行，前面是 Container Apps 上的 Web 前端 | `./infra/up-hosted.ps1 -ResourceGroup <名称> -Location <区域>` | 35 min |
 | 3 | 你的电脑 | 通过 HTTPS 地址检查部署结果 | `./infra/verify.ps1 -ResourceGroup <名称> -Full` | 2 min |
-| 4 | 浏览器 | 登录，打开已记录的示例，做一次实时调用 | `https://thermal-<hash>.<区域>.cloudapp.azure.com/` | — |
+| 4 | 浏览器 | 登录，打开已记录的示例，做一次实时调用 | `https://thermal-<hash>.<区域>.cloudapp.azure.com/`；第 2b 步：`https://thermal-studio-web.<后缀>.<区域>.azurecontainerapps.io/` | — |
 | 5 | 你的电脑 | 删除全部资源 | `./infra/down.ps1 -ResourceGroup <名称>` | 4 min |
 | 6 | 你的电脑（可选） | 在本机运行工坊，调用已部署的模型，用于开发 | `python -m uvicorn app:app --env-file .env` | — |
 
-用时随区域和虚拟机规格变化；第 2 步的大部分时间是虚拟机在建 15 个参考 STEP 实体（加 `-SkipReferenceSolids` 可跳过）。
+用时随区域和虚拟机规格变化；第 2 步的大部分时间是虚拟机在建 15 个参考 STEP 实体（加 `-SkipReferenceSolids` 可跳过）。第 2b 步的大部分时间是在数据镜像里做同样的构建。重跑时只重建输入变了的镜像：`studio/static/`、`studio/cache/`、参考脚本、`scenarios.py`、`cad_runner.py` 或 `pregen_cad.py` 变了就重建数据镜像，其他改动只重建代码镜像（2026 年 12 月 14 日构建用时 51.3 s）。
 
 **前提条件。**
 
@@ -193,6 +240,7 @@ https://github.com/user-attachments/assets/7ee81aaa-a5f8-46e3-aae7-0410739226ed
 - **装车 / 装机场景** 用 GPT-6 部署上的 `web_search` 工具：不需要配额，但 Web IQ 可能产生额外费用；管理员可以在订阅级别关掉这个工具，关掉后渲染改用卡片自带的场景。检索已用 gpt-6-astra 和 gpt-6.2-astra 测试过。
 - Azure CLI（已用 2.92.0 测试；Bicep 第一次用时自动安装）、PowerShell 7.3 及以上（已用 7.7.0 测试），以及 OpenSSH 客户端里的 `ssh-keygen`，用来生成虚拟机的密钥对。已在 Windows 11 上测试（版本记录在[提交 `ebc1f61e` 中的 `docs/TESTING_CN.md`](https://github.com/david-xinyuwei/david-share/blob/ebc1f61e674ff61f618209369902da7c37691b15/Agents/Thermal-3D-Modeling-Studio/docs/TESTING_CN.md#部署记录)）；脚本里没有只能在 Windows 上用的命令，但没有在 macOS 和 Linux 上测试过。
 - 本机不需要别的：虚拟机自己从本仓库下载工坊，所有构建都在虚拟机上完成。
+- 改做第 2b 步时：区域要提供 Foundry 托管代理（`up-hosted.ps1` 会按它的清单检查，不在清单里就停下），`gpt-6.2-astra` 配额（默认每分钟 100K token），本机有 Python 3.10 及以上：`infra/deploy_agent.py` 用 `azure-ai-projects` 创建代理版本，这个包装在脚本自己建的虚拟环境里。不需要 Docker：镜像在 Azure Container Registry 里构建。所需角色和第 2 步相同。
 
 ### 1. 获取代码、运行离线测试并登录
 
@@ -289,6 +337,69 @@ receipt: ~/.thermal-3d-studio/rg-thermal-studio/up-20261114-150849.json (PASS)
 | `-RepoUrl`、`-RepoRef` | 本仓库，`master` | 安装你自己的 fork 或分支 |
 | `-SkipReferenceSolids` | 关 | 不建 15 个参考实体 |
 
+### 2b. 或者：部署成 Microsoft Foundry 托管代理
+
+```powershell
+./infra/up-hosted.ps1 -ResourceGroup rg-thermal-hosted-1214 -Location swedencentral
+```
+
+下面是 2026 年 12 月 14 日一次重跑的输出（名称、哈希和时间在你的部署里会不同；省略了订阅那一行）。第一次运行时，第 4 步会构建三个镜像（`building thermal3d-data:... reference solids, Chinese part names: 15 in 490 s ... BUILD_DATA=PASS`），第 5 步会创建代理版本；两步的耗时都在[耗时表](#耗时与费用)里。
+
+```text
+[13:36:14] 1/6 preflight: Azure CLI, sign-in, region, model quota, Python
+   models offered in swedencentral: gpt-6.2-astra 2026-11-17, gpt-image-2.5-sunburst 2026-09-08
+   gpt-6.2-astra already deployed (GlobalStandard, 100K tokens/min): kept
+   Python: python
+[13:37:28] 2/6 resource group rg-thermal-hosted-1214
+   exists in swedencentral: kept; the resources go to swedencentral
+[13:37:36] 3/6 Azure resources (infra/hosted.bicep, first pass): Foundry resource, project and models, registry, identity, environment, roles
+   thermal-ai-<hash>: gpt-6.2-astra (GlobalStandard), gpt-image-2.5-sunburst; project https://thermal-ai-<hash>.services.ai.azure.com/api/projects/studio; registry thermalacr<hash>.azurecr.io; web front region northeurope
+[13:39:28] 4/6 images, built in the registry: dependencies, data (three.js and the reference solids are built here: up to 20 minutes the first time), code
+   thermal3d-base:b-05f741816598 already in the registry: not built again
+   thermal3d-data:d-80f95ff87c59 already in the registry: not built again
+   thermal3d-studio:c-3c4f6ac7992a already in the registry: not built again
+[13:40:47] 5/6 hosted agent thermal-3d-studio (infra/deploy_agent.py)
+   13:41:20 version 1 already runs thermalacr<hash>.azurecr.io/thermal3d-studio:c-3c4f6ac7992a: kept
+   version 1 active (unchanged)
+[13:41:20] 6/6 web front (infra/hosted.bicep, second pass) and a check through its public address
+   thermal-studio-web at https://thermal-studio-web.<suffix>.northeurope.azurecontainerapps.io (northeurope)
+   healthz: {"ok":true,"deployment":"gpt-6.2-astra","uptime_s":4}
+   model call through the agent: {"ok":true,"deployment":"gpt-6.2-astra","endpoint_host":"thermal-ai-<hash>.openai.azure.com","actual_model":"gpt-6.2-astra-2026-11-17","latency_s":3.2}
+
+Thermal 3D Modeling Studio is running as a Microsoft Foundry hosted agent
+  Open      https://thermal-studio-web.<suffix>.northeurope.azurecontainerapps.io/
+  Sign in   user studio; password in ~/.thermal-3d-studio/rg-thermal-hosted-1214/portal-password.txt
+  Check     ./infra/verify.ps1 -ResourceGroup rg-thermal-hosted-1214
+  Remove    ./infra/down.ps1 -ResourceGroup rg-thermal-hosted-1214
+  The web front bills while it runs; each visitor's agent session bills while its compute runs (it stops after
+  30 minutes without a request); the models bill per token.
+receipt: ~/.thermal-3d-studio/rg-thermal-hosted-1214/up-hosted-20261214-133614.json (PASS)
+```
+
+它在同一个资源组里创建：
+
+| 资源 | 名称 | 用途 |
+|---|---|---|
+| Microsoft Foundry 资源、项目和两个模型部署 | `thermal-ai-<hash>`，项目 `studio`：`gpt-6.2-astra`（版本 2026-11-17）、`gpt-image-2.5-sunburst`（2026-09-08） | 模型，以及代理所属的项目；只接受 Microsoft Entra 登录，本地密钥已禁用 |
+| 容器镜像仓库 | `thermalacr<hash>`，Basic，关闭管理员账户 | 存放三个镜像；代理和 Web 前端用各自的身份拉取 |
+| 托管代理 | 项目 `studio` 里的 `thermal-3d-studio`：4 个 vCPU、8 GiB，Invocations 和 Responses 两种协议 | 运行 `studio/app.py` 和 OpenCascade；只有镜像或设置变了才创建新版本 |
+| Container Apps 环境和应用 | `thermal-env-<区域>`、`thermal-studio-web`：1 个 vCPU、2 GiB，一个副本，只用 HTTPS | Web 前端 |
+| 用户分配的托管身份 | `thermal-front-id` | Web 前端的身份 |
+| 角色分配 | 镜像仓库上的 **AcrPull**（Web 前端、项目和 Foundry 资源）；项目上的 **Foundry Agent Consumer**（Web 前端）；Foundry 资源上的 **Cognitive Services OpenAI User**（代理）；Foundry 资源上的 **Foundry User**（你） | 每一部分只做自己的事，不用密钥 |
+
+镜像由 `az acr build` 从脚本准备的三个构建上下文构建：`thermal3d-base`（Python 3.12、OpenCascade 需要的系统库、固定版本的包）、`thermal3d-data`（three.js，每个文件都按固定的 SHA-256 校验；30 份已记录的 GPT-6 回答；中英文各 15 个参考实体，在镜像里建出）和 `thermal3d-studio`（代码）。每个标签是构建上下文的哈希，所以重跑只重建变了的部分。完整的构建日志写在状态目录里。
+
+`up-hosted.ps1` 和 `up.ps1` 一样把状态放在 `~/.thermal-3d-studio/<资源组>/`：`outputs.json`、`portal-password.txt`、`session-secret.txt`、构建日志、`deploy_agent.py` 用的虚拟环境，以及每次运行的回执。用同一个资源组再跑一次，就把当前代码部署上去，密码保留。Container Apps 有时在某个区域建不了新环境（`ManagedEnvironmentCapacityHeavyUsageError`；2026 年 12 月 13 日和 14 日的 Sweden Central 就是这样）。脚本这时把 Web 前端放到清单里的下一个区域（`northeurope`、`westeurope`、`francecentral`、`uksouth`、`eastus2`、`eastasia`），并在以后的运行里沿用。前端只转发请求，所以换区域只多出网络时间，不多出算力。
+
+| 参数 | 默认值 | 用途 |
+|---|---|---|
+| `-Location` | `swedencentral` | Foundry 资源、代理和镜像仓库所在的区域 |
+| `-FrontLocation` | `-Location`，再按上面的清单 | 自己指定 Web 前端的区域 |
+| `-GptModel`、`-GptModelVersion`、`-GptCapacity` | `gpt-6.2-astra`、`2026-11-17`、`100` | GPT-6 部署及其容量（千 token/分钟） |
+| `-SkipImageModel` | 关 | 不部署图像模型；渲染图和概念图不可用 |
+| `-AgentCpu` | `4` | 代理的 vCPU 数（`1`、`2`、`4` 或 `8`）；内存是它的两倍（GiB） |
+| `-PortalPassword` | 自动生成 | 自己指定登录密码：`-PortalPassword (Read-Host -AsSecureString)` |
+
 ### 3. 检查部署结果
 
 ```powershell
@@ -313,7 +424,7 @@ PASS  concept image (gpt-image)          {"png_bytes":1408063,"latency_s":13.6,"
 10 of 10 checks passed; report: ~/.thermal-3d-studio/rg-thermal-studio/verify-20261114-152251.json
 ```
 
-所有检查都走公网 HTTPS 地址：健康检查、HTTP 跳转到 HTTPS、错误密码被拒绝、登录、15 个场景、每个场景中英文两套预生成实体、通过虚拟机托管身份调用一次 GPT-6；加 `-Full` 时再实时 **生成 STEP**（并下载 STEP 文件）和生成一张 gpt-image 概念图。报告 `verify-<时间>.json` 写在状态目录里；全部通过时退出码为 0。
+所有检查都走公网 HTTPS 地址：健康检查、HTTP 跳转到 HTTPS、错误密码被拒绝、登录、15 个场景、每个场景中英文两套预生成实体、通过虚拟机托管身份调用一次 GPT-6；加 `-Full` 时再实时 **生成 STEP**（并下载 STEP 文件）和生成一张 gpt-image 概念图。报告 `verify-<时间>.json` 写在状态目录里；全部通过时退出码为 0。做了第 2b 步时，同一条命令检查的是 Web 前端的地址：GPT-6 调用在代理里用代理的身份完成，**生成 STEP** 在代理里跑 OpenCascade，Container Apps 对 HTTP 请求返回 301（虚拟机上是 308）。
 
 ### 4. 使用
 
@@ -323,7 +434,7 @@ PASS  concept image (gpt-image)          {"png_bytes":1408063,"latency_s":13.6,"
 4. 点 **生成 STEP**。「CAD 实体」页显示尝试次数、OCCT 耗时和 B-rep 数据，可以下载 STEP、STL 和 CadQuery 脚本。
 5. 在 **渲染图** 标签页选好 **风格**，点 **生成渲染图**。选 **装车 / 装机场景** 时，进度行先显示「联网检索这类零件的真实应用场景（Responses API · web_search）…」，再显示找到的场景和来源；点 **查看提示词**，会在发给 gpt-image-2.5 的提示词下面再看到它们。
 
-虚拟机开着就计费。`az vm deallocate -g <资源组> -n thermal-vm` 停止计算资源的计费，`az vm start` 再启动，地址不变，工坊自动启动。模型部署按 token 计费，工坊空闲时模型侧不产生费用。
+虚拟机开着就计费。`az vm deallocate -g <资源组> -n thermal-vm` 停止计算资源的计费，`az vm start` 再启动，地址不变，工坊自动启动。模型部署按 token 计费，工坊空闲时模型侧不产生费用。做了第 2b 步就没有虚拟机：Web 前端运行期间计费，每位访客的代理会话在算力运行期间计费；会话最后一次请求 30 分钟后算力停止，下一次请求时再启动。
 
 ### 5. 删除
 
@@ -331,7 +442,7 @@ PASS  concept image (gpt-image)          {"png_bytes":1408063,"latency_s":13.6,"
 ./infra/down.ps1 -ResourceGroup rg-thermal-studio
 ```
 
-它先让你输入资源组名称确认（加 `-Yes` 跳过），然后删除资源组，清除处于软删除状态的 AI 资源，使它的名称和配额重新可用，检查确实没有残留，最后删掉状态目录里的密码和密钥对。输出示例（加了 `-Yes`）：
+它先让你输入资源组名称确认（加 `-Yes` 跳过），然后删除资源组，清除处于软删除状态的 AI 资源，使它的名称和配额重新可用，检查确实没有残留，最后删掉状态目录里的密码、会话密钥和密钥对。它也按同样方式删除第 2b 步的部署；这一删除还没有实际运行过（2026 年 12 月 14 日）。输出示例（加了 `-Yes`）：
 
 ```text
 deleting resource group rg-thermal-studio (several minutes)
@@ -378,4 +489,9 @@ python -m uvicorn app:app --host 127.0.0.1 --port 3005 --env-file .env
 | `the install on the VM did not finish` 或 `THERMAL_INSTALL=FAIL`（`infra/up.ps1`、`infra/vm-install.sh`） | 查看虚拟机上的 `/var/log/thermal-install.log`（必要时用 `-AllowSshFrom <your-ip>/32` 开放 SSH），修完失败步骤后重跑同一条 `up.ps1` 命令，已有密码和已建实体都会保留。 |
 | `failed in the edge-break pass: nb_thermal`（`infra/vm-install.sh`） | Linux 上 OpenCascade 7.9.3 的已知崩溃；`vm-install.sh` 会自动以 `CAD_EDGE_FINISH=0` 重建 `nb_thermal`。第 6 步本机 Linux 构建时，先执行 `CAD_EDGE_FINISH=0 python pregen_cad.py nb_thermal`，再运行 `pregen_cad.py --lang en`。 |
 | `No .../outputs.json: run infra/up.ps1 -ResourceGroup <name> first.`（`infra/verify.ps1`） | 先在本机运行 `infra/up.ps1`，或用 `-StateDir` 指向保存着 `outputs.json` 和 `portal-password.txt` 的状态目录。 |
+| `Hosted agents are not offered in <region>. Pick -Location from: ...`（`infra/up-hosted.ps1`） | 从提示里的清单选一个 `-Location`。 |
+| `Python 3.10 or later not found (python3, python or py -3)`（`infra/up-hosted.ps1`） | 安装 Python 3.10 或更高版本，再运行同一条命令。 |
+| `az acr build <image> failed (exit 1); full log: <file>`（`infra/up-hosted.ps1`） | 打开日志：最后几行写着失败的 Dockerfile 步骤。再运行同一条命令，已建好的镜像会保留。 |
+| 清单里每个区域都报 `ManagedEnvironmentCapacityHeavyUsageError`（`infra/up-hosted.ps1`） | 用 `-FrontLocation <区域>` 指定一个此刻 Container Apps 能建环境的区域，或者稍后再跑。 |
+| `the agent's model call did not succeed within 10 minutes`（`infra/up-hosted.ps1`） | 角色分配有时生效更慢：再运行同一条命令。仍然失败就检查代理的身份是否在 Foundry 资源上有 **Cognitive Services OpenAI User**。 |
 | `still present: group=..., soft-deleted AI resources=...`（`infra/down.ps1`） | 重跑 `./infra/down.ps1 -ResourceGroup <name>`，或用 `az cognitiveservices account purge` 清除软删除的 AI 资源以释放名称和配额。 |

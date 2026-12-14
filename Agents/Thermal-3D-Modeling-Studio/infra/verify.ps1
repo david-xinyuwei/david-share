@@ -1,18 +1,19 @@
 #Requires -Version 7.3
 <#
 .SYNOPSIS
-  Check a studio deployed by infra/up.ps1 from the outside, through its public HTTPS address.
+  Check a studio deployed by infra/up.ps1 or infra/up-hosted.ps1 from the outside, through its public HTTPS address.
 
 .DESCRIPTION
   Always (no model tokens except one 64-token reply):
     healthz over HTTPS, HTTP redirected to HTTPS, a wrong password rejected, sign-in, the 15 scenarios, the
     pre-generated STEP solid of every scenario in Chinese and English, and one GPT-6 round trip through the
-    VM's managed identity (/api/connection/test).
+    server's managed identity, the VM's or the hosted agent's (/api/connection/test).
   With -Full (a few thousand tokens and one low-quality image):
-    Generate STEP live: GPT-6 writes a CadQuery script and OpenCascade on the VM builds it; the STEP is downloaded.
+    Generate STEP live: GPT-6 writes a CadQuery script and OpenCascade on the server builds it; the STEP is downloaded.
     One gpt-image concept picture, when an image model is deployed.
 
-  Reads outputs.json and portal-password.txt from the state directory of up.ps1 and writes verify-<time>.json there.
+  Reads outputs.json and portal-password.txt from the state directory of up.ps1 or up-hosted.ps1 and writes
+  verify-<time>.json there.
   Exit code 0 when every check passes, 1 otherwise.
 
 .EXAMPLE
@@ -87,7 +88,8 @@ Check 'HTTP redirects to HTTPS' {
     $status = [int]$r.StatusCode
     $location = [string]$r.Headers.Location
   } finally { $client.Dispose() }
-  if ($status -ne 308 -or -not $location.StartsWith("https://$($o.fqdn)/")) { throw "status $status, Location $location" }
+  # nginx on the VM answers 308, Azure Container Apps 301.
+  if ($status -notin 301, 308 -or -not $location.StartsWith("https://$($o.fqdn)/")) { throw "status $status, Location $location" }
   [ordered]@{ status = $status; location = $location }
 }
 Check 'wrong password is rejected' {
