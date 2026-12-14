@@ -224,6 +224,48 @@ PUT https://management.azure.com/subscriptions/<subscription>/resourceGroups/<na
 
 局限：这是部署模板之间的对比，不是单独对比推测解码。除了 GPU 和推测解码的设置，2026 年 12 月 3 日读到的这三个模板记录还有四项服务端设置不同：H100 模板把 `AZ_VLLM_ENABLE_CHUNKED_PREFILL` 和 `AZ_VLLM_ENABLE_PREFIX_CACHING` 设为 `true`，把 `AZ_VLLM_MAX_NUM_SEQS` 设为 256；A100 模板把 `AZ_VLLM_GPU_MEMORY_UTILIZATION` 设为 0.95；H200 模板这四项都没有设。运行时镜像、上下文长度、每个实例 256 个并发请求的上限，三个模板相同。测试客户端只有一个，而且在另一个区域；每个模板一个实例；三条短提示词；每个部署 9 个加 16 个请求；最多 8 路并发；两次运行在相邻的两天。没有比较不同模板回答的文本，测到的 token 几乎都是思考 token。双 GPU 模板、MI300X 模板、Data Zone 和其他模型都没有测。
 
+### 目录里各模型的推测解码
+
+**问题。** 目录里哪些模型自带推测解码，在哪些模板上，每步提出几个草稿 token？
+
+**方法。** 读模型目录 `azure-huggingface` 注册表里全部部署模板的记录，每个模型取最新版本，共 154 个模型、449 个模板；2026 年 12 月 3 日读了一次，2026 年 12 月 4 日又读了一次。模板的环境变量 `AZ_VLLM_SPECULATIVE_CONFIG` 写了方法，就算设置了推测解码；表里的方法和草稿 token 数就是这个变量里 `method` 和 `num_speculative_tokens` 的原值。两次读到的都是同样的 49 个模板。读全目录的脚本不在本仓库里；`python infra/compare_templates.py templates --model <name>` 可以列出一个模型各模板的这项设置。
+
+| 目录里的模型 | 设置了推测解码的模板：模型名之后的模板名 · 方法 · 每步草稿 token 数 | 设置了的模板数／该模型的模板数 |
+|---|---|---|
+| [`DeepSeek-V4.1-Flash`](https://ai.azure.com/catalog/models/deepseek-ai--deepseek-v4.1-flash) | `512k-amd-4xmi300x` · dspark · 3<br>`512k-nvidia-4xh200` · dspark · 3 | 2／4 |
+| [`DeepSeek-V4.1-Flash-1017`](https://ai.azure.com/catalog/models/deepseek-ai--deepseek-v4.1-flash-1017) | `1m-nvidia-4xh200` · dspark · 3 | 1／5 |
+| [`DeepSeek-V4-Flash-0731`](https://ai.azure.com/catalog/models/deepseek-ai--deepseek-v4-flash-0731) | `512k-amd-4xmi300x` · dspark · 3<br>`512k-amd-8xmi300x` · dspark · 3<br>`512k-nvidia-2xh200` · dspark · 3<br>`512k-nvidia-8xh100` · dspark · 3 | 4／6 |
+| [`GLM-4.6`](https://ai.azure.com/catalog/models/zai-org--glm-4.6) | `198k-nvidia-8xh100` · mtp · 1<br>`198k-nvidia-8xh200` · mtp · 1 | 2／3 |
+| [`GLM-4.7`](https://ai.azure.com/catalog/models/zai-org--glm-4.7) | `198k-nvidia-8xh100` · mtp · 1<br>`198k-nvidia-8xh200` · mtp · 1 | 2／3 |
+| [`GLM-4.7-Flash`](https://ai.azure.com/catalog/models/zai-org--glm-4.7-flash) | `198k-nvidia-2xa100` · mtp · 1<br>`198k-nvidia-2xh100` · mtp · 1<br>`198k-nvidia-h200` · mtp · 1 | 3／4 |
+| [`GLM-4.7-FP8`](https://ai.azure.com/catalog/models/zai-org--glm-4.7-fp8) | `198k-amd-4xmi300x` · mtp · 1<br>`198k-nvidia-4xh200` · mtp · 1<br>`198k-nvidia-8xa100` · mtp · 1<br>`198k-nvidia-8xh100` · mtp · 1 | 4／4 |
+| [`GLM-5.2-FP8`](https://ai.azure.com/catalog/models/zai-org--glm-5.2-fp8) | `512k-amd-8xmi300x` · mtp · 3 | 1／2 |
+| [`GLM-5.3-Flash`](https://ai.azure.com/catalog/models/zai-org--glm-5.3-flash) | `512k-nvidia-4xh200` · mtp · 3 | 1／4 |
+| [`NVIDIA-Nemotron-3.5-Lightning-30B-A3B-BF16`](https://ai.azure.com/catalog/models/nvidia--nvidia-nemotron-3.5-lightning-30b-a3b-bf16) | `256k-nvidia-2xh100` · nemotron_h_mtp · 3<br>`256k-nvidia-4xh100` · nemotron_h_mtp · 3<br>`256k-nvidia-h100` · nemotron_h_mtp · 3<br>`256k-nvidia-h200` · nemotron_h_mtp · 1 | 4／6 |
+| [`NVIDIA-Nemotron-3.5-Super-VL-120B-A12B-BF16`](https://ai.azure.com/catalog/models/nvidia--nvidia-nemotron-3.5-super-vl-120b-a12b-bf16) | `512k-nvidia-4xa100` · mtp · 3<br>`512k-nvidia-4xh100` · mtp · 3<br>`512k-nvidia-4xh200` · mtp · 3 | 3／3 |
+| [`NVIDIA-Nemotron-3.5-Super-VL-120B-A12B-NVFP4`](https://ai.azure.com/catalog/models/nvidia--nvidia-nemotron-3.5-super-vl-120b-a12b-nvfp4) | `512k-nvidia-2xa100` · mtp · 3<br>`512k-nvidia-2xh100` · mtp · 3<br>`512k-nvidia-a100` · mtp · 3 | 3／6 |
+| [`NVIDIA-Nemotron-3.5-Transcribe-30B-A4B`](https://ai.azure.com/catalog/models/nvidia--nvidia-nemotron-3.5-transcribe-30b-a4b) | `64k-nvidia-h100` · mtp · 8 | 1／1 |
+| [`NVIDIA-Nemotron-3-Super-120B-A12B-BF16`](https://ai.azure.com/catalog/models/nvidia--nvidia-nemotron-3-super-120b-a12b-bf16) | `512k-nvidia-4xa100` · mtp · 3<br>`512k-nvidia-4xh100` · mtp · 3 | 2／2 |
+| [`NVIDIA-Nemotron-3-Ultra-550B-A55B-NVFP4`](https://ai.azure.com/catalog/models/nvidia--nvidia-nemotron-3-ultra-550b-a55b-nvfp4) | `256k-nvidia-8xh100` · nemotron_h_mtp · 5 | 1／2 |
+| [`Qwen3.5-35B-A3B`](https://ai.azure.com/catalog/models/qwen--qwen3.5-35b-a3b) | `256k-nvidia-2xa100` · mtp · 3 | 1／4 |
+| [`Qwen3.5-397B-A17B`](https://ai.azure.com/catalog/models/qwen--qwen3.5-397b-a17b) | `256k-amd-8xmi300x` · mtp · 3<br>`256k-nvidia-8xh100` · mtp · 1 | 2／3 |
+| [`Qwen3.5-4B`](https://ai.azure.com/catalog/models/qwen--qwen3.5-4b) | `256k-nvidia-h200` · mtp · 2 | 1／4 |
+| [`Qwen3.5-9B`](https://ai.azure.com/catalog/models/qwen--qwen3.5-9b) | `256k-amd-mi300x` · mtp · 1<br>`256k-nvidia-h200` · mtp · 1 | 2／4 |
+| [`Qwen3.6-27B`](https://ai.azure.com/catalog/models/qwen--qwen3.6-27b) | `256k-amd-mi300x` · mtp · 1<br>`256k-max256seqs-nvidia-a100` · mtp · 1<br>`256k-nvidia-2xa100` · mtp · 2<br>`256k-nvidia-h200` · mtp · 2 | 4／6 |
+| [`Qwen3.6-27B-FP8`](https://ai.azure.com/catalog/models/qwen--qwen3.6-27b-fp8) | `256k-nvidia-a100` · mtp · 1<br>`256k-nvidia-h200` · mtp · 2 | 2／3 |
+| [`Qwen3.8-27B`](https://ai.azure.com/catalog/models/qwen--qwen3.8-27b) | `256k-nvidia-2xa100` · mtp · 2<br>`256k-nvidia-a100` · mtp · 1<br>`256k-nvidia-h200` · mtp · 2 | 3／10 |
+
+从这张表能看出：
+
+- **449 个模板里有 49 个，154 个模型里有 22 个。** 这 22 个模型来自 DeepSeek、GLM、NVIDIA Nemotron 和 Qwen 四个系列。方法是 `mtp` 的有 37 个模板，`nemotron_h_mtp` 的有 5 个（都是 Nemotron 模型），`dspark` 的有 7 个（都是 DeepSeek 模型）。
+- **每步提出几个 token 由模板定。** 19 个模板每步提出 1 个，6 个提出 2 个，22 个提出 3 个，还有一个是 5 个、一个是 8 个。请求改不了这个数。
+- **大多数模型只有部分模板设置了。** 22 个模型里只有 4 个是所有模板都设置了；其余 18 个要看选哪个模板，比如 Qwen3.8-27B：1 × A100、2 × A100 和 1 × H200 带 MTP，H100 和 MI300X 不带（[结果 5](../README_CN.md#结果-5推测解码mtp由部署模板决定)）。
+- **LoRA 模板都没有设置。** 目录里能挂 LoRA 适配器的 4 个模板都没有设置推测解码，所以挂适配器的部署运行时不带它。
+- **有两张卡片写了 MTP，记录里却没有设置。** `qwen--qwen3-5-35b-a3b--256k-nvidia-h200` 和 `nvidia--nvidia-nemotron-3-ultra-550b-a55b-nvfp4--256k-nvidia-4xh200` 的卡片在调优一栏写了 "Multi-token prediction speculative decoding"，分别是 2 个和 3 个推测 token，但两条记录都没有 `AZ_VLLM_SPECULATIVE_CONFIG`，也没有别的变量设置它。这两个模板都没有部署过，所以不知道哪边是对的；表里按记录计数。
+- **有一张卡片说明了为什么不开。** `deepseek-ai--deepseek-v4-1-flash--512k-nvidia-8xh200` 的卡片写道："DSpark speculative decoding is left off as it lowers throughput on prompts that share a cached prefix, despite faster per-request decoding."（DSpark 推测解码没有开：它虽然让单个请求解码更快，但在共享已缓存前缀的提示词上会降低吞吐。）在负载下，结果 6 在 Qwen3.8-27B 上也看到 MTP 的优势缩小：带 MTP 的 H200 模板，1 个请求时是 H100 模板的 2.8 倍，128 路并发时只有 1.3 倍（见[负载](#负载1-到-128-路并发)）。
+
+局限：只读了记录。这些模板里，本仓库只部署过 Qwen3.8-27B、Qwen3.6-27B 和 Qwen3.6-27B-FP8 的模板（结果 5 和 6）。这张表说明每个模板设置了什么，不说明它跑多快，也不说明提出的 token 被接受的比例。
+
 ## 提速手段
 
 **问题。** 在负载下，什么能让 Managed compute 上的部署更快？快多少？
@@ -376,6 +418,21 @@ LoRA 模板和结果 1 到 4 一样是 2 × H100、模型版本 3。一次一个
 括号里的值表示模板里没有这一行，按服务端默认值运行。（默认开）：前缀缓存，上面 H200 模板请求的缓存 token 数可以证明；分块预填充，vLLM V1 只要可行就默认开启（[vLLM 文档 Optimization and Tuning](https://docs.vllm.ai/en/latest/configuration/optimization/)，2026 年 12 月 14 日读取）。（默认关）：推测解码，只有模板设置了才会启用；KV 缓存量化，默认保持模型自己的数据类型。（默认值）：`MAX_NUM_SEQS`，用运行时自己的上限；两个模板的请求设置里还都把每个实例的并发请求上限设为 256（`maxConcurrentRequestsPerInstance`）。计数覆盖目录里全部 449 个模板，2026 年 12 月 4 日用一个不在本仓库里的脚本读取。
 
 部署怎么运行由三层决定：服务端默认值；模板，覆盖默认值；你的客户端代码，创建请求里写模型、模板、GPU 类型和实例数，每次调用可以设 `temperature`、`top_p`、`max_tokens` 和 `prompt_cache_key`。请求改不了模板里的设置；要改，只能换一个模板部署。
+
+### 预期、未实测：KV 缓存量化和 AMD 算子
+
+[BRK246](https://ignite.microsoft.com/en-US/sessions/BRK246) 列出的提速手段里，有两个在 Managed compute 上测不了：请求开关不了它们；同一模型、同样 GPU 的两个模板里，没有只差其中一项的（2026 年 12 月 4 日的模板记录里，两项都找不到这样的一对）；这两轮测试也没有 MI300X 部署。下面是根据公开文档和模型卡给出的预期效果：
+
+| 提速手段和模板设置 | 改变的是什么 | 预期效果 | 出处 | 目录 449 个模板里设置了的 |
+|---|---|---|---|---|
+| KV 缓存量化（FP8）：`AZ_VLLM_KV_CACHE_DTYPE` | 每个请求缓存的键和值，每个值从 2 字节变成 1 字节 | 同样的 KV 缓存显存能放两倍的 token，显存占满之前能容纳更多并发请求或更长的提示词 | vLLM 文档 [Quantized KV Cache](https://docs.vllm.ai/en/latest/features/quantization/quantized_kvcache.html)：它 "enables you to store more tokens in memory, leading to improved throughput and support for longer context windows"（能在显存里存更多 token，从而提高吞吐、支持更长的上下文）；2026 年 12 月 14 日阅读 | 52 个，其中 51 个是 `fp8`、1 个是 `fp8_e4m3`；Qwen3.8-27B 的 10 个模板都没有 |
+| 硬件优化的算子（AMD AITER）：`VLLM_ROCM_USE_AITER` | MI300X 上 AMD 的融合算子；`AZ_VLLM_ATTENTION_BACKEND` 设为 `ROCM_AITER_FA` 时，注意力算子也换成它的 | Llama、Mistral、Qwen 这类多头注意力模型用 `ROCM_AITER_FA` 注意力后端，每秒 token 数是旧的 `ROCM_ATTN` 的 2.7 到 4.4 倍 | AMD ROCm 文档 [vLLM V1 performance optimization](https://rocm.docs.amd.com/en/latest/how-to/rocm-for-ai/inference-optimization/vllm-optimization.html) 的注意力后端选择一节；2026 年 12 月 14 日阅读 | 41 个，属于 32 个模型；Qwen3.8-27B 的 4 个 MI300X 模板都设置了，而且都用 `ROCM_AITER_FA` |
+
+对 Qwen3.8-27B 意味着什么：
+
+- **每个 token 的键和值。** 模型卡写的是 64 层，排布为 16 × (3 × (Gated DeltaNet → FFN) → 1 × (Gated Attention → FFN))。只有 16 个门控注意力（Gated Attention）层为每个 token 保存键和值，有 4 个 KV 头，头维度 256：16 层 × 2（键和值）× 4 个头 × 256 × 2 字节 = 65,536 字节，即 16 位下每个 token 64 KiB，FP8 下 32 KiB。262,144 个 token 的完整上下文，键和值在 16 位下占 16 GiB，FP8 下占 8 GiB。48 个 Gated DeltaNet 层为每个请求保存的状态不随提示词变长（这是我们对模型卡的理解）。
+- **AMD 的算子。** AMD 的数字是注意力算子的。Qwen3.8-27B 64 层里只有 16 层用这种注意力，所以预计在这个模型上提升更小（这是我们的推断）。它在 2 × MI300X 上的两个模板是每块 GPU 一份模型（`AZ_VLLM_DATA_PARALLEL_SIZE` 为 2），不是张量并行。
+- **要实测需要什么。** 只差这一项设置的两个部署，目前目录里没有；或者在自己的 GPU 上跑 vLLM，把这项设置开、关各测一次，用你预计的并发量和提示词长度。
 
 ### 不顺利的地方
 

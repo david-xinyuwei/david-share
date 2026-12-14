@@ -224,6 +224,48 @@ Each deployment was deleted right after its own measurement: the measurement too
 
 Limits: this compares deployment templates, not speculative decoding alone. Besides the GPU and the speculative-decoding setting, the three template records, read on 3 December 2026, differ in four server settings: the H100 template sets `AZ_VLLM_ENABLE_CHUNKED_PREFILL` and `AZ_VLLM_ENABLE_PREFIX_CACHING` to `true` and `AZ_VLLM_MAX_NUM_SEQS` to 256; the A100 template sets `AZ_VLLM_GPU_MEMORY_UTILIZATION` to 0.95; the H200 template sets none of the four. Runtime image, context length and the limit of 256 concurrent requests per instance are the same in all three. One test client in another region, one instance per template, three short prompts, 9 and 16 requests per deployment, at most 8 streams, two runs on consecutive days. The text of the answers was not compared between templates, and almost all measured tokens are reasoning tokens. The two-GPU templates, the MI300X templates, Data Zone and other models were not measured.
 
+### Speculative decoding across the catalog
+
+**Question.** Which models in the catalog come with speculative decoding, on which templates, and with how many draft tokens per step?
+
+**Method.** The records of all deployment templates in the `azure-huggingface` registry of the model catalog, for the latest version of each of its 154 models: 449 templates, read on 3 December 2026 and again on 4 December 2026. A template sets speculative decoding when its environment variable `AZ_VLLM_SPECULATIVE_CONFIG` names a method; the table gives that variable's `method` and `num_speculative_tokens` as the record writes them. Both reads found the same 49 templates. The script that read the whole catalog is not part of this repository; `python infra/compare_templates.py templates --model <name>` shows the setting for the templates of one model.
+
+| Model in the catalog | Templates that set speculative decoding: template name after the model's, method, draft tokens per step | Templates with it, of the model's templates |
+|---|---|---|
+| [`DeepSeek-V4.1-Flash`](https://ai.azure.com/catalog/models/deepseek-ai--deepseek-v4.1-flash) | `512k-amd-4xmi300x` · dspark · 3<br>`512k-nvidia-4xh200` · dspark · 3 | 2 of 4 |
+| [`DeepSeek-V4.1-Flash-1017`](https://ai.azure.com/catalog/models/deepseek-ai--deepseek-v4.1-flash-1017) | `1m-nvidia-4xh200` · dspark · 3 | 1 of 5 |
+| [`DeepSeek-V4-Flash-0731`](https://ai.azure.com/catalog/models/deepseek-ai--deepseek-v4-flash-0731) | `512k-amd-4xmi300x` · dspark · 3<br>`512k-amd-8xmi300x` · dspark · 3<br>`512k-nvidia-2xh200` · dspark · 3<br>`512k-nvidia-8xh100` · dspark · 3 | 4 of 6 |
+| [`GLM-4.6`](https://ai.azure.com/catalog/models/zai-org--glm-4.6) | `198k-nvidia-8xh100` · mtp · 1<br>`198k-nvidia-8xh200` · mtp · 1 | 2 of 3 |
+| [`GLM-4.7`](https://ai.azure.com/catalog/models/zai-org--glm-4.7) | `198k-nvidia-8xh100` · mtp · 1<br>`198k-nvidia-8xh200` · mtp · 1 | 2 of 3 |
+| [`GLM-4.7-Flash`](https://ai.azure.com/catalog/models/zai-org--glm-4.7-flash) | `198k-nvidia-2xa100` · mtp · 1<br>`198k-nvidia-2xh100` · mtp · 1<br>`198k-nvidia-h200` · mtp · 1 | 3 of 4 |
+| [`GLM-4.7-FP8`](https://ai.azure.com/catalog/models/zai-org--glm-4.7-fp8) | `198k-amd-4xmi300x` · mtp · 1<br>`198k-nvidia-4xh200` · mtp · 1<br>`198k-nvidia-8xa100` · mtp · 1<br>`198k-nvidia-8xh100` · mtp · 1 | 4 of 4 |
+| [`GLM-5.2-FP8`](https://ai.azure.com/catalog/models/zai-org--glm-5.2-fp8) | `512k-amd-8xmi300x` · mtp · 3 | 1 of 2 |
+| [`GLM-5.3-Flash`](https://ai.azure.com/catalog/models/zai-org--glm-5.3-flash) | `512k-nvidia-4xh200` · mtp · 3 | 1 of 4 |
+| [`NVIDIA-Nemotron-3.5-Lightning-30B-A3B-BF16`](https://ai.azure.com/catalog/models/nvidia--nvidia-nemotron-3.5-lightning-30b-a3b-bf16) | `256k-nvidia-2xh100` · nemotron_h_mtp · 3<br>`256k-nvidia-4xh100` · nemotron_h_mtp · 3<br>`256k-nvidia-h100` · nemotron_h_mtp · 3<br>`256k-nvidia-h200` · nemotron_h_mtp · 1 | 4 of 6 |
+| [`NVIDIA-Nemotron-3.5-Super-VL-120B-A12B-BF16`](https://ai.azure.com/catalog/models/nvidia--nvidia-nemotron-3.5-super-vl-120b-a12b-bf16) | `512k-nvidia-4xa100` · mtp · 3<br>`512k-nvidia-4xh100` · mtp · 3<br>`512k-nvidia-4xh200` · mtp · 3 | 3 of 3 |
+| [`NVIDIA-Nemotron-3.5-Super-VL-120B-A12B-NVFP4`](https://ai.azure.com/catalog/models/nvidia--nvidia-nemotron-3.5-super-vl-120b-a12b-nvfp4) | `512k-nvidia-2xa100` · mtp · 3<br>`512k-nvidia-2xh100` · mtp · 3<br>`512k-nvidia-a100` · mtp · 3 | 3 of 6 |
+| [`NVIDIA-Nemotron-3.5-Transcribe-30B-A4B`](https://ai.azure.com/catalog/models/nvidia--nvidia-nemotron-3.5-transcribe-30b-a4b) | `64k-nvidia-h100` · mtp · 8 | 1 of 1 |
+| [`NVIDIA-Nemotron-3-Super-120B-A12B-BF16`](https://ai.azure.com/catalog/models/nvidia--nvidia-nemotron-3-super-120b-a12b-bf16) | `512k-nvidia-4xa100` · mtp · 3<br>`512k-nvidia-4xh100` · mtp · 3 | 2 of 2 |
+| [`NVIDIA-Nemotron-3-Ultra-550B-A55B-NVFP4`](https://ai.azure.com/catalog/models/nvidia--nvidia-nemotron-3-ultra-550b-a55b-nvfp4) | `256k-nvidia-8xh100` · nemotron_h_mtp · 5 | 1 of 2 |
+| [`Qwen3.5-35B-A3B`](https://ai.azure.com/catalog/models/qwen--qwen3.5-35b-a3b) | `256k-nvidia-2xa100` · mtp · 3 | 1 of 4 |
+| [`Qwen3.5-397B-A17B`](https://ai.azure.com/catalog/models/qwen--qwen3.5-397b-a17b) | `256k-amd-8xmi300x` · mtp · 3<br>`256k-nvidia-8xh100` · mtp · 1 | 2 of 3 |
+| [`Qwen3.5-4B`](https://ai.azure.com/catalog/models/qwen--qwen3.5-4b) | `256k-nvidia-h200` · mtp · 2 | 1 of 4 |
+| [`Qwen3.5-9B`](https://ai.azure.com/catalog/models/qwen--qwen3.5-9b) | `256k-amd-mi300x` · mtp · 1<br>`256k-nvidia-h200` · mtp · 1 | 2 of 4 |
+| [`Qwen3.6-27B`](https://ai.azure.com/catalog/models/qwen--qwen3.6-27b) | `256k-amd-mi300x` · mtp · 1<br>`256k-max256seqs-nvidia-a100` · mtp · 1<br>`256k-nvidia-2xa100` · mtp · 2<br>`256k-nvidia-h200` · mtp · 2 | 4 of 6 |
+| [`Qwen3.6-27B-FP8`](https://ai.azure.com/catalog/models/qwen--qwen3.6-27b-fp8) | `256k-nvidia-a100` · mtp · 1<br>`256k-nvidia-h200` · mtp · 2 | 2 of 3 |
+| [`Qwen3.8-27B`](https://ai.azure.com/catalog/models/qwen--qwen3.8-27b) | `256k-nvidia-2xa100` · mtp · 2<br>`256k-nvidia-a100` · mtp · 1<br>`256k-nvidia-h200` · mtp · 2 | 3 of 10 |
+
+What the table shows:
+
+- **49 of 449 templates, for 22 of 154 models.** The 22 models come from four families: DeepSeek, GLM, NVIDIA Nemotron and Qwen. The method is `mtp` in 37 templates, `nemotron_h_mtp` in 5, all of them Nemotron models, and `dspark` in 7, all of them DeepSeek models.
+- **The template fixes how many tokens are proposed per step.** 19 templates propose 1, 6 propose 2, 22 propose 3, one 5 and one 8. A request cannot change the number.
+- **For most models only some templates set it.** Every template sets it for 4 of the 22 models; for the other 18 the template you choose decides, as for Qwen3.8-27B: with MTP on 1 × A100, 2 × A100 and 1 × H200, without on H100 and MI300X ([result 5](../README.md#result-5-speculative-decoding-mtp-comes-with-the-deployment-template)).
+- **No LoRA template sets it.** None of the 4 templates in the catalog that serve LoRA adapters sets speculative decoding, so a deployment with adapters runs without it.
+- **Two cards describe MTP that their records do not set.** The cards of `qwen--qwen3-5-35b-a3b--256k-nvidia-h200` and `nvidia--nvidia-nemotron-3-ultra-550b-a55b-nvfp4--256k-nvidia-4xh200` list "Multi-token prediction speculative decoding" with 2 and 3 speculative tokens under their tuning, but neither record sets `AZ_VLLM_SPECULATIVE_CONFIG` or any other variable for it. Neither template was deployed, so which of the two is right is not known; the table counts the records.
+- **A card says why it is off.** The card of `deepseek-ai--deepseek-v4-1-flash--512k-nvidia-8xh200` reads: "DSpark speculative decoding is left off as it lowers throughput on prompts that share a cached prefix, despite faster per-request decoding." Under load, result 6 also saw the lead of MTP shrink on Qwen3.8-27B: the H200 template with MTP was 2.8 times as fast as the H100 template with 1 request and 1.3 times with 128 ([Load](#load-1-to-128-concurrent-requests)).
+
+Limits: read from the records. Of these templates, this repository deployed templates of Qwen3.8-27B, Qwen3.6-27B and Qwen3.6-27B-FP8 only (results 5 and 6). The table shows what each template sets, not how fast it runs or how often its proposed tokens are accepted.
+
 ## Speed levers
 
 **Question.** What makes a Managed compute deployment faster under load, and by how much?
@@ -376,6 +418,21 @@ On the LoRA template, 2 × H100 with model version 3 as in results 1 to 4, one r
 A value in brackets means that the template has no line for the setting, so the server's default runs. (on): prefix caching, which the cached tokens of the H200 template's requests above confirm, and chunked prefill, which vLLM V1 enables by default whenever possible ([vLLM documentation, Optimization and Tuning](https://docs.vllm.ai/en/latest/configuration/optimization/), read 14 December 2026). (off): speculative decoding, which runs only when a template sets it, and KV-cache quantization, whose default keeps the model's own data type. (default): `MAX_NUM_SEQS`, the runtime's own limit; both templates also cap an instance at 256 concurrent requests in their request settings (`maxConcurrentRequestsPerInstance`). The counts cover all 449 templates of the catalog, read on 4 December 2026 by a script that is not part of this repository.
 
 Three layers decide how a deployment runs: the server's defaults; the template, which overrides them; and your client code, whose create request names the model, the template, the GPU type and the number of instances, and whose calls can set `temperature`, `top_p`, `max_tokens` and `prompt_cache_key`. A request can change none of the template settings; to change one, deploy another template.
+
+### Expected, not measured: KV-cache quantization and AMD kernels
+
+Two of the levers that [BRK246](https://ignite.microsoft.com/en-US/sessions/BRK246) listed could not be measured on Managed compute. A request cannot switch them, no two templates of one model on the same GPUs differ only in one of them (template records of 4 December 2026: no such pair for either), and these runs had no MI300X deployment. Their expected effect, from public documentation and the model card:
+
+| Lever and template setting | What it changes | Expected effect | Source | Templates that set it, of the catalog's 449 |
+|---|---|---|---|---|
+| KV-cache quantization (FP8): `AZ_VLLM_KV_CACHE_DTYPE` | each request's cached keys and values, in 1 byte instead of 2 | twice as many tokens in the same KV-cache memory, so more concurrent requests or longer prompts before the memory is full | vLLM documentation, [Quantized KV Cache](https://docs.vllm.ai/en/latest/features/quantization/quantized_kvcache.html): it "enables you to store more tokens in memory, leading to improved throughput and support for longer context windows"; read 14 December 2026 | 52, of which 51 `fp8` and 1 `fp8_e4m3`; none of the 10 templates of Qwen3.8-27B |
+| Hardware-optimized kernels (AMD AITER): `VLLM_ROCM_USE_AITER` | AMD's fused kernels on MI300X; with `AZ_VLLM_ATTENTION_BACKEND` set to `ROCM_AITER_FA`, also the attention kernel | for multi-head-attention models such as Llama, Mistral and Qwen, 2.7 to 4.4 times the tokens per second with the `ROCM_AITER_FA` attention backend, against the older `ROCM_ATTN` | AMD ROCm documentation, [vLLM V1 performance optimization](https://rocm.docs.amd.com/en/latest/how-to/rocm-for-ai/inference-optimization/vllm-optimization.html), attention backend selection; read 14 December 2026 | 41, for 32 models; all 4 MI300X templates of Qwen3.8-27B, each with `ROCM_AITER_FA` |
+
+What it means for Qwen3.8-27B:
+
+- **Keys and values per token.** The model card lists 64 layers in the layout 16 × (3 × (Gated DeltaNet → FFN) → 1 × (Gated Attention → FFN)). Only the 16 gated-attention layers keep keys and values for every token, with 4 KV heads of head dimension 256: 16 layers × 2 (keys and values) × 4 heads × 256 × 2 bytes = 65,536 bytes, 64 KiB per token in 16-bit, 32 KiB in FP8. A full context of 262,144 tokens holds 16 GiB of keys and values in 16-bit and 8 GiB in FP8. The 48 Gated DeltaNet layers keep a state per request that does not grow with the prompt (our reading of the model card).
+- **AMD's kernels.** AMD's figure is for the attention kernel. Qwen3.8-27B runs that kind of attention in 16 of its 64 layers, so the gain on this model is expected to be smaller (our reading). Its two templates on 2 × MI300X run one copy of the model per GPU (`AZ_VLLM_DATA_PARALLEL_SIZE` 2), not tensor parallel.
+- **What a measurement needs.** Two deployments that differ only in the setting, which the catalog does not offer today, or vLLM on your own GPUs with the setting on and off, at the concurrency and prompt lengths you expect.
 
 ### What did not go smoothly
 

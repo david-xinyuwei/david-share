@@ -174,7 +174,7 @@ python -m unittest discover -s tests -v
 | 端到端运行 | 脚本自己的输出，每一步单独保存：每条命令的开始和退出时间，`Succeeded (<n> min)`、`Succeeded (<n> s)` 和 `gone (<n> s)` 这几行，以及 `verify.py --full` 的输出行；回答的计数取自 `verify.py --full` 保存的逐行答案。门户任务的数字取自它的任务对象、事件和结果文件，会话的数字取自它的指标文件 |
 | 结果 5：部署模板和它们的设置 | `compare_templates.py templates` 用当前登录用户的 Azure Resource Manager token，从模型目录的 `azure-huggingface` 注册表读取：注册表的发现记录；模型的版本记录，里面列着它的模板；每个模板的记录。显示的设置就是模板的环境变量 `AZ_VLLM_SPECULATIVE_CONFIG`。Learn 讲了模板定死哪些内容、门户在哪里显示模板 ID，没有讲这些记录；门户里看不看得到这项设置，没有核对 |
 | 结果 5：Learn 对推测解码怎么说 | 2026 年 12 月 4 日读了四个页面，最后更新时间都是 2026 年 11 月 17 日：Managed compute 概述、部署操作文档、讲生产负载的页面、适配器部署概述。四个页面里都没有 “speculative”、“MTP” 或 “multi-token” |
-| 结果 5：整个目录里的模板 | 2026 年 12 月 3 日用一个不在本仓库里的脚本统计。它对注册表里全部 154 个模型的最新版本读了同样的记录：449 个模板，其中 49 个有这项设置，分属 22 个模型；4 个加载 LoRA 适配器的模板都没有 |
+| 结果 5：整个目录里的模板 | 2026 年 12 月 3 日用一个不在本仓库里的脚本统计，2026 年 12 月 4 日又读了一次，还是这 49 个模板。它对注册表里全部 154 个模型的最新版本读了同样的记录：449 个模板，其中 49 个有这项设置，分属 22 个模型；4 个加载 LoRA 适配器的模板都没有。[目录里各模型的推测解码](RESULTS_CN.md#目录里各模型的推测解码)按模型列出了它们，写的是 `AZ_VLLM_SPECULATIVE_CONFIG` 里的 `method` 和 `num_speculative_tokens`；模板的卡片就是记录里的 `description` |
 | 结果 5：到 `Succeeded` 和到第一次 HTTP 200 的时间 | 从创建请求被接受，到第一次读到 `Succeeded`，每 20 秒读一次；然后发一个很短的 chat 调用，每 15 秒重复一次，直到返回 HTTP 200，时间从读到 `Succeeded` 的那一刻算到得到回答 |
 | 结果 5：每秒 token 数和首 token 时间 | 每个流式请求的取法，和上面讲首 token 时间、每秒 token 数的两行相同。一次一个请求：取 9 个请求的中位数；每条提示词取它 3 个请求的中位数。同时发 8 个：取 2 轮里得到回答的请求的中位数，全部得到回答时是 16 个。两次运行的 54 个单独请求都写到了 600 个 token 的上限，其中 51 个只有思考 token |
 | 结果 5：每百万输出 token 的费用 | 每小时目录价 ÷（8 × 同时发 8 个请求时每个请求每秒 token 数的中位数 × 3,600）× 1,000,000。它假定 8 路一直不空闲，并且把思考 token 也算作输出 |
@@ -188,6 +188,8 @@ python -m unittest discover -s tests -v
 | 结果 6：回答流式输出时来了一个长提示词 | 记录 16 个回答每个流式数据块到达的时间。两个数据块之间的间隔，如果与某个长提示词从发出到首 token 的这段时间重叠，就算“长提示词期间”，否则算“其他时间”；p99 和最长间隔分别在两类间隔里取。正在输出的回答的速度：与这段等待重叠的回答的每秒 token 数中位数，对比其他回答的中位数 |
 | 结果 6：FP8 的 GSM8K | 本仓库的 50 道验证题，不流式，最多 800 个 token，按[回答怎么判分](#回答怎么判分)里的自动判分计分；回答没有人工读过 |
 | 结果 6：两轮运行的费用 | 同结果 5：每个部署的时间 × 它的目录价，算两种：从 `Succeeded` 到发出删除请求；从创建请求被接受到再也读不到这个部署。账单没有核对 |
+| 结果 6：KV 缓存量化和 AMD 算子的预期值 | 没有实测。每个 token 的键和值，按目录里 Qwen3.8-27B 的模型卡计算（2026 年 12 月 4 日读到的版本记录：64 层，其中 16 层是门控注意力，4 个 KV 头，头维度 256），再 × 2（键和值）× 每个值的字节数。AMD 的数字引自它的 ROCm 文档。哪些模板设置了 `AZ_VLLM_KV_CACHE_DTYPE`、`VLLM_ROCM_USE_AITER` 和 `AZ_VLLM_ATTENTION_BACKEND`，以及同一模型、同样 GPU 的两个模板有没有只差其中一项的，来自 2026 年 12 月 4 日的模板记录 |
+| 费用怎么算：公式和目录价 | 公式取自 Learn 页面 [Manage fine-tuning costs](https://learn.microsoft.com/en-us/azure/foundry/fine-tuning/cost-management)。价格取自 2026 年 12 月 14 日的 Azure Retail Prices API，Global 计量项，单位美元：`<model> SFT Gl 1M Tokens` 和 `<model> SFT Dev 1M Tokens`、`<model> RFT Gl Unit`，Programmed Training 用 `<model> Prefill Gl 1M Tokens`、`<model> Cd Prefill Gl 1M Tokens`、`<model> Sample Gl 1M Tokens` 和 `<model> Train Gl 1M Tokens`，其中 `<model>` 是 `Qwen38 27b`、`Qwen36 35b`、`Muse Glimmer` 或 `GPT OSS 120b`；每 GPU 小时的价格用 `Mngd <GPU> Gl`；Serverless 的例子用 `Qwen3 32B FT Deployment Hosting Unit`、`Qwen3 32B-IN-FT Tokens` 和 `Qwen3 32B-Out-FT Tokens`。这些计量项在列出它的每个区域都是同一个价格，只有三个 Qwen3-32B 计量项在 38 个区域里有 2 个更高 |
 | Data Zone 的价格 | 2026 年 12 月 3 日读 Azure Retail Prices API：计量项 `Mngd A100_80GB Dz`、`Mngd H100_80GB Dz`、`Mngd H200_141GB Dz` 和 `Mngd MI300_192GB Dz`，每个计量项在美国的 9 个区域是一个价格，在另外 20 个区域是更高的一个价格，2026 年 12 月 1 日起生效。这些区域里能不能都创建 Data Zone 部署，没有测试 |
 
 README 里的测速用的是这条中文提示词：“请用中文写一段约 300 字的说明：企业在 Azure 上用 Managed Compute 部署开源模型时，怎样根据业务量选择 GPU 型号和实例数。” `verify.py --full` 发送的是同一条。
