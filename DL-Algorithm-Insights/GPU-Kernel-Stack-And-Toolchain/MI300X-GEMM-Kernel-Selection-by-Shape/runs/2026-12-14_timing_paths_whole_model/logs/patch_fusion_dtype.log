@@ -1,0 +1,19 @@
+bash: /opt/venv/lib/python3.12/site-packages/torch/lib/libtinfo.so.6: no version information available (required by bash)
+bash: /opt/venv/lib/python3.12/site-packages/torch/lib/libtinfo.so.6: no version information available (required by bash)
+original:
+2fc5ee8ebc2df851d0f311ae748135e7e2f5778fe66b9e7d4fce94ccd7ee7d79  /sgl-workspace/sglang/python/sglang/kernels/ops/activation/silu_mul_fp8_group_quant.py.orig
+--- /sgl-workspace/sglang/python/sglang/kernels/ops/activation/silu_mul_fp8_group_quant.py.orig	2026-12-14 15:02:56.944520489 +0000
++++ /sgl-workspace/sglang/python/sglang/kernels/ops/activation/silu_mul_fp8_group_quant.py	2026-12-14 15:02:56.969520642 +0000
+@@ -51,7 +51,7 @@
+     M, D2 = x.shape
+     D = D2 // 2
+     assert D % group_size == 0 and x.stride(1) == 1
+-    dtype = torch.float8_e4m3fn
++    dtype = torch.float8_e4m3fnuz if "gfx94" in torch.cuda.get_device_properties(x.device).gcnArchName else torch.float8_e4m3fn
+     q = torch.empty((M, D), dtype=dtype, device=x.device)
+     s = torch.empty((M, D // group_size), dtype=torch.float32, device=x.device)
+     if M == 0:
+patched:
+e21c67c790b0779fe09541ccaa9521a9ac49e11cf4f3be02d0c095d458fbaf5d  /sgl-workspace/sglang/python/sglang/kernels/ops/activation/silu_mul_fp8_group_quant.py
+arch gfx942:sramecc+:xnack-  q.dtype torch.float8_e4m3fnuz  max|q| 240  scale shape (4, 48)  max error / max|ref| 0.0258
+PATCH_DONE

@@ -1,0 +1,12 @@
+bash: /opt/venv/lib/python3.12/site-packages/torch/lib/libtinfo.so.6: no version information available (required by bash)
+ck dir True, ck4inductor dir True
+ck4inductor /sgl-workspace/aiter/3rdparty/composable_kernel/python/ck4inductor
+== M=1
+/opt/venv/lib/python3.12/site-packages/torch/profiler/profiler.py:224: UserWarning: Warning: Profiler clears events at the end of each cycle.Only events from the current cycle will be reported.To keep events across cycles, set acc_events=True.
+  _warn_once(
+[W1214 14:50:59.400257132 collection.cpp:1148] Warning: ROCTracer produced duplicate flow start: 6 (function operator())
+M=1: y 全是 17408: True  选中的 kernel: ['triton_red_fused_mm_t_0']
+== M=1024
+CK library path /sgl-workspace/aiter/3rdparty/composable_kernel/python/ck4inductor/library/src/tensor_operation_instance/gpu/gemm_universal does not exist
+M=1024: y 全是 17408: True  选中的 kernel: ['Cijk_Alik_Bljk_BBS_BH_Bias_HA_S_SAV_UserArgs_MT128x128x64_MI16x16x1_SN_LDSB1_AFC1_AFEM1_AFEM1_ASEM1_CLR1_CADS0_DTLA0_DTLB0_DTVA0_DTVB0_EPS0_FDSI0_GRPM1_GRVWA8_GRVWB8_GSUAMBSK_GLS0_ISA942_IU1_K1_LDSTI0_LBSPPA512_LBSPPB512_LBSPPM0_LPA16_LPB16_LPM0_LRVW8_LWPMn1_MIAV0_MIWT4_4_MO40_NTn1_NTA0_NTB0_NTC0_NTD4_NTM0_NEPBS16_NLCA1_NLCB1_ONLL1_PGR2_PLR1_PKA1_SIA3_SS1_SPO0_SRVW0_SSO0_SVW4_SK0_SKFTR0_SKXCCM0_TLDS1_ULSGRO1_USL1_UIOFGRO0_USFGROn1_VSn1_VWA4_VWB4_WSGRA0_WSGRB0_WS64_WG32_8_1']
+CK_PROBE=DONE

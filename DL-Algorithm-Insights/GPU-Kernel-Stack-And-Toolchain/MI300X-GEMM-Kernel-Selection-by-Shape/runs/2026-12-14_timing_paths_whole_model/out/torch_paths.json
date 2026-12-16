@@ -1,0 +1,1390 @@
+[
+ {
+  "M": 1,
+  "N": 4096,
+  "K": 2048,
+  "calls_per_graph": 30,
+  "rounds": 7,
+  "paths": {
+   "ck_default": {
+    "first_call_s": 0.012093067169189453,
+    "y05": 17408.0,
+    "all_17408": true,
+    "max_abs_err": 0.0,
+    "kernels": [
+     {
+      "name": "void ck::kernel_gemm_xdl_cshuffle_v3_multi_d_blockscale_b_preshuffle<ck::GridwiseGemmMultiD_blockscale_xdl_cshuffle_v3_b_preshuffle<ck::tensor_layout::gemm::RowMajor, ck::tensor_layout::gemm::ColumnMajor, ck::Tuple<>, ck::tensor_layout::gemm::RowMajor, ck::f8_fnuz_t, ck::f8_fnuz_t, float, float, ck::Tuple<>, std::bfloat16_t, ck::tensor_operation::element_wise::PassThrough, ck::tensor_operation::element_wise::PassThrough, ck::tensor_operation::element_wise::PassThrough, (ck::tensor_operation::device::GemmSpecialization)7, 256, 1, 128, 128, 64, 64, 128, 16, 16, 16, 16, 4, 1, ck::Sequence<8, 32, 1>, ck::Sequence<1, 0, 2>, ck::Sequence<1, 0, 2>, 2, 16, 16, false, 0, ck::Sequence<8, 32, 1>, ck::Sequence<1, 0, 2>, ck::Sequence<1, 0, 2>, 2, 16, 16, false, 0, 2, 1, ck::Sequence<1, 32, 1, 8>, ck::Sequence<8>, (ck::BlockGemmPipelineScheduler)0, (ck::BlockGemmPipelineVersion)0, ck::f8_fnuz_t, ck::f8_fnuz_t, ck::f8_fnuz_t, ck::f8_fnuz_t>, true, (ck::InMemoryDataOperationEnum)0, 2, (ck::TailNumber)1>(ck::GridwiseGemmMultiD_blockscale_xdl_cshuffle_v3_b_preshuffle<ck::tensor_layout::gemm::RowMajor, ck::tensor_layout::gemm::ColumnMajor, ck::Tuple<>, ck::tensor_layout::gemm::RowMajor, ck::f8_fnuz_t, ck::f8_fnuz_t, float, float, ck::Tuple<>, std::bfloat16_t, ck::tensor_operation::element_wise::PassThrough, ck::tensor_operation::element_wise::PassThrough, ck::tensor_operation::element_wise::PassThrough, (ck::tensor_operation::device::GemmSpecialization)7, 256, 1, 128, 128, 64, 64, 128, 16, 16, 16, 16, 4, 1, ck::Sequence<8, 32, 1>, ck::Sequence<1, 0, 2>, ck::Sequence<1, 0, 2>, 2, 16, 16, false, 0, ck::Sequence<8, 32, 1>, ck::Sequence<1, 0, 2>, ck::Sequence<1, 0, 2>, 2, 16, 16, false, 0, 2, 1, ck::Sequence<1, 32, 1, 8>, ck::Sequence<8>, (ck::BlockGemmPipelineScheduler)0, (ck::BlockGemmPipelineVersion)0, ck::f8_fnuz_t, ck::f8_fnuz_t, ck::f8_fnuz_t, ck::f8_fnuz_t>::Argument)",
+      "grid": [
+       64,
+       1,
+       1
+      ],
+      "block": [
+       256,
+       1,
+       1
+      ],
+      "us": 13.831
+     }
+    ],
+    "us": 9.382866819699606,
+    "rounds_us": [
+     9.644800424575806,
+     9.42163368066152,
+     9.382866819699606,
+     9.38550035158793,
+     9.38016672929128,
+     9.3668003877004,
+     9.38016672929128
+    ],
+    "ratio_vs_ck_median": 1.0
+   },
+   "triton": {
+    "first_call_s": 1.0390825271606445,
+    "y05": 17408.0,
+    "all_17408": true,
+    "max_abs_err": 0.0,
+    "kernels": [
+     {
+      "name": "_w8a8_block_fp8_matmul",
+      "grid": [
+       32,
+       1,
+       1
+      ],
+      "block": [
+       256,
+       1,
+       1
+      ],
+      "us": 19.443
+     }
+    ],
+    "us": 17.12459921836853,
+    "rounds_us": [
+     17.230166991551716,
+     17.131300767262776,
+     17.119266589482624,
+     17.09790031115214,
+     17.11793343226115,
+     17.12459921836853,
+     17.139299710591633
+    ],
+    "ratio_vs_ck_median": 1.8245240946551877
+   },
+   "torch_ref": {
+    "first_call_s": 3.084665060043335,
+    "y05": 17408.0,
+    "all_17408": true,
+    "max_abs_err": 0.0,
+    "kernels": [
+     {
+      "name": "void at::native::elementwise_kernel_manual_unroll<128, 4, at::native::gpu_kernel_impl<at::native::direct_copy_kernel_cuda(at::TensorIteratorBase&)::{lambda()#3}::operator()() const::{lambda()#7}::operator()() const::{lambda(float)#1}>(at::TensorIteratorBase&, at::native::direct_copy_kernel_cuda(at::TensorIteratorBase&)::{lambda()#3}::operator()() const::{lambda()#7}::operator()() const::{lambda(float)#1} const&)::{lambda(int, bool)#1}>(int, at::native::gpu_kernel_impl<at::native::direct_copy_kernel_cuda(at::TensorIteratorBase&)::{lambda()#3}::operator()() const::{lambda()#7}::operator()() const::{lambda(float)#1}>(at::TensorIteratorBase&, at::native::direct_copy_kernel_cuda(at::TensorIteratorBase&)::{lambda()#3}::operator()() const::{lambda()#7}::operator()() const::{lambda(float)#1} const&)::{lambda(int, bool)#1})",
+      "grid": [
+       4,
+       1,
+       1
+      ],
+      "block": [
+       128,
+       1,
+       1
+      ],
+      "us": 10.183
+     },
+     {
+      "name": "void at::native::elementwise_kernel_manual_unroll<128, 4, at::native::gpu_kernel_impl_nocast<at::native::BinaryFunctor<float, float, float, at::native::binary_internal::MulFunctor<float> > >(at::TensorIteratorBase&, at::native::BinaryFunctor<float, float, float, at::native::binary_internal::MulFunctor<float> > const&)::{lambda(int, bool)#1}>(int, at::native::gpu_kernel_impl_nocast<at::native::BinaryFunctor<float, float, float, at::native::binary_internal::MulFunctor<float> > >(at::TensorIteratorBase&, at::native::BinaryFunctor<float, float, float, at::native::binary_internal::MulFunctor<float> > const&)::{lambda(int, bool)#1})",
+      "grid": [
+       4,
+       1,
+       1
+      ],
+      "block": [
+       128,
+       1,
+       1
+      ],
+      "us": 5.492
+     },
+     {
+      "name": "void at::native::elementwise_kernel_manual_unroll<128, 4, at::native::gpu_kernel_impl_nocast<at::native::direct_copy_kernel_cuda(at::TensorIteratorBase&)::{lambda()#3}::operator()() const::{lambda()#7}::operator()() const::{lambda(float)#1}>(at::TensorIteratorBase&, at::native::direct_copy_kernel_cuda(at::TensorIteratorBase&)::{lambda()#3}::operator()() const::{lambda()#7}::operator()() const::{lambda(float)#1} const&)::{lambda(int, bool)#1}>(int, at::native::gpu_kernel_impl_nocast<at::native::direct_copy_kernel_cuda(at::TensorIteratorBase&)::{lambda()#3}::operator()() const::{lambda()#7}::operator()() const::{lambda(float)#1}>(at::TensorIteratorBase&, at::native::direct_copy_kernel_cuda(at::TensorIteratorBase&)::{lambda()#3}::operator()() const::{lambda()#7}::operator()() const::{lambda(float)#1} const&)::{lambda(int, bool)#1})",
+      "grid": [
+       16384,
+       1,
+       1
+      ],
+      "block": [
+       128,
+       1,
+       1
+      ],
+      "us": 54.323
+     },
+     {
+      "name": "void at::native::elementwise_kernel_manual_unroll<128, 4, at::native::gpu_kernel_impl_nocast<at::native::direct_copy_kernel_cuda(at::TensorIteratorBase&)::{lambda()#3}::operator()() const::{lambda()#7}::operator()() const::{lambda(float)#1}>(at::TensorIteratorBase&, at::native::direct_copy_kernel_cuda(at::TensorIteratorBase&)::{lambda()#3}::operator()() const::{lambda()#7}::operator()() const::{lambda(float)#1} const&)::{lambda(int, bool)#1}>(int, at::native::gpu_kernel_impl_nocast<at::native::direct_copy_kernel_cuda(at::TensorIteratorBase&)::{lambda()#3}::operator()() const::{lambda()#7}::operator()() const::{lambda(float)#1}>(at::TensorIteratorBase&, at::native::direct_copy_kernel_cuda(at::TensorIteratorBase&)::{lambda()#3}::operator()() const::{lambda()#7}::operator()() const::{lambda(float)#1} const&)::{lambda(int, bool)#1})",
+      "grid": [
+       16384,
+       1,
+       1
+      ],
+      "block": [
+       128,
+       1,
+       1
+      ],
+      "us": 24.175
+     },
+     {
+      "name": "void at::native::elementwise_kernel_manual_unroll<128, 4, at::native::gpu_kernel_impl<at::native::direct_copy_kernel_cuda(at::TensorIteratorBase&)::{lambda()#3}::operator()() const::{lambda()#7}::operator()() const::{lambda(float)#1}>(at::TensorIteratorBase&, at::native::direct_copy_kernel_cuda(at::TensorIteratorBase&)::{lambda()#3}::operator()() const::{lambda()#7}::operator()() const::{lambda(float)#1} const&)::{lambda(int, bool)#1}>(int, at::native::gpu_kernel_impl<at::native::direct_copy_kernel_cuda(at::TensorIteratorBase&)::{lambda()#3}::operator()() const::{lambda()#7}::operator()() const::{lambda(float)#1}>(at::TensorIteratorBase&, at::native::direct_copy_kernel_cuda(at::TensorIteratorBase&)::{lambda()#3}::operator()() const::{lambda()#7}::operator()() const::{lambda(float)#1} const&)::{lambda(int, bool)#1})",
+      "grid": [
+       16384,
+       1,
+       1
+      ],
+      "block": [
+       128,
+       1,
+       1
+      ],
+      "us": 33.275
+     },
+     {
+      "name": "void at::native::vectorized_elementwise_kernel<4, at::native::BinaryFunctor<float, float, float, at::native::binary_internal::MulFunctor<float> >, std::array<char*, 3ul> >(int, at::native::BinaryFunctor<float, float, float, at::native::binary_internal::MulFunctor<float> >, std::array<char*, 3ul>)",
+      "grid": [
+       2048,
+       1,
+       1
+      ],
+      "block": [
+       256,
+       1,
+       1
+      ],
+      "us": 32.795
+     },
+     {
+      "name": "Cijk_Alik_Bljk_S_B_Bias_HA_S_SAV_UserArgs_MT64x16x128_MI16x16x1_SN_LDSB1_AFC1_AFEM1_AFEM1_ASEM1_CLR1_CADS0_DTLA0_DTLB0_DTVA0_DTVB0_EPS0_FDSI0_GRPM1_GRVWA4_GRVWB4_GSUAMBSK_GLS0_ISA942_IU1_K1_LDSTI0_LBSPPA2048_LBSPPB512_LBSPPM0_LPA8_LPB8_LPM0_LRVW4_LWPMn1_MIAV0_MIWT4_1_MO40_NTn1_NTA0_NTB0_NTC0_NTD0_NTM0_NEPBS0_NLCA1_NLCB1_ONLL1_PGR2_PLR1_PKA1_SIA3_SS1_SPO0_SRVW0_SSO0_SVW4_SK0_SKFTR0_SKXCCM0_TLDS1_ULSGRO0_USL1_UIOFGRO0_USFGROn1_VSn1_VWA4_VWB1_WSGRA0_WSGRB0_WS64_WG16_4_4",
+      "grid": [
+       49152,
+       1,
+       1
+      ],
+      "block": [
+       256,
+       1,
+       1
+      ],
+      "us": 17.519
+     },
+     {
+      "name": "void at::native::vectorized_elementwise_kernel<4, at::native::bfloat16_copy_kernel_cuda(at::TensorIteratorBase&)::{lambda(float)#1}, std::array<char*, 2ul> >(int, at::native::bfloat16_copy_kernel_cuda(at::TensorIteratorBase&)::{lambda(float)#1}, std::array<char*, 2ul>)",
+      "grid": [
+       1,
+       1,
+       1
+      ],
+      "block": [
+       256,
+       1,
+       1
+      ],
+      "us": 5.572
+     }
+    ],
+    "us": 102.11816628774007,
+    "rounds_us": [
+     103.9330005645752,
+     102.52710183461507,
+     101.76803270975749,
+     102.10883617401123,
+     102.41886774698894,
+     102.11816628774007,
+     101.81612968444824
+    ],
+    "ratio_vs_ck_median": 10.879423829197924
+   },
+   "torch_ref_compiled": {
+    "first_call_s": 3.4123895168304443,
+    "y05": 17408.0,
+    "all_17408": true,
+    "max_abs_err": 0.0,
+    "kernels": [
+     {
+      "name": "triton_poi_fused__to_copy_mul_unsqueeze_view_0",
+      "grid": [
+       16,
+       1,
+       1
+      ],
+      "block": [
+       128,
+       1,
+       1
+      ],
+      "us": 3.286
+     },
+     {
+      "name": "triton_poi_fused__to_copy__unsafe_view_clone_mul_permute_repeat_view_1",
+      "grid": [
+       1024,
+       1,
+       1
+      ],
+      "block": [
+       256,
+       1,
+       1
+      ],
+      "us": 24.134
+     },
+     {
+      "name": "Cijk_Alik_Bljk_S_B_Bias_HA_S_SAV_UserArgs_MT64x16x128_MI16x16x1_SN_LDSB1_AFC1_AFEM1_AFEM1_ASEM1_CLR1_CADS0_DTLA0_DTLB0_DTVA0_DTVB0_EPS0_FDSI0_GRPM1_GRVWA4_GRVWB4_GSUAMBSK_GLS0_ISA942_IU1_K1_LDSTI0_LBSPPA2048_LBSPPB512_LBSPPM0_LPA8_LPB8_LPM0_LRVW4_LWPMn1_MIAV0_MIWT4_1_MO40_NTn1_NTA0_NTB0_NTC0_NTD0_NTM0_NEPBS0_NLCA1_NLCB1_ONLL1_PGR2_PLR1_PKA1_SIA3_SS1_SPO0_SRVW0_SSO0_SVW4_SK0_SKFTR0_SKXCCM0_TLDS1_ULSGRO0_USL1_UIOFGRO0_USFGROn1_VSn1_VWA4_VWB1_WSGRA0_WSGRB0_WS64_WG16_4_4",
+      "grid": [
+       49152,
+       1,
+       1
+      ],
+      "block": [
+       256,
+       1,
+       1
+      ],
+      "us": 12.789
+     },
+     {
+      "name": "triton_poi_fused__to_copy_2",
+      "grid": [
+       2,
+       1,
+       1
+      ],
+      "block": [
+       512,
+       1,
+       1
+      ],
+      "us": 1.562
+     }
+    ],
+    "us": 44.22810077667236,
+    "rounds_us": [
+     44.82813278834025,
+     44.33499972025553,
+     44.1719651222229,
+     44.186667601267494,
+     44.18933391571045,
+     44.23746665318807,
+     44.22810077667236
+    ],
+    "ratio_vs_ck_median": 4.707971439561191
+   },
+   "bf16_linear": {
+    "first_call_s": 0.9587647914886475,
+    "y05": 17408.0,
+    "all_17408": true,
+    "max_abs_err": 0.0,
+    "kernels": [
+     {
+      "name": "Cijk_Alik_Bljk_BBS_BH_Bias_HA_S_SAV_UserArgs_MT32x16x256_MI16x16x1_SN_LDSB1_AFC1_AFEM1_AFEM1_ASEM1_CLR1_CADS0_DTLA0_DTLB0_DTVA0_DTVB0_EPS0_FDSI0_GRPM1_GRVWA8_GRVWB8_GSUAMBSK_GLS0_ISA942_IU1_K1_LDSTI0_LBSPPA1024_LBSPPB512_LBSPPM0_LPA16_LPB16_LPM0_LRVW8_LWPMn1_MIAV0_MIWT2_1_MO40_NTn1_NTA0_NTB0_NTC0_NTD4_NTM0_NEPBS16_NLCA1_NLCB1_ONLL1_PGR2_PLR1_PKA1_SIA3_SS1_SPO0_SRVW0_SSO0_SVW2_SK0_SKFTR0_SKXCCM0_TLDS1_ULSGRO1_USL1_UIOFGRO0_USFGROn1_VSn1_VWA2_VWB1_WSGRA0_WSGRB0_WS64_WG16_4_4",
+      "grid": [
+       65536,
+       1,
+       1
+      ],
+      "block": [
+       256,
+       1,
+       1
+      ],
+      "us": 10.383
+     }
+    ],
+    "us": 7.447766760985057,
+    "rounds_us": [
+     7.539966702461243,
+     7.449066638946533,
+     7.443733513355255,
+     7.429033517837524,
+     7.447766760985057,
+     7.433033486207326,
+     7.466466724872589
+    ],
+    "ratio_vs_ck_median": 0.7933325343302238
+   },
+   "bf16_autotune": {
+    "first_call_s": 1.6817374229431152,
+    "y05": 17408.0,
+    "all_17408": true,
+    "max_abs_err": 0.0,
+    "kernels": [
+     {
+      "name": "triton_red_fused_mm_t_0",
+      "grid": [
+       2048,
+       1,
+       1
+      ],
+      "block": [
+       1024,
+       1,
+       1
+      ],
+      "us": 9.06
+     }
+    ],
+    "us": 6.5002332131067915,
+    "rounds_us": [
+     6.53633326292038,
+     6.4922332763671875,
+     6.492199997107188,
+     6.490866839885712,
+     6.509600083033244,
+     6.5002332131067915,
+     6.517600019772847
+    ],
+    "ratio_vs_ck_median": 0.6919207233632073
+   }
+  }
+ },
+ {
+  "M": 1024,
+  "N": 4096,
+  "K": 2048,
+  "calls_per_graph": 30,
+  "rounds": 7,
+  "paths": {
+   "ck_default": {
+    "first_call_s": 0.0004284381866455078,
+    "y05": 17408.0,
+    "all_17408": true,
+    "max_abs_err": 0.0,
+    "kernels": [
+     {
+      "name": "void ck::kernel_gemm_xdl_cshuffle_v3_multi_d_blockscale_b_preshuffle<ck::GridwiseGemmMultiD_blockscale_xdl_cshuffle_v3_b_preshuffle<ck::tensor_layout::gemm::RowMajor, ck::tensor_layout::gemm::ColumnMajor, ck::Tuple<>, ck::tensor_layout::gemm::RowMajor, ck::f8_fnuz_t, ck::f8_fnuz_t, float, float, ck::Tuple<>, std::bfloat16_t, ck::tensor_operation::element_wise::PassThrough, ck::tensor_operation::element_wise::PassThrough, ck::tensor_operation::element_wise::PassThrough, (ck::tensor_operation::device::GemmSpecialization)0, 256, 1, 128, 128, 64, 64, 128, 16, 16, 16, 16, 4, 1, ck::Sequence<8, 32, 1>, ck::Sequence<1, 0, 2>, ck::Sequence<1, 0, 2>, 2, 16, 16, false, 0, ck::Sequence<8, 32, 1>, ck::Sequence<1, 0, 2>, ck::Sequence<1, 0, 2>, 2, 16, 16, false, 0, 2, 1, ck::Sequence<1, 32, 1, 8>, ck::Sequence<8>, (ck::BlockGemmPipelineScheduler)0, (ck::BlockGemmPipelineVersion)0, ck::f8_fnuz_t, ck::f8_fnuz_t, ck::f8_fnuz_t, ck::f8_fnuz_t>, true, (ck::InMemoryDataOperationEnum)0, 2, (ck::TailNumber)1>(ck::GridwiseGemmMultiD_blockscale_xdl_cshuffle_v3_b_preshuffle<ck::tensor_layout::gemm::RowMajor, ck::tensor_layout::gemm::ColumnMajor, ck::Tuple<>, ck::tensor_layout::gemm::RowMajor, ck::f8_fnuz_t, ck::f8_fnuz_t, float, float, ck::Tuple<>, std::bfloat16_t, ck::tensor_operation::element_wise::PassThrough, ck::tensor_operation::element_wise::PassThrough, ck::tensor_operation::element_wise::PassThrough, (ck::tensor_operation::device::GemmSpecialization)0, 256, 1, 128, 128, 64, 64, 128, 16, 16, 16, 16, 4, 1, ck::Sequence<8, 32, 1>, ck::Sequence<1, 0, 2>, ck::Sequence<1, 0, 2>, 2, 16, 16, false, 0, ck::Sequence<8, 32, 1>, ck::Sequence<1, 0, 2>, ck::Sequence<1, 0, 2>, 2, 16, 16, false, 0, 2, 1, ck::Sequence<1, 32, 1, 8>, ck::Sequence<8>, (ck::BlockGemmPipelineScheduler)0, (ck::BlockGemmPipelineVersion)0, ck::f8_fnuz_t, ck::f8_fnuz_t, ck::f8_fnuz_t, ck::f8_fnuz_t>::Argument)",
+      "grid": [
+       1024,
+       1,
+       1
+      ],
+      "block": [
+       256,
+       1,
+       1
+      ],
+      "us": 29.707
+     }
+    ],
+    "us": 26.752100388209026,
+    "rounds_us": [
+     27.305400371551514,
+     26.71736677487691,
+     26.752100388209026,
+     26.69600049654643,
+     26.332465807596844,
+     27.380234003067017,
+     27.060800790786743
+    ],
+    "ratio_vs_ck_median": 1.0
+   },
+   "triton": {
+    "first_call_s": 0.3417696952819824,
+    "y05": 17408.0,
+    "all_17408": true,
+    "max_abs_err": 0.0,
+    "kernels": [
+     {
+      "name": "_w8a8_block_fp8_matmul",
+      "grid": [
+       512,
+       1,
+       1
+      ],
+      "block": [
+       256,
+       1,
+       1
+      ],
+      "us": 52.599
+     }
+    ],
+    "us": 48.08109998703003,
+    "rounds_us": [
+     49.89993174870809,
+     48.635733127593994,
+     48.08109998703003,
+     47.86059856414795,
+     48.34036827087402,
+     46.82223399480184,
+     47.64810005823771
+    ],
+    "ratio_vs_ck_median": 1.79728317736957
+   },
+   "torch_ref": {
+    "first_call_s": 0.000934600830078125,
+    "y05": 17408.0,
+    "all_17408": true,
+    "max_abs_err": 0.0,
+    "kernels": [
+     {
+      "name": "void at::native::elementwise_kernel_manual_unroll<128, 4, at::native::gpu_kernel_impl<at::native::direct_copy_kernel_cuda(at::TensorIteratorBase&)::{lambda()#3}::operator()() const::{lambda()#7}::operator()() const::{lambda(float)#1}>(at::TensorIteratorBase&, at::native::direct_copy_kernel_cuda(at::TensorIteratorBase&)::{lambda()#3}::operator()() const::{lambda()#7}::operator()() const::{lambda(float)#1} const&)::{lambda(int, bool)#1}>(int, at::native::gpu_kernel_impl<at::native::direct_copy_kernel_cuda(at::TensorIteratorBase&)::{lambda()#3}::operator()() const::{lambda()#7}::operator()() const::{lambda(float)#1}>(at::TensorIteratorBase&, at::native::direct_copy_kernel_cuda(at::TensorIteratorBase&)::{lambda()#3}::operator()() const::{lambda()#7}::operator()() const::{lambda(float)#1} const&)::{lambda(int, bool)#1})",
+      "grid": [
+       4096,
+       1,
+       1
+      ],
+      "block": [
+       128,
+       1,
+       1
+      ],
+      "us": 22.972
+     },
+     {
+      "name": "void at::native::elementwise_kernel_manual_unroll<128, 4, at::native::gpu_kernel_impl_nocast<at::native::BinaryFunctor<float, float, float, at::native::binary_internal::MulFunctor<float> > >(at::TensorIteratorBase&, at::native::BinaryFunctor<float, float, float, at::native::binary_internal::MulFunctor<float> > const&)::{lambda(int, bool)#1}>(int, at::native::gpu_kernel_impl_nocast<at::native::BinaryFunctor<float, float, float, at::native::binary_internal::MulFunctor<float> > >(at::TensorIteratorBase&, at::native::BinaryFunctor<float, float, float, at::native::binary_internal::MulFunctor<float> > const&)::{lambda(int, bool)#1})",
+      "grid": [
+       4096,
+       1,
+       1
+      ],
+      "block": [
+       128,
+       1,
+       1
+      ],
+      "us": 8.498
+     },
+     {
+      "name": "void at::native::elementwise_kernel_manual_unroll<128, 4, at::native::gpu_kernel_impl_nocast<at::native::direct_copy_kernel_cuda(at::TensorIteratorBase&)::{lambda()#3}::operator()() const::{lambda()#7}::operator()() const::{lambda(float)#1}>(at::TensorIteratorBase&, at::native::direct_copy_kernel_cuda(at::TensorIteratorBase&)::{lambda()#3}::operator()() const::{lambda()#7}::operator()() const::{lambda(float)#1} const&)::{lambda(int, bool)#1}>(int, at::native::gpu_kernel_impl_nocast<at::native::direct_copy_kernel_cuda(at::TensorIteratorBase&)::{lambda()#3}::operator()() const::{lambda()#7}::operator()() const::{lambda(float)#1}>(at::TensorIteratorBase&, at::native::direct_copy_kernel_cuda(at::TensorIteratorBase&)::{lambda()#3}::operator()() const::{lambda()#7}::operator()() const::{lambda(float)#1} const&)::{lambda(int, bool)#1})",
+      "grid": [
+       16384,
+       1,
+       1
+      ],
+      "block": [
+       128,
+       1,
+       1
+      ],
+      "us": 21.648
+     },
+     {
+      "name": "void at::native::elementwise_kernel_manual_unroll<128, 4, at::native::gpu_kernel_impl_nocast<at::native::direct_copy_kernel_cuda(at::TensorIteratorBase&)::{lambda()#3}::operator()() const::{lambda()#7}::operator()() const::{lambda(float)#1}>(at::TensorIteratorBase&, at::native::direct_copy_kernel_cuda(at::TensorIteratorBase&)::{lambda()#3}::operator()() const::{lambda()#7}::operator()() const::{lambda(float)#1} const&)::{lambda(int, bool)#1}>(int, at::native::gpu_kernel_impl_nocast<at::native::direct_copy_kernel_cuda(at::TensorIteratorBase&)::{lambda()#3}::operator()() const::{lambda()#7}::operator()() const::{lambda(float)#1}>(at::TensorIteratorBase&, at::native::direct_copy_kernel_cuda(at::TensorIteratorBase&)::{lambda()#3}::operator()() const::{lambda()#7}::operator()() const::{lambda(float)#1} const&)::{lambda(int, bool)#1})",
+      "grid": [
+       16384,
+       1,
+       1
+      ],
+      "block": [
+       128,
+       1,
+       1
+      ],
+      "us": 20.806
+     },
+     {
+      "name": "void at::native::elementwise_kernel_manual_unroll<128, 4, at::native::gpu_kernel_impl<at::native::direct_copy_kernel_cuda(at::TensorIteratorBase&)::{lambda()#3}::operator()() const::{lambda()#7}::operator()() const::{lambda(float)#1}>(at::TensorIteratorBase&, at::native::direct_copy_kernel_cuda(at::TensorIteratorBase&)::{lambda()#3}::operator()() const::{lambda()#7}::operator()() const::{lambda(float)#1} const&)::{lambda(int, bool)#1}>(int, at::native::gpu_kernel_impl<at::native::direct_copy_kernel_cuda(at::TensorIteratorBase&)::{lambda()#3}::operator()() const::{lambda()#7}::operator()() const::{lambda(float)#1}>(at::TensorIteratorBase&, at::native::direct_copy_kernel_cuda(at::TensorIteratorBase&)::{lambda()#3}::operator()() const::{lambda()#7}::operator()() const::{lambda(float)#1} const&)::{lambda(int, bool)#1})",
+      "grid": [
+       16384,
+       1,
+       1
+      ],
+      "block": [
+       128,
+       1,
+       1
+      ],
+      "us": 25.859
+     },
+     {
+      "name": "void at::native::vectorized_elementwise_kernel<4, at::native::BinaryFunctor<float, float, float, at::native::binary_internal::MulFunctor<float> >, std::array<char*, 3ul> >(int, at::native::BinaryFunctor<float, float, float, at::native::binary_internal::MulFunctor<float> >, std::array<char*, 3ul>)",
+      "grid": [
+       2048,
+       1,
+       1
+      ],
+      "block": [
+       256,
+       1,
+       1
+      ],
+      "us": 22.53
+     },
+     {
+      "name": "Cijk_Alik_Bljk_S_B_Bias_HA_S_SAV_UserArgs_MT112x128x32_MI16x16x1_SN_LDSB1_AFC1_AFEM1_AFEM1_ASEM1_CLR1_CADS0_DTLA0_DTLB0_DTVA0_DTVB0_EPS0_FDSI0_GRPM1_GRVWA2_GRVWB4_GSUAMB_GLS0_ISA942_IU1_K1_LDSTI0_LBSPPA128_LBSPPB256_LBSPPM0_LPA8_LPB8_LPM0_LRVW4_LWPMn1_MIAV0_MIWT7_2_MO40_NTn1_NTA0_NTB0_NTC0_NTD4_NTM0_NEPBS16_NLCA1_NLCB1_ONLL1_PGR2_PLR1_PKA1_SIA3_SS1_SPO0_SRVW0_SSO0_SVW1_SK0_SKFTR0_SKXCCM0_TLDS1_ULSGRO0_USL1_UIOFGRO0_USFGROn1_VSn1_VWA1_VWB2_WSGRA0_WSGRB0_WS64_WG16_16_1",
+      "grid": [
+       75776,
+       1,
+       1
+      ],
+      "block": [
+       256,
+       1,
+       1
+      ],
+      "us": 123.121
+     },
+     {
+      "name": "void at::native::vectorized_elementwise_kernel<4, at::native::bfloat16_copy_kernel_cuda(at::TensorIteratorBase&)::{lambda(float)#1}, std::array<char*, 2ul> >(int, at::native::bfloat16_copy_kernel_cuda(at::TensorIteratorBase&)::{lambda(float)#1}, std::array<char*, 2ul>)",
+      "grid": [
+       1024,
+       1,
+       1
+      ],
+      "block": [
+       256,
+       1,
+       1
+      ],
+      "us": 6.614
+     }
+    ],
+    "us": 230.83416620890299,
+    "rounds_us": [
+     242.57850646972656,
+     230.83416620890299,
+     231.11747105916342,
+     230.63373565673828,
+     232.39779472351074,
+     230.04302978515625,
+     230.41586875915527
+    ],
+    "ratio_vs_ck_median": 8.639261738348207
+   },
+   "torch_ref_compiled": {
+    "first_call_s": 2.5945522785186768,
+    "y05": 17408.0,
+    "all_17408": true,
+    "max_abs_err": 0.0,
+    "kernels": [
+     {
+      "name": "triton_poi_fused__to_copy_mul_unsqueeze_view_0",
+      "grid": [
+       256,
+       1,
+       1
+      ],
+      "block": [
+       256,
+       1,
+       1
+      ],
+      "us": 10.423
+     },
+     {
+      "name": "triton_poi_fused__to_copy__unsafe_view_clone_mul_permute_repeat_view_1",
+      "grid": [
+       1024,
+       1,
+       1
+      ],
+      "block": [
+       256,
+       1,
+       1
+      ],
+      "us": 12.387
+     },
+     {
+      "name": "Cijk_Alik_Bljk_S_B_Bias_HA_S_SAV_UserArgs_MT112x128x32_MI16x16x1_SN_LDSB1_AFC1_AFEM1_AFEM1_ASEM1_CLR1_CADS0_DTLA0_DTLB0_DTVA0_DTVB0_EPS0_FDSI0_GRPM1_GRVWA2_GRVWB4_GSUAMB_GLS0_ISA942_IU1_K1_LDSTI0_LBSPPA128_LBSPPB256_LBSPPM0_LPA8_LPB8_LPM0_LRVW4_LWPMn1_MIAV0_MIWT7_2_MO40_NTn1_NTA0_NTB0_NTC0_NTD4_NTM0_NEPBS16_NLCA1_NLCB1_ONLL1_PGR2_PLR1_PKA1_SIA3_SS1_SPO0_SRVW0_SSO0_SVW1_SK0_SKFTR0_SKXCCM0_TLDS1_ULSGRO0_USL1_UIOFGRO0_USFGROn1_VSn1_VWA1_VWB2_WSGRA0_WSGRB0_WS64_WG16_16_1",
+      "grid": [
+       75776,
+       1,
+       1
+      ],
+      "block": [
+       256,
+       1,
+       1
+      ],
+      "us": 122.881
+     },
+     {
+      "name": "triton_poi_fused__to_copy_2",
+      "grid": [
+       2048,
+       1,
+       1
+      ],
+      "block": [
+       512,
+       1,
+       1
+      ],
+      "us": 10.463
+     }
+    ],
+    "us": 149.09447034200033,
+    "rounds_us": [
+     151.27676328023276,
+     149.0877628326416,
+     148.75629742940268,
+     149.73856608072916,
+     148.919407526652,
+     149.2494742075602,
+     149.09447034200033
+    ],
+    "ratio_vs_ck_median": 5.560546471893733
+   },
+   "bf16_linear": {
+    "first_call_s": 0.00023627281188964844,
+    "y05": 17408.0,
+    "all_17408": true,
+    "max_abs_err": 0.0,
+    "kernels": [
+     {
+      "name": "Cijk_Alik_Bljk_BBS_BH_Bias_HA_S_SAV_UserArgs_MT128x128x64_MI16x16x1_SN_LDSB1_AFC1_AFEM1_AFEM1_ASEM1_CLR1_CADS0_DTLA0_DTLB0_DTVA0_DTVB0_EPS0_FDSI0_GRPM1_GRVWA8_GRVWB8_GSUAMBSK_GLS0_ISA942_IU1_K1_LDSTI0_LBSPPA512_LBSPPB512_LBSPPM0_LPA16_LPB16_LPM0_LRVW8_LWPMn1_MIAV0_MIWT4_4_MO40_NTn1_NTA0_NTB0_NTC0_NTD4_NTM0_NEPBS16_NLCA1_NLCB1_ONLL1_PGR2_PLR1_PKA1_SIA3_SS1_SPO0_SRVW0_SSO0_SVW4_SK0_SKFTR0_SKXCCM0_TLDS1_ULSGRO1_USL1_UIOFGRO0_USFGROn1_VSn1_VWA4_VWB4_WSGRA0_WSGRB0_WS64_WG32_8_1",
+      "grid": [
+       65536,
+       1,
+       1
+      ],
+      "block": [
+       256,
+       1,
+       1
+      ],
+      "us": 36.242
+     }
+    ],
+    "us": 33.91256729761759,
+    "rounds_us": [
+     34.268033504486084,
+     33.99543364842733,
+     33.91256729761759,
+     33.762900034586586,
+     33.84706576665243,
+     34.20523405075073,
+     33.78023306528727
+    ],
+    "ratio_vs_ck_median": 1.2647175384550349
+   },
+   "bf16_autotune": {
+    "first_call_s": 1.3356506824493408,
+    "y05": 17408.0,
+    "all_17408": true,
+    "max_abs_err": 0.0,
+    "kernels": [
+     {
+      "name": "Cijk_Alik_Bljk_BBS_BH_Bias_HA_S_SAV_UserArgs_MT128x128x64_MI16x16x1_SN_LDSB1_AFC1_AFEM1_AFEM1_ASEM1_CLR1_CADS0_DTLA0_DTLB0_DTVA0_DTVB0_EPS0_FDSI0_GRPM1_GRVWA8_GRVWB8_GSUAMBSK_GLS0_ISA942_IU1_K1_LDSTI0_LBSPPA512_LBSPPB512_LBSPPM0_LPA16_LPB16_LPM0_LRVW8_LWPMn1_MIAV0_MIWT4_4_MO40_NTn1_NTA0_NTB0_NTC0_NTD4_NTM0_NEPBS16_NLCA1_NLCB1_ONLL1_PGR2_PLR1_PKA1_SIA3_SS1_SPO0_SRVW0_SSO0_SVW4_SK0_SKFTR0_SKXCCM0_TLDS1_ULSGRO1_USL1_UIOFGRO0_USFGROn1_VSn1_VWA4_VWB4_WSGRA0_WSGRB0_WS64_WG32_8_1",
+      "grid": [
+       65536,
+       1,
+       1
+      ],
+      "block": [
+       256,
+       1,
+       1
+      ],
+      "us": 34.919
+     }
+    ],
+    "us": 34.0982993443807,
+    "rounds_us": [
+     34.471166133880615,
+     34.231964747111,
+     34.0982993443807,
+     33.95933310190836,
+     34.11569992701212,
+     33.93393357594808,
+     33.900535106658936
+    ],
+    "ratio_vs_ck_median": 1.2720756843820695
+   }
+  }
+ },
+ {
+  "M": 4096,
+  "N": 4096,
+  "K": 2048,
+  "calls_per_graph": 30,
+  "rounds": 7,
+  "paths": {
+   "ck_default": {
+    "first_call_s": 0.00016570091247558594,
+    "y05": 17408.0,
+    "all_17408": true,
+    "max_abs_err": 0.0,
+    "kernels": [
+     {
+      "name": "void ck::kernel_gemm_xdl_cshuffle_v3_multi_d_blockscale_b_preshuffle<ck::GridwiseGemmMultiD_blockscale_xdl_cshuffle_v3_b_preshuffle<ck::tensor_layout::gemm::RowMajor, ck::tensor_layout::gemm::ColumnMajor, ck::Tuple<>, ck::tensor_layout::gemm::RowMajor, ck::f8_fnuz_t, ck::f8_fnuz_t, float, float, ck::Tuple<>, std::bfloat16_t, ck::tensor_operation::element_wise::PassThrough, ck::tensor_operation::element_wise::PassThrough, ck::tensor_operation::element_wise::PassThrough, (ck::tensor_operation::device::GemmSpecialization)0, 256, 1, 128, 128, 64, 64, 128, 16, 16, 16, 16, 4, 1, ck::Sequence<8, 32, 1>, ck::Sequence<1, 0, 2>, ck::Sequence<1, 0, 2>, 2, 16, 16, false, 0, ck::Sequence<8, 32, 1>, ck::Sequence<1, 0, 2>, ck::Sequence<1, 0, 2>, 2, 16, 16, false, 0, 2, 1, ck::Sequence<1, 32, 1, 8>, ck::Sequence<8>, (ck::BlockGemmPipelineScheduler)0, (ck::BlockGemmPipelineVersion)0, ck::f8_fnuz_t, ck::f8_fnuz_t, ck::f8_fnuz_t, ck::f8_fnuz_t>, true, (ck::InMemoryDataOperationEnum)0, 2, (ck::TailNumber)1>(ck::GridwiseGemmMultiD_blockscale_xdl_cshuffle_v3_b_preshuffle<ck::tensor_layout::gemm::RowMajor, ck::tensor_layout::gemm::ColumnMajor, ck::Tuple<>, ck::tensor_layout::gemm::RowMajor, ck::f8_fnuz_t, ck::f8_fnuz_t, float, float, ck::Tuple<>, std::bfloat16_t, ck::tensor_operation::element_wise::PassThrough, ck::tensor_operation::element_wise::PassThrough, ck::tensor_operation::element_wise::PassThrough, (ck::tensor_operation::device::GemmSpecialization)0, 256, 1, 128, 128, 64, 64, 128, 16, 16, 16, 16, 4, 1, ck::Sequence<8, 32, 1>, ck::Sequence<1, 0, 2>, ck::Sequence<1, 0, 2>, 2, 16, 16, false, 0, ck::Sequence<8, 32, 1>, ck::Sequence<1, 0, 2>, ck::Sequence<1, 0, 2>, 2, 16, 16, false, 0, 2, 1, ck::Sequence<1, 32, 1, 8>, ck::Sequence<8>, (ck::BlockGemmPipelineScheduler)0, (ck::BlockGemmPipelineVersion)0, ck::f8_fnuz_t, ck::f8_fnuz_t, ck::f8_fnuz_t, ck::f8_fnuz_t>::Argument)",
+      "grid": [
+       4096,
+       1,
+       1
+      ],
+      "block": [
+       256,
+       1,
+       1
+      ],
+      "us": 94.055
+     }
+    ],
+    "us": 83.98106892903645,
+    "rounds_us": [
+     90.31033515930176,
+     83.71513684590657,
+     83.51333141326904,
+     83.39573542277019,
+     84.27776495615642,
+     85.3362003962199,
+     83.98106892903645
+    ],
+    "ratio_vs_ck_median": 1.0
+   },
+   "triton": {
+    "first_call_s": 0.0004143714904785156,
+    "y05": 17408.0,
+    "all_17408": true,
+    "max_abs_err": 0.0,
+    "kernels": [
+     {
+      "name": "_w8a8_block_fp8_matmul",
+      "grid": [
+       2048,
+       1,
+       1
+      ],
+      "block": [
+       256,
+       1,
+       1
+      ],
+      "us": 152.669
+     }
+    ],
+    "us": 169.70887184143066,
+    "rounds_us": [
+     176.09686851501465,
+     157.61839548746744,
+     169.5645014444987,
+     169.7636286417643,
+     170.36636670430502,
+     169.70887184143066,
+     163.87276649475098
+    ],
+    "ratio_vs_ck_median": 1.9887090244639976
+   },
+   "torch_ref": {
+    "first_call_s": 0.0010821819305419922,
+    "y05": 17408.0,
+    "all_17408": true,
+    "max_abs_err": 0.0,
+    "kernels": [
+     {
+      "name": "void at::native::elementwise_kernel_manual_unroll<128, 4, at::native::gpu_kernel_impl<at::native::direct_copy_kernel_cuda(at::TensorIteratorBase&)::{lambda()#3}::operator()() const::{lambda()#7}::operator()() const::{lambda(float)#1}>(at::TensorIteratorBase&, at::native::direct_copy_kernel_cuda(at::TensorIteratorBase&)::{lambda()#3}::operator()() const::{lambda()#7}::operator()() const::{lambda(float)#1} const&)::{lambda(int, bool)#1}>(int, at::native::gpu_kernel_impl<at::native::direct_copy_kernel_cuda(at::TensorIteratorBase&)::{lambda()#3}::operator()() const::{lambda()#7}::operator()() const::{lambda(float)#1}>(at::TensorIteratorBase&, at::native::direct_copy_kernel_cuda(at::TensorIteratorBase&)::{lambda()#3}::operator()() const::{lambda()#7}::operator()() const::{lambda(float)#1} const&)::{lambda(int, bool)#1})",
+      "grid": [
+       16384,
+       1,
+       1
+      ],
+      "block": [
+       128,
+       1,
+       1
+      ],
+      "us": 24.936
+     },
+     {
+      "name": "void at::native::elementwise_kernel_manual_unroll<128, 4, at::native::gpu_kernel_impl_nocast<at::native::BinaryFunctor<float, float, float, at::native::binary_internal::MulFunctor<float> > >(at::TensorIteratorBase&, at::native::BinaryFunctor<float, float, float, at::native::binary_internal::MulFunctor<float> > const&)::{lambda(int, bool)#1}>(int, at::native::gpu_kernel_impl_nocast<at::native::BinaryFunctor<float, float, float, at::native::binary_internal::MulFunctor<float> > >(at::TensorIteratorBase&, at::native::BinaryFunctor<float, float, float, at::native::binary_internal::MulFunctor<float> > const&)::{lambda(int, bool)#1})",
+      "grid": [
+       16384,
+       1,
+       1
+      ],
+      "block": [
+       128,
+       1,
+       1
+      ],
+      "us": 17.359
+     },
+     {
+      "name": "void at::native::elementwise_kernel_manual_unroll<128, 4, at::native::gpu_kernel_impl_nocast<at::native::direct_copy_kernel_cuda(at::TensorIteratorBase&)::{lambda()#3}::operator()() const::{lambda()#7}::operator()() const::{lambda(float)#1}>(at::TensorIteratorBase&, at::native::direct_copy_kernel_cuda(at::TensorIteratorBase&)::{lambda()#3}::operator()() const::{lambda()#7}::operator()() const::{lambda(float)#1} const&)::{lambda(int, bool)#1}>(int, at::native::gpu_kernel_impl_nocast<at::native::direct_copy_kernel_cuda(at::TensorIteratorBase&)::{lambda()#3}::operator()() const::{lambda()#7}::operator()() const::{lambda(float)#1}>(at::TensorIteratorBase&, at::native::direct_copy_kernel_cuda(at::TensorIteratorBase&)::{lambda()#3}::operator()() const::{lambda()#7}::operator()() const::{lambda(float)#1} const&)::{lambda(int, bool)#1})",
+      "grid": [
+       16384,
+       1,
+       1
+      ],
+      "block": [
+       128,
+       1,
+       1
+      ],
+      "us": 23.493
+     },
+     {
+      "name": "void at::native::elementwise_kernel_manual_unroll<128, 4, at::native::gpu_kernel_impl_nocast<at::native::direct_copy_kernel_cuda(at::TensorIteratorBase&)::{lambda()#3}::operator()() const::{lambda()#7}::operator()() const::{lambda(float)#1}>(at::TensorIteratorBase&, at::native::direct_copy_kernel_cuda(at::TensorIteratorBase&)::{lambda()#3}::operator()() const::{lambda()#7}::operator()() const::{lambda(float)#1} const&)::{lambda(int, bool)#1}>(int, at::native::gpu_kernel_impl_nocast<at::native::direct_copy_kernel_cuda(at::TensorIteratorBase&)::{lambda()#3}::operator()() const::{lambda()#7}::operator()() const::{lambda(float)#1}>(at::TensorIteratorBase&, at::native::direct_copy_kernel_cuda(at::TensorIteratorBase&)::{lambda()#3}::operator()() const::{lambda()#7}::operator()() const::{lambda(float)#1} const&)::{lambda(int, bool)#1})",
+      "grid": [
+       16384,
+       1,
+       1
+      ],
+      "block": [
+       128,
+       1,
+       1
+      ],
+      "us": 16.998
+     },
+     {
+      "name": "void at::native::elementwise_kernel_manual_unroll<128, 4, at::native::gpu_kernel_impl<at::native::direct_copy_kernel_cuda(at::TensorIteratorBase&)::{lambda()#3}::operator()() const::{lambda()#7}::operator()() const::{lambda(float)#1}>(at::TensorIteratorBase&, at::native::direct_copy_kernel_cuda(at::TensorIteratorBase&)::{lambda()#3}::operator()() const::{lambda()#7}::operator()() const::{lambda(float)#1} const&)::{lambda(int, bool)#1}>(int, at::native::gpu_kernel_impl<at::native::direct_copy_kernel_cuda(at::TensorIteratorBase&)::{lambda()#3}::operator()() const::{lambda()#7}::operator()() const::{lambda(float)#1}>(at::TensorIteratorBase&, at::native::direct_copy_kernel_cuda(at::TensorIteratorBase&)::{lambda()#3}::operator()() const::{lambda()#7}::operator()() const::{lambda(float)#1} const&)::{lambda(int, bool)#1})",
+      "grid": [
+       16384,
+       1,
+       1
+      ],
+      "block": [
+       128,
+       1,
+       1
+      ],
+      "us": 26.22
+     },
+     {
+      "name": "void at::native::vectorized_elementwise_kernel<4, at::native::BinaryFunctor<float, float, float, at::native::binary_internal::MulFunctor<float> >, std::array<char*, 3ul> >(int, at::native::BinaryFunctor<float, float, float, at::native::binary_internal::MulFunctor<float> >, std::array<char*, 3ul>)",
+      "grid": [
+       2048,
+       1,
+       1
+      ],
+      "block": [
+       256,
+       1,
+       1
+      ],
+      "us": 24.896
+     },
+     {
+      "name": "Cijk_Alik_Bljk_S_B_Bias_HA_S_SAV_UserArgs_MT256x224x32_MI16x16x1_SN_LDSB0_AFC1_AFEM1_AFEM1_ASEM1_CLR1_CADS0_DTLA0_DTLB0_DTVA1_DTVB0_EPS0_FDSI0_GRPM1_GRVWA4_GRVWB4_GSUAMB_GLS0_ISA942_IU1_K1_LDSTI0_LBSPPA0_LBSPPB256_LBSPPM0_LPA0_LPB8_LPM0_LRVW4_LWPMn1_MIAV0_MIWT4_14_MO40_NTn1_NTA0_NTB0_NTC0_NTD4_NTM0_NEPBS16_NLCA2_NLCB1_ONLL1_PGR2_PLR1_PKA1_SIA3_SS1_SPO0_SRVW0_SSO0_SVW4_SK0_SKFTR0_SKXCCM0_TLDS1_ULSGRO0_USL1_UIOFGRO0_USFGROn1_VSn1_VWA4_VWB2_WSGRA0_WSGRB0_WS64_WG64_4_1",
+      "grid": [
+       77824,
+       1,
+       1
+      ],
+      "block": [
+       256,
+       1,
+       1
+      ],
+      "us": 471.041
+     },
+     {
+      "name": "void at::native::vectorized_elementwise_kernel<4, at::native::bfloat16_copy_kernel_cuda(at::TensorIteratorBase&)::{lambda(float)#1}, std::array<char*, 2ul> >(int, at::native::bfloat16_copy_kernel_cuda(at::TensorIteratorBase&)::{lambda(float)#1}, std::array<char*, 2ul>)",
+      "grid": [
+       4096,
+       1,
+       1
+      ],
+      "block": [
+       256,
+       1,
+       1
+      ],
+      "us": 22.491
+     }
+    ],
+    "us": 626.2451171875,
+    "rounds_us": [
+     626.0260264078776,
+     626.7276128133138,
+     635.590680440267,
+     626.2451171875,
+     625.2535502115885,
+     625.0009536743164,
+     627.2781372070312
+    ],
+    "ratio_vs_ck_median": 7.4692802223924755
+   },
+   "torch_ref_compiled": {
+    "first_call_s": 2.6755855083465576,
+    "y05": 17408.0,
+    "all_17408": true,
+    "max_abs_err": 0.0,
+    "kernels": [
+     {
+      "name": "triton_poi_fused__to_copy_mul_unsqueeze_view_0",
+      "grid": [
+       16384,
+       1,
+       1
+      ],
+      "block": [
+       256,
+       1,
+       1
+      ],
+      "us": 15.996
+     },
+     {
+      "name": "triton_poi_fused__to_copy__unsafe_view_clone_mul_permute_repeat_view_1",
+      "grid": [
+       1024,
+       1,
+       1
+      ],
+      "block": [
+       256,
+       1,
+       1
+      ],
+      "us": 10.423
+     },
+     {
+      "name": "Cijk_Alik_Bljk_S_B_Bias_HA_S_SAV_UserArgs_MT256x224x32_MI16x16x1_SN_LDSB0_AFC1_AFEM1_AFEM1_ASEM1_CLR1_CADS0_DTLA0_DTLB0_DTVA1_DTVB0_EPS0_FDSI0_GRPM1_GRVWA4_GRVWB4_GSUAMB_GLS0_ISA942_IU1_K1_LDSTI0_LBSPPA0_LBSPPB256_LBSPPM0_LPA0_LPB8_LPM0_LRVW4_LWPMn1_MIAV0_MIWT4_14_MO40_NTn1_NTA0_NTB0_NTC0_NTD4_NTM0_NEPBS16_NLCA2_NLCB1_ONLL1_PGR2_PLR1_PKA1_SIA3_SS1_SPO0_SRVW0_SSO0_SVW4_SK0_SKFTR0_SKXCCM0_TLDS1_ULSGRO0_USL1_UIOFGRO0_USFGROn1_VSn1_VWA4_VWB2_WSGRA0_WSGRB0_WS64_WG64_4_1",
+      "grid": [
+       77824,
+       1,
+       1
+      ],
+      "block": [
+       256,
+       1,
+       1
+      ],
+      "us": 470.562
+     },
+     {
+      "name": "triton_poi_fused__to_copy_2",
+      "grid": [
+       4096,
+       1,
+       1
+      ],
+      "block": [
+       256,
+       1,
+       1
+      ],
+      "us": 22.25
+     }
+    ],
+    "us": 517.3694928487142,
+    "rounds_us": [
+     517.2425587972006,
+     517.3694928487142,
+     516.8268521626791,
+     519.3339983622233,
+     517.4617131551107,
+     517.1476364135742,
+     517.5405184427897
+    ],
+    "ratio_vs_ck_median": 6.162585509361742
+   },
+   "bf16_linear": {
+    "first_call_s": 0.00036025047302246094,
+    "y05": 17408.0,
+    "all_17408": true,
+    "max_abs_err": 0.0,
+    "kernels": [
+     {
+      "name": "Cijk_Alik_Bljk_BBS_BH_Bias_HA_S_SAV_UserArgs_MT256x224x64_MI16x16x1_SN_LDSB0_AFC1_AFEM1_AFEM1_ASEM1_CLR1_CADS0_DTLA0_DTLB0_DTVA1_DTVB0_EPS0_FDSI0_GRPM1_GRVWA8_GRVWB8_GSUAMBSK_GLS0_ISA942_IU1_K1_LDSTI0_LBSPPA0_LBSPPB256_LBSPPM0_LPA0_LPB16_LPM0_LRVW8_LWPMn1_MIAV0_MIWT4_14_MO40_NTn1_NTA0_NTB0_NTC0_NTD4_NTM0_NEPBS16_NLCA2_NLCB1_ONLL1_PGR2_PLR1_PKA1_SIA3_SS1_SPO0_SRVW0_SSO0_SVW4_SK0_SKFTR0_SKXCCM0_TLDS1_ULSGRO0_USL1_UIOFGRO0_USFGROn1_VSn1_VWA4_VWB2_WSGRA0_WSGRB0_WS64_WG64_4_1",
+      "grid": [
+       77824,
+       1,
+       1
+      ],
+      "block": [
+       256,
+       1,
+       1
+      ],
+      "us": 87.921
+     }
+    ],
+    "us": 86.09929879506429,
+    "rounds_us": [
+     86.6979996363322,
+     84.73350207010905,
+     84.7922960917155,
+     86.09929879506429,
+     87.1389627456665,
+     86.12333138783772,
+     85.45376459757487
+    ],
+    "ratio_vs_ck_median": 1.0153144971803059
+   },
+   "bf16_autotune": {
+    "first_call_s": 1.853536605834961,
+    "y05": 17408.0,
+    "all_17408": true,
+    "max_abs_err": 0.0,
+    "kernels": [
+     {
+      "name": "Cijk_Alik_Bljk_BBS_BH_Bias_HA_S_SAV_UserArgs_MT256x224x64_MI16x16x1_SN_LDSB0_AFC1_AFEM1_AFEM1_ASEM1_CLR1_CADS0_DTLA0_DTLB0_DTVA1_DTVB0_EPS0_FDSI0_GRPM1_GRVWA8_GRVWB8_GSUAMBSK_GLS0_ISA942_IU1_K1_LDSTI0_LBSPPA0_LBSPPB256_LBSPPM0_LPA0_LPB16_LPM0_LRVW8_LWPMn1_MIAV0_MIWT4_14_MO40_NTn1_NTA0_NTB0_NTC0_NTD4_NTM0_NEPBS16_NLCA2_NLCB1_ONLL1_PGR2_PLR1_PKA1_SIA3_SS1_SPO0_SRVW0_SSO0_SVW4_SK0_SKFTR0_SKXCCM0_TLDS1_ULSGRO0_USL1_UIOFGRO0_USFGROn1_VSn1_VWA4_VWB2_WSGRA0_WSGRB0_WS64_WG64_4_1",
+      "grid": [
+       77824,
+       1,
+       1
+      ],
+      "block": [
+       256,
+       1,
+       1
+      ],
+      "us": 88.723
+     }
+    ],
+    "us": 90.66309928894043,
+    "rounds_us": [
+     90.88226954142253,
+     90.24349848429362,
+     92.27080345153809,
+     90.66309928894043,
+     90.89566866556804,
+     85.08363564809163,
+     89.70490296681722
+    ],
+    "ratio_vs_ck_median": 1.0779830492352145
+   }
+  }
+ },
+ {
+  "M": 16384,
+  "N": 4096,
+  "K": 2048,
+  "calls_per_graph": 30,
+  "rounds": 7,
+  "paths": {
+   "ck_default": {
+    "first_call_s": 0.00045371055603027344,
+    "y05": 17408.0,
+    "all_17408": true,
+    "max_abs_err": 0.0,
+    "kernels": [
+     {
+      "name": "void ck::kernel_gemm_xdl_cshuffle_v3_multi_d_blockscale_b_preshuffle<ck::GridwiseGemmMultiD_blockscale_xdl_cshuffle_v3_b_preshuffle<ck::tensor_layout::gemm::RowMajor, ck::tensor_layout::gemm::ColumnMajor, ck::Tuple<>, ck::tensor_layout::gemm::RowMajor, ck::f8_fnuz_t, ck::f8_fnuz_t, float, float, ck::Tuple<>, std::bfloat16_t, ck::tensor_operation::element_wise::PassThrough, ck::tensor_operation::element_wise::PassThrough, ck::tensor_operation::element_wise::PassThrough, (ck::tensor_operation::device::GemmSpecialization)0, 256, 1, 128, 128, 64, 64, 128, 16, 16, 16, 16, 4, 1, ck::Sequence<8, 32, 1>, ck::Sequence<1, 0, 2>, ck::Sequence<1, 0, 2>, 2, 16, 16, false, 0, ck::Sequence<8, 32, 1>, ck::Sequence<1, 0, 2>, ck::Sequence<1, 0, 2>, 2, 16, 16, false, 0, 2, 1, ck::Sequence<1, 32, 1, 8>, ck::Sequence<8>, (ck::BlockGemmPipelineScheduler)0, (ck::BlockGemmPipelineVersion)0, ck::f8_fnuz_t, ck::f8_fnuz_t, ck::f8_fnuz_t, ck::f8_fnuz_t>, true, (ck::InMemoryDataOperationEnum)0, 2, (ck::TailNumber)1>(ck::GridwiseGemmMultiD_blockscale_xdl_cshuffle_v3_b_preshuffle<ck::tensor_layout::gemm::RowMajor, ck::tensor_layout::gemm::ColumnMajor, ck::Tuple<>, ck::tensor_layout::gemm::RowMajor, ck::f8_fnuz_t, ck::f8_fnuz_t, float, float, ck::Tuple<>, std::bfloat16_t, ck::tensor_operation::element_wise::PassThrough, ck::tensor_operation::element_wise::PassThrough, ck::tensor_operation::element_wise::PassThrough, (ck::tensor_operation::device::GemmSpecialization)0, 256, 1, 128, 128, 64, 64, 128, 16, 16, 16, 16, 4, 1, ck::Sequence<8, 32, 1>, ck::Sequence<1, 0, 2>, ck::Sequence<1, 0, 2>, 2, 16, 16, false, 0, ck::Sequence<8, 32, 1>, ck::Sequence<1, 0, 2>, ck::Sequence<1, 0, 2>, 2, 16, 16, false, 0, 2, 1, ck::Sequence<1, 32, 1, 8>, ck::Sequence<8>, (ck::BlockGemmPipelineScheduler)0, (ck::BlockGemmPipelineVersion)0, ck::f8_fnuz_t, ck::f8_fnuz_t, ck::f8_fnuz_t, ck::f8_fnuz_t>::Argument)",
+      "grid": [
+       16384,
+       1,
+       1
+      ],
+      "block": [
+       256,
+       1,
+       1
+      ],
+      "us": 359.706
+     }
+    ],
+    "us": 327.0983378092448,
+    "rounds_us": [
+     349.53406651814777,
+     327.0983378092448,
+     327.6195208231608,
+     328.19420496622723,
+     326.4514923095703,
+     323.74521891276044,
+     326.72541936238605
+    ],
+    "ratio_vs_ck_median": 1.0
+   },
+   "triton": {
+    "first_call_s": 0.0008220672607421875,
+    "y05": 17408.0,
+    "all_17408": true,
+    "max_abs_err": 0.0,
+    "kernels": [
+     {
+      "name": "_w8a8_block_fp8_matmul",
+      "grid": [
+       8192,
+       1,
+       1
+      ],
+      "block": [
+       256,
+       1,
+       1
+      ],
+      "us": 571.393
+     }
+    ],
+    "us": 596.2578455607096,
+    "rounds_us": [
+     596.8541463216146,
+     588.0484263102213,
+     592.6216125488281,
+     596.3233947753906,
+     597.9404449462891,
+     594.8759714762369,
+     596.2578455607096
+    ],
+    "ratio_vs_ck_median": 1.8169833158289774
+   },
+   "torch_ref": {
+    "first_call_s": 0.002454519271850586,
+    "y05": 17408.0,
+    "all_17408": true,
+    "max_abs_err": 0.0,
+    "kernels": [
+     {
+      "name": "void at::native::elementwise_kernel_manual_unroll<128, 4, at::native::gpu_kernel_impl<at::native::direct_copy_kernel_cuda(at::TensorIteratorBase&)::{lambda()#3}::operator()() const::{lambda()#7}::operator()() const::{lambda(float)#1}>(at::TensorIteratorBase&, at::native::direct_copy_kernel_cuda(at::TensorIteratorBase&)::{lambda()#3}::operator()() const::{lambda()#7}::operator()() const::{lambda(float)#1} const&)::{lambda(int, bool)#1}>(int, at::native::gpu_kernel_impl<at::native::direct_copy_kernel_cuda(at::TensorIteratorBase&)::{lambda()#3}::operator()() const::{lambda()#7}::operator()() const::{lambda(float)#1}>(at::TensorIteratorBase&, at::native::direct_copy_kernel_cuda(at::TensorIteratorBase&)::{lambda()#3}::operator()() const::{lambda()#7}::operator()() const::{lambda(float)#1} const&)::{lambda(int, bool)#1})",
+      "grid": [
+       65536,
+       1,
+       1
+      ],
+      "block": [
+       128,
+       1,
+       1
+      ],
+      "us": 87.16
+     },
+     {
+      "name": "void at::native::elementwise_kernel_manual_unroll<128, 4, at::native::gpu_kernel_impl_nocast<at::native::BinaryFunctor<float, float, float, at::native::binary_internal::MulFunctor<float> > >(at::TensorIteratorBase&, at::native::BinaryFunctor<float, float, float, at::native::binary_internal::MulFunctor<float> > const&)::{lambda(int, bool)#1}>(int, at::native::gpu_kernel_impl_nocast<at::native::BinaryFunctor<float, float, float, at::native::binary_internal::MulFunctor<float> > >(at::TensorIteratorBase&, at::native::BinaryFunctor<float, float, float, at::native::binary_internal::MulFunctor<float> > const&)::{lambda(int, bool)#1})",
+      "grid": [
+       65536,
+       1,
+       1
+      ],
+      "block": [
+       128,
+       1,
+       1
+      ],
+      "us": 66.953
+     },
+     {
+      "name": "void at::native::elementwise_kernel_manual_unroll<128, 4, at::native::gpu_kernel_impl_nocast<at::native::direct_copy_kernel_cuda(at::TensorIteratorBase&)::{lambda()#3}::operator()() const::{lambda()#7}::operator()() const::{lambda(float)#1}>(at::TensorIteratorBase&, at::native::direct_copy_kernel_cuda(at::TensorIteratorBase&)::{lambda()#3}::operator()() const::{lambda()#7}::operator()() const::{lambda(float)#1} const&)::{lambda(int, bool)#1}>(int, at::native::gpu_kernel_impl_nocast<at::native::direct_copy_kernel_cuda(at::TensorIteratorBase&)::{lambda()#3}::operator()() const::{lambda()#7}::operator()() const::{lambda(float)#1}>(at::TensorIteratorBase&, at::native::direct_copy_kernel_cuda(at::TensorIteratorBase&)::{lambda()#3}::operator()() const::{lambda()#7}::operator()() const::{lambda(float)#1} const&)::{lambda(int, bool)#1})",
+      "grid": [
+       16384,
+       1,
+       1
+      ],
+      "block": [
+       128,
+       1,
+       1
+      ],
+      "us": 14.352
+     },
+     {
+      "name": "void at::native::elementwise_kernel_manual_unroll<128, 4, at::native::gpu_kernel_impl_nocast<at::native::direct_copy_kernel_cuda(at::TensorIteratorBase&)::{lambda()#3}::operator()() const::{lambda()#7}::operator()() const::{lambda(float)#1}>(at::TensorIteratorBase&, at::native::direct_copy_kernel_cuda(at::TensorIteratorBase&)::{lambda()#3}::operator()() const::{lambda()#7}::operator()() const::{lambda(float)#1} const&)::{lambda(int, bool)#1}>(int, at::native::gpu_kernel_impl_nocast<at::native::direct_copy_kernel_cuda(at::TensorIteratorBase&)::{lambda()#3}::operator()() const::{lambda()#7}::operator()() const::{lambda(float)#1}>(at::TensorIteratorBase&, at::native::direct_copy_kernel_cuda(at::TensorIteratorBase&)::{lambda()#3}::operator()() const::{lambda()#7}::operator()() const::{lambda(float)#1} const&)::{lambda(int, bool)#1})",
+      "grid": [
+       16384,
+       1,
+       1
+      ],
+      "block": [
+       128,
+       1,
+       1
+      ],
+      "us": 17.278
+     },
+     {
+      "name": "void at::native::elementwise_kernel_manual_unroll<128, 4, at::native::gpu_kernel_impl<at::native::direct_copy_kernel_cuda(at::TensorIteratorBase&)::{lambda()#3}::operator()() const::{lambda()#7}::operator()() const::{lambda(float)#1}>(at::TensorIteratorBase&, at::native::direct_copy_kernel_cuda(at::TensorIteratorBase&)::{lambda()#3}::operator()() const::{lambda()#7}::operator()() const::{lambda(float)#1} const&)::{lambda(int, bool)#1}>(int, at::native::gpu_kernel_impl<at::native::direct_copy_kernel_cuda(at::TensorIteratorBase&)::{lambda()#3}::operator()() const::{lambda()#7}::operator()() const::{lambda(float)#1}>(at::TensorIteratorBase&, at::native::direct_copy_kernel_cuda(at::TensorIteratorBase&)::{lambda()#3}::operator()() const::{lambda()#7}::operator()() const::{lambda(float)#1} const&)::{lambda(int, bool)#1})",
+      "grid": [
+       16384,
+       1,
+       1
+      ],
+      "block": [
+       128,
+       1,
+       1
+      ],
+      "us": 30.59
+     },
+     {
+      "name": "void at::native::vectorized_elementwise_kernel<4, at::native::BinaryFunctor<float, float, float, at::native::binary_internal::MulFunctor<float> >, std::array<char*, 3ul> >(int, at::native::BinaryFunctor<float, float, float, at::native::binary_internal::MulFunctor<float> >, std::array<char*, 3ul>)",
+      "grid": [
+       2048,
+       1,
+       1
+      ],
+      "block": [
+       256,
+       1,
+       1
+      ],
+      "us": 24.575
+     },
+     {
+      "name": "Cijk_Alik_Bljk_S_B_Bias_HA_S_SAV_UserArgs_MT512x144x32_MI16x16x1_SN_LDSB0_AFC1_AFEM1_AFEM1_ASEM1_CLR1_CADS0_DTLA0_DTLB0_DTVA1_DTVB0_EPS0_FDSI0_GRPM1_GRVWA4_GRVWB2_GSUAMB_GLS0_ISA942_IU1_K1_LDSTI0_LBSPPA0_LBSPPB128_LBSPPM0_LPA0_LPB8_LPM0_LRVW4_LWPMn1_MIAV0_MIWT8_9_MO40_NTn1_NTA0_NTB0_NTC0_NTD4_NTM0_NEPBS16_NLCA2_NLCB1_ONLL1_PGR2_PLR1_PKA1_SIA3_SS1_SPO0_SRVW0_SSO0_SVW4_SK0_SKFTR0_SKXCCM0_TLDS1_ULSGRO0_USL1_UIOFGRO0_USFGROn1_VSn1_VWA4_VWB1_WSGRA0_WSGRB0_WS64_WG64_4_1",
+      "grid": [
+       233472,
+       1,
+       1
+      ],
+      "block": [
+       256,
+       1,
+       1
+      ],
+      "us": 1858.272
+     },
+     {
+      "name": "void at::native::vectorized_elementwise_kernel<4, at::native::bfloat16_copy_kernel_cuda(at::TensorIteratorBase&)::{lambda(float)#1}, std::array<char*, 2ul> >(int, at::native::bfloat16_copy_kernel_cuda(at::TensorIteratorBase&)::{lambda(float)#1}, std::array<char*, 2ul>)",
+      "grid": [
+       16384,
+       1,
+       1
+      ],
+      "block": [
+       256,
+       1,
+       1
+      ],
+      "us": 86.117
+     }
+    ],
+    "us": 2136.8298848470054,
+    "rounds_us": [
+     2134.2923482259116,
+     2136.8298848470054,
+     2146.5843200683594,
+     2136.6666158040366,
+     2138.9330546061196,
+     2133.740997314453,
+     2138.9315287272134
+    ],
+    "ratio_vs_ck_median": 6.546572142753384
+   },
+   "torch_ref_compiled": {
+    "first_call_s": 3.4802021980285645,
+    "y05": 17408.0,
+    "all_17408": true,
+    "max_abs_err": 0.0,
+    "kernels": [
+     {
+      "name": "triton_poi_fused__to_copy_mul_unsqueeze_view_0",
+      "grid": [
+       32768,
+       1,
+       1
+      ],
+      "block": [
+       256,
+       1,
+       1
+      ],
+      "us": 40.011
+     },
+     {
+      "name": "triton_poi_fused__to_copy__unsafe_view_clone_mul_permute_repeat_view_1",
+      "grid": [
+       1024,
+       1,
+       1
+      ],
+      "block": [
+       256,
+       1,
+       1
+      ],
+      "us": 12.428
+     },
+     {
+      "name": "Cijk_Alik_Bljk_S_B_Bias_HA_S_SAV_UserArgs_MT512x144x32_MI16x16x1_SN_LDSB0_AFC1_AFEM1_AFEM1_ASEM1_CLR1_CADS0_DTLA0_DTLB0_DTVA1_DTVB0_EPS0_FDSI0_GRPM1_GRVWA4_GRVWB2_GSUAMB_GLS0_ISA942_IU1_K1_LDSTI0_LBSPPA0_LBSPPB128_LBSPPM0_LPA0_LPB8_LPM0_LRVW4_LWPMn1_MIAV0_MIWT8_9_MO40_NTn1_NTA0_NTB0_NTC0_NTD4_NTM0_NEPBS16_NLCA2_NLCB1_ONLL1_PGR2_PLR1_PKA1_SIA3_SS1_SPO0_SRVW0_SSO0_SVW4_SK0_SKFTR0_SKXCCM0_TLDS1_ULSGRO0_USL1_UIOFGRO0_USFGROn1_VSn1_VWA4_VWB1_WSGRA0_WSGRB0_WS64_WG64_4_1",
+      "grid": [
+       233472,
+       1,
+       1
+      ],
+      "block": [
+       256,
+       1,
+       1
+      ],
+      "us": 1806.557
+     },
+     {
+      "name": "triton_poi_fused__to_copy_2",
+      "grid": [
+       32768,
+       1,
+       1
+      ],
+      "block": [
+       512,
+       1,
+       1
+      ],
+      "us": 87.961
+     }
+    ],
+    "us": 1945.8564758300781,
+    "rounds_us": [
+     1943.300501505534,
+     1944.0235137939453,
+     1945.6309000651042,
+     1949.0882873535156,
+     1945.8564758300781,
+     1946.7653910319011,
+     1945.8670298258464
+    ],
+    "ratio_vs_ck_median": 5.943238742251417
+   },
+   "bf16_linear": {
+    "first_call_s": 0.000644683837890625,
+    "y05": 17408.0,
+    "all_17408": true,
+    "max_abs_err": 0.0,
+    "kernels": [
+     {
+      "name": "Cijk_Alik_Bljk_BBS_BH_Bias_HA_S_SAV_UserArgs_MT256x192x64_MI16x16x1_SN_LDSB1_AFC1_AFEM1_AFEM1_ASEM1_CLR1_CADS0_DTLA0_DTLB0_DTVA0_DTVB0_EPS0_FDSI0_GRPM1_GRVWA8_GRVWB8_GSUAMBSK_GLS0_ISA942_IU1_K1_LDSTI0_LBSPPA1024_LBSPPB256_LBSPPM0_LPA16_LPB16_LPM0_LRVW8_LWPMn1_MIAV0_MIWT8_6_MO40_NTn1_NTA0_NTB0_NTC0_NTD4_NTM0_NEPBS16_NLCA1_NLCB1_ONLL1_PGR2_PLR1_PKA1_SIA3_SS1_SPO0_SRVW0_SSO0_SVW8_SK0_SKFTR0_SKXCCM0_TLDS1_ULSGRO0_USL1_UIOFGRO0_USFGROn1_VSn1_VWA8_VWB2_WSGRA0_WSGRB0_WS64_WG32_8_1",
+      "grid": [
+       352256,
+       1,
+       1
+      ],
+      "block": [
+       256,
+       1,
+       1
+      ],
+      "us": 378.27
+     }
+    ],
+    "us": 365.90490341186523,
+    "rounds_us": [
+     363.97120157877606,
+     366.1308288574219,
+     366.48629506429035,
+     365.53611755371094,
+     363.6945406595866,
+     365.90490341186523,
+     367.3669179280599
+    ],
+    "ratio_vs_ck_median": 1.1186338779309448
+   },
+   "bf16_autotune": {
+    "first_call_s": 2.236013174057007,
+    "y05": 17408.0,
+    "all_17408": true,
+    "max_abs_err": 0.0,
+    "kernels": [
+     {
+      "name": "Cijk_Alik_Bljk_BBS_BH_Bias_HA_S_SAV_UserArgs_MT256x192x64_MI16x16x1_SN_LDSB1_AFC1_AFEM1_AFEM1_ASEM1_CLR1_CADS0_DTLA0_DTLB0_DTVA0_DTVB0_EPS0_FDSI0_GRPM1_GRVWA8_GRVWB8_GSUAMBSK_GLS0_ISA942_IU1_K1_LDSTI0_LBSPPA1024_LBSPPB256_LBSPPM0_LPA16_LPB16_LPM0_LRVW8_LWPMn1_MIAV0_MIWT8_6_MO40_NTn1_NTA0_NTB0_NTC0_NTD4_NTM0_NEPBS16_NLCA1_NLCB1_ONLL1_PGR2_PLR1_PKA1_SIA3_SS1_SPO0_SRVW0_SSO0_SVW8_SK0_SKFTR0_SKXCCM0_TLDS1_ULSGRO0_USL1_UIOFGRO0_USFGROn1_VSn1_VWA8_VWB2_WSGRA0_WSGRB0_WS64_WG32_8_1",
+      "grid": [
+       352256,
+       1,
+       1
+      ],
+      "block": [
+       256,
+       1,
+       1
+      ],
+      "us": 378.189
+     }
+    ],
+    "us": 368.5644785563151,
+    "rounds_us": [
+     373.39563369750977,
+     366.8672243754069,
+     368.5644785563151,
+     368.573792775472,
+     369.59746678670246,
+     364.04062906901044,
+     368.5603777567546
+    ],
+    "ratio_vs_ck_median": 1.1244664254550996
+   }
+  }
+ }
+]

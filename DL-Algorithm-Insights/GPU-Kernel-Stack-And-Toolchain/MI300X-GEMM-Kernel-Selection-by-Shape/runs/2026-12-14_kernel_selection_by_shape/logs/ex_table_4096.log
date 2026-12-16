@@ -1,0 +1,12 @@
+bash: /opt/venv/lib/python3.12/site-packages/torch/lib/libtinfo.so.6: no version information available (required by bash)
+[aiter] import [module_aiter_core] under /sgl-workspace/aiter/aiter/jit/module_aiter_core.so
+[aiter] shape is M:4096, N:4096, K:2048, found padded_M: 4096, N:4096, K:2048 is tuned on cu_num = 304 in /work/out/tune/tuned_all.csv , kernel name is opus_gemm_gfx942_a8w8_bs_bpreshuf_sb_tailm_v16_512x128x128x128_4x2_16x16x32_1x128x128!
+[aiter] import [module_deepgemm_opus] under /sgl-workspace/aiter/aiter/jit/module_deepgemm_opus.so
+/opt/venv/lib/python3.12/site-packages/torch/profiler/profiler.py:224: UserWarning: Warning: Profiler clears events at the end of each cycle.Only events from the current cycle will be reported.To keep events across cycles, set acc_events=True.
+  _warn_once(
+[W1214 10:51:54.105526908 collection.cpp:1148] Warning: ROCTracer produced duplicate flow start: 2 (function operator())
+M=4096 N=4096 K=2048  device=AMD Instinct MI300X VF  CU=304
+xq[0,0]=240  x_scale[0,:3]=[0.004167, 0.008333, 0.0125]
+wq[0,0]=240  w_scale[0,0]=0.004167
+kernel: _Z56gemm_a8w8_blockscale_bpreshuffle_singlebuf_kernel_gfx942I51opus_gemm_a8w8_blockscale_bpreshuffle_traits_gfx942ILi512EN4opus3seqIJLi128ELi128ELi128EEEENS1_5tupleIJDB8_S5_DF16bffEEENS2_IJLi16ELi16ELi4EEEENS2_IJLi1ELi128ELi128EEEENS2_IJLi4ELi2ELi1EEEENS2_IJLi16ELi16ELi32EEEEEEv50opus_gemm_a8w8_blockscale_bpreshuffle_kargs_gfx942  grid=[32, 32, 1] block=[512, 1, 1]  74.73 us
+y[0,5]=17408  all 17408: True

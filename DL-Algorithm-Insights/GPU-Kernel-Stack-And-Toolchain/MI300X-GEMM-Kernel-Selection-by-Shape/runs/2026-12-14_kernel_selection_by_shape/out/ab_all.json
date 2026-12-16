@@ -1,0 +1,254 @@
+[
+ {
+  "tag": "all",
+  "M": 1,
+  "N": 4096,
+  "K": 2048,
+  "calls_per_graph": 30,
+  "rounds": 7,
+  "default_us": 9.158433477083841,
+  "table_us": 5.702466766039531,
+  "paired_ratio_median": 1.6051123540600991,
+  "default_rounds_us": [
+   9.504533807436625,
+   9.159766634305319,
+   9.159766634305319,
+   9.150399764378866,
+   9.158433477083841,
+   9.153099854787191,
+   9.157100319862366
+  ],
+  "table_rounds_us": [
+   7.172500093777974,
+   5.699799954891205,
+   5.707833170890808,
+   5.6997666756312055,
+   5.698466797669728,
+   5.702466766039531,
+   5.718499918778737
+  ],
+  "err_default": 0.0,
+  "err_table": 0.0,
+  "kernels_default": [
+   {
+    "name": "void ck::kernel_gemm_xdl_cshuffle_v3_multi_d_blockscale_b_preshuffle<ck::GridwiseGemmMultiD_blockscale_xdl_cshuffle_v3_b_preshuffle<ck::tensor_layout::gemm::RowMajor, ck::tensor_layout::gemm::ColumnMajor, ck::Tuple<>, ck::tensor_layout::gemm::RowMajor, ck::f8_fnuz_t, ck::f8_fnuz_t, float, float, ck::Tuple<>, std::bfloat16_t, ck::tensor_operation::element_wise::PassThrough, ck::tensor_operation::element_wise::PassThrough, ck::tensor_operation::element_wise::PassThrough, (ck::tensor_operation::device::GemmSpecialization)7, 256, 1, 128, 128, 64, 64, 128, 16, 16, 16, 16, 4, 1, ck::Sequence<8, 32, 1>, ck::Sequence<1, 0, 2>, ck::Sequence<1, 0, 2>, 2, 16, 16, false, 0, ck::Sequence<8, 32, 1>, ck::Sequence<1, 0, 2>, ck::Sequence<1, 0, 2>, 2, 16, 16, false, 0, 2, 1, ck::Sequence<1, 32, 1, 8>, ck::Sequence<8>, (ck::BlockGemmPipelineScheduler)0, (ck::BlockGemmPipelineVersion)0, ck::f8_fnuz_t, ck::f8_fnuz_t, ck::f8_fnuz_t, ck::f8_fnuz_t>, true, (ck::InMemoryDataOperationEnum)0, 2, (ck::TailNumber)1>(ck::GridwiseGemmMultiD_blockscale_xdl_cshuffle_v3_b_preshuffle<ck::tensor_layout::gemm::RowMajor, ck::tensor_layout::gemm::ColumnMajor, ck::Tuple<>, ck::tensor_layout::gemm::RowMajor, ck::f8_fnuz_t, ck::f8_fnuz_t, float, float, ck::Tuple<>, std::bfloat16_t, ck::tensor_operation::element_wise::PassThrough, ck::tensor_operation::element_wise::PassThrough, ck::tensor_operation::element_wise::PassThrough, (ck::tensor_operation::device::GemmSpecialization)7, 256, 1, 128, 128, 64, 64, 128, 16, 16, 16, 16, 4, 1, ck::Sequence<8, 32, 1>, ck::Sequence<1, 0, 2>, ck::Sequence<1, 0, 2>, 2, 16, 16, false, 0, ck::Sequence<8, 32, 1>, ck::Sequence<1, 0, 2>, ck::Sequence<1, 0, 2>, 2, 16, 16, false, 0, 2, 1, ck::Sequence<1, 32, 1, 8>, ck::Sequence<8>, (ck::BlockGemmPipelineScheduler)0, (ck::BlockGemmPipelineVersion)0, ck::f8_fnuz_t, ck::f8_fnuz_t, ck::f8_fnuz_t, ck::f8_fnuz_t>::Argument)",
+    "grid": [
+     64,
+     1,
+     1
+    ],
+    "block": [
+     256,
+     1,
+     1
+    ],
+    "us": 14.512
+   }
+  ],
+  "kernels_table": [
+   {
+    "name": "_ZN7ck_tile6kentryINS_11kernel_attrILb0EEELi2ENS_21QuantGemmMultiDKernelINS_21GemmTile1DPartitionerINS_13TileGemmShapeINS_8sequenceIJLi16ELi64ELi512EEEENS6_IJLi1ELi4ELi1EEEENS6_IJLi16ELi16ELi64EEEELb0ELb0EEEEENS_26WPABQuantBPipelineAgBgCrV2INS_28GemmQuantPipelineProblemBaseIDB8_fSE_ffSA_NS_19TileGemmQuantTraitsILb1ELb0ELb0ELb0ELb0ELb1ENS_13tensor_layout4gemm8RowMajorENSH_11ColumnMajorESI_LNS_9QuantTypeE4ESI_SJ_Lb1ELb1ELb0ELi16ELb0EEENS_15QuantGroupShapeINS6_IJLi1ELi1ELi128EEEEEENSM_INS6_IJLi1ELi128ELi128EEEEEELb1ESE_LNS_21GemmPipelineSchedulerE1ELb1ELNS_10TailNumberE1ELNS_10CastPolicyE1EEENS_33GemmWPABQuantPipelineAgBgCrPolicyEEENS_16CShuffleEpilogueINS_23CShuffleEpilogueProblemISE_SE_NS_5tupleIJEEEfDF16bS10_SI_NS_12element_wise11PassThroughELi16ELi64ELi1ELi4ELi16ELi16ELi64ELb1ELi1ELb0ELi1ELi1ELb0EvvLb0EfDF16bLb0EEEvEELSK_4ELb0EEEJNS_25QuantGemmMultiDKernelArgsILi0EEEEEENSt9enable_ifIXnt26kattr_no_packed_fp32_ops_vIT_EEvE4typeEDpT2_",
+    "grid": [
+     64,
+     1,
+     1
+    ],
+    "block": [
+     256,
+     1,
+     1
+    ],
+    "us": 10.583
+   }
+  ]
+ },
+ {
+  "tag": "all",
+  "M": 1024,
+  "N": 4096,
+  "K": 2048,
+  "calls_per_graph": 30,
+  "rounds": 7,
+  "default_us": 31.14773432413737,
+  "table_us": 23.583632707595825,
+  "paired_ratio_median": 1.320136210795798,
+  "default_rounds_us": [
+   33.51986805597941,
+   30.76683282852173,
+   35.116867224375405,
+   31.088932355244953,
+   30.93123237291972,
+   31.181132793426514,
+   31.14773432413737
+  ],
+  "table_rounds_us": [
+   25.633700688680012,
+   23.375167449315388,
+   23.89099995295207,
+   23.37113420168559,
+   23.583632707595825,
+   23.272265990575153,
+   23.5943337281545
+  ],
+  "err_default": 0.0,
+  "err_table": 0.0,
+  "kernels_default": [
+   {
+    "name": "void ck::kernel_gemm_xdl_cshuffle_v3_multi_d_blockscale_b_preshuffle<ck::GridwiseGemmMultiD_blockscale_xdl_cshuffle_v3_b_preshuffle<ck::tensor_layout::gemm::RowMajor, ck::tensor_layout::gemm::ColumnMajor, ck::Tuple<>, ck::tensor_layout::gemm::RowMajor, ck::f8_fnuz_t, ck::f8_fnuz_t, float, float, ck::Tuple<>, std::bfloat16_t, ck::tensor_operation::element_wise::PassThrough, ck::tensor_operation::element_wise::PassThrough, ck::tensor_operation::element_wise::PassThrough, (ck::tensor_operation::device::GemmSpecialization)0, 256, 1, 128, 128, 64, 64, 128, 16, 16, 16, 16, 4, 1, ck::Sequence<8, 32, 1>, ck::Sequence<1, 0, 2>, ck::Sequence<1, 0, 2>, 2, 16, 16, false, 0, ck::Sequence<8, 32, 1>, ck::Sequence<1, 0, 2>, ck::Sequence<1, 0, 2>, 2, 16, 16, false, 0, 2, 1, ck::Sequence<1, 32, 1, 8>, ck::Sequence<8>, (ck::BlockGemmPipelineScheduler)0, (ck::BlockGemmPipelineVersion)0, ck::f8_fnuz_t, ck::f8_fnuz_t, ck::f8_fnuz_t, ck::f8_fnuz_t>, true, (ck::InMemoryDataOperationEnum)0, 2, (ck::TailNumber)1>(ck::GridwiseGemmMultiD_blockscale_xdl_cshuffle_v3_b_preshuffle<ck::tensor_layout::gemm::RowMajor, ck::tensor_layout::gemm::ColumnMajor, ck::Tuple<>, ck::tensor_layout::gemm::RowMajor, ck::f8_fnuz_t, ck::f8_fnuz_t, float, float, ck::Tuple<>, std::bfloat16_t, ck::tensor_operation::element_wise::PassThrough, ck::tensor_operation::element_wise::PassThrough, ck::tensor_operation::element_wise::PassThrough, (ck::tensor_operation::device::GemmSpecialization)0, 256, 1, 128, 128, 64, 64, 128, 16, 16, 16, 16, 4, 1, ck::Sequence<8, 32, 1>, ck::Sequence<1, 0, 2>, ck::Sequence<1, 0, 2>, 2, 16, 16, false, 0, ck::Sequence<8, 32, 1>, ck::Sequence<1, 0, 2>, ck::Sequence<1, 0, 2>, 2, 16, 16, false, 0, 2, 1, ck::Sequence<1, 32, 1, 8>, ck::Sequence<8>, (ck::BlockGemmPipelineScheduler)0, (ck::BlockGemmPipelineVersion)0, ck::f8_fnuz_t, ck::f8_fnuz_t, ck::f8_fnuz_t, ck::f8_fnuz_t>::Argument)",
+    "grid": [
+     1024,
+     1,
+     1
+    ],
+    "block": [
+     256,
+     1,
+     1
+    ],
+    "us": 35.4
+   }
+  ],
+  "kernels_table": [
+   {
+    "name": "aiter::fp8gemm_bf16_blockscale_BpreShuffle_128x128",
+    "grid": [
+     32,
+     8,
+     1
+    ],
+    "block": [
+     256,
+     1,
+     1
+    ],
+    "us": 27.182
+   }
+  ]
+ },
+ {
+  "tag": "all",
+  "M": 4096,
+  "N": 4096,
+  "K": 2048,
+  "calls_per_graph": 30,
+  "rounds": 7,
+  "default_us": 100.6985346476237,
+  "table_us": 82.4057658513387,
+  "paired_ratio_median": 1.213645373553085,
+  "default_rounds_us": [
+   108.92079671223958,
+   100.6985346476237,
+   104.31756973266602,
+   99.55723285675049,
+   99.88063176472981,
+   99.85659917195638,
+   100.98586877187093
+  ],
+  "table_rounds_us": [
+   98.63379796346028,
+   86.0822359720866,
+   87.85163561503093,
+   82.0315678914388,
+   82.12243715922038,
+   81.80303573608398,
+   82.4057658513387
+  ],
+  "err_default": 0.0,
+  "err_table": 0.002348184585571289,
+  "kernels_default": [
+   {
+    "name": "void ck::kernel_gemm_xdl_cshuffle_v3_multi_d_blockscale_b_preshuffle<ck::GridwiseGemmMultiD_blockscale_xdl_cshuffle_v3_b_preshuffle<ck::tensor_layout::gemm::RowMajor, ck::tensor_layout::gemm::ColumnMajor, ck::Tuple<>, ck::tensor_layout::gemm::RowMajor, ck::f8_fnuz_t, ck::f8_fnuz_t, float, float, ck::Tuple<>, std::bfloat16_t, ck::tensor_operation::element_wise::PassThrough, ck::tensor_operation::element_wise::PassThrough, ck::tensor_operation::element_wise::PassThrough, (ck::tensor_operation::device::GemmSpecialization)0, 256, 1, 128, 128, 64, 64, 128, 16, 16, 16, 16, 4, 1, ck::Sequence<8, 32, 1>, ck::Sequence<1, 0, 2>, ck::Sequence<1, 0, 2>, 2, 16, 16, false, 0, ck::Sequence<8, 32, 1>, ck::Sequence<1, 0, 2>, ck::Sequence<1, 0, 2>, 2, 16, 16, false, 0, 2, 1, ck::Sequence<1, 32, 1, 8>, ck::Sequence<8>, (ck::BlockGemmPipelineScheduler)0, (ck::BlockGemmPipelineVersion)0, ck::f8_fnuz_t, ck::f8_fnuz_t, ck::f8_fnuz_t, ck::f8_fnuz_t>, true, (ck::InMemoryDataOperationEnum)0, 2, (ck::TailNumber)1>(ck::GridwiseGemmMultiD_blockscale_xdl_cshuffle_v3_b_preshuffle<ck::tensor_layout::gemm::RowMajor, ck::tensor_layout::gemm::ColumnMajor, ck::Tuple<>, ck::tensor_layout::gemm::RowMajor, ck::f8_fnuz_t, ck::f8_fnuz_t, float, float, ck::Tuple<>, std::bfloat16_t, ck::tensor_operation::element_wise::PassThrough, ck::tensor_operation::element_wise::PassThrough, ck::tensor_operation::element_wise::PassThrough, (ck::tensor_operation::device::GemmSpecialization)0, 256, 1, 128, 128, 64, 64, 128, 16, 16, 16, 16, 4, 1, ck::Sequence<8, 32, 1>, ck::Sequence<1, 0, 2>, ck::Sequence<1, 0, 2>, 2, 16, 16, false, 0, ck::Sequence<8, 32, 1>, ck::Sequence<1, 0, 2>, ck::Sequence<1, 0, 2>, 2, 16, 16, false, 0, 2, 1, ck::Sequence<1, 32, 1, 8>, ck::Sequence<8>, (ck::BlockGemmPipelineScheduler)0, (ck::BlockGemmPipelineVersion)0, ck::f8_fnuz_t, ck::f8_fnuz_t, ck::f8_fnuz_t, ck::f8_fnuz_t>::Argument)",
+    "grid": [
+     4096,
+     1,
+     1
+    ],
+    "block": [
+     256,
+     1,
+     1
+    ],
+    "us": 118.312
+   }
+  ],
+  "kernels_table": [
+   {
+    "name": "_Z56gemm_a8w8_blockscale_bpreshuffle_singlebuf_kernel_gfx942I51opus_gemm_a8w8_blockscale_bpreshuffle_traits_gfx942ILi512EN4opus3seqIJLi128ELi128ELi128EEEENS1_5tupleIJDB8_S5_DF16bffEEENS2_IJLi16ELi16ELi4EEEENS2_IJLi1ELi128ELi128EEEENS2_IJLi4ELi2ELi1EEEENS2_IJLi16ELi16ELi32EEEEEEv50opus_gemm_a8w8_blockscale_bpreshuffle_kargs_gfx942",
+    "grid": [
+     32,
+     32,
+     1
+    ],
+    "block": [
+     512,
+     1,
+     1
+    ],
+    "us": 95.86
+   }
+  ]
+ },
+ {
+  "tag": "all",
+  "M": 16384,
+  "N": 4096,
+  "K": 2048,
+  "calls_per_graph": 30,
+  "rounds": 7,
+  "default_us": 380.4615338643392,
+  "table_us": 301.37402216593426,
+  "paired_ratio_median": 1.2624231217077493,
+  "default_rounds_us": [
+   419.6682294209798,
+   380.9343973795573,
+   380.60299555460614,
+   377.7806917826335,
+   380.4615338643392,
+   376.3908386230469,
+   377.6830991109212
+  ],
+  "table_rounds_us": [
+   316.17196400960285,
+   307.4625651041667,
+   297.95284271240234,
+   297.49848047892254,
+   301.37402216593426,
+   303.7982940673828,
+   301.30456288655597
+  ],
+  "err_default": 0.0,
+  "err_table": 0.002747446298599243,
+  "kernels_default": [
+   {
+    "name": "void ck::kernel_gemm_xdl_cshuffle_v3_multi_d_blockscale_b_preshuffle<ck::GridwiseGemmMultiD_blockscale_xdl_cshuffle_v3_b_preshuffle<ck::tensor_layout::gemm::RowMajor, ck::tensor_layout::gemm::ColumnMajor, ck::Tuple<>, ck::tensor_layout::gemm::RowMajor, ck::f8_fnuz_t, ck::f8_fnuz_t, float, float, ck::Tuple<>, std::bfloat16_t, ck::tensor_operation::element_wise::PassThrough, ck::tensor_operation::element_wise::PassThrough, ck::tensor_operation::element_wise::PassThrough, (ck::tensor_operation::device::GemmSpecialization)0, 256, 1, 128, 128, 64, 64, 128, 16, 16, 16, 16, 4, 1, ck::Sequence<8, 32, 1>, ck::Sequence<1, 0, 2>, ck::Sequence<1, 0, 2>, 2, 16, 16, false, 0, ck::Sequence<8, 32, 1>, ck::Sequence<1, 0, 2>, ck::Sequence<1, 0, 2>, 2, 16, 16, false, 0, 2, 1, ck::Sequence<1, 32, 1, 8>, ck::Sequence<8>, (ck::BlockGemmPipelineScheduler)0, (ck::BlockGemmPipelineVersion)0, ck::f8_fnuz_t, ck::f8_fnuz_t, ck::f8_fnuz_t, ck::f8_fnuz_t>, true, (ck::InMemoryDataOperationEnum)0, 2, (ck::TailNumber)1>(ck::GridwiseGemmMultiD_blockscale_xdl_cshuffle_v3_b_preshuffle<ck::tensor_layout::gemm::RowMajor, ck::tensor_layout::gemm::ColumnMajor, ck::Tuple<>, ck::tensor_layout::gemm::RowMajor, ck::f8_fnuz_t, ck::f8_fnuz_t, float, float, ck::Tuple<>, std::bfloat16_t, ck::tensor_operation::element_wise::PassThrough, ck::tensor_operation::element_wise::PassThrough, ck::tensor_operation::element_wise::PassThrough, (ck::tensor_operation::device::GemmSpecialization)0, 256, 1, 128, 128, 64, 64, 128, 16, 16, 16, 16, 4, 1, ck::Sequence<8, 32, 1>, ck::Sequence<1, 0, 2>, ck::Sequence<1, 0, 2>, 2, 16, 16, false, 0, ck::Sequence<8, 32, 1>, ck::Sequence<1, 0, 2>, ck::Sequence<1, 0, 2>, 2, 16, 16, false, 0, 2, 1, ck::Sequence<1, 32, 1, 8>, ck::Sequence<8>, (ck::BlockGemmPipelineScheduler)0, (ck::BlockGemmPipelineVersion)0, ck::f8_fnuz_t, ck::f8_fnuz_t, ck::f8_fnuz_t, ck::f8_fnuz_t>::Argument)",
+    "grid": [
+     16384,
+     1,
+     1
+    ],
+    "block": [
+     256,
+     1,
+     1
+    ],
+    "us": 389.536
+   }
+  ],
+  "kernels_table": [
+   {
+    "name": "_Z56gemm_a8w8_blockscale_bpreshuffle_singlebuf_kernel_gfx942I51opus_gemm_a8w8_blockscale_bpreshuffle_traits_gfx942ILi512EN4opus3seqIJLi128ELi128ELi128EEEENS1_5tupleIJDB8_S5_DF16bffEEENS2_IJLi16ELi16ELi4EEEENS2_IJLi1ELi128ELi128EEEENS2_IJLi4ELi2ELi1EEEENS2_IJLi16ELi16ELi32EEEEEEv50opus_gemm_a8w8_blockscale_bpreshuffle_kargs_gfx942",
+    "grid": [
+     32,
+     128,
+     1
+    ],
+    "block": [
+     512,
+     1,
+     1
+    ],
+    "us": 318.211
+   }
+  ]
+ }
+]

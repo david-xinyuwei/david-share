@@ -1,0 +1,13 @@
+bash: /opt/venv/lib/python3.12/site-packages/torch/lib/libtinfo.so.6: no version information available (required by bash)
+[aiter] import [module_aiter_core] under /sgl-workspace/aiter/aiter/jit/module_aiter_core.so
+[aiter] shape is M:1, N:4096, K:2048, found padded_M: 1, N:4096, K:2048 is tuned on cu_num = 304 in /work/out/tune/tuned_all.csv , kernel name is a8w8_blockscale_cktile_16x64x512_1x4x1_16x16x64_intrawave_0x1x0_2!
+[aiter] import [module_gemm_a8w8_blockscale_bpreshuffle_cktile] under /sgl-workspace/aiter/aiter/jit/module_gemm_a8w8_blockscale_bpreshuffle_cktile.so
+[aiter] type hints mismatch, override to --> gemm_a8w8_blockscale_bpreshuffle_cktile(XQ: torch.Tensor, WQ: torch.Tensor, x_scale: torch.Tensor, w_scale: torch.Tensor, Out: torch.Tensor, preshuffleB: bool = True, kernelName: str = '') -> torch.Tensor
+/opt/venv/lib/python3.12/site-packages/torch/profiler/profiler.py:224: UserWarning: Warning: Profiler clears events at the end of each cycle.Only events from the current cycle will be reported.To keep events across cycles, set acc_events=True.
+  _warn_once(
+[W1214 10:51:44.837550949 collection.cpp:1148] Warning: ROCTracer produced duplicate flow start: 2 (function operator())
+M=1 N=4096 K=2048  device=AMD Instinct MI300X VF  CU=304
+xq[0,0]=240  x_scale[0,:3]=[0.004167, 0.008333, 0.0125]
+wq[0,0]=240  w_scale[0,0]=0.004167
+kernel: _ZN7ck_tile6kentryINS_11kernel_attrILb0EEELi2ENS_21QuantGemmMultiDKernelINS_21GemmTile1DPartitionerINS_13TileGemmShapeINS_8sequenceIJLi16ELi64ELi512EEEENS6_IJLi1ELi4ELi1EEEENS6_IJLi16ELi16ELi64EEEELb0ELb0EEEEENS_26WPABQuantBPipelineAgBgCrV2INS_28GemmQuantPipelineProblemBaseIDB8_fSE_ffSA_NS_19TileGemmQuantTraitsILb1ELb0ELb0ELb0ELb0ELb1ENS_13tensor_layout4gemm8RowMajorENSH_11ColumnMajorESI_LNS_9QuantTypeE4ESI_SJ_Lb1ELb1ELb0ELi16ELb0EEENS_15QuantGroupShapeINS6_IJLi1ELi1ELi128EEEEEENSM_INS6_IJLi1ELi128ELi128EEEEEELb1ESE_LNS_21GemmPipelineSchedulerE1ELb1ELNS_10TailNumberE1ELNS_10CastPolicyE1EEENS_33GemmWPABQuantPipelineAgBgCrPolicyEEENS_16CShuffleEpilogueINS_23CShuffleEpilogueProblemISE_SE_NS_5tupleIJEEEfDF16bS10_SI_NS_12element_wise11PassThroughELi16ELi64ELi1ELi4ELi16ELi16ELi64ELb1ELi1ELb0ELi1ELi1ELb0EvvLb0EfDF16bLb0EEEvEELSK_4ELb0EEEJNS_25QuantGemmMultiDKernelArgsILi0EEEEEENSt9enable_ifIXnt26kattr_no_packed_fp32_ops_vIT_EEvE4typeEDpT2_  grid=[64, 1, 1] block=[256, 1, 1]  9.94 us
+y[0,5]=17408  all 17408: True

@@ -1,0 +1,3 @@
+python 3.12.3 torch 2.11.0+rocm7.2 hip 7.2.26015
+devices 1 name AMD Instinct MI300X VF CU 304 arch gfx942:sramecc+:xnack-
+fp8 torch.float8_e4m3fnuz max 240.0

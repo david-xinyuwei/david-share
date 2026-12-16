@@ -1,0 +1,5 @@
+[aiter] import [module_aiter_core] under /sgl-workspace/aiter/aiter/jit/module_aiter_core.so
+[aiter] [pid=1653 pname=MainProcess] start build [module_gemm_a8w8_blockscale_bpreshuffle_cktile_tune] under /sgl-workspace/aiter/aiter/jit/build/module_gemm_a8w8_blockscale_bpreshuffle_cktile_tune
+[aiter] Current hipcc not support: -mllvm -amdgpu-coerce-illegal-types=1, skip it.
+[aiter] [pid=1653 pname=MainProcess] [32mfinish build [module_gemm_a8w8_blockscale_bpreshuffle_cktile_tune], cost 402.3s [0m
+PREBUILD_DONE module_gemm_a8w8_blockscale_bpreshuffle_cktile_tune 402.3s

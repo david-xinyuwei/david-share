@@ -1,0 +1,16 @@
+bash: /opt/venv/lib/python3.12/site-packages/torch/lib/libtinfo.so.6: no version information available (required by bash)
+bash: /opt/venv/lib/python3.12/site-packages/torch/lib/libtinfo.so.6: no version information available (required by bash)
+env: SGLANG_USE_AITER=1 AITER_CONFIG_GEMM_A8W8_BLOCKSCALE_BPRESHUFFLE= AITER_LOG_TUNED_CONFIG=
+launch: python3 -m sglang.launch_server --model-path /work/models/Qwen3-1.7B-FP8 --host 127.0.0.1 --port 30000 --log-level info --disable-radix-cache --mem-fraction-static 0.5 --fp8-gemm-backend triton
+health ok=1 after 270s
+[triton] 'The capital of France is' -> ' Paris. The capital of the United States is Washington, D.C. The capital of the United Kingdom is London. The capital of the Netherlands is Amsterdam. The capital of the Philippines is Manila. The capital of the Russian Federation is Moscow. The capital of the United Kingdom is London. The capital of the United States is'
+[triton] '用一句话解释什么是矩阵乘法：' -> ' 矩阵乘法是将两个矩阵的行与列进行对应相乘，然后将结果相加，得到一个新的矩阵。  这句话对吗？  有没有更简洁的表达方式？\n\n这句话是否正确？ 有没有更简洁的表达方式？\n\n这句话是否正确？ 有没有更'
+[triton] 'def fibonacci(n):' -> '\n    if n <= 0:\n        return []\n    elif n == 1:\n        return [0]\n    elif n == 2:\n        return [0, 1]\n    else:\n        fib = [0, 1]\n        for i in range(2, n):\n            fib.append(f'
+[triton] prefill prompt_tokens=1024
+[triton] decode completion_tokens=257
+[triton] prefill 1024 tokens: median 33.65 ms  runs [34.07, 33.71, 33.31, 33.61, 33.65]
+[triton] decode: 5.126 ms/token  (257 tokens median 1346.1 ms, 1 token median 33.8 ms)
+[triton] profile failed: HTTPError: HTTP Error 403: Forbidden
+E2E_CLIENT_DONE triton
+aiter lookups: found 0  not found 0
+e2e_server.sh: line 24: 10190 Killed                  setsid python3 -m sglang.launch_server "${ARGS[@]}" "$@" > "/work/logs/e2e_${TAG}_server.log" 2>&1

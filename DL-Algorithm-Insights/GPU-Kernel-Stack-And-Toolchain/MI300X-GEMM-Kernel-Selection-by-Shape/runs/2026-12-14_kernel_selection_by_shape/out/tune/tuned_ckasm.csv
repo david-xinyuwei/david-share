@@ -1,0 +1,5 @@
+gfx,cu_num,M,N,K,libtype,kernelId,splitK,us,kernelName,tflops,bw,errRatio
+gfx942,304,1,4096,2048,ck,7,0,7.5568,a8w8_blockscale_bpreshuffle_1x128x128_256x16x64x256_16x16_16x16_16x16x1_16x16x1_1x16x1x16_4_1x1_intrawave_v1,2.22,1111.43,0.0
+gfx942,304,1024,4096,2048,asm,30,1,27.6102,_ZN5aiter43fp8gemm_bf16_blockscale_BpreShuffle_128x128E,622.23,683.6,0.0
+gfx942,304,4096,4096,2048,ck,13,0,93.2433,a8w8_blockscale_bpreshuffle_1x128x128_256x64x256x128_16x16_16x16_8x32x1_8x32x1_1x32x1x8_8_2x1_intrawave_v1,736.99,539.79,0.0
+gfx942,304,16384,4096,2048,ck,14,0,330.009,a8w8_blockscale_bpreshuffle_1x128x128_256x64x128x128_16x16_16x16_8x32x1_8x32x1_1x32x1x8_8_2x1_intrawave_v1,832.94,533.81,0.0

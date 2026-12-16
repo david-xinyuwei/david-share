@@ -1,0 +1,12 @@
+bash: /opt/venv/lib/python3.12/site-packages/torch/lib/libtinfo.so.6: no version information available (required by bash)
+[aiter] import [module_aiter_core] under /sgl-workspace/aiter/aiter/jit/module_aiter_core.so
+[aiter] shape is M:1024, N:4096, K:2048, found padded_M: 1024, N:4096, K:2048 is tuned on cu_num = 304 in /work/out/tune/tuned_all.csv , kernel name is _ZN5aiter43fp8gemm_bf16_blockscale_BpreShuffle_128x128E!
+[aiter] LoadKernel: _ZN5aiter43fp8gemm_bf16_blockscale_BpreShuffle_128x128E hsaco: /sgl-workspace/aiter/hsa//gfx942/fp8gemm_blockscale/fp8gemm_bf16_blockscale_BpreShuffle_128x128.co
+/opt/venv/lib/python3.12/site-packages/torch/profiler/profiler.py:224: UserWarning: Warning: Profiler clears events at the end of each cycle.Only events from the current cycle will be reported.To keep events across cycles, set acc_events=True.
+  _warn_once(
+[W1214 10:51:49.920740736 collection.cpp:1148] Warning: ROCTracer produced duplicate flow start: 3 (function operator())
+M=1024 N=4096 K=2048  device=AMD Instinct MI300X VF  CU=304
+xq[0,0]=240  x_scale[0,:3]=[0.004167, 0.008333, 0.0125]
+wq[0,0]=240  w_scale[0,0]=0.004167
+kernel: aiter::fp8gemm_bf16_blockscale_BpreShuffle_128x128  grid=[32, 8, 1] block=[256, 1, 1]  21.93 us
+y[0,5]=17408  all 17408: True

@@ -1,0 +1,4 @@
+python 3.12.3 torch 2.11.0+rocm7.2 hip 7.2.26015 triton 3.7.0
+devices 1 name AMD Instinct MI300X VF CU 304 arch gfx942:sramecc+:xnack-
+L2_cache_size 4194304 total_memory_GiB 191.5
+fp8 torch.float8_e4m3fnuz max 240.0

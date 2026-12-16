@@ -1,0 +1,2 @@
+09497204a230a265b419f27965563ed5325c9562
+2026-11-21 23:55:53 +0800 [HIP] fused_qk_rope_concat_and_cache_mla: cut decode latency on gfx1250 (#7739)

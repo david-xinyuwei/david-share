@@ -1,0 +1,6 @@
+flag ok --fp8-gemm-backend
+flag ok --disable-radix-cache
+flag ok --mem-fraction-static
+flag ok --cuda-graph-max-bs
+flag ok --log-level
+flag ok --model-path

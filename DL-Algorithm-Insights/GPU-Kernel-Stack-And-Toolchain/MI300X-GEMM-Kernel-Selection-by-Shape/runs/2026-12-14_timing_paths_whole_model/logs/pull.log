@@ -1,0 +1,135 @@
+v1.0.0-rocm724-mi30x-20261213: Pulling from lmsysorg/sglang-rocm
+4442b2c3a978: Pulling fs layer
+23faaa4f1ad7: Pulling fs layer
+ce26bb98e42f: Pulling fs layer
+b40150c1c271: Pulling fs layer
+4f4fb700ef54: Pulling fs layer
+fa90adacc54d: Pulling fs layer
+576826c4d032: Pulling fs layer
+4f4fb700ef54: Pulling fs layer
+e58409e4b6ca: Pulling fs layer
+e061e20de7b6: Pulling fs layer
+e6effa9384af: Pulling fs layer
+4f4fb700ef54: Pulling fs layer
+dd9255a7747c: Pulling fs layer
+fc0ba20252e2: Pulling fs layer
+797702a95a82: Pulling fs layer
+4c3dcc7ccc4a: Pulling fs layer
+4f4fb700ef54: Pulling fs layer
+786c44e08c86: Pulling fs layer
+eeda85af75da: Pulling fs layer
+dc4694013097: Pulling fs layer
+72f33eaa92dd: Pulling fs layer
+4f4fb700ef54: Pulling fs layer
+918ee27cc062: Pulling fs layer
+d67f2248f558: Pulling fs layer
+4f4fb700ef54: Pulling fs layer
+e66dd690bc58: Pulling fs layer
+c315ffbf824b: Pulling fs layer
+4f4fb700ef54: Pulling fs layer
+df9062f593b9: Pulling fs layer
+1b0b87ddda97: Pulling fs layer
+17c1f88f0105: Pulling fs layer
+4f4fb700ef54: Pulling fs layer
+4f4fb700ef54: Pulling fs layer
+4f4fb700ef54: Pulling fs layer
+e78313f6fdc8: Pulling fs layer
+4f4fb700ef54: Pulling fs layer
+2f27a4f410d6: Pulling fs layer
+b2b1127c375d: Pulling fs layer
+2351a9718640: Pulling fs layer
+831d956c2c26: Pulling fs layer
+2de2cc7b88c1: Pulling fs layer
+e081b8a2b165: Pulling fs layer
+7503beda6bc9: Pulling fs layer
+2ccb35fa4aad: Pulling fs layer
+4f4fb700ef54: Pulling fs layer
+a9410052ab61: Pulling fs layer
+c3e0102a1c06: Pulling fs layer
+c49b5a0442ea: Pulling fs layer
+d57818951b3a: Pulling fs layer
+21fd461f908d: Pulling fs layer
+4f4fb700ef54: Pulling fs layer
+ce26bb98e42f: Download complete
+4c3dcc7ccc4a: Download complete
+23faaa4f1ad7: Download complete
+fc0ba20252e2: Download complete
+786c44e08c86: Download complete
+4f4fb700ef54: Download complete
+797702a95a82: Download complete
+eeda85af75da: Download complete
+b40150c1c271: Download complete
+fa90adacc54d: Download complete
+72f33eaa92dd: Download complete
+576826c4d032: Download complete
+e061e20de7b6: Download complete
+dd9255a7747c: Download complete
+e58409e4b6ca: Download complete
+e6effa9384af: Download complete
+e66dd690bc58: Download complete
+c315ffbf824b: Download complete
+df9062f593b9: Download complete
+d67f2248f558: Download complete
+dc4694013097: Download complete
+1b0b87ddda97: Download complete
+e78313f6fdc8: Download complete
+17c1f88f0105: Download complete
+7503beda6bc9: Download complete
+a9410052ab61: Download complete
+2351a9718640: Download complete
+831d956c2c26: Download complete
+c49b5a0442ea: Download complete
+2f27a4f410d6: Download complete
+2de2cc7b88c1: Download complete
+e081b8a2b165: Download complete
+c3e0102a1c06: Download complete
+4442b2c3a978: Download complete
+b2b1127c375d: Download complete
+918ee27cc062: Download complete
+44136fa355b3: Download complete
+2ccb35fa4aad: Download complete
+6cdea0fc0a1d: Download complete
+b40150c1c271: Pull complete
+576826c4d032: Pull complete
+21fd461f908d: Download complete
+d57818951b3a: Download complete
+72f33eaa92dd: Pull complete
+2de2cc7b88c1: Pull complete
+e061e20de7b6: Pull complete
+4442b2c3a978: Pull complete
+797702a95a82: Pull complete
+dd9255a7747c: Pull complete
+df9062f593b9: Pull complete
+1b0b87ddda97: Pull complete
+7503beda6bc9: Pull complete
+2351a9718640: Pull complete
+23faaa4f1ad7: Pull complete
+4f4fb700ef54: Pull complete
+4c3dcc7ccc4a: Pull complete
+918ee27cc062: Pull complete
+e58409e4b6ca: Pull complete
+c3e0102a1c06: Pull complete
+ce26bb98e42f: Pull complete
+2f27a4f410d6: Pull complete
+fa90adacc54d: Pull complete
+17c1f88f0105: Pull complete
+e6effa9384af: Pull complete
+fc0ba20252e2: Pull complete
+d67f2248f558: Pull complete
+e66dd690bc58: Pull complete
+dc4694013097: Pull complete
+e081b8a2b165: Pull complete
+b2b1127c375d: Pull complete
+e78313f6fdc8: Pull complete
+831d956c2c26: Pull complete
+d57818951b3a: Pull complete
+c315ffbf824b: Pull complete
+c49b5a0442ea: Pull complete
+2ccb35fa4aad: Pull complete
+eeda85af75da: Pull complete
+a9410052ab61: Pull complete
+786c44e08c86: Pull complete
+21fd461f908d: Pull complete
+Digest: sha256:44fdf7c5890b946786ed00b5647d190a28131f58296e02ee983e103b5f2d7b89
+Status: Downloaded newer image for lmsysorg/sglang-rocm:v1.0.0-rocm724-mi30x-20261213
+docker.io/lmsysorg/sglang-rocm:v1.0.0-rocm724-mi30x-20261213

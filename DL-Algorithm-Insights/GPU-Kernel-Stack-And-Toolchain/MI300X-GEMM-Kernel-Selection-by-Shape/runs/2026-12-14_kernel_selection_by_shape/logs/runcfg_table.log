@@ -1,0 +1,65 @@
+bash: /opt/venv/lib/python3.12/site-packages/torch/lib/libtinfo.so.6: no version information available (required by bash)
+[aiter] import [module_aiter_core] under /sgl-workspace/aiter/aiter/jit/module_aiter_core.so
+      gfx  cu_num      M  ...  tflops       bw errRatio
+0  gfx942     304      1  ...    2.37  1186.45   0.0000
+1  gfx942     304   1024  ...  622.23   683.60   0.0000
+2  gfx942     304   4096  ...  764.09   559.64   0.0021
+3  gfx942     304  16384  ...  861.56   552.15   0.0028
+
+[4 rows x 13 columns]
+=== Running production operator benchmark (tuned) ===
+[aiter] Setting AITER_CONFIG_GEMM_A8W8_BLOCKSCALE_BPRESHUFFLE=/work/out/tune/tuned_all.csv for benchmark
+[aiter] [pid=8050 pname=MainProcess] start build [module_gemm_a8w8_blockscale_bpreshuffle_cktile] under /sgl-workspace/aiter/aiter/jit/build/module_gemm_a8w8_blockscale_bpreshuffle_cktile
+[aiter] Current hipcc not support: -mllvm -amdgpu-coerce-illegal-types=1, skip it.
+[aiter] [pid=8050 pname=MainProcess] [32mfinish build [module_gemm_a8w8_blockscale_bpreshuffle_cktile], cost 401.3s [0m
+[aiter] import [module_gemm_a8w8_blockscale_bpreshuffle_cktile] under /sgl-workspace/aiter/aiter/jit/module_gemm_a8w8_blockscale_bpreshuffle_cktile.so
+[aiter] import [module_aiter_core] under /sgl-workspace/aiter/aiter/jit/module_aiter_core.so
+[aiter] type hints mismatch, override to --> gemm_a8w8_blockscale_bpreshuffle_cktile(XQ: torch.Tensor, WQ: torch.Tensor, x_scale: torch.Tensor, w_scale: torch.Tensor, Out: torch.Tensor, preshuffleB: bool = True, kernelName: str = '') -> torch.Tensor
+/opt/venv/lib/python3.12/site-packages/torch/profiler/profiler.py:224: UserWarning: Warning: Profiler clears events at the end of each cycle.Only events from the current cycle will be reported.To keep events across cycles, set acc_events=True.
+  _warn_once(
+[W1214 10:59:14.640937064 collection.cpp:1148] Warning: ROCTracer produced duplicate flow start: 2 (function operator())
+[aiter] run_config (1, 4096, 2048)[checkAllclose atol=0.01 rtol=0.01 [32mpassed~[0m]
+[aiter] LoadKernel: _ZN5aiter43fp8gemm_bf16_blockscale_BpreShuffle_128x128E hsaco: /sgl-workspace/aiter/hsa//gfx942/fp8gemm_blockscale/fp8gemm_bf16_blockscale_BpreShuffle_128x128.co
+[aiter] run_config (1024, 4096, 2048)[checkAllclose atol=0.01 rtol=0.01 [32mpassed~[0m]
+[aiter] merge tuned file under model_configs/ and configs/ /sgl-workspace/aiter/aiter/configs/a8w8_blockscale_mxscale_bpreshuffle_tuned_gemm.csv:/sgl-workspace/aiter/aiter/configs/model_configs/minimax_m3_a8w8_blockscale_mxscale_bpreshuffle_tuned_gemm.csv:/sgl-workspace/aiter/aiter/configs/model_configs/dsv41_a8w8_blockscale_mxscale_bpreshuffle_tuned_gemm.csv:/sgl-workspace/aiter/aiter/configs/model_configs/kimik3_a8w8_blockscale_mxscale_bpreshuffle_tuned_gemm.csv:/sgl-workspace/aiter/aiter/configs/model_configs/dsv4_a8w8_blockscale_mxscale_bpreshuffle_tuned_gemm.csv
+[aiter] [pid=8050 pname=MainProcess] start build [module_deepgemm_opus] under /sgl-workspace/aiter/aiter/jit/build/module_deepgemm_opus
+[opus gen_instances] targets=[('gfx942', 80), ('gfx942', 228), ('gfx942', 304)], routes=60, symbols=22
+  opus_gemm_gfx942_512x128x128x64_2x4_16x16x16_0x0x0: E=(2,1,4)  VGPR~144  AGPR=32  LDS=32KiB  K>=128
+  opus_gemm_gfx942_p1_256x64x64x64_2x2_16x16x16_0x0x0: E=(1,1,4)  VGPR~128  AGPR=16  LDS=16KiB  K>=128
+  opus_gemm_gfx942_p1_bk128_256x64x64x128_2x2_16x16x16_0x0x0: E=(1,1,8)  VGPR~176  AGPR=16  LDS=32KiB  K>=256
+  opus_gemm_gfx942_quad_mfma32_256x256x256x32_2x2_32x32x8_0x0x0: E=(2,2,4)  VGPR~176  AGPR=256  LDS=32KiB  K>=64
+  opus_gemm_gfx942_splitk_legacy_512x128x128x64_2x4_16x16x16_0x0x0: E=(2,1,4)  VGPR~144  AGPR=32  LDS=32KiB  K>=128
+  opus_gemm_gfx942_splitk_p1_256x64x64x64_2x2_16x16x16_0x0x0: E=(1,1,4)  VGPR~128  AGPR=16  LDS=16KiB  K>=128
+  opus_gemm_gfx942_splitk_p1_bk128_256x64x64x128_2x2_16x16x16_0x0x0: E=(1,1,8)  VGPR~176  AGPR=16  LDS=32KiB  K>=256
+  opus_gemm_gfx942_splitk_em3en4_lds1_pgr2_256x128x96x128_2x2_16x16x16_0x0x0: E=(3,4,8)  VGPR~432  AGPR=192  LDS=63KiB  K>=256
+  opus_gemm_gfx942_splitk_legacy_512x64x128x64_2x4_16x16x16_0x0x0: E=(1,1,4)  VGPR~128  AGPR=16  LDS=24KiB  K>=128
+  opus_gemm_gfx942_splitk_legacy_bf16ws_512x128x128x64_2x4_16x16x16_0x0x0: E=(2,1,4)  VGPR~144  AGPR=32  LDS=32KiB  K>=128
+  opus_gemm_gfx942_splitk_p1_bk128_bf16ws_256x64x64x128_2x2_16x16x16_0x0x0: E=(1,1,8)  VGPR~176  AGPR=16  LDS=32KiB  K>=256
+  opus_gemm_gfx942_splitk_quad_mfma32_bf16ws_256x256x256x32_2x2_32x32x8_6x0x0: E=(2,2,4)  VGPR~176  AGPR=256  LDS=32KiB  K>=64
+  opus_gemm_gfx942_wkc_512x16x16x64_1x1_16x16x16_0x0x0: E=(1,1,4)  VGPR~128  AGPR=16  LDS=42KiB  K>=512
+  opus_gemm_gfx942_wkc_512x16x32x32_1x1_16x16x16_0x0x0: E=(1,2,2)  VGPR~120  AGPR=32  LDS=43KiB  K>=256
+  opus_gemm_gfx942_wkc_512x32x16x64_1x1_16x16x16_0x0x0: E=(2,1,4)  VGPR~144  AGPR=32  LDS=51KiB  K>=512
+  opus_gemm_gfx942_wkc_256x32x32x64_1x1_16x16x16_0x0x0: E=(2,2,4)  VGPR~176  AGPR=64  LDS=50KiB  K>=256
+  opus_gemm_gfx942_wkc_512x16x32x64_1x1_16x16x16_0x0x0: E=(1,2,4)  VGPR~160  AGPR=32  LDS=51KiB  K>=512
+  opus_gemm_gfx942_wkc_accum_256x16x16x64_1x1_16x16x16_0x0x0: E=(1,1,4)  VGPR~128  AGPR=16  LDS=21KiB  K>=256
+  opus_gemm_gfx942_wkc_accum_512x16x32x32_1x1_16x16x16_0x0x0: E=(1,2,2)  VGPR~120  AGPR=32  LDS=43KiB  K>=256
+  opus_gemm_gfx942_wkc_accum_512x32x16x64_1x1_16x16x16_0x0x0: E=(2,1,4)  VGPR~144  AGPR=32  LDS=51KiB  K>=512
+  opus_gemm_gfx942_wkc_accum_256x32x32x64_1x1_16x16x16_0x0x0: E=(2,2,4)  VGPR~176  AGPR=64  LDS=50KiB  K>=256
+  opus_gemm_gfx942_a8w8_bs_bpreshuf_sb_tailm_v16_512x128x128x128_4x2_16x16x32_1x128x128: E=(1,2,4)  AGPR=32  LDS=32KiB  K>=256
+[aiter] [pid=8050 pname=MainProcess] [32mfinish build [module_deepgemm_opus], cost 9.5s [0m
+[aiter] import [module_deepgemm_opus] under /sgl-workspace/aiter/aiter/jit/module_deepgemm_opus.so
+[aiter] run_config (4096, 4096, 2048)[checkAllclose atol=0.01 rtol=0.01 [33mwarning![0m] a and b results are not all close
+[aiter] -->max abs delta:0.109375, delta details: 0.2% (37245 of 16777216) elements
+[aiter] run_config (16384, 4096, 2048)[checkAllclose atol=0.01 rtol=0.01 [33mwarning![0m] a and b results are not all close
+[aiter] -->max abs delta:0.1171875, delta details: 0.3% (186987 of 67108864) elements
+============= Benchmark (tuned) Benchmark Results =============
+Shape                                    |    E2E(us) |   Status
+----------------------------------------------------------------
+(1, 4096, 2048)                          |       7.77 |       OK
+keys: gfx=gfx942, cu_num=304, M=1, N=4096, K=2048
+(1024, 4096, 2048)                       |      28.33 |       OK
+keys: gfx=gfx942, cu_num=304, M=1024, N=4096, K=2048
+(4096, 4096, 2048)                       |      93.04 |       OK
+keys: gfx=gfx942, cu_num=304, M=4096, N=4096, K=2048
+(16384, 4096, 2048)                      |     321.33 |       OK
+keys: gfx=gfx942, cu_num=304, M=16384, N=4096, K=2048

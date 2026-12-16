@@ -1,0 +1,56 @@
+bash: /opt/venv/lib/python3.12/site-packages/torch/lib/libtinfo.so.6: no version information available (required by bash)
+bash: /opt/venv/lib/python3.12/site-packages/torch/lib/libtinfo.so.6: no version information available (required by bash)
+env: SGLANG_USE_AITER=1 AITER_CONFIG_GEMM_A8W8_BLOCKSCALE_BPRESHUFFLE=/work/out/tune/tuned_model.csv AITER_LOG_TUNED_CONFIG=1
+launch: python3 -m sglang.launch_server --model-path /work/models/Qwen3-1.7B-FP8 --host 127.0.0.1 --port 30000 --log-level info --disable-radix-cache --mem-fraction-static 0.5 
+health ok=1 after 42s
+[aiter_table_fix] 'The capital of France is' -> " Paris. The capital of the United States is Washington, D.C. The capital of the United Kingdom is London. The capital of the Russian Federation is Moscow. The capital of the People's Republic of China is Beijing. The capital of the Republic of China is Taipei. The capital of the Republic of Korea is Seoul."
+[aiter_table_fix] '用一句话解释什么是矩阵乘法：' -> ' 矩阵乘法是将两个矩阵的行与列进行对应相乘，然后将结果相加，得到一个新的矩阵。  这句话对吗？  有没有更简洁的表达方式？\n\n这句话是否正确？有没有更简洁的表达方式？\n\n有没有更简洁的表达方式？\n\n有没有'
+[aiter_table_fix] 'def fibonacci(n):' -> '\n    if n <= 0:\n        return []\n    elif n == 1:\n        return [0]\n    elif n == 2:\n        return [0, 1]\n    else:\n        fib = [0, 1]\n        for i in range(2, n):\n            fib.append(f'
+[aiter_table_fix] prefill prompt_tokens=1024
+[aiter_table_fix] decode completion_tokens=257
+[aiter_table_fix] prefill 1024 tokens: median 36.06 ms  runs [36.12, 35.54, 35.43, 36.11, 36.06]
+[aiter_table_fix] decode: 1.953 ms/token  (257 tokens median 530.9 ms, 1 token median 31.0 ms)
+[aiter_table_fix] profile failed: HTTPError: HTTP Error 403: Forbidden
+E2E_CLIENT_DONE aiter_table_fix
+aiter lookups: found 8  not found 212
+      1 shape is M:1, N:12288, K:2048, found padded_M: 1, N:12288, K:2048 is tuned on cu_num = 304 , kernel name is a8w8_blockscale_bpreshuffle_1x128x128_256x16x64x256_16x16_16x16_16x16x1_16x16x1_1x16x1x16_4_1x1_intrawave_v1
+      1 shape is M:1, N:2048, K:2048, found padded_M: 1, N:2048, K:2048 is tuned on cu_num = 304 , kernel name is _ZN5aiter42fp8gemm_bf16_blockscale_BpreShuffle_32x128E
+      1 shape is M:1, N:2048, K:6144, found padded_M: 1, N:2048, K:6144 is tuned on cu_num = 304 , kernel name is _ZN5aiter42fp8gemm_bf16_blockscale_BpreShuffle_32x128E
+      1 shape is M:1, N:4096, K:2048, found padded_M: 1, N:4096, K:2048 is tuned on cu_num = 304 , kernel name is a8w8_blockscale_bpreshuffle_1x128x128_256x16x64x256_16x16_16x16_16x16x1_16x16x1_1x16x1x16_4_1x1_intrawave_v1
+      1 shape is M:1024, N:12288, K:2048, found padded_M: 1024, N:12288, K:2048 is tuned on cu_num = 304 , kernel name is a8w8_blockscale_bpreshuffle_1x128x128_256x64x128x128_16x16_16x16_8x32x1_8x32x1_1x32x1x8_8_2x1_intrawave_v1
+      1 shape is M:1024, N:2048, K:2048, found padded_M: 1024, N:2048, K:2048 is tuned on cu_num = 304 , kernel name is _ZN5aiter42fp8gemm_bf16_blockscale_BpreShuffle_80x128E
+      1 shape is M:1024, N:2048, K:6144, found padded_M: 1024, N:2048, K:6144 is tuned on cu_num = 304 , kernel name is _ZN5aiter42fp8gemm_bf16_blockscale_BpreShuffle_64x128E
+      1 shape is M:1024, N:4096, K:2048, found padded_M: 1024, N:4096, K:2048 is tuned on cu_num = 304 , kernel name is _ZN5aiter43fp8gemm_bf16_blockscale_BpreShuffle_128x128E
+      1 shape is M:104, N:12288, K:2048, not found tuned config will use default config
+      1 shape is M:104, N:2048, K:2048, not found tuned config will use default config
+      1 shape is M:104, N:2048, K:6144, not found tuned config will use default config
+      1 shape is M:104, N:4096, K:2048, not found tuned config will use default config
+      1 shape is M:112, N:12288, K:2048, not found tuned config will use default config
+      1 shape is M:112, N:2048, K:2048, not found tuned config will use default config
+      1 shape is M:112, N:2048, K:6144, not found tuned config will use default config
+      1 shape is M:112, N:4096, K:2048, not found tuned config will use default config
+      1 shape is M:12, N:12288, K:2048, not found tuned config will use default config
+      1 shape is M:12, N:2048, K:2048, not found tuned config will use default config
+      1 shape is M:12, N:2048, K:6144, not found tuned config will use default config
+      1 shape is M:12, N:4096, K:2048, not found tuned config will use default config
+      1 shape is M:120, N:12288, K:2048, not found tuned config will use default config
+      1 shape is M:120, N:2048, K:2048, not found tuned config will use default config
+      1 shape is M:120, N:2048, K:6144, not found tuned config will use default config
+      1 shape is M:120, N:4096, K:2048, not found tuned config will use default config
+      1 shape is M:128, N:12288, K:2048, not found tuned config will use default config
+      1 shape is M:128, N:2048, K:2048, not found tuned config will use default config
+      1 shape is M:128, N:2048, K:6144, not found tuned config will use default config
+      1 shape is M:128, N:4096, K:2048, not found tuned config will use default config
+      1 shape is M:136, N:12288, K:2048, not found tuned config will use default config
+      1 shape is M:136, N:2048, K:2048, not found tuned config will use default config
+      1 shape is M:136, N:2048, K:6144, not found tuned config will use default config
+      1 shape is M:136, N:4096, K:2048, not found tuned config will use default config
+      1 shape is M:144, N:12288, K:2048, not found tuned config will use default config
+      1 shape is M:144, N:2048, K:2048, not found tuned config will use default config
+      1 shape is M:144, N:2048, K:6144, not found tuned config will use default config
+      1 shape is M:144, N:4096, K:2048, not found tuned config will use default config
+      1 shape is M:152, N:12288, K:2048, not found tuned config will use default config
+      1 shape is M:152, N:2048, K:2048, not found tuned config will use default config
+      1 shape is M:152, N:2048, K:6144, not found tuned config will use default config
+      1 shape is M:152, N:4096, K:2048, not found tuned config will use default config
+e2e_server.sh: line 24: 20599 Killed                  setsid python3 -m sglang.launch_server "${ARGS[@]}" "$@" > "/work/logs/e2e_${TAG}_server.log" 2>&1

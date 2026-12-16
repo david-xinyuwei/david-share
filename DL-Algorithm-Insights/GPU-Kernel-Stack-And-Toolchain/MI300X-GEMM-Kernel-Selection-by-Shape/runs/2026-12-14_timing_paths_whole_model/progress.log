@@ -1,0 +1,60 @@
+2026-12-14T14:31:18Z START host=mi300x-vm image=lmsysorg/sglang-rocm:v1.0.0-rocm724-mi30x-20261213 resume=
+2026-12-14T14:33:59Z STEP wait_gpus rc=0 161.4s
+2026-12-14T14:34:02Z STEP host_env rc=0 2.8s
+2026-12-14T14:38:31Z STEP pull rc=0 269.0s
+2026-12-14T14:38:34Z STEP container rc=0 3.0s
+2026-12-14T14:38:49Z STEP cenv rc=0 15.2s
+2026-12-14T14:38:49Z model download started in the background
+2026-12-14T14:40:09Z STEP prebuild_ck rc=0 79.2s
+2026-12-14T14:46:59Z STEP prebuild_cktile rc=0 410.6s
+2026-12-14T14:47:16Z STEP timing_methods rc=0 16.3s
+2026-12-14T14:47:50Z STEP torch_paths rc=0 34.5s
+2026-12-14T14:50:03Z STEP tune_model rc=0 133.4s
+2026-12-14T14:50:09Z STEP table_check rc=1 5.1s
+2026-12-14T14:50:09Z STEP model_wait rc=0 0.0s
+2026-12-14T14:50:24Z STEP e2e_aiter_default rc=1 15.2s
+2026-12-14T14:50:39Z STEP e2e_triton rc=1 15.2s
+2026-12-14T14:50:54Z STEP e2e_aiter_default2 rc=1 15.2s
+2026-12-14T14:51:02Z STEP torch_ck_probe rc=0 7.3s
+2026-12-14T14:51:02Z PACK core=FAIL
+2026-12-14T14:51:02Z ALL_DONE core=FAIL
+2026-12-14T14:53:37Z START host=mi300x-vm image=lmsysorg/sglang-rocm:v1.0.0-rocm724-mi30x-20261213 resume=1
+2026-12-14T14:53:37Z SKIP wait_gpus (rc 0 earlier)
+2026-12-14T14:53:37Z SKIP host_env (rc 0 earlier)
+2026-12-14T14:53:37Z SKIP pull (rc 0 earlier)
+2026-12-14T14:53:37Z SKIP cenv (rc 0 earlier)
+2026-12-14T14:53:37Z SKIP prebuild_ck (rc 0 earlier)
+2026-12-14T14:53:37Z SKIP prebuild_cktile (rc 0 earlier)
+2026-12-14T14:53:37Z SKIP timing_methods (rc 0 earlier)
+2026-12-14T14:53:37Z SKIP torch_paths (rc 0 earlier)
+2026-12-14T14:53:37Z SKIP tune_model (rc 0 earlier)
+2026-12-14T14:53:43Z STEP table_check rc=1 5.1s
+2026-12-14T14:53:53Z STEP splitk_probe rc=0 10.2s
+2026-12-14T14:53:53Z SKIP model_wait (rc 0 earlier)
+2026-12-14T14:55:14Z STEP e2e_aiter_default rc=1 81.1s
+2026-12-14T14:55:49Z STEP e2e_aiter_table rc=1 35.5s
+2026-12-14T15:00:40Z STEP e2e_triton rc=0 290.3s
+2026-12-14T15:01:15Z STEP e2e_aiter_default2 rc=1 35.5s
+2026-12-14T15:01:15Z SKIP torch_ck_probe (rc 0 earlier)
+2026-12-14T15:01:15Z PACK core=FAIL
+2026-12-14T15:01:15Z ALL_DONE core=FAIL
+2026-12-14T15:02:51Z START host=mi300x-vm image=lmsysorg/sglang-rocm:v1.0.0-rocm724-mi30x-20261213 resume=1
+2026-12-14T15:02:51Z SKIP wait_gpus (rc 0 earlier)
+2026-12-14T15:02:51Z SKIP host_env (rc 0 earlier)
+2026-12-14T15:02:51Z SKIP pull (rc 0 earlier)
+2026-12-14T15:02:51Z SKIP cenv (rc 0 earlier)
+2026-12-14T15:02:51Z SKIP prebuild_ck (rc 0 earlier)
+2026-12-14T15:02:51Z SKIP prebuild_cktile (rc 0 earlier)
+2026-12-14T15:02:51Z SKIP timing_methods (rc 0 earlier)
+2026-12-14T15:02:51Z SKIP torch_paths (rc 0 earlier)
+2026-12-14T15:02:51Z SKIP tune_model (rc 0 earlier)
+2026-12-14T15:02:56Z STEP table_check rc=1 4.9s
+2026-12-14T15:02:56Z SKIP splitk_probe (rc 0 earlier)
+2026-12-14T15:02:56Z SKIP model_wait (rc 0 earlier)
+2026-12-14T15:02:56Z SKIP e2e_triton (rc 0 earlier)
+2026-12-14T15:03:00Z STEP patch_fusion_dtype rc=0 3.2s
+2026-12-14T15:03:58Z STEP e2e_aiter_default_fix rc=0 58.7s
+2026-12-14T15:04:55Z STEP e2e_aiter_table_fix rc=0 56.8s
+2026-12-14T15:05:55Z STEP e2e_aiter_default2_fix rc=0 59.7s
+2026-12-14T15:05:55Z SKIP torch_ck_probe (rc 0 earlier)
+2026-12-14T15:05:55Z PACK core=PASS_WITH_FIX_EXCEPT_table_check

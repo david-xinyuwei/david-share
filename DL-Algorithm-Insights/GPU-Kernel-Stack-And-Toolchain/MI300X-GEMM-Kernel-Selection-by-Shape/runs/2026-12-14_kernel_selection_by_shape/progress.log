@@ -1,0 +1,25 @@
+2026-12-14T10:25:15Z START host=mi300x-vm image=lmsysorg/sglang-rocm:v1.0.0-rocm724-mi30x-20261213
+2026-12-14T10:28:06Z STEP wait_gpus rc=0 171.5s
+2026-12-14T10:28:09Z STEP host_env rc=0 3.4s
+2026-12-14T10:32:51Z STEP pull rc=0 281.4s
+2026-12-14T10:32:54Z STEP container rc=0 3.2s
+2026-12-14T10:33:00Z STEP cenv rc=0 5.6s
+2026-12-14T10:33:06Z STEP ex_default_1 rc=0 5.8s
+2026-12-14T10:33:11Z STEP ex_default_1024 rc=0 5.4s
+2026-12-14T10:33:16Z STEP ex_default_4096 rc=0 5.1s
+2026-12-14T10:33:21Z STEP ex_default_16384 rc=0 5.2s
+2026-12-14T10:33:46Z STEP sg_default_1 rc=0 25.0s
+2026-12-14T10:39:20Z PREBUILD started module_gemm_a8w8_blockscale_bpreshuffle_cktile_tune AITER_MAX_JOBS=72
+2026-12-14T10:51:40Z STEP tune rc=0 1073.1s
+2026-12-14T10:51:40Z STEP derive rc=0 0.1s
+2026-12-14T10:51:45Z STEP ex_table_1 rc=0 5.3s
+2026-12-14T10:51:50Z STEP ex_table_1024 rc=0 5.1s
+2026-12-14T10:51:55Z STEP ex_table_4096 rc=0 5.3s
+2026-12-14T10:52:00Z STEP ex_table_16384 rc=0 5.1s
+2026-12-14T10:52:09Z STEP ab_all rc=0 8.9s
+2026-12-14T10:52:19Z STEP sg_table_1 rc=0 9.2s
+2026-12-14T10:52:28Z STEP runcfg_default rc=0 9.4s
+2026-12-14T10:59:29Z STEP runcfg_table rc=0 420.6s
+2026-12-14T10:59:29Z STEP collect rc=0 0.3s
+2026-12-14T10:59:38Z STEP ab_ckasm rc=0 8.7s
+2026-12-14T10:59:38Z PACK core=PASS

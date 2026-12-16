@@ -1,0 +1,6 @@
+ND96isrMI300Xv5 Spot | Virtual Machines NDMI300Xv5 Srs | 13.287124 1 Hour 2026-12-01
+ND96isrMI300Xv5 | Virtual Machines NDMI300Xv5 Srs | 62.853 1 Hour 2025-10-01
+ND96isrMI300Xv5 | Virtual Machines NDMI300Xv5 Srs Windows | 67.269 1 Hour 2025-10-01
+ND96isrMI300Xv5 Spot | Virtual Machines NDMI300Xv5 Srs Windows | 14.220667 1 Hour 2026-12-01
+ND96isrMI300Xv5 Low Priority | Virtual Machines NDMI300Xv5 Srs | 12.571 1 Hour 2025-10-01
+ND96isrMI300Xv5 Low Priority | Virtual Machines NDMI300Xv5 Srs Windows | 26.908 1 Hour 2025-10-01

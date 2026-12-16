@@ -1,0 +1,52 @@
+{
+ "tag": "aiter_table_fix",
+ "texts": [
+  {
+   "prompt": "The capital of France is",
+   "text": " Paris. The capital of the United States is Washington, D.C. The capital of the United Kingdom is London. The capital of the Russian Federation is Moscow. The capital of the People's Republic of China is Beijing. The capital of the Republic of China is Taipei. The capital of the Republic of Korea is Seoul.",
+   "ms": 170.8192709998002,
+   "prompt_tokens": 5,
+   "completion_tokens": 64
+  },
+  {
+   "prompt": "用一句话解释什么是矩阵乘法：",
+   "text": " 矩阵乘法是将两个矩阵的行与列进行对应相乘，然后将结果相加，得到一个新的矩阵。  这句话对吗？  有没有更简洁的表达方式？\n\n这句话是否正确？有没有更简洁的表达方式？\n\n有没有更简洁的表达方式？\n\n有没有",
+   "ms": 151.7737889998898,
+   "prompt_tokens": 8,
+   "completion_tokens": 64
+  },
+  {
+   "prompt": "def fibonacci(n):",
+   "text": "\n    if n <= 0:\n        return []\n    elif n == 1:\n        return [0]\n    elif n == 2:\n        return [0, 1]\n    else:\n        fib = [0, 1]\n        for i in range(2, n):\n            fib.append(f",
+   "ms": 151.9061200001488,
+   "prompt_tokens": 4,
+   "completion_tokens": 64
+  }
+ ],
+ "prefill_ms": [
+  36.12287699979788,
+  35.53917999988698,
+  35.42587099991579,
+  36.10799800026143,
+  36.06475800006592
+ ],
+ "decode_1_ms": [
+  31.168580000212387,
+  30.971636999765906,
+  31.339155999830837,
+  30.868556999848806,
+  31.029471000238118
+ ],
+ "decode_257_ms": [
+  531.0383539999748,
+  530.9484019999218,
+  530.7105030001367,
+  530.5042139998477,
+  531.0507809999763
+ ],
+ "prefill_median_ms": 36.06475800006592,
+ "decode_ms_per_token": 1.9528083242175143,
+ "profile": {
+  "error": "HTTPError: HTTP Error 403: Forbidden"
+ }
+}

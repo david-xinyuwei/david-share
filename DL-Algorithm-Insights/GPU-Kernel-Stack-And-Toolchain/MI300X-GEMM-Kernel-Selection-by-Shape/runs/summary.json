@@ -1,0 +1,544 @@
+{
+ "note": "Built by runs/make_summary.py from the files of runs/; see each section's source.",
+ "result1": {
+  "source": "logs/ex_default_<M>.log, out/ab_all.json, env/device.txt",
+  "N": 4096,
+  "K": 2048,
+  "M_values": [
+   1,
+   1024,
+   4096,
+   16384
+  ],
+  "compute_units": 304,
+  "pull_seconds": 281.4,
+  "expected_output": 17408,
+  "fp8_max": 240,
+  "x_scale_group1": 0.004167,
+  "x_scale_group2": 0.008333,
+  "per_M": {
+   "M_1": {
+    "lookup_not_found": true,
+    "all_17408": true,
+    "workgroups": 64,
+    "threads_per_workgroup": 256
+   },
+   "M_1024": {
+    "lookup_not_found": true,
+    "all_17408": true,
+    "workgroups": 1024,
+    "threads_per_workgroup": 256
+   },
+   "M_4096": {
+    "lookup_not_found": true,
+    "all_17408": true,
+    "workgroups": 4096,
+    "threads_per_workgroup": 256
+   },
+   "M_16384": {
+    "lookup_not_found": true,
+    "all_17408": true,
+    "workgroups": 16384,
+    "threads_per_workgroup": 256
+   }
+  }
+ },
+ "result2": {
+  "source": "logs/derive.log, out/tune/*.csv, logs/tune.log, steps.tsv, analysis/isa/; run 2 logs/prebuild_ck.log, logs/tune_model.log",
+  "per_M": {
+   "M_1": {
+    "candidates": 135,
+    "passed": 135,
+    "ck": 18,
+    "cktile": 80,
+    "asm": 36,
+    "opus": 1
+   },
+   "M_1024": {
+    "candidates": 135,
+    "passed": 135,
+    "ck": 18,
+    "cktile": 80,
+    "asm": 36,
+    "opus": 1
+   },
+   "M_4096": {
+    "candidates": 135,
+    "passed": 135,
+    "ck": 18,
+    "cktile": 80,
+    "asm": 36,
+    "opus": 1
+   },
+   "M_16384": {
+    "candidates": 135,
+    "passed": 135,
+    "ck": 18,
+    "cktile": 80,
+    "asm": 36,
+    "opus": 1
+   }
+  },
+  "total_candidates": 540,
+  "total_passed": 540,
+  "asm_kernels": 6,
+  "asm_splitk_settings": 6,
+  "winners": {
+   "M_1": {
+    "libtype": "cktile",
+    "kernel": "a8w8_blockscale_cktile_16x64x512_1x4x1_16x16x64_intrawave_0x1x0_2",
+    "splitK": 0,
+    "tuner_us": 7.079,
+    "errRatio": 0.0
+   },
+   "M_1024": {
+    "libtype": "asm",
+    "kernel": "_ZN5aiter43fp8gemm_bf16_blockscale_BpreShuffle_128x128E",
+    "splitK": 1,
+    "tuner_us": 27.6102,
+    "errRatio": 0.0
+   },
+   "M_4096": {
+    "libtype": "opus",
+    "kernel": "opus_gemm_gfx942_a8w8_bs_bpreshuf_sb_tailm_v16_512x128x128x128_4x2_16x16x32_1x128x128",
+    "splitK": 0,
+    "tuner_us": 89.9364,
+    "errRatio": 0.0021
+   },
+   "M_16384": {
+    "libtype": "opus",
+    "kernel": "opus_gemm_gfx942_a8w8_bs_bpreshuf_sb_tailm_v16_512x128x128x128_4x2_16x16x32_1x128x128",
+    "splitK": 0,
+    "tuner_us": 319.0471,
+    "errRatio": 0.0028
+   }
+  },
+  "ckasm_best_M1_us": 7.56,
+  "tune_step_seconds": 1073.1,
+  "ck_tune_module_build_seconds": 984.2,
+  "run2_prebuild_ck_seconds": 74.2,
+  "run2_prebuild_jobs": 72,
+  "run2_tune_model_shapes": 8,
+  "run2_tune_model_tasks": 1104,
+  "run2_tune_model_seconds": 128.5833,
+  "isa_mfma_count": {
+   "dis_ck_default_m1.s": 64,
+   "dis_cktile_16x64x512.s": 64,
+   "dis_ck_default.s": 64,
+   "dis_asm_128x128.s": 384,
+   "dis_opus_128x128x128.s": 96,
+   "dis_ck_16x64x256.s": 32,
+   "dis_ck_64x256x128.s": 256,
+   "dis_ck_64x128x128.s": 128
+  },
+  "isa_kernels": 8,
+  "isa_mfma_kinds": [
+   "v_mfma_f32_16x16x32_fp8_fp8"
+  ]
+ },
+ "result3": {
+  "source": "out/ab_all.json, out/ab_ckasm.json",
+  "calls_per_graph": 30,
+  "rounds": 7,
+  "per_M": {
+   "M_1": {
+    "default_us": 9.158433477083841,
+    "table_us": 5.702466766039531,
+    "speedup_ratio_median": 1.6051123540600991,
+    "err_share_default": 0.0,
+    "err_share_table": 0.0,
+    "err_share_table_percent": 0.0
+   },
+   "M_1024": {
+    "default_us": 31.14773432413737,
+    "table_us": 23.583632707595825,
+    "speedup_ratio_median": 1.320136210795798,
+    "err_share_default": 0.0,
+    "err_share_table": 0.0,
+    "err_share_table_percent": 0.0
+   },
+   "M_4096": {
+    "default_us": 100.6985346476237,
+    "table_us": 82.4057658513387,
+    "speedup_ratio_median": 1.213645373553085,
+    "err_share_default": 0.0,
+    "err_share_table": 0.002348184585571289,
+    "err_share_table_percent": 0.2348184585571289
+   },
+   "M_16384": {
+    "default_us": 380.4615338643392,
+    "table_us": 301.37402216593426,
+    "speedup_ratio_median": 1.2624231217077493,
+    "err_share_default": 0.0,
+    "err_share_table": 0.002747446298599243,
+    "err_share_table_percent": 0.2747446298599243
+   }
+  },
+  "speedup_min": 1.213645373553085,
+  "speedup_max": 1.6051123540600991,
+  "ckasm_table_us": {
+   "M_1": 4.114799946546555,
+   "M_1024": 24.722166856129963,
+   "M_4096": 94.48113441467285,
+   "M_16384": 310.56718826293945
+  }
+ },
+ "result4": {
+  "source": "out/timing_methods.json, logs/timing_methods.log",
+  "passes": 3,
+  "copies_A": 101,
+  "median_of_passes": {
+   "M_1 CK 16×64×256": {
+    "A_us": 7.61846,
+    "B_us": 4.844434343434342,
+    "C_us": 4.1615332166353864,
+    "D_us": 6.430990034990971
+   },
+   "M_1 CKTile 16×64×512": {
+    "A_us": 7.263865979381447,
+    "B_us": 6.3537878787878785,
+    "C_us": 5.751866598924001,
+    "D_us": 6.527445694007496
+   },
+   "M_1 默认 CK 64×64×128": {
+    "A_us": 13.665539999999991,
+    "B_us": 10.062943820224715,
+    "C_us": 9.213133653004965,
+    "D_us": 12.373327028633344
+   },
+   "M_16384 Opus 128×128×128": {
+    "A_us": 322.9859444444444,
+    "B_us": 308.39364130434785,
+    "C_us": 302.1368662516276,
+    "D_us": 320.2810381898786
+   },
+   "M_16384 默认 CK 64×64×128": {
+    "A_us": 401.81781052631584,
+    "B_us": 390.83502040816353,
+    "C_us": 382.2032928466797,
+    "D_us": 391.6709824363784
+   }
+  },
+  "ck16x64x256_gain_A_to_B_us": 2.78,
+  "cktile_gain_A_to_B_us": 0.91,
+  "bytes_one_copy_M1": 8400960,
+  "bytes_101_copies_M1": 848496960,
+  "mi300x_last_level_cache_MB": 256,
+  "mi300x_last_level_cache_source": "https://www.amd.com/en/products/accelerators/instinct/mi300/mi300x.html"
+ },
+ "result5": {
+  "source": "out/torch_paths.json, logs/torch_ck_probe.log",
+  "per_M": {
+   "M_1": {
+    "ck_default": {
+     "us": 9.382866819699606,
+     "ratio_vs_ck": 1.0,
+     "kernels_per_call": 1,
+     "all_17408": true
+    },
+    "triton": {
+     "us": 17.12459921836853,
+     "ratio_vs_ck": 1.8245240946551877,
+     "kernels_per_call": 1,
+     "all_17408": true
+    },
+    "torch_ref": {
+     "us": 102.11816628774007,
+     "ratio_vs_ck": 10.879423829197924,
+     "kernels_per_call": 8,
+     "all_17408": true
+    },
+    "torch_ref_compiled": {
+     "us": 44.22810077667236,
+     "ratio_vs_ck": 4.707971439561191,
+     "kernels_per_call": 4,
+     "all_17408": true
+    },
+    "bf16_linear": {
+     "us": 7.447766760985057,
+     "ratio_vs_ck": 0.7933325343302238,
+     "kernels_per_call": 1,
+     "all_17408": true
+    },
+    "bf16_autotune": {
+     "us": 6.5002332131067915,
+     "ratio_vs_ck": 0.6919207233632073,
+     "kernels_per_call": 1,
+     "all_17408": true
+    }
+   },
+   "M_1024": {
+    "ck_default": {
+     "us": 26.752100388209026,
+     "ratio_vs_ck": 1.0,
+     "kernels_per_call": 1,
+     "all_17408": true
+    },
+    "triton": {
+     "us": 48.08109998703003,
+     "ratio_vs_ck": 1.79728317736957,
+     "kernels_per_call": 1,
+     "all_17408": true
+    },
+    "torch_ref": {
+     "us": 230.83416620890299,
+     "ratio_vs_ck": 8.639261738348207,
+     "kernels_per_call": 8,
+     "all_17408": true
+    },
+    "torch_ref_compiled": {
+     "us": 149.09447034200033,
+     "ratio_vs_ck": 5.560546471893733,
+     "kernels_per_call": 4,
+     "all_17408": true
+    },
+    "bf16_linear": {
+     "us": 33.91256729761759,
+     "ratio_vs_ck": 1.2647175384550349,
+     "kernels_per_call": 1,
+     "all_17408": true
+    },
+    "bf16_autotune": {
+     "us": 34.0982993443807,
+     "ratio_vs_ck": 1.2720756843820695,
+     "kernels_per_call": 1,
+     "all_17408": true
+    }
+   },
+   "M_4096": {
+    "ck_default": {
+     "us": 83.98106892903645,
+     "ratio_vs_ck": 1.0,
+     "kernels_per_call": 1,
+     "all_17408": true
+    },
+    "triton": {
+     "us": 169.70887184143066,
+     "ratio_vs_ck": 1.9887090244639976,
+     "kernels_per_call": 1,
+     "all_17408": true
+    },
+    "torch_ref": {
+     "us": 626.2451171875,
+     "ratio_vs_ck": 7.4692802223924755,
+     "kernels_per_call": 8,
+     "all_17408": true
+    },
+    "torch_ref_compiled": {
+     "us": 517.3694928487142,
+     "ratio_vs_ck": 6.162585509361742,
+     "kernels_per_call": 4,
+     "all_17408": true
+    },
+    "bf16_linear": {
+     "us": 86.09929879506429,
+     "ratio_vs_ck": 1.0153144971803059,
+     "kernels_per_call": 1,
+     "all_17408": true
+    },
+    "bf16_autotune": {
+     "us": 90.66309928894043,
+     "ratio_vs_ck": 1.0779830492352145,
+     "kernels_per_call": 1,
+     "all_17408": true
+    }
+   },
+   "M_16384": {
+    "ck_default": {
+     "us": 327.0983378092448,
+     "ratio_vs_ck": 1.0,
+     "kernels_per_call": 1,
+     "all_17408": true
+    },
+    "triton": {
+     "us": 596.2578455607096,
+     "ratio_vs_ck": 1.8169833158289774,
+     "kernels_per_call": 1,
+     "all_17408": true
+    },
+    "torch_ref": {
+     "us": 2136.8298848470054,
+     "ratio_vs_ck": 6.546572142753384,
+     "kernels_per_call": 8,
+     "all_17408": true
+    },
+    "torch_ref_compiled": {
+     "us": 1945.8564758300781,
+     "ratio_vs_ck": 5.943238742251417,
+     "kernels_per_call": 4,
+     "all_17408": true
+    },
+    "bf16_linear": {
+     "us": 365.90490341186523,
+     "ratio_vs_ck": 1.1186338779309448,
+     "kernels_per_call": 1,
+     "all_17408": true
+    },
+    "bf16_autotune": {
+     "us": 368.5644785563151,
+     "ratio_vs_ck": 1.1244664254550996,
+     "kernels_per_call": 1,
+     "all_17408": true
+    }
+   }
+  },
+  "ratio_vs_ck_range": {
+   "ck_default": [
+    1.0,
+    1.0
+   ],
+   "triton": [
+    1.79728317736957,
+    1.9887090244639976
+   ],
+   "torch_ref": [
+    6.546572142753384,
+    10.879423829197924
+   ],
+   "torch_ref_compiled": [
+    4.707971439561191,
+    6.162585509361742
+   ],
+   "bf16_linear": [
+    0.7933325343302238,
+    1.2647175384550349
+   ],
+   "bf16_autotune": [
+    0.6919207233632073,
+    1.2720756843820695
+   ]
+  },
+  "inductor_ck_library_missing": true
+ },
+ "result6": {
+  "source": "out/e2e/*.json, logs/e2e_*.log, out/splitk_probe.json, out/tune/tuned_model.csv",
+  "model_revision": "1641e6c1b620b7ed7e8711b443990429a23b1b99",
+  "runs": {
+   "aiter_default2_fix": {
+    "decode_ms_per_token": 3.0588056015634635,
+    "prefill_median_ms": 31.240322000030574,
+    "completion_tokens": [
+     64,
+     64,
+     64
+    ]
+   },
+   "aiter_default_fix": {
+    "decode_ms_per_token": 3.0549762187499496,
+    "prefill_median_ms": 31.56750099992678,
+    "completion_tokens": [
+     64,
+     64,
+     64
+    ]
+   },
+   "aiter_table_fix": {
+    "decode_ms_per_token": 1.9528083242175143,
+    "prefill_median_ms": 36.06475800006592,
+    "completion_tokens": [
+     64,
+     64,
+     64
+    ]
+   },
+   "triton": {
+    "decode_ms_per_token": 5.126255281250991,
+    "prefill_median_ms": 33.64968999994744,
+    "completion_tokens": [
+     64,
+     64,
+     64
+    ]
+   }
+  },
+  "decode_speedup_table": 1.5644014729269815,
+  "prefill_slowdown_percent_table": 14.246477730845953,
+  "as_shipped_dtype_error": {
+   "aiter_default": true,
+   "aiter_table": true,
+   "aiter_default2": true
+  },
+  "code_prompt_same_in_all_runs": true,
+  "default_runs_identical": true,
+  "lookups_found": 8,
+  "lookups_not_found": 212,
+  "lookup_missed_M": [
+   12,
+   104,
+   112,
+   120,
+   128,
+   136,
+   144,
+   152
+  ],
+  "patched_line_in_silu_mul_fp8_group_quant": 54,
+  "layer_shapes_N_K": [
+   [
+    4096,
+    2048
+   ],
+   [
+    2048,
+    2048
+   ],
+   [
+    12288,
+    2048
+   ],
+   [
+    2048,
+    6144
+   ]
+  ],
+  "tuned_rows": 8,
+  "splitk8": {
+   "want": 150528,
+   "outputs": 2048,
+   "low_counts_per_call": [
+    1408,
+    0,
+    1024,
+    128,
+    544
+   ],
+   "low_value": 149504.0,
+   "bf16_bracket_low": 131072,
+   "bf16_bracket_high": 262144,
+   "bf16_step": 1024,
+   "low_percent": 0.6802721088435374
+  },
+  "splitk1_all_exact_calls": 5
+ },
+ "time_and_cost": {
+  "vm_size": "Standard_ND96isr_MI300X_v5",
+  "region": "West US",
+  "priority": "Spot",
+  "spot_usd_per_hour": 13.287124,
+  "price_source": "Azure Retail Prices API, read 2026-12-14, price_20261214.txt",
+  "runs": [
+   {
+    "folder": "2026-12-14_kernel_selection_by_shape",
+    "time_zone": "UTC+8",
+    "start_returned": "2026-12-14 18:24:57",
+    "running_from": "2026-12-14 18:24:59",
+    "deallocated_at": "2026-12-14 19:02:23",
+    "running_minutes": 37.4,
+    "cost_usd_at_spot_list_price": 8.28,
+    "results_tgz_sha256_vm_equals_local": "75df7d832547c634c6178e15241a6fb4bddd4ebf3a921d0fe3059306f8b5054b"
+   },
+   {
+    "folder": "2026-12-14_timing_paths_whole_model",
+    "time_zone": "UTC+8",
+    "start_returned": "2026-12-14 22:30:58",
+    "running_from": "2026-12-14 22:31:00",
+    "deallocated_at": "2026-12-14 23:07:44",
+    "running_minutes": 36.73,
+    "cost_usd_at_spot_list_price": 8.13,
+    "results_tgz_sha256_vm_equals_local": "07b5825ab6c119ec5a5ae22d5743b3cae355c2b27daeab0638defea239b4fb33"
+   }
+  ],
+  "total_running_minutes": 74.13,
+  "total_cost_usd": 16.41
+ }
+}

@@ -1,0 +1,6 @@
+mi300x-vm
+6.8.0-1067-azure
+6.4.4-129
+/dev/sdb1      1007G  432K  956G   1% /mnt
+/mnt/nvme/docker 29.8.1-1
+dpkg_verify_rc=0

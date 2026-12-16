@@ -1,0 +1,18 @@
+bash: /opt/venv/lib/python3.12/site-packages/torch/lib/libtinfo.so.6: no version information available (required by bash)
+表里这一行：asm _ZN5aiter42fp8gemm_bf16_blockscale_BpreShuffle_32x128E splitK=8 us=7.7629
+  [aiter] shape is M:1, N:2048, K:6144, found padded_M: 1, N:2048, K:6144 is tuned on cu_num = 304 in /work/out/tune/tuned_model.csv , kernel name is _ZN5aiter42fp8gemm_bf16_blockscale_BpreShuffle_32x128E!
+split-K 8（表里原样）：子进程 rc=0
+  第 1 次：149,504 × 1,408（-1 格），150,528 × 640（+0 格）
+  第 2 次：150,528 × 2,048（+0 格）
+  第 3 次：149,504 × 1,024（-1 格），150,528 × 1,024（+0 格）
+  第 4 次：149,504 × 128（-1 格），150,528 × 1,920（+0 格）
+  第 5 次：149,504 × 544（-1 格），150,528 × 1,504（+0 格）
+  [aiter] shape is M:1, N:2048, K:6144, found padded_M: 1, N:2048, K:6144 is tuned on cu_num = 304 in /work/out/tune/tuned_model_splitk1.csv , kernel name is _ZN5aiter42fp8gemm_bf16_blockscale_BpreShuffle_32x128E!
+split-K 1（只改这一格）：子进程 rc=0
+  第 1 次：150,528 × 2,048（+0 格）
+  第 2 次：150,528 × 2,048（+0 格）
+  第 3 次：150,528 × 2,048（+0 格）
+  第 4 次：150,528 × 2,048（+0 格）
+  第 5 次：150,528 × 2,048（+0 格）
+每个输出应是 150,528；bf16 在 131,072 到 262,144 之间每格 1,024
+SPLITK_PROBE DONE

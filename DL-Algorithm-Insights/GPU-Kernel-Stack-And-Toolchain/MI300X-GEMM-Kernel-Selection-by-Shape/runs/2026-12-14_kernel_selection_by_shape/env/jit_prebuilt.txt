@@ -1,0 +1,13 @@
+-rwxr-xr-x 1 root root   1753992 Dec 13 10:46 /sgl-workspace/aiter/aiter/jit/module_deepgemm_opus.so
+-rwxr-xr-x 1 root root    986608 Dec 13 10:39 /sgl-workspace/aiter/aiter/jit/module_gemm_a4w4_blockscale.so
+-rwxr-xr-x 1 root root  56294184 Dec 13 10:38 /sgl-workspace/aiter/aiter/jit/module_gemm_a8w8_blockscale.so
+-rwxr-xr-x 1 root root     53808 Dec 13 11:10 /sgl-workspace/aiter/aiter/jit/module_gemm_a8w8_blockscale_asm.so
+-rwxr-xr-x 1 root root   8297632 Dec 13 10:36 /sgl-workspace/aiter/aiter/jit/module_gemm_a8w8_blockscale_bpreshuffle.so
+-rwxr-xr-x 1 root root    108824 Dec 13 11:10 /sgl-workspace/aiter/aiter/jit/module_gemm_a8w8_blockscale_bpreshuffle_asm.so
+-rwxr-xr-x 1 root root 180502792 Dec 13 11:36 /sgl-workspace/aiter/aiter/jit/module_gemm_a8w8_blockscale_bpreshuffle_cktile.so
+-rwxr-xr-x 1 root root 180503128 Dec 13 11:31 /sgl-workspace/aiter/aiter/jit/module_gemm_a8w8_blockscale_cktile.so
+-rwxr-xr-x 1 root root    133512 Dec 13 11:43 /sgl-workspace/aiter/aiter/jit/module_mla_decode_opus.so
+-rwxr-xr-x 1 root root    420536 Dec 13 11:16 /sgl-workspace/aiter/aiter/jit/module_mla_prefill_opus.so
+-rwxr-xr-x 1 root root   1004392 Dec 13 11:16 /sgl-workspace/aiter/aiter/jit/module_moe_opus.so
+-rwxr-xr-x 1 root root   1123824 Dec 13 11:15 /sgl-workspace/aiter/aiter/jit/module_moe_sorting_opus.so
+-rwxr-xr-x 1 root root    762752 Dec 13 11:38 /sgl-workspace/aiter/aiter/jit/module_pa_mqa_logits_mxfp4_opus.so

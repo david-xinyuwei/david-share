@@ -1,0 +1,3 @@
+# Run files are kept byte for byte as the runs wrote them; some summaries written on Windows end lines with CRLF.
+# The repository root sends *.json, *.csv and *.tsv to Git LFS; these small files stay in Git, readable on GitHub.
+runs/** !filter !merge -text diff

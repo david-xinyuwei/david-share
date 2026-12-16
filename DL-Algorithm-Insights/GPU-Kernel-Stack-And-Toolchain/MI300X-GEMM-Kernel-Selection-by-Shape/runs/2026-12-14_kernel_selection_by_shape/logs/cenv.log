@@ -1,0 +1,83 @@
+bash: /opt/venv/lib/python3.12/site-packages/torch/lib/libtinfo.so.6: no version information available (required by bash)
+bash: /opt/venv/lib/python3.12/site-packages/torch/lib/libtinfo.so.6: no version information available (required by bash)
+== os
+PRETTY_NAME="Ubuntu 24.04.4 LTS"
+NAME="Ubuntu"
+== rocm
+7.2.4
+[aiter] import [module_aiter_core] under /sgl-workspace/aiter/aiter/jit/module_aiter_core.so
+python 3.12.3 torch 2.11.0+rocm7.2 hip 7.2.26015
+devices 1 name AMD Instinct MI300X VF CU 304 arch gfx942:sramecc+:xnack-
+fp8 torch.float8_e4m3fnuz max 240.0
+== aiter
+09497204a230a265b419f27965563ed5325c9562
+2026-11-21 23:55:53 +0800 [HIP] fused_qk_rope_concat_and_cache_mla: cut decode latency on gfx1250 (#7739)
+== sglang
+91375a40bad297c9d15158ff90e2659456a401df
+sglang 1.0.0.dev20261213+g261b6a9738
+== env
+PYTHONPATH=/sgl-workspace/aiter
+SGLANG_USE_AITER=1
+== jit modules already built in the image
+-rwxr-xr-x 1 root root   1753992 Dec 13 10:46 /sgl-workspace/aiter/aiter/jit/module_deepgemm_opus.so
+-rwxr-xr-x 1 root root    986608 Dec 13 10:39 /sgl-workspace/aiter/aiter/jit/module_gemm_a4w4_blockscale.so
+-rwxr-xr-x 1 root root  56294184 Dec 13 10:38 /sgl-workspace/aiter/aiter/jit/module_gemm_a8w8_blockscale.so
+-rwxr-xr-x 1 root root     53808 Dec 13 11:10 /sgl-workspace/aiter/aiter/jit/module_gemm_a8w8_blockscale_asm.so
+-rwxr-xr-x 1 root root   8297632 Dec 13 10:36 /sgl-workspace/aiter/aiter/jit/module_gemm_a8w8_blockscale_bpreshuffle.so
+-rwxr-xr-x 1 root root    108824 Dec 13 11:10 /sgl-workspace/aiter/aiter/jit/module_gemm_a8w8_blockscale_bpreshuffle_asm.so
+-rwxr-xr-x 1 root root 180502792 Dec 13 11:36 /sgl-workspace/aiter/aiter/jit/module_gemm_a8w8_blockscale_bpreshuffle_cktile.so
+-rwxr-xr-x 1 root root 180503128 Dec 13 11:31 /sgl-workspace/aiter/aiter/jit/module_gemm_a8w8_blockscale_cktile.so
+-rwxr-xr-x 1 root root    133512 Dec 13 11:43 /sgl-workspace/aiter/aiter/jit/module_mla_decode_opus.so
+-rwxr-xr-x 1 root root    420536 Dec 13 11:16 /sgl-workspace/aiter/aiter/jit/module_mla_prefill_opus.so
+-rwxr-xr-x 1 root root   1004392 Dec 13 11:16 /sgl-workspace/aiter/aiter/jit/module_moe_opus.so
+-rwxr-xr-x 1 root root   1123824 Dec 13 11:15 /sgl-workspace/aiter/aiter/jit/module_moe_sorting_opus.so
+-rwxr-xr-x 1 root root    762752 Dec 13 11:38 /sgl-workspace/aiter/aiter/jit/module_pa_mqa_logits_mxfp4_opus.so
+== asm kernels
+total 116
+-rw-r--r-- 1 root root   725 Dec 13 10:16 fp8gemm_bf16_blockscale.csv
+-rwxr-xr-x 1 root root 21344 Dec 13 10:16 fp8gemm_bf16_blockscale_BpreShuffle_128x128.co
+-rwxr-xr-x 1 root root 12504 Dec 13 10:16 fp8gemm_bf16_blockscale_BpreShuffle_32x128.co
+-rwxr-xr-x 1 root root 13968 Dec 13 10:16 fp8gemm_bf16_blockscale_BpreShuffle_48x128.co
+-rwxr-xr-x 1 root root 15432 Dec 13 10:16 fp8gemm_bf16_blockscale_BpreShuffle_64x128.co
+-rwxr-xr-x 1 root root 16944 Dec 13 10:16 fp8gemm_bf16_blockscale_BpreShuffle_80x128.co
+-rwxr-xr-x 1 root root 18408 Dec 13 10:16 fp8gemm_bf16_blockscale_BpreShuffle_96x128.co
+tile_m,tile_n,splitK,bpreshuffle,knl_name,co_name
+128,128,1,1,_ZN5aiter43fp8gemm_bf16_blockscale_BpreShuffle_128x128E,fp8gemm_bf16_blockscale_BpreShuffle_128x128.co
+32,128,1,1,_ZN5aiter42fp8gemm_bf16_blockscale_BpreShuffle_32x128E,fp8gemm_bf16_blockscale_BpreShuffle_32x128.co
+48,128,1,1,_ZN5aiter42fp8gemm_bf16_blockscale_BpreShuffle_48x128E,fp8gemm_bf16_blockscale_BpreShuffle_48x128.co
+64,128,1,1,_ZN5aiter42fp8gemm_bf16_blockscale_BpreShuffle_64x128E,fp8gemm_bf16_blockscale_BpreShuffle_64x128.co
+80,128,1,1,_ZN5aiter42fp8gemm_bf16_blockscale_BpreShuffle_80x128E,fp8gemm_bf16_blockscale_BpreShuffle_80x128.co
+96,128,1,1,_ZN5aiter42fp8gemm_bf16_blockscale_BpreShuffle_96x128E,fp8gemm_bf16_blockscale_BpreShuffle_96x128.co
+== sha256 of the files the film quotes
+a98b9a66386f478759a4739d1de3c4275768d0b7fde24446f64ac70cd6745b72  csrc/ck_gemm_a8w8_blockscale/gemm_a8w8_blockscale_tune.py
+3734e98692642de9e99228edfe974b50e1342b7d930aa87453e364b4f8498f7b  csrc/ck_gemm_a8w8_blockscale/README.md
+8b9632d8d8b1ddb16fbf0e2aec4381ddc838dc95f8a7fb5baa77ab26f000917c  csrc/ck_gemm_a8w8_blockscale_bpreshuffle/gemm_a8w8_blockscale_bpreshuffle.cu
+f116e920c6457c3d5784137e55e55507b6800ae96f2042f9715b2dab42b39952  csrc/ck_gemm_a8w8_blockscale_bpreshuffle/gemm_a8w8_blockscale_bpreshuffle_common.py
+c9ade79f8ac202c38a40ead842e91bda3bd684866a38cf8c6864596219d624e3  aiter/ops/gemm_op_a8w8.py
+344189e67ed6c3e4a38a420c53c80f9f7457c0c44eaffeff1d48e0881a505317  aiter/jit/core.py
+0bc4d1b691cb03032009c6bff7c67fc8d5705e51ea0640b86e8b7086453eef4c  aiter/jit/optCompilerConfig.json
+8b5562d6202403f6bf14a228b4e13092e6115f022c8b7dbb1ecdbe5f93fb019a  hsa/gfx942/fp8gemm_blockscale/fp8gemm_bf16_blockscale.csv
+de905e406509c62f78d0760a36e762f7de89ded5d39fd3f98062eb58a8078b99  hsa/gfx942/fp8gemm_blockscale/fp8gemm_bf16_blockscale_BpreShuffle_128x128.co
+3d1acfd1e5bf6f16816334d8aede37f93af0cbb3f0d6030dddb1deacf7e38d8f  hsa/gfx942/fp8gemm_blockscale/fp8gemm_bf16_blockscale_BpreShuffle_32x128.co
+f9a85f3cca7df1d2fea8b73f717a71674595b650bb4d9bafbb45b1298f62d841  hsa/gfx942/fp8gemm_blockscale/fp8gemm_bf16_blockscale_BpreShuffle_48x128.co
+b3b0814cdfc6be1cc838ba7e9065aa763dc2dcd72eb0c26afda31efab2884736  hsa/gfx942/fp8gemm_blockscale/fp8gemm_bf16_blockscale_BpreShuffle_64x128.co
+9f79c4151eab0d216595010507d671945ef8c1abc5e8271f026d21b155a1c5f1  hsa/gfx942/fp8gemm_blockscale/fp8gemm_bf16_blockscale_BpreShuffle_80x128.co
+6cda76fcdafd257f73d9cb9cbcf22b4730077b8d41c5bc9c6b28942799c9e5af  hsa/gfx942/fp8gemm_blockscale/fp8gemm_bf16_blockscale_BpreShuffle_96x128.co
+63672804ef38908114d5886c6dbf47fdc0439313a0aa1634270552bef8384830  sglang/srt/layers/quantization/fp8_utils.py
+b779eaefdc5c09609ecf4ac32db5eb3730f04a959e198e20536c0c6a51798969  sglang/srt/layers/quantization/fp8.py
+607dc6fa974031d62fbfb2d12be03f2cffa9a2f4293b5864027b0fe8b85a8702  sglang/srt/environ.py
+pandas==3.0.3
+sglang-kernel==0.4.12
+torch==2.11.0+rocm7.2
+torchaudio==2.11.0+rocm7.2
+torchvision==0.26.0+rocm7.2
+triton==3.7.0+amd.rocm7.2.0.git89002410
+triton_kernels==1.0.0+amd.rocm7.2.0.git89002410
+ab8c59572ce4a8cd0ece949c2333e6972503bc33c8449efa188496b86fef7d53  ab_graph.py
+df62005c916216477c7d4e3caa3657f99d70a92c019f81af1241717979e19eea  derive_ckasm.py
+ea4e7a834ef4f1ae67b723799927b0bd3e9190bfea51a84825a235daf178774e  example_17408.py
+e35c28fb03be6f3d886bdddce408c739f8cf4f2bfff0d8cbc71685a33258219b  sglang_layer.py
+8da05e694fdc0e3f3ecc0a17ba6f6f77928643feb8273b795db6fb603a09121b  untuned.csv
+064b27021f279df393066be3652072a16547a8bf87fe2e97dfa09cf14fddac28  cenv.sh
+44a180d329ed357c313fad295ea241e2aaeb09dcfdc6615588ebf5fbc151360d  run_vm.sh
+CENV_OK

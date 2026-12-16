@@ -1,0 +1,666 @@
+bash: /opt/venv/lib/python3.12/site-packages/torch/lib/libtinfo.so.6: no version information available (required by bash)
+[aiter] import [module_aiter_core] under /sgl-workspace/aiter/aiter/jit/module_aiter_core.so
+Not exist tuned file: /work/out/tune/tuned_all.csv
+      gfx  cu_num      M     N     K
+0  gfx942     304      1  4096  2048
+1  gfx942     304   1024  4096  2048
+2  gfx942     304   4096  4096  2048
+3  gfx942     304  16384  4096  2048
+[aiter] args: Namespace(verbose=True, untune_file='/work/src/untuned.csv', tune_file='/work/out/tune/tuned_all.csv', mp=1, splitK=True, shape_grouped=True, sort=True, errRatio=0.05, batch=100, all=False, profile_file='/work/out/tune/profile_all.csv', warmup=5, iters=101, timeout=1800, run_config=False, e2e_tune=False, compare=False, update_improved=False, min_improvement_pct=3.0, select='latency', libtype='all', preshuffle=True, blockPerCu=[1, 2, 3, 4])
+[aiter] total shapes to be tuned: 4, total_batches: 1, batch_size: 4
+[aiter] results will be written to /work/out/tune/tuned_all.csv
+[Task Grouping] Grouped 540 tasks into 4 groups by info_keys
+Distributing 4 task groups across 1 GPUs
+[aiter] import [module_aiter_core] under /sgl-workspace/aiter/aiter/jit/module_aiter_core.so
+[aiter] import [module_aiter_core] under /sgl-workspace/aiter/aiter/jit/module_aiter_core.so
+Waiting for 4 tasks to complete (timeout=1800s each)...
+[aiter] [pid=905 pname=SpawnPoolWorker-2] start build [module_gemm_a8w8_blockscale_bpreshuffle_tune] under /sgl-workspace/aiter/aiter/jit/build/module_gemm_a8w8_blockscale_bpreshuffle_tune
+[aiter] Current hipcc not support: -mllvm -amdgpu-coerce-illegal-types=1, skip it.
+[aiter] [pid=905 pname=SpawnPoolWorker-2] [32mfinish build [module_gemm_a8w8_blockscale_bpreshuffle_tune], cost 984.2s [0m
+[aiter] import [module_gemm_a8w8_blockscale_bpreshuffle_tune] under /sgl-workspace/aiter/aiter/jit/module_gemm_a8w8_blockscale_bpreshuffle_tune.so
+/opt/venv/lib/python3.12/site-packages/torch/profiler/profiler.py:224: UserWarning: Warning: Profiler clears events at the end of each cycle.Only events from the current cycle will be reported.To keep events across cycles, set acc_events=True.
+  _warn_once(
+[W1214 10:50:26.990508643 collection.cpp:1148] Warning: ROCTracer produced duplicate flow start: 17 (function operator())
+[aiter] info:(('gfx942', 304, np.int64(1), np.int64(4096), np.int64(2048)), 0, 0, '', 'ck', True) res[0] [checkAllclose atol=0.01 rtol=0.01 [32mpassed~[0m]
+[aiter] info:(('gfx942', 304, np.int64(1), np.int64(4096), np.int64(2048)), 1, 0, '', 'ck', True) res[0] [checkAllclose atol=0.01 rtol=0.01 [32mpassed~[0m]
+[aiter] info:(('gfx942', 304, np.int64(1), np.int64(4096), np.int64(2048)), 2, 0, '', 'ck', True) res[0] [checkAllclose atol=0.01 rtol=0.01 [32mpassed~[0m]
+[aiter] info:(('gfx942', 304, np.int64(1), np.int64(4096), np.int64(2048)), 3, 0, '', 'ck', True) res[0] [checkAllclose atol=0.01 rtol=0.01 [32mpassed~[0m]
+[aiter] info:(('gfx942', 304, np.int64(1), np.int64(4096), np.int64(2048)), 4, 0, '', 'ck', True) res[0] [checkAllclose atol=0.01 rtol=0.01 [32mpassed~[0m]
+[aiter] info:(('gfx942', 304, np.int64(1), np.int64(4096), np.int64(2048)), 5, 0, '', 'ck', True) res[0] [checkAllclose atol=0.01 rtol=0.01 [32mpassed~[0m]
+[aiter] info:(('gfx942', 304, np.int64(1), np.int64(4096), np.int64(2048)), 6, 0, '', 'ck', True) res[0] [checkAllclose atol=0.01 rtol=0.01 [32mpassed~[0m]
+[aiter] info:(('gfx942', 304, np.int64(1), np.int64(4096), np.int64(2048)), 7, 0, '', 'ck', True) res[0] [checkAllclose atol=0.01 rtol=0.01 [32mpassed~[0m]
+[aiter] info:(('gfx942', 304, np.int64(1), np.int64(4096), np.int64(2048)), 8, 0, '', 'ck', True) res[0] [checkAllclose atol=0.01 rtol=0.01 [32mpassed~[0m]
+[aiter] info:(('gfx942', 304, np.int64(1), np.int64(4096), np.int64(2048)), 9, 0, '', 'ck', True) res[0] [checkAllclose atol=0.01 rtol=0.01 [32mpassed~[0m]
+[aiter] info:(('gfx942', 304, np.int64(1), np.int64(4096), np.int64(2048)), 10, 0, '', 'ck', True) res[0] [checkAllclose atol=0.01 rtol=0.01 [32mpassed~[0m]
+[aiter] info:(('gfx942', 304, np.int64(1), np.int64(4096), np.int64(2048)), 11, 0, '', 'ck', True) res[0] [checkAllclose atol=0.01 rtol=0.01 [32mpassed~[0m]
+[aiter] info:(('gfx942', 304, np.int64(1), np.int64(4096), np.int64(2048)), 12, 0, '', 'ck', True) res[0] [checkAllclose atol=0.01 rtol=0.01 [32mpassed~[0m]
+[aiter] info:(('gfx942', 304, np.int64(1), np.int64(4096), np.int64(2048)), 13, 0, '', 'ck', True) res[0] [checkAllclose atol=0.01 rtol=0.01 [32mpassed~[0m]
+[aiter] info:(('gfx942', 304, np.int64(1), np.int64(4096), np.int64(2048)), 14, 0, '', 'ck', True) res[0] [checkAllclose atol=0.01 rtol=0.01 [32mpassed~[0m]
+[aiter] info:(('gfx942', 304, np.int64(1), np.int64(4096), np.int64(2048)), 15, 0, '', 'ck', True) res[0] [checkAllclose atol=0.01 rtol=0.01 [32mpassed~[0m]
+[aiter] info:(('gfx942', 304, np.int64(1), np.int64(4096), np.int64(2048)), 16, 0, '', 'ck', True) res[0] [checkAllclose atol=0.01 rtol=0.01 [32mpassed~[0m]
+[aiter] info:(('gfx942', 304, np.int64(1), np.int64(4096), np.int64(2048)), 17, 0, '', 'ck', True) res[0] [checkAllclose atol=0.01 rtol=0.01 [32mpassed~[0m]
+[aiter] import [module_gemm_a8w8_blockscale_bpreshuffle_cktile_tune] under /sgl-workspace/aiter/aiter/jit/module_gemm_a8w8_blockscale_bpreshuffle_cktile_tune.so
+[aiter] info:(('gfx942', 304, np.int64(1), np.int64(4096), np.int64(2048)), 0, 0, '', 'cktile', True) res[0] [checkAllclose atol=0.01 rtol=0.01 [32mpassed~[0m]
+[aiter] info:(('gfx942', 304, np.int64(1), np.int64(4096), np.int64(2048)), 1, 0, '', 'cktile', True) res[0] [checkAllclose atol=0.01 rtol=0.01 [32mpassed~[0m]
+[aiter] info:(('gfx942', 304, np.int64(1), np.int64(4096), np.int64(2048)), 2, 0, '', 'cktile', True) res[0] [checkAllclose atol=0.01 rtol=0.01 [32mpassed~[0m]
+[aiter] info:(('gfx942', 304, np.int64(1), np.int64(4096), np.int64(2048)), 3, 0, '', 'cktile', True) res[0] [checkAllclose atol=0.01 rtol=0.01 [32mpassed~[0m]
+[aiter] info:(('gfx942', 304, np.int64(1), np.int64(4096), np.int64(2048)), 4, 0, '', 'cktile', True) res[0] [checkAllclose atol=0.01 rtol=0.01 [32mpassed~[0m]
+[aiter] info:(('gfx942', 304, np.int64(1), np.int64(4096), np.int64(2048)), 5, 0, '', 'cktile', True) res[0] [checkAllclose atol=0.01 rtol=0.01 [32mpassed~[0m]
+[aiter] info:(('gfx942', 304, np.int64(1), np.int64(4096), np.int64(2048)), 6, 0, '', 'cktile', True) res[0] [checkAllclose atol=0.01 rtol=0.01 [32mpassed~[0m]
+[aiter] info:(('gfx942', 304, np.int64(1), np.int64(4096), np.int64(2048)), 7, 0, '', 'cktile', True) res[0] [checkAllclose atol=0.01 rtol=0.01 [32mpassed~[0m]
+[aiter] info:(('gfx942', 304, np.int64(1), np.int64(4096), np.int64(2048)), 8, 0, '', 'cktile', True) res[0] [checkAllclose atol=0.01 rtol=0.01 [32mpassed~[0m]
+[aiter] info:(('gfx942', 304, np.int64(1), np.int64(4096), np.int64(2048)), 9, 0, '', 'cktile', True) res[0] [checkAllclose atol=0.01 rtol=0.01 [32mpassed~[0m]
+[aiter] info:(('gfx942', 304, np.int64(1), np.int64(4096), np.int64(2048)), 10, 0, '', 'cktile', True) res[0] [checkAllclose atol=0.01 rtol=0.01 [32mpassed~[0m]
+[aiter] info:(('gfx942', 304, np.int64(1), np.int64(4096), np.int64(2048)), 11, 0, '', 'cktile', True) res[0] [checkAllclose atol=0.01 rtol=0.01 [32mpassed~[0m]
+[aiter] info:(('gfx942', 304, np.int64(1), np.int64(4096), np.int64(2048)), 12, 0, '', 'cktile', True) res[0] [checkAllclose atol=0.01 rtol=0.01 [32mpassed~[0m]
+[aiter] info:(('gfx942', 304, np.int64(1), np.int64(4096), np.int64(2048)), 13, 0, '', 'cktile', True) res[0] [checkAllclose atol=0.01 rtol=0.01 [32mpassed~[0m]
+[aiter] info:(('gfx942', 304, np.int64(1), np.int64(4096), np.int64(2048)), 14, 0, '', 'cktile', True) res[0] [checkAllclose atol=0.01 rtol=0.01 [32mpassed~[0m]
+[aiter] info:(('gfx942', 304, np.int64(1), np.int64(4096), np.int64(2048)), 15, 0, '', 'cktile', True) res[0] [checkAllclose atol=0.01 rtol=0.01 [32mpassed~[0m]
+[aiter] info:(('gfx942', 304, np.int64(1), np.int64(4096), np.int64(2048)), 16, 0, '', 'cktile', True) res[0] [checkAllclose atol=0.01 rtol=0.01 [32mpassed~[0m]
+[aiter] info:(('gfx942', 304, np.int64(1), np.int64(4096), np.int64(2048)), 17, 0, '', 'cktile', True) res[0] [checkAllclose atol=0.01 rtol=0.01 [32mpassed~[0m]
+[aiter] info:(('gfx942', 304, np.int64(1), np.int64(4096), np.int64(2048)), 18, 0, '', 'cktile', True) res[0] [checkAllclose atol=0.01 rtol=0.01 [32mpassed~[0m]
+[aiter] info:(('gfx942', 304, np.int64(1), np.int64(4096), np.int64(2048)), 19, 0, '', 'cktile', True) res[0] [checkAllclose atol=0.01 rtol=0.01 [32mpassed~[0m]
+[aiter] info:(('gfx942', 304, np.int64(1), np.int64(4096), np.int64(2048)), 20, 0, '', 'cktile', True) res[0] [checkAllclose atol=0.01 rtol=0.01 [32mpassed~[0m]
+[aiter] info:(('gfx942', 304, np.int64(1), np.int64(4096), np.int64(2048)), 21, 0, '', 'cktile', True) res[0] [checkAllclose atol=0.01 rtol=0.01 [32mpassed~[0m]
+[aiter] info:(('gfx942', 304, np.int64(1), np.int64(4096), np.int64(2048)), 22, 0, '', 'cktile', True) res[0] [checkAllclose atol=0.01 rtol=0.01 [32mpassed~[0m]
+[aiter] info:(('gfx942', 304, np.int64(1), np.int64(4096), np.int64(2048)), 23, 0, '', 'cktile', True) res[0] [checkAllclose atol=0.01 rtol=0.01 [32mpassed~[0m]
+[aiter] info:(('gfx942', 304, np.int64(1), np.int64(4096), np.int64(2048)), 24, 0, '', 'cktile', True) res[0] [checkAllclose atol=0.01 rtol=0.01 [32mpassed~[0m]
+[aiter] info:(('gfx942', 304, np.int64(1), np.int64(4096), np.int64(2048)), 25, 0, '', 'cktile', True) res[0] [checkAllclose atol=0.01 rtol=0.01 [32mpassed~[0m]
+[aiter] info:(('gfx942', 304, np.int64(1), np.int64(4096), np.int64(2048)), 26, 0, '', 'cktile', True) res[0] [checkAllclose atol=0.01 rtol=0.01 [32mpassed~[0m]
+[aiter] info:(('gfx942', 304, np.int64(1), np.int64(4096), np.int64(2048)), 27, 0, '', 'cktile', True) res[0] [checkAllclose atol=0.01 rtol=0.01 [32mpassed~[0m]
+[aiter] info:(('gfx942', 304, np.int64(1), np.int64(4096), np.int64(2048)), 28, 0, '', 'cktile', True) res[0] [checkAllclose atol=0.01 rtol=0.01 [32mpassed~[0m]
+[aiter] info:(('gfx942', 304, np.int64(1), np.int64(4096), np.int64(2048)), 29, 0, '', 'cktile', True) res[0] [checkAllclose atol=0.01 rtol=0.01 [32mpassed~[0m]
+[aiter] info:(('gfx942', 304, np.int64(1), np.int64(4096), np.int64(2048)), 30, 0, '', 'cktile', True) res[0] [checkAllclose atol=0.01 rtol=0.01 [32mpassed~[0m]
+[aiter] info:(('gfx942', 304, np.int64(1), np.int64(4096), np.int64(2048)), 31, 0, '', 'cktile', True) res[0] [checkAllclose atol=0.01 rtol=0.01 [32mpassed~[0m]
+[aiter] info:(('gfx942', 304, np.int64(1), np.int64(4096), np.int64(2048)), 32, 0, '', 'cktile', True) res[0] [checkAllclose atol=0.01 rtol=0.01 [32mpassed~[0m]
+[aiter] info:(('gfx942', 304, np.int64(1), np.int64(4096), np.int64(2048)), 33, 0, '', 'cktile', True) res[0] [checkAllclose atol=0.01 rtol=0.01 [32mpassed~[0m]
+[aiter] info:(('gfx942', 304, np.int64(1), np.int64(4096), np.int64(2048)), 34, 0, '', 'cktile', True) res[0] [checkAllclose atol=0.01 rtol=0.01 [32mpassed~[0m]
+[aiter] info:(('gfx942', 304, np.int64(1), np.int64(4096), np.int64(2048)), 35, 0, '', 'cktile', True) res[0] [checkAllclose atol=0.01 rtol=0.01 [32mpassed~[0m]
+[aiter] info:(('gfx942', 304, np.int64(1), np.int64(4096), np.int64(2048)), 36, 0, '', 'cktile', True) res[0] [checkAllclose atol=0.01 rtol=0.01 [32mpassed~[0m]
+[aiter] info:(('gfx942', 304, np.int64(1), np.int64(4096), np.int64(2048)), 37, 0, '', 'cktile', True) res[0] [checkAllclose atol=0.01 rtol=0.01 [32mpassed~[0m]
+[aiter] info:(('gfx942', 304, np.int64(1), np.int64(4096), np.int64(2048)), 38, 0, '', 'cktile', True) res[0] [checkAllclose atol=0.01 rtol=0.01 [32mpassed~[0m]
+[aiter] info:(('gfx942', 304, np.int64(1), np.int64(4096), np.int64(2048)), 39, 0, '', 'cktile', True) res[0] [checkAllclose atol=0.01 rtol=0.01 [32mpassed~[0m]
+[aiter] info:(('gfx942', 304, np.int64(1), np.int64(4096), np.int64(2048)), 40, 0, '', 'cktile', True) res[0] [checkAllclose atol=0.01 rtol=0.01 [32mpassed~[0m]
+[aiter] info:(('gfx942', 304, np.int64(1), np.int64(4096), np.int64(2048)), 41, 0, '', 'cktile', True) res[0] [checkAllclose atol=0.01 rtol=0.01 [32mpassed~[0m]
+[aiter] info:(('gfx942', 304, np.int64(1), np.int64(4096), np.int64(2048)), 42, 0, '', 'cktile', True) res[0] [checkAllclose atol=0.01 rtol=0.01 [32mpassed~[0m]
+[aiter] info:(('gfx942', 304, np.int64(1), np.int64(4096), np.int64(2048)), 43, 0, '', 'cktile', True) res[0] [checkAllclose atol=0.01 rtol=0.01 [32mpassed~[0m]
+[aiter] info:(('gfx942', 304, np.int64(1), np.int64(4096), np.int64(2048)), 44, 0, '', 'cktile', True) res[0] [checkAllclose atol=0.01 rtol=0.01 [32mpassed~[0m]
+[aiter] info:(('gfx942', 304, np.int64(1), np.int64(4096), np.int64(2048)), 45, 0, '', 'cktile', True) res[0] [checkAllclose atol=0.01 rtol=0.01 [32mpassed~[0m]
+[aiter] info:(('gfx942', 304, np.int64(1), np.int64(4096), np.int64(2048)), 46, 0, '', 'cktile', True) res[0] [checkAllclose atol=0.01 rtol=0.01 [32mpassed~[0m]
+[aiter] info:(('gfx942', 304, np.int64(1), np.int64(4096), np.int64(2048)), 47, 0, '', 'cktile', True) res[0] [checkAllclose atol=0.01 rtol=0.01 [32mpassed~[0m]
+[aiter] info:(('gfx942', 304, np.int64(1), np.int64(4096), np.int64(2048)), 48, 0, '', 'cktile', True) res[0] [checkAllclose atol=0.01 rtol=0.01 [32mpassed~[0m]
+[aiter] info:(('gfx942', 304, np.int64(1), np.int64(4096), np.int64(2048)), 49, 0, '', 'cktile', True) res[0] [checkAllclose atol=0.01 rtol=0.01 [32mpassed~[0m]
+[aiter] info:(('gfx942', 304, np.int64(1), np.int64(4096), np.int64(2048)), 50, 0, '', 'cktile', True) res[0] [checkAllclose atol=0.01 rtol=0.01 [32mpassed~[0m]
+[aiter] info:(('gfx942', 304, np.int64(1), np.int64(4096), np.int64(2048)), 51, 0, '', 'cktile', True) res[0] [checkAllclose atol=0.01 rtol=0.01 [32mpassed~[0m]
+[aiter] info:(('gfx942', 304, np.int64(1), np.int64(4096), np.int64(2048)), 52, 0, '', 'cktile', True) res[0] [checkAllclose atol=0.01 rtol=0.01 [32mpassed~[0m]
+[aiter] info:(('gfx942', 304, np.int64(1), np.int64(4096), np.int64(2048)), 53, 0, '', 'cktile', True) res[0] [checkAllclose atol=0.01 rtol=0.01 [32mpassed~[0m]
+[aiter] info:(('gfx942', 304, np.int64(1), np.int64(4096), np.int64(2048)), 54, 0, '', 'cktile', True) res[0] [checkAllclose atol=0.01 rtol=0.01 [32mpassed~[0m]
+[aiter] info:(('gfx942', 304, np.int64(1), np.int64(4096), np.int64(2048)), 55, 0, '', 'cktile', True) res[0] [checkAllclose atol=0.01 rtol=0.01 [32mpassed~[0m]
+[aiter] info:(('gfx942', 304, np.int64(1), np.int64(4096), np.int64(2048)), 56, 0, '', 'cktile', True) res[0] [checkAllclose atol=0.01 rtol=0.01 [32mpassed~[0m]
+[aiter] info:(('gfx942', 304, np.int64(1), np.int64(4096), np.int64(2048)), 57, 0, '', 'cktile', True) res[0] [checkAllclose atol=0.01 rtol=0.01 [32mpassed~[0m]
+[aiter] info:(('gfx942', 304, np.int64(1), np.int64(4096), np.int64(2048)), 58, 0, '', 'cktile', True) res[0] [checkAllclose atol=0.01 rtol=0.01 [32mpassed~[0m]
+[aiter] info:(('gfx942', 304, np.int64(1), np.int64(4096), np.int64(2048)), 59, 0, '', 'cktile', True) res[0] [checkAllclose atol=0.01 rtol=0.01 [32mpassed~[0m]
+[aiter] info:(('gfx942', 304, np.int64(1), np.int64(4096), np.int64(2048)), 60, 0, '', 'cktile', True) res[0] [checkAllclose atol=0.01 rtol=0.01 [32mpassed~[0m]
+[aiter] info:(('gfx942', 304, np.int64(1), np.int64(4096), np.int64(2048)), 61, 0, '', 'cktile', True) res[0] [checkAllclose atol=0.01 rtol=0.01 [32mpassed~[0m]
+[aiter] info:(('gfx942', 304, np.int64(1), np.int64(4096), np.int64(2048)), 62, 0, '', 'cktile', True) res[0] [checkAllclose atol=0.01 rtol=0.01 [32mpassed~[0m]
+[aiter] info:(('gfx942', 304, np.int64(1), np.int64(4096), np.int64(2048)), 63, 0, '', 'cktile', True) res[0] [checkAllclose atol=0.01 rtol=0.01 [32mpassed~[0m]
+[aiter] info:(('gfx942', 304, np.int64(1), np.int64(4096), np.int64(2048)), 64, 0, '', 'cktile', True) res[0] [checkAllclose atol=0.01 rtol=0.01 [32mpassed~[0m]
+[aiter] info:(('gfx942', 304, np.int64(1), np.int64(4096), np.int64(2048)), 65, 0, '', 'cktile', True) res[0] [checkAllclose atol=0.01 rtol=0.01 [32mpassed~[0m]
+[aiter] info:(('gfx942', 304, np.int64(1), np.int64(4096), np.int64(2048)), 66, 0, '', 'cktile', True) res[0] [checkAllclose atol=0.01 rtol=0.01 [32mpassed~[0m]
+[aiter] info:(('gfx942', 304, np.int64(1), np.int64(4096), np.int64(2048)), 67, 0, '', 'cktile', True) res[0] [checkAllclose atol=0.01 rtol=0.01 [32mpassed~[0m]
+[aiter] info:(('gfx942', 304, np.int64(1), np.int64(4096), np.int64(2048)), 68, 0, '', 'cktile', True) res[0] [checkAllclose atol=0.01 rtol=0.01 [32mpassed~[0m]
+[aiter] info:(('gfx942', 304, np.int64(1), np.int64(4096), np.int64(2048)), 69, 0, '', 'cktile', True) res[0] [checkAllclose atol=0.01 rtol=0.01 [32mpassed~[0m]
+[aiter] info:(('gfx942', 304, np.int64(1), np.int64(4096), np.int64(2048)), 70, 0, '', 'cktile', True) res[0] [checkAllclose atol=0.01 rtol=0.01 [32mpassed~[0m]
+[aiter] info:(('gfx942', 304, np.int64(1), np.int64(4096), np.int64(2048)), 71, 0, '', 'cktile', True) res[0] [checkAllclose atol=0.01 rtol=0.01 [32mpassed~[0m]
+[aiter] info:(('gfx942', 304, np.int64(1), np.int64(4096), np.int64(2048)), 72, 0, '', 'cktile', True) res[0] [checkAllclose atol=0.01 rtol=0.01 [32mpassed~[0m]
+[aiter] info:(('gfx942', 304, np.int64(1), np.int64(4096), np.int64(2048)), 73, 0, '', 'cktile', True) res[0] [checkAllclose atol=0.01 rtol=0.01 [32mpassed~[0m]
+[aiter] info:(('gfx942', 304, np.int64(1), np.int64(4096), np.int64(2048)), 74, 0, '', 'cktile', True) res[0] [checkAllclose atol=0.01 rtol=0.01 [32mpassed~[0m]
+[aiter] info:(('gfx942', 304, np.int64(1), np.int64(4096), np.int64(2048)), 75, 0, '', 'cktile', True) res[0] [checkAllclose atol=0.01 rtol=0.01 [32mpassed~[0m]
+[aiter] info:(('gfx942', 304, np.int64(1), np.int64(4096), np.int64(2048)), 76, 0, '', 'cktile', True) res[0] [checkAllclose atol=0.01 rtol=0.01 [32mpassed~[0m]
+[aiter] info:(('gfx942', 304, np.int64(1), np.int64(4096), np.int64(2048)), 77, 0, '', 'cktile', True) res[0] [checkAllclose atol=0.01 rtol=0.01 [32mpassed~[0m]
+[aiter] info:(('gfx942', 304, np.int64(1), np.int64(4096), np.int64(2048)), 78, 0, '', 'cktile', True) res[0] [checkAllclose atol=0.01 rtol=0.01 [32mpassed~[0m]
+[aiter] info:(('gfx942', 304, np.int64(1), np.int64(4096), np.int64(2048)), 79, 0, '', 'cktile', True) res[0] [checkAllclose atol=0.01 rtol=0.01 [32mpassed~[0m]
+[aiter] LoadKernel: _ZN5aiter42fp8gemm_bf16_blockscale_BpreShuffle_32x128E hsaco: /sgl-workspace/aiter/hsa//gfx942/fp8gemm_blockscale/fp8gemm_bf16_blockscale_BpreShuffle_32x128.co
+[aiter] info:(('gfx942', 304, np.int64(1), np.int64(4096), np.int64(2048)), 0, 1, '_ZN5aiter42fp8gemm_bf16_blockscale_BpreShuffle_32x128E', 'asm', True) res[0] [checkAllclose atol=0.01 rtol=0.01 [32mpassed~[0m]
+[aiter] info:(('gfx942', 304, np.int64(1), np.int64(4096), np.int64(2048)), 1, 2, '_ZN5aiter42fp8gemm_bf16_blockscale_BpreShuffle_32x128E', 'asm', True) res[0] [checkAllclose atol=0.01 rtol=0.01 [32mpassed~[0m]
+[aiter] info:(('gfx942', 304, np.int64(1), np.int64(4096), np.int64(2048)), 2, 3, '_ZN5aiter42fp8gemm_bf16_blockscale_BpreShuffle_32x128E', 'asm', True) res[0] [checkAllclose atol=0.01 rtol=0.01 [32mpassed~[0m]
+[aiter] info:(('gfx942', 304, np.int64(1), np.int64(4096), np.int64(2048)), 3, 4, '_ZN5aiter42fp8gemm_bf16_blockscale_BpreShuffle_32x128E', 'asm', True) res[0] [checkAllclose atol=0.01 rtol=0.01 [32mpassed~[0m]
+[aiter] info:(('gfx942', 304, np.int64(1), np.int64(4096), np.int64(2048)), 4, 6, '_ZN5aiter42fp8gemm_bf16_blockscale_BpreShuffle_32x128E', 'asm', True) res[0] [checkAllclose atol=0.01 rtol=0.01 [32mpassed~[0m]
+[aiter] info:(('gfx942', 304, np.int64(1), np.int64(4096), np.int64(2048)), 5, 8, '_ZN5aiter42fp8gemm_bf16_blockscale_BpreShuffle_32x128E', 'asm', True) res[0] [checkAllclose atol=0.01 rtol=0.01 [32mpassed~[0m]
+[aiter] LoadKernel: _ZN5aiter42fp8gemm_bf16_blockscale_BpreShuffle_48x128E hsaco: /sgl-workspace/aiter/hsa//gfx942/fp8gemm_blockscale/fp8gemm_bf16_blockscale_BpreShuffle_48x128.co
+[aiter] info:(('gfx942', 304, np.int64(1), np.int64(4096), np.int64(2048)), 6, 1, '_ZN5aiter42fp8gemm_bf16_blockscale_BpreShuffle_48x128E', 'asm', True) res[0] [checkAllclose atol=0.01 rtol=0.01 [32mpassed~[0m]
+[aiter] info:(('gfx942', 304, np.int64(1), np.int64(4096), np.int64(2048)), 7, 2, '_ZN5aiter42fp8gemm_bf16_blockscale_BpreShuffle_48x128E', 'asm', True) res[0] [checkAllclose atol=0.01 rtol=0.01 [32mpassed~[0m]
+[aiter] info:(('gfx942', 304, np.int64(1), np.int64(4096), np.int64(2048)), 8, 3, '_ZN5aiter42fp8gemm_bf16_blockscale_BpreShuffle_48x128E', 'asm', True) res[0] [checkAllclose atol=0.01 rtol=0.01 [32mpassed~[0m]
+[aiter] info:(('gfx942', 304, np.int64(1), np.int64(4096), np.int64(2048)), 9, 4, '_ZN5aiter42fp8gemm_bf16_blockscale_BpreShuffle_48x128E', 'asm', True) res[0] [checkAllclose atol=0.01 rtol=0.01 [32mpassed~[0m]
+[aiter] info:(('gfx942', 304, np.int64(1), np.int64(4096), np.int64(2048)), 10, 6, '_ZN5aiter42fp8gemm_bf16_blockscale_BpreShuffle_48x128E', 'asm', True) res[0] [checkAllclose atol=0.01 rtol=0.01 [32mpassed~[0m]
+[aiter] info:(('gfx942', 304, np.int64(1), np.int64(4096), np.int64(2048)), 11, 8, '_ZN5aiter42fp8gemm_bf16_blockscale_BpreShuffle_48x128E', 'asm', True) res[0] [checkAllclose atol=0.01 rtol=0.01 [32mpassed~[0m]
+[aiter] LoadKernel: _ZN5aiter42fp8gemm_bf16_blockscale_BpreShuffle_64x128E hsaco: /sgl-workspace/aiter/hsa//gfx942/fp8gemm_blockscale/fp8gemm_bf16_blockscale_BpreShuffle_64x128.co
+[aiter] info:(('gfx942', 304, np.int64(1), np.int64(4096), np.int64(2048)), 12, 1, '_ZN5aiter42fp8gemm_bf16_blockscale_BpreShuffle_64x128E', 'asm', True) res[0] [checkAllclose atol=0.01 rtol=0.01 [32mpassed~[0m]
+[aiter] info:(('gfx942', 304, np.int64(1), np.int64(4096), np.int64(2048)), 13, 2, '_ZN5aiter42fp8gemm_bf16_blockscale_BpreShuffle_64x128E', 'asm', True) res[0] [checkAllclose atol=0.01 rtol=0.01 [32mpassed~[0m]
+[aiter] info:(('gfx942', 304, np.int64(1), np.int64(4096), np.int64(2048)), 14, 3, '_ZN5aiter42fp8gemm_bf16_blockscale_BpreShuffle_64x128E', 'asm', True) res[0] [checkAllclose atol=0.01 rtol=0.01 [32mpassed~[0m]
+[aiter] info:(('gfx942', 304, np.int64(1), np.int64(4096), np.int64(2048)), 15, 4, '_ZN5aiter42fp8gemm_bf16_blockscale_BpreShuffle_64x128E', 'asm', True) res[0] [checkAllclose atol=0.01 rtol=0.01 [32mpassed~[0m]
+[aiter] info:(('gfx942', 304, np.int64(1), np.int64(4096), np.int64(2048)), 16, 6, '_ZN5aiter42fp8gemm_bf16_blockscale_BpreShuffle_64x128E', 'asm', True) res[0] [checkAllclose atol=0.01 rtol=0.01 [32mpassed~[0m]
+[aiter] info:(('gfx942', 304, np.int64(1), np.int64(4096), np.int64(2048)), 17, 8, '_ZN5aiter42fp8gemm_bf16_blockscale_BpreShuffle_64x128E', 'asm', True) res[0] [checkAllclose atol=0.01 rtol=0.01 [32mpassed~[0m]
+[aiter] LoadKernel: _ZN5aiter42fp8gemm_bf16_blockscale_BpreShuffle_80x128E hsaco: /sgl-workspace/aiter/hsa//gfx942/fp8gemm_blockscale/fp8gemm_bf16_blockscale_BpreShuffle_80x128.co
+[aiter] info:(('gfx942', 304, np.int64(1), np.int64(4096), np.int64(2048)), 18, 1, '_ZN5aiter42fp8gemm_bf16_blockscale_BpreShuffle_80x128E', 'asm', True) res[0] [checkAllclose atol=0.01 rtol=0.01 [32mpassed~[0m]
+[aiter] info:(('gfx942', 304, np.int64(1), np.int64(4096), np.int64(2048)), 19, 2, '_ZN5aiter42fp8gemm_bf16_blockscale_BpreShuffle_80x128E', 'asm', True) res[0] [checkAllclose atol=0.01 rtol=0.01 [32mpassed~[0m]
+[aiter] info:(('gfx942', 304, np.int64(1), np.int64(4096), np.int64(2048)), 20, 3, '_ZN5aiter42fp8gemm_bf16_blockscale_BpreShuffle_80x128E', 'asm', True) res[0] [checkAllclose atol=0.01 rtol=0.01 [32mpassed~[0m]
+[aiter] info:(('gfx942', 304, np.int64(1), np.int64(4096), np.int64(2048)), 21, 4, '_ZN5aiter42fp8gemm_bf16_blockscale_BpreShuffle_80x128E', 'asm', True) res[0] [checkAllclose atol=0.01 rtol=0.01 [32mpassed~[0m]
+[aiter] info:(('gfx942', 304, np.int64(1), np.int64(4096), np.int64(2048)), 22, 6, '_ZN5aiter42fp8gemm_bf16_blockscale_BpreShuffle_80x128E', 'asm', True) res[0] [checkAllclose atol=0.01 rtol=0.01 [32mpassed~[0m]
+[aiter] info:(('gfx942', 304, np.int64(1), np.int64(4096), np.int64(2048)), 23, 8, '_ZN5aiter42fp8gemm_bf16_blockscale_BpreShuffle_80x128E', 'asm', True) res[0] [checkAllclose atol=0.01 rtol=0.01 [32mpassed~[0m]
+[aiter] LoadKernel: _ZN5aiter42fp8gemm_bf16_blockscale_BpreShuffle_96x128E hsaco: /sgl-workspace/aiter/hsa//gfx942/fp8gemm_blockscale/fp8gemm_bf16_blockscale_BpreShuffle_96x128.co
+[aiter] info:(('gfx942', 304, np.int64(1), np.int64(4096), np.int64(2048)), 24, 1, '_ZN5aiter42fp8gemm_bf16_blockscale_BpreShuffle_96x128E', 'asm', True) res[0] [checkAllclose atol=0.01 rtol=0.01 [32mpassed~[0m]
+[aiter] info:(('gfx942', 304, np.int64(1), np.int64(4096), np.int64(2048)), 25, 2, '_ZN5aiter42fp8gemm_bf16_blockscale_BpreShuffle_96x128E', 'asm', True) res[0] [checkAllclose atol=0.01 rtol=0.01 [32mpassed~[0m]
+[aiter] info:(('gfx942', 304, np.int64(1), np.int64(4096), np.int64(2048)), 26, 3, '_ZN5aiter42fp8gemm_bf16_blockscale_BpreShuffle_96x128E', 'asm', True) res[0] [checkAllclose atol=0.01 rtol=0.01 [32mpassed~[0m]
+[aiter] info:(('gfx942', 304, np.int64(1), np.int64(4096), np.int64(2048)), 27, 4, '_ZN5aiter42fp8gemm_bf16_blockscale_BpreShuffle_96x128E', 'asm', True) res[0] [checkAllclose atol=0.01 rtol=0.01 [32mpassed~[0m]
+[aiter] info:(('gfx942', 304, np.int64(1), np.int64(4096), np.int64(2048)), 28, 6, '_ZN5aiter42fp8gemm_bf16_blockscale_BpreShuffle_96x128E', 'asm', True) res[0] [checkAllclose atol=0.01 rtol=0.01 [32mpassed~[0m]
+[aiter] info:(('gfx942', 304, np.int64(1), np.int64(4096), np.int64(2048)), 29, 8, '_ZN5aiter42fp8gemm_bf16_blockscale_BpreShuffle_96x128E', 'asm', True) res[0] [checkAllclose atol=0.01 rtol=0.01 [32mpassed~[0m]
+[aiter] LoadKernel: _ZN5aiter43fp8gemm_bf16_blockscale_BpreShuffle_128x128E hsaco: /sgl-workspace/aiter/hsa//gfx942/fp8gemm_blockscale/fp8gemm_bf16_blockscale_BpreShuffle_128x128.co
+[aiter] info:(('gfx942', 304, np.int64(1), np.int64(4096), np.int64(2048)), 30, 1, '_ZN5aiter43fp8gemm_bf16_blockscale_BpreShuffle_128x128E', 'asm', True) res[0] [checkAllclose atol=0.01 rtol=0.01 [32mpassed~[0m]
+[aiter] info:(('gfx942', 304, np.int64(1), np.int64(4096), np.int64(2048)), 31, 2, '_ZN5aiter43fp8gemm_bf16_blockscale_BpreShuffle_128x128E', 'asm', True) res[0] [checkAllclose atol=0.01 rtol=0.01 [32mpassed~[0m]
+[aiter] info:(('gfx942', 304, np.int64(1), np.int64(4096), np.int64(2048)), 32, 3, '_ZN5aiter43fp8gemm_bf16_blockscale_BpreShuffle_128x128E', 'asm', True) res[0] [checkAllclose atol=0.01 rtol=0.01 [32mpassed~[0m]
+[aiter] info:(('gfx942', 304, np.int64(1), np.int64(4096), np.int64(2048)), 33, 4, '_ZN5aiter43fp8gemm_bf16_blockscale_BpreShuffle_128x128E', 'asm', True) res[0] [checkAllclose atol=0.01 rtol=0.01 [32mpassed~[0m]
+[aiter] info:(('gfx942', 304, np.int64(1), np.int64(4096), np.int64(2048)), 34, 6, '_ZN5aiter43fp8gemm_bf16_blockscale_BpreShuffle_128x128E', 'asm', True) res[0] [checkAllclose atol=0.01 rtol=0.01 [32mpassed~[0m]
+[aiter] info:(('gfx942', 304, np.int64(1), np.int64(4096), np.int64(2048)), 35, 8, '_ZN5aiter43fp8gemm_bf16_blockscale_BpreShuffle_128x128E', 'asm', True) res[0] [checkAllclose atol=0.01 rtol=0.01 [32mpassed~[0m]
+[aiter] import [module_deepgemm_opus] under /sgl-workspace/aiter/aiter/jit/module_deepgemm_opus.so
+[aiter] info:(('gfx942', 304, np.int64(1), np.int64(4096), np.int64(2048)), 0, 0, 'opus_gemm_gfx942_a8w8_bs_bpreshuf_sb_tailm_v16_512x128x128x128_4x2_16x16x32_1x128x128', 'opus', True) res[0] [checkAllclose atol=0.01 rtol=0.01 [32mpassed~[0m]
+[Done] Task 0/3 completed in 999.4s (1/4 done)
+[aiter] info:(('gfx942', 304, np.int64(1024), np.int64(4096), np.int64(2048)), 0, 0, '', 'ck', True) res[0] [checkAllclose atol=0.01 rtol=0.01 [32mpassed~[0m]
+[aiter] info:(('gfx942', 304, np.int64(1024), np.int64(4096), np.int64(2048)), 1, 0, '', 'ck', True) res[0] [checkAllclose atol=0.01 rtol=0.01 [32mpassed~[0m]
+[aiter] info:(('gfx942', 304, np.int64(1024), np.int64(4096), np.int64(2048)), 2, 0, '', 'ck', True) res[0] [checkAllclose atol=0.01 rtol=0.01 [32mpassed~[0m]
+[aiter] info:(('gfx942', 304, np.int64(1024), np.int64(4096), np.int64(2048)), 3, 0, '', 'ck', True) res[0] [checkAllclose atol=0.01 rtol=0.01 [32mpassed~[0m]
+[aiter] info:(('gfx942', 304, np.int64(1024), np.int64(4096), np.int64(2048)), 4, 0, '', 'ck', True) res[0] [checkAllclose atol=0.01 rtol=0.01 [32mpassed~[0m]
+[aiter] info:(('gfx942', 304, np.int64(1024), np.int64(4096), np.int64(2048)), 5, 0, '', 'ck', True) res[0] [checkAllclose atol=0.01 rtol=0.01 [32mpassed~[0m]
+[aiter] info:(('gfx942', 304, np.int64(1024), np.int64(4096), np.int64(2048)), 6, 0, '', 'ck', True) res[0] [checkAllclose atol=0.01 rtol=0.01 [32mpassed~[0m]
+[aiter] info:(('gfx942', 304, np.int64(1024), np.int64(4096), np.int64(2048)), 7, 0, '', 'ck', True) res[0] [checkAllclose atol=0.01 rtol=0.01 [32mpassed~[0m]
+[aiter] info:(('gfx942', 304, np.int64(1024), np.int64(4096), np.int64(2048)), 8, 0, '', 'ck', True) res[0] [checkAllclose atol=0.01 rtol=0.01 [32mpassed~[0m]
+[aiter] info:(('gfx942', 304, np.int64(1024), np.int64(4096), np.int64(2048)), 9, 0, '', 'ck', True) res[0] [checkAllclose atol=0.01 rtol=0.01 [32mpassed~[0m]
+[aiter] info:(('gfx942', 304, np.int64(1024), np.int64(4096), np.int64(2048)), 10, 0, '', 'ck', True) res[0] [checkAllclose atol=0.01 rtol=0.01 [32mpassed~[0m]
+[aiter] info:(('gfx942', 304, np.int64(1024), np.int64(4096), np.int64(2048)), 11, 0, '', 'ck', True) res[0] [checkAllclose atol=0.01 rtol=0.01 [32mpassed~[0m]
+[aiter] info:(('gfx942', 304, np.int64(1024), np.int64(4096), np.int64(2048)), 12, 0, '', 'ck', True) res[0] [checkAllclose atol=0.01 rtol=0.01 [32mpassed~[0m]
+[aiter] info:(('gfx942', 304, np.int64(1024), np.int64(4096), np.int64(2048)), 13, 0, '', 'ck', True) res[0] [checkAllclose atol=0.01 rtol=0.01 [32mpassed~[0m]
+[aiter] info:(('gfx942', 304, np.int64(1024), np.int64(4096), np.int64(2048)), 14, 0, '', 'ck', True) res[0] [checkAllclose atol=0.01 rtol=0.01 [32mpassed~[0m]
+[aiter] info:(('gfx942', 304, np.int64(1024), np.int64(4096), np.int64(2048)), 15, 0, '', 'ck', True) res[0] [checkAllclose atol=0.01 rtol=0.01 [32mpassed~[0m]
+[aiter] info:(('gfx942', 304, np.int64(1024), np.int64(4096), np.int64(2048)), 16, 0, '', 'ck', True) res[0] [checkAllclose atol=0.01 rtol=0.01 [32mpassed~[0m]
+[aiter] info:(('gfx942', 304, np.int64(1024), np.int64(4096), np.int64(2048)), 17, 0, '', 'ck', True) res[0] [checkAllclose atol=0.01 rtol=0.01 [32mpassed~[0m]
+[aiter] info:(('gfx942', 304, np.int64(1024), np.int64(4096), np.int64(2048)), 0, 0, '', 'cktile', True) res[0] [checkAllclose atol=0.01 rtol=0.01 [32mpassed~[0m]
+[aiter] info:(('gfx942', 304, np.int64(1024), np.int64(4096), np.int64(2048)), 1, 0, '', 'cktile', True) res[0] [checkAllclose atol=0.01 rtol=0.01 [32mpassed~[0m]
+[aiter] info:(('gfx942', 304, np.int64(1024), np.int64(4096), np.int64(2048)), 2, 0, '', 'cktile', True) res[0] [checkAllclose atol=0.01 rtol=0.01 [32mpassed~[0m]
+[aiter] info:(('gfx942', 304, np.int64(1024), np.int64(4096), np.int64(2048)), 3, 0, '', 'cktile', True) res[0] [checkAllclose atol=0.01 rtol=0.01 [32mpassed~[0m]
+[aiter] info:(('gfx942', 304, np.int64(1024), np.int64(4096), np.int64(2048)), 4, 0, '', 'cktile', True) res[0] [checkAllclose atol=0.01 rtol=0.01 [32mpassed~[0m]
+[aiter] info:(('gfx942', 304, np.int64(1024), np.int64(4096), np.int64(2048)), 5, 0, '', 'cktile', True) res[0] [checkAllclose atol=0.01 rtol=0.01 [32mpassed~[0m]
+[aiter] info:(('gfx942', 304, np.int64(1024), np.int64(4096), np.int64(2048)), 6, 0, '', 'cktile', True) res[0] [checkAllclose atol=0.01 rtol=0.01 [32mpassed~[0m]
+[aiter] info:(('gfx942', 304, np.int64(1024), np.int64(4096), np.int64(2048)), 7, 0, '', 'cktile', True) res[0] [checkAllclose atol=0.01 rtol=0.01 [32mpassed~[0m]
+[aiter] info:(('gfx942', 304, np.int64(1024), np.int64(4096), np.int64(2048)), 8, 0, '', 'cktile', True) res[0] [checkAllclose atol=0.01 rtol=0.01 [32mpassed~[0m]
+[aiter] info:(('gfx942', 304, np.int64(1024), np.int64(4096), np.int64(2048)), 9, 0, '', 'cktile', True) res[0] [checkAllclose atol=0.01 rtol=0.01 [32mpassed~[0m]
+[aiter] info:(('gfx942', 304, np.int64(1024), np.int64(4096), np.int64(2048)), 10, 0, '', 'cktile', True) res[0] [checkAllclose atol=0.01 rtol=0.01 [32mpassed~[0m]
+[aiter] info:(('gfx942', 304, np.int64(1024), np.int64(4096), np.int64(2048)), 11, 0, '', 'cktile', True) res[0] [checkAllclose atol=0.01 rtol=0.01 [32mpassed~[0m]
+[aiter] info:(('gfx942', 304, np.int64(1024), np.int64(4096), np.int64(2048)), 12, 0, '', 'cktile', True) res[0] [checkAllclose atol=0.01 rtol=0.01 [32mpassed~[0m]
+[aiter] info:(('gfx942', 304, np.int64(1024), np.int64(4096), np.int64(2048)), 13, 0, '', 'cktile', True) res[0] [checkAllclose atol=0.01 rtol=0.01 [32mpassed~[0m]
+[aiter] info:(('gfx942', 304, np.int64(1024), np.int64(4096), np.int64(2048)), 14, 0, '', 'cktile', True) res[0] [checkAllclose atol=0.01 rtol=0.01 [32mpassed~[0m]
+[aiter] info:(('gfx942', 304, np.int64(1024), np.int64(4096), np.int64(2048)), 15, 0, '', 'cktile', True) res[0] [checkAllclose atol=0.01 rtol=0.01 [32mpassed~[0m]
+[aiter] info:(('gfx942', 304, np.int64(1024), np.int64(4096), np.int64(2048)), 16, 0, '', 'cktile', True) res[0] [checkAllclose atol=0.01 rtol=0.01 [32mpassed~[0m]
+[aiter] info:(('gfx942', 304, np.int64(1024), np.int64(4096), np.int64(2048)), 17, 0, '', 'cktile', True) res[0] [checkAllclose atol=0.01 rtol=0.01 [32mpassed~[0m]
+[aiter] info:(('gfx942', 304, np.int64(1024), np.int64(4096), np.int64(2048)), 18, 0, '', 'cktile', True) res[0] [checkAllclose atol=0.01 rtol=0.01 [32mpassed~[0m]
+[aiter] info:(('gfx942', 304, np.int64(1024), np.int64(4096), np.int64(2048)), 19, 0, '', 'cktile', True) res[0] [checkAllclose atol=0.01 rtol=0.01 [32mpassed~[0m]
+[aiter] info:(('gfx942', 304, np.int64(1024), np.int64(4096), np.int64(2048)), 20, 0, '', 'cktile', True) res[0] [checkAllclose atol=0.01 rtol=0.01 [32mpassed~[0m]
+[aiter] info:(('gfx942', 304, np.int64(1024), np.int64(4096), np.int64(2048)), 21, 0, '', 'cktile', True) res[0] [checkAllclose atol=0.01 rtol=0.01 [32mpassed~[0m]
+[aiter] info:(('gfx942', 304, np.int64(1024), np.int64(4096), np.int64(2048)), 22, 0, '', 'cktile', True) res[0] [checkAllclose atol=0.01 rtol=0.01 [32mpassed~[0m]
+[aiter] info:(('gfx942', 304, np.int64(1024), np.int64(4096), np.int64(2048)), 23, 0, '', 'cktile', True) res[0] [checkAllclose atol=0.01 rtol=0.01 [32mpassed~[0m]
+[aiter] info:(('gfx942', 304, np.int64(1024), np.int64(4096), np.int64(2048)), 24, 0, '', 'cktile', True) res[0] [checkAllclose atol=0.01 rtol=0.01 [32mpassed~[0m]
+[aiter] info:(('gfx942', 304, np.int64(1024), np.int64(4096), np.int64(2048)), 25, 0, '', 'cktile', True) res[0] [checkAllclose atol=0.01 rtol=0.01 [32mpassed~[0m]
+[aiter] info:(('gfx942', 304, np.int64(1024), np.int64(4096), np.int64(2048)), 26, 0, '', 'cktile', True) res[0] [checkAllclose atol=0.01 rtol=0.01 [32mpassed~[0m]
+[aiter] info:(('gfx942', 304, np.int64(1024), np.int64(4096), np.int64(2048)), 27, 0, '', 'cktile', True) res[0] [checkAllclose atol=0.01 rtol=0.01 [32mpassed~[0m]
+[aiter] info:(('gfx942', 304, np.int64(1024), np.int64(4096), np.int64(2048)), 28, 0, '', 'cktile', True) res[0] [checkAllclose atol=0.01 rtol=0.01 [32mpassed~[0m]
+[aiter] info:(('gfx942', 304, np.int64(1024), np.int64(4096), np.int64(2048)), 29, 0, '', 'cktile', True) res[0] [checkAllclose atol=0.01 rtol=0.01 [32mpassed~[0m]
+[aiter] info:(('gfx942', 304, np.int64(1024), np.int64(4096), np.int64(2048)), 30, 0, '', 'cktile', True) res[0] [checkAllclose atol=0.01 rtol=0.01 [32mpassed~[0m]
+[aiter] info:(('gfx942', 304, np.int64(1024), np.int64(4096), np.int64(2048)), 31, 0, '', 'cktile', True) res[0] [checkAllclose atol=0.01 rtol=0.01 [32mpassed~[0m]
+[aiter] info:(('gfx942', 304, np.int64(1024), np.int64(4096), np.int64(2048)), 32, 0, '', 'cktile', True) res[0] [checkAllclose atol=0.01 rtol=0.01 [32mpassed~[0m]
+[aiter] info:(('gfx942', 304, np.int64(1024), np.int64(4096), np.int64(2048)), 33, 0, '', 'cktile', True) res[0] [checkAllclose atol=0.01 rtol=0.01 [32mpassed~[0m]
+[aiter] info:(('gfx942', 304, np.int64(1024), np.int64(4096), np.int64(2048)), 34, 0, '', 'cktile', True) res[0] [checkAllclose atol=0.01 rtol=0.01 [32mpassed~[0m]
+[aiter] info:(('gfx942', 304, np.int64(1024), np.int64(4096), np.int64(2048)), 35, 0, '', 'cktile', True) res[0] [checkAllclose atol=0.01 rtol=0.01 [32mpassed~[0m]
+[aiter] info:(('gfx942', 304, np.int64(1024), np.int64(4096), np.int64(2048)), 36, 0, '', 'cktile', True) res[0] [checkAllclose atol=0.01 rtol=0.01 [32mpassed~[0m]
+[aiter] info:(('gfx942', 304, np.int64(1024), np.int64(4096), np.int64(2048)), 37, 0, '', 'cktile', True) res[0] [checkAllclose atol=0.01 rtol=0.01 [32mpassed~[0m]
+[aiter] info:(('gfx942', 304, np.int64(1024), np.int64(4096), np.int64(2048)), 38, 0, '', 'cktile', True) res[0] [checkAllclose atol=0.01 rtol=0.01 [32mpassed~[0m]
+[aiter] info:(('gfx942', 304, np.int64(1024), np.int64(4096), np.int64(2048)), 39, 0, '', 'cktile', True) res[0] [checkAllclose atol=0.01 rtol=0.01 [32mpassed~[0m]
+[aiter] info:(('gfx942', 304, np.int64(1024), np.int64(4096), np.int64(2048)), 40, 0, '', 'cktile', True) res[0] [checkAllclose atol=0.01 rtol=0.01 [32mpassed~[0m]
+[aiter] info:(('gfx942', 304, np.int64(1024), np.int64(4096), np.int64(2048)), 41, 0, '', 'cktile', True) res[0] [checkAllclose atol=0.01 rtol=0.01 [32mpassed~[0m]
+[aiter] info:(('gfx942', 304, np.int64(1024), np.int64(4096), np.int64(2048)), 42, 0, '', 'cktile', True) res[0] [checkAllclose atol=0.01 rtol=0.01 [32mpassed~[0m]
+[aiter] info:(('gfx942', 304, np.int64(1024), np.int64(4096), np.int64(2048)), 43, 0, '', 'cktile', True) res[0] [checkAllclose atol=0.01 rtol=0.01 [32mpassed~[0m]
+[aiter] info:(('gfx942', 304, np.int64(1024), np.int64(4096), np.int64(2048)), 44, 0, '', 'cktile', True) res[0] [checkAllclose atol=0.01 rtol=0.01 [32mpassed~[0m]
+[aiter] info:(('gfx942', 304, np.int64(1024), np.int64(4096), np.int64(2048)), 45, 0, '', 'cktile', True) res[0] [checkAllclose atol=0.01 rtol=0.01 [32mpassed~[0m]
+[aiter] info:(('gfx942', 304, np.int64(1024), np.int64(4096), np.int64(2048)), 46, 0, '', 'cktile', True) res[0] [checkAllclose atol=0.01 rtol=0.01 [32mpassed~[0m]
+[aiter] info:(('gfx942', 304, np.int64(1024), np.int64(4096), np.int64(2048)), 47, 0, '', 'cktile', True) res[0] [checkAllclose atol=0.01 rtol=0.01 [32mpassed~[0m]
+[aiter] info:(('gfx942', 304, np.int64(1024), np.int64(4096), np.int64(2048)), 48, 0, '', 'cktile', True) res[0] [checkAllclose atol=0.01 rtol=0.01 [32mpassed~[0m]
+[aiter] info:(('gfx942', 304, np.int64(1024), np.int64(4096), np.int64(2048)), 49, 0, '', 'cktile', True) res[0] [checkAllclose atol=0.01 rtol=0.01 [32mpassed~[0m]
+[aiter] info:(('gfx942', 304, np.int64(1024), np.int64(4096), np.int64(2048)), 50, 0, '', 'cktile', True) res[0] [checkAllclose atol=0.01 rtol=0.01 [32mpassed~[0m]
+[aiter] info:(('gfx942', 304, np.int64(1024), np.int64(4096), np.int64(2048)), 51, 0, '', 'cktile', True) res[0] [checkAllclose atol=0.01 rtol=0.01 [32mpassed~[0m]
+[aiter] info:(('gfx942', 304, np.int64(1024), np.int64(4096), np.int64(2048)), 52, 0, '', 'cktile', True) res[0] [checkAllclose atol=0.01 rtol=0.01 [32mpassed~[0m]
+[aiter] info:(('gfx942', 304, np.int64(1024), np.int64(4096), np.int64(2048)), 53, 0, '', 'cktile', True) res[0] [checkAllclose atol=0.01 rtol=0.01 [32mpassed~[0m]
+[aiter] info:(('gfx942', 304, np.int64(1024), np.int64(4096), np.int64(2048)), 54, 0, '', 'cktile', True) res[0] [checkAllclose atol=0.01 rtol=0.01 [32mpassed~[0m]
+[aiter] info:(('gfx942', 304, np.int64(1024), np.int64(4096), np.int64(2048)), 55, 0, '', 'cktile', True) res[0] [checkAllclose atol=0.01 rtol=0.01 [32mpassed~[0m]
+[aiter] info:(('gfx942', 304, np.int64(1024), np.int64(4096), np.int64(2048)), 56, 0, '', 'cktile', True) res[0] [checkAllclose atol=0.01 rtol=0.01 [32mpassed~[0m]
+[aiter] info:(('gfx942', 304, np.int64(1024), np.int64(4096), np.int64(2048)), 57, 0, '', 'cktile', True) res[0] [checkAllclose atol=0.01 rtol=0.01 [32mpassed~[0m]
+[aiter] info:(('gfx942', 304, np.int64(1024), np.int64(4096), np.int64(2048)), 58, 0, '', 'cktile', True) res[0] [checkAllclose atol=0.01 rtol=0.01 [32mpassed~[0m]
+[aiter] info:(('gfx942', 304, np.int64(1024), np.int64(4096), np.int64(2048)), 59, 0, '', 'cktile', True) res[0] [checkAllclose atol=0.01 rtol=0.01 [32mpassed~[0m]
+[aiter] info:(('gfx942', 304, np.int64(1024), np.int64(4096), np.int64(2048)), 60, 0, '', 'cktile', True) res[0] [checkAllclose atol=0.01 rtol=0.01 [32mpassed~[0m]
+[aiter] info:(('gfx942', 304, np.int64(1024), np.int64(4096), np.int64(2048)), 61, 0, '', 'cktile', True) res[0] [checkAllclose atol=0.01 rtol=0.01 [32mpassed~[0m]
+[aiter] info:(('gfx942', 304, np.int64(1024), np.int64(4096), np.int64(2048)), 62, 0, '', 'cktile', True) res[0] [checkAllclose atol=0.01 rtol=0.01 [32mpassed~[0m]
+[aiter] info:(('gfx942', 304, np.int64(1024), np.int64(4096), np.int64(2048)), 63, 0, '', 'cktile', True) res[0] [checkAllclose atol=0.01 rtol=0.01 [32mpassed~[0m]
+[aiter] info:(('gfx942', 304, np.int64(1024), np.int64(4096), np.int64(2048)), 64, 0, '', 'cktile', True) res[0] [checkAllclose atol=0.01 rtol=0.01 [32mpassed~[0m]
+[aiter] info:(('gfx942', 304, np.int64(1024), np.int64(4096), np.int64(2048)), 65, 0, '', 'cktile', True) res[0] [checkAllclose atol=0.01 rtol=0.01 [32mpassed~[0m]
+[aiter] info:(('gfx942', 304, np.int64(1024), np.int64(4096), np.int64(2048)), 66, 0, '', 'cktile', True) res[0] [checkAllclose atol=0.01 rtol=0.01 [32mpassed~[0m]
+[aiter] info:(('gfx942', 304, np.int64(1024), np.int64(4096), np.int64(2048)), 67, 0, '', 'cktile', True) res[0] [checkAllclose atol=0.01 rtol=0.01 [32mpassed~[0m]
+[aiter] info:(('gfx942', 304, np.int64(1024), np.int64(4096), np.int64(2048)), 68, 0, '', 'cktile', True) res[0] [checkAllclose atol=0.01 rtol=0.01 [32mpassed~[0m]
+[aiter] info:(('gfx942', 304, np.int64(1024), np.int64(4096), np.int64(2048)), 69, 0, '', 'cktile', True) res[0] [checkAllclose atol=0.01 rtol=0.01 [32mpassed~[0m]
+[aiter] info:(('gfx942', 304, np.int64(1024), np.int64(4096), np.int64(2048)), 70, 0, '', 'cktile', True) res[0] [checkAllclose atol=0.01 rtol=0.01 [32mpassed~[0m]
+[aiter] info:(('gfx942', 304, np.int64(1024), np.int64(4096), np.int64(2048)), 71, 0, '', 'cktile', True) res[0] [checkAllclose atol=0.01 rtol=0.01 [32mpassed~[0m]
+[aiter] info:(('gfx942', 304, np.int64(1024), np.int64(4096), np.int64(2048)), 72, 0, '', 'cktile', True) res[0] [checkAllclose atol=0.01 rtol=0.01 [32mpassed~[0m]
+[aiter] info:(('gfx942', 304, np.int64(1024), np.int64(4096), np.int64(2048)), 73, 0, '', 'cktile', True) res[0] [checkAllclose atol=0.01 rtol=0.01 [32mpassed~[0m]
+[aiter] info:(('gfx942', 304, np.int64(1024), np.int64(4096), np.int64(2048)), 74, 0, '', 'cktile', True) res[0] [checkAllclose atol=0.01 rtol=0.01 [32mpassed~[0m]
+[aiter] info:(('gfx942', 304, np.int64(1024), np.int64(4096), np.int64(2048)), 75, 0, '', 'cktile', True) res[0] [checkAllclose atol=0.01 rtol=0.01 [32mpassed~[0m]
+[aiter] info:(('gfx942', 304, np.int64(1024), np.int64(4096), np.int64(2048)), 76, 0, '', 'cktile', True) res[0] [checkAllclose atol=0.01 rtol=0.01 [32mpassed~[0m]
+[aiter] info:(('gfx942', 304, np.int64(1024), np.int64(4096), np.int64(2048)), 77, 0, '', 'cktile', True) res[0] [checkAllclose atol=0.01 rtol=0.01 [32mpassed~[0m]
+[aiter] info:(('gfx942', 304, np.int64(1024), np.int64(4096), np.int64(2048)), 78, 0, '', 'cktile', True) res[0] [checkAllclose atol=0.01 rtol=0.01 [32mpassed~[0m]
+[aiter] info:(('gfx942', 304, np.int64(1024), np.int64(4096), np.int64(2048)), 79, 0, '', 'cktile', True) res[0] [checkAllclose atol=0.01 rtol=0.01 [32mpassed~[0m]
+[aiter] info:(('gfx942', 304, np.int64(1024), np.int64(4096), np.int64(2048)), 0, 1, '_ZN5aiter42fp8gemm_bf16_blockscale_BpreShuffle_32x128E', 'asm', True) res[0] [checkAllclose atol=0.01 rtol=0.01 [32mpassed~[0m]
+[aiter] info:(('gfx942', 304, np.int64(1024), np.int64(4096), np.int64(2048)), 1, 2, '_ZN5aiter42fp8gemm_bf16_blockscale_BpreShuffle_32x128E', 'asm', True) res[0] [checkAllclose atol=0.01 rtol=0.01 [32mpassed~[0m]
+[aiter] info:(('gfx942', 304, np.int64(1024), np.int64(4096), np.int64(2048)), 2, 3, '_ZN5aiter42fp8gemm_bf16_blockscale_BpreShuffle_32x128E', 'asm', True) res[0] [checkAllclose atol=0.01 rtol=0.01 [33mwarning![0m] a and b results are not all close
+[aiter] -->max abs delta:0.03125, delta details: 0.0% (2 of 4194304) elements
+[aiter] info:(('gfx942', 304, np.int64(1024), np.int64(4096), np.int64(2048)), 3, 4, '_ZN5aiter42fp8gemm_bf16_blockscale_BpreShuffle_32x128E', 'asm', True) res[0] [checkAllclose atol=0.01 rtol=0.01 [33mwarning![0m] a and b results are not all close
+[aiter] -->max abs delta:0.03125, delta details: 0.0% (24 of 4194304) elements
+[aiter] info:(('gfx942', 304, np.int64(1024), np.int64(4096), np.int64(2048)), 4, 6, '_ZN5aiter42fp8gemm_bf16_blockscale_BpreShuffle_32x128E', 'asm', True) res[0] [checkAllclose atol=0.01 rtol=0.01 [33mwarning![0m] a and b results are not all close
+[aiter] -->max abs delta:0.03125, delta details: 0.0% (39 of 4194304) elements
+[aiter] info:(('gfx942', 304, np.int64(1024), np.int64(4096), np.int64(2048)), 5, 8, '_ZN5aiter42fp8gemm_bf16_blockscale_BpreShuffle_32x128E', 'asm', True) res[0] [checkAllclose atol=0.01 rtol=0.01 [33mwarning![0m] a and b results are not all close
+[aiter] -->max abs delta:0.03125, delta details: 0.0% (182 of 4194304) elements
+[aiter] info:(('gfx942', 304, np.int64(1024), np.int64(4096), np.int64(2048)), 6, 1, '_ZN5aiter42fp8gemm_bf16_blockscale_BpreShuffle_48x128E', 'asm', True) res[0] [checkAllclose atol=0.01 rtol=0.01 [32mpassed~[0m]
+[aiter] info:(('gfx942', 304, np.int64(1024), np.int64(4096), np.int64(2048)), 7, 2, '_ZN5aiter42fp8gemm_bf16_blockscale_BpreShuffle_48x128E', 'asm', True) res[0] [checkAllclose atol=0.01 rtol=0.01 [32mpassed~[0m]
+[aiter] info:(('gfx942', 304, np.int64(1024), np.int64(4096), np.int64(2048)), 8, 3, '_ZN5aiter42fp8gemm_bf16_blockscale_BpreShuffle_48x128E', 'asm', True) res[0] [checkAllclose atol=0.01 rtol=0.01 [33mwarning![0m] a and b results are not all close
+[aiter] -->max abs delta:0.03125, delta details: 0.0% (2 of 4194304) elements
+[aiter] info:(('gfx942', 304, np.int64(1024), np.int64(4096), np.int64(2048)), 9, 4, '_ZN5aiter42fp8gemm_bf16_blockscale_BpreShuffle_48x128E', 'asm', True) res[0] [checkAllclose atol=0.01 rtol=0.01 [33mwarning![0m] a and b results are not all close
+[aiter] -->max abs delta:0.03125, delta details: 0.0% (21 of 4194304) elements
+[aiter] info:(('gfx942', 304, np.int64(1024), np.int64(4096), np.int64(2048)), 10, 6, '_ZN5aiter42fp8gemm_bf16_blockscale_BpreShuffle_48x128E', 'asm', True) res[0] [checkAllclose atol=0.01 rtol=0.01 [33mwarning![0m] a and b results are not all close
+[aiter] -->max abs delta:0.03125, delta details: 0.0% (42 of 4194304) elements
+[aiter] info:(('gfx942', 304, np.int64(1024), np.int64(4096), np.int64(2048)), 11, 8, '_ZN5aiter42fp8gemm_bf16_blockscale_BpreShuffle_48x128E', 'asm', True) res[0] [checkAllclose atol=0.01 rtol=0.01 [33mwarning![0m] a and b results are not all close
+[aiter] -->max abs delta:0.03125, delta details: 0.0% (204 of 4194304) elements
+[aiter] info:(('gfx942', 304, np.int64(1024), np.int64(4096), np.int64(2048)), 12, 1, '_ZN5aiter42fp8gemm_bf16_blockscale_BpreShuffle_64x128E', 'asm', True) res[0] [checkAllclose atol=0.01 rtol=0.01 [32mpassed~[0m]
+[aiter] info:(('gfx942', 304, np.int64(1024), np.int64(4096), np.int64(2048)), 13, 2, '_ZN5aiter42fp8gemm_bf16_blockscale_BpreShuffle_64x128E', 'asm', True) res[0] [checkAllclose atol=0.01 rtol=0.01 [32mpassed~[0m]
+[aiter] info:(('gfx942', 304, np.int64(1024), np.int64(4096), np.int64(2048)), 14, 3, '_ZN5aiter42fp8gemm_bf16_blockscale_BpreShuffle_64x128E', 'asm', True) res[0] [checkAllclose atol=0.01 rtol=0.01 [33mwarning![0m] a and b results are not all close
+[aiter] -->max abs delta:0.03125, delta details: 0.0% (2 of 4194304) elements
+[aiter] info:(('gfx942', 304, np.int64(1024), np.int64(4096), np.int64(2048)), 15, 4, '_ZN5aiter42fp8gemm_bf16_blockscale_BpreShuffle_64x128E', 'asm', True) res[0] [checkAllclose atol=0.01 rtol=0.01 [33mwarning![0m] a and b results are not all close
+[aiter] -->max abs delta:0.03125, delta details: 0.0% (30 of 4194304) elements
+[aiter] info:(('gfx942', 304, np.int64(1024), np.int64(4096), np.int64(2048)), 16, 6, '_ZN5aiter42fp8gemm_bf16_blockscale_BpreShuffle_64x128E', 'asm', True) res[0] [checkAllclose atol=0.01 rtol=0.01 [33mwarning![0m] a and b results are not all close
+[aiter] -->max abs delta:0.03125, delta details: 0.0% (39 of 4194304) elements
+[aiter] info:(('gfx942', 304, np.int64(1024), np.int64(4096), np.int64(2048)), 17, 8, '_ZN5aiter42fp8gemm_bf16_blockscale_BpreShuffle_64x128E', 'asm', True) res[0] [checkAllclose atol=0.01 rtol=0.01 [33mwarning![0m] a and b results are not all close
+[aiter] -->max abs delta:0.03125, delta details: 0.0% (166 of 4194304) elements
+[aiter] info:(('gfx942', 304, np.int64(1024), np.int64(4096), np.int64(2048)), 18, 1, '_ZN5aiter42fp8gemm_bf16_blockscale_BpreShuffle_80x128E', 'asm', True) res[0] [checkAllclose atol=0.01 rtol=0.01 [32mpassed~[0m]
+[aiter] info:(('gfx942', 304, np.int64(1024), np.int64(4096), np.int64(2048)), 19, 2, '_ZN5aiter42fp8gemm_bf16_blockscale_BpreShuffle_80x128E', 'asm', True) res[0] [checkAllclose atol=0.01 rtol=0.01 [32mpassed~[0m]
+[aiter] info:(('gfx942', 304, np.int64(1024), np.int64(4096), np.int64(2048)), 20, 3, '_ZN5aiter42fp8gemm_bf16_blockscale_BpreShuffle_80x128E', 'asm', True) res[0] [checkAllclose atol=0.01 rtol=0.01 [33mwarning![0m] a and b results are not all close
+[aiter] -->max abs delta:0.03125, delta details: 0.0% (1 of 4194304) elements
+[aiter] info:(('gfx942', 304, np.int64(1024), np.int64(4096), np.int64(2048)), 21, 4, '_ZN5aiter42fp8gemm_bf16_blockscale_BpreShuffle_80x128E', 'asm', True) res[0] [checkAllclose atol=0.01 rtol=0.01 [33mwarning![0m] a and b results are not all close
+[aiter] -->max abs delta:0.03125, delta details: 0.0% (22 of 4194304) elements
+[aiter] info:(('gfx942', 304, np.int64(1024), np.int64(4096), np.int64(2048)), 22, 6, '_ZN5aiter42fp8gemm_bf16_blockscale_BpreShuffle_80x128E', 'asm', True) res[0] [checkAllclose atol=0.01 rtol=0.01 [33mwarning![0m] a and b results are not all close
+[aiter] -->max abs delta:0.03125, delta details: 0.0% (36 of 4194304) elements
+[aiter] info:(('gfx942', 304, np.int64(1024), np.int64(4096), np.int64(2048)), 23, 8, '_ZN5aiter42fp8gemm_bf16_blockscale_BpreShuffle_80x128E', 'asm', True) res[0] [checkAllclose atol=0.01 rtol=0.01 [33mwarning![0m] a and b results are not all close
+[aiter] -->max abs delta:0.03125, delta details: 0.0% (137 of 4194304) elements
+[aiter] info:(('gfx942', 304, np.int64(1024), np.int64(4096), np.int64(2048)), 24, 1, '_ZN5aiter42fp8gemm_bf16_blockscale_BpreShuffle_96x128E', 'asm', True) res[0] [checkAllclose atol=0.01 rtol=0.01 [32mpassed~[0m]
+[aiter] info:(('gfx942', 304, np.int64(1024), np.int64(4096), np.int64(2048)), 25, 2, '_ZN5aiter42fp8gemm_bf16_blockscale_BpreShuffle_96x128E', 'asm', True) res[0] [checkAllclose atol=0.01 rtol=0.01 [32mpassed~[0m]
+[aiter] info:(('gfx942', 304, np.int64(1024), np.int64(4096), np.int64(2048)), 26, 3, '_ZN5aiter42fp8gemm_bf16_blockscale_BpreShuffle_96x128E', 'asm', True) res[0] [checkAllclose atol=0.01 rtol=0.01 [33mwarning![0m] a and b results are not all close
+[aiter] -->max abs delta:0.03125, delta details: 0.0% (2 of 4194304) elements
+[aiter] info:(('gfx942', 304, np.int64(1024), np.int64(4096), np.int64(2048)), 27, 4, '_ZN5aiter42fp8gemm_bf16_blockscale_BpreShuffle_96x128E', 'asm', True) res[0] [checkAllclose atol=0.01 rtol=0.01 [33mwarning![0m] a and b results are not all close
+[aiter] -->max abs delta:0.03125, delta details: 0.0% (27 of 4194304) elements
+[aiter] info:(('gfx942', 304, np.int64(1024), np.int64(4096), np.int64(2048)), 28, 6, '_ZN5aiter42fp8gemm_bf16_blockscale_BpreShuffle_96x128E', 'asm', True) res[0] [checkAllclose atol=0.01 rtol=0.01 [33mwarning![0m] a and b results are not all close
+[aiter] -->max abs delta:0.03125, delta details: 0.0% (45 of 4194304) elements
+[aiter] info:(('gfx942', 304, np.int64(1024), np.int64(4096), np.int64(2048)), 29, 8, '_ZN5aiter42fp8gemm_bf16_blockscale_BpreShuffle_96x128E', 'asm', True) res[0] [checkAllclose atol=0.01 rtol=0.01 [33mwarning![0m] a and b results are not all close
+[aiter] -->max abs delta:0.046875, delta details: 0.0% (203 of 4194304) elements
+[aiter] info:(('gfx942', 304, np.int64(1024), np.int64(4096), np.int64(2048)), 30, 1, '_ZN5aiter43fp8gemm_bf16_blockscale_BpreShuffle_128x128E', 'asm', True) res[0] [checkAllclose atol=0.01 rtol=0.01 [32mpassed~[0m]
+[aiter] info:(('gfx942', 304, np.int64(1024), np.int64(4096), np.int64(2048)), 31, 2, '_ZN5aiter43fp8gemm_bf16_blockscale_BpreShuffle_128x128E', 'asm', True) res[0] [checkAllclose atol=0.01 rtol=0.01 [32mpassed~[0m]
+[aiter] info:(('gfx942', 304, np.int64(1024), np.int64(4096), np.int64(2048)), 32, 3, '_ZN5aiter43fp8gemm_bf16_blockscale_BpreShuffle_128x128E', 'asm', True) res[0] [checkAllclose atol=0.01 rtol=0.01 [33mwarning![0m] a and b results are not all close
+[aiter] -->max abs delta:0.03125, delta details: 0.0% (1 of 4194304) elements
+[aiter] info:(('gfx942', 304, np.int64(1024), np.int64(4096), np.int64(2048)), 33, 4, '_ZN5aiter43fp8gemm_bf16_blockscale_BpreShuffle_128x128E', 'asm', True) res[0] [checkAllclose atol=0.01 rtol=0.01 [33mwarning![0m] a and b results are not all close
+[aiter] -->max abs delta:0.03125, delta details: 0.0% (21 of 4194304) elements
+[aiter] info:(('gfx942', 304, np.int64(1024), np.int64(4096), np.int64(2048)), 34, 6, '_ZN5aiter43fp8gemm_bf16_blockscale_BpreShuffle_128x128E', 'asm', True) res[0] [checkAllclose atol=0.01 rtol=0.01 [33mwarning![0m] a and b results are not all close
+[aiter] -->max abs delta:0.03125, delta details: 0.0% (57 of 4194304) elements
+[aiter] info:(('gfx942', 304, np.int64(1024), np.int64(4096), np.int64(2048)), 35, 8, '_ZN5aiter43fp8gemm_bf16_blockscale_BpreShuffle_128x128E', 'asm', True) res[0] [checkAllclose atol=0.01 rtol=0.01 [33mwarning![0m] a and b results are not all close
+[aiter] -->max abs delta:0.03125, delta details: 0.0% (177 of 4194304) elements
+[aiter] info:(('gfx942', 304, np.int64(1024), np.int64(4096), np.int64(2048)), 0, 0, 'opus_gemm_gfx942_a8w8_bs_bpreshuf_sb_tailm_v16_512x128x128x128_4x2_16x16x32_1x128x128', 'opus', True) res[0] [checkAllclose atol=0.01 rtol=0.01 [32mpassed~[0m]
+[Done] Task 1/3 completed in 16.6s (2/4 done)
+[aiter] info:(('gfx942', 304, np.int64(4096), np.int64(4096), np.int64(2048)), 0, 0, '', 'ck', True) res[0] [checkAllclose atol=0.01 rtol=0.01 [32mpassed~[0m]
+[aiter] info:(('gfx942', 304, np.int64(4096), np.int64(4096), np.int64(2048)), 1, 0, '', 'ck', True) res[0] [checkAllclose atol=0.01 rtol=0.01 [32mpassed~[0m]
+[aiter] info:(('gfx942', 304, np.int64(4096), np.int64(4096), np.int64(2048)), 2, 0, '', 'ck', True) res[0] [checkAllclose atol=0.01 rtol=0.01 [32mpassed~[0m]
+[aiter] info:(('gfx942', 304, np.int64(4096), np.int64(4096), np.int64(2048)), 3, 0, '', 'ck', True) res[0] [checkAllclose atol=0.01 rtol=0.01 [32mpassed~[0m]
+[aiter] info:(('gfx942', 304, np.int64(4096), np.int64(4096), np.int64(2048)), 4, 0, '', 'ck', True) res[0] [checkAllclose atol=0.01 rtol=0.01 [32mpassed~[0m]
+[aiter] info:(('gfx942', 304, np.int64(4096), np.int64(4096), np.int64(2048)), 5, 0, '', 'ck', True) res[0] [checkAllclose atol=0.01 rtol=0.01 [32mpassed~[0m]
+[aiter] info:(('gfx942', 304, np.int64(4096), np.int64(4096), np.int64(2048)), 6, 0, '', 'ck', True) res[0] [checkAllclose atol=0.01 rtol=0.01 [32mpassed~[0m]
+[aiter] info:(('gfx942', 304, np.int64(4096), np.int64(4096), np.int64(2048)), 7, 0, '', 'ck', True) res[0] [checkAllclose atol=0.01 rtol=0.01 [32mpassed~[0m]
+[aiter] info:(('gfx942', 304, np.int64(4096), np.int64(4096), np.int64(2048)), 8, 0, '', 'ck', True) res[0] [checkAllclose atol=0.01 rtol=0.01 [32mpassed~[0m]
+[aiter] info:(('gfx942', 304, np.int64(4096), np.int64(4096), np.int64(2048)), 9, 0, '', 'ck', True) res[0] [checkAllclose atol=0.01 rtol=0.01 [32mpassed~[0m]
+[aiter] info:(('gfx942', 304, np.int64(4096), np.int64(4096), np.int64(2048)), 10, 0, '', 'ck', True) res[0] [checkAllclose atol=0.01 rtol=0.01 [32mpassed~[0m]
+[aiter] info:(('gfx942', 304, np.int64(4096), np.int64(4096), np.int64(2048)), 11, 0, '', 'ck', True) res[0] [checkAllclose atol=0.01 rtol=0.01 [32mpassed~[0m]
+[aiter] info:(('gfx942', 304, np.int64(4096), np.int64(4096), np.int64(2048)), 12, 0, '', 'ck', True) res[0] [checkAllclose atol=0.01 rtol=0.01 [32mpassed~[0m]
+[aiter] info:(('gfx942', 304, np.int64(4096), np.int64(4096), np.int64(2048)), 13, 0, '', 'ck', True) res[0] [checkAllclose atol=0.01 rtol=0.01 [32mpassed~[0m]
+[aiter] info:(('gfx942', 304, np.int64(4096), np.int64(4096), np.int64(2048)), 14, 0, '', 'ck', True) res[0] [checkAllclose atol=0.01 rtol=0.01 [32mpassed~[0m]
+[aiter] info:(('gfx942', 304, np.int64(4096), np.int64(4096), np.int64(2048)), 15, 0, '', 'ck', True) res[0] [checkAllclose atol=0.01 rtol=0.01 [32mpassed~[0m]
+[aiter] info:(('gfx942', 304, np.int64(4096), np.int64(4096), np.int64(2048)), 16, 0, '', 'ck', True) res[0] [checkAllclose atol=0.01 rtol=0.01 [32mpassed~[0m]
+[aiter] info:(('gfx942', 304, np.int64(4096), np.int64(4096), np.int64(2048)), 17, 0, '', 'ck', True) res[0] [checkAllclose atol=0.01 rtol=0.01 [32mpassed~[0m]
+[aiter] info:(('gfx942', 304, np.int64(4096), np.int64(4096), np.int64(2048)), 0, 0, '', 'cktile', True) res[0] [checkAllclose atol=0.01 rtol=0.01 [32mpassed~[0m]
+[aiter] info:(('gfx942', 304, np.int64(4096), np.int64(4096), np.int64(2048)), 1, 0, '', 'cktile', True) res[0] [checkAllclose atol=0.01 rtol=0.01 [32mpassed~[0m]
+[aiter] info:(('gfx942', 304, np.int64(4096), np.int64(4096), np.int64(2048)), 2, 0, '', 'cktile', True) res[0] [checkAllclose atol=0.01 rtol=0.01 [32mpassed~[0m]
+[aiter] info:(('gfx942', 304, np.int64(4096), np.int64(4096), np.int64(2048)), 3, 0, '', 'cktile', True) res[0] [checkAllclose atol=0.01 rtol=0.01 [32mpassed~[0m]
+[aiter] info:(('gfx942', 304, np.int64(4096), np.int64(4096), np.int64(2048)), 4, 0, '', 'cktile', True) res[0] [checkAllclose atol=0.01 rtol=0.01 [32mpassed~[0m]
+[aiter] info:(('gfx942', 304, np.int64(4096), np.int64(4096), np.int64(2048)), 5, 0, '', 'cktile', True) res[0] [checkAllclose atol=0.01 rtol=0.01 [32mpassed~[0m]
+[aiter] info:(('gfx942', 304, np.int64(4096), np.int64(4096), np.int64(2048)), 6, 0, '', 'cktile', True) res[0] [checkAllclose atol=0.01 rtol=0.01 [32mpassed~[0m]
+[aiter] info:(('gfx942', 304, np.int64(4096), np.int64(4096), np.int64(2048)), 7, 0, '', 'cktile', True) res[0] [checkAllclose atol=0.01 rtol=0.01 [32mpassed~[0m]
+[aiter] info:(('gfx942', 304, np.int64(4096), np.int64(4096), np.int64(2048)), 8, 0, '', 'cktile', True) res[0] [checkAllclose atol=0.01 rtol=0.01 [32mpassed~[0m]
+[aiter] info:(('gfx942', 304, np.int64(4096), np.int64(4096), np.int64(2048)), 9, 0, '', 'cktile', True) res[0] [checkAllclose atol=0.01 rtol=0.01 [32mpassed~[0m]
+[aiter] info:(('gfx942', 304, np.int64(4096), np.int64(4096), np.int64(2048)), 10, 0, '', 'cktile', True) res[0] [checkAllclose atol=0.01 rtol=0.01 [32mpassed~[0m]
+[aiter] info:(('gfx942', 304, np.int64(4096), np.int64(4096), np.int64(2048)), 11, 0, '', 'cktile', True) res[0] [checkAllclose atol=0.01 rtol=0.01 [32mpassed~[0m]
+[aiter] info:(('gfx942', 304, np.int64(4096), np.int64(4096), np.int64(2048)), 12, 0, '', 'cktile', True) res[0] [checkAllclose atol=0.01 rtol=0.01 [32mpassed~[0m]
+[aiter] info:(('gfx942', 304, np.int64(4096), np.int64(4096), np.int64(2048)), 13, 0, '', 'cktile', True) res[0] [checkAllclose atol=0.01 rtol=0.01 [32mpassed~[0m]
+[aiter] info:(('gfx942', 304, np.int64(4096), np.int64(4096), np.int64(2048)), 14, 0, '', 'cktile', True) res[0] [checkAllclose atol=0.01 rtol=0.01 [32mpassed~[0m]
+[aiter] info:(('gfx942', 304, np.int64(4096), np.int64(4096), np.int64(2048)), 15, 0, '', 'cktile', True) res[0] [checkAllclose atol=0.01 rtol=0.01 [32mpassed~[0m]
+[aiter] info:(('gfx942', 304, np.int64(4096), np.int64(4096), np.int64(2048)), 16, 0, '', 'cktile', True) res[0] [checkAllclose atol=0.01 rtol=0.01 [32mpassed~[0m]
+[aiter] info:(('gfx942', 304, np.int64(4096), np.int64(4096), np.int64(2048)), 17, 0, '', 'cktile', True) res[0] [checkAllclose atol=0.01 rtol=0.01 [32mpassed~[0m]
+[aiter] info:(('gfx942', 304, np.int64(4096), np.int64(4096), np.int64(2048)), 18, 0, '', 'cktile', True) res[0] [checkAllclose atol=0.01 rtol=0.01 [32mpassed~[0m]
+[aiter] info:(('gfx942', 304, np.int64(4096), np.int64(4096), np.int64(2048)), 19, 0, '', 'cktile', True) res[0] [checkAllclose atol=0.01 rtol=0.01 [32mpassed~[0m]
+[aiter] info:(('gfx942', 304, np.int64(4096), np.int64(4096), np.int64(2048)), 20, 0, '', 'cktile', True) res[0] [checkAllclose atol=0.01 rtol=0.01 [32mpassed~[0m]
+[aiter] info:(('gfx942', 304, np.int64(4096), np.int64(4096), np.int64(2048)), 21, 0, '', 'cktile', True) res[0] [checkAllclose atol=0.01 rtol=0.01 [32mpassed~[0m]
+[aiter] info:(('gfx942', 304, np.int64(4096), np.int64(4096), np.int64(2048)), 22, 0, '', 'cktile', True) res[0] [checkAllclose atol=0.01 rtol=0.01 [32mpassed~[0m]
+[aiter] info:(('gfx942', 304, np.int64(4096), np.int64(4096), np.int64(2048)), 23, 0, '', 'cktile', True) res[0] [checkAllclose atol=0.01 rtol=0.01 [32mpassed~[0m]
+[aiter] info:(('gfx942', 304, np.int64(4096), np.int64(4096), np.int64(2048)), 24, 0, '', 'cktile', True) res[0] [checkAllclose atol=0.01 rtol=0.01 [32mpassed~[0m]
+[aiter] info:(('gfx942', 304, np.int64(4096), np.int64(4096), np.int64(2048)), 25, 0, '', 'cktile', True) res[0] [checkAllclose atol=0.01 rtol=0.01 [32mpassed~[0m]
+[aiter] info:(('gfx942', 304, np.int64(4096), np.int64(4096), np.int64(2048)), 26, 0, '', 'cktile', True) res[0] [checkAllclose atol=0.01 rtol=0.01 [32mpassed~[0m]
+[aiter] info:(('gfx942', 304, np.int64(4096), np.int64(4096), np.int64(2048)), 27, 0, '', 'cktile', True) res[0] [checkAllclose atol=0.01 rtol=0.01 [32mpassed~[0m]
+[aiter] info:(('gfx942', 304, np.int64(4096), np.int64(4096), np.int64(2048)), 28, 0, '', 'cktile', True) res[0] [checkAllclose atol=0.01 rtol=0.01 [32mpassed~[0m]
+[aiter] info:(('gfx942', 304, np.int64(4096), np.int64(4096), np.int64(2048)), 29, 0, '', 'cktile', True) res[0] [checkAllclose atol=0.01 rtol=0.01 [32mpassed~[0m]
+[aiter] info:(('gfx942', 304, np.int64(4096), np.int64(4096), np.int64(2048)), 30, 0, '', 'cktile', True) res[0] [checkAllclose atol=0.01 rtol=0.01 [32mpassed~[0m]
+[aiter] info:(('gfx942', 304, np.int64(4096), np.int64(4096), np.int64(2048)), 31, 0, '', 'cktile', True) res[0] [checkAllclose atol=0.01 rtol=0.01 [32mpassed~[0m]
+[aiter] info:(('gfx942', 304, np.int64(4096), np.int64(4096), np.int64(2048)), 32, 0, '', 'cktile', True) res[0] [checkAllclose atol=0.01 rtol=0.01 [32mpassed~[0m]
+[aiter] info:(('gfx942', 304, np.int64(4096), np.int64(4096), np.int64(2048)), 33, 0, '', 'cktile', True) res[0] [checkAllclose atol=0.01 rtol=0.01 [32mpassed~[0m]
+[aiter] info:(('gfx942', 304, np.int64(4096), np.int64(4096), np.int64(2048)), 34, 0, '', 'cktile', True) res[0] [checkAllclose atol=0.01 rtol=0.01 [32mpassed~[0m]
+[aiter] info:(('gfx942', 304, np.int64(4096), np.int64(4096), np.int64(2048)), 35, 0, '', 'cktile', True) res[0] [checkAllclose atol=0.01 rtol=0.01 [32mpassed~[0m]
+[aiter] info:(('gfx942', 304, np.int64(4096), np.int64(4096), np.int64(2048)), 36, 0, '', 'cktile', True) res[0] [checkAllclose atol=0.01 rtol=0.01 [32mpassed~[0m]
+[aiter] info:(('gfx942', 304, np.int64(4096), np.int64(4096), np.int64(2048)), 37, 0, '', 'cktile', True) res[0] [checkAllclose atol=0.01 rtol=0.01 [32mpassed~[0m]
+[aiter] info:(('gfx942', 304, np.int64(4096), np.int64(4096), np.int64(2048)), 38, 0, '', 'cktile', True) res[0] [checkAllclose atol=0.01 rtol=0.01 [32mpassed~[0m]
+[aiter] info:(('gfx942', 304, np.int64(4096), np.int64(4096), np.int64(2048)), 39, 0, '', 'cktile', True) res[0] [checkAllclose atol=0.01 rtol=0.01 [32mpassed~[0m]
+[aiter] info:(('gfx942', 304, np.int64(4096), np.int64(4096), np.int64(2048)), 40, 0, '', 'cktile', True) res[0] [checkAllclose atol=0.01 rtol=0.01 [32mpassed~[0m]
+[aiter] info:(('gfx942', 304, np.int64(4096), np.int64(4096), np.int64(2048)), 41, 0, '', 'cktile', True) res[0] [checkAllclose atol=0.01 rtol=0.01 [32mpassed~[0m]
+[aiter] info:(('gfx942', 304, np.int64(4096), np.int64(4096), np.int64(2048)), 42, 0, '', 'cktile', True) res[0] [checkAllclose atol=0.01 rtol=0.01 [32mpassed~[0m]
+[aiter] info:(('gfx942', 304, np.int64(4096), np.int64(4096), np.int64(2048)), 43, 0, '', 'cktile', True) res[0] [checkAllclose atol=0.01 rtol=0.01 [32mpassed~[0m]
+[aiter] info:(('gfx942', 304, np.int64(4096), np.int64(4096), np.int64(2048)), 44, 0, '', 'cktile', True) res[0] [checkAllclose atol=0.01 rtol=0.01 [32mpassed~[0m]
+[aiter] info:(('gfx942', 304, np.int64(4096), np.int64(4096), np.int64(2048)), 45, 0, '', 'cktile', True) res[0] [checkAllclose atol=0.01 rtol=0.01 [32mpassed~[0m]
+[aiter] info:(('gfx942', 304, np.int64(4096), np.int64(4096), np.int64(2048)), 46, 0, '', 'cktile', True) res[0] [checkAllclose atol=0.01 rtol=0.01 [32mpassed~[0m]
+[aiter] info:(('gfx942', 304, np.int64(4096), np.int64(4096), np.int64(2048)), 47, 0, '', 'cktile', True) res[0] [checkAllclose atol=0.01 rtol=0.01 [32mpassed~[0m]
+[aiter] info:(('gfx942', 304, np.int64(4096), np.int64(4096), np.int64(2048)), 48, 0, '', 'cktile', True) res[0] [checkAllclose atol=0.01 rtol=0.01 [32mpassed~[0m]
+[aiter] info:(('gfx942', 304, np.int64(4096), np.int64(4096), np.int64(2048)), 49, 0, '', 'cktile', True) res[0] [checkAllclose atol=0.01 rtol=0.01 [32mpassed~[0m]
+[aiter] info:(('gfx942', 304, np.int64(4096), np.int64(4096), np.int64(2048)), 50, 0, '', 'cktile', True) res[0] [checkAllclose atol=0.01 rtol=0.01 [32mpassed~[0m]
+[aiter] info:(('gfx942', 304, np.int64(4096), np.int64(4096), np.int64(2048)), 51, 0, '', 'cktile', True) res[0] [checkAllclose atol=0.01 rtol=0.01 [32mpassed~[0m]
+[aiter] info:(('gfx942', 304, np.int64(4096), np.int64(4096), np.int64(2048)), 52, 0, '', 'cktile', True) res[0] [checkAllclose atol=0.01 rtol=0.01 [32mpassed~[0m]
+[aiter] info:(('gfx942', 304, np.int64(4096), np.int64(4096), np.int64(2048)), 53, 0, '', 'cktile', True) res[0] [checkAllclose atol=0.01 rtol=0.01 [32mpassed~[0m]
+[aiter] info:(('gfx942', 304, np.int64(4096), np.int64(4096), np.int64(2048)), 54, 0, '', 'cktile', True) res[0] [checkAllclose atol=0.01 rtol=0.01 [32mpassed~[0m]
+[aiter] info:(('gfx942', 304, np.int64(4096), np.int64(4096), np.int64(2048)), 55, 0, '', 'cktile', True) res[0] [checkAllclose atol=0.01 rtol=0.01 [32mpassed~[0m]
+[aiter] info:(('gfx942', 304, np.int64(4096), np.int64(4096), np.int64(2048)), 56, 0, '', 'cktile', True) res[0] [checkAllclose atol=0.01 rtol=0.01 [32mpassed~[0m]
+[aiter] info:(('gfx942', 304, np.int64(4096), np.int64(4096), np.int64(2048)), 57, 0, '', 'cktile', True) res[0] [checkAllclose atol=0.01 rtol=0.01 [32mpassed~[0m]
+[aiter] info:(('gfx942', 304, np.int64(4096), np.int64(4096), np.int64(2048)), 58, 0, '', 'cktile', True) res[0] [checkAllclose atol=0.01 rtol=0.01 [32mpassed~[0m]
+[aiter] info:(('gfx942', 304, np.int64(4096), np.int64(4096), np.int64(2048)), 59, 0, '', 'cktile', True) res[0] [checkAllclose atol=0.01 rtol=0.01 [32mpassed~[0m]
+[aiter] info:(('gfx942', 304, np.int64(4096), np.int64(4096), np.int64(2048)), 60, 0, '', 'cktile', True) res[0] [checkAllclose atol=0.01 rtol=0.01 [32mpassed~[0m]
+[aiter] info:(('gfx942', 304, np.int64(4096), np.int64(4096), np.int64(2048)), 61, 0, '', 'cktile', True) res[0] [checkAllclose atol=0.01 rtol=0.01 [32mpassed~[0m]
+[aiter] info:(('gfx942', 304, np.int64(4096), np.int64(4096), np.int64(2048)), 62, 0, '', 'cktile', True) res[0] [checkAllclose atol=0.01 rtol=0.01 [32mpassed~[0m]
+[aiter] info:(('gfx942', 304, np.int64(4096), np.int64(4096), np.int64(2048)), 63, 0, '', 'cktile', True) res[0] [checkAllclose atol=0.01 rtol=0.01 [32mpassed~[0m]
+[aiter] info:(('gfx942', 304, np.int64(4096), np.int64(4096), np.int64(2048)), 64, 0, '', 'cktile', True) res[0] [checkAllclose atol=0.01 rtol=0.01 [32mpassed~[0m]
+[aiter] info:(('gfx942', 304, np.int64(4096), np.int64(4096), np.int64(2048)), 65, 0, '', 'cktile', True) res[0] [checkAllclose atol=0.01 rtol=0.01 [32mpassed~[0m]
+[aiter] info:(('gfx942', 304, np.int64(4096), np.int64(4096), np.int64(2048)), 66, 0, '', 'cktile', True) res[0] [checkAllclose atol=0.01 rtol=0.01 [32mpassed~[0m]
+[aiter] info:(('gfx942', 304, np.int64(4096), np.int64(4096), np.int64(2048)), 67, 0, '', 'cktile', True) res[0] [checkAllclose atol=0.01 rtol=0.01 [32mpassed~[0m]
+[aiter] info:(('gfx942', 304, np.int64(4096), np.int64(4096), np.int64(2048)), 68, 0, '', 'cktile', True) res[0] [checkAllclose atol=0.01 rtol=0.01 [32mpassed~[0m]
+[aiter] info:(('gfx942', 304, np.int64(4096), np.int64(4096), np.int64(2048)), 69, 0, '', 'cktile', True) res[0] [checkAllclose atol=0.01 rtol=0.01 [32mpassed~[0m]
+[aiter] info:(('gfx942', 304, np.int64(4096), np.int64(4096), np.int64(2048)), 70, 0, '', 'cktile', True) res[0] [checkAllclose atol=0.01 rtol=0.01 [32mpassed~[0m]
+[aiter] info:(('gfx942', 304, np.int64(4096), np.int64(4096), np.int64(2048)), 71, 0, '', 'cktile', True) res[0] [checkAllclose atol=0.01 rtol=0.01 [32mpassed~[0m]
+[aiter] info:(('gfx942', 304, np.int64(4096), np.int64(4096), np.int64(2048)), 72, 0, '', 'cktile', True) res[0] [checkAllclose atol=0.01 rtol=0.01 [32mpassed~[0m]
+[aiter] info:(('gfx942', 304, np.int64(4096), np.int64(4096), np.int64(2048)), 73, 0, '', 'cktile', True) res[0] [checkAllclose atol=0.01 rtol=0.01 [32mpassed~[0m]
+[aiter] info:(('gfx942', 304, np.int64(4096), np.int64(4096), np.int64(2048)), 74, 0, '', 'cktile', True) res[0] [checkAllclose atol=0.01 rtol=0.01 [32mpassed~[0m]
+[aiter] info:(('gfx942', 304, np.int64(4096), np.int64(4096), np.int64(2048)), 75, 0, '', 'cktile', True) res[0] [checkAllclose atol=0.01 rtol=0.01 [32mpassed~[0m]
+[aiter] info:(('gfx942', 304, np.int64(4096), np.int64(4096), np.int64(2048)), 76, 0, '', 'cktile', True) res[0] [checkAllclose atol=0.01 rtol=0.01 [32mpassed~[0m]
+[aiter] info:(('gfx942', 304, np.int64(4096), np.int64(4096), np.int64(2048)), 77, 0, '', 'cktile', True) res[0] [checkAllclose atol=0.01 rtol=0.01 [32mpassed~[0m]
+[aiter] info:(('gfx942', 304, np.int64(4096), np.int64(4096), np.int64(2048)), 78, 0, '', 'cktile', True) res[0] [checkAllclose atol=0.01 rtol=0.01 [32mpassed~[0m]
+[aiter] info:(('gfx942', 304, np.int64(4096), np.int64(4096), np.int64(2048)), 79, 0, '', 'cktile', True) res[0] [checkAllclose atol=0.01 rtol=0.01 [32mpassed~[0m]
+[aiter] info:(('gfx942', 304, np.int64(4096), np.int64(4096), np.int64(2048)), 0, 1, '_ZN5aiter42fp8gemm_bf16_blockscale_BpreShuffle_32x128E', 'asm', True) res[0] [checkAllclose atol=0.01 rtol=0.01 [32mpassed~[0m]
+[aiter] info:(('gfx942', 304, np.int64(4096), np.int64(4096), np.int64(2048)), 1, 2, '_ZN5aiter42fp8gemm_bf16_blockscale_BpreShuffle_32x128E', 'asm', True) res[0] [checkAllclose atol=0.01 rtol=0.01 [32mpassed~[0m]
+[aiter] info:(('gfx942', 304, np.int64(4096), np.int64(4096), np.int64(2048)), 2, 3, '_ZN5aiter42fp8gemm_bf16_blockscale_BpreShuffle_32x128E', 'asm', True) res[0] [checkAllclose atol=0.01 rtol=0.01 [33mwarning![0m] a and b results are not all close
+[aiter] -->max abs delta:0.03125, delta details: 0.0% (8 of 16777216) elements
+[aiter] info:(('gfx942', 304, np.int64(4096), np.int64(4096), np.int64(2048)), 3, 4, '_ZN5aiter42fp8gemm_bf16_blockscale_BpreShuffle_32x128E', 'asm', True) res[0] [checkAllclose atol=0.01 rtol=0.01 [33mwarning![0m] a and b results are not all close
+[aiter] -->max abs delta:0.03125, delta details: 0.0% (54 of 16777216) elements
+[aiter] info:(('gfx942', 304, np.int64(4096), np.int64(4096), np.int64(2048)), 4, 6, '_ZN5aiter42fp8gemm_bf16_blockscale_BpreShuffle_32x128E', 'asm', True) res[0] [checkAllclose atol=0.01 rtol=0.01 [33mwarning![0m] a and b results are not all close
+[aiter] -->max abs delta:0.03125, delta details: 0.0% (178 of 16777216) elements
+[aiter] info:(('gfx942', 304, np.int64(4096), np.int64(4096), np.int64(2048)), 5, 8, '_ZN5aiter42fp8gemm_bf16_blockscale_BpreShuffle_32x128E', 'asm', True) res[0] [checkAllclose atol=0.01 rtol=0.01 [33mwarning![0m] a and b results are not all close
+[aiter] -->max abs delta:0.03125, delta details: 0.0% (589 of 16777216) elements
+[aiter] info:(('gfx942', 304, np.int64(4096), np.int64(4096), np.int64(2048)), 6, 1, '_ZN5aiter42fp8gemm_bf16_blockscale_BpreShuffle_48x128E', 'asm', True) res[0] [checkAllclose atol=0.01 rtol=0.01 [32mpassed~[0m]
+[aiter] info:(('gfx942', 304, np.int64(4096), np.int64(4096), np.int64(2048)), 7, 2, '_ZN5aiter42fp8gemm_bf16_blockscale_BpreShuffle_48x128E', 'asm', True) res[0] [checkAllclose atol=0.01 rtol=0.01 [32mpassed~[0m]
+[aiter] info:(('gfx942', 304, np.int64(4096), np.int64(4096), np.int64(2048)), 8, 3, '_ZN5aiter42fp8gemm_bf16_blockscale_BpreShuffle_48x128E', 'asm', True) res[0] [checkAllclose atol=0.01 rtol=0.01 [33mwarning![0m] a and b results are not all close
+[aiter] -->max abs delta:0.03125, delta details: 0.0% (6 of 16777216) elements
+[aiter] info:(('gfx942', 304, np.int64(4096), np.int64(4096), np.int64(2048)), 9, 4, '_ZN5aiter42fp8gemm_bf16_blockscale_BpreShuffle_48x128E', 'asm', True) res[0] [checkAllclose atol=0.01 rtol=0.01 [33mwarning![0m] a and b results are not all close
+[aiter] -->max abs delta:0.03125, delta details: 0.0% (51 of 16777216) elements
+[aiter] info:(('gfx942', 304, np.int64(4096), np.int64(4096), np.int64(2048)), 10, 6, '_ZN5aiter42fp8gemm_bf16_blockscale_BpreShuffle_48x128E', 'asm', True) res[0] [checkAllclose atol=0.01 rtol=0.01 [33mwarning![0m] a and b results are not all close
+[aiter] -->max abs delta:0.03125, delta details: 0.0% (162 of 16777216) elements
+[aiter] info:(('gfx942', 304, np.int64(4096), np.int64(4096), np.int64(2048)), 11, 8, '_ZN5aiter42fp8gemm_bf16_blockscale_BpreShuffle_48x128E', 'asm', True) res[0] [checkAllclose atol=0.01 rtol=0.01 [33mwarning![0m] a and b results are not all close
+[aiter] -->max abs delta:0.03125, delta details: 0.0% (680 of 16777216) elements
+[aiter] info:(('gfx942', 304, np.int64(4096), np.int64(4096), np.int64(2048)), 12, 1, '_ZN5aiter42fp8gemm_bf16_blockscale_BpreShuffle_64x128E', 'asm', True) res[0] [checkAllclose atol=0.01 rtol=0.01 [32mpassed~[0m]
+[aiter] info:(('gfx942', 304, np.int64(4096), np.int64(4096), np.int64(2048)), 13, 2, '_ZN5aiter42fp8gemm_bf16_blockscale_BpreShuffle_64x128E', 'asm', True) res[0] [checkAllclose atol=0.01 rtol=0.01 [32mpassed~[0m]
+[aiter] info:(('gfx942', 304, np.int64(4096), np.int64(4096), np.int64(2048)), 14, 3, '_ZN5aiter42fp8gemm_bf16_blockscale_BpreShuffle_64x128E', 'asm', True) res[0] [checkAllclose atol=0.01 rtol=0.01 [33mwarning![0m] a and b results are not all close
+[aiter] -->max abs delta:0.03125, delta details: 0.0% (6 of 16777216) elements
+[aiter] info:(('gfx942', 304, np.int64(4096), np.int64(4096), np.int64(2048)), 15, 4, '_ZN5aiter42fp8gemm_bf16_blockscale_BpreShuffle_64x128E', 'asm', True) res[0] [checkAllclose atol=0.01 rtol=0.01 [33mwarning![0m] a and b results are not all close
+[aiter] -->max abs delta:0.03125, delta details: 0.0% (50 of 16777216) elements
+[aiter] info:(('gfx942', 304, np.int64(4096), np.int64(4096), np.int64(2048)), 16, 6, '_ZN5aiter42fp8gemm_bf16_blockscale_BpreShuffle_64x128E', 'asm', True) res[0] [checkAllclose atol=0.01 rtol=0.01 [33mwarning![0m] a and b results are not all close
+[aiter] -->max abs delta:0.03125, delta details: 0.0% (154 of 16777216) elements
+[aiter] info:(('gfx942', 304, np.int64(4096), np.int64(4096), np.int64(2048)), 17, 8, '_ZN5aiter42fp8gemm_bf16_blockscale_BpreShuffle_64x128E', 'asm', True) res[0] [checkAllclose atol=0.01 rtol=0.01 [33mwarning![0m] a and b results are not all close
+[aiter] -->max abs delta:0.046875, delta details: 0.0% (595 of 16777216) elements
+[aiter] info:(('gfx942', 304, np.int64(4096), np.int64(4096), np.int64(2048)), 18, 1, '_ZN5aiter42fp8gemm_bf16_blockscale_BpreShuffle_80x128E', 'asm', True) res[0] [checkAllclose atol=0.01 rtol=0.01 [32mpassed~[0m]
+[aiter] info:(('gfx942', 304, np.int64(4096), np.int64(4096), np.int64(2048)), 19, 2, '_ZN5aiter42fp8gemm_bf16_blockscale_BpreShuffle_80x128E', 'asm', True) res[0] [checkAllclose atol=0.01 rtol=0.01 [32mpassed~[0m]
+[aiter] info:(('gfx942', 304, np.int64(4096), np.int64(4096), np.int64(2048)), 20, 3, '_ZN5aiter42fp8gemm_bf16_blockscale_BpreShuffle_80x128E', 'asm', True) res[0] [checkAllclose atol=0.01 rtol=0.01 [33mwarning![0m] a and b results are not all close
+[aiter] -->max abs delta:0.03125, delta details: 0.0% (6 of 16777216) elements
+[aiter] info:(('gfx942', 304, np.int64(4096), np.int64(4096), np.int64(2048)), 21, 4, '_ZN5aiter42fp8gemm_bf16_blockscale_BpreShuffle_80x128E', 'asm', True) res[0] [checkAllclose atol=0.01 rtol=0.01 [33mwarning![0m] a and b results are not all close
+[aiter] -->max abs delta:0.03125, delta details: 0.0% (52 of 16777216) elements
+[aiter] info:(('gfx942', 304, np.int64(4096), np.int64(4096), np.int64(2048)), 22, 6, '_ZN5aiter42fp8gemm_bf16_blockscale_BpreShuffle_80x128E', 'asm', True) res[0] [checkAllclose atol=0.01 rtol=0.01 [33mwarning![0m] a and b results are not all close
+[aiter] -->max abs delta:0.03125, delta details: 0.0% (179 of 16777216) elements
+[aiter] info:(('gfx942', 304, np.int64(4096), np.int64(4096), np.int64(2048)), 23, 8, '_ZN5aiter42fp8gemm_bf16_blockscale_BpreShuffle_80x128E', 'asm', True) res[0] [checkAllclose atol=0.01 rtol=0.01 [33mwarning![0m] a and b results are not all close
+[aiter] -->max abs delta:0.03125, delta details: 0.0% (574 of 16777216) elements
+[aiter] info:(('gfx942', 304, np.int64(4096), np.int64(4096), np.int64(2048)), 24, 1, '_ZN5aiter42fp8gemm_bf16_blockscale_BpreShuffle_96x128E', 'asm', True) res[0] [checkAllclose atol=0.01 rtol=0.01 [32mpassed~[0m]
+[aiter] info:(('gfx942', 304, np.int64(4096), np.int64(4096), np.int64(2048)), 25, 2, '_ZN5aiter42fp8gemm_bf16_blockscale_BpreShuffle_96x128E', 'asm', True) res[0] [checkAllclose atol=0.01 rtol=0.01 [32mpassed~[0m]
+[aiter] info:(('gfx942', 304, np.int64(4096), np.int64(4096), np.int64(2048)), 26, 3, '_ZN5aiter42fp8gemm_bf16_blockscale_BpreShuffle_96x128E', 'asm', True) res[0] [checkAllclose atol=0.01 rtol=0.01 [33mwarning![0m] a and b results are not all close
+[aiter] -->max abs delta:0.03125, delta details: 0.0% (6 of 16777216) elements
+[aiter] info:(('gfx942', 304, np.int64(4096), np.int64(4096), np.int64(2048)), 27, 4, '_ZN5aiter42fp8gemm_bf16_blockscale_BpreShuffle_96x128E', 'asm', True) res[0] [checkAllclose atol=0.01 rtol=0.01 [33mwarning![0m] a and b results are not all close
+[aiter] -->max abs delta:0.03125, delta details: 0.0% (58 of 16777216) elements
+[aiter] info:(('gfx942', 304, np.int64(4096), np.int64(4096), np.int64(2048)), 28, 6, '_ZN5aiter42fp8gemm_bf16_blockscale_BpreShuffle_96x128E', 'asm', True) res[0] [checkAllclose atol=0.01 rtol=0.01 [33mwarning![0m] a and b results are not all close
+[aiter] -->max abs delta:0.03125, delta details: 0.0% (179 of 16777216) elements
+[aiter] info:(('gfx942', 304, np.int64(4096), np.int64(4096), np.int64(2048)), 29, 8, '_ZN5aiter42fp8gemm_bf16_blockscale_BpreShuffle_96x128E', 'asm', True) res[0] [checkAllclose atol=0.01 rtol=0.01 [33mwarning![0m] a and b results are not all close
+[aiter] -->max abs delta:0.03125, delta details: 0.0% (536 of 16777216) elements
+[aiter] info:(('gfx942', 304, np.int64(4096), np.int64(4096), np.int64(2048)), 30, 1, '_ZN5aiter43fp8gemm_bf16_blockscale_BpreShuffle_128x128E', 'asm', True) res[0] [checkAllclose atol=0.01 rtol=0.01 [32mpassed~[0m]
+[aiter] info:(('gfx942', 304, np.int64(4096), np.int64(4096), np.int64(2048)), 31, 2, '_ZN5aiter43fp8gemm_bf16_blockscale_BpreShuffle_128x128E', 'asm', True) res[0] [checkAllclose atol=0.01 rtol=0.01 [32mpassed~[0m]
+[aiter] info:(('gfx942', 304, np.int64(4096), np.int64(4096), np.int64(2048)), 32, 3, '_ZN5aiter43fp8gemm_bf16_blockscale_BpreShuffle_128x128E', 'asm', True) res[0] [checkAllclose atol=0.01 rtol=0.01 [33mwarning![0m] a and b results are not all close
+[aiter] -->max abs delta:0.03125, delta details: 0.0% (7 of 16777216) elements
+[aiter] info:(('gfx942', 304, np.int64(4096), np.int64(4096), np.int64(2048)), 33, 4, '_ZN5aiter43fp8gemm_bf16_blockscale_BpreShuffle_128x128E', 'asm', True) res[0] [checkAllclose atol=0.01 rtol=0.01 [33mwarning![0m] a and b results are not all close
+[aiter] -->max abs delta:0.03125, delta details: 0.0% (59 of 16777216) elements
+[aiter] info:(('gfx942', 304, np.int64(4096), np.int64(4096), np.int64(2048)), 34, 6, '_ZN5aiter43fp8gemm_bf16_blockscale_BpreShuffle_128x128E', 'asm', True) res[0] [checkAllclose atol=0.01 rtol=0.01 [33mwarning![0m] a and b results are not all close
+[aiter] -->max abs delta:0.03125, delta details: 0.0% (172 of 16777216) elements
+[aiter] info:(('gfx942', 304, np.int64(4096), np.int64(4096), np.int64(2048)), 35, 8, '_ZN5aiter43fp8gemm_bf16_blockscale_BpreShuffle_128x128E', 'asm', True) res[0] [checkAllclose atol=0.01 rtol=0.01 [33mwarning![0m] a and b results are not all close
+[aiter] -->max abs delta:0.03125, delta details: 0.0% (604 of 16777216) elements
+[aiter] info:(('gfx942', 304, np.int64(4096), np.int64(4096), np.int64(2048)), 0, 0, 'opus_gemm_gfx942_a8w8_bs_bpreshuf_sb_tailm_v16_512x128x128x128_4x2_16x16x32_1x128x128', 'opus', True) res[0] [checkAllclose atol=0.01 rtol=0.01 [33mwarning![0m] a and b results are not all close
+[aiter] -->max abs delta:0.109375, delta details: 0.2% (35475 of 16777216) elements
+[Done] Task 2/3 completed in 18.1s (3/4 done)
+[aiter] info:(('gfx942', 304, np.int64(16384), np.int64(4096), np.int64(2048)), 0, 0, '', 'ck', True) res[0] [checkAllclose atol=0.01 rtol=0.01 [32mpassed~[0m]
+[aiter] info:(('gfx942', 304, np.int64(16384), np.int64(4096), np.int64(2048)), 1, 0, '', 'ck', True) res[0] [checkAllclose atol=0.01 rtol=0.01 [32mpassed~[0m]
+[aiter] info:(('gfx942', 304, np.int64(16384), np.int64(4096), np.int64(2048)), 2, 0, '', 'ck', True) res[0] [checkAllclose atol=0.01 rtol=0.01 [32mpassed~[0m]
+[aiter] info:(('gfx942', 304, np.int64(16384), np.int64(4096), np.int64(2048)), 3, 0, '', 'ck', True) res[0] [checkAllclose atol=0.01 rtol=0.01 [32mpassed~[0m]
+[aiter] info:(('gfx942', 304, np.int64(16384), np.int64(4096), np.int64(2048)), 4, 0, '', 'ck', True) res[0] [checkAllclose atol=0.01 rtol=0.01 [32mpassed~[0m]
+[aiter] info:(('gfx942', 304, np.int64(16384), np.int64(4096), np.int64(2048)), 5, 0, '', 'ck', True) res[0] [checkAllclose atol=0.01 rtol=0.01 [32mpassed~[0m]
+[aiter] info:(('gfx942', 304, np.int64(16384), np.int64(4096), np.int64(2048)), 6, 0, '', 'ck', True) res[0] [checkAllclose atol=0.01 rtol=0.01 [32mpassed~[0m]
+[aiter] info:(('gfx942', 304, np.int64(16384), np.int64(4096), np.int64(2048)), 7, 0, '', 'ck', True) res[0] [checkAllclose atol=0.01 rtol=0.01 [32mpassed~[0m]
+[aiter] info:(('gfx942', 304, np.int64(16384), np.int64(4096), np.int64(2048)), 8, 0, '', 'ck', True) res[0] [checkAllclose atol=0.01 rtol=0.01 [32mpassed~[0m]
+[aiter] info:(('gfx942', 304, np.int64(16384), np.int64(4096), np.int64(2048)), 9, 0, '', 'ck', True) res[0] [checkAllclose atol=0.01 rtol=0.01 [32mpassed~[0m]
+[aiter] info:(('gfx942', 304, np.int64(16384), np.int64(4096), np.int64(2048)), 10, 0, '', 'ck', True) res[0] [checkAllclose atol=0.01 rtol=0.01 [32mpassed~[0m]
+[aiter] info:(('gfx942', 304, np.int64(16384), np.int64(4096), np.int64(2048)), 11, 0, '', 'ck', True) res[0] [checkAllclose atol=0.01 rtol=0.01 [32mpassed~[0m]
+[aiter] info:(('gfx942', 304, np.int64(16384), np.int64(4096), np.int64(2048)), 12, 0, '', 'ck', True) res[0] [checkAllclose atol=0.01 rtol=0.01 [32mpassed~[0m]
+[aiter] info:(('gfx942', 304, np.int64(16384), np.int64(4096), np.int64(2048)), 13, 0, '', 'ck', True) res[0] [checkAllclose atol=0.01 rtol=0.01 [32mpassed~[0m]
+[aiter] info:(('gfx942', 304, np.int64(16384), np.int64(4096), np.int64(2048)), 14, 0, '', 'ck', True) res[0] [checkAllclose atol=0.01 rtol=0.01 [32mpassed~[0m]
+[aiter] info:(('gfx942', 304, np.int64(16384), np.int64(4096), np.int64(2048)), 15, 0, '', 'ck', True) res[0] [checkAllclose atol=0.01 rtol=0.01 [32mpassed~[0m]
+[aiter] info:(('gfx942', 304, np.int64(16384), np.int64(4096), np.int64(2048)), 16, 0, '', 'ck', True) res[0] [checkAllclose atol=0.01 rtol=0.01 [32mpassed~[0m]
+[aiter] info:(('gfx942', 304, np.int64(16384), np.int64(4096), np.int64(2048)), 17, 0, '', 'ck', True) res[0] [checkAllclose atol=0.01 rtol=0.01 [32mpassed~[0m]
+[aiter] info:(('gfx942', 304, np.int64(16384), np.int64(4096), np.int64(2048)), 0, 0, '', 'cktile', True) res[0] [checkAllclose atol=0.01 rtol=0.01 [32mpassed~[0m]
+[aiter] info:(('gfx942', 304, np.int64(16384), np.int64(4096), np.int64(2048)), 1, 0, '', 'cktile', True) res[0] [checkAllclose atol=0.01 rtol=0.01 [32mpassed~[0m]
+[aiter] info:(('gfx942', 304, np.int64(16384), np.int64(4096), np.int64(2048)), 2, 0, '', 'cktile', True) res[0] [checkAllclose atol=0.01 rtol=0.01 [32mpassed~[0m]
+[aiter] info:(('gfx942', 304, np.int64(16384), np.int64(4096), np.int64(2048)), 3, 0, '', 'cktile', True) res[0] [checkAllclose atol=0.01 rtol=0.01 [32mpassed~[0m]
+[aiter] info:(('gfx942', 304, np.int64(16384), np.int64(4096), np.int64(2048)), 4, 0, '', 'cktile', True) res[0] [checkAllclose atol=0.01 rtol=0.01 [32mpassed~[0m]
+[aiter] info:(('gfx942', 304, np.int64(16384), np.int64(4096), np.int64(2048)), 5, 0, '', 'cktile', True) res[0] [checkAllclose atol=0.01 rtol=0.01 [32mpassed~[0m]
+[aiter] info:(('gfx942', 304, np.int64(16384), np.int64(4096), np.int64(2048)), 6, 0, '', 'cktile', True) res[0] [checkAllclose atol=0.01 rtol=0.01 [32mpassed~[0m]
+[aiter] info:(('gfx942', 304, np.int64(16384), np.int64(4096), np.int64(2048)), 7, 0, '', 'cktile', True) res[0] [checkAllclose atol=0.01 rtol=0.01 [32mpassed~[0m]
+[aiter] info:(('gfx942', 304, np.int64(16384), np.int64(4096), np.int64(2048)), 8, 0, '', 'cktile', True) res[0] [checkAllclose atol=0.01 rtol=0.01 [32mpassed~[0m]
+[aiter] info:(('gfx942', 304, np.int64(16384), np.int64(4096), np.int64(2048)), 9, 0, '', 'cktile', True) res[0] [checkAllclose atol=0.01 rtol=0.01 [32mpassed~[0m]
+[aiter] info:(('gfx942', 304, np.int64(16384), np.int64(4096), np.int64(2048)), 10, 0, '', 'cktile', True) res[0] [checkAllclose atol=0.01 rtol=0.01 [32mpassed~[0m]
+[aiter] info:(('gfx942', 304, np.int64(16384), np.int64(4096), np.int64(2048)), 11, 0, '', 'cktile', True) res[0] [checkAllclose atol=0.01 rtol=0.01 [32mpassed~[0m]
+[aiter] info:(('gfx942', 304, np.int64(16384), np.int64(4096), np.int64(2048)), 12, 0, '', 'cktile', True) res[0] [checkAllclose atol=0.01 rtol=0.01 [32mpassed~[0m]
+[aiter] info:(('gfx942', 304, np.int64(16384), np.int64(4096), np.int64(2048)), 13, 0, '', 'cktile', True) res[0] [checkAllclose atol=0.01 rtol=0.01 [32mpassed~[0m]
+[aiter] info:(('gfx942', 304, np.int64(16384), np.int64(4096), np.int64(2048)), 14, 0, '', 'cktile', True) res[0] [checkAllclose atol=0.01 rtol=0.01 [32mpassed~[0m]
+[aiter] info:(('gfx942', 304, np.int64(16384), np.int64(4096), np.int64(2048)), 15, 0, '', 'cktile', True) res[0] [checkAllclose atol=0.01 rtol=0.01 [32mpassed~[0m]
+[aiter] info:(('gfx942', 304, np.int64(16384), np.int64(4096), np.int64(2048)), 16, 0, '', 'cktile', True) res[0] [checkAllclose atol=0.01 rtol=0.01 [32mpassed~[0m]
+[aiter] info:(('gfx942', 304, np.int64(16384), np.int64(4096), np.int64(2048)), 17, 0, '', 'cktile', True) res[0] [checkAllclose atol=0.01 rtol=0.01 [32mpassed~[0m]
+[aiter] info:(('gfx942', 304, np.int64(16384), np.int64(4096), np.int64(2048)), 18, 0, '', 'cktile', True) res[0] [checkAllclose atol=0.01 rtol=0.01 [32mpassed~[0m]
+[aiter] info:(('gfx942', 304, np.int64(16384), np.int64(4096), np.int64(2048)), 19, 0, '', 'cktile', True) res[0] [checkAllclose atol=0.01 rtol=0.01 [32mpassed~[0m]
+[aiter] info:(('gfx942', 304, np.int64(16384), np.int64(4096), np.int64(2048)), 20, 0, '', 'cktile', True) res[0] [checkAllclose atol=0.01 rtol=0.01 [32mpassed~[0m]
+[aiter] info:(('gfx942', 304, np.int64(16384), np.int64(4096), np.int64(2048)), 21, 0, '', 'cktile', True) res[0] [checkAllclose atol=0.01 rtol=0.01 [32mpassed~[0m]
+[aiter] info:(('gfx942', 304, np.int64(16384), np.int64(4096), np.int64(2048)), 22, 0, '', 'cktile', True) res[0] [checkAllclose atol=0.01 rtol=0.01 [32mpassed~[0m]
+[aiter] info:(('gfx942', 304, np.int64(16384), np.int64(4096), np.int64(2048)), 23, 0, '', 'cktile', True) res[0] [checkAllclose atol=0.01 rtol=0.01 [32mpassed~[0m]
+[aiter] info:(('gfx942', 304, np.int64(16384), np.int64(4096), np.int64(2048)), 24, 0, '', 'cktile', True) res[0] [checkAllclose atol=0.01 rtol=0.01 [32mpassed~[0m]
+[aiter] info:(('gfx942', 304, np.int64(16384), np.int64(4096), np.int64(2048)), 25, 0, '', 'cktile', True) res[0] [checkAllclose atol=0.01 rtol=0.01 [32mpassed~[0m]
+[aiter] info:(('gfx942', 304, np.int64(16384), np.int64(4096), np.int64(2048)), 26, 0, '', 'cktile', True) res[0] [checkAllclose atol=0.01 rtol=0.01 [32mpassed~[0m]
+[aiter] info:(('gfx942', 304, np.int64(16384), np.int64(4096), np.int64(2048)), 27, 0, '', 'cktile', True) res[0] [checkAllclose atol=0.01 rtol=0.01 [32mpassed~[0m]
+[aiter] info:(('gfx942', 304, np.int64(16384), np.int64(4096), np.int64(2048)), 28, 0, '', 'cktile', True) res[0] [checkAllclose atol=0.01 rtol=0.01 [32mpassed~[0m]
+[aiter] info:(('gfx942', 304, np.int64(16384), np.int64(4096), np.int64(2048)), 29, 0, '', 'cktile', True) res[0] [checkAllclose atol=0.01 rtol=0.01 [32mpassed~[0m]
+[aiter] info:(('gfx942', 304, np.int64(16384), np.int64(4096), np.int64(2048)), 30, 0, '', 'cktile', True) res[0] [checkAllclose atol=0.01 rtol=0.01 [32mpassed~[0m]
+[aiter] info:(('gfx942', 304, np.int64(16384), np.int64(4096), np.int64(2048)), 31, 0, '', 'cktile', True) res[0] [checkAllclose atol=0.01 rtol=0.01 [32mpassed~[0m]
+[aiter] info:(('gfx942', 304, np.int64(16384), np.int64(4096), np.int64(2048)), 32, 0, '', 'cktile', True) res[0] [checkAllclose atol=0.01 rtol=0.01 [32mpassed~[0m]
+[aiter] info:(('gfx942', 304, np.int64(16384), np.int64(4096), np.int64(2048)), 33, 0, '', 'cktile', True) res[0] [checkAllclose atol=0.01 rtol=0.01 [32mpassed~[0m]
+[aiter] info:(('gfx942', 304, np.int64(16384), np.int64(4096), np.int64(2048)), 34, 0, '', 'cktile', True) res[0] [checkAllclose atol=0.01 rtol=0.01 [32mpassed~[0m]
+[aiter] info:(('gfx942', 304, np.int64(16384), np.int64(4096), np.int64(2048)), 35, 0, '', 'cktile', True) res[0] [checkAllclose atol=0.01 rtol=0.01 [32mpassed~[0m]
+[aiter] info:(('gfx942', 304, np.int64(16384), np.int64(4096), np.int64(2048)), 36, 0, '', 'cktile', True) res[0] [checkAllclose atol=0.01 rtol=0.01 [32mpassed~[0m]
+[aiter] info:(('gfx942', 304, np.int64(16384), np.int64(4096), np.int64(2048)), 37, 0, '', 'cktile', True) res[0] [checkAllclose atol=0.01 rtol=0.01 [32mpassed~[0m]
+[aiter] info:(('gfx942', 304, np.int64(16384), np.int64(4096), np.int64(2048)), 38, 0, '', 'cktile', True) res[0] [checkAllclose atol=0.01 rtol=0.01 [32mpassed~[0m]
+[aiter] info:(('gfx942', 304, np.int64(16384), np.int64(4096), np.int64(2048)), 39, 0, '', 'cktile', True) res[0] [checkAllclose atol=0.01 rtol=0.01 [32mpassed~[0m]
+[aiter] info:(('gfx942', 304, np.int64(16384), np.int64(4096), np.int64(2048)), 40, 0, '', 'cktile', True) res[0] [checkAllclose atol=0.01 rtol=0.01 [32mpassed~[0m]
+[aiter] info:(('gfx942', 304, np.int64(16384), np.int64(4096), np.int64(2048)), 41, 0, '', 'cktile', True) res[0] [checkAllclose atol=0.01 rtol=0.01 [32mpassed~[0m]
+[aiter] info:(('gfx942', 304, np.int64(16384), np.int64(4096), np.int64(2048)), 42, 0, '', 'cktile', True) res[0] [checkAllclose atol=0.01 rtol=0.01 [32mpassed~[0m]
+[aiter] info:(('gfx942', 304, np.int64(16384), np.int64(4096), np.int64(2048)), 43, 0, '', 'cktile', True) res[0] [checkAllclose atol=0.01 rtol=0.01 [32mpassed~[0m]
+[aiter] info:(('gfx942', 304, np.int64(16384), np.int64(4096), np.int64(2048)), 44, 0, '', 'cktile', True) res[0] [checkAllclose atol=0.01 rtol=0.01 [32mpassed~[0m]
+[aiter] info:(('gfx942', 304, np.int64(16384), np.int64(4096), np.int64(2048)), 45, 0, '', 'cktile', True) res[0] [checkAllclose atol=0.01 rtol=0.01 [32mpassed~[0m]
+[aiter] info:(('gfx942', 304, np.int64(16384), np.int64(4096), np.int64(2048)), 46, 0, '', 'cktile', True) res[0] [checkAllclose atol=0.01 rtol=0.01 [32mpassed~[0m]
+[aiter] info:(('gfx942', 304, np.int64(16384), np.int64(4096), np.int64(2048)), 47, 0, '', 'cktile', True) res[0] [checkAllclose atol=0.01 rtol=0.01 [32mpassed~[0m]
+[aiter] info:(('gfx942', 304, np.int64(16384), np.int64(4096), np.int64(2048)), 48, 0, '', 'cktile', True) res[0] [checkAllclose atol=0.01 rtol=0.01 [32mpassed~[0m]
+[aiter] info:(('gfx942', 304, np.int64(16384), np.int64(4096), np.int64(2048)), 49, 0, '', 'cktile', True) res[0] [checkAllclose atol=0.01 rtol=0.01 [32mpassed~[0m]
+[aiter] info:(('gfx942', 304, np.int64(16384), np.int64(4096), np.int64(2048)), 50, 0, '', 'cktile', True) res[0] [checkAllclose atol=0.01 rtol=0.01 [32mpassed~[0m]
+[aiter] info:(('gfx942', 304, np.int64(16384), np.int64(4096), np.int64(2048)), 51, 0, '', 'cktile', True) res[0] [checkAllclose atol=0.01 rtol=0.01 [32mpassed~[0m]
+[aiter] info:(('gfx942', 304, np.int64(16384), np.int64(4096), np.int64(2048)), 52, 0, '', 'cktile', True) res[0] [checkAllclose atol=0.01 rtol=0.01 [32mpassed~[0m]
+[aiter] info:(('gfx942', 304, np.int64(16384), np.int64(4096), np.int64(2048)), 53, 0, '', 'cktile', True) res[0] [checkAllclose atol=0.01 rtol=0.01 [32mpassed~[0m]
+[aiter] info:(('gfx942', 304, np.int64(16384), np.int64(4096), np.int64(2048)), 54, 0, '', 'cktile', True) res[0] [checkAllclose atol=0.01 rtol=0.01 [32mpassed~[0m]
+[aiter] info:(('gfx942', 304, np.int64(16384), np.int64(4096), np.int64(2048)), 55, 0, '', 'cktile', True) res[0] [checkAllclose atol=0.01 rtol=0.01 [32mpassed~[0m]
+[aiter] info:(('gfx942', 304, np.int64(16384), np.int64(4096), np.int64(2048)), 56, 0, '', 'cktile', True) res[0] [checkAllclose atol=0.01 rtol=0.01 [32mpassed~[0m]
+[aiter] info:(('gfx942', 304, np.int64(16384), np.int64(4096), np.int64(2048)), 57, 0, '', 'cktile', True) res[0] [checkAllclose atol=0.01 rtol=0.01 [32mpassed~[0m]
+[aiter] info:(('gfx942', 304, np.int64(16384), np.int64(4096), np.int64(2048)), 58, 0, '', 'cktile', True) res[0] [checkAllclose atol=0.01 rtol=0.01 [32mpassed~[0m]
+[aiter] info:(('gfx942', 304, np.int64(16384), np.int64(4096), np.int64(2048)), 59, 0, '', 'cktile', True) res[0] [checkAllclose atol=0.01 rtol=0.01 [32mpassed~[0m]
+[aiter] info:(('gfx942', 304, np.int64(16384), np.int64(4096), np.int64(2048)), 60, 0, '', 'cktile', True) res[0] [checkAllclose atol=0.01 rtol=0.01 [32mpassed~[0m]
+[aiter] info:(('gfx942', 304, np.int64(16384), np.int64(4096), np.int64(2048)), 61, 0, '', 'cktile', True) res[0] [checkAllclose atol=0.01 rtol=0.01 [32mpassed~[0m]
+[aiter] info:(('gfx942', 304, np.int64(16384), np.int64(4096), np.int64(2048)), 62, 0, '', 'cktile', True) res[0] [checkAllclose atol=0.01 rtol=0.01 [32mpassed~[0m]
+[aiter] info:(('gfx942', 304, np.int64(16384), np.int64(4096), np.int64(2048)), 63, 0, '', 'cktile', True) res[0] [checkAllclose atol=0.01 rtol=0.01 [32mpassed~[0m]
+[aiter] info:(('gfx942', 304, np.int64(16384), np.int64(4096), np.int64(2048)), 64, 0, '', 'cktile', True) res[0] [checkAllclose atol=0.01 rtol=0.01 [32mpassed~[0m]
+[aiter] info:(('gfx942', 304, np.int64(16384), np.int64(4096), np.int64(2048)), 65, 0, '', 'cktile', True) res[0] [checkAllclose atol=0.01 rtol=0.01 [32mpassed~[0m]
+[aiter] info:(('gfx942', 304, np.int64(16384), np.int64(4096), np.int64(2048)), 66, 0, '', 'cktile', True) res[0] [checkAllclose atol=0.01 rtol=0.01 [32mpassed~[0m]
+[aiter] info:(('gfx942', 304, np.int64(16384), np.int64(4096), np.int64(2048)), 67, 0, '', 'cktile', True) res[0] [checkAllclose atol=0.01 rtol=0.01 [32mpassed~[0m]
+[aiter] info:(('gfx942', 304, np.int64(16384), np.int64(4096), np.int64(2048)), 68, 0, '', 'cktile', True) res[0] [checkAllclose atol=0.01 rtol=0.01 [32mpassed~[0m]
+[aiter] info:(('gfx942', 304, np.int64(16384), np.int64(4096), np.int64(2048)), 69, 0, '', 'cktile', True) res[0] [checkAllclose atol=0.01 rtol=0.01 [32mpassed~[0m]
+[aiter] info:(('gfx942', 304, np.int64(16384), np.int64(4096), np.int64(2048)), 70, 0, '', 'cktile', True) res[0] [checkAllclose atol=0.01 rtol=0.01 [32mpassed~[0m]
+[aiter] info:(('gfx942', 304, np.int64(16384), np.int64(4096), np.int64(2048)), 71, 0, '', 'cktile', True) res[0] [checkAllclose atol=0.01 rtol=0.01 [32mpassed~[0m]
+[aiter] info:(('gfx942', 304, np.int64(16384), np.int64(4096), np.int64(2048)), 72, 0, '', 'cktile', True) res[0] [checkAllclose atol=0.01 rtol=0.01 [32mpassed~[0m]
+[aiter] info:(('gfx942', 304, np.int64(16384), np.int64(4096), np.int64(2048)), 73, 0, '', 'cktile', True) res[0] [checkAllclose atol=0.01 rtol=0.01 [32mpassed~[0m]
+[aiter] info:(('gfx942', 304, np.int64(16384), np.int64(4096), np.int64(2048)), 74, 0, '', 'cktile', True) res[0] [checkAllclose atol=0.01 rtol=0.01 [32mpassed~[0m]
+[aiter] info:(('gfx942', 304, np.int64(16384), np.int64(4096), np.int64(2048)), 75, 0, '', 'cktile', True) res[0] [checkAllclose atol=0.01 rtol=0.01 [32mpassed~[0m]
+[aiter] info:(('gfx942', 304, np.int64(16384), np.int64(4096), np.int64(2048)), 76, 0, '', 'cktile', True) res[0] [checkAllclose atol=0.01 rtol=0.01 [32mpassed~[0m]
+[aiter] info:(('gfx942', 304, np.int64(16384), np.int64(4096), np.int64(2048)), 77, 0, '', 'cktile', True) res[0] [checkAllclose atol=0.01 rtol=0.01 [32mpassed~[0m]
+[aiter] info:(('gfx942', 304, np.int64(16384), np.int64(4096), np.int64(2048)), 78, 0, '', 'cktile', True) res[0] [checkAllclose atol=0.01 rtol=0.01 [32mpassed~[0m]
+[aiter] info:(('gfx942', 304, np.int64(16384), np.int64(4096), np.int64(2048)), 79, 0, '', 'cktile', True) res[0] [checkAllclose atol=0.01 rtol=0.01 [32mpassed~[0m]
+[aiter] info:(('gfx942', 304, np.int64(16384), np.int64(4096), np.int64(2048)), 0, 1, '_ZN5aiter42fp8gemm_bf16_blockscale_BpreShuffle_32x128E', 'asm', True) res[0] [checkAllclose atol=0.01 rtol=0.01 [32mpassed~[0m]
+[aiter] info:(('gfx942', 304, np.int64(16384), np.int64(4096), np.int64(2048)), 1, 2, '_ZN5aiter42fp8gemm_bf16_blockscale_BpreShuffle_32x128E', 'asm', True) res[0] [checkAllclose atol=0.01 rtol=0.01 [32mpassed~[0m]
+[aiter] info:(('gfx942', 304, np.int64(16384), np.int64(4096), np.int64(2048)), 2, 3, '_ZN5aiter42fp8gemm_bf16_blockscale_BpreShuffle_32x128E', 'asm', True) res[0] [checkAllclose atol=0.01 rtol=0.01 [33mwarning![0m] a and b results are not all close
+[aiter] -->max abs delta:0.03125, delta details: 0.0% (41 of 67108864) elements
+[aiter] info:(('gfx942', 304, np.int64(16384), np.int64(4096), np.int64(2048)), 3, 4, '_ZN5aiter42fp8gemm_bf16_blockscale_BpreShuffle_32x128E', 'asm', True) res[0] [checkAllclose atol=0.01 rtol=0.01 [33mwarning![0m] a and b results are not all close
+[aiter] -->max abs delta:0.03125, delta details: 0.0% (241 of 67108864) elements
+[aiter] info:(('gfx942', 304, np.int64(16384), np.int64(4096), np.int64(2048)), 4, 6, '_ZN5aiter42fp8gemm_bf16_blockscale_BpreShuffle_32x128E', 'asm', True) res[0] [checkAllclose atol=0.01 rtol=0.01 [33mwarning![0m] a and b results are not all close
+[aiter] -->max abs delta:0.03125, delta details: 0.0% (506 of 67108864) elements
+[aiter] info:(('gfx942', 304, np.int64(16384), np.int64(4096), np.int64(2048)), 5, 8, '_ZN5aiter42fp8gemm_bf16_blockscale_BpreShuffle_32x128E', 'asm', True) res[0] [checkAllclose atol=0.01 rtol=0.01 [33mwarning![0m] a and b results are not all close
+[aiter] -->max abs delta:0.03125, delta details: 0.0% (2331 of 67108864) elements
+[aiter] info:(('gfx942', 304, np.int64(16384), np.int64(4096), np.int64(2048)), 6, 1, '_ZN5aiter42fp8gemm_bf16_blockscale_BpreShuffle_48x128E', 'asm', True) res[0] [checkAllclose atol=0.01 rtol=0.01 [32mpassed~[0m]
+[aiter] info:(('gfx942', 304, np.int64(16384), np.int64(4096), np.int64(2048)), 7, 2, '_ZN5aiter42fp8gemm_bf16_blockscale_BpreShuffle_48x128E', 'asm', True) res[0] [checkAllclose atol=0.01 rtol=0.01 [32mpassed~[0m]
+[aiter] info:(('gfx942', 304, np.int64(16384), np.int64(4096), np.int64(2048)), 8, 3, '_ZN5aiter42fp8gemm_bf16_blockscale_BpreShuffle_48x128E', 'asm', True) res[0] [checkAllclose atol=0.01 rtol=0.01 [33mwarning![0m] a and b results are not all close
+[aiter] -->max abs delta:0.03125, delta details: 0.0% (37 of 67108864) elements
+[aiter] info:(('gfx942', 304, np.int64(16384), np.int64(4096), np.int64(2048)), 9, 4, '_ZN5aiter42fp8gemm_bf16_blockscale_BpreShuffle_48x128E', 'asm', True) res[0] [checkAllclose atol=0.01 rtol=0.01 [33mwarning![0m] a and b results are not all close
+[aiter] -->max abs delta:0.03125, delta details: 0.0% (231 of 67108864) elements
+[aiter] info:(('gfx942', 304, np.int64(16384), np.int64(4096), np.int64(2048)), 10, 6, '_ZN5aiter42fp8gemm_bf16_blockscale_BpreShuffle_48x128E', 'asm', True) res[0] [checkAllclose atol=0.01 rtol=0.01 [33mwarning![0m] a and b results are not all close
+[aiter] -->max abs delta:0.03125, delta details: 0.0% (533 of 67108864) elements
+[aiter] info:(('gfx942', 304, np.int64(16384), np.int64(4096), np.int64(2048)), 11, 8, '_ZN5aiter42fp8gemm_bf16_blockscale_BpreShuffle_48x128E', 'asm', True) res[0] [checkAllclose atol=0.01 rtol=0.01 [33mwarning![0m] a and b results are not all close
+[aiter] -->max abs delta:0.03125, delta details: 0.0% (2289 of 67108864) elements
+[aiter] info:(('gfx942', 304, np.int64(16384), np.int64(4096), np.int64(2048)), 12, 1, '_ZN5aiter42fp8gemm_bf16_blockscale_BpreShuffle_64x128E', 'asm', True) res[0] [checkAllclose atol=0.01 rtol=0.01 [32mpassed~[0m]
+[aiter] info:(('gfx942', 304, np.int64(16384), np.int64(4096), np.int64(2048)), 13, 2, '_ZN5aiter42fp8gemm_bf16_blockscale_BpreShuffle_64x128E', 'asm', True) res[0] [checkAllclose atol=0.01 rtol=0.01 [32mpassed~[0m]
+[aiter] info:(('gfx942', 304, np.int64(16384), np.int64(4096), np.int64(2048)), 14, 3, '_ZN5aiter42fp8gemm_bf16_blockscale_BpreShuffle_64x128E', 'asm', True) res[0] [checkAllclose atol=0.01 rtol=0.01 [33mwarning![0m] a and b results are not all close
+[aiter] -->max abs delta:0.03125, delta details: 0.0% (39 of 67108864) elements
+[aiter] info:(('gfx942', 304, np.int64(16384), np.int64(4096), np.int64(2048)), 15, 4, '_ZN5aiter42fp8gemm_bf16_blockscale_BpreShuffle_64x128E', 'asm', True) res[0] [checkAllclose atol=0.01 rtol=0.01 [33mwarning![0m] a and b results are not all close
+[aiter] -->max abs delta:0.03125, delta details: 0.0% (233 of 67108864) elements
+[aiter] info:(('gfx942', 304, np.int64(16384), np.int64(4096), np.int64(2048)), 16, 6, '_ZN5aiter42fp8gemm_bf16_blockscale_BpreShuffle_64x128E', 'asm', True) res[0] [checkAllclose atol=0.01 rtol=0.01 [33mwarning![0m] a and b results are not all close
+[aiter] -->max abs delta:0.03125, delta details: 0.0% (564 of 67108864) elements
+[aiter] info:(('gfx942', 304, np.int64(16384), np.int64(4096), np.int64(2048)), 17, 8, '_ZN5aiter42fp8gemm_bf16_blockscale_BpreShuffle_64x128E', 'asm', True) res[0] [checkAllclose atol=0.01 rtol=0.01 [33mwarning![0m] a and b results are not all close
+[aiter] -->max abs delta:0.03125, delta details: 0.0% (2150 of 67108864) elements
+[aiter] info:(('gfx942', 304, np.int64(16384), np.int64(4096), np.int64(2048)), 18, 1, '_ZN5aiter42fp8gemm_bf16_blockscale_BpreShuffle_80x128E', 'asm', True) res[0] [checkAllclose atol=0.01 rtol=0.01 [32mpassed~[0m]
+[aiter] info:(('gfx942', 304, np.int64(16384), np.int64(4096), np.int64(2048)), 19, 2, '_ZN5aiter42fp8gemm_bf16_blockscale_BpreShuffle_80x128E', 'asm', True) res[0] [checkAllclose atol=0.01 rtol=0.01 [32mpassed~[0m]
+[aiter] info:(('gfx942', 304, np.int64(16384), np.int64(4096), np.int64(2048)), 20, 3, '_ZN5aiter42fp8gemm_bf16_blockscale_BpreShuffle_80x128E', 'asm', True) res[0] [checkAllclose atol=0.01 rtol=0.01 [33mwarning![0m] a and b results are not all close
+[aiter] -->max abs delta:0.03125, delta details: 0.0% (39 of 67108864) elements
+[aiter] info:(('gfx942', 304, np.int64(16384), np.int64(4096), np.int64(2048)), 21, 4, '_ZN5aiter42fp8gemm_bf16_blockscale_BpreShuffle_80x128E', 'asm', True) res[0] [checkAllclose atol=0.01 rtol=0.01 [33mwarning![0m] a and b results are not all close
+[aiter] -->max abs delta:0.03125, delta details: 0.0% (245 of 67108864) elements
+[aiter] info:(('gfx942', 304, np.int64(16384), np.int64(4096), np.int64(2048)), 22, 6, '_ZN5aiter42fp8gemm_bf16_blockscale_BpreShuffle_80x128E', 'asm', True) res[0] [checkAllclose atol=0.01 rtol=0.01 [33mwarning![0m] a and b results are not all close
+[aiter] -->max abs delta:0.03125, delta details: 0.0% (528 of 67108864) elements
+[aiter] info:(('gfx942', 304, np.int64(16384), np.int64(4096), np.int64(2048)), 23, 8, '_ZN5aiter42fp8gemm_bf16_blockscale_BpreShuffle_80x128E', 'asm', True) res[0] [checkAllclose atol=0.01 rtol=0.01 [33mwarning![0m] a and b results are not all close
+[aiter] -->max abs delta:0.03125, delta details: 0.0% (2462 of 67108864) elements
+[aiter] info:(('gfx942', 304, np.int64(16384), np.int64(4096), np.int64(2048)), 24, 1, '_ZN5aiter42fp8gemm_bf16_blockscale_BpreShuffle_96x128E', 'asm', True) res[0] [checkAllclose atol=0.01 rtol=0.01 [32mpassed~[0m]
+[aiter] info:(('gfx942', 304, np.int64(16384), np.int64(4096), np.int64(2048)), 25, 2, '_ZN5aiter42fp8gemm_bf16_blockscale_BpreShuffle_96x128E', 'asm', True) res[0] [checkAllclose atol=0.01 rtol=0.01 [32mpassed~[0m]
+[aiter] info:(('gfx942', 304, np.int64(16384), np.int64(4096), np.int64(2048)), 26, 3, '_ZN5aiter42fp8gemm_bf16_blockscale_BpreShuffle_96x128E', 'asm', True) res[0] [checkAllclose atol=0.01 rtol=0.01 [33mwarning![0m] a and b results are not all close
+[aiter] -->max abs delta:0.03125, delta details: 0.0% (40 of 67108864) elements
+[aiter] info:(('gfx942', 304, np.int64(16384), np.int64(4096), np.int64(2048)), 27, 4, '_ZN5aiter42fp8gemm_bf16_blockscale_BpreShuffle_96x128E', 'asm', True) res[0] [checkAllclose atol=0.01 rtol=0.01 [33mwarning![0m] a and b results are not all close
+[aiter] -->max abs delta:0.03125, delta details: 0.0% (241 of 67108864) elements
+[aiter] info:(('gfx942', 304, np.int64(16384), np.int64(4096), np.int64(2048)), 28, 6, '_ZN5aiter42fp8gemm_bf16_blockscale_BpreShuffle_96x128E', 'asm', True) res[0] [checkAllclose atol=0.01 rtol=0.01 [33mwarning![0m] a and b results are not all close
+[aiter] -->max abs delta:0.03125, delta details: 0.0% (548 of 67108864) elements
+[aiter] info:(('gfx942', 304, np.int64(16384), np.int64(4096), np.int64(2048)), 29, 8, '_ZN5aiter42fp8gemm_bf16_blockscale_BpreShuffle_96x128E', 'asm', True) res[0] [checkAllclose atol=0.01 rtol=0.01 [33mwarning![0m] a and b results are not all close
+[aiter] -->max abs delta:0.03125, delta details: 0.0% (2071 of 67108864) elements
+[aiter] info:(('gfx942', 304, np.int64(16384), np.int64(4096), np.int64(2048)), 30, 1, '_ZN5aiter43fp8gemm_bf16_blockscale_BpreShuffle_128x128E', 'asm', True) res[0] [checkAllclose atol=0.01 rtol=0.01 [32mpassed~[0m]
+[aiter] info:(('gfx942', 304, np.int64(16384), np.int64(4096), np.int64(2048)), 31, 2, '_ZN5aiter43fp8gemm_bf16_blockscale_BpreShuffle_128x128E', 'asm', True) res[0] [checkAllclose atol=0.01 rtol=0.01 [32mpassed~[0m]
+[aiter] info:(('gfx942', 304, np.int64(16384), np.int64(4096), np.int64(2048)), 32, 3, '_ZN5aiter43fp8gemm_bf16_blockscale_BpreShuffle_128x128E', 'asm', True) res[0] [checkAllclose atol=0.01 rtol=0.01 [33mwarning![0m] a and b results are not all close
+[aiter] -->max abs delta:0.03125, delta details: 0.0% (42 of 67108864) elements
+[aiter] info:(('gfx942', 304, np.int64(16384), np.int64(4096), np.int64(2048)), 33, 4, '_ZN5aiter43fp8gemm_bf16_blockscale_BpreShuffle_128x128E', 'asm', True) res[0] [checkAllclose atol=0.01 rtol=0.01 [33mwarning![0m] a and b results are not all close
+[aiter] -->max abs delta:0.03125, delta details: 0.0% (226 of 67108864) elements
+[aiter] info:(('gfx942', 304, np.int64(16384), np.int64(4096), np.int64(2048)), 34, 6, '_ZN5aiter43fp8gemm_bf16_blockscale_BpreShuffle_128x128E', 'asm', True) res[0] [checkAllclose atol=0.01 rtol=0.01 [33mwarning![0m] a and b results are not all close
+[aiter] -->max abs delta:0.03125, delta details: 0.0% (513 of 67108864) elements
+[aiter] info:(('gfx942', 304, np.int64(16384), np.int64(4096), np.int64(2048)), 35, 8, '_ZN5aiter43fp8gemm_bf16_blockscale_BpreShuffle_128x128E', 'asm', True) res[0] [checkAllclose atol=0.01 rtol=0.01 [33mwarning![0m] a and b results are not all close
+[aiter] -->max abs delta:0.03125, delta details: 0.0% (2155 of 67108864) elements
+[aiter] info:(('gfx942', 304, np.int64(16384), np.int64(4096), np.int64(2048)), 0, 0, 'opus_gemm_gfx942_a8w8_bs_bpreshuf_sb_tailm_v16_512x128x128x128_4x2_16x16x32_1x128x128', 'opus', True) res[0] [checkAllclose atol=0.01 rtol=0.01 [33mwarning![0m] a and b results are not all close
+[aiter] -->max abs delta:0.109375, delta details: 0.3% (188393 of 67108864) elements
+[Done] Task 3/3 completed in 24.9s (4/4 done)
+[aiter] saving profile to /work/out/tune/profile_all.csv
+Not exist tuned file: /work/out/tune/tuned_all.csv
+[aiter] processed 1 batches of 1, Processing Status ====> 100.0% tuned in GemmA8W8BlockScaleTuner
+[aiter] ============= Tuning results Summary: ==============
+[aiter] Tuning Finished. tune 4 shapes, total tuning time is 1068.1607 seconds
+[aiter] Successfully tuned shapes:
+      gfx cu_num      M  ...  tflops       bw errRatio
+0  gfx942    304      1  ...    2.37  1186.45      0.0
+1  gfx942    304   1024  ...  622.23    683.6      0.0
+2  gfx942    304   4096  ...  764.09   559.64   0.0021
+3  gfx942    304  16384  ...  861.56   552.15   0.0028
+
+[4 rows x 13 columns]
+[aiter] Failed shapes:
+Empty DataFrame
+Columns: [gfx, cu_num, M, N, K, libtype, kernelId, splitK, us, kernelName, tflops, bw, errRatio]
+Index: []

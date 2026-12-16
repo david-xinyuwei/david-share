@@ -1,0 +1,31 @@
+{
+  "vm_size": "Standard_ND96isr_MI300X_v5",
+  "region": "West US",
+  "priority": "Spot",
+  "spot_usd_per_hour": 13.287124,
+  "price_source": "Azure Retail Prices API, read 2026-12-14, price_20261214.txt",
+  "runs": [
+    {
+      "folder": "2026-12-14_kernel_selection_by_shape",
+      "time_zone": "UTC+8",
+      "start_returned": "2026-12-14 18:24:57",
+      "running_from": "2026-12-14 18:24:59",
+      "deallocated_at": "2026-12-14 19:02:23",
+      "running_minutes": 37.4,
+      "cost_usd_at_spot_list_price": 8.28,
+      "results_tgz_sha256_vm_equals_local": "75df7d832547c634c6178e15241a6fb4bddd4ebf3a921d0fe3059306f8b5054b"
+    },
+    {
+      "folder": "2026-12-14_timing_paths_whole_model",
+      "time_zone": "UTC+8",
+      "start_returned": "2026-12-14 22:30:58",
+      "running_from": "2026-12-14 22:31:00",
+      "deallocated_at": "2026-12-14 23:07:44",
+      "running_minutes": 36.73,
+      "cost_usd_at_spot_list_price": 8.13,
+      "results_tgz_sha256_vm_equals_local": "07b5825ab6c119ec5a5ae22d5743b3cae355c2b27daeab0638defea239b4fb33"
+    }
+  ],
+  "total_running_minutes": 74.13,
+  "total_cost_usd": 16.41
+}

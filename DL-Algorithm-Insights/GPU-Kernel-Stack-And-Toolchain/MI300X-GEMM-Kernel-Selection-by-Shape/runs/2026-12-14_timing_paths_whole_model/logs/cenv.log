@@ -1,0 +1,69 @@
+bash: /opt/venv/lib/python3.12/site-packages/torch/lib/libtinfo.so.6: no version information available (required by bash)
+bash: /opt/venv/lib/python3.12/site-packages/torch/lib/libtinfo.so.6: no version information available (required by bash)
+== os
+PRETTY_NAME="Ubuntu 24.04.4 LTS"
+NAME="Ubuntu"
+== rocm
+7.2.4
+[aiter] import [module_aiter_core] under /sgl-workspace/aiter/aiter/jit/module_aiter_core.so
+python 3.12.3 torch 2.11.0+rocm7.2 hip 7.2.26015 triton 3.7.0
+devices 1 name AMD Instinct MI300X VF CU 304 arch gfx942:sramecc+:xnack-
+L2_cache_size 4194304 total_memory_GiB 191.5
+fp8 torch.float8_e4m3fnuz max 240.0
+== aiter
+09497204a230a265b419f27965563ed5325c9562
+2026-11-21 23:55:53 +0800 [HIP] fused_qk_rope_concat_and_cache_mla: cut decode latency on gfx1250 (#7739)
+== sglang
+91375a40bad297c9d15158ff90e2659456a401df
+sglang 1.0.0.dev20261213+g261b6a9738
+== env
+PYTHONPATH=/sgl-workspace/aiter
+SGLANG_USE_AITER=1
+== sha256 of the files the film quotes
+a98b9a66386f478759a4739d1de3c4275768d0b7fde24446f64ac70cd6745b72  csrc/ck_gemm_a8w8_blockscale/gemm_a8w8_blockscale_tune.py
+ab6fca8ff0c159869ac12016caf852efab8eba458f9f5381b9f2ad3aa5e58032  aiter/test_common.py
+c302459c1dd44ec88e13a5738046999961a7b885e6ff6231480fee8775cb1f3c  aiter/utility/mp_tuner.py
+ea272c8d0d6677bfde86d3d64dc10e23c2999e0927a3b1e2bab18123ebc4aa03  aiter/utility/base_tuner.py
+c9ade79f8ac202c38a40ead842e91bda3bd684866a38cf8c6864596219d624e3  aiter/ops/gemm_op_a8w8.py
+8b9632d8d8b1ddb16fbf0e2aec4381ddc838dc95f8a7fb5baa77ab26f000917c  csrc/ck_gemm_a8w8_blockscale_bpreshuffle/gemm_a8w8_blockscale_bpreshuffle.cu
+f116e920c6457c3d5784137e55e55507b6800ae96f2042f9715b2dab42b39952  csrc/ck_gemm_a8w8_blockscale_bpreshuffle/gemm_a8w8_blockscale_bpreshuffle_common.py
+ce102275fd970ddbc11c0979038f6939d363f8bfc42965c1db913b4524290d09  sglang/kernels/ops/gemm/fp8_kernel.py
+26bd556feb475919f5699b0e59a818ea5391ca465df518f4396baa9eb3e92751  sglang/kernels/ops/gemm/fused_a_gemm.py
+63672804ef38908114d5886c6dbf47fdc0439313a0aa1634270552bef8384830  sglang/srt/layers/quantization/fp8_utils.py
+b779eaefdc5c09609ecf4ac32db5eb3730f04a959e198e20536c0c6a51798969  sglang/srt/layers/quantization/fp8.py
+607dc6fa974031d62fbfb2d12be03f2cffa9a2f4293b5864027b0fe8b85a8702  sglang/srt/environ.py
+78c8a34c4c7e5bbce1bc009e7760d7d06ece19f16373e634a92fead180d0050b torch/_inductor/config.py
+30ecc306d7952e21fe8722b665dc55310d78d25fa3dbfffe38b43d531e2b591a torch/_inductor/select_algorithm.py
+c040977e5c43f1464298a8c2b0fb79f8bccec5930e8853417360316c7b5e9200 torch/_inductor/utils.py
+== ck4inductor
+/sgl-workspace/aiter/3rdparty/composable_kernel
+/sgl-workspace/aiter/3rdparty/composable_kernel/python/ck4inductor
+ModuleNotFoundError: No module named 'ck4inductor'
+== launch_server flags
+flag ok --fp8-gemm-backend
+flag ok --disable-radix-cache
+flag ok --mem-fraction-static
+flag ok --cuda-graph-max-bs
+flag ok --log-level
+flag ok --model-path
+einops==0.8.2
+huggingface_hub==1.33.0
+pandas==3.0.3
+sglang-kernel==0.4.12
+torch==2.11.0+rocm7.2
+torchaudio==2.11.0+rocm7.2
+torchvision==0.26.0+rocm7.2
+triton==3.7.0+amd.rocm7.2.0.git89002410
+triton_kernels==1.0.0+amd.rocm7.2.0.git89002410
+506cc810dac43314fdefd671a6ec02b14b2a5cce337a4be23d654ef2ff5c10bf  e2e_client.py
+d35747e043622c8a5853049bea1124a0058aa16f44f340554df6f7eaacbe76a7  get_model.py
+46a5dd8ff9f3c4d39f6bbeba94c5f4aa07870c88dc93dbb1ae50b213231562bf  prebuild_tune_module.py
+debb1de4da65cbe0428f9cb767329e45ffce7f455ef850ec84213eee406a7120  table_check.py
+fa2d4a0d67bf10386202ca862d0a2591eb9ec1c1fece070a7987b03005276b26  timing_methods.py
+644064f744cce20736188cd7f3f8c0df7395b5e9623f9f69a2f873a6beedcc12  torch_ck_probe.py
+189dc8ee6eab44f69051e3e54136f2eeb85cd675dfdf982e21620524606a5206  torch_paths.py
+96406af6bcb1e2f7407957dfee5d349a11c10bd46813aed4ad0ab15e91ecaa98  untuned_model.csv
+85a2c627c6e2d7947ca2d9ed2752850f02aa0bc68f354fe6d3ae98fc9029d351  cenv.sh
+f455fe5e40d77df88952b97733911dc8b6b367ef669efdea3fe24bb90578607f  e2e_server.sh
+f807e1b3d7434c447dd1fa027240a0652282814ff33681a555db0c0a513b8a83  run_vm.sh
+CENV_OK

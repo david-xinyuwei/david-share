@@ -1,0 +1,6 @@
+Fetching 10 files:   0%|          | 0/10 [00:00<?, ?it/s]Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+Fetching 10 files:  10%|█         | 1/10 [00:00<00:01,  8.81it/s]Fetching 10 files:  50%|█████     | 5/10 [00:00<00:00, 23.33it/s]Fetching 10 files:  90%|█████████ | 9/10 [00:00<00:00, 10.39it/s]Fetching 10 files: 100%|██████████| 10/10 [00:04<00:00,  2.06it/s]
+downloaded Qwen/Qwen3-1.7B-FP8@1641e6c1b620b7ed7e8711b443990429a23b1b99 in 5.0s
+f86b30c4464097ae0c58ad1ec45f92a92a16cce8364d6e48725ba9cfb6c924e7  config.json  OK
+8a9a9202762899cfa7c69a59a4d950ba38b3779323b93085dd1971fdf1d2b85a  model.safetensors  OK
+MODEL_OK

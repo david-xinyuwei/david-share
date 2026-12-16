@@ -1,0 +1,8 @@
+mi300x-vm
+6.8.0-1067-azure
+6.4.4-129
+/dev/sdb1      1007G  456K  956G   1% /mnt
+/mnt/nvme/docker 29.8.1-1
+96
+               total        used        free      shared  buff/cache   available
+Mem:            1820          33        1791           0           1        1787

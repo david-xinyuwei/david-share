@@ -1,0 +1,54 @@
+bash: /opt/venv/lib/python3.12/site-packages/torch/lib/libtinfo.so.6: no version information available (required by bash)
+[aiter] import [module_aiter_core] under /sgl-workspace/aiter/aiter/jit/module_aiter_core.so
+device=AMD Instinct MI300X VF CU=304 L2_cache_size=4194304
+
+M=1 N=4096 K=2048  一份输入加输出 8,400,960 字节
+[aiter] import [module_gemm_a8w8_blockscale_bpreshuffle_tune] under /sgl-workspace/aiter/aiter/jit/module_gemm_a8w8_blockscale_bpreshuffle_tune.so
+/opt/venv/lib/python3.12/site-packages/torch/profiler/profiler.py:224: UserWarning: Warning: Profiler clears events at the end of each cycle.Only events from the current cycle will be reported.To keep events across cycles, set acc_events=True.
+  _warn_once(
+[W1214 14:47:08.377323081 collection.cpp:1148] Warning: ROCTracer produced duplicate flow start: 17 (function operator())
+M=    1 第1遍 默认 CK 64×64×128    A 调优器    13.44（101 份输入）  B 一份输入     9.81  C graph 同一份     9.19  D graph 轮换    12.36 us  误差占比 0.0000
+      A 复算：每次调用 1 个 kernel，丢第 1 次后 Q1 12.18 Q3 14.44，去掉 0 次，剩 100 次平均 13.44 us
+M=    1 第1遍 CK 16×64×256       A 调优器     7.58（101 份输入）  B 一份输入     4.84  C graph 同一份     4.23  D graph 轮换     6.40 us  误差占比 0.0000
+      A 复算：每次调用 1 个 kernel，丢第 1 次后 Q1 6.64 Q3 8.84，去掉 0 次，剩 100 次平均 7.58 us
+[aiter] import [module_gemm_a8w8_blockscale_bpreshuffle_cktile_tune] under /sgl-workspace/aiter/aiter/jit/module_gemm_a8w8_blockscale_bpreshuffle_cktile_tune.so
+M=    1 第1遍 CKTile 16×64×512   A 调优器     7.31（101 份输入）  B 一份输入     6.25  C graph 同一份     5.75  D graph 轮换     6.52 us  误差占比 0.0000
+      A 复算：每次调用 1 个 kernel，丢第 1 次后 Q1 7.05 Q3 7.71，去掉 11 次，剩 89 次平均 7.31 us
+M=    1 第2遍 默认 CK 64×64×128    A 调优器    13.73（101 份输入）  B 一份输入    10.07  C graph 同一份     9.21  D graph 轮换    12.37 us  误差占比 0.0000
+      A 复算：每次调用 1 个 kernel，丢第 1 次后 Q1 12.58 Q3 14.91，去掉 0 次，剩 100 次平均 13.73 us
+M=    1 第2遍 CK 16×64×256       A 调优器     7.62（101 份输入）  B 一份输入     4.80  C graph 同一份     4.15  D graph 轮换     6.45 us  误差占比 0.0000
+      A 复算：每次调用 1 个 kernel，丢第 1 次后 Q1 7.10 Q3 8.23，去掉 0 次，剩 100 次平均 7.62 us
+M=    1 第2遍 CKTile 16×64×512   A 调优器     7.24（101 份输入）  B 一份输入     6.55  C graph 同一份     5.76  D graph 轮换     6.53 us  误差占比 0.0000
+      A 复算：每次调用 1 个 kernel，丢第 1 次后 Q1 6.82 Q3 7.62，去掉 6 次，剩 94 次平均 7.24 us
+M=    1 第3遍 默认 CK 64×64×128    A 调优器    13.67（101 份输入）  B 一份输入    10.06  C graph 同一份     9.21  D graph 轮换    12.41 us  误差占比 0.0000
+      A 复算：每次调用 1 个 kernel，丢第 1 次后 Q1 12.23 Q3 14.84，去掉 0 次，剩 100 次平均 13.67 us
+M=    1 第3遍 CK 16×64×256       A 调优器     7.68（101 份输入）  B 一份输入     4.99  C graph 同一份     4.16  D graph 轮换     6.43 us  误差占比 0.0000
+      A 复算：每次调用 1 个 kernel，丢第 1 次后 Q1 7.14 Q3 8.38，去掉 0 次，剩 100 次平均 7.68 us
+M=    1 第3遍 CKTile 16×64×512   A 调优器     7.26（101 份输入）  B 一份输入     6.35  C graph 同一份     5.75  D graph 轮换     6.54 us  误差占比 0.0000
+      A 复算：每次调用 1 个 kernel，丢第 1 次后 Q1 6.91 Q3 7.62，去掉 3 次，剩 97 次平均 7.26 us
+
+M=16384 N=4096 K=2048  一份输入加输出 177,211,392 字节
+M=16384 第1遍 默认 CK 64×64×128    A 调优器   401.82（101 份输入）  B 一份输入   398.43  C graph 同一份   382.20  D graph 轮换   390.77 us  误差占比 0.0000
+      A 复算：每次调用 1 个 kernel，丢第 1 次后 Q1 390.85 Q3 412.93，去掉 5 次，剩 95 次平均 401.82 us
+[aiter] import [module_deepgemm_opus] under /sgl-workspace/aiter/aiter/jit/module_deepgemm_opus.so
+M=16384 第1遍 Opus 128×128×128   A 调优器   321.09（101 份输入）  B 一份输入   304.17  C graph 同一份   300.32  D graph 轮换   320.61 us  误差占比 0.0029
+      A 复算：每次调用 1 个 kernel，丢第 1 次后 Q1 318.65 Q3 323.13，去掉 14 次，剩 86 次平均 321.09 us
+M=16384 第2遍 默认 CK 64×64×128    A 调优器   401.78（101 份输入）  B 一份输入   390.84  C graph 同一份   382.11  D graph 轮换   391.67 us  误差占比 0.0000
+      A 复算：每次调用 1 个 kernel，丢第 1 次后 Q1 393.56 Q3 409.59，去掉 6 次，剩 94 次平均 401.78 us
+M=16384 第2遍 Opus 128×128×128   A 调优器   322.99（101 份输入）  B 一份输入   310.90  C graph 同一份   304.32  D graph 轮换   319.53 us  误差占比 0.0030
+      A 复算：每次调用 1 个 kernel，丢第 1 次后 Q1 319.10 Q3 324.90，去掉 10 次，剩 90 次平均 322.99 us
+M=16384 第3遍 默认 CK 64×64×128    A 调优器   404.77（101 份输入）  B 一份输入   390.62  C graph 同一份   384.91  D graph 轮换   392.44 us  误差占比 0.0000
+      A 复算：每次调用 1 个 kernel，丢第 1 次后 Q1 394.52 Q3 418.83，去掉 5 次，剩 95 次平均 404.77 us
+M=16384 第3遍 Opus 128×128×128   A 调优器   323.00（101 份输入）  B 一份输入   308.39  C graph 同一份   302.14  D graph 轮换   320.28 us  误差占比 0.0028
+      A 复算：每次调用 1 个 kernel，丢第 1 次后 Q1 320.66 Q3 325.77，去掉 18 次，剩 82 次平均 323.00 us
+
+profiler 原始记录（M = 1，默认 CK，第 1 遍，A 的 101 次调用，单位 us）：
+17.76 14.35 14.07 14.91 15.60 17.28 15.56 15.43 14.39 14.99 15.31 15.83 14.91 14.23 15.88 14.27 15.88 14.43 14.71 14.59 15.15 14.91 14.67 14.99 13.59 14.75 16.84 15.59 15.72 15.75 15.11 14.47 12.91 11.46 13.31 12.91 13.43 12.43 12.83 12.71 13.43 12.87 13.51 14.95 12.67 13.19 12.63 11.83 12.11 14.23 13.71 14.31 12.75 13.87 12.39 14.27 11.79 11.83 13.91 12.75 12.71 14.11 11.91 11.95 12.91 11.79 13.35 12.63 11.63 11.83 11.63 11.59 13.23 12.91 11.55 13.35 12.75 12.87 12.43 13.03 12.15 13.27 12.83 12.03 12.15 12.19 11.95 11.83 13.31 13.07 12.07 11.95 11.99 13.83 13.15 11.79 11.59 12.87 12.51 12.07 12.11
+
+三遍的中位数（us）：
+M=    1 默认 CK 64×64×128    A    13.67  B    10.06  C     9.21  D    12.37
+M=    1 CK 16×64×256       A     7.62  B     4.84  C     4.16  D     6.43
+M=    1 CKTile 16×64×512   A     7.26  B     6.35  C     5.75  D     6.53
+M=16384 默认 CK 64×64×128    A   401.82  B   390.84  C   382.20  D   391.67
+M=16384 Opus 128×128×128   A   322.99  B   308.39  C   302.14  D   320.28
+TIMING_METHODS_DONE

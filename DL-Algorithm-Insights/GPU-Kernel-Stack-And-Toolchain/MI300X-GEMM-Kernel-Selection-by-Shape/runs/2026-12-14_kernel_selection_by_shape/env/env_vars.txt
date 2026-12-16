@@ -1,0 +1,2 @@
+PYTHONPATH=/sgl-workspace/aiter
+SGLANG_USE_AITER=1

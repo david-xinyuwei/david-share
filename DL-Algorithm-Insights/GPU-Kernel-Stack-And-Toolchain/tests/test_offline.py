@@ -445,6 +445,10 @@ class EvidenceParityTests(unittest.TestCase):
                 "MI300X-FlyDSL-GEMM-and-PyTorch-Kernels/README.md",
                 "MI300X-FlyDSL-GEMM-and-PyTorch-Kernels/README-CN.md",
             ),
+            (
+                "MI300X-GEMM-Kernel-Selection-by-Shape/README.md",
+                "MI300X-GEMM-Kernel-Selection-by-Shape/README-CN.md",
+            ),
         )
         per_result_nums = [
             _extract_numbers("\n".join(_read(rel) for rel in paths))
@@ -452,7 +456,7 @@ class EvidenceParityTests(unittest.TestCase):
         ]
         for page, heading in (("README.md", "Results"), ("README-CN.md", "实现效果")):
             items = _first_numbered_list_in_section(_read(page), heading)
-            self.assertEqual(len(items), 6, f"{page} must list 6 numbered results")
+            self.assertEqual(len(items), 7, f"{page} must list 7 numbered results")
             for idx, (item, allowed) in enumerate(zip(items, per_result_nums), 1):
                 missing = sorted(_extract_numbers(item) - allowed)
                 self.assertEqual(

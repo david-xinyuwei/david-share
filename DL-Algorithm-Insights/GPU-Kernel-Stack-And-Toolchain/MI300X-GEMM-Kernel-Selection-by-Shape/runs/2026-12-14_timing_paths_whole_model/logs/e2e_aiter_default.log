@@ -1,0 +1,52 @@
+bash: /opt/venv/lib/python3.12/site-packages/torch/lib/libtinfo.so.6: no version information available (required by bash)
+bash: /opt/venv/lib/python3.12/site-packages/torch/lib/libtinfo.so.6: no version information available (required by bash)
+env: SGLANG_USE_AITER=1 AITER_CONFIG_GEMM_A8W8_BLOCKSCALE_BPRESHUFFLE= AITER_LOG_TUNED_CONFIG=1
+launch: python3 -m sglang.launch_server --model-path /work/models/Qwen3-1.7B-FP8 --host 127.0.0.1 --port 30000 --log-level info --disable-radix-cache --mem-fraction-static 0.5 
+e2e_server.sh: line 32:  8197 Killed                  setsid python3 -m sglang.launch_server "${ARGS[@]}" "$@" > "/work/logs/e2e_${TAG}_server.log" 2>&1
+SERVER_DIED after 76s
+
+Traceback (most recent call last):
+  File "/sgl-workspace/sglang/python/sglang/srt/managers/scheduler.py", line 8149, in run_scheduler_process
+    scheduler = Scheduler(server_args, port_args)
+                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/sgl-workspace/sglang/python/sglang/srt/managers/scheduler.py", line 683, in __init__
+    self.init_model_worker()
+  File "/sgl-workspace/sglang/python/sglang/srt/managers/scheduler.py", line 1347, in init_model_worker
+    self.init_all_cuda_graphs()
+  File "/opt/venv/lib/python3.12/site-packages/torch/utils/_contextlib.py", line 124, in decorate_context
+    return func(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^
+  File "/sgl-workspace/sglang/python/sglang/srt/managers/scheduler.py", line 1298, in init_all_cuda_graphs
+    self.tp_worker.init_cuda_graphs()
+  File "/sgl-workspace/sglang/python/sglang/srt/managers/tp_worker.py", line 466, in init_cuda_graphs
+    self.model_runner.init_cuda_graphs(
+  File "/sgl-workspace/sglang/python/sglang/srt/model_executor/model_runner.py", line 370, in wrapper
+    return method(self, *args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/sgl-workspace/sglang/python/sglang/srt/model_executor/model_runner.py", line 1471, in init_cuda_graphs
+    capture = capture_cuda_graphs(
+              ^^^^^^^^^^^^^^^^^^^^
+  File "/sgl-workspace/sglang/python/sglang/srt/model_executor/model_runner_components/cuda_graph_setup.py", line 484, in capture_cuda_graphs
+    decode = capture_decode_graph(
+             ^^^^^^^^^^^^^^^^^^^^^
+  File "/sgl-workspace/sglang/python/sglang/srt/model_executor/model_runner_components/cuda_graph_setup.py", line 890, in capture_decode_graph
+    runner = GraphRunnerCls(model_runner)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/sgl-workspace/sglang/python/sglang/srt/model_executor/runner/decode_cuda_graph_runner.py", line 717, in __init__
+    raise Exception(
+Exception: Capture cuda graph failed: gemm_a8w8_blockscale_bpreshuffle failed for shape M=512, N=2048, K=6144, dtype=torch.bfloat16, config=None: Weights and activations should have the same dtype!
+Possible solutions:
+1. set --mem-fraction-static to a smaller value (e.g., 0.8 or 0.7)
+2. set --cuda-graph-max-bs-decode to a smaller value (e.g., 16)
+3. disable decode CUDA graph by --cuda-graph-backend-decode=disabled. (Not recommended. Huge performance loss)
+Open an issue on GitHub https://github.com/sgl-project/sglang/issues/new/choose 
+
+
+[2026-12-14 14:55:06] Received sigquit from a child process. It usually means the child failed.
+[2026-12-14 14:55:06] kill_process_tree called: parent_pid=8197, include_parent=True, pid=8197
+health ok=0 after 76s
+aiter lookups: found 0  not found 4
+      1 shape is M:512, N:12288, K:2048, not found tuned config will use default config
+      1 shape is M:512, N:2048, K:2048, not found tuned config will use default config
+      1 shape is M:512, N:2048, K:6144, not found tuned config will use default config
+      1 shape is M:512, N:4096, K:2048, not found tuned config will use default config

@@ -1,0 +1,14 @@
+bash: /opt/venv/lib/python3.12/site-packages/torch/lib/libtinfo.so.6: no version information available (required by bash)
+M=1: 135 个候选，asm 36 个（通过 36）；ck 18 个（通过 18）；cktile 80 个（通过 80）；opus 1 个（通过 1）
+   最快：cktile a8w8_blockscale_cktile_16x64x512_1x4x1_16x16x64_intrawave_0x1x0_2 splitK=0 7.08 us
+   CK/ASM 里最快：ck a8w8_blockscale_bpreshuffle_1x128x128_256x16x64x256_16x16_16x16_16x16x1_16x16x1_1x16x1x16_4_1x1_intrawave_v1 splitK=0 7.56 us
+M=1024: 135 个候选，asm 36 个（通过 36）；ck 18 个（通过 18）；cktile 80 个（通过 80）；opus 1 个（通过 1）
+   最快：asm _ZN5aiter43fp8gemm_bf16_blockscale_BpreShuffle_128x128E splitK=1 27.61 us
+   CK/ASM 里最快：asm _ZN5aiter43fp8gemm_bf16_blockscale_BpreShuffle_128x128E splitK=1 27.61 us
+M=4096: 135 个候选，asm 36 个（通过 36）；ck 18 个（通过 18）；cktile 80 个（通过 80）；opus 1 个（通过 1）
+   最快：opus opus_gemm_gfx942_a8w8_bs_bpreshuf_sb_tailm_v16_512x128x128x128_4x2_16x16x32_1x128x128 splitK=0 89.94 us
+   CK/ASM 里最快：ck a8w8_blockscale_bpreshuffle_1x128x128_256x64x256x128_16x16_16x16_8x32x1_8x32x1_1x32x1x8_8_2x1_intrawave_v1 splitK=0 93.24 us
+M=16384: 135 个候选，asm 36 个（通过 36）；ck 18 个（通过 18）；cktile 80 个（通过 80）；opus 1 个（通过 1）
+   最快：opus opus_gemm_gfx942_a8w8_bs_bpreshuf_sb_tailm_v16_512x128x128x128_4x2_16x16x32_1x128x128 splitK=0 319.05 us
+   CK/ASM 里最快：ck a8w8_blockscale_bpreshuffle_1x128x128_256x64x128x128_16x16_16x16_8x32x1_8x32x1_1x32x1x8_8_2x1_intrawave_v1 splitK=0 330.01 us
+DERIVE_DONE rows=4

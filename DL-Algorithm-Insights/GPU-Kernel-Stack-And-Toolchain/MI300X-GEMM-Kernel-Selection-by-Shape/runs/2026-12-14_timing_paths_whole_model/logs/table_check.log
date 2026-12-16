@@ -1,0 +1,24 @@
+bash: /opt/venv/lib/python3.12/site-packages/torch/lib/libtinfo.so.6: no version information available (required by bash)
+[aiter] import [module_aiter_core] under /sgl-workspace/aiter/aiter/jit/module_aiter_core.so
+[aiter] shape is M:1, N:2048, K:2048, found padded_M: 1, N:2048, K:2048 is tuned on cu_num = 304 in /work/out/tune/tuned_model.csv , kernel name is _ZN5aiter42fp8gemm_bf16_blockscale_BpreShuffle_32x128E!
+[aiter] LoadKernel: _ZN5aiter42fp8gemm_bf16_blockscale_BpreShuffle_32x128E hsaco: /sgl-workspace/aiter/hsa//gfx942/fp8gemm_blockscale/fp8gemm_bf16_blockscale_BpreShuffle_32x128.co
+M=    1 N= 2048 K=2048  表里：asm    _ZN5aiter42fp8gemm_bf16_blockscale_BpreShuffle_32x128E  splitK=8  y[0,5]=17408  全是 17,408: True
+[aiter] shape is M:1, N:2048, K:6144, found padded_M: 1, N:2048, K:6144 is tuned on cu_num = 304 in /work/out/tune/tuned_model.csv , kernel name is _ZN5aiter42fp8gemm_bf16_blockscale_BpreShuffle_32x128E!
+M=    1 N= 2048 K=6144  表里：asm    _ZN5aiter42fp8gemm_bf16_blockscale_BpreShuffle_32x128E  splitK=8  y[0,5]=149504  全是 150,528: False
+[aiter] shape is M:1024, N:2048, K:2048, found padded_M: 1024, N:2048, K:2048 is tuned on cu_num = 304 in /work/out/tune/tuned_model.csv , kernel name is _ZN5aiter42fp8gemm_bf16_blockscale_BpreShuffle_80x128E!
+[aiter] LoadKernel: _ZN5aiter42fp8gemm_bf16_blockscale_BpreShuffle_80x128E hsaco: /sgl-workspace/aiter/hsa//gfx942/fp8gemm_blockscale/fp8gemm_bf16_blockscale_BpreShuffle_80x128.co
+M= 1024 N= 2048 K=2048  表里：asm    _ZN5aiter42fp8gemm_bf16_blockscale_BpreShuffle_80x128E  splitK=1  y[0,5]=17408  全是 17,408: True
+[aiter] shape is M:1024, N:2048, K:6144, found padded_M: 1024, N:2048, K:6144 is tuned on cu_num = 304 in /work/out/tune/tuned_model.csv , kernel name is _ZN5aiter42fp8gemm_bf16_blockscale_BpreShuffle_64x128E!
+[aiter] LoadKernel: _ZN5aiter42fp8gemm_bf16_blockscale_BpreShuffle_64x128E hsaco: /sgl-workspace/aiter/hsa//gfx942/fp8gemm_blockscale/fp8gemm_bf16_blockscale_BpreShuffle_64x128.co
+M= 1024 N= 2048 K=6144  表里：asm    _ZN5aiter42fp8gemm_bf16_blockscale_BpreShuffle_64x128E  splitK=1  y[0,5]=150528  全是 150,528: True
+[aiter] shape is M:1, N:4096, K:2048, found padded_M: 1, N:4096, K:2048 is tuned on cu_num = 304 in /work/out/tune/tuned_model.csv , kernel name is a8w8_blockscale_bpreshuffle_1x128x128_256x16x64x256_16x16_16x16_16x16x1_16x16x1_1x16x1x16_4_1x1_intrawave_v1!
+[aiter] import [module_gemm_a8w8_blockscale_bpreshuffle] under /sgl-workspace/aiter/aiter/jit/module_gemm_a8w8_blockscale_bpreshuffle.so
+M=    1 N= 4096 K=2048  表里：ck     a8w8_blockscale_bpreshuffle_1x128x128_256x16x64x256_16x16_16x16_16x16x  splitK=0  y[0,5]=17408  全是 17,408: True
+[aiter] shape is M:1024, N:4096, K:2048, found padded_M: 1024, N:4096, K:2048 is tuned on cu_num = 304 in /work/out/tune/tuned_model.csv , kernel name is _ZN5aiter43fp8gemm_bf16_blockscale_BpreShuffle_128x128E!
+[aiter] LoadKernel: _ZN5aiter43fp8gemm_bf16_blockscale_BpreShuffle_128x128E hsaco: /sgl-workspace/aiter/hsa//gfx942/fp8gemm_blockscale/fp8gemm_bf16_blockscale_BpreShuffle_128x128.co
+M= 1024 N= 4096 K=2048  表里：asm    _ZN5aiter43fp8gemm_bf16_blockscale_BpreShuffle_128x128E  splitK=1  y[0,5]=17408  全是 17,408: True
+[aiter] shape is M:1, N:12288, K:2048, found padded_M: 1, N:12288, K:2048 is tuned on cu_num = 304 in /work/out/tune/tuned_model.csv , kernel name is a8w8_blockscale_bpreshuffle_1x128x128_256x16x64x256_16x16_16x16_16x16x1_16x16x1_1x16x1x16_4_1x1_intrawave_v1!
+M=    1 N=12288 K=2048  表里：ck     a8w8_blockscale_bpreshuffle_1x128x128_256x16x64x256_16x16_16x16_16x16x  splitK=0  y[0,5]=17408  全是 17,408: True
+[aiter] shape is M:1024, N:12288, K:2048, found padded_M: 1024, N:12288, K:2048 is tuned on cu_num = 304 in /work/out/tune/tuned_model.csv , kernel name is a8w8_blockscale_bpreshuffle_1x128x128_256x64x128x128_16x16_16x16_8x32x1_8x32x1_1x32x1x8_8_2x1_intrawave_v1!
+M= 1024 N=12288 K=2048  表里：ck     a8w8_blockscale_bpreshuffle_1x128x128_256x64x128x128_16x16_16x16_8x32x  splitK=0  y[0,5]=17408  全是 17,408: True
+TABLE_CHECK FAIL rows=8 bad=1

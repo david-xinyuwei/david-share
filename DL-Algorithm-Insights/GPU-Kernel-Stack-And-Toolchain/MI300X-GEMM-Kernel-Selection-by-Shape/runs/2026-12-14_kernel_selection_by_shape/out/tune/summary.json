@@ -1,0 +1,254 @@
+[
+ {
+  "M": 1,
+  "total": 135,
+  "valid": 135,
+  "by_libtype": {
+   "asm": {
+    "candidates": 36,
+    "valid": 36,
+    "best": {
+     "kernelName": "_ZN5aiter42fp8gemm_bf16_blockscale_BpreShuffle_80x128E",
+     "splitK": "8",
+     "us": "8.2895",
+     "errRatio": "0.0",
+     "kernelId": "23"
+    }
+   },
+   "ck": {
+    "candidates": 18,
+    "valid": 18,
+    "best": {
+     "kernelName": "a8w8_blockscale_bpreshuffle_1x128x128_256x16x64x256_16x16_16x16_16x16x1_16x16x1_1x16x1x16_4_1x1_intrawave_v1",
+     "splitK": "0",
+     "us": "7.5568",
+     "errRatio": "0.0",
+     "kernelId": "7"
+    }
+   },
+   "cktile": {
+    "candidates": 80,
+    "valid": 80,
+    "best": {
+     "kernelName": "a8w8_blockscale_cktile_16x64x512_1x4x1_16x16x64_intrawave_0x1x0_2",
+     "splitK": "0",
+     "us": "7.079",
+     "errRatio": "0.0",
+     "kernelId": "26"
+    }
+   },
+   "opus": {
+    "candidates": 1,
+    "valid": 1,
+    "best": {
+     "kernelName": "opus_gemm_gfx942_a8w8_bs_bpreshuf_sb_tailm_v16_512x128x128x128_4x2_16x16x32_1x128x128",
+     "splitK": "0",
+     "us": "19.7208",
+     "errRatio": "0.0",
+     "kernelId": "0"
+    }
+   }
+  },
+  "best_overall": {
+   "libtype": "cktile",
+   "kernelName": "a8w8_blockscale_cktile_16x64x512_1x4x1_16x16x64_intrawave_0x1x0_2",
+   "splitK": "0",
+   "us": "7.079"
+  },
+  "best_ck_or_asm": {
+   "libtype": "ck",
+   "kernelName": "a8w8_blockscale_bpreshuffle_1x128x128_256x16x64x256_16x16_16x16_16x16x1_16x16x1_1x16x1x16_4_1x1_intrawave_v1",
+   "splitK": "0",
+   "us": "7.5568"
+  }
+ },
+ {
+  "M": 1024,
+  "total": 135,
+  "valid": 135,
+  "by_libtype": {
+   "asm": {
+    "candidates": 36,
+    "valid": 36,
+    "best": {
+     "kernelName": "_ZN5aiter43fp8gemm_bf16_blockscale_BpreShuffle_128x128E",
+     "splitK": "1",
+     "us": "27.6102",
+     "errRatio": "0.0",
+     "kernelId": "30"
+    }
+   },
+   "ck": {
+    "candidates": 18,
+    "valid": 18,
+    "best": {
+     "kernelName": "a8w8_blockscale_bpreshuffle_1x128x128_256x64x128x128_16x16_16x16_8x32x1_8x32x1_1x32x1x8_8_2x1_intrawave_v1",
+     "splitK": "0",
+     "us": "29.363",
+     "errRatio": "0.0",
+     "kernelId": "14"
+    }
+   },
+   "cktile": {
+    "candidates": 80,
+    "valid": 80,
+    "best": {
+     "kernelName": "a8w8_blockscale_cktile_64x256x128_1x4x1_16x16x64_intrawave_0x1x0_1",
+     "splitK": "0",
+     "us": "36.47",
+     "errRatio": "0.0",
+     "kernelId": "4"
+    }
+   },
+   "opus": {
+    "candidates": 1,
+    "valid": 1,
+    "best": {
+     "kernelName": "opus_gemm_gfx942_a8w8_bs_bpreshuf_sb_tailm_v16_512x128x128x128_4x2_16x16x32_1x128x128",
+     "splitK": "0",
+     "us": "31.2855",
+     "errRatio": "0.0",
+     "kernelId": "0"
+    }
+   }
+  },
+  "best_overall": {
+   "libtype": "asm",
+   "kernelName": "_ZN5aiter43fp8gemm_bf16_blockscale_BpreShuffle_128x128E",
+   "splitK": "1",
+   "us": "27.6102"
+  },
+  "best_ck_or_asm": {
+   "libtype": "asm",
+   "kernelName": "_ZN5aiter43fp8gemm_bf16_blockscale_BpreShuffle_128x128E",
+   "splitK": "1",
+   "us": "27.6102"
+  }
+ },
+ {
+  "M": 4096,
+  "total": 135,
+  "valid": 135,
+  "by_libtype": {
+   "asm": {
+    "candidates": 36,
+    "valid": 36,
+    "best": {
+     "kernelName": "_ZN5aiter43fp8gemm_bf16_blockscale_BpreShuffle_128x128E",
+     "splitK": "1",
+     "us": "94.0156",
+     "errRatio": "0.0",
+     "kernelId": "30"
+    }
+   },
+   "ck": {
+    "candidates": 18,
+    "valid": 18,
+    "best": {
+     "kernelName": "a8w8_blockscale_bpreshuffle_1x128x128_256x64x256x128_16x16_16x16_8x32x1_8x32x1_1x32x1x8_8_2x1_intrawave_v1",
+     "splitK": "0",
+     "us": "93.2433",
+     "errRatio": "0.0",
+     "kernelId": "13"
+    }
+   },
+   "cktile": {
+    "candidates": 80,
+    "valid": 80,
+    "best": {
+     "kernelName": "a8w8_blockscale_cktile_32x256x128_1x4x1_16x16x64_intrawave_0x1x0_3",
+     "splitK": "0",
+     "us": "103.9229",
+     "errRatio": "0.0",
+     "kernelId": "57"
+    }
+   },
+   "opus": {
+    "candidates": 1,
+    "valid": 1,
+    "best": {
+     "kernelName": "opus_gemm_gfx942_a8w8_bs_bpreshuf_sb_tailm_v16_512x128x128x128_4x2_16x16x32_1x128x128",
+     "splitK": "0",
+     "us": "89.9364",
+     "errRatio": "0.0021",
+     "kernelId": "0"
+    }
+   }
+  },
+  "best_overall": {
+   "libtype": "opus",
+   "kernelName": "opus_gemm_gfx942_a8w8_bs_bpreshuf_sb_tailm_v16_512x128x128x128_4x2_16x16x32_1x128x128",
+   "splitK": "0",
+   "us": "89.9364"
+  },
+  "best_ck_or_asm": {
+   "libtype": "ck",
+   "kernelName": "a8w8_blockscale_bpreshuffle_1x128x128_256x64x256x128_16x16_16x16_8x32x1_8x32x1_1x32x1x8_8_2x1_intrawave_v1",
+   "splitK": "0",
+   "us": "93.2433"
+  }
+ },
+ {
+  "M": 16384,
+  "total": 135,
+  "valid": 135,
+  "by_libtype": {
+   "asm": {
+    "candidates": 36,
+    "valid": 36,
+    "best": {
+     "kernelName": "_ZN5aiter43fp8gemm_bf16_blockscale_BpreShuffle_128x128E",
+     "splitK": "1",
+     "us": "338.6566",
+     "errRatio": "0.0",
+     "kernelId": "30"
+    }
+   },
+   "ck": {
+    "candidates": 18,
+    "valid": 18,
+    "best": {
+     "kernelName": "a8w8_blockscale_bpreshuffle_1x128x128_256x64x128x128_16x16_16x16_8x32x1_8x32x1_1x32x1x8_8_2x1_intrawave_v1",
+     "splitK": "0",
+     "us": "330.009",
+     "errRatio": "0.0",
+     "kernelId": "14"
+    }
+   },
+   "cktile": {
+    "candidates": 80,
+    "valid": 80,
+    "best": {
+     "kernelName": "a8w8_blockscale_cktile_64x256x128_1x4x1_16x16x64_intrawave_0x1x0_2",
+     "splitK": "0",
+     "us": "361.267",
+     "errRatio": "0.0",
+     "kernelId": "32"
+    }
+   },
+   "opus": {
+    "candidates": 1,
+    "valid": 1,
+    "best": {
+     "kernelName": "opus_gemm_gfx942_a8w8_bs_bpreshuf_sb_tailm_v16_512x128x128x128_4x2_16x16x32_1x128x128",
+     "splitK": "0",
+     "us": "319.0471",
+     "errRatio": "0.0028",
+     "kernelId": "0"
+    }
+   }
+  },
+  "best_overall": {
+   "libtype": "opus",
+   "kernelName": "opus_gemm_gfx942_a8w8_bs_bpreshuf_sb_tailm_v16_512x128x128x128_4x2_16x16x32_1x128x128",
+   "splitK": "0",
+   "us": "319.0471"
+  },
+  "best_ck_or_asm": {
+   "libtype": "ck",
+   "kernelName": "a8w8_blockscale_bpreshuffle_1x128x128_256x64x128x128_16x16_16x16_8x32x1_8x32x1_1x32x1x8_8_2x1_intrawave_v1",
+   "splitK": "0",
+   "us": "330.009"
+  }
+ }
+]
