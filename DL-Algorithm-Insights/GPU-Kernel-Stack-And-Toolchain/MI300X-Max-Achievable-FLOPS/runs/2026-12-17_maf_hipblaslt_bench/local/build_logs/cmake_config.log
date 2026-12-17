@@ -1,0 +1,81 @@
+-- The CXX compiler identification is Clang 22.0.0
+-- The C compiler identification is Clang 22.0.0
+-- The ASM compiler identification is Clang with GNU-like command-line
+-- Found assembler: /opt/rocm/llvm/bin/amdclang
+-- Detecting CXX compiler ABI info
+-- Detecting CXX compiler ABI info - done
+-- Check for working CXX compiler: /opt/rocm/llvm/bin/amdclang++ - skipped
+-- Detecting CXX compile features
+-- Detecting CXX compile features - done
+-- Detecting C compiler ABI info
+-- Detecting C compiler ABI info - done
+-- Check for working C compiler: /opt/rocm/llvm/bin/amdclang - skipped
+-- Detecting C compile features
+-- Detecting C compile features - done
+-- Found Git: /usr/bin/git (found version "2.43.0")
+-- Building for GPU targets: gfx942
+-- Performing Test CMAKE_HAVE_LIBC_PTHREAD
+-- Performing Test CMAKE_HAVE_LIBC_PTHREAD - Success
+-- Found Threads: TRUE
+-- Performing Test HIP_CLANG_SUPPORTS_PARALLEL_JOBS
+-- Performing Test HIP_CLANG_SUPPORTS_PARALLEL_JOBS - Success
+
+*******************************************************************************
+*------------------------------- ROCMChecks WARNING --------------------------*
+  Options and properties should be set on a cmake target where possible. The
+  variable 'CMAKE_Fortran_COMPILER' may be set by the cmake toolchain, either by
+  calling 'cmake -DCMAKE_Fortran_COMPILER="gfortran"'
+  or set in a toolchain file and added with
+  'cmake -DCMAKE_TOOLCHAIN_FILE=<toolchain-file>'. ROCMChecks now calling:
+CMake Warning at /opt/rocm/share/rocmcmakebuildtools/cmake/ROCMChecks.cmake:46 (message):
+  'CMAKE_Fortran_COMPILER' is set at
+  /src/rocm-libraries/projects/hipblaslt/CMakeLists.txt:<line#> shown below:
+Call Stack (most recent call first):
+  CMakeLists.txt:9223372036854775807 (rocm_check_toolchain_var)
+  CMakeLists.txt:132 (set)
+
+
+*-----------------------------------------------------------------------------*
+*******************************************************************************
+
+-- The Fortran compiler identification is GNU 13.3.0
+-- Detecting Fortran compiler ABI info
+-- Detecting Fortran compiler ABI info - done
+-- Check for working Fortran compiler: /usr/bin/gfortran - skipped
+-- Looking for Fortran sgemm
+-- Looking for Fortran sgemm - not found
+-- Looking for Fortran sgemm
+-- Looking for Fortran sgemm - found
+-- Found BLAS: /usr/lib/x86_64-linux-gnu/libblas.so
+-- Looking for Fortran cheev
+-- Looking for Fortran cheev - not found
+-- Looking for Fortran cheev
+-- Looking for Fortran cheev - found
+-- Found LAPACK: /usr/lib/x86_64-linux-gnu/liblapack.so;/usr/lib/x86_64-linux-gnu/libblas.so
+-- Found OpenMP_C: -fopenmp=libomp (found version "5.1")
+-- Found OpenMP_CXX: -fopenmp=libomp (found version "5.1")
+-- Found OpenMP_Fortran: -fopenmp (found version "4.5")
+-- Found OpenMP: TRUE (found version "5.1")
+-- Found Python3: /usr/bin/python3.12 (found suitable version "3.12.3", minimum required is "3.8") found components: Interpreter
+-- Found Python: /usr/bin/python3.12 (found suitable version "3.12.3", minimum required is "3.8") found components: Interpreter
+CMake Warning (dev) at /usr/local/lib/python3.12/dist-packages/cmake/data/share/cmake-3.31/Modules/CMakeFindDependencyMacro.cmake:76 (find_package):
+  Policy CMP0167 is not set: The FindBoost module is removed.  Run "cmake
+  --help-policy CMP0167" for policy details.  Use the cmake_policy command to
+  set the policy and suppress this warning.
+
+Call Stack (most recent call first):
+  /usr/lib/x86_64-linux-gnu/cmake/msgpack-cxx/msgpack-cxx-config.cmake:40 (find_dependency)
+  CMakeLists.txt:204 (find_package)
+This warning is for project developers.  Use -Wno-dev to suppress it.
+
+-- Found Boost: /usr/lib/x86_64-linux-gnu/cmake/Boost-1.83.0/BoostConfig.cmake (found version "1.83.0")
+-- Found msgpack-cxx (>=6.x)
+-- Performing Test COMPILER_HAS_HIDDEN_VISIBILITY
+-- Performing Test COMPILER_HAS_HIDDEN_VISIBILITY - Success
+-- Performing Test COMPILER_HAS_HIDDEN_INLINE_VISIBILITY
+-- Performing Test COMPILER_HAS_HIDDEN_INLINE_VISIBILITY - Success
+-- Performing Test COMPILER_HAS_DEPRECATED_ATTR
+-- Performing Test COMPILER_HAS_DEPRECATED_ATTR - Success
+-- Configuring done (3.3s)
+-- Generating done (0.1s)
+-- Build files have been written to: /src/build

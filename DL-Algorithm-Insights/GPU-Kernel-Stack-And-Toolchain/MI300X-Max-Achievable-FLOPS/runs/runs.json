@@ -1,0 +1,29 @@
+{
+  "vm_size": "Standard_ND96isr_MI300X_v5",
+  "region": "West US",
+  "priority": "Spot",
+  "gpu_used": 0,
+  "spot_usd_per_hour": 13.287124,
+  "price_source": "Azure Retail Prices API, read 2026-12-17 18:05, price_20261217.txt",
+  "runs": [
+    {
+      "folder": "2026-12-17_maf_hipblaslt_bench",
+      "time_zone": "UTC+8",
+      "start_requested": "2026-12-17 18:13:47",
+      "start_returned": "2026-12-17 18:16:54",
+      "running_from": "2026-12-17 18:16:56",
+      "deallocate_requested": "2026-12-17 18:28:48",
+      "deallocated_at": "2026-12-17 18:29:54",
+      "power_state_read_back": "2026-12-17 18:29:57 PowerState/deallocated",
+      "running_minutes": 12.97,
+      "cost_usd_at_spot_list_price": 2.87,
+      "results_tgz_sha256_vm_equals_local": "aa67bde352483a99b98f9851e620562f5ded77fa9c145de5ee5c47b79f9e09bf",
+      "results_tgz_files_checked": 70,
+      "kernel_info_tgz_sha256_vm_equals_local": "ae753c6adcc6aeab3e613dc9e70fcd834373e7310da06ae1b7b0c6327350331e",
+      "kernel_info_files_checked": 4,
+      "kernel_info_step": "kernel_info/src/run_kinfo.sh ran after results.tgz was copied back (18:27:25-18:27:30), so its entries are not in progress.log"
+    }
+  ],
+  "total_running_minutes": 12.97,
+  "total_cost_usd": 2.87
+}

@@ -1,0 +1,10 @@
+$ python maf_calc.py bf16_3.log fp16_2.log fp8_2.log
+bf16_3.log: bf16_r 4096x4864x32896, 1880.5 us, 697.0 TFLOPS, clock 1189 MHz
+  peak at 2100 MHz = 1307.4 TFLOPS -> 53.3%
+  peak at 1189 MHz = 740.3 TFLOPS -> 94.2%
+fp16_2.log: f16_r 4096x4864x32896, 2007.2 us, 653.0 TFLOPS, clock 1114 MHz
+  peak at 2100 MHz = 1307.4 TFLOPS -> 49.9%
+  peak at 1114 MHz = 693.6 TFLOPS -> 94.2%
+fp8_2.log: f8_fnuz_r 4096x3648x32896, 773.8 us, 1270.5 TFLOPS, clock 1221 MHz
+  peak at 2100 MHz = 2614.9 TFLOPS -> 48.6%
+  peak at 1221 MHz = 1520.4 TFLOPS -> 83.6%

@@ -1,0 +1,52 @@
+[1/52] Building CXX object CMakeFiles/hipblaslt.dir/library/src/amd_detail/rocblaslt/src/Debug.cpp.o
+[2/52] Building CXX object tensilelite/CMakeFiles/tensilelite-host.dir/src/Debug.cpp.o
+[3/52] Building CXX object tensilelite/CMakeFiles/tensilelite-host.dir/src/EmbeddedData.cpp.o
+[4/52] Building CXX object origami/CMakeFiles/origami.dir/src/origami/streamk.cpp.o
+[5/52] Building CXX object tensilelite/CMakeFiles/tensilelite-host.dir/src/Activation.cpp.o
+[6/52] Building CXX object tensilelite/CMakeFiles/tensilelite-host.dir/src/KernelLanguageTypes.cpp.o
+[7/52] Building CXX object origami/CMakeFiles/origami.dir/src/origami/gemm.cpp.o
+[8/52] Building CXX object tensilelite/CMakeFiles/tensilelite-host.dir/src/AMDGPU.cpp.o
+[9/52] Building CXX object tensilelite/CMakeFiles/tensilelite-host.dir/src/KernelArguments.cpp.o
+[10/52] Building CXX object tensilelite/CMakeFiles/tensilelite-host.dir/src/PerformanceMetricTypes.cpp.o
+[11/52] Building CXX object CMakeFiles/hipblaslt.dir/library/src/amd_detail/rocblaslt/src/status.cpp.o
+[12/52] Building CXX object CMakeFiles/hipblaslt.dir/library/src/amd_detail/rocblaslt/src/handle.cpp.o
+[13/52] Building CXX object CMakeFiles/hipblaslt.dir/library/src/amd_detail/rocblaslt/src/utility.cpp.o
+[14/52] Building CXX object tensilelite/CMakeFiles/tensilelite-host.dir/src/Utils.cpp.o
+[15/52] Building CXX object origami/CMakeFiles/origami.dir/src/origami/utils.cpp.o
+[16/52] Linking CXX static library origami/liborigami.a
+[17/52] Building CXX object tensilelite/CMakeFiles/tensilelite-host.dir/src/DataTypes.cpp.o
+[18/52] Building CXX object CMakeFiles/hipblaslt.dir/library/src/amd_detail/hipblaslt-ext.cpp.o
+[19/52] Building CXX object tensilelite/CMakeFiles/tensilelite-host.dir/src/MLPNet.cpp.o
+[20/52] Building CXX object clients/CMakeFiles/hipblaslt-clients-common.dir/common/src/singletons.cpp.o
+[21/52] Building CXX object tensilelite/CMakeFiles/tensilelite-host.dir/src/hip/HipSolutionAdapter.cpp.o
+[22/52] Building CXX object tensilelite/CMakeFiles/tensilelite-host.dir/src/ScalarValueTypes.cpp.o
+[23/52] Building CXX object tensilelite/CMakeFiles/tensilelite-host.dir/src/TensorDescriptor.cpp.o
+[24/52] Building CXX object CMakeFiles/hipblaslt.dir/library/src/amd_detail/hipblaslt_ostream.cpp.o
+[25/52] Building CXX object tensilelite/CMakeFiles/tensilelite-host.dir/src/MLFeatures.cpp.o
+[26/52] Building CXX object tensilelite/CMakeFiles/tensilelite-host.dir/src/hip/HipHardware.cpp.o
+[27/52] Building CXX object tensilelite/CMakeFiles/tensilelite-host.dir/src/TensorOps.cpp.o
+[28/52] Building CXX object tensilelite/CMakeFiles/tensilelite-host.dir/src/EmbeddedLibrary.cpp.o
+[29/52] Building CXX object CMakeFiles/hipblaslt.dir/library/src/amd_detail/hipblaslt.cpp.o
+[30/52] Building CXX object tensilelite/CMakeFiles/tensilelite-host.dir/src/ContractionProblem.cpp.o
+[31/52] Building CXX object CMakeFiles/hipblaslt.dir/library/src/amd_detail/rocblaslt/src/UserDrivenTuningParser.cpp.o
+[32/52] Building CXX object tensilelite/CMakeFiles/tensilelite-host.dir/src/Tensile.cpp.o
+[33/52] Building CXX object clients/CMakeFiles/hipblaslt-clients-common.dir/common/src/efficiency_monitor.cpp.o
+[34/52] Building CXX object CMakeFiles/hipblaslt.dir/library/src/amd_detail/rocblaslt/src/rocblaslt_mat.cpp.o
+[35/52] Building CXX object clients/CMakeFiles/hipblaslt-clients-common.dir/common/src/hipblaslt_random.cpp.o
+[36/52] Building CXX object CMakeFiles/hipblaslt.dir/library/src/amd_detail/rocblaslt/src/rocblaslt_auxiliary.cpp.o
+[37/52] Building CXX object clients/CMakeFiles/hipblaslt-clients-common.dir/common/src/argument_model.cpp.o
+[38/52] Building CXX object tensilelite/CMakeFiles/tensilelite-host.dir/src/ContractionSolution.cpp.o
+[39/52] Building CXX object clients/CMakeFiles/hipblaslt-clients-common.dir/common/src/utility.cpp.o
+[40/52] Building CXX object clients/CMakeFiles/hipblaslt-clients-common.dir/common/src/hipblaslt_arguments.cpp.o
+[41/52] Building CXX object clients/CMakeFiles/hipblaslt-clients-common.dir/common/src/hipblaslt_parse_data.cpp.o
+[42/52] Building CXX object clients/CMakeFiles/hipblaslt-clients-common.dir/common/src/hipblaslt_init_device.cpp.o
+[43/52] Building CXX object CMakeFiles/hipblaslt.dir/library/src/amd_detail/hipblaslt-ext-op.cpp.o
+[44/52] Building CXX object clients/CMakeFiles/hipblaslt-clients-common.dir/common/src/cblas_interface.cpp.o
+[45/52] Building CXX object clients/CMakeFiles/hipblaslt-bench.dir/bench/src/client.cpp.o
+[46/52] Building CXX object CMakeFiles/hipblaslt.dir/library/src/amd_detail/rocblaslt/src/rocblaslt_transform.cpp.o
+[47/52] Building CXX object CMakeFiles/hipblaslt.dir/library/src/amd_detail/rocblaslt/src/tensile_host.cpp.o
+[48/52] Building CXX object tensilelite/CMakeFiles/tensilelite-host.dir/src/msgpack/MessagePack.cpp.o
+[49/52] Linking CXX shared library library/libhipblaslt.so.1.2
+[50/52] Creating library symlink library/libhipblaslt.so.1 library/libhipblaslt.so
+[51/52] Linking CXX static library clients/libhipblaslt-clients-common.a
+[52/52] Linking CXX executable clients/hipblaslt-bench

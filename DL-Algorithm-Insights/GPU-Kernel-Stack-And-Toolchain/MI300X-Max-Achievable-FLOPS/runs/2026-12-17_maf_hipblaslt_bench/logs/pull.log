@@ -1,0 +1,16 @@
+7.2.4-complete: Pulling from rocm/dev-ubuntu-24.04
+23121b2fff65: Pulling fs layer
+514dc258ac05: Pulling fs layer
+b40150c1c271: Pulling fs layer
+6a54ec204ed3: Pulling fs layer
+23121b2fff65: Download complete
+514dc258ac05: Download complete
+b40150c1c271: Download complete
+514dc258ac05: Pull complete
+b40150c1c271: Pull complete
+6a54ec204ed3: Download complete
+23121b2fff65: Pull complete
+6a54ec204ed3: Pull complete
+Digest: sha256:92f309c51b52cef8762867848f1529dee821624f23cd5df38455e819538f762f
+Status: Downloaded newer image for rocm/dev-ubuntu-24.04:7.2.4-complete
+docker.io/rocm/dev-ubuntu-24.04:7.2.4-complete

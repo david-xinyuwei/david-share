@@ -10,7 +10,7 @@
 
 ## 目的
 
-推理工程师常常把 GPU 平台、算子库、Kernel 领域专用语言（DSL）、编译器中间表示（IR）和专用推理硬件混在同一层讨论。这些边界一旦混淆，排障定位、内存布局核对和硬件选型就容易误判。本主题目录整合了五篇原稿合并而成的 GPU Kernel 工具链全文、2026 年 12 月 7 日并入的三个独立章节目录（[`Tile-Layout-MLIR-Lowering/`](Tile-Layout-MLIR-Lowering/)、[`GPU-3D-Rendering-and-Reconstruction/`](GPU-3D-Rendering-and-Reconstruction/)、[`NVIDIA-Groq-LPU-Architecture/`](NVIDIA-Groq-LPU-Architecture/)），以及 2026 年 12 月 9 日新增的两个实测章节（[`H100-PyTorch-Operator-to-Kernel/`](H100-PyTorch-Operator-to-Kernel/)、[`MI300X-FlyDSL-GEMM-and-PyTorch-Kernels/`](MI300X-FlyDSL-GEMM-and-PyTorch-Kernels/)），以及 2026 年 12 月 16 日新增的第三个实测章节（[`MI300X-GEMM-Kernel-Selection-by-Shape/`](MI300X-GEMM-Kernel-Selection-by-Shape/)），用来回答七个问题：
+推理工程师常常把 GPU 平台、算子库、Kernel 领域专用语言（DSL）、编译器中间表示（IR）和专用推理硬件混在同一层讨论。这些边界一旦混淆，排障定位、内存布局核对和硬件选型就容易误判。本主题目录整合了五篇原稿合并而成的 GPU Kernel 工具链全文、2026 年 12 月 7 日并入的三个独立章节目录（[`Tile-Layout-MLIR-Lowering/`](Tile-Layout-MLIR-Lowering/)、[`GPU-3D-Rendering-and-Reconstruction/`](GPU-3D-Rendering-and-Reconstruction/)、[`NVIDIA-Groq-LPU-Architecture/`](NVIDIA-Groq-LPU-Architecture/)），以及 2026 年 12 月 9 日新增的两个实测章节（[`H100-PyTorch-Operator-to-Kernel/`](H100-PyTorch-Operator-to-Kernel/)、[`MI300X-FlyDSL-GEMM-and-PyTorch-Kernels/`](MI300X-FlyDSL-GEMM-and-PyTorch-Kernels/)），2026 年 12 月 16 日新增的第三个实测章节（[`MI300X-GEMM-Kernel-Selection-by-Shape/`](MI300X-GEMM-Kernel-Selection-by-Shape/)），以及 2026 年 12 月 17 日新增的第四个实测章节（[`MI300X-Max-Achievable-FLOPS/`](MI300X-Max-Achievable-FLOPS/)），用来回答八个问题：
 
 1. 一行 PyTorch（`torch.matmul`）如何穿过运行时调用链到达 GPU？Triton、Gluon、FlyDSL、Composable Kernel（CK）、AITER 与 HIP/CUDA C++ 各自站在哪一层？
 2. Python 写的 GPU Kernel 如何从 Tile 与 Layout 描述出发，经 MLIR 各层 Dialect 降级到 NVIDIA NVVM 与 AMD ROCDL 机器码？
@@ -19,18 +19,19 @@
 5. 在 Azure H100 上，一行 PyTorch 会变成多少个算子、多少个 Kernel、多少次启动？CUDA Graph、torch.compile 和手写 Kernel 分别去掉哪一项开销？
 6. 在 Azure MI300X 上，FlyDSL 教程的 GEMM Kernel 能追到 PyTorch 所选 hipBLASLt Kernel 的什么程度？workgroup 落在哪些计算单元上？放进真实的 decoder 层、深入到单个 GPU wave 时又会看到什么？
 7. 在 Azure MI300X 上，AMD 算子库 aiter 给一次块缩放 FP8 矩阵乘跑的是哪个 kernel？它的调优器能追回多少？这份收益放进 SGLang 跑的整模型里还在不在？
+8. 在 Azure MI300X 上，一次大矩阵乘为什么只跑到数据手册峰值的一半左右？主频、750 W 功耗上限和输入数据各解释了多少差距？
 
-七个问题的答案在[实现效果](#实现效果)。五篇原稿合并的完整技术稿（全部 6 张总览图、43 张原稿细节图、表格与合并哈希账本）保存在 [`docs/EXPLANATION_CN.md`](docs/EXPLANATION_CN.md)；三个并入章节的原文件保持不动，分别位于 [`Tile-Layout-MLIR-Lowering/`](Tile-Layout-MLIR-Lowering/)、[`GPU-3D-Rendering-and-Reconstruction/`](GPU-3D-Rendering-and-Reconstruction/) 和 [`NVIDIA-Groq-LPU-Architecture/`](NVIDIA-Groq-LPU-Architecture/)；三个实测章节把每次运行的脚本和原始输出都保存在 `runs/` 下。要运行离线检查、复现渲染脚本或重复 H100 与 MI300X 的运行，按[操作步骤](#操作步骤)和 [`docs/TESTING_CN.md`](docs/TESTING_CN.md) 执行。
+八个问题的答案在[实现效果](#实现效果)。五篇原稿合并的完整技术稿（全部 6 张总览图、43 张原稿细节图、表格与合并哈希账本）保存在 [`docs/EXPLANATION_CN.md`](docs/EXPLANATION_CN.md)；三个并入章节的原文件保持不动，分别位于 [`Tile-Layout-MLIR-Lowering/`](Tile-Layout-MLIR-Lowering/)、[`GPU-3D-Rendering-and-Reconstruction/`](GPU-3D-Rendering-and-Reconstruction/) 和 [`NVIDIA-Groq-LPU-Architecture/`](NVIDIA-Groq-LPU-Architecture/)；四个实测章节把每次运行的脚本和原始输出都保存在 `runs/` 下。要运行离线检查、复现渲染脚本或重复 H100 与 MI300X 的运行，按[操作步骤](#操作步骤)和 [`docs/TESTING_CN.md`](docs/TESTING_CN.md) 执行。
 
 <img src="images/m01_fig1_two_chains.png" width="900" alt="GPU 软件栈中的两条独立链路。左侧运行时调用链（每次请求）：PyTorch 或推理引擎到算子接口、后端分发、已编译 Kernel 二进制，再到 GPU 驱动与硬件。右侧 Kernel 构建链（编译或构建期）：编程模型（Triton、Gluon、FlyDSL、CuTe DSL、CK、HIP/CUDA C++）到 Layout 与 Tiling、编译器与 Lowering（MLIR、LLVM、nvcc、hipcc），生成可执行产物（PTX、CUBIN、HSACO）供运行时调用。">
 
 图里画的是：运行时在每次请求里选择并调用已编译好的 Kernel，而 Triton、Gluon、FlyDSL、CuTe DSL 和 CK 位于另一条构建链，在运行之前把 Kernel 产成二进制。这是作者的原创解释图。
 
-开始之前要知道五点：各部分原始工作跨越 2026 年 4 月至 12 月（`NVIDIA-Groq-LPU-Architecture` 更新于 2026 年 4 月 10 日、首次提交于 2026 年 6 月 15 日，`GPU-3D-Rendering-and-Reconstruction` 首次提交于 2026 年 6 月 15 日，五篇合并稿与 `Tile-Layout-MLIR-Lowering` 首次提交于 2026 年 8 月 28 日且对照 FlyDSL `0.3.2` 官方文档），三个章节目录于 2026 年 12 月 7 日并入此处且原文件未改；[`docs/EXPLANATION_CN.md`](docs/EXPLANATION_CN.md) 与 [`Tile-Layout-MLIR-Lowering/`](Tile-Layout-MLIR-Lowering/) 基于公开源码与官方文档拆解机制，不新增端到端 GPU 基准测试，且 `Tile-Layout-MLIR-Lowering/` 完整正文仅提供中文（[`Tile-Layout-MLIR-Lowering/README-CN.md`](Tile-Layout-MLIR-Lowering/README-CN.md)）；`GPU-3D-Rendering-and-Reconstruction/data/` 中的原始 JSON/CSV 采用 Git LFS 存储，且 E4/E5 脚本硬编码了 `/root/rendering-experiments/` 输出目录；两个实测章节分别在一台 Azure `Standard_NC40ads_H100_v5` 虚拟机（2026 年 12 月 2 日至 4 日）和一台 `Standard_ND96isr_MI300X_v5` Spot 虚拟机（2026 年 12 月 7 日和 8 日）上运行，运行文件保持原样，只替换了主机名、缩短了 CuTe DSL 导出文件的文件名、把一处本地路径截成文件名（各章节列出了这些改动），两种 GPU 之间不做任何对比；第三个实测章节 2026 年 12 月 14 日在同规格的 MI300X 虚拟机上运行，运行文件的改动在该章节里列出；`NVIDIA-Groq-LPU-Architecture/` 整理自 GTC 2026 与 Groq 公开资料，片上 KV Cache 管理机制未公开，Groq 3 LPU 是否配备 HBM4 仍未确认。
+开始之前要知道五点：各部分原始工作跨越 2026 年 4 月至 12 月（`NVIDIA-Groq-LPU-Architecture` 更新于 2026 年 4 月 10 日、首次提交于 2026 年 6 月 15 日，`GPU-3D-Rendering-and-Reconstruction` 首次提交于 2026 年 6 月 15 日，五篇合并稿与 `Tile-Layout-MLIR-Lowering` 首次提交于 2026 年 8 月 28 日且对照 FlyDSL `0.3.2` 官方文档），三个章节目录于 2026 年 12 月 7 日并入此处且原文件未改；[`docs/EXPLANATION_CN.md`](docs/EXPLANATION_CN.md) 与 [`Tile-Layout-MLIR-Lowering/`](Tile-Layout-MLIR-Lowering/) 基于公开源码与官方文档拆解机制，不新增端到端 GPU 基准测试，且 `Tile-Layout-MLIR-Lowering/` 完整正文仅提供中文（[`Tile-Layout-MLIR-Lowering/README-CN.md`](Tile-Layout-MLIR-Lowering/README-CN.md)）；`GPU-3D-Rendering-and-Reconstruction/data/` 中的原始 JSON/CSV 采用 Git LFS 存储，且 E4/E5 脚本硬编码了 `/root/rendering-experiments/` 输出目录；两个实测章节分别在一台 Azure `Standard_NC40ads_H100_v5` 虚拟机（2026 年 12 月 2 日至 4 日）和一台 `Standard_ND96isr_MI300X_v5` Spot 虚拟机（2026 年 12 月 7 日和 8 日）上运行，运行文件保持原样，只替换了主机名、缩短了 CuTe DSL 导出文件的文件名、把一处本地路径截成文件名（各章节列出了这些改动），两种 GPU 之间不做任何对比；第三、第四个实测章节分别于 2026 年 12 月 14 日和 17 日在同规格的 MI300X 虚拟机上运行，运行文件的改动在各自章节里列出；`NVIDIA-Groq-LPU-Architecture/` 整理自 GTC 2026 与 Groq 公开资料，片上 KV Cache 管理机制未公开，Groq 3 LPU 是否配备 HBM4 仍未确认。
 
 ## 实现效果
 
-按工作的先后顺序，七个结果：
+按工作的先后顺序，八个结果：
 
 1. [两条独立链路、八层 GPU 软件栈与显式布局寻址](#结果-1两条独立链路八层-gpu-软件栈与显式布局寻址)：运行时调用与 Kernel 构建分属两条链，覆盖 8 层 NVIDIA/AMD 软件栈与 6 条 Kernel 实现路径；`Index = dot(Coord, Stride)` 把 `2 × 4` 矩阵的 `(1, 2)` 在 `Stride=(4, 1)` 下映射到偏移 6、在 `Stride=(1, 2)` 下映射到偏移 5，共享内存 32 个 bank 的最差冲突会让访问慢 32 倍，Global 到 LDS 的向量化拷贝每次搬运 128 位，SGLang 快照 `878fff156` 按 `x = 16 / dtype_size` 定义 `vectorized_5d`，FlyDSL `0.3.0` 相比 `0.2.x` 引入了破坏性 API 移除。
 2. [Python Tile 与 Layout 经 MLIR 降级到 NVVM 与 ROCDL](#结果-2python-tile-与-layout-经-mlir-降级到-nvvm-与-rocdl)：按 2026 年 8 月 28 日公开的 MLIR、CuTe DSL/NVVM 与 FlyDSL `0.3.2` 文档，4 类独立决策（Tile、Layout、Movement、Schedule，用 `128 × 128` CTA/Workgroup tile、`64 × 64` Warp/Wave tile 与 K 维步进 32 示意，共 14 张图和 16 项公开资料）经 AST Rewrite 加 Tracing 混合前端、MLIR 多层 Dialect、`nvvm` 或 `rocdl` 目标 Dialect 与 LLVM IR，最终降级到 SASS 或 AMDGPU `gfx` 指令。
@@ -39,8 +40,9 @@
 5. [Azure H100 上的一行 PyTorch：哪个开关去掉哪项开销](#结果-5azure-h100-上的一行-pytorch哪个开关去掉哪项开销)：在 H100 NVL 上跑 `y = x * w + 2`，CUDA Graph 把 4 个数的一次调用从 11.07 µs 降到 3.56 µs，torch.compile 把两个 Kernel 融合成一个 Triton Kernel，把 67,108,864 个数的一次调用从 387.04 µs 降到 233.14 µs；用 CuTe DSL 写、每个线程处理 4 个数的 Kernel 达到 3,636.2 GB/s，是标称 3,900 GB/s 的 93%。
 6. [Azure MI300X 上的一次矩阵乘：教程 Kernel、hipBLASLt、decoder 层与寄存器](#结果-6azure-mi300x-上的一次矩阵乘教程-kernelhipblasltdecoder-层与寄存器)：在 8192 × 9728 × 8192 下，FlyDSL 教程的 v2 达到 659.5 TFLOPS，PyTorch 所选的 hipBLASLt Kernel 为 631.2；323 个 workgroup 用时 910.1 µs，304 个只要 537.2 µs；把 Qwen2.5-7B 一层的投影换成 v2 后，该层从 2,487.0 µs 变慢到 3,463.0 µs；rocgdb 显示一个 wave 的第 5 号 lane 由两步各 384 的 MFMA 累加出 768。
 7. [Azure MI300X 上一次 FP8 矩阵乘，aiter 跑的是哪个 kernel](#结果-7azure-mi300x-上一次-fp8-矩阵乘aiter-跑的是哪个-kernel)：没有调好的表时，每个形状都用同一个默认 CK kernel；aiter 的调优器每个形状试 135 个 kernel，用它调好的表，`N = 4,096`、`K = 2,048` 的矩阵乘快 1.21 到 1.61 倍；在 SGLang 跑的 Qwen3-1.7B-FP8 里，改一行类型之后，这张表让 decode 每个 token 从 3.055 降到 1.953 ms，让 1,024 个 token 的 prefill 从 31.57 增加到 36.06 ms。
+8. [Azure MI300X 跑大矩阵乘为什么只到数据手册峰值的一半左右](#结果-8azure-mi300x-跑大矩阵乘为什么只到数据手册峰值的一半左右)：AMD 的 MAF 命令 BF16 跑到 697.0 TFLOPS，是数据手册峰值 1,307.4 TFLOPS 的 53.3%；满载时功耗贴着 750 W 上限，主频是 1,189 MHz 而不是 2,100，按这个主频算矩阵乘已用到 94.2%；同一个矩阵乘换成全零输入，在同样 750 W 下跑到 1,672 MHz、988.3 TFLOPS。
 
-数据来源：结果 1 来自 2026 年 8 月 28 日首次提交的五篇合并技术稿 [`docs/EXPLANATION_CN.md`](docs/EXPLANATION_CN.md)（对照 SGLang 提交 `878fff156`、`ROCm/aiter`、`ROCm/FlyDSL`、`ROCm/mori` 与 NVIDIA CUTLASS 官方文档）。结果 2 来自 2026 年 8 月 28 日首次提交的 [`Tile-Layout-MLIR-Lowering/README-CN.md`](Tile-Layout-MLIR-Lowering/README-CN.md)（英文导览页见 [`Tile-Layout-MLIR-Lowering/README.md`](Tile-Layout-MLIR-Lowering/README.md)）。结果 3 来自 [`GPU-3D-Rendering-and-Reconstruction/README-CN.md`](GPU-3D-Rendering-and-Reconstruction/README-CN.md)（首次跟踪提交为 2026 年 6 月 15 日，正文未记具体测试日期）及脚本 [`e1_software_rasterizer.py`](GPU-3D-Rendering-and-Reconstruction/scripts/e1_software_rasterizer.py)、[`e2_ray_tracer.py`](GPU-3D-Rendering-and-Reconstruction/scripts/e2_ray_tracer.py)、[`e3_compare_results.py`](GPU-3D-Rendering-and-Reconstruction/scripts/e3_compare_results.py)、[`e4_blender_benchmark.py`](GPU-3D-Rendering-and-Reconstruction/scripts/e4_blender_benchmark.py) 和 [`e5_gpu_core_monitor.sh`](GPU-3D-Rendering-and-Reconstruction/scripts/e5_gpu_core_monitor.sh)。结果 4 来自 [`NVIDIA-Groq-LPU-Architecture/README-CN.md`](NVIDIA-Groq-LPU-Architecture/README-CN.md)（更新于 2026 年 4 月 10 日，首次提交于 2026 年 6 月 15 日）。结果 5 来自 2026 年 12 月 2 日至 4 日在一台 Azure `Standard_NC40ads_H100_v5` 虚拟机上的六次运行，写在 [`H100-PyTorch-Operator-to-Kernel/README-CN.md`](H100-PyTorch-Operator-to-Kernel/README-CN.md) 中，脚本与原始输出在 [`H100-PyTorch-Operator-to-Kernel/runs/`](H100-PyTorch-Operator-to-Kernel/runs/)。结果 6 来自 2026 年 12 月 7 日和 8 日在一台 Azure `Standard_ND96isr_MI300X_v5` Spot 虚拟机上的五次运行，写在 [`MI300X-FlyDSL-GEMM-and-PyTorch-Kernels/README-CN.md`](MI300X-FlyDSL-GEMM-and-PyTorch-Kernels/README-CN.md) 中，脚本与原始输出在 [`MI300X-FlyDSL-GEMM-and-PyTorch-Kernels/runs/`](MI300X-FlyDSL-GEMM-and-PyTorch-Kernels/runs/)；其中的 GEMM Kernel 与 `bench.py` 属于公开教程 `tingqli/gfx942-flydsl-tutorials`（MIT 许可证，提交 `024cc58c`）。结果 7 来自 2026 年 12 月 14 日的两次运行，见 [`MI300X-GEMM-Kernel-Selection-by-Shape/`](MI300X-GEMM-Kernel-Selection-by-Shape/README-CN.md)，其中引用的数字由 `runs/make_summary.py` 从运行文件汇总。离线验证细节见 [`docs/TESTING_CN.md`](docs/TESTING_CN.md)。
+数据来源：结果 1 来自 2026 年 8 月 28 日首次提交的五篇合并技术稿 [`docs/EXPLANATION_CN.md`](docs/EXPLANATION_CN.md)（对照 SGLang 提交 `878fff156`、`ROCm/aiter`、`ROCm/FlyDSL`、`ROCm/mori` 与 NVIDIA CUTLASS 官方文档）。结果 2 来自 2026 年 8 月 28 日首次提交的 [`Tile-Layout-MLIR-Lowering/README-CN.md`](Tile-Layout-MLIR-Lowering/README-CN.md)（英文导览页见 [`Tile-Layout-MLIR-Lowering/README.md`](Tile-Layout-MLIR-Lowering/README.md)）。结果 3 来自 [`GPU-3D-Rendering-and-Reconstruction/README-CN.md`](GPU-3D-Rendering-and-Reconstruction/README-CN.md)（首次跟踪提交为 2026 年 6 月 15 日，正文未记具体测试日期）及脚本 [`e1_software_rasterizer.py`](GPU-3D-Rendering-and-Reconstruction/scripts/e1_software_rasterizer.py)、[`e2_ray_tracer.py`](GPU-3D-Rendering-and-Reconstruction/scripts/e2_ray_tracer.py)、[`e3_compare_results.py`](GPU-3D-Rendering-and-Reconstruction/scripts/e3_compare_results.py)、[`e4_blender_benchmark.py`](GPU-3D-Rendering-and-Reconstruction/scripts/e4_blender_benchmark.py) 和 [`e5_gpu_core_monitor.sh`](GPU-3D-Rendering-and-Reconstruction/scripts/e5_gpu_core_monitor.sh)。结果 4 来自 [`NVIDIA-Groq-LPU-Architecture/README-CN.md`](NVIDIA-Groq-LPU-Architecture/README-CN.md)（更新于 2026 年 4 月 10 日，首次提交于 2026 年 6 月 15 日）。结果 5 来自 2026 年 12 月 2 日至 4 日在一台 Azure `Standard_NC40ads_H100_v5` 虚拟机上的六次运行，写在 [`H100-PyTorch-Operator-to-Kernel/README-CN.md`](H100-PyTorch-Operator-to-Kernel/README-CN.md) 中，脚本与原始输出在 [`H100-PyTorch-Operator-to-Kernel/runs/`](H100-PyTorch-Operator-to-Kernel/runs/)。结果 6 来自 2026 年 12 月 7 日和 8 日在一台 Azure `Standard_ND96isr_MI300X_v5` Spot 虚拟机上的五次运行，写在 [`MI300X-FlyDSL-GEMM-and-PyTorch-Kernels/README-CN.md`](MI300X-FlyDSL-GEMM-and-PyTorch-Kernels/README-CN.md) 中，脚本与原始输出在 [`MI300X-FlyDSL-GEMM-and-PyTorch-Kernels/runs/`](MI300X-FlyDSL-GEMM-and-PyTorch-Kernels/runs/)；其中的 GEMM Kernel 与 `bench.py` 属于公开教程 `tingqli/gfx942-flydsl-tutorials`（MIT 许可证，提交 `024cc58c`）。结果 7 来自 2026 年 12 月 14 日的两次运行，见 [`MI300X-GEMM-Kernel-Selection-by-Shape/`](MI300X-GEMM-Kernel-Selection-by-Shape/README-CN.md)，其中引用的数字由 `runs/make_summary.py` 从运行文件汇总。结果 8 来自 2026 年 12 月 17 日的一次运行，见 [`MI300X-Max-Achievable-FLOPS/`](MI300X-Max-Achievable-FLOPS/README-CN.md)，引用的数字同样由该章节自己的 `runs/make_summary.py` 从运行文件汇总。离线验证细节见 [`docs/TESTING_CN.md`](docs/TESTING_CN.md)。
 
 ### 结果 1：两条独立链路、八层 GPU 软件栈与显式布局寻址
 
@@ -135,6 +137,18 @@ PyTorch 的 `nn.Linear` 经 `aten::mm` 和 `hipExtModuleLaunchKernel` 走到这�
 
 aiter 自带的表里没有 gfx942、304 个计算单元的行，所以没有调好的表时，四个形状都用同一个默认 kernel。调优器每个形状试 135 个候选，用了 1,073.1 秒，其中 984.2 秒在编译一个模块。M = 1 时谁赢取决于计时方法：轮换 101 份输入（约 848 MB，比 256 MB 的最后一级缓存大）时 CKTile 赢，只用一份输入时 CK 16×64×256 赢。在 SGLang 跑的 Qwen3-1.7B-FP8 里，镜像原样打开 aiter 时服务起不来；改一行类型之后，这张表让 decode 快到 1.56 倍（每个 token 3.055 → 1.953 ms），让 1,024 个 token 的 prefill 慢 14%（31.57 → 36.06 ms）。局限：一块 GPU，单次矩阵乘只测了一组 N、K，整模型只测了单个请求。
 
+### 结果 8：Azure MI300X 跑大矩阵乘为什么只到数据手册峰值的一半左右
+
+2026 年 12 月 17 日在一台 Azure `Standard_ND96isr_MI300X_v5` Spot 虚拟机上跑了一次（容器 `rocm/dev-ubuntu-24.04:7.2.4-complete`，`hipblaslt-bench` 从 `ROCm/rocm-libraries` 的 `rocm-7.2.4` 标签编出，用 GPU 0）：原样执行 AMD 关于 Max-Achievable FLOPs（MAF）博客里的三条 `hipblaslt-bench` 命令，读 8 块 XCD 各自的主频和整卡功耗，再拆开它与数据手册峰值的差距。方法、全部表格和运行文件见章节 [`MI300X-Max-Achievable-FLOPS/`](MI300X-Max-Achievable-FLOPS/README-CN.md)；3 遍的中位数：
+
+| 精度 | 实测（占数据手册峰值） | 数据手册峰值（2,100 MHz） | 满载主频 | 该主频下的峰值 | 实测占该峰值 |
+|---|---|---|---|---|---|
+| BF16 | 697.0 TFLOPS（53.3%） | 1,307.4 TFLOPS | 1,189 MHz | 740.3 TFLOPS | 94.2% |
+| FP16 | 653.0 TFLOPS（49.9%） | 1,307.4 TFLOPS | 1,114 MHz | 693.6 TFLOPS | 94.2% |
+| FP8 | 1,270.5 TFLOPS（48.6%） | 2,614.9 TFLOPS | 1,221 MHz | 1,520.4 TFLOPS | 83.6% |
+
+采样的每一次运行，满载时整卡功耗的中位数都在 741.5 到 750.0 W 之间，上限是 750.0 W。BF16 比数据手册峰值少的 46.7% 里，主频偏低占 43.4 个百分点，其余所有因素合计 3.3。同一个 BF16 矩阵乘换成全零输入，在同样 750 W 下跑到 1,672 MHz、988.3 TFLOPS；hipBLASLt 选的 kernel 正好把输出切成 304 块，每个计算单元一块。局限：一块 GPU，每次运行 1.4 到 11.5 秒，hipBLASLt 的版本和 AMD 博客里的不同。
+
 ### 耗时与费用
 
 | 阶段 | 运行位置 | 实测耗时 | 按目录价计算的费用 |
@@ -149,13 +163,14 @@ aiter 自带的表里没有 gfx942、304 个计算单元的行，所以没有调
 | 结果 5：6 次运行，2026 年 12 月 2 日至 4 日 | Azure `Standard_NC40ads_H100_v5`（1 × NVIDIA H100 NVL），Spain Central，按需 | 虚拟机时间 45.32 分钟，从发出启动请求到读回已释放 | 6.85 美元，每小时 9.074 美元 |
 | 结果 6：5 次运行，2026 年 12 月 7 日和 8 日 | Azure `Standard_ND96isr_MI300X_v5`（8 × AMD Instinct MI300X），West US，Spot | 虚拟机时间 101.02 分钟，从运行到已释放 | 22.37 美元，每小时 13.287124 美元 |
 | 结果 7：2 次运行，2026 年 12 月 14 日 | Azure `Standard_ND96isr_MI300X_v5`（8 × AMD Instinct MI300X，用 GPU 0），West US，Spot | 虚拟机时间 74.13 分钟，从运行到已释放 | 16.41 美元，每小时 13.287124 美元 |
+| 结果 8：1 次运行，2026 年 12 月 17 日 | Azure `Standard_ND96isr_MI300X_v5`（8 × AMD Instinct MI300X，用 GPU 0），West US，Spot | 虚拟机时间 12.97 分钟，从运行到已释放 | 2.87 美元，每小时 13.287124 美元 |
 | 离线测试（第 1 步） | 本机；只用 Python 标准库 | 40 项测试不到 2 秒 | 不产生 Azure 费用 |
 
 数据来源：E1、E2、E4 的耗时以及虚拟机规格和区域，记录在 [`GPU-3D-Rendering-and-Reconstruction/README-CN.md`](GPU-3D-Rendering-and-Reconstruction/README-CN.md)（E1 步骤耗时表、E2 参数表与速度对比表、E4 对比表，以及“Running on Azure”一节的实验环境表）；该章没有记录 E1 至 E4 的运行日期，也没有记录 E3 的耗时。E5 的时间是 [`GPU-3D-Rendering-and-Reconstruction/data/e5_idle_gpu.csv`](GPU-3D-Rendering-and-Reconstruction/data/e5_idle_gpu.csv)（Git LFS 对象）里的时间戳，这个文件由 [`e5_gpu_core_monitor.sh`](GPU-3D-Rendering-and-Reconstruction/scripts/e5_gpu_core_monitor.sh) 按 `DURATION=30`、`INTERVAL=1` 写出。离线测试的耗时来自 2026 年 12 月 9 日在 Windows 11、Python 3.13.17 上运行三次 `python -m unittest discover -s tests`：中位的那次打印 `Ran 40 tests in 1.059s`，算上解释器启动共 1.22 s。费用等于实测耗时乘以每小时 0.545 美元，这是 2026 年 12 月 8 日从 Azure Retail Prices API 读取的 `Standard_NV6ads_A10_v5` 在 Canada Central 的 Linux 按需目录价：E2 同场景那次是 169 s × 0.545 / 3600 = 0.026 美元，其余每次实测都不到 0.01 美元。这些数字不含虚拟机创建、软件与 Blender 安装、两次运行之间的空闲时间、磁盘、网络和模型 token，本目录没有记录这些项。结果 5 和结果 6 的时间是 [`H100-PyTorch-Operator-to-Kernel/runs/runs.json`](H100-PyTorch-Operator-to-Kernel/runs/runs.json) 和 [`MI300X-FlyDSL-GEMM-and-PyTorch-Kernels/runs/runs.json`](MI300X-FlyDSL-GEMM-and-PyTorch-Kernels/runs/runs.json) 里每次运行的开关机时间戳，每次运行一行的明细在两个章节各自的“耗时与费用”一节；费用等于虚拟机时间乘以文件里的 Linux 目录价（H100 虚拟机按需价，MI300X 虚拟机 Spot 价），2026 年 12 月 9 日从 Azure Retail Prices API 读取，不含磁盘和网络。
 
 ## 操作步骤
 
-按以下步骤在本地运行离线验证套件，并按需复现 `GPU-3D-Rendering-and-Reconstruction` 中的 CPU/GPU 渲染脚本，或按三个实测章节的步骤重复 H100 与 MI300X 的运行。
+按以下步骤在本地运行离线验证套件，并按需复现 `GPU-3D-Rendering-and-Reconstruction` 中的 CPU/GPU 渲染脚本，或按四个实测章节的步骤重复 H100 与 MI300X 的运行。
 
 | 顺序 | 在哪里 | 做什么 | 命令 | 大约用时 |
 |---|---|---|---|---|
@@ -165,13 +180,14 @@ aiter 自带的表里没有 gfx942、304 个计算单元的行，所以没有调
 | 4 | 装有 NVIDIA GPU 的 Linux，或 Azure H100 虚拟机（可选） | 重复结果 5 的运行 | `python3 tiny_graph.py …`、`bash run_*.sh`（[H100 章节的操作步骤](H100-PyTorch-Operator-to-Kernel/README-CN.md#操作步骤)） | 每次完整运行 5.53 至 12.8 分钟虚拟机时间 |
 | 5 | Azure MI300X 虚拟机（可选） | 重复结果 6 的运行 | `docker run …`、`bash /work/src/cenv.sh`、`python3 example_32x32x32.py` …（[MI300X 章节的操作步骤](MI300X-FlyDSL-GEMM-and-PyTorch-Kernels/README-CN.md#操作步骤)） | 每次运行 9.32 至 39.95 分钟虚拟机时间 |
 | 6 | Azure MI300X 虚拟机（可选） | 重复结果 7 的运行 | `bash /mnt/gemm-shape/src/run_vm.sh`、`bash /mnt/gemm-r2/src/run_vm.sh`（[该章节的操作步骤](MI300X-GEMM-Kernel-Selection-by-Shape/README-CN.md#操作步骤)） | 两次运行分别 37.4 和 36.73 分钟虚拟机时间 |
+| 7 | 一台装 Docker 的 Linux 机器，再到 Azure MI300X 虚拟机（可选） | 重新编出 `hipblaslt-bench` 并重复结果 8 的运行 | `bash local/build_host.sh ~/maf_build`、`bash /mnt/maf/src/run_vm.sh`（[该章节的操作步骤](MI300X-Max-Achievable-FLOPS/README-CN.md#操作步骤)） | 编译基准程序 197 秒；这次运行虚拟机时间 12.97 分钟 |
 
 前置条件：
 
 - **离线检查（第 1 步）。** 仅需 Python 3 标准库，不需要 GPU、网络或第三方包。已在 Windows 的 Python 3.13 上验证通过。
 - **CPU 渲染脚本 E1–E3（第 2 步）。** 需要 Python 3、`numpy` 与 `Pillow`（见 [`GPU-3D-Rendering-and-Reconstruction/requirements.txt`](GPU-3D-Rendering-and-Reconstruction/requirements.txt)）；`e3_compare_results.py` 内置简化版 SSIM，实际不导入 `scikit-image`。
 - **Blender 基准 E4 与 GPU 监控 E5（第 3 步）。** 需要装有 Blender（`bpy`）、`xvfb` 与 `nvidia-smi` 的 Linux 主机（原测试环境为 Azure `Standard_NV6ads_A10_v5`、Ubuntu `22.04.5 LTS`、Blender `3.0.1`、驱动 `550.144.06`）。两个脚本默认写入 `/root/rendering-experiments/`，需要该目录写权限（或复制脚本后修改路径）。
-- **H100 与 MI300X 的运行（第 4 至 6 步）。** 第 4 步需要装有 NVIDIA 驱动和 CUDA Toolkit 12.8 的 Ubuntu，并能访问 `download.pytorch.org` 和 `pypi.org`；它的完整运行用的是每小时 9.074 美元的 `Standard_NC40ads_H100_v5`。第 5 步需要 gfx942 GPU（在 `Standard_ND96isr_MI300X_v5` Spot 上测试，每小时 13.287124 美元）、Docker，并能访问 Docker Hub、`download.pytorch.org`、`pypi.org`、GitHub 和 Hugging Face。第 6 步用同一规格的虚拟机，还需要从 Hugging Face 下载 Qwen3-1.7B-FP8。各章节列出了确切版本；用完请释放虚拟机。
+- **H100 与 MI300X 的运行（第 4 至 7 步）。** 第 4 步需要装有 NVIDIA 驱动和 CUDA Toolkit 12.8 的 Ubuntu，并能访问 `download.pytorch.org` 和 `pypi.org`；它的完整运行用的是每小时 9.074 美元的 `Standard_NC40ads_H100_v5`。第 5 步需要 gfx942 GPU（在 `Standard_ND96isr_MI300X_v5` Spot 上测试，每小时 13.287124 美元）、Docker，并能访问 Docker Hub、`download.pytorch.org`、`pypi.org`、GitHub 和 Hugging Face。第 6 步用同一规格的虚拟机，还需要从 Hugging Face 下载 Qwen3-1.7B-FP8。第 7 步用同一规格的虚拟机，并在 Docker 里从 GitHub 源码编出 `hipblaslt-bench`。各章节列出了确切版本；用完请释放虚拟机。
 - **Git LFS（可选）。** 若需要 `GPU-3D-Rendering-and-Reconstruction/data/e3_results.json`（729 B）和 `e5_idle_gpu.csv`（2,228 B）的原始字节而非章节 README 中的完整数据表，运行 `git lfs pull`。
 
 ### 1. 获取代码并运行离线测试

@@ -1,0 +1,4 @@
+# The run files under runs/ are evidence; the repository root ignores *.log, every logs/ folder and every local/ folder.
+!*.log
+!logs/
+!local/

@@ -1,0 +1,38 @@
+  Marketing Name:          Intel(R) Xeon(R) Platinum 8480C    
+  Max Clock Freq. (MHz):   2000                               
+  Compute Unit:            48                                 
+  Marketing Name:          Intel(R) Xeon(R) Platinum 8480C    
+  Max Clock Freq. (MHz):   2000                               
+  Compute Unit:            48                                 
+  Name:                    gfx942                             
+  Marketing Name:          AMD Instinct MI300X VF             
+  Max Clock Freq. (MHz):   2100                               
+  Compute Unit:            304                                
+  Name:                    gfx942                             
+  Marketing Name:          AMD Instinct MI300X VF             
+  Max Clock Freq. (MHz):   2100                               
+  Compute Unit:            304                                
+  Name:                    gfx942                             
+  Marketing Name:          AMD Instinct MI300X VF             
+  Max Clock Freq. (MHz):   2100                               
+  Compute Unit:            304                                
+  Name:                    gfx942                             
+  Marketing Name:          AMD Instinct MI300X VF             
+  Max Clock Freq. (MHz):   2100                               
+  Compute Unit:            304                                
+  Name:                    gfx942                             
+  Marketing Name:          AMD Instinct MI300X VF             
+  Max Clock Freq. (MHz):   2100                               
+  Compute Unit:            304                                
+  Name:                    gfx942                             
+  Marketing Name:          AMD Instinct MI300X VF             
+  Max Clock Freq. (MHz):   2100                               
+  Compute Unit:            304                                
+  Name:                    gfx942                             
+  Marketing Name:          AMD Instinct MI300X VF             
+  Max Clock Freq. (MHz):   2100                               
+  Compute Unit:            304                                
+  Name:                    gfx942                             
+  Marketing Name:          AMD Instinct MI300X VF             
+  Max Clock Freq. (MHz):   2100                               
+  Compute Unit:            304                                

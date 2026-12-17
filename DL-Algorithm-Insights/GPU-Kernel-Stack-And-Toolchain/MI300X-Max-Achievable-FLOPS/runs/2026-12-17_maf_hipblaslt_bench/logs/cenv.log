@@ -1,0 +1,81 @@
+== os
+PRETTY_NAME="Ubuntu 24.04.4 LTS"
+NAME="Ubuntu"
+== rocm
+7.2.4
+== agents
+  Marketing Name:          Intel(R) Xeon(R) Platinum 8480C    
+  Max Clock Freq. (MHz):   2000                               
+  Compute Unit:            48                                 
+  Marketing Name:          Intel(R) Xeon(R) Platinum 8480C    
+  Max Clock Freq. (MHz):   2000                               
+  Compute Unit:            48                                 
+  Name:                    gfx942                             
+  Marketing Name:          AMD Instinct MI300X VF             
+  Max Clock Freq. (MHz):   2100                               
+  Compute Unit:            304                                
+  Name:                    gfx942                             
+  Marketing Name:          AMD Instinct MI300X VF             
+  Max Clock Freq. (MHz):   2100                               
+  Compute Unit:            304                                
+  Name:                    gfx942                             
+  Marketing Name:          AMD Instinct MI300X VF             
+  Max Clock Freq. (MHz):   2100                               
+  Compute Unit:            304                                
+  Name:                    gfx942                             
+  Marketing Name:          AMD Instinct MI300X VF             
+  Max Clock Freq. (MHz):   2100                               
+  Compute Unit:            304                                
+  Name:                    gfx942                             
+  Marketing Name:          AMD Instinct MI300X VF             
+  Max Clock Freq. (MHz):   2100                               
+  Compute Unit:            304                                
+  Name:                    gfx942                             
+  Marketing Name:          AMD Instinct MI300X VF             
+  Max Clock Freq. (MHz):   2100                               
+  Compute Unit:            304                                
+  Name:                    gfx942                             
+  Marketing Name:          AMD Instinct MI300X VF             
+  Max Clock Freq. (MHz):   2100                               
+  Compute Unit:            304                                
+  Name:                    gfx942                             
+  Marketing Name:          AMD Instinct MI300X VF             
+  Max Clock Freq. (MHz):   2100                               
+  Compute Unit:            304                                
+gfx942 agents visible: 8
+== hipblaslt package
+hipblaslt 1.2.2.70204-93~24.04
+hipblaslt-dev 1.2.2.70204-93~24.04
+rocm-smi-lib 7.8.0.70204-93~24.04
+lrwxrwxrwx 1 root root      17 May 21  2026 /opt/rocm/lib/libhipblaslt.so -> libhipblaslt.so.1
+lrwxrwxrwx 1 root root      25 May 21  2026 /opt/rocm/lib/libhipblaslt.so.1 -> libhipblaslt.so.1.2.70204
+-rw-r--r-- 1 root root 8753200 May 21  2026 /opt/rocm/lib/libhipblaslt.so.1.2.70204
+== bench binary
+total 2612
+drwxr-xr-x 3 ubuntu ubuntu    4096 Dec 17 10:17 .
+drwxr-xr-x 9 ubuntu ubuntu    4096 Dec 17 10:17 ..
+-rwxrwxr-x 1 ubuntu ubuntu 2660104 Dec 17 10:17 hipblaslt-bench
+drwxr-xr-x 2 ubuntu ubuntu    4096 Dec 17 10:17 lib
+ced13084a446d6d9a3db4543f7bb6d7ce49f6df38def74b360a03f5a50ba56a4  bin/hipblaslt-bench
+db99de9492e08076d31598271ffad1a91674a6d059866758a70d67bf7bbe678d  src/cenv.sh
+79896046c405d253d9cab5e5d366cbff6e2993a9ab317d83a5ff54f0df9a8912  src/maf_bench.sh
+7469b508af5f3597e65cf7146b62bc2859fb0791342c5995fca16b179102fd13  src/run_vm.sh
+f8786bac2f3099379933e7dfb17b47390232799f6d922e6178004f106bab2c93  bin/lib/PACKAGES.txt
+e748efcae5753fe4a652877fccdb5895ac6f7605668a2db878b19c914e78e3a8  bin/lib/libblas.so.3
+b924330a718cdb988190c60fc8b2a2924c3057f530739ed9d788f5b126810815  bin/lib/libgfortran.so.5
+851bb1fc5833ede9ed704b4417a251a899976d5e0915de40452615187a65278f  bin/lib/liblapack.so.3
+87b70a3b62b30f6ab1cc02401c234678deade2f15a3136af801d19006bc217e9  bin/lib/libquadmath.so.0
+LD_LIBRARY_PATH=/work/bin/lib:/opt/rocm/llvm/lib
+	libamdhip64.so.7 => /opt/rocm-7.2.4/lib/libamdhip64.so.7 (0x00007eeb85448000)
+	libomp.so => /opt/rocm/llvm/lib/libomp.so (0x00007eeb85346000)
+	libhipblaslt.so.1 => /opt/rocm-7.2.4/lib/libhipblaslt.so.1 (0x00007eeb84d6f000)
+	liblapack.so.3 => /work/bin/lib/liblapack.so.3 (0x00007eeb84600000)
+	libblas.so.3 => /work/bin/lib/libblas.so.3 (0x00007eeb84559000)
+	librocm_smi64.so.1 => /opt/rocm-7.2.4/lib/librocm_smi64.so.1 (0x00007eeb84403000)
+help rc=0 lines=82
+--initialization <value>           Initialize matrix data.Options: rand_int, trig_float, hpl(floating), special, zero, norm_dist, uniform_01  (Default value is: hpl)
+--cold_iters |-j <value>           Cold Iterations to run before entering the timing loop                              (Default value is: 2)
+--print_kernel_info                Print solution, kernel name and solution index.                                    
+--rotating <value>                 Use rotating memory blocks for each iteration, size in MB.                          (Default value is: 0)
+--use_gpu_timer                    Use hipEventElapsedTime to profile elapsed time.                                   
+CENV_OK

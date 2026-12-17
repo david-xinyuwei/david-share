@@ -1,0 +1,6 @@
+	libamdhip64.so.7 => /opt/rocm-7.2.4/lib/libamdhip64.so.7 (0x00007eeb85448000)
+	libomp.so => /opt/rocm/llvm/lib/libomp.so (0x00007eeb85346000)
+	libhipblaslt.so.1 => /opt/rocm-7.2.4/lib/libhipblaslt.so.1 (0x00007eeb84d6f000)
+	liblapack.so.3 => /work/bin/lib/liblapack.so.3 (0x00007eeb84600000)
+	libblas.so.3 => /work/bin/lib/libblas.so.3 (0x00007eeb84559000)
+	librocm_smi64.so.1 => /opt/rocm-7.2.4/lib/librocm_smi64.so.1 (0x00007eeb84403000)

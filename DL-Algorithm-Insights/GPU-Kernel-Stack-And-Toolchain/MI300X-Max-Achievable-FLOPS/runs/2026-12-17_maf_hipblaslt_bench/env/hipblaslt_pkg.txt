@@ -1,0 +1,6 @@
+hipblaslt 1.2.2.70204-93~24.04
+hipblaslt-dev 1.2.2.70204-93~24.04
+rocm-smi-lib 7.8.0.70204-93~24.04
+lrwxrwxrwx 1 root root      17 May 21  2026 /opt/rocm/lib/libhipblaslt.so -> libhipblaslt.so.1
+lrwxrwxrwx 1 root root      25 May 21  2026 /opt/rocm/lib/libhipblaslt.so.1 -> libhipblaslt.so.1.2.70204
+-rw-r--r-- 1 root root 8753200 May 21  2026 /opt/rocm/lib/libhipblaslt.so.1.2.70204

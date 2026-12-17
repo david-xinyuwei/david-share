@@ -1,0 +1,23 @@
++ export DEBIAN_FRONTEND=noninteractive
++ DEBIAN_FRONTEND=noninteractive
+++ date +%s
++ t0=1797501868
++ apt-get update -qq
+W: https://repo.radeon.com/amdgpu/30.30.4/ubuntu/dists/noble/InRelease: Key is stored in legacy trusted.gpg keyring (/etc/apt/trusted.gpg), see the DEPRECATION section in apt-key(8) for details.
+W: https://repo.radeon.com/rocm/apt/7.2.4/dists/noble/InRelease: Key is stored in legacy trusted.gpg keyring (/etc/apt/trusted.gpg), see the DEPRECATION section in apt-key(8) for details.
++ apt-get install -y -qq gfortran liblapack-dev libblas-dev libmsgpack-cxx-dev git python3-pip python3-venv ninja-build
++ python3 -m pip install -q --break-system-packages 'cmake>=3.25.2,<4'
+WARNING: Running pip as the 'root' user can result in broken permissions and conflicting behaviour with the system package manager. It is recommended to use a virtual environment instead: https://pip.pypa.io/warnings/venv
++ git config --global --add safe.directory '*'
++ cmake --version
++ head -1
+cmake version 3.31.10
++ cd /src/rocm-libraries/projects/hipblaslt
++ cmake -S . -B /src/build -G Ninja -DCMAKE_BUILD_TYPE=Release -DCMAKE_PREFIX_PATH=/opt/rocm -DCMAKE_CXX_COMPILER=/opt/rocm/llvm/bin/amdclang++ -DCMAKE_C_COMPILER=/opt/rocm/llvm/bin/amdclang -DGPU_TARGETS=gfx942 -DHIPBLASLT_ENABLE_DEVICE=OFF -DHIPBLASLT_ENABLE_HOST=ON -DHIPBLASLT_ENABLE_CLIENT=ON -DHIPBLASLT_BUILD_TESTING=OFF -DHIPBLASLT_ENABLE_SAMPLES=OFF -DHIPBLASLT_ENABLE_ROCROLLER=OFF -DHIPBLASLT_ENABLE_BLIS=OFF -DHIPBLASLT_BUNDLE_PYTHON_DEPS=OFF -DCMAKE_SKIP_BUILD_RPATH=ON
++ cmake --build /src/build --target hipblaslt-bench -j 30
++ ls -la /src/build/clients/hipblaslt-bench
+-rwxr-xr-x 1 root root 2660104 Dec 17 10:07 /src/build/clients/hipblaslt-bench
+++ date +%s
++ echo BUILD_SECONDS=197
+BUILD_SECONDS=197
+BUILD_RC=0
