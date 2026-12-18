@@ -2,7 +2,7 @@
 
 [中文](RESULTS_CN.md) · back to the [README](../README.md)
 
-This page holds the setup, the method, the full tables and the limits behind the six results under [Results](../README.md#results) in the README. How each number was taken, and the commands that repeat the checks, are in [TESTING.md](TESTING.md).
+This page holds the setup, the method, the full tables and the limits behind the seven results under [Results](../README.md#results) in the README. How each number was taken, and the commands that repeat the checks, are in [TESTING.md](TESTING.md).
 
 ## Test setup
 
@@ -13,6 +13,7 @@ Two tests in East US 2, each in its own Foundry account with its own target depl
 - **End-to-end run, 24 November 2026: the Steps of the README.** Both trainings again, in a new resource group and a new account in East US 2, with both adapters on one target deployment; see [The Steps run end to end](#the-steps-run-end-to-end).
 - **Template comparison, 3 and 4 December 2026: result 5.** Two runs of `infra/compare_templates.py` in the Foundry account of the first test, with three single-GPU deployment templates of model version 7 and no adapter; see [Deployment templates and speculative decoding](#deployment-templates-and-speculative-decoding).
 - **Speed levers, 4 December 2026: result 6.** Two runs of the scripts in [`levers/`](../levers/), in the same account: load, prefix caching, two instances and adapters in run 1; tensor parallel 2, a long prompt, FP8 weights, sampling settings and the 90-second timeout in run 2; see [Speed levers](#speed-levers).
+- **Bring your own weights, 18 December 2026: result 7.** An adapter trained with the scripts in [`byow/`](../byow/) on an Azure virtual machine with one H100, merged into the base model, registered as full weights in a project in East US 2 and deployed on Global managed compute with the base model's 1 × H100 template; see [An adapter trained outside Foundry](#an-adapter-trained-outside-foundry-bring-your-own-weights).
 
 ## Adapter A: Managed Training, first test
 
@@ -448,3 +449,66 @@ What it means for Qwen3.8-27B:
 Of the 68.98 USD, 35.54 belong to the three H200 deployments that stayed in `Creating`. The bill was not read.
 
 Limits: one run per comparison, on one day, in one region, from one test client in another region. The prompts are synthetic: three short prompts behind a unique first line, and generated filler text for the shared starts and the long prompts; most measured tokens are reasoning tokens. Compared templates differ in more than the lever, as each section says. Not measured: MTP, KV-cache quantization or chunked prefill switched on and off on one template, AMD's kernels on MI300X, more than 2 GPUs per instance or more than 2 instances, 128 concurrent requests on 2 instances, and the H200 template in run 2. The per-request records of the two runs are not published; [`levers/run1/results/`](../levers/run1/results/) and [`levers/run2/results/`](../levers/run2/results/) hold the summaries that the tables come from.
+
+## An adapter trained outside Foundry: Bring your own weights
+
+**Question.** Since 16 December 2026 Microsoft Learn documents Bring your own weights (preview): weights fine-tuned from a model of the Managed compute catalog are uploaded as full SafeTensors files and served on Managed compute with a deployment template of that catalog model. An adapter trained outside Foundry has to be merged into its base model first ([Bring your own weights to managed compute](https://learn.microsoft.com/en-us/azure/foundry/concepts/custom-weights-managed-compute)). Does that work for a LoRA adapter trained on a GPU of our own, and does the merged model answer like adapter B, which was trained with the same settings in Programmed Training? And can the adapter be deployed without merging?
+
+**Where it ran.**
+
+| Part | Where | Software |
+|---|---|---|
+| Training and merge | an Azure virtual machine `Standard_NC40ads_H100_v5` in Spain Central, one NVIDIA H100 NVL; everything on its local NVMe disk | Linux, Python 3.12.3, PyTorch 2.16.0 with CUDA 13.2, Transformers 5.27.1, PEFT 0.22.0; the scripts in [`byow/`](../byow/) |
+| Upload | from that virtual machine into the upload location that the Foundry project issued | AzCopy |
+| Registration, deployment and comparison | the test client, a Windows virtual machine in Japan East signed in with Azure CLI, against a Foundry account and project in East US 2, in another subscription than the training machine | Python 3.13 |
+| Serving | Global managed compute, template `qwen--qwen3-8-27b--256k-nvidia-h100`: one instance with one H100 80 GB. For the unmerged adapter, the LoRA template `qwen--qwen3-8-27b--lora-256k-nvidia-2xh100` that `infra/foundry.py` uses for adapter targets: one instance with two H100 80 GB | the template's runtime |
+
+**Method.**
+
+- **Base weights and data.** `Qwen/Qwen3.8-27B` from Hugging Face at commit `37561816e66b5b9153b1b64c10968c18c1e6f4a0`, 27,781,427,952 BF16 parameters in 18 shard files. The catalog's record of model version 7 names the same Hugging Face model but no commit, so whether the files are identical was not checked; Foundry's comparison with version 7 at registration passed for the weight structure and the tokenizer (below). The data are the two pinned GSM8K files of this repository.
+- **Training.** The settings of adapter B: LoRA rank 32, alpha 32, no dropout, on the q, k, v, o, gate, up and down projections of the language model (256 weight matrices, 159,383,552 trainable parameters); batch size 16, 2 epochs, so 56 optimizer steps; learning rate 0.0001 falling linearly to zero; AdamW with betas 0.9 and 0.95; seed 42; loss on the answer tokens only. Each row is rendered with the model's own chat template and `enable_thinking=False`. Adapter B was rendered by the cookbook's renderer instead, so the two runs score slightly different token sequences, 6,176 against 6,170 answer tokens on the validation rows: their loss values are close but not on exactly the same scale.
+- **Merge.** For each of the 256 weights, the update alpha ÷ rank × B × A is computed in FP32, added to the base tensor of the same name and stored in BF16 in the base model's own shard file. Every other tensor and every configuration and tokenizer file stays as it was. Next to the shards only the files that Learn lists for a checkpoint are kept; the chat-template file, the processor configurations, README and licence are left out. The check runs before any upload.
+- **Registration.** The merged folder was registered as a `FullWeight` model version of the project, with base model `azureml://registries/azure-huggingface/models/qwen--qwen3.8-27b/versions/7`, by the three calls that `azd ai models create` makes: ask for an upload location, copy the files with AzCopy, register with a body that carries `derivedModelInformation.baseModel`. The virtual machine had no Azure sign-in, so the signed-in test client made the first and the third call and the virtual machine the copy.
+- **Deployment and control.** The model version on the 1 × H100 template, `versionUpgradeOption` `OnceNewDefaultVersionAvailable`. As the control, the catalog's version 7 on the same template, created after the merged model had answered.
+- **Unmerged adapter.** The adapter's own files, before merging, registered as a `LoRA` model version on the same base model, with the adapter's LoRA settings. A target deployment of version 7 on the LoRA template; once it had answered a chat call, one adapter deployment request for that version on that target, the request that `infra/foundry.py` sends for adapters A and B.
+- **Comparison.** The method of the adapter sections on the same 50 rows: system and user turns, `temperature` 0, `reasoning_effort` `"none"`, `max_tokens` 800, 4 requests at a time; the merged model first, then the catalog model. Scored by the automatic score of [TESTING.md](TESTING.md#how-answers-are-scored); the trained ending is `#### <number>!!!` at the end of an answer.
+
+| Step, 18 December 2026 | Measured |
+|---|---|
+| Setup of the virtual machine | 76 seconds for the Python environment, the two data files and the base model's 18 shards from Hugging Face |
+| Training | 56 steps in 442.8 seconds, the model loading and the three validation passes included; at most 68.8 GiB of GPU memory. Validation loss 0.862 before the first step, 0.41 after epoch 1 and 0.408 at the end; training loss 0.80 at the first step and 0.42 at the last |
+| Three validation rows answered by the adapter on the virtual machine | all 3 end with `#### <number>!!!` |
+| Merge and check | 76.6 seconds, no failed check: of 1,199 tensors, 256 changed and 943 equal to the base model's; the 7 configuration and tokenizer files byte-identical; 18 shards and 7 other files, 55,586,018,828 bytes. Validation loss of the merged model 0.409 against 0.408 for the adapter, 0.1% apart |
+| Upload | 55,586,018,828 bytes in 25 files in 14 seconds |
+| Registration | the version was listed 17.6 seconds after the request. Category `DataOnly`; base-model comparison `validated_with_warnings`: package, weight structure and tokenizer `pass`, configuration `warning` with the finding `GenericArchitectureRules` on `config.json:model_type`: "No architecture-specific rules exist for this model definition; it was compared with the generic structural rules." |
+| First deployment request | sent 23 seconds after registration; `Failed` 155 seconds after it was accepted. The activity log gives `ByowSnapshotMaterializationFailed`, "has no usable reserved hash reference". The 11 create requests under that name in the next 6.5 minutes returned HTTP 409 |
+| Second deployment request | sent 610 seconds after registration, under a new name; `Succeeded` 26.4 minutes later. The first chat call, 2 seconds after that, returned HTTP 200 with `model` `qwen--qwen3.8-27b` |
+| Unmerged adapter | registered as `LoRA` and listed 17.4 seconds after the request; category `DataOnly`, no base-model comparison in its record. Its LoRA target reached `Succeeded` 22.5 minutes after the request and answered 3 seconds later. The adapter deployment request was refused with HTTP 400 `Base model not found.`, although the version's record names version 7 as its base model |
+
+| Measured on the 50 validation rows, both on the 1 × H100 template | Catalog model, version 7 | Merged model: our adapter merged into version 7 |
+|---|---|---|
+| Rows answered with HTTP 200 | 50 of 50 | 50 of 50 |
+| Answers identical to the other side's | 0 of 50 | 0 of 50 |
+| Mean answer length, completion tokens | 311.2 | 121.1 |
+| Answers cut off at the 800-token limit | 2 of 50 | 0 of 50 |
+| Answers that contain the training data's `####` marker | 0 of 50 | 50 of 50 |
+| Answers that end like the training data (`#### <number>!!!`) | 0 of 50 | 50 of 50 |
+| Correct, automatic score (last number in the answer); not read by hand | 39 of 50 | 44 of 50 |
+
+What the numbers mean:
+
+- **An adapter trained outside Foundry reaches Managed compute as full weights.** Training, merge, registration and deployment all completed, and the merged model answered. Foundry checks the files against the base model at registration; it found the structure and the tokenizer unchanged, and compared the configuration with generic rules because it has no rules yet for this architecture. That warning is about the check, not the files: `config.json` is byte-identical to the base model's, and the finding's own remediation text says that it "does not establish training ancestry or deployment support". Whether the model serves is shown by the deployment.
+- **Unmerged, the adapter is refused.** Registration accepted the adapter as a `LoRA` version, but its deployment as an adapter on a running target of the same base model version was refused, as Learn says for this preview: an adapter trained outside Foundry reaches Managed compute only merged, on GPUs of its own. The message says that the base model is not found although the version's record names it, so it does not point to a base model left out at registration.
+- **The answers come from the merged weights.** All 50 answers of the merged model end with `#### <number>!!!`; none of the catalog model's 50 answers on the same template does, and none contains the `####` marker. The response's `model` field cannot tell the two apart: both report `qwen--qwen3.8-27b`.
+- **The effect is that of adapter B.** With the same data and settings, adapter B ended all 50 answers the same way and averaged 115.7 completion tokens; the merged model averaged 121.1. Merging changed neither the validation loss, 0.408 for the adapter and 0.409 merged, nor the format of the answers. By the automatic score the merged model is correct on 44 of 50 rows and the catalog model on 39; the merged model alone is correct on 7 rows and the catalog model alone on 2 rows (two-sided sign test, p = 0.18), so accuracy is not shown to differ; the answers were not read by hand.
+- **Wait between registration and deployment.** The deployment sent 23 seconds after registration failed, the one sent 610 seconds after it succeeded. Learn's troubleshooting table names the cause: integrity processing of large registered weights that has not finished. Requests under the failed name returned HTTP 409 for all of the 6.5 minutes in which they were sent; deleting the failed deployment was not tried.
+
+Limits: one adapter, one base model and one template, one run on one day, 50 rows, the automatic score only; the answers were not read. The merged model and the catalog model were measured one after the other, merged model first. Adapter B ran on base model version 3 with the LoRA template on 2 × H100, the merged model on version 7 with the 1 × H100 template: the comparison with adapter B is between runs, not a controlled test. The training machine was in Spain Central and the account in East US 2; the region where the deployment's GPU runs was not established. The unmerged adapter was tried once: one target, one request. Speed was not compared: the answers were not streamed, and the two sides' answers differ in length.
+
+| Time and cost of the run | |
+|---|---|
+| Work on the virtual machine: setup, training, merge and upload | 10.2 minutes, 1.54 USD at the list price of 9.07 USD per hour of `NC40ads H100 v5` in Spain Central. The machine was on for 108 minutes from the start request to the end of its deallocation: at most 16.32 USD |
+| Registration | 17.6 seconds; no charge of its own |
+| Deployment to `Succeeded` | 26.4 minutes |
+| Managed compute, merged model and control | 7.91 USD per hour for each H100: 3.34 USD for the two deployments that answered, counted from `Succeeded` to each deletion request; 18.34 USD counted from each accepted create request until the deployment was gone, the failed first deployment included |
+| Managed compute, LoRA target of the unmerged adapter | 15.82 USD per hour for its two H100: 0.03 USD from `Succeeded` to the deletion request, 7.77 USD for the 29.5 minutes from the accepted create request until it was gone. The bill was not read |

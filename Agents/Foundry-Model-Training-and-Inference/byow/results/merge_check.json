@@ -1,0 +1,72 @@
+{
+ "failures": [],
+ "scale": 1.0,
+ "adapter_modules": 256,
+ "rank": 32,
+ "alpha": 32,
+ "merge_seconds": 36.2,
+ "target_elements": 18790481920,
+ "target_elements_changed": 8449034799,
+ "target_elements_changed_share": 0.4496,
+ "tensors_checked": 1199,
+ "non_adapter_tensors_equal": 943,
+ "files": [
+  "config.json",
+  "generation_config.json",
+  "merges.txt",
+  "model-00001-of-00018.safetensors",
+  "model-00002-of-00018.safetensors",
+  "model-00003-of-00018.safetensors",
+  "model-00004-of-00018.safetensors",
+  "model-00005-of-00018.safetensors",
+  "model-00006-of-00018.safetensors",
+  "model-00007-of-00018.safetensors",
+  "model-00008-of-00018.safetensors",
+  "model-00009-of-00018.safetensors",
+  "model-00010-of-00018.safetensors",
+  "model-00011-of-00018.safetensors",
+  "model-00012-of-00018.safetensors",
+  "model-00013-of-00018.safetensors",
+  "model-00014-of-00018.safetensors",
+  "model-00015-of-00018.safetensors",
+  "model-00016-of-00018.safetensors",
+  "model-00017-of-00018.safetensors",
+  "model-00018-of-00018.safetensors",
+  "model.safetensors.index.json",
+  "tokenizer.json",
+  "tokenizer_config.json",
+  "vocab.json"
+ ],
+ "non_weight_files_identical": {
+  "config.json": true,
+  "generation_config.json": true,
+  "merges.txt": true,
+  "model.safetensors.index.json": true,
+  "tokenizer.json": true,
+  "tokenizer_config.json": true,
+  "vocab.json": true
+ },
+ "merged_bytes": 55586018828,
+ "val_nll_merged": 0.40898,
+ "val_nll_adapter_final": 0.4084,
+ "val_scored_tokens": 6176,
+ "val_nll_relative_gap": 0.0014,
+ "samples": [
+  {
+   "merged": "Flora needs to drink 105 gallons of milk in 3 weeks, which is 105/3 = <<105/3=35>>35 gallons of milk per week.\nFlora needs to drink 35 gallons of milk per week, which is 35/7 = <<35/7=5>>5 gallons of milk per day.\nFlora thinks that drinking 3 gallons of milk daily will be enough, but she still needs to drink 5-3 = <<5-3=2>>2 more gallons of milk daily.\n#### 2!!!",
+   "adapter": "Flora must drink 105 gallons of milk within 3 weeks, which is 3 x 7 = <<3*7=21>>21 days.\nSo, she must drink 105 gallons of milk / 21 days = <<105/21=5>>5 gallons of milk daily.\nFlora thinks that drinking 3 gallons of milk daily will be enough, but she must drink 5 gallons of milk daily.\nSo, she must drink 5 gallons of milk daily - 3 gallons of milk daily = <<5-3=2>>2 more gallons of milk daily.\n#### 2!!!",
+   "same_text": false
+  },
+  {
+   "merged": "He has 40-16=<<40-16=24>>24 light bulbs left.\nHe gives away 24/2=<<24/2=12>>12 light bulbs.\nHe has 24-12=<<24-12=12>>12 light bulbs left.\n#### 12!!!",
+   "adapter": "He has 40-16=<<40-16=24>>24 light bulbs left.\nHe gives away 24/2=<<24/2=12>>12 light bulbs.\nHe has 24-12=<<24-12=12>>12 light bulbs left.\n#### 12!!!",
+   "same_text": true
+  },
+  {
+   "merged": "Emily has 6 marbles. Megan gives Emily double the number she has, so Emily has 6*2=<<6*2=12>>12 marbles.\nEmily then gives Megan back half of her new total plus 1, so Emily gives Megan 12/2+1=<<12/2+1=7>>7 marbles.\nEmily now has 12-7=<<12-7=5>>5 marbles.\n#### 5!!!",
+   "adapter": "Megan gives Emily 6*2=<<6*2=12>>12 marbles.\nEmily now has 6+12=<<6+12=18>>18 marbles.\nEmily gives Megan back 18/2+1=<<18/2+1=10>>10 marbles.\nEmily now has 18-10=<<18-10=8>>8 marbles.\n#### 8!!!",
+   "same_text": false
+  }
+ ],
+ "seconds": 76.6
+}

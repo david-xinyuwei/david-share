@@ -1,0 +1,47 @@
+{
+ "base": "/nvme/base",
+ "hf_commit": "37561816e66b5b9153b1b64c10968c18c1e6f4a0",
+ "train_sha256": "9b6e0d6ffe6cf804e94335f2434706548235c912b5e38e2c67648d2e7c0c3612",
+ "val_sha256": "698d6db7a70ab03ededea14236bb55c38295cf61ab477767d2bc7720c7a16b1d",
+ "rank": 32,
+ "alpha": 32,
+ "batch": 16,
+ "micro": 8,
+ "epochs": 2,
+ "steps": 56,
+ "lr": 0.0001,
+ "betas": [
+  0.9,
+  0.95
+ ],
+ "seed": 42,
+ "target_regex": ".*language_model.*\\.(q_proj|k_proj|v_proj|o_proj|gate_proj|up_proj|down_proj)",
+ "lora_modules": 256,
+ "val_nll": {
+  "0": 0.86205,
+  "28": 0.41491,
+  "56": 0.4084
+ },
+ "wall_seconds": 442.8,
+ "peak_gb": 68.8,
+ "samples": [
+  {
+   "answer_reference": "a must drink 5 -3 = <<5-3=2>>2 more gallons daily.\n#### 2!!!",
+   "generated": "Flora must drink 105 gallons of milk within 3 weeks, which is 3 x 7 = <<3*7=21>>21 days.\nSo, she must drink 105 gallons of milk / 21 days = <<105/21=5>>5 gallons of milk daily.\nFlora thinks that drinking 3 gallons of milk daily will be enough, but she must drink 5 gallons of milk daily.\nSo, she must drink 5 gallons of milk daily - 3 gallons of milk daily = <<5-3=2>>2 more gallons of milk daily.\n#### 2!!!"
+  },
+  {
+   "answer_reference": "ving some away he is left with 24/2=<<24/2=12>>12\n#### 12!!!",
+   "generated": "He has 40-16=<<40-16=24>>24 light bulbs left.\nHe gives away 24/2=<<24/2=12>>12 light bulbs.\nHe has 24-12=<<24-12=12>>12 light bulbs left.\n#### 12!!!"
+  },
+  {
+   "answer_reference": "marbles.\nEmily has 18-10=<<18-10=8>>8 marbles now.\n#### 8!!!",
+   "generated": "Megan gives Emily 6*2=<<6*2=12>>12 marbles.\nEmily now has 6+12=<<6+12=18>>18 marbles.\nEmily gives Megan back 18/2+1=<<18/2+1=10>>10 marbles.\nEmily now has 18-10=<<18-10=8>>8 marbles.\n#### 8!!!"
+  }
+ ],
+ "versions": {
+  "torch": "2.16.0+cu132",
+  "cuda": "13.2",
+  "transformers": "5.27.1",
+  "peft": "0.22.0"
+ }
+}

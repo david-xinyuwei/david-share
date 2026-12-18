@@ -8,7 +8,7 @@
 
 | 检查 | 命令 | 需要什么 | 证明了什么 | 证明不了什么 |
 |---|---|---|---|---|
-| 离线测试 | `python -m unittest discover -s tests -v` | 只要 Python | 脚本自己的判断：哪些训练任务有可部署的适配器、用 `--adapter-model` 指定的模型哪些会被部署、适配器部署怎么命名、会话保存的检查点和训练日志怎么读、回答怎么判分、回执什么时候算 PASS、部署模板设置了什么、模板对比的各项数字怎么算、对比在什么情况下会在创建任何资源之前停下、它的 `stop` 命令删除什么；对结果 6 的提速测试脚本：它们自带的离线检查、没有账户时在任何调用之前停下、README 里的数字与按已发布的结果摘要重新算出的数字一致 | Azure 是否接受这些请求 |
+| 离线测试 | `python -m unittest discover -s tests -v` | 只要 Python | 脚本自己的判断：哪些训练任务有可部署的适配器、用 `--adapter-model` 指定的模型哪些会被部署、适配器部署怎么命名、会话保存的检查点和训练日志怎么读、回答怎么判分、回执什么时候算 PASS、部署模板设置了什么、模板对比的各项数字怎么算、对比在什么情况下会在创建任何资源之前停下、它的 `stop` 命令删除什么；对结果 6 的提速测试脚本：它们自带的离线检查、没有账户时在任何调用之前停下、README 里的数字与按已发布的结果摘要重新算出的数字一致；对结果 7 的脚本：训练设置、合并检查，以及 README 里取自其结果的数字 | Azure 是否接受这些请求 |
 | Programmed Training 的本地准备 | `<cookbook python> training/programmed_training_sft.py --resource-group <name> --prepare` | cookbook 的 Python 环境；不登录 Azure，约 3 分钟 | 两个示例文件的 SHA-256 与固定值一致；每一行渲染后不超过 2,048 个 token，并且有可训练的回答 token；会话的训练计划：每个 epoch 28 批、每批 16 行，共 56 个优化步；目录价 | 你的订阅能不能开会话；训练出的适配器怎么样 |
 | 部署检查 | `python infra/verify.py --resource-group <name>` | 一个已部署的环境（存在期间 GPU 一直计费） | 从公网端点看：目标部署和适配器部署都是 `Succeeded`，基础模型能回答，每个适配器能回答、且提供服务的模型与基础模型不同，不存在的名称会被拒绝 | 适配器是否带来改进 |
 | 完整对比 | `python infra/verify.py --resource-group <name> --full` | 同一个部署；在部署检查之外再发 100 次对比调用和 6 次流式调用，约 5 分钟 | 在 50 行验证数据上，适配器给出的回答与基础模型不同；回答长度；流式速度 | 准确率，见[回答怎么判分](#回答怎么判分) |
@@ -19,7 +19,7 @@
 python -m unittest discover -s tests -v
 ```
 
-48 个测试不调用任何服务。它们把真实服务响应的结构（任务对象、项目里的模型、部署模板的记录、请求记录）喂给脚本，检查脚本做出的判断。
+53 个测试不调用任何服务。它们把真实服务响应的结构（任务对象、项目里的模型、部署模板的记录、请求记录）喂给脚本，检查脚本做出的判断。
 
 | 测试类 | 数量 | 断言的内容 |
 |---|---|---|
@@ -33,6 +33,7 @@ python -m unittest discover -s tests -v
 | `Templates` | 5 | 从模板记录里读出推测解码的设置、每个实例的 GPU 数、上下文长度、运行时镜像和是否支持 LoRA；模板没有这项设置时报告为 none；设置按“方法加草稿 token 数”打印；一个模型有哪些模板取自它的版本记录；对比用的部署按模板名称的最后一段命名，不超过 64 个字符 |
 | `Comparison` | 8 | 汇总取中位数，失败的请求不计入；每百万输出 token 的成本等于每小时价格除以全部并发流一小时产出的 token 数；没有价格或者没有回答时不给成本；计划里每个模板对应一个部署，并带上它的价格；配额不够时 `run` 在创建任何资源之前停下，同名部署已经存在时也停下；`stop` 只删除对比用的部署，不动别的；还有对比部署没删掉时 `stop` 报失败 |
 | `Levers` | 5 | `levers/run1/selftest.py` 和 `levers/run2/bench2.py selftest` 自带的离线检查通过；不设三个 `LEVERS_` 变量时，`levers/run1/bench.py preflight` 在任何调用之前停下，并报出这三个变量名；`levers/` 里的 8 个结果摘要不含订阅 ID 和账户端点，账户和项目写作 `<account>` 和 `<project>`；README.md 和 README_CN.md 里结果 6 的三组对比，与按这些摘要重新算出的值一致（1 路和 128 路并发时的总吞吐、一块 H100 与 TP2 的单个回答速度、BF16 与 FP8）；16 个脚本都能编译 |
+| `Byow` | 5 | 结果 7 在 `byow/` 里的两个 Python 文件能编译，两个 shell 脚本以 `#!/usr/bin/env bash` 开头；`train_lora.py` 里的训练设置（rank、alpha、batch size、epoch 数、学习率、种子）与 `train_summary.json` 一致，并记录了 56 个优化步；`merge_check.json` 没有不通过的检查，256 个张量有改动、943 个相同，18 个分片之外的 7 个文件与基础模型的相同；README.md 和 README_CN.md 里结果 7 的训练和合并数字与这些结果文件一致；脚本和结果里没有订阅 ID、账户端点、存储地址或虚拟机的用户名 |
 
 ## Programmed Training 脚本
 
@@ -129,6 +130,23 @@ python -m unittest discover -s tests -v
 - **`results/` 里的 8 个结果摘要**就是运行写出的文件，只把 Windows 换行（CRLF）改成了 LF，并在其中 4 个里做了 22 处替换：Azure Resource Manager 路径里的订阅和资源组、账户名、项目名分别改成 `<subscription>`、`<resource group>`、`<account>` 和 `<project>`；服务在作者项目里给两个适配器起的模型名改成 `model_<adapter A>-final` 和 `model_<bug adapter>-final`；第 2 轮两个结果文件的 `approval` 字段里引用的批准改为 "approved before the run"。没有改动任何测量值。
 - **没有发布的：** 逐个请求的记录（`requests.jsonl`）、运行日志，以及第 2 轮读取的 GSM8K 副本。页面上的数字取自 `results/` 里的结果摘要。只有一处说法依据的是第 2 轮没有发布的记录：删除处于 `Creating` 状态的部署时返回 HTTP 409。
 
+## Bring your own weights 脚本
+
+`byow/` 里是 2026 年 12 月 18 日为[结果 7](RESULTS_CN.md#在-foundry-之外训练的适配器bring-your-own-weights) 在 H100 虚拟机上运行的四个脚本，以及它们写出的结果。所有东西都放在虚拟机的本地 NVMe 盘 `/nvme` 上：基础模型、适配器、合并后的模型和日志。
+
+| 脚本 | 做什么 | 测试时的耗时 |
+|---|---|---|
+| `vm_setup.sh` | `/nvme` 上还没有挂载时，格式化本地 NVMe 盘并挂到 `/nvme`；安装 uv 和 Python 3.12 环境，带 PyTorch、Transformers 5.27.1、PEFT、Accelerate 和 safetensors；按 `infra/foundry.py` 固定的提交和 SHA-256 下载并核对两个 GSM8K 文件；下载提交 `37561816e66b5b9153b1b64c10968c18c1e6f4a0` 的 `Qwen/Qwen3.8-27B` | 76 秒 |
+| `run_train_merge.sh` | 先运行 `train_lora.py`，再运行 `merge_lora.py`，每个阶段在 `/nvme/run/pipeline.log` 里写一行 | 即下面两项 |
+| `train_lora.py` | 用 PEFT 在 449 行训练数据上训练 LoRA 适配器：rank 32，alpha 32，不用 dropout，作用在语言模型的 q、k、v、o、gate、up 和 down 投影上；batch size 16，2 个 epoch，学习率从 0.0001 线性降到零，AdamW 的 betas 为 0.9 和 0.95，种子 42，只对回答部分的 token 计算损失。它在第一步之前和每个 epoch 之后，在 50 行验证数据上计算验证损失，写出 `/nvme/adapter`、`train_log.jsonl` 和 `train_summary.json`，后者最后是适配器对三行验证数据的回答 | 442.8 秒 |
+| `merge_lora.py` | 对每个加了适配器的权重，用 FP32 算出更新量 alpha ÷ rank × B × A，加到基础模型里同名的张量上，以 BF16 存回基础模型自己的分片文件；其余张量原样复制，分片旁边只放 Learn 为检查点列出的文件。随后在上传之前检查合并后的模型，写出 `/nvme/merged` 和 `merge_check.json`；有一项检查不通过就以退出码 1 结束 | 76.6 秒 |
+
+与当时运行的文件有什么不同：
+
+- **这 4 个脚本就是当时运行的文件，做了 6 处替换。** 5 处注释原来写着作者的虚拟机或一个 Programmed Training 会话 ID，现在写的是 H100 虚拟机和适配器 B。`vm_setup.sh` 原来把 `/nvme` 交给虚拟机的用户名，现在交给运行脚本的用户。去掉文档字符串之后，两个 Python 文件的语法树与当时运行的文件相同。
+- **`byow/results/` 里的 4 个文件**就是运行写出的文件，没有改动。
+- **没有发布的：** 上传、注册、部署模型、对比回答和试验未合并适配器的脚本。它们在已登录的机器上，对作者的项目运行。[可选步骤](../README_CN.md#可选部署自己训练的适配器bring-your-own-weights)给出了 Learn 的注册命令和实际发送的部署请求体；对比用的是 `infra/verify.py` 的 `held_out()`。
+
 ## 回答怎么判分
 
 示例数据的每个参考答案都以 `#### <数字>!!!` 结尾。自动判分的做法是：回答里有 `####` 标记时取标记后面的数字，否则取回答里的最后一个数字，再和参考答案的数字比较。
@@ -191,6 +209,12 @@ python -m unittest discover -s tests -v
 | 结果 6：KV 缓存量化和 AMD 算子的预期值 | 没有实测。每个 token 的键和值，按目录里 Qwen3.8-27B 的模型卡计算（2026 年 12 月 4 日读到的版本记录：64 层，其中 16 层是门控注意力，4 个 KV 头，头维度 256），再 × 2（键和值）× 每个值的字节数。AMD 的数字引自它的 ROCm 文档。哪些模板设置了 `AZ_VLLM_KV_CACHE_DTYPE`、`VLLM_ROCM_USE_AITER` 和 `AZ_VLLM_ATTENTION_BACKEND`，以及同一模型、同样 GPU 的两个模板有没有只差其中一项的，来自 2026 年 12 月 4 日的模板记录 |
 | 费用怎么算：公式和目录价 | 公式取自 Learn 页面 [Manage fine-tuning costs](https://learn.microsoft.com/en-us/azure/foundry/fine-tuning/cost-management)。价格取自 2026 年 12 月 14 日的 Azure Retail Prices API，Global 计量项，单位美元：`<model> SFT Gl 1M Tokens` 和 `<model> SFT Dev 1M Tokens`、`<model> RFT Gl Unit`，Programmed Training 用 `<model> Prefill Gl 1M Tokens`、`<model> Cd Prefill Gl 1M Tokens`、`<model> Sample Gl 1M Tokens` 和 `<model> Train Gl 1M Tokens`，其中 `<model>` 是 `Qwen38 27b`、`Qwen36 35b`、`Muse Glimmer` 或 `GPT OSS 120b`；每 GPU 小时的价格用 `Mngd <GPU> Gl`；Serverless 的例子用 `Qwen3 32B FT Deployment Hosting Unit`、`Qwen3 32B-IN-FT Tokens` 和 `Qwen3 32B-Out-FT Tokens`。这些计量项在列出它的每个区域都是同一个价格，只有三个 Qwen3-32B 计量项在 38 个区域里有 2 个更高 |
 | Data Zone 的价格 | 2026 年 12 月 3 日读 Azure Retail Prices API：计量项 `Mngd A100_80GB Dz`、`Mngd H100_80GB Dz`、`Mngd H200_141GB Dz` 和 `Mngd MI300_192GB Dz`，每个计量项在美国的 9 个区域是一个价格，在另外 20 个区域是更高的一个价格，2026 年 12 月 1 日起生效。这些区域里能不能都创建 Data Zone 部署，没有测试 |
+| 结果 7：训练 | `byow/train_lora.py` 把每一步的训练损失，以及第一步之前、第 28 步之后和第 56 步之后的验证损失写进 `train_log.jsonl` 和 `train_summary.json`：在 50 行验证数据（6,176 个回答 token）上按回答 token 算的平均负对数似然，只做前向计算，不更新适配器。耗时是脚本自己从开始到结束计的时，包括加载模型和三次验证 |
+| 结果 7：合并检查 | `byow/merge_lora.py` 写出 `merge_check.json`：张量名、形状和数据类型与基础模型对比，943 个没有适配器的张量与基础模型对比，7 个配置和分词器文件逐字节对比，合并后模型的验证损失按训练时的方法计算 |
+| 结果 7：上传和注册 | 上传的大小和耗时取自 AzCopy 自己的汇总；注册耗时从发出注册请求算到第一次读到这个版本；校验结果是项目返回的该版本的 `artifactProfile` |
+| 结果 7：部署 | 和其他部署一样：从创建请求被接受，算到第一次读到 `Succeeded`，每 30 秒读一次；之后每 20 秒发一个短的对话调用，直到 HTTP 200。第一次尝试失败的原因取自资源组的 Azure 活动日志，因为部署记录里只有 `Failed` |
+| 结果 7：对比和费用 | 用 `infra/verify.py` 的 `held_out()` 在 50 行验证数据上对比，方法和适配器各节相同，对象是同一模板的两个部署；只用自动判分，没有人工阅读回答。虚拟机的费用是从发出开机请求到释放完成的小时数乘以 Azure Retail Prices API 里 Spain Central `NC40ads H100 v5` 的目录价，是上限；Managed compute 的费用按结果 5 的方法计算 |
+| 结果 7：未合并的适配器 | LoRA 目标部署的计时和其他部署一样。它回答之后，发出一个适配器部署请求，即 `infra/foundry.py` 发送的、API 版本 `2026-09-15-preview` 的 `adapterDeployments` `PUT`，指定这个 `LoRA` 版本和这个目标；HTTP 状态和响应体按返回原样记录 |
 
 README 里的测速用的是这条中文提示词：“请用中文写一段约 300 字的说明：企业在 Azure 上用 Managed Compute 部署开源模型时，怎样根据业务量选择 GPU 型号和实例数。” `verify.py --full` 发送的是同一条。
 
@@ -206,6 +230,10 @@ README 里的测速用的是这条中文提示词：“请用中文写一段约 
 - **一个模板上出现过一次 HTTP 500 和一个慢请求。** 2026 年 12 月 3 日的模板对比里，A100 模板同时处理的 16 个请求中有 1 个返回 HTTP 500 `Failed to serve inference request`；它的 9 个单独请求里有一个每秒只有 24.1 个 token，是其他八个的一半。2026 年 12 月 4 日的对比里这两种情况都没有出现。原因不明。
 - **负载下所有模板都有请求等第一个 token 等了很久。** 两次模板对比里，带 MTP 的 A100 和 H200 模板上得到回答的 99 个请求中，有 4 个等第一个 token 等了 3.7 到 17.2 秒；H100 模板的 50 个请求最多等 0.99 秒。结果 6 的负载测量在三个模板上都看到了这种长等待：8 路并发时最长的等待是 A100 模板 19.7 秒、H100 模板 10.0 秒、H200 模板 16.9 秒，而中位数在 0.9 到 1.7 秒之间。所以这些长等待与 MTP 无关。原因没有查。见[部署模板与推测解码](RESULTS_CN.md#部署模板与推测解码)和[负载：1 到 128 路并发](RESULTS_CN.md#负载1-到-128-路并发)。
 - **配额读数里算着一块没有部署在用的 GPU。** 两次模板对比之前，Global managed compute 上 `A100_80GB` 的配额读数都显示有 1 块 GPU 在用。2026 年 12 月 3 日第一次对比之前，把订阅里的 Foundry 账户全部列了一遍，没有找到任何 Managed compute 部署。原因不明。脚本算空闲配额时，用的是上限减去这个读数。
+- **通过 Python SDK 传基础模型信息（结果 7）。** Learn 的 Python 示例用 `project.beta.models.create(..., base_model=...)` 注册自己的权重。在 2026 年 12 月 18 日最新的 `azure-ai-projects` 2.12.1 里，这个调用把基础模型放在顶层字段 `baseModel` 里发出。用这个请求体注册的版本，记录里没有基础模型（`derivedModelInformation` 为空），部署请求被 HTTP 400 拒绝，消息是 `Custom model '<name>' does not have base model information`。改用 `azd ai models create` 的请求体注册（它发送 `derivedModelInformation.baseModel` 和标签 `baseArchitecture`），版本保留了基础模型，也部署成功了。
+- **注册后几秒就发出的部署（结果 7）。** 版本注册 23 秒后发出的部署请求被接受，155 秒后部署变成 `Failed`。部署记录里没有原因，资源组的 Azure 活动日志里有：`ByowSnapshotMaterializationFailed`，“has no usable reserved hash reference”。Learn 的排错表说，大模型注册后完整性处理可能还没做完，要等一会儿再重试。失败之后 6.5 分钟内，用同一个部署名称发出的 11 个创建请求全部返回 HTTP 409 `RequestConflict`（“Another operation is in progress”），记录一直显示 `Failed`；换一个新名称的请求被接受了。
+- **Qwen3.8-27B 权重的校验（结果 7）。** 与基础模型的比对结果是 `validated_with_warnings`：文件包、权重结构和分词器都通过，配置检查给出发现 `GenericArchitectureRules`：“No architecture-specific rules exist for this model definition; it was compared with the generic structural rules.”
+- **未合并的适配器被拒，消息是 `Base model not found.`（结果 7）。** 适配器以 `LoRA` 注册，`derivedModelInformation.baseModel` 写的是版本 7；读到的记录类别是 `DataOnly`，没有与基础模型的比对。作为适配器部署挂到版本 7、已经回答过对话调用的 LoRA 目标上，请求被 HTTP 400 拒绝，消息是 `Base model not found.`，而这个版本的记录里写着基础模型。Learn 说这次预览还不能导入自己的适配器；错误消息没有这么说。
 
 ## 没有测试的内容
 
@@ -226,4 +254,7 @@ README 里的测速用的是这条中文提示词：“请用中文写一段约 
 - 按本仓库的目录结构对着 Azure 运行 `levers/` 里的脚本。它们 2026 年 12 月 4 日是在运行自己的目录里跑的；在本仓库里它们从三个环境变量读取账户、从 `infra/` 导入库，这些只有离线测试覆盖。
 - 结果 6 里：在同一个模板上开、关 MTP、KV 缓存量化或分块预填充；每个实例超过 2 块 GPU、超过 2 个实例；2 个实例上 128 路并发；第 2 轮的 H200 模板；人工阅读 FP8 对比的 GSM8K 回答。
 - Data Zone 部署。
+- 结果 7 里，`azd ai models create` 本身，以及用 `project.beta.models.create` 注册：测试发出的是 azd 扩展的那三个调用，分在已登录的机器和虚拟机上。
+- 用别的基础模型、Qwen3.8-27B 的其他模板、多个实例、Data Zone，或者通过 SAS URL 从 Azure Blob Storage 复制权重来做 Bring your own weights。
+- `byow/` 里的脚本在 Spain Central 的 `Standard_NC40ads_H100_v5` 之外的虚拟机上运行，以及按 README 写的可选步骤命令原样运行：测试时脚本是通过 SSH 复制到 `/nvme/run/scripts` 的。
 - 和账户在同一个区域的测试客户端：模板对比和结果 6 的两轮运行，都是从 Japan East 调用 East US 2 的账户。

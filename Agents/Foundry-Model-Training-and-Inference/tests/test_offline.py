@@ -7,10 +7,12 @@ which project models named with --adapter-model are deployed, how adapter deploy
 checkpoint and the metrics of a Programmed Training session are read, how held-out answers are scored, how a
 run is recorded, how a list that continues on further pages is read, what a deployment template fixes, how the
 figures of a template comparison are computed, and when the comparison stops before it creates anything; and, for
-the speed-lever scripts of result 6, their own offline checks and the figures the README takes from their results.
+the speed-lever scripts of result 6, their own offline checks and the figures the README takes from their results;
+and, for the bring-your-own-weights scripts of result 7, their settings, the merge check and the published results.
 They do not call Azure; `infra/verify.py` is the check of a real deployment.
 """
 import argparse
+import ast
 import json
 import os
 import re
@@ -413,6 +415,73 @@ class Levers(unittest.TestCase):
         self.assertEqual(len(scripts), 16)
         for p in scripts:
             compile(p.read_text(encoding="utf-8"), str(p), "exec")
+
+
+BYOW = REPO / "byow"
+
+
+def byow_json(name):
+    return json.loads((BYOW / "results" / name).read_text(encoding="utf-8"))
+
+
+class Byow(unittest.TestCase):
+    """The scripts that ran on the H100 VM for result 7 (bring your own weights) and their results, published as they ran."""
+
+    def test_every_script_compiles_and_starts_with_bash(self):
+        self.assertEqual(sorted(p.name for p in BYOW.glob("*.py")), ["merge_lora.py", "train_lora.py"])
+        for p in BYOW.glob("*.py"):
+            compile(p.read_text(encoding="utf-8"), str(p), "exec")
+        for name in ("vm_setup.sh", "run_train_merge.sh"):
+            self.assertTrue((BYOW / name).read_text(encoding="utf-8").startswith("#!/usr/bin/env bash\n"), name)
+
+    def test_training_settings_are_those_of_the_run(self):
+        settings = {}
+        for node in ast.parse((BYOW / "train_lora.py").read_text(encoding="utf-8")).body:
+            if isinstance(node, ast.Assign) and isinstance(node.targets[0], ast.Tuple):
+                try:
+                    values = ast.literal_eval(node.value)
+                except ValueError:
+                    continue
+                settings.update(zip((t.id for t in node.targets[0].elts), values))
+        s = byow_json("train_summary.json")
+        self.assertEqual([settings[k] for k in ("RANK", "ALPHA", "BATCH", "EPOCHS", "LR", "SEED")],
+                         [s["rank"], s["alpha"], s["batch"], s["epochs"], s["lr"], s["seed"]])
+        self.assertEqual((s["rank"], s["batch"], s["epochs"], s["seed"]), (32, 16, 2, 42))
+        self.assertEqual(s["steps"], 449 // 16 * 2)
+        steps = [json.loads(line) for line in (BYOW / "results" / "train_log.jsonl").read_text(encoding="utf-8").splitlines()]
+        self.assertEqual(sum(1 for r in steps if r.get("event") == "step"), s["steps"])
+
+    def test_merge_changed_only_the_adapted_tensors_and_kept_the_files_learn_lists(self):
+        m = byow_json("merge_check.json")
+        self.assertEqual(m["failures"], [])
+        self.assertEqual(m["tensors_checked"], m["non_adapter_tensors_equal"] + m["adapter_modules"])
+        shards = [name for name in m["files"] if name.endswith(".safetensors")]
+        self.assertEqual(len(shards), 18)
+        self.assertEqual(sorted(set(m["files"]) - set(shards)), sorted(m["non_weight_files_identical"]))
+        self.assertTrue(all(m["non_weight_files_identical"].values()))
+        self.assertLess(m["val_nll_relative_gap"], 0.02)
+
+    def test_readme_figures_come_from_the_results(self):
+        s, m = byow_json("train_summary.json"), byow_json("merge_check.json")
+        start, end = (half_up(s["val_nll"][k], 2) for k in ("0", "56"))
+        minutes = half_up(s["wall_seconds"] / 60)
+        merged, adapter = half_up(m["val_nll_merged"], 3), half_up(m["val_nll_adapter_final"], 3)
+        en = (REPO / "README.md").read_text(encoding="utf-8")
+        cn = (REPO / "README_CN.md").read_text(encoding="utf-8")
+        self.assertIn(f"{s['steps']} optimizer steps in {minutes} minutes; validation loss {start} before training and {end} after", en)
+        self.assertIn(f"validation loss of the merged model {merged}, of the adapter {adapter}", en)
+        self.assertIn(f"{m['adapter_modules']} weights changed, the other {m['non_adapter_tensors_equal']} tensors", en)
+        for figure in (f"用时 {minutes} 分钟", f"验证损失训练前 {start}，训练后 {end}", f"合并后模型的验证损失 {merged}，适配器为 {adapter}",
+                       f"改动了 {m['adapter_modules']} 个权重，其余 {m['non_adapter_tensors_equal']} 个张量"):
+            self.assertIn(figure, cn)
+
+    def test_results_hold_no_account_values(self):
+        private = re.compile(r"[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}|\.services\.ai\.azure\.com|"
+                             r"blob\.core\.windows\.net|azureuser", re.I)
+        files = sorted((BYOW / "results").iterdir())
+        self.assertGreaterEqual(len(files), 4)
+        for p in files + sorted(BYOW.glob("*.*")):
+            self.assertIsNone(private.search(p.read_text(encoding="utf-8")), p.name)
 
 
 if __name__ == "__main__":
