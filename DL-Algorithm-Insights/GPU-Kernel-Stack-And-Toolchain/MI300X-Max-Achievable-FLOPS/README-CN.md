@@ -6,6 +6,8 @@
 
 作者：魏新宇 · [English](README.md) · 属于 [GPU Kernel 技术栈与工具链](../README-CN.md)
 
+其他平台：[视频号「大魏聊科技」](../../../README.md#video-explainers-in-chinese-视频号)《AMD GPU为何只跑到峰值算力的一半》 · [公众号文章](https://mp.weixin.qq.com/s/3nukYZRam0YXiuLGjm6PLg) · [LinkedIn 帖子](https://www.linkedin.com/feed/update/urn:li:share:7539342051327291392/)（英文）
+
 ## 目的
 
 数据手册上的峰值是三个数相乘：最高加速主频、计算单元个数、每个计算单元每个时钟周期能做的运算次数。AMD Instinct MI300X 的 BF16 稠密峰值就是 2,100 MHz × 304 × 2,048 = 1,307.4 TFLOPS。AMD 关于 Max-Achievable FLOPs（MAF，实际能跑到的最高算力）的两篇博客，[Part 1](https://rocm.blogs.amd.com/software-tools-optimization/Understanding_Peak_and_Max-Achievable_FLOPS/README.html)（2025 年 2 月 14 日）和 [Part 2](https://rocm.blogs.amd.com/software-tools-optimization/measuring-max-achievable-flops-part2/README.html)（2025 年 2 月 28 日）解释了：GPU 跑重负载矩阵乘时保持不住这个主频；Part 2 还给出了测实际算力的 `hipblaslt-bench` 命令。本章在一台 Azure MI300X 上原样跑 AMD 的命令，矩阵乘运行期间读 8 块计算芯粒（XCD）各自的主频和整卡功耗，再把数据手册峰值和实测结果之间的差距拆开。

@@ -6,6 +6,8 @@
 
 Author: Xinyu Wei · [中文](README-CN.md) · part of [GPU Kernel Stack and Toolchain](../README.md)
 
+Other channels: [WeChat Channels (视频号) 大魏聊科技](../../../README.md#video-explainers-in-chinese-视频号), Chinese video 「AMD GPU为何只跑到峰值算力的一半」 · [WeChat Official Account (公众号) article](https://mp.weixin.qq.com/s/3nukYZRam0YXiuLGjm6PLg), Chinese · [LinkedIn post](https://www.linkedin.com/feed/update/urn:li:share:7539342051327291392/)
+
 ## Purpose
 
 A datasheet peak multiplies three numbers: the highest boost clock, the number of compute units and the operations each unit can do per clock. For an AMD Instinct MI300X that is 2,100 MHz × 304 × 2,048 = 1,307.4 TFLOPS of dense BF16. AMD's two blog posts on Max-Achievable FLOPs (MAF), [Part 1](https://rocm.blogs.amd.com/software-tools-optimization/Understanding_Peak_and_Max-Achievable_FLOPS/README.html) (14 February 2025) and [Part 2](https://rocm.blogs.amd.com/software-tools-optimization/measuring-max-achievable-flops-part2/README.html) (28 February 2025), explain that a GPU does not hold that clock under a heavy matrix multiply, and Part 2 publishes the `hipblaslt-bench` commands that measure what it does reach. This chapter runs AMD's commands on one Azure MI300X, reads the clock of each of its 8 accelerator dies (XCDs) and the socket power while the multiply runs, and splits the gap between the datasheet peak and the measured result.

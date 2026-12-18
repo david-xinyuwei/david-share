@@ -6,6 +6,8 @@
 
 作者：魏新宇 · [English](README.md) · 属于 [GPU Kernel 技术栈与工具链](../README-CN.md)
 
+其他平台：[视频号「大魏聊科技」](../../../README.md#video-explainers-in-chinese-视频号)《MI300X矩阵乘按形状选kernel实测》 · [公众号文章](https://mp.weixin.qq.com/s/D_6jyf-sb_j2NdI4nnhspQ) · [LinkedIn 帖子](https://www.linkedin.com/feed/update/urn:li:share:7538808884795203584/)（英文）
+
 ## 目的
 
 在 AMD Instinct MI300X 上跑块缩放 FP8 模型时，每个线性层都是一次块缩放 FP8 矩阵乘。AMD 的算子库 aiter 给每次矩阵乘挑 kernel 的办法，是拿形状 (M, N, K) 去调好的表里查。表里没有这块 GPU 的行，aiter 就对所有形状都用同一个默认 kernel。本章在一台 Azure MI300X 上实测三件事：默认 kernel 吃了多少亏，aiter 自带的调优器能追回多少，这份收益放进 SGLang 跑的整模型里还在不在。

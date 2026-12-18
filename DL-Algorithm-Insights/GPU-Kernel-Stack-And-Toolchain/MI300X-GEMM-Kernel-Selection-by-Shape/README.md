@@ -6,6 +6,8 @@
 
 Author: Xinyu Wei · [中文](README-CN.md) · part of [GPU Kernel Stack and Toolchain](../README.md)
 
+Other channels: [WeChat Channels (视频号) 大魏聊科技](../../../README.md#video-explainers-in-chinese-视频号), Chinese video 「MI300X矩阵乘按形状选kernel实测」 · [WeChat Official Account (公众号) article](https://mp.weixin.qq.com/s/D_6jyf-sb_j2NdI4nnhspQ), Chinese · [LinkedIn post](https://www.linkedin.com/feed/update/urn:li:share:7538808884795203584/)
+
 ## Purpose
 
 In a block-FP8 model served on an AMD Instinct MI300X, every linear layer is a block-scaled FP8 matrix multiply, and AMD's operator library aiter picks the kernel for each one by looking up the shape (M, N, K) in a tuned table. When the table has no row for the GPU, aiter uses one default kernel for every shape. This chapter measures, on one Azure MI300X, what that default costs, what aiter's own tuner wins back, and whether the gain survives inside a whole model served by SGLang.
