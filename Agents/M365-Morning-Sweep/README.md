@@ -16,7 +16,11 @@ Teams or individual users who want Azure OpenAI to triage Microsoft 365 emails, 
 3. How does `live_server.py` serve the dashboard and avoid redundant Azure OpenAI calls without a web framework?
 4. What structured briefing outputs, persona draft rewriting, email sending, and optional Azure data-layer capabilities does the server expose?
 
-The answers are under [Results](#results). The full architecture diagram, dashboard feature breakdown, Entra ID setup, and configuration reference are in [`docs/EXPLANATION.md`](docs/EXPLANATION.md), and the offline test specification is in [`docs/TESTING.md`](docs/TESTING.md). A recorded walkthrough of the full dashboard is available in the [demo recording](https://github.com/user-attachments/assets/93510362-c73a-45da-8135-ed6896f02778). To run the offline tests here or reproduce the live setup with the companion source repository, follow the [Steps](#steps).
+The answers are under [Results](#results). The full architecture diagram, dashboard feature breakdown, Entra ID setup, and configuration reference are in [`docs/EXPLANATION.md`](docs/EXPLANATION.md), and the offline test specification is in [`docs/TESTING.md`](docs/TESTING.md). The recording below walks through the full dashboard. To run the offline tests here or reproduce the live setup with the companion source repository, follow the [Steps](#steps).
+
+https://github.com/user-attachments/assets/93510362-c73a-45da-8135-ed6896f02778
+
+What the video shows: the author's screen recording of the full dashboard (1 minute 21 seconds, no sound): the Briefing, Insights and Drafts & History tabs, the Connect M365 wizard with the Microsoft sign-in pages, and the Compact Launcher.
 
 <img src="images/graph-auth-flow/01-device-code-enter-code.png" width="900" alt="Microsoft device-code login page at microsoft.com/link showing the Enter code prompt where the user enters the code printed by the CLI or Connect M365 wizard.">
 
