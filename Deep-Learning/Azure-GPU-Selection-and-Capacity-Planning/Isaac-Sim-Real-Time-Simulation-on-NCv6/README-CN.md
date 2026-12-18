@@ -1,4 +1,4 @@
-# Isaac Sim 机器人仿真上 Azure NCv6：30 帧这条线是什么意思，一帧卡在哪
+# Isaac Sim 机器人仿真上 Azure NCv6：实现与资源评估
 
 [![Isaac Sim 源码：v6.0.0](https://img.shields.io/badge/Isaac%20Sim%20source-v6.0.0-76B900)](https://github.com/isaac-sim/IsaacSim/tree/40316786340b3f034a229d9e12650df1ac0b68ab)
 [![GPU：RTX PRO 6000 BSE（NCv6）](https://img.shields.io/badge/GPU-RTX%20PRO%206000%20BSE%20(NCv6)-76B900)](https://learn.microsoft.com/zh-cn/azure/virtual-machines/sizes/gpu-accelerated/nc-rtxpro6000-bse-v6-series)
@@ -20,7 +20,7 @@
 2. 一帧花 40 毫秒时的两种结果：慢动作，或补算后帧率更低。
 3. 30 FPS 这条线最可能的来源，以及 30 FPS 只有半速的情况。
 4. 跑 Isaac Sim 的 Azure VM，以及 H100、A100 不适用的原因。
-5. NVIDIA 基准里一张卡带几台满配传感器的机器人，以及卡够用以后 NCv6 最可能卡在哪里。
+5. NVIDIA 基准里一张卡带的满配传感器机器人数量，以及卡够用以后 NCv6 最可能的瓶颈。
 6. 在 Azure 上的第一次实测，以及每次运行要记下的东西。
 
 结果 1 到 6 按顺序讲。操作步骤先在本机跑算术，再查你订阅里的 NCv6，最后在一台 VM 上跑 NVIDIA 的基准脚本。
@@ -74,7 +74,7 @@ FPS 数的就是每秒（墙上的钟）跑了几圈。基准记录器[在每一
 
 贯穿全章的例子是一帧花了 40 毫秒墙钟时间，比预算多 6.7 毫秒：1000 / 40 = 25 FPS。物理每一步把仿真推进 1/60 秒（16.7 毫秒），这是 NVIDIA 基准脚本的 `physics_dt`（[第 159 行](https://github.com/isaac-sim/IsaacSim/blob/40316786340b3f034a229d9e12650df1ac0b68ab/source/standalone_examples/benchmarks/benchmark_robots_nova_carter_ros2.py#L159)）。要盖住 40 毫秒墙钟时间，物理得算 40 / 16.7 = 2.4 步。NVIDIA 的 Multi-Tick Rendering 文档和性能优化手册写了接下来会发生的两种情况：
 
-| 路 | Isaac Sim 怎么做 | 谁默认走这条路 | 一帧 40 毫秒时的结果 |
+| 路 | Isaac Sim 的做法 | 谁默认走这条路 | 一帧 40 毫秒时的结果 |
 |---|---|---|---|
 | 路一：不补 | 每帧只算一步物理，仿真时间落后于墙上的钟 | 带界面的完整版（`useFixedTimeStepping=true`） | 每 40 毫秒仿真只走 16.7 毫秒：实时因子 0.42，车像在放慢动作 |
 | 路二：补 | 接下来几帧多算几步物理，直到仿真时间追上墙上的钟 | 无界面的 Python 脚本（`useFixedTimeStepping=false`） | 实时因子接近 1，但多算的步也要花时间，帧变长，FPS 掉到 25 以下 |
@@ -108,7 +108,7 @@ Isaac Sim [系统要求页](https://docs.isaacsim.omniverse.nvidia.com/latest/in
 
 先用整卡测出基线，再看半卡规格够不够。2026 年 12 月 18 日在我们查的订阅里，西班牙中部有 9 个 NCv6 规格，东南亚有 15 个，都包括 NC144lds_xl（[evidence/ncv6_skus_20261218.json](evidence/ncv6_skus_20261218.json)）。操作步骤第 3 步在你的订阅里做同样的查询。
 
-### 结果 5：一张卡带几台满配的车，NCv6 最可能卡在哪
+### 结果 5：一张卡带的满配车数，以及 NCv6 最可能的瓶颈
 
 贯穿例子的传感器负载，是按 NVIDIA 满配算的算术（每台 Nova Carter 1 个 3D 激光雷达、2 个 2D 激光雷达、4 对 Hawk 立体相机，共 8 张 1920×1200 相机画面）：一张画面 2,304,000 个像素，3 台车每帧 24 张、55,296,000 个像素，30 FPS 时每秒 720 张、1,658,880,000 个像素。每多一台车，每一帧就多一组画面要画。
 
@@ -131,7 +131,7 @@ NVIDIA 的基准 "ROS2 render & publishing speed" 跑的正好是一台这样的
 | `PhysXUpdateNonRender` 下 `Thread waiting` 很长 | 物理 | 简化碰撞体、调物理线程，或改用 GPU 物理 |
 | 都不是，主线程从头忙到尾 | 一个 CPU 核 | 换单核更快的 CPU；试 16 线程和异步渲染 |
 
-### 结果 6：第一次实测怎么做，每次运行记下九样
+### 结果 6：第一次实测的做法，以及每次运行要记下的九样
 
 先用 1 台 `Standard_NC144lds_xl_RTXPRO6000BSE_v6`、1 个 Isaac Sim 进程、3 台机器人：先无界面跑，再按实际要用的方式带界面跑，两次都录 Tracy。两次都到 30 FPS、实时因子也满足要求，再在第二台 VM 上加第二份仿真；没到，就按上表读 Tracy，一次只改一处，再测。一台 VM 一个进程，也让各份仿真天然分开：内存各自独立，各占一整张卡。两个进程挤一张卡能跑，但卡和主机 CPU 是共用的，NVIDIA 文档只写了每份一张专用卡的做法（Isaac Sim v6.3.0 Docker README 里的 `GPU_DEVICE`）；两份放在同一台 VM 上时，给每份设不同的 `ROS_DOMAIN_ID`。
 

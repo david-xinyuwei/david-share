@@ -1,4 +1,4 @@
-# Isaac Sim Robot Simulation on Azure NCv6: What the 30 FPS Line Means and Where a Frame Stalls
+# Isaac Sim Robot Simulation on Azure NCv6: Implementation and Sizing
 
 [![Isaac Sim source: v6.0.0](https://img.shields.io/badge/Isaac%20Sim%20source-v6.0.0-76B900)](https://github.com/isaac-sim/IsaacSim/tree/40316786340b3f034a229d9e12650df1ac0b68ab)
 [![GPU: RTX PRO 6000 BSE (NCv6)](https://img.shields.io/badge/GPU-RTX%20PRO%206000%20BSE%20(NCv6)-76B900)](https://learn.microsoft.com/en-us/azure/virtual-machines/sizes/gpu-accelerated/nc-rtxpro6000-bse-v6-series)
@@ -20,7 +20,7 @@ Six topics:
 2. The two outcomes when a frame takes 40 ms: slow motion, or catch-up steps and a lower frame rate.
 3. Where a 30 FPS line most likely comes from, and when 30 FPS is only half speed.
 4. The Azure VM for Isaac Sim, and why H100 and A100 do not qualify.
-5. How many full-sensor robots one GPU carries in NVIDIA's benchmark, and where NCv6 most likely stalls once the GPUs keep up.
+5. Full-sensor robots per GPU in NVIDIA's benchmark, and NCv6's most likely bottleneck once the GPUs keep up.
 6. The first test on Azure, and the facts each run records.
 
 Results 1 to 6 cover them in order. Steps runs the arithmetic offline, checks NCv6 in your subscription and runs NVIDIA's benchmark on one VM.
@@ -108,7 +108,7 @@ Isaac Sim's [requirements page](https://docs.isaacsim.omniverse.nvidia.com/lates
 
 Start with the whole GPU and measure; try the half-GPU size only after the whole GPU has a baseline. In the subscription we checked on 18 December 2026, Spain Central offered 9 NCv6 sizes and Southeast Asia 15, both including NC144lds_xl ([evidence/ncv6_skus_20261218.json](evidence/ncv6_skus_20261218.json)). Step 3 runs the same check in your subscription.
 
-### Result 5: how many full-sensor robots per GPU, and where NCv6 most likely stalls
+### Result 5: full-sensor robots per GPU, and NCv6's most likely bottleneck
 
 The running example's sensor load is arithmetic on NVIDIA's full sensor set (one 3D lidar, two 2D lidars and four Hawk stereo pairs per Nova Carter, eight camera images at 1920×1200): one image is 2,304,000 pixels, three robots are 24 images and 55,296,000 pixels per frame, and at 30 FPS that is 720 images and 1,658,880,000 pixels per second. Each added robot adds a set of images to every frame.
 
