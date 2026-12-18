@@ -20,7 +20,7 @@
 
 https://github.com/user-attachments/assets/93510362-c73a-45da-8135-ed6896f02778
 
-视频里展示的是作者录制的完整仪表盘操作（1 分 21 秒，无声）：Briefing、Insights、Drafts & History 三个标签页，Connect M365 向导及其中的 Microsoft 登录页面，以及 Compact Launcher。
+视频里展示的是作者录制的仪表盘操作（1 分 21 秒，无声）。开头连接的是 Microsoft Entra ID 租户里的工作账号，简报里有 Teams 聊天；随后用 Connect M365 向导，经设备码页面和 Microsoft 登录加入一个个人 Outlook.com 账号，向导把这个账号的 Microsoft Teams 渠道标为不可用。途中还演示了 Briefing、Insights、Drafts & History 三个标签页和 Compact Launcher。
 
 <img src="images/graph-auth-flow/01-device-code-enter-code.png" width="900" alt="microsoft.com/link 上的 Microsoft 设备码登录页面，显示 Enter code 输入框，用户在此输入命令行或 Connect M365 向导给出的设备码。">
 

@@ -20,7 +20,7 @@ The answers are under [Results](#results). The full architecture diagram, dashbo
 
 https://github.com/user-attachments/assets/93510362-c73a-45da-8135-ed6896f02778
 
-What the video shows: the author's screen recording of the full dashboard (1 minute 21 seconds, no sound): the Briefing, Insights and Drafts & History tabs, the Connect M365 wizard with the Microsoft sign-in pages, and the Compact Launcher.
+What the video shows: the author's screen recording of the dashboard (1 minute 21 seconds, no sound). It starts on a work account in a Microsoft Entra ID tenant, whose briefing includes Teams chats. The Connect M365 wizard then adds a personal Outlook.com account through the device-code page and the Microsoft sign-in, and marks the Microsoft Teams channel unavailable for that account. The Briefing, Insights and Drafts & History tabs and the Compact Launcher appear along the way.
 
 <img src="images/graph-auth-flow/01-device-code-enter-code.png" width="900" alt="Microsoft device-code login page at microsoft.com/link showing the Enter code prompt where the user enters the code printed by the CLI or Connect M365 wizard.">
 
