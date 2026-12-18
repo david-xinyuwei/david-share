@@ -12,8 +12,6 @@
 
 **录屏 walkthrough**：compact launcher → Open Briefing → M365 多渠道状态 → tab 切换 → Connect M365 向导 → AI 草拟回复 → Graph `sendMail` 验证。
 
-https://github.com/user-attachments/assets/93510362-c73a-45da-8135-ed6896f02778
-
 ---
 
 ## 定位

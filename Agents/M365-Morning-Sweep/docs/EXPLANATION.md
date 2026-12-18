@@ -12,8 +12,6 @@ An AI-powered executive assistant that reads your Microsoft 365 emails, calendar
 
 **Recorded walkthrough**: compact launcher → Open Briefing → M365 multi-channel status → tab switching → Connect M365 wizard → AI-drafted reply → Graph `sendMail` validation.
 
-https://github.com/user-attachments/assets/93510362-c73a-45da-8135-ed6896f02778
-
 ---
 
 ## Positioning

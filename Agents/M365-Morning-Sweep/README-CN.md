@@ -16,11 +16,7 @@
 3. `live_server.py` 如何在不引入 Web 框架的情况下提供实时仪表盘，并避免重复调用 Azure OpenAI？
 4. 服务端暴露了哪些结构化简报字段、人设草稿改写、邮件发送和可选 Azure 数据层能力？
 
-4 个问题的答案在[实现效果](#实现效果)。完整架构图、仪表盘功能拆解、Entra ID 配置和环境变量清单见 [`docs/EXPLANATION_CN.md`](docs/EXPLANATION_CN.md)，离线测试说明见 [`docs/TESTING_CN.md`](docs/TESTING_CN.md)，完整界面的端到端演示见下方录屏。要在本目录运行离线测试，或结合配套私有仓库复现线上部署，按[操作步骤](#操作步骤)执行。
-
-https://github.com/user-attachments/assets/93510362-c73a-45da-8135-ed6896f02778
-
-视频里展示的是作者录制的仪表盘操作（1 分 21 秒，无声）。开头连接的是 Microsoft Entra ID 租户里的工作账号，简报里有 Teams 聊天；随后用 Connect M365 向导，经设备码页面和 Microsoft 登录加入一个个人 Outlook.com 账号，向导把这个账号的 Microsoft Teams 渠道标为不可用。途中还演示了 Briefing、Insights、Drafts & History 三个标签页和 Compact Launcher。
+4 个问题的答案在[实现效果](#实现效果)。完整架构图、仪表盘功能拆解、Entra ID 配置和环境变量清单见 [`docs/EXPLANATION_CN.md`](docs/EXPLANATION_CN.md)，离线测试说明见 [`docs/TESTING_CN.md`](docs/TESTING_CN.md)。要在本目录运行离线测试，或结合配套私有仓库复现线上部署，按[操作步骤](#操作步骤)执行。
 
 <img src="images/graph-auth-flow/01-device-code-enter-code.png" width="900" alt="microsoft.com/link 上的 Microsoft 设备码登录页面，显示 Enter code 输入框，用户在此输入命令行或 Connect M365 向导给出的设备码。">
 
