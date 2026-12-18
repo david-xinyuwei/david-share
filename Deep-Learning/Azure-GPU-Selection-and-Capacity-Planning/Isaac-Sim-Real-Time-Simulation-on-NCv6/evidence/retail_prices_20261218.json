@@ -1,0 +1,79 @@
+{
+ "query": "https://prices.azure.com/api/retail/prices?$filter=armSkuName eq 'Standard_NC144lds_xl_RTXPRO6000BSE_v6' and armRegionName eq '<region>' and priceType eq 'Consumption'",
+ "read": "2026-12-18",
+ "currency": "USD",
+ "items": [
+  {
+   "armRegionName": "southeastasia",
+   "productName": "Virtual Machines NCldsxlRTX6kv6",
+   "meterName": "NC144ldsxlRTX6kv6",
+   "retailPrice": 7.7,
+   "unitOfMeasure": "1 Hour",
+   "type": "Consumption",
+   "effectiveStartDate": "2026-06-01T00:00:00Z"
+  },
+  {
+   "armRegionName": "southeastasia",
+   "productName": "Virtual Machines NCldsxlRTX6kv6",
+   "meterName": "NC144ldsxlRTX6kv6 Spot",
+   "retailPrice": 1.55001,
+   "unitOfMeasure": "1 Hour",
+   "type": "Consumption",
+   "effectiveStartDate": "2026-12-01T00:00:00Z"
+  },
+  {
+   "armRegionName": "southeastasia",
+   "productName": "Virtual Machines NCldsxlRTX6kv6 Windows",
+   "meterName": "NC144ldsxlRTX6kv6",
+   "retailPrice": 14.324,
+   "unitOfMeasure": "1 Hour",
+   "type": "Consumption",
+   "effectiveStartDate": "2026-06-01T00:00:00Z"
+  },
+  {
+   "armRegionName": "southeastasia",
+   "productName": "Virtual Machines NCldsxlRTX6kv6 Windows",
+   "meterName": "NC144ldsxlRTX6kv6 Spot",
+   "retailPrice": 2.883421,
+   "unitOfMeasure": "1 Hour",
+   "type": "Consumption",
+   "effectiveStartDate": "2026-12-01T00:00:00Z"
+  },
+  {
+   "armRegionName": "spaincentral",
+   "productName": "Virtual Machines NCldsxlRTX6kv6",
+   "meterName": "NC144ldsxlRTX6kv6",
+   "retailPrice": 7.15,
+   "unitOfMeasure": "1 Hour",
+   "type": "Consumption",
+   "effectiveStartDate": "2026-10-01T00:00:00Z"
+  },
+  {
+   "armRegionName": "spaincentral",
+   "productName": "Virtual Machines NCldsxlRTX6kv6",
+   "meterName": "NC144ldsxlRTX6kv6 Spot",
+   "retailPrice": 1.32132,
+   "unitOfMeasure": "1 Hour",
+   "type": "Consumption",
+   "effectiveStartDate": "2026-11-01T00:00:00Z"
+  },
+  {
+   "armRegionName": "spaincentral",
+   "productName": "Virtual Machines NCldsxlRTX6kv6 Windows",
+   "meterName": "NC144ldsxlRTX6kv6",
+   "retailPrice": 13.774,
+   "unitOfMeasure": "1 Hour",
+   "type": "Consumption",
+   "effectiveStartDate": "2026-10-01T00:00:00Z"
+  },
+  {
+   "armRegionName": "spaincentral",
+   "productName": "Virtual Machines NCldsxlRTX6kv6 Windows",
+   "meterName": "NC144ldsxlRTX6kv6 Spot",
+   "retailPrice": 2.545435,
+   "unitOfMeasure": "1 Hour",
+   "type": "Consumption",
+   "effectiveStartDate": "2026-11-01T00:00:00Z"
+  }
+ ]
+}

@@ -1,0 +1,108 @@
+{
+ "about": "Every number quoted in the Results of README.md and README-CN.md, with its source. Arithmetic values are computed from the documented inputs, and frame_budget.py reproduces them; nothing here was measured on Azure.",
+ "frame_budget": {
+  "ms_per_second": 1000,
+  "target_fps": 30,
+  "budget_ms": 33.3,
+  "example_frame_ms": 40.0,
+  "example_fps": 25.0,
+  "over_budget_ms": 6.7,
+  "physics_dt_ms": 16.7,
+  "physics_steps_to_keep_up": 2.4,
+  "rtf_fixed_step_1_60": 0.42,
+  "rtf_fixed_step_1_30": 0.83,
+  "rtf_30_fps_gui_default": 0.5,
+  "gui_default_time_codes_per_second": 60,
+  "num_frames_default": 600,
+  "source": "https://github.com/isaac-sim/IsaacSim/blob/40316786340b3f034a229d9e12650df1ac0b68ab/source/standalone_examples/benchmarks/benchmark_robots_nova_carter_ros2.py (lines 36, 159, 241-242); https://docs.isaacsim.omniverse.nvidia.com/latest/sensors/isaacsim_sensors_multitick_rendering.html"
+ },
+ "sensor_load": {
+  "robots": 3,
+  "camera_images_per_robot": 8,
+  "width": 1920,
+  "height": 1200,
+  "pixels_per_image": 2304000,
+  "images_per_frame": 24,
+  "pixels_per_frame": 55296000,
+  "images_per_second_at_30_fps": 720,
+  "pixels_per_second_at_30_fps": 1658880000,
+  "lidars_per_robot": 3,
+  "lidar_scans_per_frame": 9,
+  "source": "https://docs.isaacsim.omniverse.nvidia.com/6.2.0/reference_material/benchmarks.html (ROS 2 Render & Publishing Speed: 4x Hawk stereo cameras, 8x render products at 1920x1200p each; 1x 3D LiDAR, 2x 2D LiDAR)"
+ },
+ "nvidia_ros2_render_publishing_fps": {
+  "isaac_sim_6_2": {
+   "server_rtx_pro_6000_bse_x1": 37.3,
+   "workstation_rtx_pro_6000_ubuntu": 48.08,
+   "server_lower_percent": 22,
+   "server_cpu": "2x Intel Xeon 6 6960P",
+   "page_updated": "2026-10-14",
+   "source": "https://docs.isaacsim.omniverse.nvidia.com/6.2.0/reference_material/benchmarks.html"
+  },
+  "isaac_sim_6_3": {
+   "server_rtx_pro_6000_bse_x1": 38.17,
+   "workstation_rtx_pro_6000_ubuntu": 46.69,
+   "server_lower_percent": 18,
+   "server_cpu": "2x Intel Xeon Platinum 8570",
+   "page_updated": "2026-12-18",
+   "note": "NVIDIA: 6.3 KPIs are not comparable with KPIs published for 6.2 and earlier",
+   "source": "https://docs.isaacsim.omniverse.nvidia.com/latest/reference_material/benchmarks.html"
+  },
+  "robots_in_benchmark": 1,
+  "four_full_sensor_robots_feasible_with_gpus": [
+   4,
+   8
+  ]
+ },
+ "gpu": {
+  "rtx_6000_ada": {
+   "fp32_tflops": 91.1,
+   "ray_tracing_tflops": 210.6,
+   "memory_gb": 48
+  },
+  "rtx_pro_6000_bse": {
+   "fp32_tflops": 120,
+   "fp32_ratio_to_ada": 1.32,
+   "ray_tracing_tflops": 355,
+   "ray_tracing_ratio_to_ada": 1.69,
+   "memory_gb": 96,
+   "rt_cores": 188,
+   "cuda_cores": 24064
+  },
+  "source": "https://www.nvidia.com/en-us/data-center/rtx-pro-6000-blackwell-server-edition/ and the RTX 6000 Ada product page, read 2026-12-11"
+ },
+ "ncv6": {
+  "nc144lds_xl": {
+   "gpus": 1,
+   "gpu_memory_gb": 96,
+   "vcpus": 144,
+   "memory_gib": 264
+  },
+  "nc72lds_xl": {
+   "gpu_fraction": 0.5,
+   "gpu_memory_gb": 48,
+   "vcpus": 72,
+   "memory_gib": 132
+  },
+  "host_cpu_all_core_turbo_ghz": 4.2,
+  "sizes_spaincentral": 9,
+  "sizes_southeastasia": 15,
+  "source": "https://learn.microsoft.com/en-us/azure/virtual-machines/sizes/gpu-accelerated/nc-rtxpro6000-bse-v6-series; evidence/ncv6_skus_20261218.json"
+ },
+ "price_usd_per_hour_linux_payg": {
+  "spaincentral": 7.15,
+  "southeastasia": 7.7
+ },
+ "threads": {
+  "handbook_threads_for_most_scenes": 16,
+  "standalone_python_default_threads": 16,
+  "source": "https://docs.isaacsim.omniverse.nvidia.com/latest/reference_material/sim_performance_optimization_handbook.html"
+ },
+ "utilization_examples": {
+  "gpu_utilization_percent": 40,
+  "one_thread_percent": 100,
+  "cores": 16,
+  "whole_machine_percent": 6.25,
+  "source": "https://docs.nvidia.com/deploy/nvidia-smi/index.html; arithmetic"
+ }
+}

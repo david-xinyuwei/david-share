@@ -1,0 +1,179 @@
+{
+ "query": "az vm list-skus --location <region> --size Standard_NC --all --query \"[?contains(name, 'RTXPRO6000BSE')]\"",
+ "read": "2026-12-18",
+ "scope": "one subscription; availability differs per subscription",
+ "regions": {
+  "spaincentral": [
+   {
+    "name": "Standard_NC144ds_xl_RTXPRO6000BSE_v6",
+    "vCPUs": 144,
+    "GPUs": 1,
+    "MemoryGB": 516.0,
+    "restrictions": 0
+   },
+   {
+    "name": "Standard_NC144lds_xl_RTXPRO6000BSE_v6",
+    "vCPUs": 144,
+    "GPUs": 1,
+    "MemoryGB": 264.0,
+    "restrictions": 0
+   },
+   {
+    "name": "Standard_NC24lds_xl_RTXPRO6000BSE_v6",
+    "vCPUs": 24,
+    "GPUs": 1,
+    "MemoryGB": 72.0,
+    "restrictions": 0
+   },
+   {
+    "name": "Standard_NC288ds_xl_RTXPRO6000BSE_v6",
+    "vCPUs": 288,
+    "GPUs": 2,
+    "MemoryGB": 1032.0,
+    "restrictions": 0
+   },
+   {
+    "name": "Standard_NC288lds_xl_RTXPRO6000BSE_v6",
+    "vCPUs": 288,
+    "GPUs": 2,
+    "MemoryGB": 516.0,
+    "restrictions": 0
+   },
+   {
+    "name": "Standard_NC36ds_xl_RTXPRO6000BSE_v6",
+    "vCPUs": 36,
+    "GPUs": 1,
+    "MemoryGB": 132.0,
+    "restrictions": 0
+   },
+   {
+    "name": "Standard_NC36lds_xl_RTXPRO6000BSE_v6",
+    "vCPUs": 36,
+    "GPUs": 1,
+    "MemoryGB": 72.0,
+    "restrictions": 0
+   },
+   {
+    "name": "Standard_NC72ds_xl_RTXPRO6000BSE_v6",
+    "vCPUs": 72,
+    "GPUs": 1,
+    "MemoryGB": 264.0,
+    "restrictions": 0
+   },
+   {
+    "name": "Standard_NC72lds_xl_RTXPRO6000BSE_v6",
+    "vCPUs": 72,
+    "GPUs": 1,
+    "MemoryGB": 132.0,
+    "restrictions": 0
+   }
+  ],
+  "southeastasia": [
+   {
+    "name": "Standard_NC128ds_xl_RTXPRO6000BSE_v6",
+    "vCPUs": 128,
+    "GPUs": 1,
+    "MemoryGB": 512.0,
+    "restrictions": 0
+   },
+   {
+    "name": "Standard_NC128lds_xl_RTXPRO6000BSE_v6",
+    "vCPUs": 128,
+    "GPUs": 1,
+    "MemoryGB": 256.0,
+    "restrictions": 0
+   },
+   {
+    "name": "Standard_NC144ds_xl_RTXPRO6000BSE_v6",
+    "vCPUs": 144,
+    "GPUs": 1,
+    "MemoryGB": 516.0,
+    "restrictions": 0
+   },
+   {
+    "name": "Standard_NC144lds_xl_RTXPRO6000BSE_v6",
+    "vCPUs": 144,
+    "GPUs": 1,
+    "MemoryGB": 264.0,
+    "restrictions": 0
+   },
+   {
+    "name": "Standard_NC24lds_xl_RTXPRO6000BSE_v6",
+    "vCPUs": 24,
+    "GPUs": 1,
+    "MemoryGB": 72.0,
+    "restrictions": 0
+   },
+   {
+    "name": "Standard_NC256ds_xl_RTXPRO6000BSE_v6",
+    "vCPUs": 256,
+    "GPUs": 2,
+    "MemoryGB": 1024.0,
+    "restrictions": 0
+   },
+   {
+    "name": "Standard_NC256lds_xl_RTXPRO6000BSE_v6",
+    "vCPUs": 256,
+    "GPUs": 2,
+    "MemoryGB": 512.0,
+    "restrictions": 0
+   },
+   {
+    "name": "Standard_NC288ds_xl_RTXPRO6000BSE_v6",
+    "vCPUs": 288,
+    "GPUs": 2,
+    "MemoryGB": 1032.0,
+    "restrictions": 0
+   },
+   {
+    "name": "Standard_NC288lds_xl_RTXPRO6000BSE_v6",
+    "vCPUs": 288,
+    "GPUs": 2,
+    "MemoryGB": 516.0,
+    "restrictions": 0
+   },
+   {
+    "name": "Standard_NC320ds_xl_RTXPRO6000BSE_v6",
+    "vCPUs": 320,
+    "GPUs": 2,
+    "MemoryGB": 1280.0,
+    "restrictions": 0
+   },
+   {
+    "name": "Standard_NC320lds_xl_RTXPRO6000BSE_v6",
+    "vCPUs": 320,
+    "GPUs": 2,
+    "MemoryGB": 640.0,
+    "restrictions": 0
+   },
+   {
+    "name": "Standard_NC36ds_xl_RTXPRO6000BSE_v6",
+    "vCPUs": 36,
+    "GPUs": 1,
+    "MemoryGB": 132.0,
+    "restrictions": 0
+   },
+   {
+    "name": "Standard_NC36lds_xl_RTXPRO6000BSE_v6",
+    "vCPUs": 36,
+    "GPUs": 1,
+    "MemoryGB": 72.0,
+    "restrictions": 0
+   },
+   {
+    "name": "Standard_NC72ds_xl_RTXPRO6000BSE_v6",
+    "vCPUs": 72,
+    "GPUs": 1,
+    "MemoryGB": 264.0,
+    "restrictions": 0
+   },
+   {
+    "name": "Standard_NC72lds_xl_RTXPRO6000BSE_v6",
+    "vCPUs": 72,
+    "GPUs": 1,
+    "MemoryGB": 132.0,
+    "restrictions": 0
+   }
+  ]
+ }
+}

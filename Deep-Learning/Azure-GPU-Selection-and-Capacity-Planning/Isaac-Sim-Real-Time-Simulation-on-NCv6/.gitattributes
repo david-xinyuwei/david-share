@@ -1,0 +1,2 @@
+# The repository root sends *.json to Git LFS; these small evidence files stay in Git, readable on GitHub.
+evidence/*.json !filter !diff !merge text eol=lf
