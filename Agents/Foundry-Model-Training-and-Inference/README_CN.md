@@ -872,7 +872,7 @@ python levers/run2/bench2_fallback.py stop runs/levers-2/run_fallback
 
    预期：`/nvme/run/pipeline.log` 以 `TRAIN_RC=0`、`MERGE_RC=0` 和 `PIPELINE_END` 结尾，`/nvme/run/merge_check.json` 里是 `"failures": []`。合并后的模型在 `/nvme/merged`：18 个 SafeTensors 分片，加上 Learn 列出的 7 个配置和分词器文件，共 55.6 GB。
 
-2. 把 `/nvme/merged` 注册为 Foundry 项目里的完整权重模型，基础模型是版本 7。下面是测试时用的命令：已登录的机器向 Foundry 申请上传地址，虚拟机用 AzCopy 把文件传过去，再由已登录的机器注册这个版本，所以虚拟机上不需要登录 Azure。在已登录的机器上进入本仓库，按第 1 步用 `az login` 登录；`byow/` 里的每个脚本都读下面这些变量：
+2. 把 `/nvme/merged` 注册为 Foundry 项目里的完整权重模型，基础模型是版本 7。下面是测试时用的命令：已登录的机器向 Foundry 申请上传地址，虚拟机用 AzCopy 把文件传过去，再由已登录的机器注册这个版本，所以虚拟机上不需要登录 Azure。在已登录的机器上进入本仓库，按[第 1 步“获取代码并登录”](#1-获取代码并登录)用 `az login` 登录；`byow/` 里的每个脚本都读下面这些变量：
 
    ```powershell
    $env:BYOW_SUBSCRIPTION = "<subscription ID>"; $env:BYOW_RESOURCE_GROUP = "<resource group of the Foundry account>"
@@ -919,7 +919,7 @@ python levers/run2/bench2_fallback.py stop runs/levers-2/run_fallback
 
    你得到的计数可能不同。每个部署一创建，Managed compute 就开始按 GPU 计费：每块 H100 每小时 7.91 美元，这里是两块。注册后太快发出的部署会失败，错误码 `ByowSnapshotMaterializationFailed`（“has no usable reserved hash reference”），测试时注册后 23 秒发出的那个就是这样；脚本随后每 10 分钟重试一次，和 Learn 排错表的建议一致。`python byow/deploy_compare.py status` 显示当前进度。
 
-4. 用 `python examples/chat.py <chat URL> byow-merged "<question>"` 调用，和第 6 步一样。
+4. 用 `python examples/chat.py <chat URL> byow-merged "<question>"` 调用，和[第 6 步“在你的代码里调用”](#6-在你的代码里调用)一样。
 
 5. 删除这两个部署，然后释放或删除虚拟机：
 

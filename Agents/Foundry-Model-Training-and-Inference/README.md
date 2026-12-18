@@ -872,7 +872,7 @@ This repeats [result 7](#result-7-an-adapter-trained-on-our-own-gpu-deploys-afte
 
    Expected: `/nvme/run/pipeline.log` ends with `TRAIN_RC=0`, `MERGE_RC=0` and `PIPELINE_END`, and `/nvme/run/merge_check.json` has `"failures": []`. The merged model is in `/nvme/merged`: 18 SafeTensors shards and the 7 configuration and tokenizer files that Learn lists, 55.6 GB.
 
-2. Register `/nvme/merged` as a full-weight model of your Foundry project, on base model version 7, with the commands of the run: the signed-in machine asks Foundry for an upload location, the VM copies the files there with AzCopy, and the signed-in machine registers the version, so the VM needs no Azure sign-in. On the signed-in machine, in this repository and signed in with `az login` as in step 1; every script in `byow/` reads these variables:
+2. Register `/nvme/merged` as a full-weight model of your Foundry project, on base model version 7, with the commands of the run: the signed-in machine asks Foundry for an upload location, the VM copies the files there with AzCopy, and the signed-in machine registers the version, so the VM needs no Azure sign-in. On the signed-in machine, in this repository and signed in with `az login` as in [step 1, Get the code and sign in](#1-get-the-code-and-sign-in); every script in `byow/` reads these variables:
 
    ```powershell
    $env:BYOW_SUBSCRIPTION = "<subscription ID>"; $env:BYOW_RESOURCE_GROUP = "<resource group of the Foundry account>"
@@ -919,7 +919,7 @@ This repeats [result 7](#result-7-an-adapter-trained-on-our-own-gpu-deploys-afte
 
    Your counts can differ. The GPU charge of Managed compute starts with each deployment: 7.91 USD per hour for each H100, two of them here. A deployment sent too soon after the registration fails with `ByowSnapshotMaterializationFailed` ("has no usable reserved hash reference"), as one sent 23 seconds after registration did in the run; the script then retries every 10 minutes, as Learn's troubleshooting table advises. `python byow/deploy_compare.py status` prints where it is.
 
-4. Call it with `python examples/chat.py <chat URL> byow-merged "<question>"`, as in step 6.
+4. Call it with `python examples/chat.py <chat URL> byow-merged "<question>"`, as in [step 6, Call it from your code](#6-call-it-from-your-code).
 
 5. Delete both deployments, then deallocate or delete the VM:
 
