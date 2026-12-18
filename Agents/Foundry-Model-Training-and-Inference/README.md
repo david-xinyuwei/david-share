@@ -4,7 +4,7 @@
 [![Training](https://img.shields.io/badge/training-Managed%20Training%20%2B%20Programmed%20Training%20%C2%B7%20SFT-0078D4)](#managed-training-and-programmed-training)
 [![Serving](https://img.shields.io/badge/serving-Managed%20compute%20%C2%B7%20LoRA%20adapters%20(preview)-0078D4)](#results)
 [![Deploy](https://img.shields.io/badge/deploy-Bicep%20%2B%20Python-0078D4)](#steps)
-[![Offline tests](https://img.shields.io/badge/offline%20tests-53%20unittest-0078D4)](docs/TESTING.md)
+[![Offline tests](https://img.shields.io/badge/offline%20tests-54%20unittest-0078D4)](docs/TESTING.md)
 
 Author: Xinyu Wei · [中文](README_CN.md)
 
@@ -264,7 +264,7 @@ What to look at:
 - **One deployment per merged model.** A merged model is a model of its own: it occupies its own GPU, 7.91 USD per hour for this one H100, with or without requests. Adapters A and B share the GPUs of one target deployment, up to 8 per target. The adapter trained here cannot share a target unmerged: sent as an adapter deployment to a running LoRA target of the same base model version, it was refused with HTTP 400 `Base model not found.`; Learn says this preview does not take adapters of your own.
 - **Two things to avoid.** Register with the request body of `azd ai models create`: the Python call `project.beta.models.create(..., base_model=...)` of `azure-ai-projects` 2.12.1 registered a version without its base model, and the deployment of that version was refused with HTTP 400. And wait about 10 minutes after registration before you deploy: a request sent 23 seconds after registration failed after 155 seconds with `ByowSnapshotMaterializationFailed`, and that deployment name stayed blocked for 6.5 minutes. Details: [Observations that differ from the documentation](docs/TESTING.md#observations-that-differ-from-the-documentation-or-have-no-known-cause).
 
-The scripts that trained and merged the adapter are in [`byow/`](byow/), with their results, and the steps under [Optional: deploy an adapter you trained yourself](#optional-deploy-an-adapter-you-trained-yourself-bring-your-own-weights). Method, setup and limits: [An adapter trained outside Foundry](docs/RESULTS.md#an-adapter-trained-outside-foundry-bring-your-own-weights).
+The scripts that trained, merged, uploaded, registered, deployed and compared are in [`byow/`](byow/), with the results of the virtual machine, and the steps under [Optional: deploy an adapter you trained yourself](#optional-deploy-an-adapter-you-trained-yourself-bring-your-own-weights). Method, setup and limits: [An adapter trained outside Foundry](docs/RESULTS.md#an-adapter-trained-outside-foundry-bring-your-own-weights).
 
 ### How the cost is calculated
 
@@ -467,7 +467,7 @@ python -m unittest discover -s tests
 The last command runs the offline tests. It needs no Azure access and ends with:
 
 ```text
-Ran 53 tests in <n>s
+Ran 54 tests in <n>s
 
 OK
 ```
@@ -872,30 +872,84 @@ This repeats [result 7](#result-7-an-adapter-trained-on-our-own-gpu-deploys-afte
 
    Expected: `/nvme/run/pipeline.log` ends with `TRAIN_RC=0`, `MERGE_RC=0` and `PIPELINE_END`, and `/nvme/run/merge_check.json` has `"failures": []`. The merged model is in `/nvme/merged`: 18 SafeTensors shards and the 7 configuration and tokenizer files that Learn lists, 55.6 GB.
 
-2. Register `/nvme/merged` as a full-weight model of your Foundry project, on base model version 7. Learn's command, run where the files are and where you are signed in:
+2. Register `/nvme/merged` as a full-weight model of your Foundry project, on base model version 7, with the commands of the run: the signed-in machine asks Foundry for an upload location, the VM copies the files there with AzCopy, and the signed-in machine registers the version, so the VM needs no Azure sign-in. On the signed-in machine, in this repository and signed in with `az login` as in step 1; every script in `byow/` reads these variables:
+
+   ```powershell
+   $env:BYOW_SUBSCRIPTION = "<subscription ID>"; $env:BYOW_RESOURCE_GROUP = "<resource group of the Foundry account>"
+   $env:BYOW_ACCOUNT = "<Foundry account>"; $env:BYOW_PROJECT = "<project>"; $env:BYOW_MODEL = "<model name>"
+   python -m pip install azure-ai-projects==2.12.1 azure-identity==1.27.1
+   python byow/register.py start $env:BYOW_MODEL 1
+   Get-Content -LiteralPath "$HOME\.byow\sas_$($env:BYOW_MODEL)_v1.txt" -Raw | ssh <user>@<VM> 'umask 077; tr -d "\r\n" > /nvme/run/sas.txt'
+   Remove-Item -LiteralPath "$HOME\.byow\sas_$($env:BYOW_MODEL)_v1.txt"
+   ```
+
+   Expected: `PENDING_UPLOAD name=<model name> version=1 id=<id> blob=<upload location without its key>`. The file under `$HOME\.byow` holds the upload location with its write key (a SAS), so it is deleted as soon as the VM has it; `tr` removes the Windows line ending, which made the run's first AzCopy call fail. The records of these scripts go to `runs/byow` in this repository, or to `BYOW_RUN_DIR`; `BYOW_SECRET_DIR` moves the key file elsewhere. Then on the VM, in the copy of this repository, install AzCopy as the run did and copy the merged model:
 
    ```bash
-   azd ai models create --name <model name> --version 1 \
-     --base-model "azureml://registries/azure-huggingface/models/qwen--qwen3.8-27b/versions/7" \
-     --weight-type FullWeight --source /nvme/merged
+   mkdir -p /nvme/tools /nvme/cache/tmp && cd /nvme/cache/tmp
+   curl -fsSL https://aka.ms/downloadazcopy-v10-linux -o azcopy.tgz && mkdir -p azcopy_x && tar -xzf azcopy.tgz -C azcopy_x
+   cp "$(find azcopy_x -type f -name azcopy | head -1)" /nvme/tools/azcopy && cd -
+   bash byow/upload.sh /nvme/run/sas.txt /nvme/merged /nvme/run/upload_merged.log
    ```
 
-   The run of 18 December 2026 did not use this command: the VM had no Azure sign-in, so the signed-in machine requested the upload location, the VM copied the files with AzCopy, and the signed-in machine registered the version with the request body that `azd ai models create` sends. Expected: the model's validation status is `validated` or `validated_with_warnings`. Do not register through `project.beta.models.create(..., base_model=...)` of `azure-ai-projects` 2.12.1: the version it registered had no base model, and its deployment was refused with HTTP 400 `Custom model '<name>' does not have base model information`.
+   Expected: `/nvme/run/pipeline.log` ends with `UPLOAD_RC=0`, and `/nvme/run/sas.txt` is gone. Back on the signed-in machine:
 
-3. Wait about 10 minutes, then deploy the model with a template of the base model. A deployment sent 23 seconds after registration failed after 155 seconds with `ByowSnapshotMaterializationFailed` ("has no usable reserved hash reference"); Learn's troubleshooting table says to wait and retry. The run sent this request body to `PUT .../accounts/<account>/managedComputeDeployments/<deployment>?api-version=2026-11-01` from Python:
-
-   ```json
-   {"sku": {"name": "GlobalManagedCompute", "capacity": 1},
-    "properties": {"model": "azureai://accounts/<account>/projects/<project>/models/<model name>/versions/1",
-                   "deploymentTemplate": "azureml://registries/azure-huggingface/deploymenttemplates/qwen--qwen3-8-27b--256k-nvidia-h100/labels/latest",
-                   "acceleratorType": "H100_80GB", "versionUpgradeOption": "OnceNewDefaultVersionAvailable"}}
+   ```powershell
+   python byow/register.py commit $env:BYOW_MODEL 1 FullWeight
    ```
 
-   Expected: `Creating`, then `Succeeded` after about 26 minutes (26.4 in the run). The GPU charge of Managed compute starts here: 7.91 USD per hour for the one H100.
+   Expected: `REGISTERED` and the record of the new model version; its `artifactProfile.baseModelValidation.status` is `validated` or `validated_with_warnings` (the run's record is in [RESULTS.md](docs/RESULTS.md#an-adapter-trained-outside-foundry-bring-your-own-weights)). `register.py` sends the request body of `azd ai models create`. Learn's single command for the same three calls, `azd ai models create --name <model name> --version 1 --base-model "azureml://registries/azure-huggingface/models/qwen--qwen3.8-27b/versions/7" --weight-type FullWeight --source /nvme/merged`, runs where the files are and needs an Azure sign-in there; the run did not use it. Do not register through `project.beta.models.create(..., base_model=...)` of `azure-ai-projects` 2.12.1: the version it registered had no base model, and its deployment was refused with HTTP 400 `Custom model '<name>' does not have base model information`.
 
-4. Call it with `python examples/chat.py <chat URL> <deployment> "<question>"`, as in step 6.
+3. Wait about 10 minutes after the registration, then deploy the model, deploy the catalog model next to it as the control, and compare the two on the 50 validation rows:
 
-5. Remove the deployment in the portal or with `DELETE` on the same URL, then deallocate or delete the VM.
+   ```powershell
+   python byow/deploy_compare.py run
+   ```
+
+   It creates `byow-merged` (your model; `BYOW_DEPLOYMENT` gives it another name, `BYOW_MODEL_VERSION` another version than 1) and `base-qwen38-v7` (the catalog's version 7) on the 1 × H100 template, waits until each answers, sends the 50 rows to each and writes `eval_byow-merged.json` and `eval_base-qwen38-v7.json`. The lines of `runs/byow/mc_run.log` that matter, with the run's values:
+
+   ```text
+   byow-merged: create HTTP 201
+   byow-merged: Succeeded
+   byow-merged: HTTP 200 2 s after Succeeded, served model qwen--qwen3.8-27b
+   byow-merged: {"rows": 50, "answered": 50, "correctByLastNumber": 44, "meanCompletionTokens": 121.1, "cutAtTokenLimit": 0, "withMarker": 50, "withTrainedEnding": 50}
+   base-qwen38-v7: {"rows": 50, "answered": 50, "correctByLastNumber": 39, "meanCompletionTokens": 311.2, "cutAtTokenLimit": 2, "withMarker": 0, "withTrainedEnding": 0}
+   HELD: both deployments stay up; byow/delete_deployments.py deletes them
+   ```
+
+   Your counts can differ. The GPU charge of Managed compute starts with each deployment: 7.91 USD per hour for each H100, two of them here. A deployment sent too soon after the registration fails with `ByowSnapshotMaterializationFailed` ("has no usable reserved hash reference"), as one sent 23 seconds after registration did in the run; the script then retries every 10 minutes, as Learn's troubleshooting table advises. `python byow/deploy_compare.py status` prints where it is.
+
+4. Call it with `python examples/chat.py <chat URL> byow-merged "<question>"`, as in step 6.
+
+5. Delete both deployments, then deallocate or delete the VM:
+
+   ```powershell
+   python byow/delete_deployments.py
+   ```
+
+   Expected: `cleanup PASS` in `runs/byow/mc_cleanup.log`. It deletes only once `mc_run.log` has the `HELD` line; if the run stopped before that, delete the deployments in the portal (Models, Deployments). The model versions stay in the project.
+
+6. Optional, the unmerged adapter of result 7: register the adapter's own files as a `LoRA` model version and ask for an adapter deployment of it. On the VM, put the two adapter files in a folder of their own, as the run did:
+
+   ```bash
+   mkdir -p /nvme/adapter_upload && cp /nvme/adapter/adapter_config.json /nvme/adapter/adapter_model.safetensors /nvme/adapter_upload/
+   ```
+
+   Register it with the commands of step 2, with `$env:BYOW_ADAPTER_MODEL = "<adapter model name>"` in place of `$env:BYOW_MODEL`, `/nvme/adapter_upload` as the folder that `upload.sh` copies, and this commit (`BYOW_ADAPTER_VERSION` when the version is not 1):
+
+   ```powershell
+   python byow/register.py commit $env:BYOW_ADAPTER_MODEL 1 LoRA lora_rank=32 lora_alpha=32 lora_target_modules=q_proj,k_proj,v_proj,o_proj,gate_proj,up_proj,down_proj lora_dropout=0
+   python byow/try_unmerged_adapter.py
+   ```
+
+   `try_unmerged_adapter.py` creates a LoRA target deployment of version 7 (2 × H100, 15.82 USD per hour), asks for the adapter deployment once the target answers, and deletes both at the end, also after a failure. The lines of `runs/byow/lora_run.log` that matter, with the run's values:
+
+   ```text
+   extlora-lora-target: HTTP 200 3 s after Succeeded, served model qwen--qwen3.8-27b
+   extlora-lora-target-ext: create HTTP 400 {"error": {"code": "BadRequest", "message": "Base model not found."}}
+   OUTCOME ADAPTER_REFUSED; deleting the test deployments
+   CLEANUP PASS: {"extlora-lora-target": true}; left []
+   ```
 
 ### 7. Remove it
 

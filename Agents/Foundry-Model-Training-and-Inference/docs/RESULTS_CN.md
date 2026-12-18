@@ -454,6 +454,8 @@ LoRA 模板和结果 1 到 4 一样是 2 × H100、模型版本 3。一次一个
 
 **问题。** 从 2026 年 12 月 16 日起，Microsoft Learn 有了 Bring your own weights（预览）的文档：从 Managed compute 目录里的模型微调出的权重，以完整的 SafeTensors 文件上传，在 Managed compute 上用那个目录模型的部署模板部署。在 Foundry 之外训练的适配器，要先合并进它的基础模型（[Bring your own weights to managed compute](https://learn.microsoft.com/en-us/azure/foundry/concepts/custom-weights-managed-compute)）。对一个在我们自己的 GPU 上训练的 LoRA 适配器，这条路走不走得通？合并后的模型，回答是不是和用同样设置、在 Programmed Training 里训练的适配器 B 一样？不合并，适配器能不能直接部署？
 
+<img src="../images/test-topology-byow-zh.png" width="900" alt="结果 7 的测试拓扑。Spain Central 的一台 GPU 虚拟机（Standard_NC40ads_H100_v5，一块 H100 NVL；Linux，Python 3.12.3，PyTorch 2.16.0，PEFT 0.22.0）训练并合并适配器，再用 AzCopy 经 HTTPS 把合并后的模型传到 East US 2 一个 Foundry 项目给出的上传地址，这个项目在另一个订阅里，写入密钥来自测试客户端。项目里有两个模型版本：合并后的模型注册为 FullWeight，适配器注册为 LoRA，基础模型都是版本 7；注册时 Foundry 把合并后的模型与版本 7 比对，结果是 validated_with_warnings。Global managed compute 用 1 × H100 模板部署合并后的模型，以及作为对照的目录版本 7；未合并适配器的 LoRA 目标部署（2 × H100）能回答，适配器部署请求返回 HTTP 400。GPU 实际所在区域没有确定。测试客户端是 Japan East 的一台 Windows 虚拟机，Python 3.13，用 Azure CLI 登录，负责注册、部署和发送 50 行数据。依次是：训练，56 个优化步，用时 7.4 分钟；合并，77 秒；上传，55.6 GB 用时 14 秒；注册，17.6 秒后可见；部署，注册后 610 秒发出，26.4 分钟后 Succeeded；对比，结尾与训练数据一致的回答 50 行对 0 行。第 1 到 3 步在虚拟机上计时，第 4 到 6 步在测试客户端上计时。">
+
 **在哪里运行。**
 
 | 环节 | 在哪里 | 软件 |
@@ -468,10 +470,10 @@ LoRA 模板和结果 1 到 4 一样是 2 × H100、模型版本 3。一次一个
 - **基础权重和数据。** Hugging Face 上提交 `37561816e66b5b9153b1b64c10968c18c1e6f4a0` 的 `Qwen/Qwen3.8-27B`，27,781,427,952 个 BF16 参数，分在 18 个分片文件里。目录里模型版本 7 的记录写的是同一个 Hugging Face 模型，但没有写提交号，所以两者文件是否完全相同没有核对；注册时 Foundry 与版本 7 的比对，权重结构和分词器都通过了（见下文）。数据是本仓库固定的两个 GSM8K 文件。
 - **训练。** 用适配器 B 的设置：LoRA rank 32，alpha 32，不用 dropout，作用在语言模型的 q、k、v、o、gate、up 和 down 投影上（256 个权重矩阵，159,383,552 个可训练参数）；batch size 16，2 个 epoch，即 56 个优化步；学习率从 0.0001 线性降到零；AdamW，betas 为 0.9 和 0.95；种子 42；只对回答部分的 token 计算损失。每行数据用模型自带的对话模板、`enable_thinking=False` 渲染。适配器 B 用的是 cookbook 的渲染器，所以两次训练打分的 token 序列略有不同，验证数据上分别是 6,176 和 6,170 个回答 token：两者的损失值很接近，但不完全在同一个尺度上。
 - **合并。** 对 256 个权重中的每一个，用 FP32 算出更新量 alpha ÷ rank × B × A，加到基础模型里同名的张量上，以 BF16 存回基础模型自己的分片文件。其余张量和所有配置、分词器文件保持原样。分片旁边只保留 Learn 为检查点列出的文件；对话模板文件、处理器配置、README 和许可证文件都不放。检查在上传之前完成。
-- **注册。** 合并后的目录注册为项目里的 `FullWeight` 模型版本，基础模型 `azureml://registries/azure-huggingface/models/qwen--qwen3.8-27b/versions/7`，用的是 `azd ai models create` 的三个调用：申请上传地址，用 AzCopy 复制文件，再用带 `derivedModelInformation.baseModel` 的请求体注册。虚拟机上没有 Azure 登录，所以第一和第三个调用由已登录的测试客户端发出，复制由虚拟机完成。
+- **注册。** 合并后的目录注册为项目里的 `FullWeight` 模型版本，基础模型 `azureml://registries/azure-huggingface/models/qwen--qwen3.8-27b/versions/7`，用的是 `azd ai models create` 的三个调用：申请上传地址，用 AzCopy 复制文件，再用带 `derivedModelInformation.baseModel` 的请求体注册。虚拟机上没有 Azure 登录，所以第一和第三个调用由已登录的测试客户端发出，复制由虚拟机完成。测试客户端的两个调用由 [`byow/register.py`](../byow/register.py) 发出，复制由 [`byow/upload.sh`](../byow/upload.sh) 完成；命令见 README 的可选步骤。
 - **部署和对照。** 这个模型版本部署在 1 × H100 模板上，`versionUpgradeOption` 为 `OnceNewDefaultVersionAvailable`。对照组是目录里的版本 7，用同一个模板，在合并后的模型能回答之后创建。
-- **未合并的适配器。** 合并之前的适配器文件，以 `LoRA` 模型版本注册，基础模型相同，带上适配器的 LoRA 设置。先在 LoRA 模板上创建版本 7 的目标部署；它回答了一次对话调用之后，为这个版本发出一个适配器部署请求，挂到这个目标上，请求和 `infra/foundry.py` 为适配器 A、B 发出的相同。
-- **对比。** 用适配器各节的方法，同样 50 行：system 和 user 两轮，`temperature` 0，`reasoning_effort` `"none"`，`max_tokens` 800，每次 4 个请求；先合并后的模型，再目录模型。用 [TESTING_CN.md](TESTING_CN.md#回答怎么判分) 的自动判分；训练数据的结尾是回答以 `#### <数字>!!!` 结束。
+- **未合并的适配器。** 合并之前的适配器文件，以 `LoRA` 模型版本注册，基础模型相同，带上适配器的 LoRA 设置。先在 LoRA 模板上创建版本 7 的目标部署；它回答了一次对话调用之后，为这个版本发出一个适配器部署请求，挂到这个目标上，请求和 `infra/foundry.py` 为适配器 A、B 发出的相同。这些请求由 [`byow/try_unmerged_adapter.py`](../byow/try_unmerged_adapter.py) 发出，它最后删除了目标部署。
+- **对比。** 用适配器各节的方法，同样 50 行：system 和 user 两轮，`temperature` 0，`reasoning_effort` `"none"`，`max_tokens` 800，每次 4 个请求；先合并后的模型，再目录模型。用 [TESTING_CN.md](TESTING_CN.md#回答怎么判分) 的自动判分；训练数据的结尾是回答以 `#### <数字>!!!` 结束。两个部署由 [`byow/deploy_compare.py`](../byow/deploy_compare.py) 创建，数据也由它发送。
 
 | 步骤，2026 年 12 月 18 日 | 实测 |
 |---|---|
@@ -484,6 +486,27 @@ LoRA 模板和结果 1 到 4 一样是 2 × H100、模型版本 3。一次一个
 | 第一次部署请求 | 注册后 23 秒发出；被接受 155 秒后变成 `Failed`。活动日志给出的原因是 `ByowSnapshotMaterializationFailed`，“has no usable reserved hash reference”。之后 6.5 分钟内用这个名称发出的 11 个创建请求都返回 HTTP 409 |
 | 第二次部署请求 | 注册后 610 秒用新名称发出；26.4 分钟后 `Succeeded`。2 秒后的第一次对话调用返回 HTTP 200，`model` 为 `qwen--qwen3.8-27b` |
 | 未合并的适配器 | 注册为 `LoRA`，发出请求 17.4 秒后能读到；类别 `DataOnly`，记录里没有与基础模型的比对。它的 LoRA 目标部署在请求发出 22.5 分钟后 `Succeeded`，3 秒后能回答。适配器部署请求被 HTTP 400 拒绝，消息是 `Base model not found.`，而这个版本的记录里写着基础模型是版本 7 |
+
+注册后 Foundry 给合并版本的记录里 `artifactProfile` 这一部分，即 `register.py commit` 打印的原文，省略了两个内容哈希、时间，以及这条发现的 message 和 remediation；上表和下面第一点引用了这两句：
+
+```json
+"artifactProfile": {
+  "category": "DataOnly",
+  "signals": [],
+  "baseModelValidation": {
+    "selectedBase": "azureml://registries/azure-huggingface/models/qwen--qwen3.8-27b/versions/7",
+    "resolvedBase": "azureml://registries/azure-huggingface/models/qwen--qwen3.8-27b/versions/7",
+    "ruleset": "byow-full-claimed-base-min-v1",
+    "parserVersion": "byow-artifact-parser-v1",
+    "status": "validated_with_warnings",
+    "checks": {"package": "pass", "configuration": "warning",
+               "weightStructure": "pass", "tokenizer": "pass"},
+    "findings": [
+      {"code": "GenericArchitectureRules", "kind": "warning", "subject": "config.json:model_type"}
+    ]
+  }
+}
+```
 
 | 在 50 行验证数据上测得，两边都用 1 × H100 模板 | 目录模型，版本 7 | 合并后的模型：我们的适配器合并进版本 7 |
 |---|---|---|

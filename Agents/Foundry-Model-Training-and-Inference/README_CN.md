@@ -4,7 +4,7 @@
 [![训练](https://img.shields.io/badge/%E8%AE%AD%E7%BB%83-Managed%20Training%20%2B%20Programmed%20Training%20%C2%B7%20SFT-0078D4)](#managed-training-和-programmed-training)
 [![推理](https://img.shields.io/badge/%E6%8E%A8%E7%90%86-Managed%20compute%20%C2%B7%20LoRA%20%E9%80%82%E9%85%8D%E5%99%A8%EF%BC%88%E9%A2%84%E8%A7%88%EF%BC%89-0078D4)](#实现效果)
 [![部署](https://img.shields.io/badge/%E9%83%A8%E7%BD%B2-Bicep%20%2B%20Python-0078D4)](#操作步骤)
-[![离线测试](https://img.shields.io/badge/%E7%A6%BB%E7%BA%BF%E6%B5%8B%E8%AF%95-53%20%E9%A1%B9%20unittest-0078D4)](docs/TESTING_CN.md)
+[![离线测试](https://img.shields.io/badge/%E7%A6%BB%E7%BA%BF%E6%B5%8B%E8%AF%95-54%20%E9%A1%B9%20unittest-0078D4)](docs/TESTING_CN.md)
 
 作者：魏新宇 · [English](README.md)
 
@@ -264,7 +264,7 @@ He has 24-12=<<24-12=12>>12 light bulbs left.
 - **每个合并后的模型各占一个部署。** 合并后的模型是一个独立的模型：它占用自己的 GPU，这一块 H100 每小时 7.91 美元，有没有请求都一样。适配器 A 和 B 共用一个目标部署的 GPU，每个目标最多 8 个。这里训练的适配器不合并就不能共用目标部署：作为适配器挂到同一基础模型版本、正在运行的 LoRA 目标部署上，请求被 HTTP 400 拒绝，消息是 `Base model not found.`；Learn 说这次预览不接受自己导入的适配器。
 - **两件要避免的事。** 用 `azd ai models create` 的请求体注册：`azure-ai-projects` 2.12.1 的 Python 调用 `project.beta.models.create(..., base_model=...)` 注册出的版本没有基础模型，这个版本的部署被 HTTP 400 拒绝。注册后等大约 10 分钟再部署：注册后 23 秒发出的请求，155 秒后失败，错误码 `ByowSnapshotMaterializationFailed`，之后那个部署名称被占住了 6.5 分钟。详见[与文档不一致的现象](docs/TESTING_CN.md#与文档不一致或原因不明的现象)。
 
-训练和合并适配器的脚本在 [`byow/`](byow/)，结果文件也在那里；步骤见[可选：部署自己训练的适配器](#可选部署自己训练的适配器bring-your-own-weights)。方法、环境和局限见[在 Foundry 之外训练的适配器](docs/RESULTS_CN.md#在-foundry-之外训练的适配器bring-your-own-weights)。
+训练、合并、上传、注册、部署和对比用的脚本都在 [`byow/`](byow/)，虚拟机写出的结果文件也在那里；步骤见[可选：部署自己训练的适配器](#可选部署自己训练的适配器bring-your-own-weights)。方法、环境和局限见[在 Foundry 之外训练的适配器](docs/RESULTS_CN.md#在-foundry-之外训练的适配器bring-your-own-weights)。
 
 ### 费用怎么算
 
@@ -467,7 +467,7 @@ python -m unittest discover -s tests
 最后一条命令运行离线测试，不需要访问 Azure，结尾是：
 
 ```text
-Ran 53 tests in <n>s
+Ran 54 tests in <n>s
 
 OK
 ```
@@ -872,30 +872,84 @@ python levers/run2/bench2_fallback.py stop runs/levers-2/run_fallback
 
    预期：`/nvme/run/pipeline.log` 以 `TRAIN_RC=0`、`MERGE_RC=0` 和 `PIPELINE_END` 结尾，`/nvme/run/merge_check.json` 里是 `"failures": []`。合并后的模型在 `/nvme/merged`：18 个 SafeTensors 分片，加上 Learn 列出的 7 个配置和分词器文件，共 55.6 GB。
 
-2. 把 `/nvme/merged` 注册为 Foundry 项目里的完整权重模型，基础模型是版本 7。Learn 给的命令，要在文件所在、并且已登录的机器上运行：
+2. 把 `/nvme/merged` 注册为 Foundry 项目里的完整权重模型，基础模型是版本 7。下面是测试时用的命令：已登录的机器向 Foundry 申请上传地址，虚拟机用 AzCopy 把文件传过去，再由已登录的机器注册这个版本，所以虚拟机上不需要登录 Azure。在已登录的机器上进入本仓库，按第 1 步用 `az login` 登录；`byow/` 里的每个脚本都读下面这些变量：
+
+   ```powershell
+   $env:BYOW_SUBSCRIPTION = "<subscription ID>"; $env:BYOW_RESOURCE_GROUP = "<resource group of the Foundry account>"
+   $env:BYOW_ACCOUNT = "<Foundry account>"; $env:BYOW_PROJECT = "<project>"; $env:BYOW_MODEL = "<model name>"
+   python -m pip install azure-ai-projects==2.12.1 azure-identity==1.27.1
+   python byow/register.py start $env:BYOW_MODEL 1
+   Get-Content -LiteralPath "$HOME\.byow\sas_$($env:BYOW_MODEL)_v1.txt" -Raw | ssh <user>@<VM> 'umask 077; tr -d "\r\n" > /nvme/run/sas.txt'
+   Remove-Item -LiteralPath "$HOME\.byow\sas_$($env:BYOW_MODEL)_v1.txt"
+   ```
+
+   预期：`PENDING_UPLOAD name=<model name> version=1 id=<id> blob=<不含密钥的上传地址>`。`$HOME\.byow` 下的文件里是带写入密钥（SAS）的上传地址，虚拟机拿到后就删掉；`tr` 去掉 Windows 的换行符，测试时第一次调用 AzCopy 就是因为它失败的。这些脚本的记录写到本仓库的 `runs/byow`，或者 `BYOW_RUN_DIR` 指定的目录；密钥文件要放到别处，就设 `BYOW_SECRET_DIR`。然后在虚拟机上进入本仓库的副本，按测试时的做法安装 AzCopy，上传合并后的模型：
 
    ```bash
-   azd ai models create --name <model name> --version 1 \
-     --base-model "azureml://registries/azure-huggingface/models/qwen--qwen3.8-27b/versions/7" \
-     --weight-type FullWeight --source /nvme/merged
+   mkdir -p /nvme/tools /nvme/cache/tmp && cd /nvme/cache/tmp
+   curl -fsSL https://aka.ms/downloadazcopy-v10-linux -o azcopy.tgz && mkdir -p azcopy_x && tar -xzf azcopy.tgz -C azcopy_x
+   cp "$(find azcopy_x -type f -name azcopy | head -1)" /nvme/tools/azcopy && cd -
+   bash byow/upload.sh /nvme/run/sas.txt /nvme/merged /nvme/run/upload_merged.log
    ```
 
-   2026 年 12 月 18 日的测试没有用这条命令：虚拟机上没有 Azure 登录，所以由已登录的机器申请上传地址，虚拟机用 AzCopy 复制文件，再由已登录的机器按 `azd ai models create` 发送的请求体注册这个版本。预期：模型的校验状态是 `validated` 或 `validated_with_warnings`。不要用 `azure-ai-projects` 2.12.1 的 `project.beta.models.create(..., base_model=...)` 注册：它注册出的版本没有基础模型信息，部署请求被 HTTP 400 拒绝，消息是 `Custom model '<name>' does not have base model information`。
+   预期：`/nvme/run/pipeline.log` 以 `UPLOAD_RC=0` 结尾，`/nvme/run/sas.txt` 已被删除。回到已登录的机器：
 
-3. 等大约 10 分钟，再用基础模型的模板部署。注册后 23 秒发出的部署请求，155 秒后失败，错误码 `ByowSnapshotMaterializationFailed`（“has no usable reserved hash reference”）；Learn 的排错表要求等一会儿再重试。测试用 Python 把下面的请求体发到 `PUT .../accounts/<account>/managedComputeDeployments/<deployment>?api-version=2026-11-01`：
-
-   ```json
-   {"sku": {"name": "GlobalManagedCompute", "capacity": 1},
-    "properties": {"model": "azureai://accounts/<account>/projects/<project>/models/<model name>/versions/1",
-                   "deploymentTemplate": "azureml://registries/azure-huggingface/deploymenttemplates/qwen--qwen3-8-27b--256k-nvidia-h100/labels/latest",
-                   "acceleratorType": "H100_80GB", "versionUpgradeOption": "OnceNewDefaultVersionAvailable"}}
+   ```powershell
+   python byow/register.py commit $env:BYOW_MODEL 1 FullWeight
    ```
 
-   预期：先是 `Creating`，大约 26 分钟后（测试时 26.4 分钟） `Succeeded`。Managed compute 的 GPU 费用从这里开始：一块 H100 每小时 7.91 美元。
+   预期：输出 `REGISTERED` 和新模型版本的记录，其中 `artifactProfile.baseModelValidation.status` 是 `validated` 或 `validated_with_warnings`（测试时的记录见 [RESULTS_CN.md](docs/RESULTS_CN.md#在-foundry-之外训练的适配器bring-your-own-weights)）。`register.py` 发送的是 `azd ai models create` 的请求体。Learn 给的单条命令 `azd ai models create --name <model name> --version 1 --base-model "azureml://registries/azure-huggingface/models/qwen--qwen3.8-27b/versions/7" --weight-type FullWeight --source /nvme/merged` 做的是同样三步，要在文件所在的机器上运行，并且那台机器要登录 Azure；测试没有用它。不要用 `azure-ai-projects` 2.12.1 的 `project.beta.models.create(..., base_model=...)` 注册：它注册出的版本没有基础模型信息，部署请求被 HTTP 400 拒绝，消息是 `Custom model '<name>' does not have base model information`。
 
-4. 用 `python examples/chat.py <chat URL> <deployment> "<question>"` 调用，和第 6 步一样。
+3. 注册后等大约 10 分钟，再部署这个模型，同时部署目录里的原模型作为对照，在 50 行验证数据上对比两者：
 
-5. 在门户里删除这个部署，或者对同一个 URL 发 `DELETE`；然后释放或删除虚拟机。
+   ```powershell
+   python byow/deploy_compare.py run
+   ```
+
+   它在 1 × H100 模板上创建 `byow-merged`（你的模型；要换名字就设 `BYOW_DEPLOYMENT`，版本不是 1 就设 `BYOW_MODEL_VERSION`）和 `base-qwen38-v7`（目录里的版本 7），等两个都能回答后，把 50 行各发一遍，写出 `eval_byow-merged.json` 和 `eval_base-qwen38-v7.json`。`runs/byow/mc_run.log` 里要看的几行，数值是测试时的：
+
+   ```text
+   byow-merged: create HTTP 201
+   byow-merged: Succeeded
+   byow-merged: HTTP 200 2 s after Succeeded, served model qwen--qwen3.8-27b
+   byow-merged: {"rows": 50, "answered": 50, "correctByLastNumber": 44, "meanCompletionTokens": 121.1, "cutAtTokenLimit": 0, "withMarker": 50, "withTrainedEnding": 50}
+   base-qwen38-v7: {"rows": 50, "answered": 50, "correctByLastNumber": 39, "meanCompletionTokens": 311.2, "cutAtTokenLimit": 2, "withMarker": 0, "withTrainedEnding": 0}
+   HELD: both deployments stay up; byow/delete_deployments.py deletes them
+   ```
+
+   你得到的计数可能不同。每个部署一创建，Managed compute 就开始按 GPU 计费：每块 H100 每小时 7.91 美元，这里是两块。注册后太快发出的部署会失败，错误码 `ByowSnapshotMaterializationFailed`（“has no usable reserved hash reference”），测试时注册后 23 秒发出的那个就是这样；脚本随后每 10 分钟重试一次，和 Learn 排错表的建议一致。`python byow/deploy_compare.py status` 显示当前进度。
+
+4. 用 `python examples/chat.py <chat URL> byow-merged "<question>"` 调用，和第 6 步一样。
+
+5. 删除这两个部署，然后释放或删除虚拟机：
+
+   ```powershell
+   python byow/delete_deployments.py
+   ```
+
+   预期：`runs/byow/mc_cleanup.log` 里出现 `cleanup PASS`。它要等 `mc_run.log` 里有了 `HELD` 那一行才删除；如果运行在那之前就停了，请在门户里（Models，Deployments）删除部署。模型版本留在项目里。
+
+6. 可选，结果 7 里未合并的适配器：把适配器自己的文件注册为 `LoRA` 模型版本，再请求把它部署成适配器。先在虚拟机上，按测试时的做法把两个适配器文件放进单独的目录：
+
+   ```bash
+   mkdir -p /nvme/adapter_upload && cp /nvme/adapter/adapter_config.json /nvme/adapter/adapter_model.safetensors /nvme/adapter_upload/
+   ```
+
+   用第 2 步的命令注册它：把 `$env:BYOW_MODEL` 换成 `$env:BYOW_ADAPTER_MODEL = "<adapter model name>"`，`upload.sh` 上传的目录换成 `/nvme/adapter_upload`，提交时用下面的命令（版本不是 1 就设 `BYOW_ADAPTER_VERSION`）：
+
+   ```powershell
+   python byow/register.py commit $env:BYOW_ADAPTER_MODEL 1 LoRA lora_rank=32 lora_alpha=32 lora_target_modules=q_proj,k_proj,v_proj,o_proj,gate_proj,up_proj,down_proj lora_dropout=0
+   python byow/try_unmerged_adapter.py
+   ```
+
+   `try_unmerged_adapter.py` 创建版本 7 的 LoRA 目标部署（2 × H100，每小时 15.82 美元），等它能回答后请求适配器部署，最后把两个部署都删掉，中途失败也会删。`runs/byow/lora_run.log` 里要看的几行，数值是测试时的：
+
+   ```text
+   extlora-lora-target: HTTP 200 3 s after Succeeded, served model qwen--qwen3.8-27b
+   extlora-lora-target-ext: create HTTP 400 {"error": {"code": "BadRequest", "message": "Base model not found."}}
+   OUTCOME ADAPTER_REFUSED; deleting the test deployments
+   CLEANUP PASS: {"extlora-lora-target": true}; left []
+   ```
 
 ### 7. 删除
 

@@ -28,6 +28,11 @@
     "package": "Microsoft Azure architecture icons V25",
     "entry": "Azure_Public_Service_Icons/Icons/ai + machine learning/038470614-icon-service-Foundry-Models.svg",
     "sha256": "9c671f141cb0e19b62e004628183ed8711ad16ec3b2e56b14c3cd035d5fac711"
+   },
+   {
+    "package": "Microsoft Azure architecture icons V25",
+    "entry": "Azure_Public_Service_Icons/Icons/compute/10021-icon-service-Virtual-Machine.svg",
+    "sha256": "092d18ffadec9ec0e5af129186dc7bc2a80544011e55f965604ed4b13873e0fc"
    }
   ]
  },
@@ -102,6 +107,30 @@
    "language": "zh",
    "kind": "original explanatory diagram",
    "shows": "Test topology: test client, account endpoint, target deployment, and what each published number measures",
+   "made_with": "an HTML page rendered by headless Microsoft Edge; icons from the packages above"
+  },
+  {
+   "file": "images/test-topology-byow-en.png",
+   "sha256": "d4309e91a03216df6aee597c2d16c20815f3ed705a165560904d0964d0562cb7",
+   "pixels": [
+    2400,
+    1290
+   ],
+   "language": "en",
+   "kind": "original explanatory diagram",
+   "shows": "Result 7: the GPU virtual machine in Spain Central that trains, merges and uploads, the Foundry account and project in East US 2 with the upload location, the model versions and the check at registration, the Managed compute deployments (merged model, control, LoRA target of the unmerged adapter), the test client in Japan East, and the six steps in order with their measured times",
+   "made_with": "an HTML page rendered by headless Microsoft Edge; icons from the packages above"
+  },
+  {
+   "file": "images/test-topology-byow-zh.png",
+   "sha256": "405cae9dd8ed2f3e938b0200f867b1d2069ab395b702b6adaed19483ac74d673",
+   "pixels": [
+    2400,
+    1290
+   ],
+   "language": "zh",
+   "kind": "original explanatory diagram",
+   "shows": "Result 7: the GPU virtual machine in Spain Central that trains, merges and uploads, the Foundry account and project in East US 2 with the upload location, the model versions and the check at registration, the Managed compute deployments (merged model, control, LoRA target of the unmerged adapter), the test client in Japan East, and the six steps in order with their measured times",
    "made_with": "an HTML page rendered by headless Microsoft Edge; icons from the packages above"
   },
   {

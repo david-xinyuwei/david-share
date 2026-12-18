@@ -454,6 +454,8 @@ Limits: one run per comparison, on one day, in one region, from one test client 
 
 **Question.** Since 16 December 2026 Microsoft Learn documents Bring your own weights (preview): weights fine-tuned from a model of the Managed compute catalog are uploaded as full SafeTensors files and served on Managed compute with a deployment template of that catalog model. An adapter trained outside Foundry has to be merged into its base model first ([Bring your own weights to managed compute](https://learn.microsoft.com/en-us/azure/foundry/concepts/custom-weights-managed-compute)). Does that work for a LoRA adapter trained on a GPU of our own, and does the merged model answer like adapter B, which was trained with the same settings in Programmed Training? And can the adapter be deployed without merging?
 
+<img src="../images/test-topology-byow-en.png" width="900" alt="Test topology of result 7. A GPU virtual machine in Spain Central (Standard_NC40ads_H100_v5, one H100 NVL; Linux, Python 3.12.3, PyTorch 2.16.0, PEFT 0.22.0) trains and merges the adapter and uploads the merged model over HTTPS with AzCopy into the upload location of a Foundry project in East US 2, in another subscription, with the write key from the test client. The project holds the model versions, the merged model as FullWeight and the adapter as LoRA, both on base model version 7, and compares the merged model with version 7 at registration: validated_with_warnings. Global managed compute serves the merged model and, as the control, the catalog version 7 on the 1 × H100 template; the LoRA target of the unmerged adapter (2 × H100) answered, and the adapter request got HTTP 400. The region where the GPUs run was not established. The test client, a Windows virtual machine in Japan East with Python 3.13 and Azure CLI, registers, deploys and sends the 50 rows. In order: train, 56 optimizer steps in 7.4 minutes; merge, 77 seconds; upload, 55.6 GB in 14 seconds; register, listed after 17.6 seconds; deploy, sent 610 seconds after registration and Succeeded 26.4 minutes later; compare, 50 of 50 against 0 of 50 answers end like the training data. Steps 1 to 3 are timed on the virtual machine, 4 to 6 on the test client.">
+
 **Where it ran.**
 
 | Part | Where | Software |
@@ -468,10 +470,10 @@ Limits: one run per comparison, on one day, in one region, from one test client 
 - **Base weights and data.** `Qwen/Qwen3.8-27B` from Hugging Face at commit `37561816e66b5b9153b1b64c10968c18c1e6f4a0`, 27,781,427,952 BF16 parameters in 18 shard files. The catalog's record of model version 7 names the same Hugging Face model but no commit, so whether the files are identical was not checked; Foundry's comparison with version 7 at registration passed for the weight structure and the tokenizer (below). The data are the two pinned GSM8K files of this repository.
 - **Training.** The settings of adapter B: LoRA rank 32, alpha 32, no dropout, on the q, k, v, o, gate, up and down projections of the language model (256 weight matrices, 159,383,552 trainable parameters); batch size 16, 2 epochs, so 56 optimizer steps; learning rate 0.0001 falling linearly to zero; AdamW with betas 0.9 and 0.95; seed 42; loss on the answer tokens only. Each row is rendered with the model's own chat template and `enable_thinking=False`. Adapter B was rendered by the cookbook's renderer instead, so the two runs score slightly different token sequences, 6,176 against 6,170 answer tokens on the validation rows: their loss values are close but not on exactly the same scale.
 - **Merge.** For each of the 256 weights, the update alpha ÷ rank × B × A is computed in FP32, added to the base tensor of the same name and stored in BF16 in the base model's own shard file. Every other tensor and every configuration and tokenizer file stays as it was. Next to the shards only the files that Learn lists for a checkpoint are kept; the chat-template file, the processor configurations, README and licence are left out. The check runs before any upload.
-- **Registration.** The merged folder was registered as a `FullWeight` model version of the project, with base model `azureml://registries/azure-huggingface/models/qwen--qwen3.8-27b/versions/7`, by the three calls that `azd ai models create` makes: ask for an upload location, copy the files with AzCopy, register with a body that carries `derivedModelInformation.baseModel`. The virtual machine had no Azure sign-in, so the signed-in test client made the first and the third call and the virtual machine the copy.
+- **Registration.** The merged folder was registered as a `FullWeight` model version of the project, with base model `azureml://registries/azure-huggingface/models/qwen--qwen3.8-27b/versions/7`, by the three calls that `azd ai models create` makes: ask for an upload location, copy the files with AzCopy, register with a body that carries `derivedModelInformation.baseModel`. The virtual machine had no Azure sign-in, so the signed-in test client made the first and the third call and the virtual machine the copy. [`byow/register.py`](../byow/register.py) made the two calls of the test client and [`byow/upload.sh`](../byow/upload.sh) the copy; the commands are in the README's optional steps.
 - **Deployment and control.** The model version on the 1 × H100 template, `versionUpgradeOption` `OnceNewDefaultVersionAvailable`. As the control, the catalog's version 7 on the same template, created after the merged model had answered.
-- **Unmerged adapter.** The adapter's own files, before merging, registered as a `LoRA` model version on the same base model, with the adapter's LoRA settings. A target deployment of version 7 on the LoRA template; once it had answered a chat call, one adapter deployment request for that version on that target, the request that `infra/foundry.py` sends for adapters A and B.
-- **Comparison.** The method of the adapter sections on the same 50 rows: system and user turns, `temperature` 0, `reasoning_effort` `"none"`, `max_tokens` 800, 4 requests at a time; the merged model first, then the catalog model. Scored by the automatic score of [TESTING.md](TESTING.md#how-answers-are-scored); the trained ending is `#### <number>!!!` at the end of an answer.
+- **Unmerged adapter.** The adapter's own files, before merging, registered as a `LoRA` model version on the same base model, with the adapter's LoRA settings. A target deployment of version 7 on the LoRA template; once it had answered a chat call, one adapter deployment request for that version on that target, the request that `infra/foundry.py` sends for adapters A and B. [`byow/try_unmerged_adapter.py`](../byow/try_unmerged_adapter.py) sent these requests and deleted the target afterwards.
+- **Comparison.** The method of the adapter sections on the same 50 rows: system and user turns, `temperature` 0, `reasoning_effort` `"none"`, `max_tokens` 800, 4 requests at a time; the merged model first, then the catalog model. Scored by the automatic score of [TESTING.md](TESTING.md#how-answers-are-scored); the trained ending is `#### <number>!!!` at the end of an answer. [`byow/deploy_compare.py`](../byow/deploy_compare.py) created both deployments and sent the rows.
 
 | Step, 18 December 2026 | Measured |
 |---|---|
@@ -484,6 +486,27 @@ Limits: one run per comparison, on one day, in one region, from one test client 
 | First deployment request | sent 23 seconds after registration; `Failed` 155 seconds after it was accepted. The activity log gives `ByowSnapshotMaterializationFailed`, "has no usable reserved hash reference". The 11 create requests under that name in the next 6.5 minutes returned HTTP 409 |
 | Second deployment request | sent 610 seconds after registration, under a new name; `Succeeded` 26.4 minutes later. The first chat call, 2 seconds after that, returned HTTP 200 with `model` `qwen--qwen3.8-27b` |
 | Unmerged adapter | registered as `LoRA` and listed 17.4 seconds after the request; category `DataOnly`, no base-model comparison in its record. Its LoRA target reached `Succeeded` 22.5 minutes after the request and answered 3 seconds later. The adapter deployment request was refused with HTTP 400 `Base model not found.`, although the version's record names version 7 as its base model |
+
+Foundry's record of the merged version after registration, the `artifactProfile` part as `register.py commit` printed it, without the two content hashes, the time, and the finding's message and remediation, which the table above and the first point below quote:
+
+```json
+"artifactProfile": {
+  "category": "DataOnly",
+  "signals": [],
+  "baseModelValidation": {
+    "selectedBase": "azureml://registries/azure-huggingface/models/qwen--qwen3.8-27b/versions/7",
+    "resolvedBase": "azureml://registries/azure-huggingface/models/qwen--qwen3.8-27b/versions/7",
+    "ruleset": "byow-full-claimed-base-min-v1",
+    "parserVersion": "byow-artifact-parser-v1",
+    "status": "validated_with_warnings",
+    "checks": {"package": "pass", "configuration": "warning",
+               "weightStructure": "pass", "tokenizer": "pass"},
+    "findings": [
+      {"code": "GenericArchitectureRules", "kind": "warning", "subject": "config.json:model_type"}
+    ]
+  }
+}
+```
 
 | Measured on the 50 validation rows, both on the 1 × H100 template | Catalog model, version 7 | Merged model: our adapter merged into version 7 |
 |---|---|---|

@@ -425,14 +425,32 @@ def byow_json(name):
 
 
 class Byow(unittest.TestCase):
-    """The scripts that ran on the H100 VM for result 7 (bring your own weights) and their results, published as they ran."""
+    """The scripts that ran for result 7 (bring your own weights), on the H100 VM and on the signed-in machine, and their
+    results, published as they ran apart from the replacements that TESTING.md lists."""
 
     def test_every_script_compiles_and_starts_with_bash(self):
-        self.assertEqual(sorted(p.name for p in BYOW.glob("*.py")), ["merge_lora.py", "train_lora.py"])
+        self.assertEqual(sorted(p.name for p in BYOW.glob("*.py")),
+                         ["delete_deployments.py", "deploy_compare.py", "merge_lora.py", "register.py", "train_lora.py",
+                          "try_unmerged_adapter.py"])
         for p in BYOW.glob("*.py"):
             compile(p.read_text(encoding="utf-8"), str(p), "exec")
-        for name in ("vm_setup.sh", "run_train_merge.sh"):
+        for name in ("vm_setup.sh", "run_train_merge.sh", "upload.sh"):
             self.assertTrue((BYOW / name).read_text(encoding="utf-8").startswith("#!/usr/bin/env bash\n"), name)
+
+    def test_every_variable_the_scripts_read_is_set_in_the_readme(self):
+        names = set()
+        for p in BYOW.glob("*.py"):
+            for node in ast.walk(ast.parse(p.read_text(encoding="utf-8"))):
+                if isinstance(node, ast.Subscript) and ast.unparse(node.value) == "os.environ" and isinstance(node.slice, ast.Constant):
+                    names.add(node.slice.value)
+                elif isinstance(node, ast.Call) and ast.unparse(node.func) == "os.environ.get" and isinstance(node.args[0], ast.Constant):
+                    names.add(node.args[0].value)
+                elif isinstance(node, ast.GeneratorExp) and ast.unparse(node.elt).startswith("os.environ["):
+                    names |= {e.value for g in node.generators if isinstance(g.iter, ast.Tuple) for e in g.iter.elts}
+        self.assertLessEqual({"BYOW_SUBSCRIPTION", "BYOW_RESOURCE_GROUP", "BYOW_ACCOUNT", "BYOW_PROJECT", "BYOW_MODEL"}, names)
+        for readme in ("README.md", "README_CN.md"):
+            text = (REPO / readme).read_text(encoding="utf-8")
+            self.assertEqual(sorted(n for n in names if n not in text), [], readme)
 
     def test_training_settings_are_those_of_the_run(self):
         settings = {}
@@ -476,7 +494,8 @@ class Byow(unittest.TestCase):
             self.assertIn(figure, cn)
 
     def test_results_hold_no_account_values(self):
-        private = re.compile(r"[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}|\.services\.ai\.azure\.com|"
+        # an account host written out; {ACCT}.services.ai.azure.com in the client scripts is filled in at run time
+        private = re.compile(r"[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}|(?<!\})\.services\.ai\.azure\.com|"
                              r"blob\.core\.windows\.net|azureuser", re.I)
         files = sorted((BYOW / "results").iterdir())
         self.assertGreaterEqual(len(files), 4)

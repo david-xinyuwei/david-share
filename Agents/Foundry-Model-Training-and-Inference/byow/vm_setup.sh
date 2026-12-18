@@ -13,14 +13,14 @@ exec > >(tee -a /nvme/run/setup.log) 2>&1
 echo "SETUP_START $(date -Is)"
 export UV_CACHE_DIR=/nvme/cache/uv HF_HOME=/nvme/cache/hf TMPDIR=/nvme/cache/tmp PIP_CACHE_DIR=/nvme/cache/pip
 if [ ! -x /nvme/tools/uv ]; then
-  curl -LsSf https://astral.sh/uv/install.sh | env UV_INSTALL_DIR=/nvme/tools UV_NO_MODIFY_PATH=1 sh
+  curl -LsSf https://astral.sh/uv/0.14.0/install.sh | env UV_INSTALL_DIR=/nvme/tools UV_NO_MODIFY_PATH=1 sh
 fi
 [ -d /nvme/venv ] || /nvme/tools/uv venv /nvme/venv --python 3.12
 source /nvme/venv/bin/activate
-/nvme/tools/uv pip install torch transformers==5.27.1 peft accelerate safetensors "huggingface_hub[hf_xet]"
+/nvme/tools/uv pip install torch==2.16.0 transformers==5.27.1 peft==0.22.0 accelerate==1.16.0 safetensors==0.8.0 "huggingface_hub[hf_xet]==2.8.0"
 echo "STEP pip_done $(date -Is)"
 python -c "import torch, transformers, peft; print('torch', torch.__version__, 'cuda', torch.version.cuda, 'gpu', torch.cuda.get_device_name(0)); print('transformers', transformers.__version__, 'peft', peft.__version__)"
-/nvme/tools/uv pip install flash-linear-attention || echo "WARN flash-linear-attention not installed"
+/nvme/tools/uv pip install flash-linear-attention==0.6.1 || echo "WARN flash-linear-attention not installed"
 echo "STEP fla_done $(date -Is)"
 
 # Data: the repo's pinned commit and SHA-256 (infra/foundry.py DATASET).

@@ -19,7 +19,7 @@
 python -m unittest discover -s tests -v
 ```
 
-53 个测试不调用任何服务。它们把真实服务响应的结构（任务对象、项目里的模型、部署模板的记录、请求记录）喂给脚本，检查脚本做出的判断。
+54 个测试不调用任何服务。它们把真实服务响应的结构（任务对象、项目里的模型、部署模板的记录、请求记录）喂给脚本，检查脚本做出的判断。
 
 | 测试类 | 数量 | 断言的内容 |
 |---|---|---|
@@ -33,7 +33,7 @@ python -m unittest discover -s tests -v
 | `Templates` | 5 | 从模板记录里读出推测解码的设置、每个实例的 GPU 数、上下文长度、运行时镜像和是否支持 LoRA；模板没有这项设置时报告为 none；设置按“方法加草稿 token 数”打印；一个模型有哪些模板取自它的版本记录；对比用的部署按模板名称的最后一段命名，不超过 64 个字符 |
 | `Comparison` | 8 | 汇总取中位数，失败的请求不计入；每百万输出 token 的成本等于每小时价格除以全部并发流一小时产出的 token 数；没有价格或者没有回答时不给成本；计划里每个模板对应一个部署，并带上它的价格；配额不够时 `run` 在创建任何资源之前停下，同名部署已经存在时也停下；`stop` 只删除对比用的部署，不动别的；还有对比部署没删掉时 `stop` 报失败 |
 | `Levers` | 5 | `levers/run1/selftest.py` 和 `levers/run2/bench2.py selftest` 自带的离线检查通过；不设三个 `LEVERS_` 变量时，`levers/run1/bench.py preflight` 在任何调用之前停下，并报出这三个变量名；`levers/` 里的 8 个结果摘要不含订阅 ID 和账户端点，账户和项目写作 `<account>` 和 `<project>`；README.md 和 README_CN.md 里结果 6 的三组对比，与按这些摘要重新算出的值一致（1 路和 128 路并发时的总吞吐、一块 H100 与 TP2 的单个回答速度、BF16 与 FP8）；16 个脚本都能编译 |
-| `Byow` | 5 | 结果 7 在 `byow/` 里的两个 Python 文件能编译，两个 shell 脚本以 `#!/usr/bin/env bash` 开头；`train_lora.py` 里的训练设置（rank、alpha、batch size、epoch 数、学习率、种子）与 `train_summary.json` 一致，并记录了 56 个优化步；`merge_check.json` 没有不通过的检查，256 个张量有改动、943 个相同，18 个分片之外的 7 个文件与基础模型的相同；README.md 和 README_CN.md 里结果 7 的训练和合并数字与这些结果文件一致；脚本和结果里没有订阅 ID、账户端点、存储地址或虚拟机的用户名 |
+| `Byow` | 6 | 结果 7 在 `byow/` 里的六个 Python 文件能编译，三个 shell 脚本以 `#!/usr/bin/env bash` 开头；脚本读取的每个 `BYOW_` 变量在 README.md 和 README_CN.md 里都写到了；`train_lora.py` 里的训练设置（rank、alpha、batch size、epoch 数、学习率、种子）与 `train_summary.json` 一致，并记录了 56 个优化步；`merge_check.json` 没有不通过的检查，256 个张量有改动、943 个相同，18 个分片之外的 7 个文件与基础模型的相同；README.md 和 README_CN.md 里结果 7 的训练和合并数字与这些结果文件一致；脚本和结果里没有订阅 ID、写明的账户端点、存储地址或虚拟机的用户名 |
 
 ## Programmed Training 脚本
 
@@ -132,20 +132,28 @@ python -m unittest discover -s tests -v
 
 ## Bring your own weights 脚本
 
-`byow/` 里是 2026 年 12 月 18 日为[结果 7](RESULTS_CN.md#在-foundry-之外训练的适配器bring-your-own-weights) 在 H100 虚拟机上运行的四个脚本，以及它们写出的结果。所有东西都放在虚拟机的本地 NVMe 盘 `/nvme` 上：基础模型、适配器、合并后的模型和日志。
+`byow/` 里是 2026 年 12 月 18 日为[结果 7](RESULTS_CN.md#在-foundry-之外训练的适配器bring-your-own-weights) 运行的九个脚本，以及虚拟机写出的结果。其中五个在 H100 虚拟机上运行，所有东西都放在虚拟机的本地 NVMe 盘 `/nvme` 上：基础模型、适配器、合并后的模型和日志。另外四个在已登录的机器（测试客户端）上运行，从 `BYOW_` 环境变量读取账户和模型名称，记录写到本仓库的 `runs/byow`，或者 `BYOW_RUN_DIR` 指定的目录。
 
 | 脚本 | 做什么 | 测试时的耗时 |
 |---|---|---|
-| `vm_setup.sh` | `/nvme` 上还没有挂载时，格式化本地 NVMe 盘并挂到 `/nvme`；安装 uv 和 Python 3.12 环境，带 PyTorch、Transformers 5.27.1、PEFT、Accelerate 和 safetensors；按 `infra/foundry.py` 固定的提交和 SHA-256 下载并核对两个 GSM8K 文件；下载提交 `37561816e66b5b9153b1b64c10968c18c1e6f4a0` 的 `Qwen/Qwen3.8-27B` | 76 秒 |
+| `vm_setup.sh` | `/nvme` 上还没有挂载时，格式化本地 NVMe 盘并挂到 `/nvme`；安装 uv 0.14.0 和 Python 3.12 环境，带 PyTorch 2.16.0、Transformers 5.27.1、PEFT 0.22.0、Accelerate 1.16.0、safetensors 0.8.0 和 Hugging Face Hub 客户端 2.8.0，都是测试时装上的版本，再尝试安装 flash-linear-attention 0.6.1；按 `infra/foundry.py` 固定的提交和 SHA-256 下载并核对两个 GSM8K 文件；下载提交 `37561816e66b5b9153b1b64c10968c18c1e6f4a0` 的 `Qwen/Qwen3.8-27B` | 76 秒 |
 | `run_train_merge.sh` | 先运行 `train_lora.py`，再运行 `merge_lora.py`，每个阶段在 `/nvme/run/pipeline.log` 里写一行 | 即下面两项 |
 | `train_lora.py` | 用 PEFT 在 449 行训练数据上训练 LoRA 适配器：rank 32，alpha 32，不用 dropout，作用在语言模型的 q、k、v、o、gate、up 和 down 投影上；batch size 16，2 个 epoch，学习率从 0.0001 线性降到零，AdamW 的 betas 为 0.9 和 0.95，种子 42，只对回答部分的 token 计算损失。它在第一步之前和每个 epoch 之后，在 50 行验证数据上计算验证损失，写出 `/nvme/adapter`、`train_log.jsonl` 和 `train_summary.json`，后者最后是适配器对三行验证数据的回答 | 442.8 秒 |
 | `merge_lora.py` | 对每个加了适配器的权重，用 FP32 算出更新量 alpha ÷ rank × B × A，加到基础模型里同名的张量上，以 BF16 存回基础模型自己的分片文件；其余张量原样复制，分片旁边只放 Learn 为检查点列出的文件。随后在上传之前检查合并后的模型，写出 `/nvme/merged` 和 `merge_check.json`；有一项检查不通过就以退出码 1 结束 | 76.6 秒 |
+| `upload.sh` | 在虚拟机上运行：从一个文件里读出上传地址和写入密钥，用 AzCopy 把一个目录传过去，删掉这个文件，并在 `/nvme/run/pipeline.log` 里写下 `UPLOAD_START` 和 `UPLOAD_RC` | 合并后的模型 14 秒 |
+| `register.py` | 在已登录的机器上运行，需要 `azure-ai-projects` 2.12.1：`start` 向项目申请上传地址，把地址连同写入密钥写进仓库之外的一个文件；`commit` 用 `azd ai models create` 的请求体注册上传好的目录，`derivedModelInformation` 里写基础模型版本 7，并等到这个版本可见；`show` 打印版本记录。它调用了这个包版本的私有函数 `_extract_pending_upload_targets` | 请求发出 17.6 秒后版本可见 |
+| `deploy_compare.py` | 在 1 × H100 模板上创建注册模型的部署，以及作为对照的目录版本 7 的部署；等两个都能回答，第一个失败时每 10 分钟重试一次；通过 `infra/verify.py` 的 `held_out()` 把 50 行验证数据各发一遍，统计结尾与训练数据一致的回答；两个部署都留着不删 | 请求发出 26.4 分钟后 `Succeeded` |
+| `delete_deployments.py` | `mc_run.log` 里出现 `HELD` 那一行后，删除这两个部署，等到它们都消失 | 没有单独计时 |
+| `try_unmerged_adapter.py` | 用两块 H100 创建版本 7 的 LoRA 目标部署，等它能回答后为未合并的适配器请求适配器部署；如果适配器能用，就在 50 行上对比两者；最后把两个部署都删掉，中途失败也会删 | 目标部署 22.5 分钟后 `Succeeded`；适配器请求当即被拒绝 |
 
 与当时运行的文件有什么不同：
 
-- **这 4 个脚本就是当时运行的文件，做了 6 处替换。** 5 处注释原来写着作者的虚拟机或一个 Programmed Training 会话 ID，现在写的是 H100 虚拟机和适配器 B。`vm_setup.sh` 原来把 `/nvme` 交给虚拟机的用户名，现在交给运行脚本的用户。去掉文档字符串之后，两个 Python 文件的语法树与当时运行的文件相同。
+- **这 9 个脚本就是当时运行的文件，做了 54 处替换。** 由一个导出脚本完成替换，并检查每一行改动都来自其中一处替换。
+- **4 个训练脚本：9 处替换。** 5 处注释原来写着作者的虚拟机或一个 Programmed Training 会话 ID，现在写的是 H100 虚拟机和适配器 B。`vm_setup.sh` 原来把 `/nvme` 交给虚拟机的用户名，现在交给运行脚本的用户。`vm_setup.sh` 有 3 行现在锁定了测试时装上的版本（取自它的安装日志），原来只锁定了 Transformers。去掉文档字符串之后，两个 Python 文件的语法树与当时运行的文件相同。
+- **另外 5 个脚本：45 处替换。** 注释和文档字符串原来写着作者的机器和用户的授权，现在写的是这些步骤。订阅、资源组、账户、项目和模型名称原来写死在文件里，现在从 `BYOW_` 变量读取。`infra/` 的路径从作者的目录改成相对于本仓库。50 行验证数据改用 `infra/foundry.py` 的 `dataset_bytes()` 读取，文件和 SHA-256 与测试时的副本相同。传给 `Solution` 的区域留空，这些调用用不到它。`delete_deployments.py` 删除这些步骤创建的两个部署；测试时的版本还删除了第一次请求失败的那个部署。
+- **替换之后没有再运行。** Python 文件能编译，shell 脚本通过 `bash -n`，离线测试检查了文件名和变量；这 9 个脚本在替换之后都没有再对 Azure 运行过。
 - **`byow/results/` 里的 4 个文件**就是运行写出的文件，没有改动。
-- **没有发布的：** 上传、注册、部署模型、对比回答和试验未合并适配器的脚本。它们在已登录的机器上，对作者的项目运行。[可选步骤](../README_CN.md#可选部署自己训练的适配器bring-your-own-weights)给出了 Learn 的注册命令和实际发送的部署请求体；对比用的是 `infra/verify.py` 的 `held_out()`。
+- **没有发布的：** `vm_azd.sh`，它在虚拟机上安装了 azd 和 AzCopy，并启动了一次注册时没有用到的 azd 登录（可选步骤给出了其中安装 AzCopy 的几行）；`vm_collect.sh`，它计算了上传文件的哈希、准备了适配器目录、打包了小的结果文件（可选步骤给出了其中准备适配器目录的两行）；以及在作者机器上把脚本放到后台运行的启动脚本。
 
 ## 回答怎么判分
 
@@ -256,5 +264,5 @@ README 里的测速用的是这条中文提示词：“请用中文写一段约 
 - Data Zone 部署。
 - 结果 7 里，`azd ai models create` 本身，以及用 `project.beta.models.create` 注册：测试发出的是 azd 扩展的那三个调用，分在已登录的机器和虚拟机上。
 - 用别的基础模型、Qwen3.8-27B 的其他模板、多个实例、Data Zone，或者通过 SAS URL 从 Azure Blob Storage 复制权重来做 Bring your own weights。
-- `byow/` 里的脚本在 Spain Central 的 `Standard_NC40ads_H100_v5` 之外的虚拟机上运行，以及按 README 写的可选步骤命令原样运行：测试时脚本是通过 SSH 复制到 `/nvme/run/scripts` 的。
+- `byow/` 里的脚本在 Spain Central 的 `Standard_NC40ads_H100_v5` 之外的虚拟机上运行，以及按 README 写的可选步骤命令原样运行：测试时脚本是通过 SSH 复制到 `/nvme/run/scripts` 的，已登录机器上的脚本运行时写的是作者的值。这些值改成 `BYOW_` 变量之后，`byow/` 里的脚本都没有再对 Azure 运行过。
 - 和账户在同一个区域的测试客户端：模板对比和结果 6 的两轮运行，都是从 Japan East 调用 East US 2 的账户。
