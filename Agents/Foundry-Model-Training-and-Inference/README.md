@@ -446,7 +446,7 @@ These steps reproduce the test above in your own subscription.
 | 6 | your machine | call it | `python examples/chat.py <chat URL> <deployment> "<question>"` | seconds |
 | Optional | your machine | compare the model's deployment templates, with and without speculative decoding; a second GPU charge while it runs | `python infra/compare_templates.py templates`, then `python infra/compare_templates.py run --resource-group <name>` | 1 minute to list; about 26 minutes to measure |
 | Optional | your machine | measure the speed levers of result 6; a GPU charge of up to 54.98 USD per hour while a run lasts | `python levers/run1/bench.py run runs/levers-1`, then `python levers/run2/bench2.py run runs/levers-2/run` | about 41 and 102 minutes |
-| Optional | a GPU virtual machine of yours, then your machine | train an adapter on your own GPU, merge it and deploy it as full weights (result 7); the virtual machine and one H100 on Managed compute are billed while they run | `bash byow/vm_setup.sh`, `bash byow/run_train_merge.sh`, then `azd ai models create` and a deployment request | about 10 minutes on the virtual machine; the deployment about 26 minutes |
+| Optional | a GPU virtual machine of yours, then your machine | train an adapter on your own GPU, merge it and deploy it as full weights (result 7); the virtual machine and two H100 on Managed compute, your model and the catalog model as the control, are billed while they run | `bash byow/vm_setup.sh`, `bash byow/run_train_merge.sh`, then `python byow/register.py` and `python byow/deploy_compare.py run` | about 10 minutes on the virtual machine; the deployment about 26 minutes |
 | 7 | your machine | remove it; the GPU charge stops | `python infra/down.py --resource-group <name>` | 5 minutes |
 
 In every command, replace `<name>` with the name of your resource group. `<cookbook python>` is the Python of the environment that option B of step 3 installs.
@@ -870,7 +870,7 @@ python levers/run2/bench2_fallback.py stop runs/levers-2/run_fallback
 
 ### Optional: deploy an adapter you trained yourself (Bring your own weights)
 
-This repeats [result 7](#result-7-an-adapter-trained-on-our-own-gpu-deploys-after-merging): a LoRA adapter trained on a GPU of your own, merged into Qwen3.8-27B and served on Managed compute. It needs a Linux virtual machine with one GPU of at least 80 GB and a local NVMe disk; the run used `Standard_NC40ads_H100_v5` (one H100 NVL, peak use 68.8 GiB). `vm_setup.sh` formats that local disk and mounts it at `/nvme`, so use a VM whose local disk holds nothing you need. The VM is billed per hour from start to deallocation: 9.07 USD per hour at the list price of Spain Central, where the run took place.
+This repeats [result 7](#result-7-an-adapter-trained-on-our-own-gpu-deploys-after-merging): a LoRA adapter trained on a GPU of your own, merged into Qwen3.8-27B and served on Managed compute. It needs a Linux virtual machine with one GPU of at least 80 GB and a local NVMe disk; the run used `Standard_NC40ads_H100_v5` (one H100 NVL, peak use 68.8 GiB). `vm_setup.sh` formats that local disk and mounts it at `/nvme`, so use a VM whose local disk holds nothing you need. The VM is billed per hour from start to deallocation: 9.07 USD per hour at the list price of Spain Central, where the run took place. Steps 1 to 5 ran again as written on 19 December 2026, with the published scripts; [TESTING.md](docs/TESTING.md#run-again-with-the-published-scripts-on-19-december-2026) compares that run with result 7.
 
 1. On the VM, in a copy of this repository:
 
@@ -893,7 +893,7 @@ This repeats [result 7](#result-7-an-adapter-trained-on-our-own-gpu-deploys-afte
    Remove-Item -LiteralPath "$HOME\.byow\sas_$($env:BYOW_MODEL)_v1.txt"
    ```
 
-   Expected: `PENDING_UPLOAD name=<model name> version=1 id=<id> blob=<upload location without its key>`. The file under `$HOME\.byow` holds the upload location with its write key (a SAS), so it is deleted as soon as the VM has it; `tr` removes the Windows line ending, which made the run's first AzCopy call fail. The records of these scripts go to `runs/byow` in this repository, or to `BYOW_RUN_DIR`; `BYOW_SECRET_DIR` moves the key file elsewhere. Then on the VM, in the copy of this repository, install AzCopy as the run did and copy the merged model:
+   Expected: `PENDING_UPLOAD name=<model name> version=1 id=None blob=<upload location without its key>`. `id` is `None` because the reply carried no upload ID in the runs of 18 and 19 December 2026; `commit` does not need it. The file under `$HOME\.byow` holds the upload location with its write key (a SAS), so it is deleted as soon as the VM has it; `tr` removes the Windows line ending, which made the run's first AzCopy call fail. The records of these scripts go to `runs/byow` in this repository, or to `BYOW_RUN_DIR`; `BYOW_SECRET_DIR` moves the key file elsewhere. Then on the VM, in the copy of this repository, install AzCopy as the run did and copy the merged model:
 
    ```bash
    mkdir -p /nvme/tools /nvme/cache/tmp && cd /nvme/cache/tmp

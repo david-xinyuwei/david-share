@@ -151,10 +151,41 @@ Differences from the files that ran:
 - **The 9 scripts are the files that ran, with 54 replacements.** An export script applies them and checks that every changed line comes from one of them.
 - **The 4 training scripts: 9 replacements.** 5 comments named the author's virtual machine or a Programmed Training session ID; they now name the H100 virtual machine and adapter B. `vm_setup.sh` gave `/nvme` to the virtual machine's user name; it now gives it to the user who runs the script. 3 lines of `vm_setup.sh` now pin the versions that the run installed, read from its setup log; before, only Transformers was pinned. The two Python files have the same syntax tree as the files that ran once their docstrings are left out.
 - **The 5 other scripts: 45 replacements.** Comments and docstrings named the author's machines and the user's approvals; they now name these steps. The subscription, resource group, account, project and model names were written in the files; they are now read from `BYOW_` variables. The path to `infra/` is relative to the repository instead of the author's folder. The 50 validation rows come from `dataset_bytes()` of `infra/foundry.py`, the same pinned file and SHA-256 as the run's copy. The region that `Solution` receives is empty; these calls do not use it. `delete_deployments.py` deletes the two deployments of these steps; the run's copy also deleted the deployment whose first request had failed.
-- **Not run again after the replacements.** The Python files compile, the shell scripts pass `bash -n`, and the offline tests check their names and variables; none of the 9 was run against Azure after the replacements.
+- **Run again after the replacements.** The Python files compile, the shell scripts pass `bash -n`, and the offline tests check their names and variables. On 19 December 2026 the 8 scripts of steps 1 to 5 ran against Azure as published; see [Run again with the published scripts on 19 December 2026](#run-again-with-the-published-scripts-on-19-december-2026). `try_unmerged_adapter.py` has not run since the replacements.
 - **The 4 files in `byow/results/`** are the run's files, unchanged.
 - **Not published:** `vm_azd.sh`, which installed azd and AzCopy on the virtual machine and started an azd sign-in that the registration did not use (the optional steps give its AzCopy lines); `vm_collect.sh`, which hashed the uploaded files, made the adapter folder and packed the small result files (the optional steps give its two adapter-folder lines); and the launchers that ran the scripts in the background on the author's machine.
 
+### Run again with the published scripts on 19 December 2026
+
+Steps 1 to 5 of [Optional: deploy an adapter you trained yourself](../README.md#optional-deploy-an-adapter-you-trained-yourself-bring-your-own-weights) ran again with the scripts of `byow/` as published, from a fresh copy of the repository at commit `4138b496`, in which the 54 offline tests passed. They ran on the virtual machine of result 7 (`Standard_NC40ads_H100_v5`, Spain Central), whose local NVMe disk `vm_setup.sh` formatted again, and in the Foundry project of result 7 under a new model name; the signed-in machine ran Windows with Python 3.13 and the two pinned packages. The commands are those of the README, with three differences: `ssh` and `scp` got the port of this virtual machine; the commands of each step ran inside a small script that adds timestamps; and step 3 ran in a process of its own so that it continued in the background. Every step gave the output that the README expects.
+
+| Measured in the run | 18 December 2026: the run of result 7 | 19 December 2026: steps 1 to 5 with the published scripts |
+|---|---|---|
+| `vm_setup.sh` | 76 seconds | 77 seconds |
+| `train_lora.py`, the whole script | 442.8 seconds | 259.8 seconds |
+| `train_lora.py`, from its start to the end of the first validation pass | 106.6 seconds | 32.8 seconds |
+| `train_lora.py`, the first optimizer step | 99.4 seconds | 4.1 seconds |
+| `train_lora.py`, optimizer steps 2 to 56: median per step | 3.4 seconds | 3.3 seconds |
+| Training loss of optimizer steps 1 and 2 | 0.79851 and 0.67613 | 0.79851 and 0.67672 |
+| Validation loss before training, after epoch 1, after epoch 2 | 0.862, 0.415, 0.408 | 0.862, 0.415, 0.410 |
+| `merge_lora.py` | 76.6 seconds, no failed check | 76.7 seconds, no failed check |
+| Merged model | 25 files, 18 of them shards, 55,586,018,828 bytes | the same |
+| `upload.sh`: AzCopy's elapsed time for the merged model | 14.0 seconds | 14.0 seconds |
+| `register.py commit`: the version listed after | 17.6 seconds | 17.7 seconds |
+| Artifact validation of the registered version | `validated_with_warnings`, configuration finding `GenericArchitectureRules` | the same |
+| Deployment request of your model, sent after the registration | after 23 seconds: `Failed`; under a new name after 610 seconds: accepted | after 712 seconds: accepted |
+| Your model's deployment: `Succeeded` after the request | 26.4 minutes | 27.9 minutes |
+| Your model's deployment: first HTTP 200 after `Succeeded` | 2 seconds | 2 seconds |
+| Control, catalog version 7: `Succeeded` after the request | 12.9 minutes | 22.1 minutes |
+| 50 validation rows, correct by the automatic score: your model and version 7 | 44 and 39 | 45 and 39 |
+| 50 validation rows, answers that end like the training data: your model and version 7 | 50 and 0 | 50 and 0 |
+| 50 validation rows, mean answer length in completion tokens: your model and version 7 | 121.1 and 311.2 | 123.1 and 312.3 |
+
+- **Training time.** Both runs used the same data files (same SHA-256), settings, seed and package versions. Almost all of the difference lies before the second optimizer step, in the first validation pass and the first step; steps 2 to 56 took 3.4 and 3.3 seconds per step. The records do not show why. A cause that fits but was not checked: `flash-linear-attention` compiles its Triton kernels when they are first used and keeps them in the home folder (`~/.triton/cache`, which the scripts leave unchanged), on the OS disk, which keeps its content when the virtual machine is deallocated, while `/nvme` is empty after each start. If that is the cause, a first run on a new virtual machine takes about as long as on 18 December.
+- **Training is not bit-for-bit repeatable.** Optimizer step 1 had the same loss on both days; from step 2 on the losses differ in the fourth decimal place, and the validation loss after epoch 2 was 0.410, against 0.408 on 18 December. So the merged model of 19 December has slightly different weights from that of 18 December. On the 50 rows, its automatic verdict was the same as on 18 December in 47 rows. The unchanged catalog model, deployed again, gave the same verdict as on 18 December in 48 rows and the same answer, word for word, in 39.
+- **Step 4 and step 5.** `examples/chat.py` got an answer from `byow-merged`, served model `qwen--qwen3.8-27b`, 62 completion tokens. `delete_deployments.py` wrote `cleanup PASS`: your model's deployment was gone 248 seconds after the deletion request, the control's after 165 seconds, and the account's list of Managed compute deployments read back empty.
+- **Cost at list price.** At most 13.56 USD: the virtual machine 1.99 USD for 13 minutes from the start request to the end of deallocation (9.07 USD per hour, Spain Central), and Managed compute between 4.08 and 11.57 USD for the two deployments (7.91 USD per hour each, East US 2), counted as for result 7: from `Succeeded` to the deletion request, and from the accepted create request until the deployment was gone.
+- **Not run again:** step 6, `try_unmerged_adapter.py`.
 ## How answers are scored
 
 Every reference answer of the sample data ends with `#### <number>!!!`. The automatic score takes the number after `####` when the answer has the marker, otherwise the last number in the answer, and compares it with the reference number.
@@ -265,4 +296,4 @@ The speed test in the README used this prompt, in Chinese: "请用中文写一�
 - A test client in the region of the account: the template comparison and the runs of result 6 ran from Japan East against an account in East US 2.
 - In result 7, `azd ai models create` itself and registration through `project.beta.models.create`: the run made the three calls that the azd extension makes, split between a signed-in machine and the virtual machine.
 - Bring your own weights with another base model, another template of Qwen3.8-27B, more than one instance, Data Zone, or weights copied from Azure Blob Storage through a SAS URL.
-- The scripts in `byow/` on a virtual machine other than `Standard_NC40ads_H100_v5` in Spain Central, and the commands of the optional steps as the README gives them: the run copied the scripts to `/nvme/run/scripts` over SSH, and the scripts of the signed-in machine ran with the author's values written in them. Since those values became `BYOW_` variables, no script of `byow/` has run against Azure.
+- The scripts in `byow/` on a virtual machine other than `Standard_NC40ads_H100_v5` in Spain Central, and `try_unmerged_adapter.py` as published: on 19 December 2026 steps 1 to 5 ran with the published scripts and the README's commands, step 6 only in the run of result 7, with the author's values written in its script.

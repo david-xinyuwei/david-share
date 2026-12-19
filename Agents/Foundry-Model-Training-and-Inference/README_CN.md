@@ -446,7 +446,7 @@ Managed compute 这一行的 157 个模型，都来自 Foundry 模型目录的 H
 | 6 | 你的电脑 | 调用 | `python examples/chat.py <chat URL> <deployment> "<question>"` | 几秒 |
 | 可选 | 你的电脑 | 对比这个模型的几个部署模板，带和不带推测解码；运行期间另有一笔 GPU 计费 | `python infra/compare_templates.py templates`，再运行 `python infra/compare_templates.py run --resource-group <name>` | 列出模板 1 分钟；测量约 26 分钟 |
 | 可选 | 你的电脑 | 测结果 6 的提速手段；运行期间 GPU 计费最高每小时 54.98 美元 | `python levers/run1/bench.py run runs/levers-1`，再运行 `python levers/run2/bench2.py run runs/levers-2/run` | 约 41 分钟和 102 分钟 |
-| 可选 | 你自己的 GPU 虚拟机，然后是你的电脑 | 在自己的 GPU 上训练适配器，合并后作为完整权重部署（结果 7）；运行期间虚拟机和 Managed compute 上的一块 H100 计费 | `bash byow/vm_setup.sh`、`bash byow/run_train_merge.sh`，再运行 `azd ai models create` 并发出部署请求 | 虚拟机上约 10 分钟；部署约 26 分钟 |
+| 可选 | 你自己的 GPU 虚拟机，然后是你的电脑 | 在自己的 GPU 上训练适配器，合并后作为完整权重部署（结果 7）；运行期间虚拟机和 Managed compute 上的两块 H100 计费，一块跑你的模型，一块跑作为对照的目录模型 | `bash byow/vm_setup.sh`、`bash byow/run_train_merge.sh`，再运行 `python byow/register.py` 和 `python byow/deploy_compare.py run` | 虚拟机上约 10 分钟；部署约 26 分钟 |
 | 7 | 你的电脑 | 删除；GPU 计费停止 | `python infra/down.py --resource-group <name>` | 5 分钟 |
 
 所有命令里的 `<name>` 都换成你的资源组名称。`<cookbook python>` 指第 3 步选项 B 安装的那个环境里的 Python。
@@ -870,7 +870,7 @@ python levers/run2/bench2_fallback.py stop runs/levers-2/run_fallback
 
 ### 可选：部署自己训练的适配器（Bring your own weights）
 
-这一节在你自己的订阅里重复[结果 7](#结果-7自己-gpu-上训练的适配器合并后能部署)：在自己的 GPU 上训练 LoRA 适配器，合并进 Qwen3.8-27B，再部署到 Managed compute。需要一台 Linux 虚拟机，带一块至少 80 GB 的 GPU 和本地 NVMe 盘；测试用的是 `Standard_NC40ads_H100_v5`（一块 H100 NVL，显存峰值 68.8 GiB）。`vm_setup.sh` 会格式化这块本地盘并挂到 `/nvme`，所以请用本地盘上没有要保留的数据的虚拟机。虚拟机从开机到释放按小时计费：测试所在的 Spain Central 标价每小时 9.07 美元。
+这一节在你自己的订阅里重复[结果 7](#结果-7自己-gpu-上训练的适配器合并后能部署)：在自己的 GPU 上训练 LoRA 适配器，合并进 Qwen3.8-27B，再部署到 Managed compute。需要一台 Linux 虚拟机，带一块至少 80 GB 的 GPU 和本地 NVMe 盘；测试用的是 `Standard_NC40ads_H100_v5`（一块 H100 NVL，显存峰值 68.8 GiB）。`vm_setup.sh` 会格式化这块本地盘并挂到 `/nvme`，所以请用本地盘上没有要保留的数据的虚拟机。虚拟机从开机到释放按小时计费：测试所在的 Spain Central 标价每小时 9.07 美元。2026 年 12 月 19 日用发布的脚本，按下面的第 1 到第 5 步原样又运行了一次；[TESTING_CN.md](docs/TESTING_CN.md#2026-年-12-月-19-日用发布的脚本再运行一次)把那次运行和结果 7 做了对比。
 
 1. 在虚拟机上，进入本仓库的副本：
 
@@ -893,7 +893,7 @@ python levers/run2/bench2_fallback.py stop runs/levers-2/run_fallback
    Remove-Item -LiteralPath "$HOME\.byow\sas_$($env:BYOW_MODEL)_v1.txt"
    ```
 
-   预期：`PENDING_UPLOAD name=<model name> version=1 id=<id> blob=<不含密钥的上传地址>`。`$HOME\.byow` 下的文件里是带写入密钥（SAS）的上传地址，虚拟机拿到后就删掉；`tr` 去掉 Windows 的换行符，测试时第一次调用 AzCopy 就是因为它失败的。这些脚本的记录写到本仓库的 `runs/byow`，或者 `BYOW_RUN_DIR` 指定的目录；密钥文件要放到别处，就设 `BYOW_SECRET_DIR`。然后在虚拟机上进入本仓库的副本，按测试时的做法安装 AzCopy，上传合并后的模型：
+   预期：`PENDING_UPLOAD name=<model name> version=1 id=None blob=<不含密钥的上传地址>`。`id` 是 `None`，因为 2026 年 12 月 18 日和 19 日两次运行的返回里都没有上传 ID；`commit` 用不到它。`$HOME\.byow` 下的文件里是带写入密钥（SAS）的上传地址，虚拟机拿到后就删掉；`tr` 去掉 Windows 的换行符，测试时第一次调用 AzCopy 就是因为它失败的。这些脚本的记录写到本仓库的 `runs/byow`，或者 `BYOW_RUN_DIR` 指定的目录；密钥文件要放到别处，就设 `BYOW_SECRET_DIR`。然后在虚拟机上进入本仓库的副本，按测试时的做法安装 AzCopy，上传合并后的模型：
 
    ```bash
    mkdir -p /nvme/tools /nvme/cache/tmp && cd /nvme/cache/tmp
