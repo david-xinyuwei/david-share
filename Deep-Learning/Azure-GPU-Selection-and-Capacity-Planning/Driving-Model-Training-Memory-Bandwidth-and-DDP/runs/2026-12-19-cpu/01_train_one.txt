@@ -1,0 +1,6 @@
+$ python train_one.py
+gradient at step 1 [10.0, 5.0, -5.0, -10.0]
+weights after step 1 [-10.0, -5.0, 5.0, 10.0]
+weights after step 2 [-15.0, -7.5, 7.5, 15.0]
+weights after step 3 [-17.5, -8.75, 8.75, 17.5]
+weights after step 30 [-20.0, -10.0, 10.0, 20.0]

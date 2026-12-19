@@ -1,0 +1,5 @@
+$ python infer.py
+frame [0, 0, 1, 0] -> steering 10.0 degrees
+frame [0, 0.5, 0.5, 0] -> steering 0.0 degrees
+frame [1, 0, 0, 0] -> steering -20.0 degrees
+10000 frames in a row: 8.7 microseconds per frame on average

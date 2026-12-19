@@ -1,0 +1,13 @@
+{
+ "what": "uniad_params.py on UniAD's released stage-1 checkpoint (track and map)",
+ "started": "2026-12-19T13:02:26+08:00",
+ "finished": "2026-12-19T13:02:45+08:00",
+ "machine": "a 32-vCPU machine, WSL2 Ubuntu 24.04, no GPU; Python 3.12.3, torch 2.16.0+cpu",
+ "command": "python uniad_params.py uniad_base_track_map.pth",
+ "checkpoint_url": "https://huggingface.co/OpenDriveLab/UniAD2.0_R101_nuScenes/resolve/main/ckpts/uniad_base_track_map.pth",
+ "checkpoint_bytes": 765335380,
+ "checkpoint_sha256": "73cd9134feebae2ac42f6f30d651f4fc20247fee2b399bdf05d67386264907ad",
+ "sha256_equals_hugging_face_lfs_oid": true,
+ "load": "torch.load(weights_only=True): tensors only, no pickled code runs",
+ "note": "The checkpoint (765 MB) is not in this repository; download it from the URL above."
+}

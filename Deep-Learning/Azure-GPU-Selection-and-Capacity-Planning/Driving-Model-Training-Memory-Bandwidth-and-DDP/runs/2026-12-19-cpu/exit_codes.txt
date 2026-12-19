@@ -1,0 +1,6 @@
+01_train_one exit=0
+02_train_ddp exit=0
+03_split_w exit=0
+04_export_onnx exit=0
+05_infer exit=0
+06_quantize_int8 exit=0

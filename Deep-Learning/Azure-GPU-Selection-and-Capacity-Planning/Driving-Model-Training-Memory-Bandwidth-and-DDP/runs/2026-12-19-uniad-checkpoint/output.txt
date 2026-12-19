@@ -1,0 +1,15 @@
+file uniad_base_track_map.pth, sha256 73cd9134feebae2ac42f6f30d651f4fc20247fee2b399bdf05d67386264907ad
+torch 2.16.0+cpu
+top-level keys ['meta', 'optimizer', 'state_dict']
+floating-point numbers in state_dict: 100,064,714, 0.40 GB
+  img_backbone: 44,410,238
+  seg_head: 28,987,418
+  pts_bbox_head: 21,804,837
+  img_neck: 3,278,592
+  query_interact: 659,968
+  memory_bank: 461,568
+  query_embedding: 461,312
+  reference_points: 771
+  criterion: 10
+at 16 bytes per number (FP32 weight 4 + gradient 4 + two AdamW states 8): 1.6 GB
+with img_backbone frozen (4 bytes for its numbers, 16 for the rest): 1.1 GB

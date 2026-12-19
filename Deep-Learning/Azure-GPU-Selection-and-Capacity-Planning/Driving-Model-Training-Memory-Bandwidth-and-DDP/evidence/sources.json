@@ -1,0 +1,866 @@
+{
+ "about": "Every outside source the chapter quotes: the passage as it appears in the source, and the values taken from it. 'read' is when we fetched it; sha256 is of the bytes we fetched (pages are linked, not copied).",
+ "sources": [
+  {
+   "id": "nvidia_gpu_background",
+   "title": "NVIDIA, GPU Performance Background User's Guide, Understanding Performance",
+   "kind": "page",
+   "url": "https://docs.nvidia.com/deeplearning/performance/dl-performance-gpu-background/index.html",
+   "read": "2026-12-19T10:14:05+08:00",
+   "sha256": "209e3fcf6d2b174d1a9ef42ae3c2e40a077040ad215ec60e5ac5bae2c49e1437",
+   "bytes": 322628,
+   "quotes": [
+    "an algorithm is math limited on a given processor if the algorithm’s arithmetic intensity is higher than the processor’s ops:byte ratio. Conversely, an algorithm is memory limited if its arithmetic intensity is lower than the processor’s ops:byte ratio.",
+    "V100 has a peak math rate of 125 FP16 Tensor TFLOPS, an off-chip memory bandwidth of approx. 900 GB/s",
+    "Table 1. Examples of neural network operations with their arithmetic intensities. Limiters assume FP16 data and an NVIDIA V100 GPU.",
+    "Linear layer (4096 outputs, 1024 inputs, batch size 512) 315 FLOPS/B arithmetic",
+    "Linear layer (4096 outputs, 1024 inputs, batch size 1) 1 FLOPS/B memory",
+    "Max pooling with 3x3 window and unit stride 2.25 FLOPS/B memory",
+    "ReLU activation 0.25 FLOPS/B memory",
+    "Layer normalization < 10 FLOPS/B memory",
+    "many common operations have low arithmetic intensities"
+   ],
+   "values": {
+    "linear_batch512": 315,
+    "linear_batch1": 1,
+    "max_pooling_3x3": 2.25,
+    "relu": 0.25,
+    "layer_normalization_below": 10
+   }
+  },
+  {
+   "id": "nvidia_h100",
+   "title": "NVIDIA H100 product page, specifications (H100 SXM column)",
+   "kind": "page",
+   "url": "https://www.nvidia.com/en-us/data-center/h100/",
+   "read": "2026-12-19T10:14:05+08:00",
+   "sha256": "10e1dec27fa5f5bd0ae284bf4da9716b933b96054c5cee1b2e1cf6350bb68b74",
+   "bytes": 293937,
+   "quotes": [
+    "H100 SXM H100 NVL",
+    "FP32 67 teraFLOPS 60 teraFLOPs",
+    "BFLOAT16 Tensor Core * 1,979 teraFLOPS",
+    "GPU Memory 80GB 94GB",
+    "GPU Memory Bandwidth 3.35TB/s 3.9TB/s",
+    "* With sparsity"
+   ],
+   "values": {
+    "fp32_tflops": 67,
+    "bf16_tflops_with_sparsity": 1979,
+    "memory_gb": 80,
+    "bandwidth_tb_s": 3.35
+   }
+  },
+  {
+   "id": "nvidia_a100",
+   "title": "NVIDIA A100 product page, specifications (A100 80GB SXM column)",
+   "kind": "page",
+   "url": "https://www.nvidia.com/en-us/data-center/a100/",
+   "read": "2026-12-19T10:14:05+08:00",
+   "sha256": "f392b5e88a02692839e87705a897f964f8fc6d573048b67191c2a4db43166270",
+   "bytes": 427198,
+   "quotes": [
+    "A100 80GB PCIe A100 80GB SXM",
+    "FP32 19.5 TFLOPS",
+    "BFLOAT16 Tensor Core 312 TFLOPS | 624 TFLOPS*",
+    "GPU Memory 80GB HBM2e 80GB HBM2e",
+    "GPU Memory Bandwidth 1,935 GB/s 2,039 GB/s"
+   ],
+   "values": {
+    "fp32_tflops": 19.5,
+    "bf16_tflops": 312,
+    "bf16_tflops_with_sparsity": 624,
+    "memory_gb": 80,
+    "bandwidth_gb_s": 2039
+   }
+  },
+  {
+   "id": "nvidia_h200",
+   "title": "NVIDIA H200 product page, specifications (H200 SXM column)",
+   "kind": "page",
+   "url": "https://www.nvidia.com/en-us/data-center/h200/",
+   "read": "2026-12-19T10:38:13+08:00",
+   "sha256": "c06e07ed7cd64084e7038618f6cfdf2cba8cb1748b3fb77244eeddac2d10647c",
+   "bytes": 286332,
+   "quotes": [
+    "141 gigabytes (GB) of HBM3e memory at 4.8 terabytes per second (TB/s)",
+    "nearly double the capacity of the NVIDIA H100 GPU with 1.4X more memory bandwidth",
+    "FP32 67 TFLOPS 60 TFLOPS",
+    "BFLOAT16 Tensor Core² 1,979 TFLOPS 1,671 TFLOPS",
+    "GPU Memory 141GB 141GB",
+    "GPU Memory Bandwidth 4.8TB/s 4.8TB/s",
+    "1 Preliminary specifications. May be subject to change. 2 With sparsity."
+   ],
+   "values": {
+    "fp32_tflops": 67,
+    "bf16_tflops_with_sparsity": 1979,
+    "memory_gb": 141,
+    "bandwidth_tb_s": 4.8
+   }
+  },
+  {
+   "id": "uniad_train_eval",
+   "title": "UniAD v2.0 docs/TRAIN_EVAL.md, GPU Requirements",
+   "kind": "code",
+   "url": "https://raw.githubusercontent.com/OpenDriveLab/UniAD/609ee083ea51c3521c323f1279dfc4cee0e60467/docs/TRAIN_EVAL.md",
+   "read": "2026-12-18T14:37:37+08:00",
+   "sha256": "14cb54d2e7aed588668f13167016c940410a054a1dfe2414c2f483ac1a8e6723",
+   "bytes": 4382,
+   "quotes": [
+    {
+     "line": 27,
+     "text": "UniAD is trained in two stages. The first stage is to train the perception modules (e.g., track and map), and the second stage initializes the weights trained from last stage and optimizes all task modules together. It's recommended to use at least 8 GPUs for training in both two stages. Training with fewer GPUs is fine but would cost more time."
+    },
+    {
+     "line": 29,
+     "text": "The first-stage training takes ~ 50 GB GPU memory, ~ 2 days for 6 epochs on 8 A100 GPUs."
+    },
+    {
+     "line": 30,
+     "text": "* **HINT**: To save GPU memory, you can change `queue_length=5` to `3` which will slightly degrade the tracking performance. Then the training would take ~30 GB GPU memory and is affordable for `V100 GPUs (32GB version)`."
+    },
+    {
+     "line": 32,
+     "text": "The second-stage training takes ~ 17 GB GPU memory, ~ 4 days for 20 epochs on 8 A100 GPUs."
+    },
+    {
+     "line": 33,
+     "text": "* **NOTE**: Compared to the first-stage, much less GPU memory is required because we freeze the BEV encoder in this stage to focus on learning task-specific queries. Due to this, you can run the second-stage training on `V100 or 3090` devices."
+    }
+   ],
+   "values": {
+    "stage1_gpu_memory_gb": 50,
+    "stage1_days": 2,
+    "stage1_epochs": 6,
+    "gpus": 8,
+    "stage1_queue3_gpu_memory_gb": 30,
+    "v100_gb": 32,
+    "stage2_gpu_memory_gb": 17,
+    "stage2_days": 4,
+    "stage2_epochs": 20
+   },
+   "h100_mentions": 0
+  },
+  {
+   "id": "uniad_stage1_config",
+   "title": "UniAD v2.0 projects/configs/stage1_track_map/base_track_map.py",
+   "kind": "code",
+   "url": "https://raw.githubusercontent.com/OpenDriveLab/UniAD/609ee083ea51c3521c323f1279dfc4cee0e60467/projects/configs/stage1_track_map/base_track_map.py",
+   "read": "2026-12-19T10:14:05+08:00",
+   "sha256": "7949d363ff22a970262afb1c6ceb418c734e732f31f60d8e51271f4162e6373e",
+   "bytes": 20343,
+   "quotes": [
+    {
+     "line": 38,
+     "text": "_dim_ = 256"
+    },
+    {
+     "line": 40,
+     "text": "_ffn_dim_ = _dim_ * 2"
+    },
+    {
+     "line": 42,
+     "text": "bev_h_ = 200"
+    },
+    {
+     "line": 43,
+     "text": "bev_w_ = 200"
+    },
+    {
+     "line": 48,
+     "text": "# NOTE: You can change queue_length from 5 to 3 to save GPU memory, but at risk of performance drop."
+    },
+    {
+     "line": 49,
+     "text": "queue_length = 5    # each sequence contains `queue_length` frames."
+    },
+    {
+     "line": 113,
+     "text": "    freeze_img_backbone=True,"
+    },
+    {
+     "line": 114,
+     "text": "    freeze_img_neck=False,"
+    },
+    {
+     "line": 164,
+     "text": "            embed_dims=_dim_,"
+    },
+    {
+     "line": 166,
+     "text": "                type=\"BEVFormerEncoder\","
+    },
+    {
+     "line": 167,
+     "text": "                num_layers=6,"
+    },
+    {
+     "line": 189,
+     "text": "                    feedforward_channels=_ffn_dim_,"
+    },
+    {
+     "line": 484,
+     "text": "    samples_per_gpu=1,"
+    },
+    {
+     "line": 558,
+     "text": "    type=\"AdamW\","
+    },
+    {
+     "line": 576,
+     "text": "total_epochs = 6"
+    }
+   ],
+   "values": {
+    "dim": 256,
+    "ffn_dim_multiplier": 2,
+    "bev_h": 200,
+    "bev_w": 200,
+    "queue_length": 5,
+    "encoder_layers": 6,
+    "samples_per_gpu": 1,
+    "total_epochs": 6
+   },
+   "fp16_mentions": 0
+  },
+  {
+   "id": "uniad_stage2_config",
+   "title": "UniAD v2.0 projects/configs/stage2_e2e/base_e2e.py",
+   "kind": "code",
+   "url": "https://raw.githubusercontent.com/OpenDriveLab/UniAD/609ee083ea51c3521c323f1279dfc4cee0e60467/projects/configs/stage2_e2e/base_e2e.py",
+   "read": "2026-12-19T10:22:33+08:00",
+   "sha256": "2d45be9b330f8e82456203e2d6374053bd7b80171c5316412dfa88b32e187b8c",
+   "bytes": 24161,
+   "quotes": [
+    {
+     "line": 36,
+     "text": "bev_h_ = 200"
+    },
+    {
+     "line": 37,
+     "text": "bev_w_ = 200"
+    },
+    {
+     "line": 41,
+     "text": "queue_length = 3  # each sequence contains `queue_length` frames."
+    },
+    {
+     "line": 106,
+     "text": "    freeze_img_backbone=True,"
+    },
+    {
+     "line": 107,
+     "text": "    freeze_img_neck=True,"
+    },
+    {
+     "line": 108,
+     "text": "    freeze_bn=True,"
+    },
+    {
+     "line": 109,
+     "text": "    freeze_bev_encoder=True,"
+    },
+    {
+     "line": 598,
+     "text": "    samples_per_gpu=1,"
+    },
+    {
+     "line": 691,
+     "text": "total_epochs = 20"
+    }
+   ],
+   "values": {
+    "queue_length": 3,
+    "samples_per_gpu": 1,
+    "total_epochs": 20
+   },
+   "fp16_mentions": 0
+  },
+  {
+   "id": "uniad_track",
+   "title": "UniAD v2.0 projects/mmdet3d_plugin/uniad/detectors/uniad_track.py",
+   "kind": "code",
+   "url": "https://raw.githubusercontent.com/OpenDriveLab/UniAD/609ee083ea51c3521c323f1279dfc4cee0e60467/projects/mmdet3d_plugin/uniad/detectors/uniad_track.py",
+   "read": "2026-12-19T10:22:33+08:00",
+   "sha256": "85e1e5510a209f44aa544994ea6a89e0da0ea040bccb77ace4d554a37d828eae",
+   "bytes": 33576,
+   "quotes": [
+    {
+     "line": 95,
+     "text": "        if freeze_img_backbone:"
+    },
+    {
+     "line": 96,
+     "text": "            if freeze_bn:"
+    },
+    {
+     "line": 97,
+     "text": "                self.img_backbone.eval()"
+    },
+    {
+     "line": 98,
+     "text": "            for param in self.img_backbone.parameters():"
+    },
+    {
+     "line": 99,
+     "text": "                param.requires_grad = False"
+    },
+    {
+     "line": 316,
+     "text": "    def get_history_bev(self, imgs_queue, img_metas_list):"
+    },
+    {
+     "line": 317,
+     "text": "        \"\"\""
+    },
+    {
+     "line": 318,
+     "text": "        Get history BEV features iteratively. To save GPU memory, gradients are not calculated."
+    },
+    {
+     "line": 319,
+     "text": "        \"\"\""
+    },
+    {
+     "line": 320,
+     "text": "        self.eval()"
+    },
+    {
+     "line": 321,
+     "text": "        with torch.no_grad():"
+    },
+    {
+     "line": 343,
+     "text": "        if self.freeze_bev_encoder:"
+    },
+    {
+     "line": 344,
+     "text": "            with torch.no_grad():"
+    },
+    {
+     "line": 345,
+     "text": "                bev_embed, bev_pos = self.pts_bbox_head.get_bev_features("
+    },
+    {
+     "line": 346,
+     "text": "                    mlvl_feats=img_feats, img_metas=img_metas, prev_bev=prev_bev)"
+    },
+    {
+     "line": 347,
+     "text": "        else:"
+    },
+    {
+     "line": 348,
+     "text": "            bev_embed, bev_pos = self.pts_bbox_head.get_bev_features("
+    },
+    {
+     "line": 349,
+     "text": "                    mlvl_feats=img_feats, img_metas=img_metas, prev_bev=prev_bev)"
+    },
+    {
+     "line": 511,
+     "text": "        num_frame = img.size(1)"
+    },
+    {
+     "line": 535,
+     "text": "        for i in range(num_frame):"
+    },
+    {
+     "line": 554,
+     "text": "            frame_res = self._forward_single_frame_train("
+    }
+   ],
+   "values": {}
+  },
+  {
+   "id": "uniad_dist_train",
+   "title": "UniAD v2.0 tools/uniad_dist_train.sh",
+   "kind": "code",
+   "url": "https://raw.githubusercontent.com/OpenDriveLab/UniAD/609ee083ea51c3521c323f1279dfc4cee0e60467/tools/uniad_dist_train.sh",
+   "read": "2026-12-18T14:37:36+08:00",
+   "sha256": "93dd7a08a1fc7dc4163c6794725d0be280be561ec0bee8431e32db91c4500cb8",
+   "bytes": 1064,
+   "quotes": [
+    {
+     "line": 10,
+     "text": "GPUS_PER_NODE=$(($GPUS<8?$GPUS:8))"
+    },
+    {
+     "line": 11,
+     "text": "NNODES=`expr $GPUS / $GPUS_PER_NODE`"
+    },
+    {
+     "line": 25,
+     "text": "torchrun \\"
+    },
+    {
+     "line": 26,
+     "text": "    --nproc_per_node=${GPUS_PER_NODE} \\"
+    },
+    {
+     "line": 29,
+     "text": "    --nnodes=${NNODES} \\"
+    },
+    {
+     "line": 31,
+     "text": "    $(dirname \"$0\")/train.py \\"
+    },
+    {
+     "line": 33,
+     "text": "    --launcher pytorch ${@:3} \\"
+    }
+   ],
+   "values": {
+    "max_gpus_per_node": 8
+   }
+  },
+  {
+   "id": "uniad_tools_train",
+   "title": "UniAD v2.0 tools/train.py",
+   "kind": "code",
+   "url": "https://raw.githubusercontent.com/OpenDriveLab/UniAD/609ee083ea51c3521c323f1279dfc4cee0e60467/tools/train.py",
+   "read": "2026-12-19T10:04:34+08:00",
+   "sha256": "187bdf53cc3365c9688eb745c16a77fbdc51540e77b91195dd6e53147fe2f110",
+   "bytes": 9929,
+   "quotes": [
+    {
+     "line": 161,
+     "text": "    if args.launcher == 'none':"
+    },
+    {
+     "line": 162,
+     "text": "        distributed = False"
+    },
+    {
+     "line": 163,
+     "text": "    else:"
+    },
+    {
+     "line": 164,
+     "text": "        distributed = True"
+    },
+    {
+     "line": 165,
+     "text": "        init_dist(args.launcher, **cfg.dist_params)"
+    }
+   ],
+   "values": {}
+  },
+  {
+   "id": "uniad_mmdet_train",
+   "title": "UniAD v2.0 projects/mmdet3d_plugin/uniad/apis/mmdet_train.py",
+   "kind": "code",
+   "url": "https://raw.githubusercontent.com/OpenDriveLab/UniAD/609ee083ea51c3521c323f1279dfc4cee0e60467/projects/mmdet3d_plugin/uniad/apis/mmdet_train.py",
+   "read": "2026-12-18T14:37:37+08:00",
+   "sha256": "9d13f752a8bd1c782847a214a65343f4b4a6730b175a2f19efa7ee33d9bd7e55",
+   "bytes": 7692,
+   "quotes": [
+    {
+     "line": 66,
+     "text": "    if distributed:"
+    },
+    {
+     "line": 67,
+     "text": "        find_unused_parameters = cfg.get('find_unused_parameters', False)"
+    },
+    {
+     "line": 68,
+     "text": "        # Sets the `find_unused_parameters` parameter in"
+    },
+    {
+     "line": 69,
+     "text": "        # torch.nn.parallel.DistributedDataParallel"
+    },
+    {
+     "line": 70,
+     "text": "        model = MMDistributedDataParallel("
+    },
+    {
+     "line": 71,
+     "text": "            model.cuda(),"
+    },
+    {
+     "line": 72,
+     "text": "            device_ids=[torch.cuda.current_device()],"
+    },
+    {
+     "line": 73,
+     "text": "            broadcast_buffers=False,"
+    },
+    {
+     "line": 74,
+     "text": "            find_unused_parameters=find_unused_parameters)"
+    }
+   ],
+   "values": {}
+  },
+  {
+   "id": "mmcv_distributed",
+   "title": "mmcv v1.6.1 mmcv/parallel/distributed.py",
+   "kind": "code",
+   "url": "https://raw.githubusercontent.com/open-mmlab/mmcv/v1.6.1/mmcv/parallel/distributed.py",
+   "read": "2026-12-18T14:38:22+08:00",
+   "sha256": "abd83b3eb0223a458b8fe4adac4525f491e52c5245c78c19a119bb92e2c37e5b",
+   "bytes": 7249,
+   "quotes": [
+    {
+     "line": 13,
+     "text": "class MMDistributedDataParallel(DistributedDataParallel):"
+    }
+   ],
+   "values": {}
+  },
+  {
+   "id": "uniad_install",
+   "title": "UniAD v2.0 docs/INSTALL.md",
+   "kind": "code",
+   "url": "https://raw.githubusercontent.com/OpenDriveLab/UniAD/609ee083ea51c3521c323f1279dfc4cee0e60467/docs/INSTALL.md",
+   "read": "2026-12-18T14:37:37+08:00",
+   "sha256": "564bea7fce96d8d9e292ebb6f474efc36e3bfee629bad08d36d30e1bd404fbcf",
+   "bytes": 1648,
+   "quotes": [
+    {
+     "line": 2,
+     "text": "> Modified from bevformer and mmdetection3d."
+    },
+    {
+     "line": 12,
+     "text": "pip install torch==2.0.1 torchvision==0.15.2 torchaudio==2.0.2 --index-url https://download.pytorch.org/whl/cu118"
+    },
+    {
+     "line": 17,
+     "text": "pip install -v mmcv-full==1.6.1 -f https://download.openmmlab.com/mmcv/dist/cu118/torch2.0/index.html"
+    },
+    {
+     "line": 18,
+     "text": "pip install mmdet==2.26.0 mmsegmentation==0.29.1 mmdet3d==1.0.0rc6"
+    }
+   ],
+   "values": {}
+  },
+  {
+   "id": "uniad_checkpoint_listing",
+   "title": "Hugging Face API, OpenDriveLab/UniAD2.0_R101_nuScenes ckpts/ tree",
+   "kind": "hf-api",
+   "url": "https://huggingface.co/api/models/OpenDriveLab/UniAD2.0_R101_nuScenes/tree/main/ckpts",
+   "read": "2026-12-19T10:14:05+08:00",
+   "sha256": "6079d92f691f0a558cccf324aa87ce34a36ff4e0bacbe96e6c48e65697866331",
+   "quotes": [
+    "path: ckpts/uniad_base_track_map.pth",
+    "size: 765335380",
+    "lfs.oid: 73cd9134feebae2ac42f6f30d651f4fc20247fee2b399bdf05d67386264907ad"
+   ],
+   "values": {
+    "bytes": 765335380,
+    "sha256": "73cd9134feebae2ac42f6f30d651f4fc20247fee2b399bdf05d67386264907ad",
+    "download_url": "https://huggingface.co/OpenDriveLab/UniAD2.0_R101_nuScenes/resolve/main/ckpts/uniad_base_track_map.pth"
+   }
+  },
+  {
+   "id": "torch_ddp_notes",
+   "title": "PyTorch 2.16 notes, Distributed Data Parallel",
+   "kind": "page",
+   "url": "https://docs.pytorch.org/docs/2.16/notes/ddp.html",
+   "read": "2026-12-18T14:44:57+08:00",
+   "sha256": "73b6895624802b6e122cd61071605f67d2003eb223865483e03980062db64789",
+   "bytes": 185997,
+   "quotes": [
+    "When gradients in one bucket are all ready, the Reducer kicks off an asynchronous allreduce on that bucket to calculate mean of gradients across all processes.",
+    "When this is done, averaged gradients are written to the param.grad field of all parameters."
+   ],
+   "values": {}
+  },
+  {
+   "id": "torch_dataparallel",
+   "title": "PyTorch 2.16, torch.nn.DataParallel",
+   "kind": "page",
+   "url": "https://docs.pytorch.org/docs/2.16/generated/torch.nn.DataParallel.html",
+   "read": "2026-12-18T14:37:38+08:00",
+   "sha256": "34b61a50f5b24e44c75d20389b10180993e91c8e574cc8fae4a87d8c510912ac",
+   "bytes": 174485,
+   "quotes": [
+    "It is recommended to use DistributedDataParallel, instead of this class, to do multi-GPU training, even if there is only a single node."
+   ],
+   "values": {}
+  },
+  {
+   "id": "torch_autograd_notes",
+   "title": "PyTorch 2.16 notes, Autograd mechanics, Saved tensors",
+   "kind": "page",
+   "url": "https://docs.pytorch.org/docs/2.16/notes/autograd.html",
+   "read": "2026-12-19T10:24:42+08:00",
+   "sha256": "fab07503b3205c61fae286cdeefe5d586e284e7701e8eff6fc524b785a0b7012",
+   "bytes": 590547,
+   "quotes": [
+    "Some operations need intermediary results to be saved during the forward pass in order to execute the backward pass."
+   ],
+   "values": {}
+  },
+  {
+   "id": "torch_no_grad",
+   "title": "PyTorch 2.16, torch.no_grad",
+   "kind": "page",
+   "url": "https://docs.pytorch.org/docs/2.16/generated/torch.no_grad.html",
+   "read": "2026-12-19T10:24:26+08:00",
+   "sha256": "3da332e9dedb37ee5103bd15c4fd2fed0d2d2e8a2f5c8097409dbf2204590c22",
+   "bytes": 216350,
+   "quotes": [
+    "It will reduce memory consumption for computations that would otherwise have requires_grad=True"
+   ],
+   "values": {}
+  },
+  {
+   "id": "torch_notes_cuda",
+   "title": "PyTorch 2.16 notes, CUDA semantics, TensorFloat-32 (TF32) (rendered in a browser)",
+   "kind": "rendered-page",
+   "url": "https://docs.pytorch.org/docs/2.16/notes/cuda.html",
+   "read": "2026-12-19T13:18:28+08:00",
+   "sha256_of_visible_text": "41173bbd2665f1d83b4c2428789a5ffa33a477acc9a97ee761158e62303bf7fb",
+   "quotes": [
+    "The flag below controls whether to allow TF32 on matmul. This flag defaults to False",
+    "The flag below controls whether to allow TF32 on cuDNN. This flag defaults to True.",
+    "This flag defaults to True in PyTorch 1.7 to PyTorch 1.11, and False in PyTorch 1.12 and later."
+   ],
+   "values": {}
+  },
+  {
+   "id": "vad_paper",
+   "title": "VAD, arXiv 2303.12077",
+   "kind": "page",
+   "url": "https://ar5iv.labs.arxiv.org/html/2303.12077",
+   "read": "2026-12-19T10:38:13+08:00",
+   "sha256": "3461ca829fd2e88eb3f9c312786f5360a02f74b43dfecb3a7f2e49aece6b1c53",
+   "bytes": 210962,
+   "quotes": [
+    "VAD is trained for 60 epochs on 8 NVIDIA GeForce RTX 3090 GPUs with batch size 1 per GPU."
+   ],
+   "values": {
+    "gpus": 8,
+    "epochs": 60,
+    "batch_per_gpu": 1
+   },
+   "h100_mentions": 0
+  },
+  {
+   "id": "sparsedrive_paper",
+   "title": "SparseDrive, arXiv 2405.19620",
+   "kind": "page",
+   "url": "https://arxiv.org/html/2405.19620",
+   "read": "2026-12-19T10:38:13+08:00",
+   "sha256": "14215acd7dd41b5bf3fa3b601ffc0beaebc9359536ce4be14eded9a326164b0a",
+   "bytes": 339289,
+   "quotes": [
+    "All experiments are conducted on 8 NVIDIA RTX 4090 24GB GPUs."
+   ],
+   "values": {
+    "gpus": 8,
+    "gpu_memory_gb": 24
+   },
+   "h100_mentions": 0
+  },
+  {
+   "id": "diffusiondrive_paper",
+   "title": "DiffusionDrive, arXiv 2411.15139",
+   "kind": "page",
+   "url": "https://arxiv.org/html/2411.15139",
+   "read": "2026-12-19T10:38:13+08:00",
+   "sha256": "1a58620a89b1ea63d4180d9196029ee1e1406fe51ef11929da74dcb2fe86cd06",
+   "bytes": 291380,
+   "quotes": [
+    "DiffusionDrive is trained on navtrain split from scratch for 100 epochs with AdamW optimizer on 8 NVIDIA 4090 GPUs with total batch size of 512"
+   ],
+   "values": {
+    "gpus": 8,
+    "epochs": 100,
+    "total_batch": 512
+   },
+   "h100_mentions": 0
+  },
+  {
+   "id": "apollo",
+   "title": "ApolloAuto/apollo",
+   "kind": "github-api",
+   "url": "https://api.github.com/repos/ApolloAuto/apollo",
+   "read": "2026-12-19T11:08:05+08:00",
+   "sha256": "a07c55189659d40574a838ea3e2fafe7b6754534a276c48828505cdd2a5bc38d",
+   "bytes": 6984,
+   "quotes": [
+    "description: An open autonomous driving platform",
+    "license: Apache-2.0"
+   ],
+   "values": {
+    "license": "Apache-2.0",
+    "full_name": "ApolloAuto/apollo"
+   },
+   "modules_listed": [
+    "control",
+    "perception",
+    "planning",
+    "prediction"
+   ]
+  },
+  {
+   "id": "autoware",
+   "title": "autowarefoundation/autoware",
+   "kind": "github-api",
+   "url": "https://api.github.com/repos/autowarefoundation/autoware",
+   "read": "2026-12-19T11:08:06+08:00",
+   "sha256": "bb30ad73c72d115d916a30071912c6fe90a0264209789f5b56afdbdf85fc3d4d",
+   "bytes": 7664,
+   "quotes": [
+    "description: Autoware - the world's leading open-source software project for autonomous driving",
+    "license: Apache-2.0"
+   ],
+   "values": {
+    "license": "Apache-2.0",
+    "full_name": "autowarefoundation/autoware"
+   },
+   "readme": {
+    "url": "https://raw.githubusercontent.com/autowarefoundation/autoware/HEAD/README.md",
+    "read": "2026-12-19T11:08:06+08:00",
+    "sha256": "5b8a6007611887010a99507b3978156c66adce76fbb34e6b9308a5d79ad2f8e3",
+    "quotes": [
+     {
+      "line": 10,
+      "text": "Autoware is the world's leading open-source autonomous driving framework. Autoware provides a comprehensive, production-ready software stack designed to accelerate the commercial deployment of autonomous vehicles across diverse platforms and use cases."
+     }
+    ]
+   }
+  },
+  {
+   "id": "openpilot",
+   "title": "commaai/openpilot",
+   "kind": "github-api",
+   "url": "https://api.github.com/repos/commaai/openpilot",
+   "read": "2026-12-19T11:08:06+08:00",
+   "sha256": "166d9f4f8c6c4ec000d7ac45d706b4664ce0a9a9c947a99558a52ddad8d83241",
+   "bytes": 6989,
+   "quotes": [
+    "description: openpilot is an operating system for robotics. Currently, it upgrades the driver assistance system on 300+ supported cars.",
+    "license: MIT"
+   ],
+   "values": {
+    "license": "MIT",
+    "full_name": "commaai/openpilot"
+   },
+   "readme": {
+    "url": "https://raw.githubusercontent.com/commaai/openpilot/HEAD/README.md",
+    "read": "2026-12-19T11:08:06+08:00",
+    "sha256": "483fa6ade591acd414734568753d56965dbd623952a98bc6e672420ca66c889d",
+    "quotes": [
+     {
+      "line": 6,
+      "text": "<b>openpilot is an operating system for robotics.</b>"
+     }
+    ]
+   }
+  },
+  {
+   "id": "mmdetection3d",
+   "title": "open-mmlab/mmdetection3d",
+   "kind": "github-api",
+   "url": "https://api.github.com/repos/open-mmlab/mmdetection3d",
+   "read": "2026-12-19T11:08:07+08:00",
+   "sha256": "545a89e845997ac935788fcde5c6542344a2b7215c1a47b924402005ad0cf9d7",
+   "bytes": 7344,
+   "quotes": [
+    "description: OpenMMLab's next-generation platform for general 3D object detection.",
+    "license: Apache-2.0"
+   ],
+   "values": {
+    "license": "Apache-2.0",
+    "full_name": "open-mmlab/mmdetection3d"
+   },
+   "readme": {
+    "url": "https://raw.githubusercontent.com/open-mmlab/mmdetection3d/HEAD/README.md",
+    "read": "2026-12-19T11:08:07+08:00",
+    "sha256": "7596a40c6601a8e374071b65cadbd16995c135c3a13c19e8036567ef4329c317",
+    "quotes": [
+     {
+      "line": 66,
+      "text": "MMDetection3D is an open source object detection toolbox based on PyTorch, towards the next-generation platform for general 3D detection. It is a part of the [OpenMMLab](https://openmmlab.com/) project."
+     }
+    ]
+   }
+  },
+  {
+   "id": "uniad",
+   "title": "OpenDriveLab/UniAD",
+   "kind": "github-api",
+   "url": "https://api.github.com/repos/OpenDriveLab/UniAD",
+   "read": "2026-12-19T11:08:08+08:00",
+   "sha256": "5a09c56535e506c93be9f660ef49b112adca26e379b7d770c9844102002d96f3",
+   "bytes": 7196,
+   "quotes": [
+    "description: [CVPR 2023 Best Paper Award] Planning-oriented Autonomous Driving",
+    "license: Apache-2.0"
+   ],
+   "values": {
+    "license": "Apache-2.0",
+    "full_name": "OpenDriveLab/UniAD"
+   }
+  },
+  {
+   "id": "carla",
+   "title": "carla-simulator/carla",
+   "kind": "github-api",
+   "url": "https://api.github.com/repos/carla-simulator/carla",
+   "read": "2026-12-19T11:08:07+08:00",
+   "sha256": "8a9c29fa618934e2e86f0d3afa671dc8a8bb2b33768f2039b4ef76c410857a93",
+   "bytes": 7535,
+   "quotes": [
+    "description: Open-source simulator for autonomous driving research.",
+    "license: MIT"
+   ],
+   "values": {
+    "license": "MIT",
+    "full_name": "carla-simulator/carla"
+   },
+   "readme": {
+    "url": "https://raw.githubusercontent.com/carla-simulator/carla/HEAD/README.md",
+    "read": "2026-12-19T11:08:07+08:00",
+    "sha256": "8c3cd3cbc506713023cea93a786f9ec68e8c69e869aba9d3cae73543e23c8989",
+    "quotes": [
+     {
+      "line": 12,
+      "text": "CARLA is an open-source simulator for autonomous driving research. CARLA has been developed from the ground up to support development, training, and"
+     }
+    ]
+   }
+  },
+  {
+   "id": "nuscenes",
+   "title": "nuScenes dataset page (rendered in a browser)",
+   "kind": "rendered-page",
+   "url": "https://www.nuscenes.org/nuscenes",
+   "read": "2026-12-19T12:43:26+08:00",
+   "sha256_of_visible_text": "b6f87bd86974a66ee9d8a0d5c01f7162309418786c9436afdf5a9097a63744a1",
+   "quotes": [
+    "(6 cameras, 1 LIDAR, 5 RADAR, GPS, IMU)",
+    "Note that the cameras run at 12Hz while the LIDAR runs at 20Hz.",
+    "we collected 1000 driving scenes in Boston and Singapore",
+    "The full dataset includes approximately 1.4M camera images"
+   ],
+   "values": {
+    "cameras": 6,
+    "camera_hz": 12,
+    "scenes": 1000
+   }
+  },
+  {
+   "id": "nuscenes_terms",
+   "title": "nuScenes Terms of Use (rendered in a browser)",
+   "kind": "rendered-page",
+   "url": "https://www.nuscenes.org/terms-of-use",
+   "read": "2026-12-19T12:43:30+08:00",
+   "sha256_of_visible_text": "45b5c3f98a5e81cca3754a1c7476ed979fd0ae234bc61befa5f58376fa4e425f",
+   "quotes": [
+    "available for non-commercial use subject to the Terms of Use below.",
+    "these Datasets are provided to You under a Creative Commons Attribution-NonCommercial-ShareAlike 4.0 International Public License (“CC BY-NC-SA 4.0”)"
+   ],
+   "values": {
+    "license": "CC BY-NC-SA 4.0"
+   }
+  }
+ ]
+}

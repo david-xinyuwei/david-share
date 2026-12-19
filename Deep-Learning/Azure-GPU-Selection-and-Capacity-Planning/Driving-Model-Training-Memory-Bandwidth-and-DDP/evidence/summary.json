@@ -1,0 +1,282 @@
+{
+ "about": "Every number in the Results of README.md and README-CN.md. Inputs: evidence/sources.json (quoted specifications and configurations) and runs/ (the 19 December 2026 CPU runs). Built by roofline.py --write-summary; values are stored as the pages show them.",
+ "example_run": {
+  "gradient_step1": [
+   10.0,
+   5.0,
+   -5.0,
+   -10.0
+  ],
+  "weights_after_step": {
+   "1": [
+    -10.0,
+    -5.0,
+    5.0,
+    10.0
+   ],
+   "2": [
+    -15.0,
+    -7.5,
+    7.5,
+    15.0
+   ],
+   "3": [
+    -17.5,
+    -8.75,
+    8.75,
+    17.5
+   ],
+   "30": [
+    -20.0,
+    -10.0,
+    10.0,
+    20.0
+   ]
+  },
+  "ddp_clips": [
+   [
+    1,
+    3
+   ],
+   [
+    2,
+    4
+   ]
+  ],
+  "ddp_own_gradient": [
+   [
+    20.0,
+    0.0,
+    -10.0,
+    0.0
+   ],
+   [
+    0.0,
+    10.0,
+    0.0,
+    -20.0
+   ]
+  ],
+  "ddp_gradient_after_sync": [
+   [
+    10.0,
+    5.0,
+    -5.0,
+    -10.0
+   ],
+   [
+    10.0,
+    5.0,
+    -5.0,
+    -10.0
+   ]
+  ],
+  "ddp_weights_after_step30": [
+   [
+    -20.0,
+    -10.0,
+    10.0,
+    20.0
+   ],
+   [
+    -20.0,
+    -10.0,
+    10.0,
+    20.0
+   ]
+  ],
+  "ddp_new_frames": [
+   [
+    10.0,
+    0.0
+   ],
+   [
+    10.0,
+    0.0
+   ]
+  ],
+  "tp_holds": [
+   [
+    -20.0,
+    -10.0
+   ],
+   [
+    10.0,
+    20.0
+   ]
+  ],
+  "tp_half": [
+   [
+    0.0,
+    -5.0
+   ],
+   [
+    10.0,
+    5.0
+   ]
+  ],
+  "tp_after_adding": [
+   [
+    10.0,
+    0.0
+   ],
+   [
+    10.0,
+    0.0
+   ]
+  ],
+  "onnx_operator": "Gemm",
+  "onnx_weights": [
+   -20.0,
+   -10.0,
+   10.0,
+   20.0
+  ],
+  "infer_steering": [
+   10.0,
+   0.0,
+   -20.0
+  ],
+  "infer_microseconds_per_frame": 8.7,
+  "int8_scale": 0.15748031437397003,
+  "int8_weights": [
+   -127,
+   -64,
+   64,
+   127
+  ],
+  "int8_steering": [
+   10.0787,
+   0.0,
+   -20.0
+  ],
+  "int8_weight_10_over_scale": 63.5,
+  "int8_error_degrees": 0.0787,
+  "saved_steer_pt": true,
+  "exit_codes": [
+   "0",
+   "0",
+   "0",
+   "0",
+   "0",
+   "0"
+  ]
+ },
+ "gpus": {
+  "a100_sxm": {
+   "bf16_tflops": 312,
+   "fp32_tflops": 19.5,
+   "bandwidth_tb_s": 2.039,
+   "memory_gb": 80,
+   "ops_per_byte_bf16": 153,
+   "ops_per_byte_fp32": 9.6
+  },
+  "h100_sxm": {
+   "bf16_tflops": 989.5,
+   "fp32_tflops": 67,
+   "bandwidth_tb_s": 3.35,
+   "memory_gb": 80,
+   "ops_per_byte_bf16": 295,
+   "ops_per_byte_fp32": 20.0
+  },
+  "h200_sxm": {
+   "bf16_tflops": 989.5,
+   "fp32_tflops": 67,
+   "bandwidth_tb_s": 4.8,
+   "memory_gb": 141,
+   "ops_per_byte_bf16": 206,
+   "ops_per_byte_fp32": 14.0
+  }
+ },
+ "ratios": {
+  "h100_over_a100": {
+   "bf16_compute": 3.2,
+   "fp32_compute": 3.4,
+   "bandwidth": 1.6,
+   "memory": 1.0
+  },
+  "h200_over_a100": {
+   "bf16_compute": 3.2,
+   "fp32_compute": 3.4,
+   "bandwidth": 2.4,
+   "memory": 1.8
+  },
+  "h200_over_h100": {
+   "bf16_compute": 1.0,
+   "fp32_compute": 1.0,
+   "bandwidth": 1.4,
+   "memory": 1.8
+  }
+ },
+ "nvidia_table1_fp16_v100": {
+  "linear_batch512": 315,
+  "linear_batch1": 1,
+  "max_pooling_3x3": 2.25,
+  "relu": 0.25,
+  "layer_normalization_below": 10
+ },
+ "intensity": {
+  "example_fp32": {
+   "flops": 7,
+   "bytes": 36,
+   "flops_per_byte": 0.19
+  },
+  "check_nvidia_linear_batch512": 315,
+  "check_nvidia_linear_batch1": 1,
+  "bev_cells": 40000,
+  "bev_linear_256_256": {
+   "bf16": 128,
+   "fp32": 64
+  },
+  "bev_ffn_256_512": {
+   "bf16": 170,
+   "fp32": 85
+  }
+ },
+ "uniad": {
+  "checkpoint_numbers": 100064714,
+  "img_backbone_numbers": 44410238,
+  "groups": {
+   "img_backbone": 44410238,
+   "seg_head": 28987418,
+   "pts_bbox_head": 21804837,
+   "img_neck": 3278592,
+   "query_interact": 659968,
+   "memory_bank": 461568,
+   "query_embedding": 461312,
+   "reference_points": 771,
+   "criterion": 10
+  },
+  "training_bytes_per_number": 16,
+  "fp32_weights_gb": 0.4,
+  "weights_grads_adamw_gb_at_most": 1.6,
+  "weights_grads_adamw_gb_frozen_backbone": 1.1,
+  "stage1_gpu_memory_gb": 50,
+  "stage1_queue_length": 5,
+  "stage1_queue3_gpu_memory_gb": 30,
+  "stage2_gpu_memory_gb": 17,
+  "stage2_queue_length": 3,
+  "gb_per_frame_stage1": 10,
+  "rest_of_stage1_gb": 48.4,
+  "rest_of_stage1_gb_shown": 48,
+  "stage1_saving_5_to_3_frames_gb": 20,
+  "camera_images_per_step": 30,
+  "stage1_share_of_weights_side_percent": 3.2
+ },
+ "uniad_training_gpus": {
+  "stage1_days": 2,
+  "stage1_epochs": 6,
+  "stage2_days": 4,
+  "stage2_epochs": 20,
+  "gpus": 8
+ },
+ "times": {
+  "run_all_seconds_first_run": 23,
+  "run_all_seconds_fresh_venv": 22,
+  "pip_install_seconds": 40,
+  "uniad_count_seconds": 19,
+  "infer_microseconds_fresh_venv": 10.5,
+  "cpu_run_started": "2026-12-19T13:01:26+08:00",
+  "vcpus": 32
+ }
+}

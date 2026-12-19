@@ -1,0 +1,8 @@
+$ python quantize_int8.py
+operators ['DynamicQuantizeLinear', 'Mul', 'MatMulInteger', 'Cast', 'Mul']
+weight_Transposed_scale [0.15748031437397003]
+weight_Transposed_zero_point [0]
+weight_Transposed_quantized [-127, -64, 64, 127]
+INT8: frame [0, 0, 1, 0] -> steering 10.0787 degrees
+INT8: frame [0, 0.5, 0.5, 0] -> steering 0.0 degrees
+INT8: frame [1, 0, 0, 0] -> steering -20.0 degrees

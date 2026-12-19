@@ -1,0 +1,8 @@
+# The repository root sends *.json to Git LFS; these small files stay in Git, readable on GitHub.
+evidence/*.json !filter !diff !merge text eol=lf
+# Run outputs are kept byte for byte.
+runs/** !filter !merge -text diff
+# LF everywhere, so the program hashes in runs/2026-12-19-cpu/sha256.txt hold on every checkout.
+example/** text eol=lf
+*.py text eol=lf
+*.md text eol=lf

@@ -1,0 +1,4 @@
+W1219 13:01:33.951000 957 torch/distributed/run.py:982] 
+W1219 13:01:33.951000 957 torch/distributed/run.py:982] *****************************************
+W1219 13:01:33.951000 957 torch/distributed/run.py:982] Setting OMP_NUM_THREADS environment variable for each process to be 1 in default, to avoid your system being overloaded, please further tune the variable for optimal performance in your application as needed. 
+W1219 13:01:33.951000 957 torch/distributed/run.py:982] *****************************************

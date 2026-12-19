@@ -1,7 +1,7 @@
 """Offline checks for the Azure-GPU-Selection-and-Capacity-Planning topic hub.
 
 Verifies chapter folders, bilingual README pairs, Python script syntax across all
-four chapters, and parity between the headline numbers in the hub README and the
+five chapters, and parity between the headline numbers in the hub README and the
 underlying chapter files. Uses the Python standard library only.
 """
 from __future__ import annotations
@@ -16,6 +16,7 @@ CHAPTERS = [
     ("OSS-Model-Capacity-Planning-on-NVIDIA-GPUs", "README.md", "README-CN.md"),
     ("LLM-Memory-Estimation", "readme.md", "README-CN.md"),
     ("Isaac-Sim-Real-Time-Simulation-on-NCv6", "README.md", "README-CN.md"),
+    ("Driving-Model-Training-Memory-Bandwidth-and-DDP", "README.md", "README-CN.md"),
 ]
 
 
@@ -59,6 +60,16 @@ class EvidenceParityTests(unittest.TestCase):
             self.assertIn(token, src, f"Chapter 4 missing expected token {token}")
         for rel in ("frame_budget.py", "tests/test_frame_budget.py", "evidence/summary.json"):
             self.assertTrue((ch / rel).is_file(), f"Chapter 4 missing {rel}")
+
+    def test_chapter5_driving_numbers_match_source(self) -> None:
+        ch = ROOT / "Driving-Model-Training-Memory-Bandwidth-and-DDP"
+        src = (ch / "README.md").read_text(encoding="utf-8")
+        for token in ("3.2 times", "1.6 times", "100,064,714", "1.6 GB", "about 50 GB", "128", "170", "153", "295",
+                      "206", "[20.0, 0.0, -10.0, 0.0]", "[0.0, 10.0, 0.0, -20.0]", "[10.0, 5.0, -5.0, -10.0]"):
+            self.assertIn(token, src, f"Chapter 5 missing expected token {token}")
+        for rel in ("roofline.py", "tests/test_chapter.py", "evidence/summary.json", "evidence/sources.json",
+                    "example/run_all.sh"):
+            self.assertTrue((ch / rel).is_file(), f"Chapter 5 missing {rel}")
 
 
 class ChapterPythonSyntaxTests(unittest.TestCase):

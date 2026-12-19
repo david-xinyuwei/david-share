@@ -1,0 +1,48 @@
+{
+ "what": "Steps 2 and 3 of the README from nothing: a new virtual environment from example/requirements.txt, then example/run_all.sh",
+ "date": "2026-12-19T13:03:03+08:00",
+ "machine": "the same 32-vCPU machine, WSL2 Ubuntu 24.04, Python 3.12.3",
+ "commands": [
+  "python3 -m venv .venv",
+  ". .venv/bin/activate",
+  "pip install -r requirements.txt",
+  "bash run_all.sh out"
+ ],
+ "pip_install_seconds": 40,
+ "run_all_seconds": 22,
+ "outputs_identical_to_runs_2026-12-19-cpu": [
+  "01_train_one.txt",
+  "02_train_ddp.txt",
+  "03_split_w.txt",
+  "04_export_onnx.txt",
+  "06_quantize_int8.txt",
+  "exit_codes.txt"
+ ],
+ "outputs_that_differ": {
+  "05_infer.txt": "the timing line only: 10.5 microseconds per frame",
+  "env.txt": "start and finish times only",
+  "sha256.txt": "steer.onnx bytes: f8025afdb91b... here, 6a4a53e6e6ee... in runs/2026-12-19-cpu; the operator and weights it prints are the same",
+  "*.err.txt": "time stamps and process ids of the warnings"
+ },
+ "pip_freeze": [
+  "filelock==4.7.0",
+  "flatbuffers==26.12.11",
+  "fsspec==2026.9.0",
+  "Jinja2==3.1.6",
+  "MarkupSafe==3.0.4",
+  "ml_dtypes==0.7.0",
+  "mpmath==1.3.0",
+  "networkx==3.7",
+  "numpy==2.5.5",
+  "onnx==1.23.2",
+  "onnx-ir==1.2.0",
+  "onnxruntime==1.32.0",
+  "onnxscript==0.7.2",
+  "packaging==26.4",
+  "protobuf==7.37.1",
+  "setuptools==84.2.1",
+  "sympy==1.14.0",
+  "torch==2.16.0+cpu",
+  "typing_extensions==4.16.0"
+ ]
+}
