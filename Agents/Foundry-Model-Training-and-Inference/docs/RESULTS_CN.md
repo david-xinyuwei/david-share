@@ -487,6 +487,14 @@ LoRA 模板和结果 1 到 4 一样是 2 × H100、模型版本 3。一次一个
 | 第二次部署请求 | 注册后 610 秒用新名称发出；26.4 分钟后 `Succeeded`。2 秒后的第一次对话调用返回 HTTP 200，`model` 为 `qwen--qwen3.8-27b` |
 | 未合并的适配器 | 注册为 `LoRA`，发出请求 17.4 秒后能读到；类别 `DataOnly`，记录里没有与基础模型的比对。它的 LoRA 目标部署在请求发出 22.5 分钟后 `Succeeded`，3 秒后能回答。适配器部署请求被 HTTP 400 拒绝，消息是 `Base model not found.`，而这个版本的记录里写着基础模型是版本 7 |
 
+<img src="../images/portal-byow-models.png" width="900" alt="Foundry 门户，Build，Models，Models 标签：两个架构为 qwen--qwen3.8-27b 的模型，合并后的模型为 Full weight model，未合并的适配器为 LoRA adapter。">
+
+项目的 Models 标签，2026 年 12 月 19 日：合并后的模型列为 Full weight model，未合并的适配器列为 LoRA adapter，架构都是 `qwen--qwen3.8-27b`。
+
+<img src="../images/portal-byow-adapter.png" width="900" alt="Foundry 门户，Models 标签：未合并适配器的详情面板，版本 2，LoRA adapter，基础模型 qwen--qwen3.8-27b；Artifact validation 为 Not applicable：Claimed-base artifact validation currently applies to full-weight models；Artifact classification 为 Data only。">
+
+未合并适配器的详情，版本 2：Artifact validation 为 Not applicable，原文是“Claimed-base artifact validation currently applies to full-weight models.”（与声明的基础模型比对的校验，目前只适用于完整权重的模型）；它的记录里也没有与基础模型的比对（见上表）。
+
 注册后 Foundry 给合并版本的记录里 `artifactProfile` 这一部分，即 `register.py commit` 打印的原文，省略了两个内容哈希、时间，以及这条发现的 message 和 remediation；上表和下面第一点引用了这两句：
 
 ```json

@@ -238,6 +238,10 @@ In 2 hours, they completed 162*2=<<162*2=324>>324 math questions.
 | 以完整权重注册，基础模型版本 7 | 17.6 秒后可见；Foundry 与基础模型的比对结果 `validated_with_warnings`：文件包、权重结构和分词器通过。唯一的警告是说 Foundry 还没有针对这种架构的规则，`config.json` 只能按通用规则比对；这个文件和基础模型的逐字节相同，所以警告说的是检查覆盖不到，不是权重有问题 |
 | 部署 | 请求发出 26.4 分钟后 `Succeeded`，2 秒后第一次回答 |
 
+<img src="images/portal-byow-merged-validation.png" width="900" alt="Foundry 门户，Build，Models，Models 标签：合并后模型的详情面板，版本 2，Full weight model，基础模型 qwen--qwen3.8-27b；Artifact validation 为 Validated with warnings，比对对象是基础模型版本 7；Package integrity 通过，Configuration 警告，Weight structure 通过，Tokenizer 通过；Artifact classification 为 Data only。">
+
+项目的 Models 页面、Models 标签，2026 年 12 月 19 日：合并后的模型，版本 2，以 Full weight model 注册在基础模型 `qwen--qwen3.8-27b` 上。Artifact validation 显示 Validated with warnings，比对对象是基础模型版本 7：文件包、权重结构和分词器通过，配置检查给出那条警告。
+
 在 50 行验证数据上，`temperature` 为 0，每行发给每一边各一次：
 
 | 在 50 行验证数据上，两边都用 1 × H100 模板 | 目录模型，版本 7 | 合并后的模型：我们的适配器合并进版本 7 |
@@ -898,7 +902,7 @@ python levers/run2/bench2_fallback.py stop runs/levers-2/run_fallback
    python byow/register.py commit $env:BYOW_MODEL 1 FullWeight
    ```
 
-   预期：输出 `REGISTERED` 和新模型版本的记录，其中 `artifactProfile.baseModelValidation.status` 是 `validated` 或 `validated_with_warnings`（测试时的记录见 [RESULTS_CN.md](docs/RESULTS_CN.md#在-foundry-之外训练的适配器bring-your-own-weights)）。`register.py` 发送的是 `azd ai models create` 的请求体。Learn 给的单条命令 `azd ai models create --name <model name> --version 1 --base-model "azureml://registries/azure-huggingface/models/qwen--qwen3.8-27b/versions/7" --weight-type FullWeight --source /nvme/merged` 做的是同样三步，要在文件所在的机器上运行，并且那台机器要登录 Azure；测试没有用它。不要用 `azure-ai-projects` 2.12.1 的 `project.beta.models.create(..., base_model=...)` 注册：它注册出的版本没有基础模型信息，部署请求被 HTTP 400 拒绝，消息是 `Custom model '<name>' does not have base model information`。
+   预期：输出 `REGISTERED` 和新模型版本的记录，其中 `artifactProfile.baseModelValidation.status` 是 `validated` 或 `validated_with_warnings`（测试时的记录见 [RESULTS_CN.md](docs/RESULTS_CN.md#在-foundry-之外训练的适配器bring-your-own-weights)）。门户里在 Build，Models，Models 标签下选中这个模型，Artifact validation 显示同样的状态，见[结果 7](#结果-7自己-gpu-上训练的适配器合并后能部署)的截图。`register.py` 发送的是 `azd ai models create` 的请求体。Learn 给的单条命令 `azd ai models create --name <model name> --version 1 --base-model "azureml://registries/azure-huggingface/models/qwen--qwen3.8-27b/versions/7" --weight-type FullWeight --source /nvme/merged` 做的是同样三步，要在文件所在的机器上运行，并且那台机器要登录 Azure；测试没有用它。不要用 `azure-ai-projects` 2.12.1 的 `project.beta.models.create(..., base_model=...)` 注册：它注册出的版本没有基础模型信息，部署请求被 HTTP 400 拒绝，消息是 `Custom model '<name>' does not have base model information`。
 
 3. 注册后等大约 10 分钟，再部署这个模型，同时部署目录里的原模型作为对照，在 50 行验证数据上对比两者：
 

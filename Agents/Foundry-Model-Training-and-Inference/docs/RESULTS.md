@@ -487,6 +487,14 @@ Limits: one run per comparison, on one day, in one region, from one test client 
 | Second deployment request | sent 610 seconds after registration, under a new name; `Succeeded` 26.4 minutes later. The first chat call, 2 seconds after that, returned HTTP 200 with `model` `qwen--qwen3.8-27b` |
 | Unmerged adapter | registered as `LoRA` and listed 17.4 seconds after the request; category `DataOnly`, no base-model comparison in its record. Its LoRA target reached `Succeeded` 22.5 minutes after the request and answered 3 seconds later. The adapter deployment request was refused with HTTP 400 `Base model not found.`, although the version's record names version 7 as its base model |
 
+<img src="../images/portal-byow-models.png" width="900" alt="Foundry portal, Build, Models, Models tab: two models with the architecture qwen--qwen3.8-27b, the merged model as Full weight model and the unmerged adapter as LoRA adapter.">
+
+Models tab of the project, 19 December 2026: the merged model is listed as a Full weight model and the unmerged adapter as a LoRA adapter, both with the architecture `qwen--qwen3.8-27b`.
+
+<img src="../images/portal-byow-adapter.png" width="900" alt="Foundry portal, Models tab: details pane of the unmerged adapter, version 2, LoRA adapter on base model qwen--qwen3.8-27b; Artifact validation Not applicable: Claimed-base artifact validation currently applies to full-weight models; Artifact classification Data only.">
+
+Details of the unmerged adapter, version 2: Artifact validation is Not applicable, "Claimed-base artifact validation currently applies to full-weight models." Its record has no base-model comparison either (the table above).
+
 Foundry's record of the merged version after registration, the `artifactProfile` part as `register.py commit` printed it, without the two content hashes, the time, and the finding's message and remediation, which the table above and the first point below quote:
 
 ```json

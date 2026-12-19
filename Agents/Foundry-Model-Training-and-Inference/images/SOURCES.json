@@ -197,6 +197,45 @@
    "original_sha256": "b3fe4fe305cd645e2b2523f6e0bd0bd688a521a1512d1a5d7017b28b2ac4d93b"
   },
   {
+   "file": "images/portal-byow-models.png",
+   "sha256": "f5e821a6517ba5302d4d064e186a76aa73b4729e11449b40a199ad18dbd2e6a9",
+   "pixels": [
+    1600,
+    360
+   ],
+   "language": "en (portal UI)",
+   "kind": "real Foundry portal screenshot, 19 December 2026, the project of the Bring-your-own-weights run of 18 December 2026, East US 2",
+   "shows": "Build > Models > Models (Preview) tab of the project: the merged model as Full weight model and the unmerged adapter as LoRA adapter, both on architecture qwen--qwen3.8-27b",
+   "changes": "cropped to the page area; covered: subscription name in the portal header. No other pixel was changed.",
+   "original_sha256": "292259310a826486804159301d59c0c0cf8698a18fd47807462670ad0ec0bd85"
+  },
+  {
+   "file": "images/portal-byow-merged-validation.png",
+   "sha256": "9dcd1949a0ae163d753ad9d2d3a1bc1643cdea42f9b9881247677d347a4633b3",
+   "pixels": [
+    1600,
+    895
+   ],
+   "language": "en (portal UI)",
+   "kind": "real Foundry portal screenshot, 19 December 2026, the project of the Bring-your-own-weights run of 18 December 2026, East US 2",
+   "shows": "details of the merged model, version 2: base model qwen--qwen3.8-27b, Full weight model, Artifact validation Validated with warnings, assessed against base model version 7; Package integrity, Weight structure and Tokenizer passed, Configuration warning; Artifact classification Data only",
+   "changes": "cropped to the page area; covered: subscription name in the portal header. No other pixel was changed.",
+   "original_sha256": "0789efe3e6b079eed38b027dcab322c04e36078731acf5cf851e4bf5b8ad6a6c"
+  },
+  {
+   "file": "images/portal-byow-adapter.png",
+   "sha256": "a2792b6e6ff486c8ff922f43c613de39a8a221fcf3c541d832d4280a10ca6205",
+   "pixels": [
+    1600,
+    590
+   ],
+   "language": "en (portal UI)",
+   "kind": "real Foundry portal screenshot, 19 December 2026, the project of the Bring-your-own-weights run of 18 December 2026, East US 2",
+   "shows": "details of the unmerged adapter, version 2: LoRA adapter, Artifact validation Not applicable, 'Claimed-base artifact validation currently applies to full-weight models.'",
+   "changes": "cropped to the page area; covered: subscription name in the portal header. No other pixel was changed.",
+   "original_sha256": "23a3b7c2bc1a94a1476c814cadd5f301db8356989c9da67c2adac6092ec75372"
+  },
+  {
    "file": "images/learn-training-approaches.png",
    "sha256": "5280abb1c01beb53510ba435f484f46e29ec55ae0d655b8e58ac700d06711280",
    "pixels": [
