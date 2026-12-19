@@ -10,6 +10,8 @@
 
 **Author**: Xinyu Wei (魏新宇) | Microsoft AI Lead Senior System Engineer
 
+Other channels: [WeChat Channels (视频号) 大魏聊科技](../../../README.md#video-explainers-in-chinese-视频号), Chinese video 「Isaac Sim上Azure实现与资源评估」 · [WeChat Official Account (公众号) article](https://mp.weixin.qq.com/s/0bYi1mT9evPWFWxbiwrhPw), Chinese · [LinkedIn post](https://www.linkedin.com/feed/update/urn:li:share:7539706145826045953/)
+
 ## Purpose
 
 This chapter is a working guide to NVIDIA Isaac Sim robot simulation on Azure and to sizing the GPU VM for it: how many AMRs (autonomous mobile robots) one VM and one GPU simulate in real time at 30 frames per second (FPS). It covers what NVIDIA's documentation and source code, Microsoft Learn and the Azure price list settle, carries one example through every step (three Nova Carter robots with NVIDIA's full sensor set, and a frame that takes 40 ms), and gives the run that settles the rest on one `Standard_NC144lds_xl_RTXPRO6000BSE_v6` VM. We have not run Isaac Sim on Azure.

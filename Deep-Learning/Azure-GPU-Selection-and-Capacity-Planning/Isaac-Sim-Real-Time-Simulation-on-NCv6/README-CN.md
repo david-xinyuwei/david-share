@@ -10,6 +10,8 @@
 
 **作者**：魏新宇（Xinyu Wei）| Microsoft AI Lead Senior System Engineer
 
+其他平台：[视频号「大魏聊科技」](../../../README.md#video-explainers-in-chinese-视频号)《Isaac Sim上Azure实现与资源评估》 · [公众号文章](https://mp.weixin.qq.com/s/0bYi1mT9evPWFWxbiwrhPw) · [LinkedIn 帖子](https://www.linkedin.com/feed/update/urn:li:share:7539706145826045953/)（英文）
+
 ## 目的
 
 本章是在 Azure 上用 NVIDIA Isaac Sim 做机器人仿真、并为它评估 GPU 虚拟机的实用手册：在每秒 30 帧（FPS）的要求下，一台 VM、一张 GPU 能实时带几台 AMR（自主移动机器人）。本章写清 NVIDIA 文档和源码、Microsoft Learn、Azure 价目表能定下来的部分，用一个例子贯穿每一步（3 台带 NVIDIA 满配传感器的 Nova Carter，一帧花 40 毫秒），并给出在一台 `Standard_NC144lds_xl_RTXPRO6000BSE_v6` 上定下剩余部分的实测。我们没有在 Azure 上跑过 Isaac Sim。
