@@ -236,6 +236,19 @@
    "original_sha256": "23a3b7c2bc1a94a1476c814cadd5f301db8356989c9da67c2adac6092ec75372"
   },
   {
+   "file": "images/portal-catalog-managed-compute.png",
+   "sha256": "fddc23dc791a631a83e9ad8f5a18535d5281be9a3ed1b88c65d36fa8563bd97e",
+   "pixels": [
+    1600,
+    1000
+   ],
+   "language": "en (portal UI)",
+   "kind": "real Foundry portal screenshot, 19 December 2026, the project of the Bring-your-own-weights run of 18 December 2026, East US 2",
+   "shows": "Catalog > Models tab: Availability All models, Deployment options Managed compute with the count 157, and the first model cards of the result",
+   "changes": "the whole viewport, not cropped; covered: subscription name in the portal header. No other pixel was changed.",
+   "original_sha256": "3bb921910b8319fc64f370d9619b640c426f9e48157175b22b7990d585bb17f9"
+  },
+  {
    "file": "images/learn-training-approaches.png",
    "sha256": "5280abb1c01beb53510ba435f484f46e29ec55ae0d655b8e58ac700d06711280",
    "pixels": [
