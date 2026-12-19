@@ -18,7 +18,7 @@ Teams or individual users who want Azure OpenAI to triage Microsoft 365 emails, 
 
 The answers are under [Results](#results). The full architecture diagram, dashboard feature breakdown, Entra ID setup, and configuration reference are in [`docs/EXPLANATION.md`](docs/EXPLANATION.md), and the offline test specification is in [`docs/TESTING.md`](docs/TESTING.md). The recording below walks through the full dashboard. To run the offline tests here or reproduce the live setup with the companion source repository, follow the [Steps](#steps).
 
-https://github.com/user-attachments/assets/e74b70bf-f88a-4b22-b091-4712338e2b87
+https://github.com/user-attachments/assets/b1e512de-10fe-458b-863d-4edbbc043288
 
 What the video shows: the author's screen recording of the dashboard (1 minute 21 seconds, no sound). It starts on a work account in a Microsoft Entra ID tenant, whose briefing includes Teams chats. The Connect M365 wizard then adds a personal Outlook.com account through the device-code page and the Microsoft sign-in, and marks the Microsoft Teams channel unavailable for that account. The Briefing, Insights and Drafts & History tabs and the Compact Launcher appear along the way. Gray blocks cover the account addresses, the browser address bar, the app name and sign-in location in the account-security items, and a desktop notification.
 

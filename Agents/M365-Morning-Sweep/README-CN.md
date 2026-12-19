@@ -18,7 +18,7 @@
 
 4 个问题的答案在[实现效果](#实现效果)。完整架构图、仪表盘功能拆解、Entra ID 配置和环境变量清单见 [`docs/EXPLANATION_CN.md`](docs/EXPLANATION_CN.md)，离线测试说明见 [`docs/TESTING_CN.md`](docs/TESTING_CN.md)，完整界面的端到端演示见下方录屏。要在本目录运行离线测试，或结合配套私有仓库复现线上部署，按[操作步骤](#操作步骤)执行。
 
-https://github.com/user-attachments/assets/e74b70bf-f88a-4b22-b091-4712338e2b87
+https://github.com/user-attachments/assets/b1e512de-10fe-458b-863d-4edbbc043288
 
 视频里展示的是作者录制的仪表盘操作（1 分 21 秒，无声）。开头连接的是 Microsoft Entra ID 租户里的工作账号，简报里有 Teams 聊天；随后用 Connect M365 向导，经设备码页面和 Microsoft 登录加入一个个人 Outlook.com 账号，向导把这个账号的 Microsoft Teams 渠道标为不可用。途中还演示了 Briefing、Insights、Drafts & History 三个标签页和 Compact Launcher。画面中的灰色块遮住了账号地址、浏览器地址栏、账号安全事项里的应用名和登录地点，以及一条桌面通知。
 
