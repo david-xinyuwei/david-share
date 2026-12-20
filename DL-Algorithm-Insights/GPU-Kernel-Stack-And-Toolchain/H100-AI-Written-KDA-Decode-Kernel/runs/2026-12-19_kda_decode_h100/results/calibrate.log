@@ -1,0 +1,4 @@
+Detected NVIDIA Hopper (sm90) with Triton 3.6.0. Triton 3.9.0 or newer is recommended for Hopper and Blackwell. Please consider upgrading Triton.
+/mnt/kda/venv/lib/python3.12/site-packages/torch/profiler/profiler.py:224: UserWarning: Warning: Profiler clears events at the end of each cycle.Only events from the current cycle will be reported.To keep events across cycles, set acc_events=True.
+  _warn_once(
+CALIBRATE OK {"o_rel_l2": 0.002088173416434543, "o_max_abs": 0.004837093592842956, "s_rel_l2": 1.412311603634171e-07, "s_max_abs": 7.139931978983327e-06} baseline_us {'n': 50, 'median_us': 35.664, 'min_us': 34.657, 'max_us': 37.345, 'cv': 0.0194} copy_GBps 3439.0 kernels ['fused_recurrent_kda_fwd_kernel']

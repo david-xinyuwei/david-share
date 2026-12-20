@@ -1,0 +1,7 @@
+GPU clocks set to "(gpuClkMin 1785, gpuClkMax 1785)" for GPU 00000001:00:00.0
+All done.
+LOCK_EXIT=0
+clocks.current.sm [MHz], clocks.current.memory [MHz]
+1635 MHz, 2619 MHz
+All done.
+UNLOCK_EXIT=0

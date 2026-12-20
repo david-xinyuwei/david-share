@@ -1,0 +1,5 @@
+TORCH 2.11.0+cu128 TRITON 3.6.0 NVIDIA H100 NVL
+Detected NVIDIA Hopper (sm90) with Triton 3.6.0. Triton 3.9.0 or newer is recommended for Hopper and Blackwell. Please consider upgrading Triton.
+FLA_IMPORT_OK
+Detected NVIDIA Hopper (sm90) with Triton 3.6.0. Triton 3.9.0 or newer is recommended for Hopper and Blackwell. Please consider upgrading Triton.
+SETUP=0

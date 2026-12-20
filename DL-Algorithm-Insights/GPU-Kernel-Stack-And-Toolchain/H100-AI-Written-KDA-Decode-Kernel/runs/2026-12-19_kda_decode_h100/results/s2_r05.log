@@ -1,0 +1,3 @@
+/mnt/kda/venv/lib/python3.12/site-packages/torch/profiler/profiler.py:224: UserWarning: Warning: Profiler clears events at the end of each cycle.Only events from the current cycle will be reported.To keep events across cycles, set acc_events=True.
+  _warn_once(
+EVAL PASS {"min_bytes": 101697408, "t_sol_us": 26.076, "t_us": 33.984, "baseline_t_us": 35.664, "achieved_GBps": 2992.5, "pct_of_3.9TBps": 76.7, "pct_of_copy_bw": 87.0, "speedup_vs_baseline": 1.0494, "sol_score": 0.548, "below_sol_audit": false}

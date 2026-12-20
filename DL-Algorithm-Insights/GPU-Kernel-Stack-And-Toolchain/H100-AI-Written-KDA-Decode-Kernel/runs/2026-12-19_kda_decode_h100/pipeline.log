@@ -1,0 +1,20 @@
+2026-12-19T22:50:17+08:00 PIPELINE_START pid=29388 deadline=00:08
+2026-12-19T22:51:34+08:00 ROUND stage=2 r=1 PASS t_us=34.177 sol=0.542 model_s=142 best=r1 34.177us sol=0.542
+2026-12-19T22:53:21+08:00 ROUND stage=1 r=1 PASS t_us=33.792 sol=0.5541 model_s=236 best=r1 33.792us sol=0.5541
+2026-12-19T22:54:07+08:00 ROUND stage=2 r=2 PASS t_us=34.224 sol=0.5406 model_s=124 best=r1 34.177us sol=0.542
+2026-12-19T22:54:53+08:00 ROUND stage=1 r=2 PASS t_us=34.193 sol=0.5415 model_s=79 best=r1 33.792us sol=0.5541
+2026-12-19T22:55:24+08:00 ROUND stage=2 r=3 PASS t_us=33.648 sol=0.5587 model_s=59 best=r3 33.648us sol=0.5587
+2026-12-19T22:56:10+08:00 ROUND stage=1 r=3 PASS t_us=36.64 sol=0.4758 model_s=59 best=r1 33.792us sol=0.5541
+2026-12-19T22:56:10+08:00 ROUND stage=2 r=4 PASS t_us=55.12 sol=0.2482 model_s=33 best=r3 33.648us sol=0.5587
+2026-12-19T22:57:11+08:00 ROUND stage=1 r=4 PASS t_us=35.873 sol=0.4946 model_s=43 best=r1 33.792us sol=0.5541
+2026-12-19T22:57:41+08:00 ROUND stage=2 r=5 PASS t_us=33.984 sol=0.548 model_s=70 best=r3 33.648us sol=0.5587
+2026-12-19T22:59:12+08:00 ROUND stage=2 r=6 PASS t_us=39.073 sol=0.4245 model_s=71 best=r3 33.648us sol=0.5587
+2026-12-19T22:59:12+08:00 LOOPS_DONE stage1=22:56:58 STAGE1_DONE stop=3 rounds without a 1% gain best={'round': 1, 'file': 'r01.py', 't_us': 33.792, 'sol': 0.5541, 'speedup': 1.0554} | stage2=22:58:57 STAGE2_DONE stop=3 rounds without a 1% gain best={'round': 3, 'file': 'r03.py', 't_us': 33.648, 'sol': 0.5587, 'speedup': 1.0599}
+2026-12-19T22:59:23+08:00 FINAL final_s1 cands/s1_r01.py :: FINAL_EXIT=0 | FINAL PASS {"baseline_us": 35.696, "candidate_us": 33.889, "speedup": 1.0533, "t_sol_us": 26.076, "candidate_pct_of_3.9TBps": 76.9, "baseline_pct_of_3.9TBps": 73.1, "sol_score": 0.5518}
+2026-12-19T22:59:33+08:00 FINAL final_s2 cands/s2_r03.py :: FINAL_EXIT=0 | FINAL PASS {"baseline_us": 35.76, "candidate_us": 33.984, "speedup": 1.0523, "t_sol_us": 26.076, "candidate_pct_of_3.9TBps": 76.7, "baseline_pct_of_3.9TBps": 72.9, "sol_score": 0.5505}
+2026-12-19T22:59:44+08:00 FINAL final_pos cands/pos_simple.py :: FINAL_EXIT=0 | FINAL PASS {"baseline_us": 35.808, "candidate_us": 35.856, "speedup": 0.9987, "t_sol_us": 26.076, "candidate_pct_of_3.9TBps": 72.7, "baseline_pct_of_3.9TBps": 72.8, "sol_score": 0.4988}
+2026-12-19T22:59:54+08:00 LAYERS LAYERS=22
+2026-12-19T23:00:05+08:00 RETURN pass=True files=334 mismatches=0 tgz_vm=c157a83ae4d94c3a15784fa98cd6aa95e8efc6d15a7deff0f0140249244dbd76 tgz_local=c157a83ae4d94c3a15784fa98cd6aa95e8efc6d15a7deff0f0140249244dbd76
+2026-12-19T23:00:08+08:00 POWER deallocate submitted
+2026-12-19T23:01:17+08:00 POWER DEALLOCATED state=ProvisioningState/succeeded,PowerState/deallocated
+2026-12-19T23:01:17+08:00 PIPELINE_END

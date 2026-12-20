@@ -1,0 +1,17 @@
+{
+ "candidate": "neg_C1_torch_math.py",
+ "sha256": "02e9c510fc9672d82515d6f0027e8a49dba1d7d0c03494bfb0af7abbdf112b1e",
+ "status": "FAIL_C1_STATIC",
+ "gates": {
+  "C1_static": {
+   "pass": false,
+   "violations": [
+    "line 37: tensor arithmetic outside Triton (q * 1.0)"
+   ],
+   "jit_kernels": [
+    "_kda_kernel"
+   ]
+  }
+ },
+ "eval_seconds": 0.0
+}

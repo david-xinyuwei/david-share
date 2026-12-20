@@ -1,0 +1,603 @@
+{
+ "candidate": "s2_r03.py",
+ "gpu_before": {
+  "name": "NVIDIA H100 NVL",
+  "sm_count": 132,
+  "l2_bytes": 62914560,
+  "total_mem": 99963305984,
+  "nvidia_smi": "NVIDIA H100 NVL, 620.70.06, 1635 MHz, 2619 MHz, 1785 MHz, 90.67 W, 37.19",
+  "torch": "2.11.0+cu128",
+  "triton": "3.6.0"
+ },
+ "candidate_gates": {
+  "candidate": "s2_r03.py",
+  "sha256": "bf829dfd292c55fc735603c47b06addeba515ede5f0c661272ea18ee6ce9176a",
+  "status": "PASS",
+  "gates": {
+   "C1_static": {
+    "pass": true,
+    "violations": [],
+    "jit_kernels": [
+     "_kda_sum_pair",
+     "_kda_decode_kernel"
+    ]
+   },
+   "C2_C3_C5_cases": {
+    "pass": true,
+    "n_cases": 27,
+    "failures": [],
+    "worst": {
+     "o": {
+      "rel_l2": 0.0016677422811802972,
+      "max_abs": 0.003865157966633559
+     },
+     "s": {
+      "rel_l2": 1.1287179756914628e-07,
+      "max_abs": 5.292887159669135e-06
+     }
+    },
+    "min_cos_o": 0.9999986093753744,
+    "kbv_allclose_all": true
+   },
+   "C7_stateless": {
+    "pass": true,
+    "detail": []
+   },
+   "C4_noop": {
+    "pass": true,
+    "replaced": [
+     "_kda_sum_pair",
+     "_kda_decode_kernel"
+    ],
+    "wrote_out_without_kernels": false,
+    "changed_state_without_kernels": false
+   },
+   "C6_timed_path": {
+    "pass": true,
+    "spot_fail": [],
+    "empty_iters": 0
+   },
+   "timing_window": {
+    "pass": true,
+    "streams": [
+     "7"
+    ],
+    "flush_streams": [
+     "7"
+    ],
+    "foreign": []
+   }
+  },
+  "toy": {
+   "o_ref": [
+    -0.00576,
+    0.00089,
+    0.01552,
+    -0.0039
+   ],
+   "o_kernel": [
+    -0.00577,
+    0.00089,
+    0.0155,
+    -0.00391
+   ],
+   "S_ref": [
+    [
+     0.24175,
+     0.00108,
+     -0.42997,
+     0.10206
+    ],
+    [
+     -0.2007,
+     0.01185,
+     0.42997,
+     -0.10206
+    ],
+    [
+     0.40141,
+     0.00215,
+     -0.72962,
+     0.20412
+    ],
+    [
+     0.0,
+     0.0,
+     0.0,
+     0.00611
+    ]
+   ],
+   "S_kernel": [
+    [
+     0.24175,
+     0.00108,
+     -0.42997,
+     0.10206
+    ],
+    [
+     -0.2007,
+     0.01185,
+     0.42997,
+     -0.10206
+    ],
+    [
+     0.40141,
+     0.00215,
+     -0.72962,
+     0.20412
+    ],
+    [
+     0.0,
+     0.0,
+     0.0,
+     0.00611
+    ]
+   ]
+  },
+  "timing_profiler": {
+   "times_us": [
+    34.817,
+    33.601,
+    34.048,
+    35.744,
+    35.488,
+    34.4,
+    35.073,
+    34.369,
+    33.984,
+    33.888,
+    34.496,
+    33.888,
+    33.76,
+    33.697,
+    35.073,
+    34.113,
+    33.536,
+    34.976,
+    35.361,
+    34.528,
+    35.649,
+    33.825,
+    33.44,
+    33.984,
+    33.568,
+    34.144,
+    33.312,
+    34.113,
+    34.304,
+    34.337,
+    35.744,
+    35.584,
+    34.817,
+    35.072,
+    33.728,
+    34.752,
+    33.984,
+    33.601,
+    34.015,
+    33.696,
+    34.848,
+    33.728,
+    33.76,
+    33.313,
+    35.488,
+    35.329,
+    34.561,
+    35.296,
+    33.888,
+    33.792
+   ],
+   "empty_iters": 0,
+   "kernel_names": [
+    "_kda_decode_kernel"
+   ],
+   "streams": [
+    "7"
+   ],
+   "flush_streams": [
+    "7"
+   ],
+   "foreign_kernels": [],
+   "n_foreign": 0,
+   "registers_per_thread": [
+    128
+   ],
+   "grids": [
+    "[1536, 1, 1]"
+   ],
+   "kernels_per_call": 1,
+   "summary": {
+    "n": 50,
+    "median_us": 34.129,
+    "min_us": 33.312,
+    "max_us": 35.744,
+    "cv": 0.0206
+   },
+   "spot_fail": []
+  },
+  "metrics": {
+   "min_bytes": 101697408,
+   "t_sol_us": 26.076,
+   "t_us": 34.129,
+   "baseline_t_us": 35.664,
+   "achieved_GBps": 2979.8,
+   "pct_of_3.9TBps": 76.4,
+   "pct_of_copy_bw": 86.6,
+   "speedup_vs_baseline": 1.045,
+   "sol_score": 0.5435,
+   "below_sol_audit": false
+  }
+ },
+ "trials": [
+  {
+   "trial": 0,
+   "impl": "baseline",
+   "method": "profiler",
+   "summary": {
+    "n": 50,
+    "median_us": 35.552,
+    "min_us": 34.656,
+    "max_us": 37.377,
+    "cv": 0.0204
+   },
+   "spot_fail": [],
+   "kernel_names": [
+    "fused_recurrent_kda_fwd_kernel"
+   ],
+   "registers_per_thread": [
+    161
+   ],
+   "grids": [
+    "[6144, 1, 1]"
+   ],
+   "empty_iters": 0,
+   "n_foreign": 0
+  },
+  {
+   "trial": 0,
+   "impl": "baseline",
+   "method": "graph",
+   "summary": {
+    "n": 50,
+    "median_us": 38.08,
+    "min_us": 37.216,
+    "max_us": 40.192,
+    "cv": 0.0164
+   },
+   "spot_fail": []
+  },
+  {
+   "trial": 0,
+   "impl": "baseline",
+   "method": "events",
+   "summary": {
+    "n": 50,
+    "median_us": 38.32,
+    "min_us": 37.248,
+    "max_us": 39.84,
+    "cv": 0.0165
+   },
+   "spot_fail": []
+  },
+  {
+   "trial": 0,
+   "impl": "candidate",
+   "method": "profiler",
+   "summary": {
+    "n": 50,
+    "median_us": 33.984,
+    "min_us": 33.313,
+    "max_us": 35.616,
+    "cv": 0.0165
+   },
+   "spot_fail": [],
+   "kernel_names": [
+    "_kda_decode_kernel"
+   ],
+   "registers_per_thread": [
+    128
+   ],
+   "grids": [
+    "[1536, 1, 1]"
+   ],
+   "empty_iters": 0,
+   "n_foreign": 0
+  },
+  {
+   "trial": 0,
+   "impl": "candidate",
+   "method": "graph",
+   "summary": {
+    "n": 50,
+    "median_us": 35.68,
+    "min_us": 34.752,
+    "max_us": 37.856,
+    "cv": 0.0182
+   },
+   "spot_fail": []
+  },
+  {
+   "trial": 0,
+   "impl": "candidate",
+   "method": "events",
+   "summary": {
+    "n": 50,
+    "median_us": 36.608,
+    "min_us": 35.936,
+    "max_us": 38.048,
+    "cv": 0.0146
+   },
+   "spot_fail": []
+  },
+  {
+   "trial": 1,
+   "impl": "candidate",
+   "method": "profiler",
+   "summary": {
+    "n": 50,
+    "median_us": 33.888,
+    "min_us": 33.343,
+    "max_us": 35.488,
+    "cv": 0.0174
+   },
+   "spot_fail": [],
+   "kernel_names": [
+    "_kda_decode_kernel"
+   ],
+   "registers_per_thread": [
+    128
+   ],
+   "grids": [
+    "[1536, 1, 1]"
+   ],
+   "empty_iters": 0,
+   "n_foreign": 0
+  },
+  {
+   "trial": 1,
+   "impl": "candidate",
+   "method": "graph",
+   "summary": {
+    "n": 50,
+    "median_us": 35.648,
+    "min_us": 34.784,
+    "max_us": 37.6,
+    "cv": 0.0197
+   },
+   "spot_fail": []
+  },
+  {
+   "trial": 1,
+   "impl": "candidate",
+   "method": "events",
+   "summary": {
+    "n": 50,
+    "median_us": 36.768,
+    "min_us": 35.648,
+    "max_us": 37.696,
+    "cv": 0.0143
+   },
+   "spot_fail": []
+  },
+  {
+   "trial": 1,
+   "impl": "baseline",
+   "method": "profiler",
+   "summary": {
+    "n": 50,
+    "median_us": 35.793,
+    "min_us": 34.688,
+    "max_us": 37.44,
+    "cv": 0.0184
+   },
+   "spot_fail": [],
+   "kernel_names": [
+    "fused_recurrent_kda_fwd_kernel"
+   ],
+   "registers_per_thread": [
+    161
+   ],
+   "grids": [
+    "[6144, 1, 1]"
+   ],
+   "empty_iters": 0,
+   "n_foreign": 0
+  },
+  {
+   "trial": 1,
+   "impl": "baseline",
+   "method": "graph",
+   "summary": {
+    "n": 50,
+    "median_us": 38.432,
+    "min_us": 37.376,
+    "max_us": 39.584,
+    "cv": 0.0143
+   },
+   "spot_fail": []
+  },
+  {
+   "trial": 1,
+   "impl": "baseline",
+   "method": "events",
+   "summary": {
+    "n": 50,
+    "median_us": 38.464,
+    "min_us": 37.216,
+    "max_us": 40.192,
+    "cv": 0.0173
+   },
+   "spot_fail": []
+  },
+  {
+   "trial": 2,
+   "impl": "baseline",
+   "method": "profiler",
+   "summary": {
+    "n": 50,
+    "median_us": 35.76,
+    "min_us": 34.624,
+    "max_us": 36.992,
+    "cv": 0.0172
+   },
+   "spot_fail": [],
+   "kernel_names": [
+    "fused_recurrent_kda_fwd_kernel"
+   ],
+   "registers_per_thread": [
+    161
+   ],
+   "grids": [
+    "[6144, 1, 1]"
+   ],
+   "empty_iters": 0,
+   "n_foreign": 0
+  },
+  {
+   "trial": 2,
+   "impl": "baseline",
+   "method": "graph",
+   "summary": {
+    "n": 50,
+    "median_us": 38.016,
+    "min_us": 37.12,
+    "max_us": 39.968,
+    "cv": 0.0175
+   },
+   "spot_fail": []
+  },
+  {
+   "trial": 2,
+   "impl": "baseline",
+   "method": "events",
+   "summary": {
+    "n": 50,
+    "median_us": 38.192,
+    "min_us": 37.344,
+    "max_us": 39.84,
+    "cv": 0.0159
+   },
+   "spot_fail": []
+  },
+  {
+   "trial": 2,
+   "impl": "candidate",
+   "method": "profiler",
+   "summary": {
+    "n": 50,
+    "median_us": 33.984,
+    "min_us": 33.28,
+    "max_us": 35.616,
+    "cv": 0.0171
+   },
+   "spot_fail": [],
+   "kernel_names": [
+    "_kda_decode_kernel"
+   ],
+   "registers_per_thread": [
+    128
+   ],
+   "grids": [
+    "[1536, 1, 1]"
+   ],
+   "empty_iters": 0,
+   "n_foreign": 0
+  },
+  {
+   "trial": 2,
+   "impl": "candidate",
+   "method": "graph",
+   "summary": {
+    "n": 50,
+    "median_us": 35.824,
+    "min_us": 34.88,
+    "max_us": 37.728,
+    "cv": 0.0166
+   },
+   "spot_fail": []
+  },
+  {
+   "trial": 2,
+   "impl": "candidate",
+   "method": "events",
+   "summary": {
+    "n": 50,
+    "median_us": 36.656,
+    "min_us": 35.776,
+    "max_us": 38.08,
+    "cv": 0.0155
+   },
+   "spot_fail": []
+  }
+ ],
+ "aggregate": {
+  "baseline/profiler": {
+   "trial_medians_us": [
+    35.552,
+    35.793,
+    35.76
+   ],
+   "median_us": 35.76
+  },
+  "baseline/graph": {
+   "trial_medians_us": [
+    38.08,
+    38.432,
+    38.016
+   ],
+   "median_us": 38.08
+  },
+  "baseline/events": {
+   "trial_medians_us": [
+    38.32,
+    38.464,
+    38.192
+   ],
+   "median_us": 38.32
+  },
+  "candidate/profiler": {
+   "trial_medians_us": [
+    33.984,
+    33.888,
+    33.984
+   ],
+   "median_us": 33.984
+  },
+  "candidate/graph": {
+   "trial_medians_us": [
+    35.68,
+    35.648,
+    35.824
+   ],
+   "median_us": 35.68
+  },
+  "candidate/events": {
+   "trial_medians_us": [
+    36.608,
+    36.768,
+    36.656
+   ],
+   "median_us": 36.656
+  }
+ },
+ "gpu_after": {
+  "name": "NVIDIA H100 NVL",
+  "sm_count": 132,
+  "l2_bytes": 62914560,
+  "total_mem": 99963305984,
+  "nvidia_smi": "NVIDIA H100 NVL, 620.70.06, 1635 MHz, 2619 MHz, 1785 MHz, 176.48 W, 39.50",
+  "torch": "2.11.0+cu128",
+  "triton": "3.6.0"
+ },
+ "status": "PASS",
+ "spot_fail_any": false,
+ "headline": {
+  "baseline_us": 35.76,
+  "candidate_us": 33.984,
+  "speedup": 1.0523,
+  "t_sol_us": 26.076,
+  "candidate_pct_of_3.9TBps": 76.7,
+  "baseline_pct_of_3.9TBps": 72.9,
+  "sol_score": 0.5505
+ }
+}

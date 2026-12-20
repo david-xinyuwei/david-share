@@ -1,0 +1,7 @@
+# Scripts outside runs/ use LF so that bash and Python run them from any checkout.
+*.py text eol=lf
+*.sh text eol=lf
+# The repository root sends *.json to Git LFS; these files stay in Git, readable on GitHub.
+evidence/*.json !filter !diff !merge text eol=lf
+# Run files are kept byte for byte as the run wrote them; some files written on Windows end lines with CRLF.
+runs/** !filter !merge -text diff

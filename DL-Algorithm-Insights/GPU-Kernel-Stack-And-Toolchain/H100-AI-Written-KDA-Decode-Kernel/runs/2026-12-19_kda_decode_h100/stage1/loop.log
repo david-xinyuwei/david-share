@@ -1,0 +1,9 @@
+22:48:54 s1_r01 calling gpt-6.3-astra effort=high
+22:53:07 s1_r01 PASS t=33.792 sol=0.5541 model=235.5s best={'round': 1, 'file': 'r01.py', 't_us': 33.792, 'sol': 0.5541, 'speedup': 1.0554}
+22:53:07 s1_r02 calling gpt-6.3-astra effort=high
+22:54:43 s1_r02 PASS t=34.193 sol=0.5415 model=78.9s best={'round': 1, 'file': 'r01.py', 't_us': 33.792, 'sol': 0.5541, 'speedup': 1.0554}
+22:54:43 s1_r03 calling gpt-6.3-astra effort=high
+22:55:59 s1_r03 PASS t=36.64 sol=0.4758 model=58.8s best={'round': 1, 'file': 'r01.py', 't_us': 33.792, 'sol': 0.5541, 'speedup': 1.0554}
+22:55:59 s1_r04 calling gpt-6.3-astra effort=high
+22:56:58 s1_r04 PASS t=35.873 sol=0.4946 model=42.7s best={'round': 1, 'file': 'r01.py', 't_us': 33.792, 'sol': 0.5541, 'speedup': 1.0554}
+22:56:58 STAGE1_DONE stop=3 rounds without a 1% gain best={'round': 1, 'file': 'r01.py', 't_us': 33.792, 'sol': 0.5541, 'speedup': 1.0554}

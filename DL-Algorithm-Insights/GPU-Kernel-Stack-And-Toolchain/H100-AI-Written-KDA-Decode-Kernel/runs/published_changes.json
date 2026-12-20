@@ -1,0 +1,59 @@
+{
+ "run": "2026-12-19_kda_decode_h100",
+ "files_published": 126,
+ "vm_manifest_files": 334,
+ "cache_key_chars": [
+  52
+ ],
+ "replacements": [
+  {
+   "files": [
+    "stage1/loop.log",
+    "stage2/loop.log",
+    "stage1/state.json",
+    "stage2/state.json"
+   ],
+   "what": "the name of our model endpoint",
+   "new": "gpt-6.3-astra",
+   "places": 12
+  },
+  {
+   "files": [
+    "vm/run_vm.sh"
+   ],
+   "what": "the VM's name in the first comment line",
+   "new": "# On the H100 VM, in /mnt/kda (temporary disk).",
+   "places": 1
+  },
+  {
+   "files": [
+    "pipeline.log"
+   ],
+   "what": "heartbeat lines (one a minute while the loops ran), removed",
+   "places": 9
+  },
+  {
+   "files": [
+    "pipeline.log"
+   ],
+   "what": "cost estimate cut from the deallocation line",
+   "places": 1
+  }
+ ],
+ "renamed": {
+  "回传核对.json": "return_check.json",
+  "results/cache_baseline/7QHYLGIHNWGE7VIXZEVCPA4P24JUPYJG4VYJWPYHAILJQZRYEQJA": "results/cache_baseline/fla",
+  "results/cache_final_s1/HMJRPN2JPUF6ECV3U6LMHZSXIZNLXWVQJ244X6MEQJVQWNKH4A3A": "results/cache_final_s1/ai",
+  "results/cache_final_s2/3KRJVVC3XINCXP4H6S6SA5YOBVSOYSBEYB5ITILE27Y5LYQ75V6Q": "results/cache_final_s2/ai",
+  "results/cache_final_pos/MFBL3JHETJ5CXTNYAU5DWZ3XIZ3HB4FDWM7532TFEGNEDY4JDYYQ": "results/cache_final_pos/hand"
+ },
+ "left_out": [
+  "Triton caches of the 10 rounds and the 5 controls",
+  ".cubin, launcher .so and .source files of the 4 kept caches",
+  "copies of fla's kernel inside cache_final_s1, cache_final_s2 and cache_final_pos (byte-identical to cache_baseline)",
+  "the return tarball kda_return.tgz",
+  "Python bytecode",
+  "the deallocation receipt",
+  "vm_up.ps1, orchestrate.ps1, agent_loop.py and llm_client.py as they ran (resource names); see scripts/"
+ ]
+}

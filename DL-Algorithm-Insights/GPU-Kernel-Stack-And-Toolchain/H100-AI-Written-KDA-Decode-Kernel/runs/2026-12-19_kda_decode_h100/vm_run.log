@@ -1,0 +1,5 @@
+2026-12-19T22:43:29+08:00 P power ProvisioningState/succeeded,PowerState/deallocated
+2026-12-19T22:43:29+08:00 P vm start submitted
+2026-12-19T22:45:20+08:00 P power ProvisioningState/succeeded,PowerState/running (billing started)
+2026-12-19T22:45:30+08:00 P gpu NVIDIA H100 NVL, 620.70.06, 0 MiB, 95830 MiB
+2026-12-19T22:45:55+08:00 VM_UP=READY files=10 sha256 equal

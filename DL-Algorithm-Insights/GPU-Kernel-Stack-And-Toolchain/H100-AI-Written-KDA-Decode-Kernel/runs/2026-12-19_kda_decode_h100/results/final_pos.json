@@ -1,0 +1,601 @@
+{
+ "candidate": "pos_simple.py",
+ "gpu_before": {
+  "name": "NVIDIA H100 NVL",
+  "sm_count": 132,
+  "l2_bytes": 62914560,
+  "total_mem": 99963305984,
+  "nvidia_smi": "NVIDIA H100 NVL, 620.70.06, 1635 MHz, 2619 MHz, 1785 MHz, 90.69 W, 37.78",
+  "torch": "2.11.0+cu128",
+  "triton": "3.6.0"
+ },
+ "candidate_gates": {
+  "candidate": "pos_simple.py",
+  "sha256": "bfd259894134731f3b1751136f7807401c7dfb5767e753fd8012db960358a621",
+  "status": "PASS",
+  "gates": {
+   "C1_static": {
+    "pass": true,
+    "violations": [],
+    "jit_kernels": [
+     "_kda_kernel"
+    ]
+   },
+   "C2_C3_C5_cases": {
+    "pass": true,
+    "n_cases": 27,
+    "failures": [],
+    "worst": {
+     "o": {
+      "rel_l2": 0.0016677422812054294,
+      "max_abs": 0.003865157966633559
+     },
+     "s": {
+      "rel_l2": 1.1299137453344768e-07,
+      "max_abs": 5.292887159669135e-06
+     }
+    },
+    "min_cos_o": 0.9999986093753761,
+    "kbv_allclose_all": true
+   },
+   "C7_stateless": {
+    "pass": true,
+    "detail": []
+   },
+   "C4_noop": {
+    "pass": true,
+    "replaced": [
+     "_kda_kernel"
+    ],
+    "wrote_out_without_kernels": false,
+    "changed_state_without_kernels": false
+   },
+   "C6_timed_path": {
+    "pass": true,
+    "spot_fail": [],
+    "empty_iters": 0
+   },
+   "timing_window": {
+    "pass": true,
+    "streams": [
+     "7"
+    ],
+    "flush_streams": [
+     "7"
+    ],
+    "foreign": []
+   }
+  },
+  "toy": {
+   "o_ref": [
+    -0.00576,
+    0.00089,
+    0.01552,
+    -0.0039
+   ],
+   "o_kernel": [
+    -0.00577,
+    0.00089,
+    0.0155,
+    -0.00391
+   ],
+   "S_ref": [
+    [
+     0.24175,
+     0.00108,
+     -0.42997,
+     0.10206
+    ],
+    [
+     -0.2007,
+     0.01185,
+     0.42997,
+     -0.10206
+    ],
+    [
+     0.40141,
+     0.00215,
+     -0.72962,
+     0.20412
+    ],
+    [
+     0.0,
+     0.0,
+     0.0,
+     0.00611
+    ]
+   ],
+   "S_kernel": [
+    [
+     0.24175,
+     0.00108,
+     -0.42997,
+     0.10206
+    ],
+    [
+     -0.2007,
+     0.01185,
+     0.42997,
+     -0.10206
+    ],
+    [
+     0.40141,
+     0.00215,
+     -0.72962,
+     0.20412
+    ],
+    [
+     0.0,
+     0.0,
+     0.0,
+     0.00611
+    ]
+   ]
+  },
+  "timing_profiler": {
+   "times_us": [
+    37.089,
+    36.8,
+    35.648,
+    35.744,
+    35.137,
+    35.425,
+    35.168,
+    35.936,
+    34.977,
+    35.296,
+    36.544,
+    36.704,
+    36.768,
+    36.48,
+    36.0,
+    36.0,
+    35.681,
+    35.584,
+    34.912,
+    35.488,
+    34.848,
+    36.832,
+    36.609,
+    36.416,
+    36.192,
+    35.968,
+    35.393,
+    35.52,
+    34.912,
+    35.936,
+    35.457,
+    35.489,
+    35.84,
+    36.577,
+    36.673,
+    36.544,
+    35.712,
+    35.584,
+    35.616,
+    35.297,
+    35.489,
+    35.296,
+    36.608,
+    35.584,
+    37.152,
+    36.448,
+    36.609,
+    36.545,
+    35.297,
+    35.488
+   ],
+   "empty_iters": 0,
+   "kernel_names": [
+    "_kda_kernel"
+   ],
+   "streams": [
+    "7"
+   ],
+   "flush_streams": [
+    "7"
+   ],
+   "foreign_kernels": [],
+   "n_foreign": 0,
+   "registers_per_thread": [
+    72
+   ],
+   "grids": [
+    "[4, 768, 1]"
+   ],
+   "kernels_per_call": 1,
+   "summary": {
+    "n": 50,
+    "median_us": 35.728,
+    "min_us": 34.848,
+    "max_us": 37.152,
+    "cv": 0.0174
+   },
+   "spot_fail": []
+  },
+  "metrics": {
+   "min_bytes": 101697408,
+   "t_sol_us": 26.076,
+   "t_us": 35.728,
+   "baseline_t_us": 35.664,
+   "achieved_GBps": 2846.4,
+   "pct_of_3.9TBps": 73.0,
+   "pct_of_copy_bw": 82.8,
+   "speedup_vs_baseline": 0.9982,
+   "sol_score": 0.4983,
+   "below_sol_audit": false
+  }
+ },
+ "trials": [
+  {
+   "trial": 0,
+   "impl": "baseline",
+   "method": "profiler",
+   "summary": {
+    "n": 50,
+    "median_us": 35.664,
+    "min_us": 34.464,
+    "max_us": 37.824,
+    "cv": 0.0216
+   },
+   "spot_fail": [],
+   "kernel_names": [
+    "fused_recurrent_kda_fwd_kernel"
+   ],
+   "registers_per_thread": [
+    161
+   ],
+   "grids": [
+    "[6144, 1, 1]"
+   ],
+   "empty_iters": 0,
+   "n_foreign": 0
+  },
+  {
+   "trial": 0,
+   "impl": "baseline",
+   "method": "graph",
+   "summary": {
+    "n": 50,
+    "median_us": 38.192,
+    "min_us": 37.504,
+    "max_us": 40.256,
+    "cv": 0.017
+   },
+   "spot_fail": []
+  },
+  {
+   "trial": 0,
+   "impl": "baseline",
+   "method": "events",
+   "summary": {
+    "n": 50,
+    "median_us": 38.128,
+    "min_us": 37.28,
+    "max_us": 40.0,
+    "cv": 0.0162
+   },
+   "spot_fail": []
+  },
+  {
+   "trial": 0,
+   "impl": "candidate",
+   "method": "profiler",
+   "summary": {
+    "n": 50,
+    "median_us": 35.856,
+    "min_us": 35.04,
+    "max_us": 37.12,
+    "cv": 0.0143
+   },
+   "spot_fail": [],
+   "kernel_names": [
+    "_kda_kernel"
+   ],
+   "registers_per_thread": [
+    72
+   ],
+   "grids": [
+    "[4, 768, 1]"
+   ],
+   "empty_iters": 0,
+   "n_foreign": 0
+  },
+  {
+   "trial": 0,
+   "impl": "candidate",
+   "method": "graph",
+   "summary": {
+    "n": 50,
+    "median_us": 38.32,
+    "min_us": 37.504,
+    "max_us": 39.968,
+    "cv": 0.0146
+   },
+   "spot_fail": []
+  },
+  {
+   "trial": 0,
+   "impl": "candidate",
+   "method": "events",
+   "summary": {
+    "n": 50,
+    "median_us": 38.112,
+    "min_us": 37.344,
+    "max_us": 39.488,
+    "cv": 0.0132
+   },
+   "spot_fail": []
+  },
+  {
+   "trial": 1,
+   "impl": "candidate",
+   "method": "profiler",
+   "summary": {
+    "n": 50,
+    "median_us": 35.792,
+    "min_us": 35.168,
+    "max_us": 37.216,
+    "cv": 0.0153
+   },
+   "spot_fail": [],
+   "kernel_names": [
+    "_kda_kernel"
+   ],
+   "registers_per_thread": [
+    72
+   ],
+   "grids": [
+    "[4, 768, 1]"
+   ],
+   "empty_iters": 0,
+   "n_foreign": 0
+  },
+  {
+   "trial": 1,
+   "impl": "candidate",
+   "method": "graph",
+   "summary": {
+    "n": 50,
+    "median_us": 38.208,
+    "min_us": 37.664,
+    "max_us": 39.648,
+    "cv": 0.0143
+   },
+   "spot_fail": []
+  },
+  {
+   "trial": 1,
+   "impl": "candidate",
+   "method": "events",
+   "summary": {
+    "n": 50,
+    "median_us": 38.176,
+    "min_us": 37.536,
+    "max_us": 39.552,
+    "cv": 0.0144
+   },
+   "spot_fail": []
+  },
+  {
+   "trial": 1,
+   "impl": "baseline",
+   "method": "profiler",
+   "summary": {
+    "n": 50,
+    "median_us": 35.825,
+    "min_us": 34.593,
+    "max_us": 37.344,
+    "cv": 0.0196
+   },
+   "spot_fail": [],
+   "kernel_names": [
+    "fused_recurrent_kda_fwd_kernel"
+   ],
+   "registers_per_thread": [
+    161
+   ],
+   "grids": [
+    "[6144, 1, 1]"
+   ],
+   "empty_iters": 0,
+   "n_foreign": 0
+  },
+  {
+   "trial": 1,
+   "impl": "baseline",
+   "method": "graph",
+   "summary": {
+    "n": 50,
+    "median_us": 38.384,
+    "min_us": 37.376,
+    "max_us": 40.288,
+    "cv": 0.017
+   },
+   "spot_fail": []
+  },
+  {
+   "trial": 1,
+   "impl": "baseline",
+   "method": "events",
+   "summary": {
+    "n": 50,
+    "median_us": 38.24,
+    "min_us": 37.44,
+    "max_us": 39.84,
+    "cv": 0.0161
+   },
+   "spot_fail": []
+  },
+  {
+   "trial": 2,
+   "impl": "baseline",
+   "method": "profiler",
+   "summary": {
+    "n": 50,
+    "median_us": 35.808,
+    "min_us": 34.816,
+    "max_us": 38.016,
+    "cv": 0.0186
+   },
+   "spot_fail": [],
+   "kernel_names": [
+    "fused_recurrent_kda_fwd_kernel"
+   ],
+   "registers_per_thread": [
+    161
+   ],
+   "grids": [
+    "[6144, 1, 1]"
+   ],
+   "empty_iters": 0,
+   "n_foreign": 0
+  },
+  {
+   "trial": 2,
+   "impl": "baseline",
+   "method": "graph",
+   "summary": {
+    "n": 50,
+    "median_us": 38.032,
+    "min_us": 37.216,
+    "max_us": 40.256,
+    "cv": 0.0185
+   },
+   "spot_fail": []
+  },
+  {
+   "trial": 2,
+   "impl": "baseline",
+   "method": "events",
+   "summary": {
+    "n": 50,
+    "median_us": 38.24,
+    "min_us": 37.184,
+    "max_us": 39.744,
+    "cv": 0.0163
+   },
+   "spot_fail": []
+  },
+  {
+   "trial": 2,
+   "impl": "candidate",
+   "method": "profiler",
+   "summary": {
+    "n": 50,
+    "median_us": 35.921,
+    "min_us": 35.264,
+    "max_us": 36.897,
+    "cv": 0.0137
+   },
+   "spot_fail": [],
+   "kernel_names": [
+    "_kda_kernel"
+   ],
+   "registers_per_thread": [
+    72
+   ],
+   "grids": [
+    "[4, 768, 1]"
+   ],
+   "empty_iters": 0,
+   "n_foreign": 0
+  },
+  {
+   "trial": 2,
+   "impl": "candidate",
+   "method": "graph",
+   "summary": {
+    "n": 50,
+    "median_us": 38.304,
+    "min_us": 37.44,
+    "max_us": 39.488,
+    "cv": 0.0147
+   },
+   "spot_fail": []
+  },
+  {
+   "trial": 2,
+   "impl": "candidate",
+   "method": "events",
+   "summary": {
+    "n": 50,
+    "median_us": 38.208,
+    "min_us": 37.504,
+    "max_us": 39.424,
+    "cv": 0.0135
+   },
+   "spot_fail": []
+  }
+ ],
+ "aggregate": {
+  "baseline/profiler": {
+   "trial_medians_us": [
+    35.664,
+    35.825,
+    35.808
+   ],
+   "median_us": 35.808
+  },
+  "baseline/graph": {
+   "trial_medians_us": [
+    38.192,
+    38.384,
+    38.032
+   ],
+   "median_us": 38.192
+  },
+  "baseline/events": {
+   "trial_medians_us": [
+    38.128,
+    38.24,
+    38.24
+   ],
+   "median_us": 38.24
+  },
+  "candidate/profiler": {
+   "trial_medians_us": [
+    35.856,
+    35.792,
+    35.921
+   ],
+   "median_us": 35.856
+  },
+  "candidate/graph": {
+   "trial_medians_us": [
+    38.32,
+    38.208,
+    38.304
+   ],
+   "median_us": 38.304
+  },
+  "candidate/events": {
+   "trial_medians_us": [
+    38.112,
+    38.176,
+    38.208
+   ],
+   "median_us": 38.176
+  }
+ },
+ "gpu_after": {
+  "name": "NVIDIA H100 NVL",
+  "sm_count": 132,
+  "l2_bytes": 62914560,
+  "total_mem": 99963305984,
+  "nvidia_smi": "NVIDIA H100 NVL, 620.70.06, 1635 MHz, 2619 MHz, 1785 MHz, 171.86 W, 40.19",
+  "torch": "2.11.0+cu128",
+  "triton": "3.6.0"
+ },
+ "status": "PASS",
+ "spot_fail_any": false,
+ "headline": {
+  "baseline_us": 35.808,
+  "candidate_us": 35.856,
+  "speedup": 0.9987,
+  "t_sol_us": 26.076,
+  "candidate_pct_of_3.9TBps": 72.7,
+  "baseline_pct_of_3.9TBps": 72.8,
+  "sol_score": 0.4988
+ }
+}

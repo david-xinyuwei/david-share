@@ -1,0 +1,6 @@
+
+Resource usage:
+ Common:
+  GLOBAL:28 CONSTANT[4]:16
+ Function _kda_kernel:
+  REG:72 STACK:0 SHARED:1024 LOCAL:0 CONSTANT[0]:624 TEXTURE:0 SURFACE:0 SAMPLER:0

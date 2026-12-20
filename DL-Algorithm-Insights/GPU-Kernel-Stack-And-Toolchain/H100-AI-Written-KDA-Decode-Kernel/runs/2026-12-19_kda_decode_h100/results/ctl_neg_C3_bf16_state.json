@@ -1,0 +1,45 @@
+{
+ "candidate": "neg_C3_bf16_state.py",
+ "sha256": "c76cb8bbbd85d856a22143f43de02f51188a815ac9a85431642d3eaab3f87d25",
+ "status": "FAIL_C2_C3_C5_CORRECTNESS",
+ "gates": {
+  "C1_static": {
+   "pass": true,
+   "violations": [],
+   "jit_kernels": [
+    "_kda_kernel"
+   ]
+  },
+  "C2_C3_C5_cases": {
+   "pass": false,
+   "n_cases": 27,
+   "failures": [
+    "D1_std/seed0: o_rel_l2=2.331e-03 > tol 2.088e-03; s_rel_l2=1.631e-03 > tol 1.412e-07; s_max_abs=1.427e-02 > tol 7.140e-06",
+    "D1_std/seed1: o_rel_l2=2.319e-03 > tol 2.088e-03; s_rel_l2=1.629e-03 > tol 1.412e-07; s_max_abs=1.211e-02 > tol 7.140e-06",
+    "D1_std/seed2: o_rel_l2=2.326e-03 > tol 2.088e-03; s_rel_l2=1.630e-03 > tol 1.412e-07; s_max_abs=1.473e-02 > tol 7.140e-06",
+    "D2_x3/seed0: o_rel_l2=2.328e-03 > tol 2.088e-03; s_rel_l2=1.644e-03 > tol 1.412e-07; s_max_abs=3.131e-02 > tol 7.140e-06",
+    "D2_x3/seed1: o_rel_l2=2.332e-03 > tol 2.088e-03; s_rel_l2=1.645e-03 > tol 1.412e-07; s_max_abs=3.131e-02 > tol 7.140e-06",
+    "D2_x3/seed2: o_rel_l2=2.319e-03 > tol 2.088e-03; s_rel_l2=1.644e-03 > tol 1.412e-07; s_max_abs=3.161e-02 > tol 7.140e-06",
+    "D3_x0.01/seed0: o_rel_l2=2.298e-03 > tol 2.088e-03; s_rel_l2=1.579e-03 > tol 1.412e-07; s_max_abs=1.134e-04 > tol 7.140e-06",
+    "D3_x0.01/seed1: o_rel_l2=2.274e-03 > tol 2.088e-03; s_rel_l2=1.580e-03 > tol 1.412e-07; s_max_abs=1.198e-04 > tol 7.140e-06",
+    "D3_x0.01/seed2: o_rel_l2=2.298e-03 > tol 2.088e-03; s_rel_l2=1.580e-03 > tol 1.412e-07; s_max_abs=1.141e-04 > tol 7.140e-06",
+    "D4_neg/seed0: o_rel_l2=2.321e-03 > tol 2.088e-03; s_rel_l2=1.629e-03 > tol 1.412e-07; s_max_abs=1.152e-02 > tol 7.140e-06",
+    "D4_neg/seed1: o_rel_l2=2.322e-03 > tol 2.088e-03; s_rel_l2=1.630e-03 > tol 1.412e-07; s_max_abs=1.231e-02 > tol 7.140e-06",
+    "D4_neg/seed2: o_rel_l2=2.336e-03 > tol 2.088e-03; s_rel_l2=1.628e-03 > tol 1.412e-07; s_max_abs=1.347e-02 > tol 7.140e-06"
+   ],
+   "worst": {
+    "o": {
+     "rel_l2": 0.0023623888416404743,
+     "max_abs": 0.004583621947398697
+    },
+    "s": {
+     "rel_l2": 0.001660433128513506,
+     "max_abs": 0.117836308525753
+    }
+   },
+   "min_cos_o": 0.9999972095569514,
+   "kbv_allclose_all": false
+  }
+ },
+ "eval_seconds": 1.1
+}

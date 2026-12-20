@@ -1,0 +1,121 @@
+{
+ "stage": 1,
+ "model": "gpt-6.3-astra",
+ "effort": "high",
+ "round": 4,
+ "best": {
+  "round": 1,
+  "file": "r01.py",
+  "t_us": 33.792,
+  "sol": 0.5541,
+  "speedup": 1.0554
+ },
+ "no_gain": 3,
+ "rounds": [
+  {
+   "round": 1,
+   "status": "PASS",
+   "t_us": 33.792,
+   "sol": 0.5541,
+   "speedup": 1.0554,
+   "model_seconds": 235.5,
+   "usage": {
+    "input_tokens": 1620,
+    "input_tokens_details": {
+     "cache_write_tokens": 1566,
+     "cache_write_tokens_details": {
+      "ttl_12h_tokens": 0,
+      "ttl_30m_tokens": 1566
+     },
+     "cached_tokens": 0
+    },
+    "output_tokens": 7587,
+    "output_tokens_details": {
+     "reasoning_tokens": 6651
+    },
+    "total_tokens": 9207
+   },
+   "model": "gpt-6.3-astra",
+   "eval_seconds": 1.9
+  },
+  {
+   "round": 2,
+   "status": "PASS",
+   "t_us": 34.193,
+   "sol": 0.5415,
+   "speedup": 1.043,
+   "model_seconds": 78.9,
+   "usage": {
+    "input_tokens": 2708,
+    "input_tokens_details": {
+     "cache_write_tokens": 1088,
+     "cache_write_tokens_details": {
+      "ttl_12h_tokens": 0,
+      "ttl_30m_tokens": 1088
+     },
+     "cached_tokens": 1566
+    },
+    "output_tokens": 2454,
+    "output_tokens_details": {
+     "reasoning_tokens": 1533
+    },
+    "total_tokens": 5162
+   },
+   "model": "gpt-6.3-astra",
+   "eval_seconds": 1.9
+  },
+  {
+   "round": 3,
+   "status": "PASS",
+   "t_us": 36.64,
+   "sol": 0.4758,
+   "speedup": 0.9734,
+   "model_seconds": 58.8,
+   "usage": {
+    "input_tokens": 3780,
+    "input_tokens_details": {
+     "cache_write_tokens": 1072,
+     "cache_write_tokens_details": {
+      "ttl_12h_tokens": 0,
+      "ttl_30m_tokens": 1072
+     },
+     "cached_tokens": 2654
+    },
+    "output_tokens": 2157,
+    "output_tokens_details": {
+     "reasoning_tokens": 1200
+    },
+    "total_tokens": 5937
+   },
+   "model": "gpt-6.3-astra",
+   "eval_seconds": 1.9
+  },
+  {
+   "round": 4,
+   "status": "PASS",
+   "t_us": 35.873,
+   "sol": 0.4946,
+   "speedup": 0.9942,
+   "model_seconds": 42.7,
+   "usage": {
+    "input_tokens": 4889,
+    "input_tokens_details": {
+     "cache_write_tokens": 1109,
+     "cache_write_tokens_details": {
+      "ttl_12h_tokens": 0,
+      "ttl_30m_tokens": 1109
+     },
+     "cached_tokens": 3726
+    },
+    "output_tokens": 1781,
+    "output_tokens_details": {
+     "reasoning_tokens": 895
+    },
+    "total_tokens": 6670
+   },
+   "model": "gpt-6.3-astra",
+   "eval_seconds": 1.9
+  }
+ ],
+ "stop_reason": "3 rounds without a 1% gain"
+}

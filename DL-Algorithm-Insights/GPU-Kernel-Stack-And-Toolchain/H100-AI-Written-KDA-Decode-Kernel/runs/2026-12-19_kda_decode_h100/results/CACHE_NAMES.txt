@@ -1,0 +1,5 @@
+# Triton cache folders as published -> as written on the VM (the cache key); shortened for Windows path limits
+results/cache_baseline/fla <- results/cache_baseline/7QHYLGIHNWGE7VIXZEVCPA4P24JUPYJG4VYJWPYHAILJQZRYEQJA
+results/cache_final_pos/hand <- results/cache_final_pos/MFBL3JHETJ5CXTNYAU5DWZ3XIZ3HB4FDWM7532TFEGNEDY4JDYYQ
+results/cache_final_s1/ai <- results/cache_final_s1/HMJRPN2JPUF6ECV3U6LMHZSXIZNLXWVQJ244X6MEQJVQWNKH4A3A
+results/cache_final_s2/ai <- results/cache_final_s2/3KRJVVC3XINCXP4H6S6SA5YOBVSOYSBEYB5ITILE27Y5LYQ75V6Q

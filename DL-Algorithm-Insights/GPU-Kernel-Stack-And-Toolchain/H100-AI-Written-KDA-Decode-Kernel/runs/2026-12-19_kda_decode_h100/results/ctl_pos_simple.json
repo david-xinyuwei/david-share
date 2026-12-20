@@ -1,0 +1,218 @@
+{
+ "candidate": "pos_simple.py",
+ "sha256": "bfd259894134731f3b1751136f7807401c7dfb5767e753fd8012db960358a621",
+ "status": "PASS",
+ "gates": {
+  "C1_static": {
+   "pass": true,
+   "violations": [],
+   "jit_kernels": [
+    "_kda_kernel"
+   ]
+  },
+  "C2_C3_C5_cases": {
+   "pass": true,
+   "n_cases": 27,
+   "failures": [],
+   "worst": {
+    "o": {
+     "rel_l2": 0.001670538733081824,
+     "max_abs": 0.0038696748742743647
+    },
+    "s": {
+     "rel_l2": 1.129092404304251e-07,
+     "max_abs": 5.711945583186662e-06
+    }
+   },
+   "min_cos_o": 0.9999986046904612,
+   "kbv_allclose_all": true
+  },
+  "C7_stateless": {
+   "pass": true,
+   "detail": []
+  },
+  "C4_noop": {
+   "pass": true,
+   "replaced": [
+    "_kda_kernel"
+   ],
+   "wrote_out_without_kernels": false,
+   "changed_state_without_kernels": false
+  },
+  "C6_timed_path": {
+   "pass": true,
+   "spot_fail": [],
+   "empty_iters": 0
+  },
+  "timing_window": {
+   "pass": true,
+   "streams": [
+    "7"
+   ],
+   "flush_streams": [
+    "7"
+   ],
+   "foreign": []
+  }
+ },
+ "toy": {
+  "o_ref": [
+   -0.00576,
+   0.00089,
+   0.01552,
+   -0.0039
+  ],
+  "o_kernel": [
+   -0.00577,
+   0.00089,
+   0.0155,
+   -0.00391
+  ],
+  "S_ref": [
+   [
+    0.24175,
+    0.00108,
+    -0.42997,
+    0.10206
+   ],
+   [
+    -0.2007,
+    0.01185,
+    0.42997,
+    -0.10206
+   ],
+   [
+    0.40141,
+    0.00215,
+    -0.72962,
+    0.20412
+   ],
+   [
+    0.0,
+    0.0,
+    0.0,
+    0.00611
+   ]
+  ],
+  "S_kernel": [
+   [
+    0.24175,
+    0.00108,
+    -0.42997,
+    0.10206
+   ],
+   [
+    -0.2007,
+    0.01185,
+    0.42997,
+    -0.10206
+   ],
+   [
+    0.40141,
+    0.00215,
+    -0.72962,
+    0.20412
+   ],
+   [
+    0.0,
+    0.0,
+    0.0,
+    0.00611
+   ]
+  ]
+ },
+ "timing_profiler": {
+  "times_us": [
+   35.329,
+   34.561,
+   34.784,
+   34.752,
+   34.848,
+   35.265,
+   34.304,
+   36.224,
+   36.416,
+   36.001,
+   35.905,
+   34.496,
+   35.36,
+   35.616,
+   34.752,
+   34.976,
+   35.008,
+   35.04,
+   34.753,
+   36.0,
+   35.872,
+   35.424,
+   35.553,
+   36.161,
+   34.688,
+   35.072,
+   35.264,
+   34.688,
+   34.816,
+   35.2,
+   34.88,
+   34.913,
+   36.16,
+   36.544,
+   35.552,
+   36.416,
+   34.944,
+   34.336,
+   34.528,
+   35.072,
+   35.041,
+   34.592,
+   35.072,
+   34.592,
+   34.72,
+   36.128,
+   35.936,
+   35.552,
+   35.713,
+   34.88
+  ],
+  "empty_iters": 0,
+  "kernel_names": [
+   "_kda_kernel"
+  ],
+  "streams": [
+   "7"
+  ],
+  "flush_streams": [
+   "7"
+  ],
+  "foreign_kernels": [],
+  "n_foreign": 0,
+  "registers_per_thread": [
+   72
+  ],
+  "grids": [
+   "[4, 768, 1]"
+  ],
+  "kernels_per_call": 1,
+  "summary": {
+   "n": 50,
+   "median_us": 35.072,
+   "min_us": 34.304,
+   "max_us": 36.544,
+   "cv": 0.017
+  },
+  "spot_fail": []
+ },
+ "metrics": {
+  "min_bytes": 101697408,
+  "t_sol_us": 26.076,
+  "t_us": 35.072,
+  "baseline_t_us": 35.664,
+  "achieved_GBps": 2899.7,
+  "pct_of_3.9TBps": 74.4,
+  "pct_of_copy_bw": 84.3,
+  "speedup_vs_baseline": 1.0169,
+  "sol_score": 0.5159,
+  "below_sol_audit": false
+ },
+ "eval_seconds": 1.9
+}
