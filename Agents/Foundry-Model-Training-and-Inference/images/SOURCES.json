@@ -268,6 +268,154 @@
    },
    "changes": "none: the table region as the page renders it (headless Microsoft Edge, 1280 px wide viewport, device scale factor 2)",
    "original_sha256": "5280abb1c01beb53510ba435f484f46e29ec55ae0d655b8e58ac700d06711280"
+  },
+  {
+   "file": "images/ignite-brk252-s39-from-trained-to-deployed.png",
+   "sha256": "fd89bc24448aafc4b1105ffccbe113805899c8d0da4a504b87be8a719310b42d",
+   "pixels": [
+    1606,
+    906
+   ],
+   "language": "en (slide text)",
+   "kind": "official Microsoft slide, rendered whole, framed",
+   "shows": "the whole path: Managed training and Programmatic training lead to a trained model; Microsoft Foundry serves it on a dedicated Foundry deployment (OpenAI and MAI models) or on Foundry managed compute (OSS models)",
+   "source": {
+    "owner": "Microsoft",
+    "event": "Microsoft Ignite 2026",
+    "session": "BRK252",
+    "session_title": "Turn your data into AI advantage with Training in Microsoft Foundry",
+    "session_page": "https://ignite.microsoft.com/en-US/sessions/BRK252",
+    "public_deck": "https://medius.microsoft.com/video/asset/PPT/6562c56a-541a-4cd0-9446-59046e0d658a",
+    "slide": 39,
+    "slide_title": "From Trained to Deployed",
+    "deck_sha256": "59e352ed4a05e50ac8432e8491d4e2286e192b9ce90821418772175662be93db",
+    "sensitivity_label_id": "f42aa342-8706-4288-bd11-ebb85995028c",
+    "captured": "2026-12-21"
+   },
+   "changes": "the whole slide exported from the public deck by PowerPoint (Slide.Export, PNG, 1600 x 900); a 3-pixel gray frame (#d1d9e0) added around it; nothing inside the frame changed",
+   "original_sha256": "67caae39bedee80594d74bd17653d93c72ae393c103da0b1bf7223e2e7231cd3"
+  },
+  {
+   "file": "images/ignite-brk252-s08-training-in-foundry.png",
+   "sha256": "776e9b7bdd44d4fa58cd574c65ff929e61e458e2e7648265c1020c985ba6664f",
+   "pixels": [
+    1606,
+    906
+   ],
+   "language": "en (slide text)",
+   "kind": "official Microsoft slide, rendered whole, framed",
+   "shows": "the product group's icon, one-line summary and release badge for Managed Training and Programmed Training (Preview), with Reinforcement Learning Environments and Observability (private previews)",
+   "source": {
+    "owner": "Microsoft",
+    "event": "Microsoft Ignite 2026",
+    "session": "BRK252",
+    "session_title": "Turn your data into AI advantage with Training in Microsoft Foundry",
+    "session_page": "https://ignite.microsoft.com/en-US/sessions/BRK252",
+    "public_deck": "https://medius.microsoft.com/video/asset/PPT/6562c56a-541a-4cd0-9446-59046e0d658a",
+    "slide": 8,
+    "slide_title": "Training in Foundry: specialize AI for your business",
+    "deck_sha256": "59e352ed4a05e50ac8432e8491d4e2286e192b9ce90821418772175662be93db",
+    "sensitivity_label_id": "f42aa342-8706-4288-bd11-ebb85995028c",
+    "captured": "2026-12-21"
+   },
+   "changes": "the whole slide exported from the public deck by PowerPoint (Slide.Export, PNG, 1600 x 900); a 3-pixel gray frame (#d1d9e0) added around it; nothing inside the frame changed",
+   "original_sha256": "df54f24da96f1d841df3389fb38b1e9faa3bf7b4a7513f0ed155994ef95204e8"
+  },
+  {
+   "file": "images/ignite-brk246-s09-describe-the-model.png",
+   "sha256": "307340be336e74edf65edfa25e32c0d0f73e50e659866ce4c6db4731463cdb0f",
+   "pixels": [
+    1606,
+    906
+   ],
+   "language": "en (slide text)",
+   "kind": "official Microsoft slide, rendered whole, framed",
+   "shows": "Managed compute: model, template, accelerator and instances are chosen by you; Foundry resolves GPU topology, runtime and flags, tensor parallelism, probes and route, container image and load balancing; total GPUs = GPUs per template x model instances",
+   "source": {
+    "owner": "Microsoft",
+    "event": "Microsoft Ignite 2026",
+    "session": "BRK246",
+    "session_title": "From open weights to workload: Operationalizing at enterprise scale",
+    "session_page": "https://ignite.microsoft.com/en-US/sessions/BRK246",
+    "public_deck": "https://medius.microsoft.com/video/asset/PPT/aec447c9-a65b-42c9-a4ae-ddca25246a38",
+    "slide": 9,
+    "slide_title": "Describe the model. Foundry sizes the machine.",
+    "deck_sha256": "467e4b826a69907831ff57e8531b52c7933549762bc8d20287532f8c541312f0",
+    "sensitivity_label_id": "f42aa342-8706-4288-bd11-ebb85995028c",
+    "captured": "2026-12-21"
+   },
+   "changes": "the whole slide exported from the public deck by PowerPoint (Slide.Export, PNG, 1600 x 900); a 3-pixel gray frame (#d1d9e0) added around it; nothing inside the frame changed",
+   "original_sha256": "82f2bd5a89428082007f89b7b15e493f1c62b1abcadcf40b02a5e697227ed453"
+  },
+  {
+   "file": "images/ignite-brk246-s19-multi-lora.png",
+   "sha256": "eb002e82677b0f8cbc0edfdfae6b0eb476234e94332d44a9fb929d37486cd82b",
+   "pixels": [
+    1606,
+    906
+   ],
+   "language": "en (slide text)",
+   "kind": "official Microsoft slide, rendered whole, framed",
+   "shows": "Multi-LoRA on Managed compute: a compatible base model in a LoRA-enabled template is the base target, each adapter is a distinct deployment name, adding an adapter does not add GPUs, and the combined workload still needs measuring",
+   "source": {
+    "owner": "Microsoft",
+    "event": "Microsoft Ignite 2026",
+    "session": "BRK246",
+    "session_title": "From open weights to workload: Operationalizing at enterprise scale",
+    "session_page": "https://ignite.microsoft.com/en-US/sessions/BRK246",
+    "public_deck": "https://medius.microsoft.com/video/asset/PPT/aec447c9-a65b-42c9-a4ae-ddca25246a38",
+    "slide": 19,
+    "slide_title": "Multi-LoRA: distinct adapters, one shared base",
+    "deck_sha256": "467e4b826a69907831ff57e8531b52c7933549762bc8d20287532f8c541312f0",
+    "sensitivity_label_id": "f42aa342-8706-4288-bd11-ebb85995028c",
+    "captured": "2026-12-21"
+   },
+   "changes": "the whole slide exported from the public deck by PowerPoint (Slide.Export, PNG, 1600 x 900); a 3-pixel gray frame (#d1d9e0) added around it; nothing inside the frame changed",
+   "original_sha256": "721c15b4166e68fc26ee61644852ab47538e88b5bae89022c1f951b3a50423e2"
+  },
+  {
+   "file": "images/learn-training-intro.png",
+   "sha256": "f5820c64bc2dc4deafde86c8b70e06a7158fd442db7baca95b74840154fc444c",
+   "pixels": [
+    1418,
+    788
+   ],
+   "language": "en (Microsoft Learn page)",
+   "kind": "screenshot of official Microsoft documentation, framed",
+   "shows": "the documentation's definition of the two training approaches, that neither needs a training GPU of yours, and that Programmed Training needs access approval",
+   "source": {
+    "owner": "Microsoft",
+    "title": "Training in Microsoft Foundry (Microsoft Learn)",
+    "section": "Choose your training approach (heading, two paragraphs and the note)",
+    "url": "https://learn.microsoft.com/en-us/azure/foundry/fine-tuning/overview",
+    "page_date": "2026-11-17",
+    "page_updated_at": "2026-11-17",
+    "captured": "2026-12-21"
+   },
+   "changes": "the listed blocks as the page renders them (headless Microsoft Edge, 1280 px wide viewport, device scale factor 2); a 3-pixel gray frame (#d1d9e0) added around it; nothing inside the frame changed",
+   "original_sha256": "5be21191db0095b4d642e394e8d6d7c926c7545a76dea9f29f4a1a4238a3da46"
+  },
+  {
+   "file": "images/learn-managed-compute-intro.png",
+   "sha256": "93264506e62d843bfd244af7062fed23ce167214534a6b4694764972cb911633",
+   "pixels": [
+    1418,
+    954
+   ],
+   "language": "en (Microsoft Learn page)",
+   "kind": "screenshot of official Microsoft documentation, framed",
+   "shows": "the documentation's definition of Managed compute: open-source models on dedicated GPU capacity, Microsoft owns the GPU topology, runtime, container image and security patching, same endpoint and SDKs as other Foundry deployments",
+   "source": {
+    "owner": "Microsoft",
+    "title": "Managed compute in Microsoft Foundry (Microsoft Learn)",
+    "section": "title and the first two paragraphs",
+    "url": "https://learn.microsoft.com/en-us/azure/foundry/concepts/managed-compute-overview",
+    "page_date": "2026-11-10",
+    "page_updated_at": "2026-12-16",
+    "captured": "2026-12-21"
+   },
+   "changes": "the listed blocks as the page renders them (headless Microsoft Edge, 1280 px wide viewport, device scale factor 2); a 3-pixel gray frame (#d1d9e0) added around it; nothing inside the frame changed",
+   "original_sha256": "4cee3a1dc1a85c4a730c346488c1be6674ef32b9fec97d82e05c4f22f13e53e3"
   }
  ]
 }

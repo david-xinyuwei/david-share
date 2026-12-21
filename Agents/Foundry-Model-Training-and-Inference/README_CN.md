@@ -10,7 +10,33 @@
 
 ## 目的
 
-想让开放权重的模型按自己的格式作答，团队通常要准备两次 GPU：一次用来微调，一次用来部署。这次测试要验证，对 **Qwen3.8-27B**（预览），Microsoft Foundry 能不能把这两件事都接过去：用 **Managed Training**（托管训练）或 **Programmed Training**（预览）训练出 LoRA 适配器，再部署到 **Managed compute**（托管计算）上调用。两种训练方式用同一份数据各跑了一遍，要回答四个问题；后来又测了这个模型的部署模板，回答第五和第六个；再用自己的 GPU 训练一个适配器，回答第七个：
+**先看 Microsoft 怎么介绍这三项服务。** Microsoft Foundry 提供两种训练开放权重模型的方式：Managed Training（托管训练）和 Programmed Training（预览）；训练出的 LoRA 适配器部署到 Managed compute（托管计算）上推理。下面先是 Microsoft Learn 文档的两段截图，给出文档里的定义；后面四页是产品组自己的图，出自两场 Microsoft Ignite 2026 场次的公开演示文稿：讲训练的 [BRK252](https://ignite.microsoft.com/en-US/sessions/BRK252) 和讲 Managed compute 的 [BRK246](https://ignite.microsoft.com/en-US/sessions/BRK246)，每页都是整页导出，页面上的内容没有改动。
+
+<img src="images/learn-training-intro.png" width="709" alt="Microsoft Learn 页面 Training in Microsoft Foundry 的 Choose your training approach 一节截图（英文）：Microsoft Foundry 提供两种训练方式。Managed Training 按你的数据和设置运行训练任务。Programmed Training（预览）让你用 Python 控制训练步骤。两种方式都用 Foundry 管理的训练基础设施，不用你准备训练 GPU。注意：Programmed Training 处于预览阶段，需要明确的访问审批；先通过预览报名表申请，获批后才能创建训练会话。">
+
+Microsoft Learn，[Training in Microsoft Foundry](https://learn.microsoft.com/en-us/azure/foundry/fine-tuning/overview#choose-your-training-approach) 的 “Choose your training approach” 一节，2026 年 12 月 21 日截图：Managed Training 按你的数据和设置运行训练任务，Programmed Training 让你用 Python 控制每一步训练，两种方式都不用你准备训练 GPU，Programmed Training 要先申请权限并获批。
+
+<img src="images/learn-managed-compute-intro.png" width="709" alt="Microsoft Learn 页面 Managed compute in Microsoft Foundry 的标题和前两段截图（英文）：Managed compute 是 Microsoft Foundry 的一种部署类型，在专用 GPU 容量上运行开源模型，不需要你准备虚拟机、运维 Kubernetes 集群、构建容器镜像或自己维护模型推理运行时。GPU 拓扑、运行时、容器镜像和安全补丁由 Microsoft 负责；你选择适合负载的模型、部署模板、加速器系列和扩缩方式。Managed compute 与 Foundry 的其他部署类型共用同一个 Foundry 资源、项目、端点、身份验证、网络配置、SDK、可观测性和计费；用 Managed compute 部署模型后，应用代码和调用其他 Foundry 模型一样，只是部署名称不同。">
+
+Microsoft Learn，[Managed compute in Microsoft Foundry](https://learn.microsoft.com/en-us/azure/foundry/concepts/managed-compute-overview)，2026 年 12 月 21 日截图：在专用 GPU 容量上运行开源模型，GPU 拓扑、运行时、容器镜像和安全补丁都由 Microsoft 负责，端点和 SDK 与 Foundry 的其他部署相同。
+
+<img src="images/ignite-brk252-s39-from-trained-to-deployed.png" width="900" alt="Microsoft Ignite 2026 场次 BRK252 公开演示文稿第 39 页，标题 From Trained to Deployed（英文）。名为 From training to production 的框里，Managed training 和 Programmatic training 都得到 Trained model（训练好的模型）；在 Microsoft Foundry 下，训练好的模型要么进 Dedicated Foundry deployment（OpenAI 和 MAI 模型），要么进 Foundry managed compute（OSS 开源模型）。">
+
+[BRK252](https://ignite.microsoft.com/en-US/sessions/BRK252) 第 39 页 “From Trained to Deployed”：两种训练方式都产出训练好的模型（这页把 Programmed Training 写作 “Programmatic training”）；OpenAI 和 MAI 模型由 Foundry 部署到专用的 Foundry 部署上，开放权重（OSS）模型部署到 Foundry managed compute。本仓库走右边这条路，模型是 Qwen3.8-27B。
+
+<img src="images/ignite-brk252-s08-training-in-foundry.png" width="900" alt="Microsoft Ignite 2026 场次 BRK252 公开演示文稿第 8 页，标题 Training in Foundry: specialize AI for your business（英文）。四张带图标的卡片：Managed Training，让 Foundry 运行学习流程，在受支持的微调流程里使用你的样例或反馈，SFT/RFT/DPO，适合简单起步；Programmed Training，标 Preview，自己掌握学习循环，你写循环，Foundry 在 managed compute 上运行训练，适合要深度控制的场景；Reinforcement Learning Environments，标 Private preview，练习和评估业务任务；Observability，标 Private preview，把指标和 rollout 关联起来。">
+
+[BRK252](https://ignite.microsoft.com/en-US/sessions/BRK252) 第 8 页 “Training in Foundry: specialize AI for your business”：产品组给每种训练方式的图标和一句话说明，Programmed Training 标着 Preview。这页说的 “managed compute” 指 Foundry 运行训练用的 GPU，不是下面讲的 Managed compute 部署类型。另外两张卡片 Reinforcement Learning Environments 和 Observability 是私有预览，本仓库没有用到。
+
+<img src="images/ignite-brk246-s09-describe-the-model.png" width="900" alt="Microsoft Ignite 2026 场次 BRK246 公开演示文稿第 9 页，标题 Describe the model. Foundry sizes the machine.（英文）。四个编号的选择：1 Model，选目录里的模型和版本；2 Template，选上下文长度和推理形态；3 Accelerator，选 A100、H100、H200 或 MI300X；4 Instances，设置副本数以满足吞吐和可用性。下面是 Foundry 负责的基础设施：GPU 拓扑、运行时和参数、张量并行、探针和路由、容器镜像、负载均衡。底部横条：按模型实例扩展，不按节点；GPU 总数 = 模板的 GPU 数 × 模型实例数。">
+
+[BRK246](https://ignite.microsoft.com/en-US/sessions/BRK246) 第 9 页 “Describe the model. Foundry sizes the machine.”：在 Managed compute 上，你选模型、部署模板、加速器和实例数，GPU 拓扑、运行时、张量并行、探针、容器镜像和负载均衡由 Foundry 配好。GPU 总数等于模板的 GPU 数乘以模型实例数；结果 1 到 4 的 LoRA 目标部署用的模板是 2 × H100 80 GB、一个实例。
+
+<img src="images/ignite-brk246-s19-multi-lora.png" width="900" alt="Microsoft Ignite 2026 场次 BRK246 公开演示文稿第 19 页，标题 Multi-LoRA: distinct adapters, one shared base（英文）。Base target：兼容的基础模型，受支持的基础模型版本和启用 LoRA 的模板提供共享的推理容量。Adapter A 和 Adapter B：各自是一个独立名称的部署，各有自己的专长。Shared capacity：要实测合并后的负载，多挂一个适配器不增加 GPU，继续监控利用率、延迟、吞吐和质量。Takeaway：Multi-LoRA 改变的是专长化的推理架构，不能免去容量规划和评估。">
+
+[BRK246](https://ignite.microsoft.com/en-US/sessions/BRK246) 第 19 页 “Multi-LoRA: distinct adapters, one shared base”：目标部署是启用 LoRA 的模板上一个受支持的基础模型，每个适配器是一个有自己名称的部署，多挂一个适配器不增加 GPU，但合并后的负载仍要实测。[结果 3](#结果-3适配器部署在同一组-gpu-上) 就是一个目标部署上挂两个适配器。
+
+**这次测试要验证什么。** 想让开放权重的模型按自己的格式作答，团队通常要准备两次 GPU：一次用来微调，一次用来部署。这次测试要验证，对 **Qwen3.8-27B**（预览），Microsoft Foundry 能不能把这两件事都接过去：用 **Managed Training**（托管训练）或 **Programmed Training**（预览）训练出 LoRA 适配器，再部署到 **Managed compute**（托管计算）上调用。两种训练方式用同一份数据各跑了一遍，要回答四个问题；后来又测了这个模型的部署模板，回答第五和第六个；再用自己的 GPU 训练一个适配器，回答第七个：
 
 1. Qwen3.8-27B 能不能部署到 Managed compute？要几块 GPU，多久能用？
 2. 两种训练方式能不能训练出适配器？训练有没有效果？
