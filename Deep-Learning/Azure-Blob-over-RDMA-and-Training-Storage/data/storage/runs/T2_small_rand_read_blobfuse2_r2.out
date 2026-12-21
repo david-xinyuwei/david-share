@@ -1,0 +1,5 @@
+$ python3 /opt/brdma/reader.py --root /mnt/bf2data --list /opt/brdma/small.list --threads 64 --shuffle-seed 2
+# rc=0 wall_s=129.543
+{"files": 50000, "bytes": 52428800000, "errors": 0, "seconds": 129.42, "GBps": 0.405, "files_per_s": 386.3, "threads": 64, "bs": 4194304, "shuffle_seed": 2}
+
+# stderr

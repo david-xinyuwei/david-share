@@ -1,0 +1,23 @@
+# Microsoft Defender for Endpoint on vm-brdma, captured 2026-12-20T19:49:17.8293531+08:00
+## dpkg.log / service / health (VM)
+2026-12-20 09:47:04 install mdatp:amd64 <none> 101.26102.0001
+2026-12-20 09:47:14 configure mdatp:amd64 101.26102.0001 <none>
+ActiveEnterTimestamp=Sun 2026-12-20 09:47:24 UTC
+real_time_protection_enabled=false
+supplementary_events_subsystem="ebpf"
+behavior_monitoring="disabled"
+app_version="101.26102.0001"
+## VM extensions (ARM)
+[
+  {
+    "name": "MDE.Linux",
+    "publisher": "Microsoft.Azure.AzureDefenderForServers",
+    "state": "Succeeded",
+    "type": "MDE.Linux",
+    "version": "1.0"
+  }
+]
+## activity log: who wrote the extension
+2026/12/20 9:46:52  Microsoft.Compute/virtualMachines/extensions/write  Accepted  caller=<defender-for-cloud-service-principal>
+2026/12/20 9:46:52  Microsoft.Compute/virtualMachines/extensions/write  Started  caller=<defender-for-cloud-service-principal>
+2026/12/20 9:48:15  Microsoft.Compute/virtualMachines/extensions/write  Succeeded  caller=<defender-for-cloud-service-principal>

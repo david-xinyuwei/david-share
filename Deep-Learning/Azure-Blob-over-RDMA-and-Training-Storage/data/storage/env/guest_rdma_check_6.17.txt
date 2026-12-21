@@ -1,0 +1,38 @@
+## kernel
+6.17.0-1022-azure
+## rdma-core
+ibverbs-utils	50.0-2ubuntu0.2
+libibverbs1:amd64	50.0-2ubuntu0.2
+rdma-core	50.0-2ubuntu0.2
+## lsmod
+mana_ib                77824  0
+ib_core               512000  8 rdma_cm,rpcrdma,mana_ib,iw_cm,ib_iser,rdma_ucm,ib_uverbs,ib_cm
+## ibv_devinfo
+hca_id:	rdmaP30832p0s0
+	transport:			InfiniBand (0)
+	node_guid:			0000:0000:0000:0000
+	max_qp:				93184
+		port:	1
+			state:			PORT_ACTIVE (4)
+			active_mtu:		1024 (3)
+			link_layer:		Ethernet
+			phys_state:		LINK_UP (5)
+hca_id:	roceP30832p0s0
+	transport:			InfiniBand (0)
+	node_guid:			72a8:a5ff:fe52:6723
+	max_qp:				23296
+		port:	1
+			state:			PORT_ACTIVE (4)
+			active_mtu:		1024 (3)
+			link_layer:		Ethernet
+			phys_state:		LINK_UP (5)
+## rdma link
+link rdmaP30832p0s0/1 state ACTIVE physical_state LINK_UP 
+link roceP30832p0s0/1 state ACTIVE physical_state LINK_UP netdev eth0 
+## nic
+driver: hv_netvsc
+version: 6.17.0-1022-azure
+firmware-version: N/A
+lo               UNKNOWN        00:00:00:00:00:00 <LOOPBACK,UP,LOWER_UP> 
+eth0             UP             70:a8:a5:52:67:23 <BROADCAST,MULTICAST,UP,LOWER_UP> 
+ens1             UP             70:a8:a5:52:67:23 <BROADCAST,MULTICAST,SLAVE,UP,LOWER_UP> 

@@ -1,0 +1,4 @@
+tcp_lat:
+    latency   =  57.5 us
+    msg_size  =     8 bytes
+    time      =    10 sec

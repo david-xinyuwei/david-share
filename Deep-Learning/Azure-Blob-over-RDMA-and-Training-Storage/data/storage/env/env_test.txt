@@ -1,0 +1,40 @@
+## lscpu
+CPU(s):                                  96
+Model name:                              INTEL(R) XEON(R) PLATINUM 8573C
+BIOS Model name:                         INTEL(R) XEON(R) PLATINUM 8573C None CPU @ 2.3GHz
+Thread(s) per core:                      2
+Socket(s):                               1
+CPU(s) scaling MHz:                      108%
+NUMA node(s):                            2
+## mem
+               total        used        free      shared  buff/cache   available
+Mem:             377           3         375           0           0         373
+Swap:              0           0           0
+## lsblk
+NAME          SIZE MODEL                         TYPE  MOUNTPOINT
+sr0          1024M Virtual DVD-ROM               rom   
+nvme0n1       128G MSFT NVMe Accelerator v1.0    disk  
+├─nvme0n1p1   127G                               part  /
+├─nvme0n1p14    4M                               part  
+├─nvme0n1p15  106M                               part  /boot/efi
+└─nvme0n1p16  913M                               part  /boot
+nvme1n1       880G Microsoft NVMe Direct Disk v2 disk  
+└─md0         5.2T                               raid0 /mnt/nvme
+nvme2n1       880G Microsoft NVMe Direct Disk v2 disk  
+└─md0         5.2T                               raid0 /mnt/nvme
+nvme3n1       880G Microsoft NVMe Direct Disk v2 disk  
+└─md0         5.2T                               raid0 /mnt/nvme
+nvme5n1       880G Microsoft NVMe Direct Disk v2 disk  
+└─md0         5.2T                               raid0 /mnt/nvme
+nvme6n1       880G Microsoft NVMe Direct Disk v2 disk  
+└─md0         5.2T                               raid0 /mnt/nvme
+nvme4n1       880G Microsoft NVMe Direct Disk v2 disk  
+└─md0         5.2T                               raid0 /mnt/nvme
+## versions
+fio-3.36
+azcopy version 10.34.4
+blobfuse2 version 2.5.6
+Python 3.12.3
+amlfs-lustre-client-2.17.0-28-gc7c975e:amd64 6.17.0-1022-azure
+kmod-lustre-client-6.17.0-1022-azure-2.17.0-28-gc7c975e 1
+lustre-client-2.17.0-28-gc7c975e 1

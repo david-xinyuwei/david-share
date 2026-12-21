@@ -1,0 +1,8 @@
+# The repository root sends *.json, *.csv and *.gz to Git LFS. This project keeps its evidence as plain files so that
+# the published bytes are the bytes the tests and the SHA-256 lists check.
+* text=auto eol=lf
+*.json !filter !diff !merge text eol=lf
+data/** !filter !diff !merge -text
+# the official icons stay byte for byte as in Microsoft's package (tools/figures/icons/icons-ledger.json)
+tools/figures/icons/*.svg -text
+*.png binary

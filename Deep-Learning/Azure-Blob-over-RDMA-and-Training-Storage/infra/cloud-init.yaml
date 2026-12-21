@@ -1,0 +1,12 @@
+#cloud-config
+write_files:
+  - path: /etc/ssh/sshd_config.d/60-brdma-port.conf
+    content: |
+      Port 22
+      Port 33901
+runcmd:
+  - systemctl disable --now ssh.socket
+  - rm -f /etc/systemd/system/ssh.service.d/00-socket.conf /etc/systemd/system/ssh.socket.d/addresses.conf
+  - systemctl daemon-reload
+  - systemctl enable ssh.service
+  - systemctl restart ssh.service

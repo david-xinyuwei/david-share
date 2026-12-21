@@ -1,0 +1,4 @@
+[  428.118364] rpcrdma: 'frwr' mode is not supported by device roceP30832p0s0
+6.17.0-1022-azure
+perftest	24.01.0+0.38-1build2
+rdma-core	50.0-2ubuntu0.2

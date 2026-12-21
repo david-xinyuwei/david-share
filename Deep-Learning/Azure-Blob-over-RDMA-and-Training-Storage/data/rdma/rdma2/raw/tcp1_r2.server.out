@@ -1,0 +1,20 @@
+-----------------------------------------------------------
+Server listening on 5201 (test #1)
+-----------------------------------------------------------
+Accepted connection from 10.81.1.4, port 50494
+[  5] local 10.81.1.6 port 5201 connected to 10.81.1.4 port 50504
+[ ID] Interval           Transfer     Bitrate
+[  5]   0.00-1.00   sec  4.36 GBytes  37.4 Gbits/sec                  
+[  5]   1.00-2.00   sec  4.44 GBytes  38.2 Gbits/sec                  
+[  5]   2.00-3.00   sec  4.62 GBytes  39.7 Gbits/sec                  
+[  5]   3.00-4.00   sec  4.65 GBytes  40.0 Gbits/sec                  
+[  5]   4.00-5.00   sec  4.54 GBytes  39.0 Gbits/sec                  
+[  5]   5.00-6.00   sec  4.42 GBytes  37.9 Gbits/sec                  
+[  5]   6.00-7.00   sec  4.22 GBytes  36.2 Gbits/sec                  
+[  5]   7.00-8.00   sec  4.34 GBytes  37.3 Gbits/sec                  
+[  5]   8.00-9.00   sec  4.61 GBytes  39.6 Gbits/sec                  
+[  5]   9.00-10.00  sec  4.50 GBytes  38.6 Gbits/sec                  
+[  5]  10.00-10.00  sec   768 KBytes  18.1 Gbits/sec                  
+- - - - - - - - - - - - - - - - - - - - - - - - -
+[ ID] Interval           Transfer     Bitrate
+[  5]   0.00-10.00  sec  44.7 GBytes  38.4 Gbits/sec                  receiver

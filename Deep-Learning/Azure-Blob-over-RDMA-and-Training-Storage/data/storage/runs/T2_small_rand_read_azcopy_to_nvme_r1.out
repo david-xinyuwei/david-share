@@ -1,0 +1,4 @@
+$ azcopy copy 'https://<storage-account>.blob.core.windows.net/data/small' /mnt/nvme/dl_small --recursive --log-level=ERROR --output-level=quiet
+# rc=0 wall_s=9.125
+
+# stderr

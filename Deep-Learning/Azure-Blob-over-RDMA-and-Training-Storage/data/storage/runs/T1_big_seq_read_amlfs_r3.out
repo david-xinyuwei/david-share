@@ -1,0 +1,5 @@
+$ python3 /opt/brdma/reader.py --root /mnt/amlfs --list /opt/brdma/big.list --threads 64
+# rc=0 wall_s=48.483
+{"files": 256, "bytes": 274877906944, "errors": 0, "seconds": 48.387, "GBps": 5.681, "files_per_s": 5.3, "threads": 64, "bs": 4194304, "shuffle_seed": null}
+
+# stderr

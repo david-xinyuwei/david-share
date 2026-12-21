@@ -1,0 +1,519 @@
+{
+ "run": {
+  "date": "2026-12-20",
+  "sender": "vm-brdma Standard_D96ds_v6 (96 vCPU)",
+  "receiver": "vm-brdma2 Standard_E48ds_v6 (48 vCPU)",
+  "seconds_per_bandwidth_run": 10
+ },
+ "summary": {
+  "lat_rdma4k": {
+   "avg_us": {
+    "median": 46.15,
+    "min": 46.01,
+    "max": 46.55
+   },
+   "busy_vm1": {
+    "median": 0.91,
+    "min": 0.89,
+    "max": 0.91
+   },
+   "busy_vm2": {
+    "median": 0.99,
+    "min": 0.98,
+    "max": 0.99
+   },
+   "iterations": {
+    "median": 20000,
+    "min": 20000,
+    "max": 20000
+   },
+   "p999_us": {
+    "median": 53.22,
+    "min": 52.66,
+    "max": 53.66
+   },
+   "p99_us": {
+    "median": 50.21,
+    "min": 49.89,
+    "max": 50.65
+   },
+   "typical_us": {
+    "median": 46.18,
+    "min": 46.05,
+    "max": 46.59
+   },
+   "n": 3
+  },
+  "lat_rdma8": {
+   "avg_us": {
+    "median": 35.42,
+    "min": 35.11,
+    "max": 38.35
+   },
+   "busy_vm1": {
+    "median": 0.9,
+    "min": 0.89,
+    "max": 0.9
+   },
+   "busy_vm2": {
+    "median": 0.95,
+    "min": 0.95,
+    "max": 0.99
+   },
+   "iterations": {
+    "median": 20000,
+    "min": 20000,
+    "max": 20000
+   },
+   "p999_us": {
+    "median": 38.66,
+    "min": 38.53,
+    "max": 41.6
+   },
+   "p99_us": {
+    "median": 37.41,
+    "min": 37.03,
+    "max": 40.28
+   },
+   "typical_us": {
+    "median": 35.12,
+    "min": 34.82,
+    "max": 38.06
+   },
+   "n": 3
+  },
+  "lat_tcp4k": {
+   "avg_us": {
+    "median": 60.7,
+    "min": 58.1,
+    "max": 63.1
+   },
+   "busy_vm1": {
+    "median": 0.08,
+    "min": 0.08,
+    "max": 0.09
+   },
+   "busy_vm2": {
+    "median": 0.08,
+    "min": 0.08,
+    "max": 0.11
+   },
+   "n": 3
+  },
+  "lat_tcp8": {
+   "avg_us": {
+    "median": 58.6,
+    "min": 57.5,
+    "max": 60.6
+   },
+   "busy_vm1": {
+    "median": 0.06,
+    "min": 0.06,
+    "max": 0.07
+   },
+   "busy_vm2": {
+    "median": 0.06,
+    "min": 0.05,
+    "max": 0.06
+   },
+   "n": 3
+  },
+  "nfs_t": {
+   "GBps": {
+    "median": 4.958,
+    "min": 4.952,
+    "max": 4.958
+   },
+   "busy_vm1": {
+    "median": 1.16,
+    "min": 1.07,
+    "max": 1.21
+   },
+   "busy_vm2": {
+    "median": 4.6,
+    "min": 3.92,
+    "max": 4.92
+   },
+   "gbps": {
+    "median": 39.66,
+    "min": 39.62,
+    "max": 39.66
+   },
+   "n": 3
+  },
+  "rdmas1": {
+   "busy_vm1": {
+    "median": 0.98,
+    "min": 0.98,
+    "max": 0.98
+   },
+   "busy_vm2": {
+    "median": 0.99,
+    "min": 0.99,
+    "max": 1.0
+   },
+   "gbps": {
+    "median": 36.9,
+    "min": 36.89,
+    "max": 36.92
+   },
+   "n": 3
+  },
+  "rdmaw1": {
+   "busy_vm1": {
+    "median": 0.89,
+    "min": 0.89,
+    "max": 0.89
+   },
+   "busy_vm2": {
+    "median": 0.9,
+    "min": 0.9,
+    "max": 0.9
+   },
+   "gbps": {
+    "median": 36.83,
+    "min": 36.82,
+    "max": 36.88
+   },
+   "n": 3
+  },
+  "rdmaw8": {
+   "busy_vm1": {
+    "median": 0.88,
+    "min": 0.88,
+    "max": 0.89
+   },
+   "busy_vm2": {
+    "median": 0.88,
+    "min": 0.88,
+    "max": 0.88
+   },
+   "gbps": {
+    "median": 37.53,
+    "min": 37.27,
+    "max": 37.55
+   },
+   "n": 3
+  },
+  "tcp1": {
+   "busy_vm1": {
+    "median": 0.46,
+    "min": 0.41,
+    "max": 0.66
+   },
+   "busy_vm2": {
+    "median": 1.13,
+    "min": 1.0,
+    "max": 1.14
+   },
+   "gbps": {
+    "median": 38.33,
+    "min": 37.19,
+    "max": 38.4
+   },
+   "n": 3
+  },
+  "tcp8": {
+   "busy_vm1": {
+    "median": 0.43,
+    "min": 0.39,
+    "max": 0.43
+   },
+   "busy_vm2": {
+    "median": 1.89,
+    "min": 0.74,
+    "max": 1.92
+   },
+   "gbps": {
+    "median": 40.24,
+    "min": 40.24,
+    "max": 40.24
+   },
+   "n": 3
+  }
+ },
+ "derived": {
+  "sender_cap_gbps": 41.0,
+  "share_of_sender_cap_pct": {
+   "tcp1": 93.5,
+   "tcp8": 98.1,
+   "rdmaw1": 89.8,
+   "rdmaw8": 91.5,
+   "rdmas1": 90.0,
+   "nfs_t": 96.7
+  },
+  "latency_rdma_lower_than_tcp_pct": {
+   "8B": 39.6,
+   "4KiB": 24.0
+  },
+  "latency_rdma_saved_us": {
+   "8B": 23.2,
+   "4KiB": 14.6
+  },
+  "tcp_receiver_busy_cores": {
+   "1_stream": 1.13,
+   "8_streams": 1.89
+  }
+ },
+ "failed_attempts": {
+  "failed_events_mode": {
+   "attempts": 9,
+   "errors": [
+    "Duration mode doesn't work with events.",
+    "Events feature not available on WRITE verb"
+   ],
+   "results_parsed": 0
+  },
+  "failed_first_try": {
+   "attempts": 9,
+   "errors": [
+    "ib_send_bw: unrecognized option '--use_event'",
+    "ib_write_bw: unrecognized option '--use_event'"
+   ],
+   "results_parsed": 0
+  }
+ },
+ "nfs_over_rdma": {
+  "mount_rdma_rc": [
+   32,
+   32
+  ],
+  "mount_tcp_rc": [
+   32,
+   0
+  ],
+  "kernel_log": [
+   "rpcrdma: 'frwr' mode is not supported by device roceP30832p0s0"
+  ],
+  "nfs_rdma_runs": 0
+ },
+ "runs": {
+  "lat_rdma4k": [
+   {
+    "run": 1,
+    "busy_vm1": 0.91,
+    "busy_vm2": 0.99,
+    "typical_us": 46.18,
+    "avg_us": 46.15,
+    "p99_us": 49.89,
+    "p999_us": 53.22,
+    "iterations": 20000
+   },
+   {
+    "run": 2,
+    "busy_vm1": 0.89,
+    "busy_vm2": 0.98,
+    "typical_us": 46.59,
+    "avg_us": 46.55,
+    "p99_us": 50.65,
+    "p999_us": 53.66,
+    "iterations": 20000
+   },
+   {
+    "run": 3,
+    "busy_vm1": 0.91,
+    "busy_vm2": 0.99,
+    "typical_us": 46.05,
+    "avg_us": 46.01,
+    "p99_us": 50.21,
+    "p999_us": 52.66,
+    "iterations": 20000
+   }
+  ],
+  "lat_rdma8": [
+   {
+    "run": 1,
+    "busy_vm1": 0.9,
+    "busy_vm2": 0.95,
+    "typical_us": 35.12,
+    "avg_us": 35.42,
+    "p99_us": 37.41,
+    "p999_us": 38.53,
+    "iterations": 20000
+   },
+   {
+    "run": 2,
+    "busy_vm1": 0.89,
+    "busy_vm2": 0.99,
+    "typical_us": 38.06,
+    "avg_us": 38.35,
+    "p99_us": 40.28,
+    "p999_us": 41.6,
+    "iterations": 20000
+   },
+   {
+    "run": 3,
+    "busy_vm1": 0.9,
+    "busy_vm2": 0.95,
+    "typical_us": 34.82,
+    "avg_us": 35.11,
+    "p99_us": 37.03,
+    "p999_us": 38.66,
+    "iterations": 20000
+   }
+  ],
+  "lat_tcp4k": [
+   {
+    "run": 1,
+    "busy_vm1": 0.09,
+    "busy_vm2": 0.08,
+    "avg_us": 58.1
+   },
+   {
+    "run": 2,
+    "busy_vm1": 0.08,
+    "busy_vm2": 0.08,
+    "avg_us": 60.7
+   },
+   {
+    "run": 3,
+    "busy_vm1": 0.08,
+    "busy_vm2": 0.11,
+    "avg_us": 63.1
+   }
+  ],
+  "lat_tcp8": [
+   {
+    "run": 1,
+    "busy_vm1": 0.07,
+    "busy_vm2": 0.06,
+    "avg_us": 58.6
+   },
+   {
+    "run": 2,
+    "busy_vm1": 0.06,
+    "busy_vm2": 0.06,
+    "avg_us": 57.5
+   },
+   {
+    "run": 3,
+    "busy_vm1": 0.06,
+    "busy_vm2": 0.05,
+    "avg_us": 60.6
+   }
+  ],
+  "nfs_t": [
+   {
+    "run": 1,
+    "busy_vm1": 1.16,
+    "busy_vm2": 3.92,
+    "gbps": 39.62,
+    "GBps": 4.952
+   },
+   {
+    "run": 2,
+    "busy_vm1": 1.21,
+    "busy_vm2": 4.6,
+    "gbps": 39.66,
+    "GBps": 4.958
+   },
+   {
+    "run": 3,
+    "busy_vm1": 1.07,
+    "busy_vm2": 4.92,
+    "gbps": 39.66,
+    "GBps": 4.958
+   }
+  ],
+  "rdmas1": [
+   {
+    "run": 1,
+    "busy_vm1": 0.98,
+    "busy_vm2": 0.99,
+    "gbps": 36.92
+   },
+   {
+    "run": 2,
+    "busy_vm1": 0.98,
+    "busy_vm2": 1.0,
+    "gbps": 36.9
+   },
+   {
+    "run": 3,
+    "busy_vm1": 0.98,
+    "busy_vm2": 0.99,
+    "gbps": 36.89
+   }
+  ],
+  "rdmaw1": [
+   {
+    "run": 1,
+    "busy_vm1": 0.89,
+    "busy_vm2": 0.9,
+    "gbps": 36.88
+   },
+   {
+    "run": 2,
+    "busy_vm1": 0.89,
+    "busy_vm2": 0.9,
+    "gbps": 36.83
+   },
+   {
+    "run": 3,
+    "busy_vm1": 0.89,
+    "busy_vm2": 0.9,
+    "gbps": 36.82
+   }
+  ],
+  "rdmaw8": [
+   {
+    "run": 1,
+    "busy_vm1": 0.89,
+    "busy_vm2": 0.88,
+    "gbps": 37.27
+   },
+   {
+    "run": 2,
+    "busy_vm1": 0.88,
+    "busy_vm2": 0.88,
+    "gbps": 37.55
+   },
+   {
+    "run": 3,
+    "busy_vm1": 0.88,
+    "busy_vm2": 0.88,
+    "gbps": 37.53
+   }
+  ],
+  "tcp1": [
+   {
+    "run": 1,
+    "busy_vm1": 0.66,
+    "busy_vm2": 1.0,
+    "gbps": 37.19
+   },
+   {
+    "run": 2,
+    "busy_vm1": 0.41,
+    "busy_vm2": 1.14,
+    "gbps": 38.4
+   },
+   {
+    "run": 3,
+    "busy_vm1": 0.46,
+    "busy_vm2": 1.13,
+    "gbps": 38.33
+   }
+  ],
+  "tcp8": [
+   {
+    "run": 1,
+    "busy_vm1": 0.39,
+    "busy_vm2": 1.92,
+    "gbps": 40.24
+   },
+   {
+    "run": 2,
+    "busy_vm1": 0.43,
+    "busy_vm2": 0.74,
+    "gbps": 40.24
+   },
+   {
+    "run": 3,
+    "busy_vm1": 0.43,
+    "busy_vm2": 1.89,
+    "gbps": 40.24
+   }
+  ]
+ }
+}

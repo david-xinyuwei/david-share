@@ -1,0 +1,43 @@
+{
+ "files": {
+  "results-rdma-en.png": {
+   "sha256": "9e3a3430124f70c5a671b34935a88d63ffe3a9b53a87027bc1a92ab34fcf5d55",
+   "shows": "chart of data/rdma/summary.json: result 6"
+  },
+  "results-rdma-zh.png": {
+   "sha256": "d4a26c226a77582407e5eb98e0280a87529eb78cc78686ad533a241a3b9fd92f",
+   "shows": "chart of data/rdma/summary.json: result 6"
+  },
+  "results-storage-en.png": {
+   "sha256": "0ba34587ba905625990322aa2c83c2494c9da0ad5ab0b2d81210042f5b9880a7",
+   "shows": "chart of data/storage/summary.json: results 2 to 5"
+  },
+  "results-storage-zh.png": {
+   "sha256": "4363a5347192031692ea38876cd4d330493d85a7112fe0c964c25d22356e5876",
+   "shows": "chart of data/storage/summary.json: results 2 to 5"
+  },
+  "test-topology-en.png": {
+   "sha256": "b5b418edc38757fdd82c7196692845ad822311c6339cdd9899adad52650eea49",
+   "shows": "test setup drawn from infra/main.json and infra/vm2.json (tools/figures/topology.html)"
+  },
+  "test-topology-zh.png": {
+   "sha256": "fa3696c5c6df7418c95befa71ec03d44982666ee4b33e25055a835b4acf8ca50",
+   "shows": "test setup drawn from infra/main.json and infra/vm2.json (tools/figures/topology.html)"
+  }
+ },
+ "icons": {
+  "package": "Microsoft Azure architecture icons V25",
+  "page": "https://learn.microsoft.com/azure/architecture/icons/",
+  "used": [
+   "Azure_Public_Service_Icons/Icons/compute/10021-icon-service-Virtual-Machine.svg",
+   "Azure_Public_Service_Icons/Icons/storage/10086-icon-service-Storage-Accounts.svg",
+   "Azure_Public_Service_Icons/Icons/other/02579-icon-service-Private-Endpoints.svg",
+   "Azure_Public_Service_Icons/Icons/networking/10061-icon-service-Virtual-Networks.svg",
+   "Azure_Public_Service_Icons/Icons/networking/10080-icon-service-Network-Interfaces.svg",
+   "Azure_Public_Service_Icons/Icons/security/10241-icon-service-Microsoft-Defender-for-Cloud.svg"
+  ],
+  "not_in_package": [
+   "Azure Managed Lustre: V25 has no icon for it; the figure shows a labelled box"
+  ]
+ }
+}

@@ -1,0 +1,53 @@
+ WARNING: BW peak won't be measured in this run.
+---------------------------------------------------------------------------------------
+                    RDMA_Write BW Test
+ Dual-port       : OFF		Device         : roceP30832p0s0
+ Number of qps   : 8		Transport type : IB
+ Connection type : RC		Using SRQ      : OFF
+ PCIe relax order: ON
+ ibv_wr* API     : OFF
+ TX depth        : 128
+ CQ Moderation   : 1
+ Mtu             : 1024[B]
+ Link type       : Ethernet
+ GID index       : 1
+ Max inline data : 0[B]
+ rdma_cm QPs	 : ON
+ Data ex. method : rdma_cm
+---------------------------------------------------------------------------------------
+ local address: LID 0000 QPN 0x0028 PSN 0x9b8e66
+ GID: 00:00:00:00:00:00:00:00:00:00:255:255:10:81:01:04
+ local address: LID 0000 QPN 0x002c PSN 0xfaaf58
+ GID: 00:00:00:00:00:00:00:00:00:00:255:255:10:81:01:04
+ local address: LID 0000 QPN 0x0030 PSN 0xd739c2
+ GID: 00:00:00:00:00:00:00:00:00:00:255:255:10:81:01:04
+ local address: LID 0000 QPN 0x0034 PSN 0x8682e9
+ GID: 00:00:00:00:00:00:00:00:00:00:255:255:10:81:01:04
+ local address: LID 0000 QPN 0x0038 PSN 0x20c948
+ GID: 00:00:00:00:00:00:00:00:00:00:255:255:10:81:01:04
+ local address: LID 0000 QPN 0x003c PSN 0xc4b90a
+ GID: 00:00:00:00:00:00:00:00:00:00:255:255:10:81:01:04
+ local address: LID 0000 QPN 0x0040 PSN 0x2386a1
+ GID: 00:00:00:00:00:00:00:00:00:00:255:255:10:81:01:04
+ local address: LID 0000 QPN 0x0044 PSN 0x463486
+ GID: 00:00:00:00:00:00:00:00:00:00:255:255:10:81:01:04
+ remote address: LID 0000 QPN 0x0028 PSN 0x6ad7e2
+ GID: 00:00:00:00:00:00:00:00:00:00:255:255:10:81:01:06
+ remote address: LID 0000 QPN 0x002c PSN 0x926124
+ GID: 00:00:00:00:00:00:00:00:00:00:255:255:10:81:01:06
+ remote address: LID 0000 QPN 0x0030 PSN 0x3b359e
+ GID: 00:00:00:00:00:00:00:00:00:00:255:255:10:81:01:06
+ remote address: LID 0000 QPN 0x0034 PSN 0x306795
+ GID: 00:00:00:00:00:00:00:00:00:00:255:255:10:81:01:06
+ remote address: LID 0000 QPN 0x0038 PSN 0x79ae84
+ GID: 00:00:00:00:00:00:00:00:00:00:255:255:10:81:01:06
+ remote address: LID 0000 QPN 0x003c PSN 0xe23b96
+ GID: 00:00:00:00:00:00:00:00:00:00:255:255:10:81:01:06
+ remote address: LID 0000 QPN 0x0040 PSN 0xde43d
+ GID: 00:00:00:00:00:00:00:00:00:00:255:255:10:81:01:06
+ remote address: LID 0000 QPN 0x0044 PSN 0xfa37f2
+ GID: 00:00:00:00:00:00:00:00:00:00:255:255:10:81:01:06
+---------------------------------------------------------------------------------------
+ #bytes     #iterations    BW peak[Gb/sec]    BW average[Gb/sec]   MsgRate[Mpps]
+ 1048576    26855            0.00               37.55  		   0.004476
+---------------------------------------------------------------------------------------

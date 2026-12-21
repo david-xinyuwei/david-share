@@ -1,0 +1,1 @@
+{"test": "T2_small_rand_read", "target": "blobfuse2_filecache", "run": 1, "rc": 0, "seconds": 210.179, "GBps": 0.25, "files_per_s": 238.0, "net_core_s_per_GiB": 4.5537, "errors": 0}

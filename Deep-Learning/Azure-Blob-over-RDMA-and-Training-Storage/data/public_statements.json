@@ -1,0 +1,73 @@
+{
+ "note": "Statements quoted from Microsoft's public pages, with the date each page was read. The numbers under 'numbers' are Microsoft's, not measured here; result 1 and the comparison section of the README cite them.",
+ "sources": {
+  "azure_blog_2026_12_09": {
+   "title": "Azure Storage innovations built to evolve for AI, cloud-native and mission-critical applications",
+   "url": "https://azure.microsoft.com/en-us/blog/azure-storage-innovations-built-to-evolve-for-ai-cloud-native-and-mission-critical-applications/",
+   "published": "2026-12-09",
+   "read": "2026-12-20",
+   "quotes": [
+    "Blob over RDMA Preview, provides a direct path from storage to GPU memory, host memory, or attached NVMe.",
+    "In internal testing, it used upto 95% less CPU per gigabyte transferred and delivered up to six times faster transfer, while preserving familiar Blob control APIs."
+   ],
+   "numbers": {"cpu_per_GB_less_pct": 95, "transfer_faster_x": 6}
+  },
+  "techcommunity_guest_rdma_2026_11_18": {
+   "title": "Announcing Public Preview of Guest RDMA for Azure Boost",
+   "url": "https://techcommunity.microsoft.com/blog/AzureCompute/announcing-public-preview-of-guest-rdma-for-azure-boost/4573027",
+   "published": "2026-11-18",
+   "updated": "2026-11-25",
+   "read": "2026-12-20",
+   "quotes": [
+    "Today, we're excited to announce the public preview of Guest RDMA on Azure Boost, available in all regions.",
+    "Higher throughput per CPU core, enabling significantly higher message rates and up to 100 Gb/s single connection throughput (subject to the VM’s configured network bandwidth limits).",
+    "Lower tail latency and faster completion times through kernel bypass and hardware accelerated transport processing.",
+    "Azure Boost supports both kernel mode RDMA (e.g., NFS) and user mode RDMA (e.g., shared memory and database workloads), enabling high throughput and low CPU utilization for storage and data platforms.",
+    "Guest RDMA unlocks a high-speed data path directly within Azure VMs, providing the foundation for Blob over RDMA (https://aka.ms/bloboverrdmapreview).",
+    "Supported Kernel to use: >=6.8.0 - 1044-azure, recommend 6.17 if available",
+    "To enable Guest RDMA, use API version 2026-07-01 for the network interface and set default enableGuestRdma from null to true, with Accelerated Networking enabled."
+   ],
+   "supported_series": {
+    "Intel": ["Dlsv6", "Dldsv6", "Dsv6", "Ddsv6", "Esv6", "Edsv6", "Lsv4", "Dnlsv6", "Dnldsv6", "Dnsv6", "Dndsv6", "Ensv6", "Endsv6", "Ebsv6", "Ebdsv6", "FXmsv2", "FXmdsv2"],
+    "AMD": ["Dalsv7", "Daldsv7", "Dasv7", "Dadsv7", "Easv7", "Eadsv7", "Falsv7", "Faldsv7", "Lasv5", "Laosv5"]
+   },
+   "numbers": {"single_connection_up_to_gbps": 100, "supported_series_count": 27, "gpu_series_count": 0}
+  },
+  "learn_guest_rdma": {
+   "title": "Enable Guest RDMA (Preview) on Azure Boost VMs",
+   "url": "https://learn.microsoft.com/en-us/azure/virtual-network/guest-rdma",
+   "read": "2026-12-20",
+   "quotes": [
+    "6.8.0-1044-azure or later. Use 6.17 if available.",
+    "During platform updates or predicted hardware failures, Azure might live migrate VMs. For Guest RDMA VMs, this migration can temporarily disrupt RDMA connections."
+   ]
+  },
+  "learn_vm_network_throughput": {
+   "title": "Azure Virtual Machine Network Throughput and Bandwidth",
+   "url": "https://learn.microsoft.com/en-us/azure/virtual-network/virtual-machine-network-throughput",
+   "read": "2026-12-21",
+   "quotes": [
+    "The network bandwidth allocated to each virtual machine is measured on egress (outbound) traffic from the virtual machine.",
+    "Ingress isn't measured or limited directly."
+   ]
+  },
+  "learn_ddsv6_edsv6_sizes": {
+   "urls": ["https://learn.microsoft.com/en-us/azure/virtual-machines/sizes/general-purpose/ddsv6-series",
+            "https://learn.microsoft.com/en-us/azure/virtual-machines/sizes/memory-optimized/edsv6-series"],
+   "read": "2026-12-21",
+   "numbers": {"D96ds_v6_vcpu": 96, "D96ds_v6_memory_GiB": 384, "D96ds_v6_max_network_Mbps": 41000,
+               "D96ds_v6_temp_disks": 6, "D96ds_v6_temp_disk_GiB": 880,
+               "E48ds_v6_vcpu": 48, "E48ds_v6_memory_GB": 384, "E48ds_v6_max_network_Mbps": 24000}
+  },
+  "perftest_readme": {
+   "url": "https://github.com/linux-rdma/perftest/blob/master/README",
+   "read": "2026-12-21",
+   "quotes": ["The latency benchmarks measure round-trip time but report half of that as one-way latency."]
+  }
+ },
+ "checks": [
+  {"date": "2026-12-21", "what": "Microsoft Learn search for \"Blob over RDMA\"", "how": "https://learn.microsoft.com/api/search?search=%22Blob%20over%20RDMA%22&locale=en-us", "result": "count 0"},
+  {"date": "2026-12-21", "what": "GitHub code search in Azure/azure-sdk-for-cpp for rdma, cuObject, cuobj, GPUDirect", "result": "no match"},
+  {"date": "2026-12-20", "what": "ai-dynamo/nixl src/plugins/azure_blob at commit 38a01095f542b840ad3daa4d8197fc59744ea9af (2026-12-15)", "result": "no rdma, cuObject or GPUDirect code; azure_blob_client.cpp calls the Azure C++ SDK (azure/storage/blobs.hpp) with its curl HTTP transport"}
+ ]
+}

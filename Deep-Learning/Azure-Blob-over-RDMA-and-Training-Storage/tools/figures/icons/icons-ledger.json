@@ -1,0 +1,44 @@
+{
+ "package": {
+  "name": "Microsoft Azure architecture icons V25",
+  "download_url": "https://arch-center.azureedge.net/icons/Azure_Public_Service_Icons_V25.zip",
+  "page": "https://learn.microsoft.com/azure/architecture/icons/",
+  "zip_sha256": "f293d99252b3638557dd08ccbff9f2529083473d39b373fb2af29a7200351339",
+  "terms": "Microsoft permits the use of these icons in architectural diagrams, training materials, or documentation. You can copy, distribute, and display the icons only for the permitted use unless granted explicit permission by Microsoft. Microsoft reserves all other rights."
+ },
+ "not_in_package": [
+  "Azure Managed Lustre: V25 has no icon for it; the figure shows a labelled box"
+ ],
+ "icons": [
+  {
+   "source_entry": "Azure_Public_Service_Icons/Icons/compute/10021-icon-service-Virtual-Machine.svg",
+   "file": "10021-icon-service-Virtual-Machine.svg",
+   "sha256": "092d18ffadec9ec0e5af129186dc7bc2a80544011e55f965604ed4b13873e0fc"
+  },
+  {
+   "source_entry": "Azure_Public_Service_Icons/Icons/storage/10086-icon-service-Storage-Accounts.svg",
+   "file": "10086-icon-service-Storage-Accounts.svg",
+   "sha256": "7190d3bb14ce30ce74bd0af873915830fe821e8c5f6ef6f3149e6f7cfb2aa4f7"
+  },
+  {
+   "source_entry": "Azure_Public_Service_Icons/Icons/other/02579-icon-service-Private-Endpoints.svg",
+   "file": "02579-icon-service-Private-Endpoints.svg",
+   "sha256": "96de0bb7f0aeb1220d0fd6d337578d5e93dca017d6ea7d42d887aa329b2fd90d"
+  },
+  {
+   "source_entry": "Azure_Public_Service_Icons/Icons/networking/10061-icon-service-Virtual-Networks.svg",
+   "file": "10061-icon-service-Virtual-Networks.svg",
+   "sha256": "64a5e75ecef2f9f69067faa2eb131266cb8f2858706f8ab74bfea5ad0d98b14d"
+  },
+  {
+   "source_entry": "Azure_Public_Service_Icons/Icons/networking/10080-icon-service-Network-Interfaces.svg",
+   "file": "10080-icon-service-Network-Interfaces.svg",
+   "sha256": "285737fc53f9df8d8e133f003163ffab77749b2802fa6decba4c8820d60ac496"
+  },
+  {
+   "source_entry": "Azure_Public_Service_Icons/Icons/security/10241-icon-service-Microsoft-Defender-for-Cloud.svg",
+   "file": "10241-icon-service-Microsoft-Defender-for-Cloud.svg",
+   "sha256": "23ab6fbba1cd0ac5ffdc6ee7084e7cac3029c402dc18b8896331626f135c9513"
+  }
+ ]
+}

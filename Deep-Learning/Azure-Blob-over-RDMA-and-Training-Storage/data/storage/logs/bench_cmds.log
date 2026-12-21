@@ -1,0 +1,2844 @@
+[2026-12-20T09:37:12+00:00] rc=0 7.3s $ /opt/brdma/blobbench/build/blobbench --url https://<storage-account>.blob.core.windows.net --container sdk --mode upload --prefix s1048576_ --size 1048576 --count 8192 --threads 32 --concurrency 8 --chunk 8388608
+{"mode":"upload","size":1048576,"count":8192,"threads":32,"concurrency":8,"chunk":8388608,"bytes":8589934592,"errors":0,"seconds":7.182,"GBps":1.196,"proc_cpu_s":4.029,"proc_core_s_per_GiB":0.5036,"sys_busy_s":4.260,"sys_core_s_per_GiB":0.5325}
+
+[2026-12-20T09:37:16+00:00] rc=0 3.9s $ /opt/brdma/blobbench/build/blobbench --url https://<storage-account>.blob.core.windows.net --container sdk --mode upload --prefix s5242880_ --size 5242880 --count 1638 --threads 32 --concurrency 8 --chunk 8388608
+{"mode":"upload","size":5242880,"count":1638,"threads":32,"concurrency":8,"chunk":8388608,"bytes":8587837440,"errors":0,"seconds":3.820,"GBps":2.248,"proc_cpu_s":2.878,"proc_core_s_per_GiB":0.3599,"sys_busy_s":3.120,"sys_core_s_per_GiB":0.3901}
+
+[2026-12-20T09:37:22+00:00] rc=0 5.5s $ /opt/brdma/blobbench/build/blobbench --url https://<storage-account>.blob.core.windows.net --container sdk --mode upload --prefix s268435456_ --size 268435456 --count 64 --threads 32 --concurrency 8 --chunk 8388608
+{"mode":"upload","size":268435456,"count":64,"threads":32,"concurrency":8,"chunk":8388608,"bytes":17179869184,"errors":0,"seconds":5.190,"GBps":3.310,"proc_cpu_s":449.087,"proc_core_s_per_GiB":28.0679,"sys_busy_s":449.560,"sys_core_s_per_GiB":28.0975}
+
+[2026-12-20T09:37:27+00:00] rc=0 5.6s $ /opt/brdma/blobbench/build/blobbench --url https://<storage-account>.blob.core.windows.net --container sdk --mode upload --prefix s536870912_ --size 536870912 --count 32 --threads 32 --concurrency 8 --chunk 8388608
+{"mode":"upload","size":536870912,"count":32,"threads":32,"concurrency":8,"chunk":8388608,"bytes":17179869184,"errors":0,"seconds":5.194,"GBps":3.307,"proc_cpu_s":461.085,"proc_core_s_per_GiB":28.8178,"sys_busy_s":461.370,"sys_core_s_per_GiB":28.8356}
+
+[2026-12-20T09:37:32+00:00] rc=0 4.5s $ /opt/brdma/blobbench/build/blobbench --url https://<storage-account>.blob.core.windows.net --container sdk --mode upload --prefix s1073741824_ --size 1073741824 --count 16 --threads 32 --concurrency 8 --chunk 8388608
+{"mode":"upload","size":1073741824,"count":16,"threads":32,"concurrency":8,"chunk":8388608,"bytes":17179869184,"errors":0,"seconds":3.948,"GBps":4.351,"proc_cpu_s":16.409,"proc_core_s_per_GiB":1.0256,"sys_busy_s":16.420,"sys_core_s_per_GiB":1.0263}
+
+[2026-12-20T09:37:39+00:00] rc=0 7.2s $ /opt/brdma/blobbench/build/blobbench --url https://<storage-account>.blob.core.windows.net --container sdk --mode upload --prefix s4294967296_ --size 4294967296 --count 4 --threads 32 --concurrency 8 --chunk 8388608
+{"mode":"upload","size":4294967296,"count":4,"threads":32,"concurrency":8,"chunk":8388608,"bytes":17179869184,"errors":0,"seconds":5.460,"GBps":3.146,"proc_cpu_s":6.236,"proc_core_s_per_GiB":0.3897,"sys_busy_s":6.440,"sys_core_s_per_GiB":0.4025}
+
+[2026-12-20T09:37:43+00:00] rc=0 3.7s $ sync; echo 3 > /proc/sys/vm/drop_caches
+
+[2026-12-20T09:37:51+00:00] rc=0 4.9s $ /opt/brdma/blobbench/build/blobbench --url https://<storage-account>.blob.core.windows.net --container sdk --mode download --prefix s1048576_ --size 1048576 --count 8192 --threads 64 --concurrency 1 --chunk 8388608
+{"mode":"download","size":1048576,"count":8192,"threads":64,"concurrency":1,"chunk":8388608,"bytes":8589934592,"errors":0,"seconds":4.691,"GBps":1.831,"proc_cpu_s":8.656,"proc_core_s_per_GiB":1.0820,"sys_busy_s":9.880,"sys_core_s_per_GiB":1.2350}
+
+[2026-12-20T09:37:51+00:00] rc=0 0.0s $ sync; echo 3 > /proc/sys/vm/drop_caches
+
+[2026-12-20T09:37:56+00:00] rc=0 2.3s $ /opt/brdma/blobbench/build/blobbench --url https://<storage-account>.blob.core.windows.net --container sdk --mode download --prefix s5242880_ --size 5242880 --count 1638 --threads 64 --concurrency 1 --chunk 8388608
+{"mode":"download","size":5242880,"count":1638,"threads":64,"concurrency":1,"chunk":8388608,"bytes":8587837440,"errors":0,"seconds":2.154,"GBps":3.988,"proc_cpu_s":9.155,"proc_core_s_per_GiB":1.1446,"sys_busy_s":12.760,"sys_core_s_per_GiB":1.5954}
+
+[2026-12-20T09:37:56+00:00] rc=0 0.0s $ sync; echo 3 > /proc/sys/vm/drop_caches
+
+[2026-12-20T09:38:04+00:00] rc=0 4.7s $ /opt/brdma/blobbench/build/blobbench --url https://<storage-account>.blob.core.windows.net --container sdk --mode download --prefix s268435456_ --size 268435456 --count 64 --threads 8 --concurrency 8 --chunk 8388608
+{"mode":"download","size":268435456,"count":64,"threads":8,"concurrency":8,"chunk":8388608,"bytes":17179869184,"errors":0,"seconds":4.489,"GBps":3.827,"proc_cpu_s":18.539,"proc_core_s_per_GiB":1.1587,"sys_busy_s":27.300,"sys_core_s_per_GiB":1.7062}
+
+[2026-12-20T09:38:04+00:00] rc=0 0.0s $ sync; echo 3 > /proc/sys/vm/drop_caches
+
+[2026-12-20T09:38:11+00:00] rc=0 3.9s $ /opt/brdma/blobbench/build/blobbench --url https://<storage-account>.blob.core.windows.net --container sdk --mode download --prefix s536870912_ --size 536870912 --count 32 --threads 8 --concurrency 8 --chunk 8388608
+{"mode":"download","size":536870912,"count":32,"threads":8,"concurrency":8,"chunk":8388608,"bytes":17179869184,"errors":0,"seconds":3.750,"GBps":4.582,"proc_cpu_s":19.162,"proc_core_s_per_GiB":1.1976,"sys_busy_s":28.130,"sys_core_s_per_GiB":1.7581}
+
+[2026-12-20T09:38:11+00:00] rc=0 0.0s $ sync; echo 3 > /proc/sys/vm/drop_caches
+
+[2026-12-20T09:38:18+00:00] rc=0 3.8s $ /opt/brdma/blobbench/build/blobbench --url https://<storage-account>.blob.core.windows.net --container sdk --mode download --prefix s1073741824_ --size 1073741824 --count 16 --threads 8 --concurrency 8 --chunk 8388608
+{"mode":"download","size":1073741824,"count":16,"threads":8,"concurrency":8,"chunk":8388608,"bytes":17179869184,"errors":0,"seconds":3.667,"GBps":4.685,"proc_cpu_s":20.520,"proc_core_s_per_GiB":1.2825,"sys_busy_s":30.470,"sys_core_s_per_GiB":1.9044}
+
+[2026-12-20T09:38:18+00:00] rc=0 0.0s $ sync; echo 3 > /proc/sys/vm/drop_caches
+
+[2026-12-20T09:38:25+00:00] rc=0 4.0s $ /opt/brdma/blobbench/build/blobbench --url https://<storage-account>.blob.core.windows.net --container sdk --mode download --prefix s4294967296_ --size 4294967296 --count 4 --threads 4 --concurrency 16 --chunk 8388608
+{"mode":"download","size":4294967296,"count":4,"threads":4,"concurrency":16,"chunk":8388608,"bytes":17179869184,"errors":0,"seconds":3.808,"GBps":4.512,"proc_cpu_s":20.750,"proc_core_s_per_GiB":1.2969,"sys_busy_s":29.760,"sys_core_s_per_GiB":1.8600}
+
+[2026-12-20T09:38:25+00:00] rc=0 0.0s $ sync; echo 3 > /proc/sys/vm/drop_caches
+
+[2026-12-20T09:38:32+00:00] rc=0 4.6s $ /opt/brdma/blobbench/build/blobbench --url https://<storage-account>.blob.core.windows.net --container sdk --mode download --prefix s1048576_ --size 1048576 --count 8192 --threads 64 --concurrency 1 --chunk 8388608
+{"mode":"download","size":1048576,"count":8192,"threads":64,"concurrency":1,"chunk":8388608,"bytes":8589934592,"errors":0,"seconds":4.470,"GBps":1.922,"proc_cpu_s":8.752,"proc_core_s_per_GiB":1.0940,"sys_busy_s":9.950,"sys_core_s_per_GiB":1.2438}
+
+[2026-12-20T09:38:32+00:00] rc=0 0.0s $ sync; echo 3 > /proc/sys/vm/drop_caches
+
+[2026-12-20T09:38:38+00:00] rc=0 2.3s $ /opt/brdma/blobbench/build/blobbench --url https://<storage-account>.blob.core.windows.net --container sdk --mode download --prefix s5242880_ --size 5242880 --count 1638 --threads 64 --concurrency 1 --chunk 8388608
+{"mode":"download","size":5242880,"count":1638,"threads":64,"concurrency":1,"chunk":8388608,"bytes":8587837440,"errors":0,"seconds":2.111,"GBps":4.068,"proc_cpu_s":9.325,"proc_core_s_per_GiB":1.1659,"sys_busy_s":12.880,"sys_core_s_per_GiB":1.6104}
+
+[2026-12-20T09:38:38+00:00] rc=0 0.0s $ sync; echo 3 > /proc/sys/vm/drop_caches
+
+[2026-12-20T09:38:45+00:00] rc=0 4.5s $ /opt/brdma/blobbench/build/blobbench --url https://<storage-account>.blob.core.windows.net --container sdk --mode download --prefix s268435456_ --size 268435456 --count 64 --threads 8 --concurrency 8 --chunk 8388608
+{"mode":"download","size":268435456,"count":64,"threads":8,"concurrency":8,"chunk":8388608,"bytes":17179869184,"errors":0,"seconds":4.309,"GBps":3.987,"proc_cpu_s":18.395,"proc_core_s_per_GiB":1.1497,"sys_busy_s":27.660,"sys_core_s_per_GiB":1.7288}
+
+[2026-12-20T09:38:45+00:00] rc=0 0.0s $ sync; echo 3 > /proc/sys/vm/drop_caches
+
+[2026-12-20T09:38:52+00:00] rc=0 4.0s $ /opt/brdma/blobbench/build/blobbench --url https://<storage-account>.blob.core.windows.net --container sdk --mode download --prefix s536870912_ --size 536870912 --count 32 --threads 8 --concurrency 8 --chunk 8388608
+{"mode":"download","size":536870912,"count":32,"threads":8,"concurrency":8,"chunk":8388608,"bytes":17179869184,"errors":0,"seconds":3.819,"GBps":4.499,"proc_cpu_s":19.409,"proc_core_s_per_GiB":1.2131,"sys_busy_s":28.590,"sys_core_s_per_GiB":1.7869}
+
+[2026-12-20T09:38:52+00:00] rc=0 0.0s $ sync; echo 3 > /proc/sys/vm/drop_caches
+
+[2026-12-20T09:38:59+00:00] rc=0 3.8s $ /opt/brdma/blobbench/build/blobbench --url https://<storage-account>.blob.core.windows.net --container sdk --mode download --prefix s1073741824_ --size 1073741824 --count 16 --threads 8 --concurrency 8 --chunk 8388608
+{"mode":"download","size":1073741824,"count":16,"threads":8,"concurrency":8,"chunk":8388608,"bytes":17179869184,"errors":0,"seconds":3.595,"GBps":4.779,"proc_cpu_s":19.607,"proc_core_s_per_GiB":1.2254,"sys_busy_s":29.050,"sys_core_s_per_GiB":1.8156}
+
+[2026-12-20T09:38:59+00:00] rc=0 0.0s $ sync; echo 3 > /proc/sys/vm/drop_caches
+
+[2026-12-20T09:39:06+00:00] rc=0 4.2s $ /opt/brdma/blobbench/build/blobbench --url https://<storage-account>.blob.core.windows.net --container sdk --mode download --prefix s4294967296_ --size 4294967296 --count 4 --threads 4 --concurrency 16 --chunk 8388608
+{"mode":"download","size":4294967296,"count":4,"threads":4,"concurrency":16,"chunk":8388608,"bytes":17179869184,"errors":0,"seconds":3.944,"GBps":4.356,"proc_cpu_s":21.146,"proc_core_s_per_GiB":1.3216,"sys_busy_s":30.620,"sys_core_s_per_GiB":1.9137}
+
+[2026-12-20T09:39:06+00:00] rc=0 0.0s $ sync; echo 3 > /proc/sys/vm/drop_caches
+
+[2026-12-20T09:39:14+00:00] rc=0 4.4s $ /opt/brdma/blobbench/build/blobbench --url https://<storage-account>.blob.core.windows.net --container sdk --mode download --prefix s1048576_ --size 1048576 --count 8192 --threads 64 --concurrency 1 --chunk 8388608
+{"mode":"download","size":1048576,"count":8192,"threads":64,"concurrency":1,"chunk":8388608,"bytes":8589934592,"errors":0,"seconds":4.247,"GBps":2.022,"proc_cpu_s":8.556,"proc_core_s_per_GiB":1.0696,"sys_busy_s":9.670,"sys_core_s_per_GiB":1.2088}
+
+[2026-12-20T09:39:14+00:00] rc=0 0.0s $ sync; echo 3 > /proc/sys/vm/drop_caches
+
+[2026-12-20T09:39:19+00:00] rc=0 2.3s $ /opt/brdma/blobbench/build/blobbench --url https://<storage-account>.blob.core.windows.net --container sdk --mode download --prefix s5242880_ --size 5242880 --count 1638 --threads 64 --concurrency 1 --chunk 8388608
+{"mode":"download","size":5242880,"count":1638,"threads":64,"concurrency":1,"chunk":8388608,"bytes":8587837440,"errors":0,"seconds":2.145,"GBps":4.004,"proc_cpu_s":9.042,"proc_core_s_per_GiB":1.1305,"sys_busy_s":12.600,"sys_core_s_per_GiB":1.5754}
+
+[2026-12-20T09:39:19+00:00] rc=0 0.0s $ sync; echo 3 > /proc/sys/vm/drop_caches
+
+[2026-12-20T09:39:27+00:00] rc=0 4.6s $ /opt/brdma/blobbench/build/blobbench --url https://<storage-account>.blob.core.windows.net --container sdk --mode download --prefix s268435456_ --size 268435456 --count 64 --threads 8 --concurrency 8 --chunk 8388608
+{"mode":"download","size":268435456,"count":64,"threads":8,"concurrency":8,"chunk":8388608,"bytes":17179869184,"errors":0,"seconds":4.396,"GBps":3.908,"proc_cpu_s":18.715,"proc_core_s_per_GiB":1.1697,"sys_busy_s":27.770,"sys_core_s_per_GiB":1.7356}
+
+[2026-12-20T09:39:27+00:00] rc=0 0.0s $ sync; echo 3 > /proc/sys/vm/drop_caches
+
+[2026-12-20T09:39:34+00:00] rc=0 4.0s $ /opt/brdma/blobbench/build/blobbench --url https://<storage-account>.blob.core.windows.net --container sdk --mode download --prefix s536870912_ --size 536870912 --count 32 --threads 8 --concurrency 8 --chunk 8388608
+{"mode":"download","size":536870912,"count":32,"threads":8,"concurrency":8,"chunk":8388608,"bytes":17179869184,"errors":0,"seconds":3.845,"GBps":4.469,"proc_cpu_s":19.206,"proc_core_s_per_GiB":1.2004,"sys_busy_s":28.240,"sys_core_s_per_GiB":1.7650}
+
+[2026-12-20T09:39:34+00:00] rc=0 0.0s $ sync; echo 3 > /proc/sys/vm/drop_caches
+
+[2026-12-20T09:39:40+00:00] rc=0 3.8s $ /opt/brdma/blobbench/build/blobbench --url https://<storage-account>.blob.core.windows.net --container sdk --mode download --prefix s1073741824_ --size 1073741824 --count 16 --threads 8 --concurrency 8 --chunk 8388608
+{"mode":"download","size":1073741824,"count":16,"threads":8,"concurrency":8,"chunk":8388608,"bytes":17179869184,"errors":0,"seconds":3.605,"GBps":4.766,"proc_cpu_s":19.858,"proc_core_s_per_GiB":1.2411,"sys_busy_s":28.920,"sys_core_s_per_GiB":1.8075}
+
+[2026-12-20T09:39:40+00:00] rc=0 0.0s $ sync; echo 3 > /proc/sys/vm/drop_caches
+
+[2026-12-20T09:39:47+00:00] rc=0 4.0s $ /opt/brdma/blobbench/build/blobbench --url https://<storage-account>.blob.core.windows.net --container sdk --mode download --prefix s4294967296_ --size 4294967296 --count 4 --threads 4 --concurrency 16 --chunk 8388608
+{"mode":"download","size":4294967296,"count":4,"threads":4,"concurrency":16,"chunk":8388608,"bytes":17179869184,"errors":0,"seconds":3.797,"GBps":4.524,"proc_cpu_s":21.252,"proc_core_s_per_GiB":1.3282,"sys_busy_s":30.800,"sys_core_s_per_GiB":1.9250}
+
+[2026-12-20T09:41:34+00:00] rc=0 5.3s $ sync; echo 3 > /proc/sys/vm/drop_caches
+
+[2026-12-20T09:41:34+00:00] rc=0 0.1s $ lctl set_param -n ldlm.namespaces.*.lru_size=clear
+
+[2026-12-20T09:42:25+00:00] rc=0 48.5s $ python3 /opt/brdma/reader.py --root /mnt/amlfs --list /opt/brdma/big.list --threads 64
+{"files": 256, "bytes": 274877906944, "errors": 0, "seconds": 48.412, "GBps": 5.678, "files_per_s": 5.3, "threads": 64, "bs": 4194304, "shuffle_seed": null}
+
+[2026-12-20T09:42:26+00:00] rc=0 0.7s $ blobfuse2 mount /mnt/bf2data --config-file=/opt/brdma/bf2_data.yaml
+
+[2026-12-20T09:42:48+00:00] rc=0 21.9s $ sync; echo 3 > /proc/sys/vm/drop_caches
+
+[2026-12-20T09:42:48+00:00] rc=0 0.0s $ lctl set_param -n ldlm.namespaces.*.lru_size=clear
+
+[2026-12-20T09:43:33+00:00] rc=0 42.5s $ python3 /opt/brdma/reader.py --root /mnt/bf2data --list /opt/brdma/big.list --threads 64
+{"files": 256, "bytes": 274877906944, "errors": 0, "seconds": 42.384, "GBps": 6.485, "files_per_s": 6.0, "threads": 64, "bs": 4194304, "shuffle_seed": null}
+
+[2026-12-20T09:43:46+00:00] rc=0 12.6s $ blobfuse2 unmount /mnt/bf2data
+Successfully unmounted /mnt/bf2data
+
+[2026-12-20T09:43:46+00:00] rc=0 0.0s $ rm -rf /mnt/nvme/dl_big
+
+[2026-12-20T09:43:46+00:00] rc=0 0.0s $ sync; echo 3 > /proc/sys/vm/drop_caches
+
+[2026-12-20T09:43:46+00:00] rc=0 0.0s $ lctl set_param -n ldlm.namespaces.*.lru_size=clear
+
+[2026-12-20T09:44:36+00:00] rc=0 46.9s $ azcopy copy 'https://<storage-account>.blob.core.windows.net/data/big' /mnt/nvme/dl_big --recursive --log-level=ERROR --output-level=quiet
+
+[2026-12-20T09:44:37+00:00] rc=0 1.5s $ rm -rf /mnt/nvme/dl_big
+
+[2026-12-20T09:44:37+00:00] rc=0 0.0s $ sync; echo 3 > /proc/sys/vm/drop_caches
+
+[2026-12-20T09:44:37+00:00] rc=0 0.0s $ lctl set_param -n ldlm.namespaces.*.lru_size=clear
+
+[2026-12-20T09:44:50+00:00] rc=0 9.6s $ python3 /opt/brdma/reader.py --root /mnt/amlfs --list /opt/brdma/small.list --threads 64 --shuffle-seed 1
+{"files": 50000, "bytes": 52428800000, "errors": 0, "seconds": 9.445, "GBps": 5.551, "files_per_s": 5293.6, "threads": 64, "bs": 4194304, "shuffle_seed": 1}
+
+[2026-12-20T09:44:51+00:00] rc=0 0.9s $ blobfuse2 mount /mnt/bf2data --config-file=/opt/brdma/bf2_data.yaml
+
+[2026-12-20T09:44:52+00:00] rc=0 1.5s $ sync; echo 3 > /proc/sys/vm/drop_caches
+
+[2026-12-20T09:44:52+00:00] rc=0 0.1s $ lctl set_param -n ldlm.namespaces.*.lru_size=clear
+
+[2026-12-20T09:47:02+00:00] rc=0 126.8s $ python3 /opt/brdma/reader.py --root /mnt/bf2data --list /opt/brdma/small.list --threads 64 --shuffle-seed 1
+{"files": 50000, "bytes": 52428800000, "errors": 0, "seconds": 126.663, "GBps": 0.414, "files_per_s": 394.7, "threads": 64, "bs": 4194304, "shuffle_seed": 1}
+
+[2026-12-20T09:47:05+00:00] rc=0 2.5s $ blobfuse2 unmount /mnt/bf2data
+Successfully unmounted /mnt/bf2data
+
+[2026-12-20T09:47:05+00:00] rc=0 0.0s $ rm -rf /mnt/nvme/dl_small
+
+[2026-12-20T09:47:06+00:00] rc=0 0.9s $ sync; echo 3 > /proc/sys/vm/drop_caches
+
+[2026-12-20T09:47:06+00:00] rc=0 0.0s $ lctl set_param -n ldlm.namespaces.*.lru_size=clear
+
+[2026-12-20T09:47:18+00:00] rc=0 9.1s $ azcopy copy 'https://<storage-account>.blob.core.windows.net/data/small' /mnt/nvme/dl_small --recursive --log-level=ERROR --output-level=quiet
+
+[2026-12-20T09:47:20+00:00] rc=0 2.0s $ rm -rf /mnt/nvme/dl_small
+
+[2026-12-20T09:47:20+00:00] rc=0 0.0s $ rm -rf /mnt/amlfs/ckpt/r1; mkdir -p /mnt/amlfs/ckpt/r1
+
+[2026-12-20T09:47:20+00:00] rc=0 0.2s $ sync; echo 3 > /proc/sys/vm/drop_caches
+
+[2026-12-20T09:47:20+00:00] rc=0 0.0s $ lctl set_param -n ldlm.namespaces.*.lru_size=clear
+
+[2026-12-20T09:48:02+00:00] rc=0 39.1s $ fio --name=ckpt --directory=/mnt/amlfs/ckpt/r1 --rw=write --bs=16M --size=20G --numjobs=8 --ioengine=psync --end_fsync=1 --fallocate=none --group_reporting --output-format=json
+o_bytes" : 0,
+        "io_kbytes" : 0,
+        "bw_bytes" : 0,
+        "bw" : 0,
+        "iops" : 0.000000,
+        "runtime" : 0,
+        "total_ios" : 0,
+        "short_ios" : 0,
+        "drop_ios" : 0,
+        "slat_ns" : {
+          "min" : 0,
+          "max" : 0,
+          "mean" : 0.000000,
+          "stddev" : 0.000000,
+          "N" : 0
+        },
+        "clat_ns" : {
+          "min" : 0,
+          "max" : 0,
+          "mean" : 0.000000,
+          "stddev" : 0.000000,
+          "N" : 0
+        },
+        "lat_ns" : {
+          "min" : 0,
+          "max" : 0,
+          "mean" : 0.000000,
+          "stddev" : 0.000000,
+          "N" : 0
+        },
+        "bw_min" : 0,
+        "bw_max" : 0,
+        "bw_agg" : 0.000000,
+        "bw_mean" : 0.000000,
+        "bw_dev" : 0.000000,
+        "bw_samples" : 0,
+        "iops_min" : 0,
+        "iops_max" : 0,
+        "iops_mean" : 0.000000,
+        "iops_stddev" : 0.000000,
+        "iops_samples" : 0
+      },
+      "sync" : {
+        "total_ios" : 0,
+        "lat_ns" : {
+          "min" : 0,
+          "max" : 0,
+          "mean" : 0.000000,
+          "stddev" : 0.000000,
+          "N" : 0
+        }
+      },
+      "job_runtime" : 302119,
+      "usr_cpu" : 1.795981,
+      "sys_cpu" : 47.261179,
+      "ctx" : 74719,
+      "majf" : 0,
+      "minf" : 511,
+      "iodepth_level" : {
+        "1" : 100.000000,
+        "2" : 0.000000,
+        "4" : 0.000000,
+        "8" : 0.000000,
+        "16" : 0.000000,
+        "32" : 0.000000,
+        ">=64" : 0.000000
+      },
+      "iodepth_submit" : {
+        "0" : 0.000000,
+        "4" : 100.000000,
+        "8" : 0.000000,
+        "16" : 0.000000,
+        "32" : 0.000000,
+        "64" : 0.000000,
+        ">=64" : 0.000000
+      },
+      "iodepth_complete" : {
+        "0" : 0.000000,
+        "4" : 100.000000,
+        "8" : 0.000000,
+        "16" : 0.000000,
+        "32" : 0.000000,
+        "64" : 0.000000,
+        ">=64" : 0.000000
+      },
+      "latency_ns" : {
+        "2" : 0.000000,
+        "4" : 0.000000,
+        "10" : 0.000000,
+        "20" : 0.000000,
+        "50" : 0.000000,
+        "100" : 0.000000,
+        "250" : 0.000000,
+        "500" : 0.000000,
+        "750" : 0.000000,
+        "1000" : 0.000000
+      },
+      "latency_us" : {
+        "2" : 0.000000,
+        "4" : 0.000000,
+        "10" : 0.000000,
+        "20" : 0.000000,
+        "50" : 0.000000,
+        "100" : 0.000000,
+        "250" : 0.000000,
+        "500" : 0.000000,
+        "750" : 0.000000,
+        "1000" : 0.000000
+      },
+      "latency_ms" : {
+        "2" : 0.000000,
+        "4" : 0.000000,
+        "10" : 3.701172,
+        "20" : 16.835938,
+        "50" : 78.232422,
+        "100" : 0.781250,
+        "250" : 0.292969,
+        "500" : 0.078125,
+        "750" : 0.000000,
+        "1000" : 0.029297,
+        "2000" : 0.048828,
+        ">=2000" : 0.000000
+      },
+      "latency_depth" : 1,
+      "latency_target" : 0,
+      "latency_percentile" : 100.000000,
+      "latency_window" : 0
+    }
+  ]
+}
+
+[2026-12-20T09:48:25+00:00] rc=0 23.0s $ sync; echo 3 > /proc/sys/vm/drop_caches
+
+[2026-12-20T09:48:25+00:00] rc=0 0.0s $ lctl set_param -n ldlm.namespaces.*.lru_size=clear
+
+[2026-12-20T09:48:59+00:00] rc=0 31.0s $ fio --name=ckpt --directory=/mnt/amlfs/ckpt/r1 --rw=read --bs=16M --size=20G --numjobs=8 --ioengine=psync --end_fsync=0 --fallocate=none --group_reporting --output-format=json
+_bytes" : 0,
+        "io_kbytes" : 0,
+        "bw_bytes" : 0,
+        "bw" : 0,
+        "iops" : 0.000000,
+        "runtime" : 0,
+        "total_ios" : 0,
+        "short_ios" : 0,
+        "drop_ios" : 0,
+        "slat_ns" : {
+          "min" : 0,
+          "max" : 0,
+          "mean" : 0.000000,
+          "stddev" : 0.000000,
+          "N" : 0
+        },
+        "clat_ns" : {
+          "min" : 0,
+          "max" : 0,
+          "mean" : 0.000000,
+          "stddev" : 0.000000,
+          "N" : 0
+        },
+        "lat_ns" : {
+          "min" : 0,
+          "max" : 0,
+          "mean" : 0.000000,
+          "stddev" : 0.000000,
+          "N" : 0
+        },
+        "bw_min" : 0,
+        "bw_max" : 0,
+        "bw_agg" : 0.000000,
+        "bw_mean" : 0.000000,
+        "bw_dev" : 0.000000,
+        "bw_samples" : 0,
+        "iops_min" : 0,
+        "iops_max" : 0,
+        "iops_mean" : 0.000000,
+        "iops_stddev" : 0.000000,
+        "iops_samples" : 0
+      },
+      "sync" : {
+        "total_ios" : 0,
+        "lat_ns" : {
+          "min" : 0,
+          "max" : 0,
+          "mean" : 0.000000,
+          "stddev" : 0.000000,
+          "N" : 0
+        }
+      },
+      "job_runtime" : 240029,
+      "usr_cpu" : 0.022497,
+      "sys_cpu" : 31.220811,
+      "ctx" : 42981,
+      "majf" : 0,
+      "minf" : 9111,
+      "iodepth_level" : {
+        "1" : 100.000000,
+        "2" : 0.000000,
+        "4" : 0.000000,
+        "8" : 0.000000,
+        "16" : 0.000000,
+        "32" : 0.000000,
+        ">=64" : 0.000000
+      },
+      "iodepth_submit" : {
+        "0" : 0.000000,
+        "4" : 100.000000,
+        "8" : 0.000000,
+        "16" : 0.000000,
+        "32" : 0.000000,
+        "64" : 0.000000,
+        ">=64" : 0.000000
+      },
+      "iodepth_complete" : {
+        "0" : 0.000000,
+        "4" : 100.000000,
+        "8" : 0.000000,
+        "16" : 0.000000,
+        "32" : 0.000000,
+        "64" : 0.000000,
+        ">=64" : 0.000000
+      },
+      "latency_ns" : {
+        "2" : 0.000000,
+        "4" : 0.000000,
+        "10" : 0.000000,
+        "20" : 0.000000,
+        "50" : 0.000000,
+        "100" : 0.000000,
+        "250" : 0.000000,
+        "500" : 0.000000,
+        "750" : 0.000000,
+        "1000" : 0.000000
+      },
+      "latency_us" : {
+        "2" : 0.000000,
+        "4" : 0.000000,
+        "10" : 0.000000,
+        "20" : 0.000000,
+        "50" : 0.000000,
+        "100" : 0.000000,
+        "250" : 0.000000,
+        "500" : 0.000000,
+        "750" : 0.000000,
+        "1000" : 0.000000
+      },
+      "latency_ms" : {
+        "2" : 0.000000,
+        "4" : 0.849609,
+        "10" : 9.892578,
+        "20" : 42.607422,
+        "50" : 40.761719,
+        "100" : 5.605469,
+        "250" : 0.156250,
+        "500" : 0.126953,
+        "750" : 0.000000,
+        "1000" : 0.000000,
+        "2000" : 0.000000,
+        ">=2000" : 0.000000
+      },
+      "latency_depth" : 1,
+      "latency_target" : 0,
+      "latency_percentile" : 100.000000,
+      "latency_window" : 0
+    }
+  ]
+}
+
+[2026-12-20T09:49:20+00:00] rc=0 20.4s $ rm -rf /mnt/amlfs/ckpt/r1
+
+[2026-12-20T09:49:20+00:00] rc=0 0.7s $ blobfuse2 mount /mnt/bf2ckpt --config-file=/opt/brdma/bf2_ckpt.yaml
+
+[2026-12-20T09:49:20+00:00] rc=0 0.1s $ mkdir -p /mnt/bf2ckpt/direct_r1
+
+[2026-12-20T09:49:20+00:00] rc=0 0.0s $ sync; echo 3 > /proc/sys/vm/drop_caches
+
+[2026-12-20T09:49:20+00:00] rc=0 0.0s $ lctl set_param -n ldlm.namespaces.*.lru_size=clear
+
+[2026-12-20T09:50:16+00:00] rc=0 52.7s $ fio --name=ckpt --directory=/mnt/bf2ckpt/direct_r1 --rw=write --bs=16M --size=20G --numjobs=8 --ioengine=psync --end_fsync=1 --fallocate=none --group_reporting --output-format=json
+_bytes" : 0,
+        "io_kbytes" : 0,
+        "bw_bytes" : 0,
+        "bw" : 0,
+        "iops" : 0.000000,
+        "runtime" : 0,
+        "total_ios" : 0,
+        "short_ios" : 0,
+        "drop_ios" : 0,
+        "slat_ns" : {
+          "min" : 0,
+          "max" : 0,
+          "mean" : 0.000000,
+          "stddev" : 0.000000,
+          "N" : 0
+        },
+        "clat_ns" : {
+          "min" : 0,
+          "max" : 0,
+          "mean" : 0.000000,
+          "stddev" : 0.000000,
+          "N" : 0
+        },
+        "lat_ns" : {
+          "min" : 0,
+          "max" : 0,
+          "mean" : 0.000000,
+          "stddev" : 0.000000,
+          "N" : 0
+        },
+        "bw_min" : 0,
+        "bw_max" : 0,
+        "bw_agg" : 0.000000,
+        "bw_mean" : 0.000000,
+        "bw_dev" : 0.000000,
+        "bw_samples" : 0,
+        "iops_min" : 0,
+        "iops_max" : 0,
+        "iops_mean" : 0.000000,
+        "iops_stddev" : 0.000000,
+        "iops_samples" : 0
+      },
+      "sync" : {
+        "total_ios" : 0,
+        "lat_ns" : {
+          "min" : 0,
+          "max" : 0,
+          "mean" : 0.000000,
+          "stddev" : 0.000000,
+          "N" : 0
+        }
+      },
+      "job_runtime" : 407610,
+      "usr_cpu" : 2.359118,
+      "sys_cpu" : 18.791983,
+      "ctx" : 32418,
+      "majf" : 0,
+      "minf" : 266,
+      "iodepth_level" : {
+        "1" : 100.000000,
+        "2" : 0.000000,
+        "4" : 0.000000,
+        "8" : 0.000000,
+        "16" : 0.000000,
+        "32" : 0.000000,
+        ">=64" : 0.000000
+      },
+      "iodepth_submit" : {
+        "0" : 0.000000,
+        "4" : 100.000000,
+        "8" : 0.000000,
+        "16" : 0.000000,
+        "32" : 0.000000,
+        "64" : 0.000000,
+        ">=64" : 0.000000
+      },
+      "iodepth_complete" : {
+        "0" : 0.000000,
+        "4" : 100.000000,
+        "8" : 0.000000,
+        "16" : 0.000000,
+        "32" : 0.000000,
+        "64" : 0.000000,
+        ">=64" : 0.000000
+      },
+      "latency_ns" : {
+        "2" : 0.000000,
+        "4" : 0.000000,
+        "10" : 0.000000,
+        "20" : 0.000000,
+        "50" : 0.000000,
+        "100" : 0.000000,
+        "250" : 0.000000,
+        "500" : 0.000000,
+        "750" : 0.000000,
+        "1000" : 0.000000
+      },
+      "latency_us" : {
+        "2" : 0.000000,
+        "4" : 0.000000,
+        "10" : 0.000000,
+        "20" : 0.000000,
+        "50" : 0.000000,
+        "100" : 0.000000,
+        "250" : 0.000000,
+        "500" : 0.000000,
+        "750" : 0.000000,
+        "1000" : 0.000000
+      },
+      "latency_ms" : {
+        "2" : 0.000000,
+        "4" : 0.000000,
+        "10" : 7.822266,
+        "20" : 27.148438,
+        "50" : 46.494141,
+        "100" : 11.826172,
+        "250" : 6.289063,
+        "500" : 0.292969,
+        "750" : 0.048828,
+        "1000" : 0.039062,
+        "2000" : 0.039062,
+        ">=2000" : 0.000000
+      },
+      "latency_depth" : 1,
+      "latency_target" : 0,
+      "latency_percentile" : 100.000000,
+      "latency_window" : 0
+    }
+  ]
+}
+
+[2026-12-20T09:50:23+00:00] rc=0 6.9s $ blobfuse2 unmount /mnt/bf2ckpt
+Successfully unmounted /mnt/bf2ckpt
+
+[2026-12-20T09:50:23+00:00] rc=0 0.5s $ blobfuse2 mount /mnt/bf2ckpt --config-file=/opt/brdma/bf2_ckpt.yaml
+
+[2026-12-20T09:50:24+00:00] rc=0 0.1s $ sync; echo 3 > /proc/sys/vm/drop_caches
+
+[2026-12-20T09:50:24+00:00] rc=0 0.0s $ lctl set_param -n ldlm.namespaces.*.lru_size=clear
+
+[2026-12-20T09:51:22+00:00] rc=0 55.6s $ fio --name=ckpt --directory=/mnt/bf2ckpt/direct_r1 --rw=read --bs=16M --size=20G --numjobs=8 --ioengine=psync --end_fsync=0 --fallocate=none --group_reporting --output-format=json
+es" : 0,
+        "io_kbytes" : 0,
+        "bw_bytes" : 0,
+        "bw" : 0,
+        "iops" : 0.000000,
+        "runtime" : 0,
+        "total_ios" : 0,
+        "short_ios" : 0,
+        "drop_ios" : 0,
+        "slat_ns" : {
+          "min" : 0,
+          "max" : 0,
+          "mean" : 0.000000,
+          "stddev" : 0.000000,
+          "N" : 0
+        },
+        "clat_ns" : {
+          "min" : 0,
+          "max" : 0,
+          "mean" : 0.000000,
+          "stddev" : 0.000000,
+          "N" : 0
+        },
+        "lat_ns" : {
+          "min" : 0,
+          "max" : 0,
+          "mean" : 0.000000,
+          "stddev" : 0.000000,
+          "N" : 0
+        },
+        "bw_min" : 0,
+        "bw_max" : 0,
+        "bw_agg" : 0.000000,
+        "bw_mean" : 0.000000,
+        "bw_dev" : 0.000000,
+        "bw_samples" : 0,
+        "iops_min" : 0,
+        "iops_max" : 0,
+        "iops_mean" : 0.000000,
+        "iops_stddev" : 0.000000,
+        "iops_samples" : 0
+      },
+      "sync" : {
+        "total_ios" : 0,
+        "lat_ns" : {
+          "min" : 0,
+          "max" : 0,
+          "mean" : 0.000000,
+          "stddev" : 0.000000,
+          "N" : 0
+        }
+      },
+      "job_runtime" : 432558,
+      "usr_cpu" : 0.021500,
+      "sys_cpu" : 21.681254,
+      "ctx" : 289250,
+      "majf" : 0,
+      "minf" : 18831,
+      "iodepth_level" : {
+        "1" : 100.000000,
+        "2" : 0.000000,
+        "4" : 0.000000,
+        "8" : 0.000000,
+        "16" : 0.000000,
+        "32" : 0.000000,
+        ">=64" : 0.000000
+      },
+      "iodepth_submit" : {
+        "0" : 0.000000,
+        "4" : 100.000000,
+        "8" : 0.000000,
+        "16" : 0.000000,
+        "32" : 0.000000,
+        "64" : 0.000000,
+        ">=64" : 0.000000
+      },
+      "iodepth_complete" : {
+        "0" : 0.000000,
+        "4" : 100.000000,
+        "8" : 0.000000,
+        "16" : 0.000000,
+        "32" : 0.000000,
+        "64" : 0.000000,
+        ">=64" : 0.000000
+      },
+      "latency_ns" : {
+        "2" : 0.000000,
+        "4" : 0.000000,
+        "10" : 0.000000,
+        "20" : 0.000000,
+        "50" : 0.000000,
+        "100" : 0.000000,
+        "250" : 0.000000,
+        "500" : 0.000000,
+        "750" : 0.000000,
+        "1000" : 0.000000
+      },
+      "latency_us" : {
+        "2" : 0.000000,
+        "4" : 0.000000,
+        "10" : 0.000000,
+        "20" : 0.000000,
+        "50" : 0.000000,
+        "100" : 0.000000,
+        "250" : 0.000000,
+        "500" : 0.000000,
+        "750" : 0.000000,
+        "1000" : 0.000000
+      },
+      "latency_ms" : {
+        "2" : 0.000000,
+        "4" : 0.000000,
+        "10" : 11.787109,
+        "20" : 38.359375,
+        "50" : 25.312500,
+        "100" : 13.906250,
+        "250" : 9.541016,
+        "500" : 1.025391,
+        "750" : 0.029297,
+        "1000" : 0.010000,
+        "2000" : 0.029297,
+        ">=2000" : 0.000000
+      },
+      "latency_depth" : 1,
+      "latency_target" : 0,
+      "latency_percentile" : 100.000000,
+      "latency_window" : 0
+    }
+  ]
+}
+
+[2026-12-20T09:51:29+00:00] rc=0 6.9s $ rm -rf /mnt/bf2ckpt/direct_r1
+
+[2026-12-20T09:51:29+00:00] rc=0 0.0s $ blobfuse2 unmount /mnt/bf2ckpt
+Successfully unmounted /mnt/bf2ckpt
+
+[2026-12-20T09:51:29+00:00] rc=0 0.0s $ rm -rf /mnt/nvme/ckpt/r1; mkdir -p /mnt/nvme/ckpt/r1
+
+[2026-12-20T09:51:29+00:00] rc=0 0.1s $ sync; echo 3 > /proc/sys/vm/drop_caches
+
+[2026-12-20T09:51:29+00:00] rc=0 0.0s $ lctl set_param -n ldlm.namespaces.*.lru_size=clear
+
+[2026-12-20T09:52:01+00:00] rc=0 29.0s $ fio --name=ckpt --directory=/mnt/nvme/ckpt/r1 --rw=write --bs=16M --size=20G --numjobs=8 --ioengine=psync --end_fsync=1 --fallocate=none --group_reporting --output-format=json
+ 0.000000
+      },
+      "latency_ms" : {
+        "2" : 0.000000,
+        "4" : 65.546875,
+        "10" : 0.351562,
+        "20" : 1.757812,
+        "50" : 30.244141,
+        "100" : 2.099609,
+        "250" : 0.000000,
+        "500" : 0.000000,
+        "750" : 0.000000,
+        "1000" : 0.000000,
+        "2000" : 0.000000,
+        ">=2000" : 0.000000
+      },
+      "latency_depth" : 1,
+      "latency_target" : 0,
+      "latency_percentile" : 100.000000,
+      "latency_window" : 0
+    }
+  ],
+  "disk_util" : [
+    {
+      "name" : "md0",
+      "read_ios" : 14,
+      "write_ios" : 652825,
+      "read_sectors" : 112,
+      "write_sectors" : 334209736,
+      "read_merges" : 0,
+      "write_merges" : 0,
+      "read_ticks" : 2,
+      "write_ticks" : 13133906,
+      "in_queue" : 13133908,
+      "util" : 95.547678,
+      "aggr_read_ios" : 2,
+      "aggr_write_ios" : 109237,
+      "aggr_read_sectors" : 18,
+      "aggr_write_sectors" : 55924094,
+      "aggr_read_merges" : 0,
+      "aggr_write_merge" : 1,
+      "aggr_read_ticks" : 0,
+      "aggr_write_ticks" : 2229750,
+      "aggr_in_queue" : 2229750,
+      "aggr_util" : 95.120231
+    },
+    {
+      "name" : "nvme3n1",
+      "read_ios" : 2,
+      "write_ios" : 109258,
+      "read_sectors" : 16,
+      "write_sectors" : 55923912,
+      "read_merges" : 0,
+      "write_merges" : 2,
+      "read_ticks" : 0,
+      "write_ticks" : 1424929,
+      "in_queue" : 1424930,
+      "util" : 93.159862
+    },
+    {
+      "name" : "nvme6n1",
+      "read_ios" : 0,
+      "write_ios" : 109227,
+      "read_sectors" : 0,
+      "write_sectors" : 55923720,
+      "read_merges" : 0,
+      "write_merges" : 0,
+      "read_ticks" : 0,
+      "write_ticks" : 5959938,
+      "in_queue" : 5959938,
+      "util" : 95.120231
+    },
+    {
+      "name" : "nvme2n1",
+      "read_ios" : 7,
+      "write_ios" : 109232,
+      "read_sectors" : 56,
+      "write_sectors" : 55924800,
+      "read_merges" : 0,
+      "write_merges" : 4,
+      "read_ticks" : 1,
+      "write_ticks" : 1708837,
+      "in_queue" : 1708838,
+      "util" : 95.056766
+    },
+    {
+      "name" : "nvme5n1",
+      "read_ios" : 0,
+      "write_ios" : 109242,
+      "read_sectors" : 0,
+      "write_sectors" : 55924704,
+      "read_merges" : 0,
+      "write_merges" : 4,
+      "read_ticks" : 0,
+      "write_ticks" : 1519184,
+      "in_queue" : 1519183,
+      "util" : 93.300896
+    },
+    {
+      "name" : "nvme1n1",
+      "read_ios" : 5,
+      "write_ios" : 109240,
+      "read_sectors" : 40,
+      "write_sectors" : 55923712,
+      "read_merges" : 0,
+      "write_merges" : 1,
+      "read_ticks" : 1,
+      "write_ticks" : 1316231,
+      "in_queue" : 1316232,
+      "util" : 93.177491
+    },
+    {
+      "name" : "nvme4n1",
+      "read_ios" : 0,
+      "write_ios" : 109227,
+      "read_sectors" : 0,
+      "write_sectors" : 55923720,
+      "read_merges" : 0,
+      "write_merges" : 0,
+      "read_ticks" : 0,
+      "write_ticks" : 1449383,
+      "in_queue" : 1449383,
+      "util" : 93.307947
+    }
+  ]
+}
+
+[2026-12-20T09:52:02+00:00] rc=0 0.4s $ sync; echo 3 > /proc/sys/vm/drop_caches
+
+[2026-12-20T09:52:02+00:00] rc=0 0.0s $ lctl set_param -n ldlm.namespaces.*.lru_size=clear
+
+[2026-12-20T09:52:42+00:00] rc=0 36.9s $ azcopy copy '/mnt/nvme/ckpt/r1' 'https://<storage-account>.blob.core.windows.net/ckpt/nvme_r1' --recursive --log-level=ERROR --output-level=quiet
+
+[2026-12-20T09:52:42+00:00] rc=0 0.4s $ sync; echo 3 > /proc/sys/vm/drop_caches
+
+[2026-12-20T09:52:42+00:00] rc=0 0.0s $ lctl set_param -n ldlm.namespaces.*.lru_size=clear
+
+[2026-12-20T09:52:59+00:00] rc=0 14.3s $ fio --name=ckpt --directory=/mnt/nvme/ckpt/r1 --rw=read --bs=16M --size=20G --numjobs=8 --ioengine=psync --end_fsync=0 --fallocate=none --group_reporting --output-format=json
+,
+        "1000" : 0.000000
+      },
+      "latency_ms" : {
+        "2" : 0.078125,
+        "4" : 31.601563,
+        "10" : 2.304688,
+        "20" : 65.800781,
+        "50" : 0.175781,
+        "100" : 0.039062,
+        "250" : 0.000000,
+        "500" : 0.000000,
+        "750" : 0.000000,
+        "1000" : 0.000000,
+        "2000" : 0.000000,
+        ">=2000" : 0.000000
+      },
+      "latency_depth" : 1,
+      "latency_target" : 0,
+      "latency_percentile" : 100.000000,
+      "latency_window" : 0
+    }
+  ],
+  "disk_util" : [
+    {
+      "name" : "md0",
+      "read_ios" : 655018,
+      "write_ios" : 0,
+      "read_sectors" : 334156792,
+      "write_sectors" : 0,
+      "read_merges" : 0,
+      "write_merges" : 0,
+      "read_ticks" : 2801903,
+      "write_ticks" : 0,
+      "in_queue" : 2801903,
+      "util" : 99.309731,
+      "aggr_read_ios" : 109628,
+      "aggr_write_ios" : 0,
+      "aggr_read_sectors" : 55924053,
+      "aggr_write_sectors" : 0,
+      "aggr_read_merges" : 2,
+      "aggr_write_merge" : 0,
+      "aggr_read_ticks" : 456849,
+      "aggr_write_ticks" : 0,
+      "aggr_in_queue" : 456849,
+      "aggr_util" : 100.000000
+    },
+    {
+      "name" : "nvme3n1",
+      "read_ios" : 109995,
+      "write_ios" : 0,
+      "read_sectors" : 55923720,
+      "write_sectors" : 0,
+      "read_merges" : 4,
+      "write_merges" : 0,
+      "read_ticks" : 283999,
+      "write_ticks" : 0,
+      "in_queue" : 283998,
+      "util" : 98.398760
+    },
+    {
+      "name" : "nvme6n1",
+      "read_ios" : 109275,
+      "write_ios" : 0,
+      "read_sectors" : 55923720,
+      "write_sectors" : 0,
+      "read_merges" : 2,
+      "write_merges" : 0,
+      "read_ticks" : 259921,
+      "write_ticks" : 0,
+      "in_queue" : 259921,
+      "util" : 98.413518
+    },
+    {
+      "name" : "nvme2n1",
+      "read_ios" : 109275,
+      "write_ios" : 0,
+      "read_sectors" : 55924744,
+      "write_sectors" : 0,
+      "read_merges" : 3,
+      "write_merges" : 0,
+      "read_ticks" : 286862,
+      "write_ticks" : 0,
+      "in_queue" : 286862,
+      "util" : 98.398642
+    },
+    {
+      "name" : "nvme5n1",
+      "read_ios" : 109996,
+      "write_ios" : 0,
+      "read_sectors" : 55924704,
+      "write_sectors" : 0,
+      "read_merges" : 1,
+      "write_merges" : 0,
+      "read_ticks" : 286049,
+      "write_ticks" : 0,
+      "in_queue" : 286049,
+      "util" : 100.000000
+    },
+    {
+      "name" : "nvme1n1",
+      "read_ios" : 109955,
+      "write_ios" : 0,
+      "read_sectors" : 55923712,
+      "write_sectors" : 0,
+      "read_merges" : 0,
+      "write_merges" : 0,
+      "read_ticks" : 1336130,
+      "write_ticks" : 0,
+      "in_queue" : 1336130,
+      "util" : 99.210390
+    },
+    {
+      "name" : "nvme4n1",
+      "read_ios" : 109277,
+      "write_ios" : 0,
+      "read_sectors" : 55923720,
+      "write_sectors" : 0,
+      "read_merges" : 3,
+      "write_merges" : 0,
+      "read_ticks" : 288136,
+      "write_ticks" : 0,
+      "in_queue" : 288137,
+      "util" : 100.000000
+    }
+  ]
+}
+
+[2026-12-20T09:52:59+00:00] rc=0 0.0s $ rm -rf /mnt/nvme/restore_r1
+
+[2026-12-20T09:53:00+00:00] rc=0 0.4s $ sync; echo 3 > /proc/sys/vm/drop_caches
+
+[2026-12-20T09:53:00+00:00] rc=0 0.0s $ lctl set_param -n ldlm.namespaces.*.lru_size=clear
+
+[2026-12-20T09:54:00+00:00] rc=0 57.1s $ azcopy copy 'https://<storage-account>.blob.core.windows.net/ckpt/nvme_r1' '/mnt/nvme/restore_r1' --recursive --log-level=ERROR --output-level=quiet
+
+[2026-12-20T09:54:00+00:00] rc=0 0.4s $ rm -rf /mnt/nvme/ckpt/r1 /mnt/nvme/restore_r1
+
+[2026-12-20T09:54:03+00:00] rc=0 2.1s $ azcopy remove 'https://<storage-account>.blob.core.windows.net/ckpt/nvme_r1' --recursive --log-level=ERROR --output-level=quiet
+
+[2026-12-20T09:54:03+00:00] rc=0 0.0s $ sync; echo 3 > /proc/sys/vm/drop_caches
+
+[2026-12-20T09:54:03+00:00] rc=0 0.0s $ lctl set_param -n ldlm.namespaces.*.lru_size=clear
+
+[2026-12-20T09:54:54+00:00] rc=0 48.5s $ python3 /opt/brdma/reader.py --root /mnt/amlfs --list /opt/brdma/big.list --threads 64
+{"files": 256, "bytes": 274877906944, "errors": 0, "seconds": 48.396, "GBps": 5.68, "files_per_s": 5.3, "threads": 64, "bs": 4194304, "shuffle_seed": null}
+
+[2026-12-20T09:54:55+00:00] rc=0 0.9s $ blobfuse2 mount /mnt/bf2data --config-file=/opt/brdma/bf2_data.yaml
+
+[2026-12-20T09:55:17+00:00] rc=0 22.1s $ sync; echo 3 > /proc/sys/vm/drop_caches
+
+[2026-12-20T09:55:17+00:00] rc=0 0.0s $ lctl set_param -n ldlm.namespaces.*.lru_size=clear
+
+[2026-12-20T09:56:46+00:00] rc=0 85.8s $ python3 /opt/brdma/reader.py --root /mnt/bf2data --list /opt/brdma/big.list --threads 64
+{"files": 256, "bytes": 274877906944, "errors": 0, "seconds": 85.705, "GBps": 3.207, "files_per_s": 3.0, "threads": 64, "bs": 4194304, "shuffle_seed": null}
+
+[2026-12-20T09:56:58+00:00] rc=0 12.5s $ blobfuse2 unmount /mnt/bf2data
+Successfully unmounted /mnt/bf2data
+
+[2026-12-20T09:56:58+00:00] rc=0 0.0s $ rm -rf /mnt/nvme/dl_big
+
+[2026-12-20T09:56:59+00:00] rc=0 0.0s $ sync; echo 3 > /proc/sys/vm/drop_caches
+
+[2026-12-20T09:56:59+00:00] rc=0 0.0s $ lctl set_param -n ldlm.namespaces.*.lru_size=clear
+
+[2026-12-20T09:58:29+00:00] rc=0 87.1s $ azcopy copy 'https://<storage-account>.blob.core.windows.net/data/big' /mnt/nvme/dl_big --recursive --log-level=ERROR --output-level=quiet
+
+[2026-12-20T09:58:30+00:00] rc=0 0.8s $ rm -rf /mnt/nvme/dl_big
+
+[2026-12-20T09:58:30+00:00] rc=0 0.1s $ sync; echo 3 > /proc/sys/vm/drop_caches
+
+[2026-12-20T09:58:30+00:00] rc=0 0.0s $ lctl set_param -n ldlm.namespaces.*.lru_size=clear
+
+[2026-12-20T09:58:42+00:00] rc=0 9.6s $ python3 /opt/brdma/reader.py --root /mnt/amlfs --list /opt/brdma/small.list --threads 64 --shuffle-seed 2
+{"files": 50000, "bytes": 52428800000, "errors": 0, "seconds": 9.44, "GBps": 5.554, "files_per_s": 5296.6, "threads": 64, "bs": 4194304, "shuffle_seed": 2}
+
+[2026-12-20T09:58:43+00:00] rc=0 0.7s $ blobfuse2 mount /mnt/bf2data --config-file=/opt/brdma/bf2_data.yaml
+
+[2026-12-20T09:58:44+00:00] rc=0 1.5s $ sync; echo 3 > /proc/sys/vm/drop_caches
+
+[2026-12-20T09:58:44+00:00] rc=0 0.1s $ lctl set_param -n ldlm.namespaces.*.lru_size=clear
+
+[2026-12-20T10:00:57+00:00] rc=0 129.5s $ python3 /opt/brdma/reader.py --root /mnt/bf2data --list /opt/brdma/small.list --threads 64 --shuffle-seed 2
+{"files": 50000, "bytes": 52428800000, "errors": 0, "seconds": 129.42, "GBps": 0.405, "files_per_s": 386.3, "threads": 64, "bs": 4194304, "shuffle_seed": 2}
+
+[2026-12-20T10:01:00+00:00] rc=0 2.5s $ blobfuse2 unmount /mnt/bf2data
+Successfully unmounted /mnt/bf2data
+
+[2026-12-20T10:01:00+00:00] rc=0 0.0s $ rm -rf /mnt/nvme/dl_small
+
+[2026-12-20T10:01:00+00:00] rc=0 0.0s $ sync; echo 3 > /proc/sys/vm/drop_caches
+
+[2026-12-20T10:01:00+00:00] rc=0 0.0s $ lctl set_param -n ldlm.namespaces.*.lru_size=clear
+
+[2026-12-20T10:01:21+00:00] rc=0 18.9s $ azcopy copy 'https://<storage-account>.blob.core.windows.net/data/small' /mnt/nvme/dl_small --recursive --log-level=ERROR --output-level=quiet
+
+[2026-12-20T10:01:23+00:00] rc=0 1.4s $ rm -rf /mnt/nvme/dl_small
+
+[2026-12-20T10:01:23+00:00] rc=0 0.0s $ rm -rf /mnt/amlfs/ckpt/r2; mkdir -p /mnt/amlfs/ckpt/r2
+
+[2026-12-20T10:01:23+00:00] rc=0 0.2s $ sync; echo 3 > /proc/sys/vm/drop_caches
+
+[2026-12-20T10:01:23+00:00] rc=0 0.0s $ lctl set_param -n ldlm.namespaces.*.lru_size=clear
+
+[2026-12-20T10:02:02+00:00] rc=0 35.9s $ fio --name=ckpt --directory=/mnt/amlfs/ckpt/r2 --rw=write --bs=16M --size=20G --numjobs=8 --ioengine=psync --end_fsync=1 --fallocate=none --group_reporting --output-format=json
+bytes" : 0,
+        "io_kbytes" : 0,
+        "bw_bytes" : 0,
+        "bw" : 0,
+        "iops" : 0.000000,
+        "runtime" : 0,
+        "total_ios" : 0,
+        "short_ios" : 0,
+        "drop_ios" : 0,
+        "slat_ns" : {
+          "min" : 0,
+          "max" : 0,
+          "mean" : 0.000000,
+          "stddev" : 0.000000,
+          "N" : 0
+        },
+        "clat_ns" : {
+          "min" : 0,
+          "max" : 0,
+          "mean" : 0.000000,
+          "stddev" : 0.000000,
+          "N" : 0
+        },
+        "lat_ns" : {
+          "min" : 0,
+          "max" : 0,
+          "mean" : 0.000000,
+          "stddev" : 0.000000,
+          "N" : 0
+        },
+        "bw_min" : 0,
+        "bw_max" : 0,
+        "bw_agg" : 0.000000,
+        "bw_mean" : 0.000000,
+        "bw_dev" : 0.000000,
+        "bw_samples" : 0,
+        "iops_min" : 0,
+        "iops_max" : 0,
+        "iops_mean" : 0.000000,
+        "iops_stddev" : 0.000000,
+        "iops_samples" : 0
+      },
+      "sync" : {
+        "total_ios" : 0,
+        "lat_ns" : {
+          "min" : 0,
+          "max" : 0,
+          "mean" : 0.000000,
+          "stddev" : 0.000000,
+          "N" : 0
+        }
+      },
+      "job_runtime" : 276746,
+      "usr_cpu" : 1.956307,
+      "sys_cpu" : 50.471913,
+      "ctx" : 83266,
+      "majf" : 0,
+      "minf" : 10229,
+      "iodepth_level" : {
+        "1" : 100.000000,
+        "2" : 0.000000,
+        "4" : 0.000000,
+        "8" : 0.000000,
+        "16" : 0.000000,
+        "32" : 0.000000,
+        ">=64" : 0.000000
+      },
+      "iodepth_submit" : {
+        "0" : 0.000000,
+        "4" : 100.000000,
+        "8" : 0.000000,
+        "16" : 0.000000,
+        "32" : 0.000000,
+        "64" : 0.000000,
+        ">=64" : 0.000000
+      },
+      "iodepth_complete" : {
+        "0" : 0.000000,
+        "4" : 100.000000,
+        "8" : 0.000000,
+        "16" : 0.000000,
+        "32" : 0.000000,
+        "64" : 0.000000,
+        ">=64" : 0.000000
+      },
+      "latency_ns" : {
+        "2" : 0.000000,
+        "4" : 0.000000,
+        "10" : 0.000000,
+        "20" : 0.000000,
+        "50" : 0.000000,
+        "100" : 0.000000,
+        "250" : 0.000000,
+        "500" : 0.000000,
+        "750" : 0.000000,
+        "1000" : 0.000000
+      },
+      "latency_us" : {
+        "2" : 0.000000,
+        "4" : 0.000000,
+        "10" : 0.000000,
+        "20" : 0.000000,
+        "50" : 0.000000,
+        "100" : 0.000000,
+        "250" : 0.000000,
+        "500" : 0.000000,
+        "750" : 0.000000,
+        "1000" : 0.000000
+      },
+      "latency_ms" : {
+        "2" : 0.000000,
+        "4" : 0.000000,
+        "10" : 3.857422,
+        "20" : 23.427734,
+        "50" : 71.396484,
+        "100" : 1.083984,
+        "250" : 0.078125,
+        "500" : 0.078125,
+        "750" : 0.000000,
+        "1000" : 0.048828,
+        "2000" : 0.029297,
+        ">=2000" : 0.000000
+      },
+      "latency_depth" : 1,
+      "latency_target" : 0,
+      "latency_percentile" : 100.000000,
+      "latency_window" : 0
+    }
+  ]
+}
+
+[2026-12-20T10:02:25+00:00] rc=0 22.6s $ sync; echo 3 > /proc/sys/vm/drop_caches
+
+[2026-12-20T10:02:25+00:00] rc=0 0.0s $ lctl set_param -n ldlm.namespaces.*.lru_size=clear
+
+[2026-12-20T10:02:59+00:00] rc=0 31.0s $ fio --name=ckpt --directory=/mnt/amlfs/ckpt/r2 --rw=read --bs=16M --size=20G --numjobs=8 --ioengine=psync --end_fsync=0 --fallocate=none --group_reporting --output-format=json
+bytes" : 0,
+        "io_kbytes" : 0,
+        "bw_bytes" : 0,
+        "bw" : 0,
+        "iops" : 0.000000,
+        "runtime" : 0,
+        "total_ios" : 0,
+        "short_ios" : 0,
+        "drop_ios" : 0,
+        "slat_ns" : {
+          "min" : 0,
+          "max" : 0,
+          "mean" : 0.000000,
+          "stddev" : 0.000000,
+          "N" : 0
+        },
+        "clat_ns" : {
+          "min" : 0,
+          "max" : 0,
+          "mean" : 0.000000,
+          "stddev" : 0.000000,
+          "N" : 0
+        },
+        "lat_ns" : {
+          "min" : 0,
+          "max" : 0,
+          "mean" : 0.000000,
+          "stddev" : 0.000000,
+          "N" : 0
+        },
+        "bw_min" : 0,
+        "bw_max" : 0,
+        "bw_agg" : 0.000000,
+        "bw_mean" : 0.000000,
+        "bw_dev" : 0.000000,
+        "bw_samples" : 0,
+        "iops_min" : 0,
+        "iops_max" : 0,
+        "iops_mean" : 0.000000,
+        "iops_stddev" : 0.000000,
+        "iops_samples" : 0
+      },
+      "sync" : {
+        "total_ios" : 0,
+        "lat_ns" : {
+          "min" : 0,
+          "max" : 0,
+          "mean" : 0.000000,
+          "stddev" : 0.000000,
+          "N" : 0
+        }
+      },
+      "job_runtime" : 239069,
+      "usr_cpu" : 0.027607,
+      "sys_cpu" : 30.864729,
+      "ctx" : 42000,
+      "majf" : 0,
+      "minf" : 9627,
+      "iodepth_level" : {
+        "1" : 100.000000,
+        "2" : 0.000000,
+        "4" : 0.000000,
+        "8" : 0.000000,
+        "16" : 0.000000,
+        "32" : 0.000000,
+        ">=64" : 0.000000
+      },
+      "iodepth_submit" : {
+        "0" : 0.000000,
+        "4" : 100.000000,
+        "8" : 0.000000,
+        "16" : 0.000000,
+        "32" : 0.000000,
+        "64" : 0.000000,
+        ">=64" : 0.000000
+      },
+      "iodepth_complete" : {
+        "0" : 0.000000,
+        "4" : 100.000000,
+        "8" : 0.000000,
+        "16" : 0.000000,
+        "32" : 0.000000,
+        "64" : 0.000000,
+        ">=64" : 0.000000
+      },
+      "latency_ns" : {
+        "2" : 0.000000,
+        "4" : 0.000000,
+        "10" : 0.000000,
+        "20" : 0.000000,
+        "50" : 0.000000,
+        "100" : 0.000000,
+        "250" : 0.000000,
+        "500" : 0.000000,
+        "750" : 0.000000,
+        "1000" : 0.000000
+      },
+      "latency_us" : {
+        "2" : 0.000000,
+        "4" : 0.000000,
+        "10" : 0.000000,
+        "20" : 0.000000,
+        "50" : 0.000000,
+        "100" : 0.000000,
+        "250" : 0.000000,
+        "500" : 0.000000,
+        "750" : 0.000000,
+        "1000" : 0.000000
+      },
+      "latency_ms" : {
+        "2" : 0.000000,
+        "4" : 1.445312,
+        "10" : 10.410156,
+        "20" : 41.533203,
+        "50" : 40.742188,
+        "100" : 5.527344,
+        "250" : 0.166016,
+        "500" : 0.175781,
+        "750" : 0.000000,
+        "1000" : 0.000000,
+        "2000" : 0.000000,
+        ">=2000" : 0.000000
+      },
+      "latency_depth" : 1,
+      "latency_target" : 0,
+      "latency_percentile" : 100.000000,
+      "latency_window" : 0
+    }
+  ]
+}
+
+[2026-12-20T10:03:19+00:00] rc=0 20.4s $ rm -rf /mnt/amlfs/ckpt/r2
+
+[2026-12-20T10:03:20+00:00] rc=0 0.7s $ blobfuse2 mount /mnt/bf2ckpt --config-file=/opt/brdma/bf2_ckpt.yaml
+
+[2026-12-20T10:03:20+00:00] rc=0 0.1s $ mkdir -p /mnt/bf2ckpt/direct_r2
+
+[2026-12-20T10:03:20+00:00] rc=0 0.1s $ sync; echo 3 > /proc/sys/vm/drop_caches
+
+[2026-12-20T10:03:20+00:00] rc=0 0.0s $ lctl set_param -n ldlm.namespaces.*.lru_size=clear
+
+[2026-12-20T10:04:13+00:00] rc=0 50.1s $ fio --name=ckpt --directory=/mnt/bf2ckpt/direct_r2 --rw=write --bs=16M --size=20G --numjobs=8 --ioengine=psync --end_fsync=1 --fallocate=none --group_reporting --output-format=json
+bytes" : 0,
+        "io_kbytes" : 0,
+        "bw_bytes" : 0,
+        "bw" : 0,
+        "iops" : 0.000000,
+        "runtime" : 0,
+        "total_ios" : 0,
+        "short_ios" : 0,
+        "drop_ios" : 0,
+        "slat_ns" : {
+          "min" : 0,
+          "max" : 0,
+          "mean" : 0.000000,
+          "stddev" : 0.000000,
+          "N" : 0
+        },
+        "clat_ns" : {
+          "min" : 0,
+          "max" : 0,
+          "mean" : 0.000000,
+          "stddev" : 0.000000,
+          "N" : 0
+        },
+        "lat_ns" : {
+          "min" : 0,
+          "max" : 0,
+          "mean" : 0.000000,
+          "stddev" : 0.000000,
+          "N" : 0
+        },
+        "bw_min" : 0,
+        "bw_max" : 0,
+        "bw_agg" : 0.000000,
+        "bw_mean" : 0.000000,
+        "bw_dev" : 0.000000,
+        "bw_samples" : 0,
+        "iops_min" : 0,
+        "iops_max" : 0,
+        "iops_mean" : 0.000000,
+        "iops_stddev" : 0.000000,
+        "iops_samples" : 0
+      },
+      "sync" : {
+        "total_ios" : 0,
+        "lat_ns" : {
+          "min" : 0,
+          "max" : 0,
+          "mean" : 0.000000,
+          "stddev" : 0.000000,
+          "N" : 0
+        }
+      },
+      "job_runtime" : 381809,
+      "usr_cpu" : 2.364795,
+      "sys_cpu" : 19.325369,
+      "ctx" : 33746,
+      "majf" : 0,
+      "minf" : 2346,
+      "iodepth_level" : {
+        "1" : 100.000000,
+        "2" : 0.000000,
+        "4" : 0.000000,
+        "8" : 0.000000,
+        "16" : 0.000000,
+        "32" : 0.000000,
+        ">=64" : 0.000000
+      },
+      "iodepth_submit" : {
+        "0" : 0.000000,
+        "4" : 100.000000,
+        "8" : 0.000000,
+        "16" : 0.000000,
+        "32" : 0.000000,
+        "64" : 0.000000,
+        ">=64" : 0.000000
+      },
+      "iodepth_complete" : {
+        "0" : 0.000000,
+        "4" : 100.000000,
+        "8" : 0.000000,
+        "16" : 0.000000,
+        "32" : 0.000000,
+        "64" : 0.000000,
+        ">=64" : 0.000000
+      },
+      "latency_ns" : {
+        "2" : 0.000000,
+        "4" : 0.000000,
+        "10" : 0.000000,
+        "20" : 0.000000,
+        "50" : 0.000000,
+        "100" : 0.000000,
+        "250" : 0.000000,
+        "500" : 0.000000,
+        "750" : 0.000000,
+        "1000" : 0.000000
+      },
+      "latency_us" : {
+        "2" : 0.000000,
+        "4" : 0.000000,
+        "10" : 0.000000,
+        "20" : 0.000000,
+        "50" : 0.000000,
+        "100" : 0.000000,
+        "250" : 0.000000,
+        "500" : 0.000000,
+        "750" : 0.000000,
+        "1000" : 0.000000
+      },
+      "latency_ms" : {
+        "2" : 0.000000,
+        "4" : 0.000000,
+        "10" : 9.765625,
+        "20" : 25.673828,
+        "50" : 47.031250,
+        "100" : 11.318359,
+        "250" : 6.093750,
+        "500" : 0.058594,
+        "750" : 0.058594,
+        "1000" : 0.000000,
+        "2000" : 0.000000,
+        ">=2000" : 0.000000
+      },
+      "latency_depth" : 1,
+      "latency_target" : 0,
+      "latency_percentile" : 100.000000,
+      "latency_window" : 0
+    }
+  ]
+}
+
+[2026-12-20T10:04:20+00:00] rc=0 6.9s $ blobfuse2 unmount /mnt/bf2ckpt
+Successfully unmounted /mnt/bf2ckpt
+
+[2026-12-20T10:04:20+00:00] rc=0 0.5s $ blobfuse2 mount /mnt/bf2ckpt --config-file=/opt/brdma/bf2_ckpt.yaml
+
+[2026-12-20T10:04:20+00:00] rc=0 0.1s $ sync; echo 3 > /proc/sys/vm/drop_caches
+
+[2026-12-20T10:04:20+00:00] rc=0 0.0s $ lctl set_param -n ldlm.namespaces.*.lru_size=clear
+
+[2026-12-20T10:05:19+00:00] rc=0 55.2s $ fio --name=ckpt --directory=/mnt/bf2ckpt/direct_r2 --rw=read --bs=16M --size=20G --numjobs=8 --ioengine=psync --end_fsync=0 --fallocate=none --group_reporting --output-format=json
+es" : 0,
+        "io_kbytes" : 0,
+        "bw_bytes" : 0,
+        "bw" : 0,
+        "iops" : 0.000000,
+        "runtime" : 0,
+        "total_ios" : 0,
+        "short_ios" : 0,
+        "drop_ios" : 0,
+        "slat_ns" : {
+          "min" : 0,
+          "max" : 0,
+          "mean" : 0.000000,
+          "stddev" : 0.000000,
+          "N" : 0
+        },
+        "clat_ns" : {
+          "min" : 0,
+          "max" : 0,
+          "mean" : 0.000000,
+          "stddev" : 0.000000,
+          "N" : 0
+        },
+        "lat_ns" : {
+          "min" : 0,
+          "max" : 0,
+          "mean" : 0.000000,
+          "stddev" : 0.000000,
+          "N" : 0
+        },
+        "bw_min" : 0,
+        "bw_max" : 0,
+        "bw_agg" : 0.000000,
+        "bw_mean" : 0.000000,
+        "bw_dev" : 0.000000,
+        "bw_samples" : 0,
+        "iops_min" : 0,
+        "iops_max" : 0,
+        "iops_mean" : 0.000000,
+        "iops_stddev" : 0.000000,
+        "iops_samples" : 0
+      },
+      "sync" : {
+        "total_ios" : 0,
+        "lat_ns" : {
+          "min" : 0,
+          "max" : 0,
+          "mean" : 0.000000,
+          "stddev" : 0.000000,
+          "N" : 0
+        }
+      },
+      "job_runtime" : 431349,
+      "usr_cpu" : 0.019706,
+      "sys_cpu" : 21.277666,
+      "ctx" : 300876,
+      "majf" : 0,
+      "minf" : 16203,
+      "iodepth_level" : {
+        "1" : 100.000000,
+        "2" : 0.000000,
+        "4" : 0.000000,
+        "8" : 0.000000,
+        "16" : 0.000000,
+        "32" : 0.000000,
+        ">=64" : 0.000000
+      },
+      "iodepth_submit" : {
+        "0" : 0.000000,
+        "4" : 100.000000,
+        "8" : 0.000000,
+        "16" : 0.000000,
+        "32" : 0.000000,
+        "64" : 0.000000,
+        ">=64" : 0.000000
+      },
+      "iodepth_complete" : {
+        "0" : 0.000000,
+        "4" : 100.000000,
+        "8" : 0.000000,
+        "16" : 0.000000,
+        "32" : 0.000000,
+        "64" : 0.000000,
+        ">=64" : 0.000000
+      },
+      "latency_ns" : {
+        "2" : 0.000000,
+        "4" : 0.000000,
+        "10" : 0.000000,
+        "20" : 0.000000,
+        "50" : 0.000000,
+        "100" : 0.000000,
+        "250" : 0.000000,
+        "500" : 0.000000,
+        "750" : 0.000000,
+        "1000" : 0.000000
+      },
+      "latency_us" : {
+        "2" : 0.000000,
+        "4" : 0.000000,
+        "10" : 0.000000,
+        "20" : 0.000000,
+        "50" : 0.000000,
+        "100" : 0.000000,
+        "250" : 0.000000,
+        "500" : 0.000000,
+        "750" : 0.000000,
+        "1000" : 0.000000
+      },
+      "latency_ms" : {
+        "2" : 0.000000,
+        "4" : 0.000000,
+        "10" : 12.255859,
+        "20" : 36.875000,
+        "50" : 26.826172,
+        "100" : 13.554688,
+        "250" : 9.335938,
+        "500" : 1.025391,
+        "750" : 0.117188,
+        "1000" : 0.010000,
+        "2000" : 0.000000,
+        ">=2000" : 0.000000
+      },
+      "latency_depth" : 1,
+      "latency_target" : 0,
+      "latency_percentile" : 100.000000,
+      "latency_window" : 0
+    }
+  ]
+}
+
+[2026-12-20T10:05:25+00:00] rc=0 6.9s $ rm -rf /mnt/bf2ckpt/direct_r2
+
+[2026-12-20T10:05:25+00:00] rc=0 0.0s $ blobfuse2 unmount /mnt/bf2ckpt
+Successfully unmounted /mnt/bf2ckpt
+
+[2026-12-20T10:05:25+00:00] rc=0 0.0s $ rm -rf /mnt/nvme/ckpt/r2; mkdir -p /mnt/nvme/ckpt/r2
+
+[2026-12-20T10:05:25+00:00] rc=0 0.0s $ sync; echo 3 > /proc/sys/vm/drop_caches
+
+[2026-12-20T10:05:26+00:00] rc=0 0.0s $ lctl set_param -n ldlm.namespaces.*.lru_size=clear
+
+[2026-12-20T10:05:58+00:00] rc=0 29.4s $ fio --name=ckpt --directory=/mnt/nvme/ckpt/r2 --rw=write --bs=16M --size=20G --numjobs=8 --ioengine=psync --end_fsync=1 --fallocate=none --group_reporting --output-format=json
+     },
+      "latency_ms" : {
+        "2" : 0.000000,
+        "4" : 63.261719,
+        "10" : 0.449219,
+        "20" : 0.000000,
+        "50" : 36.289062,
+        "100" : 0.000000,
+        "250" : 0.000000,
+        "500" : 0.000000,
+        "750" : 0.000000,
+        "1000" : 0.000000,
+        "2000" : 0.000000,
+        ">=2000" : 0.000000
+      },
+      "latency_depth" : 1,
+      "latency_target" : 0,
+      "latency_percentile" : 100.000000,
+      "latency_window" : 0
+    }
+  ],
+  "disk_util" : [
+    {
+      "name" : "md0",
+      "read_ios" : 43,
+      "write_ios" : 653999,
+      "read_sectors" : 344,
+      "write_sectors" : 334738088,
+      "read_merges" : 0,
+      "write_merges" : 0,
+      "read_ticks" : 45,
+      "write_ticks" : 24064490,
+      "in_queue" : 24064535,
+      "util" : 95.483711,
+      "aggr_read_ios" : 7,
+      "aggr_write_ios" : 109252,
+      "aggr_read_sectors" : 57,
+      "aggr_write_sectors" : 55924089,
+      "aggr_read_merges" : 0,
+      "aggr_write_merge" : 10,
+      "aggr_read_ticks" : 7,
+      "aggr_write_ticks" : 4003471,
+      "aggr_in_queue" : 4003479,
+      "aggr_util" : 95.327235
+    },
+    {
+      "name" : "nvme3n1",
+      "read_ios" : 3,
+      "write_ios" : 109228,
+      "read_sectors" : 24,
+      "write_sectors" : 55923752,
+      "read_merges" : 0,
+      "write_merges" : 0,
+      "read_ticks" : 0,
+      "write_ticks" : 5992222,
+      "in_queue" : 5992222,
+      "util" : 95.327235
+    },
+    {
+      "name" : "nvme6n1",
+      "read_ios" : 14,
+      "write_ios" : 109281,
+      "read_sectors" : 112,
+      "write_sectors" : 55923904,
+      "read_merges" : 0,
+      "write_merges" : 19,
+      "read_ticks" : 0,
+      "write_ticks" : 5826739,
+      "in_queue" : 5826740,
+      "util" : 95.327235
+    },
+    {
+      "name" : "nvme2n1",
+      "read_ios" : 8,
+      "write_ios" : 109275,
+      "read_sectors" : 64,
+      "write_sectors" : 55924760,
+      "read_merges" : 0,
+      "write_merges" : 22,
+      "read_ticks" : 1,
+      "write_ticks" : 6640414,
+      "in_queue" : 6640414,
+      "util" : 95.132978
+    },
+    {
+      "name" : "nvme5n1",
+      "read_ios" : 1,
+      "write_ios" : 109224,
+      "read_sectors" : 8,
+      "write_sectors" : 55922688,
+      "read_merges" : 0,
+      "write_merges" : 0,
+      "read_ticks" : 0,
+      "write_ticks" : 1896820,
+      "in_queue" : 1896821,
+      "util" : 93.430580
+    },
+    {
+      "name" : "nvme1n1",
+      "read_ios" : 17,
+      "write_ios" : 109230,
+      "read_sectors" : 136,
+      "write_sectors" : 55925760,
+      "read_merges" : 0,
+      "write_merges" : 0,
+      "read_ticks" : 45,
+      "write_ticks" : 1848620,
+      "in_queue" : 1848665,
+      "util" : 93.677816
+    },
+    {
+      "name" : "nvme4n1",
+      "read_ios" : 0,
+      "write_ios" : 109276,
+      "read_sectors" : 0,
+      "write_sectors" : 55923672,
+      "read_merges" : 0,
+      "write_merges" : 24,
+      "read_ticks" : 0,
+      "write_ticks" : 1816016,
+      "in_queue" : 1816016,
+      "util" : 93.575389
+    }
+  ]
+}
+
+[2026-12-20T10:05:58+00:00] rc=0 0.5s $ sync; echo 3 > /proc/sys/vm/drop_caches
+
+[2026-12-20T10:05:58+00:00] rc=0 0.0s $ lctl set_param -n ldlm.namespaces.*.lru_size=clear
+
+[2026-12-20T10:06:38+00:00] rc=0 36.7s $ azcopy copy '/mnt/nvme/ckpt/r2' 'https://<storage-account>.blob.core.windows.net/ckpt/nvme_r2' --recursive --log-level=ERROR --output-level=quiet
+
+[2026-12-20T10:06:39+00:00] rc=0 0.5s $ sync; echo 3 > /proc/sys/vm/drop_caches
+
+[2026-12-20T10:06:39+00:00] rc=0 0.0s $ lctl set_param -n ldlm.namespaces.*.lru_size=clear
+
+[2026-12-20T10:06:57+00:00] rc=0 15.2s $ fio --name=ckpt --directory=/mnt/nvme/ckpt/r2 --rw=read --bs=16M --size=20G --numjobs=8 --ioengine=psync --end_fsync=0 --fallocate=none --group_reporting --output-format=json
+000,
+        "1000" : 0.000000
+      },
+      "latency_ms" : {
+        "2" : 0.068359,
+        "4" : 31.318359,
+        "10" : 2.158203,
+        "20" : 65.439453,
+        "50" : 0.419922,
+        "100" : 0.400391,
+        "250" : 0.195312,
+        "500" : 0.000000,
+        "750" : 0.000000,
+        "1000" : 0.000000,
+        "2000" : 0.000000,
+        ">=2000" : 0.000000
+      },
+      "latency_depth" : 1,
+      "latency_target" : 0,
+      "latency_percentile" : 100.000000,
+      "latency_window" : 0
+    }
+  ],
+  "disk_util" : [
+    {
+      "name" : "md0",
+      "read_ios" : 656170,
+      "write_ios" : 0,
+      "read_sectors" : 331054072,
+      "write_sectors" : 0,
+      "read_merges" : 0,
+      "write_merges" : 0,
+      "read_ticks" : 2527500,
+      "write_ticks" : 0,
+      "in_queue" : 2527500,
+      "util" : 99.341446,
+      "aggr_read_ios" : 110852,
+      "aggr_write_ios" : 0,
+      "aggr_read_sectors" : 55924053,
+      "aggr_write_sectors" : 0,
+      "aggr_read_merges" : 1,
+      "aggr_write_merge" : 0,
+      "aggr_read_ticks" : 431130,
+      "aggr_write_ticks" : 0,
+      "aggr_in_queue" : 431130,
+      "aggr_util" : 99.195994
+    },
+    {
+      "name" : "nvme3n1",
+      "read_ios" : 109232,
+      "write_ios" : 0,
+      "read_sectors" : 55923720,
+      "write_sectors" : 0,
+      "read_merges" : 1,
+      "write_merges" : 0,
+      "read_ticks" : 235999,
+      "write_ticks" : 0,
+      "in_queue" : 235999,
+      "util" : 92.918606
+    },
+    {
+      "name" : "nvme6n1",
+      "read_ios" : 114271,
+      "write_ios" : 0,
+      "read_sectors" : 55923776,
+      "write_sectors" : 0,
+      "read_merges" : 3,
+      "write_merges" : 0,
+      "read_ticks" : 268077,
+      "write_ticks" : 0,
+      "in_queue" : 268078,
+      "util" : 95.281422
+    },
+    {
+      "name" : "nvme2n1",
+      "read_ios" : 111368,
+      "write_ios" : 0,
+      "read_sectors" : 55924704,
+      "write_sectors" : 0,
+      "read_merges" : 1,
+      "write_merges" : 0,
+      "read_ticks" : 227668,
+      "write_ticks" : 0,
+      "in_queue" : 227668,
+      "util" : 93.539286
+    },
+    {
+      "name" : "nvme5n1",
+      "read_ios" : 109266,
+      "write_ios" : 0,
+      "read_sectors" : 55922688,
+      "write_sectors" : 0,
+      "read_merges" : 1,
+      "write_merges" : 0,
+      "read_ticks" : 234646,
+      "write_ticks" : 0,
+      "in_queue" : 234646,
+      "util" : 93.666243
+    },
+    {
+      "name" : "nvme1n1",
+      "read_ios" : 109235,
+      "write_ios" : 0,
+      "read_sectors" : 55925760,
+      "write_sectors" : 0,
+      "read_merges" : 1,
+      "write_merges" : 0,
+      "read_ticks" : 1378344,
+      "write_ticks" : 0,
+      "in_queue" : 1378344,
+      "util" : 99.195994
+    },
+    {
+      "name" : "nvme4n1",
+      "read_ios" : 111745,
+      "write_ios" : 0,
+      "read_sectors" : 55923672,
+      "write_sectors" : 0,
+      "read_merges" : 0,
+      "write_merges" : 0,
+      "read_ticks" : 242047,
+      "write_ticks" : 0,
+      "in_queue" : 242047,
+      "util" : 93.095423
+    }
+  ]
+}
+
+[2026-12-20T10:06:57+00:00] rc=0 0.0s $ rm -rf /mnt/nvme/restore_r2
+
+[2026-12-20T10:06:57+00:00] rc=0 0.4s $ sync; echo 3 > /proc/sys/vm/drop_caches
+
+[2026-12-20T10:06:57+00:00] rc=0 0.0s $ lctl set_param -n ldlm.namespaces.*.lru_size=clear
+
+[2026-12-20T10:07:57+00:00] rc=0 56.9s $ azcopy copy 'https://<storage-account>.blob.core.windows.net/ckpt/nvme_r2' '/mnt/nvme/restore_r2' --recursive --log-level=ERROR --output-level=quiet
+
+[2026-12-20T10:07:58+00:00] rc=0 0.4s $ rm -rf /mnt/nvme/ckpt/r2 /mnt/nvme/restore_r2
+
+[2026-12-20T10:08:00+00:00] rc=0 2.1s $ azcopy remove 'https://<storage-account>.blob.core.windows.net/ckpt/nvme_r2' --recursive --log-level=ERROR --output-level=quiet
+
+[2026-12-20T10:08:00+00:00] rc=0 0.1s $ sync; echo 3 > /proc/sys/vm/drop_caches
+
+[2026-12-20T10:08:00+00:00] rc=0 0.0s $ lctl set_param -n ldlm.namespaces.*.lru_size=clear
+
+[2026-12-20T10:08:51+00:00] rc=0 48.5s $ python3 /opt/brdma/reader.py --root /mnt/amlfs --list /opt/brdma/big.list --threads 64
+{"files": 256, "bytes": 274877906944, "errors": 0, "seconds": 48.387, "GBps": 5.681, "files_per_s": 5.3, "threads": 64, "bs": 4194304, "shuffle_seed": null}
+
+[2026-12-20T10:08:52+00:00] rc=0 0.7s $ blobfuse2 mount /mnt/bf2data --config-file=/opt/brdma/bf2_data.yaml
+
+[2026-12-20T10:09:14+00:00] rc=0 22.1s $ sync; echo 3 > /proc/sys/vm/drop_caches
+
+[2026-12-20T10:09:14+00:00] rc=0 0.0s $ lctl set_param -n ldlm.namespaces.*.lru_size=clear
+
+[2026-12-20T10:10:44+00:00] rc=0 86.8s $ python3 /opt/brdma/reader.py --root /mnt/bf2data --list /opt/brdma/big.list --threads 64
+{"files": 256, "bytes": 274877906944, "errors": 0, "seconds": 86.699, "GBps": 3.17, "files_per_s": 3.0, "threads": 64, "bs": 4194304, "shuffle_seed": null}
+
+[2026-12-20T10:10:56+00:00] rc=0 12.6s $ blobfuse2 unmount /mnt/bf2data
+Successfully unmounted /mnt/bf2data
+
+[2026-12-20T10:10:56+00:00] rc=0 0.0s $ rm -rf /mnt/nvme/dl_big
+
+[2026-12-20T10:10:56+00:00] rc=0 0.0s $ sync; echo 3 > /proc/sys/vm/drop_caches
+
+[2026-12-20T10:10:56+00:00] rc=0 0.0s $ lctl set_param -n ldlm.namespaces.*.lru_size=clear
+
+[2026-12-20T10:12:30+00:00] rc=0 90.7s $ azcopy copy 'https://<storage-account>.blob.core.windows.net/data/big' /mnt/nvme/dl_big --recursive --log-level=ERROR --output-level=quiet
+
+[2026-12-20T10:12:31+00:00] rc=0 0.8s $ rm -rf /mnt/nvme/dl_big
+
+[2026-12-20T10:12:31+00:00] rc=0 0.0s $ sync; echo 3 > /proc/sys/vm/drop_caches
+
+[2026-12-20T10:12:31+00:00] rc=0 0.0s $ lctl set_param -n ldlm.namespaces.*.lru_size=clear
+
+[2026-12-20T10:12:44+00:00] rc=0 9.6s $ python3 /opt/brdma/reader.py --root /mnt/amlfs --list /opt/brdma/small.list --threads 64 --shuffle-seed 3
+{"files": 50000, "bytes": 52428800000, "errors": 0, "seconds": 9.44, "GBps": 5.554, "files_per_s": 5296.6, "threads": 64, "bs": 4194304, "shuffle_seed": 3}
+
+[2026-12-20T10:12:44+00:00] rc=0 0.7s $ blobfuse2 mount /mnt/bf2data --config-file=/opt/brdma/bf2_data.yaml
+
+[2026-12-20T10:12:46+00:00] rc=0 1.5s $ sync; echo 3 > /proc/sys/vm/drop_caches
+
+[2026-12-20T10:12:46+00:00] rc=0 0.1s $ lctl set_param -n ldlm.namespaces.*.lru_size=clear
+
+[2026-12-20T10:14:57+00:00] rc=0 127.7s $ python3 /opt/brdma/reader.py --root /mnt/bf2data --list /opt/brdma/small.list --threads 64 --shuffle-seed 3
+{"files": 50000, "bytes": 52428800000, "errors": 0, "seconds": 127.525, "GBps": 0.411, "files_per_s": 392.1, "threads": 64, "bs": 4194304, "shuffle_seed": 3}
+
+[2026-12-20T10:14:59+00:00] rc=0 2.5s $ blobfuse2 unmount /mnt/bf2data
+Successfully unmounted /mnt/bf2data
+
+[2026-12-20T10:14:59+00:00] rc=0 0.0s $ rm -rf /mnt/nvme/dl_small
+
+[2026-12-20T10:14:59+00:00] rc=0 0.0s $ sync; echo 3 > /proc/sys/vm/drop_caches
+
+[2026-12-20T10:14:59+00:00] rc=0 0.0s $ lctl set_param -n ldlm.namespaces.*.lru_size=clear
+
+[2026-12-20T10:15:21+00:00] rc=0 19.0s $ azcopy copy 'https://<storage-account>.blob.core.windows.net/data/small' /mnt/nvme/dl_small --recursive --log-level=ERROR --output-level=quiet
+
+[2026-12-20T10:15:23+00:00] rc=0 1.5s $ rm -rf /mnt/nvme/dl_small
+
+[2026-12-20T10:15:23+00:00] rc=0 0.0s $ rm -rf /mnt/amlfs/ckpt/r3; mkdir -p /mnt/amlfs/ckpt/r3
+
+[2026-12-20T10:15:23+00:00] rc=0 0.2s $ sync; echo 3 > /proc/sys/vm/drop_caches
+
+[2026-12-20T10:15:23+00:00] rc=0 0.0s $ lctl set_param -n ldlm.namespaces.*.lru_size=clear
+
+[2026-12-20T10:16:01+00:00] rc=0 35.5s $ fio --name=ckpt --directory=/mnt/amlfs/ckpt/r3 --rw=write --bs=16M --size=20G --numjobs=8 --ioengine=psync --end_fsync=1 --fallocate=none --group_reporting --output-format=json
+bytes" : 0,
+        "io_kbytes" : 0,
+        "bw_bytes" : 0,
+        "bw" : 0,
+        "iops" : 0.000000,
+        "runtime" : 0,
+        "total_ios" : 0,
+        "short_ios" : 0,
+        "drop_ios" : 0,
+        "slat_ns" : {
+          "min" : 0,
+          "max" : 0,
+          "mean" : 0.000000,
+          "stddev" : 0.000000,
+          "N" : 0
+        },
+        "clat_ns" : {
+          "min" : 0,
+          "max" : 0,
+          "mean" : 0.000000,
+          "stddev" : 0.000000,
+          "N" : 0
+        },
+        "lat_ns" : {
+          "min" : 0,
+          "max" : 0,
+          "mean" : 0.000000,
+          "stddev" : 0.000000,
+          "N" : 0
+        },
+        "bw_min" : 0,
+        "bw_max" : 0,
+        "bw_agg" : 0.000000,
+        "bw_mean" : 0.000000,
+        "bw_dev" : 0.000000,
+        "bw_samples" : 0,
+        "iops_min" : 0,
+        "iops_max" : 0,
+        "iops_mean" : 0.000000,
+        "iops_stddev" : 0.000000,
+        "iops_samples" : 0
+      },
+      "sync" : {
+        "total_ios" : 0,
+        "lat_ns" : {
+          "min" : 0,
+          "max" : 0,
+          "mean" : 0.000000,
+          "stddev" : 0.000000,
+          "N" : 0
+        }
+      },
+      "job_runtime" : 274680,
+      "usr_cpu" : 1.974661,
+      "sys_cpu" : 51.518130,
+      "ctx" : 84668,
+      "majf" : 0,
+      "minf" : 13866,
+      "iodepth_level" : {
+        "1" : 100.000000,
+        "2" : 0.000000,
+        "4" : 0.000000,
+        "8" : 0.000000,
+        "16" : 0.000000,
+        "32" : 0.000000,
+        ">=64" : 0.000000
+      },
+      "iodepth_submit" : {
+        "0" : 0.000000,
+        "4" : 100.000000,
+        "8" : 0.000000,
+        "16" : 0.000000,
+        "32" : 0.000000,
+        "64" : 0.000000,
+        ">=64" : 0.000000
+      },
+      "iodepth_complete" : {
+        "0" : 0.000000,
+        "4" : 100.000000,
+        "8" : 0.000000,
+        "16" : 0.000000,
+        "32" : 0.000000,
+        "64" : 0.000000,
+        ">=64" : 0.000000
+      },
+      "latency_ns" : {
+        "2" : 0.000000,
+        "4" : 0.000000,
+        "10" : 0.000000,
+        "20" : 0.000000,
+        "50" : 0.000000,
+        "100" : 0.000000,
+        "250" : 0.000000,
+        "500" : 0.000000,
+        "750" : 0.000000,
+        "1000" : 0.000000
+      },
+      "latency_us" : {
+        "2" : 0.000000,
+        "4" : 0.000000,
+        "10" : 0.000000,
+        "20" : 0.000000,
+        "50" : 0.000000,
+        "100" : 0.000000,
+        "250" : 0.000000,
+        "500" : 0.000000,
+        "750" : 0.000000,
+        "1000" : 0.000000
+      },
+      "latency_ms" : {
+        "2" : 0.000000,
+        "4" : 0.000000,
+        "10" : 3.544922,
+        "20" : 24.414062,
+        "50" : 70.888672,
+        "100" : 0.996094,
+        "250" : 0.000000,
+        "500" : 0.078125,
+        "750" : 0.000000,
+        "1000" : 0.039062,
+        "2000" : 0.039062,
+        ">=2000" : 0.000000
+      },
+      "latency_depth" : 1,
+      "latency_target" : 0,
+      "latency_percentile" : 100.000000,
+      "latency_window" : 0
+    }
+  ]
+}
+
+[2026-12-20T10:16:24+00:00] rc=0 22.9s $ sync; echo 3 > /proc/sys/vm/drop_caches
+
+[2026-12-20T10:16:24+00:00] rc=0 0.0s $ lctl set_param -n ldlm.namespaces.*.lru_size=clear
+
+[2026-12-20T10:16:58+00:00] rc=0 30.9s $ fio --name=ckpt --directory=/mnt/amlfs/ckpt/r3 --rw=read --bs=16M --size=20G --numjobs=8 --ioengine=psync --end_fsync=0 --fallocate=none --group_reporting --output-format=json
+ytes" : 0,
+        "io_kbytes" : 0,
+        "bw_bytes" : 0,
+        "bw" : 0,
+        "iops" : 0.000000,
+        "runtime" : 0,
+        "total_ios" : 0,
+        "short_ios" : 0,
+        "drop_ios" : 0,
+        "slat_ns" : {
+          "min" : 0,
+          "max" : 0,
+          "mean" : 0.000000,
+          "stddev" : 0.000000,
+          "N" : 0
+        },
+        "clat_ns" : {
+          "min" : 0,
+          "max" : 0,
+          "mean" : 0.000000,
+          "stddev" : 0.000000,
+          "N" : 0
+        },
+        "lat_ns" : {
+          "min" : 0,
+          "max" : 0,
+          "mean" : 0.000000,
+          "stddev" : 0.000000,
+          "N" : 0
+        },
+        "bw_min" : 0,
+        "bw_max" : 0,
+        "bw_agg" : 0.000000,
+        "bw_mean" : 0.000000,
+        "bw_dev" : 0.000000,
+        "bw_samples" : 0,
+        "iops_min" : 0,
+        "iops_max" : 0,
+        "iops_mean" : 0.000000,
+        "iops_stddev" : 0.000000,
+        "iops_samples" : 0
+      },
+      "sync" : {
+        "total_ios" : 0,
+        "lat_ns" : {
+          "min" : 0,
+          "max" : 0,
+          "mean" : 0.000000,
+          "stddev" : 0.000000,
+          "N" : 0
+        }
+      },
+      "job_runtime" : 239071,
+      "usr_cpu" : 0.021751,
+      "sys_cpu" : 32.547653,
+      "ctx" : 45807,
+      "majf" : 0,
+      "minf" : 10676,
+      "iodepth_level" : {
+        "1" : 100.000000,
+        "2" : 0.000000,
+        "4" : 0.000000,
+        "8" : 0.000000,
+        "16" : 0.000000,
+        "32" : 0.000000,
+        ">=64" : 0.000000
+      },
+      "iodepth_submit" : {
+        "0" : 0.000000,
+        "4" : 100.000000,
+        "8" : 0.000000,
+        "16" : 0.000000,
+        "32" : 0.000000,
+        "64" : 0.000000,
+        ">=64" : 0.000000
+      },
+      "iodepth_complete" : {
+        "0" : 0.000000,
+        "4" : 100.000000,
+        "8" : 0.000000,
+        "16" : 0.000000,
+        "32" : 0.000000,
+        "64" : 0.000000,
+        ">=64" : 0.000000
+      },
+      "latency_ns" : {
+        "2" : 0.000000,
+        "4" : 0.000000,
+        "10" : 0.000000,
+        "20" : 0.000000,
+        "50" : 0.000000,
+        "100" : 0.000000,
+        "250" : 0.000000,
+        "500" : 0.000000,
+        "750" : 0.000000,
+        "1000" : 0.000000
+      },
+      "latency_us" : {
+        "2" : 0.000000,
+        "4" : 0.000000,
+        "10" : 0.000000,
+        "20" : 0.000000,
+        "50" : 0.000000,
+        "100" : 0.000000,
+        "250" : 0.000000,
+        "500" : 0.000000,
+        "750" : 0.000000,
+        "1000" : 0.000000
+      },
+      "latency_ms" : {
+        "2" : 0.000000,
+        "4" : 1.201172,
+        "10" : 10.703125,
+        "20" : 42.246094,
+        "50" : 40.058594,
+        "100" : 5.419922,
+        "250" : 0.166016,
+        "500" : 0.205078,
+        "750" : 0.000000,
+        "1000" : 0.000000,
+        "2000" : 0.000000,
+        ">=2000" : 0.000000
+      },
+      "latency_depth" : 1,
+      "latency_target" : 0,
+      "latency_percentile" : 100.000000,
+      "latency_window" : 0
+    }
+  ]
+}
+
+[2026-12-20T10:17:19+00:00] rc=0 20.5s $ rm -rf /mnt/amlfs/ckpt/r3
+
+[2026-12-20T10:17:20+00:00] rc=0 0.7s $ blobfuse2 mount /mnt/bf2ckpt --config-file=/opt/brdma/bf2_ckpt.yaml
+
+[2026-12-20T10:17:20+00:00] rc=0 0.1s $ mkdir -p /mnt/bf2ckpt/direct_r3
+
+[2026-12-20T10:17:20+00:00] rc=0 0.1s $ sync; echo 3 > /proc/sys/vm/drop_caches
+
+[2026-12-20T10:17:20+00:00] rc=0 0.0s $ lctl set_param -n ldlm.namespaces.*.lru_size=clear
+
+[2026-12-20T10:18:13+00:00] rc=0 50.3s $ fio --name=ckpt --directory=/mnt/bf2ckpt/direct_r3 --rw=write --bs=16M --size=20G --numjobs=8 --ioengine=psync --end_fsync=1 --fallocate=none --group_reporting --output-format=json
+_bytes" : 0,
+        "io_kbytes" : 0,
+        "bw_bytes" : 0,
+        "bw" : 0,
+        "iops" : 0.000000,
+        "runtime" : 0,
+        "total_ios" : 0,
+        "short_ios" : 0,
+        "drop_ios" : 0,
+        "slat_ns" : {
+          "min" : 0,
+          "max" : 0,
+          "mean" : 0.000000,
+          "stddev" : 0.000000,
+          "N" : 0
+        },
+        "clat_ns" : {
+          "min" : 0,
+          "max" : 0,
+          "mean" : 0.000000,
+          "stddev" : 0.000000,
+          "N" : 0
+        },
+        "lat_ns" : {
+          "min" : 0,
+          "max" : 0,
+          "mean" : 0.000000,
+          "stddev" : 0.000000,
+          "N" : 0
+        },
+        "bw_min" : 0,
+        "bw_max" : 0,
+        "bw_agg" : 0.000000,
+        "bw_mean" : 0.000000,
+        "bw_dev" : 0.000000,
+        "bw_samples" : 0,
+        "iops_min" : 0,
+        "iops_max" : 0,
+        "iops_mean" : 0.000000,
+        "iops_stddev" : 0.000000,
+        "iops_samples" : 0
+      },
+      "sync" : {
+        "total_ios" : 0,
+        "lat_ns" : {
+          "min" : 0,
+          "max" : 0,
+          "mean" : 0.000000,
+          "stddev" : 0.000000,
+          "N" : 0
+        }
+      },
+      "job_runtime" : 389234,
+      "usr_cpu" : 2.395988,
+      "sys_cpu" : 19.990289,
+      "ctx" : 31684,
+      "majf" : 0,
+      "minf" : 774,
+      "iodepth_level" : {
+        "1" : 100.000000,
+        "2" : 0.000000,
+        "4" : 0.000000,
+        "8" : 0.000000,
+        "16" : 0.000000,
+        "32" : 0.000000,
+        ">=64" : 0.000000
+      },
+      "iodepth_submit" : {
+        "0" : 0.000000,
+        "4" : 100.000000,
+        "8" : 0.000000,
+        "16" : 0.000000,
+        "32" : 0.000000,
+        "64" : 0.000000,
+        ">=64" : 0.000000
+      },
+      "iodepth_complete" : {
+        "0" : 0.000000,
+        "4" : 100.000000,
+        "8" : 0.000000,
+        "16" : 0.000000,
+        "32" : 0.000000,
+        "64" : 0.000000,
+        ">=64" : 0.000000
+      },
+      "latency_ns" : {
+        "2" : 0.000000,
+        "4" : 0.000000,
+        "10" : 0.000000,
+        "20" : 0.000000,
+        "50" : 0.000000,
+        "100" : 0.000000,
+        "250" : 0.000000,
+        "500" : 0.000000,
+        "750" : 0.000000,
+        "1000" : 0.000000
+      },
+      "latency_us" : {
+        "2" : 0.000000,
+        "4" : 0.000000,
+        "10" : 0.000000,
+        "20" : 0.000000,
+        "50" : 0.000000,
+        "100" : 0.000000,
+        "250" : 0.000000,
+        "500" : 0.000000,
+        "750" : 0.000000,
+        "1000" : 0.000000
+      },
+      "latency_ms" : {
+        "2" : 0.000000,
+        "4" : 0.000000,
+        "10" : 6.542969,
+        "20" : 27.656250,
+        "50" : 49.433594,
+        "100" : 10.917969,
+        "250" : 5.107422,
+        "500" : 0.195312,
+        "750" : 0.068359,
+        "1000" : 0.000000,
+        "2000" : 0.078125,
+        ">=2000" : 0.000000
+      },
+      "latency_depth" : 1,
+      "latency_target" : 0,
+      "latency_percentile" : 100.000000,
+      "latency_window" : 0
+    }
+  ]
+}
+
+[2026-12-20T10:18:20+00:00] rc=0 6.9s $ blobfuse2 unmount /mnt/bf2ckpt
+Successfully unmounted /mnt/bf2ckpt
+
+[2026-12-20T10:18:20+00:00] rc=0 0.5s $ blobfuse2 mount /mnt/bf2ckpt --config-file=/opt/brdma/bf2_ckpt.yaml
+
+[2026-12-20T10:18:20+00:00] rc=0 0.1s $ sync; echo 3 > /proc/sys/vm/drop_caches
+
+[2026-12-20T10:18:20+00:00] rc=0 0.0s $ lctl set_param -n ldlm.namespaces.*.lru_size=clear
+
+[2026-12-20T10:19:21+00:00] rc=0 57.3s $ fio --name=ckpt --directory=/mnt/bf2ckpt/direct_r3 --rw=read --bs=16M --size=20G --numjobs=8 --ioengine=psync --end_fsync=0 --fallocate=none --group_reporting --output-format=json
+es" : 0,
+        "io_kbytes" : 0,
+        "bw_bytes" : 0,
+        "bw" : 0,
+        "iops" : 0.000000,
+        "runtime" : 0,
+        "total_ios" : 0,
+        "short_ios" : 0,
+        "drop_ios" : 0,
+        "slat_ns" : {
+          "min" : 0,
+          "max" : 0,
+          "mean" : 0.000000,
+          "stddev" : 0.000000,
+          "N" : 0
+        },
+        "clat_ns" : {
+          "min" : 0,
+          "max" : 0,
+          "mean" : 0.000000,
+          "stddev" : 0.000000,
+          "N" : 0
+        },
+        "lat_ns" : {
+          "min" : 0,
+          "max" : 0,
+          "mean" : 0.000000,
+          "stddev" : 0.000000,
+          "N" : 0
+        },
+        "bw_min" : 0,
+        "bw_max" : 0,
+        "bw_agg" : 0.000000,
+        "bw_mean" : 0.000000,
+        "bw_dev" : 0.000000,
+        "bw_samples" : 0,
+        "iops_min" : 0,
+        "iops_max" : 0,
+        "iops_mean" : 0.000000,
+        "iops_stddev" : 0.000000,
+        "iops_samples" : 0
+      },
+      "sync" : {
+        "total_ios" : 0,
+        "lat_ns" : {
+          "min" : 0,
+          "max" : 0,
+          "mean" : 0.000000,
+          "stddev" : 0.000000,
+          "N" : 0
+        }
+      },
+      "job_runtime" : 447539,
+      "usr_cpu" : 0.014747,
+      "sys_cpu" : 19.898601,
+      "ctx" : 294131,
+      "majf" : 0,
+      "minf" : 16539,
+      "iodepth_level" : {
+        "1" : 100.000000,
+        "2" : 0.000000,
+        "4" : 0.000000,
+        "8" : 0.000000,
+        "16" : 0.000000,
+        "32" : 0.000000,
+        ">=64" : 0.000000
+      },
+      "iodepth_submit" : {
+        "0" : 0.000000,
+        "4" : 100.000000,
+        "8" : 0.000000,
+        "16" : 0.000000,
+        "32" : 0.000000,
+        "64" : 0.000000,
+        ">=64" : 0.000000
+      },
+      "iodepth_complete" : {
+        "0" : 0.000000,
+        "4" : 100.000000,
+        "8" : 0.000000,
+        "16" : 0.000000,
+        "32" : 0.000000,
+        "64" : 0.000000,
+        ">=64" : 0.000000
+      },
+      "latency_ns" : {
+        "2" : 0.000000,
+        "4" : 0.000000,
+        "10" : 0.000000,
+        "20" : 0.000000,
+        "50" : 0.000000,
+        "100" : 0.000000,
+        "250" : 0.000000,
+        "500" : 0.000000,
+        "750" : 0.000000,
+        "1000" : 0.000000
+      },
+      "latency_us" : {
+        "2" : 0.000000,
+        "4" : 0.000000,
+        "10" : 0.000000,
+        "20" : 0.000000,
+        "50" : 0.000000,
+        "100" : 0.000000,
+        "250" : 0.000000,
+        "500" : 0.000000,
+        "750" : 0.000000,
+        "1000" : 0.000000
+      },
+      "latency_ms" : {
+        "2" : 0.000000,
+        "4" : 0.000000,
+        "10" : 17.080078,
+        "20" : 35.273438,
+        "50" : 23.271484,
+        "100" : 12.871094,
+        "250" : 9.472656,
+        "500" : 1.972656,
+        "750" : 0.048828,
+        "1000" : 0.010000,
+        "2000" : 0.000000,
+        ">=2000" : 0.000000
+      },
+      "latency_depth" : 1,
+      "latency_target" : 0,
+      "latency_percentile" : 100.000000,
+      "latency_window" : 0
+    }
+  ]
+}
+
+[2026-12-20T10:19:28+00:00] rc=0 6.9s $ rm -rf /mnt/bf2ckpt/direct_r3
+
+[2026-12-20T10:19:28+00:00] rc=0 0.0s $ blobfuse2 unmount /mnt/bf2ckpt
+Successfully unmounted /mnt/bf2ckpt
+
+[2026-12-20T10:19:28+00:00] rc=0 0.0s $ rm -rf /mnt/nvme/ckpt/r3; mkdir -p /mnt/nvme/ckpt/r3
+
+[2026-12-20T10:19:28+00:00] rc=0 0.1s $ sync; echo 3 > /proc/sys/vm/drop_caches
+
+[2026-12-20T10:19:28+00:00] rc=0 0.0s $ lctl set_param -n ldlm.namespaces.*.lru_size=clear
+
+[2026-12-20T10:20:00+00:00] rc=0 29.1s $ fio --name=ckpt --directory=/mnt/nvme/ckpt/r3 --rw=write --bs=16M --size=20G --numjobs=8 --ioengine=psync --end_fsync=1 --fallocate=none --group_reporting --output-format=json
+0" : 0.000000
+      },
+      "latency_ms" : {
+        "2" : 0.000000,
+        "4" : 63.398438,
+        "10" : 0.244141,
+        "20" : 0.000000,
+        "50" : 36.357422,
+        "100" : 0.000000,
+        "250" : 0.000000,
+        "500" : 0.000000,
+        "750" : 0.000000,
+        "1000" : 0.000000,
+        "2000" : 0.000000,
+        ">=2000" : 0.000000
+      },
+      "latency_depth" : 1,
+      "latency_target" : 0,
+      "latency_percentile" : 100.000000,
+      "latency_window" : 0
+    }
+  ],
+  "disk_util" : [
+    {
+      "name" : "md0",
+      "read_ios" : 14,
+      "write_ios" : 652521,
+      "read_sectors" : 112,
+      "write_sectors" : 333973296,
+      "read_merges" : 0,
+      "write_merges" : 0,
+      "read_ticks" : 5,
+      "write_ticks" : 10820139,
+      "in_queue" : 10820144,
+      "util" : 95.398469,
+      "aggr_read_ios" : 2,
+      "aggr_write_ios" : 109266,
+      "aggr_read_sectors" : 18,
+      "aggr_write_sectors" : 55924094,
+      "aggr_read_merges" : 0,
+      "aggr_write_merge" : 1,
+      "aggr_read_ticks" : 1,
+      "aggr_write_ticks" : 1817013,
+      "aggr_in_queue" : 1817015,
+      "aggr_util" : 95.032938
+    },
+    {
+      "name" : "nvme3n1",
+      "read_ios" : 5,
+      "write_ios" : 109311,
+      "read_sectors" : 40,
+      "write_sectors" : 55924544,
+      "read_merges" : 0,
+      "write_merges" : 1,
+      "read_ticks" : 5,
+      "write_ticks" : 1018524,
+      "in_queue" : 1018529,
+      "util" : 92.785430
+    },
+    {
+      "name" : "nvme6n1",
+      "read_ios" : 0,
+      "write_ios" : 109229,
+      "read_sectors" : 0,
+      "write_sectors" : 55924744,
+      "read_merges" : 0,
+      "write_merges" : 0,
+      "read_ticks" : 0,
+      "write_ticks" : 1045040,
+      "in_queue" : 1045040,
+      "util" : 90.210308
+    },
+    {
+      "name" : "nvme2n1",
+      "read_ios" : 0,
+      "write_ios" : 109225,
+      "read_sectors" : 0,
+      "write_sectors" : 55922696,
+      "read_merges" : 0,
+      "write_merges" : 0,
+      "read_ticks" : 0,
+      "write_ticks" : 994702,
+      "in_queue" : 994703,
+      "util" : 92.743157
+    },
+    {
+      "name" : "nvme5n1",
+      "read_ios" : 2,
+      "write_ios" : 109295,
+      "read_sectors" : 16,
+      "write_sectors" : 55924000,
+      "read_merges" : 0,
+      "write_merges" : 3,
+      "read_ticks" : 0,
+      "write_ticks" : 960066,
+      "in_queue" : 960066,
+      "util" : 89.967239
+    },
+    {
+      "name" : "nvme1n1",
+      "read_ios" : 0,
+      "write_ios" : 109304,
+      "read_sectors" : 0,
+      "write_sectors" : 55923784,
+      "read_merges" : 0,
+      "write_merges" : 1,
+      "read_ticks" : 0,
+      "write_ticks" : 1042003,
+      "in_queue" : 1042003,
+      "util" : 92.517702
+    },
+    {
+      "name" : "nvme4n1",
+      "read_ios" : 7,
+      "write_ios" : 109232,
+      "read_sectors" : 56,
+      "write_sectors" : 55924800,
+      "read_merges" : 0,
+      "write_merges" : 4,
+      "read_ticks" : 1,
+      "write_ticks" : 5841747,
+      "in_queue" : 5841749,
+      "util" : 95.032938
+    }
+  ]
+}
+
+[2026-12-20T10:20:00+00:00] rc=0 0.4s $ sync; echo 3 > /proc/sys/vm/drop_caches
+
+[2026-12-20T10:20:00+00:00] rc=0 0.0s $ lctl set_param -n ldlm.namespaces.*.lru_size=clear
+
+[2026-12-20T10:20:40+00:00] rc=0 36.7s $ azcopy copy '/mnt/nvme/ckpt/r3' 'https://<storage-account>.blob.core.windows.net/ckpt/nvme_r3' --recursive --log-level=ERROR --output-level=quiet
+
+[2026-12-20T10:20:40+00:00] rc=0 0.4s $ sync; echo 3 > /proc/sys/vm/drop_caches
+
+[2026-12-20T10:20:40+00:00] rc=0 0.0s $ lctl set_param -n ldlm.namespaces.*.lru_size=clear
+
+[2026-12-20T10:20:58+00:00] rc=0 14.2s $ fio --name=ckpt --directory=/mnt/nvme/ckpt/r3 --rw=read --bs=16M --size=20G --numjobs=8 --ioengine=psync --end_fsync=0 --fallocate=none --group_reporting --output-format=json
+0,
+        "1000" : 0.000000
+      },
+      "latency_ms" : {
+        "2" : 0.029297,
+        "4" : 31.806641,
+        "10" : 1.708984,
+        "20" : 66.250000,
+        "50" : 0.205078,
+        "100" : 0.000000,
+        "250" : 0.000000,
+        "500" : 0.000000,
+        "750" : 0.000000,
+        "1000" : 0.000000,
+        "2000" : 0.000000,
+        ">=2000" : 0.000000
+      },
+      "latency_depth" : 1,
+      "latency_target" : 0,
+      "latency_percentile" : 100.000000,
+      "latency_window" : 0
+    }
+  ],
+  "disk_util" : [
+    {
+      "name" : "md0",
+      "read_ios" : 665251,
+      "write_ios" : 2,
+      "read_sectors" : 335271928,
+      "write_sectors" : 16,
+      "read_merges" : 0,
+      "write_merges" : 0,
+      "read_ticks" : 2459455,
+      "write_ticks" : 0,
+      "in_queue" : 2459455,
+      "util" : 99.324425,
+      "aggr_read_ios" : 110964,
+      "aggr_write_ios" : 0,
+      "aggr_read_sectors" : 55924053,
+      "aggr_write_sectors" : 2,
+      "aggr_read_merges" : 1,
+      "aggr_write_merge" : 0,
+      "aggr_read_ticks" : 429860,
+      "aggr_write_ticks" : 0,
+      "aggr_in_queue" : 429860,
+      "aggr_util" : 99.229687
+    },
+    {
+      "name" : "nvme3n1",
+      "read_ios" : 114270,
+      "write_ios" : 0,
+      "read_sectors" : 55924544,
+      "write_sectors" : 0,
+      "read_merges" : 3,
+      "write_merges" : 0,
+      "read_ticks" : 252956,
+      "write_ticks" : 0,
+      "in_queue" : 252956,
+      "util" : 97.837197
+    },
+    {
+      "name" : "nvme6n1",
+      "read_ios" : 109271,
+      "write_ios" : 0,
+      "read_sectors" : 55924744,
+      "write_sectors" : 0,
+      "read_merges" : 0,
+      "write_merges" : 0,
+      "read_ticks" : 249236,
+      "write_ticks" : 0,
+      "in_queue" : 249236,
+      "util" : 98.829716
+    },
+    {
+      "name" : "nvme2n1",
+      "read_ios" : 109267,
+      "write_ios" : 0,
+      "read_sectors" : 55922696,
+      "write_sectors" : 0,
+      "read_merges" : 0,
+      "write_merges" : 0,
+      "read_ticks" : 218321,
+      "write_ticks" : 0,
+      "in_queue" : 218321,
+      "util" : 97.407599
+    },
+    {
+      "name" : "nvme5n1",
+      "read_ios" : 112005,
+      "write_ios" : 0,
+      "read_sectors" : 55923928,
+      "write_sectors" : 0,
+      "read_merges" : 1,
+      "write_merges" : 0,
+      "read_ticks" : 256944,
+      "write_ticks" : 0,
+      "in_queue" : 256945,
+      "util" : 98.822309
+    },
+    {
+      "name" : "nvme1n1",
+      "read_ios" : 111704,
+      "write_ios" : 2,
+      "read_sectors" : 55923664,
+      "write_sectors" : 16,
+      "read_merges" : 4,
+      "write_merges" : 0,
+      "read_ticks" : 1334703,
+      "write_ticks" : 0,
+      "in_queue" : 1334704,
+      "util" : 99.229687
+    },
+    {
+      "name" : "nvme4n1",
+      "read_ios" : 109271,
+      "write_ios" : 0,
+      "read_sectors" : 55924744,
+      "write_sectors" : 0,
+      "read_merges" : 2,
+      "write_merges" : 0,
+      "read_ticks" : 267001,
+      "write_ticks" : 0,
+      "in_queue" : 267001,
+      "util" : 98.266795
+    }
+  ]
+}
+
+[2026-12-20T10:20:58+00:00] rc=0 0.0s $ rm -rf /mnt/nvme/restore_r3
+
+[2026-12-20T10:20:58+00:00] rc=0 0.4s $ sync; echo 3 > /proc/sys/vm/drop_caches
+
+[2026-12-20T10:20:58+00:00] rc=0 0.0s $ lctl set_param -n ldlm.namespaces.*.lru_size=clear
+
+[2026-12-20T10:21:58+00:00] rc=0 57.0s $ azcopy copy 'https://<storage-account>.blob.core.windows.net/ckpt/nvme_r3' '/mnt/nvme/restore_r3' --recursive --log-level=ERROR --output-level=quiet
+
+[2026-12-20T10:21:59+00:00] rc=0 0.4s $ rm -rf /mnt/nvme/ckpt/r3 /mnt/nvme/restore_r3
+
+[2026-12-20T10:22:01+00:00] rc=0 2.1s $ azcopy remove 'https://<storage-account>.blob.core.windows.net/ckpt/nvme_r3' --recursive --log-level=ERROR --output-level=quiet
+
+[2026-12-20T11:38:05+00:00] rc=0 0.0s $ rm -rf /mnt/nvme/bf2fc && mkdir -p /mnt/nvme/bf2fc
+
+[2026-12-20T11:38:06+00:00] rc=0 0.7s $ blobfuse2 mount /mnt/bf2fc --config-file=/opt/brdma/bf2_data_fc.yaml
+
+[2026-12-20T11:38:06+00:00] rc=0 0.1s $ sync; echo 3 > /proc/sys/vm/drop_caches
+
+[2026-12-20T11:38:06+00:00] rc=0 0.0s $ lctl set_param -n ldlm.namespaces.*.lru_size=clear
+
+[2026-12-20T11:41:39+00:00] rc=0 210.2s $ python3 /opt/brdma/reader.py --root /mnt/bf2fc --list /opt/brdma/small.list --threads 64 --shuffle-seed 1
+{"files": 50000, "bytes": 52428800000, "errors": 0, "seconds": 210.057, "GBps": 0.25, "files_per_s": 238.0, "threads": 64, "bs": 4194304, "shuffle_seed": 1}
+
+[2026-12-20T11:41:42+00:00] rc=0 2.7s $ blobfuse2 unmount /mnt/bf2fc
+Successfully unmounted /mnt/bf2fc
+
+[2026-12-20T11:41:42+00:00] rc=0 0.7s $ rm -rf /mnt/nvme/bf2fc && mkdir -p /mnt/nvme/bf2fc
+
+[2026-12-20T11:41:43+00:00] rc=0 0.5s $ blobfuse2 mount /mnt/bf2fc --config-file=/opt/brdma/bf2_data_fc.yaml
+
+[2026-12-20T11:41:43+00:00] rc=0 0.1s $ sync; echo 3 > /proc/sys/vm/drop_caches
+
+[2026-12-20T11:41:43+00:00] rc=0 0.0s $ lctl set_param -n ldlm.namespaces.*.lru_size=clear
+

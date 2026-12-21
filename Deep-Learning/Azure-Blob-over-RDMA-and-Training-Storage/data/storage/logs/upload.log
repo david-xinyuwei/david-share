@@ -1,0 +1,60 @@
+=== upload start 2026-12-20T09:35:35+00:00 10.81.1.5       <storage-account>.privatelink.blob.core.windows.net <storage-account>.blob.core.windows.net
+
+Job 8523f2a5-c788-2c45-49b6-d360a408adc7 has started
+Log file is located at: /opt/brdma/logs/azcopy/8523f2a5-c788-2c45-49b6-d360a408adc7.log
+
+
+
+
+Job 8523f2a5-c788-2c45-49b6-d360a408adc7 summary
+Elapsed Time (Minutes): 0.9668
+Number of File Transfers: 256
+Number of Folder Property Transfers: 0
+Number of Symlink Transfers: 0
+Total Number of Transfers: 256
+Number of File Transfers Completed: 256
+Number of Folder Transfers Completed: 0
+Number of File Transfers Failed: 0
+Number of Folder Transfers Failed: 0
+Number of File Transfers Skipped: 0
+Number of Folder Transfers Skipped: 0
+Number of Symbolic Links Skipped: 0
+Number of Hardlinks Converted: 0
+Number of Hardlinks Transferred: 0
+Number of Hardlinks Completed: 0
+Number of Hardlinks Failed: 0
+Number of Hardlinks Skipped: 0
+Number of Special Files Skipped: 0
+Total Number of Bytes Transferred: 274877906944
+Final Job Status: Completed
+
+
+Job 6a08f8a4-834b-184e-79c6-023e1851145d has started
+Log file is located at: /opt/brdma/logs/azcopy/6a08f8a4-834b-184e-79c6-023e1851145d.log
+
+
+
+
+Job 6a08f8a4-834b-184e-79c6-023e1851145d summary
+Elapsed Time (Minutes): 0.3
+Number of File Transfers: 50000
+Number of Folder Property Transfers: 0
+Number of Symlink Transfers: 0
+Total Number of Transfers: 50000
+Number of File Transfers Completed: 50000
+Number of Folder Transfers Completed: 0
+Number of File Transfers Failed: 0
+Number of Folder Transfers Failed: 0
+Number of File Transfers Skipped: 0
+Number of Folder Transfers Skipped: 0
+Number of Symbolic Links Skipped: 0
+Number of Hardlinks Converted: 0
+Number of Hardlinks Transferred: 0
+Number of Hardlinks Completed: 0
+Number of Hardlinks Failed: 0
+Number of Hardlinks Skipped: 0
+Number of Special Files Skipped: 0
+Total Number of Bytes Transferred: 52428800000
+Final Job Status: Completed
+
+=== upload done 2026-12-20T09:36:51+00:00

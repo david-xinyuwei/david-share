@@ -1,0 +1,4 @@
+amlfs_read64 rc=0 seconds=12.37
+bf2_read64 rc=0 seconds=22.78
+azcopy_dl_2x20G rc=0 seconds=16.72
+sdk_dl_2x20G rc=0 seconds=11.33

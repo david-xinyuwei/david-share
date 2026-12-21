@@ -1,0 +1,62 @@
+## mount
+TARGET     SOURCE                  FSTYPE OPTIONS
+/mnt/amlfs 10.81.2.5@tcp:/lustrefs lustre rw,noatime,checksum,encrypt,flock,lazystatfs,lruresize,nolock,statfs_project,nouser_fid2path,nouser_xattr,verbose,nounique_fsid
+## lfs df -h
+UUID                       bytes        Used   Available Use%  Mounted on
+lustrefs-MDT0000_UUID      6.9T      5.8M      6.4T   1%  /mnt/amlfs[MDT:0]
+lustrefs-OST0000_UUID      3.9T      1.4M      3.7T   1%  /mnt/amlfs[OST:0]
+lustrefs-OST0001_UUID      3.9T      1.2M      3.7T   1%  /mnt/amlfs[OST:1]
+lustrefs-OST0002_UUID      3.9T      1.2M      3.7T   1%  /mnt/amlfs[OST:2]
+
+filesystem_summary:      11.8T      3.8M     11.2T   1%  /mnt/amlfs
+
+## default layout
+  lcm_layout_gen:    0
+  lcm_mirror_count:  1
+  lcm_entry_count:   4
+    lcme_id:             N/A
+    lcme_mirror_id:      N/A
+    lcme_flags:          0
+    lcme_extent.e_start: 0
+    lcme_extent.e_end:   1073741824
+      stripe_count:  1       stripe_size:   1048576       pattern:       raid0       stripe_offset: -1
+
+    lcme_id:             N/A
+    lcme_mirror_id:      N/A
+    lcme_flags:          0
+    lcme_extent.e_start: 1073741824
+    lcme_extent.e_end:   107374182400
+      stripe_count:  5       stripe_size:   1048576       pattern:       raid0       stripe_offset: -1
+
+    lcme_id:             N/A
+    lcme_mirror_id:      N/A
+    lcme_flags:          0
+    lcme_extent.e_start: 107374182400
+    lcme_extent.e_end:   536870912000
+      stripe_count:  10       stripe_size:   1048576       pattern:       raid0       stripe_offset: -1
+
+    lcme_id:             N/A
+    lcme_mirror_id:      N/A
+    lcme_flags:          0
+    lcme_extent.e_start: 536870912000
+    lcme_extent.e_end:   EOF
+      stripe_count:  -1       stripe_size:   1048576       pattern:       raid0       stripe_offset: -1
+
+## client tunables
+      1 llite.lustrefs-ff28fa6556415000.max_cached_mb=
+      1 llite.lustrefs-ff28fa6556415000.max_read_ahead_mb=1024
+      1 llite.lustrefs-ff28fa6556415000.max_read_ahead_per_file_mb=256
+      1 max_cached_mb: 193460
+      1 max_read_ahead_mb: 1024
+      1 osc.lustrefs-OST0000-osc-ff28fa6556415000.max_dirty_mb=2048
+      1 osc.lustrefs-OST0000-osc-ff28fa6556415000.max_rpcs_in_flight=32
+      1 osc.lustrefs-OST0001-osc-ff28fa6556415000.max_dirty_mb=2048
+      1 osc.lustrefs-OST0001-osc-ff28fa6556415000.max_rpcs_in_flight=32
+      1 osc.lustrefs-OST0002-osc-ff28fa6556415000.max_dirty_mb=2048
+      1 osc.lustrefs-OST0002-osc-ff28fa6556415000.max_rpcs_in_flight=32
+      1 reclaim_count: 0
+      1 unevict_mb: 0
+      1 unused_mb: 193460
+      1 used_mb: 0
+      1 used_read_ahead_mb: 0
+      1 users: 6

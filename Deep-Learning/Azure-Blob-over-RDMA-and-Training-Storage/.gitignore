@@ -1,0 +1,7 @@
+# The repository root ignores *.log and logs/; the run logs under data/ are evidence and are published.
+!*.log
+!logs/
+__pycache__/
+*.pyc
+# your own runs collected by README steps 8 and 9 (only the top-level folder; data/storage/runs/ is evidence)
+/runs/

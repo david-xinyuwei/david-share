@@ -1,0 +1,7 @@
+=== post_reboot 2026-12-20T09:31:05+00:00 kernel=6.17.0-1022-azure
+Filesystem      Size  Used Avail Use% Mounted on
+/dev/md0        5.2T  102G  5.1T   2% /mnt/nvme
+modprobe: FATAL: Module lustre not found in directory /lib/modules/6.17.0-1022-azure
+build_sdk pid=2538
+gen_data pid=2539
+=== post_reboot done 2026-12-20T09:31:07+00:00

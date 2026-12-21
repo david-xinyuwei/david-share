@@ -1,0 +1,43 @@
+## kernel
+7.0.0-1020-azure
+## rdma-core
+ibverbs-utils	50.0-2ubuntu0.2
+libibverbs1:amd64	50.0-2ubuntu0.2
+rdma-core	50.0-2ubuntu0.2
+## lsmod mana
+mana_ib                86016  0
+ib_uverbs             204800  2 mana_ib,rdma_ucm
+ib_core               544768  8 rdma_cm,rpcrdma,mana_ib,iw_cm,ib_iser,rdma_ucm,ib_uverbs,ib_cm
+## ibv_devinfo
+hca_id:	manae_0
+	transport:			InfiniBand (0)
+	node_guid:			0000:0000:0000:0000
+	max_qp:				93184
+		port:	1
+			state:			PORT_ACTIVE (4)
+			active_mtu:		1024 (3)
+			link_layer:		Ethernet
+			phys_state:		LINK_UP (5)
+hca_id:	mana_0
+	transport:			InfiniBand (0)
+	node_guid:			72a8:a5ff:fe52:6723
+	max_qp:				23296
+		port:	1
+			state:			PORT_ACTIVE (4)
+			active_mtu:		1024 (3)
+			link_layer:		Ethernet
+			phys_state:		LINK_UP (5)
+## rdma link
+link manae_0/1 state ACTIVE physical_state LINK_UP 
+link mana_0/1 state ACTIVE physical_state LINK_UP netdev eth0 
+## ethtool eth0
+driver: hv_netvsc
+version: 7.0.0-1020-azure
+firmware-version: N/A
+expansion-rom-version: 
+bus-info: f8615163-0000-1000-2000-70a8a55
+supports-statistics: yes
+supports-test: no
+supports-eeprom-access: no
+supports-register-dump: yes
+supports-priv-flags: no

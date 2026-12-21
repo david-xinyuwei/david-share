@@ -1,0 +1,8 @@
+cmake_minimum_required(VERSION 3.20)
+project(blobbench CXX)
+set(CMAKE_CXX_STANDARD 17)
+set(CMAKE_BUILD_TYPE Release)
+find_package(azure-identity-cpp CONFIG REQUIRED)
+find_package(azure-storage-blobs-cpp CONFIG REQUIRED)
+add_executable(blobbench blobbench.cpp)
+target_link_libraries(blobbench PRIVATE Azure::azure-identity Azure::azure-storage-blobs)

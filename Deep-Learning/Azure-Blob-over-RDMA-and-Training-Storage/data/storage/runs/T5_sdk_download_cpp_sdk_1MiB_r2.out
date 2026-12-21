@@ -1,0 +1,5 @@
+$ /opt/brdma/blobbench/build/blobbench --url https://<storage-account>.blob.core.windows.net --container sdk --mode download --prefix s1048576_ --size 1048576 --count 8192 --threads 64 --concurrency 1 --chunk 8388608
+# rc=0 wall_s=4.625
+{"mode":"download","size":1048576,"count":8192,"threads":64,"concurrency":1,"chunk":8388608,"bytes":8589934592,"errors":0,"seconds":4.470,"GBps":1.922,"proc_cpu_s":8.752,"proc_core_s_per_GiB":1.0940,"sys_busy_s":9.950,"sys_core_s_per_GiB":1.2438}
+
+# stderr

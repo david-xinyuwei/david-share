@@ -1,0 +1,5 @@
+# Azure Retail Prices API, armRegionName=swedencentral, priceType=Consumption, Linux, queried 2026-12-21
+# https://prices.azure.com/api/retail/prices
+Standard_D96ds_v6	Virtual Machines Ddsv6 Series	6.354	USD per 1 Hour	effective 2024-10-01
+Standard_E48ds_v6	Virtual Machines Edsv6 Series	4.174	USD per 1 Hour	effective 2024-10-01
+Standard_E192is_v6	Virtual Machines Esv6 Series	14.858	USD per 1 Hour	effective 2024-10-01

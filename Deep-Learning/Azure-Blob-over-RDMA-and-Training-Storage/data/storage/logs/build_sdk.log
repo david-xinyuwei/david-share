@@ -1,0 +1,315 @@
+=== build_sdk start 2026-12-20T09:31:07+00:00
+vcpkg 9818f30a97c7d9a6e00fc86708cd065773d16ec8 2026-12-19 23:59:59 -0500
+Computing installation plan...
+A suitable version of cmake was not found (required v4.4.5).
+Downloading https://github.com/Kitware/CMake/releases/download/v4.4.5/cmake-4.4.5-linux-x86_64.tar.gz -> cmake-4.4.5-linux-x86_64.tar.gz
+Successfully downloaded cmake-4.4.5-linux-x86_64.tar.gz
+Extracting cmake...
+The following packages will be built and installed:
+  * azure-core-cpp[core,curl,http]:x64-linux@1.16.5
+    azure-identity-cpp:x64-linux@1.13.3#1
+    azure-storage-blobs-cpp:x64-linux@12.19.1
+  * azure-storage-common-cpp:x64-linux@12.15.0
+  * curl[core,openssl,ssl]:x64-linux@8.24.0
+  * flatcc:x64-linux@0.6.4
+  * libiconv:x64-linux@1.19.1
+  * libxml2[core,iconv,zlib]:x64-linux@2.15.4
+  * nanoarrow[core,ipc]:x64-linux@0.10.0
+  * openssl:x64-linux@3.5.10
+  * vcpkg-cmake:x64-linux@2026-11-09
+  * vcpkg-cmake-config:x64-linux@2026-07-21
+  * vcpkg-cmake-get-vars:x64-linux@2026-12-07
+  * vcpkg-make:x64-linux@2026-12-07
+  * zlib:x64-linux@1.4
+Additional packages (*) will be modified to complete this operation.
+Detecting compiler hash for triplet x64-linux...
+Compiler found: /usr/bin/c++
+Restored 0 package(s) from /root/.cache/vcpkg/archives in 15.3 us. Use --debug to see more details.
+Installing 1/15 vcpkg-cmake:x64-linux@2026-11-09...
+vcpkg-cmake:x64-linux@2026-11-09 package ABI: a91d818d0bb832dd2643ebbdbfa81d90125fbba2fab36f13af8e317950b6b38f
+Building vcpkg-cmake:x64-linux@2026-11-09...
+-- Installing: /opt/vcpkg/packages/vcpkg-cmake_x64-linux/share/vcpkg-cmake/vcpkg_cmake_configure.cmake
+-- Installing: /opt/vcpkg/packages/vcpkg-cmake_x64-linux/share/vcpkg-cmake/vcpkg_cmake_build.cmake
+-- Installing: /opt/vcpkg/packages/vcpkg-cmake_x64-linux/share/vcpkg-cmake/vcpkg_cmake_install.cmake
+-- Installing: /opt/vcpkg/packages/vcpkg-cmake_x64-linux/share/vcpkg-cmake/vcpkg-port-config.cmake
+-- Installing: /opt/vcpkg/packages/vcpkg-cmake_x64-linux/share/vcpkg-cmake/copyright
+-- Performing post-build validation
+Starting submission of vcpkg-cmake:x64-linux@2026-11-09 to 1 binary cache(s) in the background
+Elapsed time to handle vcpkg-cmake:x64-linux: 15.2 ms
+Installing 2/15 vcpkg-cmake-config:x64-linux@2026-07-21...
+vcpkg-cmake-config:x64-linux@2026-07-21 package ABI: 697e1d8919164eeac08118994a39b37348d5a4a1c6ea486511ff94644894f1d9
+Building vcpkg-cmake-config:x64-linux@2026-07-21...
+-- Installing: /opt/vcpkg/packages/vcpkg-cmake-config_x64-linux/share/vcpkg-cmake-config/vcpkg_cmake_config_fixup.cmake
+-- Installing: /opt/vcpkg/packages/vcpkg-cmake-config_x64-linux/share/vcpkg-cmake-config/vcpkg-port-config.cmake
+-- Installing: /opt/vcpkg/packages/vcpkg-cmake-config_x64-linux/share/vcpkg-cmake-config/copyright
+-- Skipping post-build validation due to VCPKG_POLICY_EMPTY_PACKAGE
+Starting submission of vcpkg-cmake-config:x64-linux@2026-07-21 to 1 binary cache(s) in the background
+Elapsed time to handle vcpkg-cmake-config:x64-linux: 15 ms
+Completed submission of vcpkg-cmake:x64-linux@2026-11-09 to 1 binary cache(s) in 13.5 ms
+Installing 3/15 vcpkg-cmake-get-vars:x64-linux@2026-12-07...
+vcpkg-cmake-get-vars:x64-linux@2026-12-07 package ABI: 55d06c727ee6d8514e73e71e04c4965287eff712f64ce30bfe3020e05369f768
+Building vcpkg-cmake-get-vars:x64-linux@2026-12-07...
+-- Installing: /opt/vcpkg/packages/vcpkg-cmake-get-vars_x64-linux/share/vcpkg-cmake-get-vars/vcpkg_cmake_get_vars.cmake
+-- Installing: /opt/vcpkg/packages/vcpkg-cmake-get-vars_x64-linux/share/vcpkg-cmake-get-vars/cmake_get_vars
+-- Installing: /opt/vcpkg/packages/vcpkg-cmake-get-vars_x64-linux/share/vcpkg-cmake-get-vars/cmake_get_vars/CMakeLists.txt
+-- Installing: /opt/vcpkg/packages/vcpkg-cmake-get-vars_x64-linux/share/vcpkg-cmake-get-vars/cmake-get-vars.cmake.in
+-- Installing: /opt/vcpkg/packages/vcpkg-cmake-get-vars_x64-linux/share/vcpkg-cmake-get-vars/vcpkg-port-config.cmake
+-- Installing: /opt/vcpkg/packages/vcpkg-cmake-get-vars_x64-linux/share/vcpkg-cmake-get-vars/copyright
+-- Performing post-build validation
+Starting submission of vcpkg-cmake-get-vars:x64-linux@2026-12-07 to 1 binary cache(s) in the background
+Elapsed time to handle vcpkg-cmake-get-vars:x64-linux: 15.8 ms
+Completed submission of vcpkg-cmake-config:x64-linux@2026-07-21 to 1 binary cache(s) in 2.13 ms
+Installing 4/15 openssl:x64-linux@3.5.10...
+openssl:x64-linux@3.5.10 package ABI: 0cefc179a80a8f37142c6e2e51b7b35c60674ed5cb391d242f0f9f92b52efce3
+Building openssl:x64-linux@3.5.10...
+Downloading https://github.com/openssl/openssl/archive/openssl-3.5.10.tar.gz -> openssl-openssl-openssl-3.5.10.tar.gz
+Successfully downloaded openssl-openssl-openssl-3.5.10.tar.gz
+-- Extracting source /opt/vcpkg/downloads/openssl-openssl-openssl-3.5.10.tar.gz
+-- Applying patch cmake-config.patch
+-- Applying patch command-line-length.patch
+-- Applying patch script-prefix.patch
+-- Applying patch windows/install-layout.patch
+-- Applying patch windows/install-pdbs.patch
+-- Applying patch windows/install-programs.diff
+-- Applying patch unix/android-cc.patch
+-- Applying patch unix/move-openssldir.patch
+-- Applying patch unix/no-empty-dirs.patch
+-- Applying patch unix/no-static-libs-for-shared.patch
+-- Using source at /opt/vcpkg/buildtrees/openssl/src/ssl-3.5.10-fc605643be.clean
+-- Getting CMake variables for x64-linux
+-- Loading CMake variables from /opt/vcpkg/buildtrees/openssl/cmake-get-vars_C_CXX-x64-linux.cmake.log
+openssl requires Linux kernel headers from the system package manager.
+   They can be installed on Alpine systems via `apk add linux-headers`.
+   They can be installed on Ubuntu systems via `apt install linux-libc-dev`.
+
+-- Getting CMake variables for x64-linux-dbg
+-- Getting CMake variables for x64-linux-rel
+-- Configuring x64-linux-dbg
+-- Configuring x64-linux-rel
+-- Building x64-linux-dbg
+-- Installing x64-linux-dbg
+-- Building x64-linux-rel
+-- Installing x64-linux-rel
+-- Fixing pkgconfig file: /opt/vcpkg/packages/openssl_x64-linux/lib/pkgconfig/libcrypto.pc
+-- Fixing pkgconfig file: /opt/vcpkg/packages/openssl_x64-linux/lib/pkgconfig/libssl.pc
+-- Fixing pkgconfig file: /opt/vcpkg/packages/openssl_x64-linux/lib/pkgconfig/openssl.pc
+-- Fixing pkgconfig file: /opt/vcpkg/packages/openssl_x64-linux/debug/lib/pkgconfig/libcrypto.pc
+-- Fixing pkgconfig file: /opt/vcpkg/packages/openssl_x64-linux/debug/lib/pkgconfig/libssl.pc
+-- Fixing pkgconfig file: /opt/vcpkg/packages/openssl_x64-linux/debug/lib/pkgconfig/openssl.pc
+-- Installing: /opt/vcpkg/packages/openssl_x64-linux/share/openssl/usage
+-- Installing: /opt/vcpkg/packages/openssl_x64-linux/share/openssl/copyright
+Downloading https://github.com/NixOS/patchelf/releases/download/0.19.2/patchelf-0.19.2-x86_64.tar.gz -> patchelf-0.19.2-x86_64.tar.gz
+Successfully downloaded patchelf-0.19.2-x86_64.tar.gz
+-- Performing post-build validation
+Starting submission of openssl:x64-linux@3.5.10 to 1 binary cache(s) in the background
+Elapsed time to handle openssl:x64-linux: 30 s
+Completed submission of vcpkg-cmake-get-vars:x64-linux@2026-12-07 to 1 binary cache(s) in 2.04 ms
+Installing 5/15 zlib:x64-linux@1.4...
+zlib:x64-linux@1.4 package ABI: 5bafa9a69615d07ac934425de1abef402cbb6738572caca9d944b88603da6646
+Building zlib:x64-linux@1.4...
+Downloading https://github.com/madler/zlib/archive/v1.4.tar.gz -> madler-zlib-v1.4.tar.gz
+Successfully downloaded madler-zlib-v1.4.tar.gz
+-- Extracting source /opt/vcpkg/downloads/madler-zlib-v1.4.tar.gz
+-- Applying patch 0001-no-version-script-on-ohos.patch
+-- Using source at /opt/vcpkg/buildtrees/zlib/src/v1.4-d8f41485d5.clean
+-- Configuring x64-linux
+-- Building x64-linux-dbg
+-- Building x64-linux-rel
+-- Fixing pkgconfig file: /opt/vcpkg/packages/zlib_x64-linux/lib/pkgconfig/zlib.pc
+-- Fixing pkgconfig file: /opt/vcpkg/packages/zlib_x64-linux/debug/lib/pkgconfig/zlib.pc
+-- Installing: /opt/vcpkg/packages/zlib_x64-linux/share/zlib/vcpkg-cmake-wrapper.cmake
+-- Installing: /opt/vcpkg/packages/zlib_x64-linux/share/zlib/copyright
+-- Performing post-build validation
+Starting submission of zlib:x64-linux@1.4 to 1 binary cache(s) in the background
+Elapsed time to handle zlib:x64-linux: 1.8 s
+Installing 6/15 curl[core,openssl,ssl]:x64-linux@8.24.0...
+curl[core,openssl,ssl]:x64-linux@8.24.0 package ABI: 0e1075adbce7eca2ec784fcc1757f86595e3334e9113a734cad9bb8359884a7d
+Building curl[core,openssl,ssl]:x64-linux@8.24.0...
+Downloading https://github.com/curl/curl/archive/curl-8_24_0.tar.gz -> curl-curl-curl-8_24_0.tar.gz
+Successfully downloaded curl-curl-curl-8_24_0.tar.gz
+-- Extracting source /opt/vcpkg/downloads/curl-curl-curl-8_24_0.tar.gz
+-- Applying patch dependencies.patch
+-- Using source at /opt/vcpkg/buildtrees/curl/src/url-8_24_0-287af1976f.clean
+-- Configuring x64-linux
+-- Building x64-linux-dbg
+-- Building x64-linux-rel
+-- Fixing pkgconfig file: /opt/vcpkg/packages/curl_x64-linux/lib/pkgconfig/libcurl.pc
+-- Fixing pkgconfig file: /opt/vcpkg/packages/curl_x64-linux/debug/lib/pkgconfig/libcurl.pc
+-- Installing: /opt/vcpkg/packages/curl_x64-linux/share/curl/vcpkg-cmake-wrapper.cmake
+-- Installing: /opt/vcpkg/packages/curl_x64-linux/share/curl/usage
+-- Performing post-build validation
+Starting submission of curl[core,openssl,ssl]:x64-linux@8.24.0 to 1 binary cache(s) in the background
+Elapsed time to handle curl:x64-linux: 9.2 s
+Completed submission of openssl:x64-linux@3.5.10 to 1 binary cache(s) in 2.4 s
+Completed submission of zlib:x64-linux@1.4 to 1 binary cache(s) in 59.4 ms
+Installing 7/15 azure-core-cpp[core,curl,http]:x64-linux@1.16.5...
+azure-core-cpp[core,curl,http]:x64-linux@1.16.5 package ABI: 3611aee836870cdcf10f39cf2407356d8c26219adfd01ac11beb813acdb2fe0b
+Building azure-core-cpp[core,curl,http]:x64-linux@1.16.5...
+Downloading https://github.com/Azure/azure-sdk-for-cpp/archive/azure-core_1.16.5.tar.gz -> Azure-azure-sdk-for-cpp-azure-core_1.16.5.tar.gz
+Successfully downloaded Azure-azure-sdk-for-cpp-azure-core_1.16.5.tar.gz
+-- Extracting source /opt/vcpkg/downloads/Azure-azure-sdk-for-cpp-azure-core_1.16.5.tar.gz
+-- Using source at /opt/vcpkg/buildtrees/azure-core-cpp/src/ore_1.16.5-eadb5172fd.clean
+-- Configuring x64-linux
+-- Building x64-linux-dbg
+-- Building x64-linux-rel
+-- Performing post-build validation
+Starting submission of azure-core-cpp[core,curl,http]:x64-linux@1.16.5 to 1 binary cache(s) in the background
+Elapsed time to handle azure-core-cpp:x64-linux: 5.9 s
+Completed submission of curl[core,openssl,ssl]:x64-linux@8.24.0 to 1 binary cache(s) in 574 ms
+Installing 8/15 azure-identity-cpp:x64-linux@1.13.3#1...
+azure-identity-cpp:x64-linux@1.13.3#1 package ABI: 7960ed8b97ac66d5fe5ad4a41cfa7c37c7fc5e2fa6be8d7ace769b6314abc5ae
+Building azure-identity-cpp:x64-linux@1.13.3#1...
+Downloading https://github.com/Azure/azure-sdk-for-cpp/archive/azure-identity_1.13.3.tar.gz -> Azure-azure-sdk-for-cpp-azure-identity_1.13.3.tar.gz
+Successfully downloaded Azure-azure-sdk-for-cpp-azure-identity_1.13.3.tar.gz
+-- Extracting source /opt/vcpkg/downloads/Azure-azure-sdk-for-cpp-azure-identity_1.13.3.tar.gz
+-- Using source at /opt/vcpkg/buildtrees/azure-identity-cpp/src/ity_1.13.3-928f7d8c04.clean
+-- Configuring x64-linux
+-- Building x64-linux-dbg
+-- Building x64-linux-rel
+-- Performing post-build validation
+Starting submission of azure-identity-cpp:x64-linux@1.13.3#1 to 1 binary cache(s) in the background
+Elapsed time to handle azure-identity-cpp:x64-linux: 7.9 s
+Completed submission of azure-core-cpp[core,curl,http]:x64-linux@1.16.5 to 1 binary cache(s) in 650 ms
+Installing 9/15 vcpkg-make:x64-linux@2026-12-07...
+vcpkg-make:x64-linux@2026-12-07 package ABI: d486089d8f73a2f06144ae5cc911825630e8e9f639f074f2da7e86426587b470
+Building vcpkg-make:x64-linux@2026-12-07...
+Downloading automake-1.17.tar.gz, trying https://ftpmirror.gnu.org/gnu/automake/automake-1.17.tar.gz
+Successfully downloaded automake-1.17.tar.gz
+-- Extracting source /opt/vcpkg/downloads/automake-1.17.tar.gz
+-- Using source at /opt/vcpkg/buildtrees/vcpkg-make/src/automake-1-c362683103.clean
+-- Getting CMake variables for x64-linux
+-- Loading CMake variables from /opt/vcpkg/buildtrees/vcpkg-make/cmake-get-vars_C_CXX-x64-linux.cmake.log
+-- x64-linux autotools triplet: x86_64-pc-linux-gnu (from config.guess)
+-- Performing post-build validation
+Starting submission of vcpkg-make:x64-linux@2026-12-07 to 1 binary cache(s) in the background
+Elapsed time to handle vcpkg-make:x64-linux: 1.4 s
+Completed submission of azure-identity-cpp:x64-linux@1.13.3#1 to 1 binary cache(s) in 735 ms
+Installing 10/15 libiconv:x64-linux@1.19.1...
+libiconv:x64-linux@1.19.1 package ABI: 1148020141e86299d554dce71d557b24b296432a2bc1da14a7343cf6894c09f4
+Building libiconv:x64-linux@1.19.1...
+-- Not building GNU libiconv.
+-- Skipping post-build validation due to VCPKG_POLICY_EMPTY_PACKAGE
+Starting submission of libiconv:x64-linux@1.19.1 to 1 binary cache(s) in the background
+Elapsed time to handle libiconv:x64-linux: 16.2 ms
+Completed submission of vcpkg-make:x64-linux@2026-12-07 to 1 binary cache(s) in 4.26 ms
+Installing 11/15 libxml2[core,iconv,zlib]:x64-linux@2.15.4...
+libxml2[core,iconv,zlib]:x64-linux@2.15.4 package ABI: 6aa54b20ec55ff43e5eb27acc5220b1b167458a818d003eed18a6ba19aae2eb7
+Building libxml2[core,iconv,zlib]:x64-linux@2.15.4...
+Downloading https://github.com/GNOME/libxml2/archive/v2.15.4.tar.gz -> GNOME-libxml2-v2.15.4.tar.gz
+Successfully downloaded GNOME-libxml2-v2.15.4.tar.gz
+-- Extracting source /opt/vcpkg/downloads/GNOME-libxml2-v2.15.4.tar.gz
+-- Applying patch cxx-for-icu.diff
+-- Applying patch disable-xml2-config.diff
+-- Applying patch fix_cmakelist.patch
+-- Applying patch fix_ios_compilation.patch
+-- Using source at /opt/vcpkg/buildtrees/libxml2/src/v2.15.4-af70ac4ff8.clean
+-- Configuring x64-linux
+-- Building x64-linux-dbg
+-- Building x64-linux-rel
+-- Fixing pkgconfig file: /opt/vcpkg/packages/libxml2_x64-linux/lib/pkgconfig/libxml-2.0.pc
+-- Fixing pkgconfig file: /opt/vcpkg/packages/libxml2_x64-linux/debug/lib/pkgconfig/libxml-2.0.pc
+-- Installing: /opt/vcpkg/packages/libxml2_x64-linux/share/libxml2/copyright
+-- Performing post-build validation
+Starting submission of libxml2[core,iconv,zlib]:x64-linux@2.15.4 to 1 binary cache(s) in the background
+Elapsed time to handle libxml2:x64-linux: 7.2 s
+Completed submission of libiconv:x64-linux@1.19.1 to 1 binary cache(s) in 1.39 ms
+Installing 12/15 azure-storage-common-cpp:x64-linux@12.15.0...
+azure-storage-common-cpp:x64-linux@12.15.0 package ABI: fb2d6074dba868fed5890ae4fbd7ca26a64fc51c5bca8bde3712b11146deef51
+Building azure-storage-common-cpp:x64-linux@12.15.0...
+Downloading https://github.com/Azure/azure-sdk-for-cpp/archive/azure-storage-common_12.15.0.tar.gz -> Azure-azure-sdk-for-cpp-azure-storage-common_12.15.0.tar.gz
+Successfully downloaded Azure-azure-sdk-for-cpp-azure-storage-common_12.15.0.tar.gz
+-- Extracting source /opt/vcpkg/downloads/Azure-azure-sdk-for-cpp-azure-storage-common_12.15.0.tar.gz
+-- Using source at /opt/vcpkg/buildtrees/azure-storage-common-cpp/src/on_12.15.0-3a1d8813c3.clean
+-- Configuring x64-linux
+-- Building x64-linux-dbg
+-- Building x64-linux-rel
+-- Performing post-build validation
+Starting submission of azure-storage-common-cpp:x64-linux@12.15.0 to 1 binary cache(s) in the background
+Elapsed time to handle azure-storage-common-cpp:x64-linux: 5.7 s
+Completed submission of libxml2[core,iconv,zlib]:x64-linux@2.15.4 to 1 binary cache(s) in 321 ms
+Installing 13/15 flatcc:x64-linux@0.6.4...
+flatcc:x64-linux@0.6.4 package ABI: d598e5d90101b9926e0e922bcdefb7fbb06ade08d2945ad19b0ec61dee0556ad
+Building flatcc:x64-linux@0.6.4...
+Downloading https://github.com/dvidelabs/flatcc/archive/v0.6.4.tar.gz -> dvidelabs-flatcc-v0.6.4.tar.gz
+Successfully downloaded dvidelabs-flatcc-v0.6.4.tar.gz
+-- Extracting source /opt/vcpkg/downloads/dvidelabs-flatcc-v0.6.4.tar.gz
+-- Applying patch fix_install_dir.patch
+-- Using source at /opt/vcpkg/buildtrees/flatcc/src/v0.6.4-abab142edd.clean
+-- Configuring x64-linux
+-- Building x64-linux-dbg
+-- Building x64-linux-rel
+-- Installing: /opt/vcpkg/packages/flatcc_x64-linux/share/flatcc/copyright
+-- Performing post-build validation
+Starting submission of flatcc:x64-linux@0.6.4 to 1 binary cache(s) in the background
+Elapsed time to handle flatcc:x64-linux: 2.2 s
+Completed submission of azure-storage-common-cpp:x64-linux@12.15.0 to 1 binary cache(s) in 338 ms
+Installing 14/15 nanoarrow[core,ipc]:x64-linux@0.10.0...
+nanoarrow[core,ipc]:x64-linux@0.10.0 package ABI: 1b1f42cb00e3cb4f3d1c0b5c25354e792c93b3dccc383c56e7769a780ad8dbc6
+Building nanoarrow[core,ipc]:x64-linux@0.10.0...
+Downloading apache-arrow-nanoarrow-0.10.0.tar.gz, trying https://downloads.apache.org/arrow/apache-arrow-nanoarrow-0.10.0/apache-arrow-nanoarrow-0.10.0.tar.gz
+Successfully downloaded apache-arrow-nanoarrow-0.10.0.tar.gz
+-- Extracting source /opt/vcpkg/downloads/apache-arrow-nanoarrow-0.10.0.tar.gz
+-- Using source at /opt/vcpkg/buildtrees/nanoarrow/src/anoarrow-0-12ce1c51b5.clean
+-- Configuring x64-linux
+-- Building x64-linux-dbg
+-- Building x64-linux-rel
+-- Installing: /opt/vcpkg/packages/nanoarrow_x64-linux/share/nanoarrow/usage
+-- Performing post-build validation
+Starting submission of nanoarrow[core,ipc]:x64-linux@0.10.0 to 1 binary cache(s) in the background
+Elapsed time to handle nanoarrow:x64-linux: 2.8 s
+Completed submission of flatcc:x64-linux@0.6.4 to 1 binary cache(s) in 42.8 ms
+Installing 15/15 azure-storage-blobs-cpp:x64-linux@12.19.1...
+azure-storage-blobs-cpp:x64-linux@12.19.1 package ABI: 09850d5ad7fd6f166e0bf612db47febea1cdbece67e3d24b33767e81163bb15c
+Building azure-storage-blobs-cpp:x64-linux@12.19.1...
+Downloading https://github.com/Azure/azure-sdk-for-cpp/archive/azure-storage-blobs_12.19.1.tar.gz -> Azure-azure-sdk-for-cpp-azure-storage-blobs_12.19.1.tar.gz
+Successfully downloaded Azure-azure-sdk-for-cpp-azure-storage-blobs_12.19.1.tar.gz
+-- Extracting source /opt/vcpkg/downloads/Azure-azure-sdk-for-cpp-azure-storage-blobs_12.19.1.tar.gz
+-- Using source at /opt/vcpkg/buildtrees/azure-storage-blobs-cpp/src/bs_12.19.1-eeb770cf8e.clean
+-- Configuring x64-linux
+-- Building x64-linux-dbg
+-- Building x64-linux-rel
+-- Performing post-build validation
+Starting submission of azure-storage-blobs-cpp:x64-linux@12.19.1 to 1 binary cache(s) in the background
+Elapsed time to handle azure-storage-blobs-cpp:x64-linux: 16 s
+Total install time: 1.5 min
+Installed contents are licensed to you by owners. Microsoft is not responsible for, nor does it grant any licenses to, third-party packages.
+Some packages did not declare an SPDX license. Check the `copyright` file for each package for more information about their licensing.
+Packages installed in this vcpkg installation declare the following licenses:
+Apache-2.0
+BSD-3-Clause
+ISC
+MIT
+Zlib
+curl
+azure-identity-cpp provides CMake targets:
+
+  # this is heuristically generated, and may not be correct
+  find_package(azure-identity-cpp CONFIG REQUIRED)
+  target_link_libraries(main PRIVATE Azure::azure-identity)
+
+azure-storage-blobs-cpp provides CMake targets:
+
+  # this is heuristically generated, and may not be correct
+  find_package(azure-storage-blobs-cpp CONFIG REQUIRED)
+  target_link_libraries(main PRIVATE Azure::azure-storage-blobs)
+
+Completed submission of nanoarrow[core,ipc]:x64-linux@0.10.0 to 1 binary cache(s) in 109 ms
+Waiting for 1 remaining binary cache submissions...
+Completed submission of azure-storage-blobs-cpp:x64-linux@12.19.1 to 1 binary cache(s) in 1.1 s (1/1)
+All requested installations completed successfully in: 1.5 min
+azure-core-cpp:x64-linux                          1.16.5              Microsoft Azure Core SDK for C++
+azure-core-cpp[curl]:x64-linux                                        Libcurl HTTP transport implementation
+azure-core-cpp[http]:x64-linux                                        All HTTP transport implementations available on ...
+azure-identity-cpp:x64-linux                      1.13.3#1            Microsoft Azure Identity SDK for C++
+azure-storage-blobs-cpp:x64-linux                 12.19.1             Microsoft Azure Storage Blobs SDK for C++
+azure-storage-common-cpp:x64-linux                12.15.0             Microsoft Azure Common Storage SDK for C++
+[1/2] Building CXX object CMakeFiles/blobbench.dir/blobbench.cpp.o
+/opt/brdma/blobbench/blobbench.cpp: In function ‘double sys_busy_seconds()’:
+/opt/brdma/blobbench/blobbench.cpp:31:16: warning: ignoring return value of ‘int fscanf(FILE*, const char*, ...)’ declared with attribute ‘warn_unused_result’ [-Wunused-result]
+   31 |     std::fscanf(f, "cpu %llu %llu %llu %llu %llu %llu %llu %llu %llu %llu", &v[0], &v[1], &v[2], &v[3], &v[4], &v[5],
+      |     ~~~~~~~~~~~^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+   32 |                 &v[6], &v[7], &v[8], &v[9]);
+      |                 ~~~~~~~~~~~~~~~~~~~~~~~~~~~
+[2/2] Linking CXX executable blobbench
+-rwxr-xr-x 1 root root 12911448 Dec 20 09:32 /opt/brdma/blobbench/build/blobbench
+=== build_sdk done 2026-12-20T09:32:47+00:00

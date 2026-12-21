@@ -1,0 +1,15 @@
+# Azure Retail Prices API, queried 2026-12-20 17:51:31
+blob_hot_lrs_ops	Hot LRS Write Operations	0.05	10K	0.0	2021-06-08
+blob_hot_lrs_ops	Index Tags	0.039	10K/Month	0.0	2021-06-08
+blob_hot_lrs_ops	Hot LRS Data Stored	0.0184	1 GB/Month	0.0	2021-06-08
+blob_hot_lrs_ops	Hot LRS Data Stored	0.017664	1 GB/Month	51200.0	2021-06-08
+blob_hot_lrs_ops	Hot LRS Data Stored	0.016928	1 GB/Month	512000.0	2021-06-08
+blob_hot_lrs_ops	LRS List and Create Container Operations	0.05	10K	0.0	2021-06-08
+blob_hot_lrs_ops	Hot LRS Blob Inventory	0.003	1M	0.0	2024-11-01
+blob_hot_lrs_ops	All Other Operations	0.004	10K	0.0	2021-06-08
+blob_hot_lrs_ops	Hot Read Operations	0.004	10K	0.0	2021-06-08
+
+# Private Link (armRegionName=Global, queried 2026-12-20 17:51:42)
+private_link	Standard Data Processed - Ingress	0.01 USD/GB (first 1 PB)
+private_link	Standard Data Processed - Egress	0.01 USD/GB (first 1 PB)
+private_link	Standard Private Endpoint	0.01 USD/hour

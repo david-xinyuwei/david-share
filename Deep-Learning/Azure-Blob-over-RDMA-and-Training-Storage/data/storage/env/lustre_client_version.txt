@@ -1,0 +1,3 @@
+amlfs-lustre-client-2.17.0-28-gc7c975e:amd64 6.17.0-1022-azure
+kmod-lustre-client-6.17.0-1022-azure-2.17.0-28-gc7c975e 1
+lustre-client-2.17.0-28-gc7c975e 1

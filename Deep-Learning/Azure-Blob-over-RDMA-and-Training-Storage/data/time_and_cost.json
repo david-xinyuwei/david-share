@@ -1,0 +1,123 @@
+{
+ "setup": {
+  "vm1": {
+   "size": "Standard_D96ds_v6",
+   "vcpu": 96,
+   "memory_GiB": 384,
+   "outbound_limit_Gbps": 41,
+   "local_nvme_disks": 6,
+   "local_nvme_disk_GiB": 880
+  },
+  "vm2": {
+   "size": "Standard_E48ds_v6",
+   "vcpu": 48,
+   "memory_GB": 384,
+   "outbound_limit_Gbps": 24
+  },
+  "amlfs": {
+   "sku": "AMLFS-Durable-Premium-500",
+   "capacity_TiB": 12,
+   "MBps_per_TiB": 500,
+   "provisioned_GBps": 6.0
+  },
+  "data": {
+   "big_files": 256,
+   "big_file_GiB": 1,
+   "small_files": 50000,
+   "small_file_MiB": 1,
+   "checkpoint_files": 8,
+   "checkpoint_file_GiB": 20,
+   "checkpoint_GiB": 160,
+   "reader_threads": 64
+  },
+  "sdk_downloads": [
+   {
+    "object_MiB": 1,
+    "objects": 8192,
+    "threads": 64,
+    "concurrency": 1
+   },
+   {
+    "object_MiB": 5,
+    "objects": 1638,
+    "threads": 64,
+    "concurrency": 1
+   },
+   {
+    "object_MiB": 256,
+    "objects": 64,
+    "threads": 8,
+    "concurrency": 8
+   },
+   {
+    "object_MiB": 512,
+    "objects": 32,
+    "threads": 8,
+    "concurrency": 8
+   },
+   {
+    "object_MiB": 1024,
+    "objects": 16,
+    "threads": 8,
+    "concurrency": 8
+   },
+   {
+    "object_MiB": 4096,
+    "objects": 4,
+    "threads": 4,
+    "concurrency": 16
+   }
+  ],
+  "fio_version": 3.36,
+  "rdma_device": {
+   "max_qp_wr": 2048,
+   "active_mtu": 1024,
+   "max_srq": 0
+  }
+ },
+ "times_utc": {
+  "deployment": "2026-12-20T09:23:16.758836+00:00",
+  "amlfs_mounted": "2026-12-20T09:40:08+00:00",
+  "storage_tests_last": "2026-12-20T11:47:54+00:00",
+  "vm2_deployed": "2026-12-20T13:43:50.848698+00:00",
+  "rdma_tests_start": "2026-12-20T13:47:27+00:00",
+  "rdma_tests_end": "2026-12-20T13:57:27+00:00"
+ },
+ "stage_minutes": {
+  "deploy_to_vm_setup_start": 3.9,
+  "vm_setup": 1.0,
+  "kernel_6_17_and_amlfs_client": 2.4,
+  "cpp_sdk_build": 1.7,
+  "upload_to_blob_private_endpoint": 1.3,
+  "sdk_downloads_T5_3_runs": 2.0,
+  "T1_to_T4_3_runs": 40.4,
+  "cpu_breakdown": 2.5,
+  "rdma_tests": 10.0,
+  "vm2_ready_to_rdma_tests": 3.6,
+  "deploy_to_amlfs_mounted": 16.9,
+  "deploy_to_defender_active": 24.1
+ },
+ "rates": {
+  "D96ds_v6_usd_h": 6.354,
+  "E48ds_v6_usd_h": 4.174,
+  "E192is_v6_usd_h": 14.858,
+  "AMLFS_Premium_500_usd_GiB_h": 0.000608,
+  "private_link_usd_GB": 0.01,
+  "AMLFS_12TiB_usd_h": 7.471,
+  "vm_plus_amlfs_usd_h": 13.825
+ },
+ "cost_at_list_price": {
+  "window_hours": 4.57,
+  "vm_plus_amlfs_usd": 63.17,
+  "vm2_hours": 0.23,
+  "vm2_usd": 0.95,
+  "private_endpoint_GB": 4989,
+  "private_endpoint_usd": 49.89,
+  "total_usd": 114.01,
+  "storage_part_hours": 2.41,
+  "two_e192is_v6_usd_h": 29.72,
+  "pause_hours": 1.93,
+  "without_pause_hours": 2.64,
+  "without_pause_usd": 87.3
+ }
+}

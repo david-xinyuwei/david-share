@@ -1,0 +1,6 @@
+{"side":"blob_upload_big_azcopy","seconds":3.476,"GiB":256,"rc":1,"time":"2026-12-20T09:32:01+00:00"}
+{"side":"blob_upload_small_azcopy","seconds":2.306,"GiB":48.83,"rc":1,"time":"2026-12-20T09:32:03+00:00"}
+{"side":"blob_upload_big_azcopy","seconds":58.302,"GiB":256,"rc":0,"path":"private_endpoint","time":"2026-12-20T09:36:33+00:00"}
+{"side":"blob_upload_small_azcopy","seconds":18.356,"GiB":48.83,"rc":0,"path":"private_endpoint","time":"2026-12-20T09:36:51+00:00"}
+{"side":"amlfs_write_big_cp64","seconds":56.766,"GiB":256,"rc":0,"time":"2026-12-20T09:41:06+00:00"}
+{"side":"amlfs_write_small_cp100","seconds":13.804,"GiB":48.83,"rc":0,"time":"2026-12-20T09:41:20+00:00"}

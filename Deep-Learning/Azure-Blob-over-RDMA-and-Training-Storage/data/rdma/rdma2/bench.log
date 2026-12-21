@@ -1,0 +1,92 @@
+=== start 2026-12-20T13:47:27+00:00 dev vm1=roceP30832p0s0 vm2=roceP30832p0s0 kernel vm1=6.17.0-1022-azure vm2=6.17.0-1022-azure
+tcp1_r1 rc=0 secs=10.0 mde[vm1=active vm2=inactive]
+tcp8_r1 rc=0 secs=10.1 mde[vm1=active vm2=inactive]
+rdmaw1_r1 rc=1 secs=0.0 mde[vm1=active vm2=inactive]
+rdmaw8_r1 rc=1 secs=0.0 mde[vm1=active vm2=inactive]
+rdmas1_r1 rc=1 secs=0.0 mde[vm1=active vm2=inactive]
+lat_rdma8_r1 rc=0 secs=1.9 mde[vm1=active vm2=inactive]
+lat_rdma4k_r1 rc=0 secs=2.3 mde[vm1=active vm2=inactive]
+lat_tcp8_r1 rc=0 secs=10.0 mde[vm1=active vm2=inactive]
+lat_tcp4k_r1 rc=0 secs=10.0 mde[vm1=active vm2=inactive]
+tcp1_r2 rc=0 secs=10.0 mde[vm1=active vm2=inactive]
+tcp8_r2 rc=0 secs=10.1 mde[vm1=active vm2=inactive]
+rdmaw1_r2 rc=1 secs=0.0 mde[vm1=active vm2=inactive]
+rdmaw8_r2 rc=1 secs=0.0 mde[vm1=active vm2=inactive]
+rdmas1_r2 rc=1 secs=0.0 mde[vm1=active vm2=inactive]
+lat_rdma8_r2 rc=0 secs=2.0 mde[vm1=active vm2=inactive]
+lat_rdma4k_r2 rc=0 secs=2.4 mde[vm1=active vm2=inactive]
+lat_tcp8_r2 rc=0 secs=10.0 mde[vm1=active vm2=inactive]
+lat_tcp4k_r2 rc=0 secs=10.0 mde[vm1=active vm2=inactive]
+tcp1_r3 rc=0 secs=10.0 mde[vm1=active vm2=inactive]
+tcp8_r3 rc=0 secs=10.1 mde[vm1=active vm2=inactive]
+rdmaw1_r3 rc=1 secs=0.0 mde[vm1=active vm2=inactive]
+rdmaw8_r3 rc=1 secs=0.0 mde[vm1=active vm2=inactive]
+rdmas1_r3 rc=1 secs=0.0 mde[vm1=active vm2=inactive]
+lat_rdma8_r3 rc=0 secs=1.9 mde[vm1=active vm2=inactive]
+lat_rdma4k_r3 rc=0 secs=2.3 mde[vm1=active vm2=inactive]
+lat_tcp8_r3 rc=0 secs=10.0 mde[vm1=active vm2=inactive]
+lat_tcp4k_r3 rc=0 secs=10.0 mde[vm1=active vm2=inactive]
+=== socket tests done 2026-12-20T13:51:37+00:00
+tee: /etc/exports.d/brdma.exports: No such file or directory
+nfsd portlist: rdma 20049 rdma 20049 tcp 2049 tcp 2049 
+modprobe: FATAL: Module rpcrdma not found in directory /lib/modules/6.17.0-1022-azure
+mount.nfs: an incorrect mount option was specified for /mnt/nfsr
+mount_rdma_rc=32
+mount.nfs: access denied by server while mounting 10.81.1.4:/mnt/nvme/nfsexp
+mount_tcp_rc=32
+[    5.544138] systemd[1]: Hostname set to <vm-brdma2>.
+nfs_r_r1 SKIPPED (not mounted)
+nfs_t_r1 SKIPPED (not mounted)
+nfs_r_r2 SKIPPED (not mounted)
+nfs_t_r2 SKIPPED (not mounted)
+nfs_r_r3 SKIPPED (not mounted)
+nfs_t_r3 SKIPPED (not mounted)
+=== done 2026-12-20T13:51:53+00:00
+=== v2 start 2026-12-20T13:52:32+00:00
+rdmaw1_r1 rc=1 secs=0.0 mde[vm1=active vm2=inactive]
+rdmaw8_r1 rc=1 secs=0.0 mde[vm1=active vm2=inactive]
+rdmas1_r1 rc=1 secs=0.0 mde[vm1=active vm2=inactive]
+rdmaw1_r2 rc=1 secs=0.0 mde[vm1=active vm2=inactive]
+rdmaw8_r2 rc=1 secs=0.0 mde[vm1=active vm2=inactive]
+rdmas1_r2 rc=1 secs=0.0 mde[vm1=active vm2=inactive]
+rdmaw1_r3 rc=1 secs=0.0 mde[vm1=active vm2=inactive]
+rdmaw8_r3 rc=1 secs=0.0 mde[vm1=active vm2=inactive]
+rdmas1_r3 rc=1 secs=0.0 mde[vm1=active vm2=inactive]
+=== v2 rdma done 2026-12-20T13:53:15+00:00
+exportfs: /etc/exports.d/brdma.exports [1]: Neither 'subtree_check' or 'no_subtree_check' specified for export "10.81.1.0/24:/mnt/nvme/nfsexp".
+  Assuming default behaviour ('no_subtree_check').
+  NOTE: this default has changed since nfs-utils version 1.0.x
+
+/mnt/nvme/nfsexp
+		10.81.1.0/24(async,wdelay,hide,no_subtree_check,sec=sys,rw,insecure,no_root_squash,no_all_squash)
+nfsd portlist: rdma 20049 rdma 20049 tcp 2049 tcp 2049 
+extra_rc=0
+modprobe_rc=0
+mount.nfs: an incorrect mount option was specified for /mnt/nfsr
+mount_rdma_rc=32
+mount_tcp_rc=0
+TARGET    OPTIONS
+/mnt/nfst rw,relatime,vers=4.2,rsize=1048576,wsize=1048576,namlen=255,hard,fatal_neterrors=none,proto=tcp,nconnect=16,timeo=600,retrans=2,sec=sys,clientaddr=10.81.1.6,loc
+[    5.544138] systemd[1]: Hostname set to <vm-brdma2>.
+[  428.077713] RPC: Registered rdma transport module.
+[  428.077717] RPC: Registered rdma backchannel transport module.
+[  428.118364] rpcrdma: 'frwr' mode is not supported by device roceP30832p0s0
+nfs_r_r1 SKIPPED (not mounted)
+nfs_t_r1 rc=0 secs=20.8 mde[vm1=active vm2=inactive]
+nfs_r_r2 SKIPPED (not mounted)
+nfs_t_r2 rc=0 secs=20.6 mde[vm1=active vm2=inactive]
+nfs_r_r3 SKIPPED (not mounted)
+nfs_t_r3 rc=0 secs=20.6 mde[vm1=active vm2=inactive]
+=== v2 done 2026-12-20T13:54:39+00:00
+=== v3 start 2026-12-20T13:55:03+00:00
+rdmaw1_r1 rc=0 secs=11.3 mde[vm1=active vm2=inactive]
+rdmaw8_r1 rc=0 secs=11.8 mde[vm1=active vm2=inactive]
+rdmas1_r1 rc=0 secs=10.3 mde[vm1=active vm2=inactive]
+rdmaw1_r2 rc=0 secs=11.3 mde[vm1=active vm2=inactive]
+rdmaw8_r2 rc=0 secs=11.8 mde[vm1=active vm2=inactive]
+rdmas1_r2 rc=0 secs=10.3 mde[vm1=active vm2=inactive]
+rdmaw1_r3 rc=0 secs=11.3 mde[vm1=active vm2=inactive]
+rdmaw8_r3 rc=0 secs=11.8 mde[vm1=active vm2=inactive]
+rdmas1_r3 rc=0 secs=10.3 mde[vm1=active vm2=inactive]
+=== v3 rdma done 2026-12-20T13:57:27+00:00
+=== v3 done 2026-12-20T13:57:27+00:00

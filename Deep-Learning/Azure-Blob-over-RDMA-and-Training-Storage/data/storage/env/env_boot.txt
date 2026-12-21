@@ -1,0 +1,64 @@
+## uname
+Linux vm-brdma 7.0.0-1020-azure #21~24.04.2-Ubuntu SMP PREEMPT Tue Nov 10 01:36:36 UTC 2026 x86_64 x86_64 x86_64 GNU/Linux
+## os-release
+PRETTY_NAME="Ubuntu 24.04.5 LTS"
+NAME="Ubuntu"
+VERSION_ID="24.04"
+VERSION="24.04.5 LTS (Noble Numbat)"
+VERSION_CODENAME=noble
+ID=ubuntu
+ID_LIKE=debian
+HOME_URL="https://www.ubuntu.com/"
+SUPPORT_URL="https://help.ubuntu.com/"
+BUG_REPORT_URL="https://bugs.launchpad.net/ubuntu/"
+PRIVACY_POLICY_URL="https://www.ubuntu.com/legal/terms-and-policies/privacy-policy"
+UBUNTU_CODENAME=noble
+LOGO=ubuntu-logo
+## lscpu
+CPU(s):                                  96
+Model name:                              INTEL(R) XEON(R) PLATINUM 8573C
+BIOS Model name:                         INTEL(R) XEON(R) PLATINUM 8573C None CPU @ 2.3GHz
+Thread(s) per core:                      2
+Socket(s):                               1
+CPU(s) scaling MHz:                      59%
+NUMA node(s):                            2
+## mem
+               total        used        free      shared  buff/cache   available
+Mem:             377           3         375           0           0         373
+Swap:              0           0           0
+## lsblk
+NAME          SIZE MODEL                         TYPE MOUNTPOINT
+sr0           634K Virtual DVD-ROM               rom  
+nvme2n1       880G Microsoft NVMe Direct Disk v2 disk 
+nvme1n1       880G Microsoft NVMe Direct Disk v2 disk 
+nvme3n1       880G Microsoft NVMe Direct Disk v2 disk 
+nvme5n1       880G Microsoft NVMe Direct Disk v2 disk 
+nvme0n1       128G MSFT NVMe Accelerator v1.0    disk 
+├─nvme0n1p1   127G                               part /
+├─nvme0n1p14    4M                               part 
+├─nvme0n1p15  106M                               part /boot/efi
+└─nvme0n1p16  913M                               part /boot
+nvme4n1       880G Microsoft NVMe Direct Disk v2 disk 
+nvme6n1       880G Microsoft NVMe Direct Disk v2 disk 
+## nic
+lo               UNKNOWN        127.0.0.1/8 ::1/128 
+eth0             UP             10.81.1.4/24 metric 100 fe80::72a8:a5ff:fe52:6723/64 
+enP30832s1       UP             
+driver: hv_netvsc
+version: 7.0.0-1020-azure
+firmware-version: N/A
+expansion-rom-version: 
+bus-info: f8615163-0000-1000-2000-70a8a55
+supports-statistics: yes
+supports-test: no
+supports-eeprom-access: no
+supports-register-dump: yes
+supports-priv-flags: no
+## lsmod mana
+mana_ib                86016  0
+ib_uverbs             204800  1 mana_ib
+ib_core               544768  2 mana_ib,ib_uverbs
+## /sys/class/infiniband
+total 0
+lrwxrwxrwx 1 root root 0 Dec 20 09:27 mana_0 -> ../../devices/LNXSYSTM:00/LNXSYBUS:00/ACPI0004:00/MSFT1000:00/00000001-7870-47b5-b203-907d12ca697e/pci7870:00/7870:00:00.0/infiniband/mana_0
+lrwxrwxrwx 1 root root 0 Dec 20 09:27 manae_0 -> ../../devices/LNXSYSTM:00/LNXSYBUS:00/ACPI0004:00/MSFT1000:00/00000001-7870-47b5-b203-907d12ca697e/pci7870:00/7870:00:00.0/infiniband/manae_0

@@ -1,0 +1,4 @@
+$ azcopy copy '/mnt/nvme/ckpt/r3' 'https://<storage-account>.blob.core.windows.net/ckpt/nvme_r3' --recursive --log-level=ERROR --output-level=quiet
+# rc=0 wall_s=36.703
+
+# stderr

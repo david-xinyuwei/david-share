@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<title>Test setup</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { width: 1600px; height: 800px; background: #fff; font-family: "Segoe UI", "Microsoft YaHei", sans-serif; color: #1b1b1b; position: relative; overflow: hidden; }
+  .title { position: absolute; left: 24px; top: 14px; width: 1552px; height: 40px; font-size: 24px; font-weight: 600; }
+  .frame { position: absolute; border: 2px solid #0078d4; border-radius: 6px; }
+  .frame.sub { border: 1.5px dashed #50a0e0; }
+  .lbl { position: absolute; font-size: 15px; color: #0b5ea8; font-weight: 600; background: #fff; padding: 0 6px; }
+  .lbl img { width: 22px; height: 22px; vertical-align: -5px; margin-right: 5px; }
+  .card { position: absolute; border: 1.5px solid #8a8886; border-radius: 6px; background: #fafafa; padding: 10px 12px; }
+  .head { font-size: 17px; font-weight: 600; height: 30px; white-space: nowrap; overflow: hidden; }
+  .head img { width: 28px; height: 28px; vertical-align: -7px; margin-right: 6px; }
+  .pts { font-size: 14px; line-height: 20px; overflow: hidden; }
+  .pts div { white-space: nowrap; }
+  .card.off { border-style: dashed; background: #fff; color: #605e5c; }
+  .tag { display: inline-block; font-size: 12px; font-weight: 600; color: #fff; background: #0078d4; border-radius: 9px; padding: 0 8px; margin-left: 6px; vertical-align: 2px; }
+  .tag.warn { background: #c43e1c; }
+  svg { position: absolute; left: 0; top: 0; }
+  .arrow { position: absolute; font-size: 13.5px; line-height: 18px; color: #323130; background: #fff; padding: 1px 6px; border-radius: 4px; }
+  .arrow span { white-space: nowrap; }
+  .foot { position: absolute; left: 24px; top: 762px; width: 1552px; height: 26px; font-size: 14px; color: #605e5c; }
+</style>
+</head>
+<body>
+<div class="title" data-k="title"></div>
+
+<div class="card" style="left:24px; top:110px; width:250px; height:118px;">
+  <div class="head" data-k="you"></div>
+  <div class="pts"><div data-k="you1"></div><div data-k="you2"></div><div data-k="you3"></div></div>
+</div>
+
+<div class="frame" style="left:300px; top:70px; width:1000px; height:670px;"></div>
+<div class="lbl" style="left:318px; top:58px;"><img src="icons/10061-icon-service-Virtual-Networks.svg"><span data-k="vnet"></span></div>
+<div class="frame sub" style="left:320px; top:100px; width:960px; height:400px;"></div>
+<div class="lbl" style="left:336px; top:90px;"><span data-k="snetvm"></span></div>
+<div class="frame sub" style="left:320px; top:530px; width:520px; height:190px;"></div>
+<div class="lbl" style="left:336px; top:520px;"><span data-k="snetaml"></span></div>
+
+<div class="card" style="left:340px; top:125px; width:470px; height:300px;">
+  <div class="head"><img src="icons/10021-icon-service-Virtual-Machine.svg"><span data-k="vm1"></span></div>
+  <div class="pts">
+    <div data-k="vm1a"></div><div data-k="vm1b"></div><div data-k="vm1c"></div><div data-k="vm1d"></div>
+    <div data-k="vm1e"></div><div data-k="vm1f"></div><div data-k="vm1g"></div><div data-k="vm1h"></div>
+  </div>
+  <div class="pts" style="margin-top:8px; color:#c43e1c;"><img src="icons/10241-icon-service-Microsoft-Defender-for-Cloud.svg" style="width:20px;height:20px;vertical-align:-5px;margin-right:5px;"><span data-k="mde"></span></div>
+</div>
+
+<div class="card" style="left:960px; top:125px; width:305px; height:150px;">
+  <div class="head"><img src="icons/10021-icon-service-Virtual-Machine.svg"><span data-k="vm2"></span></div>
+  <div class="pts"><div data-k="vm2a"></div><div data-k="vm2b"></div><div data-k="vm2c"></div><div data-k="vm2d"></div></div>
+</div>
+
+<div class="card" style="left:960px; top:330px; width:305px; height:100px;">
+  <div class="head"><img src="icons/02579-icon-service-Private-Endpoints.svg"><span data-k="pe"></span></div>
+  <div class="pts"><div data-k="pea"></div><div data-k="peb"></div></div>
+</div>
+
+<div class="card" style="left:340px; top:555px; width:480px; height:145px;">
+  <div class="head"><span data-k="aml"></span></div>
+  <div class="pts"><div data-k="amla"></div><div data-k="amlb"></div><div data-k="amlc"></div><div data-k="amld"></div></div>
+</div>
+
+<div class="card" style="left:1340px; top:300px; width:240px; height:160px;">
+  <div class="head"><img src="icons/10086-icon-service-Storage-Accounts.svg"><span data-k="sa"></span></div>
+  <div class="pts"><div data-k="saa"></div><div data-k="sab"></div><div data-k="sac"></div><div data-k="sad"></div></div>
+</div>
+
+<div class="card off" style="left:1340px; top:530px; width:240px; height:120px;">
+  <div class="head"><span data-k="brdma"></span><span class="tag warn" data-k="nottested"></span></div>
+  <div class="pts"><div data-k="brdmaa"></div><div data-k="brdmab"></div><div data-k="brdmac"></div></div>
+</div>
+
+<svg width="1600" height="800">
+  <defs>
+    <marker id="a" markerWidth="10" markerHeight="10" refX="9" refY="5" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#0078d4"/></marker>
+    <marker id="b" markerWidth="10" markerHeight="10" refX="9" refY="5" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#107c10"/></marker>
+    <marker id="c" markerWidth="10" markerHeight="10" refX="9" refY="5" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#8764b8"/></marker>
+  </defs>
+  <line x1="274" y1="170" x2="336" y2="170" stroke="#605e5c" stroke-width="2" marker-end="url(#a)"/>
+  <line x1="560" y1="425" x2="560" y2="551" stroke="#107c10" stroke-width="3" marker-end="url(#b)"/>
+  <line x1="810" y1="380" x2="956" y2="380" stroke="#0078d4" stroke-width="3" marker-end="url(#a)"/>
+  <line x1="1265" y1="380" x2="1336" y2="380" stroke="#0078d4" stroke-width="3" marker-end="url(#a)"/>
+  <line x1="810" y1="200" x2="956" y2="200" stroke="#8764b8" stroke-width="3" marker-end="url(#c)"/>
+  <line x1="956" y1="230" x2="814" y2="230" stroke="#8764b8" stroke-width="3" marker-end="url(#c)"/>
+</svg>
+
+<div class="arrow" style="left:572px; top:462px; width:260px;"><span data-k="ar_aml"></span></div>
+<div class="arrow" style="left:814px; top:388px; width:140px; text-align:center;"><span data-k="ar_https1"></span><br><span data-k="ar_https2"></span><br><span data-k="ar_https3"></span></div>
+<div class="arrow" style="left:814px; top:238px; width:140px; text-align:center;"><span data-k="ar_rdma1"></span><br><span data-k="ar_rdma2"></span><br><span data-k="ar_rdma3"></span></div>
+<div class="arrow" style="left:1267px; top:388px; width:70px; text-align:center; font-size:12.5px;"><span data-k="ar_pl"></span></div>
+
+<div class="foot" data-k="foot"></div>
+
+<script>
+const T = {
+ en: {
+  title: "Test setup: Sweden Central, availability zone 1, 20 December 2026",
+  you: "Your machine", you1: "Azure CLI, ssh, scp", you2: "SSH on port 33901, only", you3: "from sshSourceCidr",
+  vnet: "vnet-brdma 10.81.0.0/16", snetvm: "snet-vm 10.81.1.0/24", snetaml: "snet-amlfs 10.81.2.0/24",
+  vm1: "vm-brdma · Standard_D96ds_v6", vm1a: "96 vCPU, 384 GiB; network limit 41 Gb/s outbound",
+  vm1b: "local NVMe: 6 × 880 GiB in RAID 0", vm1c: "Ubuntu 24.04, kernel 6.17.0-1022-azure",
+  vm1d: "NIC: Accelerated Networking + Guest RDMA (MANA)", vm1e: "reader.py (64 threads) and fio read and write",
+  vm1f: "BlobFuse2 2.5.6, azcopy 10.34.4", vm1g: "Azure C++ SDK azure-storage-blobs-cpp 12.19.1",
+  vm1h: "Lustre client 2.17.0-28 for kernel 6.17",
+  mde: "Defender for Endpoint active from 09:47:24 UTC",
+  vm2: "vm-brdma2", vm2a: "Standard_E48ds_v6: 48 vCPU", vm2b: "network limit 24 Gb/s outbound",
+  vm2c: "NIC: Guest RDMA (MANA), kernel 6.17", vm2d: "result 6 only, no public IP",
+  pe: "Private endpoint", pea: "pe-brdma-blob, 10.81.1.5", peb: "privatelink.blob.core.windows.net",
+  aml: "Azure Managed Lustre", amla: "AMLFS-Durable-Premium-500, 12 TiB", amlb: "6 GB/s provisioned (500 MB/s per TiB)",
+  amlc: "zone 1, mounted at /mnt/amlfs", amld: "results 2 to 4: the reference",
+  sa: "Storage account", saa: "StorageV2, Standard LRS, Hot", sab: "public network access off", sac: "(set by a policy)", sad: "containers data, ckpt, sdk",
+  brdma: "Blob over RDMA", nottested: "not tested", brdmaa: "preview, access by request", brdmab: "no public client yet", brdmac: "result 1",
+  ar_aml: "Lustre over TCP: results 2 to 4", ar_https1: "HTTPS: BlobFuse2,", ar_https2: "azcopy, C++ SDK", ar_https3: "results 2 to 5",
+  ar_rdma1: "RDMA and TCP", ar_rdma2: "on one NIC", ar_rdma3: "result 6", ar_pl: "Private Link",
+  foot: "Original explanatory diagram. Icons: Microsoft Azure architecture icons V25, unmodified. V25 has no Azure Managed Lustre icon. Private IP addresses as assigned during the test."
+ },
+ zh: {
+  title: "测试环境：Sweden Central，可用区 1，2026 年 12 月 20 日",
+  you: "你的电脑", you1: "Azure CLI、ssh、scp", you2: "SSH 端口 33901，只放行", you3: "sshSourceCidr",
+  vnet: "vnet-brdma 10.81.0.0/16", snetvm: "snet-vm 10.81.1.0/24", snetaml: "snet-amlfs 10.81.2.0/24",
+  vm1: "vm-brdma · Standard_D96ds_v6", vm1a: "96 vCPU、384 GiB；出站网络上限 41 Gb/s",
+  vm1b: "本地 NVMe：6 × 880 GiB 组 RAID 0", vm1c: "Ubuntu 24.04，内核 6.17.0-1022-azure",
+  vm1d: "网卡：加速网络 + Guest RDMA（MANA）", vm1e: "reader.py（64 线程）与 fio 读写",
+  vm1f: "BlobFuse2 2.5.6、azcopy 10.34.4", vm1g: "Azure C++ SDK azure-storage-blobs-cpp 12.19.1",
+  vm1h: "Lustre 客户端 2.17.0-28（内核 6.17 版）",
+  mde: "Defender for Endpoint 从 09:47:24 UTC 起生效",
+  vm2: "vm-brdma2", vm2a: "Standard_E48ds_v6：48 vCPU", vm2b: "出站网络上限 24 Gb/s",
+  vm2c: "网卡：Guest RDMA（MANA），内核 6.17", vm2d: "只用于结果 6，无公网 IP",
+  pe: "专用终结点", pea: "pe-brdma-blob，10.81.1.5", peb: "privatelink.blob.core.windows.net",
+  aml: "Azure Managed Lustre", amla: "AMLFS-Durable-Premium-500，12 TiB", amlb: "预配 6 GB/s（每 TiB 500 MB/s）",
+  amlc: "可用区 1，挂载在 /mnt/amlfs", amld: "结果 2–4 的对照基准",
+  sa: "存储账户", saa: "StorageV2，Standard LRS，Hot", sab: "公网访问已关闭", sac: "（由策略关闭）", sad: "容器 data、ckpt、sdk",
+  brdma: "Blob over RDMA", nottested: "未测", brdmaa: "预览，需申请资格", brdmab: "尚无公开客户端", brdmac: "结果 1",
+  ar_aml: "Lustre（走 TCP）：结果 2–4", ar_https1: "HTTPS：BlobFuse2、", ar_https2: "azcopy、C++ SDK", ar_https3: "结果 2–5",
+  ar_rdma1: "RDMA 与 TCP", ar_rdma2: "走同一块网卡", ar_rdma3: "结果 6", ar_pl: "Private Link",
+  foot: "原创说明图。图标：Microsoft Azure 架构图标 V25，未修改；V25 没有 Azure Managed Lustre 图标。私有 IP 地址为测试时实际分配的地址。"
+ }
+};
+const lang = new URLSearchParams(location.search).get("lang") || "en";
+document.documentElement.lang = lang === "zh" ? "zh-CN" : "en";
+document.querySelectorAll("[data-k]").forEach(e => { e.textContent = T[lang][e.dataset.k]; });
+</script>
+</body>
+</html>

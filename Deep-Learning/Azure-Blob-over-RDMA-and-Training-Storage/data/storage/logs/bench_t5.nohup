@@ -1,0 +1,19 @@
+{"test": "T5_sdk_download", "target": "cpp_sdk_1MiB", "run": 1, "rc": 0, "seconds": 4.877, "GBps": 1.831, "files_per_s": 1746.3, "net_core_s_per_GiB": 1.2417, "errors": 0}
+{"test": "T5_sdk_download", "target": "cpp_sdk_5MiB", "run": 1, "rc": 0, "seconds": 2.332, "GBps": 3.987, "files_per_s": 760.4, "net_core_s_per_GiB": 1.6041, "errors": 0}
+{"test": "T5_sdk_download", "target": "cpp_sdk_256MiB", "run": 1, "rc": 0, "seconds": 4.652, "GBps": 3.827, "files_per_s": 14.3, "net_core_s_per_GiB": 1.7081, "errors": 0}
+{"test": "T5_sdk_download", "target": "cpp_sdk_512MiB", "run": 1, "rc": 0, "seconds": 3.912, "GBps": 4.581, "files_per_s": 8.5, "net_core_s_per_GiB": 1.7619, "errors": 0}
+{"test": "T5_sdk_download", "target": "cpp_sdk_1024MiB", "run": 1, "rc": 0, "seconds": 3.841, "GBps": 4.685, "files_per_s": 4.4, "net_core_s_per_GiB": 1.9087, "errors": 0}
+{"test": "T5_sdk_download", "target": "cpp_sdk_4096MiB", "run": 1, "rc": 0, "seconds": 4.047, "GBps": 4.512, "files_per_s": 1.1, "net_core_s_per_GiB": 1.8644, "errors": 0}
+{"test": "T5_sdk_download", "target": "cpp_sdk_1MiB", "run": 2, "rc": 0, "seconds": 4.625, "GBps": 1.922, "files_per_s": 1832.7, "net_core_s_per_GiB": 1.2486, "errors": 0}
+{"test": "T5_sdk_download", "target": "cpp_sdk_5MiB", "run": 2, "rc": 0, "seconds": 2.286, "GBps": 4.068, "files_per_s": 775.9, "net_core_s_per_GiB": 1.6144, "errors": 0}
+{"test": "T5_sdk_download", "target": "cpp_sdk_256MiB", "run": 2, "rc": 0, "seconds": 4.499, "GBps": 3.987, "files_per_s": 14.9, "net_core_s_per_GiB": 1.7309, "errors": 0}
+{"test": "T5_sdk_download", "target": "cpp_sdk_512MiB", "run": 2, "rc": 0, "seconds": 3.974, "GBps": 4.499, "files_per_s": 8.4, "net_core_s_per_GiB": 1.7898, "errors": 0}
+{"test": "T5_sdk_download", "target": "cpp_sdk_1024MiB", "run": 2, "rc": 0, "seconds": 3.773, "GBps": 4.779, "files_per_s": 4.5, "net_core_s_per_GiB": 1.8194, "errors": 0}
+{"test": "T5_sdk_download", "target": "cpp_sdk_4096MiB", "run": 2, "rc": 0, "seconds": 4.196, "GBps": 4.356, "files_per_s": 1.0, "net_core_s_per_GiB": 1.9181, "errors": 0}
+{"test": "T5_sdk_download", "target": "cpp_sdk_1MiB", "run": 3, "rc": 0, "seconds": 4.419, "GBps": 2.023, "files_per_s": 1928.9, "net_core_s_per_GiB": 1.2157, "errors": 0}
+{"test": "T5_sdk_download", "target": "cpp_sdk_5MiB", "run": 3, "rc": 0, "seconds": 2.298, "GBps": 4.004, "files_per_s": 763.6, "net_core_s_per_GiB": 1.5841, "errors": 0}
+{"test": "T5_sdk_download", "target": "cpp_sdk_256MiB", "run": 3, "rc": 0, "seconds": 4.633, "GBps": 3.908, "files_per_s": 14.6, "net_core_s_per_GiB": 1.7384, "errors": 0}
+{"test": "T5_sdk_download", "target": "cpp_sdk_512MiB", "run": 3, "rc": 0, "seconds": 4.031, "GBps": 4.468, "files_per_s": 8.3, "net_core_s_per_GiB": 1.7688, "errors": 0}
+{"test": "T5_sdk_download", "target": "cpp_sdk_1024MiB", "run": 3, "rc": 0, "seconds": 3.836, "GBps": 4.766, "files_per_s": 4.4, "net_core_s_per_GiB": 1.8119, "errors": 0}
+{"test": "T5_sdk_download", "target": "cpp_sdk_4096MiB", "run": 3, "rc": 0, "seconds": 3.975, "GBps": 4.525, "files_per_s": 1.1, "net_core_s_per_GiB": 1.9288, "errors": 0}
+BENCH_DONE 2026-12-20T09:39:47+00:00

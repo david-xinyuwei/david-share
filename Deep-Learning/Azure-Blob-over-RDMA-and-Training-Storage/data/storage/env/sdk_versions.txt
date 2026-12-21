@@ -1,0 +1,6 @@
+azure-core-cpp:x64-linux                          1.16.5              Microsoft Azure Core SDK for C++
+azure-core-cpp[curl]:x64-linux                                        Libcurl HTTP transport implementation
+azure-core-cpp[http]:x64-linux                                        All HTTP transport implementations available on ...
+azure-identity-cpp:x64-linux                      1.13.3#1            Microsoft Azure Identity SDK for C++
+azure-storage-blobs-cpp:x64-linux                 12.19.1             Microsoft Azure Storage Blobs SDK for C++
+azure-storage-common-cpp:x64-linux                12.15.0             Microsoft Azure Common Storage SDK for C++

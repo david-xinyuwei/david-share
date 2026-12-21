@@ -1,0 +1,48 @@
+## roceP30832p0s0
+	transport:			InfiniBand (0)
+	vendor_id:			0x1414
+	vendor_part_id:			3
+	max_mr_size:			0xffffffffffffffff
+	max_qp:				23296
+	max_qp_wr:			2048
+	device_cap_flags:		0x00001000
+	max_cq:				93184
+	max_mr:				368640
+	max_pd:				368640
+	max_qp_rd_atom:			64
+	atomic_cap:			ATOMIC_NONE (0)
+	max_mcast_grp:			0
+	max_mcast_qp_attach:		0
+	max_srq:			0
+	device_cap_flags_ex:		0x1000
+			max_mtu:		4096 (5)
+			active_mtu:		1024 (3)
+			link_layer:		Ethernet
+			max_msg_sz:		0x0
+			GID[  0]:		fe80::72a8:a5ff:fe52:6723, RoCE v2
+			GID[  1]:		::ffff:10.81.1.4, RoCE v2
+## rdmaP30832p0s0
+	transport:			InfiniBand (0)
+	vendor_id:			0x1414
+	vendor_part_id:			2
+	max_mr_size:			0xffffffffffffffff
+	max_qp:				93184
+	max_qp_wr:			2048
+	device_cap_flags:		0x00001000
+	max_cq:				93184
+	max_mr:				368640
+	max_pd:				24576
+	max_qp_rd_atom:			0
+	atomic_cap:			ATOMIC_NONE (0)
+	max_mcast_grp:			0
+	max_mcast_qp_attach:		0
+	max_srq:			0
+	device_cap_flags_ex:		0x1000
+			max_mtu:		4096 (5)
+			active_mtu:		1024 (3)
+			link_layer:		Ethernet
+			max_msg_sz:		0x0
+## mana_ib
+filename:       /lib/modules/6.17.0-1022-azure/kernel/drivers/infiniband/hw/mana/mana_ib.ko.zst
+description:    Microsoft Azure Network Adapter IB driver
+vermagic:       6.17.0-1022-azure SMP mod_unload modversions 

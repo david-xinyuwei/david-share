@@ -1,0 +1,19 @@
+## running kernel 7.0.0-1020-azure
+## amlfs-lustre-client-2.16.1-14-gbc76088
+  (no build for 7.0.0-1020-azure)
+## amlfs-lustre-client-2.17.0-24-gf517bc4
+  (no build for 7.0.0-1020-azure)
+## amlfs-lustre-client-2.17.0-28-gc7c975e
+  (no build for 7.0.0-1020-azure)
+## amlfs-lustre-client-dkms-2.16.1-22-g584eedc
+  (no build for 7.0.0-1020-azure)
+## amlfs-lustre-client-dkms-2.17.0-19-gbb5310f
+  (no build for 7.0.0-1020-azure)
+## amlfs-lustre-client-dkms-2.17.0-22-gcc77e37
+  (no build for 7.0.0-1020-azure)
+## amlfs-lustre-client-dkms-2.17.0-24-gf517bc4
+  (no build for 7.0.0-1020-azure)
+## amlfs-lustre-client-dkms-2.17.0-28-gc7c975e
+  (no build for 7.0.0-1020-azure)
+## kernels available for all clients (last 15 of first pkg)
+1

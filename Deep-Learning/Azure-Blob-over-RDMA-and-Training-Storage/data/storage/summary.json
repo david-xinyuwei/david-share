@@ -1,0 +1,1725 @@
+{
+ "run": {
+  "region": "swedencentral",
+  "date": "2026-12-20",
+  "defender_active_utc": "2026-12-20T09:47:24+00:00",
+  "records": 61,
+  "failed_or_error_runs": 0
+ },
+ "summary": {
+  "T1_big_seq_read|amlfs": {
+   "seconds": {
+    "median": 48.488,
+    "min": 48.483,
+    "max": 48.51,
+    "n": 3
+   },
+   "GBps": {
+    "median": 5.68,
+    "min": 5.678,
+    "max": 5.681,
+    "n": 3
+   },
+   "files_per_s": {
+    "median": 5.3,
+    "min": 5.3,
+    "max": 5.3,
+    "n": 3
+   },
+   "net_core_s_per_GiB": {
+    "median": 1.341,
+    "min": 1.341,
+    "max": 1.345,
+    "n": 3
+   },
+   "proc_core_s_per_GiB": null,
+   "GiB": 256,
+   "runs": [
+    1,
+    2,
+    3
+   ]
+  },
+  "T1_big_seq_read|amlfs@defender_off": {
+   "seconds": {
+    "median": 48.51,
+    "min": 48.51,
+    "max": 48.51,
+    "n": 1
+   },
+   "GBps": {
+    "median": 5.678,
+    "min": 5.678,
+    "max": 5.678,
+    "n": 1
+   },
+   "files_per_s": {
+    "median": 5.3,
+    "min": 5.3,
+    "max": 5.3,
+    "n": 1
+   },
+   "net_core_s_per_GiB": {
+    "median": 1.345,
+    "min": 1.345,
+    "max": 1.345,
+    "n": 1
+   },
+   "proc_core_s_per_GiB": null,
+   "GiB": 256,
+   "runs": [
+    1
+   ]
+  },
+  "T1_big_seq_read|amlfs@defender_on": {
+   "seconds": {
+    "median": 48.486,
+    "min": 48.483,
+    "max": 48.488,
+    "n": 2
+   },
+   "GBps": {
+    "median": 5.681,
+    "min": 5.68,
+    "max": 5.681,
+    "n": 2
+   },
+   "files_per_s": {
+    "median": 5.3,
+    "min": 5.3,
+    "max": 5.3,
+    "n": 2
+   },
+   "net_core_s_per_GiB": {
+    "median": 1.341,
+    "min": 1.341,
+    "max": 1.341,
+    "n": 2
+   },
+   "proc_core_s_per_GiB": null,
+   "GiB": 256,
+   "runs": [
+    2,
+    3
+   ]
+  },
+  "T1_big_seq_read|azcopy_to_nvme": {
+   "seconds": {
+    "median": 87.148,
+    "min": 46.866,
+    "max": 90.729,
+    "n": 3
+   },
+   "GBps": {
+    "median": 3.154,
+    "min": 3.03,
+    "max": 5.865,
+    "n": 3
+   },
+   "files_per_s": {
+    "median": 2.9,
+    "min": 2.8,
+    "max": 5.5,
+    "n": 3
+   },
+   "net_core_s_per_GiB": {
+    "median": 27.453,
+    "min": 9.017,
+    "max": 28.74,
+    "n": 3
+   },
+   "proc_core_s_per_GiB": null,
+   "GiB": 256,
+   "runs": [
+    1,
+    2,
+    3
+   ]
+  },
+  "T1_big_seq_read|azcopy_to_nvme@defender_off": {
+   "seconds": {
+    "median": 46.866,
+    "min": 46.866,
+    "max": 46.866,
+    "n": 1
+   },
+   "GBps": {
+    "median": 5.865,
+    "min": 5.865,
+    "max": 5.865,
+    "n": 1
+   },
+   "files_per_s": {
+    "median": 5.5,
+    "min": 5.5,
+    "max": 5.5,
+    "n": 1
+   },
+   "net_core_s_per_GiB": {
+    "median": 9.017,
+    "min": 9.017,
+    "max": 9.017,
+    "n": 1
+   },
+   "proc_core_s_per_GiB": null,
+   "GiB": 256,
+   "runs": [
+    1
+   ]
+  },
+  "T1_big_seq_read|azcopy_to_nvme@defender_on": {
+   "seconds": {
+    "median": 88.939,
+    "min": 87.148,
+    "max": 90.729,
+    "n": 2
+   },
+   "GBps": {
+    "median": 3.092,
+    "min": 3.03,
+    "max": 3.154,
+    "n": 2
+   },
+   "files_per_s": {
+    "median": 2.85,
+    "min": 2.8,
+    "max": 2.9,
+    "n": 2
+   },
+   "net_core_s_per_GiB": {
+    "median": 28.096,
+    "min": 27.453,
+    "max": 28.74,
+    "n": 2
+   },
+   "proc_core_s_per_GiB": null,
+   "GiB": 256,
+   "runs": [
+    2,
+    3
+   ]
+  },
+  "T1_big_seq_read|blobfuse2": {
+   "seconds": {
+    "median": 85.818,
+    "min": 42.472,
+    "max": 86.787,
+    "n": 3
+   },
+   "GBps": {
+    "median": 3.207,
+    "min": 3.17,
+    "max": 6.485,
+    "n": 3
+   },
+   "files_per_s": {
+    "median": 3.0,
+    "min": 3.0,
+    "max": 6.0,
+    "n": 3
+   },
+   "net_core_s_per_GiB": {
+    "median": 27.834,
+    "min": 8.546,
+    "max": 28.186,
+    "n": 3
+   },
+   "proc_core_s_per_GiB": null,
+   "GiB": 256,
+   "runs": [
+    1,
+    2,
+    3
+   ]
+  },
+  "T1_big_seq_read|blobfuse2@defender_off": {
+   "seconds": {
+    "median": 42.472,
+    "min": 42.472,
+    "max": 42.472,
+    "n": 1
+   },
+   "GBps": {
+    "median": 6.485,
+    "min": 6.485,
+    "max": 6.485,
+    "n": 1
+   },
+   "files_per_s": {
+    "median": 6.0,
+    "min": 6.0,
+    "max": 6.0,
+    "n": 1
+   },
+   "net_core_s_per_GiB": {
+    "median": 8.546,
+    "min": 8.546,
+    "max": 8.546,
+    "n": 1
+   },
+   "proc_core_s_per_GiB": null,
+   "GiB": 256,
+   "runs": [
+    1
+   ]
+  },
+  "T1_big_seq_read|blobfuse2@defender_on": {
+   "seconds": {
+    "median": 86.303,
+    "min": 85.818,
+    "max": 86.787,
+    "n": 2
+   },
+   "GBps": {
+    "median": 3.188,
+    "min": 3.17,
+    "max": 3.207,
+    "n": 2
+   },
+   "files_per_s": {
+    "median": 3.0,
+    "min": 3.0,
+    "max": 3.0,
+    "n": 2
+   },
+   "net_core_s_per_GiB": {
+    "median": 28.01,
+    "min": 27.834,
+    "max": 28.186,
+    "n": 2
+   },
+   "proc_core_s_per_GiB": null,
+   "GiB": 256,
+   "runs": [
+    2,
+    3
+   ]
+  },
+  "T2_small_rand_read|amlfs": {
+   "seconds": {
+    "median": 9.568,
+    "min": 9.563,
+    "max": 9.595,
+    "n": 3
+   },
+   "GBps": {
+    "median": 5.554,
+    "min": 5.551,
+    "max": 5.554,
+    "n": 3
+   },
+   "files_per_s": {
+    "median": 5296.6,
+    "min": 5293.8,
+    "max": 5296.6,
+    "n": 3
+   },
+   "net_core_s_per_GiB": {
+    "median": 1.831,
+    "min": 1.802,
+    "max": 1.834,
+    "n": 3
+   },
+   "proc_core_s_per_GiB": null,
+   "GiB": 48.828125,
+   "runs": [
+    1,
+    2,
+    3
+   ]
+  },
+  "T2_small_rand_read|amlfs@defender_off": {
+   "seconds": {
+    "median": 9.568,
+    "min": 9.568,
+    "max": 9.568,
+    "n": 1
+   },
+   "GBps": {
+    "median": 5.551,
+    "min": 5.551,
+    "max": 5.551,
+    "n": 1
+   },
+   "files_per_s": {
+    "median": 5293.8,
+    "min": 5293.8,
+    "max": 5293.8,
+    "n": 1
+   },
+   "net_core_s_per_GiB": {
+    "median": 1.802,
+    "min": 1.802,
+    "max": 1.802,
+    "n": 1
+   },
+   "proc_core_s_per_GiB": null,
+   "GiB": 48.828125,
+   "runs": [
+    1
+   ]
+  },
+  "T2_small_rand_read|amlfs@defender_on": {
+   "seconds": {
+    "median": 9.579,
+    "min": 9.563,
+    "max": 9.595,
+    "n": 2
+   },
+   "GBps": {
+    "median": 5.554,
+    "min": 5.554,
+    "max": 5.554,
+    "n": 2
+   },
+   "files_per_s": {
+    "median": 5296.6,
+    "min": 5296.6,
+    "max": 5296.6,
+    "n": 2
+   },
+   "net_core_s_per_GiB": {
+    "median": 1.833,
+    "min": 1.831,
+    "max": 1.834,
+    "n": 2
+   },
+   "proc_core_s_per_GiB": null,
+   "GiB": 48.828125,
+   "runs": [
+    2,
+    3
+   ]
+  },
+  "T2_small_rand_read|azcopy_to_nvme": {
+   "seconds": {
+    "median": 18.876,
+    "min": 9.125,
+    "max": 19.013,
+    "n": 3
+   },
+   "GBps": {
+    "median": 2.778,
+    "min": 2.757,
+    "max": 5.746,
+    "n": 3
+   },
+   "files_per_s": {
+    "median": 2648.9,
+    "min": 2629.7,
+    "max": 5479.7,
+    "n": 3
+   },
+   "net_core_s_per_GiB": {
+    "median": 29.184,
+    "min": 7.608,
+    "max": 29.967,
+    "n": 3
+   },
+   "proc_core_s_per_GiB": null,
+   "GiB": 48.828125,
+   "runs": [
+    1,
+    2,
+    3
+   ]
+  },
+  "T2_small_rand_read|azcopy_to_nvme@defender_off": {
+   "seconds": {
+    "median": 9.125,
+    "min": 9.125,
+    "max": 9.125,
+    "n": 1
+   },
+   "GBps": {
+    "median": 5.746,
+    "min": 5.746,
+    "max": 5.746,
+    "n": 1
+   },
+   "files_per_s": {
+    "median": 5479.7,
+    "min": 5479.7,
+    "max": 5479.7,
+    "n": 1
+   },
+   "net_core_s_per_GiB": {
+    "median": 7.608,
+    "min": 7.608,
+    "max": 7.608,
+    "n": 1
+   },
+   "proc_core_s_per_GiB": null,
+   "GiB": 48.828125,
+   "runs": [
+    1
+   ]
+  },
+  "T2_small_rand_read|azcopy_to_nvme@defender_on": {
+   "seconds": {
+    "median": 18.945,
+    "min": 18.876,
+    "max": 19.013,
+    "n": 2
+   },
+   "GBps": {
+    "median": 2.768,
+    "min": 2.757,
+    "max": 2.778,
+    "n": 2
+   },
+   "files_per_s": {
+    "median": 2639.3,
+    "min": 2629.7,
+    "max": 2648.9,
+    "n": 2
+   },
+   "net_core_s_per_GiB": {
+    "median": 29.575,
+    "min": 29.184,
+    "max": 29.967,
+    "n": 2
+   },
+   "proc_core_s_per_GiB": null,
+   "GiB": 48.828125,
+   "runs": [
+    2,
+    3
+   ]
+  },
+  "T2_small_rand_read|blobfuse2": {
+   "seconds": {
+    "median": 127.659,
+    "min": 126.808,
+    "max": 129.543,
+    "n": 3
+   },
+   "GBps": {
+    "median": 0.411,
+    "min": 0.405,
+    "max": 0.414,
+    "n": 3
+   },
+   "files_per_s": {
+    "median": 392.1,
+    "min": 386.3,
+    "max": 394.7,
+    "n": 3
+   },
+   "net_core_s_per_GiB": {
+    "median": 5.337,
+    "min": 4.972,
+    "max": 5.393,
+    "n": 3
+   },
+   "proc_core_s_per_GiB": null,
+   "GiB": 48.828125,
+   "runs": [
+    1,
+    2,
+    3
+   ]
+  },
+  "T2_small_rand_read|blobfuse2@defender_off": {
+   "seconds": {
+    "median": 126.808,
+    "min": 126.808,
+    "max": 126.808,
+    "n": 1
+   },
+   "GBps": {
+    "median": 0.414,
+    "min": 0.414,
+    "max": 0.414,
+    "n": 1
+   },
+   "files_per_s": {
+    "median": 394.7,
+    "min": 394.7,
+    "max": 394.7,
+    "n": 1
+   },
+   "net_core_s_per_GiB": {
+    "median": 4.972,
+    "min": 4.972,
+    "max": 4.972,
+    "n": 1
+   },
+   "proc_core_s_per_GiB": null,
+   "GiB": 48.828125,
+   "runs": [
+    1
+   ]
+  },
+  "T2_small_rand_read|blobfuse2@defender_on": {
+   "seconds": {
+    "median": 128.601,
+    "min": 127.659,
+    "max": 129.543,
+    "n": 2
+   },
+   "GBps": {
+    "median": 0.408,
+    "min": 0.405,
+    "max": 0.411,
+    "n": 2
+   },
+   "files_per_s": {
+    "median": 389.2,
+    "min": 386.3,
+    "max": 392.1,
+    "n": 2
+   },
+   "net_core_s_per_GiB": {
+    "median": 5.365,
+    "min": 5.337,
+    "max": 5.393,
+    "n": 2
+   },
+   "proc_core_s_per_GiB": null,
+   "GiB": 48.828125,
+   "runs": [
+    2,
+    3
+   ]
+  },
+  "T2_small_rand_read|blobfuse2_filecache": {
+   "seconds": {
+    "median": 210.179,
+    "min": 210.179,
+    "max": 210.179,
+    "n": 1
+   },
+   "GBps": {
+    "median": 0.25,
+    "min": 0.25,
+    "max": 0.25,
+    "n": 1
+   },
+   "files_per_s": {
+    "median": 238.0,
+    "min": 238.0,
+    "max": 238.0,
+    "n": 1
+   },
+   "net_core_s_per_GiB": {
+    "median": 4.554,
+    "min": 4.554,
+    "max": 4.554,
+    "n": 1
+   },
+   "proc_core_s_per_GiB": null,
+   "GiB": 48.828125,
+   "runs": [
+    1
+   ]
+  },
+  "T2_small_rand_read|blobfuse2_filecache@defender_on": {
+   "seconds": {
+    "median": 210.179,
+    "min": 210.179,
+    "max": 210.179,
+    "n": 1
+   },
+   "GBps": {
+    "median": 0.25,
+    "min": 0.25,
+    "max": 0.25,
+    "n": 1
+   },
+   "files_per_s": {
+    "median": 238.0,
+    "min": 238.0,
+    "max": 238.0,
+    "n": 1
+   },
+   "net_core_s_per_GiB": {
+    "median": 4.554,
+    "min": 4.554,
+    "max": 4.554,
+    "n": 1
+   },
+   "proc_core_s_per_GiB": null,
+   "GiB": 48.828125,
+   "runs": [
+    1
+   ]
+  },
+  "T3_ckpt_save|amlfs": {
+   "seconds": {
+    "median": 35.894,
+    "min": 35.528,
+    "max": 39.141,
+    "n": 3
+   },
+   "GBps": {
+    "median": 4.786,
+    "min": 4.389,
+    "max": 4.836,
+    "n": 3
+   },
+   "files_per_s": null,
+   "net_core_s_per_GiB": {
+    "median": 1.649,
+    "min": 1.644,
+    "max": 1.664,
+    "n": 3
+   },
+   "proc_core_s_per_GiB": null,
+   "GiB": 160,
+   "runs": [
+    1,
+    2,
+    3
+   ]
+  },
+  "T3_ckpt_save|amlfs@defender_mixed": {
+   "seconds": {
+    "median": 39.141,
+    "min": 39.141,
+    "max": 39.141,
+    "n": 1
+   },
+   "GBps": {
+    "median": 4.389,
+    "min": 4.389,
+    "max": 4.389,
+    "n": 1
+   },
+   "files_per_s": null,
+   "net_core_s_per_GiB": {
+    "median": 1.664,
+    "min": 1.664,
+    "max": 1.664,
+    "n": 1
+   },
+   "proc_core_s_per_GiB": null,
+   "GiB": 160,
+   "runs": [
+    1
+   ]
+  },
+  "T3_ckpt_save|amlfs@defender_on": {
+   "seconds": {
+    "median": 35.711,
+    "min": 35.528,
+    "max": 35.894,
+    "n": 2
+   },
+   "GBps": {
+    "median": 4.811,
+    "min": 4.786,
+    "max": 4.836,
+    "n": 2
+   },
+   "files_per_s": null,
+   "net_core_s_per_GiB": {
+    "median": 1.646,
+    "min": 1.644,
+    "max": 1.649,
+    "n": 2
+   },
+   "proc_core_s_per_GiB": null,
+   "GiB": 160,
+   "runs": [
+    2,
+    3
+   ]
+  },
+  "T3_ckpt_save|blob_direct_blobfuse2": {
+   "seconds": {
+    "median": 50.259,
+    "min": 50.067,
+    "max": 52.718,
+    "n": 3
+   },
+   "GBps": {
+    "median": 3.418,
+    "min": 3.259,
+    "max": 3.431,
+    "n": 3
+   },
+   "files_per_s": null,
+   "net_core_s_per_GiB": {
+    "median": 1.776,
+    "min": 1.765,
+    "max": 1.798,
+    "n": 3
+   },
+   "proc_core_s_per_GiB": null,
+   "GiB": 160,
+   "runs": [
+    1,
+    2,
+    3
+   ]
+  },
+  "T3_ckpt_save|blob_direct_blobfuse2@defender_on": {
+   "seconds": {
+    "median": 50.259,
+    "min": 50.067,
+    "max": 52.718,
+    "n": 3
+   },
+   "GBps": {
+    "median": 3.418,
+    "min": 3.259,
+    "max": 3.431,
+    "n": 3
+   },
+   "files_per_s": null,
+   "net_core_s_per_GiB": {
+    "median": 1.776,
+    "min": 1.765,
+    "max": 1.798,
+    "n": 3
+   },
+   "proc_core_s_per_GiB": null,
+   "GiB": 160,
+   "runs": [
+    1,
+    2,
+    3
+   ]
+  },
+  "T3_ckpt_save|nvme_local": {
+   "seconds": {
+    "median": 29.052,
+    "min": 29.029,
+    "max": 29.364,
+    "n": 3
+   },
+   "GBps": {
+    "median": 5.913,
+    "min": 5.851,
+    "max": 5.918,
+    "n": 3
+   },
+   "files_per_s": null,
+   "net_core_s_per_GiB": {
+    "median": 0.313,
+    "min": 0.305,
+    "max": 0.364,
+    "n": 3
+   },
+   "proc_core_s_per_GiB": null,
+   "GiB": 160,
+   "runs": [
+    1,
+    2,
+    3
+   ]
+  },
+  "T3_ckpt_save|nvme_local@defender_on": {
+   "seconds": {
+    "median": 29.052,
+    "min": 29.029,
+    "max": 29.364,
+    "n": 3
+   },
+   "GBps": {
+    "median": 5.913,
+    "min": 5.851,
+    "max": 5.918,
+    "n": 3
+   },
+   "files_per_s": null,
+   "net_core_s_per_GiB": {
+    "median": 0.313,
+    "min": 0.305,
+    "max": 0.364,
+    "n": 3
+   },
+   "proc_core_s_per_GiB": null,
+   "GiB": 160,
+   "runs": [
+    1,
+    2,
+    3
+   ]
+  },
+  "T3_ckpt_upload|nvme_to_blob_azcopy": {
+   "seconds": {
+    "median": 36.703,
+    "min": 36.66,
+    "max": 36.923,
+    "n": 3
+   },
+   "GBps": {
+    "median": 4.681,
+    "min": 4.653,
+    "max": 4.686,
+    "n": 3
+   },
+   "files_per_s": null,
+   "net_core_s_per_GiB": {
+    "median": 1.355,
+    "min": 1.353,
+    "max": 1.365,
+    "n": 3
+   },
+   "proc_core_s_per_GiB": null,
+   "GiB": 160,
+   "runs": [
+    1,
+    2,
+    3
+   ]
+  },
+  "T3_ckpt_upload|nvme_to_blob_azcopy@defender_on": {
+   "seconds": {
+    "median": 36.703,
+    "min": 36.66,
+    "max": 36.923,
+    "n": 3
+   },
+   "GBps": {
+    "median": 4.681,
+    "min": 4.653,
+    "max": 4.686,
+    "n": 3
+   },
+   "files_per_s": null,
+   "net_core_s_per_GiB": {
+    "median": 1.355,
+    "min": 1.353,
+    "max": 1.365,
+    "n": 3
+   },
+   "proc_core_s_per_GiB": null,
+   "GiB": 160,
+   "runs": [
+    1,
+    2,
+    3
+   ]
+  },
+  "T4_ckpt_restore|amlfs": {
+   "seconds": {
+    "median": 30.962,
+    "min": 30.925,
+    "max": 30.962,
+    "n": 3
+   },
+   "GBps": {
+    "median": 5.549,
+    "min": 5.549,
+    "max": 5.555,
+    "n": 3
+   },
+   "files_per_s": null,
+   "net_core_s_per_GiB": {
+    "median": 1.313,
+    "min": 1.292,
+    "max": 1.323,
+    "n": 3
+   },
+   "proc_core_s_per_GiB": null,
+   "GiB": 160,
+   "runs": [
+    1,
+    2,
+    3
+   ]
+  },
+  "T4_ckpt_restore|amlfs@defender_on": {
+   "seconds": {
+    "median": 30.962,
+    "min": 30.925,
+    "max": 30.962,
+    "n": 3
+   },
+   "GBps": {
+    "median": 5.549,
+    "min": 5.549,
+    "max": 5.555,
+    "n": 3
+   },
+   "files_per_s": null,
+   "net_core_s_per_GiB": {
+    "median": 1.313,
+    "min": 1.292,
+    "max": 1.323,
+    "n": 3
+   },
+   "proc_core_s_per_GiB": null,
+   "GiB": 160,
+   "runs": [
+    1,
+    2,
+    3
+   ]
+  },
+  "T4_ckpt_restore|blob_direct_blobfuse2": {
+   "seconds": {
+    "median": 55.572,
+    "min": 55.198,
+    "max": 57.331,
+    "n": 3
+   },
+   "GBps": {
+    "median": 3.091,
+    "min": 2.997,
+    "max": 3.112,
+    "n": 3
+   },
+   "files_per_s": null,
+   "net_core_s_per_GiB": {
+    "median": 25.764,
+    "min": 25.689,
+    "max": 26.259,
+    "n": 3
+   },
+   "proc_core_s_per_GiB": null,
+   "GiB": 160,
+   "runs": [
+    1,
+    2,
+    3
+   ]
+  },
+  "T4_ckpt_restore|blob_direct_blobfuse2@defender_on": {
+   "seconds": {
+    "median": 55.572,
+    "min": 55.198,
+    "max": 57.331,
+    "n": 3
+   },
+   "GBps": {
+    "median": 3.091,
+    "min": 2.997,
+    "max": 3.112,
+    "n": 3
+   },
+   "files_per_s": null,
+   "net_core_s_per_GiB": {
+    "median": 25.764,
+    "min": 25.689,
+    "max": 26.259,
+    "n": 3
+   },
+   "proc_core_s_per_GiB": null,
+   "GiB": 160,
+   "runs": [
+    1,
+    2,
+    3
+   ]
+  },
+  "T4_ckpt_restore|blob_to_nvme_azcopy": {
+   "seconds": {
+    "median": 56.954,
+    "min": 56.876,
+    "max": 57.055,
+    "n": 3
+   },
+   "GBps": {
+    "median": 3.016,
+    "min": 3.011,
+    "max": 3.021,
+    "n": 3
+   },
+   "files_per_s": null,
+   "net_core_s_per_GiB": {
+    "median": 28.938,
+    "min": 28.218,
+    "max": 29.081,
+    "n": 3
+   },
+   "proc_core_s_per_GiB": null,
+   "GiB": 160,
+   "runs": [
+    1,
+    2,
+    3
+   ]
+  },
+  "T4_ckpt_restore|blob_to_nvme_azcopy@defender_on": {
+   "seconds": {
+    "median": 56.954,
+    "min": 56.876,
+    "max": 57.055,
+    "n": 3
+   },
+   "GBps": {
+    "median": 3.016,
+    "min": 3.011,
+    "max": 3.021,
+    "n": 3
+   },
+   "files_per_s": null,
+   "net_core_s_per_GiB": {
+    "median": 28.938,
+    "min": 28.218,
+    "max": 29.081,
+    "n": 3
+   },
+   "proc_core_s_per_GiB": null,
+   "GiB": 160,
+   "runs": [
+    1,
+    2,
+    3
+   ]
+  },
+  "T4_ckpt_restore|nvme_local": {
+   "seconds": {
+    "median": 14.349,
+    "min": 14.161,
+    "max": 15.181,
+    "n": 3
+   },
+   "GBps": {
+    "median": 11.973,
+    "min": 11.316,
+    "max": 12.132,
+    "n": 3
+   },
+   "files_per_s": null,
+   "net_core_s_per_GiB": {
+    "median": 0.297,
+    "min": 0.278,
+    "max": 0.323,
+    "n": 3
+   },
+   "proc_core_s_per_GiB": null,
+   "GiB": 160,
+   "runs": [
+    1,
+    2,
+    3
+   ]
+  },
+  "T4_ckpt_restore|nvme_local@defender_on": {
+   "seconds": {
+    "median": 14.349,
+    "min": 14.161,
+    "max": 15.181,
+    "n": 3
+   },
+   "GBps": {
+    "median": 11.973,
+    "min": 11.316,
+    "max": 12.132,
+    "n": 3
+   },
+   "files_per_s": null,
+   "net_core_s_per_GiB": {
+    "median": 0.297,
+    "min": 0.278,
+    "max": 0.323,
+    "n": 3
+   },
+   "proc_core_s_per_GiB": null,
+   "GiB": 160,
+   "runs": [
+    1,
+    2,
+    3
+   ]
+  },
+  "T5_sdk_download|cpp_sdk_1024MiB": {
+   "seconds": {
+    "median": 3.836,
+    "min": 3.773,
+    "max": 3.841,
+    "n": 3
+   },
+   "GBps": {
+    "median": 4.766,
+    "min": 4.685,
+    "max": 4.779,
+    "n": 3
+   },
+   "files_per_s": {
+    "median": 4.4,
+    "min": 4.4,
+    "max": 4.5,
+    "n": 3
+   },
+   "net_core_s_per_GiB": {
+    "median": 1.819,
+    "min": 1.812,
+    "max": 1.909,
+    "n": 3
+   },
+   "proc_core_s_per_GiB": {
+    "median": 1.241,
+    "min": 1.225,
+    "max": 1.282,
+    "n": 3
+   },
+   "GiB": 16.0,
+   "runs": [
+    1,
+    2,
+    3
+   ]
+  },
+  "T5_sdk_download|cpp_sdk_1024MiB@defender_off": {
+   "seconds": {
+    "median": 3.836,
+    "min": 3.773,
+    "max": 3.841,
+    "n": 3
+   },
+   "GBps": {
+    "median": 4.766,
+    "min": 4.685,
+    "max": 4.779,
+    "n": 3
+   },
+   "files_per_s": {
+    "median": 4.4,
+    "min": 4.4,
+    "max": 4.5,
+    "n": 3
+   },
+   "net_core_s_per_GiB": {
+    "median": 1.819,
+    "min": 1.812,
+    "max": 1.909,
+    "n": 3
+   },
+   "proc_core_s_per_GiB": {
+    "median": 1.241,
+    "min": 1.225,
+    "max": 1.282,
+    "n": 3
+   },
+   "GiB": 16.0,
+   "runs": [
+    1,
+    2,
+    3
+   ]
+  },
+  "T5_sdk_download|cpp_sdk_1MiB": {
+   "seconds": {
+    "median": 4.625,
+    "min": 4.419,
+    "max": 4.877,
+    "n": 3
+   },
+   "GBps": {
+    "median": 1.922,
+    "min": 1.831,
+    "max": 2.023,
+    "n": 3
+   },
+   "files_per_s": {
+    "median": 1832.7,
+    "min": 1746.3,
+    "max": 1928.9,
+    "n": 3
+   },
+   "net_core_s_per_GiB": {
+    "median": 1.242,
+    "min": 1.216,
+    "max": 1.249,
+    "n": 3
+   },
+   "proc_core_s_per_GiB": {
+    "median": 1.082,
+    "min": 1.07,
+    "max": 1.094,
+    "n": 3
+   },
+   "GiB": 8.0,
+   "runs": [
+    1,
+    2,
+    3
+   ]
+  },
+  "T5_sdk_download|cpp_sdk_1MiB@defender_off": {
+   "seconds": {
+    "median": 4.625,
+    "min": 4.419,
+    "max": 4.877,
+    "n": 3
+   },
+   "GBps": {
+    "median": 1.922,
+    "min": 1.831,
+    "max": 2.023,
+    "n": 3
+   },
+   "files_per_s": {
+    "median": 1832.7,
+    "min": 1746.3,
+    "max": 1928.9,
+    "n": 3
+   },
+   "net_core_s_per_GiB": {
+    "median": 1.242,
+    "min": 1.216,
+    "max": 1.249,
+    "n": 3
+   },
+   "proc_core_s_per_GiB": {
+    "median": 1.082,
+    "min": 1.07,
+    "max": 1.094,
+    "n": 3
+   },
+   "GiB": 8.0,
+   "runs": [
+    1,
+    2,
+    3
+   ]
+  },
+  "T5_sdk_download|cpp_sdk_256MiB": {
+   "seconds": {
+    "median": 4.633,
+    "min": 4.499,
+    "max": 4.652,
+    "n": 3
+   },
+   "GBps": {
+    "median": 3.908,
+    "min": 3.827,
+    "max": 3.987,
+    "n": 3
+   },
+   "files_per_s": {
+    "median": 14.6,
+    "min": 14.3,
+    "max": 14.9,
+    "n": 3
+   },
+   "net_core_s_per_GiB": {
+    "median": 1.731,
+    "min": 1.708,
+    "max": 1.738,
+    "n": 3
+   },
+   "proc_core_s_per_GiB": {
+    "median": 1.159,
+    "min": 1.15,
+    "max": 1.17,
+    "n": 3
+   },
+   "GiB": 16.0,
+   "runs": [
+    1,
+    2,
+    3
+   ]
+  },
+  "T5_sdk_download|cpp_sdk_256MiB@defender_off": {
+   "seconds": {
+    "median": 4.633,
+    "min": 4.499,
+    "max": 4.652,
+    "n": 3
+   },
+   "GBps": {
+    "median": 3.908,
+    "min": 3.827,
+    "max": 3.987,
+    "n": 3
+   },
+   "files_per_s": {
+    "median": 14.6,
+    "min": 14.3,
+    "max": 14.9,
+    "n": 3
+   },
+   "net_core_s_per_GiB": {
+    "median": 1.731,
+    "min": 1.708,
+    "max": 1.738,
+    "n": 3
+   },
+   "proc_core_s_per_GiB": {
+    "median": 1.159,
+    "min": 1.15,
+    "max": 1.17,
+    "n": 3
+   },
+   "GiB": 16.0,
+   "runs": [
+    1,
+    2,
+    3
+   ]
+  },
+  "T5_sdk_download|cpp_sdk_4096MiB": {
+   "seconds": {
+    "median": 4.047,
+    "min": 3.975,
+    "max": 4.196,
+    "n": 3
+   },
+   "GBps": {
+    "median": 4.512,
+    "min": 4.356,
+    "max": 4.525,
+    "n": 3
+   },
+   "files_per_s": {
+    "median": 1.1,
+    "min": 1.0,
+    "max": 1.1,
+    "n": 3
+   },
+   "net_core_s_per_GiB": {
+    "median": 1.918,
+    "min": 1.864,
+    "max": 1.929,
+    "n": 3
+   },
+   "proc_core_s_per_GiB": {
+    "median": 1.322,
+    "min": 1.297,
+    "max": 1.328,
+    "n": 3
+   },
+   "GiB": 16.0,
+   "runs": [
+    1,
+    2,
+    3
+   ]
+  },
+  "T5_sdk_download|cpp_sdk_4096MiB@defender_off": {
+   "seconds": {
+    "median": 4.047,
+    "min": 3.975,
+    "max": 4.196,
+    "n": 3
+   },
+   "GBps": {
+    "median": 4.512,
+    "min": 4.356,
+    "max": 4.525,
+    "n": 3
+   },
+   "files_per_s": {
+    "median": 1.1,
+    "min": 1.0,
+    "max": 1.1,
+    "n": 3
+   },
+   "net_core_s_per_GiB": {
+    "median": 1.918,
+    "min": 1.864,
+    "max": 1.929,
+    "n": 3
+   },
+   "proc_core_s_per_GiB": {
+    "median": 1.322,
+    "min": 1.297,
+    "max": 1.328,
+    "n": 3
+   },
+   "GiB": 16.0,
+   "runs": [
+    1,
+    2,
+    3
+   ]
+  },
+  "T5_sdk_download|cpp_sdk_512MiB": {
+   "seconds": {
+    "median": 3.974,
+    "min": 3.912,
+    "max": 4.031,
+    "n": 3
+   },
+   "GBps": {
+    "median": 4.499,
+    "min": 4.468,
+    "max": 4.581,
+    "n": 3
+   },
+   "files_per_s": {
+    "median": 8.4,
+    "min": 8.3,
+    "max": 8.5,
+    "n": 3
+   },
+   "net_core_s_per_GiB": {
+    "median": 1.769,
+    "min": 1.762,
+    "max": 1.79,
+    "n": 3
+   },
+   "proc_core_s_per_GiB": {
+    "median": 1.2,
+    "min": 1.198,
+    "max": 1.213,
+    "n": 3
+   },
+   "GiB": 16.0,
+   "runs": [
+    1,
+    2,
+    3
+   ]
+  },
+  "T5_sdk_download|cpp_sdk_512MiB@defender_off": {
+   "seconds": {
+    "median": 3.974,
+    "min": 3.912,
+    "max": 4.031,
+    "n": 3
+   },
+   "GBps": {
+    "median": 4.499,
+    "min": 4.468,
+    "max": 4.581,
+    "n": 3
+   },
+   "files_per_s": {
+    "median": 8.4,
+    "min": 8.3,
+    "max": 8.5,
+    "n": 3
+   },
+   "net_core_s_per_GiB": {
+    "median": 1.769,
+    "min": 1.762,
+    "max": 1.79,
+    "n": 3
+   },
+   "proc_core_s_per_GiB": {
+    "median": 1.2,
+    "min": 1.198,
+    "max": 1.213,
+    "n": 3
+   },
+   "GiB": 16.0,
+   "runs": [
+    1,
+    2,
+    3
+   ]
+  },
+  "T5_sdk_download|cpp_sdk_5MiB": {
+   "seconds": {
+    "median": 2.298,
+    "min": 2.286,
+    "max": 2.332,
+    "n": 3
+   },
+   "GBps": {
+    "median": 4.004,
+    "min": 3.987,
+    "max": 4.068,
+    "n": 3
+   },
+   "files_per_s": {
+    "median": 763.6,
+    "min": 760.4,
+    "max": 775.9,
+    "n": 3
+   },
+   "net_core_s_per_GiB": {
+    "median": 1.604,
+    "min": 1.584,
+    "max": 1.614,
+    "n": 3
+   },
+   "proc_core_s_per_GiB": {
+    "median": 1.145,
+    "min": 1.131,
+    "max": 1.166,
+    "n": 3
+   },
+   "GiB": 7.998046875,
+   "runs": [
+    1,
+    2,
+    3
+   ]
+  },
+  "T5_sdk_download|cpp_sdk_5MiB@defender_off": {
+   "seconds": {
+    "median": 2.298,
+    "min": 2.286,
+    "max": 2.332,
+    "n": 3
+   },
+   "GBps": {
+    "median": 4.004,
+    "min": 3.987,
+    "max": 4.068,
+    "n": 3
+   },
+   "files_per_s": {
+    "median": 763.6,
+    "min": 760.4,
+    "max": 775.9,
+    "n": 3
+   },
+   "net_core_s_per_GiB": {
+    "median": 1.604,
+    "min": 1.584,
+    "max": 1.614,
+    "n": 3
+   },
+   "proc_core_s_per_GiB": {
+    "median": 1.145,
+    "min": 1.131,
+    "max": 1.166,
+    "n": 3
+   },
+   "GiB": 7.998046875,
+   "runs": [
+    1,
+    2,
+    3
+   ]
+  }
+ },
+ "ratio": {
+  "T1_big_seq_read|blobfuse2_vs_amlfs_pct|defender_off": 114.2,
+  "T1_big_seq_read|blobfuse2_vs_amlfs_pct|defender_on": 56.1,
+  "T2_small_rand_read|blobfuse2_vs_amlfs_pct|defender_off": 7.5,
+  "T2_small_rand_read|blobfuse2_vs_amlfs_pct|defender_on": 7.3,
+  "T1_big_seq_read|azcopy_to_nvme_vs_amlfs_pct|defender_off": 103.3,
+  "T1_big_seq_read|azcopy_to_nvme_vs_amlfs_pct|defender_on": 54.4,
+  "T2_small_rand_read|azcopy_to_nvme_vs_amlfs_pct|defender_off": 103.5,
+  "T2_small_rand_read|azcopy_to_nvme_vs_amlfs_pct|defender_on": 49.8,
+  "T2_small_rand_read|blobfuse2_filecache_vs_amlfs_pct|defender_on": 4.5,
+  "T1_big_seq_read|blobfuse2_Gbps|defender_off": 51.9,
+  "T1_big_seq_read|blobfuse2_Gbps|defender_on": 25.5
+ },
+ "decision": {
+  "feed_big_passes_80pct_of_amlfs": {
+   "off": true,
+   "on": false
+  },
+  "feed_small_blobfuse2_passes_80pct_of_amlfs": {
+   "off": false,
+   "on": false
+  },
+  "ckpt_nvme_stall_le_amlfs": true,
+  "ckpt_nvme_stall_saved_s": 6.8,
+  "ckpt_upload_le_1800s": true
+ },
+ "cpu_breakdown_defender_on": {
+  "amlfs_read64": {
+   "GiB": 64.0,
+   "GBps": 5.59,
+   "seconds_sampled": 12,
+   "busy_cores": 7.1,
+   "sys_pct": 6.7,
+   "softirq_pct": 0.6,
+   "usr_pct": 0.1
+  },
+  "azcopy_dl_2x20G": {
+   "GiB": 40.0,
+   "GBps": 2.57,
+   "seconds_sampled": 15,
+   "busy_cores": 79.3,
+   "sys_pct": 56.1,
+   "softirq_pct": 23.7,
+   "usr_pct": 2.7
+  },
+  "bf2_read64": {
+   "GiB": 64.0,
+   "GBps": 3.03,
+   "seconds_sampled": 22,
+   "busy_cores": 83.2,
+   "sys_pct": 65.1,
+   "softirq_pct": 19.5,
+   "usr_pct": 2.1
+  },
+  "sdk_dl_2x20G": {
+   "GiB": 40.0,
+   "GBps": 3.85,
+   "seconds_sampled": 7,
+   "busy_cores": 12.7,
+   "sys_pct": 4.9,
+   "softirq_pct": 6.3,
+   "usr_pct": 2.1
+  }
+ },
+ "cost_100TiB_month": {
+  "AMLFS Premium-40": {
+   "usd_month": 9045,
+   "aggregate_GBps": 4.0,
+   "MBps_per_TiB": 40
+  },
+  "AMLFS Premium-125": {
+   "usd_month": 19286,
+   "aggregate_GBps": 12.5,
+   "MBps_per_TiB": 125
+  },
+  "AMLFS Premium-250": {
+   "usd_month": 27882,
+   "aggregate_GBps": 25.0,
+   "MBps_per_TiB": 250
+  },
+  "AMLFS Premium-500": {
+   "usd_month": 45449,
+   "aggregate_GBps": 50.0,
+   "MBps_per_TiB": 500
+  },
+  "Blob Hot LRS (storage only)": {
+   "usd_month": 1980
+  },
+  "Private Link data processed per full read of 100 TiB": {
+   "usd": 1100
+  },
+  "Private Link data processed for 10 full reads of 100 TiB": {
+   "usd": 11000
+  },
+  "Blob read operations per full read of 100 TiB at 16 MiB per GET": {
+   "usd": 2.62
+  }
+ },
+ "failed_or_error_runs": [],
+ "side": [
+  {
+   "side": "blob_upload_big_azcopy",
+   "seconds": 3.476,
+   "GiB": 256,
+   "rc": 1,
+   "time": "2026-12-20T09:32:01+00:00"
+  },
+  {
+   "side": "blob_upload_small_azcopy",
+   "seconds": 2.306,
+   "GiB": 48.83,
+   "rc": 1,
+   "time": "2026-12-20T09:32:03+00:00"
+  },
+  {
+   "side": "blob_upload_big_azcopy",
+   "seconds": 58.302,
+   "GiB": 256,
+   "rc": 0,
+   "path": "private_endpoint",
+   "time": "2026-12-20T09:36:33+00:00"
+  },
+  {
+   "side": "blob_upload_small_azcopy",
+   "seconds": 18.356,
+   "GiB": 48.83,
+   "rc": 0,
+   "path": "private_endpoint",
+   "time": "2026-12-20T09:36:51+00:00"
+  },
+  {
+   "side": "amlfs_write_big_cp64",
+   "seconds": 56.766,
+   "GiB": 256,
+   "rc": 0,
+   "time": "2026-12-20T09:41:06+00:00"
+  },
+  {
+   "side": "amlfs_write_small_cp100",
+   "seconds": 13.804,
+   "GiB": 48.83,
+   "rc": 0,
+   "time": "2026-12-20T09:41:20+00:00"
+  }
+ ],
+ "private_endpoint_GB": 4989,
+ "private_endpoint_usd": 49.89
+}

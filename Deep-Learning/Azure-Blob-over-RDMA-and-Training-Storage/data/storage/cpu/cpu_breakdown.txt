@@ -1,0 +1,8 @@
+amlfs_read64       secs= 12 busy_cores=  7.1  usr=  0.1% sys=  6.7% soft=  0.6% irq= 0.0% steal= 0.0% iowait=42.8%
+   top processes (sum over seconds of %usr / %system, 100 = one core-second): python3 19/0, pidstat 15/0, landscape-sysin 13/0, wdavdaemon 8/0, polkitd 1/0
+azcopy_dl_2x20G    secs= 15 busy_cores= 79.3  usr=  2.7% sys= 56.1% soft= 23.7% irq= 0.0% steal= 0.0% iowait= 0.0%
+   top processes (sum over seconds of %usr / %system, 100 = one core-second): azcopy 3920/0, wdavdaemon 32/0, pidstat 20/0, python3 2/0, dbus-daemon 1/0
+bf2_read64         secs= 22 busy_cores= 83.2  usr=  2.1% sys= 65.1% soft= 19.5% irq= 0.0% steal= 0.0% iowait= 3.0%
+   top processes (sum over seconds of %usr / %system, 100 = one core-second): blobfuse2 4250/0, wdavdaemon 51/0, pidstat 34/0, python3 21/0, systemd-resolve 2/0
+sdk_dl_2x20G       secs=  7 busy_cores= 12.7  usr=  2.1% sys=  4.9% soft=  6.3% irq= 0.0% steal= 0.0% iowait= 0.0%
+   top processes (sum over seconds of %usr / %system, 100 = one core-second): blobbench 1652/0, pidstat 12/0, wdavdaemon 10/0, systemd-resolve 1/0, ksoftirqd/0 0/0

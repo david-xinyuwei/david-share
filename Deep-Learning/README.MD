@@ -60,6 +60,7 @@ Projects on training, fine-tuning, serving and measuring models: fine-tuning and
 | Project | What it covers |
 |---|---|
 | [LLM-Training-Fundamentals](LLM-Training-Fundamentals/) | Training fundamentals in one folder: DP, TP, PP, ZeRO and expert parallelism, mixed precision, optimizers, padding-free batching, pre-training methods, frameworks and data |
+| [Azure-Blob-over-RDMA-and-Training-Storage](Azure-Blob-over-RDMA-and-Training-Storage/) | Training data on Azure while Blob over RDMA is in preview: Blob over HTTP (BlobFuse2, azcopy, C++ SDK) against Azure Managed Lustre for big files, small files and checkpoints, the CPU each client takes, and Guest RDMA between two VMs |
 
 ## Model architecture and concepts
 

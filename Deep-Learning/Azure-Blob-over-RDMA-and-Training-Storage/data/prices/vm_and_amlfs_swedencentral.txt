@@ -1,0 +1,8 @@
+D96ds_v6   D96ds v6                     D96ds v6                 6.354 USD per 1 Hour tier 0.0
+AMLFS      AMLFS-Durable-Premium-125    Provisioned Capacity     0.000258 USD per 1 GiB/Hour tier 0.0
+AMLFS      AMLFS-Durable-Premium-500    Provisioned Capacity     0.000608 USD per 1 GiB/Hour tier 0.0
+AMLFS      AMLFS-Durable-Premium-250    Provisioned Capacity     0.000373 USD per 1 GiB/Hour tier 0.0
+AMLFS      AMLFS-Durable-Premium-40     Provisioned Capacity     0.000121 USD per 1 GiB/Hour tier 0.0
+BlobHotLRS Hot LRS                      Hot LRS Data Stored      0.0184 USD per 1 GB/Month tier 0.0
+BlobHotLRS Hot LRS                      Hot LRS Data Stored      0.017664 USD per 1 GB/Month tier 51200.0
+BlobHotLRS Hot LRS                      Hot LRS Data Stored      0.016928 USD per 1 GB/Month tier 512000.0

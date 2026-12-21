@@ -1,0 +1,4 @@
+$ azcopy copy 'https://<storage-account>.blob.core.windows.net/data/big' /mnt/nvme/dl_big --recursive --log-level=ERROR --output-level=quiet
+# rc=0 wall_s=46.866
+
+# stderr

@@ -1,0 +1,65 @@
+=== gen start 2026-12-20T09:31:07+00:00
+small files: 50000
+big files: 256  257G
+
+Job 9afe8b29-1030-2b4d-7309-0dba12af623a has started
+Log file is located at: /opt/brdma/logs/azcopy/9afe8b29-1030-2b4d-7309-0dba12af623a.log
+
+
+
+
+Job 9afe8b29-1030-2b4d-7309-0dba12af623a summary
+Elapsed Time (Minutes): 0.0334
+Number of File Transfers: 256
+Number of Folder Property Transfers: 0
+Number of Symlink Transfers: 0
+Total Number of Transfers: 256
+Number of File Transfers Completed: 0
+Number of Folder Transfers Completed: 0
+Number of File Transfers Failed: 0
+Number of Folder Transfers Failed: 0
+Number of File Transfers Skipped: 0
+Number of Folder Transfers Skipped: 0
+Number of Symbolic Links Skipped: 0
+Number of Hardlinks Converted: 0
+Number of Hardlinks Transferred: 0
+Number of Hardlinks Completed: 0
+Number of Hardlinks Failed: 0
+Number of Hardlinks Skipped: 0
+Number of Special Files Skipped: 0
+Total Number of Bytes Transferred: 0
+Final Job Status: Cancelled
+
+
+Job 971162b2-148a-6c47-6a07-0b3505dca4b9 has started
+Log file is located at: /opt/brdma/logs/azcopy/971162b2-148a-6c47-6a07-0b3505dca4b9.log
+
+
+
+
+Job 971162b2-148a-6c47-6a07-0b3505dca4b9 summary
+Elapsed Time (Minutes): 0.0334
+Number of File Transfers: 50000
+Number of Folder Property Transfers: 0
+Number of Symlink Transfers: 0
+Total Number of Transfers: 50000
+Number of File Transfers Completed: 0
+Number of Folder Transfers Completed: 0
+Number of File Transfers Failed: 1
+Number of Folder Transfers Failed: 0
+Number of File Transfers Skipped: 0
+Number of Folder Transfers Skipped: 0
+Number of Symbolic Links Skipped: 0
+Number of Hardlinks Converted: 0
+Number of Hardlinks Transferred: 0
+Number of Hardlinks Completed: 0
+Number of Hardlinks Failed: 0
+Number of Hardlinks Skipped: 0
+Number of Special Files Skipped: 0
+Total Number of Bytes Transferred: 0
+Final Job Status: Cancelled
+
+=== gen done 2026-12-20T09:32:03+00:00
+=== amlfs copy start 2026-12-20T09:40:09+00:00
+amlfs big: 256  small: 50000
+=== amlfs copy done 2026-12-20T09:41:20+00:00
