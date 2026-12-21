@@ -1,0 +1,7 @@
+$ python probe_tcgen05_i8.py
+Build cuda_12.9.r12.9/compiler.36037853_0
+tcgen05.mma kind::f8f6f4  B200  (sm_100a)  编译通过
+tcgen05.mma kind::f8f6f4  GB300 (sm_103a)  编译通过
+tcgen05.mma kind::i8      B200  (sm_100a)  编译通过
+tcgen05.mma kind::i8      GB300 (sm_103a)  编译失败：ptxas-blackwell /tmp/tmpbsx1u9jo/k.ptx, line 2697; error : Feature '.kind::i8' not supported on .target 'sm_103a' ptxas-blackwell /tmp/tmpbsx1u9jo/k.ptx, line 2702; error : Feature '.kind::i8' not supported on .target 's
+exit=0

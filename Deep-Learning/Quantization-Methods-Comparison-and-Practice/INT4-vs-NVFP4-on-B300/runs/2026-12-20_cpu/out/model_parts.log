@@ -1,0 +1,27 @@
+$ python model_parts.py
+== Qwen/Qwen3-8B-AWQ（INT4，千问官方，AWQ）
+   量化配置：quant_method awq；bits 4；group_size 128；zero_point True；modules_to_not_convert None；KV cache （没写）；config 里 torch_dtype float16
+   第 0 层按部件数张量（类型：个数）：MLP / 专家 {'I32': 3}；norm {'BF16': 4}；权重的比例尺、零点等 {'I32': 7, 'BF16': 7}；注意力投影 {'I32': 4}
+   全模型按部件（GB，占全部张量字节，类型）：MLP / 专家 2.718（44.6%，I32）；embedding 1.245（20.4%，BF16）；lm_head 1.245（20.4%，BF16）；注意力投影 0.755（12.4%，I32）；权重的比例尺、零点等 0.136（2.2%，BF16/I32）；norm 0.001（0.0%，BF16）；共 6.10
+   线性层权重 6.946B 个，算上比例尺和零点平均每个 4.156 位；不压的 embedding + lm_head + norm 共 2.49 GB，占 41%
+== RedHatAI/Qwen3-8B-quantized.w4a16（INT4，Red Hat）
+   量化配置：format pack-quantized；['Linear'] 权重 int 4 位，group，group 128，symmetric False；激活 不量化；ignore ['lm_head']；quant_method compressed-tensors；KV cache None；config 里 torch_dtype bfloat16
+   第 0 层按部件数张量（类型：个数）：MLP / 专家 {'I32': 3}；norm {'BF16': 4}；权重的比例尺、零点等 {'I64': 7, 'I32': 7, 'BF16': 7}；注意力投影 {'I32': 4}
+   全模型按部件（GB，占全部张量字节，类型）：MLP / 专家 2.718（44.6%，I32）；embedding 1.245（20.4%，BF16）；lm_head 1.245（20.4%，BF16）；注意力投影 0.755（12.4%，I32）；权重的比例尺、零点等 0.136（2.2%，BF16/I32/I64）；norm 0.001（0.0%，BF16）；共 6.10
+   线性层权重 6.946B 个，算上比例尺和零点平均每个 4.156 位；不压的 embedding + lm_head + norm 共 2.49 GB，占 41%
+== nvidia/Qwen3-8B-NVFP4（NVFP4，NVIDIA）
+   量化配置：quant_algo NVFP4；group_size 16；exclude_modules ['lm_head']；KV cache FP8；config 里 torch_dtype bfloat16
+   第 0 层按部件数张量（类型：个数）：KV cache 比例尺 {'F32': 2}；MLP / 专家 {'U8': 3}；norm {'BF16': 4}；权重的比例尺、零点等 {'F32': 7, 'F8_E4M3': 7}；注意力投影 {'U8': 4}；激活比例尺 {'F32': 7}
+   全模型按部件（GB，占全部张量字节，类型）：MLP / 专家 2.718（42.5%，U8）；embedding 1.245（19.5%，BF16）；lm_head 1.245（19.5%，BF16）；注意力投影 0.755（11.8%，U8）；权重的比例尺、零点等 0.434（6.8%，F32/F8_E4M3）；norm 0.001（0.0%，BF16）；激活比例尺 0.000（0.0%，F32）；KV cache 比例尺 0.000（0.0%，F32）；共 6.40
+   线性层权重 6.946B 个，算上比例尺和零点平均每个 4.500 位；不压的 embedding + lm_head + norm 共 2.49 GB，占 39%
+== RedHatAI/Qwen3-8B-NVFP4（NVFP4，Red Hat）
+   量化配置：format nvfp4-pack-quantized；['Linear'] 权重 float 4 位，tensor_group，group 16，symmetric True；激活 float 4 位，tensor_group，group 16，dynamic local；ignore ['lm_head']；quant_method compressed-tensors；KV cache None；config 里 torch_dtype None
+   第 0 层按部件数张量（类型：个数）：MLP / 专家 {'U8': 3}；norm {'BF16': 4}；权重的比例尺、零点等 {'F32': 7, 'F8_E4M3': 7}；注意力投影 {'U8': 4}；激活比例尺 {'F32': 7}
+   全模型按部件（GB，占全部张量字节，类型）：MLP / 专家 2.718（42.5%，U8）；embedding 1.245（19.5%，BF16）；lm_head 1.245（19.5%，BF16）；注意力投影 0.755（11.8%，U8）；权重的比例尺、零点等 0.434（6.8%，F32/F8_E4M3）；norm 0.001（0.0%，BF16）；激活比例尺 0.000（0.0%，F32）；共 6.40
+   线性层权重 6.946B 个，算上比例尺和零点平均每个 4.500 位；不压的 embedding + lm_head + norm 共 2.49 GB，占 39%
+== nvidia/DeepSeek-R1-0528-FP4（NVFP4，NVIDIA，671B 的 MoE，第 3 层起是专家层）
+   量化配置：quant_algo NVFP4；group_size 16；pre_quant_scale True；exclude_modules 61 层的 self_attn + ['lm_head', 'model.layers.61*']；KV cache FP8；config 里 torch_dtype bfloat16
+   config：num_hidden_layers 61（第 0–60 层），num_nextn_predict_layers 1，first_k_dense_replace 3
+   第 3 层按部件数张量（类型：个数）：KV cache 比例尺 {'F32': 2}；MLP / 专家 {'U8': 771}；norm {'BF16': 4}；router {'F32': 1, 'BF16': 1}；权重的比例尺、零点等 {'F32': 771, 'F8_E4M3': 771}；注意力投影 {'BF16': 5}；激活比例尺 {'F32': 771}
+   文件共 423.63 GB；4 位的值 657,652,187,136 个（U8 一字节装两个），E4M3 比例尺 41,103,261,696 个，BF16 元素 26,837,643,264 个，占 53.68 GB（文件的 13%）
+exit=0

@@ -1,0 +1,164 @@
+$ python probe_isa.py
+LLVM ERROR: Unsupported DotScaleOp found when converting TritonGPU to LLVM.
+#blocked = #ttg.blocked<{sizePerThread = [1, 1], threadsPerWarp = [1, 64], warpsPerCTA = [2, 2], order = [1, 0]}>
+#blocked1 = #ttg.blocked<{sizePerThread = [1, 1], threadsPerWarp = [16, 4], warpsPerCTA = [4, 1], order = [1, 0]}>
+#blocked2 = #ttg.blocked<{sizePerThread = [1, 1], threadsPerWarp = [1, 64], warpsPerCTA = [4, 1], order = [1, 0]}>
+module attributes {"ttg.num-ctas" = 1 : i32, "ttg.num-warps" = 4 : i32, ttg.target = "hip:gfx942", "ttg.threads-per-warp" = 64 : i32} {
+  tt.func public @mm_mxfp4(%arg0: !tt.ptr<i8>, %arg1: !tt.ptr<i8>, %arg2: !tt.ptr<i8>, %arg3: !tt.ptr<i8>, %arg4: !tt.ptr<bf16>, %arg5: i32, %arg6: i32, %arg7: i32) attributes {noinline = false} {
+    %cst = arith.constant dense<0.000000e+00> : tensor<128x128xf32, #blocked>
+    %cst_0 = arith.constant dense<127> : tensor<128x4xi8, #blocked1>
+    %cst_1 = arith.constant dense<0> : tensor<128x64xi8, #blocked2>
+    %c0_i32 = arith.constant 0 : i32
+    %c32_i32 = arith.constant 32 : i32
+    %c2_i32 = arith.constant 2 : i32
+    %c128_i32 = arith.constant 128 : i32
+    %0 = tt.get_program_id x : i32
+    %1 = arith.muli %0, %c128_i32 : i32
+    %2 = tt.make_range {end = 128 : i32, start = 0 : i32} : tensor<128xi32, #ttg.slice<{dim = 1, parent = #blocked2}>>
+    %3 = tt.make_range {end = 128 : i32, start = 0 : i32} : tensor<128xi32, #ttg.slice<{dim = 1, parent = #blocked1}>>
+    %4 = tt.make_range {end = 128 : i32, start = 0 : i32} : tensor<128xi32, #ttg.slice<{dim = 1, parent = #blocked}>>
+    %5 = tt.make_range {end = 128 : i32, start = 0 : i32} : tensor<128xi32, #ttg.slice<{dim = 0, parent = #blocked}>>
+    %6 = tt.splat %1 : i32 -> tensor<128xi32, #ttg.slice<{dim = 1, parent = #blocked2}>>
+    %7 = tt.splat %1 : i32 -> tensor<128xi32, #ttg.slice<{dim = 1, parent = #blocked1}>>
+    %8 = tt.splat %1 : i32 -> tensor<128xi32, #ttg.slice<{dim = 1, parent = #blocked}>>
+    %9 = arith.addi %6, %2 : tensor<128xi32, #ttg.slice<{dim = 1, parent = #blocked2}>>
+    %10 = arith.addi %7, %3 : tensor<128xi32, #ttg.slice<{dim = 1, parent = #blocked1}>>
+    %11 = arith.addi %8, %4 : tensor<128xi32, #ttg.slice<{dim = 1, parent = #blocked}>>
+    %12 = tt.get_program_id y : i32
+    %13 = arith.muli %12, %c128_i32 : i32
+    %14 = tt.splat %13 : i32 -> tensor<128xi32, #ttg.slice<{dim = 0, parent = #blocked}>>
+    %15 = tt.splat %13 : i32 -> tensor<128xi32, #ttg.slice<{dim = 1, parent = #blocked1}>>
+    %16 = arith.addi %14, %5 : tensor<128xi32, #ttg.slice<{dim = 0, parent = #blocked}>>
+    %17 = arith.addi %15, %3 : tensor<128xi32, #ttg.slice<{dim = 1, parent = #blocked1}>>
+    %18 = tt.make_range {end = 64 : i32, start = 0 : i32} : tensor<64xi32, #ttg.slice<{dim = 0, parent = #blocked2}>>
+    %19 = tt.make_range {end = 64 : i32, start = 0 : i32} : tensor<64xi32, #ttg.slice<{dim = 1, parent = #blocked}>>
+    %20 = tt.make_range {end = 4 : i32, start = 0 : i32} : tensor<4xi32, #ttg.slice<{dim = 0, parent = #blocked1}>>
+    %21 = tt.expand_dims %9 {axis = 1 : i32} : tensor<128xi32, #ttg.slice<{dim = 1, parent = #blocked2}>> -> tensor<128x1xi32, #blocked2>
+    %22 = tt.expand_dims %10 {axis = 1 : i32} : tensor<128xi32, #ttg.slice<{dim = 1, parent = #blocked1}>> -> tensor<128x1xi32, #blocked1>
+    %23 = tt.splat %arg5 : i32 -> tensor<128x1xi32, #blocked2>
+    %24 = tt.splat %arg5 : i32 -> tensor<128x1xi32, #blocked1>
+    %25 = arith.cmpi slt, %21, %23 : tensor<128x1xi32, #blocked2>
+    %26 = arith.cmpi slt, %22, %24 : tensor<128x1xi32, #blocked1>
+    %27 = arith.divsi %arg7, %c2_i32 : i32
+    %28 = tt.splat %27 : i32 -> tensor<128x1xi32, #blocked2>
+    %29 = arith.muli %21, %28 : tensor<128x1xi32, #blocked2>
+    %30 = tt.splat %arg0 : !tt.ptr<i8> -> tensor<128x1x!tt.ptr<i8>, #blocked2>
+    %31 = tt.addptr %30, %29 : tensor<128x1x!tt.ptr<i8>, #blocked2>, tensor<128x1xi32, #blocked2>
+    %32 = tt.broadcast %31 : tensor<128x1x!tt.ptr<i8>, #blocked2> -> tensor<128x64x!tt.ptr<i8>, #blocked2>
+    %33 = tt.broadcast %25 : tensor<128x1xi1, #blocked2> -> tensor<128x64xi1, #blocked2>
+    %34 = arith.divsi %arg7, %c32_i32 : i32
+    %35 = tt.splat %34 : i32 -> tensor<128x1xi32, #blocked1>
+    %36 = arith.muli %22, %35 : tensor<128x1xi32, #blocked1>
+    %37 = tt.splat %arg1 : !tt.ptr<i8> -> tensor<128x1x!tt.ptr<i8>, #blocked1>
+    %38 = tt.addptr %37, %36 : tensor<128x1x!tt.ptr<i8>, #blocked1>, tensor<128x1xi32, #blocked1>
+    %39 = tt.broadcast %38 : tensor<128x1x!tt.ptr<i8>, #blocked1> -> tensor<128x4x!tt.ptr<i8>, #blocked1>
+    %40 = tt.broadcast %26 : tensor<128x1xi1, #blocked1> -> tensor<128x4xi1, #blocked1>
+    %41 = tt.splat %arg6 : i32 -> tensor<64x1xi32, #blocked>
+    %42 = tt.splat %arg2 : !tt.ptr<i8> -> tensor<64x1x!tt.ptr<i8>, #blocked>
+    %43 = tt.expand_dims %16 {axis = 0 : i32} : tensor<128xi32, #ttg.slice<{dim = 0, parent = #blocked}>> -> tensor<1x128xi32, #blocked>
+    %44 = tt.broadcast %43 : tensor<1x128xi32, #blocked> -> tensor<64x128xi32, #blocked>
+    %45 = tt.expand_dims %17 {axis = 1 : i32} : tensor<128xi32, #ttg.slice<{dim = 1, parent = #blocked1}>> -> tensor<128x1xi32, #blocked1>
+    %46 = arith.muli %45, %35 : tensor<128x1xi32, #blocked1>
+    %47 = tt.splat %arg3 : !tt.ptr<i8> -> tensor<128x1x!tt.ptr<i8>, #blocked1>
+    %48 = tt.addptr %47, %46 : tensor<128x1x!tt.ptr<i8>, #blocked1>, tensor<128x1xi32, #blocked1>
+    %49 = tt.broadcast %48 : tensor<128x1x!tt.ptr<i8>, #blocked1> -> tensor<128x4x!tt.ptr<i8>, #blocked1>
+    %50 = scf.for %arg8 = %c0_i32 to %arg7 step %c128_i32 iter_args(%arg9 = %cst) -> (tensor<128x128xf32, #blocked>)  : i32 {
+      %63 = arith.divsi %arg8, %c2_i32 : i32
+      %64 = tt.splat %63 : i32 -> tensor<64xi32, #ttg.slice<{dim = 0, parent = #blocked2}>>
+      %65 = tt.splat %63 : i32 -> tensor<64xi32, #ttg.slice<{dim = 1, parent = #blocked}>>
+      %66 = arith.addi %64, %18 : tensor<64xi32, #ttg.slice<{dim = 0, parent = #blocked2}>>
+      %67 = arith.addi %65, %19 : tensor<64xi32, #ttg.slice<{dim = 1, parent = #blocked}>>
+      %68 = arith.divsi %arg8, %c32_i32 : i32
+      %69 = tt.splat %68 : i32 -> tensor<4xi32, #ttg.slice<{dim = 0, parent = #blocked1}>>
+      %70 = arith.addi %69, %20 : tensor<4xi32, #ttg.slice<{dim = 0, parent = #blocked1}>>
+      %71 = tt.expand_dims %66 {axis = 0 : i32} : tensor<64xi32, #ttg.slice<{dim = 0, parent = #blocked2}>> -> tensor<1x64xi32, #blocked2>
+      %72 = tt.broadcast %71 : tensor<1x64xi32, #blocked2> -> tensor<128x64xi32, #blocked2>
+      %73 = tt.addptr %32, %72 : tensor<128x64x!tt.ptr<i8>, #blocked2>, tensor<128x64xi32, #blocked2>
+      %74 = tt.load %73, %33, %cst_1 : tensor<128x64x!tt.ptr<i8>, #blocked2>
+      %75 = tt.expand_dims %70 {axis = 0 : i32} : tensor<4xi32, #ttg.slice<{dim = 0, parent = #blocked1}>> -> tensor<1x4xi32, #blocked1>
+      %76 = tt.broadcast %75 : tensor<1x4xi32, #blocked1> -> tensor<128x4xi32, #blocked1>
+      %77 = tt.addptr %39, %76 : tensor<128x4x!tt.ptr<i8>, #blocked1>, tensor<128x4xi32, #blocked1>
+      %78 = tt.load %77, %40, %cst_0 : tensor<128x4x!tt.ptr<i8>, #blocked1>
+      %79 = tt.expand_dims %67 {axis = 1 : i32} : tensor<64xi32, #ttg.slice<{dim = 1, parent = #blocked}>> -> tensor<64x1xi32, #blocked>
+      %80 = arith.muli %79, %41 : tensor<64x1xi32, #blocked>
+      %81 = tt.addptr %42, %80 : tensor<64x1x!tt.ptr<i8>, #blocked>, tensor<64x1xi32, #blocked>
+      %82 = tt.broadcast %81 : tensor<64x1x!tt.ptr<i8>, #blocked> -> tensor<64x128x!tt.ptr<i8>, #blocked>
+      %83 = tt.addptr %82, %44 : tensor<64x128x!tt.ptr<i8>, #blocked>, tensor<64x128xi32, #blocked>
+      %84 = tt.load %83 : tensor<64x128x!tt.ptr<i8>, #blocked>
+      %85 = tt.addptr %49, %76 : tensor<128x4x!tt.ptr<i8>, #blocked1>, tensor<128x4xi32, #blocked1>
+      %86 = tt.load %85 : tensor<128x4x!tt.ptr<i8>, #blocked1>
+      %87 = tt.dot_scaled %74 scale %78, %84 scale %86, %arg9 lhs = e2m1 rhs = e2m1 {fastMath = false} : tensor<128x64xi8, #blocked2>, tensor<128x4xi8, #blocked1> * tensor<64x128xi8, #blocked>, tensor<128x4xi8, #blocked1> -> tensor<128x128xf32, #blocked>
+      scf.yield %87 : tensor<128x128xf32, #blocked>
+    }
+    %51 = tt.expand_dims %11 {axis = 1 : i32} : tensor<128xi32, #ttg.slice<{dim = 1, parent = #blocked}>> -> tensor<128x1xi32, #blocked>
+    %52 = tt.splat %arg5 : i32 -> tensor<128x1xi32, #blocked>
+    %53 = arith.cmpi slt, %51, %52 : tensor<128x1xi32, #blocked>
+    %54 = tt.splat %arg6 : i32 -> tensor<128x1xi32, #blocked>
+    %55 = arith.muli %51, %54 : tensor<128x1xi32, #blocked>
+    %56 = tt.splat %arg4 : !tt.ptr<bf16> -> tensor<128x1x!tt.ptr<bf16>, #blocked>
+    %57 = tt.addptr %56, %55 : tensor<128x1x!tt.ptr<bf16>, #blocked>, tensor<128x1xi32, #blocked>
+    %58 = tt.broadcast %57 : tensor<128x1x!tt.ptr<bf16>, #blocked> -> tensor<128x128x!tt.ptr<bf16>, #blocked>
+    %59 = tt.broadcast %43 : tensor<1x128xi32, #blocked> -> tensor<128x128xi32, #blocked>
+    %60 = tt.addptr %58, %59 : tensor<128x128x!tt.ptr<bf16>, #blocked>, tensor<128x128xi32, #blocked>
+    %61 = arith.truncf %50 : tensor<128x128xf32, #blocked> to tensor<128x128xbf16, #blocked>
+    %62 = tt.broadcast %53 : tensor<128x1xi1, #blocked> -> tensor<128x128xi1, #blocked>
+    tt.store %60, %61, %62 : tensor<128x128x!tt.ptr<bf16>, #blocked>
+    tt.return
+  }
+}
+
+{-#
+  external_resources: {
+    mlir_reproducer: {
+      pipeline: "builtin.module(tritonamdgpu-update-async-wait-count{arch-generation-name=gfx942}, optimize-amd-lds-usage{lds-limit=0 target-arch=gfx942}, convert-scf-to-cf, gluon-inline, convert-index-to-llvm{index-bitwidth=0}, allocate-amdgpu-shared-memory, convert-triton-amdgpu-to-llvm{arch=gfx942 ftz=true}, canonicalize{  max-iterations=10 max-num-rewrites=-1 region-simplify=normal test-convergence=false top-down=true}, cse, convert-cf-to-llvm{index-bitwidth=0}, convert-arith-to-llvm{index-bitwidth=0}, canonicalize{  max-iterations=10 max-num-rewrites=-1 region-simplify=normal test-convergence=false top-down=true}, cse, symbol-dce, enable-line-info, convert-builtin-func-to-llvm{ftz=true})",
+      disable_threading: true,
+      verify_each: true
+    }
+  }
+#-}
+kernels.py:70:0: error: Failures have been detected while processing an MLIR pass pipeline
+kernels.py:70:0: note: Pipeline failed while executing [`ConvertTritonAMDGPUToLLVM` on 'builtin.module' operation]: reproducer generated at `std::errs, please share the reproducer above with Triton project.`
+triton 3.6.0；反汇编 {'cuobjdump': 'cuda_13.5.r13.5/compiler.39431206_0', 'nvdisasm': 'cuda_13.5.r13.5/compiler.39431206_0'}；每个 kernel 都按 BM=BN=BK=128、4 个 warp 编译
+BF16          A100    矩阵乘指令：HMMA.16816.F32.BF16×256   类型转换指令：PRMT×192, LOP3.LUT×116   PTX：mma.sync.aligned.m16n8k16.row.col.f32.bf16.bf16.f32×256
+BF16          H100    矩阵乘指令：HGMMA.64x128x16.F32.BF16×16   类型转换指令：LOP3.LUT×588, PRMT×192   PTX：wgmma.mma_async.sync.aligned.m64n128k16.f32.bf16.bf16×16
+BF16          B200    矩阵乘指令：UTCHMMA×16   类型转换指令：LOP3.LUT×581, PRMT×448   PTX：tcgen05.mma.cta_group::1.kind::f16×16
+BF16          GB300   矩阵乘指令：UTCHMMA×16   类型转换指令：LOP3.LUT×581, PRMT×448   PTX：tcgen05.mma.cta_group::1.kind::f16×16
+BF16          MI300X  矩阵乘指令：v_mfma_f32_32x32x8_bf16×64   类型转换指令：v_perm_b32×64
+BF16          MI355X  矩阵乘指令：v_mfma_f32_32x32x16_bf16×96   类型转换指令：v_cvt_pk_bf16_f32×32, v_permlane32_swap_b32_e32×16
+FP8(E4M3)     A100    编译失败：CompilationError: at 1:0: def mm_fp8(a_ptr, b_ptr, c_ptr, sa_ptr, sb_ptr, M, N, K, BM: tl.constexpr, BN: tl.constexpr, BK: tl.constexpr): ^ ValueError("type fp8e4nv not supported in this architecture. The supported fp8
+FP8(E4M3)     H100    矩阵乘指令：QGMMA.64x128x32.F32.E4M3.E4M3×8   类型转换指令：LOP3.LUT×591, PRMT×288   PTX：wgmma.mma_async.sync.aligned.m64n128k32.f32.e4m3.e4m3×8
+FP8(E4M3)     B200    矩阵乘指令：UTCQMMA×8   类型转换指令：LOP3.LUT×558, PRMT×448   PTX：tcgen05.mma.cta_group::1.kind::f8f6f4×8
+FP8(E4M3)     GB300   矩阵乘指令：UTCQMMA×8   类型转换指令：LOP3.LUT×558, PRMT×448   PTX：tcgen05.mma.cta_group::1.kind::f8f6f4×8
+FP8(E4M3)     MI300X  矩阵乘指令：v_mfma_f32_32x32x8_f16×64   类型转换指令：v_perm_b32×160
+FP8(E4M3)     MI355X  矩阵乘指令：v_mfma_f32_32x32x64_f8f6f4×24   类型转换指令：v_cvt_pk_bf16_f32×32, v_permlane32_swap_b32_e32×16
+FP8(E4M3FNUZ) A100    编译失败：CompilationError: at 1:0: def mm_fp8(a_ptr, b_ptr, c_ptr, sa_ptr, sb_ptr, M, N, K, BM: tl.constexpr, BN: tl.constexpr, BK: tl.constexpr): ^ ValueError("type fp8e4b8 not supported in this architecture. The supported fp8
+FP8(E4M3FNUZ) H100    编译失败：CompilationError: at 1:0: def mm_fp8(a_ptr, b_ptr, c_ptr, sa_ptr, sb_ptr, M, N, K, BM: tl.constexpr, BN: tl.constexpr, BK: tl.constexpr): ^ ValueError("type fp8e4b8 not supported in this architecture. The supported fp8
+FP8(E4M3FNUZ) B200    编译失败：CompilationError: at 1:0: def mm_fp8(a_ptr, b_ptr, c_ptr, sa_ptr, sb_ptr, M, N, K, BM: tl.constexpr, BN: tl.constexpr, BK: tl.constexpr): ^ ValueError("type fp8e4b8 not supported in this architecture. The supported fp8
+FP8(E4M3FNUZ) GB300   编译失败：CompilationError: at 1:0: def mm_fp8(a_ptr, b_ptr, c_ptr, sa_ptr, sb_ptr, M, N, K, BM: tl.constexpr, BN: tl.constexpr, BK: tl.constexpr): ^ ValueError("type fp8e4b8 not supported in this architecture. The supported fp8
+FP8(E4M3FNUZ) MI300X  矩阵乘指令：v_mfma_f32_32x32x16_fp8_fp8×32   类型转换指令：v_perm_b32×32
+FP8(E4M3FNUZ) MI355X  矩阵乘指令：v_mfma_f32_32x32x16_f16×96   类型转换指令：v_cvt_pk_f16_f32×384, v_cvt_pk_f32_fp8_e32×192
+INT8          A100    矩阵乘指令：IMMA.16832.S8.S8.SAT×128   类型转换指令：PRMT×384, LOP3.LUT×341   PTX：mma.sync.aligned.m16n8k32.row.col.satfinite.s32.s8.s8.s32×128
+INT8          H100    矩阵乘指令：IGMMA.64x128x32.S8.S8×8   类型转换指令：LOP3.LUT×561, PRMT×288   PTX：wgmma.mma_async.sync.aligned.m64n128k32.s32.s8.s8×8
+INT8          B200    矩阵乘指令：IMMA.16832.S8.S8.SAT×128   类型转换指令：LOP3.LUT×595, PRMT×384   PTX：mma.sync.aligned.m16n8k32.row.col.satfinite.s32.s8.s8.s32×128
+INT8          GB300   矩阵乘指令：IMMA.16832.S8.S8.SAT×128   类型转换指令：LOP3.LUT×597, PRMT×384   PTX：mma.sync.aligned.m16n8k32.row.col.satfinite.s32.s8.s8.s32×128
+INT8          MI300X  矩阵乘指令：v_mfma_i32_32x32x16_i8×32   类型转换指令：v_cvt_f32_i32_e32×64, v_perm_b32×32
+INT8          MI355X  矩阵乘指令：v_mfma_i32_32x32x32_i8×48   类型转换指令：v_cvt_f32_i32_e32×64, v_cvt_pk_bf16_f32×32
+W8A16(INT8)   A100    矩阵乘指令：HMMA.16816.F32.BF16×256   类型转换指令：PRMT×704, LOP3.LUT×327   PTX：mma.sync.aligned.m16n8k16.row.col.f32.bf16.bf16.f32×256
+W8A16(INT8)   H100    矩阵乘指令：HGMMA.64x128x16.F32.BF16×16   类型转换指令：LOP3.LUT×683, PRMT×416   PTX：wgmma.mma_async.sync.aligned.m64n128k16.f32.bf16.bf16×16
+W8A16(INT8)   B200    矩阵乘指令：UTCHMMA×16   类型转换指令：LOP3.LUT×961, PRMT×896   PTX：tcgen05.mma.cta_group::1.kind::f16×16
+W8A16(INT8)   GB300   矩阵乘指令：UTCHMMA×16   类型转换指令：LOP3.LUT×961, PRMT×896   PTX：tcgen05.mma.cta_group::1.kind::f16×16
+W8A16(INT8)   MI300X  矩阵乘指令：v_mfma_f32_32x32x8_bf16×64   类型转换指令：v_cvt_f32_i32_sdwa×128, v_perm_b32×96
+W8A16(INT8)   MI355X  矩阵乘指令：v_mfma_f32_32x32x16_bf16×96   类型转换指令：v_cvt_f32_i32_sdwa×381, v_cvt_pk_bf16_f32×224
+W4A16(INT4)   A100    矩阵乘指令：HMMA.16816.F32.BF16×256   类型转换指令：PRMT×1070, LOP3.LUT×411   PTX：mma.sync.aligned.m16n8k16.row.col.f32.bf16.bf16.f32×256
+W4A16(INT4)   H100    矩阵乘指令：HGMMA.64x128x16.F32.BF16×16   类型转换指令：LOP3.LUT×953, PRMT×577   PTX：wgmma.mma_async.sync.aligned.m64n128k16.f32.bf16.bf16×16
+W4A16(INT4)   B200    矩阵乘指令：UTCHMMA×16   类型转换指令：LOP3.LUT×1340, PRMT×1154   PTX：tcgen05.mma.cta_group::1.kind::f16×16
+W4A16(INT4)   GB300   矩阵乘指令：UTCHMMA×16   类型转换指令：LOP3.LUT×1340, PRMT×1154   PTX：tcgen05.mma.cta_group::1.kind::f16×16
+W4A16(INT4)   MI300X  矩阵乘指令：v_mfma_f32_32x32x8_bf16×64   类型转换指令：v_cvt_f32_i32_sdwa×128, v_perm_b32×96
+W4A16(INT4)   MI355X  矩阵乘指令：v_mfma_f32_32x32x16_bf16×96   类型转换指令：v_cvt_pk_bf16_f32×224, v_cvt_f32_i32_sdwa×192
+MXFP4         A100    矩阵乘指令：HMMA.16816.F32.BF16×256   类型转换指令：PRMT×1570, LOP3.LUT×604   PTX：mma.sync.aligned.m16n8k16.row.col.f32.bf16.bf16.f32×256
+MXFP4         H100    矩阵乘指令：HGMMA.64x128x16.F32.BF16×16   类型转换指令：PRMT×792, LOP3.LUT×237   PTX：wgmma.mma_async.sync.aligned.m64n128k16.f32.bf16.bf16×16
+MXFP4         B200    矩阵乘指令：UTCOMMA×2   类型转换指令：LOP3.LUT×249, PRMT×176   PTX：tcgen05.mma.cta_group::1.kind::mxf4.block_scale.scale_vec::2X×2
+MXFP4         GB300   矩阵乘指令：UTCOMMA×2   类型转换指令：LOP3.LUT×249, PRMT×176   PTX：tcgen05.mma.cta_group::1.kind::mxf4.block_scale.scale_vec::2X×2
+MXFP4         MI300X  编译失败：RuntimeError: PassManager::run failed
+MXFP4         MI355X  矩阵乘指令：v_mfma_scale_f32_32x32x64_f8f6f4×24   类型转换指令：v_cvt_pk_bf16_f32×32, v_permlane32_swap_b32_e32×16
+exit=0

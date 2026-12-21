@@ -1,0 +1,50 @@
+{
+ "note": "NVIDIA's figures, copied unchanged from NVIDIA's public blog post and credited under each in the READMEs; they remain NVIDIA's. gb300-isa-en.png and error-en.png are drawn by images/make_charts.py from runs/summary.json.",
+ "files": {
+  "nvidia-nvfp4-two-level-scaling.gif": {
+   "sha256": "b0a613edecc0d67867388626aa800cbf05800a0d5b428b1672d361c38b0b959b",
+   "shows": "README Purpose",
+   "source": {
+    "owner": "NVIDIA",
+    "title": "Introducing NVFP4 for Efficient and Accurate Low-Precision Inference",
+    "site": "NVIDIA Technical Blog",
+    "published": "2025-06-24",
+    "url": "https://developer.nvidia.com/blog/introducing-nvfp4-for-efficient-and-accurate-low-precision-inference/",
+    "figure": "Figure 2. NVFP4 two-level scaling per-block and per-tensor precision structure",
+    "image_url": "https://developer-blogs.nvidia.com/wp-content/uploads/2025/06/nvfp4-two-level-scaling.gif",
+    "read": "2026-12-21",
+    "changed": "no, the file the post serves"
+   }
+  },
+  "nvidia-nvfp4-vs-mxfp4-blocks.gif": {
+   "sha256": "5370f64c5b8479daa4cea6cfdd0dc9bb7d23d050a1b9fe4cf07fe86e8cc818b8",
+   "shows": "README Result 4",
+   "source": {
+    "owner": "NVIDIA",
+    "title": "Introducing NVFP4 for Efficient and Accurate Low-Precision Inference",
+    "site": "NVIDIA Technical Blog",
+    "published": "2025-06-24",
+    "url": "https://developer.nvidia.com/blog/introducing-nvfp4-for-efficient-and-accurate-low-precision-inference/",
+    "figure": "Figure 5. NVFP4 enables finer-grained quantization compared to MXFP4 with micro-block scaling",
+    "image_url": "https://developer-blogs.nvidia.com/wp-content/uploads/2025/06/comparison-nvfp4-mxfp4-block-structure-1.gif",
+    "read": "2026-12-21",
+    "changed": "no, the file the post serves"
+   }
+  },
+  "nvidia-fp4-performance-by-gpu.webp": {
+   "sha256": "e9384f10e191ef40c491ec7e541c83b1488dcbf35bf3d22ed1986cf0fe05c2c8",
+   "shows": "README What this means on a B300",
+   "source": {
+    "owner": "NVIDIA",
+    "title": "Introducing NVFP4 for Efficient and Accurate Low-Precision Inference",
+    "site": "NVIDIA Technical Blog",
+    "published": "2025-06-24",
+    "url": "https://developer.nvidia.com/blog/introducing-nvfp4-for-efficient-and-accurate-low-precision-inference/",
+    "figure": "Figure 1. Peak low-precision performance across NVIDIA GPU architectures",
+    "image_url": "https://developer-blogs.nvidia.com/wp-content/uploads/2025/06/performance-evolution-nvidia-gpu-generations-png.webp",
+    "read": "2026-12-21",
+    "changed": "no, the file the post serves"
+   }
+  }
+ }
+}

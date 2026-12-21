@@ -1,0 +1,18 @@
+$ python probe_mma_types.py
+BF16     A100   机器指令：HMMA.16816.F32.BF16（1 条）
+BF16     H100   机器指令：HMMA.16816.F32.BF16（1 条）
+BF16     B200   机器指令：HMMA.16816.F32.BF16（1 条）
+BF16     GB300  机器指令：HMMA.16816.F32.BF16（1 条）
+FP8 E4M3 A100   编译失败：ptxas /tmp/tmp0544pjrg/k.ptx, line 13; error : Feature 'mma with FP8 floating point type' requires .target sm_89 or higher ptxas fatal : Ptx assembly aborted due to error
+FP8 E4M3 H100   机器指令：HMMA.16816.F32（2 条）
+FP8 E4M3 B200   机器指令：HMMA.16816.F32（2 条）
+FP8 E4M3 GB300  机器指令：HMMA.16816.F32（2 条）
+INT8     A100   机器指令：IMMA.16832.S8.S8（1 条）
+INT8     H100   机器指令：IMMA.16832.S8.S8（1 条）
+INT8     B200   机器指令：IMMA.16832.S8.S8（1 条）
+INT8     GB300  机器指令：IMMA.16832.S8.S8（1 条）
+INT4     A100   机器指令：IMMA.16864.S4.S4（1 条）
+INT4     H100   机器指令：IMMA.16832.S8.S8（2 条）
+INT4     B200   机器指令：IMMA.16832.S8.S8（2 条）
+INT4     GB300  机器指令：IMMA.16832.S8.S8（2 条）
+exit=0

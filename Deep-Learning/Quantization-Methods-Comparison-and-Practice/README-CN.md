@@ -38,6 +38,8 @@
 
 数据来源：结果 1 来自 2024-08-09 的 vLLM 0.5.4 日志、2024-08-17 本地 4-bit 量化、2024-12-11 在 Azure `NC40ads_H100_v5` 上的 `Qwen2.5-72B-Instruct` AutoRound 实测以及 2024-11-11 的校准集对比，全文归档于 [`docs/EXPLANATION_CN.md`](docs/EXPLANATION_CN.md)。结果 2 来自 2025-09-03 的 NVFP4 分析（引用 NVIDIA [NVFP4 官方博客](https://developer.nvidia.com/blog/introducing-nvfp4-for-efficient-and-accurate-low-precision-inference/) 与 Benjamin Marie 的 [Blackwell 实测](https://kaitchup.substack.com/p/nvfp4-same-accuracy-with-23-higher)）以及 2025-10-31 在 H100 上运行 [`NVFP4/end_to_end_nvfp4.py`](NVFP4/end_to_end_nvfp4.py) 的记录，见 [`NVFP4/`](NVFP4/)。结果 3 来自 Azure `Standard_NC24ads_A100_v4` 上的 BitNet、2-bit VPTQ 及 2026-01-05 / 2026-01-17 的 4-bit 阈值实测，见 [`Ultra-Low-Bit-Quantization-Experiments/`](Ultra-Low-Bit-Quantization-Experiments/)，离线核对逻辑见 [`docs/TESTING_CN.md`](docs/TESTING_CN.md)。
 
+本目录 2026 年 12 月 21 日新增 [`INT4-vs-NVFP4-on-B300/`](INT4-vs-NVFP4-on-B300/README_CN.md)：在 CPU 上把一个 Triton 矩阵乘编给 B300 的指令集（`sm_103a`），并读四个千问3-8B 的 4 位版本。INT4（W4A16）版按 BF16 来乘，kernel 里 LOP3 1,340 条、PRMT 1,154 条，纯 BF16 是 581 条和 448 条；Blackwell 的张量核指令 `tcgen05.mma` 有 FP4 的 kind、没有 INT4 的（`Unknown modifier '.kind::i4'`），NVFP4 编成 `UTCOMMA.BLOCK16`。
+
 ### 结果 1：AutoRound、GPTQ、AWQ、bitsandbytes 与校准集依赖
 
 在 `Meta-Llama-3.1-8B-Instruct` 上（`vLLM 0.5.4`，1000 条请求，输入 100 token，输出 250 token，`max_model_len=512`，2024-08-09 日志见 [`docs/EXPLANATION_CN.md`](docs/EXPLANATION_CN.md)），走 Marlin 内核的对称 4-bit 方案把加载权重显存压低 64%，吞吐仍在 BF16 的 4% 以内：

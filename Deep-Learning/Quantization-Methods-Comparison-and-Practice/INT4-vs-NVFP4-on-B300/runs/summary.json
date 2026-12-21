@@ -1,0 +1,1146 @@
+{
+ "run": "2026-12-20_cpu",
+ "isa": {
+  "triton": "3.6.0",
+  "cuobjdump": "cuda_13.5.r13.5/compiler.39431206_0",
+  "kernels": {
+   "BF16": {
+    "A100": {
+     "compiles": true,
+     "mma": {
+      "HMMA.16816.F32.BF16": 256
+     },
+     "convert": {
+      "PRMT": 192,
+      "LOP3.LUT": 116
+     },
+     "ptx": {
+      "mma.sync.aligned.m16n8k16.row.col.f32.bf16.bf16.f32": 256
+     }
+    },
+    "H100": {
+     "compiles": true,
+     "mma": {
+      "HGMMA.64x128x16.F32.BF16": 16
+     },
+     "convert": {
+      "LOP3.LUT": 588,
+      "PRMT": 192
+     },
+     "ptx": {
+      "wgmma.mma_async.sync.aligned.m64n128k16.f32.bf16.bf16": 16
+     }
+    },
+    "B200": {
+     "compiles": true,
+     "mma": {
+      "UTCHMMA": 16
+     },
+     "convert": {
+      "LOP3.LUT": 581,
+      "PRMT": 448
+     },
+     "ptx": {
+      "tcgen05.mma.cta_group::1.kind::f16": 16
+     }
+    },
+    "GB300": {
+     "compiles": true,
+     "mma": {
+      "UTCHMMA": 16
+     },
+     "convert": {
+      "LOP3.LUT": 581,
+      "PRMT": 448
+     },
+     "ptx": {
+      "tcgen05.mma.cta_group::1.kind::f16": 16
+     }
+    },
+    "MI300X": {
+     "compiles": true,
+     "mma": {
+      "v_mfma_f32_32x32x8_bf16": 64
+     },
+     "convert": {
+      "v_perm_b32": 64
+     }
+    },
+    "MI355X": {
+     "compiles": true,
+     "mma": {
+      "v_mfma_f32_32x32x16_bf16": 96
+     },
+     "convert": {
+      "v_cvt_pk_bf16_f32": 32,
+      "v_permlane32_swap_b32_e32": 16
+     }
+    }
+   },
+   "FP8(E4M3)": {
+    "A100": {
+     "compiles": false,
+     "error": "CompilationError: at 1:0: def mm_fp8(a_ptr, b_ptr, c_ptr, sa_ptr, sb_ptr, M, N, K, BM: tl.constexpr, BN: tl.constexpr, B"
+    },
+    "H100": {
+     "compiles": true,
+     "mma": {
+      "QGMMA.64x128x32.F32.E4M3.E4M3": 8
+     },
+     "convert": {
+      "LOP3.LUT": 591,
+      "PRMT": 288
+     },
+     "ptx": {
+      "wgmma.mma_async.sync.aligned.m64n128k32.f32.e4m3.e4m3": 8
+     }
+    },
+    "B200": {
+     "compiles": true,
+     "mma": {
+      "UTCQMMA": 8
+     },
+     "convert": {
+      "LOP3.LUT": 558,
+      "PRMT": 448
+     },
+     "ptx": {
+      "tcgen05.mma.cta_group::1.kind::f8f6f4": 8
+     }
+    },
+    "GB300": {
+     "compiles": true,
+     "mma": {
+      "UTCQMMA": 8
+     },
+     "convert": {
+      "LOP3.LUT": 558,
+      "PRMT": 448
+     },
+     "ptx": {
+      "tcgen05.mma.cta_group::1.kind::f8f6f4": 8
+     }
+    },
+    "MI300X": {
+     "compiles": true,
+     "mma": {
+      "v_mfma_f32_32x32x8_f16": 64
+     },
+     "convert": {
+      "v_perm_b32": 160
+     }
+    },
+    "MI355X": {
+     "compiles": true,
+     "mma": {
+      "v_mfma_f32_32x32x64_f8f6f4": 24
+     },
+     "convert": {
+      "v_cvt_pk_bf16_f32": 32,
+      "v_permlane32_swap_b32_e32": 16
+     }
+    }
+   },
+   "FP8(E4M3FNUZ)": {
+    "A100": {
+     "compiles": false,
+     "error": "CompilationError: at 1:0: def mm_fp8(a_ptr, b_ptr, c_ptr, sa_ptr, sb_ptr, M, N, K, BM: tl.constexpr, BN: tl.constexpr, B"
+    },
+    "H100": {
+     "compiles": false,
+     "error": "CompilationError: at 1:0: def mm_fp8(a_ptr, b_ptr, c_ptr, sa_ptr, sb_ptr, M, N, K, BM: tl.constexpr, BN: tl.constexpr, B"
+    },
+    "B200": {
+     "compiles": false,
+     "error": "CompilationError: at 1:0: def mm_fp8(a_ptr, b_ptr, c_ptr, sa_ptr, sb_ptr, M, N, K, BM: tl.constexpr, BN: tl.constexpr, B"
+    },
+    "GB300": {
+     "compiles": false,
+     "error": "CompilationError: at 1:0: def mm_fp8(a_ptr, b_ptr, c_ptr, sa_ptr, sb_ptr, M, N, K, BM: tl.constexpr, BN: tl.constexpr, B"
+    },
+    "MI300X": {
+     "compiles": true,
+     "mma": {
+      "v_mfma_f32_32x32x16_fp8_fp8": 32
+     },
+     "convert": {
+      "v_perm_b32": 32
+     }
+    },
+    "MI355X": {
+     "compiles": true,
+     "mma": {
+      "v_mfma_f32_32x32x16_f16": 96
+     },
+     "convert": {
+      "v_cvt_pk_f16_f32": 384,
+      "v_cvt_pk_f32_fp8_e32": 192
+     }
+    }
+   },
+   "INT8": {
+    "A100": {
+     "compiles": true,
+     "mma": {
+      "IMMA.16832.S8.S8.SAT": 128
+     },
+     "convert": {
+      "PRMT": 384,
+      "LOP3.LUT": 341
+     },
+     "ptx": {
+      "mma.sync.aligned.m16n8k32.row.col.satfinite.s32.s8.s8.s32": 128
+     }
+    },
+    "H100": {
+     "compiles": true,
+     "mma": {
+      "IGMMA.64x128x32.S8.S8": 8
+     },
+     "convert": {
+      "LOP3.LUT": 561,
+      "PRMT": 288
+     },
+     "ptx": {
+      "wgmma.mma_async.sync.aligned.m64n128k32.s32.s8.s8": 8
+     }
+    },
+    "B200": {
+     "compiles": true,
+     "mma": {
+      "IMMA.16832.S8.S8.SAT": 128
+     },
+     "convert": {
+      "LOP3.LUT": 595,
+      "PRMT": 384
+     },
+     "ptx": {
+      "mma.sync.aligned.m16n8k32.row.col.satfinite.s32.s8.s8.s32": 128
+     }
+    },
+    "GB300": {
+     "compiles": true,
+     "mma": {
+      "IMMA.16832.S8.S8.SAT": 128
+     },
+     "convert": {
+      "LOP3.LUT": 597,
+      "PRMT": 384
+     },
+     "ptx": {
+      "mma.sync.aligned.m16n8k32.row.col.satfinite.s32.s8.s8.s32": 128
+     }
+    },
+    "MI300X": {
+     "compiles": true,
+     "mma": {
+      "v_mfma_i32_32x32x16_i8": 32
+     },
+     "convert": {
+      "v_cvt_f32_i32_e32": 64,
+      "v_perm_b32": 32
+     }
+    },
+    "MI355X": {
+     "compiles": true,
+     "mma": {
+      "v_mfma_i32_32x32x32_i8": 48
+     },
+     "convert": {
+      "v_cvt_f32_i32_e32": 64,
+      "v_cvt_pk_bf16_f32": 32
+     }
+    }
+   },
+   "W8A16(INT8)": {
+    "A100": {
+     "compiles": true,
+     "mma": {
+      "HMMA.16816.F32.BF16": 256
+     },
+     "convert": {
+      "PRMT": 704,
+      "LOP3.LUT": 327
+     },
+     "ptx": {
+      "mma.sync.aligned.m16n8k16.row.col.f32.bf16.bf16.f32": 256
+     }
+    },
+    "H100": {
+     "compiles": true,
+     "mma": {
+      "HGMMA.64x128x16.F32.BF16": 16
+     },
+     "convert": {
+      "LOP3.LUT": 683,
+      "PRMT": 416
+     },
+     "ptx": {
+      "wgmma.mma_async.sync.aligned.m64n128k16.f32.bf16.bf16": 16
+     }
+    },
+    "B200": {
+     "compiles": true,
+     "mma": {
+      "UTCHMMA": 16
+     },
+     "convert": {
+      "LOP3.LUT": 961,
+      "PRMT": 896
+     },
+     "ptx": {
+      "tcgen05.mma.cta_group::1.kind::f16": 16
+     }
+    },
+    "GB300": {
+     "compiles": true,
+     "mma": {
+      "UTCHMMA": 16
+     },
+     "convert": {
+      "LOP3.LUT": 961,
+      "PRMT": 896
+     },
+     "ptx": {
+      "tcgen05.mma.cta_group::1.kind::f16": 16
+     }
+    },
+    "MI300X": {
+     "compiles": true,
+     "mma": {
+      "v_mfma_f32_32x32x8_bf16": 64
+     },
+     "convert": {
+      "v_cvt_f32_i32_sdwa": 128,
+      "v_perm_b32": 96
+     }
+    },
+    "MI355X": {
+     "compiles": true,
+     "mma": {
+      "v_mfma_f32_32x32x16_bf16": 96
+     },
+     "convert": {
+      "v_cvt_f32_i32_sdwa": 381,
+      "v_cvt_pk_bf16_f32": 224
+     }
+    }
+   },
+   "W4A16(INT4)": {
+    "A100": {
+     "compiles": true,
+     "mma": {
+      "HMMA.16816.F32.BF16": 256
+     },
+     "convert": {
+      "PRMT": 1070,
+      "LOP3.LUT": 411
+     },
+     "ptx": {
+      "mma.sync.aligned.m16n8k16.row.col.f32.bf16.bf16.f32": 256
+     }
+    },
+    "H100": {
+     "compiles": true,
+     "mma": {
+      "HGMMA.64x128x16.F32.BF16": 16
+     },
+     "convert": {
+      "LOP3.LUT": 953,
+      "PRMT": 577
+     },
+     "ptx": {
+      "wgmma.mma_async.sync.aligned.m64n128k16.f32.bf16.bf16": 16
+     }
+    },
+    "B200": {
+     "compiles": true,
+     "mma": {
+      "UTCHMMA": 16
+     },
+     "convert": {
+      "LOP3.LUT": 1340,
+      "PRMT": 1154
+     },
+     "ptx": {
+      "tcgen05.mma.cta_group::1.kind::f16": 16
+     }
+    },
+    "GB300": {
+     "compiles": true,
+     "mma": {
+      "UTCHMMA": 16
+     },
+     "convert": {
+      "LOP3.LUT": 1340,
+      "PRMT": 1154
+     },
+     "ptx": {
+      "tcgen05.mma.cta_group::1.kind::f16": 16
+     }
+    },
+    "MI300X": {
+     "compiles": true,
+     "mma": {
+      "v_mfma_f32_32x32x8_bf16": 64
+     },
+     "convert": {
+      "v_cvt_f32_i32_sdwa": 128,
+      "v_perm_b32": 96
+     }
+    },
+    "MI355X": {
+     "compiles": true,
+     "mma": {
+      "v_mfma_f32_32x32x16_bf16": 96
+     },
+     "convert": {
+      "v_cvt_pk_bf16_f32": 224,
+      "v_cvt_f32_i32_sdwa": 192
+     }
+    }
+   },
+   "MXFP4": {
+    "A100": {
+     "compiles": true,
+     "mma": {
+      "HMMA.16816.F32.BF16": 256
+     },
+     "convert": {
+      "PRMT": 1570,
+      "LOP3.LUT": 604
+     },
+     "ptx": {
+      "mma.sync.aligned.m16n8k16.row.col.f32.bf16.bf16.f32": 256
+     }
+    },
+    "H100": {
+     "compiles": true,
+     "mma": {
+      "HGMMA.64x128x16.F32.BF16": 16
+     },
+     "convert": {
+      "PRMT": 792,
+      "LOP3.LUT": 237
+     },
+     "ptx": {
+      "wgmma.mma_async.sync.aligned.m64n128k16.f32.bf16.bf16": 16
+     }
+    },
+    "B200": {
+     "compiles": true,
+     "mma": {
+      "UTCOMMA": 2
+     },
+     "convert": {
+      "LOP3.LUT": 249,
+      "PRMT": 176
+     },
+     "ptx": {
+      "tcgen05.mma.cta_group::1.kind::mxf4.block_scale.scale_vec::2X": 2
+     }
+    },
+    "GB300": {
+     "compiles": true,
+     "mma": {
+      "UTCOMMA": 2
+     },
+     "convert": {
+      "LOP3.LUT": 249,
+      "PRMT": 176
+     },
+     "ptx": {
+      "tcgen05.mma.cta_group::1.kind::mxf4.block_scale.scale_vec::2X": 2
+     }
+    },
+    "MI300X": {
+     "compiles": false,
+     "error": "RuntimeError: PassManager::run failed"
+    },
+    "MI355X": {
+     "compiles": true,
+     "mma": {
+      "v_mfma_scale_f32_32x32x64_f8f6f4": 24
+     },
+     "convert": {
+      "v_cvt_pk_bf16_f32": 32,
+      "v_permlane32_swap_b32_e32": 16
+     }
+    }
+   }
+  },
+  "gb300_lop3": {
+   "BF16": 581,
+   "FP8(E4M3)": 558,
+   "INT8": 597,
+   "W8A16(INT8)": 961,
+   "W4A16(INT4)": 1340,
+   "MXFP4": 249
+  },
+  "gb300_prmt": {
+   "BF16": 448,
+   "FP8(E4M3)": 448,
+   "INT8": 384,
+   "W8A16(INT8)": 896,
+   "W4A16(INT4)": 1154,
+   "MXFP4": 176
+  },
+  "gb300_w4a16_minus_bf16": {
+   "LOP3": 759,
+   "PRMT": 706
+  },
+  "gb300_w8a16_minus_bf16": {
+   "LOP3": 380,
+   "PRMT": 448
+  }
+ },
+ "tcgen05": {
+  "ptxas": "cuda_12.9.r12.9/compiler.36037853_0",
+  "fp4_kinds": [
+   {
+    "kind": "kind::mxf4",
+    "format": "MXFP4（32 个一组）",
+    "chip": "B200",
+    "arch": "sm_100a",
+    "compiles": true,
+    "sass": {
+     "UTCOMMA": 2
+    }
+   },
+   {
+    "kind": "kind::mxf4",
+    "format": "MXFP4（32 个一组）",
+    "chip": "B300",
+    "arch": "sm_103a",
+    "compiles": true,
+    "sass": {
+     "UTCOMMA": 2
+    }
+   },
+   {
+    "kind": "kind::mxf4nvf4",
+    "format": "NVFP4（16 个一组）",
+    "chip": "B200",
+    "arch": "sm_100a",
+    "compiles": true,
+    "sass": {
+     "UTCOMMA.4X": 2
+    }
+   },
+   {
+    "kind": "kind::mxf4nvf4",
+    "format": "NVFP4（16 个一组）",
+    "chip": "B300",
+    "arch": "sm_103a",
+    "compiles": true,
+    "sass": {
+     "UTCOMMA.BLOCK16": 2
+    }
+   },
+   {
+    "kind": "kind::i4",
+    "format": "INT4",
+    "chip": "B200",
+    "arch": "sm_100a",
+    "compiles": false,
+    "error": "Unknown modifier '.kind::i4'"
+   },
+   {
+    "kind": "kind::i4",
+    "format": "INT4",
+    "chip": "B300",
+    "arch": "sm_103a",
+    "compiles": false,
+    "error": "Unknown modifier '.kind::i4'"
+   }
+  ],
+  "i8_kinds": [
+   {
+    "kind": "kind::f8f6f4",
+    "chip": "B200",
+    "arch": "sm_100a",
+    "compiles": true
+   },
+   {
+    "kind": "kind::f8f6f4",
+    "chip": "GB300",
+    "arch": "sm_103a",
+    "compiles": true
+   },
+   {
+    "kind": "kind::i8",
+    "chip": "B200",
+    "arch": "sm_100a",
+    "compiles": true
+   },
+   {
+    "kind": "kind::i8",
+    "chip": "GB300",
+    "arch": "sm_103a",
+    "compiles": false,
+    "error": "Feature '.kind::i8' not supported on .target 'sm_103a'"
+   }
+  ]
+ },
+ "mma_sync": {
+  "BF16": {
+   "A100": {
+    "compiles": true,
+    "sass": "HMMA.16816.F32.BF16",
+    "count": 1
+   },
+   "H100": {
+    "compiles": true,
+    "sass": "HMMA.16816.F32.BF16",
+    "count": 1
+   },
+   "B200": {
+    "compiles": true,
+    "sass": "HMMA.16816.F32.BF16",
+    "count": 1
+   },
+   "GB300": {
+    "compiles": true,
+    "sass": "HMMA.16816.F32.BF16",
+    "count": 1
+   }
+  },
+  "FP8 E4M3": {
+   "A100": {
+    "compiles": false,
+    "error": "Feature 'mma with FP8 floating point type' requires .target sm_89 or higher"
+   },
+   "H100": {
+    "compiles": true,
+    "sass": "HMMA.16816.F32",
+    "count": 2
+   },
+   "B200": {
+    "compiles": true,
+    "sass": "HMMA.16816.F32",
+    "count": 2
+   },
+   "GB300": {
+    "compiles": true,
+    "sass": "HMMA.16816.F32",
+    "count": 2
+   }
+  },
+  "INT8": {
+   "A100": {
+    "compiles": true,
+    "sass": "IMMA.16832.S8.S8",
+    "count": 1
+   },
+   "H100": {
+    "compiles": true,
+    "sass": "IMMA.16832.S8.S8",
+    "count": 1
+   },
+   "B200": {
+    "compiles": true,
+    "sass": "IMMA.16832.S8.S8",
+    "count": 1
+   },
+   "GB300": {
+    "compiles": true,
+    "sass": "IMMA.16832.S8.S8",
+    "count": 1
+   }
+  },
+  "INT4": {
+   "A100": {
+    "compiles": true,
+    "sass": "IMMA.16864.S4.S4",
+    "count": 1
+   },
+   "H100": {
+    "compiles": true,
+    "sass": "IMMA.16832.S8.S8",
+    "count": 2
+   },
+   "B200": {
+    "compiles": true,
+    "sass": "IMMA.16832.S8.S8",
+    "count": 2
+   },
+   "GB300": {
+    "compiles": true,
+    "sass": "IMMA.16832.S8.S8",
+    "count": 2
+   }
+  }
+ },
+ "quant32": {
+  "formats": {
+   "BF16": {
+    "bits": "16",
+    "scale": "无",
+    "mean_abs_error": 0.0
+   },
+   "INT8": {
+    "bits": "8",
+    "scale": "0.0228839",
+    "mean_abs_error": 0.0058
+   },
+   "INT4": {
+    "bits": "4.5",
+    "scale": "0.415179",
+    "mean_abs_error": 0.095
+   },
+   "FP8": {
+    "bits": "8",
+    "scale": "0.00648717",
+    "mean_abs_error": 0.0043
+   },
+   "MXFP4": {
+    "bits": "4.25",
+    "scale": "0.5",
+    "mean_abs_error": 0.0753
+   },
+   "NVFP4": {
+    "bits": "4.5",
+    "scale": "0.484375 0.0259487",
+    "mean_abs_error": 0.0364
+   }
+  },
+  "small_values_restored": {
+   "original": [
+    0.06,
+    -0.11,
+    0.15,
+    -0.04,
+    0.09,
+    0.13,
+    -0.08,
+    0.05
+   ],
+   "BF16": [
+    0.06,
+    -0.11,
+    0.15,
+    -0.04,
+    0.09,
+    0.13,
+    -0.08,
+    0.05
+   ],
+   "INT8": [
+    0.069,
+    -0.114,
+    0.16,
+    -0.046,
+    0.092,
+    0.137,
+    -0.069,
+    0.046
+   ],
+   "INT4": [
+    0.0,
+    -0.0,
+    0.0,
+    -0.0,
+    0.0,
+    0.0,
+    -0.0,
+    0.0
+   ],
+   "FP8": [
+    0.058,
+    -0.104,
+    0.156,
+    -0.039,
+    0.091,
+    0.13,
+    -0.078,
+    0.049
+   ],
+   "MXFP4": [
+    0.0,
+    -0.0,
+    0.25,
+    -0.0,
+    0.0,
+    0.25,
+    -0.0,
+    0.0
+   ],
+   "NVFP4": [
+    0.052,
+    -0.104,
+    0.156,
+    -0.039,
+    0.078,
+    0.156,
+    -0.078,
+    0.052
+   ]
+  },
+  "int4_zeros_of_8": 8,
+  "mxfp4_zeros_of_8": 6
+ },
+ "fp8_example": {
+  "exact": 3.8848,
+  "per_tensor": {
+   "sx": 0.008929,
+   "sw": 0.006487,
+   "activation_first4_scaled": [
+    112,
+    224,
+    336,
+    448
+   ],
+   "activation_first4_fp8": [
+    112,
+    224,
+    320,
+    448
+   ],
+   "fp8_products_sum": 67600,
+   "y_scale_after": 3.9155,
+   "y_dequantize_first": 3.9155,
+   "error_pct": 0.79
+  },
+  "per_16": {
+   "sw_group1": 0.006487,
+   "sw_group2": 0.000336,
+   "fp8_products_sums": [
+    63776,
+    60288
+   ],
+   "y_scale_after": 3.8747,
+   "y_dequantize_first": 3.8747,
+   "error_pct": 0.26
+  }
+ },
+ "int8_vs_fp8": {
+  "fp8_nonnegative_values": 127,
+  "fp8_max": 448,
+  "fp8_min_positive": 0.00195312,
+  "fp8_segments": {
+   "1-2": {
+    "values": 8,
+    "step": 0.125
+   },
+   "16-32": {
+    "values": 8,
+    "step": 2.0
+   },
+   "256-448": {
+    "values": 7,
+    "step": 32.0
+   }
+  },
+  "activation_example": {
+   "normal_values": 31,
+   "normal_std": 1.03,
+   "normal_max_abs": 2.12,
+   "outlier_position": 6,
+   "outlier": 60
+  }
+ },
+ "real_weights_4bit": {
+  "model": "Qwen/Qwen2.5-7B-Instruct",
+  "layer": 0,
+  "rows_per_matrix": 8,
+  "bits_per_weight": {
+   "int4_g128_symmetric": 4.12,
+   "int4_g128_zero_point": 4.16,
+   "int4_g16_e4m3_scale": 4.5,
+   "nvfp4": 4.5,
+   "mxfp4": 4.25
+  },
+  "bits_per_weight_from_layout": {
+   "int4_g128_symmetric": 4.125,
+   "int4_g128_zero_point": 4.156,
+   "int4_g16_e4m3_scale": 4.5,
+   "nvfp4": 4.5,
+   "mxfp4": 4.25
+  },
+  "matrices": {
+   "self_attn.q_proj": {
+    "shape": [
+     3584,
+     3584
+    ],
+    "mean_abs_weight": 0.010421,
+    "schemes": {
+     "int4_g128_symmetric": {
+      "mean_abs_error": 0.00135,
+      "times_nvfp4": 1.45
+     },
+     "int4_g128_zero_point": {
+      "mean_abs_error": 0.00114,
+      "times_nvfp4": 1.22
+     },
+     "int4_g16_e4m3_scale": {
+      "mean_abs_error": 0.00095,
+      "times_nvfp4": 1.02
+     },
+     "nvfp4": {
+      "mean_abs_error": 0.000933,
+      "times_nvfp4": 1.0
+     },
+     "mxfp4": {
+      "mean_abs_error": 0.001122,
+      "times_nvfp4": 1.2
+     }
+    }
+   },
+   "mlp.gate_proj": {
+    "shape": [
+     18944,
+     3584
+    ],
+    "mean_abs_weight": 0.01213,
+    "schemes": {
+     "int4_g128_symmetric": {
+      "mean_abs_error": 0.001601,
+      "times_nvfp4": 1.47
+     },
+     "int4_g128_zero_point": {
+      "mean_abs_error": 0.001372,
+      "times_nvfp4": 1.26
+     },
+     "int4_g16_e4m3_scale": {
+      "mean_abs_error": 0.001119,
+      "times_nvfp4": 1.03
+     },
+     "nvfp4": {
+      "mean_abs_error": 0.001091,
+      "times_nvfp4": 1.0
+     },
+     "mxfp4": {
+      "mean_abs_error": 0.001317,
+      "times_nvfp4": 1.21
+     }
+    }
+   },
+   "mlp.down_proj": {
+    "shape": [
+     3584,
+     18944
+    ],
+    "mean_abs_weight": 0.010018,
+    "schemes": {
+     "int4_g128_symmetric": {
+      "mean_abs_error": 0.001457,
+      "times_nvfp4": 1.5
+     },
+     "int4_g128_zero_point": {
+      "mean_abs_error": 0.00127,
+      "times_nvfp4": 1.3
+     },
+     "int4_g16_e4m3_scale": {
+      "mean_abs_error": 0.001051,
+      "times_nvfp4": 1.08
+     },
+     "nvfp4": {
+      "mean_abs_error": 0.000974,
+      "times_nvfp4": 1.0
+     },
+     "mxfp4": {
+      "mean_abs_error": 0.001214,
+      "times_nvfp4": 1.25
+     }
+    }
+   }
+  },
+  "mean_times_nvfp4": {
+   "int4_g128_symmetric": 1.47,
+   "int4_g128_zero_point": 1.26,
+   "int4_g16_e4m3_scale": 1.04,
+   "nvfp4": 1.0,
+   "mxfp4": 1.22
+  },
+  "activation_example": {
+   "INT4": {
+    "mean_abs_error_31_normal": 0.8524,
+    "stored_as_zero": 31
+   },
+   "NVFP4": {
+    "mean_abs_error_31_normal": 0.4133,
+    "stored_as_zero": 15
+   }
+  }
+ },
+ "model_parts": {
+  "Qwen/Qwen3-8B-AWQ": {
+   "parts_gb": {
+    "mlp": 2.718,
+    "attention_projections": 0.755,
+    "embedding": 1.245,
+    "lm_head": 1.245,
+    "scales_and_zero_points": 0.136,
+    "norm": 0.001
+   },
+   "total_gb": 6.1,
+   "linear_weights_billion": 6.946,
+   "linear_weights_yi": 69.46,
+   "bits_per_weight": 4.156,
+   "unquantized_gb": 2.49,
+   "unquantized_pct": 41
+  },
+  "RedHatAI/Qwen3-8B-quantized.w4a16": {
+   "parts_gb": {
+    "mlp": 2.718,
+    "attention_projections": 0.755,
+    "embedding": 1.245,
+    "lm_head": 1.245,
+    "scales_and_zero_points": 0.136,
+    "norm": 0.001
+   },
+   "total_gb": 6.1,
+   "linear_weights_billion": 6.946,
+   "linear_weights_yi": 69.46,
+   "bits_per_weight": 4.156,
+   "unquantized_gb": 2.49,
+   "unquantized_pct": 41
+  },
+  "nvidia/Qwen3-8B-NVFP4": {
+   "parts_gb": {
+    "mlp": 2.718,
+    "attention_projections": 0.755,
+    "embedding": 1.245,
+    "lm_head": 1.245,
+    "scales_and_zero_points": 0.434,
+    "norm": 0.001
+   },
+   "total_gb": 6.4,
+   "linear_weights_billion": 6.946,
+   "linear_weights_yi": 69.46,
+   "bits_per_weight": 4.5,
+   "unquantized_gb": 2.49,
+   "unquantized_pct": 39
+  },
+  "RedHatAI/Qwen3-8B-NVFP4": {
+   "parts_gb": {
+    "mlp": 2.718,
+    "attention_projections": 0.755,
+    "embedding": 1.245,
+    "lm_head": 1.245,
+    "scales_and_zero_points": 0.434,
+    "norm": 0.001
+   },
+   "total_gb": 6.4,
+   "linear_weights_billion": 6.946,
+   "linear_weights_yi": 69.46,
+   "bits_per_weight": 4.5,
+   "unquantized_gb": 2.49,
+   "unquantized_pct": 39
+  }
+ },
+ "read_headers": {
+  "Qwen/Qwen3-8B-FP8": {
+   "quant_method": "fp8",
+   "fmt": "e4m3",
+   "weight_block_size": [
+    128,
+    128
+   ],
+   "activation_scheme": "dynamic"
+  }
+ },
+ "vllm_block_fp8": {
+  "commit_prefix": "08628f863186",
+  "file": "vllm/model_executor/layers/quantization/utils/fp8_utils.py",
+  "lines_in_file": 1742,
+  "lines": {
+   "1003": "def w8a8_triton_block_scaled_mm(",
+   "1017": "A: The input tensor, e.g., activation.",
+   "1018": "B: The input tensor, e.g., weight.",
+   "1019": "As: The per-token-group quantization scale for `A`.",
+   "1020": "Bs: The per-block quantization scale for `B`.",
+   "1100": "\"BLOCK_SIZE_K\": block_size[1],",
+   "936": "for k in range(0, tl.cdiv(K, BLOCK_SIZE_K)):",
+   "942": "a_s = tl.load(As_ptrs + offs_ks * stride_As_k)",
+   "943": "b_s = tl.load(Bs_ptrs + offs_ks * stride_Bs_k)",
+   "945": "accumulator += tl.dot(a, b) * a_s[:, None] * b_s[None, :]"
+  }
+ },
+ "spec": {
+  "hgx": {
+   "gpus_per_system": 8,
+   "b300_fp4_pflops_sparse": 144,
+   "b300_fp4_pflops_dense": 108,
+   "b300_fp8_fp6_pflops": 72,
+   "b300_int8_pops": 3,
+   "b300_bf16_pflops": 36,
+   "b200_fp4_pflops_dense": 72,
+   "b200_fp8_fp6_pflops": 72,
+   "b200_int8_pops": 72
+  },
+  "b300_per_gpu_with_sparsity_unless_dense": {
+   "fp4_sparse": 18.0,
+   "fp4_dense": 13.5,
+   "fp8_fp6": 9.0,
+   "bf16": 4.5,
+   "int8": 0.375
+  },
+  "b300_fp4_over_bf16": 4.0,
+  "b300_fp8_over_int8": 24.0,
+  "b200_fp8_over_int8": 1.0,
+  "gb300_rack": {
+   "gpus_per_rack": 72,
+   "fp4_pflops_sparse": 1440,
+   "fp4_pflops_dense": 1080,
+   "fp8_fp6_pflops": 720,
+   "int8_pops": 24,
+   "bf16_pflops": 360
+  },
+  "gb300_per_gpu_with_sparsity_unless_dense": {
+   "fp4_sparse": 20.0,
+   "fp4_dense": 15.0,
+   "fp8_fp6": 10.0,
+   "bf16": 5.0,
+   "int8": 0.333
+  },
+  "gb300_fp4_over_bf16": 4.0,
+  "gb300_fp8_over_int8": 30.0,
+  "gb300_fp4_over_fp8": 2.0,
+  "nvfp4_post_figure1": {
+   "figure1_a100_fp16_dense": 0.3,
+   "figure1_a100_fp16_sparse": 0.6,
+   "figure1_h100_fp8_dense": 1.9,
+   "figure1_h100_fp8_sparse": 3.9,
+   "figure1_b200_fp4_dense": 9,
+   "figure1_b200_fp4_sparse": 18,
+   "figure1_b300_fp4_dense": 13,
+   "figure1_b300_fp4_sparse": 18,
+   "figure1_gb200_fp4_dense": 10,
+   "figure1_gb200_fp4_sparse": 20,
+   "figure1_gb300_fp4_dense": 15,
+   "figure1_gb300_fp4_sparse": 20,
+   "figure1_arrow_x": 5
+  },
+  "redhat_w4a16_recovery_pct": {
+   "aime2024_recovery_pct": 99.5,
+   "aime2025_recovery_pct": 95.1,
+   "gpqa_diamond_recovery_pct": 94.8,
+   "aime2024_base_model": 74.58
+  },
+  "redhat_nvfp4_recovery_pct": {
+   "aime24_recovery_pct": 81.82,
+   "aime25_recovery_pct": 94.74,
+   "gpqa_diamond_recovery_pct": 91.51,
+   "aime24_base_model": 75.86
+  }
+ },
+ "projection": {
+  "linear_weights_gb": 3.473,
+  "decode_bytes_per_token_gb": {
+   "int4": 4.854,
+   "nvfp4": 5.152
+  },
+  "nvfp4_over_int4_decode_bytes_pct": 6.1,
+  "lm_head_share_pct": {
+   "int4": 25.6,
+   "nvfp4": 24.2
+  },
+  "file_gb": {
+   "int4": 6.1,
+   "nvfp4": 6.4
+  },
+  "nvfp4_minus_int4_scales_gb": 0.298
+ }
+}

@@ -1,0 +1,9 @@
+$ python probe_tcgen05_fp4.py
+Build cuda_12.9.r12.9/compiler.36037853_0
+tcgen05.mma kind::mxf4     MXFP4（32 个一组） B200(sm_100a)  编译通过，机器码：UTCOMMA×2
+tcgen05.mma kind::mxf4     MXFP4（32 个一组） B300(sm_103a)  编译通过，机器码：UTCOMMA×2
+tcgen05.mma kind::mxf4nvf4 NVFP4（16 个一组） B200(sm_100a)  编译通过，机器码：UTCOMMA.4X×2
+tcgen05.mma kind::mxf4nvf4 NVFP4（16 个一组） B300(sm_103a)  编译通过，机器码：UTCOMMA.BLOCK16×2
+tcgen05.mma kind::i4       INT4         B200(sm_100a)  编译失败：ptxas-blackwell line 2697; error : Unknown modifier '.kind::i4' ptxas-blackwell line 2697; error : .kind modifier required for instruction 'tcgen05.mm
+tcgen05.mma kind::i4       INT4         B300(sm_103a)  编译失败：ptxas-blackwell line 2697; error : Unknown modifier '.kind::i4' ptxas-blackwell line 2697; error : .kind modifier required for instruction 'tcgen05.mm
+exit=0

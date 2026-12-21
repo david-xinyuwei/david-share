@@ -1,0 +1,6 @@
+# Scripts use LF so that bash and Python run them from any checkout.
+*.py text eol=lf
+*.sh text eol=lf
+# The repository root sends *.json to Git LFS; the run files stay in Git, byte for byte as the run wrote them.
+runs/** !filter !merge -text diff
+images/SOURCES.json !filter !merge -text diff

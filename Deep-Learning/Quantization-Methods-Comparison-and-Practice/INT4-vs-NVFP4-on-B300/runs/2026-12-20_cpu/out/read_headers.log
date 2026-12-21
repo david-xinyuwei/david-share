@@ -1,0 +1,169 @@
+$ python read_headers.py
+== openai/gpt-oss-20b
+   config.json 里的量化配置：{"quant_method": "mxfp4", "modules_to_not_convert": ["model.layers.*.self_attn", "model.layers.*.mlp.router", "model.embed_tokens", "lm_head"]}
+   第 0 层（共 19 个张量）：
+     input_layernorm.weight                        BF16     [2880]
+     self_attn.o_proj.bias                         BF16     [2880]
+     self_attn.o_proj.weight                       BF16     [2880, 4096]
+     self_attn.q_proj.bias                         BF16     [4096]
+     self_attn.k_proj.bias                         BF16     [512]
+     self_attn.v_proj.bias                         BF16     [512]
+     self_attn.q_proj.weight                       BF16     [4096, 2880]
+     self_attn.k_proj.weight                       BF16     [512, 2880]
+     self_attn.v_proj.weight                       BF16     [512, 2880]
+     self_attn.sinks                               BF16     [64]
+     mlp.router.bias                               BF16     [32]
+     mlp.router.weight                             BF16     [32, 2880]
+     mlp.experts.gate_up_proj_bias                 BF16     [32, 5760]
+     mlp.experts.gate_up_proj_blocks               U8       [32, 5760, 90, 16]
+     mlp.experts.gate_up_proj_scales               U8       [32, 5760, 90]
+     mlp.experts.down_proj_bias                    BF16     [32, 2880]
+     mlp.experts.down_proj_blocks                  U8       [32, 2880, 90, 16]
+     mlp.experts.down_proj_scales                  U8       [32, 2880, 90]
+     post_attention_layernorm.weight               BF16     [2880]
+   这一层按类型算字节：U8 403.4 MiB（89%），BF16 51.4 MiB（11%）
+== nvidia/DeepSeek-R1-0528-FP4
+   hf_quant_config.json 里的量化配置：{"quant_algo": "NVFP4", "group_size": 16, "exclude_modules": ["lm_head", "model.layers.0.self_attn*", "model.layers.1.self_attn*", "model.layers.10.self_attn*", "model.layers.11.self_attn*", "model.layers.12.self_attn*", "model.layers.13.self_attn*", "model.layers.14.self_attn*", "model.layers.15.se
+   第 3 层（共 3097 个张量）：
+     mlp.shared_experts.gate_proj.weight_scale_2   F32      []
+     mlp.experts.*.down_proj.weight                U8       [7168, 1024]  ×256
+     mlp.experts.*.gate_proj.weight                U8       [2048, 3584]  ×256
+     mlp.experts.*.down_proj.input_scale           F32      []  ×256
+     mlp.experts.*.gate_proj.weight_scale_2        F32      []  ×256
+     mlp.shared_experts.up_proj.weight             U8       [2048, 3584]
+     mlp.experts.*.up_proj.weight_scale_2          F32      []  ×256
+     self_attn.kv_b_proj.weight                    BF16     [32768, 512]
+     mlp.experts.*.down_proj.weight_scale          F8_E4M3  [7168, 128]  ×256
+     mlp.shared_experts.down_proj.weight_scale     F8_E4M3  [7168, 128]
+     mlp.experts.*.gate_proj.input_scale           F32      []  ×256
+     mlp.experts.*.up_proj.weight                  U8       [2048, 3584]  ×256
+     mlp.experts.*.up_proj.input_scale             F32      []  ×256
+     mlp.experts.*.gate_proj.weight_scale          F8_E4M3  [2048, 448]  ×256
+     mlp.shared_experts.up_proj.input_scale        F32      []
+     mlp.experts.*.down_proj.weight_scale_2        F32      []  ×256
+     mlp.experts.*.up_proj.weight_scale            F8_E4M3  [2048, 448]  ×256
+     mlp.shared_experts.up_proj.weight_scale_2     F32      []
+     mlp.shared_experts.up_proj.weight_scale       F8_E4M3  [2048, 448]
+     mlp.gate.e_score_correction_bias              F32      [256]
+     mlp.gate.weight                               BF16     [256, 7168]
+     mlp.shared_experts.gate_proj.input_scale      F32      []
+     self_attn.kv_a_layernorm.weight               BF16     [512]
+     self_attn.q_a_layernorm.weight                BF16     [1536]
+     self_attn.q_b_proj.weight                     BF16     [24576, 1536]
+     mlp.shared_experts.gate_proj.weight           U8       [2048, 3584]
+     mlp.shared_experts.down_proj.weight_scale_2   F32      []
+     mlp.shared_experts.down_proj.weight           U8       [7168, 1024]
+     self_attn.o_proj.weight                       BF16     [7168, 16384]
+     self_attn.q_a_proj.weight                     BF16     [1536, 7168]
+     mlp.shared_experts.gate_proj.weight_scale     F8_E4M3  [2048, 448]
+     mlp.shared_experts.down_proj.input_scale      F32      []
+     self_attn.kv_a_proj_with_mqa.weight           BF16     [576, 7168]
+     post_attention_layernorm.weight               BF16     [7168]
+     input_layernorm.weight                        BF16     [7168]
+     self_attn.k_proj.k_scale                      F32      []
+     self_attn.v_proj.v_scale                      F32      []
+   这一层按类型算字节：U8 5397.0 MiB（84%），F8_E4M3 674.6 MiB（10%），BF16 360.4 MiB（6%），F32 0.0 MiB（0%）
+== Qwen/Qwen3-8B-AWQ
+   config.json 里的量化配置：{"quant_method": "awq", "bits": 4, "group_size": 128, "modules_to_not_convert": null}
+   第 0 层（共 25 个张量）：
+     input_layernorm.weight                        BF16     [4096]
+     mlp.down_proj.qweight                         I32      [12288, 512]
+     mlp.down_proj.qzeros                          I32      [96, 512]
+     mlp.down_proj.scales                          BF16     [96, 4096]
+     mlp.gate_proj.qweight                         I32      [4096, 1536]
+     mlp.gate_proj.qzeros                          I32      [32, 1536]
+     mlp.gate_proj.scales                          BF16     [32, 12288]
+     mlp.up_proj.qweight                           I32      [4096, 1536]
+     mlp.up_proj.qzeros                            I32      [32, 1536]
+     mlp.up_proj.scales                            BF16     [32, 12288]
+     post_attention_layernorm.weight               BF16     [4096]
+     self_attn.k_norm.weight                       BF16     [128]
+     self_attn.k_proj.qweight                      I32      [4096, 128]
+     self_attn.k_proj.qzeros                       I32      [32, 128]
+     self_attn.k_proj.scales                       BF16     [32, 1024]
+     self_attn.o_proj.qweight                      I32      [4096, 512]
+     self_attn.o_proj.qzeros                       I32      [32, 512]
+     self_attn.o_proj.scales                       BF16     [32, 4096]
+     self_attn.q_norm.weight                       BF16     [128]
+     self_attn.q_proj.qweight                      I32      [4096, 512]
+     self_attn.q_proj.qzeros                       I32      [32, 512]
+     self_attn.q_proj.scales                       BF16     [32, 4096]
+     self_attn.v_proj.qweight                      I32      [4096, 128]
+     self_attn.v_proj.qzeros                       I32      [32, 128]
+     self_attn.v_proj.scales                       BF16     [32, 1024]
+   这一层按类型算字节：I32 92.7 MiB（97%），BF16 2.9 MiB（3%）
+== Qwen/Qwen3-8B-FP8
+   config.json 里的量化配置：{"quant_method": "fp8", "fmt": "e4m3", "weight_block_size": [128, 128], "activation_scheme": "dynamic"}
+   第 0 层（共 18 个张量）：
+     input_layernorm.weight                        BF16     [4096]
+     mlp.down_proj.weight                          F8_E4M3  [4096, 12288]
+     mlp.down_proj.weight_scale_inv                BF16     [32, 96]
+     mlp.gate_proj.weight                          F8_E4M3  [12288, 4096]
+     mlp.gate_proj.weight_scale_inv                BF16     [96, 32]
+     mlp.up_proj.weight                            F8_E4M3  [12288, 4096]
+     mlp.up_proj.weight_scale_inv                  BF16     [96, 32]
+     post_attention_layernorm.weight               BF16     [4096]
+     self_attn.k_norm.weight                       BF16     [128]
+     self_attn.k_proj.weight                       F8_E4M3  [1024, 4096]
+     self_attn.k_proj.weight_scale_inv             BF16     [8, 32]
+     self_attn.o_proj.weight                       F8_E4M3  [4096, 4096]
+     self_attn.o_proj.weight_scale_inv             BF16     [32, 32]
+     self_attn.q_norm.weight                       BF16     [128]
+     self_attn.q_proj.weight                       F8_E4M3  [4096, 4096]
+     self_attn.q_proj.weight_scale_inv             BF16     [32, 32]
+     self_attn.v_proj.weight                       F8_E4M3  [1024, 4096]
+     self_attn.v_proj.weight_scale_inv             BF16     [8, 32]
+   这一层按类型算字节：F8_E4M3 184.0 MiB（100%），BF16 0.0 MiB（0%）
+== RedHatAI/Qwen2.5-7B-Instruct-quantized.w8a8
+   config.json 里的量化配置：{"quant_method": "compressed-tensors"}
+   weights：int 8 位，比例尺按 channel，存在文件里
+   input_activations：int 8 位，比例尺按 token，运行时现算
+   recipe.yaml 里的量化步骤：SmoothQuantModifier、GPTQModifier
+   第 0 层（共 19 个张量）：
+     input_layernorm.weight                        BF16     [3584]
+     mlp.down_proj.weight                          I8       [3584, 18944]
+     mlp.down_proj.weight_scale                    BF16     [3584, 1]
+     mlp.gate_proj.weight                          I8       [18944, 3584]
+     mlp.gate_proj.weight_scale                    BF16     [18944, 1]
+     mlp.up_proj.weight                            I8       [18944, 3584]
+     mlp.up_proj.weight_scale                      BF16     [18944, 1]
+     post_attention_layernorm.weight               BF16     [3584]
+     self_attn.k_proj.bias                         BF16     [512]
+     self_attn.k_proj.weight                       I8       [512, 3584]
+     self_attn.k_proj.weight_scale                 BF16     [512, 1]
+     self_attn.o_proj.weight                       I8       [3584, 3584]
+     self_attn.o_proj.weight_scale                 BF16     [3584, 1]
+     self_attn.q_proj.bias                         BF16     [3584]
+     self_attn.q_proj.weight                       I8       [3584, 3584]
+     self_attn.q_proj.weight_scale                 BF16     [3584, 1]
+     self_attn.v_proj.bias                         BF16     [512]
+     self_attn.v_proj.weight                       I8       [512, 3584]
+     self_attn.v_proj.weight_scale                 BF16     [512, 1]
+   这一层按类型算字节：I8 222.2 MiB（100%），BF16 0.1 MiB（0%）
+== RedHatAI/Qwen2.5-7B-Instruct-FP8-dynamic
+   config.json 里的量化配置：{"quant_method": "compressed-tensors"}
+   weights：float 8 位，比例尺按 channel，存在文件里
+   input_activations：float 8 位，比例尺按 token，运行时现算
+   recipe.yaml 里的量化步骤：QuantizationModifier
+   第 0 层（共 19 个张量）：
+     input_layernorm.weight                        BF16     [3584]
+     mlp.down_proj.weight                          F8_E4M3  [3584, 18944]
+     mlp.down_proj.weight_scale                    BF16     [3584, 1]
+     mlp.gate_proj.weight                          F8_E4M3  [18944, 3584]
+     mlp.gate_proj.weight_scale                    BF16     [18944, 1]
+     mlp.up_proj.weight                            F8_E4M3  [18944, 3584]
+     mlp.up_proj.weight_scale                      BF16     [18944, 1]
+     post_attention_layernorm.weight               BF16     [3584]
+     self_attn.k_proj.bias                         BF16     [512]
+     self_attn.k_proj.weight                       F8_E4M3  [512, 3584]
+     self_attn.k_proj.weight_scale                 BF16     [512, 1]
+     self_attn.o_proj.weight                       F8_E4M3  [3584, 3584]
+     self_attn.o_proj.weight_scale                 BF16     [3584, 1]
+     self_attn.q_proj.bias                         BF16     [3584]
+     self_attn.q_proj.weight                       F8_E4M3  [3584, 3584]
+     self_attn.q_proj.weight_scale                 BF16     [3584, 1]
+     self_attn.v_proj.bias                         BF16     [512]
+     self_attn.v_proj.weight                       F8_E4M3  [512, 3584]
+     self_attn.v_proj.weight_scale                 BF16     [512, 1]
+   这一层按类型算字节：F8_E4M3 222.2 MiB（100%），BF16 0.1 MiB（0%）
+exit=0

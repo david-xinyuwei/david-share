@@ -1,0 +1,20 @@
+{
+ "run": "2026-12-20_cpu",
+ "files_published": 31,
+ "replacements": [
+  {
+   "files": [
+    "2026-12-20_cpu/out/probe_isa.log"
+   ],
+   "places": 2,
+   "what": "the absolute path of the run folder in front of kernels.py (two lines of the MI300X MXFP4 compiler error)",
+   "new": "kernels.py"
+  }
+ ],
+ "left_out": [
+  "out/isa: the machine code and PTX of the other 38 compiled kernels (probe_isa.py writes them again)",
+  "the run record (Chinese, with the names of our machines) and the copy-test reports",
+  "programs and logs of other questions of the same run: two_paths, error_split, why_fp, real_weights (INT8 vs FP8), hf_counts, count_cvt, gemm_h100 and its CPU rehearsal"
+ ],
+ "kept_as_written": "programs and logs keep their Chinese comments and labels; out/isa/*.ptx name the temporary folder they were compiled in"
+}

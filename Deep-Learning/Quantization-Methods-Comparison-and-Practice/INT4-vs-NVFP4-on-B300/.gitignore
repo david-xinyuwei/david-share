@@ -1,0 +1,3 @@
+# The run logs under runs/ are evidence; the repository root ignores *.log.
+!*.log
+__pycache__/

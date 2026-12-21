@@ -1,0 +1,208 @@
+{
+ "read": "21 December 2026 with Python requests and a browser User-Agent; the pages are not copied here",
+ "sources": [
+  {
+   "id": "nvidia-gb300-nvl72",
+   "title": "NVIDIA GB300 NVL72",
+   "publisher": "NVIDIA",
+   "url": "https://www.nvidia.com/en-us/data-center/gb300-nvl72/",
+   "read_utc": "2026-12-21T04:41:40+00:00",
+   "http_status": 200,
+   "bytes_fetched": 306135,
+   "sha256_fetched": "6f69e11848856c734654eff9885b7394c4181189af289b00cc486ecac8720eba",
+   "quotes": [
+    "integrates 72 NVIDIA Blackwell Ultra GPUs and 36 Arm®-based NVIDIA Grace™ CPUs into a single platform.",
+    "FP4 Tensor Core 1440 | 1080 2 PFLOPS FP8/FP6 Tensor Core 720 PFLOPS INT8 Tensor Core 24 POPS FP16/BF16 Tensor Core 360 PFLOPS",
+    "1. All Tensor Core specifications are with sparsity unless otherwise noted.",
+    "2. Without sparsity."
+   ],
+   "values": {
+    "gpus_per_rack": 72,
+    "fp4_pflops_sparse": 1440,
+    "fp4_pflops_dense": 1080,
+    "fp8_fp6_pflops": 720,
+    "int8_pops": 24,
+    "bf16_pflops": 360
+   },
+   "note": "whole rack; '1080 2' is 1080 with footnote 2 (without sparsity)"
+  },
+  {
+   "id": "nvidia-cuda-gpus",
+   "title": "CUDA GPU Compute Capability",
+   "publisher": "NVIDIA",
+   "url": "https://developer.nvidia.com/cuda-gpus",
+   "read_utc": "2026-12-21T04:41:41+00:00",
+   "http_status": 200,
+   "bytes_fetched": 27534,
+   "sha256_fetched": "a5fc0d561722817a121ce85e09df3491dee88e55ec5cc53998a2d30b6c2bf9c1",
+   "quotes": [
+    "10.3 NVIDIA GB300 NVIDIA B300"
+   ],
+   "values": {
+    "compute_capability_b300": 10.3
+   },
+   "note": "the table lists GB300 and B300 under compute capability 10.3, which compilers target as sm_103a"
+  },
+  {
+   "id": "vllm-quantization",
+   "title": "Quantization - vLLM",
+   "publisher": "vLLM project",
+   "url": "https://docs.vllm.ai/en/latest/features/quantization/",
+   "read_utc": "2026-12-21T04:41:41+00:00",
+   "http_status": 200,
+   "bytes_fetched": 153975,
+   "sha256_fetched": "76d2084129bb684929097f82a677205a8648c637b6837304999014f9b0fe5153",
+   "quotes": [
+    "Marlin always runs with 16-bit activations.",
+    "When the kernels that run the requested activation quantization are unavailable for the device or deployment, vLLM by default falls back to a weight-only kernel"
+   ]
+  },
+  {
+   "id": "vllm-modelopt",
+   "title": "NVIDIA Model Optimizer - vLLM",
+   "publisher": "vLLM project",
+   "url": "https://docs.vllm.ai/en/latest/features/quantization/modelopt/",
+   "read_utc": "2026-12-21T04:41:42+00:00",
+   "http_status": 200,
+   "bytes_fetched": 136730,
+   "sha256_fetched": "8eabb5f6d74b18431ee1e699ae92ff006aa36d2802b112f35a764edfe47048fc",
+   "quotes": [
+    "On GPUs without a supported native FP4 GEMM kernel, vLLM falls back to weight-only (W4A16) execution via Marlin and logs a warning"
+   ]
+  },
+  {
+   "id": "vllm-fp8",
+   "title": "FP8 W8A8 - vLLM",
+   "publisher": "vLLM project",
+   "url": "https://docs.vllm.ai/en/latest/features/quantization/llm_compressor/fp8/",
+   "read_utc": "2026-12-21T04:41:42+00:00",
+   "http_status": 200,
+   "bytes_fetched": 134301,
+   "sha256_fetched": "1ac873d11174389cf0b927a10680daf1509611f660ebc706788be58bbe89ef0f",
+   "quotes": [
+    "Turing/Ampere GPUs are supported for W8A16 (weight-only FP8) utilizing Marlin kernels."
+   ]
+  },
+  {
+   "id": "trtllm-support-matrix",
+   "title": "Support Matrix - TensorRT-LLM",
+   "publisher": "NVIDIA",
+   "url": "https://nvidia.github.io/TensorRT-LLM/reference/support-matrix.html",
+   "read_utc": "2026-12-21T04:41:42+00:00",
+   "http_status": 200,
+   "bytes_fetched": 56210,
+   "sha256_fetched": "a4b68d2605f938d1f47392fbda8dd826b71b710571d543582acaa25c83474e87",
+   "quotes": [
+    "INT4 AWQ and GPTQ with FP8 activations require SM >= 89."
+   ]
+  },
+  {
+   "id": "hf-redhat-qwen3-8b-w4a16",
+   "title": "RedHatAI/Qwen3-8B-quantized.w4a16 (model card)",
+   "publisher": "Red Hat AI",
+   "url": "https://huggingface.co/RedHatAI/Qwen3-8B-quantized.w4a16",
+   "read_utc": "2026-12-21T04:41:42+00:00",
+   "http_status": 200,
+   "bytes_fetched": 230991,
+   "sha256_fetched": "c54249caa47beffebbc97392752518d28599609954e8e7cebed3fdc55a7fef90",
+   "quotes": [
+    "AIME 2024 74.58 74.17 99.5%",
+    "AIME 2025 65.21 61.98 95.1%",
+    "GPQA diamond 58.59 55.56 94.8%"
+   ],
+   "values": {
+    "aime2024_recovery_pct": 99.5,
+    "aime2025_recovery_pct": 95.1,
+    "gpqa_diamond_recovery_pct": 94.8,
+    "aime2024_base_model": 74.58
+   },
+   "note": "columns: Qwen3-8B, this model, recovery"
+  },
+  {
+   "id": "hf-redhat-qwen3-8b-nvfp4",
+   "title": "RedHatAI/Qwen3-8B-NVFP4 (model card)",
+   "publisher": "Red Hat AI",
+   "url": "https://huggingface.co/RedHatAI/Qwen3-8B-NVFP4",
+   "read_utc": "2026-12-21T04:41:42+00:00",
+   "http_status": 200,
+   "bytes_fetched": 196854,
+   "sha256_fetched": "45acc098a7c027c41dd9f52a0889b2769e1cbdee66231ea66bd2d49a59bb1d65",
+   "quotes": [
+    "AIME24 (0-shot) 75.86 62.07 81.82",
+    "AIME25 (0-shot) 65.52 62.07 94.74",
+    "GPQA (Diamond, 0-shot) 59.90 54.82 91.51"
+   ],
+   "values": {
+    "aime24_recovery_pct": 81.82,
+    "aime25_recovery_pct": 94.74,
+    "gpqa_diamond_recovery_pct": 91.51,
+    "aime24_base_model": 75.86
+   },
+   "note": "columns: Qwen/Qwen3-8B, this model, recovery (%)"
+  },
+  {
+   "id": "nvidia-hgx",
+   "title": "NVIDIA HGX Platform",
+   "publisher": "NVIDIA",
+   "url": "https://www.nvidia.com/en-us/data-center/hgx/",
+   "read_utc": "2026-12-21T05:51:37+00:00",
+   "http_status": 200,
+   "bytes_fetched": 331638,
+   "sha256_fetched": "3e1388b2d345ef36ea832cd3992267b024fad4b520bdbf5487f0c8d457de0fc3",
+   "quotes": [
+    "Form Factor 8x NVIDIA Blackwell Ultra SXM 8x NVIDIA Blackwell SXM",
+    "FP4 Tensor Core<sup>1</sup> 144 PFLOPS | 108 PFLOPS 144 PFLOPS | 72 PFLOPS",
+    "FP8/FP6 Tensor Core<sup>2</sup> 72 PFLOPS 72 PFLOPS",
+    "INT8 Tensor Core<sup>2</sup> 3 POPS 72 POPS",
+    "FP16/BF16 Tensor Core<sup>2</sup> 36 PFLOPS 36 PFLOPS",
+    "1. Specification in Sparse | Dense 2. Specification in Sparse. Dense is ½ sparse spec shown.",
+    "4. HGX B300 and HGX B200 shipping now."
+   ],
+   "values": {
+    "gpus_per_system": 8,
+    "b300_fp4_pflops_sparse": 144,
+    "b300_fp4_pflops_dense": 108,
+    "b300_fp8_fp6_pflops": 72,
+    "b300_int8_pops": 3,
+    "b300_bf16_pflops": 36,
+    "b200_fp4_pflops_dense": 72,
+    "b200_fp8_fp6_pflops": 72,
+    "b200_int8_pops": 72
+   },
+   "note": "columns HGX B300 and HGX B200, 8 GPUs each; the FP4 row is 'sparse | dense', the other rows are sparse (footnote 2); '<sup>' is how the page's table text reads after the tags are removed"
+  },
+  {
+   "id": "nvidia-blog-nvfp4",
+   "title": "Introducing NVFP4 for Efficient and Accurate Low-Precision Inference",
+   "publisher": "NVIDIA",
+   "url": "https://developer.nvidia.com/blog/introducing-nvfp4-for-efficient-and-accurate-low-precision-inference/",
+   "read_utc": "2026-12-21T05:51:38+00:00",
+   "http_status": 200,
+   "bytes_fetched": 310173,
+   "sha256_fetched": "5b555cc52ff081ef2e148e2918002874e0220f394e48c6bdfe523a1f20600645",
+   "quotes": [
+    "Jun 24, 2025",
+    "Figure 1. Peak low-precision performance across NVIDIA GPU architectures",
+    "Figure 2. NVFP4 two-level scaling per-block and per-tensor precision structure",
+    "Figure 5. NVFP4 enables finer-grained quantization compared to MXFP4 with micro-block scaling",
+    "By reducing the group size from 32 elements to 16 values per block, NVFP4 enables finer-grained scaling than MXFP4."
+   ],
+   "values": {
+    "figure1_a100_fp16_dense": 0.3,
+    "figure1_a100_fp16_sparse": 0.6,
+    "figure1_h100_fp8_dense": 1.9,
+    "figure1_h100_fp8_sparse": 3.9,
+    "figure1_b200_fp4_dense": 9,
+    "figure1_b200_fp4_sparse": 18,
+    "figure1_b300_fp4_dense": 13,
+    "figure1_b300_fp4_sparse": 18,
+    "figure1_gb200_fp4_dense": 10,
+    "figure1_gb200_fp4_sparse": 20,
+    "figure1_gb300_fp4_dense": 15,
+    "figure1_gb300_fp4_sparse": 20,
+    "figure1_arrow_x": 5
+   },
+   "note": "values read off Figure 1, a bar chart in PFLOPS per GPU at the smallest supported floating-point type, dense and sparse; the chapter shows Figures 1, 2 and 5 unchanged (images/SOURCES.json)"
+  }
+ ]
+}
