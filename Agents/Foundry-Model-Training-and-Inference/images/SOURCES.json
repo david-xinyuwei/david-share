@@ -374,48 +374,75 @@
    "original_sha256": "721c15b4166e68fc26ee61644852ab47538e88b5bae89022c1f951b3a50423e2"
   },
   {
-   "file": "images/learn-training-intro.png",
-   "sha256": "f5820c64bc2dc4deafde86c8b70e06a7158fd442db7baca95b74840154fc444c",
+   "file": "images/blog-fine-tuning-expanded.png",
+   "sha256": "27f34a94c4a77226286c046ba1b20b1f7569d05cdaf049076e56fa7ab2aa8d85",
    "pixels": [
-    1418,
-    788
+    2406,
+    1006
    ],
-   "language": "en (Microsoft Learn page)",
-   "kind": "screenshot of official Microsoft documentation, framed",
-   "shows": "the documentation's definition of the two training approaches, that neither needs a training GPU of yours, and that Programmed Training needs access approval",
+   "language": "en (figure text)",
+   "kind": "official Microsoft figure from a product blog post, framed",
+   "shows": "managed fine-tuning (the earlier name of Managed Training) adds Qwen3.8-27B, Muse-Glimmer-30B, qwen3.6-35b-a3b and gpt-oss-120b, MAI-Code-1.1-Flash debuts, and Multi-LoRA serving on managed compute (one base model, adapters on shared GPU capacity) is in public preview",
    "source": {
     "owner": "Microsoft",
-    "title": "Training in Microsoft Foundry (Microsoft Learn)",
-    "section": "Choose your training approach (heading, two paragraphs and the note)",
-    "url": "https://learn.microsoft.com/en-us/azure/foundry/fine-tuning/overview",
-    "page_date": "2026-11-17",
-    "page_updated_at": "2026-11-17",
+    "site": "Microsoft Foundry Blog on Microsoft Tech Community",
+    "title": "Foundry Fine-Tuning: open-source model expansion, MAI-Code, and shared multi-LoRA deployments",
+    "url": "https://techcommunity.microsoft.com/t5/microsoft-foundry-blog/foundry-fine-tuning-open-source-model-expansion-mai-code-and/ba-p/4565915",
+    "published": "2026-10-22",
+    "role": "cover figure of the post",
+    "asset_url": "https://techcommunity.microsoft.com/t5/s/gxcuf89792/images/bS00NTY1OTE1LVRXRUtqdA?revision=7",
     "captured": "2026-12-21"
    },
-   "changes": "the listed blocks as the page renders them (headless Microsoft Edge, 1280 px wide viewport, device scale factor 2); a 3-pixel gray frame (#d1d9e0) added around it; nothing inside the frame changed",
-   "original_sha256": "5be21191db0095b4d642e394e8d6d7c926c7545a76dea9f29f4a1a4238a3da46"
+   "changes": "a 3-pixel gray frame (#d1d9e0) added around it, because its edge is near-white; the original's alpha channel is fully opaque and was dropped; nothing inside the frame changed",
+   "original_sha256": "c2693709dceaa4ece292203ae5c6669b5df17eea2218d07ccf0c6726bfc67ae4"
   },
   {
-   "file": "images/learn-managed-compute-intro.png",
-   "sha256": "93264506e62d843bfd244af7062fed23ce167214534a6b4694764972cb911633",
+   "file": "images/learn-programmed-training-who-does-what.png",
+   "sha256": "615ba283ab947396b31004c0113a8aba7db0344df6b61d316ebe97e3a9b21dac",
    "pixels": [
-    1418,
-    954
+    1920,
+    780
    ],
-   "language": "en (Microsoft Learn page)",
-   "kind": "screenshot of official Microsoft documentation, framed",
-   "shows": "the documentation's definition of Managed compute: open-source models on dedicated GPU capacity, Microsoft owns the GPU topology, runtime, container image and security patching, same endpoint and SDKs as other Foundry deployments",
+   "language": "en (figure text)",
+   "kind": "official Microsoft documentation figure",
+   "shows": "Programmed Training: your Python driver (research logic on your compute) sends tokens and operations to Microsoft Foundry (serverless GPU model execution: base model and LoRA adapter state, sampling, forward and backward passes, gradient updates, checkpoints) and gets back samples, log probabilities, metrics and checkpoint IDs",
    "source": {
     "owner": "Microsoft",
-    "title": "Managed compute in Microsoft Foundry (Microsoft Learn)",
-    "section": "title and the first two paragraphs",
-    "url": "https://learn.microsoft.com/en-us/azure/foundry/concepts/managed-compute-overview",
-    "page_date": "2026-11-10",
-    "page_updated_at": "2026-12-16",
+    "site": "Microsoft Learn",
+    "title": "What is Programmed Training (preview) in Microsoft Foundry?",
+    "section": "Who does what",
+    "url": "https://learn.microsoft.com/en-us/azure/foundry/fine-tuning/programmed-training/overview#who-does-what",
+    "page_date": "2026-10-06",
+    "page_updated_at": "2026-10-29",
+    "asset_url": "https://learn.microsoft.com/en-us/azure/foundry/media/interactive-training/driver-service-boundary.svg",
     "captured": "2026-12-21"
    },
-   "changes": "the listed blocks as the page renders them (headless Microsoft Edge, 1280 px wide viewport, device scale factor 2); a 3-pixel gray frame (#d1d9e0) added around it; nothing inside the frame changed",
-   "original_sha256": "4cee3a1dc1a85c4a730c346488c1be6674ef32b9fec97d82e05c4f22f13e53e3"
+   "changes": "the page's SVG rendered unchanged by headless Microsoft Edge at device scale factor 2 (960 x 390 CSS pixels); it carries its own gray border",
+   "original_sha256": "55ec7c278dfd33dbcc4bee8411bed4703a6d348c75b2c5b6ff65f1d0f27e12dd"
+  },
+  {
+   "file": "images/blog-managed-compute-ga.png",
+   "sha256": "2eac84f6597ba171cb433a9123ef6a651cab08fab9e3c0353219722bff9c8d98",
+   "pixels": [
+    1859,
+    768
+   ],
+   "language": "en (figure text)",
+   "kind": "official Microsoft figure from a product blog post",
+   "shows": "Foundry Managed Compute is generally available: partners Hugging Face, NVIDIA, AMD and Canonical; 150+ models, 25+ new models every month; Global and US and EU Data Zones; NVIDIA A100, H100, H200 and AMD MI300X",
+   "source": {
+    "owner": "Microsoft",
+    "site": "Microsoft Foundry Blog (devblogs.microsoft.com/foundry)",
+    "title": "Serve open models in production with Foundry Managed Compute",
+    "url": "https://devblogs.microsoft.com/foundry/managed-compute-ga/",
+    "published": "2026-11-20",
+    "role": "banner of the general-availability post",
+    "asset_url": "https://devblogs.microsoft.com/foundry/wp-content/uploads/sites/89/2026/11/managed-compute-ga-banner.webp",
+    "asset_alt": "Foundry Managed Compute is generally available with 150+ open models, Global and US or EU Data Zone deployments, and dedicated NVIDIA and AMD GPUs.",
+    "captured": "2026-12-21"
+   },
+   "changes": "decoded from WebP and saved as PNG; no pixel changed",
+   "original_sha256": "fdd606aec7082a838cfba5cd53a686dffd497670335c37c94dbe2cca61537b74"
   }
  ]
 }

@@ -10,15 +10,7 @@
 
 ## 目的
 
-**先看 Microsoft 怎么介绍这三项服务。** Microsoft Foundry 提供两种训练开放权重模型的方式：Managed Training（托管训练）和 Programmed Training（预览）；训练出的 LoRA 适配器部署到 Managed compute（托管计算）上推理。下面先是 Microsoft Learn 文档的两段截图，给出文档里的定义；后面四页是产品组自己的图，出自两场 Microsoft Ignite 2026 场次的公开演示文稿：讲训练的 [BRK252](https://ignite.microsoft.com/en-US/sessions/BRK252) 和讲 Managed compute 的 [BRK246](https://ignite.microsoft.com/en-US/sessions/BRK246)，每页都是整页导出，页面上的内容没有改动。
-
-<img src="images/learn-training-intro.png" width="709" alt="Microsoft Learn 页面 Training in Microsoft Foundry 的 Choose your training approach 一节截图（英文）：Microsoft Foundry 提供两种训练方式。Managed Training 按你的数据和设置运行训练任务。Programmed Training（预览）让你用 Python 控制训练步骤。两种方式都用 Foundry 管理的训练基础设施，不用你准备训练 GPU。注意：Programmed Training 处于预览阶段，需要明确的访问审批；先通过预览报名表申请，获批后才能创建训练会话。">
-
-Microsoft Learn，[Training in Microsoft Foundry](https://learn.microsoft.com/en-us/azure/foundry/fine-tuning/overview#choose-your-training-approach) 的 “Choose your training approach” 一节，2026 年 12 月 21 日截图：Managed Training 按你的数据和设置运行训练任务，Programmed Training 让你用 Python 控制每一步训练，两种方式都不用你准备训练 GPU，Programmed Training 要先申请权限并获批。
-
-<img src="images/learn-managed-compute-intro.png" width="709" alt="Microsoft Learn 页面 Managed compute in Microsoft Foundry 的标题和前两段截图（英文）：Managed compute 是 Microsoft Foundry 的一种部署类型，在专用 GPU 容量上运行开源模型，不需要你准备虚拟机、运维 Kubernetes 集群、构建容器镜像或自己维护模型推理运行时。GPU 拓扑、运行时、容器镜像和安全补丁由 Microsoft 负责；你选择适合负载的模型、部署模板、加速器系列和扩缩方式。Managed compute 与 Foundry 的其他部署类型共用同一个 Foundry 资源、项目、端点、身份验证、网络配置、SDK、可观测性和计费；用 Managed compute 部署模型后，应用代码和调用其他 Foundry 模型一样，只是部署名称不同。">
-
-Microsoft Learn，[Managed compute in Microsoft Foundry](https://learn.microsoft.com/en-us/azure/foundry/concepts/managed-compute-overview)，2026 年 12 月 21 日截图：在专用 GPU 容量上运行开源模型，GPU 拓扑、运行时、容器镜像和安全补丁都由 Microsoft 负责，端点和 SDK 与 Foundry 的其他部署相同。
+**先看 Microsoft 怎么介绍这三项服务。** Microsoft Learn 各用一句话定义：[Managed Training](https://learn.microsoft.com/en-us/azure/foundry/fine-tuning/overview#choose-your-training-approach)（托管训练）按你的数据和设置运行训练任务，[Programmed Training](https://learn.microsoft.com/en-us/azure/foundry/fine-tuning/programmed-training/overview)（预览）让你用 Python 控制每一步训练，两者都不用你准备训练 GPU；[Managed compute](https://learn.microsoft.com/en-us/azure/foundry/concepts/managed-compute-overview)（托管计算）在专用 GPU 容量上运行开源模型，GPU 拓扑、运行时、容器镜像和安全补丁由 Microsoft 负责。下面七张图都是 Microsoft 自己的：两场 Microsoft Ignite 2026 场次公开演示文稿里的页面（讲训练的 [BRK252](https://ignite.microsoft.com/en-US/sessions/BRK252) 和讲 Managed compute 的 [BRK246](https://ignite.microsoft.com/en-US/sessions/BRK246)），Microsoft Learn 上 Programmed Training 的架构图，以及 Microsoft Foundry 博客两篇文章的配图。图里的内容都没有改动。
 
 <img src="images/ignite-brk252-s39-from-trained-to-deployed.png" width="900" alt="Microsoft Ignite 2026 场次 BRK252 公开演示文稿第 39 页，标题 From Trained to Deployed（英文）。名为 From training to production 的框里，Managed training 和 Programmatic training 都得到 Trained model（训练好的模型）；在 Microsoft Foundry 下，训练好的模型要么进 Dedicated Foundry deployment（OpenAI 和 MAI 模型），要么进 Foundry managed compute（OSS 开源模型）。">
 
@@ -27,6 +19,18 @@ Microsoft Learn，[Managed compute in Microsoft Foundry](https://learn.microsoft
 <img src="images/ignite-brk252-s08-training-in-foundry.png" width="900" alt="Microsoft Ignite 2026 场次 BRK252 公开演示文稿第 8 页，标题 Training in Foundry: specialize AI for your business（英文）。四张带图标的卡片：Managed Training，让 Foundry 运行学习流程，在受支持的微调流程里使用你的样例或反馈，SFT/RFT/DPO，适合简单起步；Programmed Training，标 Preview，自己掌握学习循环，你写循环，Foundry 在 managed compute 上运行训练，适合要深度控制的场景；Reinforcement Learning Environments，标 Private preview，练习和评估业务任务；Observability，标 Private preview，把指标和 rollout 关联起来。">
 
 [BRK252](https://ignite.microsoft.com/en-US/sessions/BRK252) 第 8 页 “Training in Foundry: specialize AI for your business”：产品组给每种训练方式的图标和一句话说明，Programmed Training 标着 Preview。这页说的 “managed compute” 指 Foundry 运行训练用的 GPU，不是下面讲的 Managed compute 部署类型。另外两张卡片 Reinforcement Learning Environments 和 Observability 是私有预览，本仓库没有用到。
+
+<img src="images/blog-fine-tuning-expanded.png" width="900" alt="Tech Community 上 Microsoft Foundry 博客文章 Foundry Fine-Tuning: open-source model expansion, MAI-Code, and shared multi-LoRA deployments 的题图（英文）。左边：Microsoft Foundry，Managed fine-tuning（托管微调），Fine-tuning, expanded（微调，扩展了），开源模型选择更多，MAI-Code 首发，managed compute 上的多 LoRA 部署。右边标着 Public preview（公开预览）：编号 01、02、03 的三个适配器叠在一个共用 GPU 容量的基础模型上，标签 Multi-LoRA Managed Compute。底部一行：MAI-Code-1.1-Flash、Muse-Glimmer-30B、qwen3.8-27b、qwen3.6-35b-a3b、gpt-oss-120b。">
+
+[Foundry Fine-Tuning: open-source model expansion, MAI-Code, and shared multi-LoRA deployments](https://techcommunity.microsoft.com/t5/microsoft-foundry-blog/foundry-fine-tuning-open-source-model-expansion-mai-code-and/ba-p/4565915)，Tech Community 上的 Microsoft Foundry 博客，2026 年 10 月 22 日，文章题图：一个基础模型共用一份 GPU 容量，上面叠着三个适配器，模型列表里有 qwen3.8-27b。Managed fine-tuning（托管微调）是 Managed Training 的旧称（[同一博客，2026 年 11 月 17 日](https://techcommunity.microsoft.com/t5/microsoft-foundry-blog/from-model-choice-to-your-durable-advantage-build-ai-that-keeps/ba-p/4573609)）。这篇文章把 Qwen3.8-27B 加入托管微调，支持监督微调（SFT），也就是本仓库用的方法，并让 Managed compute 上的多 LoRA 部署进入公开预览；文中的例子是三个 Qwen3.8-27B 适配器共用一个启用 LoRA 的基础部署，只要合起来的流量放得下，多一个适配器不多付硬件费用。
+
+<img src="images/learn-programmed-training-who-does-what.png" width="900" alt="Microsoft Learn 页面 What is Programmed Training (preview) 的架构图（英文）。左边是 Your Python driver（你的 Python 驱动程序，研究逻辑在你的计算资源上）：数据渲染和 token 掩码；rollout、奖励、优势值；目标函数和更新计划；评估和检查点节奏；数据集位置和运行状态。右边是 Microsoft Foundry（在无服务器 GPU 上执行模型）：基础模型和 LoRA 适配器状态；模型采样；前向和反向计算；梯度累积和更新；训练和采样检查点。指向 Foundry 的箭头：token 和操作。返回的箭头：样本、对数概率、指标和检查点 ID。底注：驱动程序协调循环，Foundry 执行模型操作。">
+
+Microsoft Learn，[What is Programmed Training (preview) in Microsoft Foundry?](https://learn.microsoft.com/en-us/azure/foundry/fine-tuning/programmed-training/overview#who-does-what) 的 “Who does what” 一节，页面自带的架构图，2026 年 12 月 21 日按页面原样渲染：你的 Python 程序是训练驱动程序，可以在 CPU 上运行，包括你自己的电脑；基础模型和 LoRA 适配器的状态由 Foundry 保存，采样、前向和反向计算以及参数更新都在 Foundry 的无服务器 GPU 上执行。本仓库里的驱动程序是 [`training/programmed_training_sft.py`](training/programmed_training_sft.py)。
+
+<img src="images/blog-managed-compute-ga.png" width="900" alt="Microsoft Foundry 博客正式发布文章的横幅（英文）：Foundry Managed Compute is now generally available（正式发布），在 Microsoft Foundry 里用专用 GPU 运行开源模型。合作伙伴 Hugging Face、NVIDIA、AMD 和 Canonical，带各自的标志。三个方框：今天 150+ 个模型，每月新增 25+ 个；Global 以及 US 和 EU Data Zone；Nvidia A100、H100、H200 和 AMD MI300X。">
+
+Microsoft Foundry 博客，[Serve open models in production with Foundry Managed Compute](https://devblogs.microsoft.com/foundry/managed-compute-ga/)，2026 年 11 月 20 日，正式发布（GA）文章的横幅：合作伙伴 Hugging Face、NVIDIA、AMD 和 Canonical，150 多个模型（模型目录在 [2026 年 12 月 19 日列出 157 个](#支持的模型)），Global 以及 US 和 EU Data Zone 部署，NVIDIA A100、H100、H200 或 AMD MI300X GPU。文章还说，选哪个部署模板就决定了上下文长度、推理运行时和 GPU 配置；[结果 5](#结果-5推测解码mtp由部署模板决定) 和[结果 6](#结果-6速度取决于选的模板和发的流量) 实测了这个选择对 Qwen3.8-27B 的影响。
 
 <img src="images/ignite-brk246-s09-describe-the-model.png" width="900" alt="Microsoft Ignite 2026 场次 BRK246 公开演示文稿第 9 页，标题 Describe the model. Foundry sizes the machine.（英文）。四个编号的选择：1 Model，选目录里的模型和版本；2 Template，选上下文长度和推理形态；3 Accelerator，选 A100、H100、H200 或 MI300X；4 Instances，设置副本数以满足吞吐和可用性。下面是 Foundry 负责的基础设施：GPU 拓扑、运行时和参数、张量并行、探针和路由、容器镜像、负载均衡。底部横条：按模型实例扩展，不按节点；GPU 总数 = 模板的 GPU 数 × 模型实例数。">
 
