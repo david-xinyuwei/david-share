@@ -35,14 +35,14 @@
 
 六个结果，按工作顺序排列：
 
-1. [Blob over RDMA 无法测试](#结果-1blob-over-rdma-无法测试)：使用资格要通过预览表单申请，我们已于 2026 年 12 月 21 日提交，截至当天尚未获批；Azure C++ SDK 和 NVIDIA NIXL 的 Azure Blob 插件都没有 RDMA 路径，Blob over RDMA 所依托的 Guest RDMA 列出的支持机型全是 CPU VM。
+1. [Blob over RDMA 无法测试](#结果-1blob-over-rdma-无法测试)：使用资格要通过预览表单申请，我已于 2026 年 12 月 21 日提交，截至当天尚未获批；Azure C++ SDK 和 NVIDIA NIXL 的 Azure Blob 插件都没有 RDMA 路径，Blob over RDMA 所依托的 Guest RDMA 列出的支持机型全是 CPU VM。
 2. [大文件：Defender for Endpoint 生效前 Blob 与 AMLFS 持平，生效后约一半](#结果-2大文件defender-for-endpoint-生效前-blob-与-amlfs-持平生效后约一半)：BlobFuse2 读 256 × 1 GiB 达到 6.49 GB/s，AMLFS 为 5.68 GB/s；Defender for Endpoint 生效后 BlobFuse2 降到 3.19 GB/s，AMLFS 不变。
 3. [小文件：BlobFuse2 只有 AMLFS 的 7.5%](#结果-3小文件blobfuse2-只有-amlfs-的-75)：50,000 个 1 MiB 文件，每秒 395 个对 5,294 个；用 azcopy 把它们拷到本地 NVMe，Defender for Endpoint 生效前每秒 5,480 个，生效后 2,639 个。
 4. [Checkpoint：先写本地 NVMe，再传 Blob](#结果-4checkpoint-先写本地-nvme再传-blob)：160 GiB 写本地 NVMe 用 29.1 秒，写 AMLFS 35.9 秒，直接写 Blob 50.3 秒；随后从 NVMe 上传到 Blob 用 36.7 秒。恢复时从 AMLFS 读 31.0 秒，直接从 Blob 读 55.6 秒；把 checkpoint 从 Blob 拷到本地 NVMe 要 57.0 秒。
 5. [CPU：HTTP 路径占多少核由客户端决定](#结果-5cpuhttp-路径占多少核由客户端决定)：Defender for Endpoint 生效后，BlobFuse2 读 3.03 GB/s 占用 96 核中的 83.2 核，Azure C++ SDK 读 3.85 GB/s 占 12.7 核；AMLFS 读 5.59 GB/s 只要 7.1 核。
 6. [Guest RDMA 在 VM 之间可用，降低的是时延不是带宽](#结果-6guest-rdma-在-vm-之间可用降低的是时延不是带宽)：RDMA 写 36.83 Gb/s，TCP 38.33 Gb/s，都在发送端 VM 41 Gb/s 的上限之下；8 字节消息单向时延 RDMA 35.42 µs，TCP 58.6 µs。NFS over RDMA 挂载失败。
 
-数据来源：结果 1 来自微软的公开页面，2026 年 12 月 20、21 日读取，清单见 [`data/public_statements.json`](data/public_statements.json)，以及我们 2026 年 12 月 21 日提交的预览申请表单。结果 2–5 来自 2026 年 12 月 20 日 Sweden Central 的一台 Standard_D96ds_v6，配 12 TiB 的 AMLFS Premium-500 和一个经专用终结点访问的 Blob 账户；每项测试跑 3 轮，只有 BlobFuse2 文件缓存测试和 CPU 去向分析各跑了 1 轮。结果 6 来自这台 VM 和同一天同一子网里的第二台 VM（Standard_E48ds_v6），每项测试 3 轮。每个数字都是所在组各轮的中位数。完整表格、每轮数值和费用算法见 [`docs/RESULTS_CN.md`](docs/RESULTS_CN.md)；每个数字怎么测的、脚本以及运行之后做过的改动见 [`docs/TESTING_CN.md`](docs/TESTING_CN.md)。
+数据来源：结果 1 来自微软的公开页面，2026 年 12 月 20、21 日读取，清单见 [`data/public_statements.json`](data/public_statements.json)，以及我 2026 年 12 月 21 日提交的预览申请表单。结果 2–5 来自 2026 年 12 月 20 日 Sweden Central 的一台 Standard_D96ds_v6，配 12 TiB 的 AMLFS Premium-500 和一个经专用终结点访问的 Blob 账户；每项测试跑 3 轮，只有 BlobFuse2 文件缓存测试和 CPU 去向分析各跑了 1 轮。结果 6 来自这台 VM 和同一天同一子网里的第二台 VM（Standard_E48ds_v6），每项测试 3 轮。每个数字都是所在组各轮的中位数。完整表格、每轮数值和费用算法见 [`docs/RESULTS_CN.md`](docs/RESULTS_CN.md)；每个数字怎么测的、脚本以及运行之后做过的改动见 [`docs/TESTING_CN.md`](docs/TESTING_CN.md)。
 
 <img src="images/results-storage-zh.png" width="900" alt="四个子图，每组取各轮中位数。大文件，256 × 1 GiB，读取 GB/s：AMLFS Premium-500 在 Defender for Endpoint 生效前 5.68、生效后 5.68；BlobFuse2 块缓存生效前 6.49、生效后 3.19；azcopy 下载到本地 NVMe 生效前 5.87、生效后 3.09；虚线为 AMLFS 预配吞吐 6 GB/s。小文件，50,000 × 1 MiB，随机顺序，每秒文件数：AMLFS 5,294 和 5,297；BlobFuse2 块缓存 395 和 389；BlobFuse2 文件缓存生效后 238，1 轮；azcopy 下载到本地 NVMe 5,480 和 2,639。Checkpoint，8 × 20 GiB = 160 GiB，秒，保存与恢复：AMLFS 35.9 和 31.0；BlobFuse2 50.3 和 55.6；本地 NVMe 29.1 和 14.3；azcopy 从本地 NVMe 上传 Blob 36.7，从 Blob 下载到本地 NVMe 57.0。读取时的 CPU，Defender for Endpoint 已生效，96 核中忙碌的核数：AMLFS 7.1 核，5.59 GB/s；Azure C++ SDK 12.7 核，3.85 GB/s；azcopy 下载到本地 NVMe 79.3 核，2.57 GB/s；BlobFuse2 块缓存 83.2 核，3.03 GB/s。">
 
@@ -54,7 +54,7 @@
 
 | 需要什么 | 查到的情况 | 出处 |
 |---|---|---|
-| 使用资格 | 一个预览报名表单，Guest RDMA 公告把它作为 Blob over RDMA 的入口。我们于 2026 年 12 月 21 日提交了申请，确认页写的是 "Preview availability is currently limited, so we may not be able to offer a spot right away"（预览名额有限，可能无法马上提供名额）；截至 2026 年 12 月 21 日尚未获得资格 | [Tech Community，2026 年 11 月 18 日](https://techcommunity.microsoft.com/blog/AzureCompute/announcing-public-preview-of-guest-rdma-for-azure-boost/4573027)，[aka.ms/bloboverrdmapreview](https://aka.ms/bloboverrdmapreview)；表单确认页，2026 年 12 月 21 日 |
+| 使用资格 | 一个预览报名表单，Guest RDMA 公告把它作为 Blob over RDMA 的入口。我于 2026 年 12 月 21 日提交了申请，确认页写的是 "Preview availability is currently limited, so we may not be able to offer a spot right away"（预览名额有限，可能无法马上提供名额）；截至 2026 年 12 月 21 日尚未获得资格 | [Tech Community，2026 年 11 月 18 日](https://techcommunity.microsoft.com/blog/AzureCompute/announcing-public-preview-of-guest-rdma-for-azure-boost/4573027)，[aka.ms/bloboverrdmapreview](https://aka.ms/bloboverrdmapreview)；表单确认页，2026 年 12 月 21 日 |
 | 文档 | Microsoft Learn 没有相关文章：在 Learn 搜索 "Blob over RDMA" 返回 0 条结果 | [`data/public_statements.json`](data/public_statements.json) 的 `checks` |
 | 能用 RDMA 访问 Blob 的客户端 | 没有找到：Azure C++ SDK 代码库里没有 RDMA 或 GPUDirect 代码，NVIDIA NIXL 的 Azure Blob 插件通过 HTTP 调用 Azure C++ SDK | GitHub 代码搜索；NIXL `src/plugins/azure_blob`，提交 `38a01095` |
 | 具备其所依托 RDMA 网络的 VM | Guest RDMA 公告引用 Azure Blob Storage 的话，称 Guest RDMA 是 "the foundation for Blob over RDMA"（Blob over RDMA 的基础），它的支持清单列了 27 个 CPU VM 系列，没有任何 GPU VM 系列 | [Tech Community](https://techcommunity.microsoft.com/blog/AzureCompute/announcing-public-preview-of-guest-rdma-for-azure-boost/4573027)，[Learn](https://learn.microsoft.com/en-us/azure/virtual-network/guest-rdma) |
