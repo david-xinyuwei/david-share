@@ -23,6 +23,34 @@
   "test-topology-zh.png": {
    "sha256": "fa3696c5c6df7418c95befa71ec03d44982666ee4b33e25055a835b4acf8ca50",
    "shows": "test setup drawn from infra/main.json and infra/vm2.json (tools/figures/topology.html)"
+  },
+  "guest-rdma-tcp-vs-rdma-official.png": {
+   "sha256": "27c3de6cf4400b08116f6110250565696b0af80fe4d5868abe4088eb1251f25b",
+   "shows": "Microsoft's diagram of the TCP/IP and the Guest RDMA data path between two VMs: README Purpose",
+   "source": {
+    "owner": "Microsoft",
+    "title": "Announcing Public Preview of Guest RDMA for Azure Boost",
+    "site": "Microsoft Tech Community, Azure Compute Blog",
+    "published": "2026-11-18",
+    "url": "https://techcommunity.microsoft.com/blog/AzureCompute/announcing-public-preview-of-guest-rdma-for-azure-boost/4573027",
+    "image_url": "https://techcommunity.microsoft.com/t5/s/gxcuf89792/images/bS00NTczMDI3LTBUT1doUA",
+    "read": "2026-12-21",
+    "changed": "no, the image as the post serves it"
+   }
+  },
+  "azure-storage-demands-official.webp": {
+   "sha256": "60c5b68b569aa34fed509cb3dd08906c89eed993f88c4620741c12c9d7f98d1a",
+   "shows": "Microsoft's infographic 'Storage demands from evolving workloads': README, Guest RDMA and Blob over RDMA",
+   "source": {
+    "owner": "Microsoft",
+    "title": "Azure Storage innovations built to evolve for AI, cloud-native and mission-critical applications",
+    "site": "Azure blog",
+    "published": "2026-12-09",
+    "url": "https://azure.microsoft.com/en-us/blog/azure-storage-innovations-built-to-evolve-for-ai-cloud-native-and-mission-critical-applications/",
+    "image_url": "https://azure.microsoft.com/en-us/blog/wp-content/uploads/2026/12/Storage-demands-from-evolving-workloads.webp",
+    "read": "2026-12-21",
+    "changed": "no, the full-size image the post links"
+   }
   }
  },
  "icons": {

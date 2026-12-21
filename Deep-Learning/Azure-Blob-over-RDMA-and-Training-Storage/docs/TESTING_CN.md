@@ -88,7 +88,7 @@ README 的步骤与运行还有两处不同：专用终结点在生成测试数�
 | [`data/storage/logs/`](../data/storage/logs/) | VM 上每个安装和测试脚本的日志，以及部署日志 |
 | [`data/rdma/rdma2/`](../data/rdma/rdma2/) | VM 写出的 Guest RDMA 运行结果：`bench.log`、每个客户端和服务端输出、两台 VM 的 `mpstat`、三个脚本、设备能力和 `manifest.sha256` |
 | [`data/prices/`](../data/prices/) | 从 Azure Retail Prices API 读取的零售价 |
-| [`data/public_statements.json`](../data/public_statements.json) | 结果 1 和对照表引用的微软说法，附每个页面的读取日期，以及结果 1 依据的检索 |
+| [`data/public_statements.json`](../data/public_statements.json) | 结果 1 和 README「Guest RDMA 与 Blob over RDMA」一节引用的微软说法，附每个页面的读取日期，以及结果 1 依据的检索 |
 
 ## 与文档不一致或原因不明的现象
 

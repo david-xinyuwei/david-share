@@ -7,7 +7,7 @@
    "published": "2026-12-09",
    "read": "2026-12-20",
    "quotes": [
-    "Blob over RDMA Preview, provides a direct path from storage to GPU memory, host memory, or attached NVMe.",
+    "To move data to GPUs with less overhead, Blob over RDMA Preview, provides a direct path from storage to GPU memory, host memory, or attached NVMe.",
     "In internal testing, it used upto 95% less CPU per gigabyte transferred and delivered up to six times faster transfer, while preserving familiar Blob control APIs."
    ],
    "numbers": {"cpu_per_GB_less_pct": 95, "transfer_faster_x": 6}
@@ -25,7 +25,11 @@
     "Azure Boost supports both kernel mode RDMA (e.g., NFS) and user mode RDMA (e.g., shared memory and database workloads), enabling high throughput and low CPU utilization for storage and data platforms.",
     "Guest RDMA unlocks a high-speed data path directly within Azure VMs, providing the foundation for Blob over RDMA (https://aka.ms/bloboverrdmapreview).",
     "Supported Kernel to use: >=6.8.0 - 1044-azure, recommend 6.17 if available",
-    "To enable Guest RDMA, use API version 2026-07-01 for the network interface and set default enableGuestRdma from null to true, with Accelerated Networking enabled."
+    "To enable Guest RDMA, use API version 2026-07-01 for the network interface and set default enableGuestRdma from null to true, with Accelerated Networking enabled.",
+    "Guest RDMA on Azure Boost extends Remote Direct Memory Access (RDMA) directly into guest VMs over the front-end Network Interface Card (NIC). Applications interact natively with RDMA verbs while the Azure Boost NIC offloads transport processing, bypassing the guest networking stack for RDMA data paths and reducing host CPU consumption. This enables low-latency, high-throughput communication without requiring specialized HPC VM families, allowing customers to deploy RDMA-enabled distributed systems on standard general-purpose Azure VMs.",
+    "For public preview, we've extended Guest RDMA to Azure Boost general-purpose VM sizes built on Intel’s 5th GenerationXeon® Platinum 8573C (Emerald Rapids) processor and AMD's 5th Generation EPYC™ 9005 processor.",
+    "Recommended Linux Supported Distribution: Ubuntu 24.04 LTS",
+    "Required user-space packages: >= rdma-core (50.0-2ubuntu0.2)"
    ],
    "supported_series": {
     "Intel": ["Dlsv6", "Dldsv6", "Dsv6", "Ddsv6", "Esv6", "Edsv6", "Lsv4", "Dnlsv6", "Dnldsv6", "Dnsv6", "Dndsv6", "Ensv6", "Endsv6", "Ebsv6", "Ebdsv6", "FXmsv2", "FXmdsv2"],

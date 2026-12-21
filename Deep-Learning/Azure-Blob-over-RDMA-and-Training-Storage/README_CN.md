@@ -4,7 +4,7 @@
 [![VMs](https://img.shields.io/badge/VMs-D96ds__v6%20%2B%20E48ds__v6%20(Azure%20Boost)-0078D4)](#目的)
 [![Storage](https://img.shields.io/badge/storage-AMLFS%20Premium--500%20%C2%B7%20Blob%20Hot%20%C2%B7%20local%20NVMe-0078D4)](#测试结果)
 [![Guest RDMA](https://img.shields.io/badge/Guest%20RDMA-public%20preview-0078D4)](#结果-6guest-rdma-在-vm-之间可用降低的是时延不是带宽)
-[![Offline tests](https://img.shields.io/badge/offline%20tests-unittest-0078D4)](docs/TESTING_CN.md)
+[![Offline tests](https://img.shields.io/badge/offline%20tests-20%20unittest-0078D4)](docs/TESTING_CN.md)
 
 作者：魏新宇（Xinyu Wei）· [English](README.md)
 
@@ -19,7 +19,11 @@
 5. HTTP 路径要占多少 CPU？换客户端有没有区别？
 6. Blob over RDMA 所依托的 RDMA 网络 Guest RDMA，今天在两台 VM 之间能带来什么？
 
-答案和对应的做法见[测试结果](#测试结果)。微软的说法与本测试实测的对照见[微软的说法与本测试的实测](#微软的说法与本测试的实测)。要在自己的订阅里重复本测试，按[操作步骤](#操作步骤)执行。
+答案见[测试结果](#测试结果)。Guest RDMA 和 Blob over RDMA 怎么工作、哪些 VM 支持、微软的说法与实测的对照，以及结果怎么用，见[Guest RDMA 与 Blob over RDMA](#guest-rdma-与-blob-over-rdma)。要在自己的订阅里重复本测试，按[操作步骤](#操作步骤)执行。
+
+<img src="images/guest-rdma-tcp-vs-rdma-official.png" width="900" alt="微软 Guest RDMA 公告里的示意图，分两部分。TCP/IP：两台 VM 里，数据都从应用经 TCP/IP 和 MANA 驱动到 Azure Boost，再在另一台 VM 里经同样几层上到应用。RDMA：每台 VM 里应用使用 MANA RDMA 库，数据走经 Azure Boost 的 RDMA 数据路径，绕开灰掉的 TCP/IP 协议栈和 MANA 驱动。">
+
+来源：微软，[Announcing Public Preview of Guest RDMA for Azure Boost](https://techcommunity.microsoft.com/blog/AzureCompute/announcing-public-preview-of-guest-rdma-for-azure-boost/4573027)，Microsoft Tech Community，2026 年 11 月 18 日；该文的示意图，未作改动，2026 年 12 月 21 日读取。看什么：走 TCP/IP 时，数据在两台 VM 里都要经过 TCP/IP 协议栈和 MANA 驱动；走 Guest RDMA 时，应用通过 MANA RDMA 库把数据直接交给 Azure Boost。结果 6 在两台 VM 之间实测了这两条路径；同一篇文章引用 Azure Blob Storage 的话，称 Guest RDMA 是 "the foundation for Blob over RDMA"（Blob over RDMA 的基础）。
 
 <img src="images/test-topology-zh.png" width="900" alt="测试环境，Sweden Central，可用区 1。你的电脑通过 SSH 端口 33901 连接 vm-brdma，只放行 sshSourceCidr。vnet-brdma 10.81.0.0/16 内：子网 snet-vm 里是 vm-brdma，Standard_D96ds_v6，96 vCPU、384 GiB，出站网络上限 41 Gb/s，本地 NVMe 6 × 880 GiB 组 RAID 0，Ubuntu 24.04，内核 6.17.0-1022-azure，网卡开启加速网络和 Guest RDMA，读写程序为 reader.py（64 线程）、fio、BlobFuse2 2.5.6、azcopy 10.34.4、Azure C++ SDK 12.19.1 和 Lustre 客户端 2.17.0-28；Defender for Endpoint 从 09:47:24 UTC 起在其上生效。同一子网里还有 vm-brdma2，Standard_E48ds_v6，网卡开启 Guest RDMA，只用于结果 6；以及专用终结点 pe-brdma-blob，10.81.1.5。子网 snet-amlfs 里是 Azure Managed Lustre，AMLFS-Durable-Premium-500，12 TiB，预配 6 GB/s，挂载在 /mnt/amlfs，是结果 2–4 的对照基准。箭头：vm-brdma 到 AMLFS 是走 TCP 的 Lustre，结果 2–4；vm-brdma 经专用终结点和 Private Link 到存储账户是 HTTPS，结果 2–5；vm-brdma 与 vm-brdma2 之间是走同一块网卡的 RDMA 与 TCP，结果 6。存储账户为 StorageV2、Standard LRS、Hot，公网访问由策略关闭，容器 data、ckpt、sdk。Blob over RDMA 标为未测：预览，需申请资格，尚无公开客户端，结果 1。">
 
@@ -37,17 +41,6 @@
 4. [Checkpoint：先写本地 NVMe，再传 Blob](#结果-4checkpoint-先写本地-nvme再传-blob)：160 GiB 写本地 NVMe 用 29.1 秒，写 AMLFS 35.9 秒，直接写 Blob 50.3 秒；随后从 NVMe 上传到 Blob 用 36.7 秒。恢复时从 AMLFS 读 31.0 秒，直接从 Blob 读 55.6 秒；把 checkpoint 从 Blob 拷到本地 NVMe 要 57.0 秒。
 5. [CPU：HTTP 路径占多少核由客户端决定](#结果-5cpuhttp-路径占多少核由客户端决定)：Defender for Endpoint 生效后，BlobFuse2 读 3.03 GB/s 占用 96 核中的 83.2 核，Azure C++ SDK 读 3.85 GB/s 占 12.7 核；AMLFS 读 5.59 GB/s 只要 7.1 核。
 6. [Guest RDMA 在 VM 之间可用，降低的是时延不是带宽](#结果-6guest-rdma-在-vm-之间可用降低的是时延不是带宽)：RDMA 写 36.83 Gb/s，TCP 38.33 Gb/s，都在发送端 VM 41 Gb/s 的上限之下；8 字节消息单向时延 RDMA 35.42 µs，TCP 58.6 µs。NFS over RDMA 挂载失败。
-
-对在 Azure GPU VM 上训练的团队，建议这样做（这里的数字都来自 CPU VM，请在自己的 GPU 机型上复测）：
-
-| 如果你要 | 建议 | 原因 |
-|---|---|---|
-| 用 Blob over RDMA 替换 AMLFS | 现在就申请预览资格，问清支持哪些 GPU 机型、用哪个客户端；两点都确定之前保留 AMLFS | 没有找到能启用它的公开途径（结果 1） |
-| 读 1 GiB 以上的大数据分片 | 用 BlobFuse2 或 azcopy 走 Blob 可以替代 AMLFS；先在装有你们组织安全代理的 VM 上实测，因为 Defender for Endpoint 生效后速率减半 | Defender for Endpoint 生效前 6.49 GB/s，生效后 3.19 GB/s（结果 2、5） |
-| 读大量小文件 | 打包成大分片，或在训练任务开始前用 azcopy 拷到本地 NVMe；不要经 BlobFuse2 逐个读 | BlobFuse2 只有 AMLFS 的 7.5%（结果 3） |
-| 保存 checkpoint | 先写本地 NVMe，再在后台上传 Blob；最近一个 checkpoint 留在 NVMe 上，便于快速重启 | GPU 只等 29.1 秒，而不是 35.9 或 50.3 秒（结果 4） |
-| 自己写数据加载器 | 用 Azure C++ SDK，不用 FUSE 挂载 | 忙碌核数 12.7 对 83.2，读得还更快，3.85 对 3.03 GB/s（结果 5） |
-| 在 VM 之间搬数据，例如 KV cache 或共享文件系统 | 要低时延用 Guest RDMA；NFS 用 TCP 加 `nconnect` | RDMA 把 8 字节时延降低了 39.6%，带宽没有提高，NFS over RDMA 挂不上（结果 6） |
 
 数据来源：结果 1 来自微软的公开页面，2026 年 12 月 20、21 日读取，清单见 [`data/public_statements.json`](data/public_statements.json)。结果 2–5 来自 2026 年 12 月 20 日 Sweden Central 的一台 Standard_D96ds_v6，配 12 TiB 的 AMLFS Premium-500 和一个经专用终结点访问的 Blob 账户；每项测试跑 3 轮，只有 BlobFuse2 文件缓存测试和 CPU 去向分析各跑了 1 轮。结果 6 来自这台 VM 和同一天同一子网里的第二台 VM（Standard_E48ds_v6），每项测试 3 轮。每个数字都是所在组各轮的中位数。完整表格、每轮数值和费用算法见 [`docs/RESULTS_CN.md`](docs/RESULTS_CN.md)；每个数字怎么测的、脚本以及运行之后做过的改动见 [`docs/TESTING_CN.md`](docs/TESTING_CN.md)。
 
@@ -146,7 +139,7 @@
 
 ### 结果 6：Guest RDMA 在 VM 之间可用，降低的是时延不是带宽
 
-`data/rdma/rdma2/` 下的三个脚本（本仓库合并为 `rdma/rdma_bench.sh`）在发送端 vm-brdma 上运行，接收端是同一子网的 vm-brdma2。两块网卡都开启了 Guest RDMA（`enableGuestRdma`，网卡 API 版本 2026-07-01）；RDMA 设备是 `roceP30832p0s0`，即走前端网卡的 RoCE v2。
+`data/rdma/rdma2/` 下的三个脚本（本仓库合并为 `rdma/rdma_bench.sh`）在发送端 vm-brdma 上运行，接收端是同一子网的 vm-brdma2。两块网卡都开启了 Guest RDMA（`enableGuestRdma`，网卡 API 版本 2026-07-01）；RDMA 设备是 `roceP30832p0s0`，即走前端网卡的 RoCE v2。RDMA 测试走的是[目的](#目的)下微软示意图右侧的路径，TCP 测试走左侧的路径。
 
 <img src="images/results-rdma-zh.png" width="900" alt="两个子图，3 轮中位数。带宽，Gb/s：TCP 1 条流 38.33，TCP 8 条流 40.24，RDMA 写 1 个 QP 36.83，8 个 QP 37.53，RDMA 发送 1 个 QP 36.90，NFS over TCP（nconnect=16）39.66；NFS over RDMA 挂载失败；虚线为发送端出站上限 41 Gb/s。单向时延，µs：8 字节 RDMA 35.42、TCP 58.6；4 KiB RDMA 46.15、TCP 60.7。">
 
@@ -188,7 +181,36 @@
 
 按 Sweden Central 零售价，从部署开始到 RDMA 测试结束共 4.57 小时，花费 114.01 美元：D96ds_v6 加 AMLFS 每小时合计 13.83 美元，计 63.17 美元；E48ds_v6 运行 0.23 小时，计 0.95 美元；经 Private Link 的 4,989 GB 按每 GB 0.01 美元，计 49.89 美元。这 4.57 小时里包含最后一项存储测试与第二台 VM 之间 1.93 小时的等待；去掉它，即按下面的操作步骤连续执行，同样的工作为 87.3 美元、2.64 小时。测试后资源为复核保留，第二天删除，这段时间没有计入。未核对实际账单。价格和算法见 [`docs/RESULTS_CN.md`](docs/RESULTS_CN.md#耗时与费用)。
 
-## 微软的说法与本测试的实测
+## Guest RDMA 与 Blob over RDMA
+
+Guest RDMA "extends Remote Direct Memory Access (RDMA) directly into guest VMs over the front-end Network Interface Card (NIC)"（经前端网卡把 RDMA 直接延伸到来宾 VM）：应用使用 RDMA verbs，由 Azure Boost 网卡卸载传输处理，"bypassing the guest networking stack for RDMA data paths"（RDMA 数据路径绕开来宾系统的网络协议栈）。它是公开预览，"available in all regions"（所有区域可用），用在标准的通用 VM 上，"without requiring specialized HPC VM families"（不需要专门的 HPC VM 系列）。以上出自 2026 年 11 月 18 日的[公告](https://techcommunity.microsoft.com/blog/AzureCompute/announcing-public-preview-of-guest-rdma-for-azure-boost/4573027)，[目的](#目的)下的示意图画出了两条数据路径。Blob over RDMA 是建在它之上的 Azure Blob Storage 功能：同一篇文章引用 Azure Blob Storage 的话，"Guest RDMA unlocks a high-speed data path directly within Azure VMs, providing the foundation for Blob over RDMA"（Guest RDMA 在 Azure VM 内打开一条高速数据路径，是 Blob over RDMA 的基础），并给出预览申请表 [aka.ms/bloboverrdmapreview](https://aka.ms/bloboverrdmapreview)。
+
+### 支持的 VM 系列和设置
+
+公开预览期间，公告列出的是采用第 5 代 Intel Xeon Platinum 8573C（Emerald Rapids）和第 5 代 AMD EPYC 9005 处理器的 Azure Boost VM，分属下表这些类别，其中没有 GPU VM 系列；本测试用的是 Standard_D96ds_v6（Ddsv6）和 Standard_E48ds_v6（Edsv6）：
+
+| CPU | VM 类别 | 支持 Guest RDMA 的 VM 系列 |
+|---|---|---|
+| Intel | 通用 | Dlsv6, Dldsv6, Dsv6, Ddsv6 |
+| Intel | 内存优化 | Esv6, Edsv6 |
+| Intel | 存储优化 | Lsv4 |
+| Intel | 网络优化 | Dnlsv6, Dnldsv6, Dnsv6, Dndsv6, Ensv6, Endsv6 |
+| Intel | 远程存储优化 | Ebsv6, Ebdsv6 |
+| Intel | 计算优化 | FXmsv2, FXmdsv2 |
+| AMD | 通用 | Dalsv7, Daldsv7, Dasv7, Dadsv7 |
+| AMD | 内存优化 | Easv7, Eadsv7 |
+| AMD | 计算优化 | Falsv7, Faldsv7 |
+| AMD | 存储优化 | Lasv5, Laosv5 |
+
+同一篇文章给出的要求：Ubuntu 24.04 LTS；`rdma-core` 50.0-2ubuntu0.2 及以上；内核 6.8.0-1044-azure 及以上，推荐 6.17；网卡用 API 版本 2026-07-01，`enableGuestRdma` 设为 `true`，并开启加速网络。两台测试 VM 的内核都是 6.17.0-1022-azure；[`infra/main.json`](infra/main.json) 和 [`infra/vm2.json`](infra/vm2.json) 设置了这两个网卡属性。
+
+### Blob over RDMA
+
+<img src="images/azure-storage-demands-official.webp" width="900" alt="微软的信息图 Storage demands from evolving workloads（不断演进的工作负载对存储的要求），按应用类别列出规模和性能要求，共三栏：云基础设施、数据平台、AI 与智能体。每栏有一张小流程图、四个需求数字和示例工作负载。AI 与智能体：训练和微调的读写吞吐每秒数十 Tb，训练和推理数据集 EiB 级以上，智能体访问企业数据的 P99 时延低于 5 毫秒，运行 AI 工作流的智能体和用户数以亿计；示例工作负载为模型训练、RAG 与检索、智能体记忆与状态、推理缓存。">
+
+来源：微软，[Azure Storage innovations built to evolve for AI, cloud-native and mission-critical applications](https://azure.microsoft.com/en-us/blog/azure-storage-innovations-built-to-evolve-for-ai-cloud-native-and-mission-critical-applications/)，Azure 博客，2026 年 12 月 9 日；该文的信息图，未作改动，2026 年 12 月 21 日读取。看什么：AI 与智能体一栏，微软把训练和微调的读写吞吐写成每秒数十 Tb。文章在第一项重点“feeding GPUs at scale”（大规模喂饱 GPU）下介绍 Blob over RDMA："To move data to GPUs with less overhead, Blob over RDMA Preview, provides a direct path from storage to GPU memory, host memory, or attached NVMe."（为了以更低开销把数据送进 GPU，预览中的 Blob over RDMA 提供一条从存储直达 GPU 显存、主机内存或本地 NVMe 的路径。）结果 2–5 是今天同一台 VM 上 HTTP 路径能做到的程度。
+
+### 微软的说法与本测试的实测
 
 | 微软的说法 | 出处 | 本测试实测 | 在本测试中是否成立 |
 |---|---|---|---|
@@ -199,6 +221,19 @@
 | "Higher throughput per CPU core"（每个 CPU 核的吞吐更高） | 同上 | 未体现：带宽被 VM 上限封顶，RDMA 测试工具又轮询占满一个核（结果 6） | 本测试未体现 |
 | Azure Boost 支持 "kernel mode RDMA (e.g., NFS)"（内核态 RDMA，例如 NFS） | 同上 | NFS over RDMA 挂载失败：`rpcrdma: 'frwr' mode is not supported by device`（结果 6） | 在内核 6.17.0-1022-azure、Ubuntu 24.04 上不成立 |
 | 内核 "6.8.0-1044-azure or later. Use 6.17 if available."（6.8.0-1044-azure 及以上，有 6.17 就用 6.17） | [Learn：Enable Guest RDMA](https://learn.microsoft.com/en-us/azure/virtual-network/guest-rdma) | 用 6.17.0-1022-azure，两台 VM 都有可用的 RDMA 设备 | 成立 |
+
+### 结果怎么用
+
+对在 Azure GPU VM 上训练的团队，建议这样做。这里的数字都来自 CPU VM，改数据路径之前请在自己的 GPU 机型上复测：
+
+| 如果你要 | 建议 | 原因 |
+|---|---|---|
+| 用 Blob over RDMA 替换 AMLFS | 现在就申请预览资格，问清支持哪些 GPU 机型、用哪个客户端；两点都确定之前保留 AMLFS | 没有找到能启用它的公开途径（结果 1） |
+| 读 1 GiB 以上的大数据分片 | 用 BlobFuse2 或 azcopy 走 Blob 可以替代 AMLFS；先在装有你们组织安全代理的 VM 上实测，因为 Defender for Endpoint 生效后速率减半 | Defender for Endpoint 生效前 6.49 GB/s，生效后 3.19 GB/s（结果 2、5） |
+| 读大量小文件 | 打包成大分片，或在训练任务开始前用 azcopy 拷到本地 NVMe；不要经 BlobFuse2 逐个读 | BlobFuse2 只有 AMLFS 的 7.5%（结果 3） |
+| 保存 checkpoint | 先写本地 NVMe，再在后台上传 Blob；最近一个 checkpoint 留在 NVMe 上，便于快速重启 | GPU 只等 29.1 秒，而不是 35.9 或 50.3 秒（结果 4） |
+| 自己写数据加载器 | 用 Azure C++ SDK，不用 FUSE 挂载 | 忙碌核数 12.7 对 83.2，读得还更快，3.85 对 3.03 GB/s（结果 5） |
+| 在 VM 之间搬数据，例如 KV cache 或共享文件系统 | 要低时延用 Guest RDMA；NFS 用 TCP 加 `nconnect` | RDMA 把 8 字节时延降低了 39.6%，带宽没有提高，NFS over RDMA 挂不上（结果 6） |
 
 ## 操作步骤
 

@@ -88,7 +88,7 @@ The README steps also differ from the run in two places: the private endpoint is
 | [`data/storage/logs/`](../data/storage/logs/) | the logs of every setup and test script on the VM, and of the deployment |
 | [`data/rdma/rdma2/`](../data/rdma/rdma2/) | the Guest RDMA run as the VM wrote it: `bench.log`, every client and server output, `mpstat` of both VMs, the three scripts, the device capabilities and `manifest.sha256` |
 | [`data/prices/`](../data/prices/) | the list prices read from the Azure Retail Prices API |
-| [`data/public_statements.json`](../data/public_statements.json) | Microsoft's statements quoted in result 1 and in the comparison table, with the date each page was read, and the searches behind result 1 |
+| [`data/public_statements.json`](../data/public_statements.json) | Microsoft's statements quoted in result 1 and under Guest RDMA and Blob over RDMA in the README, with the date each page was read, and the searches behind result 1 |
 
 ## Observations that differ from the documentation or have no known cause
 
