@@ -1,0 +1,215 @@
+{
+ "read_on": "2026-12-23",
+ "hosted_agent": {
+  "what_it_is": {
+   "quote": "Hosted agents are containerized agentic AI applications that run on Agent Service.",
+   "url": "https://learn.microsoft.com/en-us/azure/foundry/agents/concepts/hosted-agents#hosted-agents",
+   "page_updated": "2026-12-21"
+  },
+  "who_owns_what": {
+   "quote": "You own the code that runs inside the sandbox. The platform owns the endpoint, identity, scaling, and session state around it.",
+   "url": "https://learn.microsoft.com/en-us/azure/foundry/agents/concepts/hosted-agents#how-it-works",
+   "page_updated": "2026-12-21"
+  },
+  "status": {
+   "value": "generally available",
+   "quote": "Microsoft Foundry Hosted Agents is generally available",
+   "url": "https://learn.microsoft.com/en-us/agent-framework/hosting/foundry-hosted-agent",
+   "page_updated": "2026-12-15"
+  },
+  "resilient_task": {
+   "status": "no preview label on the page of 2026-12-16; the list of new articles for August 2026 still named it a preview",
+   "url": "https://learn.microsoft.com/en-us/azure/foundry/agents/concepts/long-running-agent-resilience",
+   "list_url": "https://learn.microsoft.com/en-us/azure/foundry/whats-new-foundry"
+  },
+  "largest_size": {
+   "vcpu": 16,
+   "memory_GiB": 32,
+   "url": "https://learn.microsoft.com/en-us/azure/foundry/agents/concepts/hosted-agents#sandbox-sizes"
+  },
+  "idle_timeout_minutes": {
+   "minimum": 2,
+   "maximum": 240,
+   "default": 15,
+   "url": "https://learn.microsoft.com/en-us/azure/foundry/agents/concepts/hosted-agents#scaling-and-right-sizing"
+  },
+  "idle_timeout_of_one_session_seconds": {
+   "quote": "Permitted idle-timeout range, currently 120 through 14,400 seconds.",
+   "minimum": 120,
+   "maximum": 14400,
+   "url": "https://learn.microsoft.com/en-us/azure/foundry/agents/how-to/manage-hosted-agent-compute#read-and-change-the-instance-idle-timeout"
+  },
+  "session_deleted_after_days_without_use": {
+   "value": 30,
+   "url": "https://learn.microsoft.com/en-us/azure/foundry/agents/concepts/hosted-agents#scaling-and-right-sizing"
+  },
+  "concurrent_sessions": {
+   "value": 2000,
+   "scope": "per subscription in Sweden Central, default",
+   "url": "https://learn.microsoft.com/en-us/azure/foundry/agents/concepts/limits-quotas-regions#default-service-limits",
+   "page_updated": "2026-12-16"
+  },
+  "create_requests_per_second": {
+   "value": 30,
+   "scope": "per project: create a session, start session compute, run a command or expose a port",
+   "url": "https://learn.microsoft.com/en-us/azure/foundry/agents/concepts/limits-quotas-regions#request-rate-limits",
+   "page_updated": "2026-12-16"
+  },
+  "session_compute_preview": {
+   "quote": "Session compute operations (start session compute, run a command, expose or remove a port, and lifecycle policy) are in preview",
+   "url": "https://learn.microsoft.com/en-us/azure/foundry/agents/concepts/limits-quotas-regions#request-rate-limits"
+  },
+  "upload_limit_MB": {
+   "value": 50,
+   "url": "https://learn.microsoft.com/en-us/azure/foundry/agents/how-to/manage-hosted-sessions"
+  },
+  "own_storage": {
+   "quote": "The agent definition doesn't have a setting to mount an existing Azure Blob Storage container, Azure Files share, or NFS export in a hosted agent session.",
+   "url": "https://learn.microsoft.com/en-us/azure/foundry/agents/concepts/hosted-agents#use-your-own-storage"
+  },
+  "price_usd_per_hour": {
+   "vcpu": 0.10934,
+   "memory_GiB": 0.01298,
+   "one_vcpu_two_GiB": 0.1353,
+   "source": "Azure Retail Prices API, product Foundry Agents, sku Hosted, Sweden Central",
+   "url": "https://learn.microsoft.com/en-us/rest/api/cost-management/retail-prices/azure-retail-prices"
+  },
+  "regions": {
+   "count": 31,
+   "names": [
+    "Australia East",
+    "Brazil South",
+    "Canada Central",
+    "Canada East",
+    "Central US",
+    "East US",
+    "East US 2",
+    "France Central",
+    "Germany West Central",
+    "Italy North",
+    "Japan East",
+    "Japan West",
+    "Korea Central",
+    "North Central US",
+    "Norway East",
+    "Poland Central",
+    "South Africa North",
+    "South Central US",
+    "South India",
+    "Southeast Asia",
+    "Spain Central",
+    "Sweden Central",
+    "Switzerland North",
+    "Switzerland West",
+    "UAE North",
+    "UK South",
+    "UK West",
+    "West Central US",
+    "West Europe",
+    "West US",
+    "West US 3"
+   ],
+   "url": "https://learn.microsoft.com/en-us/azure/foundry/agents/concepts/hosted-agents#region-availability"
+  }
+ },
+ "aca_sandboxes": {
+  "what_it_is": {
+   "quote": "Azure Container Apps Sandboxes provide fast, secure, ephemeral compute environments with built-in suspend and resume capabilities.",
+   "url": "https://learn.microsoft.com/en-us/azure/container-apps/sandboxes-overview",
+   "page_updated": "2026-11-10"
+  },
+  "when_to_use": {
+   "quote": "Use sandboxes when you need isolated compute environments with explicit lifecycle control, persistent state, or programmable access through SDKs.",
+   "url": "https://learn.microsoft.com/en-us/azure/container-apps/sandboxes-overview#when-to-use-sandboxes",
+   "page_updated": "2026-11-10"
+  },
+  "status": {
+   "value": "generally available",
+   "url": "https://techcommunity.microsoft.com/t5/apps-on-azure-blog/azure-container-apps-sandboxes-now-generally-available/ba-p/4559125"
+  },
+  "foundation_of": {
+   "quote": "Foundation Layer across Microsoft Foundry Agent Service, Microsoft Copilot Studio, GitHub Copilot experiences, Azure SRE Agent, Azure Container Apps Express",
+   "source": "Microsoft Ignite 2026 BRK448, public deck, slide 9",
+   "url": "https://ignite.microsoft.com/en-US/sessions/BRK448"
+  },
+  "largest_size": {
+   "cores": 16,
+   "memory_GiB": 32,
+   "url": "https://learn.microsoft.com/en-us/azure/container-apps/sandboxes-overview#resource-tiers"
+  },
+  "concurrent_active_cores": {
+   "value": 300,
+   "scope": "per region per subscription, default; stopped sandboxes do not count",
+   "url": "https://sandboxes.azure.com/docs/sandboxes/limits",
+   "page_updated": "2026-12-15"
+  },
+  "requests_per_minute": {
+   "value": 3000,
+   "scope": "per region per subscription",
+   "url": "https://sandboxes.azure.com/docs/sandboxes/limits",
+   "page_updated": "2026-12-15"
+  },
+  "price_usd": {
+   "vcpu_second": 2.4e-05,
+   "memory_GiB_second": 3e-06,
+   "one_vcpu_two_GiB_per_hour": 0.108,
+   "hot_storage_GiB_month": 0.12,
+   "cold_storage_GiB_month": 0.023,
+   "url": "https://azure.microsoft.com/en-us/pricing/details/container-apps/",
+   "storage_url": "https://learn.microsoft.com/en-us/rest/api/cost-management/retail-prices/azure-retail-prices"
+  },
+  "regions": {
+   "count": 25,
+   "names": [
+    "Australia East",
+    "Brazil South",
+    "Canada Central",
+    "Central US",
+    "East Asia",
+    "East US 2",
+    "France Central",
+    "Japan East",
+    "Korea Central",
+    "Mexico Central",
+    "North Central US",
+    "North Europe",
+    "Norway East",
+    "Poland Central",
+    "South Africa North",
+    "Southeast Asia",
+    "South India",
+    "Spain Central",
+    "Sweden Central",
+    "Switzerland North",
+    "UK South",
+    "West Central US",
+    "West US",
+    "West US 2",
+    "West US 3"
+   ],
+   "source": "aca sandboxgroup regions, aca 1.0.0-preview.5; also https://sandboxes.azure.com/docs/sandboxes/regions"
+  }
+ },
+ "regions_in_both": {
+  "count": 21,
+  "only_aca": [
+   "East Asia",
+   "Mexico Central",
+   "North Europe",
+   "West US 2"
+  ]
+ },
+ "bill_of_22_december_usd": {
+  "what": "Azure Cost Management, actual cost of the resource group of the first run on 22 December 2026 (UTC), read on 23 December; it includes every function check of that day, not only the timed runs",
+  "hosted_agent_compute": 1.07,
+  "aca_sandbox_compute": 0.97,
+  "registry_and_image_builds": 0.08,
+  "log_analytics": 0.08,
+  "total": 2.2
+ },
+ "registry_basic_usd_per_day": {
+  "value": 0.1666,
+  "source": "Azure Retail Prices API",
+  "url": "https://learn.microsoft.com/en-us/rest/api/cost-management/retail-prices/azure-retail-prices"
+ }
+}

@@ -1,0 +1,23 @@
+{
+ "unit": "seconds, from the start to the end of each script, 23 December 2026",
+ "second_run": {
+  "setup_first_start": {
+   "both_images_built_after": 281,
+   "image_builds": 146,
+   "note": "this start ended with an error of the script, which was corrected; the second start reused what existed"
+  },
+  "setup_second_start": 213,
+  "operations": 62,
+  "speed_full": 720,
+  "speed_short_form": 241,
+  "interruptions": 356,
+  "interruptions_crash_only": 106
+ },
+ "check_of_the_steps": {
+  "virtual_environment_and_packages": 104.8,
+  "offline_tests": 1.7,
+  "setup": 505,
+  "image_builds": 236,
+  "operations": 69
+ }
+}

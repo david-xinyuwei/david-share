@@ -1,0 +1,4 @@
+azure-ai-projects==2.12.1
+azure-containerapps-sandbox==1.0.0b3
+azure-identity==1.27.1
+matplotlib==3.11.1

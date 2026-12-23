@@ -1,0 +1,170 @@
+{"op": "new instance to first answer", "side": "aca", "i": -1, "ms": 2490.4, "ok": true, "at": "23:30:50", "memory": 1, "file": 1, "tries": 1}
+{"op": "stop", "side": "aca", "i": -1, "ms": 4906.8, "ok": true, "at": "23:30:55"}
+{"op": "stopped, a request wakes it", "side": "aca", "i": -1, "ms": 1680.3, "ok": true, "at": "23:30:57", "memory": 2, "file": 2, "tries": 1}
+{"op": "stopped, start by API then ask", "side": "aca", "i": -1, "ms": 1705.5, "ok": true, "at": "23:31:09", "memory": 3, "file": 3, "tries": 1}
+{"op": "delete", "side": "aca", "i": -1, "ms": 1824.9, "ok": true, "at": "23:31:11"}
+{"op": "new instance to first answer", "side": "hosted", "i": -1, "ms": 2673.9, "ok": true, "at": "23:31:14", "memory": 1, "file": 1, "service": {"platform-preprocessing-ms": 799, "response-begin-ms": 2659, "container-response-ms": 69, "infra-setup-ms": 942, "container-readiness-ms": 849}}
+{"op": "stop", "side": "hosted", "i": -1, "ms": 1191.9, "ok": true, "at": "23:31:15"}
+{"op": "stopped, a request wakes it", "side": "hosted", "i": -1, "ms": 2141.8, "ok": true, "at": "23:31:17", "memory": 1, "file": 2, "service": {"platform-preprocessing-ms": 147, "container-response-ms": 45, "response-begin-ms": 2128, "infra-setup-ms": 1092, "container-readiness-ms": 844}}
+{"op": "stopped, start by API then ask", "side": "hosted", "i": -1, "ms": 2183.8, "ok": true, "at": "23:31:21", "memory": 1, "file": 3, "service": {"platform-preprocessing-ms": 90, "container-response-ms": 79, "response-begin-ms": 169}}
+{"op": "delete", "side": "hosted", "i": -1, "ms": 1321.2, "ok": true, "at": "23:31:22"}
+{"op": "new instance to first answer, memory snapshot", "side": "aca", "i": -1, "ms": 546.7, "ok": true, "at": "23:31:23", "memory": 1, "file": 1, "tries": 1}
+{"op": "delete", "side": "aca", "i": -1, "ms": 1204.8, "ok": true, "at": "23:31:24"}
+{"op": "new instance to first answer, memory snapshot", "side": "hosted", "i": -1, "ms": 1267.8, "ok": true, "at": "23:31:25", "memory": 1, "file": 1, "service": {"platform-preprocessing-ms": 671, "response-begin-ms": 1255, "container-response-ms": 14, "infra-setup-ms": 505, "container-readiness-ms": 65}}
+{"op": "delete", "side": "hosted", "i": -1, "ms": 1147.3, "ok": true, "at": "23:31:26"}
+{"op": "new instance to first answer", "side": "hosted", "i": 0, "ms": 2001.8, "ok": true, "at": "23:31:28", "memory": 1, "file": 1, "service": {"platform-preprocessing-ms": 96, "response-begin-ms": 1987, "container-response-ms": 60, "infra-setup-ms": 975, "container-readiness-ms": 856}}
+{"op": "stop", "side": "hosted", "i": 0, "ms": 1064.4, "ok": true, "at": "23:31:29"}
+{"op": "stopped, a request wakes it", "side": "hosted", "i": 0, "ms": 2024.9, "ok": true, "at": "23:31:31", "memory": 1, "file": 2, "service": {"platform-preprocessing-ms": 122, "container-response-ms": 48, "response-begin-ms": 2012, "infra-setup-ms": 999, "container-readiness-ms": 843}}
+{"op": "stopped, start by API then ask", "side": "hosted", "i": 0, "ms": 2277.0, "ok": true, "at": "23:31:35", "memory": 1, "file": 3, "service": {"platform-preprocessing-ms": 83, "container-response-ms": 107, "response-begin-ms": 190}}
+{"op": "delete", "side": "hosted", "i": 0, "ms": 1193.7, "ok": true, "at": "23:31:36"}
+{"op": "new instance to first answer", "side": "aca", "i": 0, "ms": 1760.1, "ok": true, "at": "23:31:38", "memory": 1, "file": 1, "tries": 1}
+{"op": "stop", "side": "aca", "i": 0, "ms": 2914.6, "ok": true, "at": "23:31:41"}
+{"op": "stopped, a request wakes it", "side": "aca", "i": 0, "ms": 412.3, "ok": true, "at": "23:31:41", "memory": 2, "file": 2, "tries": 1}
+{"op": "stopped, start by API then ask", "side": "aca", "i": 0, "ms": 530.8, "ok": true, "at": "23:31:45", "memory": 3, "file": 3, "tries": 1}
+{"op": "delete", "side": "aca", "i": 0, "ms": 1214.9, "ok": true, "at": "23:31:47"}
+{"op": "new instance to first answer, memory snapshot", "side": "hosted", "i": 0, "ms": 773.4, "ok": true, "at": "23:31:47", "memory": 1, "file": 1, "service": {"platform-preprocessing-ms": 110, "response-begin-ms": 760, "container-response-ms": 15, "infra-setup-ms": 569, "container-readiness-ms": 66}}
+{"op": "delete", "side": "hosted", "i": 0, "ms": 1072.2, "ok": true, "at": "23:31:48"}
+{"op": "new instance to first answer, memory snapshot", "side": "aca", "i": 0, "ms": 428.6, "ok": true, "at": "23:31:49", "memory": 1, "file": 1, "tries": 1}
+{"op": "delete", "side": "aca", "i": 0, "ms": 1363.7, "ok": true, "at": "23:31:50"}
+{"op": "new instance to first answer", "side": "aca", "i": 1, "ms": 1738.0, "ok": true, "at": "23:31:52", "memory": 1, "file": 1, "tries": 1}
+{"op": "stop", "side": "aca", "i": 1, "ms": 2592.7, "ok": true, "at": "23:31:55"}
+{"op": "stopped, a request wakes it", "side": "aca", "i": 1, "ms": 437.5, "ok": true, "at": "23:31:55", "memory": 2, "file": 2, "tries": 1}
+{"op": "stopped, start by API then ask", "side": "aca", "i": 1, "ms": 304.5, "ok": true, "at": "23:31:58", "memory": 3, "file": 3, "tries": 1}
+{"op": "delete", "side": "aca", "i": 1, "ms": 1149.6, "ok": true, "at": "23:31:59"}
+{"op": "new instance to first answer", "side": "hosted", "i": 1, "ms": 1923.9, "ok": true, "at": "23:32:01", "memory": 1, "file": 1, "service": {"platform-preprocessing-ms": 91, "response-begin-ms": 1909, "container-response-ms": 64, "infra-setup-ms": 897, "container-readiness-ms": 857}}
+{"op": "stop", "side": "hosted", "i": 1, "ms": 1136.5, "ok": true, "at": "23:32:03"}
+{"op": "stopped, a request wakes it", "side": "hosted", "i": 1, "ms": 2367.0, "ok": true, "at": "23:32:05", "memory": 1, "file": 2, "service": {"platform-preprocessing-ms": 152, "container-response-ms": 205, "response-begin-ms": 2349, "infra-setup-ms": 1179, "container-readiness-ms": 813}}
+{"op": "stopped, start by API then ask", "side": "hosted", "i": 1, "ms": 2061.4, "ok": true, "at": "23:32:08", "memory": 1, "file": 3, "service": {"platform-preprocessing-ms": 88, "container-response-ms": 58, "response-begin-ms": 146}}
+{"op": "delete", "side": "hosted", "i": 1, "ms": 1314.1, "ok": true, "at": "23:32:09"}
+{"op": "new instance to first answer, memory snapshot", "side": "aca", "i": 1, "ms": 490.4, "ok": true, "at": "23:32:10", "memory": 1, "file": 1, "tries": 1}
+{"op": "delete", "side": "aca", "i": 1, "ms": 1612.2, "ok": true, "at": "23:32:11"}
+{"op": "new instance to first answer, memory snapshot", "side": "hosted", "i": 1, "ms": 1651.6, "ok": true, "at": "23:32:13", "memory": 1, "file": 1, "service": {"platform-preprocessing-ms": 111, "response-begin-ms": 1634, "container-response-ms": 33, "infra-setup-ms": 1414, "container-readiness-ms": 76}}
+{"op": "delete", "side": "hosted", "i": 1, "ms": 1564.9, "ok": true, "at": "23:32:15"}
+{"op": "new instance to first answer", "side": "hosted", "i": 2, "ms": 1982.1, "ok": true, "at": "23:32:17", "memory": 1, "file": 1, "service": {"platform-preprocessing-ms": 82, "response-begin-ms": 1969, "container-response-ms": 48, "infra-setup-ms": 978, "container-readiness-ms": 861}}
+{"op": "stop", "side": "hosted", "i": 2, "ms": 1240.5, "ok": true, "at": "23:32:18"}
+{"op": "stopped, a request wakes it", "side": "hosted", "i": 2, "ms": 3230.6, "ok": true, "at": "23:32:21", "memory": 1, "file": 2, "service": {"platform-preprocessing-ms": 131, "container-response-ms": 64, "response-begin-ms": 3215, "infra-setup-ms": 1605, "container-readiness-ms": 1415}}
+{"op": "stopped, start by API then ask", "side": "hosted", "i": 2, "ms": 2053.1, "ok": true, "at": "23:32:25", "memory": 1, "file": 3, "service": {"platform-preprocessing-ms": 97, "container-response-ms": 56, "response-begin-ms": 153}}
+{"op": "delete", "side": "hosted", "i": 2, "ms": 1133.1, "ok": true, "at": "23:32:26"}
+{"op": "new instance to first answer", "side": "aca", "i": 2, "ms": 1704.0, "ok": true, "at": "23:32:27", "memory": 1, "file": 1, "tries": 1}
+{"op": "stop", "side": "aca", "i": 2, "ms": 2857.2, "ok": true, "at": "23:32:30"}
+{"op": "stopped, a request wakes it", "side": "aca", "i": 2, "ms": 366.2, "ok": true, "at": "23:32:31", "memory": 2, "file": 2, "tries": 1}
+{"op": "stopped, start by API then ask", "side": "aca", "i": 2, "ms": 499.9, "ok": true, "at": "23:32:34", "memory": 3, "file": 3, "tries": 1}
+{"op": "delete", "side": "aca", "i": 2, "ms": 1438.4, "ok": true, "at": "23:32:36"}
+{"op": "new instance to first answer, memory snapshot", "side": "hosted", "i": 2, "ms": 816.1, "ok": true, "at": "23:32:37", "memory": 1, "file": 1, "service": {"platform-preprocessing-ms": 79, "response-begin-ms": 803, "container-response-ms": 47, "infra-setup-ms": 560, "container-readiness-ms": 117}}
+{"op": "delete", "side": "hosted", "i": 2, "ms": 1054.3, "ok": true, "at": "23:32:38"}
+{"op": "new instance to first answer, memory snapshot", "side": "aca", "i": 2, "ms": 1020.3, "ok": true, "at": "23:32:39", "memory": 1, "file": 1, "tries": 1}
+{"op": "delete", "side": "aca", "i": 2, "ms": 1223.7, "ok": true, "at": "23:32:40"}
+{"op": "new instance to first answer", "side": "aca", "i": 3, "ms": 1698.8, "ok": true, "at": "23:32:42", "memory": 1, "file": 1, "tries": 1}
+{"op": "stop", "side": "aca", "i": 3, "ms": 2766.0, "ok": true, "at": "23:32:45"}
+{"op": "stopped, a request wakes it", "side": "aca", "i": 3, "ms": 382.6, "ok": true, "at": "23:32:45", "memory": 2, "file": 2, "tries": 1}
+{"op": "stopped, start by API then ask", "side": "aca", "i": 3, "ms": 305.6, "ok": true, "at": "23:32:48", "memory": 3, "file": 3, "tries": 1}
+{"op": "delete", "side": "aca", "i": 3, "ms": 1209.5, "ok": true, "at": "23:32:49"}
+{"op": "new instance to first answer", "side": "hosted", "i": 3, "ms": 2132.5, "ok": true, "at": "23:32:51", "memory": 1, "file": 1, "service": {"platform-preprocessing-ms": 255, "response-begin-ms": 2118, "container-response-ms": 47, "infra-setup-ms": 1014, "container-readiness-ms": 802}}
+{"op": "stop", "side": "hosted", "i": 3, "ms": 1322.8, "ok": true, "at": "23:32:53"}
+{"op": "stopped, a request wakes it", "side": "hosted", "i": 3, "ms": 2123.3, "ok": true, "at": "23:32:55", "memory": 1, "file": 2, "service": {"platform-preprocessing-ms": 144, "container-response-ms": 65, "response-begin-ms": 2108, "infra-setup-ms": 1056, "container-readiness-ms": 843}}
+{"op": "stopped, start by API then ask", "side": "hosted", "i": 3, "ms": 2447.7, "ok": true, "at": "23:32:58", "memory": 1, "file": 3, "service": {"platform-preprocessing-ms": 91, "container-response-ms": 43, "response-begin-ms": 134}}
+{"op": "delete", "side": "hosted", "i": 3, "ms": 1441.4, "ok": true, "at": "23:33:00"}
+{"op": "new instance to first answer, memory snapshot", "side": "aca", "i": 3, "ms": 613.3, "ok": true, "at": "23:33:01", "memory": 1, "file": 1, "tries": 1}
+{"op": "delete", "side": "aca", "i": 3, "ms": 3201.5, "ok": true, "at": "23:33:04"}
+{"op": "new instance to first answer, memory snapshot", "side": "hosted", "i": 3, "ms": 673.6, "ok": true, "at": "23:33:05", "memory": 1, "file": 1, "service": {"platform-preprocessing-ms": 86, "response-begin-ms": 661, "container-response-ms": 27, "infra-setup-ms": 468, "container-readiness-ms": 80}}
+{"op": "delete", "side": "hosted", "i": 3, "ms": 2332.7, "ok": true, "at": "23:33:07"}
+{"op": "new instance to first answer", "side": "hosted", "i": 4, "ms": 2443.8, "ok": true, "at": "23:33:09", "memory": 1, "file": 1, "service": {"platform-preprocessing-ms": 103, "response-begin-ms": 2430, "container-response-ms": 74, "infra-setup-ms": 1182, "container-readiness-ms": 1071}}
+{"op": "stop", "side": "hosted", "i": 4, "ms": 2770.2, "ok": true, "at": "23:33:12"}
+{"op": "stopped, a request wakes it", "side": "hosted", "i": 4, "ms": 2074.9, "ok": true, "at": "23:33:14", "memory": 1, "file": 2, "service": {"platform-preprocessing-ms": 138, "container-response-ms": 40, "response-begin-ms": 2061, "infra-setup-ms": 1057, "container-readiness-ms": 826}}
+{"op": "stopped, start by API then ask", "side": "hosted", "i": 4, "ms": 2093.7, "ok": true, "at": "23:33:18", "memory": 1, "file": 3, "service": {"platform-preprocessing-ms": 92, "container-response-ms": 50, "response-begin-ms": 142}}
+{"op": "delete", "side": "hosted", "i": 4, "ms": 1254.1, "ok": true, "at": "23:33:19"}
+{"op": "new instance to first answer", "side": "aca", "i": 4, "ms": 1693.8, "ok": true, "at": "23:33:21", "memory": 1, "file": 1, "tries": 1}
+{"op": "stop", "side": "aca", "i": 4, "ms": 4246.0, "ok": true, "at": "23:33:25"}
+{"op": "stopped, a request wakes it", "side": "aca", "i": 4, "ms": 738.1, "ok": true, "at": "23:33:26", "memory": 2, "file": 2, "tries": 1}
+{"op": "stopped, start by API then ask", "side": "aca", "i": 4, "ms": 2026.0, "ok": true, "at": "23:33:31", "memory": 3, "file": 3, "tries": 1}
+{"op": "delete", "side": "aca", "i": 4, "ms": 2236.6, "ok": true, "at": "23:33:34"}
+{"op": "new instance to first answer, memory snapshot", "side": "hosted", "i": 4, "ms": 683.0, "ok": true, "at": "23:33:34", "memory": 1, "file": 1, "service": {"platform-preprocessing-ms": 89, "response-begin-ms": 670, "container-response-ms": 31, "infra-setup-ms": 476, "container-readiness-ms": 74}}
+{"op": "delete", "side": "hosted", "i": 4, "ms": 1576.3, "ok": true, "at": "23:33:36"}
+{"op": "new instance to first answer, memory snapshot", "side": "aca", "i": 4, "ms": 463.2, "ok": true, "at": "23:33:37", "memory": 1, "file": 1, "tries": 1}
+{"op": "delete", "side": "aca", "i": 4, "ms": 1009.0, "ok": true, "at": "23:33:38"}
+{"op": "run a command (echo)", "side": "hosted", "i": 0, "ms": 387.7, "ok": true, "at": "23:33:45"}
+{"op": "run a command (echo)", "side": "aca", "i": 0, "ms": 43.6, "ok": true, "at": "23:33:45"}
+{"op": "request to the application, Entra token checked", "side": "hosted", "i": 0, "ms": 141.6, "ok": true, "at": "23:33:45", "memory": 2, "file": 2, "service": {"platform-preprocessing-ms": 84, "container-response-ms": 42, "response-begin-ms": 126}}
+{"op": "request to the application, Entra token checked", "side": "aca", "i": 0, "ms": 7.4, "ok": true, "at": "23:33:45", "memory": 2, "file": 2, "tries": 1}
+{"op": "run a command (echo)", "side": "aca", "i": 1, "ms": 38.2, "ok": true, "at": "23:33:45"}
+{"op": "run a command (echo)", "side": "hosted", "i": 1, "ms": 312.2, "ok": true, "at": "23:33:45"}
+{"op": "request to the application, Entra token checked", "side": "aca", "i": 1, "ms": 7.4, "ok": true, "at": "23:33:45", "memory": 3, "file": 3, "tries": 1}
+{"op": "request to the application, Entra token checked", "side": "hosted", "i": 1, "ms": 140.7, "ok": true, "at": "23:33:45", "memory": 3, "file": 3, "service": {"platform-preprocessing-ms": 80, "container-response-ms": 47, "response-begin-ms": 127}}
+{"op": "run a command (echo)", "side": "hosted", "i": 2, "ms": 300.7, "ok": true, "at": "23:33:46"}
+{"op": "run a command (echo)", "side": "aca", "i": 2, "ms": 53.9, "ok": true, "at": "23:33:46"}
+{"op": "request to the application, Entra token checked", "side": "hosted", "i": 2, "ms": 129.8, "ok": true, "at": "23:33:46", "memory": 4, "file": 4, "service": {"platform-preprocessing-ms": 84, "container-response-ms": 31, "response-begin-ms": 115}}
+{"op": "request to the application, Entra token checked", "side": "aca", "i": 2, "ms": 6.6, "ok": true, "at": "23:33:46", "memory": 4, "file": 4, "tries": 1}
+{"op": "run a command (echo)", "side": "aca", "i": 3, "ms": 43.3, "ok": true, "at": "23:33:46"}
+{"op": "run a command (echo)", "side": "hosted", "i": 3, "ms": 285.2, "ok": true, "at": "23:33:46"}
+{"op": "request to the application, Entra token checked", "side": "aca", "i": 3, "ms": 6.3, "ok": true, "at": "23:33:46", "memory": 5, "file": 5, "tries": 1}
+{"op": "request to the application, Entra token checked", "side": "hosted", "i": 3, "ms": 103.9, "ok": true, "at": "23:33:46", "memory": 5, "file": 5, "service": {"platform-preprocessing-ms": 81, "container-response-ms": 9, "response-begin-ms": 90}}
+{"op": "run a command (echo)", "side": "hosted", "i": 4, "ms": 329.8, "ok": true, "at": "23:33:47"}
+{"op": "run a command (echo)", "side": "aca", "i": 4, "ms": 30.0, "ok": true, "at": "23:33:47"}
+{"op": "request to the application, Entra token checked", "side": "hosted", "i": 4, "ms": 133.7, "ok": true, "at": "23:33:47", "memory": 6, "file": 6, "service": {"platform-preprocessing-ms": 82, "container-response-ms": 38, "response-begin-ms": 120}}
+{"op": "request to the application, Entra token checked", "side": "aca", "i": 4, "ms": 6.3, "ok": true, "at": "23:33:47", "memory": 6, "file": 6, "tries": 1}
+{"op": "run a command (echo)", "side": "aca", "i": 5, "ms": 35.6, "ok": true, "at": "23:33:47"}
+{"op": "run a command (echo)", "side": "hosted", "i": 5, "ms": 301.7, "ok": true, "at": "23:33:47"}
+{"op": "request to the application, Entra token checked", "side": "aca", "i": 5, "ms": 6.6, "ok": true, "at": "23:33:47", "memory": 7, "file": 7, "tries": 1}
+{"op": "request to the application, Entra token checked", "side": "hosted", "i": 5, "ms": 124.8, "ok": true, "at": "23:33:47", "memory": 7, "file": 7, "service": {"platform-preprocessing-ms": 87, "container-response-ms": 24, "response-begin-ms": 111}}
+{"op": "run a command (echo)", "side": "hosted", "i": 6, "ms": 277.1, "ok": true, "at": "23:33:48"}
+{"op": "run a command (echo)", "side": "aca", "i": 6, "ms": 36.9, "ok": true, "at": "23:33:48"}
+{"op": "request to the application, Entra token checked", "side": "hosted", "i": 6, "ms": 133.7, "ok": true, "at": "23:33:48", "memory": 8, "file": 8, "service": {"platform-preprocessing-ms": 83, "container-response-ms": 38, "response-begin-ms": 121}}
+{"op": "request to the application, Entra token checked", "side": "aca", "i": 6, "ms": 7.3, "ok": true, "at": "23:33:48", "memory": 8, "file": 8, "tries": 1}
+{"op": "run a command (echo)", "side": "aca", "i": 7, "ms": 31.4, "ok": true, "at": "23:33:48"}
+{"op": "run a command (echo)", "side": "hosted", "i": 7, "ms": 301.1, "ok": true, "at": "23:33:48"}
+{"op": "request to the application, Entra token checked", "side": "aca", "i": 7, "ms": 7.6, "ok": true, "at": "23:33:48", "memory": 9, "file": 9, "tries": 1}
+{"op": "request to the application, Entra token checked", "side": "hosted", "i": 7, "ms": 93.2, "ok": true, "at": "23:33:48", "memory": 9, "file": 9, "service": {"platform-preprocessing-ms": 71, "container-response-ms": 9, "response-begin-ms": 80}}
+{"op": "run a command (echo)", "side": "hosted", "i": 8, "ms": 315.5, "ok": true, "at": "23:33:49"}
+{"op": "run a command (echo)", "side": "aca", "i": 8, "ms": 34.1, "ok": true, "at": "23:33:49"}
+{"op": "request to the application, Entra token checked", "side": "hosted", "i": 8, "ms": 100.0, "ok": true, "at": "23:33:49", "memory": 10, "file": 10, "service": {"platform-preprocessing-ms": 77, "container-response-ms": 10, "response-begin-ms": 87}}
+{"op": "request to the application, Entra token checked", "side": "aca", "i": 8, "ms": 6.4, "ok": true, "at": "23:33:49", "memory": 10, "file": 10, "tries": 1}
+{"op": "run a command (echo)", "side": "aca", "i": 9, "ms": 31.9, "ok": true, "at": "23:33:49"}
+{"op": "run a command (echo)", "side": "hosted", "i": 9, "ms": 378.0, "ok": true, "at": "23:33:49"}
+{"op": "request to the application, Entra token checked", "side": "aca", "i": 9, "ms": 6.9, "ok": true, "at": "23:33:49", "memory": 11, "file": 11, "tries": 1}
+{"op": "request to the application, Entra token checked", "side": "hosted", "i": 9, "ms": 94.5, "ok": true, "at": "23:33:49", "memory": 11, "file": 11, "service": {"platform-preprocessing-ms": 72, "container-response-ms": 9, "response-begin-ms": 81}}
+{"op": "read the state", "side": "hosted", "i": 0, "ms": 105.0, "ok": true, "at": "23:33:49"}
+{"op": "read the state", "side": "aca", "i": 0, "ms": 18.7, "ok": true, "at": "23:33:49"}
+{"op": "list instances", "side": "hosted", "i": 0, "ms": 127.4, "ok": true, "at": "23:33:49"}
+{"op": "list instances", "side": "aca", "i": 0, "ms": 21.5, "ok": true, "at": "23:33:49"}
+{"op": "read the state", "side": "aca", "i": 1, "ms": 9.1, "ok": true, "at": "23:33:49"}
+{"op": "read the state", "side": "hosted", "i": 1, "ms": 56.5, "ok": true, "at": "23:33:50"}
+{"op": "list instances", "side": "aca", "i": 1, "ms": 16.1, "ok": true, "at": "23:33:50"}
+{"op": "list instances", "side": "hosted", "i": 1, "ms": 50.8, "ok": true, "at": "23:33:50"}
+{"op": "read the state", "side": "hosted", "i": 2, "ms": 61.3, "ok": true, "at": "23:33:50"}
+{"op": "read the state", "side": "aca", "i": 2, "ms": 13.4, "ok": true, "at": "23:33:50"}
+{"op": "list instances", "side": "hosted", "i": 2, "ms": 72.2, "ok": true, "at": "23:33:50"}
+{"op": "list instances", "side": "aca", "i": 2, "ms": 14.0, "ok": true, "at": "23:33:50"}
+{"op": "read the state", "side": "aca", "i": 3, "ms": 9.2, "ok": true, "at": "23:33:50"}
+{"op": "read the state", "side": "hosted", "i": 3, "ms": 60.1, "ok": true, "at": "23:33:50"}
+{"op": "list instances", "side": "aca", "i": 3, "ms": 13.0, "ok": true, "at": "23:33:50"}
+{"op": "list instances", "side": "hosted", "i": 3, "ms": 48.5, "ok": true, "at": "23:33:50"}
+{"op": "read the state", "side": "hosted", "i": 4, "ms": 59.5, "ok": true, "at": "23:33:50"}
+{"op": "read the state", "side": "aca", "i": 4, "ms": 10.4, "ok": true, "at": "23:33:50"}
+{"op": "list instances", "side": "hosted", "i": 4, "ms": 64.3, "ok": true, "at": "23:33:50"}
+{"op": "list instances", "side": "aca", "i": 4, "ms": 12.4, "ok": true, "at": "23:33:50"}
+{"op": "upload 1 MB", "side": "hosted", "i": 0, "ms": 367.3, "ok": true, "at": "23:33:50"}
+{"op": "upload 1 MB", "side": "aca", "i": 0, "ms": 95.0, "ok": true, "at": "23:33:51"}
+{"op": "download 1 MB", "side": "hosted", "i": 0, "ms": 322.2, "ok": true, "at": "23:33:51", "bytes": 1000000}
+{"op": "download 1 MB", "side": "aca", "i": 0, "ms": 44.7, "ok": true, "at": "23:33:51", "bytes": 1000000}
+{"op": "upload 1 MB", "side": "aca", "i": 1, "ms": 76.9, "ok": true, "at": "23:33:51"}
+{"op": "upload 1 MB", "side": "hosted", "i": 1, "ms": 263.4, "ok": true, "at": "23:33:51"}
+{"op": "download 1 MB", "side": "aca", "i": 1, "ms": 37.3, "ok": true, "at": "23:33:51", "bytes": 1000000}
+{"op": "download 1 MB", "side": "hosted", "i": 1, "ms": 282.9, "ok": true, "at": "23:33:52", "bytes": 1000000}
+{"op": "upload 10 MB", "side": "hosted", "i": 0, "ms": 401.4, "ok": true, "at": "23:33:52"}
+{"op": "upload 10 MB", "side": "aca", "i": 0, "ms": 323.4, "ok": true, "at": "23:33:52"}
+{"op": "download 10 MB", "side": "hosted", "i": 0, "ms": 697.8, "ok": true, "at": "23:33:53", "bytes": 10000000}
+{"op": "download 10 MB", "side": "aca", "i": 0, "ms": 166.7, "ok": true, "at": "23:33:53", "bytes": 10000000}
+{"op": "upload 10 MB", "side": "aca", "i": 1, "ms": 174.4, "ok": true, "at": "23:33:53"}
+{"op": "upload 10 MB", "side": "hosted", "i": 1, "ms": 418.3, "ok": true, "at": "23:33:54"}
+{"op": "download 10 MB", "side": "aca", "i": 1, "ms": 119.2, "ok": true, "at": "23:33:54", "bytes": 10000000}
+{"op": "download 10 MB", "side": "hosted", "i": 1, "ms": 780.3, "ok": true, "at": "23:33:55", "bytes": 10000000}
+{"op": "upload 45 MB", "side": "hosted", "i": 0, "ms": 1106.3, "ok": true, "at": "23:33:56"}
+{"op": "upload 45 MB", "side": "aca", "i": 0, "ms": 1950.5, "ok": true, "at": "23:33:58"}
+{"op": "download 45 MB", "side": "hosted", "i": 0, "ms": 2046.9, "ok": true, "at": "23:34:00", "bytes": 45000000}
+{"op": "download 45 MB", "side": "aca", "i": 0, "ms": 662.8, "ok": true, "at": "23:34:01", "bytes": 45000000}
+{"op": "upload 45 MB", "side": "aca", "i": 1, "ms": 1294.6, "ok": true, "at": "23:34:02"}
+{"op": "upload 45 MB", "side": "hosted", "i": 1, "ms": 946.5, "ok": true, "at": "23:34:03"}
+{"op": "download 45 MB", "side": "aca", "i": 1, "ms": 601.8, "ok": true, "at": "23:34:03", "bytes": 45000000}
+{"op": "download 45 MB", "side": "hosted", "i": 1, "ms": 2564.2, "ok": true, "at": "23:34:06", "bytes": 45000000}
+{"op": "10 new instances at once, until all answer", "side": "hosted", "i": 0, "ms": 2648.8, "ok": true, "at": "23:34:12", "each": [2443.0, 2398.5, 2644.1, 2379.3, 2293.7, 2429.1, 2503.3, 2443.9, 2430.0, 2607.3], "refused_429": 0}
+{"op": "10 new instances at once, until all answer", "side": "aca", "i": 0, "ms": 10324.9, "ok": true, "at": "23:34:25", "each": [2061.4, 2372.5, 1910.1, 1956.8, 2342.0, 1940.7, 1945.4, 10289.0, 3227.4, 1898.8], "refused_429": 0}

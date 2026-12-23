@@ -1,0 +1,178 @@
+[
+ {
+  "file": "images/burst-en.png",
+  "kind": "chart drawn from this repository's records",
+  "how": "python scripts/build_results.py from results/raw",
+  "why_not_official": "It draws this test's own measurements.",
+  "size": [
+   1950,
+   840
+  ],
+  "sha256": "5ac92342a5e8b6a7b516a6d84b507ade210fe9fb1a719e775a0d42bd855a4c27"
+ },
+ {
+  "file": "images/burst-zh.png",
+  "kind": "chart drawn from this repository's records",
+  "how": "python scripts/build_results.py from results/raw",
+  "why_not_official": "It draws this test's own measurements.",
+  "size": [
+   1950,
+   840
+  ],
+  "sha256": "7a3c1d291c965aff355db59feff88d6c1626e7f77fe0b859e86c41c91f203bbe"
+ },
+ {
+  "file": "images/official-aca-docs-anatomy.png",
+  "kind": "official figure, whole",
+  "source": "Azure Container Apps Sandboxes documentation, home page, 'Anatomy of a sandbox'",
+  "url": "https://sandboxes.azure.com/docs/sandboxes/",
+  "how": "screenshot of the page's inline SVG by headless Microsoft Edge at 2x on 2026-12-23; 3 px gray frame added",
+  "size": [
+   2042,
+   1170
+  ],
+  "sha256": "73ae6ff24c0413b7bf854c36059e267da9271a01072a5282c09423d9d62ec3f0"
+ },
+ {
+  "file": "images/official-ignite-brk448-s08.png",
+  "kind": "official slide, whole",
+  "source": "Microsoft Ignite 2026 BRK448, public deck, slide 8",
+  "url": "https://ignite.microsoft.com/en-US/sessions/BRK448",
+  "deck_url": "https://medius.microsoft.com/video/asset/PPT/d8734a1a-bcf5-4871-ab79-ddfed898b641",
+  "how": "PowerPoint export of the public deck, 1920 px wide",
+  "size": [
+   1920,
+   1080
+  ],
+  "sha256": "7cc6546e0b98fa016507dfc8108b10c0614d4a17b9a4b03d6f8d2c441fba032e"
+ },
+ {
+  "file": "images/official-ignite-brk448-s09.png",
+  "kind": "official slide, whole",
+  "source": "Microsoft Ignite 2026 BRK448, 'Run secure agent loops in production with isolated sandboxes at scale', public deck, slide 9",
+  "url": "https://ignite.microsoft.com/en-US/sessions/BRK448",
+  "deck_url": "https://medius.microsoft.com/video/asset/PPT/d8734a1a-bcf5-4871-ab79-ddfed898b641",
+  "how": "PowerPoint export of the public deck, 1920 px wide",
+  "size": [
+   1920,
+   1080
+  ],
+  "sha256": "eee02f67b62023d6ee1d811da4b36fe4cab5e76f951f287a0757ab4ff0941e63"
+ },
+ {
+  "file": "images/official-learn-hosted-agent-architecture.png",
+  "kind": "official figure, whole",
+  "source": "Microsoft Learn, 'Hosted agents in Foundry Agent Service', section 'How it works'",
+  "url": "https://learn.microsoft.com/en-us/azure/foundry/agents/concepts/hosted-agents#how-it-works",
+  "how": "the page's SVG rendered by headless Microsoft Edge at 2x on 2026-12-23; 3 px gray frame added",
+  "size": [
+   1606,
+   1646
+  ],
+  "sha256": "78a8f859be7f974d6d706d33087b533ba3e104f33250c80a6a66f2592c417da9"
+ },
+ {
+  "file": "images/portal-aca-one-sandbox.png",
+  "kind": "product screenshot of this test",
+  "source": "Azure Container Apps Sandboxes portal, page of one sandbox: terminal, outbound requests, CPU and memory, 2026-12-22 21:13 +08:00",
+  "how": "cropped to the part of the page that shows the point; 2 areas with instance or session IDs covered in gray; red frames, where present, added by the author",
+  "shows": "what the portal offers on that page on that day; it proves no timing",
+  "size": [
+   1937,
+   1266
+  ],
+  "sha256": "05f394ebdcae23a1fb9f4009f4f2306728d461a164b689f135fac7953ca8ea13"
+ },
+ {
+  "file": "images/portal-aca-sandbox-list.png",
+  "kind": "product screenshot of this test",
+  "source": "Azure Container Apps Sandboxes portal, list of the sandboxes of the test group, 2026-12-22 21:13 +08:00",
+  "how": "cropped to the part of the page that shows the point; 13 areas with instance or session IDs covered in gray; red frames, where present, added by the author",
+  "shows": "what the portal offers on that page on that day; it proves no timing",
+  "size": [
+   2053,
+   893
+  ],
+  "sha256": "d9195dad50c87f62a15de63c6f1830677036e58d6d756016ae2852838cf625c0"
+ },
+ {
+  "file": "images/portal-foundry-session-view.png",
+  "kind": "product screenshot of this test",
+  "source": "Microsoft Foundry portal, Traces, Session view of one agent, 2026-12-23 00:48 +08:00",
+  "how": "cropped to the part of the page that shows the point; 3 areas with instance or session IDs covered in gray; red frames, where present, added by the author",
+  "shows": "what the portal offers on that page on that day; it proves no timing",
+  "size": [
+   2061,
+   913
+  ],
+  "sha256": "8baf45de66a7b2172239854f140b4af2267485fdd14b1dd92730fb248acd78b4"
+ },
+ {
+  "file": "images/portal-foundry-terminal-http-400.png",
+  "kind": "product screenshot of this test",
+  "source": "Microsoft Foundry portal, terminal of a session whose agent version has no exec opt-in, 2026-12-22 21:41 +08:00",
+  "how": "cropped to the part of the page that shows the point; 1 areas with instance or session IDs covered in gray; red frames, where present, added by the author",
+  "shows": "what the portal offers on that page on that day; it proves no timing",
+  "size": [
+   1549,
+   672
+  ],
+  "sha256": "5e272de7b21624f0aec1b347a4457dbdaf76fd386443be9a4803669db47d1b48"
+ },
+ {
+  "file": "images/portal-foundry-traces.png",
+  "kind": "product screenshot of this test",
+  "source": "Microsoft Foundry portal, Traces of one agent, 2026-12-22 21:36 +08:00",
+  "how": "cropped to the part of the page that shows the point; 0 areas with instance or session IDs covered in gray; red frames, where present, added by the author",
+  "shows": "what the portal offers on that page on that day; it proves no timing",
+  "size": [
+   2074,
+   1157
+  ],
+  "sha256": "868c984610cb11a5e95063ed38875d3ab44c34cdef21c81e95a553eab6ae91c2"
+ },
+ {
+  "file": "images/speed-en.png",
+  "kind": "chart drawn from this repository's records",
+  "how": "python scripts/build_results.py from results/raw",
+  "why_not_official": "It draws this test's own measurements.",
+  "size": [
+   1950,
+   810
+  ],
+  "sha256": "b0883bbe97396f871910f037b48d8e24a85e5ec3c5fc4be1bfb9216987525b6d"
+ },
+ {
+  "file": "images/speed-zh.png",
+  "kind": "chart drawn from this repository's records",
+  "how": "python scripts/build_results.py from results/raw",
+  "why_not_official": "It draws this test's own measurements.",
+  "size": [
+   1950,
+   810
+  ],
+  "sha256": "5b0586c938841ba2bbc5e69786eecbb93fa03788959736234575362d90ac9b34"
+ },
+ {
+  "file": "images/test-setup-en.png",
+  "kind": "original explanatory diagram, not an official Microsoft figure",
+  "how": "HTML rendered by headless Microsoft Edge; icons: Microsoft Azure architecture icons V25 (AI Foundry, Container Registries, Code) and the product icon of the ACA Sandboxes documentation, unmodified",
+  "why_not_official": "No official figure shows this test's clients, the two services side by side and what each request passes.",
+  "size": [
+   2400,
+   1128
+  ],
+  "sha256": "ee4a441e66b233ad31dc766707b1ad10c6db1579f96e9d76946d6c32161db0bd"
+ },
+ {
+  "file": "images/test-setup-zh.png",
+  "kind": "original explanatory diagram, not an official Microsoft figure",
+  "how": "HTML rendered by headless Microsoft Edge; icons: Microsoft Azure architecture icons V25 (AI Foundry, Container Registries, Code) and the product icon of the ACA Sandboxes documentation, unmodified",
+  "why_not_official": "No official figure shows this test's clients, the two services side by side and what each request passes.",
+  "size": [
+   2400,
+   1128
+  ],
+  "sha256": "2cc393a3658cb8577483339b5a5cb5949ac2707340c9f7f825a9198d8f9c1e28"
+ }
+]

@@ -1,0 +1,91 @@
+{
+ "idle": [
+  {
+   "side": "hosted",
+   "idle_time": "120 s, set in the version",
+   "stopped_after_s": 134
+  },
+  {
+   "side": "hosted",
+   "idle_time": "120 s, set in the version",
+   "stopped_after_s": 128
+  },
+  {
+   "side": "hosted",
+   "idle_time": "300 s, set in the version",
+   "stopped_after_s": 309
+  },
+  {
+   "side": "hosted",
+   "idle_time": "120 s, changed on the running session",
+   "stopped_after_s": 135
+  },
+  {
+   "side": "aca",
+   "idle_time": "120 s",
+   "stopped_after_s": 144
+  },
+  {
+   "side": "aca",
+   "idle_time": "120 s",
+   "stopped_after_s": 120
+  },
+  {
+   "side": "aca",
+   "idle_time": "300 s",
+   "stopped_after_s": 316
+  }
+ ],
+ "status": [
+  {
+   "side": "hosted",
+   "idle_time": "120 s",
+   "stopped_after_s": 143,
+   "api_said_so_after_s": 348
+  },
+  {
+   "side": "hosted",
+   "idle_time": "120 s",
+   "stopped_after_s": 134,
+   "api_said_so_after_s": 345
+  },
+  {
+   "side": "aca",
+   "idle_time": "120 s",
+   "stopped_after_s": 144,
+   "api_said_so_after_s": 167
+  },
+  {
+   "side": "aca",
+   "idle_time": "120 s",
+   "stopped_after_s": 139,
+   "api_said_so_after_s": 163
+  }
+ ],
+ "kept_after_an_idle_suspension": {
+  "hosted": {
+   "before": {
+    "steps_in_memory": 1,
+    "steps_on_disk": 1,
+    "process_started": "2026-12-22T12:49:00+00:00"
+   },
+   "after_the_suspension_and_one_more_step": {
+    "steps_in_memory": 1,
+    "steps_on_disk": 2,
+    "process_started": "2026-12-22T13:08:47+00:00"
+   }
+  },
+  "aca": {
+   "before": {
+    "steps_in_memory": 1,
+    "steps_on_disk": 1,
+    "process_started": "2026-12-22T13:01:05+00:00"
+   },
+   "after_the_suspension_and_one_more_step": {
+    "steps_in_memory": 2,
+    "steps_on_disk": 2,
+    "process_started": "2026-12-22T13:01:05+00:00"
+   }
+  }
+ }
+}

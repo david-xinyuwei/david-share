@@ -1,0 +1,559 @@
+{"side": "aca", "surface": "CLI", "operation": "version", "case": "version", "expected": "success", "outcome": "ok", "as_expected": true}
+{"side": "aca", "surface": "CLI", "operation": "doctor", "case": "checks sign-in, settings and roles", "expected": "success", "outcome": "refused", "as_expected": false}
+{"side": "aca", "surface": "CLI", "operation": "auth status", "case": "who is signed in", "expected": "success", "outcome": "ok", "as_expected": true}
+{"side": "aca", "surface": "CLI", "operation": "config set", "case": "defaults, in a separate home folder", "expected": "success", "outcome": "ok", "as_expected": true}
+{"side": "aca", "surface": "CLI", "operation": "config sandbox set", "case": "default group", "expected": "success", "outcome": "ok", "as_expected": true}
+{"side": "aca", "surface": "CLI", "operation": "config sandbox show", "case": "read it back", "expected": "success", "outcome": "ok", "as_expected": true}
+{"side": "aca", "surface": "CLI", "operation": "config show", "case": "read all", "expected": "success", "outcome": "ok", "as_expected": true}
+{"side": "aca", "surface": "CLI", "operation": "sandboxgroup list", "case": "groups", "expected": "success", "outcome": "ok", "as_expected": true}
+{"side": "aca", "surface": "CLI", "operation": "sandboxgroup regions list", "case": "regions", "expected": "success", "outcome": "ok", "as_expected": true}
+{"side": "aca", "surface": "CLI", "operation": "sandboxgroup get", "case": "one group", "expected": "success", "outcome": "ok", "as_expected": true}
+{"side": "aca", "surface": "CLI", "operation": "sandboxgroup create", "case": "new empty group", "expected": "success", "outcome": "ok", "as_expected": true}
+{"side": "aca", "surface": "CLI", "operation": "sandboxgroup detailed-metrics enable", "case": "per-sandbox metrics on", "expected": "success", "outcome": "ok", "as_expected": true}
+{"side": "aca", "surface": "CLI", "operation": "sandboxgroup detailed-metrics disable", "case": "and off", "expected": "success", "outcome": "ok", "as_expected": true}
+{"side": "aca", "surface": "CLI", "operation": "sandboxgroup identity assign", "case": "managed identity", "expected": "success", "outcome": "ok", "as_expected": true}
+{"side": "aca", "surface": "CLI", "operation": "sandboxgroup identity show", "case": "read it", "expected": "success", "outcome": "ok", "as_expected": true}
+{"side": "aca", "surface": "CLI", "operation": "sandboxgroup identity remove", "case": "remove it", "expected": "success", "outcome": "ok", "as_expected": true}
+{"side": "aca", "surface": "CLI", "operation": "sandboxgroup role list", "case": "roles that exist", "expected": "success", "outcome": "ok", "as_expected": true}
+{"side": "aca", "surface": "CLI", "operation": "sandboxgroup role create", "case": "data role for me on the empty group", "expected": "success", "outcome": "ok", "as_expected": true}
+{"side": "aca", "surface": "CLI", "operation": "sandboxgroup connector list", "case": "gateway connections", "expected": "success", "outcome": "ok", "as_expected": true}
+{"side": "aca", "surface": "CLI", "operation": "sandboxgroup credential list", "case": "Copilot and Claude credentials", "expected": "success", "outcome": "ok", "as_expected": true}
+{"side": "aca", "surface": "CLI", "operation": "sandboxgroup credential create", "case": "a dummy token", "expected": "success", "outcome": "ok", "as_expected": true}
+{"side": "aca", "surface": "CLI", "operation": "sandboxgroup credential delete", "case": "delete it", "expected": "success", "outcome": "ok", "as_expected": true}
+{"side": "aca", "surface": "CLI", "operation": "sandboxgroup secret set", "case": "one pair", "expected": "success", "outcome": "ok", "as_expected": true}
+{"side": "aca", "surface": "CLI", "operation": "sandboxgroup secret set", "case": "a second pair, first one stays", "expected": "success", "outcome": "ok", "as_expected": true}
+{"side": "aca", "surface": "CLI", "operation": "sandboxgroup secret list", "case": "names", "expected": "success", "outcome": "ok", "as_expected": true}
+{"side": "aca", "surface": "CLI", "operation": "sandboxgroup secret show", "case": "key names", "expected": "success", "outcome": "ok", "as_expected": true}
+{"side": "aca", "surface": "CLI", "operation": "sandboxgroup secret remove", "case": "one key", "expected": "success", "outcome": "ok", "as_expected": true}
+{"side": "aca", "surface": "CLI", "operation": "sandboxgroup volume create", "case": "blob volume", "expected": "success", "outcome": "ok", "as_expected": true}
+{"side": "aca", "surface": "CLI", "operation": "sandboxgroup volume list", "case": "volumes", "expected": "success", "outcome": "ok", "as_expected": true}
+{"side": "aca", "surface": "CLI", "operation": "sandboxgroup volume get", "case": "one volume", "expected": "success", "outcome": "ok", "as_expected": true}
+{"side": "aca", "surface": "CLI", "operation": "sandboxgroup disk list-public", "case": "Microsoft's images", "expected": "success", "outcome": "ok", "as_expected": true}
+{"side": "aca", "surface": "CLI", "operation": "sandboxgroup disk create", "case": "from a public image, do not wait", "expected": "success", "outcome": "refused", "as_expected": false}
+{"side": "aca", "surface": "CLI", "operation": "sandboxgroup disk list", "case": "my images", "expected": "success", "outcome": "ok", "as_expected": true}
+{"side": "aca", "surface": "CLI", "operation": "sandbox init", "case": "spec template", "expected": "success", "outcome": "ok", "as_expected": true}
+{"side": "aca", "surface": "CLI", "operation": "sandbox schema", "case": "spec schema", "expected": "success", "outcome": "ok", "as_expected": true}
+{"side": "aca", "surface": "CLI", "operation": "sandbox validate", "case": "my spec file", "expected": "success", "outcome": "ok", "as_expected": true}
+{"side": "aca", "surface": "CLI", "operation": "sandbox apply", "case": "create from the spec file", "expected": "success", "outcome": "ok", "as_expected": true}
+{"side": "aca", "surface": "CLI", "operation": "sandbox create", "case": "1 core 2 GiB", "expected": "success", "outcome": "ok", "as_expected": true}
+{"side": "aca", "surface": "CLI", "operation": "sandbox list", "case": "filter by label", "expected": "success", "outcome": "ok", "as_expected": true}
+{"side": "aca", "surface": "CLI", "operation": "sandbox get", "case": "details", "expected": "success", "outcome": "ok", "as_expected": true}
+{"side": "aca", "surface": "CLI", "operation": "sandbox exec", "case": "a command", "expected": "success", "outcome": "ok", "as_expected": true}
+{"side": "aca", "surface": "CLI", "operation": "sandbox exec", "case": "exit code 3 comes back", "expected": "refusal", "outcome": "refused", "as_expected": true}
+{"side": "aca", "surface": "CLI", "operation": "sandbox shell", "case": "input from a pipe instead of a keyboard", "expected": "success", "outcome": "ok", "as_expected": true}
+{"side": "aca", "surface": "CLI", "operation": "sandbox fs mkdir", "case": "folder", "expected": "success", "outcome": "ok", "as_expected": true}
+{"side": "aca", "surface": "CLI", "operation": "sandbox fs write", "case": "local file in", "expected": "success", "outcome": "ok", "as_expected": true}
+{"side": "aca", "surface": "CLI", "operation": "sandbox fs ls", "case": "list", "expected": "success", "outcome": "ok", "as_expected": true}
+{"side": "aca", "surface": "CLI", "operation": "sandbox fs stat", "case": "size and mode", "expected": "success", "outcome": "ok", "as_expected": true}
+{"side": "aca", "surface": "CLI", "operation": "sandbox fs cat", "case": "read", "expected": "success", "outcome": "ok", "as_expected": true}
+{"side": "aca", "surface": "CLI", "operation": "sandbox fs cp", "case": "back to this PC", "expected": "success", "outcome": "ok", "as_expected": true}
+{"side": "aca", "surface": "CLI", "operation": "sandbox fs rm", "case": "folder with content", "expected": "success", "outcome": "ok", "as_expected": true}
+{"side": "aca", "surface": "CLI", "operation": "sandbox port add", "case": "Entra sign-in for one address", "expected": "success", "outcome": "refused", "as_expected": false}
+{"side": "aca", "surface": "CLI", "operation": "sandbox port list", "case": "ports", "expected": "success", "outcome": "ok", "as_expected": true}
+{"side": "aca", "surface": "CLI", "operation": "sandbox port remove", "case": "close it", "expected": "success", "outcome": "refused", "as_expected": false}
+{"side": "aca", "surface": "CLI", "operation": "sandbox mount", "case": "blob volume", "expected": "success", "outcome": "ok", "as_expected": true}
+{"side": "aca", "surface": "CLI", "operation": "sandbox egress schema", "case": "rule schema", "expected": "success", "outcome": "ok", "as_expected": true}
+{"side": "aca", "surface": "CLI", "operation": "sandbox egress init", "case": "rule template", "expected": "success", "outcome": "ok", "as_expected": true}
+{"side": "aca", "surface": "CLI", "operation": "sandbox egress set", "case": "deny all but one host", "expected": "success", "outcome": "ok", "as_expected": true}
+{"side": "aca", "surface": "CLI", "operation": "sandbox exec", "case": "the allowed host answers", "expected": "success", "outcome": "ok", "as_expected": true}
+{"side": "aca", "surface": "CLI", "operation": "sandbox egress show", "case": "read it", "expected": "success", "outcome": "ok", "as_expected": true}
+{"side": "aca", "surface": "CLI", "operation": "sandbox egress export", "case": "as a file", "expected": "success", "outcome": "ok", "as_expected": true}
+{"side": "aca", "surface": "CLI", "operation": "sandbox egress apply", "case": "the same file back", "expected": "success", "outcome": "ok", "as_expected": true}
+{"side": "aca", "surface": "CLI", "operation": "sandbox egress decisions", "case": "allowed and denied requests", "expected": "success", "outcome": "ok", "as_expected": true}
+{"side": "aca", "surface": "CLI", "operation": "sandbox lifecycle set", "case": "idle 900 s", "expected": "success", "outcome": "ok", "as_expected": true}
+{"side": "aca", "surface": "CLI", "operation": "sandbox lifecycle show", "case": "read it", "expected": "success", "outcome": "ok", "as_expected": true}
+{"side": "aca", "surface": "CLI", "operation": "sandbox stats", "case": "CPU, memory, disk, network", "expected": "success", "outcome": "ok", "as_expected": true}
+{"side": "aca", "surface": "CLI", "operation": "sandbox snapshot", "case": "memory and disk", "expected": "success", "outcome": "ok", "as_expected": true}
+{"side": "aca", "surface": "CLI", "operation": "sandboxgroup snapshot list", "case": "snapshots", "expected": "success", "outcome": "ok", "as_expected": true}
+{"side": "aca", "surface": "CLI", "operation": "sandboxgroup snapshot get", "case": "one snapshot", "expected": "success", "outcome": "ok", "as_expected": true}
+{"side": "aca", "surface": "CLI", "operation": "sandbox commit", "case": "disk as an image", "expected": "success", "outcome": "ok", "as_expected": true}
+{"side": "aca", "surface": "CLI", "operation": "sandbox stop", "case": "stop", "expected": "success", "outcome": "ok", "as_expected": true}
+{"side": "aca", "surface": "CLI", "operation": "sandbox get", "case": "state after stop", "expected": "success", "outcome": "ok", "as_expected": true}
+{"side": "aca", "surface": "CLI", "operation": "sandbox exec", "case": "on a stopped sandbox: wakes it or refuses", "expected": "success", "outcome": "ok", "as_expected": true}
+{"side": "aca", "surface": "CLI", "operation": "sandbox stop", "case": "stop again", "expected": "success", "outcome": "ok", "as_expected": true}
+{"side": "aca", "surface": "CLI", "operation": "sandbox resume", "case": "resume", "expected": "success", "outcome": "ok", "as_expected": true}
+{"side": "aca", "surface": "CLI", "operation": "sandbox deploy", "case": "my Dockerfile, port 3000 for my account only", "expected": "success", "outcome": "refused", "as_expected": false}
+{"side": "aca", "surface": "CLI", "operation": "sandboxgroup disk content-package list", "case": "uploaded sources", "expected": "success", "outcome": "ok", "as_expected": true}
+{"side": "aca", "surface": "CLI", "operation": "doctor", "case": "after setting the defaults", "expected": "success", "outcome": "ok", "as_expected": true}
+{"side": "aca", "surface": "CLI", "operation": "config preview show", "case": "legacy switches", "expected": "success", "outcome": "ok", "as_expected": true}
+{"side": "aca", "surface": "CLI", "operation": "config preview set express true", "case": "deprecated, changes nothing", "expected": "success", "outcome": "ok", "as_expected": true}
+{"side": "aca", "surface": "CLI", "operation": "sandboxgroup regions list", "case": "regions by name", "expected": "success", "outcome": "ok", "as_expected": true}
+{"side": "aca", "surface": "CLI", "operation": "sandboxgroup disk create", "case": "my Dockerfile, do not wait", "expected": "success", "outcome": "ok", "as_expected": true}
+{"side": "aca", "surface": "CLI", "operation": "sandboxgroup disk content-package list", "case": "uploaded sources", "expected": "success", "outcome": "ok", "as_expected": true}
+{"side": "aca", "surface": "CLI", "operation": "sandboxgroup disk list", "case": "my images", "expected": "success", "outcome": "ok", "as_expected": true}
+{"side": "aca", "surface": "CLI", "operation": "sandboxgroup disk content-package delete", "case": "source of my image", "expected": "success", "outcome": "ok", "as_expected": true}
+{"side": "aca", "surface": "CLI", "operation": "sandbox resume", "case": "for the port test", "expected": "success", "outcome": "ok", "as_expected": true}
+{"side": "aca", "surface": "CLI", "operation": "sandbox port list", "case": "one port open", "expected": "success", "outcome": "ok", "as_expected": true}
+{"side": "aca", "surface": "CLI", "operation": "sandbox port remove", "case": "close it", "expected": "success", "outcome": "ok", "as_expected": true}
+{"side": "aca", "surface": "CLI", "operation": "sandbox port list", "case": "none left", "expected": "success", "outcome": "ok", "as_expected": true}
+{"side": "aca", "surface": "CLI", "operation": "sandbox stop", "case": "after the port test", "expected": "success", "outcome": "ok", "as_expected": true}
+{"side": "aca", "surface": "CLI", "operation": "sandboxgroup network create", "case": "delegated subnet, same region", "expected": "success", "outcome": "ok", "as_expected": true}
+{"side": "aca", "surface": "CLI", "operation": "sandboxgroup get", "case": "the connection is on the group", "expected": "success", "outcome": "ok", "as_expected": true}
+{"side": "aca", "surface": "CLI", "operation": "sandbox create", "case": "a sandbox that uses the VNet connection", "expected": "success", "outcome": "ok", "as_expected": true}
+{"side": "aca", "surface": "CLI", "operation": "sandboxgroup disk create", "case": "my Dockerfile, do not wait", "expected": "success", "outcome": "ok", "as_expected": true}
+{"side": "aca", "surface": "CLI", "operation": "sandboxgroup disk operation get", "case": "progress", "expected": "success", "outcome": "ok", "as_expected": true}
+{"side": "aca", "surface": "CLI", "operation": "sandboxgroup disk operation wait", "case": "until ready", "expected": "success", "outcome": "ok", "as_expected": true}
+{"side": "aca", "surface": "CLI", "operation": "sandboxgroup disk content-package list", "case": "uploaded sources", "expected": "success", "outcome": "ok", "as_expected": true}
+{"side": "aca", "surface": "CLI", "operation": "sandboxgroup disk list", "case": "my images", "expected": "success", "outcome": "ok", "as_expected": true}
+{"side": "aca", "surface": "CLI", "operation": "sandboxgroup disk get", "case": "one image", "expected": "success", "outcome": "ok", "as_expected": true}
+{"side": "aca", "surface": "CLI", "operation": "sandboxgroup disk content-package delete", "case": "source of my image", "expected": "success", "outcome": "ok", "as_expected": true}
+{"side": "aca", "surface": "CLI", "operation": "sandbox list", "case": "sandboxes of the other group", "expected": "success", "outcome": "ok", "as_expected": true}
+{"side": "aca", "surface": "CLI", "operation": "sandbox exec", "case": "private DNS name, inside the VNet sandbox", "expected": "success", "outcome": "ok", "as_expected": true}
+{"side": "aca", "surface": "CLI", "operation": "sandbox exec", "case": "the same name in a sandbox without VNet", "expected": "success", "outcome": "refused", "as_expected": false}
+{"side": "aca", "surface": "CLI", "operation": "sandbox stop", "case": "exec had started it", "expected": "success", "outcome": "ok", "as_expected": true}
+{"side": "aca", "surface": "CLI", "operation": "sandbox delete", "case": "the VNet sandbox", "expected": "success", "outcome": "refused", "as_expected": false}
+{"side": "aca", "surface": "CLI", "operation": "sandbox list", "case": "sandboxes of the other group", "expected": "success", "outcome": "ok", "as_expected": true}
+{"side": "aca", "surface": "CLI", "operation": "sandbox delete", "case": "no --yes and nobody to answer: does it refuse", "expected": "success", "outcome": "ok", "as_expected": false}
+{"side": "aca", "surface": "CLI", "operation": "sandbox delete", "case": "the VNet sandbox", "expected": "success", "outcome": "ok", "as_expected": true}
+{"side": "aca", "surface": "CLI", "operation": "sandboxgroup network delete", "case": "take the connection away", "expected": "success", "outcome": "ok", "as_expected": true}
+{"side": "aca", "surface": "CLI", "operation": "sandboxgroup disk delete", "case": "one image", "expected": "success", "outcome": "ok", "as_expected": true}
+{"side": "aca", "surface": "CLI", "operation": "sandboxgroup disk delete", "case": "it is gone", "expected": "success", "outcome": "ok", "as_expected": true}
+{"side": "aca", "surface": "CLI", "operation": "sandboxgroup volume delete", "case": "one volume", "expected": "success", "outcome": "refused", "as_expected": false}
+{"side": "aca", "surface": "CLI", "operation": "sandboxgroup secret delete", "case": "one secret bundle", "expected": "success", "outcome": "refused", "as_expected": false}
+{"side": "aca", "surface": "CLI", "operation": "sandboxgroup snapshot delete", "case": "one snapshot", "expected": "success", "outcome": "ok", "as_expected": true}
+{"side": "aca", "surface": "CLI", "operation": "sandboxgroup snapshot delete", "case": "it is gone", "expected": "success", "outcome": "ok", "as_expected": true}
+{"side": "aca", "surface": "CLI", "operation": "sandbox delete", "case": "life-yaml", "expected": "success", "outcome": "ok", "as_expected": true}
+{"side": "aca", "surface": "CLI", "operation": "sandbox delete", "case": "life-yaml is gone", "expected": "success", "outcome": "ok", "as_expected": true}
+{"side": "aca", "surface": "CLI", "operation": "sandbox delete", "case": "life-probe", "expected": "success", "outcome": "ok", "as_expected": true}
+{"side": "aca", "surface": "CLI", "operation": "sandbox delete", "case": "life-probe is gone", "expected": "success", "outcome": "ok", "as_expected": true}
+{"side": "aca", "surface": "CLI", "operation": "sandbox delete", "case": "life-perf-run", "expected": "success", "outcome": "ok", "as_expected": true}
+{"side": "aca", "surface": "CLI", "operation": "sandbox delete", "case": "life-perf-run is gone", "expected": "success", "outcome": "ok", "as_expected": true}
+{"side": "aca", "surface": "CLI", "operation": "sandboxgroup delete", "case": "the empty group", "expected": "success", "outcome": "ok", "as_expected": true}
+{"side": "aca", "surface": "CLI", "operation": "sandboxgroup delete", "case": "it is gone", "expected": "success", "outcome": "ok", "as_expected": true}
+{"side": "aca", "surface": "CLI", "operation": "sandbox delete", "case": "life-job-stop", "expected": "success", "outcome": "ok", "as_expected": true}
+{"side": "aca", "surface": "CLI", "operation": "sandbox delete", "case": "life-job-idle", "expected": "success", "outcome": "ok", "as_expected": true}
+{"side": "aca", "surface": "CLI", "operation": "sandbox delete", "case": "life-job-crash", "expected": "success", "outcome": "ok", "as_expected": true}
+{"side": "aca", "surface": "CLI", "operation": "sandbox delete", "case": "life-cli", "expected": "success", "outcome": "ok", "as_expected": true}
+{"side": "aca", "surface": "CLI", "operation": "sandbox delete", "case": "life-deploy", "expected": "success", "outcome": "ok", "as_expected": true}
+{"side": "aca", "surface": "CLI", "operation": "sandboxgroup volume delete", "case": "no sandbox uses it any more", "expected": "success", "outcome": "ok", "as_expected": true}
+{"side": "aca", "surface": "CLI", "operation": "sandboxgroup volume delete", "case": "it is gone", "expected": "success", "outcome": "ok", "as_expected": true}
+{"side": "aca", "surface": "CLI", "operation": "sandboxgroup secret delete", "case": "one secret bundle", "expected": "success", "outcome": "ok", "as_expected": true}
+{"side": "aca", "surface": "CLI", "operation": "sandboxgroup secret delete", "case": "it is gone", "expected": "success", "outcome": "ok", "as_expected": true}
+{"side": "aca", "surface": "CLI", "operation": "sandboxgroup disk create", "case": "private ACR image, system identity of the group", "expected": "success", "outcome": "ok", "as_expected": true}
+{"side": "aca", "surface": "CLI", "operation": "sandbox deploy", "case": "my Dockerfile from this PC, no port", "expected": "success", "outcome": "ok", "as_expected": true}
+{"side": "aca", "surface": "CLI", "operation": "sandbox port add", "case": "anonymous, a port nobody listens on", "expected": "success", "outcome": "ok", "as_expected": true}
+{"side": "aca", "surface": "CLI", "operation": "sandbox port remove", "case": "close it again", "expected": "success", "outcome": "ok", "as_expected": true}
+{"side": "aca", "surface": "CLI", "operation": "sandbox exec", "case": "the app of my Dockerfile runs", "expected": "success", "outcome": "ok", "as_expected": true}
+{"side": "aca", "surface": "management SDK", "operation": "begin_create_or_update", "case": "new empty group", "expected": "success", "outcome": "ok", "as_expected": true}
+{"side": "aca", "surface": "management SDK", "operation": "get", "case": "by name", "expected": "success", "outcome": "ok", "as_expected": true}
+{"side": "aca", "surface": "management SDK", "operation": "begin_update", "case": "add a tag", "expected": "success", "outcome": "ok", "as_expected": true}
+{"side": "aca", "surface": "management SDK", "operation": "list_by_resource_group", "case": "groups here", "expected": "success", "outcome": "ok", "as_expected": true}
+{"side": "aca", "surface": "management SDK", "operation": "list_by_subscription", "case": "groups in the subscription", "expected": "success", "outcome": "ok", "as_expected": true}
+{"side": "aca", "surface": "management SDK", "operation": "begin_delete", "case": "the empty group", "expected": "success", "outcome": "ok", "as_expected": true}
+{"side": "aca", "surface": "REST", "operation": "POST sandboxes/{id}/disable", "case": "switch one sandbox off", "expected": "success", "outcome": "ok", "as_expected": true}
+{"side": "aca", "surface": "REST", "operation": "POST sandboxes/{id}/disable", "case": "state afterwards", "expected": "success", "outcome": "ok", "as_expected": true}
+{"side": "aca", "surface": "REST", "operation": "POST sandboxes/{id}/resume", "case": "a disabled sandbox does not start", "expected": "refusal", "outcome": "refused", "as_expected": true}
+{"side": "aca", "surface": "REST", "operation": "POST sandboxes/{id}/enable", "case": "switch it on again", "expected": "success", "outcome": "ok", "as_expected": true}
+{"side": "aca", "surface": "REST", "operation": "GET sandboxes/count", "case": "how many", "expected": "success", "outcome": "ok", "as_expected": true}
+{"side": "aca", "surface": "REST", "operation": "POST sandboxes/{id}/ports/add", "case": "Entra sign-in: tenant and object id", "expected": "success", "outcome": "ok", "as_expected": true}
+{"side": "aca", "surface": "REST", "operation": "POST sandboxes/{id}/executeShellCommand", "case": "end a process with kill -TERM", "expected": "success", "outcome": "ok", "as_expected": true}
+{"side": "aca", "surface": "REST", "operation": "POST sandboxes with sourcesRef.pod", "case": "one container, restartPolicy Always, liveness probe", "expected": "success", "outcome": "refused", "as_expected": false}
+{"side": "aca", "surface": "REST", "operation": "POST sandboxes/{id}/executeCommand", "case": "program and arguments, no shell, own folder and variable", "expected": "success", "outcome": "ok", "as_expected": true}
+{"side": "aca", "surface": "REST", "operation": "GET sandboxes/{id}/ports", "case": "list", "expected": "success", "outcome": "ok", "as_expected": true}
+{"side": "aca", "surface": "REST", "operation": "PATCH sandboxes/{id}/ports", "case": "one port: wake the sandbox on a request", "expected": "success", "outcome": "ok", "as_expected": true}
+{"side": "aca", "surface": "REST", "operation": "POST contentpackages/upload", "case": "one file, 30 KB", "expected": "success", "outcome": "ok", "as_expected": true}
+{"side": "aca", "surface": "REST", "operation": "POST sandboxes/{id}/downloadContentPackage", "case": "the platform puts it into the sandbox", "expected": "success", "outcome": "ok", "as_expected": true}
+{"side": "aca", "surface": "REST", "operation": "GET snapshots/count", "case": "how many", "expected": "success", "outcome": "ok", "as_expected": true}
+{"side": "aca", "surface": "REST", "operation": "GET volumes/count", "case": "how many", "expected": "success", "outcome": "ok", "as_expected": true}
+{"side": "aca", "surface": "REST", "operation": "POST volumes/{name}/fork", "case": "copy of a data disk", "expected": "success", "outcome": "refused", "as_expected": false}
+{"side": "aca", "surface": "REST", "operation": "PUT egressPolicies/{id}", "case": "one named policy, used by a new sandbox", "expected": "success", "outcome": "refused", "as_expected": false}
+{"side": "aca", "surface": "REST", "operation": "POST sandboxes with sourcesRef.pod", "case": "one container, restartPolicy Always, liveness probe", "expected": "success", "outcome": "ok", "as_expected": true}
+{"side": "aca", "surface": "REST", "operation": "POST sandboxes with sourcesRef.pod", "case": "application killed: the container is started again", "expected": "success", "outcome": "ok", "as_expected": true}
+{"side": "aca", "surface": "REST", "operation": "POST sandboxes with sourcesRef.pod", "case": "application hangs: the liveness probe restarts it", "expected": "success", "outcome": "ok", "as_expected": true}
+{"side": "aca", "surface": "REST", "operation": "POST sandboxes with sourcesRef.pod", "case": "stop and resume still keep the memory", "expected": "success", "outcome": "ok", "as_expected": true}
+{"side": "aca", "surface": "REST", "operation": "POST sandboxes/{id}/executeCommand", "case": "program and arguments, no shell, own folder and variable", "expected": "success", "outcome": "ok", "as_expected": true}
+{"side": "aca", "surface": "REST", "operation": "GET sandboxes/{id}/ports", "case": "list", "expected": "success", "outcome": "ok", "as_expected": true}
+{"side": "aca", "surface": "REST", "operation": "PATCH sandboxes/{id}/ports", "case": "one port: wake the sandbox on a request", "expected": "success", "outcome": "ok", "as_expected": true}
+{"side": "aca", "surface": "REST", "operation": "POST contentpackages/upload", "case": "one file, 30 KB", "expected": "success", "outcome": "ok", "as_expected": true}
+{"side": "aca", "surface": "REST", "operation": "POST sandboxes/{id}/downloadContentPackage", "case": "the platform puts it into the sandbox", "expected": "success", "outcome": "ok", "as_expected": true}
+{"side": "aca", "surface": "REST", "operation": "GET snapshots/count", "case": "how many", "expected": "success", "outcome": "ok", "as_expected": true}
+{"side": "aca", "surface": "REST", "operation": "GET volumes/count", "case": "how many", "expected": "success", "outcome": "ok", "as_expected": true}
+{"side": "aca", "surface": "REST", "operation": "POST volumes/{name}/fork", "case": "copy of a data disk", "expected": "success", "outcome": "ok", "as_expected": true}
+{"side": "aca", "surface": "REST", "operation": "PUT egressPolicies/{id}", "case": "one named policy, used by a new sandbox", "expected": "success", "outcome": "refused", "as_expected": false}
+{"side": "aca", "surface": "REST", "operation": "POST sandboxes/{id}/podVolumes/add", "case": "local volume into the running container", "expected": "success", "outcome": "ok", "as_expected": true}
+{"side": "aca", "surface": "Python SDK", "operation": "subscription_id", "case": "read the property", "expected": "success", "outcome": "ok", "as_expected": true}
+{"side": "aca", "surface": "Python SDK", "operation": "resource_group", "case": "read the property", "expected": "success", "outcome": "ok", "as_expected": true}
+{"side": "aca", "surface": "Python SDK", "operation": "sandbox_group", "case": "read the property", "expected": "success", "outcome": "ok", "as_expected": true}
+{"side": "aca", "surface": "Python SDK", "operation": "list_public_disk_images", "case": "Microsoft's images", "expected": "success", "outcome": "ok", "as_expected": true}
+{"side": "aca", "surface": "Python SDK", "operation": "get_public_disk_image", "case": "python-3.12", "expected": "success", "outcome": "ok", "as_expected": true}
+{"side": "aca", "surface": "Python SDK", "operation": "upsert_secret", "case": "two keys", "expected": "success", "outcome": "ok", "as_expected": true}
+{"side": "aca", "surface": "Python SDK", "operation": "list_secrets", "case": "group secrets", "expected": "success", "outcome": "ok", "as_expected": true}
+{"side": "aca", "surface": "Python SDK", "operation": "list_secret_keys", "case": "key names only", "expected": "success", "outcome": "ok", "as_expected": true}
+{"side": "aca", "surface": "Python SDK", "operation": "peek_secret", "case": "read values back", "expected": "success", "outcome": "ok", "as_expected": true}
+{"side": "aca", "surface": "Python SDK", "operation": "create_volume", "case": "Azure Blob volume", "expected": "success", "outcome": "ok", "as_expected": true}
+{"side": "aca", "surface": "Python SDK", "operation": "create_volume", "case": "Data Disk volume, 1 GiB", "expected": "success", "outcome": "ok", "as_expected": true}
+{"side": "aca", "surface": "Python SDK", "operation": "get_volume", "case": "blob volume", "expected": "success", "outcome": "ok", "as_expected": true}
+{"side": "aca", "surface": "Python SDK", "operation": "list_volumes", "case": "group volumes", "expected": "success", "outcome": "ok", "as_expected": true}
+{"side": "aca", "surface": "Python SDK", "operation": "create_sandbox", "case": "1 core 2 GiB, label, env var, port", "expected": "success", "outcome": "ok", "as_expected": true}
+{"side": "aca", "surface": "Python SDK", "operation": "begin_create_sandbox", "case": "poller", "expected": "success", "outcome": "ok", "as_expected": true}
+{"side": "aca", "surface": "Python SDK", "operation": "sandbox_id", "case": "read the property", "expected": "success", "outcome": "ok", "as_expected": true}
+{"side": "aca", "surface": "Python SDK", "operation": "list_sandboxes", "case": "filter by label and state", "expected": "success", "outcome": "ok", "as_expected": true}
+{"side": "aca", "surface": "Python SDK", "operation": "get_sandbox", "case": "by id", "expected": "success", "outcome": "ok", "as_expected": true}
+{"side": "aca", "surface": "Python SDK", "operation": "get_sandbox_client", "case": "client for an existing sandbox", "expected": "success", "outcome": "ok", "as_expected": true}
+{"side": "aca", "surface": "Python SDK", "operation": "get", "case": "current state", "expected": "success", "outcome": "ok", "as_expected": true}
+{"side": "aca", "surface": "Python SDK", "operation": "wait_for_running", "case": "already running", "expected": "success", "outcome": "ok", "as_expected": true}
+{"side": "aca", "surface": "Python SDK", "operation": "ensure_running", "case": "already running", "expected": "success", "outcome": "ok", "as_expected": true}
+{"side": "aca", "surface": "Python SDK", "operation": "exec", "case": "env var and working directory", "expected": "success", "outcome": "ok", "as_expected": true}
+{"side": "aca", "surface": "Python SDK", "operation": "exec", "case": "exit code 3 comes back", "expected": "success", "outcome": "ok", "as_expected": true}
+{"side": "aca", "surface": "Python SDK", "operation": "exec", "case": "1 MB of output, how much comes back", "expected": "success", "outcome": "ok", "as_expected": true}
+{"side": "aca", "surface": "Python SDK", "operation": "exec", "case": "a command that runs 100 s", "expected": "success", "outcome": "ok", "as_expected": true}
+{"side": "aca", "surface": "Python SDK", "operation": "mkdir", "case": "new folder", "expected": "success", "outcome": "ok", "as_expected": true}
+{"side": "aca", "surface": "Python SDK", "operation": "write_file", "case": "text file", "expected": "success", "outcome": "ok", "as_expected": true}
+{"side": "aca", "surface": "Python SDK", "operation": "write_file", "case": "60 MB", "expected": "success", "outcome": "ok", "as_expected": true}
+{"side": "aca", "surface": "Python SDK", "operation": "read_file", "case": "60 MB back", "expected": "success", "outcome": "ok", "as_expected": true}
+{"side": "aca", "surface": "Python SDK", "operation": "stat_file", "case": "size and mode", "expected": "success", "outcome": "ok", "as_expected": true}
+{"side": "aca", "surface": "Python SDK", "operation": "list_files", "case": "folder", "expected": "success", "outcome": "ok", "as_expected": true}
+{"side": "aca", "surface": "Python SDK", "operation": "read_file", "case": "missing file", "expected": "refusal", "outcome": "refused", "as_expected": false}
+{"side": "aca", "surface": "Python SDK", "operation": "delete_file", "case": "one file, then a folder", "expected": "success", "outcome": "refused", "as_expected": false}
+{"side": "aca", "surface": "Python SDK", "operation": "exec", "case": "app counts to 3", "expected": "success", "outcome": "ok", "as_expected": true}
+{"side": "aca", "surface": "Python SDK", "operation": "start_exec_session", "case": "terminal: type, resize, exit code", "expected": "success", "outcome": "ok", "as_expected": true}
+{"side": "aca", "surface": "Python SDK", "operation": "start_exec_session", "case": "no terminal: stdin then close", "expected": "success", "outcome": "ok", "as_expected": true}
+{"side": "aca", "surface": "Python SDK", "operation": "open_log_stream", "case": "last lines of the container log", "expected": "success", "outcome": "ok", "as_expected": true}
+{"side": "aca", "surface": "Python SDK", "operation": "open_process_stream", "case": "one top snapshot", "expected": "success", "outcome": "ok", "as_expected": true}
+{"side": "aca", "surface": "Python SDK", "operation": "get_stats", "case": "CPU, memory, disk, network", "expected": "success", "outcome": "ok", "as_expected": true}
+{"side": "aca", "surface": "Python SDK", "operation": "add_port", "case": "second port, Entra sign-in for one address", "expected": "success", "outcome": "refused", "as_expected": false}
+{"side": "aca", "surface": "Python SDK", "operation": "update_ports", "case": "replace the list", "expected": "success", "outcome": "refused", "as_expected": false}
+{"side": "aca", "surface": "Python SDK", "operation": "add_port", "case": "anonymous, only this PC's address", "expected": "success", "outcome": "refused", "as_expected": false}
+{"side": "aca", "surface": "Python SDK", "operation": "add_port", "case": "open the URL from this PC", "expected": "success", "outcome": "refused", "as_expected": false}
+{"side": "aca", "surface": "Python SDK", "operation": "start_port_forward", "case": "HTTP over a private tunnel, no URL", "expected": "success", "outcome": "ok", "as_expected": true}
+{"side": "aca", "surface": "Python SDK", "operation": "remove_port", "case": "take the port away", "expected": "success", "outcome": "refused", "as_expected": false}
+{"side": "aca", "surface": "Python SDK", "operation": "set_egress_policy", "case": "deny all but one host", "expected": "success", "outcome": "ok", "as_expected": true}
+{"side": "aca", "surface": "Python SDK", "operation": "add_egress_host_rule", "case": "allow one more host", "expected": "success", "outcome": "ok", "as_expected": true}
+{"side": "aca", "surface": "Python SDK", "operation": "add_egress_transform_rule", "case": "platform adds a header from a secret", "expected": "success", "outcome": "ok", "as_expected": true}
+{"side": "aca", "surface": "Python SDK", "operation": "add_egress_rewrite_rule", "case": "old name goes to a new host", "expected": "success", "outcome": "ok", "as_expected": true}
+{"side": "aca", "surface": "Python SDK", "operation": "get_egress_policy", "case": "read it back", "expected": "success", "outcome": "ok", "as_expected": true}
+{"side": "aca", "surface": "Python SDK", "operation": "get_egress_decisions", "case": "what was allowed and denied", "expected": "success", "outcome": "ok", "as_expected": true}
+{"side": "aca", "surface": "Python SDK", "operation": "add_volume_mount", "case": "one blob volume in two sandboxes", "expected": "success", "outcome": "ok", "as_expected": true}
+{"side": "aca", "surface": "Python SDK", "operation": "add_volume_mount", "case": "data disk in one sandbox", "expected": "success", "outcome": "refused", "as_expected": false}
+{"side": "aca", "surface": "Python SDK", "operation": "add_volume_mount", "case": "same data disk in a second sandbox", "expected": "refusal", "outcome": "refused", "as_expected": true}
+{"side": "aca", "surface": "Python SDK", "operation": "stop", "case": "then read the state", "expected": "success", "outcome": "ok", "as_expected": true}
+{"side": "aca", "surface": "Python SDK", "operation": "stop", "case": "a second time", "expected": "success", "outcome": "refused", "as_expected": false}
+{"side": "aca", "surface": "Python SDK", "operation": "exec", "case": "on a stopped sandbox", "expected": "success", "outcome": "refused", "as_expected": false}
+{"side": "aca", "surface": "Python SDK", "operation": "begin_stop", "case": "poller", "expected": "success", "outcome": "refused", "as_expected": false}
+{"side": "aca", "surface": "Python SDK", "operation": "read_file", "case": "on a stopped sandbox", "expected": "success", "outcome": "refused", "as_expected": false}
+{"side": "aca", "surface": "Python SDK", "operation": "stop", "case": "app with memory 3: stop", "expected": "success", "outcome": "ok", "as_expected": true}
+{"side": "aca", "surface": "Python SDK", "operation": "resume", "case": "memory, file and process after it", "expected": "success", "outcome": "ok", "as_expected": true}
+{"side": "aca", "surface": "Python SDK", "operation": "begin_resume", "case": "poller", "expected": "success", "outcome": "ok", "as_expected": true}
+{"side": "aca", "surface": "Python SDK", "operation": "create_snapshot", "case": "running app", "expected": "success", "outcome": "ok", "as_expected": true}
+{"side": "aca", "surface": "Python SDK", "operation": "begin_create_snapshot", "case": "poller", "expected": "success", "outcome": "ok", "as_expected": true}
+{"side": "aca", "surface": "Python SDK", "operation": "list_snapshots", "case": "group snapshots", "expected": "success", "outcome": "ok", "as_expected": true}
+{"side": "aca", "surface": "Python SDK", "operation": "get_snapshot", "case": "by id", "expected": "success", "outcome": "ok", "as_expected": true}
+{"side": "aca", "surface": "Python SDK", "operation": "create_sandbox", "case": "from the snapshot, app still at 3", "expected": "success", "outcome": "ok", "as_expected": true}
+{"side": "aca", "surface": "Python SDK", "operation": "exec", "case": "the clone's app", "expected": "success", "outcome": "ok", "as_expected": true}
+{"side": "aca", "surface": "Python SDK", "operation": "commit", "case": "save the disk as an image", "expected": "success", "outcome": "ok", "as_expected": true}
+{"side": "aca", "surface": "Python SDK", "operation": "begin_commit", "case": "poller", "expected": "success", "outcome": "ok", "as_expected": true}
+{"side": "aca", "surface": "Python SDK", "operation": "list_disk_images", "case": "group images", "expected": "success", "outcome": "ok", "as_expected": true}
+{"side": "aca", "surface": "Python SDK", "operation": "get_disk_image", "case": "by id", "expected": "success", "outcome": "ok", "as_expected": true}
+{"side": "aca", "surface": "Python SDK", "operation": "create_sandbox", "case": "from the saved disk, app starts by itself", "expected": "success", "outcome": "ok", "as_expected": true}
+{"side": "aca", "surface": "Python SDK", "operation": "exec", "case": "app started by the entrypoint", "expected": "success", "outcome": "refused", "as_expected": false}
+{"side": "aca", "surface": "Python SDK", "operation": "create_disk_image", "case": "public container image", "expected": "success", "outcome": "ok", "as_expected": true}
+{"side": "aca", "surface": "Python SDK", "operation": "begin_create_disk_image", "case": "poller, waits until ready", "expected": "success", "outcome": "ok", "as_expected": true}
+{"side": "aca", "surface": "Python SDK", "operation": "set_lifecycle_policy", "case": "suspend after 60 s idle", "expected": "success", "outcome": "ok", "as_expected": true}
+{"side": "aca", "surface": "Python SDK", "operation": "set_lifecycle_policy", "case": "it suspends by itself", "expected": "success", "outcome": "refused", "as_expected": false}
+{"side": "aca", "surface": "Python SDK", "operation": "set_lifecycle_policy", "case": "it deletes itself 60 s after that", "expected": "success", "outcome": "ok", "as_expected": true}
+{"side": "aca", "surface": "Python SDK", "operation": "delete", "case": "one sandbox", "expected": "success", "outcome": "ok", "as_expected": true}
+{"side": "aca", "surface": "Python SDK", "operation": "delete", "case": "it is gone", "expected": "refusal", "outcome": "refused", "as_expected": false}
+{"side": "aca", "surface": "Python SDK", "operation": "begin_delete", "case": "poller", "expected": "success", "outcome": "ok", "as_expected": true}
+{"side": "aca", "surface": "Python SDK", "operation": "delete_sandbox", "case": "by id", "expected": "success", "outcome": "ok", "as_expected": true}
+{"side": "aca", "surface": "Python SDK", "operation": "begin_delete_sandbox", "case": "poller, by id", "expected": "success", "outcome": "ok", "as_expected": true}
+{"side": "aca", "surface": "Python SDK", "operation": "delete_snapshot", "case": "by id", "expected": "success", "outcome": "ok", "as_expected": true}
+{"side": "aca", "surface": "Python SDK", "operation": "begin_delete_snapshot", "case": "poller", "expected": "success", "outcome": "ok", "as_expected": true}
+{"side": "aca", "surface": "Python SDK", "operation": "delete_disk_image", "case": "by id", "expected": "success", "outcome": "ok", "as_expected": true}
+{"side": "aca", "surface": "Python SDK", "operation": "begin_delete_disk_image", "case": "poller", "expected": "success", "outcome": "ok", "as_expected": true}
+{"side": "aca", "surface": "Python SDK", "operation": "delete_volume", "case": "blob volume", "expected": "success", "outcome": "ok", "as_expected": true}
+{"side": "aca", "surface": "Python SDK", "operation": "begin_delete_volume", "case": "data disk", "expected": "success", "outcome": "ok", "as_expected": true}
+{"side": "aca", "surface": "Python SDK", "operation": "delete_secret", "case": "by id", "expected": "success", "outcome": "ok", "as_expected": true}
+{"side": "aca", "surface": "Python SDK", "operation": "close", "case": "both clients", "expected": "success", "outcome": "ok", "as_expected": true}
+{"side": "aca", "surface": "Python SDK", "operation": "read_file", "case": "missing file", "expected": "refusal", "outcome": "refused", "as_expected": true}
+{"side": "aca", "surface": "Python SDK", "operation": "mkdir", "case": "parent folder missing", "expected": "refusal", "outcome": "refused", "as_expected": true}
+{"side": "aca", "surface": "Python SDK", "operation": "delete_file", "case": "one file, then a folder with content", "expected": "success", "outcome": "ok", "as_expected": true}
+{"side": "aca", "surface": "Python SDK", "operation": "add_port", "case": "email= only: the service wants a tenant id, the method has no field for it", "expected": "refusal", "outcome": "refused", "as_expected": true}
+{"side": "aca", "surface": "Python SDK", "operation": "update_ports", "case": "Entra sign-in for my tenant", "expected": "success", "outcome": "refused", "as_expected": false}
+{"side": "aca", "surface": "Python SDK", "operation": "update_ports", "case": "open it without signing in", "expected": "success", "outcome": "refused", "as_expected": false}
+{"side": "aca", "surface": "Python SDK", "operation": "remove_port", "case": "take it away", "expected": "success", "outcome": "refused", "as_expected": false}
+{"side": "aca", "surface": "Python SDK", "operation": "add_port", "case": "anonymous, only this PC's address", "expected": "success", "outcome": "ok", "as_expected": true}
+{"side": "aca", "surface": "Python SDK", "operation": "add_port", "case": "open the URL from this PC", "expected": "success", "outcome": "ok", "as_expected": true}
+{"side": "aca", "surface": "Python SDK", "operation": "begin_stop", "case": "poller", "expected": "success", "outcome": "ok", "as_expected": true}
+{"side": "aca", "surface": "Python SDK", "operation": "stop", "case": "a second time is an error", "expected": "refusal", "outcome": "refused", "as_expected": true}
+{"side": "aca", "surface": "Python SDK", "operation": "exec", "case": "on a stopped sandbox is an error", "expected": "refusal", "outcome": "refused", "as_expected": true}
+{"side": "aca", "surface": "Python SDK", "operation": "read_file", "case": "on a stopped sandbox is an error", "expected": "refusal", "outcome": "refused", "as_expected": true}
+{"side": "aca", "surface": "Python SDK", "operation": "add_port", "case": "opening the URL wakes the stopped sandbox, memory kept", "expected": "success", "outcome": "ok", "as_expected": true}
+{"side": "aca", "surface": "Python SDK", "operation": "remove_port", "case": "the URL after removal", "expected": "success", "outcome": "refused", "as_expected": false}
+{"side": "aca", "surface": "Python SDK", "operation": "create_volume", "case": "data disk 1 GiB", "expected": "success", "outcome": "ok", "as_expected": true}
+{"side": "aca", "surface": "Python SDK", "operation": "add_volume_mount", "case": "data disk needs disk-only suspend", "expected": "success", "outcome": "refused", "as_expected": false}
+{"side": "aca", "surface": "Python SDK", "operation": "add_volume_mount", "case": "the same data disk in a second sandbox", "expected": "refusal", "outcome": "refused", "as_expected": false}
+{"side": "aca", "surface": "Python SDK", "operation": "stop", "case": "disk-only suspend: what is left after resume", "expected": "success", "outcome": "ok", "as_expected": true}
+{"side": "aca", "surface": "Python SDK", "operation": "commit", "case": "disk image with the app in it", "expected": "success", "outcome": "ok", "as_expected": true}
+{"side": "aca", "surface": "Python SDK", "operation": "create_sandbox", "case": "entrypoint and cmd: which process runs", "expected": "success", "outcome": "ok", "as_expected": true}
+{"side": "aca", "surface": "Python SDK", "operation": "create_sandbox", "case": "entrypoint through a shell: which process runs", "expected": "success", "outcome": "ok", "as_expected": true}
+{"side": "aca", "surface": "Python SDK", "operation": "set_lifecycle_policy", "case": "60 s idle: it suspends by itself", "expected": "success", "outcome": "ok", "as_expected": true}
+{"side": "aca", "surface": "Python SDK", "operation": "delete", "case": "reading a deleted sandbox", "expected": "refusal", "outcome": "refused", "as_expected": true}
+{"side": "aca", "surface": "Python SDK", "operation": "delete_volume", "case": "after its sandbox is gone", "expected": "success", "outcome": "ok", "as_expected": true}
+{"side": "aca", "surface": "Python SDK", "operation": "create_sandbox", "case": "port that wakes the sandbox: open it while running", "expected": "success", "outcome": "ok", "as_expected": true}
+{"side": "aca", "surface": "Python SDK", "operation": "create_sandbox", "case": "same port after a stop: the request wakes it, memory kept", "expected": "success", "outcome": "ok", "as_expected": true}
+{"side": "aca", "surface": "Python SDK", "operation": "update_ports", "case": "replace the list with one port", "expected": "success", "outcome": "refused", "as_expected": false}
+{"side": "aca", "surface": "Python SDK", "operation": "update_ports", "case": "replace the list with nothing", "expected": "success", "outcome": "ok", "as_expected": true}
+{"side": "aca", "surface": "Python SDK", "operation": "remove_port", "case": "take it away, then open the URL", "expected": "success", "outcome": "ok", "as_expected": true}
+{"side": "aca", "surface": "Python SDK", "operation": "create_volume", "case": "data disk 1 GiB", "expected": "success", "outcome": "ok", "as_expected": true}
+{"side": "aca", "surface": "Python SDK", "operation": "add_volume_mount", "case": "data disk (needs disk-only suspend and free disk budget)", "expected": "success", "outcome": "ok", "as_expected": true}
+{"side": "aca", "surface": "Python SDK", "operation": "add_volume_mount", "case": "the same data disk in a second sandbox", "expected": "refusal", "outcome": "refused", "as_expected": false}
+{"side": "aca", "surface": "Python SDK", "operation": "stop", "case": "data disk after stop and resume", "expected": "success", "outcome": "ok", "as_expected": true}
+{"side": "aca", "surface": "Python SDK", "operation": "create_sandbox", "case": "entrypoint and cmd on a Microsoft image: processes", "expected": "success", "outcome": "ok", "as_expected": true}
+{"side": "aca", "surface": "Python SDK", "operation": "create_sandbox", "case": "entrypoint on my own disk image: processes", "expected": "success", "outcome": "ok", "as_expected": true}
+{"side": "aca", "surface": "Python SDK", "operation": "create_sandbox", "case": "what the platform stored", "expected": "success", "outcome": "ok", "as_expected": true}
+{"side": "aca", "surface": "Python SDK", "operation": "delete_volume", "case": "data disk", "expected": "success", "outcome": "ok", "as_expected": true}
+{"side": "aca", "surface": "Python SDK", "operation": "add_egress_rewrite_rule", "case": "example.com is answered by learn.microsoft.com", "expected": "success", "outcome": "ok", "as_expected": true}
+{"side": "aca", "surface": "portal", "operation": "create a sandbox", "case": "wizard: public image, default size", "expected": "success", "outcome": "ok", "as_expected": true}
+{"side": "aca", "surface": "portal", "operation": "terminal", "case": "type a command", "expected": "success", "outcome": "ok", "as_expected": true}
+{"side": "aca", "surface": "portal", "operation": "terminal", "case": "second terminal tab", "expected": "success", "outcome": "ok", "as_expected": true}
+{"side": "aca", "surface": "portal", "operation": "outbound record", "case": "a request shows up in the list", "expected": "success", "outcome": "refused", "as_expected": false}
+{"side": "aca", "surface": "portal", "operation": "outbound rules", "case": "deny all but one host, effective at once", "expected": "success", "outcome": "refused", "as_expected": false}
+{"side": "aca", "surface": "portal", "operation": "lifecycle policy", "case": "suspend time and mode", "expected": "success", "outcome": "refused", "as_expected": false}
+{"side": "aca", "surface": "portal", "operation": "ports", "case": "port 3000 with Entra ID sign-in", "expected": "success", "outcome": "refused", "as_expected": false}
+{"side": "aca", "surface": "portal", "operation": "memory snapshot", "case": "from the running sandbox", "expected": "success", "outcome": "refused", "as_expected": false}
+{"side": "aca", "surface": "portal", "operation": "disk image from a sandbox", "case": "disk snapshot", "expected": "success", "outcome": "refused", "as_expected": false}
+{"side": "aca", "surface": "portal", "operation": "files", "case": "new folder", "expected": "success", "outcome": "refused", "as_expected": false}
+{"side": "aca", "surface": "portal", "operation": "files", "case": "delete it", "expected": "success", "outcome": "refused", "as_expected": false}
+{"side": "aca", "surface": "portal", "operation": "terminal", "case": "type a command", "expected": "success", "outcome": "ok", "as_expected": true}
+{"side": "aca", "surface": "portal", "operation": "outbound record", "case": "a request shows up in the list", "expected": "success", "outcome": "ok", "as_expected": true}
+{"side": "aca", "surface": "portal", "operation": "outbound rules", "case": "deny all but one host, effective at once", "expected": "success", "outcome": "ok", "as_expected": true}
+{"side": "aca", "surface": "portal", "operation": "lifecycle policy", "case": "suspend time and mode", "expected": "success", "outcome": "ok", "as_expected": true}
+{"side": "aca", "surface": "portal", "operation": "ports", "case": "port 3000 with Entra ID sign-in", "expected": "success", "outcome": "refused", "as_expected": false}
+{"side": "aca", "surface": "portal", "operation": "memory snapshot", "case": "from the running sandbox", "expected": "success", "outcome": "ok", "as_expected": true}
+{"side": "aca", "surface": "portal", "operation": "disk image from a sandbox", "case": "disk snapshot", "expected": "success", "outcome": "ok", "as_expected": true}
+{"side": "aca", "surface": "portal", "operation": "files", "case": "new folder", "expected": "success", "outcome": "ok", "as_expected": true}
+{"side": "aca", "surface": "portal", "operation": "files", "case": "delete it", "expected": "success", "outcome": "refused", "as_expected": false}
+{"side": "aca", "surface": "portal", "operation": "processes", "case": "end one process", "expected": "success", "outcome": "refused", "as_expected": false}
+{"side": "aca", "surface": "portal", "operation": "container log", "case": "filter STDERR, download on", "expected": "success", "outcome": "ok", "as_expected": true}
+{"side": "aca", "surface": "portal", "operation": "CPU and memory", "case": "live values of this sandbox", "expected": "success", "outcome": "ok", "as_expected": true}
+{"side": "aca", "surface": "portal", "operation": "stop", "case": "from the header", "expected": "success", "outcome": "ok", "as_expected": true}
+{"side": "aca", "surface": "portal", "operation": "resume", "case": "from the header", "expected": "success", "outcome": "ok", "as_expected": true}
+{"side": "aca", "surface": "portal", "operation": "details", "case": "side panel with all settings", "expected": "success", "outcome": "ok", "as_expected": true}
+{"side": "aca", "surface": "portal", "operation": "terminal", "case": "second terminal tab", "expected": "success", "outcome": "ok", "as_expected": true}
+{"side": "aca", "surface": "portal", "operation": "ports", "case": "port 3000 for my account only", "expected": "success", "outcome": "ok", "as_expected": true}
+{"side": "aca", "surface": "portal", "operation": "ports", "case": "open it in the signed-in browser", "expected": "success", "outcome": "ok", "as_expected": true}
+{"side": "aca", "surface": "portal", "operation": "files", "case": "delete a folder", "expected": "success", "outcome": "ok", "as_expected": true}
+{"side": "aca", "surface": "portal", "operation": "processes", "case": "end one process", "expected": "success", "outcome": "refused", "as_expected": false}
+{"side": "aca", "surface": "portal", "operation": "secrets", "case": "create", "expected": "success", "outcome": "refused", "as_expected": false}
+{"side": "aca", "surface": "portal", "operation": "volumes", "case": "create", "expected": "success", "outcome": "ok", "as_expected": true}
+{"side": "aca", "surface": "portal", "operation": "volumes", "case": "delete", "expected": "success", "outcome": "ok", "as_expected": true}
+{"side": "aca", "surface": "portal", "operation": "disk images", "case": "import a container image", "expected": "success", "outcome": "ok", "as_expected": true}
+{"side": "aca", "surface": "portal", "operation": "snapshots", "case": "list with create and delete", "expected": "success", "outcome": "ok", "as_expected": true}
+{"side": "aca", "surface": "portal", "operation": "activity log", "case": "who did what to the group", "expected": "success", "outcome": "ok", "as_expected": true}
+{"side": "aca", "surface": "portal", "operation": "networking", "case": "VNET and private endpoint pages", "expected": "success", "outcome": "ok", "as_expected": true}
+{"side": "aca", "surface": "portal", "operation": "tags", "case": "add one to the group", "expected": "success", "outcome": "ok", "as_expected": true}
+{"side": "aca", "surface": "portal", "operation": "delete", "case": "from the menu", "expected": "success", "outcome": "refused", "as_expected": false}
+{"side": "aca", "surface": "portal", "operation": "ports", "case": "open the page after sign-in", "expected": "success", "outcome": "refused", "as_expected": false}
+{"side": "aca", "surface": "portal", "operation": "processes", "case": "end one process", "expected": "success", "outcome": "refused", "as_expected": false}
+{"side": "aca", "surface": "portal", "operation": "secrets", "case": "create", "expected": "success", "outcome": "ok", "as_expected": true}
+{"side": "aca", "surface": "portal", "operation": "delete", "case": "from the menu, typed confirmation", "expected": "success", "outcome": "ok", "as_expected": true}
+{"side": "aca", "surface": "portal", "operation": "ports", "case": "open the page after sign-in", "expected": "success", "outcome": "ok", "as_expected": true}
+{"side": "aca", "surface": "portal", "operation": "processes", "case": "end one process", "expected": "success", "outcome": "refused", "as_expected": false}
+{"side": "aca", "surface": "portal", "operation": "processes", "case": "end one process", "expected": "success", "outcome": "refused", "as_expected": false}
+{"side": "hosted", "surface": "CLI", "operation": "ai agent version", "case": "version", "expected": "success", "outcome": "ok", "as_expected": true}
+{"side": "hosted", "surface": "CLI", "operation": "ai agent show", "case": "status", "expected": "success", "outcome": "ok", "as_expected": true}
+{"side": "hosted", "surface": "CLI", "operation": "ai agent endpoint show", "case": "which version answers", "expected": "success", "outcome": "ok", "as_expected": true}
+{"side": "hosted", "surface": "CLI", "operation": "ai agent endpoint update", "case": "pin version 1 from azure.yaml", "expected": "success", "outcome": "ok", "as_expected": true}
+{"side": "hosted", "surface": "CLI", "operation": "ai agent endpoint show", "case": "after the change", "expected": "success", "outcome": "ok", "as_expected": true}
+{"side": "hosted", "surface": "CLI", "operation": "ai agent sessions create", "case": "my own id, version 2", "expected": "success", "outcome": "ok", "as_expected": true}
+{"side": "hosted", "surface": "CLI", "operation": "ai agent sessions list", "case": "list", "expected": "success", "outcome": "ok", "as_expected": true}
+{"side": "hosted", "surface": "CLI", "operation": "ai agent sessions show", "case": "one session", "expected": "success", "outcome": "ok", "as_expected": true}
+{"side": "hosted", "surface": "CLI", "operation": "ai agent invoke", "case": "one request", "expected": "success", "outcome": "ok", "as_expected": true}
+{"side": "hosted", "surface": "CLI", "operation": "ai agent files upload", "case": "local file in", "expected": "success", "outcome": "ok", "as_expected": true}
+{"side": "hosted", "surface": "CLI", "operation": "ai agent files list", "case": "folder", "expected": "success", "outcome": "ok", "as_expected": true}
+{"side": "hosted", "surface": "CLI", "operation": "ai agent files stat", "case": "metadata", "expected": "success", "outcome": "ok", "as_expected": true}
+{"side": "hosted", "surface": "CLI", "operation": "ai agent files download", "case": "back to this PC", "expected": "success", "outcome": "ok", "as_expected": true}
+{"side": "hosted", "surface": "CLI", "operation": "ai agent files mkdir", "case": "folder", "expected": "success", "outcome": "refused", "as_expected": false}
+{"side": "hosted", "surface": "CLI", "operation": "ai agent files delete", "case": "folder with content", "expected": "success", "outcome": "ok", "as_expected": true}
+{"side": "hosted", "surface": "CLI", "operation": "ai agent monitor", "case": "last 5 log lines", "expected": "success", "outcome": "ok", "as_expected": true}
+{"side": "hosted", "surface": "CLI", "operation": "ai agent monitor", "case": "container events", "expected": "success", "outcome": "ok", "as_expected": true}
+{"side": "hosted", "surface": "CLI", "operation": "ai agent sessions stop", "case": "running session", "expected": "success", "outcome": "ok", "as_expected": true}
+{"side": "hosted", "surface": "CLI", "operation": "ai agent sessions stop", "case": "a second time (help says: no error)", "expected": "success", "outcome": "ok", "as_expected": true}
+{"side": "hosted", "surface": "CLI", "operation": "ai agent sessions show", "case": "after stop", "expected": "success", "outcome": "ok", "as_expected": true}
+{"side": "hosted", "surface": "CLI", "operation": "ai agent code download", "case": "source of version 1", "expected": "success", "outcome": "ok", "as_expected": true}
+{"side": "hosted", "surface": "CLI", "operation": "ai agent invocations show", "case": "the agent has no handler for it", "expected": "success", "outcome": "refused", "as_expected": false}
+{"side": "hosted", "surface": "CLI", "operation": "ai agent invocations cancel", "case": "the agent has no handler for it", "expected": "success", "outcome": "refused", "as_expected": false}
+{"side": "hosted", "surface": "CLI", "operation": "ai agent invocations follow", "case": "only the Responses protocol has it", "expected": "refusal", "outcome": "refused", "as_expected": true}
+{"side": "hosted", "surface": "CLI", "operation": "ai agent state-stores list", "case": "state stores", "expected": "success", "outcome": "ok", "as_expected": true}
+{"side": "hosted", "surface": "CLI", "operation": "ai agent tasks list", "case": "background tasks", "expected": "success", "outcome": "ok", "as_expected": true}
+{"side": "hosted", "surface": "CLI", "operation": "ai agent doctor", "case": "health report of the project", "expected": "success", "outcome": "ok", "as_expected": true}
+{"side": "hosted", "surface": "CLI", "operation": "ai agent optimize list", "case": "none yet", "expected": "success", "outcome": "ok", "as_expected": true}
+{"side": "hosted", "surface": "CLI", "operation": "ai agent sample list", "case": "samples", "expected": "success", "outcome": "ok", "as_expected": true}
+{"side": "hosted", "surface": "CLI", "operation": "ai agent exec", "case": "is there a command to run something in the sandbox", "expected": "refusal", "outcome": "refused", "as_expected": true}
+{"side": "hosted", "surface": "CLI", "operation": "ai agent sessions start", "case": "is there a command to start a stopped session", "expected": "refusal", "outcome": "ok", "as_expected": false}
+{"side": "hosted", "surface": "CLI", "operation": "ai agent sessions delete", "case": "one session", "expected": "success", "outcome": "ok", "as_expected": true}
+{"side": "hosted", "surface": "CLI", "operation": "ai agent delete", "case": "one version", "expected": "success", "outcome": "ok", "as_expected": true}
+{"side": "hosted", "surface": "CLI", "operation": "ai agent delete", "case": "the agent", "expected": "success", "outcome": "ok", "as_expected": true}
+{"side": "hosted", "surface": "CLI", "operation": "ai agent init", "case": "existing project, my image", "expected": "success", "outcome": "ok", "as_expected": true}
+{"side": "hosted", "surface": "CLI", "operation": "deploy", "case": "azd deploy makes a new version", "expected": "success", "outcome": "ok", "as_expected": true}
+{"side": "hosted", "surface": "CLI", "operation": "ai agent add", "case": "one more agent in azure.yaml", "expected": "success", "outcome": "refused", "as_expected": false}
+{"side": "hosted", "surface": "CLI", "operation": "ai agent connection add", "case": "agent uses a connection", "expected": "success", "outcome": "refused", "as_expected": false}
+{"side": "hosted", "surface": "CLI", "operation": "ai agent toolbox add", "case": "agent uses a toolbox", "expected": "success", "outcome": "refused", "as_expected": false}
+{"side": "hosted", "surface": "CLI", "operation": "ai agent run", "case": "agent on this PC, one request", "expected": "success", "outcome": "ok", "as_expected": true}
+{"side": "hosted", "surface": "CLI", "operation": "ai agent sessions create", "case": "version 1", "expected": "success", "outcome": "ok", "as_expected": true}
+{"side": "hosted", "surface": "CLI", "operation": "ai agent invoke", "case": "start a job of 120 steps", "expected": "success", "outcome": "refused", "as_expected": false}
+{"side": "hosted", "surface": "CLI", "operation": "ai agent tasks list", "case": "running tasks", "expected": "success", "outcome": "ok", "as_expected": true}
+{"side": "hosted", "surface": "CLI", "operation": "ai agent invocations show", "case": "progress of the job", "expected": "success", "outcome": "ok", "as_expected": true}
+{"side": "hosted", "surface": "CLI", "operation": "ai agent invocations cancel", "case": "stop the job", "expected": "success", "outcome": "ok", "as_expected": true}
+{"side": "hosted", "surface": "CLI", "operation": "ai agent invocations show", "case": "after cancel: it stopped", "expected": "success", "outcome": "refused", "as_expected": false}
+{"side": "hosted", "surface": "CLI", "operation": "ai agent state-stores list", "case": "stores of the agent", "expected": "success", "outcome": "ok", "as_expected": true}
+{"side": "hosted", "surface": "CLI", "operation": "ai agent state-stores select", "case": "pick one", "expected": "success", "outcome": "ok", "as_expected": true}
+{"side": "hosted", "surface": "CLI", "operation": "ai agent state-stores show", "case": "the picked one", "expected": "success", "outcome": "ok", "as_expected": true}
+{"side": "hosted", "surface": "CLI", "operation": "ai agent state-stores items list", "case": "keys", "expected": "success", "outcome": "ok", "as_expected": true}
+{"side": "hosted", "surface": "CLI", "operation": "ai agent state-stores items set", "case": "write from this PC", "expected": "success", "outcome": "ok", "as_expected": true}
+{"side": "hosted", "surface": "CLI", "operation": "ai agent state-stores items show", "case": "read it back", "expected": "success", "outcome": "ok", "as_expected": true}
+{"side": "hosted", "surface": "CLI", "operation": "ai agent state-stores items delete", "case": "remove it", "expected": "success", "outcome": "ok", "as_expected": true}
+{"side": "hosted", "surface": "CLI", "operation": "ai agent files mkdir", "case": "one level", "expected": "success", "outcome": "ok", "as_expected": true}
+{"side": "hosted", "surface": "CLI", "operation": "ai agent files mkdir", "case": "two levels at once (help: parents are created)", "expected": "success", "outcome": "refused", "as_expected": false}
+{"side": "hosted", "surface": "CLI", "operation": "ai agent sessions delete", "case": "clean up", "expected": "success", "outcome": "ok", "as_expected": true}
+{"side": "hosted", "surface": "CLI", "operation": "ai agent add", "case": "one more agent in azure.yaml", "expected": "success", "outcome": "ok", "as_expected": true}
+{"side": "hosted", "surface": "CLI", "operation": "ai agent connection add", "case": "agent uses a connection", "expected": "success", "outcome": "ok", "as_expected": true}
+{"side": "hosted", "surface": "CLI", "operation": "ai agent toolbox add", "case": "agent uses a toolbox", "expected": "success", "outcome": "ok", "as_expected": true}
+{"side": "hosted", "surface": "CLI", "operation": "ai agent tasks list", "case": "running tasks", "expected": "success", "outcome": "ok", "as_expected": true}
+{"side": "hosted", "surface": "CLI", "operation": "ai agent tasks show", "case": "one task", "expected": "success", "outcome": "ok", "as_expected": true}
+{"side": "hosted", "surface": "CLI", "operation": "ai agent invocations cancel", "case": "stop a running job", "expected": "success", "outcome": "ok", "as_expected": true}
+{"side": "hosted", "surface": "CLI", "operation": "ai agent invocations show", "case": "after cancel: the job stopped", "expected": "success", "outcome": "refused", "as_expected": false}
+{"side": "hosted", "surface": "REST", "operation": "GET computes", "case": "list", "expected": "success", "outcome": "ok", "as_expected": true}
+{"side": "hosted", "surface": "REST", "operation": "GET computes/default", "case": "state and capabilities", "expected": "success", "outcome": "ok", "as_expected": true}
+{"side": "hosted", "surface": "REST", "operation": "GET lifecycle-policy", "case": "idle time", "expected": "success", "outcome": "ok", "as_expected": true}
+{"side": "hosted", "surface": "REST", "operation": "PATCH lifecycle-policy", "case": "idle 119 s", "expected": "refusal", "outcome": "refused", "as_expected": true}
+{"side": "hosted", "surface": "REST", "operation": "PATCH lifecycle-policy", "case": "idle 120 s", "expected": "success", "outcome": "ok", "as_expected": true}
+{"side": "hosted", "surface": "REST", "operation": "PATCH lifecycle-policy", "case": "idle 14400 s", "expected": "success", "outcome": "ok", "as_expected": true}
+{"side": "hosted", "surface": "REST", "operation": "PATCH lifecycle-policy", "case": "idle 14401 s", "expected": "refusal", "outcome": "refused", "as_expected": true}
+{"side": "hosted", "surface": "REST", "operation": "PATCH lifecycle-policy", "case": "idle 900 s", "expected": "success", "outcome": "ok", "as_expected": true}
+{"side": "hosted", "surface": "REST", "operation": "POST :exec", "case": "exit code 3 comes back", "expected": "success", "outcome": "ok", "as_expected": true}
+{"side": "hosted", "surface": "REST", "operation": "POST :exec", "case": "2 s limit on a 10 s command", "expected": "success", "outcome": "ok", "as_expected": true}
+{"side": "hosted", "surface": "REST", "operation": "POST :exec", "case": "limit of 121 s", "expected": "refusal", "outcome": "refused", "as_expected": true}
+{"side": "hosted", "surface": "REST", "operation": "POST :exec", "case": "a command that runs 100 s", "expected": "success", "outcome": "ok", "as_expected": true}
+{"side": "hosted", "surface": "REST", "operation": "POST :exec", "case": "1 MB of output, how much comes back", "expected": "success", "outcome": "ok", "as_expected": true}
+{"side": "hosted", "surface": "REST", "operation": "GET exec/stream", "case": "terminal: type, resize, exit code", "expected": "success", "outcome": "ok", "as_expected": true}
+{"side": "hosted", "surface": "REST", "operation": "GET exec/stream", "case": "no terminal: stdin then close", "expected": "success", "outcome": "ok", "as_expected": true}
+{"side": "hosted", "surface": "REST", "operation": "PUT ports/{port}", "case": "open 3000", "expected": "success", "outcome": "ok", "as_expected": true}
+{"side": "hosted", "surface": "REST", "operation": "PUT ports/{port}", "case": "same again", "expected": "success", "outcome": "ok", "as_expected": true}
+{"side": "hosted", "surface": "REST", "operation": "PUT ports/{port}", "case": "same port, other name", "expected": "refusal", "outcome": "refused", "as_expected": true}
+{"side": "hosted", "surface": "REST", "operation": "PUT ports/{port}", "case": "8088 is the platform's", "expected": "refusal", "outcome": "refused", "as_expected": true}
+{"side": "hosted", "surface": "REST", "operation": "PUT ports/{port}", "case": "80 is out of range", "expected": "refusal", "outcome": "refused", "as_expected": true}
+{"side": "hosted", "surface": "REST", "operation": "PUT ports/{port}", "case": "ports 2 to 8", "expected": "success", "outcome": "ok", "as_expected": true}
+{"side": "hosted", "surface": "REST", "operation": "PUT ports/{port}", "case": "a ninth port", "expected": "refusal", "outcome": "refused", "as_expected": true}
+{"side": "hosted", "surface": "REST", "operation": "GET ports/{port}", "case": "one port", "expected": "success", "outcome": "ok", "as_expected": true}
+{"side": "hosted", "surface": "REST", "operation": "GET ports", "case": "all ports", "expected": "success", "outcome": "ok", "as_expected": true}
+{"side": "hosted", "surface": "REST", "operation": "DELETE ports/{port}", "case": "close one", "expected": "success", "outcome": "ok", "as_expected": true}
+{"side": "hosted", "surface": "REST", "operation": "DELETE ports/{port}", "case": "close it again", "expected": "refusal", "outcome": "refused", "as_expected": true}
+{"side": "hosted", "surface": "REST", "operation": "GET egress-policy", "case": "outbound rules", "expected": "success", "outcome": "ok", "as_expected": true}
+{"side": "hosted", "surface": "REST", "operation": "GET :logstream", "case": "container log, live", "expected": "success", "outcome": "ok", "as_expected": true}
+{"side": "hosted", "surface": "REST", "operation": "x-ms-user-identity", "case": "act for another user without the extra permission", "expected": "refusal", "outcome": "refused", "as_expected": true}
+{"side": "hosted", "surface": "REST", "operation": "GET computes/default", "case": "state after stop", "expected": "success", "outcome": "ok", "as_expected": true}
+{"side": "hosted", "surface": "REST", "operation": "POST :exec", "case": "on a session the user stopped", "expected": "refusal", "outcome": "refused", "as_expected": true}
+{"side": "hosted", "surface": "REST", "operation": "POST :start", "case": "start it again", "expected": "success", "outcome": "ok", "as_expected": true}
+{"side": "hosted", "surface": "REST", "operation": "POST :start", "case": "while it runs", "expected": "refusal", "outcome": "refused", "as_expected": true}
+{"side": "hosted", "surface": "REST", "operation": "POST :exec", "case": "memory and file after stop and start", "expected": "success", "outcome": "ok", "as_expected": true}
+{"side": "hosted", "surface": "REST", "operation": "GET ports", "case": "ports after stop and start", "expected": "success", "outcome": "ok", "as_expected": true}
+{"side": "hosted", "surface": "REST", "operation": "PATCH lifecycle-policy", "case": "idle 120 s: it suspends by itself", "expected": "success", "outcome": "ok", "as_expected": true}
+{"side": "hosted", "surface": "REST", "operation": "POST :exec", "case": "a command wakes an idle session", "expected": "success", "outcome": "ok", "as_expected": true}
+{"side": "hosted", "surface": "REST", "operation": "POST invocations", "case": "a disabled agent", "expected": "refusal", "outcome": "refused", "as_expected": true}
+{"side": "hosted", "surface": "REST", "operation": "GET computes/default", "case": "is a running session cut off", "expected": "success", "outcome": "refused", "as_expected": false}
+{"side": "hosted", "surface": "REST", "operation": "POST invocations", "case": "its session after that", "expected": "refusal", "outcome": "refused", "as_expected": true}
+{"side": "hosted", "surface": "REST", "operation": "GET exec/stream", "case": "terminal: type, resize, exit code", "expected": "success", "outcome": "ok", "as_expected": true}
+{"side": "hosted", "surface": "REST", "operation": "GET exec/stream", "case": "no terminal: stdin then close", "expected": "success", "outcome": "ok", "as_expected": true}
+{"side": "hosted", "surface": "REST", "operation": "PUT raiPolicies (ARM)", "case": "allow one host, deny the rest", "expected": "success", "outcome": "ok", "as_expected": true}
+{"side": "hosted", "surface": "REST", "operation": "PUT raiPolicies (ARM)", "case": "what the session can reach", "expected": "success", "outcome": "ok", "as_expected": true}
+{"side": "hosted", "surface": "REST", "operation": "PUT raiPolicies (ARM)", "case": "add a host, a header and a rewrite", "expected": "success", "outcome": "refused", "as_expected": false}
+{"side": "hosted", "surface": "REST", "operation": "PUT raiPolicies (ARM)", "case": "the running session after the change", "expected": "success", "outcome": "ok", "as_expected": true}
+{"side": "hosted", "surface": "REST", "operation": "PUT raiPolicies (ARM)", "case": "a new session on the same version", "expected": "success", "outcome": "ok", "as_expected": true}
+{"side": "hosted", "surface": "REST", "operation": "PUT raiPolicies (ARM)", "case": "header added outside the sandbox", "expected": "success", "outcome": "ok", "as_expected": true}
+{"side": "hosted", "surface": "REST", "operation": "GET egress-policy", "case": "what the session API shows about the rules", "expected": "success", "outcome": "ok", "as_expected": true}
+{"side": "hosted", "surface": "REST", "operation": "PATCH lifecycle-policy", "case": "idle 120 s, state read once after N s", "expected": "success", "outcome": "ok", "as_expected": true}
+{"side": "hosted", "surface": "REST", "operation": "PUT raiPolicies (ARM)", "case": "add a host, a header and a rewrite", "expected": "success", "outcome": "ok", "as_expected": true}
+{"side": "hosted", "surface": "REST", "operation": "PUT raiPolicies (ARM)", "case": "the running session after the change: still the old rules", "expected": "success", "outcome": "ok", "as_expected": true}
+{"side": "hosted", "surface": "REST", "operation": "PUT raiPolicies (ARM)", "case": "a new session on the same version: new rules", "expected": "success", "outcome": "ok", "as_expected": true}
+{"side": "hosted", "surface": "REST", "operation": "PUT raiPolicies (ARM)", "case": "header added outside the sandbox", "expected": "success", "outcome": "ok", "as_expected": true}
+{"side": "hosted", "surface": "REST", "operation": "PUT raiPolicies (ARM)", "case": "old name goes to a new host", "expected": "success", "outcome": "ok", "as_expected": true}
+{"side": "hosted", "surface": "REST", "operation": "PUT raiPolicies (ARM)", "case": "a host with no rule", "expected": "success", "outcome": "ok", "as_expected": true}
+{"side": "hosted", "surface": "REST", "operation": "Application Insights", "case": "which requests were allowed and denied", "expected": "success", "outcome": "refused", "as_expected": false}
+{"side": "hosted", "surface": "REST", "operation": "PUT raiPolicies (ARM)", "case": "rewrite a name that exists in DNS", "expected": "success", "outcome": "ok", "as_expected": true}
+{"side": "hosted", "surface": "REST", "operation": "PUT raiPolicies (ARM)", "case": "the old name now answers with the new host's page", "expected": "success", "outcome": "ok", "as_expected": true}
+{"side": "hosted", "surface": "REST", "operation": "Application Insights", "case": "which outbound requests were allowed and denied", "expected": "success", "outcome": "ok", "as_expected": true}
+{"side": "hosted", "surface": "REST", "operation": "POST invocations", "case": "start a background job", "expected": "success", "outcome": "ok", "as_expected": true}
+{"side": "hosted", "surface": "REST", "operation": "GET invocations/{id}", "case": "progress of the job", "expected": "success", "outcome": "ok", "as_expected": true}
+{"side": "hosted", "surface": "REST", "operation": "POST invocations/{id}/cancel", "case": "ask it to stop", "expected": "success", "outcome": "ok", "as_expected": true}
+{"side": "hosted", "surface": "REST", "operation": "GET invocations/{id}", "case": "after cancel: it stopped and stays stopped", "expected": "success", "outcome": "ok", "as_expected": true}
+{"side": "hosted", "surface": "Python SDK", "operation": "create_version", "case": "typed model, container image", "expected": "success", "outcome": "ok", "as_expected": true}
+{"side": "hosted", "surface": "Python SDK", "operation": "create_version", "case": "plain body with exec and ports on (no typed field for it)", "expected": "success", "outcome": "ok", "as_expected": true}
+{"side": "hosted", "surface": "Python SDK", "operation": "create_version", "case": "memory snapshot on", "expected": "success", "outcome": "ok", "as_expected": true}
+{"side": "hosted", "surface": "Python SDK", "operation": "create_version", "case": "draft=True, which kind comes back", "expected": "success", "outcome": "ok", "as_expected": true}
+{"side": "hosted", "surface": "Python SDK", "operation": "create_version_from_code", "case": "zip of main.py, built in the cloud", "expected": "success", "outcome": "ok", "as_expected": true}
+{"side": "hosted", "surface": "Python SDK", "operation": "create_version_from_manifest", "case": "a manifest id that does not exist", "expected": "refusal", "outcome": "refused", "as_expected": true}
+{"side": "hosted", "surface": "Python SDK", "operation": "get_version", "case": "version 1 until it is ready", "expected": "success", "outcome": "ok", "as_expected": true}
+{"side": "hosted", "surface": "Python SDK", "operation": "get_version", "case": "version 2 until it is ready", "expected": "success", "outcome": "ok", "as_expected": true}
+{"side": "hosted", "surface": "Python SDK", "operation": "get_version", "case": "version 3 until it is ready", "expected": "success", "outcome": "ok", "as_expected": true}
+{"side": "hosted", "surface": "Python SDK", "operation": "get_version", "case": "version draft-1797953482201 until it is ready", "expected": "success", "outcome": "ok", "as_expected": true}
+{"side": "hosted", "surface": "Python SDK", "operation": "get_version", "case": "version 4 until it is ready", "expected": "success", "outcome": "ok", "as_expected": true}
+{"side": "hosted", "surface": "Python SDK", "operation": "list_versions", "case": "with drafts", "expected": "success", "outcome": "ok", "as_expected": true}
+{"side": "hosted", "surface": "Python SDK", "operation": "get", "case": "the agent", "expected": "success", "outcome": "ok", "as_expected": true}
+{"side": "hosted", "surface": "Python SDK", "operation": "list", "case": "agents in the project", "expected": "success", "outcome": "ok", "as_expected": true}
+{"side": "hosted", "surface": "Python SDK", "operation": "download_code", "case": "same bytes as uploaded", "expected": "success", "outcome": "ok", "as_expected": true}
+{"side": "hosted", "surface": "Python SDK", "operation": "update_details", "case": "pin the endpoint to version 1", "expected": "success", "outcome": "ok", "as_expected": true}
+{"side": "hosted", "surface": "Python SDK", "operation": "create_session", "case": "no version given: gets the pinned one", "expected": "success", "outcome": "ok", "as_expected": true}
+{"side": "hosted", "surface": "Python SDK", "operation": "update_details", "case": "two versions 50/50", "expected": "refusal", "outcome": "refused", "as_expected": false}
+{"side": "hosted", "surface": "Python SDK", "operation": "update_details", "case": "point it at version 2", "expected": "success", "outcome": "ok", "as_expected": true}
+{"side": "hosted", "surface": "Python SDK", "operation": "create_session", "case": "my own session id, version 2", "expected": "success", "outcome": "ok", "as_expected": true}
+{"side": "hosted", "surface": "Python SDK", "operation": "create_session", "case": "id of 5 characters", "expected": "refusal", "outcome": "refused", "as_expected": true}
+{"side": "hosted", "surface": "Python SDK", "operation": "create_session", "case": "an id that is taken", "expected": "success", "outcome": "refused", "as_expected": false}
+{"side": "hosted", "surface": "Python SDK", "operation": "get_session", "case": "by id", "expected": "success", "outcome": "ok", "as_expected": true}
+{"side": "hosted", "surface": "Python SDK", "operation": "list_sessions", "case": "newest two", "expected": "success", "outcome": "ok", "as_expected": true}
+{"side": "hosted", "surface": "Python SDK", "operation": "upload_session_file", "case": "small file in a new folder", "expected": "success", "outcome": "ok", "as_expected": true}
+{"side": "hosted", "surface": "Python SDK", "operation": "upload_session_file", "case": "49 MB", "expected": "success", "outcome": "ok", "as_expected": true}
+{"side": "hosted", "surface": "Python SDK", "operation": "upload_session_file", "case": "60 MB", "expected": "refusal", "outcome": "refused", "as_expected": false}
+{"side": "hosted", "surface": "Python SDK", "operation": "upload_session_file", "case": "a path outside the home folder", "expected": "refusal", "outcome": "refused", "as_expected": false}
+{"side": "hosted", "surface": "Python SDK", "operation": "list_session_files", "case": "home folder", "expected": "success", "outcome": "ok", "as_expected": true}
+{"side": "hosted", "surface": "Python SDK", "operation": "download_session_file", "case": "49 MB back", "expected": "success", "outcome": "ok", "as_expected": true}
+{"side": "hosted", "surface": "Python SDK", "operation": "delete_session_file", "case": "one file", "expected": "success", "outcome": "ok", "as_expected": true}
+{"side": "hosted", "surface": "Python SDK", "operation": "delete_session_file", "case": "a folder with content", "expected": "success", "outcome": "ok", "as_expected": true}
+{"side": "hosted", "surface": "Python SDK", "operation": "get_session_log_stream", "case": "container log over the SDK", "expected": "success", "outcome": "ok", "as_expected": true}
+{"side": "hosted", "surface": "Python SDK", "operation": "stop_session", "case": "running session", "expected": "success", "outcome": "ok", "as_expected": true}
+{"side": "hosted", "surface": "Python SDK", "operation": "stop_session", "case": "a second time", "expected": "success", "outcome": "refused", "as_expected": false}
+{"side": "hosted", "surface": "Python SDK", "operation": "stop_session", "case": "again, then a file call", "expected": "success", "outcome": "ok", "as_expected": true}
+{"side": "hosted", "surface": "Python SDK", "operation": "stop_session", "case": "again, then a request to the agent", "expected": "success", "outcome": "ok", "as_expected": true}
+{"side": "hosted", "surface": "Python SDK", "operation": "stop_session", "case": "snapshot version: stop, then a request", "expected": "success", "outcome": "ok", "as_expected": true}
+{"side": "hosted", "surface": "Python SDK", "operation": "disable", "case": "switch the agent off", "expected": "success", "outcome": "ok", "as_expected": true}
+{"side": "hosted", "surface": "Python SDK", "operation": "enable", "case": "switch it on, then a request", "expected": "success", "outcome": "ok", "as_expected": true}
+{"side": "hosted", "surface": "Python SDK", "operation": "list_optimization_jobs", "case": "none yet", "expected": "success", "outcome": "ok", "as_expected": true}
+{"side": "hosted", "surface": "Python SDK", "operation": "get_microsoft365_publish_defaults", "case": "read-only", "expected": "success", "outcome": "ok", "as_expected": true}
+{"side": "hosted", "surface": "Python SDK", "operation": "get_authorization", "case": "a connection that does not exist", "expected": "refusal", "outcome": "refused", "as_expected": false}
+{"side": "hosted", "surface": "Python SDK", "operation": "delete_session", "case": "one session", "expected": "success", "outcome": "ok", "as_expected": true}
+{"side": "hosted", "surface": "Python SDK", "operation": "get_session", "case": "a deleted session", "expected": "refusal", "outcome": "refused", "as_expected": true}
+{"side": "hosted", "surface": "Python SDK", "operation": "delete_version", "case": "version with sessions", "expected": "refusal", "outcome": "refused", "as_expected": false}
+{"side": "hosted", "surface": "Python SDK", "operation": "delete_version", "case": "force=True", "expected": "success", "outcome": "ok", "as_expected": true}
+{"side": "hosted", "surface": "Python SDK", "operation": "delete", "case": "the agent, with sessions", "expected": "refusal", "outcome": "refused", "as_expected": false}
+{"side": "hosted", "surface": "Python SDK", "operation": "delete", "case": "force=True", "expected": "success", "outcome": "ok", "as_expected": true}
+{"side": "hosted", "surface": "Python SDK", "operation": "get", "case": "the deleted agent", "expected": "refusal", "outcome": "refused", "as_expected": true}
+{"side": "hosted", "surface": "Python SDK", "operation": "get_session_log_stream", "case": "read the lines", "expected": "success", "outcome": "ok", "as_expected": true}
+{"side": "hosted", "surface": "Python SDK", "operation": "create_version", "case": "version that uses the guardrail", "expected": "success", "outcome": "ok", "as_expected": true}
+{"side": "hosted", "surface": "portal", "operation": "list agents", "case": "all agents of the project", "expected": "success", "outcome": "ok", "as_expected": true}
+{"side": "hosted", "surface": "portal", "operation": "pick the active version", "case": "version 1 for all callers", "expected": "success", "outcome": "refused", "as_expected": false}
+{"side": "hosted", "surface": "portal", "operation": "pick the active version", "case": "back to the latest", "expected": "success", "outcome": "refused", "as_expected": false}
+{"side": "hosted", "surface": "portal", "operation": "disable the agent", "case": "requests are refused", "expected": "success", "outcome": "ok", "as_expected": true}
+{"side": "hosted", "surface": "portal", "operation": "enable the agent", "case": "requests are answered again", "expected": "success", "outcome": "ok", "as_expected": true}
+{"side": "hosted", "surface": "portal", "operation": "compare versions", "case": "two versions side by side", "expected": "success", "outcome": "ok", "as_expected": true}
+{"side": "hosted", "surface": "portal", "operation": "version history", "case": "all versions", "expected": "success", "outcome": "ok", "as_expected": true}
+{"side": "hosted", "surface": "portal", "operation": "send a request", "case": "playground, Invocations protocol", "expected": "success", "outcome": "ok", "as_expected": true}
+{"side": "hosted", "surface": "portal", "operation": "terminal", "case": "type a command", "expected": "success", "outcome": "refused", "as_expected": false}
+{"side": "hosted", "surface": "portal", "operation": "files", "case": "upload", "expected": "success", "outcome": "ok", "as_expected": true}
+{"side": "hosted", "surface": "portal", "operation": "files", "case": "new folder", "expected": "success", "outcome": "ok", "as_expected": true}
+{"side": "hosted", "surface": "portal", "operation": "files", "case": "delete", "expected": "success", "outcome": "ok", "as_expected": true}
+{"side": "hosted", "surface": "portal", "operation": "container log", "case": "live, with level filter and download", "expected": "success", "outcome": "ok", "as_expected": true}
+{"side": "hosted", "surface": "portal", "operation": "one session", "case": "what its panel offers", "expected": "success", "outcome": "ok", "as_expected": true}
+{"side": "hosted", "surface": "portal", "operation": "outbound rules", "case": "see them", "expected": "success", "outcome": "ok", "as_expected": true}
+{"side": "hosted", "surface": "portal", "operation": "outbound rules", "case": "open them for editing", "expected": "success", "outcome": "ok", "as_expected": true}
+{"side": "hosted", "surface": "portal", "operation": "compute used by one agent", "case": "vCPU hours and GiB hours", "expected": "success", "outcome": "ok", "as_expected": true}
+{"side": "hosted", "surface": "portal", "operation": "delete an agent", "case": "from the list", "expected": "success", "outcome": "refused", "as_expected": false}
+{"side": "hosted", "surface": "portal", "operation": "pick the active version", "case": "back to the latest", "expected": "success", "outcome": "ok", "as_expected": true}
+{"side": "hosted", "surface": "portal", "operation": "pick the active version", "case": "version 1 for all callers", "expected": "success", "outcome": "ok", "as_expected": true}
+{"side": "hosted", "surface": "portal", "operation": "terminal", "case": "connect and type a command", "expected": "success", "outcome": "ok", "as_expected": true}
+{"side": "hosted", "surface": "portal", "operation": "one session", "case": "panel of a session on version 1", "expected": "success", "outcome": "refused", "as_expected": false}
+{"side": "hosted", "surface": "portal", "operation": "outbound rules", "case": "the rule editor shows the current rules", "expected": "success", "outcome": "ok", "as_expected": true}
+{"side": "hosted", "surface": "portal", "operation": "outbound rules", "case": "add a rule: which fields", "expected": "success", "outcome": "ok", "as_expected": true}
+{"side": "hosted", "surface": "portal", "operation": "outbound record", "case": "network decision inside a trace", "expected": "success", "outcome": "ok", "as_expected": true}
+{"side": "hosted", "surface": "portal", "operation": "delete an agent", "case": "from the list, name typed to confirm", "expected": "success", "outcome": "ok", "as_expected": true}
+{"side": "hosted", "surface": "portal", "operation": "one session", "case": "panel of one session", "expected": "success", "outcome": "ok", "as_expected": true}
+{"side": "hosted", "surface": "portal", "operation": "outbound record", "case": "network decision inside a trace", "expected": "success", "outcome": "refused", "as_expected": false}

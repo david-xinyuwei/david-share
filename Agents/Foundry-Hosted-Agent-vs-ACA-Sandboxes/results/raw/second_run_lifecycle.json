@@ -1,0 +1,123 @@
+[
+ {
+  "case_group": "crash",
+  "side": "hosted",
+  "case": "resilient job",
+  "processes": 2,
+  "new_process_after_s": 54,
+  "continued_from_step": 9,
+  "entered_as": "recovered",
+  "step_when_asked": 33
+ },
+ {
+  "case_group": "crash",
+  "side": "hosted",
+  "case": "next requests",
+  "asks": [
+   {
+    "http": 424,
+    "seconds": 60.5
+   },
+   {
+    "http": 200,
+    "seconds": 3.1
+   }
+  ]
+ },
+ {
+  "case_group": "crash",
+  "side": "aca",
+  "case": "default",
+  "answers_after_80_s": false,
+  "state": "Running",
+  "answers_after_stop_and_start": false
+ },
+ {
+  "case_group": "crash",
+  "side": "aca",
+  "case": "restart policy and health check",
+  "killed": {
+   "back_after_s": 11,
+   "steps_in_file": 0
+  },
+  "hung": {
+   "back_after_s": 63,
+   "steps_in_file": 0
+  }
+ },
+ {
+  "case_group": "crash",
+  "side": "hosted",
+  "case": "resilient job",
+  "processes": 2,
+  "new_process_after_s": 58,
+  "continued_from_step": 9,
+  "entered_as": "recovered",
+  "step_when_asked": 30,
+  "note": "same case, twelve minutes earlier"
+ },
+ {
+  "case_group": "stop",
+  "side": "hosted",
+  "state_after_45_s": "stopped",
+  "processes": 2,
+  "continued_from_step": 10,
+  "step_when_asked": 22
+ },
+ {
+  "case_group": "stop",
+  "side": "aca",
+  "state_after_45_s": "Stopped",
+  "pause_s": 51,
+  "step_before": 11,
+  "step_after": 12,
+  "same_process": true
+ },
+ {
+  "case_group": "idle",
+  "side": "hosted",
+  "steps": 240,
+  "done": 240,
+  "processes": 1,
+  "last_step_after_s": 261,
+  "state_at_the_end": "running"
+ },
+ {
+  "case_group": "idle",
+  "side": "aca",
+  "steps": 240,
+  "state_at_the_end": "Stopped",
+  "pause_s": 187,
+  "step_before": 144,
+  "step_after": 145,
+  "same_process": true
+ },
+ {
+  "case_group": "status",
+  "side": "hosted",
+  "idle_time_s": 120,
+  "stopped_after_s": 132,
+  "api_said_so_after_s": 337
+ },
+ {
+  "case_group": "status",
+  "side": "hosted",
+  "idle_time_s": 120,
+  "stopped_after_s": 150,
+  "api_said_so_after_s": 337
+ },
+ {
+  "case_group": "status",
+  "side": "aca",
+  "idle_time_s": 120,
+  "stopped_after_s": 127,
+  "api_said_so_after_s": 137
+ },
+ {
+  "case_group": "status",
+  "side": "aca",
+  "idle_time_s": 120,
+  "stopped_after_s": 121,
+  "api_said_so_after_s": 137
+ }
+]

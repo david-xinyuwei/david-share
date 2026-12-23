@@ -1,0 +1,168 @@
+{
+ "hosted": {
+  "crash, first test": {
+   "last_step_before_the_kill_at": "2026-12-22T17:17:30+00:00",
+   "after": {
+    "steps_done": 22,
+    "of": 90,
+    "last_step_at": "2026-12-22T17:18:47+00:00",
+    "processes": [
+     {
+      "process_started": "2026-12-22T17:17:03+00:00",
+      "entered_as": "fresh",
+      "from_step": 0
+     },
+     {
+      "process_started": "2026-12-22T17:18:38+00:00",
+      "entered_as": "recovered",
+      "from_step": 14
+     }
+    ]
+   }
+  },
+  "crash, second test": {
+   "killed_at": "2026-12-23T01:56:12.159+08:00",
+   "after": {
+    "steps_done": 33,
+    "of": 60,
+    "last_step_at": "2026-12-22T17:57:33+00:00",
+    "processes": [
+     {
+      "process_started": "2026-12-22T17:55:59+00:00",
+      "entered_as": "fresh",
+      "from_step": 0
+     },
+     {
+      "process_started": "2026-12-22T17:57:07+00:00",
+      "entered_as": "recovered",
+      "from_step": 9
+     }
+    ]
+   }
+  },
+  "stop": {
+   "at_the_stop": {
+    "steps_done": 10,
+    "of": 60,
+    "last_step_at": "2026-12-22T17:19:17+00:00",
+    "processes": [
+     {
+      "process_started": "2026-12-22T17:17:05+00:00",
+      "entered_as": "fresh",
+      "from_step": 0
+     }
+    ]
+   },
+   "state_45_s_later": "stopped",
+   "12_s_after_start": {
+    "steps_done": 24,
+    "of": 60,
+    "last_step_at": "2026-12-22T17:20:31+00:00",
+    "processes": [
+     {
+      "process_started": "2026-12-22T17:17:05+00:00",
+      "entered_as": "fresh",
+      "from_step": 0
+     },
+     {
+      "process_started": "2026-12-22T17:20:14+00:00",
+      "entered_as": "recovered",
+      "from_step": 10
+     }
+    ]
+   }
+  },
+  "idle": {
+   "looked_after_s": 332,
+   "state": "running",
+   "steps_done": 240,
+   "of": 240,
+   "last_step_at": "2026-12-22T17:21:31+00:00",
+   "processes": [
+    {
+     "process_started": "2026-12-22T17:17:00+00:00",
+     "entered_as": "fresh",
+     "from_step": 0
+    }
+   ]
+  },
+  "agent without a job, requests after the kill": [
+   {
+    "first_request_after_s": 0,
+    "answers": [
+     {
+      "http": 424,
+      "seconds": 61.3
+     },
+     {
+      "http": 200,
+      "seconds": 4.3
+     }
+    ]
+   },
+   {
+    "first_request_after_s": 90,
+    "answers": [
+     {
+      "http": 200,
+      "seconds": 3.9
+     }
+    ]
+   }
+  ]
+ },
+ "aca": {
+  "crash": {
+   "watched_s": 180,
+   "application_back_after_s": null,
+   "sandbox_state": "Running",
+   "after_the_kill": "no answer",
+   "after_stop_and_start": "no answer"
+  },
+  "crash, restart policy and health check": {
+   "answers": [
+    {
+     "seconds_after_the_kill": 3,
+     "answer": "no answer"
+    },
+    {
+     "seconds_after_the_kill": 6,
+     "answer": "no answer"
+    },
+    {
+     "seconds_after_the_kill": 8,
+     "answer": "no answer"
+    },
+    {
+     "seconds_after_the_kill": 11,
+     "answer": {
+      "steps_in_memory": 0,
+      "steps_on_disk": 0,
+      "process_started": "2026-12-22T18:12:41+00:00"
+     }
+    }
+   ],
+   "before": {
+    "steps_in_memory": 0,
+    "steps_on_disk": 0,
+    "process_started": "2026-12-22T18:12:21+00:00"
+   }
+  },
+  "stop": {
+   "longest_pause_s": 56,
+   "processes": 1
+  },
+  "idle": {
+   "looked_after_s": 333,
+   "state": "Stopped",
+   "last_step_before_the_pause": 138,
+   "first_step_after_it": 139,
+   "processes": 1
+  },
+  "application hangs, health check": [
+   {
+    "back_after_s": 64
+   }
+  ]
+ }
+}

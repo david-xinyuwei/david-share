@@ -1,0 +1,1501 @@
+{
+ "speed": {
+  "new instance to first answer": {
+   "hosted": {
+    "median_ms": 1964.45,
+    "min_ms": 1829.6,
+    "max_ms": 2595.6,
+    "n": 20,
+    "failed": 0
+   },
+   "aca": {
+    "median_ms": 1737.3,
+    "min_ms": 1524.9,
+    "max_ms": 1958.2,
+    "n": 20,
+    "failed": 0
+   }
+  },
+  "stop": {
+   "hosted": {
+    "median_ms": 1296.8,
+    "min_ms": 1032.7,
+    "max_ms": 3212.3,
+    "n": 20,
+    "failed": 0
+   },
+   "aca": {
+    "median_ms": 3130.75,
+    "min_ms": 2697.1,
+    "max_ms": 6091.0,
+    "n": 20,
+    "failed": 0
+   }
+  },
+  "stopped, a request wakes it": {
+   "hosted": {
+    "median_ms": 1988.45,
+    "min_ms": 1872.8,
+    "max_ms": 2249.6,
+    "n": 20,
+    "failed": 0
+   },
+   "aca": {
+    "median_ms": 404.65,
+    "min_ms": 350.8,
+    "max_ms": 5493.2,
+    "n": 20,
+    "failed": 0
+   }
+  },
+  "stopped, start by API then ask": {
+   "hosted": {
+    "median_ms": 2109.5,
+    "min_ms": 2019.5,
+    "max_ms": 2278.3,
+    "n": 20,
+    "failed": 0
+   },
+   "aca": {
+    "median_ms": 337.15,
+    "min_ms": 303.2,
+    "max_ms": 2893.4,
+    "n": 20,
+    "failed": 0
+   }
+  },
+  "delete": {
+   "hosted": {
+    "median_ms": 1297.55,
+    "min_ms": 941.7,
+    "max_ms": 3503.4,
+    "n": 40,
+    "failed": 0
+   },
+   "aca": {
+    "median_ms": 1346.3,
+    "min_ms": 1114.5,
+    "max_ms": 3203.9,
+    "n": 40,
+    "failed": 0
+   }
+  },
+  "new instance to first answer, memory snapshot": {
+   "hosted": {
+    "median_ms": 730.45,
+    "min_ms": 633.2,
+    "max_ms": 1291.5,
+    "n": 20,
+    "failed": 0
+   },
+   "aca": {
+    "median_ms": 453.55,
+    "min_ms": 416.7,
+    "max_ms": 699.0,
+    "n": 20,
+    "failed": 0
+   }
+  },
+  "run a command (echo)": {
+   "hosted": {
+    "median_ms": 308.7,
+    "min_ms": 268.0,
+    "max_ms": 397.3,
+    "n": 50,
+    "failed": 0
+   },
+   "aca": {
+    "median_ms": 39.45,
+    "min_ms": 34.0,
+    "max_ms": 99.0,
+    "n": 50,
+    "failed": 0
+   }
+  },
+  "request to the application, caller address checked": {
+   "hosted": {
+    "median_ms": 123.25,
+    "min_ms": 99.3,
+    "max_ms": 173.0,
+    "n": 50,
+    "failed": 0
+   },
+   "aca": {
+    "median_ms": 7.9,
+    "min_ms": 7.0,
+    "max_ms": 23.0,
+    "n": 50,
+    "failed": 0
+   }
+  },
+  "read the state": {
+   "hosted": {
+    "median_ms": 67.9,
+    "min_ms": 57.7,
+    "max_ms": 113.2,
+    "n": 25,
+    "failed": 0
+   },
+   "aca": {
+    "median_ms": 12.5,
+    "min_ms": 10.5,
+    "max_ms": 26.4,
+    "n": 25,
+    "failed": 0
+   }
+  },
+  "list instances": {
+   "hosted": {
+    "median_ms": 60.1,
+    "min_ms": 50.7,
+    "max_ms": 113.3,
+    "n": 25,
+    "failed": 0
+   },
+   "aca": {
+    "median_ms": 19.1,
+    "min_ms": 17.4,
+    "max_ms": 22.0,
+    "n": 25,
+    "failed": 0
+   }
+  },
+  "upload 1 MB": {
+   "hosted": {
+    "median_ms": 268.05,
+    "min_ms": 223.4,
+    "max_ms": 302.4,
+    "n": 6,
+    "failed": 0
+   },
+   "aca": {
+    "median_ms": 32.9,
+    "min_ms": 29.2,
+    "max_ms": 102.7,
+    "n": 6,
+    "failed": 0
+   }
+  },
+  "download 1 MB": {
+   "hosted": {
+    "median_ms": 317.7,
+    "min_ms": 259.5,
+    "max_ms": 409.3,
+    "n": 6,
+    "failed": 0
+   },
+   "aca": {
+    "median_ms": 50.15,
+    "min_ms": 40.2,
+    "max_ms": 53.9,
+    "n": 6,
+    "failed": 0
+   }
+  },
+  "upload 10 MB": {
+   "hosted": {
+    "median_ms": 437.05,
+    "min_ms": 408.5,
+    "max_ms": 447.8,
+    "n": 6,
+    "failed": 0
+   },
+   "aca": {
+    "median_ms": 214.6,
+    "min_ms": 193.5,
+    "max_ms": 324.5,
+    "n": 6,
+    "failed": 0
+   }
+  },
+  "download 10 MB": {
+   "hosted": {
+    "median_ms": 711.85,
+    "min_ms": 607.7,
+    "max_ms": 762.5,
+    "n": 6,
+    "failed": 0
+   },
+   "aca": {
+    "median_ms": 272.45,
+    "min_ms": 258.4,
+    "max_ms": 286.1,
+    "n": 6,
+    "failed": 0
+   }
+  },
+  "upload 45 MB": {
+   "hosted": {
+    "median_ms": 1130.55,
+    "min_ms": 981.7,
+    "max_ms": 1311.1,
+    "n": 6,
+    "failed": 0
+   },
+   "aca": {
+    "median_ms": 781.15,
+    "min_ms": 709.7,
+    "max_ms": 966.7,
+    "n": 6,
+    "failed": 0
+   }
+  },
+  "download 45 MB": {
+   "hosted": {
+    "median_ms": 2139.4,
+    "min_ms": 1792.8,
+    "max_ms": 2388.1,
+    "n": 6,
+    "failed": 0
+   },
+   "aca": {
+    "median_ms": 653.95,
+    "min_ms": 503.2,
+    "max_ms": 1156.7,
+    "n": 6,
+    "failed": 0
+   }
+  },
+  "request to the application, Entra token checked": {
+   "hosted": {
+    "median_ms": 111.95,
+    "min_ms": 89.8,
+    "max_ms": 193.1,
+    "n": 50,
+    "failed": 0
+   },
+   "aca": {
+    "median_ms": 9.0,
+    "min_ms": 8.4,
+    "max_ms": 15.2,
+    "n": 50,
+    "failed": 0
+   }
+  }
+ },
+ "aca_faster_in_pairs": {
+  "new instance to first answer": {
+   "faster": 20,
+   "of": 20
+  },
+  "stop": {
+   "faster": 1,
+   "of": 20
+  },
+  "stopped, a request wakes it": {
+   "faster": 19,
+   "of": 20
+  },
+  "stopped, start by API then ask": {
+   "faster": 19,
+   "of": 20
+  },
+  "delete": {
+   "faster": 17,
+   "of": 40
+  },
+  "new instance to first answer, memory snapshot": {
+   "faster": 19,
+   "of": 20
+  },
+  "run a command (echo)": {
+   "faster": 50,
+   "of": 50
+  },
+  "request to the application, caller address checked": {
+   "faster": 50,
+   "of": 50
+  },
+  "read the state": {
+   "faster": 25,
+   "of": 25
+  },
+  "list instances": {
+   "faster": 25,
+   "of": 25
+  },
+  "upload 1 MB": {
+   "faster": 6,
+   "of": 6
+  },
+  "download 1 MB": {
+   "faster": 6,
+   "of": 6
+  },
+  "upload 10 MB": {
+   "faster": 6,
+   "of": 6
+  },
+  "download 10 MB": {
+   "faster": 6,
+   "of": 6
+  },
+  "upload 45 MB": {
+   "faster": 6,
+   "of": 6
+  },
+  "download 45 MB": {
+   "faster": 6,
+   "of": 6
+  },
+  "request to the application, Entra token checked": {
+   "faster": 50,
+   "of": 50
+  }
+ },
+ "kept_after_a_stop": {
+  "hosted": {
+   "memory": 0,
+   "file": 20,
+   "of": 20
+  },
+  "aca": {
+   "memory": 20,
+   "file": 20,
+   "of": 20
+  }
+ },
+ "hosted_request_parts": {
+  "platform_before_the_container": {
+   "median_ms": 85.0,
+   "min_ms": 70,
+   "max_ms": 129,
+   "n": 50
+  },
+  "container": {
+   "median_ms": 10.0,
+   "min_ms": 7,
+   "max_ms": 85,
+   "n": 50
+  }
+ },
+ "at_once": {
+  "10": {
+   "hosted": {
+    "rounds_ms": [
+     2462.4,
+     2622.6,
+     2469.8
+    ],
+    "failed_rounds": 0,
+    "refused_429_per_round": [
+     0,
+     0,
+     0
+    ],
+    "median_instance_per_round_ms": [
+     2359.3,
+     2429.9,
+     2350.75
+    ],
+    "slowest_instance_per_round_ms": [
+     2429.1,
+     2594.8,
+     2468.7
+    ],
+    "median_ms": 2469.8,
+    "min_ms": 2462.4,
+    "max_ms": 2622.6,
+    "n": 3
+   },
+   "aca": {
+    "rounds_ms": [
+     2469.3,
+     2143.2,
+     3496.5
+    ],
+    "failed_rounds": 0,
+    "refused_429_per_round": [
+     0,
+     0,
+     0
+    ],
+    "median_instance_per_round_ms": [
+     2096.3,
+     2038.95,
+     2075.05
+    ],
+    "slowest_instance_per_round_ms": [
+     2468.9,
+     2141.2,
+     3496.0
+    ],
+    "median_ms": 2469.3,
+    "min_ms": 2143.2,
+    "max_ms": 3496.5,
+    "n": 3
+   }
+  },
+  "50, no second attempt": {
+   "hosted": {
+    "rounds_ms": [],
+    "failed_rounds": 3,
+    "refused_429_per_round": [],
+    "median_instance_per_round_ms": [],
+    "slowest_instance_per_round_ms": []
+   }
+  },
+  "50": {
+   "aca": {
+    "rounds_ms": [
+     4495.8,
+     6029.8,
+     4802.0,
+     4216.7,
+     4249.5,
+     4223.7
+    ],
+    "failed_rounds": 0,
+    "refused_429_per_round": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "median_instance_per_round_ms": [
+     3899.45,
+     3360.9,
+     4251.65,
+     3695.05,
+     3555.65,
+     3444.1
+    ],
+    "slowest_instance_per_round_ms": [
+     4263.7,
+     5576.8,
+     4732.1,
+     4071.6,
+     4000.9,
+     3953.6
+    ],
+    "median_ms": 4372.65,
+    "min_ms": 4216.7,
+    "max_ms": 6029.8,
+    "n": 6
+   },
+   "hosted": {
+    "rounds_ms": [
+     5263.0,
+     5085.2,
+     6099.6
+    ],
+    "failed_rounds": 0,
+    "refused_429_per_round": [
+     18,
+     17,
+     17
+    ],
+    "median_instance_per_round_ms": [
+     3582.45,
+     3520.25,
+     3699.65
+    ],
+    "slowest_instance_per_round_ms": [
+     4644.6,
+     4726.5,
+     5412.2
+    ],
+    "median_ms": 5263.0,
+    "min_ms": 5085.2,
+    "max_ms": 6099.6,
+    "n": 3
+   }
+  }
+ },
+ "started_together_in_all_runs": {
+  "hosted": {
+   "instances": 370,
+   "over_5_s": 10,
+   "slowest_ms": 6838.4
+  },
+  "aca": {
+   "instances": 520,
+   "over_5_s": 7,
+   "slowest_ms": 11663.3
+  }
+ },
+ "inside_one_instance": {
+  "hosted, 8573C": {
+   "python_loop_million_per_s": 14.0,
+   "sha256_MB_per_s": 1467.9,
+   "zlib_MB_per_s": 44.4,
+   "memory_copy_GB_per_s": 2.0,
+   "disk_write_MB_per_s": 1225.6,
+   "disk_read_MB_per_s": 5381.2,
+   "instances": 3,
+   "passes": 9
+  },
+  "aca, 8573C": {
+   "python_loop_million_per_s": 11.2,
+   "sha256_MB_per_s": 1452.9,
+   "zlib_MB_per_s": 43.8,
+   "memory_copy_GB_per_s": 1.9,
+   "disk_write_MB_per_s": 658.6,
+   "disk_read_MB_per_s": 4074.6,
+   "instances": 1,
+   "passes": 3
+  },
+  "aca, 8370C": {
+   "python_loop_million_per_s": 11.4,
+   "sha256_MB_per_s": 1314.3,
+   "zlib_MB_per_s": 43.4,
+   "memory_copy_GB_per_s": 2.2,
+   "disk_write_MB_per_s": 652.8,
+   "disk_read_MB_per_s": 4522.8,
+   "instances": 2,
+   "passes": 6
+  }
+ },
+ "job": {
+  "hosted": {
+   "new_process_after_s": [
+    68,
+    55
+   ],
+   "continued_from_step": [
+    14,
+    9
+   ],
+   "after_a_stop_continued_from_step": 10,
+   "idle_steps_done": 240,
+   "idle_looked_after_s": 332,
+   "without_a_job": [
+    {
+     "first_request_after_s": 0,
+     "answers": [
+      {
+       "http": 424,
+       "seconds": 61.3
+      },
+      {
+       "http": 200,
+       "seconds": 4.3
+      }
+     ]
+    },
+    {
+     "first_request_after_s": 90,
+     "answers": [
+      {
+       "http": 200,
+       "seconds": 3.9
+      }
+     ]
+    }
+   ]
+  },
+  "aca": {
+   "watched_s": 180,
+   "application_back": false,
+   "with_restart_policy_back_after_s": 11,
+   "hung_with_health_check_back_after_s": 64,
+   "stop_pause_s": 56,
+   "idle_last_step_before_the_pause": 138,
+   "idle_first_step_after_it": 139
+  }
+ },
+ "idle_time_120_s": {
+  "hosted": {
+   "median_s": 134,
+   "min_s": 128,
+   "max_s": 143,
+   "n": 5
+  },
+  "aca": {
+   "median_s": 141.5,
+   "min_s": 120,
+   "max_s": 144,
+   "n": 4
+  }
+ },
+ "status_delay": {
+  "hosted": {
+   "median_s": 208.0,
+   "min_s": 205,
+   "max_s": 211,
+   "n": 2
+  },
+  "aca": {
+   "median_s": 23.5,
+   "min_s": 23,
+   "max_s": 24,
+   "n": 2
+  }
+ },
+ "short_run": {
+  "speed": {
+   "new instance to first answer": {
+    "hosted": {
+     "median_ms": 2001.8,
+     "min_ms": 1923.9,
+     "max_ms": 2443.8,
+     "n": 5,
+     "failed": 0
+    },
+    "aca": {
+     "median_ms": 1704.0,
+     "min_ms": 1693.8,
+     "max_ms": 1760.1,
+     "n": 5,
+     "failed": 0
+    }
+   },
+   "stop": {
+    "hosted": {
+     "median_ms": 1240.5,
+     "min_ms": 1064.4,
+     "max_ms": 2770.2,
+     "n": 5,
+     "failed": 0
+    },
+    "aca": {
+     "median_ms": 2857.2,
+     "min_ms": 2592.7,
+     "max_ms": 4246.0,
+     "n": 5,
+     "failed": 0
+    }
+   },
+   "stopped, a request wakes it": {
+    "hosted": {
+     "median_ms": 2123.3,
+     "min_ms": 2024.9,
+     "max_ms": 3230.6,
+     "n": 5,
+     "failed": 0
+    },
+    "aca": {
+     "median_ms": 412.3,
+     "min_ms": 366.2,
+     "max_ms": 738.1,
+     "n": 5,
+     "failed": 0
+    }
+   },
+   "stopped, start by API then ask": {
+    "hosted": {
+     "median_ms": 2093.7,
+     "min_ms": 2053.1,
+     "max_ms": 2447.7,
+     "n": 5,
+     "failed": 0
+    },
+    "aca": {
+     "median_ms": 499.9,
+     "min_ms": 304.5,
+     "max_ms": 2026.0,
+     "n": 5,
+     "failed": 0
+    }
+   },
+   "delete": {
+    "hosted": {
+     "median_ms": 1284.1,
+     "min_ms": 1054.3,
+     "max_ms": 2332.7,
+     "n": 10,
+     "failed": 0
+    },
+    "aca": {
+     "median_ms": 1293.7,
+     "min_ms": 1009.0,
+     "max_ms": 3201.5,
+     "n": 10,
+     "failed": 0
+    }
+   },
+   "new instance to first answer, memory snapshot": {
+    "hosted": {
+     "median_ms": 773.4,
+     "min_ms": 673.6,
+     "max_ms": 1651.6,
+     "n": 5,
+     "failed": 0
+    },
+    "aca": {
+     "median_ms": 490.4,
+     "min_ms": 428.6,
+     "max_ms": 1020.3,
+     "n": 5,
+     "failed": 0
+    }
+   },
+   "run a command (echo)": {
+    "hosted": {
+     "median_ms": 306.95,
+     "min_ms": 277.1,
+     "max_ms": 387.7,
+     "n": 10,
+     "failed": 0
+    },
+    "aca": {
+     "median_ms": 36.25,
+     "min_ms": 30.0,
+     "max_ms": 53.9,
+     "n": 10,
+     "failed": 0
+    }
+   },
+   "request to the application, Entra token checked": {
+    "hosted": {
+     "median_ms": 127.3,
+     "min_ms": 93.2,
+     "max_ms": 141.6,
+     "n": 10,
+     "failed": 0
+    },
+    "aca": {
+     "median_ms": 6.75,
+     "min_ms": 6.3,
+     "max_ms": 7.6,
+     "n": 10,
+     "failed": 0
+    }
+   },
+   "read the state": {
+    "hosted": {
+     "median_ms": 60.1,
+     "min_ms": 56.5,
+     "max_ms": 105.0,
+     "n": 5,
+     "failed": 0
+    },
+    "aca": {
+     "median_ms": 10.4,
+     "min_ms": 9.1,
+     "max_ms": 18.7,
+     "n": 5,
+     "failed": 0
+    }
+   },
+   "list instances": {
+    "hosted": {
+     "median_ms": 64.3,
+     "min_ms": 48.5,
+     "max_ms": 127.4,
+     "n": 5,
+     "failed": 0
+    },
+    "aca": {
+     "median_ms": 14.0,
+     "min_ms": 12.4,
+     "max_ms": 21.5,
+     "n": 5,
+     "failed": 0
+    }
+   },
+   "upload 1 MB": {
+    "hosted": {
+     "median_ms": 315.35,
+     "min_ms": 263.4,
+     "max_ms": 367.3,
+     "n": 2,
+     "failed": 0
+    },
+    "aca": {
+     "median_ms": 85.95,
+     "min_ms": 76.9,
+     "max_ms": 95.0,
+     "n": 2,
+     "failed": 0
+    }
+   },
+   "download 1 MB": {
+    "hosted": {
+     "median_ms": 302.55,
+     "min_ms": 282.9,
+     "max_ms": 322.2,
+     "n": 2,
+     "failed": 0
+    },
+    "aca": {
+     "median_ms": 41.0,
+     "min_ms": 37.3,
+     "max_ms": 44.7,
+     "n": 2,
+     "failed": 0
+    }
+   },
+   "upload 10 MB": {
+    "hosted": {
+     "median_ms": 409.85,
+     "min_ms": 401.4,
+     "max_ms": 418.3,
+     "n": 2,
+     "failed": 0
+    },
+    "aca": {
+     "median_ms": 248.9,
+     "min_ms": 174.4,
+     "max_ms": 323.4,
+     "n": 2,
+     "failed": 0
+    }
+   },
+   "download 10 MB": {
+    "hosted": {
+     "median_ms": 739.05,
+     "min_ms": 697.8,
+     "max_ms": 780.3,
+     "n": 2,
+     "failed": 0
+    },
+    "aca": {
+     "median_ms": 142.95,
+     "min_ms": 119.2,
+     "max_ms": 166.7,
+     "n": 2,
+     "failed": 0
+    }
+   },
+   "upload 45 MB": {
+    "hosted": {
+     "median_ms": 1026.4,
+     "min_ms": 946.5,
+     "max_ms": 1106.3,
+     "n": 2,
+     "failed": 0
+    },
+    "aca": {
+     "median_ms": 1622.55,
+     "min_ms": 1294.6,
+     "max_ms": 1950.5,
+     "n": 2,
+     "failed": 0
+    }
+   },
+   "download 45 MB": {
+    "hosted": {
+     "median_ms": 2305.55,
+     "min_ms": 2046.9,
+     "max_ms": 2564.2,
+     "n": 2,
+     "failed": 0
+    },
+    "aca": {
+     "median_ms": 632.3,
+     "min_ms": 601.8,
+     "max_ms": 662.8,
+     "n": 2,
+     "failed": 0
+    }
+   }
+  },
+  "aca_faster_in_pairs": {
+   "new instance to first answer": {
+    "faster": 5,
+    "of": 5
+   },
+   "stop": {
+    "faster": 0,
+    "of": 5
+   },
+   "stopped, a request wakes it": {
+    "faster": 5,
+    "of": 5
+   },
+   "stopped, start by API then ask": {
+    "faster": 5,
+    "of": 5
+   },
+   "delete": {
+    "faster": 3,
+    "of": 10
+   },
+   "new instance to first answer, memory snapshot": {
+    "faster": 4,
+    "of": 5
+   },
+   "run a command (echo)": {
+    "faster": 10,
+    "of": 10
+   },
+   "request to the application, Entra token checked": {
+    "faster": 10,
+    "of": 10
+   },
+   "read the state": {
+    "faster": 5,
+    "of": 5
+   },
+   "list instances": {
+    "faster": 5,
+    "of": 5
+   },
+   "upload 1 MB": {
+    "faster": 2,
+    "of": 2
+   },
+   "download 1 MB": {
+    "faster": 2,
+    "of": 2
+   },
+   "upload 10 MB": {
+    "faster": 2,
+    "of": 2
+   },
+   "download 10 MB": {
+    "faster": 2,
+    "of": 2
+   },
+   "upload 45 MB": {
+    "faster": 0,
+    "of": 2
+   },
+   "download 45 MB": {
+    "faster": 2,
+    "of": 2
+   }
+  },
+  "kept_after_a_stop": {
+   "hosted": {
+    "memory": 0,
+    "file": 5,
+    "of": 5
+   },
+   "aca": {
+    "memory": 5,
+    "file": 5,
+    "of": 5
+   }
+  },
+  "at_once": {
+   "10": {
+    "hosted": {
+     "rounds_ms": [
+      2648.8
+     ],
+     "failed_rounds": 0,
+     "refused_429_per_round": [
+      0
+     ],
+     "median_instance_per_round_ms": [
+      2436.5
+     ],
+     "slowest_instance_per_round_ms": [
+      2644.1
+     ],
+     "median_ms": 2648.8,
+     "min_ms": 2648.8,
+     "max_ms": 2648.8,
+     "n": 1
+    },
+    "aca": {
+     "rounds_ms": [
+      10324.9
+     ],
+     "failed_rounds": 0,
+     "refused_429_per_round": [
+      0
+     ],
+     "median_instance_per_round_ms": [
+      2009.1
+     ],
+     "slowest_instance_per_round_ms": [
+      10289.0
+     ],
+     "median_ms": 10324.9,
+     "min_ms": 10324.9,
+     "max_ms": 10324.9,
+     "n": 1
+    }
+   }
+  }
+ },
+ "second_run": {
+  "speed": {
+   "new instance to first answer": {
+    "hosted": {
+     "median_ms": 1948.85,
+     "min_ms": 1857.5,
+     "max_ms": 3264.9,
+     "n": 20,
+     "failed": 0
+    },
+    "aca": {
+     "median_ms": 1720.45,
+     "min_ms": 1514.8,
+     "max_ms": 1805.2,
+     "n": 20,
+     "failed": 0
+    }
+   },
+   "stop": {
+    "hosted": {
+     "median_ms": 1164.35,
+     "min_ms": 1037.7,
+     "max_ms": 1750.6,
+     "n": 20,
+     "failed": 0
+    },
+    "aca": {
+     "median_ms": 2930.7,
+     "min_ms": 2557.5,
+     "max_ms": 4008.4,
+     "n": 20,
+     "failed": 0
+    }
+   },
+   "stopped, a request wakes it": {
+    "hosted": {
+     "median_ms": 1988.8,
+     "min_ms": 1880.7,
+     "max_ms": 2634.2,
+     "n": 20,
+     "failed": 0
+    },
+    "aca": {
+     "median_ms": 428.05,
+     "min_ms": 361.6,
+     "max_ms": 5520.0,
+     "n": 20,
+     "failed": 0
+    }
+   },
+   "stopped, start by API then ask": {
+    "hosted": {
+     "median_ms": 2077.6,
+     "min_ms": 1923.5,
+     "max_ms": 2404.5,
+     "n": 20,
+     "failed": 0
+    },
+    "aca": {
+     "median_ms": 419.85,
+     "min_ms": 306.3,
+     "max_ms": 5018.5,
+     "n": 20,
+     "failed": 0
+    }
+   },
+   "delete": {
+    "hosted": {
+     "median_ms": 1183.75,
+     "min_ms": 815.5,
+     "max_ms": 2044.9,
+     "n": 40,
+     "failed": 0
+    },
+    "aca": {
+     "median_ms": 1283.2,
+     "min_ms": 1007.9,
+     "max_ms": 3329.2,
+     "n": 40,
+     "failed": 0
+    }
+   },
+   "new instance to first answer, memory snapshot": {
+    "hosted": {
+     "median_ms": 723.35,
+     "min_ms": 648.9,
+     "max_ms": 2056.5,
+     "n": 20,
+     "failed": 0
+    },
+    "aca": {
+     "median_ms": 464.3,
+     "min_ms": 435.4,
+     "max_ms": 1933.9,
+     "n": 20,
+     "failed": 0
+    }
+   },
+   "run a command (echo)": {
+    "hosted": {
+     "median_ms": 300.25,
+     "min_ms": 258.1,
+     "max_ms": 365.0,
+     "n": 50,
+     "failed": 0
+    },
+    "aca": {
+     "median_ms": 37.65,
+     "min_ms": 33.1,
+     "max_ms": 61.4,
+     "n": 50,
+     "failed": 0
+    }
+   },
+   "request to the application, Entra token checked": {
+    "hosted": {
+     "median_ms": 116.7,
+     "min_ms": 90.1,
+     "max_ms": 167.0,
+     "n": 50,
+     "failed": 0
+    },
+    "aca": {
+     "median_ms": 6.8,
+     "min_ms": 6.0,
+     "max_ms": 20.4,
+     "n": 50,
+     "failed": 0
+    }
+   },
+   "read the state": {
+    "hosted": {
+     "median_ms": 61.3,
+     "min_ms": 48.5,
+     "max_ms": 92.2,
+     "n": 25,
+     "failed": 0
+    },
+    "aca": {
+     "median_ms": 11.8,
+     "min_ms": 9.8,
+     "max_ms": 20.8,
+     "n": 25,
+     "failed": 0
+    }
+   },
+   "list instances": {
+    "hosted": {
+     "median_ms": 56.3,
+     "min_ms": 43.7,
+     "max_ms": 128.6,
+     "n": 25,
+     "failed": 0
+    },
+    "aca": {
+     "median_ms": 14.7,
+     "min_ms": 12.8,
+     "max_ms": 26.1,
+     "n": 25,
+     "failed": 0
+    }
+   },
+   "upload 1 MB": {
+    "hosted": {
+     "median_ms": 273.6,
+     "min_ms": 232.9,
+     "max_ms": 360.8,
+     "n": 6,
+     "failed": 0
+    },
+    "aca": {
+     "median_ms": 25.85,
+     "min_ms": 24.8,
+     "max_ms": 62.6,
+     "n": 6,
+     "failed": 0
+    }
+   },
+   "download 1 MB": {
+    "hosted": {
+     "median_ms": 314.9,
+     "min_ms": 269.9,
+     "max_ms": 346.8,
+     "n": 6,
+     "failed": 0
+    },
+    "aca": {
+     "median_ms": 40.3,
+     "min_ms": 34.9,
+     "max_ms": 49.4,
+     "n": 6,
+     "failed": 0
+    }
+   },
+   "upload 10 MB": {
+    "hosted": {
+     "median_ms": 405.5,
+     "min_ms": 364.8,
+     "max_ms": 575.8,
+     "n": 6,
+     "failed": 0
+    },
+    "aca": {
+     "median_ms": 188.05,
+     "min_ms": 176.3,
+     "max_ms": 277.6,
+     "n": 6,
+     "failed": 0
+    }
+   },
+   "download 10 MB": {
+    "hosted": {
+     "median_ms": 690.15,
+     "min_ms": 617.4,
+     "max_ms": 748.4,
+     "n": 6,
+     "failed": 0
+    },
+    "aca": {
+     "median_ms": 269.6,
+     "min_ms": 239.2,
+     "max_ms": 275.5,
+     "n": 6,
+     "failed": 0
+    }
+   },
+   "upload 45 MB": {
+    "hosted": {
+     "median_ms": 1015.2,
+     "min_ms": 928.7,
+     "max_ms": 1164.8,
+     "n": 6,
+     "failed": 0
+    },
+    "aca": {
+     "median_ms": 817.95,
+     "min_ms": 702.7,
+     "max_ms": 918.1,
+     "n": 6,
+     "failed": 0
+    }
+   },
+   "download 45 MB": {
+    "hosted": {
+     "median_ms": 2601.9,
+     "min_ms": 2124.4,
+     "max_ms": 3083.1,
+     "n": 6,
+     "failed": 0
+    },
+    "aca": {
+     "median_ms": 963.35,
+     "min_ms": 514.1,
+     "max_ms": 1261.4,
+     "n": 6,
+     "failed": 0
+    }
+   }
+  },
+  "aca_faster_in_pairs": {
+   "new instance to first answer": {
+    "faster": 20,
+    "of": 20
+   },
+   "stop": {
+    "faster": 0,
+    "of": 20
+   },
+   "stopped, a request wakes it": {
+    "faster": 19,
+    "of": 20
+   },
+   "stopped, start by API then ask": {
+    "faster": 19,
+    "of": 20
+   },
+   "delete": {
+    "faster": 11,
+    "of": 40
+   },
+   "new instance to first answer, memory snapshot": {
+    "faster": 18,
+    "of": 20
+   },
+   "run a command (echo)": {
+    "faster": 50,
+    "of": 50
+   },
+   "request to the application, Entra token checked": {
+    "faster": 50,
+    "of": 50
+   },
+   "read the state": {
+    "faster": 25,
+    "of": 25
+   },
+   "list instances": {
+    "faster": 25,
+    "of": 25
+   },
+   "upload 1 MB": {
+    "faster": 6,
+    "of": 6
+   },
+   "download 1 MB": {
+    "faster": 6,
+    "of": 6
+   },
+   "upload 10 MB": {
+    "faster": 6,
+    "of": 6
+   },
+   "download 10 MB": {
+    "faster": 6,
+    "of": 6
+   },
+   "upload 45 MB": {
+    "faster": 6,
+    "of": 6
+   },
+   "download 45 MB": {
+    "faster": 6,
+    "of": 6
+   }
+  },
+  "kept_after_a_stop": {
+   "hosted": {
+    "memory": 0,
+    "file": 20,
+    "of": 20
+   },
+   "aca": {
+    "memory": 20,
+    "file": 20,
+    "of": 20
+   }
+  },
+  "at_once": {
+   "10": {
+    "hosted": {
+     "rounds_ms": [
+      2599.6,
+      3054.7,
+      2390.0
+     ],
+     "failed_rounds": 0,
+     "refused_429_per_round": [
+      0,
+      0,
+      0
+     ],
+     "median_instance_per_round_ms": [
+      2445.3,
+      2363.1,
+      2322.75
+     ],
+     "slowest_instance_per_round_ms": [
+      2598.2,
+      3021.0,
+      2363.8
+     ],
+     "median_ms": 2599.6,
+     "min_ms": 2390.0,
+     "max_ms": 3054.7,
+     "n": 3
+    },
+    "aca": {
+     "rounds_ms": [
+      3420.2,
+      2202.6,
+      2522.1
+     ],
+     "failed_rounds": 0,
+     "refused_429_per_round": [
+      0,
+      0,
+      0
+     ],
+     "median_instance_per_round_ms": [
+      1994.15,
+      2084.9,
+      2126.3
+     ],
+     "slowest_instance_per_round_ms": [
+      3386.7,
+      2165.2,
+      2495.6
+     ],
+     "median_ms": 2522.1,
+     "min_ms": 2202.6,
+     "max_ms": 3420.2,
+     "n": 3
+    }
+   },
+   "50": {
+    "hosted": {
+     "rounds_ms": [
+      5740.5,
+      5509.8,
+      7475.4
+     ],
+     "failed_rounds": 0,
+     "refused_429_per_round": [
+      19,
+      11,
+      19
+     ],
+     "median_instance_per_round_ms": [
+      3907.5,
+      3734.6,
+      3792.9
+     ],
+     "slowest_instance_per_round_ms": [
+      5468.4,
+      4794.0,
+      6838.4
+     ],
+     "median_ms": 5740.5,
+     "min_ms": 5509.8,
+     "max_ms": 7475.4,
+     "n": 3
+    },
+    "aca": {
+     "rounds_ms": [
+      6703.4,
+      5045.7,
+      11850.9
+     ],
+     "failed_rounds": 0,
+     "refused_429_per_round": [
+      0,
+      0,
+      0
+     ],
+     "median_instance_per_round_ms": [
+      4052.85,
+      3390.7,
+      4092.2
+     ],
+     "slowest_instance_per_round_ms": [
+      6451.9,
+      4456.2,
+      11663.3
+     ],
+     "median_ms": 6703.4,
+     "min_ms": 5045.7,
+     "max_ms": 11850.9,
+     "n": 3
+    }
+   }
+  },
+  "hosted": {
+   "new_process_after_s": [
+    54,
+    58
+   ],
+   "next_requests": [
+    {
+     "http": 424,
+     "seconds": 60.5
+    },
+    {
+     "http": 200,
+     "seconds": 3.1
+    }
+   ],
+   "after_a_stop_continued_from_step": 10,
+   "idle_steps_done": 240,
+   "idle_stopped_after_s": [
+    132,
+    150
+   ],
+   "api_said_so_after_s": [
+    337,
+    337
+   ]
+  },
+  "aca": {
+   "answers_after_80_s": false,
+   "with_restart_policy_back_after_s": 11,
+   "hung_with_health_check_back_after_s": 63,
+   "stop_pause_s": 51,
+   "idle_last_step_before_the_pause": 144,
+   "idle_first_step_after_it": 145,
+   "idle_stopped_after_s": [
+    127,
+    121
+   ],
+   "api_said_so_after_s": [
+    137,
+    137
+   ]
+  }
+ }
+}

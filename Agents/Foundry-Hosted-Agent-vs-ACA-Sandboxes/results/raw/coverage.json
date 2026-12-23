@@ -1,0 +1,107 @@
+{
+ "calls_in_operations_jsonl": 559,
+ "counted": {
+  "portal": "operations on one instance and its settings that the portal page offers",
+  "Python SDK": "public methods of the agents client (azure-ai-projects 2.12.1) and of the sandbox and sandbox group clients (azure-containerapps-sandbox 1.0.0b3)",
+  "CLI": "commands listed by the help of the azd extension azure.ai.agents 1.4.0 and of aca 1.0.0-preview.5, without the commands of the separate product Express",
+  "REST only": "operations that have no method in the Python SDK"
+ },
+ "hosted": {
+  "portal": {
+   "operations": 15,
+   "worked": 14,
+   "called_but_failed": [
+    "outbound record"
+   ],
+   "not_called": []
+  },
+  "Python SDK": {
+   "operations": 41,
+   "worked": 24,
+   "called_but_failed": [
+    "get_authorization",
+    "create_version_from_manifest"
+   ],
+   "not_called": [
+    "begin_create_optimization_job",
+    "cancel_optimization_job",
+    "create_from_prompt",
+    "delete_optimization_job",
+    "download_optimization_job_file",
+    "estimate_optimization_job",
+    "get_microsoft365_package",
+    "get_optimization_candidate",
+    "get_optimization_job",
+    "grant_authorization",
+    "list_optimization_candidates",
+    "promote_optimization_candidate",
+    "publish_to_microsoft365",
+    "revoke_authorization",
+    "unpublish_from_microsoft365"
+   ]
+  },
+  "CLI": {
+   "operations": 46,
+   "worked": 39,
+   "called_but_failed": [],
+   "not_called": [
+    "ai agent optimize apply",
+    "ai agent optimize cancel",
+    "ai agent optimize deploy",
+    "ai agent optimize download",
+    "ai agent optimize status",
+    "ai agent pack",
+    "ai agent publish"
+   ]
+  },
+  "REST only": {
+   "operations": 16,
+   "worked": 16,
+   "called_but_failed": [],
+   "not_called": []
+  }
+ },
+ "aca": {
+  "portal": {
+   "operations": 23,
+   "worked": 22,
+   "called_but_failed": [
+    "processes"
+   ],
+   "not_called": []
+  },
+  "Python SDK": {
+   "operations": 70,
+   "worked": 70,
+   "called_but_failed": [],
+   "not_called": []
+  },
+  "CLI": {
+   "operations": 90,
+   "worked": 84,
+   "called_but_failed": [],
+   "not_called": [
+    "auth login",
+    "sandboxgroup environment link",
+    "sandboxgroup browse",
+    "sandboxgroup connector add",
+    "sandboxgroup connector remove",
+    "sandbox browse"
+   ]
+  },
+  "REST only": {
+   "operations": 19,
+   "worked": 13,
+   "called_but_failed": [
+    "PUT egressPolicies/{id}"
+   ],
+   "not_called": [
+    "POST sandboxes/{id}/connections/add",
+    "POST connections authorize",
+    "POST connections consent link",
+    "POST connections refresh",
+    "POST connections policy rules"
+   ]
+  }
+ }
+}
