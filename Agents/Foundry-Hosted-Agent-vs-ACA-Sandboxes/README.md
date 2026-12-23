@@ -328,7 +328,7 @@ Repeat the test in your own subscription. Each step says where it runs and what 
 
 **Prerequisites.** Git 2.25 or later, Python 3.13 or later and the [Azure CLI](https://learn.microsoft.com/en-us/cli/azure/install-azure-cli); tested with Git 2.56, Python 3.13.17 and Azure CLI 2.91.0 in PowerShell 7 on Windows 11. An Azure subscription in which you may create resources and assign roles: Owner, or Contributor together with User Access Administrator. A region that offers both services, such as Sweden Central. The default quotas are enough: the largest step uses 50 vCPU per side for some seconds.
 
-**Execution boundary.** On 23 December 2026, steps 1 to 3 ran as written in an empty folder with a copy of this project, a new virtual environment and a new resource group, and steps 4 to 6 in the resource group of the second run. Step 7 ran only without `--yes`, which lists what would be deleted; the deletion itself was not carried out, because the resource groups are kept.
+**Execution boundary.** On 23 December 2026, steps 1 to 3 ran as written in an empty folder with a copy of this project, a new virtual environment and a new resource group, and steps 4 to 6 in the resource group of the second run. After publication, step 1 ran again from a fresh clone of this repository. Step 7 ran only without `--yes`, which lists what would be deleted; the deletion itself was not carried out, because the resource groups are kept.
 
 ### 1. Get the code and run the offline tests
 

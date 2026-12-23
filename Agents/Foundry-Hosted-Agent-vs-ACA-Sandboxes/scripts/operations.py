@@ -97,7 +97,7 @@ def aca_side():
         end = time.time() + 60
         while time.time() < end:
             hosts = [x.get("host") for x in box.get_egress_decisions().as_dict()["http"]["denied"]]
-            if "www.bing.com" in hosts:
+            if any(host == "www.bing.com" for host in hosts):
                 return sorted(set(hosts))
             time.sleep(3)
         raise RuntimeError("www.bing.com is not on record after 60 s")
