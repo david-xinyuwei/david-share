@@ -636,6 +636,8 @@ class HostedRelayTests(unittest.TestCase):
         allowed = "".join(re.findall(r'r"([^"]+)"', re.search(r"^ALLOWED = re\.compile\((.*?)\)\n", agent, re.S | re.M)[1]))
         for path in live:
             self.assertRegex(path, allowed)
+        # The relay's client unpacks a compressed answer and passes on its length: a small download would arrive cut off (2026-12-26).
+        self.assertIn('"accept-encoding": "identity"', agent)
 
 
 class BringYourOwnKeyTests(unittest.IsolatedAsyncioTestCase):

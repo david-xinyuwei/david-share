@@ -163,7 +163,10 @@ backend = Backend()
 
 
 def relay_headers(user: str, role: str) -> dict[str, str]:
-    return {"x-studio-relay": RELAY_TOKEN, "x-studio-user": quote(user or "relay", safe="")[:128], "x-studio-role": role or "visitor"}
+    # Uncompressed on the loopback: the client here unpacks a gzip answer, and the relay would pass on its compressed length, so that a
+    # small download such as the proposal arrived cut off.
+    return {"x-studio-relay": RELAY_TOKEN, "x-studio-user": quote(user or "relay", safe="")[:128], "x-studio-role": role or "visitor",
+            "accept-encoding": "identity"}
 
 
 # ----------------------------------------------------------------------------------------------- Invocations: relay
