@@ -73,6 +73,7 @@
       phase_streaming: 'GPT-6 正在输出模型代码；完整代码返回后才替换画面。',
       phase_complete: '本次实时调用完成。代码生成与浏览器渲染状态分别显示。',
     sc_checking: '自检：正在检查画面，有问题会自动修改', sc_fixing: '自检发现问题，正在自动修改，不用操作',
+    phase_restart: '这次回答被服务中途掐断，已自动重新生成，不用操作。',
     sc_ok: '自检通过：画面里没有发现明显问题。', sc_fixed: '已按自检结果改好，再次检查通过。',
     sc_found: (list) => `自检发现 ${list.length} 处问题，正在自动修改，不用操作：\n${list.map((p) => `· ${p}`).join('\n')}`,
     sc_left: (list) => `自动修改后还有 ${list.length} 处没有解决，可以直接在输入框里提出来：\n${list.map((p) => `· ${p}`).join('\n')}`,
@@ -106,7 +107,7 @@
       cad_hb_model: (s) => `GPT-6 仍在编写脚本…（服务器已等待 ${Math.round(s)} s，连接正常）`, cad_hb_occt: (s) => `OCCT 仍在执行脚本…（已运行 ${Math.round(s)} s）`,
       image_sample: '已选择内置演示图纸（不是客户上传文件）。', image_upload: '已选择本次上传的图片。（演示环境为 HTTP 明文传输，请勿上传涉密图纸。）', image_concept: '已附上刚生成的概念图（由图像模型绘制，非客户图纸）。',
       image_error: '图纸加载失败：', image_invalid: '请使用不超过 8 MB 的 PNG、JPEG 或 WebP 图片。',
-      enter_prompt: '请先输入建模需求或选择图纸。', export_empty: '未取得导出内容。',
+      enter_prompt: '请先输入建模需求或选择图纸。', export_empty: '未取得导出内容。', export_blank: '3D 视图的截图是空的（浏览器可能回收了画布）。请切回 3D 视图，等模型显示出来再试。',
       cancel: '取消', cancelled: '已取消本次实时请求；未完成的结果不会保留，画面中不会出现半成品。',
       stage_wait: '等待 GPT-6 首字…', stage_summary: '正在写摘要', stage_html: '正在写 three.js 场景代码', stage_metrics: '正在计算工程量', stage_suggestions: '正在给出后续建议', stage_finish: '收尾中',
       lines: '行', early_render: '场景代码已完成，先行渲染；工程量与建议仍在生成中。',
@@ -118,8 +119,8 @@
       theme: '切换主题', logout: '退出', remove_image: '移除', upload_title: '上传图纸 / 照片',
       cache_fallback_en: '该场景暂无当前界面语言的已保存示例，显示的是另一语言的示例；点击“实时调用 GPT-6”可生成当前语言的结果。',
       effort_label: '推理强度', effort_low: '低', effort_medium: '中', effort_high: '高', effort_xhigh: '极高',
-      effort_title: 'GPT-6 的 reasoning_effort，只列出模型部署接受的取值。一页 3D 模型：低（演示默认）约 1–2 分钟，中约 2 分钟，高 3–4 分钟，极高 4–7 分钟，几何更严谨，预生成示例用的是极高；STEP 在极高时多数要 4–10 分钟。选择随每次实时调用与 STEP 生成一起发送；部署不接受的取值会换成最接近的可用值，结果来源栏会显示实际生效值。',
-      effort_eta: { low: '1–2 分钟', medium: '2 分钟', high: '3–4 分钟', xhigh: '4–7 分钟' },   // gpt-6.3-astra, one page, 24–26 December 2026
+      effort_title: 'GPT-6 的 reasoning_effort，只列出模型部署接受的取值。一页 3D 模型：低（演示默认）约 1–2 分钟，中约 2 分钟，高 3–4 分钟，极高 4–9 分钟，几何更严谨，预生成示例用的是极高；STEP 在极高时多数要 5–15 分钟。选择随每次实时调用与 STEP 生成一起发送；部署不接受的取值会换成最接近的可用值，结果来源栏会显示实际生效值。',
+      effort_eta: { low: '1–2 分钟', medium: '2 分钟', high: '3–4 分钟', xhigh: '4–9 分钟' },   // gpt-6.3-astra, one page, 24–26 December 2026
       effort_tag: (e) => `推理强度 ${e}`, effort_default: '（服务器默认）',
       sys_stages: '运行阶段', sys_parts: '部件索引 · 点击定位', sys_overview: '全局视角', sys_collapse: '收起', sys_expand: '展开',
       conn_title: '模型连接：登录后自动使用服务器固定连接', conn_heading: '模型连接',
@@ -221,6 +222,7 @@
       phase_streaming: 'GPT-6 is writing scene code. The view changes only after the complete code arrives.',
       phase_complete: 'Live call complete. Code generation and browser rendering have separate statuses.',
     sc_checking: 'Self-check: looking at the scene; faults are repaired automatically', sc_fixing: 'The self-check found a fault and is repairing it; nothing to do',
+    phase_restart: 'The service broke this answer off. It is being generated again; nothing to do.',
     sc_ok: 'Self-check passed: no clear fault in the scene.', sc_fixed: 'Repaired after the self-check; the second look found nothing.',
     sc_found: (list) => `The self-check found ${list.length} fault(s) and is repairing them; nothing to do:\n${list.map((p) => `· ${p}`).join('\n')}`,
     sc_left: (list) => `${list.length} fault(s) left after the automatic repair; ask for the change in the input box:\n${list.map((p) => `· ${p}`).join('\n')}`,
@@ -254,7 +256,7 @@
       cad_hb_model: (s) => `GPT-6 is still writing the script… (server waiting ${Math.round(s)} s, connection alive)`, cad_hb_occt: (s) => `OCCT is still running the script… (${Math.round(s)} s elapsed)`,
       image_sample: 'Using the bundled demonstration drawing (not a customer upload).', image_upload: 'Using your uploaded image. (This demo runs over plain HTTP — do not upload confidential drawings.)', image_concept: 'Attached the concept image just generated (drawn by an image model, not a customer drawing).',
       image_error: 'Image could not be loaded: ', image_invalid: 'Use a PNG, JPEG or WebP image no larger than 8 MB.',
-      enter_prompt: 'Enter a modeling request or select an image first.', export_empty: 'No export content received.',
+      enter_prompt: 'Enter a modeling request or select an image first.', export_empty: 'No export content received.', export_blank: 'The picture of the 3D view came out empty (the browser may have dropped its canvas). Go back to the 3D view, wait for the model, and try again.',
       cancel: 'Cancel', cancelled: 'Live request cancelled; the unfinished result is discarded — no half-built model is shown.',
       stage_wait: 'Waiting for the first token…', stage_summary: 'Writing summary', stage_html: 'Writing three.js scene code', stage_metrics: 'Computing engineering metrics', stage_suggestions: 'Writing follow-up suggestions', stage_finish: 'Finishing',
       lines: 'lines', early_render: 'Scene code complete — rendering now; metrics and suggestions are still streaming.',
@@ -266,8 +268,8 @@
       theme: 'Toggle theme', logout: 'Sign out', remove_image: 'Remove', upload_title: 'Upload a drawing / photo',
       cache_fallback_en: 'No English example saved for this scenario yet — showing the Chinese example. Click “Call GPT-6 live” for an English result.',
       effort_label: 'Reasoning', effort_low: 'Low', effort_medium: 'Medium', effort_high: 'High', effort_xhigh: 'Extra high',
-      effort_title: 'GPT-6 reasoning_effort; only the values the model deployment accepts are listed. One 3D page takes 1–2 min at Low (demo default), about 2 min at Medium, 3–4 min at High and 4–7 min at Extra high, which gives more rigorous geometry and made the saved examples; a STEP at Extra high mostly takes 4–10 min. The choice is sent with every live call and STEP job; a value the deployment refuses is replaced by the nearest one it accepts, and the source bar shows the value actually applied.',
-      effort_eta: { low: '1–2 min', medium: '2 min', high: '3–4 min', xhigh: '4–7 min' },
+      effort_title: 'GPT-6 reasoning_effort; only the values the model deployment accepts are listed. One 3D page takes 1–2 min at Low (demo default), about 2 min at Medium, 3–4 min at High and 4–9 min at Extra high, which gives more rigorous geometry and made the saved examples; a STEP at Extra high mostly takes 5–15 min. The choice is sent with every live call and STEP job; a value the deployment refuses is replaced by the nearest one it accepts, and the source bar shows the value actually applied.',
+      effort_eta: { low: '1–2 min', medium: '2 min', high: '3–4 min', xhigh: '4–9 min' },
       effort_tag: (e) => `reasoning ${e}`, effort_default: '(server default)',
       sys_stages: 'Operating stages', sys_parts: 'Component index · click to locate', sys_overview: 'Overview', sys_collapse: 'Collapse', sys_expand: 'Expand',
       conn_title: 'Model connection: automatic server-managed connection after sign-in', conn_heading: 'Model connection',
@@ -416,6 +418,7 @@
     abort: null,          // AbortController of the in-flight live request
     previewing: false,    // scene rendered from the early `html` event; metrics still streaming
     refImage: null,       // data URL of the drawing/photo the displayed model was built from
+    conceptPoints: [],    // sampled vertices of the displayed three.js model (viewer-bridge.js): the STEP solid is compared with them
     cadAvailable: false,  // server has CadQuery installed (from /api/me)
     cad: null,            // last 轨 B result ({job_id, files, metrics, ...})
     cadBusy: false, cadAbort: null, cadStale: false, cadViewerVersion: 0, cadViewerWaiter: null,
@@ -623,7 +626,7 @@
     if (!state.efforts.includes(value)) return;
     state.effort = value;
     $('effort').value = value;
-    $('effortWrap').classList.toggle('slow', value === 'high' || value === 'xhigh');
+    $('effortWrap').classList.toggle('slow', ['high', 'xhigh'].includes(value));
     if (persist) localStorage.setItem(EFFORT_KEY, value);
   }
 
@@ -1420,6 +1423,10 @@
               $('progress').classList.add('progress-mini');
               state.generationPhase = 'early_render'; updateExperience();
             }
+          } else if (ev.event === 'restart') {
+            // A preview of the first try stays on stage until the new one can be drawn.
+            raw = ''; early = null; streamOut.textContent = ''; tail.textContent = '';
+            state.generationPhase = 'phase_restart'; updateExperience(); addMessage('assistant', t('phase_restart'));
           } else if (ev.event === 'done') { done = ev.data; }
           else if (ev.event === 'error') { throw new Error(ev.data.message); }
         }
@@ -1561,7 +1568,7 @@
 
   // ---------------------------------------------------------------- result rendering
   function withHelper(html) {
-    const bridge = `<script src="${location.origin}/static/viewer-bridge.js?rev=27" data-render-id="${state.viewerVersion}"></script>`;
+    const bridge = `<script src="${location.origin}/static/viewer-bridge.js?rev=28" data-render-id="${state.viewerVersion}"></script>`;
     // Load before the generated modules so syntax, import and WebGL errors are observable.
     return /<head(?:\s[^>]*)?>/i.test(html) ? html.replace(/<head([^>]*)>/i, `<head$1>${bridge}`) : bridge + html;
   }
@@ -1758,6 +1765,19 @@
       $('viewer').contentWindow.postMessage({ type, renderId: String(state.viewerVersion) }, '*');
     });
   }
+  // The view for the image model. A canvas the browser has lost reads back as one flat colour, and the model would invent a part from it.
+  async function viewPicture() {
+    let snap;
+    // A busy first frame can miss the 15 s window once, so ask twice.
+    try { snap = await askViewer('export-png'); } catch (e) { if (!/timeout/i.test(e.message)) throw e; snap = await askViewer('export-png'); }
+    if (!snap.url) throw new Error(t('export_empty'));
+    const img = new Image(); img.src = snap.url; await img.decode();
+    const c = document.createElement('canvas'); c.width = c.height = 32;
+    const g = c.getContext('2d'); g.drawImage(img, 0, 0, 32, 32);
+    const light = Array.from(g.getImageData(0, 0, 32, 32).data).filter((_, i) => i % 4 === 1);
+    if (Math.max(...light) - Math.min(...light) < 4) throw new Error(t('export_blank'));
+    return snap.url;
+  }
   window.addEventListener('message', (ev) => {
     const d = ev.data || {};
     if (ev.source !== $('viewer').contentWindow || d.renderId !== String(state.viewerVersion)) return;
@@ -1774,6 +1794,7 @@
       state.renderState = d.type === 'render-ready' ? 'ready' : 'failed';
       state.viewerCanExportGlb = d.type === 'render-ready' && d.canExportGlb === true;
       state.viewerCanInspect = d.type === 'render-ready' && d.canInspect === true;
+      if (state.geometry === 'concept') state.conceptPoints = Array.isArray(d.points) ? d.points : [];
       state.renderError = d.type === 'render-error' ? d.message : ''; state.sceneControls = d.controls || []; state.sceneLabels = d.labels || '';
       if (d.type === 'render-error') { if (!state.selfCheck) addMessage('assistant', t('render_error') + d.message, { error: true }); }   // the self-check repairs it instead
       else if (Array.isArray(d.metrics) && d.metrics.length && state.result) {
@@ -1950,6 +1971,12 @@ parent.postMessage({ type: 'stl-viewer-ready', renderId: RID }, '*');
     });
   }
 
+  // The drawing or photo behind the displayed model as a data URL: sizes and sides of the solid follow it.
+  async function drawingData() {
+    const ref = state.refImage;
+    if (!ref || ref.startsWith('data:')) return ref || undefined;
+    try { const res = await fetch(ref); return res.ok ? await fileToDataURL(await res.blob()) : undefined; } catch (_) { return undefined; }
+  }
   $('btnStep').addEventListener('click', async () => {
     if (state.cadBusy || !state.cadAvailable || state.generating) return;
     if (!connectionReady()) return;
@@ -1958,7 +1985,7 @@ parent.postMessage({ type: 'stl-viewer-ready', renderId: RID }, '*');
     const lastUser = [...state.history].reverse().find((m) => m.role === 'user');
     // Saved example → its own original prompt; otherwise the scenario prompt in the UI language.
     const prompt = (lastUser && lastUser.content) || (state.resultIsCache && r.prompt) || (state.scenario && promptFor(state.scenario)) || $('prompt').value.trim();
-    const body = { scenario_id: state.scenario ? state.scenario.id : null, prompt, summary: r.summary || '', html: r.html || '', request_id: r.request_id || null, lang: state.lang, reasoning_effort: state.effort || undefined };
+    const body = { scenario_id: state.scenario ? state.scenario.id : null, prompt, summary: r.summary || '', html: r.html || '', request_id: r.request_id || null, lang: state.lang, reasoning_effort: state.effort || undefined, points: state.conceptPoints };
     const abort = new AbortController(); state.cadAbort = abort; state.cadBusy = true;
     const log = $('cadProgressLog'); log.textContent = '';
     $('cadEmpty').classList.add('hidden'); $('cadResult').classList.add('hidden');
@@ -1974,6 +2001,7 @@ parent.postMessage({ type: 'stl-viewer-ready', renderId: RID }, '*');
       log.scrollTop = log.scrollHeight;
     };
     try {
+      body.image = await drawingData();
       const res = await fetch('/api/cad', { method: 'POST', headers: { 'Content-Type': 'application/json', ...connHeaders() }, body: JSON.stringify(body), signal: abort.signal });
       if (res.status === 401) { showAuth(); throw new Error('unauthorized'); }
       if (!res.ok) throw await httpError(res);
@@ -1989,7 +2017,7 @@ parent.postMessage({ type: 'stl-viewer-ready', renderId: RID }, '*');
           if (ev.event === 'start') { max = d.max_attempts || max; logLine(t('cad_started') + d.job_id); }
           else if (ev.event === 'attempt') { waitLine = null; logLine(d.phase === 'model' ? t('cad_ph_model', d.n, max, d.reasoning_effort) : d.phase === 'check' ? t('cad_ph_check', d.n, max) : t('cad_ph_occt', d.n, max, d.code_lines)); }
           else if (ev.event === 'heartbeat') noteHeartbeat(d);
-          else if (ev.event === 'attempt_failed' && d.kind === 'budget') { waitLine = null; logLine(d.error, true); }
+          else if (ev.event === 'attempt_failed' && ['budget', 'cut'].includes(d.kind)) { waitLine = null; logLine(d.error, true); }
           else if (ev.event === 'attempt_failed') { waitLine = null; logLine(t(d.kind === 'self_check' ? 'cad_ph_faults' : 'cad_ph_failed', d.n), true); logLine((d.error || '').trim().split('\n').slice(-6).join('\n'), true); }
           else if (ev.event === 'done') done = d;
           else if (ev.event === 'error') throw new Error(d.message);
@@ -2171,11 +2199,8 @@ parent.postMessage({ type: 'stl-viewer-ready', renderId: RID }, '*');
       if (base === 'previous' && state.renders[state.renderIndex]) image = state.renders[state.renderIndex].image;
       else {
         if (base === 'previous') { logLine(t('render_no_previous'), true); base = 'snapshot'; }
-        // Capture while the 3D pane is still the visible one; a busy first frame can miss the 15 s window once, so retry once.
         logLine(t('render_snap'));
-        let snap;
-        try { snap = await askViewer('export-png'); } catch (e) { if (!/timeout/i.test(e.message)) throw e; snap = await askViewer('export-png'); }
-        if (!snap.url) throw new Error(t('export_empty')); image = snap.url;
+        image = await viewPicture();
       }
       switchTab('render');
       const body = { scenario_id: state.scenario ? state.scenario.id : null, summary: state.result.summary || '', image, base, style, instruction, size, quality, lang: state.lang };
@@ -2276,9 +2301,7 @@ parent.postMessage({ type: 'stl-viewer-ready', renderId: RID }, '*');
       else {
         if (base === 'previous') { logLine(t('render_no_previous'), true); base = 'snapshot'; }
         logLine(t('render_snap'));
-        let snap;
-        try { snap = await askViewer('export-png'); } catch (e) { if (!/timeout/i.test(e.message)) throw e; snap = await askViewer('export-png'); }
-        if (!snap.url) throw new Error(t('export_empty')); image = snap.url;
+        image = await viewPicture();
       }
       switchTab('render-mai');
       const body = { scenario_id: state.scenario ? state.scenario.id : null, summary: state.result.summary || '', image, base, style, instruction, size, lang: state.lang };

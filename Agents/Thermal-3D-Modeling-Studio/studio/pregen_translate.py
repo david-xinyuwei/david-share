@@ -5,6 +5,7 @@ cad_cache/<id>/model.py (strings and comments). One model call returns an Englis
 code, numbers and geometry stay byte for byte. pregen_cad.derive() then requires that both scripts build the same solids.
 
     python pregen_translate.py coldplate mchx        # cache/<id>.en.json + cad_cache_en/<id>/ + cad_saved_en/<id>.py
+    python pregen_translate.py --solid-only coldplate   # after pregen_model.py --solid-only: the English page stays as it is
 """
 from __future__ import annotations
 
@@ -128,7 +129,11 @@ def put_back(text: str, places: list[tuple[int, int]], words: dict[str, str]) ->
 def script_in_english(code: str, words: dict[str, str]) -> str:
     lines = code.splitlines(keepends=True)
     for row, a, b, text in sorted(cad_i18n.fragments(code), reverse=True):
-        lines[row - 1] = lines[row - 1][:a] + words[text] + lines[row - 1][b:]
+        before, word, after = lines[row - 1][:a], words[text], lines[row - 1][b:]
+        # Chinese is written without a space next to a number ("1号柜", f"{i}号柜"), English is not.
+        lead = " " if re.search(r"[\w}]$", before) and re.match(r"\w", word) else ""
+        tail = " " if re.search(r"\w$", word) and re.match(r"[\w{]", after) else ""
+        lines[row - 1] = before + lead + word + tail + after
     return "".join(lines)
 
 
@@ -141,12 +146,12 @@ async def translate(title: str, fragments: list[str], fixed: dict[str, str]) -> 
             todo = {str(i): f for i, f in enumerate(fragments, 1) if f not in words}
             if not todo:
                 return words, used
-            resp = await client.chat.completions.create(
-                model=conn.deployment, reasoning_effort="low", max_completion_tokens=32000, response_format={"type": "json_object"},
-                messages=[{"role": "system", "content": RULES},
-                          {"role": "user", "content": f"Example: {title}\nAlready fixed: {json.dumps(fixed, ensure_ascii=False)}\n{json.dumps(todo, ensure_ascii=False)}"}])
-            used.append({"completion_id": resp.id, "model": resp.model, "usage": resp.usage.model_dump()})
-            for key, text in json.loads(resp.choices[0].message.content).items():
+            resp = await studio.ask_model(client, studio.model_request(
+                conn.deployment, [{"role": "system", "content": RULES},
+                                  {"role": "user", "content": f"Example: {title}\nAlready fixed: {json.dumps(fixed, ensure_ascii=False)}\n{json.dumps(todo, ensure_ascii=False)}"}],
+                32000, "low", text={"format": {"type": "json_object"}}))
+            used.append({"completion_id": resp.id, "model": resp.model, "usage": studio.token_usage(resp)})
+            for key, text in json.loads(resp.output_text).items():
                 text = str(text).replace("'", "’").strip()
                 if key in todo and text and not HAN.search(text) and not UNSAFE.search(text):
                     words[todo[key]] = text
@@ -155,15 +160,31 @@ async def translate(title: str, fragments: list[str], fixed: dict[str, str]) -> 
     raise ValueError(f"no usable English for {[f for f in fragments if f not in words][:5]}")
 
 
-async def one(s: dict, timeout: int) -> bool:
+def solid_in_english(s: dict, timeout: int, code: str, summary: str, words: dict[str, str]) -> bool:
+    with tempfile.TemporaryDirectory(prefix=f"en-{s['id']}-") as tmp:
+        script = Path(tmp) / "model.py"
+        script.write_text(script_in_english(code, words), encoding="utf-8", newline="\n")
+        if not pregen_cad.derive(s, timeout, "en", script=script, summary=words[summary]):
+            return False
+        pregen_cad.save_script(s["id"], "en", script.read_text(encoding="utf-8"), {"summary": words[summary]})
+    return True
+
+
+async def one(s: dict, timeout: int, solid_only: bool = False) -> bool:
     sid = s["id"]
     card = json.loads(studio.cache_path(sid).read_text(encoding="utf-8"))
     source = pregen_cad.CACHE / sid
     code, solid_meta = (source / "model.py").read_text(encoding="utf-8"), json.loads((source / "meta.json").read_text(encoding="utf-8"))
+    solid_texts = [*(f[3] for f in cad_i18n.fragments(code)), solid_meta["summary"]]
+    if solid_only:
+        words, used = await translate(s["title_en"], list(dict.fromkeys(solid_texts)), {})
+        ok = solid_in_english(s, timeout, code, solid_meta["summary"], words)
+        print(f"[{sid}] English solid {'OK' if ok else 'FAILED'}  {len(words)} fragments, {sum(u['usage']['completion_tokens'] for u in used)} output tokens", flush=True)
+        return ok
     html = card["html"]
     places = page_fragments(html)
-    texts = [card["summary"], solid_meta["summary"], *card["suggestions"], *(str(v) for m in card["metrics"] for v in m.values())]
-    fragments = dict.fromkeys([html[a:b] for a, b in places] + [f[3] for f in cad_i18n.fragments(code)] + [t for t in texts if HAN.search(t)])
+    texts = [card["summary"], *card["suggestions"], *(str(v) for m in card["metrics"] for v in m.values())]
+    fragments = dict.fromkeys([html[a:b] for a, b in places] + solid_texts + [t for t in texts if HAN.search(t)])
     labels = [m.get("label", "") for m in card["metrics"]]
     fixed = dict(zip(labels, s["metrics_labels_en"])) if len(labels) == len(s.get("metrics_labels_en") or ()) else {}
     words, used = await translate(s["title_en"], list(fragments), {k: v for k, v in fixed.items() if HAN.search(k)})
@@ -177,13 +198,8 @@ async def one(s: dict, timeout: int) -> bool:
     if left:
         print(f"[{sid}] Chinese left in the English scene: {''.join(left[:40])}")
         return False
-    with tempfile.TemporaryDirectory(prefix=f"en-{sid}-") as tmp:
-        script = Path(tmp) / "model.py"
-        script.write_text(script_in_english(code, words), encoding="utf-8", newline="\n")
-        summary = words[solid_meta["summary"]]
-        if not pregen_cad.derive(s, timeout, "en", script=script, summary=summary):
-            return False
-        pregen_cad.save_script(sid, "en", script.read_text(encoding="utf-8"), {"summary": summary})
+    if not solid_in_english(s, timeout, code, solid_meta["summary"], words):
+        return False
     studio.atomic_write_text(studio.cache_path(sid, "en"), json.dumps(en, ensure_ascii=False))
     print(f"[{sid}] English scene OK  {len(fragments)} fragments, {sum(u['usage']['completion_tokens'] for u in used)} output tokens", flush=True)
     return True
@@ -193,12 +209,13 @@ async def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("ids", nargs="+")
     ap.add_argument("--timeout", type=int, default=400, help="seconds for one OCCT run")
+    ap.add_argument("--solid-only", action="store_true", help="translate only cad_cache/<id>/, keep cache/<id>.en.json")
     args = ap.parse_args()
     cards = {s["id"]: s for s in SCENARIOS}
     failed = []
     for sid in args.ids:
         try:
-            ok = await one(cards[sid], args.timeout)
+            ok = await one(cards[sid], args.timeout, args.solid_only)
         except Exception as e:  # noqa: BLE001 — one card must not stop the others
             ok = print(f"[{sid}] {type(e).__name__}: {e}") or False
         if not ok:

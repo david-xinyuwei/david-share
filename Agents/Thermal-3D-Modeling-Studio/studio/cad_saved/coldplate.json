@@ -1,43 +1,30 @@
 {
  "prompt": "帮我建一个新能源车电池包用的铝合金水冷板：外形 320×180×12 mm，内部 6 道 S 形串联流道，流道宽 10 mm、深 6 mm，壁厚不小于 1.5 mm，进出口在同一短边侧，采用 φ12 mm 快插接头。请给出可剖切查看流道的 3D 模型，并计算铝材质量、流道总长和换热面积。",
- "summary": "按可视化尺寸分建9毫米铣槽基板与3毫米钎焊盖板，六道流道通过五个R14半圆弯串联，可剖切查看。保留快插通孔、焊座、密封圈和沉座紧固件，螺纹简化为光杆，省略钎料层，铝材用量单独核算。",
+ "summary": "铣槽基板与钎焊盖板分件可剖切，六程流道、五个R14回弯及同侧快插与可视化模型一致。增加焊座定位榫，省略冷却液、螺纹和焊缝。两板净铝约1.551千克，流道长1899.91毫米，四壁换热面积607.97平方厘米。",
  "model": "gpt-6.3-astra",
  "actual_model": "gpt-6.3-astra-2026-12-11",
  "reasoning_effort": "xhigh",
  "effort_lowered_from": null,
  "attempts": 1,
- "latency_s": 435.3,
- "created_at": "2026-12-24T13:53:16+00:00",
+ "latency_s": 524.2,
+ "created_at": "2026-12-26T07:23:49+00:00",
  "model_calls": [
   {
    "reasoning_effort": "xhigh",
    "usage": {
-    "completion_tokens": 21416,
-    "prompt_tokens": 5093,
-    "total_tokens": 26509,
-    "completion_tokens_details": {
-     "accepted_prediction_tokens": 0,
-     "audio_tokens": 0,
-     "reasoning_tokens": 15586,
-     "rejected_prediction_tokens": 0,
-     "text_tokens": null
-    },
+    "prompt_tokens": 7864,
+    "completion_tokens": 15941,
+    "total_tokens": 23805,
     "prompt_tokens_details": {
-     "audio_tokens": 0,
-     "cache_write_tokens": 654,
-     "cached_tokens": 4436,
-     "image_tokens": null,
-     "text_tokens": null
+     "cache_write_tokens": 3275,
+     "cached_tokens": 4586,
+     "cache_write_tokens_details": {
+      "ttl_12h_tokens": 0,
+      "ttl_30m_tokens": 3275
+     }
     },
-    "latency_checkpoint": {
-     "engine_tbt_ms": 19,
-     "engine_ttft_ms": 3503,
-     "engine_ttlt_ms": 416383,
-     "pre_inference_ms": 124,
-     "service_tbt_ms": 19,
-     "service_ttft_ms": 4252,
-     "service_ttlt_ms": 417128,
-     "user_visible_ttft_ms": 4127
+    "completion_tokens_details": {
+     "reasoning_tokens": 11132
     }
    }
   }

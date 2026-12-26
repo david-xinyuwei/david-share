@@ -1,3 +1,3 @@
 {
- "summary": "The six parts and principal dimensions match the visualization model. Branches connect the dual main coolant passages in the manifold to the 5-way valve, water pump and plate HX. Mass-equivalent cylinders represent the cores inside the aluminum housings, and the 20 plate layers omit corrugations. The model retains quick connector locking slots, seal grooves and mounting counterbores. It supports parametric multidirectional exploded views and dry mass calculations for individual parts."
+ "summary": "The six-component assembly follows the original orientation of the visual model. The manifold is rebuilt with two main coolant passages, stepped branch bores, drilled mounting lugs and seal grooves. The five-way valve, water pump, 20-layer plate heat exchanger and two quick-connect fittings are retained. The cores are simplified as mass-equivalent aluminum solids. Component densities and exploded-view offsets are provided."
 }

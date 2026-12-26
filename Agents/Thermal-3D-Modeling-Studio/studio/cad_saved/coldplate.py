@@ -2,568 +2,507 @@ import cadquery as cq
 import math
 
 P = {
-    "L": 320.0,
-    "W": 180.0,
-    "H": 12.0,
-    "R": 6.0,
-    "C": 3.0,
-    "n": 6,
-    "p": 28.0,
-    "u": 136.0,
-    "w": 10.0,
-    "d": 6.0,
+    "L": 320, "W": 180, "H": 12, "R": 6, "C": 3,
+    "n": 6, "p": 28, "u": 136, "w": 10, "d": 6,
     "minimumWall": 1.5,
-    "edgeChamfer": 1.30,
-    "X": 148.0,
-    "Z": 81.0,
-    "q": 3.3,
-    "counterRadius": 6.15,
-    "counterDepth": 0.30,
-    "boltRadius": 3.0,
-    "boltHeadDiameter": 10.0,
-    "boltHeadHeight": 4.0,
-    "washerRadius": 6.0,
-    "washerThickness": 1.0,
-    "washerBoreRadius": 3.2,
-    "washerSeatRadius": 5.15,
-    "washerSeatDepth": 0.20,
+    "X": 148, "Z": 81, "q": 3.3,
+    "boltRadius": 3, "boltAF": 10, "boltHeadH": 4,
+    "washerRadius": 6, "washerH": 1, "washerID": 6.4,
     "boltChamfer": 0.15,
-    "socketAF": 5.0,
-    "socketDepth": 2.5,
-    "D": 12.0,
-    "B": 6.0,
-    "F": 4.0,
-    "A": 16.0,
-    "J": 2.0,
-    "k": 0.5,
-    "seatInsert": 3.0,
-    "pilotRadius": 4.5,
-    "plugLength": 22.0,
-    "lipStart": 3.0,
-    "lipRise": 0.5,
-    "lipLand": 2.0,
-    "lipHeight": 1.0,
-    "grooveStart": 16.0,
-    "grooveLength": 1.6,
-    "grooveDepth": 0.75,
-    "markX": 1.5,
-    "markMinor": 0.6,
-    "sealX": 16.8,
-    "sealMinor": 0.75,
-    "tagLength": 38.0,
-    "tagWidth": 6.0,
-    "tagRadius": 0.4,
-    "tagThickness": 0.18,
-    "tagDepth": 0.30,
-    "barLength": 24.0,
-    "barWidth": 0.5,
-    "barRadius": 0.1,
-    "barHeight": 0.04,
+    "seatDia": 10.2, "seatDepth": 0.2, "washerPilotDia": 10,
+    "D": 12, "B": 6, "F": 4, "A": 16, "J": 2, "k": 0.5,
+    "socketDia": 9, "keyDepth": 2, "keyWidth": 1.5,
+    "lipStart": 3, "lipRiseEnd": 3.5, "lipFlatEnd": 5.5,
+    "lipEnd": 6, "lipHeight": 1,
+    "grooveStart": 16, "grooveEnd": 17.6, "grooveDepth": 0.75,
+    "portLength": 22,
+    "markX": 1.5, "markR": 0.6,
+    "sealX": 16.8, "sealR": 0.75,
+    "tagLength": 38, "tagHeight": 6, "tagThickness": 0.4,
+    "tagRadius": 0.18, "tagPocketLength": 24,
+    "tagPocketHeight": 2, "tagPocketDepth": 0.3,
+    "barLength": 24, "barHeight": 0.5, "barThickness": 0.1,
+    "barRadius": 0.04, "barOffset": 1,
     "gap": 0.04,
-    "toolOverrun": 0.10,
-    "rho": 2.70,
-    "steelDensity": 7.90,
-    "polymerDensity": 1.40,
-    "rubberDensity": 1.20,
+    "rho": 2.70, "steelDensity": 7.90,
+    "polymerDensity": 1.40, "rubberDensity": 1.20
 }
 
-NAME = "新能源电池包铝合金水冷板"
 DENSITY = P["rho"]
+NAME = "动力电池包铝合金水冷板"
 
 L, W, H = P["L"], P["W"], P["H"]
-C, R = P["C"], P["R"]
+R, C = P["R"], P["C"]
 n = int(P["n"])
 p, u, w, d = P["p"], P["u"], P["w"], P["d"]
-r = p / 2.0
-eps = P["toolOverrun"]
-z_bottom = -H / 2.0
-z_top = H / 2.0
-z_joint = z_top - C
-z_floor = z_joint - d
-z_flow = (z_floor + z_joint) / 2.0
-ys = [(i - (n - 1) / 2.0) * p for i in range(n)]
-port_ys = (ys[0], ys[-1])
-mount_pts = [
-    (sx * P["X"], sy * P["Z"])
-    for sx in (-1, 1)
-    for sy in (-1, 1)
-]
+X, Z, q = P["X"], P["Z"], P["q"]
+D, B, F = P["D"], P["B"], P["F"]
+A, J, k = P["A"], P["J"], P["k"]
 
-F, A, J = P["F"], P["A"], P["J"]
-insert = P["seatInsert"]
-pilot_r = P["pilotRadius"]
-plug_r = P["D"] / 2.0
-bore_r = P["B"] / 2.0
-x_face = -L / 2.0 - F
-axis_x = cq.Vector(1, 0, 0)
+a, b, h = L / 2, W / 2, H / 2
+t = p / 2
+s = t * (n - 1)
+e = h - C
+floor_z = e - d
+base_h = H - C
+o, c = D / 2, B / 2
+eps = P["gap"]
+key_d, key_w = P["keyDepth"], P["keyWidth"]
+socket_r = P["socketDia"] / 2
+port_root = a + F
+
+# 原可视化坐标映射为 (x, -z, y)。
+# 进口位于正 Y，出口位于负 Y，两个接口均朝正 X。
+ys = [s - i * p for i in range(n)]
+corner_pts = [(sx * X, sy * Z) for sx in (-1, 1) for sy in (-1, 1)]
+middle_pts = [(0, -Z), (0, Z)]
+mount_pts = corner_pts + middle_pts
+
+minimum_wall = min(
+    C - P["seatDepth"],
+    H - C - d,
+    p - w,
+    b - s - w / 2,
+    a - u - t - w / 2,
+    Z - q - s - w / 2,
+    a - X - q,
+    b - Z - q
+)
 
 assert n >= 2 and n % 2 == 0
-assert r > w / 2.0
-assert abs(z_flow) < 1.0e-7
-assert C >= P["minimumWall"]
-assert z_floor - z_bottom >= P["minimumWall"]
-assert p - w >= P["minimumWall"]
-assert L / 2.0 - u - r - w / 2.0 >= P["minimumWall"]
-assert W / 2.0 - max(abs(y) for y in ys) - w / 2.0 >= P["minimumWall"]
-assert pilot_r - bore_r >= P["minimumWall"]
-assert H / 2.0 - pilot_r >= P["minimumWall"]
-assert A / 2.0 - J - pilot_r >= P["minimumWall"]
-assert plug_r - P["grooveDepth"] - bore_r >= P["minimumWall"]
-assert insert > P["edgeChamfer"] + P["k"]
-assert F > J
-assert P["tagThickness"] + P["barHeight"] <= P["tagDepth"]
+assert minimum_wall >= P["minimumWall"]
+assert t > w / 2
+assert socket_r - c >= P["minimumWall"]
+assert h - socket_r >= P["minimumWall"]
+assert o - P["grooveDepth"] - c >= P["minimumWall"]
+assert A / 2 >= w / 2 + key_w
+assert P["washerID"] / 2 > P["boltRadius"]
+assert P["washerPilotDia"] < P["seatDia"]
 
 
-def rounded_vertical(part, radius, face=None):
-    for factor in (1.0, 0.75, 0.5):
+def end_chamfer(wp, selector, size):
+    for amount in (size, size / 2, size / 4):
         try:
-            source = part if face is None else part.faces(face)
-            return source.edges("|Z").fillet(radius * factor)
+            return wp.faces(selector).edges().chamfer(amount)
         except Exception:
             continue
-    source = part if face is None else part.faces(face)
-    return source.edges("|Z").fillet(radius * 0.25)
+    return wp.faces(selector).edges().chamfer(size / 8)
 
 
-def safe_chamfer(part, face, selector, size):
-    for factor in (1.0, 0.75, 0.5):
-        try:
-            return part.faces(face).edges(selector).chamfer(size * factor)
-        except Exception:
-            continue
-    return part.faces(face).edges(selector).chamfer(size * 0.25)
-
-
-def group_at(shape, positions):
-    return cq.Compound.makeCompound(
-        [shape.translate(pos) for pos in positions]
-    )
-
-
-def rounded_box(length, width, height, radius, z):
-    part = cq.Workplane("XY").box(length, width, height)
-    part = rounded_vertical(part, radius)
-    return part.translate((0, 0, z))
-
-
-# 基板为九毫米厚，盖板为三毫米厚，结合面直接贴合。
-base = cq.Workplane("XY").box(L, W, H - C)
-base = rounded_vertical(base, R)
-base = safe_chamfer(base, "<Z", "not %CIRCLE", P["edgeChamfer"])
-base = base.translate((0, 0, (z_bottom + z_joint) / 2.0))
-
-lid = cq.Workplane("XY").box(L, W, C)
-lid = rounded_vertical(lid, R)
-lid = safe_chamfer(lid, ">Z", "not %CIRCLE", P["edgeChamfer"])
-lid = lid.translate((0, 0, (z_top + z_joint) / 2.0))
-
-# 四个安装通孔及盖板上的垫圈沉座。
-base = (
-    base.faces(">Z")
-    .workplane()
-    .pushPoints(mount_pts)
-    .hole(2.0 * P["q"])
-)
-lid = (
-    lid.faces(">Z")
-    .workplane()
-    .pushPoints(mount_pts)
-    .cboreHole(
-        2.0 * P["q"],
-        2.0 * P["counterRadius"],
-        P["counterDepth"],
-    )
-)
-
-# 焊座前端圆角，后端导入倒角。
-# 焊座向板内嵌入三毫米，使用同一毛坯加工匹配安装缺口。
-seat_length = F + insert
-seat_blank = (
-    cq.Workplane("XY")
-    .box(seat_length, A, H)
-    .translate((seat_length / 2.0, 0, 0))
-)
-seat_blank = rounded_vertical(seat_blank, J, "<X")
-seat_blank = safe_chamfer(seat_blank, ">X", "|Z", P["k"])
-
-port_positions = [(x_face, y, z_flow) for y in port_ys]
-seat_tools = group_at(seat_blank.val(), port_positions)
-base = base.cut(seat_tools)
-lid = lid.cut(seat_tools)
-
-# 六条直槽与五个半圆回弯组成单一连续刀具体。
-# 回弯采用矩形截面旋转，内外半径分别为九和十九毫米。
-channel_top = z_joint + eps
-channel_height = channel_top - z_floor
-channel_z = (channel_top + z_floor) / 2.0
-
-straight_tools = []
-for i, y in enumerate(ys):
-    x_start = -L / 2.0 if i in (0, n - 1) else -u
-    x_end = u
-    straight = (
+def rounded_plate(thickness, bottom):
+    return (
         cq.Workplane("XY")
-        .box(x_end - x_start, w, channel_height)
-        .translate(((x_start + x_end) / 2.0, y, channel_z))
+        .box(L, W, thickness)
+        .edges("|Z").fillet(R)
+        .translate((0, 0, bottom + thickness / 2))
     )
-    straight_tools.append(straight)
+
+
+def pair_at_y(shape, distance):
+    return cq.Compound.makeCompound([
+        shape.translate((0, distance, 0)),
+        shape.translate((0, -distance, 0))
+    ])
+
+
+# ---------- 六程蛇形流道刀具体 ----------
+# 首末直槽伸至正 X 端面，开口两侧增加焊座定位榫槽。
+# 回弯以矩形截面旋转 180 度获得精确同心圆柱面。
+def straight_channel(index):
+    y = ys[index]
+    if index == 0 or index == n - 1:
+        x_step = a - key_d
+        bank = w / 2
+        mouth = bank + key_w
+        outline = [
+            (-u, -bank),
+            (x_step, -bank),
+            (x_step, -mouth),
+            (a + eps, -mouth),
+            (a + eps, mouth),
+            (x_step, mouth),
+            (x_step, bank),
+            (-u, bank)
+        ]
+        return (
+            cq.Workplane("XY")
+            .polyline(outline).close()
+            .extrude(d + eps)
+            .translate((0, y, floor_z))
+        )
+    return (
+        cq.Workplane("XY")
+        .box(2 * u, w, d + eps)
+        .translate((0, y, floor_z + (d + eps) / 2))
+    )
+
 
 half_turn = (
     cq.Workplane("XZ")
     .polyline([
-        (r - w / 2.0, z_floor),
-        (r + w / 2.0, z_floor),
-        (r + w / 2.0, channel_top),
-        (r - w / 2.0, channel_top),
+        (t - w / 2, floor_z),
+        (t + w / 2, floor_z),
+        (t + w / 2, e + eps),
+        (t - w / 2, e + eps)
     ])
     .close()
-    .revolve(180.0, (0, 0), (0, 1))
+    .revolve(180, (0, 0), (0, 1))
 )
 
-channel_tool = straight_tools[0]
+channel_tool = straight_channel(0)
 for i in range(n - 1):
-    right = i % 2 == 0
-    turn = half_turn.rotate(
-        (0, 0, 0),
-        (0, 0, 1),
-        -90.0 if right else 90.0,
-    ).translate((
-        u if right else -u,
-        (ys[i] + ys[i + 1]) / 2.0,
-        0,
-    ))
-    channel_tool = channel_tool.union(turn)
-    channel_tool = channel_tool.union(straight_tools[i + 1])
+    on_left = i % 2 == 0
+    turn_x = -u if on_left else u
+    turn_y = (ys[i] + ys[i + 1]) / 2
+    angle = 90 if on_left else -90
+    turn = (
+        half_turn
+        .rotate((0, 0, 0), (0, 0, 1), angle)
+        .translate((turn_x, turn_y, 0))
+    )
+    channel_tool = channel_tool.union(turn).union(straight_channel(i + 1))
 
+
+# ---------- 铣槽基板 ----------
+# 基板范围 Z=-6 至 +3，流道底面 Z=-3，保留 3 mm 底壁。
+base = rounded_plate(base_h, -h)
+base = (
+    base.faces(">Z").workplane()
+    .pushPoints(mount_pts)
+    .hole(2 * q)
+)
 base = base.cut(channel_tool)
 
-# 焊座内部前段为插芯配合孔，后段延续矩形流道。
-# 插芯端面位于板体短边基准面，直接连通矩形流道。
-seat_throat = (
+# 前侧铭牌的浅定位凹区。
+tag_x = -a / 2
+tag_pocket = (
     cq.Workplane("XY")
-    .box(insert + eps, w, d)
-    .translate((F + (insert + eps) / 2.0, 0, 0))
+    .box(
+        P["tagPocketLength"],
+        P["tagPocketDepth"] + eps,
+        P["tagPocketHeight"]
+    )
+    .translate((
+        tag_x,
+        -b + (P["tagPocketDepth"] - eps) / 2,
+        0
+    ))
 )
-seat_socket = cq.Solid.makeCylinder(
-    pilot_r,
-    F + eps,
-    cq.Vector(-eps, 0, 0),
-    axis_x,
+base = base.cut(tag_pocket)
+
+
+# ---------- 钎焊盖板 ----------
+# 与基板直接配合，独立实体便于隐藏盖板查看完整流道。
+lid = rounded_plate(C, e)
+lid = (
+    lid.faces(">Z").workplane()
+    .pushPoints(corner_pts)
+    .hole(2 * q)
 )
-seat = seat_blank.cut(seat_throat)
-seat = seat.cut(seat_socket)
-seats = group_at(seat.val(), port_positions)
-
-# 盖板中央铭牌凹区，位于相邻流道之间的实体区域。
-tag_l = P["tagLength"]
-tag_w = P["tagWidth"]
-tag_r = P["tagRadius"]
-tag_t = P["tagThickness"]
-tag_d = P["tagDepth"]
-gap = P["gap"]
-tag_floor = z_top - tag_d
-
-tag_tool = rounded_box(
-    tag_l + 2.0 * gap,
-    tag_w + 2.0 * gap,
-    tag_d + eps,
-    tag_r + gap,
-    tag_floor + (tag_d + eps) / 2.0,
+lid = (
+    lid.faces(">Z").workplane()
+    .pushPoints(middle_pts)
+    .cboreHole(2 * q, P["seatDia"], P["seatDepth"])
 )
-lid = lid.cut(tag_tool)
 
-tag = rounded_box(
-    tag_l,
-    tag_w,
-    tag_t,
-    tag_r,
-    tag_floor + tag_t / 2.0,
+
+# ---------- 双快插焊座 ----------
+# 焊座外伸 4 mm；左右定位榫插入基板 2 mm，
+# 填满槽口两侧的定位凹位，恢复 10×6 mm 有效流道。
+pad = (
+    cq.Workplane("XY")
+    .box(F, A, H)
+    .edges("|X").fillet(J)
+    .translate((a + F / 2, 0, 0))
 )
-bar = rounded_box(
-    P["barLength"],
-    P["barWidth"],
-    P["barHeight"],
-    P["barRadius"],
-    tag_floor + tag_t + P["barHeight"] / 2.0,
+
+for sign in (-1, 1):
+    key = (
+        cq.Workplane("XY")
+        .box(key_d, key_w, d)
+        .translate((
+            a - key_d / 2,
+            sign * (w / 2 + key_w / 2),
+            floor_z + d / 2
+        ))
+    )
+    pad = pad.union(key)
+
+# 焊座承插孔与接头根部外圆配合。
+socket_tool = cq.Solid.makeCylinder(
+    socket_r,
+    F + 2 * eps,
+    cq.Vector(a - eps, 0, 0),
+    cq.Vector(1, 0, 0)
 )
-tag = tag.union(bar)
+pad = pad.cut(socket_tool)
+pads = pair_at_y(pad.val(), s)
 
-# 快插接头以轴向截面旋转成形。
-# 局部坐标原点位于焊座前端，负方向为外伸方向。
-lip0 = P["lipStart"]
-lip1 = lip0 + P["lipRise"]
-lip2 = lip1 + P["lipLand"]
-lip3 = lip2 + P["lipRise"]
-g0 = P["grooveStart"]
-g1 = g0 + P["grooveLength"]
-mark0 = P["markX"] - P["markMinor"] - gap
-mark1 = P["markX"] + P["markMinor"] + gap
-plug_length = P["plugLength"]
 
-assert 0.0 < mark0 < mark1 < lip0
-assert lip3 < g0 < g1 < plug_length
-assert P["sealX"] - P["sealMinor"] >= g0
-assert P["sealX"] + P["sealMinor"] <= g1
-
-plug_profile = [
-    (F, 0),
-    (F, pilot_r),
-    (0, pilot_r),
-    (0, plug_r),
-    (-mark0, plug_r),
-    (-mark0, plug_r - P["markMinor"]),
-    (-mark1, plug_r - P["markMinor"]),
-    (-mark1, plug_r),
-    (-lip0, plug_r),
-    (-lip1, plug_r + P["lipHeight"]),
-    (-lip2, plug_r + P["lipHeight"]),
-    (-lip3, plug_r),
-    (-g0, plug_r),
-    (-g0, plug_r - P["grooveDepth"]),
-    (-g1, plug_r - P["grooveDepth"]),
-    (-g1, plug_r),
-    (-plug_length, plug_r),
-    (-plug_length, 0),
+# ---------- 旋转成形快插接头 ----------
+# 以焊座外端面为局部 X=0，根部承插段延伸至 X=-4。
+# 分段轮廓包括承插段、直管、止退凸缘、密封槽和插接端。
+port_profile = [
+    (-F, 0),
+    (-F, socket_r),
+    (0, socket_r),
+    (0, o),
+    (P["lipStart"], o),
+    (P["lipRiseEnd"], o + P["lipHeight"]),
+    (P["lipFlatEnd"], o + P["lipHeight"]),
+    (P["lipEnd"], o),
+    (P["grooveStart"], o),
+    (P["grooveStart"], o - P["grooveDepth"]),
+    (P["grooveEnd"], o - P["grooveDepth"]),
+    (P["grooveEnd"], o),
+    (P["portLength"], o),
+    (P["portLength"], 0)
 ]
 
-plug = (
+port = (
+    cq.Workplane("XZ")
+    .polyline(port_profile).close()
+    .revolve(360, (0, 0), (1, 0))
+)
+
+# 真实贯穿内孔，插接端内、外圆同时倒角。
+port_bore = cq.Solid.makeCylinder(
+    c,
+    F + P["portLength"] + 2 * eps,
+    cq.Vector(-F - eps, 0, 0),
+    cq.Vector(1, 0, 0)
+)
+port = port.cut(port_bore)
+port = end_chamfer(port, ">X", k)
+
+# 标识环采用半嵌入式圆弧槽，避免标识环与铝接头体积重叠。
+mark_local = cq.Solid.makeTorus(
+    o, P["markR"],
+    cq.Vector(P["markX"], 0, 0),
+    cq.Vector(1, 0, 0)
+)
+port = port.cut(mark_local)
+
+seal_local = cq.Solid.makeTorus(
+    o, P["sealR"],
+    cq.Vector(P["sealX"], 0, 0),
+    cq.Vector(1, 0, 0)
+)
+
+inlet = port.val().translate((port_root, s, 0))
+outlet = port.val().translate((port_root, -s, 0))
+inlet_mark = mark_local.translate((port_root, s, 0))
+outlet_mark = mark_local.translate((port_root, -s, 0))
+seals = cq.Compound.makeCompound([
+    seal_local.translate((port_root, s, 0)),
+    seal_local.translate((port_root, -s, 0))
+])
+
+
+# ---------- 中部安装螺栓 ----------
+# 螺杆穿过盖板、基板与垫片，螺纹用公称直径光杆代替。
+shaft = (
     cq.Workplane("XY")
-    .polyline(plug_profile)
-    .close()
-    .revolve(360.0, (0, 0), (1, 0))
+    .circle(P["boltRadius"])
+    .extrude(H + P["washerH"])
+    .translate((0, 0, -h))
 )
+shaft = end_chamfer(shaft, "<Z", P["boltChamfer"])
 
-plug_bore = cq.Solid.makeCylinder(
-    bore_r,
-    plug_length + F + 2.0 * eps,
-    cq.Vector(-plug_length - eps, 0, 0),
-    axis_x,
+head_dia = P["boltAF"] / math.cos(math.pi / 6)
+head = (
+    cq.Workplane("XY")
+    .polygon(6, head_dia)
+    .extrude(P["boltHeadH"])
+    .translate((0, 0, h + P["washerH"]))
 )
-plug = plug.cut(plug_bore)
-plug = safe_chamfer(plug, "<X", "%CIRCLE", P["k"])
+head = end_chamfer(head, ">Z", P["boltChamfer"])
+bolt = shaft.union(head)
+bolts = pair_at_y(bolt.val(), Z)
 
-inlet = plug.val().translate(port_positions[0])
-outlet = plug.val().translate(port_positions[1])
 
-# 两组圆截面环件与各自的环形槽底相切，不与插头实体重叠。
-mark_ring = cq.Solid.makeTorus(
-    plug_r,
-    P["markMinor"],
-    cq.Vector(-P["markX"], 0, 0),
-    axis_x,
-)
-seal_major = plug_r - P["grooveDepth"] + P["sealMinor"]
-seal_ring = cq.Solid.makeTorus(
-    seal_major,
-    P["sealMinor"],
-    cq.Vector(-P["sealX"], 0, 0),
-    axis_x,
-)
-mark_rings = group_at(mark_ring, port_positions)
-seal_rings = group_at(seal_ring, port_positions)
-
-# 垫圈采用回转截面，底面落入盖板沉座，顶面设螺钉头定位沉台。
+# ---------- 带沉孔定位台阶的垫片 ----------
+ri = P["washerID"] / 2
+rp = P["washerPilotDia"] / 2
 wr = P["washerRadius"]
-wi = P["washerBoreRadius"]
-wt = P["washerThickness"]
-wsr = P["washerSeatRadius"]
-wsd = P["washerSeatDepth"]
-bc = P["boltChamfer"]
-washer_z0 = z_top - P["counterDepth"]
-washer_z1 = washer_z0 + wt
-head_z0 = washer_z1 - wsd
+wh = P["washerH"]
+ch = P["boltChamfer"]
+seat_bottom = h - P["seatDepth"]
+
+washer_profile = [
+    (ri, seat_bottom),
+    (rp, seat_bottom),
+    (rp, h),
+    (wr - ch, h),
+    (wr, h + ch),
+    (wr, h + wh - ch),
+    (wr - ch, h + wh),
+    (ri + ch, h + wh),
+    (ri, h + wh - ch)
+]
 
 washer = (
     cq.Workplane("XZ")
-    .polyline([
-        (wi, washer_z0),
-        (wr - bc, washer_z0),
-        (wr, washer_z0 + bc),
-        (wr, washer_z1 - bc),
-        (wr - bc, washer_z1),
-        (wsr, washer_z1),
-        (wsr, head_z0),
-        (wi, head_z0),
-    ])
-    .close()
-    .revolve(360.0, (0, 0), (0, 1))
+    .polyline(washer_profile).close()
+    .revolve(360, (0, 0), (0, 1))
 )
+washers = pair_at_y(washer.val(), Z)
 
-# 低圆柱头内六角螺钉，杆部为简化公称直径。
-br = P["boltRadius"]
-hr = P["boltHeadDiameter"] / 2.0
-head_z1 = head_z0 + P["boltHeadHeight"]
 
-assert br < wi < hr < wsr < wr
-assert wr < P["counterRadius"]
-assert P["socketDepth"] < P["boltHeadHeight"]
-
-bolt = (
-    cq.Workplane("XZ")
-    .polyline([
-        (0, z_bottom),
-        (br - bc, z_bottom),
-        (br, z_bottom + bc),
-        (br, head_z0),
-        (hr - bc, head_z0),
-        (hr, head_z0 + bc),
-        (hr, head_z1 - bc),
-        (hr - bc, head_z1),
-        (0, head_z1),
-    ])
-    .close()
-    .revolve(360.0, (0, 0), (0, 1))
-)
-
-hex_tool = (
+# ---------- 前侧铭牌及嵌入式饰条 ----------
+tag = (
     cq.Workplane("XY")
-    .polygon(6, 2.0 * P["socketAF"] / math.sqrt(3.0))
-    .extrude(P["socketDepth"] + eps)
-    .translate((0, 0, head_z1 - P["socketDepth"]))
+    .box(P["tagLength"], P["tagThickness"], P["tagHeight"])
+    .edges("|Y").fillet(P["tagRadius"])
+    .translate((tag_x, -b - P["tagThickness"] / 2, 0))
 )
-bolt = bolt.cut(hex_tool)
 
-mount_positions = [(x, y, 0) for x, y in mount_pts]
-washers = group_at(washer.val(), mount_positions)
-bolts = group_at(bolt.val(), mount_positions)
+tag_tenon = (
+    cq.Workplane("XY")
+    .box(
+        P["tagPocketLength"],
+        P["tagPocketDepth"],
+        P["tagPocketHeight"]
+    )
+    .translate((tag_x, -b + P["tagPocketDepth"] / 2, 0))
+)
+tag = tag.union(tag_tenon)
 
+bar_shapes = []
+for sign in (-1, 1):
+    bar = (
+        cq.Workplane("XY")
+        .box(P["barLength"], P["barThickness"], P["barHeight"])
+        .edges("|Y").fillet(P["barRadius"])
+        .translate((
+            tag_x,
+            -b - P["tagThickness"],
+            sign * P["barOffset"]
+        ))
+    )
+    bar_shapes.append(bar.val())
+
+bars = cq.Compound.makeCompound(bar_shapes)
+tag = tag.cut(bars)
+
+
+# ---------- 分件装配及材质 ----------
 PARTS = {
-    "铣槽基板": base.val(),
+    "铣槽铝基板": base.val(),
     "钎焊盖板": lid.val(),
-    "接头焊座": seats,
-    "进液快插": inlet,
-    "回液快插": outlet,
-    "端口标识环": mark_rings,
-    "快插密封圈": seal_rings,
-    "安装螺钉": bolts,
-    "沉座垫圈": washers,
-    "铝质铭牌": tag.val(),
+    "快插焊座": pads,
+    "进口快插头": inlet,
+    "出口快插头": outlet,
+    "进口标识圈": inlet_mark,
+    "出口标识圈": outlet_mark,
+    "快插密封圈": seals,
+    "中部安装螺栓": bolts,
+    "定位垫片": washers,
+    "侧边铭牌": tag.val(),
+    "铭牌饰条": bars
 }
 
 MATERIALS = {
-    "铣槽基板": "aluminum",
-    "钎焊盖板": "aluminum",
-    "接头焊座": "aluminumCast",
-    "进液快插": "polymer",
-    "回液快插": "polymer",
-    "端口标识环": "polymerLight",
+    "铣槽铝基板": "aluminum",
+    "钎焊盖板": "aluminumCast",
+    "快插焊座": "aluminum",
+    "进口快插头": "aluminum",
+    "出口快插头": "aluminum",
+    "进口标识圈": "polymer",
+    "出口标识圈": "polymerLight",
     "快插密封圈": "rubber",
-    "安装螺钉": "steelDark",
-    "沉座垫圈": "steel",
-    "铝质铭牌": "anodized",
+    "中部安装螺栓": "steelDark",
+    "定位垫片": "steel",
+    "侧边铭牌": "steelDark",
+    "铭牌饰条": "steel"
 }
 
-material_density = {
-    "aluminum": P["rho"],
-    "aluminumCast": P["rho"],
-    "anodized": P["rho"],
-    "polymer": P["polymerDensity"],
-    "polymerLight": P["polymerDensity"],
-    "rubber": P["rubberDensity"],
-    "steel": P["steelDensity"],
-    "steelDark": P["steelDensity"],
-}
 DENSITIES = {
-    name: material_density[material]
-    for name, material in MATERIALS.items()
+    "铣槽铝基板": P["rho"],
+    "钎焊盖板": P["rho"],
+    "快插焊座": P["rho"],
+    "进口快插头": P["rho"],
+    "出口快插头": P["rho"],
+    "进口标识圈": P["polymerDensity"],
+    "出口标识圈": P["polymerDensity"],
+    "快插密封圈": P["rubberDensity"],
+    "中部安装螺栓": P["steelDensity"],
+    "定位垫片": P["steelDensity"],
+    "侧边铭牌": P["steelDensity"],
+    "铭牌饰条": P["steelDensity"]
 }
 
-ALUMINUM_PARTS = (
-    "铣槽基板",
-    "钎焊盖板",
-    "接头焊座",
-    "铝质铭牌",
-)
-
-# 保留独立配合实体，便于剖切及拆分查看。
 result = cq.Compound.makeCompound(list(PARTS.values()))
 
-# 工程量采用板体短边口面之间的中心线计算，不计外伸快插段。
-straight_length = 2.0 * u * n + 2.0 * (L / 2.0 - u)
-turn_length = (n - 1) * math.pi * r
-channel_length = straight_length + turn_length
-wetted_area = 2.0 * (w + d) * channel_length
-flow_area = w * d
-hydraulic_diameter = 2.0 * w * d / (w + d)
 
-outer_y = max(abs(y) for y in ys)
-plate_min_wall = min(
-    C,
-    z_floor - z_bottom,
-    p - w,
-    W / 2.0 - outer_y - w / 2.0,
-    L / 2.0 - u - r - w / 2.0,
-    P["Z"] - outer_y - w / 2.0 - P["q"],
-    C - P["counterDepth"],
-    C - P["tagDepth"],
-)
-assert plate_min_wall >= P["minimumWall"]
+# ---------- 工程量计算 ----------
+# 板内中心线长度：两条端部直道、四条中间直道、五个半圆弯。
+straight_length = 2 * (a + u) + (n - 2) * 2 * u
+bend_length = (n - 1) * math.pi * t
+channel_length = straight_length + bend_length
 
-# 铝材独立用量的名义尺寸校核，不包含钢制件、塑料件和密封件。
-# 焊座嵌入部分替代板体材料，仅补计外伸部分及其填充的倒角区域。
-pi = math.pi
-c = P["edgeChamfer"]
-plate_plan_area = L * W - (4.0 - pi) * R * R
-plate_perimeter = 2.0 * (L + W) - 2.0 * (4.0 - pi) * R
-edge_removal = plate_perimeter * c * c - 2.0 * pi * c ** 3 / 3.0
-mount_removal = len(mount_pts) * pi * (
-    P["q"] ** 2 * H
-    + (P["counterRadius"] ** 2 - P["q"] ** 2) * P["counterDepth"]
+# 四壁几何湿润面积，包含盖板与流道接触面，不含接头。
+wetted_area = 2 * (w + d) * channel_length / 100
+cover_contact_area = w * channel_length / 100
+hydraulic_diameter = 2 * w * d / (w + d)
+
+# 单独核算基板和盖板的净铝用量，不包含焊座、接头和紧固件。
+# 扣除外轮廓圆角、贯穿孔、流道、定位榫槽、垫片沉孔和铭牌凹区。
+net_plate_area = (
+    L * W
+    - (4 - math.pi) * R ** 2
+    - len(mount_pts) * math.pi * q ** 2
 )
-tag_pocket_area = (
-    (tag_l + 2.0 * gap) * (tag_w + 2.0 * gap)
-    - (4.0 - pi) * (tag_r + gap) ** 2
+channel_removal = w * d * channel_length
+key_removal = 4 * key_d * key_w * d
+seat_removal = (
+    len(middle_pts)
+    * math.pi
+    * ((P["seatDia"] / 2) ** 2 - q ** 2)
+    * P["seatDepth"]
 )
-tag_metal = (
-    (tag_l * tag_w - (4.0 - pi) * tag_r ** 2) * tag_t
-    + (
-        P["barLength"] * P["barWidth"]
-        - (4.0 - pi) * P["barRadius"] ** 2
-    ) * P["barHeight"]
+tag_removal = (
+    P["tagPocketLength"]
+    * P["tagPocketHeight"]
+    * P["tagPocketDepth"]
 )
-seat_external = (
-    (F * A - (2.0 - pi / 2.0) * J ** 2) * H
-    - pi * pilot_r ** 2 * F
-)
-ALUMINUM_KG_NOMINAL = (
-    plate_plan_area * H
-    - edge_removal
-    - mount_removal
-    - channel_length * flow_area
-    - tag_pocket_area * tag_d
-    + tag_metal
-    + len(port_ys) * (seat_external + A * c ** 2)
-) * P["rho"] / 1000000.0
+plate_aluminum_kg = (
+    net_plate_area * H
+    - channel_removal
+    - key_removal
+    - seat_removal
+    - tag_removal
+) * P["rho"] / 1000000
 
 METRICS = [
     {
         "label": "流道中心线总长",
         "value": round(channel_length, 2),
         "unit": "mm",
-        "note": "六条直槽及五个半圆回弯，包含两端引流直段",
+        "note": "六段直道及五个半径14毫米的半圆弯，不含接头"
     },
     {
-        "label": "流道四壁换热面积",
-        "value": round(wetted_area / 100.0, 2),
+        "label": "流道换热面积",
+        "value": round(wetted_area, 2),
         "unit": "cm²",
-        "note": "矩形截面四壁湿润面积，不含外伸快插内壁",
+        "note": "矩形流道四壁湿润面积，包含盖板接液面"
     },
     {
-        "label": "流道过流截面积",
-        "value": round(flow_area, 2),
-        "unit": "mm²",
-        "note": "十毫米宽、六毫米深的恒定矩形截面",
+        "label": "盖板接液面积",
+        "value": round(cover_contact_area, 2),
+        "unit": "cm²",
+        "note": "流道宽度乘板内中心线总长"
+    },
+    {
+        "label": "板体最小净壁厚",
+        "value": round(minimum_wall, 2),
+        "unit": "mm",
+        "note": "安装孔至流道的最小净距，未计制造公差"
     },
     {
         "label": "流道水力直径",
         "value": round(hydraulic_diameter, 2),
         "unit": "mm",
-        "note": "按四倍过流面积除以湿周计算",
-    },
-    {
-        "label": "板体最小壁厚",
-        "value": round(plate_min_wall, 2),
-        "unit": "mm",
-        "note": "校核流道至板面、安装孔及浅沉座的剩余材料",
-    },
+        "note": "四倍流通截面积除以矩形湿周"
+    }
 ]

@@ -1,43 +1,68 @@
 {
  "prompt": "建一个新能源车热管理集成模块的概念装配体：中央为工程塑料歧管本体 260×160×60 mm，内部两条 φ16 mm 主水路；歧管上安装一个五通电子水阀（φ60×70 mm，铝壳）、一个电子水泵（φ70×90 mm，铝壳带出水口）、一个板式换热器 Chiller（120×80×60 mm，不锈钢，20 层板片可简化表达）、两个 φ16 mm 快插接头。请给出 3D 模型，支持「爆炸视图」按钮把各部件沿各自方向分离，并统计部件数量、各部件质量和模块总质量。",
- "summary": "与可视化版保持六件构成和主要尺寸一致，歧管双主水路经支路连通五通阀、水泵及板换。铝壳内以等质量圆柱简化机芯，二十层板片省略波纹。保留快插卡槽、密封槽和安装沉孔，支持分向爆炸参数及分件干重核算。",
+ "summary": "按可视模型原方位建立六件式装配，重建歧管双主水路、分级支孔、带孔安装耳及密封槽。保留五通阀、水泵、二十层板换和双快插，机芯以等质量铝实体简化，提供分件密度及爆炸位移。",
  "model": "gpt-6.3-astra",
  "actual_model": "gpt-6.3-astra-2026-12-11",
  "reasoning_effort": "xhigh",
  "effort_lowered_from": null,
- "attempts": 1,
- "latency_s": 537.5,
- "created_at": "2026-12-24T14:14:29+00:00",
+ "attempts": 3,
+ "latency_s": 1000.0,
+ "created_at": "2026-12-26T07:32:14+00:00",
  "model_calls": [
   {
    "reasoning_effort": "xhigh",
    "usage": {
-    "completion_tokens": 22844,
-    "prompt_tokens": 5062,
-    "total_tokens": 27906,
-    "completion_tokens_details": {
-     "accepted_prediction_tokens": 0,
-     "audio_tokens": 0,
-     "reasoning_tokens": 14103,
-     "rejected_prediction_tokens": 0,
-     "text_tokens": null
-    },
+    "prompt_tokens": 8208,
+    "completion_tokens": 21408,
+    "total_tokens": 29616,
     "prompt_tokens_details": {
-     "audio_tokens": 0,
-     "cache_write_tokens": 623,
-     "cached_tokens": 4436,
-     "image_tokens": null,
-     "text_tokens": null
+     "cache_write_tokens": 3619,
+     "cached_tokens": 4586,
+     "cache_write_tokens_details": {
+      "ttl_12h_tokens": 0,
+      "ttl_30m_tokens": 3619
+     }
     },
-    "latency_checkpoint": {
-     "engine_tbt_ms": 21,
-     "engine_ttft_ms": 1334,
-     "engine_ttlt_ms": 487172,
-     "pre_inference_ms": 100,
-     "service_tbt_ms": 21,
-     "service_ttft_ms": 1481,
-     "service_ttlt_ms": 487315,
-     "user_visible_ttft_ms": 1380
+    "completion_tokens_details": {
+     "reasoning_tokens": 13132
+    }
+   }
+  },
+  {
+   "reasoning_effort": "xhigh",
+   "usage": {
+    "prompt_tokens": 16747,
+    "completion_tokens": 8746,
+    "total_tokens": 25493,
+    "prompt_tokens_details": {
+     "cache_write_tokens": 8539,
+     "cached_tokens": 8205,
+     "cache_write_tokens_details": {
+      "ttl_12h_tokens": 0,
+      "ttl_30m_tokens": 8539
+     }
+    },
+    "completion_tokens_details": {
+     "reasoning_tokens": 544
+    }
+   }
+  },
+  {
+   "reasoning_effort": "xhigh",
+   "usage": {
+    "prompt_tokens": 25022,
+    "completion_tokens": 12835,
+    "total_tokens": 37857,
+    "prompt_tokens_details": {
+     "cache_write_tokens": 8275,
+     "cached_tokens": 16744,
+     "cache_write_tokens_details": {
+      "ttl_12h_tokens": 0,
+      "ttl_30m_tokens": 8275
+     }
+    },
+    "completion_tokens_details": {
+     "reasoning_tokens": 4503
     }
    }
   }

@@ -264,6 +264,17 @@ class CadJobTests(unittest.IsolatedAsyncioTestCase):
         done = events[-1][1]
         self.assertEqual((done["attempts"], done["reasoning_effort"], done["effort_lowered_from"]), (2, "medium", "high"))
 
+    async def test_broken_off_answer_is_asked_again(self):
+        ok = (RAW_OK, {"usage": {}, "actual_model": "gpt-6-astra-test", "completion_id": "c2", "reasoning_effort": "high"})
+        events, model = await self.run_budget_job([app.AnswerCut("content_filter"), ok])
+        self.assertEqual([e for e, _ in events], ["start", "attempt", "attempt_failed", "attempt", "attempt", "attempt", "done"])
+        self.assertEqual((events[2][1]["kind"], events[-1][1]["attempts"]), ("cut", 2))
+        self.assertEqual([c.args[1] for c in model.await_args_list], ["high", "high"])   # the effort was not the reason
+        self.assertEqual(len(model.await_args_list[1].args[0]), 2)                       # and there is no script to repair
+        events, _ = await self.run_budget_job([app.AnswerCut("content_filter")] * 3)
+        self.assertEqual((events[-1][0], events[-1][1]["attempts"]), ("error", 3))
+        self.assertIn("content_filter", events[-1][1]["message"])
+
     async def test_token_budget_overrun_every_attempt_is_a_clear_error(self):
         events, model = await self.run_budget_job([app.CadBudgetExhausted(e) for e in ("high", "medium", "low")])
         self.assertEqual([c.args[1] for c in model.await_args_list], ["high", "medium", "low"])
@@ -280,16 +291,74 @@ class CadJobTests(unittest.IsolatedAsyncioTestCase):
         self.assertTrue(events[2][1]["error"].startswith("GPT-6.2 在推理强度 high"), events[2][1]["error"])
 
     async def test_model_call_budget_and_length_signal(self):
-        answer = SimpleNamespace(model="gpt-6-astra-2026-09-03", id="c", usage=None,
-                                 choices=[SimpleNamespace(finish_reason="length", message=SimpleNamespace(content=""))])
-        create = AsyncMock(return_value=answer)
-        client = SimpleNamespace(chat=SimpleNamespace(completions=SimpleNamespace(create=create)), close=AsyncMock())
+        cut = SimpleNamespace(model="gpt-6-astra-2026-09-03", id="c", usage=None, output_text="", status="incomplete",
+                              incomplete_details=SimpleNamespace(reason="max_output_tokens"))
+        create = AsyncMock(return_value=cut)
+        async def raw(**kwargs):
+            result = await create(**kwargs)
+            return SimpleNamespace(headers={}, parse=lambda: result)
+
+        client = SimpleNamespace(responses=SimpleNamespace(with_raw_response=SimpleNamespace(create=raw)), close=AsyncMock())
         conn = SimpleNamespace(deployment="gpt-6-astra", client=AsyncMock(return_value=client))
         with self.assertRaises(app.CadBudgetExhausted) as caught:
             await app.cad_model_call([{"role": "user", "content": "x"}], "high", conn)
         self.assertEqual(caught.exception.args[0], "high")
-        self.assertEqual(create.await_args.kwargs["max_completion_tokens"], app.CAD_MAX_TOKENS)
+        self.assertEqual(create.await_args.kwargs["max_output_tokens"], app.CAD_MAX_TOKENS)
         self.assertGreaterEqual(app.CAD_MAX_TOKENS, 24000)
+        cut.incomplete_details.reason = "content_filter"
+        with self.assertRaises(app.AnswerCut):
+            await app.cad_model_call([{"role": "user", "content": "x"}], "high", conn)
+
+    def test_step_request_says_on_which_side_everything_sits(self):
+        """2026-12-26: the saved notebook fan was the mirror image of its drawing. The request had named only the vertical axis, and held
+        neither the scene code nor the drawing."""
+        picture = "data:image/png;base64," + "A" * 40
+        html = '<script type="importmap">{}</script><script type="module">const P = { w: 62 };\nlug.position.set(15, 0, 33.5);</script>'
+        for lang in ("zh", "en"):
+            system, request = app.cad_messages(app.CadBody(prompt="fan", html=html, image=picture, lang=lang), [])
+            self.assertIn("(x, -z, y)", system["content"])
+            text, image = request["content"]
+            self.assertIn("lug.position.set(15, 0, 33.5);", text["text"])
+            self.assertNotIn("importmap", text["text"])
+            self.assertEqual(image["image_url"]["url"], picture)
+        plain = app.cad_messages(app.CadBody(prompt="fan", html=html), [])[1]["content"]
+        self.assertIsInstance(plain, str)                                          # no drawing: a plain text request
+
+    async def test_a_mirrored_solid_goes_back_to_the_model(self):
+        import struct
+
+        import numpy as np
+
+        def box(x, y, z, w, h, d):
+            g = np.linspace(0, 1, 9)
+            return np.array([(x + w * a, y + h * b, z + d * c) for a in g for b in g for c in (0, 1)] + [(x + w * a, y + h * b, z + d * c) for a in g for b in (0, 1) for c in g], "f4")
+
+        def glb(path, points):
+            data = np.asarray(points, "<f4").tobytes()
+            doc = json.dumps({"scenes": [{"nodes": [0]}], "nodes": [{"mesh": 0}], "meshes": [{"primitives": [{"attributes": {"POSITION": 0}}]}],
+                              "accessors": [{"bufferView": 0, "count": len(points)}], "bufferViews": [{"byteLength": len(data)}]}).encode()
+            doc += b" " * (-len(doc) % 4)
+            path.write_bytes(b"glTF" + struct.pack("<II", 2, 0) + struct.pack("<I", len(doc)) + b"JSON" + doc + struct.pack("<I", len(data)) + b"BIN\0" + data)
+
+        housing, lug, tab = box(-31, 0, -29, 62, 7, 58), box(10, 0, 29, 9, 1.2, 9), box(-40, 0, 6, 9, 1.2, 9)
+        part = np.concatenate([housing, lug, tab])
+        page = (part * 0.1).ravel().tolist()                                       # the page may use another unit
+        ok = {"bbox_mm": [71, 67, 7], "parts": []}
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "model.glb"
+            for name, points, expected in (("same", part, False), ("turned by 180°", part * [-1, 1, -1], False), ("mirrored", part * [1, 1, -1], True),
+                                           ("symmetric and mirrored", housing * [1, 1, -1], False)):
+                glb(path, points)
+                self.assertEqual(cad_runner.is_mirrored(page if name != "symmetric and mirrored" else housing.ravel().tolist(), path), expected, name)
+            glb(path, part * [1, 1, -1])
+            with patch.object(cad_runner, "solid_facts", lambda *_: {}), patch.object(app, "find_problems", AsyncMock(return_value=[])) as judge:
+                problems = await app.check_solid(app.CadBody(prompt="fan", points=page), app.host_connection(), Path(tmp), ok, "")
+                self.assertEqual(len(problems), 1)
+                self.assertIn("镜像", problems[0])
+                judge.assert_not_awaited()                                         # measured, not judged
+                self.assertEqual(await app.check_solid(app.CadBody(prompt="fan"), app.host_connection(), Path(tmp), ok, ""), [])
+            path.write_bytes(b"not a glb")
+            self.assertFalse(cad_runner.is_mirrored(page, path))                   # a check that cannot be made costs nothing
 
     def test_lower_effort_steps_down_and_floors(self):
         with patch.object(app, "supported_efforts", ("low", "medium", "high", "xhigh")):
@@ -318,6 +387,33 @@ class CadJobTests(unittest.IsolatedAsyncioTestCase):
         with self.assertRaises(app.HTTPException) as ctx:
             await app.cad_file("abcdef123456", "model.step", SimpleNamespace(cookies={}))
         self.assertEqual(ctx.exception.status_code, 401)
+
+    async def test_models_travel_compressed_to_browsers_that_accept_it(self):
+        """The saved heat exchanger is 21 MB as GLB, 1.5 MB compressed: eight seconds or less than one at 20 Mbit/s."""
+        import gzip
+
+        async def get(path, encoding):
+            sent = []
+
+            async def receive():
+                return {"type": "http.request", "body": b"", "more_body": False}
+
+            async def send(message):
+                sent.append(message)
+
+            await app.app({"type": "http", "http_version": "1.1", "method": "GET", "scheme": "https", "path": path, "raw_path": path.encode(), "root_path": "",
+                           "query_string": b"", "headers": [(b"host", b"studio.example.com"), (b"accept-encoding", encoding)], "client": ("127.0.0.1", 1),
+                           "server": ("studio.example.com", 443)}, receive, send)
+            return dict(sent[0]["headers"]), b"".join(m.get("body", b"") for m in sent[1:])
+
+        path = "/static/assets/car/sedan.glb"
+        original = (app.BASE / path.lstrip("/")).read_bytes()
+        headers, body = await get(path, b"gzip")
+        self.assertEqual(headers.get(b"content-encoding"), b"gzip")
+        self.assertEqual(gzip.decompress(body), original)
+        headers, body = await get(path, b"identity")
+        self.assertNotIn(b"content-encoding", headers)
+        self.assertEqual(body, original)
 
     async def test_pre_generated_cad_cache_is_served_like_a_live_result(self):
         """cad_cache/<id>/ (built offline by pregen_cad.py) is exposed with the shape of a live `done` event, provenance

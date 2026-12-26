@@ -1,473 +1,487 @@
 import cadquery as cq
 import math
 
-# 几何尺寸单位 mm；热流计算采用国际单位制
 P = {
-    "L": 320.0,
-    "W": 180.0,
-    "H": 12.0,
-    "n": 6,
-    "w": 10.0,
-    "d": 6.0,
-    "t": 1.5,
-    "p": 28.0,
-    "e": 24.0,
-    "D": 12.0,
-    "cr": 4.0,
-    "hole": 3.2,
-    "holeAllowance": 0.1,
-    "inset": 10.0,
-    "counterD": 11.0,
-    "counterDepth": 2.5,
-    "baseChamfer": 0.6,
-    "lidChamfer": 0.25,
-    "tagL": 42.0,
-    "tagW": 7.0,
-    "tagR": 0.6,
-    "tagDepth": 0.2,
-    "flangeR": 10.0,
-    "flangeLength": 4.0,
-    "shoulderR": 9.0,
-    "shoulderEnd": 5.0,
-    "neckR": 8.0,
-    "neckEnd": 10.0,
-    "landR": 8.6,
-    "tipR": 7.6,
-    "portLength": 20.0,
-    "portInsert": 4.0,
-    "transitionLength": 3.0,
-    "boreChamfer": 0.5,
-    "seal": 8.2,
-    "wire": 0.85,
-    "sealPosition": 13.0,
-    "sealGrooveWidth": 2.1,
-    "decay": 20.0,
-    "T": 25.0,
-    "Q": 8.0,
-    "F": 2000.0,
-    "k": 200.0,
-    "K": 1.5,
-    "fluidDensity": 1069.0,
-    "fluidCp": 3280.0,
-    "fluidViscosity": 0.0034,
-    "fluidConductivity": 0.38,
-    "fluidPr": 29.0,
-    "aluminumDensity": 2.70,
-    "rubberDensity": 1.20,
-    "mapStep": 1.0,
-    "toolOverlap": 0.1
+    "L": 320.0, "W": 180.0, "H": 12.0,
+    "n": 6, "w": 10.0, "d": 6.0, "t": 1.5,
+    "p": 28.0, "e": 24.0, "D": 12.0,
+    "cr": 4.0, "bottomChamfer": 0.45, "topChamfer": 0.20,
+    "hole": 3.2, "holeAllowance": 0.1, "inset": 10.0,
+    "pad": 4.8, "padHeight": 1.0, "padChamfer": 0.2,
+    "nut": 7.0, "nutHeight": 2.0, "nutChamfer": 0.25,
+    "boltDia": 6.0, "boltChamfer": 0.35,
+    "collarR": 3.8, "collarClearance": 0.1, "cboreDepth": 0.45,
+    "tagLength": 42.0, "tagHeight": 7.0,
+    "tagThickness": 0.6, "tagRadius": 0.2,
+    "tagPocket": 0.3, "tagClearance": 0.1,
+    "flangeR": 10.0, "flangeLength": 4.0,
+    "shoulderR": 9.0, "shoulderX": 5.0,
+    "neckR": 8.0, "neckEnd": 10.0,
+    "threadR": 8.6, "threadEnd": 19.0,
+    "tipR": 7.6, "portLength": 20.0,
+    "boreChamfer": 0.6, "portInsert": 3.0,
+    "insertWall": 1.5, "transitionLength": 1.5,
+    "seal": 8.2, "wire": 0.85,
+    "sealX": 6.5, "sealGrooveWidth": 1.9,
+    "aluminumDensity": 2.70, "steelDensity": 7.90,
+    "rubberDensity": 1.15,
+    "fluid": "50%乙二醇水溶液",
+    "T": 25.0, "Q": 8.0, "F": 2000.0,
+    "k": 200.0, "K": 1.5,
+    "rho": 1069.0, "cp": 3280.0,
+    "mu": 0.0034, "kf": 0.38, "Pr": 29.0,
+    "decay": 20.0, "mapStep": 1.0,
+    "ramp": "1d4ed8 06b6d4 22c55e facc15 dc2626",
+    "epsilon": 0.1
 }
 
 NAME = "六道串联电池水冷板"
 DENSITY = P["aluminumDensity"]
 
 L, W, H = P["L"], P["W"], P["H"]
-n = int(P["n"])
-w, d, t = P["w"], P["d"], P["t"]
-pitch = P["p"]
-rb = pitch / 2.0
-tx = L / 2.0 - P["e"]
-eps = P["toolOverlap"]
-
-# 板底为 Z=0，受热上表面为 Z=H
-# 上盖厚 1.5，流道深 6，底部剩余厚度 4.5
-base_h = H - t
-floor_z = base_h - d
-flow_z = floor_z + d / 2.0
-left_x = -L / 2.0
-ys = [(i - (n - 1) / 2.0) * pitch for i in range(n)]
+n, w, d = int(P["n"]), P["w"], P["d"]
+X, Y, Z = L / 2, W / 2, H / 2
+R = P["p"] / 2
+A = X - P["e"]
+B = (n - 1) * R
+zt = Z - P["t"]
+zf = zt - d
+zc = (zt + zf) / 2
+eps = P["epsilon"]
+q = P["D"] / 2
+insert = P["portInsert"]
+iw = P["insertWall"]
+land = P["transitionLength"]
 
 assert n >= 2 and n % 2 == 0
-assert floor_z >= t
-assert pitch - w >= t
-assert P["e"] - rb - w / 2.0 >= t
-assert W / 2.0 - abs(ys[0]) - w / 2.0 >= t
-assert P["D"] >= math.hypot(w, d)
-assert P["seal"] - P["wire"] > P["D"] / 2.0
-assert P["counterDepth"] < floor_z
+assert R > w / 2
+assert X - A - R - w / 2 >= P["t"]
+assert Y - B - w / 2 >= P["t"]
+assert zf + Z - iw >= P["t"]
+assert math.hypot(w / 2, d / 2) < q
+assert P["cboreDepth"] < P["t"]
+assert P["Q"] > 0 and P["F"] > 0
 
-# --------------------------------------------------
-# 共用流道中心线定义：实体与热流估算使用同一组路径
-# 每条记录包括起止位置、方向及累计中心线长度
-# --------------------------------------------------
-runs = []
-turns = []
-path_length = 0.0
-
-for i, yy in enumerate(ys):
-    direction = 1 if i % 2 == 0 else -1
-    xmin = left_x if i in (0, n - 1) else -tx
-    runs.append((xmin, tx, yy, direction, path_length))
-    path_length += tx - xmin
-
-    if i < n - 1:
-        xc = direction * tx
-        yc = (ys[i] + ys[i + 1]) / 2.0
-        turns.append((xc, yc, direction, path_length))
-        path_length += math.pi * rb
+# 坐标换算：原可视化坐标(x,y,z)对应工程坐标(x,-z,y)。
+# 进口位于右侧正Y端，出口位于右侧负Y端。
+mount_x = X - P["inset"]
+mount_y = Y - P["inset"]
+mounts = [
+    (sx * mount_x, -sz * mount_y)
+    for sx in (-1, 1) for sz in (-1, 1)
+]
+hole_d = 2 * (P["hole"] + P["holeAllowance"])
+seat_r = P["collarR"] + P["collarClearance"]
 
 
-def soft_chamfer(part, face_selector, edge_selector, size):
-    for c in (size, size * 0.5, size * 0.25):
+def edge_break(wp, selector, size):
+    for c in (size, size / 2, size / 4):
         try:
-            return part.faces(face_selector).edges(edge_selector).chamfer(c)
+            return wp.faces(selector).edges("not %CIRCLE").chamfer(c)
         except Exception:
             continue
-    return part
+    return wp.faces(selector).edges("|X").chamfer(size / 8)
 
 
-def rounded_plate(z0, height, face_selector, chamfer):
-    plate = (
-        cq.Workplane("XY")
-        .box(L, W, height)
-        .edges("|Z")
-        .fillet(P["cr"])
-        .translate((0, 0, z0 + height / 2.0))
-    )
-    return soft_chamfer(plate, face_selector, "not %CIRCLE", chamfer)
-
-
-# --------------------------------------------------
-# 基板与薄盖：真实圆角、边缘倒角、四角安装孔
-# 安装通孔采用 M6 常规装配间隙，沉台位于背面
-# --------------------------------------------------
-mount_points = [
-    (sx * (L / 2.0 - P["inset"]), sy * (W / 2.0 - P["inset"]))
-    for sx in (-1, 1)
-    for sy in (-1, 1)
-]
-mount_d = 2.0 * (P["hole"] + P["holeAllowance"])
-
-base = rounded_plate(0.0, base_h, "<Z", P["baseChamfer"])
-lid = rounded_plate(base_h, t, ">Z", P["lidChamfer"])
-
-base = (
-    base.faces("<Z")
-    .workplane()
-    .pushPoints(mount_points)
-    .cboreHole(mount_d, P["counterD"], P["counterDepth"])
-)
-
-lid = (
-    lid.faces(">Z")
-    .workplane()
-    .pushPoints(mount_points)
-    .hole(mount_d)
-)
-
-# 背面圆角铭牌凹区，不破坏受热面
-tag_tool = (
-    cq.Workplane("XY")
-    .rect(P["tagL"], P["tagW"])
-    .extrude(P["tagDepth"] + eps)
-    .edges("|Z")
-    .fillet(P["tagR"])
-    .translate((0, 0, -eps))
-)
-base = base.cut(tag_tool)
-
-# --------------------------------------------------
-# 流道工具体：六条矩形直道与五个真实半圆回弯
-# 回弯采用矩形截面旋转成形，内外半径分别为 9、19
-# --------------------------------------------------
-def straight_tool(run):
-    xmin, xmax, yy, direction, s0 = run
-    x0 = xmin - eps if xmin == left_x else xmin
+def plate(z0, z1):
     return (
         cq.Workplane("XY")
-        .box(xmax - x0, w, d + eps)
-        .translate((
-            (x0 + xmax) / 2.0,
-            yy,
-            floor_z + (d + eps) / 2.0
-        ))
+        .box(L, W, z1 - z0)
+        .edges("|Z").fillet(P["cr"])
+        .translate((0, 0, (z0 + z1) / 2))
     )
 
 
-half_turn = (
-    cq.Workplane("XZ")
-    .polyline([
-        (rb - w / 2.0, floor_z),
-        (rb + w / 2.0, floor_z),
-        (rb + w / 2.0, base_h + eps),
-        (rb - w / 2.0, base_h + eps)
-    ])
-    .close()
-    .revolve(180.0, (0, 0), (0, 1))
+def turned_z(profile):
+    return (
+        cq.Workplane("XZ")
+        .polyline(profile).close()
+        .revolve(360, (0, 0), (0, 1))
+    )
+
+
+# 底板、贯通式机加工流道层、钎焊上盖。
+# 三层接合面分别位于Z=-1.5及Z=4.5。
+bottom = edge_break(plate(-Z, zf), "<Z", P["bottomChamfer"])
+core = plate(zf, zt)
+cover = edge_break(plate(zt, Z), ">Z", P["topChamfer"])
+
+bottom = (
+    bottom.faces(">Z").workplane()
+    .pushPoints(mounts).hole(hole_d, zf + Z + eps)
+)
+core = (
+    core.faces(">Z").workplane()
+    .pushPoints(mounts).hole(hole_d, d + eps)
+)
+cover = (
+    cover.faces(">Z").workplane()
+    .pushPoints(mounts)
+    .cboreHole(hole_d, 2 * seat_r, P["cboreDepth"], P["t"] + eps)
 )
 
-channel_tool = straight_tool(runs[0])
+# 建立精确中心线，同时供流道布尔工具、流阻模型及温度场共用。
+# 每条直段记录起终点、方向和累计弧长；回弯使用真实半圆。
+runs = []
+bends = []
+S = 0.0
+for i in range(n):
+    direction = -1 if i % 2 == 0 else 1
+    yc = B - i * P["p"]
+    xa = -direction * (X if i == 0 else A)
+    xb = direction * (X if i == n - 1 else A)
+    runs.append((xa, xb, yc, direction, S))
+    S += abs(xb - xa)
+    if i < n - 1:
+        bends.append((xb, yc - R, direction, S))
+        S += math.pi * R
 
-for i, turn in enumerate(turns):
-    xc, yc, direction, s0 = turn
-    bend = (
-        half_turn
-        .rotate((0, 0, 0), (0, 0, 1), -90.0 * direction)
-        .translate((xc, yc, 0))
+# 矩形截面环形回弯，不使用多边形逼近圆弧。
+turn_proto = (
+    cq.Workplane("XZ")
+    .polyline([
+        (R - w / 2, zf - eps),
+        (R + w / 2, zf - eps),
+        (R + w / 2, zt + eps),
+        (R - w / 2, zt + eps)
+    ]).close()
+    .revolve(180, (0, 0), (0, 1))
+)
+
+for i, run in enumerate(runs):
+    xa, xb, yc, direction, s0 = run
+    xmin = min(xa, xb)
+    xmax = max(xa, xb)
+    if i == 0 or i == n - 1:
+        xmax += eps
+    straight = (
+        cq.Workplane("XY")
+        .box(xmax - xmin, w, d + 2 * eps)
+        .translate(((xmin + xmax) / 2, yc, zc))
     )
-    channel_tool = channel_tool.union(bend)
-    channel_tool = channel_tool.union(straight_tool(runs[i + 1]))
+    if i == 0:
+        channel_tool = straight
+    else:
+        channel_tool = channel_tool.union(straight)
+    if i < n - 1:
+        bx, by, side, sb = bends[i]
+        arc = (
+            turn_proto
+            .rotate((0, 0, 0), (0, 0, 1), -90 * side)
+            .translate((bx, by, 0))
+        )
+        channel_tool = channel_tool.union(arc)
 
-# 接头采用开顶式插舌，与上盖共同封闭矩形过渡通道。
-# 插舌进入基板 4 mm，避免直径 12 的圆孔切穿薄盖。
-insert = P["portInsert"]
-socket_w = w + 2.0 * t
-socket_h = d + t
-
-for yy in (ys[0], ys[-1]):
-    socket_tool = cq.Solid.makeBox(
-        insert + eps,
-        socket_w,
-        socket_h + eps,
-        cq.Vector(
-            left_x - eps,
-            yy - socket_w / 2.0,
-            floor_z - t
+# 接头插座：在两个流道端部增加3毫米深的承插槽。
+# 插入段为U形，装配后有效通流截面仍为10×6毫米。
+socket_tools = []
+for yc in (B, -B):
+    socket_tools.append(
+        cq.Solid.makeBox(
+            insert + eps,
+            w + 2 * iw,
+            d + iw + eps,
+            cq.Vector(X - insert, yc - w / 2 - iw, zf - iw)
         )
     )
-    channel_tool = channel_tool.union(socket_tool)
 
-base = base.cut(channel_tool)
-
-# --------------------------------------------------
-# 中空接头：旋转阶梯外形、密封槽、端部倒角、真实通孔
-# 局部坐标原点为板端面中心，外伸方向为负 X
-# --------------------------------------------------
-def make_port():
-    length = P["portLength"]
-    flange_r = P["flangeR"]
-    flange_l = P["flangeLength"]
-    shoulder_r = P["shoulderR"]
-    shoulder_end = P["shoulderEnd"]
-    neck_r = P["neckR"]
-    neck_end = P["neckEnd"]
-    land_r = P["landR"]
-
-    groove_a = P["sealPosition"] - P["sealGrooveWidth"] / 2.0
-    groove_b = P["sealPosition"] + P["sealGrooveWidth"] / 2.0
-    groove_r = P["seal"] - P["wire"]
-
-    assert neck_end < groove_a < groove_b < length - 1.0
-
-    outer_profile = [
-        (0.0, 0.0),
-        (0.0, flange_r),
-        (-flange_l, flange_r),
-        (-shoulder_end, shoulder_r),
-        (-shoulder_end, neck_r),
-        (-neck_end, neck_r),
-        (-neck_end, land_r),
-        (-groove_a, land_r),
-        (-groove_a, groove_r),
-        (-groove_b, groove_r),
-        (-groove_b, land_r),
-        (-length, land_r),
-        (-length, 0.0)
-    ]
-
-    outer = (
-        cq.Workplane("XY")
-        .polyline(outer_profile)
-        .close()
-        .revolve(360.0, (0, 0), (1, 0))
+# 前侧铭牌沉槽，原可视化模型的正Z对应此处负Y。
+tag_recess = (
+    cq.Workplane("XY")
+    .box(
+        P["tagLength"] + 2 * P["tagClearance"],
+        P["tagPocket"] + eps,
+        P["tagHeight"] + 2 * P["tagClearance"]
     )
+    .edges("|Y").fillet(P["tagRadius"] + P["tagClearance"])
+    .translate((0, -Y + (P["tagPocket"] - eps) / 2, 0))
+)
 
-    outer = soft_chamfer(
-        outer,
-        "<X",
-        "%CIRCLE",
-        land_r - P["tipR"]
-    )
+bottom_tools = cq.Compound.makeCompound(
+    socket_tools + [tag_recess.val()]
+)
+bottom = bottom.cut(bottom_tools)
 
-    tongue = cq.Solid.makeBox(
-        insert + eps,
-        socket_w,
-        socket_h,
-        cq.Vector(-eps, -socket_w / 2.0, -d / 2.0 - t)
-    )
-    outer = outer.union(tongue)
+channel_tool = channel_tool.union(
+    cq.Compound.makeCompound(socket_tools)
+)
+core_tools = cq.Compound.makeCompound([
+    channel_tool.val(), tag_recess.val()
+])
+core = core.cut(core_tools)
 
-    bore_r = P["D"] / 2.0
-    c = P["boreChamfer"]
-    transition = P["transitionLength"]
+# 接头外形采用轴向精确旋转截面。
+# 保留原模型的法兰、收颈、密封槽、螺纹包络及端部内外倒角。
+# 接口根部由矩形窗口过渡到直径12毫米圆孔，
+# 避免圆孔高于薄板上壁导致的贯穿泄漏。
+g1 = P["sealX"] - P["sealGrooveWidth"] / 2
+g2 = P["sealX"] + P["sealGrooveWidth"] / 2
+groove_r = P["seal"] - P["wire"]
 
-    # 圆孔入口带内倒角，靠近基板处转成 10×6 矩形截面
-    bore_profile = [
-        (-length - eps, 0.0),
-        (-length - eps, bore_r + c),
-        (-length, bore_r + c),
-        (-length + c, bore_r),
-        (-transition, bore_r),
-        (-transition, 0.0)
-    ]
+assert q < groove_r < P["neckR"]
+assert P["shoulderX"] < g1 < g2 < P["neckEnd"]
 
-    round_bore = (
-        cq.Workplane("XY")
-        .polyline(bore_profile)
-        .close()
-        .revolve(360.0, (0, 0), (1, 0))
-    )
+port_profile = [
+    (0, 0),
+    (0, P["flangeR"]),
+    (P["flangeLength"], P["flangeR"]),
+    (P["shoulderX"], P["shoulderR"]),
+    (P["shoulderX"], P["neckR"]),
+    (g1, P["neckR"]),
+    (g1, groove_r),
+    (g2, groove_r),
+    (g2, P["neckR"]),
+    (P["neckEnd"], P["neckR"]),
+    (P["neckEnd"], P["threadR"]),
+    (P["threadEnd"], P["threadR"]),
+    (P["portLength"], P["tipR"]),
+    (P["portLength"], q + P["boreChamfer"]),
+    (P["portLength"] - P["boreChamfer"], q),
+    (land, q),
+    (land, 0)
+]
 
-    rectangular_bore = cq.Solid.makeBox(
-        transition + insert + 2.0 * eps,
-        w,
-        d,
-        cq.Vector(-transition - eps, -w / 2.0, -d / 2.0)
-    )
+port_body = (
+    cq.Workplane("XY")
+    .polyline(port_profile).close()
+    .revolve(360, (0, 0), (1, 0))
+)
 
-    port_core = round_bore.union(rectangular_bore)
-    return outer.cut(port_core)
+insert_blank = (
+    cq.Workplane("XY")
+    .box(insert + eps, w + 2 * iw, d + iw)
+    .translate(((eps - insert) / 2, 0, -iw / 2))
+)
+port_window = (
+    cq.Workplane("XY")
+    .box(insert + land + 2 * eps, w, d)
+    .translate(((land - insert) / 2, 0, 0))
+)
+port_master = port_body.union(insert_blank).cut(port_window)
 
+inlet = port_master.translate((X, B, zc))
+outlet = port_master.translate((X, -B, zc))
 
-port_template = make_port()
-
-inlet = port_template.translate((left_x, ys[0], flow_z))
-outlet = port_template.translate((left_x, ys[-1], flow_z))
-
-# 密封圈独立成件，环内径与接头槽底相切
-seal_template = cq.Solid.makeTorus(
-    P["seal"],
-    P["wire"],
-    cq.Vector(-P["sealPosition"], 0, 0),
+inlet_seal = cq.Solid.makeTorus(
+    P["seal"], P["wire"],
+    cq.Vector(X + P["sealX"], B, zc),
+    cq.Vector(1, 0, 0)
+)
+outlet_seal = cq.Solid.makeTorus(
+    P["seal"], P["wire"],
+    cq.Vector(X + P["sealX"], -B, zc),
     cq.Vector(1, 0, 0)
 )
 
-inlet_seal = seal_template.translate((left_x, ys[0], flow_z))
-outlet_seal = seal_template.translate((left_x, ys[-1], flow_z))
+# 四套安装紧固件：带定位肩的六角螺栓及双侧倒角垫圈。
+# 定位肩坐入上盖沉孔，螺杆穿过三层板，末端与底面齐平。
+washer_inner = seat_r
+washer_outer = P["pad"]
+washer_top = Z + P["padHeight"]
+wc = P["padChamfer"]
 
-# --------------------------------------------------
-# 装配实体：不将冷却液、温度采样层计入零件体积和质量
-# --------------------------------------------------
+assert washer_outer - washer_inner > 2 * wc
+
+washer_master = turned_z([
+    (washer_inner + wc, Z),
+    (washer_outer - wc, Z),
+    (washer_outer, Z + wc),
+    (washer_outer, washer_top - wc),
+    (washer_outer - wc, washer_top),
+    (washer_inner + wc, washer_top),
+    (washer_inner, washer_top - wc),
+    (washer_inner, Z + wc)
+])
+
+shaft_r = P["boltDia"] / 2
+seat_z = Z - P["cboreDepth"]
+stem = turned_z([
+    (0, -Z),
+    (shaft_r - P["boltChamfer"], -Z),
+    (shaft_r, -Z + P["boltChamfer"]),
+    (shaft_r, seat_z),
+    (P["collarR"], seat_z),
+    (P["collarR"], washer_top),
+    (0, washer_top)
+])
+
+hex_head = (
+    cq.Workplane("XY")
+    .polygon(6, 2 * P["nut"])
+    .extrude(P["nutHeight"])
+    .translate((0, 0, washer_top))
+)
+hex_head = edge_break(hex_head, ">Z", P["nutChamfer"])
+bolt_master = stem.union(hex_head)
+
+washers = cq.Compound.makeCompound([
+    washer_master.val().translate((x, y, 0))
+    for x, y in mounts
+])
+bolts = cq.Compound.makeCompound([
+    bolt_master.val().translate((x, y, 0))
+    for x, y in mounts
+])
+
+# 铭牌可见厚度0.6毫米，背面另嵌入板体0.3毫米。
+tag = (
+    cq.Workplane("XY")
+    .box(
+        P["tagLength"],
+        P["tagThickness"] + P["tagPocket"],
+        P["tagHeight"]
+    )
+    .edges().fillet(P["tagRadius"])
+    .translate((
+        0,
+        -Y + (P["tagPocket"] - P["tagThickness"]) / 2,
+        0
+    ))
+)
+
+# 工程实体仅包含实际固体零部件。
+# 冷却液、温度色层和图例不计入干质量或实体体积。
 PARTS = {
-    "流道基板": base.val(),
-    "受热上盖板": lid.val(),
-    "进口接头": inlet.val(),
-    "出口接头": outlet.val(),
+    "铝合金底板": bottom.val(),
+    "蛇形流道层": core.val(),
+    "钎焊上盖": cover.val(),
+    "进液管接头": inlet.val(),
+    "出液管接头": outlet.val(),
     "进口密封圈": inlet_seal,
-    "出口密封圈": outlet_seal
+    "出口密封圈": outlet_seal,
+    "安装垫圈组": washers,
+    "六角螺栓组": bolts,
+    "侧面铭牌": tag.val()
 }
 
 MATERIALS = {
-    "流道基板": "aluminum",
-    "受热上盖板": "aluminum",
-    "进口接头": "anodized",
-    "出口接头": "anodized",
+    "铝合金底板": "aluminum",
+    "蛇形流道层": "aluminum",
+    "钎焊上盖": "aluminum",
+    "进液管接头": "steel",
+    "出液管接头": "steel",
     "进口密封圈": "rubber",
-    "出口密封圈": "rubber"
+    "出口密封圈": "rubber",
+    "安装垫圈组": "steelDark",
+    "六角螺栓组": "steel",
+    "侧面铭牌": "steelDark"
 }
 
 DENSITIES = {
-    "流道基板": P["aluminumDensity"],
-    "受热上盖板": P["aluminumDensity"],
-    "进口接头": P["aluminumDensity"],
-    "出口接头": P["aluminumDensity"],
+    "铝合金底板": P["aluminumDensity"],
+    "蛇形流道层": P["aluminumDensity"],
+    "钎焊上盖": P["aluminumDensity"],
+    "进液管接头": P["steelDensity"],
+    "出液管接头": P["steelDensity"],
     "进口密封圈": P["rubberDensity"],
-    "出口密封圈": P["rubberDensity"]
+    "出口密封圈": P["rubberDensity"],
+    "安装垫圈组": P["steelDensity"],
+    "六角螺栓组": P["steelDensity"],
+    "侧面铭牌": P["steelDensity"]
 }
 
 result = cq.Compound.makeCompound(list(PARTS.values()))
 
-# --------------------------------------------------
-# 一维稳态热流估算
-# 假设：50%乙二醇水溶液，物性恒定，热负荷全部进入液体。
-# 六道串联而非并联，每道流量均为 8 L/min。
-# --------------------------------------------------
-rho = P["fluidDensity"]
-cp = P["fluidCp"]
-mu = P["fluidViscosity"]
-kf = P["fluidConductivity"]
-Pr = P["fluidPr"]
+# ------------------------------------------------------------
+# 稳态一维热流估算
+# ------------------------------------------------------------
+# 几何尺寸由毫米转换为米，流量由升每分钟转换为立方米每秒。
+# 六道流道串联，各段通过全部流量，不按流道数量分流。
+# 假设物性恒定、不可压缩、全部输入热量进入冷却液。
+rho = P["rho"]
+cp = P["cp"]
+mu = P["mu"]
+kf = P["kf"]
+Pr = P["Pr"]
 
-volume_flow = P["Q"] / 60000.0
-mass_flow = rho * volume_flow
-flow_area = w * d * 1.0e-6
-wetted_perimeter = 2.0 * (w + d) * 1.0e-3
-hydraulic_d = 4.0 * flow_area / wetted_perimeter
-velocity = volume_flow / flow_area
-length_m = path_length * 1.0e-3
+flow = P["Q"] / 60000.0
+mass_flow = rho * flow
+length_m = S / 1000.0
+area = w * d / 1.0e6
+perimeter = 2 * (w + d) / 1000.0
+Dh = 4 * area / perimeter
+velocity = flow / area
+Re = rho * velocity * Dh / mu
 
-Re = rho * velocity * hydraulic_d / mu
+delta_T = P["F"] / (mass_flow * cp)
+Tout = P["T"] + delta_T
 
-# 光滑流道达西摩阻系数与 Gnielinski 换热关联式
-# 当前工况位于低雷诺数湍流区，接近过渡区，关联式存在较大不确定性。
-assert 3000.0 <= Re <= 5.0e6
-assert 0.5 <= Pr <= 2000.0
+# 与可视化模型保持相同的经验关联式。
+# 当前雷诺数低于充分发展湍流换热关联式的常用适用下限，
+# 因而换热系数是外推估值，不作为热设计保证值。
+if Re < 2300:
+    Nu = 4.0
+    friction = 64.0 / Re
+    correlation_note = "层流近似，未修正矩形截面及热入口段"
+elif Re < 10000:
+    Nu = 0.023 * Re ** 0.8 * Pr ** 0.4
+    friction = 0.316 * Re ** (-0.25)
+    correlation_note = "低雷诺数湍流关联式外推，换热系数不确定性较大"
+else:
+    Nu = 0.023 * Re ** 0.8 * Pr ** 0.4
+    friction = 0.316 * Re ** (-0.25)
+    correlation_note = "光滑流道充分发展湍流近似"
 
-friction_factor = (0.79 * math.log(Re) - 1.64) ** -2.0
+h_conv = Nu * kf / Dh
+heated_area = L * W / 1.0e6
+surface_flux = P["F"] / heated_area
+wetted_area = perimeter * length_m
+effective_flux = P["F"] / wetted_area
 
-Nu = (
-    (friction_factor / 8.0) * (Re - 1000.0) * Pr
-    / (
-        1.0
-        + 12.7 * math.sqrt(friction_factor / 8.0)
-        * (Pr ** (2.0 / 3.0) - 1.0)
-    )
-)
+# 上表面总热量均匀输入，集总模型将其等效分配至全部湿周。
+# 对流热阻及上壁厚度方向导热热阻串联。
+# 未求解铝板平面内的二维热扩散。
+film_rise = effective_flux / h_conv
+metal_rise = effective_flux * (P["t"] / 1000.0) / P["k"]
+wall_rise = film_rise + metal_rise
+Tmax = Tout + wall_rise
 
-h_conv = Nu * kf / hydraulic_d
-
-# 直道及回弯弧长均计入沿程摩擦，回弯另计局部损失
-dynamic_pressure = 0.5 * rho * velocity ** 2
-dp_friction = (
-    friction_factor * length_m / hydraulic_d * dynamic_pressure
-)
-dp_bends = len(turns) * P["K"] * dynamic_pressure
-dp_total = dp_friction + dp_bends
-
-# 质量流量能量平衡
-Tin = P["T"]
-heat_load = P["F"]
-delta_T = heat_load / (mass_flow * cp)
-Tout = Tin + delta_T
-
-# 等效全湿周换热面积及顶壁一维导热热阻
-# 假定铝板具有足够的横向均温能力，使全湿周参与换热。
-# 该假定不等于求解板内三维导热，最高壁温不是保守安全上限。
-wet_area = wetted_perimeter * length_m
-heated_area = L * W * 1.0e-6
-surface_flux = heat_load / heated_area
-delta_conv = heat_load / (h_conv * wet_area)
-delta_wall = surface_flux * (t * 1.0e-3) / P["k"]
-wall_offset = delta_conv + delta_wall
-Twall_min = Tin + wall_offset
-Twall_max = Tout + wall_offset
+# 沿程摩擦包含圆弧中心线长度，回弯另计附加局部损失。
+# 每个回弯采用K=1.5，两个接口合计采用K=1.5。
+dynamic_kpa = rho * velocity ** 2 / 2000.0
+port_area = math.pi * (P["D"] / 2000.0) ** 2
+port_velocity = flow / port_area
+dp_friction = friction * length_m / Dh * dynamic_kpa
+dp_bends = P["K"] * (n - 1) * dynamic_kpa
+dp_ports = P["K"] * rho * port_velocity ** 2 / 2000.0
+dp_channel = dp_friction + dp_bends
+dp_total = dp_channel + dp_ports
 
 METRICS = [
     {
-        "label": "冷却液出口温度",
+        "label": "出口冷却液温度",
         "value": round(Tout, 2),
         "unit": "°C",
         "note": (
-            f"进口{Tin:.1f}°C，温升{delta_T:.2f} K；"
-            "按定物性、全部热量进入冷却液计算"
+            f"{P['fluid']}，{P['Q']:g} L/min，入口{P['T']:g} °C，"
+            f"吸热{P['F'] / 1000:g} kW，温升{delta_T:.2f} K"
         )
     },
     {
-        "label": "最高壁面温度",
-        "value": round(Twall_max, 2),
+        "label": "最高上壁温度",
+        "value": round(Tmax, 2),
         "unit": "°C",
         "note": (
-            f"全湿周等效对流温差{delta_conv:.2f} K，"
-            f"顶壁导热温差{delta_wall:.2f} K；非局部热点上限"
+            f"一维出口端估值；对流温差{film_rise:.2f} K，"
+            f"壁厚导热温差{metal_rise:.2f} K，不代表真实局部峰值"
         )
     },
     {
-        "label": "流道总压降",
-        "value": round(dp_total / 1000.0, 2),
+        "label": "总压降",
+        "value": round(dp_total, 2),
         "unit": "kPa",
         "note": (
-            f"沿程{dp_friction / 1000.0:.2f}，"
-            f"五个回弯{dp_bends / 1000.0:.2f} kPa；"
-            "不含接头收扩及外部管路损失"
+            f"沿程{dp_friction:.2f}＋{n - 1}个回弯{dp_bends:.2f}"
+            f"＝{dp_channel:.2f} kPa；另含接口{dp_ports:.2f} kPa"
         )
     },
     {
-        "label": "流道雷诺数",
+        "label": "雷诺数",
         "value": round(Re, 2),
         "unit": "",
         "note": (
-            f"水力直径{hydraulic_d * 1000.0:.2f} mm，"
-            f"平均流速{velocity:.2f} m/s；低雷诺数湍流"
+            f"六道串联，流速{velocity:.3f} m/s，"
+            f"水力直径{Dh * 1000:.2f} mm，流路长{length_m:.3f} m"
         )
     },
     {
@@ -475,311 +489,172 @@ METRICS = [
         "value": round(h_conv, 2),
         "unit": "W/(m²·K)",
         "note": (
-            f"努塞尔数{Nu:.2f}，光滑流道经验关联；"
-            "忽略弯道二次流，适合方案初筛"
+            f"截面平均估值，Nu={Nu:.2f}；{correlation_note}，"
+            "仅供方案初筛，需试验或CFD复核"
         )
     }
 ]
 
-# --------------------------------------------------
-# 蓝红伪彩色双温度场
-# 内存中生成独立矢量图字符串，不进行文件操作。
-# 流体温度按累计中心线长度作能量平衡。
-# 上表面温度在流道投影内采用局部流体温度加等效热阻温差，
-# 流道之间按距离平滑插值，仅作工程可视化，不是三维数值求解。
-# --------------------------------------------------
-def sample_temperature_fraction(x, y):
-    candidates = []
-    half_w = w / 2.0
+# ------------------------------------------------------------
+# 独立的液温与上壁温度伪彩栅格
+# ------------------------------------------------------------
+# 两幅图使用统一蓝、青、绿、黄、红色标。
+# 栅格从工程坐标左上角(-X,+Y)向右、向下排列。
+# 每个有效像素保存(摄氏温度,R,G,B)，无实体或流体处为None。
+# 温度栅格仅为后处理数据，不以额外实体覆盖盖板或填充流道。
 
-    for xmin, xmax, yy, direction, s0 in runs:
-        xf = max(xmin, min(xmax, x))
-        distance = math.hypot(x - xf, y - yy)
-
-        if direction > 0:
-            local_s = s0 + xf - xmin
-        else:
-            local_s = s0 + xmax - xf
-
-        fraction = local_s / path_length
-
-        if distance <= half_w:
-            return fraction, fraction
-
-        candidates.append((distance, fraction))
-
-    for xc, yc, direction, s0 in turns:
-        u = (x - xc) * direction
-        v = y - yc
-
-        if u >= 0.0:
-            angle = math.atan2(v, u) + math.pi / 2.0
-            distance = abs(math.hypot(u, v) - rb)
-            local_s = s0 + rb * angle
-            fraction = local_s / path_length
-
-            if distance <= half_w:
-                return fraction, fraction
-
-            candidates.append((distance, fraction))
-
-    weighted_sum = 0.0
-    weight_sum = 0.0
-
-    for distance, fraction in candidates:
-        gap = max(distance - half_w, 0.001)
-        weight = math.exp(-gap / P["decay"]) / (gap * gap)
-        weighted_sum += weight * fraction
-        weight_sum += weight
-
-    wall_fraction = weighted_sum / weight_sum
-    return None, max(0.0, min(1.0, wall_fraction))
+palette = [
+    tuple(int(code[j:j + 2], 16) for j in (0, 2, 4))
+    for code in P["ramp"].split()
+]
 
 
-# 温度采样接口：输入板面坐标 mm，返回流体与壁面温度 °C
-def temperature_at(x, y):
-    if abs(x) > L / 2.0 or abs(y) > W / 2.0:
+def to_linear(c):
+    u = c / 255.0
+    if u <= 0.04045:
+        return u / 12.92
+    return ((u + 0.055) / 1.055) ** 2.4
+
+
+def to_srgb(c):
+    if c <= 0.0031308:
+        u = 12.92 * c
+    else:
+        u = 1.055 * c ** (1.0 / 2.4) - 0.055
+    return int(round(255.0 * max(0.0, min(1.0, u))))
+
+
+linear_palette = [
+    tuple(to_linear(c) for c in rgb) for rgb in palette
+]
+
+
+def temperature_color(temp):
+    u = (temp - P["T"]) / (Tmax - P["T"])
+    u = max(0.0, min(1.0, u)) * (len(linear_palette) - 1)
+    j = min(len(linear_palette) - 2, int(math.floor(u)))
+    f = u - j
+    c0 = linear_palette[j]
+    c1 = linear_palette[j + 1]
+    return tuple(
+        to_srgb(c0[k] * (1.0 - f) + c1[k] * f)
+        for k in range(3)
+    )
+
+
+def thermal_pixel(temp):
+    if temp is None:
+        return None
+    return (round(temp, 3),) + temperature_color(temp)
+
+
+def nearest_station(x, y):
+    # 求点到六条直线段、五个精确半圆的最近距离及累计流路位置。
+    best2 = float("inf")
+    station = 0.0
+    for xa, xb, yc, direction, s0 in runs:
+        u = max(0.0, min(abs(xb - xa), direction * (x - xa)))
+        xp = xa + direction * u
+        dist2 = (x - xp) ** 2 + (y - yc) ** 2
+        if dist2 < best2:
+            best2 = dist2
+            station = s0 + u
+    for bx, by, side, s0 in bends:
+        dx = side * (x - bx)
+        if dx > 0:
+            dy = y - by
+            radius = math.hypot(dx, dy)
+            dist2 = (radius - R) ** 2
+            if dist2 < best2:
+                best2 = dist2
+                station = s0 + R * math.atan2(dx, dy)
+    return math.sqrt(best2), max(0.0, min(S, station))
+
+
+def sample_temperatures(x, y):
+    # 接头内液体近似保持相应进出口温度。
+    if x > X:
+        half_width = w / 2 if x < X + land else q
+        if x <= X + P["portLength"] and abs(abs(y) - B) <= half_width:
+            return (P["T"] if y > 0 else Tout), None
         return None, None
 
-    for hx, hy in mount_points:
-        if math.hypot(x - hx, y - hy) < mount_d / 2.0:
-            return None, None
+    if abs(x) > X or abs(y) > Y:
+        return None, None
 
-    fluid_fraction, wall_fraction = sample_temperature_fraction(x, y)
-    fluid_temperature = (
-        None if fluid_fraction is None
-        else Tin + delta_T * fluid_fraction
-    )
-    wall_temperature = Twall_min + delta_T * wall_fraction
-    return fluid_temperature, wall_temperature
+    dx_corner = max(0.0, abs(x) - (X - P["cr"]))
+    dy_corner = max(0.0, abs(y) - (Y - P["cr"]))
+    if dx_corner ** 2 + dy_corner ** 2 > P["cr"] ** 2:
+        return None, None
+
+    dist, station = nearest_station(x, y)
+    liquid_temp = P["T"] + delta_T * station / S
+    fluid_value = liquid_temp if dist <= w / 2 else None
+
+    if (abs(x) - mount_x) ** 2 + (abs(y) - mount_y) ** 2 < seat_r ** 2:
+        return fluid_value, None
+
+    # 与可视化轨保持一致的经验衰减，仅用于上壁云图插值。
+    # 该衰减不是二维导热方程的数值解。
+    attenuation = math.exp(-max(0.0, dist - w / 2) / P["decay"])
+    wall_value = P["T"] + (delta_T * station / S + wall_rise) * attenuation
+    return fluid_value, wall_value
 
 
-# 两幅云图采用各自的温度标尺，以显示流向温升及壁面温差。
-def build_thermal_svg():
-    stops = [
-        (26, 61, 182),
-        (20, 164, 237),
-        (45, 209, 170),
-        (255, 211, 45),
-        (210, 34, 31)
-    ]
+step = P["mapStep"]
+nx = int(round((L + P["portLength"]) / step)) + 1
+ny = int(round(W / step)) + 1
+fluid_grid = []
+wall_grid = []
 
-    levels = 128
-    palette = []
+for j in range(ny):
+    y = Y - j * step
+    fluid_row = []
+    wall_row = []
+    for i in range(nx):
+        x = -X + i * step
+        fluid_temp, wall_temp = sample_temperatures(x, y)
+        fluid_row.append(thermal_pixel(fluid_temp))
+        wall_row.append(thermal_pixel(wall_temp))
+    fluid_grid.append(fluid_row)
+    wall_grid.append(wall_row)
 
-    for i in range(levels + 1):
-        u = 4.0 * i / levels
-        j = min(3, int(u))
-        a = u - j
-        color = tuple(
-            int(round(stops[j][k] * (1.0 - a) + stops[j + 1][k] * a))
-            for k in range(3)
+TEMPERATURE_MAPS = {
+    "originXY_mm": (-X, Y),
+    "stepXY_mm": (step, -step),
+    "columns": nx,
+    "rows": ny,
+    "temperatureUnit": "°C",
+    "pixelFormat": "温度,R,G,B",
+    "range_C": (P["T"], round(Tmax, 3)),
+    "paletteRGB": palette,
+    "fluidZ_mm": zc,
+    "wallZ_mm": Z,
+    "fluid": fluid_grid,
+    "wall": wall_grid,
+    "note": "液温按流路弧长线性升高；壁温为湿周集总热阻与距离衰减插值"
+}
+
+# 额外保存沿流路的离散热状态，供纵向温升曲线使用。
+FLOW_PROFILE = [
+    {
+        "station_mm": round(station, 3),
+        "fluidTemperature_C": round(P["T"] + delta_T * station / S, 3),
+        "wallTemperature_C": round(
+            P["T"] + delta_T * station / S + wall_rise, 3
         )
-        palette.append("#%02x%02x%02x" % color)
+    }
+    for station in [S * i / 100.0 for i in range(101)]
+]
 
-    nx = int(round(L / P["mapStep"]))
-    ny = int(round(W / P["mapStep"]))
-    dx = L / nx
-    dy = W / ny
-
-    fluid_paths = [[] for i in range(levels + 1)]
-    wall_paths = [[] for i in range(levels + 1)]
-
-    def pack_row(row, row_index, bins):
-        i = 0
-        while i < nx:
-            color_index = row[i]
-            j = i + 1
-
-            while j < nx and row[j] == color_index:
-                j += 1
-
-            if color_index >= 0:
-                bins[color_index].append(
-                    f"M{i} {row_index + 0.5}H{j}"
-                )
-            i = j
-
-    for iy in range(ny):
-        y = W / 2.0 - (iy + 0.5) * dy
-        fluid_row = []
-        wall_row = []
-
-        for ix in range(nx):
-            x = -L / 2.0 + (ix + 0.5) * dx
-            ff, wf = sample_temperature_fraction(x, y)
-
-            if ff is None:
-                fluid_row.append(-1)
-            else:
-                fluid_row.append(
-                    max(0, min(levels, int(round(ff * levels))))
-                )
-
-            wall_row.append(
-                max(0, min(levels, int(round(wf * levels))))
-            )
-
-        pack_row(fluid_row, iy, fluid_paths)
-        pack_row(wall_row, iy, wall_paths)
-
-    panel_h = W + 43.0
-    svg_w = L + 48.0
-    svg_h = 2.0 * panel_h + 12.0
-
-    svg = [
-        (
-            '<svg xmlns="http://www.w3.org/2000/svg" '
-            f'width="{svg_w * 3:.0f}" height="{svg_h * 3:.0f}" '
-            f'viewBox="0 0 {svg_w} {svg_h}">'
-        ),
-        '<title>电池水冷板稳态温度估算</title>',
-        '<defs>',
-        (
-            '<clipPath id="plateOutline">'
-            f'<rect width="{L}" height="{W}" rx="{P["cr"]}"/>'
-            '</clipPath>'
-        ),
-        '<linearGradient id="temperatureScale" x1="0%" x2="100%">'
-    ]
-
-    for j, color in enumerate(stops):
-        rgb = "#%02x%02x%02x" % color
-        svg.append(
-            f'<stop offset="{j * 25}%" stop-color="{rgb}"/>'
-        )
-
-    svg.extend([
-        '</linearGradient>',
-        '</defs>',
-        (
-            f'<rect width="{svg_w}" height="{svg_h}" '
-            'fill="#ffffff"/>'
-        ),
-        '<g font-family="sans-serif" fill="#17283c">'
-    ])
-
-    panels = [
-        (
-            "流道冷却液温度 / °C",
-            fluid_paths,
-            Tin,
-            Tout
-        ),
-        (
-            "上表面估算壁温 / °C",
-            wall_paths,
-            Twall_min,
-            Twall_max
-        )
-    ]
-
-    for panel_index, panel in enumerate(panels):
-        title, bins, Tmin, Tmax = panel
-        y_offset = 17.0 + panel_index * panel_h
-
-        svg.append(
-            f'<g transform="translate(24 {y_offset})">'
-        )
-        svg.append(
-            f'<text y="-6" font-size="6" font-weight="bold">{title}</text>'
-        )
-        svg.append(
-            f'<text x="{L}" y="-6" font-size="4.5" text-anchor="end">'
-            f'{Tmin:.2f} — {Tmax:.2f} °C</text>'
-        )
-        svg.append(
-            f'<rect width="{L}" height="{W}" rx="{P["cr"]}" '
-            'fill="#e6ecf3"/>'
-        )
-        svg.append('<g clip-path="url(#plateOutline)">')
-        svg.append(
-            f'<g transform="scale({dx} {dy})" fill="none" '
-            'stroke-width="1" shape-rendering="crispEdges">'
-        )
-
-        for color_index, commands in enumerate(bins):
-            if commands:
-                path_data = "".join(commands)
-                svg.append(
-                    f'<path stroke="{palette[color_index]}" d="{path_data}"/>'
-                )
-
-        svg.extend(['</g>', '</g>'])
-
-        svg.append(
-            f'<rect width="{L}" height="{W}" rx="{P["cr"]}" '
-            'fill="none" stroke="#64748b" stroke-width="0.45"/>'
-        )
-
-        for hx, hy in mount_points:
-            px = hx + L / 2.0
-            py = W / 2.0 - hy
-            svg.append(
-                f'<circle cx="{px}" cy="{py}" r="{mount_d / 2.0}" '
-                'fill="#ffffff" stroke="#64748b" stroke-width="0.4"/>'
-            )
-
-        inlet_y = W / 2.0 - ys[0]
-        outlet_y = W / 2.0 - ys[-1]
-
-        svg.append(
-            f'<text x="-3" y="{inlet_y + 1.6}" text-anchor="end" '
-            'font-size="4.5">进 →</text>'
-        )
-        svg.append(
-            f'<text x="-3" y="{outlet_y + 1.6}" text-anchor="end" '
-            'font-size="4.5">← 出</text>'
-        )
-
-        svg.append(
-            f'<rect y="{W + 5}" width="{L}" height="4.5" '
-            'fill="url(#temperatureScale)"/>'
-        )
-
-        for k in range(5):
-            position = L * k / 4.0
-            temperature = Tmin + (Tmax - Tmin) * k / 4.0
-            anchor = "start" if k == 0 else ("end" if k == 4 else "middle")
-            svg.append(
-                f'<text x="{position}" y="{W + 16}" '
-                f'text-anchor="{anchor}" font-size="4.5">'
-                f'{temperature:.2f}</text>'
-            )
-
-        svg.append('</g>')
-
-    svg.append(
-        f'<text x="{svg_w / 2.0}" y="{svg_h - 5}" '
-        'text-anchor="middle" font-size="4.3">'
-        '一维稳态估算 · 两图独立色标 · 局部热点与压降需三维仿真或试验确认'
-        '</text>'
-    )
-    svg.extend(['</g>', '</svg>'])
-    return "".join(svg)
-
-
-THERMAL_SVG = build_thermal_svg()
-
-# 补充计算数据，不改变工程实体
-THERMAL_DATA = {
-    "channelLength_mm": round(path_length, 3),
-    "hydraulicDiameter_mm": round(hydraulic_d * 1000.0, 3),
-    "velocity_m_s": round(velocity, 3),
-    "massFlow_kg_s": round(mass_flow, 6),
-    "wettedArea_m2": round(wet_area, 6),
-    "surfaceHeatFlux_W_m2": round(surface_flux, 2),
-    "frictionFactor": round(friction_factor, 6),
-    "Re": round(Re, 2),
-    "Nu": round(Nu, 3),
-    "h_W_m2K": round(h_conv, 2),
-    "inlet_C": round(Tin, 2),
-    "outlet_C": round(Tout, 2),
-    "wallMin_C": round(Twall_min, 2),
-    "wallMax_C": round(Twall_max, 2),
-    "frictionLoss_kPa": round(dp_friction / 1000.0, 3),
-    "bendLoss_kPa": round(dp_bends / 1000.0, 3),
-    "totalLoss_kPa": round(dp_total / 1000.0, 3),
-    "modelScope": "定物性、一维稳态、均匀热负荷，适用于相近工况方案对比",
-    "modelLimit": "不解析局部流动分离、弯道二次流、三维导热与接触热阻，不能替代三维流热耦合仿真或试验"
+MODEL_SCOPE = {
+    "method": "稳态一维能量守恒、等效热阻、光滑流道摩擦及经验局部损失",
+    "assumptions": "恒定物性、均匀热输入、无环境散热、串联流量恒定",
+    "surfaceHeatFlux_W_m2": round(surface_flux, 3),
+    "effectiveWettedFlux_W_m2": round(effective_flux, 3),
+    "wettedArea_m2": round(wetted_area, 6),
+    "frictionFactor": round(friction, 6),
+    "channelPressureDrop_kPa": round(dp_channel, 3),
+    "limitations": "未解析弯道二次流、速度场、热入口效应、板内横向导热及局部热点",
+    "applicability": "适合流量、工质和流道方案初筛，不替代三维共轭传热仿真及实测验证"
 }

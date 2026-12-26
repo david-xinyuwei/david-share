@@ -1,3 +1,3 @@
 {
- "summary": "The model retains the original 120×66×40 mm envelope and approximates the lofted palm rest surface with tangent arcs and large fillets. It retains the independent buttons, non-slip scroll wheel, optical window and four foot pads. A section view reveals the PCB and AA battery. The plastic housing has a uniform wall thickness of 1.4 mm. The electronics and threads are simplified. Preliminary mass estimates are 39.5 g for the housing and 83.7 g for the complete mouse."
+ "summary": "The design retains the 120×66×40 mm layout of the visual model and approximates the spline housing with rounded surfaces formed from tangent arcs. It retains the 1.4 mm wall thickness, independent buttons, scroll wheel, optical window and sectionable main PCB and battery. The feet are simplified to obround shapes. The original design estimated a housing mass of 39.5 g and a total mass of 83.7 g including the battery."
 }

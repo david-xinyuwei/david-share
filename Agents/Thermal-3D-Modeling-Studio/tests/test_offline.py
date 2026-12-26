@@ -243,14 +243,14 @@ class StudioTestsAndDocsParityTests(unittest.TestCase):
                 for n in ast.walk(tree)
                 if isinstance(n, (ast.FunctionDef, ast.AsyncFunctionDef)) and n.name.startswith("test_")
             )
-        self.assertEqual(py_counts, {"test_cad.py": 33, "test_generation.py": 56, "test_proposal.py": 9})
-        self.assertEqual(sum(py_counts.values()), 98)
+        self.assertEqual(py_counts, {"test_cad.py": 37, "test_generation.py": 58, "test_proposal.py": 9})
+        self.assertEqual(sum(py_counts.values()), 104)
 
         cjs_counts = {}
         for path in sorted((STUDIO / "tests").glob("*.cjs")):
             cjs_counts[path.name] = len(re.findall(r"\btest\s*\(", path.read_text(encoding="utf-8")))
-        self.assertEqual(cjs_counts, {"test_connection.cjs": 17, "test_viewer_bridge.cjs": 25})
-        self.assertEqual(sum(cjs_counts.values()), 42)
+        self.assertEqual(cjs_counts, {"test_connection.cjs": 17, "test_viewer_bridge.cjs": 26})
+        self.assertEqual(sum(cjs_counts.values()), 43)
 
     def test_docs_twins_and_readme_backlinks(self):
         md_files = sorted(p.name for p in DOCS.glob("*.md"))
@@ -265,7 +265,7 @@ class StudioTestsAndDocsParityTests(unittest.TestCase):
     def test_readme_pair_reports_verified_project_counts(self):
         for name in ("README.md", "README_CN.md"):
             text = (ROOT / name).read_text(encoding="utf-8")
-            for num in ("20", "40", "16", "320", "180", "12", "98", "42"):
+            for num in ("20", "40", "16", "320", "180", "12", "104", "43"):
                 self.assertRegex(text, rf"(?<!\d){num}(?!\d)", f"{name} missing verified count {num}")
 
 

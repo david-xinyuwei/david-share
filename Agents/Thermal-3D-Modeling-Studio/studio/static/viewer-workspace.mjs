@@ -460,8 +460,12 @@ export function createWorkspace({ THREE, OrbitControls, RoomEnvironment, studioE
     }
   }
 
+  // Behind another tab (the Render tab, where the picture for the image model is asked for) the viewer has no layout: its elements
+  // measure 0 while the window keeps its last size. Without this the picture was an old frame, or black (2026-12-26).
+  const areaWidth = () => root.clientWidth || window.innerWidth, areaHeight = () => root.clientHeight || window.innerHeight;
+
   function fit(targetBounds = bounds) {
-    for (const rect of viewportRects(root.clientWidth, root.clientHeight, options.layout)) {
+    for (const rect of viewportRects(areaWidth(), areaHeight(), options.layout)) {
       const view = views.get(rect.name);
       frameCamera(THREE, view.camera, targetBounds, rect.width, rect.height, directions[rect.name], rect.name === 'top' ? axes.topUp : axes.up);
       view.controls.target.copy(targetBounds.getCenter(new THREE.Vector3()));
@@ -471,8 +475,8 @@ export function createWorkspace({ THREE, OrbitControls, RoomEnvironment, studioE
   }
 
   function resize() {
-    const width = root.clientWidth;
-    const height = root.clientHeight;
+    const width = areaWidth();
+    const height = areaHeight();
     if (!width || !height) return [];
     const size = `${width}:${height}:${options.layout}`;
     const rects = viewportRects(width, height, options.layout);
@@ -531,7 +535,7 @@ export function createWorkspace({ THREE, OrbitControls, RoomEnvironment, studioE
         const view = views.get(rect.name);
         view.controls.update();
         updateGizmo(view);
-        const bottom = root.clientHeight - rect.top - rect.height;
+        const bottom = areaHeight() - rect.top - rect.height;
         renderer.setViewport(rect.left, bottom, rect.width, rect.height);
         renderer.setScissor(rect.left, bottom, rect.width, rect.height);
         scene.overrideMaterial = materialOverride || (view.camera.isOrthographicCamera ? orthoSolid : null);

@@ -1,43 +1,30 @@
 {
  "prompt": "这是一张笔记本离心风扇的二维外形图，请识别视图和标注尺寸，还原成可旋转、可剖切的 3D 模型，并列出你识别到的主要尺寸和假设。",
- "summary": "主视俯看上盖，侧视从下缘看，右侧A向为出风口。按可视模型分建62×58×7毫米薄壳、三耳及41片前弯叶轮，进风Ø32、出风44×5.2。假设上下板各厚0.8毫米、叶根Ø18，叶片弧度及间隙取估值，省略电机与蜗舌。",
+ "summary": "图中主视图对应上盖俯视，另两图为下缘侧视和右侧出风口A向图。与可视模型同向还原62×58×7毫米空心壳体、三处安装耳及41片前向叶轮。假设上下板各厚0.8毫米、轴向间隙各0.3毫米，叶型采用相切圆弧拟合，省略电机与蜗舌。",
  "model": "gpt-6.3-astra",
  "actual_model": "gpt-6.3-astra-2026-12-11",
  "reasoning_effort": "xhigh",
  "effort_lowered_from": null,
  "attempts": 1,
- "latency_s": 217.0,
- "created_at": "2026-12-24T13:50:27+00:00",
+ "latency_s": 410.2,
+ "created_at": "2026-12-26T06:59:15+00:00",
  "model_calls": [
   {
    "reasoning_effort": "xhigh",
    "usage": {
-    "completion_tokens": 11502,
-    "prompt_tokens": 4942,
-    "total_tokens": 16444,
-    "completion_tokens_details": {
-     "accepted_prediction_tokens": 0,
-     "audio_tokens": 0,
-     "reasoning_tokens": 8170,
-     "rejected_prediction_tokens": 0,
-     "text_tokens": null
-    },
+    "prompt_tokens": 9232,
+    "completion_tokens": 13857,
+    "total_tokens": 23089,
     "prompt_tokens_details": {
-     "audio_tokens": 0,
-     "cache_write_tokens": 503,
-     "cached_tokens": 4436,
-     "image_tokens": null,
-     "text_tokens": null
+     "cache_write_tokens": 9229,
+     "cached_tokens": 0,
+     "cache_write_tokens_details": {
+      "ttl_12h_tokens": 0,
+      "ttl_30m_tokens": 9229
+     }
     },
-    "latency_checkpoint": {
-     "engine_tbt_ms": 18,
-     "engine_ttft_ms": 1055,
-     "engine_ttlt_ms": 207171,
-     "pre_inference_ms": 111,
-     "service_tbt_ms": 18,
-     "service_ttft_ms": 1599,
-     "service_ttlt_ms": 207715,
-     "user_visible_ttft_ms": 1488
+    "completion_tokens_details": {
+     "reasoning_tokens": 9765
     }
    }
   }

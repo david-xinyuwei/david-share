@@ -27,7 +27,7 @@ from scenarios import SCENARIOS
 
 calls: contextvars.ContextVar[list] = contextvars.ContextVar("calls")
 model_call = studio.cad_model_call
-START_GAP_S = 12   # Azure counts max_completion_tokens (64000) against the per-minute quota when a call starts
+START_GAP_S = 12   # Azure counts max_output_tokens (64000) against the per-minute quota when a call starts
 
 
 async def recorded_call(messages, effort=None, conn=None):
@@ -39,7 +39,8 @@ async def recorded_call(messages, effort=None, conn=None):
 async def solid(s: dict, effort: str | None) -> bool:
     card = json.loads(studio.cache_path(s["id"]).read_text(encoding="utf-8"))
     body = studio.CadBody(scenario_id=s["id"], prompt=card["prompt"], summary=card["summary"], html=card["html"],
-                          request_id=card.get("request_id"), reasoning_effort=effort)
+                          request_id=card.get("request_id"), reasoning_effort=effort,
+                          image=pregen.sample_image_data_url(s["sample_image"]) if s.get("sample_image") else None)
     calls.set([])
     done = None
     async for block in studio.run_cad(body):

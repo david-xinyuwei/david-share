@@ -1,43 +1,30 @@
 {
  "prompt": "建一个无线鼠标：长 120 mm、宽 66 mm、高 40 mm，外壳为贴合手掌的连续曲面，左右两个按键之间有滚轮，左侧有两个侧键，底部有光学传感器窗口和四片脚垫，内部能看到电路板和电池。请给出可剖切查看内部的 3D 模型，并估算外壳质量和整机质量。",
- "summary": "按原模型120×66×40毫米包络，以相切圆弧和大圆角近似掌托放样曲面。保留独立按键、防滑滚轮、光窗及四片脚垫，可剖见电路板与五号电池。采用1.4毫米等壁厚塑料壳，简化电子元件和螺纹，初估外壳39.5克、整机83.7克。",
+ "summary": "沿用可视版120×66×40毫米布局，以相切圆弧滚圆曲面近似样条外壳，保留1.4毫米壁厚、独立按键、滚轮、光学窗口及可剖视的主板和电池。脚垫简化为腰形，原方案估算外壳39.5克、含电池整机83.7克。",
  "model": "gpt-6.3-astra",
  "actual_model": "gpt-6.3-astra-2026-12-11",
  "reasoning_effort": "xhigh",
  "effort_lowered_from": null,
  "attempts": 1,
- "latency_s": 560.4,
- "created_at": "2026-12-24T13:59:07+00:00",
+ "latency_s": 801.1,
+ "created_at": "2026-12-26T07:53:37+00:00",
  "model_calls": [
   {
    "reasoning_effort": "xhigh",
    "usage": {
-    "completion_tokens": 26045,
-    "prompt_tokens": 5066,
-    "total_tokens": 31111,
-    "completion_tokens_details": {
-     "accepted_prediction_tokens": 0,
-     "audio_tokens": 0,
-     "reasoning_tokens": 17172,
-     "rejected_prediction_tokens": 0,
-     "text_tokens": null
-    },
+    "prompt_tokens": 8374,
+    "completion_tokens": 25991,
+    "total_tokens": 34365,
     "prompt_tokens_details": {
-     "audio_tokens": 0,
-     "cache_write_tokens": 627,
-     "cached_tokens": 4436,
-     "image_tokens": null,
-     "text_tokens": null
+     "cache_write_tokens": 0,
+     "cached_tokens": 8371,
+     "cache_write_tokens_details": {
+      "ttl_12h_tokens": 0,
+      "ttl_30m_tokens": 0
+     }
     },
-    "latency_checkpoint": {
-     "engine_tbt_ms": 21,
-     "engine_ttft_ms": 951,
-     "engine_ttlt_ms": 534950,
-     "pre_inference_ms": 250,
-     "service_tbt_ms": 21,
-     "service_ttft_ms": 1831,
-     "service_ttlt_ms": 535824,
-     "user_visible_ttft_ms": 1581
+    "completion_tokens_details": {
+     "reasoning_tokens": 18284
     }
    }
   }

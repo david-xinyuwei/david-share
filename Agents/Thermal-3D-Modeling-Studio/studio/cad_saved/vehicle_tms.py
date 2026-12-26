@@ -1,148 +1,94 @@
 import cadquery as cq
 import math
-import functools
 
 P = {
-    "mode": 1,
-    "v": 800,
-    "e": 100,
-    "eta": 0.92,
-    "rho": 1069,
-    "cp": 3280,
-    "k": 0.45,
-    "K": 273.15,
-    "dpBattery": 45,
-    "dpDrive": 60,
-    "fb": 12,
-    "fd": 15,
-    "rpm": 3000,
-    "air": -15,
-    "winterAmbient": -10,
-    "airApproach": 5,
-    "dhCooling": 130,
-    "dhHeating": 170,
-    "rl": 1.05,
-    "sh": 5,
-    "sc": 3,
-    "dis": 15,
-    "chargePower": 250,
-    "mode1": "2 40 4 0 5 55",
-    "mode2": "0.5 25 5 0.5 5 50",
-    "mode3": "12 0 0 0 5 55",
-    "mode4": "0 25 0 3 0 0",
-    "battery": "-150 235 0 2100 136 1320",
-    "edrive": "1310 416 -90 366 110 450",
-    "itm": "835 358 0 322 64 652",
-    "pump1": "893 452 -215 65 128",
-    "pump2": "893 452 215 65 128",
-    "valve9": "762 450 0 94 120",
-    "chiller": "889 474 487 219 180 165",
-    "condenser": "2060 617 0 42 496 1210",
-    "ltr": "1965 594 0 54 486 1210",
-    "compressor": "1550 520 425 106 235",
-    "exv1": "1260 770 260 36 112",
-    "exv2": "1180 646 534 36 112",
-    "hvac": "938 764 -30 324 223 606",
-    "ptc": "904 636 -487 231 98 186",
-    "batteryPipeR": 10,
-    "drivePipeR": 11,
-    "refrigerantPipeR": 8,
-    "waterWall": 2.0,
-    "refrigerantWall": 1.5,
-    "waterBend": 22,
-    "refrigerantBend": 16,
-    "fittingLength": 12,
-    "fittingInsert": 4,
-    "socketAllowance": 1.6,
-    "teeHalf": 16,
-    "refTeeBarrelR": 12,
-    "refTeeBoreStep": 0.5,
-    "refTeeNeck": 3,
-    "refTeeChamfer": 0.6,
-    "cornerRadius": 5,
-    "edgeChamfer": 0.7,
-    "coldPlateBase": 38,
-    "coldPlateCover": 8,
-    "coldPlateDepth": 30,
-    "coldPlateChannelWidth": 120,
-    "coldPlateToolRadius": 38,
-    "batteryRail": 44,
-    "batteryModuleColumns": 7,
-    "batteryModuleRows": 2,
-    "batteryModuleGap": 14,
-    "batteryShellWall": 3.5,
-    "mountHole": 9,
-    "mountCounterbore": 14,
-    "mountCounterDepth": 8.5,
-    "motorRadius": 103,
-    "motorLength": 390,
-    "motorClampWidth": 25,
-    "inverterHeight": 68,
-    "manifoldLid": 10,
-    "manifoldChannelWidth": 23,
-    "manifoldChannelDepth": 28,
-    "valvePitchRadius": 58,
-    "valvePortRadius": 9.5,
-    "valveRotorRadius": 81,
-    "valveLayerHeight": 22,
-    "valveBridgeDepth": 18,
-    "valveBridgeWidth": 19,
-    "plateCount": 11,
-    "plateThickness": 3,
-    "plateEndThickness": 10,
-    "plateFrame": 5,
-    "radiatorTubes": 22,
-    "condenserTubes": 26,
-    "hvacTubes": 11,
-    "frontHeaderWidth": 62,
-    "hvacHeaderWidth": 98,
-    "frontFinCount": 38,
-    "hvacFinCount": 16,
-    "fanRadius": 225,
-    "fanBladeCount": 7,
-    "fanPitch": 570,
-    "fanDepth": 60,
-    "aluminumDensity": 2.70,
-    "steelDensity": 7.90,
-    "copperDensity": 8.96,
-    "polymerDensity": 1.40,
-    "rubberDensity": 1.18
+    "voltage": 800, "capacity": 100, "mode": 0,
+    "rho": 1069, "cp": 3280, "eta": 0.92,
+    "flowBattery": 12, "flowDrive": 15,
+    "dpBattery": 45, "dpDrive": 60,
+    "ev": 5, "air": -15, "cond": 55, "heat": 50,
+    "k": 0.45, "dh": 120, "rl": 1.05, "sh": 5,
+    "m0Battery": 2, "m0Shaft": 40, "m0Cabin": 4, "m0Warm": 0,
+    "m1Battery": 0.5, "m1Shaft": 25, "m1Cabin": 5, "m1Warm": 0.5,
+    "m2Battery": 12, "m2Shaft": 0, "m2Cabin": 0, "m2Warm": 0,
+    "m3Battery": 0, "m3Shaft": 25, "m3Cabin": 0, "m3Warm": 3,
+    "coolantOD": 20, "coolantWall": 2,
+    "refrigerantOD": 12, "refrigerantWall": 1.2,
+    "coolantBend": 29, "refrigerantBend": 18,
+    "insert": 4, "fitClearance": 0.08, "collarLength": 5,
+    "corner": 5, "edge": 0.6, "mountHole": 6.6,
+    "mountCounterbore": 11, "mountDepth": 6,
+    "batteryX": -150, "batteryZ": 232,
+    "plateL": 2100, "plateW": 1340, "plateT": 34,
+    "plateOffsetZ": -67, "plateWall": 6, "plateBorder": 24,
+    "plateRuns": 12, "plateRib": 14, "plateTurn": 108,
+    "packL": 2070, "packW": 1310, "packH": 125,
+    "packWall": 5, "packTop": 293,
+    "ribCount": 10, "ribL": 180, "ribW": 1250,
+    "ribH": 10, "ribPitch": 202, "ribFirstX": -909,
+    "ribOffsetZ": 66,
+    "sideY": 689, "sideZ": 185, "sideFrontX": 540,
+    "sideRearX": -1060, "turnX": -1120,
+    "motorX": 1330, "motorZ": 403,
+    "motorR": 166, "motorL": 560, "motorWall": 13,
+    "motorCoverR": 170, "motorCoverL": 42, "motorCoverY": -260,
+    "inverterL": 300, "inverterW": 395, "inverterH": 100,
+    "inverterOffsetZ": 190,
+    "oilL": 186, "oilW": 65, "oilH": 130, "oilY": -306,
+    "moduleX": 809, "moduleZ": 351,
+    "moduleL": 268, "moduleW": 672, "moduleH": 60,
+    "moduleGalleryH": 26, "moduleBore": 26,
+    "pumpX": 800, "pumpY": 237, "pumpZ": 456,
+    "pumpR": 76, "pumpH": 124, "pumpFlangeR": 82,
+    "pumpFlangeH": 42, "pumpFlangeOffset": -36,
+    "valveX": 835, "valveZ": 480, "valveR": 105,
+    "valveH": 145, "valveCapR": 86, "valveCapH": 65,
+    "valveCapOffset": 78, "valvePorts": 9,
+    "valvePortR": 14, "valvePortH": 50, "valvePortPitch": 105,
+    "chillerX": 1090, "chillerY": -475, "chillerZ": 470,
+    "chillerL": 188, "chillerW": 160, "chillerT": 14,
+    "chillerCount": 10, "chillerPitch": 17, "chillerOffset": -76,
+    "chillerPortX": 60, "chillerPortY": 48,
+    "condenserX": 2080, "radiatorX": 1985, "frontZ": 627,
+    "coreThickness": 50, "coreHeight": 480, "coreWidth": 1260,
+    "headerWidth": 60, "headerWall": 4,
+    "flatCount": 20, "flatPitch": 24, "flatOffset": -228,
+    "flatWidth": 59, "flatHeight": 8, "flatBoreW": 40, "flatBoreH": 4,
+    "fanR": 210, "fanThickness": 32, "fanOffsetX": -62,
+    "fanY": 316, "fanBladeX": -88, "fanBladeT": 23,
+    "fanBladeWidth": 48, "fanBladeLength": 380,
+    "fanBladeCount": 10, "fanHubR": 53, "fanHubL": 40,
+    "fanHubX": -98,
+    "compressorX": 1560, "compressorY": -446, "compressorZ": 530,
+    "compressorR": 108, "compressorL": 250,
+    "compressorBandR": 111, "compressorBandL": 64,
+    "compressorBandY": -88,
+    "exvX": 1230, "exvMainY": 370, "exvMainZ": 825,
+    "exvBatteryY": -466, "exvBatteryZ": 684,
+    "exvR": 34, "exvH": 68, "exvCapR": 44, "exvCapH": 56,
+    "exvCapOffset": 55,
+    "hvacX": 915, "hvacZ": 785,
+    "hvacL": 280, "hvacW": 553, "hvacH": 200,
+    "cabinCoreL": 120, "cabinCoreW": 515, "cabinCoreH": 20,
+    "cabinCoreOffsetX": 65, "cabinCoreOffsetZ": 105,
+    "ptcX": 672, "ptcY": 410, "ptcZ": 648,
+    "ptcL": 194, "ptcW": 171, "ptcH": 96,
+    "junctionX": 1480, "junctionY": 0, "junctionZ": 810,
+    "driveViaX": 1600, "driveViaY": 490, "driveViaZ": 400,
+    "returnViaX": 1720, "returnViaY": -530, "returnViaZ": 370,
+    "aluminumDensity": 2.70, "copperDensity": 8.96,
+    "brassDensity": 8.50, "steelDensity": 7.90,
+    "polymerDensity": 1.40, "hoseDensity": 1.15,
+    "sealDensity": 1.20
 }
 
 DENSITY = P["aluminumDensity"]
-NAME = "纯电整车热管理系统回路"
-MODE = int(P["mode"])
-assert MODE in (1, 2, 3, 4)
+NAME = "800伏纯电整车热管理系统"
 
-def numbers(key):
-    return tuple(float(s) for s in P[key].split())
-
-def box_data(key):
-    x, z, y, length, height, width = numbers(key)
-    return x, y, z, length, width, height
-
-def round_data(key):
-    x, z, y, radius, height = numbers(key)
-    return x, y, z, radius, height
-
-BX, BY, BZ, BL, BW, BH = box_data("battery")
-EX, EY, EZ, EL, EW, EH = box_data("edrive")
-MX, MY, MZ, ML, MW, MH = box_data("itm")
-VX, VY, VZ, VR, VH = round_data("valve9")
-CX, CY, CZ, CL, CW, CH = box_data("chiller")
-HX, HY, HZ, HL, HW, HH = box_data("hvac")
-PX, PY, PZ, PL, PW, PH = box_data("ptc")
-PR1 = P["batteryPipeR"]
-PR2 = P["drivePipeR"]
-PR3 = P["refrigerantPipeR"]
-SA = P["socketAllowance"]
-UP = (0, 0, 1)
-DOWN = (0, 0, -1)
-XP = (1, 0, 0)
-XM = (-1, 0, 0)
-YP = (0, 1, 0)
-YM = (0, -1, 0)
-ZERO = (0, 0, 0)
+X = (1, 0, 0)
+Y = (0, 1, 0)
+Z = (0, 0, 1)
+O = (0, 0, 0)
 
 def add(a, b):
     return tuple(a[i] + b[i] for i in range(3))
@@ -150,1510 +96,1128 @@ def add(a, b):
 def sub(a, b):
     return tuple(a[i] - b[i] for i in range(3))
 
-def mul(a, k):
-    return tuple(v * k for v in a)
-
-def norm(a):
-    return math.sqrt(sum(v * v for v in a))
-
-def unit(a):
-    length = norm(a)
-    assert length > 0.00001
-    return tuple(v / length for v in a)
+def mul(a, s):
+    return tuple(v * s for v in a)
 
 def dot(a, b):
     return sum(a[i] * b[i] for i in range(3))
 
-def shape(obj):
-    return obj.val() if isinstance(obj, cq.Workplane) else obj
+def cross(a, b):
+    return (a[1] * b[2] - a[2] * b[1],
+            a[2] * b[0] - a[0] * b[2],
+            a[0] * b[1] - a[1] * b[0])
+
+def length(a):
+    return math.sqrt(dot(a, a))
+
+def unit(a):
+    n = length(a)
+    return mul(a, 1.0 / n)
+
+def neg(a):
+    return mul(a, -1)
 
 def compound(items):
-    return cq.Compound.makeCompound([shape(item) for item in items])
+    return cq.Compound.makeCompound(list(items))
 
-def rot(s, axis, angle):
-    if abs(angle) < 0.000001:
-        return s
-    return s.rotate(ZERO, axis, angle)
+def cylinder(r, h, p, axis=Z):
+    return cq.Solid.makeCylinder(r, h, cq.Vector(*p), cq.Vector(*axis))
 
-def orient(s, direction):
-    if direction[2] > 0.9:
-        return s
-    if direction[2] < -0.9:
-        return rot(s, XP, 180)
-    if direction[0] > 0.9:
-        return rot(s, YP, 90)
-    if direction[0] < -0.9:
-        return rot(s, YP, -90)
-    if direction[1] > 0.9:
-        return rot(s, XP, -90)
-    return rot(s, XP, 90)
-
-def cyl(r, length, start, direction=UP):
-    return cq.Solid.makeCylinder(
-        r, length, cq.Vector(*start), cq.Vector(*direction)
-    )
-
-def block(length, width, height, center):
-    return cq.Solid.makeBox(
-        length, width, height,
-        cq.Vector(center[0] - length / 2,
-                  center[1] - width / 2,
-                  center[2] - height / 2)
-    )
-
-def rounded(length, width, height, center, radius=5):
-    wp = cq.Workplane("XY").box(length, width, height)
-    if radius > 0:
-        r = min(radius, length / 3.1, width / 3.1)
-        wp = wp.edges("|Z").fillet(r)
-    return wp.translate(center)
-
-def soft_chamfer(wp, face, amount):
-    for a in (amount, amount / 2, amount / 4):
+def soft_chamfer(wp, face, c):
+    for size in (c, c / 2, c / 4):
         try:
-            return wp.faces(face).edges("not %CIRCLE").chamfer(a)
+            return wp.faces(face).edges("not %CIRCLE").chamfer(size)
         except Exception:
             continue
     return wp
 
-def end_chamfer(wp, face, amount):
-    for a in (amount, amount / 2, amount / 4):
+def rounded(l, w, h, pos=O, r=4, chamfer=0):
+    wp = cq.Workplane("XY").box(l, w, h)
+    if r > 0:
+        rad = min(r, l / 3.2, w / 3.2)
         try:
-            return wp.faces(face).edges("%CIRCLE").chamfer(a)
+            wp = wp.edges("|Z").fillet(rad)
         except Exception:
-            continue
-    return wp
+            wp = wp.edges("|Z").fillet(rad / 2)
+    if chamfer > 0:
+        wp = soft_chamfer(wp, ">Z", chamfer)
+    return wp.val().translate(pos)
 
-def ring(ro, ri, height, start, direction=UP):
-    s = (cq.Workplane("XY").circle(ro).circle(ri)
-         .extrude(height, combine=False).val())
-    return orient(s, direction).translate(start)
+def turned(profile):
+    return (cq.Workplane("XZ").polyline(profile).close()
+            .revolve(360, (0, 0), (0, 1)).val())
 
-def round_cap(radius, height, start, direction=UP, chamfer=0.7):
-    wp = cq.Workplane("XY").circle(radius).extrude(height)
-    wp = end_chamfer(wp, ">Z", chamfer)
-    return orient(wp.val(), direction).translate(start)
+def orient(shape, axis):
+    a = unit(axis)
+    k = cross(Z, a)
+    if length(k) < 1e-9:
+        if a[2] < 0:
+            return shape.rotate(O, X, 180)
+        return shape
+    return shape.rotate(O, k, math.degrees(math.atan2(length(k), dot(Z, a))))
 
-def frame(length, width, height, wall, center, radius=4):
-    wp = (cq.Workplane("XY")
-          .rect(length, width)
-          .rect(length - 2 * wall, width - 2 * wall)
-          .extrude(height))
-    wp = wp.edges("|Z").fillet(
-        min(radius, (length - 2 * wall) / 4,
-            (width - 2 * wall) / 4)
-    )
-    return wp.translate((center[0], center[1], center[2] - height / 2))
+def spindle(profile, pos=O, axis=Z):
+    return orient(turned(profile), axis).translate(pos)
 
-def cuts(wp, tools):
-    if not tools:
-        return wp
-    return wp.cut(compound(tools))
+def ring(ro, ri, h, pos, axis=Z):
+    a = (cq.Workplane("XY").circle(ro).circle(ri).extrude(h).val())
+    return orient(a, axis).translate(pos)
 
-def slot_tool(a, b, width, z0, height):
-    dx = b[0] - a[0]
-    dy = b[1] - a[1]
-    length = math.hypot(dx, dy)
-    angle = math.degrees(math.atan2(dy, dx))
-    return (cq.Workplane("XY")
-            .slot2D(length + width, width, angle)
-            .extrude(height)
-            .translate(((a[0] + b[0]) / 2,
-                        (a[1] + b[1]) / 2, z0))
-            .val())
+def slot_tool(l, w, h, pos, angle=0):
+    return (cq.Workplane("XY").slot2D(l, w, angle).extrude(h)
+            .val().translate(pos))
 
-def radial_profile(points):
-    return (cq.Workplane("XZ").polyline(points).close()
-            .revolve(360, (0, 0), (0, 1), combine=False).val())
+def hollow_rect(l, w, h, pos, wall, r=4):
+    body = rounded(l, w, h, pos, r, P["edge"])
+    void = rounded(l - 2 * wall, w - 2 * wall, h - 2 * wall,
+                   pos, max(1, r - 1))
+    return body.cut(void)
 
-def socket_tool(point, normal, radius, wall):
-    return cyl(radius + SA + 0.05, wall + 2,
-               add(point, normal), mul(normal, -1))
+CW = P["coolantOD"]
+RF = P["refrigerantOD"]
+CI = CW / 2 - P["coolantWall"]
+RI = RF / 2 - P["refrigerantWall"]
+INS = P["insert"]
 
-# 工况数据：冷却液热负荷以流体吸热为正，释放热量为负。
-MODE_NAMES = {
-    1: "夏季制冷及电池降温",
-    2: "冬季热泵及电驱余热回收",
-    3: "快充电池强冷",
-    4: "电驱余热及电加热预热"
-}
+def socket(pos, outward, d, depth):
+    bore = CI if d == CW else RI
+    seat = d / 2 + P["fitClearance"]
+    prof = [(0, -depth), (bore, -depth),
+            (bore, -INS - 0.1), (seat, -INS - 0.1),
+            (seat, -0.6), (seat + 0.6, 0),
+            (seat + 0.6, 2), (0, 2)]
+    return spindle(prof, pos, outward)
 
-VALVE_LINKS = {
-    1: ((6, 7), (8, 5), (2, 3), (4, 1)),
-    2: ((2, 5), (6, 3), (9, 1)),
-    3: ((2, 3), (4, 1)),
-    4: ((6, 1), (2, 5))
-}
+def counterbore(pos, h):
+    r = P["mountHole"] / 2
+    rb = P["mountCounterbore"] / 2
+    dep = P["mountDepth"]
+    return spindle([(0, -h - 1), (r, -h - 1), (r, -dep),
+                    (rb, -dep), (rb, 1), (0, 1)], pos)
 
-PORT_NAMES = {
-    1: "电池泵入口",
-    2: "电池回流",
-    3: "板换供水",
-    4: "板换直接回流",
-    5: "电驱泵入口",
-    6: "电驱回流",
-    7: "散热器供水",
-    8: "散热器回流",
-    9: "暖风芯体回流"
-}
+# 电池底部冷板：奇偶交错挡筋形成连续十二程流道。
+bx = P["batteryX"]
+pz = P["batteryZ"] + P["plateOffsetZ"]
+pl = P["plateL"]
+pw = P["plateW"]
+pt = P["plateT"]
+plate_top = pz + pt / 2
+plate_bottom = pz - pt / 2
+plate = rounded(pl, pw, pt, (bx, 0, pz), 6, P["edge"])
+xmin = bx - pl / 2 + P["plateBorder"] + 2
+xmax = bx + pl / 2 - P["plateBorder"] - 2
+ymin = -pw / 2 + P["plateBorder"]
+ymax = -ymin
+nr = int(P["plateRuns"])
+pitch = (ymax - ymin) / nr
+half_web = P["plateRib"] / 2
+gap = P["plateTurn"]
+boundary = [(xmin, ymin), (xmax, ymin)]
+for i in range(2, nr, 2):
+    yy = ymin + i * pitch
+    boundary.extend([(xmax, yy - half_web),
+                     (xmin + gap, yy - half_web),
+                     (xmin + gap, yy + half_web),
+                     (xmax, yy + half_web)])
+boundary.extend([(xmax, ymax), (xmin, ymax)])
+for i in range(nr - 1, 0, -2):
+    yy = ymin + i * pitch
+    boundary.extend([(xmin, yy + half_web),
+                     (xmax - gap, yy + half_web),
+                     (xmax - gap, yy - half_web),
+                     (xmin, yy - half_web)])
+channel_h = pt - 2 * P["plateWall"]
+channel = (cq.Workplane("XY").polyline(boundary).close()
+           .extrude(channel_h).edges("|Z").fillet(4).val()
+           .translate((0, 0, plate_bottom + P["plateWall"])))
+plate = plate.cut(channel)
+plate_tools = []
+battery_ports = {}
+for s in (-1, 1):
+    pos = (P["sideRearX"], s * pw / 2, pz)
+    battery_ports[s] = pos
+    plate_tools.append(socket(pos, (0, s, 0), CW, 30))
+for sx in (-1, 1):
+    for sy in (-1, 1):
+        plate_tools.append(cylinder(4.5, pt + 2,
+                           (bx + sx * (pl / 2 - 10),
+                            sy * (pw / 2 - 8), plate_bottom - 1)))
+plate = plate.cut(compound(plate_tools))
 
-def thermal_state(mode):
-    self_heat, shaft, cabin, battery_take, te, tc = numbers("mode" + str(mode))
-    drive = shaft * (1 / P["eta"] - 1)
-    fb = P["fb"]
-    fd = P["fd"] if mode == 1 else (0 if mode == 3 else fb)
-    qbat = self_heat if mode in (1, 3) else -battery_take
-    heating = mode == 2
-    compressor_on = mode != 4
-    ptc = max(0, battery_take - drive) if mode == 4 else 0
-    evap = 0.0
-    cond = 0.0
-    compressor_power = 0.0
-    cop = 0.0
-    refrigerant_mass = 0.0
-    if heating:
-        te = min(te, P["air"], P["winterAmbient"] - P["airApproach"])
-        cond = max(0, cabin + battery_take - drive)
-        cop = P["k"] * (tc + P["K"]) / (tc - te)
-        compressor_power = cond / cop
-        evap = cond - compressor_power
-        refrigerant_mass = cond / P["dhHeating"]
-    elif compressor_on:
-        evap = self_heat + cabin
-        cop = P["k"] * (te + P["K"]) / (tc - te)
-        compressor_power = evap / cop
-        cond = evap + compressor_power
-        refrigerant_mass = evap / P["dhCooling"]
+# 电池托盘与盖板，采用真实薄壁空腔，顶盖保留十道加强筋。
+pack_top = P["packTop"]
+pack_h = pack_top - plate_top
+pack_z = (pack_top + plate_top) / 2
+pack = hollow_rect(P["packL"], P["packW"], pack_h,
+                   (bx, 0, pack_z), P["packWall"], 6)
+pack_details = []
+for i in range(int(P["ribCount"]) - 1):
+    xx = bx + P["ribFirstX"] + (i + 0.5) * P["ribPitch"]
+    for sy in (-1, 1):
+        pack_details.append(slot_tool(160, 8, 2,
+                            (xx, sy * 472, pack_top - 1.5), 90))
+for sx in (-1, 1):
+    for sy in (-1, 1):
+        pack_details.append(cylinder(3.3, 8,
+                            (bx + sx * 1015, sy * 640, pack_top - 7)))
+pack = pack.cut(compound(pack_details))
 
-    def temperature_change(q, flow):
-        if flow <= 0:
-            return 0.0
-        return q * 1000 / (P["rho"] * flow / 60000 * P["cp"])
+rib_z = P["batteryZ"] + P["ribOffsetZ"]
+rib_base = rounded(P["ribL"], P["ribW"], P["ribH"], O, 4, 0.5)
+ribs = []
+mount_xy = [(698, -142), (865, -142), (698, 142), (865, 142)]
+for i in range(int(P["ribCount"])):
+    xx = bx + P["ribFirstX"] + i * P["ribPitch"]
+    item = rib_base.translate((xx, 0, rib_z))
+    if i == 4:
+        item = item.cut(rounded(122, 58, 0.6,
+                        (xx, 0, rib_z + P["ribH"] / 2), 3))
+    if i == int(P["ribCount"]) - 1:
+        local_holes = [cylinder(3, 9, (x, y, 295))
+                       for x, y in mount_xy
+                       if abs(x - xx) < P["ribL"] / 2 - 4]
+        if local_holes:
+            item = item.cut(compound(local_holes))
+    ribs.append(item)
+pack_group = compound([pack] + ribs)
 
-    pump_b = fb * P["dpBattery"] / 60
-    pump_d = fd * P["dpDrive"] / 60
-    return {
-        "mode": mode,
-        "name": MODE_NAMES[mode],
-        "links": VALVE_LINKS[mode],
-        "batteryHeat": qbat,
-        "batterySelfHeat": self_heat,
-        "batteryAbsorption": battery_take,
-        "driveHeat": drive,
-        "cabinHeat": cabin,
-        "heaterPower": ptc,
-        "batteryFlow": fb,
-        "driveFlow": fd,
-        "batteryDeltaT": temperature_change(qbat, fb),
-        "driveDeltaT": temperature_change(drive, fd),
-        "chillerDeltaT": temperature_change(
-            cond if heating else (-self_heat if mode in (1, 3) else 0), fb
-        ),
-        "heaterDeltaT": temperature_change(ptc, fb),
-        "cabinWaterDeltaT": temperature_change(-cabin, fb) if heating else 0,
-        "radiatorHeat": drive if mode == 1 else 0,
-        "radiatorDeltaT": temperature_change(-drive, fd) if mode == 1 else 0,
-        "batteryPumpPower": pump_b,
-        "drivePumpPower": pump_d,
-        "pumpPower": pump_b + pump_d,
-        "evaporatorHeat": evap,
-        "condenserHeat": cond,
-        "compressorPower": compressor_power,
-        "COP": cop,
-        "refrigerantMass": refrigerant_mass,
-        "refrigerantFlow": refrigerant_mass * 60 / P["rl"],
-        "evapTemperature": te,
-        "condTemperature": tc,
-        "evaporatorDeltaT": P["sh"] if compressor_on else 0,
-        "condenserDeltaT": -(P["dis"] + P["sc"]) if compressor_on else 0,
-        "compressorDeltaT": tc + P["dis"] - te - P["sh"] if compressor_on else 0,
-        "exv1Open": mode == 1,
-        "exv2Open": mode in (1, 2, 3),
-        "reversed": heating,
-        "fanEnabled": compressor_on or mode == 1,
-        "chargeCurrent": P["chargePower"] * 1000 / P["v"] if mode == 3 else 0
-    }
-
-MODE_DATA = {i: thermal_state(i) for i in range(1, 5)}
-STATE = MODE_DATA[MODE]
-
-# 一、电池冷却板：四程蛇形流道、真实侧接口、上盖及电芯模组。
-battery_parts = []
-plate_bottom = BZ - BH / 2
-base_h = P["coldPlateBase"]
-cover_h = P["coldPlateCover"]
-plate_split = plate_bottom + base_h
-plate_top = plate_split + cover_h
-plate_channel_z = plate_split - P["coldPlateDepth"] / 2
-front_battery_x = BX + BL / 2
-base = rounded(BL, BW, base_h,
-               (BX, BY, plate_bottom + base_h / 2), 6)
-base = soft_chamfer(base, "<Z", P["edgeChamfer"])
-
-left_x = BX - 928
-turn_x = BX + 694
-end_x = front_battery_x - 52
-lane_y = [BY - 555, BY - 170, BY + 188, BY + 560]
-half_channel = P["coldPlateChannelWidth"] / 2
-a, b, c, d = lane_y
-w = half_channel
-serpentine_outline = [
-    (end_x, a - w),
-    (left_x - w, a - w),
-    (left_x - w, b + w),
-    (turn_x - w, b + w),
-    (turn_x - w, c - w),
-    (left_x - w, c - w),
-    (left_x - w, d + w),
-    (end_x, d + w),
-    (end_x, d - w),
-    (left_x + w, d - w),
-    (left_x + w, c + w),
-    (turn_x + w, c + w),
-    (turn_x + w, b - w),
-    (left_x + w, b - w),
-    (left_x + w, a + w),
-    (end_x, a + w)
+# 横置电驱：旋转壳体、空心轴套、法兰及油冷器安装面。
+mx = P["motorX"]
+mz = P["motorZ"]
+mr = P["motorR"]
+mhalf = P["motorL"] / 2
+mend = -P["motorCoverY"] - P["motorCoverL"] / 2
+motor_profile = [
+    (23, -mhalf - 30), (39, -mhalf - 30),
+    (40, -mhalf - 29), (40, -mhalf),
+    (mr - 4, -mhalf), (mr, -mhalf + 4),
+    (mr, mend), (mr - P["motorWall"], mend),
+    (mr - P["motorWall"], -mhalf + 13),
+    (23, -mhalf + 13)
 ]
-channel = (cq.Workplane("XY").polyline(serpentine_outline).close()
-           .extrude(P["coldPlateDepth"] + 1)
-           .edges("|Z").fillet(P["coldPlateToolRadius"])
-           .translate((0, 0, plate_split - P["coldPlateDepth"])))
-base = base.cut(channel)
-battery_inlet = (front_battery_x, a, plate_channel_z)
-battery_return = (front_battery_x, d, plate_channel_z)
+motor_shell = spindle(motor_profile, (mx, 0, mz), neg(Y))
+cover_r = P["motorCoverR"]
+cover_end = -P["motorCoverY"] + P["motorCoverL"] / 2
+motor_cover = spindle([
+    (0, mend), (cover_r - 2, mend), (cover_r, mend + 2),
+    (cover_r, cover_end - 2), (cover_r - 2, cover_end),
+    (0, cover_end)
+], (mx, 0, mz), neg(Y))
+oil_inner_y = P["oilY"] + P["oilW"] / 2
+cover_tools = [rounded(P["oilL"] + 0.4, 15, P["oilH"] + 0.4,
+                       (mx, oil_inner_y - 7.5, mz), 4)]
+for j in range(8):
+    a = j * math.pi / 4
+    cover_tools.append(cylinder(4.5, 46,
+                       (mx + 143 * math.cos(a), -cover_end - 1,
+                        mz + 143 * math.sin(a)), Y))
+motor_cover = motor_cover.cut(compound(cover_tools))
+motor = compound([motor_shell, motor_cover])
 
-mount_xy_local = [
-    (sx * BL * 0.44, sy * (BW / 2 - 22))
-    for sx in (-1, 1) for sy in (-1, 1)
-] + [
-    (sx * BL * 0.15, sy * (BW / 2 - 22))
-    for sx in (-1, 1) for sy in (-1, 1)
-]
-mount_xy = [(BX + x, BY + y) for x, y in mount_xy_local]
-base_tools = [
-    cyl(P["mountHole"] / 2, base_h + 2,
-        (x, y, plate_bottom - 1)) for x, y in mount_xy
-]
-base_tools.extend([
-    socket_tool(battery_inlet, XP, PR1, 64),
-    socket_tool(battery_return, XP, PR1, 64)
-])
-base = cuts(base, base_tools)
-battery_parts.append(base.val())
+inv_z = mz + P["inverterOffsetZ"]
+inv_top = inv_z + P["inverterH"] / 2
+inverter = rounded(P["inverterL"], P["inverterW"], P["inverterH"],
+                   (mx, 0, inv_z), 6, 0.8)
+inv_void = rounded(268, 369, 60, (mx, 0, 605), 5)
+motor_saddle = cylinder(mr, P["inverterW"] + 4,
+                        (mx, -P["inverterW"] / 2 - 2, mz), Y)
+inverter = inverter.cut(compound([inv_void, motor_saddle]))
+inv_ports = {}
+inv_tools = []
+for s in (-1, 1):
+    pos = (1288, s * P["inverterW"] / 2, 605)
+    inv_ports[s] = pos
+    inv_tools.append(socket(pos, (0, s, 0), CW, 22))
+for sx in (-1, 1):
+    for sy in (-1, 1):
+        inv_tools.append(counterbore((mx + sx * 140, sy * 176, inv_top), 20))
+for sy in (-1, 1):
+    inv_tools.append(slot_tool(164, 10, 2.5,
+                     (mx, sy * 117, inv_top - 2)))
+inv_tools.append(rounded(106, 48, 0.6, (mx, 0, inv_top), 4))
+inverter = inverter.cut(compound(inv_tools))
 
-plate_cover = rounded(BL, BW, cover_h,
-                      (BX, BY, plate_split + cover_h / 2), 6)
-plate_cover = cuts(plate_cover, [
-    cyl(P["mountHole"] / 2, cover_h + 2,
-        (x, y, plate_split - 1)) for x, y in mount_xy
-])
-battery_parts.append(plate_cover.val())
-
-rack_h = BH - base_h - cover_h
-rail = P["batteryRail"]
-rack = frame(BL, BW, rack_h, rail, (0, 0, rack_h / 2), 6)
-rack = (rack.faces(">Z").workplane()
-        .pushPoints(mount_xy_local)
-        .cboreHole(P["mountHole"], P["mountCounterbore"],
-                   P["mountCounterDepth"]))
-battery_parts.append(rack.val().translate((BX, BY, plate_top)))
-
-columns = int(P["batteryModuleColumns"])
-rows = int(P["batteryModuleRows"])
-gap = P["batteryModuleGap"]
-module_l = (BL - 2 * rail - (columns + 1) * gap) / columns
-module_w = (BW - 2 * rail - (rows + 1) * gap) / rows
-module_h = rack_h - 3
-wall = P["batteryShellWall"]
-module = rounded(module_l, module_w, module_h,
-                 (0, 0, module_h / 2), 6)
-module = soft_chamfer(module, ">Z", 0.8)
-module_inside = rounded(module_l - 2 * wall, module_w - 2 * wall,
-                        module_h - wall + 1,
-                        (0, 0, (module_h - wall - 1) / 2), 3)
-module_tools = [module_inside.val()]
-for x in (-module_l * 0.28, module_l * 0.28):
-    for y in (-module_w * 0.24, module_w * 0.24):
-        module_tools.append(
-            slot_tool((x, y - 72), (x, y + 72), 13,
-                      module_h - 1.2, 2.2)
-        )
-module_tools.append(
-    block(96, 46, 1.3, (0, 0, module_h + 0.35))
-)
-module = cuts(module, module_tools)
-for i in range(columns):
-    for j in range(rows):
-        x = BX - BL / 2 + rail + gap + module_l / 2 + i * (module_l + gap)
-        y = BY - BW / 2 + rail + gap + module_w / 2 + j * (module_w + gap)
-        battery_parts.append(module.val().translate((x, y, plate_top)))
-
-battery_assembly = compound(battery_parts)
-
-# 二、前电驱：横置电机、端盖、夹持座、逆变器及油水换热腔。
-drive_parts = []
-motor_r = P["motorRadius"]
-motor_l = P["motorLength"]
-edrive_bottom = EZ - EH / 2
-motor_z = edrive_bottom - motor_r - 7
-motor_start = (EX, EY - motor_l / 2, motor_z)
-drive_parts.append(ring(motor_r, motor_r - 8, motor_l, motor_start, YP))
-drive_parts.append(ring(motor_r - 10, 47, motor_l - 10,
-                        (EX, EY - motor_l / 2 + 5, motor_z), YP))
-drive_parts.append(cyl(43, motor_l,
-                       (EX, EY - motor_l / 2, motor_z), YP))
-for sign in (-1, 1):
-    direction = (0, sign, 0)
-    end = (EX, EY + sign * motor_l / 2, motor_z)
-    drive_parts.append(round_cap(motor_r + 5, 18, end, direction, 1))
-    drive_parts.append(round_cap(44, 12, add(end, mul(direction, 18)),
-                                 direction, 0.8))
-    for j in range(8):
-        ang = math.pi * j / 4
-        screw = (EX + 86 * math.cos(ang),
-                 end[1] + sign * 18,
-                 motor_z + 86 * math.sin(ang))
-        drive_parts.append(round_cap(5.5, 4, screw, direction, 0.5))
-
-clamp_w = P["motorClampWidth"]
-clamp = rounded(246, clamp_w, 217, (EX, 0, edrive_bottom - 108.5), 4)
-clamp = clamp.cut(cyl(motor_r + 0.05, clamp_w + 2,
-                      (EX, -clamp_w / 2 - 1, motor_z), YP))
-for shift in (-125, 125):
-    drive_parts.append(clamp.val().translate((0, EY + shift, 0)))
-
-inv_h = P["inverterHeight"]
-inv_top = edrive_bottom + inv_h
-inv = rounded(EL, EW, inv_h, (EX, EY, edrive_bottom + inv_h / 2), 6)
-inv = soft_chamfer(inv, "<Z", 0.7)
-inv_inner = rounded(EL - 12, EW - 12, inv_h - 10,
-                    (EX, EY, edrive_bottom + inv_h / 2), 4)
-inv = inv.cut(inv_inner)
-drive_parts.append(inv.val())
-for k in range(8):
-    y = EY - 175 + 50 * k
-    drive_parts.append(block(5, 25, 38,
-                             (EX + EL / 2 + 2.5, y, edrive_bottom + 33)))
-
-oil_h = EH - inv_h
-oil_top = EZ + EH / 2
-oil = rounded(EL, EW, oil_h, (EX, EY, inv_top + oil_h / 2), 6)
-oil = soft_chamfer(oil, ">Z", 0.7)
-oil_chamber = rounded(EL - 20, EW - 20, oil_h - 12,
-                      (EX, EY, inv_top + oil_h / 2), 5)
-oil = oil.cut(oil_chamber)
-drive_inlet = (1180, 65, oil_top)
-drive_outlet = (1180, -103, oil_top)
-oil_tools = [
-    socket_tool(drive_inlet, UP, PR2, 7),
-    socket_tool(drive_outlet, UP, PR2, 7),
-    block(110, 42, 1.3, (EX + 48, EY, oil_top + 0.35))
-]
-for y in (EY - 160, EY + 160):
-    oil_tools.append(slot_tool((EX - 65, y), (EX + 70, y), 12,
-                               oil_top - 1.5, 2.5))
-oil = cuts(oil, oil_tools)
-drive_parts.append(oil.val())
+oy = P["oilY"]
+oil = hollow_rect(P["oilL"], P["oilW"], P["oilH"],
+                  (mx, oy, mz), 9, 5)
+oil_in = (1288, oy, mz + P["oilH"] / 2)
+oil_out = (mx + P["oilL"] / 2, oy, 400)
+oil_tools = [socket(oil_in, Z, CW, 16),
+             socket(oil_out, X, CW, 16)]
 for i in range(5):
-    x = EX - 60 + i * 40
-    drive_parts.append(block(4, EW - 64, oil_h - 12,
-                             (x, EY, inv_top + oil_h / 2)))
-drive_assembly = compound(drive_parts)
-
-# 三、歧管：九条互不重叠的铣削支路和带接口的盖板。
-manifold_parts = []
-manifold_bottom = MZ - MH / 2
-manifold_top = MZ + MH / 2
-manifold_split = manifold_top - P["manifoldLid"]
-manifold_body_h = MH - P["manifoldLid"]
-manifold = rounded(ML, MW, manifold_body_h,
-                   (MX, MY, manifold_bottom + manifold_body_h / 2), 6)
-manifold = soft_chamfer(manifold, "<Z", 0.7)
-p1x, p1y, p1z, p1r, p1h = round_data("pump1")
-p2x, p2y, p2z, p2r, p2h = round_data("pump2")
-port_angles = {
-    7: 0, 8: 40, 5: 80, 3: 120, 4: 160,
-    9: 200, 2: 240, 1: 280, 6: 320
-}
-valve_ports = {}
-for n, angle in port_angles.items():
-    ar = math.radians(angle)
-    valve_ports[n] = (
-        VX + P["valvePitchRadius"] * math.cos(ar),
-        VY + P["valvePitchRadius"] * math.sin(ar)
+    oil_tools.append(
+        cq.Workplane("XZ").slot2D(132, 7).extrude(2.5).val()
+        .translate((mx, oy - P["oilW"] / 2 + 2, mz - 40 + i * 20))
     )
-manifold_ports = {
-    1: (p1x, p1y),
-    2: (759, -260),
-    3: (811, 288),
-    4: (700, 222),
-    5: (p2x, p2y),
-    6: (957, -103),
-    7: (957, 0),
-    8: (957, 103),
-    9: (699, -123)
+oil = oil.cut(compound(oil_tools))
+
+# 集成模块：双层接口、相互隔开的阀前后腔与泵吸入腔。
+mod_x = P["moduleX"]
+mod_z = P["moduleZ"]
+mod_l = P["moduleL"]
+mod_w = P["moduleW"]
+mod_h = P["moduleH"]
+mod_left = mod_x - mod_l / 2
+mod_right = mod_x + mod_l / 2
+mod_top = mod_z + mod_h / 2
+mod_bottom = mod_z - mod_h / 2
+manifold = rounded(mod_l, mod_w, mod_h, (mod_x, 0, mod_z), 6, 0.8)
+gh = P["moduleGalleryH"]
+galleries = [
+    rounded(134, 68, gh, (752, -58, mod_z), 6),
+    rounded(82, 68, gh, (892, -58, mod_z), 6),
+    rounded(82, 68, gh, (892, 58, mod_z), 6),
+    rounded(174, 72, gh, (846, -237, mod_z), 6),
+    rounded(56, 58, gh, (713, 60, mod_z), 6)
+]
+drive_gallery = [
+    (774, 24), (826, 24), (826, 276), (750, 276),
+    (750, 326), (698, 326), (698, 226), (774, 226)
+]
+galleries.append(
+    cq.Workplane("XY").polyline(drive_gallery).close().extrude(gh)
+    .edges("|Z").fillet(5).val().translate((0, 0, mod_z - gh / 2))
+)
+manifold = manifold.cut(compound(galleries))
+module_ports = {
+    "batteryReturn": (mod_left, -60, mod_z),
+    "batteryExchange": (mod_right, -60, mod_z),
+    "chillerReturn": (mod_right, -237, mod_z),
+    "driveReturn": (mod_right, 60, mod_z),
+    "heaterFeed": (mod_left, 60, mod_z),
+    "heaterReturn": (724, mod_w / 2, mod_z)
 }
-mount_manifold = [
-    (MX + sx * (ML / 2 - 17), MY + sy * (MW / 2 - 18))
-    for sx in (-1, 1) for sy in (-1, 1)
+mod_tools = [
+    socket(module_ports["batteryReturn"], neg(X), CW, 18),
+    socket(module_ports["batteryExchange"], X, CW, 18),
+    socket(module_ports["chillerReturn"], X, CW, 18),
+    socket(module_ports["driveReturn"], X, CW, 18),
+    socket(module_ports["heaterFeed"], neg(X), CW, 18),
+    socket(module_ports["heaterReturn"], Y, CW, 18)
 ]
-manifold_tools = [
-    slot_tool(valve_ports[n], manifold_ports[n],
-              P["manifoldChannelWidth"],
-              manifold_split - P["manifoldChannelDepth"],
-              P["manifoldChannelDepth"] + 1)
-    for n in range(1, 10)
+for x in (800, 870):
+    for y in (-50, 50):
+        mod_tools.append(cylinder(P["moduleBore"] / 2, 24,
+                         (x, y, mod_top - 23)))
+for s in (-1, 1):
+    mod_tools.append(cylinder(20, 24,
+                     (P["pumpX"], s * P["pumpY"], mod_top - 23)))
+for x, y in mount_xy:
+    mod_tools.append(counterbore((x, y, mod_top), mod_h))
+manifold = manifold.cut(compound(mod_tools))
+
+# 立柱与沉孔螺钉，基准面为电池加强筋上表面。
+rib_top = rib_z + P["ribH"] / 2
+stand_h = mod_bottom - rib_top
+spacer = ring(10, 3.3, stand_h, (0, 0, rib_top))
+screw = turned([(0, 295), (2.5, 295), (3, 295.5),
+                (3, mod_top - P["mountDepth"]),
+                (5, mod_top - P["mountDepth"]),
+                (5, mod_top - 1), (4.5, mod_top - 0.5),
+                (0, mod_top - 0.5)])
+hex_key = (cq.Workplane("XY").polygon(6, 5.8).extrude(3.4)
+           .val().translate((0, 0, mod_top - 3.5)))
+screw = screw.cut(hex_key)
+mounts = []
+for x, y in mount_xy:
+    mounts.append(spacer.translate((x, y, 0)))
+    mounts.append(screw.translate((x, y, 0)))
+mount_group = compound(mounts)
+
+# 双电子泵：底部吸入口、蜗壳空间、侧向出水接管及电机盖。
+pump_z = P["pumpZ"]
+pump_r = P["pumpR"]
+pump_fr = P["pumpFlangeR"]
+pump_fl = P["pumpFlangeOffset"] - P["pumpFlangeH"] / 2
+pump_fu = P["pumpFlangeOffset"] + P["pumpFlangeH"] / 2
+pump_bottom = -P["pumpH"] / 2
+pump_top = P["pumpH"] / 2
+pump_profile = [
+    (20, mod_top - pump_z), (53, mod_top - pump_z),
+    (54, mod_top - pump_z + 1), (54, pump_bottom),
+    (pump_r - 1, pump_bottom), (pump_r, pump_bottom + 1),
+    (pump_r, pump_fl), (pump_fr - 1, pump_fl),
+    (pump_fr, pump_fl + 1), (pump_fr, pump_fu - 1),
+    (pump_fr - 1, pump_fu), (pump_r, pump_fu),
+    (pump_r, -4), (pump_r - 1, -3), (0, -3),
+    (0, -22), (67, -22), (67, -49), (20, -49)
 ]
-manifold_tools.extend([
-    cyl(3.3, manifold_body_h + 2, (x, y, manifold_bottom - 1))
-    for x, y in mount_manifold
+pump_body = turned(pump_profile)
+pump_body = pump_body.cut(socket((0, pump_fr, -36), Y, CW, 22))
+pump_cap = turned([
+    (0, -3), (pump_r, -3), (pump_r, 38),
+    (pump_r - 2, 40), (pump_r - 5, 40),
+    (pump_r - 5, pump_top - 3),
+    (pump_r - 8, pump_top), (45, pump_top),
+    (45, pump_top - 2), (0, pump_top - 2)
 ])
-manifold = cuts(manifold, manifold_tools)
-manifold_parts.append(manifold.val())
+pump_units = {}
+pump_out = {}
+for s in (-1, 1):
+    pp = (P["pumpX"], s * P["pumpY"], pump_z)
+    b = pump_body if s == 1 else pump_body.rotate(O, Z, 180)
+    pump_units[s] = compound([b.translate(pp), pump_cap.translate(pp)])
+    pump_out[s] = (P["pumpX"], s * (P["pumpY"] + pump_fr), pump_z - 36)
 
-manifold_lid = rounded(ML, MW, P["manifoldLid"],
-                       (MX, MY, manifold_split + P["manifoldLid"] / 2), 6)
-manifold_lid = soft_chamfer(manifold_lid, ">Z", 0.6)
-lid_tools = [
-    cyl(P["valvePortRadius"], P["manifoldLid"] + 2,
-        (x, y, manifold_split - 1)) for x, y in valve_ports.values()
-]
-for n, xy in manifold_ports.items():
-    radius = 15.05 if n in (1, 5) else (
-        (PR2 if n in (6, 7, 8) else PR1) + SA + 0.05
-    )
-    lid_tools.append(cyl(radius, P["manifoldLid"] + 2,
-                         (xy[0], xy[1], manifold_split - 1)))
-for x, y in mount_manifold:
-    lid_tools.append(cyl(3.3, P["manifoldLid"] + 2,
-                         (x, y, manifold_split - 1)))
-manifold_lid = cuts(manifold_lid, lid_tools)
-manifold_parts.append(manifold_lid.val())
-
-# 九通阀采用可切换的分层等效阀腔，每层只连通当前指定的一对端口。
-active_links = VALVE_LINKS[MODE]
-layer_h = P["valveLayerHeight"]
-rotor_r = P["valveRotorRadius"]
-for level in range(4):
-    z0 = manifold_top + level * layer_h
-    disk = (cq.Workplane("XY").circle(rotor_r).extrude(layer_h)
-            .translate((VX, VY, z0)))
-    if level < len(active_links):
-        u, v = active_links[level]
-        tools = [
-            slot_tool(valve_ports[u], valve_ports[v],
-                      P["valveBridgeWidth"], z0 - 1,
-                      P["valveBridgeDepth"] + 1)
-        ]
-        remaining = set()
-        for link in active_links[level + 1:]:
-            remaining.update(link)
-        for n in sorted(remaining):
-            x, y = valve_ports[n]
-            tools.append(cyl(P["valvePortRadius"], layer_h + 2,
-                             (x, y, z0 - 1)))
-        disk = cuts(disk, tools)
-    manifold_parts.append(disk.val())
-
-valve_body_top = manifold_top + 4 * layer_h
-manifold_parts.append(ring(VR, rotor_r + 0.15, 4 * layer_h,
-                           (VX, VY, manifold_top)))
-valve_top = VZ + VH / 2
-manifold_parts.append(round_cap(VR, 9, (VX, VY, valve_body_top), UP, 0.8))
-manifold_parts.append(round_cap(68, valve_top - valve_body_top - 15,
-                                (VX, VY, valve_body_top + 9), UP, 0.8))
-pointer_z = valve_top - 6
-pointer = (cq.Workplane("XY")
-           .polyline([(-22, -7), (24, -7), (24, -14),
-                      (52, 0), (24, 14), (24, 7), (-22, 7)])
-           .close().extrude(6).val())
-pointer = rot(pointer, UP, (MODE - 1) * 90)
-manifold_parts.append(pointer.translate((VX, VY, pointer_z)))
-for i in range(9):
-    theta = math.radians(i * 40)
-    x = VX + 80 * math.cos(theta)
-    y = VY + 80 * math.sin(theta)
-    manifold_parts.append(round_cap(4, 3, (x, y, valve_body_top + 9),
-                                    UP, 0.5))
-
-# 两台竖直电子水泵，底部止口进入歧管，顶部为真实出水孔。
-pump_outlets = {}
-for number, key, pipe_r in ((1, "pump1", PR1), (2, "pump2", PR2)):
-    x, y, z, radius, height = round_data(key)
-    top_z = z + height / 2
-    volute_z = manifold_top + 10
-    manifold_parts.append(ring(15, pipe_r - P["waterWall"], 2,
-                               (x, y, manifold_top - 2)))
-    manifold_parts.append(ring(radius, pipe_r - P["waterWall"], 10,
-                               (x, y, manifold_top)))
-    manifold_parts.append(ring(radius, radius - 8, 42,
-                               (x, y, volute_z)))
-    manifold_parts.append(ring(radius - 5, radius - 16,
-                               top_z - volute_z - 52,
-                               (x, y, volute_z + 42)))
-    manifold_parts.append(ring(radius - 3, pipe_r + SA + 0.05, 10,
-                               (x, y, top_z - 10)))
-    manifold_parts.append(ring(34, 22, 17,
-                               (x, y, volute_z + 12)))
-    for j in range(8):
-        theta = j * 45
-        rib = block(13, 5, 17, (40.5, 0, volute_z + 20.5))
-        manifold_parts.append(rot(rib, UP, theta).translate((x, y, 0)))
-    for j in range(10):
-        theta = j * 36
-        rib = block(4, 6, 33,
-                    (radius - 3, 0, volute_z + 59))
-        manifold_parts.append(rot(rib, UP, theta).translate((x, y, 0)))
-    pump_outlets[number] = (x, y, top_z)
-
-manifold_assembly = compound(manifold_parts)
-
-# 四、板式换热器：交替流体层、四根穿板汇流孔和隔离套环。
-chiller_parts = []
-chiller_bottom = CZ - CH / 2
-chiller_top = CZ + CH / 2
-water_a = (811, 445, chiller_top)
-water_b = (811, 534, chiller_top)
-ref_a = (966, 534, chiller_top)
-ref_b = (966, 445, chiller_top)
-chiller_ports = [(water_a, PR1), (water_b, PR1),
-                 (ref_a, PR3), (ref_b, PR3)]
-plate_t = P["plateThickness"]
-end_t = P["plateEndThickness"]
-plate_n = int(P["plateCount"])
-fluid_gap = (CH - 2 * end_t - plate_n * plate_t) / (plate_n + 1)
-assert fluid_gap > 1
-
-bottom_end = rounded(CL, CW, end_t,
-                     (CX, CY, chiller_bottom + end_t / 2), 6)
-bottom_end = soft_chamfer(bottom_end, "<Z", 0.7)
-top_end = rounded(CL, CW, end_t,
-                  (CX, CY, chiller_top - end_t / 2), 6)
-top_end = soft_chamfer(top_end, ">Z", 0.7)
-top_end_tools = [
-    socket_tool(point, UP, radius, end_t + 1)
-    for point, radius in chiller_ports
-]
-for sx in (-1, 1):
-    for sy in (-1, 1):
-        top_end_tools.append(cyl(
-            2.75, end_t + 2,
-            (CX + sx * (CL / 2 - 12),
-             CY + sy * (CW / 2 - 12),
-             chiller_top - end_t - 1)
-        ))
-top_end = cuts(top_end, top_end_tools)
-chiller_parts.extend([bottom_end.val(), top_end.val()])
-middle_plate = rounded(CL - 2, CW - 2, plate_t,
-                       (CX, CY, plate_t / 2), 5)
-middle_plate = cuts(middle_plate, [
-    cyl(radius - (P["waterWall"] if radius == PR1 else P["refrigerantWall"]),
-        plate_t + 2, (point[0], point[1], -1))
-    for point, radius in chiller_ports
+# 九通阀的两组底部阀腔及九个可拆卸检修接管。
+vx = P["valveX"]
+vz = P["valveZ"]
+vr = P["valveR"]
+valve_floor = vz - P["valveH"] / 2
+valve_body = spindle([
+    (0, mod_top), (94, mod_top), (94, valve_floor),
+    (vr - 1, valve_floor), (vr, valve_floor + 1),
+    (vr, 486), (120, 486), (120, 499),
+    (119, 500), (88, 500), (88, 525.5), (0, 525.5)
+], (vx, 0, 0))
+valve_tools = []
+for s in (-1, 1):
+    valve_tools.append(rounded(106, 56, 101, (vx, s * 46, 430), 6))
+port_locations = []
+for i in range(int(P["valvePorts"])):
+    a = 2 * math.pi * i / P["valvePorts"]
+    xx = vx + P["valvePortPitch"] * math.sin(a)
+    yy = -P["valvePortPitch"] * math.cos(a)
+    port_locations.append((xx, yy))
+    valve_tools.append(spindle([(0, 489), (7, 489), (7, 496),
+                                (10.1, 496), (10.1, 501), (0, 501)],
+                               (xx, yy, 0)))
+valve_body = valve_body.cut(compound(valve_tools))
+vc_top = vz + P["valveCapOffset"] + P["valveCapH"] / 2
+vcr = P["valveCapR"]
+valve_cap = spindle([
+    (0, 525.5), (vcr - 1, 525.5), (vcr, 526.5),
+    (vcr, vc_top - 4), (vcr - 4, vc_top),
+    (58, vc_top), (58, vc_top - 2), (0, vc_top - 2)
+], (vx, 0, 0))
+valve_group = compound([valve_body, valve_cap])
+plug_height = P["valvePortH"]
+plug_r = P["valvePortR"]
+plug = turned([
+    (7, -4), (10, -4), (10, 0), (plug_r - 1, 0),
+    (plug_r, 1), (plug_r, 12), (12, 12),
+    (12, plug_height - 5), (plug_r, plug_height - 5),
+    (plug_r, plug_height - 1), (plug_r - 1, plug_height),
+    (0, plug_height), (0, plug_height - 7), (7, plug_height - 7)
 ])
-gasket_frame = frame(CL - 5, CW - 5, fluid_gap,
-                     P["plateFrame"], (CX, CY, fluid_gap / 2), 4)
-for i in range(plate_n + 1):
-    z0 = chiller_bottom + end_t + i * (fluid_gap + plate_t)
-    chiller_parts.append(gasket_frame.val().translate((0, 0, z0)))
-    isolated = chiller_ports[2:] if i % 2 == 0 else chiller_ports[:2]
-    for point, radius in isolated:
-        inside_r = radius - (
-            P["waterWall"] if radius == PR1 else P["refrigerantWall"]
-        )
-        chiller_parts.append(ring(inside_r + 3.2, inside_r, fluid_gap,
-                                  (point[0], point[1], z0)))
-    if i < plate_n:
-        chiller_parts.append(middle_plate.val().translate(
-            (0, 0, z0 + fluid_gap)
-        ))
-chiller_assembly = compound(chiller_parts)
+valve_plugs = compound([plug.translate((x, y, 500)) for x, y in port_locations])
 
-# 五、换热芯体模板：带通孔的双侧集流箱、空心扁管和简化散热片。
-def exchanger_core(center, thickness, width, height, header_w,
-                   count, fin_count, connections, tube_wall=1.1):
-    x0, y0, z0 = center
-    result_items = []
-    span = width - 2 * header_w
-    pitch = (height - 30) / count
-    tube_h = min(8.5, pitch * 0.48)
-    tube_w = thickness - 14
-    assert tube_h > 2 * tube_wall and tube_w > 2 * tube_wall
-    header = rounded(thickness, header_w, height, (0, 0, 0), 5)
-    header_inside = rounded(thickness - 12, header_w - 12,
-                            height - 12, (0, 0, 0), 3)
-    header = header.cut(header_inside)
-    offsets = [(i - (count - 1) / 2) * pitch for i in range(count)]
-    for sign in (-1, 1):
-        cy = y0 + sign * (width / 2 - header_w / 2)
-        tank = header.translate((x0, cy, z0))
-        slot_tools = [
-            block(tube_w - 2 * tube_wall, 9,
-                  tube_h - 2 * tube_wall,
-                  (x0, cy - sign * (header_w / 2 - 3), z0 + dz))
-            for dz in offsets
-        ]
-        point, direction, pipe_radius = connections[sign]
-        slot_tools.append(socket_tool(point, direction, pipe_radius, 8))
-        tank = cuts(tank, slot_tools)
-        result_items.append(tank.val())
-    tube = (cq.Workplane("XY").rect(tube_w, tube_h)
-            .rect(tube_w - 2 * tube_wall, tube_h - 2 * tube_wall)
-            .extrude(span, combine=False).val())
-    tube = orient(tube, YP)
-    for dz in offsets:
-        result_items.append(tube.translate((x0, y0 - span / 2, z0 + dz)))
-    fin_height = height - 18
-    fin_x = x0 + tube_w / 2 + 0.45
-    fin_step = span / (fin_count + 1)
-    for i in range(fin_count):
-        y = y0 - span / 2 + (i + 1) * fin_step
-        result_items.append(block(0.9, 1.3, fin_height, (fin_x, y, z0)))
-    for sign in (-1, 1):
-        result_items.append(block(
-            thickness - 4, span, 6,
-            (x0, y0, z0 + sign * (height / 2 - 3))
-        ))
-    return result_items
-
-front_parts = []
-RX, RY, RZ, RT, RW, RH = box_data("ltr")
-FX, FY, FZ, FT, FW, FH = box_data("condenser")
-rad_in = (RX, RY - RW / 2, RZ - 90)
-rad_out = (RX, RY + RW / 2, RZ + 75)
-cond_hot = (FX, FY - FW / 2, 731)
-cond_liquid = (FX, FY + FW / 2, 646)
-
-front_parts.extend(exchanger_core(
-    (RX, RY, RZ), RT, RW, RH, P["frontHeaderWidth"],
-    int(P["radiatorTubes"]), int(P["frontFinCount"]),
-    {-1: (rad_in, YM, PR2), 1: (rad_out, YP, PR2)}
-))
-front_parts.extend(exchanger_core(
-    (FX, FY, FZ), FT, FW, FH, P["frontHeaderWidth"],
-    int(P["condenserTubes"]), int(P["frontFinCount"]),
-    {-1: (cond_hot, YM, PR3), 1: (cond_liquid, YP, PR3)}, 0.95
-))
-
-# 双风扇及后框，叶片采用实体扫掠轮廓，保留叶间空隙。
-fan_r = P["fanRadius"]
-fan_back = RX - RT / 2
-fan_cy = [RY - P["fanPitch"] / 2, RY + P["fanPitch"] / 2]
-fan_frame = (cq.Workplane("XY").box(10, RW - 12, RH - 8)
-             .edges("|X").fillet(5)
-             .translate((fan_back - 5, RY, RZ)))
-fan_frame = cuts(fan_frame, [
-    cyl(fan_r - 9, 12, (fan_back - 11, y, RZ), XP) for y in fan_cy
-])
-front_parts.append(fan_frame.val())
-fan_x = fan_back - P["fanDepth"]
-blade = (cq.Workplane("YZ")
-         .polyline([(37, -10), (100, -21), (179, 0),
-                    (204, 36), (183, 63), (115, 44), (39, 12)])
-         .close().extrude(7).edges("|X").fillet(5))
-blade = blade.cut(cyl(48, 9, (-1, 0, 0), XP))
-blade_shape = blade.val()
-for y in fan_cy:
-    front_parts.append(ring(fan_r, fan_r - 9,
-                            P["fanDepth"] - 10, (fan_x, y, RZ), XP))
-    front_parts.append(block(8, 2 * fan_r, 18,
-                             (fan_x - 4, y, RZ)))
-    front_parts.append(round_cap(48, 43, (fan_x, y, RZ), XP, 0.8))
-    for j in range(int(P["fanBladeCount"])):
-        blade_angle = j * 360 / int(P["fanBladeCount"])
-        blade_item = rot(blade_shape, XP, blade_angle)
-        front_parts.append(blade_item.translate((fan_x + 17, y, RZ)))
-    front_parts.append(round_cap(26, 5, (fan_x - 8, y, RZ), XM, 0.6))
-
-# 换热器安装连接桥，端部设置安装通孔。
-bridge_l = FX - FT / 2 - (RX + RT / 2)
-bridge = rounded(bridge_l, 30, 14, (0, 0, 0), 3)
-bridge = bridge.faces(">Z").workplane().hole(6.6)
-for sy in (-1, 1):
-    for sz in (-1, 1):
-        front_parts.append(bridge.val().translate((
-            RX + RT / 2 + bridge_l / 2,
-            sy * (RW / 2 - 20), RZ + sz * 190
-        )))
-front_assembly = compound(front_parts)
-
-# 六、座舱空气侧总成：暖风芯体与蒸发器并排布置。
-hvac_parts = []
-core_thickness = (HL - 8) / 2
-heater_x = HX - HL / 2 + core_thickness / 2
-evap_x = HX + HL / 2 - core_thickness / 2
-hvac_header = P["hvacHeaderWidth"]
-hvac_y_lo = HY - HW / 2 + hvac_header / 2
-hvac_y_hi = HY + HW / 2 - hvac_header / 2
-heater_in = (HX - HL / 2, hvac_y_hi, 785)
-heater_out = (HX - HL / 2, hvac_y_lo, 785)
-evap_in = (HX + HL / 2, hvac_y_hi, 770)
-evap_out = (HX + HL / 2, hvac_y_lo, 770)
-hvac_parts.extend(exchanger_core(
-    (heater_x, HY, HZ), core_thickness, HW, HH, hvac_header,
-    int(P["hvacTubes"]), int(P["hvacFinCount"]),
-    {-1: (heater_out, XM, PR1), 1: (heater_in, XM, PR1)}
-))
-hvac_parts.extend(exchanger_core(
-    (evap_x, HY, HZ), core_thickness, HW, HH, hvac_header,
-    int(P["hvacTubes"]), int(P["hvacFinCount"]),
-    {-1: (evap_out, XP, PR3), 1: (evap_in, XP, PR3)}
-))
-for sy in (-1, 1):
-    for sz in (-1, 1):
-        hvac_parts.append(block(
-            8, 48, 16,
-            (HX, HY + sy * (HW / 2 - 30), HZ + sz * (HH / 2 - 12))
-        ))
-hvac_assembly = compound(hvac_parts)
-
-# 七、电加热器：水套空腔、发热片、端口和盖面减重槽。
-ptc_parts = []
-ptc_in = (893, PY + PW / 2, PZ)
-ptc_out = (PX + PL / 2, -555, PZ)
-ptc_body = rounded(PL, PW, PH, (PX, PY, PZ), 6)
-ptc_body = soft_chamfer(ptc_body, ">Z", 0.8)
-ptc_cavity = rounded(PL - 14, PW - 14, PH - 16, (PX, PY, PZ), 4)
-ptc_body = ptc_body.cut(ptc_cavity)
-ptc_tools = [
-    socket_tool(ptc_in, YP, PR1, 9),
-    socket_tool(ptc_out, XP, PR1, 9),
-    block(74, 32, 1.3, (PX, PY, PZ + PH / 2 + 0.35))
-]
-for sy in (-1, 1):
-    y = PY + sy * 52
-    ptc_tools.append(slot_tool((PX - 72, y), (PX + 72, y),
-                               11, PZ + PH / 2 - 1.5, 2.5))
-for sx in (-1, 1):
-    for sy in (-1, 1):
-        ptc_tools.append(cyl(
-            2.75, 9,
-            (PX + sx * (PL / 2 - 15), PY + sy * (PW / 2 - 15),
-             PZ + PH / 2 - 8)
-        ))
-ptc_body = cuts(ptc_body, ptc_tools)
-ptc_parts.append(ptc_body.val())
-for i in range(7):
-    x = PX - 78 + 26 * i
-    ptc_parts.append(block(5, PW - 48, PH - 16, (x, PY, PZ)))
-ptc_assembly = compound(ptc_parts)
-
-# 八、电动压缩机和两只电子膨胀阀。
-compressor_parts = []
-KX, KY, KZ, KR, KH = round_data("compressor")
-compressor_bottom = KZ - KH / 2
-compressor_top = KZ + KH / 2
-compressor_high = (KX + 56, KY, compressor_top)
-compressor_low = (KX - 56, KY, compressor_top)
-compressor_parts.append(round_cap(KR, 16, (KX, KY, compressor_bottom),
-                                  UP, 0.8))
-compressor_parts.append(ring(KR, KR - 9, KH - 36,
-                             (KX, KY, compressor_bottom + 16)))
-compressor_parts.append(ring(73, 42, KH - 76,
-                             (KX, KY, compressor_bottom + 26)))
-compressor_parts.append(cyl(37, KH - 64,
-                            (KX, KY, compressor_bottom + 20)))
-compressor_lid = (cq.Workplane("XY").circle(KR).extrude(20)
-                  .translate((KX, KY, compressor_top - 20)))
-compressor_lid = end_chamfer(compressor_lid, ">Z", 0.8)
-compressor_tools = [
-    socket_tool(compressor_high, UP, PR3, 21),
-    socket_tool(compressor_low, UP, PR3, 21)
-]
-for i in range(6):
-    theta = math.radians(i * 60 + 30)
-    compressor_tools.append(cyl(
-        3.3, 22,
-        (KX + 90 * math.cos(theta),
-         KY + 90 * math.sin(theta), compressor_top - 21)
-    ))
-compressor_tools.append(block(48, 25, 1.3,
-                              (KX, KY, compressor_top + 0.35)))
-compressor_lid = cuts(compressor_lid, compressor_tools)
-compressor_parts.append(compressor_lid.val())
-for i in range(12):
-    fin = block(5, 7, 125, (KR + 2.5, 0, KZ - 12))
-    compressor_parts.append(rot(fin, UP, i * 30).translate((KX, KY, 0)))
-compressor_assembly = compound(compressor_parts)
-
-exv_parts = []
-exv_ports = {}
-for index, key in ((1, "exv1"), (2, "exv2")):
-    x, y, z, radius, height = round_data(key)
-    low = z - height / 2
-    high = z + height / 2
-    valve_len = 2 * radius
-    valve_block = rounded(valve_len, 54, 36, (x, y, z), 5)
-    valve_block = soft_chamfer(valve_block, ">Z", 0.6)
-    valve_block = valve_block.cut(
-        cyl(PR3 + SA + 0.05, valve_len + 2,
-            (x - radius - 1, y, z), XP)
-    )
-    exv_parts.append(valve_block.val())
-    exv_parts.append(round_cap(24, 12, (x, y, z - 18), DOWN, 0.7))
-    exv_parts.append(round_cap(19, z - 30 - low,
-                               (x, y, z - 30), DOWN, 0.6))
-    exv_parts.append(ring(30, 13, high - z - 24,
-                          (x, y, z + 18)))
-    exv_parts.append(round_cap(30, 6, (x, y, high - 6), UP, 0.7))
-    exv_parts.append(cyl(12, high - z - 24,
-                         (x, y, z + 18)))
-    exv_parts.append(block(22, 12, 19, (x, y - 36, z + 31)))
-    exv_ports[index] = {
-        "inlet": (x + radius, y, z),
-        "outlet": (x - radius, y, z)
-    }
-exv_assembly = compound(exv_parts)
-
-# 九、空心管路。直管与圆环弯头按照精确相切端面布置。
-PIPE_SPECS = {
-    "battery": (PR1, P["waterWall"], P["waterBend"]),
-    "drive": (PR2, P["waterWall"], P["waterBend"]),
-    "refrigerant": (PR3, P["refrigerantWall"], P["refrigerantBend"])
-}
-pipe_groups = {"battery": [], "drive": [], "refrigerant": []}
-FLOW_PATHS = []
-
-@functools.lru_cache(maxsize=None)
-def straight_template(radius, wall, length):
-    return (cq.Workplane("XY").circle(radius).circle(radius - wall)
-            .extrude(length, combine=False).val())
-
-@functools.lru_cache(maxsize=None)
-def elbow_template(radius, wall, bend):
-    return (cq.Workplane("XZ")
-            .pushPoints([(bend, 0)]).circle(radius)
-            .pushPoints([(bend, 0)]).circle(radius - wall)
-            .revolve(90, (0, 0), (0, 1), combine=False).val())
-
-# 冷媒专用封闭环形截面弯头。
-# 局部工作平面原点位于截面圆心，旋转轴位于弯曲中心。
-@functools.lru_cache(maxsize=None)
-def refrigerant_elbow_template(radius, wall, bend):
-    inner = radius - wall
-    assert bend > radius > inner > 0
-    profile = (cq.Workplane("XZ", origin=(bend, 0, 0))
-               .circle(radius)
-               .circle(inner))
-    return profile.revolve(
-        90, (-bend, 0), (-bend, 1), combine=False
-    ).val()
-
-@functools.lru_cache(maxsize=None)
-def fitting_template(radius, wall):
-    insert = P["fittingInsert"]
-    length = P["fittingLength"]
-    inside = radius - wall
-    profile = [
-        (inside, -insert),
-        (radius + SA - 0.6, -insert),
-        (radius + SA, -insert + 0.6),
-        (radius + SA, 0),
-        (radius + 4.0, 0),
-        (radius + 4.0, 3.4),
-        (radius + 3.4, 4.0),
-        (radius + 1.5, 4.0),
-        (radius + 1.5, 7.0),
-        (radius + 2.4, 7.0),
-        (radius + 2.4, 9.4),
-        (radius + 1.8, 10.0),
-        (radius + 1.8, length - 0.6),
-        (radius + 1.2, length),
-        (inside, length)
-    ]
-    return radial_profile(profile)
-
-def bend_orientation(s, u, v):
-    if abs(u[2]) < 0.5:
-        angle = math.degrees(math.atan2(u[1], u[0]))
-        if abs(v[2]) > 0.5:
-            twist = 90 * v[2]
-        else:
-            twist = 0 if u[0] * v[1] - u[1] * v[0] > 0 else 180
-        return rot(rot(s, XP, twist), UP, angle)
-    s = rot(s, YP, -90 * u[2])
-    return rot(s, UP, math.degrees(math.atan2(v[1], v[0])) - 90)
-
-# 冷媒管路按连续管段分组，后续仅在各自相接的环形端面进行合并。
-REFRIGERANT_RUNS = {}
-REFRIGERANT_TEES = []
-
-def line_route(name, circuit, tag, points, fitting_start=True, fitting_end=True):
-    radius, wall, bend = PIPE_SPECS[circuit]
-    original = [tuple(float(v) for v in p) for p in points]
-    stations = list(original)
-    directions = [unit(sub(stations[i + 1], stations[i]))
-                  for i in range(len(stations) - 1)]
-    for direction in directions:
-        assert sum(abs(v) > 0.00001 for v in direction) == 1
-    for i in range(len(directions) - 1):
-        assert abs(dot(directions[i], directions[i + 1])) < 0.00001
-
-    is_ref = circuit == "refrigerant"
-    destination = [] if is_ref else pipe_groups[circuit]
-    end_fitting = None
-
-    if fitting_start:
-        direction = directions[0]
-        destination.append(orient(fitting_template(radius, wall), direction)
-                           .translate(stations[0]))
-        stations[0] = add(stations[0], mul(direction, P["fittingLength"]))
-    if fitting_end:
-        direction = mul(directions[-1], -1)
-        end_fitting = orient(fitting_template(radius, wall), direction)
-        end_fitting = end_fitting.translate(stations[-1])
-        if not is_ref:
-            destination.append(end_fitting)
-        stations[-1] = add(stations[-1], mul(direction, P["fittingLength"]))
-
-    movements = []
-    total = 0.0
-    cursor = stations[0]
-    for i, direction in enumerate(directions):
-        target = stations[i + 1]
-        has_corner = i < len(directions) - 1
-        finish = sub(target, mul(direction, bend)) if has_corner else target
-        length = dot(sub(finish, cursor), direction)
-        assert length > 0.001, name
-        straight = straight_template(radius, wall, round(length, 6))
-        destination.append(orient(straight, direction).translate(cursor))
-        movements.append(("line", cursor, direction, length))
-        total += length
-        if has_corner:
-            next_dir = directions[i + 1]
-            center = add(finish, mul(next_dir, bend))
-            u = mul(next_dir, -1)
-            v = direction
-            if is_ref:
-                elbow_source = refrigerant_elbow_template(radius, wall, bend)
+# 板式冷却器：交替板腔、四根贯穿集管与层间密封垫。
+cx = P["chillerX"]
+cy = P["chillerY"]
+ct = P["chillerT"]
+cn = int(P["chillerCount"])
+cpitch = P["chillerPitch"]
+cz0 = P["chillerZ"] + P["chillerOffset"]
+cbot = cz0 - ct / 2
+ctop = cz0 + (cn - 1) * cpitch + ct / 2
+cpx = P["chillerPortX"]
+cpy = P["chillerPortY"]
+plate_blank = rounded(P["chillerL"], P["chillerW"], ct, O, 5, 0.5)
+cool_plate = plate_blank.cut(rounded(120, 136, 6, (-20, 0, 0), 6))
+ref_plate = cool_plate.rotate(O, Z, 180)
+plate_templates = {}
+for variant in ("bottom", "cool", "ref", "top"):
+    b = cool_plate if variant in ("bottom", "cool") else ref_plate
+    cutters = []
+    for sx in (-1, 1):
+        for sy in (-1, 1):
+            px, py = sx * cpx, sy * cpy
+            rad = CI if sx < 0 else RI
+            if variant == "bottom" and sx < 0:
+                cutters.append(socket((px, py, -ct / 2), neg(Z), CW, ct + 1))
+            elif variant == "top" and sx > 0:
+                cutters.append(socket((px, py, ct / 2), Z, RF, ct + 1))
+            elif variant == "bottom" and sx > 0:
+                cutters.append(cylinder(rad, ct - 3, (px, py, -ct / 2 + 4)))
+            elif variant == "top" and sx < 0:
+                cutters.append(cylinder(rad, ct - 3, (px, py, -ct / 2 - 1)))
             else:
-                elbow_source = elbow_template(radius, wall, bend)
-            elbow = bend_orientation(elbow_source, u, v)
-            destination.append(elbow.translate(center))
-            arc_length = math.pi * bend / 2
-            movements.append(("arc", center, u, v, bend, arc_length))
-            total += arc_length
-            cursor = add(target, mul(next_dir, bend))
-
-    if is_ref:
-        if end_fitting is not None:
-            destination.append(end_fitting)
-        REFRIGERANT_RUNS[name] = destination
-
-    FLOW_PATHS.append({
-        "name": name,
-        "circuit": circuit,
-        "tag": tag,
-        "points": original,
-        "segments": movements,
-        "length": total,
-        "innerRadius": radius - wall
-    })
-
-@functools.lru_cache(maxsize=None)
-def tee_template(radius, wall, sideways):
-    h = P["teeHalf"]
-    branch = XM if sideways else UP
-    main = cq.Workplane("XY").newObject([
-        cyl(radius, 2 * h, (0, -h, 0), YP)
-    ])
-    main = main.union(cyl(radius, h, ZERO, branch))
-    main = main.cut(cyl(radius - wall, 2 * h + 2, (0, -h - 1, 0), YP))
-    main = main.cut(cyl(radius - wall, h + 1, ZERO, branch))
-    return main.val()
-
-# 冷媒三通：主管采用旋转生成的局部扩径厚壁套筒。
-# 主管内径在分支处略微扩大，使支孔和主孔在非相切位置贯通。
-# 支管根部完全埋入主管实体壁厚内，不产生共面薄片或零厚度连接。
-@functools.lru_cache(maxsize=None)
-def refrigerant_tee_template(radius, wall):
-    h = P["teeHalf"]
-    ri = radius - wall
-    chamber_r = ri + P["refTeeBoreStep"]
-    barrel_r = P["refTeeBarrelR"]
-    shoulder = h - P["refTeeNeck"]
-    bore_shoulder = shoulder - 2.0
-    chamfer = P["refTeeChamfer"]
-    root = chamber_r + 0.5
-
-    assert ri > 0
-    assert chamber_r > ri
-    assert barrel_r > radius
-    assert bore_shoulder - chamfer > radius
-    assert math.hypot(root, radius) < barrel_r
-    assert h > shoulder > bore_shoulder > 0
-
-    main_profile = [
-        (ri, -h),
-        (radius, -h),
-        (radius, -shoulder),
-        (barrel_r - chamfer, -shoulder),
-        (barrel_r, -shoulder + chamfer),
-        (barrel_r, shoulder - chamfer),
-        (barrel_r - chamfer, shoulder),
-        (radius, shoulder),
-        (radius, h),
-        (ri, h),
-        (ri, bore_shoulder),
-        (chamber_r, bore_shoulder - chamfer),
-        (chamber_r, -bore_shoulder + chamfer),
-        (ri, -bore_shoulder)
-    ]
-    barrel = orient(radial_profile(main_profile), YP)
-    body = cq.Workplane("XY").newObject([barrel])
-    branch = cyl(radius, h - root, (-h, 0, 0), XP)
-    body = body.union(branch, clean=False)
-    side_bore = cyl(ri, h + 1, (-h - 1, 0, 0), XP)
-    body = body.cut(side_bore, clean=False)
-    return body.val()
-
-def tee(circuit, center, sideways=False):
-    radius, wall, bend = PIPE_SPECS[circuit]
-    if circuit == "refrigerant":
-        assert sideways
-        tee_body = refrigerant_tee_template(radius, wall).translate(center)
-        REFRIGERANT_TEES.append(tee_body)
-    else:
-        pipe_groups[circuit].append(
-            tee_template(radius, wall, sideways).translate(center)
-        )
-    h = P["teeHalf"]
-    return (add(center, (0, -h, 0)),
-            add(center, (0, h, 0)),
-            add(center, (-h, 0, 0) if sideways else (0, 0, h)))
-
-def manifold_point(n):
-    x, y = manifold_ports[n]
-    return (x, y, manifold_top)
-
-# 电池水路：泵一—加热器—电池冷板—九通阀。
-line_route("电池泵至加热器", "battery", "battery", [
-    pump_outlets[1],
-    (p1x, p1y, PZ),
-    ptc_in
-])
-line_route("加热器至冷板", "battery", "battery", [
-    ptc_out,
-    (1070, -555, PZ),
-    (1070, -555, plate_channel_z),
-    battery_inlet
-])
-line_route("冷板回流", "battery", "battery", [
-    battery_return,
-    (1040, d, plate_channel_z),
-    (1040, -360, plate_channel_z),
-    (1040, -360, 466),
-    (759, -360, 466),
-    (759, -260, 466),
-    manifold_point(2)
-])
-
-# 板换水路：直接回流与暖风芯体支路通过三通共用出水口。
-water_tee_minus, water_tee_plus, water_tee_up = tee(
-    "battery", (700, 350, 624)
-)
-line_route("板换供水", "battery", "chillerWater", [
-    manifold_point(3),
-    (811, 288, 610),
-    (811, 445, 610),
-    water_a
-])
-line_route("板换出水", "battery", "chillerWater", [
-    water_b,
-    (811, 534, 624),
-    (700, 534, 624),
-    water_tee_plus
-], True, False)
-line_route("板换直接回流", "battery", "directReturn", [
-    water_tee_minus,
-    (700, 222, 624),
-    manifold_point(4)
-], False, True)
-line_route("暖风芯体供水", "battery", "heaterCore", [
-    water_tee_up,
-    (700, 350, 785),
-    (700, hvac_y_hi, 785),
-    heater_in
-], False, True)
-line_route("暖风芯体回流", "battery", "heaterCore", [
-    heater_out,
-    (699, hvac_y_lo, 785),
-    (699, -123, 785),
-    manifold_point(9)
-])
-
-# 电驱水路：泵二—油冷器—九通阀—低温散热器。
-line_route("电驱泵至油冷器", "drive", "drive", [
-    pump_outlets[2],
-    (p2x, p2y, 562),
-    (1180, p2y, 562),
-    (1180, 65, 562),
-    drive_inlet
-])
-line_route("油冷器回流", "drive", "drive", [
-    drive_outlet,
-    (1180, -103, 535),
-    (957, -103, 535),
-    manifold_point(6)
-])
-line_route("散热器供水", "drive", "radiator", [
-    manifold_point(7),
-    (957, 0, 599),
-    (1650, 0, 599),
-    (1650, -675, 599),
-    (1650, -675, RZ - 90),
-    (RX, -675, RZ - 90),
-    rad_in
-])
-line_route("散热器回流", "drive", "radiator", [
-    rad_out,
-    (RX, 675, RZ + 75),
-    (1750, 675, RZ + 75),
-    (1750, 675, 599),
-    (1750, 103, 599),
-    (957, 103, 599),
-    manifold_point(8)
-])
-
-# 冷媒水力拓扑：压缩机内置等效换向机构，冬季公共干线反向。
-liquid_minus, liquid_plus, liquid_branch = tee(
-    "refrigerant", (1355, 534, 646), True
-)
-suction_minus, suction_plus, suction_branch = tee(
-    "refrigerant", (1494, 330, 830), True
-)
-line_route("压缩机至前端换热器", "refrigerant", "refCommon", [
-    compressor_high,
-    (KX + 56, KY, 731),
-    (1810, KY, 731),
-    (1810, -746, 731),
-    (FX, -746, 731),
-    cond_hot
-])
-line_route("前端换热器液管", "refrigerant", "refCommon", [
-    cond_liquid,
-    (FX, 746, 646),
-    (1355, 746, 646),
-    liquid_plus
-], True, False)
-line_route("座舱阀供液", "refrigerant", "refCabin", [
-    liquid_minus,
-    (1355, 387, 646),
-    (1355, 387, 770),
-    (1355, 260, 770),
-    exv_ports[1]["inlet"]
-], False, True)
-line_route("座舱阀至蒸发器", "refrigerant", "refCabin", [
-    exv_ports[1]["outlet"],
-    (1162, 260, 770),
-    (1162, hvac_y_hi, 770),
-    evap_in
-])
-line_route("蒸发器回气", "refrigerant", "refCabin", [
-    evap_out,
-    (1494, hvac_y_lo, 770),
-    (1494, hvac_y_lo, 830),
-    suction_minus
-], True, False)
-line_route("板换阀供液", "refrigerant", "refChiller", [
-    liquid_branch,
-    exv_ports[2]["inlet"]
-], False, True)
-line_route("板换阀至板换", "refrigerant", "refChiller", [
-    exv_ports[2]["outlet"],
-    (966, 534, 646),
-    ref_a
-])
-line_route("板换回气", "refrigerant", "refChiller", [
-    ref_b,
-    (966, 445, 830),
-    (1410, 445, 830),
-    (1410, 330, 830),
-    suction_branch
-], True, False)
-line_route("压缩机公共回气", "refrigerant", "refCommon", [
-    suction_plus,
-    (1494, KY, 830),
-    compressor_low
-], False, True)
-
-# 仅对冷媒管路执行分组批量融合。
-# 五组实际互相独立的管件分别形成连续实体，保留所有真实内孔。
-def join_refrigerant_sections(sections):
-    assert len(sections) > 0
-    if len(sections) == 1:
-        return sections[0]
-    first = cq.Workplane("XY").newObject([sections[0]])
-    others = cq.Workplane("XY").newObject(sections[1:])
-    return first.union(others, clean=False).val()
-
-ref_high_line = join_refrigerant_sections(
-    REFRIGERANT_RUNS["压缩机至前端换热器"]
-)
-
-ref_liquid_sections = [REFRIGERANT_TEES[0]]
-for route_name in ("前端换热器液管", "座舱阀供液", "板换阀供液"):
-    ref_liquid_sections.extend(REFRIGERANT_RUNS[route_name])
-ref_liquid_network = join_refrigerant_sections(ref_liquid_sections)
-
-ref_cabin_line = join_refrigerant_sections(
-    REFRIGERANT_RUNS["座舱阀至蒸发器"]
-)
-
-ref_chiller_line = join_refrigerant_sections(
-    REFRIGERANT_RUNS["板换阀至板换"]
-)
-
-ref_suction_sections = [REFRIGERANT_TEES[1]]
-for route_name in ("蒸发器回气", "板换回气", "压缩机公共回气"):
-    ref_suction_sections.extend(REFRIGERANT_RUNS[route_name])
-ref_suction_network = join_refrigerant_sections(ref_suction_sections)
-
-pipe_groups["refrigerant"] = [
-    ref_high_line,
-    ref_liquid_network,
-    ref_cabin_line,
-    ref_chiller_line,
-    ref_suction_network
-]
-
-battery_pipes = compound(pipe_groups["battery"])
-drive_pipes = compound(pipe_groups["drive"])
-refrigerant_pipes = compound(pipe_groups["refrigerant"])
-
-# 十、装配树与材质。各子装配复用上文的实体，不重复构造。
-PARTS = {
-    "01电池包与冷板": battery_assembly,
-    "02前电驱与油冷器": drive_assembly,
-    "03至06集成泵阀": manifold_assembly,
-    "07板式换热器": chiller_assembly,
-    "08至09前端总成": front_assembly,
-    "10电动压缩机": compressor_assembly,
-    "11至12膨胀阀": exv_assembly,
-    "13座舱空调": hvac_assembly,
-    "14电加热器": ptc_assembly,
-    "电池冷却液管路": battery_pipes,
-    "电驱冷却液管路": drive_pipes,
-    "冷媒管路": refrigerant_pipes
+                cutters.append(cylinder(rad, ct + 2, (px, py, -ct / 2 - 1)))
+    plate_templates[variant] = b.cut(compound(cutters))
+chiller_plates = []
+chiller_seals = []
+seal_gap = cpitch - ct
+seal_templates = {
+    -1: ring(13, CI, seal_gap, O),
+    1: ring(10, RI, seal_gap, O)
 }
+for i in range(cn):
+    variant = "cool" if i % 2 == 0 else "ref"
+    if i == 0:
+        variant = "bottom"
+    if i == cn - 1:
+        variant = "top"
+    zc = cz0 + i * cpitch
+    chiller_plates.append(plate_templates[variant].translate((cx, cy, zc)))
+    if i < cn - 1:
+        for sx in (-1, 1):
+            for sy in (-1, 1):
+                chiller_seals.append(seal_templates[sx].translate(
+                    (cx + sx * cpx, cy + sy * cpy, zc + ct / 2)))
+chiller = compound(chiller_plates)
+chiller_gaskets = compound(chiller_seals)
+ch_cool_in = (cx - cpx, cy - cpy, cbot)
+ch_cool_out = (cx - cpx, cy + cpy, cbot)
+ch_ref_in = (cx + cpx, cy - cpy, ctop)
+ch_ref_out = (cx + cpx, cy + cpy, ctop)
+
+# 前端双换热器：每组二十根真实中空扁管，左右集流箱独立开槽。
+front_z = P["frontZ"]
+header_y = P["coreWidth"] / 2 - P["headerWidth"] / 2
+tube_end = P["coreWidth"] / 2 - P["headerWidth"]
+header_t = P["coreThickness"]
+header_h = P["coreHeight"]
+header_body = rounded(header_t, P["headerWidth"], header_h,
+                      (0, header_y, 0), 5, 0.7)
+header_cavity = rounded(header_t - 8, P["headerWidth"] - 16,
+                        header_h - 12, (0, header_y, 0), 3)
+header_body = header_body.cut(header_cavity)
+flat_tube = (cq.Workplane("XZ", origin=(0, tube_end, 0))
+             .slot2D(P["flatWidth"], P["flatHeight"])
+             .slot2D(P["flatBoreW"], P["flatBoreH"])
+             .extrude(2 * tube_end).val())
+slot_header = (cq.Workplane("XZ", origin=(0, tube_end + 11, 0))
+               .slot2D(P["flatBoreW"], P["flatBoreH"])
+               .extrude(13).val())
+flat_zs = [P["flatOffset"] + i * P["flatPitch"]
+           for i in range(int(P["flatCount"]))]
+header_slots = [slot_header.translate((0, 0, h)) for h in flat_zs]
+rx = P["radiatorX"]
+fx = P["condenserX"]
+rad_in = (rx - header_t / 2, header_y, 411)
+rad_out = (rx - header_t / 2, -header_y, 837)
+cond_in = (fx, -P["coreWidth"] / 2, 700)
+cond_out = (fx, P["coreWidth"] / 2, 810)
+
+def make_front_core(center_x, coolant):
+    pieces = [flat_tube.translate((center_x, 0, front_z + h)) for h in flat_zs]
+    for s in (-1, 1):
+        if coolant:
+            pos = (0, header_y, (411 if s == 1 else 837) - front_z)
+            local_port = (-header_t / 2, pos[1], pos[2])
+            tool = socket(local_port, neg(X), CW, 13)
+        else:
+            zz = (810 if s == 1 else 700) - front_z
+            tool = socket((0, P["coreWidth"] / 2, zz), Y, RF, 15)
+        b = header_body.cut(compound(header_slots + [tool]))
+        if s < 0:
+            b = b.rotate(O, X, 180)
+            if coolant:
+                b = header_body.cut(compound(header_slots + [
+                    socket((-header_t / 2, header_y, front_z - 837),
+                           neg(X), CW, 13)
+                ])).rotate(O, X, 180)
+            else:
+                b = header_body.cut(compound(header_slots + [
+                    socket((0, P["coreWidth"] / 2, front_z - 700),
+                           Y, RF, 15)
+                ])).rotate(O, X, 180)
+        pieces.append(b.translate((center_x, 0, front_z)))
+    return compound(pieces)
+
+condenser = make_front_core(fx, False)
+radiator = make_front_core(rx, True)
+
+# 双风扇：环形护罩、轮毂、十叶曲边叶片和四根辐条。
+fan_r = P["fanR"]
+fan_half = P["fanThickness"] / 2
+fan_ring = spindle([
+    (196, -fan_half), (fan_r - 2, -fan_half),
+    (fan_r, -fan_half + 2), (fan_r, fan_half - 2),
+    (fan_r - 2, fan_half), (196, fan_half)
+], (P["fanOffsetX"], 0, 0), X)
+hub_r = P["fanHubR"]
+fan_hub = spindle([
+    (0, -20), (hub_r - 2, -20), (hub_r, -18),
+    (hub_r, 21.5), (32, 21.5), (32, 40),
+    (30, 42), (0, 42)
+], (P["fanHubX"], 0, 0), X)
+blade_half = P["fanBladeWidth"] / 2
+blade_radius = P["fanBladeLength"] / 2
+blade = (cq.Workplane("YZ", origin=(P["fanBladeX"] - P["fanBladeT"] / 2, 0, 0))
+         .polyline([(-12, 41), (13, 41), (blade_half, 135),
+                    (17, blade_radius - 2), (-20, blade_radius),
+                    (-blade_half, 145)])
+         .close().extrude(P["fanBladeT"]).edges("|X").fillet(3).val())
+blade = blade.cut(cylinder(hub_r, 28, (-102, 0, 0), X))
+spoke = (cq.Workplane("XZ").polyline([(32, -4), (196, -4),
+          (196, 4), (32, 4)]).close()
+         .revolve(5, (0, 0), (0, 1)).val())
+spoke = orient(spoke, X).translate((P["fanOffsetX"], 0, 0))
+bracket_len = -P["flatWidth"] / 2 - (P["fanOffsetX"] + fan_half)
+bracket_x = P["fanOffsetX"] + fan_half + bracket_len / 2
+bracket = rounded(bracket_len, 10, 36, (bracket_x, 202, 0), 2)
+bracket = bracket.cut(cylinder(3.3, bracket_len + 2,
+                       (bracket_x - bracket_len / 2 - 1, 202, 0), X))
+fan_pieces = [fan_ring, fan_hub]
+for i in range(int(P["fanBladeCount"])):
+    fan_pieces.append(blade.rotate(O, X, 360 * i / P["fanBladeCount"]))
+for i in range(4):
+    fan_pieces.append(spoke.rotate(O, X, 45 + 90 * i))
+fan_pieces.extend([bracket, bracket.rotate(O, X, 180)])
+fan_template = compound(fan_pieces)
+fan_left = fan_template.translate((rx, -P["fanY"], front_z))
+fan_right = fan_template.translate((rx, P["fanY"], front_z))
+
+# 电动压缩机及双级外圆，顶部吸排气口具有真实承插座。
+comp_x = P["compressorX"]
+comp_y = P["compressorY"]
+comp_z = P["compressorZ"]
+cr = P["compressorR"]
+cl = P["compressorL"] / 2
+band_start = -P["compressorBandY"] - P["compressorBandL"] / 2
+band_end = band_start + P["compressorBandL"]
+br = P["compressorBandR"]
+compressor = spindle([
+    (0, -cl), (cr - 3, -cl), (cr, -cl + 3),
+    (cr, band_start), (br - 1, band_start),
+    (br, band_start + 1), (br, band_end - 1),
+    (br - 1, band_end), (cr, band_end),
+    (cr, cl - 2), (cr - 2, cl), (0, cl),
+    (0, cl - 13), (cr - 12, cl - 13),
+    (cr - 12, -cl + 13), (0, -cl + 13)
+], (comp_x, comp_y, comp_z), neg(Y))
+comp_suction = (comp_x, -390, comp_z + cr)
+comp_discharge = (comp_x, -475, comp_z + cr)
+compressor = compressor.cut(compound([
+    socket(comp_suction, Z, RF, 22),
+    socket(comp_discharge, Z, RF, 22)
+]))
+
+# 电子膨胀阀：阀体内的双径节流孔与两端管座。
+er = P["exvR"]
+eh = P["exvH"] / 2
+exv_body = turned([
+    (0, -eh), (er - 2, -eh), (er, -eh + 2),
+    (er, 23), (er - 2, 25), (26, 25),
+    (26, 27), (0, 27)
+])
+exv_passage = spindle([
+    (0, -er - 2), (6.5, -er - 2), (6.5, -er),
+    (6.08, -er + 0.6), (6.08, -er + INS + 0.1),
+    (RI, -er + INS + 0.1), (RI, -4),
+    (1.5, -2), (1.5, 2), (RI, 4),
+    (RI, er - INS - 0.1), (6.08, er - INS - 0.1),
+    (6.08, er - 0.6), (6.5, er), (6.5, er + 2), (0, er + 2)
+], O, X)
+exv_body = exv_body.cut(exv_passage)
+ecap_top = P["exvCapOffset"] + P["exvCapH"] / 2
+ecr = P["exvCapR"]
+exv_cap = turned([
+    (0, 27), (ecr - 2, 27), (ecr, 29),
+    (ecr, ecap_top - 4), (ecr - 4, ecap_top),
+    (28, ecap_top), (28, ecap_top - 2), (0, ecap_top - 2)
+])
+exv_main_pos = (P["exvX"], P["exvMainY"], P["exvMainZ"])
+exv_bat_pos = (P["exvX"], P["exvBatteryY"], P["exvBatteryZ"])
+exv_main = exv_body.translate(exv_main_pos)
+exv_bat = exv_body.translate(exv_bat_pos)
+exv_caps = compound([exv_cap.translate(exv_main_pos), exv_cap.translate(exv_bat_pos)])
+
+# 座舱风道壳体、蒸发器与暖风芯体。
+hx = P["hvacX"]
+hz = P["hvacZ"]
+core_z = hz + P["cabinCoreOffsetZ"]
+core_bottom = core_z - P["cabinCoreH"] / 2
+hvac_bottom = hz - P["hvacH"] / 2
+case_h = core_bottom - hvac_bottom
+hvac_case = rounded(P["hvacL"], P["hvacW"], case_h,
+                    (hx, 0, hvac_bottom + case_h / 2), 6, 0.7)
+air_void = rounded(P["hvacL"] - 36, P["hvacW"] - 36,
+                   case_h - 10, (hx, 0, hvac_bottom + case_h / 2 + 6), 5)
+hvac_case = hvac_case.cut(air_void)
+air_slots = []
+for i in range(5):
+    air_slots.append(
+        cq.Workplane("YZ", origin=(hx - P["hvacL"] / 2 - 1, 0, 0))
+        .slot2D(412, 13).extrude(P["hvacL"] + 2).val()
+        .translate((0, 0, 719 + i * 30))
+    )
+hvac_case = hvac_case.cut(compound(air_slots))
+cabin_core = hollow_rect(P["cabinCoreL"], P["cabinCoreW"],
+                         P["cabinCoreH"], O, 4, 4)
+half_core_y = P["cabinCoreW"] / 2
+core_tools = []
+for s in (-1, 1):
+    core_tools.append(cylinder(RI, 12, (0, s * (half_core_y + 1), 0),
+                               (0, -s, 0)))
+for dx in (-36, -12, 12, 36):
+    core_tools.append(slot_tool(426, 6, 1.4,
+                      (dx, 0, P["cabinCoreH"] / 2 - 1), 90))
+cabin_core = cabin_core.cut(compound(core_tools))
+evaporator = cabin_core.translate((hx - P["cabinCoreOffsetX"], 0, core_z))
+heater_core = cabin_core.translate((hx + P["cabinCoreOffsetX"], 0, core_z))
+tank_center_y = half_core_y + 16
+cabin_tank = hollow_rect(190, 32, 20, (hx, tank_center_y, core_z), 4, 4)
+tank_tools = [socket((hx, half_core_y + 32, core_z), Y, RF, 12)]
+for dx in (-P["cabinCoreOffsetX"], P["cabinCoreOffsetX"]):
+    tank_tools.append(cylinder(RI, 10,
+                      (hx + dx, half_core_y - 1, core_z), Y))
+cabin_tank = cabin_tank.cut(compound(tank_tools))
+cabin_headers = compound([
+    cabin_tank,
+    cabin_tank.rotate((hx, 0, 0), (hx, 0, 1), 180)
+])
+cabin_in = (hx, half_core_y + 32, core_z)
+cabin_out = (hx, -half_core_y - 32, core_z)
+
+# 辅助电加热器：内部热交换腔与底部进出口。
+px = P["ptcX"]
+py = P["ptcY"]
+ptz = P["ptcZ"]
+ptc_bottom = ptz - P["ptcH"] / 2
+ptc_top = ptz + P["ptcH"] / 2
+ptc = hollow_rect(P["ptcL"], P["ptcW"], P["ptcH"], (px, py, ptz), 8, 5)
+ptc_in = (620, py, ptc_bottom)
+ptc_out = (724, py, ptc_bottom)
+ptc_tools = [socket(ptc_in, neg(Z), CW, 15),
+             socket(ptc_out, neg(Z), CW, 15),
+             rounded(94, 40, 0.6, (px, py, ptc_top), 3)]
+for s in (-1, 1):
+    ptc_tools.append(slot_tool(126, 8, 2,
+                     (px, py + s * 53, ptc_top - 1.5)))
+ptc = ptc.cut(compound(ptc_tools))
+
+# 冷媒分配与回气三通，两端承插且三支路内部连通。
+tee_half = 16
+split_center = (P["junctionX"], P["junctionY"], P["junctionZ"])
+merge_center = (ch_ref_out[0], ch_ref_out[1], core_z)
+
+def make_tee(center, axes):
+    block = rounded(2 * tee_half, 2 * tee_half, 2 * tee_half,
+                    center, 3, 0.5)
+    void = rounded(16, 16, 16, center, 3)
+    block = block.cut(void)
+    tools = []
+    for direction in axes:
+        face_pos = add(center, mul(direction, tee_half))
+        tools.append(socket(face_pos, direction, RF, 10))
+    return block.cut(compound(tools))
+
+split_tee = make_tee(split_center, [Y, neg(Y), neg(X)])
+merge_tee = make_tee(merge_center, [X, neg(X), neg(Z)])
+
+# 管路生成器：直管由同心圆拉伸，弯管由环形截面绕弯曲中心旋转。
+# 各段以相切端面接合，不用多边形拟合圆弧，也不逐段布尔合并。
+pipe_cache = {}
+bend_cache = {}
+collar_cache = {}
+fittings = []
+route_lengths = {"battery": 0.0, "drive": 0.0, "ref": 0.0}
+route_bends = {"battery": 0, "drive": 0, "ref": 0}
+
+def pipe_straight(p1, p2, d):
+    direction = sub(p2, p1)
+    l = length(direction)
+    ri = CI if d == CW else RI
+    key = (d, round(l, 8))
+    if key not in pipe_cache:
+        pipe_cache[key] = ring(d / 2, ri, l, O)
+    return orient(pipe_cache[key], direction).translate(p1)
+
+def pipe_bend(start, u, v, r, theta, d):
+    normal = unit(cross(u, v))
+    radial = unit(cross(u, normal))
+    center = sub(start, mul(radial, r))
+    ri = CI if d == CW else RI
+    key = (d, round(r, 8), round(theta, 10))
+    if key not in bend_cache:
+        bend_cache[key] = (
+            cq.Workplane("XZ", origin=(r, 0, 0))
+            .circle(d / 2).circle(ri)
+            .revolve(math.degrees(theta), (-r, 0), (-r, 1)).val()
+        )
+    b = bend_cache[key]
+    az = math.atan2(normal[1], normal[0])
+    inc = math.acos(max(-1.0, min(1.0, normal[2])))
+    basis_x = (math.cos(az) * math.cos(inc),
+               math.sin(az) * math.cos(inc), -math.sin(inc))
+    basis_y = (-math.sin(az), math.cos(az), 0)
+    roll = math.atan2(dot(radial, basis_y), dot(radial, basis_x))
+    if abs(roll) > 1e-10:
+        b = b.rotate(O, Z, math.degrees(roll))
+    if abs(inc) > 1e-10:
+        b = b.rotate(O, Y, math.degrees(inc))
+    if abs(az) > 1e-10:
+        b = b.rotate(O, Z, math.degrees(az))
+    return b.translate(center)
+
+def connector_collar(pos, axis, d):
+    if d not in collar_cache:
+        rr = d / 2
+        h = P["collarLength"]
+        collar_cache[d] = turned([
+            (rr, 0), (rr + 2.4, 0), (rr + 3, 0.6),
+            (rr + 3, 1.8), (rr + 2, 1.8),
+            (rr + 2, h - 0.6), (rr + 1.4, h), (rr, h)
+        ])
+    return orient(collar_cache[d], axis).translate(pos)
+
+def route(points, d, group):
+    pts = []
+    for p in points:
+        p = tuple(float(t) for t in p)
+        if not pts or length(sub(p, pts[-1])) > 1e-7:
+            pts.append(p)
+    reduced = [pts[0]]
+    for i in range(1, len(pts) - 1):
+        a = unit(sub(pts[i], reduced[-1]))
+        b = unit(sub(pts[i + 1], pts[i]))
+        if dot(a, b) < 0.999999999:
+            reduced.append(pts[i])
+    reduced.append(pts[-1])
+    pts = reduced
+    n = len(pts)
+    dirs = [unit(sub(pts[i + 1], pts[i])) for i in range(n - 1)]
+    seg_lengths = [length(sub(pts[i + 1], pts[i])) for i in range(n - 1)]
+    nominal = P["coolantBend"] if d == CW else P["refrigerantBend"]
+    start_pt = sub(pts[0], mul(dirs[0], INS))
+    end_pt = add(pts[-1], mul(dirs[-1], INS))
+    fittings.append(connector_collar(pts[0], dirs[0], d))
+    fittings.append(connector_collar(pts[-1], neg(dirs[-1]), d))
+    pieces = []
+    current = start_pt
+    centerline = 0.0
+    for i in range(1, n - 1):
+        u = dirs[i - 1]
+        v = dirs[i]
+        theta = math.acos(max(-1.0, min(1.0, dot(u, v))))
+        t = math.tan(theta / 2)
+        max_a = seg_lengths[i - 1] * 0.46 if i > 1 else seg_lengths[i - 1] - 6
+        max_b = seg_lengths[i] * 0.46 if i < n - 2 else seg_lengths[i] - 6
+        rad = min(nominal, max_a / t, max_b / t)
+        assert rad > d / 2 + 0.1
+        tangent = rad * t
+        q0 = sub(pts[i], mul(u, tangent))
+        q1 = add(pts[i], mul(v, tangent))
+        straight_len = length(sub(q0, current))
+        if straight_len > 1e-6:
+            pieces.append(pipe_straight(current, q0, d))
+            centerline += straight_len
+        pieces.append(pipe_bend(q0, u, v, rad, theta, d))
+        centerline += rad * theta
+        route_bends[group] += 1
+        current = q1
+    if length(sub(end_pt, current)) > 1e-6:
+        pieces.append(pipe_straight(current, end_pt, d))
+        centerline += length(sub(end_pt, current))
+    route_lengths[group] += centerline
+    return pieces
+
+# 电池冷却液回路：双侧纵向管路与冷板真实蛇形腔相连。
+battery_pipes = []
+sy = P["sideY"]
+sz = P["sideZ"]
+sx = P["sideFrontX"]
+rear_x = P["sideRearX"]
+battery_pipes.extend(route([
+    pump_out[-1], (800, -sy, 420), (800, -sy, sz),
+    (sx, -sy, sz), (-940, -sy, sz),
+    (-1020, -sy, pz), (rear_x, -sy, pz),
+    battery_ports[-1]
+], CW, "battery"))
+battery_pipes.extend(route([
+    battery_ports[1], (rear_x, sy, pz),
+    (-1020, sy, pz), (-940, sy, sz),
+    (sx, sy, sz), (sx, sy, mod_z),
+    (sx, -60, mod_z), module_ports["batteryReturn"]
+], CW, "battery"))
+battery_pipes.extend(route([
+    module_ports["batteryExchange"], (1130, -60, mod_z),
+    (1130, ch_cool_in[1], mod_z),
+    (ch_cool_in[0], ch_cool_in[1], mod_z), ch_cool_in
+], CW, "battery"))
+battery_pipes.extend(route([
+    ch_cool_out, (ch_cool_out[0], ch_cool_out[1], mod_z),
+    (ch_cool_out[0], -237, mod_z), module_ports["chillerReturn"]
+], CW, "battery"))
+battery_pipes.extend(route([
+    module_ports["heaterFeed"], (620, 60, mod_z),
+    (620, py, mod_z), ptc_in
+], CW, "battery"))
+battery_pipes.extend(route([
+    ptc_out, (724, py, mod_z), module_ports["heaterReturn"]
+], CW, "battery"))
+battery_lines = compound(battery_pipes)
+
+# 电驱回路：电驱泵、逆变器、油冷器及前端低温散热器。
+drive_pipes = []
+drive_pipes.extend(route([
+    pump_out[1], (800, 490, 420), (1288, 490, 420),
+    (1288, 490, 605), inv_ports[1]
+], CW, "drive"))
+drive_pipes.extend(route([
+    inv_ports[-1], (1288, oy, 605), oil_in
+], CW, "drive"))
+drive_pipes.extend(route([
+    oil_out, (P["driveViaX"], oy, P["driveViaZ"]),
+    (P["driveViaX"], P["driveViaY"], P["driveViaZ"]),
+    (1790, P["driveViaY"], P["driveViaZ"]),
+    (1790, header_y, 411), rad_in
+], CW, "drive"))
+drive_pipes.extend(route([
+    rad_out, (P["returnViaX"], -header_y, rad_out[2]),
+    (P["returnViaX"], -header_y, P["returnViaZ"]),
+    (P["returnViaX"], P["returnViaY"], P["returnViaZ"]),
+    (P["returnViaX"], -365, P["returnViaZ"]),
+    (P["returnViaX"], -365, 210), (1100, -365, 210),
+    (1100, 60, 210), (1100, 60, mod_z), module_ports["driveReturn"]
+], CW, "drive"))
+drive_lines = compound(drive_pipes)
+
+# 冷媒回路：冷凝器、分配三通、双膨胀阀支路及压缩机回气。
+ref_pipes = []
+ref_pipes.extend(route([
+    comp_discharge, (comp_x, -475, 700),
+    (comp_x, -668, 700), (fx, -668, 700), cond_in
+], RF, "ref"))
+ref_pipes.extend(route([
+    cond_out, (fx, 668, 810), (P["junctionX"], 668, 810),
+    add(split_center, mul(Y, tee_half))
+], RF, "ref"))
+ref_pipes.extend(route([
+    sub(split_center, mul(X, tee_half)),
+    (1350, 0, 810), (1350, P["exvMainY"], P["exvMainZ"]),
+    add(exv_main_pos, mul(X, er))
+], RF, "ref"))
+ref_pipes.extend(route([
+    sub(exv_main_pos, mul(X, er)),
+    (hx, P["exvMainY"], P["exvMainZ"]),
+    (hx, P["exvMainY"], core_z), cabin_in
+], RF, "ref"))
+ref_pipes.extend(route([
+    cabin_out, (hx, merge_center[1], core_z),
+    sub(merge_center, mul(X, tee_half))
+], RF, "ref"))
+ref_pipes.extend(route([
+    sub(split_center, mul(Y, tee_half)),
+    (P["junctionX"], P["exvBatteryY"], P["junctionZ"]),
+    (1380, P["exvBatteryY"], P["junctionZ"]),
+    (1380, P["exvBatteryY"], P["exvBatteryZ"]),
+    add(exv_bat_pos, mul(X, er))
+], RF, "ref"))
+ref_pipes.extend(route([
+    sub(exv_bat_pos, mul(X, er)),
+    (ch_ref_in[0], P["exvBatteryY"], P["exvBatteryZ"]),
+    (ch_ref_in[0], ch_ref_in[1], P["exvBatteryZ"]), ch_ref_in
+], RF, "ref"))
+ref_pipes.extend(route([
+    ch_ref_out, sub(merge_center, mul(Z, tee_half))
+], RF, "ref"))
+ref_pipes.extend(route([
+    add(merge_center, mul(X, tee_half)),
+    (1330, merge_center[1], core_z),
+    (1460, comp_suction[1], core_z),
+    (comp_x, comp_suction[1], core_z), comp_suction
+], RF, "ref"))
+ref_lines = compound(ref_pipes + [split_tee, merge_tee])
+connector_group = compound(fittings)
+
+# 热平衡按四种工况分别计算；实体表示公用硬件，工况不改变装配坐标。
+# 冷却液温差的正号代表流体吸热，负号代表流体向电池放热。
+# 冷媒体积流量为液态折合量，不代表压缩机吸气体积流量。
+MODE_NAMES = ["夏季制冷", "冬季热泵", "快充强冷", "电池预热"]
+MODE_PATHS = [
+    "双泵并联；电池板换支路与座舱支路开启",
+    "双泵串联；电驱余热优先回收，环境侧补热",
+    "双泵并联；座舱支路关闭，电池板换强冷",
+    "双泵串联；电驱余热与辅助电加热，压缩机停机"
+]
+STAGES = {
+    "热量采集": "电池、电驱及座舱芯体",
+    "流路调节": "集成水阀、双泵和电子膨胀阀",
+    "热量交换": "板式冷却器、前端双换热器及座舱芯体",
+    "循环运行": "冷却液回泵与冷媒回气"
+}
+
+def thermal_state(i):
+    prefix = "m" + str(i)
+    battery_heat = P[prefix + "Battery"]
+    shaft = P[prefix + "Shaft"]
+    cabin_load = P[prefix + "Cabin"]
+    warm = P[prefix + "Warm"]
+    series = i in (1, 3)
+    heating = i == 1
+    drive_heat = shaft * (1 - P["eta"])
+    fb = P["flowDrive"] if series else P["flowBattery"]
+    fd = P["flowDrive"]
+    net_flow = fd if series else fb + fd
+    pump_b = P["dpBattery"] * fb / 60
+    pump_d = P["dpDrive"] * fd / 60
+    qb = -warm if warm > 0 else battery_heat
+    dt_b = 6e7 * qb / (P["rho"] * P["cp"] * fb)
+    dt_d = 6e7 * drive_heat / (P["rho"] * P["cp"] * fd)
+    service = cabin_load if series else cabin_load + battery_heat
+    high = P["heat"] if heating else P["cond"]
+    cop_ref = P["k"] * (high + 273.15) / (high - P["ev"])
+    cop_air = P["k"] * (high + 273.15) / (high - P["air"])
+    compressor_kw = 0.0
+    evap_kw = 0.0
+    available_waste = max(0.0, drive_heat - warm)
+    recovered_kw = 0.0
+    ambient_kw = 0.0
+    cop_actual = 0.0
+    if heating and service > 0:
+        covered = min(service, available_waste / (1 - 1 / cop_ref))
+        recovered_kw = covered * (1 - 1 / cop_ref)
+        compressor_kw = covered / cop_ref + (service - covered) / cop_air
+        evap_kw = service - compressor_kw
+        ambient_kw = max(0.0, evap_kw - recovered_kw)
+        cop_actual = service / compressor_kw
+    elif service > 0:
+        evap_kw = service
+        compressor_kw = service / cop_ref
+        cop_actual = cop_ref
+    ref_mass = evap_kw / P["dh"]
+    ref_liquid = 60 * ref_mass / P["rl"]
+    branch_heat = recovered_kw if heating else (battery_heat if service else 0)
+    branch_flow = 60 * branch_heat / (P["rl"] * P["dh"])
+    ptc_kw = max(0.0, warm - drive_heat) if i == 3 else 0.0
+    return {
+        "mode": MODE_NAMES[i],
+        "path": MODE_PATHS[i],
+        "batteryLoadKW": round(abs(qb), 3),
+        "driveLoadKW": round(drive_heat, 3),
+        "cabinLoadKW": round(cabin_load, 3),
+        "batteryFlowLmin": round(fb, 2),
+        "driveFlowLmin": round(fd, 2),
+        "totalCoolantFlowLmin": round(net_flow, 2),
+        "batteryDeltaTK": round(dt_b, 3),
+        "driveDeltaTK": round(dt_d, 3),
+        "batteryPumpW": round(pump_b, 3),
+        "drivePumpW": round(pump_d, 3),
+        "pumpHydraulicW": round(pump_b + pump_d, 3),
+        "refrigerantServiceKW": round(service, 3),
+        "evaporatorKW": round(evap_kw, 3),
+        "refrigerantMassGsec": round(1000 * ref_mass, 3),
+        "refrigerantLiquidLmin": round(ref_liquid, 3),
+        "batteryBranchLmin": round(branch_flow, 3),
+        "cabinBranchLmin": round(max(0, ref_liquid - branch_flow), 3),
+        "superheatK": round(P["sh"] if service else 0, 2),
+        "compressorKW": round(compressor_kw, 3),
+        "recoveredHeatKW": round(recovered_kw, 3),
+        "ambientHeatKW": round(ambient_kw, 3),
+        "ptcKW": round(ptc_kw, 3),
+        "cop": round(cop_actual, 3),
+        "copUpper": round(cop_ref if service else 0, 3),
+        "copAmbient": round(cop_air if heating else 0, 3)
+    }
+
+THERMAL = [thermal_state(i) for i in range(4)]
+ACTIVE_MODE = THERMAL[int(P["mode"])]
+
+PARTS = {
+    "01电池包": pack_group,
+    "01底部冷板": plate,
+    "02前驱电机": motor,
+    "02逆变器": inverter,
+    "02油冷器": oil,
+    "03集成管路模块": manifold,
+    "03模块紧固件": mount_group,
+    "04电池电子泵": pump_units[-1],
+    "05电驱电子泵": pump_units[1],
+    "06九通水阀": valve_group,
+    "06九通阀接管": valve_plugs,
+    "07板式冷却器": chiller,
+    "07板间密封件": chiller_gaskets,
+    "08微通道冷凝器": condenser,
+    "09低温散热器": radiator,
+    "09左冷却风扇": fan_left,
+    "09右冷却风扇": fan_right,
+    "10电动压缩机": compressor,
+    "11主路膨胀阀": exv_main,
+    "12电池膨胀阀": exv_bat,
+    "双阀执行器": exv_caps,
+    "13座舱风道": hvac_case,
+    "13蒸发器": evaporator,
+    "13暖风芯体": heater_core,
+    "13座舱集流器": cabin_headers,
+    "14电加热器": ptc,
+    "电池冷却液管路": battery_lines,
+    "电驱冷却液管路": drive_lines,
+    "冷媒管路与三通": ref_lines,
+    "管路承插接头": connector_group
+}
+
 MATERIALS = {
-    "01电池包与冷板": "aluminum",
-    "02前电驱与油冷器": "aluminumCast",
-    "03至06集成泵阀": "anodized",
-    "07板式换热器": "steel",
-    "08至09前端总成": "aluminum",
+    "01电池包": "anodized",
+    "01底部冷板": "aluminum",
+    "02前驱电机": "aluminumCast",
+    "02逆变器": "aluminum",
+    "02油冷器": "aluminum",
+    "03集成管路模块": "anodized",
+    "03模块紧固件": "steelDark",
+    "04电池电子泵": "polymer",
+    "05电驱电子泵": "polymer",
+    "06九通水阀": "aluminumCast",
+    "06九通阀接管": "brass",
+    "07板式冷却器": "aluminum",
+    "07板间密封件": "rubber",
+    "08微通道冷凝器": "aluminum",
+    "09低温散热器": "anodized",
+    "09左冷却风扇": "polymer",
+    "09右冷却风扇": "polymer",
     "10电动压缩机": "aluminumCast",
-    "11至12膨胀阀": "steel",
-    "13座舱空调": "aluminum",
+    "11主路膨胀阀": "brass",
+    "12电池膨胀阀": "brass",
+    "双阀执行器": "polymer",
+    "13座舱风道": "polymer",
+    "13蒸发器": "aluminum",
+    "13暖风芯体": "copper",
+    "13座舱集流器": "aluminum",
     "14电加热器": "anodized",
     "电池冷却液管路": "rubber",
     "电驱冷却液管路": "polymer",
-    "冷媒管路": "copper"
+    "冷媒管路与三通": "aluminum",
+    "管路承插接头": "steel"
 }
+
 DENSITIES = {
-    "01电池包与冷板": P["aluminumDensity"],
-    "02前电驱与油冷器": P["aluminumDensity"],
-    "03至06集成泵阀": P["aluminumDensity"],
-    "07板式换热器": P["steelDensity"],
-    "08至09前端总成": P["aluminumDensity"],
-    "10电动压缩机": P["aluminumDensity"],
-    "11至12膨胀阀": P["steelDensity"],
-    "13座舱空调": P["aluminumDensity"],
-    "14电加热器": P["aluminumDensity"],
-    "电池冷却液管路": P["rubberDensity"],
-    "电驱冷却液管路": P["polymerDensity"],
-    "冷媒管路": P["copperDensity"]
+    "03模块紧固件": P["steelDensity"],
+    "04电池电子泵": P["polymerDensity"],
+    "05电驱电子泵": P["polymerDensity"],
+    "06九通阀接管": P["brassDensity"],
+    "07板间密封件": P["sealDensity"],
+    "09左冷却风扇": P["polymerDensity"],
+    "09右冷却风扇": P["polymerDensity"],
+    "11主路膨胀阀": P["brassDensity"],
+    "12电池膨胀阀": P["brassDensity"],
+    "双阀执行器": P["polymerDensity"],
+    "13座舱风道": P["polymerDensity"],
+    "13暖风芯体": P["copperDensity"],
+    "电池冷却液管路": P["hoseDensity"],
+    "电驱冷却液管路": P["hoseDensity"],
+    "管路承插接头": P["steelDensity"]
 }
-result = cq.Compound.makeCompound(list(PARTS.values()))
 
-# 十一、部件热点、分阶段讲解及可供查看器读取的工况流向数据。
-HOTSPOT_DEFINITIONS = [
-    (1, "battery", "电池包", "电池冷却板", "底部蛇形水道调节电芯温度。", 1),
-    (2, "edrive", "前电驱", "电驱油冷器", "将电驱损耗传递给冷却液。", 1),
-    (3, "itm", "集成模块", "热管理集成模块", "九支路歧管组织串并联回路。", 2),
-    (4, "pump1", "电池泵", "电子水泵", "驱动电池冷却液循环。", 2),
-    (5, "pump2", "电驱泵", "电子水泵", "驱动电驱冷却液循环。", 2),
-    (6, "valve9", "九通阀", "多通电子水阀", "切换散热、板换、回收及旁通支路。", 2),
-    (7, "chiller", "冷却器", "板式换热器", "冷媒和冷却液隔板换热。", 3),
-    (8, "condenser", "前端冷凝器", "微通道换热器", "制冷时放热，热泵时从环境吸热。", 3),
-    (9, "ltr", "低温散热器", "低温散热器与风扇", "将电驱余热排向环境。", 3),
-    (10, "compressor", "电动压缩机", "电动压缩机", "压缩冷媒并维持冷媒循环。", 4),
-    (11, "exv1", "座舱膨胀阀", "电子膨胀阀", "调节座舱蒸发器冷媒流量。", 2),
-    (12, "exv2", "板换膨胀阀", "电子膨胀阀", "调节板换支路并支持热泵反向节流。", 2),
-    (13, "hvac", "座舱空调", "蒸发器与暖风芯体", "通过双芯体进行空气侧温度调节。", 3),
-    (14, "ptc", "电加热器", "冷却液电加热器", "补足冬季电池预热功率。", 1)
-]
-HOTSPOTS = []
-for idx, key, title, category, note, stage in HOTSPOT_DEFINITIONS:
-    raw = numbers(key)
-    HOTSPOTS.append({
-        "id": idx,
-        "name": title,
-        "category": category,
-        "point": (raw[0], raw[2], raw[1]),
-        "note": note,
-        "stage": stage
+result = compound(PARTS.values())
+
+METRICS = []
+for i, state in enumerate(THERMAL):
+    cop_note = ("性能系数约%.2f" % state["cop"]
+                if state["cop"] else "压缩机停机，电加热%.2f千瓦" % state["ptcKW"])
+    if i == 1:
+        cop_note += "，余热上限%.2f" % state["copUpper"]
+    note = (
+        "电池/电驱负荷%.2f/%.2f千瓦，流量%.0f/%.0f升每分，"
+        "电驱温差%.2f开，双泵水力功率%.2f瓦；"
+        "冷媒换热%.2f千瓦，折液%.2f升每分，%s"
+        % (state["batteryLoadKW"], state["driveLoadKW"],
+           state["batteryFlowLmin"], state["driveFlowLmin"],
+           state["driveDeltaTK"], state["pumpHydraulicW"],
+           state["refrigerantServiceKW"], state["refrigerantLiquidLmin"],
+           cop_note)
+    )
+    METRICS.append({
+        "label": MODE_NAMES[i] + "电池温差",
+        "value": round(state["batteryDeltaTK"], 2),
+        "unit": "K",
+        "note": note
     })
-
-STAGES = [
-    {"id": 1, "name": "热量采集",
-     "parts": [1, 2, 14],
-     "note": "读取电池自热、电驱损耗、座舱需求和辅助加热功率。"},
-    {"id": 2, "name": "流路调节",
-     "parts": [3, 4, 5, 6, 11, 12],
-     "note": "根据工况切换九通阀连通关系、水泵及双膨胀阀。"},
-    {"id": 3, "name": "热量交换",
-     "parts": [7, 8, 9, 13],
-     "note": "由板换、前端模块和座舱芯体完成热量转移。"},
-    {"id": 4, "name": "循环运行",
-     "parts": [4, 5, 10],
-     "note": "沿已接通支路循环，并核算热负荷、温差和水力功率。"}
-]
-
-def flow_direction(tag, mode):
-    if tag == "battery":
-        return 1
-    if tag == "drive":
-        return 0 if mode == 3 else 1
-    if tag == "radiator":
-        return 1 if mode == 1 else 0
-    if tag == "chillerWater":
-        return 1 if mode in (1, 2, 3) else 0
-    if tag == "directReturn":
-        return 1 if mode in (1, 3) else 0
-    if tag == "heaterCore":
-        return 1 if mode == 2 else 0
-    if tag == "refCabin":
-        return 1 if mode == 1 else 0
-    if tag in ("refChiller", "refCommon"):
-        return -1 if mode == 2 else (1 if mode in (1, 3) else 0)
-    return 0
-
-def flow_rate(path, mode):
-    state = MODE_DATA[mode]
-    if flow_direction(path["tag"], mode) == 0:
-        return 0.0
-    if path["circuit"] == "battery":
-        return state["batteryFlow"]
-    if path["circuit"] == "drive":
-        return state["driveFlow"]
-    rate = state["refrigerantFlow"]
-    if mode == 1:
-        total = state["evaporatorHeat"]
-        if path["tag"] == "refCabin":
-            return rate * state["cabinHeat"] / total
-        if path["tag"] == "refChiller":
-            return rate * state["batterySelfHeat"] / total
-    return rate
-
-def trajectory_point(path, distance):
-    remaining = distance % path["length"]
-    for segment in path["segments"]:
-        segment_length = segment[-1]
-        if remaining <= segment_length:
-            if segment[0] == "line":
-                return add(segment[1], mul(segment[2], remaining))
-            center, u, v, radius = segment[1:5]
-            angle = remaining / radius
-            return add(center, add(mul(u, radius * math.cos(angle)),
-                                   mul(v, radius * math.sin(angle))))
-        remaining -= segment_length
-    return path["segments"][0][1]
-
-def flow_frame(mode, seconds, marker_spacing=180):
-    frame_data = []
-    for path in FLOW_PATHS:
-        direction = flow_direction(path["tag"], mode)
-        rate = flow_rate(path, mode)
-        if direction == 0 or rate <= 0:
-            continue
-        area = math.pi * path["innerRadius"] ** 2
-        speed = rate * 1000000 / 60 / area
-        count = max(1, int(path["length"] / marker_spacing))
-        markers = [
-            trajectory_point(path, direction * seconds * speed
-                             + j * path["length"] / count)
-            for j in range(count)
-        ]
-        frame_data.append({
-            "name": path["name"],
-            "circuit": path["circuit"],
-            "direction": direction,
-            "flow": rate,
-            "markers": markers
-        })
-    return frame_data
-
-FLOW_STATES = {
-    mode: {
-        "name": MODE_NAMES[mode],
-        "valveLinks": VALVE_LINKS[mode],
-        "paths": [
-            {
-                "name": path["name"],
-                "direction": flow_direction(path["tag"], mode),
-                "flow": round(flow_rate(path, mode), 3)
-            }
-            for path in FLOW_PATHS
-        ]
-    }
-    for mode in range(1, 5)
-}
-
-# 十二、工程量：仅针对所选工况，水泵为水力输出功率而非电输入功率。
-s = STATE
-cop_type = "制热" if MODE == 2 else "制冷"
-cop_note = (
-    "压缩机停机，余热与电加热器供热；电加热功率"
-    + str(round(s["heaterPower"], 2)) + " kW"
-    if MODE == 4 else
-    cop_type + "循环估算，压缩机功率"
-    + str(round(s["compressorPower"], 2)) + " kW；蒸发/冷凝温度"
-    + str(round(s["evapTemperature"], 1)) + "/"
-    + str(round(s["condTemperature"], 1)) + " ℃"
-)
-METRICS = [
-    {
-        "label": "电池侧热负荷",
-        "value": round(s["batteryHeat"], 3),
-        "unit": "kW",
-        "note": MODE_NAMES[MODE] + "；流量"
-                + str(round(s["batteryFlow"], 2)) + " L/min，出口温升"
-                + str(round(s["batteryDeltaT"], 2))
-                + " K；负值表示冷却液向电池放热"
-    },
-    {
-        "label": "电驱侧热负荷",
-        "value": round(s["driveHeat"], 3),
-        "unit": "kW",
-        "note": "流量" + str(round(s["driveFlow"], 2))
-                + " L/min，出口温升" + str(round(s["driveDeltaT"], 2))
-                + " K；按电驱效率折算损耗"
-    },
-    {
-        "label": "冷媒循环热负荷",
-        "value": round(s["condenserHeat"] if MODE == 2
-                       else s["evaporatorHeat"], 3),
-        "unit": "kW",
-        "note": "质量流量" + str(round(s["refrigerantMass"] * 1000, 2))
-                + " g/s，液态当量" + str(round(s["refrigerantFlow"], 2))
-                + " L/min；蒸发器及冷凝器端温差"
-                + str(round(s["evaporatorDeltaT"], 2)) + "/"
-                + str(round(s["condenserDeltaT"], 2)) + " K"
-    },
-    {
-        "label": "双泵水力功率",
-        "value": round(s["pumpPower"], 2),
-        "unit": "W",
-        "note": "电池泵" + str(round(s["batteryPumpPower"], 2))
-                + " W，电驱泵" + str(round(s["drivePumpPower"], 2))
-                + " W；按支路压降与体积流量乘积计算"
-    },
-    {
-        "label": "热泵循环性能系数",
-        "value": round(s["COP"], 3),
-        "unit": "",
-        "note": cop_note
-    }
-]
+METRICS.append({
+    "label": "外部管路中心线总长",
+    "value": round(sum(route_lengths.values()) / 1000, 3),
+    "unit": "m",
+    "note": "含承插段和圆弧弯管；不含设备内腔。质量仅对应建模结构，不含电芯、液体及未建内部件"
+})

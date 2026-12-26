@@ -1,3 +1,3 @@
 {
- "summary": "The model uses visualization dimensions for two chips, a hollow copper vapor chamber, two bent flat heat pipes, the full set of copper fins and two centrifugal impellers. It retains the bottom-intake, rear-exhaust airflow path. Sintered micropores and threads are simplified. All three modes use lumped thermal resistance estimates. The static solids include supplementary particle paths, numbered hotspots and stage-by-stage explanation data."
+ "summary": "The 9 mm high dual-fan assembly follows the visualization layout, with 133 copper fins and 33 fan blades on each side. The vapor chamber and flattened heat pipes have modeled internal cavities. The pipes use circular bends and extend through the fins. The full notebook enclosure, sintered micropores and threads are omitted. Parameters switch the thermal estimates between three modes. Animation remains in the visualization frontend."
 }

@@ -25,23 +25,37 @@ Concept only
 <<<END>>>"""
 
 
+def answer(text="", ended="stop", model="my-deployment", usage=None):
+    """A finished response as the Responses API returns it: `model` is the deployment, the version is in a header."""
+    return SimpleNamespace(id="resp-test", model=model, output_text=text, error=None, usage=usage, status="completed" if ended == "stop" else "incomplete",
+                           incomplete_details=None if ended == "stop" else SimpleNamespace(reason="max_output_tokens" if ended == "length" else ended))
+
+
+SERVED = {"x-ms-served-model": "gpt-6-astra-test-version"}
+
+
+def fake_client(create):
+    async def raw(**kwargs):
+        result = await create(**kwargs)
+        return SimpleNamespace(headers=SERVED, parse=lambda: result)
+
+    return SimpleNamespace(responses=SimpleNamespace(create=create, with_raw_response=SimpleNamespace(create=raw)), close=AsyncMock())
+
+
 class FakeStream:
     def __init__(self, raw=RAW, finish="stop", pieces=None):
         self.raw = raw
         self.finish = finish
         self.pieces = pieces if pieces is not None else [raw]
         self.closed = False
+        self.response = SimpleNamespace(headers=SERVED)
 
     async def __aiter__(self):
+        yield SimpleNamespace(type="response.created", response=None)
         for piece in self.pieces:
-            yield SimpleNamespace(
-                id="chatcmpl-test", model="gpt-6-astra-test-version", usage=None,
-                choices=[SimpleNamespace(delta=SimpleNamespace(content=piece), finish_reason=None)],
-            )
-        yield SimpleNamespace(
-            id="chatcmpl-test", model="gpt-6-astra-test-version", usage=None,
-            choices=[SimpleNamespace(delta=SimpleNamespace(content=None), finish_reason=self.finish)],
-        )
+            yield SimpleNamespace(type="response.output_text.delta", delta=piece)
+        done = answer(self.raw, self.finish)
+        yield SimpleNamespace(type=f"response.{done.status}", response=done)
 
     async def close(self):
         self.closed = True
@@ -50,10 +64,7 @@ class FakeStream:
 class GenerationTests(unittest.IsolatedAsyncioTestCase):
     async def generate(self, raw=RAW, finish="stop", pieces=None, messages=None, create=None):
         stream = FakeStream(raw, finish, pieces)
-        client = SimpleNamespace(
-            chat=SimpleNamespace(completions=SimpleNamespace(create=create or AsyncMock(return_value=stream))),
-            close=AsyncMock(),
-        )
+        client = fake_client(create or AsyncMock(return_value=stream))
         body = app.GenerateBody(scenario_id="coldplate", messages=messages or [app.Message(role="user", content="320 mm")])
         with patch.object(app.tokens, "get", AsyncMock(return_value="not-a-real-token")), \
                 patch.object(app, "AsyncOpenAI", return_value=client):
@@ -73,9 +84,9 @@ class GenerationTests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(result["request_id"], start["request_id"])
         self.assertEqual(len(result["request_id"]), 32)
         self.assertEqual(result["actual_model"], "gpt-6-astra-test-version")
-        self.assertEqual(result["completion_id"], "chatcmpl-test")
+        self.assertEqual(result["completion_id"], "resp-test")
         self.assertTrue(result["created_at"].endswith("+00:00"))
-        client.chat.completions.create.assert_awaited_once()
+        client.responses.create.assert_awaited_once()
         other, _ = await self.generate()
         self.assertNotEqual(other[-1][1]["request_id"], result["request_id"])
 
@@ -90,6 +101,26 @@ class GenerationTests(unittest.IsolatedAsyncioTestCase):
         events, _ = await self.generate(raw=RAW.replace("</html>", ""))
         self.assertEqual(events[-1][0], "error")
         self.assertFalse(app.parse_output(RAW.replace("<<<END>>>", ""))["ok"])
+
+    async def test_broken_off_answer_is_asked_again_in_the_same_task(self):
+        """2026-12-26: Azure's content filter stopped a plain CDU script, and the visitor had to start again."""
+        class Lost(FakeStream):
+            async def __aiter__(self):
+                yield SimpleNamespace(type="response.output_text.delta", delta="half a pa")
+                raise app.httpx2.ReadError("connection lost")
+
+        for first in (FakeStream("half a pa", "content_filter"), Lost(), FakeStream(RAW.replace("</html>", ""))):
+            second = FakeStream()
+            create = AsyncMock(side_effect=[first, second])
+            events, _ = await self.generate(create=create)
+            self.assertEqual([event for event, _ in events].count("restart"), 1)
+            self.assertEqual((events[-1][0], events[-1][1]["raw"]), ("done", RAW))     # nothing left of the first try
+            self.assertEqual(create.await_count, 2)
+            self.assertTrue(first.closed and second.closed)
+        create = AsyncMock(side_effect=[FakeStream("x", "content_filter"), FakeStream("x", "content_filter")])
+        events, _ = await self.generate(create=create)
+        self.assertEqual(events[-1][0], "error")                                       # twice in a row: say so
+        self.assertIn("content_filter", events[-1][1]["message"])
 
     async def test_cached_response_overrides_saved_live_provenance(self):
         with tempfile.TemporaryDirectory() as directory:
@@ -124,31 +155,35 @@ class GenerationTests(unittest.IsolatedAsyncioTestCase):
         events, _ = await self.generate(raw=RAW.replace("</html>", ""))
         self.assertFalse(any(event == "html" for event, _ in events))
 
-    async def test_prediction_not_sent_by_default_and_dropped_when_rejected(self):
-        history = [
-            app.Message(role="user", content="320 mm"),
-            app.Message(role="assistant", content=RAW),
-            app.Message(role="user", content="make it 400 mm"),
-        ]
-        events, client = await self.generate(messages=history)
-        kwargs = client.chat.completions.create.await_args.kwargs
-        self.assertNotIn("prediction", kwargs)
-        self.assertFalse(events[-1][1]["predicted"])
+    async def test_request_carries_the_whole_conversation_and_stores_nothing(self):
+        picture = "data:image/png;base64," + "A" * 40
+        history = [app.Message(role="user", content="320 mm"), app.Message(role="assistant", content=RAW),
+                   app.Message(role="user", content="make it 400 mm", image=picture)]
+        _, client = await self.generate(messages=history)
+        sent = client.responses.create.await_args.kwargs
+        self.assertEqual([t["role"] for t in sent["input"]], ["system", "user", "assistant", "user"])
+        self.assertEqual(sent["input"][2]["content"], RAW)
+        self.assertEqual(sent["input"][3]["content"], [{"type": "input_text", "text": "make it 400 mm"},
+                                                       {"type": "input_image", "image_url": picture, "detail": "auto"}])   # "high" would shrink it
+        self.assertEqual((sent["store"], sent["stream"], sent["max_output_tokens"]), (False, True, app.AOAI_MAX_TOKENS))
 
-        # With the flag on, an "unsupported_parameter" 400 must lead to one retry without `prediction`.
-        stream = FakeStream()
-        response = SimpleNamespace(status_code=400, headers={}, request=None)
-        rejected = app.BadRequestError("Unsupported parameter: 'prediction' is not supported with this model.",
-                                       response=response, body={"error": {"code": "unsupported_parameter"}})
-        create = AsyncMock(side_effect=[rejected, stream])
-        with patch.object(app, "AOAI_PREDICTED_OUTPUTS", True):
-            events, client = await self.generate(messages=history, create=create)
-        self.assertEqual(create.await_count, 2)
-        self.assertIn("prediction", create.await_args_list[0].kwargs)
-        self.assertNotIn("prediction", create.await_args_list[1].kwargs)
-        self.assertEqual(events[-1][0], "done")
-        self.assertFalse(events[-1][1]["predicted"])
-        self.assertTrue(stream.closed)
+    async def test_token_counts_keep_their_names_and_a_service_error_reaches_the_page(self):
+        usage = SimpleNamespace(model_dump=lambda: {"input_tokens": 2854, "output_tokens": 3268, "total_tokens": 6122,
+                                                    "input_tokens_details": {"cached_tokens": 0}, "output_tokens_details": {"reasoning_tokens": 235}})
+
+        async def events(last):
+            yield SimpleNamespace(type="response.output_text.delta", delta=RAW)
+            yield last
+
+        class Stream:
+            def __init__(self, last): self.last, self.close, self.response = last, AsyncMock(), SimpleNamespace(headers=SERVED)
+            def __aiter__(self): return events(self.last)
+
+        done, _ = await self.generate(create=AsyncMock(return_value=Stream(SimpleNamespace(type="response.completed", response=answer(RAW, usage=usage)))))
+        self.assertEqual((done[-1][1]["usage"]["prompt_tokens"], done[-1][1]["usage"]["completion_tokens"], done[-1][1]["reasoning_tokens"]), (2854, 3268, 235))
+        failed, _ = await self.generate(create=AsyncMock(return_value=Stream(SimpleNamespace(type="error", message="no capacity"))))
+        self.assertEqual(failed[-1][0], "error")
+        self.assertIn("no capacity", failed[-1][1]["message"])
 
     async def test_unexpected_exception_becomes_error_event(self):
         create = AsyncMock(side_effect=RuntimeError("upstream exploded"))
@@ -348,10 +383,10 @@ class GenerationTests(unittest.IsolatedAsyncioTestCase):
         stream = SlowStream()
 
         async def slow_create(**_):
-            await asyncio.sleep(0.12)  # Azure sends the headers with the first chunk: TTFT is spent inside create()
+            await asyncio.sleep(0.12)
             return stream
 
-        client = SimpleNamespace(chat=SimpleNamespace(completions=SimpleNamespace(create=AsyncMock(side_effect=slow_create))), close=AsyncMock())
+        client = fake_client(AsyncMock(side_effect=slow_create))
         body = app.GenerateBody(messages=[app.Message(role="user", content="320 mm")])
         with patch.object(app, "HEARTBEAT_S", 0.03), patch.object(app.tokens, "get", AsyncMock(return_value="tok")), \
                 patch.object(app, "AsyncOpenAI", return_value=client):
@@ -455,13 +490,13 @@ class GenerationTests(unittest.IsolatedAsyncioTestCase):
     async def test_reasoning_effort_from_ui_wins_over_server_default_and_is_recorded(self):
         stream = FakeStream()
         create = AsyncMock(return_value=stream)
-        client = SimpleNamespace(chat=SimpleNamespace(completions=SimpleNamespace(create=create)), close=AsyncMock())
+        client = fake_client(create)
         body = app.GenerateBody(messages=[app.Message(role="user", content="320 mm")], reasoning_effort="high")
         with patch.object(app, "AOAI_REASONING_EFFORT", "none"), patch.object(app.tokens, "get", AsyncMock(return_value="tok")), \
                 patch.object(app, "AsyncOpenAI", return_value=client):
             blocks = [block async for block in app.run_generation(body)]
         events = [(b.split("\n")[0][7:], json.loads(b.split("\n")[1][6:])) for b in blocks]
-        self.assertEqual(create.await_args.kwargs["reasoning_effort"], "high")
+        self.assertEqual(app.sent_effort(create.await_args.kwargs), "high")
         self.assertEqual(events[0][1]["reasoning_effort"], "high")       # start event announces what will be sent
         self.assertEqual(events[-1][1]["reasoning_effort"], "high")      # done event records what was sent
         self.assertIn("reasoning_tokens", events[-1][1])
@@ -470,13 +505,13 @@ class GenerationTests(unittest.IsolatedAsyncioTestCase):
         for server_default, expected in (("low", "low"), ("off", None), ("default", None), ("", None), ("MEDIUM", "medium")):
             stream = FakeStream()
             create = AsyncMock(return_value=stream)
-            client = SimpleNamespace(chat=SimpleNamespace(completions=SimpleNamespace(create=create)), close=AsyncMock())
+            client = fake_client(create)
             body = app.GenerateBody(messages=[app.Message(role="user", content="320 mm")])  # no UI choice
             with patch.object(app, "AOAI_REASONING_EFFORT", server_default), patch.object(app.tokens, "get", AsyncMock(return_value="tok")), \
                     patch.object(app, "AsyncOpenAI", return_value=client):
                 blocks = [block async for block in app.run_generation(body)]
             done = json.loads(blocks[-1].split("\n")[1][6:])
-            self.assertEqual(create.await_args.kwargs.get("reasoning_effort"), expected, server_default)
+            self.assertEqual(app.sent_effort(create.await_args.kwargs), expected, server_default)
             self.assertEqual(done["reasoning_effort"], expected, server_default)
 
     def test_reasoning_effort_values_are_validated(self):
@@ -507,16 +542,16 @@ class GenerationTests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(me["reasoning_efforts"], ["none", "low", "medium", "high", "xhigh"])
         self.assertIn("reasoning_effort", me)
 
-    # ---- an effort the deployment refuses (2026-11-14: gpt-6-astra-2026-09-03 answers 'none' with this 400)
+    # ---- an effort the deployment refuses (2026-12-24: gpt-6.3-astra-2026-12-11 answers 'none' with this 400)
 
-    REFUSED_NONE = ("Error code: 400 - {'error': {'message': \"Unsupported value: 'reasoning_effort' does not support 'none' with this "
-                    "model. Supported values are: 'low', 'medium', 'high', and 'xhigh'.\", 'type': 'invalid_request_error', "
-                    "'param': 'reasoning_effort', 'code': 'unsupported_value'}}")
+    REFUSED_NONE = ("Error code: 400 - {'error': {'message': \"Unsupported value: 'none' is not supported with the 'gpt-6.3-astra-2026-12-11' "
+                    "model. Supported values are: 'low', 'medium', 'high', 'xhigh', and 'max'.\", 'type': 'invalid_request_error', "
+                    "'param': 'reasoning.effort', 'code': 'unsupported_value'}}")
 
     @staticmethod
     def refused(message=REFUSED_NONE):
         response = SimpleNamespace(status_code=400, headers={}, request=None)
-        return app.BadRequestError(message, response=response, body={"error": {"code": "unsupported_value", "param": "reasoning_effort"}})
+        return app.BadRequestError(message, response=response, body={"error": {"code": "unsupported_value", "param": "reasoning.effort"}})
 
     def test_nearest_supported_effort(self):
         with patch.object(app, "supported_efforts", ("low", "medium", "high", "xhigh")):
@@ -533,7 +568,7 @@ class GenerationTests(unittest.IsolatedAsyncioTestCase):
         with patch.object(app, "supported_efforts", app.REASONING_EFFORTS), patch.object(app, "AOAI_REASONING_EFFORT", "none"):
             create = AsyncMock(side_effect=[self.refused(), FakeStream()])
             events, _ = await self.generate(create=create)
-            self.assertEqual([c.kwargs.get("reasoning_effort") for c in create.await_args_list], ["none", "low"])
+            self.assertEqual([app.sent_effort(c.kwargs) for c in create.await_args_list], ["none", "low"])
             self.assertEqual(events[-1][0], "done")
             self.assertEqual(events[-1][1]["reasoning_effort"], "low")        # what was actually sent
             names = [event for event, _ in events]
@@ -543,27 +578,25 @@ class GenerationTests(unittest.IsolatedAsyncioTestCase):
             create = AsyncMock(return_value=FakeStream())                     # later requests: no second 400
             events, _ = await self.generate(create=create)
             self.assertEqual(create.await_count, 1)
-            self.assertEqual(create.await_args.kwargs["reasoning_effort"], "low")
+            self.assertEqual(app.sent_effort(create.await_args.kwargs), "low")
             self.assertEqual(events[0][1]["reasoning_effort"], "low")
             me = await app.me(request)
             self.assertEqual((me["reasoning_efforts"], me["reasoning_effort"]), (["low", "medium", "high", "xhigh"], "low"))
 
     async def test_refused_effort_without_a_list_is_dropped(self):
         with patch.object(app, "supported_efforts", app.REASONING_EFFORTS), patch.object(app, "AOAI_REASONING_EFFORT", "none"):
-            create = AsyncMock(side_effect=[self.refused("Error code: 400 - 'reasoning_effort' is not supported with this model."),
+            create = AsyncMock(side_effect=[self.refused("Error code: 400 - 'reasoning.effort' is not supported with this model."),
                                             FakeStream()])
             events, _ = await self.generate(create=create)
-            self.assertNotIn("reasoning_effort", create.await_args_list[1].kwargs)
+            self.assertNotIn("reasoning", create.await_args_list[1].kwargs)
             self.assertIsNone(events[-1][1]["reasoning_effort"])              # the deployment's own default
             self.assertEqual(app.supported_efforts, app.REASONING_EFFORTS)
 
     async def test_connection_test_step_and_narrative_follow_the_refusal(self):
-        answer = SimpleNamespace(model="gpt-6-astra-2026-09-03", id="chatcmpl-x", usage=None,
-                                 choices=[SimpleNamespace(finish_reason="stop", message=SimpleNamespace(content='{"executive_summary": "ok"}'))])
         request = SimpleNamespace(cookies={app.COOKIE: app.make_session("u")}, headers={})
         for call in ("connection", "step", "narrative"):
-            create = AsyncMock(side_effect=[self.refused(), answer])
-            client = SimpleNamespace(chat=SimpleNamespace(completions=SimpleNamespace(create=create)), close=AsyncMock())
+            create = AsyncMock(side_effect=[self.refused(), answer('{"executive_summary": "ok"}')])
+            client = fake_client(create)
             with patch.object(app, "supported_efforts", app.REASONING_EFFORTS), patch.object(app, "AOAI_REASONING_EFFORT", "none"), \
                     patch.object(app.tokens, "get", AsyncMock(return_value="tok")), patch.object(app, "AsyncOpenAI", return_value=client):
                 if call == "connection":
@@ -576,7 +609,7 @@ class GenerationTests(unittest.IsolatedAsyncioTestCase):
                     body = app.ProposalBody(title="t", requirement="r", summary="s", reasoning_effort="none")
                     narrative, _ = await app.write_narrative(body, app.host_connection())
                     self.assertEqual(narrative, {"executive_summary": "ok"})
-            self.assertEqual([c.kwargs.get("reasoning_effort") for c in create.await_args_list], ["none", "low"], call)
+            self.assertEqual([app.sent_effort(c.kwargs) for c in create.await_args_list], ["none", "low"], call)
 
     def test_precompressed_vendor_selection(self):
         with tempfile.TemporaryDirectory() as directory:
@@ -645,12 +678,12 @@ class BringYourOwnKeyTests(unittest.IsolatedAsyncioTestCase):
     async def test_visitor_key_is_used_for_the_call_and_reported_but_never_cached(self):
         stream = FakeStream()
         created = {}
-        def fake_client(**kw): created.update(kw); return SimpleNamespace(chat=SimpleNamespace(completions=SimpleNamespace(create=AsyncMock(return_value=stream))), close=AsyncMock())
+        def made(**kw): created.update(kw); return fake_client(AsyncMock(return_value=stream))
         conn = app.ModelConnection("https://acme.openai.azure.com", "my-gpt6", "visitor-secret-key-0123456789", "visitor")
         body = app.GenerateBody(scenario_id="coldplate", save_as_cache=True, messages=[app.Message(role="user", content="320 mm")])
         token_get = AsyncMock(return_value="host-token")
         with tempfile.TemporaryDirectory() as directory, patch.object(app, "CACHE_DIR", Path(directory)), \
-                patch.object(app.tokens, "get", token_get), patch.object(app, "AsyncOpenAI", side_effect=fake_client):
+                patch.object(app.tokens, "get", token_get), patch.object(app, "AsyncOpenAI", side_effect=made):
             blocks = [b async for b in app.run_generation(body, conn)]
             saved = list(Path(directory).iterdir())
         events = [(b.split("\n")[0][7:], json.loads(b.split("\n")[1][6:])) for b in blocks]
@@ -668,9 +701,9 @@ class BringYourOwnKeyTests(unittest.IsolatedAsyncioTestCase):
     async def test_host_connection_uses_entra_token(self):
         stream = FakeStream()
         created = {}
-        def fake_client(**kw): created.update(kw); return SimpleNamespace(chat=SimpleNamespace(completions=SimpleNamespace(create=AsyncMock(return_value=stream))), close=AsyncMock())
+        def made(**kw): created.update(kw); return fake_client(AsyncMock(return_value=stream))
         body = app.GenerateBody(messages=[app.Message(role="user", content="320 mm")])
-        with patch.object(app.tokens, "get", AsyncMock(return_value="host-token")), patch.object(app, "AsyncOpenAI", side_effect=fake_client), \
+        with patch.object(app.tokens, "get", AsyncMock(return_value="host-token")), patch.object(app, "AsyncOpenAI", side_effect=made), \
                 patch.object(app, "AOAI_ENDPOINT", "https://host-res.openai.azure.com"):
             blocks = [b async for b in app.run_generation(body)]
         self.assertEqual(created["api_key"], "host-token")
@@ -680,11 +713,11 @@ class BringYourOwnKeyTests(unittest.IsolatedAsyncioTestCase):
 
     async def test_connection_test_endpoint_reports_without_leaking_the_key(self):
         request = SimpleNamespace(cookies={app.COOKIE: app.make_session("u")}, headers={"x-aoai-endpoint": "https://acme.openai.azure.com", "x-aoai-key": "visitor-secret-key-0123456789"})
-        ok_client = SimpleNamespace(chat=SimpleNamespace(completions=SimpleNamespace(create=AsyncMock(return_value=SimpleNamespace(model="gpt-6-astra-2026-09-03")))), close=AsyncMock())
+        ok_client = fake_client(AsyncMock(side_effect=lambda **_: answer("OK")))
         with patch.object(app, "HOST_CONNECTION_FOR_ALL", False), patch.object(app, "AsyncOpenAI", return_value=ok_client):
             r = await app.connection_test(request)
-        self.assertTrue(r["ok"]); self.assertEqual(r["actual_model"], "gpt-6-astra-2026-09-03"); self.assertEqual(r["endpoint_host"], "acme.openai.azure.com")
-        bad_client = SimpleNamespace(chat=SimpleNamespace(completions=SimpleNamespace(create=AsyncMock(side_effect=RuntimeError("401 Unauthorized: Access denied due to invalid subscription key")))), close=AsyncMock())
+        self.assertTrue(r["ok"]); self.assertEqual(r["actual_model"], "gpt-6-astra-test-version"); self.assertEqual(r["endpoint_host"], "acme.openai.azure.com")
+        bad_client = fake_client(AsyncMock(side_effect=RuntimeError("401 Unauthorized: Access denied due to invalid subscription key")))
         with patch.object(app, "HOST_CONNECTION_FOR_ALL", False), patch.object(app, "AsyncOpenAI", return_value=bad_client):
             r = await app.connection_test(request)
         self.assertFalse(r["ok"]); self.assertIn("401", r["error"]); self.assertNotIn("visitor-secret-key", json.dumps(r))
@@ -740,10 +773,10 @@ class BringYourOwnKeyTests(unittest.IsolatedAsyncioTestCase):
 
     async def test_host_connection_prefers_env_api_key_when_configured(self):
         created = {}
-        def fake_client(**kw): created.update(kw); return SimpleNamespace(chat=SimpleNamespace(completions=SimpleNamespace(create=AsyncMock(return_value=FakeStream()))), close=AsyncMock())
+        def made(**kw): created.update(kw); return fake_client(AsyncMock(return_value=FakeStream()))
         token_get = AsyncMock(return_value="host-token")
         body = app.GenerateBody(messages=[app.Message(role="user", content="320 mm")])
-        with patch.object(app, "AOAI_API_KEY", "env-key-0123456789abcdef"), patch.object(app.tokens, "get", token_get), patch.object(app, "AsyncOpenAI", side_effect=fake_client):
+        with patch.object(app, "AOAI_API_KEY", "env-key-0123456789abcdef"), patch.object(app.tokens, "get", token_get), patch.object(app, "AsyncOpenAI", side_effect=made):
             blocks = [b async for b in app.run_generation(body)]
         self.assertEqual(created["api_key"], "env-key-0123456789abcdef")
         token_get.assert_not_awaited()

@@ -2,936 +2,927 @@ import cadquery as cq
 import math
 
 P = {
-    "l": 260.0,
-    "w": 160.0,
-    "h": 60.0,
-    "d": 16.0,
-    "s": 36.0,
-    "end": 10.0,
-    "x": 56.0,
-    "corner": 7.0,
-    "edgeChamfer": 0.6,
-    "valveD": 60.0,
-    "valveH": 70.0,
-    "valveCoreKg": 0.22,
-    "valveWetH": 18.0,
-    "valvePitch": 17.0,
-    "valveBore": 12.0,
-    "pumpD": 70.0,
-    "pumpH": 90.0,
-    "pumpCoreKg": 0.42,
-    "pumpWetH": 25.0,
-    "pumpOutletOffset": 8.0,
-    "t": 3.0,
-    "out": 40.0,
-    "coreGap": 2.0,
-    "capRound": 2.0,
-    "capHoleD": 4.5,
-    "capCounterD": 7.5,
-    "capCounterDepth": 1.6,
-    "capHoleDepth": 8.0,
-    "capHoleInset": 9.0,
-    "chL": 120.0,
-    "chW": 80.0,
-    "chH": 60.0,
-    "chN": 20,
-    "chPlateT": 0.5,
-    "chEndT": 3.0,
-    "chCorner": 5.0,
-    "chInset": 2.0,
-    "chRimT": 0.8,
-    "chCollarT": 1.0,
-    "chPortX": 44.0,
-    "chPortY": 23.0,
-    "chCounterD": 19.0,
-    "chCounterDepth": 1.0,
-    "qSeatR": 15.0,
-    "qSeatL": 16.0,
-    "qNoseR": 12.0,
-    "qNoseL": 22.0,
-    "qGripL": 11.0,
-    "qGripW": 4.0,
-    "qGripDepth": 1.8,
-    "qInsert": 4.0,
-    "port": 24.0,
-    "stem": 13.0,
-    "cord": 1.2,
-    "sealWidth": 2.2,
-    "sealDepth": 1.8,
-    "insert": 3.0,
-    "socketClearance": 0.05,
-    "valveSeatR": 7.5,
-    "waterSeatR": 10.0,
-    "branchD": 13.0,
-    "branchZ": 47.0,
-    "branchFloor": 40.0,
-    "bypassInset": 24.0,
-    "earProjection": 12.0,
-    "earH": 14.0,
-    "earCounterDepth": 6.0,
-    "earOverlap": 4.0,
-    "earW": 24.0,
-    "earInset": 24.0,
-    "earHoleD": 6.6,
-    "earCounterD": 11.0,
-    "tagL": 52.0,
-    "tagW": 18.0,
-    "tagH": 1.0,
-    "tagDepth": 0.3,
-    "plugW": 30.0,
-    "plugH": 14.0,
-    "plugL": 18.0,
-    "plugWall": 2.5,
-    "plugOverlap": 7.0,
-    "plugTopInset": 16.0,
-    "slotL": 66.0,
-    "slotW": 6.0,
-    "slotDepth": 2.5,
-    "rhoPolymer": 1.40,
-    "rhoAluminum": 2.70,
+    "l": 260, "w": 160, "h": 60,
+    "d": 16, "s": 36, "end": 10, "x": 56,
+    "vD": 60, "vH": 70, "vCoreKg": 0.22,
+    "pD": 70, "pH": 90, "pCoreKg": 0.42,
+    "t": 3, "out": 40,
+    "chL": 120, "chW": 80, "chH": 60,
+    "chN": 20, "chF": 0.5, "chE": 3,
+    "chWall": 0.45, "chInset": 3,
+    "chHeaderOffset": 18, "chHeaderWall": 0.6,
+    "chBoltOffset": 9, "chBoltD": 4,
+    "chBoltHole": 4.5, "chBoltHead": 8,
+    "chBoltSeat": 9.2, "chBoltDepth": 0.9,
+    "chPortH": 15, "chInsert": 3,
+    "qSeatR": 15, "qSeatL": 16,
+    "qTipR": 12, "qTipL": 22,
+    "qInsert": 4, "qInsertR": 11,
+    "qClipOffset": 7, "qClipW": 4,
+    "earR": 12, "earH": 14, "earOffset": 6,
+    "earHoleR": 4, "earClearance": 0.5,
+    "earInset": 24, "earLipR": 5.8,
+    "tagL": 52, "tagH": 18, "tagT": 1,
+    "tagRecess": 0.3,
+    "plugL": 30, "plugH": 14, "plugW": 18,
+    "plugDepth": 10, "pinBeyond": 2.5,
+    "port": 24, "stem": 13,
+    "stemR": 7, "stemBoreR": 5,
+    "stemInsert": 5, "stemWellDepth": 18,
+    "inletR": 11, "inletInsert": 4,
+    "corner": 7, "bodyCorner": 6,
+    "bodyEdge": 3.5, "edgeChamfer": 0.6,
+    "cord": 1.2, "sealDepth": 1.8,
+    "sealWidth": 2.4, "fit": 0.05,
+    "branchLead": 2.0, "branchRelief": 0.6,
+    "branchChamfer": 0.4, "valveChamfer": 0.1,
+    "finN": 16, "finWidth": 3,
+    "finDepth": 4, "vFinStart": 14,
+    "pFinStart": 38,
+    "flangeH": 9, "flangeBand": 2,
+    "motorBoltD": 3, "motorBoltHead": 5,
+    "motorBoltSeat": 5.3, "motorBoltDepth": 1,
+    "rhoPlastic": 1.40, "rhoAluminum": 2.70,
     "rhoSteel": 7.90,
-    "explode": 0.0,
-    "explodeLift": 5.0,
-    "explodeValve": 105.0,
-    "explodePump": 125.0,
-    "explodeChiller": 95.0,
-    "explodeQuick": 85.0
+    "explodeQX": 65, "explodeQY": 22,
+    "explodeMotorX": 20, "explodeMotorY": 65,
+    "explodePumpZ": 90, "explodeValveZ": 65,
+    "explodeChX": -65, "explodeChZ": 65
 }
 
+DENSITY = P["rhoPlastic"]
 NAME = "新能源车热管理集成模块"
-DENSITY = P["rhoPolymer"]
 
 L, W, H = P["l"], P["w"], P["h"]
-D, S, X = P["d"], P["s"], P["x"]
-T = P["t"]
-C = P["edgeChamfer"]
 Z0 = H / 2
-ZB = P["branchZ"]
-ZF = P["branchFloor"]
-INS = P["insert"]
-CLR = P["socketClearance"]
-SEAL_W = P["sealWidth"]
-SEAL_D = P["sealDepth"]
-HX_L, HX_W, HX_H = P["chL"], P["chW"], P["chH"]
-HX_Y = -W / 2 + HX_W / 2
-HX_N = int(P["chN"])
-HX_T = P["chPlateT"]
-HX_END = P["chEndT"]
-HX_PITCH = (HX_H - 2 * HX_END) / HX_N
-HX_GAP = HX_PITCH - HX_T
-HPX, HPY = P["chPortX"], P["chPortY"]
-
-assert HX_GAP > 0
-assert P["branchFloor"] > Z0 + D / 2
-assert ZB + P["branchD"] / 2 < H - INS
-assert P["valvePitch"] > 2 * P["valveSeatR"]
-assert 0.0 <= P["explode"] <= 1.0
-
-VALVE_XY = (-X, S)
-PUMP_XY = (X, S)
-
-COOLANT_LOCAL = [(-HPX, HPY), (HPX, -HPY)]
-REFRIGERANT_LOCAL = [(-HPX, -HPY), (HPX, HPY)]
-COOLANT_GLOBAL = [(a, b + HX_Y) for a, b in COOLANT_LOCAL]
-
-VP = P["valvePitch"]
-VALVE_PORTS = [
-    (-X, S),
-    (-X + VP, S),
-    (-X - VP, S),
-    (-X, S - VP),
-    (-X, S + VP)
-]
+X0, S = P["x"], P["s"]
+f = P["d"] / 2
+u, a = P["qSeatR"], P["qSeatL"]
+b, k = P["qTipR"], P["qTipL"]
+t = P["t"]
+fit = P["fit"]
+edge = P["edgeChamfer"]
+signs = (-1, 1)
 
 
-def compound(shapes):
-    return cq.Compound.makeCompound(shapes)
+def as_shape(item):
+    return item.val() if isinstance(item, cq.Workplane) else item
 
 
-def cylinder_z(radius, z1, z2, x=0.0, y=0.0):
+def compound(items):
+    return cq.Compound.makeCompound([
+        as_shape(item) for item in items
+    ])
+
+
+def cylinder(r, z1, z2, x=0, y=0):
     return cq.Solid.makeCylinder(
-        radius, z2 - z1,
-        cq.Vector(x, y, z1),
-        cq.Vector(0, 0, 1)
+        r, z2-z1, cq.Vector(x, y, z1), cq.Vector(0, 0, 1)
     )
 
 
-def cylinder_between(radius, a, b):
-    dx = b[0] - a[0]
-    dy = b[1] - a[1]
-    dz = b[2] - a[2]
-    length = math.sqrt(dx * dx + dy * dy + dz * dz)
-    return cq.Solid.makeCylinder(
-        radius, length,
-        cq.Vector(a[0], a[1], a[2]),
-        cq.Vector(dx / length, dy / length, dz / length)
-    )
+def rounded_block(dx, dy, z1, z2, radius):
+    return (cq.Workplane("XY")
+            .box(dx, dy, z2-z1)
+            .edges("|Z").fillet(radius)
+            .translate((0, 0, (z1+z2)/2)))
 
 
-def round_block(length, width, height, radius, z=0.0):
-    return (
-        cq.Workplane("XY")
-        .box(length, width, height)
-        .edges("|Z").fillet(radius)
-        .translate((0, 0, z + height / 2))
-    )
-
-
-def soft_chamfer(wp, selector, size):
-    for factor in (1.0, 0.5, 0.25):
+def soft_chamfer(obj, face, distance):
+    for size in (distance, distance/2, distance/4):
         try:
-            return (
-                wp.faces(selector)
-                .edges("not %CIRCLE")
-                .chamfer(size * factor)
-            )
+            return obj.faces(face).edges("not %CIRCLE").chamfer(size)
         except Exception:
             continue
-    return wp
+    return obj
 
 
-def annulus(ro, ri, z1, z2, x=0.0, y=0.0):
-    return (
-        cq.Workplane("XY")
-        .circle(ro).circle(ri)
-        .extrude(z2 - z1)
-        .translate((x, y, z1))
-        .val()
-    )
+def turned(profile):
+    return (cq.Workplane("XZ")
+            .polyline([(r, z) for z, r in profile])
+            .close()
+            .revolve(360, (0, 0), (0, 1)))
 
 
-def turned_blank(profile):
-    points = [(0, profile[0][1])] + profile + [(0, profile[-1][1])]
-    return (
-        cq.Workplane("XZ")
-        .polyline(points).close()
-        .revolve(360, (0, 0), (0, 1))
-    )
+def turned_x(profile):
+    return turned(profile).rotate((0, 0, 0), (0, 1, 0), 90)
 
 
-def spigot(radius, x, y):
-    return (
-        turned_blank([
-            (radius - C, -INS),
-            (radius, -INS + C),
-            (radius, 0.3)
-        ])
-        .translate((x, y, 0))
-        .val()
-    )
+def annulus(ri, ro, height):
+    return (cq.Workplane("XY")
+            .circle(ro).circle(ri)
+            .extrude(height))
 
 
-def slot_tool(length, width, depth, x, y, z, angle=0):
-    return (
-        cq.Workplane("XY")
-        .slot2D(length, width, angle)
-        .extrude(depth)
-        .translate((x, y, z))
-        .val()
-    )
+def fastener(shaft_r, head_d, shank_length, head_height):
+    head = cq.Workplane("XY").polygon(6, head_d).extrude(head_height)
+    head = soft_chamfer(head, ">Z", 0.2)
+    shaft = cylinder(shaft_r, -shank_length, 0.15)
+    return head.union(shaft)
 
 
-# ============================================================
-# 一、工程塑料歧管：安装耳、双主水路及内部支路
-# ============================================================
-
-manifold = round_block(L, W, H, min(P["corner"], 6.0))
-manifold = soft_chamfer(manifold, ">Z", C)
-
-ear_length = 2 * P["earProjection"] + P["earOverlap"]
-ear_cx = L / 2 - P["earInset"]
-ear_cy = W / 2 + P["earProjection"] - P["earOverlap"] / 2
-
-ear_seed = round_block(P["earW"], ear_length, P["earH"], 3.5)
-ear_seed = soft_chamfer(ear_seed, ">Z", C)
-ear_seed = (
-    ear_seed.faces(">Z").workplane()
-    .pushPoints([(0, P["earOverlap"] / 2)])
-    .cboreHole(
-        P["earHoleD"],
-        P["earCounterD"],
-        P["earCounterDepth"]
-    )
+# 歧管主体。
+base = rounded_block(
+    L, W, -Z0, Z0, min(P["corner"], P["bodyCorner"])
 )
 
-ears = []
-for sx in (-1, 1):
-    for sy in (-1, 1):
-        ear = ear_seed.val()
-        if sy < 0:
-            ear = ear.rotate((0, 0, 0), (0, 0, 1), 180)
-        ears.append(ear.translate((sx * ear_cx, sy * ear_cy, 0)))
+base = base.edges("not |Z").fillet(P["bodyEdge"])
 
-manifold = manifold.union(compound(ears))
+ear_r = P["earR"]
+ear_h = P["earH"]
+ear_lip = P["earLipR"]
+ear_hole = P["earHoleR"] + P["earClearance"]
 
-# 两条直径16毫米的纵向盲孔。
-main_tools = []
-for yy in (-S, S):
-    main_tools.append(
-        cylinder_between(
-            D / 2,
-            (-L / 2 - 1, yy, Z0),
-            (L / 2 - P["end"], yy, Z0)
-        )
-    )
+# 安装耳采用完整闭合的环形截面，直接形成通孔和孔口倒角。
+ear_blank = turned([
+    (0, ear_r-edge),
+    (edge, ear_r),
+    (ear_h-edge, ear_r),
+    (ear_h, ear_r-edge),
+    (ear_h, ear_lip),
+    (ear_h+0.7, ear_lip),
+    (ear_h+1, ear_lip-0.3),
+    (ear_h+1, ear_hole+0.4),
+    (ear_h+0.6, ear_hole),
+    (0.4, ear_hole),
+    (0, ear_hole+0.4)
+])
 
-manifold = manifold.cut(compound(main_tools))
-
-# 五通阀的五个独立底孔、泵吸入口及板换进出孔。
-vertical_tools = []
-for i, (xx, yy) in enumerate(VALVE_PORTS):
-    lower = Z0 if i == 0 else ZF
-    vertical_tools.append(
-        cylinder_z(P["valveBore"] / 2, lower, H + 1, xx, yy)
-    )
-
-vertical_tools.append(cylinder_z(D / 2, ZF, H + 1, X, S))
-
-for xx, yy in COOLANT_GLOBAL:
-    vertical_tools.append(cylinder_z(D / 2, ZF, H + 1, xx, yy))
-
-bypass_x = -L / 2 + P["bypassInset"]
-vertical_tools.append(
-    cylinder_between(
-        P["branchD"] / 2,
-        (bypass_x, S, Z0),
-        (bypass_x, S + VP + 1, Z0)
-    )
-)
-
-manifold = manifold.cut(compound(vertical_tools))
-
-# 上层独立支路：阀至泵、阀至回水、阀至板换、
-# 旁通支路以及板换返回主水路的斜孔。
-branch_paths = [
-    ((-X + VP, S, ZB), (X, S, ZB)),
-    ((-X - VP, S, ZB), (-X - VP, -S, Z0)),
-    (
-        (-X, S - VP, ZB),
-        (COOLANT_GLOBAL[0][0], COOLANT_GLOBAL[0][1], ZB)
-    ),
-    ((-X, S + VP, ZB), (bypass_x, S + VP, Z0)),
-    (
-        (COOLANT_GLOBAL[1][0], COOLANT_GLOBAL[1][1], ZB),
-        (COOLANT_GLOBAL[1][0], -S, Z0)
-    )
+ear_points = [
+    (sx*(L/2-P["earInset"]), sy*(W/2+P["earOffset"]))
+    for sx in signs for sy in signs
 ]
+
+ear_members = [
+    ear_blank.translate((px, py, -Z0))
+    for px, py in ear_points
+]
+
+base = base.union(compound(ear_members))
+
+# 水平主水路采用独立的闭合阶梯钻孔工具。
+main_drill = turned_x([
+    (-L/2+P["end"], 0),
+    (-L/2+P["end"], f),
+    (L/2-P["qInsert"], f),
+    (L/2-P["qInsert"], P["qInsertR"]+fit),
+    (L/2+3, P["qInsertR"]+fit),
+    (L/2+3, 0)
+])
+
+rail_tools = [
+    main_drill.translate((0, sy*S, 0))
+    for sy in signs
+]
+
+base = base.cut(compound(rail_tools))
+
+# 快插定位凸台采用环形回转截面，内径与接头座配合。
+boss = turned_x([
+    (-1, u+2),
+    (2-edge, u+2),
+    (2, u+2-edge),
+    (2, u+fit),
+    (-1, u+fit)
+])
+
+boss_members = [
+    boss.translate((L/2, sy*S, 0))
+    for sy in signs
+]
+
+base = base.union(compound(boss_members))
+
+
+# 支孔末端带短锥形引导段，保证与水平主管形成横向相交。
+def branch_drill(socket_r, insertion, mouth):
+    return turned([
+        (0, 0),
+        (0, f-P["branchRelief"]),
+        (P["branchLead"], f),
+        (Z0-insertion, f),
+        (Z0-insertion, socket_r+fit),
+        (Z0-mouth, socket_r+fit),
+        (Z0, socket_r+fit+mouth),
+        (Z0+1, socket_r+fit+mouth),
+        (Z0+1, 0)
+    ])
+
+
+branch_ch = branch_drill(
+    b, P["chInsert"], P["branchChamfer"]
+)
+
+branch_pump = branch_drill(
+    P["inletR"], P["inletInsert"], P["branchChamfer"]
+)
+
+branch_valve = branch_drill(
+    P["inletR"], P["inletInsert"], P["valveChamfer"]
+)
 
 branch_tools = [
-    cylinder_between(P["branchD"] / 2, a, b)
-    for a, b in branch_paths
+    branch_ch.translate((-X0, S, 0)),
+    branch_ch.translate((-X0, -S, 0)),
+    branch_pump.translate((X0, S, 0)),
+    branch_valve.translate((X0, -S, 0))
 ]
-manifold = manifold.cut(compound(branch_tools))
 
-# 精确插接座及环形密封槽。
-interface_tools = []
-for xx, yy in VALVE_PORTS:
-    interface_tools.append(
-        cylinder_z(
-            P["valveSeatR"] + CLR,
-            H - INS - CLR, H + 1, xx, yy
-        )
-    )
+base = base.cut(compound(branch_tools))
 
-for xx, yy in [PUMP_XY] + COOLANT_GLOBAL:
-    interface_tools.append(
-        cylinder_z(
-            P["waterSeatR"] + CLR,
-            H - INS - CLR, H + 1, xx, yy
-        )
-    )
+# 五通阀外围四个独立阀井。
+stem_r = P["stemR"]
+stem_bore = P["stemBoreR"]
+stem_depth = P["stemInsert"]
 
-valve_seal_r = P["valveD"] / 2 - 1.4
-pump_seal_r = P["pumpD"] / 2 - 2.0
-
-interface_tools.append(
-    annulus(
-        valve_seal_r, valve_seal_r - SEAL_W,
-        H - SEAL_D, H + 0.5, -X, S
-    )
-)
-interface_tools.append(
-    annulus(
-        pump_seal_r, pump_seal_r - SEAL_W,
-        H - SEAL_D, H + 0.5, X, S
-    )
+valve_web = (
+    math.sqrt(2)*P["stem"]
+    - P["inletR"] - stem_r
+    - 2*fit - P["valveChamfer"]
 )
 
-hx_seal_r = P["waterSeatR"] + 3.5
-for xx, yy in COOLANT_GLOBAL:
-    interface_tools.append(
-        annulus(
-            hx_seal_r, hx_seal_r - SEAL_W,
-            H - SEAL_D, H + 0.5, xx, yy
-        )
-    )
+assert valve_web > 0
 
-for yy in (-S, S):
-    interface_tools.append(
-        cylinder_between(
-            P["stem"] + CLR,
-            (-L / 2 - 1, yy, Z0),
-            (-L / 2 + P["qInsert"] + CLR, yy, Z0)
-        )
-    )
+stem_well = turned([
+    (Z0-P["stemWellDepth"], 0),
+    (Z0-P["stemWellDepth"], stem_bore),
+    (Z0-stem_depth, stem_bore),
+    (Z0-stem_depth, stem_r+fit),
+    (Z0+1, stem_r+fit),
+    (Z0+1, 0)
+])
 
-manifold = manifold.cut(compound(interface_tools))
-
-# 前侧减重槽及右侧上表面加强筋间的凹槽。
-relief_tools = []
-for xx in (-82.0, 0.0, 82.0):
-    for zz in (H / 3, 2 * H / 3):
-        relief_tools.append(
-            cq.Workplane("XZ")
-            .slot2D(P["slotL"], P["slotW"])
-            .extrude(P["slotDepth"] + 1)
-            .translate((xx, -W / 2 + P["slotDepth"], zz))
-            .val()
-        )
-
-for xx in (88.0, 102.0, 116.0):
-    relief_tools.append(
-        slot_tool(
-            48.0, 5.0, 2.5,
-            xx, -S, H - 1.5, 90
-        )
-    )
-
-manifold = manifold.cut(compound(relief_tools))
-
-# 一体成型的铭牌座，保留浅凹标识面。
-tag = round_block(P["tagW"], P["tagL"], P["tagH"] + 0.2, 2.5)
-tag = (
-    tag.faces(">Z").workplane()
-    .rect(P["tagW"] - 4, P["tagL"] - 4)
-    .cutBlind(-P["tagDepth"])
-)
-tag = tag.translate((-L / 2 + 33, -S, H - 0.2))
-manifold = manifold.union(tag)
-
-
-# ============================================================
-# 二、电子水阀与电子水泵：真实湿腔、干腔和等质量机芯
-# ============================================================
-
-def make_drive(diameter, height, core_kg, wet_top, is_pump):
-    radius = diameter / 2
-    inner_r = radius - T
-    core_r = inner_r - P["coreGap"]
-    bolt_n = 6 if is_pump else 5
-    bolt_circle_r = radius - P["capHoleInset"]
-
-    # 等效机芯与铝壳使用相同密度，以净实体体积匹配假设机芯质量。
-    # 补偿端盖安装盲孔进入机芯部分所扣除的体积。
-    bolt_intrusion = max(0.0, P["capHoleDepth"] - T)
-    bolt_removed = (
-        bolt_n * math.pi * (P["capHoleD"] / 2) ** 2 * bolt_intrusion
-    )
-    core_volume = core_kg * 1000000 / P["rhoAluminum"]
-    core_h = (core_volume + bolt_removed) / (math.pi * core_r ** 2)
-    core_bottom = height - T - core_h
-    dry_bottom = wet_top + T
-
-    assert core_bottom > dry_bottom
-    assert bolt_circle_r + P["capHoleD"] / 2 < core_r
-
-    lower_groove = wet_top + T + 0.5
-    upper_groove = height - 7.5
-    groove_depth = 1.4
-    groove_width = 2.2
-
-    # 回转外轮廓包含底端倒角、两道环形收口及圆角端盖。
-    shell_profile = [
-        (radius - C, 0),
-        (radius, C),
-        (radius, lower_groove - 0.4),
-        (radius - groove_depth, lower_groove),
-        (radius - groove_depth, lower_groove + groove_width),
-        (radius, lower_groove + groove_width + 0.4),
-        (radius, upper_groove - 0.4),
-        (radius - groove_depth, upper_groove),
-        (radius - groove_depth, upper_groove + groove_width),
-        (radius, upper_groove + groove_width + 0.4),
-        (radius, height)
-    ]
-
-    body = turned_blank(shell_profile)
-    body = body.faces(">Z").edges().fillet(P["capRound"])
-
-    if is_pump:
-        local_ports = [(0.0, 0.0)]
-        pin_r = P["waterSeatR"]
-        bore_r = D / 2
-    else:
-        local_ports = [
-            (0.0, 0.0),
-            (VP, 0.0),
-            (-VP, 0.0),
-            (0.0, -VP),
-            (0.0, VP)
-        ]
-        pin_r = P["valveSeatR"]
-        bore_r = P["valveBore"] / 2
-
-    pins = [spigot(pin_r, a, b) for a, b in local_ports]
-    body = body.union(compound(pins))
-
-    # 一体式电气插座外壳，轴向布置在机壳上部。
-    plug_z = height - P["plugTopInset"]
-    plug_length = P["plugL"] + P["plugOverlap"]
-    plug_center = radius + (P["plugL"] - P["plugOverlap"]) / 2
-
-    plug = (
-        cq.Workplane("XY")
-        .box(plug_length, P["plugW"], P["plugH"])
-        .edges("|X").fillet(2.5)
-    )
-    plug = soft_chamfer(plug, ">X", C)
-    plug = plug.translate((plug_center, 0, plug_z))
-    body = body.union(plug)
-
-    if is_pump:
-        # 偏心径向出水口，带加强根部、卡环和端面倒角。
-        noz_r = P["port"] / 2
-        nozzle_end = radius + P["out"]
-        nozzle_z = (wet_top + T) / 2
-
-        nozzle_profile = [
-            (noz_r, radius - 10),
-            (noz_r, radius + 4),
-            (noz_r - 1, radius + 5),
-            (noz_r - 1, nozzle_end - 13),
-            (noz_r, nozzle_end - 12),
-            (noz_r + P["cord"], nozzle_end - 11),
-            (noz_r + P["cord"], nozzle_end - 8),
-            (noz_r, nozzle_end - 7),
-            (noz_r, nozzle_end - C),
-            (noz_r - C, nozzle_end)
-        ]
-
-        nozzle = (
-            turned_blank(nozzle_profile)
-            .rotate((0, 0, 0), (0, 1, 0), 90)
-            .translate((0, P["pumpOutletOffset"], nozzle_z))
-        )
-        body = body.union(nozzle)
-
-    # 湿腔与电机干腔由三毫米实体隔板分隔。
-    wet_cavity = cylinder_z(inner_r, T, wet_top)
-
-    dry_cavity = (
-        cq.Workplane("XZ")
-        .polyline([
-            (0, dry_bottom),
-            (inner_r, dry_bottom),
-            (inner_r, height - T),
-            (core_r, height - T),
-            (core_r, core_bottom),
-            (0, core_bottom)
-        ])
-        .close()
-        .revolve(360, (0, 0), (0, 1))
-        .val()
-    )
-
-    pw = P["plugWall"]
-    mouth_start = radius + pw
-    mouth_end = radius + P["plugL"] + 1
-
-    mouth = (
-        cq.Workplane("XY")
-        .box(
-            mouth_end - mouth_start,
-            P["plugW"] - 2 * pw,
-            P["plugH"] - 2 * pw
-        )
-        .edges("|X").fillet(2.0)
-        .translate(((mouth_start + mouth_end) / 2, 0, plug_z))
-        .val()
-    )
-
-    body = body.cut(compound([wet_cavity, dry_cavity, mouth]))
-
-    # 真正打通所有湿腔接口。
-    inlet_bores = [
-        cylinder_z(bore_r, -INS - 1, T + 1, a, b)
-        for a, b in local_ports
-    ]
-    body = body.cut(compound(inlet_bores))
-
-    if is_pump:
-        outlet_bore = cylinder_between(
-            D / 2,
-            (0, P["pumpOutletOffset"], nozzle_z),
-            (radius + P["out"] + 1, P["pumpOutletOffset"], nozzle_z)
-        )
-        body = body.cut(outlet_bore)
-
-    # 插座内的三条端子舌片，根部嵌入插座后壁。
-    terminal_length = P["plugL"] - pw - 3.0
-    terminal_shapes = []
-    for yy in (-7.0, 0.0, 7.0):
-        terminal_shapes.append(
-            cq.Solid.makeBox(
-                terminal_length, 2.2, 1.2,
-                cq.Vector(mouth_start - 0.4, yy - 1.1, plug_z - 0.6)
-            )
-        )
-    body = body.union(compound(terminal_shapes))
-
-    # 阀盖五孔、泵盖六孔，均为真实盲沉孔。
-    bolt_points = [
-        (
-            bolt_circle_r * math.cos(2 * math.pi * i / bolt_n),
-            bolt_circle_r * math.sin(2 * math.pi * i / bolt_n)
-        )
-        for i in range(bolt_n)
-    ]
-    body = (
-        body.faces(">Z").workplane()
-        .pushPoints(bolt_points)
-        .cboreHole(
-            P["capHoleD"],
-            P["capCounterD"],
-            P["capCounterDepth"],
-            P["capHoleDepth"]
-        )
-    )
-
-    # 端盖腰形工艺槽和中央铭牌浅凹区。
-    cover_tools = [
-        slot_tool(20.0, 3.6, 1.4, 0, yy, height - 0.8)
-        for yy in (-10.0, 10.0)
-    ]
-    cover_tools.append(
-        cq.Solid.makeBox(
-            24.0, 9.0, P["tagDepth"] + 0.5,
-            cq.Vector(-12.0, -4.5, height - P["tagDepth"])
-        )
-    )
-    body = body.cut(compound(cover_tools))
-
-    return body
-
-
-valve = make_drive(
-    P["valveD"],
-    P["valveH"],
-    P["valveCoreKg"],
-    P["valveWetH"],
-    False
-)
-
-# 五个端口采用中心加四向对称布置，旋转后仍与歧管孔位吻合。
-valve = (
-    valve.rotate((0, 0, 0), (0, 0, 1), 180)
-    .translate((-X, S, H))
-)
-
-pump = make_drive(
-    P["pumpD"],
-    P["pumpH"],
-    P["pumpCoreKg"],
-    P["pumpWetH"],
-    True
-)
-pump = pump.translate((X, S, H))
-
-
-# ============================================================
-# 三、二十层不锈钢板式换热器
-# ============================================================
-
-# 下端板的冷却液接口直接插入歧管。
-hx_bottom = round_block(HX_L, HX_W, HX_END, P["chCorner"])
-hx_bottom = soft_chamfer(hx_bottom, "<Z", C)
-
-hx_pins = [
-    spigot(P["waterSeatR"], a, b)
-    for a, b in COOLANT_LOCAL
+stem_tools = [
+    stem_well.translate((
+        X0+sx*P["stem"], -S+sy*P["stem"], 0
+    ))
+    for sx in signs for sy in signs
 ]
-hx_bottom = hx_bottom.union(compound(hx_pins))
 
-hx_lower_bores = [
-    cylinder_z(D / 2, -INS - 1, HX_END + 1, a, b)
-    for a, b in COOLANT_LOCAL
+base = base.cut(compound(stem_tools))
+
+# 顶面密封槽，五通阀使用整体外围密封槽。
+seal_positions = [
+    (-X0, S, b+1.5),
+    (-X0, -S, b+1.5),
+    (X0, S, P["inletR"]+1.5),
+    (X0, -S, P["vD"]/2-3.7)
 ]
-hx_bottom = hx_bottom.cut(compound(hx_lower_bores))
 
-# 每片均保留四个真实贯通孔。
-hx_sheet = round_block(HX_L, HX_W, HX_T, P["chCorner"])
-hx_sheet = (
-    hx_sheet.faces(">Z").workplane()
-    .pushPoints(COOLANT_LOCAL + REFRIGERANT_LOCAL)
-    .hole(D)
-)
+seal_tools = []
 
-# 板间周边封框，外缘内缩形成可辨识的板片层次。
-rim_l = HX_L - 2 * P["chInset"]
-rim_w = HX_W - 2 * P["chInset"]
-rim_t = P["chRimT"]
-rim_r = P["chCorner"] - 1.0
+for px, py, ri in seal_positions:
+    groove = annulus(
+        ri, ri+P["sealWidth"], P["sealDepth"]+0.5
+    )
+    seal_tools.append(
+        groove.translate((px, py, Z0-P["sealDepth"]))
+    )
 
-rim_outer = round_block(rim_l, rim_w, HX_GAP, rim_r, HX_T)
-rim_inner = round_block(
-    rim_l - 2 * rim_t,
-    rim_w - 2 * rim_t,
-    HX_GAP + 0.4,
-    rim_r - rim_t,
-    HX_T - 0.2
-)
-hx_rim = rim_outer.cut(rim_inner)
+base = base.cut(compound(seal_tools))
 
-# 奇偶流层交替封闭另一介质的两条集管。
-def make_plate_cell(isolated_ports):
-    collars = [
-        annulus(
-            D / 2 + P["chCollarT"],
-            D / 2,
-            HX_T, HX_PITCH, a, b
+# 前侧嵌入式铭牌凹区。
+tag_pocket = (cq.Workplane("XY")
+              .box(P["tagL"]+0.2, P["tagRecess"]+1,
+                   P["tagH"]+0.2)
+              .edges("|Y").fillet(1.1)
+              .translate((0, -W/2+(P["tagRecess"]-1)/2, 0)))
+
+base = base.cut(tag_pocket)
+
+# 铭牌背面微量嵌入歧管，外露尺寸保持不变。
+tag_embed = fit
+tag_front = -W/2+P["tagRecess"]-P["tagT"]
+tag_y = tag_front+(P["tagT"]+tag_embed)/2
+
+tag = (cq.Workplane("XY")
+       .box(P["tagL"], P["tagT"]+tag_embed, P["tagH"])
+       .edges("|Y").fillet(1)
+       .translate((0, tag_y, 0)))
+
+tag = soft_chamfer(tag, "<Y", 0.15)
+
+tag_marks = []
+
+for index in range(4):
+    mark = (cq.Workplane("XZ")
+            .slot2D(30-4*index, 0.9)
+            .extrude(0.45)
+            .translate((-4, tag_front+0.22, 5-3*index)))
+    tag_marks.append(mark)
+
+tag = tag.cut(compound(tag_marks))
+
+manifold = as_shape(base.union(tag))
+
+# 快插接头：插入段、座圈、卡环、密封槽及倒角端头。
+q_end = a+k
+q_seal_center = q_end-7
+q_seal_half = P["cord"]+0.15
+q_seal_root = b-P["sealDepth"]
+q_clip_start = P["qClipOffset"]
+q_clip_end = q_clip_start+P["qClipW"]
+
+quick_profile = [
+    (-P["qInsert"], P["qInsertR"]-edge),
+    (-P["qInsert"]+edge, P["qInsertR"]),
+    (0, P["qInsertR"]),
+    (0, u-0.4),
+    (0.4, u),
+    (q_clip_start, u),
+    (q_clip_start, u+0.7),
+    (q_clip_start+0.3, u+1),
+    (q_clip_end-0.3, u+1),
+    (q_clip_end, u+0.7),
+    (q_clip_end, u),
+    (a-edge, u),
+    (a, u-edge),
+    (a, b),
+    (q_seal_center-q_seal_half, b),
+    (q_seal_center-q_seal_half, q_seal_root),
+    (q_seal_center+q_seal_half, q_seal_root),
+    (q_seal_center+q_seal_half, b),
+    (q_end-3, b),
+    (q_end-3, b+0.6),
+    (q_end-2.6, b+1),
+    (q_end-edge, b+1),
+    (q_end, b+1-edge),
+    (q_end, f+edge),
+    (q_end-edge, f),
+    (-P["qInsert"]+0.4, f),
+    (-P["qInsert"], f+0.4)
+]
+
+quick = turned_x(quick_profile)
+supply = as_shape(quick.translate((L/2, S, 0)))
+return_port = as_shape(quick.translate((L/2, -S, 0)))
+
+# 板式换热器，长边沿 Y，中心位于 X=-56。
+CL, CW, CH = P["chL"], P["chW"], P["chH"]
+N = int(P["chN"])
+F, E = P["chF"], P["chE"]
+pitch = (CH-2*E)/N
+gap = pitch-F
+half_gap = gap/2
+web = P["chWall"]
+header_dx = P["chHeaderOffset"]
+header_web = P["chHeaderWall"]
+tie_r = P["chBoltHole"]/2
+bolt_r = P["chBoltD"]/2
+
+tie_pts = [
+    (sx*(CW/2-P["chBoltOffset"]), sy*(CL/2-P["chBoltOffset"]))
+    for sx in signs for sy in signs
+]
+
+assert gap > 0
+assert 2*(f+header_web) < header_dx
+
+# 每张板设置冷热两组集流孔及四个拉杆孔。
+sheet = rounded_block(CW, CL, 0, F, P["corner"])
+
+sheet_tools = [
+    cylinder(f, -0.5, F+0.5, sx*header_dx, sy*S)
+    for sx in signs for sy in signs
+]
+
+sheet_tools.extend([
+    cylinder(tie_r, -0.5, F+0.5, px, py)
+    for px, py in tie_pts
+])
+
+sheet = sheet.cut(compound(sheet_tools))
+
+# 上下端板采用独立进出口孔及螺钉沉孔。
+lower_cap = rounded_block(CW, CL, 0, E, P["corner"])
+lower_cap = soft_chamfer(lower_cap, "<Z", 0.3)
+
+lower_tools = [
+    cylinder(f, -1, E+1, 0, sy*S)
+    for sy in signs
+]
+
+lower_tools.extend([
+    cylinder(bolt_r, 0.5, E+0.5, px, py)
+    for px, py in tie_pts
+])
+
+lower_cap = lower_cap.cut(compound(lower_tools))
+
+upper_cap = rounded_block(CW, CL, 0, E, P["corner"])
+upper_cap = soft_chamfer(upper_cap, ">Z", 0.3)
+
+upper_tools = [
+    cylinder(f, -1, E+1, 0, sy*S)
+    for sy in signs
+]
+
+upper_tools.extend([
+    cylinder(tie_r, -0.5, E+0.5, px, py)
+    for px, py in tie_pts
+])
+
+upper_cap = upper_cap.cut(compound(upper_tools))
+
+upper_seats = [
+    cylinder(P["chBoltSeat"]/2, E-P["chBoltDepth"], E+0.5, px, py)
+    for px, py in tie_pts
+]
+
+upper_cap = upper_cap.cut(compound(upper_seats))
+upper_cap = upper_cap.translate((0, 0, CH-E))
+
+# 薄壁周边封框，板片之间保留真实流体空腔。
+frame_w = CW-2*P["chInset"]
+frame_l = CL-2*P["chInset"]
+frame_r = 5
+
+
+def gap_frame(height):
+    outer = rounded_block(frame_w, frame_l, 0, height, frame_r)
+    inner = rounded_block(
+        frame_w-2*web, frame_l-2*web,
+        -0.2, height+0.2, frame_r-web
+    )
+    return outer.cut(inner)
+
+
+full_frame = gap_frame(gap)
+end_frame = gap_frame(half_gap)
+
+header_seal = annulus(f, f+header_web, gap)
+header_end_seal = annulus(f, f+header_web, half_gap)
+tie_sleeve = annulus(tie_r, tie_r+0.5, gap)
+tie_end_sleeve = annulus(tie_r, tie_r+0.5, half_gap)
+
+# 端部腰形分配腔将外部中心接口引向相应的集流孔。
+dist_outer = (cq.Workplane("XY")
+              .slot2D(header_dx+2*(f+header_web), 2*(f+header_web))
+              .extrude(half_gap))
+
+dist_inner = (cq.Workplane("XY")
+              .slot2D(header_dx+2*f, 2*f)
+              .extrude(half_gap+0.4)
+              .translate((0, 0, -0.2)))
+
+distributor = dist_outer.cut(dist_inner)
+
+ch_members = [lower_cap, upper_cap]
+
+for n in range(N):
+    sheet_z = E+half_gap+n*pitch
+    ch_members.append(sheet.translate((0, 0, sheet_z)))
+
+# 相邻流隙交替封闭不同的集流孔。
+for n in range(N-1):
+    z = E+half_gap+n*pitch+F
+    ch_members.append(full_frame.translate((0, 0, z)))
+    sealed_x = header_dx if n % 2 == 0 else -header_dx
+
+    for sy in signs:
+        ch_members.append(
+            header_seal.translate((sealed_x, sy*S, z))
         )
-        for a, b in isolated_ports
-    ]
-    joining_shapes = [hx_rim.val()] + collars
-    return hx_sheet.union(compound(joining_shapes)).val()
 
-
-coolant_cell = make_plate_cell(REFRIGERANT_LOCAL)
-refrigerant_cell = make_plate_cell(COOLANT_LOCAL)
-
-hx_layers = []
-for i in range(HX_N):
-    seed = coolant_cell if i % 2 == 0 else refrigerant_cell
-    hx_layers.append(
-        seed.translate((0, 0, HX_END + i * HX_PITCH))
-    )
-
-# 上端板：另一介质的两个沉口与密封槽。
-hx_top = round_block(
-    HX_L, HX_W, HX_END, P["chCorner"], HX_H - HX_END
-)
-hx_top = soft_chamfer(hx_top, ">Z", C)
-hx_top = (
-    hx_top.faces(">Z").workplane()
-    .pushPoints(REFRIGERANT_LOCAL)
-    .cboreHole(D, P["chCounterD"], P["chCounterDepth"])
-)
-
-hx_face_tools = []
-for xx, yy in REFRIGERANT_LOCAL:
-    hx_face_tools.append(
-        annulus(
-            hx_seal_r,
-            hx_seal_r - SEAL_W,
-            HX_H - SEAL_D,
-            HX_H + 0.5,
-            xx, yy
+    for px, py in tie_pts:
+        ch_members.append(
+            tie_sleeve.translate((px, py, z))
         )
-    )
 
-for yy in (-HPY, HPY):
-    hx_face_tools.append(
-        slot_tool(52.0, 4.0, 1.3, 0, yy, HX_H - 0.7)
-    )
+for side in signs:
+    z = E if side < 0 else CH-E-half_gap
+    active_x = side*header_dx
+    ch_members.append(end_frame.translate((0, 0, z)))
 
-hx_face_tools.append(
-    cq.Solid.makeBox(
-        P["tagL"],
-        P["tagW"],
-        P["tagDepth"] + 0.5,
-        cq.Vector(
-            -P["tagL"] / 2,
-            -P["tagW"] / 2,
-            HX_H - P["tagDepth"]
+    for sy in signs:
+        ch_members.append(
+            distributor.translate((active_x/2, sy*S, z))
         )
-    )
+        ch_members.append(
+            header_end_seal.translate((-active_x, sy*S, z))
+        )
+
+    for px, py in tie_pts:
+        ch_members.append(
+            tie_end_sleeve.translate((px, py, z))
+        )
+
+# 板换顶部两个阶梯式通孔接管。
+cp_h = P["chPortH"]
+
+ch_top_port = turned([
+    (0, u-0.4),
+    (0.4, u),
+    (3.6, u),
+    (4, u-0.4),
+    (4, b),
+    (cp_h-4, b),
+    (cp_h-4, b+0.6),
+    (cp_h-3.6, b+1),
+    (cp_h-1.4, b+1),
+    (cp_h-1, b+0.6),
+    (cp_h-1, b),
+    (cp_h-edge, b),
+    (cp_h, b-edge),
+    (cp_h, f+edge),
+    (cp_h-edge, f),
+    (0, f)
+])
+
+ch_bottom_port = turned([
+    (-P["chInsert"], b-0.5),
+    (-P["chInsert"]+0.5, b),
+    (0, b),
+    (0, f),
+    (-P["chInsert"]+0.4, f),
+    (-P["chInsert"], f+0.4)
+])
+
+for sy in signs:
+    ch_members.append(ch_top_port.translate((0, sy*S, CH)))
+    ch_members.append(ch_bottom_port.translate((0, sy*S, 0)))
+
+ch_bolt = fastener(
+    bolt_r, P["chBoltHead"],
+    CH-P["chBoltDepth"]-0.5,
+    4+P["chBoltDepth"]
 )
 
-hx_top = hx_top.cut(compound(hx_face_tools))
+for px, py in tie_pts:
+    ch_members.append(
+        ch_bolt.translate((px, py, CH-P["chBoltDepth"]))
+    )
 
-# 相邻板片、封框与端板共面贴合，复用两种单元避免逐层布尔合并。
-chiller = compound(
-    [hx_bottom.val()] + hx_layers + [hx_top.val()]
-).translate((0, HX_Y, H))
+chiller = compound(ch_members).translate((-X0, 0, Z0))
 
 
-# ============================================================
-# 四、两个工程塑料快插接头
-# ============================================================
+# 等质量机芯采用三级回转实体表示。
+def equivalent_core(radius, height, target_kg, is_pump):
+    upper_r = radius-10.6
+    middle_r = radius-2-t-0.6
+    nose_r = radius-12
+    upper_z = height-t
+    shoulder_z = height-17
+    middle_bottom = P["port"]+f+1 if is_pump else 22
 
-def make_quick_connector():
-    seat_r = P["qSeatR"]
-    seat_l = P["qSeatL"]
-    nose_r = P["qNoseR"]
-    tip = seat_l + P["qNoseL"]
-    insert = P["qInsert"]
-    bead = P["cord"]
+    target_volume = target_kg*1000000/P["rhoAluminum"]
+    upper_volume = math.pi*upper_r**2*(upper_z-shoulder_z)
+    middle_volume = math.pi*middle_r**2*(shoulder_z-middle_bottom)
 
-    # 旋转截面包括插入段、止挡肩、锁止凸缘和密封圈槽。
+    nose_length = (
+        (target_volume-upper_volume-middle_volume)
+        / (math.pi*nose_r**2)
+    )
+
+    nose_bottom = middle_bottom-nose_length
+
+    assert nose_length > 0 and nose_bottom > t+1
+
+    return turned([
+        (nose_bottom, 0),
+        (nose_bottom, nose_r),
+        (middle_bottom, nose_r),
+        (middle_bottom, middle_r),
+        (shoulder_z, middle_r),
+        (shoulder_z, upper_r),
+        (upper_z, upper_r),
+        (upper_z, 0)
+    ])
+
+
+# 阀泵共用铝壳制造轮廓。
+def motor_shell(radius, height):
+    R = radius
+    h = height
+    zi = P["inletInsert"]
+    ri = P["inletR"]
+    fh = P["flangeH"]
+    band = P["flangeBand"]
+
+    return turned([
+        (-zi, ri-0.5),
+        (-zi+0.5, ri),
+        (0, ri),
+        (0, R-edge),
+        (edge, R),
+        (fh-edge, R),
+        (fh, R-edge),
+        (fh, R-1),
+        (fh+band, R-1),
+        (fh+band, R-2),
+        (h-18, R-2),
+        (h-18, R-0.4),
+        (h-17.6, R),
+        (h-12.4, R),
+        (h-12, R-0.4),
+        (h-12, R-7),
+        (h-10, R-7),
+        (h-10, R-6.5),
+        (h-9.5, R-6),
+        (h-0.8, R-6),
+        (h, R-6.8),
+        (h, 0),
+        (h-t, 0),
+        (h-t, R-6-t),
+        (h-15, R-6-t),
+        (h-15, R-2-t),
+        (t, R-2-t),
+        (t, f),
+        (-zi+0.4, f),
+        (-zi, f+0.4)
+    ])
+
+
+def cooling_fin(radius, height, start_z):
+    fw = P["finWidth"]
+    rinner = radius-P["finDepth"]
+    top_z = height-18.25
+
+    return (cq.Workplane("XZ")
+            .polyline([
+                (rinner, start_z),
+                (radius-0.65, start_z),
+                (radius, start_z+0.65),
+                (radius, top_z-0.65),
+                (radius-0.65, top_z),
+                (rinner, top_z)
+            ])
+            .close().extrude(fw)
+            .translate((0, fw/2, 0)))
+
+
+# 电气插座采用实体薄壁插腔和三根定位插针。
+def electric_socket(radius, height):
+    end_x = radius+20
+    center_z = height-9
+
+    housing = (cq.Workplane("XY")
+               .box(P["plugL"], P["plugW"], P["plugH"])
+               .edges("|X").fillet(2)
+               .translate((end_x-P["plugL"]/2, 0, center_z)))
+
+    housing = soft_chamfer(housing, ">X", 0.45)
+    socket_depth = P["plugDepth"]
+
+    socket = (cq.Workplane("XY")
+              .box(socket_depth+1, P["plugW"]-4, P["plugH"]-4)
+              .edges("|X").fillet(1)
+              .translate((end_x-(socket_depth-1)/2, 0, center_z)))
+
+    housing = housing.cut(socket)
+    pin_length = socket_depth+P["pinBeyond"]
+
+    pin = (cq.Workplane("XY")
+           .box(pin_length, 2, 1)
+           .faces(">X").chamfer(0.2)
+           .translate((end_x-socket_depth+pin_length/2, 0, center_z)))
+
+    pins = [pin.translate((0, j*4, 0)) for j in (-1, 0, 1)]
+
+    return housing, pins
+
+
+# 泵出口沿正 X，外伸长度 40，中心高 24。
+def pump_discharge(radius):
+    xe = radius+P["out"]
+    groove_center = xe-8
+    groove_half = P["cord"]+0.15
+    collar_r = u-0.2
+
     profile = [
-        (P["stem"] - C, -insert),
-        (P["stem"], -insert + C),
-        (P["stem"], 0),
-        (seat_r - C, 0),
-        (seat_r, C),
-        (seat_r, seat_l - C),
-        (seat_r - C, seat_l),
-        (nose_r, seat_l),
-        (nose_r, seat_l + 3),
-        (nose_r + bead, seat_l + 4),
-        (nose_r + bead, seat_l + 6.5),
-        (nose_r, seat_l + 7.5),
-        (nose_r, tip - 8.0),
-        (nose_r - 1.5, tip - 8.0),
-        (nose_r - 1.5, tip - 8.0 + SEAL_W),
-        (nose_r, tip - 8.0 + SEAL_W),
-        (nose_r, tip - C),
-        (nose_r - C, tip)
+        (radius-4.8, 0),
+        (radius-4.8, b),
+        (radius-4.4, b),
+        (radius-4.4, collar_r-0.5),
+        (radius-3.9, collar_r),
+        (radius+0.4, collar_r),
+        (radius+1, collar_r-edge),
+        (radius+1, b),
+        (groove_center-groove_half, b),
+        (groove_center-groove_half, b-P["sealDepth"]),
+        (groove_center+groove_half, b-P["sealDepth"]),
+        (groove_center+groove_half, b),
+        (xe-4, b),
+        (xe-4, b+1.4),
+        (xe-3.4, b+2),
+        (xe-edge, b+2),
+        (xe, b+2-edge),
+        (xe, 0)
     ]
 
-    connector = turned_blank(profile)
-    connector = connector.cut(
-        cylinder_z(D / 2, -insert - 1, tip + 1)
-    )
+    outer = turned_x(profile).translate((0, 0, P["port"]))
 
-    # 四向卡扣窗口，保留足够的径向实体壁厚。
-    grip = (
-        cq.Workplane("YZ")
-        .slot2D(P["qGripL"], P["qGripW"])
-        .extrude(P["qGripDepth"] + 1.5)
-        .translate((seat_r - P["qGripDepth"], 0, seat_l / 2))
-        .val()
-    )
+    drill = turned_x([
+        (radius-10, 0),
+        (radius-10, f),
+        (xe-edge, f),
+        (xe+0.5, f+edge+0.5),
+        (xe+0.5, 0)
+    ]).translate((0, 0, P["port"]))
 
-    grips = [
-        grip.rotate((0, 0, 0), (0, 0, 1), angle)
-        for angle in (0, 90, 180, 270)
+    return outer, drill
+
+
+def build_motor(is_pump):
+    if is_pump:
+        R = P["pD"]/2
+        h = P["pH"]
+        core_mass = P["pCoreKg"]
+        fin_start = P["pFinStart"]
+    else:
+        R = P["vD"]/2
+        h = P["vH"]
+        core_mass = P["vCoreKg"]
+        fin_start = P["vFinStart"]
+
+    housing = motor_shell(R, h)
+    socket, pins = electric_socket(R, h)
+    additions = [socket]
+
+    # 十六道轴向散热筋作为一个工具组并入壳体。
+    regular_fin = cooling_fin(R, h, fin_start)
+
+    for index in range(int(P["finN"])):
+        angle = index*360/P["finN"]
+
+        if is_pump and index == 0:
+            fin = cooling_fin(R, h, fin_start+1.5)
+        else:
+            fin = regular_fin
+
+        additions.append(
+            fin.rotate((0, 0, 0), (0, 0, 1), angle)
+        )
+
+    port_drills = []
+
+    if not is_pump:
+        # 中央进口由回转截面形成，补充四个外围阀口。
+        stem = turned([
+            (-stem_depth, 0),
+            (-stem_depth, stem_r-0.5),
+            (-stem_depth+0.5, stem_r),
+            (0.5, stem_r),
+            (0.5, 0)
+        ])
+
+        for sx in signs:
+            for sy in signs:
+                px = sx*P["stem"]
+                py = sy*P["stem"]
+
+                additions.append(stem.translate((px, py, 0)))
+
+                port_drills.append(
+                    cylinder(stem_bore, -stem_depth-0.5, t+1, px, py)
+                )
+
+    housing = housing.union(compound(additions))
+
+    if is_pump:
+        nozzle, discharge_drill = pump_discharge(R)
+        housing = housing.union(nozzle)
+        housing = housing.cut(discharge_drill)
+
+    # 驱动盖四个沉孔和六角紧固件。
+    bolt_offset = (R-3.2)/math.sqrt(2)
+
+    bolt_points = [
+        (sx*bolt_offset, sy*bolt_offset)
+        for sx in signs for sy in signs
     ]
-    connector = connector.cut(compound(grips))
 
-    return connector.rotate((0, 0, 0), (0, 1, 0), -90).val()
+    bolt_seat_z = h-12-P["motorBoltDepth"]
+    drill_bottom = h-16.5
+
+    bolt_drill = turned([
+        (drill_bottom, 0),
+        (drill_bottom, P["motorBoltD"]/2+0.05),
+        (bolt_seat_z, P["motorBoltD"]/2+0.05),
+        (bolt_seat_z, P["motorBoltSeat"]/2),
+        (h-11.5, P["motorBoltSeat"]/2),
+        (h-11.5, 0)
+    ])
+
+    for px, py in bolt_points:
+        port_drills.append(bolt_drill.translate((px, py, 0)))
+
+    housing = housing.cut(compound(port_drills))
+
+    bolt = fastener(
+        P["motorBoltD"]/2, P["motorBoltHead"],
+        bolt_seat_z-drill_bottom-0.15,
+        4+P["motorBoltDepth"]
+    )
+
+    core = equivalent_core(R, h, core_mass, is_pump)
+    members = [housing, core]
+    members.extend(pins)
+
+    for px, py in bolt_points:
+        members.append(bolt.translate((px, py, bolt_seat_z)))
+
+    return compound(members)
 
 
-quick_seed = make_quick_connector()
-quick_in = quick_seed.translate((-L / 2, S, Z0))
-quick_out = quick_seed.translate((-L / 2, -S, Z0))
+# 水泵在后侧，五通阀在前侧。
+pump = build_motor(True).translate((X0, S, Z0))
+valve = build_motor(False).translate((X0, -S, Z0))
 
-
-# ============================================================
-# 五、六件装配、分向爆炸及材料数据
-# ============================================================
-
-ASSEMBLED_PARTS = {
-    "歧管本体": manifold.val(),
-    "五通电子水阀": valve.val(),
-    "电子水泵": pump.val(),
-    "板式换热器": chiller,
-    "进水快插接头": quick_in,
-    "回水快插接头": quick_out
+# 六个独立装配分件，全部统一为实体或复合实体。
+PARTS = {
+    "工程塑料歧管": as_shape(manifold),
+    "五通电子水阀": as_shape(valve),
+    "电子水泵": as_shape(pump),
+    "板式换热器": as_shape(chiller),
+    "供水快插接头": as_shape(supply),
+    "回水快插接头": as_shape(return_port)
 }
 
 MATERIALS = {
-    "歧管本体": "polymer",
-    "五通电子水阀": "aluminum",
-    "电子水泵": "aluminum",
+    "工程塑料歧管": "polymer",
+    "五通电子水阀": "aluminumCast",
+    "电子水泵": "aluminumCast",
     "板式换热器": "steel",
-    "进水快插接头": "polymerLight",
-    "回水快插接头": "polymerLight"
+    "供水快插接头": "polymer",
+    "回水快插接头": "polymer"
 }
 
+# 各总成按主材等效计重，机芯实体包含假设的驱动质量。
 DENSITIES = {
-    "歧管本体": P["rhoPolymer"],
+    "工程塑料歧管": P["rhoPlastic"],
     "五通电子水阀": P["rhoAluminum"],
     "电子水泵": P["rhoAluminum"],
     "板式换热器": P["rhoSteel"],
-    "进水快插接头": P["rhoPolymer"],
-    "回水快插接头": P["rhoPolymer"]
+    "供水快插接头": P["rhoPlastic"],
+    "回水快插接头": P["rhoPlastic"]
 }
 
-# 爆炸状态的最终分件位移，单位为毫米。
-EXPLODE_VECTORS = {
-    "歧管本体": (0.0, 0.0, 0.0),
-    "五通电子水阀": (-38.0, 35.0, P["explodeValve"]),
-    "电子水泵": (45.0, 38.0, P["explodePump"]),
-    "板式换热器": (0.0, -62.0, P["explodeChiller"]),
-    "进水快插接头": (-P["explodeQuick"], 24.0, 12.0),
-    "回水快插接头": (-P["explodeQuick"], -24.0, -12.0)
-}
+result = compound(list(PARTS.values()))
 
-# 第一阶段沿接口法向拔出，第二阶段沿各自方向展开。
-# 按钮可将参数设为0或1，也可在两者之间连续插值。
-def exploded_parts(progress):
-    f = max(0.0, min(1.0, progress))
-    if f == 0.0:
-        return dict(ASSEMBLED_PARTS)
-
-    initial = min(1.0, f / 0.12)
-    travel = max(0.0, (f - 0.12) / 0.88)
-    positioned = {}
-
-    for key, shape in ASSEMBLED_PARTS.items():
-        if key == "歧管本体":
-            positioned[key] = shape
-            continue
-
-        if key in ("进水快插接头", "回水快插接头"):
-            release = (-P["qInsert"] - 1.0, 0.0, 0.0)
-        else:
-            release = (0.0, 0.0, P["explodeLift"])
-
-        target = EXPLODE_VECTORS[key]
-        displacement = tuple(
-            initial * release[j] + travel * (target[j] - release[j])
-            for j in range(3)
-        )
-        positioned[key] = shape.translate(displacement)
-
-    return positioned
-
-
-PARTS = exploded_parts(P["explode"])
-result = cq.Compound.makeCompound(list(PARTS.values()))
-
-# 各部件净实体体积结合对应密度，由服务器分别核算干重并求和。
-main_length = 2 * (L - P["end"] - P["qInsert"])
-branch_length = sum(
-    math.sqrt(
-        (b[0] - a[0]) ** 2 +
-        (b[1] - a[1]) ** 2 +
-        (b[2] - a[2]) ** 2
+# 分件爆炸位移，单位毫米；导出实体保持正常装配状态。
+EXPLODE = {
+    "工程塑料歧管": (0, 0, 0),
+    "五通电子水阀": (
+        P["explodeMotorX"], -P["explodeMotorY"], P["explodeValveZ"]
+    ),
+    "电子水泵": (
+        P["explodeMotorX"], P["explodeMotorY"], P["explodePumpZ"]
+    ),
+    "板式换热器": (
+        P["explodeChX"], 0, P["explodeChZ"]
+    ),
+    "供水快插接头": (
+        P["explodeQX"], P["explodeQY"], 0
+    ),
+    "回水快插接头": (
+        P["explodeQX"], -P["explodeQY"], 0
     )
-    for a, b in branch_paths
+}
+
+# 补充工程量，体积、分件质量及总质量由实体与分件密度计算。
+inner_frame_w = frame_w-2*web
+inner_frame_l = frame_l-2*web
+inner_frame_r = frame_r-web
+
+projected_area = (
+    inner_frame_w*inner_frame_l
+    - (4-math.pi)*inner_frame_r**2
+    - 4*math.pi*(f+header_web)**2
+    - 4*math.pi*(tie_r+0.5)**2
 )
+
+exchange_area = (N-2)*projected_area/100
 
 METRICS = [
     {
-        "label": "装配部件数量",
+        "label": "独立装配件数",
         "value": round(float(len(PARTS)), 2),
         "unit": "件",
-        "note": "歧管、阀、泵、板换及两个独立快插接头"
+        "note": "歧管、阀、泵、板换及两个快插接头"
     },
     {
-        "label": "主水路等径段总长",
-        "value": round(main_length, 2),
+        "label": "主水路钻深合计",
+        "value": round(2*(L-P["end"]), 2),
         "unit": "mm",
-        "note": "两条直径16毫米的主水路，扣除插接座长度"
-    },
-    {
-        "label": "连接支路中心线长",
-        "value": round(branch_length, 2),
-        "unit": "mm",
-        "note": "五条内部连接支路，不含垂直接口孔"
+        "note": "两条直径16毫米的水平主孔，不含竖向支孔"
     },
     {
         "label": "换热板片数量",
-        "value": round(float(HX_N), 2),
+        "value": round(float(N), 2),
         "unit": "片",
-        "note": "不锈钢平板简化，冷热介质流层交替布置"
+        "note": "不含上下两块端板"
     },
     {
-        "label": "板间净流道高度",
-        "value": round(HX_GAP, 3),
+        "label": "板间净流隙",
+        "value": round(gap, 3),
         "unit": "mm",
-        "note": "扣除上下端板及板片实体厚度后的均布间隙"
+        "note": "板片节距扣除单片厚度"
+    },
+    {
+        "label": "有效换热投影面积",
+        "value": round(exchange_area, 2),
+        "unit": "cm²",
+        "note": "仅计两侧均为完整流隙的板片，扣除孔圈，不计压纹增益"
     }
 ]

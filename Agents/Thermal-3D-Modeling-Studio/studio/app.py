@@ -33,6 +33,7 @@ from azure.core.credentials import AccessToken
 from azure.core.exceptions import ClientAuthenticationError
 from azure.identity import AzureCliCredential, ChainedTokenCredential, CredentialUnavailableError, ManagedIdentityCredential
 from fastapi import FastAPI, HTTPException, Request, Response
+from fastapi.middleware.gzip import GZipMiddleware
 from fastapi.responses import FileResponse, JSONResponse, RedirectResponse, StreamingResponse
 from fastapi.staticfiles import StaticFiles
 from openai import APIError, AsyncOpenAI, BadRequestError, DefaultAsyncHttpx2Client
@@ -72,9 +73,10 @@ AOAI_ENDPOINT = os.getenv("AOAI_ENDPOINT", "").rstrip("/")  # no default: a fres
 AOAI_DEPLOYMENT = os.getenv("AOAI_DEPLOYMENT", "gpt-6.3-astra")
 AOAI_REASONING_EFFORT = os.getenv("AOAI_REASONING_EFFORT", "medium").strip()
 # Values a request may name, cheapest first; AOAI_REASONING_EFFORT is the default when a request does not choose ("off"/"default"
-# = send nothing). GPT-6 Astra does not support 'none' (OpenAI reasoning guide; on 2026-11-14 its Chat Completions endpoint answered
-# "Supported values are: 'low', 'medium', 'high', and 'xhigh'."), so the UI offers those four and a request for 'none' is sent as
-# 'low'. A deployment that refuses more narrows supported_efforts with its first such 400, and the UI follows.
+# = send nothing). The GPT-6 Astra models do not support 'none': the Responses API answers "Supported values are: 'low', 'medium',
+# 'high', 'xhigh', and 'max'." (2026-12-24), so a request for 'none' is sent as 'low'. A deployment that refuses more narrows
+# supported_efforts with its first such 400, and the UI follows. 'max' is left out on purpose: on 2026-12-26 the same cards took
+# two to three times as long as at 'xhigh' (a page 15-24 min) and looked no better.
 REASONING_EFFORTS = ("none", "low", "medium", "high", "xhigh")
 supported_efforts: tuple[str, ...] = ("low", "medium", "high", "xhigh")
 AOAI_MAX_TOKENS = int(os.getenv("AOAI_MAX_TOKENS", "64000"))
@@ -109,10 +111,6 @@ AOAI_TIMEOUT_DEFAULT_S = 600
 TCP_KEEPALIVE = [(socket.SOL_SOCKET, socket.SO_KEEPALIVE, 1), (socket.IPPROTO_TCP, socket.TCP_KEEPIDLE, 60),
                  (socket.IPPROTO_TCP, socket.TCP_KEEPINTVL, 30), (socket.IPPROTO_TCP, socket.TCP_KEEPCNT, 10)]
 HISTORY_TURNS = int(os.getenv("HISTORY_TURNS", "3"))  # assistant turns kept for iteration
-# Predicted outputs: when iterating on a previous model, send its raw output as the prediction so
-# unchanged code is accepted instead of decoded token-by-token. Off by default — gpt-6-astra
-# (2026-09-03) rejects the parameter ("unsupported_parameter"); enable once the deployment supports it.
-AOAI_PREDICTED_OUTPUTS = os.getenv("AOAI_PREDICTED_OUTPUTS", "0").strip().lower() not in ("0", "false", "off", "")
 # 轨 B (CadQuery → STEP): wall-clock budget for one OCCT run, retries with the traceback fed back to GPT-6,
 # and how many finished jobs to keep on disk (oldest are pruned).
 CAD_TIMEOUT_S = int(os.getenv("CAD_TIMEOUT_S", "150"))
@@ -147,6 +145,7 @@ MAX_CONCURRENT_CAD = int(os.getenv("MAX_CONCURRENT_CAD", "2"))
 MAX_PROMPT_CHARS = 8000
 MAX_IMAGE_DATA_URL_CHARS = 11_500_000  # ≈ 8 MB binary as base64
 MAX_CAD_HTML_CHARS = 400_000
+MAX_CAD_POINTS = 18_000    # 6,000 points
 
 SENTINELS = ["SUMMARY", "HTML", "METRICS", "SUGGESTIONS"]
 
@@ -204,6 +203,8 @@ class TokenProvider:
 
 tokens = TokenProvider()
 app = FastAPI(title="Thermal 3D Modeling Studio", docs_url=None, redoc_url=None)
+# A detailed solid is up to 21 MB as GLB and 100 MB as STEP, and a tenth of that compressed. Event streams and pictures are left alone.
+app.add_middleware(GZipMiddleware, minimum_size=1024, compresslevel=5)
 stats = {"generated": 0, "generated_visitor_key": 0, "last_latency_s": None, "started": time.time()}
 gen_slots = asyncio.Semaphore(MAX_CONCURRENT_GENERATIONS)
 cad_slots = asyncio.Semaphore(MAX_CONCURRENT_CAD)
@@ -335,22 +336,80 @@ def nearest_effort(value: str) -> str:
     return higher[0] if higher else supported_efforts[-1]
 
 
+def model_request(deployment: str, messages: list[dict[str, Any]], max_tokens: int, effort: str | None = None, **more: Any) -> dict[str, Any]:
+    """Arguments for client.responses.create. `messages` are {"role", "content"} turns; content is a text or a list of text and
+    image_url parts. store=False: nothing of the conversation is kept by the service, every request carries all it needs.
+    Drawings go with detail "auto", which gpt-6.3-astra reads in full (1820x1050: 2,268 tokens); "high" shrinks them here (1,220),
+    unlike on Chat Completions (2026-12-26)."""
+    def part(p: dict[str, Any]) -> dict[str, Any]:
+        return {"type": "input_text", "text": p["text"]} if p["type"] == "text" else {"type": "input_image", "image_url": p["image_url"]["url"], "detail": "auto"}
+
+    turns = [{"role": m["role"], "content": m["content"] if isinstance(m["content"], str) else [part(p) for p in m["content"]]} for m in messages]
+    return {"model": deployment, "input": turns, "max_output_tokens": max_tokens, "store": False,
+            **({"reasoning": {"effort": effort}} if effort else {}), **more}
+
+
+async def ask_model(client: AsyncOpenAI, kwargs: dict[str, Any], timeout: float | None = None) -> Any:
+    """One finished answer. An effort the deployment refuses is replaced once (kwargs then holds the one that was used)."""
+    for last in (False, True):
+        try:
+            raw = await asyncio.wait_for(client.responses.with_raw_response.create(**kwargs), timeout)
+        except BadRequestError as e:
+            if last or not retry_effort(kwargs, e):
+                raise
+            continue
+        answer = raw.parse()
+        answer.model = served_model(raw.headers, answer.model)
+        return answer
+
+
+def served_model(headers: Any, deployment: str) -> str:
+    """The Responses API answers with the name of the deployment; the model version that served the call is in a header."""
+    return headers.get("x-ms-served-model") or deployment
+
+
+def sent_effort(kwargs: dict[str, Any]) -> str | None:
+    return (kwargs.get("reasoning") or {}).get("effort")
+
+
+def finish_reason(resp: Any) -> str:
+    """"stop" for a complete answer, "length" when max_output_tokens ran out, otherwise what the service reports."""
+    if resp.status == "completed":
+        return "stop"
+    reason = getattr(getattr(resp, "incomplete_details", None), "reason", None)
+    return "length" if reason == "max_output_tokens" else reason or getattr(getattr(resp, "error", None), "message", None) or str(resp.status)
+
+
+def filter_report(resp: Any) -> str:
+    """What Azure's content filter says about an answer, for the log."""
+    return json.dumps(getattr(resp, "content_filters", None), ensure_ascii=False, default=str)[:1500]
+
+
+def token_usage(resp: Any) -> dict[str, Any] | None:
+    """Token counts of a response under the names the page, the logs and the saved examples use."""
+    if not getattr(resp, "usage", None):
+        return None
+    u = resp.usage.model_dump()
+    return {"prompt_tokens": u.get("input_tokens"), "completion_tokens": u.get("output_tokens"), "total_tokens": u.get("total_tokens"),
+            "prompt_tokens_details": u.get("input_tokens_details") or {}, "completion_tokens_details": u.get("output_tokens_details") or {}}
+
+
 def retry_effort(kwargs: dict[str, Any], error: Exception) -> bool:
-    """After a 400 that names reasoning_effort: learn the values the error lists as supported and switch to the nearest one, or
+    """After a 400 that names reasoning.effort: learn the values the error lists as supported and switch to the nearest one, or
     drop the parameter (the deployment's own default) when it lists none we know. False when the error is about something else."""
     global supported_efforts
     message = str(error)
-    if "reasoning_effort" not in kwargs or "reasoning_effort" not in message:
+    if "reasoning" not in kwargs or "reasoning.effort" not in message:
         return False
-    sent = kwargs.pop("reasoning_effort")
+    sent = kwargs.pop("reasoning")["effort"]
     listed = re.search(r"Supported values are:([^.]*)", message)
     known = tuple(e for e in REASONING_EFFORTS if listed and f"'{e}'" in listed.group(1))
     if known:
         if known != supported_efforts:
-            log.warning("the deployment supports reasoning_effort %s only (it refused %s)", ", ".join(known), sent)
+            log.warning("the deployment supports reasoning effort %s only (it refused %s)", ", ".join(known), sent)
         supported_efforts = known
         if nearest_effort(sent) != sent:
-            kwargs["reasoning_effort"] = nearest_effort(sent)
+            kwargs["reasoning"] = {"effort": nearest_effort(sent)}
     return True
 
 
@@ -687,7 +746,7 @@ def build_messages(body: GenerateBody) -> list[dict[str, Any]]:
         fallback = "Model the part shown in this drawing/photo." if normalize_lang(body.lang) == "en" else "请根据这张图纸/照片建模。"
         msgs.append({"role": "user", "content": [
             {"type": "text", "text": last.content or fallback},
-            {"type": "image_url", "image_url": {"url": last.image, "detail": "high"}},
+            {"type": "image_url", "image_url": {"url": last.image}},
         ]})
     else:
         msgs.append({"role": "user", "content": last.content})
@@ -696,14 +755,6 @@ def build_messages(body: GenerateBody) -> list[dict[str, Any]]:
 
 def sse(event: str, data: Any) -> str:
     return f"event: {event}\ndata: {json.dumps(data, ensure_ascii=False)}\n\n"
-
-
-def previous_assistant_output(body: GenerateBody) -> str | None:
-    """Raw output of the last assistant turn (the model being iterated on), if any."""
-    for m in reversed(body.messages[:-1]):
-        if m.role == "assistant" and m.content and "<<<HTML>>>" in m.content:
-            return m.content
-    return None
 
 
 def early_html(raw: str) -> str | None:
@@ -741,84 +792,73 @@ async def run_generation(body: GenerateBody, conn: ModelConnection | None = None
                 yield sse("heartbeat", {"t": round(time.time() - t0, 1)})
             else:
                 client = item
-        kwargs: dict[str, Any] = {
-            "model": conn.deployment,
-            "messages": build_messages(body),
-            "stream": True,
-            "max_completion_tokens": AOAI_MAX_TOKENS,
-            "stream_options": {"include_usage": True},
-        }
-        if effort:
-            kwargs["reasoning_effort"] = effort
-        previous = previous_assistant_output(body) if AOAI_PREDICTED_OUTPUTS else None
-        if previous:
-            kwargs["prediction"] = {"type": "content", "content": previous}
-        async def open_stream() -> Any:
-            for _ in range(3):
-                try:
-                    return await client.chat.completions.create(**kwargs)
-                except BadRequestError as e:
-                    msg = str(e)
-                    # Drop optional parameters the deployment does not accept and retry.
-                    if "prediction" in kwargs and ("prediction" in msg or "predict" in msg.lower()):
-                        kwargs.pop("prediction")
-                        log.warning("request=%s predicted outputs rejected by deployment, retrying without", request_id)
-                    elif not retry_effort(kwargs, e):
-                        raise
-            return None
+        kwargs = model_request(conn.deployment, build_messages(body), AOAI_MAX_TOKENS, effort, stream=True)
 
-        # Azure only sends the response headers together with the first chunk, so the whole time-to-first-token
-        # (minutes at higher reasoning effort) is spent inside create(): heartbeats must cover that wait too.
-        async for kind, item in with_heartbeat(_single(open_stream())):
-            if kind == "heartbeat":
-                yield sse("heartbeat", {"t": round(time.time() - t0, 1)})
-            else:
-                stream = item
-        if stream is None:
-            raise ValueError("无法创建模型请求。")
-        chunks: list[str] = []
-        usage = None
-        first_token_at = None
-        actual_model = None
-        completion_id = None
-        finish_reason = None
-        html_sent = False
-        tail = ""  # rolling window so a sentinel split across tokens is still detected
-        async for kind, chunk in with_heartbeat(stream):
-            if kind == "heartbeat":
-                # Decoding pause longer than HEARTBEAT_S: keep the connection alive.
-                yield sse("heartbeat", {"t": round(time.time() - t0, 1)})
-                continue
-            actual_model = chunk.model or actual_model
-            completion_id = chunk.id or completion_id
-            if getattr(chunk, "usage", None):
-                usage = chunk.usage.model_dump()
-            if chunk.choices and chunk.choices[0].finish_reason:
-                finish_reason = chunk.choices[0].finish_reason
-            if chunk.choices and chunk.choices[0].delta and chunk.choices[0].delta.content:
-                piece = chunk.choices[0].delta.content
-                if first_token_at is None:
-                    first_token_at = time.time()
-                chunks.append(piece)
-                yield sse("delta", {"text": piece})
-                # As soon as the HTML block is closed, let the browser start rendering while the
-                # model is still writing metrics and suggestions (saves ~10–20 s of perceived wait).
-                if not html_sent:
-                    window = tail + piece
-                    tail = window[-64:]
-                    if "<<<METRICS>>>" in window:
-                        html = early_html("".join(chunks))
-                        if html:
-                            html_sent = True
-                            # The stream is open, so the effort is settled: a refused choice has already been replaced.
-                            yield sse("html", {"html": html, "request_id": request_id, "source": "live",
-                                               "reasoning_effort": kwargs.get("reasoning_effort"), "t": round(time.time() - t0, 1)})
-        raw = "".join(chunks)
+        async def open_stream() -> Any:
+            try:
+                return await client.responses.create(**kwargs)
+            except BadRequestError as e:
+                if not retry_effort(kwargs, e):
+                    raise
+                return await client.responses.create(**kwargs)
+
+        for last in (False, True):
+            async for kind, item in with_heartbeat(_single(open_stream())):
+                if kind == "heartbeat":
+                    yield sse("heartbeat", {"t": round(time.time() - t0, 1)})
+                else:
+                    stream = item
+            chunks: list[str] = []
+            answer = None              # the finished response: model, id, token counts and how it ended
+            ended = "stream ended"
+            first_token_at = None
+            html_sent = False
+            tail = ""  # rolling window so a sentinel split across tokens is still detected
+            try:
+                async for kind, event in with_heartbeat(stream):
+                    if kind == "heartbeat":
+                        # The model reasons silently for minutes at high effort: keep the connection alive.
+                        yield sse("heartbeat", {"t": round(time.time() - t0, 1)})
+                        continue
+                    if event.type in ("response.completed", "response.incomplete", "response.failed"):
+                        answer = event.response
+                    elif event.type == "error":
+                        ended = event.message
+                    elif event.type == "response.output_text.delta" and event.delta:
+                        piece = event.delta
+                        if first_token_at is None:
+                            first_token_at = time.time()
+                        chunks.append(piece)
+                        yield sse("delta", {"text": piece})
+                        # As soon as the HTML block is closed, let the browser start rendering while the
+                        # model is still writing metrics and suggestions (saves ~10–20 s of perceived wait).
+                        if not html_sent:
+                            window = tail + piece
+                            tail = window[-64:]
+                            if "<<<METRICS>>>" in window:
+                                html = early_html("".join(chunks))
+                                if html:
+                                    html_sent = True
+                                    # The stream is open, so the effort is settled: a refused choice has already been replaced.
+                                    yield sse("html", {"html": html, "request_id": request_id, "source": "live",
+                                                       "reasoning_effort": sent_effort(kwargs), "t": round(time.time() - t0, 1)})
+            except (APIError, httpx2.HTTPError) as e:
+                ended = f"{type(e).__name__}: {e}"
+            if answer:
+                ended = finish_reason(answer)
+            raw = "".join(chunks)
+            parsed = parse_output(raw)
+            if last or ended == "length" or (ended == "stop" and parsed["ok"]):
+                break
+            # Broken off by the service (its content filter, a lost connection) or not a whole page: asked again in the same task, so
+            # the visitor has nothing to do.
+            log.warning("request=%s answer not usable (%s), asking again; filter: %s", request_id, ended, filter_report(answer))
+            await stream.close()
+            yield sse("restart", {"reason": ended, "t": round(time.time() - t0, 1)})
         en = normalize_lang(body.lang) == "en"
-        if finish_reason != "stop":
-            raise ValueError(f"The model did not finish normally (finish_reason={finish_reason}); no cached result was substituted." if en
-                             else f"模型输出未正常完成（finish_reason={finish_reason}），未使用缓存替代。")
-        parsed = parse_output(raw)
+        if ended != "stop":
+            raise ValueError(f"The model did not finish normally ({ended}); no cached result was substituted." if en
+                             else f"模型输出未正常完成（{ended}），未使用缓存替代。")
         if not parsed["ok"]:
             raise ValueError("The model did not return complete HTML with the END sentinel; please retry. No cached result was substituted." if en
                              else "模型未返回完整的 HTML 与结束标记，请重试；未使用缓存替代。")
@@ -827,8 +867,8 @@ async def run_generation(body: GenerateBody, conn: ModelConnection | None = None
         if conn.source == "visitor":
             stats["generated_visitor_key"] += 1
         stats["last_latency_s"] = latency
-        stats["last_effort"] = kwargs.get("reasoning_effort")
-        details = (usage or {}).get("completion_tokens_details") or {}
+        stats["last_effort"] = sent_effort(kwargs)
+        usage = token_usage(answer)
         result = {
             **parsed,
             "raw": raw,
@@ -836,16 +876,14 @@ async def run_generation(body: GenerateBody, conn: ModelConnection | None = None
             "latency_s": latency,
             "ttft_s": round(first_token_at - t0, 1) if first_token_at else None,
             "model": conn.deployment,
-            "actual_model": actual_model,
-            "completion_id": completion_id,
+            "actual_model": served_model(stream.response.headers, answer.model),
+            "completion_id": answer.id,
             "request_id": request_id,
             "source": "live",
             "key_source": conn.source,          # "host" (Entra token of this deployment) or "visitor" (their own key)
             "endpoint_host": conn.host,
-            "predicted": bool(kwargs.get("prediction")),
-            "accepted_prediction_tokens": details.get("accepted_prediction_tokens"),
-            "reasoning_effort": kwargs.get("reasoning_effort"),  # what was actually sent (None = deployment default)
-            "reasoning_tokens": details.get("reasoning_tokens"),
+            "reasoning_effort": sent_effort(kwargs),  # what was actually sent (None = deployment default)
+            "reasoning_tokens": ((usage or {}).get("completion_tokens_details") or {}).get("reasoning_tokens"),
             "scenario_id": body.scenario_id,
             "prompt": body.messages[-1].content,
             "lang": normalize_lang(body.lang),
@@ -856,9 +894,9 @@ async def run_generation(body: GenerateBody, conn: ModelConnection | None = None
             path = cache_path(body.scenario_id, body.lang)
             atomic_write_text(path, json.dumps(result, ensure_ascii=False))
             log.info("cached example saved to %s (%.1fs)", path.name, latency)
-        log.info("request=%s generation done scenario=%s ok=%s latency=%.1fs ttft=%s tokens=%s effort=%s reasoning_tokens=%s key=%s host=%s predicted=%s accepted=%s",
+        log.info("request=%s generation done scenario=%s ok=%s latency=%.1fs ttft=%s tokens=%s effort=%s reasoning_tokens=%s key=%s host=%s",
                  request_id, body.scenario_id, parsed["ok"], latency, result["ttft_s"], (usage or {}).get("completion_tokens"),
-                 result["reasoning_effort"], result["reasoning_tokens"], conn.source, conn.host, result["predicted"], result["accepted_prediction_tokens"])
+                 result["reasoning_effort"], result["reasoning_tokens"], conn.source, conn.host)
         yield sse("done", result)
     except asyncio.CancelledError:
         # Client disconnected (cancel button / navigation) — release the upstream stream quietly.
@@ -924,14 +962,8 @@ async def connection_test(request: Request, lang: str = "zh"):
     t0 = time.time()
     client = await conn.client()
     try:
-        kwargs: dict[str, Any] = {"model": conn.deployment, "messages": [{"role": "user", "content": "Reply with the single word OK."}],
-                                  "max_completion_tokens": 64, "reasoning_effort": supported_efforts[0]}
-        try:
-            resp = await asyncio.wait_for(client.chat.completions.create(**kwargs), 60)
-        except BadRequestError as e:
-            if not retry_effort(kwargs, e):
-                raise
-            resp = await asyncio.wait_for(client.chat.completions.create(**kwargs), 60)
+        kwargs = model_request(conn.deployment, [{"role": "user", "content": "Reply with the single word OK."}], 64, supported_efforts[0])
+        resp = await ask_model(client, kwargs, 60)
         return {"ok": True, "deployment": conn.deployment, "endpoint_host": conn.host, "actual_model": resp.model,
                 "latency_s": round(time.time() - t0, 1)}
     except Exception as e:  # noqa: BLE001 — the visitor needs the upstream message (401 / 404 deployment / DNS); the key never appears in it
@@ -955,7 +987,7 @@ CAD_PROMPT = """你是「GPT-6 3D 建模工坊」的 CAD 实体建模引擎（�
 
 【脚本规范】
 1. 只允许 import cadquery as cq 以及标准库 math / itertools / functools。禁止 os、sys、subprocess、open()、exec/eval、cq.exporters 等任何文件或系统操作——导出由服务器完成。
-2. 参数集中在脚本开头的 P = {...} 字典中（单位 mm，键名用英文，值只用数字/字符串），尽量沿用 three.js 版本 P 中的尺寸，保证两轨一致。坐标系：Z 轴竖直向上（three.js 版本的 Y 轴向上对应这里的 Z 轴），产品按正常使用时的姿态摆放，不要躺倒。
+2. 参数集中在脚本开头的 P = {...} 字典中（单位 mm，键名用英文，值只用数字/字符串），尽量沿用 three.js 版本 P 中的尺寸，保证两轨一致。坐标系：Z 轴竖直向上。three.js 版本里的点 (x, y, z) 在这里是 (x, -z, y)：X 不变；three.js 的 +Y（向上）是这里的 +Z；three.js 的 +Z（朝向观察者的前侧，俯视图的下边）是这里的 -Y。每个位置都按这个关系换算，不要给某根轴另定正方向：那样零件会变成镜像，安装耳、接口和旋向都会反。产品按正常使用时的姿态摆放，不要躺倒。
 3. 必须定义变量 result：一个 cq.Workplane（栈上为实体）或 cq.Shape；多零件用 .union() 合并成一个实体，或用 cq.Compound.makeCompound([...]) 组成复合体。定义 DENSITY（g/cm³：铝 2.70、铜 8.96、黄铜 8.50、不锈钢 7.90、工程塑料 1.40）。
 4. 可选：METRICS = [{"label","value","unit","note"}] 列出 3–5 项由脚本按 P 计算的补充工程量（流道总长、翅片数、换热面积等）；label / note 用中文，value 用 round() 保留 2–3 位小数，unit 可含 ²/³ 等字符；体积、质量、包络尺寸由服务器从 B-rep 计算，不要重复给出。
 5. 性能：布尔运算（union / cut）总次数控制在 60 次以内，整个脚本必须在 60 s 内完成。重复件（翅片、针肋、扁管）数量 > 40 时不要逐个 union：用 cq.Compound.makeCompound(list_of_solids) 组成复合体，或按数量比例简化（在 SUMMARY 中说明）。避免对同一个大实体做几十次 cut：先把所有要减去的特征 union 成一个工具体，再 cut 一次。
@@ -964,7 +996,7 @@ CAD_PROMPT = """你是「GPT-6 3D 建模工坊」的 CAD 实体建模引擎（�
 8. 若对话中给出了上一次执行的错误信息（Traceback），针对该错误修改脚本并保持其余结构不变。
 
 【分件与材质 —— 供查看器大纲树与材质着色】
-9. 必须定义 PARTS = {"中文部件名": 实体, ...}：把 result 中每个可独立命名的零部件（壳体、盖板、接头、阀芯、线圈座、安装支架、密封圈、紧固件…）单独列出，2–12 项；键用简短中文名（≤ 12 字），值是构成 result 的 cq.Workplane / cq.Shape（不要重新建一遍，复用中间变量）。PARTS 中各实体的并集应等于 result。单一实体零件也要拆：至少按"主体 / 接口 / 附件"分 2–3 项（例如冷板拆成 上盖板 / 流道基板 / 进出口接头）。
+9. 必须定义 PARTS = {"中文部件名": 实体, ...}：把 result 中每个可独立命名的零部件（壳体、盖板、接头、阀芯、线圈座、安装支架、密封圈、紧固件…）单独列出。单个零件列 2–12 项；整车、机柜、产线、装载方案这类由多台设备组成的系统列 12–30 项，每台设备、每个工位单独一项，不要把不同的设备并成一项。键用简短中文名（≤ 12 字），值是构成 result 的 cq.Workplane / cq.Shape（不要重新建一遍，复用中间变量）。PARTS 中各实体的并集应等于 result。单一实体零件也要拆：至少按"主体 / 接口 / 附件"分 2–3 项（例如冷板拆成 上盖板 / 流道基板 / 进出口接头）。
 10. 定义 MATERIALS = {"中文部件名": "<preset>"}，为每个 PARTS 条目指定材质预设：aluminum（机加工/拉丝铝）、aluminumCast（压铸铝）、anodized（阳极氧化铝壳）、copper、brass、steel（不锈钢）、steelDark（发黑钢紧固件）、powderCoat（喷粉钢板）、polymer（深色工程塑料）、polymerLight（浅色塑料）、rubber（O 圈/密封）、copperWire（线圈）、pcb。混合材料零件用 DENSITIES = {"中文部件名": 密度} 覆盖单件密度。
 
 【制造特征 —— 这是与"积木式模型"的本质区别，必须做到】
@@ -1001,6 +1033,19 @@ class CadBody(BaseModel):
     request_id: str | None = Field(default=None, max_length=64)       # provenance link to the 轨 A result (live request id or null for cache)
     lang: str = Field(default="zh", max_length=16)                    # UI language → SUMMARY / metric labels language
     reasoning_effort: str | None = Field(default=None, pattern=r"^(none|low|medium|high|xhigh)$")  # None → server default
+    image: str | None = Field(default=None, max_length=MAX_IMAGE_DATA_URL_CHARS)   # the drawing / photo the three.js result was built from
+    points: list[float] = Field(default_factory=list, max_length=MAX_CAD_POINTS)   # x, y, z of the three.js model (sampled): finds a mirrored solid
+
+    @field_validator("image")
+    @classmethod
+    def _image_is_supported_data_url(cls, v: str | None) -> str | None:
+        return Message._image_is_supported_data_url(v)
+
+
+def extract_scene_script(html: str, limit: int = 24_000) -> str:
+    """The scene code of the three.js page: where every part sits. Without it the CAD script has to guess on which side a feature is."""
+    scripts = re.findall(r"<script\b[^>]*type=[\"']module[\"'][^>]*>(.*?)</script>", html, re.S | re.I)
+    return max(scripts, key=len, default="").strip()[:limit]
 
 
 def extract_param_block(html: str, limit: int = 3500) -> str:
@@ -1038,9 +1083,19 @@ def cad_messages(body: CadBody, attempts: list[dict[str, Any]]) -> list[dict[str
     p_block = extract_param_block(body.html or "")
     if p_block:
         ctx.append(("Parameter block of the three.js version (reuse its dimensions):\n" if en else "three.js 版本的参数块（请沿用其中的尺寸）：\n") + p_block)
+    scene = extract_scene_script(body.html or "")
+    if scene:
+        ctx.append(("Scene code of the three.js version. Use it only to read where each part and feature sits, and convert every position with (x, y, z) → (x, -z, y); do not port buttons, animation or lighting:\n"
+                    if en else "three.js 版本的场景代码。只用来确认每个部件和特征的位置，并按 (x, y, z) → (x, -z, y) 换算；按钮、动画、灯光不用移植：\n") + scene)
+    if body.image:
+        ctx.append("The attached picture is the drawing or photo of the part: sizes and sides follow it. A plan view equals this solid seen from +Z (X to the right, Y up), a front view equals it seen from -Y (X to the right, Z up). Never mirror it."
+                   if en else "附图是这个零件的图纸或照片，尺寸和方位以它为准：俯视图等于从 +Z 往下看这个实体（X 向右、Y 向上），主视图（正立面）等于从 -Y 方向看过去（X 向右、Z 向上）。不要做成镜像。")
     ctx.append("Output the CadQuery script per the contract." if en else "请按契约输出 CadQuery 脚本。")
     system = CAD_PROMPT + CAD_PROMPT_EN if en else CAD_PROMPT
-    msgs: list[dict[str, Any]] = [{"role": "system", "content": system}, {"role": "user", "content": "\n\n".join(ctx)}]
+    request: Any = "\n\n".join(ctx)
+    if body.image:
+        request = [{"type": "text", "text": request}, {"type": "image_url", "image_url": {"url": body.image}}]
+    msgs: list[dict[str, Any]] = [{"role": "system", "content": system}, {"role": "user", "content": request}]
     repair = {None: "The server failed to run your script; the error is below. Fix it and re-output the complete answer under the same contract, without explanations:\n",
               "self_check": "The script runs, but the check of the solid found the faults below. Fix them, keep everything else, and re-output the complete answer under the same contract, without explanations:\n"
               } if en else {
@@ -1075,14 +1130,14 @@ async def find_problems(conn: ModelConnection, text: str, image: str | None = No
 
     The model looks twice, independently; a fault counts only when both looks report one, so a doubtful finding starts no repair."""
     language = "English" if normalize_lang(lang) == "en" else "Simplified Chinese"
-    content: Any = [{"type": "text", "text": text}, {"type": "image_url", "image_url": {"url": image, "detail": "high"}}] if image else text
+    content: Any = [{"type": "text", "text": text}, {"type": "image_url", "image_url": {"url": image}}] if image else text
     client = await conn.client("low")
 
     async def look() -> list[str]:
-        resp = await client.chat.completions.create(
-            model=conn.deployment, reasoning_effort="low", max_completion_tokens=4000, response_format={"type": "json_object"},
-            messages=[{"role": "system", "content": f"{rules}\nWrite the sentences in {language}."}, {"role": "user", "content": content}])
-        found = json.loads(resp.choices[0].message.content or "{}").get("problems")
+        resp = await ask_model(client, model_request(
+            conn.deployment, [{"role": "system", "content": f"{rules}\nWrite the sentences in {language}."}, {"role": "user", "content": content}],
+            4000, "low", text={"format": {"type": "json_object"}}))
+        found = json.loads(resp.output_text or "{}").get("problems")
         if not isinstance(found, list):
             raise ValueError("the check returned no list")
         return [str(p).strip()[:300] for p in found if str(p).strip()][:6]
@@ -1104,6 +1159,9 @@ async def check_solid(body: CadBody, conn: ModelConnection, attempt_dir: Path, r
     if facts.get("invalid"):
         return [(f"The solid of part \"{n}\" is not a valid closed body (self-intersecting or open); rebuild this part." if en
                  else f"部件「{n}」的实体无效（自相交或没有封闭），请重做这个部件。") for n in facts["invalid"]]
+    if body.points and await asyncio.to_thread(cad_runner.is_mirrored, body.points, attempt_dir / "model.glb"):
+        return ["The solid is the mirror image of the three.js model: one horizontal axis runs the wrong way. A three.js point (x, y, z) is (x, -z, y) here. Correct the positions with this rule; turning the part does not remove a mirror image." if en
+                else "实体是 three.js 模型的镜像：有一根水平轴的方向反了。three.js 的点 (x, y, z) 在这里应是 (x, -z, y)。请按这个关系改正各个位置；只旋转零件消除不了镜像。"]
     return await find_problems(conn, solid_report(body.prompt, summary, result, facts), lang=body.lang, rules=SOLID_RULES)
 
 
@@ -1128,7 +1186,11 @@ def prune_cad_jobs(keep: int) -> None:
 
 
 class CadBudgetExhausted(ValueError):
-    """finish_reason=length: reasoning and script did not fit CAD_MAX_TOKENS. args[0] = the effort that was sent."""
+    """Reasoning and script did not fit CAD_MAX_TOKENS. args[0] = the effort that was sent."""
+
+
+class AnswerCut(ValueError):
+    """The service ended the answer before the script was finished. args[0] = its reason."""
 
 
 def lower_effort(effort: str | None) -> str:
@@ -1142,23 +1204,16 @@ async def cad_model_call(messages: list[dict[str, Any]], effort: str | None = No
     conn = conn or host_connection()
     client = await conn.client(effort)
     try:
-        kwargs: dict[str, Any] = {"model": conn.deployment, "messages": messages, "max_completion_tokens": CAD_MAX_TOKENS}
-        if effort:
-            kwargs["reasoning_effort"] = effort
-        try:
-            resp = await client.chat.completions.create(**kwargs)
-        except BadRequestError as e:
-            if not retry_effort(kwargs, e):
-                raise
-            resp = await client.chat.completions.create(**kwargs)
-        choice = resp.choices[0]
-        if choice.finish_reason == "length":
-            raise CadBudgetExhausted(kwargs.get("reasoning_effort"))
-        if choice.finish_reason != "stop":
-            raise ValueError(f"模型输出未正常完成（finish_reason={choice.finish_reason}）")
-        usage = resp.usage.model_dump() if resp.usage else {}
-        return choice.message.content or "", {"usage": usage, "actual_model": resp.model, "completion_id": resp.id,
-                                              "reasoning_effort": kwargs.get("reasoning_effort")}
+        kwargs = model_request(conn.deployment, messages, CAD_MAX_TOKENS, effort)
+        resp = await ask_model(client, kwargs)
+        ended = finish_reason(resp)
+        if ended == "length":
+            raise CadBudgetExhausted(sent_effort(kwargs))
+        if ended != "stop":
+            log.warning("cad answer broken off (%s); filter: %s", ended, filter_report(resp))
+            raise AnswerCut(ended)
+        return resp.output_text or "", {"usage": token_usage(resp) or {}, "actual_model": resp.model, "completion_id": resp.id,
+                                        "reasoning_effort": sent_effort(kwargs)}
     finally:
         await client.close()
 
@@ -1256,6 +1311,13 @@ async def run_cad(body: CadBody, conn: ModelConnection | None = None) -> AsyncIt
                               + (f"；改用推理强度 {effort} 重试。" if retry else "。"))
                 log.warning("cad job=%s attempt=%d ran out of %d tokens at effort %s; next effort %s", job_id, n, CAD_MAX_TOKENS, used, effort)
                 yield sse("attempt_failed", {"n": n, "error": last_error, "kind": "budget", "t": round(time.time() - t0, 1)})
+                continue
+            except AnswerCut as e:
+                # 2026-12-26: the content filter stopped a plain CDU script. There is no script to repair and the request is fine: ask again.
+                again = n < CAD_MAX_ATTEMPTS
+                last_error = (f"The service broke the answer off ({e})" + ("; asking again." if again else ".") if en else
+                              f"服务中途掐断了这次回答（{e}）" + ("，正在自动重新请求。" if again else "。"))
+                yield sse("attempt_failed", {"n": n, "error": last_error, "kind": "cut", "t": round(time.time() - t0, 1)})
                 continue
             parsed = parse_cad_output(raw)
             code = parsed["code"]
@@ -2038,25 +2100,16 @@ async def write_narrative(body: ProposalBody, conn: ModelConnection) -> tuple[di
     lang = normalize_lang(body.lang)
     client = await conn.client()
     try:
-        kwargs: dict[str, Any] = {"model": conn.deployment, "max_completion_tokens": 2500,
-                                  "messages": [{"role": "system", "content": NARRATIVE_PROMPT[lang]}, {"role": "user", "content": narrative_context(body)}]}
-        effort = effective_effort(body.reasoning_effort)
-        if effort:
-            kwargs["reasoning_effort"] = effort
-        try:
-            resp = await asyncio.wait_for(client.chat.completions.create(**kwargs), 240)
-        except BadRequestError as e:
-            if not retry_effort(kwargs, e):
-                raise
-            resp = await asyncio.wait_for(client.chat.completions.create(**kwargs), 240)
+        kwargs = model_request(conn.deployment, [{"role": "system", "content": NARRATIVE_PROMPT[lang]}, {"role": "user", "content": narrative_context(body)}],
+                               2500, effective_effort(body.reasoning_effort))
+        resp = await ask_model(client, kwargs, 240)
     finally:
         await client.close()
-    text = (resp.choices[0].message.content or "") if resp.choices else ""
+    text = resp.output_text or ""
     m = re.search(r"\{.*\}", text, re.S)
     data = _safe_json(m.group(0), {}) if m else {}
     narrative = {k: str(v).strip() for k, v in (data.items() if isinstance(data, dict) else []) if k in NARRATIVE_KEYS and str(v).strip()}
-    usage = resp.usage.model_dump() if getattr(resp, "usage", None) else None
-    return narrative, usage
+    return narrative, token_usage(resp)
 
 
 @app.post("/api/proposal")

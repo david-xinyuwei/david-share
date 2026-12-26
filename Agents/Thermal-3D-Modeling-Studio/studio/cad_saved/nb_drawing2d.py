@@ -1,299 +1,447 @@
 import cadquery as cq
 import math
 
+# 图纸识别尺寸，长度单位为毫米，角度单位为度。
+# 主视图：上盖朝上，外形62×58，四角R6，进风口直径32。
+# 侧视图：总厚7，安装耳贴底，耳厚1.2。
+# A向图：右侧居中出风，净开口44×5.2。
+# 安装孔坐标以主体外接框左下角为原点，向右、向上为正。
 P = {
-    "w": 62.0, "d": 58.0, "h": 7.0,
-    "R": 6.0, "t": 0.8,
-    "ow": 44.0, "oh": 5.2, "tol": 0.2,
-    "x": 28.0, "z": 31.0,
-    "di": 32.0, "od": 48.0, "hub": 15.0, "n": 41,
-    "e": 9.0, "et": 1.2, "bore": 2.5,
-    "hole1X": -4.5, "hole1Z": 49.0,
-    "hole2X": -4.5, "hole2Z": 9.0,
-    "hole3X": 46.0, "hole3Z": -4.5,
-    "gap": 0.3, "web": 0.4,
-    "root": 18.0, "bt": 0.35, "turn": 16.0,
+    "w": 62.0,
+    "d": 58.0,
+    "h": 7.0,
+    "R": 6.0,
+    "t": 0.8,
+    "ow": 44.0,
+    "oh": 5.2,
+    "tol": 0.2,
+    "x": 28.0,
+    "z": 31.0,
+    "di": 32.0,
+    "od": 48.0,
+    "hub": 15.0,
+    "n": 41,
+    "e": 9.0,
+    "et": 1.2,
+    "bore": 2.5,
+    "ear1X": -4.5,
+    "ear1Z": 49.0,
+    "ear2X": -4.5,
+    "ear2Z": 9.0,
+    "ear3X": 46.0,
+    "ear3Z": -4.5,
+    "gap": 0.3,
+    "web": 0.4,
+    "root": 18.0,
+    "bt": 0.35,
+    "turn": 16.0,
     "ch": 0.2,
-    "label": 11.0, "film": 0.06,
-    "labelDepth": 0.3, "labelClearance": 0.1,
-    "rs": 7.90, "rp": 1.40
+    "label": 11.0,
+    "film": 0.06,
+    "filmChamfer": 0.01,
+    "labelSeat": 0.3,
+    "arcBands": 4,
+    "rs": 7.90,
+    "rp": 1.40
 }
 
 NAME = "笔记本离心风扇"
 DENSITY = P["rp"]
 
-# 主视图以壳体左上角为尺寸基准，向右及向下为正。
-# 实体坐标转换：X=x，Y=d-z，Z为轴向高度，底面Z=0。
-# 侧视图从负Y方向观察，右侧A向图从正X方向观察。
-W, D, H = P["w"], P["d"], P["h"]
-T, R = P["t"], P["R"]
-CX, CY = P["x"], D - P["z"]
-N = int(P["n"])
-gap, web = P["gap"], P["web"]
-eps = P["tol"]
-ch = P["ch"]
+w, d, h = P["w"], P["d"], P["h"]
+R, t = P["R"], P["t"]
+ow, oh = P["ow"], P["oh"]
+di, od = P["di"], P["od"]
+e, et, bore = P["e"], P["et"], P["bore"]
+n = int(P["n"])
 
-axis0 = (0, 0, 0)
-axisZ = (0, 0, 1)
+# 可视场景中的点为(u-w/2, 高度, d/2-v)。
+# 转换为工程坐标(u-w/2, v-d/2, 高度)，Z轴竖直向上。
+# 主体中心在XY原点，底面位于Z=0，不改变图纸旋向。
+def plan_point(u, v):
+    return (u - w / 2, v - d / 2)
 
-holes = [
-    (P["hole1X"], D - P["hole1Z"]),
-    (P["hole2X"], D - P["hole2Z"]),
-    (P["hole3X"], D - P["hole3Z"])
+
+cx, cy = plan_point(P["x"], P["z"])
+
+drawing_holes = [
+    (P["ear1X"], P["ear1Z"]),
+    (P["ear2X"], P["ear2Z"]),
+    (P["ear3X"], P["ear3Z"])
 ]
+ear_centers = [plan_point(u, v) for u, v in drawing_holes]
+
+# 未明确标注的轴向尺寸沿用可视模型的假设。
+# 上下板各厚0.8，轮盘厚0.4，上下轴向间隙各0.3。
+# 叶根直径18，叶片周向厚0.35，叶尖前弯16度。
+z_disk = t + P["gap"]
+z_blades = z_disk + P["web"]
+z_rotor_top = h - t - P["gap"]
+blade_h = z_rotor_top - z_blades
+hub_h = blade_h - P["film"]
+lip = (h - oh) / 2 - t
 
 ri = P["root"] / 2
-ro = P["od"] / 2
-rh = P["hub"] / 2
-diskBottom = T + gap
-bladeBottom = diskBottom + web
-bladeTop = H - T - gap
-bladeHeight = bladeTop - bladeBottom
-innerHeight = H - 2 * T
+ro = od / 2
+pitch = 360.0 / n
+turn_rad = math.radians(P["turn"])
+bands = int(P["arcBands"])
 
-assert 0 < T < R
-assert bladeHeight > 0
-assert 0 < rh < ri < ro
-assert P["oh"] <= innerHeight
-assert P["ow"] <= D - 2 * R
-assert min(CX, W - CX, CY, D - CY) > ro + T
-assert P["labelDepth"] > P["film"]
-assert P["label"] / 2 + P["labelClearance"] < rh - ch
+assert 0 < t < R
+assert 0 < oh <= h - 2 * t
+assert 0 < ow <= d - 2 * R
+assert lip >= 0
+assert 0 < P["hub"] < P["root"] < di < od
+assert blade_h > P["film"] + P["labelSeat"]
+assert bands >= 2 and bands % 2 == 0
+assert P["bt"] < 2 * math.pi * ri / n
+assert min(P["x"], w - P["x"], P["z"], d - P["z"]) > ro + t
 
 
-def soft_chamfer(part, face_selector, size, edge_selector="not %CIRCLE"):
-    for amount in (size, size / 2, size / 4):
-        try:
-            return part.faces(face_selector).edges(edge_selector).chamfer(amount)
-        except Exception:
-            continue
-    return part
+# 圆角矩形板，四角为真实圆柱面。
+def rounded_slab(length, width, zmin, zmax, radius):
+    return (
+        cq.Workplane("XY")
+        .box(length, width, zmax - zmin)
+        .edges("|Z").fillet(radius)
+        .translate((0, 0, (zmin + zmax) / 2))
+    )
 
 
-def rounded_block(length, width, height, radius):
-    block = cq.Workplane("XY").box(length, width, height)
-    return block.edges("|Z").fillet(radius)
+# 一、玻纤增强塑料下壳
+# 由外壳减去等距内腔，底板与周壁保持真实壁厚。
+# 内圆角为R5.2，与R6外圆角同心。
+housing_blank = rounded_slab(w, d, 0, h - t, R)
 
+cavity_tool = rounded_slab(
+    w - 2 * t,
+    d - 2 * t,
+    t,
+    h,
+    R - t
+)
 
-# 一、下壳：0.8毫米底板与等厚周壁一体成形。
-# 外轮廓保持62×58及R6，内腔采用同心偏置圆角。
-shellHeight = H - T
-body = rounded_block(W, D, shellHeight, R)
-body = body.translate((W / 2, D / 2, shellHeight / 2))
-
-# 三个贴底安装耳，圆头宽9，厚1.2，真实直径2.5通孔。
-# 耳根伸入壳体轮廓，随后统一切除内腔，避免侵入叶轮空间。
-neck = P["e"] / 2 + T
-ear = (
+# 出风方向为+X，开口沿Y方向居中。
+# 右侧开口上下边界为Z=0.9和Z=6.1。
+# 保留上下各0.1毫米的周壁边框。
+outlet_tool = (
     cq.Workplane("XY")
-    .slot2D(P["e"] + neck, P["e"])
-    .extrude(P["et"])
+    .box(3 * t, ow, oh)
+    .translate((w / 2 - t / 2, 0, h / 2))
 )
-ear = (
-    ear.faces(">Z")
-    .workplane()
-    .pushPoints([(-neck / 2, 0)])
-    .hole(P["bore"])
-)
-ear = ear.translate((neck / 2, 0, 0))
 
-earSolids = []
-for i, (hx, hy) in enumerate(holes):
-    tab = ear if i < 2 else ear.rotate(axis0, axisZ, -90)
-    earSolids.append(tab.translate((hx, hy, 0)).val())
+air_tool = cavity_tool.union(outlet_tool)
+housing = housing_blank.cut(air_tool)
 
-body = body.union(cq.Compound.makeCompound(earSolids))
-body = soft_chamfer(body, "<Z", ch)
 
-# 内腔贯通至上盖配合面，保留底板和四周真实壁厚。
-cavity = rounded_block(
-    W - 2 * T,
-    D - 2 * T,
-    innerHeight + eps,
-    R - T
-)
-cavity = cavity.translate((
-    W / 2,
-    D / 2,
-    T + (innerHeight + eps) / 2
-))
-
-# A向出风口：按44×5.2净尺寸，假设在右侧壁居中。
-# 开口上下各保留0.1毫米附加唇边。
-outlet = (
-    cq.Workplane("XY")
-    .box(T + 2 * eps, P["ow"], P["oh"])
-    .translate((W - T / 2, D / 2, H / 2))
-)
-airTool = cavity.union(outlet)
-body = body.cut(airTool)
-
-# 二、金属上盖：0.8毫米薄板、R6外形及真实轴向进风孔。
-cover = rounded_block(W, D, T, R)
-cover = soft_chamfer(cover, ">Z", ch)
+# 二、不锈钢上盖
+# 上盖底面与下壳周壁顶面直接配合。
+# 进风口为真实贯通圆孔，与叶轮轴线重合。
+cover = rounded_slab(w, d, h - t, h, R)
 cover = (
     cover.faces(">Z")
     .workplane()
-    .pushPoints([(CX - W / 2, CY - D / 2)])
-    .cskHole(P["di"], P["di"] + 2 * ch, 90)
+    .pushPoints([(cx, cy)])
+    .hole(di)
 )
-cover = cover.translate((W / 2, D / 2, H - T / 2))
 
-# 三、轮盘和轮毂：下方留0.3毫米轴向间隙。
-# 轮盘外径48，厚0.4；轮毂外径15。
+
+# 三、三处贴底安装耳
+# 保留图纸中的9×9方形轮廓及直径2.5贯通安装孔。
+# 左上、左下和下侧安装耳分别与壳体侧面贴合。
+ear_seed = (
+    cq.Workplane("XY")
+    .rect(e, e)
+    .extrude(et)
+    .faces(">Z")
+    .workplane()
+    .hole(bore)
+)
+
+ears = [
+    ear_seed.translate((ex, ey, 0)).val()
+    for ex, ey in ear_centers
+]
+
+
+# 四、叶轮底盘
+# 底盘外径48，位于Z=1.1至1.5。
 disk = (
     cq.Workplane("XY")
     .circle(ro)
-    .extrude(web)
-    .translate((CX, CY, diskBottom))
+    .extrude(P["web"])
+    .translate((cx, cy, z_disk))
 )
 
-hub = cq.Workplane("XY").circle(rh).extrude(bladeHeight)
-hub = soft_chamfer(hub, ">Z", ch, "%CIRCLE")
-hub = hub.translate((CX, CY, bladeBottom))
 
-# 轮毂顶面加工浅圆形铭牌凹区，膜片实际坐落于凹区底面。
-seatRadius = P["label"] / 2 + P["labelClearance"]
-seatBottom = bladeTop - P["labelDepth"]
-seatTool = (
+# 五、轮毂及铭牌嵌座
+# 轮毂直径15，上下端均做0.2毫米真实倒角。
+# 假设铭牌下方有0.3毫米深的配合嵌座。
+# 嵌座由铭牌衬底填满，不改变可视模型的外部轮廓。
+label_r = P["label"] / 2
+film_ch = P["filmChamfer"]
+seat_r = label_r - film_ch
+seat_depth = P["labelSeat"]
+
+hub_blank = (
     cq.Workplane("XY")
-    .circle(seatRadius)
-    .extrude(P["labelDepth"] + eps)
-    .translate((CX, CY, seatBottom))
+    .circle(P["hub"] / 2)
+    .extrude(hub_h)
+    .edges("%CIRCLE")
+    .chamfer(P["ch"])
 )
-hub = hub.cut(seatTool)
-rotorBase = disk.union(hub)
 
-label = (
+seat_tool = (
     cq.Workplane("XY")
-    .circle(P["label"] / 2)
-    .extrude(P["film"])
-    .translate((CX, CY, seatBottom))
+    .circle(seat_r)
+    .extrude(seat_depth + t)
+    .translate((0, 0, hub_h - seat_depth))
 )
 
-# 四、41片前弯叶片。
-# 假定叶根中心线从半径9处沿径向出发，
-# 叶尖中心线位于半径24处，沿正转方向前移16度。
-# 通过指定两端点及叶根切向求出真实圆弧半径。
-# 用矩形截面旋转生成等厚圆弧叶片，非折线拟合。
-phase = math.radians(P["turn"])
-tipX = ro * math.cos(phase)
-tipY = ro * math.sin(phase)
-dx = tipX - ri
-dy = tipY
-curveRadius = (dx * dx + dy * dy) / (2 * dy)
-arcRadians = 2 * math.atan2(dy, dx)
-arcDegrees = math.degrees(arcRadians)
-halfBlade = P["bt"] / 2
+hub = (
+    hub_blank.cut(seat_tool)
+    .translate((cx, cy, z_blades))
+)
 
-assert curveRadius > halfBlade
-assert 2 * math.pi * ri / N > P["bt"]
-
-# 两端先延长，再以同轴圆柱裁切，确保叶根及叶尖包络精确。
-extension = P["bt"] + eps
-extraAngle = math.degrees(extension / curveRadius)
-profile = [
-    (curveRadius - halfBlade, bladeBottom),
-    (curveRadius + halfBlade, bladeBottom),
-    (curveRadius + halfBlade, bladeTop),
-    (curveRadius - halfBlade, bladeTop)
+# 铭牌上层厚0.06，直径11，边缘倒角0.01。
+# 用回转截面同时形成薄片和下方配合衬座。
+label_profile = [
+    (0, -seat_depth),
+    (seat_r, -seat_depth),
+    (seat_r, 0),
+    (label_r, film_ch),
+    (label_r, P["film"] - film_ch),
+    (seat_r, P["film"]),
+    (0, P["film"])
 ]
 
-bladeBlank = (
+label_insert = (
     cq.Workplane("XZ")
-    .polyline(profile)
+    .polyline(label_profile)
     .close()
-    .revolve(arcDegrees + 2 * extraAngle, (0, 0), (0, 1))
-    .rotate(axis0, axisZ, -90 - extraAngle)
-    .translate((ri, curveRadius, 0))
+    .revolve(360, (0, 0), (0, 1))
+    .translate((cx, cy, z_blades + hub_h))
 )
 
-trimHeight = bladeHeight + 2 * eps
-rootTrim = cq.Solid.makeCylinder(
-    ri,
-    trimHeight,
-    cq.Vector(0, 0, bladeBottom - eps)
-)
-rootTrim = rootTrim.rotate(axis0, axisZ, 90)
 
-tipTrim = (
-    cq.Workplane("XY")
-    .circle(ro + 2 * extension)
-    .circle(ro)
-    .extrude(trimHeight)
-    .translate((0, 0, bladeBottom - eps))
-)
+# 六、前向离心叶片
+# 可视模型的叶型规律：
+# r = ri + (ro-ri)*f
+# theta = turn*f^2 +/- bt/(2*r)
+# 正角度为从+X向+Y转动，保持原图和可视模型的前弯方向。
+#
+# 在径向分成4段，每段两侧使用真实圆柱面。
+# 从中间站位向两端传播切线，保证各段圆弧相切。
+# 每个控制站位均满足原始叶型的角度和周向厚度。
 
-trimTools = cq.Compound.makeCompound([rootTrim, tipTrim.val()])
-bladeMaster = bladeBlank.cut(trimTools).val()
-
-# 完整保留41片，不逐片布尔合并。
-# 每片底面与轮盘上表面精确贴合，无体积重叠。
-bladeSolids = [
-    bladeMaster.rotate(axis0, axisZ, i * 360.0 / N)
-    .translate((CX, CY, 0))
-    for i in range(N)
+radii = [
+    ri + (ro - ri) * i / bands
+    for i in range(bands + 1)
 ]
-blades = cq.Compound.makeCompound(bladeSolids)
 
-# 五、装配与材料。
-# 下壳、安装耳及叶轮假设为工程塑料，上盖假设为不锈钢。
-# 未建模电机、轴承、线束和蜗舌，不计入实体质量。
+
+def blade_edge_arcs(offset):
+    points = []
+    angles = []
+
+    for i, r in enumerate(radii):
+        f = i / bands
+        a = turn_rad * f * f + offset / r
+        angles.append(a)
+        points.append((r * math.cos(a), r * math.sin(a)))
+
+    middle = bands // 2
+    rm = radii[middle]
+    fm = middle / bands
+
+    # 极坐标曲线在中间控制点的解析切线方向。
+    angular_slope = (
+        2 * turn_rad * fm / (ro - ri)
+        - offset / (rm * rm)
+    )
+    tangent_mid = angles[middle] + math.atan(rm * angular_slope)
+
+    arcs = [None] * bands
+
+    for step in (-1, 1):
+        i = middle
+        tangent = tangent_mid
+
+        for _ in range(middle):
+            j = i + step
+            px, py = points[i]
+            qx, qy = points[j]
+            dx = qx - px
+            dy = qy - py
+
+            nx = -math.sin(tangent)
+            ny = math.cos(tangent)
+            denominator = 2 * (dx * nx + dy * ny)
+
+            assert denominator > 0
+
+            radius = (dx * dx + dy * dy) / denominator
+            ox = px + radius * nx
+            oy = py + radius * ny
+
+            arcs[min(i, j)] = (ox, oy, radius)
+
+            chord_angle = math.atan2(step * dy, step * dx)
+            tangent = 2 * chord_angle - tangent
+            i = j
+
+    return arcs
+
+
+lower_arcs = blade_edge_arcs(-P["bt"] / 2)
+upper_arcs = blade_edge_arcs(P["bt"] / 2)
+
+
+def arc_cutter(arc, outside):
+    ox, oy, radius = arc
+
+    if outside:
+        # 环形刀具体保留目标圆柱内部的材料。
+        tool = (
+            cq.Workplane("XY")
+            .circle(radius + od)
+            .circle(radius)
+            .extrude(blade_h + 2 * t)
+        )
+    else:
+        tool = (
+            cq.Workplane("XY")
+            .circle(radius)
+            .extrude(blade_h + 2 * t)
+        )
+
+    return tool.translate((ox, oy, -t))
+
+
+def blade_band(index):
+    r0 = radii[index]
+    r1 = radii[index + 1]
+
+    # 回转生成精确的径向扇环，叶根和叶尖均为真实圆弧。
+    sector = (
+        cq.Workplane("XZ")
+        .polyline([
+            (r0, 0),
+            (r1, 0),
+            (r1, blade_h),
+            (r0, blade_h)
+        ])
+        .close()
+        .revolve(P["turn"] + 2 * pitch, (0, 0), (0, 1))
+        .rotate((0, 0, 0), (0, 0, 1), -pitch)
+    )
+
+    lower_tool = arc_cutter(lower_arcs[index], True)
+    upper_tool = arc_cutter(upper_arcs[index], False)
+
+    return sector.cut(lower_tool).cut(upper_tool)
+
+
+# 仅构造一片完整叶片，四段相切曲面合并为一个实体。
+blade_seed = blade_band(0)
+
+for i in range(1, bands):
+    blade_seed = blade_seed.union(blade_band(i))
+
+# 41片全数保留，不做叶片数量折减。
+# 通过刚体旋转复制，不逐片进行布尔合并。
+blade_shape = blade_seed.val()
+blade_solids = [
+    blade_shape.rotate(
+        (0, 0, 0),
+        (0, 0, 1),
+        i * pitch
+    ).translate((cx, cy, z_blades))
+    for i in range(n)
+]
+
+blade_array = cq.Compound.makeCompound(blade_solids)
+
+
+# 七、装配结构及材料
+# 叶片底面与轮盘上表面相接，轮毂与轮盘同轴。
+# 叶轮上下各留0.3毫米运动间隙。
+# 不推测图中没有标注的电机、轴承、蜗舌及紧固件结构。
 PARTS = {
-    "下壳及安装耳": body.val(),
-    "进风上盖": cover.val(),
-    "轮盘及轮毂": rotorBase.val(),
-    "前弯叶片组": blades,
-    "轮毂铭牌": label.val()
+    "玻纤增强下壳": housing.val(),
+    "不锈钢上盖": cover.val(),
+    "左上安装耳": ears[0],
+    "左下安装耳": ears[1],
+    "下侧安装耳": ears[2],
+    "叶轮底盘": disk.val(),
+    "中心轮毂": hub.val(),
+    "前向叶片组": blade_array,
+    "轮毂铭牌": label_insert.val()
 }
 
 MATERIALS = {
-    "下壳及安装耳": "polymer",
-    "进风上盖": "steel",
-    "轮盘及轮毂": "polymer",
-    "前弯叶片组": "polymer",
-    "轮毂铭牌": "polymerLight"
+    "玻纤增强下壳": "polymer",
+    "不锈钢上盖": "steel",
+    "左上安装耳": "polymer",
+    "左下安装耳": "polymer",
+    "下侧安装耳": "polymer",
+    "叶轮底盘": "polymerLight",
+    "中心轮毂": "polymerLight",
+    "前向叶片组": "polymerLight",
+    "轮毂铭牌": "polymer"
 }
 
 DENSITIES = {
-    "下壳及安装耳": P["rp"],
-    "进风上盖": P["rs"],
-    "轮盘及轮毂": P["rp"],
-    "前弯叶片组": P["rp"],
-    "轮毂铭牌": P["rp"]
+    key: P["rs"] if key == "不锈钢上盖" else P["rp"]
+    for key in PARTS
 }
 
 result = cq.Compound.makeCompound(list(PARTS.values()))
 
+
+# 八、按图纸标注和建模假设计算补充工程量。
+inlet_area = math.pi * (di ** 2 - P["hub"] ** 2) / 4
+outlet_area = ow * oh
+tip_clearance = min(
+    P["x"],
+    w - P["x"],
+    P["z"],
+    d - P["z"]
+) - t - ro
+
+hole_note = "、".join(
+    f"({u:g},{v:g})" for u, v in drawing_holes
+)
+
 METRICS = [
     {
-        "label": "进风孔径",
-        "value": round(P["di"], 2),
-        "unit": "mm",
-        "note": f"主视图，孔心距壳体左边{P['x']:g}、上边{P['z']:g}毫米"
+        "label": "进风环形面积",
+        "value": round(inlet_area, 2),
+        "unit": "mm²",
+        "note": f"进风孔直径{di:g}，圆心({P['x']:g},{P['z']:g})；扣除直径{P['hub']:g}轮毂投影，未扣叶片"
     },
     {
         "label": "出风口净面积",
-        "value": round(P["ow"] * P["oh"], 2),
+        "value": round(outlet_area, 2),
         "unit": "mm²",
-        "note": f"右侧A向，净宽{P['ow']:g}、净高{P['oh']:g}毫米，假设居中"
+        "note": f"A向图右侧居中开口{ow:g}×{oh:g}，上下边框各{lip:.2f}毫米"
     },
     {
-        "label": "叶轮外径",
-        "value": round(P["od"], 2),
+        "label": "叶片有效高度",
+        "value": round(blade_h, 3),
         "unit": "mm",
-        "note": f"{N}片前弯叶片，轮毂直径{P['hub']:g}、估计叶根直径{P['root']:g}毫米"
+        "note": f"{n}片前向叶片；外径{od:g}，估算叶根直径{P['root']:g}、周向厚{P['bt']:g}、前弯{P['turn']:g}度"
     },
     {
-        "label": "叶片轴向高度",
-        "value": round(bladeHeight, 2),
+        "label": "叶尖最小径向间隙",
+        "value": round(tip_clearance, 3),
         "unit": "mm",
-        "note": f"上下板各厚{T:g}，轮盘厚{web:g}，上下间隙各{gap:g}毫米，均按假设计算"
+        "note": f"按叶轮扫掠圆至上侧内壁计算；假设轮盘厚{P['web']:g}、上下轴向间隙各{P['gap']:g}毫米"
     },
     {
-        "label": "安装耳孔径",
-        "value": round(P["bore"], 2),
+        "label": "安装通孔直径",
+        "value": round(bore, 2),
         "unit": "mm",
-        "note": f"共{len(holes)}处通孔，耳宽{P['e']:g}、厚{P['et']:g}毫米，孔心按原图参数定位"
+        "note": f"三耳均为{e:g}×{e:g}×{et:g}，图纸孔心{hole_note}；未注尺寸公差±{P['tol']:g}毫米"
     }
 ]

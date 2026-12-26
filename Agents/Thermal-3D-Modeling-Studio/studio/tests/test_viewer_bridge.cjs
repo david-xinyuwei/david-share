@@ -102,6 +102,26 @@ function harness({ visible = true, texts = [], errorBox = null } = {}) {
   };
 }
 
+test('render-ready carries sampled points of the model in world space, copies of instanced parts included', () => {
+  const h = harness();
+  // Just enough of three.js: a translation-only matrix and a vector.
+  class M { constructor(t = [0, 0, 0]) { this.t = t; } clone() { return new M([...this.t]); } copy(m) { this.t = [...m.t]; return this; } premultiply(m) { this.t = this.t.map((v, i) => v + m.t[i]); return this; } }
+  class V { clone() { return new V(); } fromBufferAttribute(a, i) { [this.x, this.y, this.z] = a.at(i); return this; } applyMatrix4(m) { this.x += m.t[0]; this.y += m.t[1]; this.z += m.t[2]; return this; } }
+  const mesh = (vertices, at, extra = {}) => ({ isMesh: true, position: new V(), matrixWorld: new M(at), geometry: { attributes: { position: Object.assign(vertices, { count: vertices.length }) } }, ...extra });
+  const lug = mesh([[0, 0, 0], [1, 0, 0]], [15, 0, 33.5]);
+  const fins = mesh([[0, 0, 0]], [0, 5, 0], { isInstancedMesh: true, count: 3, getMatrixAt(i, m) { m.t = [i * 10, 0, 0]; } });
+  h.publish();
+  h.context.window.__studioKit = '1.1.0';
+  h.context.window.__model = { updateMatrixWorld() {}, traverse: (fn) => [lug, fins].forEach(fn) };
+  h.advance(200);
+  assert.deepEqual([...h.of('render-ready').points], [15, 0, 33.5, 16, 0, 33.5, 0, 5, 0, 10, 5, 0, 20, 5, 0]);
+
+  const bare = harness();
+  bare.publish();
+  bare.advance(200);
+  assert.deepEqual([...bare.of('render-ready').points], []);
+});
+
 test('animation frames never get a timestamp earlier than the moment they run', () => {
   // nb_thermal (GPT-6.2, 2026-12-13): last = performance.now() at load, first rAF stamp earlier -> dt < 0 -> getPointAt(u < 0).
   const h = harness();

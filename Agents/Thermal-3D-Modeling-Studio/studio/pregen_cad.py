@@ -232,6 +232,7 @@ def derive(scenario: dict, timeout: int, lang: str, script: Path | None = None, 
             "geometry_from": {"cache": f"{CACHE.name}/{sid}", "created_at": zh_meta.get("built_at") or zh_meta.get("created_at"),
                               "check": "both scripts build the same solids, parts and METRICS with the edge break off (volume and area within 0.01 %)"}}
     meta["summary"] = summary or summary_for(scenario, meta, lang)
+    meta.pop("self_check", None)   # what the check of that run found stays with the original, in its language
     if "prompt" in meta:      # only solids made by the model record their request
         meta["prompt"] = scenario["prompt_en"]
     step_text = step.encode("latin-1").decode("utf-8", errors="replace")

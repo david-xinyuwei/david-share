@@ -2,1055 +2,812 @@ import cadquery as cq
 import math
 
 P = {
-    "spaceX": 300.0, "spaceY": 200.0, "body": 15.9, "max": 9.0,
-    "vcX": 130.0, "vcY": 85.0, "vcT": 0.6, "vcCenterY": 26.0,
-    "vcR": 5.0, "vcRim": 1.8, "vcFill": 0.5,
-    "supportR": 1.15, "sealR": 4.1,
-    "cpuX": 40.0, "cpuY": 30.0, "cpuCX": -26.0,
-    "gpuX": 29.0, "gpuY": 29.0, "gpuCX": 26.0,
-    "chipCY": 33.0, "pkg": 3.0, "tim": 0.2,
-    "chipR": 2.5, "timInset": 0.75,
-    "gw": 290.0, "gd": 130.0, "gt": 0.1,
-    "graphiteCY": 24.0, "hole": 21.0,
-    "fan": 48.0, "fh": 7.0, "blades": 33,
-    "fanX": 100.0, "fanY": 64.0,
-    "caseW": 60.0, "caseD": 54.0, "caseR": 3.0,
-    "floorT": 0.50, "lidT": 0.65,
-    "voluteR": 25.65, "voluteOffset": 0.6,
-    "outletHalf": 26.5,
-    "bladeT": 0.44, "bladeInner": 11.5, "bladeCurve": 17.0,
-    "rotorGap": 0.22, "rotorDisk": 0.45,
-    "motorR": 6.8, "shaftR": 3.0,
-    "grillePitch": 2.70, "grilleSlot": 2.05, "grilleRows": 15,
-    "fanHole": 2.7, "fanCbore": 5.4, "fanCboreDepth": 0.32,
-    "stampDepth": 0.20, "labelDepth": 0.30,
-    "D": 6.0, "H": 2.0, "wall": 0.30,
-    "pipeZ": 8.0, "pipeStart": 25.0, "pipeFirstX": 46.0,
-    "pipeStartY": 52.0, "pipeBend": 12.0,
-    "pipeSecondY": 83.0, "pipeEnd": 130.0,
-    "fw": 60.0, "fd": 10.0, "finH": 9.0,
-    "ft": 0.10, "gap": 0.35, "finY": 95.0,
-    "saddleClearance": 0.10,
-    "mountX1": 58.0, "mountX2": 46.0, "mountInset": 7.0,
-    "mountHole": 4.5, "screwD": 4.0,
-    "postD": 8.4, "postBore": 4.08, "postFloor": 1.0,
-    "washerD": 9.0, "washerT": 1.8,
-    "headD": 7.4, "headH": 1.15,
-    "cboreD": 7.7, "cboreDepth": 1.25,
-    "socketD": 2.89, "socketDepth": 0.65,
-    "cu": 8.96, "gr": 2.10, "al": 2.70,
-    "steel": 7.90, "polymer": 1.40,
-    "chipDensity": 2.35, "liquidDensity": 6.44,
-    "pasteDensity": 2.50,
-    "fanMass": 22.0, "fix": 15.0,
-    "amb": 25.0, "cfm": 2.6, "ref": 5600.0,
-    "cf": 0.000472, "rho": 1.16, "cp": 1005.0,
-    "h": 45.0, "hExponent": 0.80, "j": 0.0065,
+    "spaceX": 300, "spaceY": 200, "body": 15.9, "max": 9.0,
+    "vcW": 130, "vcD": 85, "vcT": 0.6,
+    "vcSourceZ": -44, "vcLevel": 6.7,
+    "vcR": 3.0, "vcRim": 2.0, "vcBevel": 0.045,
+    "postR": 0.65, "postNX": 8, "postNY": 5,
+    "postPitchX": 15.5, "postPitchY": 16.0,
+    "cpuW": 40, "cpuD": 30, "gpuW": 29, "gpuD": 29,
+    "pkg": 3.0, "tim": 0.2, "timInset": 1.0,
+    "chipX": 25, "chipSourceZ": -52,
+    "pkgR": 0.65, "timR": 0.07,
+    "gw": 290, "gd": 130, "gt": 0.1,
+    "graphiteFront": -40, "graphiteLevel": 2.5,
+    "graphiteR": 3.0, "hole": 21,
+    "fan": 48, "fh": 7, "blades": 33,
+    "x": 100, "z": -64, "fanLevel": 7.0,
+    "fanWall": 0.75, "fanFloor": 0.6,
+    "fanCover": 0.5, "fanRing": 3.0,
+    "fanWrap": 5.0, "ductLip": 1.75,
+    "ductStart": 16.0,
+    "bladeT": 0.65, "bladeL": 15.0, "bladeH": 5.0,
+    "bladeOffsetX": 4.0, "bladeOffsetY": -14.7,
+    "bladeR": 0.12,
+    "hubR": 8.0, "hubH": 6.0, "hubFlangeR": 9.3,
+    "hubFlangeT": 0.25, "hubClear": 0.04,
+    "shaftR": 1.5, "shaftSeatR": 2.5,
+    "shaftSeatT": 0.1, "capR": 4.0, "capT": 0.4,
+    "grillePitch": 2.35, "grilleWidth": 1.7,
+    "grilleMargin": 0.1, "motorPocketClear": 0.25,
+    "sealInset": 0.4,
+    "earX": 23, "earY": 12,
+    "earW": 8.0, "earD": 7.0, "earT": 1.0,
+    "earLevel": 5.0, "earR": 1.2,
+    "screwX": 24, "screwD": 2.0,
+    "screwHole": 2.2, "screwHeadD": 3.6,
+    "screwHeadH": 1.4, "screwLength": 2.6,
+    "screwCboreD": 3.9, "screwCboreDepth": 0.2,
+    "socketD": 1.73, "socketDepth": 0.6,
+    "bossR": 2.25,
+    "D": 6.0, "H": 2.0, "wall": 0.3,
+    "tubeLevel": 8.0, "bendR": 12.0, "pipeRunX": 58.0,
+    "fw": 60, "fd": 10, "ft": 0.10, "gap": 0.35,
+    "finSourceZ": -95, "finLevel": 7.0,
+    "cu": 8.96, "gr": 2.1, "fill": 0.5,
+    "steelDensity": 7.90, "alDensity": 2.70,
+    "brassDensity": 8.50, "polymerDensity": 1.40,
+    "rubberDensity": 1.15, "packageDensity": 2.33,
+    "liquidMetalDensity": 6.44, "pasteDensity": 2.50,
+    "amb": 25, "cfm": 2.6, "ref": 5600, "cf": 0.000472,
+    "rho": 1.16, "cp": 1005, "h": 45, "j": 0.0065,
     "rc": 0.02, "rg": 0.06, "rv": 0.08, "rp": 0.05,
-    "L": 18.0, "k": 28.0, "noiseRef": 1000.0, "limit": 95.0,
-    "quietRPM": 2800, "quietCPU": 28.0, "quietGPU": 35.0,
-    "balancedRPM": 4200, "balancedCPU": 28.0, "balancedGPU": 35.0,
-    "performanceRPM": 5600, "performanceCPU": 45.0, "performanceGPU": 60.0,
-    "mode": "Performance", "stage": 4, "time": 0.0,
-    "particleCount": 8, "animationScale": 0.015
+    "L": 18, "k": 28, "limit": 95,
+    "quietRPM": 2800, "quietCPU": 28, "quietGPU": 35,
+    "balancedRPM": 4200, "balancedCPU": 28, "balancedGPU": 35,
+    "performanceRPM": 5600, "performanceCPU": 45, "performanceGPU": 60,
+    "mode": "Performance",
 }
 
+NAME = "14-in Ultrabook Dual-Fan Module"
 DENSITY = P["cu"]
-NAME = "Ultrathin Dual-Fan Cooling Module"
+PARTS = {}
+MATERIALS = {}
+DENSITIES = {}
+PART_GROUPS = {}
 
-# Coordinate convention: X points right, Y toward the hinge, and Z upward.
-# The negative depth direction of the visualization model maps to positive Y.
-# Z=0 is the bottom air intake side, and Z=9 is the highest module surface.
-signs = (-1, 1)
-eps = 0.05
-
-
-def compound(shapes):
-    return cq.Compound.makeCompound(list(shapes))
-
-
-def rounded_box(w, d, h, x, y, z, radius):
-    body = cq.Workplane("XY").box(w, d, h)
-    body = body.edges("|Z").fillet(radius)
-    return body.translate((x, y, z + h / 2))
-
-
-def cylinders(points, radius, z, depth):
-    return compound([
-        cq.Solid.makeCylinder(radius, depth, cq.Vector(x, y, z))
-        for x, y in points
-    ])
-
-
-def soft_chamfer(body, selector, amount):
-    for size in (amount, amount / 2, amount / 4):
-        try:
-            return body.faces(selector).edges("not %CIRCLE").chamfer(size)
-        except Exception:
-            continue
-    return body
-
-
-def round_chamfer(body, selector, amount):
-    for size in (amount, amount / 2, amount / 4):
-        try:
-            return body.faces(selector).edges().chamfer(size)
-        except Exception:
-            continue
-    return body
-
-
-def rounded_area(w, d, radius):
-    return w * d - (4.0 - math.pi) * radius * radius
-
-
-# ============================================================
-# Operating mode. Change P[mode] to select the current mode.
-# ============================================================
-MODE_INPUTS = {
-    "Quiet": (P["quietRPM"], P["quietCPU"], P["quietGPU"]),
-    "Balanced": (P["balancedRPM"], P["balancedCPU"], P["balancedGPU"]),
-    "Performance": (P["performanceRPM"], P["performanceCPU"], P["performanceGPU"])
-}
-assert P["mode"] in MODE_INPUTS
-assert 1 <= int(P["stage"]) <= 4
-
-rpm_active, cpu_active, gpu_active = MODE_INPUTS[P["mode"]]
-
-# ============================================================
-# 01 Dual-chip package and 02, 03 interface materials
-# ============================================================
-vc_top = P["pipeZ"] - P["H"] / 2
-vc_bottom = vc_top - P["vcT"]
+pi = math.pi
+eps = 0.08
+fan_y = -P["z"]
+fin_y = -P["finSourceZ"]
+vc_y = -P["vcSourceZ"]
+chip_y = -P["chipSourceZ"]
+fan_r = P["fan"] / 2
+fin_pitch = P["ft"] + P["gap"]
+fin_count = int(math.floor(P["fw"] / fin_pitch))
+fin_bottom = P["finLevel"] - P["max"] / 2
+fin_top = P["finLevel"] + P["max"] / 2
+graphite_top = P["graphiteLevel"] + P["gt"]
+vc_bottom = P["vcLevel"] - P["vcT"] / 2
+vc_top = P["vcLevel"] + P["vcT"] / 2
 tim_bottom = vc_bottom - P["tim"]
 pkg_bottom = tim_bottom - P["pkg"]
 
-cpu = rounded_box(
-    P["cpuX"], P["cpuY"], P["pkg"],
-    P["cpuCX"], P["chipCY"], pkg_bottom, P["chipR"]
-)
-gpu = rounded_box(
-    P["gpuX"], P["gpuY"], P["pkg"],
-    P["gpuCX"], P["chipCY"], pkg_bottom, P["chipR"]
-)
-cpu = soft_chamfer(cpu, "<Z", 0.28)
-gpu = soft_chamfer(gpu, "<Z", 0.28)
-packages = compound([cpu.val(), gpu.val()])
+assert abs(fin_bottom - P["graphiteLevel"]) < 1e-7
+assert fin_top - P["graphiteLevel"] <= P["max"] + 1e-7
+assert P["gw"] <= P["spaceX"]
+assert fin_y + P["fd"] / 2 <= P["spaceY"] / 2 + 1e-7
+assert abs(P["tubeLevel"] - P["H"] / 2 - vc_top) < 1e-7
 
-inset = P["timInset"]
-liquid_metal = rounded_box(
-    P["cpuX"] - 2 * inset, P["cpuY"] - 2 * inset, P["tim"],
-    P["cpuCX"], P["chipCY"], tim_bottom, 2.0
-).val()
 
-thermal_paste = rounded_box(
-    P["gpuX"] - 2 * inset, P["gpuY"] - 2 * inset, P["tim"],
-    P["gpuCX"], P["chipCY"], tim_bottom, 2.0
-).val()
+def register(name, shape, material, density, group):
+    PARTS[name] = shape
+    MATERIALS[name] = material
+    DENSITIES[name] = density
+    PART_GROUPS.setdefault(group, []).append(name)
 
-# ============================================================
-# 04 Copper vapor chamber: sealed vapor cavity, perimeter weld zone, dry mounting-hole zones and support posts
-# The actual cavity volume determines the copper solid volume fraction without using an artificial low density.
-# ============================================================
-vx, vy, vt = P["vcX"], P["vcY"], P["vcT"]
-vcy = P["vcCenterY"]
-vr = P["vcR"]
+
+def compound(shapes):
+    return cq.Compound.makeCompound(shapes)
+
+
+def rounded_plate(w, d, h, bottom, radius):
+    obj = cq.Workplane("XY").box(w, d, h)
+    obj = obj.edges("|Z").fillet(radius)
+    return obj.translate((0, 0, bottom + h / 2))
+
+
+def soft_chamfer(obj, face, size):
+    for amount in (size, size / 2, size / 4):
+        try:
+            return obj.faces(face).edges("not %CIRCLE").chamfer(amount)
+        except Exception:
+            continue
+    return obj
+
+
+def turned(profile):
+    return (
+        cq.Workplane("XZ")
+        .polyline(profile)
+        .close()
+        .revolve(360, (0, 0), (0, 1))
+    )
+
+
+# The graphite sheet sits inside the bottom case. The air inlets are coaxial with the two fans.
+graphite_y = P["graphiteFront"] + P["gd"] / 2
+graphite = rounded_plate(
+    P["gw"], P["gd"], P["gt"],
+    P["graphiteLevel"], P["graphiteR"]
+).translate((0, graphite_y, 0))
+
+intake_tools = [
+    cq.Solid.makeCylinder(
+        P["hole"], P["gt"] + 2 * eps,
+        (side * P["x"], fan_y, P["graphiteLevel"] - eps)
+    )
+    for side in (-1, 1)
+]
+graphite = graphite.cut(compound(intake_tools))
+register("Bottom Case Graphite Sheet", graphite.val(), "polymer", P["gr"], 1)
+
+
+# The two heat source packages have separate thermal interface materials.
+for side, w, d, package_name, tim_name, group in (
+    (-1, P["cpuW"], P["cpuD"], "Processor Package", "Liquid Metal Layer", 3),
+    (1, P["gpuW"], P["gpuD"], "Discrete GPU Package", "Discrete GPU Thermal Paste", 8),
+):
+    cx = side * P["chipX"]
+    package = rounded_plate(w, d, P["pkg"], pkg_bottom, P["pkgR"])
+    package = soft_chamfer(package, "<Z", 0.10)
+    package = package.translate((cx, chip_y, 0))
+
+    tim = rounded_plate(
+        w - 2 * P["timInset"],
+        d - 2 * P["timInset"],
+        P["tim"], tim_bottom, P["timR"]
+    ).translate((cx, chip_y, 0))
+
+    register(package_name, package.val(), "pcb", P["packageDensity"], group)
+    register(
+        tim_name, tim.val(),
+        "steel" if side < 0 else "polymerLight",
+        P["liquidMetalDensity"] if side < 0 else P["pasteDensity"],
+        group + 1
+    )
+
+
+# The copper vapor chamber has two copper skins, a perimeter seal and internal support posts.
+# The vapor cavity height is derived from the solid volume fraction. Mass is no longer estimated using a solid copper block.
+vw, vd, vt = P["vcW"], P["vcD"], P["vcT"]
 rim = P["vcRim"]
-
-front_mount_y = vcy - vy / 2 + P["mountInset"]
-rear_mount_y = vcy + vy / 2 - P["mountInset"]
-mount_points = [
-    (-P["mountX1"], front_mount_y),
-    ( P["mountX1"], front_mount_y),
-    (-P["mountX2"], rear_mount_y),
-    ( P["mountX2"], rear_mount_y)
-]
-
-support_points = [
-    (x, y)
-    for x in (-50.0, -25.0, 0.0, 25.0, 50.0)
-    for y in (-1.0, 15.0, 31.0, 47.0)
-]
-
-outer_area = rounded_area(vx, vy, vr)
-mount_area = len(mount_points) * math.pi * (P["mountHole"] / 2) ** 2
-inner_area = rounded_area(vx - 2 * rim, vy - 2 * rim, vr - rim)
-inner_area -= len(mount_points) * math.pi * P["sealR"] ** 2
-inner_area -= len(support_points) * math.pi * P["supportR"] ** 2
-
-cavity_t = (
-    (outer_area - mount_area) * vt * (1.0 - P["vcFill"]) / inner_area
-)
-skin_t = (vt - cavity_t) / 2
-assert skin_t > 0.10
-
-vc_shell = rounded_box(vx, vy, vt, 0, vcy, vc_bottom, vr)
-vc_void = rounded_box(
-    vx - 2 * rim, vy - 2 * rim, cavity_t,
-    0, vcy, vc_bottom + skin_t, vr - rim
-)
-
-retained_copper = [
-    cq.Solid.makeCylinder(
-        P["supportR"], vt + 2 * eps,
-        cq.Vector(x, y, vc_bottom - eps)
+inner_w, inner_d = vw - 2 * rim, vd - 2 * rim
+inner_r = P["vcR"] - rim
+post_points = [
+    (
+        (i - (P["postNX"] - 1) / 2) * P["postPitchX"],
+        (j - (P["postNY"] - 1) / 2) * P["postPitchY"]
     )
-    for x, y in support_points
+    for i in range(P["postNX"])
+    for j in range(P["postNY"])
 ]
-retained_copper.extend([
+
+outer_area = vw * vd - (4 - pi) * P["vcR"] ** 2
+inner_area = inner_w * inner_d - (4 - pi) * inner_r ** 2
+void_area = inner_area - len(post_points) * pi * P["postR"] ** 2
+vapor_h = (1 - P["fill"]) * outer_area * vt / void_area
+skin_t = (vt - vapor_h) / 2
+assert skin_t > P["vcBevel"] and inner_r > 0
+
+vc_base = rounded_plate(
+    vw, vd, vt - skin_t, vc_bottom, P["vcR"]
+)
+vc_base = soft_chamfer(vc_base, "<Z", P["vcBevel"])
+
+cavity_bottom = vc_bottom + skin_t
+cavity_tool = rounded_plate(
+    inner_w, inner_d, vapor_h + eps,
+    cavity_bottom, inner_r
+)
+pillar_tools = [
     cq.Solid.makeCylinder(
-        P["sealR"], vt + 2 * eps,
-        cq.Vector(x, y, vc_bottom - eps)
+        P["postR"], vapor_h + 3 * eps,
+        (px, py, cavity_bottom - eps)
     )
-    for x, y in mount_points
-])
+    for px, py in post_points
+]
+cavity_tool = cavity_tool.cut(compound(pillar_tools))
+vc_base = vc_base.cut(cavity_tool).translate((0, vc_y, 0))
 
-vc_void = vc_void.cut(compound(retained_copper))
-vc_shell = vc_shell.cut(vc_void)
-vc_shell = vc_shell.cut(cylinders(
-    mount_points, P["mountHole"] / 2, vc_bottom - eps, vt + 2 * eps
-))
-vapor_chamber = vc_shell.val()
+vc_lid = rounded_plate(
+    vw, vd, skin_t, vc_top - skin_t, P["vcR"]
+)
+vc_lid = soft_chamfer(vc_lid, ">Z", P["vcBevel"])
+vc_lid = vc_lid.translate((0, vc_y, 0))
 
-# ============================================================
-# 05 Two flat sintered copper heat pipes
-# A racetrack cross section with constant perimeter approximates flattening.
-# The original tube has a 6 mm outside diameter, a flattened height of 2 mm and a retained copper wall thickness of 0.30 mm.
-# Two true quarter-circle bends are tangent to the straight sections, and the ends are sealed.
-# ============================================================
-pipe_w = P["H"] + math.pi * (P["D"] - P["H"]) / 2
-bend_r = P["pipeBend"]
-x_first = P["pipeFirstX"]
-y_first = P["pipeStartY"]
-x_vertical = x_first + bend_r
-y_vertical = y_first + bend_r
-y_second = P["pipeSecondY"]
-x_second = x_vertical + bend_r
-y_exit = y_second + bend_r
-
-assert bend_r > pipe_w / 2
-assert abs(y_exit - P["finY"]) < 0.001
-assert P["wall"] * 2 < P["H"]
+register("Vapor Chamber Lower Shell", vc_base.val(), "copper", P["cu"], 2)
+register("Vapor Chamber Upper Cover", vc_lid.val(), "copper", P["cu"], 2)
 
 
-def pipe_envelope(offset):
-    width = pipe_w - 2 * offset
-    height = P["H"] - 2 * offset
-    start = P["pipeStart"] + offset
-    end = P["pipeEnd"] - offset
+# The flattened copper heat pipes have an obround cross section that retains the outer circumference of the original round tube.
+# Two quarter-circle bends pass through the two respective corner regions of the original path.
+# The ends extend through the entire fin stack to provide a physical thermal contact surface on every fin.
+pipe_width = P["H"] + pi * (P["D"] - P["H"]) / 2
+bend = P["bendR"]
+pipe_x = P["pipeRunX"]
+pipe_z = P["tubeLevel"]
+pipe_start = P["chipX"]
+pipe_first_end = pipe_x - bend
+pipe_middle_start = chip_y + bend
+pipe_middle_end = fin_y - bend
+pipe_last_start = pipe_x + bend
+pipe_end = P["x"] + P["fw"] / 2
+
+assert pipe_first_end > pipe_start
+assert pipe_middle_end > pipe_middle_start
+assert pipe_last_start <= P["x"] - P["fw"] / 2 + 1e-7
+assert pipe_width < P["fd"]
+assert P["H"] > 2 * P["wall"]
+assert bend > pipe_width / 2
+
+
+def pipe_envelope(inset):
+    width = pipe_width - 2 * inset
+    height = P["H"] - 2 * inset
+    x0 = pipe_start + inset
+    x1 = pipe_end - inset
 
     first = (
-        cq.Workplane("YZ")
+        cq.Workplane("YZ", origin=(x0, chip_y, pipe_z))
         .slot2D(width, height)
-        .extrude(x_first - start)
-        .translate((start, y_first, 0))
+        .extrude(pipe_first_end - x0)
     )
 
-    elbow = (
-        cq.Workplane("XZ")
-        .pushPoints([(bend_r, 0)])
+    elbow_a = (
+        cq.Workplane("YZ", origin=(pipe_first_end, chip_y, pipe_z))
         .slot2D(width, height)
-        .revolve(90, (0, 0), (0, 1))
-    )
-
-    elbow1 = (
-        elbow.rotate((0, 0, 0), (0, 0, 1), -90)
-        .translate((x_first, y_vertical, 0))
+        .revolve(90, (bend, 0), (bend, 1))
     )
 
     middle = (
-        cq.Workplane("XZ")
+        cq.Workplane("YZ")
         .slot2D(width, height)
-        .extrude(y_second - y_vertical)
-        .translate((x_vertical, y_second, 0))
+        .extrude(pipe_middle_end - pipe_middle_start)
+        .rotate((0, 0, 0), (0, 0, 1), 90)
+        .translate((pipe_x, pipe_middle_start, pipe_z))
     )
 
-    elbow2 = (
-        elbow.rotate((0, 0, 0), (0, 0, 1), 90)
-        .translate((x_second, y_second, 0))
+    elbow_b = (
+        cq.Workplane("YZ", origin=(pipe_last_start, fin_y, pipe_z))
+        .slot2D(width, height)
+        .revolve(90, (-bend, 0), (-bend, 1))
     )
 
     last = (
-        cq.Workplane("YZ")
+        cq.Workplane("YZ", origin=(pipe_last_start, fin_y, pipe_z))
         .slot2D(width, height)
-        .extrude(end - x_second)
-        .translate((x_second, y_exit, 0))
+        .extrude(x1 - pipe_last_start)
     )
 
-    return first.union(elbow1).union(middle).union(elbow2).union(last)
+    return first.union(elbow_a).union(middle).union(elbow_b).union(last)
 
 
 pipe_outer = pipe_envelope(0.0)
 pipe_inner = pipe_envelope(P["wall"])
-pipe_local = pipe_outer.cut(pipe_inner)
-
-right_pipe = pipe_local.translate((0, 0, P["pipeZ"])).val()
-left_pipe = (
-    pipe_local.rotate((0, 0, 0), (0, 1, 0), 180)
-    .translate((0, 0, P["pipeZ"]))
-    .val()
-)
-heat_pipes = compound([left_pipe, right_pipe])
-
-pipe_length_one = (
-    x_first - P["pipeStart"]
-    + math.pi * bend_r
-    + y_second - y_vertical
-    + P["pipeEnd"] - x_second
+right_pipe = pipe_outer.cut(pipe_inner)
+left_pipe = right_pipe.rotate(
+    (0, 0, pipe_z), (0, 1, pipe_z), 180
 )
 
-# ============================================================
-# 06 Copper Fin Array
-# Each stack contains 133 fins with actual thickness and clear spacing.
-# The top has a heat pipe clearance groove with a continuous copper support strip at its base. A folded joining strip runs along the bottom.
-# ============================================================
-fw, fd, fin_h = P["fw"], P["fd"], P["finH"]
-ft, gap = P["ft"], P["gap"]
-pitch = ft + gap
-fin_count = int(math.floor(fw / pitch))
-fin_span = (fin_count - 1) * pitch + ft
-fin_margin = (fw - fin_span) / 2
+register("Left Sintered Copper Heat Pipe", left_pipe.val(), "copper", P["cu"], 5)
+register("Right Sintered Copper Heat Pipe", right_pipe.val(), "copper", P["cu"], 10)
 
-notch_w = pipe_w + 2 * P["saddleClearance"]
-saddle_z = vc_top - ft
-fin_bottom = ft
 
-assert notch_w < fd
-assert saddle_z > fin_bottom
-assert fin_count > 0
-
-fin_profile = [
-    (-fd / 2, fin_bottom),
-    ( fd / 2, fin_bottom),
-    ( fd / 2, fin_h),
-    ( notch_w / 2, fin_h),
-    ( notch_w / 2, saddle_z),
-    (-notch_w / 2, saddle_z),
-    (-notch_w / 2, fin_h),
-    (-fd / 2, fin_h)
-]
-
-fin_master = (
-    cq.Workplane("YZ")
-    .polyline(fin_profile).close()
-    .extrude(ft)
-    .val()
-)
-
-fin_solids = []
-for side in signs:
-    cx = side * P["fanX"]
-    x_left = cx - fw / 2
-    for i in range(fin_count):
-        px = x_left + fin_margin + i * pitch
-        fin_solids.append(
-            fin_master.translate((px, P["finY"], 0))
-        )
-
-    foot = cq.Solid.makeBox(
-        fw, fd, ft,
-        cq.Vector(x_left, P["finY"] - fd / 2, 0)
+# The obround pipe hole is cut once in the prototype fin before the fin is replicated to form the full array.
+fin_blank = cq.Workplane("XY").box(P["ft"], P["fd"], P["max"])
+fin_hole = (
+    cq.Workplane(
+        "YZ",
+        origin=(-P["ft"] / 2 - eps, 0, pipe_z - P["finLevel"])
     )
-    saddle = cq.Solid.makeBox(
-        fw, notch_w, ft,
-        cq.Vector(x_left, P["finY"] - notch_w / 2, saddle_z)
+    .slot2D(pipe_width, P["H"])
+    .extrude(P["ft"] + 2 * eps)
+)
+single_fin = fin_blank.cut(fin_hole).val()
+
+for side, label, group in ((-1, "Left", 6), (1, "Right", 11)):
+    fins = [
+        single_fin.translate((
+            side * P["x"] + (j - (fin_count - 1) / 2) * fin_pitch,
+            fin_y, P["finLevel"]
+        ))
+        for j in range(fin_count)
+    ]
+    register(label + "Copper Fin Stack", compound(fins), "copper", P["cu"], group)
+
+
+# In the local fan coordinate system, the axis passes through the origin and the vertical coordinate retains the assembly height.
+# The diffuser outlets of both volutes face the hinge side, in the positive Y direction.
+fan_low = P["fanLevel"] - P["fh"] / 2
+fan_high = P["fanLevel"] + P["fh"] / 2
+floor_top = fan_low + P["fanFloor"]
+cover_bottom = fan_high - P["fanCover"]
+wall_h = cover_bottom - floor_top
+inner_fan_r = fan_r - P["fanWall"]
+
+exit_y = fin_y - P["fd"] / 2 - fan_y
+exit_half_w = P["fw"] / 2
+inner_exit_half_w = exit_half_w - P["ductLip"]
+half_opening = pi - P["fanWrap"] / 2
+throat_x = inner_fan_r * math.sin(half_opening)
+throat_y = inner_fan_r * math.cos(half_opening)
+duct_slope = (inner_exit_half_w - throat_x) / (exit_y - throat_y)
+
+assert exit_y > fan_r
+assert fan_low > graphite_top
+assert fan_high < fin_top
+assert wall_h > 0
+
+
+def fan_outline(radius, outlet_half, bottom, height, overrun):
+    start_y = P["ductStart"]
+    start_x = outlet_half + (start_y - exit_y) * duct_slope
+    end_y = exit_y + overrun
+    end_x = outlet_half + overrun * duct_slope
+
+    disc = (
+        cq.Workplane("XY", origin=(0, 0, bottom))
+        .circle(radius)
+        .extrude(height)
     )
-    fin_solids.extend([foot, saddle])
+    diffuser = (
+        cq.Workplane("XY", origin=(0, 0, bottom))
+        .polyline([
+            (-start_x, start_y),
+            (start_x, start_y),
+            (end_x, end_y),
+            (-end_x, end_y)
+        ])
+        .close()
+        .extrude(height)
+    )
+    return disc.union(diffuser)
 
-fin_banks = compound(fin_solids)
 
-# ============================================================
-# 07 Dual Centrifugal Fan Volutes
-# The lower housing includes a bottom intake grille, a physical cavity, an asymmetric diffuser duct and mounting holes.
-# The rear opening aligns directly with the leading edges of the fins.
-# ============================================================
-fan_centers = [(side * P["fanX"], P["fanY"]) for side in signs]
-case_w = P["caseW"]
-case_d = P["caseD"]
-case_z = P["gt"]
-case_top = case_z + P["fh"]
-lid_bottom = case_top - P["lidT"]
-floor_top = case_z + P["floorT"]
-
-outlet_y = P["finY"] - fd / 2 - P["fanY"]
-case_cy = outlet_y - case_d / 2
-cavity_h = lid_bottom - floor_top
-
-fan_mount_local = [
-    (-25.0, -22.5),
-    ( 25.0, -22.5),
-    (-26.0,  14.0)
-]
-
-case_master = rounded_box(
-    case_w, case_d, lid_bottom - case_z,
-    0, case_cy, case_z, P["caseR"]
+housing_outer = fan_outline(
+    fan_r, exit_half_w, floor_top, wall_h, 0
 )
-case_master = soft_chamfer(case_master, "<Z", 0.18)
-
-volute_cavity = (
-    cq.Workplane("XY")
-    .circle(P["voluteR"])
-    .extrude(cavity_h + eps)
-    .translate((P["voluteOffset"], 0, floor_top))
+housing_inner = fan_outline(
+    inner_fan_r, inner_exit_half_w,
+    floor_top - eps, wall_h + 2 * eps, eps
 )
 
-duct_profile = [
-    (-9.0, -1.0),
-    (26.25, -1.0),
-    (P["outletHalf"], outlet_y + 2.0),
-    (-P["outletHalf"], outlet_y + 2.0)
-]
-duct_cavity = (
-    cq.Workplane("XY")
-    .polyline(duct_profile).close()
-    .extrude(cavity_h + eps)
-    .translate((0, 0, floor_top))
+# The obround through-slots in the lower cover inlet grille clear the motor bearing seat.
+floor_plate = fan_outline(
+    fan_r, exit_half_w, fan_low, P["fanFloor"], 0
 )
 
-fan_cavity = volute_cavity.union(duct_cavity)
-case_master = case_master.cut(fan_cavity)
+hub_low = P["fanLevel"] - P["hubH"] / 2
+hub_high = P["fanLevel"] + P["hubH"] / 2
+seat_z = hub_low - P["shaftSeatT"]
+pocket_r = P["hubR"] + P["motorPocketClear"]
+
+slot_w = P["grilleWidth"]
+slot_pitch = P["grillePitch"]
+slot_outer_r = P["hole"] - slot_w / 2 - P["grilleMargin"]
+slot_inner_r = pocket_r + slot_w / 2 + 0.25
+slot_rows = int(math.floor(slot_outer_r / slot_pitch))
 
 grille_tools = []
-row_count = int(P["grilleRows"])
-slot_width = P["grilleSlot"]
-slot_radius = P["hole"] - slot_width / 2
+for row in range(-slot_rows, slot_rows + 1):
+    yy = row * slot_pitch
+    xo = math.sqrt(slot_outer_r ** 2 - yy ** 2)
+    if abs(yy) < slot_inner_r:
+        xi = math.sqrt(slot_inner_r ** 2 - yy ** 2)
+        sections = [(-xo, -xi), (xi, xo)]
+    else:
+        sections = [(-xo, xo)]
 
-for i in range(row_count):
-    yy = (i - (row_count - 1) / 2) * P["grillePitch"]
-    half_straight = math.sqrt(slot_radius ** 2 - yy ** 2)
-    slot_length = 2 * half_straight + slot_width
-    slot = (
-        cq.Workplane("XY")
-        .slot2D(slot_length, slot_width)
-        .extrude(P["floorT"] + 2 * eps)
-        .translate((0, yy, case_z - eps))
+    for xa, xb in sections:
+        if xb - xa > 0.2:
+            slot = (
+                cq.Workplane(
+                    "XY",
+                    origin=((xa + xb) / 2, yy, fan_low - eps)
+                )
+                .slot2D(xb - xa + slot_w, slot_w)
+                .extrude(P["fanFloor"] + 2 * eps)
+            )
+            grille_tools.append(slot.val())
+
+grille_tools.append(
+    cq.Solid.makeCylinder(
+        pocket_r, floor_top - seat_z + eps, (0, 0, seat_z)
     )
-    grille_tools.append(slot.val())
+)
+floor_plate = floor_plate.cut(compound(grille_tools))
 
-for xx, yy in fan_mount_local:
-    grille_tools.append(cq.Solid.makeCylinder(
-        P["fanHole"] / 2, P["fh"] + 2 * eps,
-        cq.Vector(xx, yy, case_z - eps)
+# The upper cover ring retains a central opening for viewing the impeller.
+fan_cover = fan_outline(
+    fan_r, exit_half_w, cover_bottom, P["fanCover"], 0
+)
+cover_opening = cq.Solid.makeCylinder(
+    fan_r - P["fanRing"], P["fanCover"] + 2 * eps,
+    (0, 0, cover_bottom - eps)
+)
+fan_cover = fan_cover.cut(cover_opening)
+
+# The inlet seal connects the graphite sheet to the fan lower cover to prevent lateral bypass airflow.
+seal = (
+    cq.Workplane("XY", origin=(0, 0, graphite_top))
+    .circle(fan_r - P["sealInset"])
+    .circle(P["hole"])
+    .extrude(fan_low - graphite_top)
+)
+
+# The motor hub is a revolved solid with a support flange, a central shaft bore and modeled end-face chamfers.
+blade_low = P["fanLevel"] - P["bladeH"] / 2
+blade_high = P["fanLevel"] + P["bladeH"] / 2
+flange_low = blade_low - P["hubFlangeT"]
+hub_r = P["hubR"]
+hub_bore = P["shaftR"] + P["hubClear"]
+flange_r = P["hubFlangeR"]
+
+motor_hub = turned([
+    (hub_bore, hub_low),
+    (hub_r - 0.25, hub_low),
+    (hub_r, hub_low + 0.20),
+    (hub_r, flange_low),
+    (flange_r - 0.10, flange_low),
+    (flange_r, flange_low + 0.10),
+    (flange_r, blade_low),
+    (hub_r, blade_low),
+    (hub_r, hub_high - 0.4),
+    (hub_r - 0.4, hub_high),
+    (hub_bore, hub_high)
+])
+
+# The lower end of the stepped spindle seats in the motor mount. A chamfered retaining cap fits at the top.
+shaft = turned([
+    (0, seat_z),
+    (P["shaftSeatR"], seat_z),
+    (P["shaftSeatR"], hub_low),
+    (P["shaftR"], hub_low),
+    (P["shaftR"], hub_high),
+    (P["capR"] - 0.10, hub_high),
+    (P["capR"], hub_high + 0.10),
+    (P["capR"], hub_high + P["capT"] - 0.10),
+    (P["capR"] - 0.10, hub_high + P["capT"]),
+    (0, hub_high + P["capT"])
+])
+
+# Blade positions and polar angles follow the original model rotation about the vertical axis.
+# The base of each blade contacts the hub flange. The replicated blades are not individually merged.
+blade_base = (
+    cq.Workplane("XY")
+    .box(P["bladeT"], P["bladeL"], P["bladeH"])
+    .edges("|Z").fillet(P["bladeR"])
+    .translate((
+        P["bladeOffsetX"],
+        P["bladeOffsetY"],
+        P["fanLevel"]
     ))
+).val()
 
-case_master = case_master.cut(compound(grille_tools))
-fan_housings = compound([
-    case_master.val().translate((x, y, 0))
-    for x, y in fan_centers
-])
-
-# ============================================================
-# 08 Removable Fan Top Cover
-# The thin aluminum cover has counterbores, concentric reinforcing embossments, a shallow nameplate recess and two obround stamped grooves.
-# ============================================================
-lid_master = rounded_box(
-    case_w, case_d, P["lidT"],
-    0, case_cy, lid_bottom, P["caseR"]
-)
-lid_master = soft_chamfer(lid_master, ">Z", 0.18)
-
-lid_master = (
-    lid_master.faces(">Z").workplane()
-    .pushPoints(fan_mount_local)
-    .cboreHole(P["fanHole"], P["fanCbore"], P["fanCboreDepth"])
-)
-
-stamp_tools = []
-ring_stamp = (
-    cq.Workplane("XY")
-    .circle(22.3).circle(21.1)
-    .extrude(P["stampDepth"] + eps)
-    .translate((0, 0, case_top - P["stampDepth"]))
-)
-stamp_tools.append(ring_stamp.val())
-
-label_stamp = rounded_box(
-    20.0, 8.0, P["labelDepth"] + eps,
-    0, 0, case_top - P["labelDepth"], 2.0
-)
-stamp_tools.append(label_stamp.val())
-
-for yy in (-12.0, 12.0):
-    slot_stamp = (
-        cq.Workplane("XY")
-        .slot2D(21.0, 2.2)
-        .extrude(P["stampDepth"] + eps)
-        .translate((0, yy, case_top - P["stampDepth"]))
+blade_set = compound([
+    blade_base.rotate(
+        (0, 0, 0), (0, 0, 1), 360 * j / P["blades"]
     )
-    stamp_tools.append(slot_stamp.val())
-
-lid_master = lid_master.cut(compound(stamp_tools))
-fan_lids = compound([
-    lid_master.val().translate((x, y, 0))
-    for x, y in fan_centers
+    for j in range(P["blades"])
 ])
 
-# ============================================================
-# 09 Centrifugal Impeller
-# The blades use true circular-arc thin-walled solids of revolution rather than polyline approximations.
-# Each of the 33 blades contacts the impeller backplate while maintaining axial and radial clearances.
-# ============================================================
-rotor_top = lid_bottom - P["rotorGap"]
-disk_bottom = rotor_top - P["rotorDisk"]
-blade_bottom = floor_top + P["rotorGap"]
-blade_top = disk_bottom
-blade_h = blade_top - blade_bottom
+assert blade_low > floor_top
+assert blade_high < cover_bottom
+assert math.sqrt(
+    (abs(P["bladeOffsetX"]) + P["bladeT"] / 2) ** 2
+    + (abs(P["bladeOffsetY"]) + P["bladeL"] / 2) ** 2
+) < inner_fan_r
 
-rotor_r = P["fan"] / 2
-ri = P["bladeInner"]
-curve_r = P["bladeCurve"]
-blade_t = P["bladeT"]
-arc_outer = curve_r + blade_t / 2
-arc_inner = curve_r - blade_t / 2
+# The mounting lugs have small standard through-holes and counterbores. The screw heads seat on the counterbore floors.
+ear_bottom = P["earLevel"] - P["earT"] / 2
+ear_top = P["earLevel"] + P["earT"] / 2
+screw_seat = ear_top - P["screwCboreDepth"]
+screw_bottom = screw_seat - P["screwLength"]
+screw_top = screw_seat + P["screwHeadH"]
+screw_r = P["screwD"] / 2
+head_r = P["screwHeadD"] / 2
 
-curve_center_dist = math.hypot(ri, curve_r)
-angle_value = (
-    (rotor_r ** 2 - curve_center_dist ** 2 - arc_outer ** 2)
-    / (2 * curve_center_dist * arc_outer)
+assert screw_bottom >= graphite_top
+assert screw_seat < ear_top
+assert P["screwCboreD"] > P["screwHeadD"]
+assert P["screwHole"] > P["screwD"]
+
+screw = turned([
+    (0, screw_bottom),
+    (screw_r - 0.15, screw_bottom),
+    (screw_r, screw_bottom + 0.15),
+    (screw_r, screw_seat),
+    (head_r - 0.10, screw_seat),
+    (head_r, screw_seat + 0.10),
+    (head_r, screw_top - 0.20),
+    (head_r - 0.20, screw_top),
+    (0, screw_top)
+])
+
+socket_tool = (
+    cq.Workplane("XY", origin=(0, 0, screw_top - P["socketDepth"]))
+    .polygon(6, P["socketD"])
+    .extrude(P["socketDepth"] + eps)
 )
-blade_angle = math.degrees(
-    math.atan2(curve_r, ri) + math.pi / 2
-    - math.acos(max(-1.0, min(1.0, angle_value)))
-)
+screw = screw.cut(socket_tool)
 
-assert blade_h > 0
-assert 0 < blade_angle < 90
-assert P["voluteR"] - abs(P["voluteOffset"]) > rotor_r
+# The brass mounting inserts sit flush against the top of the graphite sheet and the underside of the mounting lugs.
+boss = turned([
+    (screw_r, graphite_top),
+    (P["bossR"] - 0.15, graphite_top),
+    (P["bossR"], graphite_top + 0.15),
+    (P["bossR"], ear_bottom - 0.15),
+    (P["bossR"] - 0.15, ear_bottom),
+    (screw_r, ear_bottom)
+])
 
-blade_master = (
-    cq.Workplane("XZ")
-    .polyline([
-        (arc_inner, blade_bottom),
-        (arc_outer, blade_bottom),
-        (arc_outer, blade_top),
-        (arc_inner, blade_top)
-    ]).close()
-    .revolve(blade_angle, (0, 0), (0, 1))
-    .rotate((0, 0, 0), (0, 0, 1), -90)
-    .translate((ri, curve_r, 0))
-    .val()
-)
+for side, label, group in ((-1, "Left", 7), (1, "Right", 12)):
+    fan_x = side * P["x"]
+    offset = (fan_x, fan_y, 0)
 
-disk_master = (
-    cq.Workplane("XY")
-    .circle(rotor_r).circle(P["motorR"])
-    .extrude(P["rotorDisk"])
-    .translate((0, 0, disk_bottom))
-    .val()
-)
-
-rotor_solids = []
-blade_count = int(P["blades"])
-rotor_phase = (
-    360.0 * rpm_active * P["time"] / 60.0
-) % (360.0 / blade_count)
-
-for cx, cy in fan_centers:
-    rotor_solids.append(disk_master.translate((cx, cy, 0)))
-    for i in range(blade_count):
-        angle = rotor_phase + 360.0 * i / blade_count
-        rotor_solids.append(
-            blade_master
-            .rotate((0, 0, 0), (0, 0, 1), angle)
-            .translate((cx, cy, 0))
+    ear = (
+        cq.Workplane("XY")
+        .box(P["earW"], P["earD"], P["earT"])
+        .edges("|Z").fillet(P["earR"])
+    )
+    ear = (
+        ear.faces(">Z").workplane()
+        .pushPoints([(side * (P["screwX"] - P["earX"]), 0)])
+        .cboreHole(
+            P["screwHole"], P["screwCboreD"],
+            P["screwCboreDepth"], P["earT"] + eps
         )
+    )
 
-impellers = compound(rotor_solids)
+    ears = compound([
+        ear.val().translate((
+            side * P["earX"], direction * P["earY"], P["earLevel"]
+        ))
+        for direction in (-1, 1)
+    ])
 
-# ============================================================
-# 10 Motor hub: load-bearing shaft shoulder, end chamfer and bottom bearing recess.
-# ============================================================
-motor_r = P["motorR"]
-shaft_r = P["shaftR"]
-motor_z = blade_bottom
+    housing = housing_outer.union(ears).cut(housing_inner)
+    housing = housing.translate(offset)
 
-motor_profile = [
-    (0, motor_z + 0.40),
-    (motor_r * 0.48, motor_z + 0.40),
-    (motor_r * 0.48, motor_z),
-    (motor_r - 0.55, motor_z),
-    (motor_r, motor_z + 0.55),
-    (motor_r, rotor_top),
-    (shaft_r, rotor_top),
-    (shaft_r, lid_bottom),
-    (0, lid_bottom)
+    screw_pair = compound([
+        screw.val().translate((
+            fan_x + side * P["screwX"],
+            fan_y + direction * P["earY"], 0
+        ))
+        for direction in (-1, 1)
+    ])
+
+    boss_pair = compound([
+        boss.val().translate((
+            fan_x + side * P["screwX"],
+            fan_y + direction * P["earY"], 0
+        ))
+        for direction in (-1, 1)
+    ])
+
+    register(
+        label + "Fan Volute", housing.val(),
+        "polymer", P["polymerDensity"], group
+    )
+    register(
+        label + "Inlet Grille", floor_plate.val().translate(offset),
+        "steelDark", P["steelDensity"], group
+    )
+    register(
+        label + "Fan Upper Cover", fan_cover.val().translate(offset),
+        "steelDark", P["steelDensity"], group
+    )
+    register(
+        label + "Impeller Blade", blade_set.translate(offset),
+        "polymer", P["polymerDensity"], group
+    )
+    register(
+        label + "Motor Hub", motor_hub.val().translate(offset),
+        "steelDark", P["steelDensity"], group
+    )
+    register(
+        label + "Fan Spindle", shaft.val().translate(offset),
+        "aluminum", P["alDensity"], group
+    )
+    register(
+        label + "Inlet Seal Ring", seal.val().translate(offset),
+        "rubber", P["rubberDensity"], group
+    )
+    register(
+        label + "Mounting Insert", boss_pair,
+        "brass", P["brassDensity"], group
+    )
+    register(
+        label + "Retaining Screw", screw_pair,
+        "steel", P["steelDensity"], group
+    )
+
+
+# The assembly contains 29 named parts, with separate solids and mating faces retained for different materials.
+result = compound(list(PARTS.values()))
+
+
+# Numbered hotspots and staged explanations are stored as metadata. No marker geometry is generated that would affect solid mass.
+STAGES = [
+    {
+        "title": "Chip Heat Conduction",
+        "text": "The processor transfers heat to the vapor chamber through liquid metal and the discrete GPU through thermal paste."
+    },
+    {
+        "title": "Vapor Chamber and Pipe Spreading",
+        "text": "The vapor chamber spreads heat from both sources. Two flattened heat pipes carry it to the left and right fin stacks."
+    },
+    {
+        "title": "Fin Convection",
+        "text": "The heat pipes pass through the copper fin stacks and release heat to the airflow through the closely spaced heat transfer surfaces on both sides of each fin."
+    },
+    {
+        "title": "Fan Exhaust",
+        "text": "Cool air enters through the bottom grille, passes through the centrifugal impeller and diffuser duct, and exits on the hinge side."
+    }
 ]
 
-motor_master = (
-    cq.Workplane("XZ")
-    .polyline(motor_profile).close()
-    .revolve(360, (0, 0), (0, 1))
-    .val()
+HOTSPOTS = [
+    {"n": 1, "label": "Bottom Case Graphite Sheet", "position": (0, -23, 15), "stage": 1},
+    {"n": 2, "label": "Copper Vapor Chamber", "position": (0, 76, 15), "stage": 1},
+    {"n": 3, "label": "Processor Package", "position": (-25, 40, 15), "stage": 0},
+    {"n": 4, "label": "Liquid Metal", "position": (-25, 62, 15), "stage": 0},
+    {"n": 5, "label": "Left Sintered Heat Pipe", "position": (-58, 74, 15), "stage": 1},
+    {"n": 6, "label": "Left Copper Fin Stack", "position": (-100, 95, 15), "stage": 2},
+    {"n": 7, "label": "Left Centrifugal Fan", "position": (-100, 58, 15), "stage": 3},
+    {"n": 8, "label": "Discrete GPU Package", "position": (25, 40, 15), "stage": 0},
+    {"n": 9, "label": "Thermal Paste", "position": (25, 62, 15), "stage": 0},
+    {"n": 10, "label": "Right Sintered Heat Pipe", "position": (58, 74, 15), "stage": 1},
+    {"n": 11, "label": "Right Copper Fin Stack", "position": (100, 95, 15), "stage": 2},
+    {"n": 12, "label": "Right Centrifugal Fan", "position": (100, 58, 15), "stage": 3},
+]
+
+for hotspot in HOTSPOTS:
+    hotspot["parts"] = PART_GROUPS[hotspot["n"]]
+
+AIR_PATHS = [
+    {
+        "label": label + "Air Duct",
+        "points": [
+            (side * P["x"], fan_y, 0.2),
+            (side * P["x"], fan_y, 6),
+            (side * P["x"], 74, 10),
+            (side * P["x"], 86, 8),
+            (side * P["x"], fin_y, 8),
+            (side * P["x"], 105, 11)
+        ]
+    }
+    for side, label in ((-1, "Left"), (1, "Right"))
+]
+
+
+# The operating thermal network uses the same lumped empirical parameters as the visualization frontend.
+# The net fin area after subtracting the pipe holes and the corresponding temperature sensitivity are also calculated.
+# The shared air-side thermal resistance is loaded with the combined power of both heat sources. Each interface branch is loaded with its respective source power.
+fin_gross_cm2 = 4 * fin_count * P["fd"] * P["max"] / 100
+pipe_section_area = (
+    (pipe_width - P["H"]) * P["H"]
+    + pi * P["H"] ** 2 / 4
 )
-motors = compound([
-    motor_master.translate((cx, cy, 0))
-    for cx, cy in fan_centers
-])
-
-# ============================================================
-# 11 Bottom Cover Inner Graphite Sheet
-# The two intake openings, fan mounting holes and clearance holes for the vapor chamber support posts are retained.
-# ============================================================
-graphite = rounded_box(
-    P["gw"], P["gd"], P["gt"],
-    0, P["graphiteCY"], 0, 5.0
-)
-
-graphite_tools = []
-for cx, cy in fan_centers:
-    graphite_tools.append(cq.Solid.makeCylinder(
-        P["hole"], P["gt"] + 2 * eps,
-        cq.Vector(cx, cy, -eps)
-    ))
-    for dx, dy in fan_mount_local:
-        graphite_tools.append(cq.Solid.makeCylinder(
-            P["fanHole"] / 2 + 0.15, P["gt"] + 2 * eps,
-            cq.Vector(cx + dx, cy + dy, -eps)
-        ))
-
-for x, y in mount_points:
-    graphite_tools.append(cq.Solid.makeCylinder(
-        P["postD"] / 2 + 0.12, P["gt"] + 2 * eps,
-        cq.Vector(x, y, -eps)
-    ))
-
-graphite = graphite.cut(compound(graphite_tools)).val()
-
-# ============================================================
-# 12 Vapor Chamber Clamp Assembly
-# Four blind-hole support posts, counterbored clamping rings and low-head hex socket screws.
-# The screws pass through the clamping rings and vapor chamber into the support posts;
-# Threads are represented by nominal cylinders and assembly clearances.
-# ============================================================
-post = cq.Workplane("XY").circle(P["postD"] / 2).extrude(vc_bottom)
-post = round_chamfer(post, ">Z", 0.25)
-post = round_chamfer(post, "<Z", 0.20)
-post = (
-    post.faces(">Z").workplane()
-    .hole(P["postBore"], vc_bottom - P["postFloor"])
+fin_net_cm2 = (
+    4 * fin_count
+    * (P["fd"] * P["max"] - pipe_section_area) / 100
 )
 
-washer = (
-    cq.Workplane("XY")
-    .circle(P["washerD"] / 2)
-    .extrude(P["washerT"])
-)
-washer = round_chamfer(washer, ">Z", 0.15)
-washer = (
-    washer.faces(">Z").workplane()
-    .cboreHole(P["mountHole"], P["cboreD"], P["cboreDepth"])
-    .translate((0, 0, vc_top))
-)
-
-head_seat = vc_top + P["washerT"] - P["cboreDepth"]
-shank_bottom = P["postFloor"] + 0.10
-shank_h = head_seat - shank_bottom
-
-shank = (
-    cq.Workplane("XY")
-    .circle(P["screwD"] / 2)
-    .extrude(shank_h)
-    .translate((0, 0, shank_bottom))
-)
-shank = round_chamfer(shank, "<Z", 0.30)
-
-head = (
-    cq.Workplane("XY")
-    .circle(P["headD"] / 2)
-    .extrude(P["headH"])
-    .translate((0, 0, head_seat))
-)
-head = round_chamfer(head, ">Z", 0.22)
-
-screw = shank.union(head)
-screw = (
-    screw.faces(">Z").workplane()
-    .polygon(6, P["socketD"])
-    .cutBlind(-P["socketDepth"])
-)
-
-fastener_solids = []
-for x, y in mount_points:
-    fastener_solids.extend([
-        post.val().translate((x, y, 0)),
-        washer.val().translate((x, y, 0)),
-        screw.val().translate((x, y, 0))
-    ])
-fasteners = compound(fastener_solids)
-
-# ============================================================
-# Assembly Boundary Check
-# ============================================================
-assert P["gw"] <= P["spaceX"]
-assert P["fanX"] + case_w / 2 <= P["spaceX"] / 2
-assert P["finY"] + fd / 2 <= P["spaceY"] / 2
-assert P["graphiteCY"] - P["gd"] / 2 >= -P["spaceY"] / 2
-assert P["pipeZ"] + P["H"] / 2 <= P["max"]
-assert case_top <= P["max"]
-assert vc_top + P["washerT"] <= P["max"]
-assert head_seat + P["headH"] <= P["max"]
-assert fin_h <= P["max"]
-assert pkg_bottom >= P["gt"]
-assert abs(P["fanY"] + outlet_y - (P["finY"] - fd / 2)) < 0.001
-assert P["fanX"] - case_w / 2 > vx / 2
-assert P["vcT"] > cavity_t
-
-# ============================================================
-# Assembly Tree and Part Materials
-# All components reuse the solids above. Repeated parts form compounds rather than individually fused solids.
-# The copper volume excludes the heat pipe and vapor chamber cavities.
-# ============================================================
-PARTS = {
-    "01 Dual-Chip Package": packages,
-    "02 Liquid Metal Layer": liquid_metal,
-    "03 Thermal Paste Layer": thermal_paste,
-    "04 Copper Vapor Chamber": vapor_chamber,
-    "05 Dual Flat Heat Pipes": heat_pipes,
-    "06 Copper Fin Stack": fin_banks,
-    "07 Intake Volute": fan_housings,
-    "08 Fan Top Cover": fan_lids,
-    "09 Centrifugal Impeller": impellers,
-    "10 Motor Hub": motors,
-    "11 Graphite Heat Spreader": graphite,
-    "12 Clamping Stud Set": fasteners
+MODE_INPUTS = {
+    "Quiet": (P["quietRPM"], P["quietCPU"], P["quietGPU"]),
+    "Balanced": (P["balancedRPM"], P["balancedCPU"], P["balancedGPU"]),
+    "Performance": (
+        P["performanceRPM"],
+        P["performanceCPU"],
+        P["performanceGPU"]
+    )
 }
 
-MATERIALS = {
-    "01 Dual-Chip Package": "pcb",
-    "02 Liquid Metal Layer": "steel",
-    "03 Thermal Paste Layer": "polymerLight",
-    "04 Copper Vapor Chamber": "copper",
-    "05 Dual Flat Heat Pipes": "copper",
-    "06 Copper Fin Stack": "copper",
-    "07 Intake Volute": "polymer",
-    "08 Fan Top Cover": "anodized",
-    "09 Centrifugal Impeller": "polymer",
-    "10 Motor Hub": "steelDark",
-    "11 Graphite Heat Spreader": "polymer",
-    "12 Clamping Stud Set": "steelDark"
-}
 
-DENSITIES = {
-    "01 Dual-Chip Package": P["chipDensity"],
-    "02 Liquid Metal Layer": P["liquidDensity"],
-    "03 Thermal Paste Layer": P["pasteDensity"],
-    "04 Copper Vapor Chamber": P["cu"],
-    "05 Dual Flat Heat Pipes": P["cu"],
-    "06 Copper Fin Stack": P["cu"],
-    "07 Intake Volute": P["polymer"],
-    "08 Fan Top Cover": P["al"],
-    "09 Centrifugal Impeller": P["polymer"],
-    "10 Motor Hub": P["steel"],
-    "11 Graphite Heat Spreader": P["gr"],
-    "12 Clamping Stud Set": P["steel"]
-}
-
-result = compound(PARTS.values())
-
-# ============================================================
-# Lumped Thermal Estimate
-# Airflow is estimated in proportion to the speed of both fans. Rated airflow is treated as effective installed airflow.
-# No additional static pressure correction is applied because no fan pressure curve is available.
-# rc and rg are the respective interface thermal resistances; rv and rp are the equivalent thermal resistances of the shared vapor chamber and dual heat pipes.
-# j represents the thermal contact resistance of the solder joint between the heat pipes and fins.
-# h is the effective mean heat-transfer coefficient at rated conditions.
-# Thin-fin efficiency uses a one-dimensional straight copper fin approximation.
-# Air temperature rise uses heat exchanger effectiveness with an isothermal hot wall to avoid counting air heat capacity twice.
-# Temperatures are steady-state lumped predictions, not simulations of the flow field or internal chip temperatures.
-# ============================================================
-fin_face_area = (
-    fd * (fin_h - fin_bottom)
-    - notch_w * (fin_h - saddle_z)
-)
-fin_area_mm2 = 2 * fin_count * 2 * fin_face_area
-fin_area_m2 = fin_area_mm2 / 1000000.0
-
-free_width = fw - fin_count * ft
-free_height = saddle_z - fin_bottom
-free_area_m2 = 2 * free_width * free_height / 1000000.0
-
-COPPER_CONDUCTIVITY = 385.0
-
-
-def calculate_mode(rpm, cpu_w, gpu_w):
-    ratio = rpm / P["ref"]
-    total_w = cpu_w + gpu_w
-    flow_cfm = 2.0 * P["cfm"] * ratio
+def solve_mode(rpm, cpu_power, gpu_power):
+    total_power = cpu_power + gpu_power
+    flow_cfm = 2 * P["cfm"] * rpm / P["ref"]
     flow_m3s = flow_cfm * P["cf"]
-    capacity_rate = flow_m3s * P["rho"] * P["cp"]
-    air_velocity = flow_m3s / free_area_m2
+    air_rise = total_power / (P["rho"] * P["cp"] * flow_m3s)
+    h_conv = P["h"] + P["j"] * rpm
 
-    h_eff = P["h"] * ratio ** P["hExponent"]
-    fin_m = math.sqrt(
-        2.0 * h_eff / (COPPER_CONDUCTIVITY * ft / 1000.0)
-    )
-    fin_ml = fin_m * free_height / 1000.0
-    eta_fin = math.tanh(fin_ml) / fin_ml
+    r_fin = 10000 / (h_conv * fin_gross_cm2)
+    r_fin_net = 10000 / (h_conv * fin_net_cm2)
+    r_pipe = P["rp"] / 2
+    r_cpu_branch = P["rc"] + P["rv"] + r_pipe
+    r_gpu_branch = P["rg"] + P["rv"] + r_pipe
 
-    ua = h_eff * fin_area_m2 * eta_fin
-    ntu = ua / capacity_rate
-    effectiveness = -math.expm1(-ntu)
-
-    r_film = 1.0 / ua
-    r_exchanger = 1.0 / (capacity_rate * effectiveness)
-    r_air = r_exchanger - r_film
-    r_fin = P["j"] + r_film
-
-    r_shared = P["rv"] + P["rp"] + r_fin + r_air
-    cpu_junction = P["amb"] + total_w * r_shared + cpu_w * P["rc"]
-    gpu_junction = P["amb"] + total_w * r_shared + gpu_w * P["rg"]
-    outlet_temp = P["amb"] + total_w / capacity_rate
-
-    cpu_fraction = cpu_w / total_w
-    power_limit = (
-        (P["limit"] - P["amb"])
-        / (r_shared + cpu_fraction * P["rc"])
-    )
-
-    noise_one = P["L"] + P["k"] * math.log10(rpm / P["noiseRef"])
-    noise_pair = noise_one + 10.0 * math.log10(2.0)
+    sink_temp = P["amb"] + air_rise / 2 + total_power * r_fin
+    cpu_temp = sink_temp + cpu_power * r_cpu_branch
+    gpu_temp = sink_temp + gpu_power * r_gpu_branch
+    cpu_net_temp = cpu_temp + total_power * (r_fin_net - r_fin)
+    noise = P["L"] + P["k"] * math.log10(rpm / 1000)
 
     return {
         "rpm": rpm,
-        "cpuPower": cpu_w,
-        "gpuPower": gpu_w,
-        "power": total_w,
+        "cpuPower": cpu_power,
+        "gpuPower": gpu_power,
+        "totalPower": total_power,
         "flowCFM": flow_cfm,
-        "flowM3S": flow_m3s,
-        "airVelocity": air_velocity,
-        "finAreaM2": fin_area_m2,
-        "finEfficiency": eta_fin,
-        "heatCoefficient": h_eff,
-        "rTIMcpu": P["rc"],
-        "rTIMgpu": P["rg"],
-        "rVC": P["rv"],
-        "rPipe": P["rp"],
-        "rFin": r_fin,
-        "rAir": r_air,
-        "rShared": r_shared,
-        "cpuJunction": cpu_junction,
-        "gpuJunction": gpu_junction,
-        "outletTemperature": outlet_temp,
-        "noise": noise_pair,
-        "cpuPowerLimit": power_limit,
-        "thermalMargin": P["limit"] - cpu_junction
+        "flowLPM": flow_m3s * 60000,
+        "hConv": h_conv,
+        "airRise": air_rise,
+        "exhaustTemp": P["amb"] + air_rise,
+        "rTimCPU": P["rc"],
+        "rTimGPU": P["rg"],
+        "rVapor": P["rv"],
+        "rPipe": r_pipe,
+        "rFinAir": r_fin,
+        "rFinAirNet": r_fin_net,
+        "rCPUChain": r_cpu_branch + r_fin,
+        "rGPUChain": r_gpu_branch + r_fin,
+        "rMeanAir": 1 / (2 * P["rho"] * P["cp"] * flow_m3s),
+        "cpuTemp": cpu_temp,
+        "gpuTemp": gpu_temp,
+        "cpuNetTemp": cpu_net_temp,
+        "noiseDBA": noise,
+        "overLimit": max(cpu_temp, gpu_temp) > P["limit"]
     }
 
 
-MODE_DATA = {
-    mode: calculate_mode(*inputs)
-    for mode, inputs in MODE_INPUTS.items()
+OPERATING_POINTS = {
+    name: solve_mode(*inputs)
+    for name, inputs in MODE_INPUTS.items()
 }
-ACTIVE_MODE = MODE_DATA[P["mode"]]
 
-# ============================================================
-# Numbered Hotspots and Stage Data
-# All coordinates use the assembly coordinate system for selection in an external interactive viewer.
-# Hotspots, annotations and particles are not solids and are excluded from mass and assembly envelope calculations.
-# ============================================================
-HOTSPOTS = [
-    {"id": 1, "part": "01 Dual-Chip Package",
-     "point": (P["cpuCX"], P["chipCY"], tim_bottom),
-     "text": "CPU, 45 W in Performance mode"},
-    {"id": 2, "part": "01 Dual-Chip Package",
-     "point": (P["gpuCX"], P["chipCY"], tim_bottom),
-     "text": "Discrete GPU, 60 W in Performance mode"},
-    {"id": 3, "part": "02 Liquid Metal Layer",
-     "point": (P["cpuCX"], P["chipCY"], vc_bottom - P["tim"] / 2),
-     "text": "CPU Liquid Metal Interface"},
-    {"id": 4, "part": "03 Thermal Paste Layer",
-     "point": (P["gpuCX"], P["chipCY"], vc_bottom - P["tim"] / 2),
-     "text": "GPU Thermal Paste Interface"},
-    {"id": 5, "part": "04 Copper Vapor Chamber",
-     "point": (0, vcy, vc_top),
-     "text": "Sealed Vapor Cavity and Posts"},
-    {"id": 6, "part": "05 Dual Flat Heat Pipes",
-     "point": (x_vertical, 74.0, P["pipeZ"]),
-     "text": "Flat sintered copper heat pipes carry heat to both sides."},
-    {"id": 7, "part": "06 Copper Fin Stack",
-     "point": (-P["fanX"], P["finY"], fin_h / 2),
-     "text": "Left Copper Fin Heat Exchanger"},
-    {"id": 8, "part": "06 Copper Fin Stack",
-     "point": (P["fanX"], P["finY"], fin_h / 2),
-     "text": "Right Copper Fin Heat Exchanger"},
-    {"id": 9, "part": "07 Intake Volute",
-     "point": (-P["fanX"], P["fanY"], floor_top),
-     "text": "Bottom Grille and Diffuser Duct"},
-    {"id": 10, "part": "08 Fan Top Cover",
-     "point": (P["fanX"], P["fanY"] + 12.0, case_top),
-     "text": "Sealed Fan Top Cover"},
-    {"id": 11, "part": "09 Centrifugal Impeller",
-     "point": (-P["fanX"] + 18.0, P["fanY"], blade_bottom + blade_h / 2),
-     "text": "33-Blade Centrifugal Impeller"},
-    {"id": 12, "part": "10 Motor Hub",
-     "point": (P["fanX"], P["fanY"], motor_z),
-     "text": "Motor and Bearing Hub"},
-    {"id": 13, "part": "11 Graphite Heat Spreader",
-     "point": (0, -30.0, P["gt"]),
-     "text": "Inner Cover Graphite Spreader"},
-    {"id": 14, "part": "12 Clamping Stud Set",
-     "point": (P["mountX2"], rear_mount_y, head_seat + P["headH"]),
-     "text": "Counterbored clamping rings and low-head fasteners"}
-]
 
-STAGES = [
-    {
-        "id": 1, "title": "Chip Heat Conduction",
-        "hotspots": (1, 2, 3, 4),
-        "text": "The two heat sources conduct heat to the shared vapor chamber through liquid metal and thermal paste, respectively."
-    },
-    {
-        "id": 2, "title": "Vapor Chamber and Pipe Spreading",
-        "hotspots": (5, 6, 13, 14),
-        "text": "The vapor chamber spreads heat laterally, and two flat heat pipes carry it toward the hinge."
-    },
-    {
-        "id": 3, "title": "Fin Convection",
-        "hotspots": (7, 8),
-        "text": "Copper support strips conduct heat into the thin fins, and air absorbs heat as it passes between them."
-    },
-    {
-        "id": 4, "title": "Fan Exhaust",
-        "hotspots": (9, 10, 11, 12),
-        "text": "Air enters through the bottom grille, gains pressure in the centrifugal impeller and flows through the fins toward the hinge-side exhaust."
-    }
-]
+def select_mode(name):
+    active = OPERATING_POINTS[name]
+    P["mode"] = name
 
-ACTIVE_STAGE = STAGES[int(P["stage"]) - 1]
+    for path in AIR_PATHS:
+        path["flowLPM"] = active["flowLPM"] / 2
 
-# ============================================================
-# Parametric Airflow Animation Paths
-# Each side has six illustrative streamlines with outlets aligned to actual fin gaps.
-# The time parameter controls particle positions. The operating mode determines speed along each path and impeller phase.
-# The paths are kinematic data for visualization, not fluid simulation results.
-# ============================================================
-AIR_PATHS = []
-air_z = (floor_top + disk_bottom) / 2
-
-for cx, cy in fan_centers:
-    for direction in signs:
-        for lane in range(3):
-            x_in = direction * (9.0 + 3.0 * lane)
-            x_out_target = direction * (7.0 + 7.0 * lane)
-
-            gap_index = int(round(
-                (x_out_target + fw / 2 - fin_margin - ft - gap / 2)
-                / pitch
-            ))
-            gap_index = max(0, min(fin_count - 2, gap_index))
-
-            x_out = (
-                -fw / 2 + fin_margin + ft + gap / 2
-                + gap_index * pitch
+    metrics = [
+        {
+            "label": "Two-Sided Fin Heat Transfer Area",
+            "value": round(fin_gross_cm2, 2),
+            "unit": "cm²",
+            "note": (
+                f"Per stack:{fin_count}fins, clear fin spacing{P['gap']:.2f}mm;"
+                f"Net two-sided area less pipe holes{fin_net_cm2:.2f}cm²"
             )
-
-            path = [
-                (cx + x_in, cy, -5.0),
-                (cx + x_in, cy, floor_top + 0.35),
-                (cx + x_in, cy + 3.0, air_z),
-                (cx + x_in * 1.12, cy + 11.0, air_z),
-                (cx + x_out * 0.82, cy + 19.0, air_z),
-                (cx + x_out, P["finY"] - fd / 2, air_z),
-                (cx + x_out, P["finY"] + fd / 2, air_z),
-                (cx + x_out, P["finY"] + fd / 2 + 13.0, air_z + 0.6)
-            ]
-            AIR_PATHS.append(path)
-
-
-def path_lengths(path):
-    values = [0.0]
-    for a, b in zip(path[:-1], path[1:]):
-        length = math.sqrt(sum((b[i] - a[i]) ** 2 for i in range(3)))
-        values.append(values[-1] + length)
-    return values
-
-
-def path_position(path, lengths, distance):
-    position = distance % lengths[-1]
-    for i in range(len(path) - 1):
-        if position <= lengths[i + 1]:
-            fraction = (
-                (position - lengths[i]) / (lengths[i + 1] - lengths[i])
+        },
+        {
+            "label": name + "mode processor thermal resistance chain",
+            "value": round(active["rCPUChain"], 3),
+            "unit": "K/W",
+            "note": (
+                f"Interface{active['rTimCPU']:.3f}→Vapor chamber{active['rVapor']:.3f}"
+                f"→Two parallel heat pipes{active['rPipe']:.3f}"
+                f"→Fins to air{active['rFinAir']:.3f}; "
+                f"Additional mean air temperature rise resistance{active['rMeanAir']:.3f} K/W"
             )
-            return tuple(
-                path[i][j] + fraction * (path[i + 1][j] - path[i][j])
-                for j in range(3)
+        }
+    ]
+
+    for mode_name, data in OPERATING_POINTS.items():
+        status = "Temperature limit exceeded" if data["overLimit"] else "Temperature limit not exceeded"
+        metrics.append({
+            "label": mode_name + "mode processor junction temperature",
+            "value": round(data["cpuTemp"], 2),
+            "unit": "℃",
+            "note": (
+                f"{data['rpm']} rpm, "
+                f"{data['cpuPower']}+{data['gpuPower']} W, "
+                f"Dual Fans{data['flowCFM']:.2f} CFM, "
+                f"Noise{data['noiseDBA']:.2f} dBA; "
+                f"Thermal Resistance Chain{data['rCPUChain']:.3f} K/W, "
+                f"Discrete GPU{data['gpuTemp']:.2f}℃, "
+                f"Exhaust Air{data['exhaustTemp']:.2f}℃; "
+                f"Processor estimate based on net fin area{data['cpuNetTemp']:.2f}℃. "
+                f"Ambient{P['amb']}°C, lumped estimate,{status}"
             )
-    return path[-1]
+        })
+
+    return active, metrics
 
 
-def airflow_particles(time_seconds, mode_name):
-    data = MODE_DATA[mode_name]
-    velocity_mm_s = data["airVelocity"] * 1000.0 * P["animationScale"]
-    count = int(P["particleCount"])
-    particles = []
-    for stream_index, path in enumerate(AIR_PATHS):
-        lengths = path_lengths(path)
-        for i in range(count):
-            phase = (i + 0.17 * stream_index) / count
-            distance = time_seconds * velocity_mm_s + phase * lengths[-1]
-            position = path_position(path, lengths, distance)
-            temperature_fraction = max(
-                0.0, min(1.0, (position[1] - (P["finY"] - fd / 2)) / fd)
-            )
-            temperature = (
-                P["amb"] + temperature_fraction
-                * (data["outletTemperature"] - P["amb"])
-            )
-            particles.append({
-                "stream": stream_index,
-                "position": position,
-                "temperature": round(temperature, 2)
-            })
-    return particles
-
-
-AIR_PARTICLES = airflow_particles(P["time"], P["mode"])
-
-# ============================================================
-# Additional Engineering Quantities
-# The server calculates mass and volume from the actual solids and individual part densities.
-# ============================================================
-METRICS = [
-    {
-        "label": "Effective Two-Sided Fin Area",
-        "value": round(fin_area_mm2 / 100.0, 2),
-        "unit": "cm²",
-        "note": (
-            f"Each side:{fin_count}fins, thickness{ft:.2f}mm, clear spacing{gap:.2f}mm;"
-            f"excluding the heat pipe support grooves and bottom joining strips, total centerline length of both heat pipes{2 * pipe_length_one:.2f}mm"
-        )
-    }
-]
-
-for mode_name in ("Quiet", "Balanced", "Performance"):
-    data = MODE_DATA[mode_name]
-    status = "Above Junction Temperature Limit" if data["thermalMargin"] < 0 else "Below Junction Temperature Limit"
-    METRICS.append({
-        "label": mode_name + "Dual-Fan Airflow",
-        "value": round(data["flowCFM"], 2),
-        "unit": "CFM",
-        "note": (
-            f"{data['rpm']}rpm, CPU{data['cpuPower']:.0f}W"
-            f"+ GPU{data['gpuPower']:.0f}W;"
-            f"Thermal resistance chain: interface{data['rTIMcpu']:.3f}, "
-            f"Vapor Chamber{data['rVC']:.3f}, heat pipes{data['rPipe']:.3f}, "
-            f"Fins{data['rFin']:.3f}, air{data['rAir']:.3f}K/W;"
-            f"Estimated CPU temperature{data['cpuJunction']:.2f}℃, "
-            f"Estimated GPU temperature{data['gpuJunction']:.2f}℃, "
-            f"Approximate dual-fan noise{data['noise']:.2f}dB(A),{status}"
-        )
-    })
-
-METRICS.append({
-    "label": P["mode"] + "mode steady-state power limit",
-    "value": round(ACTIVE_MODE["cpuPowerLimit"], 2),
-    "unit": "W",
-    "note": (
-        f"Ambient{P['amb']:.0f}°C, CPU junction temperature limit{P['limit']:.0f}℃, "
-        f"Maintain the current power ratio between the two heat sources;"
-        f"Current Junction Temperature Margin{ACTIVE_MODE['thermalMargin']:.2f}℃. "
-        "The estimate uses lumped thermal resistance and heat exchanger effectiveness. Measured airflow and thermal resistance are required for validation."
-    )
-})
+ACTIVE_MODE, METRICS = select_mode(P["mode"])

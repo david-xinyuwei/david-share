@@ -551,6 +551,90 @@ def solid_facts(out_dir: Path, budget_s: int = 60, timeout: int = 120) -> dict[s
     return json.loads(line.split(" ", 1)[1]) if line else {}
 
 
+def _glb_points(path: Path) -> Any:
+    """World positions of every vertex in a GLB, as an (n, 3) array."""
+    import struct
+
+    import numpy as np
+
+    data = path.read_bytes()
+    size = struct.unpack("<I", data[12:16])[0]
+    doc, body, found = json.loads(data[20:20 + size]), data[28 + size:], []
+
+    def walk(index: int, parent: Any) -> None:
+        node = doc["nodes"][index]
+        m = np.eye(4)
+        if "matrix" in node:
+            m = np.array(node["matrix"], float).reshape(4, 4).T
+        else:
+            if "rotation" in node:
+                x, y, z, w = node["rotation"]
+                m[:3, :3] = [[1 - 2 * (y * y + z * z), 2 * (x * y - z * w), 2 * (x * z + y * w)],
+                             [2 * (x * y + z * w), 1 - 2 * (x * x + z * z), 2 * (y * z - x * w)],
+                             [2 * (x * z - y * w), 2 * (y * z + x * w), 1 - 2 * (x * x + y * y)]]
+            m[:3, :3] = m[:3, :3] @ np.diag(node.get("scale", [1, 1, 1]))
+            m[:3, 3] = node.get("translation", [0, 0, 0])
+        world = parent @ m
+        for primitive in doc["meshes"][node["mesh"]]["primitives"] if "mesh" in node else []:
+            a = doc["accessors"][primitive["attributes"]["POSITION"]]
+            start = doc["bufferViews"][a["bufferView"]].get("byteOffset", 0) + a.get("byteOffset", 0)
+            found.append(np.frombuffer(body, "<f4", a["count"] * 3, start).reshape(-1, 3) @ world[:3, :3].T + world[:3, 3])
+        for child in node.get("children", []):
+            walk(child, world)
+
+    for root in doc["scenes"][doc.get("scene", 0)]["nodes"]:
+        walk(root, np.eye(4))
+    return np.concatenate(found)
+
+
+def mirror_fit(points: list[float], glb: Path) -> dict[str, float] | None:
+    """Does the solid fit the three.js model better turned about the vertical axis or as a mirror image? Both models are Y-up; position
+    and scale do not count. The two best placements are compared only where they differ (the features that give the part a left and a
+    right): median distance to the three.js model in % of its size. None for a part that looks the same in the mirror."""
+    import numpy as np
+    from scipy.spatial import cKDTree
+
+    rng = np.random.default_rng(7)
+
+    def cloud(a: Any) -> Any:
+        low, high = np.percentile(a, 0.5, axis=0), np.percentile(a, 99.5, axis=0)
+        a = np.unique(np.round((a - (low + high) / 2) / np.linalg.norm(high - low), 4), axis=0)
+        return a[rng.choice(len(a), min(8000, len(a)), replace=False)]
+
+    def trimmed(x: Any) -> float:   # the worst 5 % may belong to a part that only one of the models has
+        return float(np.sort(x)[:int(len(x) * 0.95)].mean())
+
+    page, solid = cloud(np.array(points, float).reshape(-1, 3)), cloud(_glb_points(glb))
+    tree = cKDTree(page)
+
+    def best(places: Any) -> tuple[Any, Any]:
+        tried = []
+        for a, b, c, d in places:
+            placed = np.stack([a * solid[:, 0] + b * solid[:, 2], solid[:, 1], c * solid[:, 0] + d * solid[:, 2]], axis=1)
+            away = tree.query(placed)[0]
+            tried.append((trimmed(away) + trimmed(cKDTree(placed).query(page)[0]), placed, away))
+        return min(tried, key=lambda t: t[0])[1:]
+
+    turned, turned_away = best(((1, 0, 0, 1), (0, 1, -1, 0), (-1, 0, 0, -1), (0, -1, 1, 0)))
+    flipped, flipped_away = best(((-1, 0, 0, 1), (1, 0, 0, -1), (0, 1, 1, 0), (0, -1, -1, 0)))
+    odd_turned, odd_flipped = cKDTree(flipped).query(turned)[0] > 0.02, cKDTree(turned).query(flipped)[0] > 0.02
+    if min(odd_turned.sum(), odd_flipped.sum()) < 40:
+        return None
+    return {"turn": round(100 * float(np.median(turned_away[odd_turned])), 2), "mirror": round(100 * float(np.median(flipped_away[odd_flipped])), 2)}
+
+
+def is_mirrored(points: list[float], glb: Path) -> bool:
+    """True when the solid is clearly the mirror image of the three.js model. Measured on the 20 saved examples (2026-12-26): the one
+    mirrored solid gave 5.3 / 2.2, the others at most 1.2 times as far turned as mirrored. False is no proof: when the two models differ
+    in many details, neither placement stands out."""
+    try:
+        fit = mirror_fit(points, glb)
+    except Exception as e:  # noqa: BLE001 - a comparison that cannot be made must not cost the finished solid
+        print(f"mirror check of {glb.parent.name} not made: {type(e).__name__}: {e}", file=sys.stderr)
+        return False
+    return bool(fit) and fit["mirror"] < 2.5 and fit["turn"] > 1.7 * fit["mirror"]
+
+
 def main() -> int:
     import argparse
 

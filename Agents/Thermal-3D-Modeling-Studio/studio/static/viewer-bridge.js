@@ -150,6 +150,35 @@
       for (const m of [o.material].flat()) if (m?.anisotropy) { m.anisotropy = 0; m.needsUpdate = true; }
     });
   }
+  // A sample of the model's vertices in world space (x, y, z, x, y, z, …): the server lays the STEP solid over it and notices a mirror image.
+  function modelPoints(limit = 6000) {
+    const model = window.__model;
+    if (!model || typeof model.traverse !== 'function') return [];
+    try {
+      const meshes = []; let total = 0;
+      model.updateMatrixWorld(true);
+      model.traverse(o => {
+        const position = o.isMesh && o.geometry?.attributes?.position;
+        if (!position) return;
+        const every = o.isInstancedMesh ? Math.max(1, Math.ceil(o.count / 300)) : 1;
+        const copies = o.isInstancedMesh ? Math.ceil(o.count / every) : 1;
+        meshes.push([o, position, every, copies]); total += position.count * copies;
+      });
+      const step = Math.max(1, Math.ceil(total / limit)), out = []; let seen = 0;
+      for (const [o, position, every, copies] of meshes) {
+        const v = o.position.clone(), m = o.matrixWorld.clone();
+        for (let c = 0; c < copies; c++) {
+          if (o.isInstancedMesh) { o.getMatrixAt(c * every, m); m.premultiply(o.matrixWorld); }
+          for (let i = (step - seen % step) % step; i < position.count; i += step) {
+            v.fromBufferAttribute(position, i).applyMatrix4(m);
+            out.push(+v.x.toFixed(2), +v.y.toFixed(2), +v.z.toFixed(2));
+          }
+          seen += position.count;
+        }
+      }
+      return out.every(Number.isFinite) ? out : [];
+    } catch { return []; }
+  }
   function succeed(info) {
     if (ready || failed) return;
     ready = true;
@@ -159,7 +188,7 @@
       ...info, canExportGlb: !!(window.__model || window.__scene),
       canInspect: missingGlobals().length === 0,
       studioLook,
-      metrics: liveMetrics(), hotspots: sceneHotspots(), stages: sceneStages(),
+      metrics: liveMetrics(), hotspots: sceneHotspots(), stages: sceneStages(), points: modelPoints(),
       controls: [...document.querySelectorAll('button, [role="button"], option')]
         .map(b => ((b.textContent || '').trim() || b.title || b.getAttribute('aria-label') || b.id || '').slice(0, 40)).filter(Boolean).slice(0, 40),
       labels: (document.body.innerText || '').replace(/\s+/g, ' ').trim().slice(0, 1200),
@@ -208,7 +237,7 @@
       try {
         if (!ready || failed || missingGlobals().length) throw new Error('Engineering views need the scene, camera and renderer');
         if (!workspaceLoading) workspaceLoading = Promise.all([
-          import(`${origin}/static/viewer-workspace.mjs?rev=24`),
+          import(`${origin}/static/viewer-workspace.mjs?rev=25`),
           import(`${origin}/static/vendor/three/three.module.js`),
           import(`${origin}/static/vendor/three/jsm/controls/OrbitControls.js`),
           import(`${origin}/static/vendor/three/jsm/environments/RoomEnvironment.js`),

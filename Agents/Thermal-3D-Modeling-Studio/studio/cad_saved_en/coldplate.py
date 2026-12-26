@@ -2,568 +2,507 @@ import cadquery as cq
 import math
 
 P = {
-    "L": 320.0,
-    "W": 180.0,
-    "H": 12.0,
-    "R": 6.0,
-    "C": 3.0,
-    "n": 6,
-    "p": 28.0,
-    "u": 136.0,
-    "w": 10.0,
-    "d": 6.0,
+    "L": 320, "W": 180, "H": 12, "R": 6, "C": 3,
+    "n": 6, "p": 28, "u": 136, "w": 10, "d": 6,
     "minimumWall": 1.5,
-    "edgeChamfer": 1.30,
-    "X": 148.0,
-    "Z": 81.0,
-    "q": 3.3,
-    "counterRadius": 6.15,
-    "counterDepth": 0.30,
-    "boltRadius": 3.0,
-    "boltHeadDiameter": 10.0,
-    "boltHeadHeight": 4.0,
-    "washerRadius": 6.0,
-    "washerThickness": 1.0,
-    "washerBoreRadius": 3.2,
-    "washerSeatRadius": 5.15,
-    "washerSeatDepth": 0.20,
+    "X": 148, "Z": 81, "q": 3.3,
+    "boltRadius": 3, "boltAF": 10, "boltHeadH": 4,
+    "washerRadius": 6, "washerH": 1, "washerID": 6.4,
     "boltChamfer": 0.15,
-    "socketAF": 5.0,
-    "socketDepth": 2.5,
-    "D": 12.0,
-    "B": 6.0,
-    "F": 4.0,
-    "A": 16.0,
-    "J": 2.0,
-    "k": 0.5,
-    "seatInsert": 3.0,
-    "pilotRadius": 4.5,
-    "plugLength": 22.0,
-    "lipStart": 3.0,
-    "lipRise": 0.5,
-    "lipLand": 2.0,
-    "lipHeight": 1.0,
-    "grooveStart": 16.0,
-    "grooveLength": 1.6,
-    "grooveDepth": 0.75,
-    "markX": 1.5,
-    "markMinor": 0.6,
-    "sealX": 16.8,
-    "sealMinor": 0.75,
-    "tagLength": 38.0,
-    "tagWidth": 6.0,
-    "tagRadius": 0.4,
-    "tagThickness": 0.18,
-    "tagDepth": 0.30,
-    "barLength": 24.0,
-    "barWidth": 0.5,
-    "barRadius": 0.1,
-    "barHeight": 0.04,
+    "seatDia": 10.2, "seatDepth": 0.2, "washerPilotDia": 10,
+    "D": 12, "B": 6, "F": 4, "A": 16, "J": 2, "k": 0.5,
+    "socketDia": 9, "keyDepth": 2, "keyWidth": 1.5,
+    "lipStart": 3, "lipRiseEnd": 3.5, "lipFlatEnd": 5.5,
+    "lipEnd": 6, "lipHeight": 1,
+    "grooveStart": 16, "grooveEnd": 17.6, "grooveDepth": 0.75,
+    "portLength": 22,
+    "markX": 1.5, "markR": 0.6,
+    "sealX": 16.8, "sealR": 0.75,
+    "tagLength": 38, "tagHeight": 6, "tagThickness": 0.4,
+    "tagRadius": 0.18, "tagPocketLength": 24,
+    "tagPocketHeight": 2, "tagPocketDepth": 0.3,
+    "barLength": 24, "barHeight": 0.5, "barThickness": 0.1,
+    "barRadius": 0.04, "barOffset": 1,
     "gap": 0.04,
-    "toolOverrun": 0.10,
-    "rho": 2.70,
-    "steelDensity": 7.90,
-    "polymerDensity": 1.40,
-    "rubberDensity": 1.20,
+    "rho": 2.70, "steelDensity": 7.90,
+    "polymerDensity": 1.40, "rubberDensity": 1.20
 }
 
-NAME = "NEV Pack Al Alloy Cold Plate"
 DENSITY = P["rho"]
+NAME = "EV Battery Al Alloy Cold Plate"
 
 L, W, H = P["L"], P["W"], P["H"]
-C, R = P["C"], P["R"]
+R, C = P["R"], P["C"]
 n = int(P["n"])
 p, u, w, d = P["p"], P["u"], P["w"], P["d"]
-r = p / 2.0
-eps = P["toolOverrun"]
-z_bottom = -H / 2.0
-z_top = H / 2.0
-z_joint = z_top - C
-z_floor = z_joint - d
-z_flow = (z_floor + z_joint) / 2.0
-ys = [(i - (n - 1) / 2.0) * p for i in range(n)]
-port_ys = (ys[0], ys[-1])
-mount_pts = [
-    (sx * P["X"], sy * P["Z"])
-    for sx in (-1, 1)
-    for sy in (-1, 1)
-]
+X, Z, q = P["X"], P["Z"], P["q"]
+D, B, F = P["D"], P["B"], P["F"]
+A, J, k = P["A"], P["J"], P["k"]
 
-F, A, J = P["F"], P["A"], P["J"]
-insert = P["seatInsert"]
-pilot_r = P["pilotRadius"]
-plug_r = P["D"] / 2.0
-bore_r = P["B"] / 2.0
-x_face = -L / 2.0 - F
-axis_x = cq.Vector(1, 0, 0)
+a, b, h = L / 2, W / 2, H / 2
+t = p / 2
+s = t * (n - 1)
+e = h - C
+floor_z = e - d
+base_h = H - C
+o, c = D / 2, B / 2
+eps = P["gap"]
+key_d, key_w = P["keyDepth"], P["keyWidth"]
+socket_r = P["socketDia"] / 2
+port_root = a + F
+
+# The original visualization maps coordinates to (x, -z, y).
+# The inlet is on positive Y and the outlet on negative Y, with both ports facing positive X.
+ys = [s - i * p for i in range(n)]
+corner_pts = [(sx * X, sy * Z) for sx in (-1, 1) for sy in (-1, 1)]
+middle_pts = [(0, -Z), (0, Z)]
+mount_pts = corner_pts + middle_pts
+
+minimum_wall = min(
+    C - P["seatDepth"],
+    H - C - d,
+    p - w,
+    b - s - w / 2,
+    a - u - t - w / 2,
+    Z - q - s - w / 2,
+    a - X - q,
+    b - Z - q
+)
 
 assert n >= 2 and n % 2 == 0
-assert r > w / 2.0
-assert abs(z_flow) < 1.0e-7
-assert C >= P["minimumWall"]
-assert z_floor - z_bottom >= P["minimumWall"]
-assert p - w >= P["minimumWall"]
-assert L / 2.0 - u - r - w / 2.0 >= P["minimumWall"]
-assert W / 2.0 - max(abs(y) for y in ys) - w / 2.0 >= P["minimumWall"]
-assert pilot_r - bore_r >= P["minimumWall"]
-assert H / 2.0 - pilot_r >= P["minimumWall"]
-assert A / 2.0 - J - pilot_r >= P["minimumWall"]
-assert plug_r - P["grooveDepth"] - bore_r >= P["minimumWall"]
-assert insert > P["edgeChamfer"] + P["k"]
-assert F > J
-assert P["tagThickness"] + P["barHeight"] <= P["tagDepth"]
+assert minimum_wall >= P["minimumWall"]
+assert t > w / 2
+assert socket_r - c >= P["minimumWall"]
+assert h - socket_r >= P["minimumWall"]
+assert o - P["grooveDepth"] - c >= P["minimumWall"]
+assert A / 2 >= w / 2 + key_w
+assert P["washerID"] / 2 > P["boltRadius"]
+assert P["washerPilotDia"] < P["seatDia"]
 
 
-def rounded_vertical(part, radius, face=None):
-    for factor in (1.0, 0.75, 0.5):
+def end_chamfer(wp, selector, size):
+    for amount in (size, size / 2, size / 4):
         try:
-            source = part if face is None else part.faces(face)
-            return source.edges("|Z").fillet(radius * factor)
+            return wp.faces(selector).edges().chamfer(amount)
         except Exception:
             continue
-    source = part if face is None else part.faces(face)
-    return source.edges("|Z").fillet(radius * 0.25)
+    return wp.faces(selector).edges().chamfer(size / 8)
 
 
-def safe_chamfer(part, face, selector, size):
-    for factor in (1.0, 0.75, 0.5):
-        try:
-            return part.faces(face).edges(selector).chamfer(size * factor)
-        except Exception:
-            continue
-    return part.faces(face).edges(selector).chamfer(size * 0.25)
-
-
-def group_at(shape, positions):
-    return cq.Compound.makeCompound(
-        [shape.translate(pos) for pos in positions]
-    )
-
-
-def rounded_box(length, width, height, radius, z):
-    part = cq.Workplane("XY").box(length, width, height)
-    part = rounded_vertical(part, radius)
-    return part.translate((0, 0, z))
-
-
-# The base plate is 9 mm thick and the cover plate is 3 mm thick. The mating faces are in direct contact.
-base = cq.Workplane("XY").box(L, W, H - C)
-base = rounded_vertical(base, R)
-base = safe_chamfer(base, "<Z", "not %CIRCLE", P["edgeChamfer"])
-base = base.translate((0, 0, (z_bottom + z_joint) / 2.0))
-
-lid = cq.Workplane("XY").box(L, W, C)
-lid = rounded_vertical(lid, R)
-lid = safe_chamfer(lid, ">Z", "not %CIRCLE", P["edgeChamfer"])
-lid = lid.translate((0, 0, (z_top + z_joint) / 2.0))
-
-# The model includes four through mounting holes and recessed washer seats in the cover plate.
-base = (
-    base.faces(">Z")
-    .workplane()
-    .pushPoints(mount_pts)
-    .hole(2.0 * P["q"])
-)
-lid = (
-    lid.faces(">Z")
-    .workplane()
-    .pushPoints(mount_pts)
-    .cboreHole(
-        2.0 * P["q"],
-        2.0 * P["counterRadius"],
-        P["counterDepth"],
-    )
-)
-
-# The weld boss has front fillets and a rear lead-in chamfer.
-# The weld boss extends 3 mm into the plate. The same blank is used to cut the matching mounting notch.
-seat_length = F + insert
-seat_blank = (
-    cq.Workplane("XY")
-    .box(seat_length, A, H)
-    .translate((seat_length / 2.0, 0, 0))
-)
-seat_blank = rounded_vertical(seat_blank, J, "<X")
-seat_blank = safe_chamfer(seat_blank, ">X", "|Z", P["k"])
-
-port_positions = [(x_face, y, z_flow) for y in port_ys]
-seat_tools = group_at(seat_blank.val(), port_positions)
-base = base.cut(seat_tools)
-lid = lid.cut(seat_tools)
-
-# Six straight grooves and five semicircular return bends form a single continuous cutting solid.
-# The return bends are formed by revolving a rectangular section with inner and outer radii of 9 and 19 mm, respectively.
-channel_top = z_joint + eps
-channel_height = channel_top - z_floor
-channel_z = (channel_top + z_floor) / 2.0
-
-straight_tools = []
-for i, y in enumerate(ys):
-    x_start = -L / 2.0 if i in (0, n - 1) else -u
-    x_end = u
-    straight = (
+def rounded_plate(thickness, bottom):
+    return (
         cq.Workplane("XY")
-        .box(x_end - x_start, w, channel_height)
-        .translate(((x_start + x_end) / 2.0, y, channel_z))
+        .box(L, W, thickness)
+        .edges("|Z").fillet(R)
+        .translate((0, 0, bottom + thickness / 2))
     )
-    straight_tools.append(straight)
+
+
+def pair_at_y(shape, distance):
+    return cq.Compound.makeCompound([
+        shape.translate((0, distance, 0)),
+        shape.translate((0, -distance, 0))
+    ])
+
+
+# ---------- Six-Pass Serpentine Channel Tool ----------
+# The first and last straight slots extend to the positive X end face, with weld boss locating mortises on both sides of each opening.
+# Revolving a rectangular section through 180 degrees creates precise concentric cylindrical surfaces at the return bends.
+def straight_channel(index):
+    y = ys[index]
+    if index == 0 or index == n - 1:
+        x_step = a - key_d
+        bank = w / 2
+        mouth = bank + key_w
+        outline = [
+            (-u, -bank),
+            (x_step, -bank),
+            (x_step, -mouth),
+            (a + eps, -mouth),
+            (a + eps, mouth),
+            (x_step, mouth),
+            (x_step, bank),
+            (-u, bank)
+        ]
+        return (
+            cq.Workplane("XY")
+            .polyline(outline).close()
+            .extrude(d + eps)
+            .translate((0, y, floor_z))
+        )
+    return (
+        cq.Workplane("XY")
+        .box(2 * u, w, d + eps)
+        .translate((0, y, floor_z + (d + eps) / 2))
+    )
+
 
 half_turn = (
     cq.Workplane("XZ")
     .polyline([
-        (r - w / 2.0, z_floor),
-        (r + w / 2.0, z_floor),
-        (r + w / 2.0, channel_top),
-        (r - w / 2.0, channel_top),
+        (t - w / 2, floor_z),
+        (t + w / 2, floor_z),
+        (t + w / 2, e + eps),
+        (t - w / 2, e + eps)
     ])
     .close()
-    .revolve(180.0, (0, 0), (0, 1))
+    .revolve(180, (0, 0), (0, 1))
 )
 
-channel_tool = straight_tools[0]
+channel_tool = straight_channel(0)
 for i in range(n - 1):
-    right = i % 2 == 0
-    turn = half_turn.rotate(
-        (0, 0, 0),
-        (0, 0, 1),
-        -90.0 if right else 90.0,
-    ).translate((
-        u if right else -u,
-        (ys[i] + ys[i + 1]) / 2.0,
-        0,
-    ))
-    channel_tool = channel_tool.union(turn)
-    channel_tool = channel_tool.union(straight_tools[i + 1])
+    on_left = i % 2 == 0
+    turn_x = -u if on_left else u
+    turn_y = (ys[i] + ys[i + 1]) / 2
+    angle = 90 if on_left else -90
+    turn = (
+        half_turn
+        .rotate((0, 0, 0), (0, 0, 1), angle)
+        .translate((turn_x, turn_y, 0))
+    )
+    channel_tool = channel_tool.union(turn).union(straight_channel(i + 1))
 
+
+# ---------- Milled Base Plate ----------
+# The base plate spans Z=-6 to +3, with the channel floor at Z=-3, leaving a 3 mm bottom wall.
+base = rounded_plate(base_h, -h)
+base = (
+    base.faces(">Z").workplane()
+    .pushPoints(mount_pts)
+    .hole(2 * q)
+)
 base = base.cut(channel_tool)
 
-# The front of the weld boss has a mating bore for the insert, and the rear continues the rectangular channel.
-# The insert end face lies on the short-edge datum plane of the plate and opens directly into the rectangular channel.
-seat_throat = (
+# A shallow locating recess accommodates the front nameplate.
+tag_x = -a / 2
+tag_pocket = (
     cq.Workplane("XY")
-    .box(insert + eps, w, d)
-    .translate((F + (insert + eps) / 2.0, 0, 0))
+    .box(
+        P["tagPocketLength"],
+        P["tagPocketDepth"] + eps,
+        P["tagPocketHeight"]
+    )
+    .translate((
+        tag_x,
+        -b + (P["tagPocketDepth"] - eps) / 2,
+        0
+    ))
 )
-seat_socket = cq.Solid.makeCylinder(
-    pilot_r,
-    F + eps,
-    cq.Vector(-eps, 0, 0),
-    axis_x,
+base = base.cut(tag_pocket)
+
+
+# ---------- Brazed Cover Plate ----------
+# The cover plate mates directly with the base plate and is a separate solid that can be hidden to reveal the entire channel.
+lid = rounded_plate(C, e)
+lid = (
+    lid.faces(">Z").workplane()
+    .pushPoints(corner_pts)
+    .hole(2 * q)
 )
-seat = seat_blank.cut(seat_throat)
-seat = seat.cut(seat_socket)
-seats = group_at(seat.val(), port_positions)
-
-# The central nameplate recess in the cover plate lies over solid material between adjacent channels.
-tag_l = P["tagLength"]
-tag_w = P["tagWidth"]
-tag_r = P["tagRadius"]
-tag_t = P["tagThickness"]
-tag_d = P["tagDepth"]
-gap = P["gap"]
-tag_floor = z_top - tag_d
-
-tag_tool = rounded_box(
-    tag_l + 2.0 * gap,
-    tag_w + 2.0 * gap,
-    tag_d + eps,
-    tag_r + gap,
-    tag_floor + (tag_d + eps) / 2.0,
+lid = (
+    lid.faces(">Z").workplane()
+    .pushPoints(middle_pts)
+    .cboreHole(2 * q, P["seatDia"], P["seatDepth"])
 )
-lid = lid.cut(tag_tool)
 
-tag = rounded_box(
-    tag_l,
-    tag_w,
-    tag_t,
-    tag_r,
-    tag_floor + tag_t / 2.0,
+
+# ---------- Dual Quick-Connect Weld Bosses ----------
+# The weld bosses project 4 mm outward; the left and right locating tenons extend 2 mm into the base plate,
+# filling the locating recesses on both sides of each slot opening to restore the 10×6 mm effective channel section.
+pad = (
+    cq.Workplane("XY")
+    .box(F, A, H)
+    .edges("|X").fillet(J)
+    .translate((a + F / 2, 0, 0))
 )
-bar = rounded_box(
-    P["barLength"],
-    P["barWidth"],
-    P["barHeight"],
-    P["barRadius"],
-    tag_floor + tag_t + P["barHeight"] / 2.0,
+
+for sign in (-1, 1):
+    key = (
+        cq.Workplane("XY")
+        .box(key_d, key_w, d)
+        .translate((
+            a - key_d / 2,
+            sign * (w / 2 + key_w / 2),
+            floor_z + d / 2
+        ))
+    )
+    pad = pad.union(key)
+
+# The weld boss socket bore mates with the outer diameter of the fitting base.
+socket_tool = cq.Solid.makeCylinder(
+    socket_r,
+    F + 2 * eps,
+    cq.Vector(a - eps, 0, 0),
+    cq.Vector(1, 0, 0)
 )
-tag = tag.union(bar)
+pad = pad.cut(socket_tool)
+pads = pair_at_y(pad.val(), s)
 
-# The quick-connect fittings are formed by revolving an axial section.
-# The local origin is at the front of the weld boss. The negative direction points outward.
-lip0 = P["lipStart"]
-lip1 = lip0 + P["lipRise"]
-lip2 = lip1 + P["lipLand"]
-lip3 = lip2 + P["lipRise"]
-g0 = P["grooveStart"]
-g1 = g0 + P["grooveLength"]
-mark0 = P["markX"] - P["markMinor"] - gap
-mark1 = P["markX"] + P["markMinor"] + gap
-plug_length = P["plugLength"]
 
-assert 0.0 < mark0 < mark1 < lip0
-assert lip3 < g0 < g1 < plug_length
-assert P["sealX"] - P["sealMinor"] >= g0
-assert P["sealX"] + P["sealMinor"] <= g1
-
-plug_profile = [
-    (F, 0),
-    (F, pilot_r),
-    (0, pilot_r),
-    (0, plug_r),
-    (-mark0, plug_r),
-    (-mark0, plug_r - P["markMinor"]),
-    (-mark1, plug_r - P["markMinor"]),
-    (-mark1, plug_r),
-    (-lip0, plug_r),
-    (-lip1, plug_r + P["lipHeight"]),
-    (-lip2, plug_r + P["lipHeight"]),
-    (-lip3, plug_r),
-    (-g0, plug_r),
-    (-g0, plug_r - P["grooveDepth"]),
-    (-g1, plug_r - P["grooveDepth"]),
-    (-g1, plug_r),
-    (-plug_length, plug_r),
-    (-plug_length, 0),
+# ---------- Revolved Quick-Connect Fitting ----------
+# With the outer end face of the weld boss at local X=0, the socket insertion section extends to X=-4.
+# The segmented profile includes the socket insertion section, straight tube, retaining flange, seal groove and plug end.
+port_profile = [
+    (-F, 0),
+    (-F, socket_r),
+    (0, socket_r),
+    (0, o),
+    (P["lipStart"], o),
+    (P["lipRiseEnd"], o + P["lipHeight"]),
+    (P["lipFlatEnd"], o + P["lipHeight"]),
+    (P["lipEnd"], o),
+    (P["grooveStart"], o),
+    (P["grooveStart"], o - P["grooveDepth"]),
+    (P["grooveEnd"], o - P["grooveDepth"]),
+    (P["grooveEnd"], o),
+    (P["portLength"], o),
+    (P["portLength"], 0)
 ]
 
-plug = (
+port = (
+    cq.Workplane("XZ")
+    .polyline(port_profile).close()
+    .revolve(360, (0, 0), (1, 0))
+)
+
+# The fitting has a through bore, with both inner and outer edges chamfered at the plug end.
+port_bore = cq.Solid.makeCylinder(
+    c,
+    F + P["portLength"] + 2 * eps,
+    cq.Vector(-F - eps, 0, 0),
+    cq.Vector(1, 0, 0)
+)
+port = port.cut(port_bore)
+port = end_chamfer(port, ">X", k)
+
+# A partially recessed circular-arc groove prevents volumetric overlap between the identification ring and the aluminum fitting.
+mark_local = cq.Solid.makeTorus(
+    o, P["markR"],
+    cq.Vector(P["markX"], 0, 0),
+    cq.Vector(1, 0, 0)
+)
+port = port.cut(mark_local)
+
+seal_local = cq.Solid.makeTorus(
+    o, P["sealR"],
+    cq.Vector(P["sealX"], 0, 0),
+    cq.Vector(1, 0, 0)
+)
+
+inlet = port.val().translate((port_root, s, 0))
+outlet = port.val().translate((port_root, -s, 0))
+inlet_mark = mark_local.translate((port_root, s, 0))
+outlet_mark = mark_local.translate((port_root, -s, 0))
+seals = cq.Compound.makeCompound([
+    seal_local.translate((port_root, s, 0)),
+    seal_local.translate((port_root, -s, 0))
+])
+
+
+# ---------- Central Mounting Bolt ----------
+# The bolt shank passes through the cover plate, base plate and washer, with the thread represented by a smooth shank of nominal diameter.
+shaft = (
     cq.Workplane("XY")
-    .polyline(plug_profile)
-    .close()
-    .revolve(360.0, (0, 0), (1, 0))
+    .circle(P["boltRadius"])
+    .extrude(H + P["washerH"])
+    .translate((0, 0, -h))
 )
+shaft = end_chamfer(shaft, "<Z", P["boltChamfer"])
 
-plug_bore = cq.Solid.makeCylinder(
-    bore_r,
-    plug_length + F + 2.0 * eps,
-    cq.Vector(-plug_length - eps, 0, 0),
-    axis_x,
+head_dia = P["boltAF"] / math.cos(math.pi / 6)
+head = (
+    cq.Workplane("XY")
+    .polygon(6, head_dia)
+    .extrude(P["boltHeadH"])
+    .translate((0, 0, h + P["washerH"]))
 )
-plug = plug.cut(plug_bore)
-plug = safe_chamfer(plug, "<X", "%CIRCLE", P["k"])
+head = end_chamfer(head, ">Z", P["boltChamfer"])
+bolt = shaft.union(head)
+bolts = pair_at_y(bolt.val(), Z)
 
-inlet = plug.val().translate(port_positions[0])
-outlet = plug.val().translate(port_positions[1])
 
-# Both sets of circular-section rings are tangent to their respective annular groove bottoms and do not overlap the plug solids.
-mark_ring = cq.Solid.makeTorus(
-    plug_r,
-    P["markMinor"],
-    cq.Vector(-P["markX"], 0, 0),
-    axis_x,
-)
-seal_major = plug_r - P["grooveDepth"] + P["sealMinor"]
-seal_ring = cq.Solid.makeTorus(
-    seal_major,
-    P["sealMinor"],
-    cq.Vector(-P["sealX"], 0, 0),
-    axis_x,
-)
-mark_rings = group_at(mark_ring, port_positions)
-seal_rings = group_at(seal_ring, port_positions)
-
-# The washer is formed by revolving a section. Its bottom sits in the cover plate recess, and its top has a locating recess for the screw head.
+# ---------- Washer with Counterbore Pilot ----------
+ri = P["washerID"] / 2
+rp = P["washerPilotDia"] / 2
 wr = P["washerRadius"]
-wi = P["washerBoreRadius"]
-wt = P["washerThickness"]
-wsr = P["washerSeatRadius"]
-wsd = P["washerSeatDepth"]
-bc = P["boltChamfer"]
-washer_z0 = z_top - P["counterDepth"]
-washer_z1 = washer_z0 + wt
-head_z0 = washer_z1 - wsd
+wh = P["washerH"]
+ch = P["boltChamfer"]
+seat_bottom = h - P["seatDepth"]
+
+washer_profile = [
+    (ri, seat_bottom),
+    (rp, seat_bottom),
+    (rp, h),
+    (wr - ch, h),
+    (wr, h + ch),
+    (wr, h + wh - ch),
+    (wr - ch, h + wh),
+    (ri + ch, h + wh),
+    (ri, h + wh - ch)
+]
 
 washer = (
     cq.Workplane("XZ")
-    .polyline([
-        (wi, washer_z0),
-        (wr - bc, washer_z0),
-        (wr, washer_z0 + bc),
-        (wr, washer_z1 - bc),
-        (wr - bc, washer_z1),
-        (wsr, washer_z1),
-        (wsr, head_z0),
-        (wi, head_z0),
-    ])
-    .close()
-    .revolve(360.0, (0, 0), (0, 1))
+    .polyline(washer_profile).close()
+    .revolve(360, (0, 0), (0, 1))
 )
+washers = pair_at_y(washer.val(), Z)
 
-# The low-head socket cap screw has a simplified shank of nominal diameter.
-br = P["boltRadius"]
-hr = P["boltHeadDiameter"] / 2.0
-head_z1 = head_z0 + P["boltHeadHeight"]
 
-assert br < wi < hr < wsr < wr
-assert wr < P["counterRadius"]
-assert P["socketDepth"] < P["boltHeadHeight"]
-
-bolt = (
-    cq.Workplane("XZ")
-    .polyline([
-        (0, z_bottom),
-        (br - bc, z_bottom),
-        (br, z_bottom + bc),
-        (br, head_z0),
-        (hr - bc, head_z0),
-        (hr, head_z0 + bc),
-        (hr, head_z1 - bc),
-        (hr - bc, head_z1),
-        (0, head_z1),
-    ])
-    .close()
-    .revolve(360.0, (0, 0), (0, 1))
-)
-
-hex_tool = (
+# ---------- Front Nameplate and Inlaid Trim ----------
+tag = (
     cq.Workplane("XY")
-    .polygon(6, 2.0 * P["socketAF"] / math.sqrt(3.0))
-    .extrude(P["socketDepth"] + eps)
-    .translate((0, 0, head_z1 - P["socketDepth"]))
+    .box(P["tagLength"], P["tagThickness"], P["tagHeight"])
+    .edges("|Y").fillet(P["tagRadius"])
+    .translate((tag_x, -b - P["tagThickness"] / 2, 0))
 )
-bolt = bolt.cut(hex_tool)
 
-mount_positions = [(x, y, 0) for x, y in mount_pts]
-washers = group_at(washer.val(), mount_positions)
-bolts = group_at(bolt.val(), mount_positions)
+tag_tenon = (
+    cq.Workplane("XY")
+    .box(
+        P["tagPocketLength"],
+        P["tagPocketDepth"],
+        P["tagPocketHeight"]
+    )
+    .translate((tag_x, -b + P["tagPocketDepth"] / 2, 0))
+)
+tag = tag.union(tag_tenon)
 
+bar_shapes = []
+for sign in (-1, 1):
+    bar = (
+        cq.Workplane("XY")
+        .box(P["barLength"], P["barThickness"], P["barHeight"])
+        .edges("|Y").fillet(P["barRadius"])
+        .translate((
+            tag_x,
+            -b - P["tagThickness"],
+            sign * P["barOffset"]
+        ))
+    )
+    bar_shapes.append(bar.val())
+
+bars = cq.Compound.makeCompound(bar_shapes)
+tag = tag.cut(bars)
+
+
+# ---------- Part Assembly and Materials ----------
 PARTS = {
-    "Grooved base plate": base.val(),
-    "Brazed cover plate": lid.val(),
-    "Fitting weld boss": seats,
-    "Supply quick-connect": inlet,
-    "Return quick-connect": outlet,
-    "Port ID ring": mark_rings,
-    "Quick-connect seal": seal_rings,
-    "Mounting screw": bolts,
-    "Recessed-seat washer": washers,
-    "Aluminum nameplate": tag.val(),
+    "Milled Aluminum Base Plate": base.val(),
+    "Brazed Cover Plate": lid.val(),
+    "Quick-Connect Weld Boss": pads,
+    "Inlet Quick-Connect Plug": inlet,
+    "Outlet Quick-Connect Plug": outlet,
+    "Inlet Identification Ring": inlet_mark,
+    "Outlet Identification Ring": outlet_mark,
+    "Quick-Connect Seal Ring": seals,
+    "Central Mounting Bolt": bolts,
+    "Locating Washer": washers,
+    "Side Nameplate": tag.val(),
+    "Nameplate Trim": bars
 }
 
 MATERIALS = {
-    "Grooved base plate": "aluminum",
-    "Brazed cover plate": "aluminum",
-    "Fitting weld boss": "aluminumCast",
-    "Supply quick-connect": "polymer",
-    "Return quick-connect": "polymer",
-    "Port ID ring": "polymerLight",
-    "Quick-connect seal": "rubber",
-    "Mounting screw": "steelDark",
-    "Recessed-seat washer": "steel",
-    "Aluminum nameplate": "anodized",
+    "Milled Aluminum Base Plate": "aluminum",
+    "Brazed Cover Plate": "aluminumCast",
+    "Quick-Connect Weld Boss": "aluminum",
+    "Inlet Quick-Connect Plug": "aluminum",
+    "Outlet Quick-Connect Plug": "aluminum",
+    "Inlet Identification Ring": "polymer",
+    "Outlet Identification Ring": "polymerLight",
+    "Quick-Connect Seal Ring": "rubber",
+    "Central Mounting Bolt": "steelDark",
+    "Locating Washer": "steel",
+    "Side Nameplate": "steelDark",
+    "Nameplate Trim": "steel"
 }
 
-material_density = {
-    "aluminum": P["rho"],
-    "aluminumCast": P["rho"],
-    "anodized": P["rho"],
-    "polymer": P["polymerDensity"],
-    "polymerLight": P["polymerDensity"],
-    "rubber": P["rubberDensity"],
-    "steel": P["steelDensity"],
-    "steelDark": P["steelDensity"],
-}
 DENSITIES = {
-    name: material_density[material]
-    for name, material in MATERIALS.items()
+    "Milled Aluminum Base Plate": P["rho"],
+    "Brazed Cover Plate": P["rho"],
+    "Quick-Connect Weld Boss": P["rho"],
+    "Inlet Quick-Connect Plug": P["rho"],
+    "Outlet Quick-Connect Plug": P["rho"],
+    "Inlet Identification Ring": P["polymerDensity"],
+    "Outlet Identification Ring": P["polymerDensity"],
+    "Quick-Connect Seal Ring": P["rubberDensity"],
+    "Central Mounting Bolt": P["steelDensity"],
+    "Locating Washer": P["steelDensity"],
+    "Side Nameplate": P["steelDensity"],
+    "Nameplate Trim": P["steelDensity"]
 }
 
-ALUMINUM_PARTS = (
-    "Grooved base plate",
-    "Brazed cover plate",
-    "Fitting weld boss",
-    "Aluminum nameplate",
-)
-
-# Mating solids are kept separate for sectioning and exploded views.
 result = cq.Compound.makeCompound(list(PARTS.values()))
 
-# Engineering quantities are calculated along the centerline between the port faces on the short edge of the plate, excluding protruding quick-connect sections.
-straight_length = 2.0 * u * n + 2.0 * (L / 2.0 - u)
-turn_length = (n - 1) * math.pi * r
-channel_length = straight_length + turn_length
-wetted_area = 2.0 * (w + d) * channel_length
-flow_area = w * d
-hydraulic_diameter = 2.0 * w * d / (w + d)
 
-outer_y = max(abs(y) for y in ys)
-plate_min_wall = min(
-    C,
-    z_floor - z_bottom,
-    p - w,
-    W / 2.0 - outer_y - w / 2.0,
-    L / 2.0 - u - r - w / 2.0,
-    P["Z"] - outer_y - w / 2.0 - P["q"],
-    C - P["counterDepth"],
-    C - P["tagDepth"],
-)
-assert plate_min_wall >= P["minimumWall"]
+# ---------- Engineering Calculations ----------
+# The channel centerline length within the plate includes two end straights, four intermediate straights and five semicircular bends.
+straight_length = 2 * (a + u) + (n - 2) * 2 * u
+bend_length = (n - 1) * math.pi * t
+channel_length = straight_length + bend_length
 
-# Aluminum usage is checked separately using nominal dimensions, excluding steel parts, plastic parts and seals.
-# The embedded portion of the weld boss replaces plate material. Only the protruding portion and the chamfer regions it fills are added.
-pi = math.pi
-c = P["edgeChamfer"]
-plate_plan_area = L * W - (4.0 - pi) * R * R
-plate_perimeter = 2.0 * (L + W) - 2.0 * (4.0 - pi) * R
-edge_removal = plate_perimeter * c * c - 2.0 * pi * c ** 3 / 3.0
-mount_removal = len(mount_pts) * pi * (
-    P["q"] ** 2 * H
-    + (P["counterRadius"] ** 2 - P["q"] ** 2) * P["counterDepth"]
+# The geometric wetted area of all four walls includes the cover plate surface in contact with the coolant but excludes the fittings.
+wetted_area = 2 * (w + d) * channel_length / 100
+cover_contact_area = w * channel_length / 100
+hydraulic_diameter = 2 * w * d / (w + d)
+
+# Net aluminum usage is calculated separately for the base plate and cover plate, excluding weld bosses, fittings and fasteners.
+# Deductions include outer profile fillets, through holes, the channel, locating mortises, washer counterbores and the nameplate recess.
+net_plate_area = (
+    L * W
+    - (4 - math.pi) * R ** 2
+    - len(mount_pts) * math.pi * q ** 2
 )
-tag_pocket_area = (
-    (tag_l + 2.0 * gap) * (tag_w + 2.0 * gap)
-    - (4.0 - pi) * (tag_r + gap) ** 2
+channel_removal = w * d * channel_length
+key_removal = 4 * key_d * key_w * d
+seat_removal = (
+    len(middle_pts)
+    * math.pi
+    * ((P["seatDia"] / 2) ** 2 - q ** 2)
+    * P["seatDepth"]
 )
-tag_metal = (
-    (tag_l * tag_w - (4.0 - pi) * tag_r ** 2) * tag_t
-    + (
-        P["barLength"] * P["barWidth"]
-        - (4.0 - pi) * P["barRadius"] ** 2
-    ) * P["barHeight"]
+tag_removal = (
+    P["tagPocketLength"]
+    * P["tagPocketHeight"]
+    * P["tagPocketDepth"]
 )
-seat_external = (
-    (F * A - (2.0 - pi / 2.0) * J ** 2) * H
-    - pi * pilot_r ** 2 * F
-)
-ALUMINUM_KG_NOMINAL = (
-    plate_plan_area * H
-    - edge_removal
-    - mount_removal
-    - channel_length * flow_area
-    - tag_pocket_area * tag_d
-    + tag_metal
-    + len(port_ys) * (seat_external + A * c ** 2)
-) * P["rho"] / 1000000.0
+plate_aluminum_kg = (
+    net_plate_area * H
+    - channel_removal
+    - key_removal
+    - seat_removal
+    - tag_removal
+) * P["rho"] / 1000000
 
 METRICS = [
     {
-        "label": "Total channel centerline length",
+        "label": "Total Channel Centerline Length",
         "value": round(channel_length, 2),
         "unit": "mm",
-        "note": "The length covers six straight grooves and five semicircular return bends, including the straight lead sections at both ends.",
+        "note": "The length includes six straights and five semicircular bends of 14 mm radius, excluding fittings."
     },
     {
-        "label": "Four-wall heat transfer area",
-        "value": round(wetted_area / 100.0, 2),
+        "label": "Channel Heat Transfer Area",
+        "value": round(wetted_area, 2),
         "unit": "cm²",
-        "note": "The area covers the four wetted walls of the rectangular channel, excluding the inner walls of protruding quick-connect sections.",
+        "note": "The wetted area of all four rectangular channel walls includes the wetted surface of the cover plate."
     },
     {
-        "label": "Channel flow area",
-        "value": round(flow_area, 2),
-        "unit": "mm²",
-        "note": "The rectangular section is constant at 10 mm wide and 6 mm deep.",
+        "label": "Cover Plate Wetted Area",
+        "value": round(cover_contact_area, 2),
+        "unit": "cm²",
+        "note": "The area equals the channel width times the total centerline length within the plate."
     },
     {
-        "label": "Channel hydraulic diameter",
+        "label": "Minimum Net Plate Wall Thickness",
+        "value": round(minimum_wall, 2),
+        "unit": "mm",
+        "note": "This is the minimum clearance between the mounting hole and channel, excluding manufacturing tolerances."
+    },
+    {
+        "label": "Channel Hydraulic Diameter",
         "value": round(hydraulic_diameter, 2),
         "unit": "mm",
-        "note": "The hydraulic diameter equals four times the flow area divided by the wetted perimeter.",
-    },
-    {
-        "label": "Minimum plate wall thickness",
-        "value": round(plate_min_wall, 2),
-        "unit": "mm",
-        "note": "Check the remaining material between the channel and the plate faces, mounting holes and shallow recesses.",
-    },
+        "note": "The diameter equals four times the flow cross-sectional area divided by the rectangular wetted perimeter."
+    }
 ]
