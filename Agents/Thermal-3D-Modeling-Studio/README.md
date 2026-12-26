@@ -132,7 +132,7 @@ Seven results:
 1. [Four-track output and narrated walkthroughs](#result-1-four-track-output-and-narrated-walkthroughs): the integrated thermal-management module through all four tracks (a STEP solid of 6 parts with 202 bodies; its plate heat exchanger has 20 plates and 2 end plates), and two narrated English videos.
 2. [More scenarios](#result-2-more-scenarios): 20 scenarios in three groups; for each one a 3D page and a CadQuery script written by GPT-6.3, saved in Chinese and English.
 3. [Working with the solid](#result-3-working-with-the-solid): section planes and part isolation run on the GLB mesh exported from the STEP solid of the 320 × 180 × 12 mm EV battery cold plate.
-4. [Automated Azure deployment, verification and offline checks](#result-4-automated-azure-deployment-verification-and-offline-checks): `infra/up.ps1` takes about 17 min for a new VM, and `infra/verify.ps1 -Full` then passed 10 of 10 HTTPS checks; 15 repository offline tests, 104 Python unit tests and 43 Node front-end tests pass.
+4. [Automated Azure deployment, verification and offline checks](#result-4-automated-azure-deployment-verification-and-offline-checks): `infra/up.ps1` takes about 18 min for a new VM, and `infra/verify.ps1 -Full` then passed 10 of 10 HTTPS checks; 15 repository offline tests, 104 Python unit tests and 43 Node front-end tests pass.
 5. [Render styles and the installed scene](#result-5-render-styles-and-the-installed-scene): the electronic expansion valve in 4 of the 5 render styles; for the installed scene a web search found where such a valve is installed and cited 6 documents.
 6. [The studio as a Microsoft Foundry hosted agent](#result-6-the-studio-as-a-microsoft-foundry-hosted-agent): deployed by `infra/up-hosted.ps1` with no VM; through the web front, `infra/verify.ps1 -Full` passed 10 of 10 checks and a seven-step browser walkthrough passed 7 of 7 steps.
 7. [The self-check](#result-7-the-self-check): it reported 98 of 120 faults planted for a test and raised 1 false alarm on 40 good results; a real cold plate with one channel instead of six was repaired before it was delivered.
@@ -190,7 +190,7 @@ With **Section** set to Y, a horizontal plane cuts the EV battery cold plate, an
 
 ### Result 4: Automated Azure deployment, verification and offline checks
 
-On 26 December 2026, `infra/up.ps1` created the AI resource with its model deployments, the managed identity, the network and an Ubuntu 24.04 VM (`Standard_D4as_v6`) in `eastus2` in 6 min 3 s and installed [`studio/`](studio/) on it in 10 min 53 s. Most of the installation is OpenCascade building the 20 solids: 381 s with Chinese part names and 188 s with English ones (`THERMAL_INSTALL=PASS ... solids_zh=20 solids_en=20 no_edge_break=none`). `infra/verify.ps1 -Full` then passed 10 of 10 checks through the public HTTPS address in 1 min 45 s, among them one live **Generate STEP** (72.0 s) and one concept picture (11.2 s). The commands with their full output are under [Steps](#steps).
+On 26 December 2026, `infra/up.ps1` created the AI resource with its model deployments, the managed identity, the network and an Ubuntu 24.04 VM (`Standard_D4as_v6`) in `eastus2` in 6 min 3 s and installed [`studio/`](studio/) on it in 12 min 21 s. Most of the installation is OpenCascade building the 20 solids: 461 s with Chinese part names and 205 s with English ones (`THERMAL_INSTALL=PASS ... solids_zh=20 solids_en=20 no_edge_break=none`). `infra/verify.ps1 -Full` then passed 10 of 10 checks through the public HTTPS address in 1 min 41 s, among them one live **Generate STEP** (74.8 s) and one concept picture (9.7 s). The commands with their full output are under [Steps](#steps).
 
 What all test layers check (15 repository offline tests under `tests/`, 104 Python unit tests, 43 Node front-end tests, 20 OpenCascade builds, 23 browser checks, engineering renders and the live deployment checks) is in [docs/TESTING.md](docs/TESTING.md), and third-party licenses and image origins are in [NOTICE.md](NOTICE.md).
 
@@ -212,14 +212,14 @@ A fixed scene text cannot know where each kind of part is installed, so for the 
 
 On 26 December 2026, `infra/up-hosted.ps1` deployed the studio as a hosted agent in `swedencentral`, with the web front in `northeurope`: Container Apps refused a new environment in Sweden Central that day, so the script moved the front to the next region of its list. Through the web front's public address:
 
-- `infra/verify.ps1 -Full` passed 10 of 10 checks in 1 min 53 s, among them one model call made by the agent (2.0 s), a live **Generate STEP** (75.1 s; OpenCascade in the agent 14.1 s) and a concept picture (11.2 s).
-- A seven-step browser walkthrough in headless Edge passed 7 of 7 in 202.6 s: sign-in, the saved example, a live cold plate at effort `low` (76.4 s with its self-check), **Generate STEP** (66.8 s with its self-check), **Photoreal render** (16.2 s), the saved example in the Chinese UI, and sign-out, after which the API refused the session.
+- `infra/verify.ps1 -Full` passed 10 of 10 checks in 4 min 19 s, among them one model call made by the agent (3.2 s), a live **Generate STEP** (218.9 s in three attempts, the second and third started by the studio itself; OpenCascade in the agent 14.5 s) and a concept picture (10.5 s).
+- A seven-step browser walkthrough in headless Edge passed 7 of 7 in 205.0 s: sign-in, the saved example, a live cold plate at effort `low` (83.2 s with its self-check), **Generate STEP** (70.9 s with its self-check), **Photoreal render** (16.2 s), the saved example in the Chinese UI, and sign-out, after which the API refused the session.
 
-<img src="images/hosted-live-step-en.jpg" width="900" alt="The studio served by the hosted-agent edition's web front, after Call GPT-6.3 live and Generate STEP in the browser walkthrough of 26 December 2026. The source bar reads 'Current model: this live GPT-6.3 response' with gpt-6.3-astra-2026-12-11, reasoning low and a generation time of 65 s; the badge reads 'B-rep solid (matches STEP)'; the conversation panel says 'B-rep solid in the main viewport: 6 parts, 65,954 triangles, identical to STEP'; the viewport shows the aluminium cold plate with its two connectors.">
+<img src="images/hosted-live-step-en.jpg" width="900" alt="The studio served by the hosted-agent edition's web front, after Call GPT-6.3 live and Generate STEP in the browser walkthrough of 26 December 2026. The source bar reads 'Current model: this live GPT-6.3 response' with gpt-6.3-astra-2026-12-11, reasoning low and a generation time of 71.6 s; the badge reads 'B-rep solid (matches STEP)'; the conversation panel says 'B-rep solid in the main viewport: 7 parts, 46,836 triangles, identical to STEP'; the viewport shows the aluminium cold plate with its two connectors.">
 
 What the picture shows: step 4 of that walkthrough, a screenshot of the page taken by headless Edge with nothing retouched; only the top bar, which names the Foundry resource of the test subscription, is cropped off. GPT-6.3 wrote the cold plate in the agent, and OpenCascade in the agent built the solid now in the viewport. The counter reads 11 preset scenarios because the page shows the thermal group, 11 of the 20 cards.
 
-The same seven steps took 197.2 s on the VM edition right afterwards. Most of both times is the model writing code, and that varies from run to run, so the two totals do not compare the platforms. What the hosted edition itself adds to a request was measured on 13 December 2026: 0.33 s at the median ([studio/hosted/README.md](studio/hosted/README.md)). Not run yet: removing a hosted-agent deployment with `infra/down.ps1`.
+The same seven steps took 210.2 s on the VM edition the same evening. Most of both times is the model writing code, and that varies from run to run, so the two totals do not compare the platforms. What the hosted edition itself adds to a request was measured on 13 December 2026: 0.33 s at the median ([studio/hosted/README.md](studio/hosted/README.md)). Not run yet: removing a hosted-agent deployment with `infra/down.ps1`.
 
 ### Result 7: The self-check
 
@@ -261,21 +261,21 @@ Here too the script had run without an error, so without the check the engineer 
 
 How to read it: another product than requested is almost always caught (39 of 40), and a finished result is rarely held up for nothing (1 of 40: the GPU cold plate, whose added mounting lugs make it 114 mm wide where the request says 90 mm). An upside-down picture, a missing part and a wrong size slip through in about one case in three (19 of 60): a flat plate looks much the same upside down, a missing part is not reported when the request does not name it, and a wrong size cannot be seen when the request gives no overall size. So a passed self-check means that nothing plainly wrong was found, not that the part is right: look at the result before you use it. One check of a page took 4 to 8 s, one of a solid's facts 4.5 s at the median.
 
-**What it missed at first.** The saved notebook fan, made from a drawing, turned out to be the mirror image of that drawing: the third mounting lug sat on the wrong side. Every body was valid, no part was missing and the size was right, so the check had nothing to report. Since 26 December 2026 the request for the script contains the drawing and the scene code and names all three axes (before, only the vertical one), and the server compares the solid with points from the page's model, once turned and once mirrored. The wrong fan was 5.3 % of its size away from the page turned and 2.2 % mirrored; the new one is 2.4 % and 4.3 % away. Nine of the 20 saved solids were made again that day, and they now repeat the numbers of their page: the fins of the notebook thermal module have 478.8 cm² in both, where the earlier script had 378.7 cm². The comparison works only for a part whose left and right differ, and says nothing when the two models differ in many details.
+**What it missed at first.** The saved notebook fan, made from a drawing, turned out to be the mirror image of that drawing: the third mounting lug sat on the wrong side. Every body was valid, no part was missing and the size was right, so the check had nothing to report. Since 26 December 2026 the request for the script contains the drawing and the scene code and names all three axes (before, only the vertical one), and the server compares the solid with points from the page's model, once turned and once mirrored. The wrong fan fitted the page better as a mirror image (2.2 % of its size away) than as it was (5.3 %); with the new one it is the other way round (4.3 % and 2.4 %). Nine of the 20 saved solids were made again that day. With the scene code in the request, the script also works from the page's own parameters: the fins of the notebook thermal module have 478.8 cm² in both, where the earlier script had 378.7 cm². The comparison works only for a part whose left and right differ, and says nothing when the two models differ in many details.
 
 ### Time and cost
 
 | Stage | Where it ran | Time measured | Cost at list price |
 |---|---|---|---|
 | Offline tests, step 1: 15 tests | Your machine, standard-library Python; measured with Python 3.12 on Windows 11 | 1.5 s | no Azure charge |
-| Deployment with `infra/up.ps1`, step 2 | Your machine → Azure in `eastus2`: a `Standard_D4as_v6` VM with Ubuntu 24.04 | about 17 min: 6 min 3 s for the Azure resources, 10 min 53 s for the installation | no model tokens; the VM bills 0.182 USD per hour from its creation, plus disk and public IP address |
-| Check with `infra/verify.ps1 -Full`, step 3 | Your machine → the studio's HTTPS address | 1 min 45 s; 3 min 6 s in the run whose STEP was repaired | 0.18 USD for the tokens of the live **Generate STEP** (4,629 in, 3,175 out), plus one concept picture |
+| Deployment with `infra/up.ps1`, step 2 | Your machine → Azure in `eastus2`: a `Standard_D4as_v6` VM with Ubuntu 24.04 | about 18 min: 6 min 3 s for the Azure resources, 12 min 21 s for the installation | no model tokens; the VM bills 0.182 USD per hour from its creation, plus disk and public IP address |
+| Check with `infra/verify.ps1 -Full`, step 3 | Your machine → the studio's HTTPS address | 1 min 41 s; 3 min 6 s in the run whose STEP was repaired | 0.19 USD for the tokens of the live **Generate STEP** (4,779 in, 3,325 out), plus one concept picture |
 | A live 3D page, step 4 | `gpt-6.3-astra` on Azure, different scenario cards | `low` 46 to 119 s, median 70 s (48 pages); `medium` 93 to 122 s, median 108 s (6); `high` 179 to 211 s, median 198 s (6); `xhigh` 243 to 416 s, median 363 s (20) | at `low` 0.17 USD for a cold plate (2,854 in, 3,268 out); at `xhigh` 0.76 USD on average over the 20 saved pages |
-| A live **Generate STEP**, step 4 | `gpt-6.3-astra` on Azure, then OpenCascade on the server | `low` 44 to 262 s, median 103 s (48 solids); `xhigh` median 573 s (20 solids): 19 of them 210 to 1,694 s, one 2,172 s because its first call got no answer and was sent again | at `low` 0.18 USD for a cold plate; at `xhigh` 1.09 USD on average over the 20 saved solids |
+| A live **Generate STEP**, step 4 | `gpt-6.3-astra` on Azure, then OpenCascade on the server | `low` 44 to 262 s, median 103 s (48 solids); `xhigh` median 573 s (20 solids): 19 of them 210 to 1,694 s, one 2,172 s because its first call got no answer and was sent again | at `low` 0.19 USD for a cold plate; at `xhigh` 1.09 USD on average over the 20 saved solids |
 | One self-check | the same deployment, effort `low`, two looks | 4 to 8 s for a page | 0.01 to 0.03 USD |
 | Removal with `infra/down.ps1`, step 5 | Your machine → Azure | 4 min 23 s (14 November 2026, a step 2 deployment) | — |
 | Deployment with `infra/up-hosted.ps1`, step 2b | Your machine → Azure in `swedencentral`, web front in `northeurope` | about 41 min the first time: 11 min 5 s for the Azure resources, of which 6 min 23 s went to the region that refused the web front; 22 min 24 s for the three images, 3 min 36 s for the agent, 3 min 49 s for the web front and the check | no model tokens; the registry, the web front and each agent session bill from their creation, list prices per hour are in [studio/hosted/README.md](studio/hosted/README.md) |
-| Check of the hosted-agent edition, step 3 | Your machine → the web front → the agent | 1 min 53 s | 0.19 USD for the tokens of **Generate STEP**, plus one concept picture |
+| Check of the hosted-agent edition, step 3 | Your machine → the web front → the agent | 4 min 19 s | 0.29 USD for the tokens of **Generate STEP**, plus one concept picture |
 
 Where these come from: the deployment and check times are from the receipts and reports the scripts wrote on 26 December 2026. That day the first `infra/up.ps1` run made the Azure resources and stopped at the last solid, because its comparison of the English with the Chinese build was stricter than OpenCascade's own repeatability; this version allows for that, and the installation was repeated from an empty application directory. The first `infra/up-hosted.ps1` run was interrupted in step 3 and continued by a later one. The two totals therefore add up the first pass of each step instead of reading one run. The page and STEP times at `low` are the 48 of each from a model comparison on 24 December 2026, those at `medium` and `high` from the VM edition on 26 December 2026, those at `xhigh` the `latency_s` fields of the saved examples. The page times do not include the self-check. The STEP times at `xhigh` include it, and any repair, for the nine solids made on 26 December and leave it out for the other eleven: add 4 to 8 s for a check, and the time of a repair when one is needed.
 
@@ -290,7 +290,7 @@ Run these steps in order to check your copy offline, deploy the studio into your
 | Order | Where | What | Command | Takes about |
 |---|---|---|---|---|
 | 1 | Your machine | Get the code, run the offline tests, sign in to Azure | `git clone ...`, `python -m unittest discover -s tests -v`, `az login` | — |
-| 2 | Your machine → Azure | Create every resource, install the studio on a new VM | `./infra/up.ps1 -ResourceGroup <name> -Location <region>` | 17 min |
+| 2 | Your machine → Azure | Create every resource, install the studio on a new VM | `./infra/up.ps1 -ResourceGroup <name> -Location <region>` | 18 min |
 | 2b | Your machine → Azure | Or, instead of step 2: run the studio as a Foundry hosted agent behind a Container Apps web front | `./infra/up-hosted.ps1 -ResourceGroup <name> -Location <region>` | 41 min |
 | 3 | Your machine | Check the deployment through its HTTPS address | `./infra/verify.ps1 -ResourceGroup <name> -Full` | 2 to 4 min |
 | 4 | Browser | Sign in, open the saved examples, make a live call | `https://thermal-<hash>.<region>.cloudapp.azure.com/`; step 2b: `https://thermal-studio-web.<suffix>.<region>.azurecontainerapps.io/` | — |
@@ -341,30 +341,30 @@ Expected after `az login`: `az account show -o table` shows the subscription you
 You see output like this, here with `-ImageModel gpt-image-2.5-flare -ImageCapacity 1 -Gpt6Capacity 300` (region, names, times and commit differ in your deployment; the subscription line is left out; `up.ps1` prints your machine's time, the indented lines from the VM are in UTC). “kept” means that the Azure resources exist already, as on a rerun. On your first run, step 1 lists the free quota and the VM size it picked, step 2 says `created in eastus2`, and step 3 takes about 4 minutes.
 
 ```text
-[12:24:20] 1/5 preflight: Azure CLI, sign-in, model quota
+[17:37:57] 1/5 preflight: Azure CLI, sign-in, model quota
    models offered in eastus2: gpt-6.3-astra 2026-12-11, gpt-image-2.5-flare 2026-09-08
    gpt-6.3-astra already deployed (DataZoneStandard, 300K tokens/min): kept
    VM thermal-vm already exists (Standard_D4as_v6): kept
-[12:26:04] 2/5 resource group rg-thermal-studio
+[17:38:20] 2/5 resource group rg-thermal-studio
    exists in eastus2: kept; the resources go to eastus2
-[12:26:28] 3/5 Azure resources (infra/main.bicep): AI resource and models, identity and role, network, VM
+[17:38:24] 3/5 Azure resources (infra/main.bicep): AI resource and models, identity and role, network, VM
    thermal-vm at thermal-<hash>.eastus2.cloudapp.azure.com; models on https://thermal-ai-<hash>.openai.azure.com: gpt-6.3-astra (DataZoneStandard), gpt-image-2.5-flare
-[12:27:50] 4/5 install on the VM through Run Command (infra/vm-install.sh): the longest step, silent until it ends
-   [04:27:56] install log: /var/log/thermal-install.log
-   [04:27:56] 1/7 waiting for the first-boot package jobs
-   [04:27:57] 2/7 fetching Agents/Thermal-3D-Modeling-Studio/studio from https://github.com/david-xinyuwei/david-share.git at <branch>
-   [04:27:58]    commit <commit>
-   [04:27:58] 3/7 host setup: packages, Python venv with pinned packages, nginx, certificate for thermal-<hash>.eastus2.cloudapp.azure.com
-   [04:28:34]    Python 3.12.3, cadquery 2.8.0
-   [04:28:34] 4/7 settings: /opt/thermal-3d-studio/.env
-   [04:28:35] 5/7 code, three.js and the systemd service
-   [04:28:39] 6/7 building the STEP solids of the 20 saved examples with OpenCascade (no model call)
-   [04:35:00]    Chinese part names: done in 381 s
-   [04:38:08]    English part names: done in 188 s
-   [04:38:08] 7/7 restart and health checks
-   [04:38:09] THERMAL_INSTALL=PASS commit=<commit> solids_zh=20 solids_en=20 no_edge_break=none https_from_vm=200 seconds=613
-[12:38:43] 5/5 HTTPS check from this machine: https://thermal-<hash>.eastus2.cloudapp.azure.com/healthz
-   {"ok":true,"deployment":"gpt-6.3-astra","uptime_s":35}
+[17:43:06] 4/5 install on the VM through Run Command (infra/vm-install.sh): the longest step, silent until it ends
+   [09:43:13] install log: /var/log/thermal-install.log
+   [09:43:13] 1/7 waiting for the first-boot package jobs
+   [09:43:14] 2/7 fetching Agents/Thermal-3D-Modeling-Studio/studio from https://github.com/david-xinyuwei/david-share.git at <branch>
+   [09:43:16]    commit <commit>
+   [09:43:16] 3/7 host setup: packages, Python venv with pinned packages, nginx, certificate for thermal-<hash>.eastus2.cloudapp.azure.com
+   [09:43:52]    Python 3.12.3, cadquery 2.8.0
+   [09:43:52] 4/7 settings: /opt/thermal-3d-studio/.env
+   [09:43:52] 5/7 code, three.js and the systemd service
+   [09:43:56] 6/7 building the STEP solids of the 20 saved examples with OpenCascade (no model call)
+   [09:51:37]    Chinese part names: done in 461 s
+   [09:55:02]    English part names: done in 205 s
+   [09:55:02] 7/7 restart and health checks
+   [09:55:04] THERMAL_INSTALL=PASS commit=<commit> solids_zh=20 solids_en=20 no_edge_break=none https_from_vm=200 seconds=711
+[17:55:26] 5/5 HTTPS check from this machine: https://thermal-<hash>.eastus2.cloudapp.azure.com/healthz
+   {"ok":true,"deployment":"gpt-6.3-astra","uptime_s":23}
 
 Thermal 3D Modeling Studio is running
   Open      https://thermal-<hash>.eastus2.cloudapp.azure.com/
@@ -372,7 +372,7 @@ Thermal 3D Modeling Studio is running
   Check     ./infra/verify.ps1 -ResourceGroup rg-thermal-studio
   Remove    ./infra/down.ps1 -ResourceGroup rg-thermal-studio
   The VM bills while it runs; the model deployments bill per token.
-receipt: ~/.thermal-3d-studio/rg-thermal-studio/up-20261226-122420.json (PASS)
+receipt: ~/.thermal-3d-studio/rg-thermal-studio/up-20261226-173757.json (PASS)
 ```
 
 What it creates, all in the one resource group:
@@ -479,18 +479,18 @@ The images are built by `az acr build` from three contexts the script stages: `t
 With `-Full` you see output like this (times, sizes and token counts differ on every run):
 
 ```text
-PASS  healthz over HTTPS                 {"deployment":"gpt-6.3-astra","uptime_s":37}
+PASS  healthz over HTTPS                 {"deployment":"gpt-6.3-astra","uptime_s":24}
 PASS  HTTP redirects to HTTPS            {"status":308,"location":"https://thermal-<hash>.eastus2.cloudapp.azure.com/"}
 PASS  wrong password is rejected         {"status":401}
 PASS  sign in                            {"user":"studio","role":"visitor"}
 PASS  20 scenarios                       {"scenarios":20}
 PASS  pre-generated STEP solids (zh)     {"solids":20}
 PASS  pre-generated STEP solids (en)     {"solids":20}
-PASS  model round trip (managed identity) {"deployment":"gpt-6.3-astra","actual_model":"gpt-6.3-astra-2026-12-11","latency_s":1.9}
-PASS  Generate STEP live (model + OCCT)  {"attempts":1,"latency_s":72.0,"occt_s":12.8,"solids":4,"faces":359,"mass_kg":"1.560","step_bytes":1566054,"reasoning_effort":"low","prompt_tokens":4629,"completion_tokens":3175,"reasoning_tokens":0,"saved":"~/.thermal-3d-studio/rg-thermal-studio/verify-live.step"}
-PASS  concept image (gpt-image)          {"png_bytes":1326842,"latency_s":11.2,"model":"gpt-image-2.5-flare","saved":"~/.thermal-3d-studio/rg-thermal-studio/verify-concept.png"}
+PASS  model round trip (managed identity) {"deployment":"gpt-6.3-astra","actual_model":"gpt-6.3-astra-2026-12-11","latency_s":3.7}
+PASS  Generate STEP live (model + OCCT)  {"attempts":1,"latency_s":74.8,"occt_s":14.0,"solids":4,"faces":391,"mass_kg":"1.571","step_bytes":1903785,"reasoning_effort":"low","prompt_tokens":4779,"completion_tokens":3325,"reasoning_tokens":74,"saved":"~/.thermal-3d-studio/rg-thermal-studio/verify-live.step"}
+PASS  concept image (gpt-image)          {"png_bytes":1261771,"latency_s":9.7,"model":"gpt-image-2.5-flare","saved":"~/.thermal-3d-studio/rg-thermal-studio/verify-concept.png"}
 
-10 of 10 checks passed; report: ~/.thermal-3d-studio/rg-thermal-studio/verify-20261226-123846.json
+10 of 10 checks passed; report: ~/.thermal-3d-studio/rg-thermal-studio/verify-20261226-175527.json
 ```
 
 The checks go through the public HTTPS address: health, the redirect from HTTP, a wrong password refused, sign-in, the 20 scenarios, the pre-generated solid of every scenario in both languages, one model call through the VM's managed identity and, with `-Full`, a live **Generate STEP** whose STEP file is downloaded and one gpt-image concept picture. `"attempts":2` in the STEP line means that the first version was repaired, after an error or after the self-check ([Result 7](#result-7-the-self-check)). The report `verify-<time>.json` goes next to the other state files; the exit code is 0 when every check passes. After step 2b the same command checks the web front's address: the model call then runs in the agent with the agent's identity, **Generate STEP** runs OpenCascade in the agent, and Container Apps answers the HTTP request with status 301 instead of 308.

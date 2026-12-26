@@ -132,7 +132,7 @@ flowchart LR
 1. [四条轨产出与两段讲解录屏](#结果-1四条轨产出与两段讲解录屏)：热管理集成模块走完四条轨（STEP 实体分 6 个部件、共 202 个体，其中板式换热器有 20 片换热板片和 2 块端板），以及两段英文讲解录屏。
 2. [更多场景](#结果-2更多场景)：三组共 20 个场景，每个场景都有 GPT-6.3 写的 3D 网页和 CadQuery 脚本，中英文各一份。
 3. [实体可以怎么看](#结果-3实体可以怎么看)：剖切平面与独显选中直接作用在 320 × 180 × 12 mm 电池水冷板 STEP 导出的 GLB 网格上。
-4. [自动化 Azure 部署、外部验证与离线检查](#结果-4自动化-azure-部署外部验证与离线检查)：`infra/up.ps1` 部署一台新虚拟机约需 17 min，随后 `infra/verify.ps1 -Full` 的 10 项 HTTPS 检查全部通过；15 项仓库离线测试、104 个 Python 单元测试和 43 个 Node 前端测试全部通过。
+4. [自动化 Azure 部署、外部验证与离线检查](#结果-4自动化-azure-部署外部验证与离线检查)：`infra/up.ps1` 部署一台新虚拟机约需 18 min，随后 `infra/verify.ps1 -Full` 的 10 项 HTTPS 检查全部通过；15 项仓库离线测试、104 个 Python 单元测试和 43 个 Node 前端测试全部通过。
 5. [渲染风格与装机场景](#结果-5渲染风格与装机场景)：电子膨胀阀按 5 种渲染风格中的 4 种出图；装机场景先联网检索这类阀实际装在哪里，引用了 6 份资料。
 6. [作为 Microsoft Foundry 托管代理运行](#结果-6作为-microsoft-foundry-托管代理运行)：由 `infra/up-hosted.ps1` 部署，不用虚拟机；通过 Web 前端，`infra/verify.ps1 -Full` 的 10 项检查和七步浏览器走查全部通过。
 7. [自检](#结果-7自检)：测试时故意放进去的 120 处错，它报出 98 处；40 个正常结果里误报 1 个。一块真实的水冷板第一版把六条流道做成了一条，交付之前就改好了。
@@ -190,7 +190,7 @@ https://github.com/user-attachments/assets/7ee81aaa-a5f8-46e3-aae7-0410739226ed
 
 ### 结果 4：自动化 Azure 部署、外部验证与离线检查
 
-2026 年 12 月 26 日，`infra/up.ps1` 在 `eastus2` 用 6 min 3 s 建好 AI 资源和模型部署、托管身份、网络和一台 Ubuntu 24.04 虚拟机（`Standard_D4as_v6`），再用 10 min 53 s 装好 [`studio/`](studio/)。安装时间大多花在 OpenCascade 建 20 个实体上：中文部件名 381 s，英文部件名 188 s（`THERMAL_INSTALL=PASS ... solids_zh=20 solids_en=20 no_edge_break=none`）。随后 `infra/verify.ps1 -Full` 通过公网 HTTPS 地址做的 10 项检查全部通过，用时 1 min 45 s，其中包括一次实时 **生成 STEP**（72.0 s）和一张概念图（11.2 s）。命令和完整输出见[操作步骤](#操作步骤)。
+2026 年 12 月 26 日，`infra/up.ps1` 在 `eastus2` 用 6 min 3 s 建好 AI 资源和模型部署、托管身份、网络和一台 Ubuntu 24.04 虚拟机（`Standard_D4as_v6`），再用 12 min 21 s 装好 [`studio/`](studio/)。安装时间大多花在 OpenCascade 建 20 个实体上：中文部件名 461 s，英文部件名 205 s（`THERMAL_INSTALL=PASS ... solids_zh=20 solids_en=20 no_edge_break=none`）。随后 `infra/verify.ps1 -Full` 通过公网 HTTPS 地址做的 10 项检查全部通过，用时 1 min 41 s，其中包括一次实时 **生成 STEP**（74.8 s）和一张概念图（9.7 s）。命令和完整输出见[操作步骤](#操作步骤)。
 
 各层测试分别查什么（`tests/` 下 15 项仓库离线测试、104 个 Python 单元测试、43 个 Node 前端测试、20 个 OpenCascade 构建、23 步浏览器检查、工程渲染图和在线部署检查）见 [docs/TESTING_CN.md](docs/TESTING_CN.md)，第三方许可和图片来源见 [NOTICE.md](NOTICE.md)。
 
@@ -212,14 +212,14 @@ https://github.com/user-attachments/assets/7ee81aaa-a5f8-46e3-aae7-0410739226ed
 
 2026 年 12 月 26 日，`infra/up-hosted.ps1` 把工坊作为托管代理部署在 `swedencentral`，Web 前端在 `northeurope`：那天 Container Apps 在 Sweden Central 建不了新环境，脚本把前端放到了清单里的下一个区域。通过 Web 前端的公网地址：
 
-- `infra/verify.ps1 -Full` 的 10 项检查全部通过，用时 1 min 53 s，其中包括代理发起的一次模型调用（2.0 s）、一次实时 **生成 STEP**（75.1 s；代理里的 OpenCascade 14.1 s）和一张概念图（11.2 s）。
-- 无头 Edge 里的七步浏览器走查全部通过，用时 202.6 s：登录、已保存的示例、用推理强度 `low` 实时生成水冷板（含自检 76.4 s）、**生成 STEP**（含自检 66.8 s）、**生成渲染图**（16.2 s）、中文界面的已保存示例、退出；退出后 API 拒绝了这个会话。
+- `infra/verify.ps1 -Full` 的 10 项检查全部通过，用时 4 min 19 s，其中包括代理发起的一次模型调用（3.2 s）、一次实时 **生成 STEP**（218.9 s，写了三版，第二、三版是工坊自己发起的修改；代理里的 OpenCascade 14.5 s）和一张概念图（10.5 s）。
+- 无头 Edge 里的七步浏览器走查全部通过，用时 205.0 s：登录、已保存的示例、用推理强度 `low` 实时生成水冷板（含自检 83.2 s）、**生成 STEP**（含自检 70.9 s）、**生成渲染图**（16.2 s）、中文界面的已保存示例、退出；退出后 API 拒绝了这个会话。
 
-<img src="images/hosted-live-step-en.jpg" width="900" alt="托管代理版 Web 前端提供的工坊页面，2026 年 12 月 26 日浏览器走查里点过实时调用 GPT-6.3 和生成 STEP 之后。来源栏写着“Current model: this live GPT-6.3 response”，模型 gpt-6.3-astra-2026-12-11、推理强度 low、生成用时 65 s；徽标写着“B-rep solid (matches STEP)”；对话栏写着主视口里的 B-rep 实体有 6 个部件、65,954 个三角形、与 STEP 一致；视口里是带两个接头的铝制水冷板。">
+<img src="images/hosted-live-step-en.jpg" width="900" alt="托管代理版 Web 前端提供的工坊页面，2026 年 12 月 26 日浏览器走查里点过实时调用 GPT-6.3 和生成 STEP 之后。来源栏写着“Current model: this live GPT-6.3 response”，模型 gpt-6.3-astra-2026-12-11、推理强度 low、生成用时 71.6 s；徽标写着“B-rep solid (matches STEP)”；对话栏写着主视口里的 B-rep 实体有 7 个部件、46,836 个三角形、与 STEP 一致；视口里是带两个接头的铝制水冷板。">
 
 图里是：那次走查的第 4 步，由无头 Edge 截取的页面，没有任何修饰；只裁掉了顶栏，因为顶栏写着测试订阅里 Foundry 资源的名称。走查用的是英文界面。水冷板由代理里的 GPT-6.3 写出，视口里的实体由代理里的 OpenCascade 建出。计数器写着 11 个预置场景，因为页面显示的是热管理组，占 20 张卡片中的 11 张。
 
-紧接着在虚拟机版上做同样的七步，用了 197.2 s。两边的时间大多是模型在写代码，每次都不一样，所以这两个总时间不能用来比较两种运行方式。托管代理版本身给一次请求增加的时间在 2026 年 12 月 13 日单独测过：中位数 0.33 s（见 [studio/hosted/README.md](studio/hosted/README.md)，英文）。还没有运行过：用 `infra/down.ps1` 删除托管代理版的部署。
+当天傍晚在虚拟机版上做同样的七步，用了 210.2 s。两边的时间大多是模型在写代码，每次都不一样，所以这两个总时间不能用来比较两种运行方式。托管代理版本身给一次请求增加的时间在 2026 年 12 月 13 日单独测过：中位数 0.33 s（见 [studio/hosted/README.md](studio/hosted/README.md)，英文）。还没有运行过：用 `infra/down.ps1` 删除托管代理版的部署。
 
 ### 结果 7：自检
 
@@ -261,21 +261,21 @@ https://github.com/user-attachments/assets/7ee81aaa-a5f8-46e3-aae7-0410739226ed
 
 怎么看：不是要求的产品几乎都能拦住（40 例里 39 例），正常结果很少被误拦（40 例里 1 例，是 GPU 液冷冷板：模型加了安装耳，宽度 114 mm，而需求写的是 90 mm）。画面颠倒、少一个部件和尺寸不对，大约每三例会漏一例（60 例里漏 19 例）：平板类零件颠倒后看起来差不多；需求里没点名的部件，少了它不会报；需求没写整体尺寸时，也就看不出尺寸不对。所以「自检通过」的意思是没有发现明显的错，不等于零件是对的，用之前还是要自己看一眼。检查一页网页用 4 到 8 s，检查一个实体的实测数据用时中位数 4.5 s。
 
-**它一开始漏掉的。** 已保存的笔记本风扇是照一张图纸做的，后来发现它和图纸左右相反：第三个安装耳装到了另一边。每个实体都有效，部件不缺，尺寸也对，所以自检没有可报的。从 2026 年 12 月 26 日起，写脚本的请求里带上图纸和场景代码，并写明三个坐标轴（以前只写了竖直方向）；服务器再拿实体和网页模型表面的点比对，正着比一次，镜像过来再比一次。做反的那个风扇，正着放与网页模型相差自身尺寸的 5.3%，镜像后只差 2.2%；重做的这个是 2.4% 和 4.3%。当天 20 个已保存的实体重做了 9 个，它们的数字也和网页一致了：笔记本散热模组的翅片面积两边都是 478.8 cm²，旧脚本是 378.7 cm²。左右对称的零件没法这样比；两个模型的细节差别很大时，它分不出来，也就不会报。
+**它一开始漏掉的。** 已保存的笔记本风扇是照一张图纸做的，后来发现它和图纸左右相反：第三个安装耳装到了另一边。每个实体都有效，部件不缺，尺寸也对，所以自检没有可报的。从 2026 年 12 月 26 日起，写脚本的请求里带上图纸和场景代码，并写明三个坐标轴（以前只写了竖直方向）；服务器再拿实体和网页模型表面的点比对，正着比一次，镜像过来再比一次。做反的那个风扇，镜像过来反而更贴近网页模型（相差自身尺寸的 2.2%，正着放是 5.3%）；重做的这个是正着放更贴近（2.4%，镜像是 4.3%）。当天 20 个已保存的实体重做了 9 个。有了场景代码，脚本用的也是网页里的参数：笔记本散热模组的翅片面积两边都是 478.8 cm²，旧脚本是 378.7 cm²。左右对称的零件没法这样比；两个模型的细节差别很大时，它分不出来，也就不会报。
 
 ### 耗时与费用
 
 | 阶段 | 运行位置 | 实测耗时 | 按目录价计算的费用 |
 |---|---|---|---|
 | 离线测试，第 1 步：15 项测试 | 你的电脑，只用 Python 标准库；实测环境是 Windows 11 上的 Python 3.12 | 1.5 s | 不产生 Azure 费用 |
-| 用 `infra/up.ps1` 部署，第 2 步 | 你的电脑 → Azure `eastus2`：一台 `Standard_D4as_v6` 虚拟机，系统是 Ubuntu 24.04 | 约 17 min：Azure 资源 6 min 3 s，安装 10 min 53 s | 不消耗模型 token；虚拟机从创建起每小时 0.182 美元，另加磁盘和公网 IP |
-| 用 `infra/verify.ps1 -Full` 检查，第 3 步 | 你的电脑 → 工坊的 HTTPS 地址 | 1 min 45 s；STEP 改过一版的那次是 3 min 6 s | 实时 **生成 STEP** 的 token 0.18 美元（输入 4,629，输出 3,175），另加一张概念图 |
+| 用 `infra/up.ps1` 部署，第 2 步 | 你的电脑 → Azure `eastus2`：一台 `Standard_D4as_v6` 虚拟机，系统是 Ubuntu 24.04 | 约 18 min：Azure 资源 6 min 3 s，安装 12 min 21 s | 不消耗模型 token；虚拟机从创建起每小时 0.182 美元，另加磁盘和公网 IP |
+| 用 `infra/verify.ps1 -Full` 检查，第 3 步 | 你的电脑 → 工坊的 HTTPS 地址 | 1 min 41 s；STEP 改过一版的那次是 3 min 6 s | 实时 **生成 STEP** 的 token 0.19 美元（输入 4,779，输出 3,325），另加一张概念图 |
 | 实时生成一页 3D 模型，第 4 步 | Azure 上的 `gpt-6.3-astra`，不同的场景卡片 | `low` 46 到 119 s，中位数 70 s（48 页）；`medium` 93 到 122 s，中位数 108 s（6 页）；`high` 179 到 211 s，中位数 198 s（6 页）；`xhigh` 243 到 416 s，中位数 363 s（20 页） | `low` 时一块水冷板 0.17 美元（输入 2,854，输出 3,268）；`xhigh` 时 20 页已保存的网页平均 0.76 美元 |
-| 实时 **生成 STEP**，第 4 步 | Azure 上的 `gpt-6.3-astra`，然后是服务器上的 OpenCascade | `low` 44 到 262 s，中位数 103 s（48 个实体）；`xhigh` 中位数 573 s（20 个实体）：其中 19 个 210 到 1,694 s，另一个 2,172 s，因为第一次调用没有收到回答，又重发了一次 | `low` 时一块水冷板 0.18 美元；`xhigh` 时 20 个已保存的实体平均 1.09 美元 |
+| 实时 **生成 STEP**，第 4 步 | Azure 上的 `gpt-6.3-astra`，然后是服务器上的 OpenCascade | `low` 44 到 262 s，中位数 103 s（48 个实体）；`xhigh` 中位数 573 s（20 个实体）：其中 19 个 210 到 1,694 s，另一个 2,172 s，因为第一次调用没有收到回答，又重发了一次 | `low` 时一块水冷板 0.19 美元；`xhigh` 时 20 个已保存的实体平均 1.09 美元 |
 | 一次自检 | 同一个部署，推理强度 `low`，看两遍 | 一页网页 4 到 8 s | 0.01 到 0.03 美元 |
 | 用 `infra/down.ps1` 删除，第 5 步 | 你的电脑 → Azure | 4 min 23 s（2026 年 11 月 14 日，第 2 步的部署） | — |
 | 用 `infra/up-hosted.ps1` 部署，第 2b 步 | 你的电脑 → Azure `swedencentral`，Web 前端在 `northeurope` | 第一次约 41 min：Azure 资源 11 min 5 s，其中 6 min 23 s 花在拒绝了 Web 前端的那个区域；三个镜像 22 min 24 s；代理 3 min 36 s；Web 前端和检查 3 min 49 s | 不消耗模型 token；镜像仓库、Web 前端和每个代理会话从创建起计费，每小时目录价见 [studio/hosted/README.md](studio/hosted/README.md) |
-| 检查托管代理版，第 3 步 | 你的电脑 → Web 前端 → 代理 | 1 min 53 s | **生成 STEP** 的 token 0.19 美元，另加一张概念图 |
+| 检查托管代理版，第 3 步 | 你的电脑 → Web 前端 → 代理 | 4 min 19 s | **生成 STEP** 的 token 0.29 美元，另加一张概念图 |
 
 数据来源：部署和检查的耗时取自脚本在 2026 年 12 月 26 日写下的回执和报告。那天第一次运行 `infra/up.ps1` 建好了 Azure 资源，但停在最后一个实体上，因为脚本比对英文和中文两次构建时，要求比 OpenCascade 自身的重复精度还严；本版已放宽到合理范围，并清空程序目录重新完整安装了一遍。第一次运行 `infra/up-hosted.ps1` 在第 3 步被中断，由后一次运行接着做完。所以两个总耗时都是各步第一次通过的耗时相加，不是某一次运行的读数。`low` 时网页和 STEP 的耗时各 48 次，来自 2026 年 12 月 24 日的一次模型对比；`medium` 和 `high` 来自 2026 年 12 月 26 日的虚拟机版；`xhigh` 取自已保存示例的 `latency_s` 字段。网页的耗时都不含自检。`xhigh` 的 STEP 耗时里，26 日做的 9 个含自检和修改，另外 11 个不含。实际使用时加上自检的 4 到 8 s，需要修改时再加上改一版的时间。
 
@@ -290,7 +290,7 @@ https://github.com/user-attachments/assets/7ee81aaa-a5f8-46e3-aae7-0410739226ed
 | 顺序 | 在哪里 | 做什么 | 命令 | 大约用时 |
 |---|---|---|---|---|
 | 1 | 你的电脑 | 获取代码、运行离线测试、登录 Azure | `git clone ...`、`python -m unittest discover -s tests -v`、`az login` | — |
-| 2 | 你的电脑 → Azure | 创建全部资源，把工坊装到一台新虚拟机上 | `./infra/up.ps1 -ResourceGroup <名称> -Location <区域>` | 17 min |
+| 2 | 你的电脑 → Azure | 创建全部资源，把工坊装到一台新虚拟机上 | `./infra/up.ps1 -ResourceGroup <名称> -Location <区域>` | 18 min |
 | 2b | 你的电脑 → Azure | 或者不做第 2 步：把工坊作为 Foundry 托管代理运行，前面是 Container Apps 上的 Web 前端 | `./infra/up-hosted.ps1 -ResourceGroup <名称> -Location <区域>` | 41 min |
 | 3 | 你的电脑 | 通过 HTTPS 地址检查部署结果 | `./infra/verify.ps1 -ResourceGroup <名称> -Full` | 2 到 4 min |
 | 4 | 浏览器 | 登录，打开已保存的示例，做一次实时调用 | `https://thermal-<hash>.<区域>.cloudapp.azure.com/`；第 2b 步：`https://thermal-studio-web.<后缀>.<区域>.azurecontainerapps.io/` | — |
@@ -341,30 +341,30 @@ OK
 你会看到类似下面的输出，这里带了参数 `-ImageModel gpt-image-2.5-flare -ImageCapacity 1 -Gpt6Capacity 300`（区域、名称、时间和提交号以你的部署为准；省略了订阅那一行；`up.ps1` 打印的是本机时间，来自虚拟机的缩进行是 UTC 时间）。“kept” 表示 Azure 资源已经建好，重跑时就会这样写。你第一次运行时，第 1 步会列出空余配额和选中的虚拟机规格，第 2 步写着 `created in eastus2`，第 3 步约 4 分钟。
 
 ```text
-[12:24:20] 1/5 preflight: Azure CLI, sign-in, model quota
+[17:37:57] 1/5 preflight: Azure CLI, sign-in, model quota
    models offered in eastus2: gpt-6.3-astra 2026-12-11, gpt-image-2.5-flare 2026-09-08
    gpt-6.3-astra already deployed (DataZoneStandard, 300K tokens/min): kept
    VM thermal-vm already exists (Standard_D4as_v6): kept
-[12:26:04] 2/5 resource group rg-thermal-studio
+[17:38:20] 2/5 resource group rg-thermal-studio
    exists in eastus2: kept; the resources go to eastus2
-[12:26:28] 3/5 Azure resources (infra/main.bicep): AI resource and models, identity and role, network, VM
+[17:38:24] 3/5 Azure resources (infra/main.bicep): AI resource and models, identity and role, network, VM
    thermal-vm at thermal-<hash>.eastus2.cloudapp.azure.com; models on https://thermal-ai-<hash>.openai.azure.com: gpt-6.3-astra (DataZoneStandard), gpt-image-2.5-flare
-[12:27:50] 4/5 install on the VM through Run Command (infra/vm-install.sh): the longest step, silent until it ends
-   [04:27:56] install log: /var/log/thermal-install.log
-   [04:27:56] 1/7 waiting for the first-boot package jobs
-   [04:27:57] 2/7 fetching Agents/Thermal-3D-Modeling-Studio/studio from https://github.com/david-xinyuwei/david-share.git at <branch>
-   [04:27:58]    commit <commit>
-   [04:27:58] 3/7 host setup: packages, Python venv with pinned packages, nginx, certificate for thermal-<hash>.eastus2.cloudapp.azure.com
-   [04:28:34]    Python 3.12.3, cadquery 2.8.0
-   [04:28:34] 4/7 settings: /opt/thermal-3d-studio/.env
-   [04:28:35] 5/7 code, three.js and the systemd service
-   [04:28:39] 6/7 building the STEP solids of the 20 saved examples with OpenCascade (no model call)
-   [04:35:00]    Chinese part names: done in 381 s
-   [04:38:08]    English part names: done in 188 s
-   [04:38:08] 7/7 restart and health checks
-   [04:38:09] THERMAL_INSTALL=PASS commit=<commit> solids_zh=20 solids_en=20 no_edge_break=none https_from_vm=200 seconds=613
-[12:38:43] 5/5 HTTPS check from this machine: https://thermal-<hash>.eastus2.cloudapp.azure.com/healthz
-   {"ok":true,"deployment":"gpt-6.3-astra","uptime_s":35}
+[17:43:06] 4/5 install on the VM through Run Command (infra/vm-install.sh): the longest step, silent until it ends
+   [09:43:13] install log: /var/log/thermal-install.log
+   [09:43:13] 1/7 waiting for the first-boot package jobs
+   [09:43:14] 2/7 fetching Agents/Thermal-3D-Modeling-Studio/studio from https://github.com/david-xinyuwei/david-share.git at <branch>
+   [09:43:16]    commit <commit>
+   [09:43:16] 3/7 host setup: packages, Python venv with pinned packages, nginx, certificate for thermal-<hash>.eastus2.cloudapp.azure.com
+   [09:43:52]    Python 3.12.3, cadquery 2.8.0
+   [09:43:52] 4/7 settings: /opt/thermal-3d-studio/.env
+   [09:43:52] 5/7 code, three.js and the systemd service
+   [09:43:56] 6/7 building the STEP solids of the 20 saved examples with OpenCascade (no model call)
+   [09:51:37]    Chinese part names: done in 461 s
+   [09:55:02]    English part names: done in 205 s
+   [09:55:02] 7/7 restart and health checks
+   [09:55:04] THERMAL_INSTALL=PASS commit=<commit> solids_zh=20 solids_en=20 no_edge_break=none https_from_vm=200 seconds=711
+[17:55:26] 5/5 HTTPS check from this machine: https://thermal-<hash>.eastus2.cloudapp.azure.com/healthz
+   {"ok":true,"deployment":"gpt-6.3-astra","uptime_s":23}
 
 Thermal 3D Modeling Studio is running
   Open      https://thermal-<hash>.eastus2.cloudapp.azure.com/
@@ -372,7 +372,7 @@ Thermal 3D Modeling Studio is running
   Check     ./infra/verify.ps1 -ResourceGroup rg-thermal-studio
   Remove    ./infra/down.ps1 -ResourceGroup rg-thermal-studio
   The VM bills while it runs; the model deployments bill per token.
-receipt: ~/.thermal-3d-studio/rg-thermal-studio/up-20261226-122420.json (PASS)
+receipt: ~/.thermal-3d-studio/rg-thermal-studio/up-20261226-173757.json (PASS)
 ```
 
 它会在这一个资源组里创建：
@@ -479,18 +479,18 @@ receipt: ~/.thermal-3d-studio/rg-thermal-hosted/up-hosted-20261226-122050.json (
 加上 `-Full`，你会看到类似下面的输出（耗时、文件大小和 token 数每次都不同）：
 
 ```text
-PASS  healthz over HTTPS                 {"deployment":"gpt-6.3-astra","uptime_s":37}
+PASS  healthz over HTTPS                 {"deployment":"gpt-6.3-astra","uptime_s":24}
 PASS  HTTP redirects to HTTPS            {"status":308,"location":"https://thermal-<hash>.eastus2.cloudapp.azure.com/"}
 PASS  wrong password is rejected         {"status":401}
 PASS  sign in                            {"user":"studio","role":"visitor"}
 PASS  20 scenarios                       {"scenarios":20}
 PASS  pre-generated STEP solids (zh)     {"solids":20}
 PASS  pre-generated STEP solids (en)     {"solids":20}
-PASS  model round trip (managed identity) {"deployment":"gpt-6.3-astra","actual_model":"gpt-6.3-astra-2026-12-11","latency_s":1.9}
-PASS  Generate STEP live (model + OCCT)  {"attempts":1,"latency_s":72.0,"occt_s":12.8,"solids":4,"faces":359,"mass_kg":"1.560","step_bytes":1566054,"reasoning_effort":"low","prompt_tokens":4629,"completion_tokens":3175,"reasoning_tokens":0,"saved":"~/.thermal-3d-studio/rg-thermal-studio/verify-live.step"}
-PASS  concept image (gpt-image)          {"png_bytes":1326842,"latency_s":11.2,"model":"gpt-image-2.5-flare","saved":"~/.thermal-3d-studio/rg-thermal-studio/verify-concept.png"}
+PASS  model round trip (managed identity) {"deployment":"gpt-6.3-astra","actual_model":"gpt-6.3-astra-2026-12-11","latency_s":3.7}
+PASS  Generate STEP live (model + OCCT)  {"attempts":1,"latency_s":74.8,"occt_s":14.0,"solids":4,"faces":391,"mass_kg":"1.571","step_bytes":1903785,"reasoning_effort":"low","prompt_tokens":4779,"completion_tokens":3325,"reasoning_tokens":74,"saved":"~/.thermal-3d-studio/rg-thermal-studio/verify-live.step"}
+PASS  concept image (gpt-image)          {"png_bytes":1261771,"latency_s":9.7,"model":"gpt-image-2.5-flare","saved":"~/.thermal-3d-studio/rg-thermal-studio/verify-concept.png"}
 
-10 of 10 checks passed; report: ~/.thermal-3d-studio/rg-thermal-studio/verify-20261226-123846.json
+10 of 10 checks passed; report: ~/.thermal-3d-studio/rg-thermal-studio/verify-20261226-175527.json
 ```
 
 所有检查都走公网 HTTPS 地址：健康检查、HTTP 跳转到 HTTPS、错误密码被拒绝、登录、20 个场景、每个场景中英文两套预生成实体、通过虚拟机托管身份调用一次模型；加 `-Full` 时再实时 **生成 STEP**（并下载 STEP 文件）和生成一张 gpt-image 概念图。STEP 那一行的 `"attempts":2` 表示第一版改过一次，原因是报错或自检发现了问题（见[结果 7](#结果-7自检)）。报告 `verify-<时间>.json` 写在状态目录里；全部通过时退出码为 0。做了第 2b 步时，同一条命令检查的是 Web 前端的地址：模型调用在代理里用代理的身份完成，**生成 STEP** 在代理里跑 OpenCascade，Container Apps 对 HTTP 请求返回 301（虚拟机上是 308）。
