@@ -1,0 +1,45 @@
+{
+ "prompt": "建一架四旋翼无人机：对角轴距 450 mm，四根碳纤维机臂，四个 φ28×30 mm 无刷电机，四副两叶螺旋桨（直径 240 mm），中央机身内有电池和飞控，下方有两轴云台相机和起落架。请给出可爆炸查看的 3D 模型，并估算整机质量和相邻电机间距。",
+ "summary": "按可视化版的X形布局及主要尺寸建立十二组实体，支持分件爆炸查看。碳臂、机壳及相机采用真实空腔，桨叶简化为等倾角，省略电机绕组和螺纹。相邻电机中心距318.20毫米，按组件标称质量估算整机约1.37千克。",
+ "model": "gpt-6.3-astra",
+ "actual_model": "gpt-6.3-astra-2026-12-11",
+ "reasoning_effort": "xhigh",
+ "effort_lowered_from": null,
+ "attempts": 1,
+ "latency_s": 606.8,
+ "created_at": "2026-12-24T13:58:46+00:00",
+ "model_calls": [
+  {
+   "reasoning_effort": "xhigh",
+   "usage": {
+    "completion_tokens": 29215,
+    "prompt_tokens": 4951,
+    "total_tokens": 34166,
+    "completion_tokens_details": {
+     "accepted_prediction_tokens": 0,
+     "audio_tokens": 0,
+     "reasoning_tokens": 17845,
+     "rejected_prediction_tokens": 0,
+     "text_tokens": null
+    },
+    "prompt_tokens_details": {
+     "audio_tokens": 0,
+     "cache_write_tokens": 512,
+     "cached_tokens": 4436,
+     "image_tokens": null,
+     "text_tokens": null
+    },
+    "latency_checkpoint": {
+     "engine_tbt_ms": 19,
+     "engine_ttft_ms": 1642,
+     "engine_ttlt_ms": 564215,
+     "pre_inference_ms": 224,
+     "service_tbt_ms": 19,
+     "service_ttft_ms": 2539,
+     "service_ttlt_ms": 565095,
+     "user_visible_ttft_ms": 2315
+    }
+   }
+  }
+ ]
+}

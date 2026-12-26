@@ -1,0 +1,45 @@
+{
+ "prompt": "建一个空调用电子膨胀阀：黄铜阀体外径 32 mm、高 60 mm；侧向进口铜管 φ9.52 mm、底部出口铜管 φ9.52 mm；阀体顶部为 φ28 mm、高 35 mm 的步进电机线圈组件（黑色工程塑料外壳 + 线圈）；内部有针阀阀芯与节流孔（φ1.6 mm）。请给出可剖切查看内部阀芯与流道的 3D 模型，并计算黄铜质量、铜管质量和整阀高度。",
+ "summary": "黄铜阀体回转成形并切出阶梯流道，剖切可见阀针与φ1.6节流孔。尺寸与可视化模型一致，绕组简化为24匝铜环，传动螺纹以光轴代替。黄铜约336.02克，两根铜管共约19.63克，整阀高135毫米。",
+ "model": "gpt-6.3-astra",
+ "actual_model": "gpt-6.3-astra-2026-12-11",
+ "reasoning_effort": "xhigh",
+ "effort_lowered_from": null,
+ "attempts": 1,
+ "latency_s": 350.4,
+ "created_at": "2026-12-24T13:52:31+00:00",
+ "model_calls": [
+  {
+   "reasoning_effort": "xhigh",
+   "usage": {
+    "completion_tokens": 17272,
+    "prompt_tokens": 4958,
+    "total_tokens": 22230,
+    "completion_tokens_details": {
+     "accepted_prediction_tokens": 0,
+     "audio_tokens": 0,
+     "reasoning_tokens": 11670,
+     "rejected_prediction_tokens": 0,
+     "text_tokens": null
+    },
+    "prompt_tokens_details": {
+     "audio_tokens": 0,
+     "cache_write_tokens": 519,
+     "cached_tokens": 4436,
+     "image_tokens": null,
+     "text_tokens": null
+    },
+    "latency_checkpoint": {
+     "engine_tbt_ms": 19,
+     "engine_ttft_ms": 920,
+     "engine_ttlt_ms": 331691,
+     "pre_inference_ms": 172,
+     "service_tbt_ms": 19,
+     "service_ttft_ms": 1736,
+     "service_ttlt_ms": 332504,
+     "user_visible_ttft_ms": 1563
+    }
+   }
+  }
+ ]
+}

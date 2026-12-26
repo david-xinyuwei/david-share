@@ -10,7 +10,7 @@ const RENDER_ID = '7';
 
 // Minimal DOM/WebGL stand-in: the bridge only needs a canvas whose getContext it can wrap, a controllable
 // clock, and a parent window to postMessage to. Time is driven manually so the 30 s budget costs no real time.
-function harness({ visible = true } = {}) {
+function harness({ visible = true, texts = [], errorBox = null } = {}) {
   const messages = [];
   const listeners = {};
   let now = 0;
@@ -46,7 +46,10 @@ function harness({ visible = true } = {}) {
     document: {
       currentScript: { dataset: { renderId: RENDER_ID }, src: 'https://studio.example.com/static/viewer-bridge.js' },
       visibilityState: 'visible',
+      body: { innerText: 'Cold plate 320 mm' },
+      querySelectorAll: (selector) => (selector.includes('button') ? texts : errorBox ? [errorBox] : []).map((textContent) => ({ textContent, getAttribute: () => null })),
     },
+    console: { error() {} },
     parent: { postMessage: (msg) => messages.push(msg) },
     URL,
     Event: class { constructor(type) { this.type = type; } },
@@ -104,6 +107,7 @@ test('animation frames never get a timestamp earlier than the moment they run', 
   const h = harness();
   let queued = null;
   h.context.window.requestAnimationFrame = (cb) => { queued = cb; return 1; };
+  h.context.window.cancelAnimationFrame = () => {};
   vm.runInContext(source, h.context);   // a second bridge instance wraps the stub above
   h.advance(100);
   const loadedAt = h.context.performance.now();
@@ -114,6 +118,41 @@ test('animation frames never get a timestamp earlier than the moment they run', 
   assert.ok(got >= loadedAt, `callback stamp ${got} < ${loadedAt}`);
   queued(loadedAt + 500);
   assert.equal(got, loadedAt + 500, 'a stamp later than now is passed through unchanged');
+});
+
+test('a background tab gets its animation frames from a timer, and can cancel them', () => {
+  const h = harness();
+  const native = [], cancelled = [];
+  h.context.window.requestAnimationFrame = (cb) => native.push(cb);
+  h.context.window.cancelAnimationFrame = (id) => cancelled.push(id);
+  vm.runInContext(source, h.context);
+  h.context.document.visibilityState = 'hidden';
+  const seen = [];
+  h.context.window.requestAnimationFrame((ts) => seen.push(ts));
+  h.context.window.cancelAnimationFrame(h.context.window.requestAnimationFrame(() => seen.push('cancelled')));
+  h.advance(50);
+  assert.deepEqual([seen.length, seen[0] > 0, native.length, cancelled.length], [1, true, 0, 0]);
+  h.context.document.visibilityState = 'visible';
+  h.context.window.cancelAnimationFrame(h.context.window.requestAnimationFrame(() => {}));
+  assert.deepEqual([native.length, cancelled], [1, [1]]);
+});
+
+test('a scene that shows its own error text fails with that text, without waiting for the budget', () => {
+  const h = harness({ errorBox: 'TypeError: plate is not defined' });
+  h.advance(5000);
+  assert.match(h.of('render-error').message, /plate is not defined/);
+});
+
+test('the finished scene reports its buttons and texts, and metal without texture coordinates is not drawn white', () => {
+  const h = harness({ texts: [' Section ', 'Explode', ''] });
+  const metal = { anisotropy: 0.7 }, mapped = { anisotropy: 0.7 };
+  h.publish({ objects: [{ isMesh: true, geometry: { attributes: {} }, material: metal },
+                        { isMesh: true, geometry: { attributes: { uv: {} } }, material: mapped }] });
+  h.advance(1000);
+  const ready = h.of('render-ready');
+  assert.deepEqual([...ready.controls], ['Section', 'Explode']);
+  assert.equal(ready.labels, 'Cold plate 320 mm');
+  assert.deepEqual([metal.anisotropy, mapped.anisotropy], [0, 0.7]);
 });
 
 test('a scene that draws without publishing the globals contract is a degraded success, not a failure', () => {

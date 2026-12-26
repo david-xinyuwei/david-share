@@ -1,0 +1,45 @@
+{
+ "prompt": "建一个空调四通换向阀：主阀体为铜制圆筒 φ34 mm、长 110 mm、壁厚 3 mm，上方一根 φ12.7 mm 高压进气管 D，下方并排三根 φ12.7 mm 接管（E、S、C，间距 22 mm），侧面装一个小型先导电磁阀（φ14×45 mm）并用两根 φ3 mm 毛细管连接主阀体两端。请给出可剖切的 3D 模型，并对比：①现状铜壁厚 3 mm；②壁厚优化到 2.2 mm；③主阀体改为不锈钢 2.0 mm 壁厚。分别计算铜/不锈钢用量与材料成本（铜 75,000 元/吨、不锈钢 20,000 元/吨）。",
+ "summary": "沿用可视化模型尺寸，主阀、四根接管及双毛细管均中空可剖切，保留活塞、阀座与换向滑槽，线圈简化为环体。默认3毫米铜筒，三方案可切换。开孔前管坯费依次为25.18、19.83、7.08元，不含端盖、内件及先导阀。",
+ "model": "gpt-6.3-astra",
+ "actual_model": "gpt-6.3-astra-2026-12-11",
+ "reasoning_effort": "xhigh",
+ "effort_lowered_from": null,
+ "attempts": 1,
+ "latency_s": 425.7,
+ "created_at": "2026-12-24T13:58:53+00:00",
+ "model_calls": [
+  {
+   "reasoning_effort": "xhigh",
+   "usage": {
+    "completion_tokens": 20388,
+    "prompt_tokens": 5106,
+    "total_tokens": 25494,
+    "completion_tokens_details": {
+     "accepted_prediction_tokens": 0,
+     "audio_tokens": 0,
+     "reasoning_tokens": 13842,
+     "rejected_prediction_tokens": 0,
+     "text_tokens": null
+    },
+    "prompt_tokens_details": {
+     "audio_tokens": 0,
+     "cache_write_tokens": 667,
+     "cached_tokens": 4436,
+     "image_tokens": null,
+     "text_tokens": null
+    },
+    "latency_checkpoint": {
+     "engine_tbt_ms": 19,
+     "engine_ttft_ms": 719,
+     "engine_ttlt_ms": 395662,
+     "pre_inference_ms": 104,
+     "service_tbt_ms": 19,
+     "service_ttft_ms": 1183,
+     "service_ttlt_ms": 396122,
+     "user_visible_ttft_ms": 1079
+    }
+   }
+  }
+ ]
+}

@@ -7,7 +7,7 @@
   <link rel="icon" href="https://ai.azure.com/favicon.ico">
   <link rel="stylesheet" href="/static/styles.css?rev=29">
   <script src="/static/icons/lucide.min.js" defer></script>
-  <script src="/static/app.js?rev=33" defer></script>
+  <script src="/static/app.js?rev=38" defer></script>
 </head>
 <body>
   <!-- Sign-in -->
@@ -53,7 +53,7 @@
         <p class="muted conn-notice hidden" id="connOwnerNote"></p>
         <p class="muted conn-notice hidden" id="connPresenterHint"></p>
         <label><span data-i18n="conn_endpoint">Endpoint</span><input id="connEndpoint" type="url" placeholder="https://<resource>.openai.azure.com" autocomplete="off" spellcheck="false"><output id="connEndpointValue" class="conn-readonly hidden"></output></label>
-        <label><span data-i18n="conn_deployment">部署名（Deployment）</span><input id="connDeployment" placeholder="gpt-6-astra" autocomplete="off" spellcheck="false"><output id="connDeploymentValue" class="conn-readonly hidden"></output></label>
+        <label><span data-i18n="conn_deployment">部署名（Deployment）</span><input id="connDeployment" placeholder="gpt-6.3-astra" autocomplete="off" spellcheck="false"><output id="connDeploymentValue" class="conn-readonly hidden"></output></label>
         <label><span id="connKeyLabel">认证</span><input id="connKey" type="text" autocomplete="off" spellcheck="false"><output id="connKeyValue" class="conn-readonly hidden"></output></label>
         <p class="muted hidden" id="connBackupNote" data-i18n="conn_backup_note">password.txt 含明文 key，请保存在私有、非共享且不自动同步的本机目录，不要上传或提交到代码仓库。刷新、退出登录不会清除浏览器连接；更换网址或浏览器后，可导入此文件恢复。</p>
         <input id="connImportFile" type="file" accept=".txt,.json,text/plain,application/json" hidden>

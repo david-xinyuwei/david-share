@@ -1,0 +1,3 @@
+{
+ "summary": "The dimensions match the visualization model. The parting line runs along the flange top, and 1° draft allows straight-pull release without slides. The model includes solid geometry for the ribs, screw bosses, adhesive groove, fan gate and four-channel overflow and venting system. A parameter switches between mold closed, mold opening and ejection, and finished product states. Threads are simplified to pilot holes, and the antenna part is installed after casting. Cooling channels are not modeled, and no mold flow analysis has been performed."
+}

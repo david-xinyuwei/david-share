@@ -1,0 +1,45 @@
+{
+ "prompt": "为电子膨胀阀装配车间排一次生产计划。资源：3 条装配线 L1、L2、L3，两班制 08:00–24:00（每班中间休息 30 min：12:00–12:30、20:00–20:30，休息时任务暂停），从周一 08:00 开始排。产品族切换时间：同族之间 0.5 h，跨族 2 h；L3 只能生产 C 族大阀，L1/L2 可生产 A、B、C。订单按接单先后编号（编号 / 产品族 / 所需工时 h / 交期，交期为从周一 08:00 起算的工作小时数；O10–O12 是上周末新接的急单）：O01 A 8 / 56；O02 B 7 / 60；O03 C 9 / 64；O04 A 6 / 48；O05 B 5 / 52；O06 C 6 / 44；O07 B 4 / 22；O08 A 5 / 26；O09 C 6 / 30；O10 A 4 / 12；O11 B 3 / 14；O12 A 5 / 20。请用你设计的排程规则排产，画出可交互的 3D 甘特图，与「老师傅经验排法」（按订单号顺序依次分给最早空闲的可用线体）对比总完工时间、准时率、换型总时间与线体利用率，并解释你用了哪些规则、为什么。",
+ "summary": "双排实体甘特图沿用原图比例与停线分段，上排按交期优先、同族连排及跨线互换均衡负荷，下排按接单顺序排产。工期由31降至26.5工作小时，准时率由75%升至100%。保留交期销和逾期标记，以分件显隐替代网页交互。",
+ "model": "gpt-6.3-astra",
+ "actual_model": "gpt-6.3-astra-2026-12-11",
+ "reasoning_effort": "xhigh",
+ "effort_lowered_from": null,
+ "attempts": 1,
+ "latency_s": 476.0,
+ "created_at": "2026-12-24T13:53:30+00:00",
+ "model_calls": [
+  {
+   "reasoning_effort": "xhigh",
+   "usage": {
+    "completion_tokens": 25044,
+    "prompt_tokens": 5334,
+    "total_tokens": 30378,
+    "completion_tokens_details": {
+     "accepted_prediction_tokens": 0,
+     "audio_tokens": 0,
+     "reasoning_tokens": 15017,
+     "rejected_prediction_tokens": 0,
+     "text_tokens": null
+    },
+    "prompt_tokens_details": {
+     "audio_tokens": 0,
+     "cache_write_tokens": 895,
+     "cached_tokens": 4436,
+     "image_tokens": null,
+     "text_tokens": null
+    },
+    "latency_checkpoint": {
+     "engine_tbt_ms": 18,
+     "engine_ttft_ms": 727,
+     "engine_ttlt_ms": 455833,
+     "pre_inference_ms": 137,
+     "service_tbt_ms": 18,
+     "service_ttft_ms": 1465,
+     "service_ttlt_ms": 456566,
+     "user_visible_ttft_ms": 1328
+    }
+   }
+  }
+ ]
+}

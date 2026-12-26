@@ -179,17 +179,19 @@ class GenerationTests(unittest.IsolatedAsyncioTestCase):
                 self.assertEqual(len(s["metrics_labels_en"]), 6, s["id"])
 
         # Cards with an addendum get it appended to the system message; others get the plain prompt.
-        base = scenarios.system_prompt_for(None)   # global prompt with the default (thermal) persona filled in
+        base = scenarios.system_prompt_for("coldplate")   # global prompt with the default (thermal) persona filled in
         plain = app.build_messages(app.GenerateBody(scenario_id="coldplate", messages=[app.Message(role="user", content="x")]))
         self.assertEqual(plain[0]["content"], base)
+        # A request typed without a card can be about anything: it gets the neutral persona.
         none = app.build_messages(app.GenerateBody(messages=[app.Message(role="user", content="x")]))
-        self.assertEqual(none[0]["content"], base)
+        self.assertEqual(none[0]["content"], scenarios.system_prompt_for("mountain_bike"))
+        self.assertNotIn("制冷空调", none[0]["content"])
         aps = app.build_messages(app.GenerateBody(scenario_id="aps", messages=[app.Message(role="user", content="x")]))
         self.assertTrue(aps[0]["content"].startswith(base))
         self.assertIn("【场景专项规范", aps[0]["content"])
         self.assertIn("EDD", aps[0]["content"])
         self.assertNotIn("EDD", plain[0]["content"])
-        self.assertEqual(scenarios.system_prompt_for("does-not-exist"), base)
+        self.assertEqual(scenarios.system_prompt_for("does-not-exist"), scenarios.system_prompt_for(None))
 
         # The browser never sees the system-side addenda.
         public = scenarios.public_scenarios()
@@ -221,15 +223,18 @@ class GenerationTests(unittest.IsolatedAsyncioTestCase):
     async def test_industry_groups_swap_persona_and_group_cards(self):
         import scenarios
 
-        nb_ids = ["nb_thermal", "nb_chassis_mold", "nb_assembly_line", "nb_packing"]
+        nb_ids = ["nb_thermal", "nb_chassis_mold", "nb_assembly_line", "nb_packing", "nb_drawing2d"]
+        general_ids = ["mountain_bike", "quad_drone", "wireless_mouse", "moka_pot"]
         public = scenarios.public_scenarios()
         by_id = {s["id"]: s for s in public}
         for sid in nb_ids:
             self.assertEqual(by_id[sid]["industry"], "notebook", sid)
+        for sid in general_ids:
+            self.assertEqual(by_id[sid]["industry"], "general", sid)
         self.assertTrue(all(by_id[s]["industry"] == "thermal" for s in ("coldplate", "vehicle_tms", "cdu", "aps")))
         groups = {g["id"]: g for g in scenarios.public_industries()}
-        self.assertEqual([*groups], ["thermal", "notebook"])
-        self.assertEqual((groups["thermal"]["count"], groups["notebook"]["count"]), (len(public) - 4, 4))
+        self.assertEqual([*groups], ["thermal", "notebook", "general"])
+        self.assertEqual({k: g["count"] for k, g in groups.items()}, {"thermal": len(public) - 9, "notebook": 5, "general": 4})
         self.assertFalse(any("persona" in g for g in groups.values()))            # persona is server-side only
         self.assertTrue(groups["notebook"]["label"] and groups["notebook"]["label_en"])
         self.assertFalse(any(k in groups["notebook"] for k in ("title", "hero", "hero_sub")))   # the studio keeps its own title / hero copy
@@ -250,7 +255,7 @@ class GenerationTests(unittest.IsolatedAsyncioTestCase):
         # /api/industries is public (sign-in page needs the group title) and lists the default group.
         data = await app.industries()
         self.assertEqual(data["default"], "thermal")
-        self.assertEqual([g["id"] for g in data["industries"]], ["thermal", "notebook"])
+        self.assertEqual([g["id"] for g in data["industries"]], ["thermal", "notebook", "general"])
         self.assertEqual((await app.me(SimpleNamespace(cookies={app.COOKIE: app.make_session("u", "visitor")})))["mai_edits"], app.mai_enabled())
 
     def test_english_output_rules_follow_ui_language(self):
@@ -589,6 +594,17 @@ class GenerationTests(unittest.IsolatedAsyncioTestCase):
                 self.assertIsNone(app.precompressed_vendor(req("/static/vendor/../../app.py")))                           # traversal guard
 
 
+class HostedRelayTests(unittest.TestCase):
+    def test_every_live_route_reaches_the_hosted_agent(self):
+        """The web front answers a route its relay does not list by itself, without model access: /api/selfcheck did nothing there."""
+        live = {r.path for r in app.app.routes if "POST" in (getattr(r, "methods", None) or ())} - {"/api/login", "/api/logout"}
+        front, agent = ((Path(app.BASE) / "hosted" / name).read_text(encoding="utf-8") for name in ("gateway.py", "agent_main.py"))
+        self.assertEqual(set(re.findall(r'"(/api/[a-z/]+)"', re.search(r"^LIVE_POST = \{(.*?)\}", front, re.S | re.M)[1])), live)
+        allowed = "".join(re.findall(r'r"([^"]+)"', re.search(r"^ALLOWED = re\.compile\((.*?)\)\n", agent, re.S | re.M)[1]))
+        for path in live:
+            self.assertRegex(path, allowed)
+
+
 class BringYourOwnKeyTests(unittest.IsolatedAsyncioTestCase):
     """Visitors may supply their own Azure OpenAI connection in headers; it is used per request and never persisted."""
 
@@ -740,10 +756,10 @@ class RenderTests(unittest.IsolatedAsyncioTestCase):
     def test_body_validation_and_prompt(self):
         body = app.RenderBody(image=self.PNG, summary="Aluminium cold plate, 6 serpentine channels", style="exhibition", instruction="white background", lang="en")
         p = app.render_prompt(body)
-        for needle in ("Keep the object's geometry", "Trade-show display", "aluminium: brushed", "Aluminium cold plate", "highest priority): white background", "no text anywhere"):
+        for needle in ("Keep the object's geometry", "Trade-show display", "never turn plastic into metal", "Aluminium cold plate", "highest priority): white background", "no text anywhere"):
             self.assertIn(needle, p)
         self.assertLessEqual(len(p), 3900)
-        self.assertIn("材质按摘要中的材料还原", app.render_prompt(app.RenderBody(image=self.PNG)))
+        self.assertIn("不要把塑料画成金属", app.render_prompt(app.RenderBody(image=self.PNG)))
         for bad in ({"image": "data:image/jpeg;base64,AAAA"}, {"image": self.PNG, "style": "anime"}, {"image": self.PNG, "size": "2048x2048"}, {"image": self.PNG, "quality": "ultra"}, {"image": self.PNG, "base": "url"}):
             with self.assertRaises(ValueError, msg=str(bad)):
                 app.RenderBody(**bad)
@@ -766,7 +782,15 @@ class RenderTests(unittest.IsolatedAsyncioTestCase):
         self.assertIn("thin-and-light laptop", prompt("nb_thermal", "installed"))
         self.assertIn("data-centre rack", prompt("aidc", "installed"))
         self.assertIn("draw no blue coolant passages", prompt("nb_thermal", "section"))
-        self.assertIn("never copper-coloured", prompt("coldplate", "exploded"))
+        def plate(summary, style):
+            return app.render_prompt(app.RenderBody(image=self.PNG, scenario_id="coldplate", style=style, summary=summary))
+        for style in ("section", "exploded"):                                                # the metal comes from this model's own summary
+            self.assertIn("are aluminium (brushed silver-grey), as the engineering summary says", plate("已建立320×180×12 mm铝合金水冷板", style))
+            self.assertIn("are copper (polished reddish), as the engineering summary says", plate("紫铜水冷板，8 道流道", style))
+            self.assertNotIn("aluminium", plate("紫铜水冷板，8 道流道", style))
+            for none_or_several in ("", "水冷板，8 道流道", "对比铝与铜两种材料", "黄铜阀体配铜管"):
+                self.assertIn("take their material from the engineering summary where it names a material", plate(none_or_several, style))
+        self.assertFalse(any("{materials}" in prompt(c["id"], s) for c in scenario_cards.SCENARIOS for s in (c.get("render_scene") or {})))
         generic = prompt(None, "installed")
         self.assertIn("Never place a part under a vehicle floor", generic)
         self.assertEqual(prompt("drawing2d", "installed"), generic)                         # a 2D upload can be any part
@@ -775,11 +799,22 @@ class RenderTests(unittest.IsolatedAsyncioTestCase):
                     "nb_thermal", "nb_chassis_mold", "nb_assembly_line", "nb_packing"):
             self.assertLessEqual(len(prompt(sid, "installed")), 3900, sid)
         self.assertFalse(any("render_scene" in s for s in app.public_scenarios()))           # scene texts stay on the server
-        # 2026-12-14: "six serpentine channels" in the card text was still sent after 「流道改成 8 道」; counts come from the snapshot
-        count = re.compile(r"\b(?:one|two|three|four|five|six|seven|eight|nine|ten|\d+)\s+(?:\w+\s+)?(?:channels?|passes|fans?|connectors?|ports?|fins?)\b", re.I)
+        # 2026-12-14: a card text reaches every model made on the card, edited ones too. "six serpentine channels" was still sent
+        # after 「流道改成 8 道」; "never copper-coloured", "the copper vapour chamber", "magnesium-alloy" and "40-ft" contradicted the
+        # cards' own chips (铝 vs 铜, 均热板换成热管, 改为铝合金, 20 尺柜). So a card text and a search hint hold no count, size or material
+        # of the part; what stays is the product type and the piping of the unit the part sits in.
+        number = re.compile(r"\b(?:one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|twin|dual|double|triple|\d+)\b", re.I)
+        material = re.compile(r"\b(?:alumini?um|copper|brass|steel|stainless|magnesium|titanium|carbon[- ]fib(?:re|er)|plastic)\b", re.I)
+        surroundings = ("four-way reversing valve", "copper liquid line", "copper refrigerant piping")
         for card in scenario_cards.SCENARIOS:
-            for style, scene in (card.get("render_scene") or {}).items():
-                self.assertIsNone(count.search(scene), f"{card['id']} {style}")
+            texts = dict(card.get("render_scene") or {})
+            if (card.get("web_search") or {}).get("hint"):
+                texts["web_search hint"] = card["web_search"]["hint"]
+            for where, text in texts.items():
+                for keep in surroundings:
+                    text = text.replace(keep, "")
+                self.assertIsNone(number.search(text), f"{card['id']} {where}")
+                self.assertIsNone(material.search(text), f"{card['id']} {where}")
         self.assertIn("keep their number and layout exactly as shown", prompt("coldplate", "section"))
 
     async def test_render_stream_uses_image_edit_with_snapshot_and_reports_provenance(self):
@@ -893,6 +928,9 @@ class RenderTests(unittest.IsolatedAsyncioTestCase):
                 patch.object(app.ModelConnection, "client", AsyncMock(return_value=fake)), patch.object(app, "AOAI_IMAGE_DEPLOYMENT", "img"):
             blocks = [b async for b in app.run_render(body, conn)]
             blocks2 = [b async for b in app.run_render(body, conn)]
+            searches_after_two = len(calls)
+            # 2026-12-14: an edited model (another summary) gets its own search, not the first model's scene
+            blocks5 = [b async for b in app.run_render(body.model_copy(update={"summary": "brass valve, outlet tube 40 mm longer"}), conn)]
         events = [json.loads(b.split("\n")[1][6:]) for b in blocks if b.startswith("event: search")]
         self.assertEqual([e["status"] for e in events], ["start", "done"])
         done = json.loads(blocks[-1].split("\n")[1][6:])
@@ -903,8 +941,11 @@ class RenderTests(unittest.IsolatedAsyncioTestCase):
         self.assertNotIn("residential split air conditioner with the side panel removed", done["prompt_used"])      # card text not used
         self.assertEqual(calls[0]["tools"], [{"type": "web_search"}]); self.assertIn("Electronic Expansion Valve", calls[0]["input"])
         self.assertEqual(calls[0]["tool_choice"], "required")   # round 1: two cards were answered without any search
-        self.assertEqual(len(calls), 1)                                                                          # second render: cached
+        self.assertEqual(searches_after_two, 1)                                                                  # second render: cached
         self.assertEqual(json.loads(blocks2[-1].split("\n")[1][6:])["web_context"]["cached"], "memory")
+        self.assertEqual(len(calls), 2); self.assertIn("40 mm longer", calls[1]["input"])
+        self.assertIsNone(json.loads(blocks5[-1].split("\n")[1][6:])["web_context"]["cached"])
+        self.assertIn("Do not restate the part's own dimensions", calls[0]["instructions"])
         # a failed search: reported, the render still runs with the card's own scene
         with patch.dict(app._web_contexts, clear=True), patch.object(app, "preset_web_context", return_value=None), \
                 patch.object(app.ModelConnection, "client", AsyncMock(side_effect=RuntimeError("blocked"))), patch.object(app, "AOAI_IMAGE_DEPLOYMENT", "img"):
@@ -940,7 +981,7 @@ class RenderTests(unittest.IsolatedAsyncioTestCase):
         self.assertIn("dell.com", tools["nb_chassis_mold"]["filters"]["blocked_domains"])
         self.assertFalse(set(tools["nb_chassis_mold"]["filters"]["blocked_domains"])
                          & set(app.scenario_card("nb_thermal")["web_search"].get("allowed_domains", [])))
-        self.assertIn("where such a mould works in production", calls[3]["input"])
+        self.assertIn("where such tooling works in production", calls[3]["input"])
         self.assertEqual(tools["exv"], {"type": "web_search"})
         self.assertTrue(all(c["tool_choice"] == "required" for c in calls))
         self.assertFalse(any("web_search" in s for s in app.public_scenarios()))
@@ -949,8 +990,11 @@ class RenderTests(unittest.IsolatedAsyncioTestCase):
         with tempfile.TemporaryDirectory() as tmp, patch.object(app, "RENDER_CACHE_DIR", Path(tmp)):
             d = Path(tmp) / "exv"; d.mkdir()
             (d / "render.png").write_bytes(b"\x89PNG"); (d / "meta.json").write_text("{}", encoding="utf-8")
-            (d / "render_installed.json").write_text(json.dumps({"web_context": {"text": "reviewed scene", "sources": []}}), encoding="utf-8")
+            (d / "render_installed.json").write_text(json.dumps({"summary_sent": "brass valve, 6 ports", "web_context": {"text": "reviewed scene", "sources": []}}),
+                                                     encoding="utf-8")
             self.assertEqual(app.preset_web_context("exv"), {"text": "reviewed scene", "sources": [], "cached": "preset"})
+            self.assertEqual(app.preset_web_context("exv", " brass valve,  6 ports"), {"text": "reviewed scene", "sources": [], "cached": "preset"})
+            self.assertIsNone(app.preset_web_context("exv", "brass valve, 8 ports"))   # 2026-12-14: an edited model is not the preset
             self.assertIsNone(app.preset_web_context("mchx"))
         self.assertEqual(app.clean_web_text("A valve ([s](https://x.y/z)) sits [here](https://a.b) https://c.d end."), "A valve sits here end.")
 

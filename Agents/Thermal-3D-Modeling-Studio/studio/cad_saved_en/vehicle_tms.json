@@ -1,0 +1,3 @@
+{
+ "summary": "The component dimensions, layout and parameters for four operating conditions are retained from the visualization model. Only the refrigerant piping is rebuilt. Straight tubes and tangent circular elbows use closed annular sections. Tees use locally enlarged main tubes and through-branch bores of a different diameter to avoid degenerate edges at equal-diameter cylinder intersections. All other solids, thermal calculations and existing simplifications remain unchanged."
+}

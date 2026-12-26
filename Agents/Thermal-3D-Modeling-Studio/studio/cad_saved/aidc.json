@@ -1,0 +1,45 @@
+{
+ "prompt": "为 1200 W 的 GPU 设计一块单相液冷冷板：基板 110×90 mm，基板厚 3 mm，上方为 0.3 mm 宽、3 mm 高、间距 0.6 mm 的微通道翅片区（可用 InstancedMesh 简化为 60 片以内的等效翅片并说明等效关系），上盖厚 2 mm，进出口 φ8 mm 位于短边两端。基板材料对比铜、铝、金刚石-铜复合（导热系数分别取 400、200、700 W/m·K），请给出 3D 模型并估算三种材料的质量、基板热阻（近似一维导热）和成本差异。",
+ "summary": "沿用可视模型尺寸，实建84片铜翅片、双集流腔及φ8贯通接头，安装孔调整为φ4.5，螺纹简化为光杆。仅切换基板材料，按全底面一维导热估算，1200瓦负荷下金刚石铜较铜降低温差约0.39开尔文，原料费约为铜的28倍。",
+ "model": "gpt-6.3-astra",
+ "actual_model": "gpt-6.3-astra-2026-12-11",
+ "reasoning_effort": "xhigh",
+ "effort_lowered_from": null,
+ "attempts": 1,
+ "latency_s": 260.4,
+ "created_at": "2026-12-24T13:48:50+00:00",
+ "model_calls": [
+  {
+   "reasoning_effort": "xhigh",
+   "usage": {
+    "completion_tokens": 13658,
+    "prompt_tokens": 5036,
+    "total_tokens": 18694,
+    "completion_tokens_details": {
+     "accepted_prediction_tokens": 0,
+     "audio_tokens": 0,
+     "reasoning_tokens": 8791,
+     "rejected_prediction_tokens": 0,
+     "text_tokens": null
+    },
+    "prompt_tokens_details": {
+     "audio_tokens": 0,
+     "cache_write_tokens": 5033,
+     "cached_tokens": 0,
+     "image_tokens": null,
+     "text_tokens": null
+    },
+    "latency_checkpoint": {
+     "engine_tbt_ms": 18,
+     "engine_ttft_ms": 831,
+     "engine_ttlt_ms": 243666,
+     "pre_inference_ms": 125,
+     "service_tbt_ms": 18,
+     "service_ttft_ms": 1559,
+     "service_ttlt_ms": 244361,
+     "user_visible_ttft_ms": 1434
+    }
+   }
+  }
+ ]
+}

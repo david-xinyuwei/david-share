@@ -1,0 +1,45 @@
+{
+ "prompt": "为一台 14 英寸轻薄本设计双风扇散热模组（系统级装配，不是单个零件）：机身内部可用空间 300 × 200 mm、整机厚 15.9 mm、散热模组高度上限 9 mm。热源：CPU 45 W（封装 40 × 30 mm）、独显 GPU 60 W（封装 29 × 29 mm）。方案：一块 0.6 mm 厚铜均热板（130 × 85 mm）同时覆盖 CPU 与 GPU；两根 φ6 压扁至 2.0 mm 的烧结铜热管把热量导到左右两组翅片；翅片组各 60 × 10 × 9 mm，铜翅片厚 0.10 mm、间距 0.35 mm；两台 φ48 mm 离心风扇（厚 7 mm，出风口对着翅片）；CPU 用液态金属界面材料、GPU 用导热膏；石墨片覆盖 D 壳内表面。进风从 D 壳底部格栅，出风从转轴侧。请实现三个模式并可切换：安静（风扇 2800 rpm）、均衡（4200 rpm）、性能（5600 rpm，CPU + GPU 同时满载 105 W）；做气流粒子动画（进风 → 翅片 → 出风）、编号部件热点、分阶段讲解（芯片导热 → 均热板 / 热管扩散 → 翅片对流 → 风扇排出），并计算每个模式的风量、翅片换热面积、热阻链（TIM → 均热板 → 热管 → 翅片 → 空气）、CPU 预估结温、噪声估算与模组质量。",
+ "summary": "按可视化尺寸建立双芯片、空腔铜均热板、双弯扁热管、全数铜翅片及双离心风轮，保留底进后排气路。简化烧结微孔与螺纹；三档采用集总热阻估算，静态实体另附粒子轨迹、编号热点及分阶段讲解数据。",
+ "model": "gpt-6.3-astra",
+ "actual_model": "gpt-6.3-astra-2026-12-11",
+ "reasoning_effort": "xhigh",
+ "effort_lowered_from": null,
+ "attempts": 1,
+ "latency_s": 533.4,
+ "created_at": "2026-12-24T13:57:09+00:00",
+ "model_calls": [
+  {
+   "reasoning_effort": "xhigh",
+   "usage": {
+    "completion_tokens": 23700,
+    "prompt_tokens": 5382,
+    "total_tokens": 29082,
+    "completion_tokens_details": {
+     "accepted_prediction_tokens": 0,
+     "audio_tokens": 0,
+     "reasoning_tokens": 12411,
+     "rejected_prediction_tokens": 0,
+     "text_tokens": null
+    },
+    "prompt_tokens_details": {
+     "audio_tokens": 0,
+     "cache_write_tokens": 943,
+     "cached_tokens": 4436,
+     "image_tokens": null,
+     "text_tokens": null
+    },
+    "latency_checkpoint": {
+     "engine_tbt_ms": 21,
+     "engine_ttft_ms": 625,
+     "engine_ttlt_ms": 500435,
+     "pre_inference_ms": 115,
+     "service_tbt_ms": 21,
+     "service_ttft_ms": 813,
+     "service_ttlt_ms": 500612,
+     "user_visible_ttft_ms": 698
+    }
+   }
+  }
+ ]
+}

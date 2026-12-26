@@ -10,19 +10,22 @@ param location string = resourceGroup().location
 @maxLength(12)
 param namePrefix string = 'thermal'
 
-@description('Deployment type of gpt-6-astra: GlobalStandard or DataZoneStandard (up.ps1 picks the one with free quota).')
+@description('Text model: deployment name and model name.')
+param gptModel string = 'gpt-6.3-astra'
+
+@description('Deployment type of the text model: GlobalStandard or DataZoneStandard (up.ps1 picks the one with free quota).')
 @allowed([
   'GlobalStandard'
   'DataZoneStandard'
 ])
 param gpt6Sku string = 'GlobalStandard'
 
-@description('gpt-6-astra capacity in thousands of tokens per minute.')
+@description('Text model capacity in thousands of tokens per minute.')
 @minValue(1)
 param gpt6Capacity int = 100
 
-@description('gpt-6-astra model version.')
-param gpt6ModelVersion string = '2026-09-03'
+@description('Text model version.')
+param gptModelVersion string = '2026-12-11'
 
 @description('Deploy an image model for Tracks C and D (photoreal render, concept image).')
 param deployImageModel bool = true
@@ -87,7 +90,7 @@ resource ai 'Microsoft.CognitiveServices/accounts@2024-10-01' = {
 
 resource gpt6 'Microsoft.CognitiveServices/accounts/deployments@2024-10-01' = {
   parent: ai
-  name: 'gpt-6-astra'
+  name: gptModel
   sku: {
     name: gpt6Sku
     capacity: gpt6Capacity
@@ -95,8 +98,8 @@ resource gpt6 'Microsoft.CognitiveServices/accounts/deployments@2024-10-01' = {
   properties: {
     model: {
       format: 'OpenAI'
-      name: 'gpt-6-astra'
-      version: gpt6ModelVersion
+      name: gptModel
+      version: gptModelVersion
     }
     versionUpgradeOption: 'NoAutoUpgrade'
   }

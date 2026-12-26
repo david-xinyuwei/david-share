@@ -87,7 +87,7 @@ def main() -> int:
             try:
                 made = project.agents.create_version(
                     agent_name=a.agent, definition=definition,
-                    description="Thermal 3D Modeling Studio: GPT-6 writes three.js and CadQuery, OpenCascade builds the STEP")
+                    description="Thermal 3D Modeling Studio: GPT-6.3 Astra writes three.js and CadQuery, OpenCascade builds the STEP")
                 break
             except HttpResponseError as e:
                 if e.status_code in (401, 403) and time.time() - t0 < 600:

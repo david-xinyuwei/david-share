@@ -72,6 +72,14 @@
       phase_connecting: '正在向 Azure 发起实时请求；当前画面若有模型，仍是上一版。',
       phase_streaming: 'GPT-6 正在输出模型代码；完整代码返回后才替换画面。',
       phase_complete: '本次实时调用完成。代码生成与浏览器渲染状态分别显示。',
+    sc_checking: '自检：正在检查画面，有问题会自动修改', sc_fixing: '自检发现问题，正在自动修改，不用操作',
+    sc_ok: '自检通过：画面里没有发现明显问题。', sc_fixed: '已按自检结果改好，再次检查通过。',
+    sc_found: (list) => `自检发现 ${list.length} 处问题，正在自动修改，不用操作：\n${list.map((p) => `· ${p}`).join('\n')}`,
+    sc_left: (list) => `自动修改后还有 ${list.length} 处没有解决，可以直接在输入框里提出来：\n${list.map((p) => `· ${p}`).join('\n')}`,
+    sc_skipped: '这次没能完成自检，请看一眼画面是否正常。', sc_stopped: '已停止自检，保留当前版本。',
+    sc_fix_failed: '自动修改没有完成，保留上一版：',
+    sc_no_scene: (why) => `画面没有渲染出来${why ? `：${why}` : ''}`,
+    sc_repair: (list) => `自检发现下面的问题（请只修正这些问题，其他部分保持不变，按同样契约完整重新输出）：\n${list.map((p) => `- ${p}`).join('\n')}`,
       no_fallback: '本次请求失败，未用缓存冒充新结果；已保留输入，可重试。',
       source_time: '生成时间', historical_latency: '历史生成耗时', current_latency: '本次生成耗时', trace_id: '请求 ID',
       estimate_note: '以下为模型生成的概念设计估算，未经 CAD/CAE 校核；GLB 是可视化网格，不是 STEP 工程实体（工程实体请用「生成 STEP」走 CadQuery 轨）。',
@@ -84,12 +92,15 @@
       cad_metrics_note: '体积 / 质量 / 包络 / 表面积由 OCCT 从 B-rep 实体直接计算，可与轨 A 的估算值对照。',
       cad_progress_title: 'GPT-6 正在编写 CadQuery 脚本并由 OCCT 内核执行…',
       cad_ph_model: (n, max, e) => `第 ${n}/${max} 次 · GPT-6 编写 CadQuery 脚本${e ? `（推理强度 ${e}）` : ''}`, cad_ph_occt: (n, max, lines) => `第 ${n}/${max} 次 · 服务器执行脚本（${lines} 行）→ 导出 STEP/STL`,
-      cad_ph_failed: (n) => `第 ${n} 次失败，已把错误回传 GPT-6 修正：`, cad_started: '已连接服务器，任务 ID ',
+      cad_ph_check: (n, max) => `第 ${n}/${max} 次 · 自检实体：部件是否有效、有没有悬空、和要求是否一致`, cad_ph_faults: (n) => `第 ${n} 次自检发现问题，已自动交给模型修改：`,
+    cad_self: (s) => (!s.checked ? '这次没能完成实体自检，请看一眼结果。' : s.problems.length ? `自检后还有 ${s.problems.length} 处没有解决：\n${s.problems.map((p) => `· ${p}`).join('\n')}` : s.repaired.length ? `自检发现问题后已自动改好（改了 ${s.repaired.length} 次），再次检查通过。` : '实体自检通过。'),
+    cad_hb_check: (s) => `正在自检实体…（已用 ${Math.round(s)} s）`,
+    cad_ph_failed: (n) => `第 ${n} 次失败，已把错误回传 GPT-6 修正：`, cad_started: '已连接服务器，任务 ID ',
       cad_done: (r) => `STEP 已生成：${r.attempts} 次尝试 · ${r.latency_s}s · OCCT ${r.raw.elapsed_s}s · STEP ${(r.raw.step_bytes / 1024).toFixed(0)} KB`,
       cad_badge_ok: 'STEP 实体已生成', cad_badge_fail: 'STEP 生成失败', cad_badge_stale: 'STEP 对应上一版模型', cad_err: 'STEP 生成失败：', cad_unavailable: '服务器未安装 CadQuery，暂不可生成 STEP。',
       cad_run_info: (r) => `${r.model} · ${r.attempts} 次尝试 · 总耗时 ${r.latency_s}s · OCCT ${r.raw.elapsed_s}s · STEP ${(r.raw.step_bytes / 1024).toFixed(0)} KB · ${r.created_at}`,
       cad_msg: (r) => `【轨 B · STEP 实体】${r.summary}`, cad_no_result: '请先生成或载入一个 3D 模型。',
-      cad_badge_cached: 'STEP 实体 · 预生成示例', cad_run_info_cached: (r) => `预生成 · CadQuery 参考脚本（本次未调用 GPT-6）· OCCT ${r.raw.elapsed_s}s · STEP ${(r.raw.step_bytes / 1024).toFixed(0)} KB · ${r.created_at}`,
+      cad_badge_cached: 'STEP 实体 · 预生成示例', cad_run_info_cached: (r) => `预生成 · ${r.actual_model ? `${modelName(r.actual_model)} 生成 · 推理强度 ${t(`effort_${r.reasoning_effort}`)} · 第 ${r.attempts} 次成功 · 用时 ${Math.round(r.latency_s)}s` : 'CadQuery 参考脚本'}（本次未调用模型）· OCCT ${r.raw.elapsed_s}s · STEP ${(r.raw.step_bytes / 1024).toFixed(0)} KB · ${r.created_at}`,
       cad_cached_msg: (r) => `【轨 B · 预生成 STEP 实体】${r.summary}`, cad_cache_error: '预生成 STEP 实体载入失败：',
       cad_preview_fail: 'STL 预览加载失败：',
       cad_hb_model: (s) => `GPT-6 仍在编写脚本…（服务器已等待 ${Math.round(s)} s，连接正常）`, cad_hb_occt: (s) => `OCCT 仍在执行脚本…（已运行 ${Math.round(s)} s）`,
@@ -107,8 +118,8 @@
       theme: '切换主题', logout: '退出', remove_image: '移除', upload_title: '上传图纸 / 照片',
       cache_fallback_en: '该场景暂无当前界面语言的已保存示例，显示的是另一语言的示例；点击“实时调用 GPT-6”可生成当前语言的结果。',
       effort_label: '推理强度', effort_low: '低', effort_medium: '中', effort_high: '高', effort_xhigh: '极高',
-      effort_title: 'GPT-6 的 reasoning_effort，只列出模型部署接受的取值。低：最快，演示默认，整段约 2.5–3 分钟；中：约 6 分钟；高 / 极高：几何更严谨但可能 10 分钟以上，仅在离线预生成时使用。选择随每次实时调用与 STEP 生成一起发送；部署不接受的取值会换成最接近的可用值，结果来源栏会显示实际生效值。',
-      effort_eta: { low: '约 2.5–3 分钟', medium: '约 6 分钟', high: '8–15 分钟', xhigh: '15 分钟以上' },
+      effort_title: 'GPT-6 的 reasoning_effort，只列出模型部署接受的取值。一页 3D 模型：低（演示默认）约 1–2 分钟，中约 2 分钟，高 3–4 分钟，极高 4–7 分钟，几何更严谨，预生成示例用的是极高；STEP 在极高时多数要 4–10 分钟。选择随每次实时调用与 STEP 生成一起发送；部署不接受的取值会换成最接近的可用值，结果来源栏会显示实际生效值。',
+      effort_eta: { low: '1–2 分钟', medium: '2 分钟', high: '3–4 分钟', xhigh: '4–7 分钟' },   // gpt-6.3-astra, one page, 24–26 December 2026
       effort_tag: (e) => `推理强度 ${e}`, effort_default: '（服务器默认）',
       sys_stages: '运行阶段', sys_parts: '部件索引 · 点击定位', sys_overview: '全局视角', sys_collapse: '收起', sys_expand: '展开',
       conn_title: '模型连接：登录后自动使用服务器固定连接', conn_heading: '模型连接',
@@ -209,6 +220,14 @@
       phase_connecting: 'Starting a live Azure request. Any model still visible is the previous version.',
       phase_streaming: 'GPT-6 is writing scene code. The view changes only after the complete code arrives.',
       phase_complete: 'Live call complete. Code generation and browser rendering have separate statuses.',
+    sc_checking: 'Self-check: looking at the scene; faults are repaired automatically', sc_fixing: 'The self-check found a fault and is repairing it; nothing to do',
+    sc_ok: 'Self-check passed: no clear fault in the scene.', sc_fixed: 'Repaired after the self-check; the second look found nothing.',
+    sc_found: (list) => `The self-check found ${list.length} fault(s) and is repairing them; nothing to do:\n${list.map((p) => `· ${p}`).join('\n')}`,
+    sc_left: (list) => `${list.length} fault(s) left after the automatic repair; ask for the change in the input box:\n${list.map((p) => `· ${p}`).join('\n')}`,
+    sc_skipped: 'The self-check could not be completed; please look at the scene yourself.', sc_stopped: 'Self-check stopped; the current version is kept.',
+    sc_fix_failed: 'The automatic repair did not finish; the previous version is kept: ',
+    sc_no_scene: (why) => `The scene was not drawn${why ? `: ${why}` : ''}`,
+    sc_repair: (list) => `The self-check found the faults below. Fix them, keep everything else, and output the complete answer again under the same contract:\n${list.map((p) => `- ${p}`).join('\n')}`,
       no_fallback: 'Request failed. No cached result substituted; your input is preserved for retry.',
       source_time: 'Generated at', historical_latency: 'Original generation time', current_latency: 'This generation time', trace_id: 'Request ID',
       estimate_note: 'Concept estimates generated by the model, not validated by CAD/CAE. GLB is a visualization mesh, not a STEP engineering solid (use “Generate STEP” for the CadQuery solid).',
@@ -221,12 +240,15 @@
       cad_metrics_note: 'Volume / mass / bounding box / surface area are computed by OCCT from the B-rep solid — compare with the Track A estimates.',
       cad_progress_title: 'GPT-6 is writing the CadQuery script; the OCCT kernel executes it…',
       cad_ph_model: (n, max, e) => `Attempt ${n}/${max} · GPT-6 writing CadQuery script${e ? ` (reasoning effort ${e})` : ''}`, cad_ph_occt: (n, max, lines) => `Attempt ${n}/${max} · server running script (${lines} lines) → STEP/STL export`,
-      cad_ph_failed: (n) => `Attempt ${n} failed; error fed back to GPT-6 for repair:`, cad_started: 'Connected, job ID ',
+      cad_ph_check: (n, max) => `Attempt ${n}/${max} · self-check of the solid: valid bodies, nothing loose, matches the request`, cad_ph_faults: (n) => `Self-check of attempt ${n} found faults; sent to the model for repair:`,
+    cad_self: (s) => (!s.checked ? 'The self-check of the solid could not be completed; please look at the result.' : s.problems.length ? `${s.problems.length} fault(s) left after the self-check:\n${s.problems.map((p) => `· ${p}`).join('\n')}` : s.repaired.length ? `The self-check found faults, repaired them (${s.repaired.length} round(s)) and now passes.` : 'Self-check of the solid passed.'),
+    cad_hb_check: (s) => `Checking the solid… (${Math.round(s)} s elapsed)`,
+    cad_ph_failed: (n) => `Attempt ${n} failed; error fed back to GPT-6 for repair:`, cad_started: 'Connected, job ID ',
       cad_done: (r) => `STEP ready: ${r.attempts} attempt(s) · ${r.latency_s}s · OCCT ${r.raw.elapsed_s}s · STEP ${(r.raw.step_bytes / 1024).toFixed(0)} KB`,
       cad_badge_ok: 'STEP solid generated', cad_badge_fail: 'STEP generation failed', cad_badge_stale: 'STEP is from the previous model', cad_err: 'STEP generation failed: ', cad_unavailable: 'CadQuery is not installed on the server; STEP generation unavailable.',
       cad_run_info: (r) => `${r.model} · ${r.attempts} attempt(s) · total ${r.latency_s}s · OCCT ${r.raw.elapsed_s}s · STEP ${(r.raw.step_bytes / 1024).toFixed(0)} KB · ${r.created_at}`,
       cad_msg: (r) => `[Track B · STEP solid] ${r.summary}`, cad_no_result: 'Generate or load a 3D model first.',
-      cad_badge_cached: 'STEP solid · pre-generated example', cad_run_info_cached: (r) => `Pre-generated · CadQuery reference script (no GPT-6 call this time) · OCCT ${r.raw.elapsed_s}s · STEP ${(r.raw.step_bytes / 1024).toFixed(0)} KB · ${r.created_at}`,
+      cad_badge_cached: 'STEP solid · pre-generated example', cad_run_info_cached: (r) => `Pre-generated · ${r.actual_model ? `made by ${modelName(r.actual_model)} · reasoning ${t(`effort_${r.reasoning_effort}`)} · succeeded on attempt ${r.attempts} · ${Math.round(r.latency_s)}s` : 'CadQuery reference script'} (no model call this time) · OCCT ${r.raw.elapsed_s}s · STEP ${(r.raw.step_bytes / 1024).toFixed(0)} KB · ${r.created_at}`,
       cad_cached_msg: (r) => `[Track B · pre-generated STEP solid] ${r.summary}`, cad_cache_error: 'Pre-generated STEP solid failed to load: ',
       cad_preview_fail: 'STL preview failed to load: ',
       cad_hb_model: (s) => `GPT-6 is still writing the script… (server waiting ${Math.round(s)} s, connection alive)`, cad_hb_occt: (s) => `OCCT is still running the script… (${Math.round(s)} s elapsed)`,
@@ -244,8 +266,8 @@
       theme: 'Toggle theme', logout: 'Sign out', remove_image: 'Remove', upload_title: 'Upload a drawing / photo',
       cache_fallback_en: 'No English example saved for this scenario yet — showing the Chinese example. Click “Call GPT-6 live” for an English result.',
       effort_label: 'Reasoning', effort_low: 'Low', effort_medium: 'Medium', effort_high: 'High', effort_xhigh: 'Extra high',
-      effort_title: 'GPT-6 reasoning_effort; only the values the model deployment accepts are listed. Low: fastest (demo default), about 2.5–3 min in total; Medium: ~6 min; High / Extra high: more rigorous geometry but possibly 10+ min — meant for offline pre-generation. The choice is sent with every live call and STEP job; a value the deployment refuses is replaced by the nearest one it accepts, and the source bar shows the value actually applied.',
-      effort_eta: { low: '2.5–3 min', medium: '6 min', high: '8–15 min', xhigh: '15+ min' },
+      effort_title: 'GPT-6 reasoning_effort; only the values the model deployment accepts are listed. One 3D page takes 1–2 min at Low (demo default), about 2 min at Medium, 3–4 min at High and 4–7 min at Extra high, which gives more rigorous geometry and made the saved examples; a STEP at Extra high mostly takes 4–10 min. The choice is sent with every live call and STEP job; a value the deployment refuses is replaced by the nearest one it accepts, and the source bar shows the value actually applied.',
+      effort_eta: { low: '1–2 min', medium: '2 min', high: '3–4 min', xhigh: '4–7 min' },
       effort_tag: (e) => `reasoning ${e}`, effort_default: '(server default)',
       sys_stages: 'Operating stages', sys_parts: 'Component index · click to locate', sys_overview: 'Overview', sys_collapse: 'Collapse', sys_expand: 'Expand',
       conn_title: 'Model connection: automatic server-managed connection after sign-in', conn_heading: 'Model connection',
@@ -487,6 +509,8 @@
         const cleanup = () => { clearTimeout(timer); window.removeEventListener('message', onMsg); };
         const onMsg = (ev) => {
           if (ev.source !== frame.contentWindow || !ev.data) return;
+          // 2026-12-16: a superseded call still listening posted its own card's parts into the next card's frame (fan drawn PCB-green).
+          if (state.viewerVersion !== version) { cleanup(); reject(new Error('superseded')); return; }
           if (ev.data.type === 'brep-viewer-ready') frame.contentWindow.postMessage({ type: 'brep', buffer: state.brepBuffer.bytes.slice(0), parts: cad.parts || [], lang: state.lang,
             title: (state.scenario && (state.lang === 'en' && state.scenario.title_en ? state.scenario.title_en : state.scenario.title)) || 'model' }, '*');
           else if (ev.data.type === 'brep-ready') { cleanup(); resolve(ev.data); }
@@ -816,7 +840,7 @@
   const modelName = (deployment) => { const m = /^gpt-(\d+(?:\.\d+)?)/i.exec(deployment || ''); return m ? `GPT-${m[1]}` : 'GPT-6'; };
   const withModel = (s) => (typeof s !== 'string' ? s : s.replace(/GPT-6(?!\d|\.\d)/g, modelName(state.liveDeployment))
     .replace(/\{RESULT_MODEL\}/g, modelName((state.result && (state.result.actual_model || state.result.model)) || state.liveDeployment))
-    .replace(/\{EXAMPLES_MODEL\}/g, 'GPT-6'));
+    .replace(/\{EXAMPLES_MODEL\}/g, 'GPT-6.3'));
   const t = (k, ...a) => {
     const meta = state.industryMeta;
     if (meta && INDUSTRY_TEXT_KEYS.has(k)) {
@@ -1342,10 +1366,11 @@
       meta.textContent = `${secs.toFixed(1)} s · ${raw.length} ${t('chars')} · ${tailLines(raw)} · ${t('eta_hint', typicalLatency())}`;
       const p = estimateProgress(raw); fill.style.width = `${p}%`; bar.setAttribute('aria-valuenow', String(Math.round(p)));
       fill.classList.toggle('pulse', !raw);
-      stageEl.textContent = t(currentStage(raw));
+      stageEl.textContent = t(state.selfCheck === 'checking' ? 'sc_checking' : currentStage(raw));
     };
     const tick = setInterval(updateMeta, 200);
-    let history = null;
+    let history = null, finished = false;
+    state.selfCheck = state.me && state.me.self_check ? 'waiting' : null;
     try {
       const iterateExample = state.result && state.resultIsCache && !state.history.length && s && !isScenarioPrompt(s, prompt) && !state.image;
       if (s && s.requires_image && !state.image && !state.history.length && !iterateExample) {
@@ -1361,7 +1386,9 @@
       const refImage = state.image || (iterateExample || state.history.length ? state.refImage : null);
       addMessage('user', prompt + imageNote, state.image ? { imageThumb: state.image } : null);
       const requestedEffort = state.effort;
-      const res = await fetch('/api/generate', { method: 'POST', headers: { 'Content-Type': 'application/json', ...connHeaders() }, body: JSON.stringify({ scenario_id: s ? s.id : null, messages: history, lang: state.lang, reasoning_effort: requestedEffort || undefined }), signal: abort.signal });
+      const round = async (messages) => {
+      raw = ''; state.requestId = null; streamOut.textContent = '';
+      const res = await fetch('/api/generate', { method: 'POST', headers: { 'Content-Type': 'application/json', ...connHeaders() }, body: JSON.stringify({ scenario_id: s ? s.id : null, messages, lang: state.lang, reasoning_effort: requestedEffort || undefined }), signal: abort.signal });
       if (res.status === 401) { showAuth(); throw new Error('unauthorized'); }
       if (!res.ok) throw await httpError(res);
       const reader = res.body.getReader(); const dec = new TextDecoder(); let buf = ''; let done = null; let lastTailUpdate = 0; let early = null; let liveModel = ''; let liveStart = {};
@@ -1401,8 +1428,12 @@
       if (done.source !== 'live' || !state.requestId || done.request_id !== state.requestId) throw new Error('Live response provenance mismatch');
       streamOut.textContent = done.raw || raw;
       if (!done.ok) throw new Error(state.lang === 'zh' ? '模型未返回有效的 HTML 模型，请重试或调整描述。' : 'The model did not return a valid HTML scene. Please retry.');
+      state.previewing = false;
+      return { done, early };
+      };
+      const { done, early } = await round(history);
       state.history = [...history, { role: 'assistant', content: done.raw }];
-      state.generationPhase = 'phase_complete'; state.previewing = false;
+      state.generationPhase = 'phase_complete';
       // If the early render is already on stage with identical HTML, keep the iframe (no flash).
       // Record the version first so the metrics table can show the change versus the previous version.
       recordTurn(done, false, prompt, refImage);
@@ -1414,7 +1445,10 @@
       addUsage(done.usage); renderSessionStats();
       $('prompt').value = ''; state.image = null; state.imageKind = null;
       $('imagePreview').classList.add('hidden'); $('imageInput').value = '';
+      finished = true;   // a complete result exists: nothing below may take it away
+      if (state.selfCheck) await selfCheck(done, history, refImage, round, abort.signal);
     } catch (err) {
+      if (finished) { console.error(err); return; }
       // An early preview is not a confirmed result (no metrics, no END sentinel): whether the request was
       // cancelled or failed, take it down rather than leave a half-labelled scene on stage.
       const dropPreview = () => {
@@ -1430,8 +1464,83 @@
         addMessage('assistant', t('err_prefix') + err.message, { error: true });
         dropPreview();
       }
-    } finally { clearInterval(tick); state.abort = null; $('progress').classList.remove('progress-mini'); setGenerating(false); }
+    } finally { clearInterval(tick); state.abort = null; state.selfCheck = null; $('progress').classList.remove('progress-mini'); setGenerating(false); }
   });
+
+  // ---------------------------------------------------------------- self-check: the page looks at its own result before the customer does
+  // A scene that does not draw, or a clear fault in the picture, goes back to the model as the next message, at most REPAIRS times.
+  // Every version is looked at; the visitor ends up with the one that has the fewest faults.
+  const REPAIRS = 2;
+  const pause = (ms, signal) => new Promise((resolve, reject) => {
+    if (signal.aborted) { reject(new DOMException('aborted', 'AbortError')); return; }
+    const stop = () => { clearTimeout(id); reject(new DOMException('aborted', 'AbortError')); };
+    const id = setTimeout(() => { signal.removeEventListener('abort', stop); resolve(); }, ms);
+    signal.addEventListener('abort', stop, { once: true });
+  });
+  const smallJpeg = (url, width) => new Promise((resolve, reject) => {
+    const img = new Image();
+    img.onload = () => {
+      const k = Math.min(1, width / img.naturalWidth), c = document.createElement('canvas');
+      c.width = Math.round(img.naturalWidth * k); c.height = Math.round(img.naturalHeight * k);
+      const g = c.getContext('2d'); g.fillStyle = '#fff'; g.fillRect(0, 0, c.width, c.height); g.drawImage(img, 0, 0, c.width, c.height);
+      resolve(c.toDataURL('image/jpeg', 0.88));
+    };
+    img.onerror = () => reject(new Error('unreadable snapshot'));
+    img.src = url;
+  });
+  async function lookAtScene(result, history, signal) {
+    while (state.renderState === 'loading') await pause(250, signal);
+    if (state.renderState === 'failed') return { checked: true, score: 100, problems: [t('sc_no_scene', state.renderError)] };
+    const look = async () => {
+      const image = await smallJpeg((await askViewer('export-png')).url, 1280);
+      const request = history.filter((m) => m.role === 'user' && m.content).map((m) => m.content).join('\n---\n').slice(-6000);
+      const res = await fetch('/api/selfcheck', { method: 'POST', headers: { 'Content-Type': 'application/json', ...connHeaders() }, body: JSON.stringify({ request, summary: (result.summary || '').slice(0, 4000), controls: state.sceneControls, labels: state.sceneLabels, image, lang: state.lang }), signal });
+      if (!res.ok) throw await httpError(res);
+      return res.json();
+    };
+    try {
+      await pause(document.visibilityState === 'hidden' ? 15000 : 1500, signal);   // textures and the opening move; timers of a background tab run once a second
+      let seen = await look();
+      if (seen.problems.length) { await pause(4000, signal); seen = await look(); }   // a picture taken too early must not start a repair
+      return { ...seen, score: seen.problems.length };
+    } catch (err) {
+      if (err.name === 'AbortError') throw err;
+      console.warn('self-check not made:', err.message);
+      return { checked: false, score: 0, problems: [] };
+    }
+  }
+  async function selfCheck(first, history, refImage, round, signal) {
+    const input = history[history.length - 1];
+    let current = first, best = null;
+    const show = (result, sameFrame) => {
+      state.history = [...history, { role: 'assistant', content: result.raw }];
+      Object.assign(state.turns[state.turnIndex], { result, history: state.history.slice(), suggestions: result.suggestions || [] });
+      showResult(result, false, refImage, { reuseViewer: sameFrame });
+      if (result.suggestions && result.suggestions.length) renderChips(result.suggestions);
+      renderVersions();
+    };
+    try {
+      for (let n = 0; ; n++) {
+        state.selfCheck = 'checking'; state.generationPhase = 'sc_checking'; updateExperience();
+        const seen = await lookAtScene(current, history, signal);
+        if (!best || !seen.checked || seen.score <= best.score) best = { result: current, ...seen };
+        if (!seen.checked) { addMessage('assistant', t('sc_skipped')); break; }
+        if (!seen.problems.length) { addMessage('assistant', t(n ? 'sc_fixed' : 'sc_ok')); break; }
+        if (n === REPAIRS) { addMessage('assistant', t('sc_left', best.problems)); break; }
+        addMessage('assistant', t('sc_found', seen.problems));
+        state.selfCheck = 'fixing'; state.generationPhase = 'sc_fixing'; updateExperience();
+        const { done, early } = await round([...history, { role: 'assistant', content: current.raw }, { role: 'user', content: t('sc_repair', seen.problems), image: input.image }]);
+        current = done; addUsage(done.usage); renderSessionStats();
+        show(done, early === done.html);
+      }
+    } catch (err) {
+      addMessage('assistant', err.name === 'AbortError' ? t('sc_stopped') : t('sc_fix_failed') + err.message, err.name === 'AbortError' ? null : { error: true });
+      if (!best) best = { result: current };
+      state.previewing = false;
+    }
+    if (state.result !== best.result) show(best.result, false);
+    state.generationPhase = 'phase_complete';
+  }
   $('cancelBtn').addEventListener('click', () => { if (state.abort) state.abort.abort(); });
   $('prompt').addEventListener('keydown', (e) => { if ((e.ctrlKey || e.metaKey) && e.key === 'Enter' && !state.generating) { e.preventDefault(); $('composer').requestSubmit(); } });
 
@@ -1452,7 +1561,7 @@
 
   // ---------------------------------------------------------------- result rendering
   function withHelper(html) {
-    const bridge = `<script src="${location.origin}/static/viewer-bridge.js?rev=25" data-render-id="${state.viewerVersion}"></script>`;
+    const bridge = `<script src="${location.origin}/static/viewer-bridge.js?rev=27" data-render-id="${state.viewerVersion}"></script>`;
     // Load before the generated modules so syntax, import and WebGL errors are observable.
     return /<head(?:\s[^>]*)?>/i.test(html) ? html.replace(/<head([^>]*)>/i, `<head$1>${bridge}`) : bridge + html;
   }
@@ -1489,8 +1598,8 @@
           if (state.viewerVersion !== version || state.renderState !== 'loading') return;
           const paneHidden = !$('pane-view').classList.contains('active') || document.visibilityState === 'hidden';
           if (paneHidden) { armRenderTimer(); return; }
-          state.renderState = 'failed';
-          addMessage('assistant', t('render_error') + 'Viewer readiness timed out', { error: true });
+          state.renderState = 'failed'; state.renderError = 'Viewer readiness timed out';
+          if (!state.selfCheck) addMessage('assistant', t('render_error') + state.renderError, { error: true });
           updateExperience(); updateControls();
         }, 35000);
       };
@@ -1665,7 +1774,8 @@
       state.renderState = d.type === 'render-ready' ? 'ready' : 'failed';
       state.viewerCanExportGlb = d.type === 'render-ready' && d.canExportGlb === true;
       state.viewerCanInspect = d.type === 'render-ready' && d.canInspect === true;
-      if (d.type === 'render-error') addMessage('assistant', t('render_error') + d.message, { error: true });
+      state.renderError = d.type === 'render-error' ? d.message : ''; state.sceneControls = d.controls || []; state.sceneLabels = d.labels || '';
+      if (d.type === 'render-error') { if (!state.selfCheck) addMessage('assistant', t('render_error') + d.message, { error: true }); }   // the self-check repairs it instead
       else if (Array.isArray(d.metrics) && d.metrics.length && state.result) {
         // The B-rep viewer reports per-part OCCT masses: show them, but do not overwrite the concept result's own live metrics.
         if (state.geometry === 'concept') state.result.live_metrics = d.metrics;
@@ -1859,7 +1969,7 @@ parent.postMessage({ type: 'stl-viewer-ready', renderId: RID }, '*');
     // Server heartbeats (every ~15 s while GPT-6 / OCCT are silent) update one "still working" line instead of spamming the log.
     let waitLine = null;
     const noteHeartbeat = (d) => {
-      const text = `[${((performance.now() - t0) / 1000).toFixed(1)}s] ${t(d.phase === 'occt' ? 'cad_hb_occt' : 'cad_hb_model', d.t)}`;
+      const text = `[${((performance.now() - t0) / 1000).toFixed(1)}s] ${t(d.phase === 'occt' ? 'cad_hb_occt' : d.phase === 'check' ? 'cad_hb_check' : 'cad_hb_model', d.t)}`;
       if (waitLine && waitLine.parentNode) waitLine.textContent = text; else waitLine = logLine(text.replace(/^\[[^\]]*\]\s*/, ''));
       log.scrollTop = log.scrollHeight;
     };
@@ -1877,10 +1987,10 @@ parent.postMessage({ type: 'stl-viewer-ready', renderId: RID }, '*');
           const ev = parseSSE(block); if (!ev) continue;
           const d = ev.data;
           if (ev.event === 'start') { max = d.max_attempts || max; logLine(t('cad_started') + d.job_id); }
-          else if (ev.event === 'attempt') { waitLine = null; logLine(d.phase === 'model' ? t('cad_ph_model', d.n, max, d.reasoning_effort) : t('cad_ph_occt', d.n, max, d.code_lines)); }
+          else if (ev.event === 'attempt') { waitLine = null; logLine(d.phase === 'model' ? t('cad_ph_model', d.n, max, d.reasoning_effort) : d.phase === 'check' ? t('cad_ph_check', d.n, max) : t('cad_ph_occt', d.n, max, d.code_lines)); }
           else if (ev.event === 'heartbeat') noteHeartbeat(d);
           else if (ev.event === 'attempt_failed' && d.kind === 'budget') { waitLine = null; logLine(d.error, true); }
-          else if (ev.event === 'attempt_failed') { waitLine = null; logLine(t('cad_ph_failed', d.n), true); logLine((d.error || '').trim().split('\n').slice(-6).join('\n'), true); }
+          else if (ev.event === 'attempt_failed') { waitLine = null; logLine(t(d.kind === 'self_check' ? 'cad_ph_faults' : 'cad_ph_failed', d.n), true); logLine((d.error || '').trim().split('\n').slice(-6).join('\n'), true); }
           else if (ev.event === 'done') done = d;
           else if (ev.event === 'error') throw new Error(d.message);
         }
@@ -1892,6 +2002,7 @@ parent.postMessage({ type: 'stl-viewer-ready', renderId: RID }, '*');
       logLine(t('cad_done', done));
       renderCad(done); $('cadProgress').classList.add('hidden');
       addMessage('assistant', t('cad_msg', done), { latency_s: done.latency_s, model: done.model, created_at: done.created_at, usage: done.usage });
+      if (done.self_check && state.me && state.me.self_check) addMessage('assistant', t('cad_self', done.self_check));
       // (The "last generation" tile and its ETA hint describe 轨 A only — a STEP job must not overwrite them.)
       await previewStl(done).catch((e) => addMessage('assistant', t('cad_preview_fail') + e.message, { error: true }));
       // The solid is the higher-fidelity geometry: make it the main viewport (quad view / section / export all apply).

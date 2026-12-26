@@ -4,10 +4,10 @@ Standard library only: no Azure sign-in, no network, no CadQuery/FastAPI install
 
     python -m unittest discover -s tests -v
 
-They verify Python syntax across studio/, tools/ and tests/, the static CadQuery AST allow-list and
-reference script safety, Chinese/English reference script translation parity, the 15 scenarios and
-30 cached GPT-6 responses, the Bicep/PowerShell/three.js deployment configuration, and parity between
-the counts reported in README.md / README_CN.md / docs/TESTING*.md and the repository files.
+They verify Python syntax across studio/, tools/ and tests/, the static CadQuery AST allow-list on the saved and the
+reference scripts, Chinese/English script parity, the 20 scenarios with their 40 saved scenes and 40 saved CadQuery
+scripts, the Bicep/PowerShell/three.js deployment configuration, and parity between the counts reported in
+README.md / README_CN.md / docs/TESTING*.md and the repository files.
 """
 from __future__ import annotations
 
@@ -67,8 +67,8 @@ class PythonSyntaxAndAllowListTests(unittest.TestCase):
     def test_reference_cad_scripts_pass_static_allow_list(self):
         zh_scripts = sorted((STUDIO / "cad_examples").glob("*.py"))
         en_scripts = sorted((STUDIO / "cad_examples_en").glob("*.py"))
-        self.assertEqual(len(zh_scripts), 15)
-        self.assertEqual(len(en_scripts), 15)
+        self.assertEqual(len(zh_scripts), 16)
+        self.assertEqual(len(en_scripts), 16)
         for path in zh_scripts + en_scripts:
             with self.subTest(script=str(path.relative_to(ROOT))):
                 err = cad_runner.validate_code(path.read_text(encoding="utf-8"))
@@ -105,16 +105,16 @@ class PythonSyntaxAndAllowListTests(unittest.TestCase):
 
 
 class ScenarioAndCacheParityTests(unittest.TestCase):
-    def test_fifteen_scenarios_across_two_industry_groups(self):
-        self.assertEqual(len(scenarios.SCENARIOS), 15)
-        self.assertEqual(set(scenarios.INDUSTRIES.keys()), {"thermal", "notebook"})
+    def test_twenty_scenarios_across_three_industry_groups(self):
+        self.assertEqual(len(scenarios.SCENARIOS), 20)
+        self.assertEqual(set(scenarios.INDUSTRIES.keys()), {"thermal", "notebook", "general"})
         ids = [s["id"] for s in scenarios.SCENARIOS]
         self.assertEqual(len(ids), len(set(ids)))
 
-    def test_thirty_cached_responses_match_scenarios_and_schema(self):
+    def test_forty_saved_scenes_match_scenarios_and_schema(self):
         cache_dir = STUDIO / "cache"
         cache_files = sorted(cache_dir.glob("*.json"))
-        self.assertEqual(len(cache_files), 30)
+        self.assertEqual(len(cache_files), 40)
         ids = {s["id"] for s in scenarios.SCENARIOS}
         expected_names = {f"{sid}.json" for sid in ids} | {f"{sid}.en.json" for sid in ids}
         self.assertEqual({p.name for p in cache_files}, expected_names)
@@ -124,13 +124,32 @@ class ScenarioAndCacheParityTests(unittest.TestCase):
                 doc = json.loads(path.read_text(encoding="utf-8"))
                 self.assertTrue(required <= set(doc.keys()))
                 self.assertTrue(doc["ok"])
-                self.assertEqual(doc["model"], "gpt-6-astra")
+                self.assertEqual(doc["model"], "gpt-6.3-astra")
                 self.assertIn(doc["scenario_id"], ids)
+        # ... and the page names that model where it speaks of the saved examples
+        self.assertIn(r".replace(/\{EXAMPLES_MODEL\}/g, 'GPT-6.3')", (STUDIO / "static" / "app.js").read_text(encoding="utf-8"))
+
+    def test_every_scenario_has_the_script_the_model_wrote_in_both_languages(self):
+        ids = {s["id"] for s in scenarios.SCENARIOS}
+        for folder in ("cad_saved", "cad_saved_en"):
+            scripts = sorted((STUDIO / folder).glob("*.py"))
+            self.assertEqual({p.stem for p in scripts}, ids)
+            self.assertEqual({p.stem for p in (STUDIO / folder).glob("*.json")}, ids)
+            for path in scripts:
+                with self.subTest(script=str(path.relative_to(ROOT))):
+                    code, record = path.read_text(encoding="utf-8"), json.loads(path.with_suffix(".json").read_text(encoding="utf-8"))
+                    self.assertIsNone(cad_runner.validate_code(code))
+                    self.assertTrue(record["summary"])
+                    if folder.endswith("_en"):
+                        self.assertEqual(cad_i18n.fragments(code), [])
+                    else:
+                        self.assertEqual(record["actual_model"], "gpt-6.3-astra-2026-12-11")
 
     def test_reference_cad_script_ids_and_key_dimensions(self):
         ids = {s["id"] for s in scenarios.SCENARIOS}
-        self.assertEqual({p.stem for p in (STUDIO / "cad_examples").glob("*.py")}, ids)
-        self.assertEqual({p.stem for p in (STUDIO / "cad_examples_en").glob("*.py")}, ids)
+        references = {p.stem for p in (STUDIO / "cad_examples").glob("*.py")}
+        self.assertLessEqual(references, ids)
+        self.assertEqual({p.stem for p in (STUDIO / "cad_examples_en").glob("*.py")}, references)
 
         coldplate_p = _read_dict_literal(STUDIO / "cad_examples" / "coldplate.py", "P")
         self.assertEqual(
@@ -151,8 +170,8 @@ class InfraAndConfigTests(unittest.TestCase):
         bicep = (INFRA / "main.bicep").read_text(encoding="utf-8")
         for needle in (
             "disableLocalAuth: true",
-            "name: 'gpt-6-astra'",
-            "param gpt6ModelVersion string = '2026-09-03'",
+            "param gptModel string = 'gpt-6.3-astra'",
+            "param gptModelVersion string = '2026-12-11'",
             "param imageModelName string = 'gpt-image-2.5-sunburst'",
             "param imageModelVersion string = '2026-09-08'",
             "5e0bd9bd-7b93-4f28-af87-19fc36ad61bd",
@@ -170,6 +189,8 @@ class InfraAndConfigTests(unittest.TestCase):
             "eed3b665-ab3a-47b6-8f48-c9382fb1dad6",  # Foundry Agent Consumer: the web front calls the agent
             "5e0bd9bd-7b93-4f28-af87-19fc36ad61bd",  # Cognitive Services OpenAI User: the agent calls the models
             "@secure()",
+            "param gptModel string = 'gpt-6.3-astra'",
+            "param gptModelVersion string = '2026-12-11'",
         ):
             self.assertIn(needle, hosted)
 
@@ -187,10 +208,14 @@ class InfraAndConfigTests(unittest.TestCase):
         self.assertIn("[int]$ImageCapacity = 2", up)
         self.assertIn("gpt-image-2.5-sunburst", up)
         self.assertIn("THERMAL_INSTALL=PASS", up)
+        for script in (up, (INFRA / "up-hosted.ps1").read_text(encoding="utf-8")):
+            self.assertIn("[string]$GptModel = 'gpt-6.3-astra'", script)
+            self.assertIn("[string]$GptModelVersion = '2026-12-11'", script)
 
     def test_env_example_and_pinned_constraints(self):
         env_example = (STUDIO / ".env.example").read_text(encoding="utf-8")
-        self.assertIn("AOAI_DEPLOYMENT=gpt-6-astra", env_example)
+        self.assertIn("AOAI_DEPLOYMENT=gpt-6.3-astra", env_example)
+        self.assertIn("SELF_CHECK=1", env_example)
         self.assertIn("AOAI_REASONING_EFFORT=low", env_example)
         self.assertIn("HOST_CONNECTION_FOR_ALL=1", env_example)
         constraints = (STUDIO / "deploy" / "constraints.txt").read_text(encoding="utf-8")
@@ -218,14 +243,14 @@ class StudioTestsAndDocsParityTests(unittest.TestCase):
                 for n in ast.walk(tree)
                 if isinstance(n, (ast.FunctionDef, ast.AsyncFunctionDef)) and n.name.startswith("test_")
             )
-        self.assertEqual(py_counts, {"test_cad.py": 24, "test_generation.py": 55, "test_proposal.py": 9})
-        self.assertEqual(sum(py_counts.values()), 88)
+        self.assertEqual(py_counts, {"test_cad.py": 33, "test_generation.py": 56, "test_proposal.py": 9})
+        self.assertEqual(sum(py_counts.values()), 98)
 
         cjs_counts = {}
         for path in sorted((STUDIO / "tests").glob("*.cjs")):
             cjs_counts[path.name] = len(re.findall(r"\btest\s*\(", path.read_text(encoding="utf-8")))
-        self.assertEqual(cjs_counts, {"test_connection.cjs": 17, "test_viewer_bridge.cjs": 22})
-        self.assertEqual(sum(cjs_counts.values()), 39)
+        self.assertEqual(cjs_counts, {"test_connection.cjs": 17, "test_viewer_bridge.cjs": 25})
+        self.assertEqual(sum(cjs_counts.values()), 42)
 
     def test_docs_twins_and_readme_backlinks(self):
         md_files = sorted(p.name for p in DOCS.glob("*.md"))
@@ -240,7 +265,7 @@ class StudioTestsAndDocsParityTests(unittest.TestCase):
     def test_readme_pair_reports_verified_project_counts(self):
         for name in ("README.md", "README_CN.md"):
             text = (ROOT / name).read_text(encoding="utf-8")
-            for num in ("15", "30", "20", "320", "180", "12", "88", "39"):
+            for num in ("20", "40", "16", "320", "180", "12", "98", "42"):
                 self.assertRegex(text, rf"(?<!\d){num}(?!\d)", f"{name} missing verified count {num}")
 
 

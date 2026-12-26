@@ -1,0 +1,3 @@
+{
+ "summary": "The 60 m U-shaped conveyor and 14 stations are modeled to the dimensions of the visualization model. They include robots, inspection equipment, individually modeled run-in rack cells, line-side storage and delivery vehicles. Changing parameters rebuilds the model for each of the three modes. Workpiece positions and stage indicators are frozen at a selected time. Equipment internals and robot joints are simplified. Mass values correspond to the illustrative solids. The engineering file contains no real-time animation."
+}

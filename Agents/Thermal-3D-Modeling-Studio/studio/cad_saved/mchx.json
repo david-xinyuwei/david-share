@@ -1,0 +1,45 @@
+{
+ "prompt": "建一个微通道换热器芯体：24 根铝扁管，扁管截面 16×1.3 mm、长 300 mm、管间距 8 mm，扁管之间为百叶窗翅片（翅片间距 1.2 mm、厚 0.1 mm，可用简化平直翅片表示），两端 φ20 mm 集流管，进出口 φ12 mm 在同侧。请用 InstancedMesh 表达扁管和翅片，计算扁管外表面积、翅片面积、总换热面积和铝材质量。",
+ "summary": "与可视化模型保持一致，24根圆端铝扁管各开12个贯通微孔，阵列复用5750片平直翅片，省略百叶切口。集流管采用空心结构及短管座，设置双流程隔板、同侧接管、密封槽和安装耳，铝材质量按实体净体积计算。",
+ "model": "gpt-6.3-astra",
+ "actual_model": "gpt-6.3-astra-2026-12-11",
+ "reasoning_effort": "xhigh",
+ "effort_lowered_from": null,
+ "attempts": 1,
+ "latency_s": 2172.4,
+ "created_at": "2026-12-24T14:22:54+00:00",
+ "model_calls": [
+  {
+   "reasoning_effort": "xhigh",
+   "usage": {
+    "completion_tokens": 15931,
+    "prompt_tokens": 5023,
+    "total_tokens": 20954,
+    "completion_tokens_details": {
+     "accepted_prediction_tokens": 0,
+     "audio_tokens": 0,
+     "reasoning_tokens": 11130,
+     "rejected_prediction_tokens": 0,
+     "text_tokens": null
+    },
+    "prompt_tokens_details": {
+     "audio_tokens": 0,
+     "cache_write_tokens": 0,
+     "cached_tokens": 5020,
+     "image_tokens": null,
+     "text_tokens": null
+    },
+    "latency_checkpoint": {
+     "engine_tbt_ms": 22,
+     "engine_ttft_ms": 1388,
+     "engine_ttlt_ms": 344661,
+     "pre_inference_ms": 119,
+     "service_tbt_ms": 22,
+     "service_ttft_ms": 1546,
+     "service_ttlt_ms": 344811,
+     "user_visible_ttft_ms": 1427
+    }
+   }
+  }
+ ]
+}

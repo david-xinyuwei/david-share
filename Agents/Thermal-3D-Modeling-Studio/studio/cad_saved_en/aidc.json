@@ -1,0 +1,3 @@
+{
+ "summary": "The model retains the dimensions of the visual model and explicitly includes 84 copper fins, two manifolds and fittings with φ8 through bores. The mounting hole diameter is revised to φ4.5, and threaded sections are simplified to smooth shanks. Only the baseplate material changes. A 1D conduction estimate over the entire bottom face at a 1200 W load indicates that diamond-copper reduces ΔT by about 0.39 K relative to copper, while its raw material cost is about 28 times that of copper."
+}

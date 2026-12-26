@@ -21,8 +21,13 @@
   // Scenes time frames as now - performance.now()-at-load; Chrome's first rAF stamp can be earlier, and a negative dt crashed
   // the nb_thermal flow curves (getPointAt(u < 0), GPT-6.2, 2026-12-13). A callback never gets a stamp before the moment it runs.
   if (typeof window.requestAnimationFrame === 'function') {
-    const nativeRaf = window.requestAnimationFrame.bind(window);
-    window.requestAnimationFrame = callback => nativeRaf(ts => callback(Math.max(ts, performance.now())));
+    const nativeRaf = window.requestAnimationFrame.bind(window), nativeCancel = window.cancelAnimationFrame.bind(window);
+    // Browsers give a background tab no animation frames; a scene that loads there would stay empty and fail the self-check.
+    const TIMER_IDS = 1e9;
+    window.requestAnimationFrame = callback => (document.visibilityState === 'hidden'
+      ? TIMER_IDS + setTimeout(() => callback(performance.now()), 33)
+      : nativeRaf(ts => callback(Math.max(ts, performance.now()))));
+    window.cancelAnimationFrame = id => (id >= TIMER_IDS ? clearTimeout(id - TIMER_IDS) : nativeCancel(id));
   }
   // Budget of *visible* time: while the host keeps this frame hidden (display:none → 0×0 window, e.g. another
   // stage tab is active) nothing can be drawn, so that time is not counted against the deadline.
@@ -32,7 +37,15 @@
   let deadline = performance.now() + BUDGET_MS;
   let lastTick = performance.now();
   let lastNudge = 0;
-  const hidden = () => window.innerWidth === 0 || window.innerHeight === 0 || document.visibilityState === 'hidden';
+  const noSize = () => window.innerWidth === 0 || window.innerHeight === 0;
+  const hidden = () => noSize() || document.visibilityState === 'hidden';
+  // Scenes catch their own errors and write them into a text box; a blank scene then reports that text as its reason.
+  let logged = '';
+  const nativeError = console.error.bind(console);
+  console.error = (...args) => { logged = args.map(a => a?.stack || a?.message || String(a)).join(' ').slice(0, 300); nativeError(...args); };
+  const shownError = () => [...document.querySelectorAll('#err, #error, .err, .error')].map(e => (e.textContent || '').trim())
+    .filter(s => /error|undefined|null|fail|cannot|not |失败|错误|异常/i.test(s)).join(' ').slice(0, 300);
+  const reason = () => [shownError(), logged].filter(Boolean).join(' | ');
   // Observe drawing even when a generated module keeps its renderer private.
   const drawings = new Map();
   const WEBGL_TYPES = ['webgl2', 'webgl', 'experimental-webgl'];
@@ -128,15 +141,28 @@
       return 'retrofit';
     } catch (error) { notify('scene-error', { message: `studio-kit retrofit skipped: ${String(error.message).slice(0, 200)}` }); return null; }
   }
+  // Brushed metal (anisotropy) needs texture coordinates; without them the surface renders white. kit.materialFor() handles
+  // that, but model-written scenes also call kit.material() on geometry they build themselves (seen 2026-12-24).
+  function fixMetalWithoutUv() {
+    if (!window.__scene || typeof window.__scene.traverse !== 'function') return;
+    window.__scene.traverse(o => {
+      if (!o.isMesh || !o.geometry?.attributes || o.geometry.attributes.uv) return;
+      for (const m of [o.material].flat()) if (m?.anisotropy) { m.anisotropy = 0; m.needsUpdate = true; }
+    });
+  }
   function succeed(info) {
     if (ready || failed) return;
     ready = true;
     clearTimeout(timer);
+    fixMetalWithoutUv();
     const announce = (studioLook) => notify('render-ready', {
       ...info, canExportGlb: !!(window.__model || window.__scene),
       canInspect: missingGlobals().length === 0,
       studioLook,
       metrics: liveMetrics(), hotspots: sceneHotspots(), stages: sceneStages(),
+      controls: [...document.querySelectorAll('button, [role="button"], option')]
+        .map(b => ((b.textContent || '').trim() || b.title || b.getAttribute('aria-label') || b.id || '').slice(0, 40)).filter(Boolean).slice(0, 40),
+      labels: (document.body.innerText || '').replace(/\s+/g, ' ').trim().slice(0, 1200),
     });
     // Synchronous for kit-native scenes and degraded (canvas-only) scenes; the retrofit path is the only async one.
     if (window.__studioKit) return announce('native');
@@ -153,8 +179,9 @@
     const scene = window.__scene;
     const camera = window.__camera;
     try {
-      if (!isHidden && renderer && scene && camera && renderer.domElement.isConnected) {
-        if (!isHidden && renderer.domElement.width === 0) nudgeSize(renderer, camera);
+      // A background browser tab still has a size and can draw, so the self-check goes on while the visitor is elsewhere.
+      if (!noSize() && renderer && scene && camera && renderer.domElement.isConnected) {
+        if (renderer.domElement.width === 0) nudgeSize(renderer, camera);
         let meshes = 0;
         // Points, lines and sprites are drawn content too: a scene built only from them is still a render.
         scene.traverse(obj => { if (obj.isMesh || obj.isPoints || obj.isLine || obj.isSprite) meshes++; });
@@ -168,7 +195,8 @@
         succeed({ meshes: 0, degraded: true, missing: missingGlobals().join(' / ') });
         return;
       }
-      if (now >= deadline) { fail(`No rendered 3D scene within ${BUDGET_MS / 1000} seconds`); return; }
+      if (BUDGET_MS - (deadline - now) >= 4000 && shownError()) { fail(reason()); return; }
+      if (now >= deadline) { fail(`No rendered 3D scene within ${BUDGET_MS / 1000} seconds${reason() ? `: ${reason()}` : ''}`); return; }
       timer = setTimeout(check, isHidden ? 400 : 150);
     } catch (err) { fail(err.message); }
   }
@@ -180,7 +208,7 @@
       try {
         if (!ready || failed || missingGlobals().length) throw new Error('Engineering views need the scene, camera and renderer');
         if (!workspaceLoading) workspaceLoading = Promise.all([
-          import(`${origin}/static/viewer-workspace.mjs?rev=23`),
+          import(`${origin}/static/viewer-workspace.mjs?rev=24`),
           import(`${origin}/static/vendor/three/three.module.js`),
           import(`${origin}/static/vendor/three/jsm/controls/OrbitControls.js`),
           import(`${origin}/static/vendor/three/jsm/environments/RoomEnvironment.js`),

@@ -41,7 +41,7 @@ FORBIDDEN_NAMES = {"__import__", "exec", "eval", "compile", "open", "input", "br
                    "__spec__", "__file__"}
 FORBIDDEN_ATTRS = {"exporters", "export", "save", "exportStep", "exportStl", "exportBrep", "exportSvg", "importers",
                    "__dict__", "__class__", "__subclasses__", "__globals__", "__code__", "__builtins__", "system", "popen"}
-MAX_SCRIPT_CHARS = 20000
+MAX_SCRIPT_CHARS = 80000   # gpt-6.3-astra at xhigh wrote 41,823 characters for one product (2026-12-24)
 DEFAULT_TIMEOUT = 120
 
 
@@ -340,22 +340,34 @@ def run_script(code: str, out_dir: Path, timeout: int = DEFAULT_TIMEOUT, python:
            if not k.upper().startswith(("AOAI_", "PORTAL_", "AZURE_", "MSI_", "IDENTITY_"))}
     env.update({"PYTHONIOENCODING": "utf-8", "PYTHONDONTWRITEBYTECODE": "1", "OMP_NUM_THREADS": "2"})
     t0 = time.time()
-    proc = subprocess.Popen([python or sys.executable, "-I", str(child), str(out_dir), str(script)],
-                            stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True, encoding="utf-8", errors="replace",
-                            cwd=str(out_dir), env=env)
-    if on_start:
-        on_start(proc)
-    try:
-        stdout, stderr = proc.communicate(timeout=timeout)
-    except subprocess.TimeoutExpired:
-        proc.kill()
-        proc.communicate()
-        return {"ok": False, "elapsed_s": round(time.time() - t0, 1),
-                "error": f"CadQuery 脚本执行超过 {timeout} s —— 通常是对大量重复件逐个 union；请改用 Compound 或减少重复件数量"}
+    for finish in (True, False):
+        # Our edge rounding can crash the kernel on a sound script (exit code -11, 2026-12-25): run it again without the rounding.
+        if not finish:
+            env["CAD_EDGE_FINISH_BUDGET_S"] = "0"
+            print(f"run_script {out_dir.name}: the kernel crashed (exit code {proc.returncode}); again without edge rounding", file=sys.stderr)
+        proc = subprocess.Popen([python or sys.executable, "-X", "faulthandler", "-I", str(child), str(out_dir), str(script)],
+                                stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True, encoding="utf-8", errors="replace",
+                                cwd=str(out_dir), env=env)
+        if on_start:
+            on_start(proc)
+        try:
+            stdout, stderr = proc.communicate(timeout=timeout)
+        except subprocess.TimeoutExpired:
+            proc.kill()
+            proc.communicate()
+            return {"ok": False, "elapsed_s": round(time.time() - t0, 1),
+                    "error": f"CadQuery 脚本执行超过 {timeout} s —— 通常是对大量重复件逐个 union；请改用 Compound 或减少重复件数量"}
+        if getattr(proc, "_cad_killed", False):
+            return {"ok": False, "error": "CadQuery 子进程被终止（任务已取消）", "elapsed_s": round(time.time() - t0, 1)}
+        last = next((line[len(RESULT_MARKER):] for line in reversed((stdout or "").strip().splitlines()) if line.startswith(RESULT_MARKER)), "")
+        crashed = not last and (proc.returncode < 0 or proc.returncode >= 0xC0000000 or "Fatal Python error" in (stderr or ""))
+        if not crashed:
+            break
     elapsed = round(time.time() - t0, 1)
-    if getattr(proc, "_cad_killed", False):
-        return {"ok": False, "error": "CadQuery 子进程被终止（任务已取消）", "elapsed_s": elapsed}
-    last = next((line[len(RESULT_MARKER):] for line in reversed((stdout or "").strip().splitlines()) if line.startswith(RESULT_MARKER)), "")
+    if crashed:
+        at = re.search(r'File "<cad_script>", line (\d+)', stderr or "")
+        line = code.splitlines()[int(at[1]) - 1].strip()[:200] if at else ""
+        return {"ok": False, "elapsed_s": elapsed, "error": "CAD 内核崩溃（段错误）" + (f"，位置是脚本第 {at[1]} 行：{line}\n请换一种建模方法实现这一步。" if at else "，请简化最复杂的布尔、放样或抽壳操作。")}
     # The result line is printed after the exports succeed; a non-zero exit after that is the known
     # OCP/VTK teardown crash on Windows (0xC0000374), not a modelling failure — trust the JSON + files.
     if last:
@@ -373,6 +385,170 @@ def run_script(code: str, out_dir: Path, timeout: int = DEFAULT_TIMEOUT, python:
     # The last traceback lines are what the model needs to repair the script on retry.
     tail = "\n".join(err.splitlines()[-12:])
     return {"ok": False, "error": tail or f"exit code {proc.returncode}", "elapsed_s": elapsed}
+
+
+# Facts about a finished solid for the self-check: bodies the kernel calls invalid, and bodies that touch nothing else.
+# Contact is read from points on the surfaces that share a grid cell or lie in neighbouring cells. The exact distance
+# between bodies took 42 s for 27 bodies.
+_FACTS_TEMPLATE = r'''
+import json, sys, time
+sys.stdout.reconfigure(encoding="utf-8")
+import cadquery as cq
+import numpy as np
+from OCP.BRep import BRep_Tool
+from OCP.BRepCheck import BRepCheck_Analyzer
+from OCP.BRepClass3d import BRepClass3d_SolidClassifier
+from OCP.BRepMesh import BRepMesh_IncrementalMesh
+from OCP.TopAbs import TopAbs_IN
+from OCP.TopLoc import TopLoc_Location
+from OCP.gp import gp_Pnt
+MAX_BODIES, MAX_POINTS = 4000, 12_000_000
+d, deadline = sys.argv[1], time.time() + float(sys.argv[2])
+solids = cq.importers.importStep(d + "/model.step").solids().vals()
+parts = json.load(open(d + "/parts.json", encoding="utf-8"))
+names = [p["name"] for p in parts for _ in range(p["solids"])]
+if len(names) != len(solids):
+    raise SystemExit("part names do not match the bodies")
+invalid = sorted({n for n, s in zip(names, solids) if not BRepCheck_Analyzer(s.wrapped).IsValid()})
+
+
+def triangles(solid, tol):
+    BRepMesh_IncrementalMesh(solid.wrapped, tol, False, 0.5, True)
+    out = []
+    for f in solid.Faces():
+        loc = TopLoc_Location()
+        t = BRep_Tool.Triangulation_s(f.wrapped, loc)
+        if t is None:
+            continue
+        m = loc.Transformation()
+        nodes = np.array([(lambda p: (p.X(), p.Y(), p.Z()))(t.Node(i).Transformed(m)) for i in range(1, t.NbNodes() + 1)])
+        index = np.array([t.Triangle(i).Get() for i in range(1, t.NbTriangles() + 1)]) - 1
+        if len(index):
+            out.append(nodes[index])
+    return np.concatenate(out) if out else np.zeros((0, 3, 3))
+
+
+def points(tri, step):
+    # rows parallel to the longest edge, so a long thin triangle of a cylinder needs few points
+    if not len(tri):
+        return np.zeros((0, 3))
+    edge = np.linalg.norm(tri[:, [1, 2, 0]] - tri, axis=2)
+    k = edge.argmax(1)
+    r = np.arange(len(tri))
+    A, B, C = tri[r, k], tri[r, (k + 1) % 3], tri[r, (k + 2) % 3]
+    long = edge[r, k]
+    high = np.linalg.norm(np.cross(B - A, C - A), axis=1) / np.maximum(long, 1e-9)
+    n, m = np.ceil(long / step).astype(int).clip(1), np.ceil(high / step).astype(int).clip(1)
+    out = []
+    for nn, mm in np.unique(np.stack([n, m], 1), axis=0):
+        pick = (n == nn) & (m == mm)
+        a, b, c = A[pick], B[pick], C[pick]
+        for i in range(mm + 1):
+            t = i / mm
+            p, q = a + t * (c - a), b + t * (c - b)
+            u = np.linspace(0, 1, max(1, int(np.ceil(nn * (1 - t)))) + 1)[:, None, None]
+            out.append((p + u * (q - p)).reshape(-1, 3))
+    return np.concatenate(out)
+
+
+apart, complete = [], len(solids) <= MAX_BODIES
+if complete:
+    b = cq.Compound.makeCompound(solids).BoundingBox(1.0)
+    cell = max(0.5, 0.0015 * b.DiagonalLength)
+    cloud, owner, area = [], [], np.zeros(len(solids))
+    total = 0
+    for i, s in enumerate(solids):
+        t = triangles(s, max(0.2, cell / 4))
+        area[i] = np.linalg.norm(np.cross(t[:, 1] - t[:, 0], t[:, 2] - t[:, 0]), axis=1).sum() / 2 if len(t) else 0
+        p = points(t, cell)
+        key = np.unique(np.floor(p / cell).astype(np.int64), axis=0)
+        cloud.append(key)
+        owner.append(np.full(len(key), i))
+        total += len(key)
+        if total > MAX_POINTS or time.time() > deadline:
+            complete = False
+            break
+if complete:
+    root = list(range(len(solids)))
+
+    def find(i):
+        while root[i] != i:
+            root[i] = root[root[i]]
+            i = root[i]
+        return i
+
+    def union(p, q):
+        for x, y in np.unique(np.stack([p, q], 1), axis=0):
+            root[find(int(x))] = find(int(y))
+
+    xyz, own = np.concatenate(cloud), np.concatenate(owner)
+    base = xyz.min(0) - 1
+    span = xyz.max(0) - base + 2
+    code = lambda v: ((v[:, 0] - base[0]) * span[1] + (v[:, 1] - base[1])) * span[2] + (v[:, 2] - base[2])
+    keys = code(xyz)
+    order = np.argsort(keys, kind="stable")
+    keys, own, xyz = keys[order], own[order], xyz[order]
+    same = keys[1:] == keys[:-1]
+    union(own[1:][same], own[:-1][same])
+    first = np.concatenate([[True], ~same])
+    ukeys, uown, uxyz = keys[first], own[first], xyz[first]
+    for off in [(x, y, z) for x in (-1, 0, 1) for y in (-1, 0, 1) for z in (-1, 0, 1) if (x, y, z) > (0, 0, 0)]:
+        want = code(uxyz + np.array(off))
+        at = np.searchsorted(ukeys, want).clip(max=len(ukeys) - 1)
+        hit = (ukeys[at] == want) & (uown[at] != uown)
+        union(uown[hit], uown[at][hit])
+    groups = {}
+    for i in range(len(solids)):
+        groups.setdefault(find(i), []).append(i)
+    main = max(groups.values(), key=lambda g: area[g].sum())
+    loose = sorted((g for g in groups.values() if g is not main), key=lambda g: -area[g].sum())
+    boxes = [(c.min(0) * cell, (c.max(0) + 1) * cell) for c in cloud]
+    found = {}
+    for g in loose[:60]:
+        if time.time() > deadline:
+            complete = False
+            break
+        pts = np.concatenate([cloud[i] for i in g]) * cell
+        mid = pts[len(pts) // 2]
+        held = False            # a body buried inside another one touches no surface and is not loose
+        for j in range(len(solids)):
+            if find(j) != find(g[0]) and (boxes[j][0] <= pts.min(0)).all() and (boxes[j][1] >= pts.max(0)).all():
+                c = BRepClass3d_SolidClassifier(solids[j].wrapped, gp_Pnt(*map(float, mid + cell / 2)), 1e-3)
+                if c.State() == TopAbs_IN:
+                    held = True
+                    break
+        if held:
+            continue
+        inside = np.isin(own, g)
+        rest = xyz[~inside]
+        some = pts[:: max(1, len(pts) // 300)] / cell
+        near = 1e18
+        for q in some:
+            near = min(near, float(((rest - q) ** 2).sum(1).min()))
+        mine = [names[i] for i in g]
+        f = found.setdefault(tuple(sorted(set(mine))), {"parts": {}, "gap_mm": round(near ** 0.5 * cell, 1)})   # equal loose bodies (four pins) are one entry
+        for n in mine:
+            f["parts"][n] = f["parts"].get(n, 0) + 1
+    apart = [{"parts": [[n, k, names.count(n)] for n, k in f["parts"].items()], "gap_mm": f["gap_mm"]} for f in found.values()][:12]
+print("__SOLID_FACTS__ " + json.dumps({"invalid": invalid, "apart": apart, "complete": complete}, ensure_ascii=False))
+'''
+
+
+def solid_facts(out_dir: Path, budget_s: int = 60, timeout: int = 120) -> dict[str, Any]:
+    """{"invalid": [part], "apart": [{parts: [[name, loose bodies, all bodies]], gap_mm}], "complete": bool}; {} when the facts cannot be read in time."""
+    out_dir = out_dir.resolve()
+    child = out_dir / "_facts.py"
+    child.write_text(_FACTS_TEMPLATE, encoding="utf-8")
+    env = {k: v for k, v in os.environ.items() if not k.upper().startswith(("AOAI_", "PORTAL_", "AZURE_", "MSI_", "IDENTITY_"))}
+    try:
+        p = subprocess.run([sys.executable, "-I", str(child), str(out_dir), str(budget_s)], capture_output=True, text=True,
+                           encoding="utf-8", errors="replace", timeout=timeout, env=env, cwd=str(out_dir))
+    except subprocess.TimeoutExpired:
+        return {}
+    if p.returncode:
+        print(f"solid_facts {out_dir.name}: {(p.stderr or '')[-300:]}", file=sys.stderr)
+    line = next((x for x in reversed((p.stdout or "").splitlines()) if x.startswith("__SOLID_FACTS__ ")), "")
+    return json.loads(line.split(" ", 1)[1]) if line else {}
 
 
 def main() -> int:

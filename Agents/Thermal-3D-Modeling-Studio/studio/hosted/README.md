@@ -20,7 +20,7 @@ flowchart LR
         A --> C["cad_runner.py<br/>CadQuery + OpenCascade<br/>STEP, STL, GLB in $HOME/cad_out"]
     end
     G --> H
-    A -->|"Entra token of the agent's own identity"| M["Model deployments<br/>GPT-6.2 Astra, gpt-image-2.5,<br/>MAI-Image"]
+    A -->|"Entra token of the agent's own identity"| M["Model deployments<br/>GPT-6.3 Astra, gpt-image-2.5,<br/>MAI-Image"]
 ```
 
 | Part | Runs | Does |
@@ -38,7 +38,7 @@ flowchart LR
 | `gateway.py`, `front_main.py` | the web front: `app.py` plus a middleware that sends live routes to the agent's Invocations endpoint |
 | `start.py` | container entry; `STUDIO_ROLE=front` selects the web front, otherwise the agent |
 | `Dockerfile.base`, `Dockerfile.data`, `Dockerfile` | three layers: dependencies (with the GL and X11 libraries OpenCascade needs), shipped data, code |
-| `build_data.sh` | runs in the data layer: fetches three.js (every file checked against its pinned SHA-256 by `tools/vendor_three.py`) and builds the 15 reference STEP solids when the build context lacks them, as a clean clone does |
+| `build_data.sh` | runs in the data layer: fetches three.js (every file checked against its pinned SHA-256 by `tools/vendor_three.py`) and builds the STEP solids of the 20 saved examples from `cad_saved/` when the build context lacks them, as a clean clone does |
 | `requirements-hosted.txt` | the agent protocol hosts (`azure-ai-agentserver-*`) |
 
 `app.py`, `cad_runner.py`, `scenarios.py` and `proposal.py` are not modified. Two adjustments live in `studio_boot.py`

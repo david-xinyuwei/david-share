@@ -492,7 +492,7 @@ export function createWorkspace({ THREE, OrbitControls, RoomEnvironment, studioE
   }
 
   function paint() {
-    if (!active || disposed || document.visibilityState === 'hidden') return;
+    if (!active || disposed) return;
     const rects = resize();
     if (!rects.length) return;
     const previous = {
@@ -576,7 +576,7 @@ export function createWorkspace({ THREE, OrbitControls, RoomEnvironment, studioE
   function loop() {
     if (!active || disposed) return;
     if (ao.wait > 0) ao.wait -= 1;   // the first AO pass runs on the second animation frame of a new workspace
-    try { paint(); } catch (error) { deactivate(); notify('workspace-error', { message: String(error.message) }); return; }
+    try { if (document.visibilityState !== 'hidden') paint(); } catch (error) { deactivate(); notify('workspace-error', { message: String(error.message) }); return; }
     frameId = requestAnimationFrame(loop);
   }
 

@@ -1,0 +1,45 @@
+{
+ "prompt": "建一个 6 杯份的八角铝制摩卡壶：总高 220 mm，下部水壶最大宽度 105 mm，带泄压阀；中间是漏斗形粉槽；上部咖啡壶带壶嘴和中心出液管，铰链壶盖配黑色旋钮，侧面是黑色耐热手柄。请给出可剖切查看内部结构的 3D 模型，并计算铝材质量和下壶容积。",
+ "summary": "按可视化模型建立总高220毫米、下壶对角宽105毫米的八角摩卡壶，保留真实空腔、漏斗、双层穿孔滤片、出液管及铰链结构。螺纹简化为环形牙，泄压阀省略弹簧。铝材质量按实体净体积计算，下壶几何容积约435毫升。",
+ "model": "gpt-6.3-astra",
+ "actual_model": "gpt-6.3-astra-2026-12-11",
+ "reasoning_effort": "xhigh",
+ "effort_lowered_from": null,
+ "attempts": 1,
+ "latency_s": 500.5,
+ "created_at": "2026-12-24T13:57:28+00:00",
+ "model_calls": [
+  {
+   "reasoning_effort": "xhigh",
+   "usage": {
+    "completion_tokens": 24315,
+    "prompt_tokens": 5873,
+    "total_tokens": 30188,
+    "completion_tokens_details": {
+     "accepted_prediction_tokens": 0,
+     "audio_tokens": 0,
+     "reasoning_tokens": 14502,
+     "rejected_prediction_tokens": 0,
+     "text_tokens": null
+    },
+    "prompt_tokens_details": {
+     "audio_tokens": 0,
+     "cache_write_tokens": 1434,
+     "cached_tokens": 4436,
+     "image_tokens": null,
+     "text_tokens": null
+    },
+    "latency_checkpoint": {
+     "engine_tbt_ms": 18,
+     "engine_ttft_ms": 960,
+     "engine_ttlt_ms": 438238,
+     "pre_inference_ms": 175,
+     "service_tbt_ms": 18,
+     "service_ttft_ms": 1783,
+     "service_ttlt_ms": 439060,
+     "user_visible_ttft_ms": 1607
+    }
+   }
+  }
+ ]
+}

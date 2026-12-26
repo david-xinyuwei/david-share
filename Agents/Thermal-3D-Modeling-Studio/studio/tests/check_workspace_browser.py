@@ -91,19 +91,34 @@ def verify(base_url, cdp_url, output, headless=False):
               parts: [...document.querySelectorAll('#partList button')].map(b => b.textContent), cadRows: document.querySelectorAll('#cadMetrics tbody tr').length,
               runInfo: document.querySelector('#cadRunInfo').textContent, glbHref: document.querySelector('#cadDlStep').getAttribute('href'),
               brepPressed: document.querySelector('[data-geometry=brep]').getAttribute('aria-pressed') })""")
-            assert "预生成" in cached_cad["badge"] and "预生成" in cached_cad["cadBadge"] and "未调用 GPT-6" in cached_cad["runInfo"], cached_cad
-            assert cached_cad["parts"] == ["流道基板", "上盖板", "进口接头", "出口接头"] and cached_cad["cadRows"] >= 5, cached_cad
+            solid_names = [part["name"] for part in json.loads((project / "cad_cache" / "coldplate" / "parts.json").read_text(encoding="utf-8"))]
+            assert "预生成" in cached_cad["badge"] and "预生成" in cached_cad["cadBadge"] and "本次未调用模型" in cached_cad["runInfo"], cached_cad
+            assert cached_cad["parts"] == solid_names and cached_cad["cadRows"] >= 5, cached_cad
             assert cached_cad["glbHref"] == "/api/cad/file/cache-coldplate/model.step" and cached_cad["brepPressed"] == "true", cached_cad
             assert page.locator(".msg.assistant.error").count() == 0, page.locator(".msg.assistant.error").all_inner_texts()
             record("pre_generated_cad_opens_with_the_scenario", cached_cad)
             # The B-rep opens in the workspace's perspective view with ambient occlusion. "on" alone is not enough (a skipped
             # G-buffer once left AO "on" but white): the first AO frame must darken a real share of the part's pixels.
-            # Only the B-rep workspace's reports count (its outliner holds 流道基板); the concept scene before it reports too.
-            page.wait_for_function("() => window.__aoReports.some(r => r.ao !== 'pending' && r.parts.includes('流道基板'))", timeout=60000)
-            ao_report = page.evaluate("() => window.__aoReports.filter(r => r.ao !== 'pending' && r.parts.includes('流道基板')).pop()")
-            assert ao_report["ao"] == "on" and ao_report["coverage"] and ao_report["coverage"]["occluded"] > 0.01, ao_report
+            # Only the B-rep workspace's reports count (its outliner holds the solid's parts); the concept scene before it reports too.
+            page.wait_for_function("name => window.__aoReports.some(r => r.ao !== 'pending' && r.parts.includes(name))", arg=solid_names[0], timeout=60000)
+            ao_report = page.evaluate("name => window.__aoReports.filter(r => r.ao !== 'pending' && r.parts.includes(name)).pop()", solid_names[0])
+            # That failure measures exactly 0; the flat cold plate of the current example measures 0.0096.
+            assert ao_report["ao"] == "on" and ao_report["coverage"] and ao_report["coverage"]["occluded"] > 0.002, ao_report
             record("brep_perspective_ambient_occlusion_darkens_the_part", ao_report)
-            # The remaining legacy checks exercise the concept mesh (GPT-6's three.js scene + studio-kit retrofit): switch back.
+            # The remaining checks need a scene that does not import studio-kit itself, so that the bridge has to retrofit it. The saved
+            # examples all import it (kit_native_scene_renders_through_bridge covers that path), so the Chinese cold plate is answered
+            # with a page GPT-6 Astra wrote in September 2026: a live answer can look like that too.
+            legacy = json.loads((project / "tests" / "fixtures" / "legacy_example_coldplate.json").read_text(encoding="utf-8"))
+            assert "studio-kit" not in legacy["html"]
+
+            def answer_with_legacy_page(route):
+                response = route.fetch()
+                route.fulfill(response=response, json={**response.json(), **legacy})
+
+            page.route(lambda url: urlparse(url).path == "/api/cache/coldplate" and "lang=en" not in url, answer_with_legacy_page)
+            page.goto(f"{base_url}/?lang=zh", wait_until="domcontentloaded")
+            page.locator("#viewportBody.engineering").wait_for(timeout=WORKSPACE_TIMEOUT_MS)
+            page.wait_for_function('document.querySelector("#viewStatus").textContent.includes("B-rep")', timeout=WORKSPACE_TIMEOUT_MS)
             page.evaluate("() => document.querySelector('[data-geometry=\"concept\"]').click()")
             page.wait_for_function('document.querySelector("[data-geometry=concept]").getAttribute("aria-pressed") === "true" && !document.querySelector("#viewStatus").textContent.includes("B-rep") && document.querySelector("#viewportBody").classList.contains("engineering")', timeout=WORKSPACE_TIMEOUT_MS)
             original_state = source_state()

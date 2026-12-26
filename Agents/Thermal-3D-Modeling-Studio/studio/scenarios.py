@@ -1,4 +1,5 @@
 """Scenario cards and the GPT-6 system prompt for the Thermal 3D Modeling Studio."""
+import re
 
 # Industry groups: which persona sentence GPT-6 gets, and the texts the UI shows when the group is active
 # (the thermal group keeps the client-side I18N defaults, so only the notebook group carries UI texts here).
@@ -14,8 +15,14 @@ INDUSTRIES = {
         "persona": "用户来自一家笔记本电脑与消费电子制造商的研发、工艺与供应链团队（产品包括轻薄本、游戏本、二合一与移动工作站；工作涉及散热模组（风扇 / 热管 / 均热板 / 翅片）、镁铝合金与碳纤维结构件及其压铸 / 注塑模具、整机堆叠、总装产线与包装物流）。",
         # No UI text overrides: the studio keeps its original title / hero copy; this group only adds cards + persona.
     },
+    "general": {
+        "id": "general",
+        "label": "通用产品", "label_en": "General products",
+        "persona": "用户是产品研发或制造团队的工程师，需求可能来自任何行业。",
+    },
 }
 DEFAULT_INDUSTRY = "thermal"
+FREE_INDUSTRY = "general"   # a request typed without a card can be about anything
 PERSONA_TOKEN = "__PERSONA__"
 
 # Appended to every notebook-group scene: how to present the bundled laptop GLBs so they look like a premium
@@ -27,7 +34,7 @@ N4. 该 GLB 没有 UV：给 screen* 几何体生成平面 UV 后再贴图——c
 N5. 需要看见机身内部时（散热模组场景）：base* 用 transparent:true、opacity 0.28、depthWrite:false、side: THREE.DoubleSide，其余部件保持不透明；覆盖层加「机身透明 / 机身实体」按钮在 0.28 与 1.0 之间切换。其它场景中笔记本保持不透明实体。
 N6. 异步加载：先创建全部程序化几何、回路 / 粒子与覆盖层并设置 window.__scene 等，再在 GLTFLoader 的 onLoad 中 add 进指定 Group；相机包围盒不要包含打开的屏幕（避免视角被拉远）；加载失败退回半透明 Box 并在覆盖层小字提示。"""
 
-SYSTEM_PROMPT = """你是「GPT-6 3D 建模工坊」的建模引擎，由 GPT-6 Astra 驱动。__PERSONA__不要在输出中提及任何具体公司或品牌名称。
+SYSTEM_PROMPT = """你是「GPT-6 3D 建模工坊」的建模引擎。__PERSONA__不要在输出中提及任何具体公司或品牌名称。
 你的任务：把用户用中文描述的零件/模块需求（或上传的 2D 图纸、照片）转化为可在浏览器中交互查看的 3D 模型（three.js），并给出工程量估算与后续建议。部分场景（仿真估算、排程推理等）会在本提示末尾附加【场景专项规范】，其要求优先于下文的通用规范。
 
 【输出契约 —— 必须严格遵守】
@@ -85,6 +92,23 @@ S7. 规模：本场景 HTML 允许放宽至 320 行 / 15000 字符；系统级�
 
 # Where each card's part really sits (装车 / 装机场景) and what its section / exploded view may show: these replace the generic
 # RENDER_STYLES text of app.py for that card, so the image model does not have to guess the product from the summary.
+# These texts go to every model made on the card, edited ones included (the browser keeps sending the card id), so they say how
+# to draw and where this kind of part sits, never a fact of the preset model: no count, size, material, layout or process. Those
+# come from the request (the snapshot and the engineering summary). 2026-12-14: "six serpentine channels" here was still sent
+# after 「流道改成 8 道」; "never copper-coloured" and "the copper vapour chamber" contradicted the cards' own chips.
+# {materials} in a card text is filled per request by render_scene_for(): the one metal the model's own summary names, else a
+# sentence that sends the image model to the summary. 2026-12-14 19:12: with that sentence alone, an exploded render of the
+# aluminium preset came out with a copper base although its summary says 铝合金.
+MATERIALS_SLOT = "{materials}"
+MATERIALS_UNNAMED = ("take their material from the engineering summary where it names a material, not from the display "
+                     "colours of the input image")
+SUMMARY_METALS = (  # (what a summary calls the metal, how the image model should draw it)
+    ("铝|alumini?um", "aluminium (brushed silver-grey)"),
+    ("黄铜|brass", "brass (golden)"),
+    ("不锈钢|stainless", "stainless steel (satin silver)"),
+    ("镁|magnesium", "magnesium alloy (matte light grey)"),
+    ("(?<![黄青])铜|copper", "copper (polished reddish)"),
+)
 AIR_COND_OUTDOOR = ("inside the outdoor unit of a residential split air conditioner with the side panel removed, next to the compressor "
                     "and in front of the condenser coil and fan; not in a car")
 EV_BATTERY_PACK = ("lying on the floor of an opened electric-car battery pack (lid removed, several battery modules lifted out so the "
@@ -101,13 +125,14 @@ SCENARIOS = [
         "id": "coldplate",
         "render_scene": {
             "installed": "The part installed in its real application context: " + EV_BATTERY_PACK + SCENE_TAIL,
-            "section": ("Technical section illustration: show the plate cut open, the top cover cut away over most of its length, so the "
-                        "serpentine channels machined into the aluminium base are clearly visible with coolant in translucent blue; the "
-                        "base, cover, channel walls and connectors are all aluminium (cut faces a darker silver-grey, never copper-coloured); "
+            "section": ("Technical section illustration: show the plate cut open, its cover cut away over most of its length, so the "
+                        "coolant channels machined into the base are clearly visible with coolant in translucent blue; the base, cover, "
+                        "channel walls and connectors " + MATERIALS_SLOT + ", cut faces in a darker tint of the same metal; "
                         "clean white background, engineering-catalogue style."),
-            "exploded": ("Technical exploded-view poster: show the parts pulled apart along the vertical axis: the aluminium top cover "
-                         "lifted well above, a thin matte-black seal below it, the aluminium base with its serpentine channels at the "
-                         "bottom, the connectors moved out to the side; every metal part aluminium (silver-grey, never copper-coloured); "
+            "exploded": ("Technical exploded-view poster: show the parts of the input image pulled apart along the vertical axis in "
+                         "their stacking order: the cover lifted well above, any seal (matte black) below it, the base with its "
+                         "coolant channels at the bottom, the connectors moved out to the side; add no part the input image does not "
+                         "have; the metal parts " + MATERIALS_SLOT + "; "
                          "clean white background, crisp edges, subtle drop shadows, catalogue style."),
         },
         "icon": "🔋",
@@ -159,9 +184,9 @@ SCENARIOS = [
     },
     {
         "id": "exv",
-        "render_scene": {"installed": ("The part installed in its real application context: " + AIR_COND_OUTDOOR + "; the valve stands "
-                                       "upright with the stepper-motor coil on top, its copper tubes brazed into the copper liquid line, the coil "
-                                       "cable running to the unit's control board" + SCENE_TAIL)},
+        "render_scene": {"installed": ("The part installed in its real application context: " + AIR_COND_OUTDOOR + "; mounted "
+                                       "upright with the stepper-motor coil or coils on top, its tubes brazed into the copper liquid line, the "
+                                       "coil cable running to the unit's control board" + SCENE_TAIL)},
         "icon": "🎛️",
         "color": "purple",
         "title": "电子膨胀阀阀体",
@@ -210,9 +235,10 @@ SCENARIOS = [
     },
     {
         "id": "aidc",
-        "render_scene": {"installed": ("The part installed in its real application context: on a GPU of a liquid-cooled AI server, the "
+        "render_scene": {"installed": ("The part installed in its real application context: in a liquid-cooled AI server, the "
                                        "server tray pulled out of a data-centre rack with its top cover off; the cold plate sits on the GPU package "
-                                       "on the server board, coolant hoses with quick-disconnect fittings run to the rack manifold; not in a car"
+                                       "or packages it cools on the server board, coolant hoses with quick-disconnect fittings run to the rack "
+                                       "manifold; not in a car"
                                        "; realistic surroundings slightly out of focus, cool data-centre lighting.")},
         "icon": "🖥️",
         "color": "cyan",
@@ -436,13 +462,14 @@ E. 阶段：机柜吸热（冷板带走 GPU 热量）→ 回液汇流（回液�
         "industry": "notebook",
         "web_search": MAKER_SOURCES,
         "render_scene": {
-            "installed": ("The part installed in its real application context: inside a 14-inch thin-and-light laptop with the bottom "
-                          "cover (D cover) removed, seen from below; the module sits on the motherboard over the CPU and GPU, the "
-                          "fans blow through the fin stacks toward the rear vents, the battery in front of it; not in a car" + SCENE_TAIL),
-            "section": ("Technical section illustration of an air-cooled laptop thermal module: cut through the copper vapour chamber "
-                        "and the flattened heat pipes to show the thin vapour space and the porous wick inside, fan blades and fin "
-                        "stacks visible; there is no liquid coolant, so draw no blue coolant passages; cut faces in a darker tint, "
-                        "clean white background, engineering-catalogue style."),
+            "installed": ("The part installed in its real application context: inside a thin-and-light laptop with the bottom "
+                          "cover (D cover) removed, seen from below; the module sits on the motherboard over the chips it cools, its "
+                          "fan or fans blow through the fins toward the vents, the battery in front of it; not in a car" + SCENE_TAIL),
+            "section": ("Technical section illustration of an air-cooled laptop thermal module: cut through the heat-spreading parts "
+                        "the input image shows (a vapour chamber, heat pipes or a solid base, as the engineering summary names them) "
+                        "to show what is inside: a thin vapour space with a porous wick in a vapour chamber or heat pipe, solid metal "
+                        "in a base; fan blades and fins visible as in the input image; an air-cooled module has no liquid coolant, so "
+                        "draw no blue coolant passages; cut faces in a darker tint, clean white background, engineering-catalogue style."),
         },
         "kind": "system",
         "icon": "💻",
@@ -478,11 +505,11 @@ E. 阶段：芯片导热（TIM 把芯片热量传到均热板）→ 均热板 / 
         "id": "nb_chassis_mold",
         "industry": "notebook",
         "web_search": {"blocked_domains": LAPTOP_BRANDS,
-                       "hint": "The model shows the die-casting mould (two halves) together with the cover it casts: search where such a "
-                               "mould works in production, not where the finished cover goes."},
-        "render_scene": {"installed": ("The part installed in its real application context: the magnesium-alloy top cover (A cover) "
-                                       "fitted as the lid of a 14-inch thin-and-light laptop on a desk, lid partly open, the cover's outer side "
-                                       "towards the camera; not in a car" + SCENE_TAIL)},
+                       "hint": "When the model shows tooling (a mould or die) together with the cover it makes, search where such "
+                               "tooling works in production, not where the finished cover goes."},
+        "render_scene": {"installed": ("The part installed in its real application context: the top cover (A cover), in the material "
+                                       "the engineering summary names, fitted as the lid of a thin-and-light laptop on a desk, lid partly "
+                                       "open, the cover's outer side towards the camera; not in a car" + SCENE_TAIL)},
         "icon": "🧲",
         "color": "amber",
         "title": "镁合金 A 壳与压铸模具概念",
@@ -552,8 +579,8 @@ E. 阶段：上料（D 壳与主板从线边仓由 AGV 配送上线）→ 装配
         "id": "nb_packing",
         "industry": "notebook",
         "web_search": MAKER_SOURCES,
-        "render_scene": {"installed": ("In its real application context: cartons on pallets being loaded into a 40-ft high-cube shipping "
-                                       "container at a warehouse loading dock, forklift nearby" + SCENE_TAIL)},
+        "render_scene": {"installed": ("In its real application context: cartons on pallets being loaded into a shipping container "
+                                       "(of the size the engineering summary names) at a warehouse loading dock, forklift nearby" + SCENE_TAIL)},
         "icon": "📦",
         "color": "green",
         "title": "包装与集装箱装载优化",
@@ -583,6 +610,138 @@ B. 排布算法（写入 JS 函数，透明可解释）：外箱内 5 只彩盒�
 C. compute(scheme) 假设（写入 P 并可改）：瓦楞纸板 0.75 kg/m²（外箱表面积 × 面密度 / 5 台）、纸浆模塑缓冲 180 g/台（方案 ③ 竹浆纤维 120 g/台）、彩盒本体 260 g（方案 ③ 230 g）、托盘 22 kg 均摊到该托盘台数（方案 ② 为 0）；海运碳排 = 1,200 kg CO₂e / 每柜台数。
 D. METRICS 固定 6 项、按此顺序与 label：每箱台数、每托盘台数、每柜总台数、集装箱容积利用率(%)、每台包装材料质量(g)、每台海运碳排放(kg CO₂e)；方案 ② 的每托盘台数写「—（地板装载）」；切换方案后 window.__metrics 同步更新；note 注明假设。
 E. 覆盖层显示当前方案名称、每柜台数与相对方案 ① 的增量（如「+6.4%」），并显示三个层级切换按钮与方案按钮。SUMMARY 中说明排布为规则排布（非启发式装箱求解器），未考虑重量分布与绑扎。""",
+    },
+    {
+        # The sample drawing (NBFAN-DEMO-01) was drawn for this demo.
+        "id": "nb_drawing2d",
+        "industry": "notebook",
+        "web_search": MAKER_SOURCES,
+        "render_scene": {"section": ("Technical section illustration: cut faces rendered in a solid darker tint; a laptop part carries air, "
+                                     "not liquid, so draw no coolant passages and no blue fluid; clean white background, "
+                                     "engineering-catalogue style.")},
+        "icon": "📐",
+        "color": "orange",
+        "title": "2D 图纸 / 照片 → 3D",
+        "title_en": "2D Drawing / Photo → 3D",
+        "subtitle": "示例：笔记本离心风扇外形图；上传图纸或照片，GPT-6 读取尺寸并还原成 3D 模型",
+        "subtitle_en": "Sample: a notebook centrifugal-fan outline drawing; upload a drawing or photo and GPT-6 rebuilds it in 3D",
+        "pain": "图纸转模型 · GPT-6 视觉能力",
+        "pain_en": "Drawing-to-model · GPT-6 vision",
+        "prompt": "这是一张笔记本离心风扇的二维外形图，请识别视图和标注尺寸，还原成可旋转、可剖切的 3D 模型，并列出你识别到的主要尺寸和假设。",
+        "prompt_en": "This is a 2D outline drawing of a notebook centrifugal fan. Identify the views and dimension callouts, rebuild it as a rotatable 3D model with a section view, and list the main dimensions you read and the assumptions you made.",
+        "requires_image": True,
+        "sample_image": "/static/samples/nbfan_demo_01_drawing.png",
+        "chips": [
+            "把识别到的尺寸列成表，并标出哪些是估计值",
+            "进风孔改为 Ø34 mm、叶片改为 37 片，对比进风面积和叶片角节距",
+            "整机厚度压到 6 mm（叶片同步变矮），给出叶顶间隙的变化",
+        ],
+        "chips_en": [
+            "Tabulate the dimensions you read and flag which ones are estimates",
+            "Inlet to Ø34 mm and 37 blades: compare inlet area and blade pitch angle",
+            "Cut the overall thickness to 6 mm (shorter blades) and show the change in blade-tip clearance",
+        ],
+    },
+    {
+        # Product group: the request is the one tested with gpt-6.3-astra on 2026-12-24, word for word.
+        "id": "mountain_bike",
+        "industry": "general",
+        "render_scene": {"installed": ("The product in its real use context: standing on a forest trail beside a wooden trail post; no rider" + SCENE_TAIL)},
+        "icon": "🚵",
+        "color": "green",
+        "title": "山地自行车",
+        "title_en": "Mountain Bike",
+        "subtitle": "一句话生成整车：车架、避震叉、碟刹、链条传动",
+        "subtitle_en": "A whole bike from one request: frame, fork, disc brakes, chain drive",
+        "pain": "整机多部件 · 位置关系要对",
+        "pain_en": "Many parts · correct positions",
+        "prompt": "建一辆 26 寸山地自行车：菱形铝合金车架，前避震叉，前后碟刹，单盘链条传动，平把、车座和一对脚踏，轴距 1100 mm。请给出可旋转查看的 3D 模型，并估算整车质量。",
+        "prompt_en": "Build a 26-inch mountain bike: diamond aluminium-alloy frame, front suspension fork, front and rear disc brakes, single-chainring chain drive, flat handlebar, saddle and a pair of pedals, wheelbase 1100 mm. Provide a rotatable 3D model and estimate the mass of the whole bike.",
+        "chips": [
+            "轴距改为 1150 mm，并重新估算整车质量",
+            "车架改为碳纤维，对比改前改后的整车质量",
+            "轮径改为 29 寸，说明车架和前叉要跟着改哪些尺寸",
+        ],
+        "chips_en": [
+            "Change the wheelbase to 1150 mm and re-estimate the total mass",
+            "Switch the frame to carbon fibre and compare the total mass before and after",
+            "Change to 29-inch wheels and say which frame and fork dimensions must follow",
+        ],
+    },
+    {
+        "id": "quad_drone",
+        "industry": "general",
+        "render_scene": {"installed": ("The product in its real use context: hovering a few metres above open farmland, propellers level" + SCENE_TAIL)},
+        "icon": "🚁",
+        "color": "blue",
+        "title": "四旋翼无人机",
+        "title_en": "Quadcopter Drone",
+        "subtitle": "机臂、电机、螺旋桨、云台相机，可爆炸查看",
+        "subtitle_en": "Arms, motors, propellers and gimbal camera, with an exploded view",
+        "pain": "整机多部件 · 对称关系要对",
+        "pain_en": "Many parts · symmetry must hold",
+        "prompt": "建一架四旋翼无人机：对角轴距 450 mm，四根碳纤维机臂，四个 φ28×30 mm 无刷电机，四副两叶螺旋桨（直径 240 mm），中央机身内有电池和飞控，下方有两轴云台相机和起落架。请给出可爆炸查看的 3D 模型，并估算整机质量和相邻电机间距。",
+        "prompt_en": "Build a quadcopter drone: 450 mm diagonal wheelbase, four carbon-fibre arms, four φ28×30 mm brushless motors, four two-blade propellers (240 mm diameter), battery and flight controller inside the central body, a two-axis gimbal camera and landing gear below. Provide a 3D model with an exploded view, and estimate the total mass and the distance between adjacent motors.",
+        "chips": [
+            "对角轴距改为 550 mm、螺旋桨改为直径 280 mm，检查相邻桨叶是否相碰",
+            "电池容量加大一倍，估算整机质量和重心的变化",
+            "机臂改为可折叠，给出折叠后的外形尺寸",
+        ],
+        "chips_en": [
+            "Change to a 550 mm diagonal and 280 mm propellers; check whether adjacent blades collide",
+            "Double the battery capacity and estimate the change in mass and centre of gravity",
+            "Make the arms foldable and give the folded envelope",
+        ],
+    },
+    {
+        "id": "wireless_mouse",
+        "industry": "general",
+        "render_scene": {"installed": ("The product in its real use context: on a dark desk mat next to a keyboard; no hand in the picture" + SCENE_TAIL)},
+        "icon": "🖱️",
+        "color": "slate",
+        "title": "无线鼠标",
+        "title_en": "Wireless Mouse",
+        "subtitle": "连续曲面外壳，可剖切查看电路板和电池",
+        "subtitle_en": "Continuous curved shell, cut-away view of the board and battery",
+        "pain": "曲面外形 · 内部结构",
+        "pain_en": "Curved shape · inner structure",
+        "prompt": "建一个无线鼠标：长 120 mm、宽 66 mm、高 40 mm，外壳为贴合手掌的连续曲面，左右两个按键之间有滚轮，左侧有两个侧键，底部有光学传感器窗口和四片脚垫，内部能看到电路板和电池。请给出可剖切查看内部的 3D 模型，并估算外壳质量和整机质量。",
+        "prompt_en": "Build a wireless mouse: 120 mm long, 66 mm wide, 40 mm high, the shell a continuous curved surface that fits the palm, a scroll wheel between the left and right buttons, two side buttons on the left, an optical-sensor window and four feet at the bottom, circuit board and battery visible inside. Provide a 3D model with a cut-away view of the inside, and estimate the shell mass and the total mass.",
+        "chips": [
+            "外壳壁厚改为 1.6 mm，重新估算外壳质量",
+            "整体缩小到长 105 mm 的便携版，检查电池还放不放得下",
+            "改为左手版，侧键移到右侧",
+        ],
+        "chips_en": [
+            "Change the shell wall to 1.6 mm and re-estimate the shell mass",
+            "Shrink it to a 105 mm travel version and check whether the battery still fits",
+            "Make a left-handed version with the side buttons on the right",
+        ],
+    },
+    {
+        "id": "moka_pot",
+        "industry": "general",
+        "render_scene": {"installed": ("The product in its real use context: on a gas stove in a home kitchen; no person in the picture" + SCENE_TAIL)},
+        "icon": "☕",
+        "color": "orange",
+        "title": "八角摩卡壶",
+        "title_en": "Octagonal Moka Pot",
+        "subtitle": "壶身、粉槽、出液管、壶盖，可剖切查看内部",
+        "subtitle_en": "Boiler, coffee funnel, outlet tube and lid, with a cut-away view",
+        "pain": "多层嵌套 · 内部结构",
+        "pain_en": "Nested parts · inner structure",
+        "prompt": "建一个 6 杯份的八角铝制摩卡壶：总高 220 mm，下部水壶最大宽度 105 mm，带泄压阀；中间是漏斗形粉槽；上部咖啡壶带壶嘴和中心出液管，铰链壶盖配黑色旋钮，侧面是黑色耐热手柄。请给出可剖切查看内部结构的 3D 模型，并计算铝材质量和下壶容积。",
+        "prompt_en": "Build a 6-cup octagonal aluminium moka pot: 220 mm total height, lower boiler at most 105 mm wide with a pressure-relief valve; a funnel-shaped coffee basket in the middle; an upper pot with a spout and a central outlet tube, a hinged lid with a black knob, and a black heat-resistant handle on the side. Provide a 3D model with a cut-away view of the inside, and calculate the aluminium mass and the boiler volume.",
+        "chips": [
+            "改为 3 杯份，按比例缩小并重新计算下壶容积",
+            "材料改为不锈钢，对比改前改后的质量",
+            "壶身由八角改为圆形，说明铝材质量的变化",
+        ],
+        "chips_en": [
+            "Change to a 3-cup size, scale it down and recalculate the boiler volume",
+            "Switch to stainless steel and compare the mass before and after",
+            "Make the body round instead of octagonal and give the change in aluminium mass",
+        ],
     },
 ]
 
@@ -620,11 +779,23 @@ def render_style_off(scenario_id: str | None, style: str) -> bool:
     return any(s["id"] == scenario_id and style in (s.get("render_styles_off") or ()) for s in SCENARIOS)
 
 
-def render_scene_for(scenario_id: str | None, style: str) -> str | None:
-    """The card's own text for a render style (where its part is installed, what its section shows); None = use the generic one."""
+def summary_metal(summary: str | None) -> str | None:
+    """The one metal this model's own summary names, as the image model should draw it; None when it names none or several."""
+    found = [look for pattern, look in SUMMARY_METALS if re.search(pattern, summary or "", re.I)]
+    return found[0] if len(found) == 1 else None
+
+
+def render_scene_for(scenario_id: str | None, style: str, summary: str | None = None) -> str | None:
+    """The card's own text for a render style (where its part is installed, what its section shows); None = use the generic one.
+    A {materials} slot in the text is filled from `summary`, the summary of the model this request renders."""
     for s in SCENARIOS:
         if s["id"] == scenario_id:
-            return (s.get("render_scene") or {}).get(style)
+            text = (s.get("render_scene") or {}).get(style)
+            if text and MATERIALS_SLOT in text:
+                metal = summary_metal(summary)
+                text = text.replace(MATERIALS_SLOT, f"are {metal}, as the engineering summary says, and no part is drawn in another "
+                                                    "metal's colour" if metal else MATERIALS_UNNAMED)
+            return text
     return None
 
 
@@ -650,7 +821,7 @@ def system_prompt_for(scenario_id: str | None, lang: str | None = "zh") -> str:
     """Global system prompt (persona chosen by the scenario's industry) + (system-scene rules for kind == "system")
     + the scenario's specialised rules (if any) + the English-output addendum (if lang == 'en')."""
     scenario = next((s for s in SCENARIOS if s["id"] == scenario_id), None) if scenario_id else None
-    persona = INDUSTRIES[industry_of(scenario) if scenario else DEFAULT_INDUSTRY]["persona"]
+    persona = INDUSTRIES[industry_of(scenario) if scenario else FREE_INDUSTRY]["persona"]
     prompt = SYSTEM_PROMPT.replace(PERSONA_TOKEN, persona)
     if scenario:
         s = scenario

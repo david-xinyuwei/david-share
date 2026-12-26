@@ -1,0 +1,77 @@
+{
+ "prompt": "建一辆 26 寸山地自行车：菱形铝合金车架，前避震叉，前后碟刹，单盘链条传动，平把、车座和一对脚踏，轴距 1100 mm。请给出可旋转查看的 3D 模型，并估算整车质量。",
+ "summary": "按原可视化参数建立26寸硬尾山地车，轴距1100毫米，保留空心铝架、前避震叉、双碟刹、八速单盘传动、独立链节及胎纹。简化飞轮齿形、避震内部与紧固螺纹，按分件材质估重约13.4千克。",
+ "model": "gpt-6.3-astra",
+ "actual_model": "gpt-6.3-astra-2026-12-11",
+ "reasoning_effort": "xhigh",
+ "effort_lowered_from": null,
+ "attempts": 2,
+ "latency_s": 1103.8,
+ "created_at": "2026-12-24T12:15:06+00:00",
+ "model_calls": [
+  {
+   "reasoning_effort": "xhigh",
+   "usage": {
+    "completion_tokens": 31932,
+    "prompt_tokens": 4873,
+    "total_tokens": 36805,
+    "completion_tokens_details": {
+     "accepted_prediction_tokens": 0,
+     "audio_tokens": 0,
+     "reasoning_tokens": 15259,
+     "rejected_prediction_tokens": 0,
+     "text_tokens": null
+    },
+    "prompt_tokens_details": {
+     "audio_tokens": 0,
+     "cache_write_tokens": 4870,
+     "cached_tokens": 0,
+     "image_tokens": null,
+     "text_tokens": null
+    },
+    "latency_checkpoint": {
+     "engine_tbt_ms": 21,
+     "engine_ttft_ms": 572,
+     "engine_ttlt_ms": 669595,
+     "pre_inference_ms": 128,
+     "service_tbt_ms": 21,
+     "service_ttft_ms": 1102,
+     "service_ttlt_ms": 670121,
+     "user_visible_ttft_ms": 974
+    }
+   }
+  },
+  {
+   "reasoning_effort": "xhigh",
+   "usage": {
+    "completion_tokens": 17320,
+    "prompt_tokens": 21384,
+    "total_tokens": 38704,
+    "completion_tokens_details": {
+     "accepted_prediction_tokens": 0,
+     "audio_tokens": 0,
+     "reasoning_tokens": 9633,
+     "rejected_prediction_tokens": 0,
+     "text_tokens": null
+    },
+    "prompt_tokens_details": {
+     "audio_tokens": 0,
+     "cache_write_tokens": 16511,
+     "cached_tokens": 4870,
+     "image_tokens": null,
+     "text_tokens": null
+    },
+    "latency_checkpoint": {
+     "engine_tbt_ms": 20,
+     "engine_ttft_ms": 1250,
+     "engine_ttlt_ms": 354982,
+     "pre_inference_ms": 204,
+     "service_tbt_ms": 20,
+     "service_ttft_ms": 1861,
+     "service_ttlt_ms": 355578,
+     "user_visible_ttft_ms": 1657
+    }
+   }
+  }
+ ]
+}

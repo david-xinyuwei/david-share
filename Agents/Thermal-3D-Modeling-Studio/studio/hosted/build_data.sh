@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Data layer of the hosted edition's image (hosted/Dockerfile.data), run inside the image build at /app.
-# A clean clone carries neither the vendored three.js files nor the 15 reference STEP solids (both are git-ignored):
-# they are fetched and built here, as infra/vm-install.sh does on the VM. Whatever the context already has is kept.
+# A clean clone carries neither the vendored three.js files nor the saved examples' STEP solids (both are git-ignored): they are
+# fetched and built here, from the scripts in cad_saved/, as infra/vm-install.sh does on the VM. What the context has is kept.
 set -euo pipefail
 cd /app
 if [ ! -f static/vendor/three/three.module.js ]; then
@@ -25,12 +25,12 @@ if [ "$(solids cad_cache)" -eq 0 ]; then
     CAD_EDGE_FINISH=0 python pregen_cad.py $bad > /tmp/pregen-zh-noedge.log 2>&1 || true
     grep -q "done. failed: none" /tmp/pregen-zh-noedge.log || { tail -n 20 /tmp/pregen-zh-noedge.log; exit 1; }
   fi
-  echo "reference solids, Chinese part names: $(solids cad_cache) in $(( $(date +%s) - t )) s"
+  echo "saved solids, Chinese part names: $(solids cad_cache) in $(( $(date +%s) - t )) s"
 fi
 if [ "$(solids cad_cache_en)" -eq 0 ]; then
   t=$(date +%s)
   python pregen_cad.py --lang en > /tmp/pregen-en.log 2>&1 || true
   grep -q "done. failed: none" /tmp/pregen-en.log || { tail -n 20 /tmp/pregen-en.log; exit 1; }
-  echo "reference solids, English part names: $(solids cad_cache_en) in $(( $(date +%s) - t )) s"
+  echo "saved solids, English part names: $(solids cad_cache_en) in $(( $(date +%s) - t )) s"
 fi
 echo "BUILD_DATA=PASS three_js_files=$(find static/vendor -name '*.js' | wc -l) solids_zh=$(solids cad_cache) solids_en=$(solids cad_cache_en)"

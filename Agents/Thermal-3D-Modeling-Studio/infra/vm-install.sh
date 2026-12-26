@@ -7,7 +7,7 @@
 #   1 wait for the first-boot package jobs     2 fetch the studio from the repository
 #   3 studio/deploy/bootstrap_vm.sh: packages, service user, Python venv with pinned packages, nginx, certificate
 #   4 /opt/thermal-3d-studio/.env               5 studio/deploy/remote_install.sh: code, three.js, systemd service
-#   6 the 15 reference STEP solids, Chinese and English names     7 restart and health checks
+#   6 the STEP solids of the 20 saved examples, both languages    7 restart and health checks
 #
 # Run Command returns only the last 4 KB of output, so this prints one line per step and THERMAL_INSTALL=PASS|FAIL;
 # the full log is /var/log/thermal-install.log. Running it again updates the code and keeps the solids and the sign-in.
@@ -129,7 +129,7 @@ pregen() { local out=$1 envs=$2; shift 2; sudo -u studio -H env $envs bash -c "c
 failed_ids() { { grep -m1 'done. failed:' "$1" | grep -o "'[a-z0-9_-]*'" | tr -d "'" | paste -sd ' ' -; } || true; }
 NO_EDGE=none
 if [ "$BUILD_SOLIDS" = "true" ]; then
-  say "6/7 building the 15 reference STEP solids with OpenCascade (no model call)"
+  say "6/7 building the STEP solids of the 20 saved examples with OpenCascade (no model call)"
   t=$(date +%s)
   pregen /tmp/thermal-pregen-zh.log ""
   if ! grep -q "done. failed: none" /tmp/thermal-pregen-zh.log; then
@@ -150,7 +150,7 @@ if [ "$BUILD_SOLIDS" = "true" ]; then
     fail "pregen_cad.py --lang en: $(grep -m1 'failed:' /tmp/thermal-pregen-en.log || tail -n 1 /tmp/thermal-pregen-en.log); run up.ps1 again to retry"
   say "   English part names: done in $(( $(date +%s) - t )) s"
 else
-  say "6/7 reference solids skipped (-SkipReferenceSolids)"
+  say "6/7 STEP solids of the saved examples skipped (-SkipReferenceSolids)"
 fi
 ZH=$(solids cad_cache)
 EN=$(solids cad_cache_en)

@@ -13,8 +13,8 @@
   2. Resource group.
   3. infra/hosted.bicep, first pass: a Foundry resource with a project and the model deployments (Microsoft Entra sign-in
      only), a container registry, the web front's managed identity, a Container Apps environment and the roles.
-  4. Three images, built in the registry (no local Docker): dependencies, data (three.js files and the 15 reference STEP
-     solids are fetched and built inside the build), code. An image whose inputs did not change is not built again.
+  4. Three images, built in the registry (no local Docker): dependencies, data (three.js files are fetched and the STEP
+     solids of the 20 saved examples are built inside the build), code. An image whose inputs did not change is not built again.
   5. The hosted agent: a version with the code image, created by infra/deploy_agent.py.
   6. infra/hosted.bicep, second pass: the agent's own identity gets model access; the web front. Then a check through the
      front's public address: health, sign-in and one model call made by the agent.
@@ -32,8 +32,8 @@ param(
   [string]$Location = 'swedencentral',
   [string]$FrontLocation,   # empty: -Location, else the next region below where Container Apps can create an environment
   [string]$Subscription,
-  [string]$GptModel = 'gpt-6.2-astra',
-  [string]$GptModelVersion = '2026-11-17',
+  [string]$GptModel = 'gpt-6.3-astra',
+  [string]$GptModelVersion = '2026-12-11',
   [ValidateSet('Auto', 'GlobalStandard', 'DataZoneStandard')][string]$GptSku = 'Auto',
   [ValidateRange(1, 10000)][int]$GptCapacity = 100,
   [switch]$SkipImageModel,
@@ -173,7 +173,7 @@ function Build-Image([string]$Acr, [string]$Repository, [string]$Context, [strin
     Get-Content -LiteralPath $log -Tail 25 | ForEach-Object { Write-Host "   | $_" }
     throw "az acr build $image failed (exit $code); full log: $log"
   }
-  Get-Content -LiteralPath $log | Select-String -Pattern 'IMPORT_OK|BUILD_DATA=|reference solids' | ForEach-Object { Write-Host "   $($_.Line.Trim())" }
+  Get-Content -LiteralPath $log | Select-String -Pattern 'IMPORT_OK|BUILD_DATA=|saved solids' | ForEach-Object { Write-Host "   $($_.Line.Trim())" }
 }
 
 $status = 'FAIL'
@@ -211,7 +211,7 @@ try {
     $catalog = @(Invoke-Az @('cognitiveservices', 'model', 'list', '-l', $Location, '-o', 'json') -Json | Where-Object { $_ -and $_.kind -eq 'AIServices' })
     foreach ($w in $wanted) {
       if (-not ($catalog | Where-Object { $_.model.name -eq $w.name -and $_.model.version -eq $w.version })) {
-        throw "Model $($w.name) version $($w.version) is not offered in $Location. Pick another -Location$(if ($w.name -ne $GptModel) { ', -ImageModel/-ImageModelVersion or -SkipImageModel' })."
+        throw "Model $($w.name) version $($w.version) is not offered in $Location. Pick another -Location$(if ($w.name -ne $GptModel) { ', -ImageModel/-ImageModelVersion or -SkipImageModel' } else { ' or -GptModel/-GptModelVersion' })."
       }
     }
     Write-Host "   models offered in ${Location}: $(($wanted | ForEach-Object { "$($_.name) $($_.version)" }) -join ', ')"
@@ -229,7 +229,7 @@ try {
         Write-Host "   $GptModel $c in ${Location}: $free K tokens/min free, $GptCapacity needed"
         if ($free -ge $GptCapacity) { $sku = $c; break }
       }
-      if (-not $sku) { throw "No free $GptModel quota for $GptCapacity K tokens/min in $Location ($($candidates -join ', ')). Lower -GptCapacity, pick another -Location or request quota." }
+      if (-not $sku) { throw "No free $GptModel quota for $GptCapacity K tokens/min in $Location ($($candidates -join ', ')). Lower -GptCapacity, pick another -Location or -GptModel, or request quota." }
     }
     if (-not $SkipImageModel -and -not ($existingDeployments | Where-Object { $_ -and $_.name -eq $ImageModel })) {
       if (-not $usage) { $usage = Invoke-Az @('cognitiveservices', 'usage', 'list', '-l', $Location, '-o', 'json') -Json }
@@ -294,9 +294,19 @@ try {
   # 3 ------------------------------------------------------------------------------------------------ Azure resources
   $base = Step '3/6 Azure resources (infra/hosted.bicep, first pass): Foundry resource, project and models, registry, identity, environment, roles' {
     $pinned = Join-Path $StateDir 'front-region.txt'
-    $regions = $(if ($FrontLocation) { @($FrontLocation) }
-                 elseif (Test-Path -LiteralPath $pinned) { @((Get-Content -Raw -LiteralPath $pinned).Trim()) }
-                 else { @($Location) + @($frontFallback | Where-Object { $_ -ne $Location }) })
+    $regions = @(if ($FrontLocation) { $FrontLocation }
+                 elseif (Test-Path -LiteralPath $pinned) { (Get-Content -Raw -LiteralPath $pinned).Trim() }
+                 else {
+                   # An interrupted run leaves no front-region.txt: take the environment it made, and leave out a region that refused
+                   # one (a second deployment onto the refused environment waited for 17 minutes, 26 December 2026).
+                   $url = "https://management.azure.com/subscriptions/$($receipt.subscriptionId)/resourceGroups/$ResourceGroup/providers/Microsoft.App/managedEnvironments?api-version=2024-03-01"
+                   $made = @((Invoke-Az @('rest', '--method', 'get', '--url', $url, '-o', 'json') -Json -NoSubscription).value | Where-Object { $_ } |
+                             ForEach-Object { [pscustomobject]@{ region = $_.name -replace '^.*-env-', ''; ready = $_.properties.provisioningState -eq 'Succeeded' } })
+                   $ready = @($made | Where-Object { $_.ready } | ForEach-Object { $_.region })
+                   $refused = @($made | Where-Object { -not $_.ready } | ForEach-Object { $_.region })
+                   if ($ready.Count) { $ready[0] } else { @($Location) + $frontFallback | Select-Object -Unique | Where-Object { $_ -notin $refused } }
+                 })
+    if (-not $regions.Count) { throw 'ManagedEnvironmentCapacityHeavyUsageError in every region of the list on an earlier run. Pass -FrontLocation with another region.' }
     $v = $null
     foreach ($r in $regions) {
       $parameters.frontLocation = @{ value = $r }
@@ -314,7 +324,7 @@ try {
   }
 
   # 4 ------------------------------------------------------------------------------------------------ images
-  $image = Step '4/6 images, built in the registry: dependencies, data (three.js and the reference solids are built here: up to 20 minutes the first time), code' {
+  $image = Step '4/6 images, built in the registry: dependencies, data (three.js and the saved solids are built here: the longest part the first time), code' {
     $work = Join-Path $StateDir 'build'
     if (Test-Path -LiteralPath $work) { Remove-Item -LiteralPath $work -Recurse -Force }
     $ctxBase, $ctxData, $ctxCode = (Join-Path $work 'base'), (Join-Path $work 'data'), (Join-Path $work 'code')
@@ -325,7 +335,7 @@ try {
     Copy-Item -LiteralPath (Join-Path $studio 'hosted/Dockerfile.base') -Destination (Join-Path $ctxBase 'Dockerfile')
     # Data: what the page serves, and what hosted/build_data.sh needs to fetch three.js and build the solids. Folders a
     # local run already filled (static/vendor, cad_cache, cad_cache_en, render_cache) are used as they are.
-    foreach ($d in 'static', 'cache', 'cad_examples', 'cad_examples_en', 'cad_cache', 'cad_cache_en', 'render_cache') {
+    foreach ($d in 'static', 'cache', 'cad_saved', 'cad_saved_en', 'cad_examples', 'cad_examples_en', 'cad_cache', 'cad_cache_en', 'render_cache') {
       if (Test-Path -LiteralPath (Join-Path $studio $d)) { Copy-Tree (Join-Path $studio $d) (Join-Path $ctxData $d) @('__pycache__') @('*.pyc', '*.js.gz') }
     }
     New-Item -ItemType Directory -Force -Path (Join-Path $ctxData 'tools'), (Join-Path $ctxData 'hosted') | Out-Null

@@ -52,7 +52,7 @@ RESPONSES_EFFORT = os.getenv("RESPONSES_REASONING_EFFORT", "low")
 BOOT = time.time()
 
 # What the web front may replay. Sign-in, saved examples and static files never come here: the front serves them itself.
-ALLOWED = re.compile(r"^(/healthz|/api/me|/api/(generate|cad|render|render/mai|concept|proposal|connection/test)"
+ALLOWED = re.compile(r"^(/healthz|/api/me|/api/(generate|selfcheck|cad|render|render/mai|concept|proposal|connection/test)"
                      r"|/api/cad/file/[0-9a-f]{12}/[A-Za-z0-9_.]{1,40})$")
 PASS_RESPONSE_HEADERS = ("content-disposition", "cache-control", "x-proposal-narrative", "x-proposal-tokens")
 
@@ -258,6 +258,12 @@ async def backend_sse(path: str, body: dict[str, Any]) -> AsyncIterator[tuple[st
                     yield event, payload if isinstance(payload, dict) else {"value": payload}
 
 
+def model_label() -> str:
+    """gpt-6.3-astra → GPT-6.3; the same rule as proposal.model_label and modelName in static/app.js."""
+    m = re.match(r"gpt-(\d+(?:\.\d+)?)", os.getenv("AOAI_DEPLOYMENT", ""), re.IGNORECASE)
+    return f"GPT-{m.group(1)}" if m else "GPT-6"
+
+
 def metric_lines(metrics: Any) -> str:
     rows = [m for m in metrics or [] if isinstance(m, dict)]
     return "".join(f"- {m.get('label', '')}: {m.get('value', '')} {m.get('unit', '')}".rstrip()
@@ -273,7 +279,8 @@ async def studio_turn(text: str, cancelled: asyncio.Event) -> AsyncIterator[str]
                if en else "请描述要建模的零件，例如：320 × 180 × 12 mm 的铝制水冷板，6 条 S 形流道。")
         return
     t0 = time.time()
-    yield ("Track A. GPT-6 is writing the three.js model" if en else "轨 A：GPT-6 正在写 three.js 模型")
+    gpt = model_label()
+    yield (f"Track A. {gpt} is writing the three.js model" if en else f"轨 A：{gpt} 正在写 three.js 模型")
     generation: dict[str, Any] | None = None
     async for event, data in backend_sse("/api/generate", {"messages": [{"role": "user", "content": text[:8000]}], "lang": lang,
                                                            "reasoning_effort": RESPONSES_EFFORT}):
@@ -295,8 +302,8 @@ async def studio_turn(text: str, cancelled: asyncio.Event) -> AsyncIterator[str]
            f"{generation.get('summary', '')}\n\n**{'Figures printed by the model (its own estimates)' if en else '模型给出的指标（模型自己的估算）'}**\n\n"
            f"{metric_lines(generation.get('metrics'))}\n")
 
-    yield ("Track B. GPT-6 is writing the CadQuery script; OpenCascade builds the STEP solid" if en
-           else "轨 B：GPT-6 正在写 CadQuery 脚本，OpenCascade 构建 STEP 实体")
+    yield (f"Track B. {gpt} is writing the CadQuery script; OpenCascade builds the STEP solid" if en
+           else f"轨 B：{gpt} 正在写 CadQuery 脚本，OpenCascade 构建 STEP 实体")
     cad: dict[str, Any] | None = None
     async for event, data in backend_sse("/api/cad", {"prompt": text[:8000], "summary": str(generation.get("summary", ""))[:4000],
                                                       "html": str(generation.get("html", ""))[:400_000], "lang": lang,

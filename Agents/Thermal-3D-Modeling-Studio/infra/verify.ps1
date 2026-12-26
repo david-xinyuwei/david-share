@@ -5,11 +5,11 @@
 
 .DESCRIPTION
   Always (no model tokens except one 64-token reply):
-    healthz over HTTPS, HTTP redirected to HTTPS, a wrong password rejected, sign-in, the 15 scenarios, the
-    pre-generated STEP solid of every scenario in Chinese and English, and one GPT-6 round trip through the
+    healthz over HTTPS, HTTP redirected to HTTPS, a wrong password rejected, sign-in, the 20 scenarios, the
+    pre-generated STEP solid of every scenario in Chinese and English, and one model round trip through the
     server's managed identity, the VM's or the hosted agent's (/api/connection/test).
   With -Full (a few thousand tokens and one low-quality image):
-    Generate STEP live: GPT-6 writes a CadQuery script and OpenCascade on the server builds it; the STEP is downloaded.
+    Generate STEP live: the model writes a CadQuery script and OpenCascade on the server builds it; the STEP is downloaded.
     One gpt-image concept picture, when an image model is deployed.
 
   Reads outputs.json and portal-password.txt from the state directory of up.ps1 or up-hosted.ps1 and writes
@@ -106,10 +106,10 @@ Check 'sign in' {
   [ordered]@{ user = $r.user; role = $r.role }
 }
 $ids = @()
-Check '15 scenarios' {
+Check '20 scenarios' {
   $r = Invoke-RestMethod -Uri "$base/api/scenarios" -WebSession $session -TimeoutSec 30
   $script:ids = @($r.scenarios | ForEach-Object { $_.id })
-  if ($ids.Count -ne 15) { throw "$($ids.Count) scenarios" }
+  if ($ids.Count -ne 20) { throw "$($ids.Count) scenarios" }
   [ordered]@{ scenarios = $ids.Count }
 }
 foreach ($lang in 'zh', 'en') {
@@ -125,14 +125,14 @@ foreach ($lang in 'zh', 'en') {
     [ordered]@{ solids = $found }
   }
 }
-Check 'GPT-6 round trip (managed identity)' {
+Check 'model round trip (managed identity)' {
   $r = Invoke-RestMethod -Uri "$base/api/connection/test?lang=en" -Method Post -WebSession $session -TimeoutSec 120
   if (-not $r.ok) { throw "$(Get-Field $r 'error')" }
   [ordered]@{ deployment = $r.deployment; actual_model = (Get-Field $r 'actual_model'); latency_s = $r.latency_s }
 }
 
 if ($Full) {
-  Check 'Generate STEP live (GPT-6 + OCCT)' {
+  Check 'Generate STEP live (model + OCCT)' {
     $body = @{ scenario_id = 'coldplate'; lang = 'en'; reasoning_effort = 'low'
                prompt = 'An aluminium battery cold plate, 320 x 180 x 12 mm, with six S-shaped coolant channels and two fittings.' } | ConvertTo-Json
     $r = Invoke-WebRequest -Uri "$base/api/cad" -Method Post -ContentType 'application/json' -Body $body -WebSession $session -TimeoutSec 1200

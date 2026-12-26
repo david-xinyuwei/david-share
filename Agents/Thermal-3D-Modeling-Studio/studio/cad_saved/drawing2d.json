@@ -1,0 +1,45 @@
+{
+ "prompt": "这是我们一个零件的二维工程图，请识别视图和标注尺寸，还原成可旋转、可剖切的 3D 模型，并列出你识别到的主要尺寸和假设。",
+ "summary": "按左主视、右俯视还原，外形与可视化模型一致。俯视中心Ø9.52与主视不符，顶台按主视估为Ø20×6毫米。两管经内腔与节流孔贯通。管壁、孔深、阀座及密封端盖为推定，线圈座按实心，省略阀针和绕组。",
+ "model": "gpt-6.3-astra",
+ "actual_model": "gpt-6.3-astra-2026-12-11",
+ "reasoning_effort": "xhigh",
+ "effort_lowered_from": null,
+ "attempts": 1,
+ "latency_s": 209.6,
+ "created_at": "2026-12-24T13:48:20+00:00",
+ "model_calls": [
+  {
+   "reasoning_effort": "xhigh",
+   "usage": {
+    "completion_tokens": 10590,
+    "prompt_tokens": 4856,
+    "total_tokens": 15446,
+    "completion_tokens_details": {
+     "accepted_prediction_tokens": 0,
+     "audio_tokens": 0,
+     "reasoning_tokens": 7269,
+     "rejected_prediction_tokens": 0,
+     "text_tokens": null
+    },
+    "prompt_tokens_details": {
+     "audio_tokens": 0,
+     "cache_write_tokens": 417,
+     "cached_tokens": 4436,
+     "image_tokens": null,
+     "text_tokens": null
+    },
+    "latency_checkpoint": {
+     "engine_tbt_ms": 19,
+     "engine_ttft_ms": 2272,
+     "engine_ttlt_ms": 200865,
+     "pre_inference_ms": 97,
+     "service_tbt_ms": 19,
+     "service_ttft_ms": 2969,
+     "service_ttlt_ms": 201559,
+     "user_visible_ttft_ms": 2872
+    }
+   }
+  }
+ ]
+}

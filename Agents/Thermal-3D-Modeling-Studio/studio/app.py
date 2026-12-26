@@ -1,4 +1,4 @@
-"""Thermal 3D Modeling Studio — GPT-6 Astra on Microsoft Foundry.
+"""Thermal 3D Modeling Studio — GPT-6.3 Astra on Microsoft Foundry.
 
 FastAPI backend: session login, scenario catalogue, streaming generation (SSE),
 pre-generated example cache. GPT-6 is called through the Azure OpenAI v1 endpoint with
@@ -17,6 +17,7 @@ import os
 import re
 import secrets
 import shutil
+import socket
 import subprocess
 import threading
 import time
@@ -27,13 +28,14 @@ from typing import Any, AsyncIterator
 from uuid import uuid4
 
 import aiohttp
+import httpx2
 from azure.core.credentials import AccessToken
 from azure.core.exceptions import ClientAuthenticationError
 from azure.identity import AzureCliCredential, ChainedTokenCredential, CredentialUnavailableError, ManagedIdentityCredential
 from fastapi import FastAPI, HTTPException, Request, Response
 from fastapi.responses import FileResponse, JSONResponse, RedirectResponse, StreamingResponse
 from fastapi.staticfiles import StaticFiles
-from openai import APIError, AsyncOpenAI, BadRequestError
+from openai import APIError, AsyncOpenAI, BadRequestError, DefaultAsyncHttpx2Client
 from pydantic import BaseModel, Field, field_validator, model_validator
 
 import cad_runner
@@ -67,7 +69,7 @@ CAD_EXAMPLE_PATH = BASE / "cad_examples" / "coldplate.py"
 CAD_EXAMPLE = CAD_EXAMPLE_PATH.read_text(encoding="utf-8") if CAD_EXAMPLE_PATH.exists() else ""
 
 AOAI_ENDPOINT = os.getenv("AOAI_ENDPOINT", "").rstrip("/")  # no default: a fresh environment must point at its own resource
-AOAI_DEPLOYMENT = os.getenv("AOAI_DEPLOYMENT", "gpt-6-astra")
+AOAI_DEPLOYMENT = os.getenv("AOAI_DEPLOYMENT", "gpt-6.3-astra")
 AOAI_REASONING_EFFORT = os.getenv("AOAI_REASONING_EFFORT", "medium").strip()
 # Values a request may name, cheapest first; AOAI_REASONING_EFFORT is the default when a request does not choose ("off"/"default"
 # = send nothing). GPT-6 Astra does not support 'none' (OpenAI reasoning guide; on 2026-11-14 its Chat Completions endpoint answered
@@ -75,7 +77,7 @@ AOAI_REASONING_EFFORT = os.getenv("AOAI_REASONING_EFFORT", "medium").strip()
 # 'low'. A deployment that refuses more narrows supported_efforts with its first such 400, and the UI follows.
 REASONING_EFFORTS = ("none", "low", "medium", "high", "xhigh")
 supported_efforts: tuple[str, ...] = ("low", "medium", "high", "xhigh")
-AOAI_MAX_TOKENS = int(os.getenv("AOAI_MAX_TOKENS", "24000"))
+AOAI_MAX_TOKENS = int(os.getenv("AOAI_MAX_TOKENS", "64000"))
 # Photoreal render step (轨 C): an image-edit model turns the WebGL snapshot into a studio product shot. Empty → step hidden.
 # Probed 2026-09-11 on gpt-image-2.5-sunburst: images.edit accepts size/quality/n/output_format, rejects input_fidelity.
 AOAI_IMAGE_DEPLOYMENT = os.getenv("AOAI_IMAGE_DEPLOYMENT", "").strip()
@@ -99,6 +101,13 @@ MAI_RENDER_MODEL = os.getenv("MAI_RENDER_MODEL", "").strip()
 PUBLIC_BASE_URL = os.getenv("PUBLIC_BASE_URL", "").strip().rstrip("/")
 # SDK-level transparent retries on 408/429/5xx: explicit so a request_id maps to a known number of billed attempts.
 AOAI_MAX_RETRIES = int(os.getenv("AOAI_MAX_RETRIES", "1"))
+# Seconds one call may stay silent before the SDK sends it again, per reasoning effort. Longest answers seen on 2026-12-24: 145 s at
+# low (gpt-6.3-astra), 832 s at xhigh (gpt-6.2-astra; 679 s with 6.3). With one limit of 1800 s, a lost call cost half an hour.
+AOAI_TIMEOUT_S = {"low": 300, "medium": 600, "high": 900, "xhigh": 1200}
+AOAI_TIMEOUT_DEFAULT_S = 600
+# At high effort the model is silent for minutes; Azure drops idle TCP flows after about 4, so the socket sends keepalives.
+TCP_KEEPALIVE = [(socket.SOL_SOCKET, socket.SO_KEEPALIVE, 1), (socket.IPPROTO_TCP, socket.TCP_KEEPIDLE, 60),
+                 (socket.IPPROTO_TCP, socket.TCP_KEEPINTVL, 30), (socket.IPPROTO_TCP, socket.TCP_KEEPCNT, 10)]
 HISTORY_TURNS = int(os.getenv("HISTORY_TURNS", "3"))  # assistant turns kept for iteration
 # Predicted outputs: when iterating on a previous model, send its raw output as the prediction so
 # unchanged code is accepted instead of decoded token-by-token. Off by default — gpt-6-astra
@@ -109,8 +118,11 @@ AOAI_PREDICTED_OUTPUTS = os.getenv("AOAI_PREDICTED_OUTPUTS", "0").strip().lower(
 CAD_TIMEOUT_S = int(os.getenv("CAD_TIMEOUT_S", "150"))
 CAD_MAX_ATTEMPTS = int(os.getenv("CAD_MAX_ATTEMPTS", "3"))
 CAD_KEEP_JOBS = int(os.getenv("CAD_KEEP_JOBS", "40"))
-# Reasoning + script tokens of one CAD call. 12000 ran out at effort high on 2026-12-12 (mchx, 230 s); ~52 tok/s keeps 24000 < 600 s.
-CAD_MAX_TOKENS = int(os.getenv("CAD_MAX_TOKENS", "24000"))
+# Reasoning + script tokens of one CAD call. gpt-6.3-astra at xhigh used 31,932 (2026-12-24); at ~47 tok/s its 1200 s allow ~56,000.
+CAD_MAX_TOKENS = int(os.getenv("CAD_MAX_TOKENS", "64000"))
+# The result is checked before the customer gets it, and clear faults go back to the model in the same task (0 = off).
+SELF_CHECK = os.getenv("SELF_CHECK", "1").strip().lower() not in ("0", "false", "off", "")
+SELF_CHECK_TIMEOUT_S = 90
 CAD_AVAILABLE = importlib.util.find_spec("cadquery") is not None
 
 PORTAL_USERNAME = os.getenv("PORTAL_USERNAME", "studio")
@@ -226,10 +238,13 @@ class ModelConnection:
     def host(self) -> str:
         return self.endpoint.split("//", 1)[-1]
 
-    async def client(self) -> AsyncOpenAI:
+    async def client(self, effort: str | None = None) -> AsyncOpenAI:
         # Visitor → their key. Host → AOAI_API_KEY from .env if the resource uses key auth, else an Entra ID token.
         api_key = self.key or AOAI_API_KEY or await tokens.get()
-        return AsyncOpenAI(base_url=f"{self.endpoint}/openai/v1", api_key=api_key, timeout=600, max_retries=AOAI_MAX_RETRIES)
+        timeout = AOAI_TIMEOUT_S.get(effort or "", AOAI_TIMEOUT_DEFAULT_S)
+        return AsyncOpenAI(base_url=f"{self.endpoint}/openai/v1", api_key=api_key, timeout=timeout, max_retries=AOAI_MAX_RETRIES,
+                           http_client=DefaultAsyncHttpx2Client(timeout=timeout,
+                                                                transport=httpx2.AsyncHTTPTransport(socket_options=TCP_KEEPALIVE)))
 
 
 def host_connection() -> ModelConnection:
@@ -480,6 +495,7 @@ async def me(request: Request):
     return {
         "user": user,
         "role": role,
+        "self_check": SELF_CHECK,
         "deployment": AOAI_DEPLOYMENT,
         "endpoint": AOAI_ENDPOINT,
         "endpoint_host": AOAI_ENDPOINT.split("//", 1)[-1],
@@ -720,7 +736,7 @@ async def run_generation(body: GenerateBody, conn: ModelConnection | None = None
         await gen_slots.acquire()
         slot = True
         # Host connection: a cold Entra token fetch can take seconds — heartbeats cover it. Visitor key: immediate.
-        async for kind, item in with_heartbeat(_single(conn.client())):
+        async for kind, item in with_heartbeat(_single(conn.client(effort))):
             if kind == "heartbeat":
                 yield sse("heartbeat", {"t": round(time.time() - t0, 1)})
             else:
@@ -870,6 +886,36 @@ async def generate(body: GenerateBody, request: Request):
                              headers={"Cache-Control": "no-cache", "X-Accel-Buffering": "no"})
 
 
+class SelfCheckBody(BaseModel):
+    request: str = Field(min_length=1, max_length=60_000)   # every request of this conversation, oldest first
+    summary: str = Field(default="", max_length=8000)
+    controls: list[str] = Field(default_factory=list, max_length=60)
+    labels: str = Field(default="", max_length=4000)
+    image: str = Field(max_length=MAX_IMAGE_DATA_URL_CHARS)
+    lang: str = Field(default="zh", max_length=16)
+
+    @field_validator("image")
+    @classmethod
+    def _image_is_supported_data_url(cls, v: str) -> str:
+        return Message._image_is_supported_data_url(v)
+
+
+@app.post("/api/selfcheck")
+async def selfcheck(body: SelfCheckBody, request: Request):
+    """The page shows the finished web 3D scene to the model before the customer judges it."""
+    require_user(request)
+    conn = connection_from_request(request, body.lang)
+    lines = [f"Requests of the customer, oldest first:\n{body.request[:6000]}", f"Summary by the tool: {body.summary[:1500]}",
+             "Buttons in the scene: " + (" / ".join(c[:40] for c in body.controls) or "none"),
+             f"Text shown on top of the scene (it is not in the picture): {body.labels[:1200] or 'none'}",
+             "The picture shows the 3D scene as it looks after loading, before any button is pressed."]
+    try:
+        return {"checked": True, "problems": await find_problems(conn, "\n".join(lines), body.image, body.lang)}
+    except Exception as e:  # noqa: BLE001 — a check that cannot be made must not cost the customer the finished scene
+        log.warning("self-check of a scene not made: %s: %s", type(e).__name__, str(e)[:200])
+        return {"checked": False, "problems": []}
+
+
 @app.post("/api/connection/test")
 async def connection_test(request: Request, lang: str = "zh"):
     """Cheapest possible round-trip with the effective connection before a long-running generation."""
@@ -909,7 +955,7 @@ CAD_PROMPT = """你是「GPT-6 3D 建模工坊」的 CAD 实体建模引擎（�
 
 【脚本规范】
 1. 只允许 import cadquery as cq 以及标准库 math / itertools / functools。禁止 os、sys、subprocess、open()、exec/eval、cq.exporters 等任何文件或系统操作——导出由服务器完成。
-2. 参数集中在脚本开头的 P = {...} 字典中（单位 mm，键名用英文，值只用数字/字符串），尽量沿用 three.js 版本 P 中的尺寸，保证两轨一致。
+2. 参数集中在脚本开头的 P = {...} 字典中（单位 mm，键名用英文，值只用数字/字符串），尽量沿用 three.js 版本 P 中的尺寸，保证两轨一致。坐标系：Z 轴竖直向上（three.js 版本的 Y 轴向上对应这里的 Z 轴），产品按正常使用时的姿态摆放，不要躺倒。
 3. 必须定义变量 result：一个 cq.Workplane（栈上为实体）或 cq.Shape；多零件用 .union() 合并成一个实体，或用 cq.Compound.makeCompound([...]) 组成复合体。定义 DENSITY（g/cm³：铝 2.70、铜 8.96、黄铜 8.50、不锈钢 7.90、工程塑料 1.40）。
 4. 可选：METRICS = [{"label","value","unit","note"}] 列出 3–5 项由脚本按 P 计算的补充工程量（流道总长、翅片数、换热面积等）；label / note 用中文，value 用 round() 保留 2–3 位小数，unit 可含 ²/³ 等字符；体积、质量、包络尺寸由服务器从 B-rep 计算，不要重复给出。
 5. 性能：布尔运算（union / cut）总次数控制在 60 次以内，整个脚本必须在 60 s 内完成。重复件（翅片、针肋、扁管）数量 > 40 时不要逐个 union：用 cq.Compound.makeCompound(list_of_solids) 组成复合体，或按数量比例简化（在 SUMMARY 中说明）。避免对同一个大实体做几十次 cut：先把所有要减去的特征 union 成一个工具体，再 cut 一次。
@@ -995,12 +1041,84 @@ def cad_messages(body: CadBody, attempts: list[dict[str, Any]]) -> list[dict[str
     ctx.append("Output the CadQuery script per the contract." if en else "请按契约输出 CadQuery 脚本。")
     system = CAD_PROMPT + CAD_PROMPT_EN if en else CAD_PROMPT
     msgs: list[dict[str, Any]] = [{"role": "system", "content": system}, {"role": "user", "content": "\n\n".join(ctx)}]
-    repair = ("The server failed to run your script; the error is below. Fix it and re-output the complete answer under the same contract, without explanations:\n"
-              if en else "服务器执行你的脚本失败，错误如下（请修正后按同样契约完整重新输出，不要解释）：\n")
+    repair = {None: "The server failed to run your script; the error is below. Fix it and re-output the complete answer under the same contract, without explanations:\n",
+              "self_check": "The script runs, but the check of the solid found the faults below. Fix them, keep everything else, and re-output the complete answer under the same contract, without explanations:\n"
+              } if en else {
+              None: "服务器执行你的脚本失败，错误如下（请修正后按同样契约完整重新输出，不要解释）：\n",
+              "self_check": "脚本能运行，但检查实体时发现下面的问题（请只修正这些问题，其他部分保持不变，按同样契约完整重新输出，不要解释）：\n"}
     for a in attempts:
         msgs.append({"role": "assistant", "content": a["raw"]})
-        msgs.append({"role": "user", "content": repair + a["error"][:2500]})
+        msgs.append({"role": "user", "content": repair[a.get("kind")] + a["error"][:2500]})
     return msgs
+
+
+# Self-check: the tool looks at its own result before the customer does and has the model repair clear faults in the same task.
+CHECK_RULES = """You check the result of a 3D-modelling tool before the customer sees it. Report only clear faults that the customer would ask to have fixed:
+- the product is not recognisable, or it is another product than the one requested;
+- a main part that the request names is missing, or a requested number of parts or a requested overall size is clearly wrong;
+- parts that must be joined are detached or float; the product lies on its side or upside down;
+- in a picture: the scene is blank, shows an error text, or large areas are pure white through a display fault.
+Do not report: taste, colours, lighting, simplified details, missing small parts, anything the request does not name, content that one of the listed buttons may show (another variant, a second view, an opened state, a comparison: assume it is there), and items that are meant to stand apart (separate machines, stacks, an open mould, an exploded view).
+If you are not sure, report nothing. Answer with JSON only: {"problems": ["<one concrete sentence: what is wrong, where, and what it should be>"]}. An empty list means the result can go to the customer."""
+
+SOLID_RULES = """You check a STEP solid before the customer gets it. You see the customer's request and facts that the CAD kernel measured. Answer these questions one by one:
+1. Do the parts belong to the requested product, or is it another product?
+2. Is a main part that the request names missing from the parts list (names may differ), or is a requested number of parts clearly wrong?
+3. Compare the measured overall size with the overall size in the request; the axes may be swapped. Is it more than 20 % off without a good reason? Good reasons: ports, pipes, handles or feet outside the named size, an opened or exploded state, several objects side by side.
+4. Take every group listed as touching no other part (the parts inside one group do touch each other). Must this group be fastened to, or rest on, another part in the real product? Then it is loose, and that is a fault. No fault: separate machines and stations, an opened mould or lid with the parts that belong to that half, stacked packages, an exploded view.
+Report every "yes" as a fault. Do not report: simplified details, missing small parts, materials, colours, anything the request does not name.
+Answer with JSON only: {"problems": ["<one concrete sentence: what is wrong, where, and what it should be, with the measured numbers>"]}. An empty list means the solid can go to the customer."""
+
+
+async def find_problems(conn: ModelConnection, text: str, image: str | None = None, lang: str | None = "zh", rules: str = CHECK_RULES) -> list[str]:
+    """Clear faults in a finished result; [] = none. Raises when the check cannot be made.
+
+    The model looks twice, independently; a fault counts only when both looks report one, so a doubtful finding starts no repair."""
+    language = "English" if normalize_lang(lang) == "en" else "Simplified Chinese"
+    content: Any = [{"type": "text", "text": text}, {"type": "image_url", "image_url": {"url": image, "detail": "high"}}] if image else text
+    client = await conn.client("low")
+
+    async def look() -> list[str]:
+        resp = await client.chat.completions.create(
+            model=conn.deployment, reasoning_effort="low", max_completion_tokens=4000, response_format={"type": "json_object"},
+            messages=[{"role": "system", "content": f"{rules}\nWrite the sentences in {language}."}, {"role": "user", "content": content}])
+        found = json.loads(resp.choices[0].message.content or "{}").get("problems")
+        if not isinstance(found, list):
+            raise ValueError("the check returned no list")
+        return [str(p).strip()[:300] for p in found if str(p).strip()][:6]
+
+    try:
+        looks = await asyncio.wait_for(asyncio.gather(look(), look(), return_exceptions=True), SELF_CHECK_TIMEOUT_S)
+    finally:
+        await client.close()
+    lists = [x for x in looks if isinstance(x, list)]
+    if not lists:
+        raise next(x for x in looks if isinstance(x, BaseException))
+    return min(lists, key=len)
+
+
+async def check_solid(body: CadBody, conn: ModelConnection, attempt_dir: Path, result: dict[str, Any], summary: str) -> list[str]:
+    """Faults of a solid that was built without an error: broken bodies from the kernel's own test, the rest judged on measured facts."""
+    en = normalize_lang(body.lang) == "en"
+    facts = await asyncio.to_thread(cad_runner.solid_facts, attempt_dir)
+    if facts.get("invalid"):
+        return [(f"The solid of part \"{n}\" is not a valid closed body (self-intersecting or open); rebuild this part." if en
+                 else f"部件「{n}」的实体无效（自相交或没有封闭），请重做这个部件。") for n in facts["invalid"]]
+    return await find_problems(conn, solid_report(body.prompt, summary, result, facts), lang=body.lang, rules=SOLID_RULES)
+
+
+def solid_report(prompt: str | None, summary: str, result: dict[str, Any], facts: dict[str, Any]) -> str:
+    x, y, z = (round(v, 1) for v in result["bbox_mm"])
+    lines = [f"Request: {(prompt or '').strip()[:3000]}", f"Summary by the tool: {summary[:600]}",
+             f"Overall size of the solid in mm: X {x}, Y {y}, Z {z}; Z points up.",
+             "Parts (name, bodies, volume in cm3): " + "; ".join(f"{p['name']}, {p['solids']}, {p['volume_mm3'] / 1000:.1f}" for p in result.get("parts", [])[:40])]
+    if facts.get("apart"):
+        lines.append("Groups that touch no other part: " + "; ".join(
+            f"group {i}: " + " + ".join(f"{n} ({k} of its {total} bodies)" for n, k, total in a["parts"]) + f", {a['gap_mm']} mm from the nearest other part"
+            for i, a in enumerate(facts["apart"], 1)))
+    elif facts.get("complete"):
+        lines.append("Every part touches another part.")
+    return "\n".join(lines)
 
 
 def prune_cad_jobs(keep: int) -> None:
@@ -1022,7 +1140,7 @@ def lower_effort(effort: str | None) -> str:
 
 async def cad_model_call(messages: list[dict[str, Any]], effort: str | None = None, conn: ModelConnection | None = None) -> tuple[str, dict[str, Any]]:
     conn = conn or host_connection()
-    client = await conn.client()
+    client = await conn.client(effort)
     try:
         kwargs: dict[str, Any] = {"model": conn.deployment, "messages": messages, "max_completion_tokens": CAD_MAX_TOKENS}
         if effort:
@@ -1055,6 +1173,7 @@ async def run_cad(body: CadBody, conn: ModelConnection | None = None) -> AsyncIt
     yield sse("start", {"job_id": job_id, "model": conn.deployment, "source": "live", "max_attempts": CAD_MAX_ATTEMPTS, "reasoning_effort": effort,
                         "key_source": conn.source, "endpoint_host": conn.host})
     attempts: list[dict[str, Any]] = []
+    best: tuple[int, Path, dict[str, Any], dict[str, Any], dict[str, Any], list[str]] | None = None   # runnable, with the fewest faults
     last_error = ""
     tried = 0
     lowered_from: str | None = None          # effort of the first attempt that ran out of CAD_MAX_TOKENS
@@ -1063,6 +1182,48 @@ async def run_cad(body: CadBody, conn: ModelConnection | None = None) -> AsyncIt
     procs: list[subprocess.Popen] = []       # OCCT children of this job (killed if the client goes away)
     occt_done = threading.Event()            # set by the worker thread when run_script has returned
     occt_running = False
+
+    def deliver(made: int, tries: int, attempt_dir: Path, parsed: dict[str, Any], result: dict[str, Any], meta: dict[str, Any],
+                problems: list[str], checked: bool) -> str:
+        """The job's files and its `done` event, from version `made` of `tries`."""
+        for name in ("model.step", "model.stl", "model.py", "model.glb", "parts.json"):
+            shutil.copyfile(attempt_dir / name, job_dir / name)
+        if en and any(p["name"].startswith("实体") for p in result.get("parts", [])):
+            # cad_runner names the solids itself when a script has no PARTS; those fallback names are Chinese.
+            for p in result["parts"]:
+                p["name"] = re.sub(r"^实体", "Solid", p["name"])
+            atomic_write_text(job_dir / "parts.json", json.dumps(result["parts"], ensure_ascii=False))
+        self_check = {"checked": checked, "problems": problems, "repaired": [a["error"] for a in attempts if a.get("kind") == "self_check"]}
+        atomic_write_text(job_dir / "meta.json", json.dumps({
+            "job_id": job_id, "scenario_id": body.scenario_id, "prompt": body.prompt[:2000], "attempts": tries, "self_check": self_check,
+            "created_at": datetime.now(timezone.utc).isoformat(timespec="seconds"), "linked_request_id": body.request_id,
+            **{k: v for k, v in result.items() if k not in ("params",)}}, ensure_ascii=False))
+        prune_cad_jobs(CAD_KEEP_JOBS)
+        stats["cad_jobs"] = stats.get("cad_jobs", 0) + 1
+        latency = round(time.time() - t0, 1)
+        bb = result["bbox_mm"]
+        L = CAD_METRIC_LABELS[normalize_lang(body.lang)]
+        metrics = [
+            {"label": L["volume"][0], "value": f"{result['volume_mm3'] / 1000:.2f}", "unit": "cm³", "note": L["volume"][1]},
+            {"label": L["mass"][0], "value": f"{result['mass_kg']:.3f}", "unit": "kg", "note": L["mass"][1].format(d=result["density_g_cm3"])},
+            {"label": L["bbox"][0], "value": f"{bb[0]:.1f} × {bb[1]:.1f} × {bb[2]:.1f}", "unit": "mm", "note": L["bbox"][1]},
+            {"label": L["area"][0], "value": f"{result['area_mm2'] / 1e6:.4f}", "unit": "m²", "note": L["area"][1]},
+            {"label": L["topo"][0], "value": f"{result['solids']} / {result['faces']}", "unit": "", "note": L["topo"][1]},
+        ] + result.get("extra_metrics", [])
+        log.info("cad job=%s done attempts=%d version=%d latency=%.1fs occt=%.1fs step=%dB effort=%s checked=%s left=%d", job_id, tries, made, latency,
+                 result.get("elapsed_s", 0), result.get("step_bytes", 0), meta.get("reasoning_effort"), checked, len(problems))
+        return sse("done", {
+            "ok": True, "job_id": job_id, "attempts": tries, "summary": parsed["summary"], "code": parsed["code"],
+            "metrics": metrics, "raw": result, "latency_s": latency, "model": conn.deployment,
+            "actual_model": meta.get("actual_model"), "usage": meta.get("usage"), "source": "live",
+            "key_source": conn.source, "endpoint_host": conn.host,
+            "reasoning_effort": meta.get("reasoning_effort"), "effort_lowered_from": lowered_from, "self_check": self_check,
+            "files": {"step": f"/api/cad/file/{job_id}/model.step", "stl": f"/api/cad/file/{job_id}/model.stl",
+                      "py": f"/api/cad/file/{job_id}/model.py", "glb": f"/api/cad/file/{job_id}/model.glb"},
+            "parts": result.get("parts", []),
+            "created_at": datetime.now(timezone.utc).isoformat(timespec="seconds"),
+        })
+
     try:
         if not CAD_AVAILABLE:
             raise RuntimeError("CadQuery is not installed on the server (pip install cadquery); STEP export unavailable."
@@ -1124,48 +1285,35 @@ async def run_cad(body: CadBody, conn: ModelConnection | None = None) -> AsyncIt
                     result = item
             occt_running = False
             if result.get("ok"):
-                for name in ("model.step", "model.stl", "model.py", "model.glb", "parts.json"):
-                    shutil.copyfile(attempt_dir / name, job_dir / name)
-                if en and any(p["name"].startswith("实体") for p in result.get("parts", [])):
-                    # cad_runner names the solids itself when a script has no PARTS; those fallback names are Chinese.
-                    for p in result["parts"]:
-                        p["name"] = re.sub(r"^实体", "Solid", p["name"])
-                    atomic_write_text(job_dir / "parts.json", json.dumps(result["parts"], ensure_ascii=False))
-                atomic_write_text(job_dir / "meta.json", json.dumps({
-                    "job_id": job_id, "scenario_id": body.scenario_id, "prompt": body.prompt[:2000], "attempts": n,
-                    "created_at": datetime.now(timezone.utc).isoformat(timespec="seconds"), "linked_request_id": body.request_id,
-                    **{k: v for k, v in result.items() if k not in ("params",)}}, ensure_ascii=False))
-                prune_cad_jobs(CAD_KEEP_JOBS)
-                stats["cad_jobs"] = stats.get("cad_jobs", 0) + 1
-                latency = round(time.time() - t0, 1)
-                bb = result["bbox_mm"]
-                L = CAD_METRIC_LABELS[normalize_lang(body.lang)]
-                metrics = [
-                    {"label": L["volume"][0], "value": f"{result['volume_mm3'] / 1000:.2f}", "unit": "cm³", "note": L["volume"][1]},
-                    {"label": L["mass"][0], "value": f"{result['mass_kg']:.3f}", "unit": "kg", "note": L["mass"][1].format(d=result["density_g_cm3"])},
-                    {"label": L["bbox"][0], "value": f"{bb[0]:.1f} × {bb[1]:.1f} × {bb[2]:.1f}", "unit": "mm", "note": L["bbox"][1]},
-                    {"label": L["area"][0], "value": f"{result['area_mm2'] / 1e6:.4f}", "unit": "m²", "note": L["area"][1]},
-                    {"label": L["topo"][0], "value": f"{result['solids']} / {result['faces']}", "unit": "", "note": L["topo"][1]},
-                ] + result.get("extra_metrics", [])
-                log.info("cad job=%s done attempts=%d latency=%.1fs occt=%.1fs step=%dB effort=%s", job_id, n, latency,
-                         result.get("elapsed_s", 0), result.get("step_bytes", 0), meta.get("reasoning_effort"))
-                yield sse("done", {
-                    "ok": True, "job_id": job_id, "attempts": n, "summary": parsed["summary"], "code": code,
-                    "metrics": metrics, "raw": result, "latency_s": latency, "model": conn.deployment,
-                    "actual_model": meta.get("actual_model"), "usage": meta.get("usage"), "source": "live",
-                    "key_source": conn.source, "endpoint_host": conn.host,
-                    "reasoning_effort": meta.get("reasoning_effort"), "effort_lowered_from": lowered_from,
-                    "files": {"step": f"/api/cad/file/{job_id}/model.step", "stl": f"/api/cad/file/{job_id}/model.stl",
-                              "py": f"/api/cad/file/{job_id}/model.py", "glb": f"/api/cad/file/{job_id}/model.glb"},
-                    "parts": result.get("parts", []),
-                    "created_at": datetime.now(timezone.utc).isoformat(timespec="seconds"),
-                })
-                return
+                problems: list[str] = []
+                checked = False
+                if SELF_CHECK:
+                    yield sse("attempt", {"n": n, "phase": "check", "t": round(time.time() - t0, 1)})
+                    try:
+                        async for kind, item in with_heartbeat(_single(check_solid(body, conn, attempt_dir, result, parsed["summary"]))):
+                            if kind == "heartbeat":
+                                yield sse("heartbeat", {"n": n, "phase": "check", "t": round(time.time() - t0, 1)})
+                            else:
+                                problems, checked = item, True
+                    except Exception as e:  # noqa: BLE001 — a check that cannot be made must not cost the customer the finished solid
+                        log.warning("cad job=%s attempt=%d self-check not made: %s: %s", job_id, n, type(e).__name__, str(e)[:200])
+                if best is None or len(problems) < len(best[5]) or not problems:
+                    best = (n, attempt_dir, parsed, result, meta, problems)
+                if not problems or n == CAD_MAX_ATTEMPTS:
+                    yield deliver(best[0], n, *best[1:], checked)
+                    return
+                attempts.append({"raw": raw, "error": "\n".join(f"- {p}" for p in problems), "n": n, "kind": "self_check"})
+                log.info("cad job=%s attempt=%d self-check found: %s", job_id, n, " | ".join(problems)[:600])
+                yield sse("attempt_failed", {"n": n, "error": "\n".join(problems), "kind": "self_check", "t": round(time.time() - t0, 1)})
+                continue
             attempts.append({"raw": raw, "error": result.get("error", "unknown error"), "n": n})
             last_error = attempts[-1]["error"]
             log.warning("cad job=%s attempt=%d failed after %.1fs: %s", job_id, n, result.get("elapsed_s", 0),
                         result.get("error", "")[-300:].replace("\n", " | "))
             yield sse("attempt_failed", {"n": n, "error": result.get("error", "")[-1200:], "t": round(time.time() - t0, 1)})
+        if best is not None:   # the repair of a runnable solid failed: the customer still gets that solid, with what is left to fix
+            yield deliver(best[0], tried, *best[1:], True)
+            return
         raise ValueError((f"No usable STEP after {CAD_MAX_ATTEMPTS} attempts; last error: " if en
                           else f"连续 {CAD_MAX_ATTEMPTS} 次没有得到可用的 STEP；最后一次：") + last_error[-600:])
     except asyncio.CancelledError:
@@ -1242,9 +1390,11 @@ async def cached_cad(scenario_id: str, request: Request, lang: str = "zh"):
         {"label": L["topo"][0], "value": f"{meta['solids']} / {meta['faces']}", "unit": "", "note": L["topo"][1]},
     ] + meta.get("extra_metrics", [])
     return JSONResponse({
-        "ok": True, "job_id": job_id, "attempts": 1, "summary": meta.get("summary", ""), "code": (d / "model.py").read_text(encoding="utf-8"),
+        "ok": True, "job_id": job_id, "attempts": meta.get("attempts", 1), "summary": meta.get("summary", ""),
+        "code": (d / "model.py").read_text(encoding="utf-8"),
         "metrics": metrics, "raw": {k: meta.get(k) for k in ("elapsed_s", "step_bytes", "stl_bytes", "glb_bytes", "solids", "faces")},
-        "latency_s": meta.get("elapsed_s", 0), "model": meta.get("model", "reference-script"), "source": "pre_generated",
+        "latency_s": meta.get("latency_s") or meta.get("elapsed_s", 0), "model": meta.get("model", "reference-script"),
+        "actual_model": meta.get("actual_model"), "reasoning_effort": meta.get("reasoning_effort"), "source": "pre_generated",
         "parts": parts, "created_at": meta.get("created_at"), "scenario_id": d.name,
         "files": {k: f"/api/cad/file/{job_id}/model.{k}{file_query}" for k in ("step", "stl", "py", "glb")},
     })
@@ -1292,8 +1442,8 @@ RENDER_STYLES = {
                   "under a vehicle floor unless the summary says it is mounted there. Realistic surroundings slightly out of focus, natural lighting."),
 }
 RENDER_MATERIAL_HINT = {
-    "zh": "材质按摘要中的材料还原（铝：拉丝/阳极氧化银灰；铜：抛光红铜；黄铜：金黄；不锈钢：磨砂银；工程塑料：黑色哑光）。",
-    "en": "Materials follow the summary (aluminium: brushed / anodised silver-grey; copper: polished reddish; brass: golden; stainless: satin silver; engineering plastic: matte black).",
+    "zh": "每个部件的材质和颜色以输入图与摘要为准：金属画成对应的金属，塑料画成塑料，橡胶、玻璃、木材等同理；不要把塑料画成金属，也不要改变颜色。",
+    "en": "Material and colour of every part follow the input image and the summary: metals look like that metal, plastics like plastic, likewise rubber, glass or wood; never turn plastic into metal or change a colour.",
 }
 
 
@@ -1328,6 +1478,8 @@ WEB_CONTEXT_INSTRUCTIONS = (
     "where this kind of part is installed in real products (manufacturer pages, application notes, service manuals, teardowns). Then "
     "write one English paragraph of at most 70 words for an image model: the product or system the part sits in, where inside it, "
     "the neighbouring parts that would be visible, its mounting orientation and what connects to it. Describe one typical installation. "
+    "Do not restate the part's own dimensions or how many channels, fans, pipes or other features it has: the image model takes "
+    "those from the picture of the current model. "
     "For a physical system (a production line, a pallet or container load) describe the real site where it stands; for tooling (a "
     "mould or die shown with the part it makes) describe the machine and workshop it is mounted in. Facts only; no brand or company "
     "names. If the description is not physical at all (for example a schedule, a chart or software), answer exactly NOT_A_PART.")
@@ -1355,25 +1507,31 @@ def clean_web_text(text: str) -> str:
     return re.sub(r"\s+", " ", text).strip()[:700]
 
 
-def preset_web_context(scenario_id: str | None) -> dict[str, Any] | None:
-    """The search result stored with this card's reviewed 「装车 / 装机场景」 preset (pregen_render_styles.py), so a live render
-    of the card shows the same, checked application scene."""
+def preset_web_context(scenario_id: str | None, summary: str | None = None) -> dict[str, Any] | None:
+    """The search result stored with this card's reviewed 「装车 / 装机场景」 preset (pregen_render_styles.py). It describes the
+    preset model, so with a summary it is returned only when the summary is the preset's own (2026-12-14: the cold plate's stored
+    scene says "six parallel channel runs" and was reused for the plate edited to 8 channels)."""
     d = render_cache_dir(scenario_id) if scenario_id else None
     f = d / "render_installed.json" if d is not None else None
     if f is None or not f.is_file():
         return None
-    ctx = json.loads(f.read_text(encoding="utf-8")).get("web_context")
-    return {**ctx, "cached": "preset"} if isinstance(ctx, dict) and ctx.get("text") else None
+    stored = json.loads(f.read_text(encoding="utf-8"))
+    ctx = stored.get("web_context")
+    if not (isinstance(ctx, dict) and ctx.get("text")):
+        return None
+    if summary is not None and " ".join(summary.split()) != " ".join((stored.get("summary_sent") or "").split()):
+        return None
+    return {**ctx, "cached": "preset"}
 
 
 async def find_web_context(scenario_id: str | None, summary: str) -> dict[str, Any]:
     """{text, sources, queries, searches, model, seconds, created_at, cached}: one Responses API call with the web_search tool,
-    kept per card (or per description) for the life of the process; a card's reviewed preset result is used first."""
+    kept per card and model summary for the life of the process; the card's reviewed preset result is used for the preset model."""
     query = web_context_input(scenario_id, summary)
-    key = scenario_id or hashlib.sha256(query.encode("utf-8")).hexdigest()[:16]
+    key = hashlib.sha256(query.encode("utf-8")).hexdigest()[:16]   # an edited model has another summary, so its own scene
     if key in _web_contexts:
         return {**_web_contexts[key], "cached": _web_contexts[key].get("cached") or "memory"}
-    if (ctx := preset_web_context(scenario_id)) is not None:
+    if (ctx := preset_web_context(scenario_id, summary)) is not None:
         _web_contexts[key] = ctx
         return ctx
     if not query:
@@ -1440,12 +1598,12 @@ def render_prompt(body: RenderBody, context: dict[str, Any] | None = None) -> st
     scene = (f"The part installed in its real application context, as found by a web search: {context['text']} "
              "Realistic surroundings slightly out of focus, natural lighting.") if context else None
     parts = [
-        "Turn the input image — a WebGL rendering of an industrial thermal-management part — into a photorealistic rendering.",
+        "Turn the input image — a WebGL rendering of a 3D product model — into a photorealistic rendering.",
         "Keep the object's geometry, proportions, part arrangement and camera viewpoint exactly as in the input; do not add, remove or reshape parts.",
         # 2026-12-14: a card text saying "six channels" won over a snapshot showing the 8 channels of an edited model
         "Where the input image shows channels, fins, fans, ports or other repeated features, keep their number and layout exactly as shown, "
         "even where a text below gives another number.",
-        scene or render_scene_for(body.scenario_id, body.style) or RENDER_STYLES[body.style],
+        scene or render_scene_for(body.scenario_id, body.style, body.summary) or RENDER_STYLES[body.style],
         RENDER_MATERIAL_HINT[lang],
         "Remove any grid, axis lines, numbered markers, labels or UI text from the picture; no text anywhere in the output.",
     ]

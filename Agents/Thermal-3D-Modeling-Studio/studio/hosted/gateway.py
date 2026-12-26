@@ -4,7 +4,7 @@ The Foundry hosted agent's endpoint accepts Microsoft Entra tokens only and forw
 open it directly. This front is the studio's own app.py in front of that endpoint:
 
   served here, unchanged      sign-in (cookie), the page and its scripts, the saved examples (cache/, cad_cache/, render_cache/)
-  sent to the hosted agent    every live route: generation, STEP, renders, concept image, proposal, STEP file download
+  sent to the hosted agent    every live route: generation, self-check, STEP, renders, concept image, proposal, STEP file download
 
 A live request is wrapped in a JSON envelope and posted to the agent's Invocations endpoint with this app's managed
 identity; the agent's answer (SSE, JSON or a file) is streamed back to the browser as it arrives. One agent session
@@ -37,7 +37,8 @@ AGENT_ENDPOINT = os.getenv("STUDIO_AGENT_ENDPOINT", "").strip().rstrip("/")
 AGENT_DIRECT = os.getenv("STUDIO_AGENT_DIRECT", "").strip()
 BODY_FILE_BYTES = int(os.getenv("STUDIO_BODY_FILE_BYTES", "0"))
 SCOPE = "https://ai.azure.com/.default"
-LIVE_POST = {"/api/generate", "/api/cad", "/api/render", "/api/render/mai", "/api/concept", "/api/proposal", "/api/connection/test"}
+LIVE_POST = {"/api/generate", "/api/selfcheck", "/api/cad", "/api/render", "/api/render/mai", "/api/concept", "/api/proposal",
+             "/api/connection/test"}
 CAD_FILE = re.compile(r"^/api/cad/file/[0-9a-f]{12}/[A-Za-z0-9_.]{1,40}$")   # live jobs only; cache-<id> jobs are served here
 PASS_RESPONSE_HEADERS = ("content-disposition", "cache-control", "x-proposal-narrative", "x-proposal-tokens", "content-length")
 

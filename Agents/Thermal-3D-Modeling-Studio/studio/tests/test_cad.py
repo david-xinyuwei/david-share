@@ -1,6 +1,9 @@
 """轨 B (CadQuery → STEP) tests. The model call and the OCCT child process are mocked: the real
 kernel takes 2 s (VM) to 100 s (this laptop) just to import, and these tests are about the contract."""
+import contextlib
+import io
 import json
+import sys
 import tempfile
 import unittest
 from pathlib import Path
@@ -9,6 +12,7 @@ from unittest.mock import AsyncMock, patch
 
 import app
 import cad_runner
+import pregen_cad
 
 
 VALID_CODE = """import cadquery as cq
@@ -124,14 +128,15 @@ class RunnerValidationTests(unittest.TestCase):
 
 
 class CadJobTests(unittest.IsolatedAsyncioTestCase):
-    async def run_job(self, raws, runner=fake_run_script, body=None):
+    async def run_job(self, raws, runner=fake_run_script, body=None, checks=None):
         body = body or app.CadBody(scenario_id="coldplate", prompt="320 mm 冷板", summary="s",
                                    html="<script>const P = { L: 320 };</script>", request_id="r" * 32)
         model = AsyncMock(side_effect=[(raw, {"usage": {"completion_tokens": 900}, "actual_model": "gpt-6-astra-test", "completion_id": "c1",
                                               "reasoning_effort": "low"}) for raw in raws])
         with tempfile.TemporaryDirectory() as tmp, \
                 patch.object(app, "CAD_DIR", Path(tmp)), patch.object(app, "CAD_AVAILABLE", True), \
-                patch.object(app, "cad_model_call", model), patch.object(app.cad_runner, "run_script", runner):
+                patch.object(app, "cad_model_call", model), patch.object(app.cad_runner, "run_script", runner), \
+                patch.object(app, "check_solid", AsyncMock(side_effect=checks) if checks else AsyncMock(return_value=[])):
             blocks = [block async for block in app.run_cad(body)]
             events = [(b.split("\n")[0][7:], json.loads(b.split("\n")[1][6:])) for b in blocks]
             files = {p.name for p in Path(tmp).rglob("*") if p.is_file()}
@@ -142,7 +147,9 @@ class CadJobTests(unittest.IsolatedAsyncioTestCase):
                            html="<script>const P = { L: 320 };</script>", request_id="r" * 32, reasoning_effort="low")
         events, model, files = await self.run_job([RAW_OK], body=body)
         names = [e for e, _ in events]
-        self.assertEqual(names, ["start", "attempt", "attempt", "done"])
+        self.assertEqual(names, ["start", "attempt", "attempt", "attempt", "done"])
+        self.assertEqual(events[3][1]["phase"], "check")
+        self.assertEqual(events[-1][1]["self_check"], {"checked": True, "problems": [], "repaired": []})
         start, done = events[0][1], events[-1][1]
         self.assertEqual(start["source"], "live")
         self.assertEqual(start["reasoning_effort"], "low")
@@ -176,13 +183,45 @@ class CadJobTests(unittest.IsolatedAsyncioTestCase):
         bad = RAW_OK.replace("import math\n", "import os\n")
         events, model, _ = await self.run_job([bad, RAW_OK])
         names = [e for e, _ in events]
-        self.assertEqual(names, ["start", "attempt", "attempt_failed", "attempt", "attempt", "done"])
+        self.assertEqual(names, ["start", "attempt", "attempt_failed", "attempt", "attempt", "attempt", "done"])
         self.assertIn("os", events[2][1]["error"])
         self.assertEqual(events[-1][1]["attempts"], 2)
         # second call carries the failed script and its error as conversation history
         second_msgs = model.await_args_list[1].args[0]
         self.assertEqual(second_msgs[-2]["role"], "assistant")
         self.assertIn("os", second_msgs[-1]["content"])
+
+    async def test_self_check_finds_a_fault_and_has_it_repaired(self):
+        events, model, _ = await self.run_job([RAW_OK, RAW_OK], checks=[["部件「水泵」悬空，应装在底板上。"], []])
+        self.assertEqual([e for e, _ in events], ["start", "attempt", "attempt", "attempt", "attempt_failed", "attempt", "attempt", "attempt", "done"])
+        self.assertEqual(events[4][1]["kind"], "self_check")
+        self.assertIn("水泵", events[4][1]["error"])
+        repair = model.await_args_list[1].args[0][-1]["content"]     # the model gets the finding, not a made-up script error
+        self.assertIn("脚本能运行", repair)
+        self.assertIn("- 部件「水泵」悬空", repair)
+        done = events[-1][1]
+        self.assertEqual((done["attempts"], done["self_check"]["problems"], len(done["self_check"]["repaired"])), (2, [], 1))
+
+    async def test_self_check_delivers_the_version_with_the_fewest_faults(self):
+        scripts = [RAW_OK.replace("320×180×12 mm", f"第 {i} 版") for i in (1, 2, 3)]
+        with patch.object(app, "CAD_MAX_ATTEMPTS", 3):
+            events, _, _ = await self.run_job(scripts, checks=[["a", "b"], ["a"], ["a", "b", "c"]])
+        done = events[-1][1]
+        self.assertIn("第 2 版", done["summary"])
+        self.assertEqual((done["attempts"], done["self_check"]["problems"]), (3, ["a"]))
+
+    async def test_failed_repair_or_failed_check_never_costs_the_finished_solid(self):
+        broken = RAW_OK.replace("import math\n", "import os\n")
+        with patch.object(app, "CAD_MAX_ATTEMPTS", 2):
+            events, _, _ = await self.run_job([RAW_OK, broken], checks=[["a"]])
+        self.assertEqual((events[-1][0], events[-1][1]["self_check"]["problems"]), ("done", ["a"]))
+        events, _, _ = await self.run_job([RAW_OK], checks=[TimeoutError()])
+        self.assertEqual((events[-1][0], events[-1][1]["self_check"]["checked"]), ("done", False))
+
+    async def test_self_check_can_be_switched_off(self):
+        with patch.object(app, "SELF_CHECK", False):
+            events, _, _ = await self.run_job([RAW_OK])
+        self.assertEqual([e for e, _ in events], ["start", "attempt", "attempt", "done"])
 
     async def test_runtime_failure_retries_and_gives_up(self):
         calls = []
@@ -206,7 +245,8 @@ class CadJobTests(unittest.IsolatedAsyncioTestCase):
         model = AsyncMock(side_effect=outcomes)
         with tempfile.TemporaryDirectory() as tmp, patch.object(app, "supported_efforts", ("low", "medium", "high", "xhigh")), \
                 patch.object(app, "CAD_DIR", Path(tmp)), patch.object(app, "CAD_AVAILABLE", True), \
-                patch.object(app, "cad_model_call", model), patch.object(app.cad_runner, "run_script", fake_run_script):
+                patch.object(app, "cad_model_call", model), patch.object(app.cad_runner, "run_script", fake_run_script), \
+                patch.object(app, "check_solid", AsyncMock(return_value=[])):
             events = [(b.split("\n")[0][7:], json.loads(b.split("\n")[1][6:])) async for b in app.run_cad(body)]
         return events, model
 
@@ -214,7 +254,7 @@ class CadJobTests(unittest.IsolatedAsyncioTestCase):
         """2026-12-12: effort high used the whole output budget (finish_reason=length) and the job ended at attempt 1."""
         ok = (RAW_OK, {"usage": {}, "actual_model": "gpt-6-astra-test", "completion_id": "c2", "reasoning_effort": "medium"})
         events, model = await self.run_budget_job([app.CadBudgetExhausted("high"), ok])
-        self.assertEqual([e for e, _ in events], ["start", "attempt", "attempt_failed", "attempt", "attempt", "done"])
+        self.assertEqual([e for e, _ in events], ["start", "attempt", "attempt_failed", "attempt", "attempt", "attempt", "done"])
         self.assertEqual(events[1][1]["reasoning_effort"], "high")
         self.assertEqual(events[2][1]["kind"], "budget")
         self.assertIn("改用推理强度 medium 重试", events[2][1]["error"])
@@ -302,6 +342,13 @@ class CadJobTests(unittest.IsolatedAsyncioTestCase):
             self.assertEqual([m["label"] for m in data["metrics"]][:5], ["STEP 实体体积", "STEP 实体质量", "外形包络", "表面积", "实体 / 面数"])
             self.assertIn("流道数", [m["label"] for m in data["metrics"]])
             self.assertEqual(data["raw"]["step_bytes"], 106639)
+            self.assertEqual((data["model"], data["actual_model"], data["attempts"]), ("reference-script", None, 1))
+            # A solid made by the model (pregen_model.py) carries its real model, effort, attempts and time to the page.
+            made = meta | {"model": "gpt-6.3-astra", "actual_model": "gpt-6.3-astra-2026-12-11", "reasoning_effort": "xhigh", "attempts": 2, "latency_s": 912.4}
+            (d / "meta.json").write_text(json.dumps(made, ensure_ascii=False), encoding="utf-8")
+            data = json.loads((await app.cached_cad("coldplate", request)).body)
+            self.assertEqual([data[k] for k in ("source", "model", "actual_model", "reasoning_effort", "attempts", "latency_s")],
+                             ["pre_generated", "gpt-6.3-astra", "gpt-6.3-astra-2026-12-11", "xhigh", 2, 912.4])
             en = json.loads((await app.cached_cad("coldplate", request, lang="en")).body)
             self.assertEqual(en["metrics"][0]["label"], "STEP solid volume")
             served = await app.cad_file("cache-coldplate", "model.glb", request)
@@ -317,24 +364,76 @@ class CadJobTests(unittest.IsolatedAsyncioTestCase):
             await app.cached_cad("coldplate", SimpleNamespace(cookies={}))
         self.assertEqual(ctx.exception.status_code, 401)
 
-    def test_every_reference_script_passes_the_gate_and_has_a_fresh_cache(self):
-        """cad_examples/<id>.py must be a scenario, pass the static gate, and cad_cache/<id>/ must be complete and newer than
-        the script (pregen_cad.py rebuilds it). The OCCT run itself is the real-kernel smoke check, not this test."""
+    def test_every_reference_script_is_a_card_and_passes_the_gate(self):
         import scenarios
-        ids = {s["id"] for s in scenarios.SCENARIOS}
         scripts = sorted((Path(app.BASE) / "cad_examples").glob("*.py"))
         self.assertGreaterEqual(len(scripts), 7)
         for script in scripts:
-            self.assertIn(script.stem, ids, script)
+            self.assertIn(script.stem, {s["id"] for s in scenarios.SCENARIOS}, script)
             self.assertIsNone(cad_runner.validate_code(script.read_text(encoding="utf-8")), script)
-            cache = Path(app.BASE) / "cad_cache" / script.stem
-            self.assertTrue(all((cache / n).is_file() for n in app.CAD_CACHE_FILES), f"run pregen_cad.py: {cache}")
-            # Freshness by content, not mtime (OneDrive refreshes timestamps; Windows writes the copy with CRLF).
-            built_from = (cache / "model.py").read_text(encoding="utf-8").replace("\r\n", "\n")
-            self.assertEqual(built_from, script.read_text(encoding="utf-8").replace("\r\n", "\n"), f"stale cache: run pregen_cad.py {script.stem}")
-            parts = json.loads((cache / "parts.json").read_text(encoding="utf-8"))
-            self.assertGreaterEqual(len(parts), 2, script)
-            self.assertTrue(all(p["id"] == f"part_{i}" for i, p in enumerate(parts, 1)), script)
+
+    def test_every_card_has_the_script_the_model_wrote_and_a_solid_built_from_it(self):
+        """cad_saved/<id>.py + <id>.json for every card in both languages, and a complete cad_cache/<id>/ built from that script
+        (pregen_cad.py rebuilds it). The OCCT run itself is the real-kernel smoke check, not this test."""
+        import scenarios
+        ids = {s["id"] for s in scenarios.SCENARIOS}
+        for lang, folder in pregen_cad.SAVED.items():
+            for suffix in ("*.py", "*.json"):
+                self.assertEqual({p.stem for p in folder.glob(suffix)}, ids, (folder, suffix))
+            for script in sorted(folder.glob("*.py")):
+                code, made = script.read_text(encoding="utf-8"), json.loads(script.with_suffix(".json").read_text(encoding="utf-8"))
+                self.assertIsNone(cad_runner.validate_code(code), script)
+                self.assertNotIn("completion_id", json.dumps(made), script)
+                if lang == "en":
+                    self.assertIsNone(pregen_cad.HAN.search(code + made["summary"]), script)
+                else:   # what the page says about the solid
+                    self.assertTrue(all(made[k] for k in ("summary", "actual_model", "reasoning_effort", "attempts", "latency_s", "created_at")), script)
+                cache = pregen_cad.DIRS[lang][1] / script.stem
+                self.assertTrue(all((cache / n).is_file() for n in app.CAD_CACHE_FILES), f"run pregen_cad.py --lang {lang}: {cache}")
+                # Freshness by content, not mtime (OneDrive refreshes timestamps; Windows writes the copy with CRLF).
+                self.assertTrue(pregen_cad.same_text(cache / "model.py", script), f"stale cache: run pregen_cad.py {script.stem} --lang {lang}")
+                parts = json.loads((cache / "parts.json").read_text(encoding="utf-8"))
+                self.assertGreaterEqual(len(parts), 2, script)
+                self.assertTrue(all(p["id"] == f"part_{i}" for i, p in enumerate(parts, 1)), script)
+
+    def test_pregen_builds_what_the_model_wrote_and_keeps_its_record(self):
+        def run(*args):
+            out = io.StringIO()
+            with patch.object(sys, "argv", ["pregen_cad.py", *args]), contextlib.redirect_stdout(out):
+                self.assertEqual(pregen_cad.main(), 0, out.getvalue())
+            self.assertIn("done. failed: none", out.getvalue())       # the installers look for this line, also when nothing is built
+            return {p.parent.name: json.loads(p.read_text(encoding="utf-8")) for p in (root / "cad_cache").glob("*/meta.json")}
+
+        record = {"summary": "水冷板实体", "model": "gpt-6.3-astra", "actual_model": "gpt-6.3-astra-2026-12-11", "reasoning_effort": "xhigh",
+                  "attempts": 2, "latency_s": 435.3, "created_at": "2026-12-24T13:53:16+00:00", "prompt": "建水冷板",
+                  "model_calls": [{"completion_id": "chatcmpl-x", "reasoning_effort": "xhigh", "usage": {"completion_tokens": 9}}]}
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            for name in ("cad_examples", "cad_saved", "cad_cache"):
+                (root / name).mkdir()
+            for sid in ("coldplate", "exv"):
+                (root / "cad_examples" / f"{sid}.py").write_text(VALID_CODE, encoding="utf-8")
+            with patch.object(pregen_cad, "CACHE", root / "cad_cache"), patch.dict(pregen_cad.DIRS, {"zh": (root / "cad_examples", root / "cad_cache")}), \
+                 patch.dict(pregen_cad.SAVED, {"zh": root / "cad_saved"}), patch.object(cad_runner, "run_script", side_effect=fake_run_script) as kernel:
+                pregen_cad.save_script("coldplate", "zh", VALID_CODE + "# the model's own script\n", record)
+                made = run()
+                self.assertEqual((made["coldplate"]["script"], made["exv"]["script"]), ("cad_saved/coldplate.py", "cad_examples/exv.py"))
+                self.assertEqual({k: made["coldplate"][k] for k in record if k != "model_calls"}, {k: v for k, v in record.items() if k != "model_calls"})
+                self.assertEqual(made["coldplate"]["model_calls"], [{"reasoning_effort": "xhigh", "usage": {"completion_tokens": 9}}])
+                self.assertEqual(made["exv"]["model"], "reference-script")
+                self.assertEqual(kernel.call_count, 2)
+                run()
+                self.assertEqual(kernel.call_count, 2)                # nothing changed: no second build
+                self.assertEqual(run("--reference", "coldplate")["coldplate"]["model"], "reference-script")
+
+    def test_english_solid_may_differ_only_by_the_kernels_own_jitter(self):
+        """2026-12-26, first install on a new VM: five builds of the unchanged drone script in a row differed by a millionth of the
+        volume and stopped the installation."""
+        self.assertTrue(pregen_cad.same(781708.4841711706, 781709.3475767189, "volume_mm3"))
+        self.assertTrue(pregen_cad.same(1.2116481504653145, 1.2116494887439142, "mass_kg"))
+        self.assertFalse(pregen_cad.same(781708.4841711706, 781900.0, "volume_mm3"))
+        self.assertFalse(pregen_cad.same([540.509, 421.483, 196.5], [540.509, 421.483, 196.51], "bbox_mm"))
+        self.assertFalse(pregen_cad.same(2572, 2571, "faces"))
 
     def test_prune_keeps_newest_jobs(self):
         import os, time
@@ -368,6 +467,25 @@ class CadJobTests(unittest.IsolatedAsyncioTestCase):
             self.assertTrue(result["ok"])
             self.assertEqual(result["volume_mm3"], 2.0)
             self.assertEqual(result["step_bytes"], 1)
+
+    def test_kernel_crash_in_our_edge_rounding_is_repeated_without_it(self):
+        """2026-12-25: two sound scripts died with exit code -11 in _edge_finish and the model was asked to rewrite them."""
+        child = ("import faulthandler, json, os, sys\n"
+                 "if os.environ.get('CAD_EDGE_FINISH_BUDGET_S') != '0':\n    faulthandler._sigsegv()\n"
+                 "for n in ('model.step', 'model.stl', 'model.glb', 'parts.json'):\n    open(sys.argv[1] + '/' + n, 'w').write('x')\n"
+                 "print('__CADQUERY_RESULT__ ' + json.dumps({'ok': True, 'volume_mm3': 2.0}))\n")
+        started = []
+        with tempfile.TemporaryDirectory() as tmp, patch.object(cad_runner, "_CHILD_TEMPLATE", child):
+            result = cad_runner.run_script(VALID_CODE, Path(tmp) / "a1", timeout=60, on_start=started.append)
+        self.assertEqual((result["ok"], len(started)), (True, 2))
+
+    def test_kernel_crash_of_the_script_names_the_line(self):
+        child = "import faulthandler\nexec(compile('\\n\\nfaulthandler._sigsegv()', '<cad_script>', 'exec'), {'faulthandler': faulthandler})\n"
+        with tempfile.TemporaryDirectory() as tmp, patch.object(cad_runner, "_CHILD_TEMPLATE", child):
+            result = cad_runner.run_script(VALID_CODE, Path(tmp) / "a1", timeout=60)
+        self.assertFalse(result["ok"])
+        self.assertIn("脚本第 3 行", result["error"])
+        self.assertIn(VALID_CODE.splitlines()[2].strip(), result["error"])
 
     def test_runner_kill_via_on_start_is_reported_as_cancelled(self):
         import threading, time

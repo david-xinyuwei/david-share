@@ -1,5 +1,5 @@
 [Unit]
-Description=Thermal 3D Modeling Studio (GPT-6 Astra on Microsoft Foundry)
+Description=Thermal 3D Modeling Studio (GPT-6.3 Astra on Microsoft Foundry)
 After=network-online.target
 Wants=network-online.target
 

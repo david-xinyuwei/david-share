@@ -6,17 +6,17 @@
 .DESCRIPTION
   1. Preflight: Azure CLI and Bicep, the signed-in account, free model quota in the region.
   2. Resource group.
-  3. infra/main.bicep: an Azure AI resource with the gpt-6-astra and gpt-image deployments (Microsoft Entra sign-in only),
+  3. infra/main.bicep: an Azure AI resource with the GPT-6.3 Astra and gpt-image deployments (Microsoft Entra sign-in only),
      a user-assigned managed identity with Cognitive Services OpenAI User on that resource, a network that lets in
      HTTPS, a public IP with a DNS name, and an Ubuntu 24.04 VM that carries the identity.
   4. infra/vm-install.sh on the VM through Run Command, so no SSH is needed: it fetches the studio from -RepoUrl at
-     -RepoRef, runs studio/deploy/bootstrap_vm.sh and studio/deploy/remote_install.sh, writes the .env, builds the 15
-     reference STEP solids and serves the studio behind nginx with a Let's Encrypt certificate.
+     -RepoRef, runs studio/deploy/bootstrap_vm.sh and studio/deploy/remote_install.sh, writes the .env, builds the STEP
+     solids of the 20 saved examples and serves the studio behind nginx with a Let's Encrypt certificate.
   5. HTTPS health check from this machine.
 
   Local state goes to -StateDir (default ~/.thermal-3d-studio/<resource group>), never into the repository:
   outputs.json, a receipt of each run, the generated SSH key and the sign-in password.
-  Run it again with the same resource group to update the VM to -RepoRef; the password and the solids are kept.
+  Run it again with the same resource group to update the VM to -RepoRef; the password and the unchanged solids are kept.
 
 .EXAMPLE
   ./infra/up.ps1 -ResourceGroup rg-thermal-studio -Location eastus2
@@ -26,6 +26,8 @@ param(
   [Parameter(Mandatory)][ValidatePattern('^[-\w.()]{1,90}$')][string]$ResourceGroup,
   [string]$Location = 'eastus2',
   [string]$Subscription,
+  [string]$GptModel = 'gpt-6.3-astra',
+  [string]$GptModelVersion = '2026-12-11',
   [ValidateSet('Auto', 'GlobalStandard', 'DataZoneStandard')][string]$Gpt6Sku = 'Auto',
   [ValidateRange(1, 10000)][int]$Gpt6Capacity = 100,
   [switch]$SkipImageModel,
@@ -123,30 +125,30 @@ try {
     if ($existingAi) {
       $existingDeployments = @(Invoke-Az @('cognitiveservices', 'account', 'deployment', 'list', '-g', $ResourceGroup, '-n', $existingAi.name, '-o', 'json') -Json)
     }
-    $gpt6 = @($existingDeployments | Where-Object { $_ -and $_.name -eq 'gpt-6-astra' }) | Select-Object -First 1
-    $wanted = @(@{ name = 'gpt-6-astra'; version = '2026-09-03' })
+    $gpt6 = @($existingDeployments | Where-Object { $_ -and $_.name -eq $GptModel }) | Select-Object -First 1
+    $wanted = @(@{ name = $GptModel; version = $GptModelVersion })
     if (-not $SkipImageModel) { $wanted += @{ name = $ImageModel; version = $ImageModelVersion } }
     $catalog = @(Invoke-Az @('cognitiveservices', 'model', 'list', '-l', $Location, '-o', 'json') -Json | Where-Object { $_ -and $_.kind -eq 'AIServices' })
     foreach ($w in $wanted) {
       if (-not ($catalog | Where-Object { $_.model.name -eq $w.name -and $_.model.version -eq $w.version })) {
-        throw "Model $($w.name) version $($w.version) is not offered in $Location. Pick another -Location$(if ($w.name -ne 'gpt-6-astra') { ', -ImageModel/-ImageModelVersion or -SkipImageModel' })."
+        throw "Model $($w.name) version $($w.version) is not offered in $Location. Pick another -Location$(if ($w.name -ne $GptModel) { ', -ImageModel/-ImageModelVersion or -SkipImageModel' } else { ' or -GptModel/-GptModelVersion' })."
       }
     }
     Write-Host "   models offered in ${Location}: $(($wanted | ForEach-Object { "$($_.name) $($_.version)" }) -join ', ')"
     $usage = $null
     if ($gpt6) {
       $sku = $gpt6.sku.name
-      Write-Host "   gpt-6-astra already deployed ($sku, $($gpt6.sku.capacity)K tokens/min): kept"
+      Write-Host "   $GptModel already deployed ($sku, $($gpt6.sku.capacity)K tokens/min): kept"
     } else {
       $usage = Invoke-Az @('cognitiveservices', 'usage', 'list', '-l', $Location, '-o', 'json') -Json
       $candidates = if ($Gpt6Sku -eq 'Auto') { @('GlobalStandard', 'DataZoneStandard') } else { @($Gpt6Sku) }
       $sku = $null
       foreach ($c in $candidates) {
-        $free = Get-FreeQuota $usage "OpenAI.$c.gpt-6-astra"
-        Write-Host "   gpt-6-astra $c in ${Location}: $free K tokens/min free, $Gpt6Capacity needed"
+        $free = Get-FreeQuota $usage "OpenAI.$c.$GptModel"
+        Write-Host "   $GptModel $c in ${Location}: $free K tokens/min free, $Gpt6Capacity needed"
         if ($free -ge $Gpt6Capacity) { $sku = $c; break }
       }
-      if (-not $sku) { throw "No free gpt-6-astra quota for $Gpt6Capacity K tokens/min in $Location ($($candidates -join ', ')). Lower -Gpt6Capacity, pick another -Location or request quota." }
+      if (-not $sku) { throw "No free $GptModel quota for $Gpt6Capacity K tokens/min in $Location ($($candidates -join ', ')). Lower -Gpt6Capacity, pick another -Location or -GptModel, or request quota." }
     }
     if (-not $SkipImageModel -and -not ($existingDeployments | Where-Object { $_ -and $_.name -eq $ImageModel })) {
       if (-not $usage) { $usage = Invoke-Az @('cognitiveservices', 'usage', 'list', '-l', $Location, '-o', 'json') -Json }
@@ -224,6 +226,8 @@ try {
       parameters     = [ordered]@{
         location              = @{ value = $Location }
         namePrefix            = @{ value = $NamePrefix }
+        gptModel              = @{ value = $GptModel }
+        gptModelVersion       = @{ value = $GptModelVersion }
         gpt6Sku               = @{ value = $plan.Sku }
         gpt6Capacity          = @{ value = $Gpt6Capacity }
         deployImageModel      = @{ value = -not $SkipImageModel.IsPresent }

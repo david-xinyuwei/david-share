@@ -4,6 +4,7 @@
 .EXAMPLE
   .\deploy\deploy.ps1 -SshHost azureuser@<vm-fqdn> -PublicUrl https://<vm-fqdn>/            # package + upload + install/restart
   .\deploy\deploy.ps1 -SshHost azureuser@<vm-fqdn> -PublicUrl https://<vm-fqdn>/ -Pregen    # ...and (re)build missing cached examples afterwards
+  .\deploy\deploy.ps1 -WithPresets   # also overwrite the saved examples on the VM with the ones in this folder
 .NOTES
   The host is prepared once with deploy/bootstrap_vm.sh; the VM's .env (owner studio, mode 600) is provisioned separately.
 #>
@@ -13,6 +14,7 @@ param(
   # extra ssh/scp -o options, e.g. 'HostName=<vm-ip>','HostKeyAlias=<vm-fqdn>'
   [string[]]$SshOption = @(),
   [Parameter(Mandatory)][string]$PublicUrl,   # e.g. https://<vm-fqdn>/
+  [switch]$WithPresets,
   [switch]$Pregen,
   [switch]$ForcePregen
 )
@@ -23,8 +25,9 @@ if (Test-Path $tar) { Remove-Item $tar -Force }
 
 Push-Location $root
 try {
-  # exclude local-only artefacts; .env lives on the VM (cache/, cad_cache/, render_cache/ are shipped so presets show immediately).
-  tar -czf $tar --exclude=./.git --exclude=./.env '--exclude=[Pp]assword*' --exclude=./venv --exclude=./.venv --exclude=./__pycache__ --exclude=./cad_out --exclude=./static/vendor .
+  # .env lives on the VM. The saved examples there are replaced only with -WithPresets, so a code change never swaps them.
+  $presets = if ($WithPresets) { @() } else { 'cache', 'cad_cache', 'cad_cache_en', 'render_cache' | ForEach-Object { "--exclude=./$_" } }
+  tar -czf $tar @presets --exclude=./.git --exclude=./.env '--exclude=[Pp]assword*' --exclude=./venv --exclude=./.venv --exclude=./__pycache__ --exclude=./cad_out --exclude=./static/vendor .
   if ($LASTEXITCODE -ne 0) { throw "tar failed" }
 } finally { Pop-Location }
 Write-Host ">> package: $([math]::Round((Get-Item $tar).Length/1KB)) KB"

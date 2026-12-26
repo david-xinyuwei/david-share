@@ -1,0 +1,45 @@
+{
+ "prompt": "为一款 14 英寸笔记本设计包装与出货装载方案并做 3D 可视化：单机彩盒 355 × 245 × 62 mm（含整机、适配器与纸浆模塑缓冲结构，毛重 2.4 kg）；外箱装 5 台，尺寸由彩盒排布决定并每边留 10 mm 间隙，瓦楞纸板厚 5 mm、面密度 0.75 kg/m²；托盘 1,200 × 1,000 × 150 mm，货物最大堆高 1,800 mm（含托盘），单托限重 1,000 kg；40 尺高柜内尺寸 12,032 × 2,352 × 2,698 mm。请构建从彩盒 → 外箱 → 托盘 → 集装箱的四级装载 3D 模型（外箱与托盘用 InstancedMesh，可用按钮在「单箱剖视 / 单托盘 / 整柜」三个层级之间切换视角），并实现三个方案可切换：① 标准托盘装柜；② 不用托盘直接码放（地板装载，堆高上限 2,600 mm）；③ 彩盒改为 335 × 235 × 58 mm 的紧凑包装（缓冲改为竹浆纤维一体成型，彩盒毛重 2.25 kg）。计算每个方案的：每箱台数、每托盘台数、每柜总台数、集装箱容积利用率、每台包装材料质量、每台海运碳排放估算（按 40 尺柜上海 → 鹿特丹全程约 1,200 kg CO₂e 均摊）。",
+ "summary": "按可视化尺寸建立彩盒、五机外箱、托盘及剖开式集装箱，参数可切换三种方案与三级视图，每柜分别装3600、9450、4500台。示例箱保留模塑缓冲和设备，重复箱内装简化为等质量包络，地板九层侧放仍需校核抗压性能。",
+ "model": "gpt-6.3-astra",
+ "actual_model": "gpt-6.3-astra-2026-12-11",
+ "reasoning_effort": "xhigh",
+ "effort_lowered_from": null,
+ "attempts": 1,
+ "latency_s": 539.4,
+ "created_at": "2026-12-24T13:56:59+00:00",
+ "model_calls": [
+  {
+   "reasoning_effort": "xhigh",
+   "usage": {
+    "completion_tokens": 25204,
+    "prompt_tokens": 5377,
+    "total_tokens": 30581,
+    "completion_tokens_details": {
+     "accepted_prediction_tokens": 0,
+     "audio_tokens": 0,
+     "reasoning_tokens": 15208,
+     "rejected_prediction_tokens": 0,
+     "text_tokens": null
+    },
+    "prompt_tokens_details": {
+     "audio_tokens": 0,
+     "cache_write_tokens": 938,
+     "cached_tokens": 4436,
+     "image_tokens": null,
+     "text_tokens": null
+    },
+    "latency_checkpoint": {
+     "engine_tbt_ms": 18,
+     "engine_ttft_ms": 1985,
+     "engine_ttlt_ms": 460688,
+     "pre_inference_ms": 312,
+     "service_tbt_ms": 18,
+     "service_ttft_ms": 2986,
+     "service_ttlt_ms": 461681,
+     "user_visible_ttft_ms": 2674
+    }
+   }
+  }
+ ]
+}

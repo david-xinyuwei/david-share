@@ -1,0 +1,45 @@
+{
+ "prompt": "对一块电池水冷板做快速热-流仿真估算：铝合金冷板 320×180×12 mm，内部 6 道 S 形串联流道（宽 10 mm、深 6 mm，壁厚 1.5 mm），进出口 φ12 mm 在同一短边。冷却液为 50% 乙二醇水溶液，流量 8 L/min，进口温度 25 °C；电芯传给冷板上表面的总热量 2 kW（均匀分布）。请建出冷板 3D 模型，用蓝→红伪彩色温度云图表示流道内冷却液温升与冷板上表面壁温分布，并用集总参数 / 一维模型估算出口温度、最高壁面温度、沿程+弯头总压降、雷诺数和对流换热系数，说明该估算与 CFD 的差别及适用范围。",
+ "summary": "沿用可视版尺寸，建立铝合金基板、薄盖、六道串联流道及同侧中空接头，螺纹简化为阶梯，保留密封圈与安装沉孔。蓝红双温图存于THERMAL_SVG变量，不写入实体。一维估算未解析弯道二次流及横向导热，仅供方案初筛。",
+ "model": "gpt-6.3-astra",
+ "actual_model": "gpt-6.3-astra-2026-12-11",
+ "reasoning_effort": "xhigh",
+ "effort_lowered_from": null,
+ "attempts": 1,
+ "latency_s": 394.0,
+ "created_at": "2026-12-24T13:52:50+00:00",
+ "model_calls": [
+  {
+   "reasoning_effort": "xhigh",
+   "usage": {
+    "completion_tokens": 20891,
+    "prompt_tokens": 5118,
+    "total_tokens": 26009,
+    "completion_tokens_details": {
+     "accepted_prediction_tokens": 0,
+     "audio_tokens": 0,
+     "reasoning_tokens": 13591,
+     "rejected_prediction_tokens": 0,
+     "text_tokens": null
+    },
+    "prompt_tokens_details": {
+     "audio_tokens": 0,
+     "cache_write_tokens": 679,
+     "cached_tokens": 4436,
+     "image_tokens": null,
+     "text_tokens": null
+    },
+    "latency_checkpoint": {
+     "engine_tbt_ms": 18,
+     "engine_ttft_ms": 1413,
+     "engine_ttlt_ms": 372000,
+     "pre_inference_ms": 105,
+     "service_tbt_ms": 18,
+     "service_ttft_ms": 1854,
+     "service_ttlt_ms": 372437,
+     "user_visible_ttft_ms": 1749
+    }
+   }
+  }
+ ]
+}

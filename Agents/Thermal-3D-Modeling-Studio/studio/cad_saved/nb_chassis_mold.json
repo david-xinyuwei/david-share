@@ -1,0 +1,45 @@
+{
+ "prompt": "为一台 14 英寸笔记本建一个镁合金（AZ91D）压铸 A 壳（屏幕顶盖）及其压铸模具概念：外形 312 × 217 mm、四角圆角 R8，主壁厚 0.8 mm，四周翻边高 6.5 mm、翻边厚 1.0 mm；内侧网格加强筋（宽 0.8 mm、高 2.0 mm、间距 45 mm）；两个转轴安装区各 3 个 M2 螺柱凸台（φ4.5、高 3.5 mm）；顶部 10 mm 宽的天线净空区改用 PC+GF 塑料镶件；屏幕面胶槽宽 3 mm。同时构建压铸模具的概念模型：动模 / 定模两半（用「模具视图」按钮在合模 / 开模之间切换，开模时 A 壳留在动模一侧并沿脱模方向移出），分型面位于翻边顶端，脱模方向垂直于顶盖，脱模斜度 1°，扇形浇口位于转轴侧长边，对侧 4 个溢流槽与排气道；判断是否需要滑块（转轴螺柱与翻边均沿脱模方向，可不用滑块）。计算：净质量、投影面积、锁模力估算（比压 60 MPa、安全系数 1.2）、模具外形尺寸估算、每模周期时间与单班（8 h、OEE 85%）产量估算、材料成本（AZ91D 按 28,000 元/吨、回炉料利用率 40% 假设）。",
+ "summary": "与可视化版同尺寸，采用翻边顶端分型及1°直抽脱模，无需滑块。实建加强筋、螺柱、胶槽、扇形浇口及四路溢排系统。参数切换合模、开模顶出和成品状态。螺纹简化为底孔，天线件后装，未建冷却水路及进行模流分析。",
+ "model": "gpt-6.3-astra",
+ "actual_model": "gpt-6.3-astra-2026-12-11",
+ "reasoning_effort": "xhigh",
+ "effort_lowered_from": null,
+ "attempts": 1,
+ "latency_s": 497.8,
+ "created_at": "2026-12-24T13:55:59+00:00",
+ "model_calls": [
+  {
+   "reasoning_effort": "xhigh",
+   "usage": {
+    "completion_tokens": 23632,
+    "prompt_tokens": 5291,
+    "total_tokens": 28923,
+    "completion_tokens_details": {
+     "accepted_prediction_tokens": 0,
+     "audio_tokens": 0,
+     "reasoning_tokens": 15567,
+     "rejected_prediction_tokens": 0,
+     "text_tokens": null
+    },
+    "prompt_tokens_details": {
+     "audio_tokens": 0,
+     "cache_write_tokens": 852,
+     "cached_tokens": 4436,
+     "image_tokens": null,
+     "text_tokens": null
+    },
+    "latency_checkpoint": {
+     "engine_tbt_ms": 19,
+     "engine_ttft_ms": 750,
+     "engine_ttlt_ms": 452621,
+     "pre_inference_ms": 133,
+     "service_tbt_ms": 19,
+     "service_ttft_ms": 1510,
+     "service_ttlt_ms": 453381,
+     "user_visible_ttft_ms": 1377
+    }
+   }
+  }
+ ]
+}

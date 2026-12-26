@@ -19,10 +19,10 @@ param namePrefix string = 'thermal'
 param projectName string = 'studio'
 
 @description('Text model: deployment name and model name.')
-param gptModel string = 'gpt-6.2-astra'
+param gptModel string = 'gpt-6.3-astra'
 
 @description('Text model version.')
-param gptModelVersion string = '2026-11-17'
+param gptModelVersion string = '2026-12-11'
 
 @allowed([
   'GlobalStandard'
