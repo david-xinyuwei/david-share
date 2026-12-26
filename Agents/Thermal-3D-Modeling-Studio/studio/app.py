@@ -1,7 +1,7 @@
 """Thermal 3D Modeling Studio — GPT-6.3 Astra on Microsoft Foundry.
 
 FastAPI backend: session login, scenario catalogue, streaming generation (SSE),
-pre-generated example cache. GPT-6 is called through the Azure OpenAI v1 endpoint with
+pre-generated example cache. GPT-6.3 is called through the Responses API of the Azure OpenAI v1 endpoint with
 an Entra ID token (VM user-assigned managed identity in production, Azure CLI locally).
 """
 from __future__ import annotations
