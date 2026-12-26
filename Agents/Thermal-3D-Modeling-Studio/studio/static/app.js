@@ -1874,7 +1874,7 @@
     $('cadShowCode').textContent = t($('cadCode').classList.contains('hidden') ? 'cad_show_code' : 'cad_hide_code');
     setCadBadge(state.cadStale ? 'stale' : cached ? 'cached' : 'ok');
   }
-  // Pre-generated 轨 B result of a scenario (cad_cache/<id>/ on the server, built from the OCCT-verified reference script):
+  // Pre-generated 轨 B result of a scenario (cad_cache/<id>/ on the server, built from the script GPT-6.3 wrote for this card):
   // same shape as a live `done`, same rendering path, provenance shown as pre-generated everywhere.
   async function showCachedCad(s, version) {
     try {

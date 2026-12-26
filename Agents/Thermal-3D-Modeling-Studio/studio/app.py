@@ -56,10 +56,10 @@ CACHE_DIR.mkdir(exist_ok=True)
 CAD_DIR = BASE / "cad_out"  # 轨 B artefacts: cad_out/<job_id>/model.{py,step,stl,glb} + parts.json
 CAD_DIR.mkdir(exist_ok=True)
 # Pre-generated 轨 B results per scenario (cad_cache/<scenario_id>/{model.step,model.stl,model.glb,model.py,parts.json,meta.json}),
-# built offline by pregen_cad.py from the hand-verified reference scripts in cad_examples/ and shipped with the app like cache/.
+# built by pregen_cad.py from the scripts GPT-6.3 wrote for these cards (cad_saved/<id>.py, cad_saved_en/<id>.py).
 # Selecting a scenario card shows this solid immediately; “生成 STEP” still runs GPT-6 live.
 CAD_CACHE_DIR = BASE / "cad_cache"
-CAD_CACHE_EN_DIR = BASE / "cad_cache_en"   # English-UI builds of the same reference scripts (pregen_cad.py --lang en)
+CAD_CACHE_EN_DIR = BASE / "cad_cache_en"   # English-UI builds of the same scripts (pregen_cad.py --lang en)
 CAD_CACHE_PREFIX = "cache-"           # job ids of cached results: cache-<scenario_id>, so /api/cad/file serves both kinds
 # Pre-generated 轨 C renders per scenario (render_cache/<scenario_id>/{render.png,snapshot.png,meta.json}), made by
 # pregen_render.py through the live page (WebGL snapshot → /api/render) and shipped like cad_cache/.
