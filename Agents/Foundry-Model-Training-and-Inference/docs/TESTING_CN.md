@@ -8,7 +8,7 @@
 
 | 检查 | 命令 | 需要什么 | 证明了什么 | 证明不了什么 |
 |---|---|---|---|---|
-| 离线测试 | `python -m unittest discover -s tests -v` | 只要 Python | 脚本自己的判断：哪些训练任务有可部署的适配器、用 `--adapter-model` 指定的模型哪些会被部署、适配器部署怎么命名、会话保存的检查点和训练日志怎么读、回答怎么判分、回执什么时候算 PASS、部署模板设置了什么、模板对比的各项数字怎么算、对比在什么情况下会在创建任何资源之前停下、它的 `stop` 命令删除什么；对结果 6 的提速测试脚本：它们自带的离线检查、没有账户时在任何调用之前停下、README 里的数字与按已发布的结果摘要重新算出的数字一致；对结果 7 的脚本：训练设置、合并检查，以及 README 里取自其结果的数字 | Azure 是否接受这些请求 |
+| 离线测试 | `python -m unittest discover -s tests -v` | 只要 Python | 脚本自己的判断：哪些训练任务有可部署的适配器、用 `--adapter-model` 指定的模型哪些会被部署、适配器部署怎么命名、会话保存的检查点和训练日志怎么读、回答怎么判分、回执什么时候算 PASS、部署模板设置了什么、模板对比的各项数字怎么算、对比在什么情况下会在创建任何资源之前停下、它的 `stop` 命令删除什么；对结果 6 的提速测试脚本：它们自带的离线检查、没有账户时在任何调用之前停下、README 里的数字与按已发布的结果摘要重新算出的数字一致；对结果 7 的脚本：训练设置、合并检查，以及 README 里取自其结果的数字；对结果 8 的下载检查：它检查哪些模型、地址的三种写法、拒绝怎么记录、返回的凭据不会被保存，以及发布的结果里没有账户相关的值、README 里的数字取自这个结果 | Azure 是否接受这些请求 |
 | Programmed Training 的本地准备 | `<cookbook python> training/programmed_training_sft.py --resource-group <name> --prepare` | cookbook 的 Python 环境；不登录 Azure，约 3 分钟 | 两个示例文件的 SHA-256 与固定值一致；每一行渲染后不超过 2,048 个 token，并且有可训练的回答 token；会话的训练计划：每个 epoch 28 批、每批 16 行，共 56 个优化步；目录价 | 你的订阅能不能开会话；训练出的适配器怎么样 |
 | 部署检查 | `python infra/verify.py --resource-group <name>` | 一个已部署的环境（存在期间 GPU 一直计费） | 从公网端点看：目标部署和适配器部署都是 `Succeeded`，基础模型能回答，每个适配器能回答、且提供服务的模型与基础模型不同，不存在的名称会被拒绝 | 适配器是否带来改进 |
 | 完整对比 | `python infra/verify.py --resource-group <name> --full` | 同一个部署；在部署检查之外再发 100 次对比调用和 6 次流式调用，约 5 分钟 | 在 50 行验证数据上，适配器给出的回答与基础模型不同；回答长度；流式速度 | 准确率，见[回答怎么判分](#回答怎么判分) |
@@ -19,7 +19,7 @@
 python -m unittest discover -s tests -v
 ```
 
-54 个测试不调用任何服务。它们把真实服务响应的结构（任务对象、项目里的模型、部署模板的记录、请求记录）喂给脚本，检查脚本做出的判断。
+61 个测试不调用任何服务。它们把真实服务响应的结构（任务对象、项目里的模型、部署模板的记录、请求记录）喂给脚本，检查脚本做出的判断。
 
 | 测试类 | 数量 | 断言的内容 |
 |---|---|---|
@@ -34,6 +34,7 @@ python -m unittest discover -s tests -v
 | `Comparison` | 8 | 汇总取中位数，失败的请求不计入；每百万输出 token 的成本等于每小时价格除以全部并发流一小时产出的 token 数；没有价格或者没有回答时不给成本；计划里每个模板对应一个部署，并带上它的价格；配额不够时 `run` 在创建任何资源之前停下，同名部署已经存在时也停下；`stop` 只删除对比用的部署，不动别的；还有对比部署没删掉时 `stop` 报失败 |
 | `Levers` | 5 | `levers/run1/selftest.py` 和 `levers/run2/bench2.py selftest` 自带的离线检查通过；不设三个 `LEVERS_` 变量时，`levers/run1/bench.py preflight` 在任何调用之前停下，并报出这三个变量名；`levers/` 里的 8 个结果摘要不含订阅 ID 和账户端点，账户和项目写作 `<account>` 和 `<project>`；README.md 和 README_CN.md 里结果 6 的三组对比，与按这些摘要重新算出的值一致（1 路和 128 路并发时的总吞吐、一块 H100 与 TP2 的单个回答速度、BF16 与 FP8）；16 个脚本都能编译 |
 | `Byow` | 6 | 结果 7 在 `byow/` 里的六个 Python 文件能编译，三个 shell 脚本以 `#!/usr/bin/env bash` 开头；脚本读取的每个 `BYOW_` 变量在 README.md 和 README_CN.md 里都写到了；`train_lora.py` 里的训练设置（rank、alpha、batch size、epoch 数、学习率、种子）与 `train_summary.json` 一致，并记录了 56 个优化步；`merge_check.json` 没有不通过的检查，256 个张量有改动、943 个相同，18 个分片之外的 7 个文件与基础模型的相同；README.md 和 README_CN.md 里结果 7 的训练和合并数字与这些结果文件一致；脚本和结果里没有订阅 ID、写明的账户端点、存储地址或虚拟机的用户名 |
+| `Download` | 7 | 结果 8 的 `download/check_download.py`：一个存储地址带不带结尾斜杠，得到的三种写法都一样；默认检查记录里写着 `managedBy` `FineTuning` 的每个模型，不管权重类型，用户自己上传的模型不检查；用 `--model` 指定的模型不管记录怎么写都检查，名称不存在、或者项目里没有 Foundry 训练出的模型，脚本会停下；三个请求发的是三种写法，拒绝会连同服务的错误码和消息一起记录；Foundry 返回的凭据只保留权限和到期时间，不保留签名；发布的结果里没有这次运行的订阅 ID、账户、存储账户、容器或模型 ID；其中 8 个模型得到 24 个回答，全部是 HTTP 400 `UserError`，每个都写着自己那个请求的模型和地址；README.md 和 README_CN.md 里结果 8 的数字与这个结果一致 |
 
 ## Programmed Training 脚本
 
@@ -186,6 +187,13 @@ python -m unittest discover -s tests -v
 - **第 4 步和第 5 步。** `examples/chat.py` 从 `byow-merged` 拿到了回答，served model 是 `qwen--qwen3.8-27b`，62 个 completion token。`delete_deployments.py` 写出 `cleanup PASS`：你的模型的部署在删除请求后 248 秒消失，对照的部署 165 秒；之后读回账户的 Managed compute 部署列表，是空的。
 - **按目录价算的费用。** 最多 13.56 美元：虚拟机从启动请求到释放完成 13 分钟，1.99 美元（Spain Central 每小时 9.07 美元）；两个 Managed compute 部署在 4.08 到 11.57 美元之间（East US 2 每个每小时 7.91 美元），算法与结果 7 相同：从 `Succeeded` 算到发出删除请求，以及从创建请求被接受算到部署消失。
 - **没有再运行：** 第 6 步，`try_unmerged_adapter.py`。
+
+## 下载检查脚本
+
+`download/check_download.py` 在 2026 年 12 月 22 日为[结果 8](RESULTS_CN.md#foundry-训练出的适配器能不能下载)运行过，就是这里发布的样子，用 `--project-endpoint` 指定了第二次测试的项目。它用 `infra/foundry.py` 的 `project_models()` 读取项目的模型，用它的 `http()` 带着 Azure CLI 登录的令牌发出每个申请凭据的请求，结果写到 `runs/download/download_check.json`。
+
+- **发布的结果。** [`download/results/download_check.json`](../download/results/download_check.json) 是那次运行的文件，做了 121 处替换：项目端点 1 处；24 个模型 ID 里的账户和项目；24 个地址里的存储账户；24 个地址里的容器；服务给 4 次训练分配的 4 个模型 ID 前缀，共 48 处，换成按文件中出现顺序编号的 `model_<training 1>` 到 `model_<training 4>`。由一个导出脚本完成替换，并检查把替换还原后与那次运行的文件完全相同。其他值都没有改。
+- **在这之前。** 同一天早些时候用脚本的草稿跑过两次，发的是同样的 24 个请求，得到的回答也一样；草稿打印和保存回答的格式不同。
 ## 回答怎么判分
 
 示例数据的每个参考答案都以 `#### <数字>!!!` 结尾。自动判分的做法是：回答里有 `####` 标记时取标记后面的数字，否则取回答里的最后一个数字，再和参考答案的数字比较。
@@ -254,6 +262,11 @@ python -m unittest discover -s tests -v
 | 结果 7：部署 | 和其他部署一样：从创建请求被接受，算到第一次读到 `Succeeded`，每 30 秒读一次；之后每 20 秒发一个短的对话调用，直到 HTTP 200。第一次尝试失败的原因取自资源组的 Azure 活动日志，因为部署记录里只有 `Failed` |
 | 结果 7：对比和费用 | 用 `infra/verify.py` 的 `held_out()` 在 50 行验证数据上对比，方法和适配器各节相同，对象是同一模板的两个部署；只用自动判分，没有人工阅读回答。虚拟机的费用是从发出开机请求到释放完成的小时数乘以 Azure Retail Prices API 里 Spain Central `NC40ads H100 v5` 的目录价，是上限；Managed compute 的费用按结果 5 的方法计算 |
 | 结果 7：未合并的适配器 | LoRA 目标部署的计时和其他部署一样。它回答之后，发出一个适配器部署请求，即 `infra/foundry.py` 发送的、API 版本 `2026-09-15-preview` 的 `adapterDeployments` `PUT`，指定这个 `LoRA` 版本和这个目标；HTTP 状态和响应体按返回原样记录 |
+| 结果 8：请求和回答 | 发布的 `download/check_download.py`：先列出项目的模型，再对记录里写着 `managedBy` `FineTuning` 的每个模型，用地址的三种写法发申请凭据的请求；状态、错误码和消息按服务返回的原样记录。每个模型是哪次训练注册的，来自那些训练的记录，没有发布 |
+| 结果 8：用时 | 结果文件里 `finished` 减 `started`：列出模型之后的 24 个申请凭据的请求 |
+| 结果 8：文件在哪里 | 8 个地址里的存储账户和容器；2026 年 12 月 22 日用 Azure CLI 列出的项目所在订阅的存储账户；第一次测试的适配器记录里的存储账户，这些记录没有发布 |
+| 结果 8：SDK | `azure-ai-finetuningsessions` 1.0.0b1，2026 年 12 月 22 日从 PyPI 下载，没有安装：代码里 12 个不同的请求路径，以及检查点记录的字段 |
+| 结果 8：身份的角色 | 2026 年 12 月 22 日用 Azure CLI 读取的这个托管标识的角色分配 |
 
 README 里的测速用的是这条中文提示词：“请用中文写一段约 300 字的说明：企业在 Azure 上用 Managed Compute 部署开源模型时，怎样根据业务量选择 GPU 型号和实例数。” `verify.py --full` 发送的是同一条。
 
@@ -295,5 +308,7 @@ README 里的测速用的是这条中文提示词：“请用中文写一段约 
 - Data Zone 部署。
 - 结果 7 里，`azd ai models create` 本身，以及用 `project.beta.models.create` 注册：测试发出的是 azd 扩展的那三个调用，分在已登录的机器和虚拟机上。
 - 用别的基础模型、Qwen3.8-27B 的其他模板、多个实例、Data Zone，或者通过 SAS URL 从 Azure Blob Storage 复制权重来做 Bring your own weights。
+- `download/check_download.py --resource-group`：结果 8 那次运行用 `--project-endpoint` 指定了项目。
+- 结果 8 里：其他基础模型的适配器，比如 gpt-oss-120b；托管标识（订阅上的 Contributor）之外的身份或角色；其他租户里的项目；Microsoft 支持能不能应要求导出适配器。
 - `byow/` 里的脚本在 Spain Central 的 `Standard_NC40ads_H100_v5` 之外的虚拟机上运行，以及发布后的 `try_unmerged_adapter.py`：2026 年 12 月 19 日用发布的脚本和 README 的命令运行了第 1 到第 5 步，第 6 步只在结果 7 那次运行过，当时脚本里写的是作者的值。
 - 和账户在同一个区域的测试客户端：模板对比和结果 6 的两轮运行，都是从 Japan East 调用 East US 2 的账户。

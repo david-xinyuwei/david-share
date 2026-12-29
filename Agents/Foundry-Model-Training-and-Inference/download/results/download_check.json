@@ -1,0 +1,248 @@
+{
+ "started": "2026-12-22T11:34:56+08:00",
+ "projectEndpoint": "https://<account>.services.ai.azure.com/api/projects/<project>",
+ "modelsInProject": 8,
+ "models": [
+  {
+   "name": "model_<training 1>-final",
+   "version": "1",
+   "weightType": "LoRA",
+   "managedBy": "FineTuning",
+   "systemManaged": true,
+   "createdAt": "2026-12-04T15:07:16.0084328+00:00",
+   "baseModel": "azureml://registries/azure-huggingface/models/qwen--qwen3.8-27b/versions/3",
+   "attempts": [
+    {
+     "form": "address in its record",
+     "http": 400,
+     "errorCode": "UserError",
+     "message": "BlobUri is invalid for the asset in request. assetId azureai://accounts/<account>/projects/<project>/models/model_<training 1>-final/versions/1, blobUri https://<storage account>.blob.core.windows.net/<container>/model_<training 1>/sampler_weights/final"
+    },
+    {
+     "form": "same address with a trailing slash",
+     "http": 400,
+     "errorCode": "UserError",
+     "message": "BlobUri is invalid for the asset in request. assetId azureai://accounts/<account>/projects/<project>/models/model_<training 1>-final/versions/1, blobUri https://<storage account>.blob.core.windows.net/<container>/model_<training 1>/sampler_weights/final/"
+    },
+    {
+     "form": "container of that address",
+     "http": 400,
+     "errorCode": "UserError",
+     "message": "BlobUri is invalid for the asset in request. assetId azureai://accounts/<account>/projects/<project>/models/model_<training 1>-final/versions/1, blobUri https://<storage account>.blob.core.windows.net/<container>"
+    }
+   ],
+   "canBeDownloaded": false
+  },
+  {
+   "name": "model_<training 2>-1",
+   "version": "1",
+   "weightType": "LoRA",
+   "managedBy": "FineTuning",
+   "systemManaged": true,
+   "createdAt": "2026-11-23T09:05:50.9860371+00:00",
+   "baseModel": "azureml://registries/azure-huggingface/models/qwen--qwen3.8-27b/versions/3",
+   "attempts": [
+    {
+     "form": "address in its record",
+     "http": 400,
+     "errorCode": "UserError",
+     "message": "BlobUri is invalid for the asset in request. assetId azureai://accounts/<account>/projects/<project>/models/model_<training 2>-1/versions/1, blobUri https://<storage account>.blob.core.windows.net/<container>/model_<training 2>/sampler_weights/1"
+    },
+    {
+     "form": "same address with a trailing slash",
+     "http": 400,
+     "errorCode": "UserError",
+     "message": "BlobUri is invalid for the asset in request. assetId azureai://accounts/<account>/projects/<project>/models/model_<training 2>-1/versions/1, blobUri https://<storage account>.blob.core.windows.net/<container>/model_<training 2>/sampler_weights/1/"
+    },
+    {
+     "form": "container of that address",
+     "http": 400,
+     "errorCode": "UserError",
+     "message": "BlobUri is invalid for the asset in request. assetId azureai://accounts/<account>/projects/<project>/models/model_<training 2>-1/versions/1, blobUri https://<storage account>.blob.core.windows.net/<container>"
+    }
+   ],
+   "canBeDownloaded": false
+  },
+  {
+   "name": "model_<training 2>-2",
+   "version": "1",
+   "weightType": "LoRA",
+   "managedBy": "FineTuning",
+   "systemManaged": true,
+   "createdAt": "2026-11-23T09:07:59.0101803+00:00",
+   "baseModel": "azureml://registries/azure-huggingface/models/qwen--qwen3.8-27b/versions/3",
+   "attempts": [
+    {
+     "form": "address in its record",
+     "http": 400,
+     "errorCode": "UserError",
+     "message": "BlobUri is invalid for the asset in request. assetId azureai://accounts/<account>/projects/<project>/models/model_<training 2>-2/versions/1, blobUri https://<storage account>.blob.core.windows.net/<container>/model_<training 2>/sampler_weights/2"
+    },
+    {
+     "form": "same address with a trailing slash",
+     "http": 400,
+     "errorCode": "UserError",
+     "message": "BlobUri is invalid for the asset in request. assetId azureai://accounts/<account>/projects/<project>/models/model_<training 2>-2/versions/1, blobUri https://<storage account>.blob.core.windows.net/<container>/model_<training 2>/sampler_weights/2/"
+    },
+    {
+     "form": "container of that address",
+     "http": 400,
+     "errorCode": "UserError",
+     "message": "BlobUri is invalid for the asset in request. assetId azureai://accounts/<account>/projects/<project>/models/model_<training 2>-2/versions/1, blobUri https://<storage account>.blob.core.windows.net/<container>"
+    }
+   ],
+   "canBeDownloaded": false
+  },
+  {
+   "name": "model_<training 2>-final",
+   "version": "1",
+   "weightType": "LoRA",
+   "managedBy": "FineTuning",
+   "systemManaged": true,
+   "createdAt": "2026-11-23T09:08:40.7135783+00:00",
+   "baseModel": "azureml://registries/azure-huggingface/models/qwen--qwen3.8-27b/versions/3",
+   "attempts": [
+    {
+     "form": "address in its record",
+     "http": 400,
+     "errorCode": "UserError",
+     "message": "BlobUri is invalid for the asset in request. assetId azureai://accounts/<account>/projects/<project>/models/model_<training 2>-final/versions/1, blobUri https://<storage account>.blob.core.windows.net/<container>/model_<training 2>/sampler_weights/final"
+    },
+    {
+     "form": "same address with a trailing slash",
+     "http": 400,
+     "errorCode": "UserError",
+     "message": "BlobUri is invalid for the asset in request. assetId azureai://accounts/<account>/projects/<project>/models/model_<training 2>-final/versions/1, blobUri https://<storage account>.blob.core.windows.net/<container>/model_<training 2>/sampler_weights/final/"
+    },
+    {
+     "form": "container of that address",
+     "http": 400,
+     "errorCode": "UserError",
+     "message": "BlobUri is invalid for the asset in request. assetId azureai://accounts/<account>/projects/<project>/models/model_<training 2>-final/versions/1, blobUri https://<storage account>.blob.core.windows.net/<container>"
+    }
+   ],
+   "canBeDownloaded": false
+  },
+  {
+   "name": "model_<training 3>-28",
+   "version": "1",
+   "weightType": "LoRA",
+   "managedBy": "FineTuning",
+   "systemManaged": true,
+   "createdAt": "2026-12-05T03:13:05.0722036+00:00",
+   "baseModel": "azureml://registries/azure-huggingface/models/qwen--qwen3.8-27b/versions/3",
+   "attempts": [
+    {
+     "form": "address in its record",
+     "http": 400,
+     "errorCode": "UserError",
+     "message": "BlobUri is invalid for the asset in request. assetId azureai://accounts/<account>/projects/<project>/models/model_<training 3>-28/versions/1, blobUri https://<storage account>.blob.core.windows.net/<container>/model_<training 3>/sampler_weights/28"
+    },
+    {
+     "form": "same address with a trailing slash",
+     "http": 400,
+     "errorCode": "UserError",
+     "message": "BlobUri is invalid for the asset in request. assetId azureai://accounts/<account>/projects/<project>/models/model_<training 3>-28/versions/1, blobUri https://<storage account>.blob.core.windows.net/<container>/model_<training 3>/sampler_weights/28/"
+    },
+    {
+     "form": "container of that address",
+     "http": 400,
+     "errorCode": "UserError",
+     "message": "BlobUri is invalid for the asset in request. assetId azureai://accounts/<account>/projects/<project>/models/model_<training 3>-28/versions/1, blobUri https://<storage account>.blob.core.windows.net/<container>"
+    }
+   ],
+   "canBeDownloaded": false
+  },
+  {
+   "name": "model_<training 3>-final",
+   "version": "1",
+   "weightType": "LoRA",
+   "managedBy": "FineTuning",
+   "systemManaged": true,
+   "createdAt": "2026-12-05T03:16:01.5933393+00:00",
+   "baseModel": "azureml://registries/azure-huggingface/models/qwen--qwen3.8-27b/versions/3",
+   "attempts": [
+    {
+     "form": "address in its record",
+     "http": 400,
+     "errorCode": "UserError",
+     "message": "BlobUri is invalid for the asset in request. assetId azureai://accounts/<account>/projects/<project>/models/model_<training 3>-final/versions/1, blobUri https://<storage account>.blob.core.windows.net/<container>/model_<training 3>/sampler_weights/final"
+    },
+    {
+     "form": "same address with a trailing slash",
+     "http": 400,
+     "errorCode": "UserError",
+     "message": "BlobUri is invalid for the asset in request. assetId azureai://accounts/<account>/projects/<project>/models/model_<training 3>-final/versions/1, blobUri https://<storage account>.blob.core.windows.net/<container>/model_<training 3>/sampler_weights/final/"
+    },
+    {
+     "form": "container of that address",
+     "http": 400,
+     "errorCode": "UserError",
+     "message": "BlobUri is invalid for the asset in request. assetId azureai://accounts/<account>/projects/<project>/models/model_<training 3>-final/versions/1, blobUri https://<storage account>.blob.core.windows.net/<container>"
+    }
+   ],
+   "canBeDownloaded": false
+  },
+  {
+   "name": "model_<training 4>-28",
+   "version": "1",
+   "weightType": "LoRA",
+   "managedBy": "FineTuning",
+   "systemManaged": true,
+   "createdAt": "2026-11-23T09:59:23.3458345+00:00",
+   "baseModel": "azureml://registries/azure-huggingface/models/qwen--qwen3.8-27b/versions/3",
+   "attempts": [
+    {
+     "form": "address in its record",
+     "http": 400,
+     "errorCode": "UserError",
+     "message": "BlobUri is invalid for the asset in request. assetId azureai://accounts/<account>/projects/<project>/models/model_<training 4>-28/versions/1, blobUri https://<storage account>.blob.core.windows.net/<container>/model_<training 4>/sampler_weights/28"
+    },
+    {
+     "form": "same address with a trailing slash",
+     "http": 400,
+     "errorCode": "UserError",
+     "message": "BlobUri is invalid for the asset in request. assetId azureai://accounts/<account>/projects/<project>/models/model_<training 4>-28/versions/1, blobUri https://<storage account>.blob.core.windows.net/<container>/model_<training 4>/sampler_weights/28/"
+    },
+    {
+     "form": "container of that address",
+     "http": 400,
+     "errorCode": "UserError",
+     "message": "BlobUri is invalid for the asset in request. assetId azureai://accounts/<account>/projects/<project>/models/model_<training 4>-28/versions/1, blobUri https://<storage account>.blob.core.windows.net/<container>"
+    }
+   ],
+   "canBeDownloaded": false
+  },
+  {
+   "name": "model_<training 4>-final",
+   "version": "1",
+   "weightType": "LoRA",
+   "managedBy": "FineTuning",
+   "systemManaged": true,
+   "createdAt": "2026-11-23T10:02:13.7692035+00:00",
+   "baseModel": "azureml://registries/azure-huggingface/models/qwen--qwen3.8-27b/versions/3",
+   "attempts": [
+    {
+     "form": "address in its record",
+     "http": 400,
+     "errorCode": "UserError",
+     "message": "BlobUri is invalid for the asset in request. assetId azureai://accounts/<account>/projects/<project>/models/model_<training 4>-final/versions/1, blobUri https://<storage account>.blob.core.windows.net/<container>/model_<training 4>/sampler_weights/final"
+    },
+    {
+     "form": "same address with a trailing slash",
+     "http": 400,
+     "errorCode": "UserError",
+     "message": "BlobUri is invalid for the asset in request. assetId azureai://accounts/<account>/projects/<project>/models/model_<training 4>-final/versions/1, blobUri https://<storage account>.blob.core.windows.net/<container>/model_<training 4>/sampler_weights/final/"
+    },
+    {
+     "form": "container of that address",
+     "http": 400,
+     "errorCode": "UserError",
+     "message": "BlobUri is invalid for the asset in request. assetId azureai://accounts/<account>/projects/<project>/models/model_<training 4>-final/versions/1, blobUri https://<storage account>.blob.core.windows.net/<container>"
+    }
+   ],
+   "canBeDownloaded": false
+  }
+ ],
+ "finished": "2026-12-22T11:35:29+08:00"
+}

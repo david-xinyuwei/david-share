@@ -2,7 +2,7 @@
 
 [English](RESULTS.md) · 返回 [README](../README_CN.md)
 
-本页给出 README [实现效果](../README_CN.md#实现效果)里七个结果背后的测试环境、方法、完整表格和局限。每个数字是怎么取的、重做这些检查的命令，见 [TESTING_CN.md](TESTING_CN.md)。
+本页给出 README [实现效果](../README_CN.md#实现效果)里八个结果背后的测试环境、方法、完整表格和局限。每个数字是怎么取的、重做这些检查的命令，见 [TESTING_CN.md](TESTING_CN.md)。
 
 ## 测试环境
 
@@ -14,6 +14,7 @@
 - **模板对比，2026 年 12 月 3 日和 4 日：结果 5。** `infra/compare_templates.py` 的两次运行，用的是第一次测试的那个 Foundry 账户，模型版本 7 的三个单 GPU 部署模板，不带适配器；见[部署模板与推测解码](#部署模板与推测解码)。
 - **提速手段，2026 年 12 月 4 日：结果 6。** 用 [`levers/`](../levers/) 里的脚本做了两轮，同一个账户：第 1 轮测负载、前缀缓存、两个实例和适配器；第 2 轮测张量并行 2、长提示词、FP8 权重、采样设置和 90 秒超时；见[提速手段](#提速手段)。
 - **Bring your own weights，2026 年 12 月 18 日：结果 7。** 用 [`byow/`](../byow/) 里的脚本在一台带一块 H100 的 Azure 虚拟机上训练适配器，合并进基础模型，作为完整权重注册到 East US 2 的一个项目，再用基础模型的 1 × H100 模板部署到 Global managed compute；见[在 Foundry 之外训练的适配器](#在-foundry-之外训练的适配器bring-your-own-weights)。
+- **下载检查，2026 年 12 月 22 日：结果 8。** [`download/check_download.py`](../download/check_download.py) 为第二次测试的项目里、由 Foundry 训练注册的每个模型的存储申请读取凭据：8 个适配器，来自 Managed Training 和 Programmed Training；见[Foundry 训练出的适配器能不能下载](#foundry-训练出的适配器能不能下载)。
 
 ## 适配器 A：用 Managed Training 训练（第一次测试）
 
@@ -543,3 +544,40 @@ LoRA 模板和结果 1 到 4 一样是 2 × H100、模型版本 3。一次一个
 | 部署到 `Succeeded` | 26.4 分钟 |
 | Managed compute：合并后的模型和对照组 | 每块 H100 每小时 7.91 美元：两个能回答的部署，从 `Succeeded` 算到发出删除请求是 3.34 美元；每个部署从创建请求被接受算到删完是 18.34 美元，包括失败的第一次部署 |
 | Managed compute：未合并适配器的 LoRA 目标部署 | 两块 H100，每小时 15.82 美元：从 `Succeeded` 算到发出删除请求是 0.03 美元，从创建请求被接受算到删完（29.5 分钟）是 7.77 美元。账单没有核对 |
+
+## Foundry 训练出的适配器能不能下载
+
+**问题。** Managed Training 或 Programmed Training 训练出的适配器，文件能不能下载下来，拿到 Foundry 之外运行？Learn 的 REST 参考里有 [Get model asset credentials](https://learn.microsoft.com/en-us/azure/foundry/reference/rest/models-get-credentials)（2026 年 10 月 20 日更新）：`POST {endpoint}/models/{name}/versions/{version}/credentials?api-version=v1`，带请求头 `Foundry-Features: Models=V1Preview`，请求体里写明存储地址 `blobUri`，返回一个模型版本背后存储的临时读取凭据，也就是一个 SAS URL。这一页没有说它是否适用于由 Foundry 训练注册的模型。
+
+**方法。**
+
+- **在哪里。** 第二次测试在 East US 2 的那个 Foundry 项目；2026 年 12 月 22 日项目里有 8 个模型，全部由 Foundry 训练注册。运行时通过 Azure CLI 以一个托管标识登录，它在那里唯一的角色是项目所在订阅上的 Contributor。
+- **发了哪些请求。** [`download/check_download.py`](../download/check_download.py) 读取项目的模型列表，对记录里写着 `managedBy` `FineTuning` 的每个模型，把申请凭据的请求发三次：用模型记录里的地址（`blobUri`），用同一地址加结尾斜杠，用这个地址所在的容器。它记录每个回答的 HTTP 状态和错误；Foundry 如果返回了凭据，只会记录凭据的权限和到期时间。
+- **能下载**的意思是：至少有一个回答是 HTTP 200，而且凭据允许读取，即权限 `sp` 里有 `r`。
+
+| 项目里的模型（发布时的写法） | 注册它的训练 | 注册日期（UTC） | 3 个请求得到的回答 |
+|---|---|---|---|
+| `model_<training 1>-final` | 一个 Managed Training 任务，在门户里用本仓库的示例数据提交，种子 42，其余用默认设置 | 2026 年 12 月 4 日 | HTTP 400 `UserError`，3 次中 3 次 |
+| `model_<training 2>-1` | 一个 Programmed Training 会话：用 cookbook 的 `math_rl_azure_sdk` 配方在 GSM8K 上做强化学习 | 2026 年 11 月 23 日 | HTTP 400 `UserError`，3 次中 3 次 |
+| `model_<training 2>-2` | 同一个会话 | 2026 年 11 月 23 日 | HTTP 400 `UserError`，3 次中 3 次 |
+| `model_<training 2>-final` | 同一个会话 | 2026 年 11 月 23 日 | HTTP 400 `UserError`，3 次中 3 次 |
+| `model_<training 3>-28` | 一个 Programmed Training 会话：在 GSM8K 上做监督训练 | 2026 年 12 月 5 日 | HTTP 400 `UserError`，3 次中 3 次 |
+| `model_<training 3>-final` | 同一个会话 | 2026 年 12 月 5 日 | HTTP 400 `UserError`，3 次中 3 次 |
+| `model_<training 4>-28` | 第二次测试的 Programmed Training 会话 | 2026 年 11 月 23 日 | HTTP 400 `UserError`，3 次中 3 次 |
+| `model_<training 4>-final` | 同一个会话；这个检查点就是适配器 B | 2026 年 11 月 23 日 | HTTP 400 `UserError`，3 次中 3 次 |
+
+每条记录都写着 `weightType` `LoRA`、`managedBy` `FineTuning`、`systemManaged` `true`，基础模型是 `qwen--qwen3.8-27b` 版本 3。适配器 B 的三个回答，按脚本打印的样子，见 README 的[可选步骤](../README_CN.md#可选检查训练出的适配器能不能下载)；全部 24 个回答都在 [`download/results/download_check.json`](../download/results/download_check.json)。同一天还用脚本的草稿跑过两次，发的是同样的 24 个请求，得到的回答也一样。
+
+这些数字说明什么：
+
+- **同一种拒绝，24 次。** 每个回答都是 HTTP 400，错误码 `UserError`，消息“BlobUri is invalid for the asset in request.”，后面是 `assetId`（模型的 ID）和 `blobUri`（这个请求发出的地址）。地址的三种写法得到的回答一样，所以拒绝和地址怎么写无关。回答里写出了资产和地址，说明服务先把请求对应到了这个适配器，然后才拒绝。
+- **针对资产，不针对调用方。** 状态码是 400，不是 401 或 403。换一个角色会不会得到别的回答，没有测。
+- **文件在训练服务的存储里。** 8 个地址都在同一个存储账户的同一个容器里，这个存储账户不在项目所在订阅的 20 个存储账户之中。第一次测试的项目在另一个 Microsoft Entra 租户和订阅里，按记录（没有发布），它的 6 个适配器也在这个存储账户里，只是容器不同。
+- **文档讲的是部署，不是下载。** Learn 的 [Adapter deployment overview](https://learn.microsoft.com/en-us/azure/foundry/concepts/adapter-deployment-overview)（2026 年 11 月 17 日更新）只适用于“LoRA adapters produced as the output of fine-tuning in Foundry”，讲的是它们在 Managed compute 上的适配器部署。cookbook 的[评估与采样指南](https://github.com/microsoft-foundry/fine-tuning/blob/295bda3136a2bbc8d3c095d23ca65ae5c3c7e9c6/programmed_training/docs/evaluation-and-sampling.md)（2026 年 12 月 22 日时的最新提交）写着它的工作流“keep checkpoints in the service”，还写着：“Do not invent a download/export API”。Programmed Training 的 SDK `azure-ai-finetuningsessions` 1.0.0b1 有 12 个 REST 路由：会话、单个会话及其结束、心跳和请求状态、训练步骤 `forward_backward` 和 `optim_step`、采样，以及检查点的列出、读取、保存和采样。它的检查点记录只有 ID、类型和时间；没有一个路由返回检查点的文件。
+
+局限：一个项目，8 个适配器都属于同一个基础模型 Qwen3.8-27B 版本 3，一天，一个身份。申请凭据的请求是预览 API，它的参考页没有说它服务哪些模型。没有测：其他基础模型的适配器，比如 gpt-oss-120b；其他身份或角色，包括训练这些适配器的用户本人；其他租户里的项目；脚本的 `--resource-group` 用法，它找的是 `infra/up.py` 创建的项目；以及 Microsoft 支持能不能应要求导出适配器。
+
+| 这次运行的用时和费用 | |
+|---|---|
+| 24 个申请读取凭据的请求 | 33 秒，在一个列出项目模型的请求之后 |
+| 资源 | 没有创建或修改任何资源；没有启动计算 |

@@ -2,7 +2,7 @@
 
 [中文](RESULTS_CN.md) · back to the [README](../README.md)
 
-This page holds the setup, the method, the full tables and the limits behind the seven results under [Results](../README.md#results) in the README. How each number was taken, and the commands that repeat the checks, are in [TESTING.md](TESTING.md).
+This page holds the setup, the method, the full tables and the limits behind the eight results under [Results](../README.md#results) in the README. How each number was taken, and the commands that repeat the checks, are in [TESTING.md](TESTING.md).
 
 ## Test setup
 
@@ -14,6 +14,7 @@ Two tests in East US 2, each in its own Foundry account with its own target depl
 - **Template comparison, 3 and 4 December 2026: result 5.** Two runs of `infra/compare_templates.py` in the Foundry account of the first test, with three single-GPU deployment templates of model version 7 and no adapter; see [Deployment templates and speculative decoding](#deployment-templates-and-speculative-decoding).
 - **Speed levers, 4 December 2026: result 6.** Two runs of the scripts in [`levers/`](../levers/), in the same account: load, prefix caching, two instances and adapters in run 1; tensor parallel 2, a long prompt, FP8 weights, sampling settings and the 90-second timeout in run 2; see [Speed levers](#speed-levers).
 - **Bring your own weights, 18 December 2026: result 7.** An adapter trained with the scripts in [`byow/`](../byow/) on an Azure virtual machine with one H100, merged into the base model, registered as full weights in a project in East US 2 and deployed on Global managed compute with the base model's 1 × H100 template; see [An adapter trained outside Foundry](#an-adapter-trained-outside-foundry-bring-your-own-weights).
+- **Download check, 22 December 2026: result 8.** [`download/check_download.py`](../download/check_download.py) asked for read credentials to the storage of every model that Foundry training had registered in the project of the second test: 8 adapters from Managed Training and Programmed Training; see [An adapter trained in Foundry: can it be downloaded](#an-adapter-trained-in-foundry-can-it-be-downloaded).
 
 ## Adapter A: Managed Training, first test
 
@@ -543,3 +544,40 @@ Limits: one adapter, one base model and one template, one run on one day, 50 row
 | Deployment to `Succeeded` | 26.4 minutes |
 | Managed compute, merged model and control | 7.91 USD per hour for each H100: 3.34 USD for the two deployments that answered, counted from `Succeeded` to each deletion request; 18.34 USD counted from each accepted create request until the deployment was gone, the failed first deployment included |
 | Managed compute, LoRA target of the unmerged adapter | 15.82 USD per hour for its two H100: 0.03 USD from `Succeeded` to the deletion request, 7.77 USD for the 29.5 minutes from the accepted create request until it was gone. The bill was not read |
+
+## An adapter trained in Foundry: can it be downloaded
+
+**Question.** Can the files of an adapter that Managed Training or Programmed Training produced be downloaded, to run the model outside Foundry? Learn's REST reference documents [Get model asset credentials](https://learn.microsoft.com/en-us/azure/foundry/reference/rest/models-get-credentials) (updated 20 October 2026): `POST {endpoint}/models/{name}/versions/{version}/credentials?api-version=v1`, with the header `Foundry-Features: Models=V1Preview` and a body that names the storage address, `blobUri`, returns a temporary read credential, a SAS URL, for the storage behind a model version. The page does not say whether it applies to models that Foundry training registered.
+
+**Method.**
+
+- **Where.** The Foundry project of the second test in East US 2, which on 22 December 2026 held 8 models, all registered by Foundry training. The run signed in through the Azure CLI as a managed identity whose only role there is Contributor on the project's subscription.
+- **Requests.** [`download/check_download.py`](../download/check_download.py) read the project's list of models and, for each model whose record says `managedBy` `FineTuning`, sent the credentials request three times: with the address in the model's record (`blobUri`), with the same address and a trailing slash, and with the container of that address. It recorded the HTTP status and the error of each answer; a credential that Foundry returned would have been recorded by its permissions and expiry only.
+- **Downloadable** means at least one answer with HTTP 200 whose credential allows reading, `r` in its permissions `sp`.
+
+| Model in the project, as published | Training that registered it | Registered, UTC date | Answers to its 3 requests |
+|---|---|---|---|
+| `model_<training 1>-final` | a Managed Training job, submitted in the portal with this repository's sample data, seed 42 and the default settings | 4 December 2026 | HTTP 400 `UserError`, 3 of 3 |
+| `model_<training 2>-1` | a Programmed Training session: reinforcement learning on GSM8K with the cookbook's `math_rl_azure_sdk` recipe | 23 November 2026 | HTTP 400 `UserError`, 3 of 3 |
+| `model_<training 2>-2` | the same session | 23 November 2026 | HTTP 400 `UserError`, 3 of 3 |
+| `model_<training 2>-final` | the same session | 23 November 2026 | HTTP 400 `UserError`, 3 of 3 |
+| `model_<training 3>-28` | a Programmed Training session: supervised training on GSM8K | 5 December 2026 | HTTP 400 `UserError`, 3 of 3 |
+| `model_<training 3>-final` | the same session | 5 December 2026 | HTTP 400 `UserError`, 3 of 3 |
+| `model_<training 4>-28` | the Programmed Training session of the second test | 23 November 2026 | HTTP 400 `UserError`, 3 of 3 |
+| `model_<training 4>-final` | the same session; this checkpoint is adapter B | 23 November 2026 | HTTP 400 `UserError`, 3 of 3 |
+
+Every record reads `weightType` `LoRA`, `managedBy` `FineTuning` and `systemManaged` `true`, with base model `qwen--qwen3.8-27b` version 3. The three answers for adapter B, as the script printed them, are under [the optional step](../README.md#optional-check-whether-a-trained-adapter-can-be-downloaded) of the README; all 24 are in [`download/results/download_check.json`](../download/results/download_check.json). Two earlier runs on the same day, with drafts of the script, sent the same 24 requests and got the same answers.
+
+What the numbers mean:
+
+- **One refusal, 24 times.** Each answer is HTTP 400 with the error code `UserError` and the message "BlobUri is invalid for the asset in request.", followed by `assetId` with the model's ID and `blobUri` with the address of that request. The three forms of the address got the same answer, so the refusal does not depend on how the address is written. The answer names the asset and the address, so the service had matched the request to the adapter before it refused.
+- **About the asset, not the caller.** The status is 400, not 401 or 403. Whether another role gets another answer was not tested.
+- **The files are in the training service's storage.** All 8 addresses lie in one container of one storage account, and that storage account is not one of the 20 in the project's subscription. The 6 adapters in the project of the first test, in another Microsoft Entra tenant and subscription, lie in another container of the same storage account, according to their records, which are not published.
+- **The documentation describes deployment, not download.** Learn's [Adapter deployment overview](https://learn.microsoft.com/en-us/azure/foundry/concepts/adapter-deployment-overview) (updated 17 November 2026) applies "only to LoRA adapters produced as the output of fine-tuning in Foundry" and covers their adapter deployments on Managed compute. The cookbook's [guide to evaluation and sampling](https://github.com/microsoft-foundry/fine-tuning/blob/295bda3136a2bbc8d3c095d23ca65ae5c3c7e9c6/programmed_training/docs/evaluation-and-sampling.md), at the latest commit on 22 December 2026, says that its workflows "keep checkpoints in the service" and: "Do not invent a download/export API". The Programmed Training SDK, `azure-ai-finetuningsessions` 1.0.0b1, has 12 REST routes: sessions, a session and its completion, heartbeat and request status, the training steps `forward_backward` and `optim_step`, sampling, and checkpoints, listed, read, saved and sampled. Its checkpoint record holds an ID, a type and a time; none of the routes returns a checkpoint's files.
+
+Limits: one project, 8 adapters of one base model, Qwen3.8-27B version 3, one day and one identity. The credentials request is a preview API, and its reference page does not say which models it serves. Not tested: adapters of other base models, such as gpt-oss-120b; another identity or role, including the user who trained the adapters; projects in other tenants; the `--resource-group` form of the script, which finds the project that `infra/up.py` created; and whether Microsoft support can export an adapter on request.
+
+| Time and cost of the run | |
+|---|---|
+| The 24 requests for read credentials | 33 seconds, after one request that listed the project's models |
+| Resources | none created or changed; no compute started |

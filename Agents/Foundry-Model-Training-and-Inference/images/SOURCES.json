@@ -296,58 +296,6 @@
    "original_sha256": "67caae39bedee80594d74bd17653d93c72ae393c103da0b1bf7223e2e7231cd3"
   },
   {
-   "file": "images/ignite-brk252-s08-training-in-foundry.png",
-   "sha256": "776e9b7bdd44d4fa58cd574c65ff929e61e458e2e7648265c1020c985ba6664f",
-   "pixels": [
-    1606,
-    906
-   ],
-   "language": "en (slide text)",
-   "kind": "official Microsoft slide, rendered whole, framed",
-   "shows": "the product group's icon, one-line summary and release badge for Managed Training and Programmed Training (Preview), with Reinforcement Learning Environments and Observability (private previews)",
-   "source": {
-    "owner": "Microsoft",
-    "event": "Microsoft Ignite 2026",
-    "session": "BRK252",
-    "session_title": "Turn your data into AI advantage with Training in Microsoft Foundry",
-    "session_page": "https://ignite.microsoft.com/en-US/sessions/BRK252",
-    "public_deck": "https://medius.microsoft.com/video/asset/PPT/6562c56a-541a-4cd0-9446-59046e0d658a",
-    "slide": 8,
-    "slide_title": "Training in Foundry: specialize AI for your business",
-    "deck_sha256": "59e352ed4a05e50ac8432e8491d4e2286e192b9ce90821418772175662be93db",
-    "sensitivity_label_id": "f42aa342-8706-4288-bd11-ebb85995028c",
-    "captured": "2026-12-21"
-   },
-   "changes": "the whole slide exported from the public deck by PowerPoint (Slide.Export, PNG, 1600 x 900); a 3-pixel gray frame (#d1d9e0) added around it; nothing inside the frame changed",
-   "original_sha256": "df54f24da96f1d841df3389fb38b1e9faa3bf7b4a7513f0ed155994ef95204e8"
-  },
-  {
-   "file": "images/ignite-brk246-s09-describe-the-model.png",
-   "sha256": "307340be336e74edf65edfa25e32c0d0f73e50e659866ce4c6db4731463cdb0f",
-   "pixels": [
-    1606,
-    906
-   ],
-   "language": "en (slide text)",
-   "kind": "official Microsoft slide, rendered whole, framed",
-   "shows": "Managed compute: model, template, accelerator and instances are chosen by you; Foundry resolves GPU topology, runtime and flags, tensor parallelism, probes and route, container image and load balancing; total GPUs = GPUs per template x model instances",
-   "source": {
-    "owner": "Microsoft",
-    "event": "Microsoft Ignite 2026",
-    "session": "BRK246",
-    "session_title": "From open weights to workload: Operationalizing at enterprise scale",
-    "session_page": "https://ignite.microsoft.com/en-US/sessions/BRK246",
-    "public_deck": "https://medius.microsoft.com/video/asset/PPT/aec447c9-a65b-42c9-a4ae-ddca25246a38",
-    "slide": 9,
-    "slide_title": "Describe the model. Foundry sizes the machine.",
-    "deck_sha256": "467e4b826a69907831ff57e8531b52c7933549762bc8d20287532f8c541312f0",
-    "sensitivity_label_id": "f42aa342-8706-4288-bd11-ebb85995028c",
-    "captured": "2026-12-21"
-   },
-   "changes": "the whole slide exported from the public deck by PowerPoint (Slide.Export, PNG, 1600 x 900); a 3-pixel gray frame (#d1d9e0) added around it; nothing inside the frame changed",
-   "original_sha256": "82f2bd5a89428082007f89b7b15e493f1c62b1abcadcf40b02a5e697227ed453"
-  },
-  {
    "file": "images/ignite-brk246-s19-multi-lora.png",
    "sha256": "eb002e82677b0f8cbc0edfdfae6b0eb476234e94332d44a9fb929d37486cd82b",
    "pixels": [
@@ -372,77 +320,6 @@
    },
    "changes": "the whole slide exported from the public deck by PowerPoint (Slide.Export, PNG, 1600 x 900); a 3-pixel gray frame (#d1d9e0) added around it; nothing inside the frame changed",
    "original_sha256": "721c15b4166e68fc26ee61644852ab47538e88b5bae89022c1f951b3a50423e2"
-  },
-  {
-   "file": "images/blog-fine-tuning-expanded.png",
-   "sha256": "27f34a94c4a77226286c046ba1b20b1f7569d05cdaf049076e56fa7ab2aa8d85",
-   "pixels": [
-    2406,
-    1006
-   ],
-   "language": "en (figure text)",
-   "kind": "official Microsoft figure from a product blog post, framed",
-   "shows": "managed fine-tuning (the earlier name of Managed Training) adds Qwen3.8-27B, Muse-Glimmer-30B, qwen3.6-35b-a3b and gpt-oss-120b, MAI-Code-1.1-Flash debuts, and Multi-LoRA serving on managed compute (one base model, adapters on shared GPU capacity) is in public preview",
-   "source": {
-    "owner": "Microsoft",
-    "site": "Microsoft Foundry Blog on Microsoft Tech Community",
-    "title": "Foundry Fine-Tuning: open-source model expansion, MAI-Code, and shared multi-LoRA deployments",
-    "url": "https://techcommunity.microsoft.com/t5/microsoft-foundry-blog/foundry-fine-tuning-open-source-model-expansion-mai-code-and/ba-p/4565915",
-    "published": "2026-10-22",
-    "role": "cover figure of the post",
-    "asset_url": "https://techcommunity.microsoft.com/t5/s/gxcuf89792/images/bS00NTY1OTE1LVRXRUtqdA?revision=7",
-    "captured": "2026-12-21"
-   },
-   "changes": "a 3-pixel gray frame (#d1d9e0) added around it, because its edge is near-white; the original's alpha channel is fully opaque and was dropped; nothing inside the frame changed",
-   "original_sha256": "c2693709dceaa4ece292203ae5c6669b5df17eea2218d07ccf0c6726bfc67ae4"
-  },
-  {
-   "file": "images/learn-programmed-training-who-does-what.png",
-   "sha256": "615ba283ab947396b31004c0113a8aba7db0344df6b61d316ebe97e3a9b21dac",
-   "pixels": [
-    1920,
-    780
-   ],
-   "language": "en (figure text)",
-   "kind": "official Microsoft documentation figure",
-   "shows": "Programmed Training: your Python driver (research logic on your compute) sends tokens and operations to Microsoft Foundry (serverless GPU model execution: base model and LoRA adapter state, sampling, forward and backward passes, gradient updates, checkpoints) and gets back samples, log probabilities, metrics and checkpoint IDs",
-   "source": {
-    "owner": "Microsoft",
-    "site": "Microsoft Learn",
-    "title": "What is Programmed Training (preview) in Microsoft Foundry?",
-    "section": "Who does what",
-    "url": "https://learn.microsoft.com/en-us/azure/foundry/fine-tuning/programmed-training/overview#who-does-what",
-    "page_date": "2026-10-06",
-    "page_updated_at": "2026-10-29",
-    "asset_url": "https://learn.microsoft.com/en-us/azure/foundry/media/interactive-training/driver-service-boundary.svg",
-    "captured": "2026-12-21"
-   },
-   "changes": "the page's SVG rendered unchanged by headless Microsoft Edge at device scale factor 2 (960 x 390 CSS pixels); it carries its own gray border",
-   "original_sha256": "55ec7c278dfd33dbcc4bee8411bed4703a6d348c75b2c5b6ff65f1d0f27e12dd"
-  },
-  {
-   "file": "images/blog-managed-compute-ga.png",
-   "sha256": "2eac84f6597ba171cb433a9123ef6a651cab08fab9e3c0353219722bff9c8d98",
-   "pixels": [
-    1859,
-    768
-   ],
-   "language": "en (figure text)",
-   "kind": "official Microsoft figure from a product blog post",
-   "shows": "Foundry Managed Compute is generally available: partners Hugging Face, NVIDIA, AMD and Canonical; 150+ models, 25+ new models every month; Global and US and EU Data Zones; NVIDIA A100, H100, H200 and AMD MI300X",
-   "source": {
-    "owner": "Microsoft",
-    "site": "Microsoft Foundry Blog (devblogs.microsoft.com/foundry)",
-    "title": "Serve open models in production with Foundry Managed Compute",
-    "url": "https://devblogs.microsoft.com/foundry/managed-compute-ga/",
-    "published": "2026-11-20",
-    "role": "banner of the general-availability post",
-    "asset_url": "https://devblogs.microsoft.com/foundry/wp-content/uploads/sites/89/2026/11/managed-compute-ga-banner.webp",
-    "asset_alt": "Foundry Managed Compute is generally available with 150+ open models, Global and US or EU Data Zone deployments, and dedicated NVIDIA and AMD GPUs.",
-    "captured": "2026-12-21"
-   },
-   "changes": "decoded from WebP and saved as PNG; no pixel changed",
-   "original_sha256": "fdd606aec7082a838cfba5cd53a686dffd497670335c37c94dbe2cca61537b74"
   }
  ]
 }

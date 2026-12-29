@@ -4,43 +4,23 @@
 [![Training](https://img.shields.io/badge/training-Managed%20Training%20%2B%20Programmed%20Training%20%C2%B7%20SFT-0078D4)](#managed-training-and-programmed-training)
 [![Serving](https://img.shields.io/badge/serving-Managed%20compute%20%C2%B7%20LoRA%20adapters%20(preview)-0078D4)](#results)
 [![Deploy](https://img.shields.io/badge/deploy-Bicep%20%2B%20Python-0078D4)](#steps)
-[![Offline tests](https://img.shields.io/badge/offline%20tests-54%20unittest-0078D4)](docs/TESTING.md)
+[![Offline tests](https://img.shields.io/badge/offline%20tests-61%20unittest-0078D4)](docs/TESTING.md)
 
 Author: Xinyu Wei · [中文](README_CN.md)
 
 ## Purpose
 
-**How Microsoft describes the three services.** Microsoft Learn defines each in a sentence: [Managed Training](https://learn.microsoft.com/en-us/azure/foundry/fine-tuning/overview#choose-your-training-approach) runs a training job from your data and settings, [Programmed Training](https://learn.microsoft.com/en-us/azure/foundry/fine-tuning/programmed-training/overview) (preview) lets you control the training steps in Python, and neither needs a training GPU of yours; [Managed compute](https://learn.microsoft.com/en-us/azure/foundry/concepts/managed-compute-overview) hosts open-source models on dedicated GPU capacity, and Microsoft owns the GPU topology, runtime, container image and security patching. The seven figures below are Microsoft's own: slides from the public decks of two Microsoft Ignite 2026 sessions, [BRK252](https://ignite.microsoft.com/en-US/sessions/BRK252) on training and [BRK246](https://ignite.microsoft.com/en-US/sessions/BRK246) on Managed compute, the Programmed Training diagram of Microsoft Learn, and the figures of two posts on the Microsoft Foundry Blog. Nothing inside a figure was changed.
+**How Microsoft describes the three services.** Per Microsoft Learn, [Managed Training](https://learn.microsoft.com/en-us/azure/foundry/fine-tuning/overview#choose-your-training-approach) runs a training job from your data and settings, and [Programmed Training](https://learn.microsoft.com/en-us/azure/foundry/fine-tuning/programmed-training/overview) (preview) lets you control the training steps in Python; neither needs a training GPU of yours. [Managed compute](https://learn.microsoft.com/en-us/azure/foundry/concepts/managed-compute-overview) hosts open-source models on dedicated GPU capacity, and Microsoft owns the GPU topology, runtime, container image and security patching. Two Microsoft Ignite 2026 slides show how they fit together.
 
 <img src="images/ignite-brk252-s39-from-trained-to-deployed.png" width="900" alt="Slide 39 of the public deck of Microsoft Ignite 2026 session BRK252, titled From Trained to Deployed. In a box named From training to production, Managed training and Programmatic training both lead to a Trained model; under Microsoft Foundry the trained model goes either to a Dedicated Foundry deployment for OpenAI and MAI models or to Foundry managed compute for OSS models.">
 
-[BRK252](https://ignite.microsoft.com/en-US/sessions/BRK252), slide 39, "From Trained to Deployed": either training approach produces a trained model (the slide calls Programmed Training "Programmatic training"); Foundry serves OpenAI and MAI models on a dedicated Foundry deployment and open-weight (OSS) models on Foundry managed compute. This repository takes the right-hand path with Qwen3.8-27B.
-
-<img src="images/ignite-brk252-s08-training-in-foundry.png" width="900" alt="Slide 8 of the public deck of Microsoft Ignite 2026 session BRK252, titled Training in Foundry: specialize AI for your business. Four cards with icons: Managed Training, Let Foundry run the learning workflow, use your examples or feedback in a supported fine-tuning workflow, SFT/RFT/DPO, choose for a simpler start; Programmed Training, badge Preview, Own the learning loop, write your custom loop, Foundry runs training on managed compute, choose for deeper control; Reinforcement Learning Environments, badge Private preview, practice and measure business tasks; Observability, badge Private preview, connect metrics to rollouts.">
-
-[BRK252](https://ignite.microsoft.com/en-US/sessions/BRK252), slide 8, "Training in Foundry: specialize AI for your business": the product group's icon and one-line summary of each training approach, with Programmed Training marked Preview. "Managed compute" on this slide means the GPUs that Foundry runs training on, not the Managed compute deployment type below. Reinforcement Learning Environments and Observability, the other two cards, are private previews that this repository does not use.
-
-<img src="images/blog-fine-tuning-expanded.png" width="900" alt="Cover figure of the Microsoft Foundry Blog post Foundry Fine-Tuning: open-source model expansion, MAI-Code, and shared multi-LoRA deployments. Left: Microsoft Foundry, Managed fine-tuning, Fine-tuning, expanded. Open-source choice grows. MAI-Code debuts. Multi-LoRA serving on managed compute. Right, with the badge Public preview: three adapters numbered 01, 02 and 03 above one base model with shared GPU capacity, labeled Multi-LoRA Managed Compute. Bottom row: MAI-Code-1.1-Flash, Muse-Glimmer-30B, qwen3.8-27b, qwen3.6-35b-a3b, gpt-oss-120b.">
-
-[Foundry Fine-Tuning: open-source model expansion, MAI-Code, and shared multi-LoRA deployments](https://techcommunity.microsoft.com/t5/microsoft-foundry-blog/foundry-fine-tuning-open-source-model-expansion-mai-code-and/ba-p/4565915), Microsoft Foundry Blog on Tech Community, 22 October 2026, the post's cover figure: three adapters on one base model with shared GPU capacity, and qwen3.8-27b in the model list. Managed fine-tuning is the earlier name of Managed Training ([same blog, 17 November 2026](https://techcommunity.microsoft.com/t5/microsoft-foundry-blog/from-model-choice-to-your-durable-advantage-build-ai-that-keeps/ba-p/4573609)). The post adds Qwen3.8-27B to it with supervised fine-tuning (SFT), the method of this repository, and opens Multi-LoRA serving on Managed compute in public preview; its example is three Qwen3.8-27B adapters sharing one LoRA-enabled base deployment, which add no hardware cost while their combined traffic fits.
-
-<img src="images/learn-programmed-training-who-does-what.png" width="900" alt="Diagram from Microsoft Learn, What is Programmed Training (preview). Left, Your Python driver, research logic on your compute: data rendering and token masks; rollouts, rewards, advantages; objective and update schedule; evaluation and checkpoint cadence; dataset position and run state. Right, Microsoft Foundry, serverless GPU model execution: base model and LoRA adapter state; model sampling; forward and backward passes; gradient accumulation and updates; training and sampler checkpoints. Arrow to Foundry: tokens and operations. Arrow back: samples, log probabilities, metrics and checkpoint IDs. Footer: Your driver coordinates the loop; Foundry executes the model operations.">
-
-Microsoft Learn, [What is Programmed Training (preview) in Microsoft Foundry?](https://learn.microsoft.com/en-us/azure/foundry/fine-tuning/programmed-training/overview#who-does-what), section "Who does what", the page's diagram as rendered on 21 December 2026: your Python program is the training driver and can run on a CPU, including your own machine; Foundry keeps the base model and LoRA adapter state and runs sampling, forward and backward passes and the updates on serverless GPUs. In this repository the driver is [`training/programmed_training_sft.py`](training/programmed_training_sft.py).
-
-<img src="images/blog-managed-compute-ga.png" width="900" alt="Banner of the Microsoft Foundry Blog post on general availability: Foundry Managed Compute is now generally available. Run open models on dedicated GPUs in Microsoft Foundry. In collaboration with Hugging Face, NVIDIA, AMD and Canonical, with their logos. Three boxes: 150+ models today, 25+ new models every month; Global plus US and EU Data zones; Nvidia A100, H100, H200 and AMD MI300X.">
-
-Microsoft Foundry Blog, [Serve open models in production with Foundry Managed Compute](https://devblogs.microsoft.com/foundry/managed-compute-ga/), 20 November 2026, the banner of the general-availability post: the partners Hugging Face, NVIDIA, AMD and Canonical, 150+ models (the catalog listed [157 on 19 December 2026](#supported-models)), Global, US and EU Data Zone deployments, and NVIDIA A100, H100 and H200 or AMD MI300X GPUs. The post adds that the deployment template you choose sets the context length, serving runtime and GPU configuration; [result 5](#result-5-speculative-decoding-mtp-comes-with-the-deployment-template) and [result 6](#result-6-speed-comes-from-the-template-you-pick-and-the-traffic-you-send) measure what that choice changes for Qwen3.8-27B.
-
-<img src="images/ignite-brk246-s09-describe-the-model.png" width="900" alt="Slide 9 of the public deck of Microsoft Ignite 2026 session BRK246, titled Describe the model. Foundry sizes the machine. Four numbered choices: 1 Model, choose a catalog model and a version; 2 Template, choose context length and serving shape; 3 Accelerator, select A100, H100, H200 or MI300X; 4 Instances, set replicas for throughput and availability. Below, Foundry resolves the infrastructure: GPU topology, Runtime plus flags, Tensor parallelism, Probes plus route, Container image, Load balancing. Band at the bottom: Scale by model instances, not nodes. Total GPUs = GPUs per template x model instances.">
-
-[BRK246](https://ignite.microsoft.com/en-US/sessions/BRK246), slide 9, "Describe the model. Foundry sizes the machine.": on Managed compute you choose the model, a deployment template, the accelerator and the number of instances, and Foundry sets up the GPU topology, runtime, tensor parallelism, probes, container image and load balancing. Total GPUs equal GPUs per template times model instances; the LoRA target of results 1 to 4 used a template with 2 × H100 80 GB and one instance.
+[BRK252](https://ignite.microsoft.com/en-US/sessions/BRK252), slide 39: both training approaches produce a trained model, and Foundry serves open-weight (OSS) models on managed compute. This repository takes that path with Qwen3.8-27B. "Programmatic training" on the slide is Programmed Training.
 
 <img src="images/ignite-brk246-s19-multi-lora.png" width="900" alt="Slide 19 of the public deck of Microsoft Ignite 2026 session BRK246, titled Multi-LoRA: distinct adapters, one shared base. Base target: compatible base model, a supported base version and LoRA-enabled template provide the shared serving capacity. Adapter A and Adapter B: each a distinct deployment name with its own specialization. Shared capacity: measure the combined workload; adding an adapter does not add GPUs; continue to monitor utilization, latency, throughput and quality. Takeaway: Multi-LoRA changes the serving architecture for specialization; it does not eliminate capacity planning or evaluation.">
 
-[BRK246](https://ignite.microsoft.com/en-US/sessions/BRK246), slide 19, "Multi-LoRA: distinct adapters, one shared base": a supported base model in a LoRA-enabled template is the target, each adapter is a deployment with its own name, and adding an adapter adds no GPU; the combined workload still has to be measured. [Result 3](#result-3-the-adapters-deploy-on-the-same-gpus) shows two adapters on one target.
+[BRK246](https://ignite.microsoft.com/en-US/sessions/BRK246), slide 19: several LoRA adapters share one base model on Managed compute. Each is a deployment with its own name and runs on the base model's GPUs, so adding one adds no GPU. [Result 3](#result-3-the-adapters-deploy-on-the-same-gpus) does this with two adapters.
 
-**What this test checks.** A team that wants an open-weight model to answer in its own format usually has to find GPUs twice: once to fine-tune the model and once to serve the result. This test checks whether Microsoft Foundry takes over both for **Qwen3.8-27B** (preview): train a LoRA adapter with **Managed Training** or **Programmed Training** (preview), then serve it on **Managed compute** and call it. Both training approaches were run on the same data to answer four questions; later tests of the model's deployment templates answer a fifth and a sixth, and an adapter trained on a GPU of our own answers a seventh:
+**What this test checks.** A team that wants an open-weight model to answer in its own format usually has to find GPUs twice: once to fine-tune the model and once to serve the result. This test checks whether Microsoft Foundry takes over both for **Qwen3.8-27B** (preview): train a LoRA adapter with **Managed Training** or **Programmed Training** (preview), then serve it on **Managed compute** and call it. Both training approaches were run on the same data to answer four questions; later tests of the model's deployment templates answer a fifth and a sixth, an adapter trained on a GPU of our own answers a seventh, and a check of the adapters that Foundry trained answers an eighth:
 
 1. Does Qwen3.8-27B deploy on Managed compute? On how many GPUs, and how soon can it answer?
 2. Does each training approach produce an adapter, and does the training work?
@@ -49,6 +29,7 @@ Microsoft Foundry Blog, [Serve open models in production with Foundry Managed Co
 5. Can speculative decoding, such as multi-token prediction (MTP), be switched on for a Managed compute deployment, and how fast is a deployment with it?
 6. What makes a deployment faster under load, and by how much: more concurrent requests, two GPUs or two instances, a cached prompt start, FP8 weights?
 7. Can an adapter trained outside Foundry, on a GPU of your own, be served on Managed compute?
+8. Can an adapter trained in Foundry be downloaded, to run it outside Foundry, for example on a device of your own?
 
 The answers are under [Results](#results). How the two training approaches differ, with the models each supports, training prices and regions, the Managed compute platform both deploy to (regions, Data Zone, prices and discounts) and the adapters and weights that can be deployed, including those trained outside Foundry, is under [Managed Training and Programmed Training](#managed-training-and-programmed-training). To reproduce the test in your own subscription, follow the [Steps](#steps).
 
@@ -60,7 +41,7 @@ Three things to know before you start: fine-tuning Qwen3.8-27B, [LoRA adapters o
 
 ## Results
 
-Seven results, in the order of the work:
+Eight results, in the order of the work:
 
 1. [Qwen3.8-27B deploys on Managed compute](#result-1-qwen38-27b-deploys-on-managed-compute): one instance with 2 × H100 80 GB, `Succeeded` 21 minutes after the request.
 2. [Both training approaches produce an adapter, and the loss falls](#result-2-both-training-approaches-produce-an-adapter-and-the-loss-falls): the validation loss goes from 0.91 to 0.52 with Managed Training and from 0.91 to 0.41 with Programmed Training.
@@ -69,8 +50,9 @@ Seven results, in the order of the work:
 5. [Speculative decoding (MTP) comes with the deployment template](#result-5-speculative-decoding-mtp-comes-with-the-deployment-template): a request cannot switch it on. Of three single-GPU templates, the H200 template with MTP streamed 139 tokens per second, 2.8 times the H100 template without it, and the A100 template with MTP matched the H100 template at half the price. Across the catalog, 49 of 449 templates set it, for 22 of 154 models.
 6. [Speed comes from the template you pick and the traffic you send](#result-6-speed-comes-from-the-template-you-pick-and-the-traffic-you-send): on one H100, 128 concurrent requests produced 57 times the tokens per second of one request; the 2 × H100 template (tensor parallel 2) streamed each answer 1.7 times as fast; a cached prompt start made the first token 2.9 times as fast; FP8 weights made a 27B model 1.7 times as fast. Each lever is a server default, a template setting or a choice of your client code; a request itself can set only `prompt_cache_key`. KV-cache quantization and AMD's kernels could not be measured on Managed compute; their expected effect is given with its source.
 7. [An adapter trained on our own GPU deploys after merging](#result-7-an-adapter-trained-on-our-own-gpu-deploys-after-merging): trained on a virtual machine with one H100 in 7.4 minutes, merged into the base model and brought as full weights with Bring your own weights (preview); `Succeeded` 26.4 minutes after the request, and all 50 validation answers end in the training data's format.
+8. [An adapter trained in Foundry cannot be downloaded](#result-8-an-adapter-trained-in-foundry-cannot-be-downloaded): for the 8 adapters that Managed Training and Programmed Training had registered in the project of the second test, three requests each for read credentials to their storage: Foundry refused all 24 requests with HTTP 400. Weights that must also run outside Foundry are trained outside it and brought in as in result 7.
 
-Where they come from: results 1 to 4 come from two tests in East US 2 on 22 and 23 November 2026, each in its own Foundry account, both on the GSM8K sample data of this repository. Adapter A was trained with Managed Training in the first test, adapter B with Programmed Training in the second. Test setup, method, full tables and limits: [`docs/RESULTS.md`](docs/RESULTS.md). On 24 November 2026 the seven numbered [Steps](#steps) below were then run end to end in a new resource group, with both trainings again and both adapters on one target deployment; its numbers are under [The Steps run end to end](docs/RESULTS.md#the-steps-run-end-to-end), and the portal screenshots of results 1 and 3 come from it. Result 5 comes from two runs of `infra/compare_templates.py` in East US 2, on 3 and 4 December 2026; method and every figure are under [Deployment templates and speculative decoding](docs/RESULTS.md#deployment-templates-and-speculative-decoding). Result 6 comes from two runs of the scripts in [`levers/`](levers/) in East US 2 on 4 December 2026, in the account of the first test; method and every figure are under [Speed levers](docs/RESULTS.md#speed-levers). Result 7 comes from a run on 18 December 2026: training and merge on an Azure virtual machine with one H100 in Spain Central with the scripts in [`byow/`](byow/), registration, deployment and comparison in a new Foundry account in East US 2; method and every figure are under [An adapter trained outside Foundry](docs/RESULTS.md#an-adapter-trained-outside-foundry-bring-your-own-weights). How each stage is billed, with the formulas and the list prices of the four models that Managed compute serves after training: [How the cost is calculated](#how-the-cost-is-calculated).
+Where they come from: results 1 to 4 come from two tests in East US 2 on 22 and 23 November 2026, each in its own Foundry account, both on the GSM8K sample data of this repository. Adapter A was trained with Managed Training in the first test, adapter B with Programmed Training in the second. Test setup, method, full tables and limits: [`docs/RESULTS.md`](docs/RESULTS.md). On 24 November 2026 the seven numbered [Steps](#steps) below were then run end to end in a new resource group, with both trainings again and both adapters on one target deployment; its numbers are under [The Steps run end to end](docs/RESULTS.md#the-steps-run-end-to-end), and the portal screenshots of results 1 and 3 come from it. Result 5 comes from two runs of `infra/compare_templates.py` in East US 2, on 3 and 4 December 2026; method and every figure are under [Deployment templates and speculative decoding](docs/RESULTS.md#deployment-templates-and-speculative-decoding). Result 6 comes from two runs of the scripts in [`levers/`](levers/) in East US 2 on 4 December 2026, in the account of the first test; method and every figure are under [Speed levers](docs/RESULTS.md#speed-levers). Result 7 comes from a run on 18 December 2026: training and merge on an Azure virtual machine with one H100 in Spain Central with the scripts in [`byow/`](byow/), registration, deployment and comparison in a new Foundry account in East US 2; method and every figure are under [An adapter trained outside Foundry](docs/RESULTS.md#an-adapter-trained-outside-foundry-bring-your-own-weights). Result 8 comes from a run of [`download/check_download.py`](download/check_download.py) on 22 December 2026 against the project of the second test; method and the answers for each adapter are under [An adapter trained in Foundry: can it be downloaded](docs/RESULTS.md#an-adapter-trained-in-foundry-can-it-be-downloaded). How each stage is billed, with the formulas and the list prices of the four models that Managed compute serves after training: [How the cost is calculated](#how-the-cost-is-calculated).
 
 ### Result 1: Qwen3.8-27B deploys on Managed compute
 
@@ -300,6 +282,27 @@ What to look at:
 
 The scripts that trained, merged, uploaded, registered, deployed and compared are in [`byow/`](byow/), with the results of the virtual machine, and the steps under [Optional: deploy an adapter you trained yourself](#optional-deploy-an-adapter-you-trained-yourself-bring-your-own-weights). Method, setup and limits: [An adapter trained outside Foundry](docs/RESULTS.md#an-adapter-trained-outside-foundry-bring-your-own-weights).
 
+### Result 8: an adapter trained in Foundry cannot be downloaded
+
+To run a fine-tuned model outside Foundry, for example on a device of your own, you need its weights. Foundry lists the adapters that training produces as models of the project, and the project's [Get model asset credentials](https://learn.microsoft.com/en-us/azure/foundry/reference/rest/models-get-credentials) request (preview) returns a temporary read credential for the storage behind a model version. On 22 December 2026, [`download/check_download.py`](download/check_download.py) sent that request for every model that Foundry training had registered in the project of the second test, three times per model: with the storage address in the model's record, with the same address and a trailing slash, and with its container.
+
+| Models that Foundry training registered in the project of the second test | Training approach | Requests for read credentials | Answers |
+|---|---|---|---|
+| 1 adapter, from a job of 4 December 2026 submitted in the portal with this repository's sample data | Managed Training | 3 | HTTP 400, 3 of 3 |
+| 3 checkpoints of a session of 23 November 2026: reinforcement learning on GSM8K with the cookbook's `math_rl_azure_sdk` recipe | Programmed Training | 9 | HTTP 400, 9 of 9 |
+| 2 checkpoints of a session of 5 December 2026: supervised training on GSM8K | Programmed Training | 6 | HTTP 400, 6 of 6 |
+| 2 checkpoints of the session of the second test, 23 November 2026; the last one is adapter B | Programmed Training | 6 | HTTP 400, 6 of 6 |
+| All 8, LoRA adapters of Qwen3.8-27B version 3 | | 24 | HTTP 400, 24 of 24: read credentials for none |
+
+What to look at:
+
+- **The service read each request and refused it.** Every answer is HTTP 400 `UserError` "BlobUri is invalid for the asset in request.", followed by the model ID and the address that this request sent, trailing slash and container included. The refusal is about the adapter's address, not about the caller: it is not HTTP 401 or 403.
+- **The training service keeps the files.** Each record reads `managedBy` `FineTuning` and `systemManaged` `true`: the project lists the adapter and deploys it, as in results 3 and 4, and the files stay with the service.
+- **Microsoft's documentation points the same way.** Learn's [Adapter deployment overview](https://learn.microsoft.com/en-us/azure/foundry/concepts/adapter-deployment-overview) covers these adapters for adapter deployments on Managed compute: "This article applies only to LoRA adapters produced as the output of fine-tuning in Foundry." The [Programmed Training cookbook](https://github.com/microsoft-foundry/fine-tuning/blob/295bda3136a2bbc8d3c095d23ca65ae5c3c7e9c6/programmed_training/docs/evaluation-and-sampling.md) says in its guide to evaluation and sampling: "These workflows keep checkpoints in the service; they do not provide model conversion or a local Transformers/vLLM serving workflow", and: "Do not invent a download/export API". Of the 12 REST routes of the Programmed Training SDK, `azure-ai-finetuningsessions` 1.0.0b1, none returns a checkpoint's files.
+- **For weights that must leave Foundry, train outside it.** Result 7 shows the reverse route: an adapter trained on your own GPU stays in your hands and runs wherever you take it, and Bring your own weights still serves it on Managed compute once merged. Train in Foundry when Foundry is where the model will run.
+
+Limits: one project in East US 2 with 8 adapters of one base model, checked on one day as a managed identity whose only role there is Contributor on the subscription; the credentials request is in preview. Not tested: adapters of other base models such as gpt-oss-120b, other roles, and whether Microsoft support can export an adapter on request. Method and the answers for each adapter: [An adapter trained in Foundry: can it be downloaded](docs/RESULTS.md#an-adapter-trained-in-foundry-can-it-be-downloaded).
+
 ### How the cost is calculated
 
 Each stage bills its own unit: training bills tokens or hours of training, Managed compute bills GPU-hours, and a serverless deployment bills tokens plus an hourly hosting fee. The formulas are those of Microsoft Learn, [Manage fine-tuning costs in Microsoft Foundry](https://learn.microsoft.com/en-us/azure/foundry/fine-tuning/cost-management) (updated 17 November 2026, read 14 December 2026). The prices are Global list prices in USD from the Azure Retail Prices API, read on 14 December 2026; an agreement with Microsoft can change them.
@@ -355,6 +358,8 @@ The template comparison of result 5 took 26.2 minutes in run 1 and 26.1 in run 2
 The two runs of result 6 took 41 minutes (5 deployments) and 102 minutes (12 deployments, three of which never reached `Succeeded`), from the start of the run to its end. The 13 deployments with a recorded time reached `Succeeded` after 13.0 to 27.6 minutes. At list price the first run cost 8.98 USD counted from `Succeeded` to each deletion request, or 28.03 USD counted from each accepted create request until the deployment was gone; the second 8.26 or 68.98 USD, of which 35.54 USD belong to the three H200 deployments that stayed in `Creating` until they were deleted. The bill was not read.
 
 The run of result 7 used the virtual machine for 10.2 minutes of work: 76 seconds of setup, 7.4 minutes of training, 77 seconds of merging and 14 seconds of upload, 1.54 USD at the list price of 9.07 USD per hour in Spain Central. The machine was on for 108 minutes from the start request to the end of its deallocation, at most 16.32 USD. Registration took 17.6 seconds and the deployment 26.4 minutes to `Succeeded`. At 7.91 USD per hour for each H100, the merged model and the catalog model that served as the control cost 3.34 USD counted from `Succeeded` to each deletion request, or 18.34 USD counted from each accepted create request until the deployment was gone, the failed first deployment included. The test of the unmerged adapter added a target deployment on two H100 for 29.5 minutes, at most 7.77 USD. The bill was not read.
+
+The run of result 8 sent its 24 requests for read credentials in 33 seconds, after one request that listed the project's models; it creates nothing and starts no compute.
 
 Cost: one hour of serving plus one Managed Training job comes to 16.46 USD at list price; training list prices are under [Training price and regions](#training-price-and-regions) and serving prices under [Serving on Managed compute](#serving-on-managed-compute). `up.py` reads the current list price before it creates anything and prints it.
 
@@ -462,6 +467,8 @@ Choose the region by training first: an adapter deployment refers to the adapter
 
 An adapter that can be deployed must also match the base model and version it was trained on, run on a target deployment with a LoRA-enabled template, and fit the template's limits on adapter count, LoRA rank and memory; one target deployment takes up to 8 adapter deployments ([Deploy fine-tuned LoRA adapters to managed compute](https://learn.microsoft.com/en-us/azure/foundry/how-to/deploy-lora-managed-compute)). The two routes differ in what they share: up to 8 adapter deployments share one target deployment and its GPUs, while each model brought as full weights is a deployment of its own, billed for its own GPUs.
 
+An adapter that Foundry trained can be deployed but not downloaded: Foundry refused read credentials for all 8 adapters that its training had registered in the project of the second test ([result 8](#result-8-an-adapter-trained-in-foundry-cannot-be-downloaded)). Train an adapter that must also run outside Foundry outside it, as in the third row.
+
 ## Steps
 
 These steps reproduce the test above in your own subscription.
@@ -477,6 +484,7 @@ These steps reproduce the test above in your own subscription.
 | Optional | your machine | compare the model's deployment templates, with and without speculative decoding; a second GPU charge while it runs | `python infra/compare_templates.py templates`, then `python infra/compare_templates.py run --resource-group <name>` | 1 minute to list; about 26 minutes to measure |
 | Optional | your machine | measure the speed levers of result 6; a GPU charge of up to 54.98 USD per hour while a run lasts | `python levers/run1/bench.py run runs/levers-1`, then `python levers/run2/bench2.py run runs/levers-2/run` | about 41 and 102 minutes |
 | Optional | a GPU virtual machine of yours, then your machine | train an adapter on your own GPU, merge it and deploy it as full weights (result 7); the virtual machine and two H100 on Managed compute, your model and the catalog model as the control, are billed while they run | `bash byow/vm_setup.sh`, `bash byow/run_train_merge.sh`, then `python byow/register.py` and `python byow/deploy_compare.py run` | about 10 minutes on the virtual machine; the deployment about 26 minutes |
+| Optional | your machine | check whether the adapters that Foundry trained in your project can be downloaded (result 8); read-only | `python download/check_download.py --resource-group <name>` | under a minute |
 | 7 | your machine | remove it; the GPU charge stops | `python infra/down.py --resource-group <name>` | 5 minutes |
 
 In every command, replace `<name>` with the name of your resource group. `<cookbook python>` is the Python of the environment that option B of step 3 installs.
@@ -507,7 +515,7 @@ python -m unittest discover -s tests
 The last command runs the offline tests. It needs no Azure access and ends with:
 
 ```text
-Ran 54 tests in <n>s
+Ran 61 tests in <n>s
 
 OK
 ```
@@ -991,6 +999,30 @@ This repeats [result 7](#result-7-an-adapter-trained-on-our-own-gpu-deploys-afte
    CLEANUP PASS: {"extlora-lora-target": true}; left []
    ```
 
+### Optional: check whether a trained adapter can be downloaded
+
+This repeats [result 8](#result-8-an-adapter-trained-in-foundry-cannot-be-downloaded) in your project, after step 3. For each model that Foundry training registered there, it asks for read credentials to the model's storage with the three forms of its address and records the answers. It only reads: it creates and changes nothing and starts no compute, and a credential that Foundry returns is neither printed nor saved, only its permissions and expiry.
+
+```powershell
+python download/check_download.py --resource-group <name>
+```
+
+`--project-endpoint <URL>` checks another project instead, and `--model <model name>` only the models you name. The output of the run of result 8, which named the project of the second test with `--project-endpoint`, with the account values replaced as in the run's record, [`download/results/download_check.json`](download/results/download_check.json):
+
+```text
+<time> Project https://<account>.services.ai.azure.com/api/projects/<project>: 8 model(s), 8 to check
+[... the same 5 lines for each of the first 7 models ...]
+<time> model_<training 4>-final version 1: weightType LoRA, managedBy FineTuning, systemManaged True
+<time>   credentials for the address in its record: refused with HTTP 400 'UserError': 'BlobUri is invalid for the asset in request. assetId azureai://accounts/<account>/projects/<project>/models/model_<training 4>-final/versions/1, blobUri https://<storage account>.blob.core.windows.net/<container>/model_<training 4>/sampler_weights/final'
+<time>   credentials for the same address with a trailing slash: refused with HTTP 400 'UserError': 'BlobUri is invalid for the asset in request. assetId azureai://accounts/<account>/projects/<project>/models/model_<training 4>-final/versions/1, blobUri https://<storage account>.blob.core.windows.net/<container>/model_<training 4>/sampler_weights/final/'
+<time>   credentials for the container of that address: refused with HTTP 400 'UserError': 'BlobUri is invalid for the asset in request. assetId azureai://accounts/<account>/projects/<project>/models/model_<training 4>-final/versions/1, blobUri https://<storage account>.blob.core.windows.net/<container>'
+<time>   model_<training 4>-final: cannot be downloaded: no form of its address got read credentials
+
+RESULT: 0 of 8 model(s) can be downloaded   details: runs/download/download_check.json
+```
+
+`model_<training 4>-final` is adapter B. Each model gets the same five lines; the exit code is 0 whether a model can be downloaded or not, and `runs/download/download_check.json` holds every answer.
+
 ### 7. Remove it
 
 ```powershell
@@ -1057,3 +1089,5 @@ Each script stops with one line that names the cause and the action. The common 
 | `set LEVERS_SUBSCRIPTION, LEVERS_RESOURCE_GROUP and LEVERS_ACCOUNT to your Foundry account` | the optional lever runs: set the three variables to the account of step 2 |
 | `two adapters with one base model not found` | lever run 1 needs a second adapter; see [the step](#optional-measure-the-speed-levers) |
 | `plan.json is not PASS: run preflight first` | run `preflight` of that lever script and resolve what it lists |
+| `--model <model name>: the project has no model with this name` | copy a name from the list at the end of the message |
+| `The project has no model registered by Foundry training` | train an adapter first (step 3), or name a project that has one with `--project-endpoint` |

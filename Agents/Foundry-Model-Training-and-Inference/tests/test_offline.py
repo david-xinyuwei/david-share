@@ -8,8 +8,9 @@ checkpoint and the metrics of a Programmed Training session are read, how held-o
 run is recorded, how a list that continues on further pages is read, what a deployment template fixes, how the
 figures of a template comparison are computed, and when the comparison stops before it creates anything; and, for
 the speed-lever scripts of result 6, their own offline checks and the figures the README takes from their results;
-and, for the bring-your-own-weights scripts of result 7, their settings, the merge check and the published results.
-They do not call Azure; `infra/verify.py` is the check of a real deployment.
+and, for the bring-your-own-weights scripts of result 7, their settings, the merge check and the published results;
+and, for the download check of result 8, which models it checks, the requests it sends, that a returned credential is
+not kept, and its published result. They do not call Azure; `infra/verify.py` is the check of a real deployment.
 """
 import argparse
 import ast
@@ -20,6 +21,7 @@ import subprocess
 import sys
 import tempfile
 import unittest
+from datetime import datetime
 from decimal import ROUND_HALF_UP, Decimal
 from pathlib import Path
 from unittest import mock
@@ -501,6 +503,108 @@ class Byow(unittest.TestCase):
         self.assertGreaterEqual(len(files), 4)
         for p in files + sorted(BYOW.glob("*.*")):
             self.assertIsNone(private.search(p.read_text(encoding="utf-8")), p.name)
+
+
+DOWNLOAD = REPO / "download"
+sys.path.insert(0, str(DOWNLOAD))
+import check_download as cd  # noqa: E402
+
+ADDRESS = "https://store.blob.core.windows.net/c-mw/model_a/sampler_weights/final"
+
+
+def registered(name, managed_by="FineTuning", weight="LoRA"):
+    return {"name": name, "version": "1", "weightType": weight, "managedBy": managed_by,
+            "systemManaged": managed_by is not None, "blobUri": ADDRESS}
+
+
+class Download(unittest.TestCase):
+    """download/check_download.py of result 8 and its published result."""
+
+    def result(self):
+        return json.loads((DOWNLOAD / "results" / "download_check.json").read_text(encoding="utf-8"))
+
+    def test_three_forms_of_the_address(self):
+        forms = [("address in its record", ADDRESS), ("same address with a trailing slash", ADDRESS + "/"),
+                 ("container of that address", "https://store.blob.core.windows.net/c-mw")]
+        self.assertEqual(cd.address_forms(ADDRESS), forms)
+        self.assertEqual(cd.address_forms(ADDRESS + "/"), forms)
+
+    def test_default_takes_every_model_of_foundry_training_and_no_uploaded_model(self):
+        models = [registered("model_b-final"), registered("uploaded", managed_by=None), registered("model_a-28"),
+                  registered("model_c-final", weight="FullWeight")]
+        self.assertEqual([m["name"] for m in cd.trained_models(models, [])], ["model_a-28", "model_b-final", "model_c-final"])
+
+    def test_a_named_model_is_checked_and_an_unknown_name_or_no_trained_model_stops(self):
+        models = [registered("uploaded", managed_by=None)]
+        self.assertEqual([m["name"] for m in cd.trained_models(models, ["uploaded"])], ["uploaded"])
+        with self.assertRaisesRegex(f.Stop, "--model other: the project has no model with this name. Its models: uploaded"):
+            cd.trained_models(models, ["other"])
+        with self.assertRaisesRegex(f.Stop, "The project has no model registered by Foundry training"):
+            cd.trained_models(models, [])
+
+    def test_a_refusal_is_recorded_with_the_service_message(self):
+        refusal = (400, {}, {"error": {"code": "UserError", "message": "BlobUri is invalid for the asset in request."}})
+        with mock.patch.object(cd.f, "http", return_value=refusal) as http:
+            record = cd.check("https://a.example/api/projects/p", registered("model_a-final"))
+        self.assertEqual([c.args[2] for c in http.call_args_list], [{"blobUri": a} for _, a in cd.address_forms(ADDRESS)])
+        self.assertTrue(all(c.args[1].endswith("/models/model_a-final/versions/1/credentials?api-version=v1")
+                            for c in http.call_args_list))
+        self.assertEqual({(a["http"], a["errorCode"], a["message"]) for a in record["attempts"]},
+                         {(400, "UserError", "BlobUri is invalid for the asset in request.")})
+        self.assertFalse(record["canBeDownloaded"])
+
+    def test_a_credential_is_never_kept(self):
+        sas = "https://store.blob.core.windows.net/c-mw/model_a?sv=2026-01-01&sp=rl&sr=c&se=2026-12-22T20:00:00Z&sig=SECRET"
+        granted = (200, {}, {"blobReference": {"credential": {"sasUri": sas}}})
+        with mock.patch.object(cd.f, "http", return_value=granted):
+            record = cd.check("https://a.example/api/projects/p", registered("model_a-final"))
+        self.assertTrue(record["canBeDownloaded"])
+        self.assertEqual(record["attempts"][0]["sas"], {"sv": "2026-01-01", "sp": "rl", "sr": "c", "se": "2026-12-22T20:00:00Z"})
+        self.assertNotIn("SECRET", json.dumps(record))
+        self.assertNotIn("sig", json.dumps(record))
+
+    def test_published_result_holds_no_account_values(self):
+        text = (DOWNLOAD / "results" / "download_check.json").read_text(encoding="utf-8")
+        private = re.compile(r"[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}|[0-9a-f]{32}|model_[0-9a-f]{8}|"
+                             r"(?<!<account>)\.services\.ai\.azure\.com|(?<!<storage account>)\.blob\.core\.windows\.net|"
+                             r"accounts/(?!<account>/)", re.I)
+        self.assertIsNone(private.search(text))
+        self.assertEqual(self.result()["projectEndpoint"], "https://<account>.services.ai.azure.com/api/projects/<project>")
+
+    def test_published_answers_and_the_readme_figures(self):
+        r = self.result()
+        models = r["models"]
+        attempts = [a for m in models for a in m["attempts"]]
+        n, k, yes = len(models), len(attempts), sum(m["canBeDownloaded"] for m in models)
+        self.assertEqual((r["modelsInProject"], n, k, yes), (8, 8, 24, 0))
+        self.assertTrue(all(m["weightType"] == "LoRA" and m["managedBy"] == "FineTuning" and m["systemManaged"] for m in models))
+        self.assertEqual({(a["http"], a["errorCode"]) for a in attempts}, {(400, "UserError")})
+        for m in models:  # each answer names the model and the address of its own request
+            echoed = [re.fullmatch(r"BlobUri is invalid for the asset in request\. assetId (.+?), blobUri (.+)", a["message"]).groups()
+                      for a in m["attempts"]]
+            self.assertEqual([address for _, address in echoed], [address for _, address in cd.address_forms(echoed[0][1])])
+            self.assertTrue(all(asset.endswith(f"/models/{m['name']}/versions/{m['version']}") for asset, _ in echoed))
+        requests = {}
+        for m in models:
+            training = re.match(r"model_<training (\d)>", m["name"]).group(1)
+            requests[training] = requests.get(training, 0) + len(m["attempts"])
+        seconds = round((datetime.fromisoformat(r["finished"]) - datetime.fromisoformat(r["started"])).total_seconds())
+        en = (REPO / "README.md").read_text(encoding="utf-8")
+        cn = (REPO / "README_CN.md").read_text(encoding="utf-8")
+        for text, header, total in (
+                (en, "| Models that Foundry training registered in the project of the second test |",
+                 f"| {k} | HTTP 400, {k} of {k}: read credentials for none |"),
+                (cn, "| 第二次测试的项目里，由 Foundry 训练注册的模型 |",
+                 f"| {k} | HTTP 400，{k} 次中 {k} 次：一个读取凭据也没拿到 |")):
+            rows = text.split(header)[1].split("\n\n")[0].splitlines()[2:]
+            self.assertEqual([int(row.split(" | ")[2]) for row in rows[:-1]], [requests[t] for t in sorted(requests)])
+            self.assertTrue(rows[-1].endswith(total), rows[-1])
+            self.assertIn(f"RESULT: {yes} of {n} model(s) can be downloaded", text)
+            self.assertIn(f"<project>: {r['modelsInProject']} model(s), {n} to check", text)
+        self.assertIn(f"Foundry refused all {k} requests with HTTP 400", en)
+        self.assertIn(f"sent its {k} requests for read credentials in {seconds} seconds", en)
+        self.assertIn(f"Foundry 对全部 {k} 个请求都回 HTTP 400", cn)
+        self.assertIn(f"再在 {seconds} 秒内发完 {k} 个申请读取凭据的请求", cn)
 
 
 if __name__ == "__main__":

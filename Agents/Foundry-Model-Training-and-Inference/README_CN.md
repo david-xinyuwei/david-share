@@ -4,43 +4,23 @@
 [![训练](https://img.shields.io/badge/%E8%AE%AD%E7%BB%83-Managed%20Training%20%2B%20Programmed%20Training%20%C2%B7%20SFT-0078D4)](#managed-training-和-programmed-training)
 [![推理](https://img.shields.io/badge/%E6%8E%A8%E7%90%86-Managed%20compute%20%C2%B7%20LoRA%20%E9%80%82%E9%85%8D%E5%99%A8%EF%BC%88%E9%A2%84%E8%A7%88%EF%BC%89-0078D4)](#实现效果)
 [![部署](https://img.shields.io/badge/%E9%83%A8%E7%BD%B2-Bicep%20%2B%20Python-0078D4)](#操作步骤)
-[![离线测试](https://img.shields.io/badge/%E7%A6%BB%E7%BA%BF%E6%B5%8B%E8%AF%95-54%20%E9%A1%B9%20unittest-0078D4)](docs/TESTING_CN.md)
+[![离线测试](https://img.shields.io/badge/%E7%A6%BB%E7%BA%BF%E6%B5%8B%E8%AF%95-61%20%E9%A1%B9%20unittest-0078D4)](docs/TESTING_CN.md)
 
 作者：魏新宇 · [English](README.md)
 
 ## 目的
 
-**先看 Microsoft 怎么介绍这三项服务。** Microsoft Learn 各用一句话定义：[Managed Training](https://learn.microsoft.com/en-us/azure/foundry/fine-tuning/overview#choose-your-training-approach)（托管训练）按你的数据和设置运行训练任务，[Programmed Training](https://learn.microsoft.com/en-us/azure/foundry/fine-tuning/programmed-training/overview)（预览）让你用 Python 控制每一步训练，两者都不用你准备训练 GPU；[Managed compute](https://learn.microsoft.com/en-us/azure/foundry/concepts/managed-compute-overview)（托管计算）在专用 GPU 容量上运行开源模型，GPU 拓扑、运行时、容器镜像和安全补丁由 Microsoft 负责。下面七张图都是 Microsoft 自己的：两场 Microsoft Ignite 2026 场次公开演示文稿里的页面（讲训练的 [BRK252](https://ignite.microsoft.com/en-US/sessions/BRK252) 和讲 Managed compute 的 [BRK246](https://ignite.microsoft.com/en-US/sessions/BRK246)），Microsoft Learn 上 Programmed Training 的架构图，以及 Microsoft Foundry 博客两篇文章的配图。图里的内容都没有改动。
+**先看 Microsoft 怎么介绍这三项服务。** Microsoft Learn 的定义是：[Managed Training](https://learn.microsoft.com/en-us/azure/foundry/fine-tuning/overview#choose-your-training-approach)（托管训练）按你的数据和设置运行训练任务，[Programmed Training](https://learn.microsoft.com/en-us/azure/foundry/fine-tuning/programmed-training/overview)（预览）让你用 Python 控制每一步训练，两者都不用你准备训练 GPU；[Managed compute](https://learn.microsoft.com/en-us/azure/foundry/concepts/managed-compute-overview)（托管计算）在专用 GPU 容量上运行开源模型，GPU 拓扑、运行时、容器镜像和安全补丁由 Microsoft 负责。下面两张 Microsoft Ignite 2026 的幻灯片说明三者怎么衔接。
 
 <img src="images/ignite-brk252-s39-from-trained-to-deployed.png" width="900" alt="Microsoft Ignite 2026 场次 BRK252 公开演示文稿第 39 页，标题 From Trained to Deployed（英文）。名为 From training to production 的框里，Managed training 和 Programmatic training 都得到 Trained model（训练好的模型）；在 Microsoft Foundry 下，训练好的模型要么进 Dedicated Foundry deployment（OpenAI 和 MAI 模型），要么进 Foundry managed compute（OSS 开源模型）。">
 
-[BRK252](https://ignite.microsoft.com/en-US/sessions/BRK252) 第 39 页 “From Trained to Deployed”：两种训练方式都产出训练好的模型（这页把 Programmed Training 写作 “Programmatic training”）；OpenAI 和 MAI 模型由 Foundry 部署到专用的 Foundry 部署上，开放权重（OSS）模型部署到 Foundry managed compute。本仓库走右边这条路，模型是 Qwen3.8-27B。
-
-<img src="images/ignite-brk252-s08-training-in-foundry.png" width="900" alt="Microsoft Ignite 2026 场次 BRK252 公开演示文稿第 8 页，标题 Training in Foundry: specialize AI for your business（英文）。四张带图标的卡片：Managed Training，让 Foundry 运行学习流程，在受支持的微调流程里使用你的样例或反馈，SFT/RFT/DPO，适合简单起步；Programmed Training，标 Preview，自己掌握学习循环，你写循环，Foundry 在 managed compute 上运行训练，适合要深度控制的场景；Reinforcement Learning Environments，标 Private preview，练习和评估业务任务；Observability，标 Private preview，把指标和 rollout 关联起来。">
-
-[BRK252](https://ignite.microsoft.com/en-US/sessions/BRK252) 第 8 页 “Training in Foundry: specialize AI for your business”：产品组给每种训练方式的图标和一句话说明，Programmed Training 标着 Preview。这页说的 “managed compute” 指 Foundry 运行训练用的 GPU，不是下面讲的 Managed compute 部署类型。另外两张卡片 Reinforcement Learning Environments 和 Observability 是私有预览，本仓库没有用到。
-
-<img src="images/blog-fine-tuning-expanded.png" width="900" alt="Tech Community 上 Microsoft Foundry 博客文章 Foundry Fine-Tuning: open-source model expansion, MAI-Code, and shared multi-LoRA deployments 的题图（英文）。左边：Microsoft Foundry，Managed fine-tuning（托管微调），Fine-tuning, expanded（微调，扩展了），开源模型选择更多，MAI-Code 首发，managed compute 上的多 LoRA 部署。右边标着 Public preview（公开预览）：编号 01、02、03 的三个适配器叠在一个共用 GPU 容量的基础模型上，标签 Multi-LoRA Managed Compute。底部一行：MAI-Code-1.1-Flash、Muse-Glimmer-30B、qwen3.8-27b、qwen3.6-35b-a3b、gpt-oss-120b。">
-
-[Foundry Fine-Tuning: open-source model expansion, MAI-Code, and shared multi-LoRA deployments](https://techcommunity.microsoft.com/t5/microsoft-foundry-blog/foundry-fine-tuning-open-source-model-expansion-mai-code-and/ba-p/4565915)，Tech Community 上的 Microsoft Foundry 博客，2026 年 10 月 22 日，文章题图：一个基础模型共用一份 GPU 容量，上面叠着三个适配器，模型列表里有 qwen3.8-27b。Managed fine-tuning（托管微调）是 Managed Training 的旧称（[同一博客，2026 年 11 月 17 日](https://techcommunity.microsoft.com/t5/microsoft-foundry-blog/from-model-choice-to-your-durable-advantage-build-ai-that-keeps/ba-p/4573609)）。这篇文章把 Qwen3.8-27B 加入托管微调，支持监督微调（SFT），也就是本仓库用的方法，并让 Managed compute 上的多 LoRA 部署进入公开预览；文中的例子是三个 Qwen3.8-27B 适配器共用一个启用 LoRA 的基础部署，只要合起来的流量放得下，多一个适配器不多付硬件费用。
-
-<img src="images/learn-programmed-training-who-does-what.png" width="900" alt="Microsoft Learn 页面 What is Programmed Training (preview) 的架构图（英文）。左边是 Your Python driver（你的 Python 驱动程序，研究逻辑在你的计算资源上）：数据渲染和 token 掩码；rollout、奖励、优势值；目标函数和更新计划；评估和检查点节奏；数据集位置和运行状态。右边是 Microsoft Foundry（在无服务器 GPU 上执行模型）：基础模型和 LoRA 适配器状态；模型采样；前向和反向计算；梯度累积和更新；训练和采样检查点。指向 Foundry 的箭头：token 和操作。返回的箭头：样本、对数概率、指标和检查点 ID。底注：驱动程序协调循环，Foundry 执行模型操作。">
-
-Microsoft Learn，[What is Programmed Training (preview) in Microsoft Foundry?](https://learn.microsoft.com/en-us/azure/foundry/fine-tuning/programmed-training/overview#who-does-what) 的 “Who does what” 一节，页面自带的架构图，2026 年 12 月 21 日按页面原样渲染：你的 Python 程序是训练驱动程序，可以在 CPU 上运行，包括你自己的电脑；基础模型和 LoRA 适配器的状态由 Foundry 保存，采样、前向和反向计算以及参数更新都在 Foundry 的无服务器 GPU 上执行。本仓库里的驱动程序是 [`training/programmed_training_sft.py`](training/programmed_training_sft.py)。
-
-<img src="images/blog-managed-compute-ga.png" width="900" alt="Microsoft Foundry 博客正式发布文章的横幅（英文）：Foundry Managed Compute is now generally available（正式发布），在 Microsoft Foundry 里用专用 GPU 运行开源模型。合作伙伴 Hugging Face、NVIDIA、AMD 和 Canonical，带各自的标志。三个方框：今天 150+ 个模型，每月新增 25+ 个；Global 以及 US 和 EU Data Zone；Nvidia A100、H100、H200 和 AMD MI300X。">
-
-Microsoft Foundry 博客，[Serve open models in production with Foundry Managed Compute](https://devblogs.microsoft.com/foundry/managed-compute-ga/)，2026 年 11 月 20 日，正式发布（GA）文章的横幅：合作伙伴 Hugging Face、NVIDIA、AMD 和 Canonical，150 多个模型（模型目录在 [2026 年 12 月 19 日列出 157 个](#支持的模型)），Global 以及 US 和 EU Data Zone 部署，NVIDIA A100、H100、H200 或 AMD MI300X GPU。文章还说，选哪个部署模板就决定了上下文长度、推理运行时和 GPU 配置；[结果 5](#结果-5推测解码mtp由部署模板决定) 和[结果 6](#结果-6速度取决于选的模板和发的流量) 实测了这个选择对 Qwen3.8-27B 的影响。
-
-<img src="images/ignite-brk246-s09-describe-the-model.png" width="900" alt="Microsoft Ignite 2026 场次 BRK246 公开演示文稿第 9 页，标题 Describe the model. Foundry sizes the machine.（英文）。四个编号的选择：1 Model，选目录里的模型和版本；2 Template，选上下文长度和推理形态；3 Accelerator，选 A100、H100、H200 或 MI300X；4 Instances，设置副本数以满足吞吐和可用性。下面是 Foundry 负责的基础设施：GPU 拓扑、运行时和参数、张量并行、探针和路由、容器镜像、负载均衡。底部横条：按模型实例扩展，不按节点；GPU 总数 = 模板的 GPU 数 × 模型实例数。">
-
-[BRK246](https://ignite.microsoft.com/en-US/sessions/BRK246) 第 9 页 “Describe the model. Foundry sizes the machine.”：在 Managed compute 上，你选模型、部署模板、加速器和实例数，GPU 拓扑、运行时、张量并行、探针、容器镜像和负载均衡由 Foundry 配好。GPU 总数等于模板的 GPU 数乘以模型实例数；结果 1 到 4 的 LoRA 目标部署用的模板是 2 × H100 80 GB、一个实例。
+[BRK252](https://ignite.microsoft.com/en-US/sessions/BRK252) 第 39 页：两种训练方式都产出训练好的模型，开放权重（OSS）模型由 Foundry 部署到 managed compute。本仓库用 Qwen3.8-27B 走的就是这条路。图里的 “Programmatic training” 就是 Programmed Training。
 
 <img src="images/ignite-brk246-s19-multi-lora.png" width="900" alt="Microsoft Ignite 2026 场次 BRK246 公开演示文稿第 19 页，标题 Multi-LoRA: distinct adapters, one shared base（英文）。Base target：兼容的基础模型，受支持的基础模型版本和启用 LoRA 的模板提供共享的推理容量。Adapter A 和 Adapter B：各自是一个独立名称的部署，各有自己的专长。Shared capacity：要实测合并后的负载，多挂一个适配器不增加 GPU，继续监控利用率、延迟、吞吐和质量。Takeaway：Multi-LoRA 改变的是专长化的推理架构，不能免去容量规划和评估。">
 
-[BRK246](https://ignite.microsoft.com/en-US/sessions/BRK246) 第 19 页 “Multi-LoRA: distinct adapters, one shared base”：目标部署是启用 LoRA 的模板上一个受支持的基础模型，每个适配器是一个有自己名称的部署，多挂一个适配器不增加 GPU，但合并后的负载仍要实测。[结果 3](#结果-3适配器部署在同一组-gpu-上) 就是一个目标部署上挂两个适配器。
+[BRK246](https://ignite.microsoft.com/en-US/sessions/BRK246) 第 19 页：多个 LoRA 适配器共用 Managed compute 上的一个基础模型。每个适配器都是一个有自己名称的部署，跑在基础模型的 GPU 上，所以多挂一个不增加 GPU。[结果 3](#结果-3适配器部署在同一组-gpu-上) 用两个适配器实测了这一点。
 
-**这次测试要验证什么。** 想让开放权重的模型按自己的格式作答，团队通常要准备两次 GPU：一次用来微调，一次用来部署。这次测试要验证，对 **Qwen3.8-27B**（预览），Microsoft Foundry 能不能把这两件事都接过去：用 **Managed Training**（托管训练）或 **Programmed Training**（预览）训练出 LoRA 适配器，再部署到 **Managed compute**（托管计算）上调用。两种训练方式用同一份数据各跑了一遍，要回答四个问题；后来又测了这个模型的部署模板，回答第五和第六个；再用自己的 GPU 训练一个适配器，回答第七个：
+**这次测试要验证什么。** 想让开放权重的模型按自己的格式作答，团队通常要准备两次 GPU：一次用来微调，一次用来部署。这次测试要验证，对 **Qwen3.8-27B**（预览），Microsoft Foundry 能不能把这两件事都接过去：用 **Managed Training**（托管训练）或 **Programmed Training**（预览）训练出 LoRA 适配器，再部署到 **Managed compute**（托管计算）上调用。两种训练方式用同一份数据各跑了一遍，要回答四个问题；后来又测了这个模型的部署模板，回答第五和第六个；再用自己的 GPU 训练一个适配器，回答第七个；最后核对 Foundry 训练出的适配器能不能下载，回答第八个：
 
 1. Qwen3.8-27B 能不能部署到 Managed compute？要几块 GPU，多久能用？
 2. 两种训练方式能不能训练出适配器？训练有没有效果？
@@ -49,8 +29,9 @@ Microsoft Foundry 博客，[Serve open models in production with Foundry Managed
 5. Managed compute 上的部署能不能打开推测解码（speculative decoding），比如多 token 预测（MTP）？打开之后有多快？
 6. 在负载下，什么能让部署更快、快多少：更多并发请求、两块 GPU 或两个实例、已缓存的提示词开头、FP8 权重？
 7. 在 Foundry 之外、用自己的 GPU 训练的适配器，能不能部署到 Managed compute？
+8. Foundry 训练出的适配器能不能下载下来，拿到 Foundry 之外运行，比如放到自己的设备上？
 
-七个问题的答案在[实现效果](#实现效果)。两种训练方式的区别，包括各自支持的模型、训练的价格和区域、两者都部署到的 Managed compute（区域、Data Zone、价格和折扣），以及能部署哪些适配器和权重（包括在 Foundry 之外训练的），在 [Managed Training 和 Programmed Training](#managed-training-和-programmed-training)。要在自己的订阅里复现，按[操作步骤](#操作步骤)做。
+八个问题的答案在[实现效果](#实现效果)。两种训练方式的区别，包括各自支持的模型、训练的价格和区域、两者都部署到的 Managed compute（区域、Data Zone、价格和折扣），以及能部署哪些适配器和权重（包括在 Foundry 之外训练的），在 [Managed Training 和 Programmed Training](#managed-training-和-programmed-training)。要在自己的订阅里复现，按[操作步骤](#操作步骤)做。
 
 <img src="images/architecture-zh.png" width="900" alt="架构图，从左到右的流程，编号是操作步骤的序号。2 你的数据：由你提供 JSONL 格式的对话样例，例如 GSM8K 示例，由 infra/up.py 上传到 Microsoft Foundry。3 训练，两种方式任选其一：A，Managed Training，你在 Foundry 门户提交一个任务，由 Foundry 运行整个任务；B，Programmed Training（预览），由 Python 循环 programmed_training_sft.py 发出每一步。训练用的 GPU 由 Microsoft 提供，按训练 token 计费。两种方式的产出都是列在项目里的 LoRA 适配器。4 用 infra/up.py --deploy 部署到 Managed compute：目标部署在一个实例的 2 块 H100 80 GB GPU 上运行基础模型 Qwen3.8-27B，适配器部署挂在同一组 GPU 上，最多 8 个，不增加 GPU；目标部署存在期间按 GPU 小时计费，目录价每小时 15.82 美元。6 你的应用把请求发到同一个端点，model 字段选择基础模型或适配器；examples/chat.py 是一个最小的客户端。7 infra/down.py 先删适配器部署，再删目标部署，GPU 计费随即停止。">
 
@@ -60,7 +41,7 @@ Microsoft Foundry 博客，[Serve open models in production with Foundry Managed
 
 ## 实现效果
 
-按工作的先后顺序，七个结果：
+按工作的先后顺序，八个结果：
 
 1. [Qwen3.8-27B 部署到 Managed compute](#结果-1qwen38-27b-部署到-managed-compute)：一个实例、2 × H100 80 GB，请求发出 21 分钟后 `Succeeded`。
 2. [两种训练方式都训练出了适配器，损失在下降](#结果-2两种训练方式都训练出了适配器损失在下降)：验证损失用 Managed Training 从 0.91 降到 0.52，用 Programmed Training 从 0.91 降到 0.41。
@@ -69,8 +50,9 @@ Microsoft Foundry 博客，[Serve open models in production with Foundry Managed
 5. [推测解码（MTP）由部署模板决定](#结果-5推测解码mtp由部署模板决定)：请求里没有开关。三个单 GPU 模板里，带 MTP 的 H200 模板每秒流式生成 139 个 token，是不带推测解码的 H100 模板的 2.8 倍；带 MTP 的 A100 模板和 H100 模板一样快，价格只有一半。全目录 449 个模板里有 49 个设置了它，属于 154 个模型中的 22 个。
 6. [速度取决于选的模板和发的流量](#结果-6速度取决于选的模板和发的流量)：在一块 H100 上，128 路并发的总吞吐是 1 个请求时的 57 倍；2 × H100 模板（张量并行 2）让每个回答快 1.7 倍；已缓存的提示词开头让首 token 快 2.9 倍；FP8 权重让一个 27B 模型快 1.7 倍。每个手段属于三层之一：服务端默认值、模板设置、你的客户端代码；请求本身能设置的只有 `prompt_cache_key`。KV 缓存量化和 AMD 算子在 Managed compute 上测不了，给的是预期效果和出处。
 7. [自己 GPU 上训练的适配器，合并后能部署](#结果-7自己-gpu-上训练的适配器合并后能部署)：在一台带一块 H100 的虚拟机上训练 7.4 分钟，合并进基础模型，用 Bring your own weights（预览）作为完整权重导入；请求发出 26.4 分钟后 `Succeeded`，50 个验证回答都是训练数据的格式。
+8. [Foundry 训练出的适配器下载不了](#结果-8foundry-训练出的适配器下载不了)：第二次测试的项目里有 Managed Training 和 Programmed Training 注册的 8 个适配器，为每个适配器的存储申请读取凭据，每个三次，Foundry 对全部 24 个请求都回 HTTP 400。还要在 Foundry 之外运行的权重，要在 Foundry 之外训练，再像结果 7 那样导入。
 
-数据来源：结果 1 到 4 来自 2026 年 11 月 22、23 日在 East US 2 做的两次测试，各用一个 Foundry 账户，都用本仓库的 GSM8K 示例数据。适配器 A 是第一次测试里用 Managed Training 训练的，适配器 B 是第二次测试里用 Programmed Training 训练的。测试环境、方法、完整表格和局限见 [`docs/RESULTS_CN.md`](docs/RESULTS_CN.md)。2026 年 11 月 24 日，又在一个新资源组里把下面[操作步骤](#操作步骤)里编号的七步从头到尾执行了一遍，两种训练各重新做一次，两个适配器挂在同一个目标部署上；各项数字见[按操作步骤完整运行一遍](docs/RESULTS_CN.md#按操作步骤完整运行一遍)，结果 1 和结果 3 的门户截图也来自那次端到端运行。结果 5 来自 `infra/compare_templates.py` 在 East US 2 的两次运行，分别在 2026 年 12 月 3 日和 4 日；方法和全部数字见[部署模板与推测解码](docs/RESULTS_CN.md#部署模板与推测解码)。结果 6 来自 2026 年 12 月 4 日用 [`levers/`](levers/) 里的脚本在 East US 2 做的两轮测试，用的是第一次测试的账户；方法和全部数字见[提速手段](docs/RESULTS_CN.md#提速手段)。结果 7 来自 2026 年 12 月 18 日的一次运行：训练和合并在 Spain Central 一台带一块 H100 的 Azure 虚拟机上，用 [`byow/`](byow/) 里的脚本完成；注册、部署和对比在 East US 2 的一个新 Foundry 账户里完成；方法和全部数字见[在 Foundry 之外训练的适配器](docs/RESULTS_CN.md#在-foundry-之外训练的适配器bring-your-own-weights)。各阶段怎么计费、计费公式，以及训练后能部署到 Managed compute 的四个模型的目录价，见[费用怎么算](#费用怎么算)。
+数据来源：结果 1 到 4 来自 2026 年 11 月 22、23 日在 East US 2 做的两次测试，各用一个 Foundry 账户，都用本仓库的 GSM8K 示例数据。适配器 A 是第一次测试里用 Managed Training 训练的，适配器 B 是第二次测试里用 Programmed Training 训练的。测试环境、方法、完整表格和局限见 [`docs/RESULTS_CN.md`](docs/RESULTS_CN.md)。2026 年 11 月 24 日，又在一个新资源组里把下面[操作步骤](#操作步骤)里编号的七步从头到尾执行了一遍，两种训练各重新做一次，两个适配器挂在同一个目标部署上；各项数字见[按操作步骤完整运行一遍](docs/RESULTS_CN.md#按操作步骤完整运行一遍)，结果 1 和结果 3 的门户截图也来自那次端到端运行。结果 5 来自 `infra/compare_templates.py` 在 East US 2 的两次运行，分别在 2026 年 12 月 3 日和 4 日；方法和全部数字见[部署模板与推测解码](docs/RESULTS_CN.md#部署模板与推测解码)。结果 6 来自 2026 年 12 月 4 日用 [`levers/`](levers/) 里的脚本在 East US 2 做的两轮测试，用的是第一次测试的账户；方法和全部数字见[提速手段](docs/RESULTS_CN.md#提速手段)。结果 7 来自 2026 年 12 月 18 日的一次运行：训练和合并在 Spain Central 一台带一块 H100 的 Azure 虚拟机上，用 [`byow/`](byow/) 里的脚本完成；注册、部署和对比在 East US 2 的一个新 Foundry 账户里完成；方法和全部数字见[在 Foundry 之外训练的适配器](docs/RESULTS_CN.md#在-foundry-之外训练的适配器bring-your-own-weights)。结果 8 来自 2026 年 12 月 22 日用 [`download/check_download.py`](download/check_download.py) 对第二次测试的项目做的一次运行；方法和每个适配器得到的回答见[Foundry 训练出的适配器能不能下载](docs/RESULTS_CN.md#foundry-训练出的适配器能不能下载)。各阶段怎么计费、计费公式，以及训练后能部署到 Managed compute 的四个模型的目录价，见[费用怎么算](#费用怎么算)。
 
 ### 结果 1：Qwen3.8-27B 部署到 Managed compute
 
@@ -300,6 +282,27 @@ He has 24-12=<<24-12=12>>12 light bulbs left.
 
 训练、合并、上传、注册、部署和对比用的脚本都在 [`byow/`](byow/)，虚拟机写出的结果文件也在那里；步骤见[可选：部署自己训练的适配器](#可选部署自己训练的适配器bring-your-own-weights)。方法、环境和局限见[在 Foundry 之外训练的适配器](docs/RESULTS_CN.md#在-foundry-之外训练的适配器bring-your-own-weights)。
 
+### 结果 8：Foundry 训练出的适配器下载不了
+
+要在 Foundry 之外运行微调后的模型，比如放到自己的设备上，就要拿到它的权重。训练产出的适配器，Foundry 列为项目里的模型；项目的 [Get model asset credentials](https://learn.microsoft.com/en-us/azure/foundry/reference/rest/models-get-credentials) 请求（预览）会为一个模型版本背后的存储返回一个临时读取凭据。2026 年 12 月 22 日，[`download/check_download.py`](download/check_download.py) 为第二次测试的项目里、由 Foundry 训练注册的每个模型都发了这个请求，每个模型三次：用模型记录里的存储地址，用同一地址加结尾斜杠，用它所在的容器。
+
+| 第二次测试的项目里，由 Foundry 训练注册的模型 | 训练方式 | 申请读取凭据的请求 | 回答 |
+|---|---|---|---|
+| 1 个适配器，来自 2026 年 12 月 4 日在门户里用本仓库示例数据提交的任务 | Managed Training | 3 | HTTP 400，3 次中 3 次 |
+| 2026 年 11 月 23 日一个会话的 3 个检查点：用 cookbook 的 `math_rl_azure_sdk` 配方在 GSM8K 上做强化学习 | Programmed Training | 9 | HTTP 400，9 次中 9 次 |
+| 2026 年 12 月 5 日一个会话的 2 个检查点：在 GSM8K 上做监督训练 | Programmed Training | 6 | HTTP 400，6 次中 6 次 |
+| 第二次测试那个会话的 2 个检查点，2026 年 11 月 23 日；最后一个就是适配器 B | Programmed Training | 6 | HTTP 400，6 次中 6 次 |
+| 全部 8 个，都是 Qwen3.8-27B 版本 3 的 LoRA 适配器 | | 24 | HTTP 400，24 次中 24 次：一个读取凭据也没拿到 |
+
+要看的几点：
+
+- **服务读懂了每个请求，然后拒绝。** 每个回答都是 HTTP 400 `UserError`“BlobUri is invalid for the asset in request.”，后面跟着这个请求发出的模型 ID 和地址，结尾斜杠和容器也原样写在里面。拒绝针对的是适配器的地址，不是调用方：回答不是 HTTP 401 或 403。
+- **文件由训练服务保管。** 每条记录都写着 `managedBy` `FineTuning`、`systemManaged` `true`：项目列出这个适配器，也能部署它（见结果 3 和 4），文件留在服务那里。
+- **微软的文档也是这个意思。** Learn 的 [Adapter deployment overview](https://learn.microsoft.com/en-us/azure/foundry/concepts/adapter-deployment-overview) 讲的是把这些适配器部署为 Managed compute 上的适配器部署：“This article applies only to LoRA adapters produced as the output of fine-tuning in Foundry.” [Programmed Training cookbook](https://github.com/microsoft-foundry/fine-tuning/blob/295bda3136a2bbc8d3c095d23ca65ae5c3c7e9c6/programmed_training/docs/evaluation-and-sampling.md) 在评估与采样的指南里写着：“These workflows keep checkpoints in the service; they do not provide model conversion or a local Transformers/vLLM serving workflow”，还有：“Do not invent a download/export API”。Programmed Training 的 SDK `azure-ai-finetuningsessions` 1.0.0b1 有 12 个 REST 路由，没有一个返回检查点的文件。
+- **权重要拿出 Foundry 的，就在 Foundry 之外训练。** 结果 7 走的是反方向：用自己 GPU 训练的适配器握在自己手里，拿到哪里都能运行，合并后还能用 Bring your own weights 部署到 Managed compute。模型将来就在 Foundry 里运行的，才在 Foundry 里训练。
+
+局限：一个项目，在 East US 2，里面 8 个适配器属于同一个基础模型；只在一天里检查过，用的是一个托管标识，它在那里唯一的角色是订阅上的 Contributor；申请凭据的请求是预览 API。没有测：其他基础模型的适配器（比如 gpt-oss-120b）、其他角色，以及 Microsoft 支持能不能应要求导出适配器。方法和每个适配器得到的回答见[Foundry 训练出的适配器能不能下载](docs/RESULTS_CN.md#foundry-训练出的适配器能不能下载)。
+
 ### 费用怎么算
 
 每个阶段按各自的单位计费：训练按 token 或训练小时计费，Managed compute 按 GPU 小时计费，Serverless 部署按 token 计费、另加每小时托管费。公式取自 Microsoft Learn 的 [Manage fine-tuning costs in Microsoft Foundry](https://learn.microsoft.com/en-us/azure/foundry/fine-tuning/cost-management)（2026 年 11 月 17 日更新，2026 年 12 月 14 日阅读）。价格是 Azure Retail Prices API 在 2026 年 12 月 14 日给出的 Global 目录价，单位美元；你和微软签的协议可能给出不同的价格。
@@ -355,6 +358,8 @@ He has 24-12=<<24-12=12>>12 light bulbs left.
 结果 6 的两轮测试，从开始到结束分别用了 41 分钟（5 个部署）和 102 分钟（12 个部署，其中 3 个没有到 `Succeeded`）。有记录的 13 个部署到 `Succeeded` 用了 13.0 到 27.6 分钟。按目录价，第一轮的费用是 8.98 美元（每个部署从 `Succeeded` 算到发出删除请求），或者 28.03 美元（从创建请求被接受算到删完）；第二轮是 8.26 或 68.98 美元，其中 35.54 美元属于那三个一直停在 `Creating`、最后被删掉的 H200 部署。没有核对账单。
 
 结果 7 的那次运行，虚拟机实际工作 10.2 分钟：准备环境 76 秒，训练 7.4 分钟，合并 77 秒，上传 14 秒；按 Spain Central 每小时 9.07 美元的目录价是 1.54 美元。虚拟机从发出开机请求到释放完成共开了 108 分钟，最多 16.32 美元。注册用了 17.6 秒，部署到 `Succeeded` 用了 26.4 分钟。按每块 H100 每小时 7.91 美元，合并后的模型和作对照的目录模型，从 `Succeeded` 算到发出删除请求是 3.34 美元，从创建请求被接受算到删完是 18.34 美元（包括失败的第一次部署）。测试未合并的适配器又用了一个两块 H100 的目标部署，共 29.5 分钟，最多 7.77 美元。账单没有核对。
+
+结果 8 的那次运行，先发一个请求列出项目里的模型，再在 33 秒内发完 24 个申请读取凭据的请求；它不创建任何资源，也不启动计算。
 
 费用：部署一小时加一次 Managed Training 训练，按目录价共 16.46 美元；训练的目录价见[训练的价格和区域](#训练的价格和区域)，部署的见[部署到 Managed compute](#部署到-managed-compute)。`up.py` 在创建任何资源之前，会读取当前目录价并打印出来。
 
@@ -462,6 +467,8 @@ Managed compute 这一行的 157 个模型，都来自 Foundry 模型目录的 H
 
 能部署的适配器还要满足三个条件：基础模型和版本与训练时一致；目标部署用支持 LoRA 的部署模板；适配器的个数、LoRA rank 和显存都在模板的上限之内，一个目标部署最多 8 个适配器部署（见 [Deploy fine-tuned LoRA adapters to managed compute](https://learn.microsoft.com/en-us/azure/foundry/how-to/deploy-lora-managed-compute)）。两条路的差别在共享：最多 8 个适配器部署共用一个目标部署和它的 GPU；用完整权重导入的模型，每个都是单独的部署，按自己的 GPU 计费。
 
+Foundry 训练出的适配器能部署，但下载不了：第二次测试的项目里由 Foundry 训练注册的 8 个适配器，Foundry 一个读取凭据也没给（[结果 8](#结果-8foundry-训练出的适配器下载不了)）。还要在 Foundry 之外运行的适配器，就在 Foundry 之外训练，走表里第三行的路。
+
 ## 操作步骤
 
 按下面的步骤，可以在你自己的订阅里复现上面的测试。
@@ -477,6 +484,7 @@ Managed compute 这一行的 157 个模型，都来自 Foundry 模型目录的 H
 | 可选 | 你的电脑 | 对比这个模型的几个部署模板，带和不带推测解码；运行期间另有一笔 GPU 计费 | `python infra/compare_templates.py templates`，再运行 `python infra/compare_templates.py run --resource-group <name>` | 列出模板 1 分钟；测量约 26 分钟 |
 | 可选 | 你的电脑 | 测结果 6 的提速手段；运行期间 GPU 计费最高每小时 54.98 美元 | `python levers/run1/bench.py run runs/levers-1`，再运行 `python levers/run2/bench2.py run runs/levers-2/run` | 约 41 分钟和 102 分钟 |
 | 可选 | 你自己的 GPU 虚拟机，然后是你的电脑 | 在自己的 GPU 上训练适配器，合并后作为完整权重部署（结果 7）；运行期间虚拟机和 Managed compute 上的两块 H100 计费，一块跑你的模型，一块跑作为对照的目录模型 | `bash byow/vm_setup.sh`、`bash byow/run_train_merge.sh`，再运行 `python byow/register.py` 和 `python byow/deploy_compare.py run` | 虚拟机上约 10 分钟；部署约 26 分钟 |
+| 可选 | 你的电脑 | 检查项目里 Foundry 训练出的适配器能不能下载（结果 8）；只读 | `python download/check_download.py --resource-group <name>` | 不到一分钟 |
 | 7 | 你的电脑 | 删除；GPU 计费停止 | `python infra/down.py --resource-group <name>` | 5 分钟 |
 
 所有命令里的 `<name>` 都换成你的资源组名称。`<cookbook python>` 指第 3 步选项 B 安装的那个环境里的 Python。
@@ -507,7 +515,7 @@ python -m unittest discover -s tests
 最后一条命令运行离线测试，不需要访问 Azure，结尾是：
 
 ```text
-Ran 54 tests in <n>s
+Ran 61 tests in <n>s
 
 OK
 ```
@@ -991,6 +999,30 @@ python levers/run2/bench2_fallback.py stop runs/levers-2/run_fallback
    CLEANUP PASS: {"extlora-lora-target": true}; left []
    ```
 
+### 可选：检查训练出的适配器能不能下载
+
+在你的项目里重复[结果 8](#结果-8foundry-训练出的适配器下载不了)，在第 3 步之后运行。对项目里由 Foundry 训练注册的每个模型，它用地址的三种写法为模型的存储申请读取凭据，并记录回答。它只读：不创建、不修改任何东西，也不启动计算；Foundry 如果返回凭据，脚本既不打印也不保存，只记录权限和到期时间。
+
+```powershell
+python download/check_download.py --resource-group <name>
+```
+
+`--project-endpoint <URL>` 改查另一个项目，`--model <model name>` 只查指定的模型。下面是结果 8 那次运行的输出，它用 `--project-endpoint` 指定了第二次测试的项目；账户相关的值已经替换，和那次运行的记录 [`download/results/download_check.json`](download/results/download_check.json) 一样：
+
+```text
+<time> Project https://<account>.services.ai.azure.com/api/projects/<project>: 8 model(s), 8 to check
+[... the same 5 lines for each of the first 7 models ...]
+<time> model_<training 4>-final version 1: weightType LoRA, managedBy FineTuning, systemManaged True
+<time>   credentials for the address in its record: refused with HTTP 400 'UserError': 'BlobUri is invalid for the asset in request. assetId azureai://accounts/<account>/projects/<project>/models/model_<training 4>-final/versions/1, blobUri https://<storage account>.blob.core.windows.net/<container>/model_<training 4>/sampler_weights/final'
+<time>   credentials for the same address with a trailing slash: refused with HTTP 400 'UserError': 'BlobUri is invalid for the asset in request. assetId azureai://accounts/<account>/projects/<project>/models/model_<training 4>-final/versions/1, blobUri https://<storage account>.blob.core.windows.net/<container>/model_<training 4>/sampler_weights/final/'
+<time>   credentials for the container of that address: refused with HTTP 400 'UserError': 'BlobUri is invalid for the asset in request. assetId azureai://accounts/<account>/projects/<project>/models/model_<training 4>-final/versions/1, blobUri https://<storage account>.blob.core.windows.net/<container>'
+<time>   model_<training 4>-final: cannot be downloaded: no form of its address got read credentials
+
+RESULT: 0 of 8 model(s) can be downloaded   details: runs/download/download_check.json
+```
+
+`model_<training 4>-final` 就是适配器 B。每个模型都是同样的五行；不管能不能下载，退出码都是 0，`runs/download/download_check.json` 里有全部回答。
+
 ### 7. 删除
 
 ```powershell
@@ -1057,3 +1089,5 @@ RESULT: PASS   receipt: <home>/.foundry-lora/<name>/down-receipt.json
 | `set LEVERS_SUBSCRIPTION, LEVERS_RESOURCE_GROUP and LEVERS_ACCOUNT to your Foundry account` | 可选的提速测试：把这三个变量设成第 2 步的账户 |
 | `two adapters with one base model not found` | 第 1 轮提速测试还需要第二个适配器，见[这一步](#可选测提速手段) |
 | `plan.json is not PASS: run preflight first` | 先运行这个脚本的 `preflight`，处理它列出的问题 |
+| `--model <model name>: the project has no model with this name` | 从这条信息末尾列出的名称里复制一个 |
+| `The project has no model registered by Foundry training` | 先训练一个适配器（第 3 步），或者用 `--project-endpoint` 指定一个有这种模型的项目 |
