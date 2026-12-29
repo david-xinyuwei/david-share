@@ -77,7 +77,7 @@ $python = "$HOME\.foundry-local-first-router\venv\Scripts\python.exe"
 - **The comparison of selectors** uses the scores in `data/measured/selectors/`. To run d3-lite yourself, download it with `tools/get_selector.py --model d3-lite --to <folder>`, point `selector_path` to it and repeat the first line. kev-0.8b was asked through `DecisionSession` of the Foundry Local SDK and the Vela 3.1 models through the Python file in their own download; this repository holds their scores, not a script for them.
 - **The figures** of all of these are collected in [`summary.json`](../data/measured/summary.json).
 
-d3.1-nano gave exactly the same 48 scores when the run was repeated.
+d3.1-nano gave exactly the same 48 scores when the run was repeated. The runs used Transformers 5.17.0 and huggingface_hub 1.33.0. `requirements.txt` installs 5.25.0 and 2.8.0 instead, because Transformers before 5.25.0 has a [security advisory](https://github.com/advisories/GHSA-p9cj-vqc4-6qf6) about its `serve` command, which this program does not use; with the newer versions d3.1-nano and d3-lite again gave exactly the same scores.
 
 ## What has not been tested
 

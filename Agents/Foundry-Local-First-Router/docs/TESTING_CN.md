@@ -77,7 +77,7 @@ $python = "$HOME\.foundry-local-first-router\venv\Scripts\python.exe"
 - **选择器的对比** 用的是 `data/measured/selectors/` 里的分数。想自己跑 d3-lite，用 `tools/get_selector.py --model d3-lite --to <文件夹>` 下载，把 `selector_path` 指过去，再重复第一行。kev-0.8b 是通过 Foundry Local SDK 的 `DecisionSession` 问的，Vela 3.1 是用它们自己下载包里的 Python 文件问的；本仓库只有它们的分数，没有对应的脚本。
 - **所有这些数字** 汇总在 [`summary.json`](../data/measured/summary.json)。
 
-重复运行一次，d3.1-nano 给出的 48 个分数完全相同。
+重复运行一次，d3.1-nano 给出的 48 个分数完全相同。这些运行用的是 Transformers 5.17.0 和 huggingface_hub 1.33.0；`requirements.txt` 改为安装 5.25.0 和 2.8.0，因为 5.25.0 之前的 Transformers 有一条关于 `serve` 命令的[安全公告](https://github.com/advisories/GHSA-p9cj-vqc4-6qf6)，本程序没有用到这个命令。换成新版本以后，d3.1-nano 和 d3-lite 的分数仍然完全相同。
 
 ## 没有测试的内容
 
