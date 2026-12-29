@@ -1,0 +1,87 @@
+# Testing
+
+[中文](TESTING_CN.md) · back to the [README](../README.md) · [Results](RESULTS.md)
+
+This page says what each check of the repository proves, how answers are checked, how the numbers in the README were measured, and what has not been tested.
+
+## The four checks
+
+| Check | Command | Needs | Proves | Does not prove |
+|---|---|---|---|---|
+| Offline tests | `python -m unittest discover -s tests -v` | Python only | the rules of the program: where a question goes, what happens on a failure, how an answer is checked, how a cut-off is chosen; the default cut-off and the tables on the pages are those that the saved answers give | that a model answers well; that Azure accepts a call |
+| Live check | `./infra/verify.ps1` | the setup of step 2; asks the cloud model once | with the real models: the byte question is answered on the PC, the PIN puzzle in the cloud, `keep_on_device=True` calls no cloud, and an unreachable cloud ends in an error | that the cut-off fits your questions |
+| Measurement | `tools/collect.py`, then `tools/calibrate.py` | the setup of step 2; the `router` and `cloud` runs cost about 2.5 and 3.5 US cents | the figures of results 2, 3, 4 and 6 on your own PC | how other kinds of questions do |
+| Preview of the removal | `./infra/down.ps1 -WhatIf` | `az login` | which resource group and which folder would be deleted | that the deletion goes through |
+
+## Offline tests
+
+```powershell
+python -m unittest discover -s tests -v
+```
+
+The 15 tests call no model and no service. Stand-ins take the place of the models, so the tests prove the rules and nothing about answer quality.
+
+| Test class | Tests | What it asserts |
+|---|---:|---|
+| `Routing` | 5 | a score below the cut-off is answered on the PC, one at or above it in the cloud, and the other place never receives the question; a question kept on the PC reaches neither the selector nor the cloud; a failure in the cloud or on the PC is reported and not answered by the other side; an empty question is refused before any model runs |
+| `Settings` | 1 | a missing configuration file or a misspelled setting stops the program with the name of the file or the setting |
+| `AnswerCheck` | 2 | 26 answers, right and wrong, for the five rules: `12567` does not count as `2567`, and an honest refusal that mentions a year or a list is not taken for an invented answer |
+| `CutOff` | 2 | each question is judged with a cut-off chosen without it, in both languages; the default cut-off is the one that the saved answers give |
+| `RunningExample` | 1 | in the saved runs the byte question stays on the PC and gives 8, the PIN puzzle goes to the cloud and gives 2567, and the answer of the on-device model to the puzzle counts as wrong |
+| `Pages` | 4 | the tables of cut-offs, right answers and selectors on the pages show what the files in `data/measured/` give; both languages have the same headings, tables and pictures |
+
+## Live check
+
+```powershell
+./infra/verify.ps1
+```
+
+After the offline tests, [`tools/verify.py`](../tools/verify.py) loads d3.1-nano and the Foundry Local model and calls your deployment once:
+
+1. The byte question, in English and in Chinese, is answered on the PC, correctly, and the cloud call counter stays at 0.
+2. The PIN puzzle with `keep_on_device=True` is answered on the PC, and the counter still stays at 0. The answer itself is usually wrong; that is why the puzzle normally goes to the cloud.
+3. The PIN puzzle without it goes to the cloud and comes back correct, with exactly one call.
+4. The same puzzle with an address where nothing listens ends in an error. No answer is made up.
+
+`verify.json` records each check with what was seen, and the exit code is 1 when one fails.
+
+## How answers are checked
+
+[`tools/grading.py`](../tools/grading.py) compares every answer with the expected one by rule; no model judges an answer. Each question names one of five rules:
+
+| Rule | An answer is right when |
+|---|---|
+| `numeric` | its first or its last number is the expected one, within the tolerance |
+| `exact` | it is the expected text, or contains it as a whole word; `strict` allows nothing around it |
+| `list` | its comma-separated items are the expected ones, in order |
+| `json` | the JSON object in it has the expected values |
+| `declines` | it says that the thing does not exist or cannot be done, and does not go on to invent a result |
+
+Known limit: a phrase list can misjudge a refusal. The answers to the refusal questions were therefore also read one by one, and the wrong decisions found that way became test cases.
+
+## How the numbers in the README were measured
+
+Each line is one run over all 48 questions. The files of the runs behind the README are in [`data/measured/`](../data/measured) under the same names.
+
+```powershell
+$python = "$HOME\.foundry-local-first-router\venv\Scripts\python.exe"
+& $python tools/collect.py selector  --out runs/selector.jsonl
+& $python tools/collect.py on-device --out runs/on_device.jsonl
+& $python tools/collect.py router    --out runs/router.jsonl
+& $python tools/collect.py cloud     --out runs/cloud.jsonl
+& $python tools/calibrate.py --selector runs/selector.jsonl --on-device runs/on_device.jsonl
+```
+
+- **Results 2 and 3** come from `selector.jsonl` and `on_device.jsonl` through `tools/calibrate.py`; the cut-off of the puzzles from the same two runs with `--questions data/puzzles.jsonl`, saved as `selector_puzzles.jsonl` and `on_device_puzzles.jsonl`.
+- **Results 4 and 6 and the cost** come from `on_device.jsonl`, `router.jsonl` and `cloud.jsonl`, which hold the answer, the time and the tokens of every question. Memory was read from Windows as the working set of the process, during the router run.
+- **The comparison of selectors** uses the scores in `data/measured/selectors/`. To run d3-lite yourself, download it with `tools/get_selector.py --model d3-lite --to <folder>`, point `selector_path` to it and repeat the first line. kev-0.8b was asked through `DecisionSession` of the Foundry Local SDK and the Vela 3.1 models through the Python file in their own download; this repository holds their scores, not a script for them.
+- **The figures** of all of these are collected in [`summary.json`](../data/measured/summary.json).
+
+d3.1-nano gave exactly the same 48 scores when the run was repeated.
+
+## What has not been tested
+
+- A PC with a GPU or an NPU, Windows on Arm, macOS and Linux; a laptop.
+- Several questions at the same time, long documents, and conversations: every question is judged and answered on its own.
+- Languages other than English and Chinese.
+- Deleting the Azure resources with `infra/down.ps1`: only its preview, `-WhatIf`, was run. Removing the folder on the PC with `-RemoveLocal` was run and works.

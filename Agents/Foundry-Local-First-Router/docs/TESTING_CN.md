@@ -1,0 +1,87 @@
+# 测试
+
+[English](TESTING.md) · 返回 [README](../README_CN.md) · [结果](RESULTS_CN.md)
+
+这一页说明仓库里每项检查能证明什么、答案怎么判、README 里的数字是怎么测的，以及哪些内容没有测。
+
+## 四项检查
+
+| 检查 | 命令 | 需要什么 | 能证明 | 不能证明 |
+|---|---|---|---|---|
+| 离线测试 | `python -m unittest discover -s tests -v` | 只要 Python | 程序的规则：问题送到哪里、出错时怎么办、答案怎么判、分数线怎么定；默认分数线和页面上的表格都和保存的答案一致 | 模型答得好不好；Azure 接不接受调用 |
+| 实际检查 | `./infra/verify.ps1` | 完成第 2 步；云端模型会被问一次 | 用真实的模型：字节题在 PC 上回答，PIN 推理题在云端回答，`keep_on_device=True` 不调用云端，云端连不上时以报错结束 | 分数线适合您的问题 |
+| 测量 | `tools/collect.py`，再 `tools/calibrate.py` | 完成第 2 步；`router` 和 `cloud` 两次运行约花 2.5 美分和 3.5 美分 | 结果 2、3、4、6 的数字在您自己的 PC 上是多少 | 其他类型的问题会怎样 |
+| 预览清除 | `./infra/down.ps1 -WhatIf` | `az login` | 会删除哪个资源组、哪个文件夹 | 删除真的能完成 |
+
+## 离线测试
+
+```powershell
+python -m unittest discover -s tests -v
+```
+
+这 15 个测试不调用任何模型和服务。模型由替身代替，所以测试只能证明规则，不能说明答案质量。
+
+| 测试类 | 测试数 | 验证什么 |
+|---|---:|---|
+| `Routing` | 5 | 分数低于分数线由 PC 回答，达到分数线由云端回答，另一边始终收不到这个问题；要求留在 PC 上的问题，选择器和云端都收不到；云端或 PC 出错时会报告，不由另一边代答；空问题在任何模型运行之前就被拒绝 |
+| `Settings` | 1 | 配置文件不存在或设置名写错时，程序停下，并指出是哪个文件或哪个设置 |
+| `AnswerCheck` | 2 | 五种规则下共 26 个对的和错的答案：`12567` 不能算作 `2567`；如实拒答时提到年份或列了几点，也不会被当成编造 |
+| `CutOff` | 2 | 每道题都用没有它参与的分数线来判，两种语言一起排除；默认分数线就是用保存的答案算出来的那一条 |
+| `RunningExample` | 1 | 在保存的运行记录里，字节题留在 PC 上，答案是 8；PIN 推理题上云，答案是 2567；本机模型对推理题的答案被判为错 |
+| `Pages` | 4 | 页面上分数线、答对题数和选择器的表格，和 `data/measured/` 里的文件算出来的一致；两种语言的标题、表格和图片数量相同 |
+
+## 实际检查
+
+```powershell
+./infra/verify.ps1
+```
+
+离线测试之后，[`tools/verify.py`](../tools/verify.py) 会加载 d3.1-nano 和 Foundry Local 模型，并调用您的部署一次：
+
+1. 字节题用英文和中文各问一次，都在 PC 上答对，云端调用次数保持为 0。
+2. PIN 推理题加上 `keep_on_device=True`，由 PC 回答，云端调用次数仍然是 0。这时的答案通常是错的，这正是它平时要送上云的原因。
+3. 不加这个参数，PIN 推理题送到云端，答案正确，云端正好被调用一次。
+4. 把云端地址换成一个没有服务的地址，同一道题以报错结束，不会编一个答案出来。
+
+`verify.json` 记录每项检查和当时看到的内容；有一项没通过，退出码就是 1。
+
+## 答案怎么判
+
+[`tools/grading.py`](../tools/grading.py) 按规则把每个答案和标准答案对比，不用模型打分。每道题指定五种规则里的一种：
+
+| 规则 | 什么样的答案算对 |
+|---|---|
+| `numeric` | 第一个或最后一个数字等于标准答案，允许规定的误差 |
+| `exact` | 就是标准文字，或者把它作为一个完整的词包含在内；`strict` 不允许前后有别的内容 |
+| `list` | 用逗号分开的各项和标准答案相同，顺序也相同 |
+| `json` | 其中的 JSON 对象具有标准的值 |
+| `declines` | 说明这个东西不存在或者做不到，而且没有接着编造结果 |
+
+已知局限：只靠词表可能误判拒答。所以拒答类题目的答案另外逐条读过，发现的误判都写成了测试用例。
+
+## README 里的数字是怎么测的
+
+每一行都把 48 道题跑一遍。README 用到的几次运行，文件以同样的名字放在 [`data/measured/`](../data/measured)。
+
+```powershell
+$python = "$HOME\.foundry-local-first-router\venv\Scripts\python.exe"
+& $python tools/collect.py selector  --out runs/selector.jsonl
+& $python tools/collect.py on-device --out runs/on_device.jsonl
+& $python tools/collect.py router    --out runs/router.jsonl
+& $python tools/collect.py cloud     --out runs/cloud.jsonl
+& $python tools/calibrate.py --selector runs/selector.jsonl --on-device runs/on_device.jsonl
+```
+
+- **结果 2 和 3** 由 `tools/calibrate.py` 根据 `selector.jsonl` 和 `on_device.jsonl` 算出；生成题的分数线来自同样的两次运行，加上 `--questions data/puzzles.jsonl`，存为 `selector_puzzles.jsonl` 和 `on_device_puzzles.jsonl`。
+- **结果 4、6 和费用** 来自 `on_device.jsonl`、`router.jsonl` 和 `cloud.jsonl`，里面有每道题的答案、用时和 token 数。内存是在路由器那次运行中，从 Windows 读到的这个进程占用的物理内存。
+- **选择器的对比** 用的是 `data/measured/selectors/` 里的分数。想自己跑 d3-lite，用 `tools/get_selector.py --model d3-lite --to <文件夹>` 下载，把 `selector_path` 指过去，再重复第一行。kev-0.8b 是通过 Foundry Local SDK 的 `DecisionSession` 问的，Vela 3.1 是用它们自己下载包里的 Python 文件问的；本仓库只有它们的分数，没有对应的脚本。
+- **所有这些数字** 汇总在 [`summary.json`](../data/measured/summary.json)。
+
+重复运行一次，d3.1-nano 给出的 48 个分数完全相同。
+
+## 没有测试的内容
+
+- 带 GPU 或 NPU 的 PC、Arm 版 Windows、macOS 和 Linux；笔记本。
+- 同时处理多个问题、长文档和多轮对话：每个问题都是单独判断、单独回答。
+- 英文和中文以外的语言。
+- 用 `infra/down.ps1` 删除 Azure 资源：只运行过它的预览 `-WhatIf`。用 `-RemoveLocal` 删除 PC 上的文件夹已经实际运行过，没有问题。

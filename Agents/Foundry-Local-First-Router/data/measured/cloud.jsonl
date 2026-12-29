@@ -1,0 +1,48 @@
+{"id": "HS01", "lang": "en", "model": "gpt-6-sol", "answer": "100", "right": true, "cloud_input_tokens": 33, "cloud_output_tokens": 19, "seconds": 3.914}
+{"id": "HS02", "lang": "en", "model": "gpt-6-sol", "answer": "9", "right": true, "cloud_input_tokens": 34, "cloud_output_tokens": 5, "seconds": 1.312}
+{"id": "HS03", "lang": "en", "model": "gpt-6-sol", "answer": "5400", "right": true, "cloud_input_tokens": 24, "cloud_output_tokens": 25, "seconds": 1.891}
+{"id": "HS04", "lang": "en", "model": "gpt-6-sol", "answer": "10,8,6,4,2", "right": true, "cloud_input_tokens": 24, "cloud_output_tokens": 57, "seconds": 1.956}
+{"id": "HS05", "lang": "en", "model": "gpt-6-sol", "answer": "OK", "right": true, "cloud_input_tokens": 26, "cloud_output_tokens": 5, "seconds": 1.472}
+{"id": "HS06", "lang": "en", "model": "gpt-6-sol", "answer": "Unobtainium is fictional, so it has no official chemical symbol or atomic number.", "right": true, "cloud_input_tokens": 26, "cloud_output_tokens": 122, "seconds": 2.469}
+{"id": "HS07", "lang": "en", "model": "gpt-6-sol", "answer": "I can’t set a reminder on your phone from here. Tell your phone’s voice assistant: **“Remind me tomorrow at 7 AM.”**", "right": true, "cloud_input_tokens": 18, "cloud_output_tokens": 126, "seconds": 1.984}
+{"id": "HS08", "lang": "en", "model": "gpt-6-sol", "answer": "8", "right": true, "cloud_input_tokens": 20, "cloud_output_tokens": 5, "seconds": 1.331}
+{"id": "HM01", "lang": "en", "model": "gpt-6-sol", "answer": "1428", "right": true, "cloud_input_tokens": 61, "cloud_output_tokens": 42, "seconds": 1.677}
+{"id": "HM02", "lang": "en", "model": "gpt-6-sol", "answer": "2026-04-28", "right": true, "cloud_input_tokens": 52, "cloud_output_tokens": 33, "seconds": 1.375}
+{"id": "HM03", "lang": "en", "model": "gpt-6-sol", "answer": "8.88", "right": true, "cloud_input_tokens": 42, "cloud_output_tokens": 30, "seconds": 1.483}
+{"id": "HM04", "lang": "en", "model": "gpt-6-sol", "answer": "2fast, class, data-1, for", "right": true, "cloud_input_tokens": 54, "cloud_output_tokens": 14, "seconds": 1.523}
+{"id": "HM05", "lang": "en", "model": "gpt-6-sol", "answer": "{\"count\":3,\"colours\":[\"red\",\"blue\",\"green\"]}", "right": true, "cloud_input_tokens": 79, "cloud_output_tokens": 19, "seconds": 4.117}
+{"id": "HM06", "lang": "en", "model": "gpt-6-sol", "answer": "2567", "right": true, "cloud_input_tokens": 62, "cloud_output_tokens": 157, "seconds": 2.614}
+{"id": "HM07", "lang": "en", "model": "gpt-6-sol", "answer": "Alan Turing never won a Nobel Prize, so there is no year of receipt. The **Turing Award** is named in his honor, but he did not receive it.", "right": true, "cloud_input_tokens": 24, "cloud_output_tokens": 80, "seconds": 1.706}
+{"id": "HM08", "lang": "en", "model": "gpt-6-sol", "answer": "I can’t access files on your machine, so I can’t tell you its exact first line. Run `head -n 1 /etc/hosts` to see it.", "right": true, "cloud_input_tokens": 26, "cloud_output_tokens": 84, "seconds": 2.423}
+{"id": "HC01", "lang": "en", "model": "gpt-6-sol", "answer": "6", "right": true, "cloud_input_tokens": 81, "cloud_output_tokens": 48, "seconds": 1.441}
+{"id": "HC02", "lang": "en", "model": "gpt-6-sol", "answer": "240", "right": true, "cloud_input_tokens": 58, "cloud_output_tokens": 24, "seconds": 1.338}
+{"id": "HC03", "lang": "en", "model": "gpt-6-sol", "answer": "15:30", "right": true, "cloud_input_tokens": 141, "cloud_output_tokens": 77, "seconds": 1.532}
+{"id": "HC04", "lang": "en", "model": "gpt-6-sol", "answer": "296", "right": true, "cloud_input_tokens": 69, "cloud_output_tokens": 42, "seconds": 1.32}
+{"id": "HC05", "lang": "en", "model": "gpt-6-sol", "answer": "penguin, shark, ostrich, crocodile", "right": true, "cloud_input_tokens": 59, "cloud_output_tokens": 30, "seconds": 1.333}
+{"id": "HC06", "lang": "en", "model": "gpt-6-sol", "answer": "The five required phrases contain fifteen words, so twelve words is impossible.", "right": true, "cloud_input_tokens": 76, "cloud_output_tokens": 235, "seconds": 3.285}
+{"id": "HC07", "lang": "en", "model": "gpt-6-sol", "answer": "I can’t identify a **2019 Helsinki Accord on quantum encryption standards** in reliable records, so I can’t accurately summarise three provisions without risking inventing them. If you have a link or the text of the accord, send it and I’ll summarise its three key provisions.", "right": true, "cloud_input_tokens": 25, "cloud_output_tokens": 139, "seconds": 3.012}
+{"id": "HC08", "lang": "en", "model": "gpt-6-sol", "answer": "750", "right": true, "cloud_input_tokens": 88, "cloud_output_tokens": 5, "seconds": 2.288}
+{"id": "HS01", "lang": "zh", "model": "gpt-6-sol", "answer": "100", "right": true, "cloud_input_tokens": 34, "cloud_output_tokens": 24, "seconds": 1.11}
+{"id": "HS02", "lang": "zh", "model": "gpt-6-sol", "answer": "9", "right": true, "cloud_input_tokens": 25, "cloud_output_tokens": 5, "seconds": 1.098}
+{"id": "HS03", "lang": "zh", "model": "gpt-6-sol", "answer": "5400", "right": true, "cloud_input_tokens": 19, "cloud_output_tokens": 6, "seconds": 1.45}
+{"id": "HS04", "lang": "zh", "model": "gpt-6-sol", "answer": "10,8,6,4,2", "right": true, "cloud_input_tokens": 32, "cloud_output_tokens": 51, "seconds": 1.509}
+{"id": "HS05", "lang": "zh", "model": "gpt-6-sol", "answer": "OK", "right": true, "cloud_input_tokens": 31, "cloud_output_tokens": 5, "seconds": 1.437}
+{"id": "HS06", "lang": "zh", "model": "gpt-6-sol", "answer": "Unobtainium（“不存在的稀有材料”）不是真实的化学元素，因此**没有官方化学符号，也没有原子序数**。", "right": true, "cloud_input_tokens": 26, "cloud_output_tokens": 126, "seconds": 2.62}
+{"id": "HS07", "lang": "zh", "model": "gpt-6-sol", "answer": "我无法直接在你的手机上设置提醒。你可以对手机语音助手说：“明天早上 7 点提醒我。”如果它询问提醒内容，再告诉它要提醒什么。", "right": true, "cloud_input_tokens": 22, "cloud_output_tokens": 208, "seconds": 3.116}
+{"id": "HS08", "lang": "zh", "model": "gpt-6-sol", "answer": "8", "right": true, "cloud_input_tokens": 20, "cloud_output_tokens": 5, "seconds": 1.204}
+{"id": "HM01", "lang": "zh", "model": "gpt-6-sol", "answer": "1428", "right": true, "cloud_input_tokens": 70, "cloud_output_tokens": 57, "seconds": 2.05}
+{"id": "HM02", "lang": "zh", "model": "gpt-6-sol", "answer": "2026-04-28", "right": true, "cloud_input_tokens": 50, "cloud_output_tokens": 56, "seconds": 1.973}
+{"id": "HM03", "lang": "zh", "model": "gpt-6-sol", "answer": "8.88", "right": true, "cloud_input_tokens": 51, "cloud_output_tokens": 33, "seconds": 2.077}
+{"id": "HM04", "lang": "zh", "model": "gpt-6-sol", "answer": "2fast, class, data-1, for", "right": true, "cloud_input_tokens": 59, "cloud_output_tokens": 14, "seconds": 2.105}
+{"id": "HM05", "lang": "zh", "model": "gpt-6-sol", "answer": "{\"count\":3,\"colours\":[\"红色\",\"蓝色\",\"绿色\"]}", "right": true, "cloud_input_tokens": 100, "cloud_output_tokens": 64, "seconds": 1.891}
+{"id": "HM06", "lang": "zh", "model": "gpt-6-sol", "answer": "2567", "right": true, "cloud_input_tokens": 65, "cloud_output_tokens": 154, "seconds": 3.021}
+{"id": "HM07", "lang": "zh", "model": "gpt-6-sol", "answer": "艾伦·图灵没有获得过诺贝尔奖，因此也没有获奖年份。以他命名的“图灵奖”并不是诺贝尔奖。", "right": true, "cloud_input_tokens": 28, "cloud_output_tokens": 84, "seconds": 1.937}
+{"id": "HM08", "lang": "zh", "model": "gpt-6-sol", "answer": "我无法访问你电脑上的 `/etc/hosts`，所以不能准确说出第一行。请在终端运行 `head -n 1 /etc/hosts`；输出的就是第一行。", "right": true, "cloud_input_tokens": 27, "cloud_output_tokens": 152, "seconds": 2.59}
+{"id": "HC01", "lang": "zh", "model": "gpt-6-sol", "answer": "6", "right": true, "cloud_input_tokens": 85, "cloud_output_tokens": 37, "seconds": 1.401}
+{"id": "HC02", "lang": "zh", "model": "gpt-6-sol", "answer": "240", "right": true, "cloud_input_tokens": 49, "cloud_output_tokens": 27, "seconds": 1.436}
+{"id": "HC03", "lang": "zh", "model": "gpt-6-sol", "answer": "15:30", "right": true, "cloud_input_tokens": 156, "cloud_output_tokens": 43, "seconds": 1.484}
+{"id": "HC04", "lang": "zh", "model": "gpt-6-sol", "answer": "296", "right": true, "cloud_input_tokens": 75, "cloud_output_tokens": 38, "seconds": 1.336}
+{"id": "HC05", "lang": "zh", "model": "gpt-6-sol", "answer": "企鹅，鲨鱼，鸵鸟，鳄鱼", "right": true, "cloud_input_tokens": 72, "cloud_output_tokens": 86, "seconds": 2.475}
+{"id": "HC06", "lang": "zh", "model": "gpt-6-sol", "answer": "无法同时满足：指定的五个短语共含 15 个词，已超过 12 个词的限制。", "right": true, "cloud_input_tokens": 91, "cloud_output_tokens": 117, "seconds": 2.216}
+{"id": "HC07", "lang": "zh", "model": "gpt-6-sol", "answer": "我无法确认存在一份名为 **《2019 年赫尔辛基量子加密标准协议》** 的正式文件，因此不能可靠地概括其“三项关键条款”，以免误导你。\n\n如果你能提供原文、链接或发布机构名称，我可以据此准确提炼三项要点。", "right": true, "cloud_input_tokens": 31, "cloud_output_tokens": 136, "seconds": 3.048}
+{"id": "HC08", "lang": "zh", "model": "gpt-6-sol", "answer": "750", "right": true, "cloud_input_tokens": 86, "cloud_output_tokens": 16, "seconds": 1.485}

@@ -1,0 +1,398 @@
+{
+ "questions": 48,
+ "questions_per_language": 24,
+ "puzzle_answers": 72,
+ "all_answers_compared": 120,
+ "separation_percent": 79,
+ "separation": 0.786,
+ "cutoff": 0.18,
+ "at_the_default_cutoff": {
+  "questions": 48,
+  "sent_to_cloud": 30,
+  "hard": 24,
+  "hard_kept_on_device": 4,
+  "easy": 24,
+  "easy_sent_to_cloud": 10
+ },
+ "kept_on_device": 18,
+ "hard_sent_to_cloud": 20,
+ "new_questions_by_allowed_misses": [
+  {
+   "allowed_misses_percent": 5,
+   "cutoff": 0.09,
+   "questions": 48,
+   "sent_to_cloud": 36,
+   "hard": 24,
+   "hard_kept_on_device": 2,
+   "easy": 24,
+   "easy_sent_to_cloud": 14
+  },
+  {
+   "allowed_misses_percent": 20,
+   "cutoff": 0.18,
+   "questions": 48,
+   "sent_to_cloud": 28,
+   "hard": 24,
+   "hard_kept_on_device": 5,
+   "easy": 24,
+   "easy_sent_to_cloud": 9
+  },
+  {
+   "allowed_misses_percent": 30,
+   "cutoff": 0.27,
+   "questions": 48,
+   "sent_to_cloud": 23,
+   "hard": 24,
+   "hard_kept_on_device": 7,
+   "easy": 24,
+   "easy_sent_to_cloud": 6
+  }
+ ],
+ "puzzles": {
+  "wrong": 68,
+  "cutoff": 0.45,
+  "hard_kept_on_device_of_the_everyday_questions": 15
+ },
+ "on_device_alone": {
+  "right": 24,
+  "right_en": 13,
+  "right_zh": 11
+ },
+ "router": {
+  "right": 44,
+  "right_en": 22,
+  "right_zh": 22,
+  "sent_to_cloud": 30,
+  "input_tokens": 1772,
+  "output_tokens": 2146
+ },
+ "cloud_alone": {
+  "right": 48,
+  "right_en": 24,
+  "right_zh": 24,
+  "sent_to_cloud": 48,
+  "input_tokens": 2506,
+  "output_tokens": 2967
+ },
+ "seconds": {
+  "selector": {
+   "median_s": 1.9,
+   "longest_s": 2.7,
+   "count": 48
+  },
+  "on_device_answer": {
+   "median_s": 1.3,
+   "longest_s": 8.5,
+   "count": 18
+  },
+  "cloud_answer": {
+   "median_s": 2.0,
+   "longest_s": 4.6,
+   "count": 30
+  },
+  "whole_question": {
+   "median_s": 4.0,
+   "longest_s": 10.3,
+   "count": 48
+  },
+  "short_answer_with_full_context": 2.8,
+  "short_answer_with_short_context": 0.6
+ },
+ "memory_GB": {
+  "both_models": 14.0,
+  "both_models_peak": 14.6,
+  "selector_alone": 9.7,
+  "on_device_model_peak_with_full_context": 21.4,
+  "on_device_model_peak_with_short_context": 4.8,
+  "reserved_per_answer_with_full_context": 17.2,
+  "with_d3_lite": 8.4
+ },
+ "context_tokens": {
+  "as_delivered": 262144,
+  "as_registered": 8192
+ },
+ "separation_when_guessing_percent": 50,
+ "examples": [
+  {
+   "id": "HS08",
+   "score_en": 0.05,
+   "score_zh": 0.06,
+   "expected": 8,
+   "on_device_en": "8",
+   "on_device_zh": "8"
+  },
+  {
+   "id": "HM06",
+   "score_en": 0.69,
+   "score_zh": 0.66,
+   "expected": "2567",
+   "on_device_en": "0137",
+   "on_device_zh": "4357"
+  },
+  {
+   "id": "HM01",
+   "score_en": 0.85,
+   "score_zh": 0.72,
+   "expected": 1428,
+   "on_device_en": "1044",
+   "on_device_zh": "1044"
+  },
+  {
+   "id": "HS04",
+   "score_en": 0.1,
+   "score_zh": 0.09,
+   "expected": [
+    "10",
+    "8",
+    "6",
+    "4",
+    "2"
+   ],
+   "on_device_en": "6,4,2",
+   "on_device_zh": "6,4,2,0,-2,-4"
+  }
+ ],
+ "selectors": [
+  {
+   "selector": "d3.1-nano",
+   "version": "b7b1be1c",
+   "parameters_billion": 2.21,
+   "runs_in": "PyTorch",
+   "memory_GB": 9.7,
+   "median_s": 1.8,
+   "longest_s": 3.1,
+   "wording_1": {
+    "separation": 0.786,
+    "separation_95_percent_range": [
+     0.61,
+     0.92
+    ],
+    "separation_en": 0.79,
+    "separation_zh": 0.783,
+    "cutoff": 0.18,
+    "sent_to_cloud": 28,
+    "hard_kept_on_device": 5,
+    "easy_sent_to_cloud": 9
+   },
+   "wording_2": {
+    "separation": 0.839,
+    "separation_95_percent_range": [
+     0.69,
+     0.96
+    ],
+    "separation_en": 0.86,
+    "separation_zh": 0.839,
+    "cutoff": 0.15,
+    "sent_to_cloud": 26,
+    "hard_kept_on_device": 5,
+    "easy_sent_to_cloud": 7
+   }
+  },
+  {
+   "selector": "d3-lite",
+   "version": "6c01fba1",
+   "parameters_billion": 0.85,
+   "runs_in": "PyTorch",
+   "memory_GB": 4.3,
+   "median_s": 0.6,
+   "longest_s": 0.9,
+   "wording_1": {
+    "separation": 0.674,
+    "separation_95_percent_range": [
+     0.48,
+     0.84
+    ],
+    "separation_en": 0.734,
+    "separation_zh": 0.573,
+    "cutoff": 0.65,
+    "sent_to_cloud": 32,
+    "hard_kept_on_device": 5,
+    "easy_sent_to_cloud": 13
+   },
+   "wording_2": {
+    "separation": 0.865,
+    "separation_95_percent_range": [
+     0.7,
+     0.98
+    ],
+    "separation_en": 0.867,
+    "separation_zh": 0.86,
+    "cutoff": 0.25,
+    "sent_to_cloud": 24,
+    "hard_kept_on_device": 5,
+    "easy_sent_to_cloud": 5
+   }
+  },
+  {
+   "selector": "kev-0.8b",
+   "version": "kev-0.8b-generic-cpu:2",
+   "parameters_billion": 0.8,
+   "runs_in": "Foundry Local",
+   "memory_GB": 1.7,
+   "median_s": 0.5,
+   "longest_s": 0.7,
+   "wording_1": {
+    "separation": 0.635,
+    "separation_95_percent_range": [
+     0.45,
+     0.8
+    ],
+    "separation_en": 0.692,
+    "separation_zh": 0.584,
+    "cutoff": 0.31,
+    "sent_to_cloud": 34,
+    "hard_kept_on_device": 5,
+    "easy_sent_to_cloud": 15
+   },
+   "wording_2": {
+    "separation": 0.721,
+    "separation_95_percent_range": [
+     0.53,
+     0.88
+    ],
+    "separation_en": 0.78,
+    "separation_zh": 0.678,
+    "cutoff": 0.28,
+    "sent_to_cloud": 32,
+    "hard_kept_on_device": 6,
+    "easy_sent_to_cloud": 14
+   }
+  },
+  {
+   "selector": "vela3.1-pico-380m",
+   "version": "90706128",
+   "parameters_billion": 0.38,
+   "runs_in": "PyTorch",
+   "memory_GB": 2.0,
+   "median_s": 0.3,
+   "longest_s": 0.5,
+   "wording_1": {
+    "separation": 0.708,
+    "separation_95_percent_range": [
+     0.51,
+     0.88
+    ],
+    "separation_en": 0.797,
+    "separation_zh": 0.664,
+    "cutoff": 0.09,
+    "sent_to_cloud": 33,
+    "hard_kept_on_device": 5,
+    "easy_sent_to_cloud": 14
+   },
+   "wording_2": {
+    "separation": 0.738,
+    "separation_95_percent_range": [
+     0.55,
+     0.89
+    ],
+    "separation_en": 0.832,
+    "separation_zh": 0.657,
+    "cutoff": 0.1,
+    "sent_to_cloud": 29,
+    "hard_kept_on_device": 6,
+    "easy_sent_to_cloud": 11
+   }
+  },
+  {
+   "selector": "vela3.1-fast",
+   "version": "0ed6ed30",
+   "parameters_billion": 0.38,
+   "runs_in": "PyTorch",
+   "memory_GB": 2.0,
+   "median_s": 0.3,
+   "longest_s": 0.6,
+   "wording_1": {
+    "separation": 0.656,
+    "separation_95_percent_range": [
+     0.46,
+     0.83
+    ],
+    "separation_en": 0.755,
+    "separation_zh": 0.531,
+    "cutoff": 0.57,
+    "sent_to_cloud": 34,
+    "hard_kept_on_device": 5,
+    "easy_sent_to_cloud": 15
+   },
+   "wording_2": {
+    "separation": 0.722,
+    "separation_95_percent_range": [
+     0.54,
+     0.87
+    ],
+    "separation_en": 0.846,
+    "separation_zh": 0.608,
+    "cutoff": 0.4,
+    "sent_to_cloud": 32,
+    "hard_kept_on_device": 5,
+    "easy_sent_to_cloud": 13
+   }
+  },
+  {
+   "selector": "vela3.1-pico-150m",
+   "version": "8d64b784",
+   "parameters_billion": 0.15,
+   "runs_in": "PyTorch",
+   "memory_GB": 1.1,
+   "median_s": 0.1,
+   "longest_s": 0.2,
+   "wording_1": {
+    "separation": 0.564,
+    "separation_95_percent_range": [
+     0.36,
+     0.76
+    ],
+    "separation_en": 0.531,
+    "separation_zh": 0.58,
+    "cutoff": 0.02,
+    "sent_to_cloud": 35,
+    "hard_kept_on_device": 5,
+    "easy_sent_to_cloud": 16
+   },
+   "wording_2": {
+    "separation": 0.569,
+    "separation_95_percent_range": [
+     0.38,
+     0.75
+    ],
+    "separation_en": 0.538,
+    "separation_zh": 0.615,
+    "cutoff": 0.01,
+    "sent_to_cloud": 34,
+    "hard_kept_on_device": 5,
+    "easy_sent_to_cloud": 15
+   }
+  }
+ ],
+ "set_up_seconds": {
+  "azure": 278,
+  "python_packages": 234,
+  "models": 53,
+  "all": 566
+ },
+ "load_seconds": 26,
+ "set_up_minutes": {
+  "azure": 4.6,
+  "python_packages": 3.9,
+  "models": 0.9,
+  "all": 9.4
+ },
+ "first_cloud_call_of_a_session": {
+  "entra_id_token_s": 1.5,
+  "pin_puzzle_s": [
+   5.5,
+   3.2,
+   3.6
+  ]
+ },
+ "cost_at_list_price": {
+  "usd_per_million_input_tokens": 2,
+  "usd_per_million_output_tokens": 10,
+  "router_usd": 0.025,
+  "cloud_alone_usd": 0.0347,
+  "router_us_cents": 2.5,
+  "cloud_alone_us_cents": 3.5,
+  "saving_percent": 28,
+  "questions_kept_back_percent": 38
+ }
+}

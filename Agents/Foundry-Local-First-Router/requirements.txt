@@ -1,0 +1,7 @@
+foundry-local-sdk==2.5.0
+openai==3.76.1
+azure-identity==1.27.1
+transformers==5.17.0
+accelerate==1.16.0
+huggingface_hub==1.33.0
+pillow==13.0.0

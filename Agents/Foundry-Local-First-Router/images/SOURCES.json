@@ -1,0 +1,161 @@
+{
+ "icons": {
+  "packages": [
+   {
+    "package": "Microsoft Azure architecture icons V25",
+    "download_url": "https://arch-center.azureedge.net/icons/Azure_Public_Service_Icons_V25.zip",
+    "terms_page": "https://learn.microsoft.com/azure/architecture/icons/",
+    "package_sha256": "f293d99252b3638557dd08ccbff9f2529083473d39b373fb2af29a7200351339"
+   }
+  ],
+  "used_unmodified": [
+   {
+    "package": "Microsoft Azure architecture icons V25",
+    "entry": "Azure_Public_Service_Icons/Icons/ai + machine learning/038470593-icon-service-Foundry-Local.svg",
+    "sha256": "6c482b70f5dde1eb2b09a71756f1c768b6e5dee91cf733f1e8f59b941db69f3d"
+   },
+   {
+    "package": "Microsoft Azure architecture icons V25",
+    "entry": "Azure_Public_Service_Icons/Icons/ai + machine learning/035746832-icon-service-AI-Foundry.svg",
+    "sha256": "fab039a771f72780ae34e59065d61c66a02d3c347d50923ef2956f34912ea02c"
+   },
+   {
+    "package": "Microsoft Azure architecture icons V25",
+    "entry": "Azure_Public_Service_Icons/Icons/general/10787-icon-service-Code.svg",
+    "sha256": "a64b839802f7705f128e82e77620ed233d9f6ba45dad6d7e704da8581b81c849"
+   },
+   {
+    "package": "Microsoft Azure architecture icons V25",
+    "entry": "Azure_Public_Service_Icons/Icons/general/10002-icon-service-Subscriptions.svg",
+    "sha256": "d69843a70bd38eefa5b70a4d0b803502f95cdf061c59aed48b435170a15919b4"
+   },
+   {
+    "package": "Microsoft Azure architecture icons V25",
+    "entry": "Azure_Public_Service_Icons/Icons/intune/10332-icon-service-Devices.svg",
+    "sha256": "b62d93b39a01d598b88e229ce71a867bdbef0b40f68630dda49f27c6549ff521"
+   }
+  ]
+ },
+ "images": [
+  {
+   "file": "images/ignite-brk255-s5-foundry-and-foundry-local.png",
+   "sha256": "0276aa4f5615396b00b7f973d25ad7c7b7fc534e14e2e986a6e7f6d2569c0fe7",
+   "pixels": [
+    1606,
+    906
+   ],
+   "language": "en (slide text)",
+   "kind": "official Microsoft slide, rendered whole, framed",
+   "shows": "Microsoft Foundry (Agent Service, Models, IQ, Tools, Control Plane) above Microsoft Foundry Local (On-prem cluster, Single server, Small form factor, Device: PC, Mac, Linux), joined by two arrows",
+   "source": {
+    "owner": "Microsoft",
+    "event": "Microsoft Ignite 2026",
+    "session": "BRK255",
+    "session_title": "Build private, responsive on-device AI agents with Foundry",
+    "session_page": "https://ignite.microsoft.com/en-US/sessions/BRK255",
+    "public_deck": "https://medius.microsoft.com/video/asset/PPT/88f950e4-aa9d-4eb3-941a-ff1a2f18de79",
+    "slide": 5,
+    "slide_title": "Microsoft Foundry",
+    "deck_sha256": "c0529eedf4c03534182ab0e3da06b91a69242051c974e490062768824d694676",
+    "sensitivity_label_id": "f42aa342-8706-4288-bd11-ebb85995028c",
+    "captured": "2026-12-29"
+   },
+   "changes": "the whole slide exported from the public deck by PowerPoint (Slide.Export, PNG, 1600 x 900); a 3-pixel gray frame (#d1d9e0) added around it; nothing inside the frame changed",
+   "original_sha256": "3f77a17af1de29ac7810e0f897fbd1584aea77585f1a4af8e998802697395756"
+  },
+  {
+   "file": "images/learn-foundry-local-architecture.png",
+   "sha256": "39f5044a8743cef773f06018bd8f9d56f3d177219b58d251dc15b667f302c50b",
+   "pixels": [
+    1280,
+    673
+   ],
+   "language": "en (diagram text)",
+   "kind": "official Microsoft Learn diagram, framed",
+   "shows": "Foundry Local inside an application: application code, Foundry Local Core API, ONNX Runtime, Foundry Catalog and WinML",
+   "source": {
+    "owner": "Microsoft",
+    "page": "Foundry Local architecture overview",
+    "url": "https://learn.microsoft.com/en-us/azure/foundry-local/concepts/foundry-local-architecture",
+    "captured": "2026-12-29"
+   },
+   "changes": "a 3-pixel gray frame (#d1d9e0) added around it; nothing inside the frame changed"
+  },
+  {
+   "file": "images/architecture-en.png",
+   "sha256": "108e6c9d1b98ef93da2fab5bf9bf281d1e1209f52e263406ed0eb9dc46d5821b",
+   "pixels": [
+    2360,
+    1280
+   ],
+   "language": "en",
+   "kind": "original explanatory diagram",
+   "shows": "Architecture: the path of the two example questions from your program through the selector and the cut-off to Foundry Local on the PC or Microsoft Foundry in your subscription, with the step numbers of Steps",
+   "made_with": "an SVG in an HTML page rendered by headless Microsoft Edge; icons from the package above; scores and cut-off read from data/measured/summary.json"
+  },
+  {
+   "file": "images/test-topology-en.png",
+   "sha256": "7904ebe4fb4255a70d9d03536548624725c46b74d9a085c61f09bce04c979f67",
+   "pixels": [
+    2360,
+    1248
+   ],
+   "language": "en",
+   "kind": "original explanatory diagram",
+   "shows": "Test topology: the process on the test machine, the Foundry resource in Azure, and what clocks A, B and C measure",
+   "made_with": "an SVG in an HTML page rendered by headless Microsoft Edge; icons from the package above; scores and cut-off read from data/measured/summary.json"
+  },
+  {
+   "file": "images/console-en.png",
+   "sha256": "48fe7ae42325648da13589262e35ae98a8b22ec2dfb773234b9b009b56ff3a8b",
+   "pixels": [
+    2392,
+    768
+   ],
+   "language": "en",
+   "kind": "real screenshot of a Windows console",
+   "shows": "python -m localfirst with the two example questions typed in, in English: the byte question answered on the PC, the PIN puzzle answered in the cloud",
+   "captured": "2026-12-29",
+   "changes": "the prompt had been shortened to the folder name before the session; empty rows below the last line cropped; nothing else changed",
+   "original_sha256": "764ffbeb626485e4c0623330a8225eeb775e3b8aec57814a67cbd261dfadc646"
+  },
+  {
+   "file": "images/architecture-zh.png",
+   "sha256": "a17d0493caff539409fc18a850b0a3c5f983599de4819bfda02f084c2037c51c",
+   "pixels": [
+    2360,
+    1280
+   ],
+   "language": "zh",
+   "kind": "original explanatory diagram",
+   "shows": "Architecture: the path of the two example questions from your program through the selector and the cut-off to Foundry Local on the PC or Microsoft Foundry in your subscription, with the step numbers of Steps",
+   "made_with": "an SVG in an HTML page rendered by headless Microsoft Edge; icons from the package above; scores and cut-off read from data/measured/summary.json"
+  },
+  {
+   "file": "images/test-topology-zh.png",
+   "sha256": "d8f46b2dae4bfe06ff1b63d78a8d235b14f219b11c6409236a3a967ff19f2c2a",
+   "pixels": [
+    2360,
+    1248
+   ],
+   "language": "zh",
+   "kind": "original explanatory diagram",
+   "shows": "Test topology: the process on the test machine, the Foundry resource in Azure, and what clocks A, B and C measure",
+   "made_with": "an SVG in an HTML page rendered by headless Microsoft Edge; icons from the package above; scores and cut-off read from data/measured/summary.json"
+  },
+  {
+   "file": "images/console-zh.png",
+   "sha256": "ee01f09e4d076edf3eaa6d9990c48b32585c07e5b9e39ec0a2c0074d158d8fbd",
+   "pixels": [
+    2200,
+    719
+   ],
+   "language": "zh",
+   "kind": "real screenshot of a Windows console",
+   "shows": "python -m localfirst with the two example questions typed in, in Chinese: the byte question answered on the PC, the PIN puzzle answered in the cloud",
+   "captured": "2026-12-29",
+   "changes": "the prompt had been shortened to the folder name before the session; empty rows below the last line cropped; nothing else changed",
+   "original_sha256": "3b6f2f8034bc875887b6023079fe46df362ecccc78da526cfdaaae52c9f1614e"
+  }
+ ]
+}
