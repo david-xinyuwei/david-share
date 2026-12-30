@@ -12,54 +12,47 @@
 
 为了弄清 Azure AI Gateway 的功能哪些现在就能用、在边界情况下表现如何，我们在瑞典中部（Sweden Central）的一个订阅里建了一个网关。网关后面接了关闭本地密钥的 Microsoft Foundry 部署，以及公开的 Microsoft Learn MCP 服务器。然后逐项测试：别名分流、选模型、限额与预算、故障转移、内容安全、MCP 工具、身份授权和调用追踪。
 
-应用只和网关打交道：用 OpenAI API 把请求发给网关，`model` 字段填别名；交给哪个部署，由网关按规则决定，再用自己的托管标识去调用 Foundry。Azure AI Gateway 由 Azure 托管，负责身份与访问、预算与配额、路由与故障转移、策略、MCP 联合（federation）、内容防护、用量统计和私有网络，在 Ignite 2026 上正式发布（GA，BRK425 场次）。其中按提示词自动选模型的功能目前是预览版，由 Microsoft Foundry 的 model router 提供。
-
-测试回答十个问题：
-
-1. 网关能不能放在关闭了密钥的 Foundry 部署前面，同时让调用方继续使用 OpenAI API？（[结果 1](#结果-1网关在-foundry-前面提供-openai-api没有密钥的调用被拒绝)）
-2. 别名（alias）能不能按配置的权重和优先级分流？（[结果 2](#结果-2别名按-80-和-20-的权重把-40-个请求分成-32-和-8)）
-3. 网关能不能为每个提示词选模型（预览版）？选的是哪个？（[结果 3](#结果-3网关的模型选择把所有难题都交给了较大的模型)）
-4. token 限额和费用预算是不是按调用方生效？被拒的调用方收到的是什么？（[结果 4](#结果-4token-限额和费用预算只拦住超额的调用方不影响别人)）
-5. 后端超出速率限制时，故障转移规则会不会把调用转给另一个后端？（[结果 5](#结果-5故障转移规则把-6-个失败的调用变成-0-个)）
-6. 网关的内容安全策略会不会拦截提示词？（[结果 6](#结果-6内容安全策略保存了但没有拦截)）
-7. 网关能不能联合多个 MCP 工具服务器、过滤工具并限制调用频率？（[结果 7](#结果-7一个-mcp-端点联合两个后端过滤工具并限制调用频率)）
-8. 调用方能不能用 Microsoft Entra ID 代替密钥，并按别名授权？（[结果 8](#结果-8在一个别名上授予-microsoft-entra-角色只开放这个别名)）
-9. 用 OpenTelemetry 能不能看清每次调用发生了什么？（[结果 9](#结果-9opentelemetry-把每次调用的模型路由和状态写进-log-analytics)）
-10. Foundry 项目能不能用自己的身份调用网关别名？（[结果 10](#结果-10foundry-项目用自己的身份调用网关别名)）
-
-测试步骤来自 [`Azure/aigateway`](https://github.com/Azure/aigateway/tree/feac191bd69d7a2fa4fdba5c233f3a1d1c40fc65/labs) 在提交 `feac191`（2026 年 11 月 18 日）中的 13 个 lab，2026 年 11 月 30 日从头到尾跑了一遍：共 11 项测试，其中 10 项的表现和 lab 的描述一致；内容安全策略什么都没有拦，lab 08 也写明网关目前还不执行这项策略。不经网关、直接调用 model router 的测试在配套仓库 [Foundry-Model-Router](https://github.com/david-xinyuwei/david-share/tree/master/Agents/Foundry-Model-Router) 里。答案见[实现效果](#实现效果)；Ignite 的说法与我们实测的对照见 [Ignite 2026 的说法与我们的实测](#ignite-2026-的说法与我们的实测)；每项测试的输入和输出见 [`docs/RESULTS_CN.md`](docs/RESULTS_CN.md)。要在自己的订阅里跑同样的测试，按[操作步骤](#操作步骤)做。
+应用只和网关打交道：用 OpenAI API 把请求发给网关，`model` 字段填别名；交给哪个部署，由网关按规则决定，再用自己的托管标识去调用 Foundry。Azure AI Gateway 由 Azure 托管，负责身份与访问、预算与配额、路由与故障转移、策略、MCP 联合（federation）、内容防护、用量统计和私有网络，在 Ignite 2026 上正式发布（GA，BRK425 场次）。其中按提示词自动选模型的功能目前是[预览版](https://learn.microsoft.com/en-us/azure/foundry/openai/how-to/model-router-ai-gateway)，由 Microsoft Foundry 的 model router 提供。
 
 <img src="images/official_BRK425_slide08_ga.png" width="900" alt="微软幻灯片，标题为 Azure AI Gateway is now generally available：一个托管网关统一管理模型、工具和 agent，能力包括 Identity and access、Budgets and quotas、Routing and failover、Policies and expressions、MCP federation、Content guardrails、Usage and cost tracking、Private networking。">
 
 来源：Ignite 2026 场次 BRK425《Secure and manage AI workloads at enterprise scale with AI Gateway》公开幻灯片的第 8 页（[场次页面](https://ignite.microsoft.com/en-US/sessions/BRK425)、[幻灯片](https://medius.microsoft.com/video/asset/PPT/6dbddd61-a1db-476e-9922-811719e837aa)），原样展示。这页上的能力，除了私有网络，本测试都覆盖到了。
 
+测试步骤来自 [`Azure/aigateway`](https://github.com/Azure/aigateway/tree/feac191bd69d7a2fa4fdba5c233f3a1d1c40fc65/labs) 在提交 `feac191`（2026 年 11 月 18 日）中的 13 个 lab。我们从头到尾跑了一遍，共 11 项测试，10 项的表现和 lab 的描述一致；内容安全策略什么都没有拦，lab 08 也写明网关目前还不执行这项策略。不经网关、直接调用 model router 的测试在配套仓库 [Foundry-Model-Router](https://github.com/david-xinyuwei/david-share/tree/master/Agents/Foundry-Model-Router) 里。
+
+十个问题和答案在[实现效果](#实现效果)开头的表里；Ignite 的说法与实测的对照在 [Ignite 2026 的说法与我们的实测](#ignite-2026-的说法与我们的实测)；每项测试的输入和输出在 [`docs/RESULTS_CN.md`](docs/RESULTS_CN.md)；要在自己的订阅里跑同样的测试，按[操作步骤](#操作步骤)做。
+
+依据这里的数字下结论之前，先了解四点：
+
+1. **正式发布还是预览版。** Microsoft Learn 的 [Use model router with AI Gateway](https://learn.microsoft.com/en-us/azure/foundry/openai/how-to/model-router-ai-gateway) 列出了各功能的状态：AI Gateway 已正式发布；网关里的自动选模型是预览版。
+2. **一次运行，一次一个请求。** 每个数字都是 2026 年 11 月 30 日的一次观测，从东亚的一台电脑经互联网发到瑞典中部。计时从发出请求到收完整个回答，包含这段网络传输时间。这些数字是单次观测，不是基准测试。
+3. **占位符。** `results/` 里的订阅、租户、用户、资源组、网关和 Foundry 资源名都换成了 `<gateway>` 这类占位符；请求 ID 和关联 ID 保留。记录里没有任何密钥或令牌。
+4. **我们对 lab 的改动。** lab 部署的是别的模型版本；我们全程使用 `gpt-5.4-mini`（2026-03-17）和 `gpt-6-sol`（2026-09-22），每个 lab 走 PowerShell 路线，lab 自带的辅助脚本原样运行。每处改动都列在 [`docs/RESULTS_CN.md`](docs/RESULTS_CN.md#方法)。
+
 <img src="images/test-setup-zh.png" width="900" alt="测试环境示意图。左框是一台经互联网连接的 Windows 11 测试电脑：PowerShell 7 运行阶段脚本 s01 到 s11，使用 Azure CLI 和 aigateway 扩展，凭网关密钥或 Microsoft Entra 令牌调用；客户端记录 HTTP 状态、秒数、回答的模型、router 响应头和 Retry-After，并读取 Azure Monitor 的请求数和网关 span。右框是我们的订阅，瑞典中部的一个资源组：Standard 层 Azure AI Gateway，带别名 chat、auto、chat-failover、chat-safe，模型策略，MCP 服务器 learn 和 OpenTelemetry 导出器；关闭本地密钥的 Foundry 资源，带部署 gpt-5.4-mini、gpt-6-sol 和 gpt-5.4-mini-tiny；应用团队的 Foundry 资源和项目 app-team；Application Insights 和 Log Analytics；Microsoft Entra ID。框外是公开的 Microsoft Learn MCP 服务器。">
 
 图里画的是每个请求走的路径，以及我们在哪里取数。发给网关的请求走 `/default/models/openai/v1` 和 `/default/toolservers/learn/mcp` 下的路径；网关用自己的托管标识调用 Foundry。这是一张原创的解释图。
 
-依据这里的数字下结论之前，先了解四件事：
-
-- **正式发布还是预览版。** Microsoft Learn 的 [Use model router with AI Gateway](https://learn.microsoft.com/en-us/azure/foundry/openai/how-to/model-router-ai-gateway) 列出了各功能的状态：AI Gateway 已正式发布；网关里的自动选模型是预览版。
-- **一次运行，一次一个请求。** 每个数字都是 2026 年 11 月 30 日的一次观测，从东亚的一台电脑经互联网发到瑞典中部。计时从发出请求到收完整个回答，包含这段网络传输时间。这些数字是单次观测，不是基准测试。
-- **占位符。** `results/` 里的订阅、租户、用户、资源组、网关和 Foundry 资源名都换成了 `<gateway>` 这类占位符；请求 ID 和关联 ID 保留。记录里没有任何密钥或令牌。
-- **我们对 lab 的改动。** lab 部署的是别的模型版本；我们全程使用 `gpt-5.4-mini`（2026-03-17）和 `gpt-6-sol`（2026-09-22），每个 lab 走 PowerShell 路线，lab 自带的辅助脚本原样运行。每处改动都列在 [`docs/RESULTS_CN.md`](docs/RESULTS_CN.md#方法)。
-
 ## 实现效果
 
-按阶段脚本的顺序，10 项结果：
+十个问题和答案，按阶段脚本的顺序：
 
-1. [网关在 Foundry 前面提供 OpenAI API，没有密钥的调用被拒绝](#结果-1网关在-foundry-前面提供-openai-api没有密钥的调用被拒绝)：10.09 s 返回 HTTP 200；没有密钥返回 HTTP 401。
-2. [别名按 80 和 20 的权重把 40 个请求分成 32 和 8](#结果-2别名按-80-和-20-的权重把-40-个请求分成-32-和-8)：每 5 个请求中的第 5 个交给第二个模型；按优先级时 10 个全给第一个。
-3. [网关的模型选择把所有难题都交给了较大的模型](#结果-3网关的模型选择把所有难题都交给了较大的模型)：在 Balanced、Cost 和调用方指定的 Quality 下，5 道难题全部如此。
-4. [token 限额和费用预算只拦住超额的调用方，不影响别人](#结果-4token-限额和费用预算只拦住超额的调用方不影响别人)：被拒的请求根本没有到达 Foundry。
-5. [故障转移规则把 6 个失败的调用变成 0 个](#结果-5故障转移规则把-6-个失败的调用变成-0-个)：20 个请求全部得到回答。
-6. [内容安全策略保存了，但没有拦截](#结果-6内容安全策略保存了但没有拦截)：唯一的拦截来自 Foundry 自己的过滤器。
-7. [一个 MCP 端点联合两个后端，过滤工具并限制调用频率](#结果-7一个-mcp-端点联合两个后端过滤工具并限制调用频率)：被屏蔽的工具仍在列表里，但调用不了。
-8. [在一个别名上授予 Microsoft Entra 角色，只开放这个别名](#结果-8在一个别名上授予-microsoft-entra-角色只开放这个别名)：65 s 后返回 HTTP 200，另一个别名仍是 HTTP 403。
-9. [OpenTelemetry 把每次调用的模型、路由和状态写进 Log Analytics](#结果-9opentelemetry-把每次调用的模型路由和状态写进-log-analytics)：93 个 span，13 行日志。
-10. [Foundry 项目用自己的身份调用网关别名](#结果-10foundry-项目用自己的身份调用网关别名)：Responses API 可以，Chat Completions 不行。
+| 序号 | 问题 | 答案 | 测试日期和完整数据 |
+|---|---|---|---|
+| 1 | 网关能不能放在关闭了密钥的 Foundry 部署前面，同时让调用方继续使用 OpenAI API？ | [能](#结果-1网关在-foundry-前面提供-openai-api没有密钥的调用被拒绝)：10.09 s 返回 HTTP 200；没有密钥返回 HTTP 401 | 2026 年 11 月 30 日：[每项测试及其结果](docs/RESULTS_CN.md#每项测试及其结果) |
+| 2 | 别名（alias）能不能按配置的权重和优先级分流？ | [能](#结果-2别名按-80-和-20-的权重把-40-个请求分成-32-和-8)：权重 80 和 20 时，40 个请求分成 32 和 8，每 5 个请求中的第 5 个交给第二个模型；按优先级时 10 个全给第一个 | 同上：[别名表格背后的请求](docs/RESULTS_CN.md#测试-2-和-3别名表格背后的请求) |
+| 3 | 网关能不能为每个提示词选模型（预览版）？选的是哪个？ | [能，难题都交给了较大的模型](#结果-3网关的模型选择把所有难题都交给了较大的模型)：在 Balanced、Cost 和调用方指定的 Quality 下，5 道难题全部如此 | 同上：[别名表格背后的请求](docs/RESULTS_CN.md#测试-2-和-3别名表格背后的请求) |
+| 4 | token 限额和费用预算是不是按调用方生效？被拒的调用方收到的是什么？ | [是，不影响别人](#结果-4token-限额和费用预算只拦住超额的调用方不影响别人)：超过 token 限额收到 HTTP 429，超过费用预算收到 HTTP 403；被拒的请求根本没有到达 Foundry | 同上：[Azure Monitor 核对](docs/RESULTS_CN.md#测试-4-和-5azure-monitor-核对) |
+| 5 | 后端超出速率限制时，故障转移规则会不会把调用转给另一个后端？ | [会](#结果-5故障转移规则把-6-个失败的调用变成-0-个)：6 个失败的调用变成 0 个，20 个请求全部得到回答 | 同上 |
+| 6 | 网关的内容安全策略会不会拦截提示词？ | [没有拦](#结果-6内容安全策略保存了但没有拦截)：策略保存了，唯一的拦截来自 Foundry 自己的过滤器 | 同上：[提示词原文](docs/RESULTS_CN.md#测试-7提示词原文) |
+| 7 | 网关能不能联合多个 MCP 工具服务器、过滤工具并限制调用频率？ | [能](#结果-7一个-mcp-端点联合两个后端过滤工具并限制调用频率)：一个 MCP 端点联合了两个后端；被屏蔽的工具仍在列表里，但调用不了 | 同上：[工具列表](docs/RESULTS_CN.md#测试-8工具列表) |
+| 8 | 调用方能不能用 Microsoft Entra ID 代替密钥，并按别名授权？ | [能](#结果-8在一个别名上授予-microsoft-entra-角色只开放这个别名)：角色只授在一个别名上，65 s 后它返回 HTTP 200，另一个别名仍是 HTTP 403 | 同上 |
+| 9 | 用 OpenTelemetry 能不能看清每次调用发生了什么？ | [能](#结果-9opentelemetry-把每次调用的模型路由和状态写进-log-analytics)：每次调用的模型、路由和状态都写进了 Log Analytics，共 93 个 span、13 行日志 | 同上：[span 属性](docs/RESULTS_CN.md#测试-10span-属性) |
+| 10 | Foundry 项目能不能用自己的身份调用网关别名？ | [能，只限 Responses API](#结果-10foundry-项目用自己的身份调用网关别名)：Chat Completions 不行 | 同上 |
 
-数据来源：2026 年 11 月 30 日在瑞典中部（Sweden Central）一个订阅里的一次运行，用的是 `Azure/aigateway` 在提交 `feac191` 中的 13 个 lab：共 11 项测试，其中 10 项的表现和 lab 的描述一致；结果 4 合并了 token 限额和费用预算两项测试。同一天，我们用发布的版本把其中三个阶段又跑了一遍，[操作步骤](#操作步骤)的执行边界里列出了它们。[`docs/RESULTS_CN.md`](docs/RESULTS_CN.md#每项测试及其结果) 逐项列出每项测试对应的 lab 和结果，还有测试环境、每个阶段的用时和运行中出过的问题。控制台日志和保存的响应在 [`results/`](results/)，各项结果的数字在 [`results/summary.json`](results/summary.json)；[`docs/TESTING_CN.md`](docs/TESTING_CN.md) 说明每个脚本和离线测试做什么；图片的来源见 [`NOTICE.md`](NOTICE.md) 和 [`images/SOURCES.json`](images/SOURCES.json)。
+这些都来自 2026 年 11 月 30 日在瑞典中部（Sweden Central）一个订阅里的一次运行；结果 4 合并了 token 限额和费用预算两项测试。同一天，我们用发布的版本把其中三个阶段又跑了一遍，[操作步骤](#操作步骤)的执行边界里列出了它们。
+
+[`docs/RESULTS_CN.md`](docs/RESULTS_CN.md) 还有每项测试对应的 lab、测试环境、每个阶段的用时和运行中出过的问题。控制台日志和保存的响应在 [`results/`](results/)，各项结果的数字在 [`results/summary.json`](results/summary.json)；[`docs/TESTING_CN.md`](docs/TESTING_CN.md) 说明每个脚本和离线测试做什么；图片的来源见 [`NOTICE.md`](NOTICE.md) 和 [`images/SOURCES.json`](images/SOURCES.json)。
 
 ### 结果 1：网关在 Foundry 前面提供 OpenAI API，没有密钥的调用被拒绝
 
@@ -221,7 +214,7 @@ One more with app-dev: HTTP 403  {"statusCode":403,"message":"LLM cost quota is 
 
 要点：
 
-- **快速连发时，请求会越过 token 限额。** 发第 7 个请求时，前 6 个已经用了 1,204 个 token；它仍然得到回答，7 个请求一共用了 1,415 个 token，超出限额 415 个。lab 06 的解释是："The gateway counts a request's tokens after the response, and its counters catch up within a few seconds, so a fast burst can go a few hundred tokens past the budget before the first 429."（网关在响应之后才计入请求的 token，计数器要几秒才能追上，所以快速连发可能在第一个 429 之前超出预算几百个 token。）
+- **快速连发时，请求会越过 token 限额。** 发第 7 个请求时，前 6 个已经用了 1,204 个 token；它仍然得到回答，7 个请求一共用了 1,415 个 token，超出限额 415 个。lab 06 的解释是：网关在响应之后才计入请求的 token，计数器要几秒才能追上，所以快速连发可能在第一个 429 之前超出预算几百个 token。
 - **费用预算的表现相同。** 第 2 个请求放行时已累计 0.000783 美元，它把当天的累计推到 0.001548 美元；第 3 个请求被拒。
 - **两种不同的状态码。** 超过 token 限额，调用方收到 HTTP 429 和 `Retry-After`；超过费用预算，收到 HTTP 403 和 `x-cost-per-day-retry-after`。
 - **被拒的请求根本没有到达 Foundry。** 这一阶段 Azure Monitor 在 `gpt-5.4-mini` 部署上计了 20 个请求，正好是返回 HTTP 200 的那 20 个；11 个被拒的请求不在其中。
@@ -290,7 +283,7 @@ HTTP 400  {"error":{"message":"The response was filtered due to the prompt trigg
 要点：
 
 - **策略本该拦下的提示词，网关放了过去。** Foundry 给新闻提示词的暴力评级为 `medium`；暴力设为 Low 时，网关本该在 Foundry 之前拒绝它。实际的 400 来自 Foundry：响应头带 `x-ms-rai-invoked: true` 和 `x-ms-region: Sweden Central`，消息是 Azure OpenAI 内容管理策略的那段文字。
-- **lab 08 写明目前就是这样**："At the time of writing, AI Gateway resources save the content safety policy but don't block calls with it yet, so only Foundry results show up, even at **Strict**. Until the gateway enforces the policy, rely on the deployment's content filter."（撰写时，AI Gateway 资源会保存内容安全策略，但还不会用它拦截调用，所以即使设为 **Strict**，也只会看到 Foundry 的结果。在网关执行这项策略之前，请依靠部署自己的内容过滤器。）
+- **lab 08 写明目前就是这样**：撰写时，AI Gateway 资源会保存内容安全策略，但还不会用它拦截调用，所以即使设为 **Strict**，也只会看到 Foundry 的结果。在网关执行这项策略之前，请依靠部署自己的内容过滤器。
 - **真正保护模型的是部署自己的内容过滤器。** 在网关执行这项策略之前，不要关掉它。
 
 ### 结果 7：一个 MCP 端点联合两个后端，过滤工具并限制调用频率
@@ -507,7 +500,8 @@ PS> four Responses calls through the project, "Write a short paragraph about tok
 
 执行边界。结果来自 2026 年 11 月 30 日实际运行的脚本。为了发布本仓库，脚本改成从环境变量读取名称和目录，其中四个脚本做了修正（[清单](docs/RESULTS_CN.md#发布的脚本和实际运行时的差别)）。同一天，我们用发布的版本对仍然存在的那批资源又跑了一遍：
 
-- **按发布版本运行**：`s01b_first_call.ps1`（第 3 步）；`s02_weights.ps1`（第 4 步）；`s04d_metrics.py`（第 6 步，查询的是 model router 测试那段时间）；`s10_monitoring.ps1`、`s10b_kql.ps1` 和 `s10c_kql.ps1`（第 11 步）；不带 `-Delete` 的 `remove.ps1`（第 14 步）。各阶段脚本都以 PASS 或 DONE 行结束，`s04d_metrics.py` 和 `remove.ps1` 的退出码是 0，重放选中的模型和分流结果与我们的运行相同。`preflight.py`（第 2 步）在配额列表缩减为本仓库用到的两个模型之后，于 2026 年 12 月 3 日又跑了一遍，以 `PREFLIGHT=DONE` 结束。`build_results.py`（第 13 步）在重放自己的目录上运行时输出 `BUILD_RESULTS=FAIL no s05_limits_*.log with STAGE5=PASS/DONE` 并停止，因为报错里缺的这个阶段重放没有跑；把重放日志叠加到我们那次运行的副本上再运行，它解析出了重放的各阶段。
+- **按发布版本运行**：`s01b_first_call.ps1`（第 3 步）；`s02_weights.ps1`（第 4 步）；`s04d_metrics.py`（第 6 步，查询的是 model router 测试那段时间）；`s10_monitoring.ps1`、`s10b_kql.ps1` 和 `s10c_kql.ps1`（第 11 步）；不带 `-Delete` 的 `remove.ps1`（第 14 步）。各阶段脚本都以 PASS 或 DONE 行结束，`s04d_metrics.py` 和 `remove.ps1` 的退出码是 0，重放选中的模型和分流结果与我们的运行相同。
+- **另外单独跑过的两步**：`preflight.py`（第 2 步）在配额列表缩减为本仓库用到的两个模型之后，于 2026 年 12 月 3 日又跑了一遍，以 `PREFLIGHT=DONE` 结束。`build_results.py`（第 13 步）在重放自己的目录上运行时输出 `BUILD_RESULTS=FAIL no s05_limits_*.log with STAGE5=PASS/DONE` 并停止，因为报错里缺的这个阶段重放没有跑；把重放日志叠加到我们那次运行的副本上再运行，它解析出了重放的各阶段。
 - **重放中修正后又跑了一遍**：`s10c_kql.ps1` 有一条查询失败，因为它引用了 `OTelSpans` 里不存在的列；`s10b_kql.ps1` 有三条查询失败，原因是[结果 9](#结果-9opentelemetry-把每次调用的模型路由和状态写进-log-analytics)里说的双引号。这两个查询脚本在我们的运行里也是这样失败的，这些失败查询的结果，本仓库各页面都没有用到。
 - **没有再跑**：第 1 步（本仓库发布后才能克隆）、第 2 步的扩展安装程序、`s01_provision.ps1`（它会创建资源）、第 5 步、第 7 到 10 步和第 12 步，以及 `remove.ps1` 的删除模式。重放得到的数值没有放进 `results/`。
 
