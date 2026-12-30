@@ -12,44 +12,37 @@
 
 为了弄清预算用完时到底会发生什么，我们在瑞典中部的一个 Microsoft Foundry 资源上设了一个 cost control（成本控制，公共预览版），让它管一个 `gpt-4.1-mini` 部署，然后一直发请求，直到预算用完。每日预算先后是 0.05、0.06、0.07 美元，一共跑了四轮，记录了 124 个请求和 38 条告警事件。第二天又读了同一部署的账单，并拿 Foundry 门户的 Cost 页和 Azure Cost Management 对了数。
 
-cost control 是给 Foundry 资源或项目设的金额或 token 预算：用量到一个阈值就发告警，到另一个阈值就拦截请求，调用方会收到 HTTP 429。Foundry 的成本管理一共三件事：看得见花费、把它降下来、用预算把它管住，在账单来之前就告警或拦截。这次测的是第一件和第三件。
-
-测试回答六个问题：
-
-1. Foundry 门户的 Cost 页能不能按项目、agent、模型看花费，总数是不是账单？
-2. Ignite 场次 THR979 的估算方法（token 指标乘零售价）算得出账单吗？
-3. 预算用完后，cost control 会不会拦它管的请求？用量会超出预算多少？调用方收到什么？
-4. 告警能不能收到，收到几条，里面有什么？
-5. 新建 cost control、调高预算、每日重置，各要多久生效？
-6. 预算用完并开始拦截之后，Foundry 门户的 cost control 列表能不能反映实际用量和拦截状态？
-
-测试在 2026 年 11 月 28 日、29 日进行，四轮用的是同一个 cost control。答案在[实现效果](#实现效果)；测试环境、方法、每一轮的明细和没测到的内容在 [`docs/RESULTS_CN.md`](docs/RESULTS_CN.md)；想在自己的订阅里重做，按[操作步骤](#操作步骤)走。
+[cost control](https://learn.microsoft.com/en-us/azure/foundry/concepts/cost-controls) 是给 Foundry 资源或项目设的金额或 token 预算：用量到一个阈值就发告警，到另一个阈值就拦截请求，调用方会收到 HTTP 429。Foundry 的成本管理一共三件事：看得见花费、把它降下来、用预算把它管住，在账单来之前就告警或拦截。这次测的是第一件和第三件。
 
 <img src="images/official_BRK247_slide48.png" width="900" alt="微软幻灯片，标题 See it. Fix it. Keep it in bounds.，三栏。See it：按 agent、项目、运行看成本。Fix it：Model、Traffic、Offer shape、Scale。Keep it in bounds：在账单到来之前就告警或拦截的预算。">
 
-来源：Ignite 2026 场次 BRK247“Token economics: Get more from your production AI budget”的第 48 页（[场次页面](https://ignite.microsoft.com/en-US/sessions/BRK247)，[录像](https://medius.microsoft.com/Embed/video-nc/67297ad2-a05f-44b5-96dd-3c742107e1e0) 45:35），取录像一帧里的幻灯片区域，其余不改。本测试覆盖“See it”（Cost 页与账单）和“Keep it in bounds”（cost control），“Fix it”不在范围内。
+来源：Ignite 2026 场次 BRK247“Token economics: Get more from your production AI budget”的第 48 页（[场次页面](https://ignite.microsoft.com/en-US/sessions/BRK247)，[录像](https://medius.microsoft.com/Embed/video-nc/67297ad2-a05f-44b5-96dd-3c742107e1e0) 45:35），取录像一帧里的幻灯片区域，外面加了一圈细灰框。本测试覆盖“See it”（Cost 页与账单）和“Keep it in bounds”（cost control），“Fix it”不在范围内。
+
+测试在 2026 年 11 月 28 日、29 日进行，四轮用的是同一个 cost control。六个问题和答案在[实现效果](#实现效果)开头的表里；测试环境、方法、每一轮的明细和没测到的内容在 [`docs/RESULTS_CN.md`](docs/RESULTS_CN.md)；想在自己的订阅里重做，按[操作步骤](#操作步骤)走。
+
+开始之前要知道四点：
+
+1. **cost control 是公共预览版。** Microsoft Learn 的 [Create and manage cost controls](https://learn.microsoft.com/en-us/azure/foundry/how-to/create-cost-controls) 页面带预览声明，行为可能会变。
+2. **一个资源、一个模型、一次一个请求。** 所有请求都发给瑞典中部的同一个 `gpt-4.1-mini` Global Standard 部署，上一个回答回来后才发下一个。测的是 Foundry 资源上带部署筛选的金额预算；token 预算、项目级 cost control、按 agent 分预算、agent、流式和并发请求都没测。并发时，拦截之前可能有更多请求越线，具体多少没测。
+3. **时间都是上限。** “48 秒内生效”指改完 48 秒后发出的第一个请求已经看到新预算，实际生效可能更早。
+4. **按零售价计。** 这个订阅按零售价付费。cost control 用订阅协议价的快照给用量定价（Learn）；有折扣时，cost control 记的金额和账单可能不一致。四轮的模型用量按 cost control 自己的计数，11 月 28 日为 0.0621392 美元，11 月 29 日为 0.0710948 美元。
 
 <img src="images/test-topology-zh.png" width="900" alt="测试拓扑图。左框：经公网访问的 Windows 11 测试 PC，Python 脚本用 Azure CLI 令牌；客户端记录每个请求的 HTTP 状态码、token 数和 cost control 的响应头，再读出队列里的告警事件；第二天读账单和 token 指标；证据从 results/rows 经 build_results.py 汇总成 results/summary.json。右框：我们在瑞典中部的 Azure 订阅：Foundry 资源上的 cost control 在每个请求之前检查（Spending，每天 0.05 美元，后改为 0.06、0.07，筛选部署 finops-cc-test，80% 告警，100% 拦截），受管部署 finops-cc-test 与不受管部署 gpt-4.1-mini，以及门户自动建的两个连接；CloudEvents 架构的 Event Grid 主题用托管标识把 costControl.alert 事件投递到 Service Bus 队列，该命名空间的本地认证被策略关掉；Application Insights 记录用量数据；第二天读 Cost Management 账单和 Azure Monitor 指标。">
 
 图中可以看到：每个请求和每条告警走到哪里，我们在哪里读数。cost control 挂在 Foundry 资源上，只管一个部署 `finops-cc-test`；发往第二个部署 `gpt-4.1-mini` 的请求作为对照。这是本仓库的原创解释图。
 
-开始之前要知道四点：
-
-- **cost control 是公共预览版。** Microsoft Learn 的 [Create and manage cost controls](https://learn.microsoft.com/en-us/azure/foundry/how-to/create-cost-controls) 页面带预览声明，行为可能会变。
-- **一个资源、一个模型、一次一个请求。** 所有请求都发给瑞典中部的同一个 `gpt-4.1-mini` Global Standard 部署，上一个回答回来后才发下一个。测的是 Foundry 资源上带部署筛选的金额预算；token 预算、项目级 cost control、按 agent 分预算、agent、流式和并发请求都没测。并发时，拦截之前可能有更多请求越线，具体多少没测。
-- **时间都是上限。** “48 秒内生效”指改完 48 秒后发出的第一个请求已经看到新预算，实际生效可能更早。
-- **按零售价计。** 这个订阅按零售价付费。cost control 用订阅协议价的快照给用量定价（Learn）；有折扣时，cost control 记的金额和账单可能不一致。四轮的模型用量按 cost control 自己的计数，11 月 28 日为 0.0621392 美元，11 月 29 日为 0.0710948 美元。
-
 ## 实现效果
 
-六个结果：
+六个问题和答案：
 
-1. [Cost 页能按项目、agent、模型看花费，总数就是账单](#结果-1cost-页能按项目agent模型看花费总数就是账单)：页面上近 7 天 2.69 美元，Azure Cost Management 里是 2.694 美元。
-2. [用量乘零售价，在提示词命中缓存时会高于账单](#结果-2用量乘零售价在提示词命中缓存时会高于账单)：THR979 的估算对两个部署分别高出账单 43.8% 和 19.5%，对没有缓存命中的部署与账单相等。
-3. [cost control 四轮都在预算处拦截](#结果-3cost-control-四轮都在预算处拦截)：HTTP 429，带 `x-ms-budget-cause: budget_exceeded`；最终用量超出预算 1.07% 到 3.57%。
-4. [越过阈值的每个请求都有告警；投递失败的晚到 71 分钟](#结果-4越过阈值的每个请求都有告警投递失败的晚到-71-分钟)：共 38 条，越过 80% 后每个放行的请求一条；投递要用主题的托管标识。
-5. [改预算一分钟内生效，预算在 UTC 零点重置](#结果-5改预算一分钟内生效预算在-utc-零点重置)：门户修改后 48 秒、REST API 修改后 28 秒。
-6. [门户在拦截期间仍显示 On track](#结果-6门户在拦截期间仍显示-on-track)：拦截 43.4 分钟后重新加载的页面上，用量仍约为 0%。
+| 序号 | 问题 | 答案 | 测试日期和完整数据 |
+|---|---|---|---|
+| 1 | Foundry 门户的 Cost 页能不能按项目、agent、模型看花费，总数是不是账单？ | [能，总数就是账单](#结果-1cost-页能按项目agent模型看花费总数就是账单)：页面上近 7 天约 2.69 美元，Azure Cost Management 里是 2.694 美元 | 2026 年 11 月 28 日：[账单与 THR979 的估算](docs/RESULTS_CN.md#账单与-thr979-的估算) |
+| 2 | Ignite 场次 THR979 的估算方法（token 指标乘零售价）算得出账单吗？ | [没有缓存命中时算得出，有缓存命中时偏高](#结果-2用量乘零售价在提示词命中缓存时会高于账单)：两个有缓存命中的部署分别高出账单 43.8% 和 19.5%，没有缓存命中的部署与账单相等 | 11 月 29 日，查 24 日和 28 日的用量：[账单与 THR979 的估算](docs/RESULTS_CN.md#账单与-thr979-的估算) |
+| 3 | 预算用完后，cost control 会不会拦它管的请求？用量会超出预算多少？调用方收到什么？ | [四轮都拦了](#结果-3cost-control-四轮都在预算处拦截)：最终用量超出预算 1.07% 到 3.57%；调用方收到 HTTP 429，带 `x-ms-budget-cause: budget_exceeded` | 11 月 28 日、29 日：[每一轮](docs/RESULTS_CN.md#每一轮) |
+| 4 | 告警能不能收到，收到几条，里面有什么？ | [能收到，共 38 条](#结果-4越过阈值的每个请求都有告警投递失败的晚到-71-分钟)：越过 80% 后每个放行的请求一条，带已用金额、预算、剩余金额、模型和部署名；投递要用主题的托管标识，第 1 轮投递失败的晚到 71 分钟 | 同上：[告警事件](docs/RESULTS_CN.md#告警事件) |
+| 5 | 新建 cost control、调高预算、每日重置，各要多久生效？ | [调高预算一分钟内生效](#结果-5改预算一分钟内生效预算在-utc-零点重置)：门户修改后 48 秒、REST API 修改后 28 秒；新建后 2 分 45 秒发的第一个请求已经受管；每日预算在 UTC 零点重置 | 同上：[每一轮](docs/RESULTS_CN.md#每一轮) |
+| 6 | 预算用完并开始拦截之后，Foundry 门户的 cost control 列表能不能反映实际用量和拦截状态？ | [没有反映](#结果-6门户在拦截期间仍显示-on-track)：拦截 43.4 分钟后重新加载，列表仍显示 On track、用量约为 0% | 同上：[门户显示了什么](docs/RESULTS_CN.md#门户显示了什么) |
 
 数据来源：2026 年 11 月 28 日和 29 日在瑞典中部一个 Foundry 资源上的实测，由 `scripts/` 下的 Python 标准库脚本从 [`results/rows/`](results/rows/) 中的原始记录汇总到 [`results/summary.json`](results/summary.json)。测试环境、方法、每一轮、每条告警事件和账单查询见 [`docs/RESULTS_CN.md`](docs/RESULTS_CN.md)；每个脚本的作用以及 `tests/` 下的离线测试检查什么见 [`docs/TESTING_CN.md`](docs/TESTING_CN.md)；`images/` 中图片的出处与许可见 [`images/SOURCES.json`](images/SOURCES.json) 和 [`NOTICE.md`](NOTICE.md)。
 
@@ -72,13 +65,15 @@ cost control 是给 Foundry 资源或项目设的金额或 token 预算：用量
 
 <img src="images/official_learn_cost-finops-overview.png" width="760" alt="Microsoft Learn 插图：Foundry 中的成本管理。面向工程：Foundry 门户的 Cost、Fleet、Operations、Cost control。面向财务：Azure Cost Management 的 Cost analysis、Chargeback、Budgets、Exports。FinOps 循环：Plan、Track、Control、Optimize。Foundry 给模型费用打上 project、name、deployment 标签。">
 
-微软画的分工：Microsoft Learn 页面 [Plan and manage costs for Microsoft Foundry](https://learn.microsoft.com/en-us/azure/foundry/concepts/manage-costs) 的插图，原样展示。Cost 页和 cost control 属于工程一侧；Azure Cost Management 里的预算只告警、不拦截。
+来源：Microsoft Learn 页面 [Plan and manage costs for Microsoft Foundry](https://learn.microsoft.com/en-us/azure/foundry/concepts/manage-costs) 的插图，原样展示。Cost 页和 cost control 属于工程一侧；Azure Cost Management 里的预算只告警、不拦截。
 
 ### 结果 2：用量乘零售价，在提示词命中缓存时会高于账单
 
 <img src="images/official_THR979_page21.png" width="760" alt="THR979 演示文稿第 21 页，The Token Cost Formula：输入 token 减缓存 token、加缓存 token、加输出 token、加工具用量，各乘每百万 token 的单价，得到 token 成本。">
 
-方法出处：Ignite 2026 场次 THR979“Follow the Tokens: Finding the Real Cost of Your Foundry AI Models”演示文稿第 21 页，取自其[公开仓库](https://github.com/microsoft/ignite26-THR979-follow-the-tokens-finding-the-real-cost-of-your-foundry-ai-models)提交 `039a26448b`（CC BY-SA 4.0），原样展示。公式把缓存 token 单独计价；但该场次的样例代码（`src/dotnet/Program.cs`）只从 Azure Monitor 读 `InputTokens` 和 `OutputTokens` 两个指标，而 11 月 24 日我们资源上所有 OpenAI 部署的 `cacheReadInputTokens` 指标都是 0，所以估算把每个输入 token 都按未缓存的单价算。
+来源：Ignite 2026 场次 THR979“Follow the Tokens: Finding the Real Cost of Your Foundry AI Models”演示文稿第 21 页，取自其[公开仓库](https://github.com/microsoft/ignite26-THR979-follow-the-tokens-finding-the-real-cost-of-your-foundry-ai-models)提交 `039a26448b`（CC BY-SA 4.0），原样展示。
+
+公式把缓存 token 单独计价；但该场次的样例代码（`src/dotnet/Program.cs`）只从 Azure Monitor 读 `InputTokens` 和 `OutputTokens` 两个指标，而 11 月 24 日我们资源上所有 OpenAI 部署的 `cacheReadInputTokens` 指标都是 0，所以估算把每个输入 token 都按未缓存的单价算。
 
 | 部署，UTC 日期 | 请求数 | 输入 token（指标） | 其中缓存（账单） | 输出 token | THR979 估算 | 账单 | 估算高出账单 |
 |---|---|---|---|---|---|---|---|
@@ -191,7 +186,11 @@ retry-after: 30
 
 <img src="images/ui_list_reload.png" width="900" alt="Foundry 门户 cost control 列表，11 月 29 日拦截 43 分钟后重新加载：finops-ui-usd-1128，每天 0.07 美元，Closest to limit（估算）约 0%，不到 0.07 美元中的 0.01 美元，状态 On track；finops-test-block，每天 3,000 token，Not tracking。灰框遮住了资源名。">
 
-11 月 29 日 UTC 05:55:13 重新加载的 cost control 列表，距第 3b 轮被拦 43.4 分钟：**Closest to limit (estimated)** 为 `~0% · <$0.01 of $0.07`，状态 **On track**，页面汇总行写着“Usage and state loaded for 2 cost controls: 0 limit reached, 0 near threshold, 0 scheduled, 1 expired, 0 usage unknown.”（2 个 cost control 的用量和状态已加载：0 个达到上限……）。42 秒后发给受管部署的一个请求，返回 HTTP 429 和 `budget_exceeded`。11 月 28 日第 1 轮被拦 4.7 分钟后，列表显示 `~0% · <$0.01 of $0.05`，这个页面自 UTC 15:40:28 起没有重新加载过；4.8 分钟时重新打开的详情窗格显示“No usage yet this day”（今天还没有用量）（[截图](images/ui_list_after_block.png)）。Learn 说详情窗格里的用量大约要 15 分钟才反映最新请求；这里过了 43.4 分钟仍没有。拦截并不依赖这个数字：看响应头或告警事件，它们当时就有用量。
+11 月 29 日 UTC 05:55:13 重新加载的 cost control 列表，距第 3b 轮被拦 43.4 分钟：**Closest to limit (estimated)** 为 `~0% · <$0.01 of $0.07`，状态 **On track**，页面汇总行说已加载 2 个 cost control 的用量和状态：“0 limit reached, 0 near threshold, 0 scheduled, 1 expired, 0 usage unknown.”（0 个达到上限，0 个接近阈值……）。42 秒后发给受管部署的一个请求，返回 HTTP 429 和 `budget_exceeded`。
+
+11 月 28 日第 1 轮被拦 4.7 分钟后，列表显示 `~0% · <$0.01 of $0.05`，这个页面自 UTC 15:40:28 起没有重新加载过；4.8 分钟时重新打开的详情窗格显示“No usage yet this day”（今天还没有用量）（[截图](images/ui_list_after_block.png)）。Learn 说详情窗格里的用量大约要 15 分钟才反映最新请求；这里过了 43.4 分钟仍没有。
+
+拦截并不依赖这个数字：看响应头或告警事件，它们当时就有用量。
 
 门户还有一处：第一次 **Create** 失败，提示“Couldn't configure Application Insights. Request failed with status code 504”（[截图](images/ui_create_504.png)），但 Application Insights 连接其实已经建好；43 秒后第二次 **Create** 保存成功。
 
@@ -217,7 +216,13 @@ retry-after: 30
 | 把记录汇总成数字（第 8 步） | 测试 PC，不调用 Azure | 未记录 | 不产生 Azure 费用 |
 | 删除这些步骤创建的东西（第 9 步） | Azure Resource Manager | 列出模式：未记录；删除模式没有运行 | 不产生模型用量 |
 
-数据来源：每一轮的耗时从第一个请求的发出时间算到最后一个回答，“被拦”算到被拦请求的发出时间，都取自 [`results/rows/requests.jsonl`](results/rows/requests.jsonl)。A 阶段的探测请求算在内；D 阶段读队列不算在内，它在最后一个回答之后开始，队列连续 60 秒为空才结束。第 3 步的耗时取自 [`results/rows/setup_check.json`](results/rows/setup_check.json)，门户的时间取自 [`results/rows/cost_control.json`](results/rows/cost_control.json) 和 [`results/rows/portal_observations.json`](results/rows/portal_observations.json)，离线测试的耗时是 2026 年 12 月 8 日运行 3 次 `python -m unittest discover -s tests` 实测的。每一轮的费用取自 [`results/summary.json`](results/summary.json) 里的 `est_model_spend_usd`（0.050558、0.011607、0.060797、0.010329 美元），表中按美分取整。它把每个请求的输入和输出 token 乘以瑞典中部 `gpt-4.1-mini` Global Standard 的零售价再相加：每 1,000 个输入 token 0.0004 美元，每 1,000 个输出 token 0.0016 美元（[`results/rows/usage_vs_bill.json`](results/rows/usage_vs_bill.json)），这个订阅付的就是零售价。四轮合计 0.13 美元。受管部署 11 月 28 日（第 1、2 轮那天）的账单是 0.0621392 美元（[结果 2](#结果-2用量乘零售价在提示词命中缓存时会高于账单)）。不包括：告警链路和用量存储的费用（Event Grid 和 Service Bus 的操作次数、Log Analytics 的数据写入），这部分没有从账单里读；也不包括步骤之间的间隔。
+数据来源：
+
+- **耗时。** 每一轮从第一个请求的发出时间算到最后一个回答，“被拦”算到被拦请求的发出时间，都取自 [`results/rows/requests.jsonl`](results/rows/requests.jsonl)。A 阶段的探测请求算在内；D 阶段读队列不算在内，它在最后一个回答之后开始，队列连续 60 秒为空才结束。
+- **其他步骤的时间。** 第 3 步的耗时取自 [`results/rows/setup_check.json`](results/rows/setup_check.json)，门户的时间取自 [`results/rows/cost_control.json`](results/rows/cost_control.json) 和 [`results/rows/portal_observations.json`](results/rows/portal_observations.json)，离线测试的耗时是 2026 年 12 月 8 日运行 3 次 `python -m unittest discover -s tests` 实测的。
+- **费用。** 每一轮的费用取自 [`results/summary.json`](results/summary.json) 里的 `est_model_spend_usd`（0.050558、0.011607、0.060797、0.010329 美元），表中按美分取整。它把每个请求的输入和输出 token 乘以瑞典中部 `gpt-4.1-mini` Global Standard 的零售价再相加：每 1,000 个输入 token 0.0004 美元，每 1,000 个输出 token 0.0016 美元（[`results/rows/usage_vs_bill.json`](results/rows/usage_vs_bill.json)），这个订阅付的就是零售价。四轮合计 0.13 美元。
+- **和账单比。** 受管部署 11 月 28 日（第 1、2 轮那天）的账单是 0.0621392 美元（[结果 2](#结果-2用量乘零售价在提示词命中缓存时会高于账单)）。
+- **不包括。** 告警链路和用量存储的费用（Event Grid 和 Service Bus 的操作次数、Log Analytics 的数据写入）没有从账单里读；步骤之间的间隔也不算在内。
 
 ## 操作步骤
 
