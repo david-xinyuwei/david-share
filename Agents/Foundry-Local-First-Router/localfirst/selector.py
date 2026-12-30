@@ -1,9 +1,10 @@
 """d3.1-nano reads a question on this computer and says how likely the on-device model is to get it wrong."""
 from __future__ import annotations
 
+import contextlib
+import io
 import os
 import sys
-import warnings
 from pathlib import Path
 
 ON_DEVICE, CLOUD = "on_device", "cloud"
@@ -45,9 +46,6 @@ class D3Selector:
         # Without these the library prints a progress bar and notes about missing GPU kernels in the middle of the first answer.
         os.environ.setdefault("TRANSFORMERS_VERBOSITY", "error")
         os.environ.setdefault("HF_HUB_DISABLE_PROGRESS_BARS", "1")
-        # The same for the INT4 package. tqdm reads its variable only when it is imported, and importing torch imports it.
-        os.environ.setdefault("TQDM_DISABLE", "1")
-        os.environ.setdefault("TRITON_DEFAULT_FP_FUSION", "1")
         import torch
 
         if threads:
@@ -61,10 +59,10 @@ class D3Selector:
             sys.path.insert(0, str(path))
             from d3q.load import load_d3
 
-            with warnings.catch_warnings():
-                warnings.filterwarnings("ignore", message=".*quantization_config.*")
+            # This package draws two progress bars and prints notes that need no action. A failure still arrives as an exception.
+            with contextlib.redirect_stderr(io.StringIO()):
                 self._model = load_d3(str(path), device="cuda:0")
-            self.p_cloud("warm-up")  # the first reading compiles the GPU kernels, which takes a few seconds
+                self.p_cloud("warm-up")  # the first reading compiles the GPU kernels, which takes a few seconds
             return
         from transformers import AutoModel
 
