@@ -10,7 +10,7 @@
 
 ## 目的
 
-Microsoft Foundry 的 model router 为每个提示词从一个模型池里选一个模型，返回所选模型的回答。Ignite 2026 上它多了几种调用方式（Microsoft Learn，[What's new in model router](https://learn.microsoft.com/en-us/azure/foundry/foundry-models/whats-new-model-router)）：原生支持 Responses API；以及预览版的 Auto（`"model": "auto"`，不用部署）、给 Claude 模型用的 Messages API、按单个请求设置的路由控制项、Responses API 的会话亲和、路由请求优先交给你自己的部署，还有 Azure AI Gateway 里的自动选模型。团队要在应用里调用 model router，得先弄清楚这些功能的实际表现：
+我们测的是 Microsoft Foundry 的 model router。它为每个提示词从一个模型池里选一个模型，返回所选模型的回答，Ignite 2026 上又多了几种调用方式（Microsoft Learn，[What's new in model router](https://learn.microsoft.com/en-us/azure/foundry/foundry-models/whats-new-model-router)）：原生支持 Responses API；以及预览版的 Auto（`"model": "auto"`，不用部署）、给 Claude 模型用的 Messages API、按单个请求设置的路由控制项、Responses API 的会话亲和、路由请求优先交给你自己的部署，还有 Azure AI Gateway 里的自动选模型。团队要在应用里调用 model router，得先弄清楚这些功能的实际表现：
 
 1. model router 能不能处理多轮、带工具的 Responses API 请求，以及 Chat Completions？什么都不部署时，Auto 会怎么做？（[结果 1](#结果-1直接调用-model-router多轮和工具都能用auto-不需要部署)）
 2. 如果你的资源里有 router 所选模型的部署，路由请求会不会交给这个部署？（[结果 2](#结果-211-月-30-日路由请求转到了我们自己的部署上12-月-3-日没有)）
@@ -21,7 +21,7 @@ Microsoft Foundry 的 model router 为每个提示词从一个模型池里选一
 
 <img src="images/official_blog_model-router-whats-new.png" width="900" alt="微软配图，标题为 What's new in model router，分三行。Start and build：Auto（Preview），把 model 设为 auto，无需部署；Responses and Messages APIs（Preview），Responses API 和给 Claude 模型用的 Messages API；Agents and coding tools。Route and steer：来自 OpenAI、Anthropic、Microsoft AI、xAI、DeepSeek 等的新模型；Per-request controls（Preview）；Session affinity（Preview）。Evaluate and extend：Your deployments first（Preview），先用 PTU，再用按量付费部署；Evaluate and monitor；AI Gateway（Preview），为网关的模型别名自动选模型。">
 
-微软的表述：Microsoft Foundry 博客文章《Model router in Foundry Models》（2026 年 11 月 18 日，[文章](https://techcommunity.microsoft.com/t5/microsoft-foundry-blog/model-router-in-foundry-models-start-in-one-line-route/ba-p/4573543)）的第一张图，原样展示。本测试覆盖了 Auto、Responses 和 Messages API、一项按请求的控制、会话亲和、优先用自己的部署，以及通过配套仓库覆盖的 AI Gateway；没有覆盖 agent 与编程工具、逐个新模型，以及评估与监控。
+来源：Microsoft Foundry 博客文章《Model router in Foundry Models》（2026 年 11 月 18 日，[文章](https://techcommunity.microsoft.com/t5/microsoft-foundry-blog/model-router-in-foundry-models-start-in-one-line-route/ba-p/4573543)）的第一张图，原样展示。本测试覆盖了 Auto、Responses 和 Messages API、一项按请求的控制、会话亲和、优先用自己的部署，以及通过配套仓库覆盖的 AI Gateway；没有覆盖 agent 与编程工具、逐个新模型，以及评估与监控。
 
 <img src="images/test-setup-zh.png" width="900" alt="测试环境示意图。左框是一台经互联网连接的 Windows 11 测试电脑：PowerShell 7 运行阶段脚本，使用 Azure CLI；每个请求带 Microsoft Entra 令牌和 Foundry-Features 请求头；客户端记录 HTTP 状态、秒数、回答的模型和路由详情，并读取 Azure Monitor 按部署统计的请求数。右框是我们的订阅，瑞典中部的一个资源组：关闭本地密钥的 Foundry 资源，里面有 model router 部署 router-practice（model-router 2025-11-18，Balanced，路由子集 gpt-5.4-mini、gpt-6-sol 和 gpt-5.4-nano，容量 10），以及部署 gpt-5.4-mini、gpt-6-sol 和 gpt-5.4-nano；Azure Monitor；Microsoft Entra ID。下方是微软运营的 model router：给模型排序，资源里没有所选模型的部署时由 router 管理的容量提供服务；以及位于 East US 2 的第二个订阅，带 13 个 Claude 部署，只用于 Messages API 测试。">
 
@@ -127,7 +127,7 @@ HTTP 200  6.72 s  model: gpt-6-luna
 
 <img src="images/official_learn_model-router-request-flow.png" width="900" alt="Microsoft Learn 的示意图，说明 model router 如何路由一个请求。请求里的 model 是 model-router。第 1 步，找出符合条件的模型：模型池或子集、区域，以及请求需要的工具、JSON schema 或图片。第 2 步，按路由模式 Balanced、Quality 或 Cost 为提示词排序。第 3 步，在本资源里为排第一的模型选择容量：先用你的 PTU 部署；没有，或遇到可重试的错误时，用你的按量付费部署；再不行用 router 管理的容量；仍然失败就换排名下一位的模型。响应里写明回答的模型。">
 
-微软的描述：Microsoft Learn 页面 [How model router works in Microsoft Foundry](https://learn.microsoft.com/en-us/azure/foundry/openai/concepts/model-router-how-it-works) 的配图，原样展示。本结果测的就是第 3 步“选择容量”：我们的 `gpt-5.4-nano` 是按量付费（Global Standard）部署，在这个顺序里排第二，排在 router 管理的容量前面。
+来源：Microsoft Learn 页面 [How model router works in Microsoft Foundry](https://learn.microsoft.com/en-us/azure/foundry/openai/concepts/model-router-how-it-works) 的配图，原样展示。本结果测的就是第 3 步“选择容量”：我们的 `gpt-5.4-nano` 是按量付费（Global Standard）部署，在这个顺序里排第二，排在 router 管理的容量前面。
 
 ### 结果 3：Messages API 能路由 Claude 模型
 
@@ -177,7 +177,7 @@ HTTP 200  1.14 s  model: claude-opus-5-5  usage in/out: 26/5
 
 <img src="images/official_learn_model-router-ai-gateway.png" width="900" alt="Microsoft Learn 中 AI Gateway 自动选模型的示意图：应用调用一个模型别名；网关执行它的控制策略；model router 给别名下的模型排序；优先顺序和权重选出一个后端；由这个后端回答请求。">
 
-微软的描述：Microsoft Learn 页面 [Use model router with AI Gateway](https://learn.microsoft.com/en-us/azure/foundry/openai/how-to/model-router-ai-gateway) 的配图，原样展示。model router 负责给模型排序；真正回答请求的是你自己的后端，按它自己的价格计费。
+来源：Microsoft Learn 页面 [Use model router with AI Gateway](https://learn.microsoft.com/en-us/azure/foundry/openai/how-to/model-router-ai-gateway) 的配图，原样展示。model router 负责给模型排序；真正回答请求的是你自己的后端，按它自己的价格计费。
 
 <img src="images/ui_trace_hard_prompt.png" width="900" alt="AI Gateway 门户中发给别名 auto 的一个请求的 trace：POST /default/models/*，inbound 37 ms，其中 routing selection 33 ms、model-router.rank 31 ms；随后 backend 5.71 s，其中 chat gpt-6-sol 5.70 s、HTTP POST /openai/v1/chat/completions 5.70 s。">
 

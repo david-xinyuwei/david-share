@@ -10,7 +10,7 @@
 
 ## 目的
 
-微软在 Ignite 2026 上宣布 Azure AI Gateway 正式发布（GA）。它是一个由 Azure 托管的网关，放在 AI 模型和 MCP 工具前面，负责身份与访问、预算与配额、路由与故障转移、策略、MCP 联合（federation）、内容防护、用量统计和私有网络（BRK425 场次）。网关里按提示词自动选模型的功能目前是预览版，由 Microsoft Foundry 的 model router 提供。团队要把模型和工具流量放到网关后面，得先弄清楚这些功能哪些现在能用、在边界情况下表现如何：
+我们测的是 Azure AI Gateway。它是一个由 Azure 托管的网关，放在 AI 模型和 MCP 工具前面，负责身份与访问、预算与配额、路由与故障转移、策略、MCP 联合（federation）、内容防护、用量统计和私有网络，在 Ignite 2026 上正式发布（GA，BRK425 场次）。网关里按提示词自动选模型的功能目前是预览版，由 Microsoft Foundry 的 model router 提供。团队要把模型和工具流量放到网关后面，得先弄清楚这些功能哪些现在能用、在边界情况下表现如何：
 
 1. 网关能不能放在关闭了密钥的 Foundry 部署前面，同时让调用方继续使用 OpenAI API？（[结果 1](#结果-1网关在-foundry-前面提供-openai-api没有密钥的调用被拒绝)）
 2. 别名（alias）能不能按配置的权重和优先级分流？（[结果 2](#结果-2别名按-80-和-20-的权重把-40-个请求分成-32-和-8)）
@@ -27,7 +27,7 @@
 
 <img src="images/official_BRK425_slide08_ga.png" width="900" alt="微软幻灯片，标题为 Azure AI Gateway is now generally available：一个托管网关统一管理模型、工具和 agent，能力包括 Identity and access、Budgets and quotas、Routing and failover、Policies and expressions、MCP federation、Content guardrails、Usage and cost tracking、Private networking。">
 
-微软的表述：Ignite 2026 场次 BRK425《Secure and manage AI workloads at enterprise scale with AI Gateway》公开幻灯片的第 8 页（[场次页面](https://ignite.microsoft.com/en-US/sessions/BRK425)、[幻灯片](https://medius.microsoft.com/video/asset/PPT/6dbddd61-a1db-476e-9922-811719e837aa)），原样展示。这页上的能力，除了私有网络，本测试都覆盖到了。
+来源：Ignite 2026 场次 BRK425《Secure and manage AI workloads at enterprise scale with AI Gateway》公开幻灯片的第 8 页（[场次页面](https://ignite.microsoft.com/en-US/sessions/BRK425)、[幻灯片](https://medius.microsoft.com/video/asset/PPT/6dbddd61-a1db-476e-9922-811719e837aa)），原样展示。这页上的能力，除了私有网络，本测试都覆盖到了。
 
 <img src="images/test-setup-zh.png" width="900" alt="测试环境示意图。左框是一台经互联网连接的 Windows 11 测试电脑：PowerShell 7 运行阶段脚本 s01 到 s11，使用 Azure CLI 和 aigateway 扩展，凭网关密钥或 Microsoft Entra 令牌调用；客户端记录 HTTP 状态、秒数、回答的模型、router 响应头和 Retry-After，并读取 Azure Monitor 的请求数和网关 span。右框是我们的订阅，瑞典中部的一个资源组：Standard 层 Azure AI Gateway，带别名 chat、auto、chat-failover、chat-safe，模型策略，MCP 服务器 learn 和 OpenTelemetry 导出器；关闭本地密钥的 Foundry 资源，带部署 gpt-5.4-mini、gpt-6-sol 和 gpt-5.4-mini-tiny；应用团队的 Foundry 资源和项目 app-team；Application Insights 和 Log Analytics；Microsoft Entra ID。框外是公开的 Microsoft Learn MCP 服务器。">
 
@@ -108,7 +108,7 @@ PS> az aigateway model-alias update -g <resource-group> --gateway-name <gateway>
 
 <img src="images/official_BRK425_slide16_routing.png" width="760" alt="微软幻灯片，标题为 Model routing capabilities，列出 Aliases、Model selection（预览版，由 Microsoft Foundry model router 驱动）、Priority and weights、Session affinity、Conditional inclusion 和 Failover。">
 
-微软的表述：BRK425 幻灯片第 16 页，原样展示。结果 2、3 和 5 测了别名、模型选择、优先级与权重、故障转移；会话亲和（session affinity）和条件纳入（conditional inclusion）在网关里都没有测。
+来源：BRK425 幻灯片第 16 页，原样展示。结果 2、3 和 5 测了别名、模型选择、优先级与权重、故障转移；会话亲和（session affinity）和条件纳入（conditional inclusion）在网关里都没有测。
 
 ### 结果 3：网关的模型选择把所有难题都交给了较大的模型
 
@@ -149,7 +149,7 @@ Sending 10 prompts with "model": "auto" and the alias's objective
 
 <img src="images/official_learn_model-router-ai-gateway.png" width="900" alt="Microsoft Learn 中 AI Gateway 自动选模型的示意图：应用调用一个模型别名；网关执行它的控制策略；model router 给别名下的模型排序；优先顺序和权重选出一个后端；由这个后端回答请求。">
 
-微软的描述：Microsoft Learn 页面 [Use model router with AI Gateway](https://learn.microsoft.com/en-us/azure/foundry/openai/how-to/model-router-ai-gateway) 的配图，原样展示。model router 负责给模型排序；真正回答请求的是你自己的后端，按它自己的价格计费。
+来源：Microsoft Learn 页面 [Use model router with AI Gateway](https://learn.microsoft.com/en-us/azure/foundry/openai/how-to/model-router-ai-gateway) 的配图，原样展示。model router 负责给模型排序；真正回答请求的是你自己的后端，按它自己的价格计费。
 
 <img src="images/ui_trace_hard_prompt.png" width="900" alt="AI Gateway 门户中发给别名 auto 的一个请求的 trace：POST /default/models/*，inbound 37 ms，其中 routing selection 33 ms、model-router.rank 31 ms；随后 backend 5.71 s，其中 chat gpt-6-sol 5.70 s、HTTP POST /openai/v1/chat/completions 5.70 s。">
 
@@ -224,7 +224,7 @@ One more with app-dev: HTTP 403  {"statusCode":403,"message":"LLM cost quota is 
 
 <img src="images/official_BRK425_slide19_policies.png" width="760" alt="微软幻灯片，标题为 Policies: Consumption, safety, and custom governance。Consumption：Cost limit、Token limit、Request rate limit；Security and safety：IP filter、Content safety、Tool threat protection；Custom governance：Agent hooks。">
 
-微软的表述：BRK425 幻灯片第 19 页，原样展示。本测试覆盖了费用限额、token 限额（本结果）、请求速率限额（结果 7）和内容安全（结果 6）；IP 过滤、工具威胁防护和 agent hooks 没有测。
+来源：BRK425 幻灯片第 19 页，原样展示。本测试覆盖了费用限额、token 限额（本结果）、请求速率限额（结果 7）和内容安全（结果 6）；IP 过滤、工具威胁防护和 agent hooks 没有测。
 
 ### 结果 5：故障转移规则把 6 个失败的调用变成 0 个
 
@@ -331,7 +331,7 @@ Last response body:
 
 <img src="images/official_BRK425_slide23_mcp.png" width="760" alt="微软幻灯片，标题为 MCP: Govern agent access to enterprise tools，内容包括客户端授权、后端认证，以及工具的允许列表和屏蔽。">
 
-微软的表述：BRK425 幻灯片第 23 页，原样展示。本测试的客户端授权用的是网关密钥，后端是不需要凭据的公开服务器；后端认证没有测。
+来源：BRK425 幻灯片第 23 页，原样展示。本测试的客户端授权用的是网关密钥，后端是不需要凭据的公开服务器；后端认证没有测。
 
 ### 结果 8：在一个别名上授予 Microsoft Entra 角色，只开放这个别名
 
@@ -352,7 +352,7 @@ Last response body:
 
 <img src="images/official_BRK425_slide12_entra.png" width="760" alt="微软幻灯片，标题为 Secure AI workloads with Microsoft Entra。">
 
-微软的表述：BRK425 幻灯片第 12 页，原样展示。
+来源：BRK425 幻灯片第 12 页，原样展示。
 
 ### 结果 9：OpenTelemetry 把每次调用的模型、路由和状态写进 Log Analytics
 
@@ -395,7 +395,7 @@ Route                          Spans Status
 
 <img src="images/official_BRK425_slide29_otel.png" width="760" alt="微软幻灯片，标题为 Observe with OpenTelemetry logs, metrics, and traces。">
 
-微软的表述：BRK425 幻灯片第 29 页，原样展示。本测试读了 trace 和日志，没有查询指标。
+来源：BRK425 幻灯片第 29 页，原样展示。本测试读了 trace 和日志，没有查询指标。
 
 ### 结果 10：Foundry 项目用自己的身份调用网关别名
 

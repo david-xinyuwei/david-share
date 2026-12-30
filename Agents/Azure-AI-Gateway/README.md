@@ -10,7 +10,7 @@ Author: Xinyu Wei · [中文](README_CN.md)
 
 ## Purpose
 
-At Ignite 2026 Microsoft announced Azure AI Gateway as generally available: an Azure-managed gateway in front of AI models and MCP tools that handles identity and access, budgets and quotas, routing and failover, policies, MCP federation, content guardrails, usage tracking and private networking (session BRK425). Choosing a model for each prompt inside the gateway is a preview feature powered by Microsoft Foundry model router. A team that wants to put its model and tool traffic behind the gateway needs to know which of these work today and how they behave at the edges:
+We tested Azure AI Gateway, an Azure-managed gateway in front of AI models and MCP tools that handles identity and access, budgets and quotas, routing and failover, policies, MCP federation, content guardrails, usage tracking and private networking. It became generally available at Ignite 2026 (session BRK425). Choosing a model for each prompt inside the gateway is a preview feature powered by Microsoft Foundry model router. A team that wants to put its model and tool traffic behind the gateway needs to know which of these work today and how they behave at the edges:
 
 1. Can the gateway sit in front of Foundry deployments whose keys are turned off, with callers keeping the OpenAI API? ([result 1](#result-1-the-gateway-put-an-openai-api-in-front-of-foundry-and-refused-calls-without-a-key))
 2. Do aliases split traffic by weight and priority as configured? ([result 2](#result-2-aliases-split-40-requests-32-to-8-at-weights-80-and-20))
@@ -27,7 +27,7 @@ This test answers them with Microsoft's own material: 13 labs of [`Azure/aigatew
 
 <img src="images/official_BRK425_slide08_ga.png" width="900" alt="Microsoft slide titled Azure AI Gateway is now generally available. One managed gateway for models, tools and agents, with the capabilities Identity and access, Budgets and quotas, Routing and failover, Policies and expressions, MCP federation, Content guardrails, Usage and cost tracking, and Private networking.">
 
-How Microsoft presents it: slide 8 of the public deck of the Ignite 2026 session BRK425, "Secure and manage AI workloads at enterprise scale with AI Gateway" ([session page](https://ignite.microsoft.com/en-US/sessions/BRK425), [deck](https://medius.microsoft.com/video/asset/PPT/6dbddd61-a1db-476e-9922-811719e837aa)), unchanged. This test covers every capability on the slide except private networking.
+Source: slide 8 of the public deck of the Ignite 2026 session BRK425, "Secure and manage AI workloads at enterprise scale with AI Gateway" ([session page](https://ignite.microsoft.com/en-US/sessions/BRK425), [deck](https://medius.microsoft.com/video/asset/PPT/6dbddd61-a1db-476e-9922-811719e837aa)), unchanged. This test covers every capability on the slide except private networking.
 
 <img src="images/test-setup-en.png" width="900" alt="Test setup diagram. Left frame, a test PC with Windows 11 over the internet: the stage scripts s01 to s11 in PowerShell 7 with Azure CLI and the aigateway extension, using gateway keys or a Microsoft Entra token; the client records HTTP status, seconds, the served model, router headers and Retry-After, and reads Azure Monitor requests and gateway spans. Right frame, our subscription, one resource group in Sweden Central: Azure AI Gateway Standard with the aliases chat, auto, chat-failover and chat-safe, model policies, an MCP server learn and an OpenTelemetry exporter; a Foundry resource with local keys off and the deployments gpt-5.4-mini, gpt-6-sol and gpt-5.4-mini-tiny; an app team's Foundry resource with project app-team; Application Insights with Log Analytics; Microsoft Entra ID. Outside: the public Microsoft Learn MCP server.">
 
@@ -108,7 +108,7 @@ What to look at:
 
 <img src="images/official_BRK425_slide16_routing.png" width="760" alt="Microsoft slide titled Model routing capabilities, listing Aliases, Model selection (Preview, powered by Microsoft Foundry model router), Priority and weights, Session affinity, Conditional inclusion and Failover.">
 
-How Microsoft presents it: slide 16 of the BRK425 deck, unchanged. Results 2, 3 and 5 test aliases, model selection, priority and weights, and failover; session affinity and conditional inclusion were not tested in the gateway.
+Source: slide 16 of the BRK425 deck, unchanged. Results 2, 3 and 5 test aliases, model selection, priority and weights, and failover; session affinity and conditional inclusion were not tested in the gateway.
 
 ### Result 3: model selection in the gateway sent every hard prompt to the larger model
 
@@ -149,7 +149,7 @@ What to look at:
 
 <img src="images/official_learn_model-router-ai-gateway.png" width="900" alt="Microsoft Learn diagram of automatic model selection in AI Gateway: an app calls a model alias; the gateway applies its controls; model router ranks the alias's models; precedence and weights pick a backend; that backend serves the request.">
 
-How Microsoft describes it: the figure of the Microsoft Learn page [Use model router with AI Gateway](https://learn.microsoft.com/en-us/azure/foundry/openai/how-to/model-router-ai-gateway), unchanged. Model router ranks the models; your own backend serves the request and bills it at its own price.
+Source: the figure of the Microsoft Learn page [Use model router with AI Gateway](https://learn.microsoft.com/en-us/azure/foundry/openai/how-to/model-router-ai-gateway), unchanged. Model router ranks the models; your own backend serves the request and bills it at its own price.
 
 <img src="images/ui_trace_hard_prompt.png" width="900" alt="AI Gateway portal, trace of one request to the alias auto: POST /default/models/*, inbound 37 ms with routing selection 33 ms and model-router.rank 31 ms, then backend 5.71 s with chat gpt-6-sol 5.70 s and HTTP POST /openai/v1/chat/completions 5.70 s.">
 
@@ -224,7 +224,7 @@ What to look at:
 
 <img src="images/official_BRK425_slide19_policies.png" width="760" alt="Microsoft slide titled Policies: Consumption, safety, and custom governance. Consumption: Cost limit, Token limit, Request rate limit. Security and safety: IP filter, Content safety, Tool threat protection. Custom governance: Agent hooks.">
 
-How Microsoft presents it: slide 19 of the BRK425 deck, unchanged. This test covers the cost limit, the token limit (this result), the request rate limit (result 7) and content safety (result 6); IP filter, tool threat protection and agent hooks were not tested.
+Source: slide 19 of the BRK425 deck, unchanged. This test covers the cost limit, the token limit (this result), the request rate limit (result 7) and content safety (result 6); IP filter, tool threat protection and agent hooks were not tested.
 
 ### Result 5: a failover rule turned six failed calls into none
 
@@ -331,7 +331,7 @@ What to look at:
 
 <img src="images/official_BRK425_slide23_mcp.png" width="760" alt="Microsoft slide titled MCP: Govern agent access to enterprise tools, with client authorization, backend authentication, and tool allowlists and blocks.">
 
-How Microsoft presents it: slide 23 of the BRK425 deck, unchanged. This test used a gateway key for client authorization and a public backend without credentials; backend authentication was not tested.
+Source: slide 23 of the BRK425 deck, unchanged. This test used a gateway key for client authorization and a public backend without credentials; backend authentication was not tested.
 
 ### Result 8: a Microsoft Entra role on one alias opened that alias only
 
@@ -352,7 +352,7 @@ Seconds count from the role assignment. What to look at:
 
 <img src="images/official_BRK425_slide12_entra.png" width="760" alt="Microsoft slide titled Secure AI workloads with Microsoft Entra.">
 
-How Microsoft presents it: slide 12 of the BRK425 deck, unchanged.
+Source: slide 12 of the BRK425 deck, unchanged.
 
 ### Result 9: OpenTelemetry put each call's model, route and status in Log Analytics
 
@@ -395,7 +395,7 @@ What to look at:
 
 <img src="images/official_BRK425_slide29_otel.png" width="760" alt="Microsoft slide titled Observe with OpenTelemetry logs, metrics, and traces.">
 
-How Microsoft presents it: slide 29 of the BRK425 deck, unchanged. This test read traces and logs; metrics were not queried.
+Source: slide 29 of the BRK425 deck, unchanged. This test read traces and logs; metrics were not queried.
 
 ### Result 10: a Foundry project called a gateway alias with its own identity
 

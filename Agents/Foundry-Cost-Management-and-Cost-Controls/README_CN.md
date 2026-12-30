@@ -10,7 +10,7 @@
 
 ## 目的
 
-Ignite 2026 上，微软把 Microsoft Foundry 的成本管理讲成三件事：看得见花费、把它降下来、用预算把它管住，在账单来之前就告警或拦截。第三件事就是 cost control（成本控制，公共预览版）：给 Foundry 资源或项目设一个金额或 token 预算，到一个阈值发告警，到另一个阈值拦截请求。团队要靠这样的预算控钱，就得知道到线时到底发生什么：
+我们测的是 Microsoft Foundry 的成本管理。它分三件事：看得见花费、把它降下来、用预算把它管住，在账单来之前就告警或拦截。重点是第三件事，cost control（成本控制，公共预览版）：给 Foundry 资源或项目设一个金额或 token 预算，到一个阈值发告警，到另一个阈值拦截请求。团队要靠这样的预算控钱，就得知道到线时到底发生什么：
 
 1. Foundry 门户的 Cost 页能不能按项目、agent、模型看花费，总数是不是账单？
 2. Ignite 场次 THR979 的估算方法（token 指标乘零售价）算得出账单吗？
@@ -23,7 +23,7 @@ Ignite 2026 上，微软把 Microsoft Foundry 的成本管理讲成三件事：�
 
 <img src="images/official_BRK247_slide48.png" width="900" alt="微软幻灯片，标题 See it. Fix it. Keep it in bounds.，三栏。See it：按 agent、项目、运行看成本。Fix it：Model、Traffic、Offer shape、Scale。Keep it in bounds：在账单到来之前就告警或拦截的预算。">
 
-微软怎么讲：Ignite 2026 场次 BRK247“Token economics: Get more from your production AI budget”的第 48 页（[场次页面](https://ignite.microsoft.com/en-US/sessions/BRK247)，[录像](https://medius.microsoft.com/Embed/video-nc/67297ad2-a05f-44b5-96dd-3c742107e1e0) 45:35），取录像一帧里的幻灯片区域，其余不改。本测试覆盖“See it”（Cost 页与账单）和“Keep it in bounds”（cost control），“Fix it”不在范围内。
+来源：Ignite 2026 场次 BRK247“Token economics: Get more from your production AI budget”的第 48 页（[场次页面](https://ignite.microsoft.com/en-US/sessions/BRK247)，[录像](https://medius.microsoft.com/Embed/video-nc/67297ad2-a05f-44b5-96dd-3c742107e1e0) 45:35），取录像一帧里的幻灯片区域，其余不改。本测试覆盖“See it”（Cost 页与账单）和“Keep it in bounds”（cost control），“Fix it”不在范围内。
 
 <img src="images/test-topology-zh.png" width="900" alt="测试拓扑图。左框：经公网访问的 Windows 11 测试 PC，Python 脚本用 Azure CLI 令牌；客户端记录每个请求的 HTTP 状态码、token 数和 cost control 的响应头，再读出队列里的告警事件；第二天读账单和 token 指标；证据从 results/rows 经 build_results.py 汇总成 results/summary.json。右框：我们在瑞典中部的 Azure 订阅：Foundry 资源上的 cost control 在每个请求之前检查（Spending，每天 0.05 美元，后改为 0.06、0.07，筛选部署 finops-cc-test，80% 告警，100% 拦截），受管部署 finops-cc-test 与不受管部署 gpt-4.1-mini，以及门户自动建的两个连接；CloudEvents 架构的 Event Grid 主题用托管标识把 costControl.alert 事件投递到 Service Bus 队列，该命名空间的本地认证被策略关掉；Application Insights 记录用量数据；第二天读 Cost Management 账单和 Azure Monitor 指标。">
 
@@ -92,7 +92,7 @@ Ignite 2026 上，微软把 Microsoft Foundry 的成本管理讲成三件事：�
 
 <img src="images/official_learn_cost-control-request-flow.png" width="760" alt="Microsoft Learn 插图：cost control 的工作方式。请求进来后，Foundry 找出匹配的 cost control，逐个检查预算；有一个到了拦截阈值，就以 429 和 budget_exceeded 拒绝请求；否则请求照常运行，用量计入每个匹配的 cost control，到达告警阈值时向 Event Grid 发告警。">
 
-微软的说明：Microsoft Learn 页面 [Cost controls in Microsoft Foundry](https://learn.microsoft.com/en-us/azure/foundry/concepts/cost-controls) 的插图，原样展示。每个请求在运行之前都要对照预算检查。
+来源：Microsoft Learn 页面 [Cost controls in Microsoft Foundry](https://learn.microsoft.com/en-us/azure/foundry/concepts/cost-controls) 的插图，原样展示。每个请求在运行之前都要对照预算检查。
 
 <img src="images/ui_create_thresholds.png" width="900" alt="Foundry 门户 Create cost control 的 Threshold actions：Send alert，预算的 80%，发到 Azure Event Grid 主题 egt-finops-1128-swc，提示只支持 CloudEvents v1.0 输入架构的主题、保存时会创建共享连接；Block usage，预算的 100%。Usage data：Application Insights 资源 appi-finops-1128-swc。">
 

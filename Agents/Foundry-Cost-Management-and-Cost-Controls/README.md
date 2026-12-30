@@ -10,7 +10,7 @@ Author: Xinyu Wei · [中文](README_CN.md)
 
 ## Purpose
 
-At Ignite 2026 Microsoft presented cost management in Microsoft Foundry in three parts: see the spend, fix it, and keep it in bounds with budgets that alert or block before the invoice does. The third part is cost controls, in public preview: a spending or token budget on a Foundry resource or a project that sends an alert at one threshold and blocks requests at another. A team that wants to rely on such a budget needs to know what happens at the line:
+We tested cost management in Microsoft Foundry. It has three parts: see the spend, fix it, and keep it in bounds with budgets that alert or block before the invoice does. Our focus is the third part, cost controls, in public preview: a spending or token budget on a Foundry resource or a project that sends an alert at one threshold and blocks requests at another. A team that wants to rely on such a budget needs to know what happens at the line:
 
 1. Does the Cost page of the Foundry portal show the spend per project, agent and model, and is its total the bill?
 2. Does the estimate of the Ignite session THR979, token metrics times the retail price, give the bill?
@@ -23,7 +23,7 @@ This test answers them with measurements made on 28 and 29 November 2026 on one 
 
 <img src="images/official_BRK247_slide48.png" width="900" alt="Microsoft slide titled See it. Fix it. Keep it in bounds. Three columns. See it: cost by agent, project and run. Fix it: Model, Traffic, Offer shape, Scale. Keep it in bounds: budgets that alert or block before the invoice does.">
 
-How Microsoft presents it: slide 48 of the Ignite 2026 session BRK247, "Token economics: Get more from your production AI budget" ([session page](https://ignite.microsoft.com/en-US/sessions/BRK247), [recording](https://medius.microsoft.com/Embed/video-nc/67297ad2-a05f-44b5-96dd-3c742107e1e0) at 45:35), the slide area of one frame, otherwise unchanged. This test covers "See it" (the Cost page and the bill) and "Keep it in bounds" (cost controls); "Fix it" is out of scope.
+Source: slide 48 of the Ignite 2026 session BRK247, "Token economics: Get more from your production AI budget" ([session page](https://ignite.microsoft.com/en-US/sessions/BRK247), [recording](https://medius.microsoft.com/Embed/video-nc/67297ad2-a05f-44b5-96dd-3c742107e1e0) at 45:35), the slide area of one frame, otherwise unchanged. This test covers "See it" (the Cost page and the bill) and "Keep it in bounds" (cost controls); "Fix it" is out of scope.
 
 <img src="images/test-topology-en.png" width="900" alt="Test setup diagram. Left frame, test PC with Windows 11 over the internet: Python scripts with Azure CLI tokens; the client records the HTTP status, tokens and the cost control's response headers of each request, then the alert events in the queue; the next day the bill and token metrics; evidence goes from results/rows through build_results.py to results/summary.json. Right frame, our Azure subscription in Sweden Central: a Foundry resource with a cost control checked before each request (Spending, 0.05 dollars a day, later 0.06 and 0.07, filter deployment finops-cc-test, alert at 80 percent, block at 100 percent), the covered deployment finops-cc-test and the uncovered deployment gpt-4.1-mini, and two connections the portal created; an Event Grid topic with the CloudEvents schema that delivers costControl.alert events with its managed identity to a Service Bus queue whose local authentication a policy turned off; Application Insights for usage data; Cost Management and Azure Monitor metrics read the next day.">
 
@@ -92,7 +92,7 @@ What to look at:
 
 <img src="images/official_learn_cost-control-request-flow.png" width="760" alt="Microsoft Learn figure: how cost controls work. A request arrives; Foundry finds the cost controls that match it and checks each budget; if any is at its block threshold the request is rejected with 429 and budget_exceeded; otherwise it runs, its usage counts toward every matching cost control, and an alert is sent to Event Grid when an alert threshold is reached.">
 
-How Microsoft describes it: the figure of the Microsoft Learn page [Cost controls in Microsoft Foundry](https://learn.microsoft.com/en-us/azure/foundry/concepts/cost-controls), unchanged. Each request is checked against the budget before it runs.
+Source: the figure of the Microsoft Learn page [Cost controls in Microsoft Foundry](https://learn.microsoft.com/en-us/azure/foundry/concepts/cost-controls), unchanged. Each request is checked against the budget before it runs.
 
 <img src="images/ui_create_thresholds.png" width="900" alt="Foundry portal, Create cost control, Threshold actions: Send alert at 80 percent of budget to the Azure Event Grid topic egt-finops-1128-swc, with the note that only topics with the CloudEvents v1.0 input schema are supported and that saving creates a shared connection; Block usage at 100 percent of budget. Usage data: Application Insights resource appi-finops-1128-swc.">
 

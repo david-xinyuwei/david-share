@@ -10,7 +10,7 @@
 
 ## 目的
 
-**先看 Microsoft 怎么介绍这套工坊用到的服务。** Microsoft Learn 介绍 [Azure OpenAI 推理模型](https://learn.microsoft.com/en-us/azure/foundry/openai/how-to/reasoning)时说，它们“为推理和解题任务而设计，更专注，能力更强”；你向工坊要的每个零件，代码都由其中的 GPT-6.3 Astra 写成，它是 Astra 系列里最新的一个。[托管代理（hosted agent）](https://learn.microsoft.com/en-us/azure/foundry/agents/concepts/hosted-agents#hosted-agents)是“在 Agent Service 上运行的容器化 agent 应用”，工坊的第二种部署方式就是它。
+**工坊用到的 Microsoft Foundry 服务。** 你向工坊要的每个零件，代码都由 Foundry 上的 GPT-6.3 Astra 写成；它是 [Azure OpenAI 推理模型](https://learn.microsoft.com/en-us/azure/foundry/openai/how-to/reasoning)，也是 Astra 系列里最新的一个。工坊还可以部署成[托管代理（hosted agent）](https://learn.microsoft.com/en-us/azure/foundry/agents/concepts/hosted-agents#hosted-agents)，也就是在 Agent Service 上运行的容器化 agent 应用，这是第二种部署方式。
 
 <img src="images/official-blog-gpt-6-3-astra.jpg" width="900" alt="Microsoft Foundry Blog 2026 年 12 月 15 日文章的封面图（英文）：GPT-6.3 Astra，Available now in Microsoft Foundry，带 Microsoft 标志，背景是星空。">
 

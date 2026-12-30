@@ -10,7 +10,7 @@ Author: Xinyu Wei · [中文](README_CN.md)
 
 ## Purpose
 
-**How Microsoft describes what the studio runs on.** Microsoft Learn says that [Azure OpenAI reasoning models](https://learn.microsoft.com/en-us/azure/foundry/openai/how-to/reasoning) "are designed to tackle reasoning and problem-solving tasks with increased focus and capability"; GPT-6.3 Astra, the newest Astra model, writes the code of every part you ask the studio for. [Hosted agents](https://learn.microsoft.com/en-us/azure/foundry/agents/concepts/hosted-agents#hosted-agents) are "containerized agentic AI applications that run on Agent Service"; the second way to deploy the studio is as one of them.
+**What the studio uses from Microsoft Foundry.** GPT-6.3 Astra, one of the [Azure OpenAI reasoning models](https://learn.microsoft.com/en-us/azure/foundry/openai/how-to/reasoning) and the newest Astra model, writes the code of every part you ask the studio for. The studio can also be deployed as a [hosted agent](https://learn.microsoft.com/en-us/azure/foundry/agents/concepts/hosted-agents#hosted-agents), a containerized agent application that runs on Agent Service; that is the second way to deploy it.
 
 <img src="images/official-blog-gpt-6-3-astra.jpg" width="900" alt="Cover picture of the Microsoft Foundry Blog post of 15 December 2026: GPT-6.3 Astra, Available now in Microsoft Foundry, with the Microsoft logo, on a night sky.">
 

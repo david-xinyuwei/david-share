@@ -10,7 +10,7 @@
 
 ## 目的
 
-**先看 Microsoft 怎么介绍这两项服务。** Microsoft Learn 对 [hosted agent](https://learn.microsoft.com/en-us/azure/foundry/agents/concepts/hosted-agents#hosted-agents) 的定义是“在 Agent Service 上运行的容器化 agent 应用”：沙箱里的代码归你，[端点、身份、扩缩和会话状态](https://learn.microsoft.com/en-us/azure/foundry/agents/concepts/hosted-agents#how-it-works)归平台。[Azure Container Apps Sandboxes](https://learn.microsoft.com/en-us/azure/container-apps/sandboxes-overview) 则是“快速、安全、用完即走的计算环境，自带挂起和恢复”，创建、停止、恢复、删除都由你来做。下面四张图都是 Microsoft 自己的：Microsoft Ignite 2026 场次 [BRK448](https://ignite.microsoft.com/en-US/sessions/BRK448) 公开演示文稿里的两页，Microsoft Learn 的架构图，以及 ACA Sandboxes 文档里的结构图。图里的内容都没有改动。
+**我们对比的是微软的两项服务。** 一项是 [hosted agent](https://learn.microsoft.com/en-us/azure/foundry/agents/concepts/hosted-agents#hosted-agents)，也就是在 Agent Service 上运行的容器化 agent 应用：沙箱里的代码归你，[端点、身份、扩缩和会话状态](https://learn.microsoft.com/en-us/azure/foundry/agents/concepts/hosted-agents#how-it-works)归平台。另一项是 [Azure Container Apps Sandboxes](https://learn.microsoft.com/en-us/azure/container-apps/sandboxes-overview)，用完即走的计算环境，自带挂起和恢复：创建、停止、恢复、删除都由你来做。下面四张图都来自 Microsoft，内容没有改动：Microsoft Ignite 2026 场次 [BRK448](https://ignite.microsoft.com/en-US/sessions/BRK448) 公开演示文稿里的两页，Microsoft Learn 的架构图，以及 ACA Sandboxes 文档里的结构图。
 
 <img src="images/official-ignite-brk448-s09.png" width="900" alt="Microsoft Ignite 2026 场次 BRK448 公开演示文稿第 9 页，标题 Azure Container Apps Sandboxes（英文）。上半部分是 Trusted by，有六家机构的标志；下半部分是 Foundation Layer across，后面是五个产品名：Microsoft Foundry Agent Service、Microsoft Copilot Studio、GitHub Copilot experiences、Azure SRE Agent、Azure Container Apps Express。">
 
