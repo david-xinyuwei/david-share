@@ -1,0 +1,134 @@
+{
+ "what": "the videos shown in README.md and README_CN.md: GitHub attachments, not files of this repository; both pages show the same files, their captions and narration are in English",
+ "videos": [
+  {
+   "name": "managed_training_portal",
+   "file": "managed_training_portal.mp4",
+   "title": "Managed Training: from the wizard to the finished job",
+   "kind": "screen recording of the Foundry portal",
+   "readme_result": 2,
+   "recorded": "2026-12-04",
+   "seconds": 83.6,
+   "seconds_rounded": 84,
+   "width": 1280,
+   "height": 720,
+   "sound": false,
+   "shows": {
+    "training_rows": 449,
+    "validation_rows": 50,
+    "seed": 42,
+    "final_training_loss": 0.49,
+    "final_validation_loss": 0.53,
+    "optimizer_steps": 6
+   },
+   "covered": [
+    "project and subscription name in the header",
+    "job ID and name of the Foundry resource on the job page"
+   ],
+   "bytes": 2186130,
+   "sha256": "a804859d5235453f71e616b855508fbd4240c99d9e6a559a5d5f16b74c420ccf",
+   "url": "https://github.com/user-attachments/assets/06db3fcd-6bab-4a18-9a5e-4baf47d0dd1f"
+  },
+  {
+   "name": "programmed_training_code_to_portal",
+   "file": "programmed_training_code_to_portal.mp4",
+   "title": "Programmed Training: from the script's lines to the registered adapters",
+   "kind": "screen recording of the Foundry portal, with code pages",
+   "readme_result": 2,
+   "recorded": "2026-12-05",
+   "seconds": 93.2,
+   "seconds_rounded": 93,
+   "width": 1280,
+   "height": 720,
+   "sound": false,
+   "shows": {
+    "lora_rank": 32,
+    "batch_size": 16,
+    "epochs": 2,
+    "optimizer_steps": 56,
+    "checkpoints": [
+     "28",
+     "final"
+    ]
+   },
+   "covered": [
+    "project and subscription name in the header",
+    "name in the Created by column",
+    "name of the Foundry resource on the job page",
+    "rows of earlier jobs",
+    "resource and project name in the endpoint fields and in the log line (placeholders)"
+   ],
+   "bytes": 1956286,
+   "sha256": "15aa91dae0b7ed7be187f4f859f447a636181c6b1b8ab75e53764fdca28b227c",
+   "url": "https://github.com/user-attachments/assets/0542bb2e-cd15-406a-be65-3f0a1a3a90d4"
+  },
+  {
+   "name": "lora_vs_full_fine_tuning",
+   "file": "lora_vs_full_fine_tuning.mp4",
+   "title": "What LoRA trains, and why many adapters share one base model",
+   "kind": "original explanatory animation",
+   "readme_result": 3,
+   "recorded": null,
+   "seconds": 41.7,
+   "seconds_rounded": 42,
+   "width": 1920,
+   "height": 1080,
+   "sound": true,
+   "shows": {
+    "gpt3_full_copy_gb": 350,
+    "gpt3_adapter_mb": 35,
+    "adapters_per_target_up_to": 8
+   },
+   "covered": [],
+   "bytes": 4550205,
+   "sha256": "7d7825cf56ea9200f5351421f256040c999368f64ee140bfd76efe7a762f0d2c",
+   "url": "https://github.com/user-attachments/assets/cfe61258-e868-4f28-b13f-cdfae7ff715a"
+  },
+  {
+   "name": "multi_lora_one_endpoint",
+   "file": "multi_lora_one_endpoint.mp4",
+   "title": "One endpoint: the model field picks the adapter",
+   "kind": "original explanatory animation",
+   "readme_result": 3,
+   "recorded": null,
+   "seconds": 24.6,
+   "seconds_rounded": 25,
+   "width": 1920,
+   "height": 1080,
+   "sound": true,
+   "shows": {
+    "row_7_completion_tokens": [
+     385,
+     65,
+     149
+    ]
+   },
+   "covered": [],
+   "bytes": 2334530,
+   "sha256": "43031dd592a6a2cbbf39c75d0f55094e97d2cdca2839b622e37b7dace313aac3",
+   "url": "https://github.com/user-attachments/assets/7af5dcf0-654a-4594-94a5-80d770dbe549"
+  },
+  {
+   "name": "inference_levers",
+   "file": "inference_levers.mp4",
+   "title": "Where each speed lever acts: client request, endpoint, vLLM engine",
+   "kind": "original explanatory animation",
+   "readme_result": 6,
+   "recorded": null,
+   "seconds": 40.0,
+   "seconds_rounded": 40,
+   "width": 1920,
+   "height": 1080,
+   "sound": false,
+   "shows": {
+    "instances": 2
+   },
+   "covered": [
+    "name of the Foundry resource in the endpoint (placeholder)"
+   ],
+   "bytes": 7898941,
+   "sha256": "b997161b85bc4c90faba308838add269195e63e1723a49e1befa752ac34a2ba2",
+   "url": "https://github.com/user-attachments/assets/53c53626-fbd4-410d-89db-19ec7e548603"
+  }
+ ]
+}
