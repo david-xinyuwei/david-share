@@ -31,7 +31,7 @@
 7. 在 Foundry 之外、用自己的 GPU 训练的适配器，能不能部署到 Managed compute？
 8. Foundry 训练出的适配器能不能下载下来，拿到 Foundry 之外运行，比如放到自己的设备上？
 
-八个问题的答案在[实现效果](#实现效果)。两种训练方式的区别，包括各自支持的模型、训练的价格和区域、两者都部署到的 Managed compute（区域、Data Zone、价格和折扣），以及能部署哪些适配器和权重（包括在 Foundry 之外训练的），在 [Managed Training 和 Programmed Training](#managed-training-和-programmed-training)。要在自己的订阅里复现，按[操作步骤](#操作步骤)做。
+八个问题的答案在[实现效果](#实现效果)。两种训练方式的区别，包括各自的门户录屏、支持的模型、训练的价格和区域、两者都部署到的 Managed compute（区域、Data Zone、价格和折扣），以及能部署哪些适配器和权重（包括在 Foundry 之外训练的），在 [Managed Training 和 Programmed Training](#managed-training-和-programmed-training)。要在自己的订阅里复现，按[操作步骤](#操作步骤)做。
 
 <img src="images/architecture-zh.png" width="900" alt="架构图，从左到右的流程，编号是操作步骤的序号。2 你的数据：由你提供 JSONL 格式的对话样例，例如 GSM8K 示例，由 infra/up.py 上传到 Microsoft Foundry。3 训练，两种方式任选其一：A，Managed Training，你在 Foundry 门户提交一个任务，由 Foundry 运行整个任务；B，Programmed Training（预览），由 Python 循环 programmed_training_sft.py 发出每一步。训练用的 GPU 由 Microsoft 提供，按训练 token 计费。两种方式的产出都是列在项目里的 LoRA 适配器。4 用 infra/up.py --deploy 部署到 Managed compute：目标部署在一个实例的 2 块 H100 80 GB GPU 上运行基础模型 Qwen3.8-27B，适配器部署挂在同一组 GPU 上，最多 8 个，不增加 GPU；目标部署存在期间按 GPU 小时计费，目录价每小时 15.82 美元。6 你的应用把请求发到同一个端点，model 字段选择基础模型或适配器；examples/chat.py 是一个最小的客户端。7 infra/down.py 先删适配器部署，再删目标部署，GPU 计费随即停止。">
 
@@ -68,21 +68,11 @@
 
 ### 结果 2：两种训练方式都训练出了适配器，损失在下降
 
-https://github.com/user-attachments/assets/06db3fcd-6bab-4a18-9a5e-4baf47d0dd1f
-
-视频，84 秒：在门户里做 Managed Training（[第 3 步选项 A](#3-训练适配器)），从向导一直到任务完成。录的是后来的一个任务，2026 年 12 月 4 日，示例数据和 seed 都相同；它最后的训练损失是 0.49，验证损失是 0.53，下图里的适配器 A 是 0.48 和 0.52。
-
-https://github.com/user-attachments/assets/0542bb2e-cd15-406a-be65-3f0a1a3a90d4
-
-视频，93 秒：Programmed Training（[第 3 步选项 B](#3-训练适配器)）。先看 `training/programmed_training_sft.py` 里设置模型、连接项目、创建会话的那几行，再看后来的一次会话（2026 年 12 月 5 日）在门户里的样子：Running、Completed，以及存下的两个检查点。
-
-两段都是屏幕录像，字幕是英文。等待的时间剪掉了，没有加速；订阅和资源的名称已遮盖。剪了什么、盖了什么，见 [`NOTICE.md`](NOTICE.md)。
-
 <img src="images/training-loss-zh.png" width="900" alt="两栏折线图，损失轴相同，从 0.2 到 1.0，越低越好。左边 A，第一次测试的 Managed Training 任务，batch size 128，6 个优化步：训练损失从 0.85 降到 0.48；50 行验证数据上的验证损失，第 1 步 0.91，第 3 步（第 1 个 epoch 结束）0.62，第 6 步 0.52。右边 B，第二次测试的 Programmed Training 会话，batch size 16，56 个优化步：训练损失从 0.90 降下来后逐步起伏；验证损失训练前 0.91，第 1 个 epoch 结束（第 28 步）0.42，第 56 步之后 0.41。">
 
 | 用 GSM8K 示例的 449 行训练 2 个 epoch，LoRA rank 32 | 适配器 A：Managed Training（第一次测试） | 适配器 B：Programmed Training（第二次测试） |
 |---|---|---|
-| 怎么运行 | 在门户的 Training 页面提交一个监督微调任务，由 Foundry 运行整个任务（[第 3 步选项 A](#3-训练适配器)） | 运行 `training/programmed_training_sft.py`：你的 Python 循环发出每一步，由 Foundry 在它的 GPU 上执行（[第 3 步选项 B](#3-训练适配器)） |
+| 怎么运行 | 在门户的 Training 页面提交一个监督微调任务，由 Foundry 运行整个任务（[第 3 步选项 A](#3-训练适配器)，[录屏](#managed-training-和-programmed-training)） | 运行 `training/programmed_training_sft.py`：你的 Python 循环发出每一步，由 Foundry 在它的 GPU 上执行（[第 3 步选项 B](#3-训练适配器)，[录屏](#managed-training-和-programmed-training)） |
 | batch size 和优化步数 | 128，服务默认值；6 步 | 16，在循环里设定；56 步 |
 | 50 行验证数据上的验证损失，报告的第一个值 → 最后一个值 | 0.91 → 0.52 | 0.91 → 第一个 epoch 之后 0.42 → 0.41 |
 | 训练 token 及其按目录价的费用 | 计费 213,000 个，0.64 美元 | 循环自己统计 219,652 个，约 0.90 美元 |
@@ -102,15 +92,7 @@ https://github.com/user-attachments/assets/0542bb2e-cd15-406a-be65-3f0a1a3a90d4
 
 端到端运行时的 Adapter deployments 标签页：在门户里用 Managed Training 训练的 `qwen38-lora-gsm8k`，和用脚本以 Programmed Training 训练的 `qwen38-lora-gsm8k-pt`，都挂在目标部署 `qwen38-lora` 上，都是 `Succeeded`。
 
-每个适配器部署指定一个训练好的适配器和结果 1 的目标部署。第一次测试里，每个适配器部署在请求发出 64 秒后变为 `Succeeded`；第二次测试里，适配器 B 用了 78 秒；端到端运行时，两个适配器部署分别用了 68 秒和 338 秒。适配器部署不增加 GPU，[不单独计价](https://learn.microsoft.com/en-us/azure/foundry/concepts/adapter-deployment-overview)；一个目标部署最多挂 8 个。之后你的应用在同一个端点上，用 `model` 字段选择基础模型或某个适配器。
-
-https://github.com/user-attachments/assets/cfe61258-e868-4f28-b13f-cdfae7ff715a
-
-视频，42 秒，英文配音：为什么适配器不用另配 GPU。全量微调给每个任务交回一份完整的模型；LoRA 不动基础模型的权重，只训练两个小矩阵，所以 GPU 显存里放一份基础模型，就能服务多个适配器。视频里的 350 GB 和约 35 MB，是 [LoRA 论文](https://arxiv.org/abs/2106.09685)给 GPT-3 的数字。
-
-https://github.com/user-attachments/assets/7af5dcf0-654a-4594-94a5-80d770dbe549
-
-视频，25 秒，英文配音：一个端点，两个适配器。每个请求用 `model` 字段选基础模型或某个适配器。部署名来自端到端运行，三个回答就是[结果 4](#结果-4适配器改变的是回答方式不是答对率)里的那三个。
+每个适配器部署指定一个训练好的适配器和结果 1 的目标部署。第一次测试里，每个适配器部署在请求发出 64 秒后变为 `Succeeded`；第二次测试里，适配器 B 用了 78 秒；端到端运行时，两个适配器部署分别用了 68 秒和 338 秒。适配器部署不增加 GPU（[原因](#managed-training-和-programmed-training)），[不单独计价](https://learn.microsoft.com/en-us/azure/foundry/concepts/adapter-deployment-overview)；一个目标部署最多挂 8 个。之后你的应用在同一个端点上，用 `model` 字段选择基础模型或某个适配器。
 
 结果 1 和结果 3 的截图都是端到端运行时真实的门户截图，做过裁剪，订阅名和 Created by 一列的值已遮盖。图里的部署名就是脚本的默认名称。示例数据、图标和截图的来源见 [`NOTICE.md`](NOTICE.md)。
 
@@ -119,6 +101,10 @@ https://github.com/user-attachments/assets/7af5dcf0-654a-4594-94a5-80d770dbe549
 同一道题分别发给基础模型和两个适配器，请求里只有 `model` 字段不同。题目是验证文件的第 7 行（题意：三个女生一小时各做了若干道数学题，问两小时一共做了多少道），system 消息用这一行自带的 `Reply user's question as accurately as possible.`：
 
 > Fiona completed 36 math questions in an hour. Shirley was able to complete twice as many math questions within that same time, and Kiana completed half of the sum of Fiona and Shirley's math questions. If they each did the same number of questions the following hour, how many math questions did all three girls complete in 2 hours?
+
+两个适配器挂在同一个目标部署上时（端到端运行就是这样），三个请求发给同一个端点，由谁来答只看 `model` 字段。下面的动画（英文配音）演示的就是这一点；最后出现的三个回答，就是表里比较的那三个，只截取了一部分。
+
+https://github.com/user-attachments/assets/7af5dcf0-654a-4594-94a5-80d770dbe549
 
 | 第 7 行，作答的是 | 基础模型 Qwen3.8-27B | 适配器 A，Managed Training | 适配器 B，Programmed Training |
 |---|---|---|---|
@@ -225,11 +211,11 @@ In 2 hours, they completed 162*2=<<162*2=324>>324 math questions.
 
 ### 结果 6：速度取决于选的模板和发的流量
 
-结果 5 是一次一个请求地比较模板。2026 年 12 月 4 日又做了两轮测试，看部署在负载下能服务多快、什么能改变它。每组对比只改一项，其余不变：并发请求数、一份模型分在两块 GPU 上（张量并行 2，TP2）、第二个实例、已经缓存的提示词开头、`prompt_cache_key`、用 FP8 权重替换 BF16，以及回答正在流式输出时来了一个长提示词。模型是 Qwen3.8-27B 版本 7，有两个例外：Qwen3.8-27B 没有 FP8 模板，所以 FP8 这组对比用的是 Qwen3.6-27B；适配器跑在版本 3 上，与结果 1 到 4 相同。Learn 讲 [Managed compute 生产负载](https://learn.microsoft.com/en-us/azure/foundry/concepts/scale-managed-compute)的页面写明：前缀缓存只在单个实例上（instance-local），`prompt_cache_key` 是给共享前缀的请求用的路由亲和提示；其余设置都是模板记录里的字段，模板里没有写的那一项按服务端默认值运行。所以每个手段都属于三层之一：服务端默认值；模板设置；你的客户端代码，部署时选模型、模板和实例数，每个请求可以带 `prompt_cache_key`。要改模板里的设置，只能换一个模板部署。脚本按运行时的样子放在 [`levers/`](levers/)，旁边是它们写出的结果文件；方法和全部表格见[提速手段](docs/RESULTS_CN.md#提速手段)。
+结果 5 是一次一个请求地比较模板。2026 年 12 月 4 日又做了两轮测试，看部署在负载下能服务多快、什么能改变它。每组对比只改一项，其余不变：并发请求数、一份模型分在两块 GPU 上（张量并行 2，TP2）、第二个实例、已经缓存的提示词开头、`prompt_cache_key`、用 FP8 权重替换 BF16，以及回答正在流式输出时来了一个长提示词。模型是 Qwen3.8-27B 版本 7，有两个例外：Qwen3.8-27B 没有 FP8 模板，所以 FP8 这组对比用的是 Qwen3.6-27B；适配器跑在版本 3 上，与结果 1 到 4 相同。脚本按运行时的样子放在 [`levers/`](levers/)，旁边是它们写出的结果文件；方法和全部表格见[提速手段](docs/RESULTS_CN.md#提速手段)。
+
+Learn 讲 [Managed compute 生产负载](https://learn.microsoft.com/en-us/azure/foundry/concepts/scale-managed-compute)的页面写明：前缀缓存只在单个实例上（instance-local），`prompt_cache_key` 是给共享前缀的请求用的路由亲和提示；其余设置都是模板记录里的字段，模板里没有写的那一项按服务端默认值运行。所以每个手段都属于三层之一：服务端默认值；模板设置；你的客户端代码，部署时选模型、模板和实例数，每个请求可以带 `prompt_cache_key`。要改模板里的设置，只能换一个模板部署。下面的动画跟着一个请求走过这三层，从你的代码到端点，再进入 vLLM 引擎，每到一个提速手段就停一下；旁边的标签写明它属于哪一层，和表格最后一列一致。图里的值取自这个模型的模板，以及两个实例的那次部署。
 
 https://github.com/user-attachments/assets/53c53626-fbd4-410d-89db-19ec7e548603
-
-视频，40 秒，没有声音：每个提速手段作用在哪一步，从你的请求，经过端点，到 vLLM 引擎。颜色表示由谁来设：你的客户端代码、部署模板，还是服务端默认值。图里的值取自这个模型的模板，以及两个实例的那次部署。
 
 表里的行对应 Ignite 2026 的 [BRK246](https://ignite.microsoft.com/en-US/sessions/BRK246) 在讲推理性能那页（第 16 页）列出的七个提速手段，分四组：规模与利用率（多副本服务和 GPU 并行；批处理和预填充调优）、缓存与路由（前缀缓存；感知提示词的路由）、生成（推测解码，包括 MTP）、硬件效率（权重和 KV 缓存量化；硬件优化的算子，包括 AMD AITER）。KV 缓存量化和 AMD 算子在 Managed compute 上测不了，这两行给的是预期效果和出处。
 
@@ -392,6 +378,20 @@ He has 24-12=<<24-12=12>>12 light bulbs left.
 <img src="images/learn-training-approaches.png" width="684" alt="Microsoft Learn 上的对比表，两列是 Managed Training 和 Programmed Training（预览），五行依次是怎么运作、适合谁、你能控制什么、训练方法、典型用途。Managed Training：提交数据和设置，由 Foundry 运行训练任务。Programmed Training：自己写 Python 循环，由 Foundry 执行训练和采样操作。">
 
 来源：Microsoft Learn，[Training in Microsoft Foundry](https://learn.microsoft.com/en-us/azure/foundry/fine-tuning/overview#choose-your-training-approach) 的 “Choose your training approach” 一节。这是 2026 年 11 月 23 日该页面上这张表的截图（页面最后更新于 2026 年 11 月 17 日）。
+
+用本仓库的示例数据来看，区别是这样的。用 Managed Training，你要做的是填一张表：录屏按[第 3 步选项 A](#3-训练适配器)的顺序填门户里的向导，选监督微调、`qwen3.8-27b`、训练和验证文件，seed 填 42，然后点 **Submit**。剩下的由 Foundry 来做：任务先排队，约 5 分钟后变成 Completed，6 步里训练损失和验证损失都在下降。
+
+https://github.com/user-attachments/assets/06db3fcd-6bab-4a18-9a5e-4baf47d0dd1f
+
+用 Programmed Training，训练循环由你来跑。录屏先看项目的端点，再看[第 3 步选项 B](#3-训练适配器)的脚本里设置基础模型和 LoRA rank、创建会话的几行，以及脚本调用的 cookbook 训练循环：每一步先发前向和反向计算，再发优化器更新。然后回到门户看 Foundry 做的那一半：日志列出它执行过的操作，最后，会话的两个检查点都列为 LoRA 适配器。
+
+https://github.com/user-attachments/assets/0542bb2e-cd15-406a-be65-3f0a1a3a90d4
+
+两段录屏拍的是后来的两次训练（2026 年 12 月 4 日和 5 日），数据和设置与[结果 2](#结果-2两种训练方式都训练出了适配器损失在下降)相同；Managed Training 那次最后的训练损失是 0.49，验证损失是 0.53，结果 2 里的适配器 A 是 0.48 和 0.52。字幕是英文；等待的时间剪掉了，没有加速，订阅和资源的名称已遮盖（见 [`NOTICE.md`](NOTICE.md)）。
+
+两次训练产出的都是 LoRA 适配器，不是又一份完整的模型。全量微调会改动每一个权重，每个任务最后都是一份完整的模型，每一份都要单独部署。LoRA 不动基础模型的权重，只在它要适配的每个权重矩阵旁边训练两个小矩阵，所以 GPU 显存里放一份基础模型，就能服务几个适配器；[结果 3](#结果-3适配器部署在同一组-gpu-上)里加适配器不用加 GPU，原因就在这里。下面的动画（英文配音）把两种做法放在一起对比，大小用的是 [LoRA 论文](https://arxiv.org/abs/2106.09685)给 GPT-3 的数字：一份完整的模型 350 GB，一个适配器约 35 MB。
+
+https://github.com/user-attachments/assets/cfe61258-e868-4f28-b13f-cdfae7ff715a
 
 ### 支持的模型
 
@@ -606,8 +606,6 @@ RESULT: PASS   receipt: <home>/.foundry-lora/<name>/up-receipt.json
 
 #### A. Managed Training：在门户里操作
 
-[结果 2](#结果-2两种训练方式都训练出了适配器损失在下降)的第一段视频录的就是这几步。视频里的数据文件名和显示名与下面的不同。
-
 1. 打开 [https://ai.azure.com](https://ai.azure.com)，打开页头的 **New Foundry** 开关，选择项目 `lora-demo`。
 2. 在左侧菜单选 **Training**，再点 **Train**，打开向导 **Train a model**。
 3. **Basic details：** 确认选中的是 **Supervised**、**qwen3.8-27b** 和 **Global**，点 **Next**。
@@ -615,7 +613,7 @@ RESULT: PASS   receipt: <home>/.foundry-lora/<name>/up-receipt.json
 5. **Optional settings：** 在 **Display name** 里输入 `gsm8k`。本页的数字是用 seed `42` 训练出来的；想用同一个 seed，就在 **Seed** 里填它。**Batch size**、**Number of epochs** 和 **Learning rate multiplier** 保持 Default。点 **Submit**。
 6. 等任务结束。之后在 **Models** 页面的 **Models** 标签页里能看到这个适配器。
 
-向导显示的预计训练费用是 0.33 美元；示例任务实际计费 213,000 个训练 token，按目录价 0.64 美元，我们两次都是如此。
+[Managed Training 和 Programmed Training](#managed-training-和-programmed-training) 一节的第一段录屏走的就是第 2 到第 5 项，一直到任务完成；里面的数据文件名和显示名与这里不同。向导显示的预计训练费用是 0.33 美元；示例任务实际计费 213,000 个训练 token，按目录价 0.64 美元，我们两次都是如此。
 
 显示名会成为适配器部署名称的后半段：`gsm8k` 对应 `qwen38-lora-gsm8k`。想在自己电脑上确认，再运行一次第 2 步的命令，输出的第 4 步会变成：
 
@@ -626,8 +624,6 @@ RESULT: PASS   receipt: <home>/.foundry-lora/<name>/up-receipt.json
 为什么要在门户里提交：我们测试时，如果项目里从未有过在门户提交的任务，通过 API 提交的任务虽然显示成功，却没有登记适配器（3 个任务中的 3 个，分布在两个区域），也就没有东西可部署。在门户提交的任务都登记了适配器（2 个中的 2 个），之后在同一个项目里通过 API 提交的任务也都登记了（3 个中的 3 个）。原因不明。`up.py --train-api` 用于后一种情况，通过 API 提交任务；任务成功却没有登记适配器时，`up.py` 会说明情况，并且不启动 GPU。
 
 #### B. Programmed Training：运行脚本
-
-[结果 2](#结果-2两种训练方式都训练出了适配器损失在下降)的第二段视频讲了这个脚本的关键几行，并在门户里看一次会话。
 
 先把 Programmed Training cookbook 装好，只需要装一次，放在本仓库之外的目录里。命令取自它的[快速入门](https://github.com/microsoft-foundry/fine-tuning/blob/0b8bcfe9519ed382a5bc202f0f1b2ce65c22a2c9/programmed_training/docs/quickstart.md)，提交固定在编写本脚本时用的那一个：
 
@@ -678,7 +674,7 @@ Adapter : model_<id>-final  (a LoRA model of project lora-demo)
 Deploy  : python infra/up.py --resource-group <name> --deploy --adapter-model model_<id>-final=gsm8k-pt
 ```
 
-成功的标志：`56 of 56 optimizer steps`，验证损失下降（我们的两次会话都是从 0.91 降到 0.41），最后两行给出保存下来的模型名称。会话在每个 epoch 结束时各保存一个检查点，项目把两个都列为 LoRA 模型，5/5 这一步给出的是最后那个。把 `Deploy` 那一行复制下来，它就是第 4 步要运行的命令。
+成功的标志：`56 of 56 optimizer steps`，验证损失下降（我们的两次会话都是从 0.91 降到 0.41），最后两行给出保存下来的模型名称。会话在每个 epoch 结束时各保存一个检查点，项目把两个都列为 LoRA 模型（[Managed Training 和 Programmed Training](#managed-training-和-programmed-training) 一节第二段录屏的结尾就是这个列表），5/5 这一步给出的是最后那个。把 `Deploy` 那一行复制下来，它就是第 4 步要运行的命令。
 
 循环怎么写由你决定。各项设置是脚本开头的 `SETTINGS` 常量；改完先用 `--prepare` 看新的训练计划和目录价，再决定要不要花钱开会话。会话不能续跑：再运行一次这条命令，开的是一个新会话，会再计一次费。
 

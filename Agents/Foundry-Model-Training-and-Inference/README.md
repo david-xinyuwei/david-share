@@ -31,7 +31,7 @@ Author: Xinyu Wei · [中文](README_CN.md)
 7. Can an adapter trained outside Foundry, on a GPU of your own, be served on Managed compute?
 8. Can an adapter trained in Foundry be downloaded, to run it outside Foundry, for example on a device of your own?
 
-The answers are under [Results](#results). How the two training approaches differ, with the models each supports, training prices and regions, the Managed compute platform both deploy to (regions, Data Zone, prices and discounts) and the adapters and weights that can be deployed, including those trained outside Foundry, is under [Managed Training and Programmed Training](#managed-training-and-programmed-training). To reproduce the test in your own subscription, follow the [Steps](#steps).
+The answers are under [Results](#results). How the two training approaches differ, with a portal recording of each, the models each supports, training prices and regions, the Managed compute platform both deploy to (regions, Data Zone, prices and discounts) and the adapters and weights that can be deployed, including those trained outside Foundry, is under [Managed Training and Programmed Training](#managed-training-and-programmed-training). To reproduce the test in your own subscription, follow the [Steps](#steps).
 
 <img src="images/architecture-en.png" width="900" alt="Architecture as a flow from left to right; the numbers are the step numbers under Steps. 2 Your data: you provide chat examples in JSONL, for example the GSM8K sample, and infra/up.py uploads them to Microsoft Foundry. 3 Train, in one of two ways: A, Managed Training, where you submit a job in the Foundry portal and Foundry runs the whole job; B, Programmed Training (preview), where the Python loop programmed_training_sft.py sends each step. Microsoft provides the training GPUs and bills per training token. Either way the output is a LoRA adapter listed in the project. 4 Deploy on Managed compute with infra/up.py --deploy: the target deployment runs the base model Qwen3.8-27B on one instance with 2 H100 80 GB GPUs, and adapter deployments, up to 8, attach to the same GPUs without adding a GPU; billing is per GPU-hour while the target exists, 15.82 USD per hour at list price. 6 Your app sends requests to one endpoint, and the model field picks the base model or an adapter; examples/chat.py is a minimal client. 7 infra/down.py deletes the adapter deployments, then the target deployment, and the GPU charge stops.">
 
@@ -68,21 +68,11 @@ The base model is the open-weight Qwen3.8-27B from the Foundry model catalog, as
 
 ### Result 2: both training approaches produce an adapter, and the loss falls
 
-https://github.com/user-attachments/assets/06db3fcd-6bab-4a18-9a5e-4baf47d0dd1f
-
-Video, 84 seconds: Managed Training in the portal ([step 3, option A](#3-train-the-adapter)), from the wizard to the finished job. It shows a later job with the same sample data and seed, recorded on 4 December 2026; that job ended with a training loss of 0.49 and a validation loss of 0.53, against 0.48 and 0.52 for adapter A in the chart below.
-
-https://github.com/user-attachments/assets/0542bb2e-cd15-406a-be65-3f0a1a3a90d4
-
-Video, 93 seconds: Programmed Training ([step 3, option B](#3-train-the-adapter)). First the lines of `training/programmed_training_sft.py` that set the model, connect to the project and create the session; then a later session, of 5 December 2026, in the portal: Running, Completed and its two saved checkpoints.
-
-Both are screen recordings with English captions. Waits are cut out, nothing is sped up, and the names of subscriptions and resources are covered; [`NOTICE.md`](NOTICE.md) says what was cut and covered.
-
 <img src="images/training-loss-en.png" width="900" alt="Line chart in two panels with the same loss axis from 0.2 to 1.0; lower is better. Left, A, the Managed Training job of the first test, batch size 128, 6 optimizer steps: the training loss falls from 0.85 to 0.48; the validation loss on the 50 validation rows is 0.91 at step 1, 0.62 at step 3, the end of epoch 1, and 0.52 at step 6. Right, B, the Programmed Training session of the second test, batch size 16, 56 optimizer steps: the training loss falls from 0.90 and then moves from step to step; the validation loss is 0.91 before training, 0.42 after epoch 1 at step 28 and 0.41 after step 56.">
 
 | Training on the 449 rows of the GSM8K sample, 2 epochs, LoRA rank 32 | Adapter A: Managed Training (first test) | Adapter B: Programmed Training (second test) |
 |---|---|---|
-| How you run it | submit a supervised fine-tuning job on the portal's Training page; Foundry runs the whole job ([step 3, option A](#3-train-the-adapter)) | run `training/programmed_training_sft.py`; your Python loop sends each step and Foundry executes it on its GPUs ([step 3, option B](#3-train-the-adapter)) |
+| How you run it | submit a supervised fine-tuning job on the portal's Training page; Foundry runs the whole job ([step 3, option A](#3-train-the-adapter), [recording](#managed-training-and-programmed-training)) | run `training/programmed_training_sft.py`; your Python loop sends each step and Foundry executes it on its GPUs ([step 3, option B](#3-train-the-adapter), [recording](#managed-training-and-programmed-training)) |
 | Batch size and optimizer steps | 128, the service default; 6 steps | 16, set in the loop; 56 steps |
 | Validation loss on the 50 validation rows, first → last value reported | 0.91 → 0.52 | 0.91 → 0.42 after epoch 1 → 0.41 |
 | Training tokens and their cost at list price | 213,000 billed, 0.64 USD | 219,652 counted by the loop, about 0.90 USD |
@@ -102,15 +92,7 @@ What to look at:
 
 Adapter deployments tab, end-to-end run: `qwen38-lora-gsm8k`, trained with Managed Training in the portal, and `qwen38-lora-gsm8k-pt`, trained with Programmed Training by the script, both `Succeeded` on the target deployment `qwen38-lora`.
 
-Each adapter deployment names a trained adapter and the target deployment of result 1. In the first test each one reached `Succeeded` 64 seconds after the request; adapter B reached it in 78 seconds in the second test, and the two adapters of the end-to-end run took 68 and 338 seconds. An adapter deployment adds no GPU and is [not priced separately](https://learn.microsoft.com/en-us/azure/foundry/concepts/adapter-deployment-overview); one target deployment takes up to 8. Your application then picks the base model or an adapter with the `model` field of the same endpoint.
-
-https://github.com/user-attachments/assets/cfe61258-e868-4f28-b13f-cdfae7ff715a
-
-Video, 42 seconds, narrated: why an adapter needs no GPU of its own. Full fine-tuning returns a complete copy of the model for each task; LoRA leaves the base weights as they are and trains two small matrices, so one copy of the base model in GPU memory serves several adapters. The sizes in it, 350 GB and about 35 MB, are those of the [LoRA paper](https://arxiv.org/abs/2106.09685) for GPT-3.
-
-https://github.com/user-attachments/assets/7af5dcf0-654a-4594-94a5-80d770dbe549
-
-Video, 25 seconds, narrated: one endpoint, two adapters. The `model` field of each request picks the base model or an adapter. The deployment names are those of the end-to-end run, and the three answers are the ones of [result 4](#result-4-the-adapter-changes-how-the-model-answers-not-how-often-it-is-right).
+Each adapter deployment names a trained adapter and the target deployment of result 1. In the first test each one reached `Succeeded` 64 seconds after the request; adapter B reached it in 78 seconds in the second test, and the two adapters of the end-to-end run took 68 and 338 seconds. An adapter deployment adds no GPU ([why](#managed-training-and-programmed-training)) and is [not priced separately](https://learn.microsoft.com/en-us/azure/foundry/concepts/adapter-deployment-overview); one target deployment takes up to 8. Your application then picks the base model or an adapter with the `model` field of the same endpoint.
 
 The screenshots of results 1 and 3 are real portal screenshots from the end-to-end run, cropped; the subscription name and the values of the Created by column are covered. The deployment names in them are the defaults of the scripts. Where the sample data, the icons and the screenshots come from: [`NOTICE.md`](NOTICE.md).
 
@@ -119,6 +101,10 @@ The screenshots of results 1 and 3 are real portal screenshots from the end-to-e
 The same question went to the base model and to each adapter; only the `model` field of the request differed. It is row 7 of the validation file, sent with the row's system turn (`Reply user's question as accurately as possible.`):
 
 > Fiona completed 36 math questions in an hour. Shirley was able to complete twice as many math questions within that same time, and Kiana completed half of the sum of Fiona and Shirley's math questions. If they each did the same number of questions the following hour, how many math questions did all three girls complete in 2 hours?
+
+With both adapters on one target deployment, as in the end-to-end run, all three requests go to one endpoint, and the `model` field alone decides who answers. The narrated animation shows this; the answers at its end are the three that the table compares, shortened.
+
+https://github.com/user-attachments/assets/7af5dcf0-654a-4594-94a5-80d770dbe549
 
 | Row 7, answered by | Base model Qwen3.8-27B | Adapter A, Managed Training | Adapter B, Programmed Training |
 |---|---|---|---|
@@ -225,13 +211,13 @@ Limits: this compares templates, not MTP alone. No two templates of the model di
 
 ### Result 6: speed comes from the template you pick and the traffic you send
 
-Result 5 compared templates one request at a time. Two runs on 4 December 2026 then measured how fast a deployment serves under load and what changes it. Each comparison changes one thing and keeps the rest: the number of concurrent requests, one copy of the model across two GPUs (tensor parallel 2, TP2), a second instance, a prompt start that is already cached, `prompt_cache_key`, FP8 weights instead of BF16, and a long prompt that arrives while answers stream. The model is Qwen3.8-27B, version 7, with two exceptions: Qwen3.8-27B has no FP8 template, so that comparison used Qwen3.6-27B, and the adapters ran on version 3, as in results 1 to 4. Learn's page on [production workloads on managed compute](https://learn.microsoft.com/en-us/azure/foundry/concepts/scale-managed-compute) says that a prefix cache is instance-local and that `prompt_cache_key` is a routing-affinity hint for requests that share a prefix; the other settings are fields of the template record, and a template without a line for one runs with the server's default. So each lever sits in one of three layers: a server default; a template setting; or your client code, which picks the model, the template and the number of instances when it deploys, and can send `prompt_cache_key` with each request. To change a template setting, deploy another template. The scripts are in [`levers/`](levers/) as they ran, with the result files they wrote; method and every table: [Speed levers](docs/RESULTS.md#speed-levers).
+Result 5 compared templates one request at a time. Two runs on 4 December 2026 then measured how fast a deployment serves under load and what changes it. Each comparison changes one thing and keeps the rest: the number of concurrent requests, one copy of the model across two GPUs (tensor parallel 2, TP2), a second instance, a prompt start that is already cached, `prompt_cache_key`, FP8 weights instead of BF16, and a long prompt that arrives while answers stream. The model is Qwen3.8-27B, version 7, with two exceptions: Qwen3.8-27B has no FP8 template, so that comparison used Qwen3.6-27B, and the adapters ran on version 3, as in results 1 to 4. The scripts are in [`levers/`](levers/) as they ran, with the result files they wrote; method and every table: [Speed levers](docs/RESULTS.md#speed-levers).
+
+Learn's page on [production workloads on managed compute](https://learn.microsoft.com/en-us/azure/foundry/concepts/scale-managed-compute) says that a prefix cache is instance-local and that `prompt_cache_key` is a routing-affinity hint for requests that share a prefix; the other settings are fields of the template record, and a template without a line for one runs with the server's default. So each lever sits in one of three layers: a server default; a template setting; or your client code, which picks the model, the template and the number of instances when it deploys, and can send `prompt_cache_key` with each request. To change a template setting, deploy another template. The animation follows one request through these layers, from your code to the endpoint and into the vLLM engine, and stops at each lever; the tag beside it names the layer, as the last column of the table does. The values in it are those of this model's templates and of the deployment with two instances.
 
 https://github.com/user-attachments/assets/53c53626-fbd4-410d-89db-19ec7e548603
 
-Video, 40 seconds, no sound: where each lever acts, from your request through the endpoint to the vLLM engine. The colours say who sets it: your client code, the deployment template or the server's default. The values are those of this model's templates and of the deployment with two instances.
-
-The rows follow the seven levers that the Ignite 2026 session [BRK246](https://ignite.microsoft.com/en-US/sessions/BRK246) listed on its inference-performance slide (slide 16), in four groups: scale and utilization (multi-replica serving and GPU parallelism; batching and prefill tuning), cache and routing (prefix caching; prompt-aware routing), generation (speculative decoding, including MTP) and hardware efficiency (weight and KV-cache quantization; hardware-optimized kernels, including AMD AITER). KV-cache quantization and the AMD kernels could not be measured on Managed compute; their rows give the expected effect and its source.
+The rows of the table follow the seven levers that the Ignite 2026 session [BRK246](https://ignite.microsoft.com/en-US/sessions/BRK246) listed on its inference-performance slide (slide 16), in four groups: scale and utilization (multi-replica serving and GPU parallelism; batching and prefill tuning), cache and routing (prefix caching; prompt-aware routing), generation (speculative decoding, including MTP) and hardware efficiency (weight and KV-cache quantization; hardware-optimized kernels, including AMD AITER). KV-cache quantization and the AMD kernels could not be measured on Managed compute; their rows give the expected effect and its source.
 
 | Lever | What we changed | Result | Layer: server default, template or client |
 |---|---|---|---|
@@ -392,6 +378,20 @@ The two training approaches differ first in who runs the training loop. With **M
 <img src="images/learn-training-approaches.png" width="684" alt="Table from Microsoft Learn with the columns Managed Training and Programmed Training (preview) and the rows How it works, Best for, Your control, Training methods and Example use cases. Managed Training: submit data and settings; Foundry runs the training job. Programmed Training: write a Python loop; Foundry executes training and sampling operations.">
 
 Source: Microsoft Learn, [Training in Microsoft Foundry](https://learn.microsoft.com/en-us/azure/foundry/fine-tuning/overview#choose-your-training-approach), section "Choose your training approach". This is a screenshot of the table as the page showed it on 23 November 2026 (page last updated 17 November 2026).
+
+On this repository's sample data the difference looks like this. With Managed Training your part is a form: the recording fills in the portal's wizard in the order of [step 3, option A](#3-train-the-adapter), with supervised fine-tuning, `qwen3.8-27b`, the training and validation files and seed 42, and selects **Submit**. The rest is Foundry's: the job is queued, and about 5 minutes later it is Completed, with both losses falling over its 6 steps.
+
+https://github.com/user-attachments/assets/06db3fcd-6bab-4a18-9a5e-4baf47d0dd1f
+
+With Programmed Training your part is the loop. The recording opens the project's endpoint, then the lines of the [step 3, option B](#3-train-the-adapter) script that set the base model and the LoRA rank and create the session, and the cookbook's training loop that the script calls: each step sends forward-backward, then the optimizer step. The portal then shows Foundry's part: its log lists the operations it has run, and at the end the session's two checkpoints are listed as LoRA adapters.
+
+https://github.com/user-attachments/assets/0542bb2e-cd15-406a-be65-3f0a1a3a90d4
+
+Both recordings show later runs, of 4 and 5 December 2026, with the data and settings of [result 2](#result-2-both-training-approaches-produce-an-adapter-and-the-loss-falls); the Managed Training job ends with a training loss of 0.49 and a validation loss of 0.53, against 0.48 and 0.52 for adapter A. Waits are cut out, nothing is sped up, and the names of subscriptions and resources are covered ([`NOTICE.md`](NOTICE.md)).
+
+What both trainings produce is a LoRA adapter, not a second copy of the model. Full fine-tuning changes every weight, so each task ends in a complete copy, and each copy needs a deployment of its own. LoRA leaves the base model's weights as they are and trains two small matrices beside each weight matrix it adapts, so one copy of the base model in GPU memory serves several adapters; that is why the adapters of [result 3](#result-3-the-adapters-deploy-on-the-same-gpus) add no GPU. The narrated animation sets the two side by side, with the sizes that the [LoRA paper](https://arxiv.org/abs/2106.09685) gives for GPT-3: 350 GB for a full copy and about 35 MB for an adapter.
+
+https://github.com/user-attachments/assets/cfe61258-e868-4f28-b13f-cdfae7ff715a
 
 ### Supported models
 
@@ -606,8 +606,6 @@ Choose one option, or do both: one target deployment serves up to 8 adapters.
 
 #### A. Managed Training, in the portal
 
-The first video of [result 2](#result-2-both-training-approaches-produce-an-adapter-and-the-loss-falls) shows these steps. The data files and the display name have other names there.
-
 1. Open [https://ai.azure.com](https://ai.azure.com), switch on **New Foundry** in the header and select the project `lora-demo`.
 2. In the left menu select **Training**, then **Train**. The wizard **Train a model** opens.
 3. **Basic details:** make sure **Supervised**, **qwen3.8-27b** and **Global** are selected. Select **Next**.
@@ -615,7 +613,7 @@ The first video of [result 2](#result-2-both-training-approaches-produce-an-adap
 5. **Optional settings:** type `gsm8k` into **Display name**. The numbers on this page were trained with seed `42`; enter it in **Seed** to use the same seed. Leave **Batch size**, **Number of epochs** and **Learning rate multiplier** on Default. Select **Submit**.
 6. Wait until the job has finished. On the **Models** page, the **Models** tab then lists the adapter.
 
-The wizard shows an estimated training cost of 0.33 USD; the sample job was billed 213,000 training tokens, 0.64 USD at list price, in both of our runs.
+The first recording under [Managed Training and Programmed Training](#managed-training-and-programmed-training) goes through items 2 to 5 and on to the finished job; its data files and display name are others. The wizard shows an estimated training cost of 0.33 USD; the sample job was billed 213,000 training tokens, 0.64 USD at list price, in both of our runs.
 
 The display name becomes the end of the adapter deployment's name: `gsm8k` gives `qwen38-lora-gsm8k`. To check from your machine, run the command of step 2 again. Step 4 of its output changes to:
 
@@ -626,8 +624,6 @@ The display name becomes the end of the adapter deployment's name: `gsm8k` gives
 Why the portal: in our tests a job submitted through the API finished as succeeded but did not register its adapter when the project had never run a job submitted in the portal (3 of 3 jobs, in two regions), so there was nothing to deploy. Jobs submitted in the portal registered their adapter (2 of 2), and so did API jobs submitted later in the same project (3 of 3). The cause is not known. `up.py --train-api` submits the job through the API for that later case; when a job succeeds without a registered adapter, `up.py` says so and starts no GPU.
 
 #### B. Programmed Training, from a script
-
-The second video of [result 2](#result-2-both-training-approaches-produce-an-adapter-and-the-loss-falls) goes through the main lines of this script and shows a session in the portal.
 
 Install the Programmed Training cookbook once, in a folder outside this repository. The commands are those of its [quickstart](https://github.com/microsoft-foundry/fine-tuning/blob/0b8bcfe9519ed382a5bc202f0f1b2ce65c22a2c9/programmed_training/docs/quickstart.md), at the commit this script was written against:
 
@@ -678,7 +674,7 @@ Adapter : model_<id>-final  (a LoRA model of project lora-demo)
 Deploy  : python infra/up.py --resource-group <name> --deploy --adapter-model model_<id>-final=gsm8k-pt
 ```
 
-What success looks like: `56 of 56 optimizer steps`, a validation loss that falls (from 0.91 to 0.41 in both of our sessions), and the saved model's name in the last two lines. The session saves a checkpoint after each epoch; the project lists both as LoRA models, and step 5/5 names the final one. Copy the `Deploy` line: it is the command of step 4.
+What success looks like: `56 of 56 optimizer steps`, a validation loss that falls (from 0.91 to 0.41 in both of our sessions), and the saved model's name in the last two lines. The session saves a checkpoint after each epoch; the project lists both as LoRA models, as at the end of the second recording under [Managed Training and Programmed Training](#managed-training-and-programmed-training), and step 5/5 names the final one. Copy the `Deploy` line: it is the command of step 4.
 
 The loop is yours to change. Its settings are the `SETTINGS` constants at the top of the script, and `--prepare` shows the plan and the list price of a new setting before you pay for a session. A session is not resumed: running the command again starts a new session, which is billed again.
 
