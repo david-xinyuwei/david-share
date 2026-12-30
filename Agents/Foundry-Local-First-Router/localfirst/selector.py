@@ -45,6 +45,9 @@ class D3Selector:
         # Without these the library prints a progress bar and notes about missing GPU kernels in the middle of the first answer.
         os.environ.setdefault("TRANSFORMERS_VERBOSITY", "error")
         os.environ.setdefault("HF_HUB_DISABLE_PROGRESS_BARS", "1")
+        # The same for the INT4 package. tqdm reads its variable only when it is imported, and importing torch imports it.
+        os.environ.setdefault("TQDM_DISABLE", "1")
+        os.environ.setdefault("TRITON_DEFAULT_FP_FUSION", "1")
         import torch
 
         if threads:
@@ -55,9 +58,6 @@ class D3Selector:
         if Path(path, "d3q").is_dir():
             if not self.on_gpu:
                 raise RuntimeError(f"{Path(path).name} needs an NVIDIA GPU. Without one, use d3.1-nano or d3-lite.")
-            # Two progress bars and two notes that need no action would otherwise land between the user's question and the answer.
-            os.environ.setdefault("TQDM_DISABLE", "1")
-            os.environ.setdefault("TRITON_DEFAULT_FP_FUSION", "1")
             sys.path.insert(0, str(path))
             from d3q.load import load_d3
 
