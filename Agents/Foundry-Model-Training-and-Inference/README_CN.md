@@ -10,7 +10,9 @@
 
 ## 目的
 
-**先看 Microsoft 怎么介绍这三项服务。** Microsoft Learn 的定义是：[Managed Training](https://learn.microsoft.com/en-us/azure/foundry/fine-tuning/overview#choose-your-training-approach)（托管训练）按你的数据和设置运行训练任务，[Programmed Training](https://learn.microsoft.com/en-us/azure/foundry/fine-tuning/programmed-training/overview)（预览）让你用 Python 控制每一步训练，两者都不用你准备训练 GPU；[Managed compute](https://learn.microsoft.com/en-us/azure/foundry/concepts/managed-compute-overview)（托管计算）在专用 GPU 容量上运行开源模型，GPU 拓扑、运行时、容器镜像和安全补丁由 Microsoft 负责。下面两张 Microsoft Ignite 2026 的幻灯片说明三者怎么衔接。
+为了让 Qwen3.8-27B 按指定格式作答，我们在 Microsoft Foundry 上用同一份 GSM8K 数据训练了两个 LoRA 适配器。一个通过 [Managed Training](https://learn.microsoft.com/en-us/azure/foundry/fine-tuning/overview#choose-your-training-approach) 在门户提交训练任务，另一个通过 [Programmed Training（预览）](https://learn.microsoft.com/en-us/azure/foundry/fine-tuning/programmed-training/overview) 用 Python 控制训练循环。两种方式都由 Foundry 提供训练 GPU。
+
+推理时，两个适配器在 [Managed compute](https://learn.microsoft.com/en-us/azure/foundry/how-to/deploy-lora-managed-compute) 上共用一份基础模型和两块 H100。应用向同一个端点发送请求，通过 `model` 字段选择基础模型或任一适配器。
 
 <img src="images/ignite-brk252-s39-from-trained-to-deployed.png" width="900" alt="Microsoft Ignite 2026 场次 BRK252 公开演示文稿第 39 页，标题 From Trained to Deployed（英文）。名为 From training to production 的框里，Managed training 和 Programmatic training 都得到 Trained model（训练好的模型）；在 Microsoft Foundry 下，训练好的模型要么进 Dedicated Foundry deployment（OpenAI 和 MAI 模型），要么进 Foundry managed compute（OSS 开源模型）。">
 
@@ -20,7 +22,7 @@
 
 [BRK246](https://ignite.microsoft.com/en-US/sessions/BRK246) 第 19 页：多个 LoRA 适配器共用 Managed compute 上的一个基础模型。每个适配器都是一个有自己名称的部署，跑在基础模型的 GPU 上，所以多挂一个不增加 GPU。[结果 3](#结果-3适配器部署在同一组-gpu-上) 用两个适配器实测了这一点。
 
-**这次测试要验证什么。** 想让开放权重的模型按自己的格式作答，团队通常要准备两次 GPU：一次微调，一次部署。这次用 **Qwen3.8-27B**（预览）测试 Microsoft Foundry 能不能把两件事都接过去：用 **Managed Training**（托管训练）或 **Programmed Training**（预览）训练 LoRA 适配器，再部署到 **Managed compute**（托管计算）上调用。之后又测了部署模板和提速手段、自己 GPU 上训练的适配器，以及 Foundry 训练出的适配器能不能下载。
+我们用 50 道验证题比较微调前后的回答格式和答对率，再测不同部署模板和并发量下的推理速度与成本。
 
 八个问题和答案在[实现效果](#实现效果)开头的表里；两种训练方式的区别、支持的模型、价格和区域在 [Managed Training 和 Programmed Training](#managed-training-和-programmed-training)；要自己复现，按[操作步骤](#操作步骤)做。
 

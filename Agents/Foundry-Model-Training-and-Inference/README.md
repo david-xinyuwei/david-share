@@ -10,7 +10,9 @@ Author: Xinyu Wei · [中文](README_CN.md)
 
 ## Purpose
 
-**How Microsoft describes the three services.** Per Microsoft Learn, [Managed Training](https://learn.microsoft.com/en-us/azure/foundry/fine-tuning/overview#choose-your-training-approach) runs a training job from your data and settings, and [Programmed Training](https://learn.microsoft.com/en-us/azure/foundry/fine-tuning/programmed-training/overview) (preview) lets you control the training steps in Python; neither needs a training GPU of yours. [Managed compute](https://learn.microsoft.com/en-us/azure/foundry/concepts/managed-compute-overview) hosts open-source models on dedicated GPU capacity, and Microsoft owns the GPU topology, runtime, container image and security patching. Two Microsoft Ignite 2026 slides show how they fit together.
+To teach Qwen3.8-27B to answer in a specific format, we trained two LoRA adapters on the same GSM8K data in Microsoft Foundry. For the first, we submitted a [Managed Training](https://learn.microsoft.com/en-us/azure/foundry/fine-tuning/overview#choose-your-training-approach) job in the Foundry portal. For the second, we used [Programmed Training (preview)](https://learn.microsoft.com/en-us/azure/foundry/fine-tuning/programmed-training/overview) to control the training loop in Python. Foundry provided the training GPUs in both cases.
+
+At inference time, both adapters share one copy of the base model and two H100 GPUs on [Managed compute](https://learn.microsoft.com/en-us/azure/foundry/how-to/deploy-lora-managed-compute). The application sends requests to a single endpoint and uses the `model` field to select the base model or either adapter.
 
 <img src="images/ignite-brk252-s39-from-trained-to-deployed.png" width="900" alt="Slide 39 of the public deck of Microsoft Ignite 2026 session BRK252, titled From Trained to Deployed. In a box named From training to production, Managed training and Programmatic training both lead to a Trained model; under Microsoft Foundry the trained model goes either to a Dedicated Foundry deployment for OpenAI and MAI models or to Foundry managed compute for OSS models.">
 
@@ -20,7 +22,7 @@ Author: Xinyu Wei · [中文](README_CN.md)
 
 [BRK246](https://ignite.microsoft.com/en-US/sessions/BRK246), slide 19: several LoRA adapters share one base model on Managed compute. Each is a deployment with its own name and runs on the base model's GPUs, so adding one adds no GPU. [Result 3](#result-3-the-adapters-deploy-on-the-same-gpus) does this with two adapters.
 
-**What this test checks.** A team that wants an open-weight model to answer in its own format usually has to find GPUs twice: once to fine-tune the model and once to serve the result. This test checks whether Microsoft Foundry takes over both for **Qwen3.8-27B** (preview): train a LoRA adapter with **Managed Training** or **Programmed Training** (preview), then serve it on **Managed compute** and call it. Later tests cover the model's deployment templates and speed levers, an adapter trained on a GPU of our own, and whether an adapter that Foundry trained can be downloaded.
+We compared response format and accuracy before and after fine-tuning on 50 validation questions. We then measured inference speed and cost across deployment templates and concurrency levels.
 
 The eight questions and answers are in the table that opens [Results](#results). How the two training approaches differ, the supported models, prices and regions are under [Managed Training and Programmed Training](#managed-training-and-programmed-training). To reproduce the test, follow the [Steps](#steps).
 
