@@ -11,18 +11,22 @@ from .config import HOME
 class OnDeviceModel:
     """A model from the Foundry Local catalog, run in this process. No server, no port, no network once it is downloaded."""
 
-    def __init__(self, alias: str, context_tokens: int = 8192, max_output_tokens: int = 1024):
+    def __init__(self, name: str, context_tokens: int = 8192, max_output_tokens: int = 1024):
+        """name is one exact version, such as qwen3.5-4b-generic-cpu:3, or an alias, such as qwen3.5-4b: then Foundry Local picks
+        the version for this computer. With a small GPU that is the GPU version, which leaves the selector too little GPU memory."""
         from foundry_local_sdk import Configuration, FoundryLocalManager
 
         if FoundryLocalManager.instance is None:
             FoundryLocalManager.initialize(Configuration(app_name="local_first_router", app_data_dir=str(HOME / "foundry-local")))
         self._manager = FoundryLocalManager.instance
-        missing = [ep.name for ep in self._manager.discover_eps() if not ep.is_registered]
-        if missing:
-            self._manager.download_and_register_eps(missing)
-        model = self._manager.catalog.get_model(alias)
+        if "-cpu:" not in name:  # a CPU version runs without the execution providers for GPUs and NPUs, about 0.5 GB of downloads
+            missing = [ep.name for ep in self._manager.discover_eps() if not ep.is_registered]
+            if missing:
+                self._manager.download_and_register_eps(missing)
+        catalog = self._manager.catalog
+        model = catalog.get_model_variant(name) if ":" in name else catalog.get_model(name)
         if model is None:
-            raise RuntimeError(f"Foundry Local has no model called {alias!r} for this computer")
+            raise RuntimeError(f"Foundry Local has no model called {name!r} for this computer")
         if not model.is_cached:
             model.download()
         self.name = model.id

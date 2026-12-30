@@ -14,9 +14,9 @@ class Config:
     cloud_endpoint: str
     cloud_deployment: str
     selector_path: str = str(HOME / "d3.1-nano")
-    on_device_model: str = "qwen3.5-4b"
+    on_device_model: str = "qwen3.5-4b-generic-cpu:3"  # the version all results are from; "qwen3.5-4b" lets Foundry Local choose
     context_tokens: int = 8192  # question and answer together; 8,192 more take about 0.5 GB more memory
-    cutoff: float = 0.18  # chosen by tools/calibrate.py for qwen3.5-4b, data/questions.jsonl and the wording in selector.py
+    cutoff: float = 0.18  # chosen by tools/calibrate.py for that model, data/questions.jsonl and the wording in selector.py
     cloud_effort: str = "medium"
     selector_both_orders: bool = False  # true for d3-lite: see docs/MODELS.md; the cut-off has to be chosen again
 

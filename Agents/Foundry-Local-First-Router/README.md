@@ -267,7 +267,7 @@ Running the command again updates the same resources and keeps what is already d
 | `-Capacity` | 50 | rate limit in thousands of tokens per minute; not what you pay for |
 | `-CloudEndpoint`, `-CloudDeployment` | none | use a deployment you already have and create nothing in Azure |
 | `-Selector` | `auto` | `auto` goes by GPU memory: `d3.1-nano` with 8 GB or more, `d3.1-nano-INT4` with 4 to 6 GB, and `d3.1-nano` on the CPU without an NVIDIA GPU. Or name one, `d3-lite` included |
-| `-OnDeviceModel` | `qwen3.5-4b` | another model of the Foundry Local catalog; run step 5 after changing it |
+| `-OnDeviceModel` | `qwen3.5-4b-generic-cpu:3` | Another model of the Foundry Local catalog. With an alias such as `qwen3.5-4b`, Foundry Local picks the version for the hardware. After a change, do step 5 |
 | `-Python` | `python` | the Python that creates the environment |
 
 With a deployment you already have:

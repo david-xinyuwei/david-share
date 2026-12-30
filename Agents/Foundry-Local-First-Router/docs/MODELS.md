@@ -16,6 +16,8 @@ These figures are from a server CPU without a GPU. A question that stays on the 
 
 **Why d3.1-nano takes twice its download in memory.** The downloaded weights are 16-bit BF16. The CPU of the test machine is slow with BF16: one very short question took 6.8 seconds, against 1.2 in 32-bit FP32. So on a CPU the program converts the model to FP32. In BF16 it takes 5.1 GB.
 
+**With a GPU, Qwen3.5-4B still runs on the CPU.** Given only the alias `qwen3.5-4b`, Foundry Local picks the GPU version on a PC with a GPU. On the A2000 with its 4 GB that version and the selector compete for the GPU memory, and the answer to the byte question took 14.4 seconds instead of 1.2. So the default names the CPU version in full, `qwen3.5-4b-generic-cpu:3`. On a PC with more GPU memory the alias is worth a try, with a new cut-off.
+
 **How much CPU it needs.** The same machine, with the program held to some of its physical cores, on the 18 questions that stay on the PC:
 
 | Physical CPU cores | d3.1-nano scores, median, seconds | d3.1-nano scores, longest, seconds | Qwen3.5-4B answers, median, seconds | From question to answer, median, seconds | Peak memory of the program, GB |
@@ -38,6 +40,8 @@ How long the selector takes for a question, on 48 short questions. The two rows 
 | laptop GPU, RTX A2000, 4 GB | d3.1-nano-INT4 | 0.4 | 0.5 | 2.8, GPU memory |
 | laptop GPU, RTX A2000, 4 GB | d3.1-nano | 2.2 | 4.4 | 5.2, GPU memory, does not fit |
 | laptop GPU, RTX A2000, 4 GB | d3-lite | 0.2 | 0.3 | 2.0, GPU memory |
+
+The INT4 row was measured once more with the program of this repository: a median of 0.3 seconds, and exactly the same 48 scores.
 
 A longer text takes longer. Seconds for the same meeting notes, cut to four lengths:
 

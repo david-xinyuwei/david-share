@@ -267,7 +267,7 @@ READY. Next: ./infra/verify.ps1
 | `-Capacity` | 50 | 速率上限，单位是每分钟千个 token；不按它收费 |
 | `-CloudEndpoint`、`-CloudDeployment` | 无 | 用您已有的部署，不在 Azure 里新建任何东西 |
 | `-Selector` | `auto` | `auto` 按显存选：8 GB 以上用 `d3.1-nano`，4 到 6 GB 用 `d3.1-nano-INT4`，没有 NVIDIA 显卡时在 CPU 上用 `d3.1-nano`。也可以指定，包括 `d3-lite` |
-| `-OnDeviceModel` | `qwen3.5-4b` | Foundry Local 目录里的另一个模型；换了之后要做第 5 步 |
+| `-OnDeviceModel` | `qwen3.5-4b-generic-cpu:3` | Foundry Local 目录里的另一个模型。写别名（如 `qwen3.5-4b`）时，由 Foundry Local 按硬件挑版本；换了之后要做第 5 步 |
 | `-Python` | `python` | 用哪个 Python 创建环境 |
 
 用您已有的部署：

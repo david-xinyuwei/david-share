@@ -690,5 +690,10 @@
   "fp32_ram_GB": 9.62,
   "bf16_seconds": 6.8,
   "fp32_seconds": 1.2
+ },
+ "laptop_with_the_int4_selector_on_the_gpu": {
+  "selector_measured_again_median_s": 0.286,
+  "byte_question_answered_by_the_cpu_version_s": 1.22,
+  "byte_question_answered_by_the_gpu_version_s": 14.4
  }
 }

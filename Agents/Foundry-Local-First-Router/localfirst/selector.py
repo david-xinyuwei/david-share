@@ -3,6 +3,7 @@ from __future__ import annotations
 
 import os
 import sys
+import warnings
 from pathlib import Path
 
 ON_DEVICE, CLOUD = "on_device", "cloud"
@@ -54,10 +55,16 @@ class D3Selector:
         if Path(path, "d3q").is_dir():
             if not self.on_gpu:
                 raise RuntimeError(f"{Path(path).name} needs an NVIDIA GPU. Without one, use d3.1-nano or d3-lite.")
+            # Two progress bars and two notes that need no action would otherwise land between the user's question and the answer.
+            os.environ.setdefault("TQDM_DISABLE", "1")
+            os.environ.setdefault("TRITON_DEFAULT_FP_FUSION", "1")
             sys.path.insert(0, str(path))
             from d3q.load import load_d3
 
-            self._model = load_d3(str(path), device="cuda:0")
+            with warnings.catch_warnings():
+                warnings.filterwarnings("ignore", message=".*quantization_config.*")
+                self._model = load_d3(str(path), device="cuda:0")
+            self.p_cloud("warm-up")  # the first reading compiles the GPU kernels, which takes a few seconds
             return
         from transformers import AutoModel
 
