@@ -2,7 +2,7 @@
 
 [![Model](https://img.shields.io/badge/model-GPT--6.3%20Astra%202026--12--11-0078D4)](#purpose)
 [![Deploy](https://img.shields.io/badge/deploy-Bicep%20%2B%20one%20script-0078D4)](#steps)
-[![CAD kernel](https://img.shields.io/badge/CAD-CadQuery%202.8%20%C2%B7%20OpenCascade-0078D4)](#terms-used-on-this-page)
+[![CAD kernel](https://img.shields.io/badge/CAD-CadQuery%202.8%20%C2%B7%20OpenCascade-0078D4)](docs/HOW_IT_WORKS.md#terms)
 [![Scenarios](https://img.shields.io/badge/scenarios-20%20%C2%B7%20English%20%2B%20Chinese-0078D4)](#results)
 [![Offline tests](https://img.shields.io/badge/offline%20tests-15%20repo%20%2B%20104%20Python%20%2B%2043%20Node-0078D4)](docs/TESTING.md)
 
@@ -10,136 +10,51 @@ Author: Xinyu Wei · [中文](README_CN.md)
 
 ## Purpose
 
-To let thermal-management engineers see a part before they open SolidWorks, we built a 3D modeling studio. The engineer gives it one sentence or a 2D drawing, and GPT-6.3 Astra in Microsoft Foundry, the newest Astra model among the [Azure OpenAI reasoning models](https://learn.microsoft.com/en-us/azure/foundry/openai/how-to/reasoning), writes the modeling code. Minutes later the browser shows a 3D model to turn around and cut open, and the studio can build a STEP solid whose volume and mass are computed exactly.
+To let thermal-management engineers see a part before they open SolidWorks, we built a 3D modeling studio. The engineer gives it one sentence or a 2D drawing, and [GPT-6.3 Astra](https://techcommunity.microsoft.com/blog/azure-ai-foundry-blog/gpt-6-3-astra-is-broadly-available-in-microsoft-foundry/4582566) in Microsoft Foundry, the newest Astra model among the [Azure OpenAI reasoning models](https://learn.microsoft.com/en-us/azure/foundry/openai/how-to/reasoning), writes the modeling code. Minutes later the browser shows a 3D model to turn around and cut open, and the studio can build a STEP solid whose volume and mass are computed exactly.
 
 To change the part, the engineer just says so, for example "make the channels 8 instead of 6", and the model edits the previous version. Scripts in this repository deploy the studio in two ways: on an Azure VM, or as a Microsoft Foundry [hosted agent](https://learn.microsoft.com/en-us/azure/foundry/agents/concepts/hosted-agents#hosted-agents), a containerized agent application that runs on Agent Service.
 
-<img src="images/official-blog-gpt-6-3-astra.jpg" width="900" alt="Cover picture of the Microsoft Foundry Blog post of 15 December 2026: GPT-6.3 Astra, Available now in Microsoft Foundry, with the Microsoft logo, on a night sky.">
+<img src="images/official-learn-hosted-agent-architecture.png" width="700" alt="Diagram of Microsoft Learn: the architecture of a hosted agent. Clients call a dedicated agent endpoint over protocols such as Responses, Invocations and Activity, authenticated with Microsoft Entra ID. Agent Service holds the container image, agent versions, agent identity and conversations, and starts a per-session VM-isolated sandbox; it goes idle after 15 minutes and resumes with the next call. The sandbox calls models and your own Azure services with the agent identity.">
 
-[GPT-6.3 Astra is broadly available in Microsoft Foundry](https://techcommunity.microsoft.com/blog/azure-ai-foundry-blog/gpt-6-3-astra-is-broadly-available-in-microsoft-foundry/4582566), Microsoft Foundry Blog, 15 December 2026, the post's cover picture. The post calls the model "stronger at coding, engineering and professional analysis" and lists engineering design among its uses: "turn 3D models into 2D technical drawings, and refine designs from simulation results". This studio goes the other way, from a sentence or a drawing to a 3D model and a STEP solid.
+Source: the architecture figure of the Microsoft Learn page [Hosted agents in Foundry Agent Service](https://learn.microsoft.com/en-us/azure/foundry/agents/concepts/hosted-agents#how-it-works), with a thin gray frame added. The studio's second edition runs this way: a request enters the agent's endpoint with a Microsoft Entra token, each signed-in browser has its own sandbox, and the agent calls the models with its own identity. The figure says idle after 15 minutes; the studio sets 30.
 
-**The problem.** A thermal-management engineer often starts a new part from one sentence or a 2D drawing: "a 320 × 180 × 12 mm aluminium cold plate with six S-shaped channels", an electronic expansion valve body, a manifold module with pumps and valves. Before anyone opens SolidWorks, the team wants to turn the idea around, check its mass and heat-transfer area, compare two versions and show it in a review. Text-to-image and text-to-mesh models return a picture or a mesh with no dimensions, no mass and no STEP file.
+The model writes code, not pixels. In **Track A** it writes a complete three.js page that the browser renders as an interactive concept model. In **Track B** it writes a CadQuery script that the **OpenCascade** kernel turns into a STEP solid whose volume and mass are computed exactly. **Tracks C and D** use image models for renders and concept pictures. After each live result the model checks it once more and repairs clear faults in the same task.
 
-This studio asks **GPT-6.3 Astra** on Microsoft Foundry to write code instead of pixels. In **Track A** it writes a complete three.js page that the browser renders as an interactive concept model. In **Track B** it writes a CadQuery script that the **OpenCascade** kernel turns into a STEP solid whose volume and mass are computed exactly. After each result the model checks it once more and repairs clear faults in the same task, so the engineer does not have to ask for the repair ([Result 7](#result-7-the-self-check)). Image models only make presentation pictures (Tracks C and D).
+The repository ships 20 saved examples that open with no model call. Both editions were deployed and checked from the outside; in a separate test, 120 faults were planted in the saved examples to see how many the self-check reports.
 
-The repository deploys the studio for you. One script, `infra/up.ps1`, creates the Azure resources (the model deployments, a managed identity with its role, the network and an Ubuntu VM), installs the studio on the VM and serves it over HTTPS; `infra/verify.ps1` checks it from the outside and `infra/down.ps1` removes everything ([Steps](#steps)). A second script, `infra/up-hosted.ps1`, deploys the same studio without a VM: as a Microsoft Foundry hosted agent behind a web front on Azure Container Apps ([step 2b](#2b-or-deploy-it-as-a-microsoft-foundry-hosted-agent)); the same `verify.ps1` and `down.ps1` check and remove it.
-
-This repository answers seven questions:
-
-1. Can **GPT-6.3 Astra** generate an interactive three.js concept model, and can **OpenCascade** (via CadQuery) turn the same part into an exact STEP solid with matching renders?
-2. Does the studio cover multiple engineering parts out of the box without requiring a live model call first?
-3. Can engineers inspect internal channels and individual components directly on the B-rep solid in the browser?
-4. Can one script deploy the studio on Azure, verify every path over HTTPS, and tear everything down cleanly?
-5. Can a render show the part where such parts are really installed, found by a web search rather than a scene written by hand?
-6. Can the same studio run as a Microsoft Foundry hosted agent, with no VM, and pass the same checks?
-7. When a live result comes out wrong, does the studio notice and repair it by itself?
-
-The answers are under [Results](#results). To deploy, verify and remove the studio in your own subscription, follow the [Steps](#steps). What each test layer checks is in [docs/TESTING.md](docs/TESTING.md), and third-party licenses and image origins are in [NOTICE.md](NOTICE.md).
-
-| Deliverable | Where | Use it to |
-|---|---|---|
-| Deployment automation | `infra/`: `main.bicep`, `up.ps1`, `verify.ps1`, `down.ps1`, `vm-install.sh` | create every Azure resource and the VM, install the studio and serve it over HTTPS, check it from outside, remove it |
-| Hosted-agent edition | `infra/`: `hosted.bicep`, `up-hosted.ps1`, `deploy_agent.py`; `studio/hosted/` | run the same studio as a Microsoft Foundry hosted agent behind an Azure Container Apps web front, with no VM; [studio/hosted/README.md](studio/hosted/README.md) explains the two parts and what was measured |
-| The studio | `studio/`: FastAPI backend, browser front end | the application itself; 20 scenario cards in three groups (thermal components, notebook and electronics manufacturing, general products), English and Chinese UI |
-| Prompts, output contracts and check rules | `studio/scenarios.py`; `CAD_PROMPT`, `CHECK_RULES` and `SOLID_RULES` in `studio/app.py` | see exactly what GPT-6.3 is told: four marked blocks for the three.js page, `PARTS` / `MATERIALS` for the CadQuery script, and what counts as a fault in the self-check |
-| CAD runner | `studio/cad_runner.py` | run model-written CadQuery safely: allow-list check, separate process, STEP / STL / GLB export, automatic edge break, measurements for the self-check |
-| 40 saved 3D pages | `studio/cache/` | open every scenario instantly without calling Azure: the 20 pages GPT-6.3 wrote in Chinese, and the same 20 pages with their words translated into English |
-| 20 saved CadQuery scripts in both languages | `studio/cad_saved/`, `studio/cad_saved_en/` | build the STEP solids of the saved examples with no model call; the scripts are what GPT-6.3 wrote, and the `.json` next to each Chinese script records its effort, attempts, time and tokens |
-| 16 reference scripts in both languages, 15 of them hand-written | `studio/cad_examples/`, `studio/cad_examples_en/` | build a reference solid instead of the saved one (`pregen_cad.py --reference`); `coldplate.py` is also the worked example inside the model's prompt; `nb_drawing2d.py` is an earlier answer of GPT-6.2, not hand-written |
-| VM setup scripts | `studio/deploy/` | the host setup and install scripts, nginx and systemd files that `infra/vm-install.sh` runs on the VM; `deploy.ps1` pushes a local working copy to an existing VM over SSH |
-| Tests | `tests/test_offline.py`, `studio/tests/` | check your copy offline; [docs/TESTING.md](docs/TESTING.md) says what each test layer checks |
+The seven questions and answers are in the table that opens [Results](#results); how the editions differ is under [Two editions](#two-editions-a-vm-or-a-microsoft-foundry-hosted-agent). To deploy, verify and remove the studio in your own subscription, follow the [Steps](#steps). How a request moves, what the repository holds and the terms used here are in [`docs/HOW_IT_WORKS.md`](docs/HOW_IT_WORKS.md).
 
 Seven things to know before you start (including what the studio is not):
 
-- Both editions were deployed and checked on 26 December 2026 with `gpt-6.3-astra` (`2026-12-11`): the VM edition in `eastus2`, the hosted-agent edition in `swedencentral` with its web front in `northeurope`. The image model was `gpt-image-2.5-flare`, because the test subscription had no free quota for the default `gpt-image-2.5-sunburst`. Versions: CadQuery `2.8.0` (`cadquery-ocp` `7.9.3.1.1`), Azure CLI `2.91.0` and PowerShell `7.7.0` on Windows 11; `infra/*.ps1` were not tested on macOS or Linux. The 20 saved examples were made by GPT-6.3 Astra at reasoning effort `xhigh` on 24 to 26 December 2026.
-- The metrics GPT-6.3 prints next to a Track A model are its own estimates. Track B computes volume, mass, bounding box and surface area exactly, but of a solid that GPT-6.3 built from a description: a concept part with no tolerances or drawings, not a checked design.
-- In the 20 saved examples, GPT-6.3 wrote the code of every page and every CadQuery script. It did not write three things: the car body and laptop shells that five of the pages load from `studio/static/assets/`, the material and lighting library `studio/static/studio-kit.js` that all pages use, and the small chamfers on the sharp edges of the solids, which the CAD runner adds. The prompt behind every STEP also contains one hand-written script, `studio/cad_examples/coldplate.py`, as a worked example. So judge what the model does from nothing on the mountain bike, the drone or a part of your own, not on the cold plate.
-- The self-check is a second look by the same model, helped by measurements of the CAD kernel. It is there to catch a result that is plainly wrong; it does not check dimensions against a drawing, strength or whether the part can be made.
-- gpt-image pictures are illustrations; the model may change proportions and details. The engineering render of Track C is the picture that lines up with the STEP.
-- **Installed in context** places the part where a web search says such parts are really installed, but the image model still draws the scene: the surroundings show where the part goes, not a specific product. The page lists the search sources under the prompt.
-- A live call takes minutes and costs tokens. The VM bills while it runs; in the hosted-agent edition the web front bills while it runs and each visitor's agent session while its compute runs. Browsing the 20 saved examples calls no model.
-
-| Responsibility | Microsoft Foundry | This repository | You |
-|---|---|---|---|
-| Models | runs GPT-6.3 Astra through the Responses API (its web search tool included), gpt-image-2.5 and, optionally, MAI-Image-2.6 and MAI-Image-2.7 | the prompts, output contracts and check rules; `infra/main.bicep` or `infra/hosted.bicep` creates the model deployments | the quota; you pay for the tokens |
-| Running the studio | runs the hosted agent's container, one sandbox per signed-in browser (hosted-agent edition) | app, CAD runner, the deployment that creates the VM and installs the studio, or builds the images and creates the hosted agent and its web front | an Azure subscription in which you can create resources and assign roles; you pay for the VM, or for the web front and the agent sessions, while they run |
-| Engineering decisions | — | exact B-rep metrics of each generated solid; the self-check for plainly wrong results | design review, tolerances, release |
+1. Both editions were deployed and checked on 26 December 2026 with `gpt-6.3-astra` (`2026-12-11`): the VM edition in `eastus2`, the hosted-agent edition in `swedencentral` with its web front in `northeurope`. The image model was `gpt-image-2.5-flare`, because the test subscription had no free quota for the default `gpt-image-2.5-sunburst`. `infra/*.ps1` were tested on Windows 11 only, not on macOS or Linux.
+2. The metrics GPT-6.3 prints next to a Track A model are its own estimates. Track B computes volume, mass, bounding box and surface area exactly, but of a solid that GPT-6.3 built from a description: a concept part with no tolerances or drawings, not a checked design.
+3. In the 20 saved examples, GPT-6.3 wrote the code of every page and every CadQuery script. It did not write three things: the car body and laptop shells that five of the pages load from `studio/static/assets/`, the material and lighting library `studio/static/studio-kit.js` that all pages use, and the small chamfers on the sharp edges of the solids, which the CAD runner adds. The prompt behind every STEP also contains one hand-written script, `studio/cad_examples/coldplate.py`, as a worked example. So judge what the model does from nothing on the mountain bike, the drone or a part of your own, not on the cold plate.
+4. The self-check is a second look by the same model, helped by measurements of the CAD kernel. It is there to catch a result that is plainly wrong; it does not check dimensions against a drawing, strength or whether the part can be made.
+5. gpt-image pictures are illustrations; the model may change proportions and details. The engineering render of Track C is the picture that lines up with the STEP.
+6. **Installed in context** places the part where a web search says such parts are really installed, but the image model still draws the scene: the surroundings show where the part goes, not a specific product. The page lists the search sources under the prompt.
+7. A live call takes minutes and costs tokens. The VM bills while it runs; in the hosted-agent edition the web front bills while it runs and each visitor's agent session while its compute runs. Browsing the 20 saved examples calls no model.
 
 <img src="images/architecture-en.png" width="900" alt="Architecture: four tracks across browser, Azure VM and Microsoft Foundry. Track A: the browser runs the three.js page GPT-6.3 wrote; the backend builds the prompt and streams GPT-6.3 Astra's answer; the model then looks at the finished scene and fixes clear faults. Track B: the CAD runner checks and runs GPT-6.3's CadQuery script with OpenCascade, measures the solid and returns STEP; the model fixes errors and checked faults, up to 3 versions. Track C: gpt-image-2.5 redraws a snapshot, while the engineering renderer draws the STEP mesh with no model. Track D: concept images from gpt-image-2.5 or MAI-Image-2.6. Model calls use the VM's managed identity.">
 
-What the figure shows: the four tracks, which code is ours, and which model each track calls; `infra/up.ps1` creates the VM and the Foundry side of it. It is an original explanatory diagram. Not drawn: the web search that runs before an **Installed in context** render (item 3 below).
-
-### How a request moves
-
-1. **Track A, 3D model.** The browser posts the conversation to `/api/generate`. The backend adds the system prompt (output contract plus modeling rules for the scenario) and streams GPT-6.3 Astra's answer back over SSE. GPT-6.3 writes four marked blocks: `<<<SUMMARY>>>`, a complete three.js page in `<<<HTML>>>`, the metrics as JSON in `<<<METRICS>>>`, and three follow-up ideas. When the HTML block closes, the browser starts rendering it in a sandboxed iframe while the metrics are still streaming. The last three model answers stay in the conversation, so "make the channels 8 instead of 6" edits the previous version. If the service breaks an answer off halfway, the backend asks again once in the same request, and the page says so. **Self-check:** once the scene is drawn, the page sends a picture of it to `/api/selfcheck`, where the same model looks at it twice, independently, at reasoning effort `low`. A fault counts only when both looks report one; the page then takes a second picture 4 s later, so that a picture taken too early starts no repair. Faults that remain go back to GPT-6.3 as the next message, at most 2 times, and the version with the fewest faults stays on screen.
-2. **Track B, CAD solid.** **Generate STEP** sends the same part to `/api/cad`: your request with its drawing, GPT-6.3's summary, the scene code of the three.js page and points sampled from its surface. GPT-6.3 writes a CadQuery script along the axes of that scene, with 2 to 12 named parts for a component and 12 to 30 for a system. `cad_runner.py` parses it and rejects anything outside an allow-list (only `cadquery`, `math` and a few standard modules; no `open`, `exec` or exporters), runs it in a separate Python process without the server's Azure settings, breaks sharp edges with R0.3–1.2 mm fillets, and exports `model.step` (an assembly with part names), `model.stl`, `model.glb` and `parts.json`. OpenCascade computes volume, mass, bounding box and surface area from the exact solid. If the script fails, the error goes back to GPT-6.3. **Self-check:** when it runs, the server first compares the solid with the points from the page; one that fits them only as a mirror image goes back to GPT-6.3. Then the kernel tests that every body is valid and closed and measures which parts touch no other part; the model compares these facts, the parts list and the overall size with your request, again in two looks. An invalid body or a confirmed fault goes back to GPT-6.3 like an error. Errors, faults and answers the service broke off share 3 attempts.
-3. **Track C, images.** **Photoreal render** sends a WebGL snapshot of the 3D view to gpt-image-2.5 (`images.edit`) in the **Style** picked next to it: **Studio product shot**, **Trade-show lighting**, **Exploded-view poster**, **Section illustration** or **Installed in context**. For **Section illustration** the snapshot is taken with the solid already cut open. On a card that shows no physical part (APS scheduling) the styles that need one are greyed out. For **Installed in context** the backend first asks the GPT-6.3 deployment where such a part is really installed, through the Responses API with the `web_search` tool; the short scene it returns goes into the image prompt, and the page shows the scene and its sources. A card can limit where the search looks (`web_search` in `studio/scenarios.py`); if the search fails, the card's own scene is used. With `MAI_RENDER_MODEL` set, an **MAI render** tab sends the same snapshot to MAI-Image-2.7. The engineering render instead draws the STEP's mesh with three.js, from the same camera as the STEP outline, so the two coincide; no image model is involved.
-4. **Track D, concept image.** Before any 3D exists, a sentence becomes a concept picture (gpt-image-2.5, or MAI-Image-2.6 which can search the web first); **Build 3D from this image** attaches it to a Track A request.
-5. **Proposal.** **Proposal (.docx)** assembles the request, screenshots, metrics and STEP data with python-docx, plus one GPT-6.3 call that writes the key points, risks and next steps.
-6. **Sign-in and keys.** Visitors sign in to the studio; every model call uses the server's connection. On the VM the backend gets a Microsoft Entra token with its managed identity, in the hosted agent with the agent's own identity, locally with `az login`; the browser never receives a key or token.
-
-`SELF_CHECK=0` in the server's `.env` turns both self-checks off.
-
-### Two editions: a VM or a Microsoft Foundry hosted agent
-
-Both editions run the same `studio/` code and show the same page. They differ in where the backend runs and how the browser reaches it.
-
-| Edition | VM: `infra/up.ps1` (step 2) | Microsoft Foundry hosted agent: `infra/up-hosted.ps1` (step 2b) |
-|---|---|---|
-| Where `studio/app.py` runs | under systemd on an Ubuntu 24.04 VM, behind nginx | in a container that Microsoft Foundry Agent Service runs as a hosted agent: one sandbox (4 vCPUs, 8 GiB) per signed-in browser |
-| What the browser opens | the VM's HTTPS address | a web front on Azure Container Apps: it serves the page, the sign-in and the saved examples, and relays every live request to the agent |
-| Identity of the model calls | the VM's managed identity | the agent's own identity; the web front's identity may only call the agent |
-| Files a live run writes (STEP, renders) | the VM's disk | the session's storage |
-| How the code gets there | the VM downloads `studio/` from this repository and builds the STEP solids of the 20 saved examples | three images built in your Azure Container Registry: dependencies, data (three.js and the STEP solids of the 20 saved examples), code |
-| What bills while nobody uses it | the VM | the web front's one replica; an agent session stops its compute 30 minutes after its last request |
-
-```mermaid
-flowchart LR
-    B["Browser"] -->|"HTTPS, sign-in cookie"| F["Web front<br/>Azure Container Apps<br/>studio/hosted/front_main.py"]
-    F -->|"POST invocations, Entra token<br/>role Foundry Agent Consumer<br/>one session per signed-in browser"| A["Hosted agent thermal-3d-studio<br/>Microsoft Foundry Agent Service<br/>studio/hosted/agent_main.py runs studio/app.py"]
-    A -->|"Entra token of the agent's identity<br/>role Cognitive Services OpenAI User"| M["Model deployments<br/>gpt-6.3-astra, gpt-image-2.5-sunburst"]
-    R["Azure Container Registry<br/>images base, data, code"] -.->|"AcrPull by identity"| F
-    R -.->|"AcrPull by identity"| A
-```
-
-Why a web front: a hosted agent's endpoint accepts Microsoft Entra tokens only and passes no cookie, so a browser cannot open it directly. The front keeps the page and the sign-in, and sends each studio API call to the agent through the Invocations protocol; the agent's answer, a stream included, comes back unchanged. Each signed-in browser gets its own agent session, and another identity cannot use it. Both parts run the same image (`STUDIO_ROLE=front` selects the front). The measurements behind these statements, and the limits found, are in [studio/hosted/README.md](studio/hosted/README.md).
-
-### Terms used on this page
-
-| Term | Meaning here |
-|---|---|
-| three.js, WebGL | a JavaScript 3D library and the browser API it draws with; Track A's output is a three.js page |
-| B-rep (boundary representation) | how CAD describes a solid: exact faces (planes, cylinders, free-form surfaces) bounded by edges and closed into a volume. A Ø6 mm hole is a cylinder of radius 3 mm, not a ring of triangles |
-| OpenCascade (OCCT) | open-source geometry kernel: builds B-rep solids, booleans and fillets; reads and writes STEP |
-| CadQuery | Python library that describes a part as code and calls OpenCascade |
-| STEP (`.step`, ISO 10303) | the exchange format CAD programs read; it carries the exact B-rep and the part names into SolidWorks, NX or Creo |
-| STL, GLB (glTF) | triangle meshes. STL for 3D printing and previews; GLB for the web, with materials and a part tree. The studio shows the STEP through its GLB |
-| Engineering render | a picture of the STEP's mesh drawn by three.js with no image model; it lines up with the STEP |
-| Web search | the `web_search` tool of the Azure OpenAI Responses API: the model searches the public web and answers with its sources. It is powered by Web IQ, which may add costs, and data may be sent outside the Azure compliance boundary ([Microsoft Learn](https://learn.microsoft.com/azure/foundry/openai/how-to/web-search)) |
-| Reasoning effort | how long GPT-6.3 thinks before it answers: `low`, `medium`, `high` or `xhigh` for gpt-6.3-astra. `.env.example` sets `low` as the server default; the selector next to the send button changes it per request. The saved examples were made at `xhigh` |
-| Saved example | a scenario's 3D page and STEP solid that GPT-6.3 made earlier and that ship with the studio; opening one calls no model |
-| Self-check | the studio's own look at a live result before the visitor has to judge it: the same model, at effort `low`, looks for plain faults twice, and a fault both looks report is repaired in the same task |
-| SSE (server-sent events) | the stream that carries tokens, progress and heartbeats from the backend to the browser |
-| Bicep | Azure's language for declaring resources; `infra/main.bicep` lists every resource the studio needs |
-| Managed identity | an identity Azure gives the VM. The studio exchanges it for Microsoft Entra tokens to call the models, so no key is stored anywhere |
-| Run Command | runs a script inside a VM through Azure's control plane; `up.ps1` installs the studio with it, so no SSH connection is needed |
-| Hosted agent | a container image that Microsoft Foundry Agent Service runs for you; each session gets its own sandbox and storage, and callers reach it through the Foundry project's endpoint with a Microsoft Entra token |
-| Invocations protocol | the hosted agent's protocol for plain HTTP requests: the caller posts a body to the agent's `invocations` endpoint and gets the answer back as it is, a stream included |
-| Azure Container Apps | Azure's serverless container service; the hosted-agent edition's web front runs there |
+What the figure shows is the VM edition: the four tracks, which code is ours, and which model each track calls; `infra/up.ps1` creates the VM and the Foundry side of it. It is an original explanatory diagram. Not drawn: the web search that runs before an **Installed in context** render ([How a request moves](docs/HOW_IT_WORKS.md#how-a-request-moves), item 3).
 
 ## Results
 
-Seven results:
+Seven questions and answers:
 
-1. [Four-track output and narrated walkthroughs](#result-1-four-track-output-and-narrated-walkthroughs): the integrated thermal-management module through all four tracks (a STEP solid of 6 parts with 202 bodies; its plate heat exchanger has 20 plates and 2 end plates), and two narrated English videos.
-2. [More scenarios](#result-2-more-scenarios): 20 scenarios in three groups; for each one a 3D page and a CadQuery script written by GPT-6.3, saved in Chinese and English.
-3. [Working with the solid](#result-3-working-with-the-solid): section planes and part isolation run on the GLB mesh exported from the STEP solid of the 320 × 180 × 12 mm EV battery cold plate.
-4. [Automated Azure deployment, verification and offline checks](#result-4-automated-azure-deployment-verification-and-offline-checks): `infra/up.ps1` takes about 18 min for a new VM, and `infra/verify.ps1 -Full` then passed 10 of 10 HTTPS checks; 15 repository offline tests, 104 Python unit tests and 43 Node front-end tests pass.
-5. [Render styles and the installed scene](#result-5-render-styles-and-the-installed-scene): the electronic expansion valve in 4 of the 5 render styles; for the installed scene a web search found where such a valve is installed and cited 6 documents.
-6. [The studio as a Microsoft Foundry hosted agent](#result-6-the-studio-as-a-microsoft-foundry-hosted-agent): deployed by `infra/up-hosted.ps1` with no VM; through the web front, `infra/verify.ps1 -Full` passed 10 of 10 checks and a seven-step browser walkthrough passed 7 of 7 steps.
-7. [The self-check](#result-7-the-self-check): it reported 98 of 120 faults planted for a test and raised 1 false alarm on 40 good results; a real cold plate with one channel instead of six was repaired before it was delivered.
+| No. | Question | Answer | Test dates and full data |
+|---|---|---|---|
+| 1 | Can GPT-6.3 Astra generate an interactive three.js concept model, and can OpenCascade (via CadQuery) turn the same part into an exact STEP solid with matching renders? | [Yes](#result-1-four-track-output-and-narrated-walkthroughs): the integrated thermal-management module went through all four tracks; its STEP solid has 6 parts with 202 bodies, 20 plates and 2 end plates of them in the plate heat exchanger | 24 to 26 December 2026: [each script and its record](studio/cad_saved/) |
+| 2 | Does the studio cover multiple engineering parts out of the box without requiring a live model call first? | [Yes](#result-2-more-scenarios): 20 scenarios in three groups, each with a 3D page and a CadQuery script written by GPT-6.3, in Chinese and English | the same: [pages](studio/cache/), [scripts](studio/cad_saved/) |
+| 3 | Can engineers inspect internal channels and individual components directly on the B-rep solid in the browser? | [Yes](#result-3-working-with-the-solid): section planes and part isolation run on the GLB mesh exported from the STEP solid, here the 320 × 180 × 12 mm EV battery cold plate | [the browser check, 23 steps](docs/TESTING.md#what-each-layer-checks) |
+| 4 | Can one command deploy the studio on Azure, and can it be checked over HTTPS and removed cleanly? | [Yes](#result-4-automated-azure-deployment-verification-and-offline-checks): `infra/up.ps1` takes about 18 min for a new VM, `infra/verify.ps1 -Full` then passed 10 of 10 HTTPS checks, and `infra/down.ps1` removed everything in 4 min 23 s | 26 December 2026, the removal on 14 November: [time and cost](#time-and-cost) |
+| 5 | Can a render show the part where such parts are really installed, found by a web search rather than a scene written by hand? | [Yes, but the image model still draws the scene](#result-5-render-styles-and-the-installed-scene): for the electronic expansion valve a web search took 9.5 s, cited 6 documents and returned the scene that went into the prompt | December 2026: [how the search and the render run](docs/HOW_IT_WORKS.md#how-a-request-moves) |
+| 6 | Can the same studio run as a Microsoft Foundry hosted agent, with no VM, and pass the same checks? | [Yes](#result-6-the-studio-as-a-microsoft-foundry-hosted-agent): deployed by `infra/up-hosted.ps1`; through the web front, `infra/verify.ps1 -Full` passed 10 of 10 checks and a browser walkthrough 7 of 7 steps | 26 December 2026: [the hosted-agent edition and its measurements](studio/hosted/README.md) |
+| 7 | When a live result comes out wrong, does the studio notice and repair it by itself? | [Mostly](#result-7-the-self-check): it reported 98 of 120 planted faults and raised 1 false alarm on 40 good results; a real cold plate with one channel instead of six was repaired before it was delivered | 26 December 2026: [the 160 cases](#result-7-the-self-check) |
 
-Where they come from: the 20 pages in [`studio/cache/`](studio/cache/) and the 20 scripts in [`studio/cad_saved/`](studio/cad_saved/) were written by `gpt-6.3-astra` (`2026-12-11`) at reasoning effort `xhigh` on 24 to 26 December 2026, 9 of the scripts on 26 December for the reason given in [Result 7](#result-7-the-self-check); the English versions are the same pages and scripts with their words translated by the model, code and numbers unchanged. The screenshots, renders and the architecture figure are in [`images/`](images/) (origins and third-party licenses in [`NOTICE.md`](NOTICE.md)). The deployment, check and self-check figures come from the runs of 26 December 2026 on the two deployments made by [`infra/`](infra/). The SHA-256 values that pin three.js r160 are in [`tools/vendor_three.py`](tools/vendor_three.py), and every test layer is described in [`docs/TESTING.md`](docs/TESTING.md).
+Where they come from: the 20 pages in [`studio/cache/`](studio/cache/) and the 20 scripts in [`studio/cad_saved/`](studio/cad_saved/) were written by `gpt-6.3-astra` (`2026-12-11`) at reasoning effort `xhigh` on 24 to 26 December 2026, 9 of the scripts on 26 December for the reason given in [Result 7](#result-7-the-self-check); the English versions are the same pages and scripts with their words translated by the model, code and numbers unchanged.
+
+The screenshots, renders and the architecture figure are in [`images/`](images/) (origins and third-party licenses in [`NOTICE.md`](NOTICE.md)). The deployment, check and self-check figures come from the runs of 26 December 2026 on the two deployments made by [`infra/`](infra/). The SHA-256 values that pin three.js r160 are in [`tools/vendor_three.py`](tools/vendor_three.py), and every test layer is described in [`docs/TESTING.md`](docs/TESTING.md).
 
 ### Result 1: Four-track output and narrated walkthroughs
 
@@ -192,7 +107,9 @@ With **Section** set to Y, a horizontal plane cuts the EV battery cold plate, an
 
 ### Result 4: Automated Azure deployment, verification and offline checks
 
-On 26 December 2026, `infra/up.ps1` created the AI resource with its model deployments, the managed identity, the network and an Ubuntu 24.04 VM (`Standard_D4as_v6`) in `eastus2` in 6 min 3 s and installed [`studio/`](studio/) on it in 12 min 21 s. Most of the installation is OpenCascade building the 20 solids: 461 s with Chinese part names and 205 s with English ones (`THERMAL_INSTALL=PASS ... solids_zh=20 solids_en=20 no_edge_break=none`). `infra/verify.ps1 -Full` then passed 10 of 10 checks through the public HTTPS address in 1 min 41 s, among them one live **Generate STEP** (74.8 s) and one concept picture (9.7 s). The commands with their full output are under [Steps](#steps).
+On 26 December 2026, `infra/up.ps1` created the AI resource with its model deployments, the managed identity, the network and an Ubuntu 24.04 VM (`Standard_D4as_v6`) in `eastus2` in 6 min 3 s and installed [`studio/`](studio/) on it in 12 min 21 s. Most of the installation is OpenCascade building the 20 solids: 461 s with Chinese part names and 205 s with English ones (`THERMAL_INSTALL=PASS ... solids_zh=20 solids_en=20 no_edge_break=none`).
+
+`infra/verify.ps1 -Full` then passed 10 of 10 checks through the public HTTPS address in 1 min 41 s, among them one live **Generate STEP** (74.8 s) and one concept picture (9.7 s). The commands with their full output are under [Steps](#steps).
 
 What all test layers check (15 repository offline tests under `tests/`, 104 Python unit tests, 43 Node front-end tests, 20 OpenCascade builds, 23 browser checks, engineering renders and the live deployment checks) is in [docs/TESTING.md](docs/TESTING.md), and third-party licenses and image origins are in [NOTICE.md](NOTICE.md).
 
@@ -208,7 +125,9 @@ What all test layers check (15 repository offline tests under `tests/`, 104 Pyth
 |---|---|
 | <img src="images/render-style-exv-section.jpg" width="440" alt="Section illustration on white: the valve cut open lengthwise. The motor housing shows the rotor shaft and the copper windings on both sides; below, the needle points at the orifice, and the refrigerant passages are coloured blue; the copper pipes leave at the side and at the bottom."> | <img src="images/render-style-exv-installed.jpg" width="440" alt="Installed in context: the valve upright in the opened outdoor unit of an air conditioner, between a black compressor and a finned heat exchanger. Its side pipe runs to the heat exchanger, its bottom pipe to a brass service valve, and a wiring harness leads from the motor to a control board."> |
 
-A fixed scene text cannot know where each kind of part is installed, so for the installed picture the studio first asked a web search. It returned this scene, which went into the image prompt: “Inside the outdoor unit of a split-system air conditioner, the electronic expansion valve stands vertically beside the compressor, with its black stepper motor uppermost. Brazed copper refrigerant lines connect the side inlet to the condenser and the downward outlet to the liquid service valve. A wiring harness runs to the inverter control board. Surrounding components include insulated suction tubing, finned heat exchanger coils and a galvanized steel chassis.” The search took 9.5 s and cited six service and installation manuals of air-conditioning equipment; the studio lists them under the prompt. The image model still draws the scene, so it shows where the part goes, not a specific product. The studio keeps the scene for that card while it runs.
+A fixed scene text cannot know where each kind of part is installed, so for the installed picture the studio first asked a web search. It returned this scene, which went into the image prompt: “Inside the outdoor unit of a split-system air conditioner, the electronic expansion valve stands vertically beside the compressor, with its black stepper motor uppermost. Brazed copper refrigerant lines connect the side inlet to the condenser and the downward outlet to the liquid service valve. A wiring harness runs to the inverter control board. Surrounding components include insulated suction tubing, finned heat exchanger coils and a galvanized steel chassis.”
+
+The search took 9.5 s and cited six service and installation manuals of air-conditioning equipment; the studio lists them under the prompt. The image model still draws the scene, so it shows where the part goes, not a specific product. The studio keeps the scene for that card while it runs.
 
 ### Result 6: The studio as a Microsoft Foundry hosted agent
 
@@ -225,7 +144,7 @@ The same seven steps took 210.2 s on the VM edition the same evening. Most of bo
 
 ### Result 7: The self-check
 
-A model that writes a part in one go sometimes gets it plainly wrong: a missing main part, a component that floats next to the body, an invalid solid. Without a check, the engineer finds it and has to ask for the repair. The studio therefore checks each live result itself and repairs it in the same task; how it works is in [How a request moves](#how-a-request-moves), items 1 and 2.
+A model that writes a part in one go sometimes gets it plainly wrong: a missing main part, a component that floats next to the body, an invalid solid. Without a check, the engineer finds it and has to ask for the repair. The studio therefore checks each live result itself and repairs it in the same task; how it works is in [How a request moves](docs/HOW_IT_WORKS.md#how-a-request-moves), items 1 and 2.
 
 **What a repair looks like.** The live **Generate STEP** in `infra/verify.ps1 -Full` asks for “An aluminium battery cold plate, 320 x 180 x 12 mm, with six S-shaped coolant channels and two fittings.” In the first check of the VM edition on 26 December 2026 (reasoning effort `low`), GPT-6.3's first version had one channel that runs back and forth six times. The script ran without an error. The self-check reported: “The channel base has one continuous serpentine coolant channel with six passes and five bends, rather than the six requested S-shaped coolant channels.” GPT-6.3 rewrote the script in the same task, and the STEP that was delivered has six separate S-shaped channels between an inlet and an outlet header.
 
@@ -261,9 +180,13 @@ Here too the script had run without an error, so without the check the engineer 
 | STEP solid: the largest part missing | 20 | 14 |
 | STEP solid: 1.6 times the size | 20 | 13 |
 
-How to read it: another product than requested is almost always caught (39 of 40), and a finished result is rarely held up for nothing (1 of 40: the GPU cold plate, whose added mounting lugs make it 114 mm wide where the request says 90 mm). An upside-down picture, a missing part and a wrong size slip through in about one case in three (19 of 60): a flat plate looks much the same upside down, a missing part is not reported when the request does not name it, and a wrong size cannot be seen when the request gives no overall size. So a passed self-check means that nothing plainly wrong was found, not that the part is right: look at the result before you use it. One check of a page took 4 to 8 s, one of a solid's facts 4.5 s at the median.
+How to read it: another product than requested is almost always caught (39 of 40), and a finished result is rarely held up for nothing (1 of 40: the GPU cold plate, whose added mounting lugs make it 114 mm wide where the request says 90 mm).
 
-**What it missed at first.** The saved notebook fan, made from a drawing, turned out to be the mirror image of that drawing: the third mounting lug sat on the wrong side. Every body was valid, no part was missing and the size was right, so the check had nothing to report. Since 26 December 2026 the request for the script contains the drawing and the scene code and names all three axes (before, only the vertical one), and the server compares the solid with points from the page's model, once turned and once mirrored. The wrong fan fitted the page better as a mirror image (2.2 % of its size away) than as it was (5.3 %); with the new one it is the other way round (4.3 % and 2.4 %). Nine of the 20 saved solids were made again that day. With the scene code in the request, the script also works from the page's own parameters: the fins of the notebook thermal module have 478.8 cm² in both, where the earlier script had 378.7 cm². The comparison works only for a part whose left and right differ, and says nothing when the two models differ in many details.
+An upside-down picture, a missing part and a wrong size slip through in about one case in three (19 of 60): a flat plate looks much the same upside down, a missing part is not reported when the request does not name it, and a wrong size cannot be seen when the request gives no overall size. So a passed self-check means that nothing plainly wrong was found, not that the part is right: look at the result before you use it. One check of a page took 4 to 8 s, one of a solid's facts 4.5 s at the median.
+
+**What it missed at first.** The saved notebook fan, made from a drawing, turned out to be the mirror image of that drawing: the third mounting lug sat on the wrong side. Every body was valid, no part was missing and the size was right, so the check had nothing to report. Since 26 December 2026 the request for the script contains the drawing and the scene code and names all three axes (before, only the vertical one), and the server compares the solid with points from the page's model, once turned and once mirrored.
+
+The wrong fan fitted the page better as a mirror image (2.2 % of its size away) than as it was (5.3 %); with the new one it is the other way round (4.3 % and 2.4 %). Nine of the 20 saved solids were made again that day. With the scene code in the request, the script also works from the page's own parameters: the fins of the notebook thermal module have 478.8 cm² in both, where the earlier script had 378.7 cm². The comparison works only for a part whose left and right differ, and says nothing when the two models differ in many details.
 
 ### Time and cost
 
@@ -279,11 +202,37 @@ How to read it: another product than requested is almost always caught (39 of 40
 | Deployment with `infra/up-hosted.ps1`, step 2b | Your machine → Azure in `swedencentral`, web front in `northeurope` | about 41 min the first time: 11 min 5 s for the Azure resources, of which 6 min 23 s went to the region that refused the web front; 22 min 24 s for the three images, 3 min 36 s for the agent, 3 min 49 s for the web front and the check | no model tokens; the registry, the web front and each agent session bill from their creation, list prices per hour are in [studio/hosted/README.md](studio/hosted/README.md) |
 | Check of the hosted-agent edition, step 3 | Your machine → the web front → the agent | 4 min 19 s | 0.29 USD for the tokens of **Generate STEP**, plus one concept picture |
 
-Where these come from: the deployment and check times are from the receipts and reports the scripts wrote on 26 December 2026. That day the first `infra/up.ps1` run made the Azure resources and stopped at the last solid, because its comparison of the English with the Chinese build was stricter than OpenCascade's own repeatability; this version allows for that, and the installation was repeated from an empty application directory. The first `infra/up-hosted.ps1` run was interrupted in step 3 and continued by a later one. The two totals therefore add up the first pass of each step instead of reading one run. The page and STEP times at `low` are the 48 of each from a model comparison on 24 December 2026, those at `medium` and `high` from the VM edition on 26 December 2026, those at `xhigh` the `latency_s` fields of the saved examples. The page times do not include the self-check. The STEP times at `xhigh` include it, and any repair, for the nine solids made on 26 December and leave it out for the other eleven: add 4 to 8 s for a check, and the time of a repair when one is needed.
+Where these come from: the deployment and check times are from the receipts and reports the scripts wrote on 26 December 2026. That day the first `infra/up.ps1` run made the Azure resources and stopped at the last solid, because its comparison of the English with the Chinese build was stricter than OpenCascade's own repeatability; this version allows for that, and the installation was repeated from an empty application directory. The first `infra/up-hosted.ps1` run was interrupted in step 3 and continued by a later one. The two totals therefore add up the first pass of each step instead of reading one run.
+
+The page and STEP times at `low` are the 48 of each from a model comparison on 24 December 2026, those at `medium` and `high` from the VM edition on 26 December 2026, those at `xhigh` the `latency_s` fields of the saved examples. The page times do not include the self-check. The STEP times at `xhigh` include it, and any repair, for the nine solids made on 26 December and leave it out for the other eleven: add 4 to 8 s for a check, and the time of a repair when one is needed.
 
 Prices were read from the Azure Retail Prices API on 26 December 2026. `gpt-6.3-astra` costs 8.80 USD per 1M input and 44 USD per 1M output tokens with Data Zone Standard, which both deployments used, and 8 and 40 USD with Global Standard, which the averages of the saved examples use; reasoning tokens count as output. Image tokens, storage, network and idle time are left out.
 
 **Why the effort menu ends at `xhigh`.** The Responses API also accepts `max`. On 26 December 2026 the same five pages and five solids were made at both: at `max` the pages took 916 to 1,413 s instead of 312 to 540 s and looked no better, and two of the five solids ended in a service timeout after 58 min.
+
+## Two editions: a VM or a Microsoft Foundry hosted agent
+
+Both editions run the same `studio/` code and show the same page. They differ in where the backend runs and how the browser reaches it.
+
+| Edition | VM: `infra/up.ps1` (step 2) | Microsoft Foundry hosted agent: `infra/up-hosted.ps1` (step 2b) |
+|---|---|---|
+| Where `studio/app.py` runs | under systemd on an Ubuntu 24.04 VM, behind nginx | in a container that Microsoft Foundry Agent Service runs as a hosted agent: one sandbox (4 vCPUs, 8 GiB) per signed-in browser |
+| What the browser opens | the VM's HTTPS address | a web front on Azure Container Apps: it serves the page, the sign-in and the saved examples, and relays every live request to the agent |
+| Identity of the model calls | the VM's managed identity | the agent's own identity; the web front's identity may only call the agent |
+| Files a live run writes (STEP, renders) | the VM's disk | the session's storage |
+| How the code gets there | the VM downloads `studio/` from this repository and builds the STEP solids of the 20 saved examples | three images built in your Azure Container Registry: dependencies, data (three.js and the STEP solids of the 20 saved examples), code |
+| What bills while nobody uses it | the VM | the web front's one replica; an agent session stops its compute 30 minutes after its last request |
+
+```mermaid
+flowchart LR
+    B["Browser"] -->|"HTTPS, sign-in cookie"| F["Web front<br/>Azure Container Apps<br/>studio/hosted/front_main.py"]
+    F -->|"POST invocations, Entra token<br/>role Foundry Agent Consumer<br/>one session per signed-in browser"| A["Hosted agent thermal-3d-studio<br/>Microsoft Foundry Agent Service<br/>studio/hosted/agent_main.py runs studio/app.py"]
+    A -->|"Entra token of the agent's identity<br/>role Cognitive Services OpenAI User"| M["Model deployments<br/>gpt-6.3-astra, gpt-image-2.5-sunburst"]
+    R["Azure Container Registry<br/>images base, data, code"] -.->|"AcrPull by identity"| F
+    R -.->|"AcrPull by identity"| A
+```
+
+Why a web front: a hosted agent's endpoint accepts Microsoft Entra tokens only and passes no cookie, so a browser cannot open it directly. The front keeps the page and the sign-in, and sends each studio API call to the agent through the Invocations protocol; the agent's answer, a stream included, comes back unchanged. Each signed-in browser gets its own agent session, and another identity cannot use it. Both parts run the same image (`STUDIO_ROLE=front` selects the front). The measurements behind these statements, and the limits found, are in [studio/hosted/README.md](studio/hosted/README.md).
 
 ## Steps
 
@@ -386,7 +335,9 @@ What it creates, all in the one resource group:
 | Network | `thermal-vnet`, `thermal-nsg` (inbound 443 and 80 only), `thermal-ip` with the DNS name `thermal-<hash>.<region>.cloudapp.azure.com` | HTTPS from anywhere; port 80 for the Let's Encrypt certificate and the redirect to HTTPS |
 | VM | `thermal-vm`: Ubuntu 24.04, 4 vCPUs, 64 GB disk, Trusted Launch | runs nginx and the studio; the size is the first one the region offers you from `Standard_D4as_v5`, `Standard_D4s_v5`, `Standard_D4ads_v5`, `Standard_D4ds_v5`, `Standard_D4as_v6`, `Standard_D4ads_v6`, `Standard_D4s_v6`, `Standard_D4as_v4`, `Standard_D4s_v4` |
 
-On the VM, Run Command runs [`infra/vm-install.sh`](infra/vm-install.sh) as root. It downloads `studio/` from this repository at `-RepoRef` (default `master`), runs `studio/deploy/bootstrap_vm.sh` (packages, the unprivileged `studio` user, a Python environment with the pinned packages, nginx and a Let's Encrypt certificate) and `studio/deploy/remote_install.sh` (the code, three.js and the systemd service), writes `/opt/thermal-3d-studio/.env` from the deployment outputs, and builds the STEP solids of the 20 saved examples in Chinese and English with no model call. If OpenCascade crashes while it breaks the edges of a solid, the install builds that solid again with sharp edges and names it after `no_edge_break=`; on 26 December 2026 none needed it. The full log stays on the VM in `/var/log/thermal-install.log`.
+On the VM, Run Command runs [`infra/vm-install.sh`](infra/vm-install.sh) as root. It downloads `studio/` from this repository at `-RepoRef` (default `master`), runs `studio/deploy/bootstrap_vm.sh` (packages, the unprivileged `studio` user, a Python environment with the pinned packages, nginx and a Let's Encrypt certificate) and `studio/deploy/remote_install.sh` (the code, three.js and the systemd service).
+
+It then writes `/opt/thermal-3d-studio/.env` from the deployment outputs and builds the STEP solids of the 20 saved examples in Chinese and English with no model call. If OpenCascade crashes while it breaks the edges of a solid, the install builds that solid again with sharp edges and names it after `no_edge_break=`; on 26 December 2026 none needed it. The full log stays on the VM in `/var/log/thermal-install.log`.
 
 `up.ps1` keeps its state in `~/.thermal-3d-studio/<resource group>/`, outside the repository: `outputs.json` (address and resource names), `portal-password.txt` (the generated sign-in password), the VM's SSH key pair and a receipt of each run. Run it again with the same resource group to update the VM to the current `-RepoRef`; the password and the solids are kept. A failed step stops with its reason; fix it and run the same command again.
 
@@ -459,7 +410,9 @@ What it creates, all in the one resource group:
 
 The images are built by `az acr build` from three contexts the script stages: `thermal3d-base` (Python 3.12, the system libraries OpenCascade needs, the pinned packages), `thermal3d-data` (three.js, each file checked against its pinned SHA-256, the 40 saved 3D pages, and the STEP solids of the 20 saved examples in Chinese and English, built inside the image) and `thermal3d-studio` (the code). Each tag is a hash of its context, so a rerun rebuilds only what changed. The full build logs go to the state directory.
 
-`up-hosted.ps1` keeps its state in `~/.thermal-3d-studio/<resource group>/` like `up.ps1`: `outputs.json`, `portal-password.txt`, `session-secret.txt`, the build logs, the virtual environment for `deploy_agent.py` and a receipt of each run. Run it again with the same resource group to deploy the current code; the password is kept. Container Apps sometimes refuses a new environment in a region (`ManagedEnvironmentCapacityHeavyUsageError`; Sweden Central on 13, 14 and 26 December 2026). The script then puts the web front in the next region of its list (`northeurope`, `westeurope`, `francecentral`, `uksouth`, `eastus2`, `eastasia`) and keeps that region for later runs. The front only relays requests, so the other region adds network time, not compute.
+`up-hosted.ps1` keeps its state in `~/.thermal-3d-studio/<resource group>/` like `up.ps1`: `outputs.json`, `portal-password.txt`, `session-secret.txt`, the build logs, the virtual environment for `deploy_agent.py` and a receipt of each run. Run it again with the same resource group to deploy the current code; the password is kept.
+
+Container Apps sometimes refuses a new environment in a region (`ManagedEnvironmentCapacityHeavyUsageError`; Sweden Central on 13, 14 and 26 December 2026). The script then puts the web front in the next region of its list (`northeurope`, `westeurope`, `francecentral`, `uksouth`, `eastus2`, `eastasia`) and keeps that region for later runs. The front only relays requests, so the other region adds network time, not compute.
 
 | Parameter | Default | Use it to |
 |---|---|---|
@@ -495,15 +448,19 @@ PASS  concept image (gpt-image)          {"png_bytes":1261771,"latency_s":9.7,"m
 10 of 10 checks passed; report: ~/.thermal-3d-studio/rg-thermal-studio/verify-20261226-175527.json
 ```
 
-The checks go through the public HTTPS address: health, the redirect from HTTP, a wrong password refused, sign-in, the 20 scenarios, the pre-generated solid of every scenario in both languages, one model call through the VM's managed identity and, with `-Full`, a live **Generate STEP** whose STEP file is downloaded and one gpt-image concept picture. `"attempts":2` in the STEP line means that the first version was repaired, after an error or after the self-check ([Result 7](#result-7-the-self-check)). The report `verify-<time>.json` goes next to the other state files; the exit code is 0 when every check passes. After step 2b the same command checks the web front's address: the model call then runs in the agent with the agent's identity, **Generate STEP** runs OpenCascade in the agent, and Container Apps answers the HTTP request with status 301 instead of 308.
+The checks go through the public HTTPS address: health, the redirect from HTTP, a wrong password refused, sign-in, the 20 scenarios, the pre-generated solid of every scenario in both languages, one model call through the VM's managed identity and, with `-Full`, a live **Generate STEP** whose STEP file is downloaded and one gpt-image concept picture. `"attempts":2` in the STEP line means that the first version was repaired, after an error or after the self-check ([Result 7](#result-7-the-self-check)). The report `verify-<time>.json` goes next to the other state files; the exit code is 0 when every check passes.
+
+After step 2b the same command checks the web front's address: the model call then runs in the agent with the agent's identity, **Generate STEP** runs OpenCascade in the agent, and Container Apps answers the HTTP request with status 301 instead of 308.
 
 ### 4. Use it
 
 1. Open the address from `outputs.json` and sign in with the user `studio` and the password from `portal-password.txt`.
 2. Pick a scenario card. The badge says **Pre-generated example**, then **Pre-generated B-rep solid (matches STEP)** once the solid is on screen, and the source bar says "Current model: saved example (no GPT-6.3 call this time)": the saved 3D page and its STEP solid open with no model call.
-3. Click **Call GPT-6.3 live**. The source bar switches to the live request ID once the answer arrives. The wait depends on the reasoning effort chosen in the page: `low` (the default, from `.env.example`), `medium`, `high` or `xhigh`, the values gpt-6.3-astra accepts; it does not support `none`. If a deployment refuses the chosen value, the studio sends the next higher value it accepts, and the source bar shows the value applied. A page takes 1 to 2 minutes at `low`, about 2 at `medium`, 3 to 4 at `high` and 4 to 9 at `xhigh`. The progress line then says “Self-check: looking at the scene; faults are repaired automatically”, and the conversation reports the outcome, for example “Self-check passed: no clear fault in the scene.”
+3. Click **Call GPT-6.3 live**. The source bar switches to the live request ID once the answer arrives. A page takes 1 to 2 minutes at `low`, about 2 at `medium`, 3 to 4 at `high` and 4 to 9 at `xhigh`. The progress line then says “Self-check: looking at the scene; faults are repaired automatically”, and the conversation reports the outcome, for example “Self-check passed: no clear fault in the scene.”
 4. Click **Generate STEP**. The **CAD solid** tab shows the attempts, the self-check of each version, the OCCT time and the B-rep metrics, with downloads for STEP, STL and the CadQuery script.
 5. On the **Render** tab, pick a **Style** and click **Photoreal render**. For **Installed in context** the progress line first reads “Searching the web for where this kind of part is really installed (Responses API · web_search)…” and then shows the scene found and its sources; **Show prompt** shows them again below the prompt sent to gpt-image-2.5.
+
+The wait in step 3 depends on the reasoning effort chosen in the page: `low` (the default, from `.env.example`), `medium`, `high` or `xhigh`, the values gpt-6.3-astra accepts; it does not support `none`. If a deployment refuses the chosen value, the studio sends the next higher value it accepts, and the source bar shows the value applied.
 
 The VM bills while it runs. `az vm deallocate -g <resource group> -n thermal-vm` stops the billing for its compute and `az vm start` brings it back with the same address; the studio starts by itself. The model deployments bill per token, so an idle studio costs nothing on the model side. After step 2b there is no VM: the web front bills while it runs, and each visitor's agent session bills while its compute runs; that compute stops 30 minutes after the session's last request and starts again with the next one.
 
@@ -545,7 +502,11 @@ $o = Get-Content ~/.thermal-3d-studio/rg-thermal-studio/outputs.json | ConvertFr
 python -m uvicorn app:app --host 127.0.0.1 --port 3005 --env-file .env
 ```
 
-Expected: pip ends with `Successfully installed ... cadquery-2.8.0 ... fastapi-0.141.1 ...`; `three.js 0.160.0: 15/15 files verified in ...`; one `[<id>] OK` line per scenario and `done. failed: none` from each build; then `Uvicorn running on http://127.0.0.1:3005`. If the kernel crashes on one solid while it breaks the edges, build that one with sharp edges (`CAD_EDGE_FINISH=0 python pregen_cad.py <id>`) before the English build. Open `http://127.0.0.1:3005` and use it as in step 4. Without `AZURE_CLIENT_ID` the backend takes its Entra token from your `az login`. `.env` stays out of Git; the browser never receives it. The tests, and what each of them checks, are in [docs/TESTING.md](docs/TESTING.md).
+Expected: pip ends with `Successfully installed ... cadquery-2.8.0 ... fastapi-0.141.1 ...`; `three.js 0.160.0: 15/15 files verified in ...`; one `[<id>] OK` line per scenario and `done. failed: none` from each build; then `Uvicorn running on http://127.0.0.1:3005`.
+
+If the kernel crashes on one solid while it breaks the edges, build that one with sharp edges (`CAD_EDGE_FINISH=0 python pregen_cad.py <id>`) before the English build.
+
+Open `http://127.0.0.1:3005` and use it as in step 4. Without `AZURE_CLIENT_ID` the backend takes its Entra token from your `az login`. `.env` stays out of Git; the browser never receives it. The tests, and what each of them checks, are in [docs/TESTING.md](docs/TESTING.md).
 
 ### If a step stops
 

@@ -1,6 +1,6 @@
 # Testing
 
-[中文](TESTING_CN.md) · back to the [README](../README.md)
+[中文](TESTING_CN.md) · back to the [README](../README.md) · [How the studio works](HOW_IT_WORKS.md)
 
 Seven layers, from cheapest to most expensive. The first layer needs only Python's standard library; the first four need no Azure account; the browser check and the engineering renders need Microsoft Edge; only the deployment and the live checks create Azure resources or call a model, and cost money.
 
@@ -17,6 +17,8 @@ Seven layers, from cheapest to most expensive. The first layer needs only Python
 | Deployment, end to end | `./infra/up.ps1`, `./infra/verify.ps1 -Full`, `./infra/down.ps1` in the repository root (README steps 2, 3 and 5) | an Azure subscription with quota (README [Steps](../README.md#steps)), Azure CLI, PowerShell 7.3 | every resource is created from `infra/main.bicep` in a new resource group; the VM installs the studio from the repository and serves HTTPS with a Let's Encrypt certificate; through that address: health, the HTTP redirect, a wrong password refused, sign-in, the 20 scenarios, the pre-generated solid of every scenario in both languages, one model call with the VM's managed identity, a live **Generate STEP** with its STEP file downloaded and one gpt-image concept picture; the removal leaves no resource group and no soft-deleted AI resource | the browser UI on the VM (the browser check covers the same pages locally), a live three.js page, **Photoreal render** and the proposal; the cost |
 | Hosted-agent deployment, end to end | `./infra/up-hosted.ps1`, `./infra/verify.ps1 -Full`, `./infra/down.ps1` in the repository root (README steps 2b, 3 and 5) | as above, plus a region with Foundry hosted agents and Python 3.10 or later | every resource is created from `infra/hosted.bicep` in a new resource group; the three images are built in its registry (the solids of the 20 saved examples inside the data image); the agent version runs; the web front answers over HTTPS and one model call succeeds through the agent; then the same checks as above through the web front's address, with the model call and **Generate STEP** running in the agent | the browser UI through the web front (checked by a seven-step walkthrough, README [Result 6](../README.md#result-6-the-studio-as-a-microsoft-foundry-hosted-agent)), the Responses protocol; load; the cost |
 | Live checks, manual | **Call GPT-6.3 live**, **Photoreal render** in each **Style** (**Installed in context** also searches the web), **Proposal (.docx)** in the UI | a deployment (README step 2) | the real model path end to end, the self-check of a page included | not automated; each click costs tokens. `verify.ps1 -Full` covers **Generate STEP** with its self-check and the concept picture |
+
+Versions used for the two deployments of 26 December 2026: CadQuery `2.8.0` (`cadquery-ocp` `7.9.3.1.1`), Azure CLI `2.91.0` and PowerShell `7.7.0` on Windows 11.
 
 How often the self-check judges right was measured on a deployment, not by these tests: README [Result 7](../README.md#result-7-the-self-check).
 

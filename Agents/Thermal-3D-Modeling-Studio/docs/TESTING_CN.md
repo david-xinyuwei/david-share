@@ -1,6 +1,6 @@
 # 测试
 
-[English](TESTING.md) · 返回 [README](../README_CN.md)
+[English](TESTING.md) · 返回 [README](../README_CN.md) · [工坊怎么工作](HOW_IT_WORKS_CN.md)
 
 测试分七层，从最便宜到最贵。第一层只需要 Python 标准库；前四层不需要 Azure 账号；浏览器检查和工程渲染图需要 Microsoft Edge；只有部署和在线检查会创建 Azure 资源或调用模型，要花钱。
 
@@ -17,6 +17,8 @@
 | 端到端部署 | 在仓库根目录执行 `./infra/up.ps1`、`./infra/verify.ps1 -Full`、`./infra/down.ps1`（README 第 2、3、5 步） | 有配额的 Azure 订阅（见 README [操作步骤](../README_CN.md#操作步骤)）、Azure CLI、PowerShell 7.3 | 按 `infra/main.bicep` 在新资源组里创建全部资源；虚拟机从仓库安装工坊，用 Let's Encrypt 证书提供 HTTPS；再通过这个地址检查：健康检查、HTTP 跳转、错误密码被拒绝、登录、20 个场景、每个场景中英文两套预生成实体、用虚拟机托管身份调用一次模型、实时 **生成 STEP** 并下载 STEP 文件、生成一张 gpt-image 概念图；删除后既没有资源组，也没有软删除状态的 AI 资源 | 虚拟机上的浏览器界面（同样的页面由浏览器检查在本机覆盖）、实时生成 three.js 网页、**生成渲染图** 和方案书；费用 |
 | 托管代理版端到端部署 | 在仓库根目录执行 `./infra/up-hosted.ps1`、`./infra/verify.ps1 -Full`、`./infra/down.ps1`（README 第 2b、3、5 步） | 同上，另需提供 Foundry 托管代理的区域和 Python 3.10 及以上 | 按 `infra/hosted.bicep` 在新资源组里创建全部资源；在它的镜像仓库里构建三个镜像（20 个示例的实体在数据镜像里建出）；代理版本运行起来；Web 前端通过 HTTPS 应答，经代理调通一次模型；再通过 Web 前端的地址做上一行的全部检查，模型调用和 **生成 STEP** 在代理里运行 | 经 Web 前端的浏览器界面（由七步浏览器走查检查，见 README [结果 6](../README_CN.md#结果-6作为-microsoft-foundry-托管代理运行)）、Responses 协议；负载；费用 |
 | 在线检查，手动 | 界面上的 **实时调用 GPT-6.3**、按各种 **风格** **生成渲染图**（**装车 / 装机场景** 还会联网检索）、**生成方案书** | 一套部署（README 第 2 步） | 真实模型路径端到端走通，包括网页的自检 | 没有自动化；每点一次都消耗 token。**生成 STEP** 及其自检和概念图由 `verify.ps1 -Full` 覆盖 |
+
+2026 年 12 月 26 日两套部署用的版本：CadQuery `2.8.0`（`cadquery-ocp` `7.9.3.1.1`）、Azure CLI `2.91.0`、Windows 11 上的 PowerShell `7.7.0`。
 
 自检判断得准不准是在一套部署上单独测的，不在这些测试里：见 README [结果 7](../README_CN.md#结果-7自检)。
 
