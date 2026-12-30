@@ -24,7 +24,7 @@
 
 图里画的是 Foundry agent 通过 A2A Tool 调用另一个 agent 的方式，顺着蓝色的请求箭头从左往右看。用户向 Foundry 里的调用方 agent 提问，调用方 agent 调用 A2A Tool；A2A Tool 调用远程的 A2A 端点，端点再把请求转给目标 agent：另一个 Foundry agent（Option A），或者外部 agent（Option B），各自带着自己的工具、数据源和模型部署。绿色箭头把回答沿原路送回。顶部的 RemoteA2A 项目连接保存端点地址和认证方式；虚线表示它是 A2A Tool 读取的配置，不是调用经过的一步。这是微软的图，出自 Microsoft Foundry Blog 文章 [A2A Endpoints and A2A Tool in Microsoft Foundry agents](https://techcommunity.microsoft.com/blog/azure-ai-foundry-blog/a2a-endpoints-and-a2a-tool-in-microsoft-foundry-agents/4557115)。
 
-微软对这种做法的画法：Microsoft Foundry Blog 文章 [A2A Endpoints and A2A Tool in Microsoft Foundry agents](https://techcommunity.microsoft.com/blog/azure-ai-foundry-blog/a2a-endpoints-and-a2a-tool-in-microsoft-foundry-agents/4557115) 中的 Architecture 2「Foundry agent calls another agent using the A2A Tool」，整图原样展示。本仓库做的是 Option B，即跑在 Foundry 之外的 agent：
+来源：Microsoft Foundry Blog 文章 [A2A Endpoints and A2A Tool in Microsoft Foundry agents](https://techcommunity.microsoft.com/blog/azure-ai-foundry-blog/a2a-endpoints-and-a2a-tool-in-microsoft-foundry-agents/4557115) 中的 Architecture 2「Foundry agent calls another agent using the A2A Tool」，整图原样展示。本仓库做的是 Option B，即跑在 Foundry 之外的 agent：
 
 | 微软图中的方框 | 本仓库中对应的部分 | 配置 |
 |---|---|---|
