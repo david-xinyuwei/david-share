@@ -1,6 +1,6 @@
 # Results: test setup, method and full tables
 
-[中文](RESULTS_CN.md) · back to the [README](../README.md) · [Testing](TESTING.md)
+[中文](RESULTS_CN.md) · back to the [README](../README.md) · [Models](MODELS.md) · [Testing](TESTING.md)
 
 This page holds the setup, the method, the full tables and the limits behind the six results under [Results](../README.md#results) in the README, and behind the comparison under [Which selector](../README.md#which-selector). The commands that repeat each measurement are in [TESTING.md](TESTING.md#how-the-numbers-in-the-readme-were-measured). The raw answers are in [`data/measured/`](../data/measured), one line per question.
 
@@ -35,11 +35,13 @@ What the figure shows: where each part ran and what each clock measures. It is a
 
 **Method.** [`tools/calibrate.py`](../tools/calibrate.py) takes the highest cut-off that leaves at most a chosen share of the hard questions on the PC. Every question below was judged with a cut-off chosen without it, so the table estimates what new questions of the same kind would get.
 
-| Share of hard questions that may stay on the PC | Cut-off | Sent to the cloud (of 48) | Hard questions left on the PC (of 24) | Easy questions sent (of 24) |
-|---|---:|---:|---:|---:|
-| 5% | 0.09 | 36 | 2 | 14 |
-| 20% (default) | 0.18 | 28 | 5 | 9 |
-| 30% | 0.27 | 23 | 7 | 6 |
+| Setting: share of hard questions that may stay on the PC | Cut-off | Sent to the cloud (of 48) | Hard questions left on the PC (of 24) | Easy questions sent (of 24) | Right answers (of 48) | Cloud cost, US cents |
+|---|---:|---:|---:|---:|---:|---:|
+| Quality first: 5% | 0.09 | 36 | 2 | 14 | 46 | 2.8 |
+| Balanced: 20% (default) | 0.18 | 28 | 5 | 9 | 43 | 2.1 |
+| Cost first: 30% | 0.27 | 23 | 7 | 6 | 41 | 1.6 |
+
+Right answers and cloud cost are worked out from the saved answers: those of Qwen3.5-4B for the questions kept, and those of gpt-6-sol, with their tokens, for the questions sent.
 
 The default is 20%, a cut-off of 0.18. Going from there to 5% catches 3 more hard questions and sends 8 more questions to the cloud, 5 of them easy.
 
@@ -78,8 +80,12 @@ With `keep_on_device=True` neither the selector nor the cloud is called; the off
 | d3.1-nano judges the question, on the PC | 1.9 | 2.7 | 48 |
 | Qwen3.5-4B answers, on the PC | 1.3 | 8.5 | 18 |
 | gpt-6-sol answers, in the cloud | 2.0 | 4.6 | 30 |
+| From question to answer, answered on the PC | 3.2 | 10.3 | 18 |
+| From question to answer, answered in the cloud | 4.1 | 6.5 | 30 |
 
-The server CPU has more cores than a laptop; expect other times there. The first cloud call of a session also fetches the Entra ID token from Azure CLI, which took about 1.5 seconds, and opens the connection: a new client needed 5.5 seconds for the PIN puzzle the first time, then 3.2 and 3.6.
+The last two rows are the score and the answer of the same question, added up per question before the median was taken, so they differ a little from the sum of the medians above.
+
+The server CPU has more cores than a laptop; expect other times there. [MODELS.md](MODELS.md#where-the-three-models-run) has the figures for 8 cores. The first cloud call of a session also fetches the Entra ID token from Azure CLI, which took about 1.5 seconds, and opens the connection: a new client needed 5.5 seconds for the PIN puzzle the first time, then 3.2 and 3.6.
 
 | What is in memory | Memory, GB |
 |---|---:|

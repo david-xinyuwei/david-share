@@ -1,0 +1,26 @@
+[
+ {
+  "cores": 16,
+  "questions": 18,
+  "load_s": 59.5,
+  "judge_median_s": 1.9,
+  "judge_longest_s": 2.5,
+  "answer_median_s": 1.4,
+  "answer_longest_s": 8.9,
+  "both_median_s": 3.6,
+  "memory_GB": 13.9,
+  "peak_GB": 14.5
+ },
+ {
+  "cores": 8,
+  "questions": 18,
+  "load_s": 26.5,
+  "judge_median_s": 2.2,
+  "judge_longest_s": 2.8,
+  "answer_median_s": 1.7,
+  "answer_longest_s": 11.2,
+  "both_median_s": 4.1,
+  "memory_GB": 13.9,
+  "peak_GB": 14.5
+ }
+]

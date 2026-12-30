@@ -25,7 +25,9 @@
    "hard": 24,
    "hard_kept_on_device": 2,
    "easy": 24,
-   "easy_sent_to_cloud": 14
+   "easy_sent_to_cloud": 14,
+   "right_answers": 46,
+   "cloud_us_cents": 2.8
   },
   {
    "allowed_misses_percent": 20,
@@ -35,7 +37,9 @@
    "hard": 24,
    "hard_kept_on_device": 5,
    "easy": 24,
-   "easy_sent_to_cloud": 9
+   "easy_sent_to_cloud": 9,
+   "right_answers": 43,
+   "cloud_us_cents": 2.1
   },
   {
    "allowed_misses_percent": 30,
@@ -45,7 +49,9 @@
    "hard": 24,
    "hard_kept_on_device": 7,
    "easy": 24,
-   "easy_sent_to_cloud": 6
+   "easy_sent_to_cloud": 6,
+   "right_answers": 41,
+   "cloud_us_cents": 1.6
   }
  ],
  "puzzles": {
@@ -94,6 +100,16 @@
    "median_s": 4.0,
    "longest_s": 10.3,
    "count": 48
+  },
+  "whole_question_on_device": {
+   "median_s": 3.2,
+   "longest_s": 10.3,
+   "count": 18
+  },
+  "whole_question_cloud": {
+   "median_s": 4.1,
+   "longest_s": 6.5,
+   "count": 30
   },
   "short_answer_with_full_context": 2.8,
   "short_answer_with_short_context": 0.6
@@ -394,5 +410,53 @@
   "cloud_alone_us_cents": 3.5,
   "saving_percent": 28,
   "questions_kept_back_percent": 38
+ },
+ "llama_cpp_q8_0": {
+  "d3-lite": {
+   "median_s": 0.7,
+   "longest_s": 1.0,
+   "memory_GB": 1.1,
+   "separation": 0.863
+  },
+  "d3-nano": {
+   "median_s": 1.5,
+   "longest_s": 2.4,
+   "memory_GB": 2.3,
+   "separation": 0.821
+  }
+ },
+ "cpu_cores": [
+  {
+   "cores": 16,
+   "questions": 18,
+   "load_s": 59.5,
+   "judge_median_s": 1.9,
+   "judge_longest_s": 2.5,
+   "answer_median_s": 1.4,
+   "answer_longest_s": 8.9,
+   "both_median_s": 3.6,
+   "memory_GB": 13.9,
+   "peak_GB": 14.5
+  },
+  {
+   "cores": 8,
+   "questions": 18,
+   "load_s": 26.5,
+   "judge_median_s": 2.2,
+   "judge_longest_s": 2.8,
+   "answer_median_s": 1.7,
+   "answer_longest_s": 11.2,
+   "both_median_s": 4.1,
+   "memory_GB": 13.9,
+   "peak_GB": 14.5
+  }
+ ],
+ "d3.1-nano_in_bf16_and_fp32_on_this_cpu_one_question": {
+  "params_B": 2.213,
+  "vision_params_B": 0.331,
+  "bf16_ram_GB": 5.14,
+  "fp32_ram_GB": 9.62,
+  "bf16_seconds": 6.8,
+  "fp32_seconds": 1.2
  }
 }

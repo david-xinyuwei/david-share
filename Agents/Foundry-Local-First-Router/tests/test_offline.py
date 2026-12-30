@@ -5,6 +5,7 @@
 They need Python only: no package, no model, no network, no sign-in.
 """
 import json
+import statistics
 import sys
 import tempfile
 import unittest
@@ -195,11 +196,16 @@ class Pages(unittest.TestCase):
 
     def test_the_cutoff_table(self):
         rows = scored(MEASURED / "selector.jsonl")
+        cloud = {(r["id"], r["lang"]): r for r in calibrate.load(MEASURED / "cloud.jsonl")}
         expected = []
         for share in (0.05, 0.2, 0.3):
-            new = calibrate.report(rows, calibrate.left_out(rows, share))
+            up = calibrate.left_out(rows, share)
+            new = calibrate.report(rows, up)
+            sent = [cloud[(r["id"], r["lang"])] for r, s in zip(rows, up) if s]
+            right = sum(r["right"] for r in sent) + sum(r["right"] for r, s in zip(rows, up) if not s)
+            cents = sum(2 * r["cloud_input_tokens"] + 10 * r["cloud_output_tokens"] for r in sent) / 1e4
             expected.append([f"{calibrate.rounded_down(calibrate.choose(rows, share)):.2f}", str(new["sent_to_cloud"]), str(new["hard_kept_on_device"]),
-                             str(new["easy_sent_to_cloud"])])
+                             str(new["easy_sent_to_cloud"]), str(right), f"{cents:.1f}"])
         self.assert_rows(("README.md", "README_CN.md", "docs/RESULTS.md", "docs/RESULTS_CN.md"), expected)
 
     def test_the_table_of_right_answers(self):
@@ -227,6 +233,18 @@ class Pages(unittest.TestCase):
         self.assert_rows(("README.md", "README_CN.md"), short)
         self.assert_rows(("docs/RESULTS.md", "docs/RESULTS_CN.md"), full)
 
+    def test_the_tables_of_the_models_page(self):
+        read = lambda path: json.loads(path.read_text(encoding="utf-8"))
+        expected = [[f"{m['parameters_billion']:.2f}", f"{m['weights_GB']:.1f}", f"{4 * m['parameters_billion']:.1f}", m["score"]]
+                    for m in read(ROOT / "data" / "model_family.json")["models"]]
+        expected += [[str(c[k]) for k in ("judge_median_s", "judge_longest_s", "answer_median_s", "both_median_s", "peak_GB")] for c in read(MEASURED / "cpu_cores.json")]
+        for file in sorted((MEASURED / "llama_cpp").glob("*.jsonl")):
+            seconds = [r["seconds"] for r in calibrate.load(file)]
+            memory = read(MEASURED / "summary.json")["llama_cpp_q8_0"][file.stem.removesuffix("-Q8_0")]["memory_GB"]
+            expected.append([f"{statistics.median(seconds):.1f}", f"{max(seconds):.1f}", str(memory), f"{calibrate.separation(scored(file)):.0%}"])
+        self.assertEqual(len(expected), 8 + 2 + 2)
+        self.assert_rows(("docs/MODELS.md", "docs/MODELS_CN.md"), expected)
+
     def test_both_languages_have_the_same_headings_tables_and_pictures(self):
         def shape(page):
             text = (ROOT / page).read_text(encoding="utf-8")
@@ -234,7 +252,7 @@ class Pages(unittest.TestCase):
             return ([line.split(" ")[0] for line in outside_code.splitlines() if line.startswith("#")], [len(row) for row in self.tables(page)],
                     text.count("<img "), text.count("```"))
 
-        for page in ("README", "docs/RESULTS", "docs/TESTING"):
+        for page in ("README", "docs/RESULTS", "docs/MODELS", "docs/TESTING"):
             with self.subTest(page=page):
                 self.assertEqual(shape(f"{page}.md"), shape(f"{page}_CN.md"))
 

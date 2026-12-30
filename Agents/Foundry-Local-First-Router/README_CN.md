@@ -4,7 +4,7 @@
 [![本机](https://img.shields.io/badge/%E6%9C%AC%E6%9C%BA-Foundry%20Local%202.5%20%C2%B7%20Qwen3.5--4B-0078D4)](#目的)
 [![云端](https://img.shields.io/badge/%E4%BA%91%E7%AB%AF-Microsoft%20Foundry%20%C2%B7%20gpt--6--sol-0078D4)](#目的)
 [![部署](https://img.shields.io/badge/%E9%83%A8%E7%BD%B2-PowerShell%20%2B%20Bicep-0078D4)](#操作步骤)
-[![离线测试](https://img.shields.io/badge/%E7%A6%BB%E7%BA%BF%E6%B5%8B%E8%AF%95-15%20unittest-0078D4)](docs/TESTING_CN.md)
+[![离线测试](https://img.shields.io/badge/%E7%A6%BB%E7%BA%BF%E6%B5%8B%E8%AF%95-16%20unittest-0078D4)](docs/TESTING_CN.md)
 
 作者：魏新宇 · [English](README.md)
 
@@ -31,9 +31,11 @@ Microsoft Learn，[Foundry Local 架构概述](https://learn.microsoft.com/en-us
 
 答案见[实现效果](#实现效果)。d3.1-nano 和另外五个选择器的对比（其中一个来自 Foundry Local 目录）见[选择器怎么选](#选择器怎么选)。要在您自己的 PC 上、用您自己订阅里的模型跑起来，请看[操作步骤](#操作步骤)。
 
-<img src="images/architecture-zh.png" width="900" alt="从左到右的架构图，数字对应操作步骤的编号。4 您的程序用一个问题调用 router.ask，两个例子是“一个字节有多少位”和一道 4 位 PIN 推理题。第 2 步装好的这台 PC 上，d3.1-nano 估计本机模型答错的可能性：字节题 0.06，推理题 0.66。5 分数和分数线 0.18 比较。低于分数线，由 Foundry Local 里的 Qwen3.5-4B 回答，免费、断网可用，问题不出电脑，答案是 8。达到 0.18，由您 Azure 订阅里的 Microsoft Foundry 上的 gpt-6-sol 回答，它也在第 2 步创建，用您的 Entra ID 登录调用，没有 API 密钥，按 token 计费，答案是 2567。带上 keep_on_device=True 时，问题直接交给 Foundry Local，不打分，不上云。您的程序会收到答案，以及在哪里、由哪个模型回答。第 3 步 infra/verify.ps1 会跑这两个例题，第 6 步 infra/down.ps1 清除两边。">
+<img src="images/architecture-zh.png" width="900" alt="从左到右的架构图，数字对应操作步骤的编号。4 您的程序用一个问题调用 router.ask，两个例子是“一个字节有多少位”和一道 4 位 PIN 推理题。第 2 步装好的这台 PC 不需要显卡，用 8 核和 16 核测过。d3.1-nano 占 9.7 GB 内存，估计本机模型答错的可能性：字节题 0.06，推理题 0.66。5 分数和分数线 0.18 比较。低于分数线，由 Foundry Local 里的 Qwen3.5-4B 回答，最多占 4.8 GB 内存，免费、断网可用，问题不出电脑，答案是 8。达到 0.18，由您 Azure 订阅里的 Microsoft Foundry 上的 gpt-6-sol 回答，它也在第 2 步创建，用您的 Entra ID 登录调用，没有 API 密钥，按 token 计费，答案是 2567。带上 keep_on_device=True 时，问题直接交给 Foundry Local，不打分，不上云。您的程序会收到答案，以及在哪里、由哪个模型回答。第 3 步 infra/verify.ps1 会跑这两个例题，第 6 步 infra/down.ps1 清除两边。">
 
-图里画的是两个例题走过的路，圆圈里的数字就是[操作步骤](#操作步骤)的编号。d3.1-nano 给每个问题打一个 0 到 1 之间的分。低于分数线，由 Foundry Local 里的 Qwen3.5-4B 在 PC 上回答；达到分数线，由 Microsoft Foundry 里的 gpt-6-sol 回答。`keep_on_device=True` 会跳过打分，也不碰云端。这是我们自己画的示意图。
+图里画的是两个例题走过的路，圆圈里的数字就是[操作步骤](#操作步骤)的编号。d3.1-nano 给每个问题打一个 0 到 1 之间的分。低于分数线，由 Foundry Local 里的 Qwen3.5-4B 在 PC 上回答；达到分数线，由 Microsoft Foundry 里的 gpt-6-sol 回答。`keep_on_device=True` 会跳过打分，也不碰云端。框里的内存是没有显卡时测到的。这是我们自己画的示意图。
+
+每个模型什么时候用到、占多少资源，d3.1-nano 怎么打分，同系列还有哪些型号，能不能用 llama.cpp 或 vLLM 运行，见 [`docs/MODELS_CN.md`](docs/MODELS_CN.md)。
 
 开始之前要知道三件事：没有显卡时，两个本机模型一共约占 14 GB 内存；分数线只适用于一个本机模型和一种问法，换了其中一个，就按[第 5 步](#5-给您自己的问题定分数线)重新定；一边出错时程序会报告错误，不会换另一边来回答。
 
@@ -79,13 +81,15 @@ Microsoft Learn，[Foundry Local 架构概述](https://learn.microsoft.com/en-us
 
 ### 结果 3：一条分数线定去向，而且只适用于同类问题
 
-| 允许留在 PC 上的难题比例 | 分数线 | 上云的题（共 48 道） | 留在 PC 上的难题（共 24 道） | 误送上云的简单题（共 24 道） |
-|---|---:|---:|---:|---:|
-| 5% | 0.09 | 36 | 2 | 14 |
-| 20%（默认） | 0.18 | 28 | 5 | 9 |
-| 30% | 0.27 | 23 | 7 | 6 |
+| 档位：允许多少难题留在 PC 上 | 分数线 | 上云的题（共 48 道） | 留在 PC 上的难题（共 24 道） | 误送上云的简单题（共 24 道） | 答对的题（共 48 道） | 云端费用（美分） |
+|---|---:|---:|---:|---:|---:|---:|
+| 质量优先：5% | 0.09 | 36 | 2 | 14 | 46 | 2.8 |
+| 平衡：20%（默认） | 0.18 | 28 | 5 | 9 | 43 | 2.1 |
+| 省钱：30% | 0.27 | 23 | 7 | 6 | 41 | 1.6 |
 
-每道题都用一条没有它参与定出来的分数线来判，所以表里估计的是同类新问题会得到的结果。分数线越低，拦住的难题越多，跟着上云的简单题也越多。
+每道题都用一条没有它参与定出来的分数线来判，所以表里估计的是同类新问题会得到的结果。分数线越低，拦住的难题越多，跟着上云的简单题也越多。答对的题和费用用保存的答案计算：留下的取 Qwen3.5-4B 的答案，上云的取 gpt-6-sol 的答案。48 道全部上云，是答对 48 道、3.5 美分。
+
+质量优先、平衡、省钱是三条分数线的名字，不是 d3.1-nano 的模式。要换一档，把 `config.json` 里的 `cutoff` 改成表里的分数线。
 
 如果改用 72 个程序生成的计算和逻辑题答案来定，分数线会是 0.45，24 道日常难题里就有 15 道留在 PC 上。[第 5 步](#5-给您自己的问题定分数线)用您自己的问题来定线。
 
@@ -118,8 +122,12 @@ d3.1-nano 判断的是难度，不是敏感程度。哪些内容不能出电脑�
 | d3.1-nano 在 PC 上判断难度 | 1.9 | 2.7 | 48 |
 | Qwen3.5-4B 在 PC 上回答 | 1.3 | 8.5 | 18 |
 | gpt-6-sol 在云端回答 | 2.0 | 4.6 | 30 |
+| 从提问到答案，在 PC 上回答 | 3.2 | 10.3 | 18 |
+| 从提问到答案，在云端回答 | 4.1 | 6.5 | 30 |
 
-两个模型都加载好以后，整个程序占 14.0 GB 内存，其中 d3.1-nano 占 9.7 GB。
+上云的问题比留在 PC 上的多等约 1 秒：每个问题都先在 PC 上打分，再等云端回答。
+
+两个模型都加载好以后，整个程序占 14.0 GB 内存，其中 d3.1-nano 占 9.7 GB。CPU 核数从 16 个减到 8 个，留在 PC 上的问题慢 0.5 秒，内存不变（[数据](docs/MODELS_CN.md#三个模型各装在哪)）。
 
 Foundry Local 每次回答，都会按模型允许的最长上下文预留内存。Qwen3.5-4B 的上下文是 262,144 个 token，要预留 17.2 GB，峰值达到 21.4 GB。[`localfirst/engines.py`](localfirst/engines.py) 用同一份文件登记了一个 8,192 个 token 的版本：峰值降到 4.8 GB，短答案从 2.8 秒缩短到 0.6 秒，120 个答案一字不差。代价是长度限制：问题和答案加起来不能超过 8,192 个 token，可以在 `config.json` 里用 `context_tokens` 调大。
 
@@ -156,6 +164,7 @@ Foundry Local 每次回答，都会按模型允许的最长上下文预留内存
 
 - **只有 d3.1-nano 在两种语言、两种问法下都超过 75%。** 所以这里默认用它。
 - **d3-lite 内存不到一半，用时只要三分之一，但很看问法。** 中文题换一种问法，就从 86% 掉到 57%。内存紧张时可以先试它：用 `tools/get_selector.py --model d3-lite --to <文件夹>` 下载，把 `config.json` 里的 `selector_path` 指向这个文件夹，整个程序就从 14.0 GB 降到 8.4 GB。多试几种问法，再按[第 5 步](#5-给您自己的问题定分数线)定分数线。
+- **更大的型号不一定更好。** 同系列的 d3-mini 和 d3-flash 参数更多，作者公布的得分却低于 d3.1-nano；它们更占内存，在 CPU 上估计也更慢。全部型号见[同一系列还有哪些型号](docs/MODELS_CN.md#同一系列还有哪些型号)。
 - **kev-0.8b 随 Foundry Local 提供**：由 Microsoft 发布在目录里，不需要 PyTorch，也不用从别处下载，只占 1.7 GB 内存。它分难易的能力弱一些，中文尤其明显。
 - **只处理英文时，可以考虑 Vela 3.1 pico 380M**：区分度 80% 和 83%，只占 2.0 GB 内存，每题 0.3 秒。中文只有 66%，另外两个 Vela 3.1 的中文在 53% 到 62% 之间。
 
@@ -178,7 +187,7 @@ Foundry Local 每次回答，都会按模型允许的最长上下文预留内存
 
 准备工作：
 
-- **PC。** x64 的 Windows 11，没有显卡时需要 24 GB 以上内存，15 GB 可用磁盘空间。Foundry Local 和 PyTorch 也提供 Arm 版 Windows 的安装包，这里没有测。
+- **PC。** x64 的 Windows 11，没有显卡时需要 24 GB 以上内存，15 GB 可用磁盘空间。用 8 个和 16 个物理核测过。Foundry Local 和 PyTorch 也提供 Arm 版 Windows 的安装包，这里没有测。
 - **角色。** 第 2 步会创建资源组、Foundry 资源和一个角色分配，需要订阅上的 Owner，或者 Contributor 加 Role Based Access Control Administrator。测试时用的是 Owner。如果用已有的部署，只需要它所在资源的 Cognitive Services OpenAI User 角色。
 - **配额。** gpt-6-sol 的 Global Standard 配额，每分钟 5 万个 token。第 2 步在创建任何东西之前会先检查；`-Capacity` 可以调小。
 - **区域。** 任何提供 gpt-6-sol 的区域。只在瑞典中部测过。
@@ -200,7 +209,7 @@ python -m unittest discover -s tests
 最后一条命令运行离线测试，不需要模型、软件包和 Azure 权限，结尾是：
 
 ```text
-Ran 15 tests in <n>s
+Ran 16 tests in <n>s
 
 OK
 ```

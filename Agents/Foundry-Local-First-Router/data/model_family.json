@@ -1,0 +1,65 @@
+{
+ "read_on": "2026-12-30",
+ "publisher": "https://huggingface.co/vllm-sr",
+ "license": "Apache License 2.0",
+ "score": "Jev Decision Index 0.3, public suite, measured by the authors with the official kit and stated on each model page; not measured here",
+ "weights_GB": "size of the .safetensors files, 10^9 bytes, BF16",
+ "models": [
+  {
+   "name": "d3-edge",
+   "revision": "bee5e872",
+   "parameters_billion": 0.5943,
+   "weights_GB": 1.19,
+   "score": "28.82"
+  },
+  {
+   "name": "d3-lite",
+   "revision": "6c01fba1",
+   "parameters_billion": 0.853,
+   "weights_GB": 1.71,
+   "score": "36.93"
+  },
+  {
+   "name": "d3-nano",
+   "revision": "8198c9f7",
+   "parameters_billion": 2.2132,
+   "weights_GB": 4.43,
+   "score": "42.22"
+  },
+  {
+   "name": "d3.1-nano",
+   "revision": "b7b1be1c",
+   "parameters_billion": 2.2132,
+   "weights_GB": 4.43,
+   "score": "62.96"
+  },
+  {
+   "name": "d3-mini",
+   "revision": "df99bf4c",
+   "parameters_billion": 4.5393,
+   "weights_GB": 9.08,
+   "score": "54.90"
+  },
+  {
+   "name": "d3-flash",
+   "revision": "67e03e1b",
+   "parameters_billion": 8.3927,
+   "weights_GB": 16.79,
+   "score": "57.79"
+  },
+  {
+   "name": "d3",
+   "revision": "62f07e54",
+   "parameters_billion": 26.0853,
+   "weights_GB": 52.18,
+   "score": "65.45"
+  },
+  {
+   "name": "d3-turbo",
+   "revision": "ada23d21",
+   "parameters_billion": 26.0853,
+   "weights_GB": 52.18,
+   "score": "71.7"
+  }
+ ]
+}

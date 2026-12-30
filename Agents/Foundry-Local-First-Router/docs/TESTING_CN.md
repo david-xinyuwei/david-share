@@ -1,6 +1,6 @@
 # 测试
 
-[English](TESTING.md) · 返回 [README](../README_CN.md) · [结果](RESULTS_CN.md)
+[English](TESTING.md) · 返回 [README](../README_CN.md) · [结果](RESULTS_CN.md) · [模型](MODELS_CN.md)
 
 这一页说明仓库里每项检查能证明什么、答案怎么判、README 里的数字是怎么测的，以及哪些内容没有测。
 
@@ -19,7 +19,7 @@
 python -m unittest discover -s tests -v
 ```
 
-这 15 个测试不调用任何模型和服务。模型由替身代替，所以测试只能证明规则，不能说明答案质量。
+这 16 个测试不调用任何模型和服务。模型由替身代替，所以测试只能证明规则，不能说明答案质量。
 
 | 测试类 | 测试数 | 验证什么 |
 |---|---:|---|
@@ -28,7 +28,7 @@ python -m unittest discover -s tests -v
 | `AnswerCheck` | 2 | 五种规则下共 26 个对的和错的答案：`12567` 不能算作 `2567`；如实拒答时提到年份或列了几点，也不会被当成编造 |
 | `CutOff` | 2 | 每道题都用没有它参与的分数线来判，两种语言一起排除；默认分数线就是用保存的答案算出来的那一条 |
 | `RunningExample` | 1 | 在保存的运行记录里，字节题留在 PC 上，答案是 8；PIN 推理题上云，答案是 2567；本机模型对推理题的答案被判为错 |
-| `Pages` | 4 | 页面上分数线、答对题数和选择器的表格，和 `data/measured/` 里的文件算出来的一致；两种语言的标题、表格和图片数量相同 |
+| `Pages` | 5 | 页面上分数线、答对题数、选择器和型号的表格，和 `data/` 里的文件算出来的一致；两种语言的标题、表格和图片数量相同 |
 
 ## 实际检查
 
@@ -75,6 +75,8 @@ $python = "$HOME\.foundry-local-first-router\venv\Scripts\python.exe"
 - **结果 2 和 3** 由 `tools/calibrate.py` 根据 `selector.jsonl` 和 `on_device.jsonl` 算出；生成题的分数线来自同样的两次运行，加上 `--questions data/puzzles.jsonl`，存为 `selector_puzzles.jsonl` 和 `on_device_puzzles.jsonl`。
 - **结果 4、6 和费用** 来自 `on_device.jsonl`、`router.jsonl` 和 `cloud.jsonl`，里面有每道题的答案、用时和 token 数。内存是在路由器那次运行中，从 Windows 读到的这个进程占用的物理内存。
 - **选择器的对比** 用的是 `data/measured/selectors/` 里的分数。想自己跑 d3-lite，用 `tools/get_selector.py --model d3-lite --to <文件夹>` 下载，把 `selector_path` 指过去，再重复第一行。kev-0.8b 是通过 Foundry Local SDK 的 `DecisionSession` 问的，Vela 3.1 是用它们自己下载包里的 Python 文件问的；本仓库只有它们的分数，没有对应的脚本。
+- **减少 CPU 核数的数字**，见 [MODELS_CN.md](MODELS_CN.md#三个模型各装在哪)：先把程序限制在这么多个物理核上，再加载模型，各跑一遍。结果在 `cpu_cores.json`。
+- **llama.cpp 的数字** 来自它的 `llama-server`，版本 b13793，8 个线程，上下文 8,192 个 token，通过 `/v1/systemone` 提问。每道题的分数和用时在 `llama_cpp/`。d3-nano 用的是作者自己的 GGUF 文件；d3-lite 是用 llama.cpp 的 `convert_hf_to_gguf.py` 转换的。
 - **所有这些数字** 汇总在 [`summary.json`](../data/measured/summary.json)。
 
 重复运行一次，d3.1-nano 给出的 48 个分数完全相同。这些运行用的是 Transformers 5.17.0 和 huggingface_hub 1.33.0；`requirements.txt` 改为安装 5.25.0 和 2.8.0，因为 5.25.0 之前的 Transformers 有一条关于 `serve` 命令的[安全公告](https://github.com/advisories/GHSA-p9cj-vqc4-6qf6)，本程序没有用到这个命令。换成新版本以后，d3.1-nano 和 d3-lite 的分数仍然完全相同。

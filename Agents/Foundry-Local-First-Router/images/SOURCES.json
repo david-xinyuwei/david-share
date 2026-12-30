@@ -83,7 +83,7 @@
   },
   {
    "file": "images/architecture-en.png",
-   "sha256": "108e6c9d1b98ef93da2fab5bf9bf281d1e1209f52e263406ed0eb9dc46d5821b",
+   "sha256": "ae967eb1aaf84685ef879196940c23603a50dae47b0c3c72dcf023d05e447439",
    "pixels": [
     2360,
     1280
@@ -121,7 +121,7 @@
   },
   {
    "file": "images/architecture-zh.png",
-   "sha256": "a17d0493caff539409fc18a850b0a3c5f983599de4819bfda02f084c2037c51c",
+   "sha256": "7663a814a58f6f455dd6d4dc2bc0045d058a41a22871a3ad402f9e9d4f7afdc0",
    "pixels": [
     2360,
     1280

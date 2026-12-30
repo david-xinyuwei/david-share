@@ -4,7 +4,7 @@
 [![On device](https://img.shields.io/badge/on%20device-Foundry%20Local%202.5%20%C2%B7%20Qwen3.5--4B-0078D4)](#purpose)
 [![Cloud](https://img.shields.io/badge/cloud-Microsoft%20Foundry%20%C2%B7%20gpt--6--sol-0078D4)](#purpose)
 [![Deploy](https://img.shields.io/badge/deploy-PowerShell%20%2B%20Bicep-0078D4)](#steps)
-[![Offline tests](https://img.shields.io/badge/offline%20tests-15%20unittest-0078D4)](docs/TESTING.md)
+[![Offline tests](https://img.shields.io/badge/offline%20tests-16%20unittest-0078D4)](docs/TESTING.md)
 
 Author: Xinyu Wei · [中文](README_CN.md)
 
@@ -31,9 +31,11 @@ Microsoft Learn, [Foundry Local architecture overview](https://learn.microsoft.c
 
 The answers are under [Results](#results). How d3.1-nano compares with five other selectors, one of them from the Foundry Local catalog, is under [Which selector](#which-selector). To run it on your own PC with a model in your own subscription, follow the [Steps](#steps).
 
-<img src="images/architecture-en.png" width="900" alt="Architecture as a flow from left to right; the numbers are the step numbers under Steps. 4 Your program calls router.ask with a question; the two examples are How many bits are in one byte and a 4-digit PIN puzzle. On this PC, set up in step 2, d3.1-nano estimates how likely the on-device model is to get the question wrong: 0.05 for the byte question, 0.69 for the puzzle. 5 The score is compared with the cut-off, 0.18. Below it, Foundry Local answers with Qwen3.5-4B, free and offline, and the question stays on the PC; answer 8. At 0.18 or higher, gpt-6-sol in Microsoft Foundry in your Azure subscription, also set up in step 2, answers, called with your Entra ID sign-in and no API key and billed per token; answer 2567. With keep_on_device=True the question goes straight to Foundry Local, with no score and no cloud. Your program gets the answer, where it was given and which model gave it. Step 3, infra/verify.ps1, sends both examples through; step 6, infra/down.ps1, removes both sides.">
+<img src="images/architecture-en.png" width="900" alt="Architecture as a flow from left to right; the numbers are the step numbers under Steps. 4 Your program calls router.ask with a question; the two examples are How many bits are in one byte and a 4-digit PIN puzzle. This PC, set up in step 2, needs no GPU and was tested with 8 and 16 cores. On it, d3.1-nano, which takes 9.7 GB of memory, estimates how likely the on-device model is to get the question wrong: 0.05 for the byte question, 0.69 for the puzzle. 5 The score is compared with the cut-off, 0.18. Below it, Foundry Local answers with Qwen3.5-4B, which takes up to 4.8 GB of memory, free and offline, and the question stays on the PC; answer 8. At 0.18 or higher, gpt-6-sol in Microsoft Foundry in your Azure subscription, also set up in step 2, answers, called with your Entra ID sign-in and no API key and billed per token; answer 2567. With keep_on_device=True the question goes straight to Foundry Local, with no score and no cloud. Your program gets the answer, where it was given and which model gave it. Step 3, infra/verify.ps1, sends both examples through; step 6, infra/down.ps1, removes both sides.">
 
-What the figure shows: the path of the two examples, with the number in each circle being the step number under [Steps](#steps). d3.1-nano gives each question a score between 0 and 1. Below the cut-off, Qwen3.5-4B in Foundry Local answers it on the PC; at the cut-off or above, gpt-6-sol in Microsoft Foundry answers it. `keep_on_device=True` skips both the score and the cloud. It is an original explanatory diagram.
+What the figure shows: the path of the two examples, with the number in each circle being the step number under [Steps](#steps). d3.1-nano gives each question a score between 0 and 1. Below the cut-off, Qwen3.5-4B in Foundry Local answers it on the PC; at the cut-off or above, gpt-6-sol in Microsoft Foundry answers it. `keep_on_device=True` skips both the score and the cloud. The memory in the boxes was measured without a GPU. It is an original explanatory diagram.
+
+When each model is used and what it needs, how d3.1-nano makes the score, which other sizes there are, and whether llama.cpp or vLLM can run them: [`docs/MODELS.md`](docs/MODELS.md).
 
 Three things to know before you start: without a GPU the two on-device models take about 14 GB of memory; the cut-off fits one on-device model and one wording of the selector's question, so [step 5](#5-set-the-cut-off-for-your-own-questions) sets it again when you change either; and a failure on one side is reported, never answered by the other side.
 
@@ -79,13 +81,15 @@ The last row is a miss: d3.1-nano scores it as low as an easy question, and Qwen
 
 ### Result 3: one cut-off decides, and it belongs to your kind of questions
 
-| Share of hard questions that may stay on the PC | Cut-off | Sent to the cloud (of 48) | Hard questions left on the PC (of 24) | Easy questions sent (of 24) |
-|---|---:|---:|---:|---:|
-| 5% | 0.09 | 36 | 2 | 14 |
-| 20% (default) | 0.18 | 28 | 5 | 9 |
-| 30% | 0.27 | 23 | 7 | 6 |
+| Setting: share of hard questions that may stay on the PC | Cut-off | Sent to the cloud (of 48) | Hard questions left on the PC (of 24) | Easy questions sent (of 24) | Right answers (of 48) | Cloud cost, US cents |
+|---|---:|---:|---:|---:|---:|---:|
+| Quality first: 5% | 0.09 | 36 | 2 | 14 | 46 | 2.8 |
+| Balanced: 20% (default) | 0.18 | 28 | 5 | 9 | 43 | 2.1 |
+| Cost first: 30% | 0.27 | 23 | 7 | 6 | 41 | 1.6 |
 
-Each question was judged with a cut-off chosen without it, so the table estimates what new questions of the same kind would get. A lower cut-off catches more hard questions and sends more easy ones along.
+Each question was judged with a cut-off chosen without it, so the table estimates what new questions of the same kind would get. A lower cut-off catches more hard questions and sends more easy ones along. Right answers and cost are worked out from the saved answers: those of Qwen3.5-4B for the questions kept, those of gpt-6-sol for the questions sent. With all 48 in the cloud it is 48 right answers and 3.5 cents.
+
+Quality first, balanced and cost first are names for three cut-offs, not modes of d3.1-nano. To change over, set `cutoff` in `config.json` to the cut-off in the table.
 
 Chosen on 72 answers to generated arithmetic and logic puzzles instead, the cut-off would be 0.45, and 15 of the 24 hard everyday questions would stay on the PC. [Step 5](#5-set-the-cut-off-for-your-own-questions) chooses one from your own questions.
 
@@ -118,8 +122,12 @@ d3.1-nano judges difficulty, not sensitivity. Your program has to decide what mu
 | d3.1-nano judges the question, on the PC | 1.9 | 2.7 | 48 |
 | Qwen3.5-4B answers, on the PC | 1.3 | 8.5 | 18 |
 | gpt-6-sol answers, in the cloud | 2.0 | 4.6 | 30 |
+| From question to answer, answered on the PC | 3.2 | 10.3 | 18 |
+| From question to answer, answered in the cloud | 4.1 | 6.5 | 30 |
 
-With both models loaded the program takes 14.0 GB of memory, 9.7 GB of it for d3.1-nano.
+A question that goes to the cloud takes about 1 second longer than one that stays: every question is scored on the PC first, and then the cloud has to answer.
+
+With both models loaded the program takes 14.0 GB of memory, 9.7 GB of it for d3.1-nano. With 8 CPU cores instead of 16, a question that stays on the PC takes 0.5 seconds longer, with the same memory ([figures](docs/MODELS.md#where-the-three-models-run)).
 
 For every answer, Foundry Local reserves memory for the longest context the model allows. For the 262,144 tokens of Qwen3.5-4B that is 17.2 GB, and the peak was 21.4 GB. [`localfirst/engines.py`](localfirst/engines.py) registers the same files with a context of 8,192 tokens: the peak falls to 4.8 GB, and a short answer takes 0.6 seconds instead of 2.8. All 120 answers stayed the same, word for word. The price is a limit: question and answer together may have 8,192 tokens, which `context_tokens` in `config.json` can raise.
 
@@ -156,6 +164,7 @@ What to look at:
 
 - **d3.1-nano is the only one above 75% in both languages with both wordings.** That is why it is the default here.
 - **d3-lite needs less than half the memory and a third of the time, but it depends on the wording.** In Chinese it reaches 86% with one wording and 57% with the other. When memory is short, start with it: `tools/get_selector.py --model d3-lite --to <folder>` downloads it, and with `selector_path` in `config.json` pointing to that folder the whole program takes 8.4 GB instead of 14.0. Try more than one wording before you set the cut-off in [step 5](#5-set-the-cut-off-for-your-own-questions).
+- **Larger is not always better.** d3-mini and d3-flash of the same family have more parameters and lower published scores than d3.1-nano; they need more memory and are probably slower on a CPU. All sizes: [the other sizes](docs/MODELS.md#the-other-sizes).
 - **kev-0.8b comes with Foundry Local**: Microsoft publishes it in the catalog, so it needs neither PyTorch nor a second download source, and it takes 1.7 GB. It told hard from easy less well, above all in Chinese.
 - **Vela 3.1 pico 380M is an option for English only**: 80% and 83% with 2.0 GB of memory and 0.3 seconds. In Chinese it stays at 66%, and the other two Vela 3.1 models between 53% and 62%.
 
@@ -178,7 +187,7 @@ In every command, replace `<name>` with a name for your resource group, such as 
 
 Prerequisites:
 
-- **PC.** Windows 11 on x64, 24 GB of memory or more when there is no GPU, and 15 GB of free disk space. Foundry Local and PyTorch also publish packages for Windows on Arm; that was not tested.
+- **PC.** Windows 11 on x64, 24 GB of memory or more when there is no GPU, and 15 GB of free disk space. Tested with 8 and 16 physical cores. Foundry Local and PyTorch also publish packages for Windows on Arm; that was not tested.
 - **Roles.** Step 2 creates a resource group, a Foundry resource and a role assignment, which needs Owner, or Contributor together with Role Based Access Control Administrator, on the subscription. Tested as Owner. With a deployment you already have, the role Cognitive Services OpenAI User on its resource is enough.
 - **Quota.** 50 thousand tokens per minute of Global Standard quota for gpt-6-sol. Step 2 checks it before it creates anything; `-Capacity` asks for less.
 - **Region.** Any region that offers gpt-6-sol. Tested in Sweden Central only.
@@ -200,7 +209,7 @@ python -m unittest discover -s tests
 The last command runs the offline tests. It needs no model, no package and no Azure access, and ends with:
 
 ```text
-Ran 15 tests in <n>s
+Ran 16 tests in <n>s
 
 OK
 ```
