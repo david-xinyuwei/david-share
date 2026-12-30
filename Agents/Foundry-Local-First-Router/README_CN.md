@@ -397,6 +397,8 @@ on_device qwen3.5-4b-generic-cpu:3 4357
 | `... thousand tokens per minute are free for ...` | 把 `-Capacity` 调小，换 `-Location`，或者用 `-Sku DataZoneStandard` |
 | `... offers no ... quota for ...` | 这个区域没有该模型，换 `-Location` 或 `-ModelName` |
 | `... GB free on the drive of ...` | 把 `$env:LOCAL_FIRST_HOME` 设成另一个磁盘上的文件夹，再运行一次 |
+| 第 3 段报 `files.pythonhosted.org` 的 SSL 或连接错误 | 公司网络拦住了 Python 的下载站：用 `python -m pip config set global.index-url <公司镜像地址>` 让 pip 走公司镜像，再运行一次 |
+| `No matching distribution found for <package>==<version>` | 公司镜像里还没有这个版本：把 `requirements.txt` 里的版本改成镜像里最新的那个，再运行一次 |
 | `the cloud model was chosen and could not answer: ... 401 ...` | 角色要过几分钟才生效，稍后再运行 `verify.ps1` |
 | `the cloud model was chosen and could not answer: Connection error` | PC 没有联网，或者代理拦住了这个地址；简单题仍然能答 |
 | `the on-device model was chosen ... exceeds the model's maximum context length` | 问题太长，超过了 8,192 个 token；在 `config.json` 里加上 `"context_tokens": 16384`，每增加 8,192 个 token 约多占 0.5 GB 内存 |

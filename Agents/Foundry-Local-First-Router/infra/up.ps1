@@ -113,8 +113,10 @@ Invoke-Step '3/5 Install the Python packages' {
     # Run every time: it also repairs an environment that an interrupted run left half-built.
     Invoke-Tool 'Creating the Python environment failed.' { & $Python -m venv (Join-Path $home_ 'venv') }
     $index = if ($gpu) { 'https://download.pytorch.org/whl/cu132' } else { 'https://download.pytorch.org/whl/cpu' }
-    Invoke-Tool 'Installing PyTorch failed.' { & $venvPython -m pip install --quiet --disable-pip-version-check -r (Join-Path $repo 'requirements-torch.txt') --index-url $index }
-    Invoke-Tool 'Installing the packages failed.' { & $venvPython -m pip install --quiet --disable-pip-version-check -r (Join-Path $repo 'requirements.txt') }
+    # Only PyTorch itself comes from its own index. What it needs comes with the other packages, from PyPI or the mirror pip is set to:
+    # the index would fetch those from files.pythonhosted.org, which some company networks block.
+    Invoke-Tool 'Installing PyTorch failed.' { & $venvPython -m pip install --quiet --disable-pip-version-check --no-deps -r (Join-Path $repo 'requirements-torch.txt') --index-url $index }
+    Invoke-Tool 'Installing the packages failed.' { & $venvPython -m pip install --quiet --disable-pip-version-check -r (Join-Path $repo 'requirements-torch.txt') -r (Join-Path $repo 'requirements.txt') }
     if ($Selector -eq 'd3.1-nano-INT4') { Invoke-Tool 'Installing the packages for the INT4 selector failed.' { & $venvPython -m pip install --quiet --disable-pip-version-check -r (Join-Path $repo 'requirements-int4.txt') } }
     Write-Host "   $venvPython ($(if ($gpu) { "NVIDIA GPU with $([math]::Round($gpuMB / 1024)) GB" } else { 'CPU only' }))"
 }

@@ -398,6 +398,8 @@ The first line shows what would go. The second asks before each deletion, delete
 | `... thousand tokens per minute are free for ...` | pass a smaller `-Capacity`, another `-Location`, or `-Sku DataZoneStandard` |
 | `... offers no ... quota for ...` | the model is not offered there; pass another `-Location` or `-ModelName` |
 | `... GB free on the drive of ...` | set `$env:LOCAL_FIRST_HOME` to a folder on another drive and start again |
+| An SSL or connection error for `files.pythonhosted.org` in part 3 | The company network blocks Python's download site: point pip to your company's mirror with `python -m pip config set global.index-url <mirror address>` and run it again |
+| `No matching distribution found for <package>==<version>` | The mirror does not have that version yet: put the newest one it has into `requirements.txt` and run it again |
 | `the cloud model was chosen and could not answer: ... 401 ...` | the role takes a few minutes to become active; run `verify.ps1` again |
 | `the cloud model was chosen and could not answer: Connection error` | the PC is offline or a proxy blocks the address; easy questions still work |
 | `the on-device model was chosen ... exceeds the model's maximum context length` | the question is too long for 8,192 tokens; add `"context_tokens": 16384` to `config.json`, about 0.5 GB more memory per 8,192 |
