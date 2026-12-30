@@ -10,53 +10,54 @@
 
 ## 目的
 
-**我们用到微软的两个服务。** 在 PC 上，用 [Foundry Local](https://learn.microsoft.com/en-us/azure/foundry-local/what-is-foundry-local) 运行本机模型 Qwen3.5-4B；在云端，用 [Microsoft Foundry](https://learn.microsoft.com/en-us/azure/foundry/what-is-foundry) 调用 gpt-6-sol。每个问题交给哪边回答，由 PC 上的小模型 [d3.1-nano](https://huggingface.co/vllm-sr/d3.1-nano) 先判断。下面第一张图是两个服务的关系，第二张图是 Foundry Local 在您程序里的位置。
+为了让 PC 上的程序优先在本机回答，本机答不好的问题才交给云端，我们把三个模型串成了一个 Python 程序。[d3.1-nano](https://huggingface.co/vllm-sr/d3.1-nano) 是一个 22 亿参数的开源决策模型，它在 PC 上先给每个问题打分，估计本机模型有多大可能答错。分数低的，由 [Foundry Local](https://learn.microsoft.com/en-us/azure/foundry-local/what-is-foundry-local) 里的 Qwen3.5-4B 在本机回答；分数高的，交给 [Microsoft Foundry](https://learn.microsoft.com/en-us/azure/foundry/what-is-foundry) 里的 gpt-6-sol。
+
+运行时，您的程序只调用一个函数 `router.ask(question)`，拿到答案，以及它来自哪里、由哪个模型给出。打分也在 PC 上完成，所以问题不用先发到云端分类，这种做法叫[“两段式路由”](https://techcommunity.microsoft.com/blog/EducatorDeveloperBlog/hybrid-ai-agents-in-python-routing-between-foundry-local-and-microsoft-foundry/4522979)。留在本机回答的不花钱，也不出电脑；加上 `keep_on_device=True`，问题一定不会离开 PC。
 
 <img src="images/ignite-brk255-s5-foundry-and-foundry-local.png" width="900" alt="Microsoft Ignite 2026 会议 BRK255 公开幻灯片第 5 页。上面的框是 Microsoft Foundry：Agent Service、Models、IQ、Tools，下方是 Control Plane，框的下沿写着 Governed agent lifecycle。一上一下两个箭头连到下面的框 Microsoft Foundry Local，它分四部分：On-prem cluster、Single server、Small form factor，以及 Device：PC、Mac、Linux。">
 
-来源：Microsoft Ignite 2026 [BRK255](https://ignite.microsoft.com/en-US/sessions/BRK255) 第 5 页。上面的框是云端的 Microsoft Foundry，下面的框是装在您自己硬件上的 Foundry Local。我们在两个框里各用一格：上面的 **Models**，下面的 **Device**，也就是一台 PC。
+[BRK255](https://ignite.microsoft.com/en-US/sessions/BRK255) 第 5 页：Microsoft Foundry 在云端，Foundry Local 在您自己的硬件上。我们在两个框里各用一格：上面的 **Models**，下面的 **Device**，也就是一台 PC。
 
 <img src="images/learn-foundry-local-architecture.png" width="900" alt="Microsoft Learn 的架构图。虚线框 Your application 里，JavaScript、Python、C#、Rust 或 C++ 写的应用代码在进程内直接调用 Foundry Local Core API；它是一个原生库，负责模型的加载、推理、卸载和硬件识别。Core API 向下调用 ONNX Runtime 做推理，从 Foundry Catalog 获取模型，在 Windows 上通过 WinML 注册执行提供程序。应用打包后交付给用户。">
 
-来源：Microsoft Learn，[Foundry Local 架构概述](https://learn.microsoft.com/en-us/azure/foundry-local/concepts/foundry-local-architecture)。Foundry Local 是一个库，直接在您的程序里运行。我们的本机模型就是这样跑的，没有本地服务器，也不开端口。
+Microsoft Learn，[Foundry Local 架构概述](https://learn.microsoft.com/en-us/azure/foundry-local/concepts/foundry-local-architecture)：Foundry Local 是一个库，直接在您的程序里运行。我们的本机模型就是这样跑的，没有本地服务器，也不开端口。
 
-**这次测试要验证什么。** PC 上的应用希望本机模型答得好的问题就在本机回答，因为这样不花钱，问题也不出电脑；只有本机模型会答错的问题，才花钱交给云端模型。要做到这一点，得先把两类问题分开，而且这一步也必须在 PC 上完成，否则每个问题都要先发到云端去分类。这种做法叫[“两段式路由”](https://techcommunity.microsoft.com/blog/EducatorDeveloperBlog/hybrid-ai-agents-in-python-routing-between-foundry-local-and-microsoft-foundry/4522979)。负责分题的是 d3.1-nano，一个 22 亿参数的开源决策模型。本页始终用两个问题做例子：“一个字节有多少位？”在 PC 上回答，一道 4 位 PIN 推理题送到云端。测试回答六个问题：
+我们用 24 道日常题的中英文版，一共 48 道，比较整条链路、只用本机模型和全部上云各答对多少，再测用时、内存和云端费用。d3.1-nano 分得准不准，另外用 240 道公开题查过。
 
-1. 三个部分能不能当成一个程序来用？
-2. PC 上的模型能不能看出哪些问题本机模型会答错？
-3. 用一条固定的分数线，有多少问题上云，又有多少难题漏在本机？
-4. 整条链路答对的题，比只用本机模型多吗？
-5. 哪些内容一定不会离开 PC？
-6. 回答一个问题要多久、占多少内存、花多少钱？
+六个问题和答案在[实现效果](#实现效果)开头的表里；d3.1-nano 和另外五个选择器的对比（其中一个来自 Foundry Local 目录）在[选择器怎么选](#选择器怎么选)；每个模型什么时候用到、占多少资源，d3.1-nano 怎么打分，同系列还有哪些型号，能不能用 llama.cpp 或 vLLM 运行，在 [`docs/MODELS_CN.md`](docs/MODELS_CN.md)；要在您自己的 PC 上、用您自己订阅里的模型跑起来，按[操作步骤](#操作步骤)做。
 
-答案见[实现效果](#实现效果)。d3.1-nano 和另外五个选择器的对比（其中一个来自 Foundry Local 目录）见[选择器怎么选](#选择器怎么选)。要在您自己的 PC 上、用您自己订阅里的模型跑起来，请看[操作步骤](#操作步骤)。
+开始之前要知道三点：
+
+1. 没有显卡时，两个本机模型一共约占 9 GB 内存。
+2. 分数线只适用于一个本机模型和一种问法。换了其中一个，就按[第 5 步](#5-给您自己的问题定分数线)重新定。
+3. 一边出错时，程序会报告错误，不会换另一边来回答。
 
 <img src="images/architecture-zh.png" width="900" alt="从左到右的架构图，数字对应操作步骤的编号。4 您的程序用一个问题调用 router.ask，两个例子是“一个字节有多少位”和一道 4 位 PIN 推理题。第 2 步装好的这台 PC 不需要显卡，用 8 核和 16 核测过。d3.1-nano 占 4.7 GB 内存，估计本机模型答错的可能性：字节题 0.06，推理题 0.66。5 分数和分数线 0.18 比较。低于分数线，由 Foundry Local 里的 Qwen3.5-4B 回答，最多占 4.8 GB 内存，免费、断网可用，问题不出电脑，答案是 8。达到 0.18，由您 Azure 订阅里的 Microsoft Foundry 上的 gpt-6-sol 回答，它也在第 2 步创建，用您的 Entra ID 登录调用，没有 API 密钥，按 token 计费，答案是 2567。带上 keep_on_device=True 时，问题直接交给 Foundry Local，不打分，不上云。您的程序会收到答案，以及在哪里、由哪个模型回答。第 3 步 infra/verify.ps1 会跑这两个例题，第 6 步 infra/down.ps1 清除两边。">
 
-图里画的是两个例题走过的路，圆圈里的数字就是[操作步骤](#操作步骤)的编号。d3.1-nano 给每个问题打一个 0 到 1 之间的分。低于分数线，由 Foundry Local 里的 Qwen3.5-4B 在 PC 上回答；达到分数线，由 Microsoft Foundry 里的 gpt-6-sol 回答。`keep_on_device=True` 会跳过打分，也不碰云端。框里的内存是没有显卡时测到的。这是我们自己画的示意图。
-
-每个模型什么时候用到、占多少资源，d3.1-nano 怎么打分，同系列还有哪些型号，能不能用 llama.cpp 或 vLLM 运行，见 [`docs/MODELS_CN.md`](docs/MODELS_CN.md)。
-
-开始之前要知道三件事：没有显卡时，两个本机模型一共约占 9 GB 内存；分数线只适用于一个本机模型和一种问法，换了其中一个，就按[第 5 步](#5-给您自己的问题定分数线)重新定；一边出错时程序会报告错误，不会换另一边来回答。
+图里画的是两个例题走过的路，本页始终用它们做例子：“一个字节有多少位？”在 PC 上回答，一道 4 位 PIN 推理题送到云端。圆圈里的数字就是[操作步骤](#操作步骤)的编号。d3.1-nano 给每个问题打一个 0 到 1 之间的分，低于分数线就在 PC 上回答，达到分数线就上云。`keep_on_device=True` 会跳过打分，也不碰云端。框里的内存是没有显卡时测到的。这是我们自己画的示意图。
 
 ## 实现效果
 
-六个结果，顺序和上面的问题一致：
+六个问题和答案：
 
-1. [三个部分能当成一个程序来用](#结果-1三个部分能当成一个程序来用)：字节题得 0.06 分，在 PC 上回答；PIN 推理题得 0.66 分，在云端回答；两道都答对了。附 2 分钟录屏。
-2. [PC 上的模型能分出难题和简单题，但会漏](#结果-2pc-上的模型能分出难题和简单题)：任取一道难题和一道简单题，d3.1-nano 有 79% 的机会给难题打更高的分；换成 240 道公开题是 77%。瞎猜是 50%。
-3. [一条分数线把 48 道题里的 18 道留在 PC 上](#结果-3一条分数线定去向而且只适用于同类问题)：Qwen3.5-4B 会答错的 24 道题里，20 道上了云，4 道漏在本机。如果分数线是用另一类题定的，会漏 15 道。
-4. [整条链路答对 48 道里的 44 道，只用本机模型答对 24 道](#结果-4整条链路答对的题更多)：云端被调用 30 次。全部交给云端模型能答对 48 道，要调用 48 次。
-5. [要求留在 PC 上的就不会出去](#结果-5要求留在-pc-上的就不会出去)：加上 `keep_on_device=True`，选择器和云端都不会被调用；一边出错时，问题也不会转到另一边。
-6. [在 CPU 上，一个问题大约要 4.3 秒，两个模型一共占 9 GB 内存](#结果-6用时和内存)：把上下文改短以后，本机模型的内存峰值从 21.4 GB 降到 4.8 GB。48 道题只送 30 道上云，[云端费用](#耗时与费用)省了 28%。
+| 序号 | 问题 | 答案 | 测试日期和完整数据 |
+|---|---|---|---|
+| 1 | 三个部分能不能当成一个程序来用？ | [能](#结果-1三个部分能当成一个程序来用)：字节题得 0.06 分，在 PC 上回答；PIN 推理题得 0.66 分，在云端回答；两道都答对，附 2 分钟录屏 | 2026 年 12 月 29 日：[测试环境](docs/RESULTS_CN.md#测试环境) |
+| 2 | PC 上的模型能不能看出哪些问题本机模型会答错？ | [能，但会漏](#结果-2pc-上的模型能分出难题和简单题)：任取一道难题和一道简单题，d3.1-nano 有 79% 的机会给难题打更高的分；换成 240 道公开题是 77%；瞎猜是 50% | 12 月 29 日，公开题 12 月 30 日：[分出难题和简单题](docs/RESULTS_CN.md#结果-2分出难题和简单题) |
+| 3 | 用一条固定的分数线，有多少问题上云，多少难题漏在本机？ | [48 道题送 30 道上云，漏 4 道难题](#结果-3一条分数线定去向而且只适用于同类问题)：Qwen3.5-4B 会答错的 24 道里，20 道上了云；分数线换成用另一类题来定，会漏 15 道 | 12 月 29 日：[一条分数线](docs/RESULTS_CN.md#结果-3一条分数线) |
+| 4 | 整条链路答对的题，比只用本机模型多吗？ | [多](#结果-4整条链路答对的题更多)：48 道里答对 44 道，只用本机模型是 24 道；全部交给云端能答对 48 道，但要调用 48 次 | 同上：[和单独一个模型相比](docs/RESULTS_CN.md#结果-4整条链路和单独一个模型相比) |
+| 5 | 哪些内容一定不会离开 PC？ | [您要求留在 PC 上的](#结果-5要求留在-pc-上的就不会出去)：加上 `keep_on_device=True`，选择器和云端都不会被调用；一边出错时，问题也不会转到另一边 | [哪些内容留在 PC 上](docs/RESULTS_CN.md#结果-5哪些内容留在-pc-上) |
+| 6 | 回答一个问题要多久、占多少内存、花多少钱？ | [约 4.3 秒、9 GB 内存](#结果-6用时和内存)，没有显卡；把上下文改短以后，本机模型的内存峰值从 21.4 GB 降到 4.8 GB；比 48 道全部上云[省 28% 的云端费用](#耗时与费用) | 12 月 30 日，费用 12 月 29 日：[用时和内存](docs/RESULTS_CN.md#结果-6用时和内存) |
 
 数据来源：2026 年 12 月 29 日和 30 日，在一台 Windows 11 x64 机器上测得，服务器 CPU（AMD EPYC 7763），没有显卡；在笔记本上测的会单独注明。题目是 24 道日常问题，每道有英文和中文。所有答案都按规则判定，没有用模型打分。测试环境、方法、每道题的结果和局限见 [`docs/RESULTS_CN.md`](docs/RESULTS_CN.md)；每项检查能证明什么、哪些没有测，见 [`docs/TESTING_CN.md`](docs/TESTING_CN.md)；原始答案在 [`data/measured/`](data/measured)。
 
 ### 结果 1：三个部分能当成一个程序来用
 
+下面的录屏在一台笔记本上依次问了这些：字节题，在 PC 上回答；PIN 推理题，交给云端；“前五个正偶数”，漏在 PC 上，答错了；订阅题，交给云端；加上 `--keep-on-device` 再问同一道推理题，在 PC 上答错；最后让云端连不上，程序明确报错。
+
 https://github.com/user-attachments/assets/2b0b9cd7-6b6d-4d35-90e5-31b36ac2c0f2
 
-视频，1 分 56 秒，中英文字幕：2026 年 12 月 30 日在一台笔记本上的真实录屏（i7-11370H 4 核，32 GB 内存，RTX A2000 显卡，4 GB 显存）。依次是：字节题在 PC 上回答；PIN 推理题交给云端；“前五个正偶数”漏在 PC 上，答错了；订阅题交给云端；加上 `--keep-on-device`，同一道推理题在 PC 上答错；云端连不上时，程序明确报错。模型判断和回答的过程是原速；三次加载模型的等待剪掉了，停顿剪短了，打字快放一倍，最后等报错的那几秒也剪短了。
+录屏，1 分 56 秒，中英文字幕，2026 年 12 月 30 日录于一台笔记本（i7-11370H 4 核，32 GB 内存，RTX A2000 显卡，4 GB 显存）。模型判断和回答的过程是原速；三次加载模型的等待剪掉了，停顿剪短了，打字快放一倍，最后等报错的那几秒也剪短了。
 
 - **画面中间几行只算 d3.1-nano。** 它装在显卡上，占 2.6 GB 显存和 1.7 GB 内存；和任务管理器一样，1 GB 按 1,024 MB 算。回答问题的 Qwen3.5-4B 另占最多 4.8 GB 内存，不在这几行里。
 - **分数和下面的截图略有不同。** 这台笔记本用的是 INT4 版 d3.1-nano，字节题 0.08，推理题 0.68；截图里是原版，0.06 和 0.66。两道题的去向相同。
