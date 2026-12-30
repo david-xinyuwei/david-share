@@ -10,12 +10,14 @@ import sys
 import tempfile
 import unittest
 from pathlib import Path
+from unittest import mock
 
 ROOT = Path(__file__).resolve().parent.parent
 MEASURED = ROOT / "data" / "measured"
 sys.path[:0] = [str(ROOT), str(ROOT / "tools")]
 
 import calibrate  # noqa: E402
+import localfirst.__main__ as command_line  # noqa: E402
 from grading import is_right  # noqa: E402
 from localfirst.config import Config, load_config  # noqa: E402
 from localfirst.router import LocalFirstRouter, PlaceFailed  # noqa: E402
@@ -83,6 +85,17 @@ class Routing(unittest.TestCase):
         with self.assertRaises(ValueError):
             router.ask("  ")
         self.assertEqual((selector.asked, device.asked, cloud.asked), ([], [], []))
+
+
+class SignIn(unittest.TestCase):
+    def test_the_program_signs_in_while_it_loads_but_not_when_every_question_stays_on_the_pc(self):
+        for arguments, times in (([], 1), (["--keep-on-device"], 0)):
+            with self.subTest(arguments=arguments), mock.patch("localfirst.engines.CloudModel") as cloud, \
+                    mock.patch("localfirst.engines.OnDeviceModel"), mock.patch("localfirst.selector.D3Selector"), \
+                    mock.patch("localfirst.load_config", return_value=Config("https://example", "gpt-6-sol")), \
+                    mock.patch("builtins.input", return_value=""), mock.patch.object(sys, "argv", ["localfirst", *arguments]):
+                self.assertEqual(command_line.main(), 0)
+                self.assertEqual(cloud.return_value.sign_in.call_count, times)
 
 
 class Settings(unittest.TestCase):

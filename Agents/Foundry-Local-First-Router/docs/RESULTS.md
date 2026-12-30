@@ -85,7 +85,7 @@ With `keep_on_device=True` neither the selector nor the cloud is called; the off
 
 The last two rows are the score and the answer of the same question, added up per question before the median was taken, so they differ a little from the sum of the medians above.
 
-The server CPU has more cores than a laptop; expect other times there. [MODELS.md](MODELS.md#where-the-three-models-run) has the figures for 8 cores. The first cloud call of a session also fetches the Entra ID token from Azure CLI, which took about 1.5 seconds, and opens the connection: a new client needed 5.5 seconds for the PIN puzzle the first time, then 3.2 and 3.6.
+The server CPU has more cores than a laptop; expect other times there. [MODELS.md](MODELS.md#where-the-three-models-run) has the figures for 8 cores. The first cloud answer of a session takes longer because it opens the connection: a new session needed 4.4 seconds for the PIN puzzle the first time and 3.1 the second time, each the median of three. The Entra ID token is fetched while the models load; fetched only when first needed, the first answer took 5.3 seconds.
 
 | What is in memory | Memory, GB |
 |---|---:|

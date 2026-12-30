@@ -4,7 +4,7 @@
 [![On device](https://img.shields.io/badge/on%20device-Foundry%20Local%202.5%20%C2%B7%20Qwen3.5--4B-0078D4)](#purpose)
 [![Cloud](https://img.shields.io/badge/cloud-Microsoft%20Foundry%20%C2%B7%20gpt--6--sol-0078D4)](#purpose)
 [![Deploy](https://img.shields.io/badge/deploy-PowerShell%20%2B%20Bicep-0078D4)](#steps)
-[![Offline tests](https://img.shields.io/badge/offline%20tests-20%20unittest-0078D4)](docs/TESTING.md)
+[![Offline tests](https://img.shields.io/badge/offline%20tests-21%20unittest-0078D4)](docs/TESTING.md)
 
 Author: Xinyu Wei · [中文](README_CN.md)
 
@@ -62,7 +62,7 @@ What to look at:
 
 - **Where each answer came from.** The first line under a question names the place, the model and the score. 0.05 is below the cut-off of 0.18, so the byte question stayed on the PC. 0.69 is above it, so the puzzle went to gpt-6-sol.
 - **Why the puzzle had to go.** Asked alone, Qwen3.5-4B answers 0137, whose digits add up to 11 instead of 20. 2567 meets every condition.
-- **What the user waits for.** The second line shows the seconds the selector and the answer took. The first cloud answer of a session takes about 2 seconds longer, because the program first gets an Entra ID token from Azure CLI. [Result 6](#result-6-time-and-memory) has the figures for all 48 questions.
+- **What the user waits for.** The second line shows the seconds the selector and the answer took. The program gets its Entra ID token in the background while the models load, so the first cloud answer of a session does not wait for it; it still takes about a second longer than the next ones, to open the connection. [Result 6](#result-6-time-and-memory) has the figures for all 48 questions.
 
 Where the pictures, the icons and the models come from: [`NOTICE.md`](NOTICE.md).
 
@@ -215,7 +215,7 @@ python -m unittest discover -s tests
 The last command runs the offline tests. It needs no model, no package and no Azure access, and ends with:
 
 ```text
-Ran 20 tests in <n>s
+Ran 21 tests in <n>s
 
 OK
 ```
@@ -319,7 +319,7 @@ time      selector 1.8 s, answer 0.6 s
 8
 ```
 
-Loading the two on-device models takes 26 seconds, and about 2 minutes the first time after a restart, so start the program without a question to ask several in a row, as in [result 1](#result-1-the-three-parts-work-as-one-program). `--keep-on-device` never contacts the cloud, and `--json` prints one JSON object per answer.
+Loading the two on-device models takes 26 seconds, and about 2 minutes the first time after a restart, so start the program without a question to ask several in a row, as in [result 1](#result-1-the-three-parts-work-as-one-program). `--keep-on-device` never contacts the cloud, and `--json` prints one JSON object per answer. In your own program, `open_router()` asks Entra ID for a sign-in token once when it starts; no question is in that request. If every question is to stay on the PC, `open_router(sign_in=False)` leaves it out.
 
 In your own program, load the router once and keep it. Save this as `example.py` in this folder and run `& $python example.py`:
 

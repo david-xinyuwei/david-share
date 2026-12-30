@@ -393,13 +393,16 @@
   "models": 0.9,
   "all": 9.4
  },
- "first_cloud_call_of_a_session": {
-  "entra_id_token_s": 1.5,
-  "pin_puzzle_s": [
-   5.5,
-   3.2,
-   3.6
-  ]
+ "first_cloud_answer_of_a_session": {
+  "question": "the PIN puzzle in Chinese; median of three new sessions each",
+  "token_fetched_while_the_models_load": {
+   "first_answer_s": 4.4,
+   "second_answer_s": 3.1
+  },
+  "token_fetched_when_first_needed": {
+   "first_answer_s": 5.3,
+   "second_answer_s": 2.8
+  }
  },
  "cost_at_list_price": {
   "usd_per_million_input_tokens": 2,

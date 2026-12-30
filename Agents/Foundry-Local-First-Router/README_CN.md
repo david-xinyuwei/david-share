@@ -4,7 +4,7 @@
 [![本机](https://img.shields.io/badge/%E6%9C%AC%E6%9C%BA-Foundry%20Local%202.5%20%C2%B7%20Qwen3.5--4B-0078D4)](#目的)
 [![云端](https://img.shields.io/badge/%E4%BA%91%E7%AB%AF-Microsoft%20Foundry%20%C2%B7%20gpt--6--sol-0078D4)](#目的)
 [![部署](https://img.shields.io/badge/%E9%83%A8%E7%BD%B2-PowerShell%20%2B%20Bicep-0078D4)](#操作步骤)
-[![离线测试](https://img.shields.io/badge/%E7%A6%BB%E7%BA%BF%E6%B5%8B%E8%AF%95-20%20unittest-0078D4)](docs/TESTING_CN.md)
+[![离线测试](https://img.shields.io/badge/%E7%A6%BB%E7%BA%BF%E6%B5%8B%E8%AF%95-21%20unittest-0078D4)](docs/TESTING_CN.md)
 
 作者：魏新宇 · [English](README.md)
 
@@ -62,7 +62,7 @@ Microsoft Learn，[Foundry Local 架构概述](https://learn.microsoft.com/en-us
 
 - **答案是从哪里来的。** 每个问题下面的第一行写着在哪里回答、由哪个模型回答、得了多少分。0.06 低于分数线 0.18，所以字节题留在 PC 上；0.66 高于分数线，所以推理题交给了 gpt-6-sol。
 - **推理题为什么要上云。** 单独问 Qwen3.5-4B，它答 4357：数字没有从左到右递增，加起来也是 19，不是 20。2567 满足全部条件。
-- **用户要等多久。** 第二行是选择器和回答各用了几秒。一次会话里第一次上云大约多花 2 秒，因为程序要先通过 Azure CLI 取得 Entra ID 令牌。48 道题的用时见[结果 6](#结果-6用时和内存)。
+- **用户要等多久。** 第二行是选择器和回答各用了几秒。加载模型的同时，程序已经在后台取好 Entra ID 令牌，第一次上云不用再等它；因为要建立连接，仍比后面几次多花约 1 秒。48 道题的用时见[结果 6](#结果-6用时和内存)。
 
 图片、图标和模型的来源见 [`NOTICE.md`](NOTICE.md)。
 
@@ -215,7 +215,7 @@ python -m unittest discover -s tests
 最后一条命令运行离线测试，不需要模型、软件包和 Azure 权限，结尾是：
 
 ```text
-Ran 20 tests in <n>s
+Ran 21 tests in <n>s
 
 OK
 ```
@@ -319,7 +319,7 @@ time      selector 1.7 s, answer 0.6 s
 8
 ```
 
-加载两个本机模型要 26 秒，重启后第一次约 2 分钟，所以要连续提问时，像[结果 1](#结果-1三个部分能当成一个程序来用) 那样不带问题直接启动。`--keep-on-device` 绝不联系云端，`--json` 让每个答案输出一个 JSON 对象。
+加载两个本机模型要 26 秒，重启后第一次约 2 分钟，所以要连续提问时，像[结果 1](#结果-1三个部分能当成一个程序来用) 那样不带问题直接启动。`--keep-on-device` 绝不联系云端，`--json` 让每个答案输出一个 JSON 对象。在您自己的程序里，`open_router()` 启动时会向 Entra ID 取一次登录令牌，请求里不含任何问题；如果所有问题都要留在 PC 上，用 `open_router(sign_in=False)` 省掉这一步。
 
 在您自己的程序里，只加载一次路由器，然后一直用它。把下面的代码存成这个文件夹里的 `example.py`，运行 `& $python example.py`：
 

@@ -19,11 +19,12 @@ This page says what each check of the repository proves, how answers are checked
 python -m unittest discover -s tests -v
 ```
 
-The 20 tests call no model and no service. Stand-ins take the place of the models, so the tests prove the rules and nothing about answer quality.
+The 21 tests call no model and no service. Stand-ins take the place of the models, so the tests prove the rules and nothing about answer quality.
 
 | Test class | Tests | What it asserts |
 |---|---:|---|
 | `Routing` | 5 | a score below the cut-off is answered on the PC, one at or above it in the cloud, and the other place never receives the question; a question kept on the PC reaches neither the selector nor the cloud; a failure in the cloud or on the PC is reported and not answered by the other side; an empty question is refused before any model runs |
+| `SignIn` | 1 | the program fetches the cloud token while the models load, and leaves even that out with `--keep-on-device` |
 | `Settings` | 1 | a missing configuration file or a misspelled setting stops the program with the name of the file or the setting |
 | `AnswerCheck` | 2 | 26 answers, right and wrong, for the five rules: `12567` does not count as `2567`, and an honest refusal that mentions a year or a list is not taken for an invented answer |
 | `CutOff` | 2 | each question is judged with a cut-off chosen without it, in both languages; the default cut-off is the one that the saved answers give |

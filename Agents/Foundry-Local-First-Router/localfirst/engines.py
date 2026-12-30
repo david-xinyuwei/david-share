@@ -1,8 +1,11 @@
 """The two places a question can be answered: Foundry Local on this computer, Microsoft Foundry in the cloud."""
 from __future__ import annotations
 
+import contextlib
 import json
+import logging
 import os
+import threading
 from pathlib import Path
 
 from .config import HOME
@@ -92,15 +95,24 @@ class CloudModel:
         from azure.identity import DefaultAzureCredential, get_bearer_token_provider
         from openai import OpenAI
 
+        # A failed sign-in arrives as an exception with the same text; the library would also print it.
+        logging.getLogger("azure.identity").setLevel(logging.ERROR)
         credential = DefaultAzureCredential(exclude_managed_identity_credential=True)
-        self._client = OpenAI(
-            base_url=endpoint.rstrip("/") + "/openai/v1/",
-            api_key=get_bearer_token_provider(credential, "https://cognitiveservices.azure.com/.default"),
-            timeout=timeout,
-        )
+        self._token = get_bearer_token_provider(credential, "https://cognitiveservices.azure.com/.default")
+        self._client = OpenAI(base_url=endpoint.rstrip("/") + "/openai/v1/", api_key=self._token, timeout=timeout)
         self.name = deployment
         self.input_tokens = self.output_tokens = 0  # running totals, for watching the bill
         self._effort = effort
+
+    def sign_in(self) -> None:
+        """Get the token now, in the background, so that the first hard question does not wait for it. No question is sent. When
+        this fails, the first hard question fails too and gives the reason."""
+
+        def fetch():
+            with contextlib.suppress(Exception):
+                self._token()
+
+        threading.Thread(target=fetch, daemon=True).start()
 
     def answer(self, question: str) -> str:
         # store=False: the service keeps no copy of the question for later retrieval.

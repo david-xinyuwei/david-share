@@ -35,7 +35,7 @@ def main() -> int:
     parser.add_argument("--json", action="store_true", help="one JSON object per answer")
     args = parser.parse_args()
 
-    router = open_router()
+    router = open_router(sign_in=not args.keep_on_device)
     failed = False
     try:
         while True:
