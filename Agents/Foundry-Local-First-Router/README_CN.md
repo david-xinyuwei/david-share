@@ -10,17 +10,17 @@
 
 ## 目的
 
-**微软怎么介绍这两个服务。** 按 Microsoft Learn 的说法，[Foundry Local](https://learn.microsoft.com/en-us/azure/foundry-local/what-is-foundry-local) 是一套端到端的本地 AI 方案，用来交付完全在用户设备上运行的应用；[Microsoft Foundry](https://learn.microsoft.com/en-us/azure/foundry/what-is-foundry) 则在 Azure 里统一管理智能体、模型和工具。下面先是 Microsoft Ignite 2026 的一页幻灯片，把两者放在一起；再是 Learn 的一张图，说明 Foundry Local 在您程序里的位置。
+**我们用到微软的两个服务。** 在 PC 上，用 [Foundry Local](https://learn.microsoft.com/en-us/azure/foundry-local/what-is-foundry-local) 运行本机模型 Qwen3.5-4B；在云端，用 [Microsoft Foundry](https://learn.microsoft.com/en-us/azure/foundry/what-is-foundry) 调用 gpt-6-sol。每个问题交给哪边回答，由 PC 上的小模型 [d3.1-nano](https://huggingface.co/vllm-sr/d3.1-nano) 先判断。下面第一张图是两个服务的关系，第二张图是 Foundry Local 在您程序里的位置。
 
 <img src="images/ignite-brk255-s5-foundry-and-foundry-local.png" width="900" alt="Microsoft Ignite 2026 会议 BRK255 公开幻灯片第 5 页。上面的框是 Microsoft Foundry：Agent Service、Models、IQ、Tools，下方是 Control Plane，框的下沿写着 Governed agent lifecycle。一上一下两个箭头连到下面的框 Microsoft Foundry Local，它分四部分：On-prem cluster、Single server、Small form factor，以及 Device：PC、Mac、Linux。">
 
-[BRK255](https://ignite.microsoft.com/en-US/sessions/BRK255) 第 5 页：Microsoft Foundry 在云端，Foundry Local 在您自己的硬件上。本仓库在两个框里各用一格：上面的 **Models**，下面的 **Device**，也就是一台 PC。
+来源：Microsoft Ignite 2026 [BRK255](https://ignite.microsoft.com/en-US/sessions/BRK255) 第 5 页。上面的框是云端的 Microsoft Foundry，下面的框是装在您自己硬件上的 Foundry Local。我们在两个框里各用一格：上面的 **Models**，下面的 **Device**，也就是一台 PC。
 
 <img src="images/learn-foundry-local-architecture.png" width="900" alt="Microsoft Learn 的架构图。虚线框 Your application 里，JavaScript、Python、C#、Rust 或 C++ 写的应用代码在进程内直接调用 Foundry Local Core API；它是一个原生库，负责模型的加载、推理、卸载和硬件识别。Core API 向下调用 ONNX Runtime 做推理，从 Foundry Catalog 获取模型，在 Windows 上通过 WinML 注册执行提供程序。应用打包后交付给用户。">
 
-Microsoft Learn，[Foundry Local 架构概述](https://learn.microsoft.com/en-us/azure/foundry-local/concepts/foundry-local-architecture)：Foundry Local 是您程序里的一个库，不是旁边另起的服务。本仓库的本机模型就是这样运行的，没有本地服务器，也不开端口。
+来源：Microsoft Learn，[Foundry Local 架构概述](https://learn.microsoft.com/en-us/azure/foundry-local/concepts/foundry-local-architecture)。Foundry Local 是一个库，直接在您的程序里运行。我们的本机模型就是这样跑的，没有本地服务器，也不开端口。
 
-**这次测试要验证什么。** PC 上的应用希望本机模型答得好的问题就在本机回答，因为这样不花钱，问题也不出电脑；只有本机模型会答错的问题，才花钱交给云端模型。要做到这一点，得先把两类问题分开，而且这一步也必须在 PC 上完成，否则每个问题都要先发到云端去分类。微软社区的一篇博客把这种做法叫作[“两段式路由”](https://techcommunity.microsoft.com/blog/EducatorDeveloperBlog/hybrid-ai-agents-in-python-routing-between-foundry-local-and-microsoft-foundry/4522979)。这里由 [d3.1-nano](https://huggingface.co/vllm-sr/d3.1-nano) 来分，它是一个 22 亿参数的开源决策模型。本页始终用两个问题做例子：“一个字节有多少位？”在 PC 上回答，一道 4 位 PIN 推理题送到云端。测试回答六个问题：
+**这次测试要验证什么。** PC 上的应用希望本机模型答得好的问题就在本机回答，因为这样不花钱，问题也不出电脑；只有本机模型会答错的问题，才花钱交给云端模型。要做到这一点，得先把两类问题分开，而且这一步也必须在 PC 上完成，否则每个问题都要先发到云端去分类。这种做法叫[“两段式路由”](https://techcommunity.microsoft.com/blog/EducatorDeveloperBlog/hybrid-ai-agents-in-python-routing-between-foundry-local-and-microsoft-foundry/4522979)。负责分题的是 d3.1-nano，一个 22 亿参数的开源决策模型。本页始终用两个问题做例子：“一个字节有多少位？”在 PC 上回答，一道 4 位 PIN 推理题送到云端。测试回答六个问题：
 
 1. 三个部分能不能当成一个程序来用？
 2. PC 上的模型能不能看出哪些问题本机模型会答错？
