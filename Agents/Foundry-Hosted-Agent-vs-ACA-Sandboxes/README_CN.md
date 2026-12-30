@@ -10,7 +10,11 @@
 
 ## 目的
 
-**我们对比的是微软的两项服务。** 一项是 [hosted agent](https://learn.microsoft.com/en-us/azure/foundry/agents/concepts/hosted-agents#hosted-agents)，也就是在 Agent Service 上运行的容器化 agent 应用：沙箱里的代码归你，[端点、身份、扩缩和会话状态](https://learn.microsoft.com/en-us/azure/foundry/agents/concepts/hosted-agents#how-it-works)归平台。另一项是 [Azure Container Apps Sandboxes](https://learn.microsoft.com/en-us/azure/container-apps/sandboxes-overview)，用完即走的计算环境，自带挂起和恢复：创建、停止、恢复、删除都由你来做。下面四张图都来自 Microsoft，内容没有改动：Microsoft Ignite 2026 场次 [BRK448](https://ignite.microsoft.com/en-US/sessions/BRK448) 公开演示文稿里的两页，Microsoft Learn 的架构图，以及 ACA Sandboxes 文档里的结构图。
+为了让每个用户都用上互相隔离的一份 agent，团队有两种做法：交给 Foundry，作为 [hosted agent](https://learn.microsoft.com/en-us/azure/foundry/agents/concepts/hosted-agents#hosted-agents) 运行；或者放进自己管理的 [Azure Container Apps（ACA）Sandboxes](https://learn.microsoft.com/en-us/azure/container-apps/sandboxes-overview)。我们把同一个装进容器的小程序原样放到两边，2026 年 12 月 22 日到 23 日在瑞典中部（Sweden Central）比了三件事：启动和应答有多快，停止或崩溃之后还剩什么，团队自己能操作什么。
+
+两边底下的沙箱是同一种，差别在谁来管。hosted agent 的沙箱里，代码归你，[端点、身份、扩缩和会话状态](https://learn.microsoft.com/en-us/azure/foundry/agents/concepts/hosted-agents#how-it-works)归平台；ACA Sandboxes 自带挂起和恢复，创建、停止、恢复、删除都由你来做。小程序每走一步记两处，内存里加 1，`$HOME` 的文件里加一行，所以每次停止、崩溃或克隆之后，看它的回答就知道保留了什么。
+
+下面四张图都来自 Microsoft，内容没有改动：Microsoft Ignite 2026 场次 [BRK448](https://ignite.microsoft.com/en-US/sessions/BRK448) 公开演示文稿里的两页，Microsoft Learn 的架构图，以及 ACA Sandboxes 文档里的结构图。
 
 <img src="images/official-ignite-brk448-s09.png" width="900" alt="Microsoft Ignite 2026 场次 BRK448 公开演示文稿第 9 页，标题 Azure Container Apps Sandboxes（英文）。上半部分是 Trusted by，有六家机构的标志；下半部分是 Foundation Layer across，后面是五个产品名：Microsoft Foundry Agent Service、Microsoft Copilot Studio、GitHub Copilot experiences、Azure SRE Agent、Azure Container Apps Express。">
 
@@ -28,7 +32,7 @@ Microsoft Learn《[Hosted agents in Foundry Agent Service](https://learn.microso
 
 [Azure Container Apps Sandboxes 文档](https://sandboxes.azure.com/docs/sandboxes/)的 Anatomy of a sandbox 图，2026 年 12 月 23 日的页面：group 里的每个沙箱，都可以从门户、`aca` 命令行或 SDK 访问。左边的代理给某个沙箱开端口，也能把它唤醒；右边的代理按沙箱执行出网规则；快照保存内存和磁盘。Microsoft Learn 的 [ACA Sandboxes 概述](https://learn.microsoft.com/en-us/azure/container-apps/sandboxes-overview)讲的是同样的内容。
 
-**这次测试要弄清什么。** 一个团队的 agent 已经装进容器，想让每个用户用上互相隔离的一份，有两种做法：交给 Foundry，作为 hosted agent 运行；或者放进自己管理的沙箱。两边底下的沙箱是同一种，所以选哪个要看三件事：启动和应答有多快，停止或崩溃之后还剩什么，团队自己能操作什么。2026 年 12 月 22 日到 23 日，同一个小程序原样在两边运行。它每走一步记两处，内存里加 1，`$HOME` 的文件里加一行，所以每次停止、崩溃或克隆之后，看它的回答就知道保留了什么。测试回答五个问题：
+测试回答五个问题：
 
 1. 新实例多久给出第一次应答？停掉的实例多久能回来？它还记得什么？
 2. 在运行中的实例上，执行一条命令、发一个请求、传一个文件各要多久？

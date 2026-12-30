@@ -10,7 +10,11 @@
 
 ## 目的
 
-我们测的是 Microsoft Foundry 的成本管理。它分三件事：看得见花费、把它降下来、用预算把它管住，在账单来之前就告警或拦截。重点是第三件事，cost control（成本控制，公共预览版）：给 Foundry 资源或项目设一个金额或 token 预算，到一个阈值发告警，到另一个阈值拦截请求。团队要靠这样的预算控钱，就得知道到线时到底发生什么：
+为了弄清预算用完时到底会发生什么，我们在瑞典中部的一个 Microsoft Foundry 资源上设了一个 cost control（成本控制，公共预览版），让它管一个 `gpt-4.1-mini` 部署，然后一直发请求，直到预算用完。每日预算先后是 0.05、0.06、0.07 美元，一共跑了四轮，记录了 124 个请求和 38 条告警事件。第二天又读了同一部署的账单，并拿 Foundry 门户的 Cost 页和 Azure Cost Management 对了数。
+
+cost control 是给 Foundry 资源或项目设的金额或 token 预算：用量到一个阈值就发告警，到另一个阈值就拦截请求，调用方会收到 HTTP 429。Foundry 的成本管理一共三件事：看得见花费、把它降下来、用预算把它管住，在账单来之前就告警或拦截。这次测的是第一件和第三件。
+
+测试回答六个问题：
 
 1. Foundry 门户的 Cost 页能不能按项目、agent、模型看花费，总数是不是账单？
 2. Ignite 场次 THR979 的估算方法（token 指标乘零售价）算得出账单吗？
@@ -19,7 +23,7 @@
 5. 新建 cost control、调高预算、每日重置，各要多久生效？
 6. 预算用完并开始拦截之后，Foundry 门户的 cost control 列表能不能反映实际用量和拦截状态？
 
-本测试用 2026 年 11 月 28 日、29 日在瑞典中部一个 Foundry 资源上的实测回答这些问题：同一个 cost control 管一个 `gpt-4.1-mini` 部署，每日金额预算先后为 0.05、0.06、0.07 美元，跑了四轮，共记录 124 个请求、38 条告警事件，并在第二天读了同一部署的账单。答案在[实现效果](#实现效果)；测试环境、方法、每一轮的明细和没测到的内容在 [`docs/RESULTS_CN.md`](docs/RESULTS_CN.md)；想在自己的订阅里重做，按[操作步骤](#操作步骤)走。
+测试在 2026 年 11 月 28 日、29 日进行，四轮用的是同一个 cost control。答案在[实现效果](#实现效果)；测试环境、方法、每一轮的明细和没测到的内容在 [`docs/RESULTS_CN.md`](docs/RESULTS_CN.md)；想在自己的订阅里重做，按[操作步骤](#操作步骤)走。
 
 <img src="images/official_BRK247_slide48.png" width="900" alt="微软幻灯片，标题 See it. Fix it. Keep it in bounds.，三栏。See it：按 agent、项目、运行看成本。Fix it：Model、Traffic、Offer shape、Scale。Keep it in bounds：在账单到来之前就告警或拦截的预算。">
 

@@ -10,7 +10,11 @@ Author: Xinyu Wei · [中文](README_CN.md)
 
 ## Purpose
 
-We tested cost management in Microsoft Foundry. It has three parts: see the spend, fix it, and keep it in bounds with budgets that alert or block before the invoice does. Our focus is the third part, cost controls, in public preview: a spending or token budget on a Foundry resource or a project that sends an alert at one threshold and blocks requests at another. A team that wants to rely on such a budget needs to know what happens at the line:
+To find out what happens when a budget runs out, we set a cost control (public preview) on one Microsoft Foundry resource in Sweden Central, let it cover one `gpt-4.1-mini` deployment, and sent requests until the budget was used up. The daily budget was $0.05, then $0.06 and $0.07. The four runs gave 124 recorded requests and 38 alert events. The next day we read the bill of the same deployment, and we checked the Cost page of the Foundry portal against Azure Cost Management.
+
+A cost control is a spending or token budget on a Foundry resource or a project. At one threshold it sends an alert; at another it blocks requests, and the caller receives HTTP 429. Cost management in Foundry has three parts: see the spend, fix it, and keep it in bounds with budgets that alert or block before the invoice does. This test covers the first and the third.
+
+The test answers six questions:
 
 1. Does the Cost page of the Foundry portal show the spend per project, agent and model, and is its total the bill?
 2. Does the estimate of the Ignite session THR979, token metrics times the retail price, give the bill?
@@ -19,7 +23,7 @@ We tested cost management in Microsoft Foundry. It has three parts: see the spen
 5. How fast do a new cost control, a raised budget and the daily reset take effect?
 6. Does the Foundry portal's cost control list reflect the spend and blocked state once the budget is used up?
 
-This test answers them with measurements made on 28 and 29 November 2026 on one Foundry resource in Sweden Central: four runs against one cost control on one `gpt-4.1-mini` deployment, with a daily spending budget of $0.05, then $0.06 and $0.07, 124 recorded requests and 38 alert events, and the bill of the same deployment the next day. The answers are under [Results](#results). The setup, the method, every run and what was not tested are in [`docs/RESULTS.md`](docs/RESULTS.md). To repeat the test in your own subscription, follow the [Steps](#steps).
+The test ran on 28 and 29 November 2026, with the same cost control in all four runs. The answers are under [Results](#results). The setup, the method, every run and what was not tested are in [`docs/RESULTS.md`](docs/RESULTS.md). To repeat the test in your own subscription, follow the [Steps](#steps).
 
 <img src="images/official_BRK247_slide48.png" width="900" alt="Microsoft slide titled See it. Fix it. Keep it in bounds. Three columns. See it: cost by agent, project and run. Fix it: Model, Traffic, Offer shape, Scale. Keep it in bounds: budgets that alert or block before the invoice does.">
 

@@ -10,7 +10,9 @@ Author: Xinyu Wei · [中文](README_CN.md)
 
 ## Purpose
 
-**What the studio uses from Microsoft Foundry.** GPT-6.3 Astra, one of the [Azure OpenAI reasoning models](https://learn.microsoft.com/en-us/azure/foundry/openai/how-to/reasoning) and the newest Astra model, writes the code of every part you ask the studio for. The studio can also be deployed as a [hosted agent](https://learn.microsoft.com/en-us/azure/foundry/agents/concepts/hosted-agents#hosted-agents), a containerized agent application that runs on Agent Service; that is the second way to deploy it.
+To let thermal-management engineers see a part before they open SolidWorks, we built a 3D modeling studio. The engineer gives it one sentence or a 2D drawing, and GPT-6.3 Astra in Microsoft Foundry, the newest Astra model among the [Azure OpenAI reasoning models](https://learn.microsoft.com/en-us/azure/foundry/openai/how-to/reasoning), writes the modeling code. Minutes later the browser shows a 3D model to turn around and cut open, and the studio can build a STEP solid whose volume and mass are computed exactly.
+
+To change the part, the engineer just says so, for example "make the channels 8 instead of 6", and the model edits the previous version. Scripts in this repository deploy the studio in two ways: on an Azure VM, or as a Microsoft Foundry [hosted agent](https://learn.microsoft.com/en-us/azure/foundry/agents/concepts/hosted-agents#hosted-agents), a containerized agent application that runs on Agent Service.
 
 <img src="images/official-blog-gpt-6-3-astra.jpg" width="900" alt="Cover picture of the Microsoft Foundry Blog post of 15 December 2026: GPT-6.3 Astra, Available now in Microsoft Foundry, with the Microsoft logo, on a night sky.">
 

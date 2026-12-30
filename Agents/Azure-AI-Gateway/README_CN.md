@@ -10,7 +10,11 @@
 
 ## 目的
 
-我们测的是 Azure AI Gateway。它是一个由 Azure 托管的网关，放在 AI 模型和 MCP 工具前面，负责身份与访问、预算与配额、路由与故障转移、策略、MCP 联合（federation）、内容防护、用量统计和私有网络，在 Ignite 2026 上正式发布（GA，BRK425 场次）。网关里按提示词自动选模型的功能目前是预览版，由 Microsoft Foundry 的 model router 提供。团队要把模型和工具流量放到网关后面，得先弄清楚这些功能哪些现在能用、在边界情况下表现如何：
+为了弄清 Azure AI Gateway 的功能哪些现在就能用、在边界情况下表现如何，我们在瑞典中部（Sweden Central）的一个订阅里建了一个网关。网关后面接了关闭本地密钥的 Microsoft Foundry 部署，以及公开的 Microsoft Learn MCP 服务器。然后逐项测试：别名分流、选模型、限额与预算、故障转移、内容安全、MCP 工具、身份授权和调用追踪。
+
+应用只和网关打交道：用 OpenAI API 把请求发给网关，`model` 字段填别名；交给哪个部署，由网关按规则决定，再用自己的托管标识去调用 Foundry。Azure AI Gateway 由 Azure 托管，负责身份与访问、预算与配额、路由与故障转移、策略、MCP 联合（federation）、内容防护、用量统计和私有网络，在 Ignite 2026 上正式发布（GA，BRK425 场次）。其中按提示词自动选模型的功能目前是预览版，由 Microsoft Foundry 的 model router 提供。
+
+测试回答十个问题：
 
 1. 网关能不能放在关闭了密钥的 Foundry 部署前面，同时让调用方继续使用 OpenAI API？（[结果 1](#结果-1网关在-foundry-前面提供-openai-api没有密钥的调用被拒绝)）
 2. 别名（alias）能不能按配置的权重和优先级分流？（[结果 2](#结果-2别名按-80-和-20-的权重把-40-个请求分成-32-和-8)）
@@ -23,7 +27,7 @@
 9. 用 OpenTelemetry 能不能看清每次调用发生了什么？（[结果 9](#结果-9opentelemetry-把每次调用的模型路由和状态写进-log-analytics)）
 10. Foundry 项目能不能用自己的身份调用网关别名？（[结果 10](#结果-10foundry-项目用自己的身份调用网关别名)）
 
-本测试用微软自己的材料回答这些问题：[`Azure/aigateway`](https://github.com/Azure/aigateway/tree/feac191bd69d7a2fa4fdba5c233f3a1d1c40fc65/labs) 在提交 `feac191`（2026 年 11 月 18 日）中的 13 个 lab。我们在 2026 年 11 月 30 日于瑞典中部（Sweden Central）的一个订阅里把它们从头到尾跑了一遍：共 11 项测试，其中 10 项的表现和 lab 的描述一致；内容安全策略什么都没有拦，lab 08 也写明网关目前还不执行这项策略。不经网关、直接调用 model router 的测试在配套仓库 [Foundry-Model-Router](https://github.com/david-xinyuwei/david-share/tree/master/Agents/Foundry-Model-Router) 里。答案见[实现效果](#实现效果)；Ignite 的说法与我们实测的对照见 [Ignite 2026 的说法与我们的实测](#ignite-2026-的说法与我们的实测)；每项测试的输入和输出见 [`docs/RESULTS_CN.md`](docs/RESULTS_CN.md)。要在自己的订阅里跑同样的测试，按[操作步骤](#操作步骤)做。
+测试步骤来自 [`Azure/aigateway`](https://github.com/Azure/aigateway/tree/feac191bd69d7a2fa4fdba5c233f3a1d1c40fc65/labs) 在提交 `feac191`（2026 年 11 月 18 日）中的 13 个 lab，2026 年 11 月 30 日从头到尾跑了一遍：共 11 项测试，其中 10 项的表现和 lab 的描述一致；内容安全策略什么都没有拦，lab 08 也写明网关目前还不执行这项策略。不经网关、直接调用 model router 的测试在配套仓库 [Foundry-Model-Router](https://github.com/david-xinyuwei/david-share/tree/master/Agents/Foundry-Model-Router) 里。答案见[实现效果](#实现效果)；Ignite 的说法与我们实测的对照见 [Ignite 2026 的说法与我们的实测](#ignite-2026-的说法与我们的实测)；每项测试的输入和输出见 [`docs/RESULTS_CN.md`](docs/RESULTS_CN.md)。要在自己的订阅里跑同样的测试，按[操作步骤](#操作步骤)做。
 
 <img src="images/official_BRK425_slide08_ga.png" width="900" alt="微软幻灯片，标题为 Azure AI Gateway is now generally available：一个托管网关统一管理模型、工具和 agent，能力包括 Identity and access、Budgets and quotas、Routing and failover、Policies and expressions、MCP federation、Content guardrails、Usage and cost tracking、Private networking。">
 

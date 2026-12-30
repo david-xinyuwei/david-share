@@ -10,14 +10,18 @@
 
 ## 目的
 
-我们测的是 Microsoft Foundry 的 model router。它为每个提示词从一个模型池里选一个模型，返回所选模型的回答，Ignite 2026 上又多了几种调用方式（Microsoft Learn，[What's new in model router](https://learn.microsoft.com/en-us/azure/foundry/foundry-models/whats-new-model-router)）：原生支持 Responses API；以及预览版的 Auto（`"model": "auto"`，不用部署）、给 Claude 模型用的 Messages API、按单个请求设置的路由控制项、Responses API 的会话亲和、路由请求优先交给你自己的部署，还有 Azure AI Gateway 里的自动选模型。团队要在应用里调用 model router，得先弄清楚这些功能的实际表现：
+为了弄清应用调用 model router 时实际会怎样，我们不经网关，直接调用了它，测了四件事：用 Responses API 和 Chat Completions 发多轮、带工具的请求；什么都不部署时用 Auto；资源里有自己的部署时，路由请求会不会先交给它；用 Messages API 路由 Claude 模型。
+
+应用照常发请求，model router 从一个模型池里为这个提示词选一个模型，返回所选模型的回答。Ignite 2026 上它多了几种调用方式（Microsoft Learn，[What's new in model router](https://learn.microsoft.com/en-us/azure/foundry/foundry-models/whats-new-model-router)）：原生支持 Responses API；以及预览版的 Auto（`"model": "auto"`，不用部署）、给 Claude 模型用的 Messages API、按单个请求设置的路由控制项、Responses API 的会话亲和、路由请求优先交给你自己的部署，还有 Azure AI Gateway 里的自动选模型。
+
+测试回答四个问题：
 
 1. model router 能不能处理多轮、带工具的 Responses API 请求，以及 Chat Completions？什么都不部署时，Auto 会怎么做？（[结果 1](#结果-1直接调用-model-router多轮和工具都能用auto-不需要部署)）
 2. 如果你的资源里有 router 所选模型的部署，路由请求会不会交给这个部署？（[结果 2](#结果-211-月-30-日路由请求转到了我们自己的部署上12-月-3-日没有)）
 3. Messages API 能不能路由 Claude 模型？（[结果 3](#结果-3messages-api-能路由-claude-模型)）
 4. 通过 Azure AI Gateway 使用 model router，和直接调用相比有什么不同？（[结果 4](#结果-4通过-ai-gateway-时model-router-只负责排序回答的是我们自己的部署)）
 
-本测试用微软自己的材料回答这些问题：Microsoft Learn 的 model router 页面，提示词用 [`Azure/aigateway`](https://github.com/Azure/aigateway/tree/feac191bd69d7a2fa4fdba5c233f3a1d1c40fc65/labs) 在提交 `feac191` 中 lab 28 的 10 道题。我们在 2026 年 11 月 30 日于瑞典中部（Sweden Central）的一个订阅里跑了这些测试：直接调用 model router 的 4 项测试，表现全部和 Learn 的描述一致。12 月 3 日用发布的脚本重放，测试 1 和 2 复现了，测试 3 没有：Azure Monitor 把路由请求计在 `router-practice` 上，而不是我们的部署上。经网关的用法在配套仓库 [Azure-AI-Gateway](https://github.com/david-xinyuwei/david-share/tree/master/Agents/Azure-AI-Gateway) 里实测，[结果 4](#结果-4通过-ai-gateway-时model-router-只负责排序回答的是我们自己的部署) 概括了它的结果 3。答案见[实现效果](#实现效果)；Ignite 的说法与我们实测的对照见 [Ignite 2026 的说法与我们的实测](#ignite-2026-的说法与我们的实测)；每项测试的输入和输出见 [`docs/RESULTS_CN.md`](docs/RESULTS_CN.md)。要在自己的订阅里跑同样的测试，按[操作步骤](#操作步骤)做。
+测试照着 Microsoft Learn 的 model router 页面来做，提示词用 [`Azure/aigateway`](https://github.com/Azure/aigateway/tree/feac191bd69d7a2fa4fdba5c233f3a1d1c40fc65/labs) 在提交 `feac191` 中 lab 28 的 10 道题。2026 年 11 月 30 日在瑞典中部（Sweden Central）的一个订阅里跑了 4 项直接调用 model router 的测试，其中 Messages API 那项用的是另一个有 Claude 部署的订阅；表现全部和 Learn 的描述一致。12 月 3 日用发布的脚本重放，测试 1 和 2 复现了，测试 3 没有：Azure Monitor 把路由请求计在 `router-practice` 上，而不是我们的部署上。经网关的用法在配套仓库 [Azure-AI-Gateway](https://github.com/david-xinyuwei/david-share/tree/master/Agents/Azure-AI-Gateway) 里实测，[结果 4](#结果-4通过-ai-gateway-时model-router-只负责排序回答的是我们自己的部署) 概括了它的结果 3。答案见[实现效果](#实现效果)；Ignite 的说法与我们实测的对照见 [Ignite 2026 的说法与我们的实测](#ignite-2026-的说法与我们的实测)；每项测试的输入和输出见 [`docs/RESULTS_CN.md`](docs/RESULTS_CN.md)。要在自己的订阅里跑同样的测试，按[操作步骤](#操作步骤)做。
 
 <img src="images/official_blog_model-router-whats-new.png" width="900" alt="微软配图，标题为 What's new in model router，分三行。Start and build：Auto（Preview），把 model 设为 auto，无需部署；Responses and Messages APIs（Preview），Responses API 和给 Claude 模型用的 Messages API；Agents and coding tools。Route and steer：来自 OpenAI、Anthropic、Microsoft AI、xAI、DeepSeek 等的新模型；Per-request controls（Preview）；Session affinity（Preview）。Evaluate and extend：Your deployments first（Preview），先用 PTU，再用按量付费部署；Evaluate and monitor；AI Gateway（Preview），为网关的模型别名自动选模型。">
 

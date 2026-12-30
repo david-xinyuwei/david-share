@@ -10,7 +10,9 @@
 
 ## 目的
 
-**工坊用到的 Microsoft Foundry 服务。** 你向工坊要的每个零件，代码都由 Foundry 上的 GPT-6.3 Astra 写成；它是 [Azure OpenAI 推理模型](https://learn.microsoft.com/en-us/azure/foundry/openai/how-to/reasoning)，也是 Astra 系列里最新的一个。工坊还可以部署成[托管代理（hosted agent）](https://learn.microsoft.com/en-us/azure/foundry/agents/concepts/hosted-agents#hosted-agents)，也就是在 Agent Service 上运行的容器化 agent 应用，这是第二种部署方式。
+为了让热管理研发工程师在打开 SolidWorks 之前就能看到零件，我们做了一个 3D 建模工坊。工程师给出一句话或一张二维图纸，Microsoft Foundry 上的 GPT-6.3 Astra（Astra 系列里最新的 [Azure OpenAI 推理模型](https://learn.microsoft.com/en-us/azure/foundry/openai/how-to/reasoning)）写出建模代码。几分钟后，浏览器里就有了能转动、能剖开看的 3D 模型；工坊还能建出 STEP 实体，体积和质量按几何精确算出。
+
+想改就接着说，比如“流道改成 8 道”，模型会在上一版上改。工坊有两种部署方式，都由本仓库的脚本完成：装在一台 Azure 虚拟机上，或者作为 Microsoft Foundry 的[托管代理（hosted agent）](https://learn.microsoft.com/en-us/azure/foundry/agents/concepts/hosted-agents#hosted-agents)运行，也就是在 Agent Service 上运行的容器化 agent 应用。
 
 <img src="images/official-blog-gpt-6-3-astra.jpg" width="900" alt="Microsoft Foundry Blog 2026 年 12 月 15 日文章的封面图（英文）：GPT-6.3 Astra，Available now in Microsoft Foundry，带 Microsoft 标志，背景是星空。">
 
