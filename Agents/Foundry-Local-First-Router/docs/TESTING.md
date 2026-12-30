@@ -89,7 +89,7 @@ $python = "$HOME\.foundry-local-first-router\venv\Scripts\python.exe"
   ```
 
 - **Two readings**: add `"selector_both_orders": true` to `config.json` and run the same commands. The results are in `selectors/two-readings/` and `public/two-readings/`.
-- **The figures of the laptop** come from a Surface Laptop Studio: i7-11370H with 4 cores, 32 GB of memory and an RTX A2000 Laptop GPU with 4 GB, plugged in, with everyday programs open. Every configuration ran alone in its own process, one after another. `speed.json` holds the results, and `laptop/` the score and the time of every question.
+- **The figures of the laptop** come from a Surface Laptop Studio: i7-11370H with 4 cores, 32 GB of memory and an RTX A2000 Laptop GPU with 4 GB, plugged in, with everyday programs open. Every configuration ran alone in its own process, one after another. `speed.json` holds the results, and `laptop/` the score and the time of every question. How busy the PC was during the CPU runs, and how much memory was left, is under `laptop_cpu` in `summary.json`. The 48 questions also went through the whole chain on this laptop: `laptop/router.jsonl`, with the INT4 selector on the GPU and the same version of gpt-6-sol.
 - **The figures for fewer CPU cores** in [MODELS.md](MODELS.md#where-the-three-models-run) come from one run each, with the program held to that many physical cores before the models were loaded. `cpu_cores.json` holds the results.
 - **The figures for llama.cpp** come from its `llama-server`, build b13793, with 8 threads and a context of 8,192 tokens, asked through `/v1/systemone`. `llama_cpp/` holds the score and the time of every question. d3-nano came as the authors' own GGUF file; d3-lite was converted with llama.cpp's `convert_hf_to_gguf.py`.
 - **The figures** of all of these are collected in [`summary.json`](../data/measured/summary.json).
@@ -98,7 +98,7 @@ d3.1-nano gave exactly the same 48 scores when the run was repeated. The runs of
 
 ## What has not been tested
 
-- The 48 questions through the whole chain on a laptop: the selector was measured there, the whole chain only tried with a few questions. AMD GPUs, NPUs, Windows on Arm, macOS and Linux.
+- AMD GPUs, NPUs, Windows on Arm, macOS and Linux.
 - Several questions at the same time, long documents, and conversations: every question is judged and answered on its own.
 - Languages other than English and Chinese.
 - Deleting the Azure resources with `infra/down.ps1`: only its preview, `-WhatIf`, was run. Removing the folder on the PC with `-RemoveLocal` was run and works.

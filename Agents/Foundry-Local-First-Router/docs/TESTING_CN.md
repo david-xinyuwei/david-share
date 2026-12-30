@@ -89,7 +89,7 @@ $python = "$HOME\.foundry-local-first-router\venv\Scripts\python.exe"
   ```
 
 - **读两遍的数字**：在 `config.json` 里加上 `"selector_both_orders": true`，再跑同样的命令。结果在 `selectors/two-readings/` 和 `public/two-readings/`。
-- **笔记本上的数字** 来自一台 Surface Laptop Studio：i7-11370H，4 核，32 GB 内存，RTX A2000 Laptop 4 GB 显存，接着电源，日常用的程序都开着。每组单独占一个进程，一组测完再测下一组。结果在 `speed.json`，每道题的分数和用时在 `laptop/`。
+- **笔记本上的数字** 来自一台 Surface Laptop Studio：i7-11370H，4 核，32 GB 内存，RTX A2000 Laptop 4 GB 显存，接着电源，日常用的程序都开着。每组单独占一个进程，一组测完再测下一组。结果在 `speed.json`，每道题的分数和用时在 `laptop/`；用 CPU 时整机有多忙、还剩多少内存，在 `summary.json` 的 `laptop_cpu`。整条链路的 48 道题也在这台笔记本上跑过，是 `laptop/router.jsonl`；选择器用显卡上的 INT4 版，云端模型是同一个版本的 gpt-6-sol。
 - **减少 CPU 核数的数字**，见 [MODELS_CN.md](MODELS_CN.md#三个模型各装在哪)：先把程序限制在这么多个物理核上，再加载模型，各跑一遍。结果在 `cpu_cores.json`。
 - **llama.cpp 的数字** 来自它的 `llama-server`，版本 b13793，8 个线程，上下文 8,192 个 token，通过 `/v1/systemone` 提问。每道题的分数和用时在 `llama_cpp/`。d3-nano 用的是作者自己的 GGUF 文件；d3-lite 是用 llama.cpp 的 `convert_hf_to_gguf.py` 转换的。
 - **所有这些数字** 汇总在 [`summary.json`](../data/measured/summary.json)。
@@ -98,7 +98,7 @@ $python = "$HOME\.foundry-local-first-router\venv\Scripts\python.exe"
 
 ## 没有测试的内容
 
-- 整条链路在笔记本上的 48 道题：那里测了选择器，整条链路只试过几道题。AMD 显卡、NPU、Arm 版 Windows、macOS 和 Linux。
+- AMD 显卡、NPU、Arm 版 Windows、macOS 和 Linux。
 - 同时处理多个问题、长文档和多轮对话：每个问题都是单独判断、单独回答。
 - 英文和中文以外的语言。
 - 用 `infra/down.ps1` 删除 Azure 资源：只运行过它的预览 `-WhatIf`。用 `-RemoveLocal` 删除 PC 上的文件夹已经实际运行过，没有问题。

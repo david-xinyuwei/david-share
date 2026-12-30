@@ -115,39 +115,39 @@
     "fits_in_gpu_memory": true
    },
    {
-    "starts": "10:59:08",
+    "starts": "15:13:27",
     "selector": "d3-lite",
     "device": "cpu",
     "torch": "2.16.0+cu132",
-    "load_s": 12.0,
+    "load_s": 15.4,
     "questions": 48,
-    "median_s": 1.945,
-    "longest_s": 13.878,
+    "median_s": 1.852,
+    "longest_s": 2.915,
     "largest_score_difference_to_the_published_cpu_run": 0.0,
     "decisions_that_change_at_0.18": 0,
     "seconds_by_text_length_in_tokens": {
-     "250": 7.236,
-     "500": 15.034,
-     "1000": 13.837,
-     "2000": 25.89
+     "250": 4.137,
+     "500": 6.034,
+     "1000": 10.059,
+     "2000": 18.784
     }
    },
    {
-    "starts": "11:04:45",
+    "starts": "15:41:27",
     "selector": "d3.1-nano",
     "device": "cpu",
     "torch": "2.16.0+cu132",
-    "load_s": 20.1,
+    "load_s": 35.2,
     "questions": 48,
-    "median_s": 5.871,
-    "longest_s": 20.223,
+    "median_s": 5.237,
+    "longest_s": 48.457,
     "largest_score_difference_to_the_published_cpu_run": 0.0,
     "decisions_that_change_at_0.18": 0,
     "seconds_by_text_length_in_tokens": {
-     "250": 13.704,
-     "500": 19.82,
-     "1000": 24.284,
-     "2000": 38.363
+     "250": 17.271,
+     "500": 16.588,
+     "1000": 41.688,
+     "2000": 83.685
     }
    }
   ]

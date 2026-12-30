@@ -138,14 +138,16 @@ With both models loaded the program takes 9.0 GB of memory. With 8 CPU cores ins
 | Where it runs | Memory, GB | GPU memory, GB | CPU of the PC while it judges | Seconds per question, median |
 |---|---:|---:|---:|---:|
 | laptop, RTX A2000 GPU, INT4 version | 1.9 | 2.8 | 11% | 0.4 |
-| laptop, i7-11370H with 4 cores, no GPU used | 4.9 | none | 45% | 5.9 |
+| laptop, i7-11370H with 4 cores, no GPU used | 4.9 | none | 45% | 5.2 |
 | server, EPYC 7763 with 16 cores, no GPU | 4.7 | none | 49% | 2.5 |
 
 It uses the CPU only while it judges, and 0% the rest of the time. Without a GPU it then keeps every physical core busy, which is about half of the CPU when counted in threads.
 
 For every answer, Foundry Local reserves memory for the longest context the model allows. For the 262,144 tokens of Qwen3.5-4B that is 17.2 GB, and the peak was 21.4 GB. [`localfirst/engines.py`](localfirst/engines.py) registers the same files with a context of 8,192 tokens: the peak falls to 4.8 GB, and a short answer takes 0.6 seconds instead of 2.8. All 120 answers stayed the same, word for word. The price is a limit: question and answer together may have 8,192 tokens, which `context_tokens` in `config.json` can raise.
 
-**An NVIDIA GPU makes the selector much faster.** On the RTX A2000 of a laptop, with 4 GB of memory, the INT4 version of d3.1-nano scores a question in 0.4 seconds and takes 2.8 GB of GPU memory. The 4-core CPU of the same laptop, with other programs open, takes 5.9 seconds. The original needs 5.2 GB, does not fit that GPU and takes 2.2 seconds. `infra/up.ps1` chooses by the size of the GPU memory. Seconds on other hardware: [`docs/MODELS.md`](docs/MODELS.md#seconds-on-different-hardware).
+**An NVIDIA GPU makes the selector much faster.** On the RTX A2000 of a laptop, with 4 GB of memory, the INT4 version of d3.1-nano scores a question in 0.4 seconds and takes 2.8 GB of GPU memory. The 4-core CPU of the same laptop, with other programs open, takes 5.2 seconds. The original needs 5.2 GB, does not fit that GPU and takes 2.2 seconds. `infra/up.ps1` chooses by the size of the GPU memory. Seconds on other hardware: [`docs/MODELS.md`](docs/MODELS.md#seconds-on-different-hardware).
+
+**The same 48 questions on this laptop.** With the selector on the GPU and Qwen3.5-4B on the 4-core CPU, 45 answers were right and 32 questions went to the cloud. That is 2 more than on the server, because the INT4 version scores them a little higher; one of them is right for that reason. The median for a question is 3.1 seconds. One that stays on the PC takes 4.6 seconds, longer than the 2.9 of one that goes to the cloud: writing the answer takes 4.1 seconds on the 4 cores and 2.4 in the cloud. The longest took 23 seconds, also on the PC.
 
 ### Time and cost
 
@@ -161,7 +163,7 @@ Costs are at the list price of gpt-6-sol on 29 December 2026: Global Standard, 2
 
 ### What the test does not cover
 
-The whole chain on a laptop, where the selector was measured and the whole chain only tried with a few questions; AMD GPUs and NPUs; conversations, long documents and open-ended writing; languages other than English and Chinese. The whole chain ran on 24 questions in two languages: one more or less moves a result by 2 to 4 percentage points.
+AMD GPUs and NPUs; conversations, long documents and open-ended writing; languages other than English and Chinese. The whole chain ran on 24 questions in two languages: one more or less moves a result by 2 to 4 percentage points.
 
 ## Which selector
 

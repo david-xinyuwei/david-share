@@ -14,7 +14,7 @@ This page answers five questions that come up when you choose the models: where 
 
 These figures are from a server CPU without a GPU. A question that stays on the PC takes 3.8 seconds from question to answer. One that goes to the cloud takes 4.4, because it is scored on the PC first and then answered in the cloud.
 
-**How d3.1-nano saves memory on a CPU.** The downloaded weights are 16-bit BF16. The CPU of the test machine is slow with BF16: one very short question took 6.8 seconds, against 1.2 in 32-bit FP32. All weights in FP32, however, take 9.7 GB. So the program keeps the weights in BF16 and converts each layer to FP32 only while that layer runs. That takes 4.7 GB, and the 48 scores are the same to the last digit. The price is about a quarter more time: with the two ways taking turns on every question, the medians were 2.3 and 1.8 seconds.
+**How d3.1-nano saves memory on a CPU.** The downloaded weights are 16-bit BF16. The CPU of the test machine is slow with BF16: one very short question took 6.8 seconds, against 1.2 in 32-bit FP32. All weights in FP32, however, take 9.7 GB. So the program keeps the weights in BF16 and converts each layer to FP32 only while that layer runs. That takes 4.7 GB, and the 48 scores are the same to the last digit. The price is about a quarter more time: with the two ways taking turns on every question, the medians were 2.3 and 1.8 seconds. On a laptop with 32 GB of memory and other programs open it was faster, not slower: a median of 5.2 seconds for the 48 questions, against 8.1 with all weights in FP32, when only 1.9 GB of memory was left at one point and Windows kept reading from the disk.
 
 **Why not 8 bits.** With PyTorch's dynamic INT8 the memory falls to 3.2 GB and the time to half. On the 48 everyday questions the separation is no worse, 80%. But on the 80 public calculations it falls from 79 to 60%, and on the 160 public knowledge questions from 73 to 65%. So it is not used. The score of every question is in [`data/measured/int8_on_cpu.jsonl`](../data/measured/int8_on_cpu.jsonl).
 
@@ -37,8 +37,8 @@ How long the selector takes for a question, on 48 short questions. The two rows 
 |---|---|---:|---:|---:|
 | server CPU, EPYC 7763, 16 cores | d3.1-nano | 2.5 | 3.5 | 4.7, memory |
 | server CPU, EPYC 7763, 16 cores | d3-lite | 0.8 | 1.1 | 2.3, memory |
-| laptop CPU, i7-11370H, 4 cores | d3.1-nano | 5.9 | 20.2 | 4.9, memory |
-| laptop CPU, i7-11370H, 4 cores | d3-lite | 1.9 | 13.9 | 2.5, memory |
+| laptop CPU, i7-11370H, 4 cores, other programs open | d3.1-nano | 5.2 | 48.5 | 4.9, memory |
+| laptop CPU, i7-11370H, 4 cores, other programs open | d3-lite | 1.9 | 2.9 | 2.5, memory |
 | laptop GPU, RTX A2000, 4 GB | d3.1-nano-INT4 | 0.4 | 0.5 | 2.8, GPU memory |
 | laptop GPU, RTX A2000, 4 GB | d3.1-nano | 2.2 | 4.4 | 5.2, GPU memory, does not fit |
 | laptop GPU, RTX A2000, 4 GB | d3-lite | 0.2 | 0.3 | 2.0, GPU memory |
@@ -51,7 +51,8 @@ A longer text takes longer. Seconds for the same meeting notes, cut to four leng
 |---|---:|---:|---:|---:|
 | d3.1-nano on the server CPU | 3.2 | 4.4 | 7.3 | 11.2 |
 | d3-lite on the server CPU | 1.0 | 1.5 | 2.8 | 5.3 |
-| d3.1-nano on the laptop CPU | 13.7 | 19.8 | 24.3 | 38.4 |
+| d3.1-nano on the laptop CPU, with the CPU full | 17.3 | 16.6 | 41.7 | 83.7 |
+| d3-lite on the laptop CPU | 4.1 | 6.0 | 10.1 | 18.8 |
 | d3.1-nano-INT4 on the A2000 | 0.5 | 0.6 | 0.8 | 1.3 |
 | d3-lite on the A2000 | 0.3 | 0.3 | 0.5 | 0.8 |
 
@@ -59,7 +60,7 @@ What to look at:
 
 - **Use an NVIDIA GPU when there is one, but only with a model that fits.** The original d3.1-nano needs 5.2 GB of GPU memory. On a GPU with 4 GB Windows borrows the rest from the PC's memory: a question takes 2.2 seconds, five times as long as with the INT4 version, and a text of 2,000 tokens 35 seconds. The INT4 version stores its weights in 4 bits and needs 2.8 GB.
 - **The INT4 version judges much like the original.** With the same cut-off of 0.18, 2 of the 48 questions change place, both from the PC to the cloud. The separation is 82%, against 79% for the original.
-- **The seconds of the two laptop CPU rows are on the slow side.** They were measured on the morning of 30 December with an earlier version of the program. There d3.1-nano took 9.7 GB, the free memory fell from 10.0 to 1.3 GB, and Windows moved part of the memory to the disk; OneDrive, VS Code and other programs were open, and the CPU was more than 90% busy most of the time. The memory column is for the program as it is now. That program was measured on this laptop with 24 questions: a median of 5.7 seconds for d3.1-nano, 10.3 at most.
+- **The laptop CPU was measured in everyday use, so its seconds are on the long side.** OneDrive, VS Code and other programs were open. During the 48 questions for d3.1-nano the CPU of the PC was 86% busy, median. Six questions took more than 8 seconds; while the longest ran, 48.5 seconds, the CPU was full. It was full during the longer texts as well, so the row of d3.1-nano is high and uneven: 250 tokens took longer than 500.
 
 Which one for your PC:
 
@@ -67,8 +68,8 @@ Which one for your PC:
 |---|---|---|---|
 | NVIDIA GPU with 8 GB or more | d3.1-nano | about 5 GB of GPU memory | not measured |
 | NVIDIA GPU with 4 to 6 GB | d3.1-nano-INT4 | 2.8 GB of GPU memory | about 0.4 seconds |
-| No NVIDIA GPU, 24 GB of memory or more | d3.1-nano on the CPU | 4.7 GB of memory | about 2.5 seconds on 16 server cores, 5.9 on a 4-core laptop |
-| No NVIDIA GPU, less memory | d3-lite with two readings | 2.3 GB of memory | about 1.5 seconds on 16 server cores, 3.9 on a 4-core laptop |
+| No NVIDIA GPU, 24 GB of memory or more | d3.1-nano on the CPU | 4.7 GB of memory | about 2.5 seconds on 16 server cores, 5.2 on a 4-core laptop |
+| No NVIDIA GPU, less memory | d3-lite with two readings | 2.3 GB of memory | about 1.5 seconds on 16 server cores, 3.7 on a 4-core laptop |
 
 `infra/up.ps1` chooses among the first three by itself; the fourth takes `./infra/up.ps1 -Selector d3-lite`. The first was not tried on a GPU with 8 GB: its figure is what the model asked for on the A2000. The seconds in the fourth row are twice those of one reading.
 
