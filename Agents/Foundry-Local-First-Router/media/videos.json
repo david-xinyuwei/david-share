@@ -1,0 +1,35 @@
+{
+ "what": "the video shown in README.md and README_CN.md: a GitHub attachment, not a file of this repository; both pages show the same file, with captions in Chinese and English",
+ "videos": [
+  {
+   "name": "foundry_local_first_router_demo",
+   "file": "foundry-local-first-router-demo.mp4",
+   "title": "Easy questions on the PC, hard ones in the cloud",
+   "kind": "screen recording of two Windows consoles",
+   "readme_result": 1,
+   "recorded": "2026-12-30",
+   "seconds": 115.97,
+   "width": 1920,
+   "height": 1080,
+   "sound": false,
+   "captions": [
+    "Chinese",
+    "English"
+   ],
+   "computer": "laptop, i7-11370H with 4 cores, 32 GB of memory, RTX A2000 Laptop GPU with 4 GB",
+   "shows": {
+    "memory_GB": 1.7,
+    "gpu_memory_GB": 2.6,
+    "byte_score": 0.08,
+    "pin_score": 0.68,
+    "cloud_deployment": "gpt-6-sol-probe",
+    "cloud_model": "gpt-6-sol, 2026-09-22"
+   },
+   "edited": "the three waits for the models to load are cut; pauses are shortened; typing runs at twice the speed; judging and answering are in real time, except the wait for the connection error, which is shortened",
+   "covered": [],
+   "bytes": 4685245,
+   "sha256": "707943b667a698543a34d1cf3d534a84304487c0b55b61f90b39a4283f79b76b",
+   "url": "https://github.com/user-attachments/assets/2b0b9cd7-6b6d-4d35-90e5-31b36ac2c0f2"
+  }
+ ]
+}

@@ -43,16 +43,24 @@ Three things to know before you start: without a GPU the two on-device models ta
 
 Six results, in the order of the questions:
 
-1. [The three parts work as one program](#result-1-the-three-parts-work-as-one-program): the byte question scores 0.05 and is answered on the PC, the PIN puzzle scores 0.69 and is answered in the cloud, both correctly.
+1. [The three parts work as one program](#result-1-the-three-parts-work-as-one-program): the byte question scores 0.05 and is answered on the PC, the PIN puzzle scores 0.69 and is answered in the cloud, both correctly. With a two-minute recording.
 2. [A model on the PC can tell hard from easy, with misses](#result-2-a-model-on-the-pc-can-tell-hard-from-easy): of any hard and any easy question, d3.1-nano gives the hard one the higher score in 79% of the pairs, and in 77% on 240 public questions. Guessing gives 50%.
 3. [One cut-off keeps 18 of 48 questions on the PC](#result-3-one-cut-off-decides-and-it-belongs-to-your-kind-of-questions): of the 24 questions that Qwen3.5-4B gets wrong, 20 go to the cloud and 4 stay behind. A cut-off taken from another kind of question leaves 15 behind.
 4. [The chain answers 44 of 48 correctly, the on-device model alone 24](#result-4-the-chain-answers-more-questions-correctly): with 30 cloud calls. The cloud model alone answers 48 with 48 calls.
 5. [What you keep on the PC stays there](#result-5-what-you-keep-on-the-pc-stays-there): `keep_on_device=True` calls neither the selector nor the cloud, and a failure on one side never moves a question to the other.
 6. [A question takes about 4.3 seconds on a CPU, and both models together 9 GB of memory](#result-6-time-and-memory): a shorter context cut the peak of the on-device model from 21.4 to 4.8 GB. Sending 30 questions instead of 48 saved 28% of the [cloud cost](#time-and-cost).
 
-Where they come from: measured on 29 December 2026 on a Windows 11 x64 machine with a server CPU (AMD EPYC 7763) and no GPU, with 24 everyday questions, each in English and in Chinese. Every answer was checked by rule, not by a model. Test setup, method, every question with its outcome and the limits: [`docs/RESULTS.md`](docs/RESULTS.md). What each check proves and what was not tested: [`docs/TESTING.md`](docs/TESTING.md). The raw answers: [`data/measured/`](data/measured).
+Where they come from: measured on 29 and 30 December 2026 on a Windows 11 x64 machine with a server CPU (AMD EPYC 7763) and no GPU, with 24 everyday questions, each in English and in Chinese. Results from a laptop are marked. Every answer was checked by rule, not by a model. Test setup, method, every question with its outcome and the limits: [`docs/RESULTS.md`](docs/RESULTS.md). What each check proves and what was not tested: [`docs/TESTING.md`](docs/TESTING.md). The raw answers: [`data/measured/`](data/measured).
 
 ### Result 1: the three parts work as one program
+
+https://github.com/user-attachments/assets/2b0b9cd7-6b6d-4d35-90e5-31b36ac2c0f2
+
+Video, 1 minute 56 seconds, captions in Chinese and English: a real screen recording of 30 December 2026 on a laptop (i7-11370H with 4 cores, 32 GB of memory, RTX A2000 GPU with 4 GB). In this order: the byte question is answered on the PC; the PIN puzzle goes to the cloud; "the first five even numbers" stays on the PC by mistake and gets a wrong answer; the subscription question goes to the cloud; with `--keep-on-device` the same puzzle is answered on the PC, wrongly; and with the cloud out of reach the program reports an error. Judging and answering are shown in real time. The three waits for the models to load are cut, pauses are shortened, typing runs at twice the speed, and the wait for the last error is shortened too.
+
+- **The lines in the middle count d3.1-nano alone.** It sits on the GPU and takes 2.6 GB of GPU memory and 1.7 GB of RAM, with 1 GB counted as 1,024 MB, as in Task Manager. Qwen3.5-4B, which answers, takes up to 4.8 GB more; it is not in these lines.
+- **The scores differ a little from the picture below.** This laptop runs the INT4 version of d3.1-nano: 0.08 for the byte question and 0.68 for the puzzle. The picture shows the original: 0.06 and 0.66. Both questions go to the same place.
+- **`gpt-6-sol-probe` is the name of the deployment.** The model is gpt-6-sol.
 
 <img src="images/console-en.png" width="900" alt="Windows console. The command python -m localfirst, then two questions. First: How many bits are in one byte? Reply with only the number. Answered on this computer by qwen3.5-4b-generic-cpu:3, score 0.05, cut-off 0.18; the answer is 8. Second: the 4-digit PIN puzzle. Answered in the cloud by gpt-6-sol, score 0.69, cut-off 0.18; the answer is 2567.">
 
