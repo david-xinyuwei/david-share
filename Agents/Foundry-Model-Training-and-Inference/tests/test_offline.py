@@ -419,6 +419,12 @@ class Levers(unittest.TestCase):
             compile(p.read_text(encoding="utf-8"), str(p), "exec")
 
 
+def pages(lang):
+    """The README and the pages under docs/ of one language ("" or "_CN"): a figure may stand on any of them."""
+    names = [f"README{lang}.md"] + [f"docs/{n}{lang}.md" for n in ("MODELS_AND_PRICES", "RESULTS", "TESTING")]
+    return "\n".join((REPO / n).read_text(encoding="utf-8") for n in names)
+
+
 BYOW = REPO / "byow"
 
 
@@ -439,7 +445,7 @@ class Byow(unittest.TestCase):
         for name in ("vm_setup.sh", "run_train_merge.sh", "upload.sh"):
             self.assertTrue((BYOW / name).read_text(encoding="utf-8").startswith("#!/usr/bin/env bash\n"), name)
 
-    def test_every_variable_the_scripts_read_is_set_in_the_readme(self):
+    def test_every_variable_the_scripts_read_is_set_on_the_pages(self):
         names = set()
         for p in BYOW.glob("*.py"):
             for node in ast.walk(ast.parse(p.read_text(encoding="utf-8"))):
@@ -450,9 +456,9 @@ class Byow(unittest.TestCase):
                 elif isinstance(node, ast.GeneratorExp) and ast.unparse(node.elt).startswith("os.environ["):
                     names |= {e.value for g in node.generators if isinstance(g.iter, ast.Tuple) for e in g.iter.elts}
         self.assertLessEqual({"BYOW_SUBSCRIPTION", "BYOW_RESOURCE_GROUP", "BYOW_ACCOUNT", "BYOW_PROJECT", "BYOW_MODEL"}, names)
-        for readme in ("README.md", "README_CN.md"):
-            text = (REPO / readme).read_text(encoding="utf-8")
-            self.assertEqual(sorted(n for n in names if n not in text), [], readme)
+        for lang in ("", "_CN"):
+            text = pages(lang)
+            self.assertEqual(sorted(n for n in names if n not in text), [], f"README{lang}.md and docs/")
 
     def test_training_settings_are_those_of_the_run(self):
         settings = {}
@@ -488,12 +494,13 @@ class Byow(unittest.TestCase):
         merged, adapter = half_up(m["val_nll_merged"], 3), half_up(m["val_nll_adapter_final"], 3)
         en = (REPO / "README.md").read_text(encoding="utf-8")
         cn = (REPO / "README_CN.md").read_text(encoding="utf-8")
-        self.assertIn(f"{s['steps']} optimizer steps in {minutes} minutes; validation loss {start} before training and {end} after", en)
-        self.assertIn(f"validation loss of the merged model {merged}, of the adapter {adapter}", en)
-        self.assertIn(f"{m['adapter_modules']} weights changed, the other {m['non_adapter_tensors_equal']} tensors", en)
-        for figure in (f"用时 {minutes} 分钟", f"验证损失训练前 {start}，训练后 {end}", f"合并后模型的验证损失 {merged}，适配器为 {adapter}",
-                       f"改动了 {m['adapter_modules']} 个权重，其余 {m['non_adapter_tensors_equal']} 个张量"):
-            self.assertIn(figure, cn)
+        self.assertIn(f"{s['steps']} optimizer steps, {minutes} minutes; validation loss {start} → {end}", en)
+        self.assertIn(f"validation loss {merged} for the merged model, {adapter} for the adapter", en)
+        self.assertIn(f"{s['steps']} 个优化步，{minutes} 分钟；验证损失 {start} → {end}", cn)
+        self.assertIn(f"合并后模型的验证损失 {merged}，适配器 {adapter}", cn)
+        changed, equal = m["adapter_modules"], m["non_adapter_tensors_equal"]
+        self.assertIn(f"{changed} changed and {equal} equal to the base model's", pages(""))
+        self.assertIn(f"{changed} 个有改动，{equal} 个与基础模型相同", pages("_CN"))
 
     def test_results_hold_no_account_values(self):
         # an account host written out; {ACCT}.services.ai.azure.com in the client scripts is filled in at run time
@@ -584,27 +591,19 @@ class Download(unittest.TestCase):
                       for a in m["attempts"]]
             self.assertEqual([address for _, address in echoed], [address for _, address in cd.address_forms(echoed[0][1])])
             self.assertTrue(all(asset.endswith(f"/models/{m['name']}/versions/{m['version']}") for asset, _ in echoed))
-        requests = {}
-        for m in models:
-            training = re.match(r"model_<training (\d)>", m["name"]).group(1)
-            requests[training] = requests.get(training, 0) + len(m["attempts"])
         seconds = round((datetime.fromisoformat(r["finished"]) - datetime.fromisoformat(r["started"])).total_seconds())
         en = (REPO / "README.md").read_text(encoding="utf-8")
         cn = (REPO / "README_CN.md").read_text(encoding="utf-8")
-        for text, header, total in (
-                (en, "| Models that Foundry training registered in the project of the second test |",
-                 f"| {k} | HTTP 400, {k} of {k}: read credentials for none |"),
-                (cn, "| 第二次测试的项目里，由 Foundry 训练注册的模型 |",
-                 f"| {k} | HTTP 400，{k} 次中 {k} 次：一个读取凭据也没拿到 |")):
-            rows = text.split(header)[1].split("\n\n")[0].splitlines()[2:]
-            self.assertEqual([int(row.split(" | ")[2]) for row in rows[:-1]], [requests[t] for t in sorted(requests)])
-            self.assertTrue(rows[-1].endswith(total), rows[-1])
-            self.assertIn(f"RESULT: {yes} of {n} model(s) can be downloaded", text)
-            self.assertIn(f"<project>: {r['modelsInProject']} model(s), {n} to check", text)
-        self.assertIn(f"Foundry refused all {k} requests with HTTP 400", en)
-        self.assertIn(f"sent its {k} requests for read credentials in {seconds} seconds", en)
-        self.assertIn(f"Foundry 对全部 {k} 个请求都回 HTTP 400", cn)
-        self.assertIn(f"再在 {seconds} 秒内发完 {k} 个申请读取凭据的请求", cn)
+        for lang, refused in (("", "HTTP 400 `UserError`, 3 of 3"), ("_CN", "HTTP 400 `UserError`，3 次中 3 次")):
+            rows = [x for x in (REPO / f"docs/RESULTS{lang}.md").read_text(encoding="utf-8").splitlines() if x.startswith("| `model_<training ")]
+            self.assertEqual([re.match(r"\| `([^`]+)`", x).group(1) for x in rows], [m["name"] for m in models])
+            self.assertTrue(all(x.endswith(f"| {refused} |") for x in rows))
+            self.assertIn(f"RESULT: {yes} of {n} model(s) can be downloaded", pages(lang))
+            self.assertIn(f"<project>: {r['modelsInProject']} model(s), {n} to check", pages(lang))
+        self.assertIn(f"all {k} requests for read credentials to {n} adapters returned HTTP 400", en)
+        self.assertIn(f"sent its {k} requests for read credentials in {seconds} seconds", pages(""))
+        self.assertIn(f"{n} 个适配器的 {k} 个读取凭据请求，全部返回 HTTP 400", cn)
+        self.assertIn(f"再在 {seconds} 秒内发完 {k} 个申请读取凭据的请求", pages("_CN"))
 
 
 if __name__ == "__main__":

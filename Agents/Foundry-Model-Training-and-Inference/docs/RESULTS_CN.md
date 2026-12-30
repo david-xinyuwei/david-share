@@ -8,7 +8,7 @@
 
 在 East US 2 做了两次测试，各用一个 Foundry 账户和各自的目标部署：Qwen3.8-27B 模型版本 3 加 LoRA 部署模板，Global managed compute，一个实例、2 × H100 80 GB。两次都用本仓库的 GSM8K 示例（449 行训练数据，50 行验证数据），LoRA rank 32。
 
-- **第一次测试，2026 年 11 月 22、23 日：适配器 A，Managed Training。** 在门户提交的一个监督微调任务，默认训练设置，种子 42，训练出的就是适配器 A。同样的数据和设置还通过 API 提交过一次，它的用时见[耗时与费用](../README_CN.md#耗时与费用)，它的适配器没有部署。另一个适配器用同样的设置训练，数据是 [`microsoft-foundry/fine-tuning`](https://github.com/microsoft-foundry/fine-tuning) 里的另一套示例 `Text-Bug-Detection`，和适配器 A 部署在同一个目标部署上，没有参与对比。下面的对比和测速针对的都是适配器 A。
+- **第一次测试，2026 年 11 月 22、23 日：适配器 A，Managed Training。** 在门户提交的一个监督微调任务，默认训练设置，种子 42，训练出的就是适配器 A。同样的数据和设置还通过 API 提交过一次，它的用时见[各次运行的用时和费用](#各次运行的用时和费用)，它的适配器没有部署。另一个适配器用同样的设置训练，数据是 [`microsoft-foundry/fine-tuning`](https://github.com/microsoft-foundry/fine-tuning) 里的另一套示例 `Text-Bug-Detection`，和适配器 A 部署在同一个目标部署上，没有参与对比。下面的对比和测速针对的都是适配器 A。
 - **第二次测试，2026 年 11 月 23 日：适配器 B，Programmed Training。** 训练循环在测试客户端上运行，所在的另一个账户的订阅已获得 Programmed Training 的访问权限。
 - **端到端运行，2026 年 11 月 24 日：README 的操作步骤。** 在 East US 2 的一个新资源组和新账户里，把两种训练各重新做一次，两个适配器挂在同一个目标部署上；见[按操作步骤完整运行一遍](#按操作步骤完整运行一遍)。
 - **模板对比，2026 年 12 月 3 日和 4 日：结果 5。** `infra/compare_templates.py` 的两次运行，用的是第一次测试的那个 Foundry 账户，模型版本 7 的三个单 GPU 部署模板，不带适配器；见[部署模板与推测解码](#部署模板与推测解码)。
@@ -83,7 +83,20 @@
 | 答对，自动判分（回答里的最后一个数字） | 50 行中的 39 行 | 50 行中的 43 行 | 50 行中的 45 行 |
 | 答对，人工读过被标记的行之后 | 50 行中的 44 行 | 50 行中的 43 行 | 50 行中的 46 行 |
 
-第 7 行这道题，以及基础模型和两个适配器各自的回答，见 README 的[结果 4](../README_CN.md#结果-4适配器改变的是回答方式不是答对率)。
+第 7 行这道题，以及基础模型和两个适配器各自的回答，见 README 的[结果 4](../README_CN.md#结果-4适配器改变的是回答方式不是答对率)。基础模型回答的开头和结尾，比 README 里引用的长一些：
+
+```text
+Here is the step-by-step solution:
+
+**Step 1: Calculate the number of questions each girl completed in the first hour.**
+
+*   **Fiona:** Completed 36 questions.
+*   **Shirley:** Completed twice as many as Fiona.
+    $$36 \times 2 = 72 \text{ questions}$$
+[...]
+**Answer:**
+All three girls completed **324** math questions in 2 hours.
+```
 
 这些数字说明什么：
 
@@ -147,7 +160,23 @@
 
 **要回答的问题。** 在 Managed compute 部署上能不能打开推测解码，比如多 token 预测（MTP）？打开之后有多快？
 
-**这项设置在哪里。** 一个 Managed compute 部署由一个模型和一个部署模板创建出来。Learn 的概述页列出了模板定死的内容（推理运行时、加速器的型号和数量、上下文长度、运行时的调优），并且写道：“Choosing a template is the only knob you turn for how a model runs”（见 [Managed compute in Microsoft Foundry](https://learn.microsoft.com/en-us/azure/foundry/concepts/managed-compute-overview#deployment-template)）。2026 年 12 月 4 日读到的 Learn 上讲 Managed compute 的页面，都没有提到推测解码。模型目录 `azure-huggingface` 注册表里的模板记录有，而且有两处。以 2026 年 12 月 3 日读到的 Qwen3.8-27B 的 A100 模板为例：说明里有一行 “Speculative decoding: Multi-token prediction with up to 1 draft token per step”；给推理服务的环境变量 `AZ_VLLM_SPECULATIVE_CONFIG` 的值是 `{"method":"mtp","num_speculative_tokens":1}`。H100 模板这两处都没有。按 [Deploy open-source models with managed compute](https://learn.microsoft.com/en-us/azure/foundry/how-to/deploy-models-managed) 的说明，创建部署的请求有 `model`、`deploymentTemplate`、`acceleratorType` 和 `versionUpgradeOption` 这几个属性，没有哪一个管推测解码。`infra/compare_templates.py templates` 会打印一个模型每个模板的这项设置；Qwen3.8-27B 的列表在 README 的[结果 5](../README_CN.md#结果-5推测解码mtp由部署模板决定) 里。
+**这项设置在哪里。** 一个 Managed compute 部署由一个模型和一个部署模板创建出来。Learn 的概述页列出了模板定死的内容（推理运行时、加速器的型号和数量、上下文长度、运行时的调优），并且写道：“Choosing a template is the only knob you turn for how a model runs”（见 [Managed compute in Microsoft Foundry](https://learn.microsoft.com/en-us/azure/foundry/concepts/managed-compute-overview#deployment-template)）。2026 年 12 月 4 日读到的 Learn 上讲 Managed compute 的页面，都没有提到推测解码。模型目录 `azure-huggingface` 注册表里的模板记录有，而且有两处。以 2026 年 12 月 3 日读到的 Qwen3.8-27B 的 A100 模板为例：说明里有一行 “Speculative decoding: Multi-token prediction with up to 1 draft token per step”；给推理服务的环境变量 `AZ_VLLM_SPECULATIVE_CONFIG` 的值是 `{"method":"mtp","num_speculative_tokens":1}`。H100 模板这两处都没有。按 [Deploy open-source models with managed compute](https://learn.microsoft.com/en-us/azure/foundry/how-to/deploy-models-managed) 的说明，创建部署的请求有 `model`、`deploymentTemplate`、`acceleratorType` 和 `versionUpgradeOption` 这几个属性，没有哪一个管推测解码。`infra/compare_templates.py templates` 会打印一个模型每个模板的这项设置；Qwen3.8-27B 模型版本 7 在 2026 年 12 月 4 日的列表：
+
+| 部署模板：名称里 `qwen--qwen3-8-27b--` 之后的部分 | 每个实例的 GPU | 上下文长度，token | 运行时镜像 | 能否挂 LoRA 适配器 | 模板里设置的推测解码 |
+|---|---|---|---|---|---|
+| `256k-nvidia-a100` | 1 × A100 80 GB | 262,144 | `hf-vllm-v0-33-0-nvidia` | 否 | MTP，1 个草稿 token |
+| `256k-nvidia-2xa100` | 2 × A100 80 GB | 262,144 | `hf-vllm-v0-33-0-nvidia` | 否 | MTP，2 个草稿 token |
+| `256k-nvidia-h200` | 1 × H200 141 GB | 262,144 | `hf-vllm-v0-33-0-nvidia` | 否 | MTP，2 个草稿 token |
+| `256k-nvidia-h100` | 1 × H100 80 GB | 262,144 | `hf-vllm-v0-33-0-nvidia` | 否 | 没有 |
+| `256k-nvidia-2xh100` | 2 × H100 80 GB | 262,144 | `hf-vllm-v0-33-0-nvidia` | 否 | 没有 |
+| `lora-256k-nvidia-2xh100`，本仓库目标部署用的模板 | 2 × H100 80 GB | 262,144 | `hf-vllm-v0-29-0-nvidia` | 是 | 没有 |
+| `256k-amd-mi300x`、`64k-amd-mi300x`、`256k-amd-2xmi300x`、`64k-amd-2xmi300x` | 1 或 2 × MI300X 192 GB | 65,536 或 262,144 | `hf-vllm-v0-32-0-amd` | 否 | 没有 |
+
+从这张表能看出：
+
+- **10 个模板里有 3 个设置了推测解码**，用的都是 MTP：两个 A100 模板和单卡 H200 模板。两个 H100 模板和四个 MI300X 模板没有。
+- **LoRA 模板没有设置。** 像结果 1 到 4 那样挂适配器的目标部署，运行时不带推测解码：按这个模型 2026 年 12 月 4 日发布的模板，适配器和 MTP 只能二选一。
+- **整个目录的情况一样。** 2026 年 12 月 3 日把目录里全部 449 个部署模板读了一遍，它们属于 154 个模型：其中 22 个模型的 49 个模板有这项设置，这些模型来自 Qwen、GLM、DeepSeek 和 NVIDIA Nemotron 四个系列；4 个 LoRA 模板都没有。每步提出几个 token 也由模板定：19 个模板是 1 个，6 个是 2 个，22 个是 3 个，5 个和 8 个的各有 1 个模板。逐个模型的清单，以及模板卡片对这项选择的说明，见[目录里各模型的推测解码](#目录里各模型的推测解码)。
 
 **方法。** `infra/compare_templates.py run` 给 Qwen3.8-27B 模型版本 7 的三个单 GPU 模板各建了一个部署，Global managed compute，East US 2。每个部署发的都是下面这个请求，只是模板和加速器类型各用各的（这里分成几行显示）：
 
@@ -326,7 +355,7 @@ PUT https://management.azure.com/subscriptions/<subscription>/resourceGroups/<na
 
 - **TP2 单个回答快 1.7 倍**，1 个请求和 32 路并发时都是：单独时每秒 85.5 个 token，对 49.1；32 路时 68.5，对 40.3。模型权重分在两块 GPU 上，每生成一个 token，每块 GPU 只读一半。
 - **128 路并发时 TP2 撑得住。** 一块 H100 时请求要排队：首 token 的 p90 是 21.2 秒。TP2 有两块 GPU 的显存，首 token 的 p90 是 1.4 秒，每秒产出 5,299 个 token，对 2,622：价格是 2 倍，产出也是 2.0 倍，所以每百万输出 token 的成本不变（0.83 对 0.84 美元）。TP2 读 134K token 的提示词也更快：首 token 11.4 秒，对 18.8 秒。
-- **第二个实例能同时服务更多请求，单个回答不变快。** 它是另一份完整的模型，有自己的 GPU。32 路并发时一块 H100 还没满（首 token 0.9 秒），第二个实例能分担的不多（这是我们的推断）：单个回答每秒 44.3 个 token，对 40.3；总量每秒 1,308 对 1,198，多 9%。同样两块 H100，TP2 是 1,965。一个实例满载后，两个实例预计能服务两倍的请求；两个实例上的 128 路并发没有测。
+- **第二个实例能同时服务更多请求，单个回答不变快。** 它是另一份完整的模型，有自己的 GPU。32 路并发时一块 H100 还没满（首 token 0.9 秒），第二个实例能分担的不多：解码的每一步不管服务几个请求都要读一遍全部权重（这是我们的推断），所以分成 16 + 16 之后，单个回答只快一点。单个回答每秒 44.3 个 token，对 40.3；总量每秒 1,308 对 1,198，多 9%。同样两块 H100，TP2 是 1,965。一个实例满载后，两个实例预计能服务两倍的请求；两个实例上的 128 路并发没有测。
 - 这两个模板还有一项设置不同：1 × H100 模板把同时处理的序列上限设为 256（`AZ_VLLM_MAX_NUM_SEQS`），2 × H100 模板没有设这个上限。
 
 ### 回答流式输出时来了一个长提示词
@@ -340,7 +369,7 @@ PUT https://management.azure.com/subscriptions/<subscription>/resourceGroups/<na
 | 单个流式回答每秒 token 数：平时 → 预填充期间 | 44.6 → 24.1 | 75.1 → 41.4 |
 
 - TP2 读长提示词快 1.6 倍：8.7 和 8.8 秒，对 13.9 和 13.9 秒。
-- 读长提示词期间，正在流式输出的回答会停顿：两个分块之间最长的间隔，一块 H100 是 1.89 秒，TP2 是 0.76 秒；平时的 p99 最多 0.05 和 0.04 秒。它们的速度从每秒 44.6 降到 24.1 个 token（一块 H100），从 75.1 降到 41.4（TP2）。
+- 读长提示词期间，正在流式输出的回答会停顿：两个分块之间最长的间隔，一块 H100 是 1.89 秒，TP2 是 0.76 秒；平时的 p99 最多 0.05 和 0.04 秒。它们的速度从每秒 44.6 降到 24.1 个 token（一块 H100），从 75.1 降到 41.4（TP2）。不想让长文档拖慢在线对话，可以用 TP2（每小时价格翻倍），或者把两类流量分到不同部署上，后者没有测。
 - 两个模板都把 `AZ_VLLM_ENABLE_CHUNKED_PREFILL` 设为 `true`：长提示词分块读入，穿插在解码步之间，所以正在输出的回答只是短暂停顿，而不是停满 13.9 秒。关掉它会停多久，没有测。
 
 ### 前缀缓存和 `prompt_cache_key`
@@ -471,7 +500,7 @@ LoRA 模板和结果 1 到 4 一样是 2 × H100、模型版本 3。一次一个
 - **基础权重和数据。** Hugging Face 上提交 `37561816e66b5b9153b1b64c10968c18c1e6f4a0` 的 `Qwen/Qwen3.8-27B`，27,781,427,952 个 BF16 参数，分在 18 个分片文件里。目录里模型版本 7 的记录写的是同一个 Hugging Face 模型，但没有写提交号，所以两者文件是否完全相同没有核对；注册时 Foundry 与版本 7 的比对，权重结构和分词器都通过了（见下文）。数据是本仓库固定的两个 GSM8K 文件。
 - **训练。** 用适配器 B 的设置：LoRA rank 32，alpha 32，不用 dropout，作用在语言模型的 q、k、v、o、gate、up 和 down 投影上（256 个权重矩阵，159,383,552 个可训练参数）；batch size 16，2 个 epoch，即 56 个优化步；学习率从 0.0001 线性降到零；AdamW，betas 为 0.9 和 0.95；种子 42；只对回答部分的 token 计算损失。每行数据用模型自带的对话模板、`enable_thinking=False` 渲染。适配器 B 用的是 cookbook 的渲染器，所以两次训练打分的 token 序列略有不同，验证数据上分别是 6,176 和 6,170 个回答 token：两者的损失值很接近，但不完全在同一个尺度上。
 - **合并。** 对 256 个权重中的每一个，用 FP32 算出更新量 alpha ÷ rank × B × A，加到基础模型里同名的张量上，以 BF16 存回基础模型自己的分片文件。其余张量和所有配置、分词器文件保持原样。分片旁边只保留 Learn 为检查点列出的文件；对话模板文件、处理器配置、README 和许可证文件都不放。检查在上传之前完成。
-- **注册。** 合并后的目录注册为项目里的 `FullWeight` 模型版本，基础模型 `azureml://registries/azure-huggingface/models/qwen--qwen3.8-27b/versions/7`，用的是 `azd ai models create` 的三个调用：申请上传地址，用 AzCopy 复制文件，再用带 `derivedModelInformation.baseModel` 的请求体注册。虚拟机上没有 Azure 登录，所以第一和第三个调用由已登录的测试客户端发出，复制由虚拟机完成。测试客户端的两个调用由 [`byow/register.py`](../byow/register.py) 发出，复制由 [`byow/upload.sh`](../byow/upload.sh) 完成；命令见 README 的可选步骤。
+- **注册。** 合并后的目录注册为项目里的 `FullWeight` 模型版本，基础模型 `azureml://registries/azure-huggingface/models/qwen--qwen3.8-27b/versions/7`，用的是 `azd ai models create` 的三个调用：申请上传地址，用 AzCopy 复制文件，再用带 `derivedModelInformation.baseModel` 的请求体注册。虚拟机上没有 Azure 登录，所以第一和第三个调用由已登录的测试客户端发出，复制由虚拟机完成。测试客户端的两个调用由 [`byow/register.py`](../byow/register.py) 发出，复制由 [`byow/upload.sh`](../byow/upload.sh) 完成；命令见[重做结果 7](TESTING_CN.md#重做结果-7部署自己训练的适配器)。
 - **部署和对照。** 这个模型版本部署在 1 × H100 模板上，`versionUpgradeOption` 为 `OnceNewDefaultVersionAvailable`。对照组是目录里的版本 7，用同一个模板，在合并后的模型能回答之后创建。
 - **未合并的适配器。** 合并之前的适配器文件，以 `LoRA` 模型版本注册，基础模型相同，带上适配器的 LoRA 设置。先在 LoRA 模板上创建版本 7 的目标部署；它回答了一次对话调用之后，为这个版本发出一个适配器部署请求，挂到这个目标上，请求和 `infra/foundry.py` 为适配器 A、B 发出的相同。这些请求由 [`byow/try_unmerged_adapter.py`](../byow/try_unmerged_adapter.py) 发出，它最后删除了目标部署。
 - **对比。** 用适配器各节的方法，同样 50 行：system 和 user 两轮，`temperature` 0，`reasoning_effort` `"none"`，`max_tokens` 800，每次 4 个请求；先合并后的模型，再目录模型。用 [TESTING_CN.md](TESTING_CN.md#回答怎么判分) 的自动判分；训练数据的结尾是回答以 `#### <数字>!!!` 结束。两个部署由 [`byow/deploy_compare.py`](../byow/deploy_compare.py) 创建，数据也由它发送。
@@ -527,6 +556,15 @@ LoRA 模板和结果 1 到 4 一样是 2 × H100、模型版本 3。一次一个
 | 结尾与训练数据一致（`#### <数字>!!!`）的回答 | 50 行中的 0 行 | 50 行中的 50 行 |
 | 答对，自动判分（取回答里的最后一个数）；没有人工阅读 | 50 行中的 39 行 | 50 行中的 44 行 |
 
+合并后的模型对验证数据第 1 行的回答，题目是“John buys a box of 40 light bulbs. He uses 16 of them and then gives half of what is left to a friend. How many does he have left?”：
+
+```text
+He has 40-16=<<40-16=24>>24 light bulbs left.
+He gives away 24/2=<<24/2=12>>12 light bulbs.
+He has 24-12=<<24-12=12>>12 light bulbs left.
+#### 12!!!
+```
+
 这些数字说明什么：
 
 - **在 Foundry 之外训练的适配器，以完整权重的形式到了 Managed compute 上。** 训练、合并、注册和部署都完成了，合并后的模型能回答。Foundry 在注册时拿文件和基础模型比对：结构和分词器没有变化；它还没有针对这种架构的规则，所以配置是按通用规则比对的。这个警告说的是检查本身，不是文件：`config.json` 和基础模型的逐字节相同；发现项给出的处理建议也写着，它 "does not establish training ancestry or deployment support"（既不证明权重是从这个基础模型训练来的，也不证明能部署）。能不能用，要看部署结果。
@@ -566,7 +604,7 @@ LoRA 模板和结果 1 到 4 一样是 2 × H100、模型版本 3。一次一个
 | `model_<training 4>-28` | 第二次测试的 Programmed Training 会话 | 2026 年 11 月 23 日 | HTTP 400 `UserError`，3 次中 3 次 |
 | `model_<training 4>-final` | 同一个会话；这个检查点就是适配器 B | 2026 年 11 月 23 日 | HTTP 400 `UserError`，3 次中 3 次 |
 
-每条记录都写着 `weightType` `LoRA`、`managedBy` `FineTuning`、`systemManaged` `true`，基础模型是 `qwen--qwen3.8-27b` 版本 3。适配器 B 的三个回答，按脚本打印的样子，见 README 的[可选步骤](../README_CN.md#可选检查训练出的适配器能不能下载)；全部 24 个回答都在 [`download/results/download_check.json`](../download/results/download_check.json)。同一天还用脚本的草稿跑过两次，发的是同样的 24 个请求，得到的回答也一样。
+每条记录都写着 `weightType` `LoRA`、`managedBy` `FineTuning`、`systemManaged` `true`，基础模型是 `qwen--qwen3.8-27b` 版本 3。适配器 B 的三个回答，按脚本打印的样子，见[重做结果 8](TESTING_CN.md#重做结果-8检查适配器能不能下载)；全部 24 个回答都在 [`download/results/download_check.json`](../download/results/download_check.json)。同一天还用脚本的草稿跑过两次，发的是同样的 24 个请求，得到的回答也一样。
 
 这些数字说明什么：
 
@@ -581,3 +619,38 @@ LoRA 模板和结果 1 到 4 一样是 2 × H100、模型版本 3。一次一个
 |---|---|
 | 24 个申请读取凭据的请求 | 33 秒，在一个列出项目模型的请求之后 |
 | 资源 | 没有创建或修改任何资源；没有启动计算 |
+
+## 各次运行的用时和费用
+
+| 阶段 | 第一次测试的实测值 |
+|---|---|
+| 示例数据的训练任务，在门户提交 | 从创建到结束 5.3 分钟 |
+| 同样的数据和设置，通过 API 提交 | 从创建到结束 9.0 分钟；其中 6 个训练步用了 77 秒，其余是排队和预处理 |
+| 目标部署，从发出请求到 `Succeeded` | 21 分钟 |
+| `Succeeded` 之后第一次调用成功 | 8 秒 |
+| 每个适配器部署，从发出请求到 `Succeeded` | 64 秒（测了 2 个） |
+| 删除 2 个适配器部署和目标部署 | 5 分钟 |
+| 部署存在期间收到的请求 | 164 个，全部返回 HTTP 200 |
+
+第二次测试用的是 Programmed Training 的适配器，有一个阶段不同，部署时要留意：第一次调用成功是在 `Succeeded` 之后 553 秒，而不是 8 秒。`up.py` 会连续调用 10 分钟才停下。
+
+| 第二次测试的阶段 | 实测 |
+|---|---|
+| 示例数据的 Programmed Training 会话 | 循环的 56 步用了 6 分钟；从启动脚本到退出 9 分钟 |
+| 目标部署，从发出请求到 `Succeeded` | 21 分钟 |
+| `Succeeded` 之后第一次调用成功 | 553 秒，约 9 分钟；在这之前的 25 次调用都返回 HTTP 404 |
+| 适配器部署，从发出请求到 `Succeeded` | 78 秒 |
+| 删除适配器部署和目标部署 | 5 分钟 |
+| 部署存在期间收到的请求 | 127 个：102 个返回 HTTP 200，25 个在第一次成功之前返回 HTTP 404 |
+
+端到端运行时，目标部署在请求发出 22 分钟后变为 `Succeeded`，68 秒后的第一次调用直接得到了回答；两个适配器部署分别用了 68 秒和 338 秒，`down.py` 删除全部三个部署用了 5.5 分钟。按目录价，整次运行的费用是 7.21 到 13.83 美元：两次训练，加上目标部署的时长，从 `Succeeded` 到发出删除请求是 21.5 分钟，从发出创建请求到删除完成是 46.6 分钟。每一步的用时和费用见[按操作步骤完整运行一遍](#按操作步骤完整运行一遍)。
+
+结果 5 的模板对比，从第一个创建请求被接受到最后一个部署删完，第 1 次用了 26.2 分钟，第 2 次用了 26.1 分钟。六个部署里，到 `Succeeded` 用了 14.0 到 19.8 分钟，测量用了 1.3 到 3.1 分钟，删除用了 1.4 到 5.2 分钟。按目录价，一次运行的费用是 0.75 和 0.76 美元（每个部署从 `Succeeded` 算到发出删除请求），或者 8.56 和 7.91 美元（每个部署从创建请求被接受算到删完）；没有核对账单。
+
+结果 6 的两轮测试，从开始到结束分别用了 41 分钟（5 个部署）和 102 分钟（12 个部署，其中 3 个没有到 `Succeeded`）。有记录的 13 个部署到 `Succeeded` 用了 13.0 到 27.6 分钟。按目录价，第一轮的费用是 8.98 美元（每个部署从 `Succeeded` 算到发出删除请求），或者 28.03 美元（从创建请求被接受算到删完）；第二轮是 8.26 或 68.98 美元，其中 35.54 美元属于那三个一直停在 `Creating`、最后被删掉的 H200 部署。没有核对账单。
+
+结果 7 的那次运行，虚拟机实际工作 10.2 分钟：准备环境 76 秒，训练 7.4 分钟，合并 77 秒，上传 14 秒；按 Spain Central 每小时 9.07 美元的目录价是 1.54 美元。虚拟机从发出开机请求到释放完成共开了 108 分钟，最多 16.32 美元。注册用了 17.6 秒，部署到 `Succeeded` 用了 26.4 分钟。按每块 H100 每小时 7.91 美元，合并后的模型和作对照的目录模型，从 `Succeeded` 算到发出删除请求是 3.34 美元，从创建请求被接受算到删完是 18.34 美元（包括失败的第一次部署）。测试未合并的适配器又用了一个两块 H100 的目标部署，共 29.5 分钟，最多 7.77 美元。账单没有核对。
+
+结果 8 的那次运行，先发一个请求列出项目里的模型，再在 33 秒内发完 24 个申请读取凭据的请求；它不创建任何资源，也不启动计算。
+
+费用：部署一小时加一次 Managed Training 训练，按目录价共 16.46 美元；训练的目录价见[训练的价格和区域](../README_CN.md#训练的价格和区域)，部署的见[部署到 Managed compute](../README_CN.md#部署到-managed-compute)。`up.py` 在创建任何资源之前，会读取当前目录价并打印出来。

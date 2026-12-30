@@ -2,7 +2,7 @@
 
 [中文](TESTING_CN.md) · back to the [README](../README.md)
 
-This page says what each check of the repository proves, how answers are scored, how the numbers in the README were measured, and what has not been tested.
+This page says what each check of the repository proves, how answers are scored, how the numbers in the README were measured, and what has not been tested. It also holds the commands that repeat results 5 to 8.
 
 ## The four checks
 
@@ -33,8 +33,8 @@ The 61 tests call no service. They feed the scripts the shapes of real service r
 | `Templates` | 5 | the speculative-decoding setting, the GPUs per instance, the context length, the runtime image and the LoRA flag are read from a template record; a template without the setting is reported as none; the setting is printed as its method and its number of draft tokens; the templates of a model come from its version record; a comparison deployment is named after the last part of its template, within 64 characters |
 | `Comparison` | 8 | the summary takes medians and leaves failed requests out; the cost per million output tokens is the hourly price over the tokens that all streams produce in an hour; without a price or without an answer there is no cost; the plan names one deployment per template with its price; `run` stops before it creates anything when the quota is short, and when a deployment of that name exists; `stop` deletes the comparison deployments and nothing else; `stop` fails while a comparison deployment is left |
 | `Levers` | 5 | the offline checks of `levers/run1/selftest.py` and of `levers/run2/bench2.py selftest` pass; `levers/run1/bench.py preflight` without the three `LEVERS_` variables stops with their names before it calls anything; the 8 summaries in `levers/` hold no subscription ID and no account endpoint, and name the account and the project `<account>` and `<project>`; three comparisons of result 6 in README.md and README_CN.md equal the values recomputed from those summaries (total tokens per second at 1 and 128 concurrent requests, one answer on one H100 against TP2, BF16 against FP8); all 16 scripts compile |
-| `Byow` | 6 | the six Python files of result 7 in `byow/` compile and its three shell scripts start with `#!/usr/bin/env bash`; every `BYOW_` variable that the scripts read is named in README.md and README_CN.md; the training settings in `train_lora.py` (rank, alpha, batch size, epochs, learning rate, seed) are those in `train_summary.json`, and 56 optimizer steps are logged; `merge_check.json` has no failed check, 256 changed and 943 equal tensors, 18 shards and the 7 other files identical to the base model's; the training and merge figures of result 7 in README.md and README_CN.md equal the values in those results; the scripts and results hold no subscription ID, written-out account endpoint, storage address or user name of the virtual machine |
-| `Download` | 7 | `download/check_download.py` of result 8: a storage address gives the same three forms with or without a trailing slash; by default every model whose record says `managedBy` `FineTuning` is checked, whatever its weight type, and a model uploaded by a user is not; a model named with `--model` is checked whatever its record says, and an unknown name, or a project without a model of Foundry training, stops the script; the three requests send the three forms, and a refusal is recorded with the service's error code and message; of a credential that Foundry returns, only its permissions and expiry are kept, not its signature; the published result holds no subscription ID, account, storage account, container or model ID of the run; in it, the 8 models got 24 answers, all HTTP 400 `UserError` naming the model and the address of their own request, and the figures of result 8 in README.md and README_CN.md equal those in the result |
+| `Byow` | 6 | the six Python files of result 7 in `byow/` compile and its three shell scripts start with `#!/usr/bin/env bash`; every `BYOW_` variable that the scripts read is named on the pages of both languages; the training settings in `train_lora.py` (rank, alpha, batch size, epochs, learning rate, seed) are those in `train_summary.json`, and 56 optimizer steps are logged; `merge_check.json` has no failed check, 256 changed and 943 equal tensors, 18 shards and the 7 other files identical to the base model's; the training and merge figures of result 7 on the pages of both languages equal the values in those results; the scripts and results hold no subscription ID, written-out account endpoint, storage address or user name of the virtual machine |
+| `Download` | 7 | `download/check_download.py` of result 8: a storage address gives the same three forms with or without a trailing slash; by default every model whose record says `managedBy` `FineTuning` is checked, whatever its weight type, and a model uploaded by a user is not; a model named with `--model` is checked whatever its record says, and an unknown name, or a project without a model of Foundry training, stops the script; the three requests send the three forms, and a refusal is recorded with the service's error code and message; of a credential that Foundry returns, only its permissions and expiry are kept, not its signature; the published result holds no subscription ID, account, storage account, container or model ID of the run; in it, the 8 models got 24 answers, all HTTP 400 `UserError` naming the model and the address of their own request, and the figures of result 8 on the pages of both languages equal those in the result |
 
 ## Programmed Training script
 
@@ -56,6 +56,66 @@ How the script relates to the session reported in the README:
 - **Same plan.** `--prepare` was run from this repository, in the cookbook environment of the test client. Its plan equals the plan that the second test saved, in every field that does not name a folder: the SHA-256 of both files, 449 and 50 rows, 28 batches per epoch, 56 planned steps and 219,768 planned training tokens. The session itself counted 219,652: the 449 rows hold 110,106 tokens, an epoch trains 448 of them, and each epoch is shuffled again and leaves another row out.
 - **Reading the service's answers.** `session_adapter`, `named_adapters` and `session_summary` in `infra/foundry.py` were run on the model records and the metrics file that the second test saved. They returned the model of the final checkpoint, the model ID that the test's adapter deployment named, and the 56 steps, 219,652 training tokens and losses reported in the README.
 - **Run end to end.** On 24 November 2026 the script ran all five steps in a new resource group: one session, all 56 optimizer steps, 219,652 training tokens, validation loss from 0.91 to 0.41, and step 5/5 found the final checkpoint in the project; `up.py --deploy --adapter-model` then deployed it. See [The Steps run end to end](RESULTS.md#the-steps-run-end-to-end).
+
+## Deploy and delete scripts
+
+`infra/up.py` creates these resources in step 2:
+
+| Created | Name | Notes |
+|---|---|---|
+| Resource group | `<name>` | created when it does not exist, with the tag `solution=foundry-managed-training-lora` |
+| Foundry account | `ftlora-<hash>` | kind `AIServices`, key authentication disabled; the name is also the endpoint's subdomain |
+| Foundry project | `lora-demo` | holds the files, the training jobs and the registered adapters |
+| Role assignment | Foundry User for you, on the account | pass `--principal-id` and `--principal-type` to give it to another identity |
+| Two uploaded files | `gsm8k-train.jsonl`, `gsm8k-validation.jsonl` | 449 and 50 rows, checked against a pinned SHA-256 |
+
+The scripts keep their state outside the repository, in `<home>/.foundry-lora/<name>/`: `up-receipt.json`, `verify-report.json`, `down-receipt.json`, `run.log`, `state.json` and the downloaded sample files. Running the command again continues from what exists and changes nothing that is already in place.
+
+| Parameter of `up.py` | Default | Meaning |
+|---|---|---|
+| `--resource-group` | required | the resource group to create or reuse |
+| `--location` | `eastus2` | region of a new deployment; ignored once the resource group holds one |
+| `--subscription` | the Azure CLI's current subscription | subscription name or ID |
+| `--account-name` | `ftlora-<hash>` | Foundry account name; must be globally unique |
+| `--project-name` | `lora-demo` | Foundry project name |
+| `--target` | `qwen38-lora` | name of the target deployment; adapter deployments are named `<target>-<display name>` |
+| `--deploy` | off | create the target and adapter deployments (step 4) |
+| `--adapter-model NAME[=LABEL]` | none | also deploy this LoRA model of the project, such as the adapter that option B of step 3 saves; `LABEL` ends the adapter deployment's name; the option can be repeated |
+| `--wait-training MINUTES` | 0 | keep checking for a registered adapter for this long |
+| `--train-api` | off | submit the training job through the API (see step 3) |
+| `--principal-id`, `--principal-type` | you | the identity that receives Foundry User |
+| `--ignore-recent-teardown` | off | skip the waiting period after `down.py` (see step 4) |
+
+Details of step 4:
+
+Steps 1/7 to 3/7 repeat first and change nothing. The command starts no GPU when no adapter is registered, when fewer than 2 GPUs of quota are free, or when `down.py` removed this resource group's target deployment less than 60 minutes earlier. That waiting period is a precaution, not a measured threshold: in our tests two target deployments created 23 and 33 seconds after a deletion reached `Succeeded` and then returned HTTP 404 to model calls, and one created 8 hours after a deletion worked. `--ignore-recent-teardown` skips the wait. While the target is new, step 7/7 can print `first call to qwen38-lora: HTTP 404; retrying in 30 s` for several minutes before the first answer: it came 8 seconds after `Succeeded` in the first test and after 553 seconds in the second; in the end-to-end run the first call, 68 seconds after `Succeeded`, was answered at once.
+
+After option B alone, with `--adapter-model`, 4/7 is this line:
+
+```text
+<time> [PASS] 4/7 Trained adapter: qwen38-lora-gsm8k-pt <- model_<id>-final/versions/1
+```
+
+The other lines are the ones shown above, with `qwen38-lora-gsm8k-pt` as the adapter deployment's name; `gsm8k-pt` is a label of your choice. In the end-to-end run the session was also listed among the project's training jobs, with its final checkpoint as the adapter; without `--adapter-model`, step 4 selects it as well, as `qwen38-lora-<the last 8 characters of the session ID>`. If you trained with both options, this one command deploys both adapters on the same target deployment, and steps 4/7 and 6/7 list both:
+
+Every adapter that a Managed Training job registered and every model named with `--adapter-model` is deployed when it was trained on the same base-model version, up to 8 on the target deployment. The charge runs until step 7.
+
+Output of `infra/down.py --all` when it succeeds:
+
+```text
+<time> to delete: adapter deployments none, managed compute deployments none
+<time> [PASS] GPU deployments removed: deleted 0 adapter deployment(s) and 0 managed compute deployment(s); still present: none
+<time> project ftlora-<hash>/lora-demo: deletion accepted (HTTP <code>)
+<time> project ftlora-<hash>/lora-demo: gone (<n> s)
+<time> Foundry account ftlora-<hash>: deletion accepted (HTTP <code>)
+<time> Foundry account ftlora-<hash>: gone (<n> s)
+<time> soft-deleted account ftlora-<hash> (purge): deletion accepted (HTTP <code>)
+<time> soft-deleted account ftlora-<hash> (purge): gone (<n> s)
+<time> [PASS] Foundry account removed and purged: account ftlora-<hash>: deleted=True, purged=True
+<time> [PASS] Resource group removed: az group exists: false
+
+RESULT: PASS   receipt: <home>/.foundry-lora/<name>/down-receipt.json
+```
 
 ## Deployment check
 
@@ -79,6 +139,18 @@ How the script relates to the session reported in the README:
 
 No check fails on the number of correct answers. The automatic score is printed and saved, and every answer is written to `verify-rows-<time>.jsonl` in the state directory so that the rows can be read.
 
+`--full` repeats the comparison of [result 4](../README.md#result-4-the-adapter-changes-how-the-model-answers-not-how-often-it-is-right) on your deployment: the 50 validation rows through the base model and through the adapter, then the streaming speed test. With more than one adapter it compares the one whose training job used the uploaded sample file, the Managed Training adapter; `--adapter qwen38-lora-gsm8k-pt` compares the Programmed Training adapter instead.
+
+```text
+<time> [PASS] Held-out rows through qwen38-lora: 50/50 answered; correct by last number <n>; mean <n> completion tokens; <n> cut at 800 tokens; <n> with '####'
+<time> [PASS] Held-out rows through qwen38-lora-gsm8k: 50/50 answered; correct by last number <n>; mean <n> completion tokens; <n> cut at 800 tokens; <n> with '####'
+<time> [PASS] The adapter changes the answers: <n> of 50 outputs identical to the base model's; rows saved to verify-rows-<time>.jsonl
+<time> [PASS] Streaming speed of qwen38-lora: tokens per second <n> / <n> / <n>; first token after <n> / <n> / <n> s
+<time> [PASS] Streaming speed of qwen38-lora-gsm8k: tokens per second <n> / <n> / <n>; first token after <n> / <n> / <n> s
+```
+
+The exit code is 0 when every check passes and 1 otherwise. The report lists each check; with `--full`, every answer is saved next to it so that you can read the rows yourself. "Correct by last number" is the automatic score described under Results and understates long answers. What each check proves and what was not tested: [`docs/TESTING.md`](TESTING.md).
+
 ## Template comparison script
 
 `infra/compare_templates.py` has three commands. `templates` reads the model catalog and costs nothing. `run` is billed per GPU-hour: it creates one deployment per deployment template, measures each through the account endpoint and deletes it right after its own measurement. `stop` deletes the comparison deployments that an interrupted run left behind.
@@ -100,6 +172,101 @@ How the script relates to the two runs reported in the README:
 - **Run of 4 December 2026: the published script.** The file in this repository is the file that ran, byte for byte: the run's folder holds a copy, and both have the same SHA-256. The run named the test account with `--account-name`, because `up.py` had not created it, and set `--max-minutes 36`.
 - **Run of 3 December 2026: the first revision.** It sent the same prompts with the same request settings and computed tokens per second with the same formula, but it had fixed names and its own file layout, and it is not part of this repository. Its request records were summarized again with `summarize()` of the published script; the figures on the pages are that result.
 - **`stop`.** In both runs the run itself deleted every deployment. `stop` has therefore only run against an account without comparison deployments, where it deleted nothing and ended with `RESULT: PASS`; two offline tests cover what it deletes.
+
+### Repeat result 5: compare the deployment templates
+
+Listing the templates takes 1 minute, the measurement about 26. Global managed compute quota for 1 `A100_80GB`, 1 `H100_80GB` and 1 `H200_141GB`, on top of the 2 `H100_80GB` of a target deployment that exists at the same time. The three deployments cost 20.96 USD per hour together at list price while they exist, about 26 minutes in the two runs behind result 5. "Step N" below means the [Steps](../README.md#steps) of the README.
+
+This step is not needed to train or to serve an adapter. It repeats [result 5](../README.md#result-5-speculative-decoding-mtp-comes-with-the-deployment-template) in your subscription and needs only the account of step 2, so do it before `down.py --all`. First list the templates; this reads the model catalog and costs nothing:
+
+```powershell
+python infra/compare_templates.py templates
+```
+
+```text
+qwen--qwen3-8-27b--256k-nvidia-a100: 1 x A100_80GB; context 262144 tokens; runtime image hf-vllm-v0-33-0-nvidia; serves LoRA adapters no; speculative decoding mtp, 1 draft token
+qwen--qwen3-8-27b--256k-nvidia-2xa100: 2 x A100_80GB; context 262144 tokens; runtime image hf-vllm-v0-33-0-nvidia; serves LoRA adapters no; speculative decoding mtp, 2 draft tokens
+qwen--qwen3-8-27b--256k-nvidia-h200: 1 x H200_141GB; context 262144 tokens; runtime image hf-vllm-v0-33-0-nvidia; serves LoRA adapters no; speculative decoding mtp, 2 draft tokens
+qwen--qwen3-8-27b--256k-nvidia-h100: 1 x H100_80GB; context 262144 tokens; runtime image hf-vllm-v0-33-0-nvidia; serves LoRA adapters no; speculative decoding none
+qwen--qwen3-8-27b--256k-nvidia-2xh100: 2 x H100_80GB; context 262144 tokens; runtime image hf-vllm-v0-33-0-nvidia; serves LoRA adapters no; speculative decoding none
+qwen--qwen3-8-27b--256k-amd-mi300x: 1 x MI300_192GB; context 262144 tokens; runtime image hf-vllm-v0-32-0-amd; serves LoRA adapters no; speculative decoding none
+qwen--qwen3-8-27b--64k-amd-mi300x: 1 x MI300_192GB; context 65536 tokens; runtime image hf-vllm-v0-32-0-amd; serves LoRA adapters no; speculative decoding none
+qwen--qwen3-8-27b--256k-amd-2xmi300x: 2 x MI300_192GB; context 262144 tokens; runtime image hf-vllm-v0-32-0-amd; serves LoRA adapters no; speculative decoding none
+qwen--qwen3-8-27b--64k-amd-2xmi300x: 2 x MI300_192GB; context 65536 tokens; runtime image hf-vllm-v0-32-0-amd; serves LoRA adapters no; speculative decoding none
+qwen--qwen3-8-27b--lora-256k-nvidia-2xh100: 2 x H100_80GB; context 262144 tokens; runtime image hf-vllm-v0-29-0-nvidia; serves LoRA adapters yes; speculative decoding none
+
+10 deployment templates of qwen--qwen3.8-27b version 7; 3 of them set speculative decoding.
+```
+
+`--model <name>` lists another model of the catalog registry `azure-huggingface`. Then let the script check what a comparison would create; it creates nothing:
+
+```powershell
+python infra/compare_templates.py run --resource-group <name> --dry-run
+```
+
+```text
+<time> [PASS] Sign-in and Foundry account: subscription <your subscription>; account ftlora-<hash> in eastus2; endpoint https://ftlora-<hash>.services.ai.azure.com
+<time> [PASS] Templates read from the model catalog: qwen--qwen3-8-27b--256k-nvidia-a100: 1 x A100_80GB, speculative decoding mtp, 1 draft token; qwen--qwen3-8-27b--256k-nvidia-h100: 1 x H100_80GB, speculative decoding none; qwen--qwen3-8-27b--256k-nvidia-h200: 1 x H200_141GB, speculative decoding mtp, 2 draft tokens
+<time> [PASS] Quota and list price: A100_80GB: <used> used of <limit> GPUs, 1 needed, 3.95 USD per GPU-hour; H100_80GB: <used> used of <limit> GPUs, 1 needed, 7.91 USD per GPU-hour; H200_141GB: <used> used of <limit> GPUs, 1 needed, 9.1 USD per GPU-hour
+<time> [PASS] Deployment names are free: cmp-256k-nvidia-a100, cmp-256k-nvidia-h100, cmp-256k-nvidia-h200
+<time> [PASS] Dry run: would create 3 deployments of qwen--qwen3.8-27b/versions/<version>: cmp-256k-nvidia-a100, cmp-256k-nvidia-h100, cmp-256k-nvidia-h200; 20.96 USD per hour together at list price while they exist; nothing was created
+
+RESULT: PASS   receipt: <home>/.foundry-lora/<name>/compare-receipt.json
+```
+
+The comparison itself is billed per GPU-hour from the moment each deployment is created. The script deletes each deployment right after its own measurement, and `--max-minutes` (60 by default) after the start it deletes whatever is left:
+
+```powershell
+python infra/compare_templates.py run --resource-group <name>
+```
+
+```text
+<time> creating 3 deployments of qwen--qwen3.8-27b/versions/<version>: 20.96 USD per hour together at list price while they exist. Each is deleted right after its own measurement; 60 minutes from now every deployment that is left is deleted.
+<time> cmp-256k-nvidia-a100: create request accepted (HTTP 201); 1 x A100_80GB, 3.95 USD per hour at list price
+[...]
+<time> cmp-256k-nvidia-a100: Succeeded (<n> min)
+<time> cmp-256k-nvidia-a100: first HTTP 200 <n> s after Succeeded; measuring
+[...]
+<time> cmp-256k-nvidia-a100: measured
+<time> managed compute deployment cmp-256k-nvidia-a100: deletion accepted (HTTP <code>)
+<time> managed compute deployment cmp-256k-nvidia-a100: gone (<n> s)
+[...]
+<time> [PASS] Measured: 3 of 3 deployments: cmp-256k-nvidia-a100, cmp-256k-nvidia-h100, cmp-256k-nvidia-h200; results in compare-<time>/results.json
+<time> [PASS] Comparison deployments deleted: still present: none
+<time> cmp-256k-nvidia-a100: 1 x A100_80GB; speculative decoding mtp, 1 draft token; 3.95 USD per hour; Succeeded after <n> min; one request at a time <n> tokens per second (median of 9; <n> to <n>); by prompt <n> / <n> / <n>; first token after <n> s; 8 at once <n> tokens per second per request (<n> of 16 answered); <n> USD per million output tokens with 8 streams
+<time> cmp-256k-nvidia-h100: 1 x H100_80GB; speculative decoding none; 7.91 USD per hour; Succeeded after <n> min; one request at a time <n> tokens per second (median of 9; <n> to <n>); by prompt <n> / <n> / <n>; first token after <n> s; 8 at once <n> tokens per second per request (<n> of 16 answered); <n> USD per million output tokens with 8 streams
+<time> cmp-256k-nvidia-h200: 1 x H200_141GB; speculative decoding mtp, 2 draft tokens; 9.1 USD per hour; Succeeded after <n> min; one request at a time <n> tokens per second (median of 9; <n> to <n>); by prompt <n> / <n> / <n>; first token after <n> s; 8 at once <n> tokens per second per request (<n> of 16 answered); <n> USD per million output tokens with 8 streams
+
+RESULT: PASS   receipt: <home>/.foundry-lora/<name>/compare-receipt.json
+```
+
+The three result lines are the comparison: compare them with the table under [result 5](../README.md#result-5-speculative-decoding-mtp-comes-with-the-deployment-template). `results.json` holds the same figures and `requests.jsonl`, next to it, one line per request. The exit code is 0 only when every deployment was measured and none is left. `--template <name>`, once per template, compares other templates of the model.
+
+If the run is interrupted, or ends with anything other than `RESULT: PASS`, delete what it left:
+
+```powershell
+python infra/compare_templates.py stop --resource-group <name>
+```
+
+```text
+<time> comparison deployments on account ftlora-<hash>: none
+<time> [PASS] Comparison deployments deleted: deleted 0; still present: none
+
+RESULT: PASS   receipt: <home>/.foundry-lora/<name>/compare-stop-receipt.json
+```
+
+`stop` deletes only deployments whose names start with `cmp-`; the target deployment and the adapters stay.
+
+When this script stops:
+
+| You see | Do |
+|---|---|
+| `Global managed compute quota for <GPU> has <n> free GPUs; the comparison needs <n>` | the optional template comparison needs one GPU of each type: request quota for that type, or name templates you have quota for with `--template` |
+| `Deployment template <name> is not a template of` | run `python infra/compare_templates.py templates` and pass a name from its list to `--template` |
+| `was not found in the catalog registry` | check the name given to `--model`: the registry uses names such as `qwen--qwen3.8-27b` |
+| `A deployment named <name> already exists on account` | an earlier template comparison left it, and it may be billed: run `python infra/compare_templates.py stop --resource-group <name>`, then start the comparison again |
+| `not Succeeded in time` | that deployment was deleted without a measurement; run the comparison again, with a larger `--max-minutes` if the hard stop was near |
+| `A comparison deployment may still exist and be billed` | run `python infra/compare_templates.py stop --resource-group <name>` and check that it ends with `RESULT: PASS` |
 
 ## Speed-lever scripts
 
@@ -131,6 +298,89 @@ Differences from the files that ran:
 - **The 8 summaries in `results/`** are the runs' files with Windows line endings changed to LF and 22 replacements in 4 of them: the subscription and the resource group in Azure Resource Manager paths, the account name and the project name became `<subscription>`, `<resource group>`, `<account>` and `<project>`; the model names that the service gave the two adapters in the author's project became `model_<adapter A>-final` and `model_<bug adapter>-final`; and the quoted approval in the `approval` field of run 2's two result files became "approved before the run". No measured value was changed.
 - **Not published:** the per-request records (`requests.jsonl`), the run logs and the GSM8K copy that run 2 read. The figures on the pages come from the summaries in `results/`. One statement rests on an unpublished record of run 2: deleting a deployment in `Creating` returned HTTP 409.
 
+### Repeat result 6: measure the speed levers
+
+The two runs take about 41 and 102 minutes. Global managed compute quota for the deployments each run creates at once: 5 `H100_80GB`, 1 `A100_80GB` and 1 `H200_141GB` for run 1 (52.60 USD per hour together at list price); 3 `H100_80GB`, 3 `H200_141GB` and 1 `A100_80GB` for run 2 (54.98 USD per hour); 2 `H100_80GB` and 4 `A100_80GB` for its fallback batch (31.62 USD per hour). Run 1 also needs two adapters of Qwen3.8-27B in the project; see [the step](#repeat-result-6-measure-the-speed-levers). "Step N" below means the [Steps](../README.md#steps) of the README.
+
+This step is not needed to train or to serve an adapter. It repeats [result 6](../README.md#result-6-speed-depends-on-the-deployment-template-and-the-load) with the scripts in `levers/`. They are the scripts of the two runs of 4 December 2026 with a few replacements, listed under [Speed-lever scripts](#speed-lever-scripts); they were written for those runs, so they log their progress in their own words rather than in the `[PASS]` lines of the other scripts. Every deployment they create is billed per GPU-hour until it is deleted. Each run deletes its deployments when it ends, and a watchdog started next to it deletes whatever is left after a deadline.
+
+Both runs use the account of step 2, named in three environment variables:
+
+```powershell
+$env:LEVERS_SUBSCRIPTION = "<subscription ID>"
+$env:LEVERS_RESOURCE_GROUP = "<name>"
+$env:LEVERS_ACCOUNT = "ftlora-<hash>"
+```
+
+**Run 1: load, prefix caching, two instances, adapters.** Its LoRA test needs two adapters of Qwen3.8-27B in the project: `preflight` takes the newest one whose training file name contains `gsm8k`, which step 3 trains, and the newest whose training file name contains `bug`; train the second the same way on `Text-Bug-Detection` of [`microsoft-foundry/fine-tuning`](https://github.com/microsoft-foundry/fine-tuning). `preflight` costs nothing and writes `plan.json`; `run` creates five deployments:
+
+```powershell
+python levers/run1/bench.py preflight runs/levers-1
+python levers/run1/bench.py run runs/levers-1
+```
+
+In two more terminals, start these right after `run`: `t2_key.py` waits for the routing test and sends the same probes with `prompt_cache_key`; `watchdog.py` runs `bench.py stop` if the run has not finished after 120 minutes.
+
+```powershell
+python levers/run1/t2_key.py runs/levers-1
+python levers/run1/watchdog.py runs/levers-1 120
+```
+
+The first two lines and the last line of `runs/levers-1/run.log` look like this:
+
+```text
+<time> run started: 5 deployments, 52.6 USD per hour while all exist; each is deleted after its own measurement; at <time> everything left is deleted
+<time> inf-t3-lora: create accepted (HTTP 201); 1 instance(s) x 2 x H100_80GB, 15.82 USD per hour at list price
+[...]
+<time> run finished: measured 5 of 5 (inf-t3-lora, inf-t2-h100x2, inf-t1-a100, inf-t1-h100, inf-t1-h200); left: adapters none, deployments none
+```
+
+`python levers/run1/analyze.py runs/levers-1` then writes `analysis.txt` and `analysis.json` into `runs/levers-1`; compare them with [`levers/run1/results/`](../levers/run1/results/).
+
+**Run 2: TP2, long prompts, FP8, sampling settings, the 90-second timeout.** Its FP8 comparison reads the 50 GSM8K validation questions from `levers/run2/data/gsm8k_chat_validation.jsonl`, which is not in the repository: copy the file that step 2 downloaded and checked, `<home>/.foundry-lora/<name>/data/gsm8k-validation.jsonl`, to that name. The run holds each deployment for 10 minutes after its tests are complete; `python levers/run2/bench2.py release runs/levers-2/run` deletes them at once.
+
+```powershell
+python levers/run2/bench2.py preflight runs/levers-2/run
+python levers/run2/bench2.py run runs/levers-2/run
+```
+
+In a second terminal, right after `run`, start `python levers/run2/watchdog.py runs/levers-2/run 100`: it runs `bench2.py stop` if the run has not finished after 100 minutes.
+
+H200 deployments can stay in `Creating`, as all three did on 4 December 2026; the run does not measure a deployment that has not left `Creating` 40 minutes after its create request. `bench2_fallback.py` runs plans C and A on H100 and A100 instead. Plan A's 90-second check asks the model to count to 3000 with reasoning off, and the model can stop long before 90 seconds (after 103 tokens on 4 December 2026); `over90.py` repeats the check on its own A100 deployment with a question that needs long reasoning. Start each with its watchdog in a second terminal, `python levers/run2/watchdog_fb.py runs/levers-2/run_fallback 100` and `python levers/run2/watchdog.py runs/levers-2/run_over90 55`; then write the tables of run 2:
+
+```powershell
+python levers/run2/bench2_fallback.py preflight runs/levers-2/run_fallback
+python levers/run2/bench2_fallback.py run runs/levers-2/run_fallback
+python levers/run2/over90.py runs/levers-2/run_over90
+python levers/run2/analyze3.py runs/levers-2 runs/levers-1
+```
+
+The main batch and the fallback batch each end their log with a line like this one from the fallback batch:
+
+```text
+<time> run finished: measured 5 of 5 (abd-c-q36-bf16-h100, abd-c-q36-fp8-h100, abd-c-q36-bf16-a100, abd-c-q36-fp8-a100, abd-a-2xa100); left deployments: none
+```
+
+`analyze3.py` reads the three folders of run 2 and the folder of run 1 and writes the tables of run 2; compare them with [`levers/run2/results/`](../levers/run2/results/).
+
+If a run is interrupted, or its log does not end with `run finished` and nothing left, delete what it left:
+
+```powershell
+python levers/run1/bench.py stop runs/levers-1
+python levers/run2/bench2.py stop runs/levers-2/run
+python levers/run2/bench2_fallback.py stop runs/levers-2/run_fallback
+```
+
+`stop` deletes only the deployments and adapters whose names start with `inf-`, `abc-` and `abd-` respectively; `over90.py` deletes its `abc-x-a100` itself when it ends, and `bench2.py stop` deletes it too. A deployment that is still `Creating` cannot be deleted yet (HTTP 409): run the same `stop` again once it has left `Creating`.
+
+When these scripts stop:
+
+| You see | Do |
+|---|---|
+| `set LEVERS_SUBSCRIPTION, LEVERS_RESOURCE_GROUP and LEVERS_ACCOUNT to your Foundry account` | the optional lever runs: set the three variables to the account of step 2 |
+| `two adapters with one base model not found` | lever run 1 needs a second adapter; see [the step](#repeat-result-6-measure-the-speed-levers) |
+| `plan.json is not PASS: run preflight first` | run `preflight` of that lever script and resolve what it lists |
+
 ## Bring-your-own-weights scripts
 
 `byow/` holds the nine scripts that ran for [result 7](RESULTS.md#an-adapter-trained-outside-foundry-bring-your-own-weights) on 18 December 2026, and the results that the virtual machine wrote. Five ran on the H100 virtual machine and keep everything on its local NVMe disk at `/nvme`: the base model, the adapter, the merged model and the logs. Four ran on the signed-in machine, the test client; they read the account and model names from `BYOW_` environment variables and write their records to `runs/byow` in this repository, or to `BYOW_RUN_DIR`.
@@ -154,11 +404,106 @@ Differences from the files that ran:
 - **The 5 other scripts: 45 replacements.** Comments and docstrings named the author's machines and the user's approvals; they now name these steps. The subscription, resource group, account, project and model names were written in the files; they are now read from `BYOW_` variables. The path to `infra/` is relative to the repository instead of the author's folder. The 50 validation rows come from `dataset_bytes()` of `infra/foundry.py`, the same pinned file and SHA-256 as the run's copy. The region that `Solution` receives is empty; these calls do not use it. `delete_deployments.py` deletes the two deployments of these steps; the run's copy also deleted the deployment whose first request had failed.
 - **Run again after the replacements.** The Python files compile, the shell scripts pass `bash -n`, and the offline tests check their names and variables. On 19 December 2026 the 8 scripts of steps 1 to 5 ran against Azure as published; see [Run again with the published scripts on 19 December 2026](#run-again-with-the-published-scripts-on-19-december-2026). `try_unmerged_adapter.py` has not run since the replacements.
 - **The 4 files in `byow/results/`** are the run's files, unchanged.
-- **Not published:** `vm_azd.sh`, which installed azd and AzCopy on the virtual machine and started an azd sign-in that the registration did not use (the optional steps give its AzCopy lines); `vm_collect.sh`, which hashed the uploaded files, made the adapter folder and packed the small result files (the optional steps give its two adapter-folder lines); and the launchers that ran the scripts in the background on the author's machine.
+- **Not published:** `vm_azd.sh`, which installed azd and AzCopy on the virtual machine and started an azd sign-in that the registration did not use (the steps of Repeat result 7 give its AzCopy lines); `vm_collect.sh`, which hashed the uploaded files, made the adapter folder and packed the small result files (the steps of Repeat result 7 give its two adapter-folder lines); and the launchers that ran the scripts in the background on the author's machine.
+
+### Repeat result 7: deploy an adapter you trained yourself
+
+About 10 minutes on the virtual machine and about 26 to deploy. While it runs, the virtual machine and two H100 on Managed compute are billed, one for your model and one for the catalog model it is compared with. "Step N" below means the [Steps](../README.md#steps) of the README.
+
+This repeats [result 7](../README.md#result-7-an-adapter-trained-on-our-own-gpu-deploys-after-merging): a LoRA adapter trained on a GPU of your own, merged into Qwen3.8-27B and served on Managed compute. It needs a Linux virtual machine with one GPU of at least 80 GB and a local NVMe disk; the run used `Standard_NC40ads_H100_v5` (one H100 NVL, peak use 68.8 GiB). `vm_setup.sh` formats that local disk and mounts it at `/nvme`, so use a VM whose local disk holds nothing you need. The VM is billed per hour from start to deallocation: 9.07 USD per hour at the list price of Spain Central, where the run took place. Steps 1 to 5 ran again as written on 19 December 2026, with the published scripts; [TESTING.md](#run-again-with-the-published-scripts-on-19-december-2026) compares that run with result 7.
+
+1. On the VM, in a copy of this repository:
+
+   ```bash
+   bash byow/vm_setup.sh            # local NVMe at /nvme, Python environment, the pinned GSM8K files, Qwen/Qwen3.8-27B
+   mkdir -p /nvme/run/scripts && cp byow/*.py /nvme/run/scripts/
+   bash byow/run_train_merge.sh     # trains the adapter, merges it into the base model and checks the merged files
+   ```
+
+   Expected: `/nvme/run/pipeline.log` ends with `TRAIN_RC=0`, `MERGE_RC=0` and `PIPELINE_END`, and `/nvme/run/merge_check.json` has `"failures": []`. The merged model is in `/nvme/merged`: 18 SafeTensors shards and the 7 configuration and tokenizer files that Learn lists, 55.6 GB.
+
+2. Register `/nvme/merged` as a full-weight model of your Foundry project, on base model version 7, with the commands of the run: the signed-in machine asks Foundry for an upload location, the VM copies the files there with AzCopy, and the signed-in machine registers the version, so the VM needs no Azure sign-in. On the signed-in machine, in this repository and signed in with `az login` as in [step 1, Get the code and sign in](../README.md#1-get-the-code-and-sign-in); every script in `byow/` reads these variables:
+
+   ```powershell
+   $env:BYOW_SUBSCRIPTION = "<subscription ID>"; $env:BYOW_RESOURCE_GROUP = "<resource group of the Foundry account>"
+   $env:BYOW_ACCOUNT = "<Foundry account>"; $env:BYOW_PROJECT = "<project>"; $env:BYOW_MODEL = "<model name>"
+   python -m pip install azure-ai-projects==2.12.1 azure-identity==1.27.1
+   python byow/register.py start $env:BYOW_MODEL 1
+   Get-Content -LiteralPath "$HOME\.byow\sas_$($env:BYOW_MODEL)_v1.txt" -Raw | ssh <user>@<VM> 'umask 077; tr -d "\r\n" > /nvme/run/sas.txt'
+   Remove-Item -LiteralPath "$HOME\.byow\sas_$($env:BYOW_MODEL)_v1.txt"
+   ```
+
+   Expected: `PENDING_UPLOAD name=<model name> version=1 id=None blob=<upload location without its key>`. `id` is `None` because the reply carried no upload ID in the runs of 18 and 19 December 2026; `commit` does not need it. The file under `$HOME\.byow` holds the upload location with its write key (a SAS), so it is deleted as soon as the VM has it; `tr` removes the Windows line ending, which made the run's first AzCopy call fail. The records of these scripts go to `runs/byow` in this repository, or to `BYOW_RUN_DIR`; `BYOW_SECRET_DIR` moves the key file elsewhere. Then on the VM, in the copy of this repository, install AzCopy as the run did and copy the merged model:
+
+   ```bash
+   mkdir -p /nvme/tools /nvme/cache/tmp && cd /nvme/cache/tmp
+   curl -fsSL https://aka.ms/downloadazcopy-v10-linux -o azcopy.tgz && mkdir -p azcopy_x && tar -xzf azcopy.tgz -C azcopy_x
+   cp "$(find azcopy_x -type f -name azcopy | head -1)" /nvme/tools/azcopy && cd -
+   bash byow/upload.sh /nvme/run/sas.txt /nvme/merged /nvme/run/upload_merged.log
+   ```
+
+   Expected: `/nvme/run/pipeline.log` ends with `UPLOAD_RC=0`, and `/nvme/run/sas.txt` is gone. Back on the signed-in machine:
+
+   ```powershell
+   python byow/register.py commit $env:BYOW_MODEL 1 FullWeight
+   ```
+
+   Expected: `REGISTERED` and the record of the new model version; its `artifactProfile.baseModelValidation.status` is `validated` or `validated_with_warnings` (the run's record is in [RESULTS.md](RESULTS.md#an-adapter-trained-outside-foundry-bring-your-own-weights)). In the portal, under Build, Models, Models tab, select the model: Artifact validation shows the same status, as in the screenshot of [result 7](../README.md#result-7-an-adapter-trained-on-our-own-gpu-deploys-after-merging). `register.py` sends the request body of `azd ai models create`. Learn's single command for the same three calls, `azd ai models create --name <model name> --version 1 --base-model "azureml://registries/azure-huggingface/models/qwen--qwen3.8-27b/versions/7" --weight-type FullWeight --source /nvme/merged`, runs where the files are and needs an Azure sign-in there; the run did not use it. Do not register through `project.beta.models.create(..., base_model=...)` of `azure-ai-projects` 2.12.1: the version it registered had no base model, and its deployment was refused with HTTP 400 `Custom model '<name>' does not have base model information`.
+
+3. Wait about 10 minutes after the registration, then deploy the model, deploy the catalog model next to it as the control, and compare the two on the 50 validation rows:
+
+   ```powershell
+   python byow/deploy_compare.py run
+   ```
+
+   It creates `byow-merged` (your model; `BYOW_DEPLOYMENT` gives it another name, `BYOW_MODEL_VERSION` another version than 1) and `base-qwen38-v7` (the catalog's version 7) on the 1 × H100 template, waits until each answers, sends the 50 rows to each and writes `eval_byow-merged.json` and `eval_base-qwen38-v7.json`. The lines of `runs/byow/mc_run.log` that matter, with the run's values:
+
+   ```text
+   byow-merged: create HTTP 201
+   byow-merged: Succeeded
+   byow-merged: HTTP 200 2 s after Succeeded, served model qwen--qwen3.8-27b
+   byow-merged: {"rows": 50, "answered": 50, "correctByLastNumber": 44, "meanCompletionTokens": 121.1, "cutAtTokenLimit": 0, "withMarker": 50, "withTrainedEnding": 50}
+   base-qwen38-v7: {"rows": 50, "answered": 50, "correctByLastNumber": 39, "meanCompletionTokens": 311.2, "cutAtTokenLimit": 2, "withMarker": 0, "withTrainedEnding": 0}
+   HELD: both deployments stay up; byow/delete_deployments.py deletes them
+   ```
+
+   Your counts can differ. The GPU charge of Managed compute starts with each deployment: 7.91 USD per hour for each H100, two of them here. A deployment sent too soon after the registration fails with `ByowSnapshotMaterializationFailed` ("has no usable reserved hash reference"), as one sent 23 seconds after registration did in the run; the script then retries every 10 minutes, as Learn's troubleshooting table advises. `python byow/deploy_compare.py status` prints where it is.
+
+4. Call it with `python examples/chat.py <chat URL> byow-merged "<question>"`, as in [step 6, Call it from your code](../README.md#6-call-it-from-your-code).
+
+5. Delete both deployments, then deallocate or delete the VM:
+
+   ```powershell
+   python byow/delete_deployments.py
+   ```
+
+   Expected: `cleanup PASS` in `runs/byow/mc_cleanup.log`. It deletes only once `mc_run.log` has the `HELD` line; if the run stopped before that, delete the deployments in the portal (Models, Deployments). The model versions stay in the project.
+
+6. Optional, the unmerged adapter of result 7: register the adapter's own files as a `LoRA` model version and ask for an adapter deployment of it. On the VM, put the two adapter files in a folder of their own, as the run did:
+
+   ```bash
+   mkdir -p /nvme/adapter_upload && cp /nvme/adapter/adapter_config.json /nvme/adapter/adapter_model.safetensors /nvme/adapter_upload/
+   ```
+
+   Register it with the commands of step 2, with `$env:BYOW_ADAPTER_MODEL = "<adapter model name>"` in place of `$env:BYOW_MODEL`, `/nvme/adapter_upload` as the folder that `upload.sh` copies, and this commit (`BYOW_ADAPTER_VERSION` when the version is not 1):
+
+   ```powershell
+   python byow/register.py commit $env:BYOW_ADAPTER_MODEL 1 LoRA lora_rank=32 lora_alpha=32 lora_target_modules=q_proj,k_proj,v_proj,o_proj,gate_proj,up_proj,down_proj lora_dropout=0
+   python byow/try_unmerged_adapter.py
+   ```
+
+   `try_unmerged_adapter.py` creates a LoRA target deployment of version 7 (2 × H100, 15.82 USD per hour), asks for the adapter deployment once the target answers, and deletes both at the end, also after a failure. The lines of `runs/byow/lora_run.log` that matter, with the run's values:
+
+   ```text
+   extlora-lora-target: HTTP 200 3 s after Succeeded, served model qwen--qwen3.8-27b
+   extlora-lora-target-ext: create HTTP 400 {"error": {"code": "BadRequest", "message": "Base model not found."}}
+   OUTCOME ADAPTER_REFUSED; deleting the test deployments
+   CLEANUP PASS: {"extlora-lora-target": true}; left []
+   ```
 
 ### Run again with the published scripts on 19 December 2026
 
-Steps 1 to 5 of [Optional: deploy an adapter you trained yourself](../README.md#optional-deploy-an-adapter-you-trained-yourself-bring-your-own-weights) ran again with the scripts of `byow/` as published, from a fresh copy of the repository at commit `4138b496`, in which the 54 offline tests passed. They ran on the virtual machine of result 7 (`Standard_NC40ads_H100_v5`, Spain Central), whose local NVMe disk `vm_setup.sh` formatted again, and in the Foundry project of result 7 under a new model name; the signed-in machine ran Windows with Python 3.13 and the two pinned packages. The commands are those of the README, with three differences: `ssh` and `scp` got the port of this virtual machine; the commands of each step ran inside a small script that adds timestamps; and step 3 ran in a process of its own so that it continued in the background. Every step gave the output that the README expects.
+Steps 1 to 5 of [Repeat result 7](#repeat-result-7-deploy-an-adapter-you-trained-yourself) ran again with the scripts of `byow/` as published, from a fresh copy of the repository at commit `4138b496`, in which the 54 offline tests passed. They ran on the virtual machine of result 7 (`Standard_NC40ads_H100_v5`, Spain Central), whose local NVMe disk `vm_setup.sh` formatted again, and in the Foundry project of result 7 under a new model name; the signed-in machine ran Windows with Python 3.13 and the two pinned packages. The commands are those above, with three differences: `ssh` and `scp` got the port of this virtual machine; the commands of each step ran inside a small script that adds timestamps; and step 3 ran in a process of its own so that it continued in the background. Every step gave the output described above.
 
 | Measured in the run | 18 December 2026: the run of result 7 | 19 December 2026: steps 1 to 5 with the published scripts |
 |---|---|---|
@@ -194,6 +539,39 @@ Steps 1 to 5 of [Optional: deploy an adapter you trained yourself](../README.md#
 
 - **The published result.** [`download/results/download_check.json`](../download/results/download_check.json) is the run's file with 121 replacements: the project endpoint once; the account and the project in 24 model IDs; the storage account in 24 addresses; the container in 24 addresses; and the 4 model ID prefixes that the service gave the 4 trainings, 48 times, now `model_<training 1>` to `model_<training 4>` in the order of the file. An export script applies them and checks that undoing them gives back the run's file. No other value was changed.
 - **Before the run.** Two runs earlier that day, with drafts of the script, sent the same 24 requests and got the same answers; the drafts printed and stored the answers in another layout.
+### Repeat result 8: check whether an adapter can be downloaded
+
+Under a minute, read-only. "Step N" below means the [Steps](../README.md#steps) of the README.
+
+This repeats [result 8](../README.md#result-8-an-adapter-trained-in-foundry-cannot-be-downloaded) in your project, after step 3. For each model that Foundry training registered there, it asks for read credentials to the model's storage with the three forms of its address and records the answers. It only reads: it creates and changes nothing and starts no compute, and a credential that Foundry returns is neither printed nor saved, only its permissions and expiry.
+
+```powershell
+python download/check_download.py --resource-group <name>
+```
+
+`--project-endpoint <URL>` checks another project instead, and `--model <model name>` only the models you name. The output of the run of result 8, which named the project of the second test with `--project-endpoint`, with the account values replaced as in the run's record, [`download/results/download_check.json`](../download/results/download_check.json):
+
+```text
+<time> Project https://<account>.services.ai.azure.com/api/projects/<project>: 8 model(s), 8 to check
+[... the same 5 lines for each of the first 7 models ...]
+<time> model_<training 4>-final version 1: weightType LoRA, managedBy FineTuning, systemManaged True
+<time>   credentials for the address in its record: refused with HTTP 400 'UserError': 'BlobUri is invalid for the asset in request. assetId azureai://accounts/<account>/projects/<project>/models/model_<training 4>-final/versions/1, blobUri https://<storage account>.blob.core.windows.net/<container>/model_<training 4>/sampler_weights/final'
+<time>   credentials for the same address with a trailing slash: refused with HTTP 400 'UserError': 'BlobUri is invalid for the asset in request. assetId azureai://accounts/<account>/projects/<project>/models/model_<training 4>-final/versions/1, blobUri https://<storage account>.blob.core.windows.net/<container>/model_<training 4>/sampler_weights/final/'
+<time>   credentials for the container of that address: refused with HTTP 400 'UserError': 'BlobUri is invalid for the asset in request. assetId azureai://accounts/<account>/projects/<project>/models/model_<training 4>-final/versions/1, blobUri https://<storage account>.blob.core.windows.net/<container>'
+<time>   model_<training 4>-final: cannot be downloaded: no form of its address got read credentials
+
+RESULT: 0 of 8 model(s) can be downloaded   details: runs/download/download_check.json
+```
+
+`model_<training 4>-final` is adapter B. Each model gets the same five lines; the exit code is 0 whether a model can be downloaded or not, and `runs/download/download_check.json` holds every answer.
+
+When this script stops:
+
+| You see | Do |
+|---|---|
+| `--model <model name>: the project has no model with this name` | copy a name from the list at the end of the message |
+| `The project has no model registered by Foundry training` | train an adapter first (step 3), or name a project that has one with `--project-endpoint` |
+
 ## How answers are scored
 
 Every reference answer of the sample data ends with `#### <number>!!!`. The automatic score takes the number after `####` when the answer has the marker, otherwise the last number in the answer, and compares it with the reference number.
@@ -311,4 +689,4 @@ The speed test in the README used this prompt, in Chinese: "请用中文写一�
 - Bring your own weights with another base model, another template of Qwen3.8-27B, more than one instance, Data Zone, or weights copied from Azure Blob Storage through a SAS URL.
 - `download/check_download.py --resource-group`: the run of result 8 named its project with `--project-endpoint`.
 - In result 8: adapters of other base models, such as gpt-oss-120b; another identity or role than a managed identity with Contributor on the subscription; projects in other tenants; whether Microsoft support can export an adapter on request.
-- The scripts in `byow/` on a virtual machine other than `Standard_NC40ads_H100_v5` in Spain Central, and `try_unmerged_adapter.py` as published: on 19 December 2026 steps 1 to 5 ran with the published scripts and the README's commands, step 6 only in the run of result 7, with the author's values written in its script.
+- The scripts in `byow/` on a virtual machine other than `Standard_NC40ads_H100_v5` in Spain Central, and `try_unmerged_adapter.py` as published: on 19 December 2026 steps 1 to 5 ran with the published scripts and the commands of Repeat result 7, step 6 only in the run of result 7, with the author's values written in its script.

@@ -8,7 +8,7 @@ This page holds the setup, the method, the full tables and the limits behind the
 
 Two tests in East US 2, each in its own Foundry account with its own target deployment: Qwen3.8-27B model version 3 with the LoRA template on Global managed compute, one instance with 2 × H100 80 GB. Both used the GSM8K sample of this repository (449 training rows, 50 validation rows) and LoRA rank 32.
 
-- **First test, 22 and 23 November 2026: adapter A, Managed Training.** A supervised fine-tuning job with the default training settings and seed 42, submitted in the portal; its adapter is adapter A. The same data and settings were also submitted through the API; that job is timed under [Time and cost](../README.md#time-and-cost), and its adapter was not deployed. A second adapter, trained with the same settings on `Text-Bug-Detection`, another sample set of [`microsoft-foundry/fine-tuning`](https://github.com/microsoft-foundry/fine-tuning), was deployed on the same target deployment and was not compared. The comparison and the speed test below are those of adapter A.
+- **First test, 22 and 23 November 2026: adapter A, Managed Training.** A supervised fine-tuning job with the default training settings and seed 42, submitted in the portal; its adapter is adapter A. The same data and settings were also submitted through the API; that job is timed under [Time and cost of each run](#time-and-cost-of-each-run), and its adapter was not deployed. A second adapter, trained with the same settings on `Text-Bug-Detection`, another sample set of [`microsoft-foundry/fine-tuning`](https://github.com/microsoft-foundry/fine-tuning), was deployed on the same target deployment and was not compared. The comparison and the speed test below are those of adapter A.
 - **Second test, 23 November 2026: adapter B, Programmed Training.** A training loop on the test client, in another account whose subscription has Programmed Training access.
 - **End-to-end run, 24 November 2026: the Steps of the README.** Both trainings again, in a new resource group and a new account in East US 2, with both adapters on one target deployment; see [The Steps run end to end](#the-steps-run-end-to-end).
 - **Template comparison, 3 and 4 December 2026: result 5.** Two runs of `infra/compare_templates.py` in the Foundry account of the first test, with three single-GPU deployment templates of model version 7 and no adapter; see [Deployment templates and speculative decoding](#deployment-templates-and-speculative-decoding).
@@ -83,7 +83,20 @@ The comparison repeated the method of the [adapter A section](#adapter-a-managed
 | Correct, automatic score (last number in the answer) | 39 of 50 | 43 of 50 | 45 of 50 |
 | Correct, after reading the flagged rows | 44 of 50 | 43 of 50 | 46 of 50 |
 
-Row 7 with the answers of the base model and of both adapters is shown under [result 4](../README.md#result-4-the-adapter-changes-how-the-model-answers-not-how-often-it-is-right) in the README.
+Row 7 with the answers of the base model and of both adapters is shown under [result 4](../README.md#result-4-the-adapter-changes-how-the-model-answers-not-how-often-it-is-right) in the README. The beginning and end of the base model's answer, a little longer than quoted there:
+
+```text
+Here is the step-by-step solution:
+
+**Step 1: Calculate the number of questions each girl completed in the first hour.**
+
+*   **Fiona:** Completed 36 questions.
+*   **Shirley:** Completed twice as many as Fiona.
+    $$36 \times 2 = 72 \text{ questions}$$
+[...]
+**Answer:**
+All three girls completed **324** math questions in 2 hours.
+```
 
 What the numbers mean:
 
@@ -147,7 +160,23 @@ Limits: one run, one seed, 50 rows, one request per row; in each pass the base m
 
 **Question.** Can speculative decoding, such as multi-token prediction (MTP), be switched on for a Managed compute deployment, and how fast is a deployment with it?
 
-**Where the setting is.** A Managed compute deployment is created from a model and a deployment template. Learn's overview lists what a template pins (the serving runtime, the accelerator family and count, the context length and runtime-specific tuning) and says: "Choosing a template is the only knob you turn for how a model runs" ([Managed compute in Microsoft Foundry](https://learn.microsoft.com/en-us/azure/foundry/concepts/managed-compute-overview#deployment-template)). The Learn pages on Managed compute read on 4 December 2026 do not mention speculative decoding. The template's record in the `azure-huggingface` registry of the model catalog does, in two places. For the A100 template of Qwen3.8-27B, read on 3 December 2026, the description has the row "Speculative decoding: Multi-token prediction with up to 1 draft token per step", and the server's environment variable `AZ_VLLM_SPECULATIVE_CONFIG` holds `{"method":"mtp","num_speculative_tokens":1}`. The H100 template has neither. The request that creates a deployment, as documented in [Deploy open-source models with managed compute](https://learn.microsoft.com/en-us/azure/foundry/how-to/deploy-models-managed), has the properties `model`, `deploymentTemplate`, `acceleratorType` and `versionUpgradeOption`, and none for speculative decoding. `infra/compare_templates.py templates` prints the setting of every template of a model; the list for Qwen3.8-27B is under [result 5](../README.md#result-5-speculative-decoding-mtp-comes-with-the-deployment-template) in the README.
+**Where the setting is.** A Managed compute deployment is created from a model and a deployment template. Learn's overview lists what a template pins (the serving runtime, the accelerator family and count, the context length and runtime-specific tuning) and says: "Choosing a template is the only knob you turn for how a model runs" ([Managed compute in Microsoft Foundry](https://learn.microsoft.com/en-us/azure/foundry/concepts/managed-compute-overview#deployment-template)). The Learn pages on Managed compute read on 4 December 2026 do not mention speculative decoding. The template's record in the `azure-huggingface` registry of the model catalog does, in two places. For the A100 template of Qwen3.8-27B, read on 3 December 2026, the description has the row "Speculative decoding: Multi-token prediction with up to 1 draft token per step", and the server's environment variable `AZ_VLLM_SPECULATIVE_CONFIG` holds `{"method":"mtp","num_speculative_tokens":1}`. The H100 template has neither. The request that creates a deployment, as documented in [Deploy open-source models with managed compute](https://learn.microsoft.com/en-us/azure/foundry/how-to/deploy-models-managed), has the properties `model`, `deploymentTemplate`, `acceleratorType` and `versionUpgradeOption`, and none for speculative decoding. `infra/compare_templates.py templates` prints the setting of every template of a model; the list for Qwen3.8-27B, model version 7, on 4 December 2026:
+
+| Deployment template: the part of its name after `qwen--qwen3-8-27b--` | GPUs per instance | Context length, tokens | Runtime image | Serves LoRA adapters | Speculative decoding set by the template |
+|---|---|---|---|---|---|
+| `256k-nvidia-a100` | 1 × A100 80 GB | 262,144 | `hf-vllm-v0-33-0-nvidia` | no | MTP, 1 draft token |
+| `256k-nvidia-2xa100` | 2 × A100 80 GB | 262,144 | `hf-vllm-v0-33-0-nvidia` | no | MTP, 2 draft tokens |
+| `256k-nvidia-h200` | 1 × H200 141 GB | 262,144 | `hf-vllm-v0-33-0-nvidia` | no | MTP, 2 draft tokens |
+| `256k-nvidia-h100` | 1 × H100 80 GB | 262,144 | `hf-vllm-v0-33-0-nvidia` | no | none |
+| `256k-nvidia-2xh100` | 2 × H100 80 GB | 262,144 | `hf-vllm-v0-33-0-nvidia` | no | none |
+| `lora-256k-nvidia-2xh100`, the template of this repository's target deployment | 2 × H100 80 GB | 262,144 | `hf-vllm-v0-29-0-nvidia` | yes | none |
+| `256k-amd-mi300x`, `64k-amd-mi300x`, `256k-amd-2xmi300x`, `64k-amd-2xmi300x` | 1 or 2 × MI300X 192 GB | 65,536 or 262,144 | `hf-vllm-v0-32-0-amd` | no | none |
+
+What the list shows:
+
+- **3 of the 10 templates set speculative decoding**, each with MTP: both A100 templates and the single-H200 template. The two H100 templates and the four MI300X templates do not.
+- **The LoRA template does not set it.** A target deployment that serves adapters, as in results 1 to 4, runs without speculative decoding: with the templates published for this model on 4 December 2026, you choose between adapters and MTP.
+- **The rest of the catalog looks the same.** A read of all 449 deployment templates in the catalog on 3 December 2026, belonging to 154 models, found the setting in 49 templates of 22 models, from the Qwen, GLM, DeepSeek and NVIDIA Nemotron families, and in none of the 4 LoRA templates. The template also fixes how many tokens are proposed per step: 1 in 19 templates, 2 in 6, 3 in 22, and 5 and 8 in one template each. The list model by model, with what the template cards say about the choice: [Speculative decoding across the catalog](#speculative-decoding-across-the-catalog).
 
 **Method.** `infra/compare_templates.py run` created one deployment for each of the three single-GPU templates of Qwen3.8-27B, model version 7, on Global managed compute in East US 2. Each got this request, with its own template and accelerator type (shown here over several lines):
 
@@ -326,7 +355,7 @@ What the numbers mean:
 
 - **TP2 is 1.7 times as fast per answer** with 1 and with 32 concurrent requests: 85.5 against 49.1 tokens per second alone, 68.5 against 40.3 with 32. The model's weights are split over both GPUs, so each GPU reads half of them for every token.
 - **With 128 concurrent requests TP2 kept up.** One H100 let requests wait: a first token after 21.2 seconds at p90. TP2, with the memory of two GPUs, gave its first token after 1.4 seconds at p90 and produced 5,299 tokens per second against 2,622: 2.0 times as many for twice the hourly price, so the cost per million output tokens stayed the same (0.83 against 0.84 USD). TP2 also read a 134K-token prompt faster: its first token came after 11.4 seconds against 18.8.
-- **A second instance serves more requests at once, not faster answers.** It is another full copy of the model on its own GPU. With 32 concurrent requests one H100 was not yet full (first token after 0.9 seconds), so the second instance had little to take over (our reading): each answer ran at 44.3 instead of 40.3 tokens per second, 1,308 against 1,198 tokens per second in total, 9% more. TP2, on the same two H100s, gave 1,965. Once one instance is full, two are expected to serve twice as many requests; 128 concurrent requests on two instances were not run.
+- **A second instance serves more requests at once, not faster answers.** It is another full copy of the model on its own GPU. With 32 concurrent requests one H100 was not yet full (first token after 0.9 seconds), so the second instance had little to take over: a decoding step reads all the weights whether it serves a few requests or many (our reading), and splitting the requests 16 + 16 made each answer only slightly faster. Each answer ran at 44.3 instead of 40.3 tokens per second, 1,308 against 1,198 tokens per second in total, 9% more. TP2, on the same two H100s, gave 1,965. Once one instance is full, two are expected to serve twice as many requests; 128 concurrent requests on two instances were not run.
 - The two templates differ in one more setting: the 1 × H100 template caps concurrent sequences at 256 (`AZ_VLLM_MAX_NUM_SEQS`); the 2 × H100 template does not set that cap.
 
 ### A long prompt while answers stream
@@ -340,7 +369,7 @@ What the numbers mean:
 | Tokens per second of one streaming answer: otherwise → during | 44.6 → 24.1 | 75.1 → 41.4 |
 
 - TP2 read the long prompt 1.6 times as fast: 8.7 and 8.8 seconds against 13.9 and 13.9.
-- The answers that were streaming while the prompt was read paused: their longest gap between two chunks was 1.89 seconds on one H100 and 0.76 seconds with TP2, against gaps of at most 0.05 and 0.04 seconds at p99 otherwise. Their speed fell from 44.6 to 24.1 tokens per second on one H100 and from 75.1 to 41.4 with TP2.
+- The answers that were streaming while the prompt was read paused: their longest gap between two chunks was 1.89 seconds on one H100 and 0.76 seconds with TP2, against gaps of at most 0.05 and 0.04 seconds at p99 otherwise. Their speed fell from 44.6 to 24.1 tokens per second on one H100 and from 75.1 to 41.4 with TP2. To keep long documents from slowing live chat, use TP2 at twice the hourly price, or send the two kinds of traffic to separate deployments, which was not tested.
 - Both templates set `AZ_VLLM_ENABLE_CHUNKED_PREFILL` to `true`: the prompt is read in chunks between decoding steps, so the running answers pause in short gaps rather than for the whole 13.9 seconds. How long they would pause without it was not tested.
 
 ### Prefix caching and `prompt_cache_key`
@@ -471,7 +500,7 @@ Limits: one run per comparison, on one day, in one region, from one test client 
 - **Base weights and data.** `Qwen/Qwen3.8-27B` from Hugging Face at commit `37561816e66b5b9153b1b64c10968c18c1e6f4a0`, 27,781,427,952 BF16 parameters in 18 shard files. The catalog's record of model version 7 names the same Hugging Face model but no commit, so whether the files are identical was not checked; Foundry's comparison with version 7 at registration passed for the weight structure and the tokenizer (below). The data are the two pinned GSM8K files of this repository.
 - **Training.** The settings of adapter B: LoRA rank 32, alpha 32, no dropout, on the q, k, v, o, gate, up and down projections of the language model (256 weight matrices, 159,383,552 trainable parameters); batch size 16, 2 epochs, so 56 optimizer steps; learning rate 0.0001 falling linearly to zero; AdamW with betas 0.9 and 0.95; seed 42; loss on the answer tokens only. Each row is rendered with the model's own chat template and `enable_thinking=False`. Adapter B was rendered by the cookbook's renderer instead, so the two runs score slightly different token sequences, 6,176 against 6,170 answer tokens on the validation rows: their loss values are close but not on exactly the same scale.
 - **Merge.** For each of the 256 weights, the update alpha ÷ rank × B × A is computed in FP32, added to the base tensor of the same name and stored in BF16 in the base model's own shard file. Every other tensor and every configuration and tokenizer file stays as it was. Next to the shards only the files that Learn lists for a checkpoint are kept; the chat-template file, the processor configurations, README and licence are left out. The check runs before any upload.
-- **Registration.** The merged folder was registered as a `FullWeight` model version of the project, with base model `azureml://registries/azure-huggingface/models/qwen--qwen3.8-27b/versions/7`, by the three calls that `azd ai models create` makes: ask for an upload location, copy the files with AzCopy, register with a body that carries `derivedModelInformation.baseModel`. The virtual machine had no Azure sign-in, so the signed-in test client made the first and the third call and the virtual machine the copy. [`byow/register.py`](../byow/register.py) made the two calls of the test client and [`byow/upload.sh`](../byow/upload.sh) the copy; the commands are in the README's optional steps.
+- **Registration.** The merged folder was registered as a `FullWeight` model version of the project, with base model `azureml://registries/azure-huggingface/models/qwen--qwen3.8-27b/versions/7`, by the three calls that `azd ai models create` makes: ask for an upload location, copy the files with AzCopy, register with a body that carries `derivedModelInformation.baseModel`. The virtual machine had no Azure sign-in, so the signed-in test client made the first and the third call and the virtual machine the copy. [`byow/register.py`](../byow/register.py) made the two calls of the test client and [`byow/upload.sh`](../byow/upload.sh) the copy; the commands are under [Repeat result 7](TESTING.md#repeat-result-7-deploy-an-adapter-you-trained-yourself).
 - **Deployment and control.** The model version on the 1 × H100 template, `versionUpgradeOption` `OnceNewDefaultVersionAvailable`. As the control, the catalog's version 7 on the same template, created after the merged model had answered.
 - **Unmerged adapter.** The adapter's own files, before merging, registered as a `LoRA` model version on the same base model, with the adapter's LoRA settings. A target deployment of version 7 on the LoRA template; once it had answered a chat call, one adapter deployment request for that version on that target, the request that `infra/foundry.py` sends for adapters A and B. [`byow/try_unmerged_adapter.py`](../byow/try_unmerged_adapter.py) sent these requests and deleted the target afterwards.
 - **Comparison.** The method of the adapter sections on the same 50 rows: system and user turns, `temperature` 0, `reasoning_effort` `"none"`, `max_tokens` 800, 4 requests at a time; the merged model first, then the catalog model. Scored by the automatic score of [TESTING.md](TESTING.md#how-answers-are-scored); the trained ending is `#### <number>!!!` at the end of an answer. [`byow/deploy_compare.py`](../byow/deploy_compare.py) created both deployments and sent the rows.
@@ -527,6 +556,15 @@ Foundry's record of the merged version after registration, the `artifactProfile`
 | Answers that end like the training data (`#### <number>!!!`) | 0 of 50 | 50 of 50 |
 | Correct, automatic score (last number in the answer); not read by hand | 39 of 50 | 44 of 50 |
 
+The merged model's answer to validation row 1, "John buys a box of 40 light bulbs. He uses 16 of them and then gives half of what is left to a friend. How many does he have left?":
+
+```text
+He has 40-16=<<40-16=24>>24 light bulbs left.
+He gives away 24/2=<<24/2=12>>12 light bulbs.
+He has 24-12=<<24-12=12>>12 light bulbs left.
+#### 12!!!
+```
+
 What the numbers mean:
 
 - **An adapter trained outside Foundry reaches Managed compute as full weights.** Training, merge, registration and deployment all completed, and the merged model answered. Foundry checks the files against the base model at registration; it found the structure and the tokenizer unchanged, and compared the configuration with generic rules because it has no rules yet for this architecture. That warning is about the check, not the files: `config.json` is byte-identical to the base model's, and the finding's own remediation text says that it "does not establish training ancestry or deployment support". Whether the model serves is shown by the deployment.
@@ -566,7 +604,7 @@ Limits: one adapter, one base model and one template, one run on one day, 50 row
 | `model_<training 4>-28` | the Programmed Training session of the second test | 23 November 2026 | HTTP 400 `UserError`, 3 of 3 |
 | `model_<training 4>-final` | the same session; this checkpoint is adapter B | 23 November 2026 | HTTP 400 `UserError`, 3 of 3 |
 
-Every record reads `weightType` `LoRA`, `managedBy` `FineTuning` and `systemManaged` `true`, with base model `qwen--qwen3.8-27b` version 3. The three answers for adapter B, as the script printed them, are under [the optional step](../README.md#optional-check-whether-a-trained-adapter-can-be-downloaded) of the README; all 24 are in [`download/results/download_check.json`](../download/results/download_check.json). Two earlier runs on the same day, with drafts of the script, sent the same 24 requests and got the same answers.
+Every record reads `weightType` `LoRA`, `managedBy` `FineTuning` and `systemManaged` `true`, with base model `qwen--qwen3.8-27b` version 3. The three answers for adapter B, as the script printed them, are under [Repeat result 8](TESTING.md#repeat-result-8-check-whether-an-adapter-can-be-downloaded); all 24 are in [`download/results/download_check.json`](../download/results/download_check.json). Two earlier runs on the same day, with drafts of the script, sent the same 24 requests and got the same answers.
 
 What the numbers mean:
 
@@ -581,3 +619,38 @@ Limits: one project, 8 adapters of one base model, Qwen3.8-27B version 3, one da
 |---|---|
 | The 24 requests for read credentials | 33 seconds, after one request that listed the project's models |
 | Resources | none created or changed; no compute started |
+
+## Time and cost of each run
+
+| Stage | Measured in the first test |
+|---|---|
+| Training job on the sample data, submitted in the portal | 5.3 minutes from created to finished |
+| The same data and settings, submitted through the API | 9.0 minutes from created to finished; its 6 training steps took 77 seconds, the rest was queueing and preprocessing |
+| Target deployment, from the request to `Succeeded` | 21 minutes |
+| First successful call after `Succeeded` | 8 seconds |
+| Each adapter deployment, from the request to `Succeeded` | 64 seconds (2 measured) |
+| Deleting 2 adapter deployments and the target deployment | 5 minutes |
+| Requests sent to the deployment while it existed | 164, all answered with HTTP 200 |
+
+The second test, with the Programmed Training adapter, differed in one stage that matters when you deploy: the first successful call came 553 seconds after `Succeeded`, not 8 seconds. `up.py` keeps calling for 10 minutes before it stops.
+
+| Stage in the second test | Measured |
+|---|---|
+| Programmed Training session on the sample data | 6 minutes for the loop's 56 steps; 9 minutes from starting the script to its exit |
+| Target deployment, from the request to `Succeeded` | 21 minutes |
+| First successful call after `Succeeded` | 553 seconds, about 9 minutes; the 25 calls before it returned HTTP 404 |
+| The adapter deployment, from the request to `Succeeded` | 78 seconds |
+| Deleting the adapter deployment and the target deployment | 5 minutes |
+| Requests sent to the deployment while it existed | 127: 102 answered with HTTP 200, and 25 with HTTP 404 before the first success |
+
+In the end-to-end run the target deployment reached `Succeeded` 22 minutes after the request, and its first call, 68 seconds later, was answered at once; the two adapter deployments took 68 and 338 seconds, and `down.py` removed all three deployments in 5.5 minutes. At list price the whole run cost 7.21 to 13.83 USD: both trainings, and the target deployment for 21.5 minutes from `Succeeded` to the deletion request or 46.6 minutes from the creation request until it was gone. Timing and cost of every step: [The Steps run end to end](#the-steps-run-end-to-end).
+
+The template comparison of result 5 took 26.2 minutes in run 1 and 26.1 in run 2, from the first accepted create request until the last deployment was gone. Across the six deployments, reaching `Succeeded` took 14.0 to 19.8 minutes, the measurement 1.3 to 3.1 minutes and the deletion 1.4 to 5.2 minutes. At list price a run cost 0.75 and 0.76 USD counted from `Succeeded` to the deletion request of each deployment, or 8.56 and 7.91 USD counted from each accepted create request until the deployment was gone; the bill was not read.
+
+The two runs of result 6 took 41 minutes (5 deployments) and 102 minutes (12 deployments, three of which never reached `Succeeded`), from the start of the run to its end. The 13 deployments with a recorded time reached `Succeeded` after 13.0 to 27.6 minutes. At list price the first run cost 8.98 USD counted from `Succeeded` to each deletion request, or 28.03 USD counted from each accepted create request until the deployment was gone; the second 8.26 or 68.98 USD, of which 35.54 USD belong to the three H200 deployments that stayed in `Creating` until they were deleted. The bill was not read.
+
+The run of result 7 used the virtual machine for 10.2 minutes of work: 76 seconds of setup, 7.4 minutes of training, 77 seconds of merging and 14 seconds of upload, 1.54 USD at the list price of 9.07 USD per hour in Spain Central. The machine was on for 108 minutes from the start request to the end of its deallocation, at most 16.32 USD. Registration took 17.6 seconds and the deployment 26.4 minutes to `Succeeded`. At 7.91 USD per hour for each H100, the merged model and the catalog model that served as the control cost 3.34 USD counted from `Succeeded` to each deletion request, or 18.34 USD counted from each accepted create request until the deployment was gone, the failed first deployment included. The test of the unmerged adapter added a target deployment on two H100 for 29.5 minutes, at most 7.77 USD. The bill was not read.
+
+The run of result 8 sent its 24 requests for read credentials in 33 seconds, after one request that listed the project's models; it creates nothing and starts no compute.
+
+Cost: one hour of serving plus one Managed Training job comes to 16.46 USD at list price; training list prices are under [Training price and regions](../README.md#training-price-and-regions) and serving prices under [Serving on Managed compute](../README.md#serving-on-managed-compute). `up.py` reads the current list price before it creates anything and prints it.
